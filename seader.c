@@ -1229,6 +1229,9 @@ Seader* seader_alloc() {
     seader->plugin_hf = NULL;
     seader->hf_plugin_ctx = NULL;
     seader->mode_runtime = SeaderModeRuntimeNone;
+    seader->uhf = NULL;
+    seader->uhf_read_mode = SeaderUhfReadModeNone;
+    seader->uhf_result_len = 0U;
     seader->hf_session_state = SeaderHfSessionStateUnloaded;
     seader->hf_teardown_action = SeaderHfTeardownActionNone;
     seader_hf_read_reset(seader);
@@ -1255,6 +1258,7 @@ void seader_free(Seader* seader) {
     seader_hf_teardown_blocking(seader);
     seader_hf_mode_deactivate(seader);
     seader_worker_release(seader);
+    seader_uhf_session_end(seader);
     if(seader->worker) {
         seader_worker_free(seader->worker);
         seader->worker = NULL;
@@ -1644,6 +1648,36 @@ bool seader_hf_request_teardown(Seader* seader, SeaderHfTeardownAction action) {
         seader_hf_worker_event_callback,
         seader);
     return true;
+}
+
+/* The module shares the board's 5V rail and enable pin, which the board power code
+   already holds on, and talks over USART while the SAM reader uses LPUART. */
+bool seader_uhf_session_begin(Seader* seader) {
+    furi_assert(seader);
+    if(!seader->uhf) {
+        seader->uhf = seader_uhf_alloc();
+        if(!seader->uhf) {
+            SEADER_LOG_E(TAG, "Failed to allocate UHF module session");
+            return false;
+        }
+        if(seader->mode_runtime == SeaderModeRuntimeNone) {
+            seader->mode_runtime = SeaderModeRuntimeUHF;
+        }
+    }
+    return seader_uhf_begin(seader->uhf);
+}
+
+void seader_uhf_session_end(Seader* seader) {
+    furi_assert(seader);
+    seader->uhf_read_mode = SeaderUhfReadModeNone;
+    if(!seader->uhf) {
+        return;
+    }
+    seader_uhf_free(seader->uhf);
+    seader->uhf = NULL;
+    if(seader->mode_runtime == SeaderModeRuntimeUHF) {
+        seader->mode_runtime = SeaderModeRuntimeNone;
+    }
 }
 
 bool seader_worker_acquire(Seader* seader) {

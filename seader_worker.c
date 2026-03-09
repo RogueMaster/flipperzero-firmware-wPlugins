@@ -532,6 +532,107 @@ void seader_worker_virtual_credential(Seader* seader) {
     }
 }
 
+#define SEADER_UHF_SAM_TIMEOUT_MS 10000U
+
+static void seader_worker_uhf_store_result(
+    Seader* seader,
+    const char* label,
+    const uint8_t* data,
+    size_t len) {
+    if(len > sizeof(seader->uhf_result_data)) len = sizeof(seader->uhf_result_data);
+    memset(seader->uhf_result_data, 0, sizeof(seader->uhf_result_data));
+    memcpy(seader->uhf_result_data, data, len);
+    seader->uhf_result_len = len;
+    strlcpy(seader->uhf_result_label, label, sizeof(seader->uhf_result_label));
+}
+
+/* UHF reads use the M100 module instead of the NFC poller. EPC and TID reads end at the
+   module. A SIO read announces the tag to the SAM, which then drives the module through
+   i2cCommand payloads handled on the UART thread, and ends with the PACS response. */
+static void seader_worker_uhf_reading(Seader* seader) {
+    SeaderWorker* seader_worker = seader->worker;
+    SeaderWorkerEvent event = SeaderWorkerEventFail;
+    bool finished = false;
+
+    SEADER_LOG_I(TAG, "UHF reading loop started mode=%d", seader->uhf_read_mode);
+    while(seader_worker->state == SeaderWorkerStateUhfReading && !finished) {
+        SeaderUhfReadResult result = {0};
+        if(!seader->uhf || !seader_uhf_inventory_tag(seader->uhf, &result)) {
+            furi_delay_ms(100);
+            continue;
+        }
+
+        if(seader->uhf_read_mode == SeaderUhfReadModeEpc) {
+            seader_worker_uhf_store_result(seader, "EPC", result.tag.epc, result.tag.epc_len);
+            event = SeaderWorkerEventSuccess;
+            finished = true;
+            break;
+        }
+        if(seader->uhf_read_mode == SeaderUhfReadModeTid) {
+            seader_worker_uhf_store_result(
+                seader, "TID", result.tag.public_tid, result.tag.public_tid_len);
+            event = SeaderWorkerEventSuccess;
+            finished = true;
+            break;
+        }
+
+        if(!seader_sam_can_accept_card(seader)) {
+            SEADER_LOG_W(TAG, "UHF read with SAM busy state=%d", seader->sam_state);
+            seader_sam_force_idle_for_recovery(seader);
+        }
+
+        SeaderCredential* credential = seader->credential;
+        credential->type = SeaderCredentialTypeUhf;
+        size_t diversifier_len = result.tag.epc_len;
+        const uint8_t* diversifier = result.tag.epc;
+        if(diversifier_len > sizeof(credential->diversifier)) {
+            diversifier += diversifier_len - sizeof(credential->diversifier);
+            diversifier_len = sizeof(credential->diversifier);
+        }
+        memcpy(credential->diversifier, diversifier, diversifier_len);
+        credential->diversifier_len = diversifier_len;
+
+        const bool use_tid_csn = result.tag.sam_csn_len > 0U;
+        seader_worker->stage = SeaderPollerEventTypeConversation;
+        if(!seader_send_uhf_card_detected(
+               seader,
+               use_tid_csn ? result.tag.sam_csn : result.tag.epc,
+               use_tid_csn ? result.tag.sam_csn_len : result.tag.epc_len)) {
+            strlcpy(seader->read_error, "UHF card detect failed", sizeof(seader->read_error));
+            finished = true;
+            break;
+        }
+
+        const uint32_t started_at = furi_get_tick();
+        while(seader_worker->stage == SeaderPollerEventTypeConversation &&
+              seader_worker->state == SeaderWorkerStateUhfReading) {
+            if(furi_get_tick() - started_at > SEADER_UHF_SAM_TIMEOUT_MS) {
+                SEADER_LOG_W(TAG, "UHF SAM conversation timeout");
+                seader->hf_read_failure_reason = SeaderHfReadFailureReasonSamTimeout;
+                strlcpy(
+                    seader->read_error,
+                    seader_hf_read_failure_reason_text(SeaderHfReadFailureReasonSamTimeout),
+                    sizeof(seader->read_error));
+                break;
+            }
+            furi_delay_ms(10);
+        }
+
+        if(seader_worker->stage == SeaderPollerEventTypeComplete) {
+            event = SeaderWorkerEventSuccess;
+        }
+        SEADER_LOG_I(TAG, "UHF SIO read ended stage=%d", seader_worker->stage);
+        seader_worker_clear_active_card(
+            seader, event == SeaderWorkerEventSuccess ? "uhf-complete" : "uhf-abort");
+        finished = true;
+    }
+
+    if(finished && seader_worker->callback) {
+        seader_worker->callback(event, seader_worker->context);
+    }
+    SEADER_LOG_I(TAG, "UHF reading loop stopped");
+}
+
 int32_t seader_worker_task(void* context) {
     SeaderWorker* seader_worker = context;
     Seader* seader = seader_worker->context;
@@ -556,6 +657,8 @@ int32_t seader_worker_task(void* context) {
     } else if(seader_worker->state == SeaderWorkerStateReading) {
         SEADER_VERBOSE_D(TAG, "Reading mode started");
         seader_worker_reading(seader);
+    } else if(seader_worker->state == SeaderWorkerStateUhfReading) {
+        seader_worker_uhf_reading(seader);
     } else if(seader_worker->state == SeaderWorkerStateReaderEmulation) {
         SEADER_VERBOSE_I(TAG, "USB reader emulation started");
         seader_reader_run(seader);

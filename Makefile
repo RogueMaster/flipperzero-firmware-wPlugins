@@ -31,6 +31,9 @@ test-host:
 		lib/host_tests/test_t1_protocol.c \
 		lib/host_tests/test_snmp.c \
 			lib/host_tests/test_uhf_status_label.c \
+			lib/host_tests/test_uhf_frame.c \
+			lib/host_tests/test_uhf_logic.c \
+			lib/host_tests/test_uhf_routed.c \
 			lib/host_tests/test_credential_sio_label.c \
 			lib/host_tests/test_hf_read_plan.c \
 			lib/host_tests/test_hf_bridge_policy.c \
@@ -61,6 +64,9 @@ test-host:
 			uhf_status_label.c \
 			uhf_tag_config_view.c \
 			uhf_snmp_probe.c \
+			uhf_frame.c \
+			uhf_logic.c \
+			uhf_routed.c \
 			hf_read_lifecycle.c \
 			hf_bridge_policy.c \
 			hf_14a_session.c \

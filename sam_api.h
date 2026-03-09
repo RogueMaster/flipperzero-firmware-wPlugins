@@ -39,6 +39,13 @@ void seader_send_nfc_rx_status(
     size_t len,
     SeaderHfBridgeRfStatus status);
 void seader_send_no_card_detected(Seader* seader);
+bool seader_send_uhf_card_detected(Seader* seader, const uint8_t* csn, size_t csn_len);
+void seader_send_response(
+    Seader* seader,
+    Response_t* response,
+    uint8_t from,
+    uint8_t to,
+    uint8_t replyTo);
 bool seader_sam_can_accept_card(const Seader* seader);
 bool seader_sam_has_active_card(const Seader* seader);
 bool seader_sam_is_starting_up(const Seader* seader);

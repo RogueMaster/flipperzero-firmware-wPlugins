@@ -14,6 +14,9 @@ extern MunitSuite test_t1_existing_suite;
 extern MunitSuite test_t1_protocol_suite;
 extern MunitSuite test_snmp_suite;
 extern MunitSuite test_uhf_status_label_suite;
+extern MunitSuite test_uhf_frame_suite;
+extern MunitSuite test_uhf_logic_suite;
+extern MunitSuite test_uhf_routed_suite;
 extern MunitSuite test_credential_sio_label_suite;
 extern MunitSuite test_hf_read_plan_suite;
 extern MunitSuite test_hf_bridge_policy_suite;
@@ -51,6 +54,9 @@ int main(int argc, char* argv[]) {
         {"/uart-rx", test_uart_rx_logic_suite.tests, NULL, 1, MUNIT_SUITE_OPTION_NONE},
         {"/snmp", test_snmp_suite.tests, NULL, 1, MUNIT_SUITE_OPTION_NONE},
         {"/uhf-status-label", test_uhf_status_label_suite.tests, NULL, 1, MUNIT_SUITE_OPTION_NONE},
+        {"/uhf-frame", test_uhf_frame_suite.tests, NULL, 1, MUNIT_SUITE_OPTION_NONE},
+        {"/uhf-logic", test_uhf_logic_suite.tests, NULL, 1, MUNIT_SUITE_OPTION_NONE},
+        {"/uhf-routed", test_uhf_routed_suite.tests, NULL, 1, MUNIT_SUITE_OPTION_NONE},
         {"/credential-sio-label", test_credential_sio_label_suite.tests, NULL, 1, MUNIT_SUITE_OPTION_NONE},
         {"/hf-read-plan", test_hf_read_plan_suite.tests, NULL, 1, MUNIT_SUITE_OPTION_NONE},
         {"/hf-bridge-policy", test_hf_bridge_policy_suite.tests, NULL, 1, MUNIT_SUITE_OPTION_NONE},

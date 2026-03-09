@@ -94,6 +94,8 @@ const char* seader_credential_get_type_label(const SeaderCredential* cred) {
             return "MIFARE Plus";
         case SeaderPacsMediaTypeSeos:
             return "Seos";
+        case SeaderPacsMediaTypeUhf:
+            return "UHF";
         }
     }
 
@@ -110,6 +112,8 @@ const char* seader_credential_get_type_label(const SeaderCredential* cred) {
         return "Virtual";
     case SeaderCredentialTypeConfig:
         return "Config";
+    case SeaderCredentialTypeUhf:
+        return "UHF";
     }
 
     return "";

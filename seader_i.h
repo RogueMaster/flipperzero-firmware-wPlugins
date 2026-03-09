@@ -67,6 +67,7 @@
 #include "sam_key_label.h"
 #include "uhf_snmp_probe.h"
 #include "uhf_status_label.h"
+#include "uhf_module.h"
 #include "hf_buffer_pool.h"
 #include "sam_reader.h"
 
@@ -177,6 +178,12 @@ struct Seader {
     char sam_key_label[SEADER_SAM_KEY_LABEL_MAX_LEN];
     char uhf_status_label[SEADER_UHF_STATUS_LABEL_MAX_LEN];
     SeaderUhfSnmpProbe snmp_probe;
+    // M100 module session, NULL outside the Read UHF scenes
+    SeaderUhf* uhf;
+    SeaderUhfReadMode uhf_read_mode;
+    uint8_t uhf_result_data[SEADER_UHF_TID_MAX_LEN];
+    size_t uhf_result_len;
+    char uhf_result_label[8];
     SeaderHfModeContext hf_mode_ctx;
     bool hf_mode_active;
 

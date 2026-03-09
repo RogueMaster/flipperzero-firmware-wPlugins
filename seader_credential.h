@@ -23,6 +23,7 @@ typedef enum {
     SeaderPacsMediaTypePicopass = 3,
     SeaderPacsMediaTypeMifarePlus = 6,
     SeaderPacsMediaTypeSeos = 7,
+    SeaderPacsMediaTypeUhf = 10,
 } SeaderPacsMediaType;
 
 typedef enum {

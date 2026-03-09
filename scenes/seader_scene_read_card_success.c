@@ -155,7 +155,11 @@ bool seader_scene_read_card_success_on_event(void* context, SceneManagerEvent ev
     bool consumed = false;
 
     if(event.type == SceneManagerEventTypeCustom) {
-        if(event.event == GuiButtonTypeLeft) {
+        if(event.event == GuiButtonTypeLeft && seader->uhf) {
+            // UHF read: back to its read scene, which starts the read again
+            consumed = scene_manager_search_and_switch_to_previous_scene(
+                seader->scene_manager, SeaderSceneReadUhf);
+        } else if(event.event == GuiButtonTypeLeft) {
             consumed = seader_hf_request_teardown(seader, SeaderHfTeardownActionRestartRead);
         } else if(event.event == GuiButtonTypeRight) {
             if(seader->credential->bit_length > 0) {

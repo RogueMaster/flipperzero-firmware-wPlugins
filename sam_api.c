@@ -8,6 +8,7 @@
 #include "uhf_snmp_probe.h"
 #include "card_details_builder.h"
 #include "uhf_status_label.h"
+#include "uhf_routed.h"
 #include "allocation_policy.h"
 #include <toolbox/path.h>
 #include <toolbox/version.h>
@@ -720,6 +721,95 @@ void seader_send_card_detected(Seader* seader, CardDetails_t* cardDetails) {
         seader, &payload, ExternalApplicationA, SAMInterface, ExternalApplicationA);
 }
 
+/* UHF tags reach the SAM as a card with protocol 0x0014 and a CSN built from the public
+   TID. The SAM then asks for the tag's private data through i2cCommand payloads. */
+bool seader_send_uhf_card_detected(Seader* seader, const uint8_t* csn, size_t csn_len) {
+    if(!seader || !csn || csn_len == 0U) return false;
+
+    CardDetails_t card_details = {0};
+    const uint8_t protocol_bytes[] = {0x00U, 0x14U};
+    bool ok = false;
+
+    do {
+        if(OCTET_STRING_fromBuf(
+               &card_details.protocol, (const char*)protocol_bytes, sizeof(protocol_bytes)) != 0) {
+            SEADER_LOG_W(TAG, "UHF cardDetected: protocol alloc failed");
+            break;
+        }
+        if(OCTET_STRING_fromBuf(&card_details.csn, (const char*)csn, csn_len) != 0) {
+            SEADER_LOG_W(TAG, "UHF cardDetected: csn alloc failed len=%u", (unsigned)csn_len);
+            break;
+        }
+
+        seader_sam_set_state(
+            seader,
+            SeaderSamStateDetectPending,
+            SeaderSamIntentReadPacs2,
+            SamCommand_PR_cardDetected);
+        seader_send_card_detected(seader, &card_details);
+        ok = true;
+    } while(false);
+
+    ASN_STRUCT_FREE_CONTENTS_ONLY(asn_DEF_CardDetails, &card_details);
+    return ok;
+}
+
+static bool seader_uhf_sio_read_active(const Seader* seader) {
+    return seader->uhf && seader->uhf_read_mode == SeaderUhfReadModeSio;
+}
+
+/* The same module command can arrive as a raw routed APDU that the Payload decoder does
+   not accept. Returns true when the APDU was one of those, with the outcome in processed. */
+static bool
+    seader_uhf_try_routed_apdu(Seader* seader, const uint8_t* apdu, size_t len, bool* processed) {
+    SeaderUhfRoutedFrame routed = {0};
+    if(!seader_uhf_routed_try_parse_apdu(apdu, len, &routed)) return false;
+
+    I2CCommand_t i2c_command = {0};
+    bool handled = false;
+
+    do {
+        if(OCTET_STRING_fromBuf(
+               &i2c_command.header, (const char*)routed.i2c_header, sizeof(routed.i2c_header)) !=
+           0) {
+            break;
+        }
+        i2c_command.busAddress = (long)routed.bus_address;
+        switch(routed.command) {
+        case SeaderUhfRoutedCommandGetVersion:
+            i2c_command.uhfModuleCommand.present = UHFModuleCommand_PR_uhfModuleCommandGetVersion;
+            break;
+        case SeaderUhfRoutedCommandGetProperties:
+            i2c_command.uhfModuleCommand.present =
+                UHFModuleCommand_PR_uhfModuleCommandGetProperties;
+            break;
+        case SeaderUhfRoutedCommandSetAccessPassword:
+            i2c_command.uhfModuleCommand.present =
+                UHFModuleCommand_PR_uhfModuleCommandSetAccessPassword;
+            (void)OCTET_STRING_fromBuf(
+                &i2c_command.uhfModuleCommand.choice.uhfModuleCommandSetAccessPassword,
+                (const char*)routed.command_value,
+                routed.command_value_len);
+            break;
+        case SeaderUhfRoutedCommandGetPrivateData:
+            i2c_command.uhfModuleCommand.present =
+                UHFModuleCommand_PR_uhfModuleCommandGetPrivateData;
+            break;
+        default:
+            break;
+        }
+
+        if(i2c_command.uhfModuleCommand.present != UHFModuleCommand_PR_NOTHING) {
+            SEADER_LOG_I(TAG, "UHF routed command %d", routed.command);
+            *processed = seader_uhf_handle_i2c_command(seader, seader->uhf, &i2c_command);
+            handled = true;
+        }
+    } while(false);
+
+    ASN_STRUCT_FREE_CONTENTS_ONLY(asn_DEF_I2CCommand, &i2c_command);
+    return handled;
+}
+
 void seader_send_no_card_detected(Seader* seader) {
     furi_assert(seader);
 
@@ -1342,6 +1432,20 @@ bool seader_worker_state_machine(
                 seader->sam_intent);
         }
         break;
+    case Payload_PR_i2cCommand:
+        if(!online && seader_uhf_sio_read_active(seader)) {
+            SEADER_LOG_I(
+                TAG, "UHF i2cCommand %d", payload->choice.i2cCommand.uhfModuleCommand.present);
+            processed =
+                seader_uhf_handle_i2c_command(seader, seader->uhf, &payload->choice.i2cCommand);
+            if(!processed) {
+                seader_abort_active_read(seader);
+                processed = true;
+            }
+        } else {
+            SEADER_LOG_W(TAG, "i2cCommand outside a UHF read");
+        }
+        break;
     case Payload_PR_errorResponse:
         processed = true;
         if(seader->sam_state == SeaderSamStateCapabilityPending) {
@@ -1447,6 +1551,16 @@ bool seader_process_success_response_i(
     if(len < ASN1_PREFIX) {
         SEADER_VERBOSE_HEX(FuriLogLevelDebug, TAG, "Short APDU payload", apdu, len);
         return false;
+    }
+
+    if(!online && seader_uhf_sio_read_active(seader)) {
+        bool routed_processed = false;
+        if(seader_uhf_try_routed_apdu(seader, apdu, len, &routed_processed)) {
+            if(!routed_processed) {
+                seader_abort_active_read(seader);
+            }
+            return true;
+        }
     }
 
     /* Seader wraps each ASN.1 payload with a 6-byte application header

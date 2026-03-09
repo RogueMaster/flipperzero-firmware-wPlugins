@@ -42,5 +42,8 @@ bool seader_wiegand_plugin_acquire(Seader* seader);
 void seader_wiegand_plugin_release(Seader* seader);
 bool seader_hf_plugin_acquire(Seader* seader);
 void seader_hf_plugin_release(Seader* seader);
+// Opens the M100 module session for the Read UHF scenes; true when the module answers
+bool seader_uhf_session_begin(Seader* seader);
+void seader_uhf_session_end(Seader* seader);
 bool seader_hf_request_teardown(Seader* seader, SeaderHfTeardownAction action);
 bool seader_hf_finish_teardown_action(Seader* seader);
