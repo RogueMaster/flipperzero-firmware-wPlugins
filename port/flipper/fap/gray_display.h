@@ -11,9 +11,17 @@
 typedef struct
 {
 	uint16_t rate100; // subframes per 100 seconds (0.01 Hz steps: must match the LCD's own frame rate)
+	uint8_t  lcd_rate; // experiment: the LCD's frame rate (ST7567A only), see gray_lcd_rates
 	uint8_t  period; // subframes per cycle = darkest level
 	float    gamma;  // LCD response correction, see platform/fz_graymap.h
 } GrayConfig;
+
+// An experiment: the ST7567A (a variant of the ST7567) can run its frame rate
+// at 75 (its default), 110, 150 or 190 Hz with a duty of 1/65 ("display
+// setting mode"). On a plain ST7567 the same bytes are start line commands
+// and unknown ones: the picture shifts, nothing else. Index into this table.
+#define GRAY_LCD_RATES 4
+extern const uint16_t gray_lcd_rates[GRAY_LCD_RATES];
 
 typedef struct GrayDisplay GrayDisplay;
 
