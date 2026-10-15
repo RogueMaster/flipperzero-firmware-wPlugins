@@ -123,7 +123,9 @@ static boolean messageLastMenuActive;
 
 static const menu_t* currentMenu; // current menudef
 
+#if !defined FLIPPER_DOOM
 static int16_t itemOn;           // menu item skull is on (for Big Font menus)
+#endif
 static int16_t skullAnimCounter; // skull animation counter
 static int16_t whichSkull;       // which skull to draw (he blinks)
 
@@ -210,6 +212,7 @@ enum
   newgame = 0,
   loadgame,
   savegame,
+  endgame_main,
   options,
   readthis,
   quitdoom,
@@ -239,15 +242,27 @@ enum
 //
 
 #if defined FLIPPER_DOOM
+// Save Game and Main Menu (End Game) only in a game: skipped (status -1)
+// while none is played, see M_Status
 static const menuitem_t MainMenu[]=
 {
   {1,"M_NGAME", M_NewGame},
   {1,"M_LOADG", M_LoadGame},
   {1,"M_SAVEG", M_SaveGame},
+  {1,"M_TOMAIN",M_EndGame},
   {1,"M_OPTION",M_Options},
   {1,"M_RDTHIS",M_ReadThis},
   {1,"M_QUITG", M_QuitDOOM}
 };
+
+static int16_t itemOn;           // menu item skull is on (for Big Font menus)
+static void M_MainMenuItems(void);
+#if defined FLIPPER_DOOM
+static int16_t M_Status(const struct menu_s* menu, int16_t i);
+#define M_STATUS(menu, i) M_Status(menu, i)
+#else
+#define M_STATUS(menu, i) ((menu)->menuitems[i].status)
+#endif
 #else
 static const menuitem_t MainMenu[]=
 {
@@ -269,6 +284,23 @@ static const menu_t MainDef =
   97,64,          // initial cursor position
   NULL,0,
 };
+
+#if defined FLIPPER_DOOM
+// an item's status, -1 for the main menu's in-game ones out of a game (the
+// menus are in flash: the item tables cannot change)
+static int16_t M_Status(const menu_t* menu, int16_t i)
+{
+  if (menu == &MainDef && !_g_usergame && (i == savegame || i == endgame_main))
+    return -1;
+  return menu->menuitems[i].status;
+}
+
+static void M_MainMenuItems(void)
+{
+  if (M_Status(currentMenu, itemOn) == -1)
+    itemOn = newgame;
+}
+#endif
 
 //
 // M_DrawMainMenu
@@ -637,7 +669,6 @@ static void M_QuitDOOM(int16_t choice)
 // calibration itself, in the loader
 enum
 {
-  endgame,
   messages,
   alwaysrun,
   soundvol,
@@ -649,7 +680,6 @@ static void M_Calibrate(int16_t choice);
 
 static const menuitem_t OptionsMenu[]=
 {
-  {1,"M_ENDGAM", M_EndGame},
   {1,"M_MESSG",  M_ChangeMessages},
   {1,"M_ARUN",   M_ChangeAlwaysRun},
   {1,"M_SVOL",   M_Sound},
@@ -1035,7 +1065,7 @@ boolean M_Responder (event_t* ev)
                 itemOn++;
             S_StartSound(NULL,sfx_pstop);
         }
-        while(currentMenu->menuitems[itemOn].status==-1);
+        while(M_STATUS(currentMenu, itemOn)==-1);
         return true;
     }
 
@@ -1049,7 +1079,7 @@ boolean M_Responder (event_t* ev)
                 itemOn--;
             S_StartSound(NULL,sfx_pstop);
         }
-        while(currentMenu->menuitems[itemOn].status==-1);
+        while(M_STATUS(currentMenu, itemOn)==-1);
         return true;
     }
 
@@ -1151,6 +1181,9 @@ void M_StartControlPanel (void)
 
   _g_menuactive = true;
   currentMenu = &MainDef;         // JDC
+#if defined FLIPPER_DOOM
+  M_MainMenuItems();
+#endif
 }
 
 
@@ -1208,6 +1241,7 @@ static const struct { char name[9]; char text[19]; } menu_words[] =
   {"M_ULTRA",  "ULTRA-VIOLENCE"},
   {"M_NMARE",  "NIGHTMARE!"},
   {"M_ENDGAM", "END GAME"},
+  {"M_TOMAIN", "MAIN MENU"},
   {"M_MESSG",  "MESSAGES"},
   {"M_ARUN",   "ALWAYS RUN"},
   {"M_RDTHIS", "READ THIS!"},
@@ -1262,6 +1296,7 @@ void M_Drawer (void)
   view_on = messageToPrint || _g_menuactive;
   if (!view_on)
     return;
+  M_MainMenuItems();
   memset(&view, 0, sizeof(view));
   if (messageToPrint)
   {
@@ -1279,7 +1314,7 @@ void M_Drawer (void)
   for (int16_t i = 0; i < currentMenu->numitems && view.count < FZ_MENU_ITEMS; i++)
   {
     const menuitem_t* item = &currentMenu->menuitems[i];
-    if (!slots && !item->name[0])
+    if (!slots && (!item->name[0] || M_Status(currentMenu, i) == -1))
       continue;
     if (i == itemOn)
       view.cursor = view.count;

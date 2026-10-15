@@ -30,9 +30,10 @@ static int menu_text_width(const char* s, size_t n)
 	return w;
 }
 
+// marked as the menu's (FZ_MENU_OVERLAY): the next view leaves it
 static void menu_put(uint8_t* frame, int x, int y, uint8_t level)
 {
-	if(x >= 0 && x < 128 && y >= 0 && y < 64) frame[y * 128 + x] = level;
+	if(x >= 0 && x < 128 && y >= 0 && y < 64) frame[y * 128 + x] = level | FZ_MENU_OVERLAY;
 }
 
 // n characters of s at x, y: the outline (light) first, then the letters

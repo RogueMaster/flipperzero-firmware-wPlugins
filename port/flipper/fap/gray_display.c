@@ -126,9 +126,10 @@ __attribute__((optimize("O2"))) static void render_subframe(GrayDisplay* d, Subf
 				const uint8_t* t1 = on[1][x & 3];
 				const uint8_t* t2 = on[2][x & 3];
 				const uint8_t* t3 = on[3][x & 3];
-				out[x] = t0[col[0 * 128]] | t1[col[1 * 128]] << 1 | t2[col[2 * 128]] << 2 |
-				         t3[col[3 * 128]] << 3 | t0[col[4 * 128]] << 4 | t1[col[5 * 128]] << 5 |
-				         t2[col[6 * 128]] << 6 | t3[col[7 * 128]] << 7;
+				// & 0x7f: the menu's pixels carry a mark (FZ_MENU_OVERLAY)
+				out[x] = t0[col[0 * 128] & 0x7f] | t1[col[1 * 128] & 0x7f] << 1 | t2[col[2 * 128] & 0x7f] << 2 |
+				         t3[col[3 * 128] & 0x7f] << 3 | t0[col[4 * 128] & 0x7f] << 4 | t1[col[5 * 128] & 0x7f] << 5 |
+				         t2[col[6 * 128] & 0x7f] << 6 | t3[col[7 * 128] & 0x7f] << 7;
 			}
 		}
 	} else {
@@ -136,7 +137,7 @@ __attribute__((optimize("O2"))) static void render_subframe(GrayDisplay* d, Subf
 		canvas_set_color(d->canvas, ColorBlack);
 		for(int y = 0; y < 64; y++)
 			for(int x = 0; x < 128; x++)
-				if(on[y & 3][x & 3][d->frame[y * 128 + x]]) canvas_draw_dot(d->canvas, x, y);
+				if(on[y & 3][x & 3][d->frame[y * 128 + x] & 0x7f]) canvas_draw_dot(d->canvas, x, y);
 	}
 }
 

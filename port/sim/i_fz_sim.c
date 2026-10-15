@@ -337,7 +337,7 @@ void fz_present(const uint8_t* screen, int8_t palette)
 			fz_build_lum_to_level(lut, gray.period, getenv("FZ_GAMMA") ? atof(getenv("FZ_GAMMA")) : 1.0f);
 			gray.lum_to_level = lut;
 		}
-		fz_dither(screen, lcd, &gray, _g_gamestate == GS_LEVEL);
+		fz_dither(screen, lcd, &gray, _g_gamestate == GS_LEVEL, false);
 		if (_g_gamestate == GS_LEVEL && !getenv("FZ_NOHUD"))
 			fz_hud_draw(lcd, gray.period);
 		if (gray.period <= 15)

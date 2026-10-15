@@ -187,11 +187,12 @@ static void D_Display (void)
         boolean viewactive = (!(automapmode & am_active) || (automapmode & am_overlay));
 
 #if defined FLIPPER_DOOM
-        // flipper-doom: with the menu up the view behind it is drawn three
-        // times a second (a demo, or the game paused): the menu answers at
-        // once even where the view takes a fifth of a second
+        // flipper-doom: with the menu up in a game (paused) the view behind
+        // it is drawn three times a second: the menu answers at once even
+        // where the view takes a fifth of a second (the demo behind the main
+        // menu is drawn as it plays)
         static int32_t view_drawn;
-        if (_g_menuactive && viewactive)
+        if (_g_menuactive && viewactive && !_g_demoplayback)
         {
             const int32_t now = I_GetTime();
             if (now - view_drawn >= TICRATE / 3 || now < view_drawn)

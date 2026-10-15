@@ -14,6 +14,10 @@
 
 #define FZ_MENU_ITEMS 8
 
+// the bit the loader sets on the menu's pixels in the gray frame (the
+// levels take 7): the engine's next view leaves them (fz_dither)
+#define FZ_MENU_OVERLAY 0x80
+
 typedef struct
 {
 	const char* title;   // the menu's name

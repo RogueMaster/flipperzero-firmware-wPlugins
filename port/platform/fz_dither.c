@@ -57,7 +57,7 @@ static const uint8_t none_row[FZ_W];
 // The body, inlined twice: scale is 16 up to 15 levels (the usual case), and
 // a constant there turns fz_level's division and remainder into shifts.
 static inline __attribute__((always_inline, optimize("O2")))
-void fz_dither_frame(const uint8_t* src, uint8_t* out, const uint8_t* lut, const uint8_t period, const uint8_t scale, boolean in_game)
+void fz_dither_frame(const uint8_t* src, uint8_t* out, const uint8_t* lut, const uint8_t period, const uint8_t scale, boolean in_game, boolean keep)
 {
 
 	// 3x3 luminance sums for the sprites' local mean: colsum[x] holds the sum
@@ -134,14 +134,15 @@ void fz_dither_frame(const uint8_t* src, uint8_t* out, const uint8_t* lut, const
 			}
 
 		store:
-			o[x] = level;
+			if (!(keep && (o[x] & FZ_GRAY_OVERLAY)))
+				o[x] = level;
 		}
 	}
 }
 
 
 __attribute__((optimize("O2")))
-void fz_dither(const uint8_t* src, uint8_t* out, const fz_gray_t* g, boolean in_game)
+void fz_dither(const uint8_t* src, uint8_t* out, const fz_gray_t* g, boolean in_game, boolean keep_overlay)
 {
 	// No clearing first: the display thread reads this frame while it is being
 	// written, and a cleared (light) frame showing through washed the grays out,
@@ -152,7 +153,7 @@ void fz_dither(const uint8_t* src, uint8_t* out, const fz_gray_t* g, boolean in_
 
 	const uint8_t scale = fz_lut_scale(g->period);
 	if (scale == 16)
-		fz_dither_frame(src, out, g->lum_to_level, g->period, 16, in_game);
+		fz_dither_frame(src, out, g->lum_to_level, g->period, 16, in_game, keep_overlay);
 	else
-		fz_dither_frame(src, out, g->lum_to_level, g->period, scale, in_game);
+		fz_dither_frame(src, out, g->lum_to_level, g->period, scale, in_game, keep_overlay);
 }

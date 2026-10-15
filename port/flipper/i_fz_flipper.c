@@ -198,12 +198,21 @@ void fz_present(const uint8_t* screen, int8_t palette)
 	const boolean in_game = _g_gamestate == GS_LEVEL;
 	const fz_gray_t gray = {api->gray_period, api->lum_to_level};
 	uint8_t* frame = api->frame_lock();
-	fz_dither(screen, frame, &gray, in_game);
+	// the menu, if up, is redrawn only when it changed (its pixels stay
+	// over the new view: fz_dither)
+	static fz_menu_t last_menu;
+	static boolean menu_shown;
+	const fz_menu_t* menu = M_MenuView();
+	const boolean same = menu && menu_shown && !memcmp(menu, &last_menu, sizeof(last_menu));
+	fz_dither(screen, frame, &gray, in_game, same);
 	if (in_game)
 		fz_hud_draw(frame, gray.period);
-	const fz_menu_t* menu = M_MenuView();
-	if (menu)
+	if (menu && !same)
+	{
 		api->menu(frame, menu);
+		last_menu = *menu;
+	}
+	menu_shown = menu != NULL;
 	const uint32_t t1 = DWT_CYCCNT;
 	perf_dither += t1 - t0;
 	perf_last = t1;
