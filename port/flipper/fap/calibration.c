@@ -6,7 +6,7 @@
  * How a blinking pixel looks depends on the panel (batch, temperature,
  * contrast), so the player tunes three things once and they are saved to
  * display.conf:
- *   1. subframe rate: equal to the LCD's own frame rate, so the grays stand still
+ *   1. subframe rate: equal to the LCD's own frame rate (0.01 Hz steps), so the grays stand still
  *   2. number of levels: as many as stay distinguishable
  *   3. gamma: the tone gradient looks even
  */
@@ -31,10 +31,14 @@ bool gray_config_load(Storage* storage, GrayConfig* config)
 	if(storage_file_open(f, CONFIG_FILE, FSAM_READ, FSOM_OPEN_EXISTING)) {
 		char text[64] = {0};
 		storage_file_read(f, text, sizeof(text) - 1);
-		int rate10 = 0, period = 0, gamma100 = 0;
-		if(sscanf(text, "rate10=%d period=%d gamma=%d", &rate10, &period, &gamma100) == 3 && rate10 >= 100 &&
-		   rate10 <= 3000 && period >= 2 && period <= FZ_GRAY_MAX_PERIOD && gamma100 >= 20 && gamma100 <= 400) {
-			config->rate10 = rate10;
+		// rate100= (0.01 Hz); rate10= is the older 0.1 Hz file
+		int rate100 = 0, period = 0, gamma100 = 0;
+		if(sscanf(text, "rate100=%d period=%d gamma=%d", &rate100, &period, &gamma100) != 3 &&
+		   sscanf(text, "rate10=%d period=%d gamma=%d", &rate100, &period, &gamma100) == 3)
+			rate100 *= 10;
+		if(rate100 >= 1000 && rate100 <= 30000 && period >= 2 && period <= FZ_GRAY_MAX_PERIOD && gamma100 >= 20 &&
+		   gamma100 <= 400) {
+			config->rate100 = rate100;
 			config->period = period;
 			config->gamma = gamma100 / 100.0f;
 			ok = true;
@@ -51,7 +55,7 @@ void gray_config_save(Storage* storage, const GrayConfig* config)
 	File* f = storage_file_alloc(storage);
 	if(storage_file_open(f, CONFIG_FILE, FSAM_WRITE, FSOM_CREATE_ALWAYS)) {
 		char text[64];
-		int n = snprintf(text, sizeof(text), "rate10=%d period=%d gamma=%d\n", config->rate10, config->period,
+		int n = snprintf(text, sizeof(text), "rate100=%d period=%d gamma=%d\n", config->rate100, config->period,
 		                 (int)(config->gamma * 100 + 0.5f));
 		storage_file_write(f, text, n);
 	}
@@ -111,8 +115,8 @@ static void update_line(Calibration* c)
 {
 	switch(c->step) {
 	case 0:
-		snprintf(c->line, sizeof(c->line), "1/3 Steady? <> %d.%dHz (%d)", c->config.rate10 / 10,
-		         c->config.rate10 % 10, gray_display_actual_rate(c->display));
+		snprintf(c->line, sizeof(c->line), "1/3 Steady? <> %d.%02dHz (%d)", c->config.rate100 / 100,
+		         c->config.rate100 % 100, gray_display_actual_rate(c->display));
 		break;
 	case 1:
 		snprintf(c->line, sizeof(c->line), "2/3 Bars differ? <> %d grays", c->config.period + 1);
@@ -147,10 +151,10 @@ bool calibration_run(GrayDisplay* display, uint8_t* frame, GrayConfig* config, F
 
 		int dir = e.key == InputKeyRight ? 1 : e.key == InputKeyLeft ? -1 : 0;
 		if(c.step == 0) {
-			// left/right 0.1 Hz, up/down 1 Hz
+			// left/right 0.01 Hz, up/down 0.1 Hz
 			if(e.key == InputKeyUp) dir = 10;
 			if(e.key == InputKeyDown) dir = -10;
-			c.config.rate10 = CLAMP(c.config.rate10 + dir, 3000, 100);
+			c.config.rate100 = CLAMP(c.config.rate100 + dir, 30000, 1000);
 		} else if(c.step == 1 && dir) {
 			size_t i = 0;
 			while(i < COUNT_OF(periods) && periods[i] != c.config.period) i++;

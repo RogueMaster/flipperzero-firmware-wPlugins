@@ -8,7 +8,7 @@
 
 #include "gray_display.h"
 
-#define GRAY_CONFIG_DEFAULT ((GrayConfig){.rate10 = 750, .period = 4, .gamma = 1.0f}) // ST7567 typical 75 Hz
+#define GRAY_CONFIG_DEFAULT ((GrayConfig){.rate100 = 7500, .period = 4, .gamma = 1.0f}) // ST7567 typical 75 Hz
 
 // false if there is no saved calibration (config is left untouched)
 bool gray_config_load(Storage* storage, GrayConfig* config);

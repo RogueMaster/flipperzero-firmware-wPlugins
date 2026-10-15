@@ -10,7 +10,7 @@
 
 typedef struct
 {
-	uint16_t rate10; // subframes per 10 seconds (0.1 Hz steps: must match the LCD's own frame rate)
+	uint16_t rate100; // subframes per 100 seconds (0.01 Hz steps: must match the LCD's own frame rate)
 	uint8_t  period; // subframes per cycle = darkest level
 	float    gamma;  // LCD response correction, see platform/fz_graymap.h
 } GrayConfig;

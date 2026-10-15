@@ -16,7 +16,7 @@
  * The ST7567 refreshes the panel from its RAM at its own oscillator's frame
  * rate (70-80 Hz, no way to set or sync it). Unless the subframe rate matches
  * it closely, rows get some subframes twice and miss others, and the grays
- * slowly pulse; hence the 0.1 Hz calibration and the cycle-exact pacing.
+ * slowly pulse; hence the 0.01 Hz calibration and the cycle-exact pacing.
  */
 
 #include <furi.h>
@@ -61,8 +61,25 @@ typedef uint8_t SubframeTable[4][4][LEVELS];
 
 static void subframe_table(SubframeTable on, uint8_t period, uint8_t sf)
 {
+	// Each pixel of a 4x4 block starts at its own phase, its Bayer rank spread
+	// over the period. For 16, 32 and 64 levels the offsets are bit-reversed:
+	// plain multiples of period / 16 are all even at 32 and 64 levels, so a 50%
+	// gray (on, off, on, off) blinked in step all over the screen, and a
+	// repeated subframe (the LCD's rate is never quite ours) flashed it as a
+	// band. Reversed, every pattern length gets its phases evenly: in any
+	// subframe the dark pixels of a 4x4 block differ by at most one from the
+	// next.
+	int bits = 0;
+	if(period == 16 || period == 32 || period == 64)
+		for(int p = period; p > 1; p >>= 1) bits++;
 	for(int k = 0; k < 16; k++) {
-		int t0 = sf + bayer4[k] * period / 16;
+		int offset = bayer4[k] * period / 16;
+		if(bits) {
+			int reversed = 0;
+			for(int b = 0; b < bits; b++) reversed |= ((offset >> b) & 1) << (bits - 1 - b);
+			offset = reversed;
+		}
+		int t0 = sf + offset;
 		for(int level = 0; level < LEVELS; level++) {
 			int l = level > period ? period : level;
 			int t = t0 % period;
@@ -176,7 +193,7 @@ static int32_t display_thread(void* context)
 
 			// sleep until ~1 ms before the deadline, then spin (high priority,
 			// so keep the spin short)
-			next += (uint32_t)((uint64_t)cpu_us * 10000000U / config.rate10);
+			next += (uint32_t)((uint64_t)cpu_us * 100000000U / config.rate100);
 			int32_t wait_us = (int32_t)(next - DWT->CYCCNT) / (int32_t)cpu_us;
 			if(wait_us > 1500)
 				furi_delay_ms((wait_us - 1000) / 1000);
