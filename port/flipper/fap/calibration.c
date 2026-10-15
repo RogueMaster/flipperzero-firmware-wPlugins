@@ -140,7 +140,10 @@ bool calibration_run(GrayDisplay* display, uint8_t* frame, GrayConfig* config, F
 			update_line(&c); // refresh the measured rate
 			continue;
 		}
-		if(e.type != InputTypeShort && e.type != InputTypeRepeat) continue;
+		// on the press, as the menu: the release of the OK that opened the
+		// calibration from the menu must not count as a step
+		if(e.type != InputTypePress && e.type != InputTypeRepeat) continue;
+		if(e.type == InputTypeRepeat && (e.key == InputKeyOk || e.key == InputKeyBack)) continue;
 
 		int dir = e.key == InputKeyRight ? 1 : e.key == InputKeyLeft ? -1 : 0;
 		if(c.step == 0) {
