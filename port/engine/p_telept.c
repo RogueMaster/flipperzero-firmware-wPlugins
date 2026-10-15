@@ -52,10 +52,10 @@ static mobj_t __far* P_TeleportDestination(const line_t __far* line)
   for (i = -1; (i = P_FindSectorFromLineTag(line, i)) >= 0;) {
     thinker_t __far* th = NULL;
     while ((th = P_NextThinker(th)) != NULL)
-      if (th->function == P_MobjThinker) {
+      if (P_IsThink(th, P_MobjThinker)) {
         mobj_t __far* m = (mobj_t __far*)th;
         if (m->type == MT_TELEPORTMAN  &&
-            SS_SECTOR(m->subsector)-_g_sectors == i)
+            SS_SECTOR(MOBJ_SS(m))-_g_sectors == i)
             return m;
       }
   }

@@ -99,12 +99,11 @@ typedef struct
   fixed_t floorheight;
   fixed_t ceilingheight;
 
-  mobj_t __far* soundtarget;   // thing that made a sound (or null)
-  mobj_t __far* thinglist;     // list of mobjs in sector
-
-  // thinker_t for reversable actions
-  void __far* floordata;    // jff 2/22/98 make thinkers on
-  void __far* ceilingdata;  // floors, ceilings, lighting,
+  // short pointers (Z_PointerToShort), 0 = none
+  uint16_t soundtarget;   // thing that made a sound
+  uint16_t floordata;     // the floor's and ceiling's movers
+  uint16_t ceilingdata;
+  uint16_t thinglist;     // its things (SECTOR_THINGS)
 
   // its lines, sound origin and blockmap cells never change: they are in the
   // map's SEC lump (tools/fzsec.py), see SEC_LINE and P_SectorInfo

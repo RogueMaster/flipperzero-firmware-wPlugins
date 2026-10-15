@@ -1549,7 +1549,7 @@ static void R_DrawPSprite (pspdef_t *psp, int16_t lightlevel)
 static void R_DrawPlayerSprites(void)
 {
 
-  int16_t i, lightlevel = SS_SECTOR(_g_player.mo->subsector)->lightlevel;
+  int16_t i, lightlevel = SS_SECTOR(MOBJ_SS(_g_player.mo))->lightlevel;
   pspdef_t *psp;
 
   // clip to screen bounds
@@ -1866,7 +1866,7 @@ static void R_AddSprites(subsector_t __far* subsec, int16_t lightlevel)
 
   // Handle all things in sector.
 
-  for (thing = sec->thinglist; thing; thing = thing->snext)
+  for (thing = SECTOR_THINGS(sec); thing; thing = MOBJ_SNEXT(thing))
     R_ProjectSprite(thing, lightlevel);
 }
 

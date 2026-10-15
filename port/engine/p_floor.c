@@ -100,11 +100,11 @@ static boolean P_ThingHeightClip(mobj_t __far* thing)
 
   // don't adjust a floating monster unless forced to
 
-    if (thing->z+thing->height > thing->ceilingz)
-      thing->z = thing->ceilingz - thing->height;
+    if (thing->z+MOBJ_HEIGHT(thing) > thing->ceilingz)
+      thing->z = thing->ceilingz - MOBJ_HEIGHT(thing);
     }
 
-  return thing->ceilingz - thing->floorz >= thing->height;
+  return thing->ceilingz - thing->floorz >= MOBJ_HEIGHT(thing);
 }
 
 
@@ -149,8 +149,8 @@ static void PIT_ChangeSector(mobj_t __far* thing)
     P_SetMobjState (thing, S_GIBS);
 
     thing->flags &= ~MF_SOLID;
-    thing->height = 0;
-    thing->radius = 0;
+    MOBJ_SET_HEIGHT(thing, 0);
+    MOBJ_SET_RADIUS(thing, 0);
     return;
     }
 
@@ -196,7 +196,7 @@ static boolean P_CheckSector(sector_t __far* sector)
       mobj_t __far* thing = BLOCKLINK(y * _g_bmapwidth + x);
       while (thing)
       {
-        mobj_t __far* next = thing->bnext;
+        mobj_t __far* next = MOBJ_BNEXT(thing);
         PIT_ChangeSector(thing);
         thing = next;
       }
@@ -429,7 +429,7 @@ typedef struct
   fixed_t speed;
 } floormove_t;
 
-static void T_MoveFloor(floormove_t __far* floor)
+void T_MoveFloor(floormove_t __far* floor)
 {
   result_e      res;
 
@@ -454,7 +454,7 @@ static void T_MoveFloor(floormove_t __far* floor)
       }
     }
 
-    floor->sector->floordata = NULL; //jff 2/22/98
+    floor->sector->floordata = Z_PointerToShort(0); //jff 2/22/98
     P_RemoveThinker(&floor->thinker);//remove this floor from list of movers
 
     // make floor stop sound
@@ -528,15 +528,15 @@ boolean EV_DoFloor(const line_t __far* line, floor_e floortype)
     sec = &_g_sectors[secnum];
 
     // Don't start a second thinker on the same floor
-    if (sec->floordata != NULL)
+    if (sec->floordata != 0)
       continue;
 
     // new floor thinker
     rtn = true;
     floor = Z_CallocLevSpec(sizeof(*floor));
     P_AddThinker (&floor->thinker);
-    sec->floordata = floor; //jff 2/22/98
-    floor->thinker.function = T_MoveFloor;
+    sec->floordata = Z_PointerToShort(floor); //jff 2/22/98
+    P_SetThink(&floor->thinker, T_MoveFloor);
     floor->type = floortype;
 
     // setup the thinker according to the linedef type
@@ -638,7 +638,7 @@ boolean EV_BuildStairs(const line_t __far* line)
    sector_t __far*     sec = &_g_sectors[secnum];
 
     // don't start a stair if the first step's floor is already moving
-   if (sec->floordata == NULL) {
+   if (sec->floordata == 0) {
     floormove_t __far*  floor;
     int16_t       texture;
     fixed_t       height;
@@ -650,8 +650,8 @@ boolean EV_BuildStairs(const line_t __far* line)
     rtn = true;
     floor = Z_CallocLevSpec(sizeof(*floor));
     P_AddThinker (&floor->thinker);
-    sec->floordata = floor;
-    floor->thinker.function = T_MoveFloor;
+    sec->floordata = Z_PointerToShort(floor);
+    P_SetThink(&floor->thinker, T_MoveFloor);
     floor->direction = 1;
     floor->sector = sec;
     floor->type = buildStair;   //jff 3/31/98 do not leave uninited
@@ -695,7 +695,7 @@ boolean EV_BuildStairs(const line_t __far* line)
           continue;
 
         // if sector's floor already moving, look for another
-        if (tsec->floordata != NULL)
+        if (tsec->floordata != 0)
           continue;
 
         height += stairsize;
@@ -707,8 +707,8 @@ boolean EV_BuildStairs(const line_t __far* line)
         floor = Z_CallocLevSpec(sizeof(*floor));
         P_AddThinker (&floor->thinker);
 
-        sec->floordata = floor; //jff 2/22/98
-        floor->thinker.function = T_MoveFloor;
+        sec->floordata = Z_PointerToShort(floor); //jff 2/22/98
+        P_SetThink(&floor->thinker, T_MoveFloor);
         floor->direction = 1;
         floor->sector = sec;
         floor->speed = speed;
@@ -751,7 +751,7 @@ boolean EV_DoDonut(const line_t __far* line)
     s1 = &_g_sectors[secnum];                // s1 is pillar's sector
 
     // do not start the donut if the pillar is already moving
-    if (s1->floordata != NULL)
+    if (s1->floordata != 0)
       continue;
 
     s2 = getNextSector(SEC_LINE(s1, 0),s1);  // s2 is pool's sector
@@ -760,7 +760,7 @@ boolean EV_DoDonut(const line_t __far* line)
 
     /* do not start the donut if the pool is already moving
      * cph - DEMOSYNC - was !compatibility */
-    if (s2->floordata != NULL)
+    if (s2->floordata != 0)
       continue;                           //jff 5/7/98
 
     // find a two sided line around the pool whose other side isn't the pillar
@@ -778,8 +778,8 @@ boolean EV_DoDonut(const line_t __far* line)
       //  Spawn rising slime
       floor = Z_CallocLevSpec(sizeof(*floor));
       P_AddThinker (&floor->thinker);
-      s2->floordata = floor; //jff 2/22/98
-      floor->thinker.function = T_MoveFloor;
+      s2->floordata = Z_PointerToShort(floor); //jff 2/22/98
+      P_SetThink(&floor->thinker, T_MoveFloor);
       floor->type = donutRaise;
       floor->direction = 1;
       floor->sector = s2;
@@ -790,8 +790,8 @@ boolean EV_DoDonut(const line_t __far* line)
       //  Spawn lowering donut-hole pillar
       floor = Z_CallocLevSpec(sizeof(*floor));
       P_AddThinker (&floor->thinker);
-      s1->floordata = floor; //jff 2/22/98
-      floor->thinker.function = T_MoveFloor;
+      s1->floordata = Z_PointerToShort(floor); //jff 2/22/98
+      P_SetThink(&floor->thinker, T_MoveFloor);
       floor->type = lowerFloor;
       floor->direction = -1;
       floor->sector = s1;

@@ -248,7 +248,7 @@ static void P_LoadSectors (int16_t lump)
       ss->oldspecial = ms->special;
       ss->tag = SHORT(ms->tag);
 
-      ss->thinglist = NULL;
+      ss->thinglist = 0;
 #if !defined FLIPPER_DOOM
       ss->touching_thinglist = NULL;
 #endif

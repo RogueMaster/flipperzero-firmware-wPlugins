@@ -71,6 +71,36 @@ typedef union
 typedef actionf_t  think_t;
 
 
+#if defined FLIPPER_DOOM
+/* flipper-doom: a singly linked list (only the thinker loop removes, and it
+ * knows the previous one) with a short pointer, and the function a number:
+ * 4 bytes, not 12, in every mobj and mover. */
+enum
+{
+  TH_NONE,
+  TH_P_MobjThinker,
+  TH_P_MobjBrainlessThinker,
+  TH_T_VerticalDoor,
+  TH_T_MoveFloor,
+  TH_T_PlatRaise,
+  TH_T_LightFlash,
+  TH_T_StrobeFlash,
+  TH_T_Glow,
+  TH_T_Scroll,
+  TH_P_RemoveThinkerDelayed,
+  TH_P_RemoveThingDelayed,
+  TH_COUNT
+};
+
+typedef struct thinker_s
+{
+  uint16_t next;     // Z_PointerToShort, 0 after the last
+  uint8_t  function; // TH_...
+} thinker_t;
+
+#define P_SetThink(th, f) ((th)->function = TH_##f)
+#define P_IsThink(th, f)  ((th)->function == TH_##f)
+#else
 /* Doubly linked list of actors. */
 typedef struct thinker_s
 {
@@ -79,5 +109,9 @@ typedef struct thinker_s
   think_t             function;
 
 } thinker_t;
+
+#define P_SetThink(th, f) ((th)->function = (f))
+#define P_IsThink(th, f)  ((th)->function == (f))
+#endif
 
 #endif

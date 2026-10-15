@@ -179,6 +179,32 @@
 
 #define MF_POOLED       0x10000000UL
 
+#if defined FLIPPER_DOOM
+// linked into a block of the blockmap (P_SetThingPosition)
+#define MF_INBLOCKMAP   0x20000000UL
+
+// its subsector and state are numbers, not pointers
+#define MOBJ_SS(mobj)               (&_g_subsectors[(mobj)->subsector])
+#define MOBJ_SET_SS(mobj, ss)       ((mobj)->subsector = (ss) - _g_subsectors)
+#define MOBJ_STATE(mobj)            (&states[(mobj)->state])
+#define MOBJ_STATENUM(mobj)         ((mobj)->state)
+#define MOBJ_SET_STATE(mobj, st)    ((mobj)->state = (st) - states)
+
+#define MOBJ_SNEXT(mobj) ((mobj_t __far*)Z_ShortToPointer((mobj)->snext))
+#define MOBJ_BNEXT(mobj) ((mobj_t __far*)Z_ShortToPointer((mobj)->bnext))
+#define SECTOR_THINGS(sector) ((mobj_t __far*)Z_ShortToPointer((sector)->thinglist))
+#else
+#define MOBJ_SS(mobj)               ((mobj)->subsector)
+#define MOBJ_SET_SS(mobj, ss)       ((mobj)->subsector = (ss))
+#define MOBJ_STATE(mobj)            ((mobj)->state)
+#define MOBJ_STATENUM(mobj)         ((mobj)->state - states)
+#define MOBJ_SET_STATE(mobj, st)    ((mobj)->state = (st))
+
+#define MOBJ_SNEXT(mobj) ((mobj)->snext)
+#define MOBJ_BNEXT(mobj) ((mobj)->bnext)
+#define SECTOR_THINGS(sector) ((sector)->thinglist)
+#endif
+
 
 // Map Object definition.
 //
@@ -210,17 +236,28 @@ typedef struct mobj_s
     fixed_t             x;
     fixed_t             y;
     fixed_t             z;
+#if defined FLIPPER_DOOM
+    // flipper-doom: the sector's and the block's things are singly linked
+    // lists of short pointers (MOBJ_SNEXT, MOBJ_BNEXT): unlinking walks the
+    // list from its head, which Doom found from the position too (the
+    // subsector, the block); MF_INBLOCKMAP says the thing is in a block
+    uint16_t            snext;
+    uint16_t            bnext;
+#else
     struct mobj_s __far*      snext;
     struct mobj_s __far*__far*     sprev; // killough 8/10/98: change to ptr-to-ptr
     struct mobj_s __far*      bnext;
-#if defined FLIPPER_DOOM
-    uintptr_t           bprev; // the previous thing, or (block << 2 | 1) for the first of a block, 0 = not linked
-#else
     struct mobj_s __far*__far*     bprev; // killough 8/11/98: change to ptr-to-ptr
 #endif
+#if defined FLIPPER_DOOM
+    uint16_t            subsector; // MOBJ_SS
+    uint16_t            state;     // MOBJ_STATE, a statenum_t
+    angle_t             angle;  // orientation
+#else
     struct subsector_s __far* subsector;
     angle_t             angle;  // orientation
     const state_t*      state;
+#endif
     uint32_t            flags;
     uint16_t            frame;  // might be ORed with FF_FULLBRIGHT
     int16_t             tics;   // state tic counter
@@ -232,11 +269,28 @@ typedef struct mobj_s
     fixed_t             floorz;
     fixed_t             ceilingz;
     fixed_t             dropoffz;
+#if defined FLIPPER_DOOM
+    // flipper-doom: a radius is mobjinfo's (whole map units) or 0, a height
+    // mobjinfo's, a quarter of it (a corpse) or 0: exact in 16 bits
+    int16_t             radius16; // map units, MOBJ_RADIUS
+    int16_t             height16; // quarters of a map unit, MOBJ_HEIGHT
+#else
     fixed_t             radius;
     fixed_t             height;
+#endif
     fixed_t             momx;
     fixed_t             momy;
     fixed_t             momz;
+#if defined FLIPPER_DOOM
+    uint16_t            target;    // short pointers, MOBJ_TARGET
+    uint16_t            lastenemy; // MOBJ_LASTENEMY
+    int16_t             health;
+    uint8_t             movedir;
+    uint8_t             threshold;
+    uint8_t             pursuecount;  // up to BASETHRESHOLD
+    uint8_t             reactiontime; // up to 18
+    int16_t             movecount;    // when 0, select a new dir (up to 12*35 for respawning)
+#else
     struct mobj_s __far*      target;
     struct mobj_s __far*      lastenemy;
     int16_t             health;
@@ -245,7 +299,6 @@ typedef struct mobj_s
     uint16_t            pursuecount;
     int16_t             movecount;      // when 0, select a new dir
     int16_t             reactiontime;
-#if !defined FLIPPER_DOOM
     struct msecnode_s __far* touching_sectorlist;
 #endif
 } mobj_t;
@@ -255,8 +308,28 @@ typedef struct mobj_s
 // a pickup or decoration: only the first STATIC_MOBJ_SIZE bytes exist
 #define P_IsStatic(mobj) ((mobj)->type >= MT_MISC0)
 
-#define P_Radius(mobj) (P_IsStatic(mobj) ? mobjinfo[(mobj)->type].radius : (mobj)->radius)
-#define P_Height(mobj) (P_IsStatic(mobj) ? mobjinfo[(mobj)->type].height : (mobj)->height)
+#if defined FLIPPER_DOOM
+#define MOBJ_RADIUS(mobj)           ((fixed_t)(mobj)->radius16 << FRACBITS)
+#define MOBJ_SET_RADIUS(mobj, r)    ((mobj)->radius16 = (r) >> FRACBITS)
+#define MOBJ_HEIGHT(mobj)           ((fixed_t)(mobj)->height16 << (FRACBITS - 2))
+#define MOBJ_SET_HEIGHT(mobj, h)    ((mobj)->height16 = (h) >> (FRACBITS - 2))
+#define MOBJ_TARGET(mobj)           ((mobj_t __far*)Z_ShortToPointer((mobj)->target))
+#define MOBJ_SET_TARGET(mobj, t)    ((mobj)->target = Z_PointerToShort(t))
+#define MOBJ_LASTENEMY(mobj)        ((mobj_t __far*)Z_ShortToPointer((mobj)->lastenemy))
+#define MOBJ_SET_LASTENEMY(mobj, t) ((mobj)->lastenemy = Z_PointerToShort(t))
+#else
+#define MOBJ_RADIUS(mobj)           ((mobj)->radius)
+#define MOBJ_SET_RADIUS(mobj, r)    ((mobj)->radius = (r))
+#define MOBJ_HEIGHT(mobj)           ((mobj)->height)
+#define MOBJ_SET_HEIGHT(mobj, h)    ((mobj)->height = (h))
+#define MOBJ_TARGET(mobj)           ((mobj)->target)
+#define MOBJ_SET_TARGET(mobj, t)    ((mobj)->target = (t))
+#define MOBJ_LASTENEMY(mobj)        ((mobj)->lastenemy)
+#define MOBJ_SET_LASTENEMY(mobj, t) ((mobj)->lastenemy = (t))
+#endif
+
+#define P_Radius(mobj) (P_IsStatic(mobj) ? mobjinfo[(mobj)->type].radius : MOBJ_RADIUS(mobj))
+#define P_Height(mobj) (P_IsStatic(mobj) ? mobjinfo[(mobj)->type].height : MOBJ_HEIGHT(mobj))
 
 // External declarations (fomerly in p_local.h) -- killough 5/2/98
 

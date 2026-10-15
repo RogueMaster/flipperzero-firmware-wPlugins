@@ -279,6 +279,70 @@ void P_LineOpening(const line_t __far* linedef)
 // these structures need to be updated.
 //
 
+#if defined FLIPPER_DOOM
+// flipper-doom: the lists are singly linked (p_mobj.h): a thing is found
+// from the head, the sector's (its subsector's, set when it was linked) or
+// the block's (from its position, unchanged since, as Doom did before
+// killough's prev pointers). The lists keep Doom's order.
+
+static void P_UnlinkShort(uint16_t __far* link, uint16_t thing, size_t next_offset)
+{
+  while (*link != thing)
+    link = (uint16_t __far*)((uint8_t __far*)Z_ShortToPointer(*link) + next_offset);
+  *link = *(uint16_t __far*)((uint8_t __far*)Z_ShortToPointer(thing) + next_offset);
+}
+
+static uint16_t P_ThingBlock(const mobj_t __far* thing)
+{
+  int16_t blockx = (thing->x - _g_bmaporgx)>>MAPBLOCKSHIFT;
+  int16_t blocky = (thing->y - _g_bmaporgy)>>MAPBLOCKSHIFT;
+  return blocky*_g_bmapwidth+blockx;
+}
+
+void P_UnsetThingPosition(mobj_t __far* thing)
+{
+  const uint16_t s = Z_PointerToShort(thing);
+  if (!(thing->flags & MF_NOSECTOR))
+    P_UnlinkShort(&SS_SECTOR(MOBJ_SS(thing))->thinglist, s, offsetof(mobj_t, snext));
+
+  if (thing->flags & MF_INBLOCKMAP)
+    {
+      P_UnlinkShort(&_g_blocklinks[P_ThingBlock(thing)], s, offsetof(mobj_t, bnext));
+      thing->flags &= ~MF_INBLOCKMAP;
+    }
+}
+
+void P_SetThingPosition(mobj_t __far* thing)
+{                                                      // link into subsector
+  const uint16_t s = Z_PointerToShort(thing);
+  subsector_t __far* ss = R_PointInSubsector(thing->x, thing->y);
+  MOBJ_SET_SS(thing, ss);
+  if (!(thing->flags & MF_NOSECTOR))
+    {
+      // invisible things don't go into the sector links
+      sector_t __far* sector = SS_SECTOR(ss);
+      thing->snext = sector->thinglist;
+      sector->thinglist = s;
+    }
+
+  // link into blockmap
+  if (!(thing->flags & MF_NOBLOCKMAP))
+    {
+      // inert things don't need to be in blockmap
+      int16_t blockx = (thing->x - _g_bmaporgx)>>MAPBLOCKSHIFT;
+      int16_t blocky = (thing->y - _g_bmaporgy)>>MAPBLOCKSHIFT;
+      if (0 <= blockx && blockx < _g_bmapwidth && 0 <= blocky && blocky < _g_bmapheight)
+        {
+          const uint16_t block = blocky*_g_bmapwidth+blockx;
+          thing->bnext = _g_blocklinks[block];
+          _g_blocklinks[block] = s;
+          thing->flags |= MF_INBLOCKMAP;
+        }
+      else        // thing is off the map
+        thing->bnext = 0;
+    }
+}
+#else
 void P_UnsetThingPosition(mobj_t __far* thing)
 {
   if (!(thing->flags & MF_NOSECTOR))
@@ -359,7 +423,8 @@ void P_UnsetThingPosition(mobj_t __far* thing)
 
 void P_SetThingPosition(mobj_t __far* thing)
 {                                                      // link into subsector
-  subsector_t __far* ss = thing->subsector = R_PointInSubsector(thing->x, thing->y);
+  subsector_t __far* ss = R_PointInSubsector(thing->x, thing->y);
+  MOBJ_SET_SS(thing, ss);
   if (!(thing->flags & MF_NOSECTOR))
     {
       // invisible things don't go into the sector links
@@ -426,6 +491,7 @@ void P_SetThingPosition(mobj_t __far* thing)
 #endif
     }
 }
+#endif
 
 //
 // BLOCK MAP ITERATORS
@@ -501,7 +567,7 @@ boolean P_BlockThingsIterator(int16_t x, int16_t y, boolean func(mobj_t __far*))
 {
   mobj_t __far* mobj;
   if (0 <= x && x < _g_bmapwidth && 0 <= y && y < _g_bmapheight)
-    for (mobj = BLOCKLINK(y*_g_bmapwidth+x); mobj; mobj = mobj->bnext)
+    for (mobj = BLOCKLINK(y*_g_bmapwidth+x); mobj; mobj = MOBJ_BNEXT(mobj))
       if (!func(mobj))
         return false;
   return true;

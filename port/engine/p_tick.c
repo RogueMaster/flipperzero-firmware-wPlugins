@@ -44,6 +44,114 @@
 
 int32_t _g_leveltime; // tics in game play for par
 
+#if defined FLIPPER_DOOM
+// flipper-doom: a singly linked list of short pointers (d_think.h), the
+// functions by number. The order is Doom's: added at the end, run from the
+// start, removed by the loop when their turn comes.
+static uint16_t thinkers_first, thinkers_last;
+
+void P_MobjThinker();
+void P_MobjBrainlessThinker();
+void T_VerticalDoor();
+void T_MoveFloor();
+void T_PlatRaise();
+void T_LightFlash();
+void T_StrobeFlash();
+void T_Glow();
+void T_Scroll();
+
+static const actionf_t think_functions[TH_COUNT] =
+{
+  [TH_P_MobjThinker]          = P_MobjThinker,
+  [TH_P_MobjBrainlessThinker] = P_MobjBrainlessThinker,
+  [TH_T_VerticalDoor]         = T_VerticalDoor,
+  [TH_T_MoveFloor]            = T_MoveFloor,
+  [TH_T_PlatRaise]            = T_PlatRaise,
+  [TH_T_LightFlash]           = T_LightFlash,
+  [TH_T_StrobeFlash]          = T_StrobeFlash,
+  [TH_T_Glow]                 = T_Glow,
+  [TH_T_Scroll]               = T_Scroll,
+};
+
+void P_InitThinkers(void)
+{
+  thinkers_first = thinkers_last = 0;
+}
+
+void P_AddThinker(thinker_t __far* thinker)
+{
+  const uint16_t s = Z_PointerToShort(thinker);
+  thinker->next = 0;
+  if (thinkers_last)
+    ((thinker_t __far*)Z_ShortToPointer(thinkers_last))->next = s;
+  else
+    thinkers_first = s;
+  thinkers_last = s;
+}
+
+void P_RemoveThinker(thinker_t __far* thinker)
+{
+  P_SetThink(thinker, P_RemoveThinkerDelayed);
+}
+
+void P_RemoveThing(mobj_t __far* thing)
+{
+  P_SetThink(&thing->thinker, P_RemoveThingDelayed);
+}
+
+thinker_t __far* P_NextThinker(thinker_t __far* th)
+{
+  return Z_ShortToPointer(th ? th->next : thinkers_first);
+}
+
+static void P_RunThinkers (void)
+{
+    thinker_t __far* prev = NULL;
+    uint16_t s = thinkers_first;
+
+    while (s)
+    {
+        thinker_t __far* th = Z_ShortToPointer(s);
+        const uint16_t next = th->next;
+        const uint8_t function = th->function;
+        if (function == TH_P_RemoveThinkerDelayed || function == TH_P_RemoveThingDelayed)
+        {
+            // unlinked; prev stays the previous one
+            if (prev)
+                prev->next = next;
+            else
+                thinkers_first = next;
+            if (thinkers_last == s)
+                thinkers_last = Z_PointerToShort(prev);
+
+            if (function == TH_P_RemoveThingDelayed)
+            {
+                mobj_t __far* thing = (mobj_t __far*)th;
+#if defined FZ_STATIC_ASAN
+                if (P_IsStatic(thing))
+                {
+                    s = next;
+                    continue; // calloc'ed in P_NewMobj, left to leak
+                }
+#endif
+                if(thing->flags & MF_POOLED)
+                    thing->type = MT_NOTHING;
+                else
+                    Z_Free(th);
+            }
+            else
+                Z_Free(th);
+        }
+        else
+        {
+            if (function)
+                think_functions[function](th);
+            prev = th;
+        }
+        s = next;
+    }
+}
+#else
 // killough 8/29/98: we maintain several separate threads, each containing
 // a special class of thinkers, to allow more efficient searches.
 thinker_t _g_thinkerclasscap;
@@ -207,6 +315,9 @@ static void P_RunThinkers (void)
         th = th_next;
     }
 }
+
+
+#endif
 
 
 void P_Ticker (void)

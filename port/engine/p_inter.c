@@ -277,7 +277,7 @@ void P_TouchSpecialThing(mobj_t __far* special, mobj_t __far* toucher)
   sfxenum_t      sound;
   fixed_t  delta = special->z - toucher->z;
 
-  if (delta > toucher->height || delta < -8*FRACUNIT)
+  if (delta > MOBJ_HEIGHT(toucher) || delta < -8*FRACUNIT)
     return;        // out of reach
 
   sound = sfx_itemup;
@@ -517,7 +517,7 @@ static void P_KillMobj(mobj_t __far* source, mobj_t __far* target)
   target->flags &= ~MF_SHOOTABLE;
   target->flags &= ~MF_NOGRAVITY;
   target->flags |= MF_CORPSE|MF_DROPOFF;
-  target->height >>= 2;
+  MOBJ_SET_HEIGHT(target, MOBJ_HEIGHT(target) >> 2);
 
 
   if (!((target->flags ^ MF_COUNTKILL) & MF_COUNTKILL))
@@ -646,7 +646,7 @@ void P_DamageMobj(mobj_t __far* target, mobj_t __far* inflictor, mobj_t __far* s
   if (player)
     {
       // end of game hell hack
-      if (SS_SECTOR(target->subsector)->special == 11 && damage >= target->health)
+      if (SS_SECTOR(MOBJ_SS(target))->special == 11 && damage >= target->health)
         damage = target->health - 1;
 
       // Below certain threshold,
@@ -690,7 +690,7 @@ void P_DamageMobj(mobj_t __far* target, mobj_t __far* inflictor, mobj_t __far* s
     }
 
       if (player)
-        target->target = source;
+        MOBJ_SET_TARGET(target, source);
 
   if (P_Random () < mobjinfo[target->type].painchance)
   {
@@ -712,12 +712,12 @@ void P_DamageMobj(mobj_t __far* target, mobj_t __far* inflictor, mobj_t __far* s
        * killough 9/9/98: cleaned up, made more consistent:
        */
 
-      if (!target->lastenemy || target->lastenemy->health <= 0 || target->target != source) // remember last enemy - killough
-       target->lastenemy = target->target;
+      if (!MOBJ_LASTENEMY(target) || MOBJ_LASTENEMY(target)->health <= 0 || MOBJ_TARGET(target) != source) // remember last enemy - killough
+       MOBJ_SET_LASTENEMY(target, MOBJ_TARGET(target));
 
-      target->target    = source;
+      MOBJ_SET_TARGET(target, source);
       target->threshold = BASETHRESHOLD;
-      if (target->state == &states[mobjinfo[target->type].spawnstate]
+      if (MOBJ_STATENUM(target) == mobjinfo[target->type].spawnstate
           && mobjinfo[target->type].seestate != S_NULL)
         P_SetMobjState (target, mobjinfo[target->type].seestate);
     }

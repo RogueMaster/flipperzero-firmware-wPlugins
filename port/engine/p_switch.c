@@ -312,7 +312,7 @@ static void EV_VerticalDoor(line_t __far* line, mobj_t __far* thing)
   // get the sector on the second side of activating linedef
   sec = SD_SECTOR(&_g_sides[LN_SIDENUM(line, 1)]);
 
-  door = sec->ceilingdata;
+  door = Z_ShortToPointer(sec->ceilingdata);
 
   /* If this is a repeatable line, and the door is already moving, then we can just reverse the current action. Note that in prboom 2.3.0 I erroneously removed the if-this-is-repeatable check, hence the prboom_4_compatibility clause below (foolishly assumed that already moving implies repeatable - but it could be moving due to another switch, e.g. lv19-509) */
   if (door &&
@@ -323,13 +323,13 @@ static void EV_VerticalDoor(line_t __far* line, mobj_t __far* thing)
     /* For old demos we have to emulate the old buggy behavior and
      * mess up non-T_VerticalDoor actions.
      */
-    if (door->thinker.function == T_VerticalDoor)
+    if (P_IsThink(&door->thinker, T_VerticalDoor))
     {
       /* An already moving repeatable door which is being re-pressed, or a
        * monster is trying to open a closing door - so change direction
        * DEMOSYNC: we only read door->direction now if it really is a door.
        */
-      if (door->thinker.function == T_VerticalDoor && door->direction == -1) {
+      if (P_IsThink(&door->thinker, T_VerticalDoor) && door->direction == -1) {
         door->direction = 1; /* go back up */
       } else if (player) {
         door->direction = -1; /* go back down */
@@ -347,8 +347,8 @@ static void EV_VerticalDoor(line_t __far* line, mobj_t __far* thing)
   // new door thinker
   door = Z_CallocLevSpec(sizeof(*door));
   P_AddThinker (&door->thinker);
-  sec->ceilingdata = door; //jff 2/22/98
-  door->thinker.function = T_VerticalDoor;
+  sec->ceilingdata = Z_PointerToShort(door); //jff 2/22/98
+  P_SetThink(&door->thinker, T_VerticalDoor);
   door->sector = sec;
   door->direction = 1;
   door->speed = VDOORSPEED;

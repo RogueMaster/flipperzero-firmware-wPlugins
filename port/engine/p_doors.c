@@ -152,7 +152,7 @@ void T_VerticalDoor(vldoor_t __far* door)
         {
           // regular open and close doors are all done, remove them
           case normal:
-            door->sector->ceilingdata = NULL; //jff 2/22/98
+            door->sector->ceilingdata = Z_PointerToShort(0); //jff 2/22/98
             P_RemoveThinker (&door->thinker);  // unlink and free
             break;
 
@@ -204,7 +204,7 @@ void T_VerticalDoor(vldoor_t __far* door)
 
           case close30ThenOpen:  // close and close/open doors are done
           case dopen:
-            door->sector->ceilingdata = NULL; //jff 2/22/98
+            door->sector->ceilingdata = Z_PointerToShort(0); //jff 2/22/98
             P_RemoveThinker (&door->thinker); // unlink and free
             break;
 
@@ -245,16 +245,16 @@ boolean EV_DoDoor(const line_t __far* line, vldoor_e type)
   {
     sec = &_g_sectors[secnum];
     // if the ceiling already moving, don't start the door action
-    if (sec->ceilingdata != NULL)
+    if (sec->ceilingdata != 0)
         continue;
 
     // new door thinker
     rtn = true;
     door = Z_CallocLevSpec(sizeof(*door));
     P_AddThinker (&door->thinker);
-    sec->ceilingdata = door; //jff 2/22/98
+    sec->ceilingdata = Z_PointerToShort(door); //jff 2/22/98
 
-    door->thinker.function = T_VerticalDoor;
+    P_SetThink(&door->thinker, T_VerticalDoor);
     door->sector = sec;
     door->type = type;
     door->speed = VDOORSPEED;

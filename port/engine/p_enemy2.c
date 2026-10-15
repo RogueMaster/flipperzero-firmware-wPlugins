@@ -163,7 +163,7 @@ static boolean P_LookForPlayers(mobj_t __far* actor, boolean allaround)
     if (!P_IsVisible(actor, player->mo, allaround))
         return false;
 
-    actor->target = player->mo;
+    MOBJ_SET_TARGET(actor, player->mo);
 
     /* killough 9/9/98: give monsters a threshold towards getting players
      * (we don't want it to be too easy for a player with dogs :)
@@ -193,7 +193,7 @@ static boolean P_LookForTargets(mobj_t __far* actor, boolean allaround)
 
 void A_Look(mobj_t __far* actor)
 {
-    mobj_t __far* targ = SS_SECTOR(actor->subsector)->soundtarget;
+    mobj_t __far* targ = Z_ShortToPointer(SS_SECTOR(MOBJ_SS(actor))->soundtarget);
     actor->threshold = 0; // any shot will wake up
     actor->pursuecount = 0;
 
@@ -201,11 +201,11 @@ void A_Look(mobj_t __far* actor)
 
     if (targ && (targ->flags & MF_SHOOTABLE) )
     {
-        actor->target = targ;
+        MOBJ_SET_TARGET(actor, targ);
 
         if ( actor->flags & MF_AMBUSH )
         {
-            if (P_CheckSight (actor, actor->target))
+            if (P_CheckSight (actor, MOBJ_TARGET(actor)))
                 seen = true;
         }
         else
@@ -259,7 +259,7 @@ void A_Chase(mobj_t __far* actor)
 
     if (actor->threshold)
     { /* modify target threshold */
-        if (!actor->target || actor->target->health <= 0)
+        if (!MOBJ_TARGET(actor) || MOBJ_TARGET(actor)->health <= 0)
             actor->threshold = 0;
         else
             actor->threshold--;
@@ -278,7 +278,7 @@ void A_Chase(mobj_t __far* actor)
             actor->angle += ANG90/2;
     }
 
-    if (!actor->target || !(actor->target->flags&MF_SHOOTABLE))
+    if (!MOBJ_TARGET(actor) || !(MOBJ_TARGET(actor)->flags&MF_SHOOTABLE))
     {
         if (!P_LookForTargets(actor,true)) // look for a new target
             P_SetMobjState(actor, mobjinfo[actor->type].spawnstate); // no new target
@@ -337,7 +337,7 @@ void A_Chase(mobj_t __far* actor)
            *         and we can see it)
            *  try to find a new one; return if sucessful */
 
-            if (!(actor->target && actor->target->health > 0 && P_CheckSight(actor, actor->target)) && P_LookForTargets(actor, true))
+            if (!(MOBJ_TARGET(actor) && MOBJ_TARGET(actor)->health > 0 && P_CheckSight(actor, MOBJ_TARGET(actor))) && P_LookForTargets(actor, true))
                 return;
         }
     }

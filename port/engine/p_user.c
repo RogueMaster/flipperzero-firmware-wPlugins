@@ -216,7 +216,7 @@ static void P_MovePlayer (player_t* player)
           P_BobAndThrust(player, (mo->angle-ANG90) >> ANGLETOFINESHIFT, cmd->sidemove);
         }
       }
-      if (mo->state == states+S_PLAY)
+      if (MOBJ_STATENUM(mo) == S_PLAY)
         P_SetMobjState(mo,S_PLAY_RUN1);
     }
 }
@@ -293,7 +293,7 @@ static void P_PlayerInSpecialSector (player_t* player)
 {
   sector_t __far*   sector;
 
-  sector = SS_SECTOR(player->mo->subsector);
+  sector = SS_SECTOR(MOBJ_SS(player->mo));
 
   // Falling, not all the way down yet?
   // Sector specials don't apply in mid-air
@@ -396,7 +396,7 @@ void P_PlayerThink (player_t* player)
   // Determine if there's anything about the sector you're in that's
   // going to affect you, like painful floors.
 
-  if (SS_SECTOR(player->mo->subsector)->special)
+  if (SS_SECTOR(MOBJ_SS(player->mo))->special)
     P_PlayerInSpecialSector (player);
 
   // Check for weapon change.

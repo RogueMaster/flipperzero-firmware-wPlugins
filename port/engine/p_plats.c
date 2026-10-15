@@ -185,7 +185,7 @@ boolean EV_DoPlat(const line_t __far* line, plattype_e type)
     sec = &_g_sectors[secnum];
 
     // don't start a second floor function if already moving
-    if (sec->floordata != NULL) // multiple thinkers
+    if (sec->floordata != 0) // multiple thinkers
       continue;
 
     // Create a thinker
@@ -195,8 +195,8 @@ boolean EV_DoPlat(const line_t __far* line, plattype_e type)
 
     plat->type = type;
     plat->sector = sec;
-    plat->sector->floordata = plat; //jff 2/23/98 multiple thinkers
-    plat->thinker.function = T_PlatRaise;
+    plat->sector->floordata = Z_PointerToShort(plat); //jff 2/23/98 multiple thinkers
+    P_SetThink(&plat->thinker, T_PlatRaise);
     plat->tag = LN_TAG(line);
 
     //jff 1/26/98 Avoid raise plat bouncing a head off a ceiling and then
@@ -280,7 +280,7 @@ static void P_AddActivePlat(plat_t __far* plat)
 static void P_RemoveActivePlat(plat_t __far* plat)
 {
   platlist_t __far* list = plat->list;
-  plat->sector->floordata = NULL; //jff 2/23/98 multiple thinkers
+  plat->sector->floordata = Z_PointerToShort(0); //jff 2/23/98 multiple thinkers
 
   P_RemoveThinker(&plat->thinker);
 

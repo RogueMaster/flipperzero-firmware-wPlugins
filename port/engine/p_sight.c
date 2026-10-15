@@ -371,7 +371,7 @@ boolean P_CheckSight(mobj_t __far* t1, mobj_t __far* t2)
 
   // a monster that has not seen the player yet looks again later than one
   // that is after him
-  const uint16_t memo = t1->target == t2 ? SIGHT_MEMO_TICS : SIGHT_MEMO_IDLE_TICS;
+  const uint16_t memo = MOBJ_TARGET(t1) == t2 ? SIGHT_MEMO_TICS : SIGHT_MEMO_IDLE_TICS;
   const uint16_t looker = Z_PointerToShort(t1);
   const uint16_t now = _g_leveltime & 0x7fff;
   const uint16_t slot = (uint16_t)(looker * 40503u) >> 10 & (SIGHT_MEMO_SLOTS - 1);
@@ -412,8 +412,8 @@ boolean P_CheckSight(mobj_t __far* t1, mobj_t __far* t2)
   prevlat1 = linearAddress(t1);
   prevlat2 = linearAddress(t2);
 
-  const sector_t __far* s1 = SS_SECTOR(t1->subsector);
-  const sector_t __far* s2 = SS_SECTOR(t2->subsector);
+  const sector_t __far* s1 = SS_SECTOR(MOBJ_SS(t1));
+  const sector_t __far* s2 = SS_SECTOR(MOBJ_SS(t2));
   int16_t pnum = (s1-_g_sectors)*_g_numsectors + (s2-_g_sectors);
 
   // First check for trivial rejection.
@@ -448,8 +448,8 @@ boolean P_CheckSight(mobj_t __far* t1, mobj_t __far* t2)
   validcount++;
 
   los.topslope = (los.bottomslope = t2->z - (los.sightzstart =
-                                             t1->z + t1->height -
-                                             (t1->height>>2))) + t2->height;
+                                             t1->z + MOBJ_HEIGHT(t1) -
+                                             (MOBJ_HEIGHT(t1)>>2))) + MOBJ_HEIGHT(t2);
   los.strace.dx = (los.t2x = t2->x) - (los.strace.x = t1->x);
   los.strace.dy = (los.t2y = t2->y) - (los.strace.y = t1->y);
 
@@ -471,7 +471,7 @@ boolean P_CheckSight(mobj_t __far* t1, mobj_t __far* t2)
   extern int16_t fz_reading_for; fz_reading_for = 1;
 #endif
 #if defined FZ_READSTATS
-  { extern uint32_t fz_sight_by[2][256]; fz_sight_by[t2 == _g_player.mo][t1->type & 255]++; extern char* getenv(const char*); extern int printf(const char*, ...); if (getenv("FZ_SIGHTLOG")) printf("SIGHT %ld %p %d %d\n", (long)_g_leveltime, (void*)t1, t1->type, t1->target == t2); }
+  { extern uint32_t fz_sight_by[2][256]; fz_sight_by[t2 == _g_player.mo][t1->type & 255]++; extern char* getenv(const char*); extern int printf(const char*, ...); if (getenv("FZ_SIGHTLOG")) printf("SIGHT %ld %p %d %d\n", (long)_g_leveltime, (void*)t1, t1->type, MOBJ_TARGET(t1) == t2); }
 #endif
   prevr = P_CrossBSPNode(numnodes-1);
 #if defined FZ_READSTATS

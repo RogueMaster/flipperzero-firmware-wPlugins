@@ -70,13 +70,13 @@ static fixed_t dropoff_deltax, dropoff_deltay, floorz;
 
 boolean P_CheckMeleeRange(mobj_t __far* actor)
 {
-  mobj_t __far* pl = actor->target;
+  mobj_t __far* pl = MOBJ_TARGET(actor);
 
   return
     pl &&
     (P_AproxDistance(pl->x-actor->x, pl->y-actor->y) <
      MELEERANGE - 20*FRACUNIT + mobjinfo[pl->type].radius) &&
-    P_CheckSight(actor, actor->target);
+    P_CheckSight(actor, MOBJ_TARGET(actor));
 }
 
 
@@ -87,7 +87,7 @@ boolean P_CheckMissileRange(mobj_t __far* actor)
 {
   fixed_t dist;
 
-  if (!P_CheckSight(actor, actor->target))
+  if (!P_CheckSight(actor, MOBJ_TARGET(actor)))
     return false;
 
   if (actor->flags & MF_JUSTHIT)
@@ -101,8 +101,8 @@ boolean P_CheckMissileRange(mobj_t __far* actor)
     return false;       // do not attack yet
 
   // OPTIMIZE: get this from a global checksight
-  dist = P_AproxDistance ( actor->x-actor->target->x,
-                           actor->y-actor->target->y) - 64*FRACUNIT;
+  dist = P_AproxDistance ( actor->x-MOBJ_TARGET(actor)->x,
+                           actor->y-MOBJ_TARGET(actor)->y) - 64*FRACUNIT;
 
   if (!mobjinfo[actor->type].meleestate)
     dist -= 128*FRACUNIT;       // no melee attack, so fire more
@@ -234,10 +234,10 @@ static boolean PIT_AvoidDropoff(line_t __far* line)
 
 static boolean P_AvoidDropoff(mobj_t __far* actor)
 {
-  int16_t yh=((_g_tmbbox[BOXTOP]   = actor->y+actor->radius)-_g_bmaporgy)>>MAPBLOCKSHIFT;
-  int16_t yl=((_g_tmbbox[BOXBOTTOM]= actor->y-actor->radius)-_g_bmaporgy)>>MAPBLOCKSHIFT;
-  int16_t xh=((_g_tmbbox[BOXRIGHT] = actor->x+actor->radius)-_g_bmaporgx)>>MAPBLOCKSHIFT;
-  int16_t xl=((_g_tmbbox[BOXLEFT]  = actor->x-actor->radius)-_g_bmaporgx)>>MAPBLOCKSHIFT;
+  int16_t yh=((_g_tmbbox[BOXTOP]   = actor->y+MOBJ_RADIUS(actor))-_g_bmaporgy)>>MAPBLOCKSHIFT;
+  int16_t yl=((_g_tmbbox[BOXBOTTOM]= actor->y-MOBJ_RADIUS(actor))-_g_bmaporgy)>>MAPBLOCKSHIFT;
+  int16_t xh=((_g_tmbbox[BOXRIGHT] = actor->x+MOBJ_RADIUS(actor))-_g_bmaporgx)>>MAPBLOCKSHIFT;
+  int16_t xl=((_g_tmbbox[BOXLEFT]  = actor->x-MOBJ_RADIUS(actor))-_g_bmaporgx)>>MAPBLOCKSHIFT;
   int16_t bx, by;
 
   floorz = actor->z;            // remember floor height
@@ -263,7 +263,7 @@ static boolean P_AvoidDropoff(mobj_t __far* actor)
 
 void P_NewChaseDir(mobj_t __far* actor)
 {
-    mobj_t __far* target = actor->target;
+    mobj_t __far* target = MOBJ_TARGET(actor);
     fixed_t deltax = target->x - actor->x;
     fixed_t deltay = target->y - actor->y;
 
@@ -297,12 +297,12 @@ void P_NewChaseDir(mobj_t __far* actor)
 //
 void A_FaceTarget(mobj_t __far* actor)
 {
-  if (!actor->target)
+  if (!MOBJ_TARGET(actor))
     return;
   actor->flags &= ~MF_AMBUSH;
   actor->angle = R_PointToAngle2(actor->x, actor->y,
-                                 actor->target->x, actor->target->y);
-  if (actor->target->flags & MF_SHADOW)
+                                 MOBJ_TARGET(actor)->x, MOBJ_TARGET(actor)->y);
+  if (MOBJ_TARGET(actor)->flags & MF_SHADOW)
     { // killough 5/5/98: remove dependence on order of evaluation:
       int32_t t = P_Random();
       actor->angle += (t-P_Random())<<21;
@@ -320,7 +320,7 @@ void A_PosAttack(mobj_t __far* actor)
   fixed_t slope;
   angle_t t;
 
-  if (!actor->target)
+  if (!MOBJ_TARGET(actor))
     return;
   A_FaceTarget(actor);
   angle = actor->angle;
@@ -340,7 +340,7 @@ void A_SPosAttack(mobj_t __far* actor)
   angle_t bangle;
   fixed_t slope;
 
-  if (!actor->target)
+  if (!MOBJ_TARGET(actor))
     return;
   S_StartSound(actor, sfx_shotgn);
   A_FaceTarget(actor);
@@ -362,7 +362,7 @@ void A_SPosAttack(mobj_t __far* actor)
 
 void A_TroopAttack(mobj_t __far* actor)
 {
-  if (!actor->target)
+  if (!MOBJ_TARGET(actor))
     return;
   A_FaceTarget(actor);
   if (P_CheckMeleeRange(actor))
@@ -370,47 +370,47 @@ void A_TroopAttack(mobj_t __far* actor)
       int16_t damage;
       S_StartSound(actor, sfx_claw);
       damage = (P_Random()%8+1)*3;
-      P_DamageMobj(actor->target, actor, actor, damage);
+      P_DamageMobj(MOBJ_TARGET(actor), actor, actor, damage);
       return;
     }
-  P_SpawnMissile(actor, actor->target, MT_TROOPSHOT);  // launch a missile
+  P_SpawnMissile(actor, MOBJ_TARGET(actor), MT_TROOPSHOT);  // launch a missile
 }
 
 void A_SargAttack(mobj_t __far* actor)
 {
-  if (!actor->target)
+  if (!MOBJ_TARGET(actor))
     return;
   A_FaceTarget(actor);
   if (P_CheckMeleeRange(actor))
     {
       int16_t damage = ((P_Random()%10)+1)*4;
-      P_DamageMobj(actor->target, actor, actor, damage);
+      P_DamageMobj(MOBJ_TARGET(actor), actor, actor, damage);
     }
 }
 
 
 void A_CyberAttack(mobj_t __far* actor)
 {
-  if (!actor->target)
+  if (!MOBJ_TARGET(actor))
     return;
   A_FaceTarget(actor);
   S_StartSound(actor, sfx_rlaunc);
-  P_SpawnMissile(actor, actor->target, MT_ROCKET);
+  P_SpawnMissile(actor, MOBJ_TARGET(actor), MT_ROCKET);
 }
 
 void A_BruisAttack(mobj_t __far* actor)
 {
-  if (!actor->target)
+  if (!MOBJ_TARGET(actor))
     return;
   if (P_CheckMeleeRange(actor))
     {
       int16_t damage;
       S_StartSound(actor, sfx_claw);
       damage = (P_Random()%8+1)*10;
-      P_DamageMobj(actor->target, actor, actor, damage);
+      P_DamageMobj(MOBJ_TARGET(actor), actor, actor, damage);
       return;
     }
-  P_SpawnMissile(actor, actor->target, MT_BRUISERSHOT);  // launch a missile
+  P_SpawnMissile(actor, MOBJ_TARGET(actor), MT_BRUISERSHOT);  // launch a missile
 }
 
 
@@ -464,7 +464,7 @@ void A_Fall(mobj_t __far* actor)
 //
 void A_Explode(mobj_t __far* thingy)
 {
-  P_RadiusAttack( thingy, thingy->target, 128 );
+  P_RadiusAttack( thingy, MOBJ_TARGET(thingy), 128 );
 }
 
 //
@@ -489,8 +489,8 @@ void A_BossDeath(mobj_t __far* mo)
 
     // scan the remaining thinkers to see
     // if all bosses are dead
-    for (th = _g_thinkerclasscap.next; th != &_g_thinkerclasscap; th = th->next)
-        if (th->function == P_MobjThinker)
+    for (th = P_NextThinker(NULL); th; th = P_NextThinker(th))
+        if (P_IsThink(th, P_MobjThinker))
         {
             mobj_t __far* mo2 = (mobj_t __far*) th;
             if (mo2 != mo && mo2->type == mo->type && mo2->health > 0)

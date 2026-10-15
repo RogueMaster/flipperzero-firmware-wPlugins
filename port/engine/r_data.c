@@ -118,9 +118,11 @@ static int16_t numtextures;
 #if defined FLIPPER_DOOM
 // flipper-doom: walls come from FZTX, so of a texture only the width mask,
 // the height and the first patch (masked mid textures, the sky) are used.
-// One table for the level instead of a block per texture with its whole
-// patch list, filled from TEXTURE1 and PNAMES read through the page cache
-// (not the 8.6 KB of both lumps loaded into the zone during level setup).
+// One table instead of a block per texture with its whole patch list, filled
+// from TEXTURE1 and PNAMES read through the page cache (not the 8.6 KB of
+// both lumps loaded into the zone during level setup). It is made at start
+// (the sky, the switches) and kept: the textures are the same on every
+// level, and freed with a level it left a hole in the zone.
 static texture_t __far* textab; // numtextures entries, patchcount 0 = not loaded yet
 
 static void R_LoadTexture(int16_t texture_num)
@@ -133,7 +135,7 @@ static void R_LoadTexture(int16_t texture_num)
     }
     if (!textab)
     {
-        textab = Z_MallocLevel(numtextures * sizeof(texture_t), (void __far*__far*)&textab);
+        textab = Z_MallocStatic(numtextures * sizeof(texture_t));
         _fmemset(textab, 0, numtextures * sizeof(texture_t));
     }
 

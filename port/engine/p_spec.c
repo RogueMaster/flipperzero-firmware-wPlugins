@@ -426,7 +426,7 @@ typedef struct {
 } scroll_t;
 
 
-static void T_Scroll(scroll_t __far* s)
+void T_Scroll(scroll_t __far* s)
 {
 	(*s->textureoffset)++;
 }
@@ -443,7 +443,7 @@ static void T_Scroll(scroll_t __far* s)
 static void Add_Scroller(int16_t affectee)
 {
 	scroll_t __far* s = Z_CallocLevSpec(sizeof *s);
-	s->thinker.function = T_Scroll;
+	P_SetThink(&s->thinker, T_Scroll);
 	s->textureoffset = &_g_sides[affectee].textureoffset;
 	P_AddThinker(&s->thinker);
 }

@@ -68,7 +68,7 @@ typedef struct
   int16_t minlight;
 } lightflash_t;
 
-static void T_LightFlash (lightflash_t __far* flash)
+void T_LightFlash (lightflash_t __far* flash)
 {
   if (--flash->count)
     return;
@@ -105,7 +105,7 @@ typedef struct
   int16_t darktime;
 } strobe_t;
 
-static void T_StrobeFlash (strobe_t __far*   flash)
+void T_StrobeFlash (strobe_t __far*   flash)
 {
   if (--flash->count)
     return;
@@ -140,7 +140,7 @@ typedef struct
   int8_t  direction;
 } glow_t;
 
-static void T_Glow(glow_t __far* g)
+void T_Glow(glow_t __far* g)
 {
   switch(g->direction)
   {
@@ -225,7 +225,7 @@ void P_SpawnLightFlash (sector_t __far* sector)
 
   P_AddThinker (&flash->thinker);
 
-  flash->thinker.function = T_LightFlash;
+  P_SetThink(&flash->thinker, T_LightFlash);
   flash->sector = sector;
   flash->maxlight = sector->lightlevel;
 
@@ -253,7 +253,7 @@ void P_SpawnStrobeFlash(sector_t __far* sector, int16_t fastOrSlow, boolean inSy
 
   flash->sector = sector;
   flash->darktime = fastOrSlow;
-  flash->thinker.function = T_StrobeFlash;
+  P_SetThink(&flash->thinker, T_StrobeFlash);
   flash->maxlight = sector->lightlevel;
   flash->minlight = P_FindMinSurroundingLight(sector, sector->lightlevel);
 
@@ -288,7 +288,7 @@ void P_SpawnGlowingLight(sector_t __far* sector)
   g->sector = sector;
   g->minlight = P_FindMinSurroundingLight(sector,sector->lightlevel);
   g->maxlight = sector->lightlevel;
-  g->thinker.function = T_Glow;
+  P_SetThink(&g->thinker, T_Glow);
   g->direction = -1;
 
   sector->special = 0;
