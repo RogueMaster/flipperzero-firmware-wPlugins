@@ -1274,6 +1274,7 @@ void M_Drawer (void)
   view.title = currentMenu == &MainDef ? "DOOM" : currentMenu == &NewDef ? "SKILL" : currentMenu == &LoadDef ? "LOAD GAME"
              : currentMenu == &SaveDef ? "SAVE GAME" : currentMenu == &OptionsDef ? "OPTIONS"
              : currentMenu == &LevelDef ? level : currentMenu == &SoundDef ? "SOUND" : "";
+  view.logo = currentMenu == &MainDef;
   view.cursor = -1;
   for (int16_t i = 0; i < currentMenu->numitems && view.count < FZ_MENU_ITEMS; i++)
   {

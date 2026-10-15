@@ -338,9 +338,18 @@ static uint8_t* api_frame_lock(void)
 	return app->frame;
 }
 
+// The game's main menu's logo: read when it shows, freed a second after it
+// went (the game started)
+static uint8_t* menu_logo;
+static uint32_t menu_logo_frame;
+
 static void api_frame_unlock(void)
 {
 	app->engine_frames++;
+	if(menu_logo && app->engine_frames - menu_logo_frame > 35) {
+		free(menu_logo);
+		menu_logo = NULL;
+	}
 	// heartbeat: if the game ever hangs, the last line shows where it was
 	// (every 100 frames: each line costs an SD write)
 	if(app->engine_frames % 100 == 0) {
@@ -370,7 +379,12 @@ static void api_music(uint8_t song, uint8_t looping)
 // read past its end gives zeros, a write past it fills the gap with zeros.
 static void api_menu(uint8_t* frame, const fz_menu_t* menu)
 {
-	menu_draw(frame, app->gray.period, menu);
+	if(menu->logo && !menu_logo) {
+		menu_logo = malloc(MENU_LOGO_BYTES);
+		if(!ui_logo_small_read(app->storage, menu_logo)) memset(menu_logo, 0, MENU_LOGO_BYTES);
+	}
+	if(menu->logo) menu_logo_frame = app->engine_frames;
+	menu_draw(frame, app->gray.period, menu, menu->logo ? menu_logo : NULL);
 }
 
 static void api_set_volumes(uint8_t effects, uint8_t music)
@@ -574,6 +588,8 @@ static int run_engine(DoomApp* a, const fz_image_header_t* hdr, uint8_t map, uin
 	gray_display_lateness_reset(a->display);
 	const uint32_t started = furi_get_tick();
 	int result = call_engine(&api, hdr->entry, ram + hdr->got_offset);
+	free(menu_logo);
+	menu_logo = NULL;
 
 	uint32_t build_us, commit_us, spin_us, late_max_us, late_count, seconds = (furi_get_tick() - started) / furi_kernel_get_tick_frequency();
 	gray_display_costs(a->display, &build_us, &commit_us, &spin_us);

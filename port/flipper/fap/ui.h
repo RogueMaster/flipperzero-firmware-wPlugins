@@ -25,6 +25,8 @@ void ui_clear(Ui* ui);
 
 // Doom's logo, 123x60
 void ui_logo(Ui* ui, int x, int y);
+// the small one (60x29, 4 bits a pixel: MENU_LOGO_BYTES) for the game's menu
+bool ui_logo_small_read(Storage* storage, uint8_t* dest);
 
 int ui_text_width(const char* text);
 // dark letters with a white halo; returns where the text ends

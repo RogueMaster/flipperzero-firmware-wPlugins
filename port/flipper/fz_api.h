@@ -18,7 +18,7 @@
 
 #include "../platform/fz_menu.h"
 
-#define FZ_API_VERSION 14
+#define FZ_API_VERSION 15
 
 // Buttons, as a bit mask in fz_api_t.buttons()
 enum

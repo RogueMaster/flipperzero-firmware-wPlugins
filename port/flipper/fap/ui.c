@@ -84,6 +84,17 @@ static bool read_ui_bin(Ui* ui, uint32_t pos, void* dest, uint16_t bytes)
 }
 
 
+bool ui_logo_small_read(Storage* storage, uint8_t* dest)
+{
+	File* f = storage_file_alloc(storage);
+	const uint16_t bytes = (UI_LOGO_SMALL_W + 1) / 2 * UI_LOGO_SMALL_H;
+	const bool ok = storage_file_open(f, APP_ASSETS_PATH("ui.bin"), FSAM_READ, FSOM_OPEN_EXISTING) &&
+	                storage_file_seek(f, UI_LOGO_SMALL_POS, true) && storage_file_read(f, dest, bytes) == bytes;
+	storage_file_free(f);
+	return ok;
+}
+
+
 void ui_logo(Ui* ui, int x, int y)
 {
 	// through the out buffer (the splash draws it once)

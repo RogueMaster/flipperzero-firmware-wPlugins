@@ -21,6 +21,7 @@ typedef struct
 	char value[FZ_MENU_ITEMS][4]; // shown on the right ("ON", "3"), "" for none
 	uint8_t count;
 	int8_t cursor;
+	uint8_t logo;        // the main menu: Doom's logo over the items (not the title)
 	const char* message; // a question or notice instead of items ('\n' between lines), or NULL
 } fz_menu_t;
 

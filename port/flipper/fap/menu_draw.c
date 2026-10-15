@@ -91,24 +91,56 @@ static void menu_message(uint8_t* frame, uint8_t period, const char* s)
 	for(int i = 0; i < count; i++, y += LINE) menu_text_center(frame, period, y, lines[i], len[i]);
 }
 
-void menu_draw(uint8_t* frame, uint8_t period, const fz_menu_t* m)
+// Doom's logo (60x29, 4 bits a pixel, 0 transparent, 1 dark .. 15 light)
+// h pixels tall, centred in the view, the nearest pixel of the image each:
+// like the letters, a light outline first, then the logo, its grays
+// stretched darker (its own mid grays sank into the walls')
+static void menu_logo(uint8_t* frame, uint8_t period, const uint8_t* logo, int h)
 {
-	// the game behind, washed out to a third of its darkness
-	for(int y = 0; y < 64; y++)
-		for(int x = 0; x < 120; x++) frame[y * 128 + x] /= 3;
+	const int w = MENU_LOGO_W * h / MENU_LOGO_H, x0 = (120 - w) / 2;
+	for(int pass = 0; pass < 2; pass++)
+		for(int y = 0; y < h; y++) {
+			const uint8_t* row = logo + (y * MENU_LOGO_H / h) * ((MENU_LOGO_W + 1) / 2);
+			for(int x = 0; x < w; x++) {
+				const int sx = x * MENU_LOGO_W / w;
+				const uint8_t n = (row[sx >> 1] >> ((sx & 1) * 4)) & 15;
+				if(!n) continue;
+				if(pass) {
+					const int level = (15 - n) * period / 9;
+					menu_put(frame, x0 + x, y, level > period ? period : level);
+				} else
+					for(int dy = -1; dy <= 1; dy++)
+						for(int dx = -1; dx <= 1; dx++) menu_put(frame, x0 + x + dx, y + dy, 0);
+			}
+		}
+}
 
+void menu_draw(uint8_t* frame, uint8_t period, const fz_menu_t* m, const uint8_t* logo)
+{
 	if(m->message) {
 		menu_message(frame, period, m->message);
 		return;
 	}
-	if(m->title) menu_text_center(frame, period, 1, m->title, strlen(m->title));
 
-	// the rows around the cursor when there are more items than rows
-	int first = m->cursor - ROWS / 2;
-	if(first > m->count - ROWS) first = m->count - ROWS;
+	// The main menu: the logo above, smaller the lower the item picked, so
+	// that it shows with the items above it. Else the title.
+	int top = TOP, rows = ROWS, first;
+	if(m->logo && logo) {
+		int h = MENU_LOGO_H - m->cursor * 4;
+		if(h < 12) h = 0; // too small to read: none
+		if(h) menu_logo(frame, period, logo, h);
+		top = h ? h + 3 : 2;
+		rows = (64 - top) / LINE;
+		first = m->cursor - rows + 1;
+	} else {
+		if(m->title) menu_text_center(frame, period, 1, m->title, strlen(m->title));
+		// the rows around the cursor when there are more items than rows
+		first = m->cursor - ROWS / 2;
+	}
+	if(first > m->count - rows) first = m->count - rows;
 	if(first < 0) first = 0;
-	for(int i = first; i < m->count && i < first + ROWS; i++) {
-		const int y = TOP + (i - first) * LINE;
+	for(int i = first; i < m->count && i < first + rows; i++) {
+		const int y = top + (i - first) * LINE;
 		if(i == m->cursor) menu_text(frame, period, 2, y, ">", 1);
 		if(m->item[i]) menu_text(frame, period, MARGIN, y, m->item[i], strlen(m->item[i]));
 		if(m->value[i][0])
