@@ -159,12 +159,16 @@ static void lcd_send_dma(uint8_t* buf)
 	furi_hal_spi_acquire(&furi_hal_spi_bus_handle_display);
 	// The firmware drives the display at 4 MHz; the ST7567 takes SCLK pulses
 	// down to 50 ns (10 MHz), so 8 MHz halves the time the shared bus is held.
-	// acquire set the firmware's preset, the next acquire (the SD card's)
-	// sets its own again.
+	// acquire set the firmware's preset (and selected the display), the next
+	// acquire (the SD card's) sets its own again. The display is deselected
+	// while the SPI is off and on again: with CS high it drops any partial
+	// byte, so a stray clock edge cannot shift the bits that follow.
 	SPI_TypeDef* spi = furi_hal_spi_bus_handle_display.bus->spi;
+	furi_hal_gpio_write(&gpio_display_cs, true);
 	LL_SPI_Disable(spi);
 	LL_SPI_SetBaudRatePrescaler(spi, LL_SPI_BAUDRATEPRESCALER_DIV8);
 	LL_SPI_Enable(spi);
+	furi_hal_gpio_write(&gpio_display_cs, false);
 	for(uint8_t page = 0; page < 8; page++) {
 		const uint8_t cmd[] = {0x10 | (x >> 4), 0x00 | (x & 15), 0xb0 | page};
 		furi_hal_gpio_write(&gpio_display_di, false);
