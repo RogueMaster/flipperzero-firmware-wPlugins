@@ -154,12 +154,27 @@ __attribute__((optimize("O2"))) static void render_subframe(GrayDisplay* d, Subf
 // flipmode_x_offset), so this does too.
 static void lcd_send_dma(uint8_t* buf, uint8_t sync)
 {
+	static const uint8_t display_on[] = {0xaf}, start_line[] = {0x40}, off_on[] = {0xae, 0xaf},
+	                     power_save[] = {0xae, 0xa5, 0xa4, 0xaf};
+	static uint8_t subframes; // for the power save once a second
+	const uint8_t* cmd = NULL;
+	size_t len = 0;
+	switch(sync) {
+	case GraySyncDisplayOn: cmd = display_on, len = sizeof(display_on); break;
+	case GraySyncStartLine: cmd = start_line, len = sizeof(start_line); break;
+	case GraySyncOffOn: cmd = off_on, len = sizeof(off_on); break;
+	case GraySyncPowerSave:
+		if(++subframes >= 75) {
+			subframes = 0;
+			cmd = power_save, len = sizeof(power_save);
+		}
+		break;
+	}
 	const uint8_t x = furi_hal_rtc_is_flag_set(FuriHalRtcFlagHandOrient) ? 4 : 0;
 	furi_hal_spi_acquire(&furi_hal_spi_bus_handle_display);
-	if(sync == GraySyncDisplayOn || sync == GraySyncStartLine) {
-		const uint8_t cmd = sync == GraySyncDisplayOn ? 0xaf : 0x40;
+	if(cmd) {
 		furi_hal_gpio_write(&gpio_display_di, false);
-		furi_hal_spi_bus_tx(&furi_hal_spi_bus_handle_display, &cmd, 1, 100);
+		furi_hal_spi_bus_tx(&furi_hal_spi_bus_handle_display, cmd, len, 100);
 	}
 	for(uint8_t page = 0; page < 8; page++) {
 		const uint8_t cmd[] = {0x10 | (x >> 4), 0x00 | (x & 15), 0xb0 | page};
