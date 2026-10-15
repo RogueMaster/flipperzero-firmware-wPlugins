@@ -42,7 +42,7 @@ struct GrayDisplay
 	void* overlay_context;
 	volatile bool stop;
 	volatile uint16_t actual_rate;
-	volatile uint32_t build_us, commit_us; // averages over the last second
+	volatile uint32_t build_us, commit_us, spin_us; // averages over the last second
 	volatile uint32_t late_worst_us, late_count;
 	bool fast_layout; // canvas buffer is the usual u8g2 layout: 8-row pages of 128 bytes
 };
@@ -110,26 +110,25 @@ static bool detect_layout(Canvas* canvas)
 
 
 // Hot: runs for every subframe (~75 times a second): a table lookup a pixel.
+// A byte of the buffer is 8 pixels of a column (the ST7567's pages), made in
+// one go from the column's 8 rows: a page starts at a row a multiple of 4, so
+// row r uses the tables of row phase r & 3.
 __attribute__((optimize("O2"))) static void render_subframe(GrayDisplay* d, SubframeTable on)
 {
 	if(d->fast_layout) {
 		uint8_t* buf = canvas_get_buffer(d->canvas);
 		for(int page = 0; page < 8; page++) {
 			uint8_t* out = buf + page * 128;
-			memset(out, 0, 128);
-			for(int r = 0; r < 8; r++) {
-				const int y = page * 8 + r;
-				const uint8_t* row = d->frame + y * 128;
-				const uint8_t* p0 = on[y & 3][0];
-				const uint8_t* p1 = on[y & 3][1];
-				const uint8_t* p2 = on[y & 3][2];
-				const uint8_t* p3 = on[y & 3][3];
-				for(int x = 0; x < 128; x += 4) {
-					out[x] |= p0[row[x]] << r;
-					out[x + 1] |= p1[row[x + 1]] << r;
-					out[x + 2] |= p2[row[x + 2]] << r;
-					out[x + 3] |= p3[row[x + 3]] << r;
-				}
+			const uint8_t* rows = d->frame + page * 8 * 128;
+			for(int x = 0; x < 128; x++) {
+				const uint8_t* col = rows + x;
+				const uint8_t* t0 = on[0][x & 3];
+				const uint8_t* t1 = on[1][x & 3];
+				const uint8_t* t2 = on[2][x & 3];
+				const uint8_t* t3 = on[3][x & 3];
+				out[x] = t0[col[0 * 128]] | t1[col[1 * 128]] << 1 | t2[col[2 * 128]] << 2 |
+				         t3[col[3 * 128]] << 3 | t0[col[4 * 128]] << 4 | t1[col[5 * 128]] << 5 |
+				         t2[col[6 * 128]] << 6 | t3[col[7 * 128]] << 7;
 			}
 		}
 	} else {
@@ -185,7 +184,7 @@ static int32_t display_thread(void* context)
 {
 	GrayDisplay* d = context;
 	const uint32_t cpu_us = furi_hal_cortex_instructions_per_microsecond();
-	uint32_t next = DWT->CYCCNT, window = DWT->CYCCNT, shown = 0, build = 0, commit = 0;
+	uint32_t next = DWT->CYCCNT, window = DWT->CYCCNT, shown = 0, build = 0, commit = 0, spin = 0;
 	static SubframeTable on; // 1 KB
 
 	while(!d->stop) {
@@ -204,16 +203,19 @@ static int32_t display_thread(void* context)
 			furi_mutex_release(d->mutex);
 			build += DWT->CYCCNT - t0;
 
-			// sleep until ~1 ms before the deadline, then spin (high priority,
-			// so keep the spin short)
+			// sleep a tick at a time (waking at the next 1 ms tick) while the
+			// deadline is over a tick away, then spin (high priority: the spin
+			// is time taken from the game, 0.1..1.1 ms; sleeping whole
+			// milliseconds from mid-tick left 1..3)
 			next += (uint32_t)((uint64_t)cpu_us * 100000000U / config.rate100);
-			int32_t wait_us = (int32_t)(next - DWT->CYCCNT) / (int32_t)cpu_us;
-			if(wait_us > 1500)
-				furi_delay_ms((wait_us - 1000) / 1000);
-			else if(wait_us < -50000)
+			if((int32_t)(next - DWT->CYCCNT) / (int32_t)cpu_us < -50000)
 				next = DWT->CYCCNT; // fell far behind: resync
+			while((int32_t)(next - DWT->CYCCNT) / (int32_t)cpu_us > 1100)
+				furi_delay_tick(1);
+			const uint32_t spin_from = DWT->CYCCNT;
 			while((int32_t)(next - DWT->CYCCNT) > 0) {
 			}
+			spin += DWT->CYCCNT - spin_from;
 
 			// a commit that starts late or takes long (SD holding the shared SPI
 			// bus) shows the subframe at the wrong time
@@ -236,7 +238,8 @@ static int32_t display_thread(void* context)
 				d->actual_rate = shown * 1000000ULL / elapsed;
 				d->build_us = build / shown / cpu_us;
 				d->commit_us = commit / shown / cpu_us;
-				shown = build = commit = 0;
+				d->spin_us = spin / shown / cpu_us;
+				shown = build = commit = spin = 0;
 				window = DWT->CYCCNT;
 			}
 		}
@@ -312,8 +315,9 @@ void gray_display_lateness_reset(GrayDisplay* d)
 }
 
 
-void gray_display_costs(GrayDisplay* d, uint32_t* build_us, uint32_t* commit_us)
+void gray_display_costs(GrayDisplay* d, uint32_t* build_us, uint32_t* commit_us, uint32_t* spin_us)
 {
 	*build_us = d->build_us;
 	*commit_us = d->commit_us;
+	*spin_us = d->spin_us;
 }

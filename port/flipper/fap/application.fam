@@ -3,7 +3,7 @@ App(
     name="DOOM",
     apptype=FlipperAppType.EXTERNAL,
     entry_point="doom_app",
-    stack_size=6 * 1024, # 4.5 KB hung when sliding along walls
+    stack_size=5 * 1024, # 4.5 KB hung when sliding along walls (long ago: the benchmark's deepest is 3.6 KB now, the log says)
     fap_category="Games",
     fap_icon="icon.png", # 10x10, the D of the logo
     fap_file_assets="files",

@@ -31,7 +31,9 @@ void gray_display_set_overlay(GrayDisplay* display, GrayOverlay overlay, void* c
 uint16_t gray_display_actual_rate(GrayDisplay* display);
 
 // Average microseconds per subframe spent building it and sending it to the LCD.
-void gray_display_costs(GrayDisplay* display, uint32_t* build_us, uint32_t* commit_us);
+// a subframe's average build, LCD send and spin before it (the waiting
+// for the moment the CPU does not get back), over the last second
+void gray_display_costs(GrayDisplay* display, uint32_t* build_us, uint32_t* commit_us, uint32_t* spin_us);
 
 // How late subframes reached the LCD since the last reset: the worst delay and
 // how many were more than 1 ms late (late subframes make the grays drift).

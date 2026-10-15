@@ -522,12 +522,12 @@ static int run_engine(DoomApp* a, const fz_image_header_t* hdr, uint8_t map, uin
 	const uint32_t started = furi_get_tick();
 	int result = call_engine(&api, hdr->entry, ram + hdr->got_offset);
 
-	uint32_t build_us, commit_us, late_max_us, late_count, seconds = (furi_get_tick() - started) / furi_kernel_get_tick_frequency();
-	gray_display_costs(a->display, &build_us, &commit_us);
+	uint32_t build_us, commit_us, spin_us, late_max_us, late_count, seconds = (furi_get_tick() - started) / furi_kernel_get_tick_frequency();
+	gray_display_costs(a->display, &build_us, &commit_us, &spin_us);
 	gray_display_lateness(a->display, &late_max_us, &late_count);
-	trace("played %lus: Doom %lu.%lu fps; subframes %u/s at %lu us build + %lu us LCD", seconds,
+	trace("played %lus: Doom %lu.%lu fps; subframes %u/s at %lu us build + %lu us LCD + %lu us spin", seconds,
 	      seconds ? a->engine_frames / seconds : 0, seconds ? a->engine_frames * 10 / seconds % 10 : 0,
-	      gray_display_actual_rate(a->display), build_us, commit_us);
+	      gray_display_actual_rate(a->display), build_us, commit_us, spin_us);
 	trace("late subframes: %lu over 1 ms, worst %lu us; WAD reads %lu", late_count, late_max_us, a->wad_reads);
 
 	trace("engine returned %d, stack never used %lu B", result, furi_thread_get_stack_space(furi_thread_get_current_id()));

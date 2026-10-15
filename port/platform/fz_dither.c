@@ -54,19 +54,11 @@ void fz_gray_put(uint8_t* out, int16_t x, int16_t y, uint8_t level)
 // one blank row stands in for the rows above the first and below the last
 static const uint8_t none_row[FZ_W];
 
-__attribute__((optimize("O2")))
-void fz_dither(const uint8_t* src, uint8_t* out, const fz_gray_t* g, boolean in_game)
+// The body, inlined twice: scale is 16 up to 15 levels (the usual case), and
+// a constant there turns fz_level's division and remainder into shifts.
+static inline __attribute__((always_inline, optimize("O2")))
+void fz_dither_frame(const uint8_t* src, uint8_t* out, const uint8_t* lut, const uint8_t period, const uint8_t scale, boolean in_game)
 {
-	// No clearing first: the display thread reads this frame while it is being
-	// written, and a cleared (light) frame showing through washed the grays out,
-	// the more the faster Doom ran. Every pixel is overwritten in place.
-	if (!in_game) // no HUD then: blank its columns
-		for (int16_t y = 0; y < FZ_SCREEN_H; y++)
-			memset(out + y * FZ_SCREEN_W + FZ_W, 0, FZ_SCREEN_W - FZ_W);
-
-	const uint8_t* lut = g->lum_to_level;
-	const uint8_t period = g->period;
-	const uint8_t scale = fz_lut_scale(period);
 
 	// 3x3 luminance sums for the sprites' local mean: colsum[x] holds the sum
 	// of rows y-1..y+1 in column x (out-of-frame rows count as their edge row)
@@ -145,4 +137,22 @@ void fz_dither(const uint8_t* src, uint8_t* out, const fz_gray_t* g, boolean in_
 			o[x] = level;
 		}
 	}
+}
+
+
+__attribute__((optimize("O2")))
+void fz_dither(const uint8_t* src, uint8_t* out, const fz_gray_t* g, boolean in_game)
+{
+	// No clearing first: the display thread reads this frame while it is being
+	// written, and a cleared (light) frame showing through washed the grays out,
+	// the more the faster Doom ran. Every pixel is overwritten in place.
+	if (!in_game) // no HUD then: blank its columns
+		for (int16_t y = 0; y < FZ_SCREEN_H; y++)
+			memset(out + y * FZ_SCREEN_W + FZ_W, 0, FZ_SCREEN_W - FZ_W);
+
+	const uint8_t scale = fz_lut_scale(g->period);
+	if (scale == 16)
+		fz_dither_frame(src, out, g->lum_to_level, g->period, 16, in_game);
+	else
+		fz_dither_frame(src, out, g->lum_to_level, g->period, scale, in_game);
 }
