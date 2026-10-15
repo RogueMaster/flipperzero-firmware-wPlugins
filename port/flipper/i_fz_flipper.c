@@ -324,11 +324,11 @@ int fz_engine_main(const fz_api_t* loader_api)
 	static char map[2], skill[2];
 	map[0] = '0' + api->start_map;
 	skill[0] = '0' + api->start_skill;
-	static const char* argv[] = {"doom", "-warp", map, "-skill", skill, "-quickturn"};
+	static const char* argv[] = {"doom", "-warp", map, "-skill", skill};
 	static const char* benchmark[] = {"doom", "-timedemo", "demo3"}; // ends with I_Error("Timed ...")
 	if (api->start_map == 0)
 		D_DoomMain(3, benchmark);
 	else
-		D_DoomMain(api->quick_turn ? 6 : 5, argv);
+		D_DoomMain(5, argv);
 	return 0;
 }

@@ -16,7 +16,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define FZ_API_VERSION 11
+#define FZ_API_VERSION 10
 
 // Buttons, as a bit mask in fz_api_t.buttons()
 enum
@@ -63,7 +63,6 @@ typedef struct
 
 	uint8_t start_map;   // E1Mx; 0 = benchmark: play demo3 as fast as possible (-timedemo)
 	uint8_t start_skill; // 1 (I'm too young to die) .. 5 (Nightmare!)
-	uint8_t quick_turn;  // 1: turn at full speed at once (no slow start)
 
 	int  (*vsnprintf)(char* str, size_t size, const char* format, va_list args);
 	void (*log)(const char* message);
