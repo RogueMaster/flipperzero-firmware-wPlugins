@@ -12,8 +12,6 @@
  */
 
 #include <furi.h>
-#include <stdlib.h>
-#include <string.h>
 #include <input/input.h>
 
 #include "../../platform/fz_graymap.h"
@@ -43,8 +41,6 @@ bool gray_config_load(Storage* storage, GrayConfig* config)
 			config->rate100 = rate100;
 			config->period = period;
 			config->gamma = gamma100 / 100.0f;
-			const char* lcd = strstr(text, "lcd=");
-			config->lcd_rate = lcd && atoi(lcd + 4) < GRAY_LCD_RATES ? atoi(lcd + 4) : 0;
 			ok = true;
 		}
 	}
@@ -59,8 +55,8 @@ void gray_config_save(Storage* storage, const GrayConfig* config)
 	File* f = storage_file_alloc(storage);
 	if(storage_file_open(f, CONFIG_FILE, FSAM_WRITE, FSOM_CREATE_ALWAYS)) {
 		char text[64];
-		int n = snprintf(text, sizeof(text), "rate100=%d period=%d gamma=%d lcd=%d\n", config->rate100,
-		                 config->period, (int)(config->gamma * 100 + 0.5f), config->lcd_rate);
+		int n = snprintf(text, sizeof(text), "rate100=%d period=%d gamma=%d\n", config->rate100, config->period,
+		                 (int)(config->gamma * 100 + 0.5f));
 		storage_file_write(f, text, n);
 	}
 	storage_file_free(f);
@@ -119,17 +115,14 @@ static void update_line(Calibration* c)
 {
 	switch(c->step) {
 	case 0:
-		snprintf(c->line, sizeof(c->line), "1/4 LCD rate (test) <> %d Hz", gray_lcd_rates[c->config.lcd_rate]);
-		break;
-	case 1:
-		snprintf(c->line, sizeof(c->line), "2/4 Steady? <> %d.%02dHz (%d)", c->config.rate100 / 100,
+		snprintf(c->line, sizeof(c->line), "1/3 Steady? <> %d.%02dHz (%d)", c->config.rate100 / 100,
 		         c->config.rate100 % 100, gray_display_actual_rate(c->display));
 		break;
-	case 2:
-		snprintf(c->line, sizeof(c->line), "3/4 Bars differ? <> %d grays", c->config.period + 1);
+	case 1:
+		snprintf(c->line, sizeof(c->line), "2/3 Bars differ? <> %d grays", c->config.period + 1);
 		break;
 	default:
-		snprintf(c->line, sizeof(c->line), "4/4 Even fade? <> gamma %d.%02d", (int)c->config.gamma,
+		snprintf(c->line, sizeof(c->line), "3/3 Even fade? <> gamma %d.%02d", (int)c->config.gamma,
 		         (int)(c->config.gamma * 100 + 0.5f) % 100);
 		break;
 	}
@@ -157,26 +150,22 @@ bool calibration_run(GrayDisplay* display, uint8_t* frame, GrayConfig* config, F
 		if(e.type == InputTypeRepeat && (e.key == InputKeyOk || e.key == InputKeyBack)) continue;
 
 		int dir = e.key == InputKeyRight ? 1 : e.key == InputKeyLeft ? -1 : 0;
-		if(c.step == 0 && dir) {
-			// a new LCD rate: the subframe rate starts at its nominal value
-			c.config.lcd_rate = (c.config.lcd_rate + GRAY_LCD_RATES + dir) % GRAY_LCD_RATES;
-			c.config.rate100 = gray_lcd_rates[c.config.lcd_rate] * 100;
-		} else if(c.step == 1) {
+		if(c.step == 0) {
 			// left/right 0.01 Hz, up/down 0.1 Hz
 			if(e.key == InputKeyUp) dir = 10;
 			if(e.key == InputKeyDown) dir = -10;
 			c.config.rate100 = CLAMP(c.config.rate100 + dir, 30000, 1000);
-		} else if(c.step == 2 && dir) {
+		} else if(c.step == 1 && dir) {
 			size_t i = 0;
 			while(i < COUNT_OF(periods) && periods[i] != c.config.period) i++;
 			i = (i + COUNT_OF(periods) + dir) % COUNT_OF(periods);
 			c.config.period = periods[i];
-		} else if(c.step == 3 && dir) {
+		} else if(c.step == 2 && dir) {
 			c.config.gamma = CLAMP(c.config.gamma + dir * 0.1f, 4.0f, 0.2f);
 		}
 
 		if(e.key == InputKeyOk) {
-			if(++c.step == 4) done = true;
+			if(++c.step == 3) done = true;
 		}
 		if(e.key == InputKeyBack) {
 			if(c.step == 0)
@@ -186,7 +175,7 @@ bool calibration_run(GrayDisplay* display, uint8_t* frame, GrayConfig* config, F
 		}
 
 		gray_display_set_config(display, c.config);
-		calibration_pattern(frame, &c.config, c.step == 3);
+		calibration_pattern(frame, &c.config, c.step == 2);
 		update_line(&c);
 	}
 

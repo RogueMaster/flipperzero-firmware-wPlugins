@@ -44,7 +44,6 @@ struct GrayDisplay
 	volatile uint32_t build_us, commit_us; // averages over the last second
 	volatile uint32_t late_worst_us, late_count;
 	bool fast_layout; // canvas buffer is the usual u8g2 layout: 8-row pages of 128 bytes
-	uint8_t lcd_rate_set; // the frame rate sent to the LCD (0: its default)
 };
 
 
@@ -142,21 +141,6 @@ __attribute__((optimize("O2"))) static void render_subframe(GrayDisplay* d, Subf
 }
 
 
-const uint16_t gray_lcd_rates[GRAY_LCD_RATES] = {75, 110, 150, 190};
-
-// ST7567A display setting mode: enter, duty 1/65, bias 1/9 (the firmware's),
-// frame rate FR, leave; then display start line 0 (on a plain ST7567 the
-// enter and leave bytes set the start line instead).
-static void lcd_set_frame_rate(uint8_t fr)
-{
-	const uint8_t cmd[] = {0x72, 0xd4, 0x90, (uint8_t)(0x98 | fr), 0x70, 0x40};
-	furi_hal_spi_acquire(&furi_hal_spi_bus_handle_display);
-	furi_hal_gpio_write(&gpio_display_di, false);
-	furi_hal_spi_bus_tx(&furi_hal_spi_bus_handle_display, cmd, sizeof(cmd), 100);
-	furi_hal_spi_release(&furi_hal_spi_bus_handle_display);
-}
-
-
 #if defined FZ_LCD_DMA
 // The canvas buffer to the ST7567 page by page, as u8g2's st756x driver sends
 // it (column address, page address, 128 data bytes), but the data goes by DMA:
@@ -195,12 +179,6 @@ static int32_t display_thread(void* context)
 		furi_mutex_acquire(d->mutex, FuriWaitForever);
 		GrayConfig config = d->config;
 		furi_mutex_release(d->mutex);
-
-		// the LCD's frame rate, when the calibration changed it (once)
-		if(config.lcd_rate != d->lcd_rate_set && config.lcd_rate < GRAY_LCD_RATES) {
-			lcd_set_frame_rate(config.lcd_rate);
-			d->lcd_rate_set = config.lcd_rate;
-		}
 
 		for(uint8_t sf = 0; sf < config.period && !d->stop; sf++) {
 			// build first, then send at the exact moment: the build time varies,
@@ -278,7 +256,6 @@ void gray_display_stop(GrayDisplay* d)
 	d->stop = true;
 	furi_thread_join(d->thread);
 	furi_thread_free(d->thread);
-	if(d->lcd_rate_set) lcd_set_frame_rate(0); // back to 75 Hz for the firmware
 	gui_direct_draw_release(d->gui);
 	furi_mutex_free(d->mutex);
 	free(d);
