@@ -25,6 +25,7 @@
 #include "gray_display.h"
 #include "sound.h"
 #include "doom_menu.h"
+#include "rawsd.h"
 #include "ui.h"
 
 #define TAG "Doom"
@@ -49,6 +50,9 @@
 #define RUN_LOG      EXT_PATH("apps_data/flipper_doom/last_run.txt")
 // while this file exists, New Game runs Doom's demo3 as a benchmark (-timedemo)
 #define BENCHMARK    EXT_PATH("apps_data/flipper_doom/benchmark")
+// while this file exists, the WAD is read through the file API only (no
+// sector reads, see rawsd.c)
+#define RAWSD_OFF    EXT_PATH("apps_data/flipper_doom/rawsd_off")
 #define MAX_ALLOCS   8
 
 int __wrap_vsnprintf(char* str, size_t size, const char* format, va_list args);
@@ -263,6 +267,12 @@ static void api_wad_read(uint32_t pos, void* dest, uint16_t length)
 {
 	const uint32_t t0 = DWT->CYCCNT;
 	furi_mutex_acquire(app->wad_lock, FuriWaitForever);
+	if(rawsd_read(pos, dest, length)) {
+		app->wad_reads += (length + WAD_READ_CHUNK - 1) / WAD_READ_CHUNK;
+		furi_mutex_release(app->wad_lock);
+		app->wad_cycles += DWT->CYCCNT - t0;
+		return;
+	}
 	storage_file_seek(app->wad, pos, true);
 	uint8_t* d = dest;
 	while(length) {
@@ -681,6 +691,11 @@ int32_t doom_app(void* p)
 		} else {
 			sound_set_wad(app->sound, app->wad, app->wad_lock);
 			find_menu_sounds(app);
+			if(!storage_file_exists(app->storage, RAWSD_OFF)) {
+				char why[48];
+				const bool raw = rawsd_open("/apps_data/flipper_doom/FZDOOM.WAD", app->wad, why, sizeof(why));
+				trace("WAD sector reads: %s (%s)", raw ? "on" : "off", why);
+			}
 			trace("WAD open, menu");
 			MenuChoice choice;
 			for(MenuAction action; (action = run_menu(app, &choice)) != MenuActionQuit;) {
@@ -716,6 +731,7 @@ int32_t doom_app(void* p)
 				}
 			}
 		}
+		rawsd_close();
 		sound_set_wad(app->sound, NULL, NULL);
 		storage_file_free(app->wad);
 	}
