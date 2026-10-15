@@ -150,7 +150,15 @@ most of the CPU. On the 64 MHz Cortex-M4:
   average the subframes, as [lcdvideo.py](../port/tools/lcdvideo.py) does for
   the simulator.
 - **The controller is never truly synchronized.** A very small rate mismatch
-  still drifts, just very slowly; temperature can shift the oscillator.
+  still drifts, just very slowly; temperature can shift the oscillator. The
+  result is a tear line, the row where the panel's scan meets the update,
+  rolling slowly up or down. Matching the rate only slows it down. The ST7567
+  cannot be read over its serial interface and has no frame signal wired to
+  the MCU, and no command resets its scan without a visible artifact: tested
+  on the device, display on (0xAF) and start line (0x40) change nothing,
+  display off and on (0xAE 0xAF) every subframe streaks the columns, and power
+  save (0xAE 0xA5 / 0xA4 0xAF), which does restart the oscillator, blanks the
+  whole screen.
 
 ## Public domain dedication
 
