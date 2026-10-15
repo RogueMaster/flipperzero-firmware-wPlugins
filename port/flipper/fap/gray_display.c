@@ -21,6 +21,7 @@
 
 #include <furi.h>
 #include <furi_hal.h>
+#include <stm32wbxx_ll_spi.h>
 
 #include "../../platform/fz_graymap.h"
 #include "gray_display.h"
@@ -156,6 +157,14 @@ static void lcd_send_dma(uint8_t* buf)
 {
 	const uint8_t x = furi_hal_rtc_is_flag_set(FuriHalRtcFlagHandOrient) ? 4 : 0;
 	furi_hal_spi_acquire(&furi_hal_spi_bus_handle_display);
+	// The firmware drives the display at 4 MHz; the ST7567 takes SCLK pulses
+	// down to 50 ns (10 MHz), so 8 MHz halves the time the shared bus is held.
+	// acquire set the firmware's preset, the next acquire (the SD card's)
+	// sets its own again.
+	SPI_TypeDef* spi = furi_hal_spi_bus_handle_display.bus->spi;
+	LL_SPI_Disable(spi);
+	LL_SPI_SetBaudRatePrescaler(spi, LL_SPI_BAUDRATEPRESCALER_DIV8);
+	LL_SPI_Enable(spi);
 	for(uint8_t page = 0; page < 8; page++) {
 		const uint8_t cmd[] = {0x10 | (x >> 4), 0x00 | (x & 15), 0xb0 | page};
 		furi_hal_gpio_write(&gpio_display_di, false);
