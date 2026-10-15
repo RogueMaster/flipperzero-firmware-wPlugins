@@ -53,6 +53,7 @@
 // while this file exists, the WAD is read through the file API only (no
 // sector reads, see rawsd.c)
 #define RAWSD_OFF    EXT_PATH("apps_data/flipper_doom/rawsd_off")
+#define SAVE_FILE    EXT_PATH("apps_data/flipper_doom/save.bin") // the game's save slots and settings
 #define MAX_ALLOCS   8
 
 int __wrap_vsnprintf(char* str, size_t size, const char* format, va_list args);
@@ -365,6 +366,38 @@ static void api_music(uint8_t song, uint8_t looping)
 	sound_music(app->sound, song, looping);
 }
 
+// The save file, opened for each access (saving and loading are rare): a
+// read past its end gives zeros, a write past it fills the gap with zeros.
+static void api_save_read(uint32_t offset, void* dest, uint16_t length)
+{
+	memset(dest, 0, length);
+	File* f = storage_file_alloc(app->storage);
+	if(storage_file_open(f, SAVE_FILE, FSAM_READ, FSOM_OPEN_EXISTING) && storage_file_seek(f, offset, true))
+		storage_file_read(f, dest, length);
+	storage_file_close(f);
+	storage_file_free(f);
+}
+
+static void api_save_write(uint32_t offset, const void* src, uint16_t length)
+{
+	File* f = storage_file_alloc(app->storage);
+	if(storage_file_open(f, SAVE_FILE, FSAM_READ_WRITE, FSOM_OPEN_ALWAYS)) {
+		static const uint8_t zeros[16];
+		uint64_t size = storage_file_size(f);
+		storage_file_seek(f, size, true);
+		while(size < offset) {
+			const uint16_t n = offset - size < sizeof(zeros) ? offset - size : sizeof(zeros);
+			storage_file_write(f, zeros, n);
+			size += n;
+		}
+		if(storage_file_seek(f, offset, true) && storage_file_write(f, src, length) != length)
+			trace("save file: write failed");
+	} else
+		trace("save file: cannot open");
+	storage_file_close(f);
+	storage_file_free(f);
+}
+
 static void api_log(const char* message)
 {
 	FURI_LOG_I("DoomEngine", "%s", message);
@@ -507,6 +540,8 @@ static int run_engine(DoomApp* a, const fz_image_header_t* hdr, uint8_t map, uin
 	api.log = api_log;
 	api.sound = api_sound;
 	api.music = api_music;
+	api.save_read = api_save_read;
+	api.save_write = api_save_write;
 
 	gray_display_set_overlay(a->display, NULL, NULL);
 	// the splash stays on until the engine draws its first frame

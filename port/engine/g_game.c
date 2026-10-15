@@ -74,6 +74,10 @@
 
 #include "globdata.h"
 
+#if defined FLIPPER_DOOM
+#include "fz_platform.h"
+#endif
+
 
 #if !defined FLIPPER_DOOM
 static const byte __far* demobuffer;   /* cph - only used for playback */
@@ -176,10 +180,22 @@ typedef struct gba_save_data_t
     int32_t gamemap;
     int32_t totalleveltimes;
 
+#if defined FLIPPER_DOOM
+    // the player's types (d_player.h): memcpy'd
+    int16_t weaponowned[NUMWEAPONS];
+    int16_t ammo[NUMAMMO];
+    int16_t maxammo[NUMAMMO];
+    int16_t health, armorpoints, armortype;
+#else
     int32_t weaponowned[NUMWEAPONS];
     int32_t ammo[NUMAMMO];
     int32_t maxammo[NUMAMMO];
+#endif
 } gba_save_data_t;
+
+#if defined FLIPPER_DOOM
+typedef char assertSaveTypes[sizeof(((gba_save_data_t*)0)->ammo) == sizeof(_g_player.ammo) && sizeof(((gba_save_data_t*)0)->weaponowned) == sizeof(_g_player.weaponowned) ? 1 : -1];
+#endif
 
 
 typedef struct gba_save_settings_t
@@ -698,6 +714,121 @@ static void G_DoWorldDone (void)
 #define MIN_MAXPLAYERS 4
 
 
+#if defined FLIPPER_DOOM
+// flipper-doom: the slots and the settings in the loader's save file on the
+// SD card (fz_save_read/write), a slot at a time through the stack (no
+// zone for it in play). A save is a checkpoint, as on the GBA: the map, the
+// skill and what the player carries; loading starts the map with it.
+static void LoadSRAM(byte __far* eeprom, uint16_t size, uint16_t offset)
+{
+	fz_save_read(offset, eeprom, size);
+}
+
+static void SaveSRAM(const byte __far* eeprom, uint16_t size, uint16_t offset)
+{
+	fz_save_write(offset, eeprom, size);
+}
+
+//
+// Update the strings displayed in the load-save menu.
+//
+void G_UpdateSaveGameStrings()
+{
+    for(int16_t i = 0; i < 8; i++)
+    {
+        gba_save_data_t slot;
+        LoadSRAM((byte __far*)&slot, sizeof(slot), i * sizeof(slot));
+
+        if(slot.save_present != 1)
+        {
+            strcpy(_g_savegamestrings[i], "EMPTY");
+        }
+        else
+        {
+            strcpy(_g_savegamestrings[i], "E1My");
+
+            _g_savegamestrings[i][3] = '0' + slot.gamemap;
+        }
+    }
+}
+
+// killough 3/16/98: add slot info
+void G_LoadGame(int16_t slot)
+{
+    savegameslot = slot;
+    _g_demoplayback = false;
+
+    G_DoLoadGame();
+}
+
+static void G_DoLoadGame(void)
+{
+    gba_save_data_t savedata;
+    LoadSRAM((byte __far*)&savedata, sizeof(savedata), savegameslot * sizeof(savedata));
+
+    if(savedata.save_present != 1 || savedata.gamemap < 1 || savedata.gamemap > 9)
+        return;
+
+    _g_gameskill = savedata.gameskill;
+    _g_gamemap = savedata.gamemap;
+
+    G_InitNew (_g_gameskill, _g_gamemap);
+
+    totalleveltimes = savedata.totalleveltimes;
+    memcpy(_g_player.weaponowned, savedata.weaponowned, sizeof(savedata.weaponowned));
+    memcpy(_g_player.ammo, savedata.ammo, sizeof(savedata.ammo));
+    memcpy(_g_player.maxammo, savedata.maxammo, sizeof(savedata.maxammo));
+
+    //If stored maxammo is more than no backpack ammo, player had a backpack.
+    if(_g_player.maxammo[am_clip] > maxammo[am_clip])
+		_g_player.backpack = true;
+
+    if(savedata.health > 0)
+    {
+        _g_player.health = _g_player.mo->health = savedata.health;
+        _g_player.armorpoints = savedata.armorpoints;
+        _g_player.armortype = savedata.armortype;
+    }
+}
+
+//
+// G_SaveGame
+// Called by the menu task.
+//
+
+void G_SaveGame(int16_t slot)
+{
+    savegameslot = slot;
+    G_DoSaveGame();
+}
+
+
+static void G_DoSaveGame(void)
+{
+    gba_save_data_t savedata;
+    memset(&savedata, 0, sizeof(savedata));
+
+    savedata.save_present = 1;
+
+    savedata.gameskill = _g_gameskill;
+    savedata.gamemap = _g_gamemap;
+    savedata.totalleveltimes = totalleveltimes;
+
+    memcpy(savedata.weaponowned, _g_player.weaponowned, sizeof(savedata.weaponowned));
+    memcpy(savedata.ammo, _g_player.ammo, sizeof(savedata.ammo));
+    memcpy(savedata.maxammo, _g_player.maxammo, sizeof(savedata.maxammo));
+
+    savedata.health = _g_player.health;
+    savedata.armorpoints = _g_player.armorpoints;
+    savedata.armortype = _g_player.armortype;
+
+    SaveSRAM((const byte __far*)&savedata, sizeof(savedata), savegameslot * sizeof(savedata));
+
+    _g_player.message = GGSAVED;
+
+    G_UpdateSaveGameStrings();
+}
+#else
 inline static void LoadSRAM(byte __far* eeprom, uint16_t size, uint16_t offset)
 {
 	UNUSED(eeprom);
@@ -829,6 +960,8 @@ static void G_DoSaveGame(void)
 
     G_UpdateSaveGameStrings();
 }
+
+#endif
 
 void G_SaveSettings()
 {

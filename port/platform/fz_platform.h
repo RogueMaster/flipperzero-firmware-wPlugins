@@ -25,6 +25,11 @@ enum { FZ_CLASS_NONE, FZ_CLASS_WALL, FZ_CLASS_FLAT, FZ_CLASS_SPRITE }; // NONE: 
 uint32_t fz_wad_open(void);
 void fz_wad_read(uint32_t pos, void* dest, uint16_t length);
 
+// The save file (the game's slots and settings): length bytes at offset;
+// past its end a read gives zeros
+void fz_save_read(uint32_t offset, void* dest, uint16_t length);
+void fz_save_write(uint32_t offset, const void* src, uint16_t length);
+
 // The zone: any number of separate pieces of memory, see Z_Init.
 #define FZ_ZONE_MAX_REGIONS 16
 

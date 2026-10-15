@@ -157,6 +157,39 @@ void fz_wad_read(uint32_t pos, void* dest, uint16_t length)
 }
 
 
+// the save file: FZ_SAVE (default fzsave.bin here)
+static FILE* fz_save_file(const char* mode)
+{
+	return fopen(getenv("FZ_SAVE") ? getenv("FZ_SAVE") : "fzsave.bin", mode);
+}
+
+void fz_save_read(uint32_t offset, void* dest, uint16_t length)
+{
+	memset(dest, 0, length);
+	FILE* f = fz_save_file("rb");
+	if (!f)
+		return;
+	fseek(f, offset, SEEK_SET);
+	if (fread(dest, 1, length, f)) {}
+	fclose(f);
+}
+
+void fz_save_write(uint32_t offset, const void* src, uint16_t length)
+{
+	FILE* f = fz_save_file("r+b");
+	if (!f)
+		f = fz_save_file("w+b");
+	if (!f)
+		return;
+	fseek(f, 0, SEEK_END);
+	for (long end = ftell(f); end < (long)offset; end++)
+		fputc(0, f); // a gap reads as zeros
+	fseek(f, offset, SEEK_SET);
+	fwrite(src, 1, length, f);
+	fclose(f);
+}
+
+
 // FZ_ZONE_KB: one region of that size (default 256 KB);
 // FZ_ZONE_SPLIT="40,20,8,4": separate regions of these sizes in KB, in
 // shuffled address order with gaps between them, like a fragmented heap.
@@ -336,6 +369,7 @@ static int16_t script_key(char c)
 		case 'A': return KEYD_A;
 		case 'B': return KEYD_B;
 		case 'S': return KEYD_STRAFE;
+		case 'M': return KEYD_START; // the menu
 		default:  return -1;
 	}
 }

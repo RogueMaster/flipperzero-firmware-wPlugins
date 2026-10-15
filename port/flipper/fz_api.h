@@ -16,7 +16,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define FZ_API_VERSION 10
+#define FZ_API_VERSION 11
 
 // Buttons, as a bit mask in fz_api_t.buttons()
 enum
@@ -70,6 +70,10 @@ typedef struct
 	void (*sound)(uint32_t pos, uint16_t length, uint8_t volume);
 	// a music track (musicenum_t: 1 = E1M1 ... 13 = INTROA), 0 = stop
 	void (*music)(uint8_t song, uint8_t looping);
+	// the save file (the game's slots and settings) on the SD card: length
+	// bytes at offset; past its end a read gives zeros
+	void (*save_read)(uint32_t offset, void* dest, uint16_t length);
+	void (*save_write)(uint32_t offset, const void* src, uint16_t length);
 } fz_api_t;
 
 #define FZ_QUIT_REQUESTED 0x8000

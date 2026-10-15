@@ -61,7 +61,9 @@
 #include "globdata.h"
 
 
+#if !defined FLIPPER_DOOM // flipper-doom: the loader keeps a save file
 #define DISABLE_SAVE_GAME
+#endif
 #define DISABLE_SOUND_OPTIONS
 
 

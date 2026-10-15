@@ -134,6 +134,18 @@ void fz_wad_read(uint32_t pos, void* dest, uint16_t length)
 }
 
 
+void fz_save_read(uint32_t offset, void* dest, uint16_t length)
+{
+	api->save_read(offset, dest, length);
+}
+
+
+void fz_save_write(uint32_t offset, const void* src, uint16_t length)
+{
+	api->save_write(offset, src, length);
+}
+
+
 int16_t fz_zone_regions(fz_zone_region_t* regions)
 {
 	int16_t n = api->zone_regions < FZ_ZONE_MAX_REGIONS ? api->zone_regions : FZ_ZONE_MAX_REGIONS;
