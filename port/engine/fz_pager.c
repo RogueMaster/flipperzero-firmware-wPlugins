@@ -51,6 +51,23 @@ static boolean  initialized;
 uint32_t pg_misses, pg_bytes;
 
 
+#if defined FZ_POSTRACE
+void PT_Record(uint8_t type, uint32_t pos, uint16_t length);
+#endif
+
+// the stamps are 16-bit and compared by their difference, right while no
+// slot is 32768 uses old: every 16384 uses the older ones are brought to
+// 12288 back (still the oldest; only their order among themselves is lost)
+static uint16_t PG_Tick(void)
+{
+	if (!(++clock & 0x3fff))
+		for (int16_t i = 0; i < numslots; i++)
+			if ((uint16_t)(clock - slots[i].stamp) > 0x3000)
+				slots[i].stamp = clock - 0x3000;
+	return clock;
+}
+
+
 static uint8_t* PG_Slot(int16_t i)
 {
 	if (i < PG_SLOTS)
@@ -68,6 +85,9 @@ void PG_Flush(void)
 		slots[i].page = NO_PAGE;
 	last = 0;
 	initialized = true;
+#if defined FZ_POSTRACE
+	PT_Record(4, 0, 0);
+#endif
 }
 
 
@@ -85,6 +105,9 @@ void PG_AddPages(void* memory, uint32_t bytes)
 	chunk_end[numchunks++] = numslots;
 #if defined FZ_MEMTRACE
 	printf("page cache: %d + %d pages\n", PG_SLOTS, numslots - PG_SLOTS);
+#endif
+#if defined FZ_POSTRACE
+	PT_Record(3, numslots, 0);
 #endif
 }
 
@@ -110,12 +133,32 @@ void PG_RemovePages(void)
 	if (last >= PG_SLOTS)
 		last = 0;
 	memset(hint, 0, sizeof(hint));
+#if defined FZ_POSTRACE
+	PT_Record(3, numslots, 0);
+#endif
 }
 
 
 #if defined FZ_PGTRACE
 #include <stdio.h>
 FILE* pg_trace;
+#endif
+
+#if defined FZ_POSTRACE
+// the simulator's access trace for tools/layoutsim.py: every logical read
+// (1: paged, 2: direct) with its position and length, the frames (0) and the
+// number of page slots (3), little endian
+#include <stdio.h>
+FILE* pos_trace;
+boolean pg_filling; // the pager's own page reads are not logical reads
+void PT_Record(uint8_t type, uint32_t pos, uint16_t length)
+{
+	if (!pos_trace)
+		return;
+	extern int16_t fz_reading_for;
+	uint8_t rec[8] = {type, (uint8_t)fz_reading_for, pos, pos >> 8, pos >> 16, pos >> 24, length, length >> 8};
+	fwrite(rec, 1, sizeof(rec), pos_trace);
+}
 #endif
 
 static const uint8_t* PG_Page(uint16_t page)
@@ -128,27 +171,35 @@ static const uint8_t* PG_Page(uint16_t page)
 
 	if (slots[last].page == page)
 	{
-		slots[last].stamp = ++clock;
+		slots[last].stamp = PG_Tick();
 		return PG_Slot(last);
 	}
 	int8_t* h = &hint[page & (HINTS - 1)];
 	if (*h < numslots && slots[*h].page == page)
 	{
 		last = *h;
-		slots[last].stamp = ++clock;
+		slots[last].stamp = PG_Tick();
 		return PG_Slot(last);
 	}
 
+	// the victim: an empty slot if there is one (its stamp is stale), else
+	// the least recently used
 	int16_t victim = 0;
+	boolean empty = false;
 	for (int16_t i = 0; i < numslots; i++)
 	{
 		if (slots[i].page == page)
 		{
-			slots[i].stamp = ++clock;
+			slots[i].stamp = PG_Tick();
 			last = *h = i;
 			return PG_Slot(i);
 		}
-		if (slots[i].page == NO_PAGE || (int16_t)(slots[i].stamp - slots[victim].stamp) < 0)
+		if (slots[i].page == NO_PAGE)
+		{
+			victim = i;
+			empty = true;
+		}
+		else if (!empty && (int16_t)(slots[i].stamp - slots[victim].stamp) < 0)
 			victim = i;
 	}
 
@@ -157,12 +208,19 @@ static const uint8_t* PG_Page(uint16_t page)
 	if (pos + length > W_FileSize())
 		length = W_FileSize() - pos;
 
+#if defined FZ_POSTRACE
+	PT_Record(5, page, victim);
+	pg_filling = true;
+#endif
 	W_ReadRaw(pos, PG_Slot(victim), length);
+#if defined FZ_POSTRACE
+	pg_filling = false;
+#endif
 	pg_misses++;
 	pg_bytes += length;
 
 	slots[victim].page  = page;
-	slots[victim].stamp = ++clock;
+	slots[victim].stamp = PG_Tick();
 	last = *h = victim;
 	return PG_Slot(victim);
 }
@@ -170,6 +228,9 @@ static const uint8_t* PG_Page(uint16_t page)
 
 void PG_Read(uint32_t pos, void* dest, uint16_t length)
 {
+#if defined FZ_POSTRACE
+	PT_Record(1, pos, length);
+#endif
 	uint8_t* d = dest;
 	while (length)
 	{

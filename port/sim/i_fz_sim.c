@@ -68,6 +68,11 @@ static uint32_t total_reads;
 
 uint32_t fz_wad_open(void)
 {
+#if defined FZ_POSTRACE
+	extern FILE* pos_trace;
+	if (getenv("FZ_POSTRACE"))
+		pos_trace = fopen(getenv("FZ_POSTRACE"), "wb");
+#endif
 	wad = fopen(WAD_FILE, "rb");
 	if (!wad)
 		return 0;
@@ -221,6 +226,12 @@ void fz_present(const uint8_t* screen, int8_t palette)
 #endif
 	(void)palette;
 	frames++;
+#if defined FZ_POSTRACE
+	{
+		void PT_Record(uint8_t type, uint32_t pos, uint16_t length);
+		PT_Record(0, frames, 0);
+	}
+#endif
 #if defined FZ_READSTATS
 	fz_reading_for = 0;
 #endif

@@ -119,8 +119,37 @@ static void W_ReadEntry(int16_t num, filelump_t* entry)
 }
 
 
+// flipper-doom: where the lumps drawn in a frame are (sprites, the HUD
+// font), kept: each frame looked them up in the directory again, 17 KB with
+// 32 entries a page, and on a big level the page cache had lost those pages
+#define POS_CACHE 32 // power of 2
+typedef struct { int16_t num; uint16_t size; uint32_t pos; } lumppos_t;
+static lumppos_t pos_cache[POS_CACHE];
+
+static void W_LumpPosSize(int16_t num, uint32_t* pos, uint16_t* size)
+{
+	lumppos_t* c = &pos_cache[num & (POS_CACHE - 1)];
+	if (c->num != num)
+	{
+		filelump_t entry;
+		W_ReadEntry(num, &entry);
+		c->num  = num;
+		c->size = entry.size;
+		c->pos  = entry.filepos;
+	}
+	*pos  = c->pos;
+	*size = c->size;
+}
+
+
 void W_ReadRaw(uint32_t pos, void __far* dest, uint16_t length)
 {
+#if defined FZ_POSTRACE
+	extern boolean pg_filling;
+	void PT_Record(uint8_t type, uint32_t pos, uint16_t length);
+	if (!pg_filling)
+		PT_Record(2, pos, length);
+#endif
 	fz_wad_read(pos, dest, length);
 }
 
@@ -149,6 +178,8 @@ void W_Init(void)
 		W_ReadEntry(i, &entry);
 		namehash[i] = W_HashName(entry.name);
 	}
+	for (int16_t i = 0; i < POS_CACHE; i++)
+		pos_cache[i].num = -1;
 	PG_Flush();
 }
 
@@ -174,17 +205,19 @@ const char __far* W_GetNameForNum(int16_t num)
 
 uint16_t PUREFUNC W_LumpLength(int16_t num)
 {
-	filelump_t entry;
-	W_ReadEntry(num, &entry);
-	return entry.size;
+	uint32_t pos;
+	uint16_t size;
+	W_LumpPosSize(num, &pos, &size);
+	return size;
 }
 
 
 uint32_t W_LumpPos(int16_t num)
 {
-	filelump_t entry;
-	W_ReadEntry(num, &entry);
-	return entry.filepos;
+	uint32_t pos;
+	uint16_t size;
+	W_LumpPosSize(num, &pos, &size);
+	return pos;
 }
 
 
@@ -212,33 +245,36 @@ int16_t PUREFUNC W_GetNumForName(const char *name)
 
 void W_ReadLumpByNum(int16_t num, void __far* ptr)
 {
-	filelump_t entry;
-	W_ReadEntry(num, &entry);
-	W_ReadRaw(entry.filepos, ptr, entry.size);
+	uint32_t pos;
+	uint16_t size;
+	W_LumpPosSize(num, &pos, &size);
+	W_ReadRaw(pos, ptr, size);
 }
 
 
 const void __far* PUREFUNC W_GetLumpByNumAutoFree(int16_t num)
 {
-	filelump_t entry;
-	W_ReadEntry(num, &entry);
+	uint32_t pos;
+	uint16_t size;
+	W_LumpPosSize(num, &pos, &size);
 
-	void __far* ptr = Z_MallocLevel(entry.size, NULL);
-	W_ReadRaw(entry.filepos, ptr, entry.size);
+	void __far* ptr = Z_MallocLevel(size, NULL);
+	W_ReadRaw(pos, ptr, size);
 	return ptr;
 }
 
 
 static void __far* PUREFUNC W_GetLumpByNumWithUser(int16_t num, void __far*__far* user)
 {
-	filelump_t entry;
-	W_ReadEntry(num, &entry);
+	uint32_t pos;
+	uint16_t size;
+	W_LumpPosSize(num, &pos, &size);
 
 #if defined FZ_ZTRACE
-	printf("LUMP %.8s %u\n", entry.name, entry.size);
+	printf("LUMP %.8s %u\n", W_GetNameForNum(num), size);
 #endif
-	void __far* ptr = Z_MallocStaticWithUser(entry.size, user);
-	W_ReadRaw(entry.filepos, ptr, entry.size);
+	void __far* ptr = Z_MallocStaticWithUser(size, user);
+	W_ReadRaw(pos, ptr, size);
 	return ptr;
 }
 
