@@ -60,6 +60,9 @@ extern int16_t numnodes;
 // flipper-doom: SEGS and NODES stay in the WAD and are read through fz_pager
 #include "fz_pager.h"
 extern uint32_t _g_segspos, _g_nodespos;
+#if defined FLIPPER_DOOM
+extern int16_t _g_rootbox[4]; // the root node's box (p_setup.c)
+#endif
 #define P_GetSeg(i, s)  PG_Read(_g_segspos + (uint32_t)(i) * sizeof(seg_t), (s), sizeof(seg_t))
 #if defined FLIPPER_DOOM
 // flipper-doom: the nodes near the root from memory (every walk down the BSP

@@ -3102,6 +3102,39 @@ static void R_RenderBSPNode(int16_t bspnum)
         bspnum = bsp->children[side];
     }
 }
+#elif defined FLIPPER_DOOM
+// flipper-doom: a child's box from its node's (doomdata.h, tools/fzsec.py)
+static void R_NodeBox(const int16_t* box, const uint8_t* code, int16_t* out)
+{
+	const int32_t h = box[BOXTOP] - box[BOXBOTTOM], w = box[BOXRIGHT] - box[BOXLEFT];
+	out[BOXTOP]    = box[BOXBOTTOM] + ((((code[0] >> 4) + 1) * h + 15) >> 4);
+	out[BOXBOTTOM] = box[BOXBOTTOM] + (((code[0] & 15) * h) >> 4);
+	out[BOXLEFT]   = box[BOXLEFT] + (((code[1] >> 4) * w) >> 4);
+	out[BOXRIGHT]  = box[BOXLEFT] + ((((code[1] & 15) + 1) * w + 15) >> 4);
+}
+
+// box: this node's, decoded by its parent
+static void R_RenderBSPNode(int16_t bspnum, const int16_t* box)
+{
+	if (R_RenderBspSubsector(bspnum))
+		return;
+
+	mapnode_t node; // flipper-doom: nodes are paged
+	R_GetNode(bspnum, &node);
+
+//
+// decide which side the view point is on
+//
+	const int16_t side = R_PointOnSide(viewx, viewy, &node);
+
+	int16_t child[4];
+	R_NodeBox(box, node.box[side], child);
+	R_RenderBSPNode(node.children[side], child); // recursively divide front space
+
+	R_NodeBox(box, node.box[side ^ 1], child);
+	if (R_CheckBBox(child))	// possibly divide back space
+		R_RenderBSPNode(node.children[side ^ 1], child);
+}
 #else
 static void R_RenderBSPNode(int16_t bspnum)
 {
@@ -3191,7 +3224,11 @@ void R_RenderPlayerView (player_t* player)
     R_ClearSprites ();
 
     // The head node is the last node output.
+#if defined FLIPPER_DOOM && !defined PROFILING
+    R_RenderBSPNode (numnodes-1, _g_rootbox);
+#else
     R_RenderBSPNode (numnodes-1);
+#endif
 
 #if defined FLAT_SPAN
     R_FreeSkyPatch ();

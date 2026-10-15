@@ -124,6 +124,22 @@ enum
 //This is used at runtime so not packed.
 //compiler uses byte access on packed structs.
 
+#if defined FLIPPER_DOOM
+// flipper-doom: the map's NOD lump (tools/fzsec.py): a child's box is four
+// 4-bit codes inside its node's box, rounded outwards (R_NodeBox)
+typedef struct {
+  int16_t x;  // Partition line from (x,y) to x+dx,y+dy)
+  int16_t y;
+  int16_t dx;
+  int16_t dy;
+  // If NF_SUBSECTOR its a subsector, else it's a node of another subtree.
+  uint16_t children[2];
+  // for each child: top << 4 | bottom, left << 4 | right
+  uint8_t box[2][2];
+} mapnode_t;
+
+typedef char assertMapnodeSize[sizeof(mapnode_t) == 16 ? 1 : -1];
+#else
 typedef struct {
   int16_t x;  // Partition line from (x,y) to x+dx,y+dy)
   int16_t y;
@@ -136,6 +152,7 @@ typedef struct {
 } mapnode_t;
 
 typedef char assertMapnodeSize[sizeof(mapnode_t) == 28 ? 1 : -1];
+#endif
 
 
 

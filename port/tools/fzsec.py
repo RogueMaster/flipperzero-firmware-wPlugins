@@ -125,12 +125,82 @@ def sight_lump(data, lumps, map_index):
     return bytes(out)
 
 
+NF_SUBSECTOR = 0x8000
+
+
+def box_low(base, span, q):
+    """a box's bottom or left side from its 4-bit code: rounded down"""
+    return base + ((q * span) >> 4)
+
+
+def box_high(base, span, q):
+    """its top or right side: rounded up"""
+    return base + (((q + 1) * span + 15) >> 4)
+
+
+def nodes_lump(data, lumps, map_index):
+    """E1MxNOD: the BSP nodes in 16 bytes instead of 28 (as kilograham did on
+    the RP2040), the same numbers:
+
+        int16 root box (top, bottom, left, right)
+        nodes x { int16 x, y, dx, dy; uint16 children[2];
+                  uint8 box[2][2] }
+
+    A child's box is four 4-bit codes on a 16x16 grid inside its node's box
+    (top << 4 | bottom, left << 4 | right), rounded outwards: the renderer
+    only skips a subtree outside the view, so a box a little too big costs
+    a look, never a wall. The codes are against the node's box as the engine
+    decodes it, from the root down."""
+    names = {}
+    i = map_index + 1
+    while i < len(lumps) and lumps[i][0] in ("THINGS", "LINEDEFS", "SIDEDEFS", "VERTEXES", "SEGS",
+                                             "SSECTORS", "NODES", "SECTORS", "REJECT", "BLOCKMAP"):
+        names[lumps[i][0]] = lumps[i]
+        i += 1
+    _, pos, size = names["NODES"][:3]
+    nodes = [struct.unpack_from("<4h8h2H", data, pos + 28 * k) for k in range(size // 28)]
+    codes = [None] * len(nodes)
+
+    def encode(box, child):
+        top, bottom, left, right = box
+        h, w = top - bottom, right - left
+        t, b, l, r = child
+        assert top >= t and bottom <= b and left <= l and right >= r, ("a child outside its node", box, child)
+        qb = max(q for q in range(16) if box_low(bottom, h, q) <= b)
+        qt = min(q for q in range(16) if box_high(bottom, h, q) >= t)
+        ql = max(q for q in range(16) if box_low(left, w, q) <= l)
+        qr = min(q for q in range(16) if box_high(left, w, q) >= r)
+        return bytes([qt << 4 | qb, ql << 4 | qr]), \
+            (box_high(bottom, h, qt), box_low(bottom, h, qb), box_low(left, w, ql), box_high(left, w, qr))
+
+    root = len(nodes) - 1
+    boxes = nodes[root][4:8], nodes[root][8:12]
+    root_box = (max(boxes[0][0], boxes[1][0]), min(boxes[0][1], boxes[1][1]),
+                min(boxes[0][2], boxes[1][2]), max(boxes[0][3], boxes[1][3]))
+    stack = [(root, root_box)]
+    while stack:
+        num, box = stack.pop()
+        node = nodes[num]
+        out = b""
+        for c in range(2):
+            code, dec = encode(box, node[4 + 4 * c:8 + 4 * c])
+            out += code
+            if not node[12 + c] & NF_SUBSECTOR:
+                stack.append((node[12 + c], dec))
+        codes[num] = out
+    lump = struct.pack("<4h", *root_box)
+    for num, node in enumerate(nodes):
+        lump += struct.pack("<4h2H", *node[:4], *node[12:14]) + codes[num]
+    return lump
+
+
 def sector_lumps(data, lumps):
-    """[(name, lump)] for every map: E1MxSEC and E1MxSGT"""
+    """[(name, lump)] for every map: E1MxSEC, E1MxSGT and E1MxNOD"""
     out = []
     for i, entry in enumerate(lumps):
         name = entry[0]
         if len(name) == 4 and name[0] == "E" and name[2] == "M":
             out.append(((name + "SEC").encode("latin1"), sector_lump(data, lumps, i)))
             out.append(((name + "SGT").encode("latin1"), sight_lump(data, lumps, i)))
+            out.append(((name + "NOD").encode("latin1"), nodes_lump(data, lumps, i)))
     return out

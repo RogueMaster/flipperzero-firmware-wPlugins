@@ -321,10 +321,25 @@ static void P_LoadTopNodes(void)
 }
 #endif
 
+#if defined FLIPPER_DOOM
+int16_t _g_rootbox[4]; // the root node's box (its children's are in the nodes)
+
+// the map's NOD lump (tools/fzsec.py), not NODES: the root's box, then the
+// nodes in 16 bytes
+static void P_LoadNodes (int16_t map)
+{
+  char name[9];
+  snprintf(name, sizeof(name), "E1M%dNOD", map);
+  const int16_t lump = W_GetNumForName(name);
+  numnodes = (W_LumpLength(lump) - sizeof(_g_rootbox)) / sizeof(mapnode_t);
+  PG_Read(W_LumpPos(lump), _g_rootbox, sizeof(_g_rootbox));
+  _g_nodespos = W_LumpPos(lump) + sizeof(_g_rootbox);
+#else
 static void P_LoadNodes (int16_t lump)
 {
   numnodes = W_LumpLength (lump) / sizeof(mapnode_t);
   _g_nodespos = W_LumpPos(lump);
+#endif
 #if defined FLIPPER_DOOM
   num_top = 0; // the zone is the new level's now
   P_LoadTopNodes();
@@ -920,7 +935,11 @@ void P_SetupLevel(int16_t map)
     P_LoadLineDefs  (lumpnum + ML_LINEDEFS); MEMTRACE("P_LoadLineDefs");
     P_LoadSegs      (lumpnum + ML_SEGS); MEMTRACE("P_LoadSegs");
     P_LoadBlockMap  (lumpnum + ML_BLOCKMAP); MEMTRACE("P_LoadBlockMap");
+#if defined FLIPPER_DOOM
+    P_LoadNodes     (map); MEMTRACE("P_LoadNodes");
+#else
     P_LoadNodes     (lumpnum + ML_NODES); MEMTRACE("P_LoadNodes");
+#endif
     P_LoadSectors   (lumpnum + ML_SECTORS); MEMTRACE("P_LoadSectors");
     P_LoadSideDefs  (lumpnum + ML_SIDEDEFS); MEMTRACE("P_LoadSideDefs");
     P_LoadReject    (lumpnum + ML_REJECT); MEMTRACE("P_LoadReject");
