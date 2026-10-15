@@ -15,14 +15,17 @@ card every frame. FZTX holds every wall texture already composed:
 
   - only every STEP-th column: at 120 pixels across, Doom8088 itself samples
     composite textures at (texcolumn & ~3);
-  - every 2nd row too (the view is 64 pixels tall): the texture repeated
-    vertically with its own height and then halved, so the renderer uses
-    row / 2 of its 7-bit row index without checks and tiling is right;
+  - every 4th row too (the view is 64 pixels tall), each the mean of the
+    texture's rows 4r and 4r + 2: the texture repeated vertically with its
+    own height first, so the renderer uses row / 4 of its 7-bit row index
+    without checks and tiling is right. Every 2nd row (LEVEL 0) looked the
+    same on the LCD and took twice the SD reads (the page cache holds half
+    the columns);
   - 4 bits per texel: a code into 16 grays of the Doom palette, spread evenly
     over the luminance the LCD shows (mklum.py's tone curve), still lit by the
-    engine's colormaps. A column is 32 bytes, row r in byte r / 2, even rows in
+    engine's colormaps. A column is 16 bytes, row r in byte r / 2, even rows in
     the low nibble;
-  - read through the engine's page cache 32 bytes at a time.
+  - read through the engine's page cache 16 bytes at a time.
 
 Layout: "FZTX", uint16 textures, uint16 step, uint32 lump size, uint8 gray[16]
 (palette index of each code), uint32 offset[textures] (from the lump start),
@@ -44,7 +47,8 @@ from fzspr import fzspr
 
 STEP = 4
 ROWS = 128  # the renderer's row index range
-COLUMN = 32  # bytes: every 2nd row, 2 texels per byte
+LEVEL = 1  # every 2nd row (0), or the mean of 2 of those (1, the engine's FZTX_COLUMN 16)
+COLUMN = 32 >> LEVEL  # bytes, 2 texels per byte
 GRAY_RAMP = range(80, 112)  # the palette's grays, 239 down to 35
 GAMMA, BLACK, WHITE = 0.55, 0.02, 0.75  # as tools/mklum.py
 
@@ -79,7 +83,9 @@ def read_wad(path):
     return data, magic, infotableofs, lumps
 
 
-def compose(data, by_name, pnames, tex, nearest):
+def compose(data, by_name, pnames, tex, nearest, level=0):
+    """a texture's columns at level 0 (32 bytes: 64 rows of the 128), 1 (16
+    bytes, each row the mean of 2) or 2 (8 bytes, of 4)"""
     name, width, height, patches = tex
     w = 1
     while w * 2 <= width:
@@ -102,7 +108,9 @@ def compose(data, by_name, pnames, tex, nearest):
                         col[y] = data[p + 3 + i]
                 p += length + 4
         codes = [nearest[col[(2 * r) % height]] for r in range(ROWS // 2)]
-        out += bytes(codes[2 * i] | codes[2 * i + 1] << 4 for i in range(COLUMN))
+        n = 1 << level  # the codes are by luminance: their mean is the mean gray
+        codes = [(sum(codes[r:r + n]) + n // 2) // n for r in range(0, ROWS // 2, n)]
+        out += bytes(codes[2 * i] | codes[2 * i + 1] << 4 for i in range(len(codes) // 2))
     return out
 
 
@@ -136,7 +144,7 @@ def main(src, dst, iwad=None):
     table = []
     for tex in textures:
         table.append(head_size + table_size + len(body))
-        body += compose(data, by_name, pnames, tex, nearest)
+        body += compose(data, by_name, pnames, tex, nearest, LEVEL)
     header = struct.pack("<4sHHI16B", b"FZTX", numtex, STEP, head_size + table_size + len(body), *grays)
     assert len(header) == head_size
     lump = header + struct.pack("<%dI" % numtex, *table) + body

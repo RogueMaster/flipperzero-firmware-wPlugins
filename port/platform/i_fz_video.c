@@ -112,6 +112,7 @@ void R_DrawColumnWall(const draw_column_vars_t *dcvars)
 // FZTX walls store every 2nd row as 4-bit codes into 16 palette grays: the
 // 7-bit row index r is halved, texel r / 2 sits in byte r / 4, the even ones
 // in the low nibble.
+// the column has 32 of the 128 rows (FZTX, tools/fztex.py)
 void R_DrawColumnWallPacked(const draw_column_vars_t *dcvars, const uint8_t* grays)
 {
 	int16_t count = (dcvars->yh - dcvars->yl) + 1;
@@ -131,9 +132,10 @@ void R_DrawColumnWallPacked(const draw_column_vars_t *dcvars, const uint8_t* gra
 	const uint16_t fracstep = dcvars->fracstep;
 	uint16_t frac = (dcvars->texturemid >> COLEXTRABITS) + (dcvars->yl - CENTERY) * fracstep;
 
+	const uint8_t shift = COLBITS + 2;
 	while (count--)
 	{
-		const uint16_t half = frac >> (COLBITS + 1);
+		const uint16_t half = frac >> shift;
 		*dest = lit[(source[half >> 1] >> ((half & 1) << 2)) & 15];
 		dest += FZ_W;
 		frac += fracstep;

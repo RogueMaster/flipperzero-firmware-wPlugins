@@ -1999,6 +1999,10 @@ static const byte __far* R_ComposeColumn(const int16_t texture, const texture_t 
 // 32 bytes, read through the page cache instead of loading whole patches
 // into the zone.
 #define FZTX_HEADER 28
+// a column: 32 of the 128 rows (each the mean of 2 of the texture's 4), 4 bits
+// each: at 64 pixels of height the LCD hardly shows the difference from 64
+// rows, and twice the columns fit a page (SD reads -7..-21%)
+#define FZTX_COLUMN 16
 
 static uint32_t fztx;
 static uint8_t fztx_grays[16];
@@ -2011,7 +2015,7 @@ void R_InitWallColumns(void)
 
 static void R_DrawSegTextureColumn(const texture_t __far* tex, int16_t texture, int16_t texcolumn, draw_column_vars_t* dcvars)
 {
-    static uint8_t column[32];
+    static uint8_t column[FZTX_COLUMN];
     const uint8_t* grays = fztx_grays;
 
     uint32_t offset;
