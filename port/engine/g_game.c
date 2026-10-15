@@ -154,6 +154,13 @@ static const int8_t forwardmove[2] = {0x19, 0x32};
 static const int8_t sidemove[2]    = {0x18, 0x28};
 static const int16_t angleturn[3]  = {640, 1280, 320};  // + slow turn
 
+#if defined FLIPPER_DOOM
+// flipper-doom: -quickturn skips the slow first SLOWTURNTICS of a turn. Meant
+// for precise aiming on a keyboard, on 128 pixels those ~10 degrees are hardly
+// visible and felt like a 170 ms delay, again at every change of direction.
+boolean _g_quickturn;
+#endif
+
 static void G_DoReborn (void);
 static void G_DoCompleted(void);
 static void G_DoWorldDone(void);
@@ -236,7 +243,11 @@ void G_BuildTiccmd(void)
     else
         turnheld = 0;
 
+#if defined FLIPPER_DOOM
+    if (turnheld < SLOWTURNTICS && !_g_quickturn)
+#else
     if (turnheld < SLOWTURNTICS)
+#endif
         tspeed = 2;             // slow turn
     else
         tspeed = speed;

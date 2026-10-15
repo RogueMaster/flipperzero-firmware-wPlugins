@@ -25,7 +25,7 @@ typedef enum
 } Page;
 
 enum { MainNewGame, MainOptions, MainReadThis, MainQuit, MainItems };
-enum { OptionsSound, OptionsCalibrate, OptionsItems };
+enum { OptionsSound, OptionsTurning, OptionsCalibrate, OptionsItems };
 enum { SoundEffects, SoundMusic, SoundItems };
 
 static const char* const main_items[MainItems] = {"NEW GAME", "OPTIONS", "READ THIS!", "QUIT GAME"};
@@ -36,7 +36,7 @@ static const char* const levels[9] = {
 static const char* const skills[5] = {
 	"I'M TOO YOUNG TO DIE", "HEY, NOT TOO ROUGH", "HURT ME PLENTY", "ULTRA-VIOLENCE", "NIGHTMARE!",
 };
-static const char* const options_items[OptionsItems] = {"SOUND VOLUME", "CALIBRATE SCREEN"};
+
 static const char* const read_this[] = {
 	"UP, DOWN: WALK", "LEFT, RIGHT: TURN", "OK: FIRE", "BACK: USE, OPEN", "HOLD BACK: QUIT",
 };
@@ -60,6 +60,7 @@ typedef struct
 	Page page;
 	uint8_t main, level, skill, options, sound; // the selection on each page
 	uint8_t quit_message;
+	bool quick_turn;
 	SoundConfig volumes;
 	uint32_t started;
 } Menu;
@@ -73,11 +74,14 @@ static void load_choice(Menu* m)
 {
 	m->level = 0;
 	m->skill = 2; // Hurt me plenty, as Doom
+	m->quick_turn = true;
 	File* f = storage_file_alloc(m->env->storage);
-	char c[2];
-	if(storage_file_open(f, CHOICE_FILE, FSAM_READ, FSOM_OPEN_EXISTING) && storage_file_read(f, c, 2) == 2) {
+	char c[3];
+	size_t n;
+	if(storage_file_open(f, CHOICE_FILE, FSAM_READ, FSOM_OPEN_EXISTING) && (n = storage_file_read(f, c, 3)) >= 2) {
 		if(c[0] >= '1' && c[0] <= '9') m->level = c[0] - '1';
 		if(c[1] >= '1' && c[1] <= '5') m->skill = c[1] - '1';
+		if(n == 3) m->quick_turn = c[2] != 'C'; // Q(uick) or C(lassic)
 	}
 	storage_file_free(f);
 }
@@ -86,8 +90,8 @@ static void load_choice(Menu* m)
 static void save_choice(Menu* m)
 {
 	File* f = storage_file_alloc(m->env->storage);
-	const char c[2] = {'1' + m->level, '1' + m->skill};
-	if(storage_file_open(f, CHOICE_FILE, FSAM_WRITE, FSOM_CREATE_ALWAYS)) storage_file_write(f, c, 2);
+	const char c[3] = {'1' + m->level, '1' + m->skill, m->quick_turn ? 'Q' : 'C'};
+	if(storage_file_open(f, CHOICE_FILE, FSAM_WRITE, FSOM_CREATE_ALWAYS)) storage_file_write(f, c, 3);
 	storage_file_free(f);
 }
 
@@ -185,10 +189,13 @@ static void draw(Menu* m)
 	case PageNightmare:
 		message(ui, "ARE YOU SURE? THIS SKILL LEVEL ISN'T EVEN REMOTELY FAIR.", "OK: YES  BACK: NO");
 		break;
-	case PageOptions:
+	case PageOptions: {
 		ui_text_center(ui, TITLE_Y, "OPTIONS");
-		list(m, LIST_TOP + 4, options_items, OptionsItems, m->options);
+		const char* const items[OptionsItems] = {
+			"SOUND VOLUME", m->quick_turn ? "TURNING: QUICK" : "TURNING: CLASSIC", "CALIBRATE SCREEN"};
+		list(m, LIST_TOP + 4, items, OptionsItems, m->options);
 		break;
+	}
 	case PageSound: {
 		ui_text_center(ui, TITLE_Y, "SOUND VOLUME");
 		static const char* const labels[SoundItems] = {"SFX VOLUME", "MUSIC VOLUME"};
@@ -293,7 +300,11 @@ static bool key(Menu* m, InputKey key, bool repeat, MenuAction* action)
 	case PageOptions:
 		if(move(m, &m->options, OptionsItems, key)) break;
 		if(back) go(m, PageMain, "DSSWTCHX");
-		else if(ok && !repeat) {
+		else if(m->options == OptionsTurning && (ok || key == InputKeyLeft || key == InputKeyRight) && !repeat) {
+			m->quick_turn = !m->quick_turn;
+			save_choice(m);
+			sfx(m, "DSPISTOL");
+		} else if(ok && !repeat) {
 			if(m->options == OptionsSound) go(m, PageSound, "DSPISTOL");
 			else {
 				sfx(m, "DSPISTOL");
@@ -371,6 +382,7 @@ MenuAction doom_menu_run(const MenuEnv* env, MenuChoice* choice)
 	last_options = m.options;
 	choice->map = m.level + 1;
 	choice->skill = m.skill + 1;
+	choice->quick_turn = m.quick_turn;
 	if(action == MenuActionPlay) save_choice(&m);
 	return action;
 }

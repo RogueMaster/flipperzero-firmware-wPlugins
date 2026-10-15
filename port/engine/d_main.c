@@ -510,6 +510,8 @@ static void D_DoomMainSetup(void)
     else if ((p = M_CheckParm("-warp")) && p < myargc - 1)
     {
         // flipper-doom: start straight at E1Mx, -skill 1..5 as in Doom
+        extern boolean _g_quickturn;
+        _g_quickturn = M_CheckParm("-quickturn") != 0;
         const int16_t s = M_CheckParm("-skill");
         const int16_t skill = s && s < myargc - 1 ? myargv[s + 1][0] - '1' : sk_medium;
         G_DeferedInitNewMap(skill >= sk_baby && skill <= sk_nightmare ? skill : sk_medium, atoi(myargv[p + 1]));

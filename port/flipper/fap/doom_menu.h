@@ -21,6 +21,7 @@ typedef struct
 {
 	uint8_t map;   // 1..9
 	uint8_t skill; // 1..5
+	bool quick_turn;
 } MenuChoice;
 
 typedef struct
