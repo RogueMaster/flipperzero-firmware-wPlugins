@@ -94,6 +94,7 @@ angle_t R_PointToAngle3(fixed_t x, fixed_t y);
 subsector_t __far* R_PointInSubsector(fixed_t x, fixed_t y);
 
 void R_InitColormaps(void);
+void R_InitWallColumns(void); // flipper-doom: the FZTX lump
 const uint8_t* R_LoadColorMap(int16_t lightlevel);
 
 int16_t V_NumPatchWidth(int16_t num);

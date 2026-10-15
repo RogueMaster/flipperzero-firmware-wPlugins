@@ -160,6 +160,33 @@ uint32_t W_FileSize(void)
 }
 
 
+// flipper-doom: the names' hashes are for finding lumps by name, which the
+// level setup, the intermission and the menus do, not play: they go when a
+// level starts (W_FreeNameHash) and are made again (all the directory read,
+// ~33 SD pages) when a name is looked up next.
+static void W_MakeNameHash(void)
+{
+	namehash = Z_MallocStatic(numlumps * sizeof(*namehash));
+	for (int16_t i = 0; i < numlumps; i++)
+	{
+		filelump_t entry;
+		W_ReadEntry(i, &entry);
+		namehash[i] = W_HashName(entry.name);
+	}
+#if defined FZ_MEMTRACE
+	printf("W_MakeNameHash: %u B\n", (unsigned)(numlumps * sizeof(*namehash)));
+#endif
+}
+
+
+void W_FreeNameHash(void)
+{
+	if (namehash)
+		Z_Free(namehash);
+	namehash = NULL;
+}
+
+
 void W_Init(void)
 {
 	filesize = fz_wad_open();
@@ -171,13 +198,7 @@ void W_Init(void)
 	numlumps     = header.numlumps;
 	infotableofs = header.infotableofs;
 
-	namehash = Z_MallocStatic(numlumps * sizeof(*namehash));
-	for (int16_t i = 0; i < numlumps; i++)
-	{
-		filelump_t entry;
-		W_ReadEntry(i, &entry);
-		namehash[i] = W_HashName(entry.name);
-	}
+	W_MakeNameHash();
 	for (int16_t i = 0; i < POS_CACHE; i++)
 		pos_cache[i].num = -1;
 	PG_Flush();
@@ -226,6 +247,13 @@ int16_t PUREFUNC W_GetNumForName(const char *name)
 	char name8[8];
 	strncpy(name8, name, sizeof(name8));
 	const uint16_t h = W_HashName(name8);
+	if (!namehash)
+	{
+#if defined FZ_MEMTRACE
+		printf("W_GetNumForName: %.8s\n", name8);
+#endif
+		W_MakeNameHash();
+	}
 
 	for (int16_t i = 0; i < numlumps; i++)
 	{
@@ -331,8 +359,11 @@ const void __far* PUREFUNC W_TryGetLumpByNum(int16_t num)
 			locked[i / 8] |= 1 << (i % 8);
 		}
 
+	// room for the lump and some more: what must have the zone (the HUD
+	// font, a door) finds it without taking pages back from the cache
 	const void __far* ptr = NULL;
-	if (Z_IsEnoughFreeMemory(W_LumpLength(num)))
+	const uint16_t length = W_LumpLength(num);
+	if (length <= UINT16_MAX - 512 && Z_IsEnoughFreeMemory(length + 512))
 	{
 		ptr = W_GetLumpByNum(num);
 		W_FindCached(num)->frame = frame;

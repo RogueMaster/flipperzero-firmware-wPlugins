@@ -25,18 +25,22 @@
 // Forget every cached page.
 void PG_Flush(void);
 
-// zone kept free for play when the level setup lends the rest to the cache
+// zone kept free for play when the level setup lends the rest to the cache:
+// play takes a few hundred bytes (the simulator's maps and demo), the rest
+// is the cached sprites', and when it runs out a chunk of pages goes back
 #if !defined PG_ZONE_RESERVE
-#define PG_ZONE_RESERVE (4 * 1024L) // and PG_ReleasePages when it runs out
+#define PG_ZONE_RESERVE (1024L)
 #endif
+// the chunk lent last, the first to go back
+#define PG_ZONE_SMALL_CHUNK (2560L) // the lump names' hash fits (2.1 KB, W_GetNumForName in a menu)
 
 // More slots in memory the caller lends (the zone a loaded level leaves
 // free), until PG_RemovePages; their pages are forgotten then.
 void PG_AddPages(void* memory, uint32_t bytes);
 void PG_RemovePages(void);
 
-// When the zone runs out: give the added pages back (Z_Free their block);
-// false if there were none.
+// When the zone runs out: give the last chunk added back (Z_Free its
+// block); false if there are none.
 boolean PG_ReleasePages(void);
 
 // Copy length bytes at WAD file position pos into dest.

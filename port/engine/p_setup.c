@@ -385,6 +385,9 @@ static void P_LoadThings(int16_t lump)
 
 	_g_thingPool  = P_AllocPool(&_g_thingPoolSize, sizeof(mobj_t));
 	_g_staticPool = P_AllocPool(&_g_staticPoolSize, STATIC_MOBJ_SIZE);
+#if defined FZ_MEMTRACE
+	printf("things: %d x %u B, static %d x %u B\n", _g_thingPoolSize, (unsigned)sizeof(mobj_t), _g_staticPoolSize, (unsigned)STATIC_MOBJ_SIZE);
+#endif
 }
 #else
 static void P_LoadThings(int16_t lump)
@@ -955,7 +958,11 @@ void P_SetupLevel(int16_t map)
     // NODES, SEGS and LINEDEFS
     {
         Z_PurgeCache(); // the previous level's cached sprites, all over the zone
+        W_FreeNameHash(); // play looks up no names
         uint32_t lent = 0;
+        // A chunk at a time goes back when play runs out (PG_ReleasePages),
+        // the last first: a big chunk ends with a small one, so that costs
+        // a few pages, not the cache.
         for (int16_t chunk = 0; chunk < 4; chunk++) // the free zone may be in pieces
         {
             const uint32_t total = Z_FreeMemory(), largest = Z_LargestFreeBlock();
@@ -964,7 +971,9 @@ void P_SetupLevel(int16_t map)
                 bytes = largest - 64;
             if (bytes > 60000)
                 bytes = 60000;
-            void __far* memory = bytes >= 4096 ? Z_TryMallocLevel(bytes) : NULL;
+            if (chunk < 3 && bytes >= PG_ZONE_SMALL_CHUNK + 4 * PG_PAGE_SIZE)
+                bytes -= PG_ZONE_SMALL_CHUNK; // the next chunk
+            void __far* memory = bytes >= 2 * PG_PAGE_SIZE ? Z_TryMallocLevel(bytes) : NULL;
             if (!memory)
                 break;
             PG_AddPages(memory, bytes);
@@ -972,6 +981,9 @@ void P_SetupLevel(int16_t map)
         }
         printf("E1M%d: page cache +%lu B, zone free %lu\n", map,
                (unsigned long)lent, (unsigned long)Z_FreeMemory());
+#if defined FZ_MEMTRACE
+        void Z_DumpBlocks(void); Z_DumpBlocks();
+#endif
     }
 #endif
 }

@@ -280,6 +280,19 @@ static int16_t R_GetTextureNumForName(const char* tex_name)
     char name8[8];
     strncpy(name8, tex_name, sizeof(name8));
 
+#if defined FLIPPER_DOOM
+    // flipper-doom: through the page cache, the lump not in the zone
+    const uint32_t tex1 = W_LumpPos(W_GetNumForName("TEXTURE1"));
+    for (int16_t i = 0; i < numtextures; i++)
+    {
+        int32_t offset;
+        char name[8];
+        PG_Read(tex1 + 4 + 4 * (uint32_t)i, &offset, sizeof(offset));
+        PG_Read(tex1 + offset, name, sizeof(name)); // maptexture_t starts with it
+        if (Z_EqualNames(name, name8))
+            return i;
+    }
+#else
     const int32_t __far* maptex = W_GetLumpByName("TEXTURE1");
     const int32_t __far* directory = maptex+1;
 
@@ -295,6 +308,7 @@ static int16_t R_GetTextureNumForName(const char* tex_name)
             return i;
         }
     }
+#endif
 
     I_Error("R_GetTextureNumForName: texture name: %s not found.", tex_name);
     return -1;
@@ -335,9 +349,17 @@ int16_t PUREFUNC R_CheckTextureNumForName (const char *tex_name)
 
 static void R_InitTextures()
 {
+#if defined FLIPPER_DOOM
+	// flipper-doom: the count only, not the 5.8 KB lump through the zone (a
+	// hole at its start that a big level's sectors did not fit in)
+	int32_t count;
+	PG_Read(W_LumpPos(W_GetNumForName("TEXTURE1")), &count, sizeof(count));
+	numtextures = count;
+#else
 	const int32_t __far* mtex1 = W_GetLumpByName("TEXTURE1");
 	numtextures = *mtex1;
 	Z_ChangeTagToCache(mtex1);
+#endif
 
 #if !defined FLIPPER_DOOM
 	textures = Z_MallocStatic(numtextures*sizeof*textures);
@@ -368,4 +390,7 @@ void R_Init(void)
   R_InitSky();
   R_InitSpriteLumps();
   R_InitColormaps();
+#if defined FLIPPER_DOOM
+  R_InitWallColumns();
+#endif
 }

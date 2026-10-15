@@ -1270,7 +1270,17 @@ static void R_RenderMaskedSegRange(const drawseg_t *ds, int16_t x1, int16_t x2)
 
 	// draw the columns
 	// simple texture == 1 patch
+#if defined FLIPPER_DOOM
+	// flipper-doom: as a sprite (R_DrawVisSprite), from the zone if the patch
+	// fits there, else a column at a time through the page cache: a 4 KB
+	// patch in one piece used to take the pages lent to the cache
+	const int16_t patch_num = texture->patches[0].patch_num;
+	const patch_t __far* patch = W_TryGetLumpByNum(patch_num);
+	const uint32_t patch_pos = patch ? 0 : W_LumpPos(patch_num);
+	const uint16_t patch_length = patch ? 0 : W_LumpLength(patch_num);
+#else
 	const patch_t __far* patch = W_GetLumpByNum(texture->patches[0].patch_num);
+#endif
 
 	for (dcvars.x = x1 ; dcvars.x <= x2 ; dcvars.x++, spryscale += rw_scalestep)
 	{
@@ -1285,13 +1295,21 @@ static void R_RenderMaskedSegRange(const drawseg_t *ds, int16_t x1, int16_t x2)
 			dcvars.fracstep = FixedReciprocal((uint32_t)spryscale) >> COLEXTRABITS;
 
 			// draw the texture
+#if defined FLIPPER_DOOM
+			const column_t __far* column = patch ? (const column_t __far*) ((const byte __far*)patch + (uint16_t)patch->columnofs[xc])
+			                                     : R_SpriteColumn(patch_pos, patch_length, xc);
+#else
 			const column_t __far* column = (const column_t __far*) ((const byte __far*)patch + (uint16_t)patch->columnofs[xc]);
+#endif
 
 			R_DrawMaskedColumn(R_DrawColumnWall, &dcvars, column);
 			maskedtexturecol[dcvars.x] = SHRT_MAX; // dropoff overflow
 		}
 	}
 
+#if defined FLIPPER_DOOM
+	if (patch)
+#endif
 	Z_ChangeTagToCache(patch);
 
 	curline = NULL; /* cph 2001/11/18 - must clear curline now we're done with it, so R_LoadColorMap doesn't try using it for other things */
@@ -1982,16 +2000,19 @@ static const byte __far* R_ComposeColumn(const int16_t texture, const texture_t 
 // into the zone.
 #define FZTX_HEADER 28
 
+static uint32_t fztx;
+static uint8_t fztx_grays[16];
+
+void R_InitWallColumns(void)
+{
+    fztx = W_LumpPos(W_GetNumForName("FZTX")); // here, play looks up no names
+    PG_Read(fztx + 12, fztx_grays, sizeof(fztx_grays));
+}
+
 static void R_DrawSegTextureColumn(const texture_t __far* tex, int16_t texture, int16_t texcolumn, draw_column_vars_t* dcvars)
 {
-    static uint32_t fztx;
-    static uint8_t grays[16];
     static uint8_t column[32];
-    if (!fztx)
-    {
-        fztx = W_LumpPos(W_GetNumForName("FZTX"));
-        PG_Read(fztx + 12, grays, sizeof(grays));
-    }
+    const uint8_t* grays = fztx_grays;
 
     uint32_t offset;
     PG_Read(fztx + FZTX_HEADER + 4 * (uint32_t)texture, &offset, sizeof(offset));
@@ -3179,6 +3200,31 @@ void R_RenderPlayerView (player_t* player)
 #endif
 
     R_DrawMasked ();
+#if defined FZ_MEMTRACE
+    // the zone play has left (pager pages lent count as used)
+    {
+        uint32_t Z_AvailableMemory(void);
+        static uint32_t low = UINT32_MAX;
+        const uint32_t now = Z_AvailableMemory();
+        if (now < low)
+        {
+            low = now;
+            printf("zone available low: %lu\n", (unsigned long)low);
+        }
+    }
+    // the static arrays' high water marks
+    {
+        static int16_t peak_drawsegs, peak_openings, peak_vissprites;
+        if (ds_p - _s_drawsegs > peak_drawsegs || lastopening - openings > peak_openings || num_vissprite > peak_vissprites)
+        {
+            if (ds_p - _s_drawsegs > peak_drawsegs) peak_drawsegs = ds_p - _s_drawsegs;
+            if (lastopening - openings > peak_openings) peak_openings = lastopening - openings;
+            if (num_vissprite > peak_vissprites) peak_vissprites = num_vissprite;
+            printf("peaks: drawsegs %d of %d, openings %d of %d, vissprites %d of %d\n", peak_drawsegs, MAXDRAWSEGS,
+                   peak_openings, MAXOPENINGS, peak_vissprites, MAXVISSPRITES);
+        }
+    }
+#endif
 }
 
 

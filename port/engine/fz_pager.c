@@ -112,16 +112,23 @@ void PG_AddPages(void* memory, uint32_t bytes)
 }
 
 
+// The last chunk back to the zone (the level lends a small one last, see
+// P_SetupLevel), its pages forgotten: the zone ran out.
 boolean PG_ReleasePages(void)
 {
 	if (!numchunks)
 		return false;
-	uint8_t* old[MAX_CHUNKS];
-	const int16_t count = numchunks;
-	memcpy(old, chunks, sizeof(old));
-	PG_RemovePages();
-	for (int16_t c = 0; c < count; c++)
-		Z_Free(old[c]);
+	numchunks--;
+	numslots = numchunks ? chunk_end[numchunks - 1] : PG_SLOTS;
+	if (last >= numslots)
+		last = 0;
+	Z_Free(chunks[numchunks]);
+#if defined FZ_MEMTRACE
+	printf("page cache: %d + %d pages (a chunk given back)\n", PG_SLOTS, numslots - PG_SLOTS);
+#endif
+#if defined FZ_POSTRACE
+	PT_Record(3, numslots, 0);
+#endif
 	return true;
 }
 

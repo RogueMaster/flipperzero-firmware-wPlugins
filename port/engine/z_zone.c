@@ -711,6 +711,18 @@ static uint32_t Z_GetTotalFreeMemory(void)
 #if defined FLIPPER_DOOM
 uint32_t Z_FreeMemory(void) { return Z_GetTotalFreeMemory(); }
 uint32_t Z_LargestFreeBlock(void) { return Z_GetLargestFreeBlockSize(); }
+#if defined FZ_MEMTRACE
+// free plus what purging the cache would free: what play has left
+uint32_t Z_AvailableMemory(void)
+{
+	uint32_t total = 0;
+	segment_t mainzone_sentinal_segment = pointerToSegment(mainzone_sentinal);
+	for (memblock_t __far* block = segmentToPointer(mainzone_sentinal->next); pointerToSegment(block) != mainzone_sentinal_segment; block = segmentToPointer(block->next))
+		if (!block->user || block->tag >= PU_PURGELEVEL)
+			total += block->size;
+	return total;
+}
+#endif
 #endif
 
 
@@ -830,9 +842,16 @@ static void __far* Z_TryMalloc(uint16_t size, int8_t tag, void __far*__far* user
 static void __far* Z_Malloc(uint16_t size, int8_t tag, void __far*__far* user) {
 	void __far* ptr = Z_TryMalloc(size, tag, user);
 #if defined FLIPPER_DOOM
-	// flipper-doom: the page cache borrows the zone a level leaves free
-	if (!ptr && PG_ReleasePages())
+	// flipper-doom: the page cache borrows the zone a level leaves free and
+	// gives it back a chunk at a time
+	while (!ptr && PG_ReleasePages())
+	{
+#if defined FZ_MEMTRACE
+		printf("  for %u B tag %d at %p, free %lu largest %lu\n", size, tag, __builtin_return_address(0),
+		       (unsigned long)Z_GetTotalFreeMemory(), (unsigned long)Z_GetLargestFreeBlockSize());
+#endif
 		ptr = Z_TryMalloc(size, tag, user);
+	}
 #endif
 #if defined FZ_ZTRACE
 	if (tag != PU_CACHE) printf("ZT %u %d %p\n", size, tag, __builtin_return_address(0));

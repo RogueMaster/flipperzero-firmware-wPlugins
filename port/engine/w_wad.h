@@ -44,6 +44,7 @@ void W_Init(void);
 void W_Shutdown(void);
 
 int16_t           PUREFUNC W_GetNumForName(const char *name);
+void                       W_FreeNameHash(void); // flipper-doom: made again when needed
 #if defined FLIPPER_DOOM
 const char __far*          W_GetNameForNum(       int16_t num); // returns a reused buffer
 #else

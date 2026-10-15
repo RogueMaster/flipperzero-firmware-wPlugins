@@ -75,10 +75,14 @@
 #include "globdata.h"
 
 
+#if !defined FLIPPER_DOOM
 static const byte __far* demobuffer;   /* cph - only used for playback */
+#endif
 static uint16_t demolength; // check for overrun (missing DEMOMARKER)
 
+#if !defined FLIPPER_DOOM
 static const byte __far* demo_p;
+#endif
 
 gameaction_t    _g_gameaction;
 gamestate_t     _g_gamestate;
@@ -943,10 +947,50 @@ static void G_InitNew(skill_t skill, int16_t map)
 
 #define DEMOMARKER    0x80
 
+#if defined FLIPPER_DOOM
+// flipper-doom: the demo is read from the WAD 16 tics at a time, not loaded
+// into the zone (8.5 KB for DEMO3, a benchmark short of the level's memory)
+#define DEMO_CHUNK 64
+static uint32_t demo_pos;  // WAD position of the demo
+static uint16_t demo_next; // offset of the next tic in the demo
+static byte demo_chunk[DEMO_CHUNK];
+static uint16_t demo_chunk_start = UINT16_MAX;
+
+static const byte* G_DemoBytes(uint16_t offset, uint16_t length)
+{
+    if (offset < demo_chunk_start || offset + length > demo_chunk_start + DEMO_CHUNK)
+    {
+        demo_chunk_start = offset;
+        const uint16_t n = demolength - offset < DEMO_CHUNK ? demolength - offset : DEMO_CHUNK;
+        W_ReadRaw(demo_pos + offset, demo_chunk, n);
+    }
+    return demo_chunk + (offset - demo_chunk_start);
+}
+#endif
+
 static void G_ReadDemoTiccmd (void)
 {
     uint8_t at; // e6y: tasdoom stuff
 
+#if defined FLIPPER_DOOM
+    if (demo_next + 1 > demolength || *G_DemoBytes(demo_next, 1) == DEMOMARKER)
+        G_CheckDemoStatus();      // end of demo data stream
+    else if (demo_next + 4 > demolength)
+    {
+        printf("G_ReadDemoTiccmd: missing DEMOMARKER\n");
+        G_CheckDemoStatus();
+    }
+    else
+    {
+        const byte* p = G_DemoBytes(demo_next, 4);
+        demo_next += 4;
+        ticcmd_t* cmd = &_g_player.cmd;
+        cmd->forwardmove = ((int8_t)p[0]);
+        cmd->sidemove = ((int8_t)p[1]);
+        cmd->angleturn = ((uint8_t)(at = p[2]))<<8;
+        cmd->buttons = (uint8_t)p[3];
+    }
+#else
     if (*demo_p == DEMOMARKER)
         G_CheckDemoStatus();      // end of demo data stream
     else if (_g_demoplayback && demo_p + 4 > demobuffer + demolength)
@@ -962,6 +1006,7 @@ static void G_ReadDemoTiccmd (void)
         cmd->angleturn = ((uint8_t)(at = *demo_p++))<<8;
         cmd->buttons = (uint8_t)*demo_p++;
     }
+#endif
 }
 
 
@@ -1080,10 +1125,18 @@ static void G_DoPlayDemo(void)
 
     /* cph - store lump number for unlocking later */
     int16_t demolumpnum = W_GetNumForName(basename);
+#if defined FLIPPER_DOOM
+    demo_pos = W_LumpPos(demolumpnum);
+    demolength = W_LumpLength(demolumpnum);
+    demo_chunk_start = UINT16_MAX;
+    const byte* header = G_DemoBytes(0, 0);
+    demo_next = G_ReadDemoHeader(header) - header;
+#else
     demobuffer = W_GetLumpByNum(demolumpnum);
     demolength = W_LumpLength(demolumpnum);
 
     demo_p = G_ReadDemoHeader(demobuffer);
+#endif
 
     _g_gameaction = ga_nothing;
     _g_usergame = false;
@@ -1110,7 +1163,9 @@ void G_CheckDemoStatus (void)
                  resultfps / 1000, resultfps % 1000);
     }
 
+#if !defined FLIPPER_DOOM
     Z_ChangeTagToCache(demobuffer);
+#endif
 
     if (_g_demoplayback)
     {
