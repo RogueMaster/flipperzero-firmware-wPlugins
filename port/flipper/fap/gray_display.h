@@ -11,22 +11,9 @@
 typedef struct
 {
 	uint16_t rate100; // subframes per 100 seconds (0.01 Hz steps: must match the LCD's own frame rate)
-	uint8_t  sync;    // experiment, GraySync: a command to the LCD before every subframe
 	uint8_t  period; // subframes per cycle = darkest level
 	float    gamma;  // LCD response correction, see platform/fz_graymap.h
 } GrayConfig;
-
-// An experiment: the LCD's scan cannot be read, so the subframes can never be
-// locked to it and a tear line slowly rolls over the screen. If one of these
-// commands, harmless in itself, restarted the scan, sending it before every
-// subframe would pin the tear line in place.
-typedef enum
-{
-	GraySyncOff,
-	GraySyncDisplayOn, // 0xAF: display on (it is on already)
-	GraySyncStartLine, // 0x40: display start line 0 (it is 0 already)
-	GraySyncModes,
-} GraySync;
 
 typedef struct GrayDisplay GrayDisplay;
 
