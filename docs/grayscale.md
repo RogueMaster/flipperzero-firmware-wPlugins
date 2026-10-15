@@ -158,7 +158,9 @@ most of the CPU. On the 64 MHz Cortex-M4:
   on the device, display on (0xAF) and start line (0x40) change nothing,
   display off and on (0xAE 0xAF) every subframe streaks the columns, and power
   save (0xAE 0xA5 / 0xA4 0xAF), which does restart the oscillator, blanks the
-  whole screen.
+  whole screen. Its variant ST7567A can run at 110-300 Hz ("display setting
+  mode", which would make the blinking much less visible), but the test unit
+  has a plain ST7567: the same bytes only shifted the start line.
 
 ## Public domain dedication
 
