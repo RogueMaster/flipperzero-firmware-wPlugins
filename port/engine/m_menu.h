@@ -70,4 +70,8 @@ void M_Init (void);
 void M_StartControlPanel (void);
 
 
+#if defined FLIPPER_DOOM
+void M_StartSaveMenu(void);
+#endif
+
 #endif

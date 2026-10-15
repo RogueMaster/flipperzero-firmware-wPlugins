@@ -239,19 +239,58 @@ static const struct { uint16_t button; int16_t key; } keymap[] =
 
 
 static uint16_t held;     // as the game last heard
+static int16_t sent[sizeof(keymap) / sizeof(keymap[0])] = {-1, -1, -1, -1, -1, -1}; // the key a held button went down as
 
+#define DOUBLE_BACK_TICS (TICRATE * 2 / 5) // Back twice within 0.4 s: the menu
 
+// In the menus OK picks (KEYD_A) and Back goes back a menu (KEYD_B, the fire
+// key there). In play Back twice opens the menu at Save Game: the first
+// press still uses, the second only opens. A button goes up as the key it
+// went down as, so a menu opening or closing in between leaves no key held.
 static void I_PostButtons(uint16_t now)
 {
+	static int32_t back_at = INT32_MIN / 2;
 	uint16_t changed = now ^ held;
 	for (size_t i = 0; i < sizeof(keymap) / sizeof(keymap[0]); i++)
 	{
-		if (!(changed & keymap[i].button))
+		const uint16_t button = keymap[i].button;
+		if (!(changed & button))
 			continue;
 
 		event_t ev;
-		ev.type  = (now & keymap[i].button) ? ev_keydown : ev_keyup;
-		ev.data1 = keymap[i].key;
+		if (now & button)
+		{
+			int16_t key = keymap[i].key;
+			if (_g_menuactive && button == FZ_BTN_OK)
+				key = KEYD_A;
+			else if (_g_menuactive && button == FZ_BTN_BACK)
+				key = KEYD_B;
+			else if (button == FZ_BTN_BACK && _g_gamestate == GS_LEVEL)
+			{
+				const int32_t t = I_GetTime();
+				if (t - back_at <= DOUBLE_BACK_TICS)
+				{
+					M_StartSaveMenu();
+					key = -1;
+					back_at = INT32_MIN / 2; // a third press uses again
+				}
+				else
+					back_at = t;
+			}
+			sent[i] = key;
+			if (key < 0)
+				continue;
+			ev.type  = ev_keydown;
+			ev.data1 = key;
+		}
+		else
+		{
+			if (sent[i] < 0)
+				continue;
+			ev.type  = ev_keyup;
+			ev.data1 = sent[i];
+			sent[i] = -1;
+		}
 		D_PostEvent(&ev);
 	}
 	held = now;

@@ -988,6 +988,20 @@ void M_StartControlPanel (void)
 }
 
 
+#if defined FLIPPER_DOOM
+// flipper-doom: the main menu with Save Game picked (Back twice in play,
+// i_fz_flipper.c); Load Game is the item above
+void M_StartSaveMenu(void)
+{
+  if (_g_menuactive)
+    return;
+  M_StartControlPanel();
+  itemOn = savegame;
+  S_StartSound(NULL,sfx_swtchn);
+}
+#endif
+
+
 static char __far* Z_Strdup(const char* s)
 {
     const size_t len = strlen(s);
