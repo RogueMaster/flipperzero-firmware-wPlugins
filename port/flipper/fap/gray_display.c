@@ -152,10 +152,15 @@ __attribute__((optimize("O2"))) static void render_subframe(GrayDisplay* d, Subf
 // flicker); the SD card waits the ~2 ms instead. With the screen turned for
 // left hands the firmware's driver starts at column 4 (u8g2's
 // flipmode_x_offset), so this does too.
-static void lcd_send_dma(uint8_t* buf)
+static void lcd_send_dma(uint8_t* buf, uint8_t sync)
 {
 	const uint8_t x = furi_hal_rtc_is_flag_set(FuriHalRtcFlagHandOrient) ? 4 : 0;
 	furi_hal_spi_acquire(&furi_hal_spi_bus_handle_display);
+	if(sync == GraySyncDisplayOn || sync == GraySyncStartLine) {
+		const uint8_t cmd = sync == GraySyncDisplayOn ? 0xaf : 0x40;
+		furi_hal_gpio_write(&gpio_display_di, false);
+		furi_hal_spi_bus_tx(&furi_hal_spi_bus_handle_display, &cmd, 1, 100);
+	}
 	for(uint8_t page = 0; page < 8; page++) {
 		const uint8_t cmd[] = {0x10 | (x >> 4), 0x00 | (x & 15), 0xb0 | page};
 		furi_hal_gpio_write(&gpio_display_di, false);
@@ -207,7 +212,7 @@ static int32_t display_thread(void* context)
 			uint32_t t1 = DWT->CYCCNT;
 #if defined FZ_LCD_DMA
 			if(d->fast_layout)
-				lcd_send_dma(canvas_get_buffer(d->canvas));
+				lcd_send_dma(canvas_get_buffer(d->canvas), config.sync);
 			else
 #endif
 				canvas_commit(d->canvas);
