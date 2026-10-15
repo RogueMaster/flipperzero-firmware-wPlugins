@@ -341,8 +341,10 @@ void I_StartTic(void)
 			I_Quit();
 	}
 
-	// the menu stays up while no game is played (over the demo)
-	if (api->start_map == FZ_START_MENU && !_g_usergame && !_g_menuactive)
+	// the menu stays up while no game is played (over the demo), but not
+	// when one is about to start: the menu closed on New Game, and the game
+	// starts on the next tic (it opened again over the new level)
+	if (api->start_map == FZ_START_MENU && !_g_usergame && !_g_menuactive && _g_gameaction == ga_nothing)
 		M_StartControlPanel();
 
 	// as held now; a click that was over before this poll still counts for
