@@ -9,22 +9,15 @@
 #include "../../platform/fz_graymap.h"
 #include "ui_assets.h"
 
-#define BACKGROUND EXT_PATH("apps_data/flipper_doom/MENUBG.BIN")
-#define WASH       26 // of 63: the background's darkest, so dark text (with its halo) stays readable
-
 #define SOLID 0x80 // a pixel not to dither (text, boxes)
 
 struct Ui
 {
 	uint8_t* px;  // 128x64: brightness 0..63 | SOLID
-	uint8_t* out; // the gray frame being made (also the background frame read)
+	uint8_t* out; // the gray frame being made (also the big logo read)
 	uint8_t lut[64];
 	uint8_t period, scale;
 	Storage* storage;
-	File* background;
-	uint32_t bg_frames, bg_next;
-	uint8_t logo_small[(UI_LOGO_SMALL_W + 1) / 2 * UI_LOGO_SMALL_H]; // read once
-	bool logo_small_loaded;
 };
 
 // 4x4 ordered dither: the gradients with only period + 1 levels
@@ -49,50 +42,13 @@ Ui* ui_open(void* scratch, Storage* storage, const GrayConfig* gray)
 
 void ui_close(Ui* ui)
 {
-	if(ui->background) storage_file_free(ui->background);
-	ui->background = NULL;
+	UNUSED(ui);
 }
 
 
-static void background(Ui* ui)
+void ui_clear(Ui* ui)
 {
-	if(!ui->background) {
-		ui->background = storage_file_alloc(ui->storage);
-		uint8_t header[16];
-		if(!storage_file_open(ui->background, BACKGROUND, FSAM_READ, FSOM_OPEN_EXISTING) ||
-		   storage_file_read(ui->background, header, sizeof(header)) != sizeof(header) ||
-		   memcmp(header, "FZBG", 4) != 0)
-			ui->bg_frames = 0;
-		else
-			memcpy(&ui->bg_frames, header + 4, 4);
-	}
-	if(!ui->bg_frames) {
-		memset(ui->px, 63, 128 * 64);
-		return;
-	}
-	if(ui->bg_next >= ui->bg_frames) ui->bg_next = 0;
-	if(!storage_file_seek(ui->background, 16 + ui->bg_next * (128 * 64 / 2), true) ||
-	   storage_file_read(ui->background, ui->out, 128 * 64 / 2) != 128 * 64 / 2) {
-		memset(ui->px, 63, 128 * 64);
-		return;
-	}
-	ui->bg_next++;
-	// darkness 0..15 -> brightness WASH..63
-	uint8_t wash[16];
-	for(int d = 0; d < 16; d++) wash[d] = 63 - d * (63 - WASH) / 15;
-	for(int i = 0; i < 128 * 64 / 2; i++) {
-		ui->px[2 * i] = wash[ui->out[i] & 15];
-		ui->px[2 * i + 1] = wash[ui->out[i] >> 4];
-	}
-}
-
-
-void ui_clear(Ui* ui, bool with_background)
-{
-	if(with_background)
-		background(ui);
-	else
-		memset(ui->px, 63, 128 * 64);
+	memset(ui->px, 63, 128 * 64);
 }
 
 
@@ -118,12 +74,6 @@ static void image(Ui* ui, const uint8_t* data, int w, int h, int x0, int y0)
 }
 
 
-int ui_logo_height(UiLogo logo)
-{
-	return logo == UiLogoBig ? UI_LOGO_BIG_H : UI_LOGO_SMALL_H;
-}
-
-
 static bool read_ui_bin(Ui* ui, uint32_t pos, void* dest, uint16_t bytes)
 {
 	File* f = storage_file_alloc(ui->storage);
@@ -134,37 +84,9 @@ static bool read_ui_bin(Ui* ui, uint32_t pos, void* dest, uint16_t bytes)
 }
 
 
-// the small logo h pixels tall (at most its own), centred at x: the nearest
-// pixel of the image for each
-void ui_logo_small_scaled(Ui* ui, int cx, int y0, int h)
+void ui_logo(Ui* ui, int x, int y)
 {
-	if(!ui->logo_small_loaded)
-		ui->logo_small_loaded = read_ui_bin(ui, UI_LOGO_SMALL_POS, ui->logo_small, sizeof(ui->logo_small));
-	if(!ui->logo_small_loaded || h <= 0) return;
-	if(h > UI_LOGO_SMALL_H) h = UI_LOGO_SMALL_H;
-	const int w = UI_LOGO_SMALL_W * h / UI_LOGO_SMALL_H;
-	const int stride = (UI_LOGO_SMALL_W + 1) / 2;
-	for(int y = 0; y < h; y++) {
-		const uint8_t* row = ui->logo_small + (y * UI_LOGO_SMALL_H / h) * stride;
-		for(int x = 0; x < w; x++) {
-			const int sx = x * UI_LOGO_SMALL_W / w;
-			const uint8_t n = (row[sx >> 1] >> ((sx & 1) * 4)) & 15;
-			if(n) put(ui, cx - w / 2 + x, y0 + y, (n - 1) * 63 / 14);
-		}
-	}
-}
-
-
-void ui_logo(Ui* ui, UiLogo logo, int x, int y)
-{
-	if(logo == UiLogoSmall) {
-		if(!ui->logo_small_loaded)
-			ui->logo_small_loaded = read_ui_bin(ui, UI_LOGO_SMALL_POS, ui->logo_small, sizeof(ui->logo_small));
-		if(ui->logo_small_loaded) image(ui, ui->logo_small, UI_LOGO_SMALL_W, UI_LOGO_SMALL_H, x, y);
-		return;
-	}
-	// the big one through the out buffer (the splash draws it once)
-
+	// through the out buffer (the splash draws it once)
 	const uint16_t bytes = (UI_LOGO_BIG_W + 1) / 2 * UI_LOGO_BIG_H;
 	if(read_ui_bin(ui, UI_LOGO_BIG_POS, ui->out, bytes)) image(ui, ui->out, UI_LOGO_BIG_W, UI_LOGO_BIG_H, x, y);
 }
@@ -226,12 +148,6 @@ void ui_box(Ui* ui, int x, int y, int w, int h, uint8_t brightness)
 {
 	for(int yy = y; yy < y + h; yy++)
 		for(int xx = x; xx < x + w; xx++) put(ui, xx, yy, (brightness * 63 / 15) | SOLID);
-}
-
-
-void ui_draw_skull(Ui* ui, int x, int y, int frame)
-{
-	image(ui, ui_skull + (frame & 1) * UI_SKULL_FRAME, UI_SKULL_W, UI_SKULL_H, x, y);
 }
 
 

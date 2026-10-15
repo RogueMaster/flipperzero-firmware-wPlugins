@@ -157,6 +157,26 @@ void fz_wad_read(uint32_t pos, void* dest, uint16_t length)
 }
 
 
+static uint8_t sim_effects = 15, sim_music = 15;
+
+void fz_volumes(uint8_t* effects, uint8_t* music)
+{
+	*effects = sim_effects;
+	*music = sim_music;
+}
+
+void fz_set_volumes(uint8_t effects, uint8_t music)
+{
+	sim_effects = effects;
+	sim_music = music;
+}
+
+void fz_calibrate(void)
+{
+	I_Quit();
+}
+
+
 // the save file: FZ_SAVE (default fzsave.bin here)
 static FILE* fz_save_file(const char* mode)
 {

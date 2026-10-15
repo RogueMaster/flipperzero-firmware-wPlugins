@@ -147,6 +147,25 @@ void fz_save_write(uint32_t offset, const void* src, uint16_t length)
 }
 
 
+void fz_volumes(uint8_t* effects, uint8_t* music)
+{
+	*effects = api->volume_effects;
+	*music = api->volume_music;
+}
+
+
+void fz_set_volumes(uint8_t effects, uint8_t music)
+{
+	api->set_volumes(effects, music);
+}
+
+
+void fz_calibrate(void)
+{
+	longjmp(quit_jmp, FZ_EXIT_CALIBRATE);
+}
+
+
 int16_t fz_zone_regions(fz_zone_region_t* regions)
 {
 	int16_t n = api->zone_regions < FZ_ZONE_MAX_REGIONS ? api->zone_regions : FZ_ZONE_MAX_REGIONS;
@@ -305,7 +324,17 @@ void I_StartTic(void)
 {
 	const uint16_t buttons = api->buttons();
 	if (buttons & FZ_QUIT_REQUESTED)
-		I_Quit();
+	{
+		// Back held: from a game to the menu, from the menu out
+		if (api->start_map == FZ_START_MENU && _g_usergame)
+			D_StartTitle();
+		else
+			I_Quit();
+	}
+
+	// the menu stays up while no game is played (over the demo)
+	if (api->start_map == FZ_START_MENU && !_g_usergame && !_g_menuactive)
+		M_StartControlPanel();
 
 	// as held now; a click that was over before this poll still counts for
 	// one tic (released at the next poll)
@@ -384,7 +413,10 @@ int fz_engine_main(const fz_api_t* loader_api)
 	static char slot[2];
 	slot[0] = '0' + api->start_slot;
 	static const char* load[] = {"doom", "-loadgame", slot};
-	if (api->start_slot)
+	static const char* menu[] = {"doom"}; // the title loop: the demo, with the menu up
+	if (api->start_map == FZ_START_MENU)
+		D_DoomMain(1, menu);
+	else if (api->start_slot)
 		D_DoomMain(3, load);
 	else if (api->start_map == 0)
 		D_DoomMain(3, benchmark);

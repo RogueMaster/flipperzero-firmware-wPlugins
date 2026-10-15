@@ -186,6 +186,20 @@ static void D_Display (void)
         // Work out if the player view is visible, and if there is a border
         boolean viewactive = (!(automapmode & am_active) || (automapmode & am_overlay));
 
+#if defined FLIPPER_DOOM
+        // flipper-doom: with the menu up the view behind it is drawn three
+        // times a second (a demo, or the game paused): the menu answers at
+        // once even where the view takes a fifth of a second
+        static int32_t view_drawn;
+        if (_g_menuactive && viewactive)
+        {
+            const int32_t now = I_GetTime();
+            if (now - view_drawn >= TICRATE / 3 || now < view_drawn)
+                view_drawn = now;
+            else
+                viewactive = false;
+        }
+#endif
         // Now do the drawing
         if (viewactive)
             R_RenderPlayerView (&_g_player);
@@ -378,7 +392,9 @@ static struct
 }
 const demostates[] =
 {
+#if !defined FLIPPER_DOOM // flipper-doom: the menu is up over the demo at once
     {D_DrawTitle1, NULL},
+#endif
     {G_DeferedPlayDemo, "demo3"},
     {NULL, NULL},
 };

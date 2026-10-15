@@ -30,6 +30,14 @@ void fz_wad_read(uint32_t pos, void* dest, uint16_t length);
 void fz_save_read(uint32_t offset, void* dest, uint16_t length);
 void fz_save_write(uint32_t offset, const void* src, uint16_t length);
 
+// The sound volumes, 0..15 (the loader's mixer applies them)
+void fz_volumes(uint8_t* effects, uint8_t* music);
+void fz_set_volumes(uint8_t effects, uint8_t music);
+
+// Calibrate Screen in the menu: leave the game, the loader calibrates and
+// starts it again
+void fz_calibrate(void);
+
 // The zone: any number of separate pieces of memory, see Z_Init.
 #define FZ_ZONE_MAX_REGIONS 16
 

@@ -62,13 +62,22 @@
 
 #if defined FLIPPER_DOOM
 #include "fz_menu.h"
+#include "fz_platform.h"
 #endif
 
 
 #if !defined FLIPPER_DOOM // flipper-doom: the loader keeps a save file
 #define DISABLE_SAVE_GAME
 #endif
+#if !defined FLIPPER_DOOM // flipper-doom: the volumes go to the loader's mixer
 #define DISABLE_SOUND_OPTIONS
+#endif
+#if defined FLIPPER_DOOM
+// the menus are text (M_Drawer): Doom's picture drawing is left out
+#define MENU_DRAWER(f) NULL
+#else
+#define MENU_DRAWER(f) f
+#endif
 
 
 //
@@ -194,6 +203,21 @@ static void M_ClearMenus (void);
 
 // main_e provides numerical values for which Big Font screen you're on
 
+#if defined FLIPPER_DOOM
+// flipper-doom: the app's main menu too (over the demo), as it was there
+enum
+{
+  newgame = 0,
+  loadgame,
+  savegame,
+  options,
+  readthis,
+  quitdoom,
+  main_end
+};
+
+static void M_ReadThis(int16_t choice);
+#else
 enum
 {
   newgame = 0,
@@ -205,6 +229,7 @@ enum
   quitdoom,
   main_end
 };
+#endif
 
 //
 // MainMenu is the definition of what the main menu Screen should look
@@ -213,6 +238,17 @@ enum
 // and the program which takes over when an item is selected.
 //
 
+#if defined FLIPPER_DOOM
+static const menuitem_t MainMenu[]=
+{
+  {1,"M_NGAME", M_NewGame},
+  {1,"M_LOADG", M_LoadGame},
+  {1,"M_SAVEG", M_SaveGame},
+  {1,"M_OPTION",M_Options},
+  {1,"M_RDTHIS",M_ReadThis},
+  {1,"M_QUITG", M_QuitDOOM}
+};
+#else
 static const menuitem_t MainMenu[]=
 {
   {1,"M_NGAME", M_NewGame},
@@ -223,12 +259,13 @@ static const menuitem_t MainMenu[]=
 #endif
   {1,"M_QUITG", M_QuitDOOM}
 };
+#endif
 
 static const menu_t MainDef =
 {
   main_end,       // number of menu items
   MainMenu,       // table that defines menu items
-  M_DrawMainMenu, // drawing routine
+  MENU_DRAWER(M_DrawMainMenu), // drawing routine
   97,64,          // initial cursor position
   NULL,0,
 };
@@ -267,13 +304,45 @@ static const menuitem_t NewGameMenu[]=
   {1,"M_NMARE", M_ChooseSkill}
 };
 
+#if defined FLIPPER_DOOM
+// flipper-doom: New Game picks the level first (Doom starts at E1M1)
+static void M_ChooseLevel(int16_t choice);
+static int16_t chosen_map = 1;
+
+static const menuitem_t LevelMenu[]=
+{
+  {1,"E1M1", M_ChooseLevel},
+  {1,"E1M2", M_ChooseLevel},
+  {1,"E1M3", M_ChooseLevel},
+  {1,"E1M4", M_ChooseLevel},
+  {1,"E1M5", M_ChooseLevel},
+  {1,"E1M6", M_ChooseLevel},
+  {1,"E1M7", M_ChooseLevel},
+  {1,"E1M8", M_ChooseLevel},
+  {1,"E1M9", M_ChooseLevel},
+};
+
+static const menu_t LevelDef =
+{
+  9,
+  LevelMenu,
+  NULL,
+  0,0,
+  &MainDef,newgame,
+};
+#endif
+
 static const menu_t NewDef =
 {
   newg_end,       // # of menu items
   NewGameMenu,    // menuitem_t ->
-  M_DrawNewGame,  // drawing routine ->
+  MENU_DRAWER(M_DrawNewGame),  // drawing routine ->
   48,63,          // x,y
+#if defined FLIPPER_DOOM
+  &LevelDef,0,
+#else
   &MainDef,0,
+#endif
 };
 
 
@@ -288,6 +357,24 @@ static void M_DrawNewGame(void)
   V_DrawNamePatchScaled(54, 38, "M_SKILL");
 }
 
+#if defined FLIPPER_DOOM
+static void M_NewGame(int16_t choice)
+{
+	UNUSED(choice);
+
+	M_SetupNextMenu(&LevelDef);
+	itemOn = chosen_map - 1;
+}
+
+static void M_ChooseLevel(int16_t choice)
+{
+	chosen_map = choice + 1;
+	M_SetupNextMenu(&NewDef);
+	itemOn = 2; //Set hurt me plenty as default difficulty
+}
+
+#define G_DeferedInitNew(skill) G_DeferedInitNewMap(skill, chosen_map)
+#else
 static void M_NewGame(int16_t choice)
 {
 	UNUSED(choice);
@@ -295,6 +382,7 @@ static void M_NewGame(int16_t choice)
 	M_SetupNextMenu(&NewDef);
 	itemOn = 2; //Set hurt me plenty as default difficulty
 }
+#endif
 
 
 static void M_VerifyNightmare(boolean affirmative)
@@ -355,9 +443,9 @@ static const menu_t LoadDef =
 {
   load_end,
   LoadMenue,
-  M_DrawLoad,
+  MENU_DRAWER(M_DrawLoad),
   64,34, //jff 3/15/98 move menu up
-  &MainDef,2,
+  &MainDef,loadgame,
 };
 
 #define LOADGRAPHIC_Y 8
@@ -457,9 +545,9 @@ static const menu_t SaveDef =
 {
   load_end, // same number of slots as the Load Game screen
   SaveMenu,
-  M_DrawSave,
+  MENU_DRAWER(M_DrawSave),
   80,34, //jff 3/15/98 move menu up
-  &MainDef,3,
+  &MainDef,savegame,
 };
 
 //
@@ -544,6 +632,30 @@ static void M_QuitDOOM(int16_t choice)
 
 // numerical values for the Options menu items
 
+#if defined FLIPPER_DOOM
+// flipper-doom: no gamma (the screen's calibration sets the grays), and the
+// calibration itself, in the loader
+enum
+{
+  endgame,
+  messages,
+  alwaysrun,
+  soundvol,
+  calibrate,
+  opt_end
+};
+
+static void M_Calibrate(int16_t choice);
+
+static const menuitem_t OptionsMenu[]=
+{
+  {1,"M_ENDGAM", M_EndGame},
+  {1,"M_MESSG",  M_ChangeMessages},
+  {1,"M_ARUN",   M_ChangeAlwaysRun},
+  {1,"M_SVOL",   M_Sound},
+  {1,"M_CALIB",  M_Calibrate}
+};
+#else
 enum
 {                                                   // phares 3/21/98
   endgame,
@@ -569,14 +681,15 @@ static const menuitem_t OptionsMenu[]=
   {1,"M_SVOL",   M_Sound}
 #endif
 };
+#endif
 
 static const menu_t OptionsDef =
 {
   opt_end,
   OptionsMenu,
-  M_DrawOptions,
+  MENU_DRAWER(M_DrawOptions),
   60,37,
-  &MainDef,1,
+  &MainDef,options,
 };
 
 //
@@ -595,7 +708,9 @@ static void M_DrawOptions(void)
 
   V_DrawNamePatchScaled(OptionsDef.x + 146, OptionsDef.y+LINEHEIGHT*alwaysrun, msgNames[_g_alwaysRun]);
 
+#if !defined FLIPPER_DOOM
   M_DrawThermo(OptionsDef.x + 158, OptionsDef.y+LINEHEIGHT*gamma+2,6,_g_gamma);
+#endif
 }
 
 static void M_Options(int16_t choice)
@@ -636,9 +751,9 @@ static const menu_t SoundDef =
 {
   sound_end,
   SoundMenu,
-  M_DrawSound,
+  MENU_DRAWER(M_DrawSound),
   80,64,
-  &OptionsDef,4,
+  &OptionsDef,soundvol,
 };
 
 //
@@ -662,6 +777,42 @@ static void M_Sound(int16_t choice)
 	M_SetupNextMenu(&SoundDef);
 }
 
+#if defined FLIPPER_DOOM
+// flipper-doom: the loader's volumes (its mixer, its settings file), not
+// the engine's (they stay at full, or they would apply twice)
+static void M_Volume(int16_t choice, boolean music)
+{
+  uint8_t v[2];
+  fz_volumes(&v[0], &v[1]);
+  if (choice == 0 && v[music])
+    v[music]--;
+  else if (choice == 1 && v[music] < 15)
+    v[music]++;
+  fz_set_volumes(v[0], v[1]);
+}
+
+static void M_SfxVol(int16_t choice)
+{
+  M_Volume(choice, false);
+}
+
+static void M_MusicVol(int16_t choice)
+{
+  M_Volume(choice, true);
+}
+
+static void M_Calibrate(int16_t choice)
+{
+  UNUSED(choice);
+  fz_calibrate();
+}
+
+static void M_ReadThis(int16_t choice)
+{
+  UNUSED(choice);
+  M_StartMessage("UP, DOWN: WALK\nLEFT, RIGHT: TURN\nOK: FIRE\nBACK: USE, OPEN\nBACK TWICE: MENU\nHOLD BACK: QUIT", NULL);
+}
+#else
 static void M_SfxVol(int16_t choice)
 {
   switch(choice)
@@ -699,6 +850,7 @@ static void M_MusicVol(int16_t choice)
 
   S_SetMusicVolume(snd_MusicVolume /* *8 */);
 }
+#endif
 
 /////////////////////////////
 //
@@ -1043,7 +1195,7 @@ static fz_menu_t view;
 static boolean view_on;
 
 // the pictures' words
-static const struct { char name[9]; char text[17]; } menu_words[] =
+static const struct { char name[9]; char text[19]; } menu_words[] =
 {
   {"M_NGAME",  "NEW GAME"},
   {"M_OPTION", "OPTIONS"},
@@ -1058,10 +1210,20 @@ static const struct { char name[9]; char text[17]; } menu_words[] =
   {"M_ENDGAM", "END GAME"},
   {"M_MESSG",  "MESSAGES"},
   {"M_ARUN",   "ALWAYS RUN"},
-  {"M_GAMMA",  "BRIGHTNESS"},
+  {"M_RDTHIS", "READ THIS!"},
+  {"M_CALIB",  "CALIBRATE SCREEN"},
   {"M_SVOL",   "SOUND"},
   {"M_SFXVOL", "EFFECTS"},
   {"M_MUSVOL", "MUSIC"},
+  {"E1M1",     "HANGAR"},
+  {"E1M2",     "NUCLEAR PLANT"},
+  {"E1M3",     "TOXIN REFINERY"},
+  {"E1M4",     "COMMAND CONTROL"},
+  {"E1M5",     "PHOBOS LAB"},
+  {"E1M6",     "CENTRAL PROCESSING"},
+  {"E1M7",     "COMPUTER STATION"},
+  {"E1M8",     "PHOBOS ANOMALY"},
+  {"E1M9",     "MILITARY BASE"},
 };
 
 static const char* M_Word(const char* name)
@@ -1079,8 +1241,15 @@ static void M_Value(char* out, const char* name)
     strcpy(out, showMessages ? "ON" : "OFF");
   else if (!strcmp(name, "M_ARUN"))
     strcpy(out, _g_alwaysRun ? "ON" : "OFF");
-  else if (!strcmp(name, "M_GAMMA"))
-    out[0] = '0' + _g_gamma, out[1] = 0;
+  else if (!strcmp(name, "M_SFXVOL") || !strcmp(name, "M_MUSVOL"))
+  {
+    uint8_t v[2];
+    fz_volumes(&v[0], &v[1]);
+    const uint8_t n = v[name[2] == 'M'];
+    out[0] = n >= 10 ? '1' : '0' + n;
+    out[1] = n >= 10 ? '0' + n - 10 : 0;
+    out[2] = 0;
+  }
 }
 
 const fz_menu_t* M_MenuView(void)
@@ -1100,8 +1269,11 @@ void M_Drawer (void)
     return;
   }
   const boolean slots = currentMenu == &LoadDef || currentMenu == &SaveDef;
+  static char level[5] = "E1M?";
+  level[3] = '1' + itemOn;
   view.title = currentMenu == &MainDef ? "DOOM" : currentMenu == &NewDef ? "SKILL" : currentMenu == &LoadDef ? "LOAD GAME"
-             : currentMenu == &SaveDef ? "SAVE GAME" : currentMenu == &OptionsDef ? "OPTIONS" : "";
+             : currentMenu == &SaveDef ? "SAVE GAME" : currentMenu == &OptionsDef ? "OPTIONS"
+             : currentMenu == &LevelDef ? level : currentMenu == &SoundDef ? "SOUND" : "";
   view.cursor = -1;
   for (int16_t i = 0; i < currentMenu->numitems && view.count < FZ_MENU_ITEMS; i++)
   {

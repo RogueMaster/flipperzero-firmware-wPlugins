@@ -18,7 +18,7 @@
 
 #include "../platform/fz_menu.h"
 
-#define FZ_API_VERSION 13
+#define FZ_API_VERSION 14
 
 // Buttons, as a bit mask in fz_api_t.buttons()
 enum
@@ -63,7 +63,7 @@ typedef struct
 	uint8_t        gray_period;
 	const uint8_t* lum_to_level; // 64 entries from fz_build_lum_to_level()
 
-	uint8_t start_map;   // E1Mx; 0 = benchmark: play demo3 as fast as possible (-timedemo)
+	uint8_t start_map;   // E1Mx; 0 = benchmark: play demo3 as fast as possible (-timedemo); FZ_START_MENU: the game's menu over its demo
 	uint8_t start_skill; // 1 (I'm too young to die) .. 5 (Nightmare!)
 	uint8_t start_slot;  // 1..8: load that save slot instead (start_map, start_skill unused); 0 = none
 
@@ -80,7 +80,16 @@ typedef struct
 	// the game's menu (or a question), drawn over the frame between lock and
 	// unlock (fz_menu.h)
 	void (*menu)(uint8_t* frame, const fz_menu_t* menu);
+	// the loader's volumes, 0..15 (sound.c): at start, and set from the menu
+	uint8_t volume_effects, volume_music;
+	void (*set_volumes)(uint8_t effects, uint8_t music);
 } fz_api_t;
+
+#define FZ_START_MENU 0xff
+
+// fz_engine_main's results: 0 the player quit, 2 an error (in the log),
+// 3 another API version, and this: Calibrate Screen picked in the menu
+#define FZ_EXIT_CALIBRATE 4
 
 #define FZ_QUIT_REQUESTED 0x8000
 

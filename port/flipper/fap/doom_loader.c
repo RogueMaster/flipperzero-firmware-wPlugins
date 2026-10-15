@@ -24,7 +24,6 @@
 #include "flash_install.h"
 #include "gray_display.h"
 #include "sound.h"
-#include "doom_menu.h"
 #include "rawsd.h"
 #include "ui.h"
 #include "menu_draw.h"
@@ -95,9 +94,6 @@ typedef struct
 	char engine_message[96]; // the last line the engine logged (its error, if it failed)
 	Sound* sound;
 	FuriMutex* wad_lock; // app->wad is shared with the sound thread
-	// the menu's sounds in the WAD (menu_sounds order)
-	uint32_t sound_pos[16];
-	uint16_t sound_len[16];
 	void* ui_scratch; // UI_SCRATCH bytes while a menu or splash is up (NULL: none)
 	bool ui_scratch_malloced;
 } DoomApp;
@@ -209,8 +205,8 @@ static void show_splash(DoomApp* a, const char* status, int permille)
 		show_text(a, "Doom", status, "", "");
 		return;
 	}
-	ui_clear(ui, false);
-	ui_logo(ui, UiLogoBig, (128 - 123) / 2, 0);
+	ui_clear(ui);
+	ui_logo(ui, (128 - 123) / 2, 0);
 	if(permille >= 0) {
 		ui_text_center(ui, 49, status);
 		ui_progress(ui, 14, 58, 100, permille);
@@ -329,7 +325,10 @@ static uint16_t api_buttons(void)
 			}
 		}
 	}
-	return buttons | (app->quit ? FZ_QUIT_REQUESTED : 0);
+	// Back held: told once (the engine leaves a game for the menu, or quits)
+	const bool quit = app->quit;
+	app->quit = false;
+	return buttons | (quit ? FZ_QUIT_REQUESTED : 0);
 }
 
 // The display thread reads the frame while the engine writes it: a torn
@@ -372,6 +371,13 @@ static void api_music(uint8_t song, uint8_t looping)
 static void api_menu(uint8_t* frame, const fz_menu_t* menu)
 {
 	menu_draw(frame, app->gray.period, menu);
+}
+
+static void api_set_volumes(uint8_t effects, uint8_t music)
+{
+	const SoundConfig config = {.effects = effects, .music = music};
+	sound_set_config(app->sound, config);
+	sound_config_save(app->storage, config);
 }
 
 static void api_save_read(uint32_t offset, void* dest, uint16_t length)
@@ -550,6 +556,10 @@ static int run_engine(DoomApp* a, const fz_image_header_t* hdr, uint8_t map, uin
 	api.save_read = api_save_read;
 	api.save_write = api_save_write;
 	api.menu = api_menu;
+	api.set_volumes = api_set_volumes;
+	const SoundConfig volumes = sound_config(a->sound);
+	api.volume_effects = volumes.effects;
+	api.volume_music = volumes.music;
 
 	gray_display_set_overlay(a->display, NULL, NULL);
 	// the splash stays on until the engine draws its first frame
@@ -633,73 +643,6 @@ static void reserve_engine_memory(DoomApp* a)
 }
 
 
-// ---- Doom's menu ---------------------------------------------------------
-
-static const char* const menu_sounds[] = {
-	"DSPSTOP", "DSPISTOL", "DSSWTCHX", "DSSWTCHN", "DSSTNMOV", "DSPLDETH", "DSDMPAIN",
-	"DSPOPAIN", "DSSLOP", "DSTELEPT", "DSPOSIT1", "DSPOSIT3", "DSSGTATK",
-};
-
-// Where the menu's sounds are in the WAD: one pass over its directory.
-static void find_menu_sounds(DoomApp* a)
-{
-	struct
-	{
-		char id[4];
-		int32_t count, dir;
-	} header;
-	struct
-	{
-		int32_t pos, size;
-		char name[8];
-	} entry[32];
-	furi_mutex_acquire(a->wad_lock, FuriWaitForever);
-	if(storage_file_seek(a->wad, 0, true) && storage_file_read(a->wad, &header, sizeof(header)) == sizeof(header) &&
-	   storage_file_seek(a->wad, header.dir, true))
-		for(int32_t done = 0; done < header.count;) {
-			const int32_t n = header.count - done < 32 ? header.count - done : 32;
-			if(storage_file_read(a->wad, entry, n * sizeof(entry[0])) != n * sizeof(entry[0])) break;
-			for(int32_t k = 0; k < n; k++)
-				for(size_t i = 0; i < COUNT_OF(menu_sounds); i++)
-					if(strncmp(entry[k].name, menu_sounds[i], 8) == 0) {
-						a->sound_pos[i] = entry[k].pos;
-						a->sound_len[i] = entry[k].size;
-					}
-			done += n;
-		}
-	furi_mutex_release(a->wad_lock);
-}
-
-static void play_menu_sound(void* context, const char* lump)
-{
-	DoomApp* a = context;
-	for(size_t i = 0; i < COUNT_OF(menu_sounds); i++)
-		if(strcmp(lump, menu_sounds[i]) == 0 && a->sound_len[i]) sound_play(a->sound, a->sound_pos[i], a->sound_len[i], 100);
-}
-
-static MenuAction run_menu(DoomApp* a, MenuChoice* choice)
-{
-	Ui* ui = ui_begin(a);
-	if(!ui) {
-		show_text(a, "Not enough memory", a->reserve_log, "Restart the app", "Back: exit");
-		wait_back(a);
-		return MenuActionQuit;
-	}
-	const MenuEnv env = {
-		.ui = ui,
-		.frame = a->frame,
-		.input = a->input,
-		.storage = a->storage,
-		.sound = a->sound,
-		.play = play_menu_sound,
-		.context = a,
-	};
-	const MenuAction action = doom_menu_run(&env, choice);
-	ui_end(a, ui);
-	return action;
-}
-
-
 int32_t doom_app(void* p)
 {
 	UNUSED(p);
@@ -733,27 +676,20 @@ int32_t doom_app(void* p)
 			wait_back(app);
 		} else {
 			sound_set_wad(app->sound, app->wad, app->wad_lock);
-			find_menu_sounds(app);
 			if(!storage_file_exists(app->storage, RAWSD_OFF)) {
 				char why[48];
 				const bool raw = rawsd_open("/apps_data/flipper_doom/FZDOOM.WAD", app->wad, why, sizeof(why));
 				trace("WAD sector reads: %s (%s)", raw ? "on" : "off", why);
 			}
-			trace("WAD open, menu");
-			MenuChoice choice;
-			for(MenuAction action; (action = run_menu(app, &choice)) != MenuActionQuit;) {
-				if(action == MenuActionCalibrate) {
-					calibration_run(app->display, app->frame, &app->gray, app->input, app->storage);
-					continue;
-				}
-				const bool benchmark = storage_file_exists(app->storage, BENCHMARK);
-				char level[16];
-				if(choice.slot)
-					snprintf(level, sizeof(level), "SLOT %d", choice.slot);
-				else
-					snprintf(level, sizeof(level), benchmark ? "BENCHMARK" : "E1M%d", choice.map);
-				show_splash(app, level, -1);
-				int result = run_engine(app, &hdr, benchmark && !choice.slot ? 0 : choice.map, choice.skill, choice.slot);
+			trace("WAD open");
+			// The game's own menu over its demo (the engine's title loop):
+			// it starts games, loads them, and leaves to calibrate the
+			// screen or to quit. A benchmark first if one is asked for.
+			bool benchmark = storage_file_exists(app->storage, BENCHMARK);
+			int errors = 0;
+			for(;;) {
+				show_splash(app, benchmark ? "BENCHMARK" : "LOADING...", -1);
+				const int result = run_engine(app, &hdr, benchmark ? 0 : FZ_START_MENU, 3, 0);
 				const char* fps = strstr(app->engine_message, "= ");
 				if(benchmark && strncmp(app->engine_message, "Timed ", 6) == 0 && fps) {
 					// "Timed 2134 gametics in 1234 realtics = 60.512 frames per second"
@@ -761,9 +697,14 @@ int32_t doom_app(void* p)
 					snprintf(line, sizeof(line), "demo3: %.*s fps", (int)strcspn(fps + 2, " "), fps + 2);
 					show_text(app, "Benchmark", line, "details: last_run.txt", "Back: menu");
 					wait_back(app);
+				} else if(result == FZ_EXIT_CALIBRATE) {
+					calibration_run(app->display, app->frame, &app->gray, app->input, app->storage);
+				} else if(result == 0 && !benchmark) {
+					break; // the player quit
 				} else if(result) {
 					// the engine's message, e.g. "E1M2: not enough memory (...)",
-					// on two lines; the details are in last_run.txt
+					// on two lines; the details are in last_run.txt. Twice in a
+					// row: out of the app (the menu's demo itself fails)
 					char line1[32], line2[32];
 					const char* m = app->engine_message;
 					const char* cut = strchr(m, '(');
@@ -772,9 +713,14 @@ int32_t doom_app(void* p)
 					memcpy(line1, m, first);
 					line1[first] = 0;
 					snprintf(line2, sizeof(line2), "error %d, see last_run.txt", result);
-					show_text(app, "Doom", line1, line2, "Back: menu");
+					show_text(app, "Doom", line1, line2, ++errors < 2 ? "Back: menu" : "Back: exit");
 					wait_back(app);
+					if(errors >= 2) break;
+					benchmark = false;
+					continue;
 				}
+				benchmark = false;
+				errors = 0;
 			}
 		}
 		rawsd_close();
