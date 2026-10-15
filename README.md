@@ -83,11 +83,12 @@ On Ultra-Violence and Nightmare E1M6 does not fit in memory (more monsters).
 
 ## Install
 
-You need a Flipper Zero on the official firmware **1.5.1-rc** and your own Doom
+You need a Flipper Zero on the official firmware **1.5.1** (or 1.5.1-rc) and your own Doom
 1.9 IWAD (the shareware `doom1.wad` works).
 
-**Only firmware 1.5.1-rc is supported.** The engine is written to a fixed flash
-address, `0x080BD000`, just past the end of that firmware's code. Another build
+**Only firmware 1.5.1 and 1.5.1-rc are supported.** The engine is written to a
+fixed flash address, `0x080BD000`, just past the end of their code (both end at
+`0x080BC4xx`). Another build
 may end higher, and writing there would destroy it, so the app refuses to
 install on any other version. If you know that your firmware ends below
 `0x080BD000` (see its `.map` file), you can override the check by creating the

@@ -34,7 +34,7 @@
 	 FLASH_SR_PGSERR | FLASH_SR_MISERR | FLASH_SR_FASTERR | FLASH_SR_RDERR | FLASH_SR_OPTVERR)
 
 // Firmware builds whose code is known to end below FZ_IMAGE_ADDRESS.
-static const char* const known_firmware[] = {"1.5.1-rc"};
+static const char* const known_firmware[] = {"1.5.1-rc", "1.5.1"}; // both end at 0x080BC4xx
 #define OVERRIDE_FILE EXT_PATH("apps_data/flipper_doom/allow_any_firmware")
 
 static __FuriCriticalInfo crit;
