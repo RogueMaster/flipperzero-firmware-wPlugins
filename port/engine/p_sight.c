@@ -101,11 +101,33 @@ static uint16_t PUREFUNC P_InterceptVector2(const divline_t *v2, const divline_t
 //  if strace crosses the given subsector successfully.
 //
 
+#if defined FLIPPER_DOOM
+// flipper-doom: a seg and its line's vertices in one record of the map's SGT
+// lump (tools/fzsec.py), in SEGS order: one read where the seg and then its
+// line took two or more, scattered over SEGS and LINEDEFS. Same data, same
+// tests, same answers.
+typedef struct
+{
+    uint16_t linenum;
+    vertex16_t v1, v2; // the line's
+    uint8_t frontsectornum, backsectornum;
+} sightseg_t;
+
+typedef char assertSightsegSize[sizeof(sightseg_t) == 12 ? 1 : -1];
+
+extern uint32_t _g_sightpos;
+#endif
+
 static boolean P_CrossSubsector(int16_t num)
 {
     int16_t segnum = _g_subsectors[num].firstline;
+#if defined FLIPPER_DOOM
+    sightseg_t segbuf;
+    const sightseg_t* seg = &segbuf;
+#else
     seg_t segbuf;
     const seg_t* seg = &segbuf;
+#endif
     int16_t count;
     fixed_t opentop = 0, openbottom = 0;
     const sector_t __far* front = NULL;
@@ -113,7 +135,11 @@ static boolean P_CrossSubsector(int16_t num)
 
     for (count = _g_subsectors[num].numlines; --count >= 0; segnum++)
     { // check lines
+#if defined FLIPPER_DOOM
+        PG_Read(_g_sightpos + (uint32_t)segnum * sizeof(sightseg_t), &segbuf, sizeof(segbuf));
+#else
         P_GetSeg(segnum, &segbuf);
+#endif
         int16_t linenum = seg->linenum;
 
         line_t __far* line = &_g_lines[linenum];
@@ -130,11 +156,20 @@ static boolean P_CrossSubsector(int16_t num)
         line->validcount = validcount;
 #endif
 
+#if defined FLIPPER_DOOM
+        const vertex16_t lv1 = seg->v1, lv2 = seg->v2;
+        if ((fixed_t)(lv1.x < lv2.x ? lv1.x : lv2.x)<<FRACBITS > los.bbox[BOXRIGHT ] ||
+            (fixed_t)(lv1.x < lv2.x ? lv2.x : lv1.x)<<FRACBITS < los.bbox[BOXLEFT  ] ||
+            (fixed_t)(lv1.y < lv2.y ? lv1.y : lv2.y)<<FRACBITS > los.bbox[BOXTOP   ] ||
+            (fixed_t)(lv1.y < lv2.y ? lv2.y : lv1.y)<<FRACBITS < los.bbox[BOXBOTTOM])
+            continue;
+#else
         if ((fixed_t)LN_BBOX(line, BOXLEFT)<<FRACBITS > los.bbox[BOXRIGHT ] ||
             (fixed_t)LN_BBOX(line, BOXRIGHT)<<FRACBITS < los.bbox[BOXLEFT  ] ||
             (fixed_t)LN_BBOX(line, BOXBOTTOM)<<FRACBITS > los.bbox[BOXTOP   ] ||
             (fixed_t)LN_BBOX(line, BOXTOP)<<FRACBITS < los.bbox[BOXBOTTOM])
             continue;
+#endif
 
         // cph - do what we can before forced to check intersection
         if (line->flags & ML_TWOSIDED)
@@ -161,10 +196,17 @@ static boolean P_CrossSubsector(int16_t num)
         }
 
         // Forget this line if it doesn't cross the line of sight
+#if defined FLIPPER_DOOM
+        fixed_t v1x = (fixed_t)lv1.x<<FRACBITS;
+        fixed_t v1y = (fixed_t)lv1.y<<FRACBITS;
+        fixed_t v2x = (fixed_t)lv2.x<<FRACBITS;
+        fixed_t v2y = (fixed_t)lv2.y<<FRACBITS;
+#else
         fixed_t v1x = (fixed_t)LN_V1(line).x<<FRACBITS;
         fixed_t v1y = (fixed_t)LN_V1(line).y<<FRACBITS;
         fixed_t v2x = (fixed_t)LN_V2(line).x<<FRACBITS;
         fixed_t v2y = (fixed_t)LN_V2(line).y<<FRACBITS;
+#endif
 
         if (P_DivlineSide(v1x, v1y, &los.strace) == P_DivlineSide(v2x, v2y, &los.strace))
             continue;

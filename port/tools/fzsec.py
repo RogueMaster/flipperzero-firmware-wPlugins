@@ -100,11 +100,37 @@ def sector_lump(data, lumps, map_index):
     return out
 
 
+def sight_lump(data, lumps, map_index):
+    """E1MxSGT: for every seg, in SEGS order, what a line of sight check needs
+    of it in one place (P_CrossSubsector):
+
+        uint16 linenum; int16 line v1 x, y, v2 x, y; uint8 front, back sector
+
+    The engine read the seg from SEGS and then its line (vertices) from
+    LINEDEFS, scattered over the lump: two or more SD pages per seg. A
+    subsector's segs are consecutive, so here its records share a page."""
+    names = {}
+    i = map_index + 1
+    while i < len(lumps) and lumps[i][0] in ("THINGS", "LINEDEFS", "SIDEDEFS", "VERTEXES", "SEGS",
+                                             "SSECTORS", "NODES", "SECTORS", "REJECT", "BLOCKMAP"):
+        names[lumps[i][0]] = lumps[i]
+        i += 1
+    _, pos, size = names["LINEDEFS"][:3]
+    line_vertices = [struct.unpack_from("<hhhh", data, pos + 15 * k) for k in range(size // 15)]
+    _, pos, size = names["SEGS"][:3]
+    out = bytearray()
+    for k in range(size // 18):  # seg_t: v1, v2, offset, angle, sidenum, linenum, front, back
+        linenum, front, back = struct.unpack_from("<HBB", data, pos + 18 * k + 14)
+        out += struct.pack("<HhhhhBB", linenum, *line_vertices[linenum], front, back)
+    return bytes(out)
+
+
 def sector_lumps(data, lumps):
-    """[(name, lump)] for every map"""
+    """[(name, lump)] for every map: E1MxSEC and E1MxSGT"""
     out = []
     for i, entry in enumerate(lumps):
         name = entry[0]
         if len(name) == 4 and name[0] == "E" and name[2] == "M":
             out.append(((name + "SEC").encode("latin1"), sector_lump(data, lumps, i)))
+            out.append(((name + "SGT").encode("latin1"), sight_lump(data, lumps, i)))
     return out

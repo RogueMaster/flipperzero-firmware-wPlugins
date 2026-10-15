@@ -60,6 +60,9 @@
 //
 
 uint32_t _g_segspos; // flipper-doom: paged, see fz_pager.h
+#if defined FLIPPER_DOOM
+uint32_t _g_sightpos; // the map's SGT lump: a line of sight record per seg, see P_CrossSubsector
+#endif
 
 int16_t      _g_numsectors;
 sector_t __far* _g_sectors;
@@ -925,6 +928,8 @@ void P_SetupLevel(int16_t map)
         char secname[9];
         snprintf(secname, sizeof(secname), "E1M%dSEC", map);
         _g_secinfopos = W_LumpPos(W_GetNumForName(secname));
+        snprintf(secname, sizeof(secname), "E1M%dSGT", map);
+        _g_sightpos = W_LumpPos(W_GetNumForName(secname));
     }
 #endif
     P_GroupLines(); MEMTRACE("P_GroupLines");
