@@ -295,9 +295,29 @@ static uint16_t api_buttons_pressed(void)
 	return pressed;
 }
 
+// The buttons as the pins are now, read for every tic. The input service
+// reports a change only after debouncing it in its own thread; read here, a
+// release reaches the game at the very next tic. A tic is 28 ms, longer than
+// a contact bounces, so no debouncing is needed. (The input events still bring
+// the long Back that quits and the presses too short to fall on a tic.)
 static uint16_t api_buttons(void)
 {
-	return app->buttons | (app->quit ? FZ_QUIT_REQUESTED : 0);
+	uint16_t buttons = 0;
+	for(size_t i = 0; i < input_pins_count; i++) {
+		const InputPin* pin = &input_pins[i];
+		if(furi_hal_gpio_read(pin->gpio) != pin->inverted) { // inverted: pressed reads low
+			switch(pin->key) {
+			case InputKeyUp: buttons |= FZ_BTN_UP; break;
+			case InputKeyDown: buttons |= FZ_BTN_DOWN; break;
+			case InputKeyLeft: buttons |= FZ_BTN_LEFT; break;
+			case InputKeyRight: buttons |= FZ_BTN_RIGHT; break;
+			case InputKeyOk: buttons |= FZ_BTN_OK; break;
+			case InputKeyBack: buttons |= FZ_BTN_BACK; break;
+			default: break;
+			}
+		}
+	}
+	return buttons | (app->quit ? FZ_QUIT_REQUESTED : 0);
 }
 
 // The display thread reads the frame while the engine writes it: a torn
