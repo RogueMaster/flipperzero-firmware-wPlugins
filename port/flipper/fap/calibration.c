@@ -123,7 +123,7 @@ static void update_line(Calibration* c)
 		         c->config.rate100 % 100, gray_display_actual_rate(c->display));
 		break;
 	case 1: {
-		static const char* const modes[GraySyncModes] = {"off", "0xAF", "0x40", "AE AF", "power 1/s"};
+		static const char* const modes[GraySyncModes] = {"off", "0xAF", "0x40"};
 		snprintf(c->line, sizeof(c->line), "2/4 Sync test <> %s", modes[c->config.sync]);
 		break;
 	}

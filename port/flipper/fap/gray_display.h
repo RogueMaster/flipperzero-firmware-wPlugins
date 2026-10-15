@@ -25,9 +25,6 @@ typedef enum
 	GraySyncOff,
 	GraySyncDisplayOn, // 0xAF: display on (it is on already)
 	GraySyncStartLine, // 0x40: display start line 0 (it is 0 already)
-	GraySyncOffOn,     // 0xAE 0xAF: display off and on again
-	GraySyncPowerSave, // once a second: power save (0xAE 0xA5), which stops the
-	                   // oscillator, and out of it (0xA4 0xAF)
 	GraySyncModes,
 } GraySync;
 
