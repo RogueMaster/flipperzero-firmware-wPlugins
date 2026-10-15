@@ -1,0 +1,27 @@
+// Copyright (C) 2026 HedgDifuse
+// SPDX-License-Identifier: GPL-2.0-or-later
+/*
+ * flipper-doom: the game's menus as text. Doom's are pictures made for a
+ * bigger screen, unreadable at 120x64; the engine describes the menu on
+ * screen instead (M_MenuView) and the loader draws it over the frame in its
+ * own font, with a light outline (fz_api_t.menu).
+ */
+
+#ifndef FZ_MENU_H
+#define FZ_MENU_H
+
+#include <stdint.h>
+
+#define FZ_MENU_ITEMS 8
+
+typedef struct
+{
+	const char* title;   // the menu's name
+	const char* item[FZ_MENU_ITEMS];
+	char value[FZ_MENU_ITEMS][4]; // shown on the right ("ON", "3"), "" for none
+	uint8_t count;
+	int8_t cursor;
+	const char* message; // a question or notice instead of items ('\n' between lines), or NULL
+} fz_menu_t;
+
+#endif

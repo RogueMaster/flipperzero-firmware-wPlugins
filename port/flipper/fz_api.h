@@ -16,7 +16,9 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define FZ_API_VERSION 11
+#include "../platform/fz_menu.h"
+
+#define FZ_API_VERSION 12
 
 // Buttons, as a bit mask in fz_api_t.buttons()
 enum
@@ -74,6 +76,9 @@ typedef struct
 	// bytes at offset; past its end a read gives zeros
 	void (*save_read)(uint32_t offset, void* dest, uint16_t length);
 	void (*save_write)(uint32_t offset, const void* src, uint16_t length);
+	// the game's menu (or a question), drawn over the frame between lock and
+	// unlock (fz_menu.h)
+	void (*menu)(uint8_t* frame, const fz_menu_t* menu);
 } fz_api_t;
 
 #define FZ_QUIT_REQUESTED 0x8000

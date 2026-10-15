@@ -27,6 +27,7 @@
 #include "doom_menu.h"
 #include "rawsd.h"
 #include "ui.h"
+#include "menu_draw.h"
 
 #define TAG "Doom"
 
@@ -368,6 +369,11 @@ static void api_music(uint8_t song, uint8_t looping)
 
 // The save file, opened for each access (saving and loading are rare): a
 // read past its end gives zeros, a write past it fills the gap with zeros.
+static void api_menu(uint8_t* frame, const fz_menu_t* menu)
+{
+	menu_draw(frame, app->gray.period, menu);
+}
+
 static void api_save_read(uint32_t offset, void* dest, uint16_t length)
 {
 	memset(dest, 0, length);
@@ -542,6 +548,7 @@ static int run_engine(DoomApp* a, const fz_image_header_t* hdr, uint8_t map, uin
 	api.music = api_music;
 	api.save_read = api_save_read;
 	api.save_write = api_save_write;
+	api.menu = api_menu;
 
 	gray_display_set_overlay(a->display, NULL, NULL);
 	// the splash stays on until the engine draws its first frame

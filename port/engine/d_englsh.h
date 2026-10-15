@@ -39,7 +39,11 @@
 
 /* m_menu.c */
 #define PRESSKEY    "Press a key."
+#if defined FLIPPER_DOOM
+#define PRESSYN     "OK: yes. Back: no."
+#else
 #define PRESSYN     "Press Y or N."
+#endif
 #define SAVEDEAD    "You can't save if\nyou aren't playing!\n\n"PRESSKEY
 
 #define NIGHTMARE \

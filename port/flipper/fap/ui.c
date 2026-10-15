@@ -245,3 +245,7 @@ void ui_present(Ui* ui, uint8_t* frame, bool mono)
 	}
 	memcpy(frame, ui->out, GRAY_FRAME_SIZE);
 }
+
+
+// the game's menu over its frame, with this font
+#include "menu_draw.c"

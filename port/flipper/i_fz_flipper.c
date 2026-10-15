@@ -22,6 +22,7 @@
 #include "i_system.h"
 #include "i_sound.h"
 #include "w_wad.h"
+#include "m_menu.h"
 #include "globdata.h"
 
 #include "fz_api.h"
@@ -181,6 +182,9 @@ void fz_present(const uint8_t* screen, int8_t palette)
 	fz_dither(screen, frame, &gray, in_game);
 	if (in_game)
 		fz_hud_draw(frame, gray.period);
+	const fz_menu_t* menu = M_MenuView();
+	if (menu)
+		api->menu(frame, menu);
 	const uint32_t t1 = DWT_CYCCNT;
 	perf_dither += t1 - t0;
 	perf_last = t1;

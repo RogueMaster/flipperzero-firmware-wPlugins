@@ -60,6 +60,10 @@
 
 #include "globdata.h"
 
+#if defined FLIPPER_DOOM
+#include "fz_menu.h"
+#endif
+
 
 #if !defined FLIPPER_DOOM // flipper-doom: the loader keeps a save file
 #define DISABLE_SAVE_GAME
@@ -829,14 +833,24 @@ boolean M_Responder (event_t* ev)
 
     if (messageToPrint)
     {
+#if defined FLIPPER_DOOM
+        // flipper-doom: no Y and N keys: OK (the menus' enter) says yes,
+        // Back (their fire, going back) no
+        const boolean yes = ch == 'y' || ch == key_menu_enter;
+        if (messageNeedsInput == true &&
+                !(ch == 'n' || yes || ch == key_escape || ch == key_fire))
+            return false;
+#else
+        const boolean yes = ch == 'y';
         if (messageNeedsInput == true &&
                 !(ch == 'n' || ch == 'y' || ch == key_escape))
             return false;
+#endif
 
         _g_menuactive  = messageLastMenuActive;
         messageToPrint = false;
         if (messageRoutine)
-            messageRoutine(ch == 'y');
+            messageRoutine(yes);
 
         _g_menuactive = false;
         S_StartSound(NULL,sfx_swtchx);
@@ -1022,6 +1036,86 @@ static char __far* Z_Strdup(const char* s)
 // killough 9/29/98: Significantly reformatted source
 //
 
+#if defined FLIPPER_DOOM
+// flipper-doom: the menu as text (fz_menu.h), drawn by the loader over the
+// frame: Doom's pictures are unreadable at 120x64
+static fz_menu_t view;
+static boolean view_on;
+
+// the pictures' words
+static const struct { char name[9]; char text[17]; } menu_words[] =
+{
+  {"M_NGAME",  "NEW GAME"},
+  {"M_OPTION", "OPTIONS"},
+  {"M_LOADG",  "LOAD GAME"},
+  {"M_SAVEG",  "SAVE GAME"},
+  {"M_QUITG",  "QUIT GAME"},
+  {"M_JKILL",  "TOO YOUNG TO DIE"},
+  {"M_ROUGH",  "NOT TOO ROUGH"},
+  {"M_HURT",   "HURT ME PLENTY"},
+  {"M_ULTRA",  "ULTRA-VIOLENCE"},
+  {"M_NMARE",  "NIGHTMARE!"},
+  {"M_ENDGAM", "END GAME"},
+  {"M_MESSG",  "MESSAGES"},
+  {"M_ARUN",   "ALWAYS RUN"},
+  {"M_GAMMA",  "BRIGHTNESS"},
+  {"M_SVOL",   "SOUND"},
+  {"M_SFXVOL", "EFFECTS"},
+  {"M_MUSVOL", "MUSIC"},
+};
+
+static const char* M_Word(const char* name)
+{
+  for (size_t i = 0; i < sizeof(menu_words) / sizeof(menu_words[0]); i++)
+    if (!strcmp(menu_words[i].name, name))
+      return menu_words[i].text;
+  return name;
+}
+
+static void M_Value(char* out, const char* name)
+{
+  out[0] = 0;
+  if (!strcmp(name, "M_MESSG"))
+    strcpy(out, showMessages ? "ON" : "OFF");
+  else if (!strcmp(name, "M_ARUN"))
+    strcpy(out, _g_alwaysRun ? "ON" : "OFF");
+  else if (!strcmp(name, "M_GAMMA"))
+    out[0] = '0' + _g_gamma, out[1] = 0;
+}
+
+const fz_menu_t* M_MenuView(void)
+{
+  return view_on ? &view : NULL;
+}
+
+void M_Drawer (void)
+{
+  view_on = messageToPrint || _g_menuactive;
+  if (!view_on)
+    return;
+  memset(&view, 0, sizeof(view));
+  if (messageToPrint)
+  {
+    view.message = messageString;
+    return;
+  }
+  const boolean slots = currentMenu == &LoadDef || currentMenu == &SaveDef;
+  view.title = currentMenu == &MainDef ? "DOOM" : currentMenu == &NewDef ? "SKILL" : currentMenu == &LoadDef ? "LOAD GAME"
+             : currentMenu == &SaveDef ? "SAVE GAME" : currentMenu == &OptionsDef ? "OPTIONS" : "";
+  view.cursor = -1;
+  for (int16_t i = 0; i < currentMenu->numitems && view.count < FZ_MENU_ITEMS; i++)
+  {
+    const menuitem_t* item = &currentMenu->menuitems[i];
+    if (!slots && !item->name[0])
+      continue;
+    if (i == itemOn)
+      view.cursor = view.count;
+    view.item[view.count] = slots ? _g_savegamestrings[i] : M_Word(item->name);
+    M_Value(view.value[view.count], item->name);
+    view.count++;
+  }
+}
+#else
 void M_Drawer (void)
 {
     // Horiz. & Vertically center string and print it.
@@ -1074,6 +1168,7 @@ void M_Drawer (void)
             V_DrawNamePatchScaled(x + SKULLXOFF, currentMenu->y - 5 + itemOn*LINEHEIGHT, skullName[whichSkull]);
         }
 }
+#endif
 
 //
 // M_ClearMenus

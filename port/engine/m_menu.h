@@ -72,6 +72,8 @@ void M_StartControlPanel (void);
 
 #if defined FLIPPER_DOOM
 void M_StartSaveMenu(void);
+#include "fz_menu.h"
+const fz_menu_t* M_MenuView(void); // NULL when no menu is up
 #endif
 
 #endif
