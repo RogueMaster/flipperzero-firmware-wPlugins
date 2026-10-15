@@ -18,7 +18,7 @@
 
 #include "../platform/fz_menu.h"
 
-#define FZ_API_VERSION 12
+#define FZ_API_VERSION 13
 
 // Buttons, as a bit mask in fz_api_t.buttons()
 enum
@@ -65,6 +65,7 @@ typedef struct
 
 	uint8_t start_map;   // E1Mx; 0 = benchmark: play demo3 as fast as possible (-timedemo)
 	uint8_t start_skill; // 1 (I'm too young to die) .. 5 (Nightmare!)
+	uint8_t start_slot;  // 1..8: load that save slot instead (start_map, start_skill unused); 0 = none
 
 	int  (*vsnprintf)(char* str, size_t size, const char* format, va_list args);
 	void (*log)(const char* message);

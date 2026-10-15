@@ -31,6 +31,8 @@ typedef enum
 } UiLogo;
 int ui_logo_height(UiLogo logo);
 void ui_logo(Ui* ui, UiLogo logo, int x, int y);
+// the small logo h pixels tall, centred at cx
+void ui_logo_small_scaled(Ui* ui, int cx, int y, int h);
 
 int ui_text_width(const char* text);
 // dark letters with a white halo; returns where the text ends

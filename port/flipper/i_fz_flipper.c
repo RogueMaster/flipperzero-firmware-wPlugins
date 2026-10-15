@@ -381,7 +381,12 @@ int fz_engine_main(const fz_api_t* loader_api)
 	skill[0] = '0' + api->start_skill;
 	static const char* argv[] = {"doom", "-warp", map, "-skill", skill};
 	static const char* benchmark[] = {"doom", "-timedemo", "demo3"}; // ends with I_Error("Timed ...")
-	if (api->start_map == 0)
+	static char slot[2];
+	slot[0] = '0' + api->start_slot;
+	static const char* load[] = {"doom", "-loadgame", slot};
+	if (api->start_slot)
+		D_DoomMain(3, load);
+	else if (api->start_map == 0)
 		D_DoomMain(3, benchmark);
 	else
 		D_DoomMain(5, argv);

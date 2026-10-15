@@ -7,6 +7,7 @@
 #include <string.h>
 
 #define CHOICE_FILE EXT_PATH("apps_data/flipper_doom/menu.conf")
+#define SAVE_FILE   EXT_PATH("apps_data/flipper_doom/save.bin") // the game's slots (engine/g_game.c)
 
 #define FRAME_MS 57 // the background recording's 17.5 fps
 #define SKULL_MS 229 // Doom's skull blinks every 8 tics
@@ -17,6 +18,7 @@ typedef enum
 	PageMain,
 	PageLevel,
 	PageSkill,
+	PageLoad,
 	PageNightmare,
 	PageOptions,
 	PageSound,
@@ -24,11 +26,12 @@ typedef enum
 	PageQuit,
 } Page;
 
-enum { MainNewGame, MainOptions, MainReadThis, MainQuit, MainItems };
+enum { MainNewGame, MainLoadGame, MainOptions, MainReadThis, MainQuit, MainItems };
+#define SLOTS 8
 enum { OptionsSound, OptionsCalibrate, OptionsItems };
 enum { SoundEffects, SoundMusic, SoundItems };
 
-static const char* const main_items[MainItems] = {"NEW GAME", "OPTIONS", "READ THIS!", "QUIT GAME"};
+static const char* const main_items[MainItems] = {"NEW GAME", "LOAD GAME", "OPTIONS", "READ THIS!", "QUIT GAME"};
 static const char* const levels[9] = {
 	"HANGAR",     "NUCLEAR PLANT",      "TOXIN REFINERY",   "COMMAND CONTROL", "PHOBOS LAB",
 	"CENTRAL PROCESSING", "COMPUTER STATION", "PHOBOS ANOMALY", "MILITARY BASE",
@@ -58,7 +61,9 @@ typedef struct
 {
 	const MenuEnv* env;
 	Page page;
-	uint8_t main, level, skill, options, sound; // the selection on each page
+	uint8_t main, level, skill, options, sound, slot; // the selection on each page
+	char slots[SLOTS][24]; // what each save slot holds, "" = empty
+	const char* slot_items[SLOTS];
 	uint8_t quit_message;
 	SoundConfig volumes;
 	uint32_t started;
@@ -89,6 +94,29 @@ static void save_choice(Menu* m)
 	const char c[2] = {'1' + m->level, '1' + m->skill};
 	if(storage_file_open(f, CHOICE_FILE, FSAM_WRITE, FSOM_CREATE_ALWAYS)) storage_file_write(f, c, 2);
 	storage_file_free(f);
+}
+
+
+// The game's save slots (g_game.c, gba_save_data_t): 56 bytes each, the
+// map, the skill and the health in them
+static void load_slots(Menu* m)
+{
+	memset(m->slots, 0, sizeof(m->slots));
+	File* f = storage_file_alloc(m->env->storage);
+	uint8_t s[56];
+	if(storage_file_open(f, SAVE_FILE, FSAM_READ, FSOM_OPEN_EXISTING))
+		for(int i = 0; i < SLOTS && storage_file_read(f, s, sizeof(s)) == sizeof(s); i++) {
+			int32_t present, skill, map;
+			int16_t health;
+			memcpy(&present, s, 4);
+			memcpy(&skill, s + 4, 4);
+			memcpy(&map, s + 8, 4);
+			memcpy(&health, s + 50, 2);
+			if(present == 1 && map >= 1 && map <= 9 && skill >= 0 && skill <= 4)
+				snprintf(m->slots[i], sizeof(m->slots[i]), "E1M%ld  SKILL %ld  %d%%", map, skill + 1, health);
+		}
+	storage_file_free(f);
+	for(int i = 0; i < SLOTS; i++) m->slot_items[i] = m->slots[i][0] ? m->slots[i] : "EMPTY";
 }
 
 
@@ -166,11 +194,17 @@ static void draw(Menu* m)
 	ui_clear(ui, true);
 	switch(m->page) {
 	case PageMain: {
-		const int logo = ui_logo_height(UiLogoSmall);
-		ui_logo(ui, UiLogoSmall, (128 - 60) / 2, 0);
+		// the lower the selection, the smaller the logo: the last item
+		// shows with all of them
+		const int logo = ui_logo_height(UiLogoSmall) - (m->main * 10 + 2) / 4;
+		ui_logo_small_scaled(ui, 64, 0, logo);
 		list(m, logo + 3, main_items, MainItems, m->main);
 		break;
 	}
+	case PageLoad:
+		ui_text_center(ui, TITLE_Y, "LOAD GAME");
+		list(m, LIST_TOP, m->slot_items, SLOTS, m->slot);
+		break;
 	case PageLevel: {
 		char title[24];
 		snprintf(title, sizeof(title), "E1M%d", m->level + 1);
@@ -259,7 +293,8 @@ static bool key(Menu* m, InputKey key, bool repeat, MenuAction* action)
 			m->quit_message = furi_get_tick() % COUNT_OF(quit_messages);
 			go(m, PageQuit, "DSSWTCHN");
 		} else if(ok && !repeat) {
-			static const Page pages[MainItems] = {PageLevel, PageOptions, PageReadThis, PageQuit};
+			static const Page pages[MainItems] = {PageLevel, PageLoad, PageOptions, PageReadThis, PageQuit};
+			if(m->main == MainLoadGame) load_slots(m);
 			if(m->main == MainQuit) m->quit_message = furi_get_tick() % COUNT_OF(quit_messages);
 			go(m, pages[m->main], "DSPISTOL");
 		}
@@ -279,6 +314,19 @@ static bool key(Menu* m, InputKey key, bool repeat, MenuAction* action)
 			}
 			sfx(m, "DSPISTOL");
 			*action = MenuActionPlay;
+			return true;
+		}
+		break;
+	case PageLoad:
+		if(move(m, &m->slot, SLOTS, key)) break;
+		if(back) go(m, PageMain, "DSSWTCHX");
+		else if(ok && !repeat) {
+			if(!m->slots[m->slot][0]) {
+				sfx(m, "DSNOWAY"); // an empty slot
+				break;
+			}
+			sfx(m, "DSPISTOL");
+			*action = MenuActionLoad;
 			return true;
 		}
 		break;
@@ -371,6 +419,7 @@ MenuAction doom_menu_run(const MenuEnv* env, MenuChoice* choice)
 	last_options = m.options;
 	choice->map = m.level + 1;
 	choice->skill = m.skill + 1;
+	choice->slot = action == MenuActionLoad ? m.slot + 1 : 0;
 	if(action == MenuActionPlay) save_choice(&m);
 	return action;
 }

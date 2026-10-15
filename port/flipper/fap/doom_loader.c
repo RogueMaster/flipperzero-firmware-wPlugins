@@ -501,7 +501,7 @@ static void write_run_log(DoomApp* a, const char* text)
 }
 
 
-static int run_engine(DoomApp* a, const fz_image_header_t* hdr, uint8_t map, uint8_t skill)
+static int run_engine(DoomApp* a, const fz_image_header_t* hdr, uint8_t map, uint8_t skill, uint8_t slot)
 {
 	write_run_log(a, a->reserve_log);
 	if(!a->engine_mem || ((hdr->ram_size + 15) & ~15U) != a->engine_ram) {
@@ -542,6 +542,7 @@ static int run_engine(DoomApp* a, const fz_image_header_t* hdr, uint8_t map, uin
 	api.lum_to_level = a->lum_to_level;
 	api.start_map = map;
 	api.start_skill = skill;
+	api.start_slot = slot;
 	api.vsnprintf = __wrap_vsnprintf;
 	api.log = api_log;
 	api.sound = api_sound;
@@ -747,9 +748,12 @@ int32_t doom_app(void* p)
 				}
 				const bool benchmark = storage_file_exists(app->storage, BENCHMARK);
 				char level[16];
-				snprintf(level, sizeof(level), benchmark ? "BENCHMARK" : "E1M%d", choice.map);
+				if(choice.slot)
+					snprintf(level, sizeof(level), "SLOT %d", choice.slot);
+				else
+					snprintf(level, sizeof(level), benchmark ? "BENCHMARK" : "E1M%d", choice.map);
 				show_splash(app, level, -1);
-				int result = run_engine(app, &hdr, benchmark ? 0 : choice.map, choice.skill);
+				int result = run_engine(app, &hdr, benchmark && !choice.slot ? 0 : choice.map, choice.skill, choice.slot);
 				const char* fps = strstr(app->engine_message, "= ");
 				if(benchmark && strncmp(app->engine_message, "Timed ", 6) == 0 && fps) {
 					// "Timed 2134 gametics in 1234 realtics = 60.512 frames per second"

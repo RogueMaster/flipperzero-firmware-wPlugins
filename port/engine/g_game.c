@@ -761,14 +761,31 @@ void G_LoadGame(int16_t slot)
     G_DoLoadGame();
 }
 
+// the loader's Load Game: the slot when the game starts (-loadgame)
+static boolean load_at_start;
+
+void G_DeferedLoadGame(int16_t slot)
+{
+    savegameslot = slot;
+    _g_gameaction = ga_loadgame;
+    load_at_start = true;
+}
+
 static void G_DoLoadGame(void)
 {
     gba_save_data_t savedata;
     LoadSRAM((byte __far*)&savedata, sizeof(savedata), savegameslot * sizeof(savedata));
 
+    _g_gameaction = ga_nothing;
     if(savedata.save_present != 1 || savedata.gamemap < 1 || savedata.gamemap > 9)
+    {
+        if (load_at_start) // nothing to go back to (-loadgame of an empty slot)
+            G_InitNew(sk_medium, 1);
+        load_at_start = false;
         return;
+    }
 
+    load_at_start = false;
     _g_gameskill = savedata.gameskill;
     _g_gamemap = savedata.gamemap;
 

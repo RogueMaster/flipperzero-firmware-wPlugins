@@ -507,6 +507,11 @@ static void D_DoomMainSetup(void)
         G_DeferedPlayDemo(myargv[p + 1]);
         _g_singledemo = true;            // quit after one demo
     }
+    else if ((p = M_CheckParm("-loadgame")) && p < myargc - 1)
+    {
+        // flipper-doom: a save slot from the loader's menu, 1..8
+        G_DeferedLoadGame(myargv[p + 1][0] - '1');
+    }
     else if ((p = M_CheckParm("-warp")) && p < myargc - 1)
     {
         // flipper-doom: start straight at E1Mx, -skill 1..5 as in Doom

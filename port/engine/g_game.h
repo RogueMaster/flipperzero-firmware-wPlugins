@@ -46,6 +46,7 @@ void G_Responder(event_t *ev);
 void G_CheckDemoStatus(void);
 void G_DeferedInitNew(skill_t skill);
 void G_DeferedInitNewMap(skill_t skill, int16_t map); // flipper-doom
+void G_DeferedLoadGame(int16_t slot); // flipper-doom: a save slot 0..7
 void G_DeferedPlayDemo(const char *demo);
 void G_LoadGame(int16_t slot);
 void G_SaveGame(int16_t slot); // Called by M_Responder.

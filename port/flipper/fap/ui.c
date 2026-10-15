@@ -134,6 +134,27 @@ static bool read_ui_bin(Ui* ui, uint32_t pos, void* dest, uint16_t bytes)
 }
 
 
+// the small logo h pixels tall (at most its own), centred at x: the nearest
+// pixel of the image for each
+void ui_logo_small_scaled(Ui* ui, int cx, int y0, int h)
+{
+	if(!ui->logo_small_loaded)
+		ui->logo_small_loaded = read_ui_bin(ui, UI_LOGO_SMALL_POS, ui->logo_small, sizeof(ui->logo_small));
+	if(!ui->logo_small_loaded || h <= 0) return;
+	if(h > UI_LOGO_SMALL_H) h = UI_LOGO_SMALL_H;
+	const int w = UI_LOGO_SMALL_W * h / UI_LOGO_SMALL_H;
+	const int stride = (UI_LOGO_SMALL_W + 1) / 2;
+	for(int y = 0; y < h; y++) {
+		const uint8_t* row = ui->logo_small + (y * UI_LOGO_SMALL_H / h) * stride;
+		for(int x = 0; x < w; x++) {
+			const int sx = x * UI_LOGO_SMALL_W / w;
+			const uint8_t n = (row[sx >> 1] >> ((sx & 1) * 4)) & 15;
+			if(n) put(ui, cx - w / 2 + x, y0 + y, (n - 1) * 63 / 14);
+		}
+	}
+}
+
+
 void ui_logo(Ui* ui, UiLogo logo, int x, int y)
 {
 	if(logo == UiLogoSmall) {
@@ -143,6 +164,7 @@ void ui_logo(Ui* ui, UiLogo logo, int x, int y)
 		return;
 	}
 	// the big one through the out buffer (the splash draws it once)
+
 	const uint16_t bytes = (UI_LOGO_BIG_W + 1) / 2 * UI_LOGO_BIG_H;
 	if(read_ui_bin(ui, UI_LOGO_BIG_POS, ui->out, bytes)) image(ui, ui->out, UI_LOGO_BIG_W, UI_LOGO_BIG_H, x, y);
 }

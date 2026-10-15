@@ -13,6 +13,7 @@
 typedef enum
 {
 	MenuActionPlay,      // map and skill in MenuChoice
+	MenuActionLoad,      // a save slot in MenuChoice
 	MenuActionCalibrate, // run the calibration, then the menu again (it comes back to Options)
 	MenuActionQuit,
 } MenuAction;
@@ -21,6 +22,7 @@ typedef struct
 {
 	uint8_t map;   // 1..9
 	uint8_t skill; // 1..5
+	uint8_t slot;  // 1..8 to load, else 0
 } MenuChoice;
 
 typedef struct
