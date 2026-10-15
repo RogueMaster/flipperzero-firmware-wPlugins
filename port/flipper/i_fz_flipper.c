@@ -23,6 +23,7 @@
 #include "i_sound.h"
 #include "w_wad.h"
 #include "m_menu.h"
+#include "hu_stuff.h"
 #include "globdata.h"
 
 #include "fz_api.h"
@@ -202,8 +203,15 @@ void fz_present(const uint8_t* screen, int8_t palette)
 	// over the new view: fz_dither)
 	static fz_menu_t last_menu;
 	static boolean menu_shown;
+	static fz_menu_t hud;
 	const fz_menu_t* menu = M_MenuView();
-	const boolean same = menu && menu_shown && !memcmp(menu, &last_menu, sizeof(last_menu));
+	if (!menu && in_game && (hud.hud = HU_MessageText()))
+		menu = &hud; // the game's message, in the menu's font
+	// (the message's text is the engine's buffer: its pointer stays, so
+	// that is compared too)
+	static char last_hud[64];
+	const boolean same = menu && menu_shown && !memcmp(menu, &last_menu, sizeof(last_menu)) &&
+	                     (!menu->hud || !strncmp(menu->hud, last_hud, sizeof(last_hud)));
 	fz_dither(screen, frame, &gray, in_game, same);
 	if (in_game)
 		fz_hud_draw(frame, gray.period);
@@ -211,6 +219,8 @@ void fz_present(const uint8_t* screen, int8_t palette)
 	{
 		api->menu(frame, menu);
 		last_menu = *menu;
+		if (menu->hud)
+			strncpy(last_hud, menu->hud, sizeof(last_hud));
 	}
 	menu_shown = menu != NULL;
 	const uint32_t t1 = DWT_CYCCNT;

@@ -27,6 +27,7 @@ typedef struct
 	int8_t cursor;
 	uint8_t logo;        // the main menu: Doom's logo over the items (not the title)
 	const char* message; // a question or notice instead of items ('\n' between lines), or NULL
+	const char* hud;     // no menu: the game's message at the top ("Picked up a clip."), or NULL
 } fz_menu_t;
 
 #endif

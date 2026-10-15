@@ -122,6 +122,24 @@ void menu_draw(uint8_t* frame, uint8_t period, const fz_menu_t* m, const uint8_t
 		menu_message(frame, period, m->message);
 		return;
 	}
+	if(m->hud) {
+		// the game's message at the top left, wrapped at words: up to three
+		// lines (the longest, the keys' "You need a ... key to open this door")
+		const char* s = m->hud;
+		for(int y = 1; *s && y < 3 * LINE; y += LINE) {
+			size_t n = 0, fit = 0;
+			while(s[n]) {
+				n++;
+				if((!s[n] || s[n] == ' ') && menu_text_width(s, n) <= 116) fit = n;
+				if(menu_text_width(s, n) > 116) break;
+			}
+			if(!fit) fit = n;
+			menu_text(frame, period, 2, y, s, fit);
+			s += fit;
+			while(*s == ' ') s++;
+		}
+		return;
+	}
 
 	// The main menu: the logo above, smaller the lower the item picked, so
 	// that it shows with the items above it. Else the title.

@@ -52,6 +52,9 @@ void HU_Init(void);
 void HU_Start(void);
 void HU_Ticker(void);
 void HU_Drawer(void);
+#if defined FLIPPER_DOOM
+const char* HU_MessageText(void); // the message up, or NULL
+#endif
 void HU_Erase(void);
 
 #endif

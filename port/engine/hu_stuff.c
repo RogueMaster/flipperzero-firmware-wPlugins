@@ -193,6 +193,19 @@ static void HUlib_drawTextLine(hu_textline_t* textline)
 //
 // Passed nothing, returns nothing
 //
+#if defined FLIPPER_DOOM
+// flipper-doom: the message as text for the loader (fz_present, its font):
+// Doom's font is a lump a letter, too small to read at 120x64, and read from
+// the SD card again every frame the message stayed up
+const char* HU_MessageText(void)
+{
+	return message_on ? w_message.lineoftext : NULL;
+}
+
+void HU_Drawer(void)
+{
+}
+#else
 void HU_Drawer(void)
 {
     // draw the automap widgets if automap is displayed
@@ -207,6 +220,7 @@ void HU_Drawer(void)
         HUlib_drawTextLine(&w_message);
     }
 }
+#endif
 
 
 //
