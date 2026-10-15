@@ -19,7 +19,7 @@ struct Ui
 	uint8_t* px;  // 128x64: brightness 0..63 | SOLID
 	uint8_t* out; // the gray frame being made (also the background frame read)
 	uint8_t lut[64];
-	uint8_t period;
+	uint8_t period, scale;
 	Storage* storage;
 	File* background;
 	uint32_t bg_frames, bg_next;
@@ -30,7 +30,7 @@ struct Ui
 // 4x4 ordered dither: the gradients with only period + 1 levels
 static const uint8_t bayer[4][4] = {{0, 8, 2, 10}, {12, 4, 14, 6}, {3, 11, 1, 9}, {15, 7, 13, 5}};
 
-typedef char assertScratch[sizeof(struct Ui) + 128 * 64 + 128 * 64 / 2 <= UI_SCRATCH ? 1 : -1];
+typedef char assertScratch[sizeof(struct Ui) + 128 * 64 + GRAY_FRAME_SIZE <= UI_SCRATCH ? 1 : -1];
 
 
 Ui* ui_open(void* scratch, Storage* storage, const GrayConfig* gray)
@@ -40,6 +40,7 @@ Ui* ui_open(void* scratch, Storage* storage, const GrayConfig* gray)
 	ui->px = (uint8_t*)scratch + sizeof(*ui);
 	ui->out = ui->px + 128 * 64;
 	ui->period = gray->period;
+	ui->scale = fz_lut_scale(gray->period);
 	fz_build_lum_to_level(ui->lut, gray->period, gray->gamma);
 	ui->storage = storage;
 	return ui;
@@ -224,37 +225,23 @@ void ui_progress(Ui* ui, int x, int y, int w, int permille)
 
 void ui_present(Ui* ui, uint8_t* frame, bool mono)
 {
-	const int period = ui->period;
-	if(mono) {
-		// every subframe the same: a late one (flash writes, SD reads on the
-		// shared bus) cannot make it flicker
-		for(int y = 0; y < 64; y++)
-			for(int x = 0; x < 128; x += 2) {
-				uint8_t two = 0;
-				for(int k = 0; k < 2; k++) {
-					const uint8_t p = ui->px[y * 128 + x + k];
-					const bool black = (p & SOLID) ? (p & 63) < 32 : (p & 63) * 16 / 63 <= bayer[y & 3][(x + k) & 3];
-					two |= (black ? period : 0) << (4 * k);
-				}
-				ui->out[y * 64 + (x >> 1)] = two;
-			}
-		memcpy(frame, ui->out, 128 * 64 / 2);
-		return;
-	}
+	const int period = ui->period, scale = ui->scale;
 	for(int y = 0; y < 64; y++) {
 		const uint8_t* src = ui->px + y * 128;
-		uint8_t* dst = ui->out + y * 64;
-		for(int x = 0; x < 128; x += 2) {
-			uint8_t two = 0;
-			for(int k = 0; k < 2; k++) {
-				const uint8_t p = src[x + k];
-				const int dark = ui->lut[p & 63];
-				int v = (dark + ((p & SOLID) ? 8 : bayer[y & 3][(x + k) & 3])) >> 4;
-				if(v > period) v = period;
-				two |= v << (4 * k);
-			}
-			dst[x >> 1] = two;
+		uint8_t* dst = ui->out + y * 128;
+		for(int x = 0; x < 128; x++) {
+			const uint8_t p = src[x];
+			int v;
+			if(mono)
+				// every subframe the same: a late one (flash writes, SD reads on the
+				// shared bus) cannot make it flicker
+				v = ((p & SOLID) ? (p & 63) < 32 : (p & 63) * 16 / 63 <= bayer[y & 3][x & 3]) ? period : 0;
+			else if(p & SOLID)
+				v = (ui->lut[p & 63] + scale / 2) / scale;
+			else
+				v = fz_level(ui->lut[p & 63], scale, bayer[y & 3][x & 3]);
+			dst[x] = v > period ? period : v;
 		}
 	}
-	memcpy(frame, ui->out, 128 * 64 / 2);
+	memcpy(frame, ui->out, GRAY_FRAME_SIZE);
 }

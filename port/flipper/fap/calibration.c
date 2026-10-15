@@ -20,7 +20,7 @@
 #define CONFIG_DIR  EXT_PATH("apps_data/flipper_doom")
 #define CONFIG_FILE EXT_PATH("apps_data/flipper_doom/display.conf")
 
-static const uint8_t periods[] = {3, 4, 6, 8};
+static const uint8_t periods[] = {3, 4, 6, 8, 16, 32, 64};
 static const uint8_t bayer4[4][4] = {{0, 8, 2, 10}, {12, 4, 14, 6}, {3, 11, 1, 9}, {15, 7, 13, 5}};
 
 
@@ -66,7 +66,8 @@ void calibration_pattern(uint8_t* frame, const GrayConfig* config, bool full_gra
 	memset(frame, 0, GRAY_FRAME_SIZE);
 
 	const int levels = config->period + 1;
-	const int bar_w = 128 / levels;
+	const int bar_w = levels > 128 ? 1 : 128 / levels;
+	const uint8_t scale = fz_lut_scale(config->period);
 	for(int y = 12; y < 64; y++) {
 		for(int x = 0; x < 128; x++) {
 			uint8_t level;
@@ -77,8 +78,7 @@ void calibration_pattern(uint8_t* frame, const GrayConfig* config, bool full_gra
 				continue;
 			} else {
 				// Doom tone: white at the left, black at the right, as the engine maps it
-				uint8_t v = lut[63 - x * 63 / 127];
-				level = (v >> 4) + ((v & 15) > bayer4[y & 3][x & 3]);
+				level = fz_level(lut[63 - x * 63 / 127], scale, bayer4[y & 3][x & 3]);
 				if(level > config->period) level = config->period;
 			}
 			gray_frame_put(frame, x, y, level);

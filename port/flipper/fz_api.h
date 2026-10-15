@@ -16,7 +16,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define FZ_API_VERSION 9
+#define FZ_API_VERSION 10
 
 // Buttons, as a bit mask in fz_api_t.buttons()
 enum

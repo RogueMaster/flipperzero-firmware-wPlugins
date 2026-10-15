@@ -10,7 +10,8 @@
  * block starts at a different phase, so neighbours do not blink together and
  * the flicker turns into fine, barely visible grain.
  *
- * A thread of its own builds every subframe from the 4-bit frame and pushes it
+ * A thread of its own builds every subframe from the frame (a darkness level a
+ * pixel, up to 64 levels) and pushes it
  * to the panel at the calibrated rate, independently of how fast Doom renders.
  * The ST7567 refreshes the panel from its RAM at its own oscillator's frame
  * rate (70-80 Hz, no way to set or sync it). Unless the subframe rate matches
@@ -21,6 +22,7 @@
 #include <furi.h>
 #include <furi_hal.h>
 
+#include "../../platform/fz_graymap.h"
 #include "gray_display.h"
 
 #define TAG "GrayDisplay"
@@ -47,26 +49,21 @@ struct GrayDisplay
 
 void gray_frame_put(uint8_t* frame, int x, int y, uint8_t level)
 {
-	uint8_t* b = &frame[(y * 128 + x) >> 1];
-	*b = (x & 1) ? (*b & 0x0f) | (level << 4) : (*b & 0xf0) | level;
+	frame[y * 128 + x] = level;
 }
 
 
-static inline uint8_t frame_level(const uint8_t* frame, int x, int y)
-{
-	uint8_t b = frame[(y * 128 + x) >> 1];
-	return (x & 1) ? b >> 4 : b & 15;
-}
-
-
-// on[row phase][column phase][level] = pixel is dark in subframe sf.
-typedef uint8_t SubframeTable[4][4][16];
+// on[row phase][column phase][level] = pixel is dark in subframe sf. Levels
+// above the period (stale frame data after a calibration change) count as it;
+// every writer keeps a pixel at or below FZ_GRAY_MAX_PERIOD.
+#define LEVELS (FZ_GRAY_MAX_PERIOD + 1)
+typedef uint8_t SubframeTable[4][4][LEVELS];
 
 static void subframe_table(SubframeTable on, uint8_t period, uint8_t sf)
 {
 	for(int k = 0; k < 16; k++) {
 		int t0 = sf + bayer4[k] * period / 16;
-		for(int level = 0; level < 16; level++) {
+		for(int level = 0; level < LEVELS; level++) {
 			int l = level > period ? period : level;
 			int t = t0 % period;
 			on[k >> 2][k & 3][level] = (t + 1) * l / period != t * l / period;
@@ -94,40 +91,26 @@ static bool detect_layout(Canvas* canvas)
 }
 
 
-// Per subframe: for each row phase (y & 3) and column pair (x & 2), the two
-// dark bits of the two pixels packed in one frame byte. Built once per
-// subframe, so the frame walk below is a single lookup per byte.
-typedef uint8_t PairTable[4][2][256];
-
-static void pair_table(PairTable pairs, SubframeTable on)
-{
-	for(int rp = 0; rp < 4; rp++)
-		for(int xp = 0; xp < 2; xp++)
-			for(int b = 0; b < 256; b++)
-				pairs[rp][xp][b] = on[rp][xp * 2][b & 15] | on[rp][xp * 2 + 1][b >> 4] << 1;
-}
-
-
-// Hot: runs for every subframe (~70 times a second).
-__attribute__((optimize("O2"))) static void render_subframe(GrayDisplay* d, SubframeTable on, PairTable pairs)
+// Hot: runs for every subframe (~75 times a second): a table lookup a pixel.
+__attribute__((optimize("O2"))) static void render_subframe(GrayDisplay* d, SubframeTable on)
 {
 	if(d->fast_layout) {
-		pair_table(pairs, on);
 		uint8_t* buf = canvas_get_buffer(d->canvas);
 		for(int page = 0; page < 8; page++) {
 			uint8_t* out = buf + page * 128;
 			memset(out, 0, 128);
 			for(int r = 0; r < 8; r++) {
 				const int y = page * 8 + r;
-				const uint8_t* row = d->frame + y * 64;
-				const uint8_t* p0 = pairs[y & 3][0];
-				const uint8_t* p1 = pairs[y & 3][1];
+				const uint8_t* row = d->frame + y * 128;
+				const uint8_t* p0 = on[y & 3][0];
+				const uint8_t* p1 = on[y & 3][1];
+				const uint8_t* p2 = on[y & 3][2];
+				const uint8_t* p3 = on[y & 3][3];
 				for(int x = 0; x < 128; x += 4) {
-					const uint8_t v0 = p0[row[x >> 1]], v1 = p1[row[(x >> 1) + 1]];
-					out[x] |= (v0 & 1) << r;
-					out[x + 1] |= (v0 >> 1) << r;
-					out[x + 2] |= (v1 & 1) << r;
-					out[x + 3] |= (v1 >> 1) << r;
+					out[x] |= p0[row[x]] << r;
+					out[x + 1] |= p1[row[x + 1]] << r;
+					out[x + 2] |= p2[row[x + 2]] << r;
+					out[x + 3] |= p3[row[x + 3]] << r;
 				}
 			}
 		}
@@ -136,7 +119,7 @@ __attribute__((optimize("O2"))) static void render_subframe(GrayDisplay* d, Subf
 		canvas_set_color(d->canvas, ColorBlack);
 		for(int y = 0; y < 64; y++)
 			for(int x = 0; x < 128; x++)
-				if(on[y & 3][x & 3][frame_level(d->frame, x, y)]) canvas_draw_dot(d->canvas, x, y);
+				if(on[y & 3][x & 3][d->frame[y * 128 + x]]) canvas_draw_dot(d->canvas, x, y);
 	}
 }
 
@@ -173,8 +156,7 @@ static int32_t display_thread(void* context)
 	GrayDisplay* d = context;
 	const uint32_t cpu_us = furi_hal_cortex_instructions_per_microsecond();
 	uint32_t next = DWT->CYCCNT, window = DWT->CYCCNT, shown = 0, build = 0, commit = 0;
-	static SubframeTable on;
-	static PairTable pairs; // 2 KB
+	static SubframeTable on; // 1 KB
 
 	while(!d->stop) {
 		furi_mutex_acquire(d->mutex, FuriWaitForever);
@@ -186,7 +168,7 @@ static int32_t display_thread(void* context)
 			// the moment the LCD gets the subframe must not
 			uint32_t t0 = DWT->CYCCNT;
 			subframe_table(on, config.period, sf);
-			render_subframe(d, on, pairs);
+			render_subframe(d, on);
 			furi_mutex_acquire(d->mutex, FuriWaitForever);
 			if(d->overlay) d->overlay(d->canvas, d->overlay_context);
 			furi_mutex_release(d->mutex);

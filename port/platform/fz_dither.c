@@ -24,6 +24,7 @@
 #include <string.h>
 
 #include "fz_dither.h"
+#include "fz_graymap.h"
 #include "fz_platform.h"
 
 
@@ -46,11 +47,7 @@ static const uint8_t bayer4[4][4] =
 
 void fz_gray_put(uint8_t* out, int16_t x, int16_t y, uint8_t level)
 {
-	uint8_t* b = &out[(y * FZ_SCREEN_W + x) >> 1];
-	if (x & 1)
-		*b = (*b & 0x0f) | (level << 4);
-	else
-		*b = (*b & 0xf0) | level;
+	out[y * FZ_SCREEN_W + x] = level;
 }
 
 
@@ -65,10 +62,11 @@ void fz_dither(const uint8_t* src, uint8_t* out, const fz_gray_t* g, boolean in_
 	// the more the faster Doom ran. Every pixel is overwritten in place.
 	if (!in_game) // no HUD then: blank its columns
 		for (int16_t y = 0; y < FZ_SCREEN_H; y++)
-			memset(out + y * (FZ_SCREEN_W / 2) + FZ_W / 2, 0, (FZ_SCREEN_W - FZ_W) / 2);
+			memset(out + y * FZ_SCREEN_W + FZ_W, 0, FZ_SCREEN_W - FZ_W);
 
 	const uint8_t* lut = g->lum_to_level;
 	const uint8_t period = g->period;
+	const uint8_t scale = fz_lut_scale(period);
 
 	// 3x3 luminance sums for the sprites' local mean: colsum[x] holds the sum
 	// of rows y-1..y+1 in column x (out-of-frame rows count as their edge row)
@@ -82,7 +80,7 @@ void fz_dither(const uint8_t* src, uint8_t* out, const fz_gray_t* g, boolean in_
 		const uint8_t* up   = y > 0 ? row - FZ_W : none_row;
 		const uint8_t* down = y < FZ_H - 1 ? row + FZ_W : none_row;
 		const uint8_t* bay  = bayer4[y & 3];
-		uint8_t* o = out + y * (FZ_SCREEN_W / 2);
+		uint8_t* o = out + y * FZ_SCREEN_W;
 
 		if (y > 0)
 		{
@@ -93,7 +91,6 @@ void fz_dither(const uint8_t* src, uint8_t* out, const fz_gray_t* g, boolean in_
 				colsum[x] += LUM(come[x]) - LUM(gone[x]);
 		}
 
-		uint8_t pair = 0;
 		for (int16_t x = 0; x < FZ_W; x++)
 		{
 			const uint8_t px  = row[x];
@@ -139,17 +136,13 @@ void fz_dither(const uint8_t* src, uint8_t* out, const fz_gray_t* g, boolean in_
 
 		tone:
 			{
-				const uint8_t v = lut[lum > 63 ? 63 : lum];
-				level = (v >> 4) + ((v & 15) > bay[x & 3]);
+				level = fz_level(lut[lum > 63 ? 63 : lum], scale, bay[x & 3]);
 				if (level > period)
 					level = period;
 			}
 
 		store:
-			if (x & 1)
-				o[x >> 1] = pair | (level << 4);
-			else
-				pair = level;
+			o[x] = level;
 		}
 	}
 }

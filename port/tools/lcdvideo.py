@@ -32,13 +32,16 @@ INK = (34, 26, 18)          # a dark pixel on it
 
 P, S, GAP = a.period, a.scale, a.gap  # GAP: how much a dark pixel darkens the gap around it
 colors = []  # per level: (pixel, gap)
-for level in range(16):
+for level in range(256):
     f = min(level, P) / P
     px = [int(BACKLIGHT[i] * (1 - f) + INK[i] * f + 0.5) for i in range(3)]
     gap = [int(BACKLIGHT[i] * (1 - f * GAP) + INK[i] * f * GAP + 0.5) for i in range(3)]
     colors.append((bytes(px), bytes(gap)))
 
-F = 128 * 64 // 2
+# up to 15 levels the dump has 4 bits a pixel, above a byte (the simulator
+# writes it so)
+WIDE = P > 15
+F = 128 * 64 if WIDE else 128 * 64 // 2
 data = open(a.dump, 'rb').read()
 count = len(data) // F
 idx = list(range(a.start, count, a.step))
@@ -56,8 +59,11 @@ for i in idx:
     for y in range(64):
         line, gapline = bytearray(), bytearray()
         for x in range(128):
-            v = fr[(y * 128 + x) >> 1]
-            px, gap = colors[(v >> 4) if x & 1 else v & 15]
+            if WIDE:
+                px, gap = colors[fr[y * 128 + x]]
+            else:
+                v = fr[(y * 128 + x) >> 1]
+                px, gap = colors[(v >> 4) if x & 1 else v & 15]
             line += px * (S - 1) + gap
             gapline += gap * S
         rows.append(bytes(line) * (S - 1) + bytes(gapline))

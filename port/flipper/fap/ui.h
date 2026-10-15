@@ -13,7 +13,7 @@
 
 #include "gray_display.h"
 
-#define UI_SCRATCH (128 * 64 + 128 * 64 / 2 + 1024) // bytes ui_open needs
+#define UI_SCRATCH (128 * 64 + 128 * 64 + 1024) // bytes ui_open needs
 
 typedef struct Ui Ui;
 

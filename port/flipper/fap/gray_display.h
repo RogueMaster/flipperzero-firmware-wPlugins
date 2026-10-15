@@ -6,7 +6,7 @@
 #include <gui/gui.h>
 #include <stdint.h>
 
-#define GRAY_FRAME_SIZE (128 * 64 / 2) // 4 bits per pixel, even x in the low nibble
+#define GRAY_FRAME_SIZE (128 * 64) // a byte a pixel: darkness level 0..period
 
 typedef struct
 {

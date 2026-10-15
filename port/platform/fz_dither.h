@@ -10,14 +10,14 @@
 #define FZ_SCREEN_W 128
 #define FZ_SCREEN_H 64
 
-// Gray frame: 128x64 darkness levels 0..period, 4 bits per pixel, even x in
-// the low nibble. The loader flashes it onto the 1-bit LCD as subframes.
-#define FZ_GRAY_FRAME_SIZE (FZ_SCREEN_W * FZ_SCREEN_H / 2)
+// Gray frame: 128x64 darkness levels 0..period (up to 64), a byte a pixel.
+// The loader flashes it onto the 1-bit LCD as subframes.
+#define FZ_GRAY_FRAME_SIZE (FZ_SCREEN_W * FZ_SCREEN_H)
 
 typedef struct
 {
 	uint8_t period;               // darkest level = number of subframes
-	const uint8_t* lum_to_level;  // 64 entries: level * 16 + dither fraction (0..15)
+	const uint8_t* lum_to_level;  // 64 entries: level * fz_lut_scale(period) + dither fraction
 } fz_gray_t;
 
 // src: FZ_W x FZ_H pixels (luminance + class). Columns FZ_W..127 are left at 0.

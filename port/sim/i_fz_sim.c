@@ -276,7 +276,17 @@ void fz_present(const uint8_t* screen, int8_t palette)
 		fz_dither(screen, lcd, &gray, _g_gamestate == GS_LEVEL);
 		if (_g_gamestate == GS_LEVEL && !getenv("FZ_NOHUD"))
 			fz_hud_draw(lcd, gray.period);
-		fwrite(lcd, 1, sizeof(lcd), dump1);
+		if (gray.period <= 15)
+		{
+			// up to 15 levels the dump keeps the old 4-bit format (mkbg.py,
+			// lcdvideo.py): two pixels a byte, even x in the low nibble
+			static uint8_t packed[FZ_SCREEN_W * FZ_SCREEN_H / 2];
+			for (int i = 0; i < (int)sizeof(packed); i++)
+				packed[i] = lcd[2 * i] | lcd[2 * i + 1] << 4;
+			fwrite(packed, 1, sizeof(packed), dump1);
+		}
+		else
+			fwrite(lcd, 1, sizeof(lcd), dump1);
 	}
 
 	const char* limit = getenv("FZ_FRAMES");
