@@ -363,7 +363,10 @@ static boolean P_CheckSightNow(mobj_t __far* t1, mobj_t __far* t2);
 
 boolean P_CheckSight(mobj_t __far* t1, mobj_t __far* t2)
 {
-  if (t2 != _g_player.mo)
+  // a demo replays recorded input: it only stays in step with the exact
+  // original checks (and the memo's slots depend on where things are in
+  // memory, so a demo would part from the recording differently every run)
+  if (t2 != _g_player.mo || _g_demoplayback)
     return P_CheckSightNow(t1, t2);
 
   // a monster that has not seen the player yet looks again later than one
