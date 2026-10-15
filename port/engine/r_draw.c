@@ -1072,18 +1072,87 @@ void R_DrawFuzzColumn (const draw_column_vars_t *dcvars);
 #if defined FLIPPER_DOOM
 // flipper-doom: sprites are read through the page cache, see R_DrawVisSprite
 
-// The patch header (width, height, offsets) of lump num: from the zone if
-// the patch is there, else through the page cache.
+// Sprites come from the FZSP lump (tools/fztex.py): every 2nd column of
+// each, posts in whole rows with the mean of each 2 rows in 4 bits (the
+// walls' 16 grays): six times less to read, at 120x64 a monster is seldom
+// drawn at more than half its size.
+#define FZSP_HEADER 8
+static uint32_t fzsp;
+static int16_t fzsp_first; // the lump of the first sprite
+static uint8_t fztx_grays[16];
+
+void R_InitSpriteColumns(void)
+{
+    fzsp = W_LumpPos(W_GetNumForName("FZSP"));
+    fzsp_first = W_GetNumForName("S_START") + 1;
+}
+
+// where sprite lump num's record is
+static uint32_t R_SpriteRecord(int16_t num)
+{
+    uint32_t offset;
+    PG_Read(fzsp + FZSP_HEADER + 4 * (uint32_t)(num - fzsp_first), &offset, sizeof(offset));
+    return fzsp + offset;
+}
+
+// The patch header (width, height, offsets) of lump num
 static void R_SpriteHeader(int16_t num, patch_t* header)
 {
-    if (W_IsLumpCached(num))
+    PG_Read(R_SpriteRecord(num), header, 8);
+}
+
+// Half column c of the sprite record at rec: its posts, up to the 0xff
+#define FZSP_COLUMN_MAX 48 // the longest is 44 bytes (fztex.py prints it)
+static const uint8_t* R_SpritePackedColumn(uint32_t rec, int16_t c)
+{
+    // and room past it: the drawer, rounding, can read a little past a post
+    static uint8_t column[FZSP_COLUMN_MAX + 32];
+    uint16_t ofs;
+    PG_Read(rec + 8 + 2 * (uint32_t)c, &ofs, sizeof(ofs));
+    PG_Read(rec + ofs, column, FZSP_COLUMN_MAX);
+    column[FZSP_COLUMN_MAX - 1] = 0xff; // never past the buffer
+    return column;
+}
+
+// R_DrawMaskedColumn for a packed column: posts of topdelta, length (whole
+// rows) and the 4-bit means of each 2 rows; lit: the 16 codes lit
+static void R_DrawMaskedColumnPacked(draw_column_vars_t* dcvars, const uint8_t* column, const uint8_t* lit)
+{
+    const fixed_t basetexturemid = dcvars->texturemid;
+
+    const int16_t fclip_x = mfloorclip[dcvars->x];
+    const int16_t cclip_x = mceilingclip[dcvars->x];
+
+    while (column[0] != 0xff)
     {
-        const patch_t __far* patch = W_GetLumpByNum(num);
-        _fmemcpy(header, patch, 8);
-        Z_ChangeTagToCache(patch);
+        const int32_t topscreen = sprtopscreen + spryscale*column[0];
+        const int32_t bottomscreen = topscreen + spryscale*column[1];
+
+        int16_t yh = (bottomscreen-1)>>FRACBITS;
+        int16_t yl = (topscreen+FRACUNIT-1)>>FRACBITS;
+
+        if (yh >= fclip_x)
+            yh = fclip_x - 1;
+
+        if (yl <= cclip_x)
+            yl = cclip_x + 1;
+
+        if (yl <= yh && yh < VIEWWINDOWHEIGHT)
+        {
+            dcvars->source = column + 2;
+            dcvars->texturemid = basetexturemid - (((int32_t)column[0])<<FRACBITS);
+            dcvars->yh = yh;
+            dcvars->yl = yl;
+            if (lit)
+                R_DrawColumnSpritePacked(dcvars, lit);
+            else
+                R_DrawFuzzColumn(dcvars);
+        }
+
+        column += 2 + ((((uint16_t)column[1] + 1) >> 1) + 1 >> 1);
     }
-    else
-        PG_Read(W_LumpPos(num), header, 8);
+
+    dcvars->texturemid = basetexturemid;
 }
 
 // Column col of the patch at pos (length bytes): its posts, up to the 0xff.
@@ -1125,36 +1194,25 @@ static void R_DrawVisSprite(const vissprite_t *vis)
 
 
 #if defined FLIPPER_DOOM
-    // flipper-doom: the patch from the zone if it fits there (cached as
-    // usual), else a column at a time through the page cache: the zone never
-    // has to find room for a whole patch (a weapon is 5 KB in one piece)
-    const patch_t __far* patch = W_TryGetLumpByNum(vis->lump_num);
-    if (patch)
-    {
-        dcvars.x = vis->x1;
-        while (dcvars.x < VIEWWINDOWWIDTH)
-        {
-            const column_t __far* column = (const column_t __far*) ((const byte __far*)patch + (uint16_t)patch->columnofs[frac >> FRACBITS]);
-            R_DrawMaskedColumn(colfunc, &dcvars, column);
-            frac += vis->xiscale;
-            if(((frac >> FRACBITS) >= patch->width) || frac < 0)
-                break;
-            dcvars.x++;
-        }
-        Z_ChangeTagToCache(patch);
-        return;
-    }
-
-    const uint32_t pos = W_LumpPos(vis->lump_num);
-    const uint16_t length = W_LumpLength(vis->lump_num);
+    // flipper-doom: from FZSP (R_SpriteRecord): the half column a pixel
+    // column falls in, read once for the pixel columns in it
+    uint8_t lit[16];
+    if (dcvars.colormap)
+        R_SpritePackedLit(dcvars.colormap, fztx_grays, lit);
+    const uint32_t rec = R_SpriteRecord(vis->lump_num);
     int16_t width;
-    PG_Read(pos, &width, sizeof(width));
+    PG_Read(rec, &width, sizeof(width));
 
     dcvars.x = vis->x1;
+    int16_t read = -1;
+    const uint8_t* column = NULL;
 
     while (dcvars.x < VIEWWINDOWWIDTH)
     {
-        R_DrawMaskedColumn(colfunc, &dcvars, R_SpriteColumn(pos, length, frac >> FRACBITS));
+        const int16_t c = (frac >> FRACBITS) >> 1;
+        if (c != read)
+            column = R_SpritePackedColumn(rec, read = c);
+        R_DrawMaskedColumnPacked(&dcvars, column, dcvars.colormap ? lit : NULL);
 
         frac += vis->xiscale;
 
@@ -2005,12 +2063,12 @@ static const byte __far* R_ComposeColumn(const int16_t texture, const texture_t 
 #define FZTX_COLUMN 16
 
 static uint32_t fztx;
-static uint8_t fztx_grays[16];
 
 void R_InitWallColumns(void)
 {
     fztx = W_LumpPos(W_GetNumForName("FZTX")); // here, play looks up no names
     PG_Read(fztx + 12, fztx_grays, sizeof(fztx_grays));
+    R_InitSpriteColumns();
 }
 
 static void R_DrawSegTextureColumn(const texture_t __far* tex, int16_t texture, int16_t texcolumn, draw_column_vars_t* dcvars)

@@ -42,6 +42,10 @@ void R_DrawColumnWall(const draw_column_vars_t *dcvars);
 void R_DrawColumnSky(const draw_column_vars_t *dcvars); // flipper-doom
 // flipper-doom: a wall column from FZTX (half the rows, 4-bit codes into grays)
 void R_DrawColumnWallPacked(const draw_column_vars_t *dcvars, const uint8_t* grays);
+// flipper-doom: FZSP sprites (r_draw.c): the 16 codes lit once a sprite,
+// then a post's half rows
+void R_SpritePackedLit(const uint8_t* colormap, const uint8_t* grays, uint8_t* lit);
+void R_DrawColumnSpritePacked(const draw_column_vars_t *dcvars, const uint8_t* lit);
 // flipper-doom: a wall column whose texture did not fit in the zone
 void R_DrawColumnMissing(int16_t texture, const draw_column_vars_t *dcvars);
 #else

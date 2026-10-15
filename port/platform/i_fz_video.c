@@ -143,6 +143,39 @@ void R_DrawColumnWallPacked(const draw_column_vars_t *dcvars, const uint8_t* gra
 }
 
 
+// FZSP sprites: the 16 codes of a sprite lit by its colormap, as sprite
+// pixels
+void R_SpritePackedLit(const uint8_t* colormap, const uint8_t* grays, uint8_t* lit)
+{
+	for (int16_t c = 0; c < 16; c++)
+		lit[c] = colormap[grays[c]] | (FZ_CLASS_SPRITE << FZ_CLASS_SHIFT);
+}
+
+
+// a post of an FZSP sprite: its rows' means, 2 rows a sample, 2 samples a
+// byte (low nibble first)
+void R_DrawColumnSpritePacked(const draw_column_vars_t *dcvars, const uint8_t* lit)
+{
+	int16_t count = (dcvars->yh - dcvars->yl) + 1;
+	if (count <= 0)
+		return;
+
+	const uint8_t __far* source = dcvars->source;
+	uint8_t* dest               = fz_screen + (dcvars->yl * FZ_W) + dcvars->x;
+
+	const uint16_t fracstep = dcvars->fracstep;
+	uint16_t frac = (dcvars->texturemid >> COLEXTRABITS) + (dcvars->yl - CENTERY) * fracstep;
+
+	while (count--)
+	{
+		const uint16_t half = frac >> (COLBITS + 1);
+		*dest = lit[(source[half >> 1] >> ((half & 1) << 2)) & 15];
+		dest += FZ_W;
+		frac += fracstep;
+	}
+}
+
+
 void R_DrawColumnSky(const draw_column_vars_t *dcvars)
 {
 	R_DrawColumnClass(dcvars, FZ_CLASS_NONE);

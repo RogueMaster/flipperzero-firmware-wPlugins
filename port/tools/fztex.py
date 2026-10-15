@@ -114,6 +114,54 @@ def compose(data, by_name, pnames, tex, nearest, level=0):
     return out
 
 
+def fzsp(data, lumps, nearest):
+    """FZSP: the sprites at half the columns and half the rows, 4 bits a
+    pixel (the walls' 16 grays): at 120x64 a monster is seldom drawn at more
+    than half its size, and the page cache holds six times the sprites.
+
+        "FZSP", uint16 count (sprite lumps, S_START+1 on), uint16 the longest
+        column in bytes, uint32 offset[count] (from the lump start), records:
+        int16 width, height, leftoffset, topoffset (the patch's, full size)
+        uint16 column[(width + 1) / 2] (from the record start)
+        columns: posts { uint8 topdelta, length (full rows); the mean of each
+        2 rows, 2 a byte, low nibble first }, 0xff after the last
+    """
+    names = [name for name, _, _, _, _ in lumps]
+    first, last = names.index("S_START") + 1, names.index("S_END")
+    records, longest = [], 0
+    for name, pos, size, _, _ in lumps[first:last]:
+        width, height, left, top = struct.unpack_from("<hhhh", data, pos)
+        half = (width + 1) // 2
+        cols = []
+        for c in range(half):
+            p = pos + struct.unpack_from("<i", data, pos + 8 + 4 * (2 * c))[0]
+            col = bytearray()
+            while data[p] != 0xFF:
+                topdelta, length = data[p], data[p + 1]
+                codes = [nearest[data[p + 3 + i]] for i in range(length)]
+                means = [(sum(codes[r:r + 2]) * 2 // len(codes[r:r + 2]) + 1) // 2 for r in range(0, length, 2)]
+                if len(means) % 2:
+                    means.append(0)
+                col += bytes([topdelta, length]) + bytes(means[i] | means[i + 1] << 4 for i in range(0, len(means), 2))
+                p += length + 4
+            col.append(0xFF)
+            longest = max(longest, len(col))
+            cols.append(bytes(col))
+        head = 8 + 2 * half
+        offsets, body = [], bytearray()
+        for col in cols:
+            offsets.append(head + len(body))
+            body += col
+        records.append(struct.pack("<hhhh", width, height, left, top) + struct.pack("<%dH" % half, *offsets) + body)
+    table = 8 + 4 * len(records)
+    out, offsets = bytearray(), []
+    for r in records:
+        offsets.append(table + len(out))
+        out += r
+    lump = struct.pack("<4sHH", b"FZSP", len(records), longest) + struct.pack("<%dI" % len(records), *offsets) + out
+    return lump, longest
+
+
 def main(src, dst, iwad=None):
     data, magic, infotableofs, lumps = read_wad(src)
     by_name = {}
@@ -150,7 +198,8 @@ def main(src, dst, iwad=None):
     lump = header + struct.pack("<%dI" % numtex, *table) + body
 
     spr, nframes = fzspr([name for name, _, _, _, _ in lumps])
-    added = [(b"FZTX", lump, 0), (b"FZSPR", spr, len(spr))]
+    sprites, longest = fzsp(data, lumps, nearest)
+    added = [(b"FZTX", lump, 0), (b"FZSPR", spr, len(spr)), (b"FZSP", sprites, 0)]
     added += [(name, sec, len(sec)) for name, sec in sector_lumps(data, lumps)]
     if iwad:
         added += digital_sounds(lumps, iwad)
@@ -173,7 +222,7 @@ def main(src, dst, iwad=None):
 
     sounds = sum(len(c) for n, c, _ in added if n.startswith(b"DS"))
     print(f"{numtex} textures, FZTX {len(lump) / 1024:.0f} KB (step {STEP}, {COLUMN} B columns of {ROWS} rows, grays {grays}), "
-          f"FZSPR {len(spr)} B ({nframes} frames), DS sounds {sounds / 1024:.0f} KB, "
+          f"FZSPR {len(spr)} B ({nframes} frames), FZSP {len(sprites) / 1024:.0f} KB (columns up to {longest} B), DS sounds {sounds / 1024:.0f} KB, "
           f"WAD {len(data) / 1024:.0f} -> {len(new) / 1024:.0f} KB")
 
 
