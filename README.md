@@ -18,17 +18,23 @@ unit, so on yours the grays can look lighter, darker or less even than here.*
 - **The actual engine.** [Doom8088](https://github.com/FrenkelS/Doom8088) (a
   16-bit DOS port of GBADoom/PrBoom), not a raycaster look-alike: BSP renderer,
   monsters, doors and lifts, all of E1's maps and secrets, five skill levels.
-- **Gray on a 1-bit LCD.** The screen flashes up to 8 subframes per gray cycle in
-  step with the LCD controller's own frame rate (75 Hz); a calibration screen finds
-  that rate and the gamma for your unit. The image is dithered with outlines
+- **Gray on a 1-bit LCD.** The screen flashes up to 64 subframes per gray cycle
+  (3 to 64 levels, your pick) in step with the LCD controller's own frame rate
+  (75 Hz); a calibration screen finds that rate and the gamma for your unit. The
+  subframes are built with the Cortex-M4's SIMD compares and sent by DMA, so the
+  display leaves the CPU to the game. The image is dithered with outlines
   taken from the renderer, so walls and monsters stay readable at 128x64. How
   it works: [docs/grayscale.md](docs/grayscale.md), free for anyone to reuse.
 - **Sound and music.** Doom's digitized effects through 8-bit PWM + DMA on the
   speaker; the music is Bobby Prince's MUS tracks rendered with the DMX OPL
   instrument bank and streamed from the SD card.
-- **Doom's menu.** New Game (level, skill), Options (sound volume sliders,
-  screen calibration), Read This!, Quit with Doom's quit messages, the skull
-  cursor and menu sounds, over a recorded demo.
+- **Doom's menu, in the engine.** New Game (level, skill), Load and Save Game,
+  Options (messages, always run, volume, screen calibration), Read This!, Quit
+  with Doom's quit messages, over Doom's demos playing live behind it. The text
+  is drawn in a readable outlined font, and so are the game's messages.
+- **Saved games.** Eight slots in `apps_data/flipper_doom/save.bin`, as in the
+  GBA port: a save keeps the level, skill, weapons, ammo, health and armor, and
+  loading starts that level with them.
 
 ## How it fits
 
@@ -45,7 +51,8 @@ A Flipper app runs from RAM, and Doom does not fit in what is left of it. So:
   8-byte side, a 36-byte sector, static map things in a 64-byte form...).
 - **Offline preprocessing.** `port/tools/fztex.py` adds lumps to the WAD: wall
   textures pre-composed at the screen's resolution, a sprite frame table, each
-  sector's line list, sound origin and blockmap cells, the sounds at 11 kHz.
+  sector's line list, sound origin and blockmap cells, BSP nodes in 16 bytes,
+  sprites at half size, the sounds at 11 kHz.
 
 The full story with measurements, including what did not work, is in
 [docs/PLAN.md](docs/PLAN.md).
@@ -70,16 +77,17 @@ On Ultra-Violence and Nightmare E1M6 does not fit in memory (more monsters).
 - [x] Gray levels on the 1-bit LCD with per-device calibration
 - [x] Renderer-aware dithering: geometry edges, sprite outlines and halos
 - [x] Original sound effects and music
-- [x] Doom's menu: skill levels, volume sliders, quit messages, demo background
+- [x] Doom's menu in the engine, over the live demos
 - [x] Level transitions and deaths without losing speed
 - [x] Short button presses never lost on slow frames
 - [ ] Faster big maps (E1M3, E1M6, E1M9): precomputed line-of-sight data instead of reading the map from the SD card
-- [ ] A cheaper gray display (faster subframe building, LCD transfer by DMA) to leave more CPU to the game
+- [x] A cheaper gray display (SIMD subframe building, LCD transfer by DMA)
+- [x] Saved games (level, skill and inventory, as in the GBA port)
 - [ ] E1M6 on Ultra-Violence and Nightmare (does not fit in memory yet)
 - [ ] Other firmware versions: find a free flash area instead of a fixed address
 - [ ] A release build that takes the menu graphics from the player's own WAD
 - [ ] Automap
-- [ ] Saved games
+- [ ] Saving in the middle of a level
 
 ## Install
 
@@ -99,14 +107,14 @@ are welcome as contributions.
 1. Build (below) or take a release, then copy to the SD card:
    - `flipper_doom.fap` to `apps/Games/`
    - `FZDOOM.WAD` to `apps_data/flipper_doom/`
-   - optionally the music `D_*.PCM` to `apps_data/flipper_doom/music/` and the
-     menu background `MENUBG.BIN` to `apps_data/flipper_doom/`
+   - optionally the music `D_*.PCM` to `apps_data/flipper_doom/music/`
 2. Turn Bluetooth off, start Games > DOOM: the first start installs the engine
    into flash (a few seconds, a progress bar). Bluetooth can go back on after.
 3. Calibrate the screen when asked (it remembers).
 
-Controls: Up/Down walk, Left/Right turn, OK fires, Back uses (doors, switches),
-hold Back to leave the game.
+Controls: Up/Down walk, Left/Right turn, OK fires, Back uses (doors, switches).
+Press Back twice quickly for the save menu, hold Back for the main menu (in the main
+menu, to quit). In the menus OK picks and Back goes back.
 
 Do not connect qFlipper or the CLI while playing: the game uses nearly all the
 memory and the extra load can crash the Flipper.
@@ -130,12 +138,10 @@ Optional parts:
 
 - **Music:** build [libADLMIDI](https://github.com/Wohlstand/libADLMIDI) (in
   WSL here) and run `python port/tools/mkmusic.py wad/doom1.wad wad/music`.
-- **Menu background:** in WSL, `port/sim/build.sh` with
+- **Video like the one above:** in WSL, `port/sim/build.sh` with
   `EXTRA=-DSIGHT_MEMO_TICS=0` (the demo must play back in sync), then
-  `FZ_NOHUD=1 FZ_PERIOD=15 FZ_DUMP1=demo.bin ./fzsim -nosound -timedemo demo3`
-  and `python port/tools/mkbg.py demo.bin wad/MENUBG.BIN`.
-- **Video like the one above:** the same with `FZ_PERIOD=8 FZ_GAMMA=0.8` (your
-  calibration), then `python port/tools/lcdvideo.py demo.bin 8 out.mp4`.
+  `FZ_NOHUD=1 FZ_PERIOD=8 FZ_GAMMA=0.8 FZ_DUMP1=demo.bin ./fzsim -nosound -timedemo demo3`
+  (your calibration) and `python port/tools/lcdvideo.py demo.bin 8 out.mp4`.
 
 The simulator (`port/sim`, 32-bit Linux build) runs the same engine with the
 same memory limits (`FZ_ZONE_KB`), counts SD reads and was used to find most
