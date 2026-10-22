@@ -116,9 +116,15 @@ memory and the extra load can crash the Flipper.
 ```sh
 # wad/doom1.wad: your IWAD; wad/DOOM8088.WAD: the same IWAD through jWadUtil
 # (https://github.com/FrenkelS/jWadUtil)
-pip install ufbt pillow numpy
+pip install ufbt pillow numpy pyelftools
 ./build.sh
 ```
+
+GitHub Actions builds `flipper_doom.fap` on every push (`.github/workflows/build.yml`,
+the build's artifact). Without id's data there, it takes the menu graphics and
+light tables from [Freedoom](https://freedoom.github.io/): the same app with
+Freedoom's logo and font and slightly different grays. `FZDOOM.WAD` is not part
+of it: make it from your own IWAD with `build.sh`.
 
 Optional parts:
 

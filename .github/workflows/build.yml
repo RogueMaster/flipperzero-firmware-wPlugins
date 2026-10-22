@@ -1,0 +1,61 @@
+# Builds flipper_doom.fap on every push and pull request.
+#
+# The repository holds no id Software data, so the parts made from a WAD come
+# from Freedoom (BSD licence) here: the light tables (PLAYPAL, COLORMAP) and
+# the loader's logo, font and skull. The app is the same; its menu shows
+# Freedoom's graphics and the grays are a shade apart from a build made from
+# doom1.wad with build.sh. FZDOOM.WAD still has to be made from your own IWAD.
+name: build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+env:
+  # the firmware the engine's flash address is checked against (README, Install)
+  SDK_URL: https://update.flipperzero.one/builds/firmware/1.5.1/flipper-z-f7-sdk-1.5.1.zip
+  FREEDOOM_URL: https://github.com/freedoom/freedoom/releases/download/v0.13.0/freedoom-0.13.0.zip
+
+jobs:
+  fap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Tools
+        run: pip install ufbt pillow numpy pyelftools
+
+      - name: Flipper SDK 1.5.1 and the ARM toolchain
+        run: |
+          ufbt update --hw-target f7 --url "$SDK_URL"
+          ufbt -s env > /dev/null # fetches the toolchain the engine image is built with
+
+      - name: Freedoom
+        run: |
+          curl -sSfL -o freedoom.zip "$FREEDOOM_URL"
+          unzip -j -q freedoom.zip '*/freedoom1.wad'
+
+      - name: Data from the WAD
+        run: |
+          python port/tools/mklum.py freedoom1.wad port/platform/fz_lumcolormap.c
+          mkdir -p port/flipper/fap/files
+          python port/tools/mkui.py freedoom1.wad port/flipper/fap/ui_assets.h
+
+      - name: Engine image
+        run: |
+          bash port/flipper/build_blob.sh
+          cp port/flipper/out/engine.bin port/flipper/fap/files/engine.bin
+
+      - name: App
+        working-directory: port/flipper/fap
+        run: ufbt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flipper_doom-${{ github.sha }}
+          path: port/flipper/fap/dist/flipper_doom.fap

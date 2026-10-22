@@ -5,7 +5,9 @@
 set -e
 cd "$(dirname "$0")"
 source ../defs.sh
-T=~/.ufbt/toolchain/current/bin
+# ufbt's ARM toolchain: toolchain/current on Windows, toolchain/<host> elsewhere
+T=$(ls -d ~/.ufbt/toolchain/current/bin ~/.ufbt/toolchain/*/bin 2>/dev/null | head -1)
+[ -n "$T" ] || { echo "no ufbt toolchain in ~/.ufbt/toolchain (run ufbt once)"; exit 1; }
 OUT=out
 mkdir -p $OUT/obj
 CPU="-mcpu=cortex-m4 -mthumb -mfloat-abi=hard -mfpu=fpv4-sp-d16"
@@ -15,9 +17,9 @@ CFLAGS="$CPU $PIC -Os -flto -std=gnu11 -ffunction-sections -fdata-sections -fno-
 SRC="$(ls ../engine/*.c) ../platform/i_fz_video.c ../platform/fz_lumcolormap.c ../platform/fz_dither.c ../platform/fz_hud.c i_fz_flipper.c"
 rm -f $OUT/obj/*.o
 for f in $SRC; do
-    $T/arm-none-eabi-gcc.exe -c $CFLAGS "${DOOM_DEFS[@]}" -I. -I../platform/compat -I../platform -I../engine $f -o $OUT/obj/$(basename $f .c).o
+    $T/arm-none-eabi-gcc -c $CFLAGS "${DOOM_DEFS[@]}" -I. -I../platform/compat -I../platform -I../engine $f -o $OUT/obj/$(basename $f .c).o
 done
-$T/arm-none-eabi-gcc.exe $CPU -nostartfiles -nostdlib -static -flto -Os -Wl,--gc-sections -Wl,--emit-relocs \
+$T/arm-none-eabi-gcc $CPU -nostartfiles -nostdlib -static -flto -Os -Wl,--gc-sections -Wl,--emit-relocs \
     -Wl,-T,blob.ld -Wl,-Map,$OUT/engine.map $OUT/obj/*.o -lc -lgcc -o $OUT/engine.elf
-$T/arm-none-eabi-objcopy.exe -O binary $OUT/engine.elf $OUT/engine.flash
+$T/arm-none-eabi-objcopy -O binary $OUT/engine.elf $OUT/engine.flash
 python ../tools/mkblob.py $OUT/engine.elf $OUT/engine.flash $OUT/engine.bin
