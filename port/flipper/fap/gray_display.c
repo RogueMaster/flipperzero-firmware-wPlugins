@@ -80,14 +80,55 @@ static void subframe_table(SubframeTable on, uint8_t period, uint8_t sf)
 			for(int b = 0; b < bits; b++) reversed |= ((offset >> b) & 1) << (bits - 1 - b);
 			offset = reversed;
 		}
-		int t0 = sf + offset;
-		for(int level = 0; level < LEVELS; level++) {
-			int l = level > period ? period : level;
-			int t = t0 % period;
-			on[k >> 2][k & 3][level] = (t + 1) * l / period != t * l / period;
+		// a pulse in subframe t of level l when (t + 1) * l / period and
+		// t * l / period differ, that is when t * l % period + l >= period:
+		// t * l % period kept as a running sum, no divisions (1040 of them a
+		// subframe were a sizable part of its build)
+		const int t = (sf + offset) % period;
+		uint8_t* cell = on[k >> 2][k & 3];
+		int rest = 0; // t * level % period
+		for(int level = 0; level <= period; level++) {
+			cell[level] = rest + level >= period;
+			rest += t;
+			if(rest >= period) rest -= period;
 		}
+		for(int level = period + 1; level < LEVELS; level++) cell[level] = 1;
 	}
 }
+
+
+#if defined FZ_GRAY_THRESHOLDS
+// FZ_GRAY_THRESHOLDS (cdefines in application.fam): the subframe by one
+// compare a pixel, four pixels an instruction, after rdefeo's "second"
+// (github.com/rdefeo/second, src/display/dither.c, public domain): a pixel is
+// dark in a subframe when its level reaches the threshold of its 4x4 phase.
+// That takes pulses that stay lit as the level rises: the pulse order is the
+// bit-reversed one (van der Corput), so the pulses of a level are spread, but
+// less evenly than the table's (a gap up to about 1.5 times as long for some
+// levels; same grays, same balance across the 4x4 block).
+// The phases: positions sf + bayer rank for 16..64 levels, so the 16 pixels
+// of a block hold one each of 16 even slices of the order in every subframe
+// (no screen-wide blink); the table's spread over the period below 16.
+typedef uint8_t SubframeThresholds[4][4];
+
+static void subframe_thresholds(SubframeThresholds thr, uint8_t period, uint8_t sf)
+{
+	static const uint8_t rank6[6] = {0, 3, 1, 4, 2, 5}; // as second's
+	int bits = 0;
+	if(!(period & (period - 1)))
+		for(int p = period; p > 1; p >>= 1) bits++;
+	for(int k = 0; k < 16; k++) {
+		const int t = (sf + (period >= 16 ? bayer4[k] : bayer4[k] * period / 16)) % period;
+		int rank = t;
+		if(bits) {
+			rank = 0;
+			for(int b = 0; b < bits; b++) rank |= ((t >> b) & 1) << (bits - 1 - b);
+		} else if(period == 6)
+			rank = rank6[t];
+		thr[k >> 2][k & 3] = rank + 1; // dark from level rank + 1
+	}
+}
+#endif
 
 
 // Find out whether the canvas buffer uses the plain u8g2 page layout.
@@ -140,6 +181,35 @@ __attribute__((optimize("O2"))) static void render_subframe(GrayDisplay* d, Subf
 				if(on[y & 3][x & 3][d->frame[y * 128 + x] & 0x7f]) canvas_draw_dot(d->canvas, x, y);
 	}
 }
+
+
+#if defined FZ_GRAY_THRESHOLDS
+#include <arm_acle.h>
+
+// The fast layout by Cortex-M4 SIMD (second's dither_subframe_pages): USUB8
+// compares four pixels of a row with their thresholds at once (a GE flag a
+// byte where level >= threshold), SEL turns the flags into that row's bit in
+// four bytes of the page: a page's 4 columns are made in a register and
+// stored as a word. The frame and the canvas buffer are word aligned (malloc).
+__attribute__((optimize("O2"))) static void render_thresholds(GrayDisplay* d, const SubframeThresholds thr)
+{
+	uint32_t tw[4];
+	for(int r = 0; r < 4; r++) tw[r] = thr[r][0] | thr[r][1] << 8 | thr[r][2] << 16 | (uint32_t)thr[r][3] << 24;
+	uint32_t* out = (uint32_t*)canvas_get_buffer(d->canvas);
+	for(int page = 0; page < 8; page++) {
+		const uint32_t* rows = (const uint32_t*)(d->frame + page * 8 * 128);
+		for(int x = 0; x < 32; x++, out++) {
+			uint32_t dark = 0;
+			for(int b = 0; b < 8; b++) {
+				// & 0x7f: the menu's pixels carry a mark (FZ_MENU_OVERLAY)
+				__usub8(rows[b * 32 + x] & 0x7f7f7f7fu, tw[b & 3]);
+				dark |= __sel(0x01010101u << b, 0);
+			}
+			*out = dark;
+		}
+	}
+}
+#endif
 
 
 #if defined FZ_LCD_DMA
@@ -197,8 +267,17 @@ static int32_t display_thread(void* context)
 			// build first, then send at the exact moment: the build time varies,
 			// the moment the LCD gets the subframe must not
 			uint32_t t0 = DWT->CYCCNT;
-			subframe_table(on, config.period, sf);
-			render_subframe(d, on);
+#if defined FZ_GRAY_THRESHOLDS
+			if(d->fast_layout) {
+				SubframeThresholds thr;
+				subframe_thresholds(thr, config.period, sf);
+				render_thresholds(d, thr);
+			} else
+#endif
+			{
+				subframe_table(on, config.period, sf);
+				render_subframe(d, on);
+			}
 			furi_mutex_acquire(d->mutex, FuriWaitForever);
 			if(d->overlay) d->overlay(d->canvas, d->overlay_context);
 			furi_mutex_release(d->mutex);
