@@ -158,7 +158,7 @@ of the problems before they reached the Flipper.
 - apfxtech, for the subframes sent to the LCD by DMA and FixedMul as one SMULL
   (their [fork](https://github.com/apfxtech/flipper-doom)).
 - rdefeo, for the SIMD subframe build of [second](https://github.com/rdefeo/second)
-  (Second Reality on the Flipper), tried here behind FZ_GRAY_THRESHOLDS.
+  (Second Reality on the Flipper), used here for the subframes.
 
 ## License
 

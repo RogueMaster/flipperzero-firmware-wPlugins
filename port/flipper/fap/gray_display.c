@@ -98,14 +98,16 @@ static void subframe_table(SubframeTable on, uint8_t period, uint8_t sf)
 
 
 #if defined FZ_GRAY_THRESHOLDS
-// FZ_GRAY_THRESHOLDS (cdefines in application.fam): the subframe by one
+// FZ_GRAY_THRESHOLDS (cdefines in application.fam, on): the subframe by one
 // compare a pixel, four pixels an instruction, after rdefeo's "second"
 // (github.com/rdefeo/second, src/display/dither.c, public domain): a pixel is
 // dark in a subframe when its level reaches the threshold of its 4x4 phase.
 // That takes pulses that stay lit as the level rises: the pulse order is the
 // bit-reversed one (van der Corput), so the pulses of a level are spread, but
 // less evenly than the table's (a gap up to about 1.5 times as long for some
-// levels; same grays, same balance across the 4x4 block).
+// levels; same grays, same balance across the 4x4 block). On the device it
+// looked better than the table, and it leaves the game more time; the table
+// stays for a canvas of another layout.
 // The phases: positions sf + bayer rank for 16..64 levels, so the 16 pixels
 // of a block hold one each of 16 even slices of the order in every subframe
 // (no screen-wide blink); the table's spread over the period below 16.
