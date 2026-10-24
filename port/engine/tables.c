@@ -50,6 +50,54 @@
 #include "globdata.h"
 
 
+#if defined FLIPPER_DOOM
+// flipper-doom: the tables compressed, every value exact (fz_trig.h)
+#include "fz_trig.h"
+
+int32_t fz_finesine(unsigned i)
+{
+	// the 31 values the mirrored quarter wave gets wrong, in a sorted list;
+	// a bit per 64 entries says where there are any
+	const unsigned b = i / FZ_SINE_FIX_BLOCK;
+	if (fz_sine_fix_map[b >> 5] & (1u << (b & 31)))
+	{
+		unsigned lo = 0, hi = sizeof(fz_sine_fix_idx) / sizeof(fz_sine_fix_idx[0]);
+		while (lo < hi)
+		{
+			const unsigned mid = (lo + hi) >> 1;
+			if (fz_sine_fix_idx[mid] < i)
+				lo = mid + 1;
+			else
+				hi = mid;
+		}
+		if (lo < sizeof(fz_sine_fix_idx) / sizeof(fz_sine_fix_idx[0]) && fz_sine_fix_idx[lo] == i)
+			return fz_sine_fix_val[lo];
+	}
+	return fz_sine_rule(i);
+}
+
+fixed_t finesine(int16_t x)
+{
+	return fz_finesine((uint16_t)x);
+}
+
+fixed_t finecosine(int16_t x)
+{
+	return fz_finesine((uint16_t)x + (FINEANGLES / 4));
+}
+
+// the mirrored quarter wave as it is, for the renderer, automap and sound
+fixed_t finesineapprox(int16_t x)
+{
+	return fz_sine_rule((uint16_t)x);
+}
+
+fixed_t finecosineapprox(int16_t x)
+{
+	return fz_sine_rule((uint16_t)x + (FINEANGLES / 4));
+}
+
+#else
 static const uint16_t finesineTable_part_1[2048] =
 {
     25,75,125,175,226,276,326,376,
@@ -435,6 +483,9 @@ fixed_t finecosineapprox(int16_t x)
 		return finesineTable_part_1[x - 6144];
 	}
 }
+
+
+#endif
 
 
 const angle16_t xtoviewangleTable[VIEWWINDOWWIDTH + 1] =

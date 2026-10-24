@@ -129,6 +129,12 @@ static uint8_t viewangletox(int16_t va)
 }
 
 
+#if defined FLIPPER_DOOM
+// flipper-doom: the tables compressed, every value exact (fz_trig.h)
+#include "fz_trig.h"
+#define tantoangle(t) fz_tantoangle(t)
+#define tantoangle16(t) ((angle16_t)(fz_tantoangle(t) >> 16))
+#else
 static const angle_t tantoangleTable[2049];
 
 #if BYTE_ORDER == LITTLE_ENDIAN
@@ -147,6 +153,7 @@ static const uint16_t finetangentTable_part_3[1024];
 static const fixed_t  __far finetangentTable_part_4[1024];
 #else
 static const fixed_t  finetangentTable_part_4[1024];
+#endif
 #endif
 
 static int16_t floorclip[VIEWWINDOWWIDTH];
@@ -2210,6 +2217,14 @@ static void R_RenderSegLoop(int16_t rw_x, boolean segtextured, boolean markfloor
 #if !defined FLAT_WALL
 			texturecolumn = rw_offset;
 			int16_t ang = (angle16_t)(rw_centerangle + xtoviewangleTable[rw_x]) >> ANGLETOFINESHIFT_16;
+#if defined FLIPPER_DOOM
+			// the product of a positive tangent, as the halves of the table
+			// had it (a negative one rounds the other way)
+			if (ang < 2048)
+				texturecolumn += (rw_distance * -fz_finetangent(ang)) >> FRACBITS;
+			else
+				texturecolumn -= (rw_distance * fz_finetangent(ang)) >> FRACBITS;
+#else
 			if (ang < 1024) {			//    0 <= ang < 1024
 				fixed_t tan = finetangentTable_part_4[1023 - ang];
 				texturecolumn += (rw_distance * tan) >> FRACBITS;
@@ -2223,6 +2238,7 @@ static void R_RenderSegLoop(int16_t rw_x, boolean segtextured, boolean markfloor
 				fixed_t tan = finetangentTable_part_4[ang - 3072];
 				texturecolumn -= (rw_distance * tan) >> FRACBITS;
 			}
+#endif
 #endif
 
             dcvars.fracstep = FixedReciprocal((uint32_t)rw_scale) >> COLEXTRABITS;
@@ -3905,6 +3921,7 @@ static const uint8_t viewangletoxTable[4096 - 1023 - VIEWANGLETOXMAX] =
 };
 
 
+#if !defined FLIPPER_DOOM
 // ArcTan LUT,
 //  maps tan(angle) to angle fast. Gotta search.
 //
@@ -4441,3 +4458,4 @@ static const fixed_t finetangentTable_part_4[1024] =
     5512368,5892567,6329090,6835455,7429880,8137527,8994149,10052327,
     11392683,13145455,15535599,18988036,24413316,34178904,56965752,170910304
 };
+#endif
