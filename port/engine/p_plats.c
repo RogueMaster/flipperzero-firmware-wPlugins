@@ -258,6 +258,20 @@ boolean EV_DoPlat(const line_t __far* line, plattype_e type)
 //
 static void P_AddActivePlat(plat_t __far* plat)
 {
+#if defined FLIPPER_DOOM
+    // flipper-doom: prev points at whatever points at this entry, as in
+    // PrBoom. It was the old head itself: removing the newer of two plats
+    // after the older one wrote 4 bytes into the older one's freed entry
+    // (whatever the zone had put there since). And no zone user: freeing
+    // any entry cleared activeplats.
+    platlist_t __far* list = Z_MallocLevel(sizeof *list, NULL);
+    list->plat = plat;
+    plat->list = list;
+    if ((list->next = activeplats))
+        list->next->prev = &list->next;
+    list->prev = &activeplats;
+    activeplats = list;
+#else
     platlist_t __far* old_head = activeplats;
 
     platlist_t __far* list = activeplats = Z_MallocLevel(sizeof *list, (void __far*__far*)&activeplats);
@@ -267,6 +281,7 @@ static void P_AddActivePlat(plat_t __far* plat)
         list->next->prev = &list->next;
 
     list->prev = old_head;
+#endif
 }
 
 //
@@ -299,6 +314,12 @@ static void P_RemoveActivePlat(plat_t __far* plat)
 //
 void P_RemoveAllActivePlats(void)
 {
+#if defined FLIPPER_DOOM
+  // flipper-doom: called as a level starts (P_SpawnSpecials), when Z_FreeTags
+  // has freed the last level's entries (PU_LEVEL) already
+  activeplats = NULL;
+  return;
+#endif
   while (activeplats)
   {
     platlist_t __far* next = activeplats->next;
