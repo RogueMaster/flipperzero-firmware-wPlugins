@@ -80,7 +80,21 @@ extern fixed_t  viewcos, viewsin;
 
 extern angle_t viewangle;
 
+#if defined FLIPPER_DOOM
+// flipper-doom: the light table in two parts (tools/mklum.py): a palette
+// index's luminance in full light, and per light level a curve of what each
+// luminance becomes. A colormap is a curve (64 bytes), FZ_LIT looks up an
+// index through it: 2.4 KB instead of COLORMAP's 34 x 256 luminances.
+extern const uint8_t fz_lumbase[256];
+extern const uint8_t fz_lumcurve[34 * 64];
+#define fullcolormap fz_lumcurve
+#define FZ_COLORMAP_STRIDE 64
+#define FZ_LIT(colormap, index) ((colormap)[fz_lumbase[index]])
+#else
 extern const uint8_t fullcolormap[256 * 34];
+#define FZ_COLORMAP_STRIDE 256
+#define FZ_LIT(colormap, index) ((colormap)[index])
+#endif
 extern const uint8_t* fixedcolormap;
 
 extern int16_t   __far* textureheight; //needed for texture pegging (and TFE fix - killough)

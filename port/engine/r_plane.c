@@ -72,7 +72,7 @@ byte R_GetPlaneColor(int16_t picnum, int16_t lightlevel)
 	if (picnum == -3)
 		picnum = nukage;
 
-	return colormap[picnum];
+	return FZ_LIT(colormap, picnum);
 }
 
 #else

@@ -90,7 +90,7 @@ static void R_DrawColumnClass(const draw_column_vars_t *dcvars, uint8_t cls)
 
 	while (count--)
 	{
-		*dest = colormap[source[frac >> COLBITS]] | bits;
+		*dest = FZ_LIT(colormap, source[frac >> COLBITS]) | bits;
 		dest += FZ_W;
 		frac += fracstep;
 	}
@@ -124,7 +124,7 @@ void R_DrawColumnWallPacked(const draw_column_vars_t *dcvars, const uint8_t* gra
 	const uint8_t bits      = FZ_CLASS_WALL << FZ_CLASS_SHIFT;
 	uint8_t lit[16];
 	for (int16_t c = 0; c < 16; c++)
-		lit[c] = colormap[grays[c]] | bits;
+		lit[c] = FZ_LIT(colormap, grays[c]) | bits;
 
 	const uint8_t __far* source = dcvars->source;
 	uint8_t* dest               = fz_screen + (dcvars->yl * FZ_W) + dcvars->x;
@@ -148,7 +148,7 @@ void R_DrawColumnWallPacked(const draw_column_vars_t *dcvars, const uint8_t* gra
 void R_SpritePackedLit(const uint8_t* colormap, const uint8_t* grays, uint8_t* lit)
 {
 	for (int16_t c = 0; c < 16; c++)
-		lit[c] = colormap[grays[c]] | (FZ_CLASS_SPRITE << FZ_CLASS_SHIFT);
+		lit[c] = FZ_LIT(colormap, grays[c]) | (FZ_CLASS_SPRITE << FZ_CLASS_SHIFT);
 }
 
 
@@ -197,7 +197,7 @@ void R_DrawColumnMissing(int16_t texture, const draw_column_vars_t *dcvars)
 		return;
 
 	fz_missing_columns++;
-	const uint8_t pixel = FZ_PIXEL(dcvars->colormap[MISSING_TEXTURE_GRAY] & FZ_LUM_MASK, FZ_CLASS_WALL);
+	const uint8_t pixel = FZ_PIXEL(FZ_LIT(dcvars->colormap, MISSING_TEXTURE_GRAY) & FZ_LUM_MASK, FZ_CLASS_WALL);
 	uint8_t* d = fz_screen + (dcvars->yl * FZ_W) + dcvars->x;
 	while (count--)
 	{
@@ -300,7 +300,7 @@ void V_DrawLine(int16_t x0, int16_t y0, int16_t x1, int16_t y1, uint8_t color)
 	while (true)
 	{
 		if ((uint16_t)x0 < FZ_W && (uint16_t)y0 < FZ_H)
-			fz_screen[y0 * FZ_W + x0] = fullcolormap[color];
+			fz_screen[y0 * FZ_W + x0] = fz_lumbase[color];
 
 		if (x0 == x1 && y0 == y1)
 			break;
@@ -326,7 +326,7 @@ void V_DrawBackground(int16_t backgroundnum)
 
 	for (int16_t y = 0; y < FZ_H; y++)
 		for (int16_t x = 0; x < FZ_W; x++)
-			fz_screen[y * FZ_W + x] = fullcolormap[src[((y * SCREENHEIGHT / FZ_H) & 63) * 64 + ((x * SCREENWIDTH / FZ_W) & 63)]];
+			fz_screen[y * FZ_W + x] = fz_lumbase[src[((y * SCREENHEIGHT / FZ_H) & 63) * 64 + ((x * SCREENWIDTH / FZ_W) & 63)]];
 
 	Z_ChangeTagToCache(src);
 }
@@ -345,7 +345,7 @@ void V_DrawRaw(int16_t num, uint16_t offset)
 	{
 		const uint8_t __far* row = lump + (y * SCREENHEIGHT / FZ_H - y0) * SCREENWIDTH;
 		for (int16_t x = 0; x < FZ_W; x++)
-			fz_screen[y * FZ_W + x] = fullcolormap[row[x * SCREENWIDTH / FZ_W]];
+			fz_screen[y * FZ_W + x] = fz_lumbase[row[x * SCREENWIDTH / FZ_W]];
 	}
 
 	Z_ChangeTagToCache(lump);
@@ -369,7 +369,7 @@ static void V_DrawPatchColumn(int16_t x, int16_t y, const column_t __far* column
 		int16_t frac = 0;
 		for (int16_t yy = yl; yy < yh; yy++, frac += dyi)
 			if ((uint16_t)yy < FZ_H)
-				fz_screen[yy * FZ_W + x] = fullcolormap[src[frac >> 8]];
+				fz_screen[yy * FZ_W + x] = fz_lumbase[src[frac >> 8]];
 
 		column = (const column_t __far*)((const byte __far*)column + column->length + 4);
 	}

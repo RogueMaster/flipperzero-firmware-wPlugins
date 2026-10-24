@@ -35,7 +35,7 @@
 // flipper-doom: the colormap yields luminance, so map the palette index through
 // it, and draw the sky with its own drawer so it can be told apart from walls
 #if defined FLIPPER_DOOM
-#define SKY_COLOR fullcolormap[FLAT_SKY_COLOR]
+#define SKY_COLOR fz_lumbase[FLAT_SKY_COLOR]
 #define R_DrawSkyColumn R_DrawColumnSky
 #else
 #define SKY_COLOR FLAT_SKY_COLOR

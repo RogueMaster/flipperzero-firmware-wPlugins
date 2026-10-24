@@ -968,7 +968,7 @@ const uint8_t* R_LoadColorMap(int16_t lightlevel)
         else if(cm < 0)
             cm = 0;
 
-        return fullcolormap + cm*256;
+        return fullcolormap + cm*FZ_COLORMAP_STRIDE;
     }
 }
 
@@ -3251,7 +3251,7 @@ static void R_SetupFrame (player_t *player)
     if (player->fixedcolormap)
     {
         fixedcolormap = fullcolormap   // killough 3/20/98: use fullcolormap
-                + player->fixedcolormap*256;
+                + player->fixedcolormap*FZ_COLORMAP_STRIDE;
     }
     else
         fixedcolormap = NULL;
