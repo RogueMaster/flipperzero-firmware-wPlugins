@@ -470,6 +470,15 @@ static void D_Init(void)
 // CPhipps - the old contents of D_DoomMain, but moved out of the main
 //  line of execution so its stack space can be freed
 
+// flipper-doom: the steps of the start are not told on the Flipper (no one
+// reads them there, and they take flash); the simulator tells them
+#if defined FLIPPER_DOOM && !defined RANGECHECK
+#define D_InitMessage(s)
+#else
+#define D_InitMessage(s) printf(s)
+#endif
+
+
 static void D_DoomMainSetup(void)
 {
     // init subsystems
@@ -479,12 +488,12 @@ static void D_DoomMainSetup(void)
 
     I_InitSound();
 
-    printf("Z_Init: Init zone memory allocation daemon.\n");
+    D_InitMessage("Z_Init: Init zone memory allocation daemon.\n");
     Z_Init();
 
     G_ReloadDefaults();    // killough 3/4/98: set defaults just loaded.
 
-    printf("W_Init: Init WADfiles.\n");
+    D_InitMessage("W_Init: Init WADfiles.\n");
     W_Init(); // CPhipps - handling of wadfiles init changed
 
     I_InitSound2();
@@ -493,21 +502,21 @@ static void D_DoomMainSetup(void)
     F_Init();
     WI_Init();
 
-    printf("M_Init: Init miscellaneous info.\n");
+    D_InitMessage("M_Init: Init miscellaneous info.\n");
     M_Init();
 
-    printf("R_Init: DOOM refresh daemon - [...................]\n");
+    D_InitMessage("R_Init: DOOM refresh daemon - [...................]\n");
     R_Init();
 
-    printf("P_Init: Init Playloop state.\n");
+    D_InitMessage("P_Init: Init Playloop state.\n");
     P_Init();
 
     S_Init(snd_SfxVolume /* *8 */, snd_MusicVolume /* *8*/ );
 
-    printf("HU_Init: Setting up heads up display.\n");
+    D_InitMessage("HU_Init: Setting up heads up display.\n");
     HU_Init();
 
-    printf("ST_Init: Init status bar.\n");
+    D_InitMessage("ST_Init: Init status bar.\n");
     ST_Init();
 
     G_LoadSettings();

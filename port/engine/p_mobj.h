@@ -183,6 +183,13 @@
 // linked into a block of the blockmap (P_SetThingPosition)
 #define MF_INBLOCKMAP   0x20000000UL
 
+// A monster or barrel asleep where the map put it, kept as a static object
+// (STATIC_MOBJ_SIZE bytes) until it wakes or is touched (P_Promote): what the
+// rest of its mobj_t would hold is known, the spawn values. Its target, set
+// by A_Look before it sees anything, can only be the player: MF_TARGETPLAYER.
+#define MF_COMPACT      0x40000000UL
+#define MF_TARGETPLAYER 0x80000000UL
+
 // its subsector and state are numbers, not pointers
 #define MOBJ_SS(mobj)               (&_g_subsectors[(mobj)->subsector])
 #define MOBJ_SET_SS(mobj, ss)       ((mobj)->subsector = (ss) - _g_subsectors)
@@ -305,8 +312,29 @@ typedef struct mobj_s
 
 #define STATIC_MOBJ_SIZE offsetof(mobj_t, floorz)
 
-// a pickup or decoration: only the first STATIC_MOBJ_SIZE bytes exist
+// a pickup or decoration, or a sleeping monster (MF_COMPACT): only the first
+// STATIC_MOBJ_SIZE bytes exist
+#if defined FLIPPER_DOOM
+#define P_IsStatic(mobj) ((mobj)->type >= MT_MISC0 || ((mobj)->flags & MF_COMPACT))
+
+// the full mobj_t of a sleeping monster, which takes its place in every list
+// (the compact one stays readable until the end of the tic); a full one as it is
+mobj_t __far* P_Promote(mobj_t __far* mobj);
+#define P_Wake(mobj) (((mobj)->flags & MF_COMPACT) ? P_Promote(mobj) : (mobj))
+void P_FreePromoted(void);
+// the target of a mobj that may be compact
+#define P_Target(mobj) (((mobj)->flags & MF_COMPACT) ? \
+	(((mobj)->flags & MF_TARGETPLAYER) ? _g_player.mo : NULL) : MOBJ_TARGET(mobj))
+
+// P_Promote's helpers: the new mobj in the old one's place in the thinker
+// list (p_tick.c), its sector's and block's lists (p_maputl.c) and the sight
+// checks' caches (p_sight.c)
+void P_ReplaceThinker(thinker_t __far* old, thinker_t __far* mobj);
+void P_ReplaceThingLinks(mobj_t __far* old, mobj_t __far* mobj);
+void P_SightRelocate(mobj_t __far* old, mobj_t __far* mobj);
+#else
 #define P_IsStatic(mobj) ((mobj)->type >= MT_MISC0)
+#endif
 
 #if defined FLIPPER_DOOM
 #define MOBJ_RADIUS(mobj)           ((fixed_t)(mobj)->radius16 << FRACBITS)

@@ -776,7 +776,7 @@ static boolean PTR_AimTraverse (intercept_t* in)
     // check angles to see if the thing can be aimed at
 
     dist = FixedMul (attackrange, in->frac);
-    thingtopslope = dist != 0 ? FixedApproxDiv(th->z + MOBJ_HEIGHT(th) - shootz, dist) : INT32_MAX;
+    thingtopslope = dist != 0 ? FixedApproxDiv(th->z + P_Height(th) - shootz, dist) : INT32_MAX;
 
     if (thingtopslope < bottomslope)
         return true;    // shot over the thing
@@ -932,7 +932,7 @@ static boolean PTR_ShootTraverse (intercept_t* in)
   // check angles to see if the thing can be aimed at
 
   dist = FixedMul (attackrange, in->frac);
-  thingtopslope = FixedApproxDiv (th->z+MOBJ_HEIGHT(th) - shootz , dist);
+  thingtopslope = FixedApproxDiv (th->z+P_Height(th) - shootz , dist);
 
   if (thingtopslope < aimslope)
     return true;  // shot over the thing
@@ -1138,7 +1138,7 @@ static boolean PIT_RadiusAttack (mobj_t __far* thing)
   dy = D_abs(thing->y - bombspot->y);
 
   dist = dx>dy ? dx : dy;
-  dist = (dist - MOBJ_RADIUS(thing)) >> FRACBITS;
+  dist = (dist - P_Radius(thing)) >> FRACBITS;
 
   if (dist < 0)
   dist = 0;

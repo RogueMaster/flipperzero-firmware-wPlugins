@@ -299,6 +299,24 @@ static uint16_t P_ThingBlock(const mobj_t __far* thing)
   return blocky*_g_bmapwidth+blockx;
 }
 
+// mobj in old's place in its sector's and block's lists (P_Promote; old's
+// snext and bnext are copied)
+static void P_ReplaceShort(uint16_t __far* link, uint16_t old, uint16_t mobj, size_t next_offset)
+{
+  while (*link != old)
+    link = (uint16_t __far*)((uint8_t __far*)Z_ShortToPointer(*link) + next_offset);
+  *link = mobj;
+}
+
+void P_ReplaceThingLinks(mobj_t __far* old, mobj_t __far* mobj)
+{
+  const uint16_t s_old = Z_PointerToShort(old), s_new = Z_PointerToShort(mobj);
+  if (!(old->flags & MF_NOSECTOR))
+    P_ReplaceShort(&SS_SECTOR(MOBJ_SS(old))->thinglist, s_old, s_new, offsetof(mobj_t, snext));
+  if (old->flags & MF_INBLOCKMAP)
+    P_ReplaceShort(&_g_blocklinks[P_ThingBlock(old)], s_old, s_new, offsetof(mobj_t, bnext));
+}
+
 void P_UnsetThingPosition(mobj_t __far* thing)
 {
   const uint16_t s = Z_PointerToShort(thing);

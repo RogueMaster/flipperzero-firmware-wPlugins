@@ -25,6 +25,9 @@
 #include <dos.h>
 #include <stdlib.h>
 #include <stdint.h>
+#if defined FZ_STATIC_ASAN
+#include <sanitizer/asan_interface.h>
+#endif
 #include "compiler.h"
 #include "z_zone.h"
 #include "doomdef.h"
@@ -609,6 +612,10 @@ boolean Z_IsCache(const void __far* ptr)
 
 static void Z_FreeBlock(memblock_t __far* block)
 {
+#if defined FZ_STATIC_ASAN
+    // the static objects' poisoned tails (P_NewMobj): the block is free again
+    ASAN_UNPOISON_MEMORY_REGION(block, block->size);
+#endif
 #if defined ZONEIDCHECK
     if (block->id != ZONEID)
         I_Error("Z_FreeBlock: block has id %x instead of ZONEID", block->id);

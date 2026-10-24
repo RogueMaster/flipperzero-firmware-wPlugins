@@ -34,6 +34,9 @@
  *-----------------------------------------------------------------------------*/
 
 #include <stdint.h>
+#if defined FZ_STATIC_ASAN
+#include <sanitizer/asan_interface.h>
+#endif
 
 #include "compiler.h"
 #include "doomdef.h"
@@ -799,7 +802,9 @@ void P_MobjBrainlessThinker(mobj_t __far* mobj)
 static uint8_t P_ThinkerFunctionForType(mobjtype_t type, mobj_t __far* mobj)
 {
     //Full thinking ability.
-    if(type < MT_MISC0)
+    // flipper-doom: not while asleep (MF_COMPACT): standing still on the
+    // floor, P_MobjThinker would only cycle its states
+    if(type < MT_MISC0 && !(mobj->flags & MF_COMPACT))
         return TH_P_MobjThinker;
 
     //Just state cycles.
@@ -830,17 +835,24 @@ static think_t P_ThinkerFunctionForType(mobjtype_t type, mobj_t __far* mobj)
 //
 
 #if defined FLIPPER_DOOM
+// set by P_SpawnMapThing: the next P_SpawnMobj makes a sleeping monster
+// (MF_COMPACT) of it
+static boolean spawn_compact;
+
 // flipper-doom: a static object (a pickup or decoration) is only the first
 // STATIC_MOBJ_SIZE bytes of a mobj_t, from its own pool (see p_mobj.h)
 static mobj_t __far* P_NewMobj(boolean is_static)
 {
     const size_t size = is_static ? STATIC_MOBJ_SIZE : sizeof(mobj_t);
 #if defined FZ_STATIC_ASAN
-    // simulator check: every static object a block of its own, exactly
-    // STATIC_MOBJ_SIZE, so AddressSanitizer catches any read past it
+    // simulator check: every static object a zone block of its own, a full
+    // mobj_t whose part past STATIC_MOBJ_SIZE AddressSanitizer reports any
+    // access to (in the zone: the lists hold short pointers into it)
     if (is_static)
     {
-        mobj_t __far* mobj = calloc(1, size);
+        mobj_t __far* mobj = Z_MallocLevel(sizeof(mobj_t), NULL);
+        _fmemset(mobj, 0, STATIC_MOBJ_SIZE);
+        ASAN_POISON_MEMORY_REGION((uint8_t*)mobj + STATIC_MOBJ_SIZE, sizeof(mobj_t) - STATIC_MOBJ_SIZE);
         return mobj;
     }
 #endif
@@ -895,7 +907,8 @@ mobj_t __far* P_SpawnMobj(fixed_t x,fixed_t y,fixed_t z,mobjtype_t type)
     const mobjinfo_t* info;
 
 #if defined FLIPPER_DOOM
-    const boolean is_static = type >= MT_MISC0; // as P_IsStatic
+    const boolean compact = spawn_compact;
+    const boolean is_static = type >= MT_MISC0 || compact; // as P_IsStatic
     mobj_t __far*     mobj = P_NewMobj(is_static);
 #else
     const boolean is_static = false;
@@ -907,6 +920,10 @@ mobj_t __far* P_SpawnMobj(fixed_t x,fixed_t y,fixed_t z,mobjtype_t type)
     mobj->x = x;
     mobj->y = y;
     mobj->flags |= info->flags;
+#if defined FLIPPER_DOOM
+    if (compact)
+        mobj->flags |= MF_COMPACT;
+#endif
     if (!is_static)
     {
         MOBJ_SET_RADIUS(mobj, info->radius);
@@ -960,6 +977,73 @@ mobj_t __far* P_SpawnMobj(fixed_t x,fixed_t y,fixed_t z,mobjtype_t type)
         _g_totallive++;
     return mobj;
 }
+
+#if defined FLIPPER_DOOM
+// The compact mobjs promoted this tic: whoever got hold of one before (a
+// thinker loop, a blockmap walk, linetarget) may still read it, so they are
+// freed by P_Ticker at the end of the tic. More than this many in a tic stay
+// allocated to the end of the level.
+#define MAX_PROMOTED 32
+static uint16_t promoted[MAX_PROMOTED];
+static uint8_t numpromoted;
+#if defined RANGECHECK
+uint16_t _g_promotions; // the simulator's count
+#endif
+
+// A sleeping monster wakes (sees the player, is hurt, is crushed): its full
+// mobj_t with the values its spawn gave them, all it has kept the same since
+// (it stood still on the floor; a sector that moved under it promoted it,
+// PIT_ChangeSector). The full one takes the compact one's place in the
+// thinker list, the sector's and block's lists and the targets of others.
+mobj_t __far* P_Promote(mobj_t __far* old)
+{
+    mobj_t __far* mobj = P_NewMobj(false);
+    const uint32_t pooled = mobj->flags & MF_POOLED;
+    const mobjinfo_t* info = &mobjinfo[old->type];
+    const sector_t __far* sector = SS_SECTOR(MOBJ_SS(old));
+
+    _fmemcpy(mobj, old, STATIC_MOBJ_SIZE);
+    mobj->flags = (old->flags & ~(MF_COMPACT | MF_TARGETPLAYER | MF_POOLED)) | pooled;
+    MOBJ_SET_RADIUS(mobj, info->radius);
+    MOBJ_SET_HEIGHT(mobj, info->height);
+    mobj->health = info->spawnhealth;
+    if (_g_gameskill != sk_nightmare)
+        mobj->reactiontime = info->reactiontime;
+    mobj->dropoffz = mobj->floorz = sector->floorheight;
+    mobj->ceilingz = sector->ceilingheight;
+    MOBJ_SET_TARGET(mobj, (old->flags & MF_TARGETPLAYER) ? _g_player.mo : NULL);
+    MOBJ_SET_LASTENEMY(mobj, NULL);
+    mobj->thinker.function = TH_P_MobjThinker;
+
+    // no mobj targets it: targets are set by A_Look (the player), by
+    // P_DamageMobj (who hurt it: awake) and by missiles (who fired: awake)
+    P_ReplaceThinker(&old->thinker, &mobj->thinker);
+    P_ReplaceThingLinks(old, mobj);
+    P_SightRelocate(old, mobj);
+
+    if (numpromoted < MAX_PROMOTED)
+        promoted[numpromoted++] = Z_PointerToShort(old);
+#if defined RANGECHECK
+    _g_promotions++;
+#endif
+    return mobj;
+}
+
+void P_FreePromoted(void)
+{
+    while (numpromoted)
+    {
+        mobj_t __far* old = Z_ShortToPointer(promoted[--numpromoted]);
+#if defined FZ_STATIC_ASAN
+        continue; // calloc'ed in P_NewMobj, left to leak
+#endif
+        if (old->flags & MF_POOLED)
+            old->type = MT_NOTHING;
+        else
+            Z_Free(old);
+    }
+}
+#endif
 
 //
 // P_RemoveMobj
@@ -1082,10 +1166,24 @@ static void P_SpawnPlayer(int16_t playerx, int16_t playery, int8_t playerangle)
 #if defined FLIPPER_DOOM
 static PUREFUNC int16_t P_FindDoomedNum(int16_t type);
 
-// Is it a pickup or decoration, a static object? (see p_mobj.h)
+// A monster or barrel the map puts down sleeps as a static object until it
+// wakes (MF_COMPACT): one that can be shot and stands animated in its spawn
+// state (not the player, not a teleport destination, which is looked up as a
+// P_MobjThinker)
+static boolean P_TypeSleepsCompact(mobjtype_t type)
+{
+    return type < MT_MISC0 && type != MT_PLAYER && (mobjinfo[type].flags & MF_SHOOTABLE)
+        && states[mobjinfo[type].spawnstate].tics != -1;
+}
+
+// Is it a pickup or decoration, a static object? (see p_mobj.h) Or a monster
+// that sleeps as one: they come from the same pool.
 boolean P_MapThingIsStatic(const mapthing_t __far* mthing)
 {
-    return mthing->type != 1 && P_FindDoomedNum(mthing->type) >= MT_MISC0;
+    if (mthing->type == 1)
+        return false;
+    const int16_t type = P_FindDoomedNum(mthing->type);
+    return type >= MT_MISC0 || P_TypeSleepsCompact(type);
 }
 #endif
 
@@ -1129,7 +1227,13 @@ void P_SpawnMapThing(const mapthing_t __far* mthing)
     x = ((int32_t)mthing->x) << FRACBITS;
     y = ((int32_t)mthing->y) << FRACBITS;
 
+#if defined FLIPPER_DOOM
+    spawn_compact = P_TypeSleepsCompact(i);
     mobj = P_SpawnMobj(x, y, ONFLOORZ, i);
+    spawn_compact = false;
+#else
+    mobj = P_SpawnMobj(x, y, ONFLOORZ, i);
+#endif
 
     if (mobj->tics > 0)
         mobj->tics = 1 + (P_Random () % mobj->tics);

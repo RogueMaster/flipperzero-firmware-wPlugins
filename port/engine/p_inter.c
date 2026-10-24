@@ -608,6 +608,10 @@ void P_DamageMobj(mobj_t __far* target, mobj_t __far* inflictor, mobj_t __far* s
   if (!(target->flags & (MF_SHOOTABLE)))
     return; // shouldn't happen...
 
+#if defined FLIPPER_DOOM
+  target = P_Wake(target); // a sleeping monster gets its full mobj_t (p_mobj.h)
+#endif
+
   if (target->health <= 0)
     return;
 

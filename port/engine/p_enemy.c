@@ -496,6 +496,15 @@ void A_BossDeath(mobj_t __far* mo)
             if (mo2 != mo && mo2->type == mo->type && mo2->health > 0)
                 return;         // other boss not dead
         }
+#if defined FLIPPER_DOOM
+        else if (P_IsThink(th, P_MobjBrainlessThinker))
+        {
+            // a boss asleep (MF_COMPACT, p_mobj.h): at its spawn health
+            mobj_t __far* mo2 = (mobj_t __far*) th;
+            if (mo2->type == mo->type && (mo2->flags & MF_COMPACT))
+                return;
+        }
+#endif
 
     // victory!
     _g_fakeline_tag = 666; // junk is not in LINEDEFS, see P_LineRO

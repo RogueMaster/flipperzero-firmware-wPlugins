@@ -129,6 +129,11 @@ static boolean P_ThingHeightClip(mobj_t __far* thing)
 
 static void PIT_ChangeSector(mobj_t __far* thing)
   {
+#if defined FLIPPER_DOOM
+  // a sleeping monster's floorz and ceilingz are its spawn's: when the
+  // sector moves, it gets its full mobj_t to keep them (p_mobj.h)
+  thing = P_Wake(thing);
+#endif
   if (P_ThingHeightClip (thing))
     return;
 

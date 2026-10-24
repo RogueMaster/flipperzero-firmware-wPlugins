@@ -104,25 +104,56 @@ thinker_t __far* P_NextThinker(thinker_t __far* th)
   return Z_ShortToPointer(th ? th->next : thinkers_first);
 }
 
+// P_RunThinkers' place in the list: the thinker before the one running, the
+// one running and the one after it. P_ReplaceThinker keeps them right when a
+// mobj is promoted (P_Promote) while the loop holds it.
+static thinker_t __far* run_prev;
+static thinker_t __far* run_cur;
+static uint16_t run_next;
+
+// mobj in old's place in the thinker list (P_Promote; old->next is copied)
+void P_ReplaceThinker(thinker_t __far* old, thinker_t __far* mobj)
+{
+    const uint16_t s_old = Z_PointerToShort(old), s_new = Z_PointerToShort(mobj);
+    if (thinkers_first == s_old)
+        thinkers_first = s_new;
+    else
+    {
+        thinker_t __far* th = Z_ShortToPointer(thinkers_first);
+        while (th->next != s_old)
+            th = Z_ShortToPointer(th->next);
+        th->next = s_new;
+    }
+    if (thinkers_last == s_old)
+        thinkers_last = s_new;
+
+    if (run_prev == old)
+        run_prev = mobj;
+    if (run_cur == old)
+        run_cur = mobj;
+    if (run_next == s_old)
+        run_next = s_new;
+}
+
 static void P_RunThinkers (void)
 {
-    thinker_t __far* prev = NULL;
     uint16_t s = thinkers_first;
+    run_prev = NULL;
 
     while (s)
     {
         thinker_t __far* th = Z_ShortToPointer(s);
-        const uint16_t next = th->next;
+        run_next = th->next;
         const uint8_t function = th->function;
         if (function == TH_P_RemoveThinkerDelayed || function == TH_P_RemoveThingDelayed)
         {
-            // unlinked; prev stays the previous one
-            if (prev)
-                prev->next = next;
+            // unlinked; run_prev stays the previous one
+            if (run_prev)
+                run_prev->next = run_next;
             else
-                thinkers_first = next;
+                thinkers_first = run_next;
             if (thinkers_last == s)
-                thinkers_last = Z_PointerToShort(prev);
+                thinkers_last = Z_PointerToShort(run_prev);
 
             if (function == TH_P_RemoveThingDelayed)
             {
@@ -130,7 +161,7 @@ static void P_RunThinkers (void)
 #if defined FZ_STATIC_ASAN
                 if (P_IsStatic(thing))
                 {
-                    s = next;
+                    s = run_next;
                     continue; // calloc'ed in P_NewMobj, left to leak
                 }
 #endif
@@ -144,12 +175,15 @@ static void P_RunThinkers (void)
         }
         else
         {
+            run_cur = th;
             if (function)
                 think_functions[function](th);
-            prev = th;
+            run_prev = run_cur; // the full mobj, if it was promoted
         }
-        s = next;
+        s = run_next;
     }
+    run_prev = run_cur = NULL;
+    run_next = 0;
 }
 #else
 // killough 8/29/98: we maintain several separate threads, each containing
@@ -341,6 +375,9 @@ void P_Ticker (void)
   P_RunThinkers();
   P_UpdateSpecials();
   P_MapEnd();
+#if defined FLIPPER_DOOM
+  P_FreePromoted(); // the compact mobjs promoted this tic
+#endif
   _g_leveltime++;                       // for par times
 }
 

@@ -40,6 +40,7 @@
 #include "fz_pager.h"
 #include "globdata.h"
 #include "p_inter.h"
+#include "p_tick.h"
 #include "fz_platform.h"
 
 
@@ -318,6 +319,22 @@ void fz_present(const uint8_t* screen, int8_t palette)
 		extern player_t _g_player;
 		_g_player.playerstate = PST_REBORN; // as if use was pressed
 	}
+	// FZ_KILL=frame:type: every shootable mobj of that type is killed (asleep or not)
+	if (getenv("FZ_KILL") && frames == (uint32_t)atoi(getenv("FZ_KILL")))
+	{
+		extern player_t _g_player;
+		const char* colon = strchr(getenv("FZ_KILL"), ':');
+		const int type = atoi(colon + 1);
+		const int most = strchr(colon + 1, ':') ? atoi(strchr(colon + 1, ':') + 1) : 1000; // frame:type:count
+		int n = 0;
+		for (thinker_t __far* th = P_NextThinker(NULL); th; th = P_NextThinker(th))
+		{
+			mobj_t __far* mo = (mobj_t __far*)th;
+			if ((P_IsThink(th, P_MobjThinker) || P_IsThink(th, P_MobjBrainlessThinker)) && mo->type == type && (mo->flags & MF_SHOOTABLE) && n < most)
+				P_DamageMobj(mo, NULL, _g_player.mo, 10000), n++;
+		}
+		printf("FZ_KILL: %d of type %d at frame %u%c", n, type, frames, 10);
+	}
 	if (getenv("FZ_EXIT_AT") && frames == (uint32_t)atoi(getenv("FZ_EXIT_AT")))
 	{
 		void G_ExitLevel(void);
@@ -475,6 +492,13 @@ void I_Quit(void)
 	for (int t = 0; t < 512; t++) if (fz_sight_by[t / 256][t % 256]) printf("sight %s type %d: %u%c", t / 256 ? "->player" : "->other", t % 256, fz_sight_by[t / 256][t % 256], 10);
 	printf("reads: game %u, sight %u, render %u" "%c", sd_reads_for[0], sd_reads_for[1], sd_reads_for[2], 10);
 #endif
+	{
+		extern uint16_t _g_promotions;
+		uint32_t heights = 0; // every sector's floor and ceiling, to see that something moved
+		for (int16_t i = 0; i < _g_numsectors; i++)
+			heights = heights * 31 + (uint32_t)_g_sectors[i].floorheight * 7 + (uint32_t)_g_sectors[i].ceilingheight;
+		printf("kills %d of %d, monsters woken %u, sector heights %08x\n", _g_player.killcount, (int)_g_totalkills, _g_promotions, heights);
+	}
 	printf("frames by misses:");
 	for (int i = 0; i <= PG_HIST; i++)
 		if (pg_frames_with[i])

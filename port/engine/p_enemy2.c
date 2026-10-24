@@ -194,6 +194,41 @@ static boolean P_LookForTargets(mobj_t __far* actor, boolean allaround)
 void A_Look(mobj_t __far* actor)
 {
     mobj_t __far* targ = Z_ShortToPointer(SS_SECTOR(MOBJ_SS(actor))->soundtarget);
+#if defined FLIPPER_DOOM
+    // flipper-doom: a monster asleep (MF_COMPACT, p_mobj.h) has no threshold
+    // or pursuecount to clear (they are 0) and keeps its target in a flag;
+    // it gets its full mobj_t when it goes after the player
+    const boolean compact = (actor->flags & MF_COMPACT) != 0;
+    if (!compact)
+    {
+        actor->threshold = 0; // any shot will wake up
+        actor->pursuecount = 0;
+    }
+
+    boolean seen = false;
+
+    if (targ && (targ->flags & MF_SHOOTABLE) )
+    {
+        if (compact)
+            actor->flags |= MF_TARGETPLAYER; // the sound's target is the player
+        else
+            MOBJ_SET_TARGET(actor, targ);
+
+        seen = !(actor->flags & MF_AMBUSH) || P_CheckSight (actor, targ);
+    }
+
+    if (!seen)
+    {
+        // P_LookForPlayers, on the full mobj_t
+        if (_g_player.health <= 0 || !P_IsVisible(actor, _g_player.mo, false))
+            return;
+        actor = P_Wake(actor);
+        MOBJ_SET_TARGET(actor, _g_player.mo);
+        actor->threshold = 60;
+    }
+    else
+        actor = P_Wake(actor);
+#else
     actor->threshold = 0; // any shot will wake up
     actor->pursuecount = 0;
 
@@ -215,6 +250,7 @@ void A_Look(mobj_t __far* actor)
 
     if ( (!seen) && (!P_LookForPlayers (actor, false)))
         return;
+#endif
 
 
 
