@@ -108,7 +108,35 @@ static int16_t* lastopening;
 #else
 #error unsupported VIEWWINDOWWIDTH value
 #endif
+#if defined FLIPPER_DOOM
+// flipper-doom: viewangletox, 320 bytes instead of 2039 (after DMC100-Doom,
+// port/math/trig.c): it falls by 0 or 1 from one angle to the next, so a
+// bit per angle says where it falls, and a count per 32 bits how far it
+// has before them
+static const uint32_t viewangletoxSteps[64] =
+{
+	0x00801000, 0x04004004, 0x80040040, 0x02001000, 0x00080040, 0x20008002,
+	0x02000800, 0x00800100, 0x00200040, 0x00200020, 0x00200020, 0x00800040,
+	0x02000100, 0x10000800, 0x00004000, 0x00080001, 0x01000040, 0x80000800,
+	0x00040000, 0x04000040, 0x00004000, 0x00400004, 0x00000800, 0x00100001,
+	0x40000200, 0x00100000, 0x40000200, 0x00100000, 0x80000400, 0x00200000,
+	0x00000800, 0x00400001, 0x00001000, 0x00800002, 0x00002000, 0x01000004,
+	0x00004000, 0x01000008, 0x00004000, 0x01000008, 0x00001000, 0x00400002,
+	0x40000400, 0x00040000, 0x04000040, 0x00002000, 0x00100002, 0x02000040,
+	0x40001000, 0x00010000, 0x00080002, 0x00200010, 0x00800040, 0x00800080,
+	0x00800080, 0x00200040, 0x00080010, 0x20008002, 0x02000800, 0x00080040,
+	0x04002001, 0x40040040, 0x00200400, 0x00001001,
+};
+static const uint8_t viewangletoxCount[64] =
+{
+	0, 2, 5, 8, 10, 12, 15, 17, 19, 21, 23, 25, 27, 29, 31, 32,
+	34, 36, 38, 39, 41, 42, 44, 45, 47, 49, 50, 52, 53, 55, 56, 57,
+	59, 60, 62, 63, 65, 66, 68, 69, 71, 72, 74, 76, 77, 79, 80, 82,
+	84, 86, 87, 89, 91, 93, 95, 97, 99, 101, 104, 106, 108, 111, 114, 116,
+};
+#else
 static const uint8_t viewangletoxTable[4096 - 1023 - VIEWANGLETOXMAX];
+#endif
 
 
 static uint8_t viewangletox(int16_t va)
@@ -125,7 +153,18 @@ static uint8_t viewangletox(int16_t va)
 	else if (3073 <= va)		//            3073 <= va < 4096
 		return 0;
 	else						// VIEWANGLETOXMAX <= va < 3073
+	{
+#if defined FLIPPER_DOOM
+		const uint16_t k = va - VIEWANGLETOXMAX;
+		uint32_t w = viewangletoxSteps[k >> 5] & ((2u << (k & 31)) - 1);
+		w = w - ((w >> 1) & 0x55555555u); // the bits set
+		w = (w & 0x33333333u) + ((w >> 2) & 0x33333333u);
+		w = (w + (w >> 4)) & 0x0f0f0f0fu;
+		return 119 - viewangletoxCount[k >> 5] - ((w * 0x01010101u) >> 24);
+#else
 		return viewangletoxTable[va - VIEWANGLETOXMAX];
+#endif
+	}
 }
 
 
@@ -3343,6 +3382,7 @@ void R_RenderPlayerView (player_t* player)
 }
 
 
+#if !defined FLIPPER_DOOM
 static const uint8_t viewangletoxTable[4096 - 1023 - VIEWANGLETOXMAX] =
 {
 #if VIEWWINDOWWIDTH == 240
@@ -3919,6 +3959,7 @@ static const uint8_t viewangletoxTable[4096 - 1023 - VIEWANGLETOXMAX] =
 #error unsupported VIEWWINDOWWIDTH value
 #endif
 };
+#endif
 
 
 #if !defined FLIPPER_DOOM
