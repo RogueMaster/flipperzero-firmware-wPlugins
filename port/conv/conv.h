@@ -1,0 +1,98 @@
+// Copyright (C) 2026 HedgDifuse
+// SPDX-License-Identifier: GPL-2.0-or-later
+// flipper-doom: the converter's insides (fzconv.h), shared by its files.
+
+#ifndef CONV_H
+#define CONV_H
+
+#include <stddef.h>
+#include <stdint.h>
+#include <string.h>
+
+#include "fzconv.h"
+
+// a lump of the IWAD
+typedef struct
+{
+	char name[8]; // upper case, zero padded
+	uint32_t pos, size;
+} conv_in_t;
+
+// what becomes of an output lump
+enum
+{
+	K_COPY,      // as it is
+	K_TEXTURE1,  // the fields Doom8088 keeps
+	K_PNAMES,    // upper case names
+	K_DPSOUND,   // PC speaker sound: its notes as timer divisors
+	K_SPRITE,    // every 2nd column, the same columns once
+	K_WALL,      // every 4th column, the same columns once
+	K_PICTURE,   // the same columns once
+	K_MAP,       // a map's lump, as it is so far
+	K_FULLSCREEN // TITLEPIC, HELP2, WIMAP0: at the view's size later
+};
+
+// an output lump: its name from one IWAD lump, its data from another (the
+// player's sprites are the zombieman's)
+typedef struct
+{
+	uint16_t name_src, data_src;
+	uint8_t kind;
+} conv_out_t;
+
+typedef struct
+{
+	const fzconv_io_t* io;
+	char* error;
+	uint16_t error_size;
+
+	conv_in_t* in;
+	uint16_t in_count;
+	conv_out_t* out;
+	uint16_t out_count;
+
+	uint32_t write_pos; // the next lump's place in the output
+	uint8_t* dir;       // the output directory, 16 bytes a lump
+	uint16_t dir_count;
+
+	struct conv_map* map; // conv_map.c: the map being converted
+} conv_t;
+
+// all return false on an error, which conv_fail has written
+bool conv_fail(conv_t* c, const char* what, const char* name);
+bool conv_read(conv_t* c, uint32_t pos, void* buf, uint32_t len);
+uint8_t* conv_load(conv_t* c, uint16_t lump); // malloc'ed, NULL on an error
+int16_t conv_find(const conv_t* c, const char* name); // first lump with it, -1
+bool conv_emit(conv_t* c, uint16_t name_src, const void* data, uint32_t size);
+
+// conv_gfx.c
+bool conv_gfx_lump(conv_t* c, const conv_out_t* o);
+
+// conv_map.c
+bool conv_map_lump(conv_t* c, const conv_out_t* o);
+void conv_map_free(conv_t* c);
+
+static inline size_t name_len(const char* name)
+{
+	size_t n = 0;
+	while (n < 8 && name[n])
+		n++;
+	return n;
+}
+
+static inline uint16_t rd16(const uint8_t* p) { return p[0] | p[1] << 8; }
+static inline uint32_t rd32(const uint8_t* p) { return p[0] | p[1] << 8 | p[2] << 16 | (uint32_t)p[3] << 24; }
+static inline void wr16(uint8_t* p, uint16_t v) { p[0] = v; p[1] = v >> 8; }
+static inline void wr32(uint8_t* p, uint32_t v) { p[0] = v; p[1] = v >> 8; p[2] = v >> 16; p[3] = v >> 24; }
+
+static inline bool name_is(const char* name, const char* s)
+{
+	return strncmp(name, s, 8) == 0 && (strlen(s) >= 8 || name[strlen(s)] == 0);
+}
+
+static inline bool name_starts(const char* name, const char* prefix)
+{
+	return strncmp(name, prefix, strlen(prefix)) == 0;
+}
+
+#endif
