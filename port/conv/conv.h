@@ -53,7 +53,7 @@ typedef struct
 
 	uint32_t write_pos; // the next lump's place in the output
 	uint8_t* dir;       // the output directory, 16 bytes a lump
-	uint16_t dir_count;
+	uint16_t dir_count, dir_max;
 
 	struct conv_map* map; // conv_map.c: the map being converted
 } conv_t;
@@ -71,6 +71,26 @@ bool conv_gfx_lump(conv_t* c, const conv_out_t* o);
 // conv_map.c
 bool conv_map_lump(conv_t* c, const conv_out_t* o);
 void conv_map_free(conv_t* c);
+bool conv_map_extra(conv_t* c, uint16_t marker); // E1MxSEC, SGT and NOD of a map
+
+// conv_fz.c: the Flipper's lumps after jWadUtil's (fztex.py)
+bool conv_fz_fullscreen(conv_t* c, const conv_out_t* o);
+bool conv_fz_lumps(conv_t* c);
+
+// conv_core.c, for the lumps the IWAD has no name for
+int16_t conv_out_find(const conv_t* c, const char* name); // in the output list
+bool conv_emit_named(conv_t* c, const char* name, const void* data, uint32_t size, bool size_zero);
+bool conv_write_at(conv_t* c, uint32_t pos, const void* data, uint32_t len);
+
+// conv_math.c
+double conv_log(double x);
+double conv_exp(double x);
+double conv_pow(double x, double y);
+double conv_sqrt(double x);
+double conv_sin(double x);
+double conv_cos(double x);
+double conv_tan(double x);
+double conv_tanh(double x);
 
 static inline size_t name_len(const char* name)
 {

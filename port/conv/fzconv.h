@@ -31,7 +31,8 @@ typedef struct
 } fzconv_io_t;
 
 // The stages, for a partial run on a PC (FZCONV_ALL on the Flipper)
-#define FZCONV_JWAD 1 // jWadUtil's part, without the maps
+#define FZCONV_JWAD 1 // jWadUtil's part
+#define FZCONV_FZ   2 // the Flipper's lumps after it (fztex.py)
 #define FZCONV_ALL  0xff
 
 // true when done; else error holds why (a sentence, ASCII)

@@ -57,28 +57,50 @@ int16_t conv_find(const conv_t* c, const char* name)
 	return -1;
 }
 
-// a lump of the output, at the next 4-byte boundary
-bool conv_emit(conv_t* c, uint16_t name_src, const void* data, uint32_t size)
+bool conv_write_at(conv_t* c, uint32_t pos, const void* data, uint32_t len)
+{
+	if (len && !c->io->write(c->io->ctx, pos, data, len))
+		return conv_fail(c, "FZDOOM.WAD cannot be written", NULL);
+	return true;
+}
+
+// a lump of the output, at the next 4-byte boundary; size_zero: listed with
+// size 0, as FZTX and FZSP are (the engine reads their size in them)
+bool conv_emit_named(conv_t* c, const char* name, const void* data, uint32_t size, bool size_zero)
 {
 	static const uint8_t zero[3];
 	if (c->write_pos & 3)
 	{
 		const uint32_t pad = 4 - (c->write_pos & 3);
-		if (!c->io->write(c->io->ctx, c->write_pos, zero, pad))
-			return conv_fail(c, "FZDOOM.WAD cannot be written", NULL);
+		if (!conv_write_at(c, c->write_pos, zero, pad))
+			return false;
 		c->write_pos += pad;
 	}
-	if (size && !c->io->write(c->io->ctx, c->write_pos, data, size))
-		return conv_fail(c, "FZDOOM.WAD cannot be written", NULL);
-	// the engine's directory entry: position, 16-bit size (0 for the few
-	// bigger lumps, which carry their size), filler, name
+	if (data && !conv_write_at(c, c->write_pos, data, size))
+		return false;
+	if (c->dir_count == c->dir_max)
+		return conv_fail(c, "too many lumps", NULL);
 	uint8_t* e = c->dir + 16 * c->dir_count++;
 	wr32(e, c->write_pos);
-	wr16(e + 4, size < 65536 ? size : 0);
+	wr16(e + 4, size_zero || size >= 65536 ? 0 : size);
 	wr16(e + 6, 0);
-	memcpy(e + 8, c->in[name_src].name, 8);
+	memcpy(e + 8, name, 8);
 	c->write_pos += size;
 	return true;
+}
+
+int16_t conv_out_find(const conv_t* c, const char* name)
+{
+	for (uint16_t i = 0; i < c->out_count; i++)
+		if (name_is(c->in[c->out[i].name_src].name, name))
+			return i;
+	return -1;
+}
+
+// a lump of the output, at the next 4-byte boundary
+bool conv_emit(conv_t* c, uint16_t name_src, const void* data, uint32_t size)
+{
+	return conv_emit_named(c, c->in[name_src].name, data, size, false);
 }
 
 static bool read_directory(conv_t* c)
@@ -238,10 +260,9 @@ static bool build_list(conv_t* c)
 		if (name_starts(c->in[c->out[k].name_src].name, "DP"))
 			c->out[k].kind = K_DPSOUND;
 
-	// jWadUtil's own pictures: STBAR is not drawn on the Flipper; the
+	// jWadUtil's own pictures: STBAR stays the IWAD's (the Flipper does not
+	// draw it; kept, the sprites keep jWadUtil's lump numbers); the
 	// full-screen ones come from the IWAD's at the view's size
-	if ((i = out_find(c, "STBAR")) >= 0)
-		out_remove(c, i);
 	static const char* const full[] = {"TITLEPIC", "HELP2", "WIMAP0"};
 	for (uint8_t k = 0; k < 3; k++)
 	{
@@ -264,7 +285,8 @@ bool fzconv_run(const fzconv_io_t* io, uint8_t stages, char* error, uint16_t err
 {
 	conv_t c = {.io = io, .error = error, .error_size = error_size};
 	bool ok = read_directory(&c) && build_list(&c);
-	if (ok && !(c.dir = malloc(16 * (c.out_count + 64))))
+	c.dir_max = ok ? c.out_count + 256 : 0; // and the Flipper's lumps (about 100)
+	if (ok && !(c.dir = malloc(16 * c.dir_max)))
 		ok = conv_fail(&c, "no memory for the directory", NULL);
 	c.write_pos = 12;
 
@@ -273,7 +295,9 @@ bool fzconv_run(const fzconv_io_t* io, uint8_t stages, char* error, uint16_t err
 		const conv_out_t* o = &c.out[k];
 		if (o->kind == K_MAP)
 			ok = conv_map_lump(&c, o);
-		else if (o->kind == K_COPY || o->kind == K_FULLSCREEN)
+		else if (o->kind == K_FULLSCREEN)
+			ok = conv_fz_fullscreen(&c, o);
+		else if (o->kind == K_COPY)
 		{
 			uint8_t* data = conv_load(&c, o->data_src);
 			ok = data && conv_emit(&c, o->name_src, data, c.in[o->data_src].size);
@@ -284,7 +308,8 @@ bool fzconv_run(const fzconv_io_t* io, uint8_t stages, char* error, uint16_t err
 		if (io->progress)
 			io->progress(io->ctx, (uint32_t)k * 100 / c.out_count);
 	}
-	(void)stages;
+	if (ok && (stages & FZCONV_FZ))
+		ok = conv_fz_lumps(&c);
 
 	if (ok)
 	{

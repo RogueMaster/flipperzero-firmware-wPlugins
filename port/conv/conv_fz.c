@@ -1,0 +1,620 @@
+// Copyright (C) 2026 HedgDifuse
+// SPDX-License-Identifier: GPL-2.0-or-later
+/*
+ * flipper-doom: the converter's Flipper lumps, as tools/fztex.py, fzspr.py,
+ * fzsec.py and loudness.py make them from jWadUtil's WAD (see there for the
+ * formats): FZTX (the walls composed, 4 bits a texel), FZSPR (the sprite
+ * frame table), FZSP (the sprites at half size), E1MxSEC/SGT/NOD (conv_map.c),
+ * the digitized sounds made loud for the piezo, and the full-screen pictures
+ * at the view's size. jWadUtil's patches are not made again: a wall's column
+ * x is the IWAD's column x - x % 4, a sprite's x - x % 2.
+ */
+
+#include <stdlib.h>
+
+#include "conv.h"
+
+#define FZTX_STEP 4
+#define GRAY_FIRST 80 // the palette's gray ramp, 80..111
+#define GRAY_LAST  111
+#define FZ_W 120
+#define FZ_H 64
+
+// --- the 16 grays (fztex.py gray_codes)
+
+typedef struct
+{
+	uint8_t grays[16];    // palette index of each code, light to dark
+	uint8_t nearest[256]; // each palette index's code
+} gray_codes_t;
+
+static double tone(double l)
+{
+	l = (l - 0.02) / (0.75 - 0.02);
+	l = l < 0.0 ? 0.0 : l > 1.0 ? 1.0 : l;
+	return conv_pow(l, 0.55);
+}
+
+static double fabs_(double x) { return x < 0 ? -x : x; }
+
+static bool gray_codes(conv_t* c, gray_codes_t* g)
+{
+	const int16_t pal = conv_find(c, "PLAYPAL");
+	uint8_t p[768];
+	if (pal < 0)
+		return conv_fail(c, "PLAYPAL is missing", NULL);
+	if (!conv_read(c, c->in[pal].pos, p, 768))
+		return false;
+	double lum[256];
+	for (uint16_t i = 0; i < 256; i++)
+		lum[i] = tone((0.299 * p[3 * i] + 0.587 * p[3 * i + 1] + 0.114 * p[3 * i + 2]) / 255);
+	// the candidates, black and the ramp, light first (a stable sort)
+	uint8_t cand[1 + GRAY_LAST - GRAY_FIRST + 1];
+	uint8_t n = 0;
+	cand[n++] = 0;
+	for (uint16_t i = GRAY_FIRST; i <= GRAY_LAST; i++)
+		cand[n++] = i;
+	for (uint8_t i = 1; i < n; i++)
+		for (uint8_t j = i; j > 0 && lum[cand[j - 1]] < lum[cand[j]]; j--)
+		{
+			const uint8_t t = cand[j];
+			cand[j] = cand[j - 1], cand[j - 1] = t;
+		}
+	bool taken[256] = {false};
+	for (uint8_t k = 0; k < 16; k++)
+	{
+		const double want = 1 - k / 15.0;
+		int16_t best = -1;
+		for (uint8_t i = 0; i < n; i++)
+			if (!taken[cand[i]] && (best < 0 || fabs_(lum[cand[i]] - want) < fabs_(lum[best] - want)))
+				best = cand[i];
+		g->grays[k] = best;
+		taken[best] = true;
+	}
+	for (uint8_t i = 1; i < 16; i++) // light first, stable
+		for (uint8_t j = i; j > 0 && lum[g->grays[j - 1]] < lum[g->grays[j]]; j--)
+		{
+			const uint8_t t = g->grays[j];
+			g->grays[j] = g->grays[j - 1], g->grays[j - 1] = t;
+		}
+	for (uint16_t i = 0; i < 256; i++)
+	{
+		uint8_t best = 0;
+		for (uint8_t k = 1; k < 16; k++)
+			if (fabs_(lum[g->grays[k]] - lum[i]) < fabs_(lum[g->grays[best]] - lum[i]))
+				best = k;
+		g->nearest[i] = best;
+	}
+	return true;
+}
+
+// the column of a patch's data that jWadUtil's column x shows
+static uint32_t patch_column(const uint8_t* patch, uint16_t x, uint8_t step)
+{
+	return rd32(patch + 8 + 4 * (x - x % step));
+}
+
+// --- FZTX
+
+static bool fztx(conv_t* c, const gray_codes_t* g)
+{
+	const int16_t t = conv_find(c, "TEXTURE1"), pn = conv_find(c, "PNAMES");
+	uint8_t* tex = t < 0 ? NULL : conv_load(c, t);
+	uint8_t* names = tex && pn >= 0 ? conv_load(c, pn) : NULL;
+	if (!names)
+		return free(tex), (t < 0 || pn < 0) ? conv_fail(c, "TEXTURE1 or PNAMES is missing", NULL) : false;
+	const uint32_t numtex = rd32(tex), npatches = rd32(names);
+	// the columns each texture has: its width rounded down to a power of 2, every 4th
+	uint32_t total = 28 + 4 * numtex;
+	for (uint32_t i = 0; i < numtex; i++)
+	{
+		const uint16_t width = rd16(tex + rd32(tex + 4 + 4 * i) + 12);
+		uint16_t w = 1;
+		while (w * 2 <= width)
+			w *= 2;
+		total += 16 * ((w + FZTX_STEP - 1) / FZTX_STEP);
+	}
+	const uint32_t start = (c->write_pos + 3) & ~3u;
+	bool ok = conv_emit_named(c, "FZTX\0\0\0\0", NULL, total, true);
+	uint8_t head[28];
+	memcpy(head, "FZTX", 4);
+	wr16(head + 4, numtex);
+	wr16(head + 6, FZTX_STEP);
+	wr32(head + 8, total);
+	memcpy(head + 12, g->grays, 16);
+	ok = ok && conv_write_at(c, start, head, 28);
+
+	uint32_t at = 28 + 4 * numtex;
+	for (uint32_t i = 0; ok && i < numtex; i++)
+	{
+		uint8_t o4[4];
+		wr32(o4, at);
+		if (!(ok = conv_write_at(c, start + 12 + 16 + 4 * i, o4, 4)))
+			break;
+		const uint8_t* m = tex + rd32(tex + 4 + 4 * i);
+		const uint16_t width = rd16(m + 12), height = rd16(m + 14), patches = rd16(m + 20);
+		uint16_t w = 1;
+		while (w * 2 <= width)
+			w *= 2;
+		uint8_t* colbuf = malloc(height + 1);
+		uint8_t out[16];
+		if (!colbuf)
+		{
+			ok = conv_fail(c, "no memory for a texture", NULL);
+			break;
+		}
+		// each patch once per texture, not once per column
+		uint8_t** pdata = calloc(patches, sizeof(uint8_t*));
+		uint32_t* psize = calloc(patches, sizeof(uint32_t));
+		if (!pdata || !psize)
+			ok = conv_fail(c, "no memory for a texture", NULL);
+		for (uint16_t k = 0; ok && k < patches; k++)
+		{
+			const uint16_t pi = rd16(m + 22 + 10 * k + 4);
+			if (pi >= npatches)
+			{
+				ok = conv_fail(c, "a texture with a missing patch", NULL);
+				break;
+			}
+			char pname[8];
+			for (uint8_t q = 0; q < 8; q++)
+			{
+				char ch = names[4 + 8 * pi + q];
+				pname[q] = ch >= 'a' && ch <= 'z' ? ch - ('a' - 'A') : ch;
+			}
+			for (uint8_t q = 0; q < 8; q++) // a zero ends the name
+				if (!pname[q])
+					memset(pname + q, 0, 8 - q);
+			const int16_t o = conv_out_find(c, pname);
+			if (o < 0)
+			{
+				ok = conv_fail(c, "a patch is missing:", pname);
+				break;
+			}
+			psize[k] = c->in[c->out[o].data_src].size;
+			ok = (pdata[k] = conv_load(c, c->out[o].data_src)) != NULL;
+		}
+		for (uint16_t x = 0; ok && x < w; x += FZTX_STEP)
+		{
+			memset(colbuf, 0, height);
+			for (uint16_t k = 0; k < patches; k++)
+			{
+				const int16_t originx = rd16(m + 22 + 10 * k), originy = rd16(m + 22 + 10 * k + 2);
+				const uint8_t* p = pdata[k];
+				const int16_t pw = rd16(p), px = x - originx;
+				if (px < 0 || px >= pw)
+					continue;
+				uint32_t q = patch_column(p, px, 4);
+				while (q < psize[k] && p[q] != 0xff)
+				{
+					const uint8_t top = p[q], length = p[q + 1];
+					for (uint16_t r = 0; r < length && q + 3 + r < psize[k]; r++)
+					{
+						const int32_t y = originy + top + r;
+						if (y >= 0 && y < height)
+							colbuf[y] = p[q + 3 + r];
+					}
+					q += length + 4;
+				}
+			}
+			// every 2nd row of 128 (the texture repeated), the mean of 2 of those
+			uint8_t codes[64];
+			for (uint8_t r = 0; r < 64; r++)
+				codes[r] = g->nearest[colbuf[(2 * r) % height]];
+			for (uint8_t r = 0; r < 32; r++)
+			{
+				const uint8_t a = (codes[2 * r] + codes[2 * r + 1] + 1) / 2;
+				if (r & 1)
+					out[r / 2] |= a << 4;
+				else
+					out[r / 2] = a;
+			}
+			ok = conv_write_at(c, start + at, out, 16);
+			at += 16;
+		}
+		for (uint16_t k = 0; pdata && k < patches; k++)
+			free(pdata[k]);
+		free(pdata), free(psize), free(colbuf);
+	}
+	free(tex), free(names);
+	return ok;
+}
+
+// --- FZSPR (fzspr.py: R_InitSprites' frame table)
+
+// the engine's sprnames (engine/info.c), in its order
+static const char sprnames[] =
+	"TROOSHTGPUNGPISGPISFSHTFCHGGCHGFMISGMISFSAWGBLUDPUFFBAL1MISLTFOGPLAYPOSSSPOSSARGBAL7BOSSARM1"
+	"ARM2BAR1BEXPBON1BON2BKEYRKEYYKEYSTIMMEDISOULPINSSUITPMAPPVISCLIPAMMOROCKBROKSHELSBOXBPAKMGUN"
+	"CSAWLAUNSHOTCOLUPOL5CANDCBRAELECTRED";
+#define NUMSPRNAMES ((sizeof(sprnames) - 1) / 4)
+
+typedef struct
+{
+	int16_t lump[8];
+	uint8_t flip, rotate; // rotate: 0 none yet, 1 no, 2 yes
+} frame_t;
+
+static void install(frame_t* f, int16_t lump, uint8_t rotation, bool flipped)
+{
+	if (rotation == 0) // the lump is used for all rotations
+	{
+		f->flip = 0;
+		for (uint8_t r = 0; r < 8; r++)
+			if (f->lump[r] == -1)
+			{
+				f->lump[r] = lump;
+				if (flipped)
+					f->flip |= 1 << r;
+				f->rotate = 1;
+			}
+		return;
+	}
+	rotation--;
+	if (f->lump[rotation] == -1)
+	{
+		f->lump[rotation] = lump;
+		if (flipped)
+			f->flip |= 1 << rotation;
+		else
+			f->flip &= ~(1 << rotation);
+		f->rotate = 2;
+	}
+}
+
+static bool fzspr(conv_t* c)
+{
+	const int16_t first = conv_out_find(c, "S_START") + 1, last = conv_out_find(c, "S_END") - 1;
+	if (first <= 0 || last < first)
+		return conv_fail(c, "S_START or S_END is missing", NULL);
+	frame_t* frames = malloc(29 * sizeof(frame_t) * NUMSPRNAMES);
+	uint16_t* firsts = malloc(2 * (NUMSPRNAMES + 1));
+	if (!frames || !firsts)
+		return free(frames), free(firsts), conv_fail(c, "no memory for FZSPR", NULL);
+	uint16_t total = 0;
+	bool ok = true;
+	for (uint16_t s = 0; ok && s < NUMSPRNAMES; s++)
+	{
+		frame_t* f = frames + total;
+		for (uint8_t k = 0; k < 29; k++)
+		{
+			memset(f[k].lump, 0xff, sizeof(f[k].lump));
+			f[k].flip = f[k].rotate = 0;
+		}
+		int16_t maxframe = -1;
+		// the engine walks a hash chain that has the later lumps first
+		for (int16_t l = last; l >= first; l--)
+		{
+			const char* n = c->in[c->out[l].name_src].name;
+			if (memcmp(n, sprnames + 4 * s, 4))
+				continue;
+			const int16_t fr = n[4] - 'A';
+			if (fr < 0 || fr >= 29)
+			{
+				ok = conv_fail(c, "a sprite frame out of range:", n);
+				break;
+			}
+			install(&f[fr], l, n[5] - '0', false);
+			maxframe = fr > maxframe ? fr : maxframe;
+			if (n[6])
+			{
+				const int16_t fr2 = n[6] - 'A';
+				if (fr2 < 0 || fr2 >= 29)
+				{
+					ok = conv_fail(c, "a sprite frame out of range:", n);
+					break;
+				}
+				install(&f[fr2], l, n[7] - '0', true);
+				maxframe = fr2 > maxframe ? fr2 : maxframe;
+			}
+		}
+		for (int16_t k = 0; ok && k <= maxframe; k++)
+		{
+			bool missing = false;
+			for (uint8_t r = 0; r < 8; r++)
+				missing |= f[k].lump[r] == -1;
+			if (!f[k].rotate || (f[k].rotate == 2 && missing))
+				ok = conv_fail(c, "a sprite frame without patches:", sprnames + 4 * s);
+		}
+		firsts[s] = total;
+		total += maxframe + 1;
+	}
+	firsts[NUMSPRNAMES] = total;
+	const uint32_t size = 6 + 2 * (NUMSPRNAMES + 1) + 18 * total;
+	uint8_t* out = ok ? malloc(size) : NULL;
+	if (ok && !out)
+		ok = conv_fail(c, "no memory for FZSPR", NULL);
+	if (ok)
+	{
+		memcpy(out, "FZSP", 4);
+		wr16(out + 4, NUMSPRNAMES);
+		for (uint16_t s = 0; s <= NUMSPRNAMES; s++)
+			wr16(out + 6 + 2 * s, firsts[s]);
+		uint8_t* o = out + 6 + 2 * (NUMSPRNAMES + 1);
+		for (uint16_t k = 0; k < total; k++, o += 18)
+		{
+			for (uint8_t r = 0; r < 8; r++)
+				wr16(o + 2 * r, frames[k].lump[r]);
+			o[16] = frames[k].flip;
+			o[17] = frames[k].rotate == 2;
+		}
+		ok = conv_emit_named(c, "FZSPR\0\0\0", out, size, false);
+	}
+	free(out), free(frames), free(firsts);
+	return ok;
+}
+
+// --- FZSP (fztex.py fzsp: the sprites at half the columns and rows)
+
+// a record: header, column offsets, columns; NULL out only measures it
+static uint32_t sprite_record(const uint8_t* p, uint32_t psize, const gray_codes_t* g, uint8_t* out, uint16_t* longest)
+{
+	const int16_t width = rd16(p);
+	const uint16_t half = (width + 1) / 2;
+	uint32_t at = 8 + 2 * half;
+	if (out)
+		memcpy(out, p, 8);
+	for (uint16_t col = 0; col < half; col++)
+	{
+		if (out)
+			wr16(out + 8 + 2 * col, at);
+		const uint32_t start = at;
+		uint32_t q = patch_column(p, 2 * col, 2);
+		while (q < psize && p[q] != 0xff)
+		{
+			const uint8_t top = p[q], length = p[q + 1];
+			if (out)
+				out[at] = top, out[at + 1] = length;
+			at += 2;
+			uint8_t pending = 0;
+			uint16_t means = 0;
+			for (uint16_t r = 0; r < length; r += 2)
+			{
+				const uint8_t a = g->nearest[p[q + 3 + r]];
+				const uint8_t mean = r + 1 < length ? (a + g->nearest[p[q + 4 + r]] + 1) / 2 : a;
+				if (means++ & 1)
+				{
+					if (out)
+						out[at] = pending | mean << 4;
+					at++;
+				}
+				else
+					pending = mean;
+			}
+			if (means & 1) // the odd one with a 0 after it
+			{
+				if (out)
+					out[at] = pending;
+				at++;
+			}
+			q += length + 4;
+		}
+		if (out)
+			out[at] = 0xff;
+		at++;
+		if (at - start > *longest)
+			*longest = at - start;
+	}
+	return at;
+}
+
+static bool fzsp(conv_t* c, const gray_codes_t* g)
+{
+	const int16_t first = conv_out_find(c, "S_START") + 1, end = conv_out_find(c, "S_END");
+	if (first <= 0 || end < first)
+		return conv_fail(c, "S_START or S_END is missing", NULL);
+	const uint16_t count = end - first;
+	// the records' sizes first, for the table
+	uint32_t total = 8 + 4 * count;
+	uint16_t longest = 0;
+	bool ok = true;
+	for (uint16_t i = 0; ok && i < count; i++)
+	{
+		const conv_in_t* l = &c->in[c->out[first + i].data_src];
+		uint8_t* p = conv_load(c, c->out[first + i].data_src);
+		if (!(ok = p != NULL))
+			break;
+		total += sprite_record(p, l->size, g, NULL, &longest);
+		free(p);
+	}
+	const uint32_t start = (c->write_pos + 3) & ~3u;
+	ok = ok && conv_emit_named(c, "FZSP\0\0\0\0", NULL, total, true);
+	uint8_t head[8];
+	memcpy(head, "FZSP", 4);
+	wr16(head + 4, count);
+	wr16(head + 6, longest);
+	ok = ok && conv_write_at(c, start, head, 8);
+	uint32_t at = 8 + 4 * count;
+	for (uint16_t i = 0; ok && i < count; i++)
+	{
+		const conv_in_t* l = &c->in[c->out[first + i].data_src];
+		uint8_t* p = conv_load(c, c->out[first + i].data_src);
+		uint16_t dummy = 0;
+		const uint32_t size = p ? sprite_record(p, l->size, g, NULL, &dummy) : 0;
+		uint8_t* rec = p ? malloc(size) : NULL;
+		if (p && !rec)
+			ok = conv_fail(c, "no memory for a sprite", NULL);
+		else if (!p)
+			ok = false;
+		if (ok)
+		{
+			sprite_record(p, l->size, g, rec, &dummy);
+			uint8_t o4[4];
+			wr32(o4, at);
+			ok = conv_write_at(c, start + 8 + 4 * i, o4, 4) && conv_write_at(c, start + at, rec, size);
+			at += size;
+		}
+		free(rec), free(p);
+	}
+	return ok;
+}
+
+// --- the full-screen pictures: the IWAD's 320x200 patch at 120x64, the
+// nearest pixel
+
+bool conv_fz_fullscreen(conv_t* c, const conv_out_t* o)
+{
+	uint8_t* p = conv_load(c, o->data_src);
+	const uint32_t psize = c->in[o->data_src].size;
+	uint8_t* out = p ? malloc(FZ_W * FZ_H) : NULL;
+	uint8_t col[256];
+	if (!out)
+		return free(p), p ? conv_fail(c, "no memory for a picture", NULL) : false;
+	const int16_t width = rd16(p), height = rd16(p + 2);
+	bool ok = width > 0 && height > 0 && height <= 256 && 8u + 4u * width <= psize;
+	if (!ok)
+		conv_fail(c, "a damaged picture", c->in[o->name_src].name);
+	for (uint16_t x = 0; ok && x < FZ_W; x++)
+	{
+		memset(col, 0, sizeof(col));
+		uint32_t q = rd32(p + 8 + 4 * (x * width / FZ_W));
+		while (q < psize && p[q] != 0xff)
+		{
+			const uint8_t top = p[q], length = p[q + 1];
+			for (uint16_t r = 0; r < length && top + r < 256 && q + 3 + r < psize; r++)
+				col[top + r] = p[q + 3 + r];
+			q += length + 4;
+		}
+		for (uint16_t y = 0; y < FZ_H; y++)
+			out[y * FZ_W + x] = col[y * height / FZ_H];
+	}
+	if (ok)
+		ok = conv_emit(c, o->name_src, out, FZ_W * FZ_H);
+	free(p), free(out);
+	return ok;
+}
+
+// --- the digitized sounds (fztex.py digital_sounds, loudness.py)
+
+#define RATE_HP 280.0
+#define PRESENCE_HZ 1800.0
+#define PRESENCE_DB 5.0
+#define TARGET_RMS 0.45
+#define MAX_GAIN_DB 14.0
+#define ATTACK_S 0.005
+#define RELEASE_S 0.12
+#define DRIVE 1.6
+#define PI 3.14159265358979323846
+
+// a biquad, direct form II transposed (scipy's lfilter and sosfilt)
+typedef struct { double b0, b1, b2, a1, a2, z1, z2; } biquad_t;
+
+static double biquad(biquad_t* f, double x)
+{
+	const double y = f->b0 * x + f->z1;
+	f->z1 = f->b1 * x - f->a1 * y + f->z2;
+	f->z2 = f->b2 * x - f->a2 * y;
+	return y;
+}
+
+// loud(): high-pass, presence shelf, compressor, soft limiter
+static void loud(double* x, uint32_t n, double rate)
+{
+	if (!n)
+		return;
+	// signal.butter(2, 280, "highpass"): the bilinear transform, prewarped
+	const double k = conv_tan(PI * RATE_HP / rate), r2 = conv_sqrt(2.0);
+	const double norm = 1 / (1 + r2 * k + k * k);
+	biquad_t hp = {norm, -2 * norm, norm, 2 * (k * k - 1) * norm, (1 - r2 * k + k * k) * norm, 0, 0};
+	// _high_shelf: RBJ cookbook, S = 1
+	const double a = conv_pow(10, PRESENCE_DB / 40), w0 = 2 * PI * PRESENCE_HZ / rate;
+	const double cosw = conv_cos(w0), alpha = conv_sin(w0) / 2 * conv_sqrt(2.0), sa = conv_sqrt(a);
+	const double d0 = (a + 1) - (a - 1) * cosw + 2 * sa * alpha;
+	biquad_t shelf = {a * ((a + 1) + (a - 1) * cosw + 2 * sa * alpha) / d0, -2 * a * ((a - 1) + (a + 1) * cosw) / d0,
+	                  a * ((a + 1) + (a - 1) * cosw - 2 * sa * alpha) / d0, 2 * ((a - 1) - (a + 1) * cosw) / d0,
+	                  ((a + 1) - (a - 1) * cosw - 2 * sa * alpha) / d0, 0, 0};
+	const double up = conv_exp(-1 / (ATTACK_S * rate)), down = conv_exp(-1 / (RELEASE_S * rate));
+	const double peak_target = TARGET_RMS * 1.6, max_gain = conv_pow(10, MAX_GAIN_DB / 20), td = conv_tanh(DRIVE);
+	double e = 0;
+	for (uint32_t i = 0; i < n; i++)
+	{
+		double v = biquad(&shelf, biquad(&hp, x[i]));
+		const double av = v < 0 ? -v : v;
+		e = av > e ? up * e + (1 - up) * av : down * e + (1 - down) * av;
+		double gain = peak_target / (e > 1e-4 ? e : 1e-4);
+		if (gain > max_gain)
+			gain = max_gain;
+		x[i] = conv_tanh(v * gain * DRIVE) / td;
+	}
+}
+
+// numpy's round: half to even
+static int32_t round_even(double v)
+{
+	double f = (double)(int64_t)v;
+	if (v < 0 && f != v)
+		f -= 1; // floor
+	const double d = v - f;
+	if (d > 0.5 || (d == 0.5 && ((int64_t)f & 1)))
+		f += 1;
+	return (int32_t)f;
+}
+
+static bool digital_sound(conv_t* c, const char* dp)
+{
+	char ds[8];
+	memcpy(ds, dp, 8);
+	ds[0] = 'D', ds[1] = 'S';
+	const int16_t l = conv_find(c, ds);
+	if (l < 0 || c->in[l].size < 8)
+		return conv_emit_named(c, ds, NULL, 0, false);
+	uint8_t* pcm = conv_load(c, l);
+	if (!pcm)
+		return false;
+	uint32_t count = rd32(pcm + 4);
+	uint16_t rate = rd16(pcm + 2);
+	if (8 + count > c->in[l].size)
+		count = c->in[l].size - 8;
+	uint8_t* s = pcm + 8;
+	if (rate == 22050) // every second sample, averaged with the next
+	{
+		uint32_t n = 0;
+		for (uint32_t i = 0; i < count; i += 2)
+			s[n++] = (s[i] + s[i + 1 < count ? i + 1 : count - 1]) / 2;
+		count = n;
+		rate = 11025;
+		wr16(pcm + 2, rate);
+		wr32(pcm + 4, count);
+	}
+	double* x = malloc(sizeof(double) * (count ? count : 1));
+	if (!x)
+		return free(pcm), conv_fail(c, "no memory for", ds);
+	double peak = 0;
+	for (uint32_t i = 0; i < count; i++)
+	{
+		x[i] = (s[i] - 128) / 128.0;
+		const double av = x[i] < 0 ? -x[i] : x[i];
+		peak = av > peak ? av : peak;
+	}
+	for (uint32_t i = 0; i < count; i++)
+		x[i] /= peak ? peak : 1.0;
+	loud(x, count, rate);
+	for (uint32_t i = 0; i < count; i++)
+	{
+		const int32_t v = round_even(x[i] * 127 + 128);
+		s[i] = v < 0 ? 0 : v > 255 ? 255 : v;
+	}
+	free(x);
+	const bool ok = count + 8 < 65536 ? conv_emit_named(c, ds, pcm, 8 + count, false)
+	                                  : conv_fail(c, "a sound too long:", ds);
+	free(pcm);
+	return ok;
+}
+
+bool conv_fz_lumps(conv_t* c)
+{
+	gray_codes_t* g = malloc(sizeof(gray_codes_t));
+	if (!g)
+		return conv_fail(c, "no memory for the grays", NULL);
+	bool ok = gray_codes(c, g) && fztx(c, g) && fzspr(c) && fzsp(c, g);
+	free(g);
+	for (uint8_t m = 1; ok && m <= 9; m++)
+	{
+		const char name[8] = {'E', '1', 'M', '0' + m};
+		ok = conv_map_extra(c, conv_find(c, name));
+	}
+	for (uint16_t k = 0; ok && k < c->out_count; k++)
+		if (c->out[k].kind == K_DPSOUND)
+			ok = digital_sound(c, c->in[c->out[k].name_src].name);
+	return ok;
+}

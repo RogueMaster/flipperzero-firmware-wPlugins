@@ -552,3 +552,260 @@ bool conv_map_lump(conv_t* c, const conv_out_t* o)
 	free(in);
 	return ok;
 }
+
+// --- the Flipper's map lumps (tools/fzsec.py), from the lumps above
+
+#define FRACBITS 16
+#define MAPBLOCKSHIFT (FRACBITS + 7)
+#define MAXRADIUS (32 << FRACBITS)
+#define NF_SUBSECTOR 0x8000
+
+// a seg's front and back sector, as segs() writes them
+static void seg_sectors(const struct conv_map* m, const uint8_t* s, uint8_t* front, uint8_t* back)
+{
+	const uint8_t* line = m->lines + LINE_SIZE * rd16(s + 6);
+	const uint16_t side = rd16(s + 8), sidenum = rd16(line + 8 + 2 * side);
+	*front = m->sides[SIDE_SIZE * sidenum + 6];
+	*back = 0xff;
+	if (line[12] & ML_TWOSIDED)
+	{
+		const uint16_t other = rd16(line + 8 + 2 * (side ^ 1));
+		if (other != NO_INDEX)
+			*back = m->sides[SIDE_SIZE * other + 6];
+	}
+}
+
+// E1MxSEC: each sector's sound origin, blockmap box and lines (P_GroupLines)
+static bool sector_lump(conv_t* c, const struct conv_map* m, const char* name)
+{
+	const uint16_t numsectors = c->in[m->marker + ML_SECTORS].size / 26;
+	uint8_t bm[8];
+	if (!conv_read(c, c->in[m->marker + ML_BLOCKMAP].pos, bm, 8))
+		return false;
+	const int32_t orgx = (int32_t)(int16_t)rd16(bm) * 65536, orgy = (int32_t)(int16_t)rd16(bm + 2) * 65536;
+	const int16_t bw = rd16(bm + 4), bh = rd16(bm + 6);
+	if (bw > 256 || bh > 256)
+		return conv_fail(c, "a blockmap too big for", name);
+	// each sector's line count, then the lines in P_GroupLines' order
+	uint16_t* first = calloc(numsectors + 1, 2);
+	uint16_t* fill = calloc(numsectors + 1, 2);
+	uint16_t* list = malloc(2 * 2 * m->line_count + 2);
+	uint8_t* out = malloc(2 + 8 * numsectors + 2 * (numsectors + 1) + 4 * m->line_count);
+	bool ok = first && fill && list && out;
+	if (!ok)
+		conv_fail(c, "no memory for", name);
+	for (uint8_t pass = 0; ok && pass < 2; pass++)
+	{
+		for (uint16_t i = 0; i < m->line_count; i++)
+		{
+			const uint8_t* l = m->lines + LINE_SIZE * i;
+			const uint16_t fs = m->sides[SIDE_SIZE * rd16(l + 8) + 6], bk = rd16(l + 10);
+			const uint16_t bs = bk != NO_INDEX ? m->sides[SIDE_SIZE * bk + 6] : NO_INDEX;
+			if (fs >= numsectors || (bs != NO_INDEX && bs >= numsectors))
+			{
+				ok = conv_fail(c, "a side on a missing sector in", name);
+				break;
+			}
+			if (pass == 0)
+			{
+				first[fs + 1]++;
+				if (bs != NO_INDEX && bs != fs)
+					first[bs + 1]++;
+			}
+			else
+			{
+				list[first[fs] + fill[fs]++] = i;
+				if (bs != NO_INDEX && bs != fs)
+					list[first[bs] + fill[bs]++] = i;
+			}
+		}
+		if (pass == 0)
+			for (uint16_t s = 0; s < numsectors; s++)
+				first[s + 1] += first[s];
+	}
+	uint8_t* o = out + 2;
+	if (ok)
+		wr16(out, numsectors);
+	for (uint16_t s = 0; ok && s < numsectors; s++, o += 8)
+	{
+		if (first[s + 1] == first[s])
+		{
+			ok = conv_fail(c, "a sector without lines in", name);
+			break;
+		}
+		int32_t box[4] = {INT32_MIN, INT32_MAX, INT32_MAX, INT32_MIN}; // top, bottom, left, right
+		for (uint16_t k = first[s]; k < first[s + 1]; k++)
+		{
+			const uint8_t* l = m->lines + LINE_SIZE * list[k];
+			for (uint8_t v = 0; v < 2; v++)
+			{
+				const int32_t x = (int32_t)(int16_t)rd16(l + 4 * v) * 65536, y = (int32_t)(int16_t)rd16(l + 4 * v + 2) * 65536;
+				if (x < box[2]) // M_AddToBox, else-if and all
+					box[2] = x;
+				else if (x > box[3])
+					box[3] = x;
+				if (y < box[1])
+					box[1] = y;
+				else if (y > box[0])
+					box[0] = y;
+			}
+		}
+		wr16(o, (box[3] / 2 + box[2] / 2) >> FRACBITS); // C division, then an arithmetic shift
+		wr16(o + 2, (box[0] / 2 + box[1] / 2) >> FRACBITS);
+		int32_t top = (box[0] - orgy + MAXRADIUS) >> MAPBLOCKSHIFT, bottom = (box[1] - orgy - MAXRADIUS) >> MAPBLOCKSHIFT;
+		int32_t right = (box[3] - orgx + MAXRADIUS) >> MAPBLOCKSHIFT, left = (box[2] - orgx - MAXRADIUS) >> MAPBLOCKSHIFT;
+		top = top < bh - 1 ? top : bh - 1;
+		bottom = bottom > 0 ? bottom : 0;
+		left = left > 0 ? left : 0;
+		right = right < bw - 1 ? right : bw - 1;
+		if (top < 0 || top > 255 || bottom > 255 || left > 255 || right < 0 || right > 255)
+		{
+			ok = conv_fail(c, "a sector's blockmap box out of range in", name);
+			break;
+		}
+		o[4] = top, o[5] = bottom, o[6] = left, o[7] = right;
+	}
+	for (uint16_t s = 0; ok && s <= numsectors; s++, o += 2)
+		wr16(o, first[s]);
+	for (uint16_t k = 0; ok && k < first[numsectors]; k++, o += 2)
+		wr16(o, list[k]);
+	if (ok)
+		ok = conv_emit_named(c, name, out, o - out, false);
+	free(first), free(fill), free(list), free(out);
+	return ok;
+}
+
+// E1MxSGT: for every seg its line's number and vertexes and its sectors
+static bool sight_lump(conv_t* c, const struct conv_map* m, const char* name)
+{
+	const conv_in_t* l = &c->in[m->marker + ML_SEGS];
+	const uint32_t n = l->size / 12;
+	uint8_t* out = malloc(12 * n + 1);
+	if (!out)
+		return conv_fail(c, "no memory for", name);
+	bool ok = true;
+	for (uint32_t i = 0; ok && i < n; i++)
+	{
+		uint8_t s[12];
+		if (!(ok = conv_read(c, l->pos + 12 * i, s, 12)))
+			break;
+		const uint16_t linenum = rd16(s + 6);
+		if (linenum >= m->line_count)
+		{
+			ok = conv_fail(c, "a damaged seg in", name);
+			break;
+		}
+		uint8_t* o = out + 12 * i;
+		wr16(o, linenum);
+		memcpy(o + 2, m->lines + LINE_SIZE * linenum, 8);
+		seg_sectors(m, s, o + 10, o + 11);
+	}
+	if (ok)
+		ok = conv_emit_named(c, name, out, 12 * n, false);
+	free(out);
+	return ok;
+}
+
+// E1MxNOD: the BSP nodes in 16 bytes, each child's box as 4-bit codes inside
+// its node's box as the engine decodes it, rounded outwards
+static int32_t box_low(int32_t base, int32_t span, int32_t q) { return base + ((q * span) >> 4); }
+static int32_t box_high(int32_t base, int32_t span, int32_t q) { return base + (((q + 1) * span + 15) >> 4); }
+
+static bool nodes_lump(conv_t* c, const struct conv_map* m, const char* name)
+{
+	uint8_t* raw = conv_load(c, m->marker + ML_NODES);
+	if (!raw)
+		return false;
+	const uint16_t n = c->in[m->marker + ML_NODES].size / 28;
+	uint8_t* out = malloc(8 + 16 * n);
+	int32_t* stack = malloc(sizeof(int32_t) * 5 * (n + 1)); // node, top, bottom, left, right
+	bool ok = out && stack && n > 0;
+	if (!ok)
+		conv_fail(c, n ? "no memory for" : "no nodes in", name);
+	uint32_t sp = 0;
+	if (ok)
+	{
+		const uint8_t* r = raw + 28 * (n - 1); // the root: both children's boxes
+		stack[0] = n - 1;
+		for (uint8_t k = 0; k < 4; k++)
+		{
+			const int16_t a = rd16(r + 8 + 2 * k), b = rd16(r + 16 + 2 * k);
+			const int16_t v = k == 0 || k == 3 ? (a > b ? a : b) : (a < b ? a : b);
+			wr16(out + 2 * k, v);
+			stack[1 + k] = v;
+		}
+		sp = 1;
+	}
+	while (ok && sp)
+	{
+		sp--;
+		const int32_t num = stack[5 * sp], top = stack[5 * sp + 1], bottom = stack[5 * sp + 2];
+		const int32_t left = stack[5 * sp + 3], right = stack[5 * sp + 4];
+		const uint8_t* node = raw + 28 * num;
+		uint8_t* o = out + 8 + 16 * num;
+		memcpy(o, node, 8);          // x, y, dx, dy
+		memcpy(o + 8, node + 24, 4); // children
+		const int32_t h = top - bottom, w = right - left;
+		for (uint8_t ch = 0; ok && ch < 2; ch++)
+		{
+			const int32_t t = (int16_t)rd16(node + 8 + 8 * ch), b = (int16_t)rd16(node + 10 + 8 * ch);
+			const int32_t l = (int16_t)rd16(node + 12 + 8 * ch), rr = (int16_t)rd16(node + 14 + 8 * ch);
+			if (!(top >= t && bottom <= b && left <= l && right >= rr))
+			{
+				ok = conv_fail(c, "a node's child outside it in", name);
+				break;
+			}
+			int32_t qb = 0, qt = 15, ql = 0, qr = 15;
+			for (int32_t q = 0; q < 16; q++)
+				if (box_low(bottom, h, q) <= b)
+					qb = q;
+			for (int32_t q = 15; q >= 0; q--)
+				if (box_high(bottom, h, q) >= t)
+					qt = q;
+			for (int32_t q = 0; q < 16; q++)
+				if (box_low(left, w, q) <= l)
+					ql = q;
+			for (int32_t q = 15; q >= 0; q--)
+				if (box_high(left, w, q) >= rr)
+					qr = q;
+			o[12 + 2 * ch] = qt << 4 | qb;
+			o[13 + 2 * ch] = ql << 4 | qr;
+			const uint16_t child = rd16(node + 24 + 2 * ch);
+			if (child & NF_SUBSECTOR)
+				continue;
+			if (child >= n || sp >= n)
+			{
+				ok = conv_fail(c, "a damaged node in", name);
+				break;
+			}
+			stack[5 * sp] = child;
+			stack[5 * sp + 1] = box_high(bottom, h, qt);
+			stack[5 * sp + 2] = box_low(bottom, h, qb);
+			stack[5 * sp + 3] = box_low(left, w, ql);
+			stack[5 * sp + 4] = box_high(left, w, qr);
+			sp++;
+		}
+	}
+	if (ok)
+		ok = conv_emit_named(c, name, out, 8 + 16 * n, false);
+	free(raw), free(out), free(stack);
+	return ok;
+}
+
+bool conv_map_extra(conv_t* c, uint16_t marker)
+{
+	struct conv_map m = {.marker = marker};
+	if (!make_lines_and_sides(c, &m))
+		return false;
+	char name[8] = {0};
+	memcpy(name, c->in[marker].name, 4);
+	memcpy(name + 4, "SEC", 3);
+	bool ok = sector_lump(c, &m, name);
+	memcpy(name + 4, "SGT", 3);
+	ok = ok && sight_lump(c, &m, name);
+	memcpy(name + 4, "NOD", 3);
+	ok = ok && nodes_lump(c, &m, name);
+	free(m.lines);
+	free(m.sides);
+	return ok;
+}
