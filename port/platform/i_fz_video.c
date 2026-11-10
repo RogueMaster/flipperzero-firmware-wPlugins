@@ -23,6 +23,7 @@
 #include "r_defs.h"
 #include "v_video.h"
 #include "w_wad.h"
+#include "fz_pager.h"
 
 #include "globdata.h"
 #include "r_main.h"
@@ -329,6 +330,27 @@ void V_DrawBackground(int16_t backgroundnum)
 			fz_screen[y * FZ_W + x] = fz_lumbase[src[((y * SCREENHEIGHT / FZ_H) & 63) * 64 + ((x * SCREENWIDTH / FZ_W) & 63)]];
 
 	Z_ChangeTagToCache(src);
+}
+
+
+// The full-screen pictures (title, help, intermission) are kept at the view's
+// size in FZDOOM.WAD (tools/fztex.py): drawn a row at a time through the
+// pager, never loaded whole (they were 38.4 KB of the zone in one piece).
+void V_DrawRawFullScreen(int16_t num)
+{
+	if (W_LumpLength(num) != FZ_W * FZ_H)
+	{
+		V_DrawRaw(num, 0); // a WAD from before
+		return;
+	}
+	const uint32_t pos = W_LumpPos(num);
+	uint8_t row[FZ_W];
+	for (int16_t y = 0; y < FZ_H; y++)
+	{
+		PG_Read(pos + (uint32_t)y * FZ_W, row, FZ_W);
+		for (int16_t x = 0; x < FZ_W; x++)
+			fz_screen[y * FZ_W + x] = fz_lumbase[row[x]];
+	}
 }
 
 

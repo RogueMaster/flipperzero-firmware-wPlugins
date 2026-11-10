@@ -50,6 +50,9 @@ ROWS = 128  # the renderer's row index range
 LEVEL = 1  # every 2nd row (0), or the mean of 2 of those (1, the engine's FZTX_COLUMN 16)
 COLUMN = 32 >> LEVEL  # bytes, 2 texels per byte
 GRAY_RAMP = range(80, 112)  # the palette's grays, 239 down to 35
+FULLSCREEN = ("TITLEPIC", "HELP2", "WIMAP0")  # raw 240x160 pictures, kept at 120x64
+SCREEN_W, SCREEN_H = 240, 160  # Doom8088's raw screen (SCREENWIDTH, SCREENHEIGHT)
+FZ_W, FZ_H = 120, 64  # the Flipper's view (FZ_W, FZ_H)
 GAMMA, BLACK, WHITE = 0.55, 0.02, 0.75  # as tools/mklum.py
 
 
@@ -207,8 +210,23 @@ def main(src, dst, iwad=None):
     # keep the whole old file (jWadUtil puts the directory first), append the
     # new lumps and a new directory; the old directory stays behind unused
     new = bytearray(data)
+
+    # the full-screen pictures (240x160 raw) at the screen's 120x64, the
+    # pixels V_DrawRaw used to pick: drawn a row at a time through the pager
+    # (V_DrawRawFullScreen), never loaded whole; their entries point here
+    moved = {}
+    for name in FULLSCREEN:
+        pos, size = by_name[name]
+        assert size == SCREEN_W * SCREEN_H, (name, size)
+        while len(new) % 4:
+            new.append(0)
+        moved[name] = (len(new), FZ_W * FZ_H)
+        new += bytes(data[pos + (y * SCREEN_H // FZ_H) * SCREEN_W + x * SCREEN_W // FZ_W]
+                     for y in range(FZ_H) for x in range(FZ_W))
+
     directory = bytearray()
-    for _, p, s, f, raw in lumps:
+    for name, p, s, f, raw in lumps:
+        p, s = moved.get(name, (p, s))
         directory += struct.pack("<iHh8s", p, s, f, raw)
     for name, content, size in added:
         while len(new) % 4:

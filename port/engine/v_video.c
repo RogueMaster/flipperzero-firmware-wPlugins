@@ -45,10 +45,12 @@
 #include "globdata.h"
 
 
+#if !defined FLIPPER_DOOM // flipper-doom: see platform/i_fz_video.c
 void V_DrawRawFullScreen(int16_t num)
 {
 	V_DrawRaw(num, 0);
 }
+#endif
 
 
 void V_DrawNumPatchScaled(int16_t x, int16_t y, int16_t num)
