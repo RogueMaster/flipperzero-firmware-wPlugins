@@ -91,6 +91,76 @@ const char * const sprnames[NUMSPRITES] = {
 // parts where frame rewiring is done for more details and the
 // extended way a BEX file can handle this.
 
+#if defined FLIPPER_DOOM
+// flipper-doom: a state is 8 bytes (info.h): its action is a number, the
+// index in fz_actions; the table below names the functions, these macros
+// turn the names into the numbers while it is compiled
+enum
+{
+  AC_NONE,
+  AC_A_BossDeath,
+  AC_A_BruisAttack,
+  AC_A_Chase,
+  AC_A_Explode,
+  AC_A_FaceTarget,
+  AC_A_Fall,
+  AC_A_FireCGun,
+  AC_A_FireMissile,
+  AC_A_FirePistol,
+  AC_A_FireShotgun,
+  AC_A_GunFlash,
+  AC_A_Light0,
+  AC_A_Light1,
+  AC_A_Light2,
+  AC_A_Look,
+  AC_A_Lower,
+  AC_A_Pain,
+  AC_A_PlayerScream,
+  AC_A_PosAttack,
+  AC_A_Punch,
+  AC_A_Raise,
+  AC_A_ReFire,
+  AC_A_SPosAttack,
+  AC_A_SargAttack,
+  AC_A_Saw,
+  AC_A_Scream,
+  AC_A_TroopAttack,
+  AC_A_WeaponReady,
+  AC_A_XScream,
+};
+#define A_BossDeath AC_A_BossDeath
+#define A_BruisAttack AC_A_BruisAttack
+#define A_Chase AC_A_Chase
+#define A_Explode AC_A_Explode
+#define A_FaceTarget AC_A_FaceTarget
+#define A_Fall AC_A_Fall
+#define A_FireCGun AC_A_FireCGun
+#define A_FireMissile AC_A_FireMissile
+#define A_FirePistol AC_A_FirePistol
+#define A_FireShotgun AC_A_FireShotgun
+#define A_GunFlash AC_A_GunFlash
+#define A_Light0 AC_A_Light0
+#define A_Light1 AC_A_Light1
+#define A_Light2 AC_A_Light2
+#define A_Look AC_A_Look
+#define A_Lower AC_A_Lower
+#define A_Pain AC_A_Pain
+#define A_PlayerScream AC_A_PlayerScream
+#define A_PosAttack AC_A_PosAttack
+#define A_Punch AC_A_Punch
+#define A_Raise AC_A_Raise
+#define A_ReFire AC_A_ReFire
+#define A_SPosAttack AC_A_SPosAttack
+#define A_SargAttack AC_A_SargAttack
+#define A_Saw AC_A_Saw
+#define A_Scream AC_A_Scream
+#define A_TroopAttack AC_A_TroopAttack
+#define A_WeaponReady AC_A_WeaponReady
+#define A_XScream AC_A_XScream
+#undef NULL
+#define NULL AC_NONE
+#endif
+
 const state_t states[NUMSTATES] = {
   {SPR_TROO,0,-1,NULL,S_NULL},  // S_NULL
   {SPR_SHTG,4,0,A_Light0,S_NULL}, // S_LIGHTDONE
@@ -407,6 +477,74 @@ const state_t states[NUMSTATES] = {
   {SPR_TRED,32770,4,NULL,S_REDTORCH4},  // S_REDTORCH3
   {SPR_TRED,32771,4,NULL,S_REDTORCH} // S_REDTORCH4
 };
+
+#if defined FLIPPER_DOOM
+#undef A_BossDeath
+#undef A_BruisAttack
+#undef A_Chase
+#undef A_Explode
+#undef A_FaceTarget
+#undef A_Fall
+#undef A_FireCGun
+#undef A_FireMissile
+#undef A_FirePistol
+#undef A_FireShotgun
+#undef A_GunFlash
+#undef A_Light0
+#undef A_Light1
+#undef A_Light2
+#undef A_Look
+#undef A_Lower
+#undef A_Pain
+#undef A_PlayerScream
+#undef A_PosAttack
+#undef A_Punch
+#undef A_Raise
+#undef A_ReFire
+#undef A_SPosAttack
+#undef A_SargAttack
+#undef A_Saw
+#undef A_Scream
+#undef A_TroopAttack
+#undef A_WeaponReady
+#undef A_XScream
+#undef NULL
+#define NULL ((void*)0)
+
+const actionf_t fz_actions[] =
+{
+  NULL,
+  A_BossDeath,
+  A_BruisAttack,
+  A_Chase,
+  A_Explode,
+  A_FaceTarget,
+  A_Fall,
+  A_FireCGun,
+  A_FireMissile,
+  A_FirePistol,
+  A_FireShotgun,
+  A_GunFlash,
+  A_Light0,
+  A_Light1,
+  A_Light2,
+  A_Look,
+  A_Lower,
+  A_Pain,
+  A_PlayerScream,
+  A_PosAttack,
+  A_Punch,
+  A_Raise,
+  A_ReFire,
+  A_SPosAttack,
+  A_SargAttack,
+  A_Saw,
+  A_Scream,
+  A_TroopAttack,
+  A_WeaponReady,
+  A_XScream,
+};
+#endif
 
 // ********************************************************************
 // Object "Thing" definitions

@@ -433,6 +433,20 @@ typedef enum
  * Definition of the state (frames) structure                       *
  ********************************************************************/
 
+#if defined FLIPPER_DOOM
+// flipper-doom: 8 bytes instead of 16, in the initializers' order: the
+// action is an index in fz_actions (info.c), the tics go from -1 to 12
+typedef struct
+{
+  uint32_t    sprite    : 8;  /* sprite number to show                       */
+  uint32_t    frame     : 16; /* which frame/subframe of the sprite is shown */
+  int32_t     tics      : 8;  /* number of gametics this frame should last   */
+  uint32_t    action    : 8;  /* fz_actions[action], 0 for none              */
+  uint32_t    nextstate : 16; /* linked list pointer to next state or zero   */
+} state_t;
+extern const actionf_t fz_actions[];
+#define STATE_ACTION(st) fz_actions[(st)->action]
+#else
 typedef struct
 {
   spritenum_t sprite;       /* sprite number to show                       */
@@ -441,6 +455,8 @@ typedef struct
   actionf_t   action;       /* code pointer to function for action if any  */
   statenum_t  nextstate;    /* linked list pointer to next state or zero   */
 } state_t;
+#define STATE_ACTION(st) ((st)->action)
+#endif
 
 /* these are in info.c */
 extern const state_t  states[NUMSTATES];

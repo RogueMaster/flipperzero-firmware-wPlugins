@@ -85,18 +85,18 @@ boolean P_SetMobjState(mobj_t __far* mobj, statenum_t state)
 
         // Modified handling.
         // Call action functions when the state is set
-        if(st->action)
+        if(STATE_ACTION(st))
         {
             if(!(_g_player.cheats & CF_ENEMY_ROCKETS))
             {
-                st->action(mobj);
+                STATE_ACTION(st)(mobj);
             }
             else
             {
                 if(mobjinfo[mobj->type].missilestate && (state >= mobjinfo[mobj->type].missilestate) && (state < mobjinfo[mobj->type].painstate))
                     A_CyberAttack(mobj);
                 else
-                    st->action(mobj);
+                    STATE_ACTION(st)(mobj);
             }
         }
 

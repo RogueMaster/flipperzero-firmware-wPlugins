@@ -79,9 +79,9 @@ static void P_SetPsprite(player_t *player, psprnum_t position, statenum_t stnum)
 
       // Call action routine.
       // Modified handling.
-      if (state->action)
+      if (STATE_ACTION(state))
         {
-          state->action(player, psp);
+          STATE_ACTION(state)(player, psp);
           if (!psp->state)
             break;
         }
