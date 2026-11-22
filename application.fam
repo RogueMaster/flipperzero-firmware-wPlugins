@@ -1,0 +1,14 @@
+App(
+    appid="cobalt_dungeon_zero",
+    name="Cobalt Dungeon Zero",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="game_start",
+    sources=["src/*.c"],
+    stack_size=4 * 1024,
+    fap_category="Games",
+    fap_version="1.0",
+    fap_description="Turn-based roguelite with persistent high scores.",
+    fap_author="Thomas Hunter II",
+    fap_weburl="https://github.com/tlhunter/cobalt-dungeon-lite",
+    fap_icon="app_icon.png",
+)
