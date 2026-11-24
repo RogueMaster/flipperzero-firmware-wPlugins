@@ -514,20 +514,44 @@ bool conv_fz_fullscreen(conv_t* c, const conv_out_t* o)
 #define DRIVE DC(1.6)
 #define PI DC(3.14159265358979323846)
 
+// loud(): high-pass, presence shelf, compressor, soft limiter, in place on
+// the 8-bit samples (their values as -1..1 divided by peak first). The
+// coefficients are worked out in double, the samples in float: the Flipper's
+// FPU does float only, and doubles in software took minutes for the sounds.
+// The 8-bit result is loudness.py's or one off now and then.
 // a biquad, direct form II transposed (scipy's lfilter and sosfilt)
-typedef struct { double b0, b1, b2, a1, a2, z1, z2; } biquad_t;
+typedef struct { float b0, b1, b2, a1, a2, z1, z2; } biquadf_t;
 
-static double biquad(biquad_t* f, double x)
+static float biquadf(biquadf_t* f, float x)
 {
-	const double y = f->b0 * x + f->z1;
+	const float y = f->b0 * x + f->z1;
 	f->z1 = f->b1 * x - f->a1 * y + f->z2;
 	f->z2 = f->b2 * x - f->a2 * y;
 	return y;
 }
 
-// loud(): high-pass, presence shelf, compressor, soft limiter
-// loud(): high-pass, presence shelf, compressor, soft limiter, in place on
-// the 8-bit samples (their values as -1..1 divided by peak first)
+// e^x for x >= 0 to about 1e-7: 2^(integer part) by the exponent bits, 2^(the
+// rest) by a polynomial
+static float fast_exp(float x)
+{
+	float t = x * 1.4426950408889634f; // log2(e)
+	if (t > 126.0f)
+		t = 126.0f;
+	const int32_t i = (int32_t)t;
+	const float f = t - (float)i;
+	const float p = 1.0f + f * (0.6931472f + f * (0.2402265f + f * (0.0555041f + f * (0.0096181f + f * (0.0013333f
+	                + f * 0.0001540f)))));
+	union { float v; int32_t b; } u = {p};
+	u.b += i << 23;
+	return u.v;
+}
+
+static float fast_tanh(float x)
+{
+	const float a = x < 0 ? -x : x;
+	const float t = 1.0f - 2.0f / (fast_exp(2.0f * a) + 1.0f);
+	return x < 0 ? -t : t;
+}
 
 static void loud(uint8_t* s, uint32_t n, double rate, double peak)
 {
@@ -536,26 +560,34 @@ static void loud(uint8_t* s, uint32_t n, double rate, double peak)
 	// signal.butter(2, 280, "highpass"): the bilinear transform, prewarped
 	const double k = conv_tan(PI * RATE_HP / rate), r2 = conv_sqrt(DC(2.0));
 	const double norm = 1 / (1 + r2 * k + k * k);
-	biquad_t hp = {norm, -2 * norm, norm, 2 * (k * k - 1) * norm, (1 - r2 * k + k * k) * norm, 0, 0};
+	biquadf_t hp = {(float)norm, (float)(-2 * norm), (float)norm, (float)(2 * (k * k - 1) * norm),
+	                (float)((1 - r2 * k + k * k) * norm), 0, 0};
 	// _high_shelf: RBJ cookbook, S = 1
 	const double a = conv_pow(10, PRESENCE_DB / 40), w0 = 2 * PI * PRESENCE_HZ / rate;
 	const double cosw = conv_cos(w0), alpha = conv_sin(w0) / 2 * conv_sqrt(DC(2.0)), sa = conv_sqrt(a);
 	const double d0 = (a + 1) - (a - 1) * cosw + 2 * sa * alpha;
-	biquad_t shelf = {a * ((a + 1) + (a - 1) * cosw + 2 * sa * alpha) / d0, -2 * a * ((a - 1) + (a + 1) * cosw) / d0,
-	                  a * ((a + 1) + (a - 1) * cosw - 2 * sa * alpha) / d0, 2 * ((a - 1) - (a + 1) * cosw) / d0,
-	                  ((a + 1) - (a - 1) * cosw - 2 * sa * alpha) / d0, 0, 0};
-	const double up = conv_exp(-1 / (ATTACK_S * rate)), down = conv_exp(-1 / (RELEASE_S * rate));
-	const double peak_target = TARGET_RMS * DC(1.6), max_gain = conv_pow(10, MAX_GAIN_DB / 20), td = conv_tanh(DRIVE);
-	double e = 0;
+	biquadf_t shelf = {(float)(a * ((a + 1) + (a - 1) * cosw + 2 * sa * alpha) / d0),
+	                   (float)(-2 * a * ((a - 1) + (a + 1) * cosw) / d0),
+	                   (float)(a * ((a + 1) + (a - 1) * cosw - 2 * sa * alpha) / d0),
+	                   (float)(2 * ((a - 1) - (a + 1) * cosw) / d0),
+	                   (float)(((a + 1) - (a - 1) * cosw - 2 * sa * alpha) / d0), 0, 0};
+	const float up = (float)conv_exp(-1 / (ATTACK_S * rate)), down = (float)conv_exp(-1 / (RELEASE_S * rate));
+	const float peak_target = (float)(TARGET_RMS * DC(1.6)), max_gain = (float)conv_pow(10, MAX_GAIN_DB / 20);
+	const float scale = (float)(127 / conv_tanh(DRIVE)), drive = (float)DRIVE, in = (float)(1 / (DC(128.0) * peak));
+	float e = 0;
 	for (uint32_t i = 0; i < n; i++)
 	{
-		double v = biquad(&shelf, biquad(&hp, (s[i] - 128) / DC(128.0) / peak));
-		const double av = v < 0 ? -v : v;
+		const float v = biquadf(&shelf, biquadf(&hp, (float)((int32_t)s[i] - 128) * in));
+		const float av = v < 0 ? -v : v;
 		e = av > e ? up * e + (1 - up) * av : down * e + (1 - down) * av;
-		double gain = peak_target / (e > DC(1e-4) ? e : DC(1e-4));
+		float gain = peak_target / (e > 1e-4f ? e : 1e-4f);
 		if (gain > max_gain)
 			gain = max_gain;
-		const int32_t out = conv_round_even(conv_tanh(v * gain * DRIVE) / td * 127 + 128);
+		// numpy's round, half to even
+		const float x = fast_tanh(v * gain * drive) * scale + 128.0f;
+		int32_t out = (int32_t)x;
+		const float d = x - (float)out;
+		out += d > 0.5f || (d == 0.5f && (out & 1));
 		s[i] = out < 0 ? 0 : out > 255 ? 255 : out;
 	}
 }
