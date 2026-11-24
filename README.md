@@ -49,10 +49,13 @@ A Flipper app runs from RAM, and Doom does not fit in what is left of it. So:
   are read through a demand pager (512-byte pages, filling whatever zone memory
   the level leaves free), and the data structures were shrunk (a 2-byte line, an
   8-byte side, a 36-byte sector, static map things in a 64-byte form...).
-- **Offline preprocessing.** `port/tools/fztex.py` adds lumps to the WAD: wall
-  textures pre-composed at the screen's resolution, a sprite frame table, each
-  sector's line list, sound origin and blockmap cells, BSP nodes in 16 bytes,
-  sprites at half size, the sounds at 11 kHz.
+- **Your WAD, converted on the Flipper.** At the first start the app turns
+  your `doom1.wad` into `FZDOOM.WAD` (`port/conv`, a plugin loaded only for
+  this): Doom8088's compact maps (as [jWadUtil](https://github.com/FrenkelS/jWadUtil)
+  makes them), wall textures pre-composed at the screen's resolution, sprites at
+  half size, each sector's line list, sound origin and blockmap cells, BSP nodes
+  in 16 bytes, the sounds at 11 kHz, the light table and the menu graphics. The
+  app itself holds none of id's data.
 
 The full story with measurements, including what did not work, is in
 [docs/PLAN.md](docs/PLAN.md).
@@ -106,10 +109,11 @@ are welcome as contributions.
 
 1. Build (below) or take a release, then copy to the SD card:
    - `flipper_doom.fap` to `apps/Games/`
-   - `FZDOOM.WAD` to `apps_data/flipper_doom/`
+   - your `doom1.wad` (or `doom.wad`) to `apps_data/flipper_doom/`
    - optionally the music `D_*.PCM` to `apps_data/flipper_doom/music/`
-2. Turn Bluetooth off, start Games > DOOM: the first start installs the engine
-   into flash (a few seconds, a progress bar). Bluetooth can go back on after.
+2. Turn Bluetooth off, start Games > DOOM. The first start makes
+   `FZDOOM.WAD` from your WAD (a progress bar; `convert.txt` says how long it
+   took), then installs the engine into flash. Bluetooth can go back on after.
 3. Calibrate the screen when asked (it remembers).
 
 Controls: Up/Down walk, Left/Right turn, OK fires, Back uses (doors, switches).
@@ -122,17 +126,17 @@ memory and the extra load can crash the Flipper.
 ## Build
 
 ```sh
-# wad/doom1.wad: your IWAD; wad/DOOM8088.WAD: the same IWAD through jWadUtil
-# (https://github.com/FrenkelS/jWadUtil)
-pip install ufbt pillow numpy pyelftools
-./build.sh
+pip install ufbt pyelftools
+./build.sh   # with wad/doom1.wad there, it also makes wad/FZDOOM.WAD on the PC
 ```
 
-GitHub Actions builds `flipper_doom.fap` on every push (`.github/workflows/build.yml`,
-the build's artifact). Without id's data there, it takes the menu graphics and
-light tables from [Freedoom](https://freedoom.github.io/): the same app with
-Freedoom's logo and font and slightly different grays. `FZDOOM.WAD` is not part
-of it: make it from your own IWAD with `build.sh`.
+The build needs no WAD. GitHub Actions builds `flipper_doom.fap` on every push
+(`.github/workflows/build.yml`, the build's artifact).
+
+The converter runs on a PC too (`port/conv/host`), and `port/tools/convcmp.py`
+compares its output with the older Python tools (`fztex.py` on jWadUtil's WAD)
+lump by lump; `host/track.h` measures its heap, which the Flipper limits to
+about 80 KB.
 
 Optional parts:
 
@@ -155,7 +159,8 @@ of the problems before they reached the Flipper.
 | `port/platform` | video back end, dithering, HUD |
 | `port/flipper` | the engine image (linker script, API) and the app (`fap/`) |
 | `port/sim` | the PC simulator |
-| `port/tools` | WAD preprocessing, music, menu graphics, analysis |
+| `port/conv` | the WAD converter, run on the Flipper and on a PC |
+| `port/tools` | the older Python WAD tools (the converter's reference), music, analysis |
 | `tools` | experiments run on the device (flash access, SD speed, gray levels) |
 
 ## Credits
