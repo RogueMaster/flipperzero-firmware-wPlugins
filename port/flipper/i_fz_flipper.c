@@ -183,11 +183,24 @@ int16_t fz_zone_regions(fz_zone_region_t* regions)
 // the lump into the engine image where this is (the header's lum_offset)
 // when it installs it in flash, so the app holds none of id's data and the
 // table costs no RAM.
+#if defined FZ_RAM_BUILD
+// the engine in the app (fap_ram): the table read from the WAD into RAM
+uint8_t fz_lum[256 + 34 * 64];
+
+void fz_init_lum(void)
+{
+	const int16_t num = W_GetNumForName("FZLUM");
+	if (W_LumpLength(num) != sizeof(fz_lum))
+		I_Error("FZLUM is %u bytes, not %u", W_LumpLength(num), (unsigned)sizeof(fz_lum));
+	api->wad_read(W_LumpPos(num), fz_lum, sizeof(fz_lum));
+}
+#else
 __attribute__((section(".rodata.fzlum"), aligned(8), used)) const uint8_t fz_lum[256 + 34 * 64] = {0};
 
 void fz_init_lum(void)
 {
 }
+#endif
 
 
 void fz_init_video(void)

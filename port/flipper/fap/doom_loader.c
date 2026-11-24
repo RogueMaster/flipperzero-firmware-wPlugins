@@ -442,6 +442,9 @@ static void api_log(const char* message)
 // ---- running the engine -------------------------------------------------
 
 // Call fz_engine_main(api) with r9 = the engine's GOT; r9 is saved around it.
+#if defined FZ_RAM_BUILD
+int fz_engine_main(const fz_api_t* api); // port/flipper/i_fz_flipper.c, linked in
+#else
 __attribute__((naked, noinline)) static int call_engine(const fz_api_t* api, uint32_t entry, void* got)
 {
 	UNUSED(api);
@@ -519,6 +522,9 @@ static bool ensure_engine(DoomApp* a, fz_image_header_t* hdr)
 }
 
 
+#endif // FZ_RAM_BUILD
+
+
 // the log starts over when the app starts; later games from the menu append
 static void write_run_log(DoomApp* a, const char* text)
 {
@@ -537,6 +543,16 @@ static void write_run_log(DoomApp* a, const char* text)
 static int run_engine(DoomApp* a, const fz_image_header_t* hdr, uint8_t map, uint8_t skill, uint8_t slot)
 {
 	write_run_log(a, a->reserve_log);
+#if defined FZ_RAM_BUILD
+	// the engine is linked into the app: its globals are the app's
+	UNUSED(hdr);
+	uint8_t* ram = NULL;
+	if(!a->zone_pieces) {
+		show_text(a, "Not enough memory", a->reserve_log, "Restart the app", "Back: back");
+		wait_back(a);
+		return 0;
+	}
+#else
 	if(!a->engine_mem || ((hdr->ram_size + 15) & ~15U) != a->engine_ram) {
 		show_text(a, "Not enough memory", a->reserve_log, "Restart the app", "Back: back");
 		wait_back(a);
@@ -550,6 +566,7 @@ static int run_engine(DoomApp* a, const fz_image_header_t* hdr, uint8_t map, uin
 	const uint32_t delta = (uint32_t)ram - FZ_IMAGE_RAM_LINK;
 	const uint32_t* relocs = (const uint32_t*)hdr->relocs;
 	for(uint32_t i = 0; i < hdr->reloc_count; i++) *(uint32_t*)(ram + relocs[i]) += delta;
+#endif
 	trace("engine RAM at %p, zone %u, heap free %u, block %u", ram, a->zone_size, memmgr_get_free_heap(),
 	      memmgr_heap_get_max_free_block());
 
@@ -600,7 +617,11 @@ static int run_engine(DoomApp* a, const fz_image_header_t* hdr, uint8_t map, uin
 	a->beat_tick = furi_get_tick();
 	gray_display_lateness_reset(a->display);
 	const uint32_t started = furi_get_tick();
+#if defined FZ_RAM_BUILD
+	int result = fz_engine_main(&api);
+#else
 	int result = call_engine(&api, hdr->entry, ram + hdr->got_offset);
+#endif
 	free(menu_logo);
 	menu_logo = NULL;
 
@@ -637,17 +658,23 @@ static void release_engine_memory(DoomApp* a)
 // gets to fragment the heap further.
 static void reserve_engine_memory(DoomApp* a)
 {
+#if !defined FZ_RAM_BUILD
 	fz_image_header_t hdr = {0};
 	File* f = storage_file_alloc(a->storage);
 	if(storage_file_open(f, ENGINE_FILE, FSAM_READ, FSOM_OPEN_EXISTING)) storage_file_read(f, &hdr, sizeof(hdr));
 	storage_file_free(f);
 	if(hdr.magic != FZ_IMAGE_MAGIC) return;
+#endif
 
 	const size_t free_heap = memmgr_get_free_heap(), block = memmgr_heap_get_max_free_block();
+#if defined FZ_RAM_BUILD
+	const size_t ram = 0; // the engine's globals are the app's
+#else
 	const size_t ram = (hdr.ram_size + 15) & ~15U;
+#endif
 	int len = snprintf(a->reserve_log, sizeof(a->reserve_log), "free %u, block %u: RAM %u, zone", free_heap, block, ram);
 	if(ram + 64 > block || ram + HEAP_RESERVE > free_heap) return;
-	a->engine_mem = malloc(ram);
+	a->engine_mem = ram ? malloc(ram) : NULL;
 	a->engine_ram = ram;
 
 	// the largest free blocks, one after another (the firmware's malloc never
@@ -709,7 +736,12 @@ int32_t doom_app(void* p)
 	ui_res_load(app->storage, FZWAD_PATH); // the Doom graphics, if FZDOOM.WAD has them
 	show_splash(app, "LOADING...", -1);
 	fz_image_header_t hdr;
+#if defined FZ_RAM_BUILD
+	memset(&hdr, 0, sizeof(hdr));
+	if(true) { // the engine is in the app
+#else
 	if(ensure_engine(app, &hdr)) {
+#endif
 		if(!calibrated) calibration_run(app->display, app->frame, &app->gray, app->input, app->storage);
 
 		trace("engine ready");
