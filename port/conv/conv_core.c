@@ -145,11 +145,9 @@ bool conv_write_at(conv_t* c, uint32_t pos, const void* data, uint32_t len)
 	return true;
 }
 
-// --- the output: lumps one after another at 4-byte boundaries; the
-// directory, 8 bytes a lump in memory (place, size, the name's reference:
-// an input lump's, or with NAME_EXTRA one of the names the IWAD has none of)
-
-#define NAME_EXTRA 0x8000
+// --- the output: lumps one after another at 4-byte boundaries; their
+// directory entries (16 bytes, the engine's format) go to a scratch file as
+// the lumps end, and after the lumps at the end
 
 // a lump starts: at the next 4-byte boundary
 bool conv_begin(conv_t* c)
@@ -174,15 +172,11 @@ bool conv_append(conv_t* c, const void* data, uint32_t len)
 	return true;
 }
 
-static bool end_ref(conv_t* c, uint16_t ref, bool size_zero)
+static bool dir_flush(conv_t* c)
 {
-	const uint32_t size = c->write_pos - c->lump_start;
-	if (c->dir_count == c->dir_max)
-		return conv_fail(c, "too many lumps", NULL);
-	uint8_t* e = c->dir + 8 * c->dir_count++;
-	wr32(e, c->lump_start);
-	wr16(e + 4, size_zero || size >= 65536 ? 0 : size);
-	wr16(e + 6, ref);
+	const uint16_t n = c->dir_count % (CONV_DIR_BUF / 16);
+	if (n && !c->io->dir_write(c->io->ctx, 16 * (c->dir_count - n), c->dir, 16 * n))
+		return conv_fail(c, "the scratch file cannot be written", NULL);
 	return true;
 }
 
@@ -190,15 +184,24 @@ static bool end_ref(conv_t* c, uint16_t ref, bool size_zero)
 // FZSP are (the engine reads their size in them)
 bool conv_end_named(conv_t* c, const char* name, bool size_zero)
 {
-	if (c->extra_count == CONV_EXTRA_NAMES)
+	const uint32_t size = c->write_pos - c->lump_start;
+	if (c->dir_count == 0xffff)
 		return conv_fail(c, "too many lumps", NULL);
-	memcpy(c->extra[c->extra_count], name, 8);
-	return end_ref(c, NAME_EXTRA | c->extra_count++, size_zero);
+	uint8_t* e = c->dir + 16 * (c->dir_count % (CONV_DIR_BUF / 16));
+	wr32(e, c->lump_start);
+	wr16(e + 4, size_zero || size >= 65536 ? 0 : size);
+	wr16(e + 6, 0);
+	memcpy(e + 8, name, 8);
+	c->dir_count++;
+	if (c->dir_count % (CONV_DIR_BUF / 16) == 0
+	    && !c->io->dir_write(c->io->ctx, 16 * (c->dir_count - CONV_DIR_BUF / 16), c->dir, CONV_DIR_BUF))
+		return conv_fail(c, "the scratch file cannot be written", NULL);
+	return true;
 }
 
 bool conv_end(conv_t* c, uint16_t name_src)
 {
-	return end_ref(c, name_src, false);
+	return conv_end_named(c, c->in[name_src].name, false);
 }
 
 // a whole lump at once; with data NULL, size bytes are left for it
@@ -427,9 +430,6 @@ bool fzconv_run(const fzconv_io_t* io, uint8_t stages, char* error, uint16_t err
 	if (!ok)
 		conv_fail(&c, "no memory for the buffers", NULL);
 	ok = ok && read_directory(&c) && build_list(&c);
-	c.dir_max = ok ? c.out_count + 256 : 0; // and the Flipper's lumps (about 100)
-	if (ok && !(c.dir = malloc(8 * c.dir_max)))
-		ok = conv_fail(&c, "no memory for the directory", NULL);
 	c.write_pos = 12;
 
 	for (uint16_t k = 0; ok && k < c.out_count; k++)
@@ -457,18 +457,16 @@ bool fzconv_run(const fzconv_io_t* io, uint8_t stages, char* error, uint16_t err
 		wr16(h + 4, c.dir_count);
 		wr16(h + 6, 0);
 		wr32(h + 8, c.write_pos);
-		ok = flush(&c);
-		for (uint16_t i = 0; ok && i < c.dir_count; i++)
+		// the directory from the scratch file, after the lumps
+		ok = dir_flush(&c);
+		uint8_t buf[256];
+		for (uint32_t at = 0; ok && at < 16u * c.dir_count; at += sizeof(buf))
 		{
-			const uint8_t* d = c.dir + 8 * i;
-			const uint16_t ref = rd16(d + 6);
-			uint8_t e[16];
-			memcpy(e, d, 6);
-			wr16(e + 6, 0);
-			memcpy(e + 8, ref & NAME_EXTRA ? c.extra[ref & ~NAME_EXTRA] : c.in[ref].name, 8);
-			ok = io->write(io->ctx, c.write_pos + 16 * i, e, 16);
+			const uint32_t n = 16u * c.dir_count - at < sizeof(buf) ? 16u * c.dir_count - at : sizeof(buf);
+			ok = io->dir_read(io->ctx, at, buf, n) ? conv_write_at(&c, c.write_pos + at, buf, n)
+			                                       : conv_fail(&c, "the scratch file cannot be read", NULL);
 		}
-		ok = ok && io->write(io->ctx, 0, h, 12);
+		ok = ok && flush(&c) && io->write(io->ctx, 0, h, 12);
 		if (!ok)
 			conv_fail(&c, "FZDOOM.WAD cannot be written", NULL);
 	}
@@ -477,6 +475,5 @@ bool fzconv_run(const fzconv_io_t* io, uint8_t stages, char* error, uint16_t err
 	free(c.wbuf);
 	free(c.in);
 	free(c.out);
-	free(c.dir);
 	return ok;
 }

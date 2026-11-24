@@ -676,8 +676,6 @@ int32_t doom_app(void* p)
 	app = malloc(sizeof(DoomApp));
 	memset(app, 0, sizeof(DoomApp));
 	app->storage = furi_record_open(RECORD_STORAGE);
-	app->frame = malloc(GRAY_FRAME_SIZE);
-	memset(app->frame, 0, GRAY_FRAME_SIZE);
 	app->text_mutex = furi_mutex_alloc(FuriMutexTypeNormal);
 	app->input = furi_message_queue_alloc(16, sizeof(InputEvent));
 	app->input_events = furi_record_open(RECORD_INPUT_EVENTS);
@@ -693,11 +691,12 @@ int32_t doom_app(void* p)
 		furi_record_close(RECORD_INPUT_EVENTS);
 		furi_message_queue_free(app->input);
 		furi_mutex_free(app->text_mutex);
-		free(app->frame);
 		free(app);
 		return 0;
 	}
 
+	app->frame = malloc(GRAY_FRAME_SIZE); // after the conversion, which needs the memory
+	memset(app->frame, 0, GRAY_FRAME_SIZE);
 	bool calibrated = gray_config_load(app->storage, &app->gray);
 	if(!calibrated) app->gray = GRAY_CONFIG_DEFAULT;
 	app->display = gray_display_start(app->gui, app->frame, app->gray);

@@ -135,10 +135,10 @@ static bool read_side(conv_t* c, const struct conv_map* m, const uint8_t* names,
 
 static bool make_lines_and_sides(conv_t* c, struct conv_map* m)
 {
-	uint8_t *vx = NULL, *names = NULL, *sides = NULL, *special = NULL;
+	uint8_t *names = NULL, *sides = NULL, *special = NULL;
 	uint16_t name_count = 0;
-	bool ok = (vx = conv_load(c, m->marker + ML_VERTEXES)) && texture_names(c, &names, &name_count);
-	const uint32_t vcount = c->in[m->marker + ML_VERTEXES].size / 4;
+	bool ok = texture_names(c, &names, &name_count);
+	const uint32_t vpos = c->in[m->marker + ML_VERTEXES].pos, vcount = c->in[m->marker + ML_VERTEXES].size / 4;
 	const conv_in_t* ld = &c->in[m->marker + ML_LINEDEFS];
 	const uint16_t lcount = ld->size / 14;
 	const uint32_t raw_count = c->in[m->marker + ML_SIDEDEFS].size / 30;
@@ -205,8 +205,8 @@ static bool make_lines_and_sides(conv_t* c, struct conv_map* m)
 			packed[s] = found;
 		}
 		uint8_t* o = m->lines + LINE_SIZE * i;
-		memcpy(o, vx + 4 * v1, 4);
-		memcpy(o + 4, vx + 4 * v2, 4);
+		if (!(ok = ok && conv_read(c, vpos + 4 * v1, o, 4) && conv_read(c, vpos + 4 * v2, o + 4, 4)))
+			break;
 		wr16(o + 8, packed[0]);
 		wr16(o + 10, packed[1]);
 		o[12] = flags, o[13] = spec, o[14] = tag;
@@ -220,7 +220,7 @@ static bool make_lines_and_sides(conv_t* c, struct conv_map* m)
 		free(sides);
 		m->lines = m->sides = NULL;
 	}
-	free(vx), free(names), free(special);
+	free(names), free(special);
 	return ok;
 }
 
@@ -231,9 +231,9 @@ static bool segs(conv_t* c, const struct conv_map* m, uint16_t name_src)
 {
 	const conv_in_t* l = &c->in[m->marker + ML_SEGS];
 	const uint32_t vcount = c->in[m->marker + ML_VERTEXES].size / 4, n = l->size / 12;
-	uint8_t* vx = conv_load(c, m->marker + ML_VERTEXES);
+	const uint32_t vpos = c->in[m->marker + ML_VERTEXES].pos;
 	uint8_t o[18];
-	bool ok = vx && conv_begin(c);
+	bool ok = conv_begin(c);
 	for (uint32_t i = 0; ok && i < n; i++)
 	{
 		uint8_t s[12];
@@ -259,8 +259,8 @@ static bool segs(conv_t* c, const struct conv_map* m, uint16_t name_src)
 			if (other != NO_INDEX)
 				back = m->sides[SIDE_SIZE * other + 6];
 		}
-		memcpy(o, vx + 4 * v1, 4);
-		memcpy(o + 4, vx + 4 * v2, 4);
+		if (!(ok = conv_read(c, vpos + 4 * v1, o, 4) && conv_read(c, vpos + 4 * v2, o + 4, 4)))
+			break;
 		memcpy(o + 8, s + 10, 2);                        // offset
 		wr16(o + 10, (uint16_t)(rd16(s + 4) + 0x4000)); // angle + ANG90
 		wr16(o + 12, sidenum);
@@ -270,7 +270,6 @@ static bool segs(conv_t* c, const struct conv_map* m, uint16_t name_src)
 		ok = conv_append(c, o, 18);
 	}
 	ok = ok && conv_end(c, name_src);
-	free(vx);
 	return ok;
 }
 

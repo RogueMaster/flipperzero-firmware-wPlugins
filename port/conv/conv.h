@@ -16,7 +16,7 @@
 // ARM it is a double (on a PC the cast rounds it to the same double)
 #define DC(x) ((double)x##L)
 
-#define CONV_EXTRA_NAMES 128
+#define CONV_DIR_BUF 512 // 32 directory entries
 #define CONV_BLOCK 512
 #define CONV_CACHE_BLOCKS 8
 #define CONV_WBUF 2048
@@ -66,11 +66,9 @@ typedef struct
 	uint16_t out_count;
 
 	uint32_t write_pos; // the next lump's place in the output
-	uint8_t* dir;       // the output directory, 8 bytes a lump (conv_core.c)
-	uint16_t dir_count, dir_max;
+	uint8_t dir[CONV_DIR_BUF]; // the directory's last entries, to the scratch file
+	uint16_t dir_count;  // entries so far
 	uint32_t lump_start; // of the lump being written
-	char extra[CONV_EXTRA_NAMES][8]; // names the IWAD has none of
-	uint8_t extra_count;
 
 	struct conv_map* map; // conv_map.c: the map being converted
 

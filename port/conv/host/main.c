@@ -24,6 +24,20 @@ static bool wr(void* ctx, uint32_t pos, const void* buf, uint32_t len)
 	return fseek(f, pos, SEEK_SET) == 0 && fwrite(buf, 1, len, f) == len;
 }
 
+static FILE* scratch;
+
+static bool dwr(void* ctx, uint32_t pos, const void* buf, uint32_t len)
+{
+	(void)ctx;
+	return fseek(scratch, pos, SEEK_SET) == 0 && fwrite(buf, 1, len, scratch) == len;
+}
+
+static bool drd(void* ctx, uint32_t pos, void* buf, uint32_t len)
+{
+	(void)ctx;
+	return fseek(scratch, pos, SEEK_SET) == 0 && fread(buf, 1, len, scratch) == len;
+}
+
 int main(int argc, char** argv)
 {
 	if (argc < 3)
@@ -38,7 +52,8 @@ int main(int argc, char** argv)
 		return 1;
 	}
 	fseek(files[0], 0, SEEK_END);
-	fzconv_io_t io = {files, (uint32_t)ftell(files[0]), rd, wr, NULL};
+	scratch = tmpfile();
+	fzconv_io_t io = {files, (uint32_t)ftell(files[0]), rd, wr, NULL, dwr, drd};
 	char error[96];
 	const bool ok = fzconv_run(&io, FZCONV_ALL, error, sizeof(error));
 	fclose(files[0]);

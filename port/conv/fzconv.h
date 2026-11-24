@@ -28,6 +28,9 @@ typedef struct
 	bool (*read)(void* ctx, uint32_t pos, void* buf, uint32_t len);      // from the IWAD
 	bool (*write)(void* ctx, uint32_t pos, const void* buf, uint32_t len); // to FZDOOM.WAD
 	void (*progress)(void* ctx, uint8_t percent);                        // may be NULL
+	// a scratch file for the output's directory while it is made
+	bool (*dir_write)(void* ctx, uint32_t pos, const void* buf, uint32_t len);
+	bool (*dir_read)(void* ctx, uint32_t pos, void* buf, uint32_t len);
 } fzconv_io_t;
 
 // The stages, for a partial run on a PC (FZCONV_ALL on the Flipper)

@@ -21,6 +21,7 @@
 
 #define DIR       EXT_PATH("apps_data/flipper_doom")
 #define TMP_PATH  EXT_PATH("apps_data/flipper_doom/FZDOOM.TMP")
+#define DIR_PATH  EXT_PATH("apps_data/flipper_doom/FZDOOM.DIR") // the converter's scratch
 #define LOG_PATH  EXT_PATH("apps_data/flipper_doom/convert.txt")
 
 // the IWADs it takes, in this order (FAT names are not case sensitive)
@@ -75,10 +76,14 @@ static void wait_back(Screen* s)
 
 // --- the converter's input and output
 
+static void log_line(Storage* storage, const char* text);
+
 typedef struct
 {
+	Storage* storage;
 	File* in;
 	File* out;
+	File* dir;
 	uint32_t out_size; // bytes written so far (the end of the file)
 	Screen* screen;
 	ViewPort* vp;
@@ -110,18 +115,38 @@ static bool io_write(void* ctx, uint32_t pos, const void* buf, uint32_t len)
 	return true;
 }
 
+static bool io_dir_write(void* ctx, uint32_t pos, const void* buf, uint32_t len)
+{
+	Io* io = ctx;
+	return storage_file_seek(io->dir, pos, true) && storage_file_write(io->dir, buf, len) == len;
+}
+
+static bool io_dir_read(void* ctx, uint32_t pos, void* buf, uint32_t len)
+{
+	Io* io = ctx;
+	return storage_file_seek(io->dir, pos, true) && storage_file_read(io->dir, buf, len) == len;
+}
+
 static void io_progress(void* ctx, uint8_t percent)
 {
 	Io* io = ctx;
 	if(percent == io->shown) return;
 	io->shown = percent;
+	char text[16];
+	snprintf(text, sizeof(text), "%u%%", percent);
+	log_line(io->storage, text);
 	show(io->screen, io->vp, "Making FZDOOM.WAD", "from your doom1.wad,", "about a minute", percent);
 }
 
+// a line of convert.txt, the file closed after it so that a crash keeps it;
+// with the heap free now and at its lowest
 static void log_line(Storage* storage, const char* text)
 {
+	char line[224];
+	snprintf(line, sizeof(line), "%s | free %u, block %u, lowest %u\n", text, memmgr_get_free_heap(),
+	         memmgr_heap_get_max_free_block(), memmgr_get_minimum_free_heap());
 	File* f = storage_file_alloc(storage);
-	if(storage_file_open(f, LOG_PATH, FSAM_WRITE, FSOM_CREATE_ALWAYS)) storage_file_write(f, text, strlen(text));
+	if(storage_file_open(f, LOG_PATH, FSAM_WRITE, FSOM_OPEN_APPEND)) storage_file_write(f, line, strlen(line));
 	storage_file_free(f);
 }
 
@@ -151,23 +176,28 @@ bool wadconv_ensure(Storage* storage, Gui* gui)
 		show(&s, vp, "Making FZDOOM.WAD", "from your doom1.wad,", "about a minute", 0);
 		storage_simply_mkdir(storage, DIR);
 		const size_t heap_before = memmgr_get_free_heap(), block_before = memmgr_heap_get_max_free_block();
+		storage_common_remove(storage, LOG_PATH);
+		log_line(storage, "loading the converter");
 		PluginManager* plugins = plugin_manager_alloc(CONV_PLUGIN_APPID, CONV_PLUGIN_API, firmware_api_interface);
 		const PluginManagerError loaded = plugin_manager_load_single(plugins, CONV_PLUGIN_PATH);
 		if(loaded != PluginManagerErrorNone) {
 			snprintf(error, sizeof(error), "converter not loaded (%d)", loaded);
 		} else {
 			const ConvPluginApi* api = plugin_manager_get_ep(plugins, 0);
-			Io io = {.in = storage_file_alloc(storage), .out = storage_file_alloc(storage), .screen = &s, .vp = vp};
+			log_line(storage, "converter loaded");
+			Io io = {.storage = storage, .in = storage_file_alloc(storage), .out = storage_file_alloc(storage),
+			         .dir = storage_file_alloc(storage), .screen = &s, .vp = vp};
 			if(!storage_file_open(io.in, source, FSAM_READ, FSOM_OPEN_EXISTING))
 				strlcpy(error, "cannot open doom1.wad", sizeof(error));
-			else if(!storage_file_open(io.out, TMP_PATH, FSAM_READ_WRITE, FSOM_CREATE_ALWAYS))
+			else if(!storage_file_open(io.out, TMP_PATH, FSAM_READ_WRITE, FSOM_CREATE_ALWAYS) ||
+			        !storage_file_open(io.dir, DIR_PATH, FSAM_READ_WRITE, FSOM_CREATE_ALWAYS))
 				strlcpy(error, "cannot write to the SD card", sizeof(error));
 			else {
-				fzconv_io_t conv = {&io, storage_file_size(io.in), io_read, io_write, io_progress};
+				fzconv_io_t conv = {&io, storage_file_size(io.in), io_read, io_write, io_progress, io_dir_write, io_dir_read};
 				const uint32_t start = furi_get_tick();
 				ok = api->run(&conv, FZCONV_ALL, error, sizeof(error));
 				char line[192];
-				snprintf(line, sizeof(line), "%s in %lu ms, %lu bytes; heap free %u (block %u) before the plugin%s%s\n",
+				snprintf(line, sizeof(line), "%s in %lu ms, %lu bytes; heap free %u (block %u) before the plugin%s%s",
 				         ok ? "done" : "failed", furi_get_tick() - start, io.out_size, heap_before, block_before,
 				         ok ? "" : ": ", ok ? "" : error);
 				storage_file_close(io.out);
@@ -175,6 +205,8 @@ bool wadconv_ensure(Storage* storage, Gui* gui)
 			}
 			storage_file_free(io.in);
 			storage_file_free(io.out);
+			storage_file_free(io.dir);
+			storage_common_remove(storage, DIR_PATH);
 		}
 		plugin_manager_free(plugins);
 
