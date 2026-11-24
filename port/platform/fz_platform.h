@@ -58,6 +58,10 @@ void fz_sound_play(int16_t num, int16_t volume);
 void fz_music_play(int16_t song, boolean looping);
 
 void fz_init_video(void);
+
+// fz_lum (r_main.h) is the WAD's FZLUM: the simulator reads it here, the
+// Flipper's loader wrote it into the engine image when it installed it
+void fz_init_lum(void);
 void fz_present(const uint8_t* screen, int8_t palette);
 
 #endif

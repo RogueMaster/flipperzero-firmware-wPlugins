@@ -179,6 +179,17 @@ int16_t fz_zone_regions(fz_zone_region_t* regions)
 }
 
 
+// The light table, the WAD's FZLUM (r_main.h). Zeros here: the loader writes
+// the lump into the engine image where this is (the header's lum_offset)
+// when it installs it in flash, so the app holds none of id's data and the
+// table costs no RAM.
+__attribute__((section(".rodata.fzlum"), aligned(8), used)) const uint8_t fz_lum[256 + 34 * 64] = {0};
+
+void fz_init_lum(void)
+{
+}
+
+
 void fz_init_video(void)
 {
 }

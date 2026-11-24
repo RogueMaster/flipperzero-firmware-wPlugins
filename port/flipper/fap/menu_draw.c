@@ -9,7 +9,7 @@
 
 #include <string.h>
 
-#include "ui_assets.h"
+#include "ui_res.h"
 
 #define LINE   9 // pixels from one line to the next: the font's 7 and the outline's 2
 #define TOP    11 // the first item, under the title

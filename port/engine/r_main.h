@@ -85,8 +85,17 @@ extern angle_t viewangle;
 // index's luminance in full light, and per light level a curve of what each
 // luminance becomes. A colormap is a curve (64 bytes), FZ_LIT looks up an
 // index through it: 2.4 KB instead of COLORMAP's 34 x 256 luminances.
-extern const uint8_t fz_lumbase[256];
-extern const uint8_t fz_lumcurve[34 * 64];
+// It is the WAD's (the FZLUM lump, made by the converter or mklum.py): the
+// platform has it in fz_lum (fz_platform.h), so the app holds none of id's
+// data.
+#define FZ_LUM_SIZE (256 + 34 * 64)
+#if defined FZ_LUM_RAM // the simulator reads it into RAM (fz_init_lum)
+extern uint8_t fz_lum[FZ_LUM_SIZE];
+#else
+extern const uint8_t fz_lum[FZ_LUM_SIZE];
+#endif
+#define fz_lumbase fz_lum
+#define fz_lumcurve (fz_lum + 256)
 #define fullcolormap fz_lumcurve
 #define FZ_COLORMAP_STRIDE 64
 #define FZ_LIT(colormap, index) ((colormap)[fz_lumbase[index]])

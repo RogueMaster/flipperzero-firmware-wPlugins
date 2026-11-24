@@ -25,7 +25,9 @@
 #include "gray_display.h"
 #include "sound.h"
 #include "rawsd.h"
+#include "fzwad.h"
 #include "ui.h"
+#include "ui_res.h"
 #include "menu_draw.h"
 
 #define TAG "Doom"
@@ -34,7 +36,8 @@
 // exists while the engine is being written to flash: if the Flipper is reset
 // meanwhile, the next start rewrites it without reading the flash first
 #define INSTALL_MARKER EXT_PATH("apps_data/flipper_doom/installing")
-#define WAD_FILE    EXT_PATH("apps_data/flipper_doom/FZDOOM.WAD") // copied once, too big to ship in the app
+#define WAD_FILE    FZWAD_PATH // made from the player's doom1.wad
+#define FZ_LUM_BYTES FZ_LUM_SIZE
 
 // The engine's RAM block and zone are reserved early, right after the app's
 // own small allocations. The zone is made of as many pieces of the heap as it
@@ -176,6 +179,7 @@ static void show_text(DoomApp* a, const char* l0, const char* l1, const char* l2
 // running, else the heap for a moment (when the zone could not be reserved).
 static Ui* ui_begin(DoomApp* a)
 {
+	if(!ui_res_loaded()) return NULL; // no Doom graphics yet: text screens
 	if(!a->ui_scratch) {
 		if(a->zone_pieces && a->zone_bytes[0] >= UI_SCRATCH)
 			a->ui_scratch = a->zone_base[0];
@@ -455,21 +459,26 @@ static void install_progress(void* context, uint32_t done, uint32_t total)
 }
 
 
-// Make sure the engine in flash matches engine.bin; install it if needed.
+// Make sure the engine in flash matches engine.bin with the WAD's light table
+// in it; install it if needed.
 static bool ensure_engine(DoomApp* a, fz_image_header_t* hdr)
 {
 	File* file = storage_file_alloc(a->storage);
 	bool ok = false;
 	const char* error = NULL;
+	uint8_t* lum = malloc(FZ_LUM_BYTES);
 
-	if(!storage_file_open(file, ENGINE_FILE, FSAM_READ, FSOM_OPEN_EXISTING)) {
+	if(!fzwad_read_lump(a->storage, "FZLUM", lum, FZ_LUM_BYTES)) {
+		show_text(a, "Doom", "FZDOOM.WAD is missing", "or from an older version", "Back: exit");
+		wait_back(a);
+	} else if(!storage_file_open(file, ENGINE_FILE, FSAM_READ, FSOM_OPEN_EXISTING)) {
 		show_text(a, "Doom", "engine.bin is missing", "Reinstall the app", "Back: exit");
 		wait_back(a);
 	} else {
 		const bool interrupted = storage_file_exists(a->storage, INSTALL_MARKER);
 		write_run_log(a, "");
 		trace("engine check, interrupted install: %d", interrupted);
-		switch(flash_image_check(file, hdr, !interrupted)) {
+		switch(flash_image_check(file, hdr, !interrupted, lum)) {
 		case FlashImageOk: ok = true; break;
 		case FlashImageBadFile:
 			show_text(a, "Doom", "engine.bin is damaged", "or for another version", "Back: exit");
@@ -491,7 +500,7 @@ static bool ensure_engine(DoomApp* a, fz_image_header_t* hdr)
 				storage_file_open(marker, INSTALL_MARKER, FSAM_WRITE, FSOM_CREATE_ALWAYS);
 				storage_file_free(marker);
 			}
-			ok = flash_image_install(file, hdr, install_progress, a, &error);
+			ok = flash_image_install(file, hdr, lum, install_progress, a, &error);
 			if(ok) storage_simply_remove(a->storage, INSTALL_MARKER);
 			trace("install %s, marker removed", ok ? "ok" : error);
 			if(!ok) {
@@ -502,6 +511,7 @@ static bool ensure_engine(DoomApp* a, fz_image_header_t* hdr)
 		}
 	}
 	storage_file_free(file);
+	free(lum);
 	return ok;
 }
 
@@ -680,6 +690,7 @@ int32_t doom_app(void* p)
 	app->sound = sound_start(app->storage, sound_config_load(app->storage));
 	reserve_engine_memory(app); // after the small allocations, before anything else
 
+	ui_res_load(app->storage, FZWAD_PATH); // the Doom graphics, if FZDOOM.WAD has them
 	show_splash(app, "LOADING...", -1);
 	fz_image_header_t hdr;
 	if(ensure_engine(app, &hdr)) {

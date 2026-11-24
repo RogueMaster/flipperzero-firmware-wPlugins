@@ -7,7 +7,8 @@
 #include <string.h>
 
 #include "../../platform/fz_graymap.h"
-#include "ui_assets.h"
+#include "fzwad.h"
+#include "ui_res.h"
 
 #define SOLID 0x80 // a pixel not to dither (text, boxes)
 
@@ -74,11 +75,40 @@ static void image(Ui* ui, const uint8_t* data, int w, int h, int x0, int y0)
 }
 
 
-static bool read_ui_bin(Ui* ui, uint32_t pos, void* dest, uint16_t bytes)
+// ---- FZUI (ui_res.h) ----
+
+uint8_t ui_font_width[UI_FONT_GLYPHS];
+uint8_t ui_font[UI_FONT_GLYPHS * UI_FONT_H];
+static uint32_t ui_res_pos; // FZUI in the WAD, 0 until loaded
+
+bool ui_res_load(Storage* storage, const char* wad_path)
 {
-	File* f = storage_file_alloc(ui->storage);
-	const bool ok = storage_file_open(f, APP_ASSETS_PATH("ui.bin"), FSAM_READ, FSOM_OPEN_EXISTING) &&
-	                storage_file_seek(f, pos, true) && storage_file_read(f, dest, bytes) == bytes;
+	UNUSED(wad_path);
+	uint32_t pos;
+	uint16_t size;
+	ui_res_pos = 0;
+	if(!fzwad_find(storage, "FZUI", &pos, &size) || size != UI_RES_SIZE) return false;
+	File* f = storage_file_alloc(storage);
+	const bool ok = storage_file_open(f, FZWAD_PATH, FSAM_READ, FSOM_OPEN_EXISTING) &&
+	                storage_file_seek(f, pos + UI_FONT_POS, true) &&
+	                storage_file_read(f, ui_font_width, sizeof(ui_font_width)) == sizeof(ui_font_width) &&
+	                storage_file_read(f, ui_font, sizeof(ui_font)) == sizeof(ui_font);
+	storage_file_free(f);
+	if(ok) ui_res_pos = pos;
+	return ok;
+}
+
+bool ui_res_loaded(void)
+{
+	return ui_res_pos != 0;
+}
+
+bool ui_res_read(Storage* storage, uint32_t pos, void* dest, uint16_t bytes)
+{
+	if(!ui_res_pos) return false;
+	File* f = storage_file_alloc(storage);
+	const bool ok = storage_file_open(f, FZWAD_PATH, FSAM_READ, FSOM_OPEN_EXISTING) &&
+	                storage_file_seek(f, ui_res_pos + pos, true) && storage_file_read(f, dest, bytes) == bytes;
 	storage_file_free(f);
 	return ok;
 }
@@ -86,12 +116,7 @@ static bool read_ui_bin(Ui* ui, uint32_t pos, void* dest, uint16_t bytes)
 
 bool ui_logo_small_read(Storage* storage, uint8_t* dest)
 {
-	File* f = storage_file_alloc(storage);
-	const uint16_t bytes = (UI_LOGO_SMALL_W + 1) / 2 * UI_LOGO_SMALL_H;
-	const bool ok = storage_file_open(f, APP_ASSETS_PATH("ui.bin"), FSAM_READ, FSOM_OPEN_EXISTING) &&
-	                storage_file_seek(f, UI_LOGO_SMALL_POS, true) && storage_file_read(f, dest, bytes) == bytes;
-	storage_file_free(f);
-	return ok;
+	return ui_res_read(storage, UI_LOGO_SMALL_POS, dest, (UI_LOGO_SMALL_W + 1) / 2 * UI_LOGO_SMALL_H);
 }
 
 
@@ -99,7 +124,7 @@ void ui_logo(Ui* ui, int x, int y)
 {
 	// through the out buffer (the splash draws it once)
 	const uint16_t bytes = (UI_LOGO_BIG_W + 1) / 2 * UI_LOGO_BIG_H;
-	if(read_ui_bin(ui, UI_LOGO_BIG_POS, ui->out, bytes)) image(ui, ui->out, UI_LOGO_BIG_W, UI_LOGO_BIG_H, x, y);
+	if(ui_res_read(ui->storage, UI_LOGO_BIG_POS, ui->out, bytes)) image(ui, ui->out, UI_LOGO_BIG_W, UI_LOGO_BIG_H, x, y);
 }
 
 

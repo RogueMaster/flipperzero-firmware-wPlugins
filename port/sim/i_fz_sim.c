@@ -249,6 +249,18 @@ int16_t fz_zone_regions(fz_zone_region_t* regions)
 }
 
 
+// the light table: the WAD's FZLUM, read when the renderer starts
+uint8_t fz_lum[256 + 34 * 64];
+
+void fz_init_lum(void)
+{
+	const int16_t num = W_GetNumForName("FZLUM");
+	if (W_LumpLength(num) != sizeof(fz_lum))
+		I_Error("fz_init_lum: FZLUM is %u bytes, not %u", W_LumpLength(num), (unsigned)sizeof(fz_lum));
+	fz_wad_read(W_LumpPos(num), fz_lum, sizeof(fz_lum));
+}
+
+
 void fz_init_video(void)
 {
 	const char* path1 = getenv("FZ_DUMP1");

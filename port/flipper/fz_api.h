@@ -18,7 +18,7 @@
 
 #include "../platform/fz_menu.h"
 
-#define FZ_API_VERSION 16
+#define FZ_API_VERSION 17
 
 // Buttons, as a bit mask in fz_api_t.buttons()
 enum
@@ -112,7 +112,9 @@ typedef struct
 	uint32_t got_offset;  // r9 = RAM block + got_offset
 	uint32_t relocs;      // flash address of the relocation list
 	uint32_t reloc_count; // words in the RAM block that hold RAM addresses
-	uint32_t reserved[5];
+	uint32_t lum_offset;  // from the image start: fz_lum, zeros in the file; the
+	uint32_t lum_size;    // loader writes the WAD's FZLUM there (not in crc32)
+	uint32_t reserved[3];
 } fz_image_header_t;
 
 typedef char assertImageHeaderSize[sizeof(fz_image_header_t) == 64 ? 1 : -1];

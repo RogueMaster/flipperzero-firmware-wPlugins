@@ -96,10 +96,15 @@ def main(elf_path, flash_path, out_path):
     if image_size > GAP_SIZE:
         sys.exit(f"image is {image_size} bytes, the flash gap has {GAP_SIZE}")
 
+    # the light table: zeros in the image, the WAD's FZLUM in flash (the
+    # loader writes it there); crc32 is of the image as it is, the zeros
+    lum = sym["fz_lum"] - IMAGE_ADDRESS
+    lum_size = 256 + 34 * 64
+    assert lum % 8 == 0 and body[lum - HEADER_SIZE:lum - HEADER_SIZE + lum_size] == bytes(lum_size), "fz_lum"
     header = struct.pack(
         "<16I", MAGIC, API_VERSION, image_size, zlib.crc32(body),
         sym["fz_engine_main"] | 1, ram_load, data_end - ram_start, bss_end - ram_start,
-        got - ram_start, base + len(flash), len(relocs), 0, 0, 0, 0, 0)
+        got - ram_start, base + len(flash), len(relocs), lum, lum_size, 0, 0, 0)
     open(out_path, "wb").write(header + body)
 
     print(f"engine image {image_size} B ({image_size / 1024:.1f} of {GAP_SIZE // 1024} KB flash)")

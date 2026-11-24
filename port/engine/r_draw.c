@@ -53,6 +53,9 @@
 #include "m_random.h"
 
 #include "globdata.h"
+#if defined FLIPPER_DOOM
+#include "fz_platform.h"
+#endif
 
 
 // Silhouette, needed for clipping Segs (mainly)
@@ -1076,6 +1079,9 @@ static void R_DrawMaskedColumn(R_DrawColumn_f colfunc, draw_column_vars_t *dcvar
 //
 void R_InitColormaps(void)
 {
+#if defined FLIPPER_DOOM
+	fz_init_lum(); // fz_lum from the WAD's FZLUM (fz_platform.h)
+#endif
 #if !defined FLIPPER_DOOM
 	W_ReadLumpByNum(W_GetNumForName("COLORMAP"), (uint8_t __far*)fullcolormap);
 #endif

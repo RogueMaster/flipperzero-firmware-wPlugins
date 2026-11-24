@@ -72,12 +72,13 @@ static uint32_t image_crc(const uint8_t* data, uint32_t size, uint32_t crc)
 }
 
 
-FlashImageState flash_image_check(File* file, fz_image_header_t* hdr, bool read_flash)
+FlashImageState flash_image_check(File* file, fz_image_header_t* hdr, bool read_flash, const uint8_t* lum)
 {
 	storage_file_seek(file, 0, true);
 	if(storage_file_read(file, hdr, sizeof(*hdr)) != sizeof(*hdr) || hdr->magic != FZ_IMAGE_MAGIC ||
 	   hdr->api_version != FZ_API_VERSION || hdr->image_size > GAP_END - FZ_IMAGE_ADDRESS ||
-	   storage_file_size(file) != hdr->image_size)
+	   storage_file_size(file) != hdr->image_size || hdr->lum_offset % 8 || hdr->lum_size != FZ_LUM_SIZE ||
+	   hdr->lum_offset < sizeof(*hdr) || hdr->lum_offset + hdr->lum_size > hdr->image_size)
 		return FlashImageBadFile;
 
 	// a page left half-erased by a reset has broken ECC, and reading it raises
@@ -87,9 +88,17 @@ FlashImageState flash_image_check(File* file, fz_image_header_t* hdr, bool read_
 	const fz_image_header_t* installed = (const fz_image_header_t*)FZ_IMAGE_ADDRESS;
 	if(memcmp(installed, hdr, sizeof(*hdr)) != 0) return FlashImageMissing;
 
-	// header matches; make sure the body was not damaged (or half written)
-	uint32_t crc = image_crc((const uint8_t*)FZ_IMAGE_ADDRESS + sizeof(*hdr), hdr->image_size - sizeof(*hdr), 0);
-	return crc == hdr->crc32 ? FlashImageOk : FlashImageMissing;
+	// header matches; make sure the body was not damaged (or half written):
+	// its crc as in engine.bin, with zeros where the light table is, and the
+	// table the WAD's (a WAD converted again may have another)
+	const uint8_t* flash = (const uint8_t*)FZ_IMAGE_ADDRESS;
+	static const uint8_t zeros[64];
+	uint32_t crc = image_crc(flash + sizeof(*hdr), hdr->lum_offset - sizeof(*hdr), 0);
+	for(uint32_t n = 0; n < hdr->lum_size; n += sizeof(zeros))
+		crc = image_crc(zeros, hdr->lum_size - n < sizeof(zeros) ? hdr->lum_size - n : sizeof(zeros), crc);
+	const uint32_t after = hdr->lum_offset + hdr->lum_size;
+	crc = image_crc(flash + after, hdr->image_size - after, crc);
+	return crc == hdr->crc32 && memcmp(flash + hdr->lum_offset, lum, hdr->lum_size) == 0 ? FlashImageOk : FlashImageMissing;
 }
 
 
@@ -219,7 +228,7 @@ static bool program(uint32_t address, const uint8_t* data, uint32_t length)
 
 void trace(const char* fmt, ...); // the loader's log on the SD card
 
-bool flash_image_install(File* file, const fz_image_header_t* hdr, FlashProgress progress, void* context, const char** error)
+bool flash_image_install(File* file, const fz_image_header_t* hdr, const uint8_t* lum, FlashProgress progress, void* context, const char** error)
 {
 	if(furi_hal_bt_is_active()) {
 		*error = "Turn Bluetooth off";
@@ -247,6 +256,10 @@ bool flash_image_install(File* file, const fz_image_header_t* hdr, FlashProgress
 				*error = "SD read failed";
 				break;
 			}
+			// the light table where its zeros are
+			for(uint32_t i = 0; i < len; i++)
+				if(pos + i >= hdr->lum_offset && pos + i < hdr->lum_offset + hdr->lum_size)
+					buf[i] = lum[pos + i - hdr->lum_offset];
 			// skip the header now: an ECC-protected dword can be written only once
 			uint32_t skip = pos == 0 ? sizeof(fz_image_header_t) : 0;
 			ok = program(page + off + skip, buf + skip, ((len + 7) & ~7U) - skip);
@@ -266,7 +279,7 @@ bool flash_image_install(File* file, const fz_image_header_t* hdr, FlashProgress
 
 	fz_image_header_t check;
 	trace("verify");
-	if(ok && flash_image_check(file, &check, true) != FlashImageOk) {
+	if(ok && flash_image_check(file, &check, true, lum) != FlashImageOk) {
 		ok = false;
 		*error = "Verification failed";
 	}
