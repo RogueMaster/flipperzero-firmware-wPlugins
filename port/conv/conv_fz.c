@@ -143,10 +143,12 @@ static bool fztx(conv_t* c, const gray_codes_t* g)
 			ok = conv_fail(c, "no memory for a texture", NULL);
 			break;
 		}
-		// each patch once per texture, not once per column
-		uint8_t** pdata = calloc(patches, sizeof(uint8_t*));
+		// each patch's place, size and width; its columns are read as needed
+		uint32_t* ppos = calloc(patches, sizeof(uint32_t));
 		uint32_t* psize = calloc(patches, sizeof(uint32_t));
-		if (!pdata || !psize)
+		int16_t* pwidth = calloc(patches, sizeof(int16_t));
+		uint8_t* post = malloc(CONV_COLUMN_MAX);
+		if (!ppos || !psize || !pwidth || !post)
 			ok = conv_fail(c, "no memory for a texture", NULL);
 		for (uint16_t k = 0; ok && k < patches; k++)
 		{
@@ -171,8 +173,13 @@ static bool fztx(conv_t* c, const gray_codes_t* g)
 				ok = conv_fail(c, "a patch is missing:", pname);
 				break;
 			}
+			ppos[k] = c->in[c->out[o].data_src].pos;
 			psize[k] = c->in[c->out[o].data_src].size;
-			ok = (pdata[k] = conv_load(c, c->out[o].data_src)) != NULL;
+			uint8_t h[2];
+			ok = psize[k] >= 8 && conv_read(c, ppos[k], h, 2);
+			pwidth[k] = rd16(h);
+			if (psize[k] < 8)
+				ok = conv_fail(c, "a damaged patch:", pname);
 		}
 		for (uint16_t x = 0; ok && x < w; x += FZTX_STEP)
 		{
@@ -180,22 +187,26 @@ static bool fztx(conv_t* c, const gray_codes_t* g)
 			for (uint16_t k = 0; k < patches; k++)
 			{
 				const int16_t originx = rd16(m + 22 + 10 * k), originy = rd16(m + 22 + 10 * k + 2);
-				const uint8_t* p = pdata[k];
-				const int16_t pw = rd16(p), px = x - originx;
-				if (px < 0 || px >= pw)
+				const int16_t px = x - originx;
+				if (px < 0 || px >= pwidth[k])
 					continue;
-				uint32_t q = patch_column(p, px, 4);
-				while (q < psize[k] && p[q] != 0xff)
+				// jWadUtil's column x is the patch's x - x % 4
+				uint8_t o4[4];
+				if (!(ok = conv_read(c, ppos[k] + 8 + 4 * (uint32_t)(px - px % 4), o4, 4)))
+					break;
+				const uint32_t n = rd32(o4) < psize[k] ? conv_read_column(c, ppos[k], psize[k], rd32(o4), post, CONV_COLUMN_MAX) : 0;
+				if (!n)
 				{
-					const uint8_t top = p[q], length = p[q + 1];
-					for (uint16_t r = 0; r < length && q + 3 + r < psize[k]; r++)
-					{
-						const int32_t y = originy + top + r;
-						if (y >= 0 && y < height)
-							colbuf[y] = p[q + 3 + r];
-					}
-					q += length + 4;
+					ok = conv_fail(c, "a damaged patch column", NULL);
+					break;
 				}
+				for (uint32_t q = 0; post[q] != 0xff; q += post[q + 1] + 4)
+					for (uint16_t r = 0; r < post[q + 1]; r++)
+					{
+						const int32_t y = originy + post[q] + r;
+						if (y >= 0 && y < height)
+							colbuf[y] = post[q + 3 + r];
+					}
 			}
 			// every 2nd row of 128 (the texture repeated), the mean of 2 of those
 			uint8_t codes[64];
@@ -212,9 +223,7 @@ static bool fztx(conv_t* c, const gray_codes_t* g)
 			ok = conv_write_at(c, start + at, out, 16);
 			at += 16;
 		}
-		for (uint16_t k = 0; pdata && k < patches; k++)
-			free(pdata[k]);
-		free(pdata), free(psize), free(colbuf);
+		free(ppos), free(psize), free(pwidth), free(post), free(colbuf);
 	}
 	free(tex), free(names);
 	return ok;
@@ -454,33 +463,38 @@ static bool fzsp(conv_t* c, const gray_codes_t* g)
 
 bool conv_fz_fullscreen(conv_t* c, const conv_out_t* o)
 {
-	uint8_t* p = conv_load(c, o->data_src);
-	const uint32_t psize = c->in[o->data_src].size;
-	uint8_t* out = p ? malloc(FZ_W * FZ_H) : NULL;
+	const conv_in_t* l = &c->in[o->data_src];
+	uint8_t head[8];
+	uint8_t* out = malloc(FZ_W * FZ_H);
+	uint8_t* post = malloc(CONV_COLUMN_MAX);
 	uint8_t col[256];
-	if (!out)
-		return free(p), p ? conv_fail(c, "no memory for a picture", NULL) : false;
-	const int16_t width = rd16(p), height = rd16(p + 2);
-	bool ok = width > 0 && height > 0 && height <= 256 && 8u + 4u * width <= psize;
-	if (!ok)
-		conv_fail(c, "a damaged picture", c->in[o->name_src].name);
+	bool ok = out && post && conv_read(c, l->pos, head, 8);
+	const int16_t width = rd16(head), height = rd16(head + 2);
+	if (ok && !(width > 0 && height > 0 && height <= 256 && 8u + 4u * width <= l->size))
+		ok = conv_fail(c, "a damaged picture", c->in[o->name_src].name);
+	else if (!out || !post)
+		conv_fail(c, "no memory for a picture", NULL);
 	for (uint16_t x = 0; ok && x < FZ_W; x++)
 	{
-		memset(col, 0, sizeof(col));
-		uint32_t q = rd32(p + 8 + 4 * (x * width / FZ_W));
-		while (q < psize && p[q] != 0xff)
+		uint8_t o4[4];
+		if (!(ok = conv_read(c, l->pos + 8 + 4 * (x * width / FZ_W), o4, 4)))
+			break;
+		const uint32_t n = conv_read_column(c, l->pos, l->size, rd32(o4), post, CONV_COLUMN_MAX);
+		if (!n)
 		{
-			const uint8_t top = p[q], length = p[q + 1];
-			for (uint16_t r = 0; r < length && top + r < 256 && q + 3 + r < psize; r++)
-				col[top + r] = p[q + 3 + r];
-			q += length + 4;
+			ok = conv_fail(c, "a damaged picture", c->in[o->name_src].name);
+			break;
 		}
+		memset(col, 0, sizeof(col));
+		for (uint32_t q = 0; post[q] != 0xff; q += post[q + 1] + 4)
+			for (uint16_t r = 0; r < post[q + 1] && post[q] + r < 256; r++)
+				col[post[q] + r] = post[q + 3 + r];
 		for (uint16_t y = 0; y < FZ_H; y++)
 			out[y * FZ_W + x] = col[y * height / FZ_H];
 	}
 	if (ok)
 		ok = conv_emit(c, o->name_src, out, FZ_W * FZ_H);
-	free(p), free(out);
+	free(out), free(post);
 	return ok;
 }
 
@@ -508,7 +522,11 @@ static double biquad(biquad_t* f, double x)
 }
 
 // loud(): high-pass, presence shelf, compressor, soft limiter
-static void loud(double* x, uint32_t n, double rate)
+// loud(): high-pass, presence shelf, compressor, soft limiter, in place on
+// the 8-bit samples (their values as -1..1 divided by peak first)
+static int32_t round_even(double v);
+
+static void loud(uint8_t* s, uint32_t n, double rate, double peak)
 {
 	if (!n)
 		return;
@@ -528,13 +546,14 @@ static void loud(double* x, uint32_t n, double rate)
 	double e = 0;
 	for (uint32_t i = 0; i < n; i++)
 	{
-		double v = biquad(&shelf, biquad(&hp, x[i]));
+		double v = biquad(&shelf, biquad(&hp, (s[i] - 128) / 128.0 / peak));
 		const double av = v < 0 ? -v : v;
 		e = av > e ? up * e + (1 - up) * av : down * e + (1 - down) * av;
 		double gain = peak_target / (e > 1e-4 ? e : 1e-4);
 		if (gain > max_gain)
 			gain = max_gain;
-		x[i] = conv_tanh(v * gain * DRIVE) / td;
+		const int32_t out = round_even(conv_tanh(v * gain * DRIVE) / td * 127 + 128);
+		s[i] = out < 0 ? 0 : out > 255 ? 255 : out;
 	}
 }
 
@@ -576,25 +595,13 @@ static bool digital_sound(conv_t* c, const char* dp)
 		wr16(pcm + 2, rate);
 		wr32(pcm + 4, count);
 	}
-	double* x = malloc(sizeof(double) * (count ? count : 1));
-	if (!x)
-		return free(pcm), conv_fail(c, "no memory for", ds);
-	double peak = 0;
+	uint8_t peak = 0; // the largest |sample - 128|
 	for (uint32_t i = 0; i < count; i++)
 	{
-		x[i] = (s[i] - 128) / 128.0;
-		const double av = x[i] < 0 ? -x[i] : x[i];
+		const uint8_t av = s[i] < 128 ? 128 - s[i] : s[i] - 128;
 		peak = av > peak ? av : peak;
 	}
-	for (uint32_t i = 0; i < count; i++)
-		x[i] /= peak ? peak : 1.0;
-	loud(x, count, rate);
-	for (uint32_t i = 0; i < count; i++)
-	{
-		const int32_t v = round_even(x[i] * 127 + 128);
-		s[i] = v < 0 ? 0 : v > 255 ? 255 : v;
-	}
-	free(x);
+	loud(s, count, rate, peak ? peak / 128.0 : 1.0);
 	const bool ok = count + 8 < 65536 ? conv_emit_named(c, ds, pcm, 8 + count, false)
 	                                  : conv_fail(c, "a sound too long:", ds);
 	free(pcm);
@@ -606,15 +613,16 @@ bool conv_fz_lumps(conv_t* c)
 	gray_codes_t* g = malloc(sizeof(gray_codes_t));
 	if (!g)
 		return conv_fail(c, "no memory for the grays", NULL);
-	bool ok = gray_codes(c, g) && fztx(c, g) && fzspr(c) && fzsp(c, g);
+	bool ok = gray_codes(c, g) && (CONV_TRACK("FZTX"), fztx(c, g)) && (CONV_TRACK("FZSPR"), fzspr(c)) && (CONV_TRACK("FZSP"), fzsp(c, g));
 	free(g);
 	for (uint8_t m = 1; ok && m <= 9; m++)
 	{
 		const char name[8] = {'E', '1', 'M', '0' + m};
+		CONV_TRACK(name);
 		ok = conv_map_extra(c, conv_find(c, name));
 	}
 	for (uint16_t k = 0; ok && k < c->out_count; k++)
 		if (c->out[k].kind == K_DPSOUND)
-			ok = digital_sound(c, c->in[c->out[k].name_src].name);
+			CONV_TRACK("DS"), ok = digital_sound(c, c->in[c->out[k].name_src].name);
 	return ok && conv_ui_lumps(c);
 }

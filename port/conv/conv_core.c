@@ -49,6 +49,34 @@ uint8_t* conv_load(conv_t* c, uint16_t lump)
 	return p;
 }
 
+// a column of a picture lump (at pos, size bytes): its posts and the 0xff
+// after them, read from the column's offset ofs; its length, 0 if damaged
+uint32_t conv_read_column(conv_t* c, uint32_t pos, uint32_t size, uint32_t ofs, uint8_t* buf, uint32_t cap)
+{
+	uint32_t have = 0, at = 0;
+	for (;;)
+	{
+		// the post header (2 bytes) or the 0xff must be in the buffer
+		while (have < at + 2 && ofs + have < size && have < cap)
+		{
+			const uint32_t n = size - (ofs + have) < 256 ? size - (ofs + have) : 256;
+			const uint32_t m = cap - have < n ? cap - have : n;
+			if (!conv_read(c, pos + ofs + have, buf + have, m))
+				return 0;
+			have += m;
+		}
+		if (at >= have)
+			return 0;
+		if (buf[at] == 0xff)
+			return at + 1;
+		if (at + 1 >= have)
+			return 0;
+		at += buf[at + 1] + 4;
+		if (at > cap)
+			return 0;
+	}
+}
+
 int16_t conv_find(const conv_t* c, const char* name)
 {
 	for (uint16_t i = 0; i < c->in_count; i++)
@@ -64,9 +92,14 @@ bool conv_write_at(conv_t* c, uint32_t pos, const void* data, uint32_t len)
 	return true;
 }
 
-// a lump of the output, at the next 4-byte boundary; size_zero: listed with
-// size 0, as FZTX and FZSP are (the engine reads their size in them)
-bool conv_emit_named(conv_t* c, const char* name, const void* data, uint32_t size, bool size_zero)
+// --- the output: lumps one after another at 4-byte boundaries; the
+// directory, 8 bytes a lump in memory (place, size, the name's reference:
+// an input lump's, or with NAME_EXTRA one of the names the IWAD has none of)
+
+#define NAME_EXTRA 0x8000
+
+// a lump starts: at the next 4-byte boundary
+bool conv_begin(conv_t* c)
 {
 	static const uint8_t zero[3];
 	if (c->write_pos & 3)
@@ -76,17 +109,52 @@ bool conv_emit_named(conv_t* c, const char* name, const void* data, uint32_t siz
 			return false;
 		c->write_pos += pad;
 	}
-	if (data && !conv_write_at(c, c->write_pos, data, size))
+	c->lump_start = c->write_pos;
+	return true;
+}
+
+bool conv_append(conv_t* c, const void* data, uint32_t len)
+{
+	if (!conv_write_at(c, c->write_pos, data, len))
 		return false;
+	c->write_pos += len;
+	return true;
+}
+
+static bool end_ref(conv_t* c, uint16_t ref, bool size_zero)
+{
+	const uint32_t size = c->write_pos - c->lump_start;
 	if (c->dir_count == c->dir_max)
 		return conv_fail(c, "too many lumps", NULL);
-	uint8_t* e = c->dir + 16 * c->dir_count++;
-	wr32(e, c->write_pos);
+	uint8_t* e = c->dir + 8 * c->dir_count++;
+	wr32(e, c->lump_start);
 	wr16(e + 4, size_zero || size >= 65536 ? 0 : size);
-	wr16(e + 6, 0);
-	memcpy(e + 8, name, 8);
-	c->write_pos += size;
+	wr16(e + 6, ref);
 	return true;
+}
+
+// the lump begun last ends here; size_zero: listed with size 0, as FZTX and
+// FZSP are (the engine reads their size in them)
+bool conv_end_named(conv_t* c, const char* name, bool size_zero)
+{
+	if (c->extra_count == CONV_EXTRA_NAMES)
+		return conv_fail(c, "too many lumps", NULL);
+	memcpy(c->extra[c->extra_count], name, 8);
+	return end_ref(c, NAME_EXTRA | c->extra_count++, size_zero);
+}
+
+bool conv_end(conv_t* c, uint16_t name_src)
+{
+	return end_ref(c, name_src, false);
+}
+
+// a whole lump at once; with data NULL, size bytes are left for it
+bool conv_emit_named(conv_t* c, const char* name, const void* data, uint32_t size, bool size_zero)
+{
+	if (!conv_begin(c) || (data && !conv_write_at(c, c->write_pos, data, size)))
+		return false;
+	c->write_pos += size;
+	return conv_end_named(c, name, size_zero);
 }
 
 int16_t conv_out_find(const conv_t* c, const char* name)
@@ -100,7 +168,25 @@ int16_t conv_out_find(const conv_t* c, const char* name)
 // a lump of the output, at the next 4-byte boundary
 bool conv_emit(conv_t* c, uint16_t name_src, const void* data, uint32_t size)
 {
-	return conv_emit_named(c, c->in[name_src].name, data, size, false);
+	if (!conv_begin(c) || !conv_append(c, data, size))
+		return false;
+	return conv_end(c, name_src);
+}
+
+// an input lump as it is, a piece at a time
+static bool copy_lump(conv_t* c, uint16_t name_src, uint16_t data_src)
+{
+	uint8_t buf[512];
+	const conv_in_t* l = &c->in[data_src];
+	if (!conv_begin(c))
+		return false;
+	for (uint32_t at = 0; at < l->size; at += sizeof(buf))
+	{
+		const uint32_t n = l->size - at < sizeof(buf) ? l->size - at : sizeof(buf);
+		if (!conv_read(c, l->pos + at, buf, n) || !conv_append(c, buf, n))
+			return false;
+	}
+	return conv_end(c, name_src);
 }
 
 static bool read_directory(conv_t* c)
@@ -286,23 +372,20 @@ bool fzconv_run(const fzconv_io_t* io, uint8_t stages, char* error, uint16_t err
 	conv_t c = {.io = io, .error = error, .error_size = error_size};
 	bool ok = read_directory(&c) && build_list(&c);
 	c.dir_max = ok ? c.out_count + 256 : 0; // and the Flipper's lumps (about 100)
-	if (ok && !(c.dir = malloc(16 * c.dir_max)))
+	if (ok && !(c.dir = malloc(8 * c.dir_max)))
 		ok = conv_fail(&c, "no memory for the directory", NULL);
 	c.write_pos = 12;
 
 	for (uint16_t k = 0; ok && k < c.out_count; k++)
 	{
 		const conv_out_t* o = &c.out[k];
+		CONV_TRACK(c.in[o->name_src].name);
 		if (o->kind == K_MAP)
 			ok = conv_map_lump(&c, o);
 		else if (o->kind == K_FULLSCREEN)
 			ok = conv_fz_fullscreen(&c, o);
 		else if (o->kind == K_COPY)
-		{
-			uint8_t* data = conv_load(&c, o->data_src);
-			ok = data && conv_emit(&c, o->name_src, data, c.in[o->data_src].size);
-			free(data);
-		}
+			ok = copy_lump(&c, o->name_src, o->data_src);
 		else
 			ok = conv_gfx_lump(&c, o);
 		if (io->progress)
@@ -319,7 +402,17 @@ bool fzconv_run(const fzconv_io_t* io, uint8_t stages, char* error, uint16_t err
 		wr16(h + 4, c.dir_count);
 		wr16(h + 6, 0);
 		wr32(h + 8, c.write_pos);
-		ok = io->write(io->ctx, c.write_pos, c.dir, 16 * c.dir_count) && io->write(io->ctx, 0, h, 12);
+		for (uint16_t i = 0; ok && i < c.dir_count; i++)
+		{
+			const uint8_t* d = c.dir + 8 * i;
+			const uint16_t ref = rd16(d + 6);
+			uint8_t e[16];
+			memcpy(e, d, 6);
+			wr16(e + 6, 0);
+			memcpy(e + 8, ref & NAME_EXTRA ? c.extra[ref & ~NAME_EXTRA] : c.in[ref].name, 8);
+			ok = io->write(io->ctx, c.write_pos + 16 * i, e, 16);
+		}
+		ok = ok && io->write(io->ctx, 0, h, 12);
 		if (!ok)
 			conv_fail(&c, "FZDOOM.WAD cannot be written", NULL);
 	}

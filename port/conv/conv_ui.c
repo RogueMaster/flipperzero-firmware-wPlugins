@@ -134,45 +134,50 @@ static double bright(const uint8_t* pal, uint8_t i)
 	return (0.6 * pal[3 * i] + 0.3 * pal[3 * i + 1] + 0.1 * pal[3 * i + 2]) / 255;
 }
 
+// a pixel of a logo at w x h: the mean brightness of what it covers, scaled
+// by area; -1 transparent (less than half of what it covers is opaque)
+static double logo_pixel(const int16_t* px, int16_t sw, int16_t sh, const uint8_t* pal, uint16_t w, uint16_t h,
+                         uint16_t x, uint16_t y)
+{
+	double sum = 0, cover = 0, opaque = 0;
+	const double x0 = (double)x * sw / w, x1 = (double)(x + 1) * sw / w;
+	const double y0 = (double)y * sh / h, y1 = (double)(y + 1) * sh / h;
+	for (int16_t sy = (int16_t)y0; sy < sh && sy < y1; sy++)
+		for (int16_t sx = (int16_t)x0; sx < sw && sx < x1; sx++)
+		{
+			const double a = ((sx + 1 < x1 ? sx + 1 : x1) - (sx > x0 ? sx : x0))
+			               * ((sy + 1 < y1 ? sy + 1 : y1) - (sy > y0 ? sy : y0));
+			cover += a;
+			if (px[sy * sw + sx] >= 0)
+				opaque += a, sum += a * bright(pal, px[sy * sw + sx]);
+		}
+	return opaque * 2 >= cover ? sum / opaque : -1;
+}
+
 // a logo at w x h as nibbles: its brightness stretched to the brightest
-// pixel (^0.55); scaled by area (a pixel is opaque when half of what it
-// covers is)
+// pixel (^0.55); two passes, the brightest first
 static void logo(const int16_t* px, int16_t sw, int16_t sh, const uint8_t* pal, uint16_t w, uint16_t h, uint8_t* out)
 {
-	double* v = malloc(sizeof(double) * w * h);
 	double hi = 0;
 	for (uint16_t y = 0; y < h; y++)
 		for (uint16_t x = 0; x < w; x++)
 		{
-			double sum = 0, cover = 0, opaque = 0;
-			const double x0 = (double)x * sw / w, x1 = (double)(x + 1) * sw / w;
-			const double y0 = (double)y * sh / h, y1 = (double)(y + 1) * sh / h;
-			for (int16_t sy = (int16_t)y0; sy < sh && sy < y1; sy++)
-				for (int16_t sx = (int16_t)x0; sx < sw && sx < x1; sx++)
-				{
-					const double a = ((sx + 1 < x1 ? sx + 1 : x1) - (sx > x0 ? sx : x0))
-					               * ((sy + 1 < y1 ? sy + 1 : y1) - (sy > y0 ? sy : y0));
-					cover += a;
-					if (px[sy * sw + sx] >= 0)
-						opaque += a, sum += a * bright(pal, px[sy * sw + sx]);
-				}
-			v[y * w + x] = opaque * 2 >= cover ? sum / opaque : -1;
-			if (v[y * w + x] > hi)
-				hi = v[y * w + x];
+			const double v = logo_pixel(px, sw, sh, pal, w, h, x, y);
+			hi = v > hi ? v : hi;
 		}
 	const uint16_t row = (w + 1) / 2;
 	memset(out, 0, row * h);
 	for (uint16_t y = 0; y < h; y++)
 		for (uint16_t x = 0; x < w; x++)
 		{
-			if (v[y * w + x] < 0)
+			const double v = logo_pixel(px, sw, sh, pal, w, h, x, y);
+			if (v < 0)
 				continue;
-			double b = conv_pow(v[y * w + x] / (hi ? hi : 1), 0.55);
+			double b = conv_pow(v / (hi ? hi : 1), 0.55);
 			b = b > 1 ? 1 : b;
 			const uint8_t n = 1 + (uint8_t)(b * 14 + 0.5 < 14 ? (int32_t)(b * 14 + 0.5) : 14);
 			out[y * row + x / 2] |= n << (4 * (x & 1));
 		}
-	free(v);
 }
 
 static bool fzui(conv_t* c)
@@ -228,5 +233,5 @@ static bool fzui(conv_t* c)
 
 bool conv_ui_lumps(conv_t* c)
 {
-	return fzlum(c) && fzui(c);
+	return (CONV_TRACK("FZLUM"), fzlum(c)) && (CONV_TRACK("FZUI"), fzui(c));
 }

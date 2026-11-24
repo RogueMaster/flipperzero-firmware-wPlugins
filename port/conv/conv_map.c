@@ -112,48 +112,49 @@ static int32_t texture_num(const uint8_t* names, uint16_t count, const uint8_t* 
 	return 0;
 }
 
-// --- LINEDEFS and SIDEDEFS: processLinedefs, processSidedefs, packSidedefs
+// --- LINEDEFS and SIDEDEFS: processLinedefs, processSidedefs, packSidedefs.
+// The lines and sides are read a record at a time (SIDEDEFS is a map's
+// biggest lump); the packed sides grow as they come.
+
+// a side as bytes: texture offset, row offset, top, bottom, mid, sector
+static bool read_side(conv_t* c, const struct conv_map* m, const uint8_t* names, uint16_t name_count, uint16_t num,
+                      uint8_t* d)
+{
+	uint8_t s[30];
+	if (!conv_read(c, c->in[m->marker + ML_SIDEDEFS].pos + 30 * (uint32_t)num, s, 30))
+		return false;
+	const int16_t rowoffset = rd16(s + 2), sector = rd16(s + 28);
+	const int32_t top = texture_num(names, name_count, s + 4), bottom = texture_num(names, name_count, s + 12),
+	              mid = texture_num(names, name_count, s + 20);
+	if (!fits_byte(rowoffset) || !fits_byte(sector) || top > 255 || bottom > 255 || mid > 255)
+		return conv_fail(c, "a side does not fit in bytes", NULL);
+	memcpy(d, s, 2);
+	d[2] = rowoffset, d[3] = top, d[4] = bottom, d[5] = mid, d[6] = sector;
+	return true;
+}
 
 static bool make_lines_and_sides(conv_t* c, struct conv_map* m)
 {
-	uint8_t *vx = NULL, *ld = NULL, *names = NULL, *raw_sides = NULL, *sides = NULL, *special = NULL;
+	uint8_t *vx = NULL, *names = NULL, *sides = NULL, *special = NULL;
 	uint16_t name_count = 0;
-	bool ok = (vx = conv_load(c, m->marker + ML_VERTEXES)) && (ld = conv_load(c, m->marker + ML_LINEDEFS))
-	          && texture_names(c, &names, &name_count);
+	bool ok = (vx = conv_load(c, m->marker + ML_VERTEXES)) && texture_names(c, &names, &name_count);
 	const uint32_t vcount = c->in[m->marker + ML_VERTEXES].size / 4;
-	const uint16_t lcount = c->in[m->marker + ML_LINEDEFS].size / 14;
+	const conv_in_t* ld = &c->in[m->marker + ML_LINEDEFS];
+	const uint16_t lcount = ld->size / 14;
 	const uint32_t raw_count = c->in[m->marker + ML_SIDEDEFS].size / 30;
-
-	// the sides as bytes (read 30 bytes at a time: they are the biggest lump)
-	if (ok && !(raw_sides = malloc(SIDE_SIZE * raw_count + 1)))
-		ok = conv_fail(c, "no memory for SIDEDEFS", NULL);
-	for (uint32_t i = 0; ok && i < raw_count; i++)
-	{
-		uint8_t s[30];
-		if (!(ok = conv_read(c, c->in[m->marker + ML_SIDEDEFS].pos + 30 * i, s, 30)))
-			break;
-		const int16_t rowoffset = rd16(s + 2), sector = rd16(s + 28);
-		const int32_t top = texture_num(names, name_count, s + 4), bottom = texture_num(names, name_count, s + 12),
-		              mid = texture_num(names, name_count, s + 20);
-		if (!fits_byte(rowoffset) || !fits_byte(sector) || top > 255 || bottom > 255 || mid > 255)
-		{
-			ok = conv_fail(c, "a side does not fit in bytes", NULL);
-			break;
-		}
-		uint8_t* d = raw_sides + SIDE_SIZE * i;
-		memcpy(d, s, 2);
-		d[2] = rowoffset, d[3] = top, d[4] = bottom, d[5] = mid, d[6] = sector;
-	}
 
 	// the lines, their sides packed: a line with a special gets sides of its
 	// own, the others share sides that are the same
-	if (ok && (!(m->lines = malloc(LINE_SIZE * lcount + 1)) || !(sides = malloc(SIDE_SIZE * 2 * lcount + 1))
-	           || !(special = malloc(2 * lcount + 1))))
+	uint32_t capacity = raw_count + 16;
+	if (ok && (!(m->lines = malloc(LINE_SIZE * lcount + 1)) || !(sides = malloc(SIDE_SIZE * capacity))
+	           || !(special = malloc(capacity))))
 		ok = conv_fail(c, "no memory for LINEDEFS", NULL);
 	uint16_t count = 0;
 	for (uint16_t i = 0; ok && i < lcount; i++)
 	{
-		const uint8_t* l = ld + 14 * i;
+		uint8_t l[14];
+		if (!(ok = conv_read(c, ld->pos + 14 * (uint32_t)i, l, 14)))
+			break;
 		const uint16_t v1 = rd16(l), v2 = rd16(l + 2), side[2] = {rd16(l + 10), rd16(l + 12)};
 		const int16_t flags = rd16(l + 4), spec = rd16(l + 6), tag = rd16(l + 8);
 		if (v1 >= vcount || v2 >= vcount || side[0] >= raw_count || (side[1] != NO_INDEX && side[1] >= raw_count))
@@ -167,11 +168,13 @@ static bool make_lines_and_sides(conv_t* c, struct conv_map* m)
 			break;
 		}
 		uint16_t packed[2] = {NO_INDEX, NO_INDEX};
-		for (uint8_t s = 0; s < 2; s++)
+		for (uint8_t s = 0; ok && s < 2; s++)
 		{
 			if (side[s] == NO_INDEX)
 				continue;
-			const uint8_t* d = raw_sides + SIDE_SIZE * side[s];
+			uint8_t d[SIDE_SIZE];
+			if (!(ok = read_side(c, m, names, name_count, side[s], d)))
+				break;
 			const uint8_t is_special = (uint8_t)spec != 0;
 			int32_t found = -1;
 			if (!is_special) // the first equal side that is not a special line's
@@ -180,6 +183,21 @@ static bool make_lines_and_sides(conv_t* c, struct conv_map* m)
 						found = k;
 			if (found < 0)
 			{
+				if (count == capacity)
+				{
+					capacity += 256;
+					uint8_t* more = realloc(sides, SIDE_SIZE * capacity);
+					uint8_t* more_special = more ? realloc(special, capacity) : NULL;
+					if (more)
+						sides = more;
+					if (more_special)
+						special = more_special;
+					if (!more || !more_special)
+					{
+						ok = conv_fail(c, "no memory for SIDEDEFS", NULL);
+						break;
+					}
+				}
 				memcpy(sides + SIDE_SIZE * count, d, SIDE_SIZE);
 				special[count] = is_special;
 				found = count++;
@@ -202,7 +220,7 @@ static bool make_lines_and_sides(conv_t* c, struct conv_map* m)
 		free(sides);
 		m->lines = m->sides = NULL;
 	}
-	free(vx), free(ld), free(names), free(raw_sides), free(special);
+	free(vx), free(names), free(special);
 	return ok;
 }
 
@@ -214,10 +232,8 @@ static bool segs(conv_t* c, const struct conv_map* m, uint16_t name_src)
 	const conv_in_t* l = &c->in[m->marker + ML_SEGS];
 	const uint32_t vcount = c->in[m->marker + ML_VERTEXES].size / 4, n = l->size / 12;
 	uint8_t* vx = conv_load(c, m->marker + ML_VERTEXES);
-	uint8_t* out = vx ? malloc(18 * n + 1) : NULL;
-	if (!out)
-		return free(vx), vx ? conv_fail(c, "no memory for SEGS", NULL) : false;
-	bool ok = true;
+	uint8_t o[18];
+	bool ok = vx && conv_begin(c);
 	for (uint32_t i = 0; ok && i < n; i++)
 	{
 		uint8_t s[12];
@@ -243,7 +259,6 @@ static bool segs(conv_t* c, const struct conv_map* m, uint16_t name_src)
 			if (other != NO_INDEX)
 				back = m->sides[SIDE_SIZE * other + 6];
 		}
-		uint8_t* o = out + 18 * i;
 		memcpy(o, vx + 4 * v1, 4);
 		memcpy(o + 4, vx + 4 * v2, 4);
 		memcpy(o + 8, s + 10, 2);                        // offset
@@ -252,10 +267,9 @@ static bool segs(conv_t* c, const struct conv_map* m, uint16_t name_src)
 		wr16(o + 14, linenum);
 		o[16] = m->sides[SIDE_SIZE * sidenum + 6];
 		o[17] = back;
+		ok = conv_append(c, o, 18);
 	}
-	if (ok)
-		ok = conv_emit(c, name_src, out, 18 * n);
-	free(out);
+	ok = ok && conv_end(c, name_src);
 	free(vx);
 	return ok;
 }
@@ -417,16 +431,16 @@ static bool blockmap(conv_t* c, uint16_t name_src, const uint8_t* in, uint32_t s
 	if (size < 8)
 		return conv_fail(c, "a damaged BLOCKMAP", NULL);
 	const uint32_t cells = (uint32_t)rd16(in + 4) * rd16(in + 6);
-	if (8 + 2 * cells > size)
+	if (8 + 2 * cells > size || size > 2 * 65536)
 		return conv_fail(c, "a damaged BLOCKMAP", NULL);
-	// each cell's list: where its line numbers start in the input, how many
-	uint32_t* start = malloc(4 * cells + 1);
-	uint16_t* len = malloc(2 * cells + 1);
-	uint16_t* order = malloc(2 * cells + 1);
-	uint16_t* shared = malloc(2 * cells + 1); // the lists written, in order
-	uint16_t* offset = malloc(2 * cells + 1); // each cell's new offset
-	uint8_t* out = malloc(size + 2 * cells + 8);
-	bool ok = start && len && order && shared && offset && out;
+	// each cell's list length (its start is in the input's offsets, after the
+	// leading 0); the cells by length; each cell's offset; which were written
+#define START(i) (rd16(in + 8 + 2 * (i)) + 1)
+	uint16_t* len = malloc(2 * cells + 2);
+	uint16_t* order = malloc(2 * cells + 2);
+	uint16_t* offset = malloc(2 * cells + 2);
+	uint8_t* written = calloc(cells / 8 + 1, 1);
+	bool ok = len && order && offset && written;
 	if (!ok)
 		conv_fail(c, "no memory for BLOCKMAP", NULL);
 	for (uint32_t i = 0; ok && i < cells; i++)
@@ -440,7 +454,6 @@ static bool blockmap(conv_t* c, uint16_t name_src, const uint8_t* in, uint32_t s
 			ok = conv_fail(c, "a damaged BLOCKMAP list", NULL);
 			break;
 		}
-		start[i] = at + 2;
 		len[i] = (k - at - 2) / 2;
 		order[i] = i;
 	}
@@ -457,27 +470,25 @@ static bool blockmap(conv_t* c, uint16_t name_src, const uint8_t* in, uint32_t s
 		}
 		order[j] = x;
 	}
-	uint32_t at = 8 + 2 * cells, n_shared = 0;
+	ok = ok && conv_begin(c);
 	if (ok)
-		memcpy(out, in, 8);
+		c->write_pos += 8 + 2 * cells; // the header and the offsets, at the end
 	for (uint32_t i = 0; ok && i < cells; i++)
 	{
 		const uint16_t cell = order[i];
 		int32_t place = -1;
-		for (uint32_t s = 0; s < n_shared && place < 0; s++)
+		for (uint32_t s = 0; s < i && place < 0; s++) // the lists written, in order
 		{
-			const uint16_t d = shared[s];
-			if (ends_with(in + start[d], len[d], in + start[cell], len[cell]))
+			const uint16_t d = order[s];
+			if ((written[d / 8] & (1 << (d & 7))) && ends_with(in + 2 * START(d), len[d], in + 2 * START(cell), len[cell]))
 				place = offset[d] + (len[d] - len[cell]);
 		}
 		if (place < 0)
 		{
-			place = at / 2;
-			wr16(out + at, 0);
-			memcpy(out + at + 2, in + start[cell], 2 * len[cell]);
-			wr16(out + at + 2 + 2 * len[cell], 0xffff);
-			at += 4 + 2 * len[cell];
-			shared[n_shared++] = cell;
+			place = (c->write_pos - c->lump_start) / 2;
+			static const uint8_t zero[2] = {0, 0}, end[2] = {0xff, 0xff};
+			ok = conv_append(c, zero, 2) && conv_append(c, in + 2 * START(cell), 2 * len[cell]) && conv_append(c, end, 2);
+			written[cell / 8] |= 1 << (cell & 7);
 		}
 		if (place > 0xffff)
 		{
@@ -486,11 +497,12 @@ static bool blockmap(conv_t* c, uint16_t name_src, const uint8_t* in, uint32_t s
 		}
 		offset[cell] = place;
 	}
-	for (uint32_t i = 0; ok && i < cells; i++)
-		wr16(out + 8 + 2 * i, offset[i]);
-	if (ok)
-		ok = conv_emit(c, name_src, out, at);
-	free(start), free(len), free(order), free(shared), free(offset), free(out);
+	for (uint32_t i = 0; ok && i < cells; i++) // the offsets, in place of the lengths
+		wr16((uint8_t*)(len + i), offset[i]);
+	ok = ok && conv_write_at(c, c->lump_start, in, 8) && conv_write_at(c, c->lump_start + 8, len, 2 * cells)
+	     && conv_end(c, name_src);
+	free(len), free(order), free(offset), free(written);
+#undef START
 	return ok;
 }
 
@@ -590,8 +602,7 @@ static bool sector_lump(conv_t* c, const struct conv_map* m, const char* name)
 	uint16_t* first = calloc(numsectors + 1, 2);
 	uint16_t* fill = calloc(numsectors + 1, 2);
 	uint16_t* list = malloc(2 * 2 * m->line_count + 2);
-	uint8_t* out = malloc(2 + 8 * numsectors + 2 * (numsectors + 1) + 4 * m->line_count);
-	bool ok = first && fill && list && out;
+	bool ok = first && fill && list;
 	if (!ok)
 		conv_fail(c, "no memory for", name);
 	for (uint8_t pass = 0; ok && pass < 2; pass++)
@@ -623,10 +634,11 @@ static bool sector_lump(conv_t* c, const struct conv_map* m, const char* name)
 			for (uint16_t s = 0; s < numsectors; s++)
 				first[s + 1] += first[s];
 	}
-	uint8_t* o = out + 2;
+	uint8_t o[8];
 	if (ok)
-		wr16(out, numsectors);
-	for (uint16_t s = 0; ok && s < numsectors; s++, o += 8)
+		wr16(o, numsectors);
+	ok = ok && conv_begin(c) && conv_append(c, o, 2);
+	for (uint16_t s = 0; ok && s < numsectors; s++)
 	{
 		if (first[s + 1] == first[s])
 		{
@@ -664,14 +676,14 @@ static bool sector_lump(conv_t* c, const struct conv_map* m, const char* name)
 			break;
 		}
 		o[4] = top, o[5] = bottom, o[6] = left, o[7] = right;
+		ok = conv_append(c, o, 8);
 	}
-	for (uint16_t s = 0; ok && s <= numsectors; s++, o += 2)
-		wr16(o, first[s]);
-	for (uint16_t k = 0; ok && k < first[numsectors]; k++, o += 2)
-		wr16(o, list[k]);
-	if (ok)
-		ok = conv_emit_named(c, name, out, o - out, false);
-	free(first), free(fill), free(list), free(out);
+	for (uint16_t s = 0; ok && s <= numsectors; s++)
+		wr16(o, first[s]), ok = conv_append(c, o, 2);
+	for (uint16_t k = 0; ok && k < first[numsectors]; k++)
+		wr16(o, list[k]), ok = conv_append(c, o, 2);
+	ok = ok && conv_end_named(c, name, false);
+	free(first), free(fill), free(list);
 	return ok;
 }
 
@@ -680,13 +692,10 @@ static bool sight_lump(conv_t* c, const struct conv_map* m, const char* name)
 {
 	const conv_in_t* l = &c->in[m->marker + ML_SEGS];
 	const uint32_t n = l->size / 12;
-	uint8_t* out = malloc(12 * n + 1);
-	if (!out)
-		return conv_fail(c, "no memory for", name);
-	bool ok = true;
+	bool ok = conv_begin(c);
 	for (uint32_t i = 0; ok && i < n; i++)
 	{
-		uint8_t s[12];
+		uint8_t s[12], o[12];
 		if (!(ok = conv_read(c, l->pos + 12 * i, s, 12)))
 			break;
 		const uint16_t linenum = rd16(s + 6);
@@ -695,15 +704,12 @@ static bool sight_lump(conv_t* c, const struct conv_map* m, const char* name)
 			ok = conv_fail(c, "a damaged seg in", name);
 			break;
 		}
-		uint8_t* o = out + 12 * i;
 		wr16(o, linenum);
 		memcpy(o + 2, m->lines + LINE_SIZE * linenum, 8);
 		seg_sectors(m, s, o + 10, o + 11);
+		ok = conv_append(c, o, 12);
 	}
-	if (ok)
-		ok = conv_emit_named(c, name, out, 12 * n, false);
-	free(out);
-	return ok;
+	return ok && conv_end_named(c, name, false);
 }
 
 // E1MxNOD: the BSP nodes in 16 bytes, each child's box as 4-bit codes inside
@@ -717,9 +723,14 @@ static bool nodes_lump(conv_t* c, const struct conv_map* m, const char* name)
 	if (!raw)
 		return false;
 	const uint16_t n = c->in[m->marker + ML_NODES].size / 28;
-	uint8_t* out = malloc(8 + 16 * n);
-	int32_t* stack = malloc(sizeof(int32_t) * 5 * (n + 1)); // node, top, bottom, left, right
-	bool ok = out && stack && n > 0;
+	// the stack: node, top, bottom, left, right; a pop pushes at most two, so
+	// it never holds more than the tree is deep, plus one
+	const uint32_t stack_max = 256;
+	int32_t* stack = malloc(sizeof(int32_t) * 5 * stack_max);
+	uint8_t out[16];
+	bool ok = stack && n > 0 && conv_begin(c);
+	if (ok)
+		c->write_pos += 8 + 16 * n; // written in place
 	if (!ok)
 		conv_fail(c, n ? "no memory for" : "no nodes in", name);
 	uint32_t sp = 0;
@@ -734,6 +745,7 @@ static bool nodes_lump(conv_t* c, const struct conv_map* m, const char* name)
 			wr16(out + 2 * k, v);
 			stack[1 + k] = v;
 		}
+		ok = conv_write_at(c, c->lump_start, out, 8);
 		sp = 1;
 	}
 	while (ok && sp)
@@ -742,7 +754,7 @@ static bool nodes_lump(conv_t* c, const struct conv_map* m, const char* name)
 		const int32_t num = stack[5 * sp], top = stack[5 * sp + 1], bottom = stack[5 * sp + 2];
 		const int32_t left = stack[5 * sp + 3], right = stack[5 * sp + 4];
 		const uint8_t* node = raw + 28 * num;
-		uint8_t* o = out + 8 + 16 * num;
+		uint8_t* o = out;
 		memcpy(o, node, 8);          // x, y, dx, dy
 		memcpy(o + 8, node + 24, 4); // children
 		const int32_t h = top - bottom, w = right - left;
@@ -773,7 +785,7 @@ static bool nodes_lump(conv_t* c, const struct conv_map* m, const char* name)
 			const uint16_t child = rd16(node + 24 + 2 * ch);
 			if (child & NF_SUBSECTOR)
 				continue;
-			if (child >= n || sp >= n)
+			if (child >= n || sp >= stack_max)
 			{
 				ok = conv_fail(c, "a damaged node in", name);
 				break;
@@ -785,10 +797,10 @@ static bool nodes_lump(conv_t* c, const struct conv_map* m, const char* name)
 			stack[5 * sp + 4] = box_high(left, w, qr);
 			sp++;
 		}
+		ok = ok && conv_write_at(c, c->lump_start + 8 + 16 * num, o, 16);
 	}
-	if (ok)
-		ok = conv_emit_named(c, name, out, 8 + 16 * n, false);
-	free(raw), free(out), free(stack);
+	ok = ok && conv_end_named(c, name, false);
+	free(raw), free(stack);
 	return ok;
 }
 
@@ -803,9 +815,8 @@ bool conv_map_extra(conv_t* c, uint16_t marker)
 	bool ok = sector_lump(c, &m, name);
 	memcpy(name + 4, "SGT", 3);
 	ok = ok && sight_lump(c, &m, name);
-	memcpy(name + 4, "NOD", 3);
-	ok = ok && nodes_lump(c, &m, name);
 	free(m.lines);
 	free(m.sides);
-	return ok;
+	memcpy(name + 4, "NOD", 3);
+	return ok && nodes_lump(c, &m, name);
 }

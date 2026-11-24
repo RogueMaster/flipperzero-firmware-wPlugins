@@ -11,6 +11,12 @@
 
 #include "fzconv.h"
 
+#define CONV_EXTRA_NAMES 128
+
+#if !defined CONV_TRACK
+#define CONV_TRACK(s) ((void)0) // the PC's peak heap count (host/track.h)
+#endif
+
 // a lump of the IWAD
 typedef struct
 {
@@ -52,8 +58,11 @@ typedef struct
 	uint16_t out_count;
 
 	uint32_t write_pos; // the next lump's place in the output
-	uint8_t* dir;       // the output directory, 16 bytes a lump
+	uint8_t* dir;       // the output directory, 8 bytes a lump (conv_core.c)
 	uint16_t dir_count, dir_max;
+	uint32_t lump_start; // of the lump being written
+	char extra[CONV_EXTRA_NAMES][8]; // names the IWAD has none of
+	uint8_t extra_count;
 
 	struct conv_map* map; // conv_map.c: the map being converted
 } conv_t;
@@ -63,6 +72,8 @@ bool conv_fail(conv_t* c, const char* what, const char* name);
 bool conv_read(conv_t* c, uint32_t pos, void* buf, uint32_t len);
 uint8_t* conv_load(conv_t* c, uint16_t lump); // malloc'ed, NULL on an error
 int16_t conv_find(const conv_t* c, const char* name); // first lump with it, -1
+uint32_t conv_read_column(conv_t* c, uint32_t pos, uint32_t size, uint32_t ofs, uint8_t* buf, uint32_t cap);
+#define CONV_COLUMN_MAX 1024 // the longest picture column the converter takes
 bool conv_emit(conv_t* c, uint16_t name_src, const void* data, uint32_t size);
 
 // conv_gfx.c
@@ -83,6 +94,11 @@ bool conv_ui_lumps(conv_t* c);
 // conv_core.c, for the lumps the IWAD has no name for
 int16_t conv_out_find(const conv_t* c, const char* name); // in the output list
 bool conv_emit_named(conv_t* c, const char* name, const void* data, uint32_t size, bool size_zero);
+// a lump written in pieces: begin, append..., end
+bool conv_begin(conv_t* c);
+bool conv_append(conv_t* c, const void* data, uint32_t len);
+bool conv_end(conv_t* c, uint16_t name_src);
+bool conv_end_named(conv_t* c, const char* name, bool size_zero);
 bool conv_write_at(conv_t* c, uint32_t pos, const void* data, uint32_t len);
 
 // conv_math.c

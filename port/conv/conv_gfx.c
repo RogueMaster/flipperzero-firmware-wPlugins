@@ -96,73 +96,95 @@ static bool dpsound(conv_t* c, const conv_out_t* o, const uint8_t* in, uint32_t 
 	return ok;
 }
 
-// the bytes of a patch column: its posts and the 0xff after them
-static uint32_t column_size(const uint8_t* in, uint32_t size, uint32_t at)
+static uint32_t crc32_bytes(const uint8_t* p, uint32_t n)
 {
-	const uint32_t start = at;
-	while (at < size && in[at] != 0xff)
+	uint32_t crc = ~0u;
+	while (n--)
 	{
-		if (at + 1 >= size)
-			return 0;
-		at += 2 + in[at + 1] + 2;
+		crc ^= *p++;
+		for (uint8_t b = 0; b < 8; b++)
+			crc = (crc >> 1) ^ (0xEDB88320u & -(crc & 1));
 	}
-	return at < size ? at + 1 - start : 0;
+	return ~crc;
 }
 
 // processSprite / processWall and compressPicture in one: column x shows
 // the original column x - x % step, and a column the same as an earlier one
-// is not written again (in the order jWadUtil writes them)
-static bool picture(conv_t* c, const conv_out_t* o, const uint8_t* in, uint32_t size, uint8_t step)
+// is not written again (in the order jWadUtil writes them). A column at a
+// time from the WAD: the header and the column table are written last.
+static bool picture(conv_t* c, const conv_out_t* o, uint8_t step)
 {
-	if (size < 8)
-		return conv_fail(c, "a damaged picture", c->in[o->name_src].name);
-	const uint16_t width = rd16(in);
-	if (8 + 4u * width > size)
-		return conv_fail(c, "a damaged picture", c->in[o->name_src].name);
-	uint32_t* start = malloc(width * 2 * sizeof(uint32_t)); // a column's bytes in the input
-	uint32_t* length = start + width;
-	uint8_t* out = malloc(size + 4u * width); // never bigger than this
-	if (!start || !out)
+	const conv_in_t* l = &c->in[o->data_src];
+	const char* name = c->in[o->name_src].name;
+	uint8_t head[8];
+	if (l->size < 8 || !conv_read(c, l->pos, head, 8))
+		return l->size < 8 ? conv_fail(c, "a damaged picture", name) : false;
+	const uint16_t width = rd16(head);
+	if (8 + 4u * width > l->size)
+		return conv_fail(c, "a damaged picture", name);
+	// per column: its offset in the input, then its place in the output; and
+	// of the columns written their length and crc, to find equal ones
+	uint32_t* ofs = malloc(4 * width);
+	uint32_t* place = malloc(4 * width);
+	uint32_t* crc = malloc(4 * width);
+	uint16_t* length = malloc(2 * width);
+	uint16_t* written = malloc(2 * width); // which x each written column was
+	uint8_t* col = malloc(2 * CONV_COLUMN_MAX);
+	bool ok = ofs && place && crc && length && written && col;
+	if (!ok)
+		conv_fail(c, "no memory for", name);
+	uint16_t count = 0;
+	ok = ok && conv_read(c, l->pos + 8, ofs, 4 * width) && conv_begin(c);
+	if (ok)
+		c->write_pos += 8 + 4 * width; // the header and the table, at the end
+	for (uint16_t x = 0; ok && x < width; x++)
 	{
-		free(start);
-		free(out);
-		return conv_fail(c, "no memory for", c->in[o->name_src].name);
-	}
-	memcpy(out, in, 8);
-	uint32_t at = 8 + 4 * width;
-	bool ok = true;
-	for (uint16_t x = 0; x < width && ok; x++)
-	{
-		const uint16_t src = x - x % step;
-		start[x] = rd32(in + 8 + 4 * src);
-		length[x] = start[x] < size ? column_size(in, size, start[x]) : 0;
-		if (!length[x])
+		const uint32_t src = rd32((const uint8_t*)(ofs + x - x % step));
+		const uint32_t n = src < l->size ? conv_read_column(c, l->pos, l->size, src, col, CONV_COLUMN_MAX) : 0;
+		if (!n)
 		{
-			ok = conv_fail(c, "a damaged column in", c->in[o->name_src].name);
+			ok = conv_fail(c, "a damaged column in", name);
 			break;
 		}
-		// the same bytes as an earlier column's: its place
-		uint32_t place = 0;
-		for (uint16_t k = 0; k < x && !place; k++)
-			if (length[k] == length[x] && memcmp(in + start[k], in + start[x], length[x]) == 0)
-				place = rd32(out + 8 + 4 * k);
-		if (!place)
+		const uint32_t k = crc32_bytes(col, n);
+		int32_t same = -1;
+		for (uint16_t w = 0; w < count && same < 0; w++)
 		{
-			place = at;
-			memcpy(out + at, in + start[x], length[x]);
-			at += length[x];
+			const uint16_t e = written[w];
+			if (length[e] != n || crc[e] != k)
+				continue;
+			const uint32_t esrc = rd32((const uint8_t*)(ofs + e - e % step));
+			if (conv_read_column(c, l->pos, l->size, esrc, col + CONV_COLUMN_MAX, CONV_COLUMN_MAX) == n
+			    && memcmp(col, col + CONV_COLUMN_MAX, n) == 0)
+				same = e;
 		}
-		wr32(out + 8 + 4 * x, place);
+		length[x] = n, crc[x] = k;
+		if (same >= 0)
+			place[x] = place[same];
+		else
+		{
+			place[x] = c->write_pos - c->lump_start;
+			written[count++] = x;
+			ok = conv_append(c, col, n);
+		}
 	}
-	if (ok)
-		ok = conv_emit(c, o->name_src, out, at);
-	free(start);
-	free(out);
+	// the header and the column table
+	for (uint16_t x = 0; ok && x < width; x++)
+		wr32((uint8_t*)(ofs + x), place[x]);
+	ok = ok && conv_write_at(c, c->lump_start, head, 8) && conv_write_at(c, c->lump_start + 8, ofs, 4 * width)
+	     && conv_end(c, o->name_src);
+	free(ofs), free(place), free(crc), free(length), free(written), free(col);
 	return ok;
 }
 
 bool conv_gfx_lump(conv_t* c, const conv_out_t* o)
 {
+	switch (o->kind) // the pictures a column at a time
+	{
+		case K_SPRITE:  return picture(c, o, 2);
+		case K_WALL:    return picture(c, o, 4);
+		case K_PICTURE: return picture(c, o, 1);
+	}
 	uint8_t* in = conv_load(c, o->data_src);
 	if (!in)
 		return false;
@@ -173,9 +195,6 @@ bool conv_gfx_lump(conv_t* c, const conv_out_t* o)
 		case K_TEXTURE1: ok = texture1(c, o, in, size); break;
 		case K_PNAMES:   ok = pnames(c, o, in, size); break;
 		case K_DPSOUND:  ok = dpsound(c, o, in, size); break;
-		case K_SPRITE:   ok = picture(c, o, in, size, 2); break;
-		case K_WALL:     ok = picture(c, o, in, size, 4); break;
-		case K_PICTURE:  ok = picture(c, o, in, size, 1); break;
 		default:         ok = conv_fail(c, "an unknown lump kind", c->in[o->name_src].name);
 	}
 	free(in);

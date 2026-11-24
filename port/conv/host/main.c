@@ -39,6 +39,11 @@ int main(int argc, char** argv)
 	const bool ok = fzconv_run(&io, FZCONV_ALL, error, sizeof(error));
 	fclose(files[0]);
 	fclose(files[1]);
+#if defined TRACK_PEAK
+	extern size_t track_peak;
+	extern char track_peak_where[];
+	fprintf(stderr, "peak heap %zu bytes at %s\n", track_peak, track_peak_where);
+#endif
 	if (!ok)
 	{
 		fprintf(stderr, "fzconv: %s\n", error);
