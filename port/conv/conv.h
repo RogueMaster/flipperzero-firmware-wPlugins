@@ -66,7 +66,7 @@ typedef struct
 	uint16_t out_count;
 
 	uint32_t write_pos; // the next lump's place in the output
-	uint8_t dir[CONV_DIR_BUF]; // the directory's last entries, to the scratch file
+	uint8_t* dir;        // CONV_DIR_BUF: the directory's last entries, to the scratch file
 	uint16_t dir_count;  // entries so far
 	uint32_t lump_start; // of the lump being written
 

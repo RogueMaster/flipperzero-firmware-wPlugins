@@ -40,12 +40,14 @@ static double fabs_(double x) { return x < 0 ? -x : x; }
 static bool gray_codes(conv_t* c, gray_codes_t* g)
 {
 	const int16_t pal = conv_find(c, "PLAYPAL");
-	uint8_t p[768];
-	if (pal < 0)
-		return conv_fail(c, "PLAYPAL is missing", NULL);
-	if (!conv_read(c, c->in[pal].pos, p, 768))
-		return false;
-	double lum[256];
+	// on the heap: the app's thread has a 5 KB stack
+	struct { uint8_t p[768]; double lum[256]; bool taken[256]; }* t = malloc(sizeof(*t));
+	if (pal < 0 || !t)
+		return free(t), conv_fail(c, pal < 0 ? "PLAYPAL is missing" : "no memory for the grays", NULL);
+	if (!conv_read(c, c->in[pal].pos, t->p, 768))
+		return free(t), false;
+	const uint8_t* p = t->p;
+	double* lum = t->lum;
 	for (uint16_t i = 0; i < 256; i++)
 		lum[i] = tone((DC(0.299) * p[3 * i] + DC(0.587) * p[3 * i + 1] + DC(0.114) * p[3 * i + 2]) / 255);
 	// the candidates, black and the ramp, light first (a stable sort)
@@ -60,7 +62,8 @@ static bool gray_codes(conv_t* c, gray_codes_t* g)
 			const uint8_t t = cand[j];
 			cand[j] = cand[j - 1], cand[j - 1] = t;
 		}
-	bool taken[256] = {false};
+	bool* taken = t->taken;
+	memset(taken, 0, 256);
 	for (uint8_t k = 0; k < 16; k++)
 	{
 		const double want = 1 - k / DC(15.0);
@@ -85,6 +88,7 @@ static bool gray_codes(conv_t* c, gray_codes_t* g)
 				best = k;
 		g->nearest[i] = best;
 	}
+	free(t);
 	return true;
 }
 

@@ -37,16 +37,16 @@ static bool load_palette(conv_t* c, uint8_t* pal)
 
 static bool fzlum(conv_t* c)
 {
-	uint8_t pal[768];
 	const int16_t cm = conv_find(c, "COLORMAP");
-	if (!load_palette(c, pal))
-		return false;
+	uint8_t* pal = malloc(768); // the app's thread has a 5 KB stack
+	if (!pal || !load_palette(c, pal))
+		return free(pal), pal ? false : conv_fail(c, "no memory for FZLUM", NULL);
 	if (cm < 0 || c->in[cm].size < 34 * 256)
-		return conv_fail(c, "COLORMAP is missing", NULL);
+		return free(pal), conv_fail(c, "COLORMAP is missing", NULL);
 	uint8_t* cmap = conv_load(c, cm);
 	uint8_t* out = cmap ? malloc(256 + 34 * 64) : NULL;
 	if (!out)
-		return free(cmap), cmap ? conv_fail(c, "no memory for FZLUM", NULL) : false;
+		return free(pal), free(cmap), cmap ? conv_fail(c, "no memory for FZLUM", NULL) : false;
 	uint8_t lum[256];
 	for (uint16_t i = 0; i < 256; i++)
 	{
@@ -79,7 +79,7 @@ static bool fzlum(conv_t* c)
 		}
 	}
 	const bool ok = conv_emit_named(c, "FZLUM\0\0\0", out, 256 + 34 * 64, false);
-	free(cmap), free(out);
+	free(pal), free(cmap), free(out);
 	return ok;
 }
 
@@ -172,15 +172,15 @@ static void logo(const int16_t* px, int16_t sw, int16_t sh, const uint8_t* pal, 
 
 static bool fzui(conv_t* c)
 {
-	uint8_t pal[768];
-	if (!load_palette(c, pal))
-		return false;
+	uint8_t* pal = malloc(768); // the app's thread has a 5 KB stack
+	if (!pal || !load_palette(c, pal))
+		return free(pal), pal ? false : conv_fail(c, "no memory for FZUI", NULL);
 	const uint32_t big = (LOGO_BIG_W + 1) / 2 * LOGO_BIG_H, small = (LOGO_SMALL_W + 1) / 2 * LOGO_SMALL_H;
 	const uint16_t glyphs = FONT_LAST - FONT_FIRST + 1;
 	const uint32_t size = big + small + glyphs + glyphs * FONT_H;
 	uint8_t* out = calloc(1, size);
 	if (!out)
-		return conv_fail(c, "no memory for FZUI", NULL);
+		return free(pal), conv_fail(c, "no memory for FZUI", NULL);
 	int16_t w, h, top;
 	int16_t* px = patch_pixels(c, "M_DOOM", &w, &h, &top);
 	bool ok = px != NULL;
@@ -217,7 +217,7 @@ static bool fzui(conv_t* c)
 	}
 	if (ok)
 		ok = conv_emit_named(c, "FZUI\0\0\0\0", out, size, false);
-	free(out);
+	free(out), free(pal);
 	return ok;
 }
 

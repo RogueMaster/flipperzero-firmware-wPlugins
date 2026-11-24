@@ -426,7 +426,7 @@ static bool build_list(conv_t* c)
 bool fzconv_run(const fzconv_io_t* io, uint8_t stages, char* error, uint16_t error_size)
 {
 	conv_t c = {.io = io, .error = error, .error_size = error_size};
-	bool ok = (c.cache = malloc(CONV_CACHE_BLOCKS * CONV_BLOCK)) && (c.wbuf = malloc(CONV_WBUF));
+	bool ok = (c.cache = malloc(CONV_CACHE_BLOCKS * CONV_BLOCK)) && (c.wbuf = malloc(CONV_WBUF)) && (c.dir = malloc(CONV_DIR_BUF));
 	if (!ok)
 		conv_fail(&c, "no memory for the buffers", NULL);
 	ok = ok && read_directory(&c) && build_list(&c);
@@ -473,6 +473,7 @@ bool fzconv_run(const fzconv_io_t* io, uint8_t stages, char* error, uint16_t err
 	conv_map_free(&c);
 	free(c.cache);
 	free(c.wbuf);
+	free(c.dir);
 	free(c.in);
 	free(c.out);
 	return ok;
