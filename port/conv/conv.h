@@ -77,6 +77,9 @@ bool conv_map_extra(conv_t* c, uint16_t marker); // E1MxSEC, SGT and NOD of a ma
 bool conv_fz_fullscreen(conv_t* c, const conv_out_t* o);
 bool conv_fz_lumps(conv_t* c);
 
+// conv_ui.c: FZLUM and FZUI, what the app used to hold of id's data
+bool conv_ui_lumps(conv_t* c);
+
 // conv_core.c, for the lumps the IWAD has no name for
 int16_t conv_out_find(const conv_t* c, const char* name); // in the output list
 bool conv_emit_named(conv_t* c, const char* name, const void* data, uint32_t size, bool size_zero);

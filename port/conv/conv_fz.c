@@ -616,5 +616,5 @@ bool conv_fz_lumps(conv_t* c)
 	for (uint16_t k = 0; ok && k < c->out_count; k++)
 		if (c->out[k].kind == K_DPSOUND)
 			ok = digital_sound(c, c->in[c->out[k].name_src].name);
-	return ok;
+	return ok && conv_ui_lumps(c);
 }
