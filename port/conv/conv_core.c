@@ -25,10 +25,52 @@ bool conv_fail(conv_t* c, const char* what, const char* name)
 	return false;
 }
 
+void conv_progress(conv_t* c, uint8_t percent)
+{
+	if (c->io->progress)
+		c->io->progress(c->io->ctx, percent);
+}
+
 bool conv_read(conv_t* c, uint32_t pos, void* buf, uint32_t len)
 {
-	if (pos + len > c->io->in_size || !c->io->read(c->io->ctx, pos, buf, len))
+	if (pos + len > c->io->in_size)
 		return conv_fail(c, "the WAD cannot be read", NULL);
+	uint8_t* out = buf;
+	while (len)
+	{
+		const uint32_t block = pos / CONV_BLOCK, at = pos % CONV_BLOCK;
+		const uint32_t n = CONV_BLOCK - at < len ? CONV_BLOCK - at : len;
+		uint8_t slot = 0;
+		for (uint8_t i = 0; i < CONV_CACHE_BLOCKS; i++)
+		{
+			if (c->cache_block[i] == block + 1)
+			{
+				slot = i;
+				goto hit;
+			}
+			if (c->cache_used[i] < c->cache_used[slot])
+				slot = i;
+		}
+		{
+			const uint32_t start = block * CONV_BLOCK;
+			const uint32_t size = c->io->in_size - start < CONV_BLOCK ? c->io->in_size - start : CONV_BLOCK;
+			if (!c->io->read(c->io->ctx, start, c->cache + slot * CONV_BLOCK, size))
+				return conv_fail(c, "the WAD cannot be read", NULL);
+			c->cache_block[slot] = block + 1;
+		}
+	hit:
+		c->cache_used[slot] = ++c->cache_clock;
+		memcpy(out, c->cache + slot * CONV_BLOCK + at, n);
+		out += n, pos += n, len -= n;
+	}
+	return true;
+}
+
+static bool flush(conv_t* c)
+{
+	if (c->wbuf_len && !c->io->write(c->io->ctx, c->wbuf_pos, c->wbuf, c->wbuf_len))
+		return conv_fail(c, "FZDOOM.WAD cannot be written", NULL);
+	c->wbuf_len = 0;
 	return true;
 }
 
@@ -85,10 +127,21 @@ int16_t conv_find(const conv_t* c, const char* name)
 	return -1;
 }
 
+// gathered while each write follows the last one
 bool conv_write_at(conv_t* c, uint32_t pos, const void* data, uint32_t len)
 {
-	if (len && !c->io->write(c->io->ctx, pos, data, len))
-		return conv_fail(c, "FZDOOM.WAD cannot be written", NULL);
+	if (!len)
+		return true;
+	if (pos != c->wbuf_pos + c->wbuf_len || c->wbuf_len + len > CONV_WBUF)
+	{
+		if (!flush(c))
+			return false;
+		c->wbuf_pos = pos;
+		if (len > CONV_WBUF)
+			return c->io->write(c->io->ctx, pos, data, len) ? true : conv_fail(c, "FZDOOM.WAD cannot be written", NULL);
+	}
+	memcpy(c->wbuf + c->wbuf_len, data, len);
+	c->wbuf_len += len;
 	return true;
 }
 
@@ -370,7 +423,10 @@ static bool build_list(conv_t* c)
 bool fzconv_run(const fzconv_io_t* io, uint8_t stages, char* error, uint16_t error_size)
 {
 	conv_t c = {.io = io, .error = error, .error_size = error_size};
-	bool ok = read_directory(&c) && build_list(&c);
+	bool ok = (c.cache = malloc(CONV_CACHE_BLOCKS * CONV_BLOCK)) && (c.wbuf = malloc(CONV_WBUF));
+	if (!ok)
+		conv_fail(&c, "no memory for the buffers", NULL);
+	ok = ok && read_directory(&c) && build_list(&c);
 	c.dir_max = ok ? c.out_count + 256 : 0; // and the Flipper's lumps (about 100)
 	if (ok && !(c.dir = malloc(8 * c.dir_max)))
 		ok = conv_fail(&c, "no memory for the directory", NULL);
@@ -388,8 +444,7 @@ bool fzconv_run(const fzconv_io_t* io, uint8_t stages, char* error, uint16_t err
 			ok = copy_lump(&c, o->name_src, o->data_src);
 		else
 			ok = conv_gfx_lump(&c, o);
-		if (io->progress)
-			io->progress(io->ctx, (uint32_t)k * 100 / c.out_count);
+		conv_progress(&c, (uint32_t)k * 50 / c.out_count); // the lumps: half the work
 	}
 	if (ok && (stages & FZCONV_FZ))
 		ok = conv_fz_lumps(&c);
@@ -402,6 +457,7 @@ bool fzconv_run(const fzconv_io_t* io, uint8_t stages, char* error, uint16_t err
 		wr16(h + 4, c.dir_count);
 		wr16(h + 6, 0);
 		wr32(h + 8, c.write_pos);
+		ok = flush(&c);
 		for (uint16_t i = 0; ok && i < c.dir_count; i++)
 		{
 			const uint8_t* d = c.dir + 8 * i;
@@ -417,6 +473,8 @@ bool fzconv_run(const fzconv_io_t* io, uint8_t stages, char* error, uint16_t err
 			conv_fail(&c, "FZDOOM.WAD cannot be written", NULL);
 	}
 	conv_map_free(&c);
+	free(c.cache);
+	free(c.wbuf);
 	free(c.in);
 	free(c.out);
 	free(c.dir);

@@ -35,6 +35,9 @@ typedef struct
 #define FZCONV_FZ   2 // the Flipper's lumps after it (fztex.py)
 #define FZCONV_ALL  0xff
 
+// in the FZVER lump (uint32): the app makes FZDOOM.WAD again when it differs
+#define FZCONV_VERSION 1
+
 // true when done; else error holds why (a sentence, ASCII)
 bool fzconv_run(const fzconv_io_t* io, uint8_t stages, char* error, uint16_t error_size);
 

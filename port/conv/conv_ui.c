@@ -33,16 +33,6 @@ static bool load_palette(conv_t* c, uint8_t* pal)
 	return conv_read(c, c->in[l].pos, pal, 768);
 }
 
-// Python's round(): half to even
-static int32_t round_even(double v)
-{
-	int32_t f = (int32_t)v;
-	if (v < 0 && f != v)
-		f--;
-	const double d = v - f;
-	return d > 0.5 || (d == 0.5 && (f & 1)) ? f + 1 : f;
-}
-
 // --- FZLUM
 
 static bool fzlum(conv_t* c)
@@ -60,10 +50,10 @@ static bool fzlum(conv_t* c)
 	uint8_t lum[256];
 	for (uint16_t i = 0; i < 256; i++)
 	{
-		double l = (0.299 * pal[3 * i] + 0.587 * pal[3 * i + 1] + 0.114 * pal[3 * i + 2]) / 255;
-		l = (l - 0.02) / (0.75 - 0.02);
-		l = l < 0.0 ? 0.0 : l > 1.0 ? 1.0 : l;
-		lum[i] = round_even(conv_pow(l, 0.55) * 63);
+		double l = (DC(0.299) * pal[3 * i] + DC(0.587) * pal[3 * i + 1] + DC(0.114) * pal[3 * i + 2]) / 255;
+		l = (l - DC(0.02)) / (DC(0.75) - DC(0.02));
+		l = l < DC(0.0) ? DC(0.0) : l > DC(1.0) ? DC(1.0) : l;
+		lum[i] = conv_round_even(conv_pow(l, DC(0.55)) * 63);
 	}
 	uint8_t* base = out;
 	for (uint16_t i = 0; i < 256; i++)
@@ -131,7 +121,7 @@ static int16_t* patch_pixels(conv_t* c, const char* name, int16_t* w, int16_t* h
 // mkui.py brightness(): red counts more, as in the logo
 static double bright(const uint8_t* pal, uint8_t i)
 {
-	return (0.6 * pal[3 * i] + 0.3 * pal[3 * i + 1] + 0.1 * pal[3 * i + 2]) / 255;
+	return (DC(0.6) * pal[3 * i] + DC(0.3) * pal[3 * i + 1] + DC(0.1) * pal[3 * i + 2]) / 255;
 }
 
 // a pixel of a logo at w x h: the mean brightness of what it covers, scaled
@@ -173,9 +163,9 @@ static void logo(const int16_t* px, int16_t sw, int16_t sh, const uint8_t* pal, 
 			const double v = logo_pixel(px, sw, sh, pal, w, h, x, y);
 			if (v < 0)
 				continue;
-			double b = conv_pow(v / (hi ? hi : 1), 0.55);
+			double b = conv_pow(v / (hi ? hi : 1), DC(0.55));
 			b = b > 1 ? 1 : b;
-			const uint8_t n = 1 + (uint8_t)(b * 14 + 0.5 < 14 ? (int32_t)(b * 14 + 0.5) : 14);
+			const uint8_t n = 1 + (uint8_t)(b * 14 + DC(0.5) < 14 ? (int32_t)(b * 14 + DC(0.5)) : 14);
 			out[y * row + x / 2] |= n << (4 * (x & 1));
 		}
 }
@@ -219,7 +209,7 @@ static bool fzui(conv_t* c)
 			if (row < 0 || row >= FONT_H)
 				continue;
 			for (int16_t x = 0; x < w && x < 8; x++)
-				if (px[y * w + x] >= 0 && bright(pal, px[y * w + x]) > 0.22) // the letters, not their outline
+				if (px[y * w + x] >= 0 && bright(pal, px[y * w + x]) > DC(0.22)) // the letters, not their outline
 					font[g * FONT_H + row] |= 1 << x;
 		}
 		width[g] = w - 1; // the glyphs are outlined: one blank column is gap enough
@@ -233,5 +223,8 @@ static bool fzui(conv_t* c)
 
 bool conv_ui_lumps(conv_t* c)
 {
-	return (CONV_TRACK("FZLUM"), fzlum(c)) && (CONV_TRACK("FZUI"), fzui(c));
+	uint8_t version[4];
+	wr32(version, FZCONV_VERSION);
+	return (CONV_TRACK("FZLUM"), fzlum(c)) && (CONV_TRACK("FZUI"), fzui(c))
+	       && conv_emit_named(c, "FZVER\0\0\0", version, 4, false); // last: a WAD cut short has none
 }

@@ -8,14 +8,18 @@
 
 #include "../fzconv.h"
 
+static unsigned long reads, writes, read_bytes;
+
 static bool rd(void* ctx, uint32_t pos, void* buf, uint32_t len)
 {
+	reads++, read_bytes += len;
 	FILE* f = ((FILE**)ctx)[0];
 	return fseek(f, pos, SEEK_SET) == 0 && fread(buf, 1, len, f) == len;
 }
 
 static bool wr(void* ctx, uint32_t pos, const void* buf, uint32_t len)
 {
+	writes++;
 	FILE* f = ((FILE**)ctx)[1];
 	return fseek(f, pos, SEEK_SET) == 0 && fwrite(buf, 1, len, f) == len;
 }
@@ -43,6 +47,7 @@ int main(int argc, char** argv)
 	extern size_t track_peak;
 	extern char track_peak_where[];
 	fprintf(stderr, "peak heap %zu bytes at %s\n", track_peak, track_peak_where);
+	fprintf(stderr, "%lu reads (%lu KB), %lu writes\n", reads, read_bytes / 1024, writes);
 #endif
 	if (!ok)
 	{

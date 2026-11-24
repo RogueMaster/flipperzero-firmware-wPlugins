@@ -26,6 +26,7 @@
 #include "sound.h"
 #include "rawsd.h"
 #include "fzwad.h"
+#include "wadconv.h"
 #include "ui.h"
 #include "ui_res.h"
 #include "menu_draw.h"
@@ -682,6 +683,20 @@ int32_t doom_app(void* p)
 	app->input_events = furi_record_open(RECORD_INPUT_EVENTS);
 	app->input_sub = furi_pubsub_subscribe(app->input_events, input_callback, app);
 	app->gui = furi_record_open(RECORD_GUI);
+
+	// FZDOOM.WAD from the player's doom1.wad, the first time: before the
+	// gray screen and the sound take their memory
+	if(!wadconv_ensure(app->storage, app->gui)) {
+		furi_record_close(RECORD_STORAGE);
+		furi_record_close(RECORD_GUI);
+		furi_pubsub_unsubscribe(app->input_events, app->input_sub);
+		furi_record_close(RECORD_INPUT_EVENTS);
+		furi_message_queue_free(app->input);
+		furi_mutex_free(app->text_mutex);
+		free(app->frame);
+		free(app);
+		return 0;
+	}
 
 	bool calibrated = gray_config_load(app->storage, &app->gray);
 	if(!calibrated) app->gray = GRAY_CONFIG_DEFAULT;

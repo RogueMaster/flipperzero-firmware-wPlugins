@@ -12,14 +12,14 @@
 
 #include "conv.h"
 
-static const double LN2_HI = 6.93147180369123816490e-01, LN2_LO = 1.90821492927058770002e-10;
+static const double LN2_HI = DC(6.93147180369123816490e-01), LN2_LO = DC(1.90821492927058770002e-10);
 
 static double scale2(double x, int32_t e) // x * 2^e
 {
 	union { double d; uint64_t u; } v = {x};
 	int32_t be = (int32_t)((v.u >> 52) & 0x7ff) + e;
 	if (be <= 0)
-		return 0.0;
+		return DC(0.0);
 	v.u = (v.u & ~((uint64_t)0x7ff << 52)) | ((uint64_t)be << 52);
 	return v.d;
 }
@@ -27,13 +27,13 @@ static double scale2(double x, int32_t e) // x * 2^e
 double conv_log(double x)
 {
 	if (x <= 0)
-		return -1e308;
+		return -DC(1e308);
 	union { double d; uint64_t u; } v = {x};
 	int32_t e = (int32_t)((v.u >> 52) & 0x7ff) - 1023;
 	v.u = (v.u & 0x000fffffffffffffull) | 0x3ff0000000000000ull; // m in [1, 2)
 	double m = v.d;
-	if (m > 1.4142135623730951)
-		m *= 0.5, e++;
+	if (m > DC(1.4142135623730951))
+		m *= DC(0.5), e++;
 	// log(m) = 2 atanh(s), s = (m - 1) / (m + 1), |s| < 0.172
 	const double s = (m - 1) / (m + 1), s2 = s * s;
 	double t = 0, term = s;
@@ -48,10 +48,10 @@ double conv_log(double x)
 double conv_exp(double x)
 {
 	if (x > 709)
-		return 1e308;
+		return DC(1e308);
 	if (x < -745)
 		return 0;
-	const double kf = x * 1.4426950408889634 + (x >= 0 ? 0.5 : -0.5);
+	const double kf = x * DC(1.4426950408889634) + (x >= 0 ? DC(0.5) : -DC(0.5));
 	const int32_t k = (int32_t)kf;
 	const double r = (x - k * LN2_HI) - k * LN2_LO; // |r| <= ln2 / 2
 	double sum = 1, term = 1;
@@ -72,9 +72,9 @@ double conv_sqrt(double x)
 {
 	if (x <= 0)
 		return 0;
-	double r = conv_exp(0.5 * conv_log(x));
+	double r = conv_exp(DC(0.5) * conv_log(x));
 	for (int i = 0; i < 3; i++) // Newton: to the last bit
-		r = 0.5 * (r + x / r);
+		r = DC(0.5) * (r + x / r);
 	return r;
 }
 
@@ -111,7 +111,7 @@ double conv_tanh(double x)
 		return 1;
 	if (x < -20)
 		return -1;
-	if (x > -0.25 && x < 0.25) // no cancellation: the series
+	if (x > -DC(0.25) && x < DC(0.25)) // no cancellation: the series
 	{
 		// tanh x = x - x^3/3 + 2x^5/15 - 17x^7/315 + ... from sinh / cosh
 		double s = x, c = 1, ts = x, tc = 1;
@@ -126,4 +126,14 @@ double conv_tanh(double x)
 	}
 	const double e = conv_exp(2 * x);
 	return (e - 1) / (e + 1);
+}
+
+// Python's and numpy's round(): half to even
+int32_t conv_round_even(double v)
+{
+	int32_t f = (int32_t)v;
+	if (v < 0 && f != v)
+		f--;
+	const double d = v - f;
+	return d > DC(0.5) || (d == DC(0.5) && (f & 1)) ? f + 1 : f;
 }

@@ -11,7 +11,15 @@
 
 #include "fzconv.h"
 
+// a double constant: the Flipper's SDK builds with -fsingle-precision-constant,
+// which would make 0.299 a float; a long double one is not touched, and on
+// ARM it is a double (on a PC the cast rounds it to the same double)
+#define DC(x) ((double)x##L)
+
 #define CONV_EXTRA_NAMES 128
+#define CONV_BLOCK 512
+#define CONV_CACHE_BLOCKS 8
+#define CONV_WBUF 2048
 
 #if !defined CONV_TRACK
 #define CONV_TRACK(s) ((void)0) // the PC's peak heap count (host/track.h)
@@ -65,10 +73,19 @@ typedef struct
 	uint8_t extra_count;
 
 	struct conv_map* map; // conv_map.c: the map being converted
+
+	// the reads through a few blocks of the IWAD, the least recently used
+	// replaced; the writes gathered while they follow each other
+	uint8_t* cache;                    // CONV_CACHE_BLOCKS x CONV_BLOCK
+	uint32_t cache_block[CONV_CACHE_BLOCKS]; // which block each holds, +1 (0 none)
+	uint32_t cache_used[CONV_CACHE_BLOCKS], cache_clock;
+	uint8_t* wbuf;   // CONV_WBUF bytes
+	uint32_t wbuf_pos, wbuf_len; // where in the output, how many
 } conv_t;
 
 // all return false on an error, which conv_fail has written
 bool conv_fail(conv_t* c, const char* what, const char* name);
+void conv_progress(conv_t* c, uint8_t percent); // to the app, if it asked
 bool conv_read(conv_t* c, uint32_t pos, void* buf, uint32_t len);
 uint8_t* conv_load(conv_t* c, uint16_t lump); // malloc'ed, NULL on an error
 int16_t conv_find(const conv_t* c, const char* name); // first lump with it, -1
@@ -110,6 +127,7 @@ double conv_sin(double x);
 double conv_cos(double x);
 double conv_tan(double x);
 double conv_tanh(double x);
+int32_t conv_round_even(double v);
 
 static inline size_t name_len(const char* name)
 {

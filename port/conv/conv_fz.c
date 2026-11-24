@@ -30,9 +30,9 @@ typedef struct
 
 static double tone(double l)
 {
-	l = (l - 0.02) / (0.75 - 0.02);
-	l = l < 0.0 ? 0.0 : l > 1.0 ? 1.0 : l;
-	return conv_pow(l, 0.55);
+	l = (l - DC(0.02)) / (DC(0.75) - DC(0.02));
+	l = l < DC(0.0) ? DC(0.0) : l > DC(1.0) ? DC(1.0) : l;
+	return conv_pow(l, DC(0.55));
 }
 
 static double fabs_(double x) { return x < 0 ? -x : x; }
@@ -47,7 +47,7 @@ static bool gray_codes(conv_t* c, gray_codes_t* g)
 		return false;
 	double lum[256];
 	for (uint16_t i = 0; i < 256; i++)
-		lum[i] = tone((0.299 * p[3 * i] + 0.587 * p[3 * i + 1] + 0.114 * p[3 * i + 2]) / 255);
+		lum[i] = tone((DC(0.299) * p[3 * i] + DC(0.587) * p[3 * i + 1] + DC(0.114) * p[3 * i + 2]) / 255);
 	// the candidates, black and the ramp, light first (a stable sort)
 	uint8_t cand[1 + GRAY_LAST - GRAY_FIRST + 1];
 	uint8_t n = 0;
@@ -63,7 +63,7 @@ static bool gray_codes(conv_t* c, gray_codes_t* g)
 	bool taken[256] = {false};
 	for (uint8_t k = 0; k < 16; k++)
 	{
-		const double want = 1 - k / 15.0;
+		const double want = 1 - k / DC(15.0);
 		int16_t best = -1;
 		for (uint8_t i = 0; i < n; i++)
 			if (!taken[cand[i]] && (best < 0 || fabs_(lum[cand[i]] - want) < fabs_(lum[best] - want)))
@@ -500,15 +500,15 @@ bool conv_fz_fullscreen(conv_t* c, const conv_out_t* o)
 
 // --- the digitized sounds (fztex.py digital_sounds, loudness.py)
 
-#define RATE_HP 280.0
-#define PRESENCE_HZ 1800.0
-#define PRESENCE_DB 5.0
-#define TARGET_RMS 0.45
-#define MAX_GAIN_DB 14.0
-#define ATTACK_S 0.005
-#define RELEASE_S 0.12
-#define DRIVE 1.6
-#define PI 3.14159265358979323846
+#define RATE_HP DC(280.0)
+#define PRESENCE_HZ DC(1800.0)
+#define PRESENCE_DB DC(5.0)
+#define TARGET_RMS DC(0.45)
+#define MAX_GAIN_DB DC(14.0)
+#define ATTACK_S DC(0.005)
+#define RELEASE_S DC(0.12)
+#define DRIVE DC(1.6)
+#define PI DC(3.14159265358979323846)
 
 // a biquad, direct form II transposed (scipy's lfilter and sosfilt)
 typedef struct { double b0, b1, b2, a1, a2, z1, z2; } biquad_t;
@@ -524,49 +524,36 @@ static double biquad(biquad_t* f, double x)
 // loud(): high-pass, presence shelf, compressor, soft limiter
 // loud(): high-pass, presence shelf, compressor, soft limiter, in place on
 // the 8-bit samples (their values as -1..1 divided by peak first)
-static int32_t round_even(double v);
 
 static void loud(uint8_t* s, uint32_t n, double rate, double peak)
 {
 	if (!n)
 		return;
 	// signal.butter(2, 280, "highpass"): the bilinear transform, prewarped
-	const double k = conv_tan(PI * RATE_HP / rate), r2 = conv_sqrt(2.0);
+	const double k = conv_tan(PI * RATE_HP / rate), r2 = conv_sqrt(DC(2.0));
 	const double norm = 1 / (1 + r2 * k + k * k);
 	biquad_t hp = {norm, -2 * norm, norm, 2 * (k * k - 1) * norm, (1 - r2 * k + k * k) * norm, 0, 0};
 	// _high_shelf: RBJ cookbook, S = 1
 	const double a = conv_pow(10, PRESENCE_DB / 40), w0 = 2 * PI * PRESENCE_HZ / rate;
-	const double cosw = conv_cos(w0), alpha = conv_sin(w0) / 2 * conv_sqrt(2.0), sa = conv_sqrt(a);
+	const double cosw = conv_cos(w0), alpha = conv_sin(w0) / 2 * conv_sqrt(DC(2.0)), sa = conv_sqrt(a);
 	const double d0 = (a + 1) - (a - 1) * cosw + 2 * sa * alpha;
 	biquad_t shelf = {a * ((a + 1) + (a - 1) * cosw + 2 * sa * alpha) / d0, -2 * a * ((a - 1) + (a + 1) * cosw) / d0,
 	                  a * ((a + 1) + (a - 1) * cosw - 2 * sa * alpha) / d0, 2 * ((a - 1) - (a + 1) * cosw) / d0,
 	                  ((a + 1) - (a - 1) * cosw - 2 * sa * alpha) / d0, 0, 0};
 	const double up = conv_exp(-1 / (ATTACK_S * rate)), down = conv_exp(-1 / (RELEASE_S * rate));
-	const double peak_target = TARGET_RMS * 1.6, max_gain = conv_pow(10, MAX_GAIN_DB / 20), td = conv_tanh(DRIVE);
+	const double peak_target = TARGET_RMS * DC(1.6), max_gain = conv_pow(10, MAX_GAIN_DB / 20), td = conv_tanh(DRIVE);
 	double e = 0;
 	for (uint32_t i = 0; i < n; i++)
 	{
-		double v = biquad(&shelf, biquad(&hp, (s[i] - 128) / 128.0 / peak));
+		double v = biquad(&shelf, biquad(&hp, (s[i] - 128) / DC(128.0) / peak));
 		const double av = v < 0 ? -v : v;
 		e = av > e ? up * e + (1 - up) * av : down * e + (1 - down) * av;
-		double gain = peak_target / (e > 1e-4 ? e : 1e-4);
+		double gain = peak_target / (e > DC(1e-4) ? e : DC(1e-4));
 		if (gain > max_gain)
 			gain = max_gain;
-		const int32_t out = round_even(conv_tanh(v * gain * DRIVE) / td * 127 + 128);
+		const int32_t out = conv_round_even(conv_tanh(v * gain * DRIVE) / td * 127 + 128);
 		s[i] = out < 0 ? 0 : out > 255 ? 255 : out;
 	}
-}
-
-// numpy's round: half to even
-static int32_t round_even(double v)
-{
-	double f = (double)(int64_t)v;
-	if (v < 0 && f != v)
-		f -= 1; // floor
-	const double d = v - f;
-	if (d > 0.5 || (d == 0.5 && ((int64_t)f & 1)))
-		f += 1;
-	return (int32_t)f;
 }
 
 static bool digital_sound(conv_t* c, const char* dp)
@@ -601,7 +588,7 @@ static bool digital_sound(conv_t* c, const char* dp)
 		const uint8_t av = s[i] < 128 ? 128 - s[i] : s[i] - 128;
 		peak = av > peak ? av : peak;
 	}
-	loud(s, count, rate, peak ? peak / 128.0 : 1.0);
+	loud(s, count, rate, peak ? peak / DC(128.0) : DC(1.0));
 	const bool ok = count + 8 < 65536 ? conv_emit_named(c, ds, pcm, 8 + count, false)
 	                                  : conv_fail(c, "a sound too long:", ds);
 	free(pcm);
@@ -613,16 +600,18 @@ bool conv_fz_lumps(conv_t* c)
 	gray_codes_t* g = malloc(sizeof(gray_codes_t));
 	if (!g)
 		return conv_fail(c, "no memory for the grays", NULL);
-	bool ok = gray_codes(c, g) && (CONV_TRACK("FZTX"), fztx(c, g)) && (CONV_TRACK("FZSPR"), fzspr(c)) && (CONV_TRACK("FZSP"), fzsp(c, g));
+	bool ok = gray_codes(c, g) && (CONV_TRACK("FZTX"), fztx(c, g)) && (conv_progress(c, 65), CONV_TRACK("FZSPR"), fzspr(c))
+	          && (CONV_TRACK("FZSP"), fzsp(c, g)) && (conv_progress(c, 75), true);
 	free(g);
 	for (uint8_t m = 1; ok && m <= 9; m++)
 	{
 		const char name[8] = {'E', '1', 'M', '0' + m};
 		CONV_TRACK(name);
+		conv_progress(c, 75 + 2 * m);
 		ok = conv_map_extra(c, conv_find(c, name));
 	}
 	for (uint16_t k = 0; ok && k < c->out_count; k++)
 		if (c->out[k].kind == K_DPSOUND)
-			CONV_TRACK("DS"), ok = digital_sound(c, c->in[c->out[k].name_src].name);
+			CONV_TRACK("DS"), conv_progress(c, 93 + 6 * k / c->out_count), ok = digital_sound(c, c->in[c->out[k].name_src].name);
 	return ok && conv_ui_lumps(c);
 }
