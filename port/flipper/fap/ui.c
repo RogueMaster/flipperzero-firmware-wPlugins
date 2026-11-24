@@ -103,9 +103,25 @@ bool ui_res_loaded(void)
 	return ui_res_pos != 0;
 }
 
+static File* res_file;
+static FuriMutex* res_lock;
+
+void ui_res_use_file(File* wad, FuriMutex* lock)
+{
+	res_file = wad;
+	res_lock = lock;
+}
+
 bool ui_res_read(Storage* storage, uint32_t pos, void* dest, uint16_t bytes)
 {
 	if(!ui_res_pos) return false;
+	if(res_file) {
+		furi_mutex_acquire(res_lock, FuriWaitForever);
+		const bool ok = storage_file_seek(res_file, ui_res_pos + pos, true) &&
+		                storage_file_read(res_file, dest, bytes) == bytes;
+		furi_mutex_release(res_lock);
+		return ok;
+	}
 	File* f = storage_file_alloc(storage);
 	const bool ok = storage_file_open(f, FZWAD_PATH, FSAM_READ, FSOM_OPEN_EXISTING) &&
 	                storage_file_seek(f, ui_res_pos + pos, true) && storage_file_read(f, dest, bytes) == bytes;

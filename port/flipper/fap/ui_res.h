@@ -37,3 +37,6 @@ bool ui_res_load(Storage* storage, const char* wad_path);
 bool ui_res_loaded(void);
 // bytes of FZUI from pos (the logos, read when drawn)
 bool ui_res_read(Storage* storage, uint32_t pos, void* dest, uint16_t bytes);
+// while the game has FZDOOM.WAD open, the reads go through its handle (under
+// its lock): a second handle to the same file hung the storage; NULL after
+void ui_res_use_file(File* wad, FuriMutex* lock);

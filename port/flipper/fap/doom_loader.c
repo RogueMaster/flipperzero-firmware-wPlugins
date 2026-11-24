@@ -205,6 +205,7 @@ static void ui_end(DoomApp* a, Ui* ui)
 // The Doom logo on white, a status line and, with permille >= 0, a progress bar.
 static void show_splash(DoomApp* a, const char* status, int permille)
 {
+	if(permille < 0) trace("splash: %s", status);
 	Ui* ui = ui_begin(a);
 	if(!ui) {
 		show_text(a, "Doom", status, "", "");
@@ -212,6 +213,7 @@ static void show_splash(DoomApp* a, const char* status, int permille)
 	}
 	ui_clear(ui);
 	ui_logo(ui, (128 - 123) / 2, 0);
+	if(permille < 0) trace("splash: logo drawn");
 	if(permille >= 0) {
 		ui_text_center(ui, 49, status);
 		ui_progress(ui, 14, 58, 100, permille);
@@ -717,6 +719,7 @@ int32_t doom_app(void* p)
 			wait_back(app);
 		} else {
 			sound_set_wad(app->sound, app->wad, app->wad_lock);
+			ui_res_use_file(app->wad, app->wad_lock);
 			if(!storage_file_exists(app->storage, RAWSD_OFF)) {
 				char why[48];
 				const bool raw = rawsd_open("/apps_data/flipper_doom/FZDOOM.WAD", app->wad, why, sizeof(why));
@@ -765,6 +768,7 @@ int32_t doom_app(void* p)
 			}
 		}
 		rawsd_close();
+		ui_res_use_file(NULL, NULL);
 		sound_set_wad(app->sound, NULL, NULL);
 		storage_file_free(app->wad);
 	}
