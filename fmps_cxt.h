@@ -13,9 +13,9 @@
 #include "pages/read_hf14a_page.h"
 #include "pages/status_page.h"
 #include "pages/antenna_check_page.h"
+#include "pages/bwm_power_page.h"
 #include "pages/live_voltage_page.h"
 #include "pages/simple_reader_page.h"
-#include "pages/bwm_power_page.h"
 
 typedef enum {
     // The main page of the app, showing the connection status and some basic info
@@ -29,11 +29,11 @@ typedef enum {
     StatusPageViewId,
     AntennaCheckPageViewId,
     LiveVoltagePageViewId,
+    BwmPowerViewId,
     HardwareMenuViewId,
     SavedMenuViewId,
     SavedTagReadViewId,
     SimpleReaderPageViewId,
-    BwmPowerViewId,
 } Proxmark5ViewId;
 
 typedef struct {
@@ -48,8 +48,8 @@ typedef struct {
     StatusPage* status_page;
     AntennaCheckPage* antenna_check_page;
     LiveVoltagePage* live_voltage_page;
-    SimpleReaderPage* simple_reader_page;
     BwmPowerPage* bwm_power;
+    SimpleReaderPage* simple_reader_page;
     TextBox* saved_tag_view;
     FuriString* saved_tag_text;
 } Proxmark5App;

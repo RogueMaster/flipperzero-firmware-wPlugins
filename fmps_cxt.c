@@ -83,16 +83,16 @@ static bool fmps_cxt_custom_event_callback(void* context, uint32_t event) {
         view_dispatcher_switch_to_view(app->view_dispatcher, ReadHf14aPageViewId);
         read_hf14a_page_start(app->read_hf14a_page);
         return true;
-    case OperateOpenBwmPower:
-        view_dispatcher_switch_to_view(app->view_dispatcher, BwmPowerViewId);
-        bwm_power_page_start(app->bwm_power);
-        return true;
     case OperateOpenStatus:
         view_dispatcher_switch_to_view(app->view_dispatcher, StatusPageViewId);
         status_page_start(app->status_page);
         return true;
     case OperateOpenAntennaCheck:
         view_dispatcher_switch_to_view(app->view_dispatcher, AntennaCheckPageViewId);
+        return true;
+    case OperateOpenBwmPower:
+        view_dispatcher_switch_to_view(app->view_dispatcher, BwmPowerViewId);
+        bwm_power_page_start(app->bwm_power);
         return true;
     case OperateOpenLiveVoltage:
         view_dispatcher_switch_to_view(app->view_dispatcher, LiveVoltagePageViewId);
@@ -224,11 +224,6 @@ Proxmark5App* proxmark5_app_alloc() {
     view_dispatcher_add_view(
         app->view_dispatcher, StatusPageViewId, status_page_get_view(app->status_page));
 
-    app->bwm_power = bwm_power_page_create();
-    View* bwm_power_view = bwm_power_page_get_view(app->bwm_power);
-    view_set_previous_callback(bwm_power_view, hardware_menu_previous_callback);
-    view_dispatcher_add_view(app->view_dispatcher, BwmPowerViewId, bwm_power_view);
-
     app->antenna_check_page = antenna_check_page_create(fmps_cxt_open_live_voltage, app);
     View* antenna_check_view = antenna_check_page_get_view(app->antenna_check_page);
     view_set_previous_callback(antenna_check_view, hardware_menu_previous_callback);
@@ -238,6 +233,17 @@ Proxmark5App* proxmark5_app_alloc() {
     View* live_voltage_view = live_voltage_page_get_view(app->live_voltage_page);
     view_set_previous_callback(live_voltage_view, live_voltage_previous_callback);
     view_dispatcher_add_view(app->view_dispatcher, LiveVoltagePageViewId, live_voltage_view);
+
+    submenu_add_item(
+        app->operate_page->hardware_submenu,
+        "BWM Power Settings",
+        OperateOpenBwmPower,
+        fmps_cxt_menu_selected,
+        app);
+    app->bwm_power = bwm_power_page_create();
+    View* bwm_power_view = bwm_power_page_get_view(app->bwm_power);
+    view_set_previous_callback(bwm_power_view, hardware_menu_previous_callback);
+    view_dispatcher_add_view(app->view_dispatcher, BwmPowerViewId, bwm_power_view);
 
     // Set the back event callback to handle the back button press, and pass the app context to it
     view_dispatcher_set_event_callback_context(app->view_dispatcher, app);

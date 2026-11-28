@@ -13,8 +13,8 @@ typedef enum {
     OperateReadHf14a,
     OperateOpenStatus,
     OperateOpenAntennaCheck,
-    OperateOpenLiveVoltage,
     OperateOpenBwmPower,
+    OperateOpenLiveVoltage,
     OperateSimpleReaderFirst,
 } OperateAction;
 
