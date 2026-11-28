@@ -1322,7 +1322,7 @@ bool mosgortrans_parse_transport_block(const MfClassicBlock* block, FuriString* 
         break;
     }
     default:
-        result = NULL;
+        FURI_LOG_D(TAG, "Layout %x is not supported", layout_type);
         return false;
     }
 
@@ -1402,7 +1402,7 @@ static bool troika_extract_block_summary(
         parse_layout_E1(&data_block, block);
         *out_number = data_block.number;
         *has_balance = true;
-        *out_balance = data_block.remaining_funds;
+        *out_balance = data_block.remaining_funds / 100;
         break;
     case 0xE2:
     case 0x1C2:
@@ -1430,7 +1430,7 @@ static bool troika_extract_block_summary(
         parse_layout_E5(&data_block, block);
         *out_number = data_block.number;
         *has_balance = true;
-        *out_balance = data_block.remaining_funds;
+        *out_balance = data_block.remaining_funds / 100;
         break;
     case 0xE6:
     case 0x1C6:
@@ -1521,6 +1521,12 @@ static bool troika_get_card_config(TroikaCardConfig* config, MfClassicType type)
     if(type == MfClassicType1k) {
         config->data_sector = 11;
         config->keys = troika_1k_keys;
+#ifndef FW_ORIGIN_Official
+    } else if(type == MfClassicType2k) {
+        // Plus 2K SL1: read as the Classic 1K it presents (same lower-sector keys/data sector).
+        config->data_sector = 11;
+        config->keys = troika_1k_keys;
+#endif
     } else if(type == MfClassicType4k) {
         config->data_sector = 8; // Further testing needed
         config->keys = troika_4k_keys;
@@ -1627,13 +1633,7 @@ static bool troika_display_card_view(const MfClassicData* data, Metroflip* app, 
     }
 
     if(has_balance) {
-        /* Determine display format based on magnitude -- some layouts store
-         * balance in kopecks (/100), others in whole rubles */
-        if(balance >= 100) {
-            snprintf(val, sizeof(val), "%lu rub", balance / 100);
-        } else {
-            snprintf(val, sizeof(val), "%lu rub", balance);
-        }
+        snprintf(val, sizeof(val), "%lu rub", balance);
         metroflip_card_view_add_field(view, p, "Balance", val, true);
     }
 
@@ -1675,8 +1675,6 @@ static bool troika_display_card_view(const MfClassicData* data, Metroflip* app, 
     return true;
 }
 
-bool checked = false;
-
 static NfcCommand troika_poller_callback(NfcGenericEvent event, void* context) {
     furi_assert(context);
     furi_assert(event.event_data);
@@ -1695,46 +1693,28 @@ static NfcCommand troika_poller_callback(NfcGenericEvent event, void* context) {
         command = NfcCommandStop;
     } else if(mfc_event->type == MfClassicPollerEventTypeRequestMode) {
         mfc_event->data->poller_mode.mode = MfClassicPollerModeRead;
-
     } else if(mfc_event->type == MfClassicPollerEventTypeRequestReadSector) {
-        MfClassicKey key = {0};
-        MfClassicKeyType key_type = MfClassicKeyTypeA;
-        bit_lib_num_to_bytes_be(troika_1k_keys[app->sec_num].a, COUNT_OF(key.data), key.data);
-        if(!checked) {
-            mfc_event->data->read_sector_request_data.sector_num = app->sec_num;
-            mfc_event->data->read_sector_request_data.key = key;
-            mfc_event->data->read_sector_request_data.key_type = key_type;
-            mfc_event->data->read_sector_request_data.key_provided = true;
-            app->sec_num++;
-            checked = true;
-        }
-        nfc_device_set_data(
-            app->nfc_device, NfcProtocolMfClassic, nfc_poller_get_data(app->poller));
-        const MfClassicData* mfc_data = nfc_device_get_data(app->nfc_device, NfcProtocolMfClassic);
-        if(mfc_data->type == MfClassicType1k) {
-            bit_lib_num_to_bytes_be(troika_1k_keys[app->sec_num].a, COUNT_OF(key.data), key.data);
-
-            mfc_event->data->read_sector_request_data.sector_num = app->sec_num;
-            mfc_event->data->read_sector_request_data.key = key;
-            mfc_event->data->read_sector_request_data.key_type = key_type;
-            mfc_event->data->read_sector_request_data.key_provided = true;
-            if(app->sec_num == 16) {
+        const MfClassicData* mfc_data = nfc_poller_get_data(app->poller);
+        TroikaCardConfig cfg = {};
+        if(!troika_get_card_config(&cfg, mfc_data->type)) {
+            mfc_event->data->read_sector_request_data.key_provided = false;
+            app->sec_num = 0;
+        } else {
+            const size_t max_sectors = (mfc_data->type == MfClassicType4k) ?
+                                           COUNT_OF(troika_4k_keys) :
+                                           COUNT_OF(troika_1k_keys);
+            if(app->sec_num < max_sectors) {
+                MfClassicKey key = {0};
+                bit_lib_num_to_bytes_be(cfg.keys[app->sec_num].a, COUNT_OF(key.data), key.data);
+                mfc_event->data->read_sector_request_data.sector_num = app->sec_num;
+                mfc_event->data->read_sector_request_data.key = key;
+                mfc_event->data->read_sector_request_data.key_type = MfClassicKeyTypeA;
+                mfc_event->data->read_sector_request_data.key_provided = true;
+                app->sec_num++;
+            } else {
                 mfc_event->data->read_sector_request_data.key_provided = false;
                 app->sec_num = 0;
             }
-            app->sec_num++;
-        } else if(mfc_data->type == MfClassicType4k) {
-            bit_lib_num_to_bytes_be(troika_4k_keys[app->sec_num].a, COUNT_OF(key.data), key.data);
-
-            mfc_event->data->read_sector_request_data.sector_num = app->sec_num;
-            mfc_event->data->read_sector_request_data.key = key;
-            mfc_event->data->read_sector_request_data.key_type = key_type;
-            mfc_event->data->read_sector_request_data.key_provided = true;
-            if(app->sec_num == 40) {
-                mfc_event->data->read_sector_request_data.key_provided = false;
-                app->sec_num = 0;
-            }
-            app->sec_num++;
         }
     } else if(mfc_event->type == MfClassicPollerEventTypeSuccess) {
         nfc_device_set_data(
@@ -1745,6 +1725,8 @@ static NfcCommand troika_poller_callback(NfcGenericEvent event, void* context) {
         command = NfcCommandStop;
     } else if(mfc_event->type == MfClassicPollerEventTypeFail) {
         FURI_LOG_I(TAG, "fail");
+        app->sec_num = 0;
+        view_dispatcher_send_custom_event(app->view_dispatcher, MetroflipCustomEventPollerFail);
         command = NfcCommandStop;
     }
 

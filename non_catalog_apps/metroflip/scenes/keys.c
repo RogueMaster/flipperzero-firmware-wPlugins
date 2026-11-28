@@ -46,11 +46,10 @@ static const SimpleCardCheck simple_checks[] = {
     {CARD_TYPE_TWO_CITIES, 0x2aa05ed1856f, 4, 1},
 };
 
-// Troika: same key, different sector for 1k vs 4k
+// Troika: sector 11 for 1K / Plus 2K SL1, sector 8 for 4K
 static bool troika_verify(Nfc* nfc, MfClassicData* mfc_data, bool data_loaded) {
-    const uint64_t troika_key = 0x08b386463229;
-    return verify_mfc_key(nfc, mfc_data, data_loaded, troika_key, 11, 0) ||
-           verify_mfc_key(nfc, mfc_data, data_loaded, troika_key, 8, 0);
+    return verify_mfc_key(nfc, mfc_data, data_loaded, 0x08b386463229, 11, 0) ||
+           verify_mfc_key(nfc, mfc_data, data_loaded, 0xA73F5DC1D333, 8, 0);
 }
 
 // GoCard: data pattern match (loaded files only)
