@@ -2,7 +2,7 @@ sourcecode:
   type: git
   location:
     origin: https://github.com/tlhunter/cobalt-dungeon-lite.git
-    commit_sha: TODO
+    commit_sha: 54a27385e77d73a9818b896a5f8995afbece4228
 short_description: Turn-based roguelite with persistent high scores.
 description: "@README.md"
 changelog: "@CHANGELOG.md"
