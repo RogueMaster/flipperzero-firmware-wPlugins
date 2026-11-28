@@ -3,7 +3,7 @@
 #include <gui/canvas.h>
 #include <gui/elements.h>
 #include "proxmark5_frame.h"
-#include "../readers/lf_capture.h"
+#include "proxmark5_alloc.h"
 #include "status_report.h"
 
 #define REPORT_CAPACITY 8192
@@ -261,7 +261,7 @@ static int32_t status_report_worker(void* context) {
         if(!report->cancel) status_report_show(report, "No reply from PM5.", NULL);
         return 0;
     }
-    char* raw = lf_capture_alloc(REPORT_CAPACITY);
+    char* raw = proxmark5_try_alloc(REPORT_CAPACITY);
     if(!raw) {
         proxmark5_frame_end_operation();
         status_report_show(report, "Not enough memory for the PM5 report.", NULL);
@@ -287,7 +287,7 @@ static int32_t status_report_worker(void* context) {
     proxmark5_frame_end_operation();
     char* text = NULL;
     if(!report->cancel && !error && *raw) {
-        text = lf_capture_alloc(REPORT_CAPACITY);
+        text = proxmark5_try_alloc(REPORT_CAPACITY);
         if(text) {
             text[0] = '\0';
             ReportText formatted = {.text = text};

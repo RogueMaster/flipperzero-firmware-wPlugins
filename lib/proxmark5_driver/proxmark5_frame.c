@@ -22,16 +22,16 @@ typedef struct {
     FuriMutex* mutex;
     FuriMutex* operation_mutex;
     const volatile bool* operation_cancel;
+    char* print_buffer;
+    size_t print_capacity;
+    size_t print_length;
+    bool print_truncated;
     // A worker can finish with a reply still outstanding.
     bool sync_needed;
     bool sync_before_send;
     uint32_t sync_epoch;
     uint32_t sync_sequence;
     PacketResponseNG sync_reply;
-    char* print_buffer;
-    size_t print_capacity;
-    size_t print_length;
-    bool print_truncated;
 } Proxmark5FrameContext;
 
 static Proxmark5FrameContext frame_context;

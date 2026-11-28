@@ -128,13 +128,8 @@ static void fmps_cxt_tick(void* context) {
     antenna_check_page_tick(app->antenna_check_page);
     live_voltage_page_tick(app->live_voltage_page);
     status_page_tick(app->status_page);
-    simple_reader_page_tick(app->simple_reader_page);
     status_report_tick(app->status_report);
-}
-
-static uint32_t hardware_previous(void* context) {
-    UNUSED(context);
-    return HardwareMenuViewId;
+    simple_reader_page_tick(app->simple_reader_page);
 }
 
 static uint32_t status_page_previous_callback(void* context) {
@@ -201,11 +196,6 @@ Proxmark5App* proxmark5_app_alloc() {
     view_set_previous_callback(reader, simple_reader_previous_callback);
     view_dispatcher_add_view(app->view_dispatcher, SimpleReaderPageViewId, reader);
 
-    app->status_report = status_report_create();
-    View* status_report_view = status_report_get_view(app->status_report);
-    view_set_previous_callback(status_report_view, hardware_previous);
-    view_dispatcher_add_view(app->view_dispatcher, StatusReportViewId, status_report_view);
-
     // Create and add ReadHitag2 page to the view dispatcher
     // The left "Back" button returns to the functions menu, same destination as the
     // hardware back button below.
@@ -233,6 +223,11 @@ Proxmark5App* proxmark5_app_alloc() {
         status_page_get_view(app->status_page), status_page_previous_callback);
     view_dispatcher_add_view(
         app->view_dispatcher, StatusPageViewId, status_page_get_view(app->status_page));
+
+    app->status_report = status_report_create();
+    View* status_report_view = status_report_get_view(app->status_report);
+    view_set_previous_callback(status_report_view, hardware_menu_previous_callback);
+    view_dispatcher_add_view(app->view_dispatcher, StatusReportViewId, status_report_view);
 
     app->antenna_check_page = antenna_check_page_create(fmps_cxt_open_live_voltage, app);
     View* antenna_check_view = antenna_check_page_get_view(app->antenna_check_page);
@@ -262,13 +257,11 @@ void proxmark5_app_free(Proxmark5App* app) {
     read_hitag2_page_stop_worker(app->read_hitag2_page);
     read_hf14a_page_stop_worker(app->read_hf14a_page);
     status_page_stop_worker(app->status_page);
+    status_report_stop_worker(app->status_report);
     antenna_check_page_stop_worker(app->antenna_check_page);
     live_voltage_page_stop_worker(app->live_voltage_page);
-    status_report_stop_worker(app->status_report);
     simple_reader_page_stop_worker(app->simple_reader_page);
 
-    view_dispatcher_remove_view(app->view_dispatcher, StatusReportViewId);
-    status_report_free(app->status_report);
     view_dispatcher_remove_view(app->view_dispatcher, SimpleReaderPageViewId);
     simple_reader_page_free(app->simple_reader_page);
     view_dispatcher_remove_view(app->view_dispatcher, SavedTagReadViewId);
@@ -282,6 +275,8 @@ void proxmark5_app_free(Proxmark5App* app) {
     view_dispatcher_remove_view(app->view_dispatcher, ReadHitag2PageViewId);
     view_dispatcher_remove_view(app->view_dispatcher, ReadHf14aPageViewId);
     view_dispatcher_remove_view(app->view_dispatcher, StatusPageViewId);
+    view_dispatcher_remove_view(app->view_dispatcher, StatusReportViewId);
+    status_report_free(app->status_report);
     if(app->main_page) {
         main_page_free(app->main_page);
         app->main_page = NULL;
