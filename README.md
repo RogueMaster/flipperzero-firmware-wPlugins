@@ -1,0 +1,123 @@
+# Celebrity
+
+A party game for the Flipper Zero. One person holds the Flipper and describes
+the celebrity on the screen without saying the name; their team guesses. Each
+guess scores a point, and when the clock runs out the Flipper goes to the next
+team. Guessed names stay guessed, so the round ends when the whole list is used
+up.
+
+The app is a single external application: it builds against whichever firmware
+you point it at and needs no firmware sources in this directory.
+
+## Building
+
+With [ufbt](https://pypi.org/project/ufbt/), which fetches the SDK it needs and
+requires no firmware checkout:
+
+```sh
+python3 -m pip install ufbt     # or: pipx install ufbt
+ufbt                            # builds dist/celebrity.fap
+ufbt launch                     # builds, installs and starts it over USB
+```
+
+By default ufbt builds against official firmware. For Momentum:
+
+```sh
+ufbt update --index-url=https://up.momentum-fw.dev/firmware/directory.json --channel=release
+ufbt
+```
+
+`--channel=development` builds against Momentum's development channel instead.
+
+With a firmware checkout, instead of ufbt:
+
+```sh
+ln -s "$PWD" /path/to/firmware/applications_user/celebrity
+cd /path/to/firmware && ./fbt fap_celebrity
+```
+
+`./deploy.sh` wraps both. By default it builds with the checkout named by
+`FBT_ROOT` (default `../momentum-firmware`) — the firmware that checkout is
+matches the firmware on the device — and then sends the app and the database
+over USB and launches it. Set `BUILDER=ufbt` to build with ufbt instead.
+
+Building for one firmware and installing onto another does not work: a `.fap`
+records the API version it was built against, and the loader refuses one newer
+than the firmware it is running on. Official firmware is API 88.2 and the
+Momentum checkout here is API 87.1, so an official-firmware build will not load
+on a Momentum device, and vice versa.
+
+## Installing
+
+1. `dist/celebrity.fap` (or `build/f7-firmware-C/.extapps/celebrity.fap`) goes
+   in `/ext/apps/Games/`.
+2. `data/celebrities.csv` goes in `/ext/apps_data/celebrity/`.
+
+The database is kept out of the `.fap` on purpose: it is end-user data, edited
+on the card and replaced without rebuilding. Without it the app falls back to a
+built-in list of 48 names.
+
+## The people database
+
+`data/celebrities.csv` is a header row followed by one row per person:
+
+```
+Name,Gender,Existence,Vitality,Nationality,Culture,Primary Media,Primary Field,Era,Description
+Zeus,male,mythical,,,greek,,,,King of the Greek gods who rules Mount Olympus and hurls the thunderbolt.
+```
+
+The **first column is the name** and the **last is a description**, which the
+pause screen can reveal as a hint. Everything in between is an attribute.
+
+The attribute *names* are read from the header row, so you can add, rename or
+reorder columns without touching the code — a new column shows up in the People
+picker by itself. The People setting picks an attribute and then a value
+discovered by scanning the file, and a row matches only when that column equals
+the value exactly; a blank cell never matches.
+
+## Playing
+
+- Settings hold the sound, the turn length (30/60/90 s), how many names to draw
+  (20/40/60), the number of teams (1–4) and the people filter. They are saved to
+  `settings.cfg` on the device.
+- Under the timer: **Pass** moves on without scoring, **Next** scores and moves
+  on, **OK** pauses, **Back** stops.
+- While paused, **OK** resumes and **Up** reveals the current person's
+  description and attributes — useful when a clue lands badly.
+- Each team's turn draws a fresh random name from the ones still unguessed, so
+  neither team inherits the name the other one got stuck on.
+
+## Layout
+
+| Path | What it is |
+| --- | --- |
+| `application.fam` | App manifest — name, icon, category, version, author |
+| `main.c` | The whole app |
+| `celebrity_font.h` | Embedded font with accented glyphs (`Beyoncé` needs one) |
+| `assets/` | Bundled with the `.fap`: UI strings, the 10×10 icons |
+| `data/` | The people database, installed to the card — not bundled |
+| `deploy.sh` | Build and install over USB |
+
+`assets/strings.txt` holds the How to play and About text and the menu title.
+It is compiled into the `.fap`, so changing it needs a rebuild. Keep exactly one
+space after each `Key:` — the firmware's string reader skips the colon plus one
+byte, so `Key:value` loses its first letter.
+
+The app icon is a 1-bit 10×10 PNG, `celebrity_icon.png`.
+
+## Not affiliated
+
+The shipped people list is a fan-made collection of public figures, historical
+figures and fictional characters, written as brief descriptions of its own. It is
+not connected to, endorsed by or licensed by any rights-holder — not Flipper
+Devices, not any game publisher, not any film, television or book franchise.
+Names are used descriptively, and the list is yours to replace: it lives in
+`data/celebrities.csv` on the card, not inside the app.
+
+## Author
+
+CadyTech
+
+## Licence
+
+GPL-3.0-or-later: see [LICENSE](LICENSE).

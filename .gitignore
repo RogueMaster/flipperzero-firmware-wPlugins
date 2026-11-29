@@ -1,0 +1,14 @@
+# Build output
+dist/
+build/
+*.fap
+*.elf
+*.map
+
+# Editors and OS
+.idea/
+.vscode/
+*.swp
+*~
+.DS_Store
+__pycache__/

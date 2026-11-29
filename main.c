@@ -1,0 +1,1566 @@
+/**
+ * @file main.c
+ * @brief Celebrity, a party word-guessing game for Flipper Zero
+ *
+ * Builds against any firmware: it uses only the app-facing API, and bundles the
+ * few icons it draws. See README.md.
+ *
+ * Screens are managed by view_dispatcher. Menus use the built-in submenu
+ * module; everything else is drawn directly on a View, including the
+ * word-wrapped text pages (see celebrity_draw_text_page).
+ */
+
+#include <furi.h>
+#include <furi_hal_speaker.h>
+#include <gui/gui.h>
+#include <gui/view_port.h>
+#include <gui/view_dispatcher.h>
+#include <gui/modules/submenu.h>
+/* The firmware's built-in icon set (assets_icons.h) is not part of the
+ * external-app SDK, so the button glyphs the key hints draw are bundled in
+ * assets/ instead — that is what lets this app build against any firmware with
+ * ufbt, rather than only from inside a firmware checkout. */
+#include "celebrity_icons.h"
+#include "celebrity_font.h"
+#include <storage/storage.h>
+#include <flipper_format/flipper_format.h>
+
+#include <core/thread.h>
+
+/* Settings key names for file-based storage */
+#define SETTING_SOUNDS "celebrity_sounds"
+#define SETTING_CELEBRITY_COUNT "celebrity_count"
+#define SETTING_GAME_TIMER "celebrity_timer"
+#define SETTING_TEAM_COUNT "celebrity_teams"
+#define SETTING_PEOPLE_ATTR "celebrity_attr"
+#define SETTING_PEOPLE_VALUE "celebrity_value"
+
+#define TIMER_SECONDS 30
+#define TEXT_LINE_HEIGHT 10
+#define MAX_MENU_ITEMS 8
+
+#define XCENTER 64
+#define YROW1 20
+#define DEFAULT_NUM_CELEBRITIES 40
+/* Teams take turns; the pool of names is shared, so the round ends when every
+ * name has been guessed rather than when one team's clock runs out. */
+#define DEFAULT_TEAM_COUNT 2
+#define TEAM_MAX 4
+/* Most people a single round can ask for. The settings screen offers 20/40/60,
+ * so this is the ceiling the reservoir has to accommodate. */
+#define MAX_WORDS 64
+/* Bytes per stored name, including the terminator. */
+#define NAME_MAX 64
+/* Read granularity while streaming the CSV. Independent of file size: the
+ * whole point of streaming is that we never hold the file in memory. */
+#define CSV_CHUNK 128
+
+#define SETTINGS_FILE "settings.cfg"
+#define CELEBRITIES_FILE "celebrities.csv"
+/* App UI strings, in Flipper Format:
+ *
+ *     Filetype: Celebrity Strings
+ *     Version: 1
+ *     Title: * Celebrity *
+ *     HowToPlay: First paragraph.\n\nSecond paragraph.
+ *
+ * Flipper Format values are single-line (the reader stops at the newline), so
+ * line breaks are stored as "\n" and expanded on load.
+ *
+ * This lives in assets/ and so ships with the app — it is a developer artifact,
+ * edited in the source tree and reinstalled by rebuilding. The people database,
+ * by contrast, is end-user data and lives in APP_DATA_PATH. */
+#define STRINGS_FILE "strings.txt"
+/* Shown when the file is missing or lacks a key. Deliberately not a usable
+ * fallback, so a missing string is obvious rather than masked. */
+#define STRINGS_FAILED "Failed to load strings file."
+
+/* The CSV is: Name, <attributes...>, Description. The attribute *names* are
+ * read from the header row, so nothing about them is hardcoded — adding a
+ * ninth attribute needs no code change.
+ *
+ * A row is buffered whole (rows average 140 bytes, longest is 183) because
+ * filtering needs to reach whichever attribute column is selected. */
+#define ROW_MAX 256
+#define ATTR_MAX 8          /* attribute columns we can hold */
+#define ATTR_NAME_LEN 16    /* longest attribute name is 13 */
+#define ATTR_VALUES_MAX 128 /* values held for the attribute being picked */
+#define VALUE_LEN 16        /* longest value is 13 */
+
+/* Default celebrities list */
+static const char* DEFAULT_CELEBRITIES[] = {
+    "Albert Einstein", "Marilyn Monroe", "Elvis Presley", "Michael Jackson",
+    "Leonardo da Vinci", "Cleopatra", "William Shakespeare", "Napoleon Bonaparte",
+    "Abraham Lincoln", "Martin Luther King Jr.", "Mahatma Gandhi", "Muhammad Ali",
+    "Steve Jobs", "Bill Gates", "Oprah Winfrey", "Barack Obama",
+    "Vladimir Putin", "Donald Trump", "Joe Biden", "Angela Merkel",
+    "Taylor Swift", "Beyoncé", "Madonna", "Lady Gaga",
+    "Brad Pitt", "Angelina Jolie", "Tom Cruise", "Johnny Depp",
+    "Leonardo DiCaprio", "Jennifer Lawrence", "Emma Watson", "Daniel Radcliffe",
+    "Robert Downey Jr.", "Chris Evans", "Scarlett Johansson", "Tom Holland",
+    "Harry Potter", "Sherlock Holmes", "James Bond", "Batman",
+    "Superman", "Spider-Man", "Wonder Woman", "Captain America",
+    "Iron Man", "Thor", "Hulk", "Black Widow",
+};
+
+typedef enum {
+    StateTitle,
+    StateSettings,
+    StatePeopleAttr, /* attribute picker, reached from Settings */
+    StatePeopleValue, /* value picker, reached from the attribute picker */
+    StateHowToPlay,
+    StateAbout,
+    StateGameActive,
+    StateGamePaused,
+    StatePausedDesc, /* pause-screen cheat: who is this? */
+    StateTeamHandover, /* one team's clock ran out; hand over to the next */
+    StateError,
+    StateGameOver,
+} CelebrityState;
+
+typedef struct {
+    Gui* gui;
+    ViewPort* view_port;
+    FuriMessageQueue* event_queue;
+    FuriThread* game_thread;
+
+    /* Game state */
+    CelebrityState state;
+    bool sounds_enabled;
+    uint8_t num_celebrities;
+    uint8_t team_count; /* how many teams are playing */
+    uint8_t current_team;
+    uint32_t game_timer_seconds;
+    bool running;
+
+    uint8_t word_index;
+    uint8_t team_score[TEAM_MAX]; /* one score per team */
+    bool in_pool[MAX_WORDS];
+    bool used[MAX_WORDS];
+    uint32_t timer_remaining;
+    uint32_t last_tick;
+    char error_message[64];
+
+    /* Pause-screen cheat: how many wrapped lines to scroll past, and how many
+     * the text wraps to in total (measured during the draw, so scrolling can be
+     * clamped to the end). */
+    int8_t page_scroll;
+    int8_t page_lines;
+
+    /* Only people whose attribute named `filter_attr` equals `filter_value`
+     * are eligible. An empty filter_attr means "All".
+     *
+     * Stored by name, not column index: the name is the stable identity (it
+     * comes from the CSV header), and the index is derived at read time so it
+     * can't go stale if the columns are reordered. */
+    char filter_attr[ATTR_NAME_LEN];
+    char filter_value[VALUE_LEN];
+
+    /* GUI modules */
+    Submenu* title_menu;
+    Submenu* settings_menu;
+    Submenu* people_menu;
+
+    /* View dispatcher for screen management */
+    ViewDispatcher* view_dispatcher;
+    View* game_view;
+} CelebrityApp;
+
+/* Split the buffer at the end of the current line, returning where the next one
+ * starts, or NULL if this was the last. Written by hand rather than with
+ * strtok: official firmware withholds strtok *and* strtok_r from the app API,
+ * and a .fap that calls a withheld function is refused when it loads. Any
+ * combination of line breaks ends a line, so \r\n, \r and \n all work. */
+static char* celebrity_next_line(char* line) {
+    char* p = line;
+    while(*p && *p != '\r' && *p != '\n') p++;
+    if(*p == '\0') return NULL; /* the last line: nothing follows it */
+    *p = '\0';                  /* terminate this one */
+    do {
+        p++;
+    } while(*p == '\r' || *p == '\n');
+    return *p ? p : NULL;
+}
+
+static void celebrity_settings_load(CelebrityApp* app) {
+    app->sounds_enabled = true;
+    app->num_celebrities = DEFAULT_NUM_CELEBRITIES;
+    app->game_timer_seconds = TIMER_SECONDS;
+    app->filter_attr[0] = '\0'; /* All */
+    app->filter_value[0] = '\0';
+
+    Storage* storage = furi_record_open(RECORD_STORAGE);
+    File* file = storage_file_alloc(storage);
+    if(storage_file_open(
+            file, APP_DATA_PATH(SETTINGS_FILE), FSAM_READ, FSOM_OPEN_EXISTING)) {
+        size_t size = storage_file_size(file);
+        if(size > 0 && size < 512) {
+            char buf[512];
+            size_t read = storage_file_read(file, buf, size);
+            buf[read] = '\0';
+
+            char* line = buf;
+            while(line && *line) {
+                /* Terminate this line before parsing it, so a value can never
+                 * run on into the next line. */
+                char* next = celebrity_next_line(line);
+                char* eq = strchr(line, '=');
+
+                if(eq) {
+                    char* key = line;
+                    *eq = '\0';
+                    char* val = eq + 1;
+
+                    if(strcmp(key, SETTING_SOUNDS) == 0) {
+                        app->sounds_enabled = strcmp(val, "true") == 0;
+                    } else if(strcmp(key, SETTING_CELEBRITY_COUNT) == 0) {
+                        app->num_celebrities = atoi(val);
+                    } else if(strcmp(key, SETTING_GAME_TIMER) == 0) {
+                        app->game_timer_seconds = atoi(val);
+                    } else if(strcmp(key, SETTING_TEAM_COUNT) == 0) {
+                        int teams = atoi(val);
+                        if(teams >= 1 && teams <= TEAM_MAX) app->team_count = (uint8_t)teams;
+                    } else if(strcmp(key, SETTING_PEOPLE_ATTR) == 0) {
+                        strncpy(app->filter_attr, val, ATTR_NAME_LEN - 1);
+                        app->filter_attr[ATTR_NAME_LEN - 1] = '\0';
+                    } else if(strcmp(key, SETTING_PEOPLE_VALUE) == 0) {
+                        strncpy(app->filter_value, val, VALUE_LEN - 1);
+                        app->filter_value[VALUE_LEN - 1] = '\0';
+                    }
+                }
+
+                line = next;
+            }
+        }
+        storage_file_close(file);
+    }
+    storage_file_free(file);
+    furi_record_close(RECORD_STORAGE);
+}
+
+static void celebrity_settings_save(CelebrityApp* app) {
+    Storage* storage = furi_record_open(RECORD_STORAGE);
+    File* file = storage_file_alloc(storage);
+    if(storage_file_open(
+            file, APP_DATA_PATH(SETTINGS_FILE), FSAM_WRITE, FSOM_CREATE_ALWAYS)) {
+        char buf[160];
+        int n = snprintf(buf, sizeof(buf), "%s=%s\n%s=%d\n%s=%d\n%s=%lu\n%s=%s\n%s=%s\n",
+            SETTING_SOUNDS, app->sounds_enabled ? "true" : "false",
+            SETTING_CELEBRITY_COUNT, app->num_celebrities,
+            SETTING_TEAM_COUNT, app->team_count,
+            SETTING_GAME_TIMER, app->game_timer_seconds,
+            SETTING_PEOPLE_ATTR, app->filter_attr,
+            SETTING_PEOPLE_VALUE, app->filter_value);
+        storage_file_write(file, buf, (size_t)n);
+        storage_file_close(file);
+    }
+    storage_file_free(file);
+    furi_record_close(RECORD_STORAGE);
+}
+
+/* The reservoir: at most MAX_WORDS names, no matter how big the CSV is. */
+static char celebrity_storage[MAX_WORDS][NAME_MAX];
+static const char* celebrities[MAX_WORDS];
+static uint8_t num_words = 0;
+
+/* Text for whichever wrapped page is on screen: the pause cheat, How to play,
+ * or About. Holds the cheat's worst case — name, description (max 126) and all
+ * eight attributes (8 x ~29 bytes), about 390 — with room to spare. */
+#define PAGE_TEXT_MAX 768
+static char page_text[PAGE_TEXT_MAX];
+
+/* The title menu's header text. The submenu centres the header on one line and
+ * clips anything wider, so this is generous rather than exact. */
+#define TITLE_MAX 32
+
+
+/* Page text layout. Baselines, not tops — FontSecondary rises 7px above its
+ * baseline, so the first one has to clear that. The key hints sit at y=54,
+ * which leaves room for four lines. */
+#define PAGE_FIRST_BASELINE 10
+#define PAGE_LINE_STEP 11
+#define PAGE_LAST_BASELINE 43
+#define PAGE_VISIBLE_LINES 4
+
+static void celebrity_store_name(uint8_t slot, const char* name) {
+    strncpy(celebrity_storage[slot], name, NAME_MAX - 1);
+    celebrity_storage[slot][NAME_MAX - 1] = '\0';
+}
+
+/* One CSV row, split in place on commas. field[0] is the name, the middle
+ * fields are the attributes, and the last field is the description. */
+typedef struct {
+    char buf[ROW_MAX];
+    char* field[ATTR_MAX + 2];
+    uint8_t count;
+} CelebrityRow;
+
+static void celebrity_row_split(CelebrityRow* row) {
+    row->count = 0;
+    char* p = row->buf;
+    if(*p == '\0') return;
+
+    row->field[row->count++] = p;
+    for(; *p && row->count < COUNT_OF(row->field); p++) {
+        if(*p == ',') {
+            *p = '\0';
+            row->field[row->count++] = p + 1;
+        }
+    }
+}
+
+/* Return false to stop the walk early. */
+typedef bool (*CelebrityRowFn)(CelebrityRow* row, void* ctx);
+
+/* Walk the CSV, handing each row (header included) to `fn`.
+ *
+ * A row is buffered whole because the filter may target any attribute column.
+ * Rows longer than ROW_MAX lose their tail — that is the description, which is
+ * always last, so filtering is unaffected. */
+static void celebrity_for_each_row(CelebrityRowFn fn, void* ctx) {
+    Storage* storage = furi_record_open(RECORD_STORAGE);
+    File* file = storage_file_alloc(storage);
+
+    if(storage_file_open(file, APP_DATA_PATH(CELEBRITIES_FILE), FSAM_READ, FSOM_OPEN_EXISTING)) {
+        char chunk[CSV_CHUNK];
+        CelebrityRow row;
+        size_t len = 0;
+        bool stop = false;
+
+        while(!stop) {
+            size_t got = storage_file_read(file, chunk, sizeof(chunk));
+            if(got == 0) break;
+
+            for(size_t i = 0; i < got; i++) {
+                char c = chunk[i];
+
+                if(c == '\n') {
+                    row.buf[len] = '\0';
+                    celebrity_row_split(&row);
+                    if(row.count > 0 && !fn(&row, ctx)) {
+                        stop = true;
+                        break;
+                    }
+                    len = 0;
+                    continue;
+                }
+                if(c == '\r') continue; /* tolerate CRLF endings */
+
+                if(len < ROW_MAX - 1) row.buf[len++] = c;
+            }
+        }
+
+        /* a final row with no trailing newline */
+        if(!stop && len > 0) {
+            row.buf[len] = '\0';
+            celebrity_row_split(&row);
+            if(row.count > 0) fn(&row, ctx);
+        }
+        storage_file_close(file);
+    }
+    storage_file_free(file);
+    furi_record_close(RECORD_STORAGE);
+}
+
+/* Attribute names come from the header row. */
+static char attr_name[ATTR_MAX][ATTR_NAME_LEN];
+static uint8_t attr_count = 0;
+
+/* Values of the attribute currently being picked. Only one attribute's values
+ * are ever needed at a time, so this is a single list rather than one per
+ * attribute — which keeps the RAM cost flat however large the vocabulary grows.
+ * Costs ATTR_VALUES_MAX * VALUE_LEN bytes. */
+static char attr_values[ATTR_VALUES_MAX][VALUE_LEN];
+static uint8_t attr_value_count = 0;
+
+static void celebrity_add_attr_value(const char* value) {
+    size_t len = strlen(value);
+    if(len == 0 || len >= VALUE_LEN) return;
+
+    for(uint8_t i = 0; i < attr_value_count; i++) {
+        if(strcmp(attr_values[i], value) == 0) return;
+    }
+    if(attr_value_count >= ATTR_VALUES_MAX) return;
+
+    strncpy(attr_values[attr_value_count], value, VALUE_LEN - 1);
+    attr_values[attr_value_count][VALUE_LEN - 1] = '\0';
+    attr_value_count++;
+}
+
+/* Pass 1: the header row names the attributes. Stops after that row, so this
+ * reads a single chunk rather than the whole file. */
+static bool celebrity_header_row(CelebrityRow* row, void* ctx) {
+    UNUSED(ctx);
+
+    attr_count = 0;
+    for(uint8_t i = 1; i + 1 < row->count && attr_count < ATTR_MAX; i++) {
+        strncpy(attr_name[attr_count], row->field[i], ATTR_NAME_LEN - 1);
+        attr_name[attr_count][ATTR_NAME_LEN - 1] = '\0';
+        attr_count++;
+    }
+    return false; /* header read; stop */
+}
+
+static void celebrity_scan_attributes(void) {
+    attr_count = 0;
+    celebrity_for_each_row(celebrity_header_row, NULL);
+}
+
+/* Pass 2: collect the distinct values one attribute actually uses. */
+typedef struct {
+    bool header_done;
+    const char* attr; /* attribute name */
+    int8_t attr_col;
+} CelebrityValueCtx;
+
+static bool celebrity_value_row(CelebrityRow* row, void* ctx_) {
+    CelebrityValueCtx* ctx = ctx_;
+
+    if(!ctx->header_done) {
+        ctx->header_done = true;
+        ctx->attr_col = -1;
+        for(uint8_t i = 1; i + 1 < row->count; i++) {
+            if(strcmp(row->field[i], ctx->attr) == 0) {
+                ctx->attr_col = (int8_t)i;
+                break;
+            }
+        }
+        return true; /* header */
+    }
+
+    if(ctx->attr_col >= 0 && (uint8_t)ctx->attr_col < row->count) {
+        celebrity_add_attr_value(row->field[ctx->attr_col]);
+    }
+    return true;
+}
+
+static void celebrity_scan_values(const char* attr) {
+    attr_value_count = 0;
+    CelebrityValueCtx ctx = {.header_done = false, .attr = attr, .attr_col = -1};
+    celebrity_for_each_row(celebrity_value_row, &ctx);
+}
+
+/* The pause-screen cheat looks one person up on demand: a file read, but no
+ * RAM — keeping this for a whole round would be ~8 KB. `out` must already hold
+ * whatever prefix the caller wants. */
+static void celebrity_append(char* out, size_t out_size, const char* text) {
+    size_t used = strlen(out);
+    if(used >= out_size - 1) return;
+    strncpy(out + used, text, out_size - used - 1);
+    out[out_size - 1] = '\0';
+}
+
+/* Read one UI string from the strings file, expanding "\n" into real line
+ * breaks. Returns false if the file or key is missing, so the caller can report
+ * it — there is no compiled-in copy to fall back on, deliberately, so a missing
+ * string is visible rather than masked by text that would drift from the file.
+ *
+ * The value must be written as "Key: value" with exactly one space: the firmware
+ * skips the colon plus one byte, so "Key:value" loses its first character. */
+static bool celebrity_load_string(const char* key, char* out, size_t out_size) {
+    Storage* storage = furi_record_open(RECORD_STORAGE);
+    FlipperFormat* ff = flipper_format_file_alloc(storage);
+    bool found = false;
+
+    if(flipper_format_file_open_existing(ff, APP_ASSETS_PATH(STRINGS_FILE))) {
+        FuriString* value = furi_string_alloc();
+        flipper_format_rewind(ff);
+        if(flipper_format_read_string(ff, key, value)) {
+            const char* s = furi_string_get_cstr(value);
+            size_t n = 0;
+            while(*s && n < out_size - 1) {
+                if(s[0] == '\\' && s[1] == 'n') {
+                    out[n++] = '\n';
+                    s += 2;
+                } else {
+                    out[n++] = *s++;
+                }
+            }
+            out[n] = '\0';
+            found = true;
+        }
+        furi_string_free(value);
+        flipper_format_file_close(ff);
+    }
+    flipper_format_free(ff);
+    furi_record_close(RECORD_STORAGE);
+    return found;
+}
+
+typedef struct {
+    const char* name;
+    char* out;
+    size_t out_size;
+    bool header_done;
+    char header[ATTR_MAX][ATTR_NAME_LEN];
+    uint8_t header_count;
+    bool found;
+} CelebrityDescCtx;
+
+static bool celebrity_desc_row(CelebrityRow* row, void* ctx_) {
+    CelebrityDescCtx* ctx = ctx_;
+
+    if(!ctx->header_done) {
+        /* Keep the header so the attributes below can be labelled. */
+        ctx->header_done = true;
+        ctx->header_count = 0;
+        for(uint8_t i = 1; i + 1 < row->count && ctx->header_count < ATTR_MAX; i++) {
+            strncpy(ctx->header[ctx->header_count], row->field[i], ATTR_NAME_LEN - 1);
+            ctx->header[ctx->header_count][ATTR_NAME_LEN - 1] = '\0';
+            ctx->header_count++;
+        }
+        return true;
+    }
+
+    if(strcmp(row->field[0], ctx->name) != 0) return true;
+
+    /* Description is the last column. */
+    celebrity_append(ctx->out, ctx->out_size, row->field[row->count - 1]);
+
+    /* Then every attribute that has a value, after a blank line. */
+    bool first_attr = true;
+    for(uint8_t i = 0; i < ctx->header_count; i++) {
+        uint8_t f = (uint8_t)(i + 1);
+        if(f >= row->count || row->field[f][0] == '\0') continue;
+        if(first_attr) {
+            celebrity_append(ctx->out, ctx->out_size, "\n");
+            first_attr = false;
+        }
+        celebrity_append(ctx->out, ctx->out_size, "\n");
+        celebrity_append(ctx->out, ctx->out_size, ctx->header[i]);
+        celebrity_append(ctx->out, ctx->out_size, ": ");
+        celebrity_append(ctx->out, ctx->out_size, row->field[f]);
+    }
+
+    ctx->found = true;
+    return false; /* found it; no need to read further */
+}
+
+static bool celebrity_lookup_person(const char* name, char* out, size_t out_size) {
+    CelebrityDescCtx ctx = {
+        .name = name, .out = out, .out_size = out_size, .header_done = false, .found = false};
+    celebrity_for_each_row(celebrity_desc_row, &ctx);
+    return ctx.found;
+}
+
+typedef struct {
+    uint8_t want;
+    uint32_t matched;
+    const char* attr; /* attribute name; NULL/"" accepts every row */
+    const char* value;
+    int8_t attr_col; /* resolved from the header; -1 means no filter */
+    bool header_done;
+} CelebritySampleCtx;
+
+static bool celebrity_sample_row(CelebrityRow* row, void* ctx_) {
+    CelebritySampleCtx* ctx = ctx_;
+
+    if(!ctx->header_done) {
+        /* Resolve the attribute name to a column once, from the header — the
+         * row we are already reading. */
+        ctx->header_done = true;
+        ctx->attr_col = -1;
+        if(ctx->attr && ctx->attr[0]) {
+            for(uint8_t i = 1; i + 1 < row->count; i++) {
+                if(strcmp(row->field[i], ctx->attr) == 0) {
+                    ctx->attr_col = (int8_t)i;
+                    break;
+                }
+            }
+        }
+        return true; /* the header is not a person */
+    }
+
+    if(ctx->attr_col >= 0) {
+        /* A person with that attribute left blank simply never matches. */
+        uint8_t f = (uint8_t)ctx->attr_col;
+        if(f >= row->count) return true;
+        if(strcmp(row->field[f], ctx->value) != 0) return true;
+    }
+
+    const char* name = row->field[0];
+    ctx->matched++;
+    if(ctx->matched <= ctx->want) {
+        celebrity_store_name((uint8_t)(ctx->matched - 1), name);
+    } else {
+        /* The range grows with k, which is what keeps late rows from being
+         * disadvantaged. */
+        uint32_t j = rand() % ctx->matched;
+        if(j < ctx->want) celebrity_store_name((uint8_t)j, name);
+    }
+    return true;
+}
+
+/* Stream the CSV once and keep a uniform random sample of up to `want` names
+ * from the rows where attribute `attr` equals `value` (pass attr < 0 for
+ * everyone).
+ *
+ * Reservoir sampling: after the k-th matching row, every one of those k rows
+ * is held with probability want/k, so the final set is uniform over the whole
+ * file — a person's position in the CSV does not affect their odds.
+ *
+ * Returns how many rows matched, which may exceed `want` (or fall short). */
+static uint32_t celebrity_sample(uint8_t want, const char* attr, const char* value) {
+    if(want > MAX_WORDS) want = MAX_WORDS;
+
+    CelebritySampleCtx ctx = {
+        .want = want,
+        .matched = 0,
+        .attr = attr,
+        .value = value,
+        .attr_col = -1,
+        .header_done = false};
+    celebrity_for_each_row(celebrity_sample_row, &ctx);
+
+    num_words = (ctx.matched < want) ? (uint8_t)ctx.matched : want;
+
+    /* Reservoir slots correlate with file order — slot 0 tends to hold the
+     * earliest match. Shuffle so the first word of the round isn't always the
+     * first row of the CSV. */
+    for(size_t i = num_words; i > 1; i--) {
+        size_t j = rand() % i;
+        char tmp[NAME_MAX];
+        memcpy(tmp, celebrity_storage[i - 1], NAME_MAX);
+        memcpy(celebrity_storage[i - 1], celebrity_storage[j], NAME_MAX);
+        memcpy(celebrity_storage[j], tmp, NAME_MAX);
+    }
+
+    for(uint8_t i = 0; i < num_words; i++) celebrities[i] = celebrity_storage[i];
+
+    return ctx.matched;
+}
+
+/* Fallback when there is no CSV, or nothing usable in it. */
+static void celebrity_sample_defaults(uint8_t want) {
+    const size_t count = COUNT_OF(DEFAULT_CELEBRITIES);
+    uint8_t order[COUNT_OF(DEFAULT_CELEBRITIES)];
+    for(size_t i = 0; i < count; i++) order[i] = (uint8_t)i;
+
+    for(size_t i = count; i > 1; i--) {
+        size_t j = rand() % i;
+        uint8_t tmp = order[i - 1];
+        order[i - 1] = order[j];
+        order[j] = tmp;
+    }
+
+    size_t take = (want < count) ? want : count;
+    for(size_t i = 0; i < take; i++) {
+        celebrity_store_name((uint8_t)i, DEFAULT_CELEBRITIES[order[i]]);
+        celebrities[i] = celebrity_storage[i];
+    }
+    num_words = (uint8_t)take;
+}
+
+static void title_menu_callback(void* context, uint32_t index) {
+    CelebrityApp* app = context;
+
+    if(index == 0) { /* Start */
+        srand(furi_get_tick());
+
+        /* Draw a fresh sample every round, so replaying doesn't repeat the
+         * same people. */
+        uint32_t matched =
+            celebrity_sample(app->num_celebrities, app->filter_attr, app->filter_value);
+        if(matched == 0) {
+            /* No CSV, or nothing usable in it: fall back to the built-in list. */
+            celebrity_sample_defaults(app->num_celebrities);
+        }
+
+        app->state = StateGameActive;
+        app->word_index = 0;
+        app->current_team = 0;
+        for(uint8_t i = 0; i < TEAM_MAX; i++) app->team_score[i] = 0;
+        app->timer_remaining = app->game_timer_seconds;
+        app->last_tick = furi_get_tick();
+
+        /* The sampler already picked exactly the people we want, so the whole
+         * reservoir is the pool. */
+        for(uint8_t i = 0; i < MAX_WORDS; i++) {
+            app->in_pool[i] = (i < num_words);
+            app->used[i] = false;
+        }
+
+        view_dispatcher_switch_to_view(app->view_dispatcher, 4);
+    } else if(index == 1) { /* Settings */
+        app->state = StateSettings;
+        view_dispatcher_switch_to_view(app->view_dispatcher, 1);
+    }
+}
+
+/* Reflect the current filter on the Settings row. */
+static void celebrity_update_people_label(CelebrityApp* app) {
+    char buf[ATTR_NAME_LEN + VALUE_LEN + 12];
+    if(app->filter_attr[0] == '\0') {
+        snprintf(buf, sizeof(buf), "People: All");
+    } else {
+        snprintf(buf, sizeof(buf), "People: %s=%s", app->filter_attr, app->filter_value);
+    }
+    submenu_change_item_label(app->settings_menu, 4, buf);
+}
+
+/* Every Settings row is created with a default label, so all of them have to be
+ * refreshed once the saved settings have been loaded — otherwise the rows keep
+ * showing the defaults while the real values differ. */
+static void celebrity_update_settings_labels(CelebrityApp* app) {
+    char buf[32];
+
+    submenu_change_item_label(
+        app->settings_menu, 0, app->sounds_enabled ? "Sounds: ON" : "Sounds: OFF");
+
+    snprintf(buf, sizeof(buf), "Timer: %lus", (unsigned long)app->game_timer_seconds);
+    submenu_change_item_label(app->settings_menu, 1, buf);
+
+    snprintf(buf, sizeof(buf), "Count: %d", app->num_celebrities);
+    submenu_change_item_label(app->settings_menu, 2, buf);
+
+    snprintf(buf, sizeof(buf), "Teams: %u", (unsigned)app->team_count);
+    submenu_change_item_label(app->settings_menu, 3, buf);
+
+    celebrity_update_people_label(app);
+}
+
+static void value_menu_callback(void* context, uint32_t index);
+
+/* Level 2: the values used by the attribute already chosen. */
+static void celebrity_build_value_menu(CelebrityApp* app) {
+    submenu_reset(app->people_menu);
+    for(uint8_t i = 0; i < attr_value_count; i++) {
+        submenu_add_item(app->people_menu, attr_values[i], i, value_menu_callback, app);
+    }
+}
+
+static void value_menu_callback(void* context, uint32_t index) {
+    CelebrityApp* app = context;
+
+    strncpy(app->filter_value, attr_values[index], VALUE_LEN - 1);
+    app->filter_value[VALUE_LEN - 1] = '\0';
+
+    celebrity_update_people_label(app);
+    app->state = StateSettings;
+    view_dispatcher_switch_to_view(app->view_dispatcher, 1);
+}
+
+/* Level 1: which attribute to filter on, or All for no filter. */
+static void attr_menu_callback(void* context, uint32_t index) {
+    CelebrityApp* app = context;
+
+    if(index == 0) { /* All */
+        app->filter_attr[0] = '\0';
+        app->filter_value[0] = '\0';
+        celebrity_update_people_label(app);
+        app->state = StateSettings;
+        view_dispatcher_switch_to_view(app->view_dispatcher, 1);
+        return;
+    }
+
+    strncpy(app->filter_attr, attr_name[index - 1], ATTR_NAME_LEN - 1);
+    app->filter_attr[ATTR_NAME_LEN - 1] = '\0';
+    app->filter_value[0] = '\0';
+    /* Read the file for this attribute's values only. */
+    celebrity_scan_values(app->filter_attr);
+    celebrity_build_value_menu(app);
+    app->state = StatePeopleValue;
+    view_dispatcher_switch_to_view(app->view_dispatcher, 5);
+}
+
+/* (Re)build level 1 from the attribute vocabulary. Callers must have run
+ * celebrity_scan_attributes() first; this does no I/O so Back can rebuild the
+ * list without re-reading the file. */
+static void celebrity_build_attr_menu(CelebrityApp* app) {
+    submenu_reset(app->people_menu);
+    submenu_add_item(app->people_menu, "All", 0, attr_menu_callback, app);
+    for(uint8_t i = 0; i < attr_count; i++) {
+        submenu_add_item(app->people_menu, attr_name[i], (uint32_t)i + 1, attr_menu_callback, app);
+    }
+}
+
+static void settings_menu_callback(void* context, uint32_t index) {
+    CelebrityApp* app = context;
+
+    if(app->state == StateSettings) {
+        switch(index) {
+            case 0: /* Sounds */
+                app->sounds_enabled = !app->sounds_enabled;
+                submenu_change_item_label(app->settings_menu, 0,
+                    app->sounds_enabled ? "Sounds: ON" : "Sounds: OFF");
+                break;
+            case 1: /* Timer */
+                if(app->game_timer_seconds == 30) app->game_timer_seconds = 60;
+                else if(app->game_timer_seconds == 60) app->game_timer_seconds = 90;
+                else app->game_timer_seconds = 30;
+                {
+                    char buf[32];
+                    snprintf(buf, sizeof(buf), "Timer: %lus", app->game_timer_seconds);
+                    submenu_change_item_label(app->settings_menu, 1, buf);
+                }
+                break;
+            case 2: /* Count */
+                if(app->num_celebrities == 40) app->num_celebrities = 20;
+                else if(app->num_celebrities == 20) app->num_celebrities = 60;
+                else app->num_celebrities = 40;
+                {
+                    char buf[32];
+                    snprintf(buf, sizeof(buf), "Count: %d", app->num_celebrities);
+                    submenu_change_item_label(app->settings_menu, 2, buf);
+                }
+                break;
+            case 3: /* Teams */
+                if(app->team_count >= TEAM_MAX) app->team_count = 1;
+                else app->team_count++;
+                {
+                    char buf[32];
+                    snprintf(buf, sizeof(buf), "Teams: %u", (unsigned)app->team_count);
+                    submenu_change_item_label(app->settings_menu, 3, buf);
+                }
+                break;
+            case 4: /* People (attribute filter) */
+                celebrity_scan_attributes();
+                celebrity_build_attr_menu(app);
+                app->state = StatePeopleAttr;
+                view_dispatcher_switch_to_view(app->view_dispatcher, 5);
+                break;
+            case 5: /* How to play */
+                app->state = StateHowToPlay;
+                /* The strings file is the only source for this text, so a
+                 * missing file or key is reported rather than masked by a
+                 * built-in copy that would silently drift out of date. */
+                if(!celebrity_load_string("HowToPlay", page_text, sizeof(page_text))) {
+                    snprintf(page_text, sizeof(page_text), STRINGS_FAILED);
+                }
+                app->page_scroll = 0;
+                app->page_lines = 0;
+                view_dispatcher_switch_to_view(app->view_dispatcher, 4);
+                break;
+            case 6: /* About */
+                app->state = StateAbout;
+                if(!celebrity_load_string("About", page_text, sizeof(page_text))) {
+                    snprintf(page_text, sizeof(page_text), STRINGS_FAILED);
+                }
+                app->page_scroll = 0;
+                app->page_lines = 0;
+                view_dispatcher_switch_to_view(app->view_dispatcher, 4);
+                break;
+            default:
+                break;
+        }
+    } else if(app->state == StateHowToPlay || app->state == StateAbout) {
+        app->state = StateSettings;
+        view_dispatcher_switch_to_view(app->view_dispatcher, 1);
+    }
+}
+
+static bool settings_action_callback_wrapper(void* context, uint32_t index) {
+    settings_menu_callback(context, index);
+    return true;
+}
+
+static void celebrity_pick_unused(CelebrityApp* game);
+static void celebrity_sound_pass(CelebrityApp* game);
+static void celebrity_sound_gotit(CelebrityApp* game);
+static void celebrity_sound_pause(CelebrityApp* game);
+static void celebrity_sound_timer_done(CelebrityApp* game);
+
+static bool celebrity_app_navigation_event_callback(void* context) {
+    CelebrityApp* app = context;
+    if(app->state == StateTitle) {
+        return false;
+    } else if(app->state == StateSettings) {
+        app->state = StateTitle;
+        view_dispatcher_switch_to_view(app->view_dispatcher, 0);
+    } else if(app->state == StatePausedDesc) {
+        /* Back from the cheat returns to the pause screen, still frozen. */
+        app->state = StateGamePaused;
+        view_dispatcher_switch_to_view(app->view_dispatcher, 4);
+    } else if(app->state == StatePeopleValue) {
+        /* Back up one level, to the attribute list. No re-read needed. */
+        celebrity_build_attr_menu(app);
+        app->state = StatePeopleAttr;
+        view_dispatcher_switch_to_view(app->view_dispatcher, 5);
+    } else if(
+        app->state == StateHowToPlay || app->state == StateAbout ||
+        app->state == StatePeopleAttr) {
+        /* These are all reached from Settings, so Back returns there. */
+        app->state = StateSettings;
+        view_dispatcher_switch_to_view(app->view_dispatcher, 1);
+    } else {
+        app->state = StateTitle;
+        view_dispatcher_switch_to_view(app->view_dispatcher, 0);
+    }
+    return true;
+}
+
+/* Word-wrap: copy the next display line from `p` into `out`, breaking at
+ * spaces so the line measures no wider than `max_width`. Returns the start of
+ * the following line. A single word wider than the screen is left intact
+ * rather than split, so this can never loop forever.
+ *
+ * This lives here rather than using text_box because text_box breaks lines by
+ * pixel width alone (text_box.c:112), which splits mid-word. */
+static const char* celebrity_take_line(
+    Canvas* canvas,
+    const char* p,
+    char* out,
+    size_t out_size,
+    int32_t max_width) {
+    size_t n = 0;
+    out[0] = '\0';
+
+    while(*p == ' ') p++;
+
+    while(*p && *p != '\n') {
+        /* Skip the separators between words. Without this the scan below reads
+         * a zero-length "word" at every space and the line never gets past its
+         * first word. */
+        while(*p == ' ') p++;
+        if(!*p || *p == '\n') break;
+
+        const char* word = p;
+        while(*p && *p != ' ' && *p != '\n') p++;
+        size_t wlen = (size_t)(p - word);
+        size_t sep = n ? 1 : 0;
+
+        /* Try the word whole, if it could fit at all. */
+        if(n + sep + wlen < out_size) {
+            if(sep) out[n] = ' ';
+            memcpy(out + n + sep, word, wlen);
+            out[n + sep + wlen] = '\0';
+
+            if((int32_t)canvas_string_width(canvas, out) <= max_width) {
+                n += sep + wlen;
+                continue; /* accepted; p is already past the word */
+            }
+            out[n] = '\0'; /* undo */
+        }
+
+        if(n == 0) {
+            /* The line is empty and this word alone is too wide, so split it
+             * mid-word. This is the only case where that is acceptable; taking
+             * at least one character guarantees the caller makes progress. */
+            size_t take = 0;
+            while(take < wlen && take + 1 < out_size) {
+                out[take] = word[take];
+                out[take + 1] = '\0';
+                if((int32_t)canvas_string_width(canvas, out) > max_width) {
+                    out[take] = '\0';
+                    break;
+                }
+                take++;
+            }
+            if(take == 0) {
+                out[0] = word[0];
+                out[1] = '\0';
+                take = 1;
+            }
+            n = take;
+            p = word + take;
+        } else {
+            p = word; /* start the next line with it */
+        }
+        break;
+    }
+
+    if(*p == '\n') p++;
+    return p;
+}
+
+/* Move the current page up or down one line, clamped to its length. */
+static void celebrity_page_scroll(CelebrityApp* app, int direction) {
+    if(direction < 0) {
+        if(app->page_scroll > 0) app->page_scroll--;
+    } else {
+        if(app->page_scroll < app->page_lines - PAGE_VISIBLE_LINES) app->page_scroll++;
+    }
+}
+
+/* Draw `page_text` word-wrapped, scrolled by app->page_scroll. Shared by the
+ * pause cheat and the How to play / About screens, which is why it lives on the
+ * game view rather than using text_box — text_box breaks lines mid-word. */
+static void celebrity_draw_text_page(Canvas* canvas, CelebrityApp* app) {
+    canvas_set_font(canvas, FontSecondary);
+
+    char line[128];
+    const char* p = page_text;
+
+    /* Measure the whole text so the input handler can clamp scrolling. */
+    {
+        char tmp[128];
+        const char* q = page_text;
+        int16_t total = 0;
+        while(*q && total < 120) {
+            q = celebrity_take_line(canvas, q, tmp, sizeof(tmp), 124);
+            total++;
+        }
+        app->page_lines = (int8_t)total;
+    }
+
+    for(int8_t i = 0; i < app->page_scroll && *p; i++) {
+        p = celebrity_take_line(canvas, p, line, sizeof(line), 124);
+    }
+
+    /* canvas_draw_str() positions by baseline, and FontSecondary rises 7px
+     * above it, so the first baseline has to clear that or the top line is
+     * clipped. */
+    int32_t y = PAGE_FIRST_BASELINE;
+    while(*p && y <= PAGE_LAST_BASELINE) {
+        p = celebrity_take_line(canvas, p, line, sizeof(line), 124);
+        canvas_draw_str(canvas, 2, y, line);
+        y += PAGE_LINE_STEP;
+    }
+
+    canvas_draw_icon(canvas, 2, 54, &I_ButtonUp_7x4);
+    canvas_draw_str_aligned(canvas, 12, 54, AlignLeft, AlignTop, "Scroll");
+    canvas_draw_icon(canvas, 61, 54, &I_back_button);
+    canvas_draw_str_aligned(canvas, 71, 54, AlignLeft, AlignTop, "Back");
+}
+
+/* Draw callback receives the view model (not view->context), so the model
+ * holds a pointer to the app context. */
+static void celebrity_game_view_draw_callback(Canvas* canvas, void* model) {
+    CelebrityApp* app = *(CelebrityApp**)model;
+
+    canvas_clear(canvas);
+
+    switch(app->state) {
+        case StateTitle:
+            canvas_set_font(canvas, FontPrimary);
+            canvas_draw_str_aligned(canvas, XCENTER+(2*4), 8, AlignCenter, AlignTop, "Celebrity");
+            canvas_draw_icon(canvas, 32, 8, &I_celebrity_icon);
+            canvas_draw_line(canvas, 10, 20, 118, 20);
+            break;
+
+        /* These screens are drawn by their own views (submenu / text_box);
+         * the game view is not on screen for them. */
+        case StateSettings:
+        case StateTeamHandover: {
+            canvas_set_font(canvas, FontPrimary);
+            canvas_draw_str_aligned(canvas, XCENTER, 4, AlignCenter, AlignTop, "Time's up!");
+            canvas_draw_line(canvas, 10, 16, 118, 16);
+
+            canvas_set_font(canvas, FontSecondary);
+            char text_str[64];
+            snprintf(
+                text_str,
+                sizeof(text_str),
+                "Team %u scored %d",
+                (unsigned)app->current_team + 1,
+                app->team_score[app->current_team]);
+            canvas_draw_str_aligned(canvas, XCENTER, 24, AlignCenter, AlignTop, text_str);
+
+            snprintf(
+                text_str,
+                sizeof(text_str),
+                "Next: Team %u",
+                (unsigned)((app->current_team + 1) % app->team_count) + 1);
+            canvas_draw_str_aligned(canvas, XCENTER, 36, AlignCenter, AlignTop, text_str);
+
+            canvas_draw_icon(canvas, 2, 54, &I_ButtonCenter_7x7);
+            canvas_draw_str_aligned(canvas, 2+7+2, 54, AlignLeft, AlignTop, "Go");
+            canvas_draw_icon(canvas, 97, 54, &I_back_button);
+            canvas_draw_str_aligned(canvas, 97+7+2, 54, AlignLeft, AlignTop, "Stop");
+            break;
+        }
+
+        case StatePausedDesc:
+        case StateHowToPlay:
+        case StateAbout:
+            celebrity_draw_text_page(canvas, app);
+            break;
+
+        case StatePeopleAttr:
+        case StatePeopleValue:
+            canvas_set_font(canvas, FontPrimary);
+            canvas_draw_str_aligned(canvas, 64, 8, AlignCenter, AlignTop, "Settings");
+            canvas_draw_line(canvas, 10, 20, 118, 20);
+            break;
+
+        case StateGameActive: {
+            /* Use the embedded extended font here: the stock FontPrimary
+             * (helvB08_tr) has no accented glyphs, so "Beyoncé" would lose
+             * the accented letter. Same face and size, wider coverage. */
+            canvas_set_custom_u8g2_font(canvas, celebrity_font_accented);
+            char text_str[64];
+
+            /* A long name centred on one line would run off both edges — the
+             * longest in the database is 29 characters against a 128px screen
+             * — so wrap it. Two lines fit above the timer. */
+            {
+                char line[NAME_MAX];
+                const char* p =
+                    celebrity_take_line(canvas, celebrities[app->word_index], line, sizeof(line), 124);
+                canvas_draw_str_aligned(canvas, XCENTER, 12, AlignCenter, AlignCenter, line);
+                if(*p) {
+                    celebrity_take_line(canvas, p, line, sizeof(line), 124);
+                    canvas_draw_str_aligned(canvas, XCENTER, 24, AlignCenter, AlignCenter, line);
+                }
+            }
+
+            canvas_set_font(canvas, FontSecondary);
+            snprintf(text_str, sizeof(text_str), "Time: %lus", (unsigned long)app->timer_remaining);
+            canvas_draw_str_aligned(canvas, XCENTER, 34, AlignCenter, AlignCenter, text_str);
+
+            snprintf(
+                text_str,
+                sizeof(text_str),
+                "Team %u: %d",
+                (unsigned)app->current_team + 1,
+                app->team_score[app->current_team]);
+            canvas_draw_str_aligned(canvas, XCENTER, 44, AlignCenter, AlignCenter, text_str);
+
+            canvas_draw_icon(canvas, 2, 54, &I_ButtonLeft_4x7);
+            canvas_draw_str_aligned(canvas, 2+4+2, 54, AlignLeft, AlignTop, "Pass");
+
+            canvas_draw_icon(canvas, 31, 54, &I_ButtonRight_4x7);
+            canvas_draw_str_aligned(canvas, 31+4+2, 54, AlignLeft, AlignTop, "Next");
+
+            canvas_draw_icon(canvas, 61, 54, &I_ButtonCenter_7x7);
+            canvas_draw_str_aligned(canvas, 61+7+2, 54, AlignLeft, AlignTop, "Pause");
+
+            canvas_draw_icon(canvas, 97, 54, &I_back_button);
+            canvas_draw_str_aligned(canvas, 97+7+2, 54, AlignLeft, AlignTop, "Stop");
+            break;
+        }
+
+        case StateGamePaused: {
+            canvas_set_font(canvas, FontPrimary);
+            canvas_draw_str_aligned(canvas, XCENTER, 4, AlignCenter, AlignTop, "Paused");
+            canvas_draw_line(canvas, 10, 16, 118, 16);
+
+            canvas_set_font(canvas, FontSecondary);
+            char text_str[64];
+            snprintf(text_str, sizeof(text_str), "Time: %lus", (unsigned long)app->timer_remaining);
+            canvas_draw_str_aligned(canvas, XCENTER, 24, AlignCenter, AlignTop, text_str);
+            snprintf(
+                text_str,
+                sizeof(text_str),
+                "Team %u: %d",
+                (unsigned)app->current_team + 1,
+                app->team_score[app->current_team]);
+            canvas_draw_str_aligned(canvas, XCENTER, 36, AlignCenter, AlignTop, text_str);
+
+            canvas_draw_icon(canvas, 2, 54, &I_ButtonCenter_7x7);
+            canvas_draw_str_aligned(canvas, 2+7+2, 54, AlignLeft, AlignTop, "Resume");
+            canvas_draw_icon(canvas, 61, 54, &I_ButtonUp_7x4);
+            canvas_draw_str_aligned(canvas, 61+7+2, 54, AlignLeft, AlignTop, "Who?");
+            canvas_draw_icon(canvas, 97, 54, &I_back_button);
+            canvas_draw_str_aligned(canvas, 97+7+2, 54, AlignLeft, AlignTop, "Stop");
+            break;
+        }
+
+        case StateError:
+            canvas_set_font(canvas, FontPrimary);
+            canvas_draw_str_aligned(canvas, XCENTER, 10, AlignCenter, AlignCenter, "Error");
+            canvas_draw_line(canvas, 10, 24, 118, 24);
+            canvas_set_font(canvas, FontSecondary);
+            canvas_draw_str_aligned(canvas, XCENTER, 30, AlignCenter, AlignCenter, app->error_message);
+            canvas_draw_icon(canvas, 2, 54, &I_back_button);
+            canvas_draw_str_aligned(canvas, 12, 54, AlignLeft, AlignTop, "Exit");
+            break;
+
+        case StateGameOver: {
+            canvas_set_font(canvas, FontPrimary);
+            canvas_draw_str_aligned(canvas, XCENTER, 6, AlignCenter, AlignTop, "Game Over");
+            canvas_draw_line(canvas, 10, 16, 118, 16);
+            canvas_set_font(canvas, FontSecondary);
+            char text_str[64];
+            for(uint8_t i = 0; i < app->team_count && i < TEAM_MAX; i++) {
+                snprintf(
+                    text_str,
+                    sizeof(text_str),
+                    "Team %u: %d",
+                    (unsigned)i + 1,
+                    app->team_score[i]);
+                canvas_draw_str_aligned(canvas, XCENTER, 21 + i * 8, AlignCenter, AlignTop, text_str);
+            }
+            canvas_draw_icon(canvas, 2, 54, &I_back_button);
+            canvas_draw_str_aligned(canvas, 12, 54, AlignLeft, AlignTop, "Back to title");
+            break;
+        }
+    }
+}
+
+/* Ask the GUI to redraw the game screen.
+ *
+ * The GUI thread only redraws when a view port requests it (see gui_srv():
+ * it blocks on furi_thread_flags_wait, and only GUI_THREAD_FLAG_DRAW calls
+ * gui_redraw). view_dispatcher_add_view() installed view_dispatcher_update as
+ * this view's update callback, so view_commit_model(view, true) reaches
+ * view_port_update() -> gui_update(). Without this, the screen is painted once
+ * on entry and then never changes again. */
+static void celebrity_game_redraw(CelebrityApp* app) {
+    view_commit_model(app->game_view, true);
+}
+
+static bool celebrity_game_view_input_callback(InputEvent* event, void* ctx) {
+    CelebrityApp* app = ctx;
+
+    if(event->type != InputTypeShort) return false;
+
+    if(app->state == StateGameActive) {
+        if(event->key == InputKeyLeft) {
+            celebrity_sound_pass(app);
+            celebrity_pick_unused(app);
+        } else if(event->key == InputKeyRight) {
+            celebrity_sound_gotit(app);
+            app->used[app->word_index] = true;
+            app->team_score[app->current_team]++;
+            celebrity_pick_unused(app);
+        } else if(event->key == InputKeyOk) {
+            /* The timer thread only counts down in StateGameActive,
+             * so switching state is all it takes to freeze the clock. */
+            app->state = StateGamePaused;
+            celebrity_sound_pause(app);
+        } else if(event->key == InputKeyBack) {
+            app->state = StateTitle;
+            view_dispatcher_switch_to_view(app->view_dispatcher, 0);
+        }
+        celebrity_game_redraw(app);
+        return true;
+    } else if(app->state == StateTeamHandover) {
+        if(event->key == InputKeyOk) {
+            /* Draw a fresh person for the new team rather than leaving the one
+             * the clock ran out on. The draw excludes whatever is on screen and
+             * comes from the unguessed names, so it can land anywhere except
+             * that person; if that person is the only name left unguessed there
+             * is nothing to draw, and the screen keeps them. */
+            celebrity_pick_unused(app);
+
+            if(app->state != StateGameOver) {
+                /* Next team, fresh clock; the unguessed names stay in the pool. */
+                app->current_team = (uint8_t)((app->current_team + 1) % app->team_count);
+                app->timer_remaining = app->game_timer_seconds;
+                app->last_tick = furi_get_tick();
+                app->state = StateGameActive;
+            }
+        } else if(event->key == InputKeyBack) {
+            app->state = StateTitle;
+            view_dispatcher_switch_to_view(app->view_dispatcher, 0);
+        }
+        celebrity_game_redraw(app);
+        return true;
+    } else if(app->state == StatePausedDesc) {
+        if(event->key == InputKeyUp) {
+            celebrity_page_scroll(app, -1);
+        } else if(event->key == InputKeyDown) {
+            celebrity_page_scroll(app, 1);
+        } else if(event->key == InputKeyOk || event->key == InputKeyBack) {
+            app->state = StateGamePaused;
+        }
+        celebrity_game_redraw(app);
+        return true;
+    } else if(app->state == StateHowToPlay || app->state == StateAbout) {
+        /* Only scroll here; Back falls through to the navigation callback,
+         * which returns to Settings. */
+        if(event->key == InputKeyUp) {
+            celebrity_page_scroll(app, -1);
+            celebrity_game_redraw(app);
+            return true;
+        } else if(event->key == InputKeyDown) {
+            celebrity_page_scroll(app, 1);
+            celebrity_game_redraw(app);
+            return true;
+        }
+        return false;
+    } else if(app->state == StateGamePaused) {
+        if(event->key == InputKeyOk) {
+            /* Reset the tick so the time spent paused doesn't fire an
+             * immediate countdown step on resume. */
+            app->last_tick = furi_get_tick();
+            app->state = StateGameActive;
+        } else if(event->key == InputKeyUp) {
+            /* Cheat: reveal who is on screen. Drawn on this same view, so the
+             * text can be word-wrapped using a real canvas. */
+            snprintf(page_text, sizeof(page_text), "%s\n\n", celebrities[app->word_index]);
+            if(!celebrity_lookup_person(
+                   celebrities[app->word_index], page_text, sizeof(page_text))) {
+                strncpy(page_text, "No description found.", sizeof(page_text) - 1);
+                page_text[sizeof(page_text) - 1] = '\0';
+            }
+            app->page_scroll = 0;
+            app->page_lines = 0;
+            app->state = StatePausedDesc;
+            celebrity_game_redraw(app);
+            return true;
+        } else if(event->key == InputKeyBack) {
+            app->state = StateTitle;
+            view_dispatcher_switch_to_view(app->view_dispatcher, 0);
+        }
+        celebrity_game_redraw(app);
+        return true;
+    }
+
+    return false;
+}
+
+static int32_t __attribute__((used)) celebrity_timer_thread_callback(void* ctx) {
+    CelebrityApp* game = ctx;
+
+    for(;;) {
+        if(!game->running) break;
+
+        if(game->state == StateGameActive) {
+            uint32_t now = furi_get_tick();
+            if(now - game->last_tick >= 1000) {
+                if(game->timer_remaining > 0) {
+                    game->timer_remaining--;
+                    game->last_tick = now;
+                } else {
+                    /* The turn is over, not the round — the unguessed names
+                     * carry over to the next team. */
+                    game->state = StateTeamHandover;
+                    celebrity_sound_timer_done(game);
+                }
+                celebrity_game_redraw(game);
+            }
+        }
+
+        furi_delay_ms(100);
+    }
+
+    return 0;
+}
+
+static void __attribute__((used)) celebrity_sound_timer_done(CelebrityApp* game) {
+    if(!game->sounds_enabled) return;
+    if(furi_hal_speaker_is_mine() || furi_hal_speaker_acquire(30)) {
+        for(int i = 0; i < 3; i++) {
+            furi_hal_speaker_start(1760.00f, 1.0f);
+            furi_delay_ms(70);
+            furi_hal_speaker_start(2637.02f, 1.0f);
+            furi_delay_ms(100);
+            furi_hal_speaker_stop();
+            furi_delay_ms(50);
+        }
+        if(furi_hal_speaker_is_mine()) {
+            furi_hal_speaker_release();
+        }
+    }
+}
+
+static void __attribute__((used)) celebrity_sound_pass(CelebrityApp* game) {
+    if(!game->sounds_enabled) return;
+    if(furi_hal_speaker_is_mine() || furi_hal_speaker_acquire(30)) {
+        furi_hal_speaker_start(400.0f, 0.5f);
+        furi_delay_ms(50);
+        furi_hal_speaker_stop();
+        furi_delay_ms(30);
+        furi_hal_speaker_start(300.0f, 0.5f);
+        furi_delay_ms(50);
+        furi_hal_speaker_stop();
+        furi_delay_ms(30);
+        furi_hal_speaker_start(200.0f, 0.5f);
+        furi_delay_ms(70);
+        furi_hal_speaker_stop();
+        if(furi_hal_speaker_is_mine()) {
+            furi_hal_speaker_release();
+        }
+    }
+}
+
+static void __attribute__((used)) celebrity_sound_gotit(CelebrityApp* game) {
+    if(!game->sounds_enabled) return;
+    if(furi_hal_speaker_is_mine() || furi_hal_speaker_acquire(30)) {
+        furi_hal_speaker_start(200.0f, 0.5f);
+        furi_delay_ms(50);
+        furi_hal_speaker_stop();
+        furi_delay_ms(30);
+        furi_hal_speaker_start(300.0f, 0.5f);
+        furi_delay_ms(50);
+        furi_hal_speaker_stop();
+        furi_delay_ms(30);
+        furi_hal_speaker_start(400.0f, 0.5f);
+        furi_delay_ms(50);
+        furi_hal_speaker_stop();
+        if(furi_hal_speaker_is_mine()) {
+            furi_hal_speaker_release();
+        }
+    }
+}
+
+/* Three flat beeps, so a pause is audible without looking at the screen. */
+static void __attribute__((used)) celebrity_sound_pause(CelebrityApp* game) {
+    if(!game->sounds_enabled) return;
+    if(furi_hal_speaker_is_mine() || furi_hal_speaker_acquire(30)) {
+        for(int i = 0; i < 3; i++) {
+            furi_hal_speaker_start(880.0f, 0.5f);
+            furi_delay_ms(60);
+            furi_hal_speaker_stop();
+            furi_delay_ms(60);
+        }
+        if(furi_hal_speaker_is_mine()) {
+            furi_hal_speaker_release();
+        }
+    }
+}
+
+/* Put a different name on screen, drawn uniformly at random from the names that
+ * are still unguessed. This does not step through anything: the pool is a set,
+ * not an ordered list, so the name shown next bears no relation to the one shown
+ * before, beyond never repeating a guessed name within a round. That is what
+ * makes every turn a fresh sequence from wherever it happens to begin.
+ *
+ * `word_index` is the slot currently on screen, so this replaces it with the
+ * drawn slot. Candidates are counted directly rather than tracked, which is what
+ * avoids the old off-by-one that skipped a candidate and never reached the last
+ * name. */
+static void __attribute__((used)) celebrity_pick_unused(CelebrityApp* game) {
+    uint8_t candidates = 0;
+    for(uint8_t i = 0; i < num_words; i++) {
+        if(game->in_pool[i] && !game->used[i] && i != game->word_index) candidates++;
+    }
+
+    if(candidates == 0) {
+        /* Nothing left to draw. If the name on screen has been guessed, the
+         * round is over; otherwise it is the last unguessed one, so stay on it. */
+        if(game->used[game->word_index]) game->state = StateGameOver;
+        return;
+    }
+
+    uint8_t target = rand() % candidates;
+    uint8_t found = 0;
+    for(uint8_t i = 0; i < num_words; i++) {
+        if(game->in_pool[i] && !game->used[i] && i != game->word_index) {
+            if(found == target) {
+                game->word_index = i;
+                break;
+            }
+            found++;
+        }
+    }
+}
+
+static CelebrityApp* celebrity_context_alloc(void) {
+    CelebrityApp* app = malloc(sizeof(CelebrityApp));
+    furi_assert(app != NULL);
+
+    app->gui = furi_record_open(RECORD_GUI);
+
+    app->view_dispatcher = view_dispatcher_alloc();
+
+    view_dispatcher_set_event_callback_context(app->view_dispatcher, app);
+    view_dispatcher_set_navigation_event_callback(
+        app->view_dispatcher, celebrity_app_navigation_event_callback);
+    view_dispatcher_set_tick_event_callback(
+        app->view_dispatcher, (ViewDispatcherTickEventCallback)NULL, 100);
+    view_dispatcher_set_custom_event_callback(
+        app->view_dispatcher, settings_action_callback_wrapper);
+
+    app->event_queue = furi_message_queue_alloc(8, sizeof(InputEvent));
+
+    app->game_view = view_alloc();
+    /* Draw callback gets the model; input callback gets the context. */
+    view_allocate_model(app->game_view, ViewModelTypeLockFree, sizeof(CelebrityApp*));
+    *(CelebrityApp**)view_get_model(app->game_view) = app;
+    view_set_draw_callback(app->game_view, celebrity_game_view_draw_callback);
+    view_set_input_callback(app->game_view, celebrity_game_view_input_callback);
+    view_set_context(app->game_view, app);
+
+    app->title_menu = submenu_alloc();
+    /* The header is the app's title, so it comes from the strings file like the
+     * other UI text rather than being compiled in. As with How to play and About,
+     * a missing key reports itself instead of falling back to a built-in copy
+     * that would quietly drift from the file. submenu_set_header copies the
+     * string, so loading it into a local buffer is enough. */
+    {
+        char title[TITLE_MAX];
+        if(!celebrity_load_string("Title", title, sizeof(title))) {
+            snprintf(title, sizeof(title), STRINGS_FAILED);
+        }
+        submenu_set_header(app->title_menu, title);
+    }
+    submenu_add_item(app->title_menu, "Start", 0, title_menu_callback, app);
+    submenu_add_item(app->title_menu, "Settings", 1, title_menu_callback, app);
+
+    app->settings_menu = submenu_alloc();
+    submenu_add_item(app->settings_menu, "Sounds: ON", 0, settings_menu_callback, app);
+    submenu_add_item(app->settings_menu, "Timer: 30s", 1, settings_menu_callback, app);
+    submenu_add_item(app->settings_menu, "Count: 40", 2, settings_menu_callback, app);
+    submenu_add_item(app->settings_menu, "Teams: 2", 3, settings_menu_callback, app);
+    submenu_add_item(app->settings_menu, "People: All", 4, settings_menu_callback, app);
+    submenu_add_item(app->settings_menu, "How to play", 5, settings_menu_callback, app);
+    submenu_add_item(app->settings_menu, "About", 6, settings_menu_callback, app);
+
+    app->people_menu = submenu_alloc();
+
+    /* View ids are not required to be contiguous. 2 and 3 were the text_box,
+     * which the wrapped-page renderer replaced. */
+    view_dispatcher_add_view(
+        app->view_dispatcher, 0, submenu_get_view(app->title_menu));
+    view_dispatcher_add_view(
+        app->view_dispatcher, 1, submenu_get_view(app->settings_menu));
+    view_dispatcher_add_view(
+        app->view_dispatcher, 4, app->game_view);
+    view_dispatcher_add_view(
+        app->view_dispatcher, 5, submenu_get_view(app->people_menu));
+
+    app->sounds_enabled = true;
+    app->num_celebrities = DEFAULT_NUM_CELEBRITIES;
+    app->team_count = DEFAULT_TEAM_COUNT;
+    app->game_timer_seconds = TIMER_SECONDS;
+    app->running = true;
+    app->state = StateTitle;
+    app->word_index = 0;
+    app->current_team = 0;
+    for(uint8_t i = 0; i < TEAM_MAX; i++) app->team_score[i] = 0;
+
+    celebrity_settings_load(app);
+    /* Rows were created with default labels; show the values we just loaded. */
+    celebrity_update_settings_labels(app);
+
+    /* Start the countdown thread only after the fields it reads are initialized.
+     * context_free() joins it, so it must always be allocated once we get here. */
+    app->game_thread = furi_thread_alloc_ex(
+        "CelebrityTimer", 1024, celebrity_timer_thread_callback, app);
+    furi_thread_start(app->game_thread);
+
+    view_dispatcher_attach_to_gui(app->view_dispatcher, app->gui, ViewDispatcherTypeFullscreen);
+
+    view_dispatcher_switch_to_view(app->view_dispatcher, 0);
+
+    return app;
+}
+
+static void celebrity_context_free(CelebrityApp* app) {
+    furi_assert(app != NULL);
+
+    celebrity_settings_save(app);
+
+    app->running = false;
+    furi_thread_join(app->game_thread);
+    furi_thread_free(app->game_thread);
+
+    view_dispatcher_stop(app->view_dispatcher);
+
+    /* view_dispatcher_free() asserts that no views remain registered,
+     * so they must all be removed before freeing the dispatcher. */
+    view_dispatcher_remove_view(app->view_dispatcher, 0);
+    view_dispatcher_remove_view(app->view_dispatcher, 1);
+    view_dispatcher_remove_view(app->view_dispatcher, 4);
+    view_dispatcher_remove_view(app->view_dispatcher, 5);
+    view_dispatcher_free(app->view_dispatcher);
+
+    submenu_free(app->title_menu);
+    submenu_free(app->settings_menu);
+    submenu_free(app->people_menu);
+
+    /* view_free() frees the model too */
+    view_free(app->game_view);
+
+    furi_message_queue_free(app->event_queue);
+
+    furi_record_close(RECORD_GUI);
+    free(app);
+}
+
+int32_t celebrity_app(void* p) {
+    UNUSED(p);
+
+    /* The roster is drawn per round (see title_menu_callback), not here, so
+     * each game gets a fresh sample rather than the same set every time. */
+    CelebrityApp* app = celebrity_context_alloc();
+
+    view_dispatcher_run(app->view_dispatcher);
+
+    celebrity_context_free(app);
+
+    return 0;
+}
