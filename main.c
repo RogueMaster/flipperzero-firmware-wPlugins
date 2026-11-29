@@ -1271,21 +1271,29 @@ static void celebrity_game_view_draw_callback(Canvas* canvas, void* model) {
         }
 
         case StateGamePaused: {
+            /* No rule under the title here, unlike the other screens: the score
+             * list needs the row more than "Paused" needs the underline. Every
+             * team fits (four lines ending at y=51, two pixels clear of the
+             * button row at 54), so nothing has to scroll for it. */
             canvas_set_font(canvas, FontPrimary);
-            canvas_draw_str_aligned(canvas, XCENTER, 4, AlignCenter, AlignTop, "Paused");
-            canvas_draw_line(canvas, 10, 16, 118, 16);
+            canvas_draw_str_aligned(canvas, XCENTER, 2, AlignCenter, AlignTop, "Paused");
 
             canvas_set_font(canvas, FontSecondary);
             char text_str[64];
             snprintf(text_str, sizeof(text_str), "Time: %lus", (unsigned long)app->timer_remaining);
-            canvas_draw_str_aligned(canvas, XCENTER, 24, AlignCenter, AlignTop, text_str);
-            snprintf(
-                text_str,
-                sizeof(text_str),
-                "Team %u: %d",
-                (unsigned)app->current_team + 1,
-                app->team_score[app->current_team]);
-            canvas_draw_str_aligned(canvas, XCENTER, 36, AlignCenter, AlignTop, text_str);
+            canvas_draw_str_aligned(canvas, XCENTER, 12, AlignCenter, AlignTop, text_str);
+
+            /* All the scores, not just the team whose turn it is: pausing is
+             * usually about seeing where the game stands. */
+            for(uint8_t i = 0; i < app->team_count && i < TEAM_MAX; i++) {
+                snprintf(
+                    text_str,
+                    sizeof(text_str),
+                    "Team %u: %d",
+                    (unsigned)i + 1,
+                    app->team_score[i]);
+                canvas_draw_str_aligned(canvas, XCENTER, 21 + i * 8, AlignCenter, AlignTop, text_str);
+            }
 
             canvas_draw_icon(canvas, 2, 54, &I_ButtonCenter_7x7);
             canvas_draw_str_aligned(canvas, 2+7+2, 54, AlignLeft, AlignTop, "Resume");
