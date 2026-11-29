@@ -8,7 +8,6 @@
 * Python
 
 #### TODO:
-* BUSY Bar
 * Go
 * Web https://invizabel.github.io/VolorSavanna
 
