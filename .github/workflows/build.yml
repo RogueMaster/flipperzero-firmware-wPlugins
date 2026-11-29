@@ -1,13 +1,13 @@
 name: Build
 
-# Builds the app for the firmware people actually run, and attaches the .fap
-# and the people database to a release when a v* tag is pushed.
+# Builds the app for each firmware people actually run, and attaches both builds
+# to a release when a v* tag is pushed.
 #
 # ufbt fetches whichever SDK it is pointed at, so no firmware checkout is
 # involved. Official firmware is the default; Momentum is named by its own SDK
-# index. Note that a .fap records the API version it was built against and the
-# loader refuses one newer than the firmware running on the device, which is why
-# the same source is built for each target rather than once for all of them.
+# index. One build per target is not greed: a .fap records the API version it
+# was built against, and the loader refuses one newer than the firmware running
+# on the device, so the same source has to be compiled separately for each.
 
 on:
   push:
@@ -35,13 +35,16 @@ jobs:
           # What the app catalogue builds against: its own SDK registry is
           # official firmware only.
           - name: official firmware, release
+            artifact: celebrity-ofw
             sdk-channel: release
           # Early warning for SDK drift. Allowed to fail without reddening the
           # badge, since a development SDK can break between releases.
           - name: official firmware, dev
+            artifact: celebrity-ofw-dev
             sdk-channel: dev
             experimental: true
           - name: Momentum, release
+            artifact: celebrity-momentum
             sdk-channel: release
             sdk-index-url: https://up.momentum-fw.dev/firmware/directory.json
     continue-on-error: ${{ matrix.experimental == true }}
@@ -60,11 +63,11 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: celebrity-${{ steps.build.outputs.suffix }}
+          name: ${{ matrix.artifact }}
           path: ${{ steps.build.outputs.fap-artifacts }}
 
   release:
-    name: Attach the build to the release
+    name: Attach both builds to the release
     if: startsWith(github.ref, 'refs/tags/v')
     needs: build
     runs-on: ubuntu-latest
@@ -73,25 +76,48 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # The release carries the official-firmware build: that is the one the
-      # catalogue distributes, and the one most devices run.
-      - name: Build the .fap
-        id: build
-        uses: flipperdevices/flipperzero-ufbt-action@v0.1
+      # Take the builds the matrix already made for this commit, rather than
+      # compiling everything a second time.
+      - uses: actions/download-artifact@v4
         with:
-          sdk-channel: release
+          name: celebrity-ofw
+          path: built/ofw
+      - uses: actions/download-artifact@v4
+        with:
+          name: celebrity-momentum
+          path: built/momentum
 
-      - name: Attach the .fap and the database
+      - name: Attach both builds and the database
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
-          fap="${{ steps.build.outputs.fap-artifacts }}"
-          notes="Install celebrity.fap in /ext/apps/Games/ and celebrities.csv in /ext/apps_data/celebrity/. The app falls back to a built-in list of names if the database is missing."
+          ofw="$(find built/ofw -name '*.fap' | head -1)"
+          momentum="$(find built/momentum -name '*.fap' | head -1)"
+          test -n "$ofw" && test -n "$momentum"
+
+          # Each file says which firmware it was built for, because picking the
+          # wrong one is not a subtle failure: the loader rejects it outright.
+          mkdir -p release
+          cp "$ofw" "release/celebrity-$GITHUB_REF_NAME-ofw.fap"
+          cp "$momentum" "release/celebrity-$GITHUB_REF_NAME-momentum.fap"
+
+          {
+            echo "Install the build that matches your firmware in \`/ext/apps/Games/\`,"
+            echo "and \`celebrities.csv\` in \`/ext/apps_data/celebrity/\`."
+            echo
+            echo "- \`celebrity-$GITHUB_REF_NAME-ofw.fap\` — official firmware"
+            echo "- \`celebrity-$GITHUB_REF_NAME-momentum.fap\` — Momentum"
+            echo
+            echo "A .fap built for a newer API than your firmware is refused when it"
+            echo "loads, so the two builds are not interchangeable. Without the database"
+            echo "the app falls back to a built-in list of names."
+          } > release/notes.md
+
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" --clobber "$fap" data/celebrities.csv
+            gh release upload "$GITHUB_REF_NAME" --clobber release/celebrity-*.fap data/celebrities.csv
           else
-            gh release create "$GITHUB_REF_NAME" "$fap" data/celebrities.csv \
+            gh release create "$GITHUB_REF_NAME" release/celebrity-*.fap data/celebrities.csv \
               --title "Celebrity $GITHUB_REF_NAME" \
-              --notes "$notes"
+              --notes-file release/notes.md
           fi

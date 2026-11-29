@@ -49,8 +49,10 @@ on a Momentum device, and vice versa.
 
 ## Installing
 
-1. `dist/celebrity.fap` (or `build/f7-firmware-C/.extapps/celebrity.fap`) goes
-   in `/ext/apps/Games/`.
+1. The `.fap` for your firmware goes in `/ext/apps/Games/`: from a release,
+   `celebrity-<version>-ofw.fap` for official firmware or
+   `celebrity-<version>-momentum.fap` for Momentum; from a local build,
+   `dist/celebrity.fap`.
 2. `data/celebrities.csv` goes in `/ext/apps_data/celebrity/`.
 
 The database is kept out of the `.fap` on purpose: it is end-user data, edited
