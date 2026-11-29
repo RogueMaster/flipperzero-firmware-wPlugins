@@ -1,17 +1,14 @@
-# For details & more options, see documentation/AppManifests.md in firmware repo
-
 App(
-    appid="wildboar_lab",  # Must be unique
-    name="App wildboar_lab",  # Displayed in menus
+    appid="wildboar_lab",
+    name="WildBoar Lab",
     apptype=FlipperAppType.EXTERNAL,
     entry_point="wildboar_lab_app",
-    stack_size=2 * 1024,
-    fap_category="Examples",
-    # Optional values
-    # fap_version="0.1",
-    fap_icon="wildboar_lab.png",  # 10x10 1-bit PNG
-    # fap_description="A simple app",
-    # fap_author="J. Doe",
-    # fap_weburl="https://github.com/user/wildboar_lab",
-    fap_icon_assets="images",  # Image assets to compile for this application
+    stack_size=5 * 1024,
+    fap_category="Tools",
+    fap_version="0.7",
+    sources=["*.c", "!tests"],
+    fap_icon="wildboar_lab.png",
+    fap_description="Electronics and receive-only radio toolkit",
+    fap_author="WildBoar Lab",
+    fap_weburl="https://github.com/WildBoar-Lab/WildBoar-Lab",
 )

@@ -1,41 +1,66 @@
-name: "FAP: Build for multiple SDK sources"
-# This will build your app for dev and release channels on GitHub. 
-# It will also build your app every day to make sure it's up to date with the latest SDK changes.
-# See https://github.com/marketplace/actions/build-flipper-application-package-fap for more information
+name: Build WildBoar Lab FAP
 
 on:
   push:
-    ## put your main branch name under "branches"
-    #branches: 
-    #  - master 
   pull_request:
-  schedule: 
-    # do a build every day
+  workflow_dispatch:
+  schedule:
     - cron: "1 1 * * *"
 
+permissions:
+  contents: read
+
 jobs:
+  host-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify calculations and hardware state transitions
+        run: sh tests/run.sh
+
   ufbt-build:
+    needs: host-tests
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         include:
-          - name: dev channel
-            sdk-channel: dev
-          - name: release channel
+          - name: momentum-012
+            sdk-url: https://github.com/Next-Flip/Momentum-Firmware/releases/download/mntm-012/flipper-z-f7-sdk-mntm-012.zip
+          - name: official-release
             sdk-channel: release
-          # You can add unofficial channels here. See ufbt action docs for more info.
-    name: 'ufbt: Build for ${{ matrix.name }}'
+          - name: official-dev
+            sdk-channel: dev
+    name: Build for ${{ matrix.name }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Build with ufbt
-        uses: flipperdevices/flipperzero-ufbt-action@v0.1
-        id: build-app
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
-          sdk-channel: ${{ matrix.sdk-channel }}
-      - name: Upload app artifacts
-        uses: actions/upload-artifact@v4
+          python-version: "3.12"
+      - name: Install uFBT
+        run: python -m pip install ufbt
+      - name: Install SDK and build
+        env:
+          SDK_URL: ${{ matrix.sdk-url }}
+          SDK_CHANNEL: ${{ matrix.sdk-channel }}
+        run: |
+          if [ -n "$SDK_URL" ]; then
+            ufbt update --hw-target f7 --url "$SDK_URL"
+          else
+            ufbt update --hw-target f7 --channel "$SDK_CHANNEL"
+          fi
+          ufbt
+      - name: Package FAP and checksum
+        env:
+          SDK_NAME: ${{ matrix.name }}
+        run: |
+          artifact="wildboar_lab-${SDK_NAME}.fap"
+          mkdir -p dist/package
+          cp dist/wildboar_lab.fap "dist/package/$artifact"
+          cd dist/package
+          sha256sum "$artifact" > "$artifact.sha256"
+      - uses: actions/upload-artifact@v4
         with:
-          # See ufbt action docs for other output variables
-          name: ${{ github.event.repository.name }}-${{ steps.build-app.outputs.suffix }}
-          path: ${{ steps.build-app.outputs.fap-artifacts }}
+          name: wildboar-lab-${{ matrix.name }}
+          path: dist/package/
+          if-no-files-found: error
