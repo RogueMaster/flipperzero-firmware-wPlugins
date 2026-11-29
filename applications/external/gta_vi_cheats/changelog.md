@@ -18,6 +18,7 @@
 - Added the Police Truck Registration Glitch and refined hidden weapon and flamingo pickup directions.
 - Expanded Optional Missions with the five pre-release errands, Clock Out, Impounded Vehicle, Get Your Wheels, It’s a Date! and Bad Driver!; added race rental and reward details, refined hidden weapon directions and expanded the marked-bills duplication method.
 - Expanded Optional Missions with Find the Lost Drugs, Hit Avery Pawn, Hit Kingpin Bowling and Dre’Quan’s Gift; refined the Tallaloko bell chamber and spy-wreck meteorite directions and stash bag duplication method.
+- Expanded the Stash Bag Cash Duplication Glitch with rapid pickup, one-brick max-value copying, ordered retrieval and repeatable vehicle loading.
 
 ## v2.0.2 — Wildlife, Reading and Style Guides
 - Added visual identification and behavior clues for all 61 hunting animals and 60 birds in the Quick Guide.
