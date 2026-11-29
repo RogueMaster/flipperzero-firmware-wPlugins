@@ -5,6 +5,10 @@ build/
 *.elf
 *.map
 
+# tools/preview/ builds here and writes its PNGs here
+tools/preview/.build/
+tools/preview/out/
+
 # Editors and OS
 .idea/
 .vscode/

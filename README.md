@@ -114,6 +114,7 @@ the value exactly; a blank cell never matches.
 | `assets/` | Bundled with the `.fap`: UI strings, the 10×10 icons |
 | `data/` | The people database, installed to the card — not bundled |
 | `deploy.sh` | Build and install over USB |
+| `tools/` | Maintainer scripts: `pack_database.py`, `preview/` |
 
 `assets/strings.txt` holds the How to play and About text and the menu title.
 It is compiled into the `.fap`, so changing it needs a rebuild. Keep exactly one
@@ -121,6 +122,39 @@ space after each `Key:` — the firmware's string reader skips the colon plus on
 byte, so `Key:value` loses its first letter.
 
 The app icon is a 1-bit 10×10 PNG, `celebrity_icon.png`.
+
+## Previewing a screen
+
+The screen is 128×64 with a button row along the bottom, so whether a line of
+text clears that row is arithmetic that is easy to get wrong and impossible to
+see in the source. `tools/preview/` draws a screen on the computer, at the app's
+own coordinates, and writes a PNG of it:
+
+```
+python3 tools/preview/preview.py                    # every screen, 1 to 4 teams
+python3 tools/preview/preview.py --screen pause --teams 4
+```
+
+It builds against the firmware checkout's own u8g2 and the exact font tables the
+canvas loads, so the picture is the picture — and along with each PNG it prints
+where the ink landed and how much room is left before the buttons:
+
+```
+pause, 4 teams, 45s left
+    y= 2..9   x from  46
+    y=12..18  x from  44
+    ...
+  lowest text row: y=51, 2 px clear of the button row at y=54
+```
+
+It needs a C compiler, Pillow, and a firmware checkout (`$FBT_ROOT`, or
+`../momentum-firmware`) for the u8g2 sources and font tables.
+
+Two things to know. It is a drawing board, **not a test**: the coordinates are
+typed out a second time in `tools/preview/render.c`, so it can drift from
+`main.c` without anything failing — change a screen there and its copy here
+together. And it only knows the screens listed in `render.c`; anything else has
+no preview.
 
 ## Not affiliated
 

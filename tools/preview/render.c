@@ -1,0 +1,261 @@
+/* Draw one of Celebrity's screens into a 128x64 framebuffer, on the host.
+ *
+ * Why this exists: the Flipper's screen is 128x64 with a button row pinned along
+ * the bottom, and the arithmetic that decides whether a line of text clears that
+ * row is easy to get wrong and impossible to see. This draws the screen with the
+ * firmware's own u8g2 and font tables, at the app's own coordinates, and reports
+ * where the ink actually landed — so "four teams end at y=51, the button row
+ * starts at 54" is a measurement rather than a hope.
+ *
+ * What it is NOT: a test. The coordinates below are typed out again, so this can
+ * drift from main.c without anything failing. It is a drawing board — when you
+ * change one of the screens below, change its copy here too, and look at the
+ * picture. A screen that is not listed here has no preview at all.
+ *
+ * Output: the raw framebuffer to the file named by --out, and a report of the
+ * ink bands to stdout. preview.py wraps both into PNGs.
+ */
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <u8g2.h>
+
+#include "icons_generated.h"
+
+/* The canvas's fonts, from applications/services/gui/canvas.c: helvB08_tr for
+ * FontPrimary, haxrcorp4089_tr for FontSecondary. Their tables are extracted
+ * from the firmware checkout at build time — see preview.py. */
+extern const uint8_t u8g2_font_helvB08_tr[];
+extern const uint8_t u8g2_font_haxrcorp4089_tr[];
+
+void u8g2_host_setup(u8g2_t* u8g2);
+
+#define SCREEN_W 128
+#define SCREEN_H 64
+#define XCENTER 64
+
+/* The bottom strip the app reserves for the four button hints. Nothing else may
+ * be drawn into it, on any screen. */
+#define BUTTON_ROW_Y 54
+
+enum { AlignLeft, AlignCenter, AlignRight, AlignTop, AlignBottom };
+
+static u8g2_t fb;
+
+/* canvas_draw_str_aligned from applications/services/gui/canvas.c, same maths:
+ * horizontal runs off the string width, vertical off the font's ascent. */
+static void draw_str_aligned(int x, int y, int horizontal, int vertical, const char* str) {
+    switch(horizontal) {
+    case AlignCenter:
+        x -= u8g2_GetUTF8Width(&fb, str) / 2;
+        break;
+    case AlignRight:
+        x -= u8g2_GetUTF8Width(&fb, str);
+        break;
+    default:
+        break;
+    }
+    switch(vertical) {
+    case AlignTop:
+        y += u8g2_GetAscent(&fb);
+        break;
+    case AlignCenter:
+        y += u8g2_GetAscent(&fb) / 2;
+        break;
+    default:
+        break;
+    }
+    u8g2_DrawUTF8(&fb, x, y, str);
+}
+
+static void draw_icon(int x, int y, const char* name) {
+    for(int i = 0; i < icon_count; i++) {
+        if(strcmp(icons[i].name, name)) continue;
+        for(int row = 0; row < icons[i].h; row++) {
+            for(int col = 0; col < icons[i].w; col++) {
+                if(icons[i].rows[row] & (1 << col)) u8g2_DrawPixel(&fb, x + col, y + row);
+            }
+        }
+        return;
+    }
+    fprintf(stderr, "preview: no icon named %s (regenerate icons_generated.h)\n", name);
+}
+
+static void set_font(const uint8_t* font) {
+    u8g2_SetFontMode(&fb, 1);
+    u8g2_SetFont(&fb, font);
+}
+
+/* The pause screen's button row. Copied from main.c's StateGamePaused. */
+static void draw_buttons(void) {
+    set_font(u8g2_font_haxrcorp4089_tr);
+    draw_icon(2, BUTTON_ROW_Y, "ButtonCenter_7x7");
+    draw_str_aligned(2 + 7 + 2, BUTTON_ROW_Y, AlignLeft, AlignTop, "Resume");
+    draw_icon(61, BUTTON_ROW_Y, "ButtonUp_7x4");
+    draw_str_aligned(61 + 7 + 2, BUTTON_ROW_Y, AlignLeft, AlignTop, "Who?");
+    draw_icon(97, BUTTON_ROW_Y, "back_button");
+    draw_str_aligned(97 + 7 + 2, BUTTON_ROW_Y, AlignLeft, AlignTop, "Stop");
+}
+
+/* main.c: case StateGamePaused — title, the frozen clock, then every team's
+ * score, with the rule under the title given up to make the room. */
+static void draw_pause(unsigned teams, const int* score, unsigned remaining) {
+    char text_str[64];
+
+    set_font(u8g2_font_helvB08_tr);
+    draw_str_aligned(XCENTER, 2, AlignCenter, AlignTop, "Paused");
+
+    set_font(u8g2_font_haxrcorp4089_tr);
+    snprintf(text_str, sizeof(text_str), "Time: %us", remaining);
+    draw_str_aligned(XCENTER, 12, AlignCenter, AlignTop, text_str);
+
+    for(unsigned i = 0; i < teams && i < 4; i++) {
+        snprintf(text_str, sizeof(text_str), "Team %u: %d", i + 1, score[i]);
+        draw_str_aligned(XCENTER, 21 + (int)i * 8, AlignCenter, AlignTop, text_str);
+    }
+}
+
+typedef struct {
+    const char* name;
+    const char* blurb;
+    void (*draw)(unsigned teams, const int* score, unsigned remaining);
+} Screen;
+
+static const Screen screens[] = {
+    {"pause", "the pause screen, for 1 to 4 teams", draw_pause},
+};
+
+static const Screen* find_screen(const char* name) {
+    for(size_t i = 0; i < sizeof(screens) / sizeof(screens[0]); i++) {
+        if(!strcmp(screens[i].name, name)) return &screens[i];
+    }
+    return NULL;
+}
+
+static int pixel(const uint8_t* buf, int x, int y) {
+    /* u8g2_ll_hvline_vertical_top_lsb: one byte per column per 8-row tile. */
+    return (buf[(y / 8) * SCREEN_W + x] >> (y % 8)) & 1;
+}
+
+/* Where did the ink land? Contiguous runs of inked rows, with their x extent,
+ * plus the one question worth asking of every screen: does anything run into the
+ * button row? */
+static int report(const uint8_t* buf) {
+    int bands[SCREEN_H][3]; /* top, bottom, count */
+    int nbands = 0;
+    for(int y = 0; y < SCREEN_H; y++) {
+        int first = -1, last = -1;
+        for(int x = 0; x < SCREEN_W; x++) {
+            if(pixel(buf, x, y)) {
+                if(first < 0) first = x;
+                last = x;
+            }
+        }
+        if(first < 0) continue;
+        if(nbands > 0 && bands[nbands - 1][1] == y - 1) {
+            bands[nbands - 1][1] = y;
+            if(first < bands[nbands - 1][2]) bands[nbands - 1][2] = first;
+        } else {
+            bands[nbands][0] = y;
+            bands[nbands][1] = y;
+            bands[nbands][2] = first;
+            nbands++;
+        }
+    }
+
+    int last_row_of_text = -1;
+    int bad = 0;
+    printf("  ink bands (y range, left edge):\n");
+    for(int i = 0; i < nbands; i++) {
+        int top = bands[i][0], bottom = bands[i][1];
+        int in_buttons = top >= BUTTON_ROW_Y;
+        if(!in_buttons && bottom > last_row_of_text) last_row_of_text = bottom;
+        if(!in_buttons && bottom >= BUTTON_ROW_Y) bad = 1;
+        printf(
+            "    y=%2d..%-2d  x from %3d  %s\n",
+            top,
+            bottom,
+            bands[i][2],
+            in_buttons ? "(button row)" : "");
+    }
+    if(last_row_of_text >= 0) {
+        int clear = BUTTON_ROW_Y - 1 - last_row_of_text;
+        printf("  lowest text row: y=%d, %d px clear of the button row at y=%d\n",
+               last_row_of_text,
+               clear,
+               BUTTON_ROW_Y);
+        if(clear < 0) {
+            printf("  OVERLAP: text runs into the button row\n");
+        } else if(clear == 0) {
+            printf("  tight: nothing between the text and the buttons\n");
+        }
+    }
+    return bad;
+}
+
+int main(int argc, char** argv) {
+    const char* screen_name = NULL;
+    const char* out_path = NULL;
+    unsigned teams = 2;
+    unsigned remaining = 45;
+
+    for(int i = 1; i < argc; i++) {
+        if(!strcmp(argv[i], "--teams") && i + 1 < argc) {
+            teams = (unsigned)atoi(argv[++i]);
+        } else if(!strcmp(argv[i], "--remaining") && i + 1 < argc) {
+            remaining = (unsigned)atoi(argv[++i]);
+        } else if(!strcmp(argv[i], "--out") && i + 1 < argc) {
+            out_path = argv[++i];
+        } else if(!strcmp(argv[i], "--list")) {
+            for(size_t s = 0; s < sizeof(screens) / sizeof(screens[0]); s++)
+                printf("%-10s %s\n", screens[s].name, screens[s].blurb);
+            return 0;
+        } else if(argv[i][0] != '-') {
+            screen_name = argv[i];
+        } else {
+            fprintf(stderr, "preview: unknown option %s\n", argv[i]);
+            return 2;
+        }
+    }
+    if(!screen_name || !out_path) {
+        fprintf(stderr, "usage: render <screen> --out FILE [--teams N] [--remaining SECS]\n");
+        fprintf(stderr, "       render --list\n");
+        return 2;
+    }
+
+    const Screen* screen = find_screen(screen_name);
+    if(!screen) {
+        fprintf(stderr, "preview: no screen called '%s' (try --list)\n", screen_name);
+        return 2;
+    }
+    if(teams < 1 || teams > 4) {
+        fprintf(stderr, "preview: --teams is 1 to 4 (the app's TEAM_MAX)\n");
+        return 2;
+    }
+
+    static uint8_t buf[SCREEN_W * (SCREEN_H / 8)];
+    u8g2_host_setup(&fb);
+    u8g2_SetupBuffer(&fb, buf, SCREEN_H / 8, u8g2_ll_hvline_vertical_top_lsb, U8G2_R0);
+    u8g2_InitDisplay(&fb);
+    u8g2_ClearBuffer(&fb);
+    u8g2_SetDrawColor(&fb, 1);
+
+    /* A scoreboard with the teams separated, so equal-looking numbers can't hide
+     * a wrong index. */
+    int score[4] = {5, 3, 2, 1};
+    screen->draw(teams, score, remaining);
+    draw_buttons();
+
+    printf("%s, %u team%s, %us left\n", screen->name, teams, teams == 1 ? "" : "s", remaining);
+    int bad = report(buf);
+
+    FILE* f = fopen(out_path, "wb");
+    if(!f) {
+        fprintf(stderr, "preview: cannot write %s\n", out_path);
+        return 1;
+    }
+    fwrite(buf, 1, sizeof(buf), f);
+    fclose(f);
+    return bad;
+}
