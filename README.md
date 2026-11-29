@@ -1,9 +1,50 @@
 # Proxmark5 for Flipper Zero
 
-## Menus
+Run a Proxmark5 from the Flipper Zero. The Flipper talks to the PM5 over the
+PM5's extended USB-C port (CEP), so no computer or phone is needed.
+
+## Requirements
+
+- A Proxmark5 on current Proxmark3 firmware with CEP support.
+- The PM5 FPGA image loaded, for any LF or HF function.
+- A PM5 with the BWM add-on for battery, Wi-Fi, BLE and BWM Power Settings.
+
+Plug the PM5 into the Flipper and open Proxmark5 from Apps → RFID. The main page
+shows the connection result, then Read, Saved, Capture and Hardware.
+
+## Read
 
 - **HF 14a Reader** and **Hitag2 Reader** show the selected tag's UID.
+- **EM4100 Reader** reads an EM4100 ID and can save it as a Flipper RFID key.
+- **T5577 Info** reads and decodes the T5577 configuration block.
+- Reads can be saved and reopened from Saved → Tag Reads.
+
+## Saved
+
+- **EM4100 Tags** lists EM4100 keys saved in the Flipper's lfrfid folder.
+- **Tag Reads** reopens saved HF 14a, Hitag2 and T5577 reads.
+- **LF Waveform** and **HF Waveform** reopen saved captures.
+
+## Capture
+
+- **LF Waveform** and **HF Waveform** capture a waveform from the PM5 antenna.
+  Pan and zoom the plot and save it.
+- Captures use the Proxmark .pm3 format, so they also open in the Proxmark3
+  client. LF captures use 16,384 samples, or 8,192 when the Flipper is low on
+  RAM (shown as LF: low RAM).
+
+## Hardware
+
 - **Hardware Status** shows PM5 link diagnostics, BWM battery details,
   Wi-Fi state and IPv4 address, and BLE state, name, pairing and bonded
   device count. Press OK to refresh.
-- **Hardware → BWM Power Settings** changes BWM power save and Wi-Fi sleep. Press OK to edit, Left/Right to choose and OK to apply. Back before Apply discards the edit.
+- **Antenna Check** measures LF and HF antenna voltage, with a live view.
+- **PM5 Report** shows the PM5 status report. Scroll with Up and Down.
+- **BWM Power Settings** changes BWM power save and Wi-Fi sleep. Press OK to
+  edit, Left/Right to choose and OK to apply. Back before Apply discards the
+  edit.
+
+## Links
+
+- [Proxmark3 firmware](https://github.com/RfidResearchGroup/proxmark3)
+- [PM5 and Flipper usage](https://github.com/RfidResearchGroup/proxmark3/blob/master/doc/md/PM5_Start_Here/PM5-FLIPPER-USAGE.md)
