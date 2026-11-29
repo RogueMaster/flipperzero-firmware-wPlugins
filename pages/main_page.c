@@ -1,13 +1,22 @@
 #include <furi.h>
 #include <gui/canvas.h>
+#include <fmps_cxt_icons.h>
 #include "main_page.h"
 #include "proxmark5_com.h"
 #include "proxmark5_frame.h"
 
+#define MAIN_PAGE_SPLASH_MS 2000
+
 typedef struct {
     MainPageChoice selected;
     bool connected;
+    bool splash;
 } MainPageModel;
+
+static void main_page_end_splash(void* context) {
+    MainPage* page = context;
+    with_view_model(page->canvas_view, MainPageModel * model, { model->splash = false; }, true);
+}
 
 static const char* const main_page_items[MainPageChoiceCount] = {
     [MainPageRead] = "Read",
@@ -19,6 +28,13 @@ static const char* const main_page_items[MainPageChoiceCount] = {
 static bool main_page_input_callback(InputEvent* event, void* context) {
     if(event->type != InputTypeShort && event->type != InputTypeRepeat) return false;
     MainPage* page = context;
+
+    // Ignore the menu keys while the splash is up; Back still exits.
+    MainPageModel* splash_model = view_get_model(page->canvas_view);
+    bool splash = splash_model->splash;
+    view_commit_model(page->canvas_view, false);
+    if(splash) return event->key != InputKeyBack;
+
     if(event->key == InputKeyUp || event->key == InputKeyDown) {
         MainPageModel* model = view_get_model(page->canvas_view);
         unsigned step = event->key == InputKeyDown ? 1U : MainPageChoiceCount - 1U;
@@ -70,6 +86,13 @@ static void main_page_draw(Canvas* canvas, void* context) {
     const MainPageModel* model = context;
     canvas_clear(canvas);
     canvas_set_color(canvas, ColorBlack);
+    if(model->splash) {
+        canvas_draw_icon(canvas, 8, 16, &I_iceman_logo);
+        canvas_set_font(canvas, FontPrimary);
+        canvas_draw_str(canvas, 50, 29, "Proxmark5");
+        canvas_draw_str(canvas, 50, 44, "Iceman Edition");
+        return;
+    }
     canvas_set_font(canvas, FontPrimary);
     canvas_draw_str(canvas, 4, 11, "Proxmark5");
     canvas_set_font(canvas, FontSecondary);
@@ -105,6 +128,8 @@ void main_page_start(MainPage* page) {
     if(page->proxmark5_handshake_thread) {
         return;
     }
+    with_view_model(page->canvas_view, MainPageModel * model, { model->splash = true; }, true);
+    furi_timer_start(page->splash_timer, furi_ms_to_ticks(MAIN_PAGE_SPLASH_MS));
     // Allocate and start the proxmark5 handshake thread
     // Handshake path may call deep PM3 driver code; keep a safer stack budget on F0.
     page->proxmark5_handshake_thread =
@@ -135,6 +160,8 @@ MainPage* main_page_create(MainPageSelectCallback on_select, void* context) {
     view_allocate_model(main_page->canvas_view, ViewModelTypeLocking, sizeof(MainPageModel));
     view_set_draw_callback(main_page->canvas_view, main_page_draw);
     view_set_input_callback(main_page->canvas_view, main_page_input_callback);
+    main_page->splash_timer =
+        furi_timer_alloc(main_page_end_splash, FuriTimerTypeOnce, main_page);
 
     return main_page;
 }
@@ -143,6 +170,8 @@ MainPage* main_page_create(MainPageSelectCallback on_select, void* context) {
 void main_page_free(MainPage* main_page) {
     if(main_page) {
         main_page_stop_worker(main_page);
+        // Free before the view: the callback writes to its model.
+        furi_timer_free(main_page->splash_timer);
         if(main_page->canvas_view) {
             view_free_model(main_page->canvas_view);
             view_free(main_page->canvas_view);

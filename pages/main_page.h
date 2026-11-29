@@ -21,6 +21,8 @@ typedef struct {
     MainPageSelectCallback on_select;
     void* callback_context;
 
+    FuriTimer* splash_timer;
+
     // Proxmark5 handshake thread
     FuriThread* proxmark5_handshake_thread;
     atomic_bool proxmark5_handshake_thread_running;
