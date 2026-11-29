@@ -53,28 +53,28 @@ void screen_help_draw(Canvas* c, AppState* app, uint32_t now) {
     canvas_set_font(c, FontSecondary);
 
     size_t total = sizeof(HELP_LINES) / sizeof(HELP_LINES[0]);
-    for (uint8_t row = 0; row < HELP_VISIBLE_LINES; row++) {
+    for(uint8_t row = 0; row < HELP_VISIBLE_LINES; row++) {
         size_t index = help_scroll + row;
-        if (index >= total) break;
+        if(index >= total) break;
         canvas_draw_str(c, 6, 22 + (int)row * 8, HELP_LINES[index]);
     }
 }
 
 void screen_help_input(AppState* app, const InputEvent* e, uint32_t now) {
     UNUSED(now);
-    if (is_press(e) && (e->key == InputKeyBack || e->key == InputKeyOk)) {
+    if(is_press(e) && (e->key == InputKeyBack || e->key == InputKeyOk)) {
         app_set_screen(app, ScreenMenu);
         return;
     }
 
-    if (!is_press_or_repeat(e)) return;
+    if(!is_press_or_repeat(e)) return;
 
     size_t total = sizeof(HELP_LINES) / sizeof(HELP_LINES[0]);
     size_t max_scroll = total > HELP_VISIBLE_LINES ? total - HELP_VISIBLE_LINES : 0;
 
-    if (e->key == InputKeyUp && help_scroll > 0) {
+    if(e->key == InputKeyUp && help_scroll > 0) {
         help_scroll--;
-    } else if (e->key == InputKeyDown && help_scroll < max_scroll) {
+    } else if(e->key == InputKeyDown && help_scroll < max_scroll) {
         help_scroll++;
     }
 }

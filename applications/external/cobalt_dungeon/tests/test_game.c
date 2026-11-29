@@ -5,12 +5,12 @@
 
 static int failures;
 
-#define CHECK(condition)                                                       \
-    do {                                                                       \
-        if(!(condition)) {                                                     \
-            fprintf(stderr, "FAIL %s:%d: %s\n", __FILE__, __LINE__, #condition);\
-            failures++;                                                        \
-        }                                                                      \
+#define CHECK(condition)                                                         \
+    do {                                                                         \
+        if(!(condition)) {                                                       \
+            fprintf(stderr, "FAIL %s:%d: %s\n", __FILE__, __LINE__, #condition); \
+            failures++;                                                          \
+        }                                                                        \
     } while(0)
 
 static uint32_t rng_state;
@@ -117,8 +117,8 @@ static void test_traps(void) {
     Game enemy_game = open_game();
     enemy_game.traps[0] = (Trap){.x = 5, .y = 2, .phase = TrapPhase2};
     enemy_game.trap_count = 1;
-    enemy_game.enemies[0] = (Enemy){
-        .x = 5, .y = 2, .type = EnemyMushroom, .cooldown = 1, .alive = true};
+    enemy_game.enemies[0] =
+        (Enemy){.x = 5, .y = 2, .type = EnemyMushroom, .cooldown = 1, .alive = true};
     enemy_game.enemy_count = 1;
 
     game_wait_turn(&enemy_game);
@@ -142,8 +142,7 @@ static void test_pathfinding(void) {
     g.player.y = 1;
 
     g.enemies[0] = (Enemy){.x = 1, .y = 1, .type = EnemySkeleton, .alive = true};
-    g.enemies[1] = (Enemy){
-        .x = 2, .y = 1, .type = EnemyMushroom, .cooldown = 1, .alive = true};
+    g.enemies[1] = (Enemy){.x = 2, .y = 1, .type = EnemyMushroom, .cooldown = 1, .alive = true};
     g.enemy_count = 2;
 
     uint8_t dist[TILE_COUNT];
@@ -243,7 +242,17 @@ static void test_high_scores(void) {
 
     // Legacy version 1 records should still load with sensible defaults.
     uint8_t legacy[64] = {
-        0xCD, 1, 1, 0, 'A', 'B', 'C', 0x64, 0, 0, 0,
+        0xCD,
+        1,
+        1,
+        0,
+        'A',
+        'B',
+        'C',
+        0x64,
+        0,
+        0,
+        0,
     };
     HighScoreTable from_legacy;
     high_scores_clear(&from_legacy);

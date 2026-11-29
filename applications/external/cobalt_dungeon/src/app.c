@@ -36,7 +36,7 @@ static const ScreenOps SCREEN_OPS[ScreenCount] = {
 };
 
 static const ScreenOps* current_ops(const AppState* app) {
-    if ((unsigned)app->screen >= ScreenCount) return NULL;
+    if((unsigned)app->screen >= ScreenCount) return NULL;
     return &SCREEN_OPS[app->screen];
 }
 
@@ -44,7 +44,7 @@ void app_set_screen(AppState* app, Screen screen) {
     app->screen = screen;
 
     const ScreenOps* ops = current_ops(app);
-    if (ops && ops->enter) ops->enter();
+    if(ops && ops->enter) ops->enter();
 }
 
 static void draw_cb(Canvas* canvas, void* ctx) {
@@ -52,7 +52,7 @@ static void draw_cb(Canvas* canvas, void* ctx) {
     canvas_set_font(canvas, FontSecondary);
 
     const ScreenOps* ops = current_ops(app);
-    if (ops && ops->draw) ops->draw(canvas, app, app_clock_now());
+    if(ops && ops->draw) ops->draw(canvas, app, app_clock_now());
 }
 
 static void input_cb(InputEvent* event, void* ctx) {
@@ -66,7 +66,7 @@ static bool is_gameplay_screen(Screen screen) {
 
 static bool exit_signal_cb(uint32_t signal, void* arg, void* ctx) {
     UNUSED(arg);
-    if (signal == FuriSignalExit) {
+    if(signal == FuriSignalExit) {
         ((AppState*)ctx)->exit_requested = true;
         return true;
     }
@@ -76,13 +76,13 @@ static bool exit_signal_cb(uint32_t signal, void* arg, void* ctx) {
 
 static void dispatch_input(AppState* app, const InputEvent* e, uint32_t now) {
     const ScreenOps* ops = current_ops(app);
-    if (ops && ops->input) ops->input(app, e, now);
+    if(ops && ops->input) ops->input(app, e, now);
 }
 
 int32_t game_start(void* p) {
     UNUSED(p);
     AppState* app = malloc(sizeof(AppState));
-    if (!app) return 0;
+    if(!app) return 0;
     *app = (AppState){0};
     app_clock_furi_init();
     app_led_init();
@@ -103,17 +103,17 @@ int32_t game_start(void* p) {
     gui_add_view_port(gui, vp, GuiLayerFullscreen);
 
     InputEvent event;
-    while (!app->exit_requested) {
+    while(!app->exit_requested) {
         uint32_t now = app_clock_now();
-        if (furi_message_queue_get(
-                app->input_queue, &event, app_clock_ms_to_ticks(100)) == FuriStatusOk) {
-            if (!is_gameplay_screen(app->screen) || input_router_filter(&event, now)) {
+        if(furi_message_queue_get(app->input_queue, &event, app_clock_ms_to_ticks(100)) ==
+           FuriStatusOk) {
+            if(!is_gameplay_screen(app->screen) || input_router_filter(&event, now)) {
                 dispatch_input(app, &event, now);
             }
         }
 
         const ScreenOps* ops = current_ops(app);
-        if (ops && ops->tick) ops->tick(app, app_clock_now());
+        if(ops && ops->tick) ops->tick(app, app_clock_now());
 
         view_port_update(vp);
     }

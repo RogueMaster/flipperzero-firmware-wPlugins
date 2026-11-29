@@ -12,7 +12,7 @@ static AppClockNowFn clock_now = fallback_now;
 static AppClockMsToTicksFn clock_ms_to_ticks = fallback_ms_to_ticks;
 
 void app_clock_set(AppClockNowFn now, AppClockMsToTicksFn ms_to_ticks) {
-    if (now && ms_to_ticks) {
+    if(now && ms_to_ticks) {
         clock_now = now;
         clock_ms_to_ticks = ms_to_ticks;
     }

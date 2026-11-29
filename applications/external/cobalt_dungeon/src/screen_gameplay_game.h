@@ -2,11 +2,11 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#define MAP_W 17
-#define MAP_H 8
-#define MAX_ENEMIES 12
-#define MAX_TRAPS 6
-#define TRAP_COUNT 3
+#define MAP_W        17
+#define MAP_H        8
+#define MAX_ENEMIES  12
+#define MAX_TRAPS    6
+#define TRAP_COUNT   3
 #define TURN_ANIM_MS 100
 
 typedef enum {
@@ -15,9 +15,21 @@ typedef enum {
     EnemySkeleton,
     EnemyTypeCount,
 } EnemyType;
-typedef enum { DirUp, DirRight, DirDown, DirLeft } Direction;
-typedef enum { TileFloor, TileWall } Tile;
-typedef enum { TrapPhase1, TrapPhase2, TrapPhase3 } TrapPhase;
+typedef enum {
+    DirUp,
+    DirRight,
+    DirDown,
+    DirLeft
+} Direction;
+typedef enum {
+    TileFloor,
+    TileWall
+} Tile;
+typedef enum {
+    TrapPhase1,
+    TrapPhase2,
+    TrapPhase3
+} TrapPhase;
 
 typedef enum {
     DeathNone,

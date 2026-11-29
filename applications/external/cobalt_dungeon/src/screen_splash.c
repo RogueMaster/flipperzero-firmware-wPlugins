@@ -39,11 +39,11 @@ void screen_splash_draw(Canvas* c, AppState* app, uint32_t now) {
 
 void screen_splash_input(AppState* app, const InputEvent* e, uint32_t now) {
     UNUSED(now);
-    if (is_press(e)) app_set_screen(app, ScreenMenu);
+    if(is_press(e)) app_set_screen(app, ScreenMenu);
 }
 
 void screen_splash_tick(AppState* app, uint32_t now) {
-    if ((now - splash_start) >= app_clock_ms_to_ticks(SPLASH_MS)) {
+    if((now - splash_start) >= app_clock_ms_to_ticks(SPLASH_MS)) {
         app_set_screen(app, ScreenMenu);
     }
 }

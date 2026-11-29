@@ -4,15 +4,15 @@
 #include <storage/storage.h>
 #include "screens.h"
 
-#define VISIBLE_ROWS 5
-#define SCORE_PAGES 2
-#define ROW_START_Y 23
-#define ROW_SPACING 9
-#define COL_INITIALS 4
-#define COL_SCORE 32
-#define COL_LEVEL 64
-#define COL_CAUSE 96
-#define HIGH_SCORE_DIR "/ext/apps_data/cobalt_dungeon_zero"
+#define VISIBLE_ROWS    5
+#define SCORE_PAGES     2
+#define ROW_START_Y     23
+#define ROW_SPACING     9
+#define COL_INITIALS    4
+#define COL_SCORE       32
+#define COL_LEVEL       64
+#define COL_CAUSE       96
+#define HIGH_SCORE_DIR  "/ext/apps_data/cobalt_dungeon_zero"
 #define HIGH_SCORE_FILE HIGH_SCORE_DIR "/highscores.bin"
 
 static const char* const SHORT_CAUSES[DeathCauseCount] = {
@@ -28,7 +28,7 @@ static uint8_t score_page;
 static bool delete_confirm;
 
 static const char* short_cause(uint8_t cause) {
-    if (cause >= DeathCauseCount) return SHORT_CAUSES[DeathNone];
+    if(cause >= DeathCauseCount) return SHORT_CAUSES[DeathNone];
     return SHORT_CAUSES[cause];
 }
 
@@ -43,10 +43,10 @@ void screen_high_scores_load(AppState* app) {
     storage_common_mkdir(app->storage, HIGH_SCORE_DIR);
 
     File* file = storage_file_alloc(app->storage);
-    if (storage_file_open(file, HIGH_SCORE_FILE, FSAM_READ, FSOM_OPEN_EXISTING)) {
+    if(storage_file_open(file, HIGH_SCORE_FILE, FSAM_READ, FSOM_OPEN_EXISTING)) {
         uint8_t buffer[HIGH_SCORES_SERIALIZED_SIZE];
         size_t length = storage_file_read(file, buffer, sizeof(buffer));
-        if (!high_scores_deserialize(&app->scores, buffer, length)) {
+        if(!high_scores_deserialize(&app->scores, buffer, length)) {
             high_scores_clear(&app->scores);
         }
         storage_file_close(file);
@@ -58,11 +58,11 @@ static bool high_scores_save(AppState* app) {
     File* file = storage_file_alloc(app->storage);
     bool ok = false;
 
-    if (storage_file_open(file, HIGH_SCORE_FILE, FSAM_WRITE, FSOM_CREATE_ALWAYS)) {
+    if(storage_file_open(file, HIGH_SCORE_FILE, FSAM_WRITE, FSOM_CREATE_ALWAYS)) {
         uint8_t buffer[HIGH_SCORES_SERIALIZED_SIZE];
         uint16_t length = high_scores_serialize(&app->scores, buffer, sizeof(buffer));
         ok = length > 0 && storage_file_write(file, buffer, length) == length;
-        if (ok) ok = storage_file_sync(file);
+        if(ok) ok = storage_file_sync(file);
         storage_file_close(file);
     }
 
@@ -76,7 +76,7 @@ void screen_high_scores_add(
     uint32_t score,
     uint16_t level,
     uint8_t cause) {
-    if (!high_scores_add(&app->scores, initials, score, level, cause)) return;
+    if(!high_scores_add(&app->scores, initials, score, level, cause)) return;
     (void)high_scores_save(app);
 }
 
@@ -117,50 +117,50 @@ void screen_high_scores_draw(Canvas* c, AppState* app, uint32_t now) {
     canvas_draw_str_aligned(c, 64, SCREEN_TITLE_Y, AlignCenter, AlignCenter, "High Scores");
     canvas_set_font(c, FontSecondary);
 
-    if (app->scores.count == 0) {
+    if(app->scores.count == 0) {
         canvas_draw_str_aligned(c, 64, 32, AlignCenter, AlignCenter, "NO SCORES YET");
     } else {
         uint8_t start = (uint8_t)(score_page * VISIBLE_ROWS);
-        for (uint8_t row = 0; row < VISIBLE_ROWS; row++) {
+        for(uint8_t row = 0; row < VISIBLE_ROWS; row++) {
             uint8_t index = (uint8_t)(start + row);
-            if (index >= app->scores.count) break;
+            if(index >= app->scores.count) break;
 
             draw_entry(c, &app->scores.entries[index], ROW_START_Y + (int)row * ROW_SPACING);
         }
     }
 
-    if (delete_confirm) draw_delete_confirm(c);
+    if(delete_confirm) draw_delete_confirm(c);
 }
 
 void screen_high_scores_input(AppState* app, const InputEvent* e, uint32_t now) {
     UNUSED(now);
 
-    if (delete_confirm) {
-        if (!is_press(e)) return;
+    if(delete_confirm) {
+        if(!is_press(e)) return;
 
-        if (e->key == InputKeyBack) {
+        if(e->key == InputKeyBack) {
             delete_confirm = false;
-        } else if (e->key == InputKeyOk) {
+        } else if(e->key == InputKeyOk) {
             delete_high_scores(app);
         }
         return;
     }
 
-    if (is_press(e) && (e->key == InputKeyBack || e->key == InputKeyOk)) {
+    if(is_press(e) && (e->key == InputKeyBack || e->key == InputKeyOk)) {
         app_set_screen(app, ScreenMenu);
         return;
     }
 
-    if (is_press(e) && e->key == InputKeyRight) {
+    if(is_press(e) && e->key == InputKeyRight) {
         delete_confirm = true;
         return;
     }
 
-    if (!is_press_or_repeat(e) || app->scores.count == 0) return;
+    if(!is_press_or_repeat(e) || app->scores.count == 0) return;
 
-    if (e->key == InputKeyUp && score_page > 0) {
+    if(e->key == InputKeyUp && score_page > 0) {
         score_page = 0;
-    } else if (
+    } else if(
         e->key == InputKeyDown && score_page + 1 < SCORE_PAGES &&
         (score_page + 1) * VISIBLE_ROWS < app->scores.count) {
         score_page++;

@@ -14,20 +14,20 @@ void input_router_reset(void) {
 }
 
 bool input_router_filter(const InputEvent* event, uint32_t now) {
-    if (event->key >= InputKeyMAX) return false;
+    if(event->key >= InputKeyMAX) return false;
 
     InputType type = event->type;
-    if (type != InputTypePress && type != InputTypeRelease && type != InputTypeRepeat) {
+    if(type != InputTypePress && type != InputTypeRelease && type != InputTypeRepeat) {
         return false;
     }
 
     uint32_t button_bit = 1u << event->key;
 
-    if (type == InputTypePress) {
+    if(type == InputTypePress) {
         accepted_button_mask &= ~button_bit;
 
-        if (has_button_press &&
-            (now - last_button_press_tick) < app_clock_ms_to_ticks(BUTTON_THROTTLE_MS)) {
+        if(has_button_press &&
+           (now - last_button_press_tick) < app_clock_ms_to_ticks(BUTTON_THROTTLE_MS)) {
             return false;
         }
 
@@ -38,8 +38,8 @@ bool input_router_filter(const InputEvent* event, uint32_t now) {
     }
 
     // Ignore releases and repeats for presses that were throttled out.
-    if ((accepted_button_mask & button_bit) == 0) return false;
+    if((accepted_button_mask & button_bit) == 0) return false;
 
-    if (type == InputTypeRelease) accepted_button_mask &= ~button_bit;
+    if(type == InputTypeRelease) accepted_button_mask &= ~button_bit;
     return true;
 }

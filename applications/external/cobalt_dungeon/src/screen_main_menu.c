@@ -15,12 +15,13 @@ void screen_main_menu_draw(Canvas* c, AppState* app, uint32_t now) {
     UNUSED(now);
     canvas_set_color(c, ColorBlack);
     canvas_set_font(c, FontPrimary);
-    canvas_draw_str_aligned(c, 64, SCREEN_TITLE_Y, AlignCenter, AlignCenter, "Cobalt Dungeon Zero");
+    canvas_draw_str_aligned(
+        c, 64, SCREEN_TITLE_Y, AlignCenter, AlignCenter, "Cobalt Dungeon Zero");
     canvas_set_font(c, FontSecondary);
 
-    for (size_t i = 0; i < sizeof(MENU_OPTIONS) / sizeof(MENU_OPTIONS[0]); i++) {
+    for(size_t i = 0; i < sizeof(MENU_OPTIONS) / sizeof(MENU_OPTIONS[0]); i++) {
         int y = 22 + (int)i * 11;
-        if (i == menu_index) {
+        if(i == menu_index) {
             canvas_set_color(c, ColorBlack);
             canvas_draw_box(c, 18, y - 7, 92, 13);
             canvas_set_color(c, ColorWhite);
@@ -35,19 +36,19 @@ void screen_main_menu_draw(Canvas* c, AppState* app, uint32_t now) {
 
 void screen_main_menu_input(AppState* app, const InputEvent* e, uint32_t now) {
     UNUSED(now);
-    if (!is_press(e)) return;
+    if(!is_press(e)) return;
 
-    if (e->key == InputKeyBack) {
+    if(e->key == InputKeyBack) {
         app->exit_requested = true;
         return;
     }
 
-    if (e->key == InputKeyUp) {
+    if(e->key == InputKeyUp) {
         menu_index = (menu_index + 3) % 4;
-    } else if (e->key == InputKeyDown) {
+    } else if(e->key == InputKeyDown) {
         menu_index = (menu_index + 1) % 4;
-    } else if (e->key == InputKeyOk) {
-        switch (menu_index) {
+    } else if(e->key == InputKeyOk) {
+        switch(menu_index) {
         case 0:
             screen_gameplay_start(app);
             break;

@@ -198,7 +198,9 @@ def render_splash_header(width: int, height: int, data) -> str:
         "static const uint8_t splash_bitmap[SPLASH_BITMAP_HEIGHT * SPLASH_BITMAP_ROW_BYTES] = {",
     ]
     for i in range(0, len(data), 16):
-        lines.append("    " + ", ".join(f"0x{byte:02x}" for byte in data[i : i + 16]) + ",")
+        lines.append(
+            "    " + ", ".join(f"0x{byte:02x}" for byte in data[i : i + 16]) + ","
+        )
     lines.extend(
         [
             "};",

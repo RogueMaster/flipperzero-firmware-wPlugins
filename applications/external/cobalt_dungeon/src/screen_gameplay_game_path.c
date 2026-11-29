@@ -20,9 +20,9 @@ bool near_player(const Game* g, int x, int y) {
 }
 
 bool enemy_at(const Game* g, int x, int y, int* idx) {
-    for (uint8_t i = 0; i < g->enemy_count; i++) {
-        if (g->enemies[i].alive && g->enemies[i].x == x && g->enemies[i].y == y) {
-            if (idx) *idx = i;
+    for(uint8_t i = 0; i < g->enemy_count; i++) {
+        if(g->enemies[i].alive && g->enemies[i].x == x && g->enemies[i].y == y) {
+            if(idx) *idx = i;
             return true;
         }
     }
@@ -31,8 +31,8 @@ bool enemy_at(const Game* g, int x, int y, int* idx) {
 }
 
 bool trap_at(const Game* g, int x, int y) {
-    for (uint8_t i = 0; i < g->trap_count; i++) {
-        if (g->traps[i].x == x && g->traps[i].y == y) return true;
+    for(uint8_t i = 0; i < g->trap_count; i++) {
+        if(g->traps[i].x == x && g->traps[i].y == y) return true;
     }
 
     return false;
@@ -47,7 +47,7 @@ void game_flood_fill(
     GameWalkableFn walkable,
     void* ctx,
     uint8_t* dist) {
-    for (int i = 0; i < TILE_COUNT; i++) {
+    for(int i = 0; i < TILE_COUNT; i++) {
         dist[i] = UINT8_MAX;
     }
 
@@ -57,20 +57,20 @@ void game_flood_fill(
     dist[start] = 0;
     queue[tail++] = start;
 
-    while (head < tail) {
+    while(head < tail) {
         uint8_t current = queue[head++];
         int x = current % MAP_W;
         int y = current / MAP_W;
         uint8_t next_dist = (uint8_t)(dist[current] + 1);
 
-        for (int d = 0; d < 4; d++) {
+        for(int d = 0; d < 4; d++) {
             int nx = x + NEIGHBOR_DX[d];
             int ny = y + NEIGHBOR_DY[d];
-            if (!in_bounds(nx, ny)) continue;
-            if (!walkable(g, nx, ny, ctx)) continue;
+            if(!in_bounds(nx, ny)) continue;
+            if(!walkable(g, nx, ny, ctx)) continue;
 
             uint8_t next = tile_index(nx, ny);
-            if (dist[next] != UINT8_MAX) continue;
+            if(dist[next] != UINT8_MAX) continue;
 
             dist[next] = next_dist;
             queue[tail++] = next;
@@ -79,17 +79,17 @@ void game_flood_fill(
 }
 
 bool tile_walkable(const Game* g, int x, int y, uint8_t mover, bool ignore_enemies) {
-    if (!in_bounds(x, y)) return false;
+    if(!in_bounds(x, y)) return false;
 
     // A bad spawn can leave the mover on a wall; allow it to step back out.
     const Enemy* moving = &g->enemies[mover];
-    if (x == moving->x && y == moving->y) return true;
+    if(x == moving->x && y == moving->y) return true;
 
-    if (g->map[y][x] == TileWall) return false;
+    if(g->map[y][x] == TileWall) return false;
 
-    if (!ignore_enemies) {
+    if(!ignore_enemies) {
         int idx = -1;
-        if (enemy_at(g, x, y, &idx) && idx != mover) return false;
+        if(enemy_at(g, x, y, &idx) && idx != mover) return false;
     }
 
     return true;
@@ -113,13 +113,13 @@ void build_distance_map(Game* g, uint8_t mover, uint8_t* dist, bool ignore_enemi
 int8_t next_step_dir(Game* g, uint8_t mover, const uint8_t* dist) {
     Enemy* e = &g->enemies[mover];
     uint8_t current = dist[tile_index(e->x, e->y)];
-    if (current == UINT8_MAX || current == 0) return -1;
+    if(current == UINT8_MAX || current == 0) return -1;
 
-    for (int d = 0; d < 4; d++) {
+    for(int d = 0; d < 4; d++) {
         int nx = e->x + NEIGHBOR_DX[d];
         int ny = e->y + NEIGHBOR_DY[d];
-        if (!in_bounds(nx, ny)) continue;
-        if (dist[tile_index(nx, ny)] < current) return (int8_t)d;
+        if(!in_bounds(nx, ny)) continue;
+        if(dist[tile_index(nx, ny)] < current) return (int8_t)d;
     }
 
     return -1;
@@ -131,7 +131,7 @@ bool move_enemy(Game* g, uint8_t index, int8_t step) {
     int nx = e->x + NEIGHBOR_DX[step];
     int ny = e->y + NEIGHBOR_DY[step];
 
-    if (nx == g->player.x && ny == g->player.y) {
+    if(nx == g->player.x && ny == g->player.y) {
         g->player.alive = false;
         g->death_cause = enemy_def(e->type)->death_cause;
         return true;

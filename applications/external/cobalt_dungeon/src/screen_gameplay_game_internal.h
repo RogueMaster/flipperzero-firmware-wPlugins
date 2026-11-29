@@ -49,11 +49,7 @@ void enemy_turn_step(Game* g);
 void generate_map(Game* g);
 bool game_map_connected(const Game* g);
 void game_start_level(Game* g, uint16_t level, uint8_t bombs, uint32_t score);
-void game_enemy_counts(
-    uint16_t level,
-    uint8_t* mushrooms,
-    uint8_t* eyes,
-    uint8_t* skeletons);
+void game_enemy_counts(uint16_t level, uint8_t* mushrooms, uint8_t* eyes, uint8_t* skeletons);
 
 void fx_combo_start(Game* g);
 void fx_bomb_start(Game* g);

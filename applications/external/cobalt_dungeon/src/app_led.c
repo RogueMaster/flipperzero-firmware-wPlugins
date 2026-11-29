@@ -83,9 +83,9 @@ void app_led_free(void) {
 }
 
 void app_led_bomb_used(void) {
-    if (notification_app) notification_message(notification_app, &RED_SEQUENCE);
+    if(notification_app) notification_message(notification_app, &RED_SEQUENCE);
 }
 
 void app_led_bomb_earned(void) {
-    if (notification_app) notification_message(notification_app, &GREEN_SEQUENCE);
+    if(notification_app) notification_message(notification_app, &GREEN_SEQUENCE);
 }

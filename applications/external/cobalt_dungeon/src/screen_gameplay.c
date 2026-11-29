@@ -11,7 +11,7 @@ static uint32_t ok_press_tick;
 static bool quit_confirm;
 
 static void flush_bomb_award(Game* g) {
-    if (!g->bomb_earned_fx) return;
+    if(!g->bomb_earned_fx) return;
 
     g->bomb_earned_fx = false;
     app_led_bomb_earned();
@@ -44,42 +44,41 @@ static void draw_quit_confirm(Canvas* c) {
 }
 
 void screen_gameplay_draw(Canvas* c, AppState* app, uint32_t now) {
-    bool bomb_ready =
-        ok_down && (now - ok_press_tick) >= app_clock_ms_to_ticks(BOMB_HOLD_MS);
+    bool bomb_ready = ok_down && (now - ok_press_tick) >= app_clock_ms_to_ticks(BOMB_HOLD_MS);
     render_game(c, &app->game, now, bomb_ready);
-    if (quit_confirm) draw_quit_confirm(c);
+    if(quit_confirm) draw_quit_confirm(c);
 }
 
 void screen_gameplay_input(AppState* app, const InputEvent* e, uint32_t now) {
-    if (quit_confirm) {
-        if (!is_press(e)) return;
+    if(quit_confirm) {
+        if(!is_press(e)) return;
 
-        if (e->key == InputKeyBack) {
+        if(e->key == InputKeyBack) {
             quit_confirm = false;
-        } else if (e->key == InputKeyOk) {
+        } else if(e->key == InputKeyOk) {
             exit_gameplay(app);
         }
         return;
     }
 
-    if (e->key == InputKeyBack && is_press(e)) {
+    if(e->key == InputKeyBack && is_press(e)) {
         quit_confirm = true;
         return;
     }
 
     Game* g = &app->game;
 
-    if (e->key == InputKeyOk) {
-        if (e->type == InputTypePress) {
+    if(e->key == InputKeyOk) {
+        if(e->type == InputTypePress) {
             ok_down = true;
             ok_press_tick = now;
-        } else if (e->type == InputTypeRelease && ok_down) {
+        } else if(e->type == InputTypeRelease && ok_down) {
             uint32_t held = now - ok_press_tick;
             ok_down = false;
 
-            if (g->level_complete && g->player.alive) {
+            if(g->level_complete && g->player.alive) {
                 game_next_level(g);
-            } else if (
+            } else if(
                 held >= app_clock_ms_to_ticks(BOMB_HOLD_MS) && g->player.bombs > 0 &&
                 g->player.alive) {
                 game_bomb(g);
@@ -89,23 +88,23 @@ void screen_gameplay_input(AppState* app, const InputEvent* e, uint32_t now) {
             }
 
             flush_bomb_award(g);
-            if (!g->player.alive) exit_gameplay(app);
+            if(!g->player.alive) exit_gameplay(app);
         }
         return;
     }
 
-    if (e->type != InputTypePress || !g->player.alive || g->level_complete) return;
+    if(e->type != InputTypePress || !g->player.alive || g->level_complete) return;
 
-    if (e->key == InputKeyUp) {
+    if(e->key == InputKeyUp) {
         game_player_move(g, DirUp);
-    } else if (e->key == InputKeyRight) {
+    } else if(e->key == InputKeyRight) {
         game_player_move(g, DirRight);
-    } else if (e->key == InputKeyDown) {
+    } else if(e->key == InputKeyDown) {
         game_player_move(g, DirDown);
-    } else if (e->key == InputKeyLeft) {
+    } else if(e->key == InputKeyLeft) {
         game_player_move(g, DirLeft);
     }
 
     flush_bomb_award(g);
-    if (!g->player.alive) exit_gameplay(app);
+    if(!g->player.alive) exit_gameplay(app);
 }

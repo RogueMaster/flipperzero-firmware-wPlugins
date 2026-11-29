@@ -138,6 +138,8 @@ This software is for experimental purposes only and is not meant for any illegal
 - Added: [TPMS Editor v4.5.3 (By teiksef)](https://github.com/teiksef/TPMS-Editor-TxF)
 - Sub-GHz: [Security+ 1.0 & 2.0: decode LiftMaster multi-protocol remotes (1.0 shortened start pulses; 2.0 ~1 ms lead-in burst with ~4.5 ms half-gaps) and fix Security+ 1.0 low-counter / odd-step emulation (By matzi667)](https://github.com/DarkFlippers/unleashed-firmware/issues/1247)
 - Updated: [Metroflip v2.1-beta.1 (By luu176)](https://github.com/luu176/Metroflip)
+- Added: [Archanoid Chess v1.0 (By Prevo128)](https://github.com/Prevo128/archanoid-chess)
+- Added: [Cobalt Dungeon Zero v1.0 (By tlhunter)](https://github.com/tlhunter/cobalt-dungeon-lite)
 
 <a name="release"></a>
 
@@ -257,6 +259,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Air Arkanoid  v1.1 (By DrZlo13)](https://github.com/flipperdevices/flipperzero-good-faps/pull/141) `Req: Video Game Module By Flipper Devices` | `GPIO/VGM` |
 | [Air Labyrinth v0.1 (By jamisonderek)](https://github.com/jamisonderek/flipper-zero-tutorials/tree/main/vgm/apps/air_labyrinth) `Req: Video Game Module By Flipper Devices` | `GPIO/VGM` |
 | [Apple Grabber v0.1 (By d7d8)](https://github.com/d7d8/apple-grabber) | `Games` |
+| [Archanoid Chess v1.0 (By Prevo128)](https://github.com/Prevo128/archanoid-chess) | `Games` |
 | [Ardudrivin v1.0.3 (By apfxtech)](https://github.com/apfxtech/FlipperDrivin) | `Games` |
 | [ArduGolf v1.0 (By apfxtech)](https://github.com/apfxtech/FlipperGolf) | `Games` |
 | [Arduventure v2.0 (By apfxtech)](https://github.com/apfxtech/FlipperArduventure) | `Games` |
@@ -281,6 +284,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [CIDR Challenge v1.0 (By AlastorApps)](https://github.com/AlastorApps/cidrchallengef0) | `Games` |
 | [Cigarette v0.1.2 (By fuckmaz)](https://github.com/fuckmaz/flipper-cigarette) | `Games` |
 | [City Bloxx (By Milk-Cool)](https://github.com/Milk-Cool/fz-citybloxx) | `Games` |
+| [Cobalt Dungeon Zero v1.0 (By tlhunter)](https://github.com/tlhunter/cobalt-dungeon-lite) | `Games` |
 | [Cognizant Flipper v1.0 (By TunnelDog)](https://github.com/TunnelDog/Cognizant-Flipper) | `Games` |
 | [Color Guess v1.6 (By leedave)](https://github.com/leedave/Leeds-Flipper-Zero-Applications) | `Games` |
 | [Connect Wires v1.2 (By AlexTaran)](https://github.com/AlexTaran/flipperzero) | `Games` |

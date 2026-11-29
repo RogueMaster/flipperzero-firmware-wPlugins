@@ -3,35 +3,33 @@
 #include "app_clock.h"
 #include "sprites.h"
 
-#define TILE SPRITE_TILE
-#define HUD_H 8
-#define HUD_Y 7
-#define HUD_MARGIN 1
-#define HUD_GUTTER 4
+#define TILE               SPRITE_TILE
+#define HUD_H              8
+#define HUD_Y              7
+#define HUD_MARGIN         1
+#define HUD_GUTTER         4
 // The playfield is shifted half a tile up and left so an extra row fits on screen.
 // Border walls are intentionally clipped at the screen edges.
-#define TILE_OFFSET_X 4
-#define TILE_OFFSET_Y 4
-#define BLINK_HALF_MS 250
+#define TILE_OFFSET_X      4
+#define TILE_OFFSET_Y      4
+#define BLINK_HALF_MS      250
 #define BOMB_FLASH_HALF_MS 100
-#define BOMB_X_MS 400
-#define COMBO_MSG_MS 1000
-#define CENTER_X 64
-#define COMBO_BOX_Y 0
-#define COMBO_BOX_H HUD_H
+#define BOMB_X_MS          400
+#define COMBO_MSG_MS       1000
+#define CENTER_X           64
+#define COMBO_BOX_Y        0
+#define COMBO_BOX_H        HUD_H
 
 static bool blink_visible(uint32_t now) {
     return (now / app_clock_ms_to_ticks(BLINK_HALF_MS)) % 2 == 0;
 }
 
 static bool bomb_x_active(const Game* g, uint32_t now) {
-    return g->bomb_fx_active &&
-           (now - g->bomb_fx_start) < app_clock_ms_to_ticks(BOMB_X_MS);
+    return g->bomb_fx_active && (now - g->bomb_fx_start) < app_clock_ms_to_ticks(BOMB_X_MS);
 }
 
 static bool combo_active(const Game* g, uint32_t now) {
-    return g->combo > 1 &&
-           (now - g->combo_fx_start) < app_clock_ms_to_ticks(COMBO_MSG_MS);
+    return g->combo > 1 && (now - g->combo_fx_start) < app_clock_ms_to_ticks(COMBO_MSG_MS);
 }
 
 typedef enum {
@@ -45,12 +43,12 @@ static uint32_t turn_anim_duration_ticks(void) {
 }
 
 static TurnAnimPhase turn_anim_phase(const Game* g, uint32_t now) {
-    if (g->turn_anim_start == 0) return TurnAnimNone;
+    if(g->turn_anim_start == 0) return TurnAnimNone;
 
     uint32_t elapsed = now - g->turn_anim_start;
     uint32_t duration = turn_anim_duration_ticks();
-    if (elapsed >= duration * 2) return TurnAnimNone;
-    if (elapsed < duration) return TurnAnimPlayer;
+    if(elapsed >= duration * 2) return TurnAnimNone;
+    if(elapsed < duration) return TurnAnimPlayer;
     return TurnAnimEnemies;
 }
 
@@ -59,7 +57,7 @@ static bool turn_anim_active(const Game* g, uint32_t now) {
 }
 
 static int turn_anim_progress(uint32_t elapsed, uint32_t duration) {
-    if (elapsed >= duration) return TURN_ANIM_MS;
+    if(elapsed >= duration) return TURN_ANIM_MS;
     return (int)((elapsed * TURN_ANIM_MS) / duration);
 }
 
@@ -68,15 +66,10 @@ static void draw_sprite(Canvas* c, SpriteId id, int x, int y) {
 }
 
 static void draw_tile_sprite(Canvas* c, SpriteId id, int tile_x, int tile_y) {
-    draw_sprite(
-        c, id, tile_x * TILE - TILE_OFFSET_X, HUD_H + tile_y * TILE - TILE_OFFSET_Y);
+    draw_sprite(c, id, tile_x * TILE - TILE_OFFSET_X, HUD_H + tile_y * TILE - TILE_OFFSET_Y);
 }
 
-static void draw_move_sprite(
-    Canvas* c,
-    SpriteId id,
-    const MoveAnim* anim,
-    int progress) {
+static void draw_move_sprite(Canvas* c, SpriteId id, const MoveAnim* anim, int progress) {
     int from_x = anim->from_x * TILE - TILE_OFFSET_X;
     int to_x = anim->to_x * TILE - TILE_OFFSET_X;
     int x = from_x + ((to_x - from_x) * progress) / TURN_ANIM_MS;
@@ -129,7 +122,7 @@ static void render_hud(Canvas* c, const Game* g, uint32_t now, bool bomb_chargin
     canvas_draw_str(c, HUD_MARGIN, HUD_Y, left);
 
     int center_x = (int)canvas_width(c) / 2;
-    if (bomb_charging && (now / app_clock_ms_to_ticks(BOMB_FLASH_HALF_MS)) % 2 == 0) {
+    if(bomb_charging && (now / app_clock_ms_to_ticks(BOMB_FLASH_HALF_MS)) % 2 == 0) {
         int center_w = (int)canvas_string_width(c, center);
         canvas_set_color(c, ColorBlack);
         canvas_draw_box(c, center_x - center_w / 2 - 2, 0, center_w + 4, HUD_H);
@@ -150,9 +143,7 @@ static void render_traps(Canvas* c, const Game* g, uint32_t now) {
 
         // Phase 2 blinks like an enemy that is about to act, but keep it
         // solid during turn animations so the motion reads clearly.
-        if(trap->phase == TrapPhase2 && !turn_anim_active(g, now) &&
-           !blink_visible(now))
-            continue;
+        if(trap->phase == TrapPhase2 && !turn_anim_active(g, now) && !blink_visible(now)) continue;
 
         draw_tile_sprite(c, TRAP_SPRITES[(uint8_t)trap->phase], trap->x, trap->y);
     }
@@ -201,8 +192,7 @@ static void render_entities(Canvas* c, const Game* g, uint32_t now) {
             // Enemies stay at their pre-turn tiles while the player moves.
             draw_tile_sprite(c, sprite, g->enemy_anims[i].from_x, g->enemy_anims[i].from_y);
         } else if(phase == TurnAnimEnemies) {
-            int progress =
-                turn_anim_progress(now - g->turn_anim_start - duration, duration);
+            int progress = turn_anim_progress(now - g->turn_anim_start - duration, duration);
             draw_move_sprite(c, sprite, &g->enemy_anims[i], progress);
         } else {
             draw_tile_sprite(c, sprite, e->x, e->y);
