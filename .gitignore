@@ -1,5 +1,7 @@
 node_modules/
 dist/
+release/
+release-notes.md
 .ufbt/
 .env
 .cache/

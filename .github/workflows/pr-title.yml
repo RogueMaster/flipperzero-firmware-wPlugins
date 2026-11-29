@@ -1,0 +1,15 @@
+name: PR Title
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  commitlint:
+    # ? a fork carries this file too, and its own pull requests are not ours to lint
+    if: github.repository == 'KostaD02/FlipperLog'
+    uses: KostaD02/ci/.github/workflows/pr-title.yml@v1

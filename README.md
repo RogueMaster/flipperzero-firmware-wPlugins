@@ -14,6 +14,10 @@
   <br>
 </p>
 
+<p align="center">
+  <a href="https://github.com/KostaD02/FlipperLog/actions/workflows/ci.yml"><img src="https://github.com/KostaD02/FlipperLog/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+</p>
+
 > [!IMPORTANT]
 > Not released yet. The app is not in the Flipper Apps Catalog and the library is not in the Arduino Library Manager. Until then, build the app and install the library from this repository.
 
@@ -273,7 +277,7 @@ The reset reason is `unknown` on a stock Uno or Nano: their bootloader clears it
 One record per line, in plain text, so the output stays readable in the Arduino Serial Monitor:
 
 ```
-BOOT 2 protocol=1 name=greenhouse board=uno clock=16000000 built=2026-11-29T14:02:11 library=0.1.0 reset=watchdog
+BOOT 2 protocol=1 name=greenhouse board=uno clock=16000000 built=2026-11-29T14:02:11 library=1.0.0 reset=watchdog
 INFO 15 Boot ok
 VALUE 1020 temp=23.4C
 WARN 4980 Soil dry

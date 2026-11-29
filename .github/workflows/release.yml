@@ -1,0 +1,167 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version bump (auto derives it from conventional commits since the last tag)'
+        type: choice
+        default: auto
+        options:
+          - auto
+          - patch
+          - minor
+          - major
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check permissions and version bump
+    # ? a fork carries this file too, and a release only makes sense from the original repository
+    if: github.repository == 'KostaD02/FlipperLog'
+    runs-on: ubuntu-latest
+    outputs:
+      specifier: ${{ steps.bump.outputs.specifier }}
+    steps:
+      - name: Ensure the actor is a repository admin
+        uses: actions/github-script@v9
+        with:
+          script: |
+            if (context.ref !== 'refs/heads/main') {
+              core.setFailed(`Releases can only run from main, got '${context.ref}'.`);
+              return;
+            }
+
+            const { data } = await github.rest.repos.getCollaboratorPermissionLevel({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              username: context.actor,
+            });
+
+            if (data.permission !== 'admin') {
+              core.setFailed(`Only repository admins can run a release, '${context.actor}' has '${data.permission}' permission.`);
+            }
+
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Determine version bump
+        id: bump
+        env:
+          REQUESTED: ${{ inputs.version }}
+        run: |
+          if [ "$REQUESTED" != "auto" ]; then
+            SPECIFIER="$REQUESTED"
+            echo "Using requested bump '${SPECIFIER}'"
+          else
+            LAST_TAG=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)
+            if [ -n "$LAST_TAG" ]; then RANGE="$LAST_TAG..HEAD"; else RANGE="HEAD"; fi
+            SUBJECTS=$(git log "$RANGE" --format='%s')
+            BODIES=$(git log "$RANGE" --format='%b')
+            # ? package.json starts at 0.0.0, so a major bump is what makes the first release 1.0.0
+            if [ -z "$LAST_TAG" ]; then
+              SPECIFIER=major
+              echo "No release yet - starting at 1.0.0"
+            elif echo "$SUBJECTS" | grep -qE '^[a-z]+(\([^)]*\))?!:' || echo "$BODIES" | grep -qE 'BREAKING[ -]CHANGE'; then
+              SPECIFIER=major
+            elif echo "$SUBJECTS" | grep -qE '^feat(\([^)]*\))?:'; then
+              SPECIFIER=minor
+            elif echo "$SUBJECTS" | grep -qE '^(fix|perf)(\([^)]*\))?:'; then
+              SPECIFIER=patch
+            else
+              SPECIFIER=none
+              echo "::notice::No feat/fix/perf/breaking commits since ${LAST_TAG:-start} - nothing to release."
+            fi
+            echo "Range '${RANGE}' -> bump '${SPECIFIER}'"
+          fi
+          echo "specifier=$SPECIFIER" >> "$GITHUB_OUTPUT"
+
+  # * the only job that sees RELEASE_SSH_KEY, so it runs nothing but our own pinned dev tools
+  release:
+    name: Release
+    needs: check
+    if: needs.check.outputs.specifier != 'none'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    env:
+      SPECIFIER: ${{ needs.check.outputs.specifier }}
+      # ? the pre-commit hook needs ufbt, and CI already ran the same check on main
+      HUSKY: '0'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          ssh-key: ${{ secrets.RELEASE_SSH_KEY }}
+
+      - uses: KostaD02/ci/.github/actions/setup@v1
+
+      - name: Configure git author
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Run release-it
+        run: pnpm exec release-it "$SPECIFIER" --ci
+
+      - name: Read new version
+        id: v
+        run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+
+  # ? the builds download an SDK and a toolchain, which is why they run here, away from the key
+  publish:
+    name: Publish
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.release.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: v${{ needs.release.outputs.version }}
+
+      - name: Build for the official firmware
+        uses: flipperdevices/flipperzero-ufbt-action@v0.1.4
+        with:
+          app-dir: flipper-app
+          sdk-channel: release
+
+      - name: Keep the official build
+        run: |
+          mkdir -p release
+          cp flipper-app/dist/flipperlog.fap "release/FlipperLog-$VERSION-official.fap"
+
+      - name: Build for Momentum
+        uses: flipperdevices/flipperzero-ufbt-action@v0.1.4
+        with:
+          app-dir: flipper-app
+          sdk-channel: release
+          sdk-index-url: https://up.momentum-fw.dev/firmware/directory.json
+
+      - name: Keep the Momentum build
+        run: cp flipper-app/dist/flipperlog.fap "release/FlipperLog-$VERSION-momentum.fap"
+
+      - name: Render release notes
+        run: sed "s/__VERSION__/$VERSION/g" .github/release-template.md > release-notes.md
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: v${{ needs.release.outputs.version }}
+          name: v${{ needs.release.outputs.version }}
+          body_path: release-notes.md
+          generate_release_notes: true
+          make_latest: true
+          files: release/*.fap
+          fail_on_unmatched_files: true

@@ -58,7 +58,8 @@ images/
 └── *.png                   # The screenshots of the README, with a margin around the screen
 
 scripts/
-└── ufbt.mjs                # Runs ufbt inside flipper-app, behind the package.json scripts
+├── ufbt.mjs                # Runs ufbt inside flipper-app, behind the package.json scripts
+└── version.mjs             # Writes a new version into the library, the app and its changelog on release
 ```
 
 The Arduino library sits at the repository root because the Arduino Library Manager expects `library.properties`, `src/` and `examples/` there.
