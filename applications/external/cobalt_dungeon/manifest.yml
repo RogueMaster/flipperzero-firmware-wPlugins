@@ -1,0 +1,19 @@
+sourcecode:
+  type: git
+  location:
+    origin: https://github.com/tlhunter/cobalt-dungeon-lite.git
+    commit_sha: 54a27385e77d73a9818b896a5f8995afbece4228
+short_description: Turn-based roguelite with persistent high scores.
+description: "@README.md"
+changelog: "@CHANGELOG.md"
+id: cobalt_dungeon_zero
+category: Games
+version: 1.0
+screenshots:
+  - screenshots/1-gameplay.png
+  - screenshots/2-splash.png
+  - screenshots/3-main-menu.png
+  - screenshots/4-high-scores.png
+  - screenshots/5-game-over.png
+  - screenshots/6-help.png
+  - screenshots/7-listing.png

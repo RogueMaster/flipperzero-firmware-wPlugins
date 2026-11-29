@@ -1,0 +1,3 @@
+tests/test_game
+tools/__pycache__/
+*.pyc
