@@ -8,6 +8,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "prepare": "husky",
     "start": "node scripts/ufbt.mjs launch",
     "build": "node scripts/ufbt.mjs",
     "format": "node scripts/ufbt.mjs format",
@@ -17,5 +18,11 @@
     "sdk:update": "node scripts/ufbt.mjs update"
   },
   "author": "Konstantine Datunishvili",
-  "license": "MIT"
+  "license": "MIT",
+  "packageManager": "pnpm@10.33.2",
+  "devDependencies": {
+    "@commitlint/cli": "^21.2.4",
+    "@commitlint/config-conventional": "^21.2.4",
+    "husky": "^9.1.7"
+  }
 }

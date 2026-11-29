@@ -74,10 +74,13 @@ The log format is documented in the [README](README.md#log-format).
 git clone https://github.com/KostaD02/FlipperLog.git
 cd FlipperLog
 
-# 2. Install ufbt, the Flipper build tool (py instead of python3 on Windows)
+# 2. Install the commit hooks
+pnpm install
+
+# 3. Install ufbt, the Flipper build tool (py instead of python3 on Windows)
 python3 -m pip install --upgrade ufbt
 
-# 3. Build the app, the first run downloads the SDK
+# 4. Build the app, the first run downloads the SDK
 pnpm build
 ```
 
@@ -89,7 +92,7 @@ pnpm start
 
 qFlipper and any other program holding the Flipper's serial port must be closed first.
 
-The scripts in `package.json` are thin wrappers that run ufbt inside `flipper-app/`. There is nothing to `pnpm install`.
+The scripts in `package.json` are thin wrappers that run ufbt inside `flipper-app/`. The only packages `pnpm install` brings in are the commit hooks.
 
 | Script              | Does                                           |
 | ------------------- | ---------------------------------------------- |
@@ -164,7 +167,7 @@ Wire it as described in the [README](README.md#wiring). On an Uno or Nano the TX
 ## Pull Requests
 
 1. Create a new branch from `main` for your feature or bugfix.
-2. Commit your changes. Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) (e.g., `feat: add level filter`, `fix: keep scroll position on clear`).
+2. Commit your changes. We use `commitlint` and `husky` to enforce [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/). Please format your commit messages accordingly (e.g., `feat: add level filter`, `fix: keep scroll position on clear`). The same hook setup checks the formatting of the app before each commit.
 3. Push to your fork and submit a Pull Request against the `main` branch.
 4. Provide a clear and descriptive PR body detailing what the PR solves or implements.
 
