@@ -16,5 +16,9 @@ App(
     # "*.c*" would also match celebrities.csv (the ".c" in ".csv"), so the data
     # directory is excluded. data/ is the end-user database: it ships as a
     # device file rather than being bundled, unlike assets/.
-    sources=["*.c*", "!assets", "!data"]
+    #
+    # The glob reaches into subdirectories, so tools/ has to be named too — its
+    # C sources are host programs, and without this they are compiled into the
+    # .fap, where they fail on headers the device toolchain has never heard of.
+    sources=["*.c*", "!assets", "!data", "!tools"]
 )
