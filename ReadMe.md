@@ -136,6 +136,8 @@ This software is for experimental purposes only and is not meant for any illegal
 - UL: [Refresh SIM800 and Sub-GHz documentation, including Euro5 identification and signal-edit guidance (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/4c55ea75d09b37e646d24486addeadb7e076319f)
 - Updated: [GTA VI Companion v2.1 (By RogueMaster)](https://github.com/RogueMaster/GTA_VI_Companion)
 - Added: [TPMS Editor v4.5.3 (By teiksef)](https://github.com/teiksef/TPMS-Editor-TxF)
+- Sub-GHz: [Security+ 1.0 & 2.0: decode LiftMaster multi-protocol remotes (1.0 shortened start pulses; 2.0 ~1 ms lead-in burst with ~4.5 ms half-gaps) and fix Security+ 1.0 low-counter / odd-step emulation (By matzi667)](https://github.com/DarkFlippers/unleashed-firmware/issues/1247)
+- Updated: [Metroflip v2.1-beta.1 (By luu176)](https://github.com/luu176/Metroflip)
 
 <a name="release"></a>
 
