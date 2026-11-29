@@ -126,15 +126,17 @@ jobs:
           cp "$momentum" "release/celebrity-$GITHUB_REF_NAME-momentum.fap"
 
           {
-            echo "Install the build that matches your firmware in \`/ext/apps/Games/\`,"
-            echo "and \`celebrities.csv\` in \`/ext/apps_data/celebrity/\`."
+            echo "Install the build that matches your firmware in \`/ext/apps/Games/\`. The"
+            echo "app carries the full people list and unpacks it to"
+            echo "\`/ext/apps_data/celebrity/\` the first time it runs, so nothing else is"
+            echo "needed. \`celebrities.csv\` is attached for anyone who wants to edit the"
+            echo "list: put it in that folder and the app leaves it alone."
             echo
             echo "- \`celebrity-$GITHUB_REF_NAME-ofw.fap\` — official firmware"
             echo "- \`celebrity-$GITHUB_REF_NAME-momentum.fap\` — Momentum"
             echo
             echo "A .fap built for a newer API than your firmware is refused when it"
-            echo "loads, so the two builds are not interchangeable. Without the database"
-            echo "the app falls back to a built-in list of names."
+            echo "loads, so the two builds are not interchangeable."
           } > release/notes.md
 
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
