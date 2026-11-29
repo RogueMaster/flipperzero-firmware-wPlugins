@@ -1,0 +1,73 @@
+name: "FAP: Release"
+# Builds the FAP for each firmware and attaches it to a GitHub release.
+# Runs only on a pushed v* tag. Tags with a "-" (v1.0-rc1) become pre-releases.
+
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - fw: ofw-release
+            sdk-channel: release
+          - fw: ofw-rc
+            sdk-channel: rc
+          - fw: mntm-release
+            sdk-channel: release
+            sdk-index-url: https://up.momentum-fw.dev/firmware/directory.json
+          - fw: mntm-dev
+            sdk-channel: dev
+            sdk-index-url: https://up.momentum-fw.dev/firmware/directory.json
+    name: "Build for ${{ matrix.fw }}"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Check the tag matches fap_version
+        run: |
+          ver=$(sed -n 's/.*fap_version="\([0-9.]*\)".*/\1/p' application.fam)
+          case "$GITHUB_REF_NAME" in
+            "v$ver"|"v$ver"-*) ;;
+            *) echo "Tag $GITHUB_REF_NAME doesn't match fap_version $ver"; exit 1 ;;
+          esac
+      - name: Build with ufbt
+        uses: flipperdevices/flipperzero-ufbt-action@v0.1
+        id: build-app
+        with:
+          sdk-channel: ${{ matrix.sdk-channel }}
+          sdk-index-url: ${{ matrix.sdk-index-url }}
+      - name: Name the FAP after the tag and firmware
+        run: |
+          mkdir out
+          for f in "${{ steps.build-app.outputs.fap-dir }}"/*.fap; do
+            app=$(basename "$f" .fap)
+            cp "$f" "out/${app}-${GITHUB_REF_NAME}-${{ matrix.fw }}-api${{ steps.build-app.outputs.api-version }}.fap"
+          done
+          ls out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fap-${{ matrix.fw }}
+          path: out/*.fap
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pre=""
+          case "$GITHUB_REF_NAME" in *-*) pre="--prerelease" ;; esac
+          gh release create "$GITHUB_REF_NAME" out/*.fap $pre \
+            --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes
