@@ -1,7 +1,7 @@
-# Hub autopilot for a child repo of ataman-lab/overclock-lab (source of truth: overclock-lab infra/child-task/,
+# Hub autopilot for a child repo of ataman-lab/ataman-lab (source of truth: overclock-lab infra/child-task/,
 # roll-out steps in infra/child-task/README.md there).
 # Start: add label `claude-task` to an issue (only people with triage access can label).
-# Up-report: the issue body links the hub issue ("Hub: ataman-lab/overclock-lab#N"), so GitHub shows every
+# Up-report: the issue body links the hub issue ("Hub: ataman-lab/ataman-lab#N"), so GitHub shows every
 # child issue/PR in the hub issue's timeline; ntfy pushes start/result/question/failure to Vlad's iPhone.
 # Three jobs, so Claude never shares a runner with a write token (prompt injection in an issue or a file
 # must not be able to push to the default branch or start a workflow):
@@ -30,7 +30,7 @@ env:
   BRANCH: claude/issue-${{ github.event.issue.number }}
   BASE: ${{ github.event.repository.default_branch }}
   NTFY_TOPIC: ${{ vars.NTFY_TOPIC }}
-  # Push visuals: project avatar (brand/ in ataman-lab/overclock-lab) and emoji.
+  # Push visuals: project avatar (brand/ in ataman-lab/ataman-lab) and emoji.
   NTFY_ICON: ${{ vars.NTFY_ICON || 'https://raw.githubusercontent.com/ataman-lab/pc-health-remote/main/docs/brand/icon-192.png' }}
   NTFY_EMOJI: desktop_computer
   ISSUE_URL: ${{ github.server_url }}/${{ github.repository }}/issues/${{ github.event.issue.number }}

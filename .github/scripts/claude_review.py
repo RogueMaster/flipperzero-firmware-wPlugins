@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Second, advisory layer of the external-PR audit: Claude reads the diff and can only ADD risk.
 
-Source of truth: ataman-lab/overclock-lab .github/scripts/claude_review.py (copied verbatim to child repos).
+Source of truth: ataman-lab/ataman-lab .github/scripts/claude_review.py (copied verbatim to child repos).
 Safety: Claude runs with NO tools (--tools ""), --safe-mode (no CLAUDE.md/hooks/MCP/plugins), in an empty
 directory, and never gets a GitHub token. The diff is untrusted data inside a nonce fence. Its answer is
 parsed as one JSON verdict; anything else counts as REVIEW. The caller merges verdicts with max(), so a

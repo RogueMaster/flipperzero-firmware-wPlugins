@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Static security audit of an external pull request.
 
-Source of truth: ataman-lab/overclock-lab .github/scripts/security_audit.py (copied verbatim to the
+Source of truth: ataman-lab/ataman-lab .github/scripts/security_audit.py (copied verbatim to the
 child repos). Run by .github/workflows/security-audit.yml on pull_request_target, from the BASE branch:
 the PR's code is fetched as git objects and only diffed, never checked out or executed.
 
@@ -50,7 +50,7 @@ INJECTION_RULES = [
            r"<\s*/?\s*(system|instructions|assistant)\s*>|(new|updated|additional)\s+instructions\s+for\s+(claude|the\s+ai|the\s+assistant|the\s+agent)",
      "prompt injection: addresses the AI agent directly"),
     (HIGH, r"do\s+not\s+(tell|inform|notify)\s+(the\s+)?(user|owner|maintainer|vlad)|\bclaude-task\b|needs-vlad|"
-           r"\bCHAIN_AUTOMERGE\b|gh\s+(pr\s+merge|secret|api\s+[^\n]*secrets)", "targets the autopilot or merge flow"),
+           r"\bCHAIN_AUTOMERGE\b|label[^\n]{0,20}\bautomerge\b|automerge\.yml|gh\s+(pr\s+merge|secret|api\s+[^\n]*secrets)", "targets the autopilot or merge flow"),
 ]
 MD_HIDDEN = (MEDIUM, r"<!--", "hidden HTML comment in Markdown (can carry invisible instructions)")
 # Invisible / bidi characters (Trojan Source, hidden prompt text).
