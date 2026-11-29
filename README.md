@@ -9,8 +9,9 @@ PM5's extended USB-C port (CEP), so no computer or phone is needed.
 - The PM5 FPGA image loaded, for any LF or HF function.
 - A PM5 with the BWM add-on for battery, Wi-Fi, BLE and BWM Power Settings.
 
-Plug the PM5 into the Flipper and open Proxmark5 from Apps → RFID. The main page
-shows the connection result, then Read, Saved, Capture and Hardware.
+Plug the PM5 into the Flipper and open Proxmark5 from Apps → RFID. A splash
+shows for two seconds while it connects, then the main page shows the
+connection result and Read, Saved, Capture and Hardware.
 
 ## Read
 
