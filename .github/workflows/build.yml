@@ -1,0 +1,97 @@
+name: Build
+
+# Builds the app for the firmware people actually run, and attaches the .fap
+# and the people database to a release when a v* tag is pushed.
+#
+# ufbt fetches whichever SDK it is pointed at, so no firmware checkout is
+# involved. Official firmware is the default; Momentum is named by its own SDK
+# index. Note that a .fap records the API version it was built against and the
+# loader refuses one newer than the firmware running on the device, which is why
+# the same source is built for each target rather than once for all of them.
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+# One run per ref; a new push makes the previous run pointless.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # What the app catalogue builds against: its own SDK registry is
+          # official firmware only.
+          - name: official firmware, release
+            sdk-channel: release
+          # Early warning for SDK drift. Allowed to fail without reddening the
+          # badge, since a development SDK can break between releases.
+          - name: official firmware, dev
+            sdk-channel: dev
+            experimental: true
+          - name: Momentum, release
+            sdk-channel: release
+            sdk-index-url: https://up.momentum-fw.dev/firmware/directory.json
+    continue-on-error: ${{ matrix.experimental == true }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the .fap
+        id: build
+        uses: flipperdevices/flipperzero-ufbt-action@v0.1
+        with:
+          sdk-channel: ${{ matrix.sdk-channel }}
+          sdk-index-url: ${{ matrix.sdk-index-url }}
+
+      - name: Report what was built
+        run: echo "built for API ${{ steps.build.outputs.api-version }} -> ${{ steps.build.outputs.fap-artifacts }}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: celebrity-${{ steps.build.outputs.suffix }}
+          path: ${{ steps.build.outputs.fap-artifacts }}
+
+  release:
+    name: Attach the build to the release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      # The release carries the official-firmware build: that is the one the
+      # catalogue distributes, and the one most devices run.
+      - name: Build the .fap
+        id: build
+        uses: flipperdevices/flipperzero-ufbt-action@v0.1
+        with:
+          sdk-channel: release
+
+      - name: Attach the .fap and the database
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          fap="${{ steps.build.outputs.fap-artifacts }}"
+          notes="Install celebrity.fap in /ext/apps/Games/ and celebrities.csv in /ext/apps_data/celebrity/. The app falls back to a built-in list of names if the database is missing."
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" --clobber "$fap" data/celebrities.csv
+          else
+            gh release create "$GITHUB_REF_NAME" "$fap" data/celebrities.csv \
+              --title "Celebrity $GITHUB_REF_NAME" \
+              --notes "$notes"
+          fi
