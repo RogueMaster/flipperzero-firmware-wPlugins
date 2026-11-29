@@ -1,6 +1,6 @@
 {
   "name": "flipperlog",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "Structured logs from Arduino, Pi and more, viewed live on Flipper Zero",
   "repository": {
     "type": "git",
