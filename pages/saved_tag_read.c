@@ -1,7 +1,7 @@
 #include <dialogs/dialogs.h>
 #include <flipper_format/flipper_format.h>
 #include <furi.h>
-#include <fmps_cxt_icons.h>
+#include <proxmark5_icons.h>
 #include <storage/storage.h>
 #include "saved_file_browser.h"
 #include "saved_tag_read.h"
