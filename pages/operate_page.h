@@ -18,6 +18,7 @@ typedef enum {
     OperateReadHf14a,
     OperateOpenStatus,
     OperateOpenAntennaCheck,
+    OperateOpenBwmPower,
     OperateOpenLiveVoltage,
     OperateOpenReport,
     OperateSimpleReaderFirst,
