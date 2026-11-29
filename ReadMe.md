@@ -140,6 +140,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [Metroflip v2.1-beta.1 (By luu176)](https://github.com/luu176/Metroflip)
 - Added: [Archanoid Chess v1.0 (By Prevo128)](https://github.com/Prevo128/archanoid-chess)
 - Added: [Cobalt Dungeon Zero v1.0 (By tlhunter)](https://github.com/tlhunter/cobalt-dungeon-lite)
+- Sub-GHz: [Stilmatic (R-Tech, Grow Swing and other rebrands) preserves the original remote's discriminator (12-bit by default, also covers 8/10-bit remotes), shows it as `Ds:`, and asks for it in Advanced Add Manually (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/789ec24e18b20f4bba9fd0873ce5f668b832bcb0)
 
 <a name="release"></a>
 
