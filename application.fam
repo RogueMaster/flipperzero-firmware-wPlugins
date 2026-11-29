@@ -12,6 +12,7 @@ App(
     fap_icon_assets="assets",
     fap_description="Describe a celebrity and your team guesses, then pass the Flipper on when the clock runs out.",
     fap_author="CadyTech",
+    fap_weburl="https://github.com/ccady/Celebrity",
     # "*.c*" would also match celebrities.csv (the ".c" in ".csv"), so the data
     # directory is excluded. data/ is the end-user database: it ships as a
     # device file rather than being bundled, unlike assets/.
