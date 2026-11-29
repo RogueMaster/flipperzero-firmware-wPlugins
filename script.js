@@ -444,6 +444,30 @@ function the_mighty_lion()
                 localStorage.removeItem("idx");
                 location.reload();
             }
+
+            if (idx == "the_mighty_lion_3" && choice == "2")
+            {
+                document.getElementById("my_text").innerHTML = "You have chosen not to drink from the river.<br>Your fellow warriors have.<br>The river doesn't make them sick because the river comes from a far off glacier.<br>Unfortunately, you cross the river and find no more water sources.<br>You die from dehydration.<br>" + death_level
+                document.querySelector("form").addEventListener("submit", function(event)
+                {
+                    localStorage.removeItem("character");
+                    localStorage.removeItem("choice");
+                    localStorage.removeItem("idx");
+                    location.reload();
+                });
+            }
+
+            if (idx == "the_mighty_lion_4" && choice == "1")
+            {
+                document.getElementById("my_text").innerHTML = "You have chosen to kill the zebras.<br>Because you have chosen to do this you don't go hungry.<br>Night falls.<br>Do you sleep on the ground or in a tree?<br><br>1- Ground; 2- Tree<br>Make your choice " + user_name + ":<br>"
+                user_input = document.getElementById("choice_field").value;
+                document.querySelector("form").addEventListener("submit", function(event)
+                {
+                    localStorage.setItem("idx", "the_mighty_lion_5");
+                    localStorage.setItem("choice", user_input);
+                    location.reload();
+                });
+            }
         }
     }
 }
