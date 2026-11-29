@@ -28,6 +28,14 @@
 
 #include <core/thread.h>
 
+/* fbt hands the manifest's fap_version to the compiler, so the app can name the
+ * version it actually is rather than a string someone has to remember to edit.
+ * Only a compiler that was not told (someone building main.c by hand) needs the
+ * fallback. */
+#ifndef FAP_VERSION
+#define FAP_VERSION "unknown"
+#endif
+
 /* Settings key names for file-based storage */
 #define SETTING_SOUNDS "celebrity_sounds"
 #define SETTING_CELEBRITY_COUNT "celebrity_count"
@@ -569,10 +577,32 @@ static void celebrity_append(char* out, size_t out_size, const char* text) {
     out[out_size - 1] = '\0';
 }
 
-/* Read one UI string from the strings file, expanding "\n" into real line
- * breaks. Returns false if the file or key is missing, so the caller can report
- * it — there is no compiled-in copy to fall back on, deliberately, so a missing
- * string is visible rather than masked by text that would drift from the file.
+/* Put this build's version where the text asks for it with "{VERSION}".
+ *
+ * fbt passes the manifest's fap_version to the compiler as FAP_VERSION, so the
+ * About screen names the version the .fap actually is, and there is nothing to
+ * keep in step by hand. "{VERSION}" is longer than a plain version number, so in
+ * practice the text only shrinks — but a longer one ("1.1.0-rc1") is not
+ * impossible, so the check below is what rules out an overrun. Text that would
+ * not fit is left as it is rather than silently truncated. */
+static void celebrity_substitute_version(char* text, size_t size) {
+    static const char token[] = "{VERSION}";
+    const size_t token_len = sizeof(token) - 1;
+    const size_t version_len = strlen(FAP_VERSION);
+
+    for(char* at = strstr(text, token); at != NULL; at = strstr(at + version_len, token)) {
+        const size_t tail = strlen(at + token_len) + 1; /* the terminator too */
+        if((size_t)(at - text) + version_len + tail > size) return;
+        memmove(at + version_len, at + token_len, tail);
+        memcpy(at, FAP_VERSION, version_len);
+    }
+}
+
+/* Read one UI string from the strings file, expanding "\n" into real line breaks
+ * and "{VERSION}" into this build's version. Returns false if the file or key is
+ * missing, so the caller can report it — there is no compiled-in copy to fall
+ * back on, deliberately, so a missing string is visible rather than masked by
+ * text that would drift from the file.
  *
  * The value must be written as "Key: value" with exactly one space: the firmware
  * skips the colon plus one byte, so "Key:value" loses its first character. */
@@ -596,6 +626,7 @@ static bool celebrity_load_string(const char* key, char* out, size_t out_size) {
                 }
             }
             out[n] = '\0';
+            celebrity_substitute_version(out, out_size);
             found = true;
         }
         furi_string_free(value);
