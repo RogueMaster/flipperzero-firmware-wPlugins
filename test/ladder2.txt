@@ -1,0 +1,8 @@
+L1 Pip the Pawn      ~ 600
+L2 Rookie Rick       ~ 823  (scored 23.5/30 vs L1, +223)  0s
+L3 Bishop Bea        ~1408  (scored 29.0/30 vs L2, +585)  0s
+L4 Knightmare        ~1867  (scored 28.0/30 vs L3, +458)  1s
+L5 Castle Carl       ~2090  (scored 23.5/30 vs L4, +223)  7s
+L6 Queen Quinn       ~2281  (scored 22.5/30 vs L5, +191)  13s
+L7 The Professor     ~2442  (scored 21.5/30 vs L6, +161)  90s
+L8 Grandmaster Flip  ~2702  (scored 24.5/30 vs L7, +260)  320s
