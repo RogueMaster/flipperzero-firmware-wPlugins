@@ -93,13 +93,13 @@ void fliplock_password_entry_on_enter(void* context) {
     FuriString* passwordItemLabel = furi_string_alloc_set("Password");
 
     if(app->new_password_label_buffer) {
-        furi_string_cat(nameItemLabel, "  *****");
+        furi_string_cat(nameItemLabel, "            *****");
     }
     if(app->new_password_username_buffer) {
-        furi_string_cat(usernameItemLabel, "     *****");
+        furi_string_cat(usernameItemLabel, "               *****");
     }
     if(app->new_password_buffer) {
-        furi_string_cat(passwordItemLabel, "     *****");
+        furi_string_cat(passwordItemLabel, "               *****");
     }
 
     submenu_reset(app->submenu);
