@@ -1,6 +1,7 @@
 # Changelog
 
 ## 1.0
+- Licensed under the GNU GPL v3.0 or later, so the app and the Prevo-Nano engine stay open in everything built from them.
 - Premoves: while the computer thinks, pick up a piece and choose where it goes. An arrow shows it, and it is played the moment the computer has moved (if it is still legal). OK on an empty square or Back cancels it.
 - Holding an arrow now repeats sooner and faster, one square per glide, so the cursor runs smoothly across the board and through menus. A lost button release can never make it run away.
 - Your piece can be picked up while the computer's move is still sliding in, and the cursor is no longer pulled away from you when the computer moves while you are using it.
