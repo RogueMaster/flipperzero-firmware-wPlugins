@@ -11,7 +11,7 @@ App(
     # Optional values
     fap_version="1.0.1",
     fap_icon="hit_the_number.png",  # 10x10 1-bit PNG
-    fap_description="A Brainie app to guess a 4 digit #",
+    fap_description="A brainy app to guess a 4 digit #",
     fap_author="A Segal",
     # fap_weburl="https://github.com/user/hit_the_number",
     fap_icon_assets="images",  # Image assets to compile for this application
