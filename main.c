@@ -24,6 +24,7 @@
 #include "celebrity_font.h"
 #include <storage/storage.h>
 #include <flipper_format/flipper_format.h>
+#include <toolbox/compress.h>
 
 #include <core/thread.h>
 
@@ -57,6 +58,23 @@
 
 #define SETTINGS_FILE "settings.cfg"
 #define CELEBRITIES_FILE "celebrities.csv"
+/* The people database again, compressed, carried inside the .fap. An app
+ * installed from the app catalogue receives only the .fap — nothing else ever
+ * lands on the card — so the full list has to travel with it. This copy is
+ * unpacked to the data path on first run by celebrity_install_database(); it is
+ * built by tools/pack_database.py, which has to be re-run when
+ * data/celebrities.csv changes. */
+#define CELEBRITIES_PACKED "celebrities.csv.hs"
+/* The window and lookahead the packer compressed with. A stream that refers
+ * further back than the decoder's window decodes to *wrong bytes* rather than
+ * failing, so this is one setting split across two files: keep it in step with
+ * tools/pack_database.py. */
+#define CELEBRITIES_PACKED_WINDOW 13 /* 8 KiB of window */
+#define CELEBRITIES_PACKED_LOOKAHEAD 4
+/* Compressed bytes read at a time, and plain bytes written at a time. */
+#define CELEBRITIES_PACKED_CHUNK 512
+
+#define TAG "Celebrity"
 /* App UI strings, in Flipper Format:
  *
  *     Filetype: Celebrity Strings
@@ -180,6 +198,107 @@ static char* celebrity_next_line(char* line) {
         p++;
     } while(*p == '\r' || *p == '\n');
     return *p ? p : NULL;
+}
+
+/* Read side of the stream decoder: hand it the next bytes of the packed file. */
+typedef struct {
+    File* file;
+} CelebrityPackedReader;
+
+static int32_t celebrity_packed_read_cb(void* context, uint8_t* buffer, size_t size) {
+    CelebrityPackedReader* reader = context;
+    return (int32_t)storage_file_read(reader->file, buffer, size);
+}
+
+/* Unpack the bundled database onto the card, once, when there is none there yet.
+ *
+ * The list is end-user data, so it belongs on the card where it can be edited —
+ * but a .fap installed from the app catalogue arrives on its own, with nothing
+ * else, so a compressed copy rides inside it and is unpacked here. A database
+ * already present is the user's own and is never touched; deleting it and
+ * relaunching restores this copy.
+ *
+ * The stream is inflated in chunks, so the 244 KB of plain CSV never has to fit
+ * in RAM. */
+static void celebrity_install_database(void) {
+    static uint8_t plain[CELEBRITIES_PACKED_CHUNK];
+
+    Storage* storage = furi_record_open(RECORD_STORAGE);
+
+    File* probe = storage_file_alloc(storage);
+    bool have_database = storage_file_open(
+        probe, APP_DATA_PATH(CELEBRITIES_FILE), FSAM_READ, FSOM_OPEN_EXISTING);
+    storage_file_close(probe);
+    storage_file_free(probe);
+
+    if(!have_database) {
+        do {
+            File* packed = storage_file_alloc(storage);
+            if(!storage_file_open(
+                   packed, APP_ASSETS_PATH(CELEBRITIES_PACKED), FSAM_READ, FSOM_OPEN_EXISTING)) {
+                storage_file_free(packed);
+                break;
+            }
+
+            /* The packed file opens with a little-endian length. Knowing it is
+             * what lets the final read ask for exactly the bytes that remain: a
+             * chunk that comes up short is how the decoder reports failure, so
+             * over-asking at the end would look like one. */
+            uint8_t size_field[4] = {0};
+            size_t plain_size = 0;
+            if(storage_file_read(packed, size_field, sizeof(size_field)) == sizeof(size_field)) {
+                plain_size = (size_t)size_field[0] | ((size_t)size_field[1] << 8) |
+                             ((size_t)size_field[2] << 16) | ((size_t)size_field[3] << 24);
+            }
+
+            if(plain_size == 0 || !storage_file_seek(packed, sizeof(size_field), true)) {
+                storage_file_close(packed);
+                storage_file_free(packed);
+                break;
+            }
+
+            CelebrityPackedReader reader = {.file = packed};
+            CompressConfigHeatshrink config = {
+                .window_sz2 = CELEBRITIES_PACKED_WINDOW,
+                .lookahead_sz2 = CELEBRITIES_PACKED_LOOKAHEAD,
+                .input_buffer_sz = CELEBRITIES_PACKED_CHUNK,
+            };
+            CompressStreamDecoder* decoder = compress_stream_decoder_alloc(
+                CompressTypeHeatshrink, &config, celebrity_packed_read_cb, &reader);
+
+            File* database = storage_file_alloc(storage);
+            bool wrote = decoder != NULL && storage_file_open(
+                                                database,
+                                                APP_DATA_PATH(CELEBRITIES_FILE),
+                                                FSAM_WRITE,
+                                                FSOM_CREATE_ALWAYS);
+
+            size_t done = 0;
+            while(wrote && done < plain_size) {
+                size_t want = plain_size - done;
+                if(want > sizeof(plain)) want = sizeof(plain);
+                wrote = compress_stream_decoder_read(decoder, plain, want) &&
+                        storage_file_write(database, plain, want) == want;
+                done += want;
+            }
+
+            storage_file_close(database);
+            if(!wrote) {
+                /* Half a database would be worse than none: the sampler would
+                 * read it as a short list. Drop it and fall back to the names
+                 * compiled in. */
+                storage_common_remove(storage, APP_DATA_PATH(CELEBRITIES_FILE));
+                FURI_LOG_W(TAG, "could not unpack the bundled database");
+            }
+
+            storage_file_free(database);
+            if(decoder) compress_stream_decoder_free(decoder);
+            storage_file_close(packed);
+            storage_file_free(packed);
+        } while(false);
+    }
+
+    furi_record_close(RECORD_STORAGE);
 }
 
 static void celebrity_settings_load(CelebrityApp* app) {
@@ -1553,6 +1672,10 @@ static void celebrity_context_free(CelebrityApp* app) {
 
 int32_t celebrity_app(void* p) {
     UNUSED(p);
+
+    /* Before anything can read it: the only run that does any work here is the
+     * first one after the .fap is installed. */
+    celebrity_install_database();
 
     /* The roster is drawn per round (see title_menu_callback), not here, so
      * each game gets a fresh sample rather than the same set every time. */

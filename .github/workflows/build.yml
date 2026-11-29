@@ -25,6 +25,29 @@ permissions:
   contents: read
 
 jobs:
+  database:
+    name: Bundled database matches the source
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # The .fap carries a compressed copy of data/celebrities.csv, and it is the
+      # copy everyone who installs the .fap alone receives. Repacking here and
+      # comparing is what stops the two drifting apart unnoticed.
+      - name: Repack and compare
+        run: |
+          set -eu
+          python3 -m pip install --quiet heatshrink2 ||
+            python3 -m pip install --quiet --break-system-packages heatshrink2
+          cp assets/celebrities.csv.hs /tmp/committed.hs
+          python3 tools/pack_database.py
+          if ! cmp -s /tmp/committed.hs assets/celebrities.csv.hs; then
+            echo "assets/celebrities.csv.hs does not match data/celebrities.csv." >&2
+            echo "Run tools/pack_database.py and commit the result." >&2
+            exit 1
+          fi
+          echo "bundled database is current"
+
   build:
     name: ${{ matrix.name }}
     runs-on: ubuntu-latest

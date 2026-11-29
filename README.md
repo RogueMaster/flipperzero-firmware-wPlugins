@@ -53,13 +53,28 @@ on a Momentum device, and vice versa.
    `celebrity-<version>-ofw.fap` for official firmware or
    `celebrity-<version>-momentum.fap` for Momentum; from a local build,
    `dist/celebrity.fap`.
-2. `data/celebrities.csv` goes in `/ext/apps_data/celebrity/`.
+2. `data/celebrities.csv` goes in `/ext/apps_data/celebrity/` — but only if you
+   want to change the list. The `.fap` carries a compressed copy and unpacks it
+   there the first time it runs, so the app is complete on its own.
 
 The database is kept out of the `.fap` on purpose: it is end-user data, edited
 on the card and replaced without rebuilding. Without it the app falls back to a
 built-in list of 48 names.
 
 ## The people database
+
+The shipped list travels inside the `.fap` as `assets/celebrities.csv.hs`, a
+heatshrink-compressed copy, and is unpacked to
+`/ext/apps_data/celebrity/celebrities.csv` the first time the app runs — which is
+what makes the app complete when it is installed on its own, from the app
+catalogue or anywhere else. A database already on the card is never overwritten:
+it is yours once it exists. To get the shipped list back, delete the file and
+relaunch.
+
+To change the list, edit `data/celebrities.csv`, then run
+`tools/pack_database.py` (it needs `heatshrink2`) and commit both. CI re-runs the
+packer and fails if the two have drifted apart, because a stale packed copy
+would silently hand out an old list to everyone who installs the `.fap`.
 
 `data/celebrities.csv` is a header row followed by one row per person:
 
