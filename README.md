@@ -118,7 +118,7 @@ Names are used descriptively, and the list is yours to replace: it lives in
 
 ## Author
 
-CadyTech
+C. Conrad Cady
 
 ## Licence
 
