@@ -5,19 +5,20 @@ sourcecode:
   type: git
   location:
     origin: https://github.com/kamylwnb/FlipTok_Live_Chat
-    commit_sha: ec66a72c550a8ac12ce296a32794499d395ebfc2
+    commit_sha: 6e3bb5f24c9c2120f4e02a4edd64b22cb4c26f94
 
-short_description: "FlipTok Live chat display on Flipper Zero via Bluetooth"
+short_description: "Readable TikTok Live chat on Flipper Zero via USB or Bluetooth"
 
 description: |
   Real-time FlipTok Live chat monitor for Flipper Zero.
-  Displays chat comments, gifts and follows via Bluetooth Low Energy.
-  Includes Python GUI server with Text-to-Speech, deduplication,
-  auto-reconnect, and optional mode without Flipper Zero.
+  Readable single-message display with paged text and stable history browsing.
+  Connect through USB CDC or Bluetooth Low Energy.
+  Includes Python GUI server with Windows Text-to-Speech, USB reconnect,
+  and an optional mode without Flipper Zero.
 
 changelog: "@CHANGELOG.md"
 
 screenshots:
-  - screenshots/splash.png
+  - screenshots/menu.png
   - screenshots/waiting.png
   - screenshots/chat.png
