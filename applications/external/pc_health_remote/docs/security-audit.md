@@ -1,6 +1,6 @@
 # Security audit for external PRs
 
-Source of truth and full docs: ataman-lab/overclock-lab `docs/security-audit.md`. The files below are
+Source of truth and full docs: ataman-lab/ataman-lab `docs/security-audit.md`. The files below are
 verbatim copies; change them there first.
 
 - `.github/workflows/security-audit.yml` + `.github/scripts/security_audit.py`: static audit of every PR
