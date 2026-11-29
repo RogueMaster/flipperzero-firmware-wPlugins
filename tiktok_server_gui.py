@@ -14,7 +14,7 @@ def install_package(package: str):
     subprocess.check_call([sys.executable, "-m", "pip", "install", package])
 
 def check_and_install_dependencies() -> bool:
-    required = {"TikTokLive": "TikTokLive", "bleak": "bleak", "playsound": "playsound==1.2.2"}
+    required = {"TikTokLive": "TikTokLive", "bleak": "bleak", "serial": "pyserial", "playsound": "playsound==1.2.2"}
     missing = []
     for import_name, pkg_name in required.items():
         try:
@@ -37,6 +37,8 @@ if not check_and_install_dependencies():
     print("\nBłąd instalacji. Uruchom ręcznie: pip install TikTokLive bleak")
     sys.exit(1)
 
+from usb_transport import USBTransport
+from serial.tools import list_ports
 from bleak import BleakClient, BleakScanner
 from TikTokLive import TikTokLiveClient
 from TikTokLive.events import ConnectEvent, DisconnectEvent, CommentEvent, LikeEvent, GiftEvent, FollowEvent
@@ -91,7 +93,7 @@ class TikTokServerGUI:
         self._tts_thread.start()
 
         self._build_ui()
-        self.log("Gotowy. Upewnij się, że Flipper ma włączony BT.")
+        self.log("Gotowy. Uruchom FlipTok na Flipperze i wybierz USB lub Bluetooth.")
 
     def _build_ui(self):
         header = Frame(self.root, bg="#010101", height=100)
@@ -127,7 +129,21 @@ class TikTokServerGUI:
         Button(gift_frame, text="Wybierz", command=self._select_gift_sound).pack(side=LEFT, padx=4)
 
         self._flipper_var = BooleanVar(value=True)
-        Checkbutton(cfg, text="Połącz z Flipperem przez BLE", variable=self._flipper_var).grid(row=3, columnspan=2, sticky=W, padx=10)
+        Checkbutton(cfg, text="Wysyłaj do Flippera", variable=self._flipper_var).grid(row=3, columnspan=2, sticky=W, padx=10)
+
+        self._transport_var = StringVar(value=saved_data.get("transport", "USB"))
+        Label(cfg, text="Połączenie:").grid(row=4, column=0, sticky=W, padx=10)
+        self.transport_combo = ttk.Combobox(cfg, textvariable=self._transport_var,
+                                           values=("USB", "Bluetooth"), state="readonly", width=26)
+        self.transport_combo.grid(row=4, column=1, sticky=W, padx=10)
+        self._usb_port_var = StringVar(value=saved_data.get("usb_port", ""))
+        Label(cfg, text="Port USB (COM):").grid(row=5, column=0, sticky=W, padx=10)
+        ports_frame = Frame(cfg)
+        ports_frame.grid(row=5, column=1, sticky=W, padx=10)
+        self.usb_combo = ttk.Combobox(ports_frame, textvariable=self._usb_port_var, width=16)
+        self.usb_combo.pack(side=LEFT)
+        Button(ports_frame, text="Odśwież", command=self._refresh_ports).pack(side=LEFT, padx=4)
+        self._refresh_ports()
 
         status_frame = LabelFrame(self.root, text="Status", font=("Arial", 10, "bold"))
         status_frame.pack(fill=X, padx=8, pady=4)
@@ -155,6 +171,12 @@ class TikTokServerGUI:
         self.btn_stop = Button(btn_frame, text="STOP", command=self.stop, state=DISABLED, font=("Arial", 12, "bold"), height=2)
         self.btn_stop.pack(side=RIGHT, expand=True, fill=X, padx=4)
 
+    def _refresh_ports(self):
+        ports = [p.device for p in list_ports.comports() if p.vid == 0x0483 and p.pid == 0x5740]
+        self.usb_combo["values"] = ports
+        if not self._usb_port_var.get() and len(ports) == 1:
+            self._usb_port_var.set(ports[0])
+
     def _load_config(self):
         if os.path.exists(CONFIG_FILE):
             try:
@@ -164,6 +186,8 @@ class TikTokServerGUI:
 
     def _save_config(self):
         data = {
+            "transport": self._transport_var.get(),
+            "usb_port": self._usb_port_var.get().strip(),
             "username": self.username_entry.get().strip(),
             "api_key": self.apikey_entry.get().strip(),
             "gift_sound_path": self._gift_sound_path.get().strip(),
@@ -212,6 +236,13 @@ class TikTokServerGUI:
         if not self._gift_sound_path.get():
             if messagebox.askyesno("Dźwięk prezentu", "Nie ustawiono pliku dźwiękowego prezentu. Wybrać teraz?"):
                 self._select_gift_sound()
+        self._use_flipper = self._flipper_var.get()
+        self._transport = self._transport_var.get()
+        self._usb_port = self._usb_port_var.get().strip()
+        self._api_key = self.apikey_entry.get().strip()
+        if self._use_flipper and self._transport == "USB" and not self._usb_port:
+            messagebox.showerror("USB", "Wybierz port COM Flippera po uruchomieniu trybu USB.")
+            return
         self._save_config()
         self.running = True
         self._gift_sound_str = self._gift_sound_path.get()  # snapshot przed wątkiem
@@ -221,22 +252,39 @@ class TikTokServerGUI:
 
     def stop(self):
         self.running = False
-        self.btn_start.config(state=NORMAL)
+        self.btn_start.config(state=DISABLED)
         self.btn_stop.config(state=DISABLED)
 
     def _run_event_loop(self, username):
         loop = asyncio.new_event_loop()
         asyncio.set_event_loop(loop)
-        self._pending_packets = asyncio.Queue()
+        self._pending_packets = asyncio.Queue(maxsize=128)
         try:
             loop.run_until_complete(self._main_logic(username))
         except Exception as e:
             self._safe_log(f"Błąd pętli: {e}")
         finally:
+            self.running = False
+            pending = asyncio.all_tasks(loop)
+            for task in pending:
+                task.cancel()
+            if pending:
+                loop.run_until_complete(asyncio.gather(*pending, return_exceptions=True))
             loop.close()
+            self._set_label(self.lbl_flipper, "Flipper: Rozłączony", "red")
+            self._set_label(self.lbl_tiktok, "TikTok: Rozłączony", "red")
+            self.root.after(0, lambda: self.btn_start.config(state=NORMAL))
+            self.root.after(0, lambda: self.btn_stop.config(state=DISABLED))
 
     async def _main_logic(self, username):
-        if self._flipper_var.get():
+        if self._use_flipper and self._transport == "USB":
+            sender = asyncio.create_task(self._send_to_usb())
+            try:
+                await self._run_tiktok(username)
+            finally:
+                self.running = False
+                await sender
+        elif self._use_flipper:
             self._safe_log("Skanowanie Bluetooth (5s)...")
             devices = await BleakScanner.discover(timeout=5.0)
             
@@ -268,7 +316,7 @@ class TikTokServerGUI:
                 await asyncio.sleep(1.0)
 
     async def _run_tiktok(self, username: str):
-        api_key = self.apikey_entry.get().strip()
+        api_key = self._api_key
         if api_key:
             from TikTokLive.client.web.web_settings import WebDefaults
             WebDefaults.tiktok_sign_api_key = api_key
@@ -287,8 +335,8 @@ class TikTokServerGUI:
         async def on_comment(event: CommentEvent):
             if time.monotonic() - self._tiktok_connected_at < 2.0:
                 return
-            # NAPRAWA BŁĘDU nickName
-            u = (event.user_info.nickname or event.user_info.unique_id or "User")[:16]
+            user = getattr(event, "user", None) or getattr(event, "user_info", None)
+            u = (getattr(user, "nickname", None) or getattr(user, "unique_id", None) or "User")[:16]
             m = (event.comment or "")[:64]
             self._safe_log(f"[CHAT] {u}: {m}")
             if self._tts_var.get():
@@ -315,7 +363,18 @@ class TikTokServerGUI:
         retry = 0
         while self.running and retry < 3:
             try:
-                await client.start()
+                live_task = await client.start()
+                try:
+                    while self.running and not live_task.done():
+                        await asyncio.sleep(0.2)
+                    if live_task.done():
+                        await live_task
+                finally:
+                    await client.disconnect()
+                    if not live_task.done():
+                        live_task.cancel()
+                    await asyncio.gather(live_task, return_exceptions=True)
+                    self.running = False
                 return
             except Exception as e:
                 self._safe_log(f"Błąd TikTok: {e}")
@@ -327,11 +386,45 @@ class TikTokServerGUI:
                 break
 
         self._safe_log("Nie udało się połączyć z TikTok. Sprawdź klucz Sign API lub spróbuj później.")
+        self.running = False
 
     async def _queue_packet(self, p_type, user, msg):
-        if self._pending_packets and self.running:
+        if self._use_flipper and self._pending_packets is not None and self.running:
             packet = build_packet(p_type, user, msg)
-            await self._pending_packets.put(packet)
+            if self._pending_packets.full():
+                self._pending_packets.get_nowait()
+            self._pending_packets.put_nowait(packet)
+
+    async def _send_to_usb(self):
+        transport = USBTransport(self._usb_port)
+        packet = None
+        try:
+            while self.running:
+                try:
+                    if transport.serial is None:
+                        await asyncio.to_thread(transport.connect)
+                        self._safe_log(f"USB połączone: {self._usb_port}")
+                        self._set_label(self.lbl_flipper, f"Flipper: USB {self._usb_port}", "green")
+                    if packet is None:
+                        try:
+                            packet = await asyncio.wait_for(self._pending_packets.get(), timeout=1)
+                        except asyncio.TimeoutError:
+                            await asyncio.to_thread(transport.ping)
+                            continue
+                    await asyncio.to_thread(transport.send, packet)
+                    packet = None
+                    self._msg_count += 1
+                    self.root.after(0, lambda: self.lbl_msgs.config(text=f"Wysłano pakietów: {self._msg_count}"))
+                except (OSError, ValueError) as error:
+                    transport.close()
+                    self._safe_log(f"USB: {error}. Ponawianie za 2 s.")
+                    self._set_label(self.lbl_flipper, "Flipper: ponawianie USB", "orange")
+                    for _ in range(10):
+                        if not self.running:
+                            break
+                        await asyncio.sleep(0.2)
+        finally:
+            transport.close()
 
     async def _send_to_ble(self, client: BleakClient):
         while self.running and client.is_connected:
@@ -355,7 +448,11 @@ class TikTokServerGUI:
             if msg:
                 clean = msg.replace("'", "").replace('"', "")
                 cmd = f"Add-Type -AssemblyName System.Speech; $s = New-Object System.Speech.Synthesis.SpeechSynthesizer; $s.Speak('{clean}')"
-                subprocess.run(["powershell", "-Command", cmd], capture_output=True)
+                subprocess.run(
+                    ["powershell", "-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-Command", cmd],
+                    capture_output=True,
+                    creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
+                )
             else: time.sleep(0.2)
 
     def on_closing(self):

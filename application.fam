@@ -3,11 +3,12 @@ App(
     name="FlipTok Live",
     apptype=FlipperAppType.EXTERNAL,
     entry_point="fliptok_live_chat_app",
+    sources=["*.c"],
     requires=["bt", "gui"],
     stack_size=2 * 1024,
     fap_description="Display FlipTok Live chat on Flipper Zero",
     fap_category="Bluetooth",
     fap_icon="icon.png",
-    fap_version="1.0.0",
+    fap_version="1.2.0",
     fap_author="Dr.Mosfet",
 )

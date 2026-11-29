@@ -7,3 +7,8 @@ helpers/serial_service_uuid.inc
 __pycache__/
 *.pyc
 *.pyo
+
+# Local build and desktop runtime artifacts
+.vscode/
+dist/
+.venv/
