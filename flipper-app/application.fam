@@ -1,0 +1,13 @@
+App(
+    appid="flipperlog",
+    name="FlipperLog",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="flipperlog_app",
+    stack_size=4 * 1024,
+    fap_category="GPIO",
+    fap_version="0.1",
+    fap_icon="flipperlog.png",
+    fap_description="Live logs from Arduino and other devices over UART",
+    fap_author="KostaD02",
+    fap_weburl="https://github.com/KostaD02/FlipperLog",
+)

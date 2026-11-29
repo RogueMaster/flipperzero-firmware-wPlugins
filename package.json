@@ -1,0 +1,21 @@
+{
+  "name": "flipperlog",
+  "description": "Structured logs from Arduino, Pi and more, viewed live on Flipper Zero",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/KostaD02/FlipperLog.git"
+  },
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/ufbt.mjs launch",
+    "build": "node scripts/ufbt.mjs",
+    "format": "node scripts/ufbt.mjs format",
+    "format:check": "node scripts/ufbt.mjs lint",
+    "clean": "node scripts/ufbt.mjs -c",
+    "cli": "node scripts/ufbt.mjs cli",
+    "sdk:update": "node scripts/ufbt.mjs update"
+  },
+  "author": "Konstantine Datunishvili",
+  "license": "MIT"
+}

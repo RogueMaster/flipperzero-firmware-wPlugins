@@ -1,0 +1,59 @@
+#pragma once
+
+#define FLIPPERLOG_VERSION  "0.1.0"
+#define FLIPPERLOG_PROTOCOL 1
+
+#define FLIPPERLOG_LEVEL_DEBUG 0
+#define FLIPPERLOG_LEVEL_INFO  1
+#define FLIPPERLOG_LEVEL_WARN  2
+#define FLIPPERLOG_LEVEL_ERROR 3
+#define FLIPPERLOG_LEVEL_NONE  4
+
+// * every option below can be defined in the sketch before FlipperLog.h is included
+
+#ifndef FLIPPERLOG_ENABLED
+#define FLIPPERLOG_ENABLED 1
+#endif
+
+#ifndef FLIPPERLOG_LEVEL
+#define FLIPPERLOG_LEVEL FLIPPERLOG_LEVEL_DEBUG
+#endif
+
+#ifndef FLIPPERLOG_PRINT
+#define FLIPPERLOG_PRINT 1
+#endif
+
+// ? being a Print costs a vtable in RAM, which a build with logging off should not pay for
+#define FLIPPERLOG_IS_PRINT (FLIPPERLOG_PRINT && FLIPPERLOG_ENABLED)
+
+#ifndef FLIPPERLOG_PRINT_LEVEL
+#define FLIPPERLOG_PRINT_LEVEL FLIPPERLOG_LEVEL_INFO
+#endif
+
+#ifndef FLIPPERLOG_BOOT_DETAILS
+#define FLIPPERLOG_BOOT_DETAILS 1
+#endif
+
+#ifndef FLIPPERLOG_RESET_REASON
+#define FLIPPERLOG_RESET_REASON 1
+#endif
+
+#ifndef FLIPPERLOG_CLEAR_RESET_FLAGS
+#define FLIPPERLOG_CLEAR_RESET_FLAGS 1
+#endif
+
+#ifndef FLIPPERLOG_HEARTBEAT
+#define FLIPPERLOG_HEARTBEAT 1
+#endif
+
+#ifndef FLIPPERLOG_HEARTBEAT_INTERVAL
+#define FLIPPERLOG_HEARTBEAT_INTERVAL 5000
+#endif
+
+#ifndef FLIPPERLOG_FREE_RAM
+#define FLIPPERLOG_FREE_RAM 1
+#endif
+
+#ifndef FLIPPERLOG_DECIMALS
+#define FLIPPERLOG_DECIMALS 2
+#endif
