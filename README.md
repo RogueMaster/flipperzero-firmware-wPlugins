@@ -49,3 +49,7 @@ connection result and Read, Saved, Capture and Hardware.
 
 - [Proxmark3 firmware](https://github.com/RfidResearchGroup/proxmark3)
 - [PM5 and Flipper usage](https://github.com/RfidResearchGroup/proxmark3/blob/master/doc/md/PM5_Start_Here/PM5-FLIPPER-USAGE.md)
+
+## License
+
+GPL-3.0-or-later. See LICENSE.
