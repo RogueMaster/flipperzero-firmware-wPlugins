@@ -11,15 +11,14 @@
   <a href="CONTRIBUTING.md">Contributing Guidelines</a>
   ·
   <a href="https://github.com/KostaD02/FlipperLog/issues">Submit an Issue</a>
+  ·
+  <a href="https://github.com/KostaD02/FlipperLog/releases/latest">Download</a>
   <br>
 </p>
 
 <p align="center">
   <a href="https://github.com/KostaD02/FlipperLog/actions/workflows/ci.yml"><img src="https://github.com/KostaD02/FlipperLog/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 </p>
-
-> [!IMPORTANT]
-> Not released yet. The app is not in the Flipper Apps Catalog and the library is not in the Arduino Library Manager. Until then, build the app and install the library from this repository.
 
 FlipperLog is two things that work together: a Flipper Zero app that shows what a device prints over UART, and an Arduino library that prints it in a form the app can read. The app then knows which lines are errors, counts them, vibrates when one arrives, and tells you when the device went quiet or restarted.
 
@@ -86,8 +85,8 @@ Planned: a screen for `VALUE` lines with minimum, maximum and a graph, a screen 
 
 ## Getting started
 
-1. Build the app and put it on the Flipper, see [Contributing](CONTRIBUTING.md#setting-up-for-local-development)
-2. Download this repository as a ZIP and add it in the Arduino IDE with **Sketch → Include Library → Add .ZIP Library**
+1. Download the `.fap` for your firmware from the [latest release](https://github.com/KostaD02/FlipperLog/releases/latest) and copy it to `SD Card/apps/GPIO/` with qFlipper
+2. Download **Source code (zip)** from the same release and add it in the Arduino IDE with **Sketch → Include Library → Add .ZIP Library**
 3. Wire the board as shown under [Wiring](#wiring)
 4. Open **File → Examples → FlipperLog → Simple** and upload it
 5. On the Flipper open **Apps → GPIO → FlipperLog**, press **OK**, open **Settings** and set **Baud rate** to `9600`
@@ -295,7 +294,7 @@ Serial.print(millis());
 Serial.println(" DHT22 not responding");
 ```
 
-> The app reads the four levels and `HEARTBEAT` today. `VALUE` and `BOOT` lines are shown in the log but do not have screens of their own yet, and the format can change until the first release.
+> The app reads the four levels and `HEARTBEAT` today. `VALUE` and `BOOT` lines are shown in the log but do not have screens of their own yet.
 
 ### Transport
 
@@ -393,12 +392,14 @@ A reset is counted on a `BOOT` line, or when the `uptime` of a line is lower tha
 
 ## Firmware
 
-FlipperLog is one source built for two firmwares, because their API versions differ and a `.fap` runs only on the one it was built for.
+FlipperLog is one source built for two firmwares, because their API versions differ and a `.fap` runs only on the one it was built for. Every release carries one file for each.
 
-| Firmware | Status                                             |
-| -------- | -------------------------------------------------- |
-| Official | Developed and tested against the release channel   |
-| Momentum | Uses only APIs that exist there too, build planned |
+| Firmware | File in a release                  | Status                                               |
+| -------- | ---------------------------------- | ---------------------------------------------------- |
+| Official | `FlipperLog-<version>-official.fap` | Developed and tested against the release channel     |
+| Momentum | `FlipperLog-<version>-momentum.fap` | Built against the release channel, tested on the dev channel |
+
+If the Flipper says the app is outdated, update the firmware to its latest release.
 
 ## Contributing
 
