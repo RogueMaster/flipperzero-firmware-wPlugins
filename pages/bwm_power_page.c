@@ -64,7 +64,8 @@ struct BwmPowerPage {
     bool pending;
 };
 
-static BwmPowerValue bwm_power_request(const BwmPowerSetting* setting, bool apply, uint8_t wanted) {
+static BwmPowerValue
+    bwm_power_request(const BwmPowerSetting* setting, bool apply, uint8_t wanted) {
     uint8_t payload[] = {apply ? BWM_POWER_ACTION_SET : BWM_POWER_ACTION_GET, wanted};
     PacketResponseNG reply;
     clearCommandBuffer();
@@ -108,8 +109,11 @@ static void bwm_power_draw(Canvas* canvas, void* context) {
     canvas_set_font(canvas, FontSecondary);
 
     if(model->stage == BwmPowerReading || model->stage == BwmPowerApplying) {
-        canvas_draw_str(canvas, 4, 30, model->stage == BwmPowerReading ? "Reading settings..." :
-                                                                       "Applying setting...");
+        canvas_draw_str(
+            canvas,
+            4,
+            30,
+            model->stage == BwmPowerReading ? "Reading settings..." : "Applying setting...");
         return;
     }
     if(model->stage == BwmPowerEditing) {
@@ -128,7 +132,11 @@ static void bwm_power_draw(Canvas* canvas, void* context) {
         if(i == model->selected) canvas_draw_str(canvas, 4, y, ">");
         canvas_draw_str(canvas, 13, y, bwm_power_settings[i].label);
         canvas_draw_str_aligned(
-            canvas, 124, y, AlignRight, AlignBottom,
+            canvas,
+            124,
+            y,
+            AlignRight,
+            AlignBottom,
             bwm_power_value_text(&bwm_power_settings[i], model->values[i]));
     }
     if(model->apply_uncertain) {

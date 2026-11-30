@@ -6,12 +6,12 @@
 #include "../readers/simple_readers.h"
 #include "saved_em4100.h"
 
-#define RFID_DIR EXT_PATH("lfrfid")
-#define RFID_EXTENSION ".rfid"
-#define RFID_FILE_TYPE "Flipper RFID key"
+#define RFID_DIR          EXT_PATH("lfrfid")
+#define RFID_EXTENSION    ".rfid"
+#define RFID_FILE_TYPE    "Flipper RFID key"
 #define RFID_FILE_VERSION 1U
-#define RFID_FILE_MAX 1024U
-#define EM4100_KEY_TYPE "EM4100"
+#define RFID_FILE_MAX     1024U
+#define EM4100_KEY_TYPE   "EM4100"
 
 static void saved_message(const char* title, const char* text) {
     DialogsApp* dialogs = furi_record_open(RECORD_DIALOGS);
@@ -55,8 +55,8 @@ static bool read_em4100(Storage* storage, const char* path, uint8_t* id) {
 static bool write_em4100(Storage* storage, const char* path, const uint8_t* id) {
     FlipperFormat* file = flipper_format_file_alloc(storage);
     bool opened = flipper_format_file_open_new(file, path);
-    bool written = opened && flipper_format_write_header_cstr(
-                                 file, RFID_FILE_TYPE, RFID_FILE_VERSION) &&
+    bool written = opened &&
+                   flipper_format_write_header_cstr(file, RFID_FILE_TYPE, RFID_FILE_VERSION) &&
                    flipper_format_write_string_cstr(file, "Key type", EM4100_KEY_TYPE) &&
                    flipper_format_write_hex(file, "Data", id, EM4100_ID_BYTES);
     bool closed = opened && flipper_format_file_close(file);
@@ -109,7 +109,8 @@ static void select_first_rfid_file(Storage* storage, FuriString* path) {
             if(file_info_is_dir(&info) || name[0] == '.') continue;
             furi_string_printf(candidate, RFID_DIR "/%s", name);
             if(!furi_string_end_withi_str(candidate, RFID_EXTENSION) ||
-               !read_em4100(storage, furi_string_get_cstr(candidate), id)) continue;
+               !read_em4100(storage, furi_string_get_cstr(candidate), id))
+                continue;
             furi_string_set(path, candidate);
             break;
         }

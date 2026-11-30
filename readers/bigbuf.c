@@ -2,12 +2,13 @@
 #include "proxmark5_frame.h"
 #include "bigbuf.h"
 
-#define BIGBUF_REPLY_TIMEOUT_MS 1500
-#define BIGBUF_FIRST_REPLY_MS 350
+#define BIGBUF_REPLY_TIMEOUT_MS   1500
+#define BIGBUF_FIRST_REPLY_MS     350
 #define BIGBUF_CHUNK_HEADER_BYTES 4U
 
 static uint32_t read_le32(const uint8_t* b) {
-    return (uint32_t)b[0] | ((uint32_t)b[1] << 8) | ((uint32_t)b[2] << 16) | ((uint32_t)b[3] << 24);
+    return (uint32_t)b[0] | ((uint32_t)b[1] << 8) | ((uint32_t)b[2] << 16) |
+           ((uint32_t)b[3] << 24);
 }
 
 static int bigbuf_reply_limit(uint16_t* limit) {
@@ -75,11 +76,8 @@ static int bigbuf_receive_range(
     return status;
 }
 
-static int bigbuf_download_range(
-    uint8_t* data,
-    uint32_t start,
-    uint32_t count,
-    size_t chunk_size) {
+static int
+    bigbuf_download_range(uint8_t* data, uint32_t start, uint32_t count, size_t chunk_size) {
     uint32_t request[] = {start, count};
     int status = PM3_ETIMEOUT;
     for(unsigned attempt = 0; attempt < 3; attempt++) {

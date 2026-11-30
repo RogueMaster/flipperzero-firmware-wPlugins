@@ -12,9 +12,7 @@ int status_test_capabilities_fetch(
 
 bool status_test_ping_fetch(uint32_t* rtt_ms);
 
-void status_test_chip_id_fetch(
-    volatile bool* cancel_requested,
-    char row[STATUS_PAGE_LINE_LEN]);
+void status_test_chip_id_fetch(volatile bool* cancel_requested, char row[STATUS_PAGE_LINE_LEN]);
 
 int status_test_format_battery(
     const bwm_battery_info_t* snapshot,

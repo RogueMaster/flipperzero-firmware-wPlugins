@@ -6,8 +6,7 @@
 
 #define SIMPLE_READER_MAX_LINES 3U
 #define SIMPLE_READER_LINE_SIZE 32U
-#define EM4100_ID_BYTES 5U
-
+#define EM4100_ID_BYTES         5U
 
 typedef struct {
     char lines[SIMPLE_READER_MAX_LINES][SIMPLE_READER_LINE_SIZE];

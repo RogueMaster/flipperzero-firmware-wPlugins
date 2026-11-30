@@ -9,8 +9,8 @@
 #include "simple_readers.h"
 
 // Four RF/64 frames plus one bit for the final edge.
-#define EM_SAMPLE_COUNT ((4U * 64U + 1U) * 64U)
-#define EM_SAMPLE_BLOCKS 4U
+#define EM_SAMPLE_COUNT      ((4U * 64U + 1U) * 64U)
+#define EM_SAMPLE_BLOCKS     4U
 #define EM_SAMPLES_PER_BLOCK (EM_SAMPLE_COUNT / EM_SAMPLE_BLOCKS)
 
 static uint8_t sample_at(uint8_t* const* samples, size_t index) {
@@ -66,7 +66,8 @@ static int decode_pulses(
 
 static int decode_em(uint8_t* const* samples, size_t count, uint8_t id[EM4100_ID_BYTES]) {
     uint16_t histogram[256] = {0};
-    for(size_t i = 0; i < count; i++) histogram[sample_at(samples, i)]++;
+    for(size_t i = 0; i < count; i++)
+        histogram[sample_at(samples, i)]++;
     const int bottom = percentile(histogram, count / 10);
     const int span = percentile(histogram, count * 9 / 10) - bottom;
     if(span < 8) return PM3_ENODATA;
@@ -88,7 +89,8 @@ static int decode_em(uint8_t* const* samples, size_t count, uint8_t id[EM4100_ID
                 // Reset the frame and epilogue between threshold and polarity passes.
                 ProtocolDict* dict = protocol_dict_alloc(modes, COUNT_OF(modes));
                 if(!dict) return PM3_EMALLOC;
-                const int status = decode_pulses(dict, samples, count, lower, upper, invert, id, &found);
+                const int status =
+                    decode_pulses(dict, samples, count, lower, upper, invert, id, &found);
                 protocol_dict_free(dict);
                 if(status != PM3_SUCCESS) return status;
             }
@@ -113,7 +115,8 @@ static int read_em4100_id(uint8_t id[EM4100_ID_BYTES]) {
     if(status == PM3_SUCCESS) status = decode_em(samples, EM_SAMPLE_COUNT, id);
 
 done:
-    for(size_t i = 0; i < COUNT_OF(samples); i++) free(samples[i]);
+    for(size_t i = 0; i < COUNT_OF(samples); i++)
+        free(samples[i]);
     return status;
 }
 
@@ -122,8 +125,14 @@ static int em4100_read(SimpleReaderResult* result) {
     int status = read_em4100_id(id);
     if(status == PM3_SUCCESS) {
         snprintf(
-            result->lines[0], sizeof(result->lines[0]), "ID: %02X%02X%02X%02X%02X",
-            id[0], id[1], id[2], id[3], id[4]);
+            result->lines[0],
+            sizeof(result->lines[0]),
+            "ID: %02X%02X%02X%02X%02X",
+            id[0],
+            id[1],
+            id[2],
+            id[3],
+            id[4]);
         result->line_count = 1;
         memcpy(result->data, id, sizeof(id));
     }

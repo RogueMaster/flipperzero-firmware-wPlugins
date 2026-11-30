@@ -6,11 +6,11 @@
 #include "live_voltage_page.h"
 #include "proxmark5_frame.h"
 
-#define LIVE_VOLTAGE_HISTORY 96
+#define LIVE_VOLTAGE_HISTORY     96
 #define LIVE_VOLTAGE_INTERVAL_MS 100
-#define TUNE_CONTROL_TIMEOUT_MS 850
-#define TUNE_MEASURE_TIMEOUT_MS 350
-#define LIVE_VOLTAGE_STOP_FLAG (1U << 0)
+#define TUNE_CONTROL_TIMEOUT_MS  850
+#define TUNE_MEASURE_TIMEOUT_MS  350
+#define LIVE_VOLTAGE_STOP_FLAG   (1U << 0)
 
 typedef enum {
     TuneStart = 1,
@@ -75,7 +75,10 @@ static bool tune_retry(LiveVoltagePage* page, TuneAction action, int status) {
 }
 
 static int tune_exchange(
-    const TuneBand* band, TuneAction action, PacketResponseNG* reply, const volatile bool* cancel) {
+    const TuneBand* band,
+    TuneAction action,
+    PacketResponseNG* reply,
+    const volatile bool* cancel) {
     uint8_t payload[] = {action, band->divisor};
     size_t length = band->command == CMD_MEASURE_ANTENNA_TUNING_HF ? 1 : sizeof(payload);
     clearCommandBuffer();
@@ -98,15 +101,17 @@ static int tune_set_field(
 }
 
 static int tune_read(
-    LiveVoltagePage* page, const TuneBand* band, PacketResponseNG* reply, uint16_t* voltage_cv) {
+    LiveVoltagePage* page,
+    const TuneBand* band,
+    PacketResponseNG* reply,
+    uint16_t* voltage_cv) {
     int status = tune_exchange(band, TuneMeasure, reply, &page->cancel);
     if(status != PM3_SUCCESS) return status;
 
     uint32_t millivolts;
     if(reply->length == sizeof(uint32_t)) {
         memcpy(&millivolts, reply->data.asBytes, sizeof(millivolts));
-    } else if(band->command == CMD_MEASURE_ANTENNA_TUNING_HF &&
-              reply->length == sizeof(uint16_t)) {
+    } else if(band->command == CMD_MEASURE_ANTENNA_TUNING_HF && reply->length == sizeof(uint16_t)) {
         uint16_t value;
         memcpy(&value, reply->data.asBytes, sizeof(value));
         millivolts = value;
@@ -167,8 +172,8 @@ static int32_t live_voltage_worker(void* context) {
     model = view_get_model(page->view);
     if(!field_off) {
         model->state = LiveVoltageStopFailed;
-    } else if(status != PM3_SUCCESS && status != PM3_EOPABORTED &&
-              model->state != LiveVoltageStopping) {
+    } else if(
+        status != PM3_SUCCESS && status != PM3_EOPABORTED && model->state != LiveVoltageStopping) {
         model->state = LiveVoltageReadFailed;
     } else {
         model->state = LiveVoltageIdle;
@@ -186,7 +191,12 @@ static uint16_t live_voltage_sample(const LiveVoltageModel* model, unsigned inde
 }
 
 static void live_voltage_draw_history(Canvas* canvas, const LiveVoltageModel* model) {
-    enum { Left = 28, Right = 124, Top = 28, Bottom = 51 };
+    enum {
+        Left = 28,
+        Right = 124,
+        Top = 28,
+        Bottom = 51
+    };
     uint32_t low = live_voltage_sample(model, 0);
     uint32_t high = low;
     for(unsigned i = 1; i < model->count; ++i) {
@@ -241,8 +251,12 @@ static void live_voltage_draw(Canvas* canvas, void* context) {
     } else if(model->count) {
         uint32_t cv = live_voltage_sample(model, model->count - 1);
         char value[16];
-        snprintf(value, sizeof(value), "%lu.%02lu V", (unsigned long)(cv / 100),
-                 (unsigned long)(cv % 100));
+        snprintf(
+            value,
+            sizeof(value),
+            "%lu.%02lu V",
+            (unsigned long)(cv / 100),
+            (unsigned long)(cv % 100));
         canvas_draw_str_aligned(canvas, 125, 23, AlignRight, AlignBottom, value);
         live_voltage_draw_history(canvas, model);
         if(model->state == LiveVoltageIdle) {
@@ -312,9 +326,9 @@ static bool live_voltage_input(InputEvent* event, void* context) {
         return true;
     }
 
-    const bool start = event->key == InputKeyOk &&
-                       (!page->worker ||
-                        furi_thread_get_state(page->worker) == FuriThreadStateStopped);
+    const bool start =
+        event->key == InputKeyOk &&
+        (!page->worker || furi_thread_get_state(page->worker) == FuriThreadStateStopped);
     const bool stop_only = model->state == LiveVoltageStopFailed;
     if(start) {
         model->state = stop_only ? LiveVoltageStopping : LiveVoltageRunning;

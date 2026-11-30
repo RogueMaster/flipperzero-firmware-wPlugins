@@ -17,12 +17,14 @@ static int status_test_send_and_wait(
 }
 
 static int status_test_quick_request(
-    uint16_t cmd, PacketResponseNG* resp, volatile bool* cancel_requested) {
+    uint16_t cmd,
+    PacketResponseNG* resp,
+    volatile bool* cancel_requested) {
     static const uint32_t timeouts_ms[] = {250, 500, 500};
     clearCommandBuffer();
     for(size_t i = 0; i < COUNT_OF(timeouts_ms); i++) {
-        int result = status_test_send_and_wait(
-            cmd, NULL, 0, resp, timeouts_ms[i], cancel_requested);
+        int result =
+            status_test_send_and_wait(cmd, NULL, 0, resp, timeouts_ms[i], cancel_requested);
         if(result != PM3_ETIMEOUT) return result;
     }
     return PM3_ETIMEOUT;
@@ -91,12 +93,9 @@ bool status_test_ping_fetch(uint32_t* rtt_ms) {
     return proxmark5_frame_echo(rtt_ms);
 }
 
-void status_test_chip_id_fetch(
-    volatile bool* cancel_requested,
-    char row[STATUS_PAGE_LINE_LEN]) {
+void status_test_chip_id_fetch(volatile bool* cancel_requested, char row[STATUS_PAGE_LINE_LEN]) {
     PacketResponseNG resp;
-    if(status_test_quick_request(CMD_MAIN_CHIP_UNIQUEID, &resp, cancel_requested) !=
-           PM3_SUCCESS ||
+    if(status_test_quick_request(CMD_MAIN_CHIP_UNIQUEID, &resp, cancel_requested) != PM3_SUCCESS ||
        resp.status != PM3_SUCCESS || resp.length == 0) {
         snprintf(row, STATUS_PAGE_LINE_LEN, "ChipID: N/A");
         return;
@@ -129,13 +128,22 @@ int status_test_format_battery(
 
     static const char* const charge_states[] = {"idle", "precharge", "charging", "full"};
     int temp = info->temp_c10 < 0 ? -info->temp_c10 : info->temp_c10;
-    snprintf(lines[0], STATUS_PAGE_LINE_LEN, "%u%%  %s", info->soc_pct,
-             info->charge_status < COUNT_OF(charge_states) ? charge_states[info->charge_status] :
-                                                           "unknown");
+    snprintf(
+        lines[0],
+        STATUS_PAGE_LINE_LEN,
+        "%u%%  %s",
+        info->soc_pct,
+        info->charge_status < COUNT_OF(charge_states) ? charge_states[info->charge_status] :
+                                                        "unknown");
     snprintf(lines[1], STATUS_PAGE_LINE_LEN, "Voltage: %u mV", info->voltage_mv);
     snprintf(lines[2], STATUS_PAGE_LINE_LEN, "Current: %+d mA", info->current_ma);
-    snprintf(lines[3], STATUS_PAGE_LINE_LEN, "Temp: %s%d.%d C",
-             info->temp_c10 < 0 ? "-" : "", temp / 10, temp % 10);
+    snprintf(
+        lines[3],
+        STATUS_PAGE_LINE_LEN,
+        "Temp: %s%d.%d C",
+        info->temp_c10 < 0 ? "-" : "",
+        temp / 10,
+        temp % 10);
     snprintf(lines[4], STATUS_PAGE_LINE_LEN, "Remain: %u mAh", info->remaining_mah);
     snprintf(lines[5], STATUS_PAGE_LINE_LEN, "Full: %u mAh", info->full_charge_mah);
     snprintf(lines[6], STATUS_PAGE_LINE_LEN, "Design: %u mAh", info->design_cap_mah);
@@ -180,8 +188,14 @@ int status_test_wifi_fetch(
             case BWM_WIFI_STATE_CONNECTED:
                 state = "Connected";
                 if(data[1] || data[2] || data[3] || data[4]) {
-                    snprintf(rows[1], STATUS_PAGE_LINE_LEN, "IP: %u.%u.%u.%u",
-                             data[1], data[2], data[3], data[4]);
+                    snprintf(
+                        rows[1],
+                        STATUS_PAGE_LINE_LEN,
+                        "IP: %u.%u.%u.%u",
+                        data[1],
+                        data[2],
+                        data[3],
+                        data[4]);
                 } else {
                     snprintf(rows[1], STATUS_PAGE_LINE_LEN, "IP unavailable");
                 }
@@ -210,8 +224,8 @@ void status_test_ble_fetch(
     int result = status_test_radio_request(
         CMD_PM5_BWM_BLE, BWM_BLE_ACTION_STATUS, &reply, 8000, cancel_requested);
     if(result != PM3_SUCCESS) {
-        snprintf(rows[0], STATUS_PAGE_LINE_LEN, "%s",
-                 result == PM3_EIO ? "Send failed" : "No reply");
+        snprintf(
+            rows[0], STATUS_PAGE_LINE_LEN, "%s", result == PM3_EIO ? "Send failed" : "No reply");
         return;
     }
     if(reply.status != PM3_SUCCESS || reply.length < sizeof(bwm_ble_status_t)) {
@@ -237,8 +251,8 @@ void status_test_ble_fetch(
     }
     snprintf(rows[0], STATUS_PAGE_LINE_LEN, "BLE: %s", state);
     if(status->name[0]) {
-        snprintf(rows[1], STATUS_PAGE_LINE_LEN, "Name: %.*s",
-                 (int)sizeof(status->name), status->name);
+        snprintf(
+            rows[1], STATUS_PAGE_LINE_LEN, "Name: %.*s", (int)sizeof(status->name), status->name);
     } else {
         snprintf(rows[1], STATUS_PAGE_LINE_LEN, "Name unavailable");
     }
@@ -251,8 +265,12 @@ void status_test_ble_fetch(
     }
     snprintf(rows[2], STATUS_PAGE_LINE_LEN, "Pairing: %s", pairing);
     if(status->bonded_count <= BWM_BLE_BONDED_MAX) {
-        snprintf(rows[3], STATUS_PAGE_LINE_LEN, "Bonded devices: %u%s", status->bonded_count,
-                 status->bonded_count == BWM_BLE_BONDED_MAX ? "+" : "");
+        snprintf(
+            rows[3],
+            STATUS_PAGE_LINE_LEN,
+            "Bonded devices: %u%s",
+            status->bonded_count,
+            status->bonded_count == BWM_BLE_BONDED_MAX ? "+" : "");
     } else {
         snprintf(rows[3], STATUS_PAGE_LINE_LEN, "Bonded devices: Unknown");
     }
@@ -277,7 +295,11 @@ int status_test_cep_fetch(
     memcpy(&status, resp.data.asBytes, sizeof(status));
     *battery = status.battery;
     snprintf(rows[0], STATUS_PAGE_LINE_LEN, "CEP active:   %s", status.cep_active ? "Y" : "N");
-    snprintf(rows[1], STATUS_PAGE_LINE_LEN, "FW:   %.*s",
-             (int)sizeof(status.fw_version), status.fw_version);
+    snprintf(
+        rows[1],
+        STATUS_PAGE_LINE_LEN,
+        "FW:   %.*s",
+        (int)sizeof(status.fw_version),
+        status.fw_version);
     return PM3_SUCCESS;
 }
