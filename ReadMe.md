@@ -4,7 +4,7 @@
 &nbsp;<a href='https://www.patreon.com/RogueMaster?filters[tag]=Latest%20Release' target='_blank'><img src='.github/assets/Patreon.png' alt='Latest PATREON Release' title='Latest PATREON Release'></a>
 &nbsp;<a href='https://github.com/RogueMaster/awesome-flipperzero-withModules' target='_blank'><img src='.github/assets/Resources.png' alt='More Research / Assets' title='More Research / Assets'></a></h1>
 
-# Install GitHub Version With [WEB INSTALLER](https://lab.flipper.net/?url=https%3A%2F%2Frogue-master.net%2F%3Ffile%3DRM1117-1555-26299030.tgz&channel=RM1117-1555-26299030&version=0.420.0&target=f7)
+# Install GitHub Version With [WEB INSTALLER](https://lab.flipper.net/?url=https%3A%2F%2Frogue-master.net%2F%3Ffile%3DRM1128-1643-8b29aaa1.tgz&channel=RM1128-1643-8b29aaa1&version=0.420.0&target=f7)
 
 ## Thank you so much to our RM Pro/SUPER Patreon supporters! Because of people like you, we are able to offer the best and most up-to-date Flipper Zero Firmware!
 
@@ -31,111 +31,6 @@ This software is for experimental purposes only and is not meant for any illegal
 
 - Last Synced/Checked OFW, changes in [commits](https://github.com/flipperdevices/flipperzero-firmware/commits/dev): `2026-11-28 07:54 EST`
 - Last Synced/Checked CFW, changes in [changelog](https://github.com/RogueMaster/flipperzero-firmware-wPlugins/blob/420/CHANGELOG.md): `2026-11-28 07:54 EST`
-- Updated: [Sub-GHz Scheduler v3.5 (By shalebridge)](https://github.com/shalebridge/flipper-subghz-scheduler)
-- Added: [Dolphin Dash v0.1 (By Rasul Kireev)](https://github.com/rasulkireev/dolphin-dash) - Three-lane bubble collection and reef dodging
-- CFW Settings: [Fix spoof remount lifetime and avoid persisting the real OTP name as a spoof (By lewisQ17)](https://github.com/lewisQ17/Momentum-Firmware/commit/3f932590d6cf877f3ce4a13bc05cb32ead290fd0)
-- GPIO: [Show all 13 non-debug pins in the Logic Monitor with a compact three-column layout (By lewisQ17)](https://github.com/lewisQ17/Momentum-Firmware/commit/e0f4d9b46e3fe784d6fce3308d0b2bc54b3ef084)
-- BadUSB MSC: [Reject out-of-image READ/WRITE ranges and cap the exposed medium to 32-bit file offsets (By lewisQ17)](https://github.com/lewisQ17/Momentum-Firmware/commit/e96bf19deed56e35b630ab272d2c4a30efaea18c)
-- GPIO SFP: [Compact reserved connector entries and bound connector-name copies (By lewisQ17)](https://github.com/lewisQ17/Momentum-Firmware/commit/fc64db47d71832728a037f18aaee2c5d4362e5ac)
-- Updated: [Reaction Time Stats v1.0: show the saved-result count beside the average (By luvrltop)](https://github.com/luvrltop/ReactionTime)
-- HID: [Add a Mouse Jiggler auto-stop timer and countdown for USB and Bluetooth (By FelixLgr)](https://github.com/RogueMaster/flipperzero-firmware-wPlugins/pull/1215)
-- Added: [Zero Buster v1.1 (By DonJulve)](https://github.com/DonJulve/Zero_Buster)
-- Sub-GHz: [Validate incoming Feron LED remote checksums and recalculate them before transmission (By Lechnio)](https://github.com/DarkFlippers/unleashed-firmware/pull/1219)
-- Fixed: [Gallagher EM4305 write bit offset (By Firat17aze)](https://github.com/DarkFlippers/unleashed-firmware/pull/1217)
-- Added: [GTA VI Cheats v0.2 (By RogueMaster)](https://github.com/RogueMaster/flipperzero-firmware-wPlugins/tree/420/applications/external/gta_vi_cheats)
-- Sub-GHz: [Open saved RAW captures in RAW Edit from the More menu (By Lechnio)](https://github.com/DarkFlippers/unleashed-firmware/pull/1221)
-- Sub-GHz: [Ignore unsupported bits in saved receiver filters (By Lechnio)](https://github.com/DarkFlippers/unleashed-firmware/pull/1220)
-- Added: [Optimal Blackjack v1.0, a basic strategy and card-counting trainer. (By Optimal Blackjack)](https://github.com/flipperdevices/flipper-application-catalog/pull/1411)
-- Added: [AVR UPDI v0.2 for programming AVR microcontrollers. (By gztproject)](https://github.com/flipperdevices/flipper-application-catalog/pull/1413)
-- Added: [SIM800 v1.0 and open saved contacts from the Archive Phone tab. (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/62ed7711ef072a9d0929225b74c68838fbb779e2)
-- Games: [Update Tetris to v1.7 with a ghost piece, hard drop, and lock delay. (By PurelyAndy)](https://github.com/xMasterX/all-the-plugins/pull/284)
-- Sub-GHz: [Fix the Enhanced Sub-GHz Chat MemManage crash on launch. (By mishamyte)](https://github.com/xMasterX/all-the-plugins/pull/285)
-- Bluetooth: [Fix PC Monitor display updates and initialize the status display on launch. (By xMasterX)](https://github.com/xMasterX/all-the-plugins/commit/cb339f82d2d0855313183920f0154d9fdb665e5a)
-- GPIO: [Rework nRF24 Channel Scanner with a 128-channel activity plot, adjustable dwell, and rate-limited redraws. (By xMasterX)](https://github.com/xMasterX/all-the-plugins/commit/cb339f82d2d0855313183920f0154d9fdb665e5a)
-- Updated: [Internet Bridge v0.5.1 (By mete888)](https://github.com/mete888/flipper_usb_to_wifi)
-- Added: [ServoMotor v1.0 (By alcdaniel)](https://github.com/alcdaniel/flipper-servo-tester-hw)
-- Added: [UART Logger v1.0 (By 2p4g0)](https://github.com/2p4g0/flipper-uart-logger)
-- Sub-GHz: [Update Enhanced Sub-GHz Chat to v1.6 and fix NFC key sharing with the firmware NFC API. (By xMasterX)](https://github.com/xMasterX/all-the-plugins/commit/64182ebf87e21232a98e53c90ffd7a5de2d52c2e)
-- [Sub-GHz Chat reliability fixes & Weather Station RAW fixes (By RogueMaster)](https://github.com/RogueMaster/flipperzero-firmware-wPlugins/commit/75db628d56ee3ab6968a3db3e06ed3d032d52a72)
-- Sub-GHz: [Two more frequencies in the default list - 317.0 and 336.1 MHz (By xMasterX)](https://github.com/xMasterX/all-the-plugins/commit/64182ebf87e21232a98e53c90ffd7a5de2d52c2e)
-- Updated: [Ghost Tracker v1.1 (By Zinetick)](https://github.com/Zinetick/ghost_tracker) - RF and proximity instruments [Add FM reception and calibrate EMF. (By Zinetick)](https://github.com/flipperdevices/flipper-application-catalog/pull/1416)
-- Updated: [Quadrastic v1.1 (By ivanbarsukov)](https://github.com/ivanbarsukov/flipperzero-quadrastic) [Guard Quadrastic against GUI layout changes. (By xMasterX)](https://github.com/xMasterX/all-the-plugins/commit/981826ad5e4c94e210b16712f3bba92e7e0e7ecd)
-- Added: [Lanternfall v1.0, a lantern-lit procedural island RPG (By Dusk Engineering)](https://github.com/DuskEngServices/lanternfall-flipper)
-- Added: [FZReader v1.0 for EPUB books (By leptopt1los)](https://github.com/Leptopt1los/fzreader)
-- ESP Flasher: [Comes with Marauder v1.21.0 (By justcallmekoko)](https://github.com/justcallmekoko/ESP32Marauder/releases/tag/v1.21.0)
-- Updated: [Marauder GUI v1.3 (By mel4mi & AzureSky)](https://github.com/mel4mi/Marauder-GUI-Flipper)
-- Furi: [Harden heap block size checks. (By jeje77131)](https://github.com/DarkFlippers/unleashed-firmware/pull/1243)
-- OFW: [Preserve BLE key storage callbacks across radio restarts. (By yorha59)](https://github.com/flipperdevices/flipperzero-firmware/pull/4515)
-- Updated: [AVR UPDI v0.2 documents supported chips and programming behavior (By gztproject)](https://github.com/gztproject/avr-updi) [AVR UPDI catalog submission (By gztproject)](https://github.com/flipperdevices/flipper-application-catalog/pull/1413)
-- Updated: [eReader v1.2.0 moves its default books folder into app data and adds a setup guide (By Daniel Baker)](https://github.com/daniebker/flipper_ereader)
-- Added: [RF Studio v0.1 (By Maurice Rogers)](https://github.com/cruzer45/rf-studio) - Build and operate virtual Sub-GHz remotes
-- OFW: [Reject missing BadUSB mouse arguments (By theobarrague)](https://github.com/flipperdevices/flipperzero-firmware/pull/4521)
-- Sub-GHz: [New KeeLoq manufacturer - FAAC FIX, with `KL: FAAC FIX` in Add Manually and custom button support (thanks Anat01y)](https://github.com/DarkFlippers/unleashed-firmware/commit/e62d78cd70712a75e81fd1100740ec2b0f09a9b9)
-- Sub-GHz: [Fix `Edit button` in Signal Settings not saving the new button to the file for static protocols (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/a922b3d46da30b0a2297a05b2d6f92cd99d1eda5)
-- JS: [Fix `subghz.isExternal()` reporting internal radio when an external CC1101 is connected (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/a922b3d46da30b0a2297a05b2d6f92cd99d1eda5)
-- GUI: [Fix TextInput writing past its buffer when drawing the cursor and mishandling 256+ character strings (By jeje77131)](https://github.com/DarkFlippers/unleashed-firmware/commit/7a06653e3a838093de687c19177349875ecef4d9)
-- Sub-GHz: [Serialize receive history between the worker and GUI, and keep the open signal from being dropped when `Delete old signals` is on (By jeje77131)](https://github.com/DarkFlippers/unleashed-firmware/commit/5f6fb7caff88394fc2cf76a638616eae5b8b370c)
-- Sub-GHz: [Fix renaming a saved file with a 64+ character name dropping its `.sub` extension (By jeje77131)](https://github.com/DarkFlippers/unleashed-firmware/commit/edc5e57dda9bb8348be66954057d220ed582d5ab)
-- Furi: [`realloc()` copies only the old block when growing, and `calloc()` checks for overflow (By jeje77131)](https://github.com/DarkFlippers/unleashed-firmware/commit/3414ad8975ede7ecbdf0dfa493d0727384860df7)
-- Sub-GHz: [Keep open captures stable during receiver history updates (By RogueMaster)](https://github.com/RogueMaster/flipperzero-firmware-wPlugins/commit/cab80b1038ce4320569283e09604c851f340e1db)
-- Added: [Z5Flip v1.0 (By Tobirg)](https://github.com/Tobirg/z5flip) - Controller Maintenance Tool `Req: IronLogic Z-5R`
-- Updated: [Amiibo Emulator v1.3 adds manual playlists (By Soap-n-Cartridge)](https://github.com/Soap-n-Cartridge/flipper_amiibo)
-- Updated: [BadUSB MSC v0.1 (By ZombieDolphin)](https://github.com/ZombieDolphin/BadUSB_MSC)
-- Sub-GHz: [Label half-rate KeeLoq captures in history and signal details (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/6f9d96f6ac035cdfb7c4b38b411c3e03693d974d)
-- Updated: [VaultFlipper v0.1 clarifies setup and shows prior PIN attempts (By Sven Würth / its-sven)](https://github.com/its-sven/vaultflipper)
-- Added: [Moon Lander v1.0 with optional Video Game Module tilt controls (By FToThe3rdPower)](https://github.com/FToThe3rdPower/flipperMoonLander)
-- BadUSB: [Hardened keyboard layout validation (By ANTONiO-eagle)](https://github.com/DarkFlippers/unleashed-firmware/pull/1224)
-- Updated: [AC Detector v1.1 improves IR capture detection and adds AC protocols (By xMasterX)](https://github.com/xMasterX/all-the-plugins)
-- Updated: [Barcode App v2.1 (By Kingal1337 & AzureSky)](https://github.com/Kingal1337/flipper-barcode-generator)
-- Added: [TommyBox Capture v1.0 (By mitchsurp)](https://github.com/mitchsurp/Tonies-Capture-Flipper)
-- Removed: Desktop: [Hold Right in the up-menu for brightness, volume and vibro controls (By xMasterX; RM adaptation by RogueMaster)](https://github.com/DarkFlippers/unleashed-firmware/commit/f587620ec563e84219ddf80aca157ee83f3a259a)
-- Updated: [Tesla Mod v2.17.0b7 (By hypery11)](https://github.com/hypery11/flipper-tesla-fsd)
-- Added: [POCSAG TX v0.1 (By renaudgweb)](https://github.com/renaudgweb/Pocsag_TX)
-- Added: [AirRounds v0.2 (By pavelzaitsau)](https://github.com/pavelzaitsau/airrounds) - Passive Wi-Fi diagnostics `Req: ESP32-S2 WiFi DevBoard with AirRounds Firmware`
-- Updated: [POCSAG Pager v2.0 adds a Send plugin, receive history improvements and saved settings (By xMasterX & Shmuma)](https://github.com/xMasterX/flipper-pager)
-- Updated: [Sub-GHz RAW Edit v2.0 (By Lechnio)](https://github.com/Lechnio/SubGHz-RAW-Edit)
-- Sub-GHz: [Add Manually: `Alutech AT4L` (`Alutech AT-4N` protocol with `0x1Dxxxxxx` serial prefix) & Alutech AT-4N CounterMode 1 & 2 now transmit full smart clone packs - Mode 1 uses a 3-press cycle (`0x0000` x4, `0x0001` x4, then `0xFFFE` x4 + `0xFFFF` x4 in one press for MCSW-3.3M); Mode 2 sends `0x0000..0x0005` (14 frames) in a single press while preserving the file counter (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/34c2cf2d0b6917357c6304de295db2ac1f433203)
-- Updated: [SIM800 v1.0 - Fix SIM800C wake/baud/profile-store timeouts and persist audio settings; add embedded Cyrillic `.fal` viewer for SMS, history, and USSD with UCS2 decoding, cached chunked inbox, multipart SMS read/delete/history, delete confirmation, and incoming SMS alerts (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/ebd1838e12aa83d88df848cd515b009a95c3882b)
-- Updated: [MTools v1.2 (By MTools Tec)](https://github.com/mtoolstec/flipper-mtools)
-- Updated: [UHF Expansion v1.9 (By mtoolstec)](https://github.com/mtoolstec/fz-uhf-expansion)
-- Updated: [GS1 Parser v0.3 (By kdiller713)](https://github.com/kdiller713/public-FlipperApps/tree/main/gs1_rfid_parser) `Req: U107 or YRM100`
-- Updated: [NFC Sniffer v0.3 (By kdiller713)](https://github.com/kdiller713/public-FlipperApps/tree/main/nfc_sniffer)
-- Added: [Tile Scanner v0.2 (By kdiller713)](https://github.com/kdiller713/public-FlipperApps/tree/main/tile_scanner) `Req: ESP32`
-- Updated: [A/C Master v0.3 improves small-font readability and menu spacing (By Enlighten Tech)](https://github.com/gbhobbytech/flipper-ac-multi-remote)
-- Updated: [Badge Wallet v1.0 fixes long filenames and unsupported listeners, marks badge lists above 128 entries, and cleans up the active scene on close (By lewisQ17)](https://github.com/lewisQ17/Momentum-Firmware)
-- Updated: [GPIO Frequency Counter v1.0 keeps the input callback responsive when its queue is full (By lewisQ17)](https://github.com/lewisQ17/Momentum-Firmware)
-- Updated: [IR Remote Maker v1.0 rejects incomplete loads, preserves edited commands, reports save-close errors, and cleans up the active scene on close (By lewisQ17)](https://github.com/lewisQ17/Momentum-Firmware)
-- Updated: [NFC Compare v1.0 returns from results to the file chooser and cleans up the active scene on close (By lewisQ17)](https://github.com/lewisQ17/Momentum-Firmware)
-- Storage CLI: [Exit write and chunked-read commands when the host closes the session (By oliveiraantoniocc)](https://github.com/flipperdevices/flipperzero-firmware/pull/4529)
-- GPIO: [USB-UART Bridge buffers UART bursts with a 2 KB buffer (By oliveiraantoniocc)](https://github.com/flipperdevices/flipperzero-firmware/pull/4528) and [starts the TX thread with a read (By oliveiraantoniocc)](https://github.com/flipperdevices/flipperzero-firmware/pull/4530)
-- Storage: [Bound CLI/RPC open and MD5 waits on busy files using internal timeout helpers (By oliveiraantoniocc)](https://github.com/flipperdevices/flipperzero-firmware/pull/4526)
-- Sub-GHz: [Reduce KeeLoq/KeeloqHR false positives with sync-gap bounds and bit-period validation (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/e924f7e45633dc9c1984f13a085ce2dd0183339d)
-- Updated: [Weather Station v2.2 (By Skorpionm)-OFW](https://github.com/flipperdevices/flipperzero-good-faps) [Read RAW (By Lechnio)](https://github.com/flipperdevices/flipperzero-good-faps/pull/314) [Ignore unknown LaCrosse TX packet types (By shubaly)](https://github.com/flipperdevices/flipperzero-good-faps/pull/315) [RAW decode notifications (By xMasterX)](https://github.com/xMasterX/all-the-plugins/commit/56b08cb8f99c910164d31846f8cbec9e205dbe5c) [RM RAW fixes (By RogueMaster)](https://github.com/RogueMaster/flipperzero-firmware-wPlugins/commit/75db628d56ee3ab6968a3db3e06ed3d032d52a72)
-- NFC: [Updated low-level NFC handling for Texkom protocol support, apply some tim16 bus fixes in texkom to avoid crashes due to busy bus (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/1ad182170dfe07948994ec8299aef5eb199668de)
-- Updated: [BadUSB MSC v0.1 adds configurable storage names, FAT16 host-label compatibility, lower memory use, and script/USB cleanup fixes (By ZombieDolphin)](https://github.com/ZombieDolphin/BadUSB_MSC) [UL app integration (By xMasterX)](https://github.com/xMasterX/all-the-plugins/commit/581c45ff79d9)
-- Updated: [BarCode ScannerE v0.5 disables expansion during scanner use (By polarikus)](https://github.com/polarikus/flipper-zero_bc_scanner_emulator) [UL app integration (By xMasterX)](https://github.com/xMasterX/all-the-plugins/commit/581c45ff79d9)
-- Updated: [CAN Commander v2.3.1 (By MatthewKuKanich)](https://github.com/MatthewKuKanich/CAN_Commander) `Req: CAN Commander Board`
-- Updated: [LEGO Dimensions Toy Pad v0.5 (By SegerEnd)](https://github.com/SegerEnd/Flipper-Zero-LD-Toypad-Emulator)
-- Updated: [NFC Maker v2.1 (by WillyJL)](https://github.com/RogueMaster/flipperzero-firmware-wPlugins/commit/343cb39d08f60b75b537e1a31100707935cf6e9d)
-- Updated: [Programmer Calculator v0.9.2 (By armixz)](https://github.com/armixz/Flipper-Zero-Programmer-Calculator)
-- Updated: [Pwnpal v3.0.1 refreshes the displayed app and expected companion firmware revisions (By mrq1911)](https://github.com/mrq1911/pwnpal)
-- Updated: [TagTinker v2.1 exits from the main menu with Back and accepts Right on the final startup warning (By i12bp8)](https://github.com/i12bp8/TagTinker) [UL navigation fixes (By xMasterX)](https://github.com/xMasterX/all-the-plugins/commit/cc4edae5a3d5)
-- Updated: [Tesla Mod v2.17.0b7 restores the ESP32 dashboard generator and stack checker to RM's companion build directory (By hypery11; RM path adaptation by RogueMaster)](https://github.com/hypery11/flipper-tesla-fsd)
-- Added: [Guess The Number v1.2 (By Prevo128)](https://github.com/xMasterX/all-the-plugins/commit/7ad9eb834bde) - Player and computer guessing modes, saved statistics, and high scores
-- Updated: [ESP32CAM Marauder v0.7.6 (By 0xchocolate & eried)](https://github.com/eried/flipperzero-mayhem) `Req: ESP32-CAM (Mayhem)` - stop the script worker before the final stopscan on console exit and correct Sniff command mappings
-- Added: [CEPAS Reader v1.0 (By smolbun)](https://github.com/smolbun/flipper-cepas)
-- Updated: [TommyBox Capture v1.0 (By mitchsurp)](https://github.com/mitchsurp/Tonies-Capture-Flipper)
-- OFW: [BLE HID service only claims GATT writes to its own attributes (By SokolskyNikita)](https://github.com/flipperdevices/flipperzero-firmware/commit/be4fb60ebd1a37e6c7217093f7038694196e1723)
-- Updated: [Codex Meter v1.4 keeps the configured backlight brightness and restores automatic management on exit (By kamylwnb)](https://github.com/kamylwnb/codex-monitor)
-- Updated: [Morse Flipper v0.3.0 includes the author changelog and removes obsolete RF sources after the radio plugin migration (By yo3gnd)](https://github.com/yo3gnd/morse-flipper)
-- Updated: [NFC Seader v4.2 includes the author changelog and removes unused ASN.1 skeleton source copies (By bettse)](https://github.com/bettse/seader)
-- Updated: [NFC Stock Manager v0.1.7 removes an obsolete host test after its source layout migration (By Endika)](https://github.com/Endika/flipper-nfc-stock) [UL source cleanup (By xMasterX)](https://github.com/xMasterX/all-the-plugins/commit/581c45ff79d9c086e1b46c012b213fad00535e71)
-- Updated: [Seos compatible v1.4 adds reader inspection, shares ISO-DEP card framing, and consolidates Seos AIDs and BLE UUIDs (By haw8411 & bettse)](https://github.com/bettse/seos_compatible)
-- Updated: [UART Logger v1.0 wraps the save-dialog path before the filename and includes the author changelog (By 2p4g0)](https://github.com/2p4g0/flipper-uart-logger) [UL integration (By xMasterX)](https://github.com/xMasterX/all-the-plugins/commit/cc4edae5a3d5) [Save UART logs in app data. (By 2p4g0)](https://github.com/flipperdevices/flipper-application-catalog/pull/1415)
-- Added: [IR & Wii Mouse v1.0 maps IR remotes to BLE mouse and keyboard actions with an optional webcam pointer (By TheMajorFuego)](https://github.com/TheMajorFuego/FlipperApps)
-- UL: [Refresh SIM800 and Sub-GHz documentation, including Euro5 identification and signal-edit guidance (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/4c55ea75d09b37e646d24486addeadb7e076319f)
-- Updated: [GTA VI Companion v2.1 (By RogueMaster)](https://github.com/RogueMaster/GTA_VI_Companion)
-- Added: [TPMS Editor v4.5.3 (By teiksef)](https://github.com/teiksef/TPMS-Editor-TxF)
 - Sub-GHz: [Security+ 1.0 & 2.0: decode LiftMaster multi-protocol remotes (1.0 shortened start pulses; 2.0 ~1 ms lead-in burst with ~4.5 ms half-gaps) and fix Security+ 1.0 low-counter / odd-step emulation (By matzi667)](https://github.com/DarkFlippers/unleashed-firmware/issues/1247)
 - Updated: [Metroflip v2.1-beta.1 (By luu176)](https://github.com/luu176/Metroflip)
 - Added: [Archanoid Chess v1.0 (By Prevo128)](https://github.com/Prevo128/archanoid-chess)
@@ -144,6 +39,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [FlipTok Live v1.2 (By kamylwnb)](https://github.com/kamylwnb/FlipTok_Live_Chat)
 - Added: [FlipperLog v1.0 (By KostaD02)](https://github.com/KostaD02/FlipperLog)
 - Added: [WildBoar Lab v0.7 (By WildBoar-Lab)](https://github.com/WildBoar-Lab/WildBoar-Lab)
+- Updated: [GTA VI Companion v2.2 (By RogueMaster)](https://github.com/RogueMaster/GTA_VI_Companion)
 
 <a name="release"></a>
 
@@ -767,7 +663,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [GPS v1.5 (By ezod)](https://github.com/ezod/flipperzero-gps) `Req: NMEA 0183` | `GPIO/GPS` |
 | [Gree AC v1.0 (By xMasterX)](https://github.com/xMasterX/flipper_ac) | `Infrared` |
 | [GS1 Parser v0.3 (By kdiller713)](https://github.com/kdiller713/public-FlipperApps/tree/main/gs1_rfid_parser) `Req: U107 or YRM100` | `GPIO` |
-| [GTA VI Companion v2.1 (By RogueMaster)](https://github.com/RogueMaster/GTA_VI_Companion) | `NFC` |
+| [GTA VI Companion v2.2 (By RogueMaster)](https://github.com/RogueMaster/GTA_VI_Companion) | `NFC` |
 | [Guido Music Score Reader v0.1 (By fgreil)](https://github.com/fgreil/mitzi-guido) | `Media` |
 | [Guitar Chords v1.0 (By KingBoa / NoodleNugget-com)](https://github.com/NoodleNugget-com/flipper-guitar-chords) | `Media` |
 | [H1030L Writer v1.3 (By Zacvr)](https://github.com/Zacvr/h10301_writer) | `RFID` |
@@ -1249,7 +1145,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [ZeroMesh v3.1 (By SAMS0N1TE)](https://github.com/SAMS0N1TE/ZeroMesh) - Meshtastic messaging client `Req: Meshtastic` | `GPIO` |
 | [Zoom Remote v1.0 (By Manoah Ruiz Rodriguez)](https://github.com/Mableton/zoom_remote) | `Tools` |
 
-# Install GitHub Version With [WEB INSTALLER](https://lab.flipper.net/?url=https%3A%2F%2Frogue-master.net%2F%3Ffile%3DRM1117-1555-26299030.tgz&channel=RM1117-1555-26299030&version=0.420.0&target=f7)
+# Install GitHub Version With [WEB INSTALLER](https://lab.flipper.net/?url=https%3A%2F%2Frogue-master.net%2F%3Ffile%3DRM1128-1643-8b29aaa1.tgz&channel=RM1128-1643-8b29aaa1&version=0.420.0&target=f7)
 
 - Have a new app? Submit GitHub link to me on Discord for a special reward (if I add it to RM Firmware).
 
