@@ -86,7 +86,7 @@ int main(void) {
     assert(boar_gpio_wait(&probe) == 200);
     for(size_t i = 0; i < 100; ++i) {
         tick += 200;
-        assert(boar_gpio_poll(&probe) && !acquired && !configured);
+        assert(!boar_gpio_poll(&probe) && !acquired && !configured);
     }
     boar_gpio_toggle(&probe);
     assert(boar_gpio_wait(&probe) == FuriWaitForever);

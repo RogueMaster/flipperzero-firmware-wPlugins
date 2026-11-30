@@ -27,7 +27,8 @@ static inline LabTabAction boar_tabs_action(LabTab tab, bool focused, const Inpu
     const InputKey key = event->key;
     if(key == InputKeyBack) return focused ? TabExit : TabFocusBar;
     if(key == InputKeyLeft || key == InputKeyRight) {
-        const bool navigation = event->type == InputTypeLong ||
+        const bool tuning = !focused && (tab == TabRf || tab == TabScan);
+        const bool navigation = (event->type == InputTypeLong && !tuning) ||
                                 (event->type == InputTypeShort && (focused || tab == TabCalc));
         if(navigation) return key == InputKeyLeft ? TabPrevious : TabNext;
         if(focused || tab == TabCalc) return TabIgnore;

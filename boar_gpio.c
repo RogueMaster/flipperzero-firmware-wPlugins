@@ -46,14 +46,18 @@ bool boar_gpio_poll(BoarGpio* probe) {
     FuriHalAdcHandle* adc = furi_hal_adc_acquire();
     furi_hal_gpio_init(pin->pin, GpioModeAnalog, GpioPullNo, GpioSpeedLow);
     furi_hal_adc_configure(adc);
-    probe->raw = furi_hal_adc_read(adc, pin->channel);
-    probe->millivolts = (unsigned)(furi_hal_adc_convert_to_voltage(adc, probe->raw) + 0.5f);
+    const uint16_t raw = furi_hal_adc_read(adc, pin->channel);
+    const unsigned millivolts = (unsigned)(furi_hal_adc_convert_to_voltage(adc, raw) + 0.5f);
     furi_hal_adc_release(adc);
+    const bool changed = !probe->sampled || millivolts != probe->millivolts ||
+                         (raw == 4095) != (probe->raw == 4095);
+    probe->raw = raw;
+    probe->millivolts = millivolts;
     if(!probe->sampled || probe->millivolts < probe->minimum) probe->minimum = probe->millivolts;
     if(!probe->sampled || probe->millivolts > probe->maximum) probe->maximum = probe->millivolts;
     probe->sampled = true;
     probe->last_sample = furi_get_tick();
-    return true;
+    return changed;
 }
 
 void boar_gpio_draw(Canvas* canvas, const BoarGpio* probe) {
@@ -79,8 +83,10 @@ void boar_gpio_draw(Canvas* canvas, const BoarGpio* probe) {
             canvas_draw_str(canvas, 3, 32, text);
         }
         canvas_set_font(canvas, FontSecondary);
-        snprintf(text, sizeof(text), "Min %u  Max %u mV", probe->minimum, probe->maximum);
+        snprintf(text, sizeof(text), "Min %u", probe->minimum);
         canvas_draw_str(canvas, 3, 41, text);
+        snprintf(text, sizeof(text), "Max %u mV", probe->maximum);
+        canvas_draw_str_aligned(canvas, 125, 41, AlignRight, AlignBottom, text);
     } else {
         canvas_draw_str(canvas, 3, 32, "0-2.048 V DC only");
         canvas_draw_str(canvas, 3, 41, "Connect common GND");
