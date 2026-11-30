@@ -44,6 +44,12 @@
   .r6 { grid-template-columns: repeat(6, 1fr); }
   .r5 { grid-template-columns: repeat(5, 1fr); }
   #typebar { display: flex; gap: 6px; padding: 8px; }
+  #kbdwrap { flex: 1; position: relative; display: flex; min-width: 0; }
+  /* the field holds invisible padding characters, so a placeholder never shows; use a label instead */
+  #kbdlabel { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--muted);
+    font-size: 15px; pointer-events: none; white-space: nowrap; }
+  #kbd:focus + #kbdlabel { display: none; }
+  #kbdwrap #kbd { min-width: 0; width: 100%; }
   #kbd { flex: 1; font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 8px; border: 1px solid #333843;
     background: var(--panel); color: var(--text); }
   #kbd:focus { outline: 2px solid var(--key-active); }
@@ -251,7 +257,7 @@
   <button data-key="81">↓</button>
   <button data-key="79">→</button>
   <button data-key="76">Del</button>
-  <button id="moreBtn">⋯</button>
+  <button id="moreBtn">More</button>
 </div>
 
 <div id="more">
@@ -294,7 +300,7 @@
 </div>
 
 <div id="typebar">
-  <input id="kbd" type="text" placeholder="Tap here to type on the PC" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="enter">
+  <div id="kbdwrap"><input id="kbd" type="text" aria-label="Open On Screen keyboard" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="enter"><span id="kbdlabel">Open On Screen keyboard</span></div>
   <button data-key="42" style="padding: 0 14px">⌫</button>
   <button data-key="40" style="padding: 0 14px">⏎</button>
 </div>
