@@ -37,8 +37,8 @@
 3594	Key Lento Campsite Tree	Key Lento: base of a tree near a campsite at meteorite pin #13.	Check the campsite tree on the eastern Key Lento islet. Map reference: about 500 m southeast of Key Lento Sign.\nCounty: Mariana.
 3595	Capri Under Dock	Capri shoreline: dive or search below dock at meteorite pin #19.	Potential matching community report describes a small dock beside a hut and a pointing green figure; compare lead ID 4290 before treating these as separate fragments.\nAlternate location: Capri 6 (dock).\nAlternate location: Capri 6 — Beneath dock.
 3596	Capri Dead Tree	Capri: near dead tree at meteorite pin #21.	Alternate location: Capri 7 (dead tree).
-3643	Burg Industries - Safe	Submerged facility west of Mile Zero Air Station, south of Riquezas Keys.	Read the station logs and check painted runes; reported safe code 80085. The exact facility is disputed. Collect the fragment inside; the giant seabed meteorite is not a confirmed pickup.\nThe newer map explicitly labels the 80085 safe as Underwater Facility 1; confirm the location label at the site.
-3644	Burg Industries - Eastern Kitchen	Yellow offshore platform east of Key Lento, near Little Hardin Island.	Enter through underside hatch; search the laboratory kitchen. Reported separate fragment; verify pickup before checking.
+3643	BURG Facility 1 - Safe	Submerged facility west of Mile Zero Air Station, south of Riquezas Keys.	Dive beneath the yellow platform and enter hatch. Read terminal email for safe code 80085. Collect the fragment inside; exterior fragment is separate.
+3644	BURG Facility 2 - Interior	East of Little Hardin Island, Leonard County.	Dive from the yellow platform, enter hatch and search the laboratory interior.
 3651	Capri - Trench 1	Capri, submerged trench. Bring scuba gear.	Search the first reported trench pickup; use Focus and look for the glow.\nmaps the trench as one approximate search area, not three individual pickup positions.
 3652	Capri - Trench 2	Capri, same submerged trench.	Continue along the trench for a second reported fragment, distinct from the first.\nThe trench search map is under ID 3651; it does not identify individual positions for the three reported fragments.
 3653	Capri - Trench Shelf	Capri, submerged trench.	Look beneath the underwater ledge for a third fragment.\nAlternate location: Capri 11 (trench shelf).\nThe trench search map is under ID 3651; it does not identify individual positions for the three reported fragments.\nAlternate location: Capri 11 — Under trench shelf.
@@ -49,3 +49,19 @@
 3736	Featherstone - Shoreline Boulder	Featherstone Islands, waterline.	mapped search area: inspect large boulder and adjoining crevice. Distinct search area from channel summit and Meerwunder mast; verify pickup.\nCounty: Lummox.\nrecommends checking the crevice adjoining the shoreline boulder.
 3771	Capri - Fallen Trunk	Capri; Capri route 7.	Look beneath the fallen trunk; distinct map listing from the dead-tree stop. Reported pickup.\nAlternate location: Capri 8 (fallen trunk).
 3772	Watson Bay - Wetman Bay Carcass	Approx. 200 m NW of Wetman Bay on map.	Search near the carcass. Separate mapped stop from Goose Key and the Key Lento inlet; verify in game.
+5296	BURG Facility 1 - Exterior	West of Mile Zero Air Station, beneath the underwater lab.	Dive from the yellow platform; collect the fragment under the structure before entering the hatch. Separate from the safe pickup.
+5297	BURG Facility 3 - Counter	West of Wild Hog Point, Kelly County.	Dive below yellow platform with scuba gear. Enter hatch; look beside figurines on counter.
+5298	BURG Facility 4 - Table	North of Mile Zero Air Station, Mariana County.	Enter the submerged lab beneath the yellow platform. Search the interior table.
+5299	BURG Facility 5 - Counter	Offshore east of Key Lento, near Kenton’s shop.	Dive from yellow platform with scuba gear. Fragment beside the computer.
+5315	Crude Islands - Selfie Circle	East of Crude Islands, Kelly County.	Dive 170 m west of Port Gellhorn Coast Guard helipad.
+5316	Crude Islands - Hovercraft	Crude Islands, Kelly County.	Water about 60 m north of Hovercraft Crash.
+5317	Crude Islands - Offshore	West of Crude Islands.	Dive approximately 330 m north of Hovercraft Crash.
+5318	Gloriana Key - Kraken	Southeast of Gloriana Key.	Dive beside the tentacles surrounding the wreck.
+5319	Key Lento - Fishing Vessel	South of Key Lento.	Dive beneath the fishing wreck, east of Mile Zero.
+5320	Key Lento - Freighter	East of Key Lento.	Search the cargo hull southeast of the helicopter wreck.
+5321	Key Lento - Submarine	Southeast of Key Lento.	Dive beneath the submarine.
+5322	Shoeless Keys - Yacht	Southeast of Shoeless Keys.	Scuba dive at the yacht wreck.
+5323	Shoeless Keys - Sailing Ship	Southeast of Shoeless Keys.	Scuba dive at the sailing wreck.
+5324	Corsair Key - Aircraft Tail	South of Corsair Key.	Search the submerged tail section.
+5325	Key Lento - Underwater Hotel	Southwest of Key Lento.	Dive west of Plunge Masters Deep Sea Chalet.
+5326	Bobcat Key - Dive Site	About 1 km west of Bobcat Key.	Search the seabed near the treasure wreck.

@@ -32,7 +32,7 @@ The home screen has 16 icons across two pages. Icons appear in this order, from 
 | **Standout Vehicles** | 299 vehicle entries across nine categories, plus an alphabetical All Standout Vehicles checklist. Includes pickup locations, special liveries and mission rewards. |
 | **Garages** | 16 garage entries with location, capacity, acquisition cost, or unlock requirements where known. |
 | **Houses / Cribs** | Five story safehouses with locations, chapter access, and facilities. |
-| **Dispatch** | Region-based browsing of 970 indexed pickups and activities, with progress tracking and a next-unchecked shortcut. |
+| **Dispatch** | Region-based browsing of 981 indexed pickups and activities, with progress tracking and a next-unchecked shortcut. |
 | **Mock Loaders** | Gallery of the enabled image sets. The app ships 30 GTA VI and 15 Dungeons & Dolphins images. |
 | **Mock Loader Settings** | Enable or disable each image set in the gallery, startup rotation and NFC module transitions. |
 | **Quick Guide** | 18 practical topics covering app controls, NFC maps, cheat use, live progress, missable rewards, free car registration, randomized safe codes and gameplay completion requirements. |
@@ -90,7 +90,7 @@ Collection and Dispatch checkmarks are saved in **`/ext/apps_data/gta_vi_cheats/
 
 ### Region-aware Dispatch
 
-Dispatch groups **970 location stops** into **Vice City**, **Leonida Keys**, **Grassrivers**, **Port Gellhorn**, **Ambrosia**, **Mount Kalaga**, **Other areas**, and **All regions**.
+Dispatch groups **981 location stops** into **Vice City**, **Leonida Keys**, **Grassrivers**, **Port Gellhorn**, **Ambrosia**, **Mount Kalaga**, **Other areas**, and **All regions**.
 
 Choose a region to open its first unchecked stop. Press **OK** to toggle its checkmark, **Left (Next)** to advance to the next unchecked stop, **Right (Emulate)** to open its location reference, or **Back** to choose another region. Checkmarks are shared with the corresponding collection or vehicle entry.
 
@@ -98,7 +98,7 @@ Choose a region to open its first unchecked stop. Press **OK** to toggle its che
 
 ## Glitches
 
-Open the Glitches icon on the first home page. The menu contains 15 entries, including the warehouse walkthrough and wardrobe glitches. All entries are loaded from the glitch catalog.
+Open the Glitches icon on the first home page. The menu contains 17 entries, including the warehouse walkthrough and wardrobe glitches. All entries are loaded from the glitch catalog.
 
 ### Infinite Money Glitch
 
@@ -126,6 +126,9 @@ The one-time free registration tutorial remains in **Quick Guide**; the exploit 
 - **Max Focus glitch:** Repeat Market Range Beginner at Rodgers Ranch, fully quitting the result screen before starting again; check the Focus stat of each character. [PowerPyx stat guide](https://www.powerpyx.com/gta-6-how-to-increase-character-stats-health-cardio-focus/) corroborates the basic method; [ViceVaulted](https://www.vicevaulted.com/d/gta6-focus-shooting-range-quit-farm) reports the creator's estimate of 5% per exit. This is stat training, not the Unlimited Focus cheat.
 
 - **Police Truck Registration Glitch:** Register a trailer-towing sheriff or undercover Bison 1800 at Pay n Spray; search near Tola Bay or Forest Mill Rd. Not established. [Guide](https://gta6wiki.eu/guides/gta-6-keep-police-car/).
+
+- **Easy Relationship Boost:** Share drinks and repeat the positive interaction, alternating characters to raise the actual relationship rating. [Guide](https://www.reddit.com/r/gtaglitches/comments/1y6zzrr/gta_6_easy_relationship_boost/).
+- **Partner Magazine Refill Glitch:** Give a weapon to your partner and retrieve it to refill the loaded magazine, not reserve ammunition. [Guide](https://www.reddit.com/r/gtaglitches/comments/1y4y7gj/gta_6_infiniteish_ammo_glitch/).
 
 ### Wardrobe glitches
 
@@ -265,29 +268,28 @@ Named variant map references include GTA6GPS and alternate GTA6 Maps pins. Share
 
 ## Endings
 
-**Major story spoilers.** Under **Collections → Endings**, browse **13 finale routes and epilogue variations**, including **ten reported outcomes or scene variations** and **three speculative variants that have not been demonstrated reliably**. Each entry explains the relevant chapter, choices, preparation, and reported result. The final three entries are marked with `?` in their names so they cannot be mistaken for confirmed unlocks.
+**Major story spoilers.** Collections → Endings tracks 14 finale routes and scene variations, including one bridge variation whose exact trigger is still unknown. Keep a manual save before Meet Abe in Chapter 5; Postpone leaves time to prepare. Relationship, both Criminal Profiles, Family Savings and the Méndez choice affect the finale. After the credits, free roam resumes before the final missions.
 
-**Track endings seen:** Press **Right** on an ending to mark it **Seen** or uncheck it; press **OK** to open its requirements and use **Check / Undo**. The completed count and checkmarks are saved to the regular Collections progress files on the SD card. This tracker does not change the game or its save data.
+Press **Right** to toggle an ending's checkmark or **OK** to view requirements and use Check / Undo.
 
-Before the finale, make a **manual save**. Guides identify four major influences: Jason and Lucia's relationship, each character's Criminal Profile, money deposited in **BuckMe Family Savings**, and the choices in **Protective Custody** and **The End of the Road**. Sources disagree on exact thresholds for some branches. The commonly cited best-outcome requirements are a **Hot Together** relationship, relatively clean profiles, **$2,000,000 in Family Savings**, and **Swim for It** at the bridge.
-
-| Ending / variant | Reported way to see it |
+| Ending | Preparation and choice |
 | --- | --- |
-| **The Swamp** | Wait for **Take Deal** at the officer's standoff in *Protective Custody*, then accept it. |
-| **The Sacrifice** | Weak relationship; shoot Mendez, then choose **Stay Down** at the tower. |
-| **Defend Jason** | Weak relationship; shoot Mendez, then choose **Defend Jason** at the tower. |
-| **No Surrender** | Shoot the officer; at the bridge select **No Surrender**. |
-| **No Surrender + Two Years Later** | Same bridge choice, with $2,000,000 in Family Savings; reported family epilogue. |
-| **Armed Swim for It** | Violent Criminal Profile; choose **Swim for It** and let **Exit** expire. |
-| **Armed Swim + Two Years Later** | Armed Swim route with full savings; a different post-credit family scene is reported. |
-| **Swim for It - Empty Handed (Prison)** | Reach the bridge with **Hot Together**, clean profiles and less than $2,000,000 saved; choose **Swim for It** and press **Exit**. |
-| **Happily Ever After** | Hot Together, both Professional, $2,000,000 Family Savings; choose **Swim for It** and press **Exit**. |
-| **Jason Escapes with Rocco** | Break up at the opening talk in Protective Custody; both Professional, at least $500,000 saved; accept Take Deal. |
-| **The Swamp + Savings (?)** | *Speculative:* Take Deal with full Family Savings; an additional ending scene is unverified. |
-| **The Sacrifice + Savings (?)** | *Speculative:* Stay Down on the weak-relationship shoot route with full savings; not reliably documented. |
-| **Defend Jason + Savings (?)** | *Speculative:* Defend Jason on the weak-relationship shoot route with full savings; not reliably documented. |
+| **The Swamp** | Together; Take Deal. |
+| **The Sacrifice** | Break up; Hardened; below $2M; Take Deal → Stay Down. |
+| **Defend Jason** | Break up; below $2M; Take Deal → Defend Jason. |
+| **No Surrender** | Together; below $2M; shoot Méndez → No Surrender. |
+| **No Surrender + 2 Years** | Together; $2M; shoot Méndez → No Surrender. |
+| **Swim for It - Armed** | Together; Psycho/Irredeemable; below $2M; shoot → Swim for It. |
+| **Armed Swim + 2 Years** | Same armed route, with $2M saved. |
+| **Swim for It - Unarmed** | Hot Together; Professional/Hardened; below $2M; shoot → Swim for It → Exit. |
+| **Happily Ever After** | Hot Together; both Professional; $2M; shoot → Swim for It → Exit. |
+| **Jason Escapes with Rocco** | Break up; both Professional; $500K–$1M; Take Deal. |
+| **Sacrifice + Savings** | Break up; both Psycho; $2M; Take Deal → Stay Down. |
+| **Defend Jason + Savings** | Break up; both Psycho; $2M; Take Deal → Defend Jason. |
+| **Separated - Both Survive** | Break up; both Professional; $2M; shoot Méndez. |
+| **No Surrender - Breakthrough (?)** | Below $2M; try No Surrender; precise scene trigger unknown. |
 
-The **13 tracked entries** include epilogue variations and three unverified legacy predictions. Current GTABase coverage identifies eight principal endings, including the separately tracked Rocco branch. Only the two fatal bridge routes have separately documented savings epilogues; the three predicted savings variants remain unverified. Newer guides also report **Jason Escapes with Rocco**: break up at the start of Protective Custody, keep both profiles Professional, save at least $500,000, then accept Take Deal. Lucia surrenders, Jason escapes, and their later lives are shown separately. This route now has its own progress ID; the swamp route retains its original ID. Existing IDs are included as separate checklist entries and search leads. Save before entering Abe’s office; Postpone leaves time for preparation. After the credits, free roam reportedly resumes before the finale. Keep a separate manual save.
+[Ending walkthrough](https://www.powerpyx.com/gta-6-all-endings-guide/) · [Additional variations](https://beebom.com/gta-6-endings/) · [Ending outcomes](https://www.pcgamer.com/games/grand-theft-auto/gta-6-endings/).
 
 ## Collections and exploration
 
@@ -305,13 +307,13 @@ Select **Collections** to browse categories and individual sets. Each entry prov
 | **Magazines, Books & Comics** | **27 reading entries**, including *Law & Litigation in Leonida*. That Hamlet copy has a location and an not established contribution to the game's 27-title counter. |
 | **Book Swaps** | **7 Little Library locations**. The eighth marker in one community directory is a second listing of Killer Prom in Key Lento, not an established eighth library. |
 | **Meditations** | **18 character-specific completions** across **10 places**, with separate Jason and Lucia entries when applicable. |
-| **Cocaine Flamingos** | **103 reported pickups and search leads**, grouped by geographic area with landmarks, access clues, and available map references. |
+| **Cocaine Flamingos** | **118 pickups and search leads**, grouped by geographic area with landmarks, access clues, and available map references. |
 | **Unique Playlists** | **2 playlists** and **5 related poster locations**. |
 | **Discovered Styles** | **84 entries**: 13 Jason magazine styles, 15 Lucia magazine styles, 22 tattoo checklist records (including paired designs and an unidentified marker), and 34 luxury watches. Alternate watch locations are under Location Search Leads. |
 | **Optional Missions** | **58 mission and side-activity entries**, with character, earliest reported chapter, missability, and reward clues. Distinct from the Secret Missions home-menu guide. |
 | **Messages in Bottles** | **6 numbered shoreline pickups** around Key Lento and the Shoeless Keys. These have their own checklist and do not count toward publications or Book Swaps. |
 | **Missing Persons investigation** | **5 checkable investigation stages**: Starlet Motel poster and warehouse, three missing-tourist reports, and the optional warehouse/mine finale. The guide has **three victims, not five**. |
-| **Meteorite Chunks** | **83 reported locations** across Keys, Coast & Islands and Mainland & Caves, with terrain, access, and nearby-landmark clues. |
+| **Meteorite Chunks** | **109 locations and search leads** across Keys, Coast & Islands and Mainland & Caves, with terrain, access, and nearby-landmark clues. |
 | **Stunt Jumps** | **130 launch points** grouped by county, with reported launch directions and stunt goals. |
 | **Under the Bridge** | **202 bridge crossings**, with individual spans and nearby landmarks. |
 | **Knife Flights** | **40 aircraft gaps**. |
@@ -319,7 +321,7 @@ Select **Collections** to browse categories and individual sets. Each entry prov
 | **Location Search Leads** | **259 checkable leads** for map pins that may match an existing pickup or still need their unlock name or counter credit verified. Includes legacy lab leads, vehicle sightings, unmatched street art and lab markers, reported luxury-watch sites, six hunting-region references, optional roadside encounters and provisional flamingo map markers. Search leads include seven new provisional GPS markers (five style/watch, one flamingo, one underwater safe); these do not establish unique collectible credit. Search leads are not additional official collectible identities. |
 | **Easter Eggs** | 25 reported optional discoveries and secret-route references, separate from Secret Missions completion. |
 | **Vice City Portal Route** | 14 mapped steps: radio tower, 12 substations and Reactor 2. |
-| **Endings** | **13 finale outcomes and proposed variations**: ten reported outcomes or epilogues and three speculative savings-based variants, each with story choices, suggested prerequisites, and confidence notes. |
+| **Endings** | **14 finale routes and scene variations**, with requirements, choices and outcomes. |
 
 **Peewees Chicken Challenge:** Find Mr Enigma’s sponsored Snapmatic post, scan the west faces in Vice-Dale and Mariana and the north faces in Leonard and Lummox. After all four scans, use the Chicken Challenge messages to solve BELVILLE, then visit the restaurant in Belville and select Collect Prize with the manager. Both characters receive the cap and shirt; wearing the set reportedly grants free Peewees meals. See the [billboard walkthrough](https://gta-walkthrough.com/gta-6-peewees-billboards/).
 
@@ -351,7 +353,7 @@ Select **Collections** to browse categories and individual sets. Each entry prov
 
 **Additional watch locations:** The [November 25 watch roundup](https://www.vicecityhustle.com/guides/gta-6-luxury-watches) includes alternate Ashore and Argonaut locations. The named Ambassador Sprunk is listed at Lake Tallaloko; the Belpoint yacht safe and Capri residences are in Luxury Watches. Not established alternate pickups are under Location Search Leads.
 
-**Cocaine flamingos:** The app includes 103 checklist records and 48 provisional search leads. These 151 records are not 151 unique pickups. Six GPS markers are included as provisional Buckskin, Lummox, Ambrosia and Mariana search leads. The 50-entry [GTADB guide](https://gtadb.net/articles/gta-6-cocaine-flamingos-locations/) maps to 50 existing records, including three separately reported figures at Meerwunder. [PowerPyx](https://www.powerpyx.com/gta-6-all-cocaine-flamingo-locations/) documents eight of these; [Push Square](https://www.pushsquare.com/guides/gta-6-cocaine-flamingo-locations) lists five Key Lento stops, with overlap still unresolved at Rusty Anchor. Shared map pins, likely aliases and multi-figure sites are distinguished in the notes. The [GTA6 GPS directory](https://gta6gps.com/map/game/flamingos) includes an identification/tutorial pin, not a collectible. [GTA Town](https://gtatown.com/collectibles/cocaine-flamingos) and [GTABase](https://www.gtabase.com/gta-6/map/?feature=cocaine-flamingos) offer additional partial coverage. In-game total: 125; 100 required for 100% completion; reported cheat unlock at 50. Destroy the black-and-white-beaked figures, not yellow-beaked decorations. Focus (both sticks) can highlight nearby targets; verify each counter increase in Progress > Collections > Exploration. Collecting the contents is optional. A [video advertised as all 125 locations](https://www.youtube.com/watch?v=tzCkxqF9tI0) is available, but its full route and individual credit remain unverified. See [MeriStation](https://as.com/meristation/guia_pagina/todos-los-flamencos-con-cocaina-en-gta-6-ubicaciones-y-mapa-interactivo-para-encontrarlos-f202611-n/) for Focus guidance and the MapGenie filter. The GTA Town map lists 54 markers; some markers cover multiple figures. Marker count is not a unique-pickup count. Not all 125 individual pickup locations have been established.
+**Cocaine flamingos:** The app includes 118 checklist records and 48 additional search leads. These 166 entries are not necessarily distinct pickups. Six GPS markers are included as provisional Buckskin, Lummox, Ambrosia and Mariana search leads. The 50-entry [GTADB guide](https://gtadb.net/articles/gta-6-cocaine-flamingos-locations/) maps to 50 existing records, including three separately reported figures at Meerwunder. [PowerPyx](https://www.powerpyx.com/gta-6-all-cocaine-flamingo-locations/) documents eight of these; [Push Square](https://www.pushsquare.com/guides/gta-6-cocaine-flamingo-locations) lists five Key Lento stops, with overlap still unresolved at Rusty Anchor. Shared map pins, likely aliases and multi-figure sites are distinguished in the notes. The [GTA6 GPS directory](https://gta6gps.com/map/game/flamingos) includes an identification/tutorial pin, not a collectible. [GTA Town](https://gtatown.com/collectibles/cocaine-flamingos) and [GTABase](https://www.gtabase.com/gta-6/map/?feature=cocaine-flamingos) offer additional partial coverage. In-game total: 125; 100 required for 100% completion; reported cheat unlock at 50. Destroy the black-and-white-beaked figures, not yellow-beaked decorations. Focus (both sticks) can highlight nearby targets; verify each counter increase in Progress > Collections > Exploration. Collecting the contents is optional. A [video advertised as all 125 locations](https://www.youtube.com/watch?v=tzCkxqF9tI0) is available, but its full route and individual credit remain unverified. See [MeriStation](https://as.com/meristation/guia_pagina/todos-los-flamencos-con-cocaina-en-gta-6-ubicaciones-y-mapa-interactivo-para-encontrarlos-f202611-n/) for Focus guidance and the MapGenie filter. The GTA Town map lists 54 markers; some markers cover multiple figures. Marker count is not a unique-pickup count. Not all 125 individual pickup locations have been established.
 
 **Watch and offshore exploration:** The [watch walkthrough](https://www.gtahowto.com/gta6/all-luxury-watch-locations-in-gta-6) and [meteorite directory](https://www.wikigtavi.com/map/meteorites) provide additional pickup and dive-site references. Not established sites are listed under Location Search Leads.
 
@@ -494,13 +496,11 @@ Story Mode guides report no purchasable houses or passive-income businesses; gar
 
 ## PS5 and Xbox Cheats
 
-Choose **PS5 Cheats** or **Xbox Cheats** to browse **61 reported effects** grouped by type. The catalog includes **21 main-catalog D-pad inputs per platform (reported or converted)** (including Videotape and Dark Mirror), unlock notes, warnings, and **28 screenshot-derived sequences marked unverified**. Twenty-four screenshot sequences appear in the separate **Unverified codes** list, while four correspond to main-catalog effects. Xbox labels translated from PS5 screenshots are not independently captured Xbox codes.
+Choose **PS5 Cheats** or **Xbox Cheats** to browse all **61 cheats with D-pad sequences**, grouped by type. Finish the main story and the individual unlock challenge; check **Progress > Cheats**. In free roam open the phone with D-pad Up, hold L1 + R1 (PS5) or LB + RB (Xbox), and enter the sequence. Save before using cheats: saving and trophies or achievements are disabled during the session.
 
-Guides describe entering cheats from the game's phone in free roam: **D-pad Up**, then **L1 + R1** on PS5 or **LB + RB** on Xbox, followed by the sequence. See the in-game **Progress > Cheats** area for availability and unlock information where applicable. Guides warn that using cheats may affect saving and trophies or achievements. **Save before enabling cheats.**
+The app displays inputs; it does not send controller commands. The 22 remaining screenshot-based legacy sequences are listed separately under Unverified codes. Matching older inputs have been removed in favor of the D-pad sequences.
 
-The app displays codes and instructions; it does not send controller inputs. Screenshot-only inputs and the single-source **Pinhole** entry are expressly marked as reports rather than confirmed sequences.
-
-Additional cheat references: [GTADB](https://gtadb.net/gta-6/cheats/) and [GTA Addict](https://gtaaddict.com/gta-6/cheats/).
+Cheat references: [GamesRadar+](https://www.gamesradar.com/games/grand-theft-auto/gta-6-cheats/), [GTA Addict](https://gtaaddict.com/gta-6/cheats/), [GTADB](https://gtadb.net/gta-6/cheats/).
 
 ## Mock Loaders
 
@@ -540,3 +540,5 @@ Collection totals describe the app’s checklist entries. Alternate locations ma
 - [Extended source directory](more_sources.md) — additional maps, walkthroughs and guide references.
 - [Changelog](changelog.md) — release history.
 - [Catalog maintenance notes](extra.md) — internal reconciliation and source discrepancies.
+
+**Additional collection walkthroughs:** [Vice City Narcos](https://www.powerpyx.com/gta-6-vice-city-narcos-collectible-card-set-locations/), [Vice City Manatees](https://www.powerpyx.com/gta-6-vice-city-manatees-collectible-card-set-locations/), [Jack of Hearts Dancers](https://www.powerpyx.com/gta-6-jack-of-hearts-dancers-collectible-card-set-locations/), [Snapmatic animals](https://www.powerpyx.com/gta-6-all-unique-snapmatic-animal-locations-legendary-animals/) and [Randy’s Wish List](https://alcasthq.com/gta-6-randys-wish-list/).

@@ -2,6 +2,54 @@
 
 This document records internal source comparisons, unresolved identity matches, progress-ID decisions and historical research notes. These are not verified gameplay claims.
 
+## November 30 — Collection and capacity reconciliation
+
+- The 125-flamingo route and 116-marker checklist overlap existing entries. New named search areas are not a proof of 118 independently verified destruction slots. Existing generic leads may overlap; do not change existing IDs until matching screenshots and marker coordinates establish identity. The Cash Flow shelter and flea-market tarp were not merged.
+- The 139-fragment checklist and 135/144-marker map directories differ. New wreck and inland search areas are separated from existing BURG facility records; shared guide links are not individual GPS pins. No fixed global meteorite total is asserted.
+- Hunting deck additions: https://www.powerpyx.com/gta-6-all-brets-target-decks-locations-brets-hunts and https://www.keengamer.com/articles/guides/gta-6-hunting-guide-all-61-hunting-animals-and-locations/ . Added encounter and retrieval advice; deck payouts and requirements preserved.
+- Card references: https://gtadb.net/articles/gta-6-los-santos-pounders-trading-card-locations/ ; https://gtadb.net/articles/gta-6-ed-comics-universe-trading-card-locations/ ; https://gtadb.net/articles/gta-6-los-santos-panic-trading-card-locations/ . Existing alternate identities/locations retained.
+- Capacity check found four obsolete Dispatch references to watch IDs 2423, 2424, 2529 and 2531 that were moved to Location Search Leads. Removed the stale Dispatch targets only; the active search leads, progress IDs and links remain intact.
+- Catalog capacity: 149 TSV files, 10,565 rows, 2,056,865 bytes on SD. Largest file 89,018 bytes (262,144-byte limit); largest record 2,792 bytes including newline (4,096-byte limit); largest file by rows is Dispatch with 981 (4,096-row limit). Collection index uses 4 bytes per row plus a sentinel, and the largest ordinary collection currently needs 1,040 bytes. The 1,024-byte progress bitmap permits IDs 1–8191; highest allocated active ID 5336, leaving 2,855 sequential IDs without reusing historical gaps. No RAM buffer or save-format increase. Host tests of actual gta_catalog_io.c covered all rows, indexed reads, Dispatch streaming, new link lookups, rejection at file/row/record limits, failed allocation, and an added 500-row fixture. Full firmware compilation, FAP packaging and device heap profiling remain separate release checks.
+- Research sources and new ID assignments:
+
+- 5300: Oceanarium - Railing — https://leonidaguide.com/guides/gta-6-cocaine-flamingo-locations
+- 5301: Oceanarium - Rear of Box — https://leonidaguide.com/guides/gta-6-cocaine-flamingo-locations
+- 5302: Oceanarium - Mangroves — https://leonidaguide.com/guides/gta-6-cocaine-flamingo-locations
+- 5303: Downtown - Marina Park — https://leonidaguide.com/guides/gta-6-cocaine-flamingo-locations
+- 5304: Galina Ballet Opera House — https://leonidaguide.com/guides/gta-6-cocaine-flamingo-locations
+- 5305: The Atoll - Garden — https://leonidaguide.com/guides/gta-6-cocaine-flamingo-locations
+- 5306: Little Cuba - Workshop — https://leonidaguide.com/guides/gta-6-cocaine-flamingo-locations
+- 5307: Bayside - Chess Game — https://www.wikigtavi.com/map/cocaine-flamingos
+- 5308: Vice Decor - Nola Roof — https://www.wikigtavi.com/map/cocaine-flamingos
+- 5309: Balsero - River Edge — https://www.wikigtavi.com/map/cocaine-flamingos
+- 5310: Zotico’s Bar — https://www.wikigtavi.com/map/cocaine-flamingos
+- 5311: South Kelly - Restrooms — https://game-checklists.com/gta6/cocaine-flamingos-checklist/
+- 5312: Vinewood Beach - Basketball Hoop — https://game-checklists.com/gta6/cocaine-flamingos-checklist/
+- 5313: Vinewood Beach - Waterfront — https://game-checklists.com/gta6/cocaine-flamingos-checklist/
+- 5314: Little Hardin - South End — https://game-checklists.com/gta6/cocaine-flamingos-checklist/
+- 5315: Crude Islands - Selfie Circle — https://game-checklists.com/gta6/meteorites-checklist/
+- 5316: Crude Islands - Hovercraft — https://game-checklists.com/gta6/meteorites-checklist/
+- 5317: Crude Islands - Offshore — https://game-checklists.com/gta6/meteorites-checklist/
+- 5318: Gloriana Key - Kraken — https://game-checklists.com/gta6/meteorites-checklist/
+- 5319: Key Lento - Fishing Vessel — https://game-checklists.com/gta6/meteorites-checklist/
+- 5320: Key Lento - Freighter — https://game-checklists.com/gta6/meteorites-checklist/
+- 5321: Key Lento - Submarine — https://game-checklists.com/gta6/meteorites-checklist/
+- 5322: Shoeless Keys - Yacht — https://game-checklists.com/gta6/meteorites-checklist/
+- 5323: Shoeless Keys - Sailing Ship — https://game-checklists.com/gta6/meteorites-checklist/
+- 5324: Corsair Key - Aircraft Tail — https://game-checklists.com/gta6/meteorites-checklist/
+- 5325: Key Lento - Underwater Hotel — https://game-checklists.com/gta6/meteorites-checklist/
+- 5326: Bobcat Key - Dive Site — https://game-checklists.com/gta6/meteorites-checklist/
+- 5327: Little Hardin - Southeast of Lighthouse — https://game-checklists.com/gta6/meteorites-checklist/
+- 5328: Little Hardin - Northwest of Lighthouse — https://game-checklists.com/gta6/meteorites-checklist/
+- 5329: Little Hardin - Tree — https://game-checklists.com/gta6/meteorites-checklist/
+- 5330: Richard Barebone - Water — https://game-checklists.com/gta6/meteorites-checklist/
+- 5331: Millport - Water — https://game-checklists.com/gta6/meteorites-checklist/
+- 5332: Grayson - Bridge — https://game-checklists.com/gta6/meteorites-checklist/
+- 5333: Bonanza - Bridge — https://game-checklists.com/gta6/meteorites-checklist/
+- 5334: Moreau - Cliff Rock — https://game-checklists.com/gta6/meteorites-checklist/
+- 5335: Mount Kalaga - Waterfall — https://game-checklists.com/gta6/meteorites-checklist/
+- 5336: Emerald Springs - Yellow Cable — https://game-checklists.com/gta6/meteorites-checklist/
+
 ## Standout performance and card reconciliation — November 27, 2026
 
 Sources: [GTA Town road comparison](https://gtatown.com/garage/best-cars/standout-car), [GTA Town off-road comparison](https://gtatown.com/garage/best-off-road-standout-vehicles), [FindLeonida card directory](https://findleonida.com/en/collectibles/trading-cards/).
@@ -2243,3 +2291,19 @@ Publisher attribution retained for reconciliation; gameplay catalogs use concise
 - Secret 35 — Haymarket Clown: Dexerto / GTA6GPS
 - Secret 37 — Four Horsemen: Leonida Players / Critical Hits
 - Secret 38 — Cherry Popper T-Shirt: Leonida Players
+
+
+## 2.2 research reconciliation — November 29, 2026
+- Endings: https://www.powerpyx.com/gta-6-all-endings-guide/ documents the Take Deal rooftop routes, the lower-savings Rocco escape, and the $2M broken-up Professional shoot route. https://beebom.com/gta-6-endings/ disagrees on several rooftop choices and gives a bridge breakthrough variant; exact trigger for that variant is unresolved. Its role-swapped Lucia-in-prison outcome explicitly lacks footage and is not added. https://www.gta6heists.com/missions/gta-6-endings counts breakup cutscenes and a gag differently. 14 is the app's count of tracked routes/scene variants, not a Rockstar-confirmed total. The two rooftop savings variants replace earlier predictions using their existing IDs. ID 1609 (speculative swamp savings) is retired, not recycled; old save bit and link are preserved but excluded from active progress. New IDs 5294 and 5295 are unique. Guides disagree on custody in Stay Down variants and the exact requirements for some branches; the app uses the better-specified setups rather than asserting necessity.
+- Cheat codes: https://www.gamesradar.com/games/grand-theft-auto/gta-6-cheats/ and https://gtaaddict.com/gta-6/cheats/ now list the complete set. All 40 gaps filled; both platform fields use identical D-pad directions. All 21 prior main inputs preserved. Alternate inputs from earlier research remain in version history; All Explosive Weapons ends Left in the main lists (one source gives Right); Videotape ends Down (one source gives Right, colliding with Cataclysm). The $250K unlock and weather requirements have differed across sources. No retail testing performed. Six matching screenshot-based inputs removed: Infinite Ammo, Raise Wanted Level, Spawn Sanchez, Change Weather, Spawn Tank and Nitrous Oxide. The last two are matched by effect to Hauners Rhino Tank and Unlimited Nitrous. The remaining 22 legacy inputs are not established GTA VI codes. Get a Caddy remains because Brimstone Golfer is a different model; generic boat/helicopter codes and combined health/armor/cash effects also lack exact matches. References: https://www.gamesradar.com/games/grand-theft-auto/gta-6-cheats/ and https://gtaaddict.com/gta-6/cheats/.
+- Relationship boost: https://www.reddit.com/r/gtaglitches/comments/1y6zzrr/gta_6_easy_relationship_boost/ — comments corroborate the need to switch characters; positive icons without switching may not raise the rating.
+- Magazine refill: https://www.reddit.com/r/gtaglitches/comments/1y4y7gj/gta_6_infiniteish_ammo_glitch/ — original poster corrected the scope to loaded magazine only and excluded weapons that cannot be transferred. No claim of infinite reserve ammo.
+- Community index: https://www.reddit.com/r/gtaglitches/comments/1y4gvl1/gta_6_working_glitches_thread/. Existing max-bag duplication guide carried forward unchanged and assigned to 2.2.
+
+
+## 2.2 collection reconciliation — November 30, 2026
+- Card progress order and new access details: https://www.powerpyx.com/gta-6-vice-city-narcos-collectible-card-set-locations/ ; https://www.powerpyx.com/gta-6-vice-city-manatees-collectible-card-set-locations/ ; https://www.powerpyx.com/gta-6-jack-of-hearts-dancers-collectible-card-set-locations/ . App IDs and row order are unchanged. Reggie Pierce prioritizes the Rockridge skybridge; the earlier Port Gellhorn drive-in roof remains an alternate. Tusi/Junior Taufua labels refer to matching pickups; the game identity has not been independently checked. Royal Bay Marina, 247 and Maleek Rivers safe combinations are walkthrough values, not guaranteed universal PINs. Cross-check: https://game-checklists.com/gta6/card-sets-checklist/ .
+- Snapmatic hunting: https://www.powerpyx.com/gta-6-all-unique-snapmatic-animal-locations-legendary-animals/ . Dry-weather condition and specific Bret clues, search details and delivery instructions added; the guide recommends different weapons from earlier listings in some cases, so the in-game recommended weapon takes precedence. The guide distinguishes nine Snapmatic targets from Karkinos and Gang Panther. It describes all decks as a prerequisite but also says clues arrive alongside decks; precise unlock timing is not resolved.
+- Randy alternate pickups: https://alcasthq.com/gta-6-randys-wish-list/ . Poolside vehicles rotate; no fixed spawn guarantee.
+- Pending map crosswalks: https://leonidaguide.com/guides/gta-6-cocaine-flamingo-locations (125 route stops), https://game-checklists.com/gta6/meteorites-checklist/ (139 entries), https://www.gtabase.com/gta-6/map/?feature=meteorite (144 markers). Counts differ and existing coordinates and paired markers need identity-level reconciliation before new slots can be allocated.
+- BURG meteorites: IDs 5296–5299 correspond to facility 1 exterior and facilities 3, 4 and 5 interiors, respectively. The existing 3643 and 3644 IDs remain the facility 1 safe and facility 2 interior. Facility discovery IDs are separate from pickup IDs. References: https://game-checklists.com/gta6/meteorites-checklist/ and https://leonidaplayers.com/guides/gta-6-underwater-research-facilities-all-5-locations-meteorite-safe-code-80085 . No new slots for unresolved general wrecks or vague map pins.

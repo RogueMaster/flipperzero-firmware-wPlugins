@@ -1,5 +1,19 @@
 # GTA VI Companion changelog
 
+## v2.2 — Endings, Complete Cheat Inputs and Glitches
+- Expanded the Stash Bag Cash Duplication Glitch with rapid pickup, one-brick max-value copying, ordered retrieval and repeatable vehicle loading.
+- Added the separated Professional ending and alternate bridge scene, documented rooftop savings variants, corrected finale choices and retired the speculative swamp savings entry; 14 ending routes and scene variations are tracked.
+- Added 40 missing D-pad sequences for PS5 and Xbox, completing the 61-cheat catalog; refined unlock requirements and retained conflicting-input notes.
+- Removed six redundant legacy controller combinations with matching D-pad cheats; retained 22 distinct legacy entries separately and updated menu counts.
+- Added Easy Relationship Boost and Partner Magazine Refill Glitch.
+- Updated the Quick Guide cheat warning and retained existing collection progress and NFC map functionality.
+- Added card progress-menu positions, rooftop and locked-room access instructions, safe combinations and corrected pickup directions for Narcos, Manatees and Jack of Hearts.
+- Refined Snapmatic animal spawn conditions, hunting routes and delivery instructions, and added alternate Randy wishlist pickup locations.
+- Added four separate BURG meteorite pickups and clarified the two existing facility fragments.
+- Added additional flamingo search locations, meteorite dive sites and inland landmarks; refined card pickup locations and hunting instructions.
+- Streamlined selected collection instructions and removed redundant wording while preserving progress and map links.
+- Removed four obsolete watch references from Dispatch.
+
 ## v2.1 — Expanded Collections, Glitches and Gameplay References
 - Added a dedicated Glitches menu and monochrome icon, with the Infinite Money Glitch warehouse walkthrough and NFC map shortcut; all glitch entries load from one catalog.
 - Added Stash Bag Cash Duplication, First-Person Camera, Illegal Operation Raid Reset, Store Robbery Cooldown Reset, Xbox Series X Frame Rate, Phone Wall Clip, Prologue Chase Shortcut, Nude Bottoms and Nude Top guides; expanded cash duplication recovery instructions and glitch compatibility notes.
@@ -18,7 +32,6 @@
 - Added the Police Truck Registration Glitch and refined hidden weapon and flamingo pickup directions.
 - Expanded Optional Missions with the five pre-release errands, Clock Out, Impounded Vehicle, Get Your Wheels, It’s a Date! and Bad Driver!; added race rental and reward details, refined hidden weapon directions and expanded the marked-bills duplication method.
 - Expanded Optional Missions with Find the Lost Drugs, Hit Avery Pawn, Hit Kingpin Bowling and Dre’Quan’s Gift; refined the Tallaloko bell chamber and spy-wreck meteorite directions and stash bag duplication method.
-- Expanded the Stash Bag Cash Duplication Glitch with rapid pickup, one-brick max-value copying, ordered retrieval and repeatable vehicle loading.
 
 ## v2.0.2 — Wildlife, Reading and Style Guides
 - Added visual identification and behavior clues for all 61 hunting animals and 60 birds in the Quick Guide.
