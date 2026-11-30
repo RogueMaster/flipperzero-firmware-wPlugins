@@ -1,0 +1,20 @@
+# The manifest submitted to flipperdevices/flipper-application-catalog, kept
+# here so the paths sit next to the files they name. The catalogue reads the
+# name, id, category, version and author from application.fam, so they are not
+# repeated. commit_sha is the commit being submitted; fill it in when the pull
+# request is opened.
+sourcecode:
+  type: git
+  location:
+    origin: https://github.com/ccady/Celebrity.git
+    commit_sha: 0000
+
+short_description: "Describe a celebrity and your team guesses, then pass the Flipper on when the clock runs out."
+description: "@.catalog/APPSTORE.md"
+changelog: "@.catalog/CHANGELOG.md"
+screenshots:
+  - .catalog/screenshots/1.png
+  - .catalog/screenshots/2.png
+  - .catalog/screenshots/3.png
+  - .catalog/screenshots/4.png
+  - .catalog/screenshots/5.png

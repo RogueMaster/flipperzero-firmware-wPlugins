@@ -2,24 +2,24 @@
 
 Captured from the running app with `flipshot` at 512×256, two colours on
 orange. This is the size and format the Flipper Application Catalogue expects;
-`ss0.png` is the picture it shows first.
+`1.png` is the picture it shows first.
 
 ## A turn in progress
 
-![A turn in progress](ss0.png)
+![A turn in progress](1.png)
 
 ## Paused, with the scores
 
-![Paused](ss1.png)
+![Paused](2.png)
 
 ## Time's up, hand over to the next team
 
-![Time's up](ss2.png)
+![Time's up](3.png)
 
 ## The winner and the final scores
 
-![Winner](ss3.png)
+![Winner](4.png)
 
 ## How to play
 
-![How to play](ss4.png)
+![How to play](5.png)

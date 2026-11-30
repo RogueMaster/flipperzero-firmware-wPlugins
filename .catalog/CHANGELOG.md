@@ -2,8 +2,8 @@
 
 v1.5:
 Add the copyright and licence notice to About and to the release notes, and put
-the licence identifier in the source files. Add a screenshot gallery under
-screenshots/.
+the licence identifier in the source files. Add a gallery of the catalogue
+captures.
 
 v1.4:
 The game-over screen names the winner, or says it is a tie, and OK plays again

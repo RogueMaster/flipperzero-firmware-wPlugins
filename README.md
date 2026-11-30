@@ -153,8 +153,8 @@ accents included.
 | `text_wrap.h` | Word wrapping, shared with the previewer |
 | `assets/` | Bundled with the `.fap`: UI strings, button glyphs and the app icon |
 | `data/` | The people database, installed to the card — a compressed copy ships in `assets/` |
-| `docs/` | The screenshots this README shows, plus the catalogue description and changelog |
-| `screenshots/` | Device captures for the Flipper app catalogue |
+| `docs/` | The 2× pictures this README shows |
+| `.catalog/` | Catalogue-only files: description, changelog, screenshots and the manifest |
 | `deploy.sh` | Build and install over USB |
 | `tools/` | Maintainer scripts: `pack_database.py`, `preview/` |
 
@@ -184,13 +184,13 @@ writes the screen on its own, with no grid or caption, to `--out-dir`;
 `#rrggbb`).
 
 The pictures at the top of this file, and the catalogue screenshots in
-`screenshots/`, are not drawn by this tool: they are captured from the running
-app. With [flipshot](https://github.com/ManeFunction/flipshot) installed
+`.catalog/screenshots/`, are not drawn by this tool: they are captured from the
+running app. With [flipshot](https://github.com/ManeFunction/flipshot) installed
 (`pipx install flipshot`) and the app showing the screen you want:
 
 ```
-flipshot -p -s 4 -o screenshots/ss0.png    # 512×256 on orange
-flipshot -p -s 2 -o docs/screens/game.png  # 256×128, the README size
+flipshot -p -s 4 -o .catalog/screenshots/1.png   # 512×256 on orange
+flipshot -p -s 2 -o docs/screens/game.png        # 256×128, the README size
 ```
 
 The catalogue wants 512×256 or 1024×512, landscape and unedited; `-s 4 -p`

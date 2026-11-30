@@ -48,8 +48,30 @@ jobs:
           fi
           echo "bundled database is current"
 
+  # The About page prints fap_version, so a tag that disagrees with
+  # application.fam would publish a release that names the wrong version. Only
+  # tags are checked; a branch push or pull request passes through.
+  version:
+    name: The tag matches fap_version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compare the tag with application.fam
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          set -eu
+          fam="$(sed -n 's/.*fap_version="\([^"]*\)".*/\1/p' application.fam)"
+          tag="${GITHUB_REF_NAME#v}"
+          if [ "$fam" != "$tag" ]; then
+            echo "::error::application.fam says fap_version=\"$fam\", but the tag is $GITHUB_REF_NAME. Bump the version in application.fam, then re-tag." >&2
+            exit 1
+          fi
+          echo "tag $GITHUB_REF_NAME matches fap_version $fam"
+
   build:
     name: ${{ matrix.name }}
+    needs: version
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -125,7 +147,22 @@ jobs:
           cp "$ofw" "release/celebrity-$GITHUB_REF_NAME-ofw.fap"
           cp "$momentum" "release/celebrity-$GITHUB_REF_NAME-momentum.fap"
 
+          # The catalogue changelog is the one place a version's changes are
+          # written, so the release notes are its section for this tag. Only the
+          # install instructions and the licence line below are release-only.
+          section="$(awk -v tag="$GITHUB_REF_NAME:" '
+            $0 == tag { grab = 1; next }
+            grab && /^v[0-9]/ { exit }
+            grab { print }
+          ' .catalog/CHANGELOG.md | sed '/^[[:space:]]*$/d')"
+
           {
+            if [ -n "$section" ]; then
+              printf '%s\n' "$section"
+            else
+              echo "No .catalog/CHANGELOG.md section for $GITHUB_REF_NAME."
+            fi
+            echo
             echo "Install the build that matches your firmware in \`/ext/apps/Games/\`. The"
             echo "app carries the full people list and unpacks it to"
             echo "\`/ext/apps_data/celebrity/\` the first time it runs, so nothing else is"
@@ -138,6 +175,7 @@ jobs:
             echo "A .fap built for a newer API than your firmware is refused when it"
             echo "loads, so the two builds are not interchangeable."
             echo
+            echo "Built from \`$GITHUB_SHA\`."
             echo "Copyright (C) 2026 C. Conrad Cady."
             echo "Licence: GPL-3.0-or-later - source: https://github.com/ccady/Celebrity"
           } > release/notes.md

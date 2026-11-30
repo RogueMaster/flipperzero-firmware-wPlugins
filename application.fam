@@ -20,5 +20,7 @@ App(
     # The glob reaches into subdirectories, so tools/ has to be named too — its
     # C sources are host programs, and without this they are compiled into the
     # .fap, where they fail on headers the device toolchain has never heard of.
-    sources=["*.c*", "!assets", "!data", "!tools"]
+    # .catalog/ holds no C either, but it belongs to the catalogue rather than
+    # the app, so it is named for the same reason.
+    sources=["*.c*", "!assets", "!data", "!tools", "!.catalog"]
 )
