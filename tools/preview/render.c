@@ -81,12 +81,24 @@ static const Icon* icon_named(const char* name) {
     return NULL;
 }
 
+/* A legend cannot be laid out without its icon, so a missing name is a failure
+ * of the generated header, not something to draw around. */
+static const Icon* require_icon(const char* name) {
+    const Icon* icon = icon_named(name);
+    if(!icon) {
+        fprintf(stderr, "preview: no icon named %s (regenerate icons_generated.h)\n", name);
+        exit(2);
+    }
+    return icon;
+}
+
 static void draw_icon(int x, int y, const char* name) {
     for(int i = 0; i < icon_count; i++) {
         if(strcmp(icons[i].name, name)) continue;
         for(int row = 0; row < icons[i].h; row++) {
             for(int col = 0; col < icons[i].w; col++) {
-                if(icons[i].rows[row] & (1 << col)) u8g2_DrawPixel(&fb, x + col, y + row);
+                if(icons[i].rows[row] & (uint16_t)(1u << col))
+                    u8g2_DrawPixel(&fb, x + col, y + row);
             }
         }
         return;
@@ -116,7 +128,7 @@ static void draw_legend(const LegendSpec* items, size_t count) {
     int16_t width[4];
     int16_t total = 0;
     for(size_t i = 0; i < count; i++) {
-        const Icon* icon = icon_named(items[i].icon);
+        const Icon* icon = require_icon(items[i].icon);
         width[i] = (int16_t)(icon->w + 2 + u8g2_GetUTF8Width(&fb, items[i].label));
         total += width[i];
     }
@@ -124,7 +136,7 @@ static void draw_legend(const LegendSpec* items, size_t count) {
     const int16_t slack = (int16_t)(right - left - total);
     int16_t consumed = 0;
     for(size_t i = 0; i < count; i++) {
-        const Icon* icon = icon_named(items[i].icon);
+        const Icon* icon = require_icon(items[i].icon);
         const int16_t x = (count == 1)
                               ? (int16_t)(XCENTER - width[0] / 2)
                               : (int16_t)(left + consumed + (slack * (int16_t)i) / (int16_t)(count - 1));

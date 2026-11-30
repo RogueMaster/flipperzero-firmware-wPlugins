@@ -3,7 +3,7 @@
 A party game for the Flipper Zero. One person holds the Flipper and describes
 the celebrity on the screen without saying the name; their team guesses. Each
 guess scores a point, and when the clock runs out the Flipper goes to the next
-team. Guessed names stay guessed, so the round ends when the whole list is used
+team. Guessed names stay guessed, so the game ends when the whole list is used
 up.
 
 The app is a single external application: it builds against whichever firmware
@@ -103,9 +103,18 @@ pause screen can reveal as a hint. Everything in between is an attribute.
 
 The attribute *names* are read from the header row, so you can add, rename or
 reorder columns without touching the code — a new column shows up in the People
-picker by itself. The People setting picks an attribute and then a value
-discovered by scanning the file, and a row matches only when that column equals
-the value exactly; a blank cell never matches.
+picker by itself. The People setting lists the attributes; opening one lists the
+values found in that column. Ticked values are ORed — a person matches when
+their cell is any one of them — and several ticked attributes are ANDed, so a
+person has to match every filtered column. A blank cell is a value too: it
+appears as **(none)**, and ticking it is how you ask for people with nothing
+recorded there. An attribute with nothing ticked constrains nothing and shows no
+tick at all.
+
+Keep the header names and values short: an attribute name is held in 31
+characters and a value in 31. A longer name is truncated and a longer value is
+left out of the picker, so such a column cannot be filtered on — the people
+still play, they just cannot be selected that way.
 
 ## Playing
 
@@ -118,6 +127,8 @@ the value exactly; a blank cell never matches.
   description and attributes — useful when a clue lands badly.
 - Each team's turn draws a fresh random name from the ones still unguessed, so
   neither team inherits the name the other one got stuck on.
+- The **Round** counter goes up when every team has had a turn. It is only a
+  display — no rule depends on it.
 
 ## Layout
 
@@ -126,8 +137,10 @@ the value exactly; a blank cell never matches.
 | `application.fam` | App manifest — name, icon, category, version, author |
 | `main.c` | The whole app |
 | `celebrity_font.h` | Embedded font with accented glyphs (`Beyoncé` needs one) |
-| `assets/` | Bundled with the `.fap`: UI strings, the 10×10 icons |
-| `data/` | The people database, installed to the card — not bundled |
+| `text_wrap.h` | Word wrapping, shared with the previewer |
+| `assets/` | Bundled with the `.fap`: UI strings, button glyphs and the app icon |
+| `data/` | The people database, installed to the card — a compressed copy ships in `assets/` |
+| `docs/` | The screenshots this README shows |
 | `deploy.sh` | Build and install over USB |
 | `tools/` | Maintainer scripts: `pack_database.py`, `preview/` |
 
@@ -136,7 +149,7 @@ It is compiled into the `.fap`, so changing it needs a rebuild. Keep exactly one
 space after each `Key:` — the firmware's string reader skips the colon plus one
 byte, so `Key:value` loses its first letter.
 
-The app icon is a 1-bit 10×10 PNG, `celebrity_icon.png`.
+The app icon is a 1-bit 10×10 PNG, `assets/celebrity_icon.png`.
 
 ## Previewing a screen
 

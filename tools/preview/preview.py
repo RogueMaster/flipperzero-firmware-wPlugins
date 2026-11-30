@@ -143,6 +143,10 @@ def generate_icons():
             image = Image.alpha_composite(Image.new("RGBA", image.size, (255, 255, 255, 255)), image)
         image = image.convert("L")
         w, h = image.size
+        # One row is a 16-bit mask, so anything wider would lose its right
+        # columns without saying so.
+        if w > 16:
+            sys.exit("preview: %s is %d px wide; icons wider than 16 cannot be represented" % (path.name, w))
         rows = []
         for y in range(h):
             bits = 0
@@ -151,7 +155,10 @@ def generate_icons():
                     bits |= 1 << x
             rows.append(bits)
         name = path.stem
-        decls.append("static const uint8_t rows_%s[] = {%s};" % (name, ", ".join("0x%02x" % r for r in rows)))
+        decls.append(
+            "static const uint16_t rows_%s[] = {%s};"
+            % (name, ", ".join("0x%04x" % r for r in rows))
+        )
         entries.append('    {"%s", %d, %d, rows_%s},' % (name, w, h, name))
 
     header = BUILD / "icons_generated.h"
@@ -162,7 +169,7 @@ def generate_icons():
         "typedef struct {\n"
         "    const char* name;\n"
         "    int w, h;\n"
-        "    const uint8_t* rows;\n"
+        "    const uint16_t* rows;\n"
         "} Icon;\n\n" + "\n".join(decls) + "\n\n"
         "static const Icon icons[] = {\n" + "\n".join(entries) + "\n};\n\n"
         "static const int icon_count = (int)(sizeof(icons) / sizeof(icons[0]));\n\n"
@@ -375,8 +382,13 @@ def main():
             if args.bare:
                 dest_dir = Path(args.out_dir) if args.out_dir else OUT
                 dest_dir.mkdir(parents=True, exist_ok=True)
-                image.save(dest_dir / ("%s.png" % screen))
-                print("wrote %s" % (dest_dir / ("%s.png" % screen)))
+                # A screen drawn once per team count would otherwise overwrite
+                # itself on every pass; keep the count in the name unless
+                # --teams asked for one variant.
+                suffix = "" if (args.teams or not by_teams) else "-%uteams" % teams
+                dest = dest_dir / ("%s%s.png" % (screen, suffix))
+                image.save(dest)
+                print("wrote %s" % dest)
             if by_teams and not args.bare:
                 # One file per variant; a screen drawn once needs only the sheet,
                 # which would otherwise be written over by its own panel.

@@ -13,7 +13,6 @@
 #include <furi.h>
 #include <furi_hal_speaker.h>
 #include <gui/gui.h>
-#include <gui/view_port.h>
 #include <gui/view_dispatcher.h>
 #include <gui/modules/submenu.h>
 /* The firmware's built-in icon set (assets_icons.h) is not part of the
@@ -58,11 +57,8 @@
 #define SETTING_PEOPLE_VALUE "celebrity_value"
 
 #define TIMER_SECONDS 30
-#define TEXT_LINE_HEIGHT 10
-#define MAX_MENU_ITEMS 8
 
 #define XCENTER 64
-#define YROW1 20
 #define DEFAULT_NUM_CELEBRITIES 40
 /* Teams take turns; the pool of names is shared, so the game ends when every
  * name has been guessed rather than when one team's clock runs out. A round is
@@ -75,8 +71,10 @@
 /* Bytes per stored name, including the terminator. */
 #define NAME_MAX 64
 /* Read granularity while streaming the CSV. Independent of file size: the
- * whole point of streaming is that we never hold the file in memory. */
-#define CSV_CHUNK 128
+ * whole point of streaming is that we never hold the file in memory. Each read
+ * is a round trip to the storage service, though, so a larger chunk is what
+ * keeps a whole-file scan quick: at 128 bytes it took about 1900 reads. */
+#define CSV_CHUNK 512
 
 #define SETTINGS_FILE "settings.cfg"
 #define CELEBRITIES_FILE "celebrities.csv"
@@ -127,9 +125,13 @@
  * "who chose this one" column, say — must show up in the picker rather than
  * being dropped off the end in silence. */
 #define ATTR_MAX 12
-#define ATTR_NAME_LEN 16    /* longest attribute name is 13 */
+/* Both fields leave room for a column added later: the shipped database's
+ * longest attribute name and longest value are 13. A name longer than
+ * ATTR_NAME_LEN - 1 is truncated; a value longer than VALUE_LEN - 1 is left out
+ * of the picker, because a stored value has to equal a whole cell to match. */
+#define ATTR_NAME_LEN 32
 #define ATTR_VALUES_MAX 128 /* values held for the attribute being picked */
-#define VALUE_LEN 16        /* longest value is 13 */
+#define VALUE_LEN 32
 /* How many values of one attribute can be selected at once. Raising it raises
  * the RAM this costs — FILTERS_MAX filters of FILTER_VALUES_MAX values — and the
  * length of the line a saved filter occupies. */
@@ -179,8 +181,6 @@ typedef enum {
 
 typedef struct {
     Gui* gui;
-    ViewPort* view_port;
-    FuriMessageQueue* event_queue;
     FuriThread* game_thread;
 
     /* Game state */
@@ -532,9 +532,19 @@ static void celebrity_settings_load(CelebrityApp* app) {
                     if(strcmp(key, SETTING_SOUNDS) == 0) {
                         app->sounds_enabled = strcmp(val, "true") == 0;
                     } else if(strcmp(key, SETTING_CELEBRITY_COUNT) == 0) {
-                        app->num_celebrities = atoi(val);
+                        /* The file is text a user can edit. An out-of-range
+                         * value falls back to the default rather than becoming
+                         * a count the game cannot honour: a count of 0 would
+                         * start a round with no names at all. */
+                        int count = atoi(val);
+                        if(count >= 1 && count <= MAX_WORDS) {
+                            app->num_celebrities = (uint8_t)count;
+                        }
                     } else if(strcmp(key, SETTING_GAME_TIMER) == 0) {
-                        app->game_timer_seconds = atoi(val);
+                        int timer = atoi(val);
+                        if(timer >= 1 && timer <= 3600) {
+                            app->game_timer_seconds = (uint32_t)timer;
+                        }
                     } else if(strcmp(key, SETTING_TEAM_COUNT) == 0) {
                         int teams = atoi(val);
                         if(teams >= 1 && teams <= TEAM_MAX) app->team_count = (uint8_t)teams;
@@ -603,9 +613,9 @@ static const char* celebrities[MAX_WORDS];
 static uint8_t num_words = 0;
 
 /* Text for whichever wrapped page is on screen: the pause cheat, How to play,
- * or About. Holds the cheat's worst case — name, description (max 126) and all
- * eight attributes (8 x ~29 bytes), about 390 — with room to spare. */
-#define PAGE_TEXT_MAX 768
+ * or About. Holds the cheat's worst case — a name (63 bytes), the description,
+ * and all ATTR_MAX attributes' labelled values at the stored size, about 1 KB. */
+#define PAGE_TEXT_MAX 1152
 static char page_text[PAGE_TEXT_MAX];
 
 /* The title menu's header text. The submenu centres the header on one line and
@@ -770,6 +780,8 @@ static uint8_t attr_value_count = 0;
 
 static void celebrity_add_attr_value(const char* value) {
     size_t len = strlen(value);
+    /* A value longer than the stored form cannot be offered: matching compares
+     * the whole cell, so a truncated value would match nothing. */
     if(len >= VALUE_LEN) return;
     /* An empty value is kept. A blank cell is a value like any other — in this
      * data it is often the most common one — and it is what the picker shows as
@@ -1139,17 +1151,16 @@ static void title_menu_callback(void* context, uint32_t index) {
  * off part-way would read as if it were all of them. So several become their
  * names if they fit and a count if they do not. */
 static void celebrity_update_people_label(CelebrityApp* app) {
-    char buf[80];
+    /* Room for "People: ", a full attribute name, "=" and the value list. */
+    char buf[96];
 
     if(app->filter_count == 0) {
         snprintf(buf, sizeof(buf), "People: All");
     } else if(app->filter_count == 1) {
         const CelebrityFilter* filter = &app->filters[0];
 
-        /* 48 bytes is what is left of `buf` once "People: " and the longest
-         * attribute name and the "=" are accounted for, so a list that fits here
-         * cannot overflow there. Anything longer falls to the count below rather
-         * than being cut off mid-name. */
+        /* Anything longer than this list falls to the count below rather than
+         * being cut off mid-value. */
         char list[48];
         size_t n = 0;
         for(uint8_t i = 0; i < filter->value_count && n < sizeof(list); i++) {
@@ -1435,14 +1446,7 @@ static void settings_menu_callback(void* context, uint32_t index) {
             default:
                 break;
         }
-    } else if(app->state == StateHowToPlay || app->state == StateAbout) {
-        celebrity_show_settings(app);
     }
-}
-
-static bool settings_action_callback_wrapper(void* context, uint32_t index) {
-    settings_menu_callback(context, index);
-    return true;
 }
 
 static void celebrity_pick_unused(CelebrityApp* game);
@@ -1581,7 +1585,15 @@ static void celebrity_draw_legend(Canvas* canvas, const LegendEntry* entries, si
 }
 
 static void celebrity_draw_text_page(Canvas* canvas, CelebrityApp* app) {
-    canvas_set_font(canvas, FontSecondary);
+    /* The pause cheat holds a name and a description straight from the CSV, so
+     * it draws with the accented font: FontSecondary is ASCII-only, and
+     * "Beyoncé" would otherwise lose its last letter. How to play and About
+     * are ASCII and keep the smaller UI font. */
+    if(app->state == StatePausedDesc) {
+        canvas_set_custom_u8g2_font(canvas, celebrity_font_accented);
+    } else {
+        canvas_set_font(canvas, FontSecondary);
+    }
 
     char line[128];
     const char* p = page_text;
@@ -1618,6 +1630,9 @@ static void celebrity_draw_text_page(Canvas* canvas, CelebrityApp* app) {
         {&I_updown, "Scroll"},
         {&I_back_button, "Back"},
     };
+    /* The legend's labels are UI text, so they go back to the UI font even when
+     * the page above them was drawn with the accented one. */
+    canvas_set_font(canvas, FontSecondary);
     celebrity_draw_legend(canvas, legend, COUNT_OF(legend));
 }
 
@@ -1955,9 +1970,13 @@ static int32_t __attribute__((used)) celebrity_timer_thread_callback(void* ctx) 
                 if(game->timer_remaining > 0) {
                     game->timer_remaining--;
                     game->last_tick = now;
-                } else {
-                    /* The turn is over, not the game — the unguessed names
-                     * carry over to the next team. */
+                }
+                /* Hand over as soon as the clock reaches zero rather than a
+                 * tick later. Otherwise the last second is played with
+                 * "Time: 0s" on screen, a 30 s turn lasts 31, and the "time's
+                 * up" sound arrives a second late. The turn is over, not the
+                 * game — the unguessed names carry over to the next team. */
+                if(game->timer_remaining == 0) {
                     game->state = StateTeamHandover;
                     celebrity_sound_timer_done(game);
                 }
@@ -2091,12 +2110,6 @@ static CelebrityApp* celebrity_context_alloc(void) {
     view_dispatcher_set_event_callback_context(app->view_dispatcher, app);
     view_dispatcher_set_navigation_event_callback(
         app->view_dispatcher, celebrity_app_navigation_event_callback);
-    view_dispatcher_set_tick_event_callback(
-        app->view_dispatcher, (ViewDispatcherTickEventCallback)NULL, 100);
-    view_dispatcher_set_custom_event_callback(
-        app->view_dispatcher, settings_action_callback_wrapper);
-
-    app->event_queue = furi_message_queue_alloc(8, sizeof(InputEvent));
 
     app->game_view = view_alloc();
     /* Draw callback gets the model; input callback gets the context. */
@@ -2154,6 +2167,11 @@ static CelebrityApp* celebrity_context_alloc(void) {
     app->current_team = 0;
     for(uint8_t i = 0; i < TEAM_MAX; i++) app->team_score[i] = 0;
 
+    /* Not known yet. Without this the startup Count row could read whatever the
+     * heap happened to hold when a filter was saved. */
+    app->names_available = 0;
+    app->names_available_valid = false;
+
     celebrity_settings_load(app);
     /* Rows were created with default labels; show the values we just loaded. */
     celebrity_update_settings_labels(app);
@@ -2196,8 +2214,6 @@ static void celebrity_context_free(CelebrityApp* app) {
 
     /* view_free() frees the model too */
     view_free(app->game_view);
-
-    furi_message_queue_free(app->event_queue);
 
     furi_record_close(RECORD_GUI);
     free(app);
