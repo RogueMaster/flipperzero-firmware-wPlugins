@@ -186,7 +186,7 @@ def screen_list(binary):
     return [line.split()[0] for line in out.stdout.splitlines() if line.strip()]
 
 
-def render(binary, screen, teams, remaining, dest):
+def render(binary, screen, teams, remaining, dest, round_number):
     result = subprocess.run(
         [
             str(binary),
@@ -195,6 +195,8 @@ def render(binary, screen, teams, remaining, dest):
             str(teams),
             "--remaining",
             str(remaining),
+            "--round",
+            str(round_number),
             "--out",
             str(dest),
         ],
@@ -256,6 +258,7 @@ def main():
     parser.add_argument("--screen", action="append", help="screen to draw (default: all)")
     parser.add_argument("--teams", type=int, default=None, help="teams to show (default: 1 to 4)")
     parser.add_argument("--remaining", type=int, default=45, help="seconds left on the clock")
+    parser.add_argument("--round", type=int, default=2, help="round number to show")
     parser.add_argument("--scale", type=int, default=4, help="pixels per device pixel (default 4)")
     parser.add_argument("--list", action="store_true", help="list the screens render.c knows")
     args = parser.parse_args()
@@ -286,7 +289,7 @@ def main():
         panels = []
         for teams in team_counts:
             raw = BUILD / ("%s-%uteams.raw" % (screen, teams))
-            report, code = render(binary, screen, teams, args.remaining, raw)
+            report, code = render(binary, screen, teams, args.remaining, raw, args.round)
             overlap = overlap or code == 1
             print(report)
             image = to_image(raw, args.scale)

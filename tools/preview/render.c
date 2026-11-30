@@ -92,35 +92,48 @@ static void draw_buttons(void) {
     set_font(u8g2_font_haxrcorp4089_tr);
     draw_icon(2, BUTTON_ROW_Y, "ButtonCenter_7x7");
     draw_str_aligned(2 + 7 + 2, BUTTON_ROW_Y, AlignLeft, AlignTop, "Resume");
-    /* 58, not the 61 the other screens use — main.c says why. */
-    draw_icon(58, BUTTON_ROW_Y, "ButtonUp_7x4");
-    draw_str_aligned(58 + 7 + 2, BUTTON_ROW_Y, AlignLeft, AlignTop, "Who?");
+    /* 56, not the 61 the other screens use — main.c says why. */
+    draw_icon(56, BUTTON_ROW_Y, "ButtonUp_7x4");
+    draw_str_aligned(56 + 7 + 2, BUTTON_ROW_Y, AlignLeft, AlignTop, "Who?");
     draw_icon(97, BUTTON_ROW_Y, "back_button");
     draw_str_aligned(97 + 7 + 2, BUTTON_ROW_Y, AlignLeft, AlignTop, "Stop");
 }
 
-/* main.c: case StateGamePaused — title, the frozen clock, then every team's
- * score, with the rule under the title given up to make the room. */
-static void draw_pause(unsigned teams, const int* score, unsigned remaining) {
-    char text_str[64];
+/* main.c: case StateGamePaused — title, one line naming the turn, round and
+ * clock, then every team's score. */
+static void draw_pause(unsigned teams, const int* score, unsigned remaining, unsigned round) {
+    char text_str[80];
 
     set_font(u8g2_font_helvB08_tr);
     draw_str_aligned(XCENTER, 2, AlignCenter, AlignTop, "Paused");
 
     set_font(u8g2_font_haxrcorp4089_tr);
-    snprintf(text_str, sizeof(text_str), "Time: %us", remaining);
-    draw_str_aligned(XCENTER, 12, AlignCenter, AlignTop, text_str);
+    /* The app shows the team whose turn it is; the mock has no turn, so it
+     * shows the first. */
+    snprintf(
+        text_str, sizeof(text_str), "Team: 1, Round: %u, Time: %us", round, remaining);
+    draw_str_aligned(XCENTER, 14, AlignCenter, AlignTop, text_str);
 
-    for(unsigned i = 0; i < teams && i < 4; i++) {
-        snprintf(text_str, sizeof(text_str), "Team %u: %d", i + 1, score[i]);
-        draw_str_aligned(XCENTER, 21 + (int)i * 8, AlignCenter, AlignTop, text_str);
+    size_t used = (size_t)snprintf(text_str, sizeof(text_str), "Scores:");
+    for(unsigned i = 0; i < teams && i < 4 && used < sizeof(text_str); i++) {
+        used += (size_t)snprintf(
+            text_str + used, sizeof(text_str) - used, "%s%u:%d", i ? ", " : " ", i + 1, score[i]);
     }
+    if(u8g2_GetUTF8Width(&fb, text_str) > 124) {
+        used = 0;
+        text_str[0] = '\0';
+        for(unsigned i = 0; i < teams && i < 4 && used < sizeof(text_str); i++) {
+            used += (size_t)snprintf(
+                text_str + used, sizeof(text_str) - used, "%s%u:%d", i ? ", " : "", i + 1, score[i]);
+        }
+    }
+    draw_str_aligned(XCENTER, 26, AlignCenter, AlignTop, text_str);
 }
 
 typedef struct {
     const char* name;
     const char* blurb;
-    void (*draw)(unsigned teams, const int* score, unsigned remaining);
+    void (*draw)(unsigned teams, const int* score, unsigned remaining, unsigned round);
 } Screen;
 
 static const Screen screens[] = {
@@ -200,12 +213,15 @@ int main(int argc, char** argv) {
     const char* out_path = NULL;
     unsigned teams = 2;
     unsigned remaining = 45;
+    unsigned round = 2;
 
     for(int i = 1; i < argc; i++) {
         if(!strcmp(argv[i], "--teams") && i + 1 < argc) {
             teams = (unsigned)atoi(argv[++i]);
         } else if(!strcmp(argv[i], "--remaining") && i + 1 < argc) {
             remaining = (unsigned)atoi(argv[++i]);
+        } else if(!strcmp(argv[i], "--round") && i + 1 < argc) {
+            round = (unsigned)atoi(argv[++i]);
         } else if(!strcmp(argv[i], "--out") && i + 1 < argc) {
             out_path = argv[++i];
         } else if(!strcmp(argv[i], "--list")) {
@@ -245,10 +261,10 @@ int main(int argc, char** argv) {
     /* A scoreboard with the teams separated, so equal-looking numbers can't hide
      * a wrong index. */
     int score[4] = {5, 3, 2, 1};
-    screen->draw(teams, score, remaining);
+    screen->draw(teams, score, remaining, round);
     draw_buttons();
 
-    printf("%s, %u team%s, %us left\n", screen->name, teams, teams == 1 ? "" : "s", remaining);
+    printf("%s, %u team%s, round %u, %us left\n", screen->name, teams, teams == 1 ? "" : "s", round, remaining);
     int bad = report(buf);
 
     FILE* f = fopen(out_path, "wb");

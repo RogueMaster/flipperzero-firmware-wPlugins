@@ -63,11 +63,12 @@
 #define XCENTER 64
 #define YROW1 20
 #define DEFAULT_NUM_CELEBRITIES 40
-/* Teams take turns; the pool of names is shared, so the round ends when every
- * name has been guessed rather than when one team's clock runs out. */
+/* Teams take turns; the pool of names is shared, so the game ends when every
+ * name has been guessed rather than when one team's clock runs out. A round is
+ * a separate thing: one turn for every team. */
 #define DEFAULT_TEAM_COUNT 2
 #define TEAM_MAX 4
-/* Most people a single round can ask for. The settings screen offers 20/40/60,
+/* Most people one game can ask for. The settings screen offers 20/40/60,
  * so this is the ceiling the reservoir has to accommodate. */
 #define MAX_WORDS 64
 /* Bytes per stored name, including the terminator. */
@@ -192,6 +193,10 @@ typedef struct {
 
     uint8_t word_index;
     uint8_t team_score[TEAM_MAX]; /* one score per team */
+    /* How many rounds have been played, a round being one turn for every team.
+     * Counted and shown, and nothing else depends on it: the rules are the
+     * players' business, not the app's. */
+    uint8_t round;
     bool in_pool[MAX_WORDS];
     bool used[MAX_WORDS];
     uint32_t timer_remaining;
@@ -1108,6 +1113,7 @@ static void title_menu_callback(void* context, uint32_t index) {
         app->state = StateGameActive;
         app->word_index = 0;
         app->current_team = 0;
+        app->round = 1;
         for(uint8_t i = 0; i < TEAM_MAX; i++) app->team_score[i] = 0;
         app->timer_remaining = app->game_timer_seconds;
         app->last_tick = furi_get_tick();
@@ -1709,37 +1715,53 @@ static void celebrity_game_view_draw_callback(Canvas* canvas, void* model) {
         }
 
         case StateGamePaused: {
-            /* No rule under the title here, unlike the other screens: the score
-             * list needs the row more than "Paused" needs the underline. Every
-             * team fits (four lines ending at y=51, two pixels clear of the
-             * button row at 54), so nothing has to scroll for it. */
+            /* The whole state of the game in two lines under the title: whose
+             * turn it is, which pass through the names this is, the clock, and
+             * every team's score. */
             canvas_set_font(canvas, FontPrimary);
             canvas_draw_str_aligned(canvas, XCENTER, 2, AlignCenter, AlignTop, "Paused");
 
             canvas_set_font(canvas, FontSecondary);
-            char text_str[64];
-            snprintf(text_str, sizeof(text_str), "Time: %lus", (unsigned long)app->timer_remaining);
-            canvas_draw_str_aligned(canvas, XCENTER, 12, AlignCenter, AlignTop, text_str);
+            char text_str[80];
+            snprintf(
+                text_str,
+                sizeof(text_str),
+                "Team: %u, Round: %u, Time: %lus",
+                (unsigned)app->current_team + 1,
+                (unsigned)app->round,
+                (unsigned long)app->timer_remaining);
+            canvas_draw_str_aligned(canvas, XCENTER, 14, AlignCenter, AlignTop, text_str);
 
-            /* All the scores, not just the team whose turn it is: pausing is
-             * usually about seeing where the game stands. */
-            for(uint8_t i = 0; i < app->team_count && i < TEAM_MAX; i++) {
-                snprintf(
-                    text_str,
-                    sizeof(text_str),
-                    "Team %u: %d",
+            /* Scores in team order. Four teams of three digits each would run
+             * off both edges, so in that case the label goes rather than the
+             * line being clipped. */
+            size_t used = (size_t)snprintf(text_str, sizeof(text_str), "Scores:");
+            for(uint8_t i = 0; i < app->team_count && i < TEAM_MAX && used < sizeof(text_str); i++) {
+                used += (size_t)snprintf(
+                    text_str + used,
+                    sizeof(text_str) - used,
+                    "%s%u:%d",
+                    i ? ", " : " ",
                     (unsigned)i + 1,
                     app->team_score[i]);
-                canvas_draw_str_aligned(canvas, XCENTER, 21 + i * 8, AlignCenter, AlignTop, text_str);
             }
+            if(canvas_string_width(canvas, text_str) > 124) {
+                used = 0;
+                text_str[0] = '\0';
+                for(uint8_t i = 0; i < app->team_count && i < TEAM_MAX && used < sizeof(text_str); i++) {
+                    used += (size_t)snprintf(
+                        text_str + used,
+                        sizeof(text_str) - used,
+                        "%s%u:%d",
+                        i ? ", " : "",
+                        (unsigned)i + 1,
+                        app->team_score[i]);
+                }
+            }
+            canvas_draw_str_aligned(canvas, XCENTER, 26, AlignCenter, AlignTop, text_str);
 
-            canvas_draw_icon(canvas, 2, 54, &I_ButtonCenter_7x7);
-            canvas_draw_str_aligned(canvas, 2+7+2, 54, AlignLeft, AlignTop, "Resume");
-            /* Deliberately 58, three left of the column the other button rows
-             * use: this legend is spaced by eye, not on the shared grid, so
-             * don't "correct" it back to 61. */
-            canvas_draw_icon(canvas, 58, 54, &I_ButtonUp_7x4);
-            canvas_draw_str_aligned(canvas, 58+7+2, 54, AlignLeft, AlignTop, "Who?");
+            canvas_draw_icon(canvas, 56, 54, &I_ButtonUp_7x4);
+            canvas_draw_str_aligned(canvas, 56+7+2, 54, AlignLeft, AlignTop, "Who?");
             canvas_draw_icon(canvas, 97, 54, &I_back_button);
             canvas_draw_str_aligned(canvas, 97+7+2, 54, AlignLeft, AlignTop, "Stop");
             break;
@@ -1837,6 +1859,9 @@ static bool celebrity_game_view_input_callback(InputEvent* event, void* ctx) {
             if(app->state != StateGameOver) {
                 /* Next team, fresh clock; the unguessed names stay in the pool. */
                 app->current_team = (uint8_t)((app->current_team + 1) % app->team_count);
+                /* Wrapping back to the first team completes a round: every team
+                 * has had its turn. Nothing else follows from it. */
+                if(app->current_team == 0) app->round++;
                 app->timer_remaining = app->game_timer_seconds;
                 app->last_tick = furi_get_tick();
                 app->state = StateGameActive;
@@ -1914,7 +1939,7 @@ static int32_t __attribute__((used)) celebrity_timer_thread_callback(void* ctx) 
                     game->timer_remaining--;
                     game->last_tick = now;
                 } else {
-                    /* The turn is over, not the round — the unguessed names
+                    /* The turn is over, not the game — the unguessed names
                      * carry over to the next team. */
                     game->state = StateTeamHandover;
                     celebrity_sound_timer_done(game);
@@ -2019,8 +2044,8 @@ static void __attribute__((used)) celebrity_pick_unused(CelebrityApp* game) {
     }
 
     if(candidates == 0) {
-        /* Nothing left to draw. If the name on screen has been guessed, the
-         * round is over; otherwise it is the last unguessed one, so stay on it. */
+        /* Nothing left to draw. If the name on screen has been guessed the game
+         * is over; otherwise it is the last unguessed one, so stay on it. */
         if(game->used[game->word_index]) game->state = StateGameOver;
         return;
     }
