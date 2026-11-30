@@ -1,5 +1,20 @@
 # Changelog
 
+## Version 1.2.0 — 2026-11-29
+
+- Add USB CDC transport, acknowledgements, keepalive and PC reconnect.
+- Add USB/Bluetooth selection and COM port selection.
+- Redesign the 128 × 64 display around a single readable message.
+- Wrap text by actual font width and page long messages without screen clipping.
+- Preserve the selected history message as new events arrive; show unread count.
+- Add left/right paging and OK to return to LIVE.
+- Improve connection and transport-selection screens.
+- Hide the PowerShell console during Windows text-to-speech.
+- Fix comment author access for TikTokLive 7 and track the LIVE task through STOP.
+- Add pinned desktop dependencies and a Windows launcher.
+- Validate USB transport and UI scenarios on a connected Flipper Zero.
+
+
 ## Version 1.1.0 - 2026-04-24
 
 **Added**

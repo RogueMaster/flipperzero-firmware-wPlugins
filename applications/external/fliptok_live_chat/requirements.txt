@@ -1,0 +1,4 @@
+TikTokLive==7.0.1
+bleak==3.1.0
+pyserial==3.5
+playsound==1.2.2

@@ -141,6 +141,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - Added: [Archanoid Chess v1.0 (By Prevo128)](https://github.com/Prevo128/archanoid-chess)
 - Added: [Cobalt Dungeon Zero v1.0 (By tlhunter)](https://github.com/tlhunter/cobalt-dungeon-lite)
 - Sub-GHz: [Stilmatic (R-Tech, Grow Swing and other rebrands) preserves the original remote's discriminator (12-bit by default, also covers 8/10-bit remotes), shows it as `Ds:`, and asks for it in Advanced Add Manually (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/789ec24e18b20f4bba9fd0873ce5f668b832bcb0)
+- Updated: [FlipTok Live v1.2 (By kamylwnb)](https://github.com/kamylwnb/FlipTok_Live_Chat)
 
 <a name="release"></a>
 
@@ -712,7 +713,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [FlipSocial v2.0.9 (By jblanked)](https://github.com/jblanked/FlipSocial) `Req: ESP32` with [FliperHTTP Firmware](https://github.com/jblanked/FlipperHTTP) | `GPIO/ESP32` |
 | [FlipTDI v1.1 (By Skorpionm)](https://github.com/flipperdevices/flipperzero-good-faps/pull/234) | `USB` |
 | [FlipTelegram v1.0.1 (By jblanked)](https://github.com/jblanked/FlipTelegram) `Req: ESP32` with [FliperHTTP Firmware](https://github.com/jblanked/FlipperHTTP) | `GPIO` |
-| [FlipTok Live v1.0 (By kamylwnb)](https://github.com/kamylwnb/FlipTok_Live_Chat) - TikTok live chat monitor | `Bluetooth` |
+| [FlipTok Live v1.2 (By kamylwnb)](https://github.com/kamylwnb/FlipTok_Live_Chat) - TikTok live chat monitor | `Bluetooth` |
 | [FlipTrader v1.2 (By jblanked)](https://github.com/jblanked/FlipTrader) `Req: ESP32` with [FliperHTTP Firmware](https://github.com/jblanked/FlipperHTTP) | `GPIO/ESP32` |
 | [FlipWeather v1.4 (By jblanked)](https://github.com/jblanked/FlipWeather) `Req: ESP32` with [FliperHTTP Firmware](https://github.com/jblanked/FlipperHTTP) | `GPIO/ESP32` |
 | [FlipWifi v1.6.3 (By jblanked)](https://github.com/jblanked/FlipWiFi) `Req: ESP32` with [FliperHTTP Firmware](https://github.com/jblanked/FlipperHTTP) | `GPIO/ESP32` |

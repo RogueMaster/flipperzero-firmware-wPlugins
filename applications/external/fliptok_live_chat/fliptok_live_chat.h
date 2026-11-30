@@ -50,9 +50,17 @@ typedef struct {
     uint8_t count;
     uint8_t head;
     int8_t scroll;
+    uint8_t page;
+    uint8_t unread;
+    bool follow_live;
 } MessageBuffer;
 
 typedef struct {
+    bool use_usb;
+#ifdef FLIPTOK_SCREENSHOT_QA
+    uint8_t qa_frame[1024];
+#endif
+    bool choosing_transport;
     Bt* bt;
     Gui* gui;
     ViewPort* view_port;
@@ -63,6 +71,7 @@ typedef struct {
     BtState bt_state;
     AppScene scene;
     MessageBuffer msgs;
+    FuriMutex* messages_mutex;
     uint32_t last_packet;
     bool show_splash;
 } TikTokApp;
