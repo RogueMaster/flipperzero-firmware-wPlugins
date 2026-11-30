@@ -47,6 +47,16 @@ bool fliplock_password_name_entry_on_event(
     bool consumed = false;
 
     switch(event.type) {
+    case SceneManagerEventTypeBack:
+        if(app->new_password_label_buffer &&
+           strlen(app->new_password_label_buffer) == 0) {
+            free(app->new_password_label_buffer);
+            app->new_password_label_buffer = NULL;
+            FURI_LOG_D(
+                FLIPLOCK_PASSWORD_NAME_ENTRY_FLAG,
+                "Freed password label buffer");
+        }
+        break;
     case SceneManagerEventTypeCustom:
         switch(event.event) {
         case FlipLockPasswordNameEntryEventSubmitName:
@@ -66,19 +76,6 @@ bool fliplock_password_name_entry_on_event(
 
 void fliplock_password_name_entry_on_exit(void* context) {
     App* app = context;
-    FURI_LOG_D(
-        FLIPLOCK_PASSWORD_NAME_ENTRY_FLAG,
-        "Length of password label buffer on exit: %i",
-        strlen(app->new_password_label_buffer));
-
-    if(app->new_password_label_buffer &&
-       strlen(app->new_password_label_buffer) == 0) {
-        free(app->new_password_label_buffer);
-        app->new_password_label_buffer = NULL;
-        FURI_LOG_D(
-            FLIPLOCK_PASSWORD_NAME_ENTRY_FLAG,
-            "Freed password label buffer");
-    }
 
     text_input_reset(app->text_input);
 }
