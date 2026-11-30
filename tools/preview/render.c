@@ -53,6 +53,11 @@ void u8g2_host_setup(u8g2_t* u8g2);
 #define DETAILS_LINE1_Y 35
 #define DETAILS_LINE2_Y 47
 
+/* The details half for a block that is not two fixed lines (a short error, a
+ * single score row): its centre. Mirrors main.c. */
+#define SCREEN_HALF_Y (BUTTON_ROW_Y / 2)
+#define DETAILS_CENTER_Y (SCREEN_HALF_Y + (BUTTON_ROW_Y - SCREEN_HALF_Y) / 2)
+
 enum { AlignLeft, AlignCenter, AlignRight, AlignTop, AlignBottom };
 
 static u8g2_t fb;
@@ -297,6 +302,90 @@ static const LegendSpec game_legend[] = {
     {"back_button", "Stop"},
 };
 
+/* main.c: case StateError — "Error" is the notice; the message is the details,
+ * wrapped at the same 120 px the app uses. */
+static void draw_error(unsigned teams, const int* score, unsigned remaining, unsigned round) {
+    (void)teams, (void)score, (void)remaining, (void)round;
+
+    set_font(celebrity_font_accented);
+    draw_str_aligned(XCENTER, NOTICE_CENTER_Y, AlignCenter, AlignCenter, "Error");
+
+    /* The message is measured in the font it is drawn with, as main.c does. */
+    set_font(u8g2_font_haxrcorp4089_tr);
+    char line[64];
+    const char* p = take_line(
+        "No people match. Change the filter in Settings.", line, sizeof(line), 120);
+
+    if(*p) {
+        draw_str_aligned(XCENTER, DETAILS_LINE1_Y, AlignCenter, AlignCenter, line);
+        take_line(p, line, sizeof(line), 120);
+        draw_str_aligned(XCENTER, DETAILS_LINE2_Y, AlignCenter, AlignCenter, line);
+    } else {
+        draw_str_aligned(XCENTER, DETAILS_CENTER_Y, AlignCenter, AlignCenter, line);
+    }
+}
+
+static const LegendSpec error_legend[] = {
+    {"back_button", "Exit"},
+};
+
+/* main.c: case StateGameOver — the winner is the notice, the score rows are the
+ * details. The highest score wins; level on top is a tie. */
+static void draw_gameover(unsigned teams, const int* score, unsigned remaining, unsigned round) {
+    (void)remaining, (void)round;
+
+    char text_str[32];
+
+    int best = score[0];
+    for(unsigned i = 1; i < teams; i++) {
+        if(score[i] > best) best = score[i];
+    }
+    unsigned winners = 0, first = 0;
+    for(unsigned i = 0; i < teams; i++) {
+        if(score[i] != best) continue;
+        if(winners == 0) first = i;
+        winners++;
+    }
+
+    char winner[32];
+    if(winners == 1) {
+        snprintf(winner, sizeof(winner), "Team %u wins!", first + 1);
+    } else {
+        snprintf(winner, sizeof(winner), "It's a tie!");
+    }
+
+    set_font(celebrity_font_accented);
+    draw_str_aligned(XCENTER, NOTICE_CENTER_Y, AlignCenter, AlignCenter, winner);
+
+    set_font(u8g2_font_haxrcorp4089_tr);
+    const unsigned per_row = (teams + 1) / 2;
+    const unsigned rows = (teams + per_row - 1) / per_row;
+    for(unsigned row = 0; row < rows; row++) {
+        size_t used = 0;
+        text_str[0] = '\0';
+        for(unsigned col = 0; col < per_row; col++) {
+            const unsigned team = row * per_row + col;
+            if(team >= teams) break;
+            used += (size_t)snprintf(
+                text_str + used,
+                sizeof(text_str) - used,
+                "%sTeam %u: %d",
+                col ? "   " : "",
+                team + 1,
+                score[team]);
+        }
+        if(used == 0) continue;
+        const int y = (rows == 1) ? DETAILS_CENTER_Y
+                                  : (row == 0 ? DETAILS_LINE1_Y : DETAILS_LINE2_Y);
+        draw_str_aligned(XCENTER, y, AlignCenter, AlignCenter, text_str);
+    }
+}
+
+static const LegendSpec gameover_legend[] = {
+    {"select", "Play again"},
+    {"back_button", "Stop"},
+};
+
 typedef struct {
     const char* name;
     const char* blurb;
@@ -310,6 +399,8 @@ static const Screen screens[] = {
     {"game", "a turn in progress, for 1 to 4 teams", draw_game, game_legend, COUNT_OF(game_legend), true},
     {"pause", "the pause screen, for 1 to 4 teams", draw_pause, pause_legend, COUNT_OF(pause_legend), true},
     {"handover", "the hand-over between turns", draw_handover, handover_legend, COUNT_OF(handover_legend), true},
+    {"gameover", "the winner and final scores, for 1 to 4 teams", draw_gameover, gameover_legend, COUNT_OF(gameover_legend), true},
+    {"error", "the no-match error page", draw_error, error_legend, COUNT_OF(error_legend), false},
     {"text", "a wrapped page, holding How to play", draw_text, text_legend, COUNT_OF(text_legend), false},
 };
 

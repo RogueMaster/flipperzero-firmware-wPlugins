@@ -1096,51 +1096,58 @@ static void celebrity_sample_defaults(uint8_t want) {
 /* Every path into the Settings screen goes through this; see its definition. */
 static void celebrity_show_settings(CelebrityApp* app);
 
+/* Begin a game from the title screen or the game-over screen: draw a fresh
+ * sample with the current settings, reset the scoreboard and the pool, and show
+ * the game view. Replaying is the same game again, settings untouched. */
+static void celebrity_start_game(CelebrityApp* app) {
+    srand(furi_get_tick());
+
+    /* Draw a fresh sample every round, so replaying doesn't repeat the
+     * same people. */
+    uint32_t rows = 0;
+    uint32_t matched = celebrity_sample(app, app->num_celebrities, &rows);
+    if(matched == 0) {
+        if(rows == 0) {
+            /* No CSV, or nothing usable in it: the built-in list is all
+             * there is. */
+            celebrity_sample_defaults(app->num_celebrities);
+        } else {
+            /* The database is there, so matching nothing is the filter's
+             * doing. Falling back would silently ignore the choice that was
+             * just made, which reads as a broken filter — say so instead. */
+            snprintf(
+                app->error_message,
+                sizeof(app->error_message),
+                "No people match. Change the filter in Settings.");
+            app->state = StateError;
+            view_dispatcher_switch_to_view(app->view_dispatcher, 4);
+            return;
+        }
+    }
+
+    app->state = StateGameActive;
+    app->word_index = 0;
+    app->current_team = 0;
+    app->round = 1;
+    for(uint8_t i = 0; i < TEAM_MAX; i++) app->team_score[i] = 0;
+    app->timer_remaining = app->game_timer_seconds;
+    app->last_tick = furi_get_tick();
+
+    /* The sampler already picked exactly the people we want, so the whole
+     * reservoir is the pool. */
+    for(uint8_t i = 0; i < MAX_WORDS; i++) {
+        app->in_pool[i] = (i < num_words);
+        app->used[i] = false;
+    }
+
+    view_dispatcher_switch_to_view(app->view_dispatcher, 4);
+}
+
 static void title_menu_callback(void* context, uint32_t index) {
     CelebrityApp* app = context;
 
     if(index == 0) { /* Start */
-        srand(furi_get_tick());
-
-        /* Draw a fresh sample every round, so replaying doesn't repeat the
-         * same people. */
-        uint32_t rows = 0;
-        uint32_t matched = celebrity_sample(app, app->num_celebrities, &rows);
-        if(matched == 0) {
-            if(rows == 0) {
-                /* No CSV, or nothing usable in it: the built-in list is all
-                 * there is. */
-                celebrity_sample_defaults(app->num_celebrities);
-            } else {
-                /* The database is there, so matching nothing is the filter's
-                 * doing. Falling back would silently ignore the choice that was
-                 * just made, which reads as a broken filter — say so instead. */
-                snprintf(
-                    app->error_message,
-                    sizeof(app->error_message),
-                    "No people match. Change the filter in Settings.");
-                app->state = StateError;
-                view_dispatcher_switch_to_view(app->view_dispatcher, 4);
-                return;
-            }
-        }
-
-        app->state = StateGameActive;
-        app->word_index = 0;
-        app->current_team = 0;
-        app->round = 1;
-        for(uint8_t i = 0; i < TEAM_MAX; i++) app->team_score[i] = 0;
-        app->timer_remaining = app->game_timer_seconds;
-        app->last_tick = furi_get_tick();
-
-        /* The sampler already picked exactly the people we want, so the whole
-         * reservoir is the pool. */
-        for(uint8_t i = 0; i < MAX_WORDS; i++) {
-            app->in_pool[i] = (i < num_words);
-            app->used[i] = false;
-        }
-
-        view_dispatcher_switch_to_view(app->view_dispatcher, 4);
+        celebrity_start_game(app);
     } else if(index == 1) { /* Settings */
         celebrity_show_settings(app);
     }
@@ -1551,6 +1558,11 @@ static void celebrity_page_scroll(CelebrityApp* app, int direction) {
 #define DETAILS_LINE1_Y 35
 #define DETAILS_LINE2_Y 47
 
+/* The details half, for a block that is not two fixed lines (a short error, a
+ * single score row): its centre. */
+#define SCREEN_HALF_Y (LEGEND_Y / 2)
+#define DETAILS_CENTER_Y (SCREEN_HALF_Y + (LEGEND_Y - SCREEN_HALF_Y) / 2)
+
 typedef struct {
     const Icon* icon;
     const char* label;
@@ -1831,19 +1843,24 @@ static void celebrity_game_view_draw_callback(Canvas* canvas, void* model) {
         }
 
         case StateError: {
-            canvas_set_font(canvas, FontPrimary);
-            canvas_draw_str_aligned(canvas, XCENTER, 10, AlignCenter, AlignCenter, "Error");
-            canvas_draw_line(canvas, 10, 24, 118, 24);
+            canvas_set_custom_u8g2_font(canvas, celebrity_font_accented);
+            canvas_draw_str_aligned(
+                canvas, XCENTER, NOTICE_CENTER_Y, AlignCenter, AlignCenter, "Error");
 
-            /* Wrapped, unlike the other one-string screens: the message says
-             * what setting to change, and that does not fit on one line. */
+            /* The message says what setting to change, so it usually wraps to
+             * the two detail lines; a short one is centred in the half. */
             canvas_set_font(canvas, FontSecondary);
             char line[NAME_MAX];
             const char* p = celebrity_take_line(canvas, app->error_message, line, sizeof(line), 120);
-            canvas_draw_str_aligned(canvas, XCENTER, 32, AlignCenter, AlignCenter, line);
             if(*p) {
+                canvas_draw_str_aligned(
+                    canvas, XCENTER, DETAILS_LINE1_Y, AlignCenter, AlignCenter, line);
                 celebrity_take_line(canvas, p, line, sizeof(line), 120);
-                canvas_draw_str_aligned(canvas, XCENTER, 42, AlignCenter, AlignCenter, line);
+                canvas_draw_str_aligned(
+                    canvas, XCENTER, DETAILS_LINE2_Y, AlignCenter, AlignCenter, line);
+            } else {
+                canvas_draw_str_aligned(
+                    canvas, XCENTER, DETAILS_CENTER_Y, AlignCenter, AlignCenter, line);
             }
 
             const LegendEntry legend[] = {
@@ -1854,22 +1871,59 @@ static void celebrity_game_view_draw_callback(Canvas* canvas, void* model) {
         }
 
         case StateGameOver: {
-            canvas_set_font(canvas, FontPrimary);
-            canvas_draw_str_aligned(canvas, XCENTER, 6, AlignCenter, AlignTop, "Game Over");
-            canvas_draw_line(canvas, 10, 16, 118, 16);
+            /* The highest score wins; level on top is a tie, however many
+             * teams are level, and the score rows below say who they are. */
+            uint8_t best = app->team_score[0];
+            uint8_t winners = 0;
+            uint8_t first = 0;
+            for(uint8_t i = 0; i < app->team_count; i++) {
+                if(app->team_score[i] > best) best = app->team_score[i];
+            }
+            for(uint8_t i = 0; i < app->team_count; i++) {
+                if(app->team_score[i] != best) continue;
+                if(winners == 0) first = i;
+                winners++;
+            }
+
+            char winner[32];
+            if(winners == 1) {
+                snprintf(winner, sizeof(winner), "Team %u wins!", (unsigned)first + 1);
+            } else {
+                snprintf(winner, sizeof(winner), "It's a tie!");
+            }
+
+            canvas_set_custom_u8g2_font(canvas, celebrity_font_accented);
+            canvas_draw_str_aligned(
+                canvas, XCENTER, NOTICE_CENTER_Y, AlignCenter, AlignCenter, winner);
+
+            /* Up to two rows, two teams each, so four teams still fit the details
+             * half; a lone team is centred in it. */
             canvas_set_font(canvas, FontSecondary);
             char text_str[64];
-            for(uint8_t i = 0; i < app->team_count && i < TEAM_MAX; i++) {
-                snprintf(
-                    text_str,
-                    sizeof(text_str),
-                    "Team %u: %d",
-                    (unsigned)i + 1,
-                    app->team_score[i]);
-                canvas_draw_str_aligned(canvas, XCENTER, 21 + i * 8, AlignCenter, AlignTop, text_str);
+            const uint8_t per_row = (uint8_t)((app->team_count + 1) / 2);
+            const uint8_t rows = (uint8_t)((app->team_count + per_row - 1) / per_row);
+            for(uint8_t row = 0; row < rows; row++) {
+                size_t used = 0;
+                text_str[0] = '\0';
+                for(uint8_t col = 0; col < per_row; col++) {
+                    const uint8_t team = (uint8_t)(row * per_row + col);
+                    if(team >= app->team_count) break;
+                    used += (size_t)snprintf(
+                        text_str + used,
+                        sizeof(text_str) - used,
+                        "%sTeam %u: %d",
+                        col ? "   " : "",
+                        (unsigned)team + 1,
+                        app->team_score[team]);
+                }
+                if(used == 0) continue;
+                const int16_t y = (rows == 1) ? DETAILS_CENTER_Y
+                                              : (row == 0 ? DETAILS_LINE1_Y : DETAILS_LINE2_Y);
+                canvas_draw_str_aligned(canvas, XCENTER, y, AlignCenter, AlignCenter, text_str);
             }
             const LegendEntry legend[] = {
-                {&I_back_button, "Back to title"},
+                {&I_select, "Play again"},
+                {&I_back_button, "Stop"},
             };
             celebrity_draw_legend(canvas, legend, COUNT_OF(legend));
             break;
@@ -1940,11 +1994,13 @@ static bool celebrity_game_view_input_callback(InputEvent* event, void* ctx) {
         celebrity_game_redraw(app);
         return true;
     } else if(app->state == StatePausedDesc) {
+        /* The legend says Scroll and Back, and those are the only controls:
+         * OK does nothing here. */
         if(event->key == InputKeyUp) {
             celebrity_page_scroll(app, -1);
         } else if(event->key == InputKeyDown) {
             celebrity_page_scroll(app, 1);
-        } else if(event->key == InputKeyOk || event->key == InputKeyBack) {
+        } else if(event->key == InputKeyBack) {
             app->state = StateGamePaused;
         }
         celebrity_game_redraw(app);
@@ -1988,6 +2044,14 @@ static bool celebrity_game_view_input_callback(InputEvent* event, void* ctx) {
         }
         celebrity_game_redraw(app);
         return true;
+    } else if(app->state == StateGameOver) {
+        /* OK starts another game with the same settings; Back falls through to
+         * the navigation callback, which returns to the title. */
+        if(event->key == InputKeyOk) {
+            celebrity_start_game(app);
+            celebrity_game_redraw(app);
+            return true;
+        }
     }
 
     return false;

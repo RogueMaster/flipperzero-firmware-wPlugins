@@ -129,6 +129,9 @@ still play, they just cannot be selected that way.
   neither team inherits the name the other one got stuck on.
 - The **Round** counter goes up when every team has had a turn. It is only a
   display — no rule depends on it.
+- When every name has been guessed, the screen names the winner and shows the
+  final scores. **OK** plays again with the same settings; **Back** returns to
+  the title.
 
 ## Language
 
