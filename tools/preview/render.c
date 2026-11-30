@@ -23,6 +23,7 @@
 
 #include "icons_generated.h"
 #include "../../text_wrap.h"
+#include "../../celebrity_font.h"
 #include "strings_generated.h"
 
 #define COUNT_OF(a) (sizeof(a) / sizeof((a)[0]))
@@ -204,6 +205,40 @@ static const LegendSpec text_legend[] = {
     {"back_button", "Back"},
 };
 
+/* main.c: case StateGameActive — the name to describe, the clock, and the
+ * team, round and score of the turn. The app draws the name with its own
+ * accented font, which this includes from the repository. */
+static void draw_game(unsigned teams, const int* score, unsigned remaining, unsigned round) {
+    (void)teams, (void)score;
+
+    char text_str[80];
+    char line[64];
+    const char* name = "Wolfgang Amadeus Mozart"; /* long enough to wrap */
+    const char* p;
+
+    set_font(celebrity_font_accented);
+    p = take_line(name, line, sizeof(line), 124);
+    draw_str_aligned(XCENTER, 12, AlignCenter, AlignCenter, line);
+    if(*p) {
+        take_line(p, line, sizeof(line), 124);
+        draw_str_aligned(XCENTER, 24, AlignCenter, AlignCenter, line);
+    }
+
+    set_font(u8g2_font_haxrcorp4089_tr);
+    snprintf(text_str, sizeof(text_str), "Time: %us", remaining);
+    draw_str_aligned(XCENTER, 34, AlignCenter, AlignCenter, text_str);
+
+    snprintf(text_str, sizeof(text_str), "Team 2, Round %u, Score 3", round);
+    draw_str_aligned(XCENTER, 44, AlignCenter, AlignCenter, text_str);
+}
+
+static const LegendSpec game_legend[] = {
+    {"ButtonLeft_4x7", "Pass"},
+    {"ButtonRight_4x7", "Next"},
+    {"select", "Pause"},
+    {"back_button", "Stop"},
+};
+
 typedef struct {
     const char* name;
     const char* blurb;
@@ -214,6 +249,7 @@ typedef struct {
 } Screen;
 
 static const Screen screens[] = {
+    {"game", "a turn in progress, for 1 to 4 teams", draw_game, game_legend, COUNT_OF(game_legend), true},
     {"pause", "the pause screen, for 1 to 4 teams", draw_pause, pause_legend, COUNT_OF(pause_legend), true},
     {"text", "a wrapped page, holding How to play", draw_text, text_legend, COUNT_OF(text_legend), false},
 };

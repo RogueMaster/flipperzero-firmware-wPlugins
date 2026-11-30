@@ -241,7 +241,7 @@ def render(binary, screen, teams, remaining, dest, round_number):
     return result.stdout.rstrip(), result.returncode
 
 
-def to_image(raw_path, scale):
+def to_image(raw_path, scale, grid=True):
     """The framebuffer as a picture: u8g2's vertical-top-lsb layout, one byte per
     column per 8-row tile, bit 0 at the top."""
     from PIL import Image, ImageDraw
@@ -255,15 +255,19 @@ def to_image(raw_path, scale):
                 pixels[x, y] = 0
 
     big = image.convert("RGB").resize((SCREEN_W * scale, SCREEN_H * scale), Image.NEAREST)
-    grid = big.copy()
-    draw = ImageDraw.Draw(grid)
+    grid_image = big.copy()
+    draw = ImageDraw.Draw(grid_image)
     for x in range(0, SCREEN_W * scale + 1, 8):  # every 8 device pixels
         draw.line([(x, 0), (x, SCREEN_H * scale)], fill=(232, 232, 228))
     for y in range(0, SCREEN_H * scale + 1, 8):
         draw.line([(0, y), (SCREEN_W * scale, y)], fill=(232, 232, 228))
     ink = big.convert("L").point(lambda v: 255 if v < 128 else 0)
-    grid.paste(Image.new("RGB", grid.size, (20, 20, 20)), (0, 0), ink)
-    return grid
+    if grid:
+        grid_image.paste(Image.new("RGB", grid_image.size, (20, 20, 20)), (0, 0), ink)
+        return grid_image
+    out = Image.new("RGB", big.size, (255, 255, 255))
+    out.paste(Image.new("RGB", big.size, (20, 20, 20)), (0, 0), ink)
+    return out
 
 
 def contact_sheet(panels, scale, dest):
@@ -293,6 +297,12 @@ def main():
     parser.add_argument("--remaining", type=int, default=45, help="seconds left on the clock")
     parser.add_argument("--round", type=int, default=2, help="round number to show")
     parser.add_argument("--scale", type=int, default=4, help="pixels per device pixel (default 4)")
+    parser.add_argument(
+        "--bare",
+        action="store_true",
+        help="write the screen alone, no grid and no caption, for documentation",
+    )
+    parser.add_argument("--out-dir", help="where --bare writes its images (default tools/preview/out)")
     parser.add_argument("--list", action="store_true", help="list the screens render.c knows")
     args = parser.parse_args()
 
@@ -334,14 +344,21 @@ def main():
             report, code = render(binary, screen, teams, args.remaining, raw, args.round)
             overlap = overlap or code == 1
             print(report)
-            image = to_image(raw, args.scale)
-            if by_teams:
+            image = to_image(raw, args.scale, grid=not args.bare)
+            if args.bare:
+                dest_dir = Path(args.out_dir) if args.out_dir else OUT
+                dest_dir.mkdir(parents=True, exist_ok=True)
+                image.save(dest_dir / ("%s.png" % screen))
+                print("wrote %s" % (dest_dir / ("%s.png" % screen)))
+            if by_teams and not args.bare:
                 # One file per variant; a screen drawn once needs only the sheet,
                 # which would otherwise be written over by its own panel.
                 image.save(OUT / ("%s-%uteams.png" % (screen, teams)))
             panels.append(
                 ("%d team%s" % (teams, "" if teams == 1 else "s") if by_teams else screen, image))
             print()
+        if args.bare:
+            continue
         sheet = OUT / ("%s.png" % screen)
         contact_sheet(panels, args.scale, sheet)
         print("wrote %s" % sheet.relative_to(REPO))

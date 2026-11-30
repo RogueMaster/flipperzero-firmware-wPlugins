@@ -9,6 +9,21 @@ up.
 The app is a single external application: it builds against whichever firmware
 you point it at and needs no firmware sources in this directory.
 
+## What it looks like
+
+A turn in progress — the name to describe, the clock, and the team's round and
+score:
+
+![A turn in progress](docs/screens/game.png)
+
+Paused, with every team's score:
+
+![Paused](docs/screens/pause.png)
+
+How to play:
+
+![How to play](docs/screens/how-to-play.png)
+
 ## Building
 
 With [ufbt](https://pypi.org/project/ufbt/), which fetches the SDK it needs and
@@ -134,6 +149,17 @@ own coordinates, and writes a PNG of it:
 python3 tools/preview/preview.py                    # every screen
 python3 tools/preview/preview.py --screen pause --teams 4
 python3 tools/preview/preview.py --list             # what can be drawn
+```
+
+By default each PNG is at 4× with a faint 8-pixel grid and a caption. `--bare`
+writes the screen on its own, with no grid or caption, to `--out-dir` — which is
+how the pictures at the top of this file are made:
+
+```
+python3 tools/preview/preview.py --bare --out-dir docs/screens --screen game --teams 2
+python3 tools/preview/preview.py --bare --out-dir docs/screens --screen pause --teams 4
+python3 tools/preview/preview.py --bare --out-dir docs/screens --screen text
+mv docs/screens/text.png docs/screens/how-to-play.png
 ```
 
 The pause screen is drawn once per team count, since it lays out the scores from
