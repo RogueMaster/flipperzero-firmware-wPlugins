@@ -245,8 +245,8 @@ static void draw_game(unsigned teams, const int* score, unsigned remaining, unsi
 }
 
 static const LegendSpec game_legend[] = {
-    {"ButtonLeft_4x7", "Pass"},
-    {"ButtonRight_4x7", "Next"},
+    {"ButtonRight_4x7", "Got it!"},
+    {"ButtonLeft_4x7", "Skip"},
     {"select", "Pause"},
     {"back_button", "Stop"},
 };

@@ -1585,12 +1585,12 @@ static void celebrity_draw_legend(Canvas* canvas, const LegendEntry* entries, si
 }
 
 static void celebrity_draw_text_page(Canvas* canvas, CelebrityApp* app) {
-    /* The pause cheat holds a name and a description straight from the CSV, so
-     * it draws with the accented font: FontSecondary is ASCII-only, and
-     * "Beyoncé" would otherwise lose its last letter. How to play and About
+    /* The pause cheat holds a name and a description straight from the CSV, so it
+     * draws with the regular-weight accented font: FontSecondary is ASCII-only,
+     * and "Beyoncé" would otherwise lose its last letter. How to play and About
      * are ASCII and keep the smaller UI font. */
     if(app->state == StatePausedDesc) {
-        canvas_set_custom_u8g2_font(canvas, celebrity_font_accented);
+        canvas_set_custom_u8g2_font(canvas, celebrity_font_accented_regular);
     } else {
         canvas_set_font(canvas, FontSecondary);
     }
@@ -1732,8 +1732,8 @@ static void celebrity_game_view_draw_callback(Canvas* canvas, void* model) {
             canvas_draw_str_aligned(canvas, XCENTER, 44, AlignCenter, AlignCenter, text_str);
 
             const LegendEntry legend[] = {
-                {&I_ButtonLeft_4x7, "Pass"},
-                {&I_ButtonRight_4x7, "Next"},
+                {&I_ButtonRight_4x7, "Got it!"},
+                {&I_ButtonLeft_4x7, "Skip"},
                 {&I_select, "Pause"},
                 {&I_back_button, "Stop"},
             };

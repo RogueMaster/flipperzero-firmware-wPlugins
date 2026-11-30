@@ -121,8 +121,8 @@ still play, they just cannot be selected that way.
 - Settings hold the sound, the turn length (30/60/90 s), how many names to draw
   (20/40/60), the number of teams (1–4) and the people filter. They are saved to
   `settings.cfg` on the device.
-- Under the timer: **Pass** moves on without scoring, **Next** scores and moves
-  on, **OK** pauses, **Back** stops.
+- Under the timer: **Skip** moves on without scoring, **Got it!** scores and
+  moves on, **OK** pauses, **Back** stops.
 - While paused, **OK** resumes and **Up** reveals the current person's
   description and attributes — useful when a clue lands badly.
 - Each team's turn draws a fresh random name from the ones still unguessed, so
