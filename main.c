@@ -41,7 +41,19 @@
 #define SETTING_CELEBRITY_COUNT "celebrity_count"
 #define SETTING_GAME_TIMER "celebrity_timer"
 #define SETTING_TEAM_COUNT "celebrity_teams"
+/* One line per filter, so this key repeats:
+ *
+ *     celebrity_filter=Culture,greek,norse,
+ *
+ * The attribute first, then its values, every field terminated by a comma. That
+ * is what keeps "no values" ("Culture,") distinct from "the blank value"
+ * ("Culture,,"). Fields can never contain a comma — celebrity_row_split cuts
+ * every CSV field at one — so the separator is unambiguous. */
+#define SETTING_FILTER "celebrity_filter"
+/* Superseded by SETTING_FILTER when a second attribute could be filtered. Read
+ * so a choice made before the update survives it, never written. */
 #define SETTING_PEOPLE_ATTR "celebrity_attr"
+#define SETTING_PEOPLE_VALUES "celebrity_values"
 #define SETTING_PEOPLE_VALUE "celebrity_value"
 
 #define TIMER_SECONDS 30
@@ -108,10 +120,29 @@
  * A row is buffered whole (rows average 140 bytes, longest is 183) because
  * filtering needs to reach whichever attribute column is selected. */
 #define ROW_MAX 256
-#define ATTR_MAX 8          /* attribute columns we can hold */
+/* Attribute columns we can hold. The shipped database uses all eight, so this
+ * count is deliberately above the file's: a column added to the CSV — a
+ * "who chose this one" column, say — must show up in the picker rather than
+ * being dropped off the end in silence. */
+#define ATTR_MAX 12
 #define ATTR_NAME_LEN 16    /* longest attribute name is 13 */
 #define ATTR_VALUES_MAX 128 /* values held for the attribute being picked */
 #define VALUE_LEN 16        /* longest value is 13 */
+/* How many values of one attribute can be selected at once. Raising it raises
+ * the RAM this costs — FILTERS_MAX filters of FILTER_VALUES_MAX values — and the
+ * length of the line a saved filter occupies. */
+#define FILTER_VALUES_MAX 16
+/* At most one filter per attribute, so this is also the ceiling on how many
+ * attributes can be constrained at once. */
+#define FILTERS_MAX ATTR_MAX
+
+/* One filter: an attribute, and the values of it that count. Several filters are
+ * ANDed; the values inside one are ORed. */
+typedef struct {
+    char attr[ATTR_NAME_LEN];
+    char values[FILTER_VALUES_MAX][VALUE_LEN];
+    uint8_t value_count;
+} CelebrityFilter;
 
 /* Default celebrities list */
 static const char* DEFAULT_CELEBRITIES[] = {
@@ -173,14 +204,20 @@ typedef struct {
     int8_t page_scroll;
     int8_t page_lines;
 
-    /* Only people whose attribute named `filter_attr` equals `filter_value`
-     * are eligible. An empty filter_attr means "All".
+    /* The filter: one entry per attribute in use, ANDed; see the people filter
+     * section for what an entry means. No entries at all is "All".
      *
-     * Stored by name, not column index: the name is the stable identity (it
-     * comes from the CSV header), and the index is derived at read time so it
-     * can't go stale if the columns are reordered. */
+     * Attributes and values are stored by name rather than column or list
+     * index: a name is the stable identity (it comes from the CSV header), and
+     * an index would silently point at something else the moment the file was
+     * edited. A value that is the empty string means the attribute is blank,
+     * which is how the "(none)" row is held. */
+    CelebrityFilter filters[FILTERS_MAX];
+    uint8_t filter_count;
+
+    /* Which attribute's values the picker is showing. Not part of the filter and
+     * not saved — it is where you are, not what is selected. */
     char filter_attr[ATTR_NAME_LEN];
-    char filter_value[VALUE_LEN];
 
     /* GUI modules */
     Submenu* title_menu;
@@ -309,20 +346,161 @@ static void celebrity_install_database(void) {
     furi_record_close(RECORD_STORAGE);
 }
 
+/* --- The people filter ------------------------------------------------------
+ *
+ * A filter is one attribute and the values of it that count as a match. Its
+ * values are ORed — a row is eligible if the cell equals any of them — and
+ * several filters are ANDed, so a row has to satisfy every filter.
+ *
+ * A filter with no values is not a filter at all, and is dropped rather than
+ * kept empty. That is what makes "nothing ticked" mean "this attribute is not
+ * being constrained", and it is why the attribute list can show a tick for the
+ * attributes in use and nothing at all for the rest. */
+
+static const CelebrityFilter* celebrity_filter_find(const CelebrityApp* app, const char* attr) {
+    for(uint8_t i = 0; i < app->filter_count; i++) {
+        if(strcmp(app->filters[i].attr, attr) == 0) return &app->filters[i];
+    }
+    return NULL;
+}
+
+static bool celebrity_filter_group_has(const CelebrityFilter* group, const char* value) {
+    if(!group) return false;
+    for(uint8_t i = 0; i < group->value_count; i++) {
+        if(strcmp(group->values[i], value) == 0) return true;
+    }
+    return false;
+}
+
+/* The filter for an attribute, created empty if there is none yet. NULL when
+ * there is no room for another, which needs the attribute to be one the file
+ * does not already have a filter for — see FILTERS_MAX. */
+static CelebrityFilter* celebrity_filter_touch(CelebrityApp* app, const char* attr) {
+    for(uint8_t i = 0; i < app->filter_count; i++) {
+        if(strcmp(app->filters[i].attr, attr) == 0) return &app->filters[i];
+    }
+    if(app->filter_count >= FILTERS_MAX) return NULL;
+
+    CelebrityFilter* filter = &app->filters[app->filter_count++];
+    memset(filter, 0, sizeof(*filter));
+    strncpy(filter->attr, attr, ATTR_NAME_LEN - 1);
+    return filter;
+}
+
+/* Select one more value for an attribute. False only when that attribute's
+ * filter is full, or there is no room for another filter — the one case a caller
+ * has to say something about. */
+static bool celebrity_filter_add(CelebrityApp* app, const char* attr, const char* value) {
+    if(strlen(attr) >= ATTR_NAME_LEN) return false;
+    if(strlen(value) >= VALUE_LEN) return false; /* too long to be a file value */
+
+    const CelebrityFilter* existing = celebrity_filter_find(app, attr);
+    if(celebrity_filter_group_has(existing, value)) return true;
+    if(existing && existing->value_count >= FILTER_VALUES_MAX) return false;
+
+    CelebrityFilter* filter = celebrity_filter_touch(app, attr);
+    if(!filter) return false;
+
+    strncpy(filter->values[filter->value_count], value, VALUE_LEN - 1);
+    filter->values[filter->value_count][VALUE_LEN - 1] = '\0';
+    filter->value_count++;
+    return true;
+}
+
+/* Untick a value. The filter stops existing when its last value goes, so an
+ * attribute with nothing selected leaves no trace in the filter. */
+static void celebrity_filter_remove(CelebrityApp* app, const char* attr, const char* value) {
+    for(uint8_t i = 0; i < app->filter_count; i++) {
+        CelebrityFilter* filter = &app->filters[i];
+        if(strcmp(filter->attr, attr) != 0) continue;
+
+        for(uint8_t v = 0; v < filter->value_count; v++) {
+            if(strcmp(filter->values[v], value) != 0) continue;
+            /* Values are a set — nothing reads them in order — so fill the hole
+             * from the end rather than shifting the tail down. */
+            filter->value_count--;
+            memcpy(filter->values[v], filter->values[filter->value_count], VALUE_LEN);
+            if(filter->value_count == 0) {
+                app->filter_count--;
+                *filter = app->filters[app->filter_count];
+            }
+            return;
+        }
+        return;
+    }
+}
+
+static void celebrity_filters_clear(CelebrityApp* app) {
+    app->filter_count = 0;
+}
+
+/* Read one stored line — the attribute, then its values, every field terminated
+ * by a comma:
+ *
+ *     Culture,greek,norse,
+ *
+ * so "Culture," carries no values and reads back as no filter, while
+ * "Culture,," is the single blank value. Values and attribute names can never
+ * contain a comma: every CSV field is cut at one. */
+static void celebrity_filter_parse_line(CelebrityApp* app, const char* text) {
+    char attr[ATTR_NAME_LEN];
+    size_t n = 0;
+    while(*text && *text != ',' && n < ATTR_NAME_LEN - 1) attr[n++] = *text++;
+    attr[n] = '\0';
+    while(*text && *text != ',') text++; /* an over-long name is stepped over */
+    if(*text == ',') text++;
+    if(attr[0] == '\0') return;
+
+    while(*text) {
+        char value[VALUE_LEN];
+        size_t m = 0;
+        while(*text && *text != ',' && m < VALUE_LEN - 1) value[m++] = *text++;
+        value[m] = '\0';
+        while(*text && *text != ',') text++;
+        if(*text == ',') text++;
+        celebrity_filter_add(app, attr, value);
+    }
+}
+
+/* Write one filter in that form. Returns the length written, so a caller can
+ * carry on appending after it. */
+static size_t
+    celebrity_filter_serialize_line(const CelebrityFilter* filter, char* out, size_t out_size) {
+    size_t n = (size_t)snprintf(out, out_size, "%s,", filter->attr);
+    for(uint8_t i = 0; i < filter->value_count && n < out_size; i++) {
+        n += (size_t)snprintf(out + n, out_size - n, "%s,", filter->values[i]);
+    }
+    if(n >= out_size) n = out_size - 1;
+    out[n] = '\0';
+    return n;
+}
+
 static void celebrity_settings_load(CelebrityApp* app) {
     app->sounds_enabled = true;
     app->num_celebrities = DEFAULT_NUM_CELEBRITIES;
     app->game_timer_seconds = TIMER_SECONDS;
-    app->filter_attr[0] = '\0'; /* All */
-    app->filter_value[0] = '\0';
+    app->filter_attr[0] = '\0'; /* no attribute open */
+    celebrity_filters_clear(app);
+
+    /* Settings written before several attributes could be filtered: an attribute
+     * under one key and a single value under another. Collected here and turned
+     * into one filter at the end, so an existing choice survives the update
+     * instead of quietly resetting to All. */
+    char legacy_attr[ATTR_NAME_LEN];
+    char legacy_value[VALUE_LEN];
+    legacy_attr[0] = '\0';
+    legacy_value[0] = '\0';
 
     Storage* storage = furi_record_open(RECORD_STORAGE);
     File* file = storage_file_alloc(storage);
     if(storage_file_open(
             file, APP_DATA_PATH(SETTINGS_FILE), FSAM_READ, FSOM_OPEN_EXISTING)) {
+        /* Sized from the file rather than a fixed ceiling: how many filters are
+         * saved decides how long it is, and a buffer big enough for the worst
+         * case would be most of the app's stack. */
         size_t size = storage_file_size(file);
-        if(size > 0 && size < 512) {
-            char buf[512];
+        char* buf = (size > 0) ? malloc(size + 1) : NULL;
+        if(buf) {
             size_t read = storage_file_read(file, buf, size);
             buf[read] = '\0';
 
@@ -347,22 +525,34 @@ static void celebrity_settings_load(CelebrityApp* app) {
                     } else if(strcmp(key, SETTING_TEAM_COUNT) == 0) {
                         int teams = atoi(val);
                         if(teams >= 1 && teams <= TEAM_MAX) app->team_count = (uint8_t)teams;
+                    } else if(strcmp(key, SETTING_FILTER) == 0) {
+                        /* One line per filter, so the key repeats. */
+                        celebrity_filter_parse_line(app, val);
                     } else if(strcmp(key, SETTING_PEOPLE_ATTR) == 0) {
-                        strncpy(app->filter_attr, val, ATTR_NAME_LEN - 1);
-                        app->filter_attr[ATTR_NAME_LEN - 1] = '\0';
+                        strncpy(legacy_attr, val, ATTR_NAME_LEN - 1);
+                        legacy_attr[ATTR_NAME_LEN - 1] = '\0';
+                    } else if(strcmp(key, SETTING_PEOPLE_VALUES) == 0) {
+                        /* The list key of the one-attribute version. */
+                        strncpy(legacy_value, val, VALUE_LEN - 1);
+                        legacy_value[VALUE_LEN - 1] = '\0';
                     } else if(strcmp(key, SETTING_PEOPLE_VALUE) == 0) {
-                        strncpy(app->filter_value, val, VALUE_LEN - 1);
-                        app->filter_value[VALUE_LEN - 1] = '\0';
+                        strncpy(legacy_value, val, VALUE_LEN - 1);
+                        legacy_value[VALUE_LEN - 1] = '\0';
                     }
                 }
 
                 line = next;
             }
+            free(buf);
         }
         storage_file_close(file);
     }
     storage_file_free(file);
     furi_record_close(RECORD_STORAGE);
+
+    if(app->filter_count == 0 && legacy_attr[0]) {
+        celebrity_filter_add(app, legacy_attr, legacy_value);
+    }
 }
 
 static void celebrity_settings_save(CelebrityApp* app) {
@@ -370,15 +560,24 @@ static void celebrity_settings_save(CelebrityApp* app) {
     File* file = storage_file_alloc(storage);
     if(storage_file_open(
             file, APP_DATA_PATH(SETTINGS_FILE), FSAM_WRITE, FSOM_CREATE_ALWAYS)) {
-        char buf[160];
-        int n = snprintf(buf, sizeof(buf), "%s=%s\n%s=%d\n%s=%d\n%s=%lu\n%s=%s\n%s=%s\n",
+        char line[ATTR_NAME_LEN + FILTER_VALUES_MAX * VALUE_LEN + 32];
+
+        /* The scalars first, then one line per filter — the filter key repeats,
+         * since how many there are is not fixed. Each line is written as it is
+         * built so the whole file never has to sit in a buffer. */
+        int n = snprintf(line, sizeof(line), "%s=%s\n%s=%d\n%s=%d\n%s=%lu\n",
             SETTING_SOUNDS, app->sounds_enabled ? "true" : "false",
             SETTING_CELEBRITY_COUNT, app->num_celebrities,
             SETTING_TEAM_COUNT, app->team_count,
-            SETTING_GAME_TIMER, app->game_timer_seconds,
-            SETTING_PEOPLE_ATTR, app->filter_attr,
-            SETTING_PEOPLE_VALUE, app->filter_value);
-        storage_file_write(file, buf, (size_t)n);
+            SETTING_GAME_TIMER, app->game_timer_seconds);
+        storage_file_write(file, line, (size_t)n);
+
+        for(uint8_t i = 0; i < app->filter_count; i++) {
+            size_t used = (size_t)snprintf(line, sizeof(line), "%s=", SETTING_FILTER);
+            used += celebrity_filter_serialize_line(&app->filters[i], line + used, sizeof(line) - used);
+            line[used++] = '\n';
+            storage_file_write(file, line, used);
+        }
         storage_file_close(file);
     }
     storage_file_free(file);
@@ -434,6 +633,62 @@ static void celebrity_row_split(CelebrityRow* row) {
             row->field[row->count++] = p + 1;
         }
     }
+}
+
+/* Resolve each filter's attribute to a column in the header row.
+ *
+ * A filter whose attribute is not in the file resolves to -1 and is then
+ * ignored rather than matching nothing: editing the CSV should make a filter
+ * stop applying, not make the game hand out no names at all. */
+static void celebrity_filter_resolve_cols(
+    const CelebrityApp* app,
+    const CelebrityRow* header,
+    int8_t* cols) {
+    for(uint8_t f = 0; f < app->filter_count; f++) {
+        cols[f] = -1;
+        for(uint8_t i = 1; i + 1 < header->count; i++) {
+            if(strcmp(header->field[i], app->filters[f].attr) == 0) {
+                cols[f] = (int8_t)i;
+                break;
+            }
+        }
+    }
+}
+
+/* Does a row pass the people filter?
+ *
+ * Every filter has to pass (ANDed), and within one filter the cell has to equal
+ * any one of its values (ORed) — so ticking two values widens the set, and
+ * constraining a second attribute narrows it. A cell that is blank passes only
+ * if blank was chosen. A row too short to reach the column counts as blank
+ * rather than as a non-match.
+ *
+ * A function of its own because this is the rule the whole feature hangs on: it
+ * is what the picked values mean, and the only part of the picker worth testing
+ * on its own. */
+static bool celebrity_row_matches_filter(
+    const CelebrityApp* app,
+    const int8_t* cols,
+    const CelebrityRow* row) {
+    for(uint8_t f = 0; f < app->filter_count; f++) {
+        /* A filter with no values cannot exist — unticking the last value
+         * removes it — but treating one as "no constraint" costs nothing and
+         * means a corrupt settings file cannot empty the game. */
+        if(cols[f] < 0 || app->filters[f].value_count == 0) continue;
+
+        const char* cell = "";
+        if((uint8_t)cols[f] < row->count) cell = row->field[cols[f]];
+
+        bool eligible = false;
+        for(uint8_t v = 0; v < app->filters[f].value_count; v++) {
+            if(strcmp(cell, app->filters[f].values[v]) == 0) {
+                eligible = true;
+                break;
+            }
+        }
+        if(!eligible) return false;
+    }
+    return true;
 }
 
 /* Return false to stop the walk early. */
@@ -502,7 +757,11 @@ static uint8_t attr_value_count = 0;
 
 static void celebrity_add_attr_value(const char* value) {
     size_t len = strlen(value);
-    if(len == 0 || len >= VALUE_LEN) return;
+    if(len >= VALUE_LEN) return;
+    /* An empty value is kept. A blank cell is a value like any other — in this
+     * data it is often the most common one — and it is what the picker shows as
+     * "(none)", so dropping it here would make "only people with nothing
+     * recorded here" impossible to ask for. */
 
     for(uint8_t i = 0; i < attr_value_count; i++) {
         if(strcmp(attr_values[i], value) == 0) return;
@@ -555,8 +814,12 @@ static bool celebrity_value_row(CelebrityRow* row, void* ctx_) {
         return true; /* header */
     }
 
-    if(ctx->attr_col >= 0 && (uint8_t)ctx->attr_col < row->count) {
-        celebrity_add_attr_value(row->field[ctx->attr_col]);
+    if(ctx->attr_col >= 0) {
+        /* A row that stops before this column has it blank, same as an empty
+         * cell, so both count towards the "(none)" value. */
+        const char* value = "";
+        if((uint8_t)ctx->attr_col < row->count) value = row->field[ctx->attr_col];
+        celebrity_add_attr_value(value);
     }
     return true;
 }
@@ -696,9 +959,9 @@ static bool celebrity_lookup_person(const char* name, char* out, size_t out_size
 typedef struct {
     uint8_t want;
     uint32_t matched;
-    const char* attr; /* attribute name; NULL/"" accepts every row */
-    const char* value;
-    int8_t attr_col; /* resolved from the header; -1 means no filter */
+    uint32_t rows; /* data rows seen, matched or not */
+    const CelebrityApp* app; /* the filter is read from here */
+    int8_t cols[FILTERS_MAX]; /* one column per filter, resolved from the header */
     bool header_done;
 } CelebritySampleCtx;
 
@@ -706,27 +969,15 @@ static bool celebrity_sample_row(CelebrityRow* row, void* ctx_) {
     CelebritySampleCtx* ctx = ctx_;
 
     if(!ctx->header_done) {
-        /* Resolve the attribute name to a column once, from the header — the
+        /* Resolve the filter attributes to columns once, from the header — the
          * row we are already reading. */
         ctx->header_done = true;
-        ctx->attr_col = -1;
-        if(ctx->attr && ctx->attr[0]) {
-            for(uint8_t i = 1; i + 1 < row->count; i++) {
-                if(strcmp(row->field[i], ctx->attr) == 0) {
-                    ctx->attr_col = (int8_t)i;
-                    break;
-                }
-            }
-        }
+        celebrity_filter_resolve_cols(ctx->app, row, ctx->cols);
         return true; /* the header is not a person */
     }
 
-    if(ctx->attr_col >= 0) {
-        /* A person with that attribute left blank simply never matches. */
-        uint8_t f = (uint8_t)ctx->attr_col;
-        if(f >= row->count) return true;
-        if(strcmp(row->field[f], ctx->value) != 0) return true;
-    }
+    ctx->rows++;
+    if(!celebrity_row_matches_filter(ctx->app, ctx->cols, row)) return true;
 
     const char* name = row->field[0];
     ctx->matched++;
@@ -742,26 +993,27 @@ static bool celebrity_sample_row(CelebrityRow* row, void* ctx_) {
 }
 
 /* Stream the CSV once and keep a uniform random sample of up to `want` names
- * from the rows where attribute `attr` equals `value` (pass attr < 0 for
- * everyone).
+ * from the rows the current filter accepts: the chosen attribute holds any one
+ * of the chosen values, or everyone if no filter is set.
  *
  * Reservoir sampling: after the k-th matching row, every one of those k rows
  * is held with probability want/k, so the final set is uniform over the whole
  * file — a person's position in the CSV does not affect their odds.
  *
  * Returns how many rows matched, which may exceed `want` (or fall short). */
-static uint32_t celebrity_sample(uint8_t want, const char* attr, const char* value) {
+static uint32_t celebrity_sample(const CelebrityApp* app, uint8_t want, uint32_t* rows_seen) {
     if(want > MAX_WORDS) want = MAX_WORDS;
 
     CelebritySampleCtx ctx = {
         .want = want,
         .matched = 0,
-        .attr = attr,
-        .value = value,
-        .attr_col = -1,
+        .rows = 0,
+        .app = app,
+        .cols = {0},
         .header_done = false};
     celebrity_for_each_row(celebrity_sample_row, &ctx);
 
+    *rows_seen = ctx.rows;
     num_words = (ctx.matched < want) ? (uint8_t)ctx.matched : want;
 
     /* Reservoir slots correlate with file order — slot 0 tends to hold the
@@ -809,11 +1061,25 @@ static void title_menu_callback(void* context, uint32_t index) {
 
         /* Draw a fresh sample every round, so replaying doesn't repeat the
          * same people. */
-        uint32_t matched =
-            celebrity_sample(app->num_celebrities, app->filter_attr, app->filter_value);
+        uint32_t rows = 0;
+        uint32_t matched = celebrity_sample(app, app->num_celebrities, &rows);
         if(matched == 0) {
-            /* No CSV, or nothing usable in it: fall back to the built-in list. */
-            celebrity_sample_defaults(app->num_celebrities);
+            if(rows == 0) {
+                /* No CSV, or nothing usable in it: the built-in list is all
+                 * there is. */
+                celebrity_sample_defaults(app->num_celebrities);
+            } else {
+                /* The database is there, so matching nothing is the filter's
+                 * doing. Falling back would silently ignore the choice that was
+                 * just made, which reads as a broken filter — say so instead. */
+                snprintf(
+                    app->error_message,
+                    sizeof(app->error_message),
+                    "No people match. Change the filter in Settings.");
+                app->state = StateError;
+                view_dispatcher_switch_to_view(app->view_dispatcher, 4);
+                return;
+            }
         }
 
         app->state = StateGameActive;
@@ -837,14 +1103,61 @@ static void title_menu_callback(void* context, uint32_t index) {
     }
 }
 
-/* Reflect the current filter on the Settings row. */
+/* Reflect the current filter on the Settings row.
+ *
+ * One filter is worth spelling out — the attribute and its values. Several are
+ * not: the row is about 22 characters wide, and a list of attributes cut
+ * off part-way would read as if it were all of them. So several become their
+ * names if they fit and a count if they do not. */
 static void celebrity_update_people_label(CelebrityApp* app) {
-    char buf[ATTR_NAME_LEN + VALUE_LEN + 12];
-    if(app->filter_attr[0] == '\0') {
+    char buf[80];
+
+    if(app->filter_count == 0) {
         snprintf(buf, sizeof(buf), "People: All");
+    } else if(app->filter_count == 1) {
+        const CelebrityFilter* filter = &app->filters[0];
+
+        /* 48 bytes is what is left of `buf` once "People: " and the longest
+         * attribute name and the "=" are accounted for, so a list that fits here
+         * cannot overflow there. Anything longer falls to the count below rather
+         * than being cut off mid-name. */
+        char list[48];
+        size_t n = 0;
+        for(uint8_t i = 0; i < filter->value_count && n < sizeof(list); i++) {
+            n += (size_t)snprintf(
+                list + n,
+                sizeof(list) - n,
+                "%s%s",
+                i ? "," : "",
+                filter->values[i][0] ? filter->values[i] : "(none)");
+        }
+        list[sizeof(list) - 1] = '\0';
+
+        if(n < sizeof(list)) {
+            snprintf(buf, sizeof(buf), "People: %s=%s", filter->attr, list);
+        } else {
+            snprintf(
+                buf,
+                sizeof(buf),
+                "People: %s (%u)",
+                filter->attr,
+                (unsigned)filter->value_count);
+        }
     } else {
-        snprintf(buf, sizeof(buf), "People: %s=%s", app->filter_attr, app->filter_value);
+        char list[48];
+        size_t n = 0;
+        for(uint8_t i = 0; i < app->filter_count && n < sizeof(list); i++) {
+            n += (size_t)snprintf(list + n, sizeof(list) - n, "%s%s", i ? "," : "", app->filters[i].attr);
+        }
+        list[sizeof(list) - 1] = '\0';
+
+        if(n < sizeof(list)) {
+            snprintf(buf, sizeof(buf), "People: %s", list);
+        } else {
+            snprintf(buf, sizeof(buf), "People: %u attributes", (unsigned)app->filter_count);
+        }
     }
+
     submenu_change_item_label(app->settings_menu, 4, buf);
 }
 
@@ -871,41 +1184,81 @@ static void celebrity_update_settings_labels(CelebrityApp* app) {
 
 static void value_menu_callback(void* context, uint32_t index);
 
+/* What one value row shows. The tick is the entire state display: a submenu item
+ * is a label and a callback and nothing else — no icon field, no runtime icon
+ * setter — so a checkbox has to be spelled out in the text. */
+static void
+    celebrity_value_row_label(const CelebrityApp* app, const char* value, char* out, size_t out_size) {
+    const bool ticked =
+        celebrity_filter_group_has(celebrity_filter_find(app, app->filter_attr), value);
+    snprintf(out, out_size, "[%c] %s", ticked ? 'x' : ' ', value[0] ? value : "(none)");
+}
+
+/* The header says what the list is a list of: a screen of ticks otherwise says
+ * nothing about which column is being ticked. */
+static void celebrity_set_value_menu_header(CelebrityApp* app) {
+    submenu_set_header(app->people_menu, app->filter_attr[0] ? app->filter_attr : "People");
+}
+
 /* Level 2: the values used by the attribute already chosen. */
 static void celebrity_build_value_menu(CelebrityApp* app) {
+    char label[VALUE_LEN + 5];
+
     submenu_reset(app->people_menu);
+    celebrity_set_value_menu_header(app);
     for(uint8_t i = 0; i < attr_value_count; i++) {
-        submenu_add_item(app->people_menu, attr_values[i], i, value_menu_callback, app);
+        celebrity_value_row_label(app, attr_values[i], label, sizeof(label));
+        submenu_add_item(app->people_menu, label, i, value_menu_callback, app);
     }
 }
 
+/* OK ticks the highlighted value, or unticks it, and stays put — the selection is
+ * built up rather than committed in one press. Back is what returns to the
+ * attribute list, and the settings are written on the way out of the app. */
 static void value_menu_callback(void* context, uint32_t index) {
     CelebrityApp* app = context;
+    if(index >= attr_value_count) return;
 
-    strncpy(app->filter_value, attr_values[index], VALUE_LEN - 1);
-    app->filter_value[VALUE_LEN - 1] = '\0';
+    const char* value = attr_values[index];
 
+    if(celebrity_filter_group_has(celebrity_filter_find(app, app->filter_attr), value)) {
+        celebrity_filter_remove(app, app->filter_attr, value);
+    } else if(!celebrity_filter_add(app, app->filter_attr, value)) {
+        /* The list is full. Say so where this widget has room, rather than
+         * letting the press quietly do nothing. */
+        char notice[32];
+        snprintf(notice, sizeof(notice), "Limit: %u values", (unsigned)FILTER_VALUES_MAX);
+        submenu_set_header(app->people_menu, notice);
+        return;
+    }
+
+    char label[VALUE_LEN + 5];
+    celebrity_value_row_label(app, value, label, sizeof(label));
+    submenu_change_item_label(app->people_menu, index, label);
+
+    /* A tick landed, so any notice the branch above left behind is stale. */
+    celebrity_set_value_menu_header(app);
     celebrity_update_people_label(app);
-    app->state = StateSettings;
-    view_dispatcher_switch_to_view(app->view_dispatcher, 1);
 }
 
 /* Level 1: which attribute to filter on, or All for no filter. */
 static void attr_menu_callback(void* context, uint32_t index) {
     CelebrityApp* app = context;
 
-    if(index == 0) { /* All */
-        app->filter_attr[0] = '\0';
-        app->filter_value[0] = '\0';
+    if(index == 0) { /* All: drop every filter */
+        celebrity_filters_clear(app);
         celebrity_update_people_label(app);
         app->state = StateSettings;
         view_dispatcher_switch_to_view(app->view_dispatcher, 1);
         return;
     }
 
+    /* Opening an attribute edits that attribute's filter and leaves the others
+     * alone, so filters accumulate instead of replacing one another. Reopening
+     * one keeps its values: going back in to look at what is ticked must not
+     * wipe it. */
     strncpy(app->filter_attr, attr_name[index - 1], ATTR_NAME_LEN - 1);
     app->filter_attr[ATTR_NAME_LEN - 1] = '\0';
-    app->filter_value[0] = '\0';
     /* Read the file for this attribute's values only. */
     celebrity_scan_values(app->filter_attr);
     celebrity_build_value_menu(app);
@@ -917,10 +1270,28 @@ static void attr_menu_callback(void* context, uint32_t index) {
  * celebrity_scan_attributes() first; this does no I/O so Back can rebuild the
  * list without re-reading the file. */
 static void celebrity_build_attr_menu(CelebrityApp* app) {
+    /* The widget draws every row alike — one font, and colour used only to fill
+     * the cursor's box (submenu.c:96-146) — so "this attribute has values
+     * selected" has to be said in the label itself. */
+    char label[ATTR_NAME_LEN + 8];
+
+    /* "All" is the state, not just an action: it is ticked exactly when nothing
+     * is being filtered. An attribute is ticked when a filter for it exists, and
+     * shows no mark at all when it does not — a row of "[ ]" marks would read as
+     * a set of choices you had declined, rather than as attributes you have not
+     * used. */
+    const bool none_active = app->filter_count == 0;
+
     submenu_reset(app->people_menu);
-    submenu_add_item(app->people_menu, "All", 0, attr_menu_callback, app);
+    submenu_add_item(
+        app->people_menu, none_active ? "[x] All" : "All", 0, attr_menu_callback, app);
     for(uint8_t i = 0; i < attr_count; i++) {
-        submenu_add_item(app->people_menu, attr_name[i], (uint32_t)i + 1, attr_menu_callback, app);
+        if(celebrity_filter_find(app, attr_name[i])) {
+            snprintf(label, sizeof(label), "[x] %s", attr_name[i]);
+        } else {
+            snprintf(label, sizeof(label), "%s", attr_name[i]);
+        }
+        submenu_add_item(app->people_menu, label, (uint32_t)i + 1, attr_menu_callback, app);
     }
 }
 
@@ -1304,15 +1675,26 @@ static void celebrity_game_view_draw_callback(Canvas* canvas, void* model) {
             break;
         }
 
-        case StateError:
+        case StateError: {
             canvas_set_font(canvas, FontPrimary);
             canvas_draw_str_aligned(canvas, XCENTER, 10, AlignCenter, AlignCenter, "Error");
             canvas_draw_line(canvas, 10, 24, 118, 24);
+
+            /* Wrapped, unlike the other one-string screens: the message says
+             * what setting to change, and that does not fit on one line. */
             canvas_set_font(canvas, FontSecondary);
-            canvas_draw_str_aligned(canvas, XCENTER, 30, AlignCenter, AlignCenter, app->error_message);
+            char line[NAME_MAX];
+            const char* p = celebrity_take_line(canvas, app->error_message, line, sizeof(line), 120);
+            canvas_draw_str_aligned(canvas, XCENTER, 32, AlignCenter, AlignCenter, line);
+            if(*p) {
+                celebrity_take_line(canvas, p, line, sizeof(line), 120);
+                canvas_draw_str_aligned(canvas, XCENTER, 42, AlignCenter, AlignCenter, line);
+            }
+
             canvas_draw_icon(canvas, 2, 54, &I_back_button);
             canvas_draw_str_aligned(canvas, 12, 54, AlignLeft, AlignTop, "Exit");
             break;
+        }
 
         case StateGameOver: {
             canvas_set_font(canvas, FontPrimary);
