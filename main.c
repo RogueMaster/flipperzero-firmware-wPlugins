@@ -1711,7 +1711,7 @@ static void celebrity_game_view_draw_callback(Canvas* canvas, void* model) {
             canvas_draw_str_aligned(canvas, XCENTER, 36, AlignCenter, AlignTop, text_str);
 
             const LegendEntry legend[] = {
-                {&I_ButtonCenter_7x7, "Go"},
+                {&I_select, "Go"},
                 {&I_back_button, "Stop"},
             };
             celebrity_draw_legend(canvas, legend, COUNT_OF(legend));
@@ -1767,7 +1767,7 @@ static void celebrity_game_view_draw_callback(Canvas* canvas, void* model) {
             const LegendEntry legend[] = {
                 {&I_ButtonLeft_4x7, "Pass"},
                 {&I_ButtonRight_4x7, "Next"},
-                {&I_ButtonCenter_7x7, "Pause"},
+                {&I_select, "Pause"},
                 {&I_back_button, "Stop"},
             };
             celebrity_draw_legend(canvas, legend, COUNT_OF(legend));
@@ -1821,7 +1821,7 @@ static void celebrity_game_view_draw_callback(Canvas* canvas, void* model) {
             canvas_draw_str_aligned(canvas, XCENTER, 26, AlignCenter, AlignTop, text_str);
 
             const LegendEntry legend[] = {
-                {&I_ButtonCenter_7x7, "Resume"},
+                {&I_select, "Resume"},
                 {&I_ButtonUp_7x4, "Who?"},
                 {&I_back_button, "Stop"},
             };

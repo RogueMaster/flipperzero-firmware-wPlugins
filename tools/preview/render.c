@@ -102,7 +102,7 @@ static void draw_buttons(void) {
         const char* icon;
         const char* label;
     } items[] = {
-        {"ButtonCenter_7x7", "Resume"},
+        {"select", "Resume"},
         {"ButtonUp_7x4", "Who?"},
         {"back_button", "Stop"},
     };
