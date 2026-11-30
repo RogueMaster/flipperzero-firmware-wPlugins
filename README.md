@@ -152,13 +152,17 @@ python3 tools/preview/preview.py --list             # what can be drawn
 ```
 
 By default each PNG is at 4× with a faint 8-pixel grid and a caption. `--bare`
-writes the screen on its own, with no grid or caption, to `--out-dir` — which is
-how the pictures at the top of this file are made:
+writes the screen on its own, with no grid or caption, to `--out-dir`;
+`--background` colours the paper behind it (a name such as `orange`, or
+`#rrggbb`). The pictures at the top of this file are 1× on orange:
 
 ```
-python3 tools/preview/preview.py --bare --out-dir docs/screens --screen game --teams 2
-python3 tools/preview/preview.py --bare --out-dir docs/screens --screen pause --teams 4
-python3 tools/preview/preview.py --bare --out-dir docs/screens --screen text
+python3 tools/preview/preview.py --bare --out-dir docs/screens --scale 1 \
+    --background orange --screen game --teams 2 --round 1
+python3 tools/preview/preview.py --bare --out-dir docs/screens --scale 1 \
+    --background orange --screen pause --teams 4
+python3 tools/preview/preview.py --bare --out-dir docs/screens --scale 1 \
+    --background orange --screen text
 mv docs/screens/text.png docs/screens/how-to-play.png
 ```
 

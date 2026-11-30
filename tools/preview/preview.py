@@ -66,6 +66,24 @@ U8G2_SOURCES = [
 
 SCREEN_W, SCREEN_H = 128, 64
 
+# What --background understands by name. Orange is Flipper's brand colour.
+BACKGROUNDS = {
+    "white": (255, 255, 255),
+    "black": (0, 0, 0),
+    "orange": (255, 130, 0),
+}
+
+
+def parse_color(value):
+    """A name from BACKGROUNDS, or #rrggbb / rrggbb."""
+    key = value.strip().lower()
+    if key in BACKGROUNDS:
+        return BACKGROUNDS[key]
+    digits = key[1:] if key.startswith("#") else key
+    if len(digits) == 6 and all(c in "0123456789abcdef" for c in digits):
+        return tuple(int(digits[i : i + 2], 16) for i in (0, 2, 4))
+    sys.exit("preview: --background wants a name or #rrggbb, not '%s'" % value)
+
 
 def find_firmware(explicit):
     """A checkout with lib/u8g2 in it; ufbt's SDK cache does not have one."""
@@ -241,9 +259,12 @@ def render(binary, screen, teams, remaining, dest, round_number):
     return result.stdout.rstrip(), result.returncode
 
 
-def to_image(raw_path, scale, grid=True):
+def to_image(raw_path, scale, grid=True, background=(255, 255, 255)):
     """The framebuffer as a picture: u8g2's vertical-top-lsb layout, one byte per
-    column per 8-row tile, bit 0 at the top."""
+    column per 8-row tile, bit 0 at the top.
+
+    `background` is the paper the screen is printed on: white looks like the
+    device, orange is what the README's pictures use."""
     from PIL import Image, ImageDraw
 
     data = raw_path.read_bytes()
@@ -255,19 +276,19 @@ def to_image(raw_path, scale, grid=True):
                 pixels[x, y] = 0
 
     big = image.convert("RGB").resize((SCREEN_W * scale, SCREEN_H * scale), Image.NEAREST)
-    grid_image = big.copy()
-    draw = ImageDraw.Draw(grid_image)
-    for x in range(0, SCREEN_W * scale + 1, 8):  # every 8 device pixels
-        draw.line([(x, 0), (x, SCREEN_H * scale)], fill=(232, 232, 228))
-    for y in range(0, SCREEN_H * scale + 1, 8):
-        draw.line([(0, y), (SCREEN_W * scale, y)], fill=(232, 232, 228))
     ink = big.convert("L").point(lambda v: 255 if v < 128 else 0)
+
+    canvas = Image.new("RGB", big.size, background)
     if grid:
-        grid_image.paste(Image.new("RGB", grid_image.size, (20, 20, 20)), (0, 0), ink)
-        return grid_image
-    out = Image.new("RGB", big.size, (255, 255, 255))
-    out.paste(Image.new("RGB", big.size, (20, 20, 20)), (0, 0), ink)
-    return out
+        # A grid a shade darker than the paper, so it reads on any colour.
+        draw = ImageDraw.Draw(canvas)
+        line = tuple(max(0, c - 28) for c in background)
+        for x in range(0, SCREEN_W * scale + 1, 8):  # every 8 device pixels
+            draw.line([(x, 0), (x, SCREEN_H * scale)], fill=line)
+        for y in range(0, SCREEN_H * scale + 1, 8):
+            draw.line([(0, y), (SCREEN_W * scale, y)], fill=line)
+    canvas.paste(Image.new("RGB", canvas.size, (20, 20, 20)), (0, 0), ink)
+    return canvas
 
 
 def contact_sheet(panels, scale, dest):
@@ -298,6 +319,11 @@ def main():
     parser.add_argument("--round", type=int, default=2, help="round number to show")
     parser.add_argument("--scale", type=int, default=4, help="pixels per device pixel (default 4)")
     parser.add_argument(
+        "--background",
+        default="white",
+        help="paper colour: a name (white, black, orange) or #rrggbb (default white)",
+    )
+    parser.add_argument(
         "--bare",
         action="store_true",
         help="write the screen alone, no grid and no caption, for documentation",
@@ -307,6 +333,7 @@ def main():
     args = parser.parse_args()
 
     firmware = find_firmware(args.firmware)
+    background = parse_color(args.background)
 
     BUILD.mkdir(parents=True, exist_ok=True)
     OUT.mkdir(parents=True, exist_ok=True)
@@ -344,7 +371,7 @@ def main():
             report, code = render(binary, screen, teams, args.remaining, raw, args.round)
             overlap = overlap or code == 1
             print(report)
-            image = to_image(raw, args.scale, grid=not args.bare)
+            image = to_image(raw, args.scale, grid=not args.bare, background=background)
             if args.bare:
                 dest_dir = Path(args.out_dir) if args.out_dir else OUT
                 dest_dir.mkdir(parents=True, exist_ok=True)
