@@ -11,14 +11,14 @@
 #include "proxmark5_alloc.h"
 #include "proxmark5_frame.h"
 
-#define LF_CAPTURE_COUNT 16384U
+#define LF_CAPTURE_COUNT       16384U
 #define LF_SHORT_CAPTURE_COUNT 8192U
-#define WAVEFORM_EXT ".pm3"
-#define PLOT_WIDTH 118U
-#define PLOT_TOP 15
-#define PLOT_HEIGHT 34
+#define WAVEFORM_EXT           ".pm3"
+#define PLOT_WIDTH             118U
+#define PLOT_TOP               15
+#define PLOT_HEIGHT            34
 // Fully zoomed out, each LF column's min-max spans the full swing and fills black
-#define LF_PLOT_INITIAL_SPAN 2048U
+#define LF_PLOT_INITIAL_SPAN   2048U
 
 static int capture_lf(uint8_t* samples, size_t count) {
     int status = lf_capture_samples(count);
@@ -34,20 +34,22 @@ typedef struct {
 } WaveformInfo;
 
 static const WaveformInfo waveform_info[] = {
-    [WaveformLf] = {
-        .title = "LF Capture",
-        .description = "125 kHz LF field",
-        .directory = APP_DATA_PATH("captures"),
-        .prefix = "LF",
-        .count = LF_CAPTURE_COUNT,
-    },
-    [WaveformHf] = {
-        .title = "HF Plot",
-        .description = "ISO 14443A poll",
-        .directory = APP_DATA_PATH("hf-captures"),
-        .prefix = "HF",
-        .count = HF_WAVEFORM_COUNT,
-    },
+    [WaveformLf] =
+        {
+            .title = "LF Capture",
+            .description = "125 kHz LF field",
+            .directory = APP_DATA_PATH("captures"),
+            .prefix = "LF",
+            .count = LF_CAPTURE_COUNT,
+        },
+    [WaveformHf] =
+        {
+            .title = "HF Plot",
+            .description = "ISO 14443A poll",
+            .directory = APP_DATA_PATH("hf-captures"),
+            .prefix = "HF",
+            .count = HF_WAVEFORM_COUNT,
+        },
 };
 
 typedef enum {
@@ -197,8 +199,8 @@ static void capture_draw(Canvas* canvas, void* context) {
     const CaptureModel* model = context;
     canvas_clear(canvas);
     canvas_set_font(canvas, FontPrimary);
-    const char* title =
-        model->state == CaptureReady && model->low_memory ? "LF: low RAM" : model->info->title;
+    const char* title = model->state == CaptureReady && model->low_memory ? "LF: low RAM" :
+                                                                            model->info->title;
     canvas_draw_str(canvas, 4, 11, title);
     canvas_set_font(canvas, FontSecondary);
 
@@ -225,7 +227,10 @@ static void capture_draw(Canvas* canvas, void* context) {
     case CaptureReadFailed:
     case CaptureNoMemory:
         canvas_draw_str(
-            canvas, 4, 30, model->state == CaptureNoMemory ? "Not enough memory" : "Capture failed");
+            canvas,
+            4,
+            30,
+            model->state == CaptureNoMemory ? "Not enough memory" : "Capture failed");
         elements_button_center(canvas, "Retry");
         break;
     case CaptureIncomplete:
@@ -288,9 +293,10 @@ static int32_t capture_worker(void* context) {
             state = CaptureReadFailed;
         }
     } else if(job == CaptureOpening) {
-        size_t length = page->samples ?
-                            open_capture(furi_string_get_cstr(page->file), page->samples, capacity) :
-                            0;
+        size_t length =
+            page->samples ?
+                open_capture(furi_string_get_cstr(page->file), page->samples, capacity) :
+                0;
         state = CaptureOpenFailed;
         if(length == info->count || (lf && length == LF_SHORT_CAPTURE_COUNT)) {
             count = length;
