@@ -22,6 +22,7 @@
 #include <u8g2.h>
 
 #include "icons_generated.h"
+#include "../../text_wrap.h"
 #include "strings_generated.h"
 
 #define COUNT_OF(a) (sizeof(a) / sizeof((a)[0]))
@@ -150,20 +151,20 @@ static void draw_pause(unsigned teams, const int* score, unsigned remaining, uns
     /* The app shows the team whose turn it is; the mock has no turn, so it
      * shows the first. */
     snprintf(
-        text_str, sizeof(text_str), "Team: 1, Round: %u, Time: %us", round, remaining);
+        text_str, sizeof(text_str), "Team 1, Round %u, Time: %us", round, remaining);
     draw_str_aligned(XCENTER, 14, AlignCenter, AlignTop, text_str);
 
-    size_t used = (size_t)snprintf(text_str, sizeof(text_str), "Scores:");
+    size_t used = (size_t)snprintf(text_str, sizeof(text_str), "Scores");
     for(unsigned i = 0; i < teams && i < 4 && used < sizeof(text_str); i++) {
         used += (size_t)snprintf(
-            text_str + used, sizeof(text_str) - used, "%s%u:%d", i ? ", " : " ", i + 1, score[i]);
+            text_str + used, sizeof(text_str) - used, "%s%u:%d", i ? " " : " ", i + 1, score[i]);
     }
     if(u8g2_GetUTF8Width(&fb, text_str) > 124) {
         used = 0;
         text_str[0] = '\0';
         for(unsigned i = 0; i < teams && i < 4 && used < sizeof(text_str); i++) {
             used += (size_t)snprintf(
-                text_str + used, sizeof(text_str) - used, "%s%u:%d", i ? ", " : "", i + 1, score[i]);
+                text_str + used, sizeof(text_str) - used, "%s%u:%d", i ? " " : "", i + 1, score[i]);
         }
     }
     draw_str_aligned(XCENTER, 26, AlignCenter, AlignTop, text_str);
@@ -172,61 +173,15 @@ static void draw_pause(unsigned teams, const int* score, unsigned remaining, uns
 /* main.c: celebrity_draw_text_page — the wrapped page behind How to play,
  * About and the pause cheat, at the same baselines and the same wrap width.
  *
- * take_line() mirrors celebrity_take_line() from main.c, measuring with u8g2
- * rather than the canvas. It is copied rather than shared because the app's
- * version takes a Canvas; if the wrapping changes there, change it here too. */
+ * The wrapping itself is text_wrap.h, shared with the app; this only supplies
+ * the measuring, which is u8g2's here and the canvas's there. */
+static int32_t measure_u8g2(void* ctx, const char* text) {
+    (void)ctx;
+    return (int32_t)u8g2_GetUTF8Width(&fb, text);
+}
+
 static const char* take_line(const char* p, char* out, size_t out_size, int32_t max_width) {
-    size_t n = 0;
-    out[0] = '\0';
-
-    while(*p == ' ') p++;
-
-    while(*p && *p != '\n') {
-        while(*p == ' ') p++;
-        if(!*p || *p == '\n') break;
-
-        const char* word = p;
-        while(*p && *p != ' ' && *p != '\n') p++;
-        size_t wlen = (size_t)(p - word);
-        size_t sep = n ? 1 : 0;
-
-        if(n + sep + wlen < out_size) {
-            if(sep) out[n] = ' ';
-            memcpy(out + n + sep, word, wlen);
-            out[n + sep + wlen] = '\0';
-            if((int32_t)u8g2_GetUTF8Width(&fb, out) <= max_width) {
-                n += sep + wlen;
-                continue;
-            }
-            out[n] = '\0';
-        }
-
-        if(n == 0) {
-            size_t take = 0;
-            while(take < wlen && take + 1 < out_size) {
-                out[take] = word[take];
-                out[take + 1] = '\0';
-                if((int32_t)u8g2_GetUTF8Width(&fb, out) > max_width) {
-                    out[take] = '\0';
-                    break;
-                }
-                take++;
-            }
-            if(take == 0) {
-                out[0] = word[0];
-                out[1] = '\0';
-                take = 1;
-            }
-            n = take;
-            p = word + take;
-        } else {
-            p = word;
-        }
-        break;
-    }
-
-    if(*p == '\n') p++;
-    return p;
+    return text_wrap_next_line(p, out, out_size, max_width, measure_u8g2, NULL);
 }
 
 static void draw_text(unsigned teams, const int* score, unsigned remaining, unsigned round) {

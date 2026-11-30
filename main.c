@@ -22,6 +22,7 @@
  * ufbt, rather than only from inside a firmware checkout. */
 #include "celebrity_icons.h"
 #include "celebrity_font.h"
+#include "text_wrap.h"
 #include <storage/storage.h>
 #include <flipper_format/flipper_format.h>
 #include <toolbox/compress.h>
@@ -1490,71 +1491,19 @@ static bool celebrity_app_navigation_event_callback(void* context) {
  *
  * This lives here rather than using text_box because text_box breaks lines by
  * pixel width alone (text_box.c:112), which splits mid-word. */
+static int32_t celebrity_measure_canvas(void* ctx, const char* text) {
+    return (int32_t)canvas_string_width((Canvas*)ctx, text);
+}
+
+/* Wraps `p` to `max_width`, measuring with the canvas. The wrapping itself is in
+ * text_wrap.h so the previewer wraps exactly the same way. */
 static const char* celebrity_take_line(
     Canvas* canvas,
     const char* p,
     char* out,
     size_t out_size,
     int32_t max_width) {
-    size_t n = 0;
-    out[0] = '\0';
-
-    while(*p == ' ') p++;
-
-    while(*p && *p != '\n') {
-        /* Skip the separators between words. Without this the scan below reads
-         * a zero-length "word" at every space and the line never gets past its
-         * first word. */
-        while(*p == ' ') p++;
-        if(!*p || *p == '\n') break;
-
-        const char* word = p;
-        while(*p && *p != ' ' && *p != '\n') p++;
-        size_t wlen = (size_t)(p - word);
-        size_t sep = n ? 1 : 0;
-
-        /* Try the word whole, if it could fit at all. */
-        if(n + sep + wlen < out_size) {
-            if(sep) out[n] = ' ';
-            memcpy(out + n + sep, word, wlen);
-            out[n + sep + wlen] = '\0';
-
-            if((int32_t)canvas_string_width(canvas, out) <= max_width) {
-                n += sep + wlen;
-                continue; /* accepted; p is already past the word */
-            }
-            out[n] = '\0'; /* undo */
-        }
-
-        if(n == 0) {
-            /* The line is empty and this word alone is too wide, so split it
-             * mid-word. This is the only case where that is acceptable; taking
-             * at least one character guarantees the caller makes progress. */
-            size_t take = 0;
-            while(take < wlen && take + 1 < out_size) {
-                out[take] = word[take];
-                out[take + 1] = '\0';
-                if((int32_t)canvas_string_width(canvas, out) > max_width) {
-                    out[take] = '\0';
-                    break;
-                }
-                take++;
-            }
-            if(take == 0) {
-                out[0] = word[0];
-                out[1] = '\0';
-                take = 1;
-            }
-            n = take;
-            p = word + take;
-        } else {
-            p = word; /* start the next line with it */
-        }
-        break;
-    }
-
-    if(*p == '\n') p++;
-    return p;
+    return text_wrap_next_line(p, out, out_size, max_width, celebrity_measure_canvas, canvas);
 }
 
 /* Move the current page up or down one line, clamped to its length. */
@@ -1761,8 +1710,9 @@ static void celebrity_game_view_draw_callback(Canvas* canvas, void* model) {
             snprintf(
                 text_str,
                 sizeof(text_str),
-                "Team %u: %d",
+                "Team %u, Round %u, Score %d",
                 (unsigned)app->current_team + 1,
+                (unsigned)app->round,
                 app->team_score[app->current_team]);
             canvas_draw_str_aligned(canvas, XCENTER, 44, AlignCenter, AlignCenter, text_str);
 
@@ -1788,7 +1738,7 @@ static void celebrity_game_view_draw_callback(Canvas* canvas, void* model) {
             snprintf(
                 text_str,
                 sizeof(text_str),
-                "Team: %u, Round: %u, Time: %lus",
+                "Team %u, Round %u, Time: %lus",
                 (unsigned)app->current_team + 1,
                 (unsigned)app->round,
                 (unsigned long)app->timer_remaining);
@@ -1797,13 +1747,12 @@ static void celebrity_game_view_draw_callback(Canvas* canvas, void* model) {
             /* Scores in team order. Four teams of three digits each would run
              * off both edges, so in that case the label goes rather than the
              * line being clipped. */
-            size_t used = (size_t)snprintf(text_str, sizeof(text_str), "Scores:");
+            size_t used = (size_t)snprintf(text_str, sizeof(text_str), "Scores");
             for(uint8_t i = 0; i < app->team_count && i < TEAM_MAX && used < sizeof(text_str); i++) {
                 used += (size_t)snprintf(
                     text_str + used,
                     sizeof(text_str) - used,
-                    "%s%u:%d",
-                    i ? ", " : " ",
+                    " %u:%d",
                     (unsigned)i + 1,
                     app->team_score[i]);
             }
@@ -1815,7 +1764,7 @@ static void celebrity_game_view_draw_callback(Canvas* canvas, void* model) {
                         text_str + used,
                         sizeof(text_str) - used,
                         "%s%u:%d",
-                        i ? ", " : "",
+                        i ? " " : "",
                         (unsigned)i + 1,
                         app->team_score[i]);
                 }
