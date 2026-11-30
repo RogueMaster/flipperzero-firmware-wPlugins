@@ -10,7 +10,7 @@ First-time setup and everyday use.
     to ±2.4 kHz, then the 0.4 kHz points in between, then the other polarity
 - Settings saved as soon as you change them; scrolling settings list; "calibrate from the
   last signal heard"
-- Defaults that work: +10 dBm, normal polarity, 441.000 MHz (434.000 on official firmware)
+- Defaults that work: +10 dBm, normal polarity, 434.000 MHz, or 441.000 where the firmware can transmit there
 - CW ID (800 Hz MCW, 20 wpm) when MMDVMHost asks for it and TX is armed
 - A watchdog thread to drop the carrier if the transmitter is ever left keyed
 - The app closes cleanly when asked by the system (loader close, ufbt launch)
@@ -23,8 +23,8 @@ First-time setup and everyday use.
   still decode); the callsign then comes from the keyboard. Not yet exercised on air
 - Receiver: headers are no longer lost when the Flipper is a few hundred Hz off your
   radio (the start of a transmission arrived lopsided; the clock recovery now measures
-  that on the preamble and follows it as it fades). On air: 46 of 47 headers on Unleashed
-  at 441 MHz and 11 of 11 on official firmware at 434 MHz, where it was 2 of 8 and 1 of 6
+  that on the preamble and follows it as it fades). On air: 46 of 47 headers at
+  441 MHz and 11 of 11 at 434 MHz, where it was 2 of 8 and 1 of 6
 - The host can transmit only after TX is armed. The wizard's test bursts are the app's
   own: the host is refused while one goes out, and Back stops it
 - Settings changed during a transmission apply when it ends

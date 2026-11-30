@@ -9,6 +9,7 @@ App(
     fap_icon_assets="images",
     fap_author="jdmills",
     fap_version="0.2",
+    fap_weburl="https://github.com/jdmills-edu/flipper-dstar-hotspot",
     fap_description="D-STAR hotspot and monitor on the Flipper's own radio",
     # Listed explicitly: the core is shared with the host-side tests.
     sources=[
