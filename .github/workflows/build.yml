@@ -137,6 +137,9 @@ jobs:
             echo
             echo "A .fap built for a newer API than your firmware is refused when it"
             echo "loads, so the two builds are not interchangeable."
+            echo
+            echo "Copyright (C) 2026 C. Conrad Cady."
+            echo "Licence: GPL-3.0-or-later - source: https://github.com/ccady/Celebrity"
           } > release/notes.md
 
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then

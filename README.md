@@ -241,3 +241,5 @@ C. Conrad Cady
 ## Licence
 
 GPL-3.0-or-later: see [LICENSE](LICENSE).
+
+Copyright (C) 2026 C. Conrad Cady.

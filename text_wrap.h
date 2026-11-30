@@ -1,3 +1,6 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* Copyright (C) 2026 C. Conrad Cady */
+
 /* Word wrapping, shared by the app and the previewer.
  *
  * The app measures text through the canvas and the previewer through u8g2, so

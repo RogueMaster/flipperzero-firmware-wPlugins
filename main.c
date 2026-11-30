@@ -1,3 +1,6 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* Copyright (C) 2026 C. Conrad Cady */
+
 /**
  * @file main.c
  * @brief Celebrity, a party word-guessing game for Flipper Zero
