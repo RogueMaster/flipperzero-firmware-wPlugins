@@ -17,6 +17,8 @@
 #define PLOT_WIDTH 118U
 #define PLOT_TOP 15
 #define PLOT_HEIGHT 34
+// Fully zoomed out, each LF column's min-max spans the full swing and fills black
+#define LF_PLOT_INITIAL_SPAN 2048U
 
 static int capture_lf(uint8_t* samples, size_t count) {
     int status = lf_capture_samples(count);
@@ -303,7 +305,7 @@ static int32_t capture_worker(void* context) {
     model->state = state;
     model->samples = page->samples;
     model->count = count;
-    if(job != CaptureSaving) model->span = count;
+    if(job != CaptureSaving) model->span = lf ? MIN(count, LF_PLOT_INITIAL_SPAN) : count;
     if(job == CaptureReading) {
         model->low_memory = lf && state == CaptureReady && count == LF_SHORT_CAPTURE_COUNT;
     }
