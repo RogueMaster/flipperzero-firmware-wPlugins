@@ -175,7 +175,18 @@ bool fliplock_password_entry_on_event(
             if(app->new_password_label_buffer &&
                app->new_password_username_buffer &&
                app->new_password_buffer) {
-                create_new_password_entry(app);
+                if(create_new_password_entry(app)) {
+                    free(app->new_password_label_buffer);
+                    free(app->new_password_username_buffer);
+                    free(app->new_password_buffer);
+                    app->new_password_label_buffer = NULL;
+                    app->new_password_username_buffer = NULL;
+                    app->new_password_buffer = NULL;
+                } else {
+                    FURI_LOG_E(
+                        FLIPLOCK_NEW_PASSWORD_ENTRY_SCENE_FLAG,
+                        "Failed to create new password file");
+                }
                 scene_manager_search_and_switch_to_previous_scene(
                     app->scene_manager, FlipLockScene_PasswordBrowser);
                 consumed = true;
