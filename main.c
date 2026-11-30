@@ -192,6 +192,10 @@ typedef struct {
     uint32_t game_timer_seconds;
     bool running;
 
+    /* Set when the last name is guessed; the timer thread plays the fanfare
+     * once the game-over screen is up, rather than holding up the redraw. */
+    bool game_over_sound_pending;
+
     uint8_t word_index;
     uint8_t team_score[TEAM_MAX]; /* one score per team */
     /* How many rounds have been played, a round being one turn for every team.
@@ -1463,6 +1467,7 @@ static void celebrity_sound_pass(CelebrityApp* game);
 static void celebrity_sound_gotit(CelebrityApp* game);
 static void celebrity_sound_pause(CelebrityApp* game);
 static void celebrity_sound_timer_done(CelebrityApp* game);
+static void celebrity_sound_game_over(CelebrityApp* game);
 
 static bool celebrity_app_navigation_event_callback(void* context) {
     CelebrityApp* app = context;
@@ -2083,6 +2088,14 @@ static int32_t __attribute__((used)) celebrity_timer_thread_callback(void* ctx) 
             }
         }
 
+        /* The game can also end on the hand-over screen, and the player may
+         * already have left by the time this wakes; only celebrate a game over
+         * that is still on screen. */
+        if(game->game_over_sound_pending) {
+            game->game_over_sound_pending = false;
+            if(game->state == StateGameOver) celebrity_sound_game_over(game);
+        }
+
         furi_delay_ms(100);
     }
 
@@ -2100,6 +2113,32 @@ static void __attribute__((used)) celebrity_sound_timer_done(CelebrityApp* game)
             furi_hal_speaker_stop();
             furi_delay_ms(50);
         }
+        if(furi_hal_speaker_is_mine()) {
+            furi_hal_speaker_release();
+        }
+    }
+}
+
+/* "Ta-da!": a C-major arpeggio up to a held top note. The timer thread plays
+ * it, so the game-over screen has already been drawn when the fanfare starts. */
+static void __attribute__((used)) celebrity_sound_game_over(CelebrityApp* game) {
+    if(!game->sounds_enabled) return;
+    if(furi_hal_speaker_is_mine() || furi_hal_speaker_acquire(30)) {
+        furi_hal_speaker_start(523.25f, 0.5f); /* C5 */
+        furi_delay_ms(80);
+        furi_hal_speaker_stop();
+        furi_delay_ms(25);
+        furi_hal_speaker_start(659.25f, 0.5f); /* E5 */
+        furi_delay_ms(80);
+        furi_hal_speaker_stop();
+        furi_delay_ms(25);
+        furi_hal_speaker_start(783.99f, 0.5f); /* G5 */
+        furi_delay_ms(80);
+        furi_hal_speaker_stop();
+        furi_delay_ms(25);
+        furi_hal_speaker_start(1046.50f, 0.5f); /* C6, held */
+        furi_delay_ms(420);
+        furi_hal_speaker_stop();
         if(furi_hal_speaker_is_mine()) {
             furi_hal_speaker_release();
         }
@@ -2181,7 +2220,10 @@ static void __attribute__((used)) celebrity_pick_unused(CelebrityApp* game) {
     if(candidates == 0) {
         /* Nothing left to draw. If the name on screen has been guessed the game
          * is over; otherwise it is the last unguessed one, so stay on it. */
-        if(game->used[game->word_index]) game->state = StateGameOver;
+        if(game->used[game->word_index]) {
+            game->state = StateGameOver;
+            game->game_over_sound_pending = true;
+        }
         return;
     }
 
