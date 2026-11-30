@@ -1,0 +1,155 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    # ? the dev SDKs change without a commit here, a weekly run is how a break gets noticed
+    - cron: '0 5 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# * every job is limited to this repository: a fork carries these files but should not run them
+jobs:
+  format:
+    name: Check / Format
+    if: github.repository == 'KostaD02/FlipperLog'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check formatting
+        uses: flipperdevices/flipperzero-ufbt-action@v0.1.4
+        with:
+          app-dir: flipper-app
+          task: lint
+          sdk-channel: release
+
+  app:
+    name: App / ${{ matrix.name }}
+    if: github.repository == 'KostaD02/FlipperLog'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Official release
+            firmware: official-release
+            sdk-channel: release
+          - name: Official dev
+            firmware: official-dev
+            sdk-channel: dev
+          - name: Momentum dev
+            firmware: momentum-dev
+            sdk-channel: dev
+            sdk-index-url: https://up.momentum-fw.dev/firmware/directory.json
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build
+        uses: flipperdevices/flipperzero-ufbt-action@v0.1.4
+        with:
+          app-dir: flipper-app
+          sdk-channel: ${{ matrix.sdk-channel }}
+          sdk-index-url: ${{ matrix.sdk-index-url }}
+
+      # ? a .fap only runs on the firmware it was built for, so the file name has to say which one
+      - name: Name the build after its firmware
+        run: |
+          mkdir -p dist
+          cp flipper-app/dist/flipperlog.fap "dist/flipperlog-${{ matrix.firmware }}.fap"
+
+      - name: Upload build
+        uses: actions/upload-artifact@v7
+        with:
+          name: fap-${{ matrix.firmware }}
+          path: dist
+          if-no-files-found: error
+          retention-days: 1
+
+  library:
+    name: Library / ${{ matrix.name }}
+    if: github.repository == 'KostaD02/FlipperLog'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Uno
+            fqbn: arduino:avr:uno
+          - name: Nano
+            fqbn: arduino:avr:nano
+          - name: Pro Mini 8 MHz
+            fqbn: arduino:avr:pro:cpu=8MHzatmega328
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Compile the examples
+        uses: arduino/compile-sketches@v1
+        with:
+          fqbn: ${{ matrix.fqbn }}
+          sketch-paths: |
+            - examples
+          libraries: |
+            - source-path: ./
+          cli-compile-flags: |
+            - --warnings
+            - all
+
+  bundle:
+    name: App / Bundle
+    needs: [app]
+    # ? a dev SDK that broke must not hide the builds that still work
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && github.repository == 'KostaD02/FlipperLog' }}
+    runs-on: ubuntu-latest
+    outputs:
+      artifact: ${{ steps.name.outputs.value }}
+    steps:
+      - name: Compute artifact name
+        id: name
+        run: echo "value=dist-${{ github.run_id }}-${{ github.run_attempt }}" >> "$GITHUB_OUTPUT"
+
+      - name: Download builds
+        uses: actions/download-artifact@v8
+        with:
+          pattern: fap-*
+          path: dist
+          merge-multiple: true
+
+      - name: Upload bundle
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.name.outputs.value }}
+          path: dist
+          if-no-files-found: error
+          retention-days: 1
+
+  artifact:
+    name: Publish
+    needs: [bundle]
+    if: ${{ !cancelled() && needs.bundle.result == 'success' }}
+    permissions:
+      contents: read
+      pull-requests: write
+    uses: KostaD02/ci/.github/workflows/pr-artifact.yml@v1
+    with:
+      internal-artifact: ${{ needs.bundle.outputs.artifact }}
+      prefix: FlipperLog
+      size-table: files
+      footer: |
+        ## Try it
+
+        Unzip the artifact and pick the `.fap` built for your firmware:
+
+        - `flipperlog-official-release.fap` for the official release firmware
+        - `flipperlog-official-dev.fap` for the official dev firmware
+        - `flipperlog-momentum-dev.fap` for the Momentum dev firmware
+
+        Copy it to `SD Card/apps/GPIO/` with qFlipper and open it under **Apps → GPIO**.

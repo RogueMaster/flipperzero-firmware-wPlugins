@@ -1,0 +1,5 @@
+ADD_SCENE(flipperlog, log, Log)
+ADD_SCENE(flipperlog, menu, Menu)
+ADD_SCENE(flipperlog, settings, Settings)
+ADD_SCENE(flipperlog, help, Help)
+ADD_SCENE(flipperlog, save, Save)

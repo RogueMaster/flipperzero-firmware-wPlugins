@@ -1,0 +1,77 @@
+{
+  "name": "flipperlog",
+  "version": "1.0.0",
+  "description": "Structured logs from Arduino, Pi and more, viewed live on Flipper Zero",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/KostaD02/FlipperLog.git"
+  },
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prepare": "husky",
+    "start": "node scripts/ufbt.mjs launch",
+    "build": "node scripts/ufbt.mjs",
+    "format": "node scripts/ufbt.mjs format",
+    "format:check": "node scripts/ufbt.mjs lint",
+    "clean": "node scripts/ufbt.mjs -c",
+    "cli": "node scripts/ufbt.mjs cli",
+    "sdk:update": "node scripts/ufbt.mjs update"
+  },
+  "author": "Konstantine Datunishvili",
+  "license": "MIT",
+  "packageManager": "pnpm@10.33.2",
+  "devDependencies": {
+    "@commitlint/cli": "^21.2.4",
+    "@commitlint/config-conventional": "^21.2.4",
+    "@release-it/conventional-changelog": "^12.0.2",
+    "husky": "^9.1.7",
+    "release-it": "^21.1.1"
+  },
+  "release-it": {
+    "git": {
+      "commitMessage": "chore: release v${version}",
+      "tagName": "v${version}",
+      "requireBranch": "main"
+    },
+    "github": {
+      "release": false
+    },
+    "npm": {
+      "publish": false
+    },
+    "hooks": {
+      "after:bump": "node scripts/version.mjs ${version}"
+    },
+    "plugins": {
+      "@release-it/conventional-changelog": {
+        "infile": "CHANGELOG.md",
+        "preset": {
+          "name": "conventionalcommits",
+          "types": [
+            {
+              "type": "feat",
+              "section": "Features"
+            },
+            {
+              "type": "fix",
+              "section": "Bug Fixes"
+            },
+            {
+              "type": "perf",
+              "section": "Performance"
+            },
+            {
+              "type": "docs",
+              "section": "Documentations"
+            },
+            {
+              "type": "refactor",
+              "section": "Refactors"
+            }
+          ]
+        }
+      }
+    }
+  }
+}
