@@ -39,8 +39,8 @@ https://github.com/user-attachments/assets/dd5bc1a2-36dc-4b52-8910-442c1e37cf53
 
 ### 1. Install the app
 
-The app isn't in the Flipper app catalog yet. Build it with
-[ufbt](https://pypi.org/project/ufbt/), with the Flipper on USB and qFlipper closed:
+Build and install it with [ufbt](https://pypi.org/project/ufbt/), with the Flipper on USB
+and qFlipper closed:
 
 ```sh
 pip install ufbt
