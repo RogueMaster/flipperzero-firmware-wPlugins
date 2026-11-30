@@ -1,6 +1,6 @@
 #include <furi.h>
 #include <gui/canvas.h>
-#include <fmps_cxt_icons.h>
+#include <proxmark5_icons.h>
 #include "main_page.h"
 #include "proxmark5_com.h"
 #include "proxmark5_frame.h"

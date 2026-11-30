@@ -1,5 +1,5 @@
 #include <dialogs/dialogs.h>
-#include <fmps_cxt_icons.h>
+#include <proxmark5_icons.h>
 #include <furi.h>
 #include <gui/elements.h>
 #include <storage/storage.h>

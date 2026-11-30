@@ -72,6 +72,12 @@ For each version:
        changelog: "@./docs/changelog.md"
        screenshots:
          - screenshots/ss0.png
+         - screenshots/ss1.png
+         - screenshots/ss2.png
+         - screenshots/ss3.png
+         - screenshots/ss4.png
+         - screenshots/ss5.png
+         - screenshots/ss6.png
 
 4. Validate it from the catalog checkout:
 
@@ -89,6 +95,8 @@ Catalog rules that affect this repo:
   changelog. Both allow only H1/H2 headings, bold/italic, lists and links:
   no code, images, HTML or H3+.
 - Screenshots are unedited qFlipper captures, 128x64 at 4x or 8x, in
-  `screenshots/`. The first one is the preview.
+  `screenshots/`. The first one is the preview. A scripted RPC screen grab
+  matches qFlipper if it writes black on `#FE8A2C`, scaled 4x
+  nearest-neighbour.
 - The appid is permanent once published. Changing it later moves
   `/ext/apps_data/<appid>/` and loses users' saved files.
