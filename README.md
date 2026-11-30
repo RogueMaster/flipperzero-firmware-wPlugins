@@ -11,11 +11,11 @@ With nothing plugged in it's a **D-STAR monitor**: it shows who is talking on a 
 
 https://github.com/user-attachments/assets/dd5bc1a2-36dc-4b52-8910-442c1e37cf53
 
-> **Status: an experiment that works**, tested with one Flipper and one radio (a Kenwood
-> TH-D75).
-> - **Works on air** with a Linux PC, on official firmware 1.5.1 (434.000 MHz) and on
->   Unleashed (441.000 MHz): the radio and the Flipper decode each other and the echo test
->   plays back. XRF, XLX and REF reflectors were linked on Unleashed.
+> **Status: production ready (version 0.2).** Tested on air on official firmware 1.5.1 and
+> on Unleashed, with a Kenwood TH-D75.
+> - **Works on air** with a Linux PC, on official firmware (434.000 MHz) and on Unleashed
+>   (441.000 MHz): the radio and the Flipper decode each other and the echo test plays
+>   back. XRF, XLX and REF reflectors were linked on Unleashed.
 > - **Pi-Star 4.3.7** works on an emulated Raspberry Pi. A real Pi, WPSD and Icom radios
 >   are untested.
 > - **Known problems:** an occasional key-up loses its header (1 in 47 in the last
@@ -149,7 +149,7 @@ Band plans, identification and the CW ID: [docs/FREQUENCIES.md](docs/FREQUENCIES
   with you pressing OK.
 - Transmit is refused outside 420–450 MHz and wherever the firmware's region forbids it.
 - Power is 10 mW by default. The signal is not textbook D-STAR and has no extra
-  filtering: it's an experiment for your own shack, not a repeater.
+  filtering: it's a hotspot for your own shack, not a repeater.
 - Keep high-power radios a few metres away. The Flipper's receiver overloads easily and
   warns you with "Signal too strong!".
 

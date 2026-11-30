@@ -36,7 +36,7 @@ the Flipper sends it only while its transmitter is armed.
   its last bit. It has never had to act, and has not been made to in a test.
 - The signal is not textbook D-STAR: the CC1101 sends 2-level GFSK at about 1.6 kHz
   deviation (D-STAR's GMSK is 1.2 kHz), and its output has no extra filtering beyond the
-  Flipper's own. It's a 10 mW experiment for your own shack, not a repeater.
+  Flipper's own. It's a 10 mW hotspot for your own shack, not a repeater.
 - Power is +10 dBm (10 mW) by default, adjustable down to −30 dBm.
 - The Flipper's receiver overloads easily: keep high-power radios a few metres away. It warns
   you (red flashes, beeps, a buzz and "Signal too strong!") when a strong signal isn't decoding.

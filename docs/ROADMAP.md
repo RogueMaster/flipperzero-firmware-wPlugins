@@ -5,11 +5,12 @@ tested item was tested is in [DEVELOPMENT.md](DEVELOPMENT.md).
 
 ## Tested and working
 
-One Flipper Zero, one Kenwood TH-D75, Unleashed firmware (unlshd-095), 441.000 MHz.
+One Flipper Zero and one Kenwood TH-D75, on Unleashed firmware (unlshd-095) at 441.000 MHz
+and on official firmware 1.5.1 at 434.000 MHz.
 
 - Receive from the radio through MMDVMHost at 0.0-0.1% bit errors; the BER reply back.
 - Transmit decoded by the radio (header, voice frames, slow-data text).
-- DStarGateway's echo test; linking XRF and XLX reflectors from the radio.
+- DStarGateway's echo test; linking XRF, XLX and REF reflectors from the radio.
 - The setup wizard: calibration from a key-up, the callsign read from the radio's header,
   the fine-tuning test bursts.
 - CW ID (800 Hz MCW) on request from MMDVMHost.
