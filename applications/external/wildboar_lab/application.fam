@@ -1,0 +1,14 @@
+App(
+    appid="wildboar_lab",
+    name="WildBoar Lab",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="wildboar_lab_app",
+    stack_size=5 * 1024,
+    fap_category="Tools",
+    fap_version="0.7",
+    sources=["*.c", "!tests"],
+    fap_icon="wildboar_lab.png",
+    fap_description="Electronics and receive-only radio toolkit",
+    fap_author="WildBoar Lab",
+    fap_weburl="https://github.com/WildBoar-Lab/WildBoar-Lab",
+)
