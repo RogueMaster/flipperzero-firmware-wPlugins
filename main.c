@@ -1073,6 +1073,9 @@ static void celebrity_sample_defaults(uint8_t want) {
     num_words = (uint8_t)take;
 }
 
+/* Every path into the Settings screen goes through this; see its definition. */
+static void celebrity_show_settings(CelebrityApp* app);
+
 static void title_menu_callback(void* context, uint32_t index) {
     CelebrityApp* app = context;
 
@@ -1118,8 +1121,7 @@ static void title_menu_callback(void* context, uint32_t index) {
 
         view_dispatcher_switch_to_view(app->view_dispatcher, 4);
     } else if(index == 1) { /* Settings */
-        app->state = StateSettings;
-        view_dispatcher_switch_to_view(app->view_dispatcher, 1);
+        celebrity_show_settings(app);
     }
 }
 
@@ -1198,7 +1200,7 @@ static void celebrity_update_count_label(CelebrityApp* app) {
             snprintf(
                 buf,
                 sizeof(buf),
-                "Count: %d (%u avail)",
+                "Count: %d (%u available)",
                 app->num_celebrities,
                 (unsigned)app->names_available);
             submenu_change_item_label(app->settings_menu, 2, buf);
@@ -1208,6 +1210,18 @@ static void celebrity_update_count_label(CelebrityApp* app) {
 
     snprintf(buf, sizeof(buf), "Count: %d", app->num_celebrities);
     submenu_change_item_label(app->settings_menu, 2, buf);
+}
+
+/* Enter Settings, with the rows that report on the filter refreshed on the way
+ * in. Every path into the screen goes through here: the filter can be changed
+ * from the people screens and from the All row, and a path that switched views
+ * without these refreshes would leave a row describing a filter that is no
+ * longer there. */
+static void celebrity_show_settings(CelebrityApp* app) {
+    celebrity_update_people_label(app);
+    celebrity_update_count_label(app);
+    app->state = StateSettings;
+    view_dispatcher_switch_to_view(app->view_dispatcher, 1);
 }
 
 /* Every Settings row is created with a default label, so all of them have to be
@@ -1298,9 +1312,12 @@ static void attr_menu_callback(void* context, uint32_t index) {
     if(index == 0) { /* All: drop every filter */
         celebrity_filters_clear(app);
         app->names_available_valid = false;
+        /* Both rows report on the filter, and this screen is where the change
+         * lands — the Count row would otherwise keep the number it showed for
+         * the filter that just went away. */
         celebrity_update_people_label(app);
-        app->state = StateSettings;
-        view_dispatcher_switch_to_view(app->view_dispatcher, 1);
+        celebrity_update_count_label(app);
+        celebrity_show_settings(app);
         return;
     }
 
@@ -1412,8 +1429,7 @@ static void settings_menu_callback(void* context, uint32_t index) {
                 break;
         }
     } else if(app->state == StateHowToPlay || app->state == StateAbout) {
-        app->state = StateSettings;
-        view_dispatcher_switch_to_view(app->view_dispatcher, 1);
+        celebrity_show_settings(app);
     }
 }
 
@@ -1453,8 +1469,7 @@ static bool celebrity_app_navigation_event_callback(void* context) {
              * accepts — this is where that becomes visible. */
             celebrity_update_count_label(app);
         }
-        app->state = StateSettings;
-        view_dispatcher_switch_to_view(app->view_dispatcher, 1);
+        celebrity_show_settings(app);
     } else {
         app->state = StateTitle;
         view_dispatcher_switch_to_view(app->view_dispatcher, 0);
