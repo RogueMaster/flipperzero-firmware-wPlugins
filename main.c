@@ -1569,6 +1569,68 @@ static void celebrity_page_scroll(CelebrityApp* app, int direction) {
 /* Draw `page_text` word-wrapped, scrolled by app->page_scroll. Shared by the
  * pause cheat and the How to play / About screens, which is why it lives on the
  * game view rather than using text_box — text_box breaks lines mid-word. */
+/* A button legend along the bottom of the screen.
+ *
+ * Entries are spread across the width: the first against the left margin, the
+ * last against the right, and anything between them taking an even share of the
+ * space left over. A single entry is centred. Each entry's width is measured
+ * from its icon and its label, so nothing is positioned by hand — the offsets
+ * this replaces were why one screen's legend could sit three pixels off from
+ * every other's.
+ *
+ * This draws the controls; it does not own them. What a key does is still the
+ * input callback's business, so there is one place that decides that. */
+#define LEGEND_X0 2
+#define LEGEND_X1 124
+#define LEGEND_Y 54
+#define LEGEND_LABEL_GAP 2
+#define LEGEND_MAX 4
+
+typedef struct {
+    const Icon* icon;
+    const char* label;
+} LegendEntry;
+
+static void celebrity_draw_legend(Canvas* canvas, const LegendEntry* entries, size_t count) {
+    if(count == 0) return;
+    if(count > LEGEND_MAX) count = LEGEND_MAX;
+
+    int16_t width[LEGEND_MAX];
+    int16_t total = 0;
+    for(size_t i = 0; i < count; i++) {
+        width[i] = (int16_t)(icon_get_width(entries[i].icon) + LEGEND_LABEL_GAP +
+                             canvas_string_width(canvas, entries[i].label));
+        total += width[i];
+    }
+
+    const int16_t slack = (int16_t)(LEGEND_X1 - LEGEND_X0 - total);
+    int16_t consumed = 0;
+    for(size_t i = 0; i < count; i++) {
+        int16_t x;
+        if(count == 1) {
+            /* Centred the same way AlignCenter does it, so a lone legend entry
+             * sits where a lone centred label would. */
+            x = (int16_t)(XCENTER - width[0] / 2);
+        } else {
+            /* The i-th item takes i/(count-1) of the slack before it, rounded
+             * down, so the last one lands exactly on the right margin however
+             * the slack divides. */
+            x = (int16_t)(LEGEND_X0 + consumed + (slack * (int16_t)i) / (int16_t)(count - 1));
+        }
+
+        canvas_draw_icon(canvas, x, LEGEND_Y, entries[i].icon);
+        canvas_draw_str_aligned(
+            canvas,
+            (int16_t)(x + icon_get_width(entries[i].icon) + LEGEND_LABEL_GAP),
+            LEGEND_Y,
+            AlignLeft,
+            AlignTop,
+            entries[i].label);
+
+        consumed += width[i];
+    }
+}
+
 static void celebrity_draw_text_page(Canvas* canvas, CelebrityApp* app) {
     canvas_set_font(canvas, FontSecondary);
 
@@ -1601,10 +1663,11 @@ static void celebrity_draw_text_page(Canvas* canvas, CelebrityApp* app) {
         y += PAGE_LINE_STEP;
     }
 
-    canvas_draw_icon(canvas, 2, 54, &I_ButtonUp_7x4);
-    canvas_draw_str_aligned(canvas, 12, 54, AlignLeft, AlignTop, "Scroll");
-    canvas_draw_icon(canvas, 61, 54, &I_back_button);
-    canvas_draw_str_aligned(canvas, 71, 54, AlignLeft, AlignTop, "Back");
+    const LegendEntry legend[] = {
+        {&I_ButtonUp_7x4, "Scroll"},
+        {&I_back_button, "Back"},
+    };
+    celebrity_draw_legend(canvas, legend, COUNT_OF(legend));
 }
 
 /* Draw callback receives the view model (not view->context), so the model
@@ -1647,10 +1710,11 @@ static void celebrity_game_view_draw_callback(Canvas* canvas, void* model) {
                 (unsigned)((app->current_team + 1) % app->team_count) + 1);
             canvas_draw_str_aligned(canvas, XCENTER, 36, AlignCenter, AlignTop, text_str);
 
-            canvas_draw_icon(canvas, 2, 54, &I_ButtonCenter_7x7);
-            canvas_draw_str_aligned(canvas, 2+7+2, 54, AlignLeft, AlignTop, "Go");
-            canvas_draw_icon(canvas, 97, 54, &I_back_button);
-            canvas_draw_str_aligned(canvas, 97+7+2, 54, AlignLeft, AlignTop, "Stop");
+            const LegendEntry legend[] = {
+                {&I_ButtonCenter_7x7, "Go"},
+                {&I_back_button, "Stop"},
+            };
+            celebrity_draw_legend(canvas, legend, COUNT_OF(legend));
             break;
         }
 
@@ -1700,17 +1764,13 @@ static void celebrity_game_view_draw_callback(Canvas* canvas, void* model) {
                 app->team_score[app->current_team]);
             canvas_draw_str_aligned(canvas, XCENTER, 44, AlignCenter, AlignCenter, text_str);
 
-            canvas_draw_icon(canvas, 2, 54, &I_ButtonLeft_4x7);
-            canvas_draw_str_aligned(canvas, 2+4+2, 54, AlignLeft, AlignTop, "Pass");
-
-            canvas_draw_icon(canvas, 31, 54, &I_ButtonRight_4x7);
-            canvas_draw_str_aligned(canvas, 31+4+2, 54, AlignLeft, AlignTop, "Next");
-
-            canvas_draw_icon(canvas, 61, 54, &I_ButtonCenter_7x7);
-            canvas_draw_str_aligned(canvas, 61+7+2, 54, AlignLeft, AlignTop, "Pause");
-
-            canvas_draw_icon(canvas, 97, 54, &I_back_button);
-            canvas_draw_str_aligned(canvas, 97+7+2, 54, AlignLeft, AlignTop, "Stop");
+            const LegendEntry legend[] = {
+                {&I_ButtonLeft_4x7, "Pass"},
+                {&I_ButtonRight_4x7, "Next"},
+                {&I_ButtonCenter_7x7, "Pause"},
+                {&I_back_button, "Stop"},
+            };
+            celebrity_draw_legend(canvas, legend, COUNT_OF(legend));
             break;
         }
 
@@ -1760,16 +1820,12 @@ static void celebrity_game_view_draw_callback(Canvas* canvas, void* model) {
             }
             canvas_draw_str_aligned(canvas, XCENTER, 26, AlignCenter, AlignTop, text_str);
 
-            canvas_draw_icon(canvas, 2, 54, &I_ButtonCenter_7x7);
-            canvas_draw_str_aligned(canvas, 2+7+2, 54, AlignLeft, AlignTop, "Resume");
-
-            /* Deliberately 56, five left of the column the other button rows
-             * use: this legend is spaced by eye rather than on the shared grid,
-             * so don't "correct" it back to 61. */
-            canvas_draw_icon(canvas, 56, 54, &I_ButtonUp_7x4);
-            canvas_draw_str_aligned(canvas, 56+7+2, 54, AlignLeft, AlignTop, "Who?");
-            canvas_draw_icon(canvas, 97, 54, &I_back_button);
-            canvas_draw_str_aligned(canvas, 97+7+2, 54, AlignLeft, AlignTop, "Stop");
+            const LegendEntry legend[] = {
+                {&I_ButtonCenter_7x7, "Resume"},
+                {&I_ButtonUp_7x4, "Who?"},
+                {&I_back_button, "Stop"},
+            };
+            celebrity_draw_legend(canvas, legend, COUNT_OF(legend));
             break;
         }
 
@@ -1789,8 +1845,10 @@ static void celebrity_game_view_draw_callback(Canvas* canvas, void* model) {
                 canvas_draw_str_aligned(canvas, XCENTER, 42, AlignCenter, AlignCenter, line);
             }
 
-            canvas_draw_icon(canvas, 2, 54, &I_back_button);
-            canvas_draw_str_aligned(canvas, 12, 54, AlignLeft, AlignTop, "Exit");
+            const LegendEntry legend[] = {
+                {&I_back_button, "Exit"},
+            };
+            celebrity_draw_legend(canvas, legend, COUNT_OF(legend));
             break;
         }
 
@@ -1809,8 +1867,10 @@ static void celebrity_game_view_draw_callback(Canvas* canvas, void* model) {
                     app->team_score[i]);
                 canvas_draw_str_aligned(canvas, XCENTER, 21 + i * 8, AlignCenter, AlignTop, text_str);
             }
-            canvas_draw_icon(canvas, 2, 54, &I_back_button);
-            canvas_draw_str_aligned(canvas, 12, 54, AlignLeft, AlignTop, "Back to title");
+            const LegendEntry legend[] = {
+                {&I_back_button, "Back to title"},
+            };
+            celebrity_draw_legend(canvas, legend, COUNT_OF(legend));
             break;
         }
     }

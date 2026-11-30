@@ -69,6 +69,13 @@ static void draw_str_aligned(int x, int y, int horizontal, int vertical, const c
     u8g2_DrawUTF8(&fb, x, y, str);
 }
 
+static const Icon* icon_named(const char* name) {
+    for(int i = 0; i < icon_count; i++) {
+        if(!strcmp(icons[i].name, name)) return &icons[i];
+    }
+    return NULL;
+}
+
 static void draw_icon(int x, int y, const char* name) {
     for(int i = 0; i < icon_count; i++) {
         if(strcmp(icons[i].name, name)) continue;
@@ -87,16 +94,42 @@ static void set_font(const uint8_t* font) {
     u8g2_SetFont(&fb, font);
 }
 
-/* The pause screen's button row. Copied from main.c's StateGamePaused. */
+/* The pause screen's button row, laid out the way main.c's
+ * celebrity_draw_legend() does it: first entry on the left margin, last on the
+ * right, anything between spread evenly. */
 static void draw_buttons(void) {
+    static const struct {
+        const char* icon;
+        const char* label;
+    } items[] = {
+        {"ButtonCenter_7x7", "Resume"},
+        {"ButtonUp_7x4", "Who?"},
+        {"back_button", "Stop"},
+    };
+    const size_t count = sizeof(items) / sizeof(items[0]);
+    const int16_t left = 2, right = 124;
+
     set_font(u8g2_font_haxrcorp4089_tr);
-    draw_icon(2, BUTTON_ROW_Y, "ButtonCenter_7x7");
-    draw_str_aligned(2 + 7 + 2, BUTTON_ROW_Y, AlignLeft, AlignTop, "Resume");
-    /* 56, not the 61 the other screens use — main.c says why. */
-    draw_icon(56, BUTTON_ROW_Y, "ButtonUp_7x4");
-    draw_str_aligned(56 + 7 + 2, BUTTON_ROW_Y, AlignLeft, AlignTop, "Who?");
-    draw_icon(97, BUTTON_ROW_Y, "back_button");
-    draw_str_aligned(97 + 7 + 2, BUTTON_ROW_Y, AlignLeft, AlignTop, "Stop");
+
+    int16_t width[4];
+    int16_t total = 0;
+    for(size_t i = 0; i < count; i++) {
+        const Icon* icon = icon_named(items[i].icon);
+        width[i] = (int16_t)(icon->w + 2 + u8g2_GetUTF8Width(&fb, items[i].label));
+        total += width[i];
+    }
+
+    const int16_t slack = (int16_t)(right - left - total);
+    int16_t consumed = 0;
+    for(size_t i = 0; i < count; i++) {
+        const Icon* icon = icon_named(items[i].icon);
+        const int16_t x = (count == 1)
+                              ? (int16_t)(XCENTER - width[0] / 2)
+                              : (int16_t)(left + consumed + (slack * (int16_t)i) / (int16_t)(count - 1));
+        draw_icon(x, BUTTON_ROW_Y, items[i].icon);
+        draw_str_aligned(x + icon->w + 2, BUTTON_ROW_Y, AlignLeft, AlignTop, items[i].label);
+        consumed += width[i];
+    }
 }
 
 /* main.c: case StateGamePaused — title, one line naming the turn, round and
