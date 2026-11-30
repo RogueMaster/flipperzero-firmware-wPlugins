@@ -122,8 +122,9 @@ In DR mode with FROM = the hotspot, set TO to one of these and tap PTT:
 Then set TO back to **CQCQCQ** to talk.
 
 - **XRF, DCS and XLX** reflectors are open to anyone. **REF** reflectors need a
-  [registered callsign](https://regist.dstargateway.org/instructions/); without one the
-  gateway reports "busy".
+  [registered callsign](https://regist.dstargateway.org/instructions/) with terminal entries
+  added; without them the reflector refuses the link
+  ([docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md)).
 - `./flipper-hotspot` never links on its own. On Pi-Star, check for a startup reflector.
 - The hotspot is **simplex**: it can't hear you while it's sending you a busy reflector.
   To unlink or switch, key up in the gap after someone finishes.
