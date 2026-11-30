@@ -16,21 +16,22 @@ One Flipper Zero, one Kenwood TH-D75, Unleashed firmware (unlshd-095), 441.000 M
 - The overload warning (a radio keyed too close).
 - Pi-Star 4.3.7 on an emulated Raspberry Pi 3: receive, the BER reply, echo.
 - The Linux launcher from a fresh clone (podman).
+- Official firmware 1.5.1 at 434.000 MHz, from a blank install: the wizard, receive
+  (11 of 11 headers), arming, the BER reply and echo. The wizard shows "Listen only"
+  one channel step outside 433.05-434.79 MHz, and the status screen shows "TX armed:
+  not here" when the host asks for 441.000.
 
 ## Known problems
 
-- **Lost headers.** In the last on-air test 1 key-up in 8 reached MMDVMHost as a "late
-  entry" (voice fine, header missed). Before the clock-recovery fix it was 6 in 8. The
-  remaining miss was not captured, so its cause is unknown.
+- **Lost headers.** Over the last evening of use 1 key-up in 47 reached MMDVMHost as a
+  "late entry" (voice fine, header missed). Before the clock-recovery fix it was 6 in 8.
+  The remaining misses were not captured, so their cause is unknown.
 - **One freeze.** During rapid settings changes the Flipper once stopped answering on USB
   and needed a reboot. Not reproduced or explained. Settings now retune once after a value
   settles rather than on every step.
 - **The modem's USB port is sometimes dead after launch** (2 of 70 launches, only while
   another program had the Flipper's command line open). The launcher probes the port and
   restarts the app once.
-- **Official firmware, receive at 434 MHz:** 1 header in 6 before the clock-recovery fix;
-  not retested since. This is the frequency official firmware users in the US and Europe
-  get, so it is the most important open test.
 - **The frequency drifts as the Flipper warms up**; the radio's decode window is only
   1.6-2.4 kHz wide. Rerun the wizard's test step when decoding stops.
 - **The fine-tune search** stops at the first pair of offsets that decode rather than
@@ -38,7 +39,7 @@ One Flipper Zero, one Kenwood TH-D75, Unleashed firmware (unlshd-095), 441.000 M
 
 ## Not tested yet
 
-- Icom radios. REF reflectors. WPSD. A real Raspberry Pi. Windows (WSL 2). Docker on a
+- Icom radios. WPSD. A real Raspberry Pi. Windows (WSL 2). Docker on a
   host where it runs as root (only rootless podman, and docker inside podman, were run).
 - The stuck-carrier watchdog has never had to act and has not been forced to.
 - A second Flipper (crystal error and receiver behaviour differ from unit to unit).

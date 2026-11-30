@@ -110,6 +110,27 @@ Flashed from Unleashed after a full backup, and flashed back afterwards.
 | Header loss, cause found later | On Unleashed at 441 the same symptom appeared after the Flipper was moved (2 of 8 headers). Run captures replayed through `host/sim/runs_rx` showed the preamble arriving ~81% high / 19% low while the CC1101's AFC pulled in; `app/core/cdr.c` now measures that bias on the preamble and follows it as it fades. On air at 441 with the shipped version: 7 of 8 headers, BER 0.0-0.1% on all 8 (an earlier version that held the bias: 5 of 5 headers, BER up to 2.3%). Offline, 12 of 13 recorded key-ups decode their header. Not yet retested on official firmware at 434 |
 | Unleashed, same session | 434: 3 of 3 headers, later 2 of 2, and both test bursts (−6352, −6749 Hz) decoded |
 
+## Official firmware 1.5.1 again, after the receiver fix (2026-11-29, late)
+
+A blank install: saved settings deleted, the app built from the release commit with the
+official SDK. Flashed from Unleashed after a full backup and flashed back afterwards
+(1600 of 1603 files identical, the 3 app files put back).
+
+| Check | Result |
+|---|---|
+| Wizard default | 434.0000, "Firmware allows TX here" |
+| Band edges | TX allowed at 433.0625 and 434.7750; "Listen only" at 433.0500 and 434.7875, one 12.5 kHz step outside (the app keeps 3.6 kHz inside the firmware's 433.05–434.79 MHz) |
+| Wizard calibration | Both key-ups decoded with their headers and the callsign read; −6.34 kHz measured, +0.00 kHz after correction |
+| Wizard test | The bursts at the centre and at +0.79 kHz both showed on the TH-D75; settled at −5955 Hz, the same as on Unleashed |
+| **Receive at 434** | **9 of 9 key-ups with headers** in direct simplex (MMDVMHost logs those as non-repeater headers and ignores them), then 2 of 2 through the hotspot at BER 0.0% |
+| Arm and transmit | Arming allowed at 434.000; the BER reply showed and the echo test played back on the radio |
+| Host asks for 441.000 | The status screen shows "TX armed: not here" while armed and "Listen only on this freq" when disarmed; Settings shows "441.0000 host". No host transmission was attempted there |
+
+The same evening on Unleashed at 441.000, with the same app code: 46 of 47 transmissions
+arrived with their headers (1 late entry; 45 at BER 0.0%, one at 0.1%, one at 2.5%), and
+the host sent 90 transmissions to the Flipper: 10 echo replies, 26 gateway announcements
+and 54 from other stations on linked XRF, XLX (DCS) and REF (D-Plus) reflectors.
+
 ## Review before release (2026-11-29)
 
 Three independent reviews (app, protocol core, host scripts and docs) plus the catalog's own

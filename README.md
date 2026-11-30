@@ -13,14 +13,14 @@ https://github.com/user-attachments/assets/dd5bc1a2-36dc-4b52-8910-442c1e37cf53
 
 > **Status: an experiment that works**, tested with one Flipper and one radio (a Kenwood
 > TH-D75).
-> - **Works on air** on Unleashed firmware with a Linux PC: the radio and the Flipper decode
->   each other, the echo test plays back, and XRF and XLX reflectors link.
-> - **Pi-Star 4.3.7** works on an emulated Raspberry Pi. A real Pi, WPSD, Icom radios and
->   REF reflectors are untested.
-> - **Official firmware 1.5.1** installs and transmits on 434.000. Receiving there has not
->   been retested since a receiver fix.
-> - **Known problems:** about 1 key-up in 8 loses its header (the voice still comes
->   through), and the Flipper froze once during rapid settings changes.
+> - **Works on air** with a Linux PC, on official firmware 1.5.1 (434.000 MHz) and on
+>   Unleashed (441.000 MHz): the radio and the Flipper decode each other and the echo test
+>   plays back. XRF, XLX and REF reflectors were linked on Unleashed.
+> - **Pi-Star 4.3.7** works on an emulated Raspberry Pi. A real Pi, WPSD and Icom radios
+>   are untested.
+> - **Known problems:** an occasional key-up loses its header (1 in 47 in the last
+>   session; the voice still comes through), and the Flipper froze once during rapid
+>   settings changes.
 >
 > How each part was tested: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
