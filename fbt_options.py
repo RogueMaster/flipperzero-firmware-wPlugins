@@ -19,7 +19,6 @@ DEBUG = 0
 # If OS environment has DIST_SUFFIX set, it will be used instead
 
 if not os.environ.get("DIST_SUFFIX"):
-    # Check scripts/get_env.py to mirror CI naming
     def git(*args):
         import subprocess
 
@@ -29,18 +28,13 @@ if not os.environ.get("DIST_SUFFIX"):
             .strip()
         )
 
-    try:
-        # For tags, dist name is just the tag name: rm-(ver)
-        DIST_SUFFIX = git("describe", "--tags", "--abbrev=0", "--exact-match")
-    except Exception:
-        # If not a tag, dist name is: rm-(branch)-(commmit)
-        branch_name = git("rev-parse", "--abbrev-ref", "HEAD").removeprefix("rm-")
-        commit_sha = git("rev-parse", "HEAD")[:8]
-        DIST_SUFFIX = f"rm-{branch_name}-{commit_sha}"
-    # Dist name is only for naming of output files
-    DIST_SUFFIX = DIST_SUFFIX.replace("/", "-")
-    # Instead, FW version uses tag name (rm-xxx), or "rm-dev" if not a tag (see scripts/version.py)
-    # You can get commit and branch info in firmware with appropriate version_get_*() calls
+    # Always use branch name and commit hash, regardless of Git tags
+    branch_name = git("rev-parse", "--abbrev-ref", "HEAD").removeprefix("rm-")
+    commit_sha = git("rev-parse", "HEAD")[:8]
+    DIST_SUFFIX = f"rm-{branch_name}-{commit_sha}".replace("/", "-")
+
+    # Distribution suffix only affects output file and directory names
+    # Firmware version metadata is handled separately by scripts/version.py
 
 # Skip external apps by default
 SKIP_EXTERNAL = False
