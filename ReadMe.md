@@ -142,6 +142,8 @@ This software is for experimental purposes only and is not meant for any illegal
 - Added: [Cobalt Dungeon Zero v1.0 (By tlhunter)](https://github.com/tlhunter/cobalt-dungeon-lite)
 - Sub-GHz: [Stilmatic (R-Tech, Grow Swing and other rebrands) preserves the original remote's discriminator (12-bit by default, also covers 8/10-bit remotes), shows it as `Ds:`, and asks for it in Advanced Add Manually (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/789ec24e18b20f4bba9fd0873ce5f668b832bcb0)
 - Updated: [FlipTok Live v1.2 (By kamylwnb)](https://github.com/kamylwnb/FlipTok_Live_Chat)
+- Added: [FlipperLog v1.0 (By KostaD02)](https://github.com/KostaD02/FlipperLog)
+- Added: [WildBoar Lab v0.7 (By WildBoar-Lab)](https://github.com/WildBoar-Lab/WildBoar-Lab)
 
 <a name="release"></a>
 
@@ -705,6 +707,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Flipper95 v1.1 (By CookiePLMonster)](https://github.com/CookiePLMonster/flipper-bakery) - CPU prime-number stress test | `Tools` |
 | [FlipperFire v1.0 (By jankammerath)](https://github.com/jankammerath/FlipperFire) - Animated Doom fire effect | `Media` |
 | [FlipperHTTP v1.1 (By JBlanked)](https://github.com/jblanked/FlipperHTTP-App) `Req: ESP32 with FlipperHTTP firmware` | `GPIO/ESP32` |
+| [FlipperLog v1.0 (By KostaD02)](https://github.com/KostaD02/FlipperLog) | `GPIO` |
 | [FlipperPwn v1.7 (By barkandbite)](https://github.com/barkandbite/flipper_suite) - Modular security testing framework | `Tools` |
 | [FlipperTrack v1.0 (By pinkpwningclub)](https://github.com/pinkpwningclub/flipperTrack) - USB HID activity simulator | `USB` |
 | [FlipperZero Clock v1.3 (By mdaskalov)](https://github.com/mdaskalov/flipperzero-clock) | `Tools` |
@@ -1228,6 +1231,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Wifi Radio v1.0 (By thecoolguy2001)](https://github.com/thecoolguy2001/flipper-wifi-radio) `Req: ESP32` | `GPIO/ESP32` |
 | [Wii EC Analyzer v1.1 (By csBlueChip)](https://github.com/csBlueChip/FlipperZero_WiiEC) | `GPIO` |
 | [WikiFlip v1.3 (By RogerF5-Security)](https://github.com/RogerF5-Security/WikiFlip) - Offline cybersecurity dictionary | `Tools/Educational` |
+| [WildBoar Lab v0.7 (By WildBoar-Lab)](https://github.com/WildBoar-Lab/WildBoar-Lab) | `Sub-GHz` |
 | [Wire Tester v1.1 (By unixispower)](https://gitlab.com/unixispower/flipper-wire-tester) | `GPIO` |
 | [wM-Buster v1.1.1 (By i12bp8)](https://github.com/i12bp8/wmbuster) - Wireless utility meter reader | `Sub-GHz` |
 | [WMBus Decoder v1.0 (By maresmar)](https://github.com/maresmar/wmbus-decoder) | `Sub-GHz` |

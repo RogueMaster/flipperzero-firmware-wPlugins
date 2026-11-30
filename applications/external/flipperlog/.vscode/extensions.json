@@ -1,8 +1,0 @@
-{
-  "recommendations": [
-    "llvm-vs-code-extensions.vscode-clangd",
-    "aaron-bond.better-comments",
-    "editorconfig.editorconfig"
-  ],
-  "unwantedRecommendations": ["ms-vscode.cpptools"]
-}
