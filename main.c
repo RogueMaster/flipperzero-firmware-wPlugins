@@ -1664,7 +1664,9 @@ static void celebrity_draw_text_page(Canvas* canvas, CelebrityApp* app) {
     }
 
     const LegendEntry legend[] = {
-        {&I_ButtonUp_7x4, "Scroll"},
+        /* Both arrows rather than one button: scrolling is Up or Down, so this
+         * is the one legend glyph that shows an action rather than a button. */
+        {&I_updown, "Scroll"},
         {&I_back_button, "Back"},
     };
     celebrity_draw_legend(canvas, legend, COUNT_OF(legend));
