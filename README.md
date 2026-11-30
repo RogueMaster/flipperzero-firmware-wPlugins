@@ -130,6 +130,16 @@ still play, they just cannot be selected that way.
 - The **Round** counter goes up when every team has had a turn. It is only a
   display — no rule depends on it.
 
+## Language
+
+The interface is English only. The Flipper firmware has no language setting and
+no localisation API: it ships a single set of English strings and ASCII-only
+bitmap fonts, and there is nothing for an app to query or switch on. Carrying a
+translation would mean bundling every string again per language and inventing a
+way to choose one — work the firmware would have to do, not each app. The people
+database is different: it is data you supply, and the app reads it as UTF-8,
+accents included.
+
 ## Layout
 
 | Path | What it is |

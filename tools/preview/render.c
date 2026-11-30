@@ -44,6 +44,15 @@ void u8g2_host_setup(u8g2_t* u8g2);
  * be drawn into it, on any screen. */
 #define BUTTON_ROW_Y 54
 
+/* The notice/details split the game, pause and hand-over screens share: the
+ * legend owns the bottom strip, the notice the top half of what is left, the
+ * details the bottom half, each block centred in its half (main.c's NOTICE_*
+ * and DETAILS_* constants). */
+#define NOTICE_CENTER_Y 13
+#define NOTICE_LINE_STEP 12
+#define DETAILS_LINE1_Y 35
+#define DETAILS_LINE2_Y 47
+
 enum { AlignLeft, AlignCenter, AlignRight, AlignTop, AlignBottom };
 
 static u8g2_t fb;
@@ -152,20 +161,20 @@ static const LegendSpec pause_legend[] = {
     {"back_button", "Stop"},
 };
 
-/* main.c: case StateGamePaused — title, one line naming the turn, round and
- * clock, then every team's score. */
+/* main.c: case StateGamePaused — "Paused" is the notice, and the turn line and
+ * the scores are the two detail lines. */
 static void draw_pause(unsigned teams, const int* score, unsigned remaining, unsigned round) {
     char text_str[80];
 
-    set_font(u8g2_font_helvB08_tr);
-    draw_str_aligned(XCENTER, 2, AlignCenter, AlignTop, "Paused");
+    set_font(celebrity_font_accented);
+    draw_str_aligned(XCENTER, NOTICE_CENTER_Y, AlignCenter, AlignCenter, "Paused");
 
     set_font(u8g2_font_haxrcorp4089_tr);
     /* The app shows the team whose turn it is; the mock has no turn, so it
      * shows the first. */
     snprintf(
         text_str, sizeof(text_str), "Team 1, Round %u, Time: %us", round, remaining);
-    draw_str_aligned(XCENTER, 14, AlignCenter, AlignTop, text_str);
+    draw_str_aligned(XCENTER, DETAILS_LINE1_Y, AlignCenter, AlignCenter, text_str);
 
     size_t used = (size_t)snprintf(text_str, sizeof(text_str), "Scores");
     for(unsigned i = 0; i < teams && i < 4 && used < sizeof(text_str); i++) {
@@ -180,8 +189,31 @@ static void draw_pause(unsigned teams, const int* score, unsigned remaining, uns
                 text_str + used, sizeof(text_str) - used, "%s%u:%d", i ? " " : "", i + 1, score[i]);
         }
     }
-    draw_str_aligned(XCENTER, 26, AlignCenter, AlignTop, text_str);
+    draw_str_aligned(XCENTER, DETAILS_LINE2_Y, AlignCenter, AlignCenter, text_str);
 }
+
+/* main.c: case StateTeamHandover — "Time's up!" is the notice; who just
+ * finished and who is next are the details. No rule line, by design. */
+static void draw_handover(unsigned teams, const int* score, unsigned remaining, unsigned round) {
+    (void)remaining, (void)round;
+
+    char text_str[64];
+
+    set_font(celebrity_font_accented);
+    draw_str_aligned(XCENTER, NOTICE_CENTER_Y, AlignCenter, AlignCenter, "Time's up!");
+
+    set_font(u8g2_font_haxrcorp4089_tr);
+    snprintf(text_str, sizeof(text_str), "Team 1 scored %d", score[0]);
+    draw_str_aligned(XCENTER, DETAILS_LINE1_Y, AlignCenter, AlignCenter, text_str);
+
+    snprintf(text_str, sizeof(text_str), "Next: Team %u", teams > 1 ? 2u : 1u);
+    draw_str_aligned(XCENTER, DETAILS_LINE2_Y, AlignCenter, AlignCenter, text_str);
+}
+
+static const LegendSpec handover_legend[] = {
+    {"select", "Go"},
+    {"back_button", "Stop"},
+};
 
 /* main.c: celebrity_draw_text_page — the wrapped page behind How to play,
  * About and the pause cheat, at the same baselines and the same wrap width.
@@ -200,7 +232,9 @@ static const char* take_line(const char* p, char* out, size_t out_size, int32_t 
 static void draw_text(unsigned teams, const int* score, unsigned remaining, unsigned round) {
     (void)teams, (void)score, (void)remaining, (void)round;
 
-    set_font(u8g2_font_haxrcorp4089_tr);
+    /* main.c draws every wrapped page with the regular accented font, since the
+     * text can come from the card. */
+    set_font(celebrity_font_accented_regular);
 
     char line[128];
     const char* p = PREVIEW_HOWTOPLAY;
@@ -217,9 +251,9 @@ static const LegendSpec text_legend[] = {
     {"back_button", "Back"},
 };
 
-/* main.c: case StateGameActive — the name to describe, the clock, and the
- * team, round and score of the turn. The app draws the name with its own
- * accented font, which this includes from the repository. */
+/* main.c: case StateGameActive — the name is the notice, the clock and the
+ * turn are the two detail lines. The app draws the name with its own accented
+ * font, which this includes from the repository. */
 static void draw_game(unsigned teams, const int* score, unsigned remaining, unsigned round) {
     (void)teams, (void)score;
 
@@ -230,18 +264,30 @@ static void draw_game(unsigned teams, const int* score, unsigned remaining, unsi
 
     set_font(celebrity_font_accented);
     p = take_line(name, line, sizeof(line), 124);
-    draw_str_aligned(XCENTER, 12, AlignCenter, AlignCenter, line);
     if(*p) {
+        draw_str_aligned(
+            XCENTER,
+            NOTICE_CENTER_Y - NOTICE_LINE_STEP / 2,
+            AlignCenter,
+            AlignCenter,
+            line);
         take_line(p, line, sizeof(line), 124);
-        draw_str_aligned(XCENTER, 24, AlignCenter, AlignCenter, line);
+        draw_str_aligned(
+            XCENTER,
+            NOTICE_CENTER_Y + NOTICE_LINE_STEP / 2,
+            AlignCenter,
+            AlignCenter,
+            line);
+    } else {
+        draw_str_aligned(XCENTER, NOTICE_CENTER_Y, AlignCenter, AlignCenter, line);
     }
 
     set_font(u8g2_font_haxrcorp4089_tr);
     snprintf(text_str, sizeof(text_str), "Time: %us", remaining);
-    draw_str_aligned(XCENTER, 34, AlignCenter, AlignCenter, text_str);
+    draw_str_aligned(XCENTER, DETAILS_LINE1_Y, AlignCenter, AlignCenter, text_str);
 
     snprintf(text_str, sizeof(text_str), "Team 2, Round %u, Score 3", round);
-    draw_str_aligned(XCENTER, 44, AlignCenter, AlignCenter, text_str);
+    draw_str_aligned(XCENTER, DETAILS_LINE2_Y, AlignCenter, AlignCenter, text_str);
 }
 
 static const LegendSpec game_legend[] = {
@@ -263,6 +309,7 @@ typedef struct {
 static const Screen screens[] = {
     {"game", "a turn in progress, for 1 to 4 teams", draw_game, game_legend, COUNT_OF(game_legend), true},
     {"pause", "the pause screen, for 1 to 4 teams", draw_pause, pause_legend, COUNT_OF(pause_legend), true},
+    {"handover", "the hand-over between turns", draw_handover, handover_legend, COUNT_OF(handover_legend), true},
     {"text", "a wrapped page, holding How to play", draw_text, text_legend, COUNT_OF(text_legend), false},
 };
 

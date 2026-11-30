@@ -613,9 +613,11 @@ static const char* celebrities[MAX_WORDS];
 static uint8_t num_words = 0;
 
 /* Text for whichever wrapped page is on screen: the pause cheat, How to play,
- * or About. Holds the cheat's worst case — a name (63 bytes), the description,
- * and all ATTR_MAX attributes' labelled values at the stored size, about 1 KB. */
-#define PAGE_TEXT_MAX 1152
+ * or About. A ceiling, not a reservation: only the bytes the text needs are
+ * used. Sized from the cheat's worst case — a name (63 bytes), the description,
+ * and all ATTR_MAX attributes' labelled values — with room for a hand-edited
+ * page of help text. */
+#define PAGE_TEXT_MAX 1536
 static char page_text[PAGE_TEXT_MAX];
 
 /* The title menu's header text. The submenu centres the header on one line and
@@ -1539,6 +1541,16 @@ static void celebrity_page_scroll(CelebrityApp* app, int direction) {
 #define LEGEND_LABEL_GAP 2
 #define LEGEND_MAX 4
 
+/* Screens with a notice above two detail lines (game, pause, hand-over) share
+ * this split. The legend owns y=54..63; the 54 px above it are halved into a
+ * notice (0..26) and details (27..53), and each block is vertically centred in
+ * its half. Text is positioned by its centre, which is what AlignCenter does.
+ * A two-line notice is one line step either side of the notice centre. */
+#define NOTICE_CENTER_Y 13
+#define NOTICE_LINE_STEP 12
+#define DETAILS_LINE1_Y 35
+#define DETAILS_LINE2_Y 47
+
 typedef struct {
     const Icon* icon;
     const char* label;
@@ -1585,15 +1597,12 @@ static void celebrity_draw_legend(Canvas* canvas, const LegendEntry* entries, si
 }
 
 static void celebrity_draw_text_page(Canvas* canvas, CelebrityApp* app) {
-    /* The pause cheat holds a name and a description straight from the CSV, so it
-     * draws with the regular-weight accented font: FontSecondary is ASCII-only,
-     * and "Beyoncé" would otherwise lose its last letter. How to play and About
-     * are ASCII and keep the smaller UI font. */
-    if(app->state == StatePausedDesc) {
-        canvas_set_custom_u8g2_font(canvas, celebrity_font_accented_regular);
-    } else {
-        canvas_set_font(canvas, FontSecondary);
-    }
+    /* Every page drawn here can contain text the app does not control: the pause
+     * cheat comes from the CSV, and How to play and About from strings.txt, which
+     * can be edited. All of them therefore use the regular-weight accented font:
+     * FontSecondary has no glyphs beyond ASCII. The legend below goes back to the
+     * compact UI font. */
+    canvas_set_custom_u8g2_font(canvas, celebrity_font_accented_regular);
 
     char line[128];
     const char* p = page_text;
@@ -1651,13 +1660,16 @@ static void celebrity_game_view_draw_callback(Canvas* canvas, void* model) {
             canvas_draw_line(canvas, 10, 20, 118, 20);
             break;
 
-        /* These screens are drawn by their own views (submenu / text_box);
-         * the game view is not on screen for them. */
         case StateSettings:
+            /* Drawn by the settings submenu; the game view is never current. */
+            break;
+
+        /* The hand-over screen, like the game and pause screens: a notice in the
+         * top half, two details in the bottom, legend along the bottom. */
         case StateTeamHandover: {
-            canvas_set_font(canvas, FontPrimary);
-            canvas_draw_str_aligned(canvas, XCENTER, 4, AlignCenter, AlignTop, "Time's up!");
-            canvas_draw_line(canvas, 10, 16, 118, 16);
+            canvas_set_custom_u8g2_font(canvas, celebrity_font_accented);
+            canvas_draw_str_aligned(
+                canvas, XCENTER, NOTICE_CENTER_Y, AlignCenter, AlignCenter, "Time's up!");
 
             canvas_set_font(canvas, FontSecondary);
             char text_str[64];
@@ -1667,14 +1679,16 @@ static void celebrity_game_view_draw_callback(Canvas* canvas, void* model) {
                 "Team %u scored %d",
                 (unsigned)app->current_team + 1,
                 app->team_score[app->current_team]);
-            canvas_draw_str_aligned(canvas, XCENTER, 24, AlignCenter, AlignTop, text_str);
+            canvas_draw_str_aligned(
+                canvas, XCENTER, DETAILS_LINE1_Y, AlignCenter, AlignCenter, text_str);
 
             snprintf(
                 text_str,
                 sizeof(text_str),
                 "Next: Team %u",
                 (unsigned)((app->current_team + 1) % app->team_count) + 1);
-            canvas_draw_str_aligned(canvas, XCENTER, 36, AlignCenter, AlignTop, text_str);
+            canvas_draw_str_aligned(
+                canvas, XCENTER, DETAILS_LINE2_Y, AlignCenter, AlignCenter, text_str);
 
             const LegendEntry legend[] = {
                 {&I_select, "Go"},
@@ -1698,29 +1712,47 @@ static void celebrity_game_view_draw_callback(Canvas* canvas, void* model) {
             break;
 
         case StateGameActive: {
-            /* Use the embedded extended font here: the stock FontPrimary
-             * (helvB08_tr) has no accented glyphs, so "Beyoncé" would lose
-             * the accented letter. Same face and size, wider coverage. */
+            /* The name is the notice, in the top half; the clock and the turn
+             * are the details below. The notice uses the embedded extended
+             * font: the stock FontPrimary (helvB08_tr) has no accented glyphs,
+             * so "Beyoncé" would lose the accented letter. Same face and size,
+             * wider coverage. */
             canvas_set_custom_u8g2_font(canvas, celebrity_font_accented);
             char text_str[64];
 
-            /* A long name centred on one line would run off both edges — the
-             * longest in the database is 29 characters against a 128px screen
-             * — so wrap it. Two lines fit above the timer. */
+            /* A long name on one line would run off both edges — the longest in
+             * the database is 29 characters against a 128px screen — so wrap
+             * it. Two lines fit in the notice half, centred as a block. */
             {
                 char line[NAME_MAX];
                 const char* p =
                     celebrity_take_line(canvas, celebrities[app->word_index], line, sizeof(line), 124);
-                canvas_draw_str_aligned(canvas, XCENTER, 12, AlignCenter, AlignCenter, line);
                 if(*p) {
+                    canvas_draw_str_aligned(
+                        canvas,
+                        XCENTER,
+                        NOTICE_CENTER_Y - NOTICE_LINE_STEP / 2,
+                        AlignCenter,
+                        AlignCenter,
+                        line);
                     celebrity_take_line(canvas, p, line, sizeof(line), 124);
-                    canvas_draw_str_aligned(canvas, XCENTER, 24, AlignCenter, AlignCenter, line);
+                    canvas_draw_str_aligned(
+                        canvas,
+                        XCENTER,
+                        NOTICE_CENTER_Y + NOTICE_LINE_STEP / 2,
+                        AlignCenter,
+                        AlignCenter,
+                        line);
+                } else {
+                    canvas_draw_str_aligned(
+                        canvas, XCENTER, NOTICE_CENTER_Y, AlignCenter, AlignCenter, line);
                 }
             }
 
             canvas_set_font(canvas, FontSecondary);
             snprintf(text_str, sizeof(text_str), "Time: %lus", (unsigned long)app->timer_remaining);
-            canvas_draw_str_aligned(canvas, XCENTER, 34, AlignCenter, AlignCenter, text_str);
+            canvas_draw_str_aligned(
+                canvas, XCENTER, DETAILS_LINE1_Y, AlignCenter, AlignCenter, text_str);
 
             snprintf(
                 text_str,
@@ -1729,7 +1761,8 @@ static void celebrity_game_view_draw_callback(Canvas* canvas, void* model) {
                 (unsigned)app->current_team + 1,
                 (unsigned)app->round,
                 app->team_score[app->current_team]);
-            canvas_draw_str_aligned(canvas, XCENTER, 44, AlignCenter, AlignCenter, text_str);
+            canvas_draw_str_aligned(
+                canvas, XCENTER, DETAILS_LINE2_Y, AlignCenter, AlignCenter, text_str);
 
             const LegendEntry legend[] = {
                 {&I_ButtonRight_4x7, "Got it!"},
@@ -1742,11 +1775,11 @@ static void celebrity_game_view_draw_callback(Canvas* canvas, void* model) {
         }
 
         case StateGamePaused: {
-            /* The whole state of the game in two lines under the title: whose
-             * turn it is, which pass through the names this is, the clock, and
-             * every team's score. */
-            canvas_set_font(canvas, FontPrimary);
-            canvas_draw_str_aligned(canvas, XCENTER, 2, AlignCenter, AlignTop, "Paused");
+            /* Paused is the notice; whose turn it is, the clock and every
+             * team's score are the two detail lines. */
+            canvas_set_custom_u8g2_font(canvas, celebrity_font_accented);
+            canvas_draw_str_aligned(
+                canvas, XCENTER, NOTICE_CENTER_Y, AlignCenter, AlignCenter, "Paused");
 
             canvas_set_font(canvas, FontSecondary);
             char text_str[80];
@@ -1757,7 +1790,8 @@ static void celebrity_game_view_draw_callback(Canvas* canvas, void* model) {
                 (unsigned)app->current_team + 1,
                 (unsigned)app->round,
                 (unsigned long)app->timer_remaining);
-            canvas_draw_str_aligned(canvas, XCENTER, 14, AlignCenter, AlignTop, text_str);
+            canvas_draw_str_aligned(
+                canvas, XCENTER, DETAILS_LINE1_Y, AlignCenter, AlignCenter, text_str);
 
             /* Scores in team order. Four teams of three digits each would run
              * off both edges, so in that case the label goes rather than the
@@ -1784,7 +1818,8 @@ static void celebrity_game_view_draw_callback(Canvas* canvas, void* model) {
                         app->team_score[i]);
                 }
             }
-            canvas_draw_str_aligned(canvas, XCENTER, 26, AlignCenter, AlignTop, text_str);
+            canvas_draw_str_aligned(
+                canvas, XCENTER, DETAILS_LINE2_Y, AlignCenter, AlignCenter, text_str);
 
             const LegendEntry legend[] = {
                 {&I_select, "Resume"},
