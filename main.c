@@ -219,6 +219,13 @@ typedef struct {
      * not saved — it is where you are, not what is selected. */
     char filter_attr[ATTR_NAME_LEN];
 
+    /* How many people the filter accepts, cached. The answer costs a read of the
+     * whole CSV, and the filter changes far less often than the Count row is
+     * redrawn, so it is remembered until the filter does change. Not known at
+     * all until something asks. */
+    uint32_t names_available;
+    bool names_available_valid;
+
     /* GUI modules */
     Submenu* title_menu;
     Submenu* settings_menu;
@@ -1032,6 +1039,19 @@ static uint32_t celebrity_sample(const CelebrityApp* app, uint8_t want, uint32_t
     return ctx.matched;
 }
 
+/* How many people the filter accepts. This walks the whole CSV, so the answer is
+ * kept in the app and only recomputed when the filter changes — see
+ * names_available_valid.
+ *
+ * Counting through celebrity_sample() rather than a second walk of the file
+ * keeps one definition of what "matches" means. The reservoir it fills is
+ * overwritten the next time a round starts, so the side effect is harmless. */
+static void celebrity_refresh_available(CelebrityApp* app) {
+    uint32_t rows = 0;
+    app->names_available = celebrity_sample(app, app->num_celebrities, &rows);
+    app->names_available_valid = true;
+}
+
 /* Fallback when there is no CSV, or nothing usable in it. */
 static void celebrity_sample_defaults(uint8_t want) {
     const size_t count = COUNT_OF(DEFAULT_CELEBRITIES);
@@ -1161,6 +1181,35 @@ static void celebrity_update_people_label(CelebrityApp* app) {
     submenu_change_item_label(app->settings_menu, 4, buf);
 }
 
+/* The Count row. When the filter accepts fewer people than the count asks for,
+ * that number cannot be honoured and the round comes up short — so the row says
+ * how many there are instead of leaving the setting looking satisfied. The count
+ * is only shown when it bites; otherwise the row is just the setting. */
+static void celebrity_update_count_label(CelebrityApp* app) {
+    char buf[48];
+
+    if(app->filter_count > 0) {
+        if(!app->names_available_valid) celebrity_refresh_available(app);
+        /* Zero is not reported: with no database at all the game falls back to
+         * the built-in list and plays a full round, so "0 avail" would be a lie.
+         * A filter that matches nobody is caught when the round starts. */
+        if(app->names_available > 0 &&
+           app->names_available < (uint32_t)app->num_celebrities) {
+            snprintf(
+                buf,
+                sizeof(buf),
+                "Count: %d (%u avail)",
+                app->num_celebrities,
+                (unsigned)app->names_available);
+            submenu_change_item_label(app->settings_menu, 2, buf);
+            return;
+        }
+    }
+
+    snprintf(buf, sizeof(buf), "Count: %d", app->num_celebrities);
+    submenu_change_item_label(app->settings_menu, 2, buf);
+}
+
 /* Every Settings row is created with a default label, so all of them have to be
  * refreshed once the saved settings have been loaded — otherwise the rows keep
  * showing the defaults while the real values differ. */
@@ -1173,8 +1222,7 @@ static void celebrity_update_settings_labels(CelebrityApp* app) {
     snprintf(buf, sizeof(buf), "Timer: %lus", (unsigned long)app->game_timer_seconds);
     submenu_change_item_label(app->settings_menu, 1, buf);
 
-    snprintf(buf, sizeof(buf), "Count: %d", app->num_celebrities);
-    submenu_change_item_label(app->settings_menu, 2, buf);
+    celebrity_update_count_label(app);
 
     snprintf(buf, sizeof(buf), "Teams: %u", (unsigned)app->team_count);
     submenu_change_item_label(app->settings_menu, 3, buf);
@@ -1236,7 +1284,9 @@ static void value_menu_callback(void* context, uint32_t index) {
     celebrity_value_row_label(app, value, label, sizeof(label));
     submenu_change_item_label(app->people_menu, index, label);
 
-    /* A tick landed, so any notice the branch above left behind is stale. */
+    /* A tick landed, so any notice the branch above left behind is stale, and
+     * the number of people the filter accepts has changed. */
+    app->names_available_valid = false;
     celebrity_set_value_menu_header(app);
     celebrity_update_people_label(app);
 }
@@ -1247,6 +1297,7 @@ static void attr_menu_callback(void* context, uint32_t index) {
 
     if(index == 0) { /* All: drop every filter */
         celebrity_filters_clear(app);
+        app->names_available_valid = false;
         celebrity_update_people_label(app);
         app->state = StateSettings;
         view_dispatcher_switch_to_view(app->view_dispatcher, 1);
@@ -1319,11 +1370,7 @@ static void settings_menu_callback(void* context, uint32_t index) {
                 if(app->num_celebrities == 40) app->num_celebrities = 20;
                 else if(app->num_celebrities == 20) app->num_celebrities = 60;
                 else app->num_celebrities = 40;
-                {
-                    char buf[32];
-                    snprintf(buf, sizeof(buf), "Count: %d", app->num_celebrities);
-                    submenu_change_item_label(app->settings_menu, 2, buf);
-                }
+                celebrity_update_count_label(app);
                 break;
             case 3: /* Teams */
                 if(app->team_count >= TEAM_MAX) app->team_count = 1;
@@ -1401,6 +1448,11 @@ static bool celebrity_app_navigation_event_callback(void* context) {
         app->state == StateHowToPlay || app->state == StateAbout ||
         app->state == StatePeopleAttr) {
         /* These are all reached from Settings, so Back returns there. */
+        if(app->state == StatePeopleAttr) {
+            /* The filter may have changed, and the Count row reports what it
+             * accepts — this is where that becomes visible. */
+            celebrity_update_count_label(app);
+        }
         app->state = StateSettings;
         view_dispatcher_switch_to_view(app->view_dispatcher, 1);
     } else {
