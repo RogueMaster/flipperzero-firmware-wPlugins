@@ -10,7 +10,7 @@ Closest:
 
 - [yeckel/D-StarBeacon](https://github.com/yeckel/D-StarBeacon) (OK1CHP, BSD-2): ESP32 + SX1278,
   header and slow data only. No voice pass-through, no MMDVM. Tested against an IC-705.
-- MMDVM_HS hats (ADF7021): the off-the-shelf answer, and the fallback if the CC1101's deviation fails.
+- MMDVM_HS hats (ADF7021): the off-the-shelf answer. They were the fallback had the CC1101's deviation been too wide; it wasn't.
 - CC1200/SX1255 M17 hotspots ([m17-hotspot-os](https://github.com/jancona/m17-hotspot-os)) are
   the same idea for M17.
 
@@ -64,9 +64,10 @@ Closest:
 - `tools/fzscreen.py`: grab the Flipper's screen over RPC (512x256, LCD colours), optionally after
   short key presses. It never sends a long press, so it can't arm TX.
 - `ref/` (gitignored): MMDVMHost and DStarGateway sources (GPL), fetched by `host/bootstrap.sh`.
-- `flipper-hotspot`, `host/bootstrap.sh`: the one-command Linux host.
+- `flipper-hotspot`, `host/bootstrap.sh`: the one-command Linux host. `host/container.sh`
+  picks podman or docker for both.
 
-## Verified on the host (no hardware yet)
+## Verified on the host (simulation, no hardware)
 
 | Test | Result |
 |---|---|
@@ -97,7 +98,9 @@ Closest:
 
 ## On official firmware 1.5.1 (2026-11-29, same Flipper and TH-D75)
 
-Flashed from Unleashed after a full backup, and flashed back afterwards.
+Flashed from Unleashed after a full backup, and flashed back afterwards. This first session
+found the header loss at 434 MHz; the cause and the fix are in the last row, and the retest
+that passed is in the next section.
 
 | Check | Result |
 |---|---|
@@ -105,9 +108,9 @@ Flashed from Unleashed after a full backup, and flashed back afterwards.
 | Region | US provisioned: TX allowed only at 304.10–321.95, 433.05–434.79 and 915–928 MHz. The wizard starts on **434.0000** ("Firmware allows TX here"); 441.000 shows "Listen only on this freq" |
 | Frequency correction | Applied: the chip's FREQ registers read 433.999969 MHz at Correct 0 and 433.993621 MHz at −6352 Hz; live FREQEST +0 after correction at both 434 and 441 |
 | Receive at 441 | Clean headers, also after a forced retune (2 of 2) |
-| **Receive at 434** | **Headers mostly lost** (1 of 6 key-ups; voice frames still decoded), so the wizard's calibration step waited forever. Unleashed in the same place and with the same radio got 3 of 3. Moving the Flipper off a nearby powered-on radio didn't change it. Not understood yet. Since then the wizard also calibrates from late-entry streams (not yet retested on official). Also tried: setting FSCAL/TEST/FIFOTHR in the preset (official firmware resets the CC1101 before loading a preset, so they sit at power-on defaults there). With those, two key-ups at 441 on Unleashed reached MMDVMHost only as late entries (header lost), so they were taken out again until that's understood |
+| **Receive at 434** | **Headers mostly lost** (1 of 6 key-ups; voice frames still decoded), so the wizard's calibration step waited forever. Unleashed in the same place and with the same radio got 3 of 3. Moving the Flipper off a nearby powered-on radio didn't change it. Not understood at the time (see the last row). Since then the wizard also calibrates from late-entry streams. Also tried: setting FSCAL/TEST/FIFOTHR in the preset (official firmware resets the CC1101 before loading a preset, so they sit at power-on defaults there). With those, two key-ups at 441 on Unleashed reached MMDVMHost only as late entries (header lost), so they were taken out again until that's understood |
 | **Transmit at 434** | **Works**: the TH-D75 decoded the test burst at −6749 Hz (not at −6352/−5955/−5558: its decode window sits about 0.4 kHz below the receive calibration, which the wizard's fine-tune step covers) |
-| Header loss, cause found later | On Unleashed at 441 the same symptom appeared after the Flipper was moved (2 of 8 headers). Run captures replayed through `host/sim/runs_rx` showed the preamble arriving ~81% high / 19% low while the CC1101's AFC pulled in; `app/core/cdr.c` now measures that bias on the preamble and follows it as it fades. On air at 441 with the shipped version: 7 of 8 headers, BER 0.0-0.1% on all 8 (an earlier version that held the bias: 5 of 5 headers, BER up to 2.3%). Offline, 12 of 13 recorded key-ups decode their header. Not yet retested on official firmware at 434 |
+| Header loss, cause found later | On Unleashed at 441 the same symptom appeared after the Flipper was moved (2 of 8 headers). Run captures replayed through `host/sim/runs_rx` showed the preamble arriving ~81% high / 19% low while the CC1101's AFC pulled in; `app/core/cdr.c` now measures that bias on the preamble and follows it as it fades. On air at 441 with the shipped version: 7 of 8 headers, BER 0.0-0.1% on all 8 (an earlier version that held the bias: 5 of 5 headers, BER up to 2.3%). Offline, 12 of 13 recorded key-ups decode their header. Retested on official firmware at 434 in the next section |
 | Unleashed, same session | 434: 3 of 3 headers, later 2 of 2, and both test bursts (−6352, −6749 Hz) decoded |
 
 ## Official firmware 1.5.1 again, after the receiver fix (2026-11-29, late)
