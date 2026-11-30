@@ -153,7 +153,8 @@ accents included.
 | `text_wrap.h` | Word wrapping, shared with the previewer |
 | `assets/` | Bundled with the `.fap`: UI strings, button glyphs and the app icon |
 | `data/` | The people database, installed to the card — a compressed copy ships in `assets/` |
-| `docs/` | The screenshots this README shows |
+| `docs/` | The screenshots this README shows, plus the catalogue description and changelog |
+| `screenshots/` | Device captures for the Flipper app catalogue |
 | `deploy.sh` | Build and install over USB |
 | `tools/` | Maintainer scripts: `pack_database.py`, `preview/` |
 
@@ -180,17 +181,23 @@ python3 tools/preview/preview.py --list             # what can be drawn
 By default each PNG is at 4× with a faint 8-pixel grid and a caption. `--bare`
 writes the screen on its own, with no grid or caption, to `--out-dir`;
 `--background` colours the paper behind it (a name such as `orange`, or
-`#rrggbb`). The pictures at the top of this file are 2× on orange:
+`#rrggbb`).
+
+The pictures at the top of this file, and the catalogue screenshots in
+`screenshots/`, are not drawn by this tool: they are captured from the running
+app. With [flipshot](https://github.com/ManeFunction/flipshot) installed
+(`pipx install flipshot`) and the app showing the screen you want:
 
 ```
-python3 tools/preview/preview.py --bare --out-dir docs/screens --scale 2 \
-    --background orange --screen game --teams 2 --round 1
-python3 tools/preview/preview.py --bare --out-dir docs/screens --scale 2 \
-    --background orange --screen pause --teams 4
-python3 tools/preview/preview.py --bare --out-dir docs/screens --scale 2 \
-    --background orange --screen text
-mv docs/screens/text.png docs/screens/how-to-play.png
+flipshot -p -s 4 -o screenshots/ss0.png    # 512×256 on orange
+flipshot -p -s 2 -o docs/screens/game.png  # 256×128, the README size
 ```
+
+The catalogue wants 512×256 or 1024×512, landscape and unedited; `-s 4 -p`
+produces exactly that from the same USB screen stream qFlipper uses. The
+previewer remains the quick way to check a layout without a device, and the
+only way to see where the ink lands, but its pictures are for development, not
+for publishing.
 
 The pause screen is drawn once per team count, since it lays out the scores from
 them. The text page — How to play, About and the pause cheat share it — is drawn

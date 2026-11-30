@@ -37,10 +37,10 @@
 #endif
 
 /* Settings key names for file-based storage */
-#define SETTING_SOUNDS "celebrity_sounds"
+#define SETTING_SOUNDS          "celebrity_sounds"
 #define SETTING_CELEBRITY_COUNT "celebrity_count"
-#define SETTING_GAME_TIMER "celebrity_timer"
-#define SETTING_TEAM_COUNT "celebrity_teams"
+#define SETTING_GAME_TIMER      "celebrity_timer"
+#define SETTING_TEAM_COUNT      "celebrity_teams"
 /* One line per filter, so this key repeats:
  *
  *     celebrity_filter=Culture,greek,norse,
@@ -49,52 +49,52 @@
  * is what keeps "no values" ("Culture,") distinct from "the blank value"
  * ("Culture,,"). Fields can never contain a comma — celebrity_row_split cuts
  * every CSV field at one — so the separator is unambiguous. */
-#define SETTING_FILTER "celebrity_filter"
+#define SETTING_FILTER          "celebrity_filter"
 /* Superseded by SETTING_FILTER when a second attribute could be filtered. Read
  * so a choice made before the update survives it, never written. */
-#define SETTING_PEOPLE_ATTR "celebrity_attr"
-#define SETTING_PEOPLE_VALUES "celebrity_values"
-#define SETTING_PEOPLE_VALUE "celebrity_value"
+#define SETTING_PEOPLE_ATTR     "celebrity_attr"
+#define SETTING_PEOPLE_VALUES   "celebrity_values"
+#define SETTING_PEOPLE_VALUE    "celebrity_value"
 
 #define TIMER_SECONDS 30
 
-#define XCENTER 64
+#define XCENTER                 64
 #define DEFAULT_NUM_CELEBRITIES 40
 /* Teams take turns; the pool of names is shared, so the game ends when every
  * name has been guessed rather than when one team's clock runs out. A round is
  * a separate thing: one turn for every team. */
-#define DEFAULT_TEAM_COUNT 2
-#define TEAM_MAX 4
+#define DEFAULT_TEAM_COUNT      2
+#define TEAM_MAX                4
 /* Most people one game can ask for. The settings screen offers 20/40/60,
  * so this is the ceiling the reservoir has to accommodate. */
-#define MAX_WORDS 64
+#define MAX_WORDS               64
 /* Bytes per stored name, including the terminator. */
-#define NAME_MAX 64
+#define NAME_MAX                64
 /* Read granularity while streaming the CSV. Independent of file size: the
  * whole point of streaming is that we never hold the file in memory. Each read
  * is a round trip to the storage service, though, so a larger chunk is what
  * keeps a whole-file scan quick: at 128 bytes it took about 1900 reads. */
-#define CSV_CHUNK 512
+#define CSV_CHUNK               512
 
-#define SETTINGS_FILE "settings.cfg"
-#define CELEBRITIES_FILE "celebrities.csv"
+#define SETTINGS_FILE                "settings.cfg"
+#define CELEBRITIES_FILE             "celebrities.csv"
 /* The people database again, compressed, carried inside the .fap. An app
  * installed from the app catalogue receives only the .fap — nothing else ever
  * lands on the card — so the full list has to travel with it. This copy is
  * unpacked to the data path on first run by celebrity_install_database(); it is
  * built by tools/pack_database.py, which has to be re-run when
  * data/celebrities.csv changes. */
-#define CELEBRITIES_PACKED "celebrities.csv.hs"
+#define CELEBRITIES_PACKED           "celebrities.csv.hs"
 /* The window and lookahead the packer compressed with. A stream that refers
  * further back than the decoder's window decodes to *wrong bytes* rather than
  * failing, so this is one setting split across two files: keep it in step with
  * tools/pack_database.py. */
-#define CELEBRITIES_PACKED_WINDOW 13 /* 8 KiB of window */
+#define CELEBRITIES_PACKED_WINDOW    13 /* 8 KiB of window */
 #define CELEBRITIES_PACKED_LOOKAHEAD 4
 /* Compressed bytes read at a time, and plain bytes written at a time. */
-#define CELEBRITIES_PACKED_CHUNK 512
+#define CELEBRITIES_PACKED_CHUNK     512
 
-#define TAG "Celebrity"
+#define TAG            "Celebrity"
 /* App UI strings, in Flipper Format:
  *
  *     Filetype: Celebrity Strings
@@ -108,7 +108,7 @@
  * This lives in assets/ and so ships with the app — it is a developer artifact,
  * edited in the source tree and reinstalled by rebuilding. The people database,
  * by contrast, is end-user data and lives in APP_DATA_PATH. */
-#define STRINGS_FILE "strings.txt"
+#define STRINGS_FILE   "strings.txt"
 /* Shown when the file is missing or lacks a key. Deliberately not a usable
  * fallback, so a missing string is obvious rather than masked. */
 #define STRINGS_FAILED "Failed to load strings file."
@@ -119,26 +119,26 @@
  *
  * A row is buffered whole (rows average 140 bytes, longest is 183) because
  * filtering needs to reach whichever attribute column is selected. */
-#define ROW_MAX 256
+#define ROW_MAX           256
 /* Attribute columns we can hold. The shipped database uses all eight, so this
  * count is deliberately above the file's: a column added to the CSV — a
  * "who chose this one" column, say — must show up in the picker rather than
  * being dropped off the end in silence. */
-#define ATTR_MAX 12
+#define ATTR_MAX          12
 /* Both fields leave room for a column added later: the shipped database's
  * longest attribute name and longest value are 13. A name longer than
  * ATTR_NAME_LEN - 1 is truncated; a value longer than VALUE_LEN - 1 is left out
  * of the picker, because a stored value has to equal a whole cell to match. */
-#define ATTR_NAME_LEN 32
-#define ATTR_VALUES_MAX 128 /* values held for the attribute being picked */
-#define VALUE_LEN 32
+#define ATTR_NAME_LEN     32
+#define ATTR_VALUES_MAX   128 /* values held for the attribute being picked */
+#define VALUE_LEN         32
 /* How many values of one attribute can be selected at once. Raising it raises
  * the RAM this costs — FILTERS_MAX filters of FILTER_VALUES_MAX values — and the
  * length of the line a saved filter occupies. */
 #define FILTER_VALUES_MAX 16
 /* At most one filter per attribute, so this is also the ceiling on how many
  * attributes can be constrained at once. */
-#define FILTERS_MAX ATTR_MAX
+#define FILTERS_MAX       ATTR_MAX
 
 /* One filter: an attribute, and the values of it that count. Several filters are
  * ANDed; the values inside one are ORed. */
@@ -150,18 +150,54 @@ typedef struct {
 
 /* Default celebrities list */
 static const char* DEFAULT_CELEBRITIES[] = {
-    "Albert Einstein", "Marilyn Monroe", "Elvis Presley", "Michael Jackson",
-    "Leonardo da Vinci", "Cleopatra", "William Shakespeare", "Napoleon Bonaparte",
-    "Abraham Lincoln", "Martin Luther King Jr.", "Mahatma Gandhi", "Muhammad Ali",
-    "Steve Jobs", "Bill Gates", "Oprah Winfrey", "Barack Obama",
-    "Vladimir Putin", "Donald Trump", "Joe Biden", "Angela Merkel",
-    "Taylor Swift", "Beyoncé", "Madonna", "Lady Gaga",
-    "Brad Pitt", "Angelina Jolie", "Tom Cruise", "Johnny Depp",
-    "Leonardo DiCaprio", "Jennifer Lawrence", "Emma Watson", "Daniel Radcliffe",
-    "Robert Downey Jr.", "Chris Evans", "Scarlett Johansson", "Tom Holland",
-    "Harry Potter", "Sherlock Holmes", "James Bond", "Batman",
-    "Superman", "Spider-Man", "Wonder Woman", "Captain America",
-    "Iron Man", "Thor", "Hulk", "Black Widow",
+    "Albert Einstein",
+    "Marilyn Monroe",
+    "Elvis Presley",
+    "Michael Jackson",
+    "Leonardo da Vinci",
+    "Cleopatra",
+    "William Shakespeare",
+    "Napoleon Bonaparte",
+    "Abraham Lincoln",
+    "Martin Luther King Jr.",
+    "Mahatma Gandhi",
+    "Muhammad Ali",
+    "Steve Jobs",
+    "Bill Gates",
+    "Oprah Winfrey",
+    "Barack Obama",
+    "Vladimir Putin",
+    "Donald Trump",
+    "Joe Biden",
+    "Angela Merkel",
+    "Taylor Swift",
+    "Beyoncé",
+    "Madonna",
+    "Lady Gaga",
+    "Brad Pitt",
+    "Angelina Jolie",
+    "Tom Cruise",
+    "Johnny Depp",
+    "Leonardo DiCaprio",
+    "Jennifer Lawrence",
+    "Emma Watson",
+    "Daniel Radcliffe",
+    "Robert Downey Jr.",
+    "Chris Evans",
+    "Scarlett Johansson",
+    "Tom Holland",
+    "Harry Potter",
+    "Sherlock Holmes",
+    "James Bond",
+    "Batman",
+    "Superman",
+    "Spider-Man",
+    "Wonder Woman",
+    "Captain America",
+    "Iron Man",
+    "Thor",
+    "Hulk",
+    "Black Widow",
 };
 
 typedef enum {
@@ -253,9 +289,10 @@ typedef struct {
  * combination of line breaks ends a line, so \r\n, \r and \n all work. */
 static char* celebrity_next_line(char* line) {
     char* p = line;
-    while(*p && *p != '\r' && *p != '\n') p++;
+    while(*p && *p != '\r' && *p != '\n')
+        p++;
     if(*p == '\0') return NULL; /* the last line: nothing follows it */
-    *p = '\0';                  /* terminate this one */
+    *p = '\0'; /* terminate this one */
     do {
         p++;
     } while(*p == '\r' || *p == '\n');
@@ -288,8 +325,8 @@ static void celebrity_install_database(void) {
     Storage* storage = furi_record_open(RECORD_STORAGE);
 
     File* probe = storage_file_alloc(storage);
-    bool have_database = storage_file_open(
-        probe, APP_DATA_PATH(CELEBRITIES_FILE), FSAM_READ, FSOM_OPEN_EXISTING);
+    bool have_database =
+        storage_file_open(probe, APP_DATA_PATH(CELEBRITIES_FILE), FSAM_READ, FSOM_OPEN_EXISTING);
     storage_file_close(probe);
     storage_file_free(probe);
 
@@ -329,11 +366,10 @@ static void celebrity_install_database(void) {
                 CompressTypeHeatshrink, &config, celebrity_packed_read_cb, &reader);
 
             File* database = storage_file_alloc(storage);
-            bool wrote = decoder != NULL && storage_file_open(
-                                                database,
-                                                APP_DATA_PATH(CELEBRITIES_FILE),
-                                                FSAM_WRITE,
-                                                FSOM_CREATE_ALWAYS);
+            bool wrote =
+                decoder != NULL &&
+                storage_file_open(
+                    database, APP_DATA_PATH(CELEBRITIES_FILE), FSAM_WRITE, FSOM_CREATE_ALWAYS);
 
             size_t done = 0;
             while(wrote && done < plain_size) {
@@ -462,18 +498,22 @@ static void celebrity_filters_clear(CelebrityApp* app) {
 static void celebrity_filter_parse_line(CelebrityApp* app, const char* text) {
     char attr[ATTR_NAME_LEN];
     size_t n = 0;
-    while(*text && *text != ',' && n < ATTR_NAME_LEN - 1) attr[n++] = *text++;
+    while(*text && *text != ',' && n < ATTR_NAME_LEN - 1)
+        attr[n++] = *text++;
     attr[n] = '\0';
-    while(*text && *text != ',') text++; /* an over-long name is stepped over */
+    while(*text && *text != ',')
+        text++; /* an over-long name is stepped over */
     if(*text == ',') text++;
     if(attr[0] == '\0') return;
 
     while(*text) {
         char value[VALUE_LEN];
         size_t m = 0;
-        while(*text && *text != ',' && m < VALUE_LEN - 1) value[m++] = *text++;
+        while(*text && *text != ',' && m < VALUE_LEN - 1)
+            value[m++] = *text++;
         value[m] = '\0';
-        while(*text && *text != ',') text++;
+        while(*text && *text != ',')
+            text++;
         if(*text == ',') text++;
         celebrity_filter_add(app, attr, value);
     }
@@ -510,8 +550,7 @@ static void celebrity_settings_load(CelebrityApp* app) {
 
     Storage* storage = furi_record_open(RECORD_STORAGE);
     File* file = storage_file_alloc(storage);
-    if(storage_file_open(
-            file, APP_DATA_PATH(SETTINGS_FILE), FSAM_READ, FSOM_OPEN_EXISTING)) {
+    if(storage_file_open(file, APP_DATA_PATH(SETTINGS_FILE), FSAM_READ, FSOM_OPEN_EXISTING)) {
         /* Sized from the file rather than a fixed ceiling: how many filters are
          * saved decides how long it is, and a buffer big enough for the worst
          * case would be most of the app's stack. */
@@ -585,23 +624,30 @@ static void celebrity_settings_load(CelebrityApp* app) {
 static void celebrity_settings_save(CelebrityApp* app) {
     Storage* storage = furi_record_open(RECORD_STORAGE);
     File* file = storage_file_alloc(storage);
-    if(storage_file_open(
-            file, APP_DATA_PATH(SETTINGS_FILE), FSAM_WRITE, FSOM_CREATE_ALWAYS)) {
+    if(storage_file_open(file, APP_DATA_PATH(SETTINGS_FILE), FSAM_WRITE, FSOM_CREATE_ALWAYS)) {
         char line[ATTR_NAME_LEN + FILTER_VALUES_MAX * VALUE_LEN + 32];
 
         /* The scalars first, then one line per filter — the filter key repeats,
          * since how many there are is not fixed. Each line is written as it is
          * built so the whole file never has to sit in a buffer. */
-        int n = snprintf(line, sizeof(line), "%s=%s\n%s=%d\n%s=%d\n%s=%lu\n",
-            SETTING_SOUNDS, app->sounds_enabled ? "true" : "false",
-            SETTING_CELEBRITY_COUNT, app->num_celebrities,
-            SETTING_TEAM_COUNT, app->team_count,
-            SETTING_GAME_TIMER, app->game_timer_seconds);
+        int n = snprintf(
+            line,
+            sizeof(line),
+            "%s=%s\n%s=%d\n%s=%d\n%s=%lu\n",
+            SETTING_SOUNDS,
+            app->sounds_enabled ? "true" : "false",
+            SETTING_CELEBRITY_COUNT,
+            app->num_celebrities,
+            SETTING_TEAM_COUNT,
+            app->team_count,
+            SETTING_GAME_TIMER,
+            app->game_timer_seconds);
         storage_file_write(file, line, (size_t)n);
 
         for(uint8_t i = 0; i < app->filter_count; i++) {
             size_t used = (size_t)snprintf(line, sizeof(line), "%s=", SETTING_FILTER);
-            used += celebrity_filter_serialize_line(&app->filters[i], line + used, sizeof(line) - used);
+            used += celebrity_filter_serialize_line(
+                &app->filters[i], line + used, sizeof(line) - used);
             line[used++] = '\n';
             storage_file_write(file, line, used);
         }
@@ -628,14 +674,13 @@ static char page_text[PAGE_TEXT_MAX];
  * clips anything wider, so this is generous rather than exact. */
 #define TITLE_MAX 32
 
-
 /* Page text layout. Baselines, not tops — FontSecondary rises 7px above its
  * baseline, so the first one has to clear that. The key hints sit at y=54,
  * which leaves room for four lines. */
 #define PAGE_FIRST_BASELINE 10
-#define PAGE_LINE_STEP 11
-#define PAGE_LAST_BASELINE 43
-#define PAGE_VISIBLE_LINES 4
+#define PAGE_LINE_STEP      11
+#define PAGE_LAST_BASELINE  43
+#define PAGE_VISIBLE_LINES  4
 
 static void celebrity_store_name(uint8_t slot, const char* name) {
     strncpy(celebrity_storage[slot], name, NAME_MAX - 1);
@@ -1036,12 +1081,7 @@ static uint32_t celebrity_sample(const CelebrityApp* app, uint8_t want, uint32_t
     if(want > MAX_WORDS) want = MAX_WORDS;
 
     CelebritySampleCtx ctx = {
-        .want = want,
-        .matched = 0,
-        .rows = 0,
-        .app = app,
-        .cols = {0},
-        .header_done = false};
+        .want = want, .matched = 0, .rows = 0, .app = app, .cols = {0}, .header_done = false};
     celebrity_for_each_row(celebrity_sample_row, &ctx);
 
     *rows_seen = ctx.rows;
@@ -1058,7 +1098,8 @@ static uint32_t celebrity_sample(const CelebrityApp* app, uint8_t want, uint32_t
         memcpy(celebrity_storage[j], tmp, NAME_MAX);
     }
 
-    for(uint8_t i = 0; i < num_words; i++) celebrities[i] = celebrity_storage[i];
+    for(uint8_t i = 0; i < num_words; i++)
+        celebrities[i] = celebrity_storage[i];
 
     return ctx.matched;
 }
@@ -1080,7 +1121,8 @@ static void celebrity_refresh_available(CelebrityApp* app) {
 static void celebrity_sample_defaults(uint8_t want) {
     const size_t count = COUNT_OF(DEFAULT_CELEBRITIES);
     uint8_t order[COUNT_OF(DEFAULT_CELEBRITIES)];
-    for(size_t i = 0; i < count; i++) order[i] = (uint8_t)i;
+    for(size_t i = 0; i < count; i++)
+        order[i] = (uint8_t)i;
 
     for(size_t i = count; i > 1; i--) {
         size_t j = rand() % i;
@@ -1133,7 +1175,8 @@ static void celebrity_start_game(CelebrityApp* app) {
     app->word_index = 0;
     app->current_team = 0;
     app->round = 1;
-    for(uint8_t i = 0; i < TEAM_MAX; i++) app->team_score[i] = 0;
+    for(uint8_t i = 0; i < TEAM_MAX; i++)
+        app->team_score[i] = 0;
     app->timer_remaining = app->game_timer_seconds;
     app->last_tick = furi_get_tick();
 
@@ -1190,17 +1233,14 @@ static void celebrity_update_people_label(CelebrityApp* app) {
             snprintf(buf, sizeof(buf), "People: %s=%s", filter->attr, list);
         } else {
             snprintf(
-                buf,
-                sizeof(buf),
-                "People: %s (%u)",
-                filter->attr,
-                (unsigned)filter->value_count);
+                buf, sizeof(buf), "People: %s (%u)", filter->attr, (unsigned)filter->value_count);
         }
     } else {
         char list[48];
         size_t n = 0;
         for(uint8_t i = 0; i < app->filter_count && n < sizeof(list); i++) {
-            n += (size_t)snprintf(list + n, sizeof(list) - n, "%s%s", i ? "," : "", app->filters[i].attr);
+            n += (size_t)snprintf(
+                list + n, sizeof(list) - n, "%s%s", i ? "," : "", app->filters[i].attr);
         }
         list[sizeof(list) - 1] = '\0';
 
@@ -1226,8 +1266,7 @@ static void celebrity_update_count_label(CelebrityApp* app) {
         /* Zero is not reported: with no database at all the game falls back to
          * the built-in list and plays a full round, so "0 avail" would be a lie.
          * A filter that matches nobody is caught when the round starts. */
-        if(app->names_available > 0 &&
-           app->names_available < (uint32_t)app->num_celebrities) {
+        if(app->names_available > 0 && app->names_available < (uint32_t)app->num_celebrities) {
             snprintf(
                 buf,
                 sizeof(buf),
@@ -1280,8 +1319,11 @@ static void value_menu_callback(void* context, uint32_t index);
 /* What one value row shows. The tick is the entire state display: a submenu item
  * is a label and a callback and nothing else — no icon field, no runtime icon
  * setter — so a checkbox has to be spelled out in the text. */
-static void
-    celebrity_value_row_label(const CelebrityApp* app, const char* value, char* out, size_t out_size) {
+static void celebrity_value_row_label(
+    const CelebrityApp* app,
+    const char* value,
+    char* out,
+    size_t out_size) {
     const bool ticked =
         celebrity_filter_group_has(celebrity_filter_find(app, app->filter_attr), value);
     snprintf(out, out_size, "[%c] %s", ticked ? 'x' : ' ', value[0] ? value : "(none)");
@@ -1399,65 +1441,73 @@ static void settings_menu_callback(void* context, uint32_t index) {
 
     if(app->state == StateSettings) {
         switch(index) {
-            case 0: /* Sounds */
-                app->sounds_enabled = !app->sounds_enabled;
-                submenu_change_item_label(app->settings_menu, 0,
-                    app->sounds_enabled ? "Sounds: ON" : "Sounds: OFF");
-                break;
-            case 1: /* Timer */
-                if(app->game_timer_seconds == 30) app->game_timer_seconds = 60;
-                else if(app->game_timer_seconds == 60) app->game_timer_seconds = 90;
-                else app->game_timer_seconds = 30;
-                {
-                    char buf[32];
-                    snprintf(buf, sizeof(buf), "Timer: %lus", app->game_timer_seconds);
-                    submenu_change_item_label(app->settings_menu, 1, buf);
-                }
-                break;
-            case 2: /* Count */
-                if(app->num_celebrities == 40) app->num_celebrities = 20;
-                else if(app->num_celebrities == 20) app->num_celebrities = 60;
-                else app->num_celebrities = 40;
-                celebrity_update_count_label(app);
-                break;
-            case 3: /* Teams */
-                if(app->team_count >= TEAM_MAX) app->team_count = 1;
-                else app->team_count++;
-                {
-                    char buf[32];
-                    snprintf(buf, sizeof(buf), "Teams: %u", (unsigned)app->team_count);
-                    submenu_change_item_label(app->settings_menu, 3, buf);
-                }
-                break;
-            case 4: /* People (attribute filter) */
-                celebrity_scan_attributes();
-                celebrity_build_attr_menu(app);
-                app->state = StatePeopleAttr;
-                view_dispatcher_switch_to_view(app->view_dispatcher, 5);
-                break;
-            case 5: /* How to play */
-                app->state = StateHowToPlay;
-                /* The strings file is the only source for this text, so a
+        case 0: /* Sounds */
+            app->sounds_enabled = !app->sounds_enabled;
+            submenu_change_item_label(
+                app->settings_menu, 0, app->sounds_enabled ? "Sounds: ON" : "Sounds: OFF");
+            break;
+        case 1: /* Timer */
+            if(app->game_timer_seconds == 30)
+                app->game_timer_seconds = 60;
+            else if(app->game_timer_seconds == 60)
+                app->game_timer_seconds = 90;
+            else
+                app->game_timer_seconds = 30;
+            {
+                char buf[32];
+                snprintf(buf, sizeof(buf), "Timer: %lus", app->game_timer_seconds);
+                submenu_change_item_label(app->settings_menu, 1, buf);
+            }
+            break;
+        case 2: /* Count */
+            if(app->num_celebrities == 40)
+                app->num_celebrities = 20;
+            else if(app->num_celebrities == 20)
+                app->num_celebrities = 60;
+            else
+                app->num_celebrities = 40;
+            celebrity_update_count_label(app);
+            break;
+        case 3: /* Teams */
+            if(app->team_count >= TEAM_MAX)
+                app->team_count = 1;
+            else
+                app->team_count++;
+            {
+                char buf[32];
+                snprintf(buf, sizeof(buf), "Teams: %u", (unsigned)app->team_count);
+                submenu_change_item_label(app->settings_menu, 3, buf);
+            }
+            break;
+        case 4: /* People (attribute filter) */
+            celebrity_scan_attributes();
+            celebrity_build_attr_menu(app);
+            app->state = StatePeopleAttr;
+            view_dispatcher_switch_to_view(app->view_dispatcher, 5);
+            break;
+        case 5: /* How to play */
+            app->state = StateHowToPlay;
+            /* The strings file is the only source for this text, so a
                  * missing file or key is reported rather than masked by a
                  * built-in copy that would silently drift out of date. */
-                if(!celebrity_load_string("HowToPlay", page_text, sizeof(page_text))) {
-                    snprintf(page_text, sizeof(page_text), STRINGS_FAILED);
-                }
-                app->page_scroll = 0;
-                app->page_lines = 0;
-                view_dispatcher_switch_to_view(app->view_dispatcher, 4);
-                break;
-            case 6: /* About */
-                app->state = StateAbout;
-                if(!celebrity_load_string("About", page_text, sizeof(page_text))) {
-                    snprintf(page_text, sizeof(page_text), STRINGS_FAILED);
-                }
-                app->page_scroll = 0;
-                app->page_lines = 0;
-                view_dispatcher_switch_to_view(app->view_dispatcher, 4);
-                break;
-            default:
-                break;
+            if(!celebrity_load_string("HowToPlay", page_text, sizeof(page_text))) {
+                snprintf(page_text, sizeof(page_text), STRINGS_FAILED);
+            }
+            app->page_scroll = 0;
+            app->page_lines = 0;
+            view_dispatcher_switch_to_view(app->view_dispatcher, 4);
+            break;
+        case 6: /* About */
+            app->state = StateAbout;
+            if(!celebrity_load_string("About", page_text, sizeof(page_text))) {
+                snprintf(page_text, sizeof(page_text), STRINGS_FAILED);
+            }
+            app->page_scroll = 0;
+            app->page_lines = 0;
+            view_dispatcher_switch_to_view(app->view_dispatcher, 4);
+            break;
+        default:
+            break;
         }
     }
 }
@@ -1547,25 +1597,25 @@ static void celebrity_page_scroll(CelebrityApp* app, int direction) {
  *
  * This draws the controls; it does not own them. What a key does is still the
  * input callback's business, so there is one place that decides that. */
-#define LEGEND_X0 2
-#define LEGEND_X1 124
-#define LEGEND_Y 54
+#define LEGEND_X0        2
+#define LEGEND_X1        124
+#define LEGEND_Y         54
 #define LEGEND_LABEL_GAP 2
-#define LEGEND_MAX 4
+#define LEGEND_MAX       4
 
 /* Screens with a notice above two detail lines (game, pause, hand-over) share
  * this split. The legend owns y=54..63; the 54 px above it are halved into a
  * notice (0..26) and details (27..53), and each block is vertically centred in
  * its half. Text is positioned by its centre, which is what AlignCenter does.
  * A two-line notice is one line step either side of the notice centre. */
-#define NOTICE_CENTER_Y 13
+#define NOTICE_CENTER_Y  13
 #define NOTICE_LINE_STEP 12
-#define DETAILS_LINE1_Y 35
-#define DETAILS_LINE2_Y 47
+#define DETAILS_LINE1_Y  35
+#define DETAILS_LINE2_Y  47
 
 /* The details half, for a block that is not two fixed lines (a short error, a
  * single score row): its centre. */
-#define SCREEN_HALF_Y (LEGEND_Y / 2)
+#define SCREEN_HALF_Y    (LEGEND_Y / 2)
 #define DETAILS_CENTER_Y (SCREEN_HALF_Y + (LEGEND_Y - SCREEN_HALF_Y) / 2)
 
 typedef struct {
@@ -1670,269 +1720,270 @@ static void celebrity_game_view_draw_callback(Canvas* canvas, void* model) {
     canvas_clear(canvas);
 
     switch(app->state) {
-        case StateTitle:
-            canvas_set_font(canvas, FontPrimary);
-            canvas_draw_str_aligned(canvas, XCENTER+(2*4), 8, AlignCenter, AlignTop, "Celebrity");
-            canvas_draw_icon(canvas, 32, 8, &I_celebrity_icon);
-            canvas_draw_line(canvas, 10, 20, 118, 20);
-            break;
+    case StateTitle:
+        canvas_set_font(canvas, FontPrimary);
+        canvas_draw_str_aligned(canvas, XCENTER + (2 * 4), 8, AlignCenter, AlignTop, "Celebrity");
+        canvas_draw_icon(canvas, 32, 8, &I_celebrity_icon);
+        canvas_draw_line(canvas, 10, 20, 118, 20);
+        break;
 
-        case StateSettings:
-            /* Drawn by the settings submenu; the game view is never current. */
-            break;
+    case StateSettings:
+        /* Drawn by the settings submenu; the game view is never current. */
+        break;
 
-        /* The hand-over screen, like the game and pause screens: a notice in the
+    /* The hand-over screen, like the game and pause screens: a notice in the
          * top half, two details in the bottom, legend along the bottom. */
-        case StateTeamHandover: {
-            canvas_set_custom_u8g2_font(canvas, celebrity_font_accented);
-            canvas_draw_str_aligned(
-                canvas, XCENTER, NOTICE_CENTER_Y, AlignCenter, AlignCenter, "Time's up!");
+    case StateTeamHandover: {
+        canvas_set_custom_u8g2_font(canvas, celebrity_font_accented);
+        canvas_draw_str_aligned(
+            canvas, XCENTER, NOTICE_CENTER_Y, AlignCenter, AlignCenter, "Time's up!");
 
-            canvas_set_font(canvas, FontSecondary);
-            char text_str[64];
-            snprintf(
-                text_str,
-                sizeof(text_str),
-                "Team %u scored %d",
-                (unsigned)app->current_team + 1,
-                app->team_score[app->current_team]);
-            canvas_draw_str_aligned(
-                canvas, XCENTER, DETAILS_LINE1_Y, AlignCenter, AlignCenter, text_str);
+        canvas_set_font(canvas, FontSecondary);
+        char text_str[64];
+        snprintf(
+            text_str,
+            sizeof(text_str),
+            "Team %u scored %d",
+            (unsigned)app->current_team + 1,
+            app->team_score[app->current_team]);
+        canvas_draw_str_aligned(
+            canvas, XCENTER, DETAILS_LINE1_Y, AlignCenter, AlignCenter, text_str);
 
-            snprintf(
-                text_str,
-                sizeof(text_str),
-                "Next: Team %u",
-                (unsigned)((app->current_team + 1) % app->team_count) + 1);
-            canvas_draw_str_aligned(
-                canvas, XCENTER, DETAILS_LINE2_Y, AlignCenter, AlignCenter, text_str);
+        snprintf(
+            text_str,
+            sizeof(text_str),
+            "Next: Team %u",
+            (unsigned)((app->current_team + 1) % app->team_count) + 1);
+        canvas_draw_str_aligned(
+            canvas, XCENTER, DETAILS_LINE2_Y, AlignCenter, AlignCenter, text_str);
 
-            const LegendEntry legend[] = {
-                {&I_select, "Go"},
-                {&I_back_button, "Stop"},
-            };
-            celebrity_draw_legend(canvas, legend, COUNT_OF(legend));
-            break;
-        }
+        const LegendEntry legend[] = {
+            {&I_select, "Go"},
+            {&I_back_button, "Stop"},
+        };
+        celebrity_draw_legend(canvas, legend, COUNT_OF(legend));
+        break;
+    }
 
-        case StatePausedDesc:
-        case StateHowToPlay:
-        case StateAbout:
-            celebrity_draw_text_page(canvas, app);
-            break;
+    case StatePausedDesc:
+    case StateHowToPlay:
+    case StateAbout:
+        celebrity_draw_text_page(canvas, app);
+        break;
 
-        case StatePeopleAttr:
-        case StatePeopleValue:
-            canvas_set_font(canvas, FontPrimary);
-            canvas_draw_str_aligned(canvas, 64, 8, AlignCenter, AlignTop, "Settings");
-            canvas_draw_line(canvas, 10, 20, 118, 20);
-            break;
+    case StatePeopleAttr:
+    case StatePeopleValue:
+        canvas_set_font(canvas, FontPrimary);
+        canvas_draw_str_aligned(canvas, 64, 8, AlignCenter, AlignTop, "Settings");
+        canvas_draw_line(canvas, 10, 20, 118, 20);
+        break;
 
-        case StateGameActive: {
-            /* The name is the notice, in the top half; the clock and the turn
+    case StateGameActive: {
+        /* The name is the notice, in the top half; the clock and the turn
              * are the details below. The notice uses the embedded extended
              * font: the stock FontPrimary (helvB08_tr) has no accented glyphs,
              * so "Beyoncé" would lose the accented letter. Same face and size,
              * wider coverage. */
-            canvas_set_custom_u8g2_font(canvas, celebrity_font_accented);
-            char text_str[64];
+        canvas_set_custom_u8g2_font(canvas, celebrity_font_accented);
+        char text_str[64];
 
-            /* A long name on one line would run off both edges — the longest in
+        /* A long name on one line would run off both edges — the longest in
              * the database is 29 characters against a 128px screen — so wrap
              * it. Two lines fit in the notice half, centred as a block. */
-            {
-                char line[NAME_MAX];
-                const char* p =
-                    celebrity_take_line(canvas, celebrities[app->word_index], line, sizeof(line), 124);
-                if(*p) {
-                    canvas_draw_str_aligned(
-                        canvas,
-                        XCENTER,
-                        NOTICE_CENTER_Y - NOTICE_LINE_STEP / 2,
-                        AlignCenter,
-                        AlignCenter,
-                        line);
-                    celebrity_take_line(canvas, p, line, sizeof(line), 124);
-                    canvas_draw_str_aligned(
-                        canvas,
-                        XCENTER,
-                        NOTICE_CENTER_Y + NOTICE_LINE_STEP / 2,
-                        AlignCenter,
-                        AlignCenter,
-                        line);
-                } else {
-                    canvas_draw_str_aligned(
-                        canvas, XCENTER, NOTICE_CENTER_Y, AlignCenter, AlignCenter, line);
-                }
+        {
+            char line[NAME_MAX];
+            const char* p =
+                celebrity_take_line(canvas, celebrities[app->word_index], line, sizeof(line), 124);
+            if(*p) {
+                canvas_draw_str_aligned(
+                    canvas,
+                    XCENTER,
+                    NOTICE_CENTER_Y - NOTICE_LINE_STEP / 2,
+                    AlignCenter,
+                    AlignCenter,
+                    line);
+                celebrity_take_line(canvas, p, line, sizeof(line), 124);
+                canvas_draw_str_aligned(
+                    canvas,
+                    XCENTER,
+                    NOTICE_CENTER_Y + NOTICE_LINE_STEP / 2,
+                    AlignCenter,
+                    AlignCenter,
+                    line);
+            } else {
+                canvas_draw_str_aligned(
+                    canvas, XCENTER, NOTICE_CENTER_Y, AlignCenter, AlignCenter, line);
             }
-
-            canvas_set_font(canvas, FontSecondary);
-            snprintf(text_str, sizeof(text_str), "Time: %lus", (unsigned long)app->timer_remaining);
-            canvas_draw_str_aligned(
-                canvas, XCENTER, DETAILS_LINE1_Y, AlignCenter, AlignCenter, text_str);
-
-            snprintf(
-                text_str,
-                sizeof(text_str),
-                "Team %u, Round %u, Score %d",
-                (unsigned)app->current_team + 1,
-                (unsigned)app->round,
-                app->team_score[app->current_team]);
-            canvas_draw_str_aligned(
-                canvas, XCENTER, DETAILS_LINE2_Y, AlignCenter, AlignCenter, text_str);
-
-            const LegendEntry legend[] = {
-                {&I_ButtonRight_4x7, "Got it!"},
-                {&I_ButtonLeft_4x7, "Skip"},
-                {&I_select, "Pause"},
-                {&I_back_button, "Stop"},
-            };
-            celebrity_draw_legend(canvas, legend, COUNT_OF(legend));
-            break;
         }
 
-        case StateGamePaused: {
-            /* Paused is the notice; whose turn it is, the clock and every
+        canvas_set_font(canvas, FontSecondary);
+        snprintf(text_str, sizeof(text_str), "Time: %lus", (unsigned long)app->timer_remaining);
+        canvas_draw_str_aligned(
+            canvas, XCENTER, DETAILS_LINE1_Y, AlignCenter, AlignCenter, text_str);
+
+        snprintf(
+            text_str,
+            sizeof(text_str),
+            "Team %u, Round %u, Score %d",
+            (unsigned)app->current_team + 1,
+            (unsigned)app->round,
+            app->team_score[app->current_team]);
+        canvas_draw_str_aligned(
+            canvas, XCENTER, DETAILS_LINE2_Y, AlignCenter, AlignCenter, text_str);
+
+        const LegendEntry legend[] = {
+            {&I_ButtonRight_4x7, "Got it!"},
+            {&I_ButtonLeft_4x7, "Skip"},
+            {&I_select, "Pause"},
+            {&I_back_button, "Stop"},
+        };
+        celebrity_draw_legend(canvas, legend, COUNT_OF(legend));
+        break;
+    }
+
+    case StateGamePaused: {
+        /* Paused is the notice; whose turn it is, the clock and every
              * team's score are the two detail lines. */
-            canvas_set_custom_u8g2_font(canvas, celebrity_font_accented);
-            canvas_draw_str_aligned(
-                canvas, XCENTER, NOTICE_CENTER_Y, AlignCenter, AlignCenter, "Paused");
+        canvas_set_custom_u8g2_font(canvas, celebrity_font_accented);
+        canvas_draw_str_aligned(
+            canvas, XCENTER, NOTICE_CENTER_Y, AlignCenter, AlignCenter, "Paused");
 
-            canvas_set_font(canvas, FontSecondary);
-            char text_str[80];
-            snprintf(
-                text_str,
-                sizeof(text_str),
-                "Team %u, Round %u, Time: %lus",
-                (unsigned)app->current_team + 1,
-                (unsigned)app->round,
-                (unsigned long)app->timer_remaining);
-            canvas_draw_str_aligned(
-                canvas, XCENTER, DETAILS_LINE1_Y, AlignCenter, AlignCenter, text_str);
+        canvas_set_font(canvas, FontSecondary);
+        char text_str[80];
+        snprintf(
+            text_str,
+            sizeof(text_str),
+            "Team %u, Round %u, Time: %lus",
+            (unsigned)app->current_team + 1,
+            (unsigned)app->round,
+            (unsigned long)app->timer_remaining);
+        canvas_draw_str_aligned(
+            canvas, XCENTER, DETAILS_LINE1_Y, AlignCenter, AlignCenter, text_str);
 
-            /* Scores in team order. Four teams of three digits each would run
+        /* Scores in team order. Four teams of three digits each would run
              * off both edges, so in that case the label goes rather than the
              * line being clipped. */
-            size_t used = (size_t)snprintf(text_str, sizeof(text_str), "Scores");
-            for(uint8_t i = 0; i < app->team_count && i < TEAM_MAX && used < sizeof(text_str); i++) {
+        size_t used = (size_t)snprintf(text_str, sizeof(text_str), "Scores");
+        for(uint8_t i = 0; i < app->team_count && i < TEAM_MAX && used < sizeof(text_str); i++) {
+            used += (size_t)snprintf(
+                text_str + used,
+                sizeof(text_str) - used,
+                " %u:%d",
+                (unsigned)i + 1,
+                app->team_score[i]);
+        }
+        if(canvas_string_width(canvas, text_str) > 124) {
+            used = 0;
+            text_str[0] = '\0';
+            for(uint8_t i = 0; i < app->team_count && i < TEAM_MAX && used < sizeof(text_str);
+                i++) {
                 used += (size_t)snprintf(
                     text_str + used,
                     sizeof(text_str) - used,
-                    " %u:%d",
+                    "%s%u:%d",
+                    i ? " " : "",
                     (unsigned)i + 1,
                     app->team_score[i]);
             }
-            if(canvas_string_width(canvas, text_str) > 124) {
-                used = 0;
-                text_str[0] = '\0';
-                for(uint8_t i = 0; i < app->team_count && i < TEAM_MAX && used < sizeof(text_str); i++) {
-                    used += (size_t)snprintf(
-                        text_str + used,
-                        sizeof(text_str) - used,
-                        "%s%u:%d",
-                        i ? " " : "",
-                        (unsigned)i + 1,
-                        app->team_score[i]);
-                }
-            }
-            canvas_draw_str_aligned(
-                canvas, XCENTER, DETAILS_LINE2_Y, AlignCenter, AlignCenter, text_str);
-
-            const LegendEntry legend[] = {
-                {&I_select, "Resume"},
-                {&I_ButtonUp_7x4, "Who?"},
-                {&I_back_button, "Stop"},
-            };
-            celebrity_draw_legend(canvas, legend, COUNT_OF(legend));
-            break;
         }
+        canvas_draw_str_aligned(
+            canvas, XCENTER, DETAILS_LINE2_Y, AlignCenter, AlignCenter, text_str);
 
-        case StateError: {
-            canvas_set_custom_u8g2_font(canvas, celebrity_font_accented);
-            canvas_draw_str_aligned(
-                canvas, XCENTER, NOTICE_CENTER_Y, AlignCenter, AlignCenter, "Error");
+        const LegendEntry legend[] = {
+            {&I_select, "Resume"},
+            {&I_ButtonUp_7x4, "Who?"},
+            {&I_back_button, "Stop"},
+        };
+        celebrity_draw_legend(canvas, legend, COUNT_OF(legend));
+        break;
+    }
 
-            /* The message says what setting to change, so it usually wraps to
+    case StateError: {
+        canvas_set_custom_u8g2_font(canvas, celebrity_font_accented);
+        canvas_draw_str_aligned(
+            canvas, XCENTER, NOTICE_CENTER_Y, AlignCenter, AlignCenter, "Error");
+
+        /* The message says what setting to change, so it usually wraps to
              * the two detail lines; a short one is centred in the half. */
-            canvas_set_font(canvas, FontSecondary);
-            char line[NAME_MAX];
-            const char* p = celebrity_take_line(canvas, app->error_message, line, sizeof(line), 120);
-            if(*p) {
-                canvas_draw_str_aligned(
-                    canvas, XCENTER, DETAILS_LINE1_Y, AlignCenter, AlignCenter, line);
-                celebrity_take_line(canvas, p, line, sizeof(line), 120);
-                canvas_draw_str_aligned(
-                    canvas, XCENTER, DETAILS_LINE2_Y, AlignCenter, AlignCenter, line);
-            } else {
-                canvas_draw_str_aligned(
-                    canvas, XCENTER, DETAILS_CENTER_Y, AlignCenter, AlignCenter, line);
-            }
-
-            const LegendEntry legend[] = {
-                {&I_back_button, "Exit"},
-            };
-            celebrity_draw_legend(canvas, legend, COUNT_OF(legend));
-            break;
-        }
-
-        case StateGameOver: {
-            /* The highest score wins; level on top is a tie, however many
-             * teams are level, and the score rows below say who they are. */
-            uint8_t best = app->team_score[0];
-            uint8_t winners = 0;
-            uint8_t first = 0;
-            for(uint8_t i = 0; i < app->team_count; i++) {
-                if(app->team_score[i] > best) best = app->team_score[i];
-            }
-            for(uint8_t i = 0; i < app->team_count; i++) {
-                if(app->team_score[i] != best) continue;
-                if(winners == 0) first = i;
-                winners++;
-            }
-
-            char winner[32];
-            if(winners == 1) {
-                snprintf(winner, sizeof(winner), "Team %u wins!", (unsigned)first + 1);
-            } else {
-                snprintf(winner, sizeof(winner), "It's a tie!");
-            }
-
-            canvas_set_custom_u8g2_font(canvas, celebrity_font_accented);
+        canvas_set_font(canvas, FontSecondary);
+        char line[NAME_MAX];
+        const char* p = celebrity_take_line(canvas, app->error_message, line, sizeof(line), 120);
+        if(*p) {
             canvas_draw_str_aligned(
-                canvas, XCENTER, NOTICE_CENTER_Y, AlignCenter, AlignCenter, winner);
-
-            /* Up to two rows, two teams each, so four teams still fit the details
-             * half; a lone team is centred in it. */
-            canvas_set_font(canvas, FontSecondary);
-            char text_str[64];
-            const uint8_t per_row = (uint8_t)((app->team_count + 1) / 2);
-            const uint8_t rows = (uint8_t)((app->team_count + per_row - 1) / per_row);
-            for(uint8_t row = 0; row < rows; row++) {
-                size_t used = 0;
-                text_str[0] = '\0';
-                for(uint8_t col = 0; col < per_row; col++) {
-                    const uint8_t team = (uint8_t)(row * per_row + col);
-                    if(team >= app->team_count) break;
-                    used += (size_t)snprintf(
-                        text_str + used,
-                        sizeof(text_str) - used,
-                        "%sTeam %u: %d",
-                        col ? "   " : "",
-                        (unsigned)team + 1,
-                        app->team_score[team]);
-                }
-                if(used == 0) continue;
-                const int16_t y = (rows == 1) ? DETAILS_CENTER_Y
-                                              : (row == 0 ? DETAILS_LINE1_Y : DETAILS_LINE2_Y);
-                canvas_draw_str_aligned(canvas, XCENTER, y, AlignCenter, AlignCenter, text_str);
-            }
-            const LegendEntry legend[] = {
-                {&I_select, "Play again"},
-                {&I_back_button, "Stop"},
-            };
-            celebrity_draw_legend(canvas, legend, COUNT_OF(legend));
-            break;
+                canvas, XCENTER, DETAILS_LINE1_Y, AlignCenter, AlignCenter, line);
+            celebrity_take_line(canvas, p, line, sizeof(line), 120);
+            canvas_draw_str_aligned(
+                canvas, XCENTER, DETAILS_LINE2_Y, AlignCenter, AlignCenter, line);
+        } else {
+            canvas_draw_str_aligned(
+                canvas, XCENTER, DETAILS_CENTER_Y, AlignCenter, AlignCenter, line);
         }
+
+        const LegendEntry legend[] = {
+            {&I_back_button, "Exit"},
+        };
+        celebrity_draw_legend(canvas, legend, COUNT_OF(legend));
+        break;
+    }
+
+    case StateGameOver: {
+        /* The highest score wins; level on top is a tie, however many
+             * teams are level, and the score rows below say who they are. */
+        uint8_t best = app->team_score[0];
+        uint8_t winners = 0;
+        uint8_t first = 0;
+        for(uint8_t i = 0; i < app->team_count; i++) {
+            if(app->team_score[i] > best) best = app->team_score[i];
+        }
+        for(uint8_t i = 0; i < app->team_count; i++) {
+            if(app->team_score[i] != best) continue;
+            if(winners == 0) first = i;
+            winners++;
+        }
+
+        char winner[32];
+        if(winners == 1) {
+            snprintf(winner, sizeof(winner), "Team %u wins!", (unsigned)first + 1);
+        } else {
+            snprintf(winner, sizeof(winner), "It's a tie!");
+        }
+
+        canvas_set_custom_u8g2_font(canvas, celebrity_font_accented);
+        canvas_draw_str_aligned(
+            canvas, XCENTER, NOTICE_CENTER_Y, AlignCenter, AlignCenter, winner);
+
+        /* Up to two rows, two teams each, so four teams still fit the details
+             * half; a lone team is centred in it. */
+        canvas_set_font(canvas, FontSecondary);
+        char text_str[64];
+        const uint8_t per_row = (uint8_t)((app->team_count + 1) / 2);
+        const uint8_t rows = (uint8_t)((app->team_count + per_row - 1) / per_row);
+        for(uint8_t row = 0; row < rows; row++) {
+            size_t used = 0;
+            text_str[0] = '\0';
+            for(uint8_t col = 0; col < per_row; col++) {
+                const uint8_t team = (uint8_t)(row * per_row + col);
+                if(team >= app->team_count) break;
+                used += (size_t)snprintf(
+                    text_str + used,
+                    sizeof(text_str) - used,
+                    "%sTeam %u: %d",
+                    col ? "   " : "",
+                    (unsigned)team + 1,
+                    app->team_score[team]);
+            }
+            if(used == 0) continue;
+            const int16_t y = (rows == 1) ? DETAILS_CENTER_Y :
+                                            (row == 0 ? DETAILS_LINE1_Y : DETAILS_LINE2_Y);
+            canvas_draw_str_aligned(canvas, XCENTER, y, AlignCenter, AlignCenter, text_str);
+        }
+        const LegendEntry legend[] = {
+            {&I_select, "Play again"},
+            {&I_back_button, "Stop"},
+        };
+        celebrity_draw_legend(canvas, legend, COUNT_OF(legend));
+        break;
+    }
     }
 }
 
@@ -2289,14 +2340,10 @@ static CelebrityApp* celebrity_context_alloc(void) {
 
     /* View ids are not required to be contiguous. 2 and 3 were the text_box,
      * which the wrapped-page renderer replaced. */
-    view_dispatcher_add_view(
-        app->view_dispatcher, 0, submenu_get_view(app->title_menu));
-    view_dispatcher_add_view(
-        app->view_dispatcher, 1, submenu_get_view(app->settings_menu));
-    view_dispatcher_add_view(
-        app->view_dispatcher, 4, app->game_view);
-    view_dispatcher_add_view(
-        app->view_dispatcher, 5, submenu_get_view(app->people_menu));
+    view_dispatcher_add_view(app->view_dispatcher, 0, submenu_get_view(app->title_menu));
+    view_dispatcher_add_view(app->view_dispatcher, 1, submenu_get_view(app->settings_menu));
+    view_dispatcher_add_view(app->view_dispatcher, 4, app->game_view);
+    view_dispatcher_add_view(app->view_dispatcher, 5, submenu_get_view(app->people_menu));
 
     app->sounds_enabled = true;
     app->num_celebrities = DEFAULT_NUM_CELEBRITIES;
@@ -2306,7 +2353,8 @@ static CelebrityApp* celebrity_context_alloc(void) {
     app->state = StateTitle;
     app->word_index = 0;
     app->current_team = 0;
-    for(uint8_t i = 0; i < TEAM_MAX; i++) app->team_score[i] = 0;
+    for(uint8_t i = 0; i < TEAM_MAX; i++)
+        app->team_score[i] = 0;
 
     /* Not known yet. Without this the startup Count row could read whatever the
      * heap happened to hold when a filter was saved. */
@@ -2319,8 +2367,8 @@ static CelebrityApp* celebrity_context_alloc(void) {
 
     /* Start the countdown thread only after the fields it reads are initialized.
      * context_free() joins it, so it must always be allocated once we get here. */
-    app->game_thread = furi_thread_alloc_ex(
-        "CelebrityTimer", 1024, celebrity_timer_thread_callback, app);
+    app->game_thread =
+        furi_thread_alloc_ex("CelebrityTimer", 1024, celebrity_timer_thread_callback, app);
     furi_thread_start(app->game_thread);
 
     view_dispatcher_attach_to_gui(app->view_dispatcher, app->gui, ViewDispatcherTypeFullscreen);

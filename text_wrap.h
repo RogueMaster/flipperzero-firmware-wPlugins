@@ -35,17 +35,20 @@ static const char* text_wrap_next_line(
     size_t n = 0;
     out[0] = '\0';
 
-    while(*p == ' ') p++;
+    while(*p == ' ')
+        p++;
 
     while(*p && *p != '\n') {
         /* Skip the separators between words. Without this the scan below reads
          * a zero-length "word" at every space and the line never gets past its
          * first word. */
-        while(*p == ' ') p++;
+        while(*p == ' ')
+            p++;
         if(!*p || *p == '\n') break;
 
         const char* word = p;
-        while(*p && *p != ' ' && *p != '\n') p++;
+        while(*p && *p != ' ' && *p != '\n')
+            p++;
         size_t wlen = (size_t)(p - word);
         size_t sep = n ? 1 : 0;
 

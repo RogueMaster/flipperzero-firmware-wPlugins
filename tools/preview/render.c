@@ -38,7 +38,7 @@ void u8g2_host_setup(u8g2_t* u8g2);
 
 #define SCREEN_W 128
 #define SCREEN_H 64
-#define XCENTER 64
+#define XCENTER  64
 
 /* The bottom strip the app reserves for the four button hints. Nothing else may
  * be drawn into it, on any screen. */
@@ -48,17 +48,23 @@ void u8g2_host_setup(u8g2_t* u8g2);
  * legend owns the bottom strip, the notice the top half of what is left, the
  * details the bottom half, each block centred in its half (main.c's NOTICE_*
  * and DETAILS_* constants). */
-#define NOTICE_CENTER_Y 13
+#define NOTICE_CENTER_Y  13
 #define NOTICE_LINE_STEP 12
-#define DETAILS_LINE1_Y 35
-#define DETAILS_LINE2_Y 47
+#define DETAILS_LINE1_Y  35
+#define DETAILS_LINE2_Y  47
 
 /* The details half for a block that is not two fixed lines (a short error, a
  * single score row): its centre. Mirrors main.c. */
-#define SCREEN_HALF_Y (BUTTON_ROW_Y / 2)
+#define SCREEN_HALF_Y    (BUTTON_ROW_Y / 2)
 #define DETAILS_CENTER_Y (SCREEN_HALF_Y + (BUTTON_ROW_Y - SCREEN_HALF_Y) / 2)
 
-enum { AlignLeft, AlignCenter, AlignRight, AlignTop, AlignBottom };
+enum {
+    AlignLeft,
+    AlignCenter,
+    AlignRight,
+    AlignTop,
+    AlignBottom
+};
 
 static u8g2_t fb;
 
@@ -151,9 +157,9 @@ static void draw_legend(const LegendSpec* items, size_t count) {
     int16_t consumed = 0;
     for(size_t i = 0; i < count; i++) {
         const Icon* icon = require_icon(items[i].icon);
-        const int16_t x = (count == 1)
-                              ? (int16_t)(XCENTER - width[0] / 2)
-                              : (int16_t)(left + consumed + (slack * (int16_t)i) / (int16_t)(count - 1));
+        const int16_t x = (count == 1) ? (int16_t)(XCENTER - width[0] / 2) :
+                                         (int16_t)(left + consumed +
+                                                   (slack * (int16_t)i) / (int16_t)(count - 1));
         draw_icon(x, BUTTON_ROW_Y, items[i].icon);
         draw_str_aligned(x + icon->w + 2, BUTTON_ROW_Y, AlignLeft, AlignTop, items[i].label);
         consumed += width[i];
@@ -177,8 +183,7 @@ static void draw_pause(unsigned teams, const int* score, unsigned remaining, uns
     set_font(u8g2_font_haxrcorp4089_tr);
     /* The app shows the team whose turn it is; the mock has no turn, so it
      * shows the first. */
-    snprintf(
-        text_str, sizeof(text_str), "Team 1, Round %u, Time: %us", round, remaining);
+    snprintf(text_str, sizeof(text_str), "Team 1, Round %u, Time: %us", round, remaining);
     draw_str_aligned(XCENTER, DETAILS_LINE1_Y, AlignCenter, AlignCenter, text_str);
 
     size_t used = (size_t)snprintf(text_str, sizeof(text_str), "Scores");
@@ -271,18 +276,10 @@ static void draw_game(unsigned teams, const int* score, unsigned remaining, unsi
     p = take_line(name, line, sizeof(line), 124);
     if(*p) {
         draw_str_aligned(
-            XCENTER,
-            NOTICE_CENTER_Y - NOTICE_LINE_STEP / 2,
-            AlignCenter,
-            AlignCenter,
-            line);
+            XCENTER, NOTICE_CENTER_Y - NOTICE_LINE_STEP / 2, AlignCenter, AlignCenter, line);
         take_line(p, line, sizeof(line), 124);
         draw_str_aligned(
-            XCENTER,
-            NOTICE_CENTER_Y + NOTICE_LINE_STEP / 2,
-            AlignCenter,
-            AlignCenter,
-            line);
+            XCENTER, NOTICE_CENTER_Y + NOTICE_LINE_STEP / 2, AlignCenter, AlignCenter, line);
     } else {
         draw_str_aligned(XCENTER, NOTICE_CENTER_Y, AlignCenter, AlignCenter, line);
     }
@@ -313,8 +310,8 @@ static void draw_error(unsigned teams, const int* score, unsigned remaining, uns
     /* The message is measured in the font it is drawn with, as main.c does. */
     set_font(u8g2_font_haxrcorp4089_tr);
     char line[64];
-    const char* p = take_line(
-        "No people match. Change the filter in Settings.", line, sizeof(line), 120);
+    const char* p =
+        take_line("No people match. Change the filter in Settings.", line, sizeof(line), 120);
 
     if(*p) {
         draw_str_aligned(XCENTER, DETAILS_LINE1_Y, AlignCenter, AlignCenter, line);
@@ -375,8 +372,8 @@ static void draw_gameover(unsigned teams, const int* score, unsigned remaining, 
                 score[team]);
         }
         if(used == 0) continue;
-        const int y = (rows == 1) ? DETAILS_CENTER_Y
-                                  : (row == 0 ? DETAILS_LINE1_Y : DETAILS_LINE2_Y);
+        const int y = (rows == 1) ? DETAILS_CENTER_Y :
+                                    (row == 0 ? DETAILS_LINE1_Y : DETAILS_LINE2_Y);
         draw_str_aligned(XCENTER, y, AlignCenter, AlignCenter, text_str);
     }
 }
@@ -396,12 +393,37 @@ typedef struct {
 } Screen;
 
 static const Screen screens[] = {
-    {"game", "a turn in progress, for 1 to 4 teams", draw_game, game_legend, COUNT_OF(game_legend), true},
-    {"pause", "the pause screen, for 1 to 4 teams", draw_pause, pause_legend, COUNT_OF(pause_legend), true},
-    {"handover", "the hand-over between turns", draw_handover, handover_legend, COUNT_OF(handover_legend), true},
-    {"gameover", "the winner and final scores, for 1 to 4 teams", draw_gameover, gameover_legend, COUNT_OF(gameover_legend), true},
+    {"game",
+     "a turn in progress, for 1 to 4 teams",
+     draw_game,
+     game_legend,
+     COUNT_OF(game_legend),
+     true},
+    {"pause",
+     "the pause screen, for 1 to 4 teams",
+     draw_pause,
+     pause_legend,
+     COUNT_OF(pause_legend),
+     true},
+    {"handover",
+     "the hand-over between turns",
+     draw_handover,
+     handover_legend,
+     COUNT_OF(handover_legend),
+     true},
+    {"gameover",
+     "the winner and final scores, for 1 to 4 teams",
+     draw_gameover,
+     gameover_legend,
+     COUNT_OF(gameover_legend),
+     true},
     {"error", "the no-match error page", draw_error, error_legend, COUNT_OF(error_legend), false},
-    {"text", "a wrapped page, holding How to play", draw_text, text_legend, COUNT_OF(text_legend), false},
+    {"text",
+     "a wrapped page, holding How to play",
+     draw_text,
+     text_legend,
+     COUNT_OF(text_legend),
+     false},
 };
 
 static const Screen* find_screen(const char* name) {
@@ -459,10 +481,11 @@ static int report(const uint8_t* buf) {
     }
     if(last_row_of_text >= 0) {
         int clear = BUTTON_ROW_Y - 1 - last_row_of_text;
-        printf("  lowest text row: y=%d, %d px clear of the button row at y=%d\n",
-               last_row_of_text,
-               clear,
-               BUTTON_ROW_Y);
+        printf(
+            "  lowest text row: y=%d, %d px clear of the button row at y=%d\n",
+            last_row_of_text,
+            clear,
+            BUTTON_ROW_Y);
         if(clear < 0) {
             printf("  OVERLAP: text runs into the button row\n");
         } else if(clear == 0) {
@@ -532,7 +555,13 @@ int main(int argc, char** argv) {
     screen->draw(teams, score, remaining, round);
     draw_legend(screen->legend, screen->legend_count);
 
-    printf("%s, %u team%s, round %u, %us left\n", screen->name, teams, teams == 1 ? "" : "s", round, remaining);
+    printf(
+        "%s, %u team%s, round %u, %us left\n",
+        screen->name,
+        teams,
+        teams == 1 ? "" : "s",
+        round,
+        remaining);
     int bad = report(buf);
 
     FILE* f = fopen(out_path, "wb");
