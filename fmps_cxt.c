@@ -249,9 +249,7 @@ Proxmark5App* proxmark5_app_alloc() {
     view_set_previous_callback(
         read_hf14a_page_get_view(app->read_hf14a_page), read_hf14a_page_previous_callback);
     view_dispatcher_add_view(
-        app->view_dispatcher,
-        ReadHf14aPageViewId,
-        read_hf14a_page_get_view(app->read_hf14a_page));
+        app->view_dispatcher, ReadHf14aPageViewId, read_hf14a_page_get_view(app->read_hf14a_page));
 
     // Create and add the hardware-status dashboard to the view dispatcher.
     app->status_page = status_page_create();
@@ -292,7 +290,8 @@ Proxmark5App* proxmark5_app_alloc() {
         app->view_dispatcher, fmps_cxt_back_event_callback);
     view_dispatcher_set_custom_event_callback(
         app->view_dispatcher, fmps_cxt_custom_event_callback);
-    view_dispatcher_set_tick_event_callback(app->view_dispatcher, fmps_cxt_tick, furi_ms_to_ticks(50));
+    view_dispatcher_set_tick_event_callback(
+        app->view_dispatcher, fmps_cxt_tick, furi_ms_to_ticks(50));
     return app;
 }
 

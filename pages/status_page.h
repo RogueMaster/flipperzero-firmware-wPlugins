@@ -4,8 +4,8 @@
 #include <gui/view.h>
 #include <stdbool.h>
 
-#define STATUS_PAGE_MAX_LINES 8
-#define STATUS_PAGE_LINE_LEN 40
+#define STATUS_PAGE_MAX_LINES     8
+#define STATUS_PAGE_LINE_LEN      40
 #define STATUS_PAGE_ROWS_PER_PAGE 4
 
 typedef struct StatusPage StatusPage;

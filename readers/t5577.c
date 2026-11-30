@@ -6,14 +6,14 @@
 #include "proxmark5_frame.h"
 #include "simple_readers.h"
 
-#define LF_REPLY_TIMEOUT_MS 1500
-#define T5577_PING_TIMEOUT_MS 500
-#define T5577_SAMPLE_COUNT 6144
-#define T5577_CLOCK 32
-#define T5577_CONFIG_SIZE 4
-#define T5577_CONFIG_FIELDS 0x00088000U
+#define LF_REPLY_TIMEOUT_MS       1500
+#define T5577_PING_TIMEOUT_MS     500
+#define T5577_SAMPLE_COUNT        6144
+#define T5577_CLOCK               32
+#define T5577_CONFIG_SIZE         4
+#define T5577_CONFIG_FIELDS       0x00088000U
 #define T5577_SEQUENCE_TERMINATOR 0x08U
-#define T5577_CONFIG_OPTIONAL (0x600000E0U | T5577_SEQUENCE_TERMINATOR)
+#define T5577_CONFIG_OPTIONAL     (0x600000E0U | T5577_SEQUENCE_TERMINATOR)
 
 static int t5577_capture_block(void) {
     PacketResponseNG reply;
@@ -78,14 +78,16 @@ static bool t5577_manchester_config(const uint8_t* samples, size_t size, uint32_
 
             // Only accept a unique, basic RF/32 Manchester configuration.
             uint32_t candidate = word;
-            if((~candidate & ~T5577_CONFIG_OPTIONAL) == T5577_CONFIG_FIELDS) candidate = ~candidate;
+            if((~candidate & ~T5577_CONFIG_OPTIONAL) == T5577_CONFIG_FIELDS)
+                candidate = ~candidate;
             if((candidate & ~T5577_CONFIG_OPTIONAL) != T5577_CONFIG_FIELDS) continue;
             if((candidate >> 28) != 0 && (candidate >> 28) != 6) continue;
             // Ignore overlapping matches. A terminator interrupts the Manchester bit stream.
             size_t gap = i - last_match;
             size_t word_samples = 32 * T5577_CLOCK;
             if(repeats && gap < word_samples) continue;
-            if(candidate != repeated || (gap != word_samples && !(candidate & T5577_SEQUENCE_TERMINATOR))) {
+            if(candidate != repeated ||
+               (gap != word_samples && !(candidate & T5577_SEQUENCE_TERMINATOR))) {
                 repeats = 0;
             }
             repeated = candidate;
@@ -104,14 +106,14 @@ static int read_t5577_config(uint8_t config[T5577_CONFIG_SIZE]) {
     uint8_t* samples = proxmark5_try_alloc(T5577_SAMPLE_COUNT);
     if(!samples) return PM3_EMALLOC;
     int status = t5577_capture_config(samples);
-    if(status == PM3_ETIMEOUT && !proxmark5_frame_operation_cancelled() &&
-       t5577_reconnect()) {
+    if(status == PM3_ETIMEOUT && !proxmark5_frame_operation_cancelled() && t5577_reconnect()) {
         status = t5577_capture_config(samples);
     }
     if(status == PM3_SUCCESS) {
         uint32_t word;
         if(t5577_manchester_config(samples, T5577_SAMPLE_COUNT, &word)) {
-            for(size_t i = 0; i < 4; i++) config[i] = (uint8_t)(word >> (24 - i * 8));
+            for(size_t i = 0; i < 4; i++)
+                config[i] = (uint8_t)(word >> (24 - i * 8));
         } else {
             status = PM3_ENODATA;
         }
@@ -126,10 +128,16 @@ static int t5577_read(SimpleReaderResult* result) {
     if(status == PM3_SUCCESS) {
         memcpy(result->data, config, sizeof(config));
         snprintf(
-            result->lines[0], sizeof(result->lines[0]), "Config: %02X%02X%02X%02X",
-            config[0], config[1], config[2], config[3]);
+            result->lines[0],
+            sizeof(result->lines[0]),
+            "Config: %02X%02X%02X%02X",
+            config[0],
+            config[1],
+            config[2],
+            config[3]);
         snprintf(result->lines[1], sizeof(result->lines[1]), "RF/32 Manchester");
-        snprintf(result->lines[2], sizeof(result->lines[2]), "Max block: %u", (config[3] >> 5) & 7U);
+        snprintf(
+            result->lines[2], sizeof(result->lines[2]), "Max block: %u", (config[3] >> 5) & 7U);
         result->line_count = 3;
     }
     return status;

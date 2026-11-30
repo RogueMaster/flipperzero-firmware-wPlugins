@@ -4,7 +4,9 @@
 #include <stddef.h>
 #include <stdint.h>
 
-enum { LfCaptureRestoreFailed = 1 };
+enum {
+    LfCaptureRestoreFailed = 1
+};
 
 int lf_capture_samples(uint32_t count);
 

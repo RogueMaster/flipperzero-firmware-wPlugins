@@ -2,8 +2,8 @@
 #include "proxmark5_frame.h"
 #include "lf_capture.h"
 
-#define LF_CARRIER_DIVISOR 95
-#define LF_CONFIG_TIMEOUT_MS 1000
+#define LF_CARRIER_DIVISOR    95
+#define LF_CONFIG_TIMEOUT_MS  1000
 #define LF_CAPTURE_TIMEOUT_MS 3000
 
 static int get_sampling_config(sample_config* config) {

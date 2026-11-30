@@ -3,7 +3,7 @@
 #include "proxmark5_com.h"
 #include "proxmark5_frame.h"
 
-#define SELECT_TIMEOUT_MS 2500U
+#define SELECT_TIMEOUT_MS   2500U
 #define WAVEFORM_TIMEOUT_MS 4000U
 
 int hf_waveform_capture(uint8_t samples[HF_WAVEFORM_COUNT]) {

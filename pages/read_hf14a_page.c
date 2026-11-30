@@ -20,8 +20,8 @@ typedef enum {
 
 #define HF14A_RECONNECT_ATTEMPTS 3
 
-#define ATS_BYTES_PER_ROW 8
-#define ATS_ROWS_PER_PAGE 3
+#define ATS_BYTES_PER_ROW  8
+#define ATS_ROWS_PER_PAGE  3
 #define ATS_BYTES_PER_PAGE (ATS_BYTES_PER_ROW * ATS_ROWS_PER_PAGE)
 
 typedef struct {
@@ -46,7 +46,10 @@ struct ReadHf14aPage {
 // A connect-only select is a single bounded exchange (the firmware's own
 // protocol timing bounds it, not a multi-attempt loop like Hitag2's reader),
 // so there is no need to send CMD_BREAK_LOOP.
-static int read_hf14a_test(volatile bool* cancel_requested, iso14a_card_select_t* out_card, bool* out_found) {
+static int read_hf14a_test(
+    volatile bool* cancel_requested,
+    iso14a_card_select_t* out_card,
+    bool* out_found) {
     if(out_found) {
         *out_found = false;
     }
@@ -78,8 +81,7 @@ static int read_hf14a_test(volatile bool* cancel_requested, iso14a_card_select_t
         return cancel_requested && *cancel_requested ? PM3_EOPABORTED : PM3_EIO;
     }
 
-    int wait_result = proxmark5_frame_wait(
-        CMD_HF_ISO14443A_READER, resp, 2000, cancel_requested);
+    int wait_result = proxmark5_frame_wait(CMD_HF_ISO14443A_READER, resp, 2000, cancel_requested);
     if(wait_result != PM3_SUCCESS) {
         free(resp);
         return wait_result;
@@ -137,8 +139,7 @@ static void draw_ats(Canvas* canvas, const ReadHf14aPageModel* model) {
     for(uint8_t row = 0; row < ATS_ROWS_PER_PAGE && index < card->ats_len; row++) {
         char line[ATS_BYTES_PER_ROW * 3 + 1] = {0};
         for(uint8_t byte = 0; byte < ATS_BYTES_PER_ROW && index < card->ats_len; byte++) {
-            snprintf(line + byte * 3, sizeof(line) - byte * 3, "%02X ",
-                     card->ats[index++]);
+            snprintf(line + byte * 3, sizeof(line) - byte * 3, "%02X ", card->ats[index++]);
         }
         canvas_draw_str(canvas, 4, 24 + row * 10, line);
     }
@@ -238,8 +239,7 @@ static bool read_hf14a_page_input_callback(InputEvent* event, void* context) {
             model->show_ats = false;
         } else if(event->key == InputKeyLeft && model->ats_page > 0) {
             model->ats_page--;
-        } else if(event->key == InputKeyRight &&
-                  model->ats_page + 1 < ats_page_count(&model->card)) {
+        } else if(event->key == InputKeyRight && model->ats_page + 1 < ats_page_count(&model->card)) {
             model->ats_page++;
         }
         view_commit_model(read_hf14a_page->view, true);
@@ -431,7 +431,8 @@ void read_hf14a_page_start(ReadHf14aPage* read_hf14a_page) {
 
     if(read_hf14a_page->worker_thread) {
         if(furi_thread_get_state(read_hf14a_page->worker_thread) != FuriThreadStateStopped) {
-            read_hf14a_page->worker_restart_requested = read_hf14a_page->worker_thread_cancel_requested;
+            read_hf14a_page->worker_restart_requested =
+                read_hf14a_page->worker_thread_cancel_requested;
             return;
         }
         furi_thread_free(read_hf14a_page->worker_thread);

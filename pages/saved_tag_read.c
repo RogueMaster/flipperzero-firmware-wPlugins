@@ -6,10 +6,10 @@
 #include "saved_file_browser.h"
 #include "saved_tag_read.h"
 
-#define TAG_READ_DIR APP_DATA_PATH("tag-reads")
-#define TAG_READ_EXT ".pm5tag"
-#define TAG_READ_TYPE "Proxmark5 tag read"
-#define TAG_READ_VERSION 1U
+#define TAG_READ_DIR      APP_DATA_PATH("tag-reads")
+#define TAG_READ_EXT      ".pm5tag"
+#define TAG_READ_TYPE     "Proxmark5 tag read"
+#define TAG_READ_VERSION  1U
 #define TAG_READ_FILE_MAX 1024U
 
 static const char* const tag_types[] = {
@@ -72,7 +72,8 @@ static bool read_record(FlipperFormat* file, SavedTagRead* tag) {
 
 static bool write_record(FlipperFormat* file, const SavedTagRead* tag) {
     if(!flipper_format_write_header_cstr(file, TAG_READ_TYPE, TAG_READ_VERSION) ||
-       !flipper_format_write_string_cstr(file, "Tag type", tag_types[tag->type])) return false;
+       !flipper_format_write_string_cstr(file, "Tag type", tag_types[tag->type]))
+        return false;
 
     if(tag->type == SavedTagHf14a) {
         const iso14a_card_select_t* card = &tag->hf14a;
@@ -140,7 +141,8 @@ void saved_tag_read_save(const SavedTagRead* tag) {
     if(saved) {
         DialogMessage* message = dialog_message_alloc();
         dialog_message_set_header(message, "Tag read saved", 64, 17, AlignCenter, AlignCenter);
-        dialog_message_set_text(message, furi_string_get_cstr(name), 64, 37, AlignCenter, AlignCenter);
+        dialog_message_set_text(
+            message, furi_string_get_cstr(name), 64, 37, AlignCenter, AlignCenter);
         dialog_message_set_buttons(message, NULL, "OK", NULL);
         dialog_message_show(dialogs, message);
         dialog_message_free(message);
@@ -156,8 +158,10 @@ static void format_tag(FuriString* text, const SavedTagRead* tag) {
     if(tag->type == SavedTagHf14a) {
         const iso14a_card_select_t* card = &tag->hf14a;
         furi_string_cat_str(text, card->uidlen == 10 ? "UID:\n" : "UID: ");
-        for(size_t i = 0; i < card->uidlen; ++i) furi_string_cat_printf(text, "%02X", card->uid[i]);
-        furi_string_cat_printf(text, "\nATQA: %02X%02X\nSAK: %02X", card->atqa[1], card->atqa[0], card->sak);
+        for(size_t i = 0; i < card->uidlen; ++i)
+            furi_string_cat_printf(text, "%02X", card->uid[i]);
+        furi_string_cat_printf(
+            text, "\nATQA: %02X%02X\nSAK: %02X", card->atqa[1], card->atqa[0], card->sak);
         if(card->ats_len) {
             furi_string_cat_str(text, "\nATS (incl. CRC):");
             for(size_t i = 0; i < card->ats_len; ++i) {
@@ -169,8 +173,8 @@ static void format_tag(FuriString* text, const SavedTagRead* tag) {
         furi_string_cat_printf(text, "UID: %08lX", (unsigned long)tag->hitag2_uid);
     } else {
         const uint8_t* config = tag->t5577_config;
-        furi_string_cat_printf(text, "Block 0: %02X%02X%02X%02X",
-                              config[0], config[1], config[2], config[3]);
+        furi_string_cat_printf(
+            text, "Block 0: %02X%02X%02X%02X", config[0], config[1], config[2], config[3]);
     }
 }
 
@@ -191,8 +195,10 @@ bool saved_tag_read_browse(FuriString* text) {
                NULL)) {
             SavedTagRead tag = {0};
             loaded = read_tag(storage, furi_string_get_cstr(selected), &tag);
-            if(loaded) format_tag(text, &tag);
-            else dialog_message_show_storage_error(dialogs, "Invalid PM5 tag file");
+            if(loaded)
+                format_tag(text, &tag);
+            else
+                dialog_message_show_storage_error(dialogs, "Invalid PM5 tag file");
         }
         furi_string_free(selected);
         furi_string_free(dir);

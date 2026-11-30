@@ -7,9 +7,9 @@
 #include "status_report.h"
 
 #define REPORT_CAPACITY 8192
-#define REPORT_WIDTH 118
-#define REPORT_ROWS 5
-#define REPORT_HEADING '\x01'
+#define REPORT_WIDTH    118
+#define REPORT_ROWS     5
+#define REPORT_HEADING  '\x01'
 
 typedef struct {
     const char* message;
@@ -49,7 +49,8 @@ static void report_append(ReportText* report, const char* format, ...) {
 }
 
 static char* status_report_normalize(char* line) {
-    while(*line == ' ' || *line == '\t') line++;
+    while(*line == ' ' || *line == '\t')
+        line++;
     char* out = line;
     bool space = false;
     for(const char* in = line; *in;) {
@@ -60,7 +61,8 @@ static char* status_report_normalize(char* line) {
         }
         if(out != line && in[0] == '.' && in[1] == '.') {
             const char* end = in + 2;
-            while(*end == '.') end++;
+            while(*end == '.')
+                end++;
             if(*end == ' ' || *end == '\t') {
                 *out++ = ':';
                 in = end;
@@ -94,7 +96,8 @@ static void status_report_line(ReportText* text, const char* line, bool heading)
     if(colon) {
         size_t length = colon - line;
         for(size_t i = 0; i < COUNT_OF(fields); i++) {
-            if(strlen(fields[i].source) == length && strncmp(line, fields[i].source, length) == 0) {
+            if(strlen(fields[i].source) == length &&
+               strncmp(line, fields[i].source, length) == 0) {
                 report_append(text, "%s", fields[i].label);
                 line = colon;
                 break;
@@ -212,7 +215,8 @@ static void status_report_draw(Canvas* canvas, void* context) {
             }
             rows++;
             line = end;
-            while(line < line_end && *line == ' ') line++;
+            while(line < line_end && *line == ' ')
+                line++;
         }
         line = *line_end ? line_end + 1 : line_end;
     }

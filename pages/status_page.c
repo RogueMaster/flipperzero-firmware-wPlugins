@@ -40,14 +40,8 @@ struct StatusPage {
     volatile bool worker_thread_cancel_requested;
 };
 
-static const char* const status_page_titles[STATUS_PAGE_PAGE_COUNT] = {
-    "Core",
-    "Power",
-    "Battery Capacity",
-    "BWM Wi-Fi",
-    "BWM BLE",
-    "Link",
-    "Scheduler"};
+static const char* const status_page_titles[STATUS_PAGE_PAGE_COUNT] =
+    {"Core", "Power", "Battery Capacity", "BWM Wi-Fi", "BWM BLE", "Link", "Scheduler"};
 
 // Truncates with "..." using real measured glyph widths (FontSecondary is
 // proportional, not monospace) rather than a guessed character budget.
@@ -235,7 +229,8 @@ static void status_page_scan(StatusPage* status_page) {
         return;
     }
     if(echo_received) {
-        snprintf(rows[StatusTabLink][2], STATUS_PAGE_LINE_LEN, "RTT:   %lums", (unsigned long)rtt_ms);
+        snprintf(
+            rows[StatusTabLink][2], STATUS_PAGE_LINE_LEN, "RTT:   %lums", (unsigned long)rtt_ms);
         snprintf(rows[StatusTabLink][3], STATUS_PAGE_LINE_LEN, "Echo:   OK");
     } else {
         snprintf(rows[StatusTabLink][2], STATUS_PAGE_LINE_LEN, "RTT:   N/A");
@@ -248,7 +243,7 @@ static void status_page_scan(StatusPage* status_page) {
         snprintf(rows[StatusTabBle][0], STATUS_PAGE_LINE_LEN, "Reading BLE...");
     } else {
         const char* availability = caps_result == PM3_SUCCESS ? "BWM support unavailable" :
-                                                               "Capabilities unavailable";
+                                                                "Capabilities unavailable";
         snprintf(rows[StatusTabPower][0], STATUS_PAGE_LINE_LEN, "%s", availability);
         snprintf(rows[StatusTabBattery][0], STATUS_PAGE_LINE_LEN, "%s", availability);
         snprintf(rows[StatusTabWiFi][0], STATUS_PAGE_LINE_LEN, "%s", availability);
@@ -268,9 +263,17 @@ static void status_page_scan(StatusPage* status_page) {
     float isr_time = furi_thread_list_get_isr_time(thread_list);
     furi_thread_list_free(thread_list);
 
-    snprintf(rows[StatusTabScheduler][0], STATUS_PAGE_LINE_LEN, "SPI_RX cpu:   %.1f%%", (double)spi_rx_cpu);
+    snprintf(
+        rows[StatusTabScheduler][0],
+        STATUS_PAGE_LINE_LEN,
+        "SPI_RX cpu:   %.1f%%",
+        (double)spi_rx_cpu);
     snprintf(rows[StatusTabScheduler][1], STATUS_PAGE_LINE_LEN, "ISR:   %.2f%%", (double)isr_time);
-    snprintf(rows[StatusTabScheduler][2], STATUS_PAGE_LINE_LEN, "Window:   %lums", (unsigned long)stats_window_ms);
+    snprintf(
+        rows[StatusTabScheduler][2],
+        STATUS_PAGE_LINE_LEN,
+        "Window:   %lums",
+        (unsigned long)stats_window_ms);
 
     StatusPageModel* model = view_get_model(status_page->view);
     if(*cancel) {
@@ -346,7 +349,9 @@ StatusPage* status_page_create(void) {
 }
 
 void status_page_tick(StatusPage* page) {
-    if(!page->worker_thread || furi_thread_get_state(page->worker_thread) != FuriThreadStateStopped) return;
+    if(!page->worker_thread ||
+       furi_thread_get_state(page->worker_thread) != FuriThreadStateStopped)
+        return;
     furi_thread_free(page->worker_thread);
     page->worker_thread = NULL;
 }

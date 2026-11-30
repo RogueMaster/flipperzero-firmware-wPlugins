@@ -158,7 +158,8 @@ static bool simple_reader_input(InputEvent* event, void* context) {
     if(event->key == InputKeyRight) {
         SimpleReaderModel* model = view_get_model(page->view);
         const SimpleReader* reader = model->reader;
-        const uint8_t* data = !model->running && model->status == PM3_SUCCESS ? model->result.data : NULL;
+        const uint8_t* data =
+            !model->running && model->status == PM3_SUCCESS ? model->result.data : NULL;
         view_commit_model(page->view, false);
         if(data && reader && reader->save) reader->save(data);
         return true;

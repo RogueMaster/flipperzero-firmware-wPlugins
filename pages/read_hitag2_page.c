@@ -9,7 +9,7 @@
 #include "hitag.h"
 
 #define HITAG2_RECONNECT_ATTEMPTS 3
-#define HITAG2_UID_ATTEMPTS 4
+#define HITAG2_UID_ATTEMPTS       4
 
 typedef enum {
     ReadHitag2PageStateIdle,
@@ -78,8 +78,7 @@ static int read_hitag2_uid(volatile bool* cancel_requested, uint32_t* uid) {
         return cancel_requested && *cancel_requested ? PM3_EOPABORTED : PM3_EIO;
     }
 
-    int result = proxmark5_frame_wait(
-        CMD_LF_HITAG_READER, &response, 2000, cancel_requested);
+    int result = proxmark5_frame_wait(CMD_LF_HITAG_READER, &response, 2000, cancel_requested);
     if(result != PM3_SUCCESS) {
         // A UID-only request ends on its own.
         return result;
@@ -92,8 +91,8 @@ static int read_hitag2_uid(volatile bool* cancel_requested, uint32_t* uid) {
     }
 
     *uid = ((uint32_t)response.data.asBytes[0] << 24) |
-           ((uint32_t)response.data.asBytes[1] << 16) |
-           ((uint32_t)response.data.asBytes[2] << 8) | (uint32_t)response.data.asBytes[3];
+           ((uint32_t)response.data.asBytes[1] << 16) | ((uint32_t)response.data.asBytes[2] << 8) |
+           (uint32_t)response.data.asBytes[3];
     return PM3_SUCCESS;
 }
 
@@ -370,7 +369,8 @@ void read_hitag2_page_start(ReadHitag2Page* read_hitag2_page) {
 
     if(read_hitag2_page->worker_thread) {
         if(furi_thread_get_state(read_hitag2_page->worker_thread) != FuriThreadStateStopped) {
-            read_hitag2_page->worker_restart_requested = read_hitag2_page->worker_thread_cancel_requested;
+            read_hitag2_page->worker_restart_requested =
+                read_hitag2_page->worker_thread_cancel_requested;
             return;
         }
         furi_thread_free(read_hitag2_page->worker_thread);
@@ -384,8 +384,8 @@ void read_hitag2_page_start(ReadHitag2Page* read_hitag2_page) {
     model->uid = 0;
     view_commit_model(read_hitag2_page->view, true);
 
-    read_hitag2_page->worker_thread =
-        furi_thread_alloc_ex("ReadHitag2PageTask", 8192, read_hitag2_page_worker, read_hitag2_page);
+    read_hitag2_page->worker_thread = furi_thread_alloc_ex(
+        "ReadHitag2PageTask", 8192, read_hitag2_page_worker, read_hitag2_page);
     furi_thread_start(read_hitag2_page->worker_thread);
 }
 

@@ -116,7 +116,8 @@ static void main_page_draw(Canvas* canvas, void* context) {
 // so trusting it risks freeing a thread the kernel still considers running.
 void main_page_stop_worker(MainPage* page) {
     if(page && page->proxmark5_handshake_thread) {
-        atomic_store_explicit(&page->proxmark5_handshake_thread_running, false, memory_order_relaxed);
+        atomic_store_explicit(
+            &page->proxmark5_handshake_thread_running, false, memory_order_relaxed);
         furi_thread_join(page->proxmark5_handshake_thread);
         furi_thread_free(page->proxmark5_handshake_thread);
         page->proxmark5_handshake_thread = NULL;
@@ -160,8 +161,7 @@ MainPage* main_page_create(MainPageSelectCallback on_select, void* context) {
     view_allocate_model(main_page->canvas_view, ViewModelTypeLocking, sizeof(MainPageModel));
     view_set_draw_callback(main_page->canvas_view, main_page_draw);
     view_set_input_callback(main_page->canvas_view, main_page_input_callback);
-    main_page->splash_timer =
-        furi_timer_alloc(main_page_end_splash, FuriTimerTypeOnce, main_page);
+    main_page->splash_timer = furi_timer_alloc(main_page_end_splash, FuriTimerTypeOnce, main_page);
 
     return main_page;
 }

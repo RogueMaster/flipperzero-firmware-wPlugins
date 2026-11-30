@@ -7,9 +7,9 @@
 #include "proxmark5_frame.h"
 
 #define ANTENNA_CHECK_TIMEOUT_MS 10000
-#define SWEEP_DIVISOR_MIN 19
-#define SWEEP_DIVISOR_MAX 255
-#define SWEEP_MV_PER_STEP 512U
+#define SWEEP_DIVISOR_MIN        19
+#define SWEEP_DIVISOR_MAX        255
+#define SWEEP_MV_PER_STEP        512U
 
 // CMD_MEASURE_ANTENNA_TUNING reply from MeasureAntennaTuning().
 typedef struct {
@@ -54,8 +54,12 @@ struct AntennaCheckPage {
 static void draw_voltage(Canvas* canvas, uint8_t y, const char* label, uint32_t mv) {
     char value[24];
     uint32_t centivolts = mv / 10 + (mv % 10 >= 5);
-    snprintf(value, sizeof(value), "%lu.%02lu V", (unsigned long)(centivolts / 100),
-             (unsigned long)(centivolts % 100));
+    snprintf(
+        value,
+        sizeof(value),
+        "%lu.%02lu V",
+        (unsigned long)(centivolts / 100),
+        (unsigned long)(centivolts % 100));
     canvas_draw_str(canvas, 3, y, label);
     canvas_draw_str_aligned(canvas, 125, y, AlignRight, AlignBottom, value);
 }
@@ -70,8 +74,8 @@ static void antenna_check_peak(char* label, size_t size, uint32_t divisor) {
         return;
     }
     uint32_t freq = lf_frequency_centikhz(divisor);
-    snprintf(label, size, "%lu.%02lu kHz", (unsigned long)(freq / 100),
-             (unsigned long)(freq % 100));
+    snprintf(
+        label, size, "%lu.%02lu kHz", (unsigned long)(freq / 100), (unsigned long)(freq % 100));
 }
 
 static void antenna_check_draw_arrow(Canvas* canvas, bool up, const char* label) {
@@ -83,7 +87,12 @@ static void antenna_check_draw_arrow(Canvas* canvas, bool up, const char* label)
 }
 
 static void antenna_check_draw_sweep(Canvas* canvas, const AntennaCheckModel* model) {
-    enum { Left = 26, Right = 124, Top = 16, Bottom = 42 };
+    enum {
+        Left = 26,
+        Right = 124,
+        Top = 16,
+        Bottom = 42
+    };
     const uint32_t low = lf_frequency_centikhz(SWEEP_DIVISOR_MAX);
     const uint32_t high = lf_frequency_centikhz(SWEEP_DIVISOR_MIN);
     uint8_t peak = 0;
