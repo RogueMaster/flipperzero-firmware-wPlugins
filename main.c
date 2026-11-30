@@ -1668,8 +1668,11 @@ static void celebrity_game_view_draw_callback(Canvas* canvas, void* model) {
 
             canvas_draw_icon(canvas, 2, 54, &I_ButtonCenter_7x7);
             canvas_draw_str_aligned(canvas, 2+7+2, 54, AlignLeft, AlignTop, "Resume");
-            canvas_draw_icon(canvas, 61, 54, &I_ButtonUp_7x4);
-            canvas_draw_str_aligned(canvas, 61+7+2, 54, AlignLeft, AlignTop, "Who?");
+            /* Deliberately 58, three left of the column the other button rows
+             * use: this legend is spaced by eye, not on the shared grid, so
+             * don't "correct" it back to 61. */
+            canvas_draw_icon(canvas, 58, 54, &I_ButtonUp_7x4);
+            canvas_draw_str_aligned(canvas, 58+7+2, 54, AlignLeft, AlignTop, "Who?");
             canvas_draw_icon(canvas, 97, 54, &I_back_button);
             canvas_draw_str_aligned(canvas, 97+7+2, 54, AlignLeft, AlignTop, "Stop");
             break;

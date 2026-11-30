@@ -92,8 +92,9 @@ static void draw_buttons(void) {
     set_font(u8g2_font_haxrcorp4089_tr);
     draw_icon(2, BUTTON_ROW_Y, "ButtonCenter_7x7");
     draw_str_aligned(2 + 7 + 2, BUTTON_ROW_Y, AlignLeft, AlignTop, "Resume");
-    draw_icon(61, BUTTON_ROW_Y, "ButtonUp_7x4");
-    draw_str_aligned(61 + 7 + 2, BUTTON_ROW_Y, AlignLeft, AlignTop, "Who?");
+    /* 58, not the 61 the other screens use — main.c says why. */
+    draw_icon(58, BUTTON_ROW_Y, "ButtonUp_7x4");
+    draw_str_aligned(58 + 7 + 2, BUTTON_ROW_Y, AlignLeft, AlignTop, "Who?");
     draw_icon(97, BUTTON_ROW_Y, "back_button");
     draw_str_aligned(97 + 7 + 2, BUTTON_ROW_Y, AlignLeft, AlignTop, "Stop");
 }
