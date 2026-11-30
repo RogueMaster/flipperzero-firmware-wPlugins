@@ -1,0 +1,40 @@
+# For flipperdevices/flipper-application-catalog: applications/Sub-GHz/dstar_hotspot/manifest.yml
+# Set commit_sha to the commit being submitted. Paths are relative to subdir (app/).
+# Check it with the catalog's own tool before submitting: tools/bundle.py (with lint).
+sourcecode:
+  type: git
+  location:
+    origin: https://github.com/jdmills-edu/flipper-dstar-hotspot.git
+    commit_sha: TBD
+    subdir: app
+short_description: D-STAR hotspot and monitor on the Flipper's own radio
+description: |
+  Turns the Flipper's CC1101 into a D-STAR modem. It sends and receives D-STAR digital voice
+  (GFSK, 4800 bit/s) on 70 cm and speaks the MMDVM serial protocol over USB, so MMDVMHost
+  on a Raspberry Pi with Pi-Star (or WPSD), or on a Linux PC, uses it like a hotspot board, and
+  your D-STAR handheld can reach reflectors worldwide. With nothing plugged in, it's a monitor that shows who is
+  talking on a frequency.
+
+  ## First launch
+  A 3-step wizard: a frequency (it starts on one your firmware may transmit on); key your radio, which
+  calibrates the Flipper against it (every Flipper's crystal is a few kHz off; D-STAR radios
+  notice) and reads your callsign from its transmission; and a 3-second test transmission
+  that fine-tunes itself until your radio displays it.
+
+  ## Safety
+  Transmit is off at every launch. The host can transmit only after you arm it by holding
+  OK; the wizard's test bursts go out only when you press OK for each. Transmit is refused
+  outside 420-450 MHz and wherever the firmware's region forbids it, and a watchdog thread
+  is there to drop the carrier if the transmitter is ever left keyed. Requires an amateur
+  radio licence.
+
+  Host setup, radio setup and reflectors: see the project README.
+changelog: "@changelog.md"
+screenshots:
+  - catalog/wizard-1-welcome.png
+  - catalog/wizard-2-frequency.png
+  - catalog/wizard-3-key-radio.png
+  - catalog/wizard-4-test.png
+  - catalog/wizard-5-done.png
+  - catalog/status.png
+  - catalog/settings.png

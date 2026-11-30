@@ -1,0 +1,5 @@
+# The environment MMDVMHost and DStarGateway (g4klx and F4FXL, both GPL, fetched into ref/)
+# are built and run in. The image holds only the toolchain and libraries, not their code.
+FROM registry.fedoraproject.org/fedora:43
+RUN dnf -y install gcc gcc-c++ make git mosquitto mosquitto-devel json-devel \
+    libcurl-devel boost-devel bind-utils wget && dnf clean all

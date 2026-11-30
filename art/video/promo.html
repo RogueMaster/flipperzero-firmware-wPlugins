@@ -1,0 +1,697 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Flipper D-STAR Hotspot promo</title>
+<!-- Every frame is a pure function of time: window.seek(t) sets the whole picture for t seconds.
+     render.mjs steps it frame by frame in headless Chrome. No CSS animations or timers.
+     Device drawings follow references: the Flipper Zero from photos (proportions measured from
+     a front view), the handheld from the TH-D75 manual's "Getting acquainted" front view. No logos. -->
+<style>
+  :root {
+    --bg: #0c1120; --ink: #eef2f8; --dim: #9fb0c8; --orange: #ff8a2c; --cyan: #4fd1ff;
+    --green: #39d98a; --red: #ff5a4f; --panel: rgba(6, 9, 18, 0.74);
+  }
+  html, body { margin: 0; padding: 0; background: var(--bg); }
+  body { width: 1920px; height: 1080px; overflow: hidden; font-family: Lato, sans-serif; color: var(--ink); }
+  #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
+  svg { position: absolute; inset: 0; }
+  .ov { position: absolute; opacity: 0; will-change: opacity, transform; }
+  .pixel { image-rendering: pixelated; }
+  #cap {
+    left: 50%; bottom: 46px; transform: translateX(-50%); width: max-content; max-width: 1560px; text-align: center;
+    font: 600 42px/1.25 Lato, sans-serif; background: var(--panel); padding: 14px 32px 16px;
+    border-radius: 16px; letter-spacing: 0.005em;
+  }
+  #title { left: 0; right: 0; top: 96px; text-align: center; }
+  #title .k { font: 800 34px Montserrat, sans-serif; letter-spacing: 0.32em; color: var(--orange); }
+  #title .t { font: 800 108px/1.05 Montserrat, sans-serif; margin-top: 10px; }
+  .pill {
+    display: inline-block; font: 700 34px Lato, sans-serif; padding: 12px 26px; border-radius: 40px;
+    background: #18223a; border: 2px solid #2b3a5c; color: var(--ink);
+  }
+  .pill b { color: var(--green); margin-right: 10px; }
+  #checks { left: 0; right: 0; top: 816px; text-align: center; }
+  #checks .pill { margin: 0 12px; opacity: 0; }
+  #licence { left: 56px; top: 48px; }
+  #licence .pill { font-size: 28px; border-color: var(--orange); color: #ffd2ad; background: #2a1a10; }
+  #callout { left: 120px; top: 96px; width: 760px; }
+  #callout .a { font: 800 44px Montserrat, sans-serif; }
+  #callout .a span { color: var(--cyan); }
+  #callout .b { font: 600 32px Lato, sans-serif; color: var(--dim); margin-top: 8px; }
+  #callout .c { font: 700 34px Lato, sans-serif; margin-top: 22px; opacity: 0; }
+  #callout .c s { color: #ff8f86; text-decoration-thickness: 3px; }
+  #crumb { left: 0; right: 0; top: 200px; text-align: center; font: 700 40px Lato, sans-serif; color: var(--dim); }
+  #crumb b { color: var(--ink); }
+  #steps { left: 0; right: 0; top: 60px; text-align: center; }
+  #steps .pill { margin: 0 10px; font-size: 30px; color: var(--dim); }
+  #steps .pill i { font-style: normal; display: inline-block; width: 40px; height: 40px; line-height: 40px;
+    border-radius: 50%; background: #2b3a5c; color: var(--ink); margin-right: 12px; font-size: 26px; }
+  #steps .pill.on { color: #1b0f05; background: var(--orange); border-color: var(--orange); }
+  #steps .pill.on i { background: #1b0f05; color: var(--orange); }
+  #steps .pill.done { color: var(--ink); }
+  #steps .pill.done i { background: var(--green); color: #06130c; }
+  #freqnote { left: 0; right: 0; top: 800px; text-align: center; font: 600 34px Lato, sans-serif; color: var(--dim); }
+  #freqnote b { color: var(--ink); }
+  #heardnote { left: 905px; top: 190px; width: 650px; text-align: center; font: 800 36px Montserrat, sans-serif; }
+  #heardnote span { color: var(--cyan); }
+  #armnote { left: 80px; top: 300px; width: 600px; text-align: center; font: 800 34px Montserrat, sans-serif; }
+  #armnote span { color: var(--orange); }
+  #pilabel { left: 760px; top: 96px; width: 560px; text-align: center; font: 800 36px Montserrat, sans-serif; }
+  #pilabel span { color: var(--green); }
+  #pscard { left: 1330px; top: 150px; width: 520px; padding: 20px 26px; border-radius: 18px; background: #0f1626;
+    border: 2px solid #2b3a5c; font: 500 26px/1.6 'Fira Code', monospace; color: #d6e2f0; }
+  #pscard .h { font: 800 28px Montserrat, sans-serif; color: var(--ink); margin-bottom: 8px; }
+  #pscard b { color: #9fe6b8; font-weight: 500; }
+  #or { left: 830px; top: 470px; width: 300px; text-align: center; font: 800 54px Montserrat, sans-serif; color: var(--dim); }
+  #linuxlabel { left: 1500px; top: 600px; width: 380px; text-align: left; font: 800 36px Montserrat, sans-serif; }
+  #linuxlabel span { color: var(--cyan); display: block; font: 600 28px Lato, sans-serif; margin-top: 6px; }
+  #end { left: 0; right: 0; top: 640px; text-align: center; }
+  #end .t { font: 800 96px Montserrat, sans-serif; }
+  #end .t span { color: var(--orange); }
+  #end .s { font: 600 38px Lato, sans-serif; color: var(--dim); margin-top: 6px; }
+  #end .u { display: inline-block; font: 500 36px 'Fira Code', monospace; margin-top: 26px; padding: 12px 28px;
+    border-radius: 14px; background: #121a2c; border: 2px solid #2b3a5c; }
+  #end .f { font: 600 28px Lato, sans-serif; color: var(--dim); margin-top: 26px; }
+  #end .g { font: 500 21px Lato, sans-serif; color: #6f7f99; margin-top: 12px; }
+</style>
+</head>
+<body>
+<div id="stage">
+<svg id="svg" viewBox="0 0 1920 1080" width="1920" height="1080">
+  <defs>
+    <radialGradient id="bgGrad" cx="50%" cy="42%" r="75%">
+      <stop offset="0" stop-color="#1a2440"/><stop offset="0.6" stop-color="#0f1628"/><stop offset="1" stop-color="#080b14"/>
+    </radialGradient>
+    <pattern id="dots" width="48" height="48" patternUnits="userSpaceOnUse">
+      <circle cx="24" cy="24" r="1.6" fill="#22304f"/>
+    </pattern>
+    <radialGradient id="globeGrad" cx="40%" cy="35%" r="75%">
+      <stop offset="0" stop-color="#1d4a86"/><stop offset="1" stop-color="#0a1830"/>
+    </radialGradient>
+    <linearGradient id="fzShell" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fbfaf7"/><stop offset="1" stop-color="#e6e2da"/>
+    </linearGradient>
+    <linearGradient id="fzFace" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fdfcfa"/><stop offset="1" stop-color="#f1eee8"/>
+    </linearGradient>
+    <radialGradient id="fzOrange" cx="40%" cy="35%" r="70%">
+      <stop offset="0" stop-color="#ff8c3a"/><stop offset="1" stop-color="#ec6214"/>
+    </radialGradient>
+    <linearGradient id="rdBody" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#17181b"/><stop offset="0.5" stop-color="#26282d"/><stop offset="1" stop-color="#17181b"/>
+    </linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="24" stdDeviation="22" flood-color="#000" flood-opacity="0.55"/>
+    </filter>
+    <!-- the handheld's display contents (black TFT, white text, like the TH-D75 DV/DR screen);
+         shown in the radio and enlarged in the zoom panel -->
+    <g id="disp">
+      <rect width="181" height="136" fill="#04060a"/>
+      <rect width="181" height="20" fill="#101a28"/>
+      <text id="dBarL" x="6" y="15" font-family="Lato" font-weight="900" font-size="13" fill="#ffffff">DV</text>
+      <rect id="dTx" x="32" y="3" width="28" height="14" rx="2" fill="#ff3b30"/>
+      <text id="dTxT" x="46" y="14" text-anchor="middle" font-family="Lato" font-weight="900" font-size="11" fill="#fff">TX</text>
+      <text x="92" y="15" text-anchor="middle" font-family="Fira Code" font-weight="600" font-size="12" fill="#ffffff">12:00</text>
+      <rect x="158" y="5" width="16" height="10" rx="1.5" fill="none" stroke="#39d98a" stroke-width="1.6"/>
+      <rect x="160" y="7" width="12" height="6" fill="#39d98a"/><rect x="174" y="8" width="2" height="4" fill="#39d98a"/>
+      <text id="dA" x="6" y="40" font-family="Fira Code" font-weight="600" font-size="14" fill="#cfd8e3">H  DV</text>
+      <text id="dB" x="6" y="70" font-family="Fira Code" font-weight="600" font-size="26" fill="#ffffff">441.000</text>
+      <text id="dC" x="6" y="97" font-family="Fira Code" font-weight="500" font-size="17" fill="#e8eef5">UR CQCQCQ</text>
+      <text id="dD" x="6" y="126" font-family="Fira Code" font-weight="600" font-size="15" fill="#ffd24a">MY N0CALL</text>
+    </g>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#bgGrad)"/>
+  <rect width="1920" height="1080" fill="url(#dots)" opacity="0.7"/>
+
+  <!-- talk scene: globe, reflector, repeater, links (drawn under the devices) -->
+  <g id="globe" opacity="0">
+    <circle cx="0" cy="0" r="280" fill="url(#globeGrad)" stroke="#3b7fd0" stroke-width="3"/>
+    <path id="grat" d="" fill="none" stroke="#6fb0ff" stroke-opacity="0.28" stroke-width="2"/>
+    <g id="cities"></g>
+  </g>
+  <g id="links" fill="none"></g>
+  <g id="tower" opacity="0">
+    <path d="M -34 70 L 0 -70 L 34 70 M -22 20 L 22 20 M -14 -20 L 14 -20 M -27 45 L 27 45" stroke="#c7d3e6" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <circle cx="0" cy="-78" r="10" fill="#c7d3e6"/>
+    <g id="towerWaves"></g>
+  </g>
+  <g id="reflector" opacity="0">
+    <polygon points="70,0 35,60.6 -35,60.6 -70,0 -35,-60.6 35,-60.6" fill="#152038" stroke="#4fd1ff" stroke-width="5"/>
+    <circle id="reflCore" cx="0" cy="0" r="22" fill="#4fd1ff"/>
+  </g>
+  <g id="labels" font-family="Lato" font-weight="700" font-size="28" fill="#9fb0c8" text-anchor="middle"></g>
+
+  <!-- USB cables -->
+  <path id="cableA" d="" fill="none" stroke="#d8dde6" stroke-linecap="round" opacity="0"/>
+  <path id="cable" d="" fill="none" stroke="#d8dde6" stroke-linecap="round" opacity="0"/>
+  <path id="cablePulse" d="" fill="none" stroke="#4fd1ff" stroke-width="10" stroke-linecap="round" stroke-dasharray="26 46" opacity="0"/>
+
+  <!-- Raspberry Pi-style single-board computer (generic, no logos) -->
+  <g id="pi" opacity="0" filter="url(#shadow)">
+    <rect x="-200" y="-130" width="400" height="260" rx="18" fill="#1f7a4a" stroke="#2a9a5e" stroke-width="4"/>
+    <g fill="#0c1120" stroke="#c9b26b" stroke-width="4">
+      <circle cx="-172" cy="-102" r="9"/><circle cx="132" cy="-102" r="9"/><circle cx="-172" cy="102" r="9"/><circle cx="132" cy="102" r="9"/>
+    </g>
+    <g id="piPins" fill="#d8c27a"></g>
+    <rect x="-20" y="-50" width="100" height="100" rx="6" fill="#2b2e33" stroke="#3d4149" stroke-width="3"/>
+    <rect x="-4" y="-34" width="68" height="68" rx="4" fill="#3a3e46"/>
+    <rect x="96" y="-40" width="56" height="80" rx="4" fill="#24272c"/>
+    <g fill="#c8ccd3" stroke="#8d939d" stroke-width="3">
+      <rect x="-228" y="-104" width="78" height="62" rx="4"/><rect x="-228" y="-26" width="78" height="62" rx="4"/>
+      <rect x="-224" y="52" width="74" height="62" rx="4" fill="#b9bec6"/>
+    </g>
+    <g fill="#8d939d"><rect x="-212" y="-84" width="44" height="10"/><rect x="-212" y="-6" width="44" height="10"/></g>
+    <g fill="#c8ccd3" stroke="#8d939d" stroke-width="2">
+      <rect x="40" y="124" width="36" height="16" rx="4"/><rect x="92" y="124" width="28" height="14" rx="3"/><rect x="132" y="124" width="28" height="14" rx="3"/>
+    </g>
+  </g>
+
+  <!-- laptop -->
+  <g id="laptop" opacity="0" filter="url(#shadow)">
+    <rect x="-380" y="-262" width="760" height="470" rx="22" fill="#262b36" stroke="#3a4150" stroke-width="4"/>
+    <rect x="-356" y="-238" width="712" height="420" rx="8" fill="#0a0e15"/>
+    <rect x="-356" y="-238" width="712" height="38" rx="8" fill="#151b26"/>
+    <circle cx="-330" cy="-219" r="8" fill="#ff5f56"/><circle cx="-304" cy="-219" r="8" fill="#ffbd2e"/><circle cx="-278" cy="-219" r="8" fill="#27c93f"/>
+    <g id="term" font-family="Fira Code" font-size="25" fill="#d6e2f0"></g>
+    <path d="M -440 208 L 440 208 L 410 240 L -410 240 Z" fill="#323846" stroke="#424a5a" stroke-width="3"/>
+    <rect x="-70" y="208" width="140" height="10" rx="4" fill="#20242d"/>
+  </g>
+
+  <!-- Flipper Zero (proportions from a front photo; no logos) -->
+  <g id="flip" filter="url(#shadow)">
+    <g id="flipBody">
+      <path id="fzOuter" d="" fill="url(#fzShell)" stroke="#d2ccc0" stroke-width="4"/>
+      <path id="fzPanel" d="" fill="url(#fzFace)" stroke="#dcd6cb" stroke-width="3"/>
+      <rect x="-265" y="-152" width="383" height="230" rx="22" fill="#141518"/>
+      <rect x="-255" y="-142" width="363" height="210" rx="10" fill="#fe8a2c"/>
+      <circle cx="149" cy="68" r="6" fill="#4a4c52"/>
+      <circle cx="260" cy="-37" r="118" fill="#ece6dc" stroke="#ddd3c4" stroke-width="3"/>
+      <circle cx="260" cy="-37" r="109" fill="url(#fzOrange)"/>
+      <g fill="none" stroke="#ffb27a" stroke-width="3.5" stroke-linejoin="round">
+        <path d="M 260 -114 l -11 16 h 22 z M 260 40 l -11 -16 h 22 z M 183 -37 l 16 -11 v 22 z M 337 -37 l -16 -11 v 22 z"/>
+      </g>
+      <circle id="hlL" cx="196" cy="-37" r="30" fill="#ffffff" opacity="0"/>
+      <circle id="hlR" cx="324" cy="-37" r="30" fill="#ffffff" opacity="0"/>
+      <circle cx="260" cy="-33" r="38" fill="#c9530f" opacity="0.45"/>
+      <circle cx="260" cy="-37" r="37" fill="url(#fzOrange)" stroke="#f47a2a" stroke-width="2"/>
+      <circle id="hlOK" cx="260" cy="-37" r="37" fill="#ffffff" opacity="0"/>
+      <circle cx="407" cy="37" r="41" fill="#ece6dc" stroke="#ddd3c4" stroke-width="3"/>
+      <circle cx="407" cy="37" r="35" fill="url(#fzOrange)"/>
+      <path d="M 398 25 h 12 a 12 12 0 0 1 0 24 h -14 m 7 -7 l -7 7 l 7 7" fill="none" stroke="#ffb27a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 -12)"/>
+    </g>
+    <g id="flipScreenG">
+      <image id="screen" class="pixel" x="-249.5" y="-125" width="352" height="176" href="screens/status.png" preserveAspectRatio="none"/>
+    </g>
+    <g id="xray" opacity="0">
+      <path id="fzPcb" d="" fill="#0d3a2d" fill-opacity="0.93" stroke="#3fe0a8" stroke-width="4"/>
+      <path d="M -300 -168 h 40 v 22 h 40 v -22 h 40 v 22 h 40 v -22 h 40 v 22 h 40 v -22 h 40 v 22 h 40 v -22 h 36" fill="none" stroke="#4fd1ff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)"/>
+      <path d="M -180 -100 V -140 M -110 -30 H 140 M -180 40 V 110 H 40 M -250 -30 H -390 V 60" fill="none" stroke="#3fe0a8" stroke-opacity="0.6" stroke-width="5"/>
+      <rect x="170" y="-110" width="170" height="150" rx="10" fill="#123f31" stroke="#3fe0a8" stroke-opacity="0.6" stroke-width="3"/>
+      <rect x="40" y="60" width="110" height="70" rx="8" fill="#123f31" stroke="#3fe0a8" stroke-opacity="0.6" stroke-width="3"/>
+      <g>
+        <rect x="-250" y="-100" width="140" height="140" rx="10" fill="#111317" stroke="#4fd1ff" stroke-width="4" filter="url(#glow)"/>
+        <path d="M -230 -100 v -12 M -200 -100 v -12 M -170 -100 v -12 M -140 -100 v -12 M -230 40 v 12 M -200 40 v 12 M -170 40 v 12 M -140 40 v 12 M -250 -80 h -12 M -250 -45 h -12 M -250 -10 h -12 M -250 20 h -12 M -110 -80 h 12 M -110 -45 h 12 M -110 -10 h 12 M -110 20 h 12" stroke="#b8c2cf" stroke-width="5"/>
+        <text x="-180" y="-22" text-anchor="middle" font-family="Fira Code" font-weight="600" font-size="27" fill="#eef2f8">CC1101</text>
+      </g>
+    </g>
+  </g>
+
+  <!-- handheld: TH-D75 front view, proportions measured from the manual (p. 4-1); no logos or model text -->
+  <g id="radio" opacity="0" filter="url(#shadow)">
+    <path d="M -116 -330 L -108 -846 Q -79 -866 -50 -846 L -42 -330 Z" fill="#141518" stroke="#2a2c31" stroke-width="3"/>
+    <path d="M -94 -840 V -340 M -64 -840 V -340" stroke="#24262b" stroke-width="3"/>
+    <rect x="-124" y="-342" width="90" height="24" rx="6" fill="#1c1d21" stroke="#2c2e33" stroke-width="3"/>
+    <rect x="44" y="-358" width="92" height="38" rx="7" fill="#24262a" stroke="#34363b" stroke-width="3"/>
+    <g stroke="#3a3c42" stroke-width="3"><path d="M 54 -356 v 34 M 65 -356 v 34 M 76 -356 v 34 M 87 -356 v 34 M 98 -356 v 34 M 109 -356 v 34 M 120 -356 v 34"/></g>
+    <rect x="58" y="-406" width="64" height="50" rx="9" fill="#202226" stroke="#34363b" stroke-width="3"/>
+    <g stroke="#3a3c42" stroke-width="3"><path d="M 67 -404 v 46 M 76 -404 v 46 M 85 -404 v 46 M 94 -404 v 46 M 103 -404 v 46 M 112 -404 v 46"/></g>
+    <rect x="-150" y="-323" width="300" height="646" rx="40" fill="url(#rdBody)" stroke="#34373d" stroke-width="4"/>
+    <rect id="ptt" x="-162" y="-213" width="16" height="135" rx="7" fill="#2f3237"/>
+    <rect x="-128" y="-312" width="256" height="625" rx="34" fill="#2a2d33"/>
+    <rect x="-100" y="-257" width="200" height="159" rx="9" fill="#08090b"/>
+    <use href="#disp" transform="translate(-93 -250) scale(1.03)"/>
+    <circle cx="89" cy="-66" r="3.5" fill="#0c0d0f"/>
+    <polygon points="-18,-36 18,-36 43,-11 43,25 18,50 -18,50 -43,25 -43,-11" fill="#3b3f46" stroke="#4b5058" stroke-width="3"/>
+    <rect x="-16" y="-7" width="32" height="29" rx="7" fill="#2b2e34" stroke="#555a63" stroke-width="2"/>
+    <g fill="#c9ced6"><path d="M 0 -30 l -5 7 h 10 z M 0 44 l -5 -7 h 10 z M -37 7 l 7 -5 v 10 z M 37 7 l -7 -5 v 10 z"/></g>
+    <g fill="#3b3f46" stroke="#4b5058" stroke-width="2">
+      <rect x="-102" y="-21" width="44" height="27" rx="12"/><rect x="-102" y="21" width="44" height="27" rx="12"/>
+      <rect x="60" y="-21" width="44" height="27" rx="12"/><rect x="60" y="21" width="44" height="27" rx="12"/>
+    </g>
+    <g id="keypad"></g>
+    <g id="grille" fill="#16171a" stroke="#3a3d44" stroke-width="1.5"></g>
+    <g id="radioBadge" opacity="0">
+      <circle cx="100" cy="-262" r="40" fill="#39d98a"/>
+      <path d="M 80 -262 l 14 14 l 26 -28" fill="none" stroke="#06130c" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+  <g id="waves" fill="none" stroke-linecap="round"></g>
+  <!-- the handheld's display, enlarged -->
+  <g id="zoom" opacity="0">
+    <path id="zoomLead" d="" fill="#4fd1ff" fill-opacity="0.10" stroke="#4fd1ff" stroke-opacity="0.45" stroke-width="2"/>
+    <g id="zoomPanel">
+      <rect x="-14" y="-14" width="372" height="286" rx="18" fill="#08090b" stroke="#4b5058" stroke-width="3"/>
+      <use href="#disp" transform="scale(1.9)"/>
+    </g>
+  </g>
+
+  <!-- keyup: frequency-error meter -->
+  <g id="meter" opacity="0" font-family="Lato" font-weight="700" fill="#9fb0c8">
+    <text x="0" y="-48" text-anchor="middle" font-size="28" fill="#eef2f8" id="meterT">Frequency error</text>
+    <rect x="-300" y="-8" width="600" height="16" rx="8" fill="#1b2640" stroke="#2b3a5c" stroke-width="2"/>
+    <rect x="-24" y="-8" width="48" height="16" fill="#39d98a" fill-opacity="0.35"/>
+    <g id="meterTicks" stroke="#4a5a7a" stroke-width="3"></g>
+    <text x="-262" y="52" text-anchor="middle" font-size="22">−8 kHz</text>
+    <text x="0" y="52" text-anchor="middle" font-size="22">0</text>
+    <text x="262" y="52" text-anchor="middle" font-size="22">+8 kHz</text>
+    <g id="needle"><path d="M 0 -14 l -14 -26 h 28 z" fill="#ff8a2c"/><rect x="-3" y="-14" width="6" height="28" fill="#ff8a2c"/></g>
+  </g>
+</svg>
+
+<div class="ov" id="title"><div class="k">FLIPPER ZERO</div><div class="t">D-STAR Hotspot</div></div>
+<div class="ov" id="callout">
+  <div class="a"><span>CC1101</span> sub-GHz radio</div>
+  <div class="b">Already inside every Flipper. 300–928 MHz.</div>
+  <div class="c"><s>Add-on board</s> &nbsp;not needed</div>
+</div>
+<div class="ov" id="checks"><span class="pill"><b>✓</b>Flipper Zero</span><span class="pill"><b>✓</b>Free app</span><span class="pill"><b>✓</b>Your D-STAR radio</span></div>
+<div class="ov" id="licence"><span class="pill">Amateur radio licence required</span></div>
+<div class="ov" id="crumb">Apps › Sub-GHz › <b>D-STAR Hotspot</b></div>
+<div class="ov" id="steps"><span class="pill"><i>1</i>Frequency</span><span class="pill"><i>2</i>Key your radio</span><span class="pill"><i>3</i>Test</span></div>
+<div class="ov" id="freqnote"><b>441.000 MHz</b> on Unleashed · <b>434.000</b> on official firmware (US)</div>
+<div class="ov" id="heardnote">Callsign read from<br><span>your radio’s transmission</span></div>
+<div class="ov" id="pilabel">Raspberry Pi with<br><span>Pi-Star or WPSD</span></div>
+<div class="ov" id="pscard">
+  <div class="h">Modem settings</div>
+  Flipper&nbsp;<b>USB: Pi-Star</b><br>Modem&nbsp;&nbsp;&nbsp;<b>MMDVM (USB)</b><br>Port&nbsp;&nbsp;&nbsp;&nbsp;<b>/dev/ttyACM0</b><br>Mode&nbsp;&nbsp;&nbsp;&nbsp;<b>D-STAR</b><br>Freq&nbsp;&nbsp;&nbsp;&nbsp;<b>441.000 MHz</b>
+</div>
+<div class="ov" id="or">or</div>
+<div class="ov" id="linuxlabel">Any Linux PC<span>one command</span></div>
+<div class="ov" id="armnote">Hold OK to<br><span>arm the transmitter</span></div>
+<div class="ov" id="end">
+  <div class="t">Flipper <span>D-STAR</span> Hotspot</div>
+  <div class="s">Free and open source · Pi-Star, WPSD or Linux</div>
+  <div class="u" id="url">github.com/jdmills-edu/flipper-dstar-hotspot</div>
+  <div class="f">Tested with a Kenwood TH-D75 on Unleashed firmware · Amateur radio licence required</div>
+  <div class="g">Flipper Zero is a trademark of Flipper Devices Inc. Kenwood is a trademark of JVCKENWOOD Corporation. Raspberry Pi is a trademark of Raspberry Pi Ltd. Not affiliated with any of them.</div>
+</div>
+<div class="ov" id="cap"></div>
+</div>
+
+<script src="build/timeline.js"></script>
+<script>
+"use strict";
+const NS = 'http://www.w3.org/2000/svg';
+const $ = id => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const ramp = (t, a, b) => ease(clamp((t - a) / (b - a)));
+const lerp = (a, b, k) => a + (b - a) * k;
+const S = {}; TL.scenes.forEach(s => S[s.id] = s);
+const at = (id, u) => S[id].start + u;
+// visible between a and b (absolute times), with fades of length f
+const win = (t, a, b, f = 0.3) => Math.min(ramp(t, a, a + f), 1 - ramp(t, b - f, b));
+function mk(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function track(keys, t) {
+  if (t <= keys[0][0]) return keys[0][1];
+  for (let i = 1; i < keys.length; i++) {
+    if (t <= keys[i][0]) {
+      const [t0, a] = keys[i - 1], [t1, b] = keys[i];
+      const k = ease(clamp((t - t0) / (t1 - t0))); const o = {};
+      for (const p in b) o[p] = lerp(a[p], b[p], k);
+      return o;
+    }
+  }
+  return keys[keys.length - 1][1];
+}
+const place = (el, p) => { el.setAttribute('transform', `translate(${p.x.toFixed(2)} ${p.y.toFixed(2)}) scale(${p.s.toFixed(4)})`); el.setAttribute('opacity', p.o.toFixed(3)); };
+const ov = (id, o, extra) => { const e = $(id); e.style.opacity = o.toFixed(3); if (extra !== undefined) e.style.transform = extra; };
+const local = (p, lx, ly) => ({ x: p.x + lx * p.s, y: p.y + ly * p.s });
+// a polygon with rounded corners (r per corner or one r)
+function roundPoly(pts, r) {
+  const n = pts.length; let d = '';
+  for (let i = 0; i < n; i++) {
+    const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], rr = Array.isArray(r) ? r[i] : r;
+    const u = (a, b) => { const dx = a[0] - b[0], dy = a[1] - b[1], l = Math.hypot(dx, dy); return [dx / l, dy / l]; };
+    const v1 = u(p0, p1), v2 = u(p2, p1);
+    const a = [p1[0] + v1[0] * rr, p1[1] + v1[1] * rr], b = [p1[0] + v2[0] * rr, p1[1] + v2[1] * rr];
+    d += `${i ? 'L' : 'M'} ${a[0].toFixed(1)} ${a[1].toFixed(1)} Q ${p1[0]} ${p1[1]} ${b[0].toFixed(1)} ${b[1].toFixed(1)} `;
+  }
+  return d + 'Z';
+}
+
+// ---------- static construction ----------
+// Flipper outline: pointed left end, chamfered top-right, flat bottom (measured from a front photo)
+const FZ_OUT = [[-348, -197], [345, -197], [500, -55], [500, 172], [476, 199], [-404, 199], [-502, 30]];
+const FZ_PANEL = [[-286, -165], [330, -165], [463, -42], [463, 131], [-375, 131], [-410, 37]];
+$('fzOuter').setAttribute('d', roundPoly(FZ_OUT, [34, 30, 30, 24, 20, 30, 34]));
+$('fzPanel').setAttribute('d', roundPoly(FZ_PANEL, 18));
+$('fzPcb').setAttribute('d', roundPoly(FZ_OUT.map(([x, y]) => [x * 0.95, y * 0.93]), 30));
+// handheld keypad (3 x 4, dark keys with light legends) and the three-row speaker grille
+const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '✱', '0', '#'];
+KEYS.forEach((k, i) => {
+  const c = i % 3, r = Math.floor(i / 3), cx = -72 + c * 72, cy = 80 + r * 32;
+  mk('rect', { x: cx - 32, y: cy - 13, width: 64, height: 27, rx: 9, fill: '#3b3f46', stroke: '#4b5058', 'stroke-width': 2 }, $('keypad'));
+  const tx = mk('text', { x: cx - 20, y: cy + 7, 'font-family': 'Lato', 'font-weight': 900, 'font-size': 17, fill: '#e4e8ee' }, $('keypad')); tx.textContent = k;
+  mk('rect', { x: cx - 2, y: cy - 1, width: 24, height: 4, rx: 2, fill: '#8f96a1' }, $('keypad'));
+});
+for (let r = 0; r < 3; r++) for (let c = 0; c < 11; c++)
+  mk('path', { d: `M ${-101 + c * 18.6} ${200 + r * 23} h 15 l -3.5 12 h -8 z` }, $('grille'));
+for (let i = 0; i < 20; i++) for (let j = 0; j < 2; j++)
+  mk('rect', { x: -150 + i * 13.5, y: -118 + j * 13, width: 7, height: 7 }, $('piPins'));
+for (let k = -8; k <= 8; k += 2) mk('line', { x1: k * 32.75, y1: 14, x2: k * 32.75, y2: 24 }, $('meterTicks'));
+const term = $('term');
+const TERM = [
+  { t: 'connect', u: 6.4, typed: true, s: '$ ./flipper-hotspot N0CALL B 441.000', c: '#ffffff' },
+  { t: 'connect', u: 8.0, s: 'Flipper MMDVM port: answering', c: '#9fe6b8' },
+  { t: 'connect', u: 8.3, s: 'MMDVMHost: FlipperDSTAR 0.2, connected', c: '#9fe6b8' },
+  { t: 'connect', u: 8.6, s: 'DStarGateway: started', c: '#d6e2f0' },
+  { t: 'connect', u: 8.9, s: 'Hotspot N0CALL B on 441.000 MHz: ready', c: '#ffd2ad' },
+  { t: 'talk', u: 4.3, s: 'Linked to XRF054 C', c: '#9fd8ff' },
+  { t: 'talk', u: 4.7, s: 'N0CALL -> CQCQCQ  (voice)', c: '#9fd8ff' },
+];
+const termEls = TERM.map((l, i) => mk('text', { x: -330, y: -152 + i * 42, fill: l.c }, term));
+
+// waves: a pool of arcs per emitter
+const wavesG = $('waves');
+function wavePool(n, color) { return Array.from({ length: n }, () => mk('path', { stroke: color, 'stroke-width': 9, opacity: 0 }, wavesG)); }
+const POOLS = { rf: wavePool(9, '#4fd1ff'), fr: wavePool(9, '#ff8a2c'), talk: wavePool(9, '#4fd1ff') };
+function arc(cx, cy, r, ang, spread) {
+  const a0 = ang - spread, a1 = ang + spread;
+  return `M ${(cx + r * Math.cos(a0)).toFixed(1)} ${(cy + r * Math.sin(a0)).toFixed(1)} A ${r.toFixed(1)} ${r.toFixed(1)} 0 0 1 ${(cx + r * Math.cos(a1)).toFixed(1)} ${(cy + r * Math.sin(a1)).toFixed(1)}`;
+}
+// emit arcs from src toward dst between t0 and t1
+function waves(pool, t, t0, t1, src, dst, r0 = 40, spread = 0.34) {
+  const dx = dst.x - src.x, dy = dst.y - src.y, dist = Math.hypot(dx, dy), ang = Math.atan2(dy, dx);
+  const period = 0.2, travel = 0.8;
+  pool.forEach((p, i) => {
+    const n = Math.floor((t - t0) / period);
+    const k = n - ((n - i) % pool.length + pool.length) % pool.length;
+    const te = t0 + k * period, age = t - te;
+    if (k < 0 || te > t1 || age > travel || t < t0) { p.setAttribute('opacity', 0); return; }
+    const f = age / travel, r = r0 + f * (dist - r0 - 30);
+    p.setAttribute('d', arc(src.x, src.y, r, ang, spread));
+    p.setAttribute('opacity', (Math.min(1, f * 6) * (1 - f) * 0.95).toFixed(3));
+  });
+}
+// globe
+const CITIES = [
+  ['US East', 35.2, -80.8, 6.2], ['London', 51.5, -0.1, 8.0], ['Berlin', 52.5, 13.4, 8.4],
+  ['São Paulo', -23.5, -46.6, 8.8], ['Johannesburg', -26.2, 28.0, 9.2], ['Bangkok', 13.7, 100.5, 9.6], ['Tokyo', 35.7, 139.7, 10.0],
+];
+const GLOBE = { x: 1590, y: 540, r: 280 };
+const cityEls = CITIES.map(() => ({
+  ring: mk('circle', { r: 10, fill: 'none', stroke: '#ffb070', 'stroke-width': 4, opacity: 0 }, $('cities')),
+  dot: mk('circle', { r: 11, fill: '#ff8a2c', opacity: 0 }, $('cities')),
+  line: mk('path', { stroke: '#ff8a2c', 'stroke-width': 4, 'stroke-dasharray': '14 12', opacity: 0, fill: 'none' }, $('links')),
+}));
+const rad = d => d * Math.PI / 180;
+function project(lat, lon, lat0, lon0, R) {
+  const c = Math.sin(rad(lat0)) * Math.sin(rad(lat)) + Math.cos(rad(lat0)) * Math.cos(rad(lat)) * Math.cos(rad(lon - lon0));
+  const x = R * Math.cos(rad(lat)) * Math.sin(rad(lon - lon0));
+  const y = R * (Math.cos(rad(lat0)) * Math.sin(rad(lat)) - Math.sin(rad(lat0)) * Math.cos(rad(lat)) * Math.cos(rad(lon - lon0)));
+  return { x, y: -y, c };
+}
+function graticule(lat0, lon0, R) {
+  let d = '';
+  const line = pts => { let pen = false; for (const [la, lo] of pts) { const p = project(la, lo, lat0, lon0, R); if (p.c > 0) { d += (pen ? 'L' : 'M') + p.x.toFixed(1) + ' ' + p.y.toFixed(1) + ' '; pen = true; } else pen = false; } };
+  for (let lo = -180; lo < 180; lo += 30) { const pts = []; for (let la = -90; la <= 90; la += 5) pts.push([la, lo]); line(pts); }
+  for (let la = -60; la <= 60; la += 30) { const pts = []; for (let lo = -180; lo <= 180; lo += 5) pts.push([la, lo]); line(pts); }
+  return d;
+}
+const linkEls = {};
+function link(name) {
+  if (!linkEls[name]) linkEls[name] = {
+    base: mk('path', { stroke: '#2f4468', 'stroke-width': 6, fill: 'none', 'stroke-linecap': 'round' }, $('links')),
+    pulse: mk('path', { stroke: '#4fd1ff', 'stroke-width': 7, fill: 'none', 'stroke-dasharray': '22 40', 'stroke-linecap': 'round' }, $('links')),
+  };
+  return linkEls[name];
+}
+const towerWaves = Array.from({ length: 3 }, () => mk('path', { stroke: '#4fd1ff', 'stroke-width': 6, fill: 'none', 'stroke-linecap': 'round', opacity: 0 }, $('towerWaves')));
+const LABELS = {};
+function label(name, text) { if (!LABELS[name]) { LABELS[name] = mk('text', {}, $('labels')); LABELS[name].textContent = text; } return LABELS[name]; }
+
+// ---------- keyframes ----------
+const flipKeys = [
+  [0, { x: 960, y: 900, s: 0.6, o: 0 }],
+  [at('hook', 0.9), { x: 960, y: 640, s: 0.95, o: 1 }],
+  [at('inside', 0), { x: 960, y: 640, s: 0.95, o: 1 }],
+  [at('inside', 0.8), { x: 860, y: 560, s: 0.9, o: 1 }],
+  [at('minute', 0), { x: 860, y: 560, s: 0.9, o: 1 }],
+  [at('minute', 0.7), { x: 960, y: 560, s: 0.95, o: 1 }],
+  [at('keyup', 0), { x: 960, y: 560, s: 0.95, o: 1 }],
+  [at('keyup', 0.8), { x: 1340, y: 570, s: 0.72, o: 1 }],
+  [at('keyup', 5.8), { x: 1340, y: 570, s: 0.72, o: 1 }],
+  [at('keyup', 6.5), { x: 1250, y: 545, s: 1.0, o: 1 }],
+  [at('test', 0), { x: 1250, y: 545, s: 1.0, o: 1 }],
+  [at('test', 0.5), { x: 1340, y: 570, s: 0.72, o: 1 }],
+  [at('connect', 0), { x: 1340, y: 570, s: 0.72, o: 1 }],
+  [at('connect', 0.9), { x: 380, y: 560, s: 0.5, o: 1 }],
+  [at('talk', 0), { x: 380, y: 560, s: 0.5, o: 1 }],
+  [at('talk', 0.9), { x: 560, y: 600, s: 0.4, o: 1 }],
+  [at('end', 0), { x: 560, y: 600, s: 0.4, o: 1 }],
+  [at('end', 0.9), { x: 720, y: 360, s: 0.52, o: 1 }],
+];
+const radioKeys = [
+  [0, { x: 2150, y: 560, s: 0.68, o: 0 }],
+  [at('inside', 5.6), { x: 2150, y: 560, s: 0.68, o: 0 }],
+  [at('inside', 6.4), { x: 1660, y: 560, s: 0.72, o: 1 }],
+  [at('minute', 0), { x: 1660, y: 560, s: 0.72, o: 1 }],
+  [at('minute', 0.6), { x: 2150, y: 560, s: 0.72, o: 0 }],
+  [at('keyup', 0), { x: -300, y: 610, s: 0.9, o: 0 }],
+  [at('keyup', 0.8), { x: 400, y: 610, s: 0.9, o: 1 }],
+  [at('connect', 0), { x: 400, y: 610, s: 0.9, o: 1 }],
+  [at('connect', 0.7), { x: -300, y: 610, s: 0.9, o: 0 }],
+  [at('talk', 0), { x: -200, y: 590, s: 0.55, o: 0 }],
+  [at('talk', 0.9), { x: 190, y: 590, s: 0.55, o: 1 }],
+  [at('end', 0), { x: 190, y: 590, s: 0.55, o: 1 }],
+  [at('end', 0.9), { x: 1220, y: 400, s: 0.45, o: 1 }],
+];
+const piKeys = [
+  [0, { x: 2200, y: 300, s: 0.85, o: 0 }],
+  [at('connect', 0.3), { x: 2200, y: 300, s: 0.85, o: 0 }],
+  [at('connect', 1.1), { x: 1010, y: 300, s: 0.85, o: 1 }],
+  [at('connect', 4.4), { x: 1010, y: 300, s: 0.85, o: 1 }],
+  [at('connect', 5.0), { x: 1010, y: 300, s: 0.85, o: 0.5 }],
+  [at('talk', 0), { x: 1010, y: 300, s: 0.85, o: 0.5 }],
+  [at('talk', 0.6), { x: 1010, y: 300, s: 0.85, o: 0 }],
+];
+const laptopKeys = [
+  [0, { x: 2300, y: 740, s: 0.64, o: 0 }],
+  [at('connect', 4.2), { x: 2300, y: 740, s: 0.64, o: 0 }],
+  [at('connect', 5.0), { x: 1180, y: 740, s: 0.64, o: 1 }],
+  [at('talk', 0), { x: 1180, y: 740, s: 0.64, o: 1 }],
+  [at('talk', 0.9), { x: 920, y: 590, s: 0.44, o: 1 }],
+  [at('end', 0), { x: 920, y: 590, s: 0.44, o: 1 }],
+  [at('end', 0.6), { x: 920, y: 590, s: 0.44, o: 0 }],
+];
+// Flipper screen over time (real captures; see art/video/screens)
+const SCREENS = [
+  [0, 'status'],
+  [at('minute', 0.3), 'w1-welcome'],
+  [at('freq', 0), 'w2-frequency'],
+  [at('keyup', 0), 'w3-keyup'],
+  [at('keyup', 1.3), 'w3b-hearing'],
+  [at('keyup', 4.2), 'w4-calibrated'],
+  [at('keyup', 6.0), 'w5-confirm'],
+  [at('test', 0.6), 'w7-transmitting'],
+  [at('test', 3.7), 'w8-ask'],
+  [at('test', 5.2), 'w9-done'],
+  [at('connect', 0), 'status'],
+  [at('connect', 10.2), 'status-armed'],
+];
+let lastScreen = '';
+const PRESSES = [
+  [at('minute', 0.15), 'hlOK', 0.25], [at('freq', 1.2), 'hlR', 0.2], [at('freq', 1.6), 'hlL', 0.2], [at('freq', 3.0), 'hlOK', 0.25],
+  [at('keyup', 5.6), 'hlOK', 0.25], [at('test', 0.3), 'hlOK', 0.25], [at('test', 4.6), 'hlOK', 0.25], [at('connect', 9.4), 'hlOK', 0.8],
+];
+
+// the handheld's display: [bar, tx, A, B, C, D, D colour]
+function radioDisplay(t) {
+  if (t >= S.talk.start) {
+    const tx = t >= at('talk', 1.2) && t < at('talk', 10.4);
+    return ['DR', tx, 'PTT H DR', 'CQCQCQ', 'Hotspot   B', '441.000 N0CALL', '#ffd24a'];
+  }
+  if (t >= at('test', 1.2)) return ['DV', false, 'RX', 'N0CALL /FLPR', 'UR CQCQCQ', 'Flipper test', '#9fe6b8'];
+  const tx = t >= at('keyup', 1.0) && t < at('keyup', 3.9);
+  return ['DV', tx, 'H  DV', '441.000', 'UR CQCQCQ', 'MY N0CALL', '#ffd24a'];
+}
+function setText(id, s) { const e = $(id); if (e.textContent !== s) e.textContent = s; }
+
+function caption(t) {
+  let text = '', o = 0;
+  for (const s of TL.scenes) {
+    if (s.id === 'end') continue;
+    const a = s.vo_start - 0.15, b = s.vo_end + 0.45;
+    if (t >= a && t <= b) { text = s.caption; o = win(t, a, b, 0.18); }
+  }
+  const c = $('cap');
+  if (c.dataset.t !== text) { c.dataset.t = text; c.innerHTML = text.replace(/D-STAR/g, '<span style="white-space:nowrap">D-STAR</span>'); }
+  c.style.opacity = o.toFixed(3);
+}
+
+window.seek = function (t) {
+  const F = track(flipKeys, t), R = track(radioKeys, t), L = track(laptopKeys, t), P = track(piKeys, t);
+  place($('flip'), F); place($('radio'), R); place($('laptop'), L); place($('pi'), P);
+
+  // Flipper screen + buttons
+  let scr = SCREENS[0][1]; for (const [tt, n] of SCREENS) if (t >= tt) scr = n;
+  if (scr !== lastScreen) { $('screen').setAttribute('href', `screens/${scr}.png`); lastScreen = scr; }
+  for (const id of ['hlL', 'hlR', 'hlOK']) $(id).setAttribute('opacity', 0);
+  for (const [tt, id, d] of PRESSES) if (t >= tt && t < tt + d) $(id).setAttribute('opacity', 0.55);
+
+  // x-ray (inside)
+  const xr = win(t, at('inside', 0.6), at('inside', 3.9), 0.5);
+  $('xray').setAttribute('opacity', xr.toFixed(3));
+  $('flipBody').setAttribute('opacity', (1 - 0.75 * xr).toFixed(3));
+  $('flipScreenG').setAttribute('opacity', (1 - xr).toFixed(3));
+
+  // handheld display + PTT
+  const [bar, tx, A, B, C, D, dc] = radioDisplay(t);
+  setText('dBarL', bar); setText('dA', A); setText('dB', B); setText('dC', C); setText('dD', D);
+  $('dB').setAttribute('font-size', B.length > 9 ? 21 : 26);
+  $('dD').setAttribute('fill', dc);
+  $('dTx').setAttribute('opacity', tx ? 1 : 0); $('dTxT').setAttribute('opacity', tx ? 1 : 0);
+  $('ptt').setAttribute('fill', tx ? '#ff5a4f' : '#2f3237');
+  $('ptt').setAttribute('x', tx ? -156 : -162);
+  $('radioBadge').setAttribute('opacity', win(t, at('test', 4.7), S.test.end, 0.25).toFixed(3));
+
+  // zoom panel on the handheld's display (keyup key-up, test receive)
+  const zo = Math.max(win(t, at('keyup', 0.9), at('keyup', 4.4), 0.3), win(t, at('test', 0.9), S.test.end - 0.1, 0.3));
+  const zp = { x: R.x + 150 * R.s + 40, y: 150 };
+  $('zoom').setAttribute('opacity', zo.toFixed(3));
+  $('zoomPanel').setAttribute('transform', `translate(${zp.x.toFixed(1)} ${zp.y})`);
+  const z0 = local(R, 93, -250), z1 = local(R, 93, -105);
+  $('zoomLead').setAttribute('d', `M ${z0.x.toFixed(1)} ${z0.y.toFixed(1)} L ${zp.x - 14} ${zp.y - 14} L ${zp.x - 14} ${zp.y + 272} L ${z1.x.toFixed(1)} ${z1.y.toFixed(1)} Z`);
+
+  // waves
+  const ant = local(R, -79, -700), flipC = local(F, -73, -37), radC = local(R, 0, -178);
+  waves(POOLS.rf, t, at('keyup', 1.05), at('keyup', 3.8), ant, flipC);
+  waves(POOLS.fr, t, at('test', 0.7), at('test', 3.6), local(F, -73, -197), radC);
+  waves(POOLS.talk, t, at('talk', 1.3), at('talk', 10.3), ant, flipC);
+  if (t < S.inside.start + 0.5) {
+    waves(POOLS.fr, t, 1.0, S.inside.start, { x: F.x, y: F.y }, { x: F.x - 1150, y: F.y }, 530, 0.22);
+    waves(POOLS.rf, t, 1.1, S.inside.start, { x: F.x, y: F.y }, { x: F.x + 1150, y: F.y }, 530, 0.22);
+  }
+
+  // meter (keyup)
+  const mo = win(t, at('keyup', 1.6), S.keyup.end, 0.35);
+  const m = $('meter'); m.setAttribute('opacity', mo.toFixed(3));
+  m.setAttribute('transform', `translate(${F.x.toFixed(1)} 850)`);
+  const khz = lerp(lerp(0, 6.0, ramp(t, at('keyup', 1.7), at('keyup', 2.6))), 0, ramp(t, at('keyup', 4.2), at('keyup', 5.0)));
+  $('needle').setAttribute('transform', `translate(${(khz * 32.75).toFixed(1)} 0)`);
+  setText('meterT', t < at('keyup', 2.6) ? 'Frequency error: measuring…' : t < at('keyup', 4.2) ? 'Frequency error: +6.0 kHz' : 'Frequency error: corrected ✓');
+
+  // USB cables: to the Pi, then to the laptop (connect); laptop only (talk)
+  const port = local(F, 150, 199), piPort = local(P, -228, -10), lp = local(L, -440, 222);
+  const sw = (16 * Math.max(F.s, 0.45)).toFixed(1);
+  const dA = `M ${port.x.toFixed(1)} ${port.y.toFixed(1)} C ${(port.x + 160).toFixed(1)} ${(port.y + 110).toFixed(1)} ${(piPort.x - 240).toFixed(1)} ${(piPort.y + 40).toFixed(1)} ${piPort.x.toFixed(1)} ${piPort.y.toFixed(1)}`;
+  $('cableA').setAttribute('d', dA); $('cableA').setAttribute('stroke-width', sw);
+  $('cableA').setAttribute('opacity', (win(t, at('connect', 1.0), at('connect', 5.0), 0.4) * (1 - 0.5 * ramp(t, at('connect', 4.4), at('connect', 5.0)))).toFixed(3));
+  const dB = `M ${port.x.toFixed(1)} ${port.y.toFixed(1)} C ${port.x.toFixed(1)} ${(port.y + 120).toFixed(1)} ${(lp.x - 180).toFixed(1)} ${(lp.y + 30).toFixed(1)} ${lp.x.toFixed(1)} ${lp.y.toFixed(1)}`;
+  $('cable').setAttribute('d', dB); $('cable').setAttribute('stroke-width', sw);
+  $('cable').setAttribute('opacity', Math.max(win(t, at('connect', 5.0), S.talk.start + 0.1, 0.4), win(t, at('talk', 0.9), S.end.start + 0.5, 0.4)).toFixed(3));
+  $('cablePulse').setAttribute('d', dB); $('cablePulse').setAttribute('opacity', win(t, at('talk', 3.4), at('talk', 10.6), 0.3).toFixed(3));
+  $('cablePulse').setAttribute('stroke-dashoffset', (-t * 160).toFixed(1));
+
+  // terminal
+  TERM.forEach((l, i) => {
+    const t0 = at(l.t, l.u);
+    let s = '';
+    if (t >= t0) s = l.typed ? l.s.slice(0, Math.floor(clamp((t - t0) / 1.4) * l.s.length)) : l.s;
+    if (l.typed && t >= t0 && t < t0 + 1.9 && Math.floor(t * 3) % 2 === 0) s += '▋';
+    if (termEls[i].textContent !== s) termEls[i].textContent = s;
+  });
+
+  // talk scene: reflector, tower, globe, links
+  const go = win(t, at('talk', 0.4), S.end.start + 0.6, 0.6);
+  const gs = lerp(0.7, 1, ramp(t, at('talk', 0.4), at('talk', 1.3)));
+  $('globe').setAttribute('opacity', go.toFixed(3));
+  $('globe').setAttribute('transform', `translate(${GLOBE.x} ${GLOBE.y}) scale(${gs.toFixed(4)})`);
+  const u = t - S.talk.start, lon0 = -100 + 14 * u, lat0 = 20;
+  if (go > 0) $('grat').setAttribute('d', graticule(lat0, lon0, GLOBE.r));
+  const RF = { x: 1250, y: 270 }, TW = { x: 1250, y: 740 };
+  $('reflector').setAttribute('opacity', win(t, at('talk', 0.6), S.end.start + 0.5, 0.5).toFixed(3));
+  $('reflector').setAttribute('transform', `translate(${RF.x} ${RF.y})`);
+  const reflHot = ramp(t, at('talk', 4.9), at('talk', 5.3));
+  $('reflCore').setAttribute('fill', reflHot > 0.5 ? '#ffb070' : '#4fd1ff');
+  $('reflCore').setAttribute('r', (22 + 8 * reflHot * (0.5 + 0.5 * Math.sin(t * 9))).toFixed(1));
+  $('tower').setAttribute('opacity', win(t, at('talk', 0.8), S.end.start + 0.5, 0.5).toFixed(3));
+  $('tower').setAttribute('transform', `translate(${TW.x} ${TW.y})`);
+  towerWaves.forEach((p, i) => {
+    const a = t - at('talk', 6.0) - i * 0.35, ph = ((a % 1.05) + 1.05) % 1.05;
+    if (a < 0 || t > at('talk', 10.8)) { p.setAttribute('opacity', 0); return; }
+    p.setAttribute('d', arc(0, -78, 20 + ph * 70, -Math.PI / 2, 0.75));
+    p.setAttribute('opacity', ((1 - ph / 1.05) * 0.9).toFixed(3));
+  });
+  const lt = local(L, 0, -262), lo = win(t, at('talk', 0.9), S.end.start + 0.5, 0.5);
+  const lk1 = link('pc'), lk2 = link('tower');
+  const d1 = `M ${lt.x.toFixed(1)} ${lt.y.toFixed(1)} C ${lt.x.toFixed(1)} ${(lt.y - 180).toFixed(1)} ${(RF.x - 220).toFixed(1)} ${RF.y} ${(RF.x - 72).toFixed(1)} ${RF.y}`;
+  const d2 = `M ${RF.x} ${RF.y + 66} L ${TW.x} ${TW.y - 100}`;
+  [[lk1, d1, 4.4], [lk2, d2, 5.9]].forEach(([el, d, start]) => {
+    el.base.setAttribute('d', d); el.base.setAttribute('opacity', lo.toFixed(3));
+    el.pulse.setAttribute('d', d); el.pulse.setAttribute('stroke-dashoffset', (-t * 150).toFixed(1));
+    el.pulse.setAttribute('opacity', win(t, at('talk', start), at('talk', 10.7), 0.3).toFixed(3));
+  });
+  CITIES.forEach(([name, la, lon, cue], i) => {
+    const e = cityEls[i], p = project(la, lon, lat0, lon0, GLOBE.r), lit = ramp(t, at('talk', cue), at('talk', cue + 0.3));
+    const vis = clamp(p.c * 4) * go;
+    const x = GLOBE.x + p.x * gs, y = GLOBE.y + p.y * gs;
+    e.dot.setAttribute('cx', p.x.toFixed(1)); e.dot.setAttribute('cy', p.y.toFixed(1));
+    e.dot.setAttribute('opacity', (vis * (0.35 + 0.65 * lit)).toFixed(3));
+    e.dot.setAttribute('fill', lit > 0.5 ? '#ff8a2c' : '#8fb4e8');
+    const age = t - at('talk', cue), ph = ((age % 1.4) + 1.4) % 1.4;
+    e.ring.setAttribute('cx', p.x.toFixed(1)); e.ring.setAttribute('cy', p.y.toFixed(1));
+    e.ring.setAttribute('r', (10 + ph * 36).toFixed(1));
+    e.ring.setAttribute('opacity', (age > 0 ? vis * (1 - ph / 1.4) : 0).toFixed(3));
+    const mx = (RF.x + x) / 2, my = Math.min(RF.y, y) - 60;
+    e.line.setAttribute('d', `M ${RF.x + 60} ${RF.y} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}`);
+    e.line.setAttribute('opacity', (vis * lit * 0.8).toFixed(3));
+    e.line.setAttribute('stroke-dashoffset', (-t * 60).toFixed(1));
+  });
+  const lab = (name, text, p, a) => { const el = label(name, text); el.setAttribute('x', p.x.toFixed(1)); el.setAttribute('y', p.y.toFixed(1)); el.setAttribute('opacity', (win(t, at('talk', a), S.end.start + 0.4, 0.4)).toFixed(3)); };
+  lab('hh', 'your handheld', local(R, 0, 400), 1.6);
+  lab('fz', 'Flipper', local(F, 0, -250), 3.4);
+  lab('pc', 'Pi-Star, WPSD or Linux', local(L, 0, 320), 3.8);
+  lab('rf', 'reflector · XRF / DCS / XLX', { x: RF.x, y: RF.y - 92 }, 4.6);
+  lab('tw', 'your local repeater', { x: TW.x, y: TW.y + 116 }, 5.9);
+  lab('gl', 'and around the world', { x: GLOBE.x, y: GLOBE.y + GLOBE.r + 50 }, 8.0);
+
+  // overlays
+  ov('title', win(t, 0.4, at('inside', 0.6), 0.5), `translateY(${(lerp(30, 0, ramp(t, 0.4, 1.1))).toFixed(1)}px)`);
+  ov('callout', win(t, at('inside', 1.0), at('inside', 3.9), 0.4));
+  $('callout').querySelector('.c').style.opacity = ramp(t, at('inside', 2.5), at('inside', 2.9)).toFixed(3);
+  const chk = $('checks'); ov('checks', win(t, at('inside', 4.0), at('minute', 0.5), 0.3));
+  [4.2, 5.0, 5.9].forEach((a, i) => { chk.children[i].style.opacity = ramp(t, at('inside', a), at('inside', a + 0.3)).toFixed(3); });
+  ov('licence', win(t, at('inside', 6.4), at('minute', 0.6), 0.4));
+  ov('crumb', win(t, at('minute', 0.3), S.freq.start + 0.2, 0.3));
+  ov('steps', win(t, at('minute', 1.3), at('connect', 0.5), 0.4));
+  const stepIdx = t < S.freq.start ? -1 : t < S.keyup.start ? 0 : t < S.test.start ? 1 : 2;
+  const done = t >= at('test', 5.0);
+  [...$('steps').children].forEach((el, i) => { el.className = 'pill' + (done || i < stepIdx ? ' done' : i === stepIdx ? ' on' : ''); });
+  ov('freqnote', win(t, at('freq', 0.5), S.freq.end, 0.3));
+  ov('heardnote', win(t, at('keyup', 6.2), S.keyup.end, 0.35));
+  $('heardnote').style.left = (F.x - 325).toFixed(0) + 'px';
+  ov('pilabel', win(t, at('connect', 1.2), at('connect', 4.6), 0.3));
+  ov('pscard', win(t, at('connect', 1.6), at('connect', 4.6), 0.3));
+  ov('or', win(t, at('connect', 4.4), at('connect', 6.4), 0.3));
+  ov('linuxlabel', win(t, at('connect', 5.0), at('connect', 9.2), 0.3));
+  ov('armnote', win(t, at('connect', 9.2), S.connect.end - 0.1, 0.3));
+  ov('end', win(t, at('end', 0.6), S.end.end + 1, 0.6), `translateY(${(lerp(24, 0, ramp(t, at('end', 0.6), at('end', 1.3)))).toFixed(1)}px)`);
+  caption(t);
+};
+window.ready = document.fonts.ready;
+window.preload = Promise.all(SCREENS.map(([, n]) => new Promise(res => { const i = new Image(); i.onload = i.onerror = res; i.src = `screens/${n}.png`; })));
+seek(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+ref/
+build/
+dist/
+*.o
+host/out/
+.ufbt*/
+app/dist/
+app/.vscode/
+app/.ufbt/
+art/out/
+__pycache__/
+# Test evidence (logs, captures, photos): local only.
+docs/evidence/
+art/video/build/
+app/.clang-format

@@ -1,0 +1,47 @@
+[
+ {
+  "id": "hook",
+  "say": "Your Flipper Zero can be a Dee Star hotspot.",
+  "caption": "Your Flipper Zero can be a D-STAR hotspot."
+ },
+ {
+  "id": "inside",
+  "say": "The radio it needs is already inside. No extra board. Just the Flipper, a free app, and your Dee Star radio.",
+  "caption": "The radio it needs is already inside. No extra board: just the Flipper, a free app and your D-STAR radio."
+ },
+ {
+  "id": "minute",
+  "say": "Setup is a three step wizard.",
+  "caption": "Setup is a three-step wizard."
+ },
+ {
+  "id": "freq",
+  "say": "Pick a frequency your firmware can transmit on.",
+  "caption": "1 · Pick a frequency your firmware can transmit on."
+ },
+ {
+  "id": "keyup",
+  "say": "Key your Dee Star radio for three seconds. The Flipper corrects its own frequency error, and reads your callsign right from your radio.",
+  "caption": "2 · Key your radio: the Flipper calibrates itself and reads your callsign."
+ },
+ {
+  "id": "test",
+  "say": "Then it sends a test, and fine-tunes itself until your radio decodes it.",
+  "caption": "3 · A test burst, fine-tuned until your radio decodes it."
+ },
+ {
+  "id": "connect",
+  "say": "Then plug it into a Raspberry Pi running Pie Star or W P S D, or into a Linux computer, where one command starts the hotspot.",
+  "caption": "Plug into a Raspberry Pi with Pi-Star or WPSD, or a Linux PC, where one command starts the hotspot."
+ },
+ {
+  "id": "talk",
+  "say": "Now press talk. Your voice goes from your handheld, through the Flipper, to a reflector, and out to every repeater and hotspot linked to it, across town, and around the world.",
+  "caption": "Handheld → Flipper → reflector → every repeater and hotspot linked to it."
+ },
+ {
+  "id": "end",
+  "say": "Flipper Dee Star Hotspot. Free, and open source.",
+  "caption": "Flipper D-STAR Hotspot · free and open source"
+ }
+]
