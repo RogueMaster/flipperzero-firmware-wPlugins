@@ -22,6 +22,9 @@
 #include <u8g2.h>
 
 #include "icons_generated.h"
+#include "strings_generated.h"
+
+#define COUNT_OF(a) (sizeof(a) / sizeof((a)[0]))
 
 /* The canvas's fonts, from applications/services/gui/canvas.c: helvB08_tr for
  * FontPrimary, haxrcorp4089_tr for FontSecondary. Their tables are extracted
@@ -94,20 +97,17 @@ static void set_font(const uint8_t* font) {
     u8g2_SetFont(&fb, font);
 }
 
-/* The pause screen's button row, laid out the way main.c's
- * celebrity_draw_legend() does it: first entry on the left margin, last on the
- * right, anything between spread evenly. */
-static void draw_buttons(void) {
-    static const struct {
-        const char* icon;
-        const char* label;
-    } items[] = {
-        {"select", "Resume"},
-        {"ButtonUp_7x4", "Who?"},
-        {"back_button", "Stop"},
-    };
-    const size_t count = sizeof(items) / sizeof(items[0]);
+/* A legend, laid out the way main.c's celebrity_draw_legend() does it: first
+ * entry on the left margin, last against the right, anything between spread
+ * evenly. The entries belong to the screen, so each screen says its own. */
+typedef struct {
+    const char* icon;
+    const char* label;
+} LegendSpec;
+
+static void draw_legend(const LegendSpec* items, size_t count) {
     const int16_t left = 2, right = 124;
+    if(count == 0 || count > 4) return;
 
     set_font(u8g2_font_haxrcorp4089_tr);
 
@@ -131,6 +131,12 @@ static void draw_buttons(void) {
         consumed += width[i];
     }
 }
+
+static const LegendSpec pause_legend[] = {
+    {"select", "Resume"},
+    {"ButtonUp_7x4", "Who?"},
+    {"back_button", "Stop"},
+};
 
 /* main.c: case StateGamePaused — title, one line naming the turn, round and
  * clock, then every team's score. */
@@ -163,14 +169,98 @@ static void draw_pause(unsigned teams, const int* score, unsigned remaining, uns
     draw_str_aligned(XCENTER, 26, AlignCenter, AlignTop, text_str);
 }
 
+/* main.c: celebrity_draw_text_page — the wrapped page behind How to play,
+ * About and the pause cheat, at the same baselines and the same wrap width.
+ *
+ * take_line() mirrors celebrity_take_line() from main.c, measuring with u8g2
+ * rather than the canvas. It is copied rather than shared because the app's
+ * version takes a Canvas; if the wrapping changes there, change it here too. */
+static const char* take_line(const char* p, char* out, size_t out_size, int32_t max_width) {
+    size_t n = 0;
+    out[0] = '\0';
+
+    while(*p == ' ') p++;
+
+    while(*p && *p != '\n') {
+        while(*p == ' ') p++;
+        if(!*p || *p == '\n') break;
+
+        const char* word = p;
+        while(*p && *p != ' ' && *p != '\n') p++;
+        size_t wlen = (size_t)(p - word);
+        size_t sep = n ? 1 : 0;
+
+        if(n + sep + wlen < out_size) {
+            if(sep) out[n] = ' ';
+            memcpy(out + n + sep, word, wlen);
+            out[n + sep + wlen] = '\0';
+            if((int32_t)u8g2_GetUTF8Width(&fb, out) <= max_width) {
+                n += sep + wlen;
+                continue;
+            }
+            out[n] = '\0';
+        }
+
+        if(n == 0) {
+            size_t take = 0;
+            while(take < wlen && take + 1 < out_size) {
+                out[take] = word[take];
+                out[take + 1] = '\0';
+                if((int32_t)u8g2_GetUTF8Width(&fb, out) > max_width) {
+                    out[take] = '\0';
+                    break;
+                }
+                take++;
+            }
+            if(take == 0) {
+                out[0] = word[0];
+                out[1] = '\0';
+                take = 1;
+            }
+            n = take;
+            p = word + take;
+        } else {
+            p = word;
+        }
+        break;
+    }
+
+    if(*p == '\n') p++;
+    return p;
+}
+
+static void draw_text(unsigned teams, const int* score, unsigned remaining, unsigned round) {
+    (void)teams, (void)score, (void)remaining, (void)round;
+
+    set_font(u8g2_font_haxrcorp4089_tr);
+
+    char line[128];
+    const char* p = PREVIEW_HOWTOPLAY;
+    int32_t y = 10; /* PAGE_FIRST_BASELINE */
+    while(*p && y <= 43) { /* PAGE_LAST_BASELINE */
+        p = take_line(p, line, sizeof(line), 124);
+        u8g2_DrawUTF8(&fb, 2, y, line);
+        y += 11; /* PAGE_LINE_STEP */
+    }
+}
+
+static const LegendSpec text_legend[] = {
+    {"updown", "Scroll"},
+    {"back_button", "Back"},
+};
+
 typedef struct {
     const char* name;
     const char* blurb;
     void (*draw)(unsigned teams, const int* score, unsigned remaining, unsigned round);
+    const LegendSpec* legend;
+    size_t legend_count;
+    bool by_teams; /* drawn once per team count, or once at all */
 } Screen;
 
 static const Screen screens[] = {
-    {"pause", "the pause screen, for 1 to 4 teams", draw_pause},
+    {"pause", "the pause screen, for 1 to 4 teams", draw_pause, pause_legend, COUNT_OF(pause_legend), true},
+    {"text", "a wrapped page, holding How to play", draw_text, text_legend, COUNT_OF(text_legend), false},
 };
 
 static const Screen* find_screen(const char* name) {
@@ -259,7 +349,11 @@ int main(int argc, char** argv) {
             out_path = argv[++i];
         } else if(!strcmp(argv[i], "--list")) {
             for(size_t s = 0; s < sizeof(screens) / sizeof(screens[0]); s++)
-                printf("%-10s %s\n", screens[s].name, screens[s].blurb);
+                printf(
+                    "%-10s %-52s [%s]\n",
+                    screens[s].name,
+                    screens[s].blurb,
+                    screens[s].by_teams ? "teams" : "single");
             return 0;
         } else if(argv[i][0] != '-') {
             screen_name = argv[i];
@@ -295,7 +389,7 @@ int main(int argc, char** argv) {
      * a wrong index. */
     int score[4] = {5, 3, 2, 1};
     screen->draw(teams, score, remaining, round);
-    draw_buttons();
+    draw_legend(screen->legend, screen->legend_count);
 
     printf("%s, %u team%s, round %u, %us left\n", screen->name, teams, teams == 1 ? "" : "s", round, remaining);
     int bad = report(buf);

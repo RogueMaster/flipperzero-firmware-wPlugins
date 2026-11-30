@@ -153,6 +153,33 @@ def generate_icons():
     return header
 
 
+def generate_strings():
+    """Pull the UI text the app would load, so the previewed page wraps the real
+    words rather than a placeholder written twice."""
+    src = (REPO / "assets" / "strings.txt").read_text(encoding="utf-8")
+    found = {}
+    for line in src.splitlines():
+        if line.startswith("#") or ":" not in line:
+            continue
+        key, value = line.split(":", 1)
+        # The app skips the colon plus one byte, so the value starts after a space.
+        found[key.strip()] = value[1:] if value.startswith(" ") else value
+
+    def c_string(text):
+        return text.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")
+
+    out = ["/* Generated from assets/strings.txt by preview.py — do not edit. */",
+           "#pragma once", ""]
+    for key in ("HowToPlay", "About"):
+        value = found.get(key, "")
+        # The app expands "\\n" into real line breaks when it loads the text.
+        value = value.replace("\\n", "\n")
+        out.append('static const char PREVIEW_%s[] = "%s";' % (key.upper(), c_string(value)))
+    header = BUILD / "strings_generated.h"
+    header.write_text("\n".join(out) + "\n")
+    return header
+
+
 def compile_renderer(firmware, fonts_c, icons_h):
     u8g2_dir = firmware / "lib" / "u8g2"
     sources = [HERE / "render.c", HERE / "u8g2_host.c", fonts_c]
@@ -182,8 +209,14 @@ def compile_renderer(firmware, fonts_c, icons_h):
 
 
 def screen_list(binary):
+    """Names, and whether each is drawn once per team count or once at all."""
     out = subprocess.run([str(binary), "--list"], capture_output=True, text=True, check=True)
-    return [line.split()[0] for line in out.stdout.splitlines() if line.strip()]
+    screens = []
+    for line in out.stdout.splitlines():
+        match = re.match(r"^(\S+).*\[(teams|single)\]\s*$", line)
+        if match:
+            screens.append((match.group(1), match.group(2) == "teams"))
+    return screens
 
 
 def render(binary, screen, teams, remaining, dest, round_number):
@@ -269,6 +302,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     fonts_c = extract_fonts(firmware)
     icons_h = generate_icons()
+    strings_h = generate_strings()
     binary = compile_renderer(firmware, fonts_c, icons_h)
 
     if args.list:
@@ -278,14 +312,22 @@ def main():
         return 0
 
     known = screen_list(binary)
-    wanted = args.screen or known
+    modes = dict(known)
+    wanted = args.screen or [name for name, _ in known]
     for name in wanted:
-        if name not in known:
+        if name not in modes:
             sys.exit("preview: no screen called '%s' (try --list)" % name)
-    team_counts = [args.teams] if args.teams else [1, 2, 3, 4]
 
     overlap = False
     for screen in wanted:
+        by_teams = modes[screen]
+        if not by_teams:
+            team_counts = [1]
+        elif args.teams:
+            team_counts = [args.teams]
+        else:
+            team_counts = [1, 2, 3, 4]
+
         panels = []
         for teams in team_counts:
             raw = BUILD / ("%s-%uteams.raw" % (screen, teams))
@@ -293,15 +335,19 @@ def main():
             overlap = overlap or code == 1
             print(report)
             image = to_image(raw, args.scale)
-            single = OUT / ("%s-%uteams.png" % (screen, teams))
-            image.save(single)
-            panels.append(("%d team%s" % (teams, "" if teams == 1 else "s"), image))
+            if by_teams:
+                # One file per variant; a screen drawn once needs only the sheet,
+                # which would otherwise be written over by its own panel.
+                image.save(OUT / ("%s-%uteams.png" % (screen, teams)))
+            panels.append(
+                ("%d team%s" % (teams, "" if teams == 1 else "s") if by_teams else screen, image))
             print()
         sheet = OUT / ("%s.png" % screen)
         contact_sheet(panels, args.scale, sheet)
         print("wrote %s" % sheet.relative_to(REPO))
-        for teams in team_counts:
-            print("wrote %s" % (OUT / ("%s-%uteams.png" % (screen, teams))).relative_to(REPO))
+        if by_teams:
+            for teams in team_counts:
+                print("wrote %s" % (OUT / ("%s-%uteams.png" % (screen, teams))).relative_to(REPO))
 
     return 1 if overlap else 0
 

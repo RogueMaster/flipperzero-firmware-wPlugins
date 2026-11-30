@@ -131,18 +131,24 @@ see in the source. `tools/preview/` draws a screen on the computer, at the app's
 own coordinates, and writes a PNG of it:
 
 ```
-python3 tools/preview/preview.py                    # every screen, 1 to 4 teams
+python3 tools/preview/preview.py                    # every screen
 python3 tools/preview/preview.py --screen pause --teams 4
+python3 tools/preview/preview.py --list             # what can be drawn
 ```
+
+The pause screen is drawn once per team count, since it lays out the scores from
+them. The text page — How to play, About and the pause cheat share it — is drawn
+once, wrapping the real `HowToPlay` text out of `assets/strings.txt`, so the
+preview shows the words that will ship.
 
 It builds against the firmware checkout's own u8g2 and the exact font tables the
 canvas loads, so the picture is the picture — and along with each PNG it prints
 where the ink landed and how much room is left before the buttons:
 
 ```
-pause, 4 teams, 45s left
-    y= 2..9   x from  46
-    y=12..18  x from  44
+pause, 4 teams, round 2, 45s left
+    y= 2..9    x from  46
+    y=14..21   x from   2
     ...
   lowest text row: y=51, 2 px clear of the button row at y=54
 ```
