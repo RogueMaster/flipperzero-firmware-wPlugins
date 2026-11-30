@@ -18,9 +18,14 @@ void fliplock_password_name_entry_result_callback(void* context) {
 
 void fliplock_password_name_entry_on_enter(void* context) {
     App* app = context;
-    bool clear_text = true;
-    app->new_password_label_buffer = malloc(FLIPLOCK_ENTRY_NAME_MAX_SIZE);
-    app->new_password_label_buffer[0] = '\0';
+    bool clear_text = false;
+
+    if(!app->new_password_label_buffer) {
+        app->new_password_label_buffer =
+            malloc(FLIPLOCK_ENTRY_NAME_MAX_SIZE);
+        app->new_password_label_buffer[0] = '\0';
+    }
+
     FURI_LOG_D(
         FLIPLOCK_PASSWORD_NAME_ENTRY_FLAG,
         "Length of password label buffer: %i",
@@ -31,7 +36,7 @@ void fliplock_password_name_entry_on_enter(void* context) {
     text_input_set_result_callback(
         app->text_input,
         fliplock_password_name_entry_result_callback,
-        context,
+        app,
         app->new_password_label_buffer,
         FLIPLOCK_ENTRY_NAME_MAX_SIZE,
         clear_text);

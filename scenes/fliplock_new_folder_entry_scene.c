@@ -44,7 +44,7 @@ void fliplock_new_folder_entry_on_enter(void* context) {
     text_input_set_result_callback(
         app->text_input,
         fliplock_new_folder_entry_name_submit_callback,
-        context,
+        app,
         app->new_folder_label_buffer,
         FLIPLOCK_FOLDER_NAME_MAX_SIZE,
         clear_text);

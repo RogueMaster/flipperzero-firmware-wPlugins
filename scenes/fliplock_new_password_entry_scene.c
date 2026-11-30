@@ -92,6 +92,8 @@ void fliplock_password_entry_on_enter(void* context) {
     FuriString* usernameItemLabel = furi_string_alloc_set("Username");
     FuriString* passwordItemLabel = furi_string_alloc_set("Password");
 
+    app->in_edit_mode = false;
+
     if(app->new_password_label_buffer) {
         furi_string_cat(nameItemLabel, "            *****");
     }
@@ -109,25 +111,25 @@ void fliplock_password_entry_on_enter(void* context) {
         furi_string_get_cstr(nameItemLabel),
         0U,
         fliplock_new_password_entry_item_callback,
-        context);
+        app);
     submenu_add_item(
         app->submenu,
         furi_string_get_cstr(usernameItemLabel),
         1U,
         fliplock_new_password_entry_item_callback,
-        context);
+        app);
     submenu_add_item(
         app->submenu,
         furi_string_get_cstr(passwordItemLabel),
         2U,
         fliplock_new_password_entry_item_callback,
-        context);
+        app);
     submenu_add_item(
         app->submenu,
         "Create",
         3U,
         fliplock_new_password_entry_item_callback,
-        context);
+        app);
 
     view_dispatcher_switch_to_view(
         app->view_dispatcher, FlipLockModules_Submenu);

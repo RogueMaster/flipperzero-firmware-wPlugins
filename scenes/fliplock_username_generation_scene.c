@@ -33,13 +33,13 @@ void fliplock_username_generation_on_enter(void* context) {
         furi_string_get_cstr(manualString),
         FlipLockUsernameGenerationItemEnterManually,
         fliplock_username_generation_item_callback,
-        context);
+        app);
     submenu_add_item(
         app->submenu,
         furi_string_get_cstr(generateString),
         FlipLockUsernameGenerationItemGenerate,
         fliplock_username_generation_item_callback,
-        context);
+        app);
 
     view_dispatcher_switch_to_view(
         app->view_dispatcher, FlipLockModules_Submenu);

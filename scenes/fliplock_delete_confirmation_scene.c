@@ -47,7 +47,7 @@ void fliplock_delete_confirmation_on_enter(void* context) {
     dialog_ex_set_right_button_text(app->dialog, "Delete");
     dialog_ex_set_result_callback(
         app->dialog, fliplock_confirm_delete_scene_callback);
-    dialog_ex_set_context(app->dialog, context);
+    dialog_ex_set_context(app->dialog, app);
 
     view_dispatcher_switch_to_view(
         app->view_dispatcher, FlipLockModules_Dialog);

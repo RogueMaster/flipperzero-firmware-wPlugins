@@ -19,16 +19,21 @@ void fliplock_enter_username_callback(void* context) {
 
 void fliplock_enter_username_on_enter(void* context) {
     App* app = context;
-    app->new_password_username_buffer = malloc(FLIPLOCK_USERNAME_MAX_SIZE);
-    app->new_password_username_buffer[0] = '\0';
-    bool clear_text = true;
+
+    if(!app->new_password_username_buffer) {
+        app->new_password_username_buffer =
+            malloc(FLIPLOCK_USERNAME_MAX_SIZE);
+        app->new_password_username_buffer[0] = '\0';
+    }
+
+    bool clear_text = false;
 
     text_input_reset(app->text_input);
     text_input_set_header_text(app->text_input, "Enter Username");
     text_input_set_result_callback(
         app->text_input,
         fliplock_enter_username_callback,
-        context,
+        app,
         app->new_password_username_buffer,
         FLIPLOCK_USERNAME_MAX_SIZE,
         clear_text);

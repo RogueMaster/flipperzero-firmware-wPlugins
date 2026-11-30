@@ -84,6 +84,7 @@ typedef struct App {
     char* new_folder_label_buffer;
     char* folder_delete_label_buffer;
     bool action_menu_just_closed;
+    bool in_edit_mode;
 } App;
 
 #ifdef __cplusplus
