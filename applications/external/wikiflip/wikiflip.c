@@ -2,12 +2,20 @@
 
 #include <furi.h>
 #include <gui/gui.h>
+#include <gui/elements.h>
+#include <gui/view.h>
 #include <gui/modules/submenu.h>
+#include <gui/modules/text_input.h>
 #include <gui/modules/widget.h>
 #include <gui/view_dispatcher.h>
 #include <stdlib.h>
+#include <string.h>
 
 #define WIKIFLIP_SETTINGS_ITEM_INDEX 0xFFFFFFFFUL
+#define WIKIFLIP_SEARCH_ITEM_INDEX   0xFFFFFFFEUL
+#define WIKIFLIP_INFO_ITEM_INDEX     0xFFFFFFFDUL
+#define WIKIFLIP_SEARCH_MAX          48
+#define WIKIFLIP_SEARCH_QUERY_MAX    24
 
 typedef enum {
     WikiFlipLanguageEnglish = 0,
@@ -17,9 +25,12 @@ typedef enum {
 struct WikiFlipApp {
     Gui* gui;
     ViewDispatcher* view_dispatcher;
+    View* splash_view;
     Submenu* categories_menu;
     Submenu* terms_menu;
     Submenu* settings_menu;
+    Submenu* search_menu;
+    TextInput* search_input;
     Widget* definition_widget;
     FuriString* definition_buffer;
     const WikiFlipCategory* active_categories;
@@ -29,6 +40,10 @@ struct WikiFlipApp {
     uint32_t current_term_index;
     WikiFlipLanguage language;
     WikiFlipView current_view;
+    bool from_search;
+    char search_query[WIKIFLIP_SEARCH_QUERY_MAX];
+    const WikiFlipTerm* search_hits[WIKIFLIP_SEARCH_MAX];
+    size_t search_hit_count;
 };
 
 static const WikiFlipTerm wikiflip_protocols_terms_en[] = {
@@ -692,6 +707,122 @@ static const WikiFlipTerm wikiflip_iso_terms_en[] = {
     },
 };
 
+static const WikiFlipTerm wikiflip_cloud_terms_en[] = {
+    {
+        .title = "IAM Least Privilege",
+        .definition =
+            "Identity and Access Management should grant only the permissions a role needs. Over-broad "
+            "policies, wildcards, and unused roles are the most common cloud exposure.\n\n"
+            "Audit focus: wildcard actions, privilege escalation paths, unused keys, MFA on privileged users, and role trust policies.",
+    },
+    {
+        .title = "S3 Bucket Exposure",
+        .definition =
+            "Object storage left public or world-writable leaks or accepts data. Misconfigured ACLs and "
+            "bucket policies are a classic breach vector.\n\n"
+            "Audit focus: public access block, bucket policy, ACLs, encryption at rest, versioning, and access logging.",
+    },
+    {
+        .title = "CSPM",
+        .definition =
+            "Cloud Security Posture Management continuously checks cloud accounts against secure baselines "
+            "and compliance frameworks.\n\n"
+            "Audit focus: drift detection, exposed services, public resources, IAM risk, and remediation workflow.",
+    },
+    {
+        .title = "Kubernetes RBAC",
+        .definition =
+            "Kubernetes Role-Based Access Control binds subjects to verbs on resources. Weak roles let a pod "
+            "or user pivot across the cluster.\n\n"
+            "Audit focus: cluster-admin bindings, service account tokens, namespaces, PodSecurity, and secrets access.",
+    },
+    {
+        .title = "Container Escape",
+        .definition =
+            "A workload breaking out of its container to the host, often via privileged containers, mounted "
+            "sockets, or kernel flaws.\n\n"
+            "Audit focus: privileged flag, hostPath mounts, docker.sock exposure, capabilities, and seccomp/AppArmor.",
+    },
+    {
+        .title = "IMDS / SSRF",
+        .definition =
+            "The cloud Instance Metadata Service returns instance credentials. SSRF against IMDSv1 can steal "
+            "those credentials from a vulnerable app.\n\n"
+            "Audit focus: IMDSv2 enforced, hop limit, egress filtering, and SSRF protections in web apps.",
+    },
+    {
+        .title = "Secrets Management",
+        .definition =
+            "Credentials, API keys, and tokens must live in a vault, not in code, images, or environment "
+            "variables committed to a repo.\n\n"
+            "Audit focus: hardcoded secrets, rotation, vault access policy, and scanning in CI/CD.",
+    },
+    {
+        .title = "CloudTrail / Logging",
+        .definition =
+            "Control-plane audit logs record who did what. Without them, incident response in the cloud is "
+            "blind.\n\n"
+            "Audit focus: trail coverage, log integrity, multi-region, retention, and alerting on sensitive actions.",
+    },
+};
+
+static const WikiFlipTerm wikiflip_wireless_terms_en[] = {
+    {
+        .title = "WPA2 / WPA3",
+        .definition =
+            "Wi-Fi security protocols. WPA2-PSK is vulnerable to offline handshake cracking with weak "
+            "passphrases; WPA3 adds SAE and forward secrecy.\n\n"
+            "Audit focus: passphrase strength, WPA3/transition mode, PMF, enterprise 802.1X, and guest isolation.",
+    },
+    {
+        .title = "Evil Twin",
+        .definition =
+            "A rogue access point impersonating a legitimate SSID to capture credentials or relay traffic.\n\n"
+            "Audit focus: rogue AP detection, 802.1X server-cert validation, client config, and WIPS coverage.",
+    },
+    {
+        .title = "Deauth Attack",
+        .definition =
+            "Spoofed 802.11 deauthentication frames disconnect clients, enabling handshake capture or denial "
+            "of service on unprotected networks.\n\n"
+            "Audit focus: Protected Management Frames (802.11w), WIPS, and monitoring for deauth floods.",
+    },
+    {
+        .title = "Bluetooth / BLE",
+        .definition =
+            "Short-range radio with pairing, bonding, and GATT services. Weak pairing and static keys expose "
+            "sniffing, spoofing, and tracking.\n\n"
+            "Audit focus: pairing method, LE Secure Connections, MAC randomization, and exposed GATT characteristics.",
+    },
+    {
+        .title = "NFC 13.56 MHz",
+        .definition =
+            "High-frequency contactless for access cards, payment, and tags. MIFARE Classic and static UIDs "
+            "are clonable; secure elements are not.\n\n"
+            "Audit focus: card technology, default keys, UID-only checks, replay, and relay resistance.",
+    },
+    {
+        .title = "RFID 125 kHz",
+        .definition =
+            "Low-frequency badges (EM4100, HID Prox) with no encryption. The identifier is read and cloned "
+            "trivially at short range.\n\n"
+            "Audit focus: credential technology, cloning exposure, migration to 13.56 MHz, and reader placement.",
+    },
+    {
+        .title = "Sub-GHz Rolling Code",
+        .definition =
+            "Remotes using KeeLoq or rolling codes resist simple replay by changing the code each press, "
+            "unlike fixed-code remotes.\n\n"
+            "Audit focus: fixed vs rolling code, capture-and-replay exposure, and RollJam-style susceptibility.",
+    },
+    {
+        .title = "GPS Spoofing",
+        .definition =
+            "Transmitting counterfeit satellite signals to feed false position or time to a receiver.\n\n"
+            "Audit focus: signal authentication, anti-spoofing receivers, multi-constellation checks, and sanity bounds.",
+    },
+};
+
 static const WikiFlipCategory wikiflip_categories_en[] = {
     {
         .name = "Protocols",
@@ -737,6 +868,16 @@ static const WikiFlipCategory wikiflip_categories_en[] = {
         .name = "ISO",
         .terms = wikiflip_iso_terms_en,
         .term_count = WIKIFLIP_ARRAY_SIZE(wikiflip_iso_terms_en),
+    },
+    {
+        .name = "Cloud",
+        .terms = wikiflip_cloud_terms_en,
+        .term_count = WIKIFLIP_ARRAY_SIZE(wikiflip_cloud_terms_en),
+    },
+    {
+        .name = "Wireless / RF",
+        .terms = wikiflip_wireless_terms_en,
+        .term_count = WIKIFLIP_ARRAY_SIZE(wikiflip_wireless_terms_en),
     },
 };
 
@@ -1534,6 +1675,123 @@ static const WikiFlipTerm wikiflip_iso_terms_es[] = {
     },
 };
 
+static const WikiFlipTerm wikiflip_cloud_terms_es[] = {
+    {
+        .title = "IAM Minimo Privilegio",
+        .definition =
+            "La gestion de identidad y acceso debe otorgar solo los permisos que un rol necesita. Las "
+            "politicas demasiado amplias, los comodines y los roles sin uso son la exposicion mas comun en nube.\n\n"
+            "Enfoque de auditoria: acciones con comodin, rutas de escalada, llaves sin uso, MFA en usuarios privilegiados y politicas de confianza.",
+    },
+    {
+        .title = "Exposicion de Bucket S3",
+        .definition =
+            "El almacenamiento de objetos dejado publico o de escritura abierta filtra o acepta datos. Las ACL "
+            "y politicas mal configuradas son un vector clasico de brecha.\n\n"
+            "Enfoque de auditoria: bloqueo de acceso publico, politica del bucket, ACL, cifrado en reposo, versionado y registro de acceso.",
+    },
+    {
+        .title = "CSPM",
+        .definition =
+            "La Gestion de Postura de Seguridad en Nube evalua de forma continua las cuentas contra lineas base "
+            "seguras y marcos de cumplimiento.\n\n"
+            "Enfoque de auditoria: deteccion de desviacion, servicios expuestos, recursos publicos, riesgo IAM y flujo de remediacion.",
+    },
+    {
+        .title = "Kubernetes RBAC",
+        .definition =
+            "El control de acceso por roles de Kubernetes asocia sujetos con verbos sobre recursos. Un rol debil "
+            "permite a un pod o usuario pivotar por el cluster.\n\n"
+            "Enfoque de auditoria: bindings cluster-admin, tokens de service account, namespaces, PodSecurity y acceso a secretos.",
+    },
+    {
+        .title = "Escape de Contenedor",
+        .definition =
+            "Una carga que rompe su contenedor hacia el host, por contenedores privilegiados, sockets montados "
+            "o fallos del kernel.\n\n"
+            "Enfoque de auditoria: flag privileged, montajes hostPath, exposicion de docker.sock, capabilities y seccomp/AppArmor.",
+    },
+    {
+        .title = "IMDS / SSRF",
+        .definition =
+            "El servicio de metadatos de instancia entrega credenciales. Un SSRF contra IMDSv1 puede robar esas "
+            "credenciales desde una app vulnerable.\n\n"
+            "Enfoque de auditoria: IMDSv2 forzado, limite de saltos, filtrado de salida y proteccion SSRF en apps web.",
+    },
+    {
+        .title = "Gestion de Secretos",
+        .definition =
+            "Credenciales, llaves API y tokens deben vivir en una boveda, no en codigo, imagenes ni variables de "
+            "entorno subidas a un repositorio.\n\n"
+            "Enfoque de auditoria: secretos embebidos, rotacion, politica de acceso a la boveda y escaneo en CI/CD.",
+    },
+    {
+        .title = "CloudTrail / Registro",
+        .definition =
+            "Los registros de auditoria del plano de control guardan quien hizo que. Sin ellos, la respuesta a "
+            "incidentes en nube es ciega.\n\n"
+            "Enfoque de auditoria: cobertura del trail, integridad del log, multi-region, retencion y alertas en acciones sensibles.",
+    },
+};
+
+static const WikiFlipTerm wikiflip_wireless_terms_es[] = {
+    {
+        .title = "WPA2 / WPA3",
+        .definition =
+            "Protocolos de seguridad Wi-Fi. WPA2-PSK es vulnerable a cracking offline del handshake con claves "
+            "debiles; WPA3 agrega SAE y secreto hacia adelante.\n\n"
+            "Enfoque de auditoria: fortaleza de la clave, modo WPA3/transicion, PMF, 802.1X empresarial y aislamiento de invitados.",
+    },
+    {
+        .title = "Gemelo Malvado",
+        .definition =
+            "Un punto de acceso falso que suplanta un SSID legitimo para capturar credenciales o retransmitir "
+            "trafico.\n\n"
+            "Enfoque de auditoria: deteccion de AP falso, validacion de certificado 802.1X, config del cliente y cobertura WIPS.",
+    },
+    {
+        .title = "Ataque Deauth",
+        .definition =
+            "Tramas de desautenticacion 802.11 falsificadas que desconectan clientes, para capturar el handshake "
+            "o negar servicio en redes sin proteccion.\n\n"
+            "Enfoque de auditoria: Protected Management Frames (802.11w), WIPS y monitoreo de inundaciones de deauth.",
+    },
+    {
+        .title = "Bluetooth / BLE",
+        .definition =
+            "Radio de corto alcance con emparejamiento, bonding y servicios GATT. El emparejamiento debil y las "
+            "llaves estaticas exponen sniffing, suplantacion y rastreo.\n\n"
+            "Enfoque de auditoria: metodo de emparejamiento, LE Secure Connections, aleatorizacion de MAC y caracteristicas GATT expuestas.",
+    },
+    {
+        .title = "NFC 13.56 MHz",
+        .definition =
+            "Contactless de alta frecuencia para tarjetas de acceso, pago y etiquetas. MIFARE Classic y los UID "
+            "estaticos son clonables; los elementos seguros no.\n\n"
+            "Enfoque de auditoria: tecnologia de tarjeta, claves por defecto, validacion solo por UID, replay y resistencia a relay.",
+    },
+    {
+        .title = "RFID 125 kHz",
+        .definition =
+            "Credenciales de baja frecuencia (EM4100, HID Prox) sin cifrado. El identificador se lee y clona de "
+            "forma trivial a corto alcance.\n\n"
+            "Enfoque de auditoria: tecnologia de la credencial, exposicion a clonado, migracion a 13.56 MHz y ubicacion del lector.",
+    },
+    {
+        .title = "Codigo Rodante Sub-GHz",
+        .definition =
+            "Los controles con KeeLoq o codigo rodante resisten el replay simple al cambiar el codigo en cada "
+            "pulsacion, a diferencia de los de codigo fijo.\n\n"
+            "Enfoque de auditoria: codigo fijo vs rodante, exposicion a captura y replay, y susceptibilidad tipo RollJam.",
+    },
+    {
+        .title = "Spoofing de GPS",
+        .definition =
+            "Transmitir senales satelitales falsas para alimentar posicion u hora falsa a un receptor.\n\n"
+            "Enfoque de auditoria: autenticacion de senal, receptores anti-spoofing, verificacion multi-constelacion y limites de cordura.",
+    },
+};
+
 static const WikiFlipCategory wikiflip_categories_es[] = {
     {
         .name = "Protocolos",
@@ -1580,12 +1838,24 @@ static const WikiFlipCategory wikiflip_categories_es[] = {
         .terms = wikiflip_iso_terms_es,
         .term_count = WIKIFLIP_ARRAY_SIZE(wikiflip_iso_terms_es),
     },
+    {
+        .name = "Cloud",
+        .terms = wikiflip_cloud_terms_es,
+        .term_count = WIKIFLIP_ARRAY_SIZE(wikiflip_cloud_terms_es),
+    },
+    {
+        .name = "Wireless / RF",
+        .terms = wikiflip_wireless_terms_es,
+        .term_count = WIKIFLIP_ARRAY_SIZE(wikiflip_wireless_terms_es),
+    },
 };
 
 static void wikiflip_term_selected_callback(void* context, uint32_t index);
 
 static void wikiflip_select_language(WikiFlipApp* app, WikiFlipLanguage language);
 static void wikiflip_category_selected_callback(void* context, uint32_t index);
+static void wikiflip_search_result_callback(void* context, uint32_t index);
+static void wikiflip_search_input_done(void* context);
 
 static const WikiFlipCategory* wikiflip_get_categories(WikiFlipLanguage language, size_t* count) {
     if(language == WikiFlipLanguageSpanish) {
@@ -1599,6 +1869,18 @@ static const WikiFlipCategory* wikiflip_get_categories(WikiFlipLanguage language
 
 static const char* wikiflip_settings_menu_label(WikiFlipLanguage language) {
     return (language == WikiFlipLanguageSpanish) ? "Configuracion" : "Settings";
+}
+
+static const char* wikiflip_search_menu_label(WikiFlipLanguage language) {
+    return (language == WikiFlipLanguageSpanish) ? "Buscar" : "Search";
+}
+
+static const char* wikiflip_search_header(WikiFlipLanguage language) {
+    return (language == WikiFlipLanguageSpanish) ? "Buscar termino" : "Search term";
+}
+
+static const char* wikiflip_search_empty(WikiFlipLanguage language) {
+    return (language == WikiFlipLanguageSpanish) ? "Sin resultados" : "No results";
 }
 
 static const char* wikiflip_settings_header(WikiFlipLanguage language) {
@@ -1650,10 +1932,13 @@ static void wikiflip_settings_selected_callback(void* context, uint32_t index) {
     WikiFlipApp* app = context;
     furi_assert(app);
 
-    if(index == WikiFlipLanguageSpanish) {
+    if(index == WikiFlipLanguageEnglish) {
+        wikiflip_select_language(app, WikiFlipLanguageEnglish);
+    } else if(index == WikiFlipLanguageSpanish) {
         wikiflip_select_language(app, WikiFlipLanguageSpanish);
     } else {
-        wikiflip_select_language(app, WikiFlipLanguageEnglish);
+        /* Informational rows (author, made in, version): not selectable. */
+        return;
     }
 
     wikiflip_switch_to_view(app, WikiFlipViewSettings);
@@ -1674,6 +1959,24 @@ static void wikiflip_settings_menu_rebuild(WikiFlipApp* app) {
         WikiFlipLanguageSpanish,
         wikiflip_settings_selected_callback,
         app);
+    submenu_add_item(
+        app->settings_menu,
+        "Autor: Roger F5",
+        WIKIFLIP_INFO_ITEM_INDEX,
+        wikiflip_settings_selected_callback,
+        app);
+    submenu_add_item(
+        app->settings_menu,
+        "Made in: GT",
+        WIKIFLIP_INFO_ITEM_INDEX,
+        wikiflip_settings_selected_callback,
+        app);
+    submenu_add_item(
+        app->settings_menu,
+        "Version " WIKIFLIP_APP_VERSION,
+        WIKIFLIP_INFO_ITEM_INDEX,
+        wikiflip_settings_selected_callback,
+        app);
     submenu_set_selected_item(app->settings_menu, app->language);
 }
 
@@ -1692,6 +1995,13 @@ static void wikiflip_categories_menu_build(WikiFlipApp* app) {
 
     submenu_add_item(
         app->categories_menu,
+        wikiflip_search_menu_label(app->language),
+        WIKIFLIP_SEARCH_ITEM_INDEX,
+        wikiflip_category_selected_callback,
+        app);
+
+    submenu_add_item(
+        app->categories_menu,
         wikiflip_settings_menu_label(app->language),
         WIKIFLIP_SETTINGS_ITEM_INDEX,
         wikiflip_category_selected_callback,
@@ -1706,7 +2016,7 @@ static void wikiflip_select_language(WikiFlipApp* app, WikiFlipLanguage language
     app->current_category = &app->active_categories[0];
 
     wikiflip_categories_menu_build(app);
-    submenu_set_selected_item(app->categories_menu, app->active_category_count);
+    submenu_set_selected_item(app->categories_menu, app->active_category_count + 1);
     wikiflip_terms_menu_rebuild(app);
     wikiflip_settings_menu_rebuild(app);
 }
@@ -1721,6 +2031,7 @@ static void wikiflip_term_selected_callback(void* context, uint32_t index) {
     }
 
     app->current_term_index = index;
+    app->from_search = false;
     wikiflip_show_definition(app, &app->current_category->terms[index]);
     wikiflip_switch_to_view(app, WikiFlipViewDefinition);
 }
@@ -1732,6 +2043,21 @@ static void wikiflip_category_selected_callback(void* context, uint32_t index) {
     if(index == WIKIFLIP_SETTINGS_ITEM_INDEX) {
         wikiflip_settings_menu_rebuild(app);
         wikiflip_switch_to_view(app, WikiFlipViewSettings);
+        return;
+    }
+
+    if(index == WIKIFLIP_SEARCH_ITEM_INDEX) {
+        app->search_query[0] = '\0';
+        text_input_reset(app->search_input);
+        text_input_set_header_text(app->search_input, wikiflip_search_header(app->language));
+        text_input_set_result_callback(
+            app->search_input,
+            wikiflip_search_input_done,
+            app,
+            app->search_query,
+            sizeof(app->search_query),
+            true);
+        wikiflip_switch_to_view(app, WikiFlipViewSearchInput);
         return;
     }
 
@@ -1749,21 +2075,153 @@ static void wikiflip_category_selected_callback(void* context, uint32_t index) {
     wikiflip_switch_to_view(app, WikiFlipViewTerms);
 }
 
+static char wikiflip_lower(char c) {
+    return (c >= 'A' && c <= 'Z') ? (char)(c - 'A' + 'a') : c;
+}
+
+static bool wikiflip_ci_contains(const char* hay, const char* needle_lower) {
+    if(!needle_lower[0]) return true;
+    for(const char* h = hay; *h; h++) {
+        const char* a = h;
+        const char* b = needle_lower;
+        while(*a && *b && wikiflip_lower(*a) == *b) {
+            a++;
+            b++;
+        }
+        if(!*b) return true;
+    }
+    return false;
+}
+
+static void wikiflip_run_search(WikiFlipApp* app) {
+    char needle[WIKIFLIP_SEARCH_QUERY_MAX];
+    size_t n = 0;
+    for(const char* s = app->search_query; *s && n < sizeof(needle) - 1; s++) {
+        needle[n++] = wikiflip_lower(*s);
+    }
+    needle[n] = '\0';
+
+    app->search_hit_count = 0;
+    submenu_reset(app->search_menu);
+    submenu_set_header(app->search_menu, wikiflip_search_menu_label(app->language));
+
+    for(size_t c = 0;
+        c < app->active_category_count && app->search_hit_count < WIKIFLIP_SEARCH_MAX;
+        c++) {
+        const WikiFlipCategory* category = &app->active_categories[c];
+        for(size_t t = 0; t < category->term_count && app->search_hit_count < WIKIFLIP_SEARCH_MAX;
+            t++) {
+            const WikiFlipTerm* term = &category->terms[t];
+            if(wikiflip_ci_contains(term->title, needle) ||
+               wikiflip_ci_contains(term->definition, needle)) {
+                app->search_hits[app->search_hit_count] = term;
+                submenu_add_item(
+                    app->search_menu,
+                    term->title,
+                    (uint32_t)app->search_hit_count,
+                    wikiflip_search_result_callback,
+                    app);
+                app->search_hit_count++;
+            }
+        }
+    }
+
+    if(app->search_hit_count == 0) {
+        submenu_add_item(
+            app->search_menu,
+            wikiflip_search_empty(app->language),
+            WIKIFLIP_INFO_ITEM_INDEX,
+            wikiflip_search_result_callback,
+            app);
+    } else {
+        submenu_set_selected_item(app->search_menu, 0);
+    }
+}
+
+static void wikiflip_search_input_done(void* context) {
+    WikiFlipApp* app = context;
+    furi_assert(app);
+    wikiflip_run_search(app);
+    wikiflip_switch_to_view(app, WikiFlipViewSearchResults);
+}
+
+static void wikiflip_search_result_callback(void* context, uint32_t index) {
+    WikiFlipApp* app = context;
+    furi_assert(app);
+    if(index >= app->search_hit_count) return; /* "no results" info row */
+
+    app->from_search = true;
+    wikiflip_show_definition(app, app->search_hits[index]);
+    wikiflip_switch_to_view(app, WikiFlipViewDefinition);
+}
+
+static void wikiflip_splash_draw(Canvas* canvas, void* model) {
+    UNUSED(model);
+    canvas_clear(canvas);
+
+    /* Open-book logo with page lines and a bookmark. */
+    canvas_draw_line(canvas, 24, 12, 24, 40);
+    canvas_draw_line(canvas, 24, 12, 10, 15);
+    canvas_draw_line(canvas, 10, 15, 10, 40);
+    canvas_draw_line(canvas, 10, 40, 24, 40);
+    canvas_draw_line(canvas, 24, 12, 38, 15);
+    canvas_draw_line(canvas, 38, 15, 38, 40);
+    canvas_draw_line(canvas, 38, 40, 24, 40);
+    for(int i = 0; i < 3; i++) {
+        canvas_draw_line(canvas, 13, 21 + i * 5, 21, 21 + i * 5);
+        canvas_draw_line(canvas, 27, 21 + i * 5, 35, 21 + i * 5);
+    }
+    canvas_draw_box(canvas, 30, 12, 3, 9);
+
+    canvas_set_font(canvas, FontPrimary);
+    canvas_draw_str(canvas, 46, 24, "WikiFlip");
+    canvas_set_font(canvas, FontSecondary);
+    canvas_draw_str(canvas, 46, 36, "Cybersec dict.");
+
+    canvas_draw_line(canvas, 0, 46, 127, 46);
+    canvas_draw_str(canvas, 2, 58, "Roger F5  -  GT");
+    canvas_draw_str(canvas, 104, 58, "OK >");
+}
+
+static bool wikiflip_splash_input(InputEvent* event, void* context) {
+    WikiFlipApp* app = context;
+    if(event->type != InputTypeShort) return false;
+
+    if(event->key == InputKeyBack) {
+        view_dispatcher_stop(app->view_dispatcher);
+        return true;
+    }
+
+    submenu_set_selected_item(app->categories_menu, 0);
+    wikiflip_switch_to_view(app, WikiFlipViewCategories);
+    return true;
+}
+
 static bool wikiflip_navigation_callback(void* context) {
     WikiFlipApp* app = context;
     furi_assert(app);
 
     switch(app->current_view) {
     case WikiFlipViewDefinition:
-        submenu_set_selected_item(app->terms_menu, app->current_term_index);
-        wikiflip_switch_to_view(app, WikiFlipViewTerms);
+        if(app->from_search) {
+            wikiflip_switch_to_view(app, WikiFlipViewSearchResults);
+        } else {
+            submenu_set_selected_item(app->terms_menu, app->current_term_index);
+            wikiflip_switch_to_view(app, WikiFlipViewTerms);
+        }
         return true;
     case WikiFlipViewTerms:
         submenu_set_selected_item(app->categories_menu, app->current_category_index);
         wikiflip_switch_to_view(app, WikiFlipViewCategories);
         return true;
-    case WikiFlipViewSettings:
+    case WikiFlipViewSearchResults:
+    case WikiFlipViewSearchInput:
+        app->from_search = false;
         submenu_set_selected_item(app->categories_menu, app->active_category_count);
+        wikiflip_switch_to_view(app, WikiFlipViewCategories);
+        return true;
+    case WikiFlipViewSettings:
+        submenu_set_selected_item(app->categories_menu, app->active_category_count + 1);
         wikiflip_switch_to_view(app, WikiFlipViewCategories);
         return true;
     case WikiFlipViewCategories:
@@ -1779,9 +2237,12 @@ static WikiFlipApp* wikiflip_alloc(void) {
 
     app->gui = furi_record_open(RECORD_GUI);
     app->view_dispatcher = view_dispatcher_alloc();
+    app->splash_view = view_alloc();
     app->categories_menu = submenu_alloc();
     app->terms_menu = submenu_alloc();
     app->settings_menu = submenu_alloc();
+    app->search_menu = submenu_alloc();
+    app->search_input = text_input_alloc();
     app->definition_widget = widget_alloc();
     app->definition_buffer = furi_string_alloc();
     app->language = WikiFlipLanguageEnglish;
@@ -1789,12 +2250,20 @@ static WikiFlipApp* wikiflip_alloc(void) {
     app->current_category = &app->active_categories[0];
     app->current_category_index = 0;
     app->current_term_index = 0;
-    app->current_view = WikiFlipViewCategories;
+    app->from_search = false;
+    app->search_query[0] = '\0';
+    app->search_hit_count = 0;
+    app->current_view = WikiFlipViewSplash;
+
+    view_set_context(app->splash_view, app);
+    view_set_draw_callback(app->splash_view, wikiflip_splash_draw);
+    view_set_input_callback(app->splash_view, wikiflip_splash_input);
 
     view_dispatcher_set_event_callback_context(app->view_dispatcher, app);
     view_dispatcher_set_navigation_event_callback(
         app->view_dispatcher, wikiflip_navigation_callback);
 
+    view_dispatcher_add_view(app->view_dispatcher, WikiFlipViewSplash, app->splash_view);
     view_dispatcher_add_view(
         app->view_dispatcher, WikiFlipViewCategories, submenu_get_view(app->categories_menu));
     view_dispatcher_add_view(
@@ -1803,6 +2272,10 @@ static WikiFlipApp* wikiflip_alloc(void) {
         app->view_dispatcher, WikiFlipViewSettings, submenu_get_view(app->settings_menu));
     view_dispatcher_add_view(
         app->view_dispatcher, WikiFlipViewDefinition, widget_get_view(app->definition_widget));
+    view_dispatcher_add_view(
+        app->view_dispatcher, WikiFlipViewSearchInput, text_input_get_view(app->search_input));
+    view_dispatcher_add_view(
+        app->view_dispatcher, WikiFlipViewSearchResults, submenu_get_view(app->search_menu));
 
     wikiflip_categories_menu_build(app);
     wikiflip_terms_menu_rebuild(app);
@@ -1816,15 +2289,21 @@ static WikiFlipApp* wikiflip_alloc(void) {
 static void wikiflip_free(WikiFlipApp* app) {
     furi_assert(app);
 
+    view_dispatcher_remove_view(app->view_dispatcher, WikiFlipViewSearchResults);
+    view_dispatcher_remove_view(app->view_dispatcher, WikiFlipViewSearchInput);
     view_dispatcher_remove_view(app->view_dispatcher, WikiFlipViewDefinition);
     view_dispatcher_remove_view(app->view_dispatcher, WikiFlipViewSettings);
     view_dispatcher_remove_view(app->view_dispatcher, WikiFlipViewTerms);
     view_dispatcher_remove_view(app->view_dispatcher, WikiFlipViewCategories);
+    view_dispatcher_remove_view(app->view_dispatcher, WikiFlipViewSplash);
 
     widget_free(app->definition_widget);
+    text_input_free(app->search_input);
+    submenu_free(app->search_menu);
     submenu_free(app->settings_menu);
     submenu_free(app->terms_menu);
     submenu_free(app->categories_menu);
+    view_free(app->splash_view);
     view_dispatcher_free(app->view_dispatcher);
     furi_string_free(app->definition_buffer);
     furi_record_close(RECORD_GUI);
@@ -1836,7 +2315,7 @@ int32_t wikiflip_app(void* p) {
     UNUSED(p);
 
     WikiFlipApp* app = wikiflip_alloc();
-    wikiflip_switch_to_view(app, WikiFlipViewCategories);
+    wikiflip_switch_to_view(app, WikiFlipViewSplash);
     view_dispatcher_run(app->view_dispatcher);
     wikiflip_free(app);
 

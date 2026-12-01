@@ -1,3 +1,10 @@
+v1.4:
+- Added a startup splash screen with logo and "Roger F5 - GT" branding.
+- Added a cross-category term Search (title and definition, case-insensitive).
+- Added two categories: Cloud and Wireless / RF (16 new terms, English and Spanish).
+- Added Author (Roger F5), Made in (GT) and version rows in Settings.
+- Set fap_author to "Roger F5" and bumped version to 1.4.
+
 v1.3:
 - Added an in-app Settings menu for language selection.
 - Kept English as the default language.
