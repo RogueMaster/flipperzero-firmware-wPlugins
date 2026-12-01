@@ -24,7 +24,7 @@ def _ensure_c_binary_built() -> Path:
             text=True,
         )
         if result.returncode != 0:
-            pytest.skip(f"could not build C side: {result.stderr}")
+            pytest.fail(f"could not build C side: {result.stderr}")
     return binary
 
 
