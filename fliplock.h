@@ -35,6 +35,7 @@ typedef enum {
     FlipLockScene_NewFolderEntry,
     FlipLockScene_PasswordEntry,
     FlipLockScene_PasswordEdit,
+    FlipLocKScene_RenameFolder,
     FlipLockScene_PasswordNameEntry,
     FlipLockScene_EnterUsername,
     FlipLockScene_EnterPassword,
@@ -82,7 +83,7 @@ typedef struct App {
     char* new_password_username_buffer;
     char* new_password_buffer;
     char* new_folder_label_buffer;
-    char* folder_delete_label_buffer;
+    char* old_folder_label_buffer;
     bool action_menu_just_closed;
     bool in_edit_mode;
 } App;

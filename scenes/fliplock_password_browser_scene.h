@@ -11,6 +11,7 @@ typedef enum {
     FlipLockPasswordBrowserEventGoUpFolder,
     FlipLockPasswordBrowserEventCreateFolderRequest,
     FlipLockPasswordBrowserEventCreatePasswordRequest,
+    FlipLockPasswordBrowserEventRenameFolderRequest,
     FlipLockPasswordBrowserEventDeleteFolderRequest,
     FlipLockPasswordBrowserEventEditPasswordRequest,
     FlipLockPasswordBrowserEventInjectPasswordRequest,

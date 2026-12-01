@@ -72,6 +72,7 @@ static const char* fliplock_pswrd_browser_create_action_labels[] = {
 
 static const char* fliplock_pswrd_browser_folder_action_labels[] = {
     "Open",
+    "Rename",
     "Delete",
 };
 
@@ -88,12 +89,18 @@ static uint32_t fliplock_pswrd_browser_create_action_count(void) {
     return COUNT_OF(fliplock_pswrd_browser_create_action_labels);
 }
 
+static uint32_t fliplock_pswrd_browser_folder_action_count(void) {
+    return COUNT_OF(fliplock_pswrd_browser_folder_action_labels);
+}
+
 static uint32_t fliplock_pswrd_browser_action_count(
     const FlipLockPswrdBrowserModel* model) {
     if(fliplock_pswrd_browser_selected_is_password(model)) {
         return fliplock_pswrd_browser_password_action_count();
+    } else if(fliplock_pswrd_browser_selected_is_add(model)) {
+        return fliplock_pswrd_browser_create_action_count();
     }
-    return fliplock_pswrd_browser_create_action_count();
+    return fliplock_pswrd_browser_folder_action_count();
 }
 
 static uint32_t fliplock_pswrd_browser_clamp_action_index_for_model(

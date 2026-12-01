@@ -107,6 +107,11 @@ void fliplock_password_browser_scene_callback(
                     app->scene_manager,
                     FlipLockPasswordBrowserEventEnterFolder);
                 break;
+            case FlipLockPswrdBrowserFolderActionRename:
+                scene_manager_handle_custom_event(
+                    app->scene_manager,
+                    FlipLockPasswordBrowserEventRenameFolderRequest);
+                break;
             case FlipLockPswrdBrowserFolderActionDelete:
                 scene_manager_handle_custom_event(
                     app->scene_manager,
@@ -301,6 +306,13 @@ bool fliplock_password_browser_on_event(
                 app->scene_manager, FlipLockScene_PasswordEdit);
             consumed = true;
             break;
+        case FlipLockPasswordBrowserEventRenameFolderRequest:
+            app->new_folder_label_buffer = strdup(selected_label);
+            app->old_folder_label_buffer = strdup(selected_label);
+            scene_manager_next_scene(
+                app->scene_manager, FlipLocKScene_RenameFolder);
+            consumed = true;
+            break;
         case FlipLockPasswordBrowserEventInjectPasswordRequest:
             FURI_LOG_D(
                 FLIPLOCK_PASSWORD_BROWSER_SCENE_TAG,
@@ -333,7 +345,7 @@ bool fliplock_password_browser_on_event(
             FURI_LOG_D(
                 FLIPLOCK_PASSWORD_BROWSER_SCENE_TAG,
                 "Open Delete request made");
-            app->folder_delete_label_buffer = strdup(selected_label);
+            app->old_folder_label_buffer = strdup(selected_label);
             scene_manager_next_scene(
                 app->scene_manager,
                 FlipLockScene_DeleteFolderConfirmation);

@@ -48,6 +48,7 @@ typedef enum {
 
 typedef enum {
     FlipLockPswrdBrowserFolderActionOpen = 0,
+    FlipLockPswrdBrowserFolderActionRename,
     FlipLockPswrdBrowserFolderActionDelete,
     FlipLockPswrdBrowserFolderActionCount,
 } FlipLockPswrdBrowserFolderAction;

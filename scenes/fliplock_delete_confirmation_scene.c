@@ -38,7 +38,7 @@ void fliplock_delete_confirmation_on_enter(void* context) {
         AlignCenter);
     dialog_ex_set_text(
         app->dialog,
-        app->folder_delete_label_buffer,
+        app->old_folder_label_buffer,
         64U,
         35U,
         AlignCenter,
@@ -70,7 +70,7 @@ bool fliplock_delete_confirmation_on_event(
             consumed = true;
             break;
         case FlipLockConfirmDeleteEventDeleteFolder:
-            path_append(folder_path, app->folder_delete_label_buffer);
+            path_append(folder_path, app->old_folder_label_buffer);
             storage_common_remove(
                 app->storage, furi_string_get_cstr(folder_path));
             scene_manager_search_and_switch_to_previous_scene(
@@ -95,9 +95,9 @@ bool fliplock_delete_confirmation_on_event(
 void fliplock_delete_confirmation_on_exit(void* context) {
     App* app = context;
 
-    if(app->folder_delete_label_buffer) {
-        free(app->folder_delete_label_buffer);
-        app->folder_delete_label_buffer = NULL;
+    if(app->old_folder_label_buffer) {
+        free(app->old_folder_label_buffer);
+        app->old_folder_label_buffer = NULL;
     }
 
     dialog_ex_reset(app->dialog);

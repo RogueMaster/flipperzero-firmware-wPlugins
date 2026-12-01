@@ -20,6 +20,7 @@
 #include "scenes/fliplock_injection_complete_scene.h"
 #include "scenes/fliplock_delete_password_confirmation_scene.h"
 #include "scenes/fliplock_password_name_entry.h"
+#include "scenes/fliplock_rename_folder_scene.h"
 
 const char* fliplock_item_label_offset_string = "        ";
 
@@ -29,6 +30,7 @@ void (*const fliplock_scene_on_enter_handlers[])(void*) = {
     fliplock_new_folder_entry_on_enter,
     fliplock_password_entry_on_enter,
     fliplock_password_edit_on_enter,
+    fliplock_rename_folder_scene_on_enter,
     fliplock_password_name_entry_on_enter,
     fliplock_enter_username_on_enter,
     fliplock_enter_password_on_enter,
@@ -52,6 +54,7 @@ bool (*const fliplock_scene_on_event_handlers[])(void*, SceneManagerEvent) =
      fliplock_new_folder_entry_on_event,
      fliplock_password_entry_on_event,
      fliplock_password_edit_on_event,
+     fliplock_rename_folder_scene_on_event,
      fliplock_password_name_entry_on_event,
      fliplock_enter_username_on_event,
      fliplock_enter_password_on_event,
@@ -75,6 +78,7 @@ void (*const fliplock_scene_on_exit_handlers[])(void*) = {
     fliplock_new_folder_entry_on_exit,
     fliplock_password_entry_on_exit,
     fliplock_password_edit_on_exit,
+    fliplock_rename_folder_scene_on_exit,
     fliplock_password_name_entry_on_exit,
     fliplock_enter_username_on_exit,
     fliplock_enter_password_on_exit,
@@ -166,7 +170,7 @@ static App* app_alloc() {
     app->new_password_username_buffer = NULL;
     app->new_password_buffer = NULL;
     app->new_folder_label_buffer = NULL;
-    app->folder_delete_label_buffer = NULL;
+    app->old_folder_label_buffer = NULL;
     app->action_menu_just_closed = false;
     app->in_edit_mode = false;
 
@@ -214,8 +218,8 @@ static void app_free(App* app) {
     if(app->new_folder_label_buffer) {
         free(app->new_folder_label_buffer);
     }
-    if(app->folder_delete_label_buffer) {
-        free(app->folder_delete_label_buffer);
+    if(app->old_folder_label_buffer) {
+        free(app->old_folder_label_buffer);
     }
 
     free(app);
