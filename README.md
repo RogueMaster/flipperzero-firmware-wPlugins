@@ -73,3 +73,7 @@ To watch the module traffic (`>> AT...` / `<< +OK`), run `ufbt cli`, then `log d
 | `views/chat_view.*` | The chat screen |
 | `scenes/` | One file per screen |
 | `docs/` | Module datasheet, AT command guide, [design notes](docs/DESIGN.md) |
+
+## License
+
+MIT. See [LICENSE](LICENSE).
