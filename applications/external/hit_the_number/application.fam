@@ -1,18 +1,14 @@
-# For details & more options, see documentation/AppManifests.md in firmware repo
-
 App(
-    appid="hit_the_number",  # Must be unique
-    name="Hit the Number",  # Displayed in menus
+    appid="hit_the_number",
+    name="Hit the Number",
     apptype=FlipperAppType.EXTERNAL,
     entry_point="hit_the_number_app",
-	requires=["gui"],
     stack_size=2 * 1024,
+    fap_icon="hit_the_number.png",
+    fap_icon_assets="images",
     fap_category="Games",
-    # Optional values
+    fap_author="ad2120",
+    fap_weburl="https://github.com/ad2120/Hit-the-Number",
     fap_version="1.0.1",
-    fap_icon="hit_the_number.png",  # 10x10 1-bit PNG
     fap_description="A brainy app to guess a 4 digit # in under 10 tries.",
-    fap_author="A Segal",
-    # fap_weburl="https://github.com/user/hit_the_number",
-    fap_icon_assets="images",  # Image assets to compile for this application
 )

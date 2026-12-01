@@ -46,6 +46,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - Added: [D-STAR Hotspot v0.2 (By jdmills-edu)](https://github.com/jdmills-edu/flipper-dstar-hotspot)
 - Added: [Phone Keyboard v1.1 (By CarlAntaya)](https://github.com/CarlAntaya/phonekb)
 - Added: [LoRa Talk v1.0 (By patr1k)](https://github.com/patr1k/loratalk)
+- Added: [Hit the Number v1.0.1 (By ad2120)](https://github.com/ad2120/Hit-the-Number)
 
 <a name="release"></a>
 
@@ -256,6 +257,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Hazke v1.0 (By REZOR)](https://github.com/therezor/hazke-flipper) | `Games` |
 | [Heap Defence v1.4 (By xMasterX)](https://github.com/RogueMaster/flipperzero-firmware-wPlugins/commit/fc776446de9fdd553b221c02668b925b689378d8) | `Games` |
 | [Hirn - Crack Color Codes v0.2 (By fgreil)](https://github.com/fgreil/mitzi-hirn) | `Games` |
+| [Hit the Number v1.0.1 (By ad2120)](https://github.com/ad2120/Hit-the-Number) | `Games` |
 | [Hold em v1.1 (By code-phreak)](https://github.com/code-phreak/flipper-holdem) | `Games` |
 | [Hotspot Arcade v1.10.1 (By tarikbc)](https://github.com/tarikbc/hotspot-arcade) `Req: ESP32` | `GPIO/ESP32` |
 | [Hunter Killer v1.0 (By josephburnett)](https://github.com/josephburnett/hunter-flipper) | `Games` |

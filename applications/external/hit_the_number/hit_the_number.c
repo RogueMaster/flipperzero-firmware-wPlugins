@@ -57,7 +57,7 @@
 bool TEST_MODE = false; // when true, shows the secret during play for testing.
 
 #define SECRET_LENGTH 4
-#define MAX_GUESSES 9
+#define MAX_GUESSES   9
 
 typedef enum {
     SceneMainMenu,
@@ -136,7 +136,6 @@ typedef struct App {
     View* game_view;
 } App;
 
-
 static void game_reset(App* app);
 static void game_draw_callback(Canvas* canvas, void* model);
 static bool game_input_callback(InputEvent* event, void* context);
@@ -165,8 +164,7 @@ static void main_menu_scene_on_enter(void* context) {
 
     submenu_reset(app->submenu);
     submenu_set_header(app->submenu, "Hit The Number!");
-    submenu_add_item(
-        app->submenu, "Play The Game", SceneMainMenuGame, menu_callback, app);
+    submenu_add_item(app->submenu, "Play The Game", SceneMainMenuGame, menu_callback, app);
     submenu_add_item(app->submenu, "Rules", SceneMainMenuRules, menu_callback, app);
 
     view_dispatcher_switch_to_view(app->view_dispatcher, SceneSubmenuView);
@@ -470,7 +468,6 @@ static void four_digits_to_text(const uint8_t digits[SECRET_LENGTH], char text[5
     text[4] = '\0';
 }
 
-
 static void draw_inverse_text(
     Canvas* canvas,
     int32_t x,
@@ -536,12 +533,8 @@ static void game_draw_current_guess(Canvas* canvas, const GameModel* model) {
     canvas_draw_str(canvas, 39, 9, text);
 }
 
-
-static void game_draw_history_line(
-    Canvas* canvas,
-    const GuessResult* result,
-    int32_t x,
-    int32_t y) {
+static void
+    game_draw_history_line(Canvas* canvas, const GuessResult* result, int32_t x, int32_t y) {
     char line[8];
 
     line[0] = (char)('0' + result->digits[0]);
@@ -588,8 +581,7 @@ static void game_draw_history(Canvas* canvas, const GameModel* model) {
 }
 
 static void game_draw_end_face(Canvas* canvas, const GameModel* model) {
-    canvas_draw_icon(
-        canvas, 4, 24, model->game_won ? &I_happy27x27 : &I_sad27x27);
+    canvas_draw_icon(canvas, 4, 24, model->game_won ? &I_happy27x27 : &I_sad27x27);
 }
 
 static void game_draw_keypad(Canvas* canvas, const GameModel* model) {
@@ -992,26 +984,22 @@ static App* app_alloc(void) {
     app->view_dispatcher = view_dispatcher_alloc();
     view_dispatcher_set_event_callback_context(app->view_dispatcher, app);
     view_dispatcher_set_custom_event_callback(app->view_dispatcher, custom_callback);
-    view_dispatcher_set_navigation_event_callback(
-        app->view_dispatcher, back_event_callback);
+    view_dispatcher_set_navigation_event_callback(app->view_dispatcher, back_event_callback);
 
     app->submenu = submenu_alloc();
     view_dispatcher_add_view(
         app->view_dispatcher, SceneSubmenuView, submenu_get_view(app->submenu));
 
     app->widget = widget_alloc();
-    view_dispatcher_add_view(
-        app->view_dispatcher, SceneWidgetView, widget_get_view(app->widget));
+    view_dispatcher_add_view(app->view_dispatcher, SceneWidgetView, widget_get_view(app->widget));
 
     app->game_view = view_alloc();
-    view_allocate_model(
-        app->game_view, ViewModelTypeLocking, sizeof(GameModel));
+    view_allocate_model(app->game_view, ViewModelTypeLocking, sizeof(GameModel));
     view_set_context(app->game_view, app);
     view_set_draw_callback(app->game_view, game_draw_callback);
     view_set_input_callback(app->game_view, game_input_callback);
 
-    view_dispatcher_add_view(
-        app->view_dispatcher, SceneGameView, app->game_view);
+    view_dispatcher_add_view(app->view_dispatcher, SceneGameView, app->game_view);
 
     return app;
 }
@@ -1041,8 +1029,7 @@ int32_t hit_the_number_app(void* p) {
     App* app = app_alloc();
 
     Gui* gui = furi_record_open(RECORD_GUI);
-    view_dispatcher_attach_to_gui(
-        app->view_dispatcher, gui, ViewDispatcherTypeFullscreen);
+    view_dispatcher_attach_to_gui(app->view_dispatcher, gui, ViewDispatcherTypeFullscreen);
 
     scene_manager_next_scene(app->scene_manager, SceneMainMenu);
     view_dispatcher_run(app->view_dispatcher);
