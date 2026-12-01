@@ -7,7 +7,7 @@ sourcecode:
   type: git
   location:
     origin: https://github.com/ccady/Celebrity.git
-    commit_sha: 0000
+    commit_sha: 39a5e531be10af4bf021c07d178c881dabb2d10d
 
 short_description: "Describe a celebrity and your team guesses, then pass the Flipper on when the clock runs out."
 description: "@.catalog/APPSTORE.md"
