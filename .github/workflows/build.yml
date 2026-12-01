@@ -1,6 +1,6 @@
 name: "FAP: Build for multiple SDK sources"
 # This will build your app for dev and release channels on GitHub. 
-# It will also build your app every day to make sure it's up to date with the latest SDK changes.
+# It will also build your app every week to make sure it's up to date with the latest SDK changes.
 # See https://github.com/marketplace/actions/build-flipper-application-package-fap for more information
 
 on:
@@ -8,14 +8,20 @@ on:
     ## put your main branch name under "branches"
     #branches: 
     #  - master 
+    branches: [main]
   pull_request:
   schedule: 
-    # do a build every day
-    - cron: "1 1 * * *"
+    # do a build every week
+    - cron: "1 1 * * 1"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   ufbt-build:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     strategy:
       matrix:
         include:
