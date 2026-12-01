@@ -2,9 +2,12 @@ name: Update PR branches
 
 # main requires branches to be up to date, and auto-merge never updates one by itself: after each
 # push, bring every auto-merging PR up to date so it re-runs CI on top of main and merges alone.
+# A PR opened (or set to auto-merge) after the last push is already behind, so those events count too.
 on:
   push:
     branches: [main]
+  pull_request:
+    types: [opened, reopened, auto_merge_enabled]
   workflow_dispatch:
 
 permissions: {}
@@ -15,6 +18,11 @@ concurrency:
 
 jobs:
   update:
+    # Dependabot and fork PRs get no Actions secrets; the next push to main covers them.
+    if: >-
+      github.event_name != 'pull_request'
+      || (github.event.pull_request.head.repo.full_name == github.repository
+          && github.event.pull_request.user.login != 'dependabot[bot]')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
