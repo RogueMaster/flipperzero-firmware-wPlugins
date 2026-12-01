@@ -4,7 +4,7 @@
 
 Turn a Flipper Zero into a **D-STAR hotspot**. The Flipper's own sub-GHz radio sends and
 receives D-STAR voice on 70 cm, and its USB port speaks the same MMDVM protocol as a
-commercial hotspot board. Plug it into a Linux PC, or a Raspberry Pi running Pi-Star, and
+commercial hotspot board. Plug it into a Linux PC or a Mac, or a Raspberry Pi running Pi-Star, and
 reach D-STAR reflectors from your handheld.
 
 With nothing plugged in it's a **D-STAR monitor**: it shows who is talking on a frequency.
@@ -33,7 +33,7 @@ https://github.com/user-attachments/assets/dd5bc1a2-36dc-4b52-8910-442c1e37cf53
   US, 433.05–434.79 MHz inside 70 cm).
 - **An amateur radio licence.** The hotspot transmits under your callsign.
 - **A D-STAR radio.** Tested with a Kenwood TH-D75; Icom radios should work but are untried.
-- **For reflectors:** a Linux PC with podman or docker, or a Raspberry Pi with Pi-Star.
+- **For reflectors:** a Linux PC or a Mac with podman or docker, or a Raspberry Pi with Pi-Star.
 
 ## Quick start
 
@@ -68,7 +68,7 @@ What each step does: [docs/SETUP.md](docs/SETUP.md).
 
 ### 3. Connect a computer
 
-**Linux PC:**
+**Linux PC or Mac:**
 
 ```sh
 git clone https://github.com/jdmills-edu/flipper-dstar-hotspot
@@ -82,7 +82,7 @@ The first run builds MMDVMHost and DStarGateway in a container, which takes a fe
 **MMDVMHost**, **Simplex Node**, modem type **MMDVM / MMDVM_HS / Teensy / ZUM (USB)**, and
 turn on **D-Star Mode**.
 
-Full steps, WPSD, Windows, macOS, and what the script contacts on the internet:
+Full steps, WPSD, Windows, how the Mac reaches the Flipper, and what the script contacts on the internet:
 [docs/SETUP.md](docs/SETUP.md).
 
 ### 4. Arm the transmitter

@@ -30,14 +30,16 @@ fi
 flipper_preflight || exit 1
 
 mkdir -p host/out
-python3 host/mmdvmhost/make_ini.py ref/MMDVMHost/MMDVM-Host.ini host/out/MMDVM-flipper.ini "$REAL" \
+python3 host/mmdvmhost/make_ini.py ref/MMDVMHost/MMDVM-Host.ini host/out/MMDVM-flipper.ini $(modem_ini_args) \
   --callsign "$CALL" --module "$MOD" --freq "$FREQ" --cwid "${CWID_MINUTES:-0}"
 
 # label=disable: SELinux (Fedora and friends) denies container_t access to host ttys (tty_device_t).
 # -it only from a terminal (so it also runs from scripts); a fixed name so
 # `podman stop flipper-mmdvmhost` (or docker) ends it from elsewhere.
 TTY=; [ -t 0 ] && TTY=-it
-exec "$CONTAINER" run --rm --init $TTY --name flipper-mmdvmhost $(ct_user "$REAL") --security-opt label=disable --device "$REAL" \
+modem_bridge_start flipper-mmdvmhost
+[ -z "$MAC_PORT" ] && EXEC=exec || EXEC=
+$EXEC "$CONTAINER" run --rm --init $TTY --name flipper-mmdvmhost $(ct_user "$REAL") --security-opt label=disable $(modem_ct_args) \
   -v "$PWD":/w:z -w /w/ref/MMDVMHost flipper-dstar-mmdvm sh -c "
     mosquitto -d -p 1883 2>/dev/null
     ./MMDVM-Host /w/host/out/MMDVM-flipper.ini 2>&1 | tee /w/host/out/mmdvmhost-flipper.log"

@@ -17,6 +17,9 @@ and on official firmware 1.5.1 at 434.000 MHz.
 - The overload warning (a radio keyed too close).
 - Pi-Star 4.3.7 on an emulated Raspberry Pi 3: receive, the BER reply, echo.
 - The Linux launcher from a fresh clone (podman).
+- The macOS launcher with Docker Desktop (Apple silicon), through the serial-to-UDP bridge:
+  13 transmissions at BER 0.0%, REF reflectors linked, the BER reply and reflector traffic
+  heard on the radio.
 - Official firmware 1.5.1 at 434.000 MHz, from a blank install: the wizard, receive
   (11 of 11 headers), arming, the BER reply and echo. The wizard shows "Listen only"
   one channel step outside 433.05-434.79 MHz, and the status screen shows "TX armed:
@@ -40,7 +43,7 @@ and on official firmware 1.5.1 at 434.000 MHz.
 
 ## Not tested yet
 
-- Icom radios. WPSD. A real Raspberry Pi. Windows (WSL 2). Docker on a
+- Icom radios. WPSD. A real Raspberry Pi. Windows (WSL 2). Podman machine on a Mac. Docker on a
   host where it runs as root (only rootless podman, and docker inside podman, were run).
 - The stuck-carrier watchdog has never had to act and has not been forced to.
 - A second Flipper (crystal error and receiver behaviour differ from unit to unit).
@@ -48,8 +51,6 @@ and on official firmware 1.5.1 at 434.000 MHz.
 
 ## Ideas
 
-- A serial-over-TCP bridge so macOS (whose container VMs can't see USB serial ports) can
-  run the host.
 - A prebuilt container image, so the first start doesn't compile anything.
 - A small web page for the host: callsign, frequency, link and unlink.
 - Following the frequency drift automatically from received transmissions.

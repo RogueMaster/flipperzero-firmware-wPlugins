@@ -9,6 +9,7 @@
 # Sets DEV (by-id path) and REAL (/dev/ttyACMn). Never touches a bare ttyACM by number.
 
 APP_FAP=/ext/apps/Sub-GHz/dstar_hotspot.fap
+MAC_PORT=   # set only by the macOS flipper_preflight below
 
 flipper_port() { # $1 = if00 (CLI) or if02 (MMDVM)
   ls /dev/serial/by-id/ 2>/dev/null | grep -i '^usb-Flipper_Devices' | grep -- "-$1\$" | head -1
@@ -81,4 +82,34 @@ flipper_preflight() {
   fi
   REAL=$(readlink -f "$DEV")
   echo "Flipper MMDVM port: $DEV -> $REAL (answering)"
+}
+
+# macOS: the container runs in a Linux VM that can't see the Mac's USB serial ports, so the
+# Flipper stays on the Mac and host/mac/flipper_bridge.py relays it to MMDVMHost's UDP modem
+# transport. Its check does the same as flipper_preflight above (find, probe, relaunch once).
+# Sets MAC_PORT instead of DEV and REAL.
+if [ "$(uname -s)" = Darwin ]; then
+  flipper_preflight() {
+    MAC_PORT=$(python3 host/mac/flipper_bridge.py check) || return 1
+  }
+fi
+
+# The modem for make_ini.py: the serial port, or on a Mac the bridge, which the container
+# reaches as "flipper-modem" (an /etc/hosts entry for the Mac, from modem_ct_args).
+modem_ini_args() {
+  if [ -n "$MAC_PORT" ]; then echo "udp --udp-modem flipper-modem:3334"; else echo "$REAL"; fi
+}
+modem_ct_args() {
+  if [ -n "$MAC_PORT" ]; then echo "--add-host flipper-modem:host-gateway"; else echo "--device $REAL"; fi
+}
+
+# On a Mac, start the bridge for container $1, and stop that container if the bridge ends
+# (the app exited or the Flipper was unplugged), as MMDVMHost would otherwise retry forever.
+modem_bridge_start() {
+  [ -n "$MAC_PORT" ] || return 0
+  python3 host/mac/flipper_bridge.py relay --port "$MAC_PORT" --listen 127.0.0.1:3334 &
+  BRIDGE=$!
+  trap 'kill $BRIDGE 2>/dev/null' EXIT
+  ( while kill -0 "$BRIDGE" 2>/dev/null; do sleep 1; done
+    "$CONTAINER" stop -t 2 "$1" >/dev/null 2>&1 ) &
 }

@@ -91,7 +91,21 @@ follow the Linux steps.
 
 ## macOS
 
-Not supported yet. Podman and Docker Desktop on a Mac run containers inside a Linux
-virtual machine that can't see the Mac's USB serial ports (`/dev/cu.usbmodem…`), so MMDVMHost
-can't reach the Flipper. A serial-over-TCP bridge would get around that (see
-[ROADMAP.md](ROADMAP.md)). For now, use a Raspberry Pi with Pi-Star or WPSD.
+The same command as on Linux, with Docker Desktop (or podman machine) running:
+
+```sh
+./flipper-hotspot YOURCALL B 441.000
+```
+
+Containers on a Mac run inside a Linux virtual machine that can't see the Mac's USB serial
+ports, so the Flipper stays on the Mac side. `host/mac/flipper_bridge.py` opens the Flipper's
+hotspot port (`/dev/cu.usbmodemflip_…`) and relays it over UDP to MMDVMHost in the container,
+using MMDVMHost's own UDP modem transport. The script starts and stops the bridge for you; it
+needs only Python 3 (standard library) and listens on 127.0.0.1 only. If the app exits or the
+Flipper is unplugged, the bridge ends and stops the container with it.
+
+Nothing needs installing apart from Docker (or podman), git and Python 3. Tested on air with
+Docker Desktop on Apple silicon (macOS 26), Unleashed firmware at 441.000 MHz and a TH-D75:
+13 transmissions from the radio at BER 0.0%, links to REF001 C and REF030 C, and reflector
+traffic and the BER reply heard on the radio. The launcher's relaunch-once recovery works
+here too. Not yet tested on a Mac: podman machine, and the "Pi-Star" USB setting.
