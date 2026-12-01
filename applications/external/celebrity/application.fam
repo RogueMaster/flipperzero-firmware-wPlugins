@@ -1,0 +1,26 @@
+App(
+    appid="celebrity",
+    name="Celebrity",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="celebrity_app",
+    requires=["gui", "speaker", "storage"],
+    stack_size=4 * 1024,
+    fap_version="1.5",
+    fap_category="Games",
+    fap_icon="assets/celebrity_icon.png",
+    fap_file_assets="assets",
+    fap_icon_assets="assets",
+    fap_description="Describe a celebrity and your team guesses, then pass the Flipper on when the clock runs out.",
+    fap_author="C. Conrad Cady",
+    fap_weburl="https://github.com/ccady/Celebrity",
+    # "*.c*" would also match celebrities.csv (the ".c" in ".csv"), so the data
+    # directory is excluded. data/ is the end-user database: it ships as a
+    # device file rather than being bundled, unlike assets/.
+    #
+    # The glob reaches into subdirectories, so tools/ has to be named too — its
+    # C sources are host programs, and without this they are compiled into the
+    # .fap, where they fail on headers the device toolchain has never heard of.
+    # .catalog/ holds no C either, but it belongs to the catalogue rather than
+    # the app, so it is named for the same reason.
+    sources=["*.c*", "!assets", "!data", "!tools", "!.catalog"]
+)
