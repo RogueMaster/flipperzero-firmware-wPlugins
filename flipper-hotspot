@@ -1,5 +1,5 @@
 #!/bin/sh
-# The Flipper D-STAR hotspot on this Linux PC, in one command:
+# The Flipper D-STAR hotspot on this Linux PC or Mac, in one command:
 #
 #   ./flipper-hotspot CALLSIGN [MODULE] [FREQ]       e.g.  ./flipper-hotspot N0CALL B 441.000
 #
@@ -8,7 +8,7 @@
 # as the Flipper app (default 441.000).
 #
 # Runs MMDVMHost + DStarGateway in a container (podman, or docker), talking to the Flipper's D-STAR Hotspot app over
-# USB. The gateway never links on its own: link reflectors from your radio. First run sets
+# USB (on a Mac, through host/mac/flipper_bridge.py). The gateway never links on its own: link reflectors from your radio. First run sets
 # everything up (host/bootstrap.sh). Ctrl-C stops it. TX still needs the Flipper armed
 # (hold OK on its status screen).
 set -e

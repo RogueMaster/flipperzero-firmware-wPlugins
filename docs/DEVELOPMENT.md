@@ -64,7 +64,11 @@ Closest:
 - `tools/fzscreen.py`: grab the Flipper's screen over RPC (512x256, LCD colours), optionally after
   short key presses. It never sends a long press, so it can't arm TX.
 - `ref/` (gitignored): MMDVMHost and DStarGateway sources (GPL), fetched by `host/bootstrap.sh`.
-- `flipper-hotspot`, `host/bootstrap.sh`: the one-command Linux host. `host/container.sh`
+- `host/mac/flipper_bridge.py`: on macOS, the container VM can't see USB serial ports, so this
+  owns `/dev/cu.usbmodemflip_*` on the Mac (find, GET_VERSION probe, relaunch once) and relays
+  it to MMDVMHost's `Protocol=udp` modem on 127.0.0.1:3334; the container reaches it as
+  `flipper-modem` (`--add-host flipper-modem:host-gateway`). Standard library only.
+- `flipper-hotspot`, `host/bootstrap.sh`: the one-command Linux and macOS host. `host/container.sh`
   picks podman or docker for both.
 
 ## Verified on the host (simulation, no hardware)
@@ -94,6 +98,7 @@ Closest:
 | **CW ID** | `CWID_MINUTES=1`: MMDVMHost logged `sending CW ID`, the Flipper showed `CW ID` for ~4.5 s (<call> at 20 wpm plus carrier lead and tail), and the D75 in FM heard the Morse |
 | **Overload warning** | 30 cm from the Flipper on EL: −15/−14 dBm, nothing decoded → warning box, red flashes, beeps, buzz. Key-ups reading −31 to −19 dBm (H power, further away) decoded with no warning |
 | **Pi-Star 4.3.7** (emulated Raspberry Pi 3, QEMU raspi3b; the Flipper's modem port bridged in as a USB serial adapter, so Pi-Star's modem type was "STM32-DVM (USB)" on /dev/ttyUSB0) | Pi-Star's own MMDVMHost (20250925_PS4), set up through its web page: `MMDVM protocol version: 2, description: FlipperDSTAR 0.2 ...`; D75 key-ups through the hotspot at BER 0.0%; echo test played back; the BER reply reached the D75. Works with USB = PC (port if02) and USB = Pi-Star (the single port, which a real Pi names /dev/ttyACM0) |
+| **macOS host** (2026-11-30, Docker Desktop on Apple silicon, macOS 26, `host/mac/flipper_bridge.py`) | MMDVMHost (UDP modem) through the bridge: `FlipperDSTAR 0.2`, `Modes: D-Star`, no timeouts. On air as a networked hotspot at 441.000: 13 TH-D75 transmissions at BER 0.0% (0.5 to 36.5 s), linked REF001 C and REF030 C from the radio, 49 network transmissions sent to the Flipper, BER reply heard. Bridge exit stops the container and vice versa; the relaunch-once recovery works |
 | Frequency error | This Flipper's CC1101 runs ≈ +6.3 kHz (≈ 14 ppm) high at 441 MHz (FREQEST −6347 Hz on the D75's carrier). Without correction the D75 only heard noise; each Flipper needs its own `Correct` |
 
 ## On official firmware 1.5.1 (2026-11-29, same Flipper and TH-D75)

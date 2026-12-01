@@ -2,11 +2,13 @@
 """Write a D-STAR-only, simplex MMDVM-Host.ini.
 
 usage: make_ini.py EXAMPLE.ini OUT.ini UARTPORT [--callsign N0CALL] [--module B] [--freq 441000000]
-                   [--gateway] [--cwid MINUTES]
+                   [--gateway] [--cwid MINUTES] [--udp-modem HOST:PORT]
 Every section with an Enable key is disabled except [D-Star]; all networks,
 remote control, lock file, CW ID and transparent data stay off. With --gateway,
 [D-Star Network] is enabled towards a DStarGateway on 127.0.0.1 (20010 <-> 20011),
 and per-frame modem trace/debug logging is turned off (it is huge during real QSOs).
+With --udp-modem (macOS, where UARTPORT is ignored), the modem is reached over UDP at
+HOST:PORT (host/mac/flipper_bridge.py) from local port 3335.
 """
 import argparse
 
@@ -17,6 +19,7 @@ ap.add_argument("--module", default="B")
 ap.add_argument("--freq", default="441000000")
 ap.add_argument("--gateway", action="store_true")
 ap.add_argument("--cwid", type=int, default=0, help="CW ID every N minutes (0 = off)")
+ap.add_argument("--udp-modem", metavar="HOST:PORT", help="reach the modem over UDP (macOS bridge)")
 a = ap.parse_args()
 src, dst, port = a.src, a.dst, a.port
 set_keys = {
@@ -29,6 +32,10 @@ set_keys = {
     "D-Star": {"Enable": "1", "Module": a.module.upper(), "SelfOnly": "0", "AckReply": "1", "AckTime": "750",
                "AckMessage": "0", "ErrorReply": "1", "RemoteGateway": "0"},
 }
+if a.udp_modem:
+    host, _, uport = a.udp_modem.rpartition(":")
+    set_keys["Modem"].update({"Protocol": "udp", "ModemAddress": host, "ModemPort": uport,
+                              "LocalAddress": "0.0.0.0", "LocalPort": "3335"})
 if a.cwid > 0:
     # The modem sends it as MCW (an 800 Hz tone FM listeners hear), only while TX is armed.
     set_keys["CW Id"] = {"Enable": "1", "Time": str(a.cwid)}

@@ -34,11 +34,13 @@ flipper_preflight || exit 1
 [ -x ref/DStarGateway/DStarGateway/dstargateway ] || { echo "Build DStarGateway first (host/mmdvmhost/build.sh)." >&2; exit 1; }
 
 mkdir -p host/out/dgw-data host/out/dgw-log
-python3 host/mmdvmhost/make_ini.py ref/MMDVMHost/MMDVM-Host.ini host/out/MMDVM-hotspot.ini "$REAL" \
+python3 host/mmdvmhost/make_ini.py ref/MMDVMHost/MMDVM-Host.ini host/out/MMDVM-hotspot.ini $(modem_ini_args) \
   --callsign "$CALL" --module "$MOD" --freq "$FREQ" --gateway --cwid "${CWID_MINUTES:-0}"
 
 # Voice prompts from the repo; reflector host lists refreshed (keep the old copies on failure).
-cp -u ref/DStarGateway/Data/*.ambe ref/DStarGateway/Data/*.indx ref/DStarGateway/Data/*_Hosts.txt host/out/dgw-data/
+for f in ref/DStarGateway/Data/*.ambe ref/DStarGateway/Data/*.indx ref/DStarGateway/Data/*_Hosts.txt; do
+  [ -e "host/out/dgw-data/${f##*/}" ] && ! [ "$f" -nt "host/out/dgw-data/${f##*/}" ] || cp "$f" host/out/dgw-data/
+done
 # Fetched over plain HTTP (that is all the server offers), so only a file that looks like a
 # host list (at least 20 "NAME address" lines, nothing else) replaces the copy we have.
 for f in DExtra_Hosts.txt DCS_Hosts.txt DPlus_Hosts.txt; do
@@ -60,8 +62,10 @@ sed -e "s|@CALL@|$CALL|" -e "s|@MODULE@|$MOD|" -e "s|@FREQ_MHZ@|$FREQ_MHZ|" \
 # label=disable: SELinux denies container_t the host tty. -it only from a terminal.
 # The port keeps its host path inside: rootless docker can't rename a device.
 TTY=; [ -t 0 ] && TTY=-it
-exec "$CONTAINER" run --rm --init $TTY --name flipper-hotspot $(ct_user "$REAL") --security-opt label=disable \
-  --device "$REAL" -v "$PWD":/w:z flipper-dstar-mmdvm sh -c "
+modem_bridge_start flipper-hotspot
+[ -z "$MAC_PORT" ] && EXEC=exec || EXEC=
+$EXEC "$CONTAINER" run --rm --init $TTY --name flipper-hotspot $(ct_user "$REAL") --security-opt label=disable \
+  $(modem_ct_args) -v "$PWD":/w:z flipper-dstar-mmdvm sh -c "
     mosquitto -d -p 1883 2>/dev/null
     /w/ref/DStarGateway/DStarGateway/dstargateway /w/host/out/dstargateway.cfg > /w/host/out/dstargateway.out 2>&1 &
     sleep 2
