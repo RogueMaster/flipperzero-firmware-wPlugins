@@ -69,8 +69,6 @@ static const GtaExploreSection activity_robberies[] = {
     GTA_LEAF("Fence Sale Milestones", "fence_goals", 4, "Reached"),
     GTA_LEAF("Challenge Milestones", "challenge_milestones", 19, "Reached"),
     GTA_LEAF("Challenge Objectives", "challenge_objectives", 80, "Completed"),
-    GTA_LEAF("Bret's Target Decks", "bret_target_decks", 15, "Completed"),
-    GTA_LEAF("Legendary Animals", "legendary_animals", 11, "Logged"),
     GTA_LEAF("Smash and Grabs", "smash_grabs", 35, "Robbed"),
     GTA_LEAF("Stick-Up Store Leads", "stickup_leads", 0, "Checked"),
     GTA_LEAF("Kitty Litter Labs", "kitty_litter_labs", 0, "Closed"),
@@ -83,6 +81,19 @@ static const GtaExploreSection activity_robberies[] = {
     GTA_LEAF("Unique Race Venues", "unique_race_hubs", 13, "Visited"),
     GTA_LEAF("Unique Race Wins", "unique_races", 40, "Won"),
     GTA_LEAF("Basketball Hoops", "basketball_gps", 100, "Scored"),
+};
+static const GtaExploreSection wildlife[] = {
+    GTA_LEAF("Fishing", "wildlife_fishing", 35, "Caught"),
+    GTA_LEAF("Hunting Animals", "wildlife_hunting", 61, "Studied"),
+    GTA_LEAF("Birds", "wildlife_birds", 60, "Studied"),
+    GTA_LEAF("Cats", "wildlife_cats", 17, "Studied"),
+    GTA_LEAF("Dogs", "wildlife_dogs", 17, "Studied"),
+    GTA_LEAF("Mammals", "wildlife_mammals", 18, "Studied"),
+    GTA_LEAF("Aquatic Animals", "wildlife_aquatic", 18, "Studied"),
+    GTA_LEAF("Reptiles & Amphibians", "wildlife_reptiles", 6, "Studied"),
+    GTA_LEAF("Other Animals", "wildlife_other", 23, "Studied"),
+    GTA_LEAF("Bret's Target Decks", "bret_target_decks", 15, "Completed"),
+    GTA_LEAF("Legendary Animals", "legendary_animals", 11, "Logged"),
 };
 static const GtaExploreSection special_weapons[] = {
     GTA_LEAF("World Finds & Leads", "special_weapons", 49, "Acquired"),
@@ -126,5 +137,6 @@ const GtaExploreSection gta_explore_sections[] = {
     GTA_LEAF("Vice City Portal Route", "vice_city_portal", 14, "Completed"),
     GTA_GROUP("Unique Playlists", playlists),
     GTA_GROUP("WAiNK Locations", waink),
+    GTA_GROUP("Wildlife", wildlife),
 };
 const size_t gta_explore_section_count = GTA_COUNT(gta_explore_sections);

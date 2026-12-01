@@ -1,5 +1,10 @@
 # GTA VI Companion changelog
 
+## v2.3 — Wildlife, Collection Access and Exploit Compatibility
+- Added Quick Guide exploit compatibility for Title Update 930.087.001 (PS5 01.003.000 / Xbox 1.0.3.0); removed obsolete Hamlet loot reset, first-person camera, Xbox frame-rate and armor-based Nude Top walkthroughs, prioritized stash-bag duplication, documented Mandy’s house clip and marked unresolved exploits Unconfirmed.
+- Restored Collections → Wildlife with nine standard species checklists, Bret’s Target Decks and Legendary Animals; added individual progress tracking and NFC map or habitat references for all 255 species, including 251 GTA6GPS-linked species. Verified access to all 96 collection TSVs while retaining existing progress IDs.
+- Expanded wildlife encounter locations, pet search routes, hunting areas and aquatic study guidance; added bird heatmaps, the Capri Cat House, Snowbird Raccoon and reported Pretty Pig locations, individual alternate fishing hotspots for Channel Catfish and Great Barracuda, verified alternate Black Drum and Greater Amberjack pins, and additional dog sightings, 41 additional individual wildlife heatmaps, further named search areas, a Ragdoll sighting pin, additional pet sighting maps and the tiger transport encounter.
+
 ## v2.2 — Endings, Complete Cheat Inputs and Glitches
 - Expanded the Stash Bag Cash Duplication Glitch with rapid pickup, one-brick max-value copying, ordered retrieval and repeatable vehicle loading.
 - Added the separated Professional ending and alternate bridge scene, documented rooftop savings variants, corrected finale choices and retired the speculative swamp savings entry; 14 ending routes and scene variations are tracked.

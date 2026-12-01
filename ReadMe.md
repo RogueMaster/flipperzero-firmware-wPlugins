@@ -39,7 +39,6 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [FlipTok Live v1.2 (By kamylwnb)](https://github.com/kamylwnb/FlipTok_Live_Chat)
 - Added: [FlipperLog v1.0 (By KostaD02)](https://github.com/KostaD02/FlipperLog)
 - Added: [WildBoar Lab v0.7 (By WildBoar-Lab)](https://github.com/WildBoar-Lab/WildBoar-Lab)
-- Updated: [GTA VI Companion v2.2 (By RogueMaster)](https://github.com/RogueMaster/GTA_VI_Companion)
 - Updated: [HAM v0.7 (By lumen-rot & AzureSky)](https://github.com/AzureSky/flipper-ham)
 - Updated: [UID Brute Smarter v1.2 (By fbettag)](https://github.com/fbettag/uid_brute_smarter)
 - Added: [Celebrity v1.5 (By ccady)](https://github.com/ccady/Celebrity)
@@ -47,6 +46,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - Added: [Phone Keyboard v1.1 (By CarlAntaya)](https://github.com/CarlAntaya/phonekb)
 - Added: [LoRa Talk v1.0 (By patr1k)](https://github.com/patr1k/loratalk)
 - Added: [Hit the Number v1.0.1 (By ad2120)](https://github.com/ad2120/Hit-the-Number)
+- Updated: [GTA VI Companion v2.3 (By RogueMaster)](https://github.com/RogueMaster/GTA_VI_Companion)
 
 <a name="release"></a>
 
@@ -673,7 +673,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [GPS v1.5 (By ezod)](https://github.com/ezod/flipperzero-gps) `Req: NMEA 0183` | `GPIO/GPS` |
 | [Gree AC v1.0 (By xMasterX)](https://github.com/xMasterX/flipper_ac) | `Infrared` |
 | [GS1 Parser v0.3 (By kdiller713)](https://github.com/kdiller713/public-FlipperApps/tree/main/gs1_rfid_parser) `Req: U107 or YRM100` | `GPIO` |
-| [GTA VI Companion v2.2 (By RogueMaster)](https://github.com/RogueMaster/GTA_VI_Companion) | `NFC` |
+| [GTA VI Companion v2.3 (By RogueMaster)](https://github.com/RogueMaster/GTA_VI_Companion) | `NFC` |
 | [Guido Music Score Reader v0.1 (By fgreil)](https://github.com/fgreil/mitzi-guido) | `Media` |
 | [Guitar Chords v1.0 (By KingBoa / NoodleNugget-com)](https://github.com/NoodleNugget-com/flipper-guitar-chords) | `Media` |
 | [H1030L Writer v1.3 (By Zacvr)](https://github.com/Zacvr/h10301_writer) | `RFID` |

@@ -2,7 +2,18 @@
 
 Additional third-party guides, maps and walkthroughs referenced by the app. These are community reports, not official game data; verify the actual pickup, unlock or completion counter in-game. Main instructions are in [README.md](README.md). Internal comparisons are in [extra.md](extra.md).
 
-## Money-glitch sources
+## Current patch compatibility (November 30, 2026)
+- [Rockstar title update 930.087.001](https://support.rockstargames.com/articles/2Xfk96a8GyQSMKFrogTzNL/gtavi-title-update-930-087-001-notes-ps5-xbox-series-x-or-s)
+- [Insider Gaming — post-update stash bag test](https://insider-gaming.com/is-gta-6-money-glitch-fixed-gta-update/)
+- [December 1 player reports — Hamlet reset patched, stash duplication working](https://www.reddit.com/r/GTAVI/comments/1y9yx10/so_they_have_patched_the_money_glitch/)
+- [Insider Gaming — Mandy house phone clip reproduced after update](https://insider-gaming.com/how-to-glitch-mandys-house-gta-6/)
+- [Power Up Gaming — wardrobe exploit patch status](https://powerupgaming.co.uk/2026/11/30/gta-6-nudity-glitches/)
+- [Dot Esports — alternate loot and fence selection](https://dotesports.com/gta/guides/gta-6-money-glitch-cocaine-duplication)
+
+- [December 1 reports — bag value reset and Hamlet closure](https://www.reddit.com/r/GTA6unmoderated/comments/1y9shd6/any_other_gang_free_glitch_still_present/)
+- [Scooter Bros car duplication — recording build unconfirmed](https://digitalnexus.pl/en/gta-6/car-duplication-glitch/)
+
+## Money-glitch sources (historical; warehouse reset reports predate current patch)
 
 - [Insider Gaming - stash bag cash duplication, single and two bags (Nov 27)](https://insider-gaming.com/how-to-gta-6-money-glitch-stash-bag-duplication/)
 - [GTA6.house - drop/pickup controls, cycle cap and fencing](https://gta6.house/guides/gta-6-stash-bag-duplication-money-glitch)
@@ -1098,3 +1109,104 @@ Additional third-party guides, maps and walkthroughs referenced by the app. Thes
 - https://gta6.house/library/items/crowex-submerge-watch
 - https://gta6tldr.com/video/95J9lMObago/gta-6-domestobot-location-secret-watch-easter-egg
 - https://gta6zero.com/pt/guias/relogios-de-luxo-no-gta-6-onde-achar-os-34-e-o-que-eles-dao
+
+## Wildlife map references
+- https://gtamap.io/gta-6-animals/
+- https://gta6zero.com/en/map/animal-lendario-karkinos-wetman-bay
+- https://gta6gps.com/map/regions/key-lento
+- https://gta6gps.com/map/regions/port-gellhorn
+- https://gta6gps.com/map/regions/watson-bay
+- https://gta6gps.com/map/regions/capri
+- https://gta6gps.com/map/regions/hamlet
+- https://gta6gps.com/map/regions/buckskin
+
+## Wildlife encounter references
+- [GTA Town — cats and dogs](https://gtatown.com/wildlife/dogs-and-cats)
+- [Game Checklists — animal search areas and special encounters](https://game-checklists.com/gta6/animals-checklist/)
+- [GTA6GPS — Onyx Salon](https://gta6gps.com/map/places/onyx-salon)
+- [GTA6GPS — current fishing list](https://gta6gps.com/map/game/fishing)
+- [Wildlife spawn guide](https://battleroyalefanatics.com/all-gta-6-animals-and-wildlife-spawn-locations/)
+
+## Wildlife search routes and alternate maps
+- [GTA6 Compass — cat locations](https://gta6compass.wiki/community/gta-6-cat-locations/)
+- [GTA6 Guides — aquatic study routes](https://gta6guides.cc/guides/gta-6-aquatic-animals/)
+- [GTABase — fishing hotspots](https://www.gtabase.com/gta-6/map/?feature=fishing)
+- [GTABase — random events](https://www.gtabase.com/gta-6/map/?feature=random-event)
+- [GTA Boss — fishing guide](https://www.gtaboss.gg/gta-6/guides/gta-6-fishing)
+- [GTABase — Baby Bonnet Cat](https://www.gtabase.com/gta-6/animals/baby-bonnet-cat)
+- [GTABase — Police Poodle](https://www.gtabase.com/gta-6/animals/police-poodle)
+- [GTA6GPS — Lummox County](https://gta6gps.com/map/regions/lummox-county)
+
+## Additional species search maps
+- [GTA Map Explorer — Capri Cat House](https://gtamap.gg/easter-eggs/cat-house/)
+- [GTABase — Easter egg locations](https://www.gtabase.com/gta-6/map/?feature=easter-eggs)
+- [Leonida Tracks — cat search routes](https://leonidatracks.com/animal/cat)
+- [Community — variable cat sightings](https://www.reddit.com/r/grandtheftauto/comments/1y7zcx0/question_about_cat_locations/)
+- [GTABase — Pretty Pig player report](https://www.gtabase.com/gta-6/animals/pretty-pig)
+- [GTABase — Bob-cut Maltese](https://www.gtabase.com/gta-6/animals/bob-cut-maltese)
+- [GTABase — Star-Spangled Raccoon](https://www.gtabase.com/gta-6/animals/star-spangled-raccoon)
+- [GameMapa — wildlife heatmaps](https://gamemapa.com/en/gta-6/tools/animals/)
+
+## Individual fishing hotspots and pet encounters
+- [Leonida Map — fishing hotspots](https://visitaleonida.com/en/gta-6/map/fishing-hotspots/)
+- [Channel Catfish hotspot](https://visitaleonida.com/en/gta-6/map/?l=w1218)
+- [Great Barracuda hotspot](https://visitaleonida.com/en/gta-6/map/?l=w1183)
+- [GameMapa — Channel Catfish](https://gamemapa.com/en/gta-6/tools/animals/channel-catfish/)
+- [GameMapa — Great Barracuda](https://gamemapa.com/en/gta-6/tools/animals/great-barracuda/)
+- [GTABase — American Shorthair heatmap](https://www.gtabase.com/animals/gta-6/cat)
+- [GTA6GPS — alternate Black Drum hotspot](https://gta6gps.com/?p=fishing-2)
+- [GTA6GPS — alternate Greater Amberjack hotspot](https://gta6gps.com/?p=fishing-5)
+- [PowerPyx — Cats & Dogs progress order](https://www.powerpyx.com/gta-6-all-cats-dogs/)
+
+
+## Wildlife species heatmaps and encounter reconciliation
+- [GameMapa species directory and heatmap methodology](https://gamemapa.com/en/gta-6/tools/animals/)
+- [Vice Atlas wildlife guide](https://www.vice-atlas.com/wildlife/)
+- [GTA6 Compass cat locations](https://gta6compass.wiki/community/gta-6-cat-locations/)
+- [Syndicated GameSpot wildlife locations](https://www.techspertnews.com/all-gta-6-animals-and-wildlife-spawn-locations/)
+- [Albino Spectacled Caiman heatmap](https://gamemapa.com/en/gta-6/tools/animals/albino-spectacled-caiman/)
+- [American Alligator heatmap](https://gamemapa.com/en/gta-6/tools/animals/alligator/)
+- [American Crocodile heatmap](https://gamemapa.com/en/gta-6/tools/animals/american-crocodile/)
+- [Box Turtle heatmap](https://gamemapa.com/en/gta-6/tools/animals/box-turtle/)
+- [Corn Snake heatmap](https://gamemapa.com/en/gta-6/tools/animals/corn-snake/)
+- [Eastern Coral Snake heatmap](https://gamemapa.com/en/gta-6/tools/animals/eastern-coral-snake/)
+- [Eastern Diamondback Rattlesnake heatmap](https://gamemapa.com/en/gta-6/tools/animals/eastern-diamondback-rattlesnake/)
+- [Green Iguana heatmap](https://gamemapa.com/en/gta-6/tools/animals/iguana/)
+- [Green Sea Turtle heatmap](https://gamemapa.com/en/gta-6/tools/animals/sea-turtle/)
+- [Gulf Coast Box Turtle heatmap](https://gamemapa.com/en/gta-6/tools/animals/gulf-coast-box-turtle/)
+- [Leonida Kingsnake heatmap](https://gamemapa.com/en/gta-6/tools/animals/leonida-kingsnake/)
+- [Nile Monitor heatmap](https://gamemapa.com/en/gta-6/tools/animals/nile-monitor/)
+- [Snapping Turtle heatmap](https://gamemapa.com/en/gta-6/tools/animals/snapping-turtle/)
+- [Softshell Turtle heatmap](https://gamemapa.com/en/gta-6/tools/animals/softshell-turtle/)
+- [Spectacled Caiman heatmap](https://gamemapa.com/en/gta-6/tools/animals/spectacled-caiman/)
+- [Blue Land Crab heatmap](https://gamemapa.com/en/gta-6/tools/animals/blue-land-crab/)
+- [Leonida Stone Crab heatmap](https://gamemapa.com/en/gta-6/tools/animals/leonida-stone-crab/)
+- [Alpine Goat heatmap](https://gamemapa.com/en/gta-6/tools/animals/alpine-goat/)
+- [American Quarter Horse heatmap](https://gamemapa.com/en/gta-6/tools/animals/american-quarter-horse/)
+- [American Yorkshire Pig heatmap](https://gamemapa.com/en/gta-6/tools/animals/american-yorkshire-pig/)
+- [Bengal Tiger heatmap](https://gamemapa.com/en/gta-6/tools/animals/bengal-tiger/)
+- [Unique Black Bear heatmap](https://gamemapa.com/en/gta-6/tools/animals/unique-black-bear/)
+- [Unique Buck heatmap](https://gamemapa.com/en/gta-6/tools/animals/unique-buck/)
+- [Unique Coyote heatmap](https://gamemapa.com/en/gta-6/tools/animals/unique-coyote/)
+- [Unique Panther heatmap](https://gamemapa.com/en/gta-6/tools/animals/unique-panther/)
+- [Unique White Fox heatmap](https://gamemapa.com/en/gta-6/tools/animals/unique-white-fox/)
+- [Unique Wild Boar heatmap](https://gamemapa.com/en/gta-6/tools/animals/unique-wild-boar/)
+- [Unique Crocodile heatmap](https://gamemapa.com/en/gta-6/tools/animals/unique-crocodile/)
+- [Unique Swamp Alligator heatmap](https://gamemapa.com/en/gta-6/tools/animals/unique-swamp-alligator/)
+- [Green Tree Frog heatmap](https://gamemapa.com/en/gta-6/tools/animals/green-tree-frog/)
+- [Southern Leopard Frog heatmap](https://gamemapa.com/en/gta-6/tools/animals/southern-leopard-frog/)
+- [Southern Toad heatmap](https://gamemapa.com/en/gta-6/tools/animals/southern-toad/)
+- [Whitetail Deer heatmap](https://gamemapa.com/en/gta-6/tools/animals/deer/)
+- [White-Headed Capuchin heatmap](https://gamemapa.com/en/gta-6/tools/animals/white-headed-capuchin/)
+- [White River Otter heatmap](https://gamemapa.com/en/gta-6/tools/animals/white-river-otter/)
+- [Burmese Python heatmap](https://gamemapa.com/en/gta-6/tools/animals/burmese-python/)
+
+## Additional wildlife sightings
+- [Map Craves — Ragdoll sighting](https://maps.gamecraves.com/gta-6/map/?marker=cats-dogs-4)
+- [Map Craves — tiger transport event](https://maps.gamecraves.com/gta-6/mammals/mammals-2/)
+- [Map Craves — Balinese sighting](https://maps.gamecraves.com/gta-6/cats-dogs/cats-dogs-5/)
+- [Map Craves — Rottweiler sighting](https://maps.gamecraves.com/gta-6/cats-dogs/cats-dogs-1/)
+- [Map Craves — Labrador Retriever sighting](https://maps.gamecraves.com/gta-6/cats-dogs/cats-dogs-2/)
+- [Map Craves — Gloriana Dog sighting](https://maps.gamecraves.com/gta-6/cats-dogs/cats-dogs-6/)
+- [PowerPyx — cats and dogs](https://www.powerpyx.com/gta-6-all-cats-dogs/)
+- [Bullworth Longhair player report](https://www.reddit.com/r/grandtheftauto/comments/1y7zcx0/question_about_cat_locations/)

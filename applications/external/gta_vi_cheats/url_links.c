@@ -71,7 +71,8 @@ void gta_url_links_add(GtaUrlLinks* links, GtaUrlChoice choice) {
     /* Some legacy map-image columns actually contain an interactive GPS pin. */
     if(is_gps(choice.url)) {
         choice.kind = GtaUrlSource;
-        choice.map_index = !is_gps_pin(choice.url);
+        choice.map_index = !is_gps_pin(choice.url) && !strstr(choice.url, "?heat=") &&
+                           !strstr(choice.url, "&heat=");
     } else if(is_image(choice.url)) {
         choice.kind = GtaUrlMapImage;
         choice.map_index = false;

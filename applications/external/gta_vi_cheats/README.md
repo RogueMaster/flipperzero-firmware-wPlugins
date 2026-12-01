@@ -20,10 +20,10 @@ The home screen has 16 icons across two pages. Icons appear in this order, from 
 
 | Menu | What you'll find |
 | --- | --- |
-| **Glitches** | Dedicated exploit menu: warehouse money loop (with NFC map shortcut), cash duplication, stash overfill, trunk counter, early Thrax, Max Focus, first-person camera, raid reset, store reset, phone wall clipping, prologue chase shortcut, Nude Bottoms and Nude Top wardrobe glitches, and experimental frame-rate workaround. |
+| **Glitches** | Stash bag duplication, site-specific phone clipping, stat training, wardrobe and other reported exploits with patch-specific status. Patched methods are summarized separately. |
 | **PS5 Cheats** | Reported PlayStation controller sequences, effects, unlock prerequisites, and unverified-input labels. |
 | **Xbox Cheats** | Reported Xbox inputs and effects, including confidence notes for converted sequences. |
-| **Collections** | Individual checklists for collectibles, discoveries, WAiNK scans, special weapons, optional missions, challenges, stunts, and activities. |
+| **Collections** | Individual checklists for collectibles, discoveries, WAiNK scans, special weapons, optional missions, challenges, stunts, activities and wildlife. |
 | **Safe & Door Codes** | 71 safe combinations, door codes and puzzle passwords, with location and access clues. |
 | **Secret Missions** | 38 checkable optional encounters, hidden weapon finds, cash routes, stat rewards, and Easter eggs, grouped by the earliest reported story chapter. Uncertain unlocks appear at the end. |
 | **Randy's Wish List** | 22 vehicle requests with reported pickup clues, access conditions, and delivery progress. |
@@ -35,7 +35,7 @@ The home screen has 16 icons across two pages. Icons appear in this order, from 
 | **Dispatch** | Region-based browsing of 981 indexed pickups and activities, with progress tracking and a next-unchecked shortcut. |
 | **Mock Loaders** | Gallery of the enabled image sets. The app ships 30 GTA VI and 15 Dungeons & Dolphins images. |
 | **Mock Loader Settings** | Enable or disable each image set in the gallery, startup rotation and NFC module transitions. |
-| **Quick Guide** | 18 practical topics covering app controls, NFC maps, cheat use, live progress, missable rewards, free car registration, randomized safe codes and gameplay completion requirements. |
+| **Quick Guide** | 19 practical topics covering app controls, NFC maps, cheat use, live progress, missable rewards, free car registration, randomized safe codes, exploit compatibility and gameplay completion requirements. |
 
 ## Using the app
 
@@ -74,7 +74,7 @@ References may be individual interactive map pins, location-specific guides, map
 
 Wyman’s restoration projects use the same Links list for individual wreck markers and component guides. The restoration retains its own checkmark. Opening Links from NFC highlights the currently emulated link.
 
-The NFC plugin loads on demand, with a mock loading screen when enabled. The active URL appears on the emulation screen and scrolls if necessary. Press **Back** to stop emulation and return directly to the originating vehicle or collection checklist with the same item highlighted. Back from the Links list also returns to that checklist. Dispatch and the Infinite Money Glitch guide return to their detail screen instead. Hold **Back** during emulation to exit to the firmware.
+The NFC plugin loads on demand, with a mock loading screen when enabled. The active URL appears on the emulation screen and scrolls if necessary. Press **Back** to stop emulation and return directly to the originating vehicle or collection checklist with the same item highlighted. Back from the Links list also returns to that checklist. Dispatch returns to its detail screen instead. Hold **Back** during emulation to exit to the firmware.
 
 The app emulates a temporary firmware-generated NTAG215 NDEF URI and blinks the magenta LED during emulation; it does not write a physical tag, download images, require a Flipper internet connection, or change collection progress. The phone needs internet access to load the source page or its map/images. All Collections and vehicle/property checklist details, including Regional Dispatch, offer a source link. If a pickup-specific reference is unavailable, the link opens a shared guide or category index; use the item directions to identify the target.
 
@@ -100,30 +100,25 @@ Choose a region to open its first unchecked stop. Press **OK** to toggle its che
 
 Open the Glitches icon on the first home page. The menu contains 17 entries, including the warehouse walkthrough and wardrobe glitches. All entries are loaded from the glitch catalog.
 
-### Infinite Money Glitch
+### Current exploit compatibility
 
-Press **Right (Map)** anywhere in the walkthrough to emulate the [Apollo Aggregates warehouse location off Emory Avenue](https://gta6gps.com/?p=pin-916938). Press Back to stop emulation and return to the walkthrough. This is a location reference, not a collection checkmark.
+See **Quick Guide → Exploit compatibility** for the last reviewed game build and individual status summaries.
 
-The guide covers a **cars-and-cocaine warehouse loop** using vehicle storage at **Apollo Aggregates**, the red warehouse east of Hamlet in South Vice-Dale County, beside the teddy-bear van. This is a reported Story Mode exploit rather than an official cheat.
-
-1. **Register both vehicles before collecting.** Bring a **10-bag-slot van or delivery truck** and, for the experimental two-car swap, a **6-bag-slot car**. **Both must be owned/registered**, including the second car; register a stolen vehicle using the **Register** service at a Pay 'n' Spray or through Moses before storing cocaine. Do not rely on an unregistered stolen car retaining its cargo. Keep an untouched manual save. Chapter 2 is recommended to avoid Chapter 1 story-related money loss.
-2. **Collect cocaine and cash.** Empty the teddy-bear van outside, the parked van inside, the office table, and the office safe. Retrieve the cash-filled stash bag from the central open van. Store filled bags in the 10-slot van and the second car. **Do not drive away the interior warehouse van**, which is used as a repeat pickup.
-3. **Refresh the warehouse by switching characters.** Keep the collected cocaine stored in your vehicles, switch to the other playable character, then switch back and return to Apollo Aggregates. Recheck the indoor van and office safe for respawned cocaine; refill your vehicles and repeat as needed. If the loot does not reset, the **personal-vehicle manual save/reload** method remains a fallback; always use a separate save slot.
-4. **Try the two-car Dunk's trailer swap (unverified).** Back the full 10-slot van up to Dunk's drop-off and unload it, move it away, then reverse the filled 6-slot car into place and unload. A community poster claims that repeated character pickup/drop-off after swapping vehicles lets the storage keep paying, citing **$13,200 per drop-off**. **Actual credited payments are not established**; reports warn that the counter can change without payment. Do not assume the amount is repeatable.
-5. **Cash out and verify.** Check the real bank balance, pending sales and safehouse mailbox. If the two-car claim fails, use the repeatable warehouse pickup and sell full bags through a story-unlocked fence instead. Early-game buyers include Donnie or Dunk; **Tyrone** reportedly offers the strongest narcotics rate starting in Chapter 3. **Brian's Lockup** in Key Lento has a reported keypad code of `7700` and may pay after several in-game days. Fence demand, payout, and availability vary.
-
-**Reliability:** Warehouse respawns may depend on the save, story progress, or game updates. The two-car Dunk payout is an unverified community claim. Check the actual bank balance and keep a separate manual save before attempting the exploit.
+GTA VI title update **930.087.001** (PS5 01.003.000 / Xbox 1.0.3.0, November 30, 2026): [Rockstar patch notes](https://support.rockstargames.com/articles/2Xfk96a8GyQSMKFrogTzNL/gtavi-title-update-930-087-001-notes-ps5-xbox-series-x-or-s).
+- **Working:** [Stash bag duplication](https://insider-gaming.com/is-gta-6-money-glitch-fixed-gta-update/) was independently retested after the update. Use available cocaine, marked bills or jewelry; the exploit does not require warehouse respawns. [Mandy's house phone clip](https://insider-gaming.com/how-to-glitch-mandys-house-gta-6/) was also reproduced after the update.
+- **Patched:** Phone-induced first-person camera and Xbox Quick Resume frame-rate glitches (official notes). The [Hamlet teddy-bear van loot reset](https://www.reddit.com/r/GTAVI/comments/1y9yx10/so_they_have_patched_the_money_glitch/) and [armor-based Nude Top glitch](https://powerupgaming.co.uk/2026/11/30/gta-6-nudity-glitches/) are reported patched by players, not individually named by Rockstar. The warehouse map remains relevant to legitimate vehicle and location references.
+- **Unconfirmed:** Other site-specific wall clips, paired-prompt overfill, frozen trunk counter payouts, accelerated Focus gain, raid/store resets, early Thrax and police registration, relationship and magazine refill methods, and Scooter Bros vehicle duplication. Earlier reports do not establish compatibility with the current build.
 
 ### Free registration, stash bag exploits and Max Focus
 
 The cash duplication and Phone Wall Clip guides include recovery instructions.
 
-The one-time free registration tutorial remains in **Quick Guide**; the exploit and stat-farming instructions are under **Glitches**. The Infinite Money Glitch screen retains the warehouse Map shortcut.
+The one-time free registration tutorial remains in **Quick Guide**; the exploit and stat-farming instructions are under **Glitches**. The stash bag duplication guide is listed first; patched methods are summarized without obsolete walkthroughs.
 
 - **Free car registration:** Chapter 2 Moses tutorial grants one free registration/respray for an eligible tracker-free car with available storage. Use Find Another to preserve the waiver until the desired car is selected. The reported early Thrax phone-clipping route is a separate guide. No reproducible method for unlimited free registrations was established. Standard trackers become eligible at Pay n Spray early in Chapter 3; [PowerPyx confirms](https://www.powerpyx.com/gta-6-how-to-register-advanced-tracker-cars/) that Advanced tracker registration follows Randy's Wish List and Dale Mamba. [Moses registration guide](https://allthings.how/gta-6-how-to-register-a-car/) and [Chapter 2 Thrax walkthrough](https://finalboss.io/gta-6-truffade-thrax-starfish-island).
-- **Overfill stash bags:** The November 24 B Man Xbox video, summarized by [ViceVaulted](https://www.vicevaulted.com/d/gta6-stash-bag-overfill-infinite-stash-glitch), reports using a full bag plus a nearly empty bag, collecting only from paired prompts, and resetting loot by character switching. One bag reportedly exceeded $100,000. Test actual fence payouts and BuckMe capacity. PS5 replication is unverified. A [smaller overfill report](https://www.reddit.com/r/GTA6_playbook/comments/1y4lei5/duffel_bag_trick_to_increase_from_9600_to_10800/) describes collecting two adjacent pickups quickly. The [stuck trunk counter](https://www.vicevaulted.com/d/gta6-trunk-stash-counter-stuck-glitch) is a separate experimental method with inconsistent payouts.
-- **Stash Bag Cash Duplication Glitch:** Crouch, look down, drop a loaded bag from Items and spam Triangle/Y without moving until it reaches the desired value. Collect a single brick to start a second bag. Drop the maxed bag first, then the new bag; retrieve the maxed bag first, then the new bag to copy its full value in one successful cycle. Store one bag, keep the other and repeat with another brick. Sell within your available BuckMe capacity. [Video walkthrough (4:26–5:15)](https://www.youtube.com/watch?v=MLYmcKdmpcM), [player discussion](https://www.reddit.com/r/gtaglitches/comments/1y6zydm/unlimited_easy_faster_money_glitch/), [rapid pickup and duplication discussion](https://www.reddit.com/r/GTA6unmoderated/comments/1y78ks7/money_glitch/), [initial value boost guide](https://insider-gaming.com/how-to-gta-6-money-glitch-stash-bag-duplication/).
-- **Max Focus glitch:** Repeat Market Range Beginner at Rodgers Ranch, fully quitting the result screen before starting again; check the Focus stat of each character. [PowerPyx stat guide](https://www.powerpyx.com/gta-6-how-to-increase-character-stats-health-cardio-focus/) corroborates the basic method; [ViceVaulted](https://www.vicevaulted.com/d/gta6-focus-shooting-range-quit-farm) reports the creator's estimate of 5% per exit. This is stat training, not the Unlimited Focus cheat.
+- **Overfill stash bags / stuck trunk counter:** Unconfirmed on the current build. The old paired-prompt warehouse route relied on the reported patched Hamlet reset; a frozen trunk count never established a reliable payout. Use the independently tested drop/pickup method instead.
+- **Stash Bag Cash Duplication Glitch:** Crouch, look down, drop a loaded bag from Items and spam Triangle/Y without moving until it reaches the desired value. Collect a single available loot item or retrieve a spare low-value bag to start the second bag. Drop the maxed bag first, then the new bag; retrieve the maxed bag first, then the new bag to copy its full value in one successful cycle. Store one bag, keep the other and repeat with another loot item. Sell within your available BuckMe capacity. Tyrone is useful for narcotics; Yasmani for marked bills and jewelry. The one-cycle full-value copy remains a community-reported variant. A December 1 player reported a value reset above $72,000; no universal cap is established. [Video walkthrough (4:26–5:15)](https://www.youtube.com/watch?v=MLYmcKdmpcM), [player discussion](https://www.reddit.com/r/gtaglitches/comments/1y6zydm/unlimited_easy_faster_money_glitch/), [rapid pickup and duplication discussion](https://www.reddit.com/r/GTA6unmoderated/comments/1y78ks7/money_glitch/), [initial value boost guide](https://insider-gaming.com/how-to-gta-6-money-glitch-stash-bag-duplication/).
+- **Max Focus glitch (accelerated gain unconfirmed):** Repeat Market Range Beginner at Rodgers Ranch, fully quitting the result screen before starting again; check the Focus stat of each character. [PowerPyx stat guide](https://www.powerpyx.com/gta-6-how-to-increase-character-stats-health-cardio-focus/) corroborates the basic method; [ViceVaulted](https://www.vicevaulted.com/d/gta6-focus-shooting-range-quit-farm) reports the creator's estimate of 5% per exit. This is stat training, not the Unlimited Focus cheat.
 
 - **Police Truck Registration Glitch:** Register a trailer-towing sheriff or undercover Bison 1800 at Pay n Spray; search near Tola Bay or Forest Mill Rd. Not established. [Guide](https://gta6wiki.eu/guides/gta-6-keep-police-car/).
 
@@ -132,10 +127,9 @@ The one-time free registration tutorial remains in **Quick Guide**; the exploit 
 
 ### Wardrobe glitches
 
-- **Nude Bottoms Glitch:** Reported clothing-layer conflict using Open Denim Cutoffs, a one-piece swimsuit, the Distressed Trucker Denim Jacket and a sports bra. The outfit cannot reportedly be saved without restoring the shorts. [Game Secret](https://game-secret.com/guides/grand-theft-auto-vi/gta-6-how-to-remove-lucias-pants-and-underwear/).
-- **Nude Top Glitch:** Reported jacket, trunk outfit and Body Armor conflict with a footwear-change step. [Insider Gaming](https://insider-gaming.com/lucia-topless-glitch-gta-6/) reported successful tests on November 27. Both guides include prerequisites, controller inputs and recovery guidance. Keep a separate manual save; game updates and regional releases may behave differently.
+- **Nude Bottoms Glitch:** [Reported working after the November 30 update](https://powerupgaming.co.uk/2026/11/30/gta-6-nudity-glitches/); clothing-layer conflict using Open Denim Cutoffs, a one-piece swimsuit, the Distressed Trucker Denim Jacket and a sports bra. The outfit cannot reportedly be saved without restoring the shorts. [Game Secret](https://game-secret.com/guides/grand-theft-auto-vi/gta-6-how-to-remove-lucias-pants-and-underwear/).
 
-**Additional glitch guides:** [First-person camera](https://www.vicevaulted.com/d/gta6-first-person-camera-glitch), [illegal operation reset](https://www.vicevaulted.com/d/gta6-illegal-operation-raid-reset-death-glitch), [store cooldown reset](https://www.vicevaulted.com/d/gta6-store-robbery-reset-restart-mission-glitch), and [experimental Xbox frame-rate workaround](https://www.gta6heistguide.com/gta-6-glitches/). Reports are patch-sensitive; retain a separate manual save.
+**Additional glitch guides (unconfirmed on the current build):** [illegal operation reset](https://www.vicevaulted.com/d/gta6-illegal-operation-raid-reset-death-glitch), [store cooldown reset](https://www.vicevaulted.com/d/gta6-store-robbery-reset-restart-mission-glitch). Keep a separate manual save.
 
 ## Secret Missions and Easter eggs
 
@@ -148,7 +142,7 @@ The Four Horsemen puzzle documents the two email clues and Tallaloko cabin door 
 | Chapter 1 | **Three Sheets talking parrot** | Behind Three Sheets Liquor in Key Lento during Shirley's rum errand | Hidden cash near generator and in safe |
 | Chapter 1 only | **Cal's lost drugs** | Follow Cal's text and search the Recreation Area, Burned Houses, Pelican Valley, and Thorpe Adventures circles | Sellable packages; reported buyer payouts differ; missable |
 | Chapter 1, *Don Gone* | **Donnie's hidden revolver** | Open Donnie's Blista trunk before destruction | Unique H&L .38; missable |
-| Chapter 1 | **Hamlet ~$20,000 loot route** | Apollo Aggregates east of Hamlet, teddy-bear vans and warehouse; fence items and pawn the card | A reported combined route approaching $20K after sales; payout varies |
+| Chapter 1 | **Hamlet loot route** | Apollo Aggregates east of Hamlet; check for remaining one-time loot only | Teddy-bear van reset reported patched; current loot and payout unconfirmed |
 | Chapter 1 start | **The Final Flush** | Scan `#NOFLUSHERS` QR poster on Corsair Key; meet Dr. Merle at night in Tequesta | **Permanent stamina increase**, not health |
 | Chapter 1 start, Chapter 2 finish | **Kirk's Skunk Ape hunt** | Read a flyer, meet Kirk in the swamp at night, follow his multi-part quest | Cash and unique rifle during the line |
 | Chapter 1 / boat | **Derelict Spy Vessel** | Southern Permit Keys, deck hatch in wreck | Suppressed Assassin Nipper .38 pistol |
@@ -163,7 +157,7 @@ The Four Horsemen puzzle documents the two email clues and Tallaloko cabin door 
 | Vice City access, tower uncertain | **Literal Easter egg** | Nest atop a high broadcast tower | Short secret scene; no verified material reward |
 | Any chapter; Jason or Lucia | **The Backrooms** | Orange container at a dig site on east bank of Lake Tallaloko, north of Millport. | Permanent max stamina increase for the active character; Mind Maze Left Leg Award tattoo unlocked for purchase. |
 | Lucia, Chapter 2; potentially missable | **Arthur Morgan Hat** | Southern Port Gellhorn yard sale. | Genuine Cowboy Hat in wardrobe. |
-| Chapter 2 registration glitch; Chapter 3 No Flusher route | **Andrew Node's Thrax** | Ocean Beach headquarters; southern Starfish Island, Sabal Circle. | Tracker-free Thrax; $70,000 registration or reported free tutorial registration. |
+| Chapter 2 clip unconfirmed; Chapter 3 No Flusher route | **Andrew Node's Thrax** | Ocean Beach headquarters; southern Starfish Island, Sabal Circle. | Tracker-free Thrax; $70,000 registration or reported free tutorial registration. |
 | Return after the Chapter 1 fire; police zone clears around Chapter 3 | **Dolores the Snake** | Burned house, Key Lento. | Hidden encounter; no new reward reported. |
 | Jason; chapter unknown | **Backyard Wrestling** | Backyard American Mania ring behind a trailer in Hamlet. | Luchador Mask, Adrenaline and other stat items; card identity not established. |
 | Jason; after access to all substations | **Vice City Portal** | Badger R&D tower, Key Lento; Reactor 2, Turtle Head Power Station east of Hamlet. | Tommy Vercetti shirt and Malibu Zombie Bobber (see Standout Vehicles). |
@@ -182,7 +176,7 @@ The Four Horsemen puzzle documents the two email clues and Tallaloko cabin door 
 | Free roam; story requirement not established | **Marbelle Hotel Fog** | NW 8th Street, Crosstown; rear entrance, roof note and ground-floor safe `955214`. | Crowex Ambassador Breakfast watch and reported $234. |
 | Free roam; story gate unknown | **Haymarket Clown** | Haymarket building, Ocean Beach. | Easter egg only; no reward reported. |
 
-The in-app entries contain the detailed steps and specific location clues. For Kyle's chemical delivery, see [the FarmFix negotiation and stamina reward](https://getvicekeys.com/guides/gta-6-collect-chemicals-for-kyle). For the Hamlet cash route, the total combines several items and fences; it is **not** a guaranteed $20,000 cash pickup. The separate **Infinite Money Glitch** menu covers the disputed respawn/reset method. Some activities have a spoiler-heavy outcome, and certain Chapter 1 opportunities cannot be revisited after the story advances.
+The in-app entries contain the detailed steps and specific location clues. For Kyle's chemical delivery, see [the FarmFix negotiation and stamina reward](https://getvicekeys.com/guides/gta-6-collect-chemicals-for-kyle). The Hamlet cash route is no longer a dependable farming method; current one-time loot is unconfirmed. The separate stash bag duplication guide covers the working alternative. Some activities have a spoiler-heavy outcome, and certain Chapter 1 opportunities cannot be revisited after the story advances.
 
 Use **Collections → Easter Eggs** for mapped secret references and **Collections → Vice City Portal Route** for the ordered substation maps. Supported Secret Missions include a **Maps** shortcut to the related location detail. Back from NFC restores the map checklist; Back again restores the original Secret Missions list and focus.
 
@@ -379,8 +373,6 @@ The **Collections → Activities / Robberies** group provides individual checkli
 | Fence Sale Milestones | 4 | Manually mark when in-game cumulative sales reach $100k narcotics, $100k jewelry, $250k marked bills, and $200k vehicles. |
 | Challenge Milestones | 19 | Two reported vehicle-cheat thresholds per challenge family (5/10 and 10/10), plus 50 challenges for a trophy, 70 for 100%, and all 80 for the P-996 Lazer cheat. These are **19 milestone checkboxes**, separate from the **80 individually checkable objectives** listed under Challenge Objectives. |
 | Challenge Objectives | 80 | Each named Combat, Criminal, Exploration, Fitness, Shopping, Sports, Survival, and Vehicle objective has its own checkmark and requirement. Complete 70 for the documented 100% target. |
-| Bret's Target Decks | 15 tracked contracts; all 15 requirements documented | All 15 contracts retain separate checkmarks. The checklist includes the numbered sequence, species, weapons, delivery methods and rewards. |
-| Legendary Animals | 11 | Nine Bret clue hunts and two rare creatures; separate from Target Decks and the eight-animal challenge counter. Individual habitat-map screenshots are available for all 11; the marked zones and possible spawn clusters are not guaranteed stationary locations. |
 | Smash and Grabs | 35 | At least **34/35** for 100%; pawn shops after *Coffee Break*, jewelry after *Yasmani's Jewelry Jobs*. Check the back room. |
 | Stick-Up Store Leads | 107 reported store leads | The game counts **91** eligible stick-ups, of which **50** are needed. Store positions may be approximate; check the in-game robbery-map filter. 100 leads have individually assigned GTA6GPS venue pins. Four additional numbered Balsero and Buckskin Swamp branches have individual alternate maps; the two Grassrivers records offer both branch maps until the correct branch is identified. The generic liquor store has a reported Little Cuba venue map. All 107 leads offer individual venue maps or paired candidate maps. Venue pins do not establish robbery eligibility. |
 | Kitty Litter Labs | 20 reported lab sites | Follow Tyrone’s Chapter 3 storyline; locate the smoking lab vents and laundry vans. Individual search-area screenshots and timestamped walkthroughs supplement map pins and written directions. The 20-site map roster is represented, including North Crosstown Condo (5191); the North Crosstown garage match remains provisional. The Spin On This finale remains tracked in Optional Missions. New named GPS markers cover Zenon, Rockridge apartment, Slator Towing and Safia; the Slinger marker is a comparison lead only. |
@@ -395,6 +387,18 @@ The **Collections → Activities / Robberies** group provides individual checkli
 | Basketball Hoops | 100 individual GTA6GPS maps | **90/100 hoops** required for the reported 100% threshold. Score at each distinct basket you check. |
 
 **Basketball Hoops:** The checklist uses all 100 individual [GTA6GPS hoop markers](https://gta6gps.com/map/game/basketball-hoops), grouped by region and identified by their map pin. Each entry directly emulates its own map. Score at each distinct basket before checking it off. The former numbered guide and duplicate search leads are no longer tracked; only the GTA6GPS checklist contributes to hoop progress.
+
+## Wildlife
+
+Open **Collections → Wildlife** for the following sections.
+
+| Section | Coverage | Details |
+| --- | --- | --- |
+| Species & Fishing Checklists | 255 species across nine categories | Fishing, hunting animals, birds, cats, dogs, mammals, aquatic animals, reptiles and amphibians, and other animals. Select an individual species for identification, encounter notes and NFC map or habitat links. All 255 have links; 251 have GTA6GPS references, including regional search maps for eight cats and five aquatic species. Ragdoll also has an individual reported sighting pin; repeat spawning remains unconfirmed. The Capri Cat House is a multi-breed study location; select an unresolved breed for its linked guide. All 35 fish have named hotspots in the combined GTA6GPS and GTABase fishing references; Channel Catfish and Great Barracuda retain their GTA6GPS regional links and have individually linked alternate fishing hotspots. Snowbird Raccoon has a reported Key Lento random event. Pretty Pig has an unconfirmed player sighting in a Gellhorn trailer park; four other costumed animals have identification guides but no reported encounter location. Map links identify reported locations or search areas rather than guaranteed spawns. Use Right in a list to check an item; OK opens details, with Check/Undo and Emulate. Mark fish when caught and other animals when studied. Species checkmarks are separate from Bret’s contracts and legendary hunts. |
+| Bret's Target Decks | 15 tracked contracts; all 15 requirements documented | All 15 contracts retain separate checkmarks. The checklist includes the numbered sequence, species, weapons, delivery methods and rewards. |
+| Legendary Animals | 11 | Nine Bret clue hunts and two rare creatures; separate from Target Decks and the eight-animal challenge counter. Individual habitat-map screenshots are available for all 11; the marked zones and possible spawn clusters are not guaranteed stationary locations. |
+
+**Species heatmaps:** Additional individual heatmaps for hunting animals (including all eight unique targets), reptiles, mammals and coastal crabs are available through NFC alongside the existing GTA6GPS references.
 
 **Rare animal sale values:** Nine wildlife entries now include reported Pristine and Good payouts from the [November 25 GTA Zone hunting guide](https://gta-zone.com/news/gta-6-hunting-guide/). These are ordinary rare variants, not Snapmatic rewards.
 
@@ -519,7 +523,7 @@ The catalog contains 10,150 distinct item-to-URL references across 2,877 linked 
 - Shooting Range: all 42 medal entries include reported target scores or times.
 - Drone Trials: 42 trial entries include prize amounts and par times.
 - Race Challenges: all 13 entries include medal targets; Unique Race Wins tracks 40 separate races.
-- Wildlife: the Quick Guide covers animal study, fishing and hunting delivery mechanics.
+- Wildlife: Collections → Wildlife provides species checklists, Bret’s Target Decks and Legendary Animals. The Quick Guide covers animal study, fishing and hunting delivery mechanics.
 - Book Swaps: all seven shelves have visual approach clues and reading controls; the publication guide includes alternate copies during Climbing the Cellerichain.
 - Kenton’s Treasures: all 41 reported relics are listed across seven sets, separate from the 33 underwater discoveries.
 - Standout Vehicles: available performance ratings, acquisition instructions, registration costs and tracker conditions are included where reported.
