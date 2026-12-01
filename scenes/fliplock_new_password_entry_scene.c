@@ -83,6 +83,8 @@ bool create_new_password_entry(void* context) {
         }
     }
 
+    storage_file_close(app->storage_file);
+
     return success;
 }
 

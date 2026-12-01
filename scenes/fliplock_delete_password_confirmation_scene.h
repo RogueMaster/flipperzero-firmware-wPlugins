@@ -6,6 +6,15 @@
 extern "C" {
 #endif
 
+#define FLIPLOCK_DELETE_PASSWORD_CONFIRMATION_FLAG \
+    "Delete Password Confirmation Scene"
+
+typedef enum {
+    FlipLockDeletePasswordConfirmationEventCancelRequest,
+    FlipLockDeletePasswordConfirmationEventDeleteRequest,
+    FlipLockDeletePasswordConfirmationEventCount
+} FlipLockDeletePasswordConfirmationEvent;
+
 void fliplock_delete_password_confirmation_on_enter(void* context);
 bool fliplock_delete_password_confirmation_on_event(
     void* context,

@@ -31,7 +31,7 @@ void fliplock_delete_confirmation_on_enter(void* context) {
     dialog_ex_reset(app->dialog);
     dialog_ex_set_header(
         app->dialog,
-        "Confirm Deletion of",
+        "Do You Want To Delete",
         64U,
         22U,
         AlignCenter,
