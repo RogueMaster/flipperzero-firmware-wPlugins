@@ -1,6 +1,6 @@
 # Hit the Number
 
-HIT THE NUMBER is a simple logic/guessing game. It is best played with 2 people using a pen and paper, taking turns guessing the other person's 4 digits number in 10 tries. Due to the limited room on the Flipper Zero, it is adapted to 9 tries to guess which make it slightly more difficult.
+HIT THE NUMBER is a simple logic/guessing game. It is best played with 2 people using a pen and paper, taking turns guessing the other person's 4 digits number in 10 tries. My mom taught me this game when I was a little boy and I programmed it countless times in many devices over the years. Due to the limited room on the Flipper Zero, it is adapted to 9 tries to guess which make it slightly more difficult.
 
 In a nutshell, you have 9 tries to guess the "secret" 4-digit number the Flipper Zero selected. You input a 4-digit "guess" and get input back on how well your guess did.
 
@@ -20,12 +20,10 @@ If you guessed 8246, the feedback would have been 8246-00 which is VERY powerful
 
 The goal is to score 4 bullseyes!
 
-=======
-
 To report a bug or suggest a change, use [GitHub Issues](https://github.com/ad2120/Hit-the-Number/issues).
 
 ## License and credits
 
 Created by A Segal. Released under the [MIT License](LICENSE). Portions of the
-UI setup are adapted from Derek Jamison's Basic Scenes tutorial. See the
+UI setup are adapted from Derek Jamison's Basic Scenes tutorial. Development of this app was partially assisted by artificial intelligence (AI). See the
 [third-party notice](THIRD_PARTY_NOTICES.md) for attribution and license text.
