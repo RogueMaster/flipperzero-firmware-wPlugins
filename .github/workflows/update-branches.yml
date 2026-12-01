@@ -2,12 +2,12 @@ name: Update PR branches
 
 # main requires branches to be up to date, and auto-merge never updates one by itself: after each
 # push, bring every auto-merging PR up to date so it re-runs CI on top of main and merges alone.
-# A PR opened (or set to auto-merge) after the last push is already behind, so those events count too.
+# A PR set to auto-merge after the last push may already be behind, so that event counts too.
 on:
   push:
     branches: [main]
   pull_request:
-    types: [opened, reopened, auto_merge_enabled]
+    types: [auto_merge_enabled]
   workflow_dispatch:
 
 permissions: {}
