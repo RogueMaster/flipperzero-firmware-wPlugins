@@ -109,12 +109,8 @@ typedef struct {
     uint8_t uid_prefix[EXTENDED_UID_PREFIX_LENGTH]; // fixed part of a 7-byte UID
     uint8_t atqa[2];
     uint8_t sak;
-    PatternType pattern;
-    uint32_t start_uid;
-    uint32_t end_uid;
-    uint32_t step;
+    PatternResult brute_pattern;  // Detected pattern + samples for on-the-fly enumeration
     uint32_t current_uid;
-    uint32_t bitmask;  // For bitmask patterns
     uint32_t delay_ms;
     uint32_t pause_every;
     uint32_t pause_duration_s;
@@ -231,43 +227,10 @@ static uint32_t uid_brute_smarter_calculate_uid(UidBruteSmarter* instance, uint3
         return 0;
     }
 
-    UidBruteSmartApp* app = instance->app;
-
-    switch(app->pattern) {
-        case PatternInc1:
-        case PatternUnknown:
-            // Simple linear increment by 1
-            return app->start_uid + iteration;
-
-        case PatternIncK:
-        case PatternLe16:
-            // Linear increment by step (K, or 0x10000 for the 16-bit counter pattern)
-            return app->start_uid + (iteration * app->step);
-
-        case PatternBitmask:
-            // Bitmask pattern - iterate through bit combinations
-            {
-                uint32_t base = app->start_uid;
-                uint32_t bitmask = app->bitmask;
-                uint32_t current_uid = base;
-                uint32_t temp = iteration;
-
-                // Set bits according to iteration value
-                for(uint8_t i = 0; i < 32; i++) {
-                    if((bitmask >> i) & 1u) {
-                        if(temp & 1u) {
-                            current_uid |= (1u << i);
-                        }
-                        temp >>= 1;
-                    }
-                }
-                return current_uid;
-            }
-
-        default:
-            ERROR_LOG("[CALC_UID] Unknown pattern type: %d", app->pattern);
-            return app->start_uid;
-    }
+    // Single source of truth for candidate ordering: skips known samples, walks
+    // gaps first then outward for linear patterns, and enumerates bitmask
+    // patterns by ascending Hamming distance. Shared with pattern_engine_build_range.
+    return pattern_engine_uid_at(&instance->app->brute_pattern, iteration);
 }
 
 static bool uid_brute_smarter_is_key_debounced(UidBruteSmarter* instance) {
@@ -1284,16 +1247,17 @@ static void uid_brute_smarter_start_brute_force(UidBruteSmarter* instance) {
     }
 
     // Store pattern info for on-the-fly UID calculation (no pre-generation!)
-    instance->app->pattern = result.type;
-    instance->app->start_uid = result.start_uid;
-    instance->app->end_uid = result.end_uid;
-    instance->app->step = result.step;
-    instance->app->bitmask = result.bitmask;
+    instance->app->brute_pattern = result;
     instance->app->total_range_size = result.range_size;
 
-    INFO_LOG("[START_BRUTE] Pattern: %s, Range: %08lX-%08lX, Step: %lu, Size: %lu UIDs",
+    // Log the first and last *emitted* UIDs. start_uid/end_uid live in each
+    // pattern's own domain (byte-swapped for LE, decimal for BCD), so printing
+    // them raw would be misleading; uid_at() always yields real UID values.
+    INFO_LOG("[START_BRUTE] Pattern: %s, First: %08lX, Last: %08lX, Step: %lu, Size: %lu UIDs",
              pattern_engine_get_name(result.type),
-             result.start_uid, result.end_uid, result.step, result.range_size);
+             pattern_engine_uid_at(&result, 0),
+             pattern_engine_uid_at(&result, result.range_size - 1u),
+             result.step, result.range_size);
 
     instance->current_iteration = 0;
     instance->app->should_stop = false;

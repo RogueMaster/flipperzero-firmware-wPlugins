@@ -14,11 +14,12 @@ static void test_pattern_engine_detect_single_uid(void) {
     
     TEST_ASSERT_TRUE(pattern_engine_detect(uids, 1, &result));
     TEST_ASSERT_EQUAL_INT(PatternUnknown, result.type);
-    // Actual calculation: start = uid - 100, end = uid + 100 (201 UIDs total)
+    // start = uid - 100, end = uid + 100 (201 positions); the one known sample is
+    // skipped, so 200 candidates remain.
     TEST_ASSERT_TRUE(result.start_uid <= 0x12345678);
     TEST_ASSERT_TRUE(result.end_uid >= 0x12345678);
     TEST_ASSERT_EQUAL_UINT(1, result.step);
-    TEST_ASSERT_EQUAL_UINT(201, result.range_size);
+    TEST_ASSERT_EQUAL_UINT(200, result.range_size);
 }
 
 // Test 2: Pattern detection - +1 linear pattern
@@ -92,7 +93,8 @@ static void test_pattern_engine_detect_unknown_pattern(void) {
     TEST_ASSERT_EQUAL_HEX32(0x1000, result.start_uid);
     TEST_ASSERT_EQUAL_HEX32(0x101F, result.end_uid);
     TEST_ASSERT_EQUAL_HEX32(0x001F, result.bitmask);
-    TEST_ASSERT_EQUAL_UINT(32, result.range_size);
+    // 2^5 = 32 combinations minus the 4 known samples that are skipped.
+    TEST_ASSERT_EQUAL_UINT(28, result.range_size);
 }
 
 // Test 7: Pattern detection - boundary conditions
@@ -421,6 +423,181 @@ static void test_pattern_engine_bitmask_msb_bit31(void) {
     TEST_ASSERT_EQUAL_HEX32(0x80000001u, range[1]);
 }
 
+static bool uids_contains(const uint32_t* arr, uint16_t n, uint32_t v) {
+    for(uint16_t i = 0; i < n; i++) {
+        if(arr[i] == v) return true;
+    }
+    return false;
+}
+
+static bool is_valid_bcd(uint32_t v) {
+    for(uint8_t i = 0; i < 8; i++) {
+        if(((v >> (i * 4)) & 0xFu) > 9u) return false;
+    }
+    return true;
+}
+
+// Test 26: True little-endian 32-bit counter (byte-swap) is detected (#3).
+// 01 00 00 00, 02 00 00 00, 03 00 00 00 read big-endian have delta 0x01000000,
+// which blows past the +K ceiling and used to fall through to bitmask/unknown.
+static void test_pattern_engine_detect_le_byteswap_counter(void) {
+    uint32_t uids[] = {0x01000000u, 0x02000000u, 0x03000000u};
+    PatternResult result;
+
+    TEST_ASSERT_TRUE(pattern_engine_detect(uids, 3, &result));
+    TEST_ASSERT_EQUAL_INT(PatternLeInc, result.type);
+    TEST_ASSERT_EQUAL_UINT(1, result.step);
+
+    uint32_t range[32];
+    uint16_t n = 0;
+    TEST_ASSERT_TRUE(pattern_engine_build_range(&result, range, 32, &n));
+    // Known samples are skipped, and every emitted candidate is a byte-swapped
+    // counter (low 24 bits stay zero for these small domain values).
+    for(uint16_t i = 0; i < n; i++) {
+        TEST_ASSERT_FALSE(uids_contains(uids, 3, range[i]));
+        TEST_ASSERT_EQUAL_HEX32(0x00000000u, range[i] & 0x00FFFFFFu);
+    }
+    TEST_ASSERT_TRUE(uids_contains(range, n, 0x04000000u));
+}
+
+// Test 27: BCD counter crossing a nibble boundary is detected (#4).
+// 0x18, 0x19, 0x20 are decimals 18, 19, 20 (uniform +1), which hex-looks like a
+// +1 then +7 jump. Counting in decimal skips every invalid A..F nibble.
+static void test_pattern_engine_detect_bcd_counter(void) {
+    uint32_t uids[] = {0x18u, 0x19u, 0x20u};
+    PatternResult result;
+
+    TEST_ASSERT_TRUE(pattern_engine_detect(uids, 3, &result));
+    TEST_ASSERT_EQUAL_INT(PatternBcd, result.type);
+    TEST_ASSERT_EQUAL_UINT(1, result.step);
+
+    uint32_t range[64];
+    uint16_t n = 0;
+    TEST_ASSERT_TRUE(pattern_engine_build_range(&result, range, 64, &n));
+    for(uint16_t i = 0; i < n; i++) {
+        TEST_ASSERT_TRUE(is_valid_bcd(range[i]));
+        TEST_ASSERT_FALSE(uids_contains(uids, 3, range[i]));
+    }
+    // The decimal neighbour 21 (0x21) is reachable; the sample 0x20 is skipped.
+    TEST_ASSERT_TRUE(uids_contains(range, n, 0x21u));
+    TEST_ASSERT_FALSE(uids_contains(range, n, 0x20u));
+}
+
+// Test 28: Bitmask candidates are emitted by ascending Hamming distance (#5).
+static void test_pattern_engine_bitmask_hamming_order(void) {
+    PatternResult pattern = {
+        .type = PatternBitmask,
+        .start_uid = 0x00000000u,
+        .end_uid = 0x00001111u,
+        .step = 1,
+        .bitmask = 0x00001111u, // bits 0, 4, 8, 12
+        .range_size = 16,
+        .sample_count = 0,
+    };
+
+    uint32_t range[16];
+    uint16_t n = 0;
+    TEST_ASSERT_TRUE(pattern_engine_build_range(&pattern, range, 16, &n));
+    TEST_ASSERT_EQUAL_UINT(16, n);
+    // popcount 0
+    TEST_ASSERT_EQUAL_HEX32(0x0000u, range[0]);
+    // popcount 1, ascending varying-bit order
+    TEST_ASSERT_EQUAL_HEX32(0x0001u, range[1]);
+    TEST_ASSERT_EQUAL_HEX32(0x0010u, range[2]);
+    TEST_ASSERT_EQUAL_HEX32(0x0100u, range[3]);
+    TEST_ASSERT_EQUAL_HEX32(0x1000u, range[4]);
+    // first popcount 2 combination
+    TEST_ASSERT_EQUAL_HEX32(0x0011u, range[5]);
+}
+
+// Test 29: Linear ordering walks interior gaps first, then alternates outward,
+// and never re-emits a known sample (#1 + #2).
+static void test_pattern_engine_linear_gaps_then_outward(void) {
+    PatternResult pattern = {
+        .type = PatternInc1,
+        .start_uid = 0,
+        .end_uid = 10,
+        .step = 1,
+        .samples = {2, 6},
+        .sample_count = 2,
+    };
+    // 11 positions, 2 samples -> 9 candidates
+    pattern.range_size = 9;
+
+    uint32_t range[9];
+    uint16_t n = 0;
+    TEST_ASSERT_TRUE(pattern_engine_build_range(&pattern, range, 9, &n));
+    TEST_ASSERT_EQUAL_UINT(9, n);
+    // interior gaps between 2 and 6, ascending
+    TEST_ASSERT_EQUAL_UINT(3, range[0]);
+    TEST_ASSERT_EQUAL_UINT(4, range[1]);
+    TEST_ASSERT_EQUAL_UINT(5, range[2]);
+    // then alternate outward: below, above, below, above, ...
+    TEST_ASSERT_EQUAL_UINT(1, range[3]);
+    TEST_ASSERT_EQUAL_UINT(7, range[4]);
+    TEST_ASSERT_EQUAL_UINT(0, range[5]);
+    TEST_ASSERT_EQUAL_UINT(8, range[6]);
+    TEST_ASSERT_EQUAL_UINT(9, range[7]);
+    TEST_ASSERT_EQUAL_UINT(10, range[8]);
+    // samples never appear
+    TEST_ASSERT_FALSE(uids_contains(range, n, 2));
+    TEST_ASSERT_FALSE(uids_contains(range, n, 6));
+}
+
+// Test 31: An LE counter whose low byte overflows must not be stolen by the
+// non-uniform +K GCD fallback. Counters 254,255,256 are raw 0xFE000000,
+// 0xFF000000, 0x00010000; their BE deltas share GCD 0x10000 (a power of two),
+// which previously collapsed them onto a +0x10000 grid and dropped the wrap.
+static void test_pattern_engine_le_lowbyte_overflow(void) {
+    uint32_t uids[] = {0xFE000000u, 0xFF000000u, 0x00010000u};
+    PatternResult result;
+
+    TEST_ASSERT_TRUE(pattern_engine_detect(uids, 3, &result));
+    TEST_ASSERT_EQUAL_INT(PatternLeInc, result.type);
+    TEST_ASSERT_EQUAL_UINT(1, result.step);
+    // +1 counter -> +-100 window (203 positions) minus the 3 known samples.
+    TEST_ASSERT_EQUAL_UINT(200, result.range_size);
+
+    uint32_t range[256];
+    uint16_t n = 0;
+    TEST_ASSERT_TRUE(pattern_engine_build_range(&result, range, 256, &n));
+    for(uint16_t i = 0; i < n; i++) {
+        TEST_ASSERT_FALSE(uids_contains(uids, 3, range[i]));
+    }
+    // counter 253 (0xFD000000) and 257 (0x01010000) are reachable neighbours
+    TEST_ASSERT_TRUE(uids_contains(range, n, 0xFD000000u));
+    TEST_ASSERT_TRUE(uids_contains(range, n, 0x01010000u));
+}
+
+// Test 32: An even BCD step across a decade boundary must stay BCD, not get
+// captured by the power-of-two GCD fallback. 0x18,0x20,0x22 are decimals
+// 18,20,22 (+2); hex deltas are 8 and 2 with GCD 2.
+static void test_pattern_engine_bcd_even_step(void) {
+    uint32_t uids[] = {0x18u, 0x20u, 0x22u};
+    PatternResult result;
+
+    TEST_ASSERT_TRUE(pattern_engine_detect(uids, 3, &result));
+    TEST_ASSERT_EQUAL_INT(PatternBcd, result.type);
+    TEST_ASSERT_EQUAL_UINT(2, result.step);
+
+    uint32_t range[64];
+    uint16_t n = 0;
+    TEST_ASSERT_TRUE(pattern_engine_build_range(&result, range, 64, &n));
+    for(uint16_t i = 0; i < n; i++) {
+        TEST_ASSERT_TRUE(is_valid_bcd(range[i]));
+        TEST_ASSERT_FALSE(uids_contains(uids, 3, range[i]));
+    }
+    // decimal 24 (0x24) is on the +2 grid and reachable; sample 0x20 is skipped
+    TEST_ASSERT_TRUE(uids_contains(range, n, 0x24u));
+    TEST_ASSERT_FALSE(uids_contains(range, n, 0x20u));
+}
+
+// Test 30: New pattern names.
+static void test_pattern_engine_get_name_new_types(void) {
+    TEST_ASSERT_EQUAL_STRING("LE Counter", pattern_engine_get_name(PatternLeInc));
+    TEST_ASSERT_EQUAL_STRING("BCD Counter", pattern_engine_get_name(PatternBcd));
+}
+
 // Test runner
 void test_pattern_engine_run_all(void) {
     printf("\n");
@@ -454,6 +631,13 @@ void test_pattern_engine_run_all(void) {
     RUN_TEST(test_pattern_engine_inck_small_base_alignment);
     RUN_TEST(test_pattern_engine_inck_high_range_no_overflow);
     RUN_TEST(test_pattern_engine_bitmask_msb_bit31);
+    RUN_TEST(test_pattern_engine_detect_le_byteswap_counter);
+    RUN_TEST(test_pattern_engine_detect_bcd_counter);
+    RUN_TEST(test_pattern_engine_bitmask_hamming_order);
+    RUN_TEST(test_pattern_engine_linear_gaps_then_outward);
+    RUN_TEST(test_pattern_engine_le_lowbyte_overflow);
+    RUN_TEST(test_pattern_engine_bcd_even_step);
+    RUN_TEST(test_pattern_engine_get_name_new_types);
 
     unity_end();
 }

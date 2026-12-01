@@ -5,7 +5,7 @@
 [![Build Status](https://github.com/fbettag/uid_brute_smarter/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/fbettag/uid_brute_smarter/actions/workflows/test.yml)
 [![License: BSD-3-Clause](https://img.shields.io/badge/License-BSD%203--Clause-blue.svg)](https://opensource.org/licenses/BSD-3-Clause)
 [![Flipper Zero](https://img.shields.io/badge/Flipper%20Zero-Compatible-green.svg)](https://flipperzero.one/)
-[![Tests](https://img.shields.io/badge/tests-84%2F84%20passing-brightgreen.svg)](#-testing)
+[![Tests](https://img.shields.io/badge/tests-96%2F96%20passing-brightgreen.svg)](#-testing)
 
 **Keywords:** Flipper Zero app, NFC UID brute force, ISO14443-3A UID emulation, UID-only access control audit, MIFARE UID testing, card serial number pattern analysis, Momentum Firmware FAP, authorized security testing.
 
@@ -138,7 +138,7 @@ Host-side unit tests cover the pattern engine, NFC file parsing, key management,
 make -C tests NO_COVERAGE=1 test
 ```
 
-7 suites, **84 tests, all passing**. The in-repo Unity harness runs `setUp`/`tearDown` around each test and provides upstream-compatibility macros (`TEST_ASSERT_EQUAL_UINT32`, `UNITY_BEGIN`, `*_MESSAGE` variants).
+7 suites, **96 tests, all passing**. The in-repo Unity harness runs `setUp`/`tearDown` around each test and provides upstream-compatibility macros (`TEST_ASSERT_EQUAL_UINT32`, `UNITY_BEGIN`, `*_MESSAGE` variants).
 
 ## 🔧 Compatibility
 
