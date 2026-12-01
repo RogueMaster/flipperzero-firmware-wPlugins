@@ -15,6 +15,6 @@ App(
     fap_category="NFC",
     fap_author="fbettag",
     fap_weburl="https://github.com/fbettag/uid_brute_smarter",
-    fap_version="1.1",
+    fap_version="1.2",
     fap_description="NFC UID brute-force with pattern detection, reader hit detection and 7-byte UID support",
 )

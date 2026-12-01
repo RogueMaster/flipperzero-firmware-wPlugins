@@ -19,6 +19,7 @@ DEBUG = 0
 # If OS environment has DIST_SUFFIX set, it will be used instead
 
 if not os.environ.get("DIST_SUFFIX"):
+
     def git(*args):
         import subprocess
 

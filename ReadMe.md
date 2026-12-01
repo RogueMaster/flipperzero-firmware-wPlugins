@@ -41,6 +41,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - Added: [WildBoar Lab v0.7 (By WildBoar-Lab)](https://github.com/WildBoar-Lab/WildBoar-Lab)
 - Updated: [GTA VI Companion v2.2 (By RogueMaster)](https://github.com/RogueMaster/GTA_VI_Companion)
 - Updated: [HAM v0.7 (By lumen-rot & AzureSky)](https://github.com/AzureSky/flipper-ham)
+- Updated: [UID Brute Smarter v1.2 (By fbettag)](https://github.com/fbettag/uid_brute_smarter)
 
 <a name="release"></a>
 
@@ -1074,7 +1075,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [UDECard v1.0.4 (By hahnworks)](https://github.com/hahnworks/UDECard) - Duisburg-Essen student card reader | `NFC` |
 | [UHF Expansion v1.9 (By mtoolstec)](https://github.com/mtoolstec/fz-uhf-expansion) | `GPIO` |
 | [UHF RFID WIP v1.0 (By frux-c)](https://github.com/frux-c/uhf_rfid) `Req: M100 or QM100` | `GPIO` |
-| [UID Brute Smarter v1.1 (By fbettag)](https://github.com/fbettag/uid_brute_smarter) | `NFC` |
+| [UID Brute Smarter v1.2 (By fbettag)](https://github.com/fbettag/uid_brute_smarter) | `NFC` |
 | [UL-C Bruteforce Optimized v1.0 (By noproto)](https://github.com/zc-public/breakme-resources/tree/main/flipper_apps) | `NFC` |
 | [UL-C Relay v1.0 (By noproto)](https://github.com/zc-public/breakme-resources/tree/main/flipper_apps) | `NFC` |
 | [ULCFKey Recovery v2.3 (By rohanday3; based on ULCFKey By noproto)](https://github.com/rohanday3/ulcfkey-recovery) | `NFC` |

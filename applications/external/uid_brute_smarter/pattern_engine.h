@@ -38,14 +38,35 @@
 extern "C" {
 #endif
 
+#define PATTERN_ENGINE_MAX_SAMPLES 5u
+
 typedef enum {
     PatternUnknown,
     PatternInc1,
     PatternIncK,
     PatternLe16,
-    PatternBitmask
+    PatternBitmask,
+    PatternLeInc, // byte-swapped (little-endian) counter: raw UID = bswap32(domain)
+    PatternBcd // binary-coded-decimal counter: raw UID = bcd_encode(decimal domain)
 } PatternType;
 
+/**
+ * Pattern description plus the observed samples that produced it.
+ *
+ * start_uid/end_uid/step live in the pattern's native *domain*:
+ *   - Inc1 / IncK / Unknown / Bitmask : raw 32-bit UID values
+ *   - PatternLeInc                     : the byte-swapped counter value
+ *                                        (emitted UID = bswap32(domain value))
+ *   - PatternBcd                       : the decimal counter value
+ *                                        (emitted UID = packed BCD of the value)
+ *
+ * range_size is the number of *candidate* UIDs pattern_engine_uid_at() yields:
+ * the full ordered enumeration with the known samples removed (see uid_at).
+ *
+ * samples[] holds the observed UIDs sorted ascending; sample_count == 0 means
+ * "no samples recorded" and disables reordering/sample-skipping (plain ascending
+ * enumeration), which keeps manually constructed PatternResults deterministic.
+ */
 typedef struct {
     PatternType type;
     uint32_t start_uid;
@@ -53,6 +74,8 @@ typedef struct {
     uint32_t step;
     uint32_t range_size;
     uint32_t bitmask;
+    uint32_t samples[PATTERN_ENGINE_MAX_SAMPLES];
+    uint8_t sample_count;
 } PatternResult;
 
 /**
@@ -79,6 +102,25 @@ bool pattern_engine_build_range(
     uint16_t* actual_size);
 
 /**
+ * @brief Return the index-th candidate UID of a detected pattern.
+ *
+ * This is the single source of truth for candidate ordering, shared by the
+ * live brute-force loop and pattern_engine_build_range(). The sequence:
+ *   - skips the known samples (result->samples), so already-owned cards are
+ *     never emulated (unless skipping would leave nothing, then they are kept);
+ *   - for linear patterns, walks the gaps between the samples first, then
+ *     alternates outward (min-1, max+1, min-2, max+2, ...), because an unknown
+ *     card from the same batch sits statistically close to the known ones;
+ *   - for bitmask patterns, enumerates by ascending Hamming distance so low
+ *     bit-flip combinations are tried before deep ones.
+ *
+ * @param result Detected pattern (with samples populated by pattern_engine_detect)
+ * @param index  Candidate index in [0, result->range_size)
+ * @return The candidate UID, or result->start_uid on invalid input
+ */
+uint32_t pattern_engine_uid_at(const PatternResult* result, uint32_t index);
+
+/**
  * @brief Get human-readable pattern name
  * @param type Pattern type
  * @return String representation of pattern type
@@ -93,6 +135,20 @@ const char* pattern_engine_get_name(PatternType type);
  * @return true if range is valid, false otherwise
  */
 bool pattern_engine_validate_range(uint32_t start, uint32_t end, uint32_t step);
+
+/**
+ * @brief Extract variable 32-bit UID (and optional 3-byte prefix for 7-byte UIDs)
+ * @param raw_uid Raw UID bytes from ISO14443-3A tag
+ * @param uid_len UID length (must be 4 or 7)
+ * @param uid_out Output 32-bit big-endian UID value (low 4 bytes for 7-byte UIDs)
+ * @param prefix_out Optional 3-byte output buffer for 7-byte UID manufacturer prefix
+ * @return true if valid 4- or 7-byte non-degenerate UID extracted, false otherwise
+ */
+bool pattern_engine_extract_uid(
+    const uint8_t* raw_uid,
+    uint8_t uid_len,
+    uint32_t* uid_out,
+    uint8_t prefix_out[3]);
 
 #ifdef __cplusplus
 }
