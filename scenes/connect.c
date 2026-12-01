@@ -1,4 +1,5 @@
 #include "../loratalk_app_i.h"
+#include "loratalk_icons.h"
 
 /* Startup: find the module and read its settings. */
 
@@ -6,12 +7,10 @@ void loratalk_scene_connect_on_enter(void* context) {
     LoRaTalkApp* app = context;
 
     widget_reset(app->widget);
+    // Logo fills the top 50 rows; the status line sits below it.
+    widget_add_icon_element(app->widget, 0, 0, &I_loratalk_logo);
     widget_add_string_element(
-        app->widget, 64, 22, AlignCenter, AlignCenter, FontPrimary, "Connecting...");
-    widget_add_string_element(
-        app->widget, 64, 38, AlignCenter, AlignCenter, FontSecondary, "Looking for the RYLR998");
-    widget_add_string_element(
-        app->widget, 64, 56, AlignCenter, AlignCenter, FontSecondary, "Back: exit");
+        app->widget, 64, 57, AlignCenter, AlignCenter, FontSecondary, "Connecting...");
     view_dispatcher_switch_to_view(app->view_dispatcher, LoRaTalkViewWidget);
 
     // Until a module has been read once, adopt its settings instead of
