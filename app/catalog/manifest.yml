@@ -11,7 +11,7 @@ short_description: D-STAR hotspot and monitor on the Flipper's own radio
 description: |
   Turns the Flipper's CC1101 into a D-STAR modem. It sends and receives D-STAR digital voice
   (GFSK, 4800 bit/s) on 70 cm and speaks the MMDVM serial protocol over USB, so MMDVMHost
-  on a Raspberry Pi with Pi-Star (or WPSD), or on a Linux PC, uses it like a hotspot board, and
+  on a Raspberry Pi with Pi-Star (or WPSD), or on a Linux PC or a Mac, uses it like a hotspot board, and
   your D-STAR handheld can reach reflectors worldwide. With nothing plugged in, it's a monitor that shows who is
   talking on a frequency.
 
