@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, interactive-widget=resizes-content">
+<meta name="theme-color" content="#111317">
+<title>Phone Keyboard for Flipper</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root {
+    --bg: #111317; --panel: #1b1e24; --key: #262a32; --key-active: #ff8200;
+    --text: #e8e8ea; --muted: #8b8f98; --ok: #3ccf7a; --bad: #ff5a5a;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  /* No text selection / long-press menus anywhere except real text fields */
+  body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; overflow-x: hidden; }
+  input, textarea, select { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+  html { overflow-x: hidden; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font: 15px/1.3 system-ui, -apple-system, Roboto, sans-serif; overscroll-behavior: none; }
+  body { display: flex; flex-direction: column; height: 100dvh; }
+  header { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--panel); }
+  #dot { width: 10px; height: 10px; border-radius: 50%; background: var(--bad); flex: none; }
+  #dot.on, .rdot.on { background: var(--ok); }
+  .rdot { width: 10px; height: 10px; border-radius: 50%; background: var(--bad); flex: none; }
+  #status { flex: 1; min-width: 0; color: var(--muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  button { font: inherit; color: var(--text); background: var(--key); border: 0; border-radius: 8px;
+    padding: 10px 0; min-width: 0; touch-action: manipulation; user-select: none; }
+  button:active, button.held { background: #3a3f4a; }
+  button.mod.on { background: var(--key-active); color: #111; font-weight: 600; }
+  #connect { background: var(--key-active); color: #111; font-weight: 600; padding: 8px 14px; }
+  #pad { flex: 1; margin: 8px 8px 0; border-radius: 12px; background: var(--panel);
+    touch-action: none; position: relative; min-height: 120px; display: flex; align-items: center; justify-content: center; }
+  #pad span { color: #5b616d; font-size: 13px; text-align: center; pointer-events: none; }
+  .row { display: grid; gap: 6px; padding: 6px 8px 0; }
+  .r2 { grid-template-columns: 1fr 1fr; }
+  .r3 { grid-template-columns: 1fr 1fr 1fr; }
+  #lock.on { background: var(--key-active); color: #111; font-weight: 600; }
+  .speedrow { display: flex; align-items: center; gap: 8px; padding: 6px 12px 0; color: var(--muted); font-size: 13px; }
+  .speedrow input { flex: 1; accent-color: var(--key-active); }
+  .speedrow output { width: 34px; text-align: right; color: var(--text); }
+  .r6 { grid-template-columns: repeat(6, 1fr); }
+  .r5 { grid-template-columns: repeat(5, 1fr); }
+  #typebar { display: flex; gap: 6px; padding: 8px; }
+  #kbdwrap { flex: 1; position: relative; display: flex; min-width: 0; }
+  /* the field holds invisible padding characters, so a placeholder never shows; use a label instead */
+  #kbdlabel { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--muted);
+    font-size: 15px; pointer-events: none; white-space: nowrap; }
+  #kbd:focus + #kbdlabel { display: none; }
+  #kbdwrap #kbd { min-width: 0; width: 100%; }
+  #kbd { flex: 1; font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 8px; border: 1px solid #333843;
+    background: var(--panel); color: var(--text); }
+  #kbd:focus { outline: 2px solid var(--key-active); }
+  #more { display: none; }
+  #more.open { display: block; }
+  textarea { width: 100%; height: 80px; font: inherit; background: var(--panel); color: var(--text);
+    border: 1px solid #333843; border-radius: 8px; padding: 8px; }
+  .settings { display: flex; flex-wrap: wrap; gap: 8px 16px; padding: 8px 10px; color: var(--muted); font-size: 13px; align-items: center; }
+  .settings input[type=range] { width: 110px; accent-color: var(--key-active); }
+  #err { color: var(--bad); padding: 0 12px; font-size: 13px; }
+  /* ---- macros ---- */
+  #macroBtn { padding: 8px 12px; }
+  #recbar { display: none; align-items: center; gap: 10px; padding: 6px 12px; background: #4a1414; font-size: 13px; }
+  #recbar.on { display: flex; }
+  #recbar.play { background: #14304a; }
+  #recbar span { flex: 1; }
+  #recbar button { padding: 6px 14px; }
+  .mpick { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; padding: 10px 12px; text-align: left;
+    background: var(--panel); border: 1px solid #333843; }
+  .mpick span:first-child { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mpick .caret { color: var(--muted); }
+  #ppanel { display: none; position: fixed; inset: 0; z-index: 12; background: var(--bg); flex-direction: column; }
+  #ppanel.open { display: flex; }
+  #psearch { margin: 8px; font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 8px; border: 1px solid #333843;
+    background: var(--panel); color: var(--text); }
+  #plist { flex: 1; overflow-y: auto; padding-bottom: 20px; }
+  #plist button { display: flex; width: 100%; align-items: center; gap: 8px; text-align: left; background: none; border-radius: 0;
+    padding: 14px 14px; border-bottom: 1px solid #23262d; font-size: 16px; }
+  #plist button span:first-child { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #plist button small { color: var(--muted); font-size: 12px; }
+  #plist button.cur { color: var(--key-active); font-weight: 600; }
+  #plist .none { color: var(--muted); padding: 16px; text-align: center; }
+  #xpanel { display: none; position: fixed; inset: 0; z-index: 11; background: var(--bg); flex-direction: column; }
+  #xpanel.open { display: flex; }
+  #xlist { flex: 1; overflow-y: auto; padding-bottom: 12px; }
+  #xlist h4 { margin: 14px 12px 4px; color: var(--muted); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+  #xlist .gitem small { color: var(--muted); margin-left: auto; padding-left: 8px; }
+  .xname { padding: 8px 12px 0; border-top: 1px solid #23262d; }
+  .xname label { display: block; color: var(--muted); font-size: 12px; margin-bottom: 4px; }
+  .xname div { display: flex; align-items: center; gap: 6px; color: var(--muted); }
+  .xname input { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 10px; border-radius: 8px; border: 1px solid #333843; background: var(--panel); color: var(--text); }
+  #xgo { margin: 8px; padding: 14px; background: var(--key-active); color: #111; font-weight: 600; }
+  #xgo:disabled { opacity: .4; }
+  #mpanel { display: none; position: fixed; inset: 0; z-index: 10; background: var(--bg); overflow-y: auto; padding-bottom: 40px; }
+  #mpanel.open { display: block; }
+  #mpanel header { position: sticky; top: 0; z-index: 1; }
+  .mtop { display: flex; gap: 6px; padding: 8px 8px 0; align-items: center; }
+  .mtop button { padding: 10px 12px; }
+  .mut { color: var(--muted); font-size: 13px; }
+  #mpanel select, #mpanel input:not([type=checkbox]) { font: inherit; font-size: 16px; background: var(--panel); color: var(--text);
+    border: 1px solid #333843; border-radius: 8px; padding: 8px; min-width: 0; }
+  #steps { margin-top: 8px; border-top: 1px solid #23262d; }
+  .step { display: flex; gap: 6px; align-items: center; padding: 6px 8px; border-bottom: 1px solid #23262d; }
+  .step.cur { background: #3a2a10; }
+  .step .num { color: var(--muted); width: 22px; font-size: 12px; flex: none; }
+  .step .kind { width: 58px; flex: none; font-size: 13px; color: var(--key-active); }
+  .step .body { flex: 1; display: flex; gap: 6px; align-items: center; min-width: 0; }
+  .step .body input, .step .body select { flex: 1; width: 0; }
+  .step .ctl { display: flex; gap: 4px; flex: none; }
+  .step .ctl button { padding: 6px 9px; }
+  #recBtn.on { background: var(--bad); color: #fff; }
+  /* ---- remote (macro groups) ---- */
+  #remoteBtn { padding: 8px 12px; }
+  #rpanel { display: none; position: fixed; inset: 0; z-index: 9; background: var(--bg); flex-direction: column; }
+  #rpanel.open { display: flex; }
+  #rpanel .mtop select { flex: 1; font: inherit; font-size: 16px; background: var(--panel); color: var(--text);
+    border: 1px solid #333843; border-radius: 8px; padding: 8px; min-width: 0; }
+  #rgrid { flex: 1; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(84px, auto);
+    gap: 10px; padding: 10px; align-content: start; }
+  #rgrid .mbtn { font-size: 17px; font-weight: 600; padding: 12px 8px; border-radius: 12px; background: var(--key);
+    word-break: break-word; }
+  #rgrid .mbtn.playing { background: #2f6fb0; }
+  #rgrid .mbtn:disabled { opacity: .45; }
+  #rgrid .empty { grid-column: 1 / -1; color: var(--muted); font-size: 14px; padding: 16px 4px; text-align: center; }
+  #redit { display: none; overflow-y: auto; flex: 1; padding-bottom: 20px; }
+  #rpanel.editing #redit { display: block; }
+  #rpanel.editing #rgrid { display: none; }
+  .gitem { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid #23262d; }
+  .gitem label { flex: 1; display: flex; align-items: center; gap: 10px; font-size: 16px; }
+  .gitem input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--key-active); }
+  .gitem button { padding: 6px 10px; }
+  #rEditBtn.on { background: var(--key-active); color: #111; font-weight: 600; }
+  #playBtn.on { background: #2f6fb0; }
+</style>
+</head>
+<body>
+<header>
+  <div id="dot"></div>
+  <div id="status">Not connected</div>
+  <button id="remoteBtn">Remote</button>
+  <button id="macroBtn">Macros</button>
+  <button id="connect">Connect</button>
+</header>
+<div id="recbar"><span id="recText"></span><button id="recStop">Stop</button></div>
+<div id="err"></div>
+
+<div id="mpanel">
+  <header><b style="flex:1">Macros</b><button id="mclose" style="padding:8px 16px">Done</button></header>
+  <div class="mtop">
+    <button id="mlist" class="mpick"><span id="mlistName"></span><span class="caret">▾</span></button>
+    <button id="mnew">New</button><button id="mren">Rename</button><button id="mdel">Delete</button>
+  </div>
+  <div class="mtop">
+    <button id="recBtn" style="flex:1">● Record</button>
+    <button id="playBtn" style="flex:1">▶ Play</button>
+    <span class="mut">×</span><input id="mrep" type="number" min="1" max="999" value="1" inputmode="numeric" style="width:64px">
+  </div>
+  <div class="mut" style="padding: 8px 10px 0">Record adds to the end of the list. Every step can be edited, moved or deleted below. Key steps use DuckyScript names, e.g. <b>CTRL c</b>, <b>ENTER</b>, <b>ALT TAB</b>, <b>DOWN</b>.</div>
+  <div id="steps"></div>
+  <div class="mtop">
+    <select id="addType" style="flex:1">
+      <option value="text">Type text</option>
+      <option value="key">Key / shortcut</option>
+      <option value="click">Mouse click</option>
+      <option value="move">Mouse move</option>
+      <option value="corner">Mouse to top-left corner</option>
+      <option value="press">Mouse button down</option>
+      <option value="release">Mouse button up</option>
+      <option value="scroll">Scroll</option>
+      <option value="media">Media key</option>
+      <option value="delay">Wait</option>
+    </select>
+    <button id="addStep">+ Add step</button>
+  </div>
+  <div class="mtop"><button id="mclear" style="flex:1">Clear all steps</button></div>
+  <div class="mut" style="padding: 18px 10px 0">Move macros to another phone: <b>Export</b> saves them to a file you can send yourself (Drive, email, messages). On the other phone, open this page and tap <b>Import</b>.</div>
+  <div class="mtop">
+    <button id="mexpAll" style="flex:1">Export all</button>
+    <button id="mexpSel" style="flex:1">Export selected</button>
+    <button id="mimp" style="flex:1">Import</button>
+  </div>
+  <input id="mimpFile" type="file" accept=".json,application/json,text/plain" hidden>
+</div>
+
+<div id="ppanel">
+  <header><b style="flex:1">Choose a macro</b><button id="pclose" style="padding:8px 16px">Close</button></header>
+  <input id="psearch" type="search" placeholder="Search macros" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+  <div id="plist"></div>
+</div>
+
+<div id="xpanel">
+  <header>
+    <b style="flex:1">Export selected</b>
+    <button id="xcancel" style="padding:8px 16px">Cancel</button>
+  </header>
+  <div class="mtop">
+    <button id="xall" style="flex:1">Select all</button>
+    <button id="xnone" style="flex:1">Select none</button>
+  </div>
+  <div id="xlist"></div>
+  <div class="xname">
+    <label for="xfile">File name</label>
+    <div><input id="xfile" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"><span>.json</span></div>
+  </div>
+  <button id="xgo">Export</button>
+</div>
+
+<div id="rpanel">
+  <header>
+    <div id="rdot" class="rdot"></div>
+    <b style="flex:1">Remote</b>
+    <button id="rclose" style="padding:8px 16px">Done</button>
+  </header>
+  <div class="mtop">
+    <select id="rgroup"></select>
+    <button id="rEditBtn">Edit</button>
+  </div>
+  <div id="rerr" style="color: var(--bad); padding: 6px 12px 0; font-size: 13px;"></div>
+  <div id="rgrid"></div>
+  <div id="redit">
+    <div class="mtop">
+      <button id="gnew" style="flex:1">New group</button>
+      <button id="gren" style="flex:1">Rename</button>
+      <button id="gdel" style="flex:1">Delete</button>
+    </div>
+    <div class="mut" style="padding: 10px 12px 6px">Tick the macros that belong in this group. Use ▲▼ to set the button order. Make and edit the macros themselves in <b>Macros</b>.</div>
+    <div id="gitems"></div>
+  </div>
+</div>
+
+<div id="pad"><span>Touchpad<br>drag = move · tap = click · 2-finger tap = right click<br>2-finger drag = scroll · double-tap &amp; hold = drag</span></div>
+
+<div class="speedrow">
+  <span>Touch speed</span>
+  <input id="speed" type="range" min="0.3" max="5" step="0.1" value="1.6">
+  <output id="speedVal">1.6</output>
+</div>
+<div class="row r3">
+  <button data-mouse="1">Left</button>
+  <button id="lock">Hold click</button>
+  <button data-mouse="2">Right</button>
+</div>
+
+<div class="row r6">
+  <button class="mod" data-mod="1">Ctrl</button>
+  <button class="mod" data-mod="4">Alt</button>
+  <button class="mod" data-mod="8">Win</button>
+  <button class="mod" data-mod="2">Shift</button>
+  <button data-key="41">Esc</button>
+  <button data-key="43">Tab</button>
+</div>
+<div class="row r6">
+  <button data-key="80">←</button>
+  <button data-key="82">↑</button>
+  <button data-key="81">↓</button>
+  <button data-key="79">→</button>
+  <button data-key="76">Del</button>
+  <button id="moreBtn">More</button>
+</div>
+
+<div id="more">
+  <div class="row r6">
+    <button data-key="74">Home</button>
+    <button data-key="77">End</button>
+    <button data-key="75">PgUp</button>
+    <button data-key="78">PgDn</button>
+    <button data-key="70">PrtSc</button>
+    <button data-combo="5,76" style="font-size:12px">Ctrl Alt Del</button>
+  </div>
+  <div class="row r6" id="fkeys"></div>
+  <div class="row r6">
+    <button data-key="57">Caps</button>
+    <button data-consumer="234">Vol −</button>
+    <button data-consumer="233">Vol +</button>
+    <button data-consumer="226">Mute</button>
+    <button data-consumer="205">⏯</button>
+    <button data-consumer="181">⏭</button>
+  </div>
+  <div class="row r6">
+    <button data-combo="1,6">Copy</button>
+    <button data-combo="1,25">Paste</button>
+    <button data-combo="1,29">Undo</button>
+    <button data-combo="1,4">Sel all</button>
+    <button data-combo="4,43">Alt-Tab</button>
+    <button data-combo="8,7">Desk</button>
+  </div>
+  <div style="padding: 8px 8px 0">
+    <textarea id="bulk" placeholder="Paste a block of text here, then tap Send text (ASCII only)"></textarea>
+    <div class="row r2" style="padding: 6px 0 0">
+      <button id="sendBulk">Send text</button>
+      <button id="stopBulk">Stop</button>
+    </div>
+  </div>
+  <div class="settings">
+    <label>Scroll <input id="scrollSpeed" type="range" min="0.2" max="3" step="0.1" value="1"></label>
+    <label><input id="raw" type="checkbox"> No autocorrect</label>
+  </div>
+</div>
+
+<div id="typebar">
+  <div id="kbdwrap"><input id="kbd" type="text" aria-label="Open On Screen keyboard" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="enter"><span id="kbdlabel">Open On Screen keyboard</span></div>
+  <button data-key="42" style="padding: 0 14px">⌫</button>
+  <button data-key="40" style="padding: 0 14px">⏎</button>
+</div>
+
+<script>
+"use strict";
+// ---- Flipper serial GATT (same UUIDs as the Flipper firmware) ----
+const SERVICE = "8fe5b3d5-2e7f-4a98-2a48-7acc60fe0000";
+const RX_CHAR = "19ed82ae-ed21-4c9d-4145-228e62fe0000"; // phone -> Flipper
+
+// ---- protocol opcodes (must match phone_kb.c) ----
+const OP = { TAP: 1, MOVE: 2, DOWN: 3, UP: 4, SCROLL: 5, RELEASE: 6, CONSUMER: 7, TEXT: 8, KDOWN: 9, KUP: 10 };
+const KEY = { ENTER: 0x28, BKSP: 0x2A, TAB: 0x2B, SPACE: 0x2C };
+
+const $ = (id) => document.getElementById(id);
+let device = null, rxChar = null, connected = false, wantConnected = false;
+
+function setStatus(text, ok) {
+  $("status").textContent = text;
+  $("dot").classList.toggle("on", !!ok);
+  const rd = document.getElementById("rdot"); if (rd) rd.classList.toggle("on", !!ok);
+}
+function showErr(text) { $("err").textContent = text || ""; const r = document.getElementById("rerr"); if (r) r.textContent = text || ""; }
+
+// ---------------- connection ----------------
+async function connect() {
+  showErr("");
+  if (!navigator.bluetooth) {
+    showErr("Web Bluetooth isn't available. Open this page in Chrome on Android, over https://.");
+    return;
+  }
+  try {
+    if (!device) {
+      device = await navigator.bluetooth.requestDevice({
+        filters: [{ namePrefix: "PhoneKB" }],
+        optionalServices: [SERVICE],
+      });
+      device.addEventListener("gattserverdisconnected", onDisconnected);
+    }
+    wantConnected = true;
+    await openGatt();
+  } catch (e) {
+    if (e.name !== "NotFoundError") showErr(String(e.message || e)); // NotFound = user cancelled picker
+    setStatus("Not connected", false);
+  }
+}
+
+let connecting = false;
+async function openGatt() {
+  if (connecting) return;           // a connect is already running (e.g. auto-reconnect)
+  connecting = true;
+  try {
+    // Android often drops a brand-new link a moment after connecting
+    // ("GATT Server is disconnected", "Connection failed"…). Retry quietly
+    // a few times before bothering the user.
+    for (let attempt = 1; ; attempt++) {
+      try { await openGattOnce(); return; }
+      catch (e) {
+        const pinProblem = /^Pairing failed/.test(e.message);
+        if (pinProblem || !wantConnected) throw e;
+        if (attempt >= 4) throw new Error("Couldn't connect after 4 tries. Make sure Phone Keyboard is open on the Flipper and nothing else is connected to it, then tap Connect again. (" + e.message + ")");
+        try { device.gatt.disconnect(); } catch (_) {}
+        setStatus(`Connecting… (retry ${attempt})`, false);
+        await sleep(600 * attempt);
+        if (!wantConnected) throw e;          // user tapped Disconnect meanwhile
+      }
+    }
+  }
+  catch (e) { wantConnected = false; try { device.gatt.disconnect(); } catch (_) {} throw e; }  // start clean next time
+  finally { connecting = false; }
+}
+
+async function openGattOnce() {
+  setStatus("Connecting to " + device.name + "…", false);
+  const server = await device.gatt.connect();
+  await sleep(400);                        // let Android settle the new link before discovery
+  if (!device.gatt.connected) throw new Error("Link dropped right after connecting");
+  const svc = await server.getPrimaryService(SERVICE);
+  rxChar = await svc.getCharacteristic(RX_CHAR);
+  // First write needs an encrypted, bonded link. Android shows its pairing
+  // dialog here: type the 6-digit PIN that appears on the Flipper's screen.
+  setStatus("Pairing… enter the PIN shown on the Flipper", false);
+  // Android can reject writes with "GATT operation already in progress" while
+  // it is still bonding or discovering services, so keep retrying for ~30 s.
+  for (let attempt = 0; attempt < 8; attempt++) {
+    try {
+      await rxChar.writeValueWithResponse(new Uint8Array([OP.RELEASE]));
+      connected = true;
+      break;
+    } catch (e) {
+      if (!device.gatt.connected) throw new Error("Link dropped while pairing (" + e.message + ")");   // retried by openGatt
+      if (attempt === 7) throw new Error("Pairing failed. Check the PIN, then tap Connect again. (" + e.message + ")");
+      await sleep(/in progress/i.test(e.message) ? 1500 : 4000);
+    }
+  }
+  setStatus("Connected: " + device.name, true);
+  $("connect").textContent = "Disconnect";
+  pump();
+}
+
+function onDisconnected() {
+  connected = false; rxChar = null;
+  leftLocked = false; $("lock").classList.remove("on"); $("lock").textContent = "Hold click"; // Flipper releases buttons on disconnect
+  setStatus("Disconnected", false);
+  $("connect").textContent = "Connect";
+  if (wantConnected) {
+    setStatus("Reconnecting…", false);
+    setTimeout(() => { if (wantConnected && !connected) openGatt().catch((e) => { setStatus("Not connected", false); showErr(e.message); }); }, 1000);
+  }
+}
+
+$("connect").onclick = () => {
+  if (connected) { wantConnected = false; device.gatt.disconnect(); }
+  else if (connecting) { wantConnected = false; try { device.gatt.disconnect(); } catch (_) {} setStatus("Cancelled", false); }
+  else connect();
+};
+
+// ---------------- send queue ----------------
+// Web Bluetooth allows one GATT op at a time, so everything is queued and
+// coalesced; mouse motion is accumulated between writes for smoothness.
+let queue = [];             // bytes waiting
+let moveX = 0, moveY = 0, scrollAcc = 0;
+let pumping = false;
+const MAX_WRITE = 180;
+
+function send(...bytes) {
+  recordBytes(bytes);
+  if (!connected) return;   // don't pile up input to dump on the PC at reconnect
+  queue.push(...bytes); pump();
+}
+
+function flushMotion() {
+  while (moveX !== 0 || moveY !== 0) {
+    const dx = Math.max(-127, Math.min(127, Math.trunc(moveX)));
+    const dy = Math.max(-127, Math.min(127, Math.trunc(moveY)));
+    if (dx === 0 && dy === 0) break;
+    queue.push(OP.MOVE, dx & 0xFF, dy & 0xFF);
+    rec({ t: "move", x: dx, y: dy });
+    moveX -= dx; moveY -= dy;
+  }
+  const s = Math.trunc(scrollAcc);
+  if (s !== 0) { const c = Math.max(-127, Math.min(127, s)); queue.push(OP.SCROLL, c & 0xFF); rec({ t: "scroll", n: c }); scrollAcc -= c; }
+}
+
+async function pump() {
+  if (pumping || !connected) return;
+  pumping = true;
+  try {
+    for (;;) {
+      flushMotion();
+      if (!queue.length) break;
+      const chunk = queue.splice(0, MAX_WRITE);
+      await rxChar.writeValueWithResponse(new Uint8Array(chunk));
+    }
+  } catch (e) {
+    showErr("Send failed: " + e.message);
+  } finally {
+    pumping = false;
+  }
+}
+
+// ---------------- keys / modifiers ----------------
+let mods = 0;
+function clearMods() {
+  mods = 0;
+  document.querySelectorAll("button.mod").forEach((b) => b.classList.remove("on"));
+}
+function tap(key, extraMods = 0) {
+  send(OP.TAP, (mods | extraMods) & 0xFF, key);
+  if (mods) clearMods();
+}
+
+document.querySelectorAll("button.mod").forEach((b) => {
+  b.onclick = () => { mods ^= +b.dataset.mod; b.classList.toggle("on", !!(mods & +b.dataset.mod)); };
+});
+document.querySelectorAll("button[data-key]").forEach((b) => {
+  b.onclick = () => tap(+b.dataset.key);
+});
+document.querySelectorAll("button[data-combo]").forEach((b) => {
+  b.onclick = () => { const [m, k] = b.dataset.combo.split(",").map(Number); tap(k, m); };
+});
+document.querySelectorAll("button[data-consumer]").forEach((b) => {
+  b.onclick = () => { const c = +b.dataset.consumer; send(OP.CONSUMER, c & 0xFF, c >> 8); };
+});
+for (let i = 1; i <= 12; i++) {
+  const b = document.createElement("button");
+  b.textContent = "F" + i;
+  b.onclick = () => tap(0x39 + i);
+  $("fkeys").appendChild(b);
+}
+$("moreBtn").onclick = () => $("more").classList.toggle("open");
+
+// Character -> HID usage (US layout), used only when a modifier is armed
+function charToKey(ch) {
+  const c = ch.toLowerCase();
+  if (c >= "a" && c <= "z") return 0x04 + c.charCodeAt(0) - 97;
+  if (c >= "1" && c <= "9") return 0x1E + c.charCodeAt(0) - 49;
+  const map = { "0": 0x27, " ": 0x2C, "-": 0x2D, "=": 0x2E, "[": 0x2F, "]": 0x30, "\\": 0x31,
+    ";": 0x33, "'": 0x34, "`": 0x35, ",": 0x36, ".": 0x37, "/": 0x38, "\n": 0x28, "\t": 0x2B };
+  return map[c] || 0;
+}
+
+// Normalise phone-keyboard characters to plain ASCII
+function toAscii(s) {
+  return s.replace(/[‘’‚′]/g, "'").replace(/[“”„″]/g, '"')
+    .replace(/[–—−]/g, "-").replace(/…/g, "...").replace(/ /g, " ")
+    .replace(/[^\x09\x0A\x20-\x7E]/g, "");
+}
+
+function typeText(s) {
+  s = toAscii(s);
+  if (!s) return;
+  if (mods) {                          // e.g. Ctrl armed + "c" => Ctrl+C
+    for (const ch of s) { const k = charToKey(ch); if (k) tap(k); }
+    return;
+  }
+  const bytes = [...s].map((c) => c.charCodeAt(0));
+  for (let i = 0; i < bytes.length; i += 200) {
+    const part = bytes.slice(i, i + 200);
+    send(OP.TEXT, part.length, ...part);
+  }
+}
+
+// ---------------- phone keyboard capture ----------------
+// Android keyboards (Gboard, Samsung) don't send real key events; they edit the
+// text field. So we keep a hidden "shadow" value and diff it after every
+// change: removed chars => Backspace, added chars => typed text.
+const kbd = $("kbd");
+const PAD = "​​​​​​​​"; // lets Backspace work on an "empty" field
+let shadow = PAD, composing = false;
+kbd.value = PAD;
+
+function resetField() {
+  shadow = PAD; kbd.value = PAD;
+  try { kbd.setSelectionRange(PAD.length, PAD.length); } catch (e) {}
+}
+
+function diffAndSend() {
+  const now = kbd.value;
+  const a = [...shadow], b = [...now];
+  let i = 0;
+  while (i < a.length && i < b.length && a[i] === b[i]) i++;
+  const removed = a.length - i;
+  const added = b.slice(i).join("").replace(/​/g, "");
+  for (let k = 0; k < removed; k++) tap(KEY.BKSP);
+  if (added) typeText(added);
+  shadow = now;
+  if (!composing && (now.length > 60 || !now.startsWith(PAD.slice(0, 2)))) resetField();
+}
+
+kbd.addEventListener("compositionstart", () => { composing = true; });
+kbd.addEventListener("compositionend", () => { composing = false; diffAndSend(); });
+kbd.addEventListener("input", diffAndSend);
+kbd.addEventListener("keydown", (e) => {
+  // Enter and a few hardware-style keys do arrive as real key events
+  if (e.key === "Enter") { e.preventDefault(); tap(KEY.ENTER); resetField(); }
+  else if (e.key === "Tab") { e.preventDefault(); tap(KEY.TAB); }
+  else if (e.key === "Backspace" && kbd.value.length === 0) { e.preventDefault(); tap(KEY.BKSP); resetField(); }
+});
+kbd.addEventListener("focus", () => setTimeout(() => kbd.setSelectionRange(kbd.value.length, kbd.value.length), 0));
+
+$("raw").onchange = (e) => {
+  // "visible-password" style input disables suggestions/autocorrect on most Android keyboards
+  kbd.type = e.target.checked ? "password" : "text";
+  resetField(); kbd.focus();
+};
+
+// ---------------- bulk text ----------------
+let bulkCancel = false;
+$("sendBulk").onclick = async () => {
+  const text = toAscii($("bulk").value);
+  bulkCancel = false;
+  for (let i = 0; i < text.length && !bulkCancel; i += 100) {
+    typeText(text.slice(i, i + 100));
+    setStatus(`Typing ${Math.min(i + 100, text.length)}/${text.length}…`, connected);
+    await sleep(100 * 6); // Flipper types roughly 150-250 chars/sec over USB
+  }
+  if (connected) setStatus("Connected: " + device.name, true);
+};
+$("stopBulk").onclick = () => { bulkCancel = true; queue = []; send(OP.RELEASE); };
+
+// ---------------- mouse buttons ----------------
+document.querySelectorAll("button[data-mouse]").forEach((b) => {
+  const btn = +b.dataset.mouse;
+  b.addEventListener("pointerdown", (e) => { e.preventDefault(); b.classList.add("held"); send(OP.DOWN, btn); });
+  const up = () => { if (b.classList.contains("held")) { b.classList.remove("held"); send(OP.UP, btn); } };
+  b.addEventListener("pointerup", up); b.addEventListener("pointercancel", up); b.addEventListener("pointerleave", up);
+});
+
+// ---------------- touchpad ----------------
+const pad = $("pad");
+const pts = new Map();          // pointerId -> {x, y, sx, sy, t}
+let gesture = null;             // null | "move" | "scroll"
+let maxFingers = 0, downTime = 0, moved = false, dragging = false, lastTapTime = 0;
+
+function speed() { return +$("speed").value; }
+
+// Touch speed: remembered on this phone
+(function () {
+  const el = $("speed"), out = $("speedVal");
+  try { const v = localStorage.getItem("phonekb.speed"); if (v) el.value = v; } catch (e) {}
+  const show = () => { out.textContent = (+el.value).toFixed(1); };
+  show();
+  el.addEventListener("input", () => { show(); try { localStorage.setItem("phonekb.speed", el.value); } catch (e) {} });
+})();
+
+// Hold click: tap once to press and hold the left button, tap again to release.
+// A tap on the touchpad while held also releases it.
+let leftLocked = false;
+function setLock(on) {
+  if (on === leftLocked) return;
+  leftLocked = on;
+  send(on ? OP.DOWN : OP.UP, 1);
+  $("lock").classList.toggle("on", on);
+  $("lock").textContent = on ? "Holding…" : "Hold click";
+}
+$("lock").onclick = () => setLock(!leftLocked);
+
+// Long-press on the touchpad must never open the phone's copy/search menu
+pad.addEventListener("contextmenu", (e) => e.preventDefault());
+pad.addEventListener("selectstart", (e) => e.preventDefault());
+
+pad.addEventListener("pointerdown", (e) => {
+  pad.setPointerCapture(e.pointerId);
+  pts.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY });
+  if (pts.size === 1) {
+    downTime = performance.now(); moved = false; maxFingers = 1; gesture = "move";
+    // tap then quickly touch again and hold => drag (left button held)
+    if (!leftLocked && downTime - lastTapTime < 300) { dragging = true; send(OP.DOWN, 1); }
+  } else {
+    maxFingers = Math.max(maxFingers, pts.size); gesture = "scroll";
+  }
+});
+
+pad.addEventListener("pointermove", (e) => {
+  const p = pts.get(e.pointerId);
+  if (!p) return;
+  const dx = e.clientX - p.x, dy = e.clientY - p.y;
+  p.x = e.clientX; p.y = e.clientY;
+  if (Math.hypot(p.x - p.sx, p.y - p.sy) > 8) moved = true;
+  if (gesture === "move" && pts.size === 1) {
+    const v = Math.hypot(dx, dy);
+    const gain = speed() * (1 + Math.min(v, 40) / 12);   // simple acceleration curve
+    moveX += dx * gain; moveY += dy * gain;
+    pump();
+  } else if (gesture === "scroll") {
+    // average of fingers; natural direction like a phone (drag up = scroll down)
+    scrollAcc += (-dy / pts.size) * 0.08 * +$("scrollSpeed").value;
+    pump();
+  }
+});
+
+function endPointer(e) {
+  if (!pts.has(e.pointerId)) return;
+  pts.delete(e.pointerId);
+  if (pts.size > 0) return;
+  const dur = performance.now() - downTime;
+  if (dragging) { dragging = false; send(OP.UP, 1); }
+  else if (leftLocked && !moved && dur < 250) { setLock(false); }
+  else if (!moved && dur < 250) {
+    if (maxFingers >= 2) { send(OP.DOWN, 2); send(OP.UP, 2); }
+    else { send(OP.DOWN, 1); send(OP.UP, 1); lastTapTime = performance.now(); }
+  }
+  gesture = null;
+}
+pad.addEventListener("pointerup", endPointer);
+pad.addEventListener("pointercancel", endPointer);
+
+// ================= macros: record, edit, play =================
+// A macro is a list of steps. Recording watches everything this page sends
+// to the Flipper and turns it into editable steps, with Wait steps for pauses.
+const MODS = { CTRL: 1, CONTROL: 1, SHIFT: 2, ALT: 4, GUI: 8, WIN: 8, WINDOWS: 8, COMMAND: 8 };
+const KEYNAMES = { ENTER: 0x28, RETURN: 0x28, ESC: 0x29, ESCAPE: 0x29, BACKSPACE: 0x2A, TAB: 0x2B, SPACE: 0x2C,
+  CAPSLOCK: 0x39, PRINTSCREEN: 0x46, SCROLLLOCK: 0x47, PAUSE: 0x48, INSERT: 0x49, HOME: 0x4A, PAGEUP: 0x4B,
+  DELETE: 0x4C, DEL: 0x4C, END: 0x4D, PAGEDOWN: 0x4E, RIGHT: 0x4F, RIGHTARROW: 0x4F, LEFT: 0x50, LEFTARROW: 0x50,
+  DOWN: 0x51, DOWNARROW: 0x51, UP: 0x52, UPARROW: 0x52, MENU: 0x65, APP: 0x65 };
+const KEY_OUT = { 0x28: "ENTER", 0x29: "ESC", 0x2A: "BACKSPACE", 0x2B: "TAB", 0x2C: "SPACE", 0x39: "CAPSLOCK",
+  0x46: "PRINTSCREEN", 0x49: "INSERT", 0x4A: "HOME", 0x4B: "PAGEUP", 0x4C: "DELETE", 0x4D: "END", 0x4E: "PAGEDOWN",
+  0x4F: "RIGHT", 0x50: "LEFT", 0x51: "DOWN", 0x52: "UP", 0x65: "MENU" };
+const MEDIA = { 234: "Volume down", 233: "Volume up", 226: "Mute", 205: "Play/Pause", 181: "Next track", 182: "Previous track" };
+const BTN = { 1: "Left", 2: "Right", 4: "Middle" };
+const KIND = { text: "Type", key: "Key", click: "Click", move: "Move", corner: "Corner", press: "Btn down",
+  release: "Btn up", scroll: "Scroll", media: "Media", delay: "Wait" };
+
+function keyToName(m, k) {
+  const parts = [];
+  if (m & 1) parts.push("CTRL"); if (m & 4) parts.push("ALT"); if (m & 2) parts.push("SHIFT"); if (m & 8) parts.push("GUI");
+  let n = KEY_OUT[k];
+  if (!n && k >= 0x04 && k <= 0x1D) n = String.fromCharCode(97 + k - 0x04);
+  else if (!n && k >= 0x1E && k <= 0x26) n = String(k - 0x1D);
+  else if (!n && k === 0x27) n = "0";
+  else if (!n && k >= 0x3A && k <= 0x45) n = "F" + (k - 0x39);
+  else if (!n && k) { const c = Object.entries({ "-": 0x2D, "=": 0x2E, "[": 0x2F, "]": 0x30, "\\": 0x31, ";": 0x33, "'": 0x34, "`": 0x35, ",": 0x36, ".": 0x37, "/": 0x38 }).find(([, v]) => v === k); n = c ? c[0] : "0x" + k.toString(16); }
+  if (n) parts.push(n);
+  return parts.join(" ");
+}
+function parseKey(str) {
+  let m = 0, k = 0;
+  for (const tok of String(str).trim().split(/[\s+]+/)) {
+    if (!tok) continue;
+    const u = tok.toUpperCase();
+    if (MODS[u]) m |= MODS[u];
+    else if (KEYNAMES[u]) k = KEYNAMES[u];
+    else if (/^F([1-9]|1[0-2])$/.test(u)) k = 0x39 + +u.slice(1);
+    else if (/^0X[0-9A-F]{1,2}$/.test(u)) k = parseInt(u, 16);
+    else if (tok.length === 1 && charToKey(tok)) k = charToKey(tok);
+    else return null;
+  }
+  return (m || k) ? { m, k } : null;
+}
+
+// ---- storage ----
+let macros = {}, curName = "Macro 1";
+try { macros = JSON.parse(localStorage.getItem("phonekb.macros") || "{}") || {}; curName = localStorage.getItem("phonekb.macro") || curName; } catch (e) {}
+if (!Object.keys(macros).length) macros[curName] = [];
+if (!macros[curName]) curName = Object.keys(macros)[0];
+let saveTimer = 0;
+function save() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try { localStorage.setItem("phonekb.macros", JSON.stringify(macros)); localStorage.setItem("phonekb.macro", curName); } catch (e) {}
+  }, 300);
+}
+const steps = () => macros[curName];
+
+// ---- recording ----
+let recording = false, playing = false, lastRecT = null, lastStepT = 0;
+function rec(step) {
+  if (!recording || playing) return;
+  const now = performance.now(), list = steps(), last = list[list.length - 1];
+  const gap = lastRecT == null ? 0 : now - lastRecT;
+  let merged = false;
+  if (last && step.t === "move" && last.t === "move" && now - lastStepT < 80) { last.x += step.x; last.y += step.y; merged = true; }
+  else if (last && step.t === "scroll" && last.t === "scroll" && now - lastStepT < 150) { last.n += step.n; merged = true; }
+  else if (last && step.t === "text" && last.t === "text" && gap < 1500) { last.s += step.s; merged = true; }
+  else if (last && step.t === "key" && last.t === "key" && last.k === step.k && gap < 1500) { last.n = (last.n || 1) + 1; merged = true; }
+  else if (last && step.t === "release" && last.t === "press" && last.b === step.b && gap < 400) { last.t = "click"; merged = true; }
+  if (!merged) {
+    if (gap >= 60) list.push({ t: "delay", ms: Math.round(gap / 10) * 10 });
+    list.push(step); lastStepT = now;
+  }
+  lastRecT = now;
+  save(); showBar();
+}
+function recordBytes(b) {
+  if (!recording || playing) return;
+  switch (b[0]) {
+    case OP.TAP: rec({ t: "key", k: keyToName(b[1], b[2]) }); break;
+    case OP.DOWN: rec({ t: "press", b: b[1] }); break;
+    case OP.UP: rec({ t: "release", b: b[1] }); break;
+    case OP.CONSUMER: rec({ t: "media", c: b[1] | (b[2] << 8) }); break;
+    case OP.TEXT: rec({ t: "text", s: String.fromCharCode(...b.slice(2, 2 + b[1])) }); break;
+  }
+}
+function startRec() {
+  if (!connected) { showErr("Connect to the Flipper first, so you can see what you're recording on the PC."); return; }
+  recording = true; lastRecT = null; clearMods();
+  $("mpanel").classList.remove("open");
+  showBar();
+}
+function stopRec() {
+  recording = false; showBar(); save();
+  openPanel();
+}
+function showBar() {
+  const bar = $("recbar");
+  bar.classList.toggle("on", recording || playing);
+  bar.classList.toggle("play", playing);
+  if (recording) $("recText").textContent = `● Recording "${curName}": ${steps().length} steps. Use the touchpad and keyboard as normal.`;
+  $("recBtn").classList.toggle("on", recording);
+  $("playBtn").classList.toggle("on", playing);
+  $("playBtn").textContent = playing ? "■ Stop" : "▶ Play";
+}
+
+// ---- playback ----
+let stopFlag = false;
+async function waitIdle() { while (connected && (pumping || queue.length)) await sleep(10); }
+async function wait(ms) { const end = performance.now() + ms; while (!stopFlag && performance.now() < end) await sleep(Math.min(50, end - performance.now())); }
+async function runStep(s) {
+  const clamp = (v) => Math.max(-127, Math.min(127, v));
+  switch (s.t) {
+    case "text": {
+      const t = toAscii(s.s || "");
+      for (let i = 0; i < t.length && !stopFlag; i += 100) {
+        const part = t.slice(i, i + 100);
+        typeText(part); await waitIdle(); await wait(part.length * 6 + 30);  // let the Flipper finish typing
+      }
+      break;
+    }
+    case "key": {
+      const p = parseKey(s.k), n = Math.max(1, Math.min(999, Math.round(+s.n || 1)));
+      if (p) for (let i = 0; i < n && !stopFlag; i++) {
+        send(OP.TAP, p.m, p.k);
+        if (n > 1) { await waitIdle(); await wait(40); }   // small gap so apps register every press
+      }
+      break;
+    }
+    case "click": send(OP.DOWN, s.b); send(OP.UP, s.b); break;
+    case "press": send(OP.DOWN, s.b); break;
+    case "release": send(OP.UP, s.b); break;
+    case "move": {
+      let x = Math.round(+s.x || 0), y = Math.round(+s.y || 0);
+      while (x || y) { const dx = clamp(x), dy = clamp(y); send(OP.MOVE, dx & 0xFF, dy & 0xFF); x -= dx; y -= dy; }
+      break;
+    }
+    case "corner": for (let i = 0; i < 40; i++) send(OP.MOVE, -127 & 0xFF, -127 & 0xFF); break;
+    case "scroll": { let n = Math.round(+s.n || 0); while (n) { const c = clamp(n); send(OP.SCROLL, c & 0xFF); n -= c; } break; }
+    case "media": send(OP.CONSUMER, s.c & 0xFF, s.c >> 8); break;
+    case "delay": await wait(+s.ms || 0); break;
+  }
+  await waitIdle();
+}
+let playingName = null;
+async function playMacro(name, reps = 1, mark = false) {
+  if (playing) { stopPlay(); return; }
+  if (!connected) { showErr("Connect to the Flipper first."); return; }
+  if (recording) stopRec();
+  const list = macros[name];
+  if (!list || !list.length) { showErr(`"${name}" has no steps yet.`); return; }
+  showErr(""); clearMods(); playing = true; playingName = name; stopFlag = false; showBar(); renderRemote();
+  try {
+    for (let r = 0; r < reps && !stopFlag; r++) {
+      for (let i = 0; i < list.length && !stopFlag && connected; i++) {
+        $("recText").textContent = `▶ Playing "${name}": step ${i + 1}/${list.length}` + (reps > 1 ? `, run ${r + 1}/${reps}` : "");
+        if (mark) markStep(i);
+        await runStep(list[i]);
+      }
+    }
+  } finally {
+    if (stopFlag && connected) { queue = []; send(OP.RELEASE); }
+    playing = false; playingName = null; markStep(-1); showBar(); renderRemote();
+  }
+}
+function play() { return playMacro(curName, Math.max(1, Math.min(999, +$("mrep").value || 1)), true); }
+function stopPlay() { stopFlag = true; queue = []; }
+function markStep(i) { document.querySelectorAll(".step").forEach((el, j) => el.classList.toggle("cur", j === i)); }
+
+// ---- editor ----
+function field(type, value, on, attrs = {}) {
+  const el = document.createElement(type === "select" ? "select" : "input");
+  if (type !== "select") el.type = type;
+  const { options, ...rest } = attrs;
+  Object.assign(el, rest);
+  if (type === "select") for (const [v, label] of Object.entries(options)) { const o = new Option(label, v); el.add(o); }
+  el.value = value;
+  el.addEventListener("change", () => { on(type === "number" ? +el.value : el.value); save(); });
+  return el;
+}
+function renderSteps() {
+  const box = $("steps"); box.textContent = "";
+  steps().forEach((s, i) => {
+    const row = document.createElement("div"); row.className = "step";
+    const num = document.createElement("span"); num.className = "num"; num.textContent = i + 1;
+    const kind = document.createElement("span"); kind.className = "kind"; kind.textContent = KIND[s.t] || s.t;
+    const body = document.createElement("div"); body.className = "body";
+    const btnOpts = { options: BTN };
+    switch (s.t) {
+      case "text": body.append(field("text", s.s, (v) => s.s = v, { placeholder: "Text to type", autocapitalize: "off", autocorrect: "off", spellcheck: false })); break;
+      case "key": {
+        const f = field("text", s.k, (v) => { s.k = v; f.style.borderColor = parseKey(v) ? "" : "var(--bad)"; }, { placeholder: "e.g. CTRL c", autocapitalize: "off", autocorrect: "off", spellcheck: false });
+        if (!parseKey(s.k)) f.style.borderColor = "var(--bad)";
+        const r = field("number", s.n || 1, (v) => { s.n = Math.max(1, Math.min(999, Math.round(v) || 1)); r.value = s.n; },
+          { inputMode: "numeric", min: 1, max: 999, title: "Times to press" });
+        r.style.flex = "0 0 56px";
+        body.append(f, "×", r); break;
+      }
+      case "click": case "press": case "release": body.append(field("select", s.b, (v) => s.b = +v, btnOpts)); break;
+      case "move":
+        body.append("x", field("number", s.x, (v) => s.x = v, { inputMode: "numeric" }), "y", field("number", s.y, (v) => s.y = v, { inputMode: "numeric" })); break;
+      case "corner": { const n = document.createElement("span"); n.className = "mut"; n.textContent = "pointer to top-left"; body.append(n); break; }
+      case "scroll": body.append(field("number", s.n, (v) => s.n = v, { inputMode: "numeric" }), "(− = down)"); break;
+      case "media": body.append(field("select", s.c, (v) => s.c = +v, { options: MEDIA })); break;
+      case "delay": body.append(field("number", s.ms, (v) => s.ms = v, { inputMode: "numeric", min: 0 }), "ms"); break;
+    }
+    const ctl = document.createElement("div"); ctl.className = "ctl";
+    const mk = (label, fn) => { const b = document.createElement("button"); b.textContent = label; b.onclick = () => { fn(); save(); renderSteps(); }; ctl.append(b); };
+    const list = steps();
+    mk("▲", () => { if (i > 0) [list[i - 1], list[i]] = [list[i], list[i - 1]]; });
+    mk("▼", () => { if (i < list.length - 1) [list[i + 1], list[i]] = [list[i], list[i + 1]]; });
+    mk("✕", () => list.splice(i, 1));
+    row.append(num, kind, body, ctl); box.append(row);
+  });
+  if (!steps().length) { const e = document.createElement("div"); e.className = "mtop mut"; e.style.paddingBottom = "8px"; e.textContent = "No steps yet. Tap Record, or add steps one at a time below."; box.append(e); }
+}
+function renderList() {
+  $("mlistName").textContent = curName;
+  if ($("ppanel").classList.contains("open")) renderPicker();
+}
+// Macro picker: full-screen, scrollable, searchable (the phone's own dropdown
+// can't be resized and covers the whole screen once there are many macros)
+function renderPicker() {
+  const q = $("psearch").value.trim().toLowerCase();
+  const box = $("plist"); box.textContent = "";
+  const names = Object.keys(macros).filter((n) => !q || n.toLowerCase().includes(q));
+  for (const n of names) {
+    const b = document.createElement("button");
+    if (n === curName) b.className = "cur";
+    const t = document.createElement("span"); t.textContent = n;
+    const c = document.createElement("small"); const k = macros[n].length; c.textContent = k ? `${k} step${k > 1 ? "s" : ""}` : "empty";
+    b.append(t, c);
+    b.onclick = () => { curName = n; save(); closePicker(); renderList(); renderSteps(); };
+    box.append(b);
+  }
+  if (!names.length) { const d = document.createElement("div"); d.className = "none"; d.textContent = "No macros match."; box.append(d); }
+}
+function openPicker() {
+  $("psearch").value = "";
+  $("ppanel").classList.add("open");
+  renderPicker();
+  const cur = $("plist").querySelector(".cur");
+  if (cur) cur.scrollIntoView({ block: "center" });
+}
+function closePicker() { $("ppanel").classList.remove("open"); }
+function openPanel() { renderList(); renderSteps(); showBar(); $("mpanel").classList.add("open"); }
+
+const NEW_STEP = { text: () => ({ t: "text", s: "" }), key: () => ({ t: "key", k: "ENTER" }), click: () => ({ t: "click", b: 1 }),
+  move: () => ({ t: "move", x: 100, y: 0 }), corner: () => ({ t: "corner" }), press: () => ({ t: "press", b: 1 }),
+  release: () => ({ t: "release", b: 1 }), scroll: () => ({ t: "scroll", n: -3 }), media: () => ({ t: "media", c: 205 }),
+  delay: () => ({ t: "delay", ms: 500 }) };
+
+$("macroBtn").onclick = openPanel;
+$("mclose").onclick = () => $("mpanel").classList.remove("open");
+$("mlist").onclick = openPicker;
+$("pclose").onclick = closePicker;
+$("psearch").addEventListener("input", renderPicker);
+$("mnew").onclick = () => {
+  let n = 1; while (macros["Macro " + n]) n++;
+  const name = (prompt("Name for the new macro:", "Macro " + n) || "").trim();
+  if (!name) return;
+  if (!macros[name]) macros[name] = [];
+  curName = name; save(); openPanel();
+};
+$("mren").onclick = () => {
+  const name = (prompt("Rename macro:", curName) || "").trim();
+  if (!name || name === curName) return;
+  if (macros[name]) { alert("A macro with that name already exists."); return; }
+  macros[name] = macros[curName]; delete macros[curName];
+  for (const g of Object.values(groups)) { const i = g.indexOf(curName); if (i >= 0) g[i] = name; }
+  curName = name; save(); saveGroups(); renderList();
+};
+$("mdel").onclick = () => {
+  if (!confirm(`Delete "${curName}"?`)) return;
+  delete macros[curName];
+  for (const k of Object.keys(groups)) groups[k] = groups[k].filter((n) => n !== curName);
+  saveGroups();
+  if (!Object.keys(macros).length) macros["Macro 1"] = [];
+  curName = Object.keys(macros)[0]; save(); openPanel();
+};
+$("mclear").onclick = () => { if (steps().length && confirm("Remove every step from this macro?")) { macros[curName] = []; save(); renderSteps(); } };
+$("addStep").onclick = () => { steps().push(NEW_STEP[$("addType").value]()); save(); renderSteps(); $("steps").lastChild.scrollIntoView?.({ block: "nearest" }); };
+$("recBtn").onclick = () => recording ? stopRec() : startRec();
+$("recStop").onclick = () => { if (recording) stopRec(); else stopPlay(); };
+$("playBtn").onclick = play;
+
+// ================= remote: macro groups =================
+// A group is an ordered list of macro names. "All macros" is built in.
+const ALL = "All macros";
+let groups = {}, curGroup = ALL;
+try { groups = JSON.parse(localStorage.getItem("phonekb.groups") || "{}") || {}; curGroup = localStorage.getItem("phonekb.group") || ALL; } catch (e) {}
+function saveGroups() {
+  try { localStorage.setItem("phonekb.groups", JSON.stringify(groups)); localStorage.setItem("phonekb.group", curGroup); } catch (e) {}
+}
+function groupMacros(g) {
+  if (g === ALL || !groups[g]) return Object.keys(macros);
+  return groups[g].filter((n) => macros[n]);
+}
+function renderGroupList() {
+  if (curGroup !== ALL && !groups[curGroup]) curGroup = ALL;
+  const sel = $("rgroup"); sel.textContent = "";
+  sel.add(new Option(ALL, ALL));
+  for (const g of Object.keys(groups)) sel.add(new Option(g, g));
+  sel.value = curGroup;
+  $("gren").disabled = $("gdel").disabled = curGroup === ALL;
+}
+function renderRemote() {
+  if (!$("rpanel").classList.contains("open")) return;
+  $("rdot").classList.toggle("on", connected);
+  const grid = $("rgrid"); grid.textContent = "";
+  const names = groupMacros(curGroup).filter((n) => macros[n].length);
+  for (const name of names) {
+    const b = document.createElement("button");
+    b.className = "mbtn"; b.textContent = name;
+    if (playingName === name) { b.classList.add("playing"); b.textContent = "■ " + name; }
+    else if (playing || recording) b.disabled = true;
+    b.onclick = () => playMacro(name, 1);   // tapping the playing button stops it
+    grid.append(b);
+  }
+  if (!names.length) {
+    const e = document.createElement("div"); e.className = "empty";
+    e.textContent = curGroup === ALL
+      ? "No macros with steps yet. Make some in Macros, then come back."
+      : "This group is empty. Tap Edit to choose which macros go in it.";
+    grid.append(e);
+  }
+}
+function renderGroupEditor() {
+  const box = $("gitems"); box.textContent = "";
+  const isAll = curGroup === ALL;
+  if (isAll) {
+    const e = document.createElement("div"); e.className = "mut"; e.style.padding = "8px 12px";
+    e.textContent = "\"All macros\" always shows every macro. Tap New group to make your own set of buttons.";
+    box.append(e); return;
+  }
+  const members = groups[curGroup];
+  // members first (in button order), then the rest alphabetically
+  const others = Object.keys(macros).filter((n) => !members.includes(n)).sort((a, b) => a.localeCompare(b));
+  for (const name of [...members.filter((n) => macros[n]), ...others]) {
+    const inG = members.includes(name);
+    const row = document.createElement("div"); row.className = "gitem";
+    const lab = document.createElement("label");
+    const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = inG;
+    cb.onchange = () => {
+      if (cb.checked) members.push(name); else members.splice(members.indexOf(name), 1);
+      saveGroups(); renderGroupEditor();
+    };
+    lab.append(cb, name);
+    row.append(lab);
+    if (inG) {
+      const i = members.indexOf(name);
+      const mk = (t, fn) => { const b = document.createElement("button"); b.textContent = t; b.onclick = () => { fn(); saveGroups(); renderGroupEditor(); }; row.append(b); };
+      mk("▲", () => { if (i > 0) [members[i - 1], members[i]] = [members[i], members[i - 1]]; });
+      mk("▼", () => { if (i < members.length - 1) [members[i + 1], members[i]] = [members[i], members[i + 1]]; });
+    }
+    box.append(row);
+  }
+  if (!Object.keys(macros).length) box.append("No macros yet.");
+}
+function setEditing(on) {
+  $("rpanel").classList.toggle("editing", on);
+  $("rEditBtn").classList.toggle("on", on);
+  $("rEditBtn").textContent = on ? "Done editing" : "Edit";
+  if (on) renderGroupEditor(); else renderRemote();
+}
+function openRemote() {
+  $("mpanel").classList.remove("open");
+  $("rpanel").classList.add("open");
+  renderGroupList(); setEditing(false); renderRemote();
+}
+$("remoteBtn").onclick = openRemote;
+$("rclose").onclick = () => $("rpanel").classList.remove("open");
+$("rgroup").onchange = (e) => { curGroup = e.target.value; saveGroups(); renderGroupList(); $("rpanel").classList.contains("editing") ? renderGroupEditor() : renderRemote(); };
+$("rEditBtn").onclick = () => setEditing(!$("rpanel").classList.contains("editing"));
+$("gnew").onclick = () => {
+  let n = 1; while (groups["Group " + n]) n++;
+  const name = (prompt("Name for the new group:", "Group " + n) || "").trim();
+  if (!name) return;
+  if (name === ALL || groups[name]) { alert("A group with that name already exists."); return; }
+  groups[name] = []; curGroup = name; saveGroups(); renderGroupList(); setEditing(true);
+};
+$("gren").onclick = () => {
+  if (curGroup === ALL) return;
+  const name = (prompt("Rename group:", curGroup) || "").trim();
+  if (!name || name === curGroup) return;
+  if (name === ALL || groups[name]) { alert("A group with that name already exists."); return; }
+  const next = {};
+  for (const [k, v] of Object.entries(groups)) next[k === curGroup ? name : k] = v;  // keep order
+  groups = next; curGroup = name; saveGroups(); renderGroupList();
+};
+$("gdel").onclick = () => {
+  if (curGroup === ALL) return;
+  if (!confirm(`Delete the group "${curGroup}"? The macros themselves are kept.`)) return;
+  delete groups[curGroup]; curGroup = ALL; saveGroups(); renderGroupList(); renderGroupEditor();
+};
+
+// ================= import / export =================
+// File format: { "app": "phonekb", "version": 1, "macros": { name: [steps] }, "groups": { name: [macro names] } }
+function downloadJson(obj, filename) {
+  const text = JSON.stringify(obj, null, 1);
+  const file = new File([text], filename, { type: "application/json" });
+  // Phones: offer the share sheet (Drive, email, Messages…) when available, otherwise download
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    navigator.share({ files: [file], title: filename }).catch((e) => { if (e.name !== "AbortError") saveFile(file); });
+  } else saveFile(file);
+}
+function saveFile(file) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(file); a.download = file.name;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+function stamp() { const d = new Date(), z = (n) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`; }
+// Turn whatever the user typed into a safe file name ending in .json
+function cleanFileName(n, fallback) {
+  n = String(n || "").replace(/\.json$/i, "").replace(/[\\/:*?"<>|\x00-\x1f]+/g, "-").replace(/^[\s.]+|[\s.]+$/g, "").slice(0, 80);
+  return (n || fallback) + ".json";
+}
+function safeName(n) { return n.replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-") || "macro"; }
+
+$("mexpAll").onclick = () => {
+  const withSteps = Object.keys(macros).filter((n) => macros[n].length);
+  if (!withSteps.length) { alert("There are no macros with steps to export yet."); return; }
+  const def = `phonekb-macros-${stamp()}`;
+  const name = prompt("Name the export file:", def);
+  if (name === null) return;                      // cancelled
+  downloadJson({ app: "phonekb", version: 1, macros, groups }, cleanFileName(name, def));
+};
+// ---- export selected: pick macros (and optionally Remote groups) ----
+let xMacros = new Set(), xGroups = new Set(), xNameEdited = false;
+function suggestedName() {
+  const only = [...xMacros];
+  if (only.length === 1 && !xGroups.size) return `phonekb-${safeName(only[0])}`;
+  if (xGroups.size === 1 && only.length) return `phonekb-${safeName([...xGroups][0])}`;
+  return `phonekb-macros-${stamp()}`;
+}
+$("xfile").addEventListener("input", () => { xNameEdited = true; });
+function openExportPicker() {
+  const names = Object.keys(macros).filter((n) => macros[n].length);
+  if (!names.length) { alert("There are no macros with steps to export yet."); return; }
+  xMacros = new Set(macros[curName] && macros[curName].length ? [curName] : []);
+  xGroups = new Set();
+  xNameEdited = false;
+  renderExportPicker();
+  $("xpanel").classList.add("open");
+}
+function renderExportPicker() {
+  const box = $("xlist"); box.textContent = "";
+  const names = Object.keys(macros).filter((n) => macros[n].length);
+  const row = (label, checked, onchange, note) => {
+    const r = document.createElement("div"); r.className = "gitem";
+    const l = document.createElement("label");
+    const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = checked; cb.onchange = () => onchange(cb.checked);
+    l.append(cb, label);
+    if (note) { const sm = document.createElement("small"); sm.textContent = note; l.append(sm); }
+    r.append(l); box.append(r);
+  };
+  const gnames = Object.keys(groups).filter((g) => groups[g].some((n) => macros[n] && macros[n].length));
+  if (gnames.length) {
+    const h = document.createElement("h4"); h.textContent = "Remote groups"; box.append(h);
+    for (const g of gnames) {
+      const members = groups[g].filter((n) => macros[n] && macros[n].length);
+      row(g, xGroups.has(g), (on) => {
+        if (on) { xGroups.add(g); members.forEach((n) => xMacros.add(n)); }
+        else { xGroups.delete(g); members.forEach((n) => xMacros.delete(n)); }
+        renderExportPicker();
+      }, `${members.length} macro${members.length > 1 ? "s" : ""}`);
+    }
+  }
+  const h = document.createElement("h4"); h.textContent = "Macros"; box.append(h);
+  for (const n of names) {
+    const st = macros[n];
+    row(n, xMacros.has(n), (on) => { on ? xMacros.add(n) : xMacros.delete(n); updateExportButton(); }, `${st.length} step${st.length > 1 ? "s" : ""}`);
+  }
+  updateExportButton();
+}
+function updateExportButton() {
+  const n = xMacros.size, g = [...xGroups].length;
+  $("xgo").disabled = n === 0;
+  if (!xNameEdited) $("xfile").value = suggestedName();
+  $("xgo").textContent = n === 0 ? "Select macros to export"
+    : `Export ${n} macro${n > 1 ? "s" : ""}` + (g ? ` + ${g} group${g > 1 ? "s" : ""}` : "");
+}
+$("mexpSel").onclick = openExportPicker;
+$("xcancel").onclick = () => $("xpanel").classList.remove("open");
+$("xall").onclick = () => {
+  Object.keys(macros).filter((n) => macros[n].length).forEach((n) => xMacros.add(n));
+  Object.keys(groups).forEach((g) => xGroups.add(g));
+  renderExportPicker();
+};
+$("xnone").onclick = () => { xMacros.clear(); xGroups.clear(); renderExportPicker(); };
+$("xgo").onclick = () => {
+  if (!xMacros.size) return;
+  const outM = {}, outG = {};
+  for (const n of Object.keys(macros)) if (xMacros.has(n)) outM[n] = macros[n];
+  for (const g of xGroups) { if (groups[g]) { const m = groups[g].filter((n) => xMacros.has(n)); if (m.length) outG[g] = m; } }
+  const fname = cleanFileName($("xfile").value, suggestedName());
+  $("xpanel").classList.remove("open");
+  downloadJson({ app: "phonekb", version: 1, macros: outM, groups: outG }, fname);
+};
+$("mimp").onclick = () => { $("mimpFile").value = ""; $("mimpFile").click(); };
+$("mimpFile").onchange = async (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  try { importData(JSON.parse(await f.text())); }
+  catch (err) { alert("That file couldn't be imported. Make sure it's a file exported from Phone Keyboard.\n\n(" + err.message + ")"); }
+};
+
+function cleanSteps(list) {
+  if (!Array.isArray(list)) return null;
+  return list.filter((st) => st && typeof st === "object" && KIND[st.t]).map((st) => ({ ...st }));
+}
+function importData(data) {
+  if (!data || typeof data !== "object" || typeof data.macros !== "object" || Array.isArray(data.macros)) throw new Error("no macros found in file");
+  const incoming = {};
+  for (const [name, list] of Object.entries(data.macros)) { const c = cleanSteps(list); if (c && String(name).trim()) incoming[String(name).trim()] = c; }
+  const names = Object.keys(incoming);
+  if (!names.length) throw new Error("no macros found in file");
+
+  // Name clashes: replace, or keep both by renaming the imported copy
+  const clashes = names.filter((n) => macros[n] && macros[n].length);
+  let replace = true;
+  if (clashes.length) {
+    replace = confirm(`${clashes.length} macro${clashes.length > 1 ? "s" : ""} with the same name already exist${clashes.length > 1 ? "" : "s"} here:\n${clashes.slice(0, 8).join(", ")}${clashes.length > 8 ? "…" : ""}\n\nOK = replace them with the imported version\nCancel = keep both (imported copies get a number)`);
+  }
+  const rename = {};
+  for (const n of names) {
+    let target = n;
+    if (!replace && macros[n] && macros[n].length) { let i = 2; while (macros[`${n} (${i})`]) i++; target = `${n} (${i})`; }
+    rename[n] = target;
+    macros[target] = incoming[n];
+  }
+  // drop the empty placeholder macro if it's the only thing left over
+  if (macros["Macro 1"] && !macros["Macro 1"].length && !incoming["Macro 1"]) {
+    delete macros["Macro 1"];
+    for (const k of Object.keys(groups)) groups[k] = groups[k].filter((n) => n !== "Macro 1");
+  }
+
+  // Groups: merge members into same-named groups
+  let gCount = 0;
+  if (data.groups && typeof data.groups === "object" && !Array.isArray(data.groups)) {
+    for (const [g, members] of Object.entries(data.groups)) {
+      if (!Array.isArray(members) || !String(g).trim() || g === ALL) continue;
+      const list = groups[g] || (groups[g] = []);
+      for (const m of members) { const t = rename[m] || (macros[m] ? m : null); if (t && !list.includes(t)) list.push(t); }
+      gCount++;
+    }
+  }
+  if (!macros[curName]) curName = rename[names[0]];
+  save(); saveGroups(); openPanel();
+  alert(`Imported ${names.length} macro${names.length > 1 ? "s" : ""}` + (gCount ? ` and ${gCount} group${gCount > 1 ? "s" : ""}` : "") + ".");
+}
+
+function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
+// Offline support: cache the page so it opens with no internet
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+window.addEventListener("pagehide", () => { if (connected) device.gatt.disconnect(); });
+</script>
+</body>
+</html>
