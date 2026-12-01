@@ -33,8 +33,11 @@ static bool picopass_elite_dict_attack_change_dict(Picopass* picopass) {
     do {
         uint32_t scene_state =
             scene_manager_get_scene_state(picopass->scene_manager, PicopassSceneEliteDictAttack);
-        keys_dict_free(picopass->dict);
-        picopass->dict = NULL;
+        // The LCG keygen stage has no dictionary
+        if(picopass->dict) {
+            keys_dict_free(picopass->dict);
+            picopass->dict = NULL;
+        }
         if(scene_state == PicopassSceneEliteDictAttackLcgKeygen) break;
         if(scene_state == PicopassSceneEliteDictAttackDictEliteUser) {
             if(!keys_dict_check_presence(PICOPASS_ICLASS_STANDARD_DICT_FLIPPER_NAME)) break;
@@ -84,6 +87,8 @@ static bool picopass_elite_dict_attack_get_next_key(Picopass* picopass, uint8_t*
         picopass_elite_nextKey(key);
         return true;
     }
+    // No dictionary once a stage's file is missing
+    if(!picopass->dict) return false;
     return keys_dict_get_next_key(picopass->dict, key, PICOPASS_KEY_LEN);
 }
 

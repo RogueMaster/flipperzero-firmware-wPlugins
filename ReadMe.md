@@ -47,6 +47,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - Added: [LoRa Talk v1.0 (By patr1k)](https://github.com/patr1k/loratalk)
 - Added: [Hit the Number v1.0.1 (By ad2120)](https://github.com/ad2120/Hit-the-Number)
 - Updated: [GTA VI Companion v2.3 (By RogueMaster)](https://github.com/RogueMaster/GTA_VI_Companion)
+- Updated: [PicoPass (iClass) v1.23 (By Bettse)](https://github.com/bettse/picopass)
 
 <a name="release"></a>
 
