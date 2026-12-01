@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 500" width="860" height="500" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">Wiring a RYLR998 LoRa module to the Flipper Zero GPIO header</title>
+  <desc id="d">Flipper pin 9 (3V3) to RYLR998 pin 1 VDD; Flipper pin 13 (TX) to pin 3 RXD; Flipper pin 14 (RX) to pin 4 TXD; Flipper pin 18 (GND) to pin 5 GND. RYLR998 pin 2 NRST is left unconnected.</desc>
+
+  <rect x="0.5" y="0.5" width="859" height="499" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+
+  <!-- Flipper Zero -->
+  <rect x="36" y="28" width="788" height="142" rx="16" fill="#fff4e6" stroke="#ff8200" stroke-width="2.5"/>
+  <text x="56" y="58" font-size="17" font-weight="700" fill="#1f2328">Flipper Zero</text>
+  <text x="160" y="58" font-size="13" fill="#57606a">GPIO header (pin numbers as printed on the case)</text>
+
+  <!-- pin labels -->
+  <g font-size="11" text-anchor="middle" fill="#8c959f">
+    <text x="78" y="98">5V</text>
+    <text x="118" y="98">A7</text>
+    <text x="158" y="98">A6</text>
+    <text x="198" y="98">A4</text>
+    <text x="238" y="98">B3</text>
+    <text x="278" y="98">B2</text>
+    <text x="318" y="98">C3</text>
+    <text x="358" y="98">GND</text>
+    <text x="458" y="98">SWC</text>
+    <text x="498" y="98">GND</text>
+    <text x="538" y="98">SIO</text>
+    <text x="658" y="98">C1</text>
+    <text x="698" y="98">C0</text>
+    <text x="738" y="98">1W</text>
+  </g>
+  <g font-size="12" font-weight="700" text-anchor="middle">
+    <text x="418" y="98" fill="#cf222e">3V3</text>
+    <text x="578" y="98" fill="#0969da">TX</text>
+    <text x="618" y="98" fill="#1a7f37">RX</text>
+    <text x="778" y="98" fill="#1f2328">GND</text>
+  </g>
+
+  <!-- unused pins -->
+  <g fill="#f6f8fa" stroke="#afb8c1" stroke-width="1.5">
+    <rect x="62" y="108" width="32" height="40" rx="4"/>
+    <rect x="102" y="108" width="32" height="40" rx="4"/>
+    <rect x="142" y="108" width="32" height="40" rx="4"/>
+    <rect x="182" y="108" width="32" height="40" rx="4"/>
+    <rect x="222" y="108" width="32" height="40" rx="4"/>
+    <rect x="262" y="108" width="32" height="40" rx="4"/>
+    <rect x="302" y="108" width="32" height="40" rx="4"/>
+    <rect x="342" y="108" width="32" height="40" rx="4"/>
+    <rect x="442" y="108" width="32" height="40" rx="4"/>
+    <rect x="482" y="108" width="32" height="40" rx="4"/>
+    <rect x="522" y="108" width="32" height="40" rx="4"/>
+    <rect x="642" y="108" width="32" height="40" rx="4"/>
+    <rect x="682" y="108" width="32" height="40" rx="4"/>
+    <rect x="722" y="108" width="32" height="40" rx="4"/>
+  </g>
+  <g font-size="13" text-anchor="middle" fill="#8c959f">
+    <text x="78" y="133">1</text>
+    <text x="118" y="133">2</text>
+    <text x="158" y="133">3</text>
+    <text x="198" y="133">4</text>
+    <text x="238" y="133">5</text>
+    <text x="278" y="133">6</text>
+    <text x="318" y="133">7</text>
+    <text x="358" y="133">8</text>
+    <text x="458" y="133">10</text>
+    <text x="498" y="133">11</text>
+    <text x="538" y="133">12</text>
+    <text x="658" y="133">15</text>
+    <text x="698" y="133">16</text>
+    <text x="738" y="133">17</text>
+  </g>
+
+  <!-- wires -->
+  <g fill="none" stroke-width="5" stroke-linecap="round">
+    <path d="M418,148 C418,250 340,230 340,332" stroke="#cf222e"/>
+    <path d="M578,148 C578,250 480,230 480,332" stroke="#0969da"/>
+    <path d="M618,148 C618,250 550,230 550,332" stroke="#1a7f37"/>
+    <path d="M778,148 C778,250 620,230 620,332" stroke="#1f2328"/>
+  </g>
+
+  <!-- used Flipper pins -->
+  <g stroke-width="2">
+    <rect x="402" y="108" width="32" height="40" rx="4" fill="#cf222e" stroke="#a40e26"/>
+    <rect x="562" y="108" width="32" height="40" rx="4" fill="#0969da" stroke="#0550ae"/>
+    <rect x="602" y="108" width="32" height="40" rx="4" fill="#1a7f37" stroke="#116329"/>
+    <rect x="762" y="108" width="32" height="40" rx="4" fill="#1f2328" stroke="#000000"/>
+  </g>
+  <g font-size="13" font-weight="700" text-anchor="middle" fill="#ffffff">
+    <text x="418" y="133">9</text>
+    <text x="578" y="133">13</text>
+    <text x="618" y="133">14</text>
+    <text x="778" y="133">18</text>
+  </g>
+
+  <!-- RYLR998 -->
+  <rect x="280" y="332" width="400" height="136" rx="10" fill="#e6f4ea" stroke="#1a7f37" stroke-width="2.5"/>
+  <g stroke-width="2">
+    <rect x="324" y="332" width="32" height="40" rx="4" fill="#cf222e" stroke="#a40e26"/>
+    <rect x="394" y="332" width="32" height="40" rx="4" fill="#f6f8fa" stroke="#afb8c1"/>
+    <rect x="464" y="332" width="32" height="40" rx="4" fill="#0969da" stroke="#0550ae"/>
+    <rect x="534" y="332" width="32" height="40" rx="4" fill="#1a7f37" stroke="#116329"/>
+    <rect x="604" y="332" width="32" height="40" rx="4" fill="#1f2328" stroke="#000000"/>
+  </g>
+  <g font-size="13" font-weight="700" text-anchor="middle" fill="#ffffff">
+    <text x="340" y="357">1</text>
+    <text x="480" y="357">3</text>
+    <text x="550" y="357">4</text>
+    <text x="620" y="357">5</text>
+  </g>
+  <text x="410" y="357" font-size="13" text-anchor="middle" fill="#8c959f">2</text>
+  <g font-size="12" font-weight="700" text-anchor="middle">
+    <text x="340" y="392" fill="#cf222e">VDD</text>
+    <text x="480" y="392" fill="#0969da">RXD</text>
+    <text x="550" y="392" fill="#1a7f37">TXD</text>
+    <text x="620" y="392" fill="#1f2328">GND</text>
+  </g>
+  <text x="410" y="392" font-size="11" text-anchor="middle" fill="#8c959f">NRST</text>
+  <text x="410" y="408" font-size="10" text-anchor="middle" fill="#8c959f">not connected</text>
+  <text x="480" y="448" font-size="17" font-weight="700" text-anchor="middle" fill="#1f2328">REYAX RYLR998</text>
+
+  <!-- legend -->
+  <g font-size="13" fill="#1f2328">
+    <line x1="40" y1="346" x2="64" y2="346" stroke="#cf222e" stroke-width="5" stroke-linecap="round"/>
+    <text x="74" y="350.500">9 (3V3) → 1 VDD</text>
+    <line x1="40" y1="374" x2="64" y2="374" stroke="#0969da" stroke-width="5" stroke-linecap="round"/>
+    <text x="74" y="378.500">13 (TX) → 3 RXD</text>
+    <line x1="40" y1="402" x2="64" y2="402" stroke="#1a7f37" stroke-width="5" stroke-linecap="round"/>
+    <text x="74" y="406.500">14 (RX) ← 4 TXD</text>
+    <line x1="40" y1="430" x2="64" y2="430" stroke="#1f2328" stroke-width="5" stroke-linecap="round"/>
+    <text x="74" y="434.500">18 (GND) — 5 GND</text>
+  </g>
+
+  <!-- warning -->
+  <g font-size="12" fill="#57606a">
+    <text x="700" y="388">Power from 3V3</text>
+    <text x="700" y="405">(pin 9) only,</text>
+    <text x="700" y="422">never 5V (pin 1).</text>
+  </g>
+</svg>
