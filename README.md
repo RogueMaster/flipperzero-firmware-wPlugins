@@ -14,6 +14,8 @@ Built for the official firmware (tested against SDK 1.5.1). The default band is 
 
 ## Wiring
 
+![Wiring diagram: Flipper Zero GPIO header to RYLR998](images/wiring.svg)
+
 | Flipper pin | RYLR998 pin |
 |---|---|
 | 9 (3V3) | 1 VDD |
