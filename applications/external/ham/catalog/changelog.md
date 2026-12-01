@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.7
+
+- Remove the built-in sample text; pick any .txt file from apps_data/ham_text with a file browser (Back opens it; Back again exits; OK only starts/pauses).
+- Remember the chosen file and show its name on the main screen.
+- Stream long text files from the SD card with a buffer sized from the free memory.
+- Flatten typographic punctuation to plain ASCII and ignore blank or unreadable text safely.
+- Show a text-file icon in the file picker.
+- Type the file's line breaks as Enter so sentences and paragraphs keep their layout; the new line_breaks setting also offers joining wrapped lines into paragraphs or typing one long line.
+- Add the unicode_input setting to type Japanese, Korean and any other Unicode text through the host's Unicode hex input (Windows, Linux or macOS).
+- Use the app data folder apps_data/ham_text (matching the new app id ham_text); move text files from apps_data/ham there.
+- Never click by default (new allow_clicks=1 setting opts in); when enabled, clicks only happen near the pointer's starting position (returning there first when needed).
+
 ## v0.6
 
 - Preserve previous settings when saving fails and recover interrupted profile updates.

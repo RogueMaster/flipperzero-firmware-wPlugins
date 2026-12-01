@@ -1,7 +1,7 @@
 #pragma once
 #include <storage/storage.h>
 
-#define HAM_PROFILE         "/ext/apps_data/ham/profile.txt"
+#define HAM_PROFILE         "/ext/apps_data/ham_text/profile.txt"
 #define HAM_PROFILE_TEMP    HAM_PROFILE ".tmp"
 #define HAM_PROFILE_BACKUP  HAM_PROFILE ".bak"
 #define HAM_PROFILE_PENDING HAM_PROFILE ".pending"

@@ -40,6 +40,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - Added: [FlipperLog v1.0 (By KostaD02)](https://github.com/KostaD02/FlipperLog)
 - Added: [WildBoar Lab v0.7 (By WildBoar-Lab)](https://github.com/WildBoar-Lab/WildBoar-Lab)
 - Updated: [GTA VI Companion v2.2 (By RogueMaster)](https://github.com/RogueMaster/GTA_VI_Companion)
+- Updated: [HAM v0.7 (By lumen-rot & AzureSky)](https://github.com/AzureSky/flipper-ham)
 
 <a name="release"></a>
 
@@ -670,7 +671,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Habit Flow v0.1.4 (By Endika)](https://github.com/Endika/flipper-habit-flow) | `Tools` |
 | [Haier AC v1.0 (By xMasterX)](https://github.com/xMasterX/flipper_ac) | `Infrared` |
 | [Haier AC YR-HE2 v2.0 (By Marcopiiit)](https://github.com/skylovervibecoder/Flipper-Zero-Haier-AC) | `Infrared` |
-| [HAM v0.6 (By lumen-rot)](https://github.com/lumen-rot/flipper-ham) - Keyboard/mouse activity simulator | `USB` |
+| [HAM v0.7 (By lumen-rot & AzureSky)](https://github.com/AzureSky/flipper-ham) - Keyboard/mouse activity simulator | `USB` |
 | [Ham Cram v1.0 (By NicPWNs)](https://github.com/NicPWNs/HamCram) - Amateur radio exam practice | `Tools/Educational` |
 | [Ham Scanner v1.1 (By Clawzman)](https://github.com/Clawzman/Flipper-HAM-Scanner) | `Sub-GHz` |
 | [Handpan Chords v1.0 (By KingBoa / NoodleNugget-com)](https://github.com/NoodleNugget-com/handpan_chords) | `Media` |

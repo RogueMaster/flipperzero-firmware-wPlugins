@@ -1,12 +1,14 @@
-# HAM - Human Activity Mimic
+# HAM Text - Human Activity Mimic
 
-HAM combines typing bursts, mouse movements, occasional clicks, and pauses over USB.
+A modified revision of [HAM by lumen-rot](https://github.com/lumen-rot/flipper-ham) (MIT) that types text files you choose. It has its own app id, so it installs next to the original HAM.
+
+HAM combines typing bursts, mouse movements, optional clicks (off by default), and pauses over USB.
 
 - Adjust activity from 0 to 100 percent.
 - Choose 5, 10, or 30 minutes, 1 or 2 hours, or an unlimited session.
-- Start and pause with OK. Stop and exit with Back.
+- Start and pause with OK. Back opens the text file list; Back again exits.
 - An animated ham icon indicates that a session is running.
-- Customize text, typing speed, mouse range, and click frequency through the app's settings files.
+- Customize the typed text (any .txt file in apps_data/ham_text), typing speed, mouse range, and click frequency.
 
 ## Getting started
 

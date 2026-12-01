@@ -7,5 +7,11 @@ duration_seconds=600
 wpm_min=100
 wpm_max=130
 click_percent=25
+# 0 never clicks, so the text field keeps focus and its caret. 1 allows clicks near the start point.
+allow_clicks=0
+# 0 one long line, 1 keep the file's line breaks, 2 join wrapped lines into paragraphs.
+line_breaks=1
+# Types non-ASCII text (Japanese, Korean, ...) as Unicode hex: 0 off, 1 Windows, 2 Linux, 3 macOS.
+unicode_input=0
 # 0 chooses a fresh session seed. Use a positive seed for repeatable simulation.
 seed=0
