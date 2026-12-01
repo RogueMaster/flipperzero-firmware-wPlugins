@@ -94,6 +94,20 @@ const char* pattern_engine_get_name(PatternType type);
  */
 bool pattern_engine_validate_range(uint32_t start, uint32_t end, uint32_t step);
 
+/**
+ * @brief Extract variable 32-bit UID (and optional 3-byte prefix for 7-byte UIDs)
+ * @param raw_uid Raw UID bytes from ISO14443-3A tag
+ * @param uid_len UID length (must be 4 or 7)
+ * @param uid_out Output 32-bit big-endian UID value (low 4 bytes for 7-byte UIDs)
+ * @param prefix_out Optional 3-byte output buffer for 7-byte UID manufacturer prefix
+ * @return true if valid 4- or 7-byte non-degenerate UID extracted, false otherwise
+ */
+bool pattern_engine_extract_uid(
+    const uint8_t* raw_uid,
+    uint8_t uid_len,
+    uint32_t* uid_out,
+    uint8_t prefix_out[3]);
+
 #ifdef __cplusplus
 }
 #endif

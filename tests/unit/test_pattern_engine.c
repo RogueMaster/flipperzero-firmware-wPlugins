@@ -325,6 +325,102 @@ static void test_pattern_engine_detect_pair_prefers_bitmask(void) {
     TEST_ASSERT_EQUAL_UINT(2, result.range_size);
 }
 
+// Test 21: UID extraction - 4-byte and 7-byte UIDs (regression for dropped 4-byte prefix)
+static void test_pattern_engine_extract_uid(void) {
+    uint32_t uid = 0;
+    uint8_t prefix[3] = {0xFF, 0xFF, 0xFF};
+
+    // 4-byte UID must preserve all 4 bytes
+    const uint8_t uid4[4] = {0x12, 0x34, 0x56, 0x78};
+    TEST_ASSERT_TRUE(pattern_engine_extract_uid(uid4, 4, &uid, prefix));
+    TEST_ASSERT_EQUAL_HEX32(0x12345678, uid);
+    TEST_ASSERT_EQUAL_UINT(0, prefix[0]);
+    TEST_ASSERT_EQUAL_UINT(0, prefix[1]);
+    TEST_ASSERT_EQUAL_UINT(0, prefix[2]);
+
+    // 7-byte UID must split 3-byte manufacturer prefix + 4-byte variable suffix
+    const uint8_t uid7[7] = {0x04, 0xAA, 0xBB, 0x11, 0x22, 0x33, 0x44};
+    TEST_ASSERT_TRUE(pattern_engine_extract_uid(uid7, 7, &uid, prefix));
+    TEST_ASSERT_EQUAL_HEX32(0x11223344, uid);
+    TEST_ASSERT_EQUAL_UINT(0x04, prefix[0]);
+    TEST_ASSERT_EQUAL_UINT(0xAA, prefix[1]);
+    TEST_ASSERT_EQUAL_UINT(0xBB, prefix[2]);
+
+    // Degenerate and unsupported lengths must be rejected
+    const uint8_t zeros[4] = {0x00, 0x00, 0x00, 0x00};
+    const uint8_t ones[4] = {0xFF, 0xFF, 0xFF, 0xFF};
+    TEST_ASSERT_FALSE(pattern_engine_extract_uid(zeros, 4, &uid, prefix));
+    TEST_ASSERT_FALSE(pattern_engine_extract_uid(ones, 4, &uid, prefix));
+    TEST_ASSERT_FALSE(pattern_engine_extract_uid(uid4, 3, &uid, prefix));
+    TEST_ASSERT_FALSE(pattern_engine_extract_uid(uid7, 10, &uid, prefix));
+    TEST_ASSERT_FALSE(pattern_engine_extract_uid(NULL, 4, &uid, prefix));
+}
+
+// Test 22: Unsorted input UIDs still detect +1, +K, and Le16
+static void test_pattern_engine_detect_unsorted_inputs(void) {
+    PatternResult result;
+
+    uint32_t unsorted_inc1[] = {0x1002, 0x1000, 0x1001};
+    TEST_ASSERT_TRUE(pattern_engine_detect(unsorted_inc1, 3, &result));
+    TEST_ASSERT_EQUAL_INT(PatternInc1, result.type);
+    TEST_ASSERT_TRUE(result.start_uid <= 0x1000);
+    TEST_ASSERT_TRUE(result.end_uid >= 0x1002);
+
+    uint32_t unsorted_inck[] = {0x2030, 0x2010, 0x2020};
+    TEST_ASSERT_TRUE(pattern_engine_detect(unsorted_inck, 3, &result));
+    TEST_ASSERT_EQUAL_INT(PatternIncK, result.type);
+    TEST_ASSERT_EQUAL_UINT(16, result.step);
+
+    uint32_t unsorted_le16[] = {0x00031234, 0x00011234, 0x00021234};
+    TEST_ASSERT_TRUE(pattern_engine_detect(unsorted_le16, 3, &result));
+    TEST_ASSERT_EQUAL_INT(PatternLe16, result.type);
+    TEST_ASSERT_EQUAL_HEX32(0x1234, result.start_uid & 0xFFFF);
+}
+
+// Test 23: +K small-base preserves modular grid alignment (start_uid % k == uid % k)
+static void test_pattern_engine_inck_small_base_alignment(void) {
+    uint32_t uids[] = {5, 15, 25};
+    PatternResult result;
+
+    TEST_ASSERT_TRUE(pattern_engine_detect(uids, 3, &result));
+    TEST_ASSERT_EQUAL_INT(PatternIncK, result.type);
+    TEST_ASSERT_EQUAL_UINT(10, result.step);
+    TEST_ASSERT_EQUAL_UINT(5, result.start_uid);
+    for(uint8_t i = 0; i < 3; i++) {
+        TEST_ASSERT_EQUAL_UINT(0, (uids[i] - result.start_uid) % 10);
+    }
+}
+
+// Test 24: +K near UINT32_MAX does not overflow end_uid
+static void test_pattern_engine_inck_high_range_no_overflow(void) {
+    uint32_t uids[] = {0xFFDF0005u, 0xFFEF0005u, 0xFFFF0005u}; // step 0x100000
+    PatternResult result;
+
+    TEST_ASSERT_TRUE(pattern_engine_detect(uids, 3, &result));
+    TEST_ASSERT_EQUAL_INT(PatternIncK, result.type);
+    TEST_ASSERT_EQUAL_UINT(0x100000u, result.step);
+    TEST_ASSERT_TRUE(result.start_uid <= result.end_uid);
+    TEST_ASSERT_EQUAL_HEX32(0xFFFF0005u, result.end_uid);
+}
+
+// Test 25: Bitmask with bit 31 varying avoids signed shift UB
+static void test_pattern_engine_bitmask_msb_bit31(void) {
+    uint32_t uids[] = {0x00000001u, 0x80000001u};
+    PatternResult result;
+
+    TEST_ASSERT_TRUE(pattern_engine_detect(uids, 2, &result));
+    TEST_ASSERT_EQUAL_INT(PatternBitmask, result.type);
+    TEST_ASSERT_EQUAL_HEX32(0x80000000u, result.bitmask);
+    TEST_ASSERT_EQUAL_UINT(2, result.range_size);
+
+    uint32_t range[4] = {0};
+    uint16_t actual_size = 0;
+    TEST_ASSERT_TRUE(pattern_engine_build_range(&result, range, 4, &actual_size));
+    TEST_ASSERT_EQUAL_UINT(2, actual_size);
+    TEST_ASSERT_EQUAL_HEX32(0x00000001u, range[0]);
+    TEST_ASSERT_EQUAL_HEX32(0x80000001u, range[1]);
+}
+
 // Test runner
 void test_pattern_engine_run_all(void) {
     printf("\n");
@@ -353,6 +449,11 @@ void test_pattern_engine_run_all(void) {
     RUN_TEST(test_pattern_engine_detect_inck_decimal_stride);
     RUN_TEST(test_pattern_engine_detect_inck_gcd_stride);
     RUN_TEST(test_pattern_engine_detect_pair_prefers_bitmask);
+    RUN_TEST(test_pattern_engine_extract_uid);
+    RUN_TEST(test_pattern_engine_detect_unsorted_inputs);
+    RUN_TEST(test_pattern_engine_inck_small_base_alignment);
+    RUN_TEST(test_pattern_engine_inck_high_range_no_overflow);
+    RUN_TEST(test_pattern_engine_bitmask_msb_bit31);
 
     unity_end();
 }

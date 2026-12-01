@@ -35,9 +35,7 @@
 #include <gui/modules/submenu.h>
 #include <gui/modules/dialog_ex.h>
 #include <gui/modules/popup.h>
-#include <gui/modules/text_input.h>
 #include <gui/modules/variable_item_list.h>
-#include <gui/modules/file_browser.h>
 #include <storage/storage.h>
 #include <dialogs/dialogs.h>
 #include <nfc/nfc.h>
@@ -131,8 +129,6 @@ typedef struct {
 
 typedef enum {
     UidBruteSmarterViewSplash,
-    UidBruteSmarterViewCardLoader,
-    UidBruteSmarterViewPattern,
     UidBruteSmarterViewConfig,
     UidBruteSmarterViewBrute,
     UidBruteSmarterViewMenu,
@@ -141,6 +137,10 @@ typedef enum {
     UidBruteSmarterViewAbout
 } UidBruteSmarterView;
 
+typedef enum {
+    UidBruteSmarterEventTimerTick = 1,
+} UidBruteSmarterCustomEvent;
+
 typedef struct {
     Gui* gui;
     ViewDispatcher* view_dispatcher;
@@ -148,9 +148,7 @@ typedef struct {
     Submenu* key_list_submenu;  // Separate submenu for key list
     DialogEx* dialog_ex;
     Popup* popup;
-    TextInput* text_input;
     VariableItemList* variable_item_list;
-    FileBrowser* file_browser;
     Storage* storage;
     Nfc* nfc;
     NfcDevice* nfc_device;
@@ -159,21 +157,18 @@ typedef struct {
     UidBruteSmartApp* app;
     KeyInfo loaded_keys[MAX_UIDS];
     uint8_t loaded_keys_count;
-    char file_path[256];
     
-    // Simple timer-based brute force (no threading)
+    // Timer dispatches UidBruteSmarterEventTimerTick onto the main app thread
     FuriTimer* brute_timer;
-    uint32_t current_iteration;  // Current iteration counter (replaces current_index)
-    NfcListener* listener;  // Current NFC listener
-    uint32_t last_emulation_time;  // Timestamp of last emulation start
-    uint8_t nfc_retry_count;  // NFC operation retry counter
-    bool is_view_transitioning;  // Flag to prevent race conditions during view changes
-    uint32_t last_key_event_time;  // Timestamp of last key event for debouncing
-    char brute_header[32];  // Buffer for brute force header text with pattern name
+    uint32_t current_iteration;
+    NfcListener* listener;
+    bool is_view_transitioning;
+    uint32_t last_key_event_time;
+    char brute_header[32];
+    char popup_text[96];  // Persistent buffer because Popup stores raw const char*
 
     // Hit detection: written by the NFC listener callback (NFC thread),
-    // read by the brute timer callback (timer thread). Plain volatiles are
-    // sufficient: single producer, single-word flags only.
+    // read by the main app thread on timer ticks.
     volatile bool hit_detected;          // reader sent a CRC-valid command to the emulated UID
     volatile uint32_t hit_uid;           // candidate UID that was engaged
     volatile uint32_t reader_engagements; // total post-selection commands seen
@@ -188,7 +183,9 @@ static bool uid_brute_smarter_load_nfc_file(UidBruteSmarter* instance, const cha
 static void uid_brute_smarter_show_key_list(UidBruteSmarter* instance);
 static uint32_t uid_brute_smarter_key_list_back_callback(void* context);
 static uint32_t uid_brute_smarter_brute_back_callback(void* context);
+static uint32_t uid_brute_smarter_popup_back_callback(void* context);
 static void uid_brute_smarter_timer_callback(void* context);
+static bool uid_brute_smarter_custom_event_callback(void* context, uint32_t event);
 static void uid_brute_smarter_emulate_uid(UidBruteSmarter* instance, uint32_t uid);
 static void uid_brute_smarter_safe_switch_view(UidBruteSmarter* instance, UidBruteSmarterView view);
 
@@ -208,9 +205,9 @@ static NfcCommand uid_brute_smarter_listener_callback(NfcGenericEvent event, voi
     switch(listener_event->type) {
     case Iso14443_3aListenerEventTypeReceivedData:
     case Iso14443_3aListenerEventTypeReceivedStandardFrame:
-        if(!instance->hit_detected) {
-            instance->hit_detected = true;
+        if(!__atomic_load_n(&instance->hit_detected, __ATOMIC_RELAXED)) {
             instance->hit_uid = instance->app->current_uid;
+            __atomic_store_n(&instance->hit_detected, true, __ATOMIC_RELEASE);
         }
         instance->reader_engagements++;
         break;
@@ -257,9 +254,9 @@ static uint32_t uid_brute_smarter_calculate_uid(UidBruteSmarter* instance, uint3
 
                 // Set bits according to iteration value
                 for(uint8_t i = 0; i < 32; i++) {
-                    if((bitmask >> i) & 1) {
-                        if(temp & 1) {
-                            current_uid |= (1 << i);
+                    if((bitmask >> i) & 1u) {
+                        if(temp & 1u) {
+                            current_uid |= (1u << i);
                         }
                         temp >>= 1;
                     }
@@ -365,6 +362,8 @@ static void uid_brute_smarter_show_splash(UidBruteSmarter* instance) {
     dialog_ex_set_center_button_text(instance->dialog_ex, "Continue");
     dialog_ex_set_context(instance->dialog_ex, instance);
     dialog_ex_set_result_callback(instance->dialog_ex, uid_brute_smarter_splash_callback);
+    view_set_previous_callback(
+        dialog_ex_get_view(instance->dialog_ex), uid_brute_smarter_exit_callback);
     
     uid_brute_smarter_safe_switch_view(instance, UidBruteSmarterViewSplash);
 }
@@ -411,7 +410,6 @@ static void uid_brute_smarter_free(UidBruteSmarter* instance) {
     
     // Remove views
     view_dispatcher_remove_view(instance->view_dispatcher, UidBruteSmarterViewSplash);
-    view_dispatcher_remove_view(instance->view_dispatcher, UidBruteSmarterViewCardLoader);
     view_dispatcher_remove_view(instance->view_dispatcher, UidBruteSmarterViewConfig);
     view_dispatcher_remove_view(instance->view_dispatcher, UidBruteSmarterViewBrute);
     view_dispatcher_remove_view(instance->view_dispatcher, UidBruteSmarterViewMenu);
@@ -424,7 +422,6 @@ static void uid_brute_smarter_free(UidBruteSmarter* instance) {
     submenu_free(instance->key_list_submenu);  // Free the key list submenu
     dialog_ex_free(instance->dialog_ex);
     popup_free(instance->popup);
-    text_input_free(instance->text_input);
     variable_item_list_free(instance->variable_item_list);
     uid_brute_smarter_scene_about_free(instance->about_view);
     
@@ -496,6 +493,9 @@ static UidBruteSmarter* uid_brute_smarter_alloc(void) {
     
     // Initialize view dispatcher
     instance->view_dispatcher = view_dispatcher_alloc();
+    view_dispatcher_set_event_callback_context(instance->view_dispatcher, instance);
+    view_dispatcher_set_custom_event_callback(
+        instance->view_dispatcher, uid_brute_smarter_custom_event_callback);
     view_dispatcher_attach_to_gui(
         instance->view_dispatcher, instance->gui, ViewDispatcherTypeFullscreen);
     
@@ -504,9 +504,11 @@ static UidBruteSmarter* uid_brute_smarter_alloc(void) {
     instance->key_list_submenu = submenu_alloc();
     instance->dialog_ex = dialog_ex_alloc();
     instance->popup = popup_alloc();
-    instance->text_input = text_input_alloc();
     instance->variable_item_list = variable_item_list_alloc();
     instance->about_view = uid_brute_smarter_scene_about_alloc();
+
+    view_set_previous_callback(
+        popup_get_view(instance->popup), uid_brute_smarter_popup_back_callback);
 
     // Add views to dispatcher
     view_dispatcher_add_view(
@@ -517,8 +519,6 @@ static UidBruteSmarter* uid_brute_smarter_alloc(void) {
         instance->view_dispatcher, UidBruteSmarterViewConfig, variable_item_list_get_view(instance->variable_item_list));
     view_dispatcher_add_view(
         instance->view_dispatcher, UidBruteSmarterViewBrute, dialog_ex_get_view(instance->dialog_ex));
-    view_dispatcher_add_view(
-        instance->view_dispatcher, UidBruteSmarterViewCardLoader, text_input_get_view(instance->text_input));
     view_dispatcher_add_view(
         instance->view_dispatcher, UidBruteSmarterViewKeyList, submenu_get_view(instance->key_list_submenu));
     view_dispatcher_add_view(
@@ -629,13 +629,22 @@ static void uid_brute_smarter_remove_key(UidBruteSmarter* instance, uint8_t inde
     
     instance->loaded_keys_count--;
 
-    // When the last key goes away the tag characteristics must not survive
+    // When the last key goes away reset defaults; otherwise sync tag metadata from key 0
     if(instance->app->uid_count == 0) {
         instance->app->uid_len = STANDARD_UID_LENGTH;
         memset(instance->app->uid_prefix, 0, EXTENDED_UID_PREFIX_LENGTH);
         instance->app->atqa[0] = ATQA_DEFAULT_LOW;
         instance->app->atqa[1] = ATQA_DEFAULT_HIGH;
         instance->app->sak = SAK_DEFAULT;
+    } else if(instance->loaded_keys_count > 0) {
+        instance->app->uid_len = instance->loaded_keys[0].uid_len;
+        memcpy(
+            instance->app->uid_prefix,
+            instance->loaded_keys[0].uid_prefix,
+            EXTENDED_UID_PREFIX_LENGTH);
+        instance->app->atqa[0] = instance->loaded_keys[0].atqa[0];
+        instance->app->atqa[1] = instance->loaded_keys[0].atqa[1];
+        instance->app->sak = instance->loaded_keys[0].sak;
     }
 }
 
@@ -720,7 +729,7 @@ static bool uid_brute_smarter_load_nfc_file(UidBruteSmarter* instance, const cha
         return false;
     }
     
-    if(!furi_string_end_with_str(furi_string_alloc_set(path), ".nfc")) {
+    if(path_len < 4 || strcmp(path + path_len - 4, ".nfc") != 0) {
         WARN_LOG("File does not have .nfc extension: %s", path);
         return false;
     }
@@ -803,28 +812,21 @@ static bool uid_brute_smarter_load_nfc_file(UidBruteSmarter* instance, const cha
 
     uint8_t uid_len = iso_data->uid_len;
     uint8_t uid_prefix[EXTENDED_UID_PREFIX_LENGTH] = {0};
-    if(uid_len == EXTENDED_UID_LENGTH) {
-        // Keep the manufacturer prefix fixed; only the low 4 bytes vary.
-        memcpy(uid_prefix, iso_data->uid, EXTENDED_UID_PREFIX_LENGTH);
-    }
-
-    // Validate UID bytes with enhanced bounds checking
     uint32_t uid = 0;
 
     DEBUG_LOG("UID bytes:");
     for(uint8_t i = 0; i < uid_len; i++) {
         DEBUG_LOG("  UID[%d] = 0x%02X", i, iso_data->uid[i]);
     }
-    for(uint8_t i = EXTENDED_UID_PREFIX_LENGTH; i < uid_len; i++) {
-        uid |= ((uint32_t)iso_data->uid[i]) << (8 * (uid_len - 1 - i));
+
+    if(!pattern_engine_extract_uid(iso_data->uid, uid_len, &uid, uid_prefix)) {
+        ERROR_LOG("Invalid UID in file: %s", path);
+        goto cleanup;
     }
 
-    // Basic UID validation (variable part not all zeros or all 0xFF)
-    uint32_t all_zeros = 0x00000000;
-    uint32_t all_ones = 0xFFFFFFFF;
-
-    if(uid == all_zeros || uid == all_ones) {
-        ERROR_LOG("Invalid UID value: 0x%08lX", uid);
+    if(instance->app->uid_count > 0 && uid_len == EXTENDED_UID_LENGTH &&
+       memcmp(instance->app->uid_prefix, uid_prefix, EXTENDED_UID_PREFIX_LENGTH) != 0) {
+        ERROR_LOG("7-byte UID prefix mismatch with loaded cards");
         goto cleanup;
     }
 
@@ -872,13 +874,21 @@ static void uid_brute_smarter_menu_callback(void* context, uint32_t index) {
                     
                     if(uid_brute_smarter_load_nfc_file(instance, path)) {
                         popup_set_header(instance->popup, "Card Loaded", 64, 20, AlignCenter, AlignTop);
-                        char progress_text[32];
-                        snprintf(progress_text, sizeof(progress_text), "%d UIDs loaded",
-                                 instance->loaded_keys_count);
-                        popup_set_text(instance->popup, progress_text, 64, 40, AlignCenter, AlignTop);
+                        snprintf(
+                            instance->popup_text,
+                            sizeof(instance->popup_text),
+                            "%d UIDs loaded",
+                            instance->loaded_keys_count);
+                        popup_set_text(
+                            instance->popup, instance->popup_text, 64, 40, AlignCenter, AlignTop);
                     } else {
                         popup_set_header(instance->popup, "Error", 64, 20, AlignCenter, AlignTop);
-                        popup_set_text(instance->popup, "Invalid file format!", 64, 40, AlignCenter, AlignTop);
+                        snprintf(
+                            instance->popup_text,
+                            sizeof(instance->popup_text),
+                            "Invalid file format!");
+                        popup_set_text(
+                            instance->popup, instance->popup_text, 64, 40, AlignCenter, AlignTop);
                     }
                     popup_set_timeout(instance->popup, POPUP_TIMEOUT_MS);
                     popup_enable_timeout(instance->popup);
@@ -911,6 +921,10 @@ static void uid_brute_smarter_menu_callback(void* context, uint32_t index) {
                 dialog_ex_set_header(instance->dialog_ex, "Error", 64, 10, AlignCenter, AlignTop);
                 dialog_ex_set_text(instance->dialog_ex, "No cards loaded!\nLoad .nfc files first", 64, 32, AlignCenter, AlignCenter);
                 dialog_ex_set_center_button_text(instance->dialog_ex, "OK");
+                dialog_ex_set_context(instance->dialog_ex, instance);
+                dialog_ex_set_result_callback(instance->dialog_ex, uid_brute_smarter_splash_callback);
+                view_set_previous_callback(
+                    dialog_ex_get_view(instance->dialog_ex), uid_brute_smarter_brute_back_callback);
                 uid_brute_smarter_safe_switch_view(instance, UidBruteSmarterViewBrute);
             }
             break;
@@ -921,17 +935,22 @@ static void uid_brute_smarter_menu_callback(void* context, uint32_t index) {
     }
 }
 
-// Simple timer callback that processes one UID per tick
+// Timer callback only posts a custom event onto the main app thread
 static void uid_brute_smarter_timer_callback(void* context) {
+    UidBruteSmarter* instance = (UidBruteSmarter*)context;
+    if(!instance || !instance->view_dispatcher) {
+        return;
+    }
+    view_dispatcher_send_custom_event(instance->view_dispatcher, UidBruteSmarterEventTimerTick);
+}
+
+static void uid_brute_smarter_process_tick(UidBruteSmarter* instance) {
     static uint32_t callback_count = 0;
     callback_count++;
-    DEBUG_LOG("[TIMER] Callback entered (#%lu)", callback_count);
-    
-    UidBruteSmarter* instance = (UidBruteSmarter*)context;
-    
-    // Critical: Validate context and timer state before any operations
+    DEBUG_LOG("[TIMER] Tick entered (#%lu)", callback_count);
+
     if(!instance || !instance->app || !instance->brute_timer) {
-        ERROR_LOG("[TIMER] Invalid context or timer state in callback");
+        ERROR_LOG("[TIMER] Invalid context or timer state in tick");
         return;
     }
     
@@ -946,7 +965,7 @@ static void uid_brute_smarter_timer_callback(void* context) {
     // elongated pause period for the rest of the run.
     if(instance->app->timer_period_elevated) {
         instance->app->timer_period_elevated = false;
-        furi_timer_start(instance->brute_timer, instance->app->delay_ms);
+        furi_timer_start(instance->brute_timer, furi_ms_to_ticks(instance->app->delay_ms));
     }
 
     // Additional safety: Check if we're still in brute force view
@@ -959,7 +978,7 @@ static void uid_brute_smarter_timer_callback(void* context) {
     // Hit detection: if the reader engaged the previously emulated UID and
     // stop-on-hit is configured, finish the run with the accepted candidate
     // instead of stepping further.
-    if(instance->hit_detected && instance->app->stop_on_hit) {
+    if(__atomic_load_n(&instance->hit_detected, __ATOMIC_ACQUIRE) && instance->app->stop_on_hit) {
         uint32_t accepted_uid = instance->hit_uid;
         DEBUG_LOG("[TIMER] Reader accepted UID %08lX, stopping", accepted_uid);
         furi_timer_stop(instance->brute_timer);
@@ -974,20 +993,24 @@ static void uid_brute_smarter_timer_callback(void* context) {
             nfc_device_clear(instance->nfc_device);
         }
 
-        char hit_text[80];
-        snprintf(
-            hit_text,
-            sizeof(hit_text),
-            "Reader accepted UID:\n%02X%02X%02X%08lX\nWatch the lock...",
-            instance->app->uid_prefix[0],
-            instance->app->uid_prefix[1],
-            instance->app->uid_prefix[2],
-            accepted_uid);
-        if(instance->app->uid_len != EXTENDED_UID_LENGTH) {
-            snprintf(hit_text, sizeof(hit_text), "Reader accepted UID:\n%08lX\nWatch the lock...", accepted_uid);
+        if(instance->app->uid_len == EXTENDED_UID_LENGTH) {
+            snprintf(
+                instance->popup_text,
+                sizeof(instance->popup_text),
+                "Reader accepted UID:\n%02X%02X%02X%08lX",
+                instance->app->uid_prefix[0],
+                instance->app->uid_prefix[1],
+                instance->app->uid_prefix[2],
+                accepted_uid);
+        } else {
+            snprintf(
+                instance->popup_text,
+                sizeof(instance->popup_text),
+                "Reader accepted UID:\n%08lX",
+                accepted_uid);
         }
         popup_set_header(instance->popup, "HIT", 64, 12, AlignCenter, AlignTop);
-        popup_set_text(instance->popup, hit_text, 64, 36, AlignCenter, AlignTop);
+        popup_set_text(instance->popup, instance->popup_text, 64, 36, AlignCenter, AlignTop);
         popup_set_timeout(instance->popup, 4000);
         popup_enable_timeout(instance->popup);
         popup_set_callback(instance->popup, uid_brute_smarter_hit_popup_callback);
@@ -1033,12 +1056,15 @@ static void uid_brute_smarter_timer_callback(void* context) {
             nfc_device_clear(instance->nfc_device);
         }
 
-        // Show completion popup then go back to menu
+        // Show completion popup then return to menu on timeout or keypress
+        snprintf(instance->popup_text, sizeof(instance->popup_text), "Audit run finished");
         popup_set_header(instance->popup, "Complete", 64, 20, AlignCenter, AlignTop);
-        popup_set_text(instance->popup, "Brute force finished", 64, 40, AlignCenter, AlignCenter);
+        popup_set_text(instance->popup, instance->popup_text, 64, 40, AlignCenter, AlignCenter);
         popup_set_timeout(instance->popup, 1500);
         popup_enable_timeout(instance->popup);
-        uid_brute_smarter_safe_switch_view(instance, UidBruteSmarterViewMenu);
+        popup_set_callback(instance->popup, uid_brute_smarter_hit_popup_callback);
+        popup_set_context(instance->popup, instance);
+        uid_brute_smarter_safe_switch_view(instance, UidBruteSmarterViewPopup);
         return;
     }
 
@@ -1050,18 +1076,33 @@ static void uid_brute_smarter_timer_callback(void* context) {
               current_uid, instance->current_iteration + 1, instance->app->total_range_size);
 
     // Update progress display with reader engagement feedback
-    char progress_text[64];
-    snprintf(progress_text, sizeof(progress_text),
-        "UID: %08lX  %lu/%lu\nReader cmds: %lu  HALT: %lu",
-        current_uid,
-        instance->current_iteration + 1,
-        instance->app->total_range_size,
-        instance->reader_engagements,
-        instance->reader_halted);
+    char progress_text[80];
+    if(instance->app->uid_len == EXTENDED_UID_LENGTH) {
+        snprintf(
+            progress_text,
+            sizeof(progress_text),
+            "UID: %02X%02X%02X%08lX\n%lu/%lu  Cmd:%lu H:%lu",
+            instance->app->uid_prefix[0],
+            instance->app->uid_prefix[1],
+            instance->app->uid_prefix[2],
+            current_uid,
+            instance->current_iteration + 1,
+            instance->app->total_range_size,
+            instance->reader_engagements,
+            instance->reader_halted);
+    } else {
+        snprintf(
+            progress_text,
+            sizeof(progress_text),
+            "UID: %08lX  %lu/%lu\nReader cmds: %lu  HALT: %lu",
+            current_uid,
+            instance->current_iteration + 1,
+            instance->app->total_range_size,
+            instance->reader_engagements,
+            instance->reader_halted);
+    }
     dialog_ex_set_text(instance->dialog_ex, progress_text, 64, 32, AlignCenter, AlignCenter);
 
-    // Emulate this UID with timeout protection
-    instance->last_emulation_time = furi_get_tick();
     uid_brute_smarter_emulate_uid(instance, current_uid);
 
     // Move to next UID
@@ -1072,22 +1113,36 @@ static void uid_brute_smarter_timer_callback(void* context) {
     if(instance->app->pause_every > 0) {
         instance->app->pause_counter++;
         if(instance->app->pause_counter >= instance->app->pause_every) {
-            // Stop timer for pause duration
             furi_timer_stop(instance->brute_timer);
-            
-            // Show pause message
+
             char pause_text[64];
-            snprintf(pause_text, sizeof(pause_text), "Pausing for %lu seconds...", instance->app->pause_duration_s);
+            snprintf(
+                pause_text,
+                sizeof(pause_text),
+                "Pausing for %lu seconds...",
+                instance->app->pause_duration_s);
             dialog_ex_set_text(instance->dialog_ex, pause_text, 64, 32, AlignCenter, AlignCenter);
-            
+
             // Restart timer after pause; restored to the normal cadence on the next tick above
             instance->app->timer_period_elevated = true;
-            furi_timer_start(instance->brute_timer, instance->app->pause_duration_s * 1000 + instance->app->delay_ms);
+            furi_timer_start(
+                instance->brute_timer,
+                furi_ms_to_ticks(
+                    instance->app->pause_duration_s * 1000 + instance->app->delay_ms));
 
             instance->app->pause_counter = 0;
             return;
         }
     }
+}
+
+static bool uid_brute_smarter_custom_event_callback(void* context, uint32_t event) {
+    UidBruteSmarter* instance = (UidBruteSmarter*)context;
+    if(!instance || event != UidBruteSmarterEventTimerTick) {
+        return false;
+    }
+    uid_brute_smarter_process_tick(instance);
+    return true;
 }
 
 // Simple UID emulation function (no threading)
@@ -1210,7 +1265,7 @@ static void uid_brute_smarter_start_brute_force(UidBruteSmarter* instance) {
         dialog_ex_set_text(instance->dialog_ex, "Pattern detection failed!\nCheck loaded cards", 64, 32, AlignCenter, AlignCenter);
         dialog_ex_set_center_button_text(instance->dialog_ex, "OK");
         dialog_ex_set_context(instance->dialog_ex, instance);
-        dialog_ex_set_result_callback(instance->dialog_ex, NULL);
+        dialog_ex_set_result_callback(instance->dialog_ex, uid_brute_smarter_splash_callback);
         view_set_previous_callback(dialog_ex_get_view(instance->dialog_ex), uid_brute_smarter_brute_back_callback);
         uid_brute_smarter_safe_switch_view(instance, UidBruteSmarterViewBrute);
         return;
@@ -1222,7 +1277,7 @@ static void uid_brute_smarter_start_brute_force(UidBruteSmarter* instance) {
         dialog_ex_set_text(instance->dialog_ex, "Invalid range size: 0\nCheck loaded cards", 64, 32, AlignCenter, AlignCenter);
         dialog_ex_set_center_button_text(instance->dialog_ex, "OK");
         dialog_ex_set_context(instance->dialog_ex, instance);
-        dialog_ex_set_result_callback(instance->dialog_ex, NULL);
+        dialog_ex_set_result_callback(instance->dialog_ex, uid_brute_smarter_splash_callback);
         view_set_previous_callback(dialog_ex_get_view(instance->dialog_ex), uid_brute_smarter_brute_back_callback);
         uid_brute_smarter_safe_switch_view(instance, UidBruteSmarterViewBrute);
         return;
@@ -1267,14 +1322,14 @@ static void uid_brute_smarter_start_brute_force(UidBruteSmarter* instance) {
         dialog_ex_set_text(instance->dialog_ex, "Timer allocation failed!\nRestart app", 64, 32, AlignCenter, AlignCenter);
         dialog_ex_set_center_button_text(instance->dialog_ex, "OK");
         dialog_ex_set_context(instance->dialog_ex, instance);
-        dialog_ex_set_result_callback(instance->dialog_ex, NULL);
+        dialog_ex_set_result_callback(instance->dialog_ex, uid_brute_smarter_splash_callback);
         view_set_previous_callback(dialog_ex_get_view(instance->dialog_ex), uid_brute_smarter_brute_back_callback);
         uid_brute_smarter_safe_switch_view(instance, UidBruteSmarterViewBrute);
         return;
     }
     
-    furi_timer_start(instance->brute_timer, instance->app->delay_ms);
     instance->app->is_running = true;
+    furi_timer_start(instance->brute_timer, furi_ms_to_ticks(instance->app->delay_ms));
     
     uid_brute_smarter_safe_switch_view(instance, UidBruteSmarterViewBrute);
 }
@@ -1343,6 +1398,11 @@ static uint32_t uid_brute_smarter_about_back_callback(void* context) {
     return UidBruteSmarterViewMenu;
 }
 
+static uint32_t uid_brute_smarter_popup_back_callback(void* context) {
+    UNUSED(context);
+    return UidBruteSmarterViewMenu;
+}
+
 static void uid_brute_smarter_hit_popup_callback(void* context) {
     UidBruteSmarter* instance = (UidBruteSmarter*)context;
 
@@ -1352,7 +1412,7 @@ static void uid_brute_smarter_hit_popup_callback(void* context) {
 }
 
 static uint32_t uid_brute_smarter_brute_back_callback(void* context) {
-    DEBUG_LOG("[BACK] Back/Center button pressed - stopping brute force");
+    DEBUG_LOG("[BACK] Back button pressed - stopping run");
     UidBruteSmarter* instance = (UidBruteSmarter*)context;
     
     if(!instance) {
@@ -1364,16 +1424,14 @@ static uint32_t uid_brute_smarter_brute_back_callback(void* context) {
         return UidBruteSmarterViewBrute;
     }
     
-    // Set stop flag first to prevent race conditions
+    // Both timer ticks and back callbacks run sequentially on the main app
+    // thread via ViewDispatcher, so stopping/freeing timer and listener here
+    // is race-free.
     if(instance->app) {
         instance->app->should_stop = true;
         instance->app->is_running = false;
     }
     
-    // Wait a brief moment for timer to process stop flag
-    furi_delay_ms(50);
-    
-    // Stop the timer with validation
     if(instance->brute_timer) {
         furi_timer_stop(instance->brute_timer);
         furi_timer_free(instance->brute_timer);
@@ -1381,7 +1439,6 @@ static uint32_t uid_brute_smarter_brute_back_callback(void* context) {
         DEBUG_LOG("[BACK] Timer stopped and freed");
     }
     
-    // Stop NFC listener with error handling
     if(instance->listener) {
         nfc_listener_stop(instance->listener);
         nfc_listener_free(instance->listener);
