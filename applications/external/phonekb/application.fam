@@ -1,0 +1,13 @@
+App(
+    appid="phone_kb",
+    name="Phone Keyboard",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="phone_kb_app",
+    stack_size=3 * 1024,
+    fap_icon="phone_kb_10px.png",
+    fap_category="USB",
+    fap_author="CarlAntaya",
+    fap_version="1.1",
+    fap_weburl="https://github.com/CarlAntaya/phonekb",
+    fap_description="Use your Android phone as a wireless keyboard and touchpad for a USB-connected PC",
+)

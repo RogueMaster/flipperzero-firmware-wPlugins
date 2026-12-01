@@ -96,8 +96,8 @@ bool loratalk_settings_save(const LoRaTalkSettings* settings) {
         if(!flipper_format_write_bool(ff, "HasConfig", &has_config, 1)) break;
 
         uint32_t v;
-#define WRITE_U32(key, value)                                       \
-    v = (uint32_t)(value);                                          \
+#define WRITE_U32(key, value) \
+    v = (uint32_t)(value);    \
     if(!flipper_format_write_uint32(ff, key, &v, 1)) break;
         WRITE_U32("Baud", c->baud);
         WRITE_U32("Destination", settings->destination);

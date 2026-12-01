@@ -1,0 +1,27 @@
+App(
+    appid="dstar_hotspot",
+    name="D-STAR Hotspot",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="dstar_hotspot_app",
+    stack_size=4 * 1024,
+    fap_icon="dstar_hotspot.png",
+    fap_icon_assets="images",
+    # Listed explicitly: the core is shared with the host-side tests.
+    sources=[
+        "dstar_hotspot.c",
+        "radio.c",
+        "usb_link.c",
+        "core/dstar.c",
+        "core/dstar_rx.c",
+        "core/dstar_tx.c",
+        "core/cdr.c",
+        "core/mmdvm.c",
+        "core/setup.c",
+        "core/cw.c",
+    ],
+    fap_category="Sub-GHz",
+    fap_author="jdmills",
+    fap_weburl="https://github.com/jdmills-edu/flipper-dstar-hotspot",
+    fap_version="0.2",
+    fap_description="D-STAR hotspot and monitor on the Flipper's own radio",
+)

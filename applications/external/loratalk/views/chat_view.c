@@ -126,7 +126,8 @@ static void chat_view_draw(Canvas* canvas, void* _model) {
         loratalk_history_unlock(history);
         model->max_scroll = 0;
         canvas_draw_str_aligned(canvas, 64, 32, AlignCenter, AlignCenter, "No messages yet");
-        canvas_draw_str_aligned(canvas, 64, 46, AlignCenter, AlignCenter, "OK: write  Hold OK: To");
+        canvas_draw_str_aligned(
+            canvas, 64, 46, AlignCenter, AlignCenter, "OK: write  Hold OK: To");
         return;
     }
 

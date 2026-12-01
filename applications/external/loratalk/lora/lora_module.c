@@ -429,8 +429,8 @@ static int lora_write_config(LoRaModule* module, LoRaConfig* cur, const LoRaConf
         cur->password[0] = '\0';
     }
 
-    bool params_differ = cur->sf != desired.sf || cur->bw != desired.bw ||
-                         cur->cr != desired.cr || cur->preamble != desired.preamble;
+    bool params_differ = cur->sf != desired.sf || cur->bw != desired.bw || cur->cr != desired.cr ||
+                         cur->preamble != desired.preamble;
 
     // A preamble other than 12 needs NETWORKID 18, so order the two writes so
     // that the combination is valid at every step.

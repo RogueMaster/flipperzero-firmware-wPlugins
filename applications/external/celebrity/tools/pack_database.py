@@ -44,7 +44,9 @@ LOOKAHEAD_BITS = 4  # must match CELEBRITIES_PACKED_LOOKAHEAD
 
 
 def pack(data: bytes) -> bytes:
-    stream = heatshrink2.compress(data, window_sz2=WINDOW_BITS, lookahead_sz2=LOOKAHEAD_BITS)
+    stream = heatshrink2.compress(
+        data, window_sz2=WINDOW_BITS, lookahead_sz2=LOOKAHEAD_BITS
+    )
     return struct.pack("<I", len(data)) + stream
 
 
@@ -53,7 +55,9 @@ def main() -> None:
     packed = pack(data)
     TARGET.write_bytes(packed)
     print(f"{SOURCE.relative_to(ROOT)}   {len(data):>8} bytes")
-    print(f"{TARGET.relative_to(ROOT)}  {len(packed):>8} bytes  ({len(data) / len(packed):.2f}x)")
+    print(
+        f"{TARGET.relative_to(ROOT)}  {len(packed):>8} bytes  ({len(data) / len(packed):.2f}x)"
+    )
 
 
 if __name__ == "__main__":

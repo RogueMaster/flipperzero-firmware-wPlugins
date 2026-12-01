@@ -43,7 +43,13 @@ bool loratalk_scene_settings_apply_on_event(void* context, SceneManagerEvent eve
                 FontSecondary,
                 lora_module_error_str(app->last_error));
             widget_add_string_element(
-                app->widget, 64, 54, AlignCenter, AlignCenter, FontSecondary, "Back: edit settings");
+                app->widget,
+                64,
+                54,
+                AlignCenter,
+                AlignCenter,
+                FontSecondary,
+                "Back: edit settings");
         }
         consumed = true;
     } else if(event.type == SceneManagerEventTypeBack) {

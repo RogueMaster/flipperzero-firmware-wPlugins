@@ -15,8 +15,7 @@ void loratalk_scene_settings_unsaved_on_enter(void* context) {
 
     dialog_ex_reset(dialog);
     dialog_ex_set_header(dialog, "Unsaved changes", 64, 10, AlignCenter, AlignCenter);
-    dialog_ex_set_text(
-        dialog, "Write them to\nthe module?", 64, 32, AlignCenter, AlignCenter);
+    dialog_ex_set_text(dialog, "Write them to\nthe module?", 64, 32, AlignCenter, AlignCenter);
     dialog_ex_set_left_button_text(dialog, "Discard");
     dialog_ex_set_right_button_text(dialog, "Apply");
     dialog_ex_set_result_callback(dialog, settings_unsaved_callback);

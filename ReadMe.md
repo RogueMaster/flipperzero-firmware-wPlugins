@@ -42,6 +42,10 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [GTA VI Companion v2.2 (By RogueMaster)](https://github.com/RogueMaster/GTA_VI_Companion)
 - Updated: [HAM v0.7 (By lumen-rot & AzureSky)](https://github.com/AzureSky/flipper-ham)
 - Updated: [UID Brute Smarter v1.2 (By fbettag)](https://github.com/fbettag/uid_brute_smarter)
+- Added: [Celebrity v1.5 (By ccady)](https://github.com/ccady/Celebrity)
+- Added: [D-STAR Hotspot v0.2 (By jdmills-edu)](https://github.com/jdmills-edu/flipper-dstar-hotspot)
+- Added: [Phone Keyboard v1.1 (By CarlAntaya)](https://github.com/CarlAntaya/phonekb)
+- Added: [LoRa Talk v1.0 (By patr1k)](https://github.com/patr1k/loratalk)
 
 <a name="release"></a>
 
@@ -179,6 +183,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [BzzBzz v0.3 (By ikiruneo)](https://github.com/ikiruneo/BzzBzz) | `Games` |
 | [CarJacker v1.0 (By RocketGod-git)](https://github.com/RocketGod-git/Flipper-Zero-CarJacker) | `Games` |
 | [Catacombs Of The Damned! v4.0 (By apfxtech)](https://github.com/apfxtech/FlipperCatacombs) | `Games` |
+| [Celebrity v1.5 (By ccady)](https://github.com/ccady/Celebrity) | `Games` |
 | [Cell Lab v1.1 (By PilotOfAsuka)](https://github.com/PilotOfAsuka/cell_lab_fliperzero) | `Games` |
 | [Checkers v1.0 (By H4W9)](https://github.com/H4W9/FlipCheckers) | `Games` |
 | [Chess Clock (By ihatecsv)](https://github.com/ihatecsv/flipper_chess_clock) | `Games` |
@@ -500,6 +505,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Crypto Dictionary v0.1 (By armixz)](https://github.com/armixz/Flipper-Zero-Crypto-Dictionary) | `Tools/Educational` |
 | [Cube Timer v0.1 (By navarr393)](https://github.com/navarr393/CubeTimer) | `Tools` |
 | [Cyborg Detector v1.1 (By RocketGod-Git)](https://github.com/RocketGod-Git/Flipper-Zero-Cyborg-Detector) - Activates NFC implant LEDs | `NFC` |
+| [D-STAR Hotspot v0.2 (By jdmills-edu)](https://github.com/jdmills-edu/flipper-dstar-hotspot) | `Sub-GHz` |
 | [Dab Timer v2.5 (By RogueMaster)](https://github.com/RogueMaster/flipperzero-dabtimer) | `Main` |
 | [Daikin AC v1.0 (By xMasterX)](https://github.com/xMasterX/flipper_ac) | `Infrared` |
 | [Daikin64 AC Remote v0.1 (By mrcalifornium)](https://github.com/mrcalifornium/flipperzero-daikin64-ac-remote) | `Infrared` |
@@ -762,6 +768,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Longwave Clock v0.1 (By m7i-org)](https://github.com/m7i-org/flipper_longwave_clock) | `GPIO` |
 | [LoRa Relay v1.1.3 (By ElectronicCats)](https://github.com/ElectronicCats/flipper-SX1262-LoRa) `Req: SX1262 By ElectronicCats` | `GPIO` |
 | [LoRa Sample v1.1.3 (By ElectronicCats)](https://github.com/ElectronicCats/flipper-SX1262-LoRa) `Req: SX1262 By ElectronicCats` | `GPIO` |
+| [LoRa Talk v1.0 (By patr1k)](https://github.com/patr1k/loratalk) | `GPIO` |
 | [LORA Terminal (By aafksab)](https://github.com/aafksab/LORA-Term) | `GPIO` |
 | [LoRadar v0.1 (By baptleduc)](https://github.com/baptleduc/flipper-loradar-app) - LoRa balloon position tracking | `GPIO` |
 | [MagicBand Plus Lights v3.0 (By Haw8411)](https://github.com/Haw8411/magic-band-plus-lights) | `Bluetooth` |
@@ -896,6 +903,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Persian Calendar v1.1 (By amir)](https://github.com/AmirNcode/flipper-persian-calendar) | `Tools` |
 | [Pet Thermometer v0.3 (By Manawyrm)](https://github.com/Manawyrm/ntag5_thermometer) `Req: TI TMP117` | `GPIO` |
 | [Pet Your Dolphin v1.1 (By David White)](https://github.com/dwight9339/pet_your_dolphin) | `Tools` |
+| [Phone Keyboard v1.1 (By CarlAntaya)](https://github.com/CarlAntaya/phonekb) | `USB` |
 | [Pi Terminal v1.0 (By dagnazty & InfoSecREDD)](https://github.com/InfoSecREDD/Flip-pi) | `GPIO` (separate install) |
 | [Piano v1.0 (By bergr22)](https://github.com/bergr22/FlipPiano) | `Media` |
 | [PicoPass (iClass) v1.23 (By Bettse)](https://github.com/bettse/picopass) | `NFC` |

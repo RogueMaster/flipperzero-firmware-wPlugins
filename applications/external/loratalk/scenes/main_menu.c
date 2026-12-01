@@ -27,8 +27,7 @@ void loratalk_scene_main_menu_on_enter(void* context) {
     submenu_add_item(submenu, main_menu_chat_label(app), MainMenuChat, main_menu_callback, app);
     submenu_add_item(submenu, "Module Settings", MainMenuSettings, main_menu_callback, app);
     submenu_add_item(submenu, "Module Info", MainMenuInfo, main_menu_callback, app);
-    submenu_add_item(
-        submenu, "Clear Chat History", MainMenuClearHistory, main_menu_callback, app);
+    submenu_add_item(submenu, "Clear Chat History", MainMenuClearHistory, main_menu_callback, app);
     submenu_add_item(submenu, "Wiring & About", MainMenuAbout, main_menu_callback, app);
     submenu_set_selected_item(
         submenu, scene_manager_get_scene_state(app->scene_manager, LoRaTalkSceneMainMenu));

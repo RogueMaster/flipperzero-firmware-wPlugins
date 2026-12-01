@@ -168,8 +168,8 @@ void loratalk_scene_settings_on_enter(void* context) {
         variable_item_list_add(list, "Preamble", 1, settings_preamble_changed, app);
     settings_update_preamble(app);
 
-    item = variable_item_list_add(
-        list, "TX Power", LORA_POWER_MAX + 1, settings_power_changed, app);
+    item =
+        variable_item_list_add(list, "TX Power", LORA_POWER_MAX + 1, settings_power_changed, app);
     variable_item_set_current_value_index(item, app->edit.rf_power);
     settings_set_number_text(item, "%udBm", app->edit.rf_power);
 
@@ -180,8 +180,8 @@ void loratalk_scene_settings_on_enter(void* context) {
     for(size_t i = 0; i < lora_baud_rates_count; i++) {
         if(lora_baud_rates[i] == app->edit.baud) baud_index = i;
     }
-    item =
-        variable_item_list_add(list, "Baud Rate", lora_baud_rates_count, settings_baud_changed, app);
+    item = variable_item_list_add(
+        list, "Baud Rate", lora_baud_rates_count, settings_baud_changed, app);
     variable_item_set_current_value_index(item, baud_index);
     settings_set_number_text(item, "%u", (unsigned)app->edit.baud);
 
