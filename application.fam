@@ -10,7 +10,7 @@ App(
     # tests/ and tools/ are built for the PC / Arduino, not the Flipper
     sources=["*.c", "!tests", "!tools"],
     fap_category="GPIO",
-    fap_version="1.0",
+    fap_version="1.1",
     fap_icon="loratalk.png",  # 10x10 1-bit PNG
     fap_description="Text chat over a REYAX RYLR998 LoRa module connected to the GPIO UART",
     fap_author="patr1k",

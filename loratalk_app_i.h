@@ -23,7 +23,7 @@
 #include "views/chat_view.h"
 #include "views/keyboard_view.h"
 
-#define LORATALK_VERSION "1.0"
+#define LORATALK_VERSION "1.1"
 
 typedef enum {
     LoRaTalkViewSubmenu,
