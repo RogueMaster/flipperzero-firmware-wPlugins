@@ -342,7 +342,7 @@ The Flipper and its community wouldn't be as rich as it is without your contribu
 | NFC APDU Runner | ![NFC Badge] | [by SpenserCai](https://github.com/SpenserCai/nfc_apdu_runner) |  | [![UFW Badge]](https://lab.flipper.net/apps/nfc_apdu_runner) |
 | Passport Reader (Passy) | ![NFC Badge] | [by bettse](https://github.com/bettse/passy) |  | [![Author Badge]](https://lab.flipper.net/apps/passy) |
 | Weebo | ![NFC Badge] | [by bettse](https://github.com/bettse/weebo) |  | [![Author Badge]](https://lab.flipper.net/apps/weebo) |
-| Seos | ![NFC Badge] | [by bettse](https://gitlab.com/bettse/flipper_seos) |  | [![Author Badge]](https://lab.flipper.net/apps/seos) |
+| Seos | ![NFC Badge] | [by bettse](https://github.com/bettse/seos_compatible) |  | [![Author Badge]](https://lab.flipper.net/apps/seos) |
 | SaFlip | ![NFC Badge] | [by aaronjamt](https://github.com/aaronjamt/saflip) |  | ![None Badge] |
 | NFC Comparator | ![NFC Badge] | [by acegoal07](https://github.com/acegoal07/FlipperZero_NFC_Comparator) |  | ![None Badge] |
 | Ami Toolkit | ![NFC Badge] | [by Firefox2100](https://github.com/Firefox2100/ami-tool) |  | ![None Badge] |
