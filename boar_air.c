@@ -13,6 +13,8 @@
 enum {
     ScanDwellMs = 120,
     RfSampleMs = 80,
+    RfGateOpenDbm = -85,
+    RfGateCloseDbm = -90,
     TuningStepHz = 25000,
     DefaultFrequencyHz = 433920000,
     LogLineSize = 39
@@ -309,41 +311,53 @@ static void pulse_capture(bool level, uint32_t duration, void* context) {
     UNUSED(context);
 }
 
+static void ook_stop(BoarAir* air) {
+    if(!air->ook_active) return;
+    subghz_devices_stop_async_rx(air->device);
+    subghz_devices_set_async_mirror_pin(air->device, NULL);
+    air->ook_active = false;
+}
+
 static void speaker_release(BoarAir* air) {
     if(!air->speaker_owned) return;
-    if(air->audio == BoarAudioOok) {
-        subghz_devices_stop_async_rx(air->device);
-        subghz_devices_set_async_mirror_pin(air->device, NULL);
-    }
+    ook_stop(air);
     furi_hal_speaker_release();
     air->speaker_owned = false;
     air->pitch_hz = 0;
     air->audio = BoarAudioOff;
 }
 
-static void rssi_tone(BoarAir* air) {
-    const unsigned pitch = 500 + 60 * (unsigned)((CLAMP(air->rssi, -35, -110) + 110) / 5);
-    if(pitch == air->pitch_hz) return;
-    if(air->pitch_hz) furi_hal_speaker_stop();
-    furi_hal_speaker_start((float)pitch, 0.55f);
-    air->pitch_hz = pitch;
+static void rf_audio_update(BoarAir* air) {
+    if(air->audio == BoarAudioRssi) {
+        const unsigned pitch = air->rf_signal ?
+                                   500 + 60 * (unsigned)((CLAMP(air->rssi, -35, -110) + 110) / 5) :
+                                   0;
+        if(pitch == air->pitch_hz) return;
+        if(air->pitch_hz) furi_hal_speaker_stop();
+        if(pitch) furi_hal_speaker_start((float)pitch, 0.55f);
+        air->pitch_hz = pitch;
+    } else if(air->audio == BoarAudioOok && air->rf_signal != air->ook_active) {
+        if(air->rf_signal) {
+            subghz_devices_idle(air->device);
+            subghz_devices_set_async_mirror_pin(air->device, &gpio_speaker);
+            subghz_devices_start_async_rx(air->device, pulse_capture, NULL);
+            air->ook_active = true;
+        } else {
+            ook_stop(air);
+            subghz_devices_set_rx(air->device);
+        }
+    }
 }
 
 static bool audio_set(BoarAir* air, BoarAudio mode) {
-    const bool was_ook = air->audio == BoarAudioOok;
+    const bool was_active = air->ook_active;
     speaker_release(air);
-    if(was_ook) subghz_devices_set_rx(air->device);
+    if(was_active) subghz_devices_set_rx(air->device);
     if(mode == BoarAudioOff) return true;
     if(!furi_hal_speaker_acquire(furi_ms_to_ticks(30))) return false;
     air->speaker_owned = true;
     air->audio = mode;
-    if(mode == BoarAudioOok) {
-        subghz_devices_idle(air->device);
-        subghz_devices_set_async_mirror_pin(air->device, &gpio_speaker);
-        subghz_devices_start_async_rx(air->device, pulse_capture, NULL);
-    } else if(air->sample_valid) {
-        rssi_tone(air);
-    }
+    rf_audio_update(air);
     return true;
 }
 
@@ -355,7 +369,8 @@ static void scan_beep(BoarAir* air) {
 }
 
 static void tune(BoarAir* air, BoarChannel channel) {
-    if(air->audio == BoarAudioOok) subghz_devices_stop_async_rx(air->device);
+    air->rf_signal = false;
+    rf_audio_update(air);
     subghz_devices_idle(air->device);
     // Reloading the preset resets the chip, so only do it when the bandwidth changes.
     if(!air->tuned || channel.wide != air->channel.wide) {
@@ -367,11 +382,7 @@ static void tune(BoarAir* air, BoarChannel channel) {
     air->channel = channel;
     air->tuned = subghz_devices_set_frequency(air->device, channel.frequency);
     subghz_devices_flush_rx(air->device);
-    if(air->audio == BoarAudioOok) {
-        subghz_devices_start_async_rx(air->device, pulse_capture, NULL);
-    } else {
-        subghz_devices_set_rx(air->device);
-    }
+    subghz_devices_set_rx(air->device);
     air->sample_tick = furi_get_tick();
     air->sample_valid = false;
 }
@@ -533,7 +544,12 @@ bool boar_air_poll(BoarAir* air) {
     air->sample_valid = true;
     air->sample_tick = furi_get_tick();
     if(!scanning) {
-        if(air->audio == BoarAudioRssi) rssi_tone(air);
+        if(air->rf_signal) {
+            if(rssi <= RfGateCloseDbm) air->rf_signal = false;
+        } else if(rssi >= RfGateOpenDbm) {
+            air->rf_signal = true;
+        }
+        rf_audio_update(air);
         return reading_changed;
     }
 
@@ -719,6 +735,10 @@ static void draw_rf(Canvas* canvas, const BoarAir* air) {
         air->audio == BoarAudioRssi ? "Sound: RSSI tone" :
         air->audio == BoarAudioOok  ? "Sound: OOK pulses" :
                                       "Sound: off");
+    if(!air->status && air->audio != BoarAudioOff) {
+        canvas_draw_str_aligned(
+            canvas, 125, 40, AlignRight, AlignBottom, air->rf_signal ? "Open" : "Gated");
+    }
     canvas_draw_str(canvas, 3, 49, "OK Sound  Hold OK Save");
 }
 

@@ -1,6 +1,15 @@
 # WildBoar Lab changelog
 
-The entries are ordered from the first working build to 1.0.0. The pre-1.0 entries include local development builds. The Flipper application manifest stores the major and minor version.
+The pre-1.0 entries include local development builds. The Flipper application manifest stores the major and minor version.
+
+## 1.0.1
+
+- Add External FM tuning and volume control for an RDA5807M breakout. Audio uses the module output.
+- Require a connection confirmation before sampling GPIO and clear it on stop, pin change, or exit.
+
+- Gate RSSI tones and OOK audio with a 5 dB hysteresis window, and silence the previous channel immediately when retuning.
+- Show whether Radio audio is gated or open. Add BoarBook pages on RF sound, dBm, and ADC inputs.
+- Document the calculation units, signal path, scan timing, and storage formats with worked examples.
 
 ## 0.1.0
 

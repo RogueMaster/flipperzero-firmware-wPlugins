@@ -19,16 +19,28 @@ void boar_gpio_move(BoarGpio* probe, bool forward) {
         index = (index + step) % gpio_pins_count;
         if(is_header_adc(&gpio_pins[index])) {
             probe->pin_index = index;
-            probe->sampled = false;
+            boar_gpio_disarm(probe);
             return;
         }
     }
 }
 
+void boar_gpio_disarm(BoarGpio* probe) {
+    probe->running = false;
+    probe->armed = false;
+    probe->sampled = false;
+}
+
 void boar_gpio_toggle(BoarGpio* probe) {
     if(probe->pin_index >= gpio_pins_count) return;
-    probe->running = !probe->running;
-    if(probe->running) probe->sampled = false;
+    if(probe->running) {
+        boar_gpio_disarm(probe);
+    } else if(!probe->armed) {
+        probe->armed = true;
+    } else {
+        probe->running = true;
+        probe->sampled = false;
+    }
 }
 
 uint32_t boar_gpio_wait(const BoarGpio* probe) {
@@ -88,8 +100,10 @@ void boar_gpio_draw(Canvas* canvas, const BoarGpio* probe) {
         snprintf(text, sizeof(text), "Max %u mV", probe->maximum);
         canvas_draw_str_aligned(canvas, 125, 41, AlignRight, AlignBottom, text);
     } else {
-        canvas_draw_str(canvas, 3, 32, "0-2.048 V DC only");
-        canvas_draw_str(canvas, 3, 41, "Connect common GND");
+        canvas_draw_str(canvas, 3, 32, probe->armed ? "0-2.048 V DC only" : "Needs connection");
+        canvas_draw_str(canvas, 3, 41, probe->armed ? "Signal + common GND" : "See project docs");
     }
-    canvas_draw_str(canvas, 3, 49, probe->running ? "OK Stop" : "LR Pin   OK Start");
+    canvas_draw_str(
+        canvas, 3, 49, probe->running ? "OK Stop" :
+                      probe->armed ? "OK Confirm connected" : "LR Pin   OK Connect");
 }

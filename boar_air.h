@@ -63,6 +63,8 @@ typedef struct {
     uint32_t sample_tick;
     int rssi;
     bool sample_valid;
+    bool rf_signal;
+    bool ook_active;
     BoarAudio audio;
     BoarAudio rf_audio_preference;
     bool speaker_owned;

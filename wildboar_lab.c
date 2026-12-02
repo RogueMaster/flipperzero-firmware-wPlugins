@@ -8,6 +8,7 @@
 #include "boar_book.h"
 #include "boar_calc.h"
 #include "boar_gpio.h"
+#include "boar_fm.h"
 #include "boar_tabs.h"
 
 typedef enum {
@@ -17,6 +18,7 @@ typedef enum {
     LabAir,
     LabBook,
     LabGpio,
+    LabFm,
 } LabScreen;
 
 enum {
@@ -37,6 +39,7 @@ typedef struct {
     size_t book_page;
     BoarAir air;
     BoarGpio gpio;
+    BoarFm fm;
     size_t selected;
     size_t first_visible;
     size_t field;
@@ -169,7 +172,7 @@ static void lab_stop_sampling(Lab* lab) {
         boar_air_save_settings(&lab->air);
         lab->air_ready = false;
     }
-    if(lab->screen == LabGpio) lab->gpio.running = false;
+    if(lab->screen == LabGpio) boar_gpio_disarm(&lab->gpio);
 }
 
 static void lab_move_tab(Lab* lab, bool forward) {
@@ -331,7 +334,8 @@ static void lab_draw(Canvas* canvas, void* context) {
         } else if(lab->tab == TabRf) {
             draw_header(canvas, "BoarRF");
             canvas_draw_str(canvas, 3, 28, "Tune and measure RSSI");
-            canvas_draw_str(canvas, 3, 42, "Receiver stopped");
+            canvas_draw_str(canvas, 3, 39, "Receiver stopped");
+            canvas_draw_str(canvas, 3, 49, "Hold OK: external FM");
         } else {
             draw_header(canvas, "BoarScan");
             canvas_draw_str(canvas, 3, 28, "Scan channels or bands");
@@ -343,6 +347,9 @@ static void lab_draw(Canvas* canvas, void* context) {
         break;
     case LabGpio:
         boar_gpio_draw(canvas, &lab->gpio);
+        break;
+    case LabFm:
+        boar_fm_draw(canvas, &lab->fm);
         break;
     }
     if(lab_root_screen(lab) || lab->screen == LabAir) draw_tabs(canvas, lab);
@@ -468,6 +475,7 @@ int32_t wildboar_lab_app(void* context) {
         uint32_t timeout = FuriWaitForever;
         if(lab.screen == LabAir) timeout = boar_air_wait(&lab.air);
         if(lab.screen == LabGpio) timeout = boar_gpio_wait(&lab.gpio);
+        if(lab.screen == LabFm) timeout = boar_fm_wait(&lab.fm);
         const FuriStatus status = furi_message_queue_get(input, &event, timeout);
         const bool received = status == FuriStatusOk;
         if(!received && status != FuriStatusErrorTimeout &&
@@ -479,7 +487,11 @@ int32_t wildboar_lab_app(void* context) {
         bool redraw = received;
         bool dispatch = received;
         bool exit = false;
-        if(received && lab_root_screen(&lab)) {
+        if(received && lab.tab == TabRf && lab.tabs_focused && lab.screen == LabAir &&
+           event.key == InputKeyOk && event.type == InputTypeLong) {
+            lab.screen = LabFm;
+            dispatch = false;
+        } else if(received && lab_root_screen(&lab)) {
             dispatch = false;
             switch(boar_tabs_action(lab.tab, lab.tabs_focused, &event)) {
             case TabPassToModule:
@@ -550,6 +562,14 @@ int32_t wildboar_lab_app(void* context) {
                     lab.book_page = boar_book_move(lab.book_page, event.key == InputKeyRight);
                 }
                 break;
+            case LabFm:
+                if(event.key == InputKeyBack) {
+                    boar_fm_stop(&lab.fm);
+                    lab.screen = LabAir;
+                } else {
+                    boar_fm_input(&lab.fm, &event);
+                }
+                break;
             case LabGpio:
                 if(event.key == InputKeyOk) {
                     boar_gpio_toggle(&lab.gpio);
@@ -560,7 +580,8 @@ int32_t wildboar_lab_app(void* context) {
             }
         }
         const bool sampled = (lab.screen == LabAir && boar_air_poll(&lab.air)) ||
-                             (lab.screen == LabGpio && boar_gpio_poll(&lab.gpio));
+                             (lab.screen == LabGpio && boar_gpio_poll(&lab.gpio)) ||
+                             (lab.screen == LabFm && boar_fm_poll(&lab.fm));
         pending_frame |= sampled;
         const uint32_t now = furi_get_tick();
         if(redraw || (pending_frame && now - last_frame_tick >= frame_interval)) {
@@ -574,6 +595,7 @@ int32_t wildboar_lab_app(void* context) {
         }
     }
 
+    boar_fm_stop(&lab.fm);
     boar_air_stop(&lab.air);
     boar_air_save_settings(&lab.air);
     view_port_enabled_set(view, false);

@@ -70,6 +70,8 @@ int main(void) {
     boar_gpio_move(&probe, true);
     assert(probe.pin_index == 3);
     boar_gpio_toggle(&probe);
+    assert(probe.armed && !boar_gpio_poll(&probe));
+    boar_gpio_toggle(&probe);
     boar_gpio_move(&probe, true);
     assert(probe.pin_index == 3);
     sample = 240;
@@ -78,6 +80,8 @@ int main(void) {
     tick += 200;
     sample = 360;
     assert(boar_gpio_poll(&probe) && probe.minimum == 120 && probe.maximum == 180);
+    boar_gpio_toggle(&probe);
+    assert(!boar_gpio_poll(&probe));
     boar_gpio_toggle(&probe);
     assert(!boar_gpio_poll(&probe));
     boar_gpio_toggle(&probe);

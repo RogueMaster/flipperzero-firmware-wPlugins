@@ -1,6 +1,8 @@
 #include "boar_air_mock.h"
 #include "../boar_air.c"
 
+#include "boar_fm_mock.h"
+#include "../boar_fm.c"
 #include "../boar_book.c"
 
 typedef int FuriHalAdcHandle;
@@ -103,6 +105,9 @@ static const UiStep steps[] = {
     PRESS(InputKeyOk, "0"),
     PRESS(InputKeyBack, "BoarCalc"),
     PRESS(InputKeyRight, "Receiver stopped"),
+    {{InputKeyOk, InputTypeLong}, "Connect RDA5807M"},
+    PRESS(InputKeyOk, "Wiring: see project docs"),
+    PRESS(InputKeyBack, "Receiver stopped"),
     PRESS(InputKeyOk, "Sound: RSSI tone"),
     PRESS(InputKeyBack, "Receiver stopped"),
     PRESS(InputKeyRight, "Scanner stopped"),
@@ -124,15 +129,20 @@ static const UiStep steps[] = {
     PRESS(InputKeyRight, "Resistors"),
     PRESS(InputKeyRight, "Wavelength"),
     PRESS(InputKeyRight, "RSSI"),
+    PRESS(InputKeyRight, "RF sound"),
+    PRESS(InputKeyRight, "Radio gate"),
+    PRESS(InputKeyRight, "Power in dBm"),
+    PRESS(InputKeyRight, "ADC input"),
     PRESS(InputKeyRight, "CC1101 RX"),
     PRESS(InputKeyRight, "Ohm's law"),
     PRESS(InputKeyLeft, "CC1101 RX"),
     PRESS(InputKeyBack, "OK Use"),
     PRESS(InputKeyRight, "BoarGPIO"),
-    PRESS(InputKeyOk, "LR Pin   OK Start"),
+    PRESS(InputKeyOk, "Needs connection"),
     PRESS(InputKeyRight, "Pin 3 / PA6"),
+    PRESS(InputKeyOk, "OK Confirm connected"),
     PRESS(InputKeyOk, "1000 mV"),
-    PRESS(InputKeyBack, "1000 mV"),
+    PRESS(InputKeyBack, "Needs connection"),
     PRESS(InputKeyRight, "BoarCalc"),
     PRESS(InputKeyLeft, "Pin 3 / PA6"),
     PRESS(InputKeyBack, NULL),
@@ -327,7 +337,38 @@ static void verify_upgrade(void) {
     assert_file("calc_selection.v1", unknown_selection, sizeof(unknown_selection), false);
 }
 
+static void verify_fm(void) {
+    BoarFm fm = {0};
+    const InputEvent ok = {InputKeyOk, InputTypeShort};
+    boar_fm_input(&fm, &ok);
+    assert(!fm.connected && boar_fm_wait(&fm) == FuriWaitForever && !fm_on_bus);
+    fm_present = true;
+    fm_registers[0] = 0x1234;
+    boar_fm_input(&fm, &ok);
+    assert(!fm.connected && fm_registers[2] == 0);
+    fm_registers[0] = 0x5804;
+    boar_fm_input(&fm, &ok);
+    assert(fm.connected && fm_registers[2] == 0xc001 && fm_registers[3] == (101 << 6 | 16));
+    assert((fm_registers[5] & 15) == 4 && !fm_on_bus);
+    fm.channel = 210;
+    boar_fm_input(&fm, &(InputEvent){InputKeyRight, InputTypeShort});
+    assert(fm.channel == 5 && fm_registers[3] == (5 << 6 | 16));
+    boar_fm_input(&fm, &(InputEvent){InputKeyUp, InputTypeShort});
+    assert((fm_registers[5] & 15) == 5);
+    fm_registers[11] = (60 << 9) | 0x180;
+    tick += 250;
+    assert(boar_fm_poll(&fm) && fm.station && fm.level == 60);
+    boar_fm_stop(&fm);
+    assert(!fm.connected && fm_registers[2] == 0 && !fm_on_bus);
+    boar_fm_input(&fm, &ok);
+    fm_present = false;
+    tick += 250;
+    assert(boar_fm_poll(&fm) && !fm.connected && !fm_on_bus);
+}
+
 int main(void) {
+    verify_fm();
+    tick = 0;
     remove(BOAR_LOG_PATH);
     remove("favorite-0.v1");
     verify_upgrade();
