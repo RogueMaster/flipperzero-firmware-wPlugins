@@ -1,100 +1,64 @@
 # WildBoar Lab
 
-<img src="docs/boar-mark.svg" alt="WildBoar Lab boar mark" width="96" height="96">
+Electronics and receive-only radio tools for Flipper Zero. On-device controls and documentation are in English.
 
-Electronics and receive-only radio tools for Flipper Zero. See the [changelog](CHANGELOG.md) for the development history through 1.0.0.
+[Download](https://github.com/WildBoar-Lab/WildBoar-Lab/releases/latest) · [Install from WildBoar Hub](https://wildboar-lab.github.io/WildBoar-Hub/apps/wildboar-lab#downloads) · [Changelog](CHANGELOG.md) · [Formulas and technical notes](docs/technical-guide.md)
 
-## Tabs
+## Install or update
 
-WildBoar Lab opens on BoarCalc. The bottom bar shows the selected tab and its neighbors. Press Left or Right when the bar is selected, then press OK to use the tab. Press Back to select the bar again. In tabs without continuous tuning, hold Left or Right to switch directly. Radio and Scan keep the arrows for their own controls. Press Back from the bar to exit.
-
-Radio remembers the last frequency, bandwidth, and sound mode on microSD. Scan remembers its source, threshold, and beep setting. Changes are saved when you leave either tab or quit normally. Radio and Scan start when you press OK. Returning to the bar stops reception or GPIO sampling.
-
-| Tab | Module | Use |
-| --- | --- | --- |
-| Calc | BoarCalc | Ohm's law, DC power, frequency, wavelength, and MHz to kHz |
-| Radio | BoarRF | Monitor Sub-GHz signals or tune broadcast FM with an external RDA5807M |
-| Scan | BoarScan | Scan presets, favorites, or a hardware band |
-| Log | BoarLog | Browse manual and automatic readings and reopen a channel |
-| Saved | BoarMemory | Open or delete up to eight saved frequency and bandwidth pairs |
-| Guide | BoarBook | Browse electronics formulas and Sub-GHz notes |
-| GPIO | BoarGPIO | Read DC voltage on GPIO pins with an ADC channel |
+Pick the FAP for your firmware. Version 1.0.1 has builds for Official Firmware 1.5.1 (API 88.2) and Momentum mntm-012 (API 87.1). Use **Install via USB** on WildBoar Hub or copy the FAP to `apps/Tools/wildboar_lab.fap` with qFlipper. Your log, favorites and settings are in `apps_data/wildboar_lab/`. Keep that directory when updating or moving to a different card.
 
 ## Controls
 
-- **BoarCalc.** Up and Down select a formula or field. OK edits or confirms. When editing, Left and Right select a digit, Up and Down change it, and Back cancels the edit. Select **Calculate** to get the result. Each formula keeps its confirmed values during the app session. Hold OK outside digit editing to clear the current formula.
-- **BoarRF.** Left and Right tune in 25 kHz steps. Up and Down select the next higher or lower preset relative to the tuned frequency, with wraparound. Hold Up to switch between 270 and 650 kHz OOK bandwidths. An RSSI tone is selected by default and stays silent below the radio gate. OK cycles RSSI tone, OOK pulses, and mute. Hold Down to log a reading. Hold OK to save the channel.
-- **BoarScan.** Left and Right select the scan source. Up and Down adjust the RSSI threshold. Scan beeps on a new hit by default. Hold Down to toggle the beep. Press OK to open the last hit in Radio. Hold OK to toggle automatic logging. Returning from Radio resumes the same scan at its previous position and keeps its hits and logging setting. Leaving the Scan tab ends the session. A new scan starts at the beginning of the last-used source with automatic logging off, including after restarting the app.
-- **BoarLog and BoarMemory.** Up and Down browse records or slots. OK opens the channel in BoarRF. Return with Back. From BoarMemory, hold OK to delete the selected favorite.
-- **BoarBook.** Left and Right turn pages.
-- **BoarGPIO.** Left and Right select a pin while stopped. The tab displays **Needs connection** until you press OK and confirm the wiring with a second OK. OK stops sampling and clears the confirmation. Changing pins or leaving the tab also clears confirmation. A floating ADC input cannot reliably indicate whether a wire is connected. Connect a common ground and keep the input within **0–2.048 V DC**. Supported ADC pins are 2, 3, 4, 7, 15, and 16.
+Left and Right select a tab on the bottom bar. OK enters it. Back returns to the bar, and Back from the bar exits.
+
+| Tab | What to do |
+| --- | --- |
+| Calc | Select a formula or input with Up/Down. OK edits or confirms. While editing, Left/Right select a digit. Select **Calculate** for the result. |
+| Radio | OK starts Sub-GHz reception. Left/Right tune in 25 kHz steps, Up/Down jump between presets. Hold Up to change bandwidth, hold Down to log, or hold OK to save. Short OK cycles RSSI tone, OOK pulses and mute. |
+| Scan | Left/Right select presets, favorites, or a band. Up/Down set the threshold. OK opens the last hit in Radio. Back resumes that scan. Hold OK toggles automatic logging and hold Down toggles the beep. |
+| Log / Saved | Up/Down browse. OK reopens a channel in Radio. Hold OK in Saved to delete the selected favorite. |
+| Guide | Left/Right turn pages. |
+| GPIO | Choose an ADC pin (2, 3, 4, 7, 15 or 16). Connect the signal and common ground. Keep the input within **0–2.048 V DC**. Press OK and confirm with OK. Stopping, changing pins, or leaving the tab clears confirmation. |
+
+The built-in CC1101 shows Sub-GHz signal strength and can play an RSSI tone or digital OOK pulses. The sound gate opens at −85 dBm and closes at −90 dBm. Broadcast FM uses separate hardware.
 
 ## Broadcast FM with an external receiver
 
-WildBoar Lab includes a driver for **RDA5807M (chip ID 0x5804)**. Use a 3.3 V breakout with a 32.768 kHz reference, an FM antenna connection and a usable audio output. Disconnect power before wiring. Check the board's pinout and verify that its I²C pull-ups are tied to 3.3 V.
+The FAP includes an RDA5807M driver. It expects chip ID `0x5804`, a 32.768 kHz reference and 3.3 V I²C. The driver has been tested with a simulated tuner. Reception and audio still need a bench test on a physical breakout.
 
-| Flipper Zero header | RDA5807M breakout |
+### Build an adapter
+
+Use an assembled **RDA5807M RRD-102 V2.0** tuner board with its reference clock, an FM antenna, and a powered speaker or amplifier with a stereo line input. Fit the tuner board to a breakout or perfboard and connect four wires to the Flipper header:
+
+| Flipper Zero | Tuner board |
 | --- | --- |
-| Pin 9 (3.3 V) | 3.3 V supply, if specified by the breakout |
+| Pin 9, 3.3 V | VCC, on a board rated for 3.3 V |
 | GND | GND |
-| Pin 15 (PC1, SDA) | SDA |
-| Pin 16 (PC0, SCL) | SCL |
+| Pin 15, PC1 | SDA / SDIO |
+| Pin 16, PC0 | SCL / SCLK |
 
-Connect the board's antenna as specified by its manufacturer. Listen from the breakout's headphone jack if it has one, or connect its L/R audio outputs to an appropriate audio input or amplifier. Keep the analog audio output off the Flipper GPIO. The built-in speaker remains reserved for the Sub-GHz monitor.
+Wire with power disconnected. Check the board's pinout and pull-ups first. If pull-ups are missing, add one **4.7 kΩ** resistor from SDA to 3.3 V and one from SCL to 3.3 V. Leave Flipper's 5 V pin and the tuner board's L/R outputs off the GPIO. Use the module's headphone jack if fitted. For a board with only L/R pads, wire the audio and audio ground to a powered amplifier's line input using the coupling circuit in the module documentation. Use continuity mode to check for shorts between VCC and GND before plugging in. See the [Flipper pinout](https://docs.flipper.net/zero/gpio-and-modules) and [RDA5807M datasheet and application circuit](https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2017/09/RDA5807M_datasheet_v1.1.pdf).
 
-Select **Radio** on the bottom bar and hold **OK** to open **External FM**. Press **OK** to detect the module. **Left / Right** tune 87.5–108.0 MHz in 100 kHz steps, **Up / Down** change volume, and **Back** stops the tuner and returns to Radio. This version uses 50 µs de-emphasis. The receiver status is a signal indicator; tuning is manual.
+### Buy a module
 
-| Receiver | Use | WildBoar Lab support |
-| --- | --- | --- |
-| RDA5807M | Broadcast FM with stereo audio output | Driver included. Bench validation on a physical breakout is pending. |
-| Si4703 | Broadcast FM and RDS | Candidate. Requires a separate driver and board-specific reset wiring. |
-| Si4732-A10 / Si4735-D60 | Broadcast FM and AM/SW/LW with a suitable antenna | Candidate. Requires a separate driver and receiver-specific wiring. |
+[QKits CH-RRD102](https://store.qkits.com/fm-radio-module.html) and [RCL ABRM331](https://rcl.lt/en/products/abrm331-fm-stereo-radio-module-rda5807m-rrd102-v2-0) list assembled RRD-102 V2.0 tuner boards for 2.7–3.6 V. They still need wiring, an antenna and a suitable audio connection. Confirm the actual IC and pinout before ordering. A Flipper plug-in FM board tested with this app has yet to be verified.
 
-See the [technical guide](docs/technical-guide.md) for the receiver sources and the signal path. Remove the module before using PC0 or PC1 as ADC inputs.
+[Si4703](https://www.skyworksinc.com/-/media/Skyworks/SL/documents/public/data-sheets/Si4702-03-C19.pdf) is an FM/RDS option for a future driver. [Si4732 and Si4735](https://www.skyworksinc.com/-/media/Skyworks/SL/documents/public/application-notes/AN332.pdf) can also cover AM and shortwave with the appropriate board and antennas. The current FAP drives RDA5807M only.
 
-## Radio and storage
+### Tune a station
 
-The built-in CC1101 is used for reception in the 300–348, 387–464, and 779–928 MHz bands. Band scans step by 250 kHz with at least 120 ms on each point, so brief signals can fall between samples. The RSSI tone represents measured signal strength. OOK mode plays demodulated digital pulses. The audio gate opens at −85 dBm and closes at −90 dBm. Retuning closes it immediately. RSSI remains visible while sound is gated. A strong signal can come from interference or an unmodulated carrier. The built-in CC1101 receives digital Sub-GHz signals. Analog voice and broadcast FM require different receiver hardware.
+Highlight **Radio** on the tab bar, hold **OK**, then press **OK** to detect the module. Left/Right tune 87.5–108.0 MHz in 100 kHz steps. Up/Down adjust volume. Back stops the tuner. Listen from the external audio output. This build uses 50 µs de-emphasis. Disconnect the FM board before using ADC pins 15 or 16.
 
-See the [technical guide](docs/technical-guide.md) for worked calculator examples, RX timing, audio modes, and ADC conversion.
+## Build and test
 
-The journal checks each record before it can reopen a channel. Damaged records can be passed with Up and Down. Logs and favorites are stored on microSD in `apps_data/wildboar_lab/`. The CSV records device-local time, frequency in Hz, RSSI in dBm, source (`M` manual or `A` automatic), and bandwidth (`N` 270 kHz or `W` 650 kHz).
-
-## Updating
-
-Replace the existing FAP in the same SD card's `apps/Tools` directory. The app ID and `apps_data/wildboar_lab/` directory stay the same across versions. Saved frequencies and bandwidths, CSV journal entries, and the last selected calculator formula from earlier versions are read in place. Copy that data directory separately if you move to a different microSD card.
-
-The storage formats are versioned independently of the app. Formula IDs are stable. Favorites use a four-byte little-endian word with the bandwidth in bit 31, and the v1 journal uses fixed-width CSV records. Radio and Scan settings are stored separately in `radio_settings.v1`. A future incompatible format should use a new filename and keep the old file until migration succeeds.
-
-## Build and install
-
-Install [uFBT](https://github.com/flipperdevices/flipperzero-ufbt), then use the SDK that matches the firmware on the device.
+Use [uFBT](https://github.com/flipperdevices/flipperzero-ufbt) with the SDK for your firmware.
 
 ```sh
-ufbt update --channel release
 ufbt
-ufbt launch
-```
-
-The build writes `dist/wildboar_lab.fap`. On the device, `ufbt launch` installs it at `/ext/apps/Tools/wildboar_lab.fap`. GitHub Actions builds separate packages for the official release and development SDKs and for Momentum mntm-012.
-
-## Test
-
-The host suite checks that background redraws are limited while RSSI is still sampled on schedule. The scripted session covers all seven tabs and validates drawing coordinates on a simulated 128×64 screen. Run it with the following command.
-
-```sh
 sh tests/run.sh
 ```
 
-Before publishing, check the following on a Flipper Zero with the official firmware:
+The build writes `dist/wildboar_lab.fap`. Run `ufbt launch` to install it on a connected Flipper. To check a release on hardware, test Scan → Radio, USB upgrade with saved data present, GPIO with a known DC voltage, and FM with a known station.
 
-1. Launch the app and confirm the bottom bar shows the active tab and its neighbors. Switch through all seven tabs in both directions. Check wraparound, hold shortcuts, and Back before exiting. Hold a tuning arrow and press Back to verify that the app still leaves Radio. Hold Left and Right in Radio and verify that the frequency keeps changing within that tab.
-2. Calculate 2 A × 6 ohm and confirm 12 V. Open the zero-resistance error and check that the corresponding input field is selected.
-3. Select Radio or Scan and confirm that reception starts only after pressing OK. Switch away while active. Reopen them, then exit and verify that the firmware's Sub-GHz app can use the radio.
-4. Wait for a scan hit, confirm the beep, then press OK to open its frequency in Radio. Check RSSI tone, OOK mode, mute, manual logging, and SD persistence after a restart.
-5. Check that GPIO prompts for a connection before reading. Confirm the wiring and compare the ADC with a known DC input. Check that switching tabs disarms it.
-6. Connect an RDA5807M, open External FM, tune a known station and check the module output, volume, and shutdown on Back. Test again with the module disconnected.
-
-## License
-
-[MIT](LICENSE)
+[MIT License](LICENSE)
