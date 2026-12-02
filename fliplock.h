@@ -85,6 +85,9 @@ typedef struct App {
     char* new_password_label_buffer;
     char* new_password_username_buffer;
     char* new_password_buffer;
+    char* old_password_label_buffer;
+    char* old_password_username_buffer;
+    char* old_password_buffer;
     char* new_folder_label_buffer;
     char* old_folder_label_buffer;
     bool action_menu_just_closed;

@@ -169,6 +169,9 @@ static App* app_alloc() {
     app->new_password_label_buffer = NULL;
     app->new_password_username_buffer = NULL;
     app->new_password_buffer = NULL;
+    app->old_password_label_buffer = NULL;
+    app->old_password_username_buffer = NULL;
+    app->old_password_buffer = NULL;
     app->new_folder_label_buffer = NULL;
     app->old_folder_label_buffer = NULL;
     app->action_menu_just_closed = false;
@@ -214,6 +217,15 @@ static void app_free(App* app) {
     }
     if(app->new_password_buffer) {
         free(app->new_password_buffer);
+    }
+    if(app->old_password_label_buffer) {
+        free(app->old_password_label_buffer);
+    }
+    if(app->old_password_username_buffer) {
+        free(app->old_password_username_buffer);
+    }
+    if(app->old_password_buffer) {
+        free(app->old_password_buffer);
     }
     if(app->new_folder_label_buffer) {
         free(app->new_folder_label_buffer);

@@ -65,6 +65,20 @@ bool fliplock_unsaved_changes_on_event(
                 free(app->new_password_buffer);
                 app->new_password_buffer = NULL;
             }
+            if(app->in_edit_mode) {
+                if(app->old_password_label_buffer) {
+                    free(app->old_password_label_buffer);
+                    app->old_password_label_buffer = NULL;
+                }
+                if(app->old_password_username_buffer) {
+                    free(app->old_password_username_buffer);
+                    app->old_password_username_buffer = NULL;
+                }
+                if(app->old_password_buffer) {
+                    free(app->old_password_buffer);
+                    app->old_password_buffer = NULL;
+                }
+            }
             scene_manager_search_and_switch_to_previous_scene(
                 app->scene_manager, FlipLockScene_PasswordBrowser);
             consumed = true;

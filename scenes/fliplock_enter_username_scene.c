@@ -59,10 +59,17 @@ bool fliplock_enter_username_on_event(
     case SceneManagerEventTypeCustom:
         switch(event.event) {
         case FlipLockEnterUsernameEventSubmitName:
-            scene_manager_search_and_switch_to_previous_scene(
-                app->scene_manager, FlipLockScene_PasswordEntry);
-            consumed = true;
-            break;
+            if(app->in_edit_mode) {
+                scene_manager_search_and_switch_to_previous_scene(
+                    app->scene_manager, FlipLockScene_PasswordEdit);
+                consumed = true;
+                break;
+            } else {
+                scene_manager_search_and_switch_to_previous_scene(
+                    app->scene_manager, FlipLockScene_PasswordEntry);
+                consumed = true;
+                break;
+            }
         }
         break;
     default:
