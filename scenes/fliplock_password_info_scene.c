@@ -18,8 +18,7 @@ void fliplock_password_info_on_enter(void* context) {
     App* app = context;
     FuriString* file_path =
         furi_string_alloc_set(app->current_display_path);
-    FuriString* username_line = furi_string_alloc_set("Username: ");
-    FuriString* password_line = furi_string_alloc_set("Password: ");
+    FuriString* contents = furi_string_alloc_set("Username: ");
     char* credentials_buff = malloc(
         FLIPLOCK_USERNAME_MAX_SIZE + FLIPLOCK_PASSWORD_MAX_SIZE + 2);
 
@@ -57,22 +56,16 @@ void fliplock_password_info_on_enter(void* context) {
         "After second token: %s",
         credentials_buff);
 
-    furi_string_cat(username_line, username);
-    furi_string_cat(password_line, password);
+    furi_string_cat(contents, username);
+    furi_string_cat(contents, "\nPassword: ");
+    furi_string_cat(contents, password);
 
     dialog_ex_reset(app->dialog);
-    dialog_ex_set_header(
-        app->dialog,
-        furi_string_get_cstr(username_line),
-        64U,
-        22U,
-        AlignCenter,
-        AlignCenter);
     dialog_ex_set_text(
         app->dialog,
-        furi_string_get_cstr(password_line),
+        furi_string_get_cstr(contents),
         64U,
-        35,
+        30U,
         AlignCenter,
         AlignCenter);
     dialog_ex_set_left_button_text(app->dialog, "Back");
@@ -86,8 +79,7 @@ void fliplock_password_info_on_enter(void* context) {
     storage_file_close(app->storage_file);
 
     furi_string_free(file_path);
-    furi_string_free(username_line);
-    furi_string_free(password_line);
+    furi_string_free(contents);
     free(credentials_buff);
 }
 
