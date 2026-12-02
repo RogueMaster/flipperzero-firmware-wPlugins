@@ -174,8 +174,12 @@ static App* app_alloc() {
     app->old_password_buffer = NULL;
     app->new_folder_label_buffer = NULL;
     app->old_folder_label_buffer = NULL;
+    app->inject_buffer = NULL;
+    app->inject_buffer_size = 0;
     app->action_menu_just_closed = false;
     app->in_edit_mode = false;
+    app->usb_prev_mode = furi_hal_usb_get_config();
+    app->notifier = furi_record_open(RECORD_NOTIFICATION);
 
     return app;
 }
@@ -206,6 +210,7 @@ static void app_free(App* app) {
     furi_record_close(RECORD_STORAGE);
     furi_string_free(app->root_path);
     furi_string_free(app->current_display_path);
+    furi_record_close(RECORD_NOTIFICATION);
     if(app->current_password_label) {
         free(app->current_password_label);
     }
@@ -232,6 +237,15 @@ static void app_free(App* app) {
     }
     if(app->old_folder_label_buffer) {
         free(app->old_folder_label_buffer);
+    }
+
+    if(app->inject_buffer) {
+        for(size_t i = 0; i < app->inject_buffer_size; i++) {
+            if(app->inject_buffer[i]) {
+                free(app->inject_buffer[i]);
+            }
+        }
+        free(app->inject_buffer);
     }
 
     free(app);

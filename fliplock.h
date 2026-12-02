@@ -3,6 +3,10 @@
 #include "modules/fliplock_pswrd_browser.h"
 
 #include <furi.h>
+#include <furi_hal.h>
+#include <furi_hal_usb.h>
+#include <furi_hal_usb_hid.h>
+#include <notification/notification_messages.h>
 #include <dialogs/dialogs.h>
 #include <gui/gui.h>
 #include <mntminput/text_input.h>
@@ -31,6 +35,8 @@ extern "C" {
 #define FLIPLOCK_ENTRY_NAME_MAX_SIZE  64U
 #define FLIPLOCK_USERNAME_MAX_SIZE    64U
 #define FLIPLOCK_PASSWORD_MAX_SIZE    64U
+
+#define FLIPLOCK_CHARACTER_ENTRY_DELAY_MS 20
 
 typedef enum {
     FlipLockScene_Startup,
@@ -67,6 +73,13 @@ typedef enum {
     FlipLockModules_Loading,
 } FlipLockModules;
 
+static const NotificationSequence vibro_pulse_sequence = {
+    &message_vibro_on,
+    &message_delay_100,
+    &message_vibro_off,
+    NULL,
+};
+
 typedef struct App {
     SceneManager* scene_manager;
     ViewDispatcher* view_dispatcher;
@@ -90,8 +103,12 @@ typedef struct App {
     char* old_password_buffer;
     char* new_folder_label_buffer;
     char* old_folder_label_buffer;
+    char** inject_buffer;
+    size_t inject_buffer_size;
     bool action_menu_just_closed;
     bool in_edit_mode;
+    FuriHalUsbInterface* usb_prev_mode;
+    NotificationApp* notifier;
 } App;
 
 #ifdef __cplusplus

@@ -1,15 +1,163 @@
 #include "fliplock_password_injection_scene.h"
 
-void fliplock_password_injection_on_enter(void* context) {
-    UNUSED(context);
+void read_password_credentials_and_set_to_buffer(void* context) {
+    App* app = context;
+    char* credentials_buff = malloc(
+        FLIPLOCK_USERNAME_MAX_SIZE + FLIPLOCK_PASSWORD_MAX_SIZE + 2);
+    FuriString* file_path =
+        furi_string_alloc_set(app->current_display_path);
+    path_append(file_path, app->current_password_label);
+
+    if(!storage_file_open(
+           app->storage_file,
+           furi_string_get_cstr(file_path),
+           FSAM_READ,
+           FSOM_OPEN_EXISTING)) {
+        FURI_LOG_E(
+            FLIPLOCK_PASWORD_INJECTION_FLAG,
+            "Failed to open %s",
+            furi_string_get_cstr(file_path));
+        return;
+    }
+
+    storage_file_read(
+        app->storage_file,
+        credentials_buff,
+        FLIPLOCK_USERNAME_MAX_SIZE + FLIPLOCK_PASSWORD_MAX_SIZE);
+
+    app->old_password_username_buffer =
+        strdup(strtok(credentials_buff, "\n"));
+    app->old_password_buffer = strdup(strtok(NULL, "\n"));
+    free(credentials_buff);
+    furi_string_free(file_path);
+    storage_file_close(app->storage_file);
 }
 
-bool fliplock_password_injection_on_event(void* context, SceneManagerEvent event) {
-    UNUSED(context);
-    UNUSED(event);
-    return false; // event not handled
+void fliplock_password_injection_item_callback(
+    void* context,
+    uint32_t index) {
+    App* app = context;
+
+    switch(index) {
+    case FlipLockPasswordInjectionItemInjectBoth:
+        scene_manager_handle_custom_event(
+            app->scene_manager,
+            FlipLockPasswordInjectionEventInjectBothRequest);
+        break;
+    case FlipLockPasswordInjectionItemInjectUsername:
+        scene_manager_handle_custom_event(
+            app->scene_manager,
+            FlipLockPasswordInjectionEventInjectUsernameRequest);
+        break;
+    case FlipLockPasswordInjectionItemInjectPassword:
+        scene_manager_handle_custom_event(
+            app->scene_manager,
+            FlipLockPasswordInjectionEventInjectPasswordRequest);
+        break;
+    default:
+        break;
+    }
+}
+
+void fliplock_password_injection_on_enter(void* context) {
+    App* app = context;
+
+    submenu_reset(app->submenu);
+    submenu_set_header(app->submenu, "Inject Options");
+    submenu_add_item(
+        app->submenu,
+        "Inject Both",
+        FlipLockPasswordInjectionItemInjectBoth,
+        fliplock_password_injection_item_callback,
+        app);
+    submenu_add_item(
+        app->submenu,
+        "Inject Username",
+        FlipLockPasswordInjectionItemInjectUsername,
+        fliplock_password_injection_item_callback,
+        app);
+    submenu_add_item(
+        app->submenu,
+        "Inject Password",
+        FlipLockPasswordInjectionItemInjectPassword,
+        fliplock_password_injection_item_callback,
+        app);
+
+    view_dispatcher_switch_to_view(
+        app->view_dispatcher, FlipLockModules_Submenu);
+}
+
+bool fliplock_password_injection_on_event(
+    void* context,
+    SceneManagerEvent event) {
+    App* app = context;
+    bool consumed = false;
+
+    switch(event.type) {
+    case SceneManagerEventTypeCustom:
+        switch(event.event) {
+        case FlipLockPasswordInjectionEventInjectBothRequest:
+            FURI_LOG_D(
+                FLIPLOCK_PASWORD_INJECTION_FLAG,
+                "Inject Both request made");
+
+            read_password_credentials_and_set_to_buffer(app);
+            FURI_LOG_D(
+                FLIPLOCK_PASWORD_INJECTION_FLAG,
+                "Read username: %s",
+                app->old_password_username_buffer);
+            FURI_LOG_D(
+                FLIPLOCK_PASWORD_INJECTION_FLAG,
+                "Read password: %s",
+                app->old_password_buffer);
+            app->inject_buffer_size = 2;
+            app->inject_buffer =
+                malloc(sizeof(char*) * app->inject_buffer_size);
+            app->inject_buffer[0] =
+                strdup(app->old_password_username_buffer);
+            app->inject_buffer[1] = strdup(app->old_password_buffer);
+
+            free(app->old_password_username_buffer);
+            free(app->old_password_buffer);
+            app->old_password_username_buffer = NULL;
+            app->old_password_buffer = NULL;
+
+            scene_manager_next_scene(
+                app->scene_manager, FlipLockScene_InjectionProgress);
+            consumed = true;
+            break;
+        case FlipLockPasswordInjectionEventInjectUsernameRequest:
+            read_password_credentials_and_set_to_buffer(app);
+            app->inject_buffer_size = 1;
+            app->inject_buffer = malloc(sizeof(char*));
+            app->inject_buffer[0] =
+                strdup(app->old_password_username_buffer);
+
+            scene_manager_next_scene(
+                app->scene_manager, FlipLockScene_InjectionProgress);
+            consumed = true;
+            break;
+        case FlipLockPasswordInjectionEventInjectPasswordRequest:
+            read_password_credentials_and_set_to_buffer(app);
+            app->inject_buffer_size = 1;
+            app->inject_buffer = malloc(sizeof(char*));
+            app->inject_buffer[0] = strdup(app->old_password_buffer);
+
+            scene_manager_next_scene(
+                app->scene_manager, FlipLockScene_InjectionProgress);
+            consumed = true;
+            break;
+        }
+        break;
+    default:
+        break;
+    }
+
+    return consumed;
 }
 
 void fliplock_password_injection_on_exit(void* context) {
-    UNUSED(context);
+    App* app = context;
+
+    submenu_reset(app->submenu);
 }
