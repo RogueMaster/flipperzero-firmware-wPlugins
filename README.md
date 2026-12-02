@@ -29,7 +29,7 @@ Built for the official firmware (tested against SDK 1.5.1). The default band is 
   </tr>
   <tr>
     <td align="center"><img src="screenshots/ss5.png" width="360" alt="About screen with version and wiring"><br>About &amp; wiring</td>
-    <td></td>
+    <td align="center"><img src="screenshots/ss7.png" width="360" alt="Module not found screen showing which Flipper pins to wire the module to, with a Retry button"><br>Connection error</td>
   </tr>
 </table>
 
