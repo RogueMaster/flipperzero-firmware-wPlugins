@@ -161,6 +161,9 @@ static LoRaTalkApp* loratalk_app_alloc(void) {
     view_dispatcher_add_view(
         app->view_dispatcher, LoRaTalkViewChat, chat_view_get_view(app->chat));
     chat_view_set_destination(app->chat, app->settings.destination);
+    app->keyboard = keyboard_view_alloc();
+    view_dispatcher_add_view(
+        app->view_dispatcher, LoRaTalkViewKeyboard, keyboard_view_get_view(app->keyboard));
 
     app->lora_events = furi_message_queue_alloc(LORA_EVENT_QUEUE_SIZE, sizeof(LoRaEvent));
     app->lora = lora_module_alloc(loratalk_app_lora_callback, app);
@@ -180,6 +183,7 @@ static void loratalk_app_free(LoRaTalkApp* app) {
     view_dispatcher_remove_view(app->view_dispatcher, LoRaTalkViewWidget);
     view_dispatcher_remove_view(app->view_dispatcher, LoRaTalkViewDialog);
     view_dispatcher_remove_view(app->view_dispatcher, LoRaTalkViewChat);
+    view_dispatcher_remove_view(app->view_dispatcher, LoRaTalkViewKeyboard);
     submenu_free(app->submenu);
     variable_item_list_free(app->variable_item_list);
     text_input_free(app->text_input);
@@ -187,6 +191,7 @@ static void loratalk_app_free(LoRaTalkApp* app) {
     widget_free(app->widget);
     dialog_ex_free(app->dialog);
     chat_view_free(app->chat);
+    keyboard_view_free(app->keyboard);
 
     view_dispatcher_free(app->view_dispatcher);
     scene_manager_free(app->scene_manager);

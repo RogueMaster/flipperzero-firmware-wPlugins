@@ -48,6 +48,7 @@ You can leave NRST (pin 2) unconnected because it has an internal pull-up. While
 2. **Chat:**
    - **OK** writes a message (up to 240 characters).
    - **Hold OK** sets the recipient (0 = everyone).
+   - On the keyboard, **Aa** is Shift: tap once for one capital letter, tap again for caps lock. **#1** switches to digits and symbols. Holding OK on a letter types it in the opposite case.
    - **Up/Down** scrolls; **Left/Right** pages.
    - Your messages are right-aligned. ` ...` means sending and ` (!)` means it failed; the reason shows in the header.
 3. **Module Settings:** change values, then choose **Apply Changes**. Only the values you changed are written. Leaving with unapplied changes asks whether to apply or discard them.
@@ -88,6 +89,7 @@ To watch the module traffic (`>> AT...` / `<< +OK`), run `ufbt cli`, then `log d
 | `loratalk_history.*` | Chat history in RAM plus the SD card log |
 | `loratalk_settings.*` | Settings file (`/ext/apps_data/loratalk/settings.conf`) |
 | `views/chat_view.*` | The chat screen |
+| `views/keyboard_view.*` | The message keyboard (Shift, Space, symbols) |
 | `scenes/` | One file per screen |
 | `docs/` | Module datasheet, AT command guide, [design notes](docs/DESIGN.md) |
 
