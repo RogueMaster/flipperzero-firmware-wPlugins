@@ -42,7 +42,10 @@ Wire with power disconnected. Check the board's pinout and pull-ups first. If pu
 
 ### Buy a module
 
-[QKits CH-RRD102](https://store.qkits.com/fm-radio-module.html) and [RCL ABRM331](https://rcl.lt/en/products/abrm331-fm-stereo-radio-module-rda5807m-rrd102-v2-0) list assembled RRD-102 V2.0 tuner boards for 2.7–3.6 V. They still need wiring, an antenna and a suitable audio connection. Confirm the actual IC and pinout before ordering. A Flipper plug-in FM board tested with this app has yet to be verified.
+- **With headphone jack.** [Electrokit RDA5807M FM Receiver I²C](https://www.electrokit.com/en/rda5807m-fm-mottagare-i2c) is listed with a headphone output and a 3.3–5 V supply range. For Flipper use 3.3 V and verify that the board's SDA/SCL pull-ups are also at 3.3 V. [Seeed Grove I²C FM Receiver v1.1](https://wiki.seeedstudio.com/Grove-I2C_FM_Receiver_v1.1/) documents another RDA5807M board with a 3.5 mm jack and a Grove connector. Use a Grove-to-female jumper cable and match the pin labels.
+- **For soldering.** [QKits CH-RRD102](https://store.qkits.com/fm-radio-module.html) and [RCL ABRM331](https://rcl.lt/en/products/abrm331-fm-stereo-radio-module-rda5807m-rrd102-v2-0) list assembled 2.7–3.6 V RRD-102 V2.0 tuner boards. Add the wiring, antenna and audio connection described above.
+
+These are off-the-shelf tuner boards that require an adapter or jumper wires. Their specifications match the driver's design requirements. Confirm the actual IC and pinout before ordering. Physical compatibility with WildBoar Lab has yet to be verified.
 
 [Si4703](https://www.skyworksinc.com/-/media/Skyworks/SL/documents/public/data-sheets/Si4702-03-C19.pdf) is an FM/RDS option for a future driver. [Si4732 and Si4735](https://www.skyworksinc.com/-/media/Skyworks/SL/documents/public/application-notes/AN332.pdf) can also cover AM and shortwave with the appropriate board and antennas. The current FAP drives RDA5807M only.
 
