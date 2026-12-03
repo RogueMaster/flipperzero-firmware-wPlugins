@@ -229,7 +229,9 @@ jobs:
           }
           arduino-cli config init --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
           retry arduino-cli core update-index
-          retry arduino-cli core install esp32:esp32
+          # Pinned to 3.x: core 4.0 replaced the BLE library (BLEDevice.h is gone)
+          # and the sketch has not been ported to it yet.
+          retry arduino-cli core install esp32:esp32@3.3.13
 
       # Classic ESP32 on core 3.x: proves the 2.x/3.x shims work and that the
       # 5 GHz code is genuinely compiled out on a 2.4-only radio.
