@@ -21,7 +21,7 @@ void fliplock_password_generation_result_on_enter(void* context) {
 
     dialog_ex_reset(app->dialog);
     dialog_ex_set_header(
-        app->dialog, "Password", 64U, 22U, AlignCenter, AlignCenter);
+        app->dialog, "Password", 64U, 12U, AlignCenter, AlignCenter);
     dialog_ex_set_text(
         app->dialog,
         app->new_password_buffer,

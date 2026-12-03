@@ -11,6 +11,7 @@ extern "C" {
 
 static const char fliplock_password_available_chars[] =
     "abcdefghijklmnopqrstuvwxyz"
+    "abcdefghijklmnopqrstuvwxyz"
     "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
     "0123456789"
     "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~";

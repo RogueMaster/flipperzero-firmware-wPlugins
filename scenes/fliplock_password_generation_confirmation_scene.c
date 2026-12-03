@@ -57,7 +57,7 @@ bool fliplock_password_generation_confirmation_on_event(
     App* app = context;
     bool consumed = false;
     uint32_t password_length =
-        (FLIPLOCK_PASSWORD_MAX_SIZE / sizeof(char)) - 5;
+        (FLIPLOCK_PASSWORD_MAX_SIZE / sizeof(char)) - 20;
 
     FURI_LOG_D(
         FLIPLOCK_PASSWORD_GENERATION_CONFIRMATION_FLAG,

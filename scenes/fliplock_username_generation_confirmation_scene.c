@@ -57,7 +57,7 @@ bool fliplock_username_generation_confirmation_on_event(
     App* app = context;
     bool consumed = false;
     uint32_t username_length =
-        (FLIPLOCK_USERNAME_MAX_SIZE / sizeof(char)) - 5;
+        (FLIPLOCK_USERNAME_MAX_SIZE / sizeof(char)) - 50;
 
     FURI_LOG_D(
         FLIPLOCK_USERNAME_GENERATION_CONFIRMATION_FLAG,
