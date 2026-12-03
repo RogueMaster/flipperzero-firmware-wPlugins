@@ -340,18 +340,26 @@ async function connect() {
       });
       device.addEventListener("gattserverdisconnected", onDisconnected);
     }
-    wantConnected = true;
+    wantConnected = true; userCancelled = false;
     await openGatt();
   } catch (e) {
-    if (e.name !== "NotFoundError") showErr(String(e.message || e)); // NotFound = user cancelled picker
+    if (userCancelled) { setStatus("Cancelled", false); return; }
+    if (e.name !== "NotFoundError") showErr(friendlyError(e)); // NotFound = user cancelled picker
     setStatus("Not connected", false);
   }
 }
 
-let connecting = false;
+let connecting = false, userCancelled = false;
+function friendlyError(e) {
+  const m = String((e && e.message) || e);
+  if (/GATT Server is disconnected|Connection failed|Link dropped/i.test(m))
+    return "The Bluetooth link to the Flipper dropped. Make sure Phone Keyboard is open on the Flipper, then tap Connect again. (" + m + ")";
+  return m;
+}
 async function openGatt() {
   if (connecting) return;           // a connect is already running (e.g. auto-reconnect)
   connecting = true;
+  $("connect").textContent = "Cancel";
   try {
     // Android often drops a brand-new link a moment after connecting
     // ("GATT Server is disconnected", "Connection failed"…). Retry quietly
@@ -370,7 +378,7 @@ async function openGatt() {
     }
   }
   catch (e) { wantConnected = false; try { device.gatt.disconnect(); } catch (_) {} throw e; }  // start clean next time
-  finally { connecting = false; }
+  finally { connecting = false; if (!connected) $("connect").textContent = "Connect"; }
 }
 
 async function openGattOnce() {
@@ -418,13 +426,13 @@ function onDisconnected() {
   $("connect").textContent = "Connect";
   if (wantConnected) {
     setStatus("Reconnecting…", false);
-    setTimeout(() => { if (wantConnected && !connected) openGatt().catch((e) => { setStatus("Not connected", false); showErr(e.message); }); }, 1000);
+    setTimeout(() => { if (wantConnected && !connected) openGatt().catch((e) => { setStatus("Not connected", false); if (!userCancelled) showErr(friendlyError(e)); }); }, 1000);
   }
 }
 
 $("connect").onclick = () => {
   if (connected) { wantConnected = false; device.gatt.disconnect(); }
-  else if (connecting) { wantConnected = false; try { device.gatt.disconnect(); } catch (_) {} setStatus("Cancelled", false); }
+  else if (connecting) { userCancelled = true; wantConnected = false; try { device.gatt.disconnect(); } catch (_) {} setStatus("Cancelled", false); }
   else connect();
 };
 
