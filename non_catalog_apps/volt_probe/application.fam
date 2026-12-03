@@ -1,0 +1,20 @@
+App(
+    appid="volt_probe",
+    name="Volt Probe",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="volt_probe_app",
+    requires=[
+        "gui",
+    ],
+    stack_size=4096,
+    sources=[
+        "volt_probe.c",
+        "volt_logic.c",
+    ],
+    fap_icon="volt_probe_10px.png",
+    fap_category="GPIO",
+    fap_author="Anthony Lee",
+    fap_weburl="https://github.com/Leeak82/Volt-Probe",
+    fap_version="1.0",
+    fap_description="Voltmeter, fuse tester and power probe for the Flipper Zero GPIO. ADC 0-2.048 V direct, x6/x11 with an external divider. Fuse test is voltage-presence only, not ohms. Tested on real hardware.",
+)
