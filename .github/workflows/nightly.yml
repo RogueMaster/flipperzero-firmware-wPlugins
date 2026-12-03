@@ -328,7 +328,9 @@ jobs:
           }
           arduino-cli config init --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
           retry arduino-cli core update-index
-          retry arduino-cli core install esp32:esp32
+          # Pinned to 3.x: core 4.0 replaced the BLE library (BLEDevice.h is gone)
+          # and the sketch has not been ported to it yet.
+          retry arduino-cli core install esp32:esp32@3.3.13
 
       - name: Compile ESP32-C5 and merge (UNVERIFIED on hardware)
         run: |
