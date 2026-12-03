@@ -375,27 +375,36 @@ async function openGatt() {
 
 async function openGattOnce() {
   setStatus("Connecting to " + device.name + "…", false);
-  const server = await device.gatt.connect();
+  let server = await device.gatt.connect();
   await sleep(400);                        // let Android settle the new link before discovery
   if (!device.gatt.connected) throw new Error("Link dropped right after connecting");
-  const svc = await server.getPrimaryService(SERVICE);
-  rxChar = await svc.getCharacteristic(RX_CHAR);
+  // Local handle: onDisconnected may fire during pairing and must not pull it away
+  let ch = await (await server.getPrimaryService(SERVICE)).getCharacteristic(RX_CHAR);
   // First write needs an encrypted, bonded link. Android shows its pairing
-  // dialog here: type the 6-digit PIN that appears on the Flipper's screen.
+  // dialog here (or as a "Pairing request" notification): type the 6-digit
+  // PIN that appears on the Flipper's screen.
   setStatus("Pairing… enter the PIN shown on the Flipper", false);
   // Android can reject writes with "GATT operation already in progress" while
-  // it is still bonding or discovering services, so keep retrying for ~30 s.
-  for (let attempt = 0; attempt < 8; attempt++) {
+  // it is still bonding, and some phones briefly drop the link while the PIN
+  // box is open. Keep trying for ~45 s and reconnect gently instead of giving
+  // up, so the PIN box isn't closed under the user.
+  const deadline = Date.now() + 45000;
+  for (;;) {
     try {
-      await rxChar.writeValueWithResponse(new Uint8Array([OP.RELEASE]));
-      connected = true;
-      break;
+      if (!device.gatt.connected) {
+        server = await device.gatt.connect();          // reconnect without tearing down the bond attempt
+        await sleep(400);
+        ch = await (await server.getPrimaryService(SERVICE)).getCharacteristic(RX_CHAR);
+      }
+      await ch.writeValueWithResponse(new Uint8Array([OP.RELEASE]));
+      break;                                            // encrypted write worked: paired and connected
     } catch (e) {
-      if (!device.gatt.connected) throw new Error("Link dropped while pairing (" + e.message + ")");   // retried by openGatt
-      if (attempt === 7) throw new Error("Pairing failed. Check the PIN, then tap Connect again. (" + e.message + ")");
-      await sleep(/in progress/i.test(e.message) ? 1500 : 4000);
+      if (!wantConnected) throw e;
+      if (Date.now() > deadline) throw new Error("Pairing failed. Check the PIN, then tap Connect again. (" + e.message + ")");
+      await sleep(/in progress/i.test(e.message) ? 1500 : 3000);
     }
   }
+  rxChar = ch; connected = true;
   setStatus("Connected: " + device.name, true);
   $("connect").textContent = "Disconnect";
   pump();
@@ -403,6 +412,7 @@ async function openGattOnce() {
 
 function onDisconnected() {
   connected = false; rxChar = null;
+  if (connecting) return;           // a connect/pair attempt is running and handles drops itself
   leftLocked = false; $("lock").classList.remove("on"); $("lock").textContent = "Hold click"; // Flipper releases buttons on disconnect
   setStatus("Disconnected", false);
   $("connect").textContent = "Connect";
