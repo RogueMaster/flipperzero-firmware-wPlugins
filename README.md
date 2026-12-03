@@ -34,9 +34,9 @@ Using the flipper's badusb functionality, you can have the app autotype your cre
 
 ## Current TODOS
 
-- [] Implement variable random password lengths and methods of setting those lengths
-- [] Make custom icons for unique app art
-- [] Find a way to make viewing easier for longer passwords
-- [] Make or use a better username randomizing algorithm
+- [ ] Implement variable random password lengths and methods of setting those lengths
+- [ ] Make custom icons for unique app art
+- [ ] Find a way to make viewing easier for longer passwords
+- [ ] Make or use a better username randomizing algorithm
 
 
