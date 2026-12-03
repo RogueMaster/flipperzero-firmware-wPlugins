@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.6
+
+- Accuracy, resolution, speed and robustness rework by @LittleHelper00 (#296):
+  - Accuracy: trace was shifted by one channel and drawn at 196 kHz/px on a 200 kHz/px scale; channels are now exactly span/100 apart and the center column is the center frequency
+  - Resolution: RX filter (RBW) follows the zoom (812 kHz ULTRAWIDE, 271 kHz WIDE, 58 kHz NARROW/ULTRANARROW/PRECISE)
+  - Accuracy: NARROW modulation used a 0 Hz IF (carrier on the DC-blocking filter); now 152 kHz
+  - Accuracy: VCO auto-selection in calibration (TEST0 = 0x0B), TEST2/TEST1 for RBW < 325 kHz, complete register set
+  - Accuracy: RSSI read with CC1101 SPI read-sync erratum workaround and positive-peak detector
+  - Channels outside the tunable bands are left blank
+  - Peak frequency/level refined with sub-channel interpolation; 1 kHz label resolution in narrow modes
+  - Speed: dwell time from TI DN505 instead of fixed 3 ms, registers reloaded only when needed, faster sweeps
+  - Robustness: per-sweep parameter snapshot, stale sweeps discarded, non-blocking overlay, bar height clamped
+- Hardware fixes: RTOS-friendly dwell/chunk sleeps so buttons and system timers never starve, SmartRF Studio `FSCTRL1`/`FREND1` values for 812 kHz and 271 kHz RBW, and CC1101 reset + internal RF path re-park to isolate before sleep on exit
+
 ## 1.5
 
 - Add peak hold: the last detected peak stays on screen ("Peak:" while the signal is live, "Last:" once it is gone) until a new peak replaces it, so short bursts can be read after the fact; the label stores the frequency measured at sweep time, so retuning or zooming cannot mislabel it

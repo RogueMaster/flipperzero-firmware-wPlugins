@@ -34,6 +34,8 @@ typedef struct {
 
     bool mode_change;
     bool modulation_change;
+    uint32_t overlay_until; /* tick at which the mode/modulation overlay ends */
+    uint32_t generation; /* worker parameter generation currently displayed */
 
     float max_rssi;
     uint8_t max_rssi_dec;
@@ -107,35 +109,48 @@ void spectrum_analyzer_draw_scale(Canvas* canvas, const SpectrumAnalyzerModel* m
         snprintf(temp_str, 18, "%.1f", ((double)tag_left) / 1000);
         canvas_draw_str_aligned(canvas, FREQ_START_X, 63, AlignCenter, AlignBottom, temp_str);
         snprintf(temp_str, 18, "%.1f", ((double)tag_center) / 1000);
-        canvas_draw_str_aligned(canvas, 128 / 2, 63, AlignCenter, AlignBottom, temp_str);
+        canvas_draw_str_aligned(canvas, CENTER_CHANNEL, 63, AlignCenter, AlignBottom, temp_str);
         snprintf(temp_str, 18, "%.1f", ((double)tag_right) / 1000);
         canvas_draw_str_aligned(
-            canvas, FREQ_START_X + FREQ_LENGTH_X - 1, 63, AlignCenter, AlignBottom, temp_str);
+            canvas, FREQ_START_X + 2 * FREQ_HALF_SPAN_PX, 63, AlignCenter, AlignBottom, temp_str);
         break;
     default:
         snprintf(temp_str, 18, "%lu", tag_left / 1000);
         canvas_draw_str_aligned(canvas, FREQ_START_X, 63, AlignCenter, AlignBottom, temp_str);
         snprintf(temp_str, 18, "%lu", tag_center / 1000);
-        canvas_draw_str_aligned(canvas, 128 / 2, 63, AlignCenter, AlignBottom, temp_str);
+        canvas_draw_str_aligned(canvas, CENTER_CHANNEL, 63, AlignCenter, AlignBottom, temp_str);
         snprintf(temp_str, 18, "%lu", tag_right / 1000);
         canvas_draw_str_aligned(
-            canvas, FREQ_START_X + FREQ_LENGTH_X - 1, 63, AlignCenter, AlignBottom, temp_str);
+            canvas, FREQ_START_X + 2 * FREQ_HALF_SPAN_PX, 63, AlignCenter, AlignBottom, temp_str);
     }
+}
+
+/* bar height in pixels for a trace value, clamped to the plot area */
+static uint8_t spectrum_analyzer_bar_height(uint8_t ss, uint8_t vscroll) {
+    // Compress height to max of 64 values (255>>2)
+    int32_t s = ((int32_t)ss - (int32_t)vscroll) >> 2;
+    if(s < 0) s = 0;
+    if(s > FREQ_BOTTOM_Y) s = FREQ_BOTTOM_Y;
+    return (uint8_t)s;
 }
 
 static void spectrum_analyzer_render_callback(Canvas* const canvas, void* ctx) {
     SpectrumAnalyzer* spectrum_analyzer = ctx;
-    //furi_check(furi_mutex_acquire(spectrum_analyzer->model_mutex, FuriWaitForever) == FuriStatusOk);
+    // The model is only held for short copies now, so locking here is safe and
+    // avoids drawing a half-updated trace
+    furi_check(
+        furi_mutex_acquire(spectrum_analyzer->model_mutex, FuriWaitForever) == FuriStatusOk);
 
     SpectrumAnalyzerModel* model = spectrum_analyzer->model;
 
     spectrum_analyzer_draw_scale(canvas, model);
 
-    for(uint8_t column = 0; column < 128; column++) {
-        uint8_t ss = model->channel_ss[column + 2];
-        // Compress height to max of 64 values (255>>2)
-        uint8_t s = MAX((ss - model->vscroll) >> 2, 0);
-        uint8_t y = FREQ_BOTTOM_Y - s; // bar height
+    // One channel per column; column CENTER_CHANNEL is the center frequency
+    for(uint8_t column = 0; column < NUM_CHANNELS; column++) {
+        uint8_t ss = model->channel_ss[column];
+        if(ss == RSSI_DEC_NO_DATA) continue; // not tunable: leave the column empty
+
+        uint8_t y = FREQ_BOTTOM_Y - spectrum_analyzer_bar_height(ss, model->vscroll);
 
         // Draw each bar
         canvas_draw_line(canvas, column, FREQ_BOTTOM_Y, column, y);
@@ -186,30 +201,29 @@ static void spectrum_analyzer_render_callback(Canvas* const canvas, void* ctx) {
 
     // Draw cross on the current peak
     if(model->max_rssi > PEAK_THRESHOLD) {
-        // Compress height to max of 64 values (255>>2)
-        uint8_t max_y = MAX((model->max_rssi_dec - model->vscroll) >> 2, 0);
-        max_y = (FREQ_BOTTOM_Y - max_y);
+        int16_t max_y =
+            FREQ_BOTTOM_Y - spectrum_analyzer_bar_height(model->max_rssi_dec, model->vscroll);
 
         // Cross
         int16_t x1, x2, y1, y2;
-        x1 = model->max_rssi_channel - 2 - 2;
+        x1 = model->max_rssi_channel - 2;
         if(x1 < 0) x1 = 0;
         y1 = max_y - 2;
         if(y1 < 0) y1 = 0;
-        x2 = model->max_rssi_channel - 2 + 2;
+        x2 = model->max_rssi_channel + 2;
         if(x2 > 127) x2 = 127;
         y2 = max_y + 2;
-        if(y2 > 63) y2 = 63; // SHOULD NOT HAPPEN CHECK!
+        if(y2 > 63) y2 = 63;
         canvas_draw_line(canvas, x1, y1, x2, y2);
 
-        x1 = model->max_rssi_channel - 2 + 2;
+        x1 = model->max_rssi_channel + 2;
         if(x1 > 127) x1 = 127;
         y1 = max_y - 2;
         if(y1 < 0) y1 = 0;
-        x2 = model->max_rssi_channel - 2 - 2;
+        x2 = model->max_rssi_channel - 2;
         if(x2 < 0) x2 = 0;
         y2 = max_y + 2;
-        if(y2 > 63) y2 = 63; // SHOULD NOT HAPPEN CHECK!
+        if(y2 > 63) y2 = 63;
         canvas_draw_line(canvas, (uint8_t)x1, (uint8_t)y1, (uint8_t)x2, (uint8_t)y2);
     }
 
@@ -217,18 +231,26 @@ static void spectrum_analyzer_render_callback(Canvas* const canvas, void* ctx) {
     // while the mode/modulation overlay occupies the top-right corner
     if((model->last_peak_rssi > PEAK_THRESHOLD) && !model->mode_change &&
        !model->modulation_change) {
+        // The interpolated peak is accurate well below 10 kHz in the narrow
+        // modes: show 1 kHz resolution there, as long as the label still fits
+        bool fine = (model->width == NARROW) || (model->width == ULTRANARROW) ||
+                    (model->width == PRECISE);
         char temp_str[36];
-        snprintf(
-            temp_str,
-            36,
-            "%s: %3.2f Mhz %3.1f dbm",
-            (model->max_rssi > PEAK_THRESHOLD) ? "Peak" : "Last",
-            ((double)model->last_peak_frequency / 1000000),
-            (double)model->last_peak_rssi);
+        for(uint8_t attempt = 0; attempt < 2; attempt++) {
+            snprintf(
+                temp_str,
+                36,
+                fine ? "%s: %3.3f Mhz %3.1f dbm" : "%s: %3.2f Mhz %3.1f dbm",
+                (model->max_rssi > PEAK_THRESHOLD) ? "Peak" : "Last",
+                ((double)model->last_peak_frequency / 1000000),
+                (double)model->last_peak_rssi);
+            if(!fine || canvas_string_width(canvas, temp_str) <= 128) break;
+            fine = false;
+        }
         canvas_draw_str_aligned(canvas, 127, 0, AlignRight, AlignTop, temp_str);
     }
 
-    //furi_mutex_release(spectrum_analyzer->model_mutex);
+    furi_mutex_release(spectrum_analyzer->model_mutex);
 
     // FURI_LOG_D("Spectrum", "model->vscroll %u", model->vscroll);
 }
@@ -241,28 +263,29 @@ static void spectrum_analyzer_input_callback(InputEvent* input_event, void* ctx)
     }
 }
 
-static void spectrum_analyzer_worker_callback(
-    void* channel_ss,
-    float max_rssi,
-    uint8_t max_rssi_dec,
-    uint8_t max_rssi_channel,
-    uint32_t max_rssi_frequency,
-    void* context) {
+static void spectrum_analyzer_worker_callback(const SpectrumAnalyzerSweep* sweep, void* context) {
     SpectrumAnalyzer* spectrum_analyzer = context;
     furi_check(
         furi_mutex_acquire(spectrum_analyzer->model_mutex, FuriWaitForever) == FuriStatusOk);
 
     SpectrumAnalyzerModel* model = (SpectrumAnalyzerModel*)spectrum_analyzer->model;
-    memcpy(model->channel_ss, (uint8_t*)channel_ss, sizeof(uint8_t) * NUM_CHANNELS);
-    model->max_rssi = max_rssi;
-    model->max_rssi_dec = max_rssi_dec;
-    model->max_rssi_channel = max_rssi_channel;
 
-    // Latch the peak with the absolute frequency (Hz) the worker measured
-    // it at, so the held label stays correct after the view is retuned
-    if(max_rssi > PEAK_THRESHOLD) {
-        model->last_peak_rssi = max_rssi;
-        model->last_peak_frequency = max_rssi_frequency;
+    // Sweep measured with settings that have changed in the meantime: drop it
+    if(sweep->generation != model->generation) {
+        furi_mutex_release(spectrum_analyzer->model_mutex);
+        return;
+    }
+
+    memcpy(model->channel_ss, sweep->channel_ss, sizeof(uint8_t) * NUM_CHANNELS);
+    model->max_rssi = sweep->peak_rssi;
+    model->max_rssi_dec = sweep->peak_dec;
+    model->max_rssi_channel = sweep->peak_channel;
+
+    // Latch the interpolated peak with the absolute frequency (Hz) the worker
+    // measured it at, so the held label stays correct after the view is retuned
+    if(sweep->peak_rssi > PEAK_THRESHOLD) {
+        model->last_peak_rssi = sweep->peak_rssi;
+        model->last_peak_frequency = sweep->peak_frequency;
     }
 
     furi_mutex_release(spectrum_analyzer->model_mutex);
@@ -270,8 +293,6 @@ static void spectrum_analyzer_worker_callback(
 }
 
 void spectrum_analyzer_calculate_frequencies(SpectrumAnalyzerModel* model) {
-    // REDO ALL THIS. CALCULATE ONLY WITH SPACING!
-
     uint8_t new_band;
     uint32_t min_hz;
     uint32_t max_hz;
@@ -374,29 +395,14 @@ void spectrum_analyzer_calculate_frequencies(SpectrumAnalyzerModel* model) {
         break;
     }
 
-    model->channel0_frequency =
-        model->center_freq * 1000 - (model->spacing * ((NUM_CHANNELS / 2) + 1));
+    // Column CENTER_CHANNEL is exactly the center frequency, and with
+    // spacing = span / 100 the columns under the left/right labels are
+    // exactly center -/+ span/2 (the old formula shifted the trace by one
+    // channel and its 196 kHz spacing did not match the 200 kHz/px scale)
+    model->channel0_frequency = model->center_freq * 1000 - (model->spacing * CENTER_CHANNEL);
 
-    // /* calibrate upper channels */
-    // hz = model->center_freq * 1000000;
-    // max_chan = NUM_CHANNELS / 2;
-    // while (hz <= max_hz && max_chan < NUM_CHANNELS) {
-    //     instance->chan_table[max_chan].frequency = hz;
-    //     FURI_LOG_T("Spectrum", "calibrate_freq ch[%u]: %lu", max_chan, hz);
-    //     hz += model->spacing;
-    //     max_chan++;
-    // }
-
-    // /* calibrate lower channels */
-    // hz = instance->freq * 1000000 - model->spacing;
-    // min_chan = NUM_CHANNELS / 2;
-    // while (hz >= min_hz && min_chan > 0) {
-    //     min_chan--;
-    //     instance->chan_table[min_chan].frequency = hz;
-    //     FURI_LOG_T("Spectrum", "calibrate_freq ch[%u]: %lu", min_chan, hz);
-    //     hz -= model->spacing;
-    // }
-
+    // Old trace belongs to the previous view: clear it until the next sweep
+    memset(model->channel_ss, RSSI_DEC_NO_DATA, sizeof(model->channel_ss));
     model->max_rssi = -200.0;
     model->max_rssi_dec = 0;
 
@@ -458,9 +464,7 @@ SpectrumAnalyzer* spectrum_analyzer_alloc() {
 
     SpectrumAnalyzerModel* model = instance->model;
 
-    for(uint8_t ch = 0; ch < NUM_CHANNELS - 1; ch++) {
-        model->channel_ss[ch] = 0;
-    }
+    memset(model, 0, sizeof(SpectrumAnalyzerModel));
     model->max_rssi_dec = 0;
     model->max_rssi_channel = 0;
     model->max_rssi = PEAK_THRESHOLD - 1; // Should initializar to < PEAK_THRESHOLD
@@ -512,6 +516,18 @@ void spectrum_analyzer_free(SpectrumAnalyzer* instance) {
     free(instance);
 }
 
+/* How long the "Mode:" / "Modulation:" overlay stays on screen */
+#define OVERLAY_DURATION_MS 1000
+/* Input poll timeout, used to expire the overlay without blocking */
+#define INPUT_POLL_MS 100
+
+static void spectrum_analyzer_apply_frequencies(SpectrumAnalyzer* spectrum_analyzer) {
+    SpectrumAnalyzerModel* model = spectrum_analyzer->model;
+    spectrum_analyzer_calculate_frequencies(model);
+    model->generation = spectrum_analyzer_worker_set_frequencies(
+        spectrum_analyzer->worker, model->channel0_frequency, model->spacing, model->width);
+}
+
 int32_t spectrum_analyzer_app(void* p) {
     UNUSED(p);
 
@@ -521,161 +537,148 @@ int32_t spectrum_analyzer_app(void* p) {
     furi_hal_power_suppress_charge_enter();
 
     FURI_LOG_D("Spectrum", "Main Loop - Starting worker");
-    furi_delay_ms(50);
 
-    spectrum_analyzer_worker_start(spectrum_analyzer->worker);
-    spectrum_analyzer_calculate_frequencies(spectrum_analyzer->model);
-    spectrum_analyzer_worker_set_frequencies(
-        spectrum_analyzer->worker,
-        spectrum_analyzer->model->channel0_frequency,
-        spectrum_analyzer->model->spacing,
-        spectrum_analyzer->model->width);
-    spectrum_analyzer_worker_set_modulation(
+    // Configure first, then start: the very first sweep already uses the
+    // restored view instead of uninitialized parameters
+    spectrum_analyzer_apply_frequencies(spectrum_analyzer);
+    spectrum_analyzer->model->generation = spectrum_analyzer_worker_set_modulation(
         spectrum_analyzer->worker, spectrum_analyzer->model->modulation);
+    spectrum_analyzer_worker_start(spectrum_analyzer->worker);
 
     FURI_LOG_D("Spectrum", "Main Loop - Wait on queue");
-    furi_delay_ms(50);
 
-    while(furi_message_queue_get(spectrum_analyzer->event_queue, &input, FuriWaitForever) ==
-          FuriStatusOk) {
+    bool exit_loop = false;
+    while(!exit_loop) {
+        FuriStatus status = furi_message_queue_get(
+            spectrum_analyzer->event_queue, &input, furi_ms_to_ticks(INPUT_POLL_MS));
+
         furi_check(
             furi_mutex_acquire(spectrum_analyzer->model_mutex, FuriWaitForever) == FuriStatusOk);
 
-        FURI_LOG_D("Spectrum", "Main Loop - Input: %u", input.key);
-
         SpectrumAnalyzerModel* model = spectrum_analyzer->model;
+        bool redraw = false;
 
-        uint8_t vstep = VERTICAL_SHORT_STEP;
-        uint32_t hstep;
-
-        bool exit_loop = false;
-
-        switch(model->width) {
-        case NARROW:
-            hstep = NARROW_STEP;
-            break;
-        case ULTRANARROW:
-            hstep = ULTRANARROW_STEP;
-            break;
-        case ULTRAWIDE:
-            hstep = ULTRAWIDE_STEP;
-            break;
-        case PRECISE:
-            hstep = PRECISE_STEP;
-            break;
-        default:
-            hstep = WIDE_STEP;
-            break;
+        // Expire the overlay without ever sleeping while holding the model
+        // (the old 1 s delay inside the lock froze both drawing and sweeping)
+        if((model->mode_change || model->modulation_change) &&
+           (int32_t)(furi_get_tick() - model->overlay_until) >= 0) {
+            model->mode_change = false;
+            model->modulation_change = false;
+            redraw = true;
         }
 
-        switch(input.type) {
-        case InputTypeShort:
-            switch(input.key) {
-            case InputKeyUp:
-                model->vscroll = MAX(model->vscroll - vstep, MIN_VSCROLL);
-                FURI_LOG_D("Spectrum", "Vscroll: %u", model->vscroll);
+        if(status == FuriStatusOk) {
+            FURI_LOG_D("Spectrum", "Main Loop - Input: %u", input.key);
+
+            uint8_t vstep = VERTICAL_SHORT_STEP;
+            uint32_t hstep;
+
+            switch(model->width) {
+            case NARROW:
+                hstep = NARROW_STEP;
                 break;
-            case InputKeyDown:
-                model->vscroll = MIN(model->vscroll + vstep, MAX_VSCROLL);
-                FURI_LOG_D("Spectrum", "Vscroll: %u", model->vscroll);
+            case ULTRANARROW:
+                hstep = ULTRANARROW_STEP;
                 break;
-            case InputKeyRight:
-                model->center_freq += hstep;
-                FURI_LOG_D("Spectrum", "center_freq: %lu", model->center_freq);
-                spectrum_analyzer_calculate_frequencies(model);
-                spectrum_analyzer_worker_set_frequencies(
-                    spectrum_analyzer->worker,
-                    model->channel0_frequency,
-                    model->spacing,
-                    model->width);
+            case ULTRAWIDE:
+                hstep = ULTRAWIDE_STEP;
                 break;
-            case InputKeyLeft:
-                model->center_freq -= hstep;
-                spectrum_analyzer_calculate_frequencies(model);
-                spectrum_analyzer_worker_set_frequencies(
-                    spectrum_analyzer->worker,
-                    model->channel0_frequency,
-                    model->spacing,
-                    model->width);
-                FURI_LOG_D("Spectrum", "center_freq: %lu", model->center_freq);
+            case PRECISE:
+                hstep = PRECISE_STEP;
                 break;
-            case InputKeyOk: {
-                switch(model->width) {
-                case WIDE:
-                    model->width = NARROW;
+            default:
+                hstep = WIDE_STEP;
+                break;
+            }
+
+            redraw = true;
+
+            switch(input.type) {
+            case InputTypeShort:
+                switch(input.key) {
+                case InputKeyUp:
+                    model->vscroll = MAX(model->vscroll - vstep, MIN_VSCROLL);
                     break;
-                case NARROW:
-                    model->width = ULTRANARROW;
+                case InputKeyDown:
+                    model->vscroll = MIN(model->vscroll + vstep, MAX_VSCROLL);
                     break;
-                case ULTRANARROW:
-                    model->width = PRECISE;
+                case InputKeyRight:
+                    model->center_freq += hstep;
+                    spectrum_analyzer_apply_frequencies(spectrum_analyzer);
                     break;
-                case PRECISE:
-                    model->width = ULTRAWIDE;
+                case InputKeyLeft:
+                    model->center_freq -= hstep;
+                    spectrum_analyzer_apply_frequencies(spectrum_analyzer);
                     break;
-                case ULTRAWIDE:
-                    model->width = WIDE;
+                case InputKeyOk:
+                    switch(model->width) {
+                    case WIDE:
+                        model->width = NARROW;
+                        break;
+                    case NARROW:
+                        model->width = ULTRANARROW;
+                        break;
+                    case ULTRANARROW:
+                        model->width = PRECISE;
+                        break;
+                    case PRECISE:
+                        model->width = ULTRAWIDE;
+                        break;
+                    case ULTRAWIDE:
+                    default:
+                        model->width = WIDE;
+                        break;
+                    }
+
+                    model->mode_change = true;
+                    model->modulation_change = false;
+                    model->overlay_until = furi_get_tick() + furi_ms_to_ticks(OVERLAY_DURATION_MS);
+
+                    spectrum_analyzer_apply_frequencies(spectrum_analyzer);
+                    break;
+                case InputKeyBack:
+                    exit_loop = true;
                     break;
                 default:
-                    model->width = WIDE;
                     break;
                 }
-            }
-                model->mode_change = true;
-                view_port_update(spectrum_analyzer->view_port);
-
-                furi_delay_ms(1000);
-
-                model->mode_change = false;
-                spectrum_analyzer_calculate_frequencies(model);
-                spectrum_analyzer_worker_set_frequencies(
-                    spectrum_analyzer->worker,
-                    model->channel0_frequency,
-                    model->spacing,
-                    model->width);
-                FURI_LOG_D("Spectrum", "Width: %u", model->width);
                 break;
-            case InputKeyBack:
-                exit_loop = true;
+            case InputTypeLong:
+                switch(input.key) {
+                case InputKeyOk:
+                    switch(model->modulation) {
+                    case NARROW_MODULATION:
+                        model->modulation = DEFAULT_MODULATION;
+                        break;
+                    case DEFAULT_MODULATION:
+                    default:
+                        model->modulation = NARROW_MODULATION;
+                        break;
+                    }
+
+                    model->modulation_change = true;
+                    model->mode_change = false;
+                    model->overlay_until = furi_get_tick() + furi_ms_to_ticks(OVERLAY_DURATION_MS);
+
+                    // Trace measured with the previous RBW/AGC is no longer valid
+                    memset(model->channel_ss, RSSI_DEC_NO_DATA, sizeof(model->channel_ss));
+                    model->max_rssi = -200.0;
+                    model->max_rssi_dec = 0;
+
+                    model->generation = spectrum_analyzer_worker_set_modulation(
+                        spectrum_analyzer->worker, model->modulation);
+                    break;
+                default:
+                    break;
+                }
                 break;
             default:
                 break;
             }
-            break;
-        case InputTypeLong:
-            switch(input.key) {
-            case InputKeyOk:
-                FURI_LOG_D("Spectrum", "InputTypeLong");
-                switch(model->modulation) {
-                case NARROW_MODULATION:
-                    model->modulation = DEFAULT_MODULATION;
-                    break;
-                case DEFAULT_MODULATION:
-                default:
-                    model->modulation = NARROW_MODULATION;
-                    break;
-                }
-
-                model->modulation_change = true;
-                view_port_update(spectrum_analyzer->view_port);
-
-                furi_delay_ms(1000);
-
-                model->modulation_change = false;
-                spectrum_analyzer_worker_set_modulation(
-                    spectrum_analyzer->worker, spectrum_analyzer->model->modulation);
-                break;
-            default:
-                break;
-            }
-            break;
-        default:
-            break;
         }
 
         furi_mutex_release(spectrum_analyzer->model_mutex);
-        view_port_update(spectrum_analyzer->view_port);
-        if(exit_loop == true) break;
+        if(redraw) view_port_update(spectrum_analyzer->view_port);
     }
 
     spectrum_analyzer_worker_stop(spectrum_analyzer->worker);

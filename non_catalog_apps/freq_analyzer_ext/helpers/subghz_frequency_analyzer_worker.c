@@ -112,7 +112,9 @@ static int32_t subghz_frequency_analyzer_worker_thread(void* context) {
 
     furi_hal_spi_release(spi_bus);
 
-    furi_hal_subghz_set_path(FuriHalSubGhzPathIsolate);
+    if(!instance->ext_radio) {
+        furi_hal_subghz_set_path(FuriHalSubGhzPathIsolate);
+    }
 
     while(instance->worker_running) {
         furi_delay_ms(10);
@@ -279,7 +281,9 @@ static int32_t subghz_frequency_analyzer_worker_thread(void* context) {
     // otherwise retain; SRES reverts the internal radio's IOCFG2, so re-park
     // the RF switch - leaves the radio in the same state as after boot
     subghz_devices_reset(radio_device);
-    furi_hal_subghz_set_path(FuriHalSubGhzPathIsolate);
+    if(!instance->ext_radio) {
+        furi_hal_subghz_set_path(FuriHalSubGhzPathIsolate);
+    }
     subghz_devices_sleep(radio_device);
 
     return 0;
