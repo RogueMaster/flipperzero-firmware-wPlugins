@@ -1,3 +1,3 @@
 #pragma once
 
-#define APP_VERSION "0.1.14" // x-release-please-version
+#define APP_VERSION "0.1.15" // x-release-please-version

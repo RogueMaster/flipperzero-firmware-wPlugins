@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.15](https://github.com/Endika/flipper-trivia-zero/compare/v0.1.14...v0.1.15) (2026-12-04)
+
+
+### Bug Fixes
+
+* rebuild for firmware 1.5.1 (API 88.2) ([0b352fb](https://github.com/Endika/flipper-trivia-zero/commit/0b352fbe14dfc8e12ce7bbcfbc9ac3470b29d14b))
+
 ## [0.1.14](https://github.com/Endika/flipper-trivia-zero/compare/v0.1.13...v0.1.14) (2026-09-28)
 
 
