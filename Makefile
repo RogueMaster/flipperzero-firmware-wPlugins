@@ -53,6 +53,8 @@ linter:
 	  --suppress=missingIncludeSystem \
 	  --suppress=unusedFunction:main.c \
 	  $(LINT_FILES)
+	node tools/gen-levels-header.mjs
+	git diff --exit-code src/data/levels_data.h
 
 # --- build the .fap ---
 prepare:
