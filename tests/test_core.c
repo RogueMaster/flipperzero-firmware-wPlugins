@@ -4,6 +4,7 @@
 #include "../core/ss_burst.h"
 #include "../core/ss_compare.h"
 #include "../core/ss_dedupe.h"
+#include "../core/ss_format.h"
 #include "../core/ss_profiles.h"
 #include "../core/ss_pulse_ring.h"
 
@@ -289,7 +290,29 @@ static void test_sentence_truncates(void) {
     CHECK(strcmp(sentence, "Identic") == 0);
 }
 
+static void test_format_hex(void) {
+    char text[20];
+    ss_format_hex(0x123456, 28, text, sizeof(text));
+    CHECK(strcmp(text, "0123456") == 0);
+    ss_format_hex(0xB23CD4586A2C4804ULL, 64, text, sizeof(text));
+    CHECK(strcmp(text, "B23CD4586A2C4804") == 0);
+    ss_format_hex(1, 4, text, sizeof(text));
+    CHECK(strcmp(text, "1") == 0);
+    ss_format_hex(0xABCD, 16, text, 3);
+    CHECK(strcmp(text, "AB") == 0);
+}
+
+static void test_format_frequency(void) {
+    char text[16];
+    ss_format_frequency(433920000, text, sizeof(text));
+    CHECK(strcmp(text, "433.92 MHz") == 0);
+    ss_format_frequency(315000000, text, sizeof(text));
+    CHECK(strcmp(text, "315.00 MHz") == 0);
+}
+
 int main(void) {
+    test_format_hex();
+    test_format_frequency();
     test_compare_princeton();
     test_compare_keeloq();
     test_compare_mismatch();
