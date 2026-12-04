@@ -19,6 +19,8 @@ uint32_t calculate_crc32(uint32_t crc, const uint8_t *data, size_t size) {
 
 // Simple Insertion Sort to replace restricted qsort
 static void sort_records(FileRecord *records, size_t count) {
+    // Starting at 0 only re-inserts records[0] into itself (j = -1).
+    // mull-ignore-next: cxx_init_const
     for (size_t i = 1; i < count; i++) {
         FileRecord key = records[i];
         int j = (int)i - 1;
@@ -55,6 +57,8 @@ void process_duplicates(HashDatabase *db) {
     sort_records(db->records, db->count);
 
     size_t i = 0;
+    // At i == count the run is empty (j = count + 1) and neither reads nor adds anything.
+    // mull-ignore-next: cxx_lt_to_le
     while (i < db->count) {
         size_t j = i + 1;
         while (j < db->count && records_match(&db->records[j], &db->records[i])) {
@@ -104,6 +108,8 @@ bool is_sub_file(const char *name) {
 
 bool path_join(char *out, size_t cap, const char *dir, const char *name) {
     int written = snprintf(out, cap, "%s/%s", dir, name);
+    // The format always emits the '/', so written is never 0.
+    // mull-ignore-next: cxx_ge_to_gt
     return written >= 0 && (size_t)written < cap;
 }
 
@@ -193,6 +199,8 @@ void path_header_tail(const char *path, size_t max_chars, char *out, size_t cap)
 
     const char *ellipsis = "...";
     size_t ellipsis_len = strlen(ellipsis);
+    // At max_chars == ellipsis_len both branches give 0.
+    // mull-ignore-next: cxx_gt_to_ge
     size_t tail_len = max_chars > ellipsis_len ? max_chars - ellipsis_len : 0;
     snprintf(out, cap, "%s%s", ellipsis, path + (len - tail_len));
 }
