@@ -22,7 +22,7 @@ Using flipper's true random number generator, you are able to quickly and effect
 
 Since this app uses the Momentum flipper firmware text_input module, all keyboard characters are supported for both passwords and usernames. This means you won't have to worry about the app being unable to satisfy the constraints of certain websites or software.
 
-You can even randomly generate usernames ... if your into that kind of thing. For now this isn't a very useful feature as is just uses the same algorithm as the password generator. This will be improved in the future so that it follows more conventional username standards.
+You can even randomly generate usernames ... if your into that kind of thing. For now this isn't a very useful feature as it just uses the same algorithm as the password generator. This will be improved in the future so that it follows more conventional username standards.
 
 #### Planned Improvements
 
