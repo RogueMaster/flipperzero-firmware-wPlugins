@@ -117,11 +117,6 @@ bool fliplock_password_injection_on_event(
                 strdup(app->old_password_username_buffer);
             app->inject_buffer[1] = strdup(app->old_password_buffer);
 
-            free(app->old_password_username_buffer);
-            free(app->old_password_buffer);
-            app->old_password_username_buffer = NULL;
-            app->old_password_buffer = NULL;
-
             scene_manager_next_scene(
                 app->scene_manager, FlipLockScene_InjectionProgress);
             consumed = true;
@@ -151,6 +146,15 @@ bool fliplock_password_injection_on_event(
         break;
     default:
         break;
+    }
+
+    if(app->old_password_username_buffer) {
+        free(app->old_password_username_buffer);
+        app->old_password_username_buffer = NULL;
+    }
+    if(app->old_password_buffer) {
+        free(app->old_password_buffer);
+        app->old_password_buffer = NULL;
     }
 
     return consumed;

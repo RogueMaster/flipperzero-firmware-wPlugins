@@ -232,6 +232,31 @@ bool fliplock_password_edit_on_event(
             scene_manager_next_scene(
                 app->scene_manager, FlipLockScene_UnsavedChanges);
             consumed = true;
+        } else {
+            if(app->new_password_label_buffer) {
+                free(app->new_password_label_buffer);
+                app->new_password_label_buffer = NULL;
+            }
+            if(app->new_password_username_buffer) {
+                free(app->new_password_username_buffer);
+                app->new_password_username_buffer = NULL;
+            }
+            if(app->new_password_buffer) {
+                free(app->new_password_buffer);
+                app->new_password_buffer = NULL;
+            }
+            if(app->old_password_label_buffer) {
+                free(app->old_password_label_buffer);
+                app->old_password_label_buffer = NULL;
+            }
+            if(app->old_password_username_buffer) {
+                free(app->old_password_username_buffer);
+                app->old_password_username_buffer = NULL;
+            }
+            if(app->old_password_buffer) {
+                free(app->old_password_buffer);
+                app->old_password_buffer = NULL;
+            }
         }
         break;
     case SceneManagerEventTypeCustom:

@@ -38,6 +38,7 @@ void fliplock_new_folder_entry_on_enter(void* context) {
     FURI_LOG_D(FLIPLOCK_DEBUG_LOG_TAG, "Entered new folder entry scene");
     App* app = context;
     bool clear_text = true;
+    app->in_edit_mode = false;
     app->new_folder_label_buffer = malloc(FLIPLOCK_FOLDER_NAME_MAX_SIZE);
     text_input_reset(app->text_input);
     text_input_set_header_text(app->text_input, "Enter Folder Name");
