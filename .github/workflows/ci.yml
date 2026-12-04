@@ -26,3 +26,49 @@ jobs:
         uses: flipperdevices/flipperzero-ufbt-action@v0.1.4
         with:
           sdk-channel: release
+
+  mutation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      MULL_VERSION: '0.39.1'
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Mull
+        run: |
+          base="https://github.com/mull-project/mull/releases/download/$MULL_VERSION"
+          curl -fsSLO "$base/Mull-$MULL_VERSION-ubuntu-amd64-24.04.deb"
+          curl -fsSLO "$base/Mull-18-$MULL_VERSION-LLVM-18.1.3-ubuntu-amd64-24.04.deb"
+          sudo apt-get install -y -qq ./Mull-*.deb
+      - name: Build tests with the Mull plugin
+        run: make test-bins CC="clang-18 -O0 -g -grecord-command-line -fpass-plugin=/usr/lib/mull-ir-frontend-18"
+      - name: Run mutants
+        run: |
+          mkdir -p mull-out
+          for b in build/test_*; do
+            [ -x "$b" ] || continue
+            mull-runner-18 "$b" --include-not-covered --allow-surviving --no-cache --workers 4 \
+              --timeout 10000 --minimum-timeout 5000 \
+              --reporters Elements --report-dir mull-out --report-name "$(basename "$b")"
+          done
+      - name: No surviving mutants
+        # A source linked into several test binaries counts as killed if any of them kills it.
+        run: |
+          python3 - mull-out/*.json <<'PY'
+          import json, os, sys
+          rank = {"Killed": 3, "Timeout": 2, "Survived": 1, "NoCoverage": 0}
+          root = os.getcwd() + "/"
+          best = {}
+          for path in sys.argv[1:]:
+              for name, f in json.load(open(path))["files"].items():
+                  for m in f["mutants"]:
+                      start = m["location"]["start"]
+                      key = (name.removeprefix(root), start["line"], start["column"], m["mutatorName"], m.get("replacement"))
+                      if key not in best or rank.get(m["status"], 0) > rank.get(best[key], 0):
+                          best[key] = m["status"]
+          alive = sorted(k for k, s in best.items() if s in ("Survived", "NoCoverage"))
+          for file, line, col, mutator, replacement in alive:
+              print(f"::error file={file},line={line},col={col}::{mutator} survives ({replacement})")
+          print(f"{len(best)} mutants, {len(alive)} alive")
+          sys.exit(1 if alive else 0)
+          PY
