@@ -1,5 +1,3 @@
-*.o
 *.fap
-build/
-test_gurpil*
+/build/
 local.mk

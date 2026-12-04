@@ -13,7 +13,7 @@ jobs:
       - name: Run linter
         run: make linter
       - name: Check format
-        run: git ls-files '*.c' '*.h' | xargs clang-format --dry-run --Werror
+        run: make format-check
       - name: Run tests
         run: make test
       # The .fap is the only gate that compiles src/app, src/views, src/scenes,
