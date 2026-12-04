@@ -26,6 +26,10 @@ Static images are stored in [`assets/`](assets/) (`menu.png`, `hyperfocal.png`).
 - **CoC**: adjust with Left/Right in **0.001 mm** steps (three decimal places). The line shows **d/1500** (reference from current W and H) next to your CoC value.
 - Changing **W** or **H** recomputes CoC from **d/1500**; you can still edit CoC afterward.
 
+## Compatibility
+
+The `.fap` attached to each release is built for the official Flipper Zero firmware 1.5.1 (API 88.2). On other firmware versions or forks it may refuse to load; build it from source against your firmware instead.
+
 ## Development
 
 ```bash
