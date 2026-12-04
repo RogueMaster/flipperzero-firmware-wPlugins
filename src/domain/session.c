@@ -13,6 +13,12 @@ static void shuffle_indices(uint8_t *indices, uint8_t n,
   }
 }
 
+static void fill_identity(uint8_t *indices, uint8_t n) {
+  for (uint8_t i = 0; i < n; ++i) {
+    indices[i] = i;
+  }
+}
+
 bool session_begin(GameSession *session, const GameSetup *setup,
                    uint32_t (*rng)(void *), void *rng_ctx) {
   if (!session || !setup || !rng) {
@@ -26,24 +32,14 @@ bool session_begin(GameSession *session, const GameSetup *setup,
   memset(session, 0, sizeof(*session));
   session->setup = *setup;
 
-  uint8_t order[IMPOSTOR_MAX_PLAYERS];
-  for (uint8_t i = 0; i < setup->player_count; ++i) {
-    order[i] = i;
-    session->is_impostor[i] = 0;
-  }
-  shuffle_indices(order, setup->player_count, rng, rng_ctx);
-
-  for (uint8_t k = 0; k < setup->impostor_count; ++k) {
-    session->is_impostor[order[k]] = 1;
-  }
-
-  for (uint8_t i = 0; i < setup->player_count; ++i) {
-    session->reveal_order[i] = i;
-  }
+  fill_identity(session->reveal_order, setup->player_count);
   shuffle_indices(session->reveal_order, setup->player_count, rng, rng_ctx);
+  for (uint8_t k = 0; k < setup->impostor_count; ++k) {
+    session->is_impostor[session->reveal_order[k]] = 1;
+  }
 
-  session->reveal_player_idx = 0;
-  session->starter_picked = 0;
+  fill_identity(session->reveal_order, setup->player_count);
+  shuffle_indices(session->reveal_order, setup->player_count, rng, rng_ctx);
   return true;
 }
 
