@@ -1,0 +1,30 @@
+name: Release Please
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: Endika/.github/.github/workflows/release-please.yml@v1
+    secrets: inherit
+
+  fap:
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
+    permissions:
+      contents: write
+    uses: Endika/.github/.github/workflows/flipper-fap-release.yml@v1
+    with:
+      tag_name: ${{ needs.release-please.outputs.tag_name }}
