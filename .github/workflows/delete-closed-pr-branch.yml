@@ -1,0 +1,14 @@
+name: Delete closed PR branch
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  contents: read
+
+jobs:
+  delete:
+    permissions:
+      contents: write
+    uses: Endika/.github/.github/workflows/delete-closed-pr-branch.yml@v1
