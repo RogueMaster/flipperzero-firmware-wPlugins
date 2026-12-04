@@ -51,6 +51,10 @@ After everyone has seen their role, the app picks who speaks first at random.
 - **Play flow**: READY → pass device → **hold OK** to reveal role → **short OK** to continue → when everyone has seen roles, **START** with random first speaker.
 - **Word bank**: bilingual pairs in flash; one word index per game session.
 
+## Compatibility
+
+The `.fap` attached to each release is built for the official Flipper Zero firmware 1.5.1 (API 88.2). On other firmware versions or forks it may refuse to load; build it from source against your firmware instead.
+
 ## Install on Flipper Zero
 
 1. Build or download the `.fap` for this app.
