@@ -45,9 +45,6 @@ static QuarantineOutcome quarantine_file(const StockStoragePort *port,
 
   backup_path_for_slot(main_path, slot, out.kept_path, sizeof(out.kept_path));
   out.ok = port->rename(port->ctx, source_path, out.kept_path);
-  if (!out.ok) {
-    out.kept_path[0] = '\0';
-  }
   return out;
 }
 
@@ -115,11 +112,11 @@ reconcile_main_with_tmp(const StockStoragePort *port, const char *main_path,
   const uint8_t *main_bytes = (const uint8_t *)main_items;
   const size_t main_len = main_count * sizeof(StockItem);
   const bool tmp_aligned = (tmp_raw_len % sizeof(StockItem)) == 0;
-  const bool main_is_prefix =
-      tmp_raw_len >= main_len &&
+  const bool tmp_extends_main =
+      tmp_aligned && tmp_raw_len > main_len &&
       (main_len == 0 || memcmp(main_bytes, tmp_raw, main_len) == 0);
 
-  if (tmp_aligned && main_is_prefix && tmp_raw_len > main_len) {
+  if (tmp_extends_main) {
     if (port->rename(port->ctx, tmp_path, main_path)) {
       free(main_items);
       *out_items = (StockItem *)tmp_raw;
@@ -365,7 +362,6 @@ StockWriteResult stock_recovery_upsert(const StockStoragePort *port,
   const StockLoadResult load =
       stock_recovery_load(port, main_path, &items, &count);
   if (load.save_blocked) {
-    free(items);
     result.outcome = blocked_outcome(&load);
     return result;
   }
@@ -410,7 +406,6 @@ StockWriteResult stock_recovery_delete_at(const StockStoragePort *port,
   const StockLoadResult load =
       stock_recovery_load(port, main_path, &items, &count);
   if (load.save_blocked) {
-    free(items);
     result.outcome = blocked_outcome(&load);
     return result;
   }
