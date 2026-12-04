@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.5](https://github.com/Endika/flipper-habit-flow/compare/v0.1.4...v0.1.5) (2026-12-04)
+
+
+### Bug Fixes
+
+* rebuild for firmware 1.5.1 (API 88.2) ([d178e72](https://github.com/Endika/flipper-habit-flow/commit/d178e72f61d0bc3b36567fcb8e19ff1cf31a02f9))
+
 ## [0.1.4](https://github.com/Endika/flipper-habit-flow/compare/v0.1.3...v0.1.4) (2026-09-25)
 
 
