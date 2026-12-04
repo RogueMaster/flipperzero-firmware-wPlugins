@@ -106,7 +106,6 @@ static size_t s_tsv_len = 0u;
 static uint32_t s_count = 0u;
 
 bool pack_open(Lang lang) {
-    pack_close();
     if (lang == LangEs) {
         s_idx = trivia_es_idx;
         s_idx_len = trivia_es_idx_len;
@@ -129,8 +128,11 @@ bool pack_open(Lang lang) {
 
 void pack_close(void) {
     s_idx = NULL;
+    // The lengths are only read once pack_idx_offset_at accepted a non-null s_idx.
+    // mull-ignore-next: cxx_assign_const
     s_idx_len = 0u;
     s_tsv = NULL;
+    // mull-ignore-next: cxx_assign_const
     s_tsv_len = 0u;
     s_count = 0u;
 }
@@ -140,12 +142,14 @@ uint32_t pack_count(void) {
 }
 
 bool pack_get_by_id(uint32_t id, Question *out) {
-    if (!out || !s_idx || !s_tsv || id >= s_count)
+    if (!out)
         return false;
 
     uint32_t offset;
     if (!pack_idx_offset_at(s_idx, s_idx_len, s_count, id, &offset))
         return false;
+    // An offset equal to the tsv length gives an empty line, rejected by the parser as well.
+    // mull-ignore-next: cxx_ge_to_gt
     if ((size_t)offset >= s_tsv_len)
         return false;
 

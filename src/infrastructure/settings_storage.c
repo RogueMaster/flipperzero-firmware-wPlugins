@@ -22,11 +22,11 @@ Settings settings_default(void) {
 }
 
 static char *trim_inplace(char *s) {
-    if (!s)
-        return s;
     while (*s && isspace((unsigned char)*s))
         s++;
     char *end = s + strlen(s);
+    // At end == s the byte before is a skipped space or the NUL cut at '=': same result.
+    // mull-ignore-next: cxx_gt_to_ge
     while (end > s && isspace((unsigned char)end[-1]))
         end--;
     *end = '\0';

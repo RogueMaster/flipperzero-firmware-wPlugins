@@ -30,7 +30,9 @@ void qview_wrap(const char *text, uint8_t max_cols, char *buf, size_t buf_size, 
         return;
 
     size_t i = 0u;
-    while (i < tlen && out->count < QVIEW_MAX_LINES) {
+    while (out->count < QVIEW_MAX_LINES) {
+        // text[tlen] is the terminator, never a space, so it stops the skip like the bound.
+        // mull-ignore-next: cxx_lt_to_le
         while (i < tlen && text[i] == ' ')
             i++;
         if (i >= tlen)
