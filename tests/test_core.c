@@ -5,9 +5,11 @@
 #include "../core/ss_capture.h"
 #include "../core/ss_compare.h"
 #include "../core/ss_dedupe.h"
+#include "../core/ss_demo_remote.h"
 #include "../core/ss_format.h"
 #include "../core/ss_profiles.h"
 #include "../core/ss_pulse_ring.h"
+#include "../core/ss_receiver.h"
 
 static int checks_run = 0;
 static int checks_failed = 0;
@@ -404,6 +406,129 @@ static void test_format_frequency(void) {
     CHECK(strcmp(text, "315.00 MHz") == 0);
 }
 
+static SsCode make_code(const char* protocol, SsKind kind, uint8_t bits, uint64_t key) {
+    const SsCapture capture = make_capture(protocol, kind, bits, key);
+    return ss_code_from_capture(&capture);
+}
+
+static SsCode princeton_code(uint64_t key) {
+    return make_code("Princeton", SsKindFixed, 24, key);
+}
+
+static SsCode keeloq_code(uint64_t button, uint64_t serial, uint64_t hop) {
+    return make_code("KeeLoq", SsKindRolling, 64, keeloq_key(button, serial, hop));
+}
+
+static void test_receiver_fixed_code(void) {
+    SsReceiver receiver;
+    ss_receiver_reset(&receiver);
+    const SsCode button_a = princeton_code(0xA5C3F1);
+    const SsCode button_b = princeton_code(0xA5C3F2);
+    const SsCode stranger = princeton_code(0x123451);
+    CHECK(ss_receiver_hear(&receiver, &button_a) == SsVerdictPaired);
+    CHECK(ss_receiver_hear(&receiver, &button_a) == SsVerdictOpened);
+    CHECK(ss_receiver_replay(&receiver) == SsVerdictOpened);
+    CHECK(ss_receiver_hear(&receiver, &button_b) == SsVerdictOtherButton);
+    CHECK(ss_receiver_hear(&receiver, &stranger) == SsVerdictStranger);
+    CHECK(ss_receiver_replay(&receiver) == SsVerdictOpened);
+}
+
+static void test_receiver_rolling_code(void) {
+    SsReceiver receiver;
+    ss_receiver_reset(&receiver);
+    const SsCode first = keeloq_code(2, 0x0123456, 0x1A2B3C4D);
+    const SsCode second = keeloq_code(2, 0x0123456, 0x9E8F7061);
+    const SsCode other_button = keeloq_code(1, 0x0123456, 0x55555555);
+    const SsCode stranger = keeloq_code(2, 0x0123457, 0x66666666);
+    CHECK(ss_receiver_hear(&receiver, &first) == SsVerdictPaired);
+    CHECK(ss_receiver_replay(&receiver) == SsVerdictUsedCode);
+    CHECK(ss_receiver_hear(&receiver, &second) == SsVerdictOpened);
+    CHECK(ss_receiver_replay(&receiver) == SsVerdictUsedCode);
+    CHECK(ss_receiver_hear(&receiver, &first) == SsVerdictUsedCode);
+    CHECK(ss_receiver_hear(&receiver, &other_button) == SsVerdictOtherButton);
+    CHECK(ss_receiver_hear(&receiver, &stranger) == SsVerdictStranger);
+}
+
+static void test_receiver_keeps_refusing_after_many_presses(void) {
+    SsReceiver receiver;
+    ss_receiver_reset(&receiver);
+    for(uint32_t press = 0; press < 3 * SS_USED_CODES_MAX; press++) {
+        const SsCode code = ss_demo_remote_press(SsDemoGate, press);
+        CHECK(ss_receiver_hear(&receiver, &code) == (press ? SsVerdictOpened : SsVerdictPaired));
+        CHECK(ss_receiver_replay(&receiver) == SsVerdictUsedCode);
+    }
+}
+
+static void test_receiver_generic_protocols(void) {
+    SsReceiver receiver;
+    ss_receiver_reset(&receiver);
+    const SsCode came = make_code("CAME", SsKindFixed, 12, 0x5A5);
+    const SsCode other = make_code("CAME", SsKindFixed, 12, 0x5A6);
+    CHECK(ss_receiver_hear(&receiver, &came) == SsVerdictPaired);
+    CHECK(ss_receiver_hear(&receiver, &came) == SsVerdictOpened);
+    CHECK(ss_receiver_hear(&receiver, &other) == SsVerdictStranger);
+    /* Same bits, other protocol. */
+    const SsCode nice = make_code("Nice FLO", SsKindFixed, 12, 0x5A5);
+    CHECK(ss_receiver_hear(&receiver, &nice) == SsVerdictStranger);
+}
+
+static void test_receiver_refuses_what_it_cannot_tell_apart(void) {
+    SsReceiver receiver;
+    ss_receiver_reset(&receiver);
+    /* Without a lesson nobody knows which rolling bits name the remote. */
+    const SsCode rolling = make_code("SomethingNew", SsKindRolling, 64, 0x123);
+    const SsCode unknown = make_code("SomethingNew", SsKindUnknown, 40, 0x123);
+    const SsCode undecoded = make_code(SS_PROTOCOL_UNRECOGNIZED, SsKindUnknown, 0, 0);
+    const SsCode partial = make_code("LongFixed", SsKindFixed, 72, 0x123);
+    CHECK(ss_receiver_hear(&receiver, &rolling) == SsVerdictCannotPair);
+    CHECK(ss_receiver_hear(&receiver, &unknown) == SsVerdictCannotPair);
+    CHECK(ss_receiver_hear(&receiver, &undecoded) == SsVerdictCannotPair);
+    CHECK(ss_receiver_hear(&receiver, &partial) == SsVerdictCannotPair);
+    CHECK(!receiver.is_paired);
+    CHECK(ss_receiver_replay(&receiver) == SsVerdictWaiting);
+}
+
+static void test_receiver_unpair(void) {
+    SsReceiver receiver;
+    ss_receiver_reset(&receiver);
+    const SsCode code = keeloq_code(2, 0x0123456, 0x1A2B3C4D);
+    ss_receiver_hear(&receiver, &code);
+    ss_receiver_reset(&receiver);
+    CHECK(ss_receiver_hear(&receiver, &code) == SsVerdictPaired);
+}
+
+static void test_demo_remotes(void) {
+    const SsCode light_1 = ss_demo_remote_press(SsDemoLight, 0);
+    const SsCode light_2 = ss_demo_remote_press(SsDemoLight, 1);
+    CHECK(light_1.key == light_2.key && light_1.kind == SsKindFixed);
+    const SsCode gate_1 = ss_demo_remote_press(SsDemoGate, 0);
+    const SsCode gate_2 = ss_demo_remote_press(SsDemoGate, 1);
+    CHECK(gate_1.key != gate_2.key && gate_1.kind == SsKindRolling);
+    CHECK(
+        ss_group_value(keeloq(), gate_1.key, 64, 1) ==
+        ss_group_value(keeloq(), gate_2.key, 64, 1));
+}
+
+#define RECEIVER_MAX_LINES 3
+#define RECEIVER_MAX_CHARS 17
+
+static void test_receiver_messages_fit(void) {
+    const SsKind kinds[] = {SsKindUnknown, SsKindFixed, SsKindRolling};
+    for(int verdict = SsVerdictWaiting; verdict <= SsVerdictStranger; verdict++) {
+        for(int i = 0; i < 6; i++) {
+            const SsReceiverMessage message = ss_receiver_message(verdict, kinds[i / 2], i % 2);
+            CHECK(strlen(message.title) > 0 && strlen(message.title) <= 13);
+            int lines = 1, chars = 0;
+            for(const char* c = message.text; *c; c++) {
+                chars = (*c == '\n') ? 0 : chars + 1;
+                if(*c == '\n') lines++;
+                CHECK(chars <= RECEIVER_MAX_CHARS);
+            }
+            CHECK(lines <= RECEIVER_MAX_LINES);
+        }
+    }
+}
+
 int main(void) {
     test_format_hex();
     test_format_frequency();
@@ -439,6 +564,14 @@ int main(void) {
     test_compare_wide_keys();
     test_compare_partial_keys();
     test_data_start_keeloq_frames();
+    test_receiver_fixed_code();
+    test_receiver_rolling_code();
+    test_receiver_keeps_refusing_after_many_presses();
+    test_receiver_generic_protocols();
+    test_receiver_refuses_what_it_cannot_tell_apart();
+    test_receiver_unpair();
+    test_demo_remotes();
+    test_receiver_messages_fit();
     printf("%d checks, %d failed\n", checks_run, checks_failed);
     return checks_failed ? 1 : 0;
 }
