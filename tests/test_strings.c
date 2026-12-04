@@ -10,6 +10,8 @@ int main(void) {
   impostor_locale_set(ImpostorLocaleEs);
   assert(strcmp(impostor_str(ImpostorStrMenuSettings), "Ajustes") == 0);
 
+  assert(strcmp(impostor_str(ImpostorStrCount), "") == 0);
+
   impostor_locale_set((ImpostorLocale)99);
   assert(impostor_locale_get() == ImpostorLocaleEn);
 
