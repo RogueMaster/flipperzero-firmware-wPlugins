@@ -208,6 +208,20 @@ static void test_update_larger_increases_record(void) {
     assert(result == 2147483647);
 }
 
+static void test_serialize_writes_the_exact_record_layout(void) {
+    uint8_t buf[RECORD_BYTES];
+    memset(buf, 0xFF, sizeof(buf));
+    assert(record_serialize(0x01020304, buf, sizeof(buf)) == RECORD_BYTES);
+
+    static const uint8_t expected[RECORD_BYTES] = {0x42, 0x01, 0x00, 0x00, 0x04, 0x03, 0x02, 0x01};
+    assert(memcmp(buf, expected, sizeof(buf)) == 0);
+}
+
+// A stored record with a negative distance still parses; a zero distance must beat it.
+static void test_update_zero_distance_replaces_a_negative_stored_best(void) {
+    assert(record_update(-5, 0) == 0);
+}
+
 int main(void) {
     test_round_trip_zero();
     printf("test_round_trip_zero: PASS\n");
@@ -274,6 +288,12 @@ int main(void) {
 
     test_update_larger_increases_record();
     printf("test_update_larger_increases_record: PASS\n");
+
+    test_serialize_writes_the_exact_record_layout();
+    printf("test_serialize_writes_the_exact_record_layout: PASS\n");
+
+    test_update_zero_distance_replaces_a_negative_stored_best();
+    printf("test_update_zero_distance_replaces_a_negative_stored_best: PASS\n");
 
     return 0;
 }

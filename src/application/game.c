@@ -63,11 +63,15 @@ int16_t game_vehicle_y(const GameState *game) {
 
 uint16_t game_speed_permille(const GameState *game) {
     int32_t speed_fp = game->sim.speed_fp;
+    // At speed_fp == 0 the formula below also yields 0.
+    // mull-ignore-next: cxx_le_to_lt
     if (speed_fp <= 0) {
         return 0;
     }
 
     int64_t permille = ((int64_t)speed_fp * GAME_SPEED_PERMILLE_SCALE) / SIM_MAX_SPEED_FP;
+    // At permille == SCALE the clamp assigns the same value.
+    // mull-ignore-next: cxx_gt_to_ge
     if (permille > GAME_SPEED_PERMILLE_SCALE) {
         // Defensive clamp: speed_fp should never exceed SIM_MAX_SPEED_FP (sim_step's easing
         // never overshoots its target, and the target itself is capped by shape_speed_factor's

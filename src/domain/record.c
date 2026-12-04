@@ -57,5 +57,7 @@ int32_t record_update(int32_t prev_best, int32_t distance) {
     if (distance < 0) {
         distance = prev_best;
     }
+    // Equal operands return the same value from either side.
+    // mull-ignore-next: cxx_gt_to_ge
     return distance > prev_best ? distance : prev_best;
 }

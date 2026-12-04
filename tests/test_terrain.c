@@ -7,128 +7,100 @@
 #define SEED_A 12345u
 #define SEED_B 999u
 
-#define LONG_SPAN_END 20000
-#define OPENING_SPAN_END 500
-#define FAR_SPAN_START 15000
-#define FAR_SPAN_END 20000
-// Prime-ish stride so sampled x values land at varied offsets within their zones, instead of
-// always hitting the same phase.
-#define SAMPLE_STEP 7
-#define RNG_SAMPLE_COUNT 100
+#define GOLDEN_END_A 2332
+#define GOLDEN_END_B 1047
 
-static void test_terrain_at_is_deterministic(void) {
-    for (int32_t x = 0; x < LONG_SPAN_END; x += SAMPLE_STEP) {
-        TerrainSample first = terrain_at(SEED_A, x);
-        TerrainSample second = terrain_at(SEED_A, x);
-        assert(first.kind == second.kind);
-        assert(first.height == second.height);
+typedef struct {
+    int32_t start;
+    TerrainKind kind;
+    int16_t first_height;
+    int16_t last_height;
+} TerrainRun;
+
+// Golden runs of consecutive same-kind positions, captured from the generator: terrain must
+// stay numerically identical for every seed, so a change here is a change to every saved race.
+static const TerrainRun RUNS_SEED_A[] = {
+    {0, TerrainFlat, 20, 20},        {128, TerrainRocky, 13, 13},
+    {176, TerrainFlat, 20, 20},      {214, TerrainUphill, 20, 35},
+    {265, TerrainRocky, 24, 22},     {289, TerrainObstacle, 24, 24},
+    {342, TerrainUphill, 20, 35},    {367, TerrainFlat, 20, 20},
+    {512, TerrainUphill, 20, 35},    {543, TerrainRocky, 21, 28},
+    {578, TerrainFlat, 20, 20},      {598, TerrainRocky, 12, 22},
+    {692, TerrainFlat, 20, 20},      {735, TerrainUphill, 20, 35},
+    {795, TerrainFlat, 20, 20},      {826, TerrainRocky, 15, 15},
+    {860, TerrainObstacle, 24, 24},  {899, TerrainFlat, 20, 20},
+    {940, TerrainUphill, 20, 35},    {979, TerrainFlat, 20, 20},
+    {1060, TerrainRocky, 20, 24},    {1114, TerrainFlat, 20, 20},
+    {1224, TerrainObstacle, 24, 24}, {1275, TerrainFlat, 20, 20},
+    {1298, TerrainObstacle, 24, 24}, {1324, TerrainFlat, 20, 20},
+    {1364, TerrainObstacle, 24, 24}, {1423, TerrainRocky, 27, 16},
+    {1477, TerrainUphill, 20, 35},   {1526, TerrainRocky, 24, 26},
+    {1620, TerrainUphill, 20, 35},   {1664, TerrainRocky, 28, 24},
+    {1746, TerrainUphill, 20, 35},   {1789, TerrainObstacle, 24, 24},
+    {1822, TerrainRocky, 26, 15},    {1877, TerrainUphill, 20, 35},
+    {1931, TerrainRocky, 25, 12},    {1987, TerrainObstacle, 24, 24},
+    {2022, TerrainRocky, 28, 19},    {2101, TerrainObstacle, 24, 24},
+    {2145, TerrainRocky, 26, 15},    {2196, TerrainUphill, 20, 35},
+    {2280, TerrainObstacle, 24, 24},
+};
+static const TerrainRun RUNS_SEED_B[] = {
+    {0, TerrainFlat, 20, 20},       {34, TerrainRocky, 21, 28},     {84, TerrainFlat, 20, 20},
+    {130, TerrainRocky, 18, 20},    {190, TerrainFlat, 20, 20},     {261, TerrainRocky, 28, 14},
+    {320, TerrainObstacle, 24, 24}, {355, TerrainFlat, 20, 20},     {378, TerrainRocky, 27, 16},
+    {408, TerrainFlat, 20, 20},     {441, TerrainRocky, 26, 12},    {498, TerrainUphill, 20, 35},
+    {527, TerrainFlat, 20, 20},     {740, TerrainObstacle, 24, 24}, {779, TerrainFlat, 20, 20},
+    {804, TerrainRocky, 12, 23},    {881, TerrainObstacle, 24, 24}, {964, TerrainRocky, 25, 21},
+};
+
+static void assert_runs_match(uint32_t seed, const TerrainRun *runs, int count, int32_t end) {
+    for (int i = 0; i < count; i++) {
+        int32_t last = (i + 1 < count ? runs[i + 1].start : end) - 1;
+        TerrainSample first = terrain_at(seed, runs[i].start);
+        TerrainSample tail = terrain_at(seed, last);
+        assert(first.kind == runs[i].kind);
+        assert(first.height == runs[i].first_height);
+        assert(tail.kind == runs[i].kind);
+        assert(tail.height == runs[i].last_height);
     }
 }
 
-static void test_different_seeds_diverge(void) {
-    int diverged = 0;
-    for (int32_t x = 0; x < LONG_SPAN_END; x += SAMPLE_STEP) {
-        TerrainSample a = terrain_at(SEED_A, x);
-        TerrainSample b = terrain_at(SEED_B, x);
-        if (a.kind != b.kind || a.height != b.height) {
-            diverged = 1;
-            break;
-        }
-    }
-    assert(diverged);
+static void test_terrain_matches_golden_runs(void) {
+    assert_runs_match(SEED_A, RUNS_SEED_A, (int)(sizeof RUNS_SEED_A / sizeof RUNS_SEED_A[0]),
+                      GOLDEN_END_A);
+    assert_runs_match(SEED_B, RUNS_SEED_B, (int)(sizeof RUNS_SEED_B / sizeof RUNS_SEED_B[0]),
+                      GOLDEN_END_B);
 }
 
-static void test_all_kinds_appear_over_long_span(void) {
-    int seen[TerrainKindCount] = {0};
-    for (int32_t x = 0; x < LONG_SPAN_END; x += SAMPLE_STEP) {
-        seen[terrain_at(SEED_A, x).kind] = 1;
-    }
-    for (int kind = 0; kind < TerrainKindCount; kind++) {
-        assert(seen[kind]);
-    }
-}
-
-static void test_heights_stay_within_bounds(void) {
-    for (int32_t x = 0; x < LONG_SPAN_END; x += SAMPLE_STEP) {
-        int16_t height = terrain_at(SEED_A, x).height;
-        assert(height >= TERRAIN_HEIGHT_MIN);
-        assert(height <= TERRAIN_HEIGHT_MAX);
-    }
-}
-
-static int is_hard_kind(TerrainKind kind) {
-    return kind == TerrainUphill || kind == TerrainObstacle;
-}
-
-// Fraction of sampled positions in [start, end) that fall on a "hard" zone (uphill/obstacle).
-static double hard_fraction(uint32_t seed, int32_t start, int32_t end) {
-    int hard = 0;
-    int total = 0;
-    for (int32_t x = start; x < end; x += SAMPLE_STEP) {
-        total++;
-        if (is_hard_kind(terrain_at(seed, x).kind)) {
-            hard++;
-        }
-    }
-    return (double)hard / (double)total;
-}
-
-static void test_difficulty_ramps_with_distance(void) {
-    double opening = hard_fraction(SEED_A, 0, OPENING_SPAN_END);
-    double far = hard_fraction(SEED_A, FAR_SPAN_START, FAR_SPAN_END);
-    assert(far > opening);
-}
-
-static void test_opening_is_flat(void) {
-    assert(terrain_at(SEED_A, 0).kind == TerrainFlat);
-    // Independent of seed: the opening zones are forced flat regardless of the PRNG draw.
-    assert(terrain_at(SEED_B, 0).kind == TerrainFlat);
-}
-
-static void test_rng_same_seed_same_sequence(void) {
-    uint32_t state_a = gurpil_rng_seed(SEED_A);
-    uint32_t state_b = gurpil_rng_seed(SEED_A);
-    for (int i = 0; i < RNG_SAMPLE_COUNT; i++) {
-        assert(gurpil_rng_next(&state_a) == gurpil_rng_next(&state_b));
-    }
-}
-
-static void test_rng_is_not_stuck(void) {
+static void test_rng_golden_sequence(void) {
     uint32_t state = gurpil_rng_seed(SEED_A);
-    uint32_t first = gurpil_rng_next(&state);
-    int saw_different = 0;
-    for (int i = 0; i < RNG_SAMPLE_COUNT; i++) {
-        if (gurpil_rng_next(&state) != first) {
-            saw_different = 1;
-        }
-    }
-    assert(saw_different);
+    assert(gurpil_rng_next(&state) == 3336926330u);
+    assert(gurpil_rng_next(&state) == 1697253807u);
+    assert(gurpil_rng_next(&state) == 2816511904u);
+}
+
+static void test_zero_seed_is_nudged_to_a_valid_state(void) {
+    assert(gurpil_rng_seed(0) == 1u);
+    uint32_t state = gurpil_rng_seed(0);
+    assert(gurpil_rng_next(&state) == 270369u);
+}
+
+// Seed 5's zone around x = 365 draws exactly the flat weight: the draw must fall to rocky.
+static void test_draw_equal_to_flat_weight_picks_rocky(void) {
+    assert(terrain_at(5u, 365).kind == TerrainRocky);
 }
 
 int main(void) {
-    test_terrain_at_is_deterministic();
-    printf("test_terrain_at_is_deterministic: PASS\n");
+    test_terrain_matches_golden_runs();
+    printf("test_terrain_matches_golden_runs: PASS\n");
 
-    test_different_seeds_diverge();
-    printf("test_different_seeds_diverge: PASS\n");
+    test_rng_golden_sequence();
+    printf("test_rng_golden_sequence: PASS\n");
 
-    test_all_kinds_appear_over_long_span();
-    printf("test_all_kinds_appear_over_long_span: PASS\n");
+    test_zero_seed_is_nudged_to_a_valid_state();
+    printf("test_zero_seed_is_nudged_to_a_valid_state: PASS\n");
 
-    test_heights_stay_within_bounds();
-    printf("test_heights_stay_within_bounds: PASS\n");
-
-    test_difficulty_ramps_with_distance();
-    printf("test_difficulty_ramps_with_distance: PASS\n");
-
-    test_opening_is_flat();
-    printf("test_opening_is_flat: PASS\n");
-
-    test_rng_same_seed_same_sequence();
-    printf("test_rng_same_seed_same_sequence: PASS\n");
-
-    test_rng_is_not_stuck();
-    printf("test_rng_is_not_stuck: PASS\n");
+    test_draw_equal_to_flat_weight_picks_rocky();
+    printf("test_draw_equal_to_flat_weight_picks_rocky: PASS\n");
 
     return 0;
 }

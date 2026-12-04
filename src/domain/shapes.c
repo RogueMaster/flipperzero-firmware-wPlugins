@@ -27,8 +27,12 @@ uint16_t shape_speed_factor(ShapeId shape, TerrainKind kind) {
 ShapeId shape_best_for(TerrainKind kind) {
     ShapeId best = ShapeCircle;
     uint16_t best_factor = TABLE[ShapeCircle][kind];
+    // Starting at circle only re-compares it with itself, and an equal factor never replaces best.
+    // mull-ignore-next: cxx_init_const
     for (ShapeId shape = ShapeCircle + 1; shape < ShapeCount; shape++) {
         uint16_t factor = TABLE[shape][kind];
+        // TABLE has a unique best per kind (see the strict-best test), so a tie never occurs.
+        // mull-ignore-next: cxx_gt_to_ge
         if (factor > best_factor) {
             best_factor = factor;
             best = shape;

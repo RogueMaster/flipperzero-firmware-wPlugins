@@ -31,8 +31,12 @@ static int32_t ease_toward(int32_t current, int32_t target, int32_t divisor) {
     if (diff == 0) {
         return current;
     }
+    // diff is never 0 here (returned above), so > and >= pick the same branch.
+    // mull-ignore-next: cxx_gt_to_ge
     int32_t magnitude = diff > 0 ? diff : -diff;
     int32_t step_magnitude = (magnitude + divisor - 1) / divisor;
+    // diff is never 0 here (returned above), so > and >= pick the same branch.
+    // mull-ignore-next: cxx_gt_to_ge
     return current + (diff > 0 ? step_magnitude : -step_magnitude);
 }
 

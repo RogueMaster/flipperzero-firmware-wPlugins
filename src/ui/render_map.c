@@ -7,9 +7,18 @@ int32_t screen_column_to_world_x(int32_t distance, int column) {
 }
 
 uint8_t terrain_height_to_screen_y(int16_t height) {
+    // Clamping height == MIN to MIN changes nothing.
+    // mull-ignore-next: cxx_lt_to_le
     if (height < TERRAIN_HEIGHT_MIN) {
+        // The band spans fewer pixels than height units, so MIN + 1 maps to the same row as MIN.
+        // mull-ignore-next: cxx_assign_const
         height = TERRAIN_HEIGHT_MIN;
-    } else if (height > TERRAIN_HEIGHT_MAX) {
+    }
+    // Clamping height == MAX to MAX changes nothing.
+    // mull-ignore-next: cxx_gt_to_ge
+    if (height > TERRAIN_HEIGHT_MAX) {
+        // The band spans fewer pixels than height units, so MAX + 1 maps to the same row as MAX.
+        // mull-ignore-next: cxx_assign_const
         height = TERRAIN_HEIGHT_MAX;
     }
     // Scale the whole [0, TERRAIN_HEIGHT_MAX] band into [PLAYFIELD_TOP_Y, BASELINE] so the
