@@ -3,6 +3,7 @@ App(
     name="Signal School",
     apptype=FlipperAppType.EXTERNAL,
     entry_point="signal_school_app",
+    sources=["*.c*", "!tests", "!tools"],
     stack_size=4 * 1024,
     fap_category="Sub-GHz",
     fap_icon="icon.png",
