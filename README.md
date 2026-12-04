@@ -23,6 +23,10 @@ Pushed your luck too far? New run with **Start**.
 
 ![Game over](assets/game_over.png)
 
+## Compatibility
+
+The `.fap` attached to each release is built for the official Flipper Zero firmware 1.5.1 (API 88.2). On other firmware versions or forks it may refuse to load; build it from source against your firmware instead.
+
 ## Requirements
 
 - **On device:** build with [flipperzero-firmware](https://github.com/flipperdevices/flipperzero-firmware) (`./fbt`) or UFBT using this app’s sources.
