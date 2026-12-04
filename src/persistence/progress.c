@@ -17,6 +17,8 @@ void tutu_progress_mark_completed(TutuProgress *p, uint16_t n) {
 uint16_t tutu_progress_complete_and_unlock(TutuProgress *p, uint16_t n, uint16_t count) {
     tutu_progress_mark_completed(p, n);
     uint16_t next = (n + 1 < count) ? (uint16_t)(n + 1) : (uint16_t)(count - 1);
+    // Assigning an equal value changes nothing.
+    // mull-ignore-next: cxx_gt_to_ge
     if (next > p->highest_unlocked)
         p->highest_unlocked = next;
     return p->highest_unlocked;
