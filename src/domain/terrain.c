@@ -37,6 +37,12 @@ enum {
     OBSTACLE_BUMP = 4,    // obstacle marker: a modest raise, not a wall — the stall is gameplay
 };
 
+_Static_assert(HEIGHT_BASELINE - ROCKY_AMPLITUDE >= TERRAIN_HEIGHT_MIN &&
+                   HEIGHT_BASELINE + ROCKY_AMPLITUDE <= TERRAIN_HEIGHT_MAX &&
+                   HEIGHT_BASELINE + UPHILL_MAX_RISE <= TERRAIN_HEIGHT_MAX &&
+                   HEIGHT_BASELINE + OBSTACLE_BUMP <= TERRAIN_HEIGHT_MAX,
+               "every kind's height must stay inside the documented band");
+
 // Large odd multiplier (Knuth's multiplicative hash) used to spread zone indices across the
 // 32-bit state space, so consecutive zone indices don't seed the PRNG with near-identical
 // values.
@@ -76,6 +82,8 @@ static int32_t ramped_weight(int32_t easy, int32_t hard, int32_t progress_percen
 }
 
 static int32_t ramp_progress_percent(int32_t zone_start_x) {
+    // At zone_start_x == RAMP_DISTANCE_UNITS the formula below also yields RAMP_PROGRESS_MAX.
+    // mull-ignore-next: cxx_ge_to_gt
     if (zone_start_x >= RAMP_DISTANCE_UNITS) {
         return RAMP_PROGRESS_MAX;
     }
@@ -114,37 +122,31 @@ static uint32_t hash_mix(uint32_t seed_value, int32_t offset) {
     return state;
 }
 
-static int16_t clamp_height(int32_t height) {
-    if (height < TERRAIN_HEIGHT_MIN) {
-        return TERRAIN_HEIGHT_MIN;
-    }
-    if (height > TERRAIN_HEIGHT_MAX) {
-        return TERRAIN_HEIGHT_MAX;
-    }
-    return (int16_t)height;
-}
-
 static int16_t height_for(TerrainKind kind, uint32_t zone_seed_value, int32_t offset_in_zone,
                           int32_t length) {
     switch (kind) {
         case TerrainRocky: {
             uint32_t hash = hash_mix(zone_seed_value, offset_in_zone);
             int32_t bump = (int32_t)(hash % (2 * ROCKY_AMPLITUDE + 1)) - ROCKY_AMPLITUDE;
-            return clamp_height(HEIGHT_BASELINE + bump);
+            return (int16_t)(HEIGHT_BASELINE + bump);
         }
         case TerrainUphill: {
-            int32_t rise = length > 0 ? (offset_in_zone * UPHILL_MAX_RISE) / length : 0;
-            return clamp_height(HEIGHT_BASELINE + rise);
+            int32_t rise = (offset_in_zone * UPHILL_MAX_RISE) / length;
+            return (int16_t)(HEIGHT_BASELINE + rise);
         }
         case TerrainObstacle:
-            return clamp_height(HEIGHT_BASELINE + OBSTACLE_BUMP);
+            return (int16_t)(HEIGHT_BASELINE + OBSTACLE_BUMP);
         default: // TerrainFlat, and the TerrainKindCount sentinel as a defensive fallback.
-            return clamp_height(HEIGHT_BASELINE);
+            return (int16_t)HEIGHT_BASELINE;
     }
 }
 
 TerrainSample terrain_at(uint32_t seed, int32_t x) {
+    // Clamping x == 0 to 0 changes nothing.
+    // mull-ignore-next: cxx_lt_to_le
     if (x < 0) {
+        // x = 1 is in the same seed-independent opening flat zone, so it samples like x = 0.
+        // mull-ignore-next: cxx_assign_const
         x = 0;
     }
 
