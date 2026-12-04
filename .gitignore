@@ -1,8 +1,5 @@
 # Host unit tests (make test)
-*.o
-tests/*.o
-test_hyperfocal
-test_sensors_recovery
+/build/
 
 # Local firmware path override (see Makefile)
 local.mk

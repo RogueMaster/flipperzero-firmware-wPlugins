@@ -10,69 +10,63 @@ FAP_APPID = flipper_hyper_focus_calc
 FLIPPER_FIRMWARE_PATH ?= <Path>/flipperzero-firmware
 PWD = $(shell pwd)
 
+ifeq ($(origin CC),default)
 CC = gcc
+endif
 CFLAGS = -Wall -Wextra -Werror -std=c11 -I.
+BUILD = build
 LDFLAGS = -lm
 
-.PHONY: all help test prepare fap clean clean_firmware format linter
+.PHONY: all help test test-bins prepare fap clean clean_firmware format format-check linter
 
 all: test
 
 help:
 	@echo "Targets for $(PROJECT_NAME):"
-	@echo "  make test           - Unit tests (hyperfocal + sensor CoC + sensors recovery on host)"
+	@echo "  make test           - Build and run unit tests (hyperfocal + sensor CoC + sensors recovery on host)"
+	@echo "  make test-bins      - Build the unit tests without running them"
 	@echo "  make prepare        - Symlink app into firmware applications_user"
 	@echo "  make fap            - Clean firmware build + compile .fap"
 	@echo "  make format         - clang-format"
+	@echo "  make format-check   - clang-format dry run (CI)"
 	@echo "  make linter         - cppcheck"
-	@echo "  make clean          - Remove local objects"
+	@echo "  make clean          - Remove build/"
 	@echo "  make clean_firmware - rm firmware build dir"
 
-FORMAT_FILES := $(shell git ls-files '*.c' '*.h' 2>/dev/null)
-ifeq ($(strip $(FORMAT_FILES)),)
-FORMAT_FILES := $(shell find . -type f \( -name '*.c' -o -name '*.h' \) ! -path './.git/*' | sort)
-endif
+# --- host tests ---
+SRCS = src/domain/sensor_data.c src/domain/hyperfocal.c src/domain/sensors_codec.c src/domain/sensors_recovery.c
+TEST_BINS = $(BUILD)/test_hyperfocal $(BUILD)/test_sensors_recovery
 
+$(BUILD)/test_hyperfocal: $(BUILD)/src/domain/sensor_data.o $(BUILD)/src/domain/hyperfocal.o
+$(BUILD)/test_sensors_recovery: $(BUILD)/src/domain/sensor_data.o $(BUILD)/src/domain/sensors_codec.o $(BUILD)/src/domain/sensors_recovery.o
+
+test: test-bins
+	@for t in $(TEST_BINS); do ./$$t || exit 1; done
+test-bins: $(TEST_BINS)
+
+$(BUILD)/test_%: $(BUILD)/tests/test_%.o
+	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
+$(BUILD)/%.o: %.c
+	@mkdir -p $(@D)
+	$(CC) $(CFLAGS) -MMD -MP -c $< -o $@
+.SECONDARY:
+-include $(shell find $(BUILD) -name '*.d' 2>/dev/null)
+
+# --- format / lint ---
+FORMAT_FILES := $(shell git ls-files '*.c' '*.h' 2>/dev/null)
+# Firmware-only sources need the furi headers and are not host-analysed.
+LINT_FILES := $(filter-out main.c src/app/hyperfocus_app.c src/persistence/sensors_store.c src/ui/calc_scene.c,$(shell git ls-files '*.c' 2>/dev/null))
 format:
 	clang-format -i $(FORMAT_FILES)
-
+format-check:
+	clang-format --dry-run --Werror $(FORMAT_FILES)
 linter:
 	cppcheck --enable=all --check-level=exhaustive --inline-suppr --error-exitcode=1 -I. \
 		--suppress=missingIncludeSystem \
 		--suppress=unusedFunction:src/domain/hyperfocal.c \
 		--suppress=unusedFunction:src/domain/sensor_data.c \
 		--suppress=redundantAssignment:tests/test_sensors_recovery.c \
-		src/domain/hyperfocal.c src/domain/sensor_data.c \
-		src/domain/sensors_codec.c src/domain/sensors_recovery.c \
-		tests/test_hyperfocal.c tests/test_sensors_recovery.c
-
-OBJS = sensor_data.o hyperfocal.o test_hyperfocal.o
-RECOVERY_OBJS = sensor_data.o sensors_codec.o sensors_recovery.o test_sensors_recovery.o
-
-test: $(OBJS) $(RECOVERY_OBJS)
-	$(CC) $(CFLAGS) -o test_hyperfocal $(OBJS) $(LDFLAGS)
-	./test_hyperfocal
-	$(CC) $(CFLAGS) -o test_sensors_recovery $(RECOVERY_OBJS) $(LDFLAGS)
-	./test_sensors_recovery
-
-sensor_data.o: src/domain/sensor_data.c include/domain/sensor_data.h
-	$(CC) $(CFLAGS) -c src/domain/sensor_data.c -o sensor_data.o
-
-hyperfocal.o: src/domain/hyperfocal.c include/domain/hyperfocal.h include/domain/sensor_data.h
-	$(CC) $(CFLAGS) -c src/domain/hyperfocal.c -o hyperfocal.o
-
-test_hyperfocal.o: tests/test_hyperfocal.c include/domain/hyperfocal.h include/domain/sensor_data.h
-	$(CC) $(CFLAGS) -c tests/test_hyperfocal.c -o test_hyperfocal.o
-
-sensors_codec.o: src/domain/sensors_codec.c include/domain/sensors_codec.h include/domain/sensor_data.h
-	$(CC) $(CFLAGS) -c src/domain/sensors_codec.c -o sensors_codec.o
-
-sensors_recovery.o: src/domain/sensors_recovery.c include/domain/sensors_recovery.h \
-		include/domain/sensors_codec.h include/domain/storage_port.h
-	$(CC) $(CFLAGS) -c src/domain/sensors_recovery.c -o sensors_recovery.o
-
-test_sensors_recovery.o: tests/test_sensors_recovery.c include/domain/sensors_recovery.h
-	$(CC) $(CFLAGS) -c tests/test_sensors_recovery.c -o test_sensors_recovery.o
+		$(LINT_FILES)
 
 prepare:
 	@if [ -d "$(FLIPPER_FIRMWARE_PATH)" ]; then \
@@ -94,4 +88,4 @@ fap: prepare clean_firmware clean
 	fi
 
 clean:
-	rm -f *.o tests/*.o test_hyperfocal test_sensors_recovery
+	rm -rf $(BUILD)
