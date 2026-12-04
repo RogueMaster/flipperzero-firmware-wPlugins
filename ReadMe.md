@@ -49,6 +49,9 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [GTA VI Companion v2.3 (By RogueMaster)](https://github.com/RogueMaster/GTA_VI_Companion)
 - Updated: [PicoPass (iClass) v1.23 (By Bettse)](https://github.com/bettse/picopass)
 - Updated: [Seos compatible v1.4 (By bettse)](https://github.com/bettse/seos_compatible)
+- Updated: [Frequency Analyzer (External) v1.3 (By xMasterX)](https://github.com/xMasterX/all-the-plugins/tree/dev/non_catalog_apps/freq_analyzer_ext)
+- Updated: [Spectrum Analyzer v1.6 (By jolcese)](https://github.com/jolcese/flipperzero-firmware/tree/spectrum/applications/spectrum_analyzer)
+- Added: [Volt Probe v1.0 (By Leeak82)](https://github.com/Leeak82/Volt-Probe)
 
 <a name="release"></a>
 
@@ -641,7 +644,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [FN Tester v0.7.0 (By Igor Danilov)](https://github.com/polarikus/flipper-zero_fn_tester) `Req: FN/FN-M fiscal drive over UART` | `GPIO` |
 | [Ford Radio Codes v0.1 (By DavidB445)](https://github.com/DavidB445/fz_fordradiocodes) | `Tools` |
 | [FreeStyle Libre CGM v0.1 (By darendarrow)](https://github.com/darendarrow/flipnCGM) | `NFC` |
-| [Frequency Analyzer (External) v1.2 (By xMasterX)](https://github.com/xMasterX/all-the-plugins/tree/dev/non_catalog_apps/freq_analyzer_ext) | `Sub-GHz` |
+| [Frequency Analyzer (External) v1.3 (By xMasterX)](https://github.com/xMasterX/all-the-plugins/tree/dev/non_catalog_apps/freq_analyzer_ext) | `Sub-GHz` |
 | [FRSScan v0.2 (By thecybermind)](https://github.com/thecybermind/frsscan) - FRS/GMRS radio scanner | `Sub-GHz` |
 | [Fujitsu AC v1.0 (By xMasterX)](https://github.com/xMasterX/flipper_ac) | `Infrared` |
 | [FuseZero v1.0 (By Marcopiiit)](https://github.com/skylovervibecoder/Flipper-Zero-FuseZero) - Four-city world clock | `Tools` |
@@ -1005,7 +1008,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Space PLayground v0.1 (By alanfortlink)](https://github.com/alanfortlink/fzspground) - Space simulation screensaver | `Media` |
 | [Space Travel Calculator v1.0 (By ejfox)](https://github.com/ejfox/flipper-space-calculators) | `Tools` |
 | [Specter v3.1.1 (By at0m-b0mb)](https://github.com/at0m-b0mb/Specter-FlipperZero) - NFC reader field detector | `NFC` |
-| [Spectrum Analyzer v1.5 (By jolcese)](https://github.com/jolcese/flipperzero-firmware/tree/spectrum/applications/spectrum_analyzer) | `Sub-GHz` |
+| [Spectrum Analyzer v1.6 (By jolcese)](https://github.com/jolcese/flipperzero-firmware/tree/spectrum/applications/spectrum_analyzer) | `Sub-GHz` |
 | [SPI Flash Dump v1.0 (By barkandbite)](https://github.com/barkandbite/flipper_suite) | `GPIO` |
 | [SPI Mem Manager v1.5 (By drunkbatya)-OFW](https://github.com/flipperdevices/flipperzero-good-faps/tree/dev/spi_mem_manager) | `GPIO/Debug` |
 | [SPI Terminal v0.4 (By janwiesemann)](https://github.com/janwiesemann/flipper-spi-terminal) | `GPIO` |
@@ -1117,6 +1120,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [VIN Decoder v0.2 (By evillero)](https://github.com/evillero/vin_decoder) | `Tools` |
 | [VK Thermo v1.1 (By VivoKey)](https://github.com/VivoKey/vkthermo-flipper) | `NFC` |
 | [VL6180X Distance Sensor I2C v0.1 (By kdiller713)](https://github.com/kdiller713/public-FlipperApps/tree/main/vl6180x) `Req: Adafruit VL6180X` | `GPIO/Sensors` |
+| [Volt Probe v1.0 (By Leeak82)](https://github.com/Leeak82/Volt-Probe) | `GPIO` |
 | [Voltage Calculator v1.0 (By HappyAmos)](https://github.com/HappyAmos/Flipper_FAPS) | `Tools` |
 | [Voyah Password v0.2 (By bolknote)](https://github.com/bolknote/Flipper-Zero-Voyah-Password) | `Tools` |
 | [Walkie Talkie v1.2 (By coolshrimp)](https://github.com/coolshrimp/flipperzero-walkie-talkie) | `Sub-GHz` |
