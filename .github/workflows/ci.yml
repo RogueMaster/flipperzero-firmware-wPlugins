@@ -12,7 +12,7 @@ jobs:
       - name: Linter
         run: make linter
       - name: Format check
-        run: git ls-files '*.c' '*.h' | grep -v 'levels_data\.h' | xargs clang-format --dry-run --Werror
+        run: make format-check
       - name: Host tests
         run: make test
       - name: Bank header in sync with levels.json

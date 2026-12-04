@@ -8,39 +8,34 @@ FAP_APPID = flipper_tutu
 FLIPPER_FIRMWARE_PATH ?= <Path>/flipperzero-firmware
 PWD = $(shell pwd)
 
+ifeq ($(origin CC),default)
 CC = gcc
+endif
 CFLAGS = -Wall -Wextra -Werror -std=c11 -I.
+BUILD = build
 
-.PHONY: all help test prepare fap clean clean_firmware format linter levels
+.PHONY: all help test test-bins prepare fap clean clean_firmware format format-check linter levels
 all: test
 
 # --- host tests ---
-BOARD_OBJS = board.o test_board.o
-PROGRESS_OBJS = progress.o test_progress.o
-LEVELS_OBJS = levels.o board.o test_levels_data.o
+SRCS = src/domain/board.c src/persistence/progress.c src/data/levels.c
+TEST_BINS = $(BUILD)/test_board $(BUILD)/test_progress $(BUILD)/test_levels_data
 
-test: test_board test_progress test_levels_data
-	./test_board && ./test_progress && ./test_levels_data
+$(BUILD)/test_board: $(BUILD)/src/domain/board.o
+$(BUILD)/test_progress: $(BUILD)/src/persistence/progress.o
+$(BUILD)/test_levels_data: $(BUILD)/src/data/levels.o $(BUILD)/src/domain/board.o
 
-test_board: $(BOARD_OBJS)
-	$(CC) $(CFLAGS) -o test_board $(BOARD_OBJS)
-test_progress: $(PROGRESS_OBJS)
-	$(CC) $(CFLAGS) -o test_progress $(PROGRESS_OBJS)
-test_levels_data: $(LEVELS_OBJS)
-	$(CC) $(CFLAGS) -o test_levels_data $(LEVELS_OBJS)
+test: test-bins
+	@for t in $(TEST_BINS); do ./$$t || exit 1; done
+test-bins: $(TEST_BINS)
 
-board.o: src/domain/board.c include/domain/board.h
-	$(CC) $(CFLAGS) -c src/domain/board.c -o board.o
-progress.o: src/persistence/progress.c include/persistence/progress.h
-	$(CC) $(CFLAGS) -c src/persistence/progress.c -o progress.o
-levels.o: src/data/levels.c include/data/levels.h src/data/levels_data.h
-	$(CC) $(CFLAGS) -c src/data/levels.c -o levels.o
-test_board.o: tests/test_board.c
-	$(CC) $(CFLAGS) -c tests/test_board.c -o test_board.o
-test_progress.o: tests/test_progress.c
-	$(CC) $(CFLAGS) -c tests/test_progress.c -o test_progress.o
-test_levels_data.o: tests/test_levels_data.c
-	$(CC) $(CFLAGS) -c tests/test_levels_data.c -o test_levels_data.o
+$(BUILD)/test_%: $(BUILD)/tests/test_%.o
+	$(CC) $(CFLAGS) -o $@ $^
+$(BUILD)/%.o: %.c
+	@mkdir -p $(@D)
+	$(CC) $(CFLAGS) -MMD -MP -c $< -o $@
+.SECONDARY:
+-include $(shell find $(BUILD) -name '*.d' 2>/dev/null)
 
 # --- regenerate embedded bank from committed tools/levels.json ---
 levels:
@@ -48,15 +43,16 @@ levels:
 
 # --- format / lint ---
 FORMAT_FILES := $(shell git ls-files '*.c' '*.h' 2>/dev/null | grep -v 'levels_data\.h')
+LINT_FILES := $(shell git ls-files '*.c' 2>/dev/null)
 format:
 	clang-format -i $(FORMAT_FILES)
+format-check:
+	clang-format --dry-run --Werror $(FORMAT_FILES)
 linter:
 	cppcheck --enable=all --inline-suppr --error-exitcode=1 -I. \
 	  --suppress=missingIncludeSystem \
 	  --suppress=unusedFunction:main.c \
-	  src/domain/board.c src/data/levels.c src/persistence/progress.c \
-	  src/platform/storage_port.c src/app/tutu_app.c main.c \
-	  tests/test_board.c tests/test_progress.c tests/test_levels_data.c
+	  $(LINT_FILES)
 
 # --- build the .fap ---
 prepare:
@@ -69,4 +65,4 @@ clean_firmware:
 fap: prepare clean_firmware clean
 	@cd $(FLIPPER_FIRMWARE_PATH) && ./fbt fap_$(FAP_APPID)
 clean:
-	rm -f *.o tests/*.o test_board test_progress test_levels_data
+	rm -rf $(BUILD)

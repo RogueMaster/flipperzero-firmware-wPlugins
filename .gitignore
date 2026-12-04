@@ -1,6 +1,3 @@
-*.o
-test_board
-test_progress
-test_levels_data
+/build/
 /dist
 local.mk
