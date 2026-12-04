@@ -46,7 +46,7 @@ Use it only with devices you own or have permission to test.
 
 ## Install
 
-Download the file for your firmware from the [releases page](https://github.com/barismert98/flipper-signal-school/releases) and copy it to the apps/Sub-GHz folder on the SD card.
+Download the file for your firmware from the [releases page](https://github.com/barismert98/signal-school/releases) and copy it to the apps/Sub-GHz folder on the SD card.
 
 ## License
 
