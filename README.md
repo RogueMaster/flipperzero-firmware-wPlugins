@@ -18,7 +18,7 @@ Princeton (fixed code) and KeeLoq (rolling code) have their own explanations. Ot
 
 ## Controls
 
-- Live screen: Left and Right change the frequency (315.00, 433.92 or 868.35 MHz). OK opens the menu.
+- Live screen: shows the signal strength and the last signal heard. Left and Right change the frequency (315.00, 433.92 or 868.35 MHz). OK opens the menu.
 - Summary: OK marks the signal. Press another button on the remote, or the same one again, and the card shows what changed.
 - Back returns to the previous screen.
 
@@ -34,6 +34,10 @@ Open Menu, then Examples. There are two buttons of a light remote and two presse
 - Hold the remote close if nothing shows up.
 
 Use it only with devices you own or have permission to test.
+
+## Install
+
+Download signal_school.fap from the [releases page](https://github.com/barismert98/flipper-signal-school/releases) and copy it to the apps/Sub-GHz folder on the SD card.
 
 ## License
 
