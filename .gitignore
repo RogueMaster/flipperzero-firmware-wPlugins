@@ -1,10 +1,6 @@
-*.o
-test_logic
-test_store_status
-test_stock_recovery
+/build/
 *.fap
 .vscode/
-build/
 *.DS_Store
 dist/
 local.mk
