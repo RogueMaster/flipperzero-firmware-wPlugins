@@ -46,8 +46,10 @@ bool fs_append_bytes(const char *path, const void *data, size_t len) {
 }
 
 bool fs_read_stock_at(const char *path, uint32_t index, StockItem *out) {
+  if (!out)
+    return false;
   FILE *f = fopen(path, "rb");
-  if (!f || !out)
+  if (!f)
     return false;
   if (fseek(f, (long)(index * sizeof(StockItem)), SEEK_SET) != 0) {
     fclose(f);
