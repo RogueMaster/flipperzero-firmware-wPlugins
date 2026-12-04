@@ -5,6 +5,7 @@
 
 int main(void) {
     assert(tutu_levels_count() == 100);
+    assert(tutu_levels_get(100) == NULL);
     int prev = -1;
     for (uint16_t i = 0; i < tutu_levels_count(); i++) {
         const TutuLevel *l = tutu_levels_get(i);

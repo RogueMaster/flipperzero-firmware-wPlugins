@@ -1,6 +1,7 @@
 #include "../include/domain/board.h"
 #include <assert.h>
 #include <stdio.h>
+#include <string.h>
 
 // Red H len2 at (2,0); a vertical blocker V len3 at (0,3).
 static void setup_simple(TutuBoard *b) {
@@ -19,6 +20,26 @@ static void test_occupancy(void) {
     assert(!tutu_board_cell_occupied(&b, 2, 2, -1)); // empty
     assert(tutu_board_cell_occupied(&b, 2, 3, -1));  // blocker bottom cell
     assert(!tutu_board_cell_occupied(&b, 2, 3, 1));  // ignoring the blocker -> empty
+    assert(!tutu_board_cell_occupied(&b, 3, 3, -1)); // just below the blocker
+}
+
+static void test_vertical_piece_covers_exactly_its_cells(void) {
+    TutuPiece p[1] = {{1, 3, 2, TUTU_V}};
+    TutuBoard b;
+    tutu_board_init(&b, p, 1);
+    assert(!tutu_board_cell_occupied(&b, 0, 3, -1));
+    assert(tutu_board_cell_occupied(&b, 1, 3, -1));
+    assert(tutu_board_cell_occupied(&b, 2, 3, -1));
+    assert(!tutu_board_cell_occupied(&b, 3, 3, -1));
+}
+
+static void test_init_touches_only_count_entries(void) {
+    TutuPiece p[4] = {{2, 0, 2, TUTU_H}, {0, 3, 3, TUTU_V}, {4, 1, 2, TUTU_H}, {1, 1, 2, TUTU_V}};
+    TutuBoard b;
+    memset(&b, 0xAB, sizeof b);
+    tutu_board_init(&b, p, 3);
+    assert(b.pieces[3].r == 0xAB && b.pieces[3].len == 0xAB);
+    assert(b.order[3] == 0xAB);
 }
 
 static void test_move_legality(void) {
@@ -32,23 +53,32 @@ static void test_move_legality(void) {
     assert(!tutu_board_can_move(&b, TUTU_RED, +1));
 }
 
-static void test_vertical_move_and_bounds(void) {
+static void test_pieces_stop_at_every_edge(void) {
+    TutuPiece p[4] = {{2, 4, 2, TUTU_H}, {0, 0, 2, TUTU_H}, {4, 2, 2, TUTU_V}, {0, 1, 2, TUTU_V}};
     TutuBoard b;
-    setup_simple(&b);
-    // blocker idx1 spans rows0..2 at col3; can move down (row1..3)? cell (3,3) empty -> yes
-    assert(tutu_board_can_move(&b, 1, +1));
-    // cannot move up (row -1)
-    assert(!tutu_board_can_move(&b, 1, -1));
+    tutu_board_init(&b, p, 4);
+    assert(!tutu_board_can_move(&b, 0, +1)); // right edge
+    assert(!tutu_board_can_move(&b, 1, -1)); // left edge
+    assert(!tutu_board_can_move(&b, 2, +1)); // bottom edge
+    assert(!tutu_board_can_move(&b, 3, -1)); // top edge
 }
 
-static void test_win(void) {
+static void test_pieces_reach_the_edge_cells(void) {
+    TutuPiece p[2] = {{2, 1, 2, TUTU_H}, {1, 5, 2, TUTU_V}};
     TutuBoard b;
-    TutuPiece p[1] = {{2, 4, 2, TUTU_H}}; // red already at cols 4,5
-    tutu_board_init(&b, p, 1);
-    assert(tutu_board_won(&b));
-    TutuPiece q[1] = {{2, 0, 2, TUTU_H}};
-    tutu_board_init(&b, q, 1);
-    assert(!tutu_board_won(&b));
+    tutu_board_init(&b, p, 2);
+    assert(tutu_board_move(&b, 0, -1));
+    assert(b.pieces[0].c == 0);
+    assert(tutu_board_move(&b, 1, -1));
+    assert(b.pieces[1].r == 0);
+    assert(tutu_board_move(&b, 1, +1));
+    assert(tutu_board_move(&b, 1, +1));
+    assert(b.pieces[1].r == 2);
+    assert(tutu_board_move(&b, 1, +1));
+    assert(tutu_board_move(&b, 1, +1));
+    assert(b.pieces[1].r == 4);
+    assert(!tutu_board_move(&b, 1, +1));
+    assert(b.pieces[1].r == 4);
 }
 
 static void test_spatial_cycle(void) {
@@ -59,6 +89,16 @@ static void test_spatial_cycle(void) {
     assert(tutu_board_next_piece(&b, 1) == 0); // after (0,3) comes (2,0)
     assert(tutu_board_next_piece(&b, 0) == 2); // after (2,0) comes (4,1)
     assert(tutu_board_next_piece(&b, 2) == 1); // wraps back to (0,3)
+}
+
+static void test_cycle_orders_by_row_then_column(void) {
+    TutuPiece p[4] = {{2, 4, 2, TUTU_V}, {0, 3, 3, TUTU_V}, {4, 1, 2, TUTU_H}, {2, 0, 2, TUTU_H}};
+    TutuBoard b;
+    tutu_board_init(&b, p, 4);
+    assert(tutu_board_next_piece(&b, 1) == 3);
+    assert(tutu_board_next_piece(&b, 3) == 0);
+    assert(tutu_board_next_piece(&b, 0) == 2);
+    assert(tutu_board_next_piece(&b, 2) == 1);
 }
 
 static void test_known_solution_solves(void) {
@@ -72,10 +112,13 @@ static void test_known_solution_solves(void) {
 
 int main(void) {
     test_occupancy();
+    test_vertical_piece_covers_exactly_its_cells();
+    test_init_touches_only_count_entries();
     test_move_legality();
-    test_vertical_move_and_bounds();
-    test_win();
+    test_pieces_stop_at_every_edge();
+    test_pieces_reach_the_edge_cells();
     test_spatial_cycle();
+    test_cycle_orders_by_row_then_column();
     test_known_solution_solves();
     printf("test_board: all passed\n");
     return 0;

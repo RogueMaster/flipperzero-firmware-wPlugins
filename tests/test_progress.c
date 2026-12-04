@@ -1,6 +1,7 @@
 #include "../include/persistence/progress.h"
 #include <assert.h>
 #include <stdio.h>
+#include <string.h>
 
 int main(void) {
     TutuProgress p;
@@ -46,6 +47,21 @@ int main(void) {
     for (int i = 0; i < TUTU_PROGRESS_BACKUP_SLOTS; i++)
         all_taken[i] = true;
     assert(tutu_progress_backup_slot(all_taken) == -1);
+
+    // The array is longer than the slot count: the extra free entry must not be offered.
+    bool padded[TUTU_PROGRESS_BACKUP_SLOTS + 1];
+    memset(padded, true, sizeof padded);
+    padded[TUTU_PROGRESS_BACKUP_SLOTS] = false;
+    assert(tutu_progress_backup_slot(padded) == -1);
+
+    // Default must clear every byte of a dirty struct and write nothing past the bitmap.
+    TutuProgress dirty;
+    memset(&dirty, 0xFF, sizeof dirty);
+    tutu_progress_default(&dirty);
+    assert(dirty.highest_unlocked == 0);
+    for (int i = 0; i < TUTU_PROGRESS_BYTES; i++)
+        assert(dirty.completed[i] == 0);
+    assert(((unsigned char *)&dirty)[sizeof dirty - 1] == 0xFF);
 
     printf("test_progress: all passed\n");
     return 0;
