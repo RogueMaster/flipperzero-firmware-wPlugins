@@ -14,10 +14,10 @@ _REPO_ROOT = Path(__file__).resolve().parents[2]
 
 def _ensure_c_binary_built() -> Path:
     """Builds test_pack_reader if it isn't already, returns its path."""
-    binary = _REPO_ROOT / "test_pack_reader"
+    binary = _REPO_ROOT / "build" / "test_pack_reader"
     if not binary.exists():
         result = subprocess.run(
-            ["make", "test_pack_reader"],
+            ["make", "build/test_pack_reader"],
             cwd=_REPO_ROOT,
             check=False,
             capture_output=True,
