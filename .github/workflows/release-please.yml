@@ -6,8 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 concurrency:
   group: release-${{ github.ref }}
@@ -15,54 +14,17 @@ concurrency:
 
 jobs:
   release-please:
-    runs-on: ubuntu-latest
-    steps:
-      - id: release
-        uses: googleapis/release-please-action@v5
-        with:
-          # A PAT (RELEASE_PLEASE_TOKEN) lets the bot's merge re-trigger workflows
-          # so the release is cut without a manual nudge. Falls back to the default
-          # token (the re-dispatch step below still closes the loop without a PAT).
-          token: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
-          config-file: release-please-config.json
-          manifest-file: .release-please-manifest.json
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: Endika/.github/.github/workflows/release-please.yml@v1
+    secrets: inherit
 
-      # Auto-merge the release PR (rebase). Try native auto-merge, then an immediate
-      # rebase-merge, then a fast-forward of main via the API. Then wait for MERGED,
-      # tidy the branch, and re-dispatch so the merged release is picked up even when
-      # the merge push itself does not trigger a workflow (default-token case).
-      - if: ${{ steps.release.outputs.pr }}
-        env:
-          GH_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
-          REPO: ${{ github.repository }}
-          PR_JSON: ${{ steps.release.outputs.pr }}
-        run: gh pr merge --rebase --auto -R "$REPO" "$(echo "$PR_JSON" | jq -r .number)"
-
-      # When a release is actually published, build the FAP and attach it.
-      - if: ${{ steps.release.outputs.release_created }}
-        uses: actions/checkout@v7
-
-      - name: Build FAP
-        id: ufbt
-        if: ${{ steps.release.outputs.release_created }}
-        uses: flipperdevices/flipperzero-ufbt-action@v0.1.4
-        with:
-          # Build against the stable released firmware API, not dev — a dev-channel build targets
-          # a newer API than stable firmware provides and fails to load with "API version mismatch".
-          sdk-channel: release
-
-      - name: Upload FAP to release
-        if: ${{ steps.release.outputs.release_created }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          shopt -s nullglob
-          faps=(dist/*.fap)
-          if [ ${#faps[@]} -eq 0 ]; then
-            echo "::error::No .fap in dist/. ufbt output was:"
-            echo "${{ steps.ufbt.outputs.fap-artifacts }}"
-            ls -la dist/ 2>&1 || true
-            find . -name '*.fap' -print 2>/dev/null || true
-            exit 1
-          fi
-          gh release upload "${{ steps.release.outputs.tag_name }}" "${faps[@]}"
+  fap:
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
+    permissions:
+      contents: write
+    uses: Endika/.github/.github/workflows/flipper-fap-release.yml@v1
+    with:
+      tag_name: ${{ needs.release-please.outputs.tag_name }}
