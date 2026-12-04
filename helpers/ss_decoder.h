@@ -20,5 +20,8 @@ void ss_decoder_set_frequency(SsDecoder* decoder, uint32_t frequency_hz);
 void ss_decoder_feed(SsDecoder* decoder, bool level, uint32_t duration_us);
 void ss_decoder_feed_sample(SsDecoder* decoder, const SsSample* sample);
 
+/* Goes up with every decoded frame, repeats included. Any thread. */
+uint32_t ss_decoder_get_frame_count(const SsDecoder* decoder);
+
 /* Copies the latest raw pulses as an unrecognized capture. Safe while feeding. */
 void ss_decoder_snapshot(SsDecoder* decoder, SsCapture* capture);

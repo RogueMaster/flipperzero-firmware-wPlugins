@@ -27,9 +27,10 @@ static const SsBitGroup keeloq_groups[] = {
     {"Hop", 32, 32},
 };
 static const char* const keeloq_why[] = {
-    "Each press sends 64 bits:\na readable half, and an\nencrypted half called\nthe hop.",
+    "Each press carries a\n64-bit code: a readable\nhalf, and a half called\nthe hop that is usually\nencrypted.",
     "The readable half holds\nthe remote's serial\nnumber and the button\nyou pressed.",
     "The hop hides a counter\nthat goes up with every\npress. The receiver\nrefuses old counts, so a\nused press won't work.",
+    "The remote sends its last\nbit first. Pulses shows\nthe sent order, Bits shows\nit turned around.",
 };
 
 static const SsBitGroup generic_groups[] = {

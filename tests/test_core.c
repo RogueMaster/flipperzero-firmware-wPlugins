@@ -2,6 +2,7 @@
 #include <string.h>
 
 #include "../core/ss_burst.h"
+#include "../core/ss_capture.h"
 #include "../core/ss_compare.h"
 #include "../core/ss_dedupe.h"
 #include "../core/ss_format.h"
@@ -224,8 +225,7 @@ static SsCapture make_capture(const char* protocol, SsKind kind, uint8_t bits, u
     memset(&capture, 0, sizeof(capture));
     strcpy(capture.protocol, protocol);
     capture.kind = kind;
-    capture.bit_count = bits;
-    capture.key = key;
+    ss_capture_set_key(&capture, bits, key);
     return capture;
 }
 
@@ -275,6 +275,99 @@ static void test_compare_without_lesson(void) {
     SsCapture b = make_capture("SomethingNew", SsKindUnknown, 40, 0x111);
     check_sentence(&a, &b, "3 of 40 bits changed.");
     check_sentence(&a, &a, "Identical.");
+}
+
+static void test_burst_repeat_press_after_decode(void) {
+    SsBurst burst;
+    ss_burst_reset(&burst);
+    ss_burst_decoded(&burst, 0); /* back on Live right after a decode */
+    /* Same button again after a pause longer than the burst gap. Firmware
+     * decoders that mute repeats never call back for it. */
+    for(uint32_t now = 500; now <= 1500; now += 100)
+        CHECK(ss_burst_update(&burst, -45.0f, now) == SsBurstNone);
+    CHECK(ss_burst_update(&burst, -95.0f, 2600) == SsBurstNone);
+}
+
+static void test_burst_new_signal_after_quiet(void) {
+    SsBurst burst;
+    ss_burst_reset(&burst);
+    ss_burst_decoded(&burst, 0);
+    ss_burst_update(&burst, -95.0f, 1100);
+    for(uint32_t now = 1200; now <= 1600; now += 100)
+        CHECK(ss_burst_update(&burst, -45.0f, now) == SsBurstSnapshot);
+    CHECK(ss_burst_update(&burst, -95.0f, 2600) == SsBurstUnrecognized);
+}
+
+static void test_burst_tapping_unknown_remote(void) {
+    SsBurst burst;
+    ss_burst_reset(&burst);
+    for(uint32_t now = 0; now <= 300; now += 100)
+        ss_burst_update(&burst, -45.0f, now);
+    /* The next tap comes before the wait is over: report the first one now. */
+    CHECK(ss_burst_update(&burst, -45.0f, 800) == SsBurstUnrecognized);
+    CHECK(ss_burst_update(&burst, -45.0f, 900) == SsBurstSnapshot);
+}
+
+static void test_burst_tick_wrap(void) {
+    SsBurst burst;
+    ss_burst_reset(&burst);
+    for(uint32_t i = 0; i <= 4; i++)
+        CHECK(ss_burst_update(&burst, -45.0f, 0xFFFFFF00u + i * 100) == SsBurstSnapshot);
+    CHECK(ss_burst_update(&burst, -95.0f, 0xFFFFFF00u + 1400) == SsBurstUnrecognized);
+}
+
+static void test_key_width(void) {
+    static SsCapture capture;
+    ss_capture_set_key(&capture, 24, 0xA5C3F1);
+    CHECK(capture.bit_count == 24 && capture.reported_bits == 24 && !capture.key_is_partial);
+    /* Security+ 1.0 reports 42 symbols but stores them as a 64-bit number. */
+    ss_capture_set_key(&capture, 42, 0xC0FFEE1280000001ULL);
+    CHECK(capture.bit_count == 64 && capture.reported_bits == 42 && !capture.key_is_partial);
+    /* KingGates Stylo 4k has 89 bits and keeps the rest outside the key. */
+    ss_capture_set_key(&capture, 89, 0x123);
+    CHECK(capture.bit_count == 64 && capture.reported_bits == 89 && capture.key_is_partial);
+    ss_capture_set_key(&capture, 64, UINT64_MAX);
+    CHECK(capture.bit_count == 64 && !capture.key_is_partial);
+    ss_capture_set_key(&capture, 0, 0);
+    CHECK(capture.bit_count == 0 && !capture.key_is_partial);
+}
+
+static void test_compare_wide_keys(void) {
+    SsCapture a = make_capture("Security+ 1.0", SsKindRolling, 0, 0);
+    SsCapture b = a;
+    ss_capture_set_key(&a, 42, 0xC0FFEE1280000001ULL);
+    ss_capture_set_key(&b, 42, 0xC0FFEE1280000006ULL);
+    check_sentence(&a, &b, "3 bits changed.");
+}
+
+static void test_compare_partial_keys(void) {
+    SsCapture a = make_capture("KingGates Stylo4k", SsKindRolling, 0, 0);
+    ss_capture_set_key(&a, 89, 0x123);
+    check_sentence(&a, &a, "The part shown is the\nsame. The rest may not be.");
+}
+
+/* KeeLoq remotes add 0 to 2 status bits after the 64 the decoder keeps. */
+static void test_data_start_keeloq_frames(void) {
+    for(uint16_t sent_bits = 64; sent_bits <= 66; sent_bits++) {
+        static SsCapture capture;
+        memset(&capture, 0, sizeof(capture));
+        uint16_t n = 0;
+        for(int i = 0; i < 11; i++) {
+            capture.pulses[n++] = 400;
+            capture.pulses[n++] = -400;
+        }
+        capture.pulses[n++] = 400;
+        capture.pulses[n++] = -4000;
+        const int32_t expected = n;
+        for(uint16_t i = 0; i < sent_bits; i++) {
+            capture.pulses[n++] = (i & 1) ? 400 : 800;
+            capture.pulses[n++] = (i & 1) ? -800 : -400;
+        }
+        capture.pulses[n - 1] = -16000;
+        capture.pulse_count = n;
+        capture.bit_count = 64;
+        CHECK(ss_data_start(keeloq(), &capture) == expected);
+    }
 }
 
 static void test_compare_undecoded(void) {
@@ -337,6 +430,14 @@ int main(void) {
     test_burst_explained_by_decode();
     test_burst_held_after_decode_stays_explained();
     test_burst_short_spike_ignored();
+    test_burst_repeat_press_after_decode();
+    test_burst_new_signal_after_quiet();
+    test_burst_tapping_unknown_remote();
+    test_burst_tick_wrap();
+    test_key_width();
+    test_compare_wide_keys();
+    test_compare_partial_keys();
+    test_data_start_keeloq_frames();
     printf("%d checks, %d failed\n", checks_run, checks_failed);
     return checks_failed ? 1 : 0;
 }

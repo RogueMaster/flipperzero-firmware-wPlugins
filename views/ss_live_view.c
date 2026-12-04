@@ -18,6 +18,7 @@
 #define BAR_PADDING    2
 #define MESSAGE_Y      35
 #define MESSAGE_LINE_H 10
+#define MESSAGE_MAX    80
 
 struct SsLiveView {
     View* view;
@@ -28,7 +29,7 @@ struct SsLiveView {
 typedef struct {
     uint32_t frequency_hz;
     float rssi_dbm;
-    const char* message;
+    char message[MESSAGE_MAX];
 } SsLiveViewModel;
 
 static uint8_t rssi_to_width(float rssi_dbm, uint8_t full_width) {
@@ -56,7 +57,7 @@ static void live_view_draw(Canvas* canvas, void* _model) {
         rssi_to_width(model->rssi_dbm, BAR_WIDTH - 2 * BAR_PADDING),
         BAR_HEIGHT - 2 * BAR_PADDING);
 
-    if(model->message) ss_draw_lines(canvas, 1, MESSAGE_Y, MESSAGE_LINE_H, model->message);
+    ss_draw_lines(canvas, 1, MESSAGE_Y, MESSAGE_LINE_H, model->message);
 
     elements_button_left(canvas, "Freq");
     elements_button_center(canvas, "Menu");
@@ -115,5 +116,5 @@ void ss_live_view_set_rssi(SsLiveView* live_view, float rssi_dbm) {
 
 void ss_live_view_set_message(SsLiveView* live_view, const char* message) {
     with_view_model(
-        live_view->view, SsLiveViewModel * model, { model->message = message; }, true);
+        live_view->view, SsLiveViewModel * model, { strlcpy(model->message, message, sizeof(model->message)); }, true);
 }

@@ -16,6 +16,7 @@ static uint8_t count_bits(uint64_t value) {
 SsComparison ss_compare(const SsCapture* marked, const SsCapture* latest) {
     SsComparison comparison = {0};
     comparison.same_protocol = marked->bit_count == latest->bit_count &&
+                               marked->reported_bits == latest->reported_bits &&
                                strcmp(marked->protocol, latest->protocol) == 0;
     if(!comparison.same_protocol) return comparison;
 
@@ -83,6 +84,8 @@ void ss_compare_sentence(
         snprintf(out, out_size, "%s", "Different protocols,\nnothing to compare.");
     } else if(latest->bit_count == 0) {
         snprintf(out, out_size, "%s", "No decoded bits to\ncompare.");
+    } else if(comparison->diff_mask == 0 && latest->key_is_partial) {
+        snprintf(out, out_size, "%s", "The part shown is the\nsame. The rest may not be.");
     } else if(comparison->diff_mask == 0) {
         snprintf(out, out_size, "%s", identical_sentence(latest->kind));
     } else if(
@@ -91,6 +94,9 @@ void ss_compare_sentence(
         snprintf(out, out_size, "%s", "The hop changed, the\nserial stayed the same.");
     } else if(only_group >= 0) {
         write_only_group(profile->groups[only_group].label, out, out_size);
+    } else if(latest->bit_count != latest->reported_bits) {
+        /* The key is wider or narrower than the code, so a total would mislead. */
+        snprintf(out, out_size, "%u bits changed.", (unsigned)comparison->changed_bits);
     } else {
         snprintf(
             out,

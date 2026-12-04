@@ -1,6 +1,7 @@
 #include "ss_decoder.h"
 
 #include <furi.h>
+#include <stdatomic.h>
 #include <flipper_format/flipper_format.h>
 #include <lib/subghz/environment.h>
 #include <lib/subghz/protocols/base.h>
@@ -8,12 +9,16 @@
 #include <lib/subghz/registry.h>
 #include <lib/subghz/subghz_protocol_registry.h>
 
+#include "../core/ss_capture.h"
 #include "../core/ss_dedupe.h"
 #include "../core/ss_pulse_ring.h"
 
 #define KEY_BYTES     8
 #define BITS_PER_BYTE 8
 #define PRESET_NAME   "AM650"
+
+/* Security+ 2.0 splits its code over two packets and only the last is the key. */
+#define FIRST_PACKET_FIELD "Secplus_packet_1"
 
 /* Some custom firmwares append fields to SubGhzRadioPreset and read them when
  * serializing. The zeroed tail keeps those reads inside our own memory. */
@@ -30,6 +35,7 @@ struct SsDecoder {
     FuriMutex* mutex; /* guards ring: fed by the radio thread, copied by the UI thread */
     SsPulseRing ring;
     SsDedupe dedupe;
+    atomic_uint frame_count; /* written by the radio thread, read by the UI thread */
     SsCapture capture; /* too big for the radio thread's stack */
     SsDecodedCallback callback;
     void* context;
@@ -65,12 +71,12 @@ static bool read_decoded_fields(SsDecoder* decoder, SubGhzProtocolDecoderBase* d
     if(!flipper_format_rewind(format) ||
        !flipper_format_read_hex(format, "Key", key_bytes, KEY_BYTES))
         return false;
-    if(!read_uint32(format, "TE", &capture->te_us)) capture->te_us = 0;
 
-    capture->bit_count = MIN(bit_count, (uint32_t)SS_KEY_BITS_MAX);
-    capture->key = 0;
+    uint64_t key = 0;
     for(size_t i = 0; i < KEY_BYTES; i++)
-        capture->key = (capture->key << BITS_PER_BYTE) | key_bytes[i];
+        key = (key << BITS_PER_BYTE) | key_bytes[i];
+    ss_capture_set_key(capture, bit_count, key);
+    if(flipper_format_key_exist(format, FIRST_PACKET_FIELD)) capture->key_is_partial = true;
     return true;
 }
 
@@ -83,6 +89,7 @@ static void on_protocol_decoded(
     SsCapture* capture = &decoder->capture;
 
     if(!read_decoded_fields(decoder, decoder_base)) return;
+    atomic_fetch_add(&decoder->frame_count, 1);
     strlcpy(capture->protocol, decoder_base->protocol->name, sizeof(capture->protocol));
     if(!ss_dedupe_is_new(&decoder->dedupe, capture->protocol, capture->key, furi_get_tick()))
         return;
@@ -157,13 +164,15 @@ void ss_decoder_feed_sample(SsDecoder* decoder, const SsSample* sample) {
     }
 }
 
+uint32_t ss_decoder_get_frame_count(const SsDecoder* decoder) {
+    return atomic_load(&decoder->frame_count);
+}
+
 void ss_decoder_snapshot(SsDecoder* decoder, SsCapture* capture) {
     strlcpy(capture->protocol, SS_PROTOCOL_UNRECOGNIZED, sizeof(capture->protocol));
     capture->kind = SsKindUnknown;
     capture->frequency_hz = decoder->padded_preset.preset.frequency;
-    capture->bit_count = 0;
-    capture->key = 0;
-    capture->te_us = 0;
+    ss_capture_set_key(capture, 0, 0);
     furi_mutex_acquire(decoder->mutex, FuriWaitForever);
     ss_pulse_ring_copy_to(&decoder->ring, capture);
     furi_mutex_release(decoder->mutex);

@@ -15,5 +15,5 @@ View* ss_live_view_get_view(SsLiveView* live_view);
 void ss_live_view_set_frequency(SsLiveView* live_view, uint32_t frequency_hz);
 void ss_live_view_set_rssi(SsLiveView* live_view, float rssi_dbm);
 
-/* Up to two lines. The text must outlive the view. */
+/* Up to two lines. The text is copied. */
 void ss_live_view_set_message(SsLiveView* live_view, const char* message);

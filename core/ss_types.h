@@ -21,9 +21,10 @@ typedef struct {
     char protocol[SS_PROTOCOL_NAME_MAX];
     SsKind kind;
     uint32_t frequency_hz;
-    uint8_t bit_count; /* 0 when nothing was decoded, never above SS_KEY_BITS_MAX */
+    uint16_t reported_bits; /* length of the code according to the firmware */
+    uint8_t bit_count; /* bits of key in use: 0 when nothing was decoded, at most 64 */
+    bool key_is_partial; /* the firmware keeps the rest of the code outside the key */
     uint64_t key; /* bits in the order they were sent, first bit is the MSB */
-    uint32_t te_us; /* 0 when the decoder does not report it */
     uint16_t pulse_count;
     bool pulses_truncated;
     int32_t pulses[SS_PULSE_MAX]; /* microseconds, oldest first; + is high, - is low */

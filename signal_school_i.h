@@ -43,7 +43,9 @@ typedef struct {
     bool has_marked;
     SsCapture burst_snapshot;
     SsBurst burst;
+    uint32_t frames_seen; /* decoder frame count already told to burst */
     uint32_t listening_since_ms;
+    bool latest_is_heard; /* latest came from the radio, not from an example */
 } SignalSchoolApp;
 
 /* Makes a capture the latest one and tells the current scene. Any thread. */

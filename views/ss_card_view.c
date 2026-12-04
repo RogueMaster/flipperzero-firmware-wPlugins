@@ -106,7 +106,7 @@ static void draw_summary(Canvas* canvas, const SsCardViewModel* model) {
     draw_header(canvas, capture->protocol, NULL);
     ss_format_frequency(capture->frequency_hz, frequency, sizeof(frequency));
     if(capture->bit_count) {
-        snprintf(text, sizeof(text), "%s, %u bits", frequency, capture->bit_count);
+        snprintf(text, sizeof(text), "%s, %u bits", frequency, capture->reported_bits);
     } else {
         strlcpy(text, frequency, sizeof(text));
     }
@@ -207,6 +207,12 @@ static void draw_bits(Canvas* canvas, const SsCardViewModel* model) {
                 canvas, &profile->groups[i], strip_cell_width(capture->bit_count));
         draw_group_row(canvas, model, i);
     }
+    if(capture->key_is_partial)
+        canvas_draw_str(
+            canvas,
+            1,
+            BITS_FIRST_ROW_Y + profile->group_count * TEXT_LINE_H,
+            "Only part of the code.");
 }
 
 static int32_t pulse_width_px(int32_t pulse_us) {
@@ -435,7 +441,7 @@ static void set_comparison(SsCardViewModel* model, const SsCapture* marked) {
     ss_compare_sentence(
         &model->comparison, &model->capture, model->sentence, sizeof(model->sentence));
     model->has_comparison = true;
-    if(model->comparison.same_protocol) model->layer = SsLayerCompare;
+    if(model->comparison.same_protocol && model->capture.bit_count) model->layer = SsLayerCompare;
 }
 
 static void clear_comparison(SsCardViewModel* model) {

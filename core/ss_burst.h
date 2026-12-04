@@ -17,7 +17,10 @@ typedef enum {
 /* Spots strong signals the firmware has no decoder for. */
 typedef struct {
     bool active;
-    bool explained; /* a protocol decoded during this burst */
+    /* A protocol decoded during this burst. An explained burst lasts until a full
+     * SS_UNRECOGNIZED_WAIT_MS of quiet, because some firmware decoders stay
+     * silent when the same button is still held or pressed again. */
+    bool explained;
     uint32_t first_ms;
     uint32_t last_ms; /* last sample above the threshold */
 } SsBurst;

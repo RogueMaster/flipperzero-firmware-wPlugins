@@ -20,6 +20,7 @@ void ss_scene_examples_on_enter(void* context) {
 /* The menu scene stopped the radio, so nothing else feeds the decoder. */
 static void play_example(SignalSchoolApp* app, uint32_t index) {
     scene_manager_set_scene_state(app->scene_manager, SsScene_examples, index);
+    app->latest_is_heard = false;
     ss_decoder_reset(app->decoder);
     ss_decoder_set_frequency(app->decoder, EXAMPLE_FREQUENCY_HZ);
     ss_decoder_feed_sample(app->decoder, ss_sample_get(index));
