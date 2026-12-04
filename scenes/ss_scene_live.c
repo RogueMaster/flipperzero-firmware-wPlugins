@@ -4,8 +4,6 @@
 #define LATEST_MAX    48
 #define MESSAGE_MAX   80
 
-static const uint32_t frequencies_hz[] = {315000000, 433920000, 868350000};
-
 static void show_radio_error(SignalSchoolApp* app) {
     widget_reset(app->widget);
     widget_add_string_multiline_element(
@@ -44,7 +42,7 @@ static void show_message(SignalSchoolApp* app, const char* alone, const char* af
 }
 
 static void start_listening(SignalSchoolApp* app) {
-    const uint32_t frequency_hz = frequencies_hz[app->frequency_index];
+    const uint32_t frequency_hz = signal_school_frequency_hz(app);
     if(!ss_radio_start(app->radio, frequency_hz)) {
         show_radio_error(app);
         return;
@@ -60,8 +58,7 @@ static void start_listening(SignalSchoolApp* app) {
 }
 
 static void change_frequency(SignalSchoolApp* app, int8_t step) {
-    const uint8_t count = COUNT_OF(frequencies_hz);
-    app->frequency_index = (app->frequency_index + count + step) % count;
+    signal_school_step_frequency(app, step);
     start_listening(app);
 }
 
@@ -113,6 +110,7 @@ bool ss_scene_live_on_event(void* context, SceneManagerEvent event) {
     switch(event.event) {
     case SsEventCaptured:
         app->latest_is_heard = true;
+        signal_school_notify(app, SsNoticeHeard);
         ss_card_view_show_summary(app->card_view);
         scene_manager_next_scene(app->scene_manager, SsScene_card);
         return true;

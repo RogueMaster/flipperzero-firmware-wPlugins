@@ -19,6 +19,7 @@ bool ss_scene_card_on_event(void* context, SceneManagerEvent event) {
     switch(event.event) {
     case SsEventCaptured:
         show_latest(app);
+        signal_school_notify(app, SsNoticeHeard);
         return true;
     case SsEventToggleMark:
         app->has_marked = ss_card_view_toggle_mark(app->card_view, &app->marked);

@@ -8,4 +8,7 @@ typedef enum {
     SsEventFrequencyNext,
     SsEventOpenMenu,
     SsEventToggleMark,
+    SsEventReceiverLeft,
+    SsEventReceiverRight,
+    SsEventReceiverCopy,
 } SsEvent;

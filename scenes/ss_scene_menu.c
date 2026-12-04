@@ -1,6 +1,7 @@
 #include "../signal_school_i.h"
 
 typedef enum {
+    MenuItemReceiver,
     MenuItemExamples,
     MenuItemAbout,
 } MenuItem;
@@ -16,6 +17,7 @@ void ss_scene_menu_on_enter(void* context) {
     ss_radio_stop(app->radio);
 
     submenu_set_header(app->submenu, "Signal School");
+    submenu_add_item(app->submenu, "Receiver", MenuItemReceiver, on_item_selected, app);
     submenu_add_item(app->submenu, "Examples", MenuItemExamples, on_item_selected, app);
     submenu_add_item(app->submenu, "About", MenuItemAbout, on_item_selected, app);
     submenu_set_selected_item(
@@ -33,6 +35,9 @@ bool ss_scene_menu_on_event(void* context, SceneManagerEvent event) {
     if(event.type != SceneManagerEventTypeCustom) return false;
 
     switch(event.event) {
+    case MenuItemReceiver:
+        open_item(app, MenuItemReceiver, SsScene_receiver);
+        return true;
     case MenuItemExamples:
         open_item(app, MenuItemExamples, SsScene_examples);
         return true;

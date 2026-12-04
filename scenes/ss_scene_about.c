@@ -14,6 +14,10 @@ void ss_scene_about_on_enter(void* context) {
         "remotes and explains\n"
         "what it hears.\n\n"
         "It never transmits.\n\n"
+        "Receiver is make-believe:\n"
+        "it remembers used codes.\n"
+        "A real one checks a\n"
+        "counter instead.\n\n"
         "Use it only on your\n"
         "own devices.\n\n"
         "MIT licensed.");
