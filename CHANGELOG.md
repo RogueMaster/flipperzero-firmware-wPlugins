@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.9](https://github.com/Endika/flipper-nfc-stock/compare/v0.1.8...v0.1.9) (2026-12-04)
+
+
+### Bug Fixes
+
+* rebuild for firmware 1.5.1 (API 88.2) ([ae50471](https://github.com/Endika/flipper-nfc-stock/commit/ae5047191a86739edc13c764a7885a9454bdae35))
+
 ## [0.1.8](https://github.com/Endika/flipper-nfc-stock/compare/v0.1.7...v0.1.8) (2026-12-04)
 
 
