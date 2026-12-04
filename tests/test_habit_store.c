@@ -492,6 +492,7 @@ static void test_tmp_read_error_blocks_without_quarantine(void) {
     char notice[256];
     HfStoreLoadStatus status = habit_store_load(&port, &store, notice, sizeof(notice));
     assert(status == HfStoreLoadStatError);
+    assert(store.save_blocked);
     assert(notice[0] != '\0');
     assert(fake_find(&fs, HABITFLOW_BIN_BAD) == NULL);
     assert(fake_find(&fs, HABITFLOW_BIN) != NULL);
@@ -513,6 +514,7 @@ static void test_tmp_read_error_with_missing_bin_blocks(void) {
     char notice[256];
     HfStoreLoadStatus status = habit_store_load(&port, &store, notice, sizeof(notice));
     assert(status == HfStoreLoadStatError);
+    assert(store.save_blocked);
     assert(notice[0] != '\0');
     assert(fake_find(&fs, HABITFLOW_BIN) == NULL);
     assert(fake_find(&fs, HABITFLOW_BIN_TMP) != NULL);
@@ -654,6 +656,339 @@ static void test_tmp_short_read_with_missing_bin_quarantines_tmp(void) {
     assert(strcmp(reloaded.habits[0].name, "Read") == 0);
 }
 
+static void __attribute__((noinline)) dirty_stack(void) {
+    volatile uint8_t junk[4096];
+    for (size_t i = 0; i < sizeof(junk); i++) {
+        junk[i] = 0xFF;
+    }
+}
+
+static bool habits_equal(const Habit *a, const Habit *b) {
+    return memcmp(a, b, sizeof(*a)) == 0;
+}
+
+static bool is_zeroed(const void *p, size_t len) {
+    const uint8_t *bytes = p;
+    for (size_t i = 0; i < len; i++) {
+        if (bytes[i] != 0) {
+            return false;
+        }
+    }
+    return true;
+}
+
+static Habit full_habit(void) {
+    Habit h = {0};
+    memcpy(h.name, "Meditate daily", 15);
+    h.streak = 7;
+    h.max_streak = 9;
+    h.completed_today = true;
+    const uint8_t history[HF_HISTORY_DAYS] = {1, 0, 1, 1, 0, 1, 1};
+    memcpy(h.history, history, sizeof(history));
+    h.goal_days = 30;
+    h.mastered = true;
+    return h;
+}
+
+static void test_every_field_survives_save_and_load(void) {
+    FakeFs fs = {0};
+    HfStorePort port = fake_port(&fs);
+    HabitStore store;
+    habit_store_init(&store);
+    store.session_date_packed = 20261204u;
+    store.habits[0] = full_habit();
+    store.habits[1] = make_habit("Idle");
+    store.habit_count = 2;
+    assert(habit_store_save(&port, &store));
+
+    HabitStore loaded;
+    char notice[256];
+    assert(habit_store_load(&port, &loaded, notice, sizeof(notice)) == HfStoreLoadOk);
+    assert(loaded.session_date_packed == 20261204u);
+    assert(loaded.habit_count == 2);
+    assert(habits_equal(&loaded.habits[0], &store.habits[0]));
+    assert(habits_equal(&loaded.habits[1], &store.habits[1]));
+    assert(is_zeroed(&loaded.habits[2], sizeof(Habit)));
+    assert(!loaded.save_blocked);
+}
+
+static void test_empty_store_survives_save_and_load(void) {
+    FakeFs fs = {0};
+    HfStorePort port = fake_port(&fs);
+    HabitStore store;
+    habit_store_init(&store);
+    store.session_date_packed = 20261204u;
+    assert(habit_store_save(&port, &store));
+
+    HabitStore loaded;
+    char notice[256];
+    assert(habit_store_load(&port, &loaded, notice, sizeof(notice)) == HfStoreLoadOk);
+    assert(loaded.habit_count == 0 && loaded.session_date_packed == 20261204u);
+}
+
+static void test_full_store_survives_save_and_load(void) {
+    FakeFs fs = {0};
+    HfStorePort port = fake_port(&fs);
+    HabitStore store;
+    habit_store_init(&store);
+    for (int i = 0; i < HF_HABITS_MAX; i++) {
+        char name[HF_HABIT_NAME_MAX];
+        snprintf(name, sizeof(name), "Habit %d", i);
+        store.habits[i] = make_habit(name);
+    }
+    store.habit_count = HF_HABITS_MAX;
+    assert(habit_store_save(&port, &store));
+
+    HabitStore loaded;
+    char notice[256];
+    assert(habit_store_load(&port, &loaded, notice, sizeof(notice)) == HfStoreLoadOk);
+    assert(loaded.habit_count == HF_HABITS_MAX);
+    assert(strcmp(loaded.habits[HF_HABITS_MAX - 1].name, "Habit 11") == 0);
+}
+
+static void test_loaded_name_is_always_terminated(void) {
+    FakeFs fs = {0};
+    HfStorePort port = fake_port(&fs);
+    HabitStore store;
+    habit_store_init(&store);
+    memset(store.habits[0].name, 'A', HF_HABIT_NAME_MAX);
+    store.habit_count = 1;
+    assert(habit_store_save(&port, &store));
+
+    HabitStore loaded;
+    char notice[256];
+    assert(habit_store_load(&port, &loaded, notice, sizeof(notice)) == HfStoreLoadOk);
+    assert(loaded.habits[0].name[HF_HABIT_NAME_MAX - 1] == '\0');
+    assert(strlen(loaded.habits[0].name) == HF_HABIT_NAME_MAX - 1);
+}
+
+static void test_loaded_goal_days_are_clamped_into_range(void) {
+    static const struct {
+        uint16_t saved, loaded;
+    } cases[] = {
+        {0, HF_DEFAULT_GOAL},           {HF_GOAL_MIN, HF_GOAL_MIN}, {HF_GOAL_MAX, HF_GOAL_MAX},
+        {HF_GOAL_MAX + 1, HF_GOAL_MAX}, {UINT16_MAX, HF_GOAL_MAX},
+    };
+    const size_t count = sizeof(cases) / sizeof(cases[0]);
+    FakeFs fs = {0};
+    HfStorePort port = fake_port(&fs);
+    HabitStore store;
+    habit_store_init(&store);
+    for (size_t i = 0; i < count; i++) {
+        store.habits[i] = make_habit("Goal");
+        store.habits[i].goal_days = cases[i].saved;
+    }
+    store.habit_count = (uint32_t)count;
+    assert(habit_store_save(&port, &store));
+
+    HabitStore loaded;
+    char notice[256];
+    assert(habit_store_load(&port, &loaded, notice, sizeof(notice)) == HfStoreLoadOk);
+    for (size_t i = 0; i < count; i++) {
+        assert(loaded.habits[i].goal_days == cases[i].loaded);
+    }
+}
+
+static void test_load_resets_a_dirty_store(void) {
+    FakeFs fs = {0};
+    HfStorePort port = fake_port(&fs);
+    HabitStore store;
+    memset(&store, 0xFF, sizeof(store));
+    char notice[256];
+    assert(habit_store_load(&port, &store, notice, sizeof(notice)) == HfStoreLoadMissing);
+    assert(store.habit_count == 0 && store.session_date_packed == 0 && !store.save_blocked);
+}
+
+static void test_load_ignores_a_zero_sized_notice_buffer(void) {
+    FakeFs fs = {0};
+    HfStorePort port = fake_port(&fs);
+    HabitStore store;
+    char notice[1] = {'X'};
+    assert(habit_store_load(&port, &store, notice, 0) == HfStoreLoadMissing);
+    assert(notice[0] == 'X');
+}
+
+static void test_rescued_tmp_leaves_no_stale_data_past_its_habits(void) {
+    FakeFs fs = {0};
+    HfStorePort port = fake_port(&fs);
+    HabitStore seed;
+    habit_store_init(&seed);
+    seed.habits[0] = make_habit("Run");
+    seed.habit_count = 1;
+    assert(habit_store_save(&port, &seed));
+    const FakeFile *bin = fake_find(&fs, HABITFLOW_BIN);
+    fake_seed(&fs, HABITFLOW_BIN_TMP, bin->data, bin->len);
+    fake_remove(&fs, HABITFLOW_BIN);
+
+    HabitStore store;
+    char notice[256];
+    dirty_stack();
+    assert(habit_store_load(&port, &store, notice, sizeof(notice)) == HfStoreLoadOk);
+    assert(store.habit_count == 1 && !store.save_blocked);
+    assert(is_zeroed(&store.habits[1], sizeof(Habit)));
+}
+
+static HfStoreLoadStatus load_garbage_bin(FakeFs *fs, char *notice, size_t notice_size,
+                                          HabitStore *store) {
+    const uint8_t garbage[4] = {1, 2, 3, 4};
+    fake_seed(fs, HABITFLOW_BIN, garbage, sizeof(garbage));
+    HfStorePort port = fake_port(fs);
+    return habit_store_load(&port, store, notice, notice_size);
+}
+
+static void test_notice_names_a_kept_backup(void) {
+    FakeFs fs = {0};
+    HabitStore store;
+    char notice[256];
+    assert(load_garbage_bin(&fs, notice, sizeof(notice), &store) == HfStoreLoadCorrupt);
+    assert(strstr(notice, "A copy was kept as") != NULL);
+    assert(strstr(notice, HABITFLOW_BIN_BAD) != NULL);
+    assert(!store.save_blocked);
+}
+
+static void test_notice_says_every_backup_slot_is_full(void) {
+    FakeFs fs = {0};
+    fill_all_backup_slots(&fs);
+    HabitStore store;
+    char notice[256];
+    assert(load_garbage_bin(&fs, notice, sizeof(notice), &store) == HfStoreLoadCorrupt);
+    assert(strstr(notice, "every backup slot is full") != NULL);
+    assert(store.save_blocked);
+}
+
+static void test_notice_says_the_backup_could_not_be_made(void) {
+    FakeFs fs = {0};
+    fs.fail_rename_to = HABITFLOW_BIN_BAD;
+    HabitStore store;
+    char notice[256];
+    assert(load_garbage_bin(&fs, notice, sizeof(notice), &store) == HfStoreLoadCorrupt);
+    assert(strstr(notice, "couldn't be backed up") != NULL);
+    assert(store.save_blocked);
+}
+
+static void test_save_ignores_a_garbage_tmp_next_to_a_good_bin(void) {
+    FakeFs fs = {0};
+    HfStorePort port = fake_port(&fs);
+    HabitStore store;
+    habit_store_init(&store);
+    store.habits[0] = make_habit("Run");
+    store.habit_count = 1;
+    assert(habit_store_save(&port, &store));
+    const uint8_t garbage[4] = {1, 2, 3, 4};
+    fake_seed(&fs, HABITFLOW_BIN_TMP, garbage, sizeof(garbage));
+
+    Habit h = make_habit("Read");
+    assert(habit_store_add(&port, &store, &h));
+    assert(!store.save_blocked);
+    assert(fake_find(&fs, HABITFLOW_BIN_TMP) == NULL);
+}
+
+static void test_save_blocks_when_promoting_tmp_fails(void) {
+    FakeFs fs = {0};
+    HfStorePort port = fake_port(&fs);
+    HabitStore store;
+    habit_store_init(&store);
+    store.habits[0] = make_habit("Run");
+    store.habit_count = 1;
+    assert(habit_store_save(&port, &store));
+    const FakeFile *bin = fake_find(&fs, HABITFLOW_BIN);
+    fake_seed(&fs, HABITFLOW_BIN_TMP, bin->data, bin->len);
+    fake_remove(&fs, HABITFLOW_BIN);
+
+    fs.fail_rename_to = HABITFLOW_BIN;
+    assert(!habit_store_save(&port, &store));
+    // cppcheck-suppress redundantAssignment ; read by fake_rename through the port's
+    // function pointer, which cppcheck can't trace.
+    fs.fail_rename_to = NULL;
+    assert(store.save_blocked);
+    assert(!habit_store_save(&port, &store));
+    assert(fake_find(&fs, HABITFLOW_BIN_TMP) != NULL);
+}
+
+static void test_save_blocks_when_tmp_is_garbage_and_bin_is_missing(void) {
+    FakeFs fs = {0};
+    HfStorePort port = fake_port(&fs);
+    const uint8_t garbage[4] = {1, 2, 3, 4};
+    fake_seed(&fs, HABITFLOW_BIN_TMP, garbage, sizeof(garbage));
+    HabitStore store;
+    habit_store_init(&store);
+
+    assert(!habit_store_save(&port, &store));
+    assert(store.save_blocked);
+    const FakeFile *tmp = fake_find(&fs, HABITFLOW_BIN_TMP);
+    assert(tmp && tmp->len == sizeof(garbage) && memcmp(tmp->data, garbage, sizeof(garbage)) == 0);
+}
+
+static void test_add_refuses_a_thirteenth_habit(void) {
+    FakeFs fs = {0};
+    HfStorePort port = fake_port(&fs);
+    HabitStore store;
+    habit_store_init(&store);
+    const Habit h = make_habit("Run");
+    for (int i = 0; i < HF_HABITS_MAX; i++) {
+        assert(habit_store_add(&port, &store, &h));
+    }
+    assert(!habit_store_add(&port, &store, &h));
+    assert(store.habit_count == HF_HABITS_MAX);
+}
+
+static void test_replace_at_persists_only_a_valid_index(void) {
+    FakeFs fs = {0};
+    HfStorePort port = fake_port(&fs);
+    HabitStore store;
+    habit_store_init(&store);
+    Habit run = make_habit("Run");
+    assert(habit_store_add(&port, &store, &run));
+
+    Habit read = make_habit("Read");
+    assert(!habit_store_replace_at(&port, &store, 1, &read));
+    assert(strcmp(store.habits[0].name, "Run") == 0);
+    assert(habit_store_replace_at(&port, &store, 0, &read));
+
+    HabitStore loaded;
+    char notice[256];
+    assert(habit_store_load(&port, &loaded, notice, sizeof(notice)) == HfStoreLoadOk);
+    assert(loaded.habit_count == 1 && strcmp(loaded.habits[0].name, "Read") == 0);
+}
+
+static void test_delete_at_closes_the_gap_and_persists(void) {
+    FakeFs fs = {0};
+    HfStorePort port = fake_port(&fs);
+    HabitStore store;
+    habit_store_init(&store);
+    const char *names[] = {"A", "B", "C", "D"};
+    for (int i = 0; i < 4; i++) {
+        Habit h = make_habit(names[i]);
+        assert(habit_store_add(&port, &store, &h));
+    }
+
+    assert(habit_store_delete_at(&port, &store, 1));
+    assert(store.habit_count == 3);
+    assert(strcmp(store.habits[0].name, "A") == 0);
+    assert(strcmp(store.habits[1].name, "C") == 0);
+    assert(strcmp(store.habits[2].name, "D") == 0);
+    assert(is_zeroed(&store.habits[3], sizeof(Habit)));
+
+    HabitStore loaded;
+    char notice[256];
+    assert(habit_store_load(&port, &loaded, notice, sizeof(notice)) == HfStoreLoadOk);
+    assert(loaded.habit_count == 3 && strcmp(loaded.habits[1].name, "C") == 0);
+}
+
+static void test_delete_at_rejects_an_index_past_the_end(void) {
+    FakeFs fs = {0};
+    HfStorePort port = fake_port(&fs);
+    HabitStore store;
+    habit_store_init(&store);
+    assert(!habit_store_delete_at(&port, &store, 0));
+    Habit h = make_habit("A");
+    assert(habit_store_add(&port, &store, &h));
+    assert(!habit_store_delete_at(&port, &store, 1));
+    assert(store.habit_count == 1);
+    assert(habit_store_delete_at(&port, &store, 0));
+    assert(store.habit_count == 0);
+}
+
 int main(void) {
     test_corrupt_survives_next_save();
     test_missing_writes_nothing();
@@ -669,6 +1004,24 @@ int main(void) {
     test_save_promotes_tmp_before_risking_it_on_a_failed_write();
     test_tmp_short_read_with_corrupt_bin_still_quarantines_bin();
     test_tmp_short_read_with_missing_bin_quarantines_tmp();
+    test_every_field_survives_save_and_load();
+    test_empty_store_survives_save_and_load();
+    test_full_store_survives_save_and_load();
+    test_loaded_name_is_always_terminated();
+    test_loaded_goal_days_are_clamped_into_range();
+    test_load_resets_a_dirty_store();
+    test_load_ignores_a_zero_sized_notice_buffer();
+    test_rescued_tmp_leaves_no_stale_data_past_its_habits();
+    test_notice_names_a_kept_backup();
+    test_notice_says_every_backup_slot_is_full();
+    test_notice_says_the_backup_could_not_be_made();
+    test_save_ignores_a_garbage_tmp_next_to_a_good_bin();
+    test_save_blocks_when_promoting_tmp_fails();
+    test_save_blocks_when_tmp_is_garbage_and_bin_is_missing();
+    test_add_refuses_a_thirteenth_habit();
+    test_replace_at_persists_only_a_valid_index();
+    test_delete_at_closes_the_gap_and_persists();
+    test_delete_at_rejects_an_index_past_the_end();
     puts("test_habit_store: ok");
     return 0;
 }
