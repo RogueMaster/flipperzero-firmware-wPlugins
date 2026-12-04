@@ -54,41 +54,37 @@ void process_duplicates(HashDatabase *db) {
 
     sort_records(db->records, db->count);
 
-    for (size_t i = 0; i < db->count; i++) {
-        bool is_start = false;
-        if (i < db->count - 1 && records_match(&db->records[i], &db->records[i + 1])) {
-            if (i == 0 || !records_match(&db->records[i], &db->records[i - 1])) {
-                is_start = true;
-            }
+    size_t i = 0;
+    while (i < db->count) {
+        size_t j = i + 1;
+        while (j < db->count && records_match(&db->records[j], &db->records[i])) {
+            j++;
         }
 
-        if (is_start) {
-            size_t j = i;
-            while (j < db->count && records_match(&db->records[j], &db->records[i])) {
-                j++;
-            }
-
-            // Only add group if we have actual duplicates (> 1 file)
-            if (j - i > 1) {
-                db->groups[db->num_groups].hash = db->records[i].hash;
-                db->groups[db->num_groups].size = db->records[i].size;
-                db->groups[db->num_groups].start_index = i;
-                db->groups[db->num_groups].count = j - i;
-                db->num_groups++;
-            }
+        if (j - i > 1) {
+            db->groups[db->num_groups].hash = db->records[i].hash;
+            db->groups[db->num_groups].size = db->records[i].size;
+            db->groups[db->num_groups].start_index = i;
+            db->groups[db->num_groups].count = j - i;
+            db->num_groups++;
         }
+        i = j;
     }
+}
+
+static bool group_covers(const HashDatabase *db, const DuplicateGroup *group, size_t selected) {
+    if (group->count > db->count || group->start_index > db->count - group->count)
+        return false;
+    return selected >= group->start_index && selected - group->start_index < group->count;
 }
 
 bool db_has_identical_peer(const HashDatabase *db, size_t selected, FileRecordsEqual equal,
                            void *context) {
-    if (!db || !equal || selected >= db->count)
+    if (!db || !equal)
         return false;
     for (size_t g = 0; g < db->num_groups; g++) {
         const DuplicateGroup *group = &db->groups[g];
-        if (group->start_index > selected || group->start_index >= db->count ||
-            group->count > db->count - group->start_index ||
-            selected - group->start_index >= group->count)
+        if (!group_covers(db, group, selected))
             continue;
         for (size_t i = group->start_index; i < group->start_index + group->count; i++)
             if (i != selected && equal(&db->records[selected], &db->records[i], context))
@@ -161,7 +157,7 @@ bool path_is_ext_root(const char *path) {
 }
 
 bool path_parent(const char *path, char *out, size_t cap) {
-    if (path == NULL || path_is_ext_root(path))
+    if (path == NULL)
         return false;
 
     const char *slash = strrchr(path, '/');
