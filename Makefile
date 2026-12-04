@@ -10,30 +10,55 @@ FLIPPER_FIRMWARE_PATH ?= <Path>/flipperzero-firmware
 
 PWD = $(shell pwd)
 
+ifeq ($(origin CC),default)
 CC = gcc
+endif
 CFLAGS = -Wall -Wextra -Werror -std=c11 -I.
+BUILD = build
 
-.PHONY: all help test prepare fap clean clean_firmware format linter
+.PHONY: all help test test-bins prepare fap clean clean_firmware format format-check linter
 
 all: test
 
 help:
 	@echo "Targets for $(PROJECT_NAME):"
-	@echo "  make test           - Host unit tests (habit + date logic, store recovery)"
+	@echo "  make test           - Build and run host unit tests (habit + date logic, store recovery)"
+	@echo "  make test-bins      - Build the unit tests without running them"
 	@echo "  make prepare        - Symlink app into firmware applications_user"
 	@echo "  make fap            - Clean firmware build + compile .fap"
 	@echo "  make format         - clang-format"
+	@echo "  make format-check   - clang-format dry run (CI)"
 	@echo "  make linter         - cppcheck"
-	@echo "  make clean          - Remove local objects"
+	@echo "  make clean          - Remove build/"
 	@echo "  make clean_firmware - rm firmware build dir"
 
-FORMAT_FILES := $(shell git ls-files '*.c' '*.h' 2>/dev/null)
-ifeq ($(strip $(FORMAT_FILES)),)
-FORMAT_FILES := $(shell find . -type f \( -name '*.c' -o -name '*.h' \) ! -path './.git/*' | sort)
-endif
+# --- host tests ---
+SRCS = src/domain/habit.c src/domain/habit_date.c src/domain/hf_store_status.c src/persistence/habit_store.c
+TEST_BINS = $(BUILD)/test_habit $(BUILD)/test_store_status $(BUILD)/test_habit_store
 
+$(BUILD)/test_habit: $(BUILD)/src/domain/habit_date.o $(BUILD)/src/domain/habit.o
+$(BUILD)/test_store_status: $(BUILD)/src/domain/hf_store_status.o
+$(BUILD)/test_habit_store: $(BUILD)/src/domain/habit.o $(BUILD)/src/domain/hf_store_status.o $(BUILD)/src/persistence/habit_store.o
+
+test: test-bins
+	@for t in $(TEST_BINS); do ./$$t || exit 1; done
+test-bins: $(TEST_BINS)
+
+$(BUILD)/test_%: $(BUILD)/tests/test_%.o
+	$(CC) $(CFLAGS) -o $@ $^
+$(BUILD)/%.o: %.c
+	@mkdir -p $(@D)
+	$(CC) $(CFLAGS) -MMD -MP -c $< -o $@
+.SECONDARY:
+-include $(shell find $(BUILD) -name '*.d' 2>/dev/null)
+
+# --- format / lint ---
+FORMAT_FILES := $(shell git ls-files '*.c' '*.h' 2>/dev/null)
+LINT_FILES := $(shell git ls-files '*.c' 2>/dev/null)
 format:
 	clang-format -i $(FORMAT_FILES)
+format-check:
+	clang-format --dry-run --Werror $(FORMAT_FILES)
 
 # constParameterPointer suppression: the four hf_views_*_input handlers are assigned to
 # view_set_input_callback, whose ViewInputCallback is `bool (*)(InputEvent*, void*)`. They only
@@ -47,44 +72,7 @@ linter:
 		--suppress=missingIncludeSystem \
 		--suppress=constParameterPointer:src/app/hf_views.c \
 		--suppress=unusedFunction:main.c \
-		src/domain/habit.c src/domain/habit_date.c src/domain/hf_store_status.c \
-		src/persistence/habit_store.c src/platform/hf_rtc.c src/platform/hf_storage.c \
-		src/application/hf_session_service.c \
-		src/app/habitflow_app.c src/app/hf_views.c main.c \
-		tests/test_habit.c tests/test_store_status.c tests/test_habit_store.c
-
-OBJS = habit_date.o habit.o test_habit.o
-STATUS_OBJS = hf_store_status.o test_store_status.o
-STORE_OBJS = habit.o hf_store_status.o habit_store.o test_habit_store.o
-
-test: $(OBJS) $(STATUS_OBJS) $(STORE_OBJS)
-	$(CC) $(CFLAGS) -o test_habit $(OBJS)
-	./test_habit
-	$(CC) $(CFLAGS) -o test_store_status $(STATUS_OBJS)
-	./test_store_status
-	$(CC) $(CFLAGS) -o test_habit_store $(STORE_OBJS)
-	./test_habit_store
-
-habit_date.o: src/domain/habit_date.c include/domain/habit_date.h
-	$(CC) $(CFLAGS) -c src/domain/habit_date.c -o habit_date.o
-
-habit.o: src/domain/habit.c include/domain/habit.h
-	$(CC) $(CFLAGS) -c src/domain/habit.c -o habit.o
-
-test_habit.o: tests/test_habit.c include/domain/habit.h include/domain/habit_date.h
-	$(CC) $(CFLAGS) -c tests/test_habit.c -o test_habit.o
-
-hf_store_status.o: src/domain/hf_store_status.c include/domain/hf_store_status.h
-	$(CC) $(CFLAGS) -c src/domain/hf_store_status.c -o hf_store_status.o
-
-test_store_status.o: tests/test_store_status.c include/domain/hf_store_status.h
-	$(CC) $(CFLAGS) -c tests/test_store_status.c -o test_store_status.o
-
-habit_store.o: src/persistence/habit_store.c include/persistence/habit_store.h include/ports/hf_store_port.h
-	$(CC) $(CFLAGS) -c src/persistence/habit_store.c -o habit_store.o
-
-test_habit_store.o: tests/test_habit_store.c include/persistence/habit_store.h include/ports/hf_store_port.h
-	$(CC) $(CFLAGS) -c tests/test_habit_store.c -o test_habit_store.o
+		$(LINT_FILES)
 
 prepare:
 	@if [ -d "$(FLIPPER_FIRMWARE_PATH)" ]; then \
@@ -106,4 +94,4 @@ fap: prepare clean_firmware clean
 	fi
 
 clean:
-	rm -f *.o tests/*.o test_habit test_store_status test_habit_store
+	rm -rf $(BUILD)

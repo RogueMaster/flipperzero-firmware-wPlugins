@@ -1,9 +1,5 @@
 # Host unit tests (make test)
-*.o
-tests/*.o
-test_habit
-test_store_status
-test_habit_store
+/build/
 
 # Local firmware path override (see Makefile)
 local.mk
