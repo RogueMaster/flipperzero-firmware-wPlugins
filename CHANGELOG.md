@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.3](https://github.com/Endika/flipper-avocado-zero/compare/v0.1.2...v0.1.3) (2026-12-04)
+
+
+### Bug Fixes
+
+* rebuild for firmware 1.5.1 (API 88.2) ([b32d5d1](https://github.com/Endika/flipper-avocado-zero/commit/b32d5d15baa791575fd7df34e1bc8933483e5914))
+
 ## [0.1.2](https://github.com/Endika/flipper-avocado-zero/compare/v0.1.1...v0.1.2) (2026-09-25)
 
 
