@@ -13,6 +13,8 @@ bool stock_item_init(StockItem *item, const char *name, int32_t quantity,
 
   strncpy(item->name, name, MAX_ITEM_NAME - 1);
   item->name[MAX_ITEM_NAME - 1] = '\0';
+  // Zero maps to zero either way.
+  // mull-ignore-next: cxx_lt_to_le
   item->quantity = (quantity < 0) ? 0 : quantity;
   item->min_quantity = min_quantity;
   strncpy(item->location, location, MAX_LOCATION - 1);
@@ -26,6 +28,8 @@ void stock_item_update_quantity(StockItem *item, int32_t change) {
   if (!item)
     return;
 
+  // A sum of exactly zero is stored as zero either way.
+  // mull-ignore-next: cxx_lt_to_le
   if (item->quantity + change < 0) {
     item->quantity = 0;
   } else {

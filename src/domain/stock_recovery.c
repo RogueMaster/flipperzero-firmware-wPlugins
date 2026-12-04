@@ -99,6 +99,8 @@ reconcile_main_with_tmp(const StockStoragePort *port, const char *main_path,
   }
 
   uint8_t *tmp_raw = NULL;
+  // read_raw sets the length whenever it succeeds, the only case it is read.
+  // mull-ignore-next: cxx_init_const
   size_t tmp_raw_len = 0;
   if (!port->read_raw(port->ctx, tmp_path, &tmp_raw, &tmp_raw_len)) {
     /* `.tmp` exists but we can't read it (I/O error or allocation failure):
@@ -170,6 +172,8 @@ StockLoadResult stock_recovery_load(const StockStoragePort *port,
       false; /* Framing or TooLarge: known corrupt, never "unknown" */
   if (main_stat == StoreStatOk) {
     StockItem *main_items = NULL;
+    // read_all sets the count whenever it reports StockReadOk, the only case it
+    // is read. mull-ignore-next: cxx_init_const
     size_t main_count = 0;
     const StockReadOutcome ro =
         port->read_all(port->ctx, main_path, &main_items, &main_count);
@@ -199,6 +203,8 @@ StockLoadResult stock_recovery_load(const StockStoragePort *port,
   bool tmp_unknown = (tmp_stat == StoreStatError);
   bool tmp_exists_but_unreadable = false;
   StockItem *tmp_items = NULL;
+  // read_all sets the count whenever it reports StockReadOk, the only case it
+  // is read. mull-ignore-next: cxx_init_const
   size_t tmp_count = 0;
   bool tmp_parsed_ok = false;
   if (tmp_stat == StoreStatOk) {
@@ -343,6 +349,9 @@ static bool merge_by_uid(const StockItem *items, size_t count,
   if (!grown) {
     return false;
   }
+  // memcpy of zero bytes copies nothing; the guard only keeps a NULL source
+  // out.
+  // mull-ignore-next: cxx_gt_to_ge
   if (count > 0) {
     memcpy(grown, items, count * sizeof(StockItem));
   }
@@ -358,6 +367,8 @@ StockWriteResult stock_recovery_upsert(const StockStoragePort *port,
   StockWriteResult result = {StockWriteFailed, {0}};
 
   StockItem *items = NULL;
+  // stock_recovery_load always sets the count, even when it returns nothing.
+  // mull-ignore-next: cxx_init_const
   size_t count = 0;
   const StockLoadResult load =
       stock_recovery_load(port, main_path, &items, &count);
@@ -372,6 +383,8 @@ StockWriteResult stock_recovery_upsert(const StockStoragePort *port,
   }
 
   StockItem *merged = NULL;
+  // merge_by_uid sets the count whenever it succeeds, the only case it is read.
+  // mull-ignore-next: cxx_init_const
   size_t merged_count = 0;
   const bool merged_ok =
       merge_by_uid(items, count, item, &merged, &merged_count);
@@ -402,6 +415,8 @@ StockWriteResult stock_recovery_delete_at(const StockStoragePort *port,
   StockWriteResult result = {StockWriteFailed, {0}};
 
   StockItem *items = NULL;
+  // stock_recovery_load always sets the count, even when it returns nothing.
+  // mull-ignore-next: cxx_init_const
   size_t count = 0;
   const StockLoadResult load =
       stock_recovery_load(port, main_path, &items, &count);

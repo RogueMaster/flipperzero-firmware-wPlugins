@@ -4,6 +4,7 @@
  * storage_common_rename: remove dst, copy src to dst, then remove src -- with
  * an injectable crash after each step, including a partial copy.
  */
+#include "heap_guard.h"
 #include "include/fs_compat.h" /* STOCK_DB_MAX_BYTES */
 #include "include/stock_recovery.h"
 #include <assert.h>
@@ -36,7 +37,11 @@ typedef struct {
   char force_stat_error_path[STOCK_PATH_MAX];
   char force_blocked_read_path[STOCK_PATH_MAX];
   char force_write_fail_path[STOCK_PATH_MAX];
+  char force_rename_fail_dst[STOCK_PATH_MAX];
 } FakePort;
+
+static void *fake_malloc(size_t size) { return __libc_malloc(size); }
+static void fake_free(void *ptr) { __libc_free(ptr); }
 
 static void fake_port_init(FakePort *fp) { memset(fp, 0, sizeof(*fp)); }
 
@@ -70,7 +75,7 @@ static FakeFile *fake_find_or_alloc(FakePort *fp, const char *path) {
 static void fake_remove(FakePort *fp, const char *path) {
   FakeFile *f = fake_find(fp, path);
   if (f) {
-    free(f->data);
+    fake_free(f->data);
     memset(f, 0, sizeof(*f));
   }
 }
@@ -78,10 +83,10 @@ static void fake_remove(FakePort *fp, const char *path) {
 static void fake_set_bytes(FakePort *fp, const char *path, const uint8_t *data,
                            size_t len) {
   FakeFile *f = fake_find_or_alloc(fp, path);
-  free(f->data);
+  fake_free(f->data);
   f->data = NULL;
   if (len > 0) {
-    f->data = malloc(len);
+    f->data = fake_malloc(len);
     assert(f->data);
     memcpy(f->data, data, len);
   }
@@ -193,6 +198,10 @@ static bool fake_rename(void *ctx, const char *src, const char *dst) {
   if (!s) {
     return false;
   }
+  if (fp->force_rename_fail_dst[0] &&
+      strcmp(fp->force_rename_fail_dst, dst) == 0) {
+    return false;
+  }
 
   const RenameCrashPoint crash = fp->crash_point;
   fp->crash_point = CrashNone;
@@ -263,14 +272,18 @@ static bool file_has_uid(FakePort *fp, const char *path, uint8_t uid) {
   return false;
 }
 
+static void backup_slot_path(int slot, char *out, size_t out_size) {
+  if (slot == 0) {
+    snprintf(out, out_size, "%s.bad", MAIN_PATH);
+  } else {
+    snprintf(out, out_size, "%s.bad%d", MAIN_PATH, slot);
+  }
+}
+
 static bool any_bad_has_uid(FakePort *fp, uint8_t uid) {
   char p[STOCK_PATH_MAX];
   for (int i = 0; i < STORE_BACKUP_SLOTS; i++) {
-    if (i == 0) {
-      snprintf(p, sizeof(p), "%s.bad", MAIN_PATH);
-    } else {
-      snprintf(p, sizeof(p), "%s.bad%d", MAIN_PATH, i);
-    }
+    backup_slot_path(i, p, sizeof(p));
     if (file_has_uid(fp, p, uid)) {
       return true;
     }
@@ -283,6 +296,25 @@ static bool any_bad_has_uid(FakePort *fp, uint8_t uid) {
 static bool survives_anywhere(FakePort *fp, uint8_t uid) {
   return file_has_uid(fp, MAIN_PATH, uid) || file_has_uid(fp, TMP_PATH, uid) ||
          any_bad_has_uid(fp, uid);
+}
+
+static void fill_backup_slots(FakePort *fp) {
+  char slot_path[STOCK_PATH_MAX];
+  for (int i = 0; i < STORE_BACKUP_SLOTS; i++) {
+    const uint8_t marker[1] = {(uint8_t)(0xF0 + i)};
+    backup_slot_path(i, slot_path, sizeof(slot_path));
+    fake_set_bytes(fp, slot_path, marker, sizeof(marker));
+  }
+}
+
+/* Makes the next quarantine fail: either every slot is taken, or a free slot
+ * exists but renaming into it fails. */
+static void arm_quarantine_failure(FakePort *fp, bool slots_full) {
+  if (slots_full) {
+    fill_backup_slots(fp);
+  } else {
+    fp->crash_point = CrashAfterRemoveDst;
+  }
 }
 
 static void test_missing_creates_no_backup(void) {
@@ -370,16 +402,7 @@ static void test_all_backup_slots_full_blocks_without_overwriting(void) {
   StockStoragePort port;
   fake_port_bind(&fp, &port);
 
-  char slot_path[STOCK_PATH_MAX];
-  for (int i = 0; i < STORE_BACKUP_SLOTS; i++) {
-    const uint8_t marker[1] = {(uint8_t)(0xF0 + i)};
-    if (i == 0) {
-      snprintf(slot_path, sizeof(slot_path), "%s.bad", MAIN_PATH);
-    } else {
-      snprintf(slot_path, sizeof(slot_path), "%s.bad%d", MAIN_PATH, i);
-    }
-    fake_set_bytes(&fp, slot_path, marker, sizeof(marker));
-  }
+  fill_backup_slots(&fp);
 
   const uint8_t garbage[3] = {0xAA, 0xBB, 0xCC};
   fake_set_bytes(&fp, MAIN_PATH, garbage, sizeof(garbage));
@@ -392,12 +415,9 @@ static void test_all_backup_slots_full_blocks_without_overwriting(void) {
   assert(main_file && main_file->len == sizeof(garbage) &&
          memcmp(main_file->data, garbage, sizeof(garbage)) == 0);
 
+  char slot_path[STOCK_PATH_MAX];
   for (int i = 0; i < STORE_BACKUP_SLOTS; i++) {
-    if (i == 0) {
-      snprintf(slot_path, sizeof(slot_path), "%s.bad", MAIN_PATH);
-    } else {
-      snprintf(slot_path, sizeof(slot_path), "%s.bad%d", MAIN_PATH, i);
-    }
+    backup_slot_path(i, slot_path, sizeof(slot_path));
     FakeFile *slot = fake_find(&fp, slot_path);
     const uint8_t expected = (uint8_t)(0xF0 + i);
     assert(slot && slot->len == 1 && slot->data[0] == expected);
@@ -762,6 +782,10 @@ static void test_identical_main_and_tmp_removes_tmp(void) {
   const StockItem ab[] = {a, b};
   fake_set_items(&fp, MAIN_PATH, ab, 2);
   fake_set_items(&fp, TMP_PATH, ab, 2);
+
+  /* Nothing needs promoting, so no rename may even be attempted. */
+  strncpy(fp.force_rename_fail_dst, MAIN_PATH,
+          sizeof(fp.force_rename_fail_dst) - 1);
 
   StockItem *items = NULL;
   size_t count = 0;
@@ -1128,38 +1152,256 @@ static void test_tmp_read_raw_failure_blocks_and_preserves_b(void) {
   printf("test_tmp_read_raw_failure_blocks_and_preserves_b: PASSED\n");
 }
 
+static void test_quarantine_failure_with_good_tmp_blocks_and_keeps_both(void) {
+  for (int cause = 0; cause < 2; cause++) {
+    const bool slots_full = cause == 0;
+    FakePort fp;
+    fake_port_init(&fp);
+    StockStoragePort port;
+    fake_port_bind(&fp, &port);
+
+    const uint8_t garbage[3] = {0xDE, 0xAD, 0xBE};
+    fake_set_bytes(&fp, MAIN_PATH, garbage, sizeof(garbage));
+    StockItem a = make_item(0xA1, "A");
+    const StockItem only_a[] = {a};
+    fake_set_items(&fp, TMP_PATH, only_a, 1);
+    arm_quarantine_failure(&fp, slots_full);
+
+    StockItem *items = NULL;
+    size_t count = 0;
+    StockLoadResult r = stock_recovery_load(&port, MAIN_PATH, &items, &count);
+
+    assert(r.status == StoreLoadCorrupt);
+    assert(r.save_blocked);
+    assert(r.quarantine_slots_full == slots_full);
+    assert(r.kept_path[0] == '\0');
+    assert(items == NULL && count == 0);
+    assert(file_has_uid(&fp, TMP_PATH, 0xA1));
+    FakeFile *main_file = fake_find(&fp, MAIN_PATH);
+    assert(main_file && main_file->len == sizeof(garbage));
+  }
+
+  printf("test_quarantine_failure_with_good_tmp_blocks_and_keeps_both: "
+         "PASSED\n");
+}
+
+static void test_quarantine_failure_of_orphan_tmp_blocks(void) {
+  for (int cause = 0; cause < 2; cause++) {
+    const bool slots_full = cause == 0;
+    FakePort fp;
+    fake_port_init(&fp);
+    StockStoragePort port;
+    fake_port_bind(&fp, &port);
+
+    const uint8_t garbage[3] = {0x9, 0x9, 0x9};
+    fake_set_bytes(&fp, TMP_PATH, garbage, sizeof(garbage));
+    arm_quarantine_failure(&fp, slots_full);
+
+    StockItem *items = NULL;
+    size_t count = 0;
+    StockLoadResult r = stock_recovery_load(&port, MAIN_PATH, &items, &count);
+
+    assert(r.status == StoreLoadCorrupt);
+    assert(r.save_blocked);
+    assert(r.quarantine_slots_full == slots_full);
+    assert(r.kept_path[0] == '\0');
+    FakeFile *tmp = fake_find(&fp, TMP_PATH);
+    assert(tmp && tmp->len == sizeof(garbage));
+  }
+
+  printf("test_quarantine_failure_of_orphan_tmp_blocks: PASSED\n");
+}
+
+static void test_promote_failure_after_quarantine_blocks_and_keeps_both(void) {
+  FakePort fp;
+  fake_port_init(&fp);
+  StockStoragePort port;
+  fake_port_bind(&fp, &port);
+
+  const uint8_t garbage[3] = {0xDE, 0xAD, 0xBE};
+  fake_set_bytes(&fp, MAIN_PATH, garbage, sizeof(garbage));
+  StockItem a = make_item(0xA1, "A");
+  const StockItem only_a[] = {a};
+  fake_set_items(&fp, TMP_PATH, only_a, 1);
+  strncpy(fp.force_rename_fail_dst, MAIN_PATH,
+          sizeof(fp.force_rename_fail_dst) - 1);
+
+  StockItem *items = NULL;
+  size_t count = 0;
+  StockLoadResult r = stock_recovery_load(&port, MAIN_PATH, &items, &count);
+
+  assert(r.status == StoreLoadIoError);
+  assert(r.save_blocked);
+  assert(items == NULL && count == 0);
+  assert(file_has_uid(&fp, TMP_PATH, 0xA1));
+  FakeFile *bad = fake_find(&fp, BAD_PATH);
+  assert(bad && bad->len == sizeof(garbage) &&
+         memcmp(bad->data, garbage, sizeof(garbage)) == 0);
+
+  printf("test_promote_failure_after_quarantine_blocks_and_keeps_both: "
+         "PASSED\n");
+}
+
+static void test_longer_unrelated_tmp_does_not_replace_main(void) {
+  FakePort fp;
+  fake_port_init(&fp);
+  StockStoragePort port;
+  fake_port_bind(&fp, &port);
+
+  StockItem a = make_item(0xA1, "A");
+  StockItem b = make_item(0xB2, "B");
+  StockItem c = make_item(0xC3, "C");
+  const StockItem main_content[] = {a};
+  const StockItem tmp_content[] = {b, c};
+  fake_set_items(&fp, MAIN_PATH, main_content, 1);
+  fake_set_items(&fp, TMP_PATH, tmp_content, 2);
+
+  StockItem *items = NULL;
+  size_t count = 0;
+  StockLoadResult r = stock_recovery_load(&port, MAIN_PATH, &items, &count);
+
+  assert(r.status == StoreLoadOk);
+  assert(count == 1);
+  assert(items[0].uid[0] == 0xA1);
+  assert(file_record_count(&fp, MAIN_PATH) == 1);
+  assert(!fake_exists(&fp, TMP_PATH));
+  free(items);
+
+  printf("test_longer_unrelated_tmp_does_not_replace_main: PASSED\n");
+}
+
+static void test_delete_after_quarantine_reports_kept_path(void) {
+  FakePort fp;
+  fake_port_init(&fp);
+  StockStoragePort port;
+  fake_port_bind(&fp, &port);
+
+  const uint8_t garbage[3] = {0xDE, 0xAD, 0xBE};
+  fake_set_bytes(&fp, MAIN_PATH, garbage, sizeof(garbage));
+  StockItem a = make_item(0xA1, "A");
+  StockItem b = make_item(0xB2, "B");
+  const StockItem ab[] = {a, b};
+  fake_set_items(&fp, TMP_PATH, ab, 2);
+
+  StockWriteResult result = stock_recovery_delete_at(&port, MAIN_PATH, 0);
+
+  assert(result.outcome == StockWriteOkQuarantined);
+  assert(strcmp(result.kept_path, BAD_PATH) == 0);
+  assert(file_record_count(&fp, MAIN_PATH) == 1);
+  assert(file_has_uid(&fp, MAIN_PATH, 0xB2));
+
+  printf("test_delete_after_quarantine_reports_kept_path: PASSED\n");
+}
+
+static void test_delete_past_the_last_record_changes_nothing(void) {
+  FakePort fp;
+  fake_port_init(&fp);
+  StockStoragePort port;
+  fake_port_bind(&fp, &port);
+
+  StockItem a = make_item(0xA1, "A");
+  StockItem b = make_item(0xB2, "B");
+  const StockItem ab[] = {a, b};
+  fake_set_items(&fp, MAIN_PATH, ab, 2);
+
+  StockWriteResult result = stock_recovery_delete_at(&port, MAIN_PATH, 2);
+
+  assert(result.outcome == StockWriteFailed);
+  assert(file_record_count(&fp, MAIN_PATH) == 2);
+  assert(!fake_exists(&fp, TMP_PATH));
+
+  printf("test_delete_past_the_last_record_changes_nothing: PASSED\n");
+}
+
+static void test_delete_last_record_keeps_the_rest(void) {
+  FakePort fp;
+  fake_port_init(&fp);
+  StockStoragePort port;
+  fake_port_bind(&fp, &port);
+
+  StockItem a = make_item(0xA1, "A");
+  StockItem b = make_item(0xB2, "B");
+  StockItem c = make_item(0xC3, "C");
+  const StockItem abc[] = {a, b, c};
+  fake_set_items(&fp, MAIN_PATH, abc, 3);
+
+  StockWriteResult result = stock_recovery_delete_at(&port, MAIN_PATH, 2);
+
+  assert(result.outcome == StockWriteOk);
+  assert(file_record_count(&fp, MAIN_PATH) == 2);
+  assert(file_has_uid(&fp, MAIN_PATH, 0xA1));
+  assert(file_has_uid(&fp, MAIN_PATH, 0xB2));
+
+  printf("test_delete_last_record_keeps_the_rest: PASSED\n");
+}
+
+static void test_upsert_replaces_in_the_middle_keeps_neighbours(void) {
+  FakePort fp;
+  fake_port_init(&fp);
+  StockStoragePort port;
+  fake_port_bind(&fp, &port);
+
+  StockItem a = make_item(0xA1, "A");
+  StockItem b = make_item(0xB2, "B");
+  StockItem c = make_item(0xC3, "C");
+  const StockItem abc[] = {a, b, c};
+  fake_set_items(&fp, MAIN_PATH, abc, 3);
+
+  StockItem b2 = make_item(0xB2, "B2");
+  assert(stock_recovery_upsert(&port, MAIN_PATH, &b2).outcome == StockWriteOk);
+
+  const FakeFile *main_file = fake_find(&fp, MAIN_PATH);
+  assert(main_file && main_file->len == 3 * sizeof(StockItem));
+  const StockItem *saved = (const StockItem *)main_file->data;
+  assert(saved[0].uid[0] == 0xA1 && strcmp(saved[0].name, "A") == 0);
+  assert(saved[1].uid[0] == 0xB2 && strcmp(saved[1].name, "B2") == 0);
+  assert(saved[2].uid[0] == 0xC3 && strcmp(saved[2].name, "C") == 0);
+
+  printf("test_upsert_replaces_in_the_middle_keeps_neighbours: PASSED\n");
+}
+
 int main(void) {
   printf("Running stock_recovery tests...\n");
-  test_missing_creates_no_backup();
-  test_corrupt_then_upsert_keeps_original_in_bad();
-  test_second_corruption_lands_in_bad1_keeps_first();
-  test_all_backup_slots_full_blocks_without_overwriting();
-  test_quarantine_rename_failure_is_distinct_from_slots_full();
-  test_over_limit_quarantines_as_garbage();
-  test_read_error_blocks_without_quarantine();
-  test_crash_mid_save_recovers_from_tmp();
-  test_missing_main_with_undecodable_tmp_quarantines_tmp();
-  test_tmp_read_error_blocks_without_quarantine_when_main_missing();
-  test_promote_failure_blocks_without_deleting_tmp();
-  test_promote_then_next_write_failure_preserves_promoted_data();
-  test_delete_blocked_on_read_error_never_touches_file();
-  test_delete_removes_the_right_record();
-  test_partial_copy_promotes_full_tmp();
-  test_zero_byte_main_after_crash_promotes_tmp();
-  test_identical_main_and_tmp_removes_tmp();
-  test_unrelated_tmp_is_cleared_main_kept();
-  test_main_blocked_never_promotes_tmp_over_it();
-  test_main_stat_error_never_promotes_tmp_over_it();
-  test_oversized_main_quarantined_before_tmp_promotes();
-  test_failed_write_removes_torn_tmp();
-  test_recover_after_remove_then_partial_promote();
-  test_over_limit_write_is_refused();
-  test_upsert_failure_after_quarantine_keeps_kept_path();
-  test_promote_crash_after_remove_dst_blocks_and_preserves_b();
-  test_promote_crash_during_copy_blocks_and_preserves_b();
-  test_promote_crash_after_copy_blocks_and_preserves_b();
-  test_tmp_stat_error_blocks_and_preserves_b();
-  test_tmp_read_raw_failure_blocks_and_preserves_b();
+  run_leak_checked(test_missing_creates_no_backup);
+  run_leak_checked(test_corrupt_then_upsert_keeps_original_in_bad);
+  run_leak_checked(test_second_corruption_lands_in_bad1_keeps_first);
+  run_leak_checked(test_all_backup_slots_full_blocks_without_overwriting);
+  run_leak_checked(test_quarantine_rename_failure_is_distinct_from_slots_full);
+  run_leak_checked(test_over_limit_quarantines_as_garbage);
+  run_leak_checked(test_read_error_blocks_without_quarantine);
+  run_leak_checked(test_crash_mid_save_recovers_from_tmp);
+  run_leak_checked(test_missing_main_with_undecodable_tmp_quarantines_tmp);
+  run_leak_checked(
+      test_tmp_read_error_blocks_without_quarantine_when_main_missing);
+  run_leak_checked(test_promote_failure_blocks_without_deleting_tmp);
+  run_leak_checked(
+      test_promote_then_next_write_failure_preserves_promoted_data);
+  run_leak_checked(test_delete_blocked_on_read_error_never_touches_file);
+  run_leak_checked(test_delete_removes_the_right_record);
+  run_leak_checked(test_partial_copy_promotes_full_tmp);
+  run_leak_checked(test_zero_byte_main_after_crash_promotes_tmp);
+  run_leak_checked(test_identical_main_and_tmp_removes_tmp);
+  run_leak_checked(test_unrelated_tmp_is_cleared_main_kept);
+  run_leak_checked(test_main_blocked_never_promotes_tmp_over_it);
+  run_leak_checked(test_main_stat_error_never_promotes_tmp_over_it);
+  run_leak_checked(test_oversized_main_quarantined_before_tmp_promotes);
+  run_leak_checked(test_failed_write_removes_torn_tmp);
+  run_leak_checked(test_recover_after_remove_then_partial_promote);
+  run_leak_checked(test_over_limit_write_is_refused);
+  run_leak_checked(test_upsert_failure_after_quarantine_keeps_kept_path);
+  run_leak_checked(test_promote_crash_after_remove_dst_blocks_and_preserves_b);
+  run_leak_checked(test_promote_crash_during_copy_blocks_and_preserves_b);
+  run_leak_checked(test_promote_crash_after_copy_blocks_and_preserves_b);
+  run_leak_checked(test_tmp_stat_error_blocks_and_preserves_b);
+  run_leak_checked(test_tmp_read_raw_failure_blocks_and_preserves_b);
+  run_leak_checked(test_quarantine_failure_with_good_tmp_blocks_and_keeps_both);
+  run_leak_checked(test_quarantine_failure_of_orphan_tmp_blocks);
+  run_leak_checked(test_promote_failure_after_quarantine_blocks_and_keeps_both);
+  run_leak_checked(test_longer_unrelated_tmp_does_not_replace_main);
+  run_leak_checked(test_delete_after_quarantine_reports_kept_path);
+  run_leak_checked(test_delete_past_the_last_record_changes_nothing);
+  run_leak_checked(test_delete_last_record_keeps_the_rest);
+  run_leak_checked(test_upsert_replaces_in_the_middle_keeps_neighbours);
   printf("All tests PASSED!\n");
   return 0;
 }

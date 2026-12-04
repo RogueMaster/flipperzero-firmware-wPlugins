@@ -102,6 +102,8 @@ StockReadOutcome fs_read_all_stock_items_ex(const char *path,
     fclose(f);
     return StockReadFraming;
   }
+  // The cap is no multiple of the record size, so an aligned size never equals
+  // it. mull-ignore-next: cxx_gt_to_ge
   if ((size_t)sz > STOCK_DB_MAX_BYTES) {
     fclose(f);
     return StockReadTooLarge;
@@ -117,6 +119,9 @@ StockReadOutcome fs_read_all_stock_items_ex(const char *path,
     return StockReadBlocked;
   }
   size_t r = fread(buf, 1, (size_t)sz, f);
+  // A read that returned every byte cannot have set the error flag, so the
+  // length check alone already catches it.
+  // mull-ignore-next: cxx_replace_scalar_call_zr
   const bool read_error = ferror(f) != 0;
   fclose(f);
   if (read_error || r != (size_t)sz) {
@@ -184,6 +189,8 @@ bool fs_read_raw_bytes(const char *path, uint8_t **out_bytes, size_t *out_len) {
     return false;
   }
   size_t r = fread(buf, 1, (size_t)sz, f);
+  // Same as above.
+  // mull-ignore-next: cxx_replace_scalar_call_zr
   const bool read_error = ferror(f) != 0;
   fclose(f);
   if (read_error || r != (size_t)sz) {
