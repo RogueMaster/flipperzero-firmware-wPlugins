@@ -2,8 +2,7 @@
 
 static void show_latest(SignalSchoolApp* app) {
     furi_mutex_acquire(app->latest_mutex, FuriWaitForever);
-    ss_card_view_set_capture(
-        app->card_view, &app->latest, app->has_marked ? &app->marked : NULL);
+    ss_card_view_set_capture(app->card_view, &app->latest, app->has_marked ? &app->marked : NULL);
     furi_mutex_release(app->latest_mutex);
 }
 

@@ -122,11 +122,8 @@ uint64_t ss_group_mask(const SsProfile* profile, uint8_t bit_count, uint8_t grou
     return low_bits(group_length(group, bit_count)) << group_shift(group, bit_count);
 }
 
-uint64_t ss_group_value(
-    const SsProfile* profile,
-    uint64_t key,
-    uint8_t bit_count,
-    uint8_t group_index) {
+uint64_t
+    ss_group_value(const SsProfile* profile, uint64_t key, uint8_t bit_count, uint8_t group_index) {
     const SsBitGroup* group = &profile->groups[group_index];
     if(!group_fits(group, bit_count)) return 0;
     const uint64_t masked = ss_display_key(profile, key, bit_count) &

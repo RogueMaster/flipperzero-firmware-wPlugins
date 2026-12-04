@@ -203,8 +203,7 @@ static void draw_bits(Canvas* canvas, const SsCardViewModel* model) {
     for(uint8_t i = 0; i < profile->group_count; i++) {
         if(ss_group_mask(profile, capture->bit_count, i) == 0) continue;
         if(profile->groups[i].length)
-            draw_group_bracket(
-                canvas, &profile->groups[i], strip_cell_width(capture->bit_count));
+            draw_group_bracket(canvas, &profile->groups[i], strip_cell_width(capture->bit_count));
         draw_group_row(canvas, model, i);
     }
     if(capture->key_is_partial)
@@ -262,8 +261,8 @@ static void draw_bit_label(
     const int32_t bit_index = offset / PULSES_PER_BIT;
     if(bit_index >= capture->bit_count || pulse + 1 >= capture->pulse_count) return;
 
-    const int32_t bit_width = pulse_width_px(capture->pulses[pulse]) +
-                              pulse_width_px(capture->pulses[pulse + 1]);
+    const int32_t bit_width =
+        pulse_width_px(capture->pulses[pulse]) + pulse_width_px(capture->pulses[pulse + 1]);
     const int32_t center = x + bit_width / 2;
     if(center < WAVE_LABEL_INSET || center > CONTENT_RIGHT - WAVE_LABEL_INSET) return;
     const bool is_set = (capture->key >> (capture->bit_count - 1 - bit_index)) & 1;
@@ -304,8 +303,7 @@ static void draw_why(Canvas* canvas, const SsCardViewModel* model) {
     char note[16];
     snprintf(note, sizeof(note), "< %u/%u >", model->why_page + 1, profile->why_count);
     draw_header(canvas, "Why", profile->why_count > 1 ? note : NULL);
-    ss_draw_lines(
-        canvas, 1, WHY_FIRST_LINE_Y, TEXT_LINE_H, profile->why_pages[model->why_page]);
+    ss_draw_lines(canvas, 1, WHY_FIRST_LINE_Y, TEXT_LINE_H, profile->why_pages[model->why_page]);
 }
 
 static void draw_diff_ticks(Canvas* canvas, uint64_t diff_mask, uint8_t bit_count) {

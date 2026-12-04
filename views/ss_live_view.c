@@ -116,5 +116,8 @@ void ss_live_view_set_rssi(SsLiveView* live_view, float rssi_dbm) {
 
 void ss_live_view_set_message(SsLiveView* live_view, const char* message) {
     with_view_model(
-        live_view->view, SsLiveViewModel * model, { strlcpy(model->message, message, sizeof(model->message)); }, true);
+        live_view->view,
+        SsLiveViewModel * model,
+        { strlcpy(model->message, message, sizeof(model->message)); },
+        true);
 }

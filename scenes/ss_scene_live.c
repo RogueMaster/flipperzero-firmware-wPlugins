@@ -94,7 +94,8 @@ static void update_reception(SignalSchoolApp* app) {
     ss_live_view_set_rssi(app->live_view, rssi_dbm);
     watch_for_unrecognized(app, rssi_dbm, now_ms);
     if(now_ms - app->listening_since_ms > HINT_DELAY_MS)
-        show_message(app, "Hold the remote close,\ncheck the frequency.", "Hold the remote close.");
+        show_message(
+            app, "Hold the remote close,\ncheck the frequency.", "Hold the remote close.");
 }
 
 void ss_scene_live_on_enter(void* context) {

@@ -12,13 +12,13 @@
 static int checks_run = 0;
 static int checks_failed = 0;
 
-#define CHECK(condition)                                              \
-    do {                                                              \
-        checks_run++;                                                 \
-        if(!(condition)) {                                            \
-            checks_failed++;                                          \
+#define CHECK(condition)                                               \
+    do {                                                               \
+        checks_run++;                                                  \
+        if(!(condition)) {                                             \
+            checks_failed++;                                           \
             printf("FAIL %s:%d %s\n", __func__, __LINE__, #condition); \
-        }                                                             \
+        }                                                              \
     } while(0)
 
 #define WHY_MAX_LINES 5
@@ -229,7 +229,8 @@ static SsCapture make_capture(const char* protocol, SsKind kind, uint8_t bits, u
     return capture;
 }
 
-static void check_sentence(const SsCapture* marked, const SsCapture* latest, const char* expected) {
+static void
+    check_sentence(const SsCapture* marked, const SsCapture* latest, const char* expected) {
     char sentence[80];
     SsComparison comparison = ss_compare(marked, latest);
     ss_compare_sentence(&comparison, latest, sentence, sizeof(sentence));

@@ -31,10 +31,8 @@ SsComparison ss_compare(const SsCapture* marked, const SsCapture* latest) {
     return comparison;
 }
 
-static bool group_changed(
-    const SsComparison* comparison,
-    const SsProfile* profile,
-    const char* label) {
+static bool
+    group_changed(const SsComparison* comparison, const SsProfile* profile, const char* label) {
     for(uint8_t i = 0; i < profile->group_count; i++) {
         if(strcmp(profile->groups[i].label, label) == 0)
             return comparison->changed_groups & (1U << i);

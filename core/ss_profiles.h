@@ -30,11 +30,8 @@ uint64_t ss_display_key(const SsProfile* profile, uint64_t key, uint8_t bit_coun
 
 /* Bits a group covers within the display key, 0 if it does not fit in bit_count. */
 uint64_t ss_group_mask(const SsProfile* profile, uint8_t bit_count, uint8_t group_index);
-uint64_t ss_group_value(
-    const SsProfile* profile,
-    uint64_t key,
-    uint8_t bit_count,
-    uint8_t group_index);
+uint64_t
+    ss_group_value(const SsProfile* profile, uint64_t key, uint8_t bit_count, uint8_t group_index);
 
 /* Index of the first data pulse in the last complete frame, or -1 when the
  * frame start cannot be found. Bit n then occupies pulses start + 2n, +2n+1. */
