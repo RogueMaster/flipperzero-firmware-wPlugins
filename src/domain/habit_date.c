@@ -2,6 +2,8 @@
 
 static int civil_to_days(int y, unsigned m, unsigned d) {
     y -= (int)(m <= 2u);
+    // at y == 0 both branches give era 0 (-399 / 400 truncates to 0)
+    // mull-ignore-next: cxx_ge_to_gt
     const int era = (y >= 0 ? y : y - 399) / 400;
     const unsigned yoe = (unsigned)(y - era * 400);
     const unsigned doy = (153u * (m > 2u ? m - 3u : m + 9u) + 2u) / 5u + d - 1u;
@@ -11,6 +13,8 @@ static int civil_to_days(int y, unsigned m, unsigned d) {
 
 static void days_to_civil(int z, int *out_y, unsigned *out_m, unsigned *out_d) {
     z += 719468;
+    // at z == 0 both branches give era 0 (-146096 / 146097 truncates to 0)
+    // mull-ignore-next: cxx_ge_to_gt
     const int era = (z >= 0 ? z : z - 146096) / 146097;
     const unsigned doe = (unsigned)(z - era * 146097);
     const unsigned yoe = (doe - doe / 1460u + doe / 36524u - doe / 146096u) / 365u;
@@ -28,7 +32,7 @@ uint32_t hf_date_pack(uint16_t year, uint8_t month, uint8_t day) {
     return (uint32_t)year * 10000u + (uint32_t)month * 100u + (uint32_t)day;
 }
 
-void hf_date_unpack(uint32_t packed, uint16_t *year, uint8_t *month, uint8_t *day) {
+static void hf_date_unpack(uint32_t packed, uint16_t *year, uint8_t *month, uint8_t *day) {
     *year = (uint16_t)(packed / 10000u);
     *month = (uint8_t)((packed / 100u) % 100u);
     *day = (uint8_t)(packed % 100u);

@@ -42,6 +42,8 @@ static void ser_to_habit(const HabitSerialized *s, Habit *h) {
     if (h->goal_days < HF_GOAL_MIN) {
         h->goal_days = HF_DEFAULT_GOAL;
     }
+    // at exactly HF_GOAL_MAX the clamp assigns the same value
+    // mull-ignore-next: cxx_gt_to_ge
     if (h->goal_days > HF_GOAL_MAX) {
         h->goal_days = HF_GOAL_MAX;
     }
@@ -104,6 +106,8 @@ static size_t encode_store(const HabitStore *store, uint8_t *buf, size_t cap) {
     }
     memcpy(buf, &head, sizeof(head));
     uint8_t *p = buf + sizeof(head);
+    // the extra pass fills spare buffer past `need`; only `need` bytes are ever written out
+    // mull-ignore-next: cxx_lt_to_le
     for (uint32_t i = 0; i < store->habit_count; i++) {
         HabitSerialized ser;
         habit_to_ser(&store->habits[i], &ser);
@@ -116,6 +120,8 @@ static size_t encode_store(const HabitStore *store, uint8_t *buf, size_t cap) {
 static bool decode_path(const HfStorePort *port, const char *path, HabitStore *out) {
     uint8_t buf[HF_STORE_BLOB_MAX];
     size_t n = port->read(port->self, path, buf, sizeof(buf));
+    // decode_store already rejects n == 0 as shorter than the header
+    // mull-ignore-next: cxx_gt_to_ge
     return n > 0 && decode_store(out, buf, n);
 }
 
@@ -379,9 +385,11 @@ bool habit_store_replace_at(const HfStorePort *port, HabitStore *store, size_t i
 }
 
 bool habit_store_delete_at(const HfStorePort *port, HabitStore *store, size_t index) {
-    if (index >= store->habit_count || store->habit_count == 0) {
+    if (index >= store->habit_count) {
         return false;
     }
+    // the extra pass copies the empty slot onto the last one, which is zeroed right after
+    // mull-ignore-next: cxx_lt_to_le
     for (size_t i = index + 1; i < store->habit_count; i++) {
         store->habits[i - 1] = store->habits[i];
     }
