@@ -19,7 +19,7 @@ jobs:
       - name: Run linter
         run: make linter
       - name: Check format
-        run: clang-format --dry-run --Werror *.c *.h tests/*.c
+        run: make format-check
       - name: Run tests
         run: make test
       - name: Build FAP
