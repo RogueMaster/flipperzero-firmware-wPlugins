@@ -2,6 +2,7 @@
 #include <string.h>
 
 #include "../core/ss_burst.h"
+#include "../core/ss_compare.h"
 #include "../core/ss_dedupe.h"
 #include "../core/ss_profiles.h"
 #include "../core/ss_pulse_ring.h"
@@ -217,7 +218,84 @@ static void test_burst_short_spike_ignored(void) {
     CHECK(ss_burst_update(&burst, -95.0f, 1200) == SsBurstNone);
 }
 
+static SsCapture make_capture(const char* protocol, SsKind kind, uint8_t bits, uint64_t key) {
+    SsCapture capture;
+    memset(&capture, 0, sizeof(capture));
+    strcpy(capture.protocol, protocol);
+    capture.kind = kind;
+    capture.bit_count = bits;
+    capture.key = key;
+    return capture;
+}
+
+static void check_sentence(const SsCapture* marked, const SsCapture* latest, const char* expected) {
+    char sentence[80];
+    SsComparison comparison = ss_compare(marked, latest);
+    ss_compare_sentence(&comparison, latest, sentence, sizeof(sentence));
+    CHECK(strcmp(sentence, expected) == 0);
+    if(strcmp(sentence, expected) != 0) printf("  got: %s\n", sentence);
+}
+
+static void test_compare_princeton(void) {
+    SsCapture a = make_capture("Princeton", SsKindFixed, 24, 0xA5C3F1);
+    SsCapture b = make_capture("Princeton", SsKindFixed, 24, 0xA5C3F2);
+    SsComparison comparison = ss_compare(&a, &b);
+    CHECK(comparison.diff_mask == 0x3 && comparison.changed_bits == 2);
+    CHECK(comparison.changed_groups == 0x2);
+    check_sentence(&a, &b, "Only the button bits\nchanged.");
+    check_sentence(&a, &a, "Identical. A fixed code\nrepeats exactly.");
+}
+
+static void test_compare_keeloq(void) {
+    SsCapture a = make_capture("KeeLoq", SsKindRolling, 64, keeloq_key(2, 0x0123456, 0x1A2B3C4D));
+    SsCapture b = make_capture("KeeLoq", SsKindRolling, 64, keeloq_key(2, 0x0123456, 0x9E8F7061));
+    SsCapture other_button =
+        make_capture("KeeLoq", SsKindRolling, 64, keeloq_key(1, 0x0123456, 0x9E8F7061));
+    SsCapture other_remote =
+        make_capture("KeeLoq", SsKindRolling, 64, keeloq_key(2, 0x0123457, 0x1A2B3C4C));
+    check_sentence(&a, &b, "The hop changed, the\nserial stayed the same.");
+    check_sentence(&a, &other_button, "The hop changed, the\nserial stayed the same.");
+    check_sentence(&a, &other_remote, "2 of 64 bits changed.");
+    check_sentence(&a, &a, "Identical. Probably the\nsame press.");
+}
+
+static void test_compare_mismatch(void) {
+    SsCapture princeton24 = make_capture("Princeton", SsKindFixed, 24, 1);
+    SsCapture princeton25 = make_capture("Princeton", SsKindFixed, 25, 1);
+    SsCapture rolling = make_capture("KeeLoq", SsKindRolling, 64, 1);
+    const char* expected = "Different protocols,\nnothing to compare.";
+    check_sentence(&princeton24, &rolling, expected);
+    check_sentence(&princeton24, &princeton25, expected);
+    CHECK(ss_compare(&princeton24, &rolling).diff_mask == 0);
+}
+
+static void test_compare_without_lesson(void) {
+    SsCapture a = make_capture("SomethingNew", SsKindUnknown, 40, 0x0);
+    SsCapture b = make_capture("SomethingNew", SsKindUnknown, 40, 0x111);
+    check_sentence(&a, &b, "3 of 40 bits changed.");
+    check_sentence(&a, &a, "Identical.");
+}
+
+static void test_compare_undecoded(void) {
+    SsCapture a = make_capture(SS_PROTOCOL_UNRECOGNIZED, SsKindUnknown, 0, 0);
+    check_sentence(&a, &a, "No decoded bits to\ncompare.");
+}
+
+static void test_sentence_truncates(void) {
+    SsCapture a = make_capture("Princeton", SsKindFixed, 24, 1);
+    SsComparison comparison = ss_compare(&a, &a);
+    char sentence[8];
+    ss_compare_sentence(&comparison, &a, sentence, sizeof(sentence));
+    CHECK(strcmp(sentence, "Identic") == 0);
+}
+
 int main(void) {
+    test_compare_princeton();
+    test_compare_keeloq();
+    test_compare_mismatch();
+    test_compare_without_lesson();
+    test_compare_undecoded();
+    test_sentence_truncates();
     test_profile_lookup();
     test_why_pages_fit_the_screen();
     test_princeton_groups();
