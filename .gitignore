@@ -1,7 +1,5 @@
 # Host unit tests (make test)
-*.o
-tests/*.o
-/test_*
+/build/
 
 # Per-machine Makefile overrides (FLIPPER_FIRMWARE_PATH)
 local.mk

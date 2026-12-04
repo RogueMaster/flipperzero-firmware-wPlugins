@@ -10,31 +10,56 @@ FAP_APPID = flipper_impostor_game
 FLIPPER_FIRMWARE_PATH ?= <Path>/flipperzero-firmware
 PWD = $(shell pwd)
 
+ifeq ($(origin CC),default)
 CC = gcc
+endif
 CFLAGS = -Wall -Wextra -Werror -std=c11 -I.
+BUILD = build
 
-.PHONY: all help test test_strings test_game_rules test_session test_player_roster \
-	prepare fap clean clean_firmware format linter
+.PHONY: all help test test-bins prepare fap clean clean_firmware format format-check linter
 
 all: test
 
 help:
 	@echo "Targets for $(PROJECT_NAME):"
-	@echo "  make test           - Host unit tests (strings, game_rules, session, player_roster)"
+	@echo "  make test           - Build and run host unit tests (strings, game_rules, session, player_roster)"
+	@echo "  make test-bins      - Build the unit tests without running them"
 	@echo "  make prepare        - Symlink app into firmware applications_user"
 	@echo "  make fap            - Clean firmware build + compile .fap"
 	@echo "  make format         - clang-format"
+	@echo "  make format-check   - clang-format dry run (CI)"
 	@echo "  make linter         - cppcheck"
-	@echo "  make clean          - Remove local objects"
+	@echo "  make clean          - Remove build/"
 	@echo "  make clean_firmware - rm firmware build dir"
 
-FORMAT_FILES := $(shell git ls-files '*.c' '*.h' 2>/dev/null)
-ifeq ($(strip $(FORMAT_FILES)),)
-FORMAT_FILES := $(shell find . -type f \( -name '*.c' -o -name '*.h' \) ! -path './.git/*' | sort)
-endif
+# --- host tests ---
+SRCS = src/i18n/strings.c src/domain/game_rules.c src/domain/session.c src/domain/player_roster.c
+TEST_BINS = $(BUILD)/test_strings $(BUILD)/test_game_rules $(BUILD)/test_session $(BUILD)/test_player_roster
 
+$(BUILD)/test_strings: $(BUILD)/src/i18n/strings.o
+$(BUILD)/test_game_rules: $(BUILD)/src/domain/game_rules.o
+$(BUILD)/test_session: $(BUILD)/src/domain/session.o $(BUILD)/src/domain/game_rules.o
+$(BUILD)/test_player_roster: $(BUILD)/src/domain/player_roster.o
+
+test: test-bins
+	@for t in $(TEST_BINS); do ./$$t || exit 1; done
+test-bins: $(TEST_BINS)
+
+$(BUILD)/test_%: $(BUILD)/tests/test_%.o
+	$(CC) $(CFLAGS) -o $@ $^
+$(BUILD)/%.o: %.c
+	@mkdir -p $(@D)
+	$(CC) $(CFLAGS) -MMD -MP -c $< -o $@
+.SECONDARY:
+-include $(shell find $(BUILD) -name '*.d' 2>/dev/null)
+
+# --- format / lint ---
+FORMAT_FILES := $(shell git ls-files '*.c' '*.h' 2>/dev/null)
+LINT_FILES := $(shell git ls-files '*.c' 2>/dev/null)
 format:
 	clang-format -i $(FORMAT_FILES)
+format-check:
+	clang-format --dry-run --Werror $(FORMAT_FILES)
 
 # constParameterCallback suppression: pass_input_callback and card_input_callback are assigned to
 # view_set_input_callback, whose ViewInputCallback is `bool (*)(InputEvent*, void*)`. They only read
@@ -48,56 +73,7 @@ linter:
 		--suppress=missingIncludeSystem \
 		--suppress=unusedFunction:main.c \
 		--suppress=constParameterCallback:src/ui/*_view.c \
-		src/i18n/strings.c src/domain/game_rules.c src/domain/session.c \
-		src/domain/word_bank.c src/domain/player_roster.c \
-		src/app/impostor_app.c src/app/role_card_text.c \
-		src/infrastructure/saved_games.c src/infrastructure/settings_storage.c \
-		src/ui/pass_view.c src/ui/card_view.c src/platform/random_port.c main.c \
-		tests/test_strings.c tests/test_game_rules.c tests/test_session.c \
-		tests/test_player_roster.c
-
-test: test_strings test_game_rules test_session test_player_roster
-
-test_strings: strings.o tests/test_strings.o
-	$(CC) $(CFLAGS) -o test_strings strings.o tests/test_strings.o
-	./test_strings
-
-strings.o: src/i18n/strings.c include/i18n/strings.h
-	$(CC) $(CFLAGS) -c src/i18n/strings.c -o strings.o
-
-tests/test_strings.o: tests/test_strings.c include/i18n/strings.h
-	$(CC) $(CFLAGS) -c tests/test_strings.c -o tests/test_strings.o
-
-test_game_rules: game_rules.o tests/test_game_rules.o
-	$(CC) $(CFLAGS) -o test_game_rules game_rules.o tests/test_game_rules.o
-	./test_game_rules
-
-game_rules.o: src/domain/game_rules.c include/domain/game_rules.h include/domain/game_limits.h
-	$(CC) $(CFLAGS) -c src/domain/game_rules.c -o game_rules.o
-
-tests/test_game_rules.o: tests/test_game_rules.c include/domain/game_rules.h
-	$(CC) $(CFLAGS) -c tests/test_game_rules.c -o tests/test_game_rules.o
-
-test_session: session.o game_rules.o tests/test_session.o
-	$(CC) $(CFLAGS) -o test_session session.o game_rules.o tests/test_session.o
-	./test_session
-
-session.o: src/domain/session.c include/domain/session.h include/domain/game_rules.h
-	$(CC) $(CFLAGS) -c src/domain/session.c -o session.o
-
-tests/test_session.o: tests/test_session.c include/domain/session.h
-	$(CC) $(CFLAGS) -c tests/test_session.c -o tests/test_session.o
-
-test_player_roster: player_roster.o tests/test_player_roster.o
-	$(CC) $(CFLAGS) -o test_player_roster player_roster.o tests/test_player_roster.o
-	./test_player_roster
-
-player_roster.o: src/domain/player_roster.c include/domain/player_roster.h \
-		include/domain/game_limits.h
-	$(CC) $(CFLAGS) -c src/domain/player_roster.c -o player_roster.o
-
-tests/test_player_roster.o: tests/test_player_roster.c include/domain/player_roster.h
-	$(CC) $(CFLAGS) -c tests/test_player_roster.c -o tests/test_player_roster.o
+		$(LINT_FILES)
 
 prepare:
 	@if [ -d "$(FLIPPER_FIRMWARE_PATH)" ]; then \
@@ -119,4 +95,4 @@ fap: prepare clean_firmware clean
 	fi
 
 clean:
-	rm -f *.o tests/*.o test_strings test_game_rules test_session test_player_roster
+	rm -rf $(BUILD)
