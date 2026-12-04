@@ -2,7 +2,7 @@
 
 Fliplock is a Flipper zero application that allows users to generate and manage login credentials. It's goal is to provide a user-friendly interface for creating strong credentials, storing them safely, and retrieving them when needed.
 
-This app effectively works as a virtual password notebook on your flipper zero and is meant to operate as such. The goal was to create an easy-to-use application that allows users to generate and manage their login credentials if they don't care too much about not having secure ways of encrypting the data on the SD card, which takes a significant amount of overhead.
+This app effectively works as a virtual password notebook on your flipper zero and is meant to operate as such. The goal was to create an easy-to-use application for people who just want to generate and manage their login credentials and don't care too much about not having secure ways of encrypting the data on the SD card, which takes a significant amount of overhead.
 
 There may be plans to improve security in the cases where your flipper zero gets stolen or the SD card is compromised, but in all honesty, if you're looking for those kind of features, there are much better apps available for the flipper zero to do so (if your flipper can handle them).
 
@@ -38,5 +38,9 @@ Using the flipper's badusb functionality, you can have the app autotype your cre
 - [ ] Make custom icons for unique app art
 - [ ] Find a way to make viewing easier for longer passwords
 - [ ] Make or use a better username randomizing algorithm
+- [ ] Fix the fact that you can't toggle between capital and lowercase letters in any of the text input fields
+- [ ] Allow for moving and rearranging password files and folders (instead of having to delete and recreate them)
+
+
 
 
