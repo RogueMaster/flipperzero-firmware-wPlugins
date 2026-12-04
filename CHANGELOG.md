@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.2](https://github.com/Endika/flipper-sub-dup/compare/v1.3.1...v1.3.2) (2026-12-04)
+
+
+### Bug Fixes
+
+* rebuild for firmware 1.5.1 (API 88.2) ([886063a](https://github.com/Endika/flipper-sub-dup/commit/886063a32e4a41c25bc2db0b5e5df9f72e42fdab))
+
 ## [1.3.1](https://github.com/Endika/flipper-sub-dup/compare/v1.3.0...v1.3.1) (2026-11-03)
 
 
