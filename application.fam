@@ -17,7 +17,7 @@ App(
     # buffer inside a decode buffer on top of the encode buffer; objdump on the debug ELF
     # shows a ~4.6-5K peak on that call chain, so 4K no longer fits.
     stack_size=8 * 1024,
-    fap_version="0.1.3",  # x-release-please-version
+    fap_version="0.1.4",  # x-release-please-version
     fap_icon="icons/icon.icon",
     fap_category="Tools",
     fap_author="Endika",

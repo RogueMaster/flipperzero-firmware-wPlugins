@@ -4,4 +4,4 @@
 #define APP_AUTHOR "Endika"
 #define APP_REPO_URL "https://github.com/endika/flipper-hyper-focus-calc"
 
-#define APP_VERSION "0.1.3" // x-release-please-version
+#define APP_VERSION "0.1.4" // x-release-please-version
