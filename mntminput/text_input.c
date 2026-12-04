@@ -46,7 +46,7 @@ typedef struct {
 static const uint8_t keyboard_origin_x = 1;
 static const uint8_t keyboard_origin_y = 29;
 static const uint8_t keyboard_row_count = 3;
-static const uint8_t keyboard_count = 2;
+static const uint8_t keyboard_count = 3;
 
 #define ENTER_KEY           '\r'
 #define BACKSPACE_KEY       '\b'
@@ -145,6 +145,55 @@ static const TextInputKey symbol_keyboard_keys_row_3[] = {
     {'9', 120, 32},
 };
 
+static const TextInputKey cap_keyboard_keys_row_1[] = {
+    {'Q', 1, 8},
+    {'W', 10, 8},
+    {'E', 19, 8},
+    {'R', 28, 8},
+    {'T', 37, 8},
+    {'Y', 46, 8},
+    {'U', 55, 8},
+    {'I', 64, 8},
+    {'O', 73, 8},
+    {'P', 82, 8},
+    {'0', 92, 8},
+    {'1', 102, 8},
+    {'2', 111, 8},
+    {'3', 120, 8},
+};
+
+static const TextInputKey cap_keyboard_keys_row_2[] = {
+    {'A', 1, 20},
+    {'S', 10, 20},
+    {'D', 19, 20},
+    {'F', 28, 20},
+    {'G', 37, 20},
+    {'H', 46, 20},
+    {'J', 55, 20},
+    {'K', 64, 20},
+    {'L', 73, 20},
+    {BACKSPACE_KEY, 82, 11},
+    {'4', 102, 20},
+    {'5', 111, 20},
+    {'6', 120, 20},
+};
+
+static const TextInputKey cap_keyboard_keys_row_3[] = {
+    {SWITCH_KEYBOARD_KEY, 0, 23},
+    {'Z', 13, 32},
+    {'X', 21, 32},
+    {'C', 29, 32},
+    {'V', 37, 32},
+    {'B', 45, 32},
+    {'N', 53, 32},
+    {'M', 61, 32},
+    {'_', 69, 32},
+    {ENTER_KEY, 77, 23},
+    {'7', 102, 32},
+    {'8', 111, 32},
+    {'9', 120, 32},
+};
+
 static const Keyboard keyboard = {
     .rows =
         {
@@ -165,13 +214,25 @@ static const Keyboard symbol_keyboard = {
     .keyboard_index = 1,
 };
 
+static const Keyboard cap_keyboard = {
+    .rows =
+        {
+            cap_keyboard_keys_row_1,
+            cap_keyboard_keys_row_2,
+            cap_keyboard_keys_row_3,
+        },
+    .keyboard_index = 2,
+};
+
 static const Keyboard* keyboards[] = {
     &keyboard,
     &symbol_keyboard,
+    &cap_keyboard,
 };
 
 static void switch_keyboard(TextInputModel* model) {
-    model->selected_keyboard = (model->selected_keyboard + 1) % keyboard_count;
+    model->selected_keyboard =
+        (model->selected_keyboard + 1) % keyboard_count;
 }
 
 static uint8_t get_row_size(const Keyboard* keyboard, uint8_t row_index) {
@@ -209,7 +270,8 @@ static uint8_t get_row_size(const Keyboard* keyboard, uint8_t row_index) {
     return row_size;
 }
 
-static const TextInputKey* get_row(const Keyboard* keyboard, uint8_t row_index) {
+static const TextInputKey*
+    get_row(const Keyboard* keyboard, uint8_t row_index) {
     const TextInputKey* row = NULL;
     if(row_index < 3) {
         row = keyboard->rows[row_index];
@@ -222,7 +284,8 @@ static const TextInputKey* get_row(const Keyboard* keyboard, uint8_t row_index) 
 
 static char get_selected_char(TextInputModel* model) {
     return get_row(
-               keyboards[model->selected_keyboard], model->selected_row)[model->selected_column]
+               keyboards[model->selected_keyboard],
+               model->selected_row)[model->selected_column]
         .text;
 }
 
@@ -280,11 +343,13 @@ static void text_input_backspace_cb(TextInputModel* model) {
 
 static void text_input_view_draw_callback(Canvas* canvas, void* _model) {
     TextInputModel* model = _model;
-    uint8_t text_length = model->text_buffer ? strlen(model->text_buffer) : 0;
+    uint8_t text_length = model->text_buffer ? strlen(model->text_buffer) :
+                                               0;
     uint8_t needed_string_width = canvas_width(canvas) - 8;
     uint8_t start_pos = 4;
 
-    model->cursor_pos = model->cursor_pos > text_length ? text_length : model->cursor_pos;
+    model->cursor_pos =
+        model->cursor_pos > text_length ? text_length : model->cursor_pos;
     size_t cursor_pos = model->cursor_pos;
 
     canvas_clear(canvas);
@@ -301,7 +366,11 @@ static void text_input_view_draw_callback(Canvas* canvas, void* _model) {
 
     if(model->clear_default_text) {
         elements_slightly_rounded_box(
-            canvas, start_pos - 1, 14, canvas_string_width(canvas, str) + 2, 10);
+            canvas,
+            start_pos - 1,
+            14,
+            canvas_string_width(canvas, str) + 2,
+            10);
         canvas_set_color(canvas, ColorWhite);
     } else {
         char* move = str + cursor_pos;
@@ -309,12 +378,14 @@ static void text_input_view_draw_callback(Canvas* canvas, void* _model) {
         str[cursor_pos] = '|';
     }
 
-    if(cursor_pos > 0 && canvas_string_width(canvas, str) > needed_string_width) {
+    if(cursor_pos > 0 &&
+       canvas_string_width(canvas, str) > needed_string_width) {
         canvas_draw_str(canvas, start_pos, 22, "...");
         start_pos += 6;
         needed_string_width -= 8;
         for(uint32_t off = 0;
-            strlen(str) && canvas_string_width(canvas, str) > needed_string_width &&
+            strlen(str) &&
+            canvas_string_width(canvas, str) > needed_string_width &&
             off < cursor_pos;
             off++) {
             str++;
@@ -324,7 +395,8 @@ static void text_input_view_draw_callback(Canvas* canvas, void* _model) {
     if(canvas_string_width(canvas, str) > needed_string_width) {
         needed_string_width -= 4;
         size_t len = strlen(str);
-        while(len && canvas_string_width(canvas, str) > needed_string_width) {
+        while(len &&
+              canvas_string_width(canvas, str) > needed_string_width) {
             str[len--] = '\0';
         }
         strlcat(str, "...", sizeof(buf) - (str - buf));
@@ -335,21 +407,28 @@ static void text_input_view_draw_callback(Canvas* canvas, void* _model) {
     canvas_set_font(canvas, FontKeyboard);
 
     bool uppercase = model->clear_default_text || text_length == 0;
-    bool symbols = model->selected_keyboard == symbol_keyboard.keyboard_index;
+    bool symbols = model->selected_keyboard ==
+                   symbol_keyboard.keyboard_index;
     for(uint8_t row = 0; row < keyboard_row_count; row++) {
-        const uint8_t column_count = get_row_size(keyboards[model->selected_keyboard], row);
-        const TextInputKey* keys = get_row(keyboards[model->selected_keyboard], row);
+        const uint8_t column_count =
+            get_row_size(keyboards[model->selected_keyboard], row);
+        const TextInputKey* keys =
+            get_row(keyboards[model->selected_keyboard], row);
 
         for(size_t column = 0; column < column_count; column++) {
-            bool selected = !model->cursor_select && model->selected_row == row &&
+            bool selected = !model->cursor_select &&
+                            model->selected_row == row &&
                             model->selected_column == column;
             const Icon* icon = NULL;
             if(keys[column].text == ENTER_KEY) {
-                icon = selected ? &I_KeySaveSelected_22x11 : &I_KeySave_22x11;
+                icon = selected ? &I_KeySaveSelected_22x11 :
+                                  &I_KeySave_22x11;
             } else if(keys[column].text == SWITCH_KEYBOARD_KEY) {
-                icon = selected ? &I_KeyKeyboardSelected_10x11 : &I_KeyKeyboard_10x11;
+                icon = selected ? &I_KeyKeyboardSelected_10x11 :
+                                  &I_KeyKeyboard_10x11;
             } else if(keys[column].text == BACKSPACE_KEY) {
-                icon = selected ? &I_KeyBackspaceSelected_17x11 : &I_KeyBackspace_17x11;
+                icon = selected ? &I_KeyBackspaceSelected_17x11 :
+                                  &I_KeyBackspace_17x11;
             }
             canvas_set_color(canvas, ColorBlack);
             if(icon != NULL) {
@@ -382,8 +461,9 @@ static void text_input_view_draw_callback(Canvas* canvas, void* _model) {
                         keyboard_origin_x + keys[column].x,
                         keyboard_origin_y + keys[column].y -
                             (glyph == '_' || char_is_lowercase(glyph)),
-                        (symbols && model->illegal_symbols) ? char_to_illegal_symbol(glyph) :
-                                                              glyph);
+                        (symbols && model->illegal_symbols) ?
+                            char_to_illegal_symbol(glyph) :
+                            glyph);
                 }
             }
         }
@@ -396,18 +476,23 @@ static void text_input_view_draw_callback(Canvas* canvas, void* _model) {
         canvas_draw_icon(canvas, 10, 14, &I_WarningDolphin_45x42);
         canvas_draw_rframe(canvas, 8, 8, 112, 50, 3);
         canvas_draw_rframe(canvas, 9, 9, 110, 48, 2);
-        elements_multiline_text(canvas, 62, 20, furi_string_get_cstr(model->validator_text));
+        elements_multiline_text(
+            canvas, 62, 20, furi_string_get_cstr(model->validator_text));
         canvas_set_font(canvas, FontKeyboard);
     }
 }
 
-static void text_input_handle_up(TextInput* text_input, TextInputModel* model) {
+static void
+    text_input_handle_up(TextInput* text_input, TextInputModel* model) {
     UNUSED(text_input);
     if(model->selected_row > 0) {
         model->selected_row--;
         if(model->selected_row == 0 &&
            model->selected_column >
-               get_row_size(keyboards[model->selected_keyboard], model->selected_row) - 6) {
+               get_row_size(
+                   keyboards[model->selected_keyboard],
+                   model->selected_row) -
+                   6) {
             model->selected_column = model->selected_column + 1;
         }
         if(model->selected_row == 1 &&
@@ -423,7 +508,8 @@ static void text_input_handle_up(TextInput* text_input, TextInputModel* model) {
     }
 }
 
-static void text_input_handle_down(TextInput* text_input, TextInputModel* model) {
+static void
+    text_input_handle_down(TextInput* text_input, TextInputModel* model) {
     UNUSED(text_input);
     if(model->cursor_select) {
         model->cursor_select = false;
@@ -431,7 +517,10 @@ static void text_input_handle_down(TextInput* text_input, TextInputModel* model)
         model->selected_row++;
         if(model->selected_row == 1 &&
            model->selected_column >
-               get_row_size(keyboards[model->selected_keyboard], model->selected_row) - 4) {
+               get_row_size(
+                   keyboards[model->selected_keyboard],
+                   model->selected_row) -
+                   4) {
             model->selected_column = model->selected_column - 1;
         }
         if(model->selected_row == 2 &&
@@ -444,36 +533,47 @@ static void text_input_handle_down(TextInput* text_input, TextInputModel* model)
     }
 }
 
-static void text_input_handle_left(TextInput* text_input, TextInputModel* model) {
+static void
+    text_input_handle_left(TextInput* text_input, TextInputModel* model) {
     UNUSED(text_input);
     if(model->cursor_select) {
         model->clear_default_text = false;
         if(model->cursor_pos > 0) {
-            model->cursor_pos = CLAMP(model->cursor_pos - 1, strlen(model->text_buffer), 0u);
+            model->cursor_pos = CLAMP(
+                model->cursor_pos - 1, strlen(model->text_buffer), 0u);
         }
     } else if(model->selected_column > 0) {
         model->selected_column--;
     } else {
         model->selected_column =
-            get_row_size(keyboards[model->selected_keyboard], model->selected_row) - 1;
+            get_row_size(
+                keyboards[model->selected_keyboard], model->selected_row) -
+            1;
     }
 }
 
-static void text_input_handle_right(TextInput* text_input, TextInputModel* model) {
+static void
+    text_input_handle_right(TextInput* text_input, TextInputModel* model) {
     UNUSED(text_input);
     if(model->cursor_select) {
         model->clear_default_text = false;
-        model->cursor_pos = CLAMP(model->cursor_pos + 1, strlen(model->text_buffer), 0u);
+        model->cursor_pos =
+            CLAMP(model->cursor_pos + 1, strlen(model->text_buffer), 0u);
     } else if(
         model->selected_column <
-        get_row_size(keyboards[model->selected_keyboard], model->selected_row) - 1) {
+        get_row_size(
+            keyboards[model->selected_keyboard], model->selected_row) -
+            1) {
         model->selected_column++;
     } else {
         model->selected_column = 0;
     }
 }
 
-static void text_input_handle_ok(TextInput* text_input, TextInputModel* model, InputType type) {
+static void text_input_handle_ok(
+    TextInput* text_input,
+    TextInputModel* model,
+    InputType type) {
     if(model->cursor_select) {
         model->clear_default_text = !model->clear_default_text;
         return;
@@ -486,10 +586,14 @@ static void text_input_handle_ok(TextInput* text_input, TextInputModel* model, I
     if(selected == ENTER_KEY) {
         if(model->validator_callback &&
            (!model->validator_callback(
-               model->text_buffer, model->validator_text, model->validator_callback_context))) {
+               model->text_buffer,
+               model->validator_text,
+               model->validator_callback_context))) {
             model->validator_message_visible = true;
-            furi_timer_start(text_input->timer, furi_kernel_get_tick_frequency() * 4);
-        } else if(model->callback != 0 && text_length >= model->minimum_length) {
+            furi_timer_start(
+                text_input->timer, furi_kernel_get_tick_frequency() * 4);
+        } else if(
+            model->callback != 0 && text_length >= model->minimum_length) {
             model->callback(model->callback_context);
         }
     } else if(selected == SWITCH_KEYBOARD_KEY) {
@@ -503,10 +607,12 @@ static void text_input_handle_ok(TextInput* text_input, TextInputModel* model, I
             }
             if(text_length < (model->text_buffer_size - 1)) {
                 if(shift != (text_length == 0) &&
-                   model->selected_keyboard != symbol_keyboard.keyboard_index) {
+                   model->selected_keyboard !=
+                       symbol_keyboard.keyboard_index) {
                     selected = char_to_uppercase(selected);
                 }
-                if(model->selected_keyboard == symbol_keyboard.keyboard_index &&
+                if(model->selected_keyboard ==
+                       symbol_keyboard.keyboard_index &&
                    model->illegal_symbols) {
                     selected = char_to_illegal_symbol(selected);
                 }
@@ -526,7 +632,8 @@ static void text_input_handle_ok(TextInput* text_input, TextInputModel* model, I
     }
 }
 
-static bool text_input_view_input_callback(InputEvent* event, void* context) {
+static bool
+    text_input_view_input_callback(InputEvent* event, void* context) {
     TextInput* text_input = context;
     furi_assert(text_input);
 
@@ -535,7 +642,8 @@ static bool text_input_view_input_callback(InputEvent* event, void* context) {
     // Acquire model
     TextInputModel* model = view_get_model(text_input->view);
 
-    if((!(event->type == InputTypePress) && !(event->type == InputTypeRelease)) &&
+    if((!(event->type == InputTypePress) &&
+        !(event->type == InputTypeRelease)) &&
        model->validator_message_visible) {
         model->validator_message_visible = false;
         consumed = true;
@@ -705,12 +813,16 @@ TextInput* text_input_alloc(void) {
     TextInput* text_input = malloc(sizeof(TextInput));
     text_input->view = view_alloc();
     view_set_context(text_input->view, text_input);
-    view_allocate_model(text_input->view, ViewModelTypeLocking, sizeof(TextInputModel));
-    view_set_draw_callback(text_input->view, text_input_view_draw_callback);
-    view_set_input_callback(text_input->view, text_input_view_input_callback);
+    view_allocate_model(
+        text_input->view, ViewModelTypeLocking, sizeof(TextInputModel));
+    view_set_draw_callback(
+        text_input->view, text_input_view_draw_callback);
+    view_set_input_callback(
+        text_input->view, text_input_view_input_callback);
     //    view_set_ascii_callback(text_input->view, text_input_view_ascii_callback);
 
-    text_input->timer = furi_timer_alloc(text_input_timer_callback, FuriTimerTypeOnce, text_input);
+    text_input->timer = furi_timer_alloc(
+        text_input_timer_callback, FuriTimerTypeOnce, text_input);
 
     with_view_model(
         text_input->view,
@@ -810,7 +922,9 @@ void text_input_set_result_callback(
         true);
 }
 
-void text_input_set_minimum_length(TextInput* text_input, size_t minimum_length) {
+void text_input_set_minimum_length(
+    TextInput* text_input,
+    size_t minimum_length) {
     furi_check(text_input);
     with_view_model(
         text_input->view,
@@ -822,7 +936,10 @@ void text_input_set_minimum_length(TextInput* text_input, size_t minimum_length)
 void text_input_show_illegal_symbols(TextInput* text_input, bool show) {
     furi_check(text_input);
     with_view_model(
-        text_input->view, TextInputModel * model, { model->illegal_symbols = show; }, true);
+        text_input->view,
+        TextInputModel * model,
+        { model->illegal_symbols = show; },
+        true);
 }
 
 void text_input_set_validator(
@@ -840,7 +957,8 @@ void text_input_set_validator(
         true);
 }
 
-TextInputValidatorCallback text_input_get_validator_callback(TextInput* text_input) {
+TextInputValidatorCallback
+    text_input_get_validator_callback(TextInput* text_input) {
     furi_check(text_input);
     TextInputValidatorCallback validator_callback = NULL;
     with_view_model(
@@ -857,12 +975,18 @@ void* text_input_get_validator_callback_context(TextInput* text_input) {
     with_view_model(
         text_input->view,
         TextInputModel * model,
-        { validator_callback_context = model->validator_callback_context; },
+        {
+            validator_callback_context = model->validator_callback_context;
+        },
         false);
     return validator_callback_context;
 }
 
 void text_input_set_header_text(TextInput* text_input, const char* text) {
     furi_check(text_input);
-    with_view_model(text_input->view, TextInputModel * model, { model->header = text; }, true);
+    with_view_model(
+        text_input->view,
+        TextInputModel * model,
+        { model->header = text; },
+        true);
 }
