@@ -1,5 +1,4 @@
 #include "../signal_school_i.h"
-#include "ss_scene.h"
 
 void ss_scene_about_on_enter(void* context) {
     SignalSchoolApp* app = context;
@@ -10,7 +9,7 @@ void ss_scene_about_on_enter(void* context) {
         0,
         128,
         64,
-        "\e#Signal School\e#\n"
+        "\e#Signal School\n"
         "Listens to Sub-GHz\n"
         "remotes and explains\n"
         "what it hears.\n\n"

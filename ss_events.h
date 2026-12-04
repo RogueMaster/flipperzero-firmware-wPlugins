@@ -1,7 +1,11 @@
 #pragma once
 
-/* Custom events posted to the view dispatcher. Kept in one place so scenes
- * and views agree on the numbers. */
+/* Custom events posted to the view dispatcher. Menu item indexes share the same
+ * number space and start at 0, so these start well above them. */
 typedef enum {
-    SsEventCaptured = 1,
+    SsEventCaptured = 100,
+    SsEventFrequencyPrevious,
+    SsEventFrequencyNext,
+    SsEventOpenMenu,
+    SsEventToggleMark,
 } SsEvent;
