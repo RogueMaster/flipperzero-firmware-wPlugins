@@ -1,7 +1,5 @@
-# Host unit tests (make test) — the Makefile builds ten of these binaries at the root
-*.o
-tests/*.o
-/test_*
+# Host unit tests (make test)
+/build/
 
 # Per-machine Makefile overrides (FLIPPER_FIRMWARE_PATH)
 local.mk
