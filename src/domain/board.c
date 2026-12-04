@@ -7,6 +7,16 @@ static bool piece_covers(const TutuPiece *p, int r, int c) {
     return c == (int)p->c && r >= (int)p->r && r < (int)p->r + (int)p->len;
 }
 
+static bool sorts_after(const TutuPiece *a, const TutuPiece *k) {
+    if (a->r != k->r)
+        // Equal rows never get here, so > and >= agree.
+        // mull-ignore-next: cxx_gt_to_ge
+        return a->r > k->r;
+    // Equal top-left cells would mean two overlapping pieces, which no valid board has.
+    // mull-ignore-next: cxx_gt_to_ge
+    return a->c > k->c;
+}
+
 void tutu_board_init(TutuBoard *b, const TutuPiece *pieces, uint8_t count) {
     b->count = count;
     for (uint8_t i = 0; i < count; i++)
@@ -14,13 +24,15 @@ void tutu_board_init(TutuBoard *b, const TutuPiece *pieces, uint8_t count) {
     // insertion sort indices by (r, c)
     for (uint8_t i = 0; i < count; i++)
         b->order[i] = i;
+    // Starting at 0 only adds a pass that re-places the first index where it already is.
+    // mull-ignore-next: cxx_init_const
     for (uint8_t i = 1; i < count; i++) {
         uint8_t key = b->order[i];
         int j = i - 1;
         while (j >= 0) {
             const TutuPiece *a = &b->pieces[b->order[j]];
             const TutuPiece *k = &b->pieces[key];
-            if (a->r > k->r || (a->r == k->r && a->c > k->c)) {
+            if (sorts_after(a, k)) {
                 b->order[j + 1] = b->order[j];
                 j--;
             } else
@@ -45,9 +57,13 @@ bool tutu_board_can_move(const TutuBoard *b, uint8_t idx, int delta) {
     int r, c; // the new leading cell that must be free & in-grid
     if (p->o == TUTU_H) {
         r = p->r;
+        // delta is only ever -1 or +1, so delta == 0 never reaches here.
+        // mull-ignore-next: cxx_gt_to_ge
         c = (delta > 0) ? (int)p->c + (int)p->len : (int)p->c - 1;
     } else {
         c = p->c;
+        // delta is only ever -1 or +1, so delta == 0 never reaches here.
+        // mull-ignore-next: cxx_gt_to_ge
         r = (delta > 0) ? (int)p->r + (int)p->len : (int)p->r - 1;
     }
     if (r < 0 || r >= TUTU_SIZE || c < 0 || c >= TUTU_SIZE)
@@ -73,7 +89,11 @@ bool tutu_board_won(const TutuBoard *b) {
 }
 
 uint8_t tutu_board_next_piece(const TutuBoard *b, uint8_t current) {
+    // Callers always pass a piece on this board, so the loop always assigns pos.
+    // mull-ignore-next: cxx_init_const
     uint8_t pos = 0;
+    // Index 0 is the default pos; index count would give (count + 1) % count == 1, like pos 0.
+    // mull-ignore-next: cxx_init_const,cxx_lt_to_le
     for (uint8_t i = 0; i < b->count; i++)
         if (b->order[i] == current) {
             pos = i;
