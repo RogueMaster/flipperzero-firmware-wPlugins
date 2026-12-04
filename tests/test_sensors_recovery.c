@@ -198,6 +198,47 @@ static void test_codec_round_trip(void) {
     assert(strcmp(decoded.sensors[0].name, rec.sensors[0].name) == 0);
 }
 
+static void test_codec_encode_size_limits(void) {
+    SensorsRecord rec;
+    make_record(&rec, 1);
+    rec.count = SENSOR_MAX_COUNT;
+    rec.active_index = SENSOR_MAX_COUNT - 1;
+    uint8_t buf[SENSORS_FILE_MAX_BYTES];
+    assert(sensors_codec_encode(&rec, buf, sizeof(buf)) == SENSORS_FILE_MAX_BYTES);
+    assert(sensors_codec_encode(&rec, buf, sizeof(buf) - 1) == 0);
+
+    SensorsRecord decoded;
+    assert(sensors_codec_decode(buf, SENSORS_FILE_MAX_BYTES, &decoded));
+    assert(decoded.count == SENSOR_MAX_COUNT);
+    assert(decoded.active_index == SENSOR_MAX_COUNT - 1);
+    assert(!sensors_codec_decode(buf, SENSORS_FILE_MAX_BYTES - 1, &decoded));
+
+    rec.count = SENSOR_MAX_COUNT + 1;
+    assert(sensors_codec_encode(&rec, buf, sizeof(buf)) == 0);
+}
+
+static void test_codec_decode_rejects_active_index_out_of_range(void) {
+    SensorsRecord rec;
+    make_record(&rec, 1);
+    uint8_t buf[SENSORS_FILE_MAX_BYTES];
+    const size_t len = sensors_codec_encode(&rec, buf, sizeof(buf));
+    SensorsFileHeader head;
+    memcpy(&head, buf, sizeof(head));
+    head.active_index = head.count;
+    memcpy(buf, &head, sizeof(head));
+
+    SensorsRecord decoded;
+    assert(!sensors_codec_decode(buf, len, &decoded));
+}
+
+static void assert_seeded_default(const SensorsRecord *rec) {
+    assert(rec->count == 1);
+    assert(rec->active_index == 0);
+    assert(strcmp(rec->sensors[0].name, "Default") == 0);
+    assert(rec->sensors[0].w == 36.0f);
+    assert(rec->sensors[0].h == 24.0f);
+}
+
 static void test_pick_slot_first_free_and_exhausted(void) {
     bool none_taken[SENSORS_BACKUP_SLOTS] = {0};
     assert(sensors_recovery_pick_slot(none_taken) == 0);
@@ -215,9 +256,11 @@ static void test_missing_creates_no_write(void) {
     FakeFs fs = {0};
     StoragePort port = fake_port(&fs);
     SensorsRecord out;
+    memset(&out, 0xAB, sizeof(out));
     const SensorsRecoveryResult result = sensors_recovery_load(&port, MAIN_PATH, &out);
 
     assert(result.status == StoreLoadMissing);
+    assert_seeded_default(&out);
     assert(!result.save_blocked);
     assert(result.kept_path[0] == '\0');
     assert(!fake_exists(&fs, MAIN_PATH ".bad"));
@@ -421,7 +464,7 @@ static void test_stat_error_blocks_without_quarantine(void) {
     assert(result.save_blocked);
     assert(!result.no_free_backup_slot);
     assert(result.kept_path[0] == '\0');
-    assert(out.count == 1);
+    assert_seeded_default(&out);
     assert(fs.rename_calls == 0);
 }
 
@@ -435,10 +478,12 @@ static void test_tmp_read_failure_blocks_without_quarantine(void) {
 
     StoragePort port = fake_port(&fs);
     SensorsRecord out;
+    memset(&out, 0xAB, sizeof(out));
     const SensorsRecoveryResult result = sensors_recovery_load(&port, MAIN_PATH, &out);
 
     assert(result.status == StoreLoadIoError);
     assert(result.save_blocked);
+    assert_seeded_default(&out);
     assert(result.kept_path[0] == '\0');
     assert(fake_exists(&fs, MAIN_PATH)); // untouched
     assert(!fake_exists(&fs, MAIN_PATH ".bad"));
@@ -634,8 +679,106 @@ static void test_save_blocked_when_guard_cannot_promote(void) {
            memcmp(orphan_after->data, orphan_before.data, orphan_before.len) == 0);
 }
 
+// Main exists but can't be read, .tmp is absent: a storage fault, so saves are refused and
+// nothing is quarantined.
+static void test_main_read_failure_blocks_without_quarantine(void) {
+    FakeFs fs = {0};
+    set_corrupt(&fs, MAIN_PATH, 0x55);
+    snprintf(fs.short_read_path, sizeof(fs.short_read_path), "%s", MAIN_PATH);
+
+    StoragePort port = fake_port(&fs);
+    SensorsRecord out;
+    memset(&out, 0xAB, sizeof(out));
+    const SensorsRecoveryResult result = sensors_recovery_load(&port, MAIN_PATH, &out);
+
+    assert(result.status == StoreLoadIoError);
+    assert(result.save_blocked);
+    assert(!result.no_free_backup_slot);
+    assert(result.kept_path[0] == '\0');
+    assert_seeded_default(&out);
+    assert(fake_exists(&fs, MAIN_PATH));
+    assert(fs.rename_calls == 0);
+}
+
+// The only good copy is in .tmp and can't be moved into place: saves are refused so it
+// can't be overwritten, and the caller gets a seeded default rather than the stuck data.
+static void test_unpromotable_tmp_blocks_saves(void) {
+    FakeFs fs = {0};
+    SensorsRecord orphan;
+    make_record(&orphan, 4);
+    write_record(&fs, TMP_PATH, &orphan);
+    fs.rename_mode = FakeRenameAlwaysFail;
+
+    StoragePort port = fake_port(&fs);
+    SensorsRecord out;
+    memset(&out, 0xAB, sizeof(out));
+    const SensorsRecoveryResult result = sensors_recovery_load(&port, MAIN_PATH, &out);
+
+    assert(result.status == StoreLoadIoError);
+    assert(result.save_blocked);
+    assert_seeded_default(&out);
+    assert(fake_exists(&fs, TMP_PATH));
+}
+
+// Quarantining a garbage .tmp fails for a reason other than a full backup set.
+static void test_tmp_garbage_quarantine_rename_failure_blocks(void) {
+    FakeFs fs = {0};
+    set_corrupt(&fs, TMP_PATH, 0x66);
+    fs.rename_mode = FakeRenameAlwaysFail;
+
+    StoragePort port = fake_port(&fs);
+    SensorsRecord out;
+    const SensorsRecoveryResult result = sensors_recovery_load(&port, MAIN_PATH, &out);
+
+    assert(result.status == StoreLoadCorrupt);
+    assert(result.save_blocked);
+    assert(!result.no_free_backup_slot);
+    assert(result.kept_path[0] == '\0');
+    assert(fake_exists(&fs, TMP_PATH));
+}
+
+static void test_save_limits(void) {
+    FakeFs fs = {0};
+    StoragePort port = fake_port(&fs);
+    SensorsRecord rec;
+    make_record(&rec, 1);
+
+    rec.count = SENSOR_MAX_COUNT;
+    rec.active_index = SENSOR_MAX_COUNT - 1;
+    assert(sensors_recovery_save(&port, MAIN_PATH, &rec, false) == SensorsSaveOk);
+
+    rec.count = SENSOR_MAX_COUNT + 1;
+    rec.active_index = 0;
+    assert(sensors_recovery_save(&port, MAIN_PATH, &rec, false) == SensorsSaveFailed);
+
+    make_record(&rec, 1);
+    rec.active_index = rec.count;
+    assert(sensors_recovery_save(&port, MAIN_PATH, &rec, false) == SensorsSaveFailed);
+}
+
+// A valid main means a leftover .tmp is disposable: the guard must not promote it.
+static void test_save_guard_leaves_valid_main_alone(void) {
+    FakeFs fs = {0};
+    StoragePort port = fake_port(&fs);
+    SensorsRecord first;
+    make_record(&first, 1);
+    assert(sensors_recovery_save(&port, MAIN_PATH, &first, false) == SensorsSaveOk);
+
+    SensorsRecord leftover;
+    make_record(&leftover, 9);
+    write_record(&fs, TMP_PATH, &leftover);
+
+    SensorsRecord next;
+    make_record(&next, 3);
+    fs.rename_calls = 0;
+    assert(sensors_recovery_save(&port, MAIN_PATH, &next, false) == SensorsSaveOk);
+    assert(fs.rename_calls == 1);
+}
+
 int main(void) {
     test_codec_round_trip();
+    test_codec_encode_size_limits();
+    test_codec_decode_rejects_active_index_out_of_range();
     test_pick_slot_first_free_and_exhausted();
     test_missing_creates_no_write();
     test_corrupt_then_save_keeps_original_in_bad();
@@ -654,6 +797,11 @@ int main(void) {
     test_recovered_tmp_survives_next_short_read();
     test_save_guard_promotes_orphaned_tmp_before_overwriting();
     test_save_blocked_when_guard_cannot_promote();
+    test_main_read_failure_blocks_without_quarantine();
+    test_unpromotable_tmp_blocks_saves();
+    test_tmp_garbage_quarantine_rename_failure_blocks();
+    test_save_limits();
+    test_save_guard_leaves_valid_main_alone();
     puts("test_sensors_recovery: ok");
     return 0;
 }

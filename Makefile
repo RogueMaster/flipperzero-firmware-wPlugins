@@ -63,8 +63,6 @@ format-check:
 linter:
 	cppcheck --enable=all --check-level=exhaustive --inline-suppr --error-exitcode=1 -I. \
 		--suppress=missingIncludeSystem \
-		--suppress=unusedFunction:src/domain/hyperfocal.c \
-		--suppress=unusedFunction:src/domain/sensor_data.c \
 		--suppress=redundantAssignment:tests/test_sensors_recovery.c \
 		$(LINT_FILES)
 
