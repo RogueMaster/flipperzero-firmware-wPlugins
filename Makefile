@@ -40,7 +40,7 @@ help:
 
 # --- host tests ---
 SRCS = src/domain/category.c src/domain/anti_repeat.c src/domain/history_buffer.c src/domain/question_pool.c src/i18n/strings.c src/infrastructure/settings_storage.c src/infrastructure/pack_reader.c src/ui/question_view.c
-TEST_BINS = $(BUILD)/test_version $(BUILD)/test_category $(BUILD)/test_anti_repeat $(BUILD)/test_history_buffer $(BUILD)/test_question_pool $(BUILD)/test_strings $(BUILD)/test_settings_storage $(BUILD)/test_pack_reader $(BUILD)/test_pack_integration $(BUILD)/test_question_view_layout
+TEST_BINS = $(BUILD)/test_version $(BUILD)/test_category $(BUILD)/test_anti_repeat $(BUILD)/test_history_buffer $(BUILD)/test_question_pool $(BUILD)/test_strings $(BUILD)/test_settings_storage $(BUILD)/test_pack_reader $(BUILD)/test_pack_integration $(BUILD)/test_pack_corrupt $(BUILD)/test_question_view_layout
 
 $(BUILD)/test_category: $(BUILD)/src/domain/category.o
 $(BUILD)/test_anti_repeat: $(BUILD)/src/domain/anti_repeat.o
@@ -50,6 +50,7 @@ $(BUILD)/test_strings: $(BUILD)/src/i18n/strings.o
 $(BUILD)/test_settings_storage: $(BUILD)/src/infrastructure/settings_storage.o
 $(BUILD)/test_pack_reader: $(BUILD)/src/infrastructure/pack_reader.o $(BUILD)/tests/embedded_pack_stub.o
 $(BUILD)/test_pack_integration: $(BUILD)/src/infrastructure/pack_reader.o $(BUILD)/tests/embedded_pack_stub.o
+$(BUILD)/test_pack_corrupt: $(BUILD)/src/infrastructure/pack_reader.o $(BUILD)/tests/embedded_pack_stub_corrupt.o
 $(BUILD)/test_question_view_layout: $(BUILD)/src/ui/question_view.o
 
 test: test-bins
