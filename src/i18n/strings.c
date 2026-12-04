@@ -11,8 +11,8 @@ static const char *const k_en[ImpostorStrCount] = {
     [ImpostorStrLangEnglish] = "English",
     [ImpostorStrLangSpanish] = "Spanish",
     [ImpostorStrCreditsTitle] = "Credits",
-    [ImpostorStrCreditsBody] = "Impostor Game\n"
-                               "Author: Endika\n",
+    [ImpostorStrCreditsBody] = ("Impostor Game\n"
+                                "Author: Endika\n"),
     [ImpostorStrGameListHeader] = "Games",
     [ImpostorStrGameNew] = "Create new",
     [ImpostorStrGameSavedPrefix] = "Saved",
@@ -56,8 +56,8 @@ static const char *const k_es[ImpostorStrCount] = {
     [ImpostorStrLangEnglish] = "Ingles",
     [ImpostorStrLangSpanish] = "Espanol",
     [ImpostorStrCreditsTitle] = "Creditos",
-    [ImpostorStrCreditsBody] = "Impostor Game\n"
-                               "Autor: Endika\n",
+    [ImpostorStrCreditsBody] = ("Impostor Game\n"
+                                "Autor: Endika\n"),
     [ImpostorStrGameListHeader] = "Partidas",
     [ImpostorStrGameNew] = "Crear nueva",
     [ImpostorStrGameSavedPrefix] = "Guardada",
