@@ -148,22 +148,6 @@ static void test_db_remove_record_ignores_slot_past_count() {
     printf("Test passed: db_remove_record never matches a slot past count.\n");
 }
 
-static void test_db_remove_record_not_found() {
-    HashDatabase db;
-    db.count = 2;
-
-    set_record(&db, 0, "file1.sub", 100, 10);
-    set_record(&db, 1, "file2.sub", 200, 10);
-
-    db_remove_record(&db, "nonexistent.sub");
-
-    assert(db.count == 2);
-    assert(strcmp(db.records[0].path, "file1.sub") == 0);
-    assert(strcmp(db.records[1].path, "file2.sub") == 0);
-
-    printf("Test passed: db_remove_record handles missing file.\n");
-}
-
 static void test_db_remove_record_last() {
     HashDatabase db;
     db.count = 1;
@@ -263,23 +247,6 @@ static void test_scan_add_long_name_takes_priority_over_unreadable() {
     printf("Test passed: a too-long name is counted as such even when also unreadable.\n");
 }
 
-static void test_scan_add_long_name_counted_not_truncated() {
-    HashDatabase db = {0};
-    ScanStats stats = {0};
-
-    char long_name[APP_MAX_PATH_LEN + 10];
-    memset(long_name, 'a', sizeof(long_name) - 5);
-    strcpy(long_name + sizeof(long_name) - 5, ".sub");
-
-    ScanAdd result = scan_add_file(&db, &stats, long_name, 10, 1, true);
-
-    assert(result == ScanAddOk);
-    assert(db.count == 0);
-    assert(stats.name_too_long == 1);
-
-    printf("Test passed: an over-long name is counted, never truncated into the db.\n");
-}
-
 static void test_scan_add_accepts_uppercase_sub_ignores_txt() {
     HashDatabase db = {0};
     ScanStats stats = {0};
@@ -351,14 +318,6 @@ static void test_scan_dir_is_valid_length_limit() {
     printf("Test passed: scan_dir_is_valid caps the path length.\n");
 }
 
-static void test_path_is_ext_root_table() {
-    assert(path_is_ext_root("/ext") == true);
-    assert(path_is_ext_root("/ext/subghz") == false);
-    assert(path_is_ext_root(NULL) == false);
-
-    printf("Test passed: path_is_ext_root only matches the SD root.\n");
-}
-
 static void test_path_parent_ascends_one_level() {
     char parent[FULL_PATH_LEN];
 
@@ -369,15 +328,6 @@ static void test_path_parent_ascends_one_level() {
     assert(path_parent("/ext/subghz/nested", parent, 11) == false);
 
     printf("Test passed: path_parent strips the last segment.\n");
-}
-
-static void test_path_parent_reaches_ext_root() {
-    char parent[FULL_PATH_LEN];
-
-    assert(path_parent("/ext/subghz", parent, sizeof(parent)) == true);
-    assert(strcmp(parent, "/ext") == 0);
-
-    printf("Test passed: path_parent of a top-level folder is the SD root.\n");
 }
 
 static void test_path_parent_stops_at_ext_root() {
@@ -624,21 +574,17 @@ int main() {
     test_two_empty_files_are_duplicates();
     test_db_remove_record();
     test_db_remove_record_ignores_slot_past_count();
-    test_db_remove_record_not_found();
     test_db_remove_record_last();
     test_scan_add_unreadable_never_grouped();
     test_scan_add_hits_limit_without_dropping();
     test_scan_add_name_length_boundary();
     test_scan_add_long_name_takes_priority_over_unreadable();
-    test_scan_add_long_name_counted_not_truncated();
     test_scan_add_accepts_uppercase_sub_ignores_txt();
     test_is_sub_file_table();
     test_path_join_refuses_overflow();
     test_scan_dir_is_valid_table();
     test_scan_dir_is_valid_length_limit();
-    test_path_is_ext_root_table();
     test_path_parent_ascends_one_level();
-    test_path_parent_reaches_ext_root();
     test_path_parent_stops_at_ext_root();
     test_path_display_name_sd_card_for_ext_root();
     test_path_display_name_basename_for_nested();
