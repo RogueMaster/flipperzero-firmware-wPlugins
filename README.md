@@ -45,6 +45,10 @@ This project uses a standard `Makefile` for local development on your host machi
 - `make fap`: Builds the `.fap` binary using `fbt` (requires firmware repo).
 - `make clean`: Cleans local build artifacts.
 
+## Compatibility
+
+The `.fap` attached to each release is built for the official Flipper Zero firmware 1.5.1 (API 88.2). On other firmware versions or forks it may refuse to load; build it from source against your firmware instead.
+
 ## Building for Flipper Zero
 
 This project builds with [`ufbt`](https://github.com/flipperdevices/flipperzero-ufbt), the same
