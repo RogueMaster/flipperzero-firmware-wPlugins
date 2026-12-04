@@ -15,6 +15,8 @@ float hyperfocal_fstop_at_index(size_t idx) {
 size_t hyperfocal_fstop_index_of(float fstop) {
     size_t best = 0;
     float best_d = fabsf(fstop - k_f_stops[0]);
+    // Starting at 0 only re-compares stop 0 with itself, and the strict < below never fires on a
+    // tie. mull-ignore-next: cxx_init_const
     for (size_t i = 1; i < HFC_FSTOP_COUNT; i++) {
         const float d = fabsf(fstop - k_f_stops[i]);
         if (d < best_d) {
@@ -30,6 +32,8 @@ void hyperfocal_fstop_step(size_t *idx, int delta) {
         return;
     }
     int i = (int)*idx + delta;
+    // At i == 0 the clamp assigns 0 to 0, so <= is indistinguishable from <.
+    // mull-ignore-next: cxx_lt_to_le
     if (i < 0) {
         i = 0;
     }

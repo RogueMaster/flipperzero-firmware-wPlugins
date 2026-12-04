@@ -22,6 +22,8 @@ static PathState read_and_decode(const StoragePort *port, const char *path, Sens
         return PathIoError;
     }
     uint8_t buf[SENSORS_FILE_MAX_BYTES];
+    // Every ReadOk path sets len, and len is not read on any other result.
+    // mull-ignore-next: cxx_init_const
     size_t len = 0;
     const ReadResult r = port->read_all(port->ctx, path, buf, sizeof(buf), &len);
     if (r == ReadError) {

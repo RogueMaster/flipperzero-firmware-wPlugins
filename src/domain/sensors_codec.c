@@ -23,6 +23,8 @@ size_t sensors_codec_encode(const SensorsRecord *rec, uint8_t *buf, size_t buf_s
 
 bool sensors_codec_decode(const uint8_t *buf, size_t len, SensorsRecord *rec) {
     SensorsFileHeader head;
+    // A header-only buffer still fails below: a valid header has count >= 1, so the body check
+    // rejects it. mull-ignore-next: cxx_lt_to_le
     if (len < sizeof(head)) {
         return false;
     }
