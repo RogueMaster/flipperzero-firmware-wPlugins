@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.8](https://github.com/Endika/flipper-nfc-stock/compare/v0.1.7...v0.1.8) (2026-12-04)
+
+
+### Bug Fixes
+
+* **persistence:** close the file when fs_read_stock_at gets no output buffer ([90e8108](https://github.com/Endika/flipper-nfc-stock/commit/90e8108fe1efcec388066970f339cec354038c39))
+
 ## [0.1.7](https://github.com/Endika/flipper-nfc-stock/compare/v0.1.6...v0.1.7) (2026-09-25)
 
 
