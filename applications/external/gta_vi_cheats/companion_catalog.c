@@ -4,7 +4,7 @@ const GtaCollection gta_collection_catalog[GtaCollectionCount] = {
     [GtaCollectionMoses] = {"Moses Drop-Offs", "Delivered", NULL, 7},
     [GtaCollectionWyman] = {"Wyman's Classic Cars", "Acquired", NULL, 5},
     [GtaCollectionStandout] = {"Standout Vehicles", "Acquired", NULL, 299},
-    [GtaCollectionGarages] = {"Garages", "Acquired", NULL, 16},
+    [GtaCollectionGarages] = {"Garages", "Acquired", NULL, 21},
     [GtaCollectionHouses] = {"Houses / Cribs", "Unlocked", NULL, 5},
 };
 

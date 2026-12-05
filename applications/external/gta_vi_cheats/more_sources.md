@@ -1210,3 +1210,86 @@ Additional third-party guides, maps and walkthroughs referenced by the app. Thes
 - [Map Craves — Gloriana Dog sighting](https://maps.gamecraves.com/gta-6/cats-dogs/cats-dogs-6/)
 - [PowerPyx — cats and dogs](https://www.powerpyx.com/gta-6-all-cats-dogs/)
 - [Bullworth Longhair player report](https://www.reddit.com/r/grandtheftauto/comments/1y7zcx0/question_about_cat_locations/)
+
+
+## Exploits, hidden locations and acquisition routes
+- https://www.keengamer.com/articles/guides/gta-6-all-garage-locations-and-prices/
+- https://www.keengamer.com/articles/guides/gta-vi-where-to-find-the-self-aware-npc-and-his-simulation-conspiracy-board/
+- https://gta6.house/library/locations/frampton-island-bunker
+- https://everyeasteregg.com/egg/secret-black-hole-in-planet-room
+- https://gtascoop.com/guides/gta-6-secret-radio-stations/
+- https://www.gta6walk.com/news/gta-6-first-person-glitch/
+- https://askpal.ca/guides/glitches-and-bugs/
+- https://www.reddit.com/r/GTA6unmoderated/comments/1yaasxf/stash_bag_multiplier_glitch_videotext_tutorial/
+- https://mobalytics.gg/gamebase/guides/gta-6-bowling-alley-heist
+- https://mobalytics.gg/gamebase/guides/gta-6-la-cascara-motel-robbery
+- https://www.pushsquare.com/guides/gta-6-los-santos-panic-card-locations
+- https://www.pushsquare.com/guides/gta-6-kitty-litter-lab-locations
+
+## Additional collectible and vehicle maps
+- [Complete 125-location flamingo walkthrough](https://www.powerpyx.com/gta-6-all-cocaine-flamingo-locations/)
+- [Complete flamingo route map](https://gta6direct.com/shared/collectibles/cocaine-flamingos)
+- [GTA6GPS flamingo directory](https://gta6gps.com/map/game/flamingos)
+- [No Flusher map](https://gta6gps.com/map/game/no-flusher-tags)
+- [Weapon variants map](https://gta6gps.com/map/game/weapon-variants)
+- [Randy’s Wish List screenshots and locations](https://gta6gps.com/map/game/randys-wish-list)
+- [Kolt Stash House loot guide](https://mobalytics.gg/gamebase/guides/grand-theft-auto-6-kolt-stash-house-robbery)
+- [Casa Guardia loot guide](https://mobalytics.gg/gamebase/guides/grand-theft-auto-6-casa-guardia-robbery)
+
+## Additional collectible maps
+- [GTA Boss — all 15 No Flusher tags with individual maps](https://www.gtaboss.gg/gta-6/collectibles/waink-no-flusher-tags)
+- [Hold To Reset — tag landmarks and quest route](https://holdtoreset.com/gta-6-no-flusher-tags-all-15-locations/)
+- [GTABase — 17 listed utility markings](https://www.gtabase.com/gta-6/map/?feature=waink-noflusher)
+
+### Card sets and flamingo route
+- https://www.powerpyx.com/gta-6-backyard-wrestling-collectible-card-set-locations/
+- https://www.powerpyx.com/gta-6-americas-next-top-hooker-collectible-card-set-locations/
+- https://www.powerpyx.com/gta-6-delights-dancers-collectible-card-set-locations/
+- https://www.powerpyx.com/gta-6-los-santos-corkers-collectible-card-set-locations/
+- https://www.powerpyx.com/gta-6-los-santos-panic-collectible-card-set-locations/
+- https://www.powerpyx.com/gta-6-los-santos-pounders-collectible-card-set-locations/
+- https://www.powerpyx.com/gta-6-ed-comics-universe-collectible-card-set-locations/
+- https://gtaplaybook.com/gta6/answers/cocaine-flamingos/
+
+### Card progress and meteorite locations
+- https://www.powerpyx.com/gta-6-vice-city-flamingos-collectible-card-set-locations/
+- https://www.powerpyx.com/gta-6-vice-city-club-de-futbol-collectible-card-set-locations/
+- https://www.powerpyx.com/gta-6-nine1nine-dancers-collectible-card-set-locations/
+- https://www.powerpyx.com/gta-6-the-legends-of-ratface-collectible-card-set-locations/
+- https://www.powerpyx.com/gta-6-right-wing-americas-hero-collectible-card-set-locations/
+
+
+### Liberty City cards and location reconciliation
+- https://www.gtabase.com/gta-6/map/?feature=card-liberty-city-swingers
+- https://www.gtabase.com/gta-6/map/?feature=card-liberty-city-penetrators
+- https://www.gtabase.com/gta-6/map/?feature=card-liberty-city-wrath
+- https://gta6briefing.com/collectibles/liberty-city-swingers-cards
+- https://cardhuntgta.com/cards/liberty-city-wrath/christian-yee-silver
+- https://cardhuntgta.com/cards/americas-next-top-hooker/kalisha-gold
+- https://cardhuntgta.com/cards/vice-city-manatees/maleek-rivers-bronze
+- https://cardhuntgta.com/cards/ed-comics-universe/general-surgeon-light-blue
+- https://cardhuntgta.com/cards/ed-comics-universe/fornicator-pink
+- https://cardhuntgta.com/cards/right-wing-americas-hero/great-uncle-sam-white
+- https://cardhuntgta.com/cards/right-wing-americas-hero/president-blunt-white
+- https://cardhuntgta.com/cards/los-santos-corkers/miguel-ayala
+
+## Weapon acquisition and Millport containers
+- https://gta6-japan.com/en/discoveries/brians-1922-pistol-postgame-location/
+- https://gta6-japan.com/en/guides/millport-scoop-containers-copperheads-w-14-watch/
+- https://gta6gps.com/guides/weapons
+- https://gtaafterdark.com/?spot=guide-dwnply-s-k17
+- https://gtaafterdark.com/?spot=guide-midlife-crisis-vf5
+- https://intoindiegames.com/walkthroughs/tips-tricks/grand-theft-auto-6-gta6-secret-dumpster-lawyer-locations-k17-mcd-pistol/
+- https://libertycity.net/map/gta6/4946-copperheads-w-14.html
+- https://vicelegend.com/en/entry/midlife-crisis-vf5
+- https://www.gtabase.com/gta-6/weapons/copperheads-w-14
+- https://www.gtabase.com/gta-6/weapons/dwnplys-k17
+- https://www.gtabase.com/gta-6/weapons/ejs-k17
+- https://www.gtabase.com/gta-6/weapons/montys-1992
+
+- https://gta6help.com/map/garages/
+- https://gta-walkthrough.com/gta-6-garage-locations-and-prices/
+- https://www.powerpyx.com/gta-6-all-garage-locations/
+- https://www.gtabase.com/es/gta-6/mapa/?feature=garages
+- https://leonidacomplete.com/gta-6-cocaine-flamingos-locations
+- https://www.reddit.com/r/GTA6unmoderated/comments/1y9u0yg/ahol_street_art/

@@ -1,5 +1,18 @@
 # GTA VI Companion changelog
 
+## v2.4 — Exploits, Secrets and Garages
+- Added personal garage first-person, three-bag multiplier and capped-bag trunk methods; updated exploit compatibility for Title Update 930.087.001, marked-bill fencing requirements and patched Zombix exploit.
+- Expanded The Final Flush and Frampton bunker, Belville simulation garage, secret playlists and planet-room mystery; reconciled related meteorite and card pickups.
+- Added four unlockable garages, regular and discounted purchase prices, and two vehicle garage codes.
+- Refined Kingpin Bowling, La Cascara Motel, Los Santos Panic cards, magazine styles and Kitty Litter lab directions; retained wildlife collection architecture and existing progress IDs.
+- Matched existing cocaine flamingo locations to the complete illustrated route; added individual map references for three No Flusher tags, Raul’s pistol and additional flamingo search areas. Refined stash house and Casa Guardia loot routes and Randy’s vehicle search landmarks.
+- Completed individual No Flusher tag map references, refined the Richard Barebone Park, Oceanarium and Meerwunder flamingo routes, and added EJ, Pete and Kirk weapon acquisition maps.
+- Added card progress-menu numbers, alternate pickup locations and access directions for sports, wrestling, dancer and comic sets; streamlined flamingo pickup directions and added illustrated set guides.
+- Reconciled progress-menu numbers and access clues for Vice City Flamingos, Club De Fútbol, Nine1Nine, Legends of Ratface and Right Wing cards; refined meteorite dive routes and individual submarine map access.
+- Refined Liberty City card access routes, added individual card guides, clarified underwater fragment searches and expanded flamingo route directions.
+- Added Headliners, McClane Garage, Dumpster Lawyer, Millport container and nighttime airstrip acquisition details; expanded mission recovery clues and individual NFC references.
+- Added Diablo Roofing and its AHOL vehicle reward, expanded garage coordinates and access details, added five northern flamingo pickups and map references, refined aquarium and wreck pickup directions, and corrected the Endings menu count to 14.
+
 ## v2.3 — Wildlife, Collection Access and Exploit Compatibility
 - Added Quick Guide exploit compatibility for Title Update 930.087.001 (PS5 01.003.000 / Xbox 1.0.3.0); removed obsolete Hamlet loot reset, first-person camera, Xbox frame-rate and armor-based Nude Top walkthroughs, prioritized stash-bag duplication, documented Mandy’s house clip and marked unresolved exploits Unconfirmed.
 - Restored Collections → Wildlife with nine standard species checklists, Bret’s Target Decks and Legendary Animals; added individual progress tracking and NFC map or habitat references for all 255 species, including 251 GTA6GPS-linked species. Verified access to all 96 collection TSVs while retaining existing progress IDs.

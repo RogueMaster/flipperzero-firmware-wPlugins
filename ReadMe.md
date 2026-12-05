@@ -46,13 +46,13 @@ This software is for experimental purposes only and is not meant for any illegal
 - Added: [Phone Keyboard v1.1 (By CarlAntaya)](https://github.com/CarlAntaya/phonekb)
 - Added: [LoRa Talk v1.0 (By patr1k)](https://github.com/patr1k/loratalk)
 - Added: [Hit the Number v1.0.1 (By ad2120)](https://github.com/ad2120/Hit-the-Number)
-- Updated: [GTA VI Companion v2.3 (By RogueMaster)](https://github.com/RogueMaster/GTA_VI_Companion)
 - Updated: [PicoPass (iClass) v1.23 (By Bettse)](https://github.com/bettse/picopass)
 - Updated: [Seos compatible v1.4 (By bettse)](https://github.com/bettse/seos_compatible)
 - Updated: [Frequency Analyzer (External) v1.3 (By xMasterX)](https://github.com/xMasterX/all-the-plugins/tree/dev/non_catalog_apps/freq_analyzer_ext)
 - Updated: [Spectrum Analyzer v1.6 (By jolcese)](https://github.com/jolcese/flipperzero-firmware/tree/spectrum/applications/spectrum_analyzer)
 - Added: [Volt Probe v1.0 (By Leeak82)](https://github.com/Leeak82/Volt-Probe)
 - Updated: [Gurpil v0.1.11 (By Endika)](https://github.com/Endika/flipper-gurpil)
+- Updated: [GTA VI Companion v2.4 (By RogueMaster)](https://github.com/RogueMaster/GTA_VI_Companion)
 
 <a name="release"></a>
 
@@ -679,7 +679,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [GPS v1.5 (By ezod)](https://github.com/ezod/flipperzero-gps) `Req: NMEA 0183` | `GPIO/GPS` |
 | [Gree AC v1.0 (By xMasterX)](https://github.com/xMasterX/flipper_ac) | `Infrared` |
 | [GS1 Parser v0.3 (By kdiller713)](https://github.com/kdiller713/public-FlipperApps/tree/main/gs1_rfid_parser) `Req: U107 or YRM100` | `GPIO` |
-| [GTA VI Companion v2.3 (By RogueMaster)](https://github.com/RogueMaster/GTA_VI_Companion) | `NFC` |
+| [GTA VI Companion v2.4 (By RogueMaster)](https://github.com/RogueMaster/GTA_VI_Companion) | `NFC` |
 | [Guido Music Score Reader v0.1 (By fgreil)](https://github.com/fgreil/mitzi-guido) | `Media` |
 | [Guitar Chords v1.0 (By KingBoa / NoodleNugget-com)](https://github.com/NoodleNugget-com/flipper-guitar-chords) | `Media` |
 | [H1030L Writer v1.3 (By Zacvr)](https://github.com/Zacvr/h10301_writer) | `RFID` |

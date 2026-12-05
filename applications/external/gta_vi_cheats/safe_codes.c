@@ -1,2 +1,2 @@
 #include "safe_codes.h"
-const size_t gta_safe_code_count = 72;
+const size_t gta_safe_code_count = 74;
