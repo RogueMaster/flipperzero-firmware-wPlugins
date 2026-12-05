@@ -77,6 +77,11 @@ This software is for experimental purposes only and is not meant for any illegal
 - Added: [Signal School v1.0 (By Baris Mert)](https://github.com/barismert98/signal-school)
 - OFW: NFC: [MIFARE Classic emulation passes IronLogic CP-Z-2 readers (HALT, short frames, probe) #4545 (By mishamyte)](https://github.com/flipperdevices/flipperzero-firmware/pull/4545)
 - Updated: [5Ghost Wifi Lab v2.9 (By pingequalab)](https://github.com/pingequalab/5ghost-wifi-lab)
+- Added: [Simu Remote Reader v1.0 (By aojald)](https://github.com/aojald/simu-remote-reader)
+- OFW: Storage: [Fix SD-card modification timestamps by packing seconds in two-second units](https://github.com/flipperdevices/flipperzero-firmware/pull/4540)
+- OFW: RTC: [Keep the running second across reboots](https://github.com/flipperdevices/flipperzero-firmware/pull/4541)
+- UL: Clock & Alarm: [Add multiple alarms with weekday selection](https://github.com/DarkFlippers/unleashed-firmware/pull/1250)
+- UL: Animations: [Add Happy Holidays, Sleigh Ride, and New Year dolphin animations (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/7aa256f6d73d1e7c89e10d4d4582baf5504c91aa)
 
 <a name="release"></a>
 
@@ -1023,6 +1028,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Signal School v1.0 (By Baris Mert)](https://github.com/barismert98/signal-school) | `Sub-GHz` |
 | [SigRoam Wardriving v0.9.1 (By pingequalab)](https://github.com/pingequalab/sigroam-wardriving) `Req: ESP32` | `GPIO` |
 | [SIM800 v1.0 (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/62ed7711ef072a9d0929225b74c68838fbb779e2) `Req: SIM800 GSM module` | `GPIO` |
+| [Simu Remote Reader v1.0 (By aojald)](https://github.com/aojald/simu-remote-reader) | `Sub-GHz` |
 | [Simultanious UHF RFID Reader v1.1.2 (By RileyHaffner)](https://github.com/haffnerriley/Simultaneous-UHF-RFID-FlipperZero) `Req: M6e Nano UHF RFID Reader & Raspberry Pi Zero` | `GPIO` |
 | [Skeleton App v1.1 (By jamisonderek)](https://github.com/jamisonderek/flipper-zero-tutorials/tree/main/ui/skeleton_app) | `Tools` |
 | [SKIDcity v1.2 (By H4W9)](https://github.com/H4W9/SKIDcity_App) - Flipper myth-busting tutorials | `Tools` |
