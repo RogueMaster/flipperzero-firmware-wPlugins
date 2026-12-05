@@ -160,8 +160,8 @@ static int32_t uart_helper_worker(void* context) {
 }
 
 UartHelper* uart_helper_alloc() {
-    // rx_buffer_size should be large enough to hold the entire response from the device.
-    const size_t rx_buffer_size = 2048;
+    // 1024B stream buffer is ample at 115200 bps (~11.5 B/ms) while saving 1KB heap.
+    const size_t rx_buffer_size = 1024;
 
     // worker_stack_size should be large enough stack for the worker thread (including functions it calls).
     const size_t worker_stack_size = 1024;
@@ -170,7 +170,10 @@ UartHelper* uart_helper_alloc() {
     const uint32_t uart_baud = 115200;
 
     // The uart_helper uses USART1.
-    UartHelper* helper = malloc(sizeof(UartHelper));
+    UartHelper* helper = calloc(1, sizeof(UartHelper));
+    if(helper == NULL) {
+        return NULL;
+    }
     helper->uart_bus = FuriHalBusUSART1;
     helper->serial_handle = furi_hal_serial_control_acquire(FuriHalSerialIdUsart);
     if(helper->serial_handle == NULL) {
@@ -181,9 +184,6 @@ UartHelper* uart_helper_alloc() {
     helper->uart_init_by_app = !furi_hal_bus_is_enabled(helper->uart_bus);
     if(helper->uart_init_by_app) {
         furi_hal_serial_init(helper->serial_handle, uart_baud);
-    } else {
-        // If UART is already initialized, disable the console so it doesn't write to the UART.
-        // furi_hal_console_disable();
     }
 
     // process_line callback gets invoked when a line is read.  By default the callback is not set.
@@ -195,15 +195,27 @@ UartHelper* uart_helper_alloc() {
     // When a byte of data is received, it will be appended to the rx_stream.  A worker thread
     // will dequeue the data from the rx_stream.
     helper->rx_stream = furi_stream_buffer_alloc(rx_buffer_size, 1);
-
-    // The worker thread will remove the data from the rx_stream and copy it into the ring_buffer.
-    // The worker thread will then process the data in the ring_buffer, invoking the process_line
-    // callback whenever a delimiter is found in the data.
     helper->ring_buffer = ring_buffer_alloc();
+    if(helper->rx_stream == NULL || helper->ring_buffer == NULL) {
+        if(helper->rx_stream) furi_stream_buffer_free(helper->rx_stream);
+        if(helper->ring_buffer) ring_buffer_free(helper->ring_buffer);
+        if(helper->uart_init_by_app) furi_hal_serial_deinit(helper->serial_handle);
+        furi_hal_serial_control_release(helper->serial_handle);
+        free(helper);
+        return NULL;
+    }
 
     // worker_thread is the routine that will process data from the rx_stream.
     helper->worker_thread =
         furi_thread_alloc_ex("UartHelperWorker", worker_stack_size, uart_helper_worker, helper);
+    if(helper->worker_thread == NULL) {
+        furi_stream_buffer_free(helper->rx_stream);
+        ring_buffer_free(helper->ring_buffer);
+        if(helper->uart_init_by_app) furi_hal_serial_deinit(helper->serial_handle);
+        furi_hal_serial_control_release(helper->serial_handle);
+        free(helper);
+        return NULL;
+    }
     furi_thread_start(helper->worker_thread);
 
     // Set the callback to invoke when data is received.
@@ -236,19 +248,12 @@ bool uart_helper_read(UartHelper* helper, FuriString* text) {
 }
 
 void uart_helper_send(UartHelper* helper, const char* data, size_t length) {
-    if(helper == NULL || helper->serial_handle == NULL) return;
-    FURI_LOG_D(TAG, __func__);
-
-    FURI_LOG_D(TAG, data);
+    if(helper == NULL || helper->serial_handle == NULL || data == NULL) return;
     if(length == 0) {
         length = strlen(data); // Exclude the null character.
-        char* buf = malloc(length + 2); // Null and delimiter.
-        memcpy(buf, data, length);
-        buf[length++] = '\n'; // Add a newline character.
-        buf[length] = 0; // Null terminate the string.
-        data = buf;
         furi_hal_serial_tx(helper->serial_handle, (uint8_t*)data, length);
-        free(buf);
+        const uint8_t nl = '\n';
+        furi_hal_serial_tx(helper->serial_handle, (uint8_t*)&nl, 1);
     } else {
         // Transmit data via UART TX.
         furi_hal_serial_tx(helper->serial_handle, (uint8_t*)data, length);
@@ -271,24 +276,22 @@ void uart_helper_send_string(UartHelper* helper, FuriString* string) {
 
 void uart_helper_free(UartHelper* helper) {
     if(helper == NULL) return;
-    // Signal that we want the worker to exit.  It may be doing other work.
+
+    // 1. Stop async RX ISR first so no interrupt can touch rx_stream or worker_thread during teardown.
+    furi_hal_serial_async_rx_stop(helper->serial_handle);
+
+    // 2. Signal worker to exit, wait for it to drain/return, then free thread handle.
     furi_thread_flags_set(furi_thread_get_id(helper->worker_thread), WorkerEventExiting);
-
-    // Wait for the worker_thread to complete it's work and release its resources.
     furi_thread_join(helper->worker_thread);
-
-    // Free the worker_thread.
     furi_thread_free(helper->worker_thread);
 
-    furi_hal_serial_control_release(helper->serial_handle);
-    // If the UART was initialized by the application, deinitialize it, otherwise re-enable the console.
+    // 3. Deinit serial BEFORE releasing handle ownership (SDK lifecycle contract).
     if(helper->uart_init_by_app) {
         furi_hal_serial_deinit(helper->serial_handle);
-    } else {
-        // furi_hal_console_enable();
     }
+    furi_hal_serial_control_release(helper->serial_handle);
 
-    // Free the rx_stream and ring_buffer.
+    // 4. Free buffers and struct now that both ISR and worker thread are completely stopped.
     furi_stream_buffer_free(helper->rx_stream);
     ring_buffer_free(helper->ring_buffer);
 

@@ -11,6 +11,6 @@ App(
     fap_category="GPIO",
     fap_author="PINGEQUA",
     fap_weburl="https://github.com/pingequalab/5ghost-wifi-lab",
-    fap_version="2.8.1",
+    fap_version="2.9",
     fap_description="Companion app for the 5Ghost BW16 dual-band Wi-Fi module",
 )

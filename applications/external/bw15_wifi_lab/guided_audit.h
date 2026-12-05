@@ -8,7 +8,6 @@
 
 #define G5_SESSION_ID_MAX     32
 #define G5_AUDIT_BASENAME_MAX 64
-#define G5_SSID_SLUG_MAX      16
 #define G5_CAPTURE_SCHEMA     "5ghost.capture.v1"
 #define G5_AUDIT_SCHEMA       "5ghost.audit.v1"
 
@@ -47,9 +46,6 @@ typedef struct {
     const char* pmkid_hex;
     const char* reason;
     bool have_22000;
-    // Exact .22000 basename already chosen for this write. NULL builds one from
-    // session_id + ssid. A value that is not a single safe path segment fails the build.
-    const char* artifact_hc22000;
 } G5PmkidJsonIn;
 
 typedef struct {
@@ -66,13 +62,6 @@ typedef struct {
     bool have_capture_json;
     bool have_pmkid_22000;
     bool have_pmkid_json;
-    // Exact basenames already chosen for this session. NULL builds one from
-    // session_id + ssid. A value that is not a single safe path segment fails the build.
-    const char* artifact_pcap;
-    const char* artifact_capture_json;
-    const char* artifact_hc22000;
-    const char* artifact_pmkid_json;
-    const char* artifact_audit;
 } G5AuditJsonIn;
 
 bool g5_session_id_valid(const char* session_id);
@@ -90,23 +79,18 @@ size_t g5_session_format_id(
 
 size_t g5_audit_basename(G5AuditFileKind kind, const char* session_id, char* out, size_t cap);
 
-// Filename slug: ASCII letters and digits, other bytes become '_', repeats and
-// edges collapsed, capped at G5_SSID_SLUG_MAX. Empty when nothing safe remains.
-size_t g5_ssid_filename_slug(const char* ssid, char* out, size_t cap);
+size_t g5_audit_join_path(const char* dir, const char* basename, char* out, size_t cap);
 
-// Legacy basename when ssid sanitizes empty. Otherwise prefix_<slug>_<session>.ext.
-// Same extensions as g5_audit_basename. No directory separators.
-size_t g5_audit_capture_basename(
+/* Pass file: <data_dir>/<scan_session_id>/<kind>_<file_session_id>.ext
+ * scan_session_id and file_session_id are different. An invalid scan id
+ * returns 0 so the caller cannot treat the capture as Complete. */
+size_t g5_audit_capture_path(
+    const char* data_dir,
+    const char* scan_session_id,
     G5AuditFileKind kind,
-    const char* session_id,
-    const char* ssid,
+    const char* file_session_id,
     char* out,
     size_t cap);
-
-// Type folder under the app data dir: "handshakes", "pmkid", or "audits".
-const char* g5_audit_kind_subdir(G5AuditFileKind kind);
-
-size_t g5_audit_join_path(const char* dir, const char* basename, char* out, size_t cap);
 
 const char* g5_audit_path_name(G5AuditPath path);
 const char* g5_audit_result_name(G5AuditResult result);
@@ -136,7 +120,36 @@ typedef struct {
     G5AuditResult result;
 } G5AuditDecision;
 
+/* Channel capability against the fixed 22-channel base. 12/13 and 149–165 stay
+ * in that base. DFS stays receive-only. A region may delete base channels;
+ * g5_ch_cap does not apply that filter. */
+typedef enum {
+    G5ChUnknown = 0,
+    G5ChDriverUnsupported,
+    G5ChDfsRestricted,
+    G5ChActiveTx,
+    G5ChActiveTxUnscoped,
+} G5ChCap;
+
+/* Match firmware g5_region_t in channels.h. A negative region means LAB. */
+typedef enum {
+    G5AuditRegionLab = 0,
+    G5AuditRegionUs = 1,
+    G5AuditRegionEu = 2,
+    G5AuditRegionJp = 3,
+} G5AuditRegion;
+
+G5ChCap g5_ch_cap(int ch);
+/* No region: LAB, same result as the base table. */
 bool g5_audit_valid_tx_ch(int ch);
+/* region < 0 is LAB. Unknown ids grant nothing. Never adds a channel. */
+bool g5_audit_valid_tx_ch_for(int ch, int region);
+/* Center-button label, or NULL when transmit is allowed. Max 7 characters. */
+const char* g5_ch_block_button(G5ChCap cap);
+const char* g5_ch_block_header(G5ChCap cap);
+/* Fits hs_error[24] / pmkid reason[24]. */
+const char* g5_ch_block_short(G5ChCap cap);
+void g5_ch_block_message(G5ChCap cap, int ch, char* out, size_t n);
 G5AuditDecision g5_audit_decide(const G5AuditFacts* facts);
 const char* g5_audit_next_name(G5AuditNext next);
 const char* g5_audit_result_label(G5AuditResult result);

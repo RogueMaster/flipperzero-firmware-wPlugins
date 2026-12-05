@@ -74,6 +74,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [HyperFocus Calc v0.1.4 (By Endika)](https://github.com/Endika/flipper-hyper-focus-calc)
 - Updated: [Habit Flow v0.1.5 (By Endika)](https://github.com/Endika/flipper-habit-flow)
 - Updated: [Avocado Zero v0.1.3 (By Endika)](https://github.com/Endika/flipper-avocado-zero)
+- Updated: [5Ghost Wifi Lab v2.9 (By pingequalab)](https://github.com/pingequalab/5ghost-wifi-lab)
 
 <a name="release"></a>
 
@@ -406,7 +407,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | App / Plugin | Folder |
 | --- | --- |
 | [24Cxx Programmer v2.1 (By kamylwnb)](https://github.com/kamylwnb/24cxxprog) | `GPIO` |
-| [5Ghost Wifi Lab v2.8.1 (By pingequalab)](https://github.com/pingequalab/5ghost-wifi-lab) `Req: BW15` | `GPIO` |
+| [5Ghost Wifi Lab v2.9 (By pingequalab)](https://github.com/pingequalab/5ghost-wifi-lab) `Req: BW15` | `GPIO` |
 | [A/C Master v0.3 (By Enlighten Tech)](https://github.com/gbhobbytech/flipper-ac-multi-remote) | `Infrared` |
 | [AC Detector v1.1 (By xMasterX)](https://github.com/xMasterX/all-the-plugins) | `Infrared` |
 | [AC Fujitsu General Remote v1.0 (By j-stud-res)](https://github.com/j-stud-res/flipper-ac-fujitsu-general-remote) | `Infrared` |
