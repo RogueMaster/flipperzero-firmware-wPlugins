@@ -2,6 +2,23 @@
 
 ## [Unreleased]
 
+## [2.9.0] — 2026-12-04
+
+> Flipper app **2.9.0** with dual-SDK builds (**API 88.2** and **API 87.1**). Latest board firmware is **2.8.0** (`GHOST_LATEST_FW="2.8.0"`; older official boards show `>2.8.0 upd` in **About** and `Official !` in the home header).
+
+### Added
+- **Dual-SDK `.fap` packages**: ships `5ghost_wifi_lab-official-api88.2.fap` (Official **1.5.1**, Unleashed, RogueMaster) and `5ghost_wifi_lab-momentum-api87.1.fap` (Momentum **mntm-012**, Official **1.4.3**), preserving `stack_size=3 * 1024`.
+- **OUI vendor lookup (`oui.txt`)**: loads a compact OUI table from `/ext/apps_data/5ghost_wifi_lab/oui.txt` (seeded from `fap/files/oui.txt` on launch) once at startup and displays short hardware vendor names on the Wi-Fi scan list, station list, and AP detail card.
+- **RGB LED settings (`Settings -> RGB LED`)**: onboard RGB LED themes, brightness, reactive feedback, and Flipper LED sync (requires board firmware **2.8.0**).
+- **Lab Profile & About status/UID badge**: 1-round / 3-round AP merging, region selector, structured `<scan_session_id>/` evidence bundles (`session.json`, `scan.csv`, captures, PMKIDs, audits), and board status/UID badge in **About**.
+- **Subfolders for credentials & BLE**: captured Evil Portal credentials save under `/ext/apps_data/5ghost_wifi_lab/creds/` and BLE CSV exports save under `/ext/apps_data/5ghost_wifi_lab/ble/`, while Lab Profile scan/handshake/PMKID/audit outputs remain grouped under `<scan_session_id>/`.
+
+### Fixed
+- **#8** Handshake and PMKID AP pickers pass `wifiList` index IDs (`first_ap_id`) and restore `selectedWifi` when returning from capture.
+- **#9** Scan AP list wraps cleanly between the first and last row (guarded when `wifiCount == 0`).
+- **#10** Long SSID marquee slows to 1 px / 160 ms with a 24-step pause at both the start and end before wrapping.
+- **#16** PMKID picker sorts APs by signal strength (`wifi_sort_list`) with `"PMKID by signal"` header.
+
 ## [2.8.1] — 2026-10-19
 
 > Flipper app only. Same API **88.2** / Official **1.5.1**. Latest board firmware stays **2.7.4**. This app does not reflash the board. **v2.7.8** stays the API **87.1** package.

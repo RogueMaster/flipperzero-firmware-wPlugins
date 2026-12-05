@@ -12,7 +12,8 @@
  * The size of the ring buffer.  This is the maximum number of bytes that can be stored in the
  * buffer.  If the buffer is full, the oldest data will be overwritten.
 */
-static const uint32_t ring_buffer_size = 4096;
+// Longest BW16 protocol line is HSFRAME (~700B); 1536B keeps >2x headroom while saving 2.5KB heap.
+static const uint32_t ring_buffer_size = 1536;
 
 /**
  * A ring buffer.  This is used to store data received from the UART.  The data is stored in a
@@ -45,8 +46,15 @@ typedef struct {
 
 RingBuffer* ring_buffer_alloc() {
     RingBuffer* buffer = malloc(sizeof(RingBuffer));
+    if(!buffer) return NULL;
     buffer->mutex = furi_mutex_alloc(FuriMutexTypeNormal);
     buffer->ring_buffer = malloc(ring_buffer_size);
+    if(!buffer->mutex || !buffer->ring_buffer) {
+        free(buffer->ring_buffer);
+        if(buffer->mutex) furi_mutex_free(buffer->mutex);
+        free(buffer);
+        return NULL;
+    }
     buffer->ring_buffer_read = 0;
     buffer->ring_buffer_write = 0;
     buffer->has_delimiter = false;
@@ -55,15 +63,19 @@ RingBuffer* ring_buffer_alloc() {
 }
 
 void ring_buffer_free(RingBuffer* buffer) {
+    if(!buffer) return;
     free(buffer->ring_buffer);
     furi_mutex_free(buffer->mutex);
     free(buffer);
 }
 
 void ring_buffer_set_delimiter(RingBuffer* rb, char delimiter, bool include_delimiter) {
-    rb->has_delimiter = true;
-    rb->delimiter = delimiter;
-    rb->include_delimiter = include_delimiter;
+    if(furi_mutex_acquire(rb->mutex, FuriWaitForever) == FuriStatusOk) {
+        rb->has_delimiter = true;
+        rb->delimiter = delimiter;
+        rb->include_delimiter = include_delimiter;
+        furi_mutex_release(rb->mutex);
+    }
 }
 
 size_t ring_buffer_available(RingBuffer* rb) {
@@ -147,8 +159,8 @@ size_t ring_buffer_find_delim(RingBuffer* rb) {
 
 void ring_buffer_extract_line(RingBuffer* rb, size_t delim_index, FuriString* line) {
     if(furi_mutex_acquire(rb->mutex, FuriWaitForever) == FuriStatusOk) {
-        if(delim_index > rb->ring_buffer_read) {
-            // line is in one chunk
+        if(delim_index >= rb->ring_buffer_read) {
+            // line is in one chunk (including empty line when delim_index == ring_buffer_read)
             furi_string_set_strn(
                 line,
                 (char*)&rb->ring_buffer[rb->ring_buffer_read],

@@ -1,3 +1,6 @@
+v2.9.0:
+Dual-SDK builds for API 88.2 (Official 1.5.1 / Unleashed / RogueMaster) and API 87.1 (Momentum mntm-012 / Official 1.4.3). Adds SD OUI vendor lookup (oui.txt), RGB LED settings (Settings -> RGB LED), Lab Profile multi-round scans & session folders (<scan_session_id>/), creds/ & ble/ subfolders, AP picker cursor restore (#8), Scan list wrap (#9), slower two-end SSID marquee (#10), signal-sorted PMKID picker (#16), and About board status/UID badge. Firmware updated to 2.8.0.
+
 v2.8.1:
 Same Official 1.5.1 build, API 88.2. Handshake and PMKID pickers use the submenu item id and restore the selected AP (#8). Scan AP list wraps at both ends (#9). Long SSID marquee is slower and pauses at both ends (#10). New captures go under type folders (scans, handshakes, pmkid, audits, creds, ble) with a sanitized SSID in the filename when possible; existing flat files stay where they are (#13). PMKID picker sorts by signal (#16). Whole-list automatic PMKID scan is not included. Latest board firmware stays 2.7.4. v2.7.8 stays the API 87.1 package.
 

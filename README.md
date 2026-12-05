@@ -10,7 +10,7 @@
   <img alt="Bands: 2.4 + 5 GHz" src="https://img.shields.io/badge/Wi--Fi-2.4%20%2B%205%20GHz-ff6b00">
   <img alt="Two FAPs: API 87.1 and API 88.2" src="https://img.shields.io/badge/FAP-API%2087.1%20%2B%2088.2-44a8b3">
   <img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-blue">
-  <img alt="Version 2.8.1" src="https://img.shields.io/badge/app-v2.8.1-555">
+  <img alt="Version 2.9.0" src="https://img.shields.io/badge/app-v2.9.0-555">
 </p>
 
 <p align="center">
@@ -35,7 +35,7 @@ Almost every Flipper Wi-Fi add-on is built on an **ESP32**, and the common ESP32
 - 🧭 **Guided Audit.** Pick an AP and wait. The app chooses handshake or clientless PMKID from PMF and whether stations are present. **Complete** only if a quality-gated PCAP or `.22000` file was written; DFS stays receive-only.
 - 🤝 **Manual captures when you want them.** Handshake (5 GHz EAPOL) and PMKID *(beta)* stay under **Scan Wi-Fi** for a single path you pick yourself.
 - 📻 **BLE a bare Flipper can't do.** The Flipper's own firmware never exposes a general BLE scanner to apps; the BW16 radio lists advertisers, flags trackers across all four big ecosystems (AirTag, Tile, Samsung SmartTag, Google Find My) and nearby Flipper Zeros, names vendors — then goes active with GATT service discovery, iBeacon broadcast, and a BLE HID keyboard.
-- 🎛️ **Two Flipper builds.** Purpose-built UI for the 128×64 screen. **2.8.1** (API 88.2) is for Official 1.5.1. **v2.7.8** (API 87.1) stays for Official 1.4.3 and Momentum mntm-012.
+- 🎛️ **Two Flipper builds.** Purpose-built UI for the 128×64 screen. **2.9.0** ships dedicated **API 88.2** (Official 1.5.1, Unleashed, RogueMaster) and **API 87.1** (Momentum mntm-012, Official 1.4.3) packages.
 
 ---
 
@@ -69,7 +69,7 @@ The **[5Ghost WiFi Devboard →](https://www.pingequa.com/products/flipper-zero-
 | 🪤 | **Evil Portal** | Captive-portal page for authorized testing — built-in pages, bundled demo portals, or **load your own HTML** from the SD card. Auto-opens on iOS. |
 | 📶 | **Create AP · Multi-SSID Beacon** | Stand up a real joinable soft AP, or emit multiple named / multi-BSSID beacons for lab work and detector testing. |
 | 🚫 | **PMF-aware Deauth** | Deauth on 2.4 + 5 GHz that **tells you** when a target is 802.11w / WPA3-protected (deauth-immune) instead of failing silently. **Select any mix of APs across different SSIDs from the scan list and deauth them together**, or hit every same-SSID mesh node in one pass from its detail page. |
-| 💾 | **Evidence to SD** | Scans (CSV), handshakes/PMKIDs (PCAP / `.22000` / `.json`), Guided Audit sidecars (`audit_*.json`), BLE lists, and `bleadv.txt` save under `/ext/apps_data/5ghost_wifi_lab/` with an atomic write + on-screen save confirmation. |
+| 💾 | **Evidence to SD** | Lab Profile scan sessions (`<scan_session_id>/session.json`, `scan.csv`, captures, PMKIDs, audits), credentials (`creds/`), BLE exports (`ble/`), and `bleadv.txt` save under `/ext/apps_data/5ghost_wifi_lab/` with atomic writes + on-screen save confirmation. |
 
 ---
 
@@ -80,7 +80,7 @@ The **[5Ghost WiFi Devboard →](https://www.pingequa.com/products/flipper-zero-
 - **PMF / WPA3 awareness.** By parsing each beacon's RSN IE, it labels WPA3-SAE and 802.11w-required APs as **deauth-immune** up front — so you don't burn time attacking something that ignores you.
 - **Clientless PMKID** *(beta).* Grabs a crackable PMKID via AUTHPROBE without waiting for a client to connect — with an on-device capture-quality gate before it claims success. Guided Audit can take this path when there are no stations (or PMF required).
 - **BLE recon + injection a bare Flipper can't do.** Flipper's official firmware never exposes a general BLE scanner to apps ([issue #2906](https://github.com/flipperdevices/flipperzero-firmware/issues/2906), closed unimplemented); the BW16 lists every advertiser, flags trackers across all four big ecosystems (AirTag, Tile, Samsung SmartTag, Google Find My) and other Flipper Zeros, names vendors — then goes active with GATT service discovery, iBeacon broadcast, and a BLE HID keyboard.
-- **Two FAP builds, not one.** **2.8.1** is API 88.2 for Official 1.5.1. **v2.7.8** is API 87.1 for Official 1.4.3 and Momentum mntm-012. The app still does not call `strtok` or `strcat`, which Official disables.
+- **Two FAP builds, not one.** **2.9.0** ships both **API 88.2** (Official **1.5.1**, Unleashed, RogueMaster) and **API 87.1** (Momentum **mntm-012**, Official **1.4.3**). Both avoid `strtok` and `strcat`, which Official disables.
 - **Browser-based recovery.** If the module firmware ever gets corrupted, it re-flashes from a desktop Chromium/Firefox browser over USB — no toolchain to install. See [flash.pingequa.com](https://flash.pingequa.com/devices/bw16-5ghost).
 
 ---
@@ -107,7 +107,7 @@ The **[5Ghost WiFi Devboard →](https://www.pingequa.com/products/flipper-zero-
 
 | Capability | **5Ghost** (RTL8720DN) | ESP32 Marauder | Bruce | GhostESP |
 |---|:---:|:---:|:---:|:---:|
-| Latest version *(5Ghost 2026-10-19; other columns unchanged from 2026-10-10)* | 2.8.1 | v1.18.0 | 1.16.1 | v2.2.1 |
+| Latest version *(2026-12-04)* | 2.9.0 | v1.18.0 | 1.16.1 | v2.2.1 |
 | Radio | RTL8720DN **dual-band** | ESP32 ¹ | ESP32 ¹ | ESP32 ¹ |
 | **5 GHz** scan | ✅ native | C5 hardware only ¹ | C5, experimental ¹ | C5 hardware only ¹ |
 | 2.4 GHz toolkit | ✅ | ✅ mature | ✅ | ✅ |
@@ -149,14 +149,14 @@ Tools that overpromise waste your time. The straight talk:
 **Can a Flipper Zero do 5 GHz Wi-Fi?**
 Not on its own — the Flipper Zero has no Wi-Fi radio, and the common ESP32 add-on boards (ESP32 / S2 / S3 / C3 / C6) are 2.4 GHz only. 5Ghost adds real 5 GHz by using a dual-band Realtek RTL8720DN (BW16) board instead.
 
-**Board firmware 2.7.4**
-Replays one saved BLE advertisement. The Flipper app does not include that board firmware. On board firmware 2.7.3 the replay page says **Firmware too old**. Reflash the board at [flash.pingequa.com](https://flash.pingequa.com/devices/bw16-5ghost).
-
-**What's new in 2.8.1?**
-Flipper app **2.8.1**, still API **88.2** for Official **1.5.1**. Handshake and PMKID pickers restore the selected AP (#8). The scan AP list wraps at both ends (#9). Long SSID marquee is slower and pauses at both ends (#10). New captures go under type folders (`scans`, `handshakes`, `pmkid`, `audits`, `creds`, `ble`) with a sanitized SSID in the filename when possible; existing flat files stay where they are (#13). The PMKID picker sorts by signal (#16). Whole-list automatic PMKID scan is not included. Latest board firmware stays **2.7.4**. **v2.7.8** stays the API **87.1** package. This app does not reflash the board.
+**What's new in 2.9.0?**
+Flipper app **2.9.0** ships dual-SDK builds (**API 88.2** for Official 1.5.1 / Unleashed / RogueMaster, and **API 87.1** for Momentum mntm-012 / Official 1.4.3) and targets latest board firmware **2.8.0** (`>2.8.0 upd` hint on boards running **2.7.4** or older). It adds SD OUI vendor lookup (`oui.txt`) across scan rows, station lists, and AP detail cards; **RGB LED** settings (**Settings → RGB LED**); Handshake / PMKID picker cursor restore (#8); Scan AP list wrapping (#9); slower two-end SSID marquee (#10); signal-sorted PMKID picker (#16); `creds/` and `ble/` subfolders; Lab Profile session grouping (`<scan_session_id>/`); and About board status / UID badge.
 
 **What's new in 2.8.0?**
-This app version is **2.8.0**, API **88.2**, for Official Flipper firmware **1.5.1**. **v2.7.8** stays the API **87.1** package for Official **1.4.3** and Momentum **mntm-012**. Latest board firmware is **2.7.4**. An official board on **2.7.3** shows the update hint. This app does not reflash the board.
+Both the Flipper app and board firmware advance to **2.8.0**. Adds **Settings → RGB LED** (themes, brightness, reactive feedback, and Flipper LED sync), multi-round Wi-Fi scan merge and region settings, hardware auth / UID display in **About**, and hardened Flipper memory/teardown stability. Reflash the board at [flash.pingequa.com](https://flash.pingequa.com/devices/bw16-5ghost) to unlock all 2.8.0 board features.
+
+**Board firmware 2.8.0 (current)**
+**2.8.0** is the current board firmware on [flash.pingequa.com](https://flash.pingequa.com/devices/bw16-5ghost). It unlocks **Settings → RGB LED** and full Lab Profile features, and includes BLE advertisement replay (supported on **2.7.4+**; board firmware **2.7.3** shows **Firmware too old** on replay). The Flipper app does not reflash the board.
 
 **What's new in 2.7.8?**
 Install the Flipper app **2.7.8** from [GitHub Releases](../../releases). **Scan Wi-Fi** opens a menu and does not scan. **Scan now** runs the passive sweep. After that scan, **AP list N** reopens the list. Channel Map, Guided Audit, Handshake, and PMKID are on this menu. That app works on board firmware 2.7.3. Replaying a saved BLE advertisement needs board firmware **2.7.4**.
@@ -174,7 +174,7 @@ The Flipper app adds **Guided Audit** on the main menu. Firmware stays 2.7.3 —
 Passive scan now covers 2.4 GHz channels 1–13 and 5 GHz 20 MHz channels 36–48, 52–64, 100–144, 149–165, so EU 5 GHz APs on DFS and channel 165 show up in the list. Transmit (deauth / AP / beacon / handshake / PMKID) stays off DFS — those channels are receive-only. Channel 14 is not included (Japan 802.11b-only; EU 2.4 GHz is 1–13). **Update both the board firmware and the Flipper app** — the 2.7.1 app can time out on the longer scan.
 
 **How do I run a guided audit?**
-Open **Scan Wi-Fi → Guided Audit**, pick an AP, wait. The app chooses handshake or clientless PMKID from PMF and whether stations are present. Complete only if a quality-gated PCAP or `.22000` file was written. DFS channels are receive-only (Unsupported). Update the Flipper app from GitHub Releases. Latest board firmware is **2.7.4**. App **2.8.1** shows the update hint on an official board running **2.7.3**. Guided Audit still runs on **2.7.3**. Full steps: [How to run a guided audit](#how-to-run-a-guided-audit).
+Open **Scan Wi-Fi → Guided Audit**, pick an AP, wait. The app chooses handshake or clientless PMKID from PMF and whether stations are present. Complete only if a quality-gated PCAP or `.22000` file was written. DFS channels are receive-only (Unsupported). Update the Flipper app from GitHub Releases; firmware 2.7.3 is enough. Full steps: [How to run a guided audit](#how-to-run-a-guided-audit).
 
 **How do I read Channel Map?**
 Open **Scan Wi-Fi → Channel Map**. Bars are AP counts per channel; Left/Right pans. Footer is **Best 2.4G** (among 1 / 6 / 11) and **5G** (least-busy 5 GHz channel actually seen). With no finished scan the screen says to run Scan first. Full steps: [How to read Channel Map](#how-to-read-channel-map).
@@ -207,11 +207,12 @@ No — and neither can any other tool offline. WPA3-SAE is designed so a capture
 No. Flipper's official firmware doesn't expose a general BLE scanner to third-party apps (feature request #2906 is closed, unimplemented). 5Ghost's BW16 radio does the BLE sweep — listing advertisers, flagging trackers across all four big ecosystems (Apple AirTag, Tile, Samsung SmartTag, Google Find My) and other Flipper Zeros, and naming vendors. It can also actively connect for GATT recon, broadcast an iBeacon, and act as a BLE HID keyboard.
 
 **Which Flipper firmware does it need?**
-Two packages, both named `5ghost_wifi_lab.fap`:
+Two **2.9.0** packages on [GitHub Releases](../../releases):
 
-- **2.8.1**, API **88.2** — Official **1.5.1**.
-- **v2.7.8**, API **87.1** — Official **1.4.3** and Momentum **mntm-012**. That file stays on the v2.7.8 GitHub release.
-- Unleashed **unlshd-094** is API 88.19. Its loader source compares API major only, so 2.8.1 is not rejected for major. It has not been loaded on Unleashed hardware.
+- **API 88.2** (`5ghost_wifi_lab-official-api88.2.fap`) — Official **1.5.1**, Unleashed, and RogueMaster.
+- **API 87.1** (`5ghost_wifi_lab-momentum-api87.1.fap`) — Momentum **mntm-012** and Official **1.4.3**.
+
+Both builds avoid APIs disabled in Official firmware and share the same features.
 
 **Does 5Ghost work on any BW16 board?**
 It's designed for the PINGEQUA 5Ghost board, which ships preloaded with matching firmware, pinout, and antenna. Other BW16 / RTL8720DN boards are not supported and may not work.
@@ -220,14 +221,12 @@ It's designed for the PINGEQUA 5Ghost board, which ships preloaded with matching
 
 ## Compatibility
 
-Two `.fap` builds, same filename:
+Two **2.9.0** `.fap` builds:
 
-| App | API | Flipper firmware |
+| Asset | API | Flipper firmware |
 |---|---|---|
-| **2.8.1** | 88.2 | Official **1.5.1** |
-| **v2.7.8** | 87.1 | Official **1.4.3**, Momentum **mntm-012** |
-
-Unleashed **unlshd-094** (API 88.19) compares API major only in its loader source, so 2.8.1 is not rejected for major. That package has not been loaded on an Unleashed device.
+| `5ghost_wifi_lab-official-api88.2.fap` | 88.2 | Official **1.5.1**, Unleashed, RogueMaster |
+| `5ghost_wifi_lab-momentum-api87.1.fap` | 87.1 | Momentum **mntm-012**, Official **1.4.3** |
 
 It's a companion app **for Flipper Zero**, designed for the PINGEQUA 5Ghost dual-band board (RTL8720DN / BW16) over the GPIO UART.
 
@@ -235,13 +234,13 @@ It's a companion app **for Flipper Zero**, designed for the PINGEQUA 5Ghost dual
 
 ## Install
 
-1. Pick the `.fap` for the Flipper firmware. Both files are named `5ghost_wifi_lab.fap`. The later copy on the SD card replaces the earlier one.
-   - Official **1.5.1** — app **2.8.1** (API 88.2).
-   - Official **1.4.3** or Momentum **mntm-012** — app **v2.7.8** (API 87.1) from [the v2.7.8 release](../../releases/tag/v2.7.8). Do not replace that release's asset.
-2. Copy the file to your Flipper SD card under `/ext/apps/GPIO/`.
+1. Download the **2.9.0** `.fap` matching your Flipper firmware from [**Releases**](../../releases):
+   - Official **1.5.1**, Unleashed, or RogueMaster — `5ghost_wifi_lab-official-api88.2.fap` (API 88.2)
+   - Momentum **mntm-012** or Official **1.4.3** — `5ghost_wifi_lab-momentum-api87.1.fap` (API 87.1)
+2. Copy it to your Flipper SD card under `/ext/apps/GPIO/`.
 3. Dock your PINGEQUA 5Ghost board and open **Apps → GPIO → 5Ghost WiFi Lab**.
 
-The board ships **preloaded**. Latest board firmware is **2.7.4**. Guided Audit still runs on **2.7.3**; app **2.8.1** shows the update hint on an official board running **2.7.3**. Replaying a saved BLE advertisement needs board firmware **2.7.4**. Update at [flash.pingequa.com](https://flash.pingequa.com/devices/bw16-5ghost) (picker **2.7.4**).
+The board ships **preloaded**. Latest board firmware is **2.8.0**. Guided Audit still runs on **2.7.3**; app **2.9.0** shows the update hint (`>2.8.0 upd` in **About**) on an official board running **2.7.4** or older. Replaying a saved BLE advertisement needs board firmware **2.7.4** or later, and **Settings → RGB LED** needs **2.8.0**. Update at [flash.pingequa.com](https://flash.pingequa.com/devices/bw16-5ghost) (picker **2.8.0**).
 
 ---
 
@@ -251,7 +250,7 @@ The board ships **preloaded**. Latest board firmware is **2.7.4**. Guided Audit 
 
 Only test networks you **own** or have **written permission** to test.
 
-1. **Apps → GPIO → 5Ghost WiFi Lab → Scan Wi-Fi → Guided Audit**. Needs app **2.8.1** on Official 1.5.1, or **v2.7.8** on Official 1.4.3 and Momentum mntm-012. Latest board firmware is **2.7.4**. App **2.8.1** shows the update hint on an official board running **2.7.3**. Guided Audit still runs on **2.7.3**.
+1. **Apps → GPIO → 5Ghost WiFi Lab → Scan Wi-Fi → Guided Audit**. Needs app **2.9.0** (or 2.7.8+) from [GitHub Releases](../../releases); firmware **2.7.3** or later is enough (board firmware **2.8.0** enables RGB LED controls and full Lab Profile capabilities).
 2. Wait for the scan if the list is empty. The list is titled **Pick AP (audit)** and includes **both bands**. DFS rows are selectable. **Rescan** repeats the sweep.
 
    ![Pick AP (audit)](assets/screenshots/audit-pick.png)
@@ -357,7 +356,7 @@ A bare Flipper cannot run a general BLE scanner. This path uses the BW16. The ho
 2. **Scan nearby** clears the list and runs one sweep. After that sweep, **Nearby n** opens the same list and does not scan. **Saved** opens the library and does not scan.
 3. On the device list: name or MAC, RSSI, vendor. `!Track N` means Find My / AirTag / Tile / SmartTag / FMDN hits this round. **OK** opens device detail. **Right** runs another sweep and merges it into the same list (de-dup by MAC). **Left** has no filter.
 4. On detail: **OK** = GATT recon (connect, list known services, read Device Information) · **Right** = raw advert bytes.
-5. CSV lands under `/ext/apps_data/5ghost_wifi_lab/` after a successful scan.
+5. CSV lands under `/ext/apps_data/5ghost_wifi_lab/ble/` after a successful scan.
 
 GATT needs a connectable peripheral. `Not connectable` / `Discovery timeout` means the device refused or went away — that is not a crash.
 
@@ -371,7 +370,7 @@ Saving uses this app (2.7.7 or later). It does not need new board firmware.
 
 To replay later: **BLE → Saved**, pick one entry, then **30 / 60 / 120** seconds. The board sends those saved bytes from its own address and does not accept a connection. **Back** leaves Replay TX and stops the broadcast.
 
-Replay needs board firmware **2.7.4**. On **2.7.3** that page shows **Firmware too old**. Reflash at [flash.pingequa.com](https://flash.pingequa.com/devices/bw16-5ghost). Saving still works on 2.7.3, and the app does not reflash the board.
+Replay needs board firmware **2.7.4** or later. On **2.7.3** that page shows **Firmware too old**. Reflash at [flash.pingequa.com](https://flash.pingequa.com/devices/bw16-5ghost). Saving still works on 2.7.3, and the app does not reflash the board.
 
 ## How to spoof an iBeacon
 
@@ -408,14 +407,14 @@ If nothing types: the host never completed pairing / HID notifications. Back, pa
 
 1. Open **Create AP**. Set **AP Name**, security / password, **Channel** (TX table only — not DFS), **Portal Type**.
 2. **Load Custom Portal** / **Portal File** uploads HTML from the SD card. Custom will not Start until the upload ACKs.
-3. **Start**. Clients can associate. Submitted credentials show on screen and save under `/ext/apps_data/5ghost_wifi_lab/`.
+3. **Start**. Clients can associate. Submitted credentials show on screen and save under `/ext/apps_data/5ghost_wifi_lab/creds/`.
 4. From an AP **detail** page, **Right (Evil)** runs a portal using that AP's name — same idea, cloned SSID.
 
 iOS usually auto-opens the portal. Android may need an HTTP page if Private DNS / DoH is on.
 
 ### Missing menu items
 
-If **Guided Audit** is missing under **Scan Wi-Fi**, the Flipper is still on app 2.7.3 or older — install the `.fap` from [Releases](../../releases). If **Handshake** / **PMKID** / **Guided Audit** are all missing there, reflash the board from [flash.pingequa.com](https://flash.pingequa.com/devices/bw16-5ghost). If **iBeacon Spoof** / **BadBLE HID** / **BLE** / **Create AP** are missing, the board firmware is too old — same flasher, picker **2.7.4**.
+If **Guided Audit** is missing under **Scan Wi-Fi**, the Flipper is still on app 2.7.3 or older — install the **2.9.0** `.fap` from [Releases](../../releases). If **Handshake** / **PMKID** / **Guided Audit** are all missing there, reflash the board from [flash.pingequa.com](https://flash.pingequa.com/devices/bw16-5ghost). If **iBeacon Spoof** / **BadBLE HID** / **BLE** / **Create AP** / **RGB LED** are missing, the board firmware is too old (or unauthenticated `Unofficial`) — check **About** page 4 (`>2.8.0 upd`) and update via the flasher (picker **2.8.0**).
 
 ---
 
