@@ -52,5 +52,6 @@ int main(void) {
     }
     qview_wrap(many, 1u, buf, sizeof(buf), &slices);
     assert(slices.count == QVIEW_MAX_LINES);
+
     return 0;
 }

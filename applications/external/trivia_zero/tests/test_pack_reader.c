@@ -3,7 +3,6 @@
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
-
 #include <sys/mman.h>
 #include <unistd.h>
 
@@ -130,7 +129,6 @@ int main(void) {
     assert(pack_idx_offset_at(idx_blob, sizeof(idx_blob), 3u, 0u, &off) && off == 16u);
     assert(pack_idx_offset_at(idx_blob, sizeof(idx_blob), 3u, 2u, &off) && off == 160u);
     assert(pack_idx_offset_at(idx_blob, sizeof(idx_blob), 3u, 3u, &off) == false);
-
     assert(pack_idx_offset_at(idx_blob, sizeof(idx_blob) - 1u, 3u, 0u, &off) == false);
 
     /* Embedded-pack runtime, against the host stub (nine questions per language). */
@@ -152,6 +150,7 @@ int main(void) {
     assert(strcmp(q.question, "Capital of Spain?") == 0);
     assert(pack_get_by_id(8u, &q) == true);
     assert(strcmp(q.answer, "Picasso") == 0);
+
     pack_close();
     assert(pack_count() == 0u);
     assert(pack_get_by_id(0u, &q) == false);
