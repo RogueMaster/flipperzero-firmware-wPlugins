@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.11](https://github.com/Endika/flipper-gurpil/compare/v0.1.10...v0.1.11) (2026-12-04)
+
+
+### Bug Fixes
+
+* rebuild for firmware 1.5.1 (API 88.2) ([c54381a](https://github.com/Endika/flipper-gurpil/commit/c54381a0a12c977eaaa6756bbb7a150a46db9ca6))
+
 ## [0.1.10](https://github.com/Endika/flipper-gurpil/compare/v0.1.9...v0.1.10) (2026-09-25)
 
 

@@ -52,6 +52,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [Frequency Analyzer (External) v1.3 (By xMasterX)](https://github.com/xMasterX/all-the-plugins/tree/dev/non_catalog_apps/freq_analyzer_ext)
 - Updated: [Spectrum Analyzer v1.6 (By jolcese)](https://github.com/jolcese/flipperzero-firmware/tree/spectrum/applications/spectrum_analyzer)
 - Added: [Volt Probe v1.0 (By Leeak82)](https://github.com/Leeak82/Volt-Probe)
+- Updated: [Gurpil v0.1.11 (By Endika)](https://github.com/Endika/flipper-gurpil)
 
 <a name="release"></a>
 
@@ -256,7 +257,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Groks Adventure v0.15 (By DigiMancer3D)](https://github.com/DigiMancer3D/Groks_Adventure) | `Games` |
 | [Guess The Number v1.3 (By kWAYTV)](https://github.com/kWAYTV/guess-the-number-fz) | `Games` |
 | [Guess The Number v1.2 (By Prevo128)](https://github.com/xMasterX/all-the-plugins/tree/dev/non_catalog_apps/guess_the_number) - Player and computer guessing modes | `Games` |
-| [Gurpil v0.1.10 (By Endika)](https://github.com/Endika/flipper-gurpil) | `Games` |
+| [Gurpil v0.1.11 (By Endika)](https://github.com/Endika/flipper-gurpil) | `Games` |
 | [Hangman v1.5 (By Evgeny Stepanischev & Eva Stepanischeva)](https://github.com/bolknote/Flipper-Zero-Hangman-Game) | `Games` |
 | [Hanoi Towers v1.0 (By AlexTaran)](https://github.com/AlexTaran/flipperzero) | `Games` |
 | [Hazke v1.0 (By REZOR)](https://github.com/therezor/hazke-flipper) | `Games` |
