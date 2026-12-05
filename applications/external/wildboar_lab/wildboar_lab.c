@@ -8,6 +8,7 @@
 #include "boar_book.h"
 #include "boar_calc.h"
 #include "boar_gpio.h"
+#include "boar_fm.h"
 #include "boar_tabs.h"
 
 typedef enum {
@@ -17,9 +18,13 @@ typedef enum {
     LabAir,
     LabBook,
     LabGpio,
+    LabFm,
 } LabScreen;
 
 enum {
+    InputQueueLength = 16,
+    InputQueueReserve = 4,
+    BackgroundFrameIntervalMs = 180,
     VisibleFormulas = 3,
     DigitCount = 9,
     IntegerDigits = 6,
@@ -34,53 +39,75 @@ typedef struct {
     size_t book_page;
     BoarAir air;
     BoarGpio gpio;
+    BoarFm fm;
     size_t selected;
     size_t first_visible;
     size_t field;
     size_t digit;
     bool editing;
     unsigned original_value;
-    unsigned values[2];
-    FuriMutex* mutex;
-    FuriMessageQueue* input;
+    unsigned drafts[BoarCalcFormulaCount][2];
 } Lab;
 
-static size_t load_selection(void) {
+typedef struct {
+    Lab state;
+    FuriMutex* mutex;
+} LabFrame;
+
+static size_t load_selection(bool* writable) {
     Storage* storage = furi_record_open(RECORD_STORAGE);
     File* file = storage_file_alloc(storage);
-    uint8_t selection = 0;
+    uint8_t id;
+    size_t selected = 0;
+    *writable = false;
     if(storage_file_open(file, APP_DATA_PATH("calc_selection.v1"), FSAM_READ, FSOM_OPEN_EXISTING)) {
-        if(storage_file_size(file) != sizeof(selection) ||
-           storage_file_read(file, &selection, sizeof(selection)) != sizeof(selection) ||
-           selection >= boar_calc_count) {
-            selection = 0;
+        if(storage_file_size(file) == sizeof(id) &&
+           storage_file_read(file, &id, sizeof(id)) == sizeof(id)) {
+            for(size_t i = 0; i < boar_calc_count; ++i) {
+                if(boar_calc_formulas[i].storage_id == id) {
+                    selected = i;
+                    *writable = true;
+                    break;
+                }
+            }
         }
+    } else {
+        *writable = storage_file_get_error(file) == FSE_NOT_EXIST;
     }
     storage_file_close(file);
     storage_file_free(file);
     furi_record_close(RECORD_STORAGE);
-    return selection;
+    return selected;
 }
 
 static void save_selection(size_t selected) {
     Storage* storage = furi_record_open(RECORD_STORAGE);
     File* file = storage_file_alloc(storage);
-    const uint8_t selection = selected;
+    const uint8_t id = boar_calc_formulas[selected].storage_id;
     if(storage_file_open(
-           file, APP_DATA_PATH("calc_selection.v1"), FSAM_WRITE, FSOM_CREATE_ALWAYS)) {
-        storage_file_write(file, &selection, sizeof(selection));
+           file, APP_DATA_PATH("calc_selection.v1"), FSAM_READ_WRITE, FSOM_OPEN_ALWAYS) &&
+       storage_file_size(file) <= sizeof(id)) {
+        storage_file_write(file, &id, sizeof(id));
     }
     storage_file_close(file);
     storage_file_free(file);
     furi_record_close(RECORD_STORAGE);
 }
 
-static unsigned digit_place(size_t digit) {
-    unsigned place = 1;
-    for(size_t i = digit + 1; i < DigitCount; ++i)
-        place *= 10;
-    return place;
-}
+static const unsigned digit_places[] = {
+    100000000,
+    10000000,
+    1000000,
+    100000,
+    10000,
+    1000,
+    100,
+    10,
+    1,
+};
+_Static_assert(
+    sizeof(digit_places) / sizeof(digit_places[0]) == DigitCount,
+    "Digit count mismatch");
 
 static void draw_header(Canvas* canvas, const char* title) {
     canvas_set_font(canvas, FontPrimary);
@@ -97,14 +124,18 @@ static bool lab_root_screen(const Lab* lab) {
 static void draw_tabs(Canvas* canvas, const Lab* lab) {
     static const char* const labels[TabCount] = {
         "Calc", "Radio", "Scan", "Log", "Saved", "Guide", "GPIO"};
+    const bool radio_detail = lab->screen == LabAir && lab->air.rf_has_parent;
+    const LabTab shown_tab = radio_detail ? TabRf : lab->tab;
     canvas_set_font(canvas, FontSecondary);
     canvas_draw_line(canvas, 0, 51, 127, 51);
-    canvas_draw_str(canvas, 2, 61, "<");
-    canvas_draw_str(canvas, 121, 61, ">");
+    if(!radio_detail) {
+        canvas_draw_str(canvas, 2, 61, "<");
+        canvas_draw_str(canvas, 121, 61, ">");
+    }
     canvas_draw_str_aligned(
-        canvas, 22, 61, AlignCenter, AlignBottom, labels[boar_tabs_step(lab->tab, false)]);
+        canvas, 22, 61, AlignCenter, AlignBottom, labels[boar_tabs_step(shown_tab, false)]);
     canvas_draw_str_aligned(
-        canvas, 105, 61, AlignCenter, AlignBottom, labels[boar_tabs_step(lab->tab, true)]);
+        canvas, 105, 61, AlignCenter, AlignBottom, labels[boar_tabs_step(shown_tab, true)]);
 
     if(lab->tabs_focused) {
         canvas_draw_rbox(canvas, 40, 53, 48, 11, 2);
@@ -112,7 +143,7 @@ static void draw_tabs(Canvas* canvas, const Lab* lab) {
     } else {
         canvas_draw_rframe(canvas, 40, 53, 48, 11, 2);
     }
-    canvas_draw_str_aligned(canvas, 64, 61, AlignCenter, AlignBottom, labels[lab->tab]);
+    canvas_draw_str_aligned(canvas, 64, 61, AlignCenter, AlignBottom, labels[shown_tab]);
     canvas_set_color(canvas, ColorBlack);
     canvas_draw_str_aligned(
         canvas,
@@ -120,8 +151,11 @@ static void draw_tabs(Canvas* canvas, const Lab* lab) {
         10,
         AlignRight,
         AlignBottom,
-        lab->tabs_focused ? (lab->screen == LabAir && !lab->air_ready ? "OK Start" : "OK Use") :
-                            "Hold LR");
+        radio_detail || (!lab->tabs_focused && (lab->tab == TabRf || lab->tab == TabScan)) ?
+            "Back" :
+            (lab->tabs_focused ?
+                 (lab->screen == LabAir && !lab->air_ready ? "OK Start" : "OK Use") :
+                 "Hold LR"));
 }
 
 static void lab_start_tab(Lab* lab) {
@@ -135,9 +169,10 @@ static void lab_start_tab(Lab* lab) {
 static void lab_stop_sampling(Lab* lab) {
     if(lab->screen == LabAir && lab->air_ready && (lab->tab == TabRf || lab->tab == TabScan)) {
         boar_air_back(&lab->air);
+        boar_air_save_settings(&lab->air);
         lab->air_ready = false;
     }
-    if(lab->screen == LabGpio) lab->gpio.running = false;
+    if(lab->screen == LabGpio) boar_gpio_disarm(&lab->gpio);
 }
 
 static void lab_move_tab(Lab* lab, bool forward) {
@@ -164,7 +199,6 @@ static void lab_move_tab(Lab* lab, bool forward) {
         lab->screen = LabBook;
         break;
     case TabGpio:
-        boar_gpio_open(&lab->gpio);
         lab->screen = LabGpio;
         break;
     case TabCount:
@@ -194,12 +228,13 @@ static void draw_list(Canvas* canvas, const Lab* lab) {
 
 static void draw_value(Canvas* canvas, unsigned value, int y, bool editing, size_t cursor) {
     size_t first = UnitsDigit;
-    while(first > 0 && (value >= digit_place(first - 1) || (editing && cursor < first))) {
+    while(first > 0 && (value >= digit_places[first - 1] || (editing && cursor < first))) {
         --first;
     }
 
     size_t last = DigitCount - 1;
-    while(last > UnitsDigit && value % digit_place(last - 1) == 0 && (!editing || cursor < last)) {
+    while(last > UnitsDigit && value % digit_places[last - 1] == 0 &&
+          (!editing || cursor < last)) {
         --last;
     }
 
@@ -212,7 +247,7 @@ static void draw_value(Canvas* canvas, unsigned value, int y, bool editing, size
             canvas_draw_str(canvas, x, y, ".");
             x += point_width;
         }
-        const char digit[] = {'0' + value / digit_place(i) % 10, '\0'};
+        const char digit[] = {'0' + value / digit_places[i] % 10, '\0'};
         if(editing && i == cursor) {
             canvas_draw_box(canvas, x, y - 9, digit_width, 11);
             canvas_set_color(canvas, ColorWhite);
@@ -230,7 +265,8 @@ static void draw_edit(Canvas* canvas, const Lab* lab, const BoarCalcFormula* for
         const int y = 27 + 15 * i;
         if(i == lab->field) canvas_draw_rframe(canvas, 2, y - 10, 124, 14, 2);
         canvas_draw_str(canvas, 6, y, formula->inputs[i]);
-        draw_value(canvas, lab->values[i], y, lab->editing && i == lab->field, lab->digit);
+        draw_value(
+            canvas, lab->drafts[lab->selected][i], y, lab->editing && i == lab->field, lab->digit);
     }
 
     if(lab->editing) {
@@ -240,6 +276,7 @@ static void draw_edit(Canvas* canvas, const Lab* lab, const BoarCalcFormula* for
     }
 
     if(lab->field == input_count) {
+        canvas_draw_str(canvas, 4, 59, "Hold OK: 0");
         canvas_draw_rbox(canvas, 63, 48, 63, 15, 2);
         canvas_set_color(canvas, ColorWhite);
         canvas_draw_str(canvas, 68, 59, "Calculate");
@@ -253,8 +290,8 @@ static void draw_edit(Canvas* canvas, const Lab* lab, const BoarCalcFormula* for
 
 static void draw_result(Canvas* canvas, const Lab* lab, const BoarCalcFormula* formula) {
     double result;
-    const BoarCalcResult status =
-        boar_calc_evaluate(formula, lab->values[0], lab->values[1], &result);
+    const BoarCalcResult status = boar_calc_evaluate(
+        formula, lab->drafts[lab->selected][0], lab->drafts[lab->selected][1], &result);
     if(status != BoarCalcOk) {
         char warning[30];
         const size_t field = status == BoarCalcSecondMustBePositive ? 1 : 0;
@@ -273,8 +310,9 @@ static void draw_result(Canvas* canvas, const Lab* lab, const BoarCalcFormula* f
 }
 
 static void lab_draw(Canvas* canvas, void* context) {
-    Lab* lab = context;
-    furi_mutex_acquire(lab->mutex, FuriWaitForever);
+    LabFrame* frame = context;
+    furi_mutex_acquire(frame->mutex, FuriWaitForever);
+    const Lab* lab = &frame->state;
     canvas_clear(canvas);
     canvas_set_color(canvas, ColorBlack);
     const BoarCalcFormula* formula = &boar_calc_formulas[lab->selected];
@@ -296,7 +334,8 @@ static void lab_draw(Canvas* canvas, void* context) {
         } else if(lab->tab == TabRf) {
             draw_header(canvas, "BoarRF");
             canvas_draw_str(canvas, 3, 28, "Tune and measure RSSI");
-            canvas_draw_str(canvas, 3, 42, "Receiver stopped");
+            canvas_draw_str(canvas, 3, 39, "Receiver stopped");
+            canvas_draw_str(canvas, 3, 49, "Hold OK: external FM");
         } else {
             draw_header(canvas, "BoarScan");
             canvas_draw_str(canvas, 3, 28, "Scan channels or bands");
@@ -309,26 +348,28 @@ static void lab_draw(Canvas* canvas, void* context) {
     case LabGpio:
         boar_gpio_draw(canvas, &lab->gpio);
         break;
+    case LabFm:
+        boar_fm_draw(canvas, &lab->fm);
+        break;
     }
-    if(lab_root_screen(lab)) draw_tabs(canvas, lab);
-    furi_mutex_release(lab->mutex);
+    if(lab_root_screen(lab) || lab->screen == LabAir) draw_tabs(canvas, lab);
+    furi_mutex_release(frame->mutex);
 }
 
 static void lab_input(InputEvent* event, void* context) {
-    Lab* lab = context;
+    FuriMessageQueue* input = context;
     const bool direction = event->key == InputKeyLeft || event->key == InputKeyRight ||
                            event->key == InputKeyUp || event->key == InputKeyDown;
     const bool shortcut = event->type == InputTypeLong && (event->key == InputKeyOk || direction);
-    if(event->type == InputTypeShort || (direction && event->type == InputTypeRepeat) ||
-       shortcut) {
-        furi_message_queue_put(lab->input, event, 0);
+    const bool repeat = direction && event->type == InputTypeRepeat &&
+                        furi_message_queue_get_space(input) > InputQueueReserve;
+    if(event->type == InputTypeShort || repeat || shortcut) {
+        furi_message_queue_put(input, event, 0);
     }
 }
 
 static void lab_list_input(Lab* lab, InputKey key) {
     if(key == InputKeyOk) {
-        lab->values[0] = 0;
-        lab->values[1] = 0;
         lab->field = 0;
         lab->digit = UnitsDigit;
         lab->screen = LabEdit;
@@ -353,10 +394,11 @@ static void lab_digit_input(Lab* lab, InputKey key) {
         break;
     case InputKeyUp:
     case InputKeyDown: {
-        const unsigned place = digit_place(lab->digit);
-        const unsigned current = lab->values[lab->field] / place % 10;
+        const unsigned place = digit_places[lab->digit];
+        const unsigned current = lab->drafts[lab->selected][lab->field] / place % 10;
         const unsigned next = (current + (key == InputKeyUp ? 1 : 9)) % 10;
-        lab->values[lab->field] = lab->values[lab->field] - current * place + next * place;
+        lab->drafts[lab->selected][lab->field] =
+            lab->drafts[lab->selected][lab->field] - current * place + next * place;
         break;
     }
     case InputKeyOk:
@@ -364,7 +406,7 @@ static void lab_digit_input(Lab* lab, InputKey key) {
         ++lab->field;
         break;
     case InputKeyBack:
-        lab->values[lab->field] = lab->original_value;
+        lab->drafts[lab->selected][lab->field] = lab->original_value;
         lab->editing = false;
         break;
     default:
@@ -390,7 +432,7 @@ static void lab_edit_input(Lab* lab, InputKey key) {
         if(lab->field == input_count) {
             lab->screen = LabResult;
         } else {
-            lab->original_value = lab->values[lab->field];
+            lab->original_value = lab->drafts[lab->selected][lab->field];
             lab->digit = UnitsDigit;
             lab->editing = true;
         }
@@ -409,30 +451,47 @@ int32_t wildboar_lab_app(void* context) {
         .screen = LabFormulaList,
         .tab = TabCalc,
         .tabs_focused = true,
-        .mutex = furi_mutex_alloc(FuriMutexTypeNormal),
-        .input = furi_message_queue_alloc(16, sizeof(InputEvent)),
     };
+    boar_gpio_open(&lab.gpio);
     boar_air_init(&lab.air);
-    const size_t initial_selection = load_selection();
+    bool selection_writable;
+    const size_t initial_selection = load_selection(&selection_writable);
     lab.selected = initial_selection;
     if(lab.selected >= VisibleFormulas) lab.first_visible = lab.selected - VisibleFormulas + 1;
+    LabFrame frame = {.state = lab, .mutex = furi_mutex_alloc(FuriMutexTypeNormal)};
+    FuriMessageQueue* input = furi_message_queue_alloc(InputQueueLength, sizeof(InputEvent));
     ViewPort* view = view_port_alloc();
-    view_port_draw_callback_set(view, lab_draw, &lab);
-    view_port_input_callback_set(view, lab_input, &lab);
+    view_port_draw_callback_set(view, lab_draw, &frame);
+    view_port_input_callback_set(view, lab_input, input);
     Gui* gui = furi_record_open(RECORD_GUI);
     gui_add_view_port(gui, view, GuiLayerFullscreen);
 
     InputEvent event;
+    int32_t result = 0;
+    uint32_t last_frame_tick = furi_get_tick();
+    const uint32_t frame_interval = furi_ms_to_ticks(BackgroundFrameIntervalMs);
+    bool pending_frame = false;
     while(true) {
         uint32_t timeout = FuriWaitForever;
         if(lab.screen == LabAir) timeout = boar_air_wait(&lab.air);
         if(lab.screen == LabGpio) timeout = boar_gpio_wait(&lab.gpio);
-        const bool received = furi_message_queue_get(lab.input, &event, timeout) == FuriStatusOk;
+        if(lab.screen == LabFm) timeout = boar_fm_wait(&lab.fm);
+        const FuriStatus status = furi_message_queue_get(input, &event, timeout);
+        const bool received = status == FuriStatusOk;
+        if(!received && status != FuriStatusErrorTimeout &&
+           !(status == FuriStatusErrorResource && timeout == 0)) {
+            result = -1;
+            break;
+        }
 
-        furi_mutex_acquire(lab.mutex, FuriWaitForever);
+        bool redraw = received;
         bool dispatch = received;
         bool exit = false;
-        if(received && lab_root_screen(&lab)) {
+        if(received && lab.tab == TabRf && lab.tabs_focused && lab.screen == LabAir &&
+           event.key == InputKeyOk && event.type == InputTypeLong) {
+            lab.screen = LabFm;
+            dispatch = false;
+        } else if(received && lab_root_screen(&lab)) {
             dispatch = false;
             switch(boar_tabs_action(lab.tab, lab.tabs_focused, &event)) {
             case TabPassToModule:
@@ -440,6 +499,7 @@ int32_t wildboar_lab_app(void* context) {
                 dispatch = true;
                 break;
             case TabIgnore:
+                redraw = false;
                 break;
             case TabActivate:
                 lab_start_tab(&lab);
@@ -460,12 +520,15 @@ int32_t wildboar_lab_app(void* context) {
             }
         }
 
-        if(exit) {
-            if(lab.screen == LabAir) boar_air_back(&lab.air);
-            furi_mutex_release(lab.mutex);
-            break;
-        }
+        if(exit) break;
 
+        const bool reset_draft = received && lab.screen == LabEdit && !lab.editing &&
+                                 event.key == InputKeyOk && event.type == InputTypeLong;
+        if(reset_draft) {
+            lab.drafts[lab.selected][0] = 0;
+            lab.drafts[lab.selected][1] = 0;
+            lab.field = 0;
+        }
         if(dispatch && (event.type != InputTypeLong || lab.screen == LabAir)) {
             switch(lab.screen) {
             case LabFormulaList:
@@ -479,7 +542,10 @@ int32_t wildboar_lab_app(void* context) {
                 if(event.key == InputKeyOk) {
                     double result;
                     const BoarCalcResult status = boar_calc_evaluate(
-                        &boar_calc_formulas[lab.selected], lab.values[0], lab.values[1], &result);
+                        &boar_calc_formulas[lab.selected],
+                        lab.drafts[lab.selected][0],
+                        lab.drafts[lab.selected][1],
+                        &result);
                     lab.field = status == BoarCalcSecondMustBePositive ? 1 : 0;
                     lab.screen = LabEdit;
                 }
@@ -496,6 +562,14 @@ int32_t wildboar_lab_app(void* context) {
                     lab.book_page = boar_book_move(lab.book_page, event.key == InputKeyRight);
                 }
                 break;
+            case LabFm:
+                if(event.key == InputKeyBack) {
+                    boar_fm_stop(&lab.fm);
+                    lab.screen = LabAir;
+                } else {
+                    boar_fm_input(&lab.fm, &event);
+                }
+                break;
             case LabGpio:
                 if(event.key == InputKeyOk) {
                     boar_gpio_toggle(&lab.gpio);
@@ -506,17 +580,30 @@ int32_t wildboar_lab_app(void* context) {
             }
         }
         const bool sampled = (lab.screen == LabAir && boar_air_poll(&lab.air)) ||
-                             (lab.screen == LabGpio && boar_gpio_poll(&lab.gpio));
-        furi_mutex_release(lab.mutex);
-        if(received || sampled) view_port_update(view);
+                             (lab.screen == LabGpio && boar_gpio_poll(&lab.gpio)) ||
+                             (lab.screen == LabFm && boar_fm_poll(&lab.fm));
+        pending_frame |= sampled;
+        const uint32_t now = furi_get_tick();
+        if(redraw || (pending_frame && now - last_frame_tick >= frame_interval)) {
+            // Only the published frame is shared with the GUI task. Radio and SD work stay outside the lock.
+            furi_mutex_acquire(frame.mutex, FuriWaitForever);
+            frame.state = lab;
+            furi_mutex_release(frame.mutex);
+            view_port_update(view);
+            last_frame_tick = now;
+            pending_frame = false;
+        }
     }
 
+    boar_fm_stop(&lab.fm);
+    boar_air_stop(&lab.air);
+    boar_air_save_settings(&lab.air);
     view_port_enabled_set(view, false);
     gui_remove_view_port(gui, view);
     view_port_free(view);
     furi_record_close(RECORD_GUI);
-    furi_message_queue_free(lab.input);
-    furi_mutex_free(lab.mutex);
-    if(lab.selected != initial_selection) save_selection(lab.selected);
-    return 0;
+    furi_message_queue_free(input);
+    furi_mutex_free(frame.mutex);
+    if(selection_writable && lab.selected != initial_selection) save_selection(lab.selected);
+    return result;
 }

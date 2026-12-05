@@ -14,6 +14,12 @@ static const BoarBookPage pages[] = {
      {"Series: add resistances", "Parallel: add reciprocals,", "then invert the sum."}},
     {"Wavelength", {"In free space:", "wave (m) = 299.792458", "divided by f (MHz)."}},
     {"RSSI", {"Signal level in dBm.", "Closer to 0 means stronger.", "A peak is not a decode."}},
+    {"RF sound",
+     {"RSSI: level becomes tone.", "OOK: digital pulses.", "Voice/FM needs another RX."}},
+    {"Radio gate", {"Opens at -85 dBm.", "Closes at -90 dBm.", "Retuning closes the gate."}},
+    {"Power in dBm", {"0 dBm = 1 mW.", "-30 dBm = 1 microwatt.", "+3 dB is about 2x power."}},
+    {"ADC input",
+     {"DC only, 0-2.048 V.", "Share ground with circuit.", "Use an ADC-capable pin."}},
     {"CC1101 RX", {"300-348 MHz", "387-464 MHz", "779-928 MHz"}},
 };
 

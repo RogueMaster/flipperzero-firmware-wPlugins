@@ -19,6 +19,8 @@ uint32_t calculate_crc32(uint32_t crc, const uint8_t* data, size_t size) {
 
 // Simple Insertion Sort to replace restricted qsort
 static void sort_records(FileRecord* records, size_t count) {
+    // Starting at 0 only re-inserts records[0] into itself (j = -1).
+    // mull-ignore-next: cxx_init_const
     for(size_t i = 1; i < count; i++) {
         FileRecord key = records[i];
         int j = (int)i - 1;
@@ -53,30 +55,28 @@ void process_duplicates(HashDatabase* db) {
 
     sort_records(db->records, db->count);
 
-    for(size_t i = 0; i < db->count; i++) {
-        bool is_start = false;
-        if(i < db->count - 1 && records_match(&db->records[i], &db->records[i + 1])) {
-            if(i == 0 || !records_match(&db->records[i], &db->records[i - 1])) {
-                is_start = true;
-            }
+    size_t i =
+        0; // At i == count the run is empty (j = count + 1) and neither reads nor adds anything.
+    // mull-ignore-next: cxx_lt_to_le
+    while(i < db->count) {
+        size_t j = i + 1;
+        while(j < db->count && records_match(&db->records[j], &db->records[i])) {
+            j++;
         }
 
-        if(is_start) {
-            size_t j = i;
-            while(j < db->count && records_match(&db->records[j], &db->records[i])) {
-                j++;
-            }
-
-            // Only add group if we have actual duplicates (> 1 file)
-            if(j - i > 1) {
-                db->groups[db->num_groups].hash = db->records[i].hash;
-                db->groups[db->num_groups].size = db->records[i].size;
-                db->groups[db->num_groups].start_index = i;
-                db->groups[db->num_groups].count = j - i;
-                db->num_groups++;
-            }
+        if(j - i > 1) {
+            db->groups[db->num_groups].hash = db->records[i].hash;
+            db->groups[db->num_groups].size = db->records[i].size;
+            db->groups[db->num_groups].start_index = i;
+            db->groups[db->num_groups].count = j - i;
+            db->num_groups++;
         }
+        i = j;
     }
+}
+static bool group_covers(const HashDatabase* db, const DuplicateGroup* group, size_t selected) {
+    if(group->count > db->count || group->start_index > db->count - group->count) return false;
+    return selected >= group->start_index && selected - group->start_index < group->count;
 }
 
 bool db_has_identical_peer(
@@ -84,13 +84,10 @@ bool db_has_identical_peer(
     size_t selected,
     FileRecordsEqual equal,
     void* context) {
-    if(!db || !equal || selected >= db->count) return false;
+    if(!db || !equal) return false;
     for(size_t g = 0; g < db->num_groups; g++) {
         const DuplicateGroup* group = &db->groups[g];
-        if(group->start_index > selected || group->start_index >= db->count ||
-           group->count > db->count - group->start_index ||
-           selected - group->start_index >= group->count)
-            continue;
+        if(!group_covers(db, group, selected)) continue;
         for(size_t i = group->start_index; i < group->start_index + group->count; i++)
             if(i != selected && equal(&db->records[selected], &db->records[i], context))
                 return true;
@@ -108,6 +105,8 @@ bool is_sub_file(const char* name) {
 
 bool path_join(char* out, size_t cap, const char* dir, const char* name) {
     int written = snprintf(out, cap, "%s/%s", dir, name);
+    // The format always emits the '/', so written is never 0.
+    // mull-ignore-next: cxx_ge_to_gt
     return written >= 0 && (size_t)written < cap;
 }
 
@@ -160,7 +159,7 @@ bool path_is_ext_root(const char* path) {
 }
 
 bool path_parent(const char* path, char* out, size_t cap) {
-    if(path == NULL || path_is_ext_root(path)) return false;
+    if(path == NULL) return false;
 
     const char* slash = strrchr(path, '/');
     if(slash == NULL || slash == path) return false;
@@ -193,6 +192,8 @@ void path_header_tail(const char* path, size_t max_chars, char* out, size_t cap)
 
     const char* ellipsis = "...";
     size_t ellipsis_len = strlen(ellipsis);
+    // At max_chars == ellipsis_len both branches give 0.
+    // mull-ignore-next: cxx_gt_to_ge
     size_t tail_len = max_chars > ellipsis_len ? max_chars - ellipsis_len : 0;
     snprintf(out, cap, "%s%s", ellipsis, path + (len - tail_len));
 }

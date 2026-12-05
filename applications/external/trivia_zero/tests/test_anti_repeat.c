@@ -31,5 +31,9 @@ int main(void) {
     assert(anti_repeat_is_marked(&ar, 0u) == false);
     assert(anti_repeat_is_marked(&ar, 100u) == false);
 
+    /* Fresh set: an id just past the end must not write into the neighbouring count field. */
+    anti_repeat_mark(&ar, ANTI_REPEAT_MAX);
+    assert(anti_repeat_count(&ar) == 0u);
+
     return 0;
 }

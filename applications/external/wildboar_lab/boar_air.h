@@ -27,10 +27,23 @@ typedef enum {
     BoarScanSourceCount,
 } BoarScanSource;
 
+typedef enum {
+    BoarAudioOff,
+    BoarAudioRssi,
+    BoarAudioOok,
+} BoarAudio;
+
 typedef struct {
     uint32_t frequency;
     bool wide;
 } BoarChannel;
+
+typedef struct {
+    char timestamp[20];
+    BoarChannel channel;
+    int rssi;
+    bool automatic;
+} BoarLogEntry;
 
 typedef struct {
     BoarAirView view;
@@ -40,13 +53,23 @@ typedef struct {
     BoarChannel channel;
     BoarChannel rf_before_scan;
     BoarChannel memories[BoarMemorySlots];
+    bool memory_occupied[BoarMemorySlots];
     size_t memory_index;
-    size_t preset_index;
+    bool memories_loaded;
+    bool settings_loaded;
+    bool settings_writable;
+    bool settings_dirty;
     uint32_t tuned;
     uint32_t sample_tick;
     int rssi;
     bool sample_valid;
-    bool pulse_monitor;
+    bool rf_signal;
+    bool ook_active;
+    BoarAudio audio;
+    BoarAudio rf_audio_preference;
+    bool speaker_owned;
+    unsigned pitch_hz;
+    uint32_t beep_tick;
     const char* status;
 
     BoarChannel scan_list[BoarMemorySlots];
@@ -56,16 +79,21 @@ typedef struct {
     int scan_threshold;
     uint8_t scan_high[(BoarScanMaxPoints + 7) / 8];
     bool scan_log;
+    bool scan_sound;
     uint32_t scan_hits;
     BoarChannel last_hit;
     int hit_rssi;
 
     uint32_t log_index;
-    char log_line[40];
+    uint32_t log_count;
+    BoarLogEntry log_entry;
+    bool log_valid;
 } BoarAir;
 
 void boar_air_init(BoarAir* air);
 void boar_air_open(BoarAir* air, BoarAirView view);
+void boar_air_stop(BoarAir* air);
+void boar_air_save_settings(BoarAir* air);
 bool boar_air_back(BoarAir* air);
 void boar_air_input(BoarAir* air, const InputEvent* event);
 uint32_t boar_air_wait(const BoarAir* air);

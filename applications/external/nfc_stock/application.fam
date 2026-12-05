@@ -22,6 +22,6 @@ App(
     fap_category="NFC",
     fap_author="Endika",
     fap_weburl="https://github.com/Endika/flipper-nfc-stock",
-    fap_version="0.1.7",
+    fap_version="0.1.9",
     fap_description="Manage inventory items via NFC tags",
 )

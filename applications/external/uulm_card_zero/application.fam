@@ -1,0 +1,17 @@
+App(
+    appid="uulm_card_zero",
+    name="UUlm Card Zero",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="uulm_card_zero_app",
+    stack_size=4 * 1024,
+    # Host-side unit tests live in tests/ and must not end up in the .fap
+    sources=["*.c", "!tests"],
+    fap_icon="icon.png",
+    fap_icon_assets="images",
+    targets=["f7"],
+    fap_category="NFC",
+    fap_author="mowi12",
+    fap_weburl="https://github.com/mowi12/uulm-card-zero",
+    fap_version="1.0",
+    fap_description="Shows the balance, last transaction and details of the Ulm University student card.",
+)

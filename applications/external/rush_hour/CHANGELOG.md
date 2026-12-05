@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.9](https://github.com/Endika/flipper-tutu/compare/v0.1.8...v0.1.9) (2026-12-04)
+
+
+### Bug Fixes
+
+* rebuild for firmware 1.5.1 (API 88.2) ([8d3ecf6](https://github.com/Endika/flipper-tutu/commit/8d3ecf6431cfada9010d658339490ac839e6a8f4))
+
 ## [0.1.8](https://github.com/Endika/flipper-tutu/compare/v0.1.7...v0.1.8) (2026-09-25)
 
 

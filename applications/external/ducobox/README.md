@@ -90,13 +90,15 @@ linux environments out of the box.
 
 ### Firmware and API version
 
-A FAP carries the API version of the SDK it was built with. If that version is newer than the firmware on the device, the Flipper reports "app too new". The tools also refuse to load it.
+A FAP carries the API version of the SDK it was built with, and the Flipper requires it to match the firmware: an older API shows "outdated app", a newer one shows "app too new". The tools also refuse to load a FAP that is too new.
 
-This project therefore pins the SDK to a firmware release instead of always using the latest one. The default is firmware 1.4.3, which has API 87.1 and matches the Momentum `mntm-012` build on the test device. Build against a different release with:
+This project therefore pins the SDK to a firmware release instead of always using the latest one. The default is firmware 1.5.1, which has API 88.2 and matches the official 1.5.1 firmware on the test device. Build against a different release with:
 
 ```bash
-FW_VERSION=1.5.1 make
+FW_VERSION=1.5.1-rc make
 ```
+
+`FW_VERSION` is the firmware tag that `ufbt update` fetches. Use `1.4.3` for older firmware, or the matching tag for a fork; the FAP's API must not be older than the device firmware.
 
 The SDK is installed into the project-local `.ufbt/current` directory (ignored by Git). The ARM toolchain is shared with the global `~/.ufbt` state through a symlink, so switching SDK versions does not download another toolchain. `make update` re-fetches the pinned SDK; `make sdk` ensures it is present without building.
 
@@ -178,7 +180,7 @@ The physical controller's frames can fail the CC1101 CRC check (`Crc: 0`) becaus
 - [Duco RF gateway configuration wiki](https://github.com/arnemauer/Ducobox-ESPEasy-Plugin/wiki/Configureren---RF-gateway) — `BUTTON_PRESSES` 1/2/3 = 15/30/45 minutes and the ventilation mode names.
 - [Boxicons](https://github.com/atisawd/boxicons) — source of the application icon, adapted to 10x10 and used under the MIT license (see [`ICON.md`](ICON.md)).
 - [IthoEcoFanRFT](https://github.com/supersjimmie/IthoEcoFanRFT) — Itho/Duco CC1101 packet foundations that the Duco plugin builds on.
-- [Flipper Zero firmware](https://github.com/flipperdevices/flipperzero-firmware) — `furi_hal_subghz`, the CC1101 driver, `api_symbols.csv` and the FAP build system. This project builds against the 1.4.3 tree (API 87.1).
+- [Flipper Zero firmware](https://github.com/flipperdevices/flipperzero-firmware) — `furi_hal_subghz`, the CC1101 driver, `api_symbols.csv` and the FAP build system. This project builds against the 1.5.1 tree (API 88.2).
 - [ufbt](https://pypi.org/project/ufbt/) — Flipper app build tool used by `Makefile` and `sdk`.
 - [Flipper Lab web app](https://lab.flipper.net) — demonstrated that the screen can be streamed over USB; `screen` implements the same RPC mechanism.
 - [flipperzero-protobuf](https://pypi.org/project/flipperzero-protobuf/) — reference for the RPC screen-stream message layout implemented by `screen`.

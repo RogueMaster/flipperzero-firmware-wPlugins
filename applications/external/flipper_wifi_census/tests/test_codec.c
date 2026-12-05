@@ -1,6 +1,8 @@
 #include "include/domain/wc_capture_codec.h"
 #include "include/domain/wc_census.h"
 
+#include "tests/heap_probe.h"
+
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -44,7 +46,7 @@ static void test_round_trip(void) {
     meta.epoch = 1758200000u;
     meta.duration_s = 300;
     meta.channels_mask = 0x1FFF; // channels 1-13
-    meta.mode = 0;
+    meta.mode = 2;
 
     uint8_t buf[4096];
     size_t n = wc_capture_write(buf, sizeof(buf), &meta, &c);
@@ -59,6 +61,7 @@ static void test_round_trip(void) {
     assert(meta2.epoch == meta.epoch);
     assert(meta2.duration_s == 300);
     assert(meta2.channels_mask == 0x1FFF);
+    assert(meta2.mode == 2);
     assert(c2.count == 2);
     assert(memcmp(c2.devices[0].mac, m1, 6) == 0);
     assert(c2.devices[0].type == WcDeviceIot);
@@ -162,6 +165,7 @@ static void test_read_rejects_bad_input(void) {
     memset(buf, 0, sizeof(buf));
     WcCaptureMeta meta;
     WcCensus c;
+    wc_census_init(&c);
     // too short
     assert(!wc_capture_read(&meta, &c, buf, 3));
     // bad magic (all zeros)
@@ -191,6 +195,7 @@ static void test_read_rejects_truncation(void) {
     size_t n = wc_capture_write(buf, sizeof(buf), &meta, &c);
     WcCaptureMeta m2;
     WcCensus c2;
+    wc_census_init(&c2);
     assert(!wc_capture_read(&m2, &c2, buf, n - 1)); // one byte short -> exact-size check fails
 }
 
@@ -249,6 +254,229 @@ static void test_peek_count_from_header(void) {
     wc_census_free(&c);
 }
 
+static size_t write_one(uint8_t* buf, size_t cap, const WcSignature* d) {
+    WcCensus c;
+    wc_census_init(&c);
+    wc_census_add(&c, d);
+    WcCaptureMeta meta;
+    memset(&meta, 0, sizeof(meta));
+    size_t n = wc_capture_write(buf, cap, &meta, &c);
+    wc_census_free(&c);
+    return n;
+}
+
+static void test_a_label_and_ssids_of_full_length_survive(void) {
+    char longest[WC_SSID_MAX_LEN + 1];
+    memset(longest, 'q', WC_SSID_MAX_LEN);
+    longest[WC_SSID_MAX_LEN] = '\0';
+    WcSignature d;
+    memset(&d, 0, sizeof(d));
+    d.ssid_count = 2;
+    memcpy(d.ssids[0], longest, sizeof(longest));
+    memcpy(d.ssids[1], longest, sizeof(longest));
+    WcCensus c;
+    wc_census_init(&c);
+    wc_census_add(&c, &d);
+    WcCaptureMeta meta;
+    memset(&meta, 0, sizeof(meta));
+    memset(meta.label, 'L', WC_LABEL_MAX);
+    uint8_t buf[512];
+    size_t n = wc_capture_write(buf, sizeof(buf), &meta, &c);
+    assert(n > 0);
+
+    WcCaptureMeta m2;
+    memset(&m2, 0xFF, sizeof(m2));
+    WcCensus c2;
+    wc_census_init(&c2);
+    assert(wc_capture_read(&m2, &c2, buf, n));
+    assert(strlen(m2.label) == WC_LABEL_MAX);
+    assert(c2.devices[0].ssid_count == 2);
+    assert(strlen(c2.devices[0].ssids[0]) == WC_SSID_MAX_LEN);
+    assert(strlen(c2.devices[0].ssids[1]) == WC_SSID_MAX_LEN);
+    wc_census_free(&c);
+    wc_census_free(&c2);
+}
+
+static void test_only_counted_ssid_slots_are_written(void) {
+    WcSignature d;
+    memset(&d, 0, sizeof(d));
+    d.ssid_count = 1;
+    strcpy(d.ssids[0], "kept");
+    strcpy(d.ssids[1], "stale");
+    uint8_t buf[512];
+    size_t n = write_one(buf, sizeof(buf), &d);
+    WcCaptureMeta m;
+    WcCensus c;
+    wc_census_init(&c);
+    assert(wc_capture_read(&m, &c, buf, n));
+    assert(strcmp(c.devices[0].ssids[0], "kept") == 0);
+    assert(c.devices[0].ssids[1][0] == '\0');
+    wc_census_free(&c);
+}
+
+static void test_read_rejects_a_wrong_magic_with_a_valid_header(void) {
+    WcSignature d;
+    memset(&d, 0, sizeof(d));
+    uint8_t buf[512];
+    size_t n = write_one(buf, sizeof(buf), &d);
+    WcCaptureMeta m;
+    WcCensus c;
+    wc_census_init(&c);
+    assert(wc_capture_read(&m, &c, buf, n));
+    buf[3] = 'X';
+    assert(!wc_capture_read(&m, &c, buf, n));
+    wc_census_free(&c);
+}
+
+static void test_get_record_needs_a_full_record_of_its_version(void) {
+    uint8_t rec[128];
+    memset(rec, 0, sizeof(rec));
+    WcSignature out;
+    const size_t v1 = wc_capture_record_size_of(1);
+    const size_t v2 = wc_capture_record_size_of(2);
+    assert(v1 < v2 && v2 == wc_capture_record_size());
+    assert(wc_capture_get_record(rec, v1, 1, &out));
+    assert(!wc_capture_get_record(rec, v1 - 1, 1, &out));
+    assert(wc_capture_get_record(rec, v2, 2, &out));
+    assert(!wc_capture_get_record(rec, v2 - 1, 2, &out));
+}
+
+static void test_get_record_ssid_count_limit(void) {
+    uint8_t rec[128];
+    memset(rec, 0, sizeof(rec));
+    WcSignature out;
+    rec[9] = WC_SIG_MAX_SSIDS;
+    assert(wc_capture_get_record(rec, sizeof(rec), 2, &out));
+    assert(out.ssid_count == WC_SIG_MAX_SSIDS);
+    rec[9] = WC_SIG_MAX_SSIDS + 1;
+    assert(!wc_capture_get_record(rec, sizeof(rec), 2, &out));
+}
+
+static void test_read_accepts_a_capture_exactly_at_the_ceiling(void) {
+    WcCensus c;
+    wc_census_init(&c);
+    for(uint16_t i = 0; i < 5; i++) {
+        WcSignature d;
+        memset(&d, 0, sizeof(d));
+        d.mac[5] = (uint8_t)i;
+        wc_census_add(&c, &d);
+    }
+    WcCaptureMeta m;
+    memset(&m, 0, sizeof(m));
+    uint8_t buf[2048];
+    size_t n = wc_capture_write(buf, sizeof(buf), &m, &c);
+    WcCensus c2;
+    wc_census_init(&c2);
+    wc_census_set_max(&c2, 4);
+    assert(!wc_capture_read(&m, &c2, buf, n));
+    wc_census_set_max(&c2, 5);
+    assert(wc_capture_read(&m, &c2, buf, n));
+    assert(c2.count == 5);
+    wc_census_set_max(&c2, 100);
+    assert(wc_capture_read(&m, &c2, buf, n));
+    assert(c2.count == 5 && c2.capacity == 5);
+    wc_census_free(&c);
+    wc_census_free(&c2);
+}
+
+static void test_read_replaces_what_the_census_held(void) {
+    WcSignature d;
+    memset(&d, 0, sizeof(d));
+    uint8_t buf[512];
+    size_t n = write_one(buf, sizeof(buf), &d);
+    WcCaptureMeta m;
+    WcCensus c;
+    wc_census_init(&c);
+    assert(wc_capture_read(&m, &c, buf, n));
+    assert(wc_capture_read(&m, &c, buf, n));
+    assert(c.count == 1);
+
+    const long before = live_allocations();
+    for(int i = 0; i < HEAP_PASSES; i++) {
+        assert(wc_capture_read(&m, &c, buf, n));
+    }
+    assert(live_allocations() == before);
+    wc_census_free(&c);
+}
+
+static void test_a_damaged_record_leaves_nothing_loaded(void) {
+    WcCensus src;
+    wc_census_init(&src);
+    for(uint16_t i = 0; i < 3; i++) {
+        WcSignature d;
+        memset(&d, 0, sizeof(d));
+        d.mac[5] = (uint8_t)i;
+        wc_census_add(&src, &d);
+    }
+    WcCaptureMeta m;
+    memset(&m, 0, sizeof(m));
+    uint8_t buf[2048];
+    size_t n = wc_capture_write(buf, sizeof(buf), &m, &src);
+    const size_t second = wc_capture_header_size() + wc_capture_record_size();
+    buf[second + 9] = WC_SIG_MAX_SSIDS + 1;
+
+    WcCensus c;
+    wc_census_init(&c);
+    assert(!wc_capture_read(&m, &c, buf, n));
+    assert(c.count == 0 && c.devices == NULL && c.capacity == 0);
+
+    const long before = live_allocations();
+    for(int i = 0; i < HEAP_PASSES; i++) {
+        assert(!wc_capture_read(&m, &c, buf, n));
+    }
+    assert(live_allocations() == before);
+    wc_census_free(&src);
+}
+
+static void test_csv_row_lists_every_ssid_and_doubles_quotes(void) {
+    WcSignature d;
+    memset(&d, 0, sizeof(d));
+    d.ssid_count = 2;
+    strcpy(d.ssids[0], "say \"hi\"");
+    strcpy(d.ssids[1], "plain");
+    char out[256];
+    size_t len = wc_capture_csv_row(out, sizeof(out), &d);
+    assert(len == strlen(out));
+    assert(strstr(out, ",\"say \"\"hi\"\";plain\"\n") != NULL);
+}
+
+static void test_csv_never_writes_past_its_capacity(void) {
+    WcCensus c;
+    wc_census_init(&c);
+    for(uint16_t i = 0; i < 2; i++) {
+        WcSignature d;
+        memset(&d, 0, sizeof(d));
+        d.mac[5] = (uint8_t)i;
+        d.ssid_count = 1;
+        strcpy(d.ssids[0], "net");
+        wc_census_add(&c, &d);
+    }
+    WcCaptureMeta meta;
+    memset(&meta, 0, sizeof(meta));
+    char full[512];
+    const size_t need = wc_capture_to_csv(full, sizeof(full), &meta, &c);
+    assert(need == strlen(full));
+    size_t lines = 0;
+    for(const char* ch = full; *ch; ch++) {
+        lines += (*ch == '\n');
+    }
+    assert(lines == 3); // the header and one row per device
+
+    for(size_t cap = 0; cap <= need + 1; cap++) {
+        char guarded[512];
+        memset(guarded, 0x5A, sizeof(guarded));
+        assert(wc_capture_to_csv(guarded, cap, &meta, &c) == need);
+        if(cap > 0) {
+            const size_t kept = cap - 1 < need ? cap - 1 : need;
+            assert(memcmp(guarded, full, kept) == 0 && guarded[kept] == '\0');
+        }
+        const size_t used = cap > 0 ? (cap < need + 1 ? cap : need + 1) : 0;
+        for(size_t i = used; i < sizeof(guarded); i++) {
+            assert(guarded[i] == 0x5A);
+        }
+    }
+}
+
 int main(void) {
     test_round_trip();
     test_rejects_capture_over_cap();
@@ -258,6 +486,16 @@ int main(void) {
     test_read_rejects_truncation();
     test_csv();
     test_peek_count_from_header();
+    test_a_label_and_ssids_of_full_length_survive();
+    test_only_counted_ssid_slots_are_written();
+    test_read_rejects_a_wrong_magic_with_a_valid_header();
+    test_get_record_needs_a_full_record_of_its_version();
+    test_get_record_ssid_count_limit();
+    test_read_accepts_a_capture_exactly_at_the_ceiling();
+    test_read_replaces_what_the_census_held();
+    test_a_damaged_record_leaves_nothing_loaded();
+    test_csv_row_lists_every_ssid_and_doubles_quotes();
+    test_csv_never_writes_past_its_capacity();
     printf("test_codec: OK\n");
     return 0;
 }

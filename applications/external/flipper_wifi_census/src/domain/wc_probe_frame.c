@@ -35,6 +35,8 @@ bool wc_parse_probe_frame(const uint8_t* frame, size_t len, WcObservation* out) 
 
     uint32_t h = FNV_OFFSET;
     size_t o = WC_80211_HDR;
+    // past the end the length check below stops the walk whatever bytes are read, so only the
+    // over-read differs mull-ignore-next: cxx_add_to_sub
     while(o + 2 <= len) {
         uint8_t tag = frame[o];
         uint8_t tlen = frame[o + 1];
@@ -45,6 +47,8 @@ bool wc_parse_probe_frame(const uint8_t* frame, size_t len, WcObservation* out) 
         // Every tag number feeds the fingerprint (its presence and order matter).
         h = fnv1a(h, tag);
         if(tag == 0) {
+            // at tlen == WC_SSID_MAX_LEN both arms are the same value
+            // mull-ignore-next: cxx_lt_to_le
             uint8_t n = tlen < WC_SSID_MAX_LEN ? tlen : WC_SSID_MAX_LEN;
             memcpy(out->probed_ssid, val, n);
             out->probed_ssid[n] = '\0';

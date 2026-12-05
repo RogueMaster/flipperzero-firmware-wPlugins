@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.4](https://github.com/Endika/flipper-hyper-focus-calc/compare/v0.1.3...v0.1.4) (2026-12-04)
+
+
+### Bug Fixes
+
+* rebuild for firmware 1.5.1 (API 88.2) ([25a9ee3](https://github.com/Endika/flipper-hyper-focus-calc/commit/25a9ee3d996e5b5b935905fbbee5d5d0fe9fe26d))
+
 ## [0.1.3](https://github.com/Endika/flipper-hyper-focus-calc/compare/v0.1.2...v0.1.3) (2026-09-25)
 
 

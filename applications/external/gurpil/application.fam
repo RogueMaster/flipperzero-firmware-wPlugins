@@ -28,8 +28,8 @@ App(
         "src/app/gurpil_app.c",
     ],
     fap_category="Games",
-    fap_version="0.1.11",
-    fap_weburl="https://github.com/Endika/flipper-gurpil",
     fap_author="Endika",
+    fap_weburl="https://github.com/Endika/flipper-gurpil",
+    fap_version="0.1.11",
     fap_description="Endless side-scroller: pick your wheel shape, the terrain decides your speed.",
 )

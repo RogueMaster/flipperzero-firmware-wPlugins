@@ -6,7 +6,8 @@
 // the whole range we care about). Fills year/month/day.
 static void civil_from_days(int64_t z, int* y, unsigned* m, unsigned* d) {
     z += 719468;
-    int64_t era = (z >= 0 ? z : z - 146096) / 146097;
+    int64_t era = z / 146097;
+    // z is positive: an epoch is unsigned
     unsigned doe = (unsigned)(z - era * 146097); // [0, 146096]
     unsigned yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365; // [0, 399]
     int year = (int)(yoe) + (int)(era) * 400;

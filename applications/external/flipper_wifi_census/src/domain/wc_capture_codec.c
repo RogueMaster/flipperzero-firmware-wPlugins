@@ -190,6 +190,8 @@ bool wc_capture_get_record(const uint8_t* in, size_t len, uint16_t version, WcSi
 
 bool wc_capture_read(WcCaptureMeta* meta, WcCensus* c, const uint8_t* buf, size_t len) {
     const uint16_t ceiling = c->max; // the caller's, not this build's
+    // both are assigned whenever the header is accepted, and read otherwise never
+    // mull-ignore-next: cxx_init_const
     uint16_t count = 0, version = 0;
     if(!wc_capture_get_header(buf, len, meta, &count, &version)) {
         return false;
@@ -235,9 +237,6 @@ static void csv_appendf(char* out, size_t cap, size_t* len, const char* fmt, ...
 
 size_t wc_capture_csv_header(char* out, size_t cap) {
     size_t len = 0;
-    if(cap > 0) {
-        out[0] = '\0';
-    }
     csv_appendf(
         out,
         cap,
@@ -248,9 +247,6 @@ size_t wc_capture_csv_header(char* out, size_t cap) {
 
 size_t wc_capture_csv_row(char* out, size_t cap, const WcSignature* d) {
     size_t len = 0;
-    if(cap > 0) {
-        out[0] = '\0';
-    }
     csv_appendf(
         out,
         cap,
@@ -290,6 +286,8 @@ size_t wc_capture_to_csv(char* out, size_t cap, const WcCaptureMeta* meta, const
     (void)meta;
     size_t len = wc_capture_csv_header(out, cap);
     for(uint16_t i = 0; i < c->count; i++) {
+        // at len == cap both branches give the same pointer and a room of zero
+        // mull-ignore-next: cxx_lt_to_le
         len += wc_capture_csv_row(
             (len < cap) ? out + len : out + cap, (len < cap) ? cap - len : 0, &c->devices[i]);
     }

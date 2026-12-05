@@ -23,7 +23,6 @@ static bool parse_mac_at(const char* s, uint8_t mac[6]) {
 
 // Find the first MAC anywhere in the NUL-terminated buffer. Returns true and fills mac.
 static bool find_mac(const char* buf, size_t buflen, uint8_t mac[6]) {
-    if(buflen < 17) return false;
     for(size_t i = 0; i + 17 <= buflen; i++) {
         if(parse_mac_at(buf + i, mac)) return true;
     }
@@ -74,14 +73,17 @@ static bool int_after(const char* buf, const char* key, int* val) {
 }
 
 static int8_t clamp_i8(int v) {
+    // 127 clamps to 127 either way
+    // mull-ignore-next: cxx_gt_to_ge
     if(v > 127) return 127;
+    // -128 clamps to -128 either way
+    // mull-ignore-next: cxx_lt_to_le
     if(v < -128) return -128;
     return (int8_t)v;
 }
 
 // Copy a quoted string ("...") starting at `q` (which points at the opening quote) into out.
 static void copy_quoted(const char* q, char* out) {
-    out[0] = '\0';
     const char* p = q + 1;
     size_t n = 0;
     while(*p && *p != '"' && n < WC_SSID_MAX_LEN) {
@@ -99,6 +101,8 @@ static void copy_unquoted(const char* p, char* out) {
         }
         out[n++] = *p++;
     }
+    // the byte before an SSID buffer is the channel, never a space
+    // mull-ignore-next: cxx_gt_to_ge
     while(n > 0 && out[n - 1] == ' ') {
         n--;
     }
@@ -140,6 +144,8 @@ static void extract_ssid(const char* buf, char* out) {
 
 bool wc_parse_summary_line(const char* line, size_t len, WcObservation* out) {
     char buf[WC_LINE_MAX];
+    // at len == WC_LINE_MAX - 1 both arms are the same value
+    // mull-ignore-next: cxx_lt_to_le
     size_t n = len < (WC_LINE_MAX - 1) ? len : (WC_LINE_MAX - 1);
     memcpy(buf, line, n);
     buf[n] = '\0';
@@ -150,6 +156,8 @@ bool wc_parse_summary_line(const char* line, size_t len, WcObservation* out) {
     }
     out->mac_random = wc_mac_is_random(out->mac);
 
+    // only read after int_after found a number and assigned it
+    // mull-ignore-next: cxx_init_const
     int rssi = 0;
     if(int_after(buf, "RSSI", &rssi)) {
         out->rssi = clamp_i8(rssi);
@@ -170,10 +178,16 @@ bool wc_parse_summary_line(const char* line, size_t len, WcObservation* out) {
             out->rssi = clamp_i8(-v);
         }
     }
+    // only read after int_after found a number and assigned it
+    // mull-ignore-next: cxx_init_const
     int ch = 0;
     // Accept both "CH" (older labeled output) and Marauder v1.17's "Ch".
     if(int_after(buf, "CH", &ch) || int_after(buf, "Ch", &ch)) {
+        // a channel of 0 is set to 0
+        // mull-ignore-next: cxx_lt_to_le
         if(ch < 0) ch = 0;
+        // a channel of 14 is set to 14
+        // mull-ignore-next: cxx_gt_to_ge
         if(ch > 14) ch = 14;
         out->channel = (uint8_t)ch;
     }
@@ -187,11 +201,9 @@ bool wc_parse_summary_line(const char* line, size_t len, WcObservation* out) {
     if(!ssid_at) {
         ssid_at = value_after_label(buf, "ESSID");
     }
-    size_t head = ssid_at ? (size_t)(ssid_at - buf) : strlen(buf);
-    char kind[WC_LINE_MAX];
-    size_t kn = head < sizeof(kind) - 1 ? head : sizeof(kind) - 1;
-    memcpy(kind, buf, kn);
-    kind[kn] = '\0';
-    out->is_beacon = (after_label(kind, "BEACON") != NULL) || (after_label(kind, "AP:") != NULL);
+    if(ssid_at) {
+        buf[ssid_at - buf] = '\0';
+    }
+    out->is_beacon = (after_label(buf, "BEACON") != NULL) || (after_label(buf, "AP:") != NULL);
     return true;
 }

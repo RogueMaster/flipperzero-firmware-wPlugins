@@ -39,6 +39,10 @@ Reach the exit on the right side of the board with the red car to win.
 | **OK** | Play an unlocked level |
 | **Hold OK** | Open Credits |
 
+## Compatibility
+
+The `.fap` attached to each release is built for the official Flipper Zero firmware 1.5.1 (API 88.2). On other firmware versions or forks it may refuse to load; build it from source against your firmware instead.
+
 ## Build
 
 Requires a local [flipperzero-firmware](https://github.com/flipperdevices/flipperzero-firmware) tree. Create a gitignored `local.mk` with your path:

@@ -10,6 +10,6 @@ App(
     fap_category="Sub-GHz",
     fap_author="WildBoar Lab",
     fap_weburl="https://github.com/WildBoar-Lab/WildBoar-Lab",
-    fap_version="0.7",
+    fap_version="1.0",
     fap_description="Electronics and receive-only radio toolkit",
 )

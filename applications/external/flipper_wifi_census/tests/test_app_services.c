@@ -7,6 +7,8 @@
 #include "include/application/wc_scan_service.h"
 #include "include/application/wc_settings_service.h"
 
+#include "tests/heap_probe.h"
+
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -14,7 +16,7 @@
 
 // --- in-memory fake store (no mocks, a real working fake) ---
 
-#define FAKE_MAX_FILES 12
+#define FAKE_MAX_FILES 32
 #define FAKE_MAX_BYTES 65536
 typedef struct {
     char name[64];
@@ -35,8 +37,13 @@ static FakeFile* fake_find(FakeStore* s, const char* name) {
     return NULL;
 }
 
+static bool g_fake_write_file_fails = false;
+
 static bool fake_write(void* self, const char* name, const uint8_t* data, size_t len) {
     FakeStore* s = self;
+    if(g_fake_write_file_fails) {
+        return false;
+    }
     if(len > FAKE_MAX_BYTES) {
         return false;
     }
@@ -68,8 +75,11 @@ static size_t fake_read(void* self, const char* name, uint8_t* buf, size_t cap) 
     return f->len;
 }
 
+static unsigned g_range_reads = 0;
+
 static size_t
     fake_read_range(void* self, const char* name, size_t offset, uint8_t* buf, size_t cap) {
+    g_range_reads++;
     const FakeFile* f = fake_find(self, name);
     if(!f || offset >= f->len) {
         return 0;
@@ -152,7 +162,13 @@ static WcFileWriter* fake_open_write(void* self, const char* name) {
     return w;
 }
 
+static unsigned g_chunk_writes = 0;
+static unsigned g_fail_chunk_at = 0; // 1-based; 0 never fails
+
 static bool fake_write_chunk(WcFileWriter* w, const uint8_t* data, size_t len) {
+    if(++g_chunk_writes == g_fail_chunk_at) {
+        return false;
+    }
     if(w->f->len + len > FAKE_MAX_BYTES) {
         return false;
     }
@@ -163,9 +179,19 @@ static bool fake_write_chunk(WcFileWriter* w, const uint8_t* data, size_t len) {
 
 static bool g_fake_close_fails = false;
 
+static unsigned g_closes = 0;
+static unsigned g_fail_close_at = 0; // 1-based; 0 never fails
+
 static bool fake_close_write(WcFileWriter* w) {
     free(w);
-    return !g_fake_close_fails;
+    return !g_fake_close_fails && ++g_closes != g_fail_close_at;
+}
+
+static void fake_reset_faults(void) {
+    g_fake_write_file_fails = false;
+    g_fake_close_fails = false;
+    g_chunk_writes = g_closes = 0;
+    g_fail_chunk_at = g_fail_close_at = 0;
 }
 
 static WcStorePort fake_store_port(FakeStore* s) {
@@ -200,19 +226,6 @@ static WcClockPort fake_clock(void) {
 
 static void feed(WcScanService* svc, const char* line) {
     wc_scan_on_line(svc, line, strlen(line));
-}
-
-static void test_scan_service_builds_census(void) {
-    WcScanService svc;
-    wc_scan_init(&svc, fake_clock());
-    feed(&svc, "RSSI: -40 CH: 6 MAC: 00:1B:21:00:00:01 SSID: Net"); // stable laptop
-    feed(&svc, "RSSI: -42 CH: 6 MAC: 00:1B:21:00:00:01 SSID: Net"); // same -> dedup
-    feed(&svc, "RSSI: -70 CH: 1 MAC: DA:00:00:00:00:09 SSID: "); // random phone
-    feed(&svc, "garbage line no mac"); // ignored
-    WcCensusStats s = wc_scan_stats(&svc);
-    assert(s.total == 2);
-    assert(s.unique_stable == 1);
-    assert(s.random_count == 1);
 }
 
 static void test_capture_save_load_and_csv(void) {
@@ -364,42 +377,6 @@ static void test_known_service_save_load_direct(void) {
     assert(wc_known_service_load(&store, &db2));
     assert(db2.count == 1);
     assert(strcmp(db2.items[0].ssid, "Ekin_Casa") == 0);
-    free(store_data);
-}
-
-static void test_merge_service_end_to_end(void) {
-    FakeStore* store_data = calloc(1, sizeof(FakeStore));
-    assert(store_data);
-    WcStorePort store = fake_store_port(store_data);
-
-    // Day 1: a laptop + a local device.
-    WcScanService d1;
-    wc_scan_init(&d1, fake_clock());
-    feed(&d1, "MAC: 00:1B:21:00:00:01 SSID: Net"); // laptop
-    feed(&d1, "MAC: B8:27:EB:00:00:AA SSID: "); // pi, only day 1
-    // Day 2: same laptop + a new device.
-    WcScanService d2;
-    wc_scan_init(&d2, fake_clock());
-    feed(&d2, "MAC: 00:1B:21:00:00:01 SSID: Net"); // same laptop
-    feed(&d2, "MAC: 3C:A9:F4:00:00:BB SSID: "); // new, only day 2
-
-    WcCaptureMeta meta;
-    memset(&meta, 0, sizeof(meta));
-    snprintf(meta.label, sizeof(meta.label), "d1");
-    assert(wc_capture_service_save(&store, "d1", &meta, &d1.census));
-    snprintf(meta.label, sizeof(meta.label), "d2");
-    assert(wc_capture_service_save(&store, "d2", &meta, &d2.census));
-
-    assert(wc_merge_service_run(&store, "d1" WC_CAP_EXT, "d2" WC_CAP_EXT, "acc", NULL, NULL));
-
-    WcCaptureMeta mm;
-    WcCensus* merged = calloc(1, sizeof(WcCensus));
-    assert(merged);
-    wc_census_init(merged); // the reader keeps the caller's ceiling, so it must be set
-    assert(wc_capture_service_load(&store, "acc" WC_CAP_EXT, &mm, merged));
-    // laptop deduped across days, pi + new device distinct -> 3.
-    assert(merged->count == 3);
-    free(merged);
     free(store_data);
 }
 
@@ -657,10 +634,573 @@ static void test_a_failed_close_is_not_a_save(void) {
     free(store_data);
 }
 
+// --- shared builders for the tests below ---
+
+static FakeStore* new_store(void) {
+    FakeStore* s = calloc(1, sizeof(FakeStore));
+    assert(s);
+    fake_reset_faults();
+    return s;
+}
+
+static void fill_census(WcCensus* c, uint16_t n, uint8_t family) {
+    for(uint16_t i = 0; i < n; i++) {
+        WcSignature sig;
+        memset(&sig, 0, sizeof(sig));
+        sig.mac[0] = 0x00;
+        sig.mac[1] = 0x1B;
+        sig.mac[2] = 0x21;
+        sig.mac[3] = family;
+        sig.mac[5] = (uint8_t)i;
+        sig.obs_count = (uint32_t)i + 1;
+        sig.first_seen = 100 + i;
+        sig.last_seen = 200 + i;
+        char ssid[16];
+        snprintf(ssid, sizeof(ssid), "net%u", (unsigned)i);
+        wc_signature_add_ssid(&sig, ssid);
+        assert(wc_census_add(c, &sig));
+    }
+}
+
+static void save_census(
+    const WcStorePort* store,
+    const char* name,
+    const WcCensus* c,
+    uint32_t epoch,
+    uint32_t duration,
+    uint16_t mask,
+    uint8_t mode) {
+    WcCaptureMeta meta;
+    memset(&meta, 0, sizeof(meta));
+    snprintf(meta.label, sizeof(meta.label), "%s", name);
+    meta.epoch = epoch;
+    meta.duration_s = duration;
+    meta.channels_mask = mask;
+    meta.mode = mode;
+    assert(wc_capture_service_save(store, name, &meta, c));
+}
+
+static WcCensus* new_census(uint16_t max) {
+    WcCensus* c = calloc(1, sizeof(WcCensus));
+    assert(c);
+    wc_census_init(c);
+    wc_census_set_max(c, max);
+    return c;
+}
+
+static size_t one_probe_pcap(uint8_t* file, uint8_t last_mac_byte) {
+    static const uint8_t k_header[24] = {0xD4, 0xC3, 0xB2, 0xA1, 2, 0, 4, 0, 0,   0, 0, 0,
+                                         0,    0,    0,    0,    0, 4, 0, 0, 105, 0, 0, 0};
+    memset(file, 0, 24 + 16 + 24);
+    memcpy(file, k_header, sizeof(k_header));
+    file[24 + 8] = 24;
+    file[24 + 12] = 24;
+    file[24 + 16] = 0x40;
+    file[24 + 16 + 10] = 0x00;
+    file[24 + 16 + 11] = 0x1B;
+    file[24 + 16 + 15] = last_mac_byte;
+    return 24 + 16 + 24;
+}
+
+static void test_scan_stamps_each_line_with_the_clock(void) {
+    WcScanService svc;
+    wc_scan_init(&svc, fake_clock());
+    g_now = 1000;
+    feed(&svc, "MAC: 00:1B:21:00:00:01 SSID: Net");
+    g_now = 2000;
+    feed(&svc, "MAC: 00:1B:21:00:00:01 SSID: Net");
+    assert(svc.census.devices[0].first_seen == 1000);
+    assert(svc.census.devices[0].last_seen == 2000);
+    wc_census_free(&svc.census);
+    g_now = 1000;
+}
+
+static void test_save_refuses_unusable_names(void) {
+    FakeStore* data = new_store();
+    WcStorePort store = fake_store_port(data);
+    WcCensus* c = new_census(WC_CENSUS_MAX_DEVICES);
+    fill_census(c, 1, 1);
+    WcCaptureMeta meta;
+    memset(&meta, 0, sizeof(meta));
+    char longest[WC_BASENAME_MAX + 2];
+    memset(longest, 'n', sizeof(longest));
+    longest[WC_BASENAME_MAX + 1] = '\0';
+    assert(!wc_capture_service_save(&store, NULL, &meta, c));
+    assert(!wc_capture_service_save(&store, "", &meta, c));
+    assert(!wc_capture_service_save(&store, longest, &meta, c));
+    longest[WC_BASENAME_MAX] = '\0';
+    assert(wc_capture_service_save(&store, longest, &meta, c));
+    assert(wc_capture_service_exists(&store, longest));
+    wc_census_free(c);
+    free(c);
+    free(data);
+}
+
+static void test_every_failed_write_or_close_fails_the_save(void) {
+    FakeStore* data = new_store();
+    WcStorePort store = fake_store_port(data);
+    WcCensus* c = new_census(WC_CENSUS_MAX_DEVICES);
+    fill_census(c, 2, 1);
+    WcCaptureMeta meta;
+    memset(&meta, 0, sizeof(meta));
+    for(unsigned at = 1; at <= 6; at++) { // binary: header, 2 records; csv: header, 2 rows
+        fake_reset_faults();
+        g_fail_chunk_at = at;
+        assert(!wc_capture_service_save(&store, "x", &meta, c));
+    }
+    for(unsigned at = 1; at <= 2; at++) { // the binary file's close, then the csv's
+        fake_reset_faults();
+        g_fail_close_at = at;
+        assert(!wc_capture_service_save(&store, "x", &meta, c));
+    }
+    fake_reset_faults();
+    assert(wc_capture_service_save(&store, "x", &meta, c));
+    wc_census_free(c);
+    free(c);
+    free(data);
+}
+
+static void test_the_saved_files_are_the_codec_output_byte_for_byte(void) {
+    FakeStore* data = new_store();
+    WcStorePort store = fake_store_port(data);
+    WcCensus* c = new_census(WC_CENSUS_MAX_DEVICES);
+    fill_census(c, 30, 1);
+    save_census(&store, "big", c, 5000, 60, 0x1FFF, 1);
+
+    WcCaptureMeta meta;
+    memset(&meta, 0, sizeof(meta));
+    snprintf(meta.label, sizeof(meta.label), "big");
+    meta.epoch = 5000;
+    meta.duration_s = 60;
+    meta.channels_mask = 0x1FFF;
+    meta.mode = 1;
+    uint8_t* bin = malloc(wc_capture_size(c));
+    char* csv = malloc(30 * 200);
+    assert(bin && csv);
+    const size_t bin_len = wc_capture_write(bin, wc_capture_size(c), &meta, c);
+    const size_t csv_len = wc_capture_to_csv(csv, 30 * 200, &meta, c);
+    const FakeFile* fb = fake_find(data, "big" WC_CAP_EXT);
+    const FakeFile* fc = fake_find(data, "big" WC_CSV_EXT);
+    assert(fb && fc);
+    assert(fb->len == bin_len && memcmp(fb->data, bin, bin_len) == 0);
+    assert(fc->len == csv_len && memcmp(fc->data, csv, csv_len) == 0);
+    free(bin);
+    free(csv);
+    wc_census_free(c);
+    free(c);
+    free(data);
+}
+
+static void test_exists_and_device_count_read_only_what_is_there(void) {
+    FakeStore* data = new_store();
+    WcStorePort store = fake_store_port(data);
+    WcCensus* c = new_census(WC_CENSUS_MAX_DEVICES);
+    fill_census(c, 30, 1);
+    save_census(&store, "big", c, 1, 1, 1, 0);
+
+    assert(wc_capture_service_exists(&store, "big"));
+    assert(!wc_capture_service_exists(&store, "other"));
+    assert(store.write_file(store.self, "empty" WC_CAP_EXT, (const uint8_t*)"", 0));
+    assert(!wc_capture_service_exists(&store, "empty"));
+
+    assert(wc_capture_service_device_count(&store, "big" WC_CAP_EXT) == 30);
+    assert(wc_capture_service_device_count(&store, "other" WC_CAP_EXT) == 0);
+    const uint8_t stub[10] = {'W', 'C', 'E', 'N'};
+    assert(store.write_file(store.self, "stub" WC_CAP_EXT, stub, sizeof(stub)));
+    assert(wc_capture_service_device_count(&store, "stub" WC_CAP_EXT) == 0);
+    FakeFile* f = fake_find(data, "big" WC_CAP_EXT);
+    f->data[0] = 'X';
+    assert(wc_capture_service_device_count(&store, "big" WC_CAP_EXT) == 0);
+    wc_census_free(c);
+    free(c);
+    free(data);
+}
+
+static void test_load_streams_every_block_in_order_and_keeps_the_ceiling(void) {
+    FakeStore* data = new_store();
+    WcStorePort store = fake_store_port(data);
+    WcCensus* c = new_census(WC_CENSUS_MAX_DEVICES);
+    fill_census(c, 30, 1);
+    save_census(&store, "big", c, 1, 1, 1, 0);
+    wc_census_free(c);
+
+    // The census that loads already holds something else, and has its own ceiling.
+    wc_census_set_max(c, 100);
+    fill_census(c, 3, 9);
+    WcCaptureMeta meta;
+    assert(wc_capture_service_load(&store, "big" WC_CAP_EXT, &meta, c));
+    assert(c->count == 30 && c->capacity == 30 && c->max == 100);
+    for(uint16_t i = 0; i < 30; i++) {
+        assert(c->devices[i].mac[3] == 1 && c->devices[i].mac[5] == i);
+        assert(c->devices[i].obs_count == (uint32_t)i + 1);
+    }
+
+    // A ceiling below the file refuses it whole, and the ceiling survives the refusal.
+    wc_census_set_max(c, 10);
+    assert(!wc_capture_service_load(&store, "big" WC_CAP_EXT, &meta, c));
+    assert(c->count == 0 && c->max == 10);
+
+    // So does a file that does not add up, or one with a record that cannot be real.
+    wc_census_set_max(c, 100);
+    FakeFile* f = fake_find(data, "big" WC_CAP_EXT);
+    f->len--;
+    assert(!wc_capture_service_load(&store, "big" WC_CAP_EXT, &meta, c));
+    f->len++;
+    f->data[wc_capture_header_size() + 20 * wc_capture_record_size() + 9] = WC_SIG_MAX_SSIDS + 1;
+    assert(wc_capture_service_load(&store, "big" WC_CAP_EXT, &meta, c) == false);
+    assert(c->count == 0 && c->max == 100);
+    assert(!wc_capture_service_load(&store, "missing" WC_CAP_EXT, &meta, c));
+    wc_census_free(c);
+    free(c);
+    free(data);
+}
+
+static void test_a_load_that_fails_midway_gives_its_memory_back(void) {
+    FakeStore* data = new_store();
+    WcStorePort store = fake_store_port(data);
+    WcCensus* c = new_census(WC_CENSUS_MAX_DEVICES);
+    fill_census(c, 30, 1);
+    save_census(&store, "big", c, 1, 1, 1, 0);
+    wc_census_free(c);
+    wc_census_set_max(c, WC_CENSUS_MAX_DEVICES);
+    FakeFile* f = fake_find(data, "big" WC_CAP_EXT);
+    f->data[wc_capture_header_size() + 20 * wc_capture_record_size() + 9] = WC_SIG_MAX_SSIDS + 1;
+
+    WcCaptureMeta meta;
+    assert(!wc_capture_service_load(&store, "big" WC_CAP_EXT, &meta, c));
+    const long before = live_allocations();
+    for(int i = 0; i < HEAP_PASSES; i++) {
+        assert(!wc_capture_service_load(&store, "big" WC_CAP_EXT, &meta, c));
+    }
+    assert(live_allocations() == before);
+    free(c);
+    free(data);
+}
+
+static void test_merge_widens_the_capture_metadata(void) {
+    FakeStore* data = new_store();
+    WcStorePort store = fake_store_port(data);
+    WcCensus* a = new_census(WC_CENSUS_MAX_DEVICES);
+    WcCensus* b = new_census(WC_CENSUS_MAX_DEVICES);
+    fill_census(a, 2, 1);
+    fill_census(b, 2, 2);
+    save_census(&store, "a", a, 2000, 500, 0x0003, 1);
+    save_census(&store, "b", b, 1000, 50, 0x0004, 1);
+
+    WcCaptureMeta out;
+    WcCensus* m = new_census(WC_CENSUS_MAX_DEVICES);
+    assert(wc_merge_service_run(&store, "a" WC_CAP_EXT, "b" WC_CAP_EXT, "ab", NULL, NULL));
+    assert(wc_capture_service_load(&store, "ab" WC_CAP_EXT, &out, m));
+    assert(out.epoch == 1000 && out.duration_s == 1500);
+    assert(out.channels_mask == 0x0007 && out.mode == 0);
+    assert(strcmp(out.label, "ab") == 0);
+
+    // Order does not matter, and a later short capture does not shrink the span.
+    assert(wc_merge_service_run(&store, "b" WC_CAP_EXT, "a" WC_CAP_EXT, "ba", NULL, NULL));
+    assert(wc_capture_service_load(&store, "ba" WC_CAP_EXT, &out, m));
+    assert(out.epoch == 1000 && out.duration_s == 1500);
+
+    // Equal epochs: the span is the longer duration.
+    save_census(&store, "c", b, 1000, 70, 0, 0);
+    assert(wc_merge_service_run(&store, "b" WC_CAP_EXT, "c" WC_CAP_EXT, "bc", NULL, NULL));
+    assert(wc_capture_service_load(&store, "bc" WC_CAP_EXT, &out, m));
+    assert(out.epoch == 1000 && out.duration_s == 70);
+
+    // Times that wrap past 32 bits give an empty span rather than a huge one.
+    save_census(&store, "w", b, 0xFFFFFFF0u, 0x40, 0, 0);
+    assert(wc_merge_service_run(&store, "w" WC_CAP_EXT, "w" WC_CAP_EXT, "ww", NULL, NULL));
+    assert(wc_capture_service_load(&store, "ww" WC_CAP_EXT, &out, m));
+    assert(out.epoch == 0xFFFFFFF0u && out.duration_s == 0);
+    wc_census_free(a);
+    wc_census_free(b);
+    wc_census_free(m);
+    free(a);
+    free(b);
+    free(m);
+    free(data);
+}
+
+static void test_a_merge_needs_both_captures_and_a_working_save(void) {
+    FakeStore* data = new_store();
+    WcStorePort store = fake_store_port(data);
+    WcCensus* a = new_census(WC_CENSUS_MAX_DEVICES);
+    fill_census(a, 2, 1);
+    save_census(&store, "a", a, 1, 1, 1, 0);
+    assert(!wc_merge_service_run(&store, "gone" WC_CAP_EXT, "a" WC_CAP_EXT, "o", NULL, NULL));
+    assert(!wc_merge_service_run(&store, "a" WC_CAP_EXT, "gone" WC_CAP_EXT, "o", NULL, NULL));
+    g_fake_close_fails = true;
+    assert(!wc_merge_service_run(&store, "a" WC_CAP_EXT, "a" WC_CAP_EXT, "o", NULL, NULL));
+    g_fake_close_fails = false;
+    assert(wc_merge_service_run(&store, "a" WC_CAP_EXT, "a" WC_CAP_EXT, "o", NULL, NULL));
+    wc_census_free(a);
+    free(a);
+    free(data);
+}
+
+static void test_the_services_give_their_memory_back(void) {
+    FakeStore* data = new_store();
+    WcStorePort store = fake_store_port(data);
+    WcCensus* a = new_census(WC_CENSUS_MAX_DEVICES);
+    fill_census(a, 5, 1);
+    save_census(&store, "a", a, 1, 1, 1, 0);
+    wc_census_free(a);
+    free(a);
+
+    WcCompareResult* r = calloc(1, sizeof(*r));
+    assert(r);
+    uint16_t devices = 0, dropped = 0;
+    assert(wc_merge_service_run(&store, "a" WC_CAP_EXT, "a" WC_CAP_EXT, "m", &devices, &dropped));
+    assert(wc_compare_service_run(&store, "a" WC_CAP_EXT, "m" WC_CAP_EXT, r));
+    uint8_t pcap[64];
+    const size_t pcap_len = one_probe_pcap(pcap, 1);
+    assert(store.write_file(store.self, "p.pcap", pcap, pcap_len));
+    assert(wc_import_service_run(&store, fake_clock(), "p.pcap", "i", &dropped));
+
+    const long before = live_allocations();
+    for(int i = 0; i < HEAP_PASSES; i++) {
+        assert(
+            wc_merge_service_run(&store, "a" WC_CAP_EXT, "a" WC_CAP_EXT, "m", &devices, &dropped));
+        assert(wc_compare_service_run(&store, "a" WC_CAP_EXT, "m" WC_CAP_EXT, r));
+        assert(wc_import_service_run(&store, fake_clock(), "p.pcap", "i", &dropped));
+        assert(!wc_compare_service_run(&store, "gone" WC_CAP_EXT, "m" WC_CAP_EXT, r));
+    }
+    assert(live_allocations() == before);
+    free(r);
+    free(data);
+}
+
+static void test_import_stamps_the_clock_and_fails_honestly(void) {
+    FakeStore* data = new_store();
+    WcStorePort store = fake_store_port(data);
+    uint8_t file[64];
+    const size_t file_len = one_probe_pcap(file, 1);
+    assert(store.write_file(store.self, "p.pcap", file, file_len));
+
+    g_now = 4242;
+    uint16_t dropped = 99;
+    assert(wc_import_service_run(&store, fake_clock(), "p.pcap", "imp", &dropped));
+    assert(dropped == 0);
+    WcCensus* c = new_census(WC_CENSUS_MAX_DEVICES);
+    WcCaptureMeta meta;
+    assert(wc_capture_service_load(&store, "imp" WC_CAP_EXT, &meta, c));
+    assert(meta.epoch == 4242 && c->count == 1 && c->devices[0].first_seen == 4242);
+
+    // Not a pcap, and a card that cannot take the result.
+    const uint8_t junk[40] = {1, 2, 3};
+    assert(store.write_file(store.self, "j.pcap", junk, sizeof(junk)));
+    assert(!wc_import_service_run(&store, fake_clock(), "j.pcap", "imp2", NULL));
+    assert(!fake_find(data, "imp2" WC_CAP_EXT));
+    g_fake_close_fails = true;
+    assert(!wc_import_service_run(&store, fake_clock(), "p.pcap", "imp3", NULL));
+    g_fake_close_fails = false;
+    g_now = 1000;
+    wc_census_free(c);
+    free(c);
+    free(data);
+}
+
+static void test_known_registry_failures_never_overwrite_it(void) {
+    FakeStore* data = new_store();
+    WcStorePort store = fake_store_port(data);
+    WcKnownDb db;
+    wc_known_init(&db);
+    assert(wc_known_service_mark_ssid(&store, "Casa", "Casa"));
+    assert(!wc_known_service_mark_ssid(&store, "", "empty"));
+
+    WcSignature sig;
+    memset(&sig, 0, sizeof(sig));
+    sig.mac[0] = 0x00;
+    sig.mac[5] = 1;
+    // A card that refuses the write reports it, whatever the operation.
+    g_fake_write_file_fails = true;
+    assert(!wc_known_service_mark(&store, &sig, "A"));
+    assert(!wc_known_service_mark_ssid(&store, "Other", "B"));
+    assert(!wc_known_service_rename(&store, 0, "C"));
+    assert(!wc_known_service_remove(&store, 0));
+    assert(!wc_known_service_save(&store, &db));
+    g_fake_write_file_fails = false;
+    assert(wc_known_service_load(&store, &db) && db.count == 1);
+
+    // A registry that does not parse is refused, not mistaken for an empty one.
+    FakeFile* f = fake_find(data, WC_KNOWN_FILE);
+    const size_t good_len = f->len;
+    f->data[0] = 'X';
+    assert(!wc_known_service_load(&store, &db) && db.count == 0);
+    assert(!wc_known_service_mark(&store, &sig, "A"));
+    assert(!wc_known_service_mark_ssid(&store, "Other", "B"));
+    assert(!wc_known_service_rename(&store, 0, "C"));
+    assert(!wc_known_service_remove(&store, 0));
+    assert(f->len == good_len && f->data[0] == 'X');
+    f->data[0] = 'W';
+
+    // So is one with bytes missing, or one longer than any registry can be.
+    f->len--;
+    assert(!wc_known_service_load(&store, &db));
+    f->len = FAKE_MAX_BYTES;
+    assert(!wc_known_service_load(&store, &db));
+    free(data);
+}
+
+static void test_known_rename_and_remove_stay_inside_the_registry(void) {
+    FakeStore* data = new_store();
+    WcStorePort store = fake_store_port(data);
+    assert(wc_known_service_mark_ssid(&store, "One", "one"));
+    assert(wc_known_service_mark_ssid(&store, "Two", "two"));
+    assert(!wc_known_service_rename(&store, 2, "x"));
+    assert(!wc_known_service_rename(&store, 0, ""));
+    assert(!wc_known_service_rename(&store, 0, NULL));
+    assert(!wc_known_service_remove(&store, 2));
+
+    char long_label[WC_KNOWN_LABEL_MAX + 12];
+    memset(long_label, 'L', sizeof(long_label));
+    long_label[sizeof(long_label) - 1] = '\0';
+    assert(wc_known_service_rename(&store, 1, long_label));
+    WcKnownDb db;
+    assert(wc_known_service_load(&store, &db));
+    assert(db.count == 2 && strlen(db.items[1].label) == WC_KNOWN_LABEL_MAX);
+    assert(strcmp(db.items[0].label, "one") == 0);
+    free(data);
+}
+
+static void test_known_save_refuses_a_registry_that_cannot_be_written(void) {
+    FakeStore* data = new_store();
+    WcStorePort store = fake_store_port(data);
+    WcKnownDb* db = calloc(1, sizeof(*db));
+    assert(db);
+    db->count = WC_KNOWN_MAX + 1; // more rules than the format holds
+    assert(!wc_known_service_save(&store, db));
+    assert(!fake_find(data, WC_KNOWN_FILE));
+    free(db);
+    free(data);
+}
+
+static void test_known_services_give_their_memory_back(void) {
+    FakeStore* data = new_store();
+    WcStorePort store = fake_store_port(data);
+    WcSignature sig;
+    memset(&sig, 0, sizeof(sig));
+    sig.mac[5] = 7;
+    assert(wc_known_service_mark(&store, &sig, "A"));
+    WcKnownDb db;
+
+    const long before = live_allocations();
+    for(int i = 0; i < HEAP_PASSES; i++) {
+        assert(wc_known_service_mark(&store, &sig, "A"));
+        assert(wc_known_service_mark_ssid(&store, "Net", "N"));
+        assert(wc_known_service_rename(&store, 0, "B"));
+        assert(wc_known_service_remove(&store, 2));
+        assert(wc_known_service_remove(&store, 1));
+        assert(wc_known_service_load(&store, &db));
+        assert(wc_known_service_save(&store, &db));
+        assert(!wc_known_service_remove(&store, 9));
+        assert(!wc_known_service_rename(&store, 9, "x"));
+    }
+    assert(live_allocations() == before);
+    free(data);
+}
+
+static void test_settings_baud_is_stored_whole_and_checked_whole(void) {
+    FakeStore* data = new_store();
+    WcStorePort store = fake_store_port(data);
+    WcSettings s = {.baud = 115200, .autosave = false};
+    WcSettings back;
+    assert(wc_settings_service_save(&store, &s));
+    assert(wc_settings_service_load(&store, &back) && back.baud == 115200);
+
+    s.baud = 0x04030201u;
+    assert(wc_settings_service_save(&store, &s));
+    const FakeFile* f = fake_find(data, WC_SETTINGS_FILE);
+    assert(f->data[4] == 0x01 && f->data[5] == 0x02 && f->data[6] == 0x03 && f->data[7] == 0x04);
+
+    // A baud the Settings screen never offers is refused, including one that only differs in
+    // its top byte.
+    const uint32_t refused[] = {9600, 115201, 115200 + (1u << 24), 230400 + (1u << 16)};
+    for(size_t i = 0; i < sizeof(refused) / sizeof(refused[0]); i++) {
+        s.baud = refused[i];
+        assert(wc_settings_service_save(&store, &s));
+        back.baud = 1;
+        assert(!wc_settings_service_load(&store, &back));
+        assert(back.baud == WC_SETTINGS_BAUD_DEFAULT);
+    }
+    free(data);
+}
+
+typedef struct {
+    uint16_t seen;
+    uint16_t stop_after;
+    uint8_t order[64];
+} StreamProbe;
+
+static bool probe_device(void* ctx, const WcSignature* d) {
+    StreamProbe* p = ctx;
+    p->order[p->seen++] = d->mac[5];
+    return p->stop_after == 0 || p->seen < p->stop_after;
+}
+
+static void test_stream_reads_in_blocks_and_stops_when_asked(void) {
+    FakeStore* data = new_store();
+    WcStorePort store = fake_store_port(data);
+    WcCensus* c = new_census(WC_CENSUS_MAX_DEVICES);
+    fill_census(c, 30, 1);
+    save_census(&store, "big", c, 1, 1, 1, 0);
+    WcCaptureMeta meta;
+    StreamProbe probe = {0};
+    g_range_reads = 0;
+    {
+        const bool ok =
+            wc_capture_service_stream(&store, "big" WC_CAP_EXT, &meta, 30, probe_device, &probe);
+        assert(ok);
+    }
+    assert(probe.seen == 30);
+    for(uint16_t i = 0; i < 30; i++) {
+        assert(probe.order[i] == i);
+    }
+    // The header, then the records a block at a time: a handful of reads, not one per device.
+    assert(g_range_reads == 1 + 3);
+
+    memset(&probe, 0, sizeof(probe));
+    probe.stop_after = 12;
+    {
+        const bool ok =
+            wc_capture_service_stream(&store, "big" WC_CAP_EXT, &meta, 30, probe_device, &probe);
+        assert(!ok);
+    }
+    assert(probe.seen == 12);
+    {
+        const bool ok =
+            wc_capture_service_stream(&store, "big" WC_CAP_EXT, &meta, 29, probe_device, &probe);
+        assert(!ok);
+    }
+    wc_census_free(c);
+    free(c);
+    free(data);
+}
+
+// Growing a census by reallocs needs the old array and the new one together; the merge asks for
+// the room of both captures once, so the biggest block it ever wants is exactly that.
+static void test_merge_asks_for_the_room_of_both_captures_at_once(void) {
+    FakeStore* data = new_store();
+    WcStorePort store = fake_store_port(data);
+    WcCensus* a = new_census(WC_CENSUS_MAX_DEVICES);
+    WcCensus* b = new_census(WC_CENSUS_MAX_DEVICES);
+    fill_census(a, 5, 1);
+    fill_census(b, 7, 2);
+    save_census(&store, "a", a, 1, 1, 1, 0);
+    save_census(&store, "b", b, 1, 1, 1, 0);
+    wc_census_free(a);
+    wc_census_free(b);
+    free(a);
+    free(b);
+
+    (void)take_largest_request();
+    assert(wc_merge_service_run(&store, "a" WC_CAP_EXT, "b" WC_CAP_EXT, "ab", NULL, NULL));
+    const size_t largest = take_largest_request();
+    assert(largest == 12 * sizeof(WcSignature));
+    free(data);
+}
+
 int main(void) {
-    test_scan_service_builds_census();
     test_import_service_from_pcap();
-    test_merge_service_end_to_end();
     test_merge_service_reports_what_the_ceiling_dropped();
     test_merge_reads_a_v1_capture();
     test_capture_save_load_and_csv();
@@ -670,6 +1210,24 @@ int main(void) {
     test_known_service_save_load_direct();
     test_settings_service_defaults_roundtrip_and_corruption();
     test_a_failed_close_is_not_a_save();
+    test_scan_stamps_each_line_with_the_clock();
+    test_merge_asks_for_the_room_of_both_captures_at_once();
+    test_stream_reads_in_blocks_and_stops_when_asked();
+    test_save_refuses_unusable_names();
+    test_every_failed_write_or_close_fails_the_save();
+    test_the_saved_files_are_the_codec_output_byte_for_byte();
+    test_exists_and_device_count_read_only_what_is_there();
+    test_load_streams_every_block_in_order_and_keeps_the_ceiling();
+    test_a_load_that_fails_midway_gives_its_memory_back();
+    test_merge_widens_the_capture_metadata();
+    test_a_merge_needs_both_captures_and_a_working_save();
+    test_the_services_give_their_memory_back();
+    test_import_stamps_the_clock_and_fails_honestly();
+    test_known_registry_failures_never_overwrite_it();
+    test_known_rename_and_remove_stay_inside_the_registry();
+    test_known_save_refuses_a_registry_that_cannot_be_written();
+    test_known_services_give_their_memory_back();
+    test_settings_baud_is_stored_whole_and_checked_whole();
     printf("test_app_services: OK\n");
     return 0;
 }

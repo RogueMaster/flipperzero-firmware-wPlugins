@@ -7,7 +7,6 @@ static void chat_compose_callback(void* context) {
 
 void loratalk_scene_chat_compose_on_enter(void* context) {
     LoRaTalkApp* app = context;
-    TextInput* text_input = app->text_input;
 
     if(app->settings.destination == 0) {
         snprintf(app->header_buf, sizeof(app->header_buf), "Message to all:");
@@ -17,12 +16,14 @@ void loratalk_scene_chat_compose_on_enter(void* context) {
     }
 
     app->text_buf[0] = '\0';
-    text_input_reset(text_input);
-    text_input_set_header_text(text_input, app->header_buf);
-    text_input_set_minimum_length(text_input, 1);
-    text_input_set_result_callback(
-        text_input, chat_compose_callback, app, app->text_buf, sizeof(app->text_buf), true);
-    view_dispatcher_switch_to_view(app->view_dispatcher, LoRaTalkViewTextInput);
+    keyboard_view_setup(
+        app->keyboard,
+        app->header_buf,
+        app->text_buf,
+        sizeof(app->text_buf),
+        chat_compose_callback,
+        app);
+    view_dispatcher_switch_to_view(app->view_dispatcher, LoRaTalkViewKeyboard);
 }
 
 bool loratalk_scene_chat_compose_on_event(void* context, SceneManagerEvent event) {
@@ -43,6 +44,5 @@ bool loratalk_scene_chat_compose_on_event(void* context, SceneManagerEvent event
 }
 
 void loratalk_scene_chat_compose_on_exit(void* context) {
-    LoRaTalkApp* app = context;
-    text_input_reset(app->text_input);
+    UNUSED(context);
 }

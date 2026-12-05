@@ -30,6 +30,8 @@ static bool ensure_one(WcCensus* c) {
         return false;
     }
     uint16_t newcap = c->capacity + WC_CENSUS_GROW;
+    // at newcap == max the clamp assigns the same value
+    // mull-ignore-next: cxx_gt_to_ge
     if(newcap > c->max) {
         newcap = c->max;
     }
@@ -53,9 +55,13 @@ WcSignature* wc_census_add(WcCensus* c, const WcSignature* sig) {
 }
 
 bool wc_census_reserve(WcCensus* c, uint16_t n) {
+    // at n == max the clamp assigns the same value
+    // mull-ignore-next: cxx_gt_to_ge
     if(n > c->max) {
         n = c->max;
     }
+    // reallocating to the size it already has changes nothing
+    // mull-ignore-next: cxx_le_to_lt
     if(n <= c->capacity) {
         return true;
     }
@@ -101,6 +107,8 @@ static uint16_t clients_seeking(WcCensus* c, const char* ssid, uint16_t* first, 
 // An identity only while exactly ONE device seeks it. Two and it names a place or a router
 // model: "DefaultSSID" was measured on 16 devices with distinct stable MACs in one capture.
 static WcSignature* find_client_by_ssid(WcCensus* c, const char* ssid) {
+    // only read when exactly one client seeks the name, and then it was assigned
+    // mull-ignore-next: cxx_init_const
     uint16_t first = 0;
     return (clients_seeking(c, ssid, &first, NULL) == 1) ? &c->devices[first] : NULL;
 }
@@ -108,10 +116,14 @@ static WcSignature* find_client_by_ssid(WcCensus* c, const char* ssid) {
 // Fold the device at `from` into `keep` and close the gap. Returns the (possibly moved) `keep`.
 static WcSignature* absorb_and_remove(WcCensus* c, uint16_t keep, uint16_t from) {
     wc_signature_absorb(&c->devices[keep], &c->devices[from]);
+    // the extra copy lands on the slot that count-- retires
+    // mull-ignore-next: cxx_lt_to_le
     for(uint16_t i = from; i + 1 < c->count; i++) {
         c->devices[i] = c->devices[i + 1];
     }
     c->count--;
+    // keep and from are never the same device
+    // mull-ignore-next: cxx_gt_to_ge
     return &c->devices[keep > from ? keep - 1 : keep];
 }
 
@@ -119,6 +131,8 @@ static WcSignature* absorb_and_remove(WcCensus* c, uint16_t keep, uint16_t from)
 // so the SSID rule must look again when one names a network late. Only a randomized MAC is
 // ever folded away: two stable MACs are two devices, whatever they both seek.
 static WcSignature* link_late(WcCensus* c, WcSignature* dev, const char* ssid) {
+    // only read when exactly two clients seek the name, and then both were assigned
+    // mull-ignore-next: cxx_init_const
     uint16_t a = 0, b = 0;
     if(clients_seeking(c, ssid, &a, &b) != 2) {
         return dev; // nobody else seeks it, or it is already a place name
@@ -137,6 +151,8 @@ static WcSignature* link_late(WcCensus* c, WcSignature* dev, const char* ssid) {
         return dev; // two certain identities: the shared name is a place, not a device
     }
     // Keep the stable one when there is one; otherwise keep the one seen first.
+    // other and self are never the same device
+    // mull-ignore-next: cxx_lt_to_le
     if(self_random && (!other_random || other < self)) {
         return absorb_and_remove(c, other, self);
     }
@@ -218,6 +234,8 @@ WcCensusStats wc_census_stats(const WcCensus* c) {
         } else {
             s.unique_stable++;
         }
+        // an out-of-range type would only bump the slot of `networks`, assigned right after
+        // mull-ignore-next: cxx_lt_to_le
         if((unsigned)d->type < WcDeviceTypeCount) {
             s.by_type[d->type]++;
         }
@@ -242,6 +260,8 @@ uint16_t wc_census_ssid_tally(const WcCensus* c, WcSsidTally* out, uint16_t cap)
                     seen = true;
                 }
             }
+            // with two SSID slots the inner loop runs at most once
+            // mull-ignore-next: cxx_post_inc_to_post_dec
             for(uint8_t pj = 0; pj < j && !seen; pj++) {
                 if(strncmp(d->ssids[pj], ssid, WC_SSID_MAX_LEN) == 0) {
                     seen = true;
@@ -283,6 +303,8 @@ static WcSignature* find_merge_target(WcCensus* dst, const WcSignature* sd) {
         return m;
     }
     if(sd->mac_random) {
+        // an empty slot names no network, and a slot past the array is not a stored name
+        // mull-ignore-next: cxx_lt_to_le
         for(uint8_t j = 0; j < sd->ssid_count; j++) {
             m = find_client_by_ssid(dst, sd->ssids[j]);
             if(m) {

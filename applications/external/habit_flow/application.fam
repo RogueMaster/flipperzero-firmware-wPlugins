@@ -20,6 +20,6 @@ App(
     fap_category="Tools",
     fap_author="Endika",
     fap_weburl="https://github.com/Endika/flipper-habit-flow",
-    fap_version="0.1.4",
+    fap_version="0.1.5",
     fap_description="Offline habits on Flipper: goals, streaks, progress, SD storage, optional yesterday prompts.",
 )

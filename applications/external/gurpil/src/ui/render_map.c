@@ -13,8 +13,7 @@ uint8_t terrain_height_to_screen_y(int16_t height) {
         // The band spans fewer pixels than height units, so MIN + 1 maps to the same row as MIN.
         // mull-ignore-next: cxx_assign_const
         height = TERRAIN_HEIGHT_MIN;
-    }
-    // Clamping height == MAX to MAX changes nothing.
+    } // Clamping height == MAX to MAX changes nothing.
     // mull-ignore-next: cxx_gt_to_ge
     if(height > TERRAIN_HEIGHT_MAX) {
         // The band spans fewer pixels than height units, so MAX + 1 maps to the same row as MAX.

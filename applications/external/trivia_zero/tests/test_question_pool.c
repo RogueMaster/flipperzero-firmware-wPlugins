@@ -53,6 +53,15 @@ int main(void) {
     assert(reset_happened == true);
     assert(id < 4u);
 
+    /* rng 8 reduces to start 0 (a quotient would give 2); 0 is seen, so the probe moves on to 1. */
+    AntiRepeat probing;
+    anti_repeat_init(&probing);
+    anti_repeat_mark(&probing, 0u);
+    g_seq[0] = 8u;
+    g_seq_idx = 0u;
+    ok = question_pool_next(4u, &probing, stub_rng, NULL, &id, &reset_happened);
+    assert(ok && id == 1u && !reset_happened);
+
     AntiRepeat empty;
     anti_repeat_init(&empty);
     ok = question_pool_next(0u, &empty, stub_rng, NULL, &id, &reset_happened);

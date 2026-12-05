@@ -11,6 +11,8 @@ void hf_habit_set_defaults(Habit* h, const char* name) {
 }
 
 static void hf_history_push_completed(Habit* h, bool day_was_completed) {
+    // the extra pass only writes history[6], which the next statement overwrites
+    // mull-ignore-next: cxx_lt_to_le
     for(int i = 0; i < HF_HISTORY_DAYS - 1; i++) {
         h->history[i] = h->history[i + 1];
     }
@@ -24,6 +26,8 @@ void hf_habit_on_long_gap(Habit* h) {
 }
 
 static void hf_habit_bump_max_streak(Habit* h) {
+    // at equality the assignment stores the value already there
+    // mull-ignore-next: cxx_gt_to_ge
     if(h->streak > h->max_streak) {
         h->max_streak = h->streak;
     }
@@ -59,6 +63,8 @@ uint8_t hf_habit_progress_pct(const Habit* h) {
     }
     const uint32_t num = (uint32_t)h->streak * 100u;
     uint32_t pct = num / (uint32_t)h->goal_days;
+    // at exactly 100 the clamp assigns 100 again
+    // mull-ignore-next: cxx_gt_to_ge
     if(pct > 100u) {
         pct = 100u;
     }

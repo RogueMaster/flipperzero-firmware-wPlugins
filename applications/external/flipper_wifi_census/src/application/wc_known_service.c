@@ -25,9 +25,6 @@ bool wc_known_service_load(const WcStorePort* store, WcKnownDb* db) {
     size_t n = store->read_file(store->self, WC_KNOWN_FILE, buf, WC_KNOWN_MAX_BYTES);
     bool ok = (n == size) && wc_known_read(db, buf, n);
     free(buf);
-    if(!ok) {
-        wc_known_init(db);
-    }
     return ok;
 }
 
@@ -43,7 +40,7 @@ bool wc_known_service_save(const WcStorePort* store, const WcKnownDb* db) {
 }
 
 bool wc_known_service_mark(const WcStorePort* store, const WcSignature* sig, const char* label) {
-    WcKnownDb* db = malloc(sizeof(WcKnownDb));
+    WcKnownDb* db = calloc(1, sizeof(WcKnownDb));
     if(!db) {
         return false;
     }
@@ -59,7 +56,7 @@ bool wc_known_service_mark(const WcStorePort* store, const WcSignature* sig, con
 }
 
 bool wc_known_service_mark_ssid(const WcStorePort* store, const char* ssid, const char* label) {
-    WcKnownDb* db = malloc(sizeof(WcKnownDb));
+    WcKnownDb* db = calloc(1, sizeof(WcKnownDb));
     if(!db) {
         return false;
     }
@@ -75,7 +72,7 @@ bool wc_known_service_mark_ssid(const WcStorePort* store, const char* ssid, cons
 }
 
 bool wc_known_service_remove(const WcStorePort* store, uint16_t index) {
-    WcKnownDb* db = malloc(sizeof(WcKnownDb));
+    WcKnownDb* db = calloc(1, sizeof(WcKnownDb));
     if(!db) {
         return false;
     }
@@ -91,14 +88,13 @@ bool wc_known_service_rename(const WcStorePort* store, uint16_t index, const cha
     if(!label || label[0] == '\0') {
         return false;
     }
-    WcKnownDb* db = malloc(sizeof(WcKnownDb));
+    WcKnownDb* db = calloc(1, sizeof(WcKnownDb));
     if(!db) {
         return false;
     }
     bool ok = false;
     if(wc_known_service_load(store, db) && index < db->count) {
         strncpy(db->items[index].label, label, WC_KNOWN_LABEL_MAX);
-        db->items[index].label[WC_KNOWN_LABEL_MAX] = '\0';
         ok = wc_known_service_save(store, db);
     }
     free(db);

@@ -8,9 +8,13 @@
 #include <string.h>
 
 static uint32_t min_u32(uint32_t a, uint32_t b) {
+    // equal values give the same result either way
+    // mull-ignore-next: cxx_lt_to_le
     return a < b ? a : b;
 }
 static uint32_t max_u32(uint32_t a, uint32_t b) {
+    // equal values give the same result either way
+    // mull-ignore-next: cxx_gt_to_ge
     return a > b ? a : b;
 }
 
@@ -43,6 +47,8 @@ bool wc_merge_service_run(
             strncpy(out.label, out_basename, WC_LABEL_MAX);
             out.epoch = min_u32(ma.epoch, mb.epoch);
             uint32_t end = max_u32(ma.epoch + ma.duration_s, mb.epoch + mb.duration_s);
+            // an empty span reads the same either way: end - epoch is 0 when they are equal
+            // mull-ignore-next: cxx_gt_to_ge
             out.duration_s = (end > out.epoch) ? (end - out.epoch) : 0;
             out.channels_mask = ma.channels_mask | mb.channels_mask;
             out.mode = 0;

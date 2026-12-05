@@ -7,9 +7,10 @@ App(
     sources=["*.c", "!tests", "!tools"],
     fap_icon="loratalk.png",
     fap_icon_assets="images",
+    targets=["f7"],
     fap_category="GPIO",
     fap_author="patr1k",
     fap_weburl="https://github.com/patr1k/loratalk",
-    fap_version="1.0",
+    fap_version="1.1",
     fap_description="Text chat over a REYAX RYLR998 LoRa module connected to the GPIO UART",
 )

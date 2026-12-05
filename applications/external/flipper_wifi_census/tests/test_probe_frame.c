@@ -88,11 +88,83 @@ static void test_ie_vendor_from_tag221(void) {
     assert(o.ie_vendor == WcVendorUnknown);
 }
 
+// The fingerprint is a measured quantity: the same frame must hash to the same value forever,
+// and a frame cut anywhere must hash exactly the information elements that survived whole.
+static void test_fingerprint_is_pinned_and_follows_truncation(void) {
+    static const size_t k_ends[] = {38, 48, 51, 79, 85, 95, 109};
+    static const uint32_t k_hash[] = {
+        0x811c9dc5u,
+        0x050c5d1fu,
+        0x98278c83u,
+        0x06422d80u,
+        0xfc4498c7u,
+        0x9489e9d3u,
+        0x98121524u,
+        0x5d0ee010u};
+    assert(sizeof(k_frame) == 109);
+    for(size_t i = 0; i < sizeof(k_ends) / sizeof(k_ends[0]); i++) {
+        WcObservation o;
+        assert(wc_parse_probe_frame(k_frame, k_ends[i], &o));
+        assert(o.ie_hash == k_hash[i + 1]);
+        assert(wc_parse_probe_frame(k_frame, k_ends[i] - 1, &o));
+        assert(o.ie_hash == k_hash[i]);
+    }
+    WcObservation o;
+    assert(wc_parse_probe_frame(k_frame, 24, &o));
+    assert(o.ie_hash == k_hash[0] && o.probed_ssid[0] == '\0');
+    assert(wc_parse_probe_frame(k_frame, 37, &o));
+    assert(o.probed_ssid[0] == '\0');
+}
+
+static void test_an_empty_element_at_the_very_end_counts(void) {
+    uint8_t f[26];
+    memset(f, 0, sizeof(f));
+    f[0] = 0x40;
+    WcObservation o;
+    assert(wc_parse_probe_frame(f, sizeof(f), &o));
+    assert(o.ie_hash == 0x050c5d1fu); // tag 0 was hashed
+}
+
+static void test_a_stable_source_is_not_random_and_a_bare_oui_names_a_vendor(void) {
+    uint8_t f[24 + 5];
+    memset(f, 0, sizeof(f));
+    f[0] = 0x40;
+    f[10] = 0x00;
+    f[11] = 0x1B;
+    f[24] = 221;
+    f[25] = 3;
+    f[26] = 0x8C;
+    f[27] = 0xFD;
+    f[28] = 0xF0;
+    WcObservation o;
+    assert(wc_parse_probe_frame(f, sizeof(f), &o));
+    assert(!o.mac_random);
+    assert(o.ie_vendor == WcVendorQualcomm);
+    f[25] = 2;
+    assert(wc_parse_probe_frame(f, sizeof(f), &o));
+    assert(o.ie_vendor == WcVendorUnknown);
+}
+
+static void test_a_long_ssid_is_cut_at_the_limit(void) {
+    uint8_t f[24 + 2 + 40];
+    memset(f, 'S', sizeof(f));
+    f[0] = 0x40;
+    f[24] = 0;
+    f[25] = 40;
+    WcObservation o;
+    assert(wc_parse_probe_frame(f, sizeof(f), &o));
+    assert(strlen(o.probed_ssid) == WC_SSID_MAX_LEN);
+}
+
 int main(void) {
     test_parse_real_probe();
     test_ie_vendor_from_tag221();
     test_fingerprint_stable_but_ssid_independent();
     test_rejects_non_probe_and_truncation();
+    test_fingerprint_is_pinned_and_follows_truncation();
+    test_an_empty_element_at_the_very_end_counts();
+    test_a_stable_source_is_not_random_and_a_bare_oui_names_a_vendor();
+    test_a_long_ssid_is_cut_at_the_limit();
     printf("test_probe_frame: OK\n");
     return 0;
 }

@@ -70,6 +70,8 @@ int main(void) {
     boar_gpio_move(&probe, true);
     assert(probe.pin_index == 3);
     boar_gpio_toggle(&probe);
+    assert(probe.armed && !boar_gpio_poll(&probe));
+    boar_gpio_toggle(&probe);
     boar_gpio_move(&probe, true);
     assert(probe.pin_index == 3);
     sample = 240;
@@ -81,12 +83,14 @@ int main(void) {
     boar_gpio_toggle(&probe);
     assert(!boar_gpio_poll(&probe));
     boar_gpio_toggle(&probe);
+    assert(!boar_gpio_poll(&probe));
+    boar_gpio_toggle(&probe);
     sample = 4095;
     assert(boar_gpio_poll(&probe) && probe.raw == 4095 && probe.minimum == 2048);
     assert(boar_gpio_wait(&probe) == 200);
     for(size_t i = 0; i < 100; ++i) {
         tick += 200;
-        assert(boar_gpio_poll(&probe) && !acquired && !configured);
+        assert(!boar_gpio_poll(&probe) && !acquired && !configured);
     }
     boar_gpio_toggle(&probe);
     assert(boar_gpio_wait(&probe) == FuriWaitForever);

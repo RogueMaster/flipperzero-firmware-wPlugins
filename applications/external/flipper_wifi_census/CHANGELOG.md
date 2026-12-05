@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.1.33](https://github.com/Endika/flipper-wifi-census/compare/v0.1.32...v0.1.33) (2026-12-04)
+
+
+### Bug Fixes
+
+* rebuild for firmware 1.5.1 (API 88.2) ([cbeb5ba](https://github.com/Endika/flipper-wifi-census/commit/cbeb5badbfde4875ac74e8b6bfb08c69df870131))
+
+## [0.1.32](https://github.com/Endika/flipper-wifi-census/compare/v0.1.31...v0.1.32) (2026-12-04)
+
+
+### Bug Fixes
+
+* **known:** zero the registry buffer so an unloaded registry never reuses stale memory ([ca6157e](https://github.com/Endika/flipper-wifi-census/commit/ca6157e4fc5cff356fe2df21ef968ef9e3c833fe))
+
 ## [0.1.31](https://github.com/Endika/flipper-wifi-census/compare/v0.1.30...v0.1.31) (2026-09-20)
 
 

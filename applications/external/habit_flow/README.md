@@ -16,6 +16,10 @@ Offline habit tracker for [Flipper Zero](https://flipperzero.one/): create habit
 | --- | --- |
 | ![HabitFlow main list: habits and activity strip](assets/main.png) | ![Habit detail: progress, streak, record, actions](assets/habit.png) |
 
+## Compatibility
+
+The `.fap` attached to each release is built for the official Flipper Zero firmware 1.5.1 (API 88.2). On other firmware versions or forks it may refuse to load; build it from source against your firmware instead.
+
 ## Build
 
 Requires a local [flipperzero-firmware](https://github.com/flipperdevices/flipperzero-firmware) tree.

@@ -1,0 +1,13 @@
+App(
+    appid="codex_quotas",
+    name="Codex Quotas",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="codex_quotas_app",
+    stack_size=2304,
+    fap_icon="quota.png",
+    fap_category="Tools",
+    fap_author="MrOlim7",
+    fap_weburl="https://github.com/MrOlim7/codex-quotas-flipper",
+    fap_version="1.3",
+    fap_description="Work and Codex usage over USB",
+)

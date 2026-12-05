@@ -47,10 +47,6 @@ typedef struct {
 // (privacy) address. Such a MAC carries no vendor and is not stable across sessions.
 bool wc_mac_is_random(const uint8_t mac[6]);
 
-// Vendor from the OUI (first 3 bytes). Only meaningful for a stable MAC; a randomized MAC
-// always returns WcVendorUnknown. Backed by a small table of well-known OUIs, not exhaustive.
-WcVendor wc_oui_vendor(const uint8_t mac[6]);
-
 // Human-readable vendor name from the OUI ("Apple", "Samsung", …), or "" when randomized or
 // not in the curated table. Never NULL.
 const char* wc_oui_vendor_name(const uint8_t mac[6]);

@@ -48,6 +48,10 @@ Use it on your own space and people who are fine with it. The probed network nam
 record are sensitive (they hint at where someone lives, works or travels), which is exactly
 why nothing leaves the SD card.
 
+## Compatibility
+
+The `.fap` attached to each release is built for the official Flipper Zero firmware 1.5.1 (API 88.2). On other firmware versions or forks it may refuse to load; build it from source against your firmware instead.
+
 ## Hardware
 
 - Flipper Zero + the **official ESP32-S2 Wi-Fi Dev Board** on the GPIO header (2.4 GHz only;

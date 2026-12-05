@@ -161,7 +161,7 @@ PicopassListenerCommand
 
     do {
         uint8_t block_num = bit_buffer_get_byte(buf, 1);
-        if(block_num > PICOPASS_MAX_APP_LIMIT) break;
+        if(block_num >= PICOPASS_MAX_APP_LIMIT) break;
 
         bool secured = (instance->data->card_data[PICOPASS_CONFIG_BLOCK_INDEX].data[7] &
                         PICOPASS_FUSE_CRYPT10) != PICOPASS_FUSE_CRYPT0;
@@ -453,9 +453,10 @@ PicopassListenerCommand
 
         const uint8_t* rx_data = bit_buffer_get_data(buf);
         uint8_t block_num = rx_data[1];
+        if(block_num >= PICOPASS_MAX_APP_LIMIT) break; // beyond card_data
         if(block_num == PICOPASS_CSN_BLOCK_INDEX) break; // CSN is always read only
-        if(!pers_mode && PICOPASS_LISTENER_HAS_MASK(config_block.data[3], 0x80))
-            break; // Chip is in RO mode, no updated possible (even ePurse)
+        if(!pers_mode && !PICOPASS_LISTENER_HAS_MASK(config_block.data[3], 0x80))
+            break; // RO bit at 0: chip is in RO mode, no update possible (even ePurse)
         if(!pers_mode && ((secured && block_num == PICOPASS_SECURE_AIA_BLOCK_INDEX) ||
                           (!secured && block_num == PICOPASS_NONSECURE_AIA_BLOCK_INDEX)))
             break; // AIA can only be set in personalisation mode
@@ -529,6 +530,8 @@ PicopassListenerCommand
             break;
         }
 
+        // An invalid block 6 would start the NR-MAC capture at the next CHECK
+        new_block.valid = true;
         instance->data->card_data[block_num] = new_block;
         if(secured && ((block_num == instance->key_block_num) ||
                        (block_num == PICOPASS_SECURE_EPURSE_BLOCK_INDEX))) {
@@ -651,6 +654,12 @@ static const PicopassListenerCmd picopass_listener_cmd_handlers[] = {
     {
         .start_byte_cmd = RFAL_PICOPASS_CMD_UPDATE,
         .cmd_len_bits = 8 * 14,
+        .handler = picopass_listener_update_handler,
+    },
+    {
+        // A non secured page ends the UPDATE with a CRC instead of the signature
+        .start_byte_cmd = RFAL_PICOPASS_CMD_UPDATE,
+        .cmd_len_bits = 8 * 12,
         .handler = picopass_listener_update_handler,
     },
     {

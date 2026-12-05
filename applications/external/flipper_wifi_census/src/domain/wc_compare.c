@@ -20,6 +20,8 @@ static bool same_device(
     // friend-phone case. It must not link two distinct stable-MAC devices that merely share a
     // common network (e.g. a cafe SSID), so require at least one side to be randomized.
     if((x->mac_random || y->mac_random) && x->type != WcDeviceAp && y->type != WcDeviceAp) {
+        // an empty slot names no network, and a slot past the array is not a stored name
+        // mull-ignore-next: cxx_lt_to_le
         for(uint8_t i = 0; i < x->ssid_count; i++) {
             if(wc_signature_has_ssid(y, x->ssids[i])) {
                 *reason = WcMatchBySsid;
@@ -37,6 +39,8 @@ const WcSignature* wc_compare_find(
     const WcSignature* sig,
     WcMatchReason* reason,
     char* shared_ssid) {
+    // only read when same_device matched, and it assigned the reason
+    // mull-ignore-next: cxx_init_const
     WcMatchReason r = WcMatchByMac;
     char shared[WC_SSID_MAX_LEN + 1];
     for(uint16_t i = 0; i < c->count; i++) {
@@ -72,6 +76,8 @@ void wc_compare(WcCompareResult* r, const WcCensus* a, const WcCensus* b) {
 
     for(uint16_t i = 0; i < a->count; i++) {
         const WcSignature* da = &a->devices[i];
+        // only read when same_device matched, and it assigned the reason
+        // mull-ignore-next: cxx_init_const
         WcMatchReason reason = WcMatchByMac;
         char shared[WC_SSID_MAX_LEN + 1];
         bool matched = false;

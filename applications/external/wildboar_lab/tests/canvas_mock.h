@@ -1,18 +1,25 @@
 #pragma once
 
+#include <assert.h>
+#include <string.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <stdbool.h>
 
 #define FuriWaitForever UINT32_MAX
 
 typedef struct {
-    int unused;
+    const char* expected;
+    bool found;
 } Canvas;
 enum {
     FontPrimary,
     FontSecondary,
+    AlignCenter,
     AlignRight,
-    AlignBottom
+    AlignBottom,
+    ColorWhite,
+    ColorBlack
 };
 
 #define COUNT_OF(items)         (sizeof(items) / sizeof((items)[0]))
@@ -24,10 +31,8 @@ static inline void canvas_set_font(Canvas* canvas, int font) {
 }
 
 static inline void canvas_draw_str(Canvas* canvas, int x, int y, const char* text) {
-    (void)canvas;
-    (void)x;
-    (void)y;
-    (void)text;
+    assert(x >= 0 && x < 128 && y >= 0 && y < 64 && text);
+    if(canvas && canvas->expected && !strcmp(canvas->expected, text)) canvas->found = true;
 }
 
 static inline void canvas_draw_str_aligned(
@@ -44,16 +49,38 @@ static inline void canvas_draw_str_aligned(
 
 static inline void canvas_draw_line(Canvas* canvas, int x, int y, int end_x, int end_y) {
     (void)canvas;
-    (void)x;
-    (void)y;
-    (void)end_x;
-    (void)end_y;
+    assert(x >= 0 && x < 128 && y >= 0 && y < 64);
+    assert(end_x >= 0 && end_x < 128 && end_y >= 0 && end_y < 64);
 }
 
 static inline void canvas_draw_frame(Canvas* canvas, int x, int y, int width, int height) {
-    canvas_draw_line(canvas, x, y, width, height);
+    canvas_draw_line(canvas, x, y, x + width - 1, y + height - 1);
 }
 
 static inline void canvas_draw_box(Canvas* canvas, int x, int y, int width, int height) {
-    canvas_draw_line(canvas, x, y, width, height);
+    canvas_draw_line(canvas, x, y, x + width - 1, y + height - 1);
+}
+
+static inline void canvas_draw_rbox(Canvas* c, int x, int y, int w, int h, int r) {
+    (void)r;
+    canvas_draw_box(c, x, y, w, h);
+}
+
+static inline void canvas_draw_rframe(Canvas* c, int x, int y, int w, int h, int r) {
+    (void)r;
+    canvas_draw_frame(c, x, y, w, h);
+}
+
+static inline void canvas_clear(Canvas* canvas) {
+    canvas->found = false;
+}
+
+static inline void canvas_set_color(Canvas* canvas, int color) {
+    (void)canvas;
+    (void)color;
+}
+
+static inline unsigned canvas_string_width(Canvas* canvas, const char* text) {
+    (void)canvas;
+    return 6 * strlen(text);
 }

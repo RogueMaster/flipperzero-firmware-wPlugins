@@ -50,8 +50,14 @@ int main(void) {
         assert(press(tab, true, InputKeyOk, InputTypeLong) == TabIgnore);
         assert(press(tab, false, InputKeyLeft, InputTypeShort) == TabPassToModule);
         assert(press(tab, false, InputKeyRight, InputTypeShort) == TabPassToModule);
-        assert(press(tab, false, InputKeyLeft, InputTypeLong) == TabPrevious);
-        assert(press(tab, false, InputKeyRight, InputTypeLong) == TabNext);
+        const bool tuning = tab == TabRf || tab == TabScan;
+        assert(
+            press(tab, false, InputKeyLeft, InputTypeLong) ==
+            (tuning ? TabPassToModule : TabPrevious));
+        assert(
+            press(tab, false, InputKeyRight, InputTypeLong) ==
+            (tuning ? TabPassToModule : TabNext));
+        assert(press(tab, false, InputKeyRight, InputTypeRepeat) == TabPassToModule);
         assert(press(tab, false, InputKeyBack, InputTypeShort) == TabFocusBar);
         assert(press(tab, true, InputKeyBack, InputTypeShort) == TabExit);
     }

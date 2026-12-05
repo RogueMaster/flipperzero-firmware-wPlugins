@@ -21,8 +21,9 @@
 #include "lora/lora_module.h"
 #include "scenes/loratalk_scene.h"
 #include "views/chat_view.h"
+#include "views/keyboard_view.h"
 
-#define LORATALK_VERSION "1.0"
+#define LORATALK_VERSION "1.1"
 
 typedef enum {
     LoRaTalkViewSubmenu,
@@ -32,6 +33,7 @@ typedef enum {
     LoRaTalkViewWidget,
     LoRaTalkViewDialog,
     LoRaTalkViewChat,
+    LoRaTalkViewKeyboard,
 } LoRaTalkView;
 
 /** What the shared number input scene is editing (its scene state) */
@@ -55,6 +57,7 @@ struct LoRaTalkApp {
     Widget* widget;
     DialogEx* dialog;
     ChatView* chat;
+    KeyboardView* keyboard;
 
     LoRaModule* lora;
     FuriMessageQueue* lora_events;

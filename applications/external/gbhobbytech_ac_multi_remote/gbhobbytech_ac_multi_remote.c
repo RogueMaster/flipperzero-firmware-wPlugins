@@ -641,11 +641,11 @@ static void draw_wizard_menu(Canvas* canvas, const AcMultiRemoteState* state) {
     canvas_set_font(canvas, FontSecondary);
     for(size_t row = 0; row < MENU_VISIBLE_ROWS && top + row < count; row++) {
         const size_t index = top + row;
-        const int32_t baseline = 32 + (int32_t)row * 11;
+        const int32_t baseline = 33 + (int32_t)row * 10;
         wizard_menu_label(state, index, label, sizeof(label));
 
         if(index == selected) {
-            canvas_draw_rbox(canvas, 2, baseline - 7, 120, 9, 1);
+            canvas_draw_rbox(canvas, 2, baseline - 9, 120, 11, 1);
             canvas_set_color(canvas, ColorWhite);
             canvas_draw_str(canvas, 5, baseline, label);
             canvas_set_color(canvas, ColorBlack);
@@ -698,13 +698,13 @@ static void draw_learning_screen(Canvas* canvas, const AcMultiRemoteState* state
     case PageEditUnit: {
         draw_header(canvas, "EDIT UNIT");
         if(state->selected_unit_index < state->profile_count) {
-            canvas_draw_str(canvas, 4, 34, state->profile_names[state->selected_unit_index]);
+            canvas_draw_str(canvas, 4, 33, state->profile_names[state->selected_unit_index]);
         }
         const char* const actions[] = {"RENAME", "DELETE"};
         for(size_t i = 0U; i < 2U; i++) {
-            const int32_t baseline = 43 + (int32_t)i * 11;
+            const int32_t baseline = 43 + (int32_t)i * 10;
             if(i == state->edit_menu_index) {
-                canvas_draw_rbox(canvas, 2, baseline - 7, 120, 9, 1);
+                canvas_draw_rbox(canvas, 2, baseline - 9, 120, 11, 1);
                 canvas_set_color(canvas, ColorWhite);
                 canvas_draw_str(canvas, 5, baseline, actions[i]);
                 canvas_set_color(canvas, ColorBlack);

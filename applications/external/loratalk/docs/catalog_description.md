@@ -24,6 +24,7 @@ NRST (pin 2) can stay unconnected. While the app runs, it uses the GPIO UART, so
 ## Usage
 
 - **Chat:** press OK to write a message (up to 240 characters). Hold OK to set the recipient (0 = everyone). Up/Down scrolls and Left/Right pages.
+- **Keyboard:** **Aa** is Shift (tap once for one capital letter, twice for caps lock) and **#1** switches to digits and symbols. Holding OK on a letter types it in the opposite case.
 - **Module Settings:** change values, then choose **Apply Changes**. Only the changed values are written.
 - **Module Info:** shows the firmware version, UID, current settings and estimated airtime.
 

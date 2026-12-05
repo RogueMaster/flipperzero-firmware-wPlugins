@@ -1,0 +1,13 @@
+App(
+    appid="ghostwatch",
+    name="GhostWatch",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="ghostwatch_app",
+    stack_size=4 * 1024,
+    fap_icon="ghostwatch_10px.png",
+    fap_category="GPIO/ESP32",
+    fap_author="anubisdarkwatch",
+    fap_weburl="https://github.com/anubisdarkwatch/GhostWatch",
+    fap_version="3.0",
+    fap_description="Tri-Band RF & GNSS Sentinel companion for ESP32-C6 Ghost Board",
+)

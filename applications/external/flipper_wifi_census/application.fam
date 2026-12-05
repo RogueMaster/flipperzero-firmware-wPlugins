@@ -43,6 +43,6 @@ App(
     fap_category="GPIO/ESP32",
     fap_author="Endika",
     fap_weburl="https://github.com/Endika/flipper-wifi-census",
-    fap_version="0.1.31",
+    fap_version="0.1.33",
     fap_description="Passive Wi-Fi device census over an ESP32 Marauder board - count the devices around you, then compare two places and see who was at both.",
 )

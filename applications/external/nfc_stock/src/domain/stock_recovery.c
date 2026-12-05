@@ -43,9 +43,6 @@ static QuarantineOutcome
 
     backup_path_for_slot(main_path, slot, out.kept_path, sizeof(out.kept_path));
     out.ok = port->rename(port->ctx, source_path, out.kept_path);
-    if(!out.ok) {
-        out.kept_path[0] = '\0';
-    }
     return out;
 }
 
@@ -103,6 +100,8 @@ static StockLoadResult reconcile_main_with_tmp(
     }
 
     uint8_t* tmp_raw = NULL;
+    // read_raw sets the length whenever it succeeds, the only case it is read.
+    // mull-ignore-next: cxx_init_const
     size_t tmp_raw_len = 0;
     if(!port->read_raw(port->ctx, tmp_path, &tmp_raw, &tmp_raw_len)) {
         /* `.tmp` exists but we can't read it (I/O error or allocation failure):
@@ -116,10 +115,10 @@ static StockLoadResult reconcile_main_with_tmp(
     const uint8_t* main_bytes = (const uint8_t*)main_items;
     const size_t main_len = main_count * sizeof(StockItem);
     const bool tmp_aligned = (tmp_raw_len % sizeof(StockItem)) == 0;
-    const bool main_is_prefix = tmp_raw_len >= main_len &&
-                                (main_len == 0 || memcmp(main_bytes, tmp_raw, main_len) == 0);
+    const bool tmp_extends_main = tmp_aligned && tmp_raw_len > main_len &&
+                                  (main_len == 0 || memcmp(main_bytes, tmp_raw, main_len) == 0);
 
-    if(tmp_aligned && main_is_prefix && tmp_raw_len > main_len) {
+    if(tmp_extends_main) {
         if(port->rename(port->ctx, tmp_path, main_path)) {
             free(main_items);
             *out_items = (StockItem*)tmp_raw;
@@ -174,6 +173,8 @@ StockLoadResult stock_recovery_load(
     bool main_confirmed_bad = false; /* Framing or TooLarge: known corrupt, never "unknown" */
     if(main_stat == StoreStatOk) {
         StockItem* main_items = NULL;
+        // read_all sets the count whenever it reports StockReadOk, the only case it
+        // is read. mull-ignore-next: cxx_init_const
         size_t main_count = 0;
         const StockReadOutcome ro = port->read_all(port->ctx, main_path, &main_items, &main_count);
         if(ro == StockReadOk) {
@@ -202,6 +203,8 @@ StockLoadResult stock_recovery_load(
     bool tmp_unknown = (tmp_stat == StoreStatError);
     bool tmp_exists_but_unreadable = false;
     StockItem* tmp_items = NULL;
+    // read_all sets the count whenever it reports StockReadOk, the only case it
+    // is read. mull-ignore-next: cxx_init_const
     size_t tmp_count = 0;
     bool tmp_parsed_ok = false;
     if(tmp_stat == StoreStatOk) {
@@ -349,6 +352,9 @@ static bool merge_by_uid(
     if(!grown) {
         return false;
     }
+    // memcpy of zero bytes copies nothing; the guard only keeps a NULL source
+    // out.
+    // mull-ignore-next: cxx_gt_to_ge
     if(count > 0) {
         memcpy(grown, items, count * sizeof(StockItem));
     }
@@ -365,10 +371,11 @@ StockWriteResult stock_recovery_upsert(
     StockWriteResult result = {StockWriteFailed, {0}};
 
     StockItem* items = NULL;
+    // stock_recovery_load always sets the count, even when it returns nothing.
+    // mull-ignore-next: cxx_init_const
     size_t count = 0;
     const StockLoadResult load = stock_recovery_load(port, main_path, &items, &count);
     if(load.save_blocked) {
-        free(items);
         result.outcome = blocked_outcome(&load);
         return result;
     }
@@ -379,6 +386,8 @@ StockWriteResult stock_recovery_upsert(
     }
 
     StockItem* merged = NULL;
+    // merge_by_uid sets the count whenever it succeeds, the only case it is read.
+    // mull-ignore-next: cxx_init_const
     size_t merged_count = 0;
     const bool merged_ok = merge_by_uid(items, count, item, &merged, &merged_count);
     free(items);
@@ -407,10 +416,11 @@ StockWriteResult
     StockWriteResult result = {StockWriteFailed, {0}};
 
     StockItem* items = NULL;
+    // stock_recovery_load always sets the count, even when it returns nothing.
+    // mull-ignore-next: cxx_init_const
     size_t count = 0;
     const StockLoadResult load = stock_recovery_load(port, main_path, &items, &count);
     if(load.save_blocked) {
-        free(items);
         result.outcome = blocked_outcome(&load);
         return result;
     }

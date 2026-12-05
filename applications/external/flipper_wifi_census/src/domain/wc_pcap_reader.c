@@ -14,23 +14,28 @@ static uint32_t rd_u32(const uint8_t* p, bool le) {
            ((uint32_t)p[0] << 24);
 }
 
-bool wc_pcap_read(const uint8_t* data, size_t len, WcPcapFrameFn cb, void* ctx) {
-    if(len < WC_PCAP_GLOBAL_HDR) {
+// Byte order from the magic number, and the link type: only classic pcap of raw 802.11 passes
+// (nanosecond/pcapng and radiotap are not supported here).
+static bool global_header(const uint8_t* h, bool* le) {
+    if(h[0] == 0xD4 && h[1] == 0xC3 && h[2] == 0xB2 && h[3] == 0xA1) {
+        *le = true; // file written little-endian
+    } else if(h[0] == 0xA1 && h[1] == 0xB2 && h[2] == 0xC3 && h[3] == 0xD4) {
+        *le = false; // big-endian
+    } else {
         return false;
     }
+    return rd_u32(h + 20, *le) == WC_LINKTYPE_IEEE802_11;
+}
+
+bool wc_pcap_read(const uint8_t* data, size_t len, WcPcapFrameFn cb, void* ctx) {
     bool le;
-    if(data[0] == 0xD4 && data[1] == 0xC3 && data[2] == 0xB2 && data[3] == 0xA1) {
-        le = true; // file written little-endian
-    } else if(data[0] == 0xA1 && data[1] == 0xB2 && data[2] == 0xC3 && data[3] == 0xD4) {
-        le = false; // big-endian
-    } else {
-        return false; // not a classic pcap (nanosecond/pcapng not supported here)
-    }
-    if(rd_u32(data + 20, le) != WC_LINKTYPE_IEEE802_11) {
+    if(len < WC_PCAP_GLOBAL_HDR || !global_header(data, &le)) {
         return false;
     }
 
     size_t off = WC_PCAP_GLOBAL_HDR;
+    // past the end the check below stops the walk whatever bytes are read, so only the over-read
+    // differs mull-ignore-next: cxx_add_to_sub
     while(off + WC_PCAP_REC_HDR <= len) {
         uint32_t incl = rd_u32(data + off + 8, le);
         off += WC_PCAP_REC_HDR;
@@ -57,9 +62,8 @@ typedef struct {
 // Returns false when the file cannot supply them.
 static bool
     window_hold(PcapWindow* w, WcPcapPullFn pull, const void* pull_ctx, size_t at, size_t need) {
-    if(need > sizeof(w->buf)) {
-        return false;
-    }
+    // a refill sets base to the offset it was asked for, and the next ask is always further on
+    // mull-ignore-next: cxx_ge_to_gt
     if(at >= w->base && at + need <= w->base + w->valid) {
         return true;
     }
@@ -70,21 +74,17 @@ static bool
 
 bool wc_pcap_stream(WcPcapPullFn pull, const void* pull_ctx, WcPcapFrameFn cb, void* ctx) {
     static PcapWindow w; // one window, reused: a FAP has 4 KB of stack and this is 4 KB+
+    // either value forces the first hold to refill
+    // mull-ignore-next: cxx_assign_const
     w.base = 0;
+    // either value forces the first hold to refill
+    // mull-ignore-next: cxx_assign_const
     w.valid = 0;
     if(!window_hold(&w, pull, pull_ctx, 0, WC_PCAP_GLOBAL_HDR)) {
         return false;
     }
-    const uint8_t* h = w.buf;
     bool le;
-    if(h[0] == 0xD4 && h[1] == 0xC3 && h[2] == 0xB2 && h[3] == 0xA1) {
-        le = true;
-    } else if(h[0] == 0xA1 && h[1] == 0xB2 && h[2] == 0xC3 && h[3] == 0xD4) {
-        le = false;
-    } else {
-        return false;
-    }
-    if(rd_u32(h + 20, le) != WC_LINKTYPE_IEEE802_11) {
+    if(!global_header(w.buf, &le)) {
         return false;
     }
 

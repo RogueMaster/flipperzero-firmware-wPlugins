@@ -1,0 +1,14 @@
+App(
+    appid="pot_tester",
+    name="Pot Tester",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="pot_tester_app",
+    stack_size=2 * 1024,
+    fap_icon="gbhobbytech_pot_tester.png",
+    fap_icon_assets_symbol="gbhobbytech_pot_tester",
+    fap_category="GPIO",
+    fap_author="Enlighten Tech",
+    fap_weburl="https://github.com/gbhobbytech/flipper-pot-tester",
+    fap_version=(1, 0),
+    fap_description="Test passive potentiometers and analyse their electrical response.",
+)

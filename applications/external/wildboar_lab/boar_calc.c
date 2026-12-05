@@ -1,13 +1,14 @@
 #include "boar_calc.h"
 
+// These IDs match the formula indexes stored by releases before 1.0.
 const BoarCalcFormula boar_calc_formulas[] = {
-    {"Ohm: voltage", {"I (A)", "R (ohm)"}, "V", BoarCalcProduct},
-    {"Ohm: current", {"V (V)", "R (ohm)"}, "A", BoarCalcRatio},
-    {"Ohm: resistance", {"V (V)", "I (A)"}, "ohm", BoarCalcRatio},
-    {"DC power", {"V (V)", "I (A)"}, "W", BoarCalcProduct},
-    {"Wavelength", {"f (MHz)", NULL}, "m", BoarCalcWave},
-    {"Frequency", {"Wave (m)", NULL}, "MHz", BoarCalcWave},
-    {"MHz to kHz", {"f (MHz)", NULL}, "kHz", BoarCalcMHzToKHz},
+    {"Ohm: voltage", {"I (A)", "R (ohm)"}, "V", BoarCalcProduct, 0},
+    {"Ohm: current", {"V (V)", "R (ohm)"}, "A", BoarCalcRatio, 1},
+    {"Ohm: resistance", {"V (V)", "I (A)"}, "ohm", BoarCalcRatio, 2},
+    {"DC power", {"V (V)", "I (A)"}, "W", BoarCalcProduct, 3},
+    {"Wavelength", {"f (MHz)", NULL}, "m", BoarCalcWave, 4},
+    {"Frequency", {"Wave (m)", NULL}, "MHz", BoarCalcWave, 5},
+    {"MHz to kHz", {"f (MHz)", NULL}, "kHz", BoarCalcMHzToKHz, 6},
 };
 
 const size_t boar_calc_count = sizeof(boar_calc_formulas) / sizeof(boar_calc_formulas[0]);

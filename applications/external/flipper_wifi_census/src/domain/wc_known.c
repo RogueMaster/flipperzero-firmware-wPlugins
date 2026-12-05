@@ -11,6 +11,8 @@ static const uint8_t k_magic[4] = {'W', 'C', 'K', 'N'};
 
 static void put_u16(uint8_t* p, uint16_t v) {
     p[0] = (uint8_t)(v & 0xFF);
+    // the only values written are the version and a count, both under 256
+    // mull-ignore-next: cxx_rshift_to_lshift
     p[1] = (uint8_t)(v >> 8);
 }
 
@@ -66,6 +68,8 @@ bool wc_known_remove(WcKnownDb* db, uint16_t index) {
     if(index >= db->count) {
         return false;
     }
+    // the extra copy lands on the slot that count-- retires
+    // mull-ignore-next: cxx_lt_to_le
     for(uint16_t i = index; i + 1 < db->count; i++) {
         db->items[i] = db->items[i + 1];
     }

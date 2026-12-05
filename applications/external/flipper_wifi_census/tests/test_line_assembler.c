@@ -12,6 +12,7 @@ typedef struct {
 
 static void collect(void* ctx, const char* line, size_t len) {
     Collector* c = ctx;
+    assert(line[len] == '\0' && strlen(line) == len);
     if(c->count < MAX_LINES) {
         memcpy(c->lines[c->count], line, len);
         c->lines[c->count][len] = '\0';
@@ -67,11 +68,31 @@ static void test_overlong_line_dropped_then_resyncs(void) {
     assert(strcmp(c.lines[0], "good") == 0);
 }
 
+static void test_longest_line_that_fits_is_kept_and_one_more_is_dropped(void) {
+    char fit[WC_LINE_MAX + 1];
+    memset(fit, 'B', sizeof(fit));
+    fit[WC_LINE_MAX - 1] = '\n';
+    fit[WC_LINE_MAX] = '\0';
+    WcLineAsm a;
+    wc_lineasm_init(&a);
+    Collector c = {0};
+    feed_str(&a, fit, &c);
+    assert(c.count == 1 && strlen(c.lines[0]) == WC_LINE_MAX - 1);
+
+    char over[WC_LINE_MAX + 2];
+    memset(over, 'C', sizeof(over));
+    over[WC_LINE_MAX] = '\n';
+    over[WC_LINE_MAX + 1] = '\0';
+    feed_str(&a, over, &c);
+    assert(c.count == 1);
+}
+
 int main(void) {
     test_splits_on_newline_and_strips_cr();
     test_reassembles_across_chunks();
     test_skips_empty_lines();
     test_overlong_line_dropped_then_resyncs();
+    test_longest_line_that_fits_is_kept_and_one_more_is_dropped();
     printf("test_line_assembler: OK\n");
     return 0;
 }

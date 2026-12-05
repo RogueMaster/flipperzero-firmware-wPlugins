@@ -26,6 +26,10 @@ Inventory app using NFC tags.
   - `Rename current`: rename the current database.
 - `Settings > Export CSV`: export the active database.
 
+## Compatibility
+
+The `.fap` attached to each release is built for the official Flipper Zero firmware 1.5.1 (API 88.2). On other firmware versions or forks it may refuse to load; build it from source against your firmware instead.
+
 ## Quick Build
 
 Requirements: `gcc`, `make`, and a local Flipper firmware checkout.
