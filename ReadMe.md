@@ -75,6 +75,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [Habit Flow v0.1.5 (By Endika)](https://github.com/Endika/flipper-habit-flow)
 - Updated: [Avocado Zero v0.1.3 (By Endika)](https://github.com/Endika/flipper-avocado-zero)
 - Updated: [5Ghost Wifi Lab v2.9 (By pingequalab)](https://github.com/pingequalab/5ghost-wifi-lab)
+- Added: [Signal School v1.0 (By Baris Mert)](https://github.com/barismert98/signal-school)
 
 <a name="release"></a>
 
@@ -1018,6 +1019,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [SI4713 Tuner v0.1 (By rullinoiz)](https://github.com/rullinoiz/flipper-si4713) `Req: SI4713` | `GPIO` |
 | [Sig Diary WIP v0.1 (By C0d3-5t3w)](https://github.com/C0d3-5t3w/flipper-sigdiary) - RF/NFC/IR signal logger | `Tools` |
 | [Signal Generator v1.2 (By nminaylov)-OFW](https://github.com/flipperdevices/flipperzero-firmware/pull/1793) | `GPIO` |
+| [Signal School v1.0 (By Baris Mert)](https://github.com/barismert98/signal-school) | `Sub-GHz` |
 | [SigRoam Wardriving v0.9.1 (By pingequalab)](https://github.com/pingequalab/sigroam-wardriving) `Req: ESP32` | `GPIO` |
 | [SIM800 v1.0 (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/62ed7711ef072a9d0929225b74c68838fbb779e2) `Req: SIM800 GSM module` | `GPIO` |
 | [Simultanious UHF RFID Reader v1.1.2 (By RileyHaffner)](https://github.com/haffnerriley/Simultaneous-UHF-RFID-FlipperZero) `Req: M6e Nano UHF RFID Reader & Raspberry Pi Zero` | `GPIO` |

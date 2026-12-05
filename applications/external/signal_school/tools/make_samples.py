@@ -72,7 +72,9 @@ def decode_princeton(pulses):
     for pulse in pulses:
         duration = abs(pulse)
         if not started:
-            started = pulse < 0 and near(duration, PRINCETON_TE * 36, PRINCETON_DELTA * 36)
+            started = pulse < 0 and near(
+                duration, PRINCETON_TE * 36, PRINCETON_DELTA * 36
+            )
             bits = []
         elif pulse > 0:
             high = duration
@@ -103,11 +105,15 @@ def decode_keeloq(pulses):
         if pulse > 0:
             high = duration
             if not in_data:
-                preamble = preamble + 1 if near(duration, KEELOQ_SHORT, KEELOQ_DELTA) else 0
+                preamble = (
+                    preamble + 1 if near(duration, KEELOQ_SHORT, KEELOQ_DELTA) else 0
+                )
         elif not in_data:
             if near(duration, KEELOQ_SHORT, KEELOQ_DELTA):
                 continue
-            in_data = preamble > 2 and near(duration, KEELOQ_SHORT * 10, KEELOQ_DELTA * 10)
+            in_data = preamble > 2 and near(
+                duration, KEELOQ_SHORT * 10, KEELOQ_DELTA * 10
+            )
             preamble, bits = 0, []
         elif duration >= KEELOQ_SHORT * 2 + KEELOQ_DELTA:
             if KEELOQ_BITS <= len(bits) <= KEELOQ_BITS + 2:
@@ -133,8 +139,20 @@ GATE_PRESS_2 = keeloq_key(button=0x2, serial=0x0123456, hop=0x9E8F7061)
 SAMPLES = [
     ("light_button_a", "Light remote: A", 0xA5C3F1, princeton_pulses, decode_princeton),
     ("light_button_b", "Light remote: B", 0xA5C3F2, princeton_pulses, decode_princeton),
-    ("gate_press_1", "Gate remote: press 1", GATE_PRESS_1, keeloq_pulses, decode_keeloq),
-    ("gate_press_2", "Gate remote: press 2", GATE_PRESS_2, keeloq_pulses, decode_keeloq),
+    (
+        "gate_press_1",
+        "Gate remote: press 1",
+        GATE_PRESS_1,
+        keeloq_pulses,
+        decode_keeloq,
+    ),
+    (
+        "gate_press_2",
+        "Gate remote: press 2",
+        GATE_PRESS_2,
+        keeloq_pulses,
+        decode_keeloq,
+    ),
 ]
 
 
@@ -152,7 +170,9 @@ def render_c():
         pulses = encode(key)
         lines.append(f"static const int32_t {name}[] = {{")
         for i in range(0, len(pulses), PULSES_PER_LINE):
-            lines.append("    " + ", ".join(map(str, pulses[i : i + PULSES_PER_LINE])) + ",")
+            lines.append(
+                "    " + ", ".join(map(str, pulses[i : i + PULSES_PER_LINE])) + ","
+            )
         lines += ["};", ""]
     lines.append("static const SsSample samples[] = {")
     for name, title, *_ in SAMPLES:
@@ -179,10 +199,14 @@ def check():
         decoded = decode(encode(key))
         ok = decoded == key
         failures += not ok
-        print(f"{'ok  ' if ok else 'FAIL'} {name}: sent {key:X}, decoded {decoded or 0:X}")
+        print(
+            f"{'ok  ' if ok else 'FAIL'} {name}: sent {key:X}, decoded {decoded or 0:X}"
+        )
     if not OUTPUT.exists() or OUTPUT.read_text(encoding="utf-8") != render_c():
         failures += 1
-        print(f"FAIL {OUTPUT.name} is missing or out of date, run tools/make_samples.py")
+        print(
+            f"FAIL {OUTPUT.name} is missing or out of date, run tools/make_samples.py"
+        )
     return failures
 
 
