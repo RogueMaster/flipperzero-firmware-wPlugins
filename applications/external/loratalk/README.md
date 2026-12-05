@@ -12,6 +12,26 @@ LoRa Talk turns a Flipper Zero and a RYLR998 (or another RYLRxx8 module with the
 
 Built for the official firmware (tested against SDK 1.5.1). The default band is US 902–928 MHz.
 
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center"><img src="screenshots/ss0.png" width="360" alt="Startup screen with the LoRaTalk logo"><br>Startup</td>
+    <td align="center"><img src="screenshots/ss1.png" width="360" alt="Main menu"><br>Main menu</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="screenshots/ss2.png" width="360" alt="Chat screen with a sent and a received message"><br>Chat</td>
+    <td align="center"><img src="screenshots/ss6.png" width="360" alt="Message keyboard with Shift, symbols, Space, Del and Send keys"><br>Writing a message</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="screenshots/ss3.png" width="360" alt="Module Settings list"><br>Module Settings</td>
+    <td align="center"><img src="screenshots/ss4.png" width="360" alt="Module Info showing firmware version, UID and settings"><br>Module Info</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="screenshots/ss5.png" width="360" alt="About screen with version and wiring"><br>About &amp; wiring</td>
+    <td align="center"><img src="screenshots/ss7.png" width="360" alt="Module not found screen showing which Flipper pins to wire the module to, with a Retry button"><br>Connection error</td>
+  </tr>
+</table>
 
 ## Wiring
 
