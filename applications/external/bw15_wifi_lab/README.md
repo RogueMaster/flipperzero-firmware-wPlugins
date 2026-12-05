@@ -107,7 +107,7 @@ The **[5Ghost WiFi Devboard →](https://www.pingequa.com/products/flipper-zero-
 
 | Capability | **5Ghost** (RTL8720DN) | ESP32 Marauder | Bruce | GhostESP |
 |---|:---:|:---:|:---:|:---:|
-| Latest version *(2026-12-04)* | 2.9.0 | v1.18.0 | 1.16.1 | v2.2.1 |
+| Latest version *(2026-12-05)* | 2.9.0 | v1.18.0 | 1.16.1 | v2.2.1 |
 | Radio | RTL8720DN **dual-band** | ESP32 ¹ | ESP32 ¹ | ESP32 ¹ |
 | **5 GHz** scan | ✅ native | C5 hardware only ¹ | C5, experimental ¹ | C5 hardware only ¹ |
 | 2.4 GHz toolkit | ✅ | ✅ mature | ✅ | ✅ |
@@ -150,13 +150,13 @@ Tools that overpromise waste your time. The straight talk:
 Not on its own — the Flipper Zero has no Wi-Fi radio, and the common ESP32 add-on boards (ESP32 / S2 / S3 / C3 / C6) are 2.4 GHz only. 5Ghost adds real 5 GHz by using a dual-band Realtek RTL8720DN (BW16) board instead.
 
 **What's new in 2.9.0?**
-Flipper app **2.9.0** ships dual-SDK builds (**API 88.2** for Official 1.5.1 / Unleashed / RogueMaster, and **API 87.1** for Momentum mntm-012 / Official 1.4.3) and targets latest board firmware **2.8.0** (`>2.8.0 upd` hint on boards running **2.7.4** or older). It adds SD OUI vendor lookup (`oui.txt`) across scan rows, station lists, and AP detail cards; **RGB LED** settings (**Settings → RGB LED**); Handshake / PMKID picker cursor restore (#8); Scan AP list wrapping (#9); slower two-end SSID marquee (#10); signal-sorted PMKID picker (#16); `creds/` and `ble/` subfolders; Lab Profile session grouping (`<scan_session_id>/`); and About board status / UID badge.
+Lockstep release: Flipper app **2.9.0** (dual-SDK builds: **API 88.2** for Official 1.5.1 / Unleashed / RogueMaster, and **API 87.1** for Momentum mntm-012 / Official 1.4.3) and BW16 board firmware **2.9.0** (`>2.9.0 upd` hint on official boards running **2.8.0** or older). Upgrades **Settings → RGB LED** to **RGB Pro** optical telemetry (7 themes including `Tactical` low-glare limiter and `Stealth` blackout, `Action FX`, 3-slot `Custom Colors` with 16 presets + `#RRGGBB` hex input, `Live Showcase`, and full-scene Flipper LED sync), plus SD OUI vendor lookup (`oui.txt`) across scan rows, station lists, and AP detail cards; Handshake / PMKID picker cursor restore (#8); Scan AP list wrapping (#9); slower two-end SSID marquee (#10); signal-sorted PMKID picker (#16); `creds/` and `ble/` subfolders; Lab Profile session grouping (`<scan_session_id>/`); and About board status / UID badge.
 
 **What's new in 2.8.0?**
 Both the Flipper app and board firmware advance to **2.8.0**. Adds **Settings → RGB LED** (themes, brightness, reactive feedback, and Flipper LED sync), multi-round Wi-Fi scan merge and region settings, hardware auth / UID display in **About**, and hardened Flipper memory/teardown stability. Reflash the board at [flash.pingequa.com](https://flash.pingequa.com/devices/bw16-5ghost) to unlock all 2.8.0 board features.
 
-**Board firmware 2.8.0 (current)**
-**2.8.0** is the current board firmware on [flash.pingequa.com](https://flash.pingequa.com/devices/bw16-5ghost). It unlocks **Settings → RGB LED** and full Lab Profile features, and includes BLE advertisement replay (supported on **2.7.4+**; board firmware **2.7.3** shows **Firmware too old** on replay). The Flipper app does not reflash the board.
+**Board firmware 2.9.0 (current)**
+**2.9.0** is the current board firmware on [flash.pingequa.com](https://flash.pingequa.com/devices/bw16-5ghost). It unlocks the **RGB Pro** optical telemetry engine (`P` capability, 22 semantic radio states, HSV crossfades, and reactive overlays) on top of **2.8.0** base RGB LED (`R`) and full Lab Profile features, and includes BLE advertisement replay (supported on **2.7.4+**; board firmware **2.7.3** shows **Firmware too old** on replay). Boards on **2.8.0** remain compatible and gracefully downgrade RGB Pro controls. The Flipper app does not reflash the board.
 
 **What's new in 2.7.8?**
 Install the Flipper app **2.7.8** from [GitHub Releases](../../releases). **Scan Wi-Fi** opens a menu and does not scan. **Scan now** runs the passive sweep. After that scan, **AP list N** reopens the list. Channel Map, Guided Audit, Handshake, and PMKID are on this menu. That app works on board firmware 2.7.3. Replaying a saved BLE advertisement needs board firmware **2.7.4**.
@@ -240,7 +240,7 @@ It's a companion app **for Flipper Zero**, designed for the PINGEQUA 5Ghost dual
 2. Copy it to your Flipper SD card under `/ext/apps/GPIO/`.
 3. Dock your PINGEQUA 5Ghost board and open **Apps → GPIO → 5Ghost WiFi Lab**.
 
-The board ships **preloaded**. Latest board firmware is **2.8.0**. Guided Audit still runs on **2.7.3**; app **2.9.0** shows the update hint (`>2.8.0 upd` in **About**) on an official board running **2.7.4** or older. Replaying a saved BLE advertisement needs board firmware **2.7.4** or later, and **Settings → RGB LED** needs **2.8.0**. Update at [flash.pingequa.com](https://flash.pingequa.com/devices/bw16-5ghost) (picker **2.8.0**).
+The board ships **preloaded**. Latest board firmware is **2.9.0**. Guided Audit still runs on **2.7.3**; app **2.9.0** shows the update hint (`>2.9.0 upd` in **About**) on an official board running **2.8.0** or older. Replaying a saved BLE advertisement needs board firmware **2.7.4** or later, base **Settings → RGB LED** needs **2.8.0**, and **RGB Pro** optical telemetry needs **2.9.0**. Update at [flash.pingequa.com](https://flash.pingequa.com/devices/bw16-5ghost) (picker **2.9.0**).
 
 ---
 
@@ -250,7 +250,7 @@ The board ships **preloaded**. Latest board firmware is **2.8.0**. Guided Audit 
 
 Only test networks you **own** or have **written permission** to test.
 
-1. **Apps → GPIO → 5Ghost WiFi Lab → Scan Wi-Fi → Guided Audit**. Needs app **2.9.0** (or 2.7.8+) from [GitHub Releases](../../releases); firmware **2.7.3** or later is enough (board firmware **2.8.0** enables RGB LED controls and full Lab Profile capabilities).
+1. **Apps → GPIO → 5Ghost WiFi Lab → Scan Wi-Fi → Guided Audit**. Needs app **2.9.0** (or 2.7.8+) from [GitHub Releases](../../releases); firmware **2.7.3** or later is enough (board firmware **2.9.0** enables RGB Pro optical telemetry and full Lab Profile capabilities).
 2. Wait for the scan if the list is empty. The list is titled **Pick AP (audit)** and includes **both bands**. DFS rows are selectable. **Rescan** repeats the sweep.
 
    ![Pick AP (audit)](assets/screenshots/audit-pick.png)
@@ -414,7 +414,7 @@ iOS usually auto-opens the portal. Android may need an HTTP page if Private DNS 
 
 ### Missing menu items
 
-If **Guided Audit** is missing under **Scan Wi-Fi**, the Flipper is still on app 2.7.3 or older — install the **2.9.0** `.fap` from [Releases](../../releases). If **Handshake** / **PMKID** / **Guided Audit** are all missing there, reflash the board from [flash.pingequa.com](https://flash.pingequa.com/devices/bw16-5ghost). If **iBeacon Spoof** / **BadBLE HID** / **BLE** / **Create AP** / **RGB LED** are missing, the board firmware is too old (or unauthenticated `Unofficial`) — check **About** page 4 (`>2.8.0 upd`) and update via the flasher (picker **2.8.0**).
+If **Guided Audit** is missing under **Scan Wi-Fi**, the Flipper is still on app 2.7.3 or older — install the **2.9.0** `.fap` from [Releases](../../releases). If **Handshake** / **PMKID** / **Guided Audit** are all missing there, reflash the board from [flash.pingequa.com](https://flash.pingequa.com/devices/bw16-5ghost). If **iBeacon Spoof** / **BadBLE HID** / **BLE** / **Create AP** / **RGB LED** are missing, the board firmware is too old (or unauthenticated `Unofficial`) — check **About** page 4 (`>2.9.0 upd`) and update via the flasher (picker **2.9.0**).
 
 ---
 
