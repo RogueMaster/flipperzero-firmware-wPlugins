@@ -43,7 +43,7 @@
 // fap_version in application.fam. GHOST_LATEST_FW is the newest BW16 firmware the FAP
 // knows about; an official module reporting an older fw triggers the update hint.
 #define GHOST_APP_VERSION "2.9.0"
-#define GHOST_LATEST_FW   "2.8.0" // newest BW16 firmware (2.8.0)
+#define GHOST_LATEST_FW   "2.9.0" // newest BW16 firmware (2.9.0)
 #define GHOST_BRAND_URL   "github.com/pingequalab/5ghost-wifi-lab"
 
 #define WEP_ENABLED      0x0001
@@ -103,7 +103,10 @@ typedef enum {
     scanRoundsScene,       // P2-03: 1 round (default) or 3. Session only.
     deauthConfirmScene,    // P4-01: TX Review before deauth launch from wifiInfoScene
     settingsMenuScene,     // Settings hub: Region / RGB LED / Scan Rounds
-    rgbSettingsScene,      // RGB LED config (VariableItemList on configAPView)
+    rgbSettingsScene,      // RGB LED Pro config (VariableItemList on configAPView)
+    rgbColorsScene,        // RGB Pro 3-slot custom colors (VariableItemList on configAPView)
+    rgbColorHexScene,      // RGB Pro 3-byte #RRGGBB editor (reuses app->byteInput on aPmacAddresView)
+    rgbShowcaseScene,      // RGB Pro Live Showcase studio (Submenu on beaconListView)
 
     Ghost5SceneCount
 } Ghost5Scene;
@@ -335,6 +338,12 @@ char ev_last[96]; // 5Ghost: latest captured credential, handed worker -> main t
 #define GHOST_EVT_DEAUTH_CANCEL 0x21Fu  // P4-01: TX Review Cancel button pressed
 #define GHOST_EVT_ERR_POPUP 0x220u      // UART worker ERR:* -> defer popupScene to main thread
 #define GHOST_EVT_ANIM_TICK 0x221u      // beacon animation timer -> defer widget update to main thread
+#define GHOST_EVT_RGB_OPEN_COLORS 0x222u   // RGB2-04: enter rgbColorsScene from dispatcher ctx
+#define GHOST_EVT_RGB_OPEN_SHOWCASE 0x223u // RGB2-04: enter rgbShowcaseScene from dispatcher ctx
+#define GHOST_EVT_RGB_OPEN_HEX 0x224u      // RGB2-04: enter rgbColorHexScene from dispatcher ctx
+#define GHOST_EVT_RGB_HEX_SAVE 0x225u      // RGB2-04: ByteInput 3-byte #RRGGBB committed
+#define GHOST_EVT_RGB_RESET_COLORS 0x226u  // RGB2-04: reset 3 color slots to defaults & rebuild list
+#define GHOST_EVT_IBEACON_DONE 0x227u      // RGB2-05: BLEBEACON:OK timed broadcast finished
 #define GHOST_SSID_TICK_MS 160 // UI cadence, not a radio timing. Tune on device.
 #define GHOST_SSID_SCROLL_STEP 1 // 1px/160ms (~6px/s); was 2px/100ms (~20px/s)
 #define GHOST_SSID_SCROLL_GAP 24 // px-times held at the start and at the end before moving
@@ -469,8 +478,13 @@ typedef struct Ghost5App {
     bool region_saved; // region.txt held LAB, US, EU, or JP. Unset means do not send.
     bool region_sent; // this connection already received the saved REGION command.
     G5RgbUserConfig rgb_cfg; // Saved or default RGB LED configuration (rgb.txt).
-    bool rgb_dirty; // Pending unsaved change from rgbSettingsScene; flushed on exit.
+    bool rgb_dirty; // Pending unsaved change from RGB settings/colors; flushed on exit.
     bool rgb_sent; // This connection already received the silent startup RGB sync.
+    uint8_t rgb_edit_slot; // Active G5RgbColorSlot (0..2) edited by rgbColorHexScene.
+    uint8_t rgb_hex_store[3]; // 3-byte R,G,B buffer for reused app->byteInput.
+    uint8_t rgb_show_id; // Last selected Live Showcase stage (0..9) in rgbShowcaseScene.
+    bool rgb_show_active; // Non-zero RGBSHOW sent; cleared via RGBSHOW 0 on scene exit.
+    char rgb_slot_labels[G5_RGB_SLOT_COUNT][G5_RGB_LABEL_BUF_MIN]; // Stable slot value labels.
     volatile bool phtml_ok; // task10: firmware ACKed a custom-portal upload (PHTMLOK)
     bool custom_portal_ready; // true only after this app session uploads every chunk with ACK
     bool custom_portal_load_failed; // distinguishes an upload/read failure from never selected
@@ -508,7 +522,8 @@ typedef struct Ghost5App {
     // atomic write avoids holding a File* across UART worker-thread callbacks.
     uint8_t* hs_buf;     // PCAP bytes accumulating during capture; NULL when idle
     size_t hs_buf_len;   // bytes used in hs_buf
-    int hs_eapol_count;  // complete HSFRAME lines retained in the PCAP buffer
+    volatile int hs_eapol_count; // complete HSFRAME lines retained in the PCAP buffer (UART writes)
+    int hs_led_eapol_seen; // last EAPOL count already pulsed on Flipper LED
     int hs_reported_count; // HSDONE count; must match the received wire count
     bool hs_buffer_complete; // false if a decoded frame could not fit in the PCAP buffer
     G5CaptureQuality hs_quality; // same-target/STA/replay/nonce/MIC quality gate
@@ -527,7 +542,8 @@ typedef struct Ghost5App {
     char pmkid_ssid[36];    // target SSID shown on the capture screen
     char pmkid_bssid[18];   // target BSSID "AA:BB:CC:DD:EE:FF"
     int pmkid_channel;      // target channel
-    bool pmkid_done;        // terminal state reached (ok/fail/err)
+    bool pmkid_done;           // terminal state reached (ok/fail/err)
+    volatile uint8_t pmkid_stage; // PMKID:st= progress stage (0=sync,1=auth,2=assoc,3=waitm1)
     G5PmkidReport pmkid_report; // accumulated parse of the PMKID: lines (UART worker writes)
     G5PmkidState pmkid_state;   // final classified state (after g5_pmkid_classify_ok)
     char pmkid_path[128];   // session-dir .22000 path after a Valid flush
@@ -1056,7 +1072,7 @@ static void ghost_rgb_load(Ghost5App* app) {
     Storage* storage = furi_record_open(RECORD_STORAGE);
     File* file = storage_file_alloc(storage);
     if(storage_file_open(file, G5_RGB_CONFIG_PATH, FSAM_READ, FSOM_OPEN_EXISTING)) {
-        char buf[128];
+        char buf[256];
         size_t n = storage_file_read(file, buf, sizeof(buf) - 1);
         if(n >= sizeof(buf)) n = sizeof(buf) - 1;
         buf[n] = '\0';
@@ -1096,21 +1112,127 @@ static void ghost_rgb_send_preview(Ghost5App* app) {
     G5IdentInfo ident;
     fw_ident_snapshot(app, &ident);
     if(ident.status != G5_FW_OFFICIAL || !g5_rgb_fw_has_cap(ident.fw_caps)) return;
+    const bool pro_cap = g5_rgb_fw_has_pro_cap(ident.fw_caps);
     char cmd[G5_RGB_CMD_BUF_MIN];
-    if(!g5_rgb_format_cmd(&app->rgb_cfg, cmd, sizeof(cmd))) return;
+    if(!g5_rgb_format_cmd_compat(&app->rgb_cfg, pro_cap, cmd, sizeof(cmd))) return;
+    uart_helper_send(app->uart_helper, cmd, strlen(cmd));
+    if(app->rgb_cfg.theme == G5_RGB_THEME_STEALTH) {
+        app->rgb_show_active = false;
+    }
+}
+
+static void ghost_rgb_send_fx_preview(Ghost5App* app) {
+    if(!app->uart_helper || app->uart_port_busy) return;
+    G5IdentInfo ident;
+    fw_ident_snapshot(app, &ident);
+    if(ident.status != G5_FW_OFFICIAL || !g5_rgb_fw_has_pro_cap(ident.fw_caps)) return;
+    char cmd[G5_RGB_CMD_BUF_MIN];
+    if(!g5_rgb_format_fx_cmd(app->rgb_cfg.action_fx, cmd, sizeof(cmd))) return;
     uart_helper_send(app->uart_helper, cmd, strlen(cmd));
 }
 
+static void ghost_rgb_send_show(Ghost5App* app, uint8_t show_id) {
+    if(show_id == G5_RGB_SHOW_OFF) {
+        app->rgb_show_active = false;
+    }
+    if(!app->uart_helper || app->uart_port_busy) return;
+    G5IdentInfo ident;
+    fw_ident_snapshot(app, &ident);
+    if(ident.status != G5_FW_OFFICIAL || !g5_rgb_fw_has_pro_cap(ident.fw_caps)) return;
+    char cmd[G5_RGB_CMD_BUF_MIN];
+    if(!g5_rgb_format_show_cmd(show_id, cmd, sizeof(cmd))) return;
+    uart_helper_send(app->uart_helper, cmd, strlen(cmd));
+    app->rgb_show_active = (show_id != G5_RGB_SHOW_OFF);
+}
+
+static void ghost_rgb_stop_show_if_active(Ghost5App* app) {
+    if(!app->rgb_show_active) return;
+    ghost_rgb_send_show(app, G5_RGB_SHOW_OFF);
+}
+
+static void ghost_rgb_send_slot_preview(Ghost5App* app, uint8_t slot) {
+    if(slot >= G5_RGB_SLOT_COUNT) return;
+    if(!app->uart_helper || app->uart_port_busy) return;
+    G5IdentInfo ident;
+    fw_ident_snapshot(app, &ident);
+    if(ident.status != G5_FW_OFFICIAL || !g5_rgb_fw_has_pro_cap(ident.fw_caps)) return;
+    char cmd[G5_RGB_CMD_BUF_MIN];
+    if(!g5_rgb_format_slot_cmd(&app->rgb_cfg, slot, cmd, sizeof(cmd))) return;
+    uart_helper_send(app->uart_helper, cmd, strlen(cmd));
+    if(app->rgb_cfg.theme == G5_RGB_THEME_STEALTH) return;
+    if(slot == G5_RGB_SLOT_SCAN) {
+        if(g5_rgb_format_show_cmd(G5_RGB_SHOW_SCAN_2G, cmd, sizeof(cmd))) {
+            uart_helper_send(app->uart_helper, cmd, strlen(cmd));
+            app->rgb_show_active = true;
+        }
+    } else if(slot == G5_RGB_SLOT_ATTACK) {
+        if(g5_rgb_format_show_cmd(G5_RGB_SHOW_DEAUTH_MULTI, cmd, sizeof(cmd))) {
+            uart_helper_send(app->uart_helper, cmd, strlen(cmd));
+            app->rgb_show_active = true;
+        }
+    } else if(app->rgb_show_active) {
+        if(g5_rgb_format_show_cmd(G5_RGB_SHOW_OFF, cmd, sizeof(cmd))) {
+            uart_helper_send(app->uart_helper, cmd, strlen(cmd));
+            app->rgb_show_active = false;
+        }
+    }
+}
+
+static void ghost_rgb_send_all_slots_preview(Ghost5App* app) {
+    if(!app->uart_helper || app->uart_port_busy) return;
+    G5IdentInfo ident;
+    fw_ident_snapshot(app, &ident);
+    if(ident.status != G5_FW_OFFICIAL || !g5_rgb_fw_has_pro_cap(ident.fw_caps)) return;
+    char cmd[G5_RGB_CMD_BUF_MIN];
+    for(uint8_t slot = 0; slot < (uint8_t)G5_RGB_SLOT_COUNT; slot++) {
+        if(g5_rgb_format_slot_cmd(&app->rgb_cfg, slot, cmd, sizeof(cmd))) {
+            if(slot > 0) furi_delay_ms(5);
+            uart_helper_send(app->uart_helper, cmd, strlen(cmd));
+        }
+    }
+    if(app->rgb_show_active) {
+        if(g5_rgb_format_show_cmd(G5_RGB_SHOW_OFF, cmd, sizeof(cmd))) {
+            furi_delay_ms(5);
+            uart_helper_send(app->uart_helper, cmd, strlen(cmd));
+        }
+        app->rgb_show_active = false;
+    }
+}
+
+static void ghost_rgb_send_demo(Ghost5App* app) {
+    if(!app->uart_helper || app->uart_port_busy) return;
+    G5IdentInfo ident;
+    fw_ident_snapshot(app, &ident);
+    if(ident.status != G5_FW_OFFICIAL || !g5_rgb_fw_has_cap(ident.fw_caps)) return;
+    app->rgb_show_active = false;
+    uart_helper_send(app->uart_helper, "RGBDEMO\n", 8);
+}
+
 // Silent startup sync after IDENT when Official firmware advertises 'R' capability.
+// Sends full RGB Pro 5-command bundle when 'P' is present, or legacy-compatible single RGB.
 static void ghost_rgb_send_if_connected(Ghost5App* app) {
     if(app->rgb_sent) return;
     if(!app->uart_helper || app->uart_port_busy) return;
     G5IdentInfo ident;
     fw_ident_snapshot(app, &ident);
     if(ident.status != G5_FW_OFFICIAL || !g5_rgb_fw_has_cap(ident.fw_caps)) return;
-    char cmd[G5_RGB_CMD_BUF_MIN];
-    if(!g5_rgb_format_cmd(&app->rgb_cfg, cmd, sizeof(cmd))) return;
-    uart_helper_send(app->uart_helper, cmd, strlen(cmd));
+    const bool pro_cap = g5_rgb_fw_has_pro_cap(ident.fw_caps);
+    char bundle[G5_RGB_SYNC_BUF_MIN];
+    size_t len = 0;
+    if(!g5_rgb_format_sync_cmds(&app->rgb_cfg, pro_cap, bundle, sizeof(bundle), &len) || len == 0) {
+        return;
+    }
+    const char* p = bundle;
+    const char* end = bundle + len;
+    bool first = true;
+    while(p < end) {
+        const char* nl = memchr(p, '\n', (size_t)(end - p));
+        const size_t line_len = nl ? (size_t)(nl - p + 1) : (size_t)(end - p);
+        if(!first) furi_delay_ms(5);
+        uart_helper_send(app->uart_helper, p, line_len);
+        first = false;
+        p += line_len;
+    }
     app->rgb_sent = true;
 }
 
@@ -1127,20 +1249,34 @@ static void csv_escape(const char* in, char* out, size_t out_sz) {
     out[j] = '\0';
 }
 
-// 5Ghost task8 / RGB-06: unified Flipper LED routing layer.
-// Low-brightness dim-blue scan pulse (~12% brightness) and LED-free error vibro fallback
-// so Stealth and BW16-Only modes never emit light from the Flipper RGB LED while keeping
-// tactile feedback intact.
-static const NotificationMessage msg_scan_blue_dim = {
-    .type = NotificationMessageTypeLedBlue,
-    .data.led.value = 0x20, // 32/255 ~12% — visible but not harsh; tune on hardware
-};
-static const NotificationSequence seq_scan_pulse = {
-    &msg_scan_blue_dim,
-    &message_delay_100,
-    &message_blue_0,
-    NULL,
-};
+// 5Ghost task8 / RGB-06 / RGB2-05: unified Flipper LED routing layer.
+// Ring-buffered 16-slot message pool (main-thread only, zero heap alloc) with
+// tick-tracked safe-reuse timestamps and 150ms pulse throttling so NotificationSrv
+// never reads a recycled slot mid-sequence; app_free() drains the queue via
+// notification_message_block(&sequence_reset_rgb) before FAP ELF unload.
+// Strictly gates Stealth / BW16-Only (zero light) and Reactive=Calm (no alerts),
+// keeping tactile vibration independent.
+#define G5_FLED_PULSE_MIN_GAP_MS 150u
+#define G5_FLED_SLOT_GUARD_MS 80u
+typedef struct {
+    NotificationMessage r;
+    NotificationMessage g;
+    NotificationMessage b;
+    const NotificationMessage* seq[8];
+} GhostFlipperLedSlot;
+
+static GhostFlipperLedSlot g5_fled_ring[G5_FLED_RING_SLOTS];
+static G5FledPoolState g5_fled_pool;
+
+static void ghost_flipper_led_init_pool(void) {
+    memset(g5_fled_ring, 0, sizeof(g5_fled_ring));
+    g5_fled_pool_init(&g5_fled_pool, furi_get_tick());
+}
+
+static void ghost_fled_note_queue_delay(uint32_t dur_ms) {
+    g5_fled_pool_note_delay(&g5_fled_pool, furi_get_tick(), furi_ms_to_ticks(dur_ms));
+}
+
 static const NotificationSequence seq_error_vibro_only = {
     &message_vibro_on,
     &message_delay_50,
@@ -1158,21 +1294,133 @@ static void ghost_flipper_led_reset(Ghost5App* app) {
     }
 }
 
-static void ghost_flipper_led_scan_pulse(Ghost5App* app) {
-    if(app && app->notif && g5_rgb_flipper_led_allowed(&app->rgb_cfg)) {
-        notification_message(app->notif, &seq_scan_pulse);
+// Main-thread only: emit a resolved RGB color either as steady (do_not_reset) or
+// a crisp 100ms pulse. Never overwrites a slot whose safe_after_tick has not elapsed.
+static void ghost_flipper_led_emit_rgb(
+    Ghost5App* app,
+    G5RgbColor col,
+    bool pulse,
+    bool high_prio) {
+    if(!app || !app->notif || !g5_rgb_flipper_led_allowed(&app->rgb_cfg)) {
+        return;
     }
+    if(col.r == 0u && col.g == 0u && col.b == 0u) {
+        if(!pulse) {
+            ghost_flipper_led_reset(app);
+        }
+        return;
+    }
+
+    const uint32_t now = furi_get_tick();
+    uint8_t slot_idx = 0u;
+    if(!g5_fled_pool_acquire(
+           &g5_fled_pool,
+           now,
+           pulse,
+           high_prio,
+           furi_ms_to_ticks(G5_FLED_PULSE_MIN_GAP_MS),
+           furi_ms_to_ticks(pulse ? 120u : 10u),
+           furi_ms_to_ticks(G5_FLED_SLOT_GUARD_MS),
+           &slot_idx)) {
+        return; /* Throttled or all slots within safety window; never overwrite in-flight */
+    }
+    GhostFlipperLedSlot* slot = &g5_fled_ring[slot_idx];
+
+    slot->r = (NotificationMessage){.type = NotificationMessageTypeLedRed, .data.led.value = col.r};
+    slot->g =
+        (NotificationMessage){.type = NotificationMessageTypeLedGreen, .data.led.value = col.g};
+    slot->b =
+        (NotificationMessage){.type = NotificationMessageTypeLedBlue, .data.led.value = col.b};
+
+    slot->seq[0] = &slot->r;
+    slot->seq[1] = &slot->g;
+    slot->seq[2] = &slot->b;
+    if(pulse) {
+        slot->seq[3] = &message_delay_100;
+        slot->seq[4] = &message_red_0;
+        slot->seq[5] = &message_green_0;
+        slot->seq[6] = &message_blue_0;
+        slot->seq[7] = NULL;
+    } else {
+        slot->seq[3] = &message_do_not_reset;
+        slot->seq[4] = NULL;
+    }
+
+    notification_message(app->notif, (const NotificationSequence*)&slot->seq);
+}
+
+static void ghost_flipper_led_set_state(
+    Ghost5App* app,
+    G5FlipperLedState state,
+    uint8_t sub_stage) {
+    if(!app || !app->notif) return;
+    G5RgbColor col;
+    if(g5_rgb_flipper_resolve_state(&app->rgb_cfg, state, sub_stage, &col)) {
+        ghost_flipper_led_emit_rgb(app, col, false, false);
+    } else {
+        ghost_flipper_led_reset(app);
+    }
+}
+
+static void ghost_flipper_led_pulse_state(Ghost5App* app, G5FlipperLedState state) {
+    if(!app || !app->notif) return;
+    G5RgbColor col;
+    if(g5_rgb_flipper_resolve_state(&app->rgb_cfg, state, 0u, &col)) {
+        ghost_flipper_led_emit_rgb(app, col, true, false);
+    }
+}
+
+static void ghost_flipper_led_scan_pulse(Ghost5App* app) {
+    ghost_flipper_led_pulse_state(app, G5_FLED_SCAN_WIFI);
+}
+
+static void ghost_flipper_led_event(Ghost5App* app, G5FlipperLedEvent evt) {
+    if(!app || !app->notif) return;
+    G5RgbColor col;
+    if(g5_rgb_flipper_resolve_event(&app->rgb_cfg, evt, &col)) {
+        const bool milestone =
+            (evt == G5_FLED_EVT_HS_COMPLETE || evt == G5_FLED_EVT_PMKID_WIN ||
+             evt == G5_FLED_EVT_EVIL_CRED);
+        ghost_flipper_led_emit_rgb(app, col, true, milestone);
+    }
+}
+
+static void ghost_flipper_led_slot_preview(Ghost5App* app, uint8_t slot) {
+    if(!app || !app->notif) return;
+    G5RgbColor col;
+    if(g5_rgb_flipper_resolve_slot_preview(&app->rgb_cfg, slot, &col)) {
+        ghost_flipper_led_emit_rgb(app, col, false, false);
+    } else {
+        ghost_flipper_led_reset(app);
+    }
+}
+
+static void ghost_flipper_led_show(Ghost5App* app, uint8_t show_id) {
+    if(!app || !app->notif) return;
+    if(show_id == G5_RGB_SHOW_OFF) {
+        ghost_flipper_led_reset(app);
+        return;
+    }
+    if(show_id == G5_RGB_SHOW_EAPOL_WIN) {
+        ghost_flipper_led_event(app, G5_FLED_EVT_HS_COMPLETE);
+        ghost_flipper_led_set_state(app, G5_FLED_CAPTURE_HS, 4u);
+        return;
+    }
+    ghost_flipper_led_set_state(app, g5_rgb_flipper_state_for_show(show_id), 0u);
 }
 
 static void ghost_flipper_led_result(Ghost5App* app, bool ok) {
     NotificationApp* notif =
         (app && app->notif) ? app->notif : furi_record_open(RECORD_NOTIFICATION);
     const bool opened_local = !(app && app->notif);
-    if(app && g5_rgb_flipper_led_allowed(&app->rgb_cfg)) {
-        notification_message(notif, ok ? &sequence_success : &sequence_error);
+    // Tactile vibration is independent of Stealth / BW16-Only / Reactive=Calm.
+    notification_message(notif, ok ? &sequence_single_vibro : &seq_error_vibro_only);
+    ghost_fled_note_queue_delay(ok ? 60u : 180u);
+    if(app && app->notif && g5_rgb_flipper_led_allowed(&app->rgb_cfg) &&
+       app->rgb_cfg.reactive != G5_RGB_REACTIVE_CALM) {
+        ghost_flipper_led_event(app, ok ? G5_FLED_EVT_SAVE_OK : G5_FLED_EVT_SAVE_ERR);
     } else {
         notification_message(notif, &sequence_reset_rgb);
-        notification_message(notif, ok ? &sequence_single_vibro : &seq_error_vibro_only);
     }
     if(opened_local) {
         furi_record_close(RECORD_NOTIFICATION);
@@ -2253,6 +2501,7 @@ void splash_scene_on_exit(void* context) {
 
 void main_menu_scene_on_enter(void* context) {
     Ghost5App* app = context;
+    ghost_flipper_led_reset(app);
     with_view_model(
         app->home_view,
         HomeModel * m,
@@ -2271,6 +2520,9 @@ void main_menu_scene_on_enter(void* context) {
         app->splash_ticks = 0;
         uart_helper_send(app->uart_helper, "HELLO\n", 6);
         furi_timer_start(app->splash_timer, furi_ms_to_ticks(100));
+    } else if(ident.status != G5_FW_NO_MODULE) {
+        ghost_region_send_if_connected(app);
+        ghost_rgb_send_if_connected(app);
     }
 }
 bool main_menu_scene_on_event(void* context, SceneManagerEvent event) {
@@ -2672,7 +2924,8 @@ bool scan_networks_scene_on_event(void* context, SceneManagerEvent event) {
     return false;
 }
 void scan_networks_scene_on_exit(void* context) {
-    UNUSED(context);
+    Ghost5App* app = context;
+    ghost_flipper_led_reset(app);
 }
 // 5Ghost P8 UI redesign: rich-row scan list. Each row = [lock] SSID [band] [signal],
 // inverted selection, scrollable. Empty/timeout state keeps task26's actionable guidance
@@ -2993,6 +3246,7 @@ static bool ghost_list_input_callback(InputEvent* event, void* context) {
     if(event->key == InputKeyBack && event->type == InputTypeShort && app->multi_deauth_active) {
         uart_helper_send(app->uart_helper, "STOP\n", 5);
         app->multi_deauth_active = false;
+        ghost_flipper_led_reset(app);
         for(int i = 0; i < app->wifiCount; i++) {
             app->wifiList[i].deauth = false;
             app->wifiList[i].selected = false;
@@ -3141,6 +3395,8 @@ static void multi_deauth_start(Ghost5App* app) {
     }
     uart_helper_send(app->uart_helper, "DEAUTHRUN\n", 10); // arm the accumulated round-robin
     app->multi_deauth_active = (added > 0);
+    ghost_flipper_led_set_state(
+        app, (added > 1) ? G5_FLED_ATTACK_DEAUTH_MULTI : G5_FLED_ATTACK_DEAUTH, 0u);
     with_view_model(app->list_view, ListModel * m, { UNUSED(m); }, true); // switch to running banner
 }
 
@@ -3174,6 +3430,16 @@ void list_networks_scene_on_enter(void* context) {
         true);
     view_dispatcher_switch_to_view(app->view_dispatcher, wifiListView);
     ghost_ssid_timer_start(app);
+    int deauth_cnt = 0;
+    for(int i = 0; i < app->wifiCount; i++) {
+        if(app->wifiList && app->wifiList[i].deauth) deauth_cnt++;
+    }
+    if(deauth_cnt > 0) {
+        ghost_flipper_led_set_state(
+            app, (deauth_cnt > 1) ? G5_FLED_ATTACK_DEAUTH_MULTI : G5_FLED_ATTACK_DEAUTH, 0u);
+    } else {
+        ghost_flipper_led_reset(app);
+    }
 }
 bool list_networks_scene_on_event(void* context, SceneManagerEvent event) {
     Ghost5App* app = context;
@@ -3214,6 +3480,7 @@ void list_networks_scene_on_exit(void* context) {
             app->wifiList[i].selected = false;
         }
     }
+    ghost_flipper_led_reset(app);
 }
 
 void beacon_networks_text_input_callback(void* context) {
@@ -3309,6 +3576,8 @@ static int g5_detail_deauth_launch(Ghost5App* app) {
     }
     if(added > 0) {
         uart_helper_send(app->uart_helper, "DEAUTHRUN\n", 10); // arm the accumulated round-robin
+        ghost_flipper_led_set_state(
+            app, (added > 1) ? G5_FLED_ATTACK_DEAUTH_MULTI : G5_FLED_ATTACK_DEAUTH, 0u);
     }
     return added;
 }
@@ -3334,6 +3603,7 @@ void info_wifi_button_press(GuiButtonType result, InputType type, void* context)
             // per-AP stop is deferred to P5. Clear every deauth flag so the UI matches.
             uart_helper_send(app->uart_helper, "STOP\n", 5);
             for(int i = 0; i < app->wifiCount; i++) app->wifiList[i].deauth = false;
+            ghost_flipper_led_reset(app);
         }
         // redraw the detail card in place (the deauth flag flipped); don't re-run on_enter,
         // which would needlessly re-send APMAC/REASON/PORTAL to the module.
@@ -3565,6 +3835,19 @@ void info_wifi_scene_on_enter(void* context) {
     with_view_model(
         app->info_view, InfoModel * m, { m->app = app; m->ssid_px = 0; }, true);
     view_dispatcher_switch_to_view(app->view_dispatcher, wifiInfoView);
+    if(app->wifiList && app->selectedWifi >= 0 && app->selectedWifi < app->wifiCount &&
+       app->wifiList[app->selectedWifi].deauth) {
+        int deauth_cnt = 0;
+        for(int i = 0; i < app->wifiCount; i++) {
+            if(app->wifiList[i].deauth) deauth_cnt++;
+        }
+        ghost_flipper_led_set_state(
+            app,
+            (deauth_cnt > 1) ? G5_FLED_ATTACK_DEAUTH_MULTI : G5_FLED_ATTACK_DEAUTH,
+            0u);
+    } else {
+        ghost_flipper_led_reset(app);
+    }
 
     if(app->info_skip_sync) {
         app->info_skip_sync = false;
@@ -3608,7 +3891,9 @@ bool info_wifi_scene_on_event(void* context, SceneManagerEvent event) {
     return false;
 }
 void info_wifi_scene_on_exit(void* context) {
-    ghost_ssid_timer_stop(context);
+    Ghost5App* app = context;
+    ghost_ssid_timer_stop(app);
+    ghost_flipper_led_reset(app);
 }
 
 static void deauth_confirm_button_cb(GuiButtonType result, InputType type, void* context) {
@@ -3837,6 +4122,7 @@ void evil_creds_scene_on_enter(void* context) {
         app->text_box,
         (app->credentials && app->credentials[0]) ? app->credentials : app->evil_status);
     view_dispatcher_switch_to_view(app->view_dispatcher, evilCredsView);
+    ghost_flipper_led_set_state(app, G5_FLED_EVIL_PORTAL, 0u);
 }
 
 bool evil_creds_scene_on_event(void* context, SceneManagerEvent event) {
@@ -3846,6 +4132,8 @@ bool evil_creds_scene_on_event(void* context, SceneManagerEvent event) {
     // main thread. Just refresh the TextBox text — no view switch, no scene re-enter.
     if(event.type == SceneManagerEventTypeCustom && event.event == GHOST_EVT_EV_CRED) {
         ghost_save_cred(app, ev_last); // 5Ghost task9: persist capture to SD
+        ghost_flipper_led_event(app, G5_FLED_EVT_EVIL_CRED);
+        ghost_flipper_led_set_state(app, G5_FLED_EVIL_PORTAL, 0u);
         if(app->evil_status[0] == '\0') {
             g5_format_evil_status(
                 app->evil_status,
@@ -3864,6 +4152,7 @@ bool evil_creds_scene_on_event(void* context, SceneManagerEvent event) {
 void evil_creds_scene_on_exit(void* context) {
     Ghost5App* app = context;
     uart_helper_send(app->uart_helper, "STOP\n", 5); // tear down the fake AP on the firmware
+    ghost_flipper_led_reset(app);
     text_box_reset(app->text_box);
 }
 
@@ -3989,6 +4278,10 @@ void beacon_info_scene_on_enter(void* context) {
         break;
     }
     view_dispatcher_switch_to_view(app->view_dispatcher, beaconInfoView);
+    ghost_flipper_led_set_state(
+        app,
+        (app->submenuIndex == 0) ? G5_FLED_ATTACK_BEACON : G5_FLED_ATTACK_BEACON_SPAM,
+        0u);
 }
 
 static void beacon_info_anim_step(Ghost5App* app) {
@@ -4035,6 +4328,7 @@ void beacon_info_scene_on_exit(void* context) {
     furi_timer_stop(app->timer);
     widget_reset(app->widget);
     uart_helper_send(app->uart_helper, "STOP\n", 5);
+    ghost_flipper_led_reset(app);
 }
 
 // ── 5Ghost ⑦b: iBeacon Spoof ─────────────────────────────────────────────────────────
@@ -4124,16 +4418,21 @@ void ibeacon_broadcast_scene_on_enter(void* context) {
     widget_add_string_element(
         app->widget, 64, 54, AlignCenter, AlignTop, FontSecondary, "Back to exit");
     view_dispatcher_switch_to_view(app->view_dispatcher, beaconInfoView);
+    ghost_flipper_led_set_state(app, G5_FLED_BLE_IBEACON, 0u);
 }
 
 bool ibeacon_broadcast_scene_on_event(void* context, SceneManagerEvent event) {
-    UNUSED(context);
-    UNUSED(event);
+    Ghost5App* app = context;
+    if(event.type == SceneManagerEventTypeCustom && event.event == GHOST_EVT_IBEACON_DONE) {
+        ghost_flipper_led_reset(app);
+        return true;
+    }
     return false;
 }
 
 void ibeacon_broadcast_scene_on_exit(void* context) {
     Ghost5App* app = context;
+    ghost_flipper_led_reset(app);
     widget_reset(app->widget);
 }
 
@@ -4421,6 +4720,7 @@ void badble_run_scene_on_enter(void* context) {
     app->badble_conn = 0;
     app->badble_notify_ready = 0;
     badble_run_draw(app);
+    ghost_flipper_led_reset(app);
     view_dispatcher_switch_to_view(app->view_dispatcher, beaconInfoView);
 }
 bool badble_run_scene_on_event(void* context, SceneManagerEvent event) {
@@ -4439,6 +4739,7 @@ bool badble_run_scene_on_event(void* context, SceneManagerEvent event) {
         char cmd[24];
         snprintf(cmd, sizeof(cmd), "BADBLE %d\n", app->badble_secs);
         uart_helper_send(app->uart_helper, cmd, strlen(cmd));
+        ghost_flipper_led_set_state(app, G5_FLED_BLE_BADBLE_WAIT, 0u);
         badble_run_draw(app);
         return true;
     }
@@ -4446,10 +4747,22 @@ bool badble_run_scene_on_event(void* context, SceneManagerEvent event) {
         // Stop pressed: abort the fw window. The fw breaks its loop and emits BADBLE:OK, which the
         // UART worker turns into DONE (running->false, done->true) — the UI settles on "Window done".
         uart_helper_send(app->uart_helper, "STOP\n", 5);
+        ghost_flipper_led_reset(app);
         badble_run_draw(app);
         return true;
     case GHOST_EVT_BADBLE_UPDATE:
+        if(app->badble_running) {
+            ghost_flipper_led_set_state(
+                app,
+                (app->badble_inject_count > 0 || app->badble_notify_ready) ?
+                    G5_FLED_BLE_BADBLE_TYPE :
+                    G5_FLED_BLE_BADBLE_WAIT,
+                0u);
+        }
+        badble_run_draw(app); // worker already updated the state fields; just refresh in place
+        return true;
     case GHOST_EVT_BADBLE_DONE:
+        ghost_flipper_led_reset(app);
         badble_run_draw(app); // worker already updated the state fields; just refresh in place
         return true;
     default:
@@ -4462,6 +4775,7 @@ void badble_run_scene_on_exit(void* context) {
     // rest of the duration, so a payload re-upload from config would BADBLEBEGIN-timeout (reload bug).
     uart_helper_send(app->uart_helper, "STOP\n", 5);
     app->badble_running = false;
+    ghost_flipper_led_reset(app);
     widget_reset(app->widget);
 }
 
@@ -5012,6 +5326,7 @@ bool handshake_select_scene_on_event(void* context, SceneManagerEvent event) {
 
 void handshake_select_scene_on_exit(void* context) {
     Ghost5App* app = context;
+    ghost_flipper_led_reset(app);
     submenu_reset(app->submenu);
 }
 
@@ -5129,16 +5444,19 @@ void handshake_capture_scene_on_enter(void* context) {
             sizeof(app->hs_error),
             "%s",
             g5_ch_block_short(g5_ch_cap(app->hs_channel)));
+        ghost_flipper_led_reset(app);
         handshake_draw(app);
         return;
     }
 
     // Prepare the PCAP buffer on the main thread (no malloc in the UART callback).
     ghost_hs_begin(app);
+    app->hs_led_eapol_seen = 0;
 
     char cmd[40];
     snprintf(cmd, sizeof(cmd), "CAPTURE %s %d\n", app->hs_bssid, app->hs_channel);
     uart_helper_send(app->uart_helper, cmd, strlen(cmd));
+    ghost_flipper_led_set_state(app, G5_FLED_CAPTURE_HS, 0u);
 
     handshake_draw(app);
 }
@@ -5164,16 +5482,27 @@ bool handshake_capture_scene_on_event(void* context, SceneManagerEvent event) {
     if(event.type == SceneManagerEventTypeCustom) {
         switch(event.event) {
         case GHOST_EVT_HS_UPDATE:
+            if(!app->hs_done && !app->hs_stopping && app->hs_eapol_count > app->hs_led_eapol_seen) {
+                app->hs_led_eapol_seen = app->hs_eapol_count;
+                ghost_flipper_led_event(app, G5_FLED_EVT_EAPOL_HIT);
+                ghost_flipper_led_set_state(
+                    app, G5_FLED_CAPTURE_HS, (uint8_t)app->hs_eapol_count);
+            }
             handshake_draw(app);
             return true;
         case GHOST_EVT_HS_DONE:
             ghost_hs_flush(app); // write the PCAP to SD (main thread)
             app->hs_done = true;
+            ghost_flipper_led_reset(app);
+            if(ghost_hs_quality_valid(app->hs_quality.result)) {
+                ghost_flipper_led_event(app, G5_FLED_EVT_HS_COMPLETE);
+            }
             handshake_draw(app);
             return true;
         case GHOST_EVT_HS_ERROR:
             app->hs_done = true;
             ghost_hs_abort(app);
+            ghost_flipper_led_reset(app);
             handshake_draw(app);
             return true;
         default:
@@ -5190,6 +5519,7 @@ void handshake_capture_scene_on_exit(void* context) {
     // free hs_buf here: an in-flight HSFRAME on the UART worker thread may still be writing into
     // it; the next ghost_hs_begin() frees the stale buffer and app_free() is the final backstop.
     if(!app->hs_done) uart_helper_send(app->uart_helper, "CAPSTOP\n", 8);
+    ghost_flipper_led_reset(app);
 }
 
 // ============================================================================
@@ -5333,6 +5663,7 @@ bool pmkid_select_scene_on_event(void* context, SceneManagerEvent event) {
 
 void pmkid_select_scene_on_exit(void* context) {
     Ghost5App* app = context;
+    ghost_flipper_led_reset(app);
     submenu_reset(app->submenu);
 }
 
@@ -5472,6 +5803,7 @@ void pmkid_capture_scene_on_enter(void* context) {
     memset(&app->pmkid_report, 0, sizeof(app->pmkid_report));
     app->pmkid_state = G5PmkidPending;
     app->pmkid_done = false;
+    app->pmkid_stage = 0u;
     app->pmkid_path[0] = '\0';
 
     if(!g5_tx_ch(app->pmkid_channel)) {
@@ -5483,12 +5815,14 @@ void pmkid_capture_scene_on_enter(void* context) {
             sizeof(app->pmkid_report.reason),
             "%s",
             g5_ch_block_short(g5_ch_cap(app->pmkid_channel)));
+        ghost_flipper_led_reset(app);
         pmkid_draw(app);
         return;
     }
     char cmd[40];
     snprintf(cmd, sizeof(cmd), "PMKID %s %d\n", app->pmkid_bssid, app->pmkid_channel);
     uart_helper_send(app->uart_helper, cmd, strlen(cmd));
+    ghost_flipper_led_set_state(app, G5_FLED_CAPTURE_PMKID, 0u);
 
     pmkid_draw(app);
 }
@@ -5505,6 +5839,9 @@ bool pmkid_capture_scene_on_event(void* context, SceneManagerEvent event) {
     if(event.type == SceneManagerEventTypeCustom) {
         switch(event.event) {
         case GHOST_EVT_PMKID_UPDATE:
+            if(!app->pmkid_done) {
+                ghost_flipper_led_set_state(app, G5_FLED_CAPTURE_PMKID, app->pmkid_stage);
+            }
             pmkid_draw(app);
             return true;
         case GHOST_EVT_PMKID_DONE: {
@@ -5533,6 +5870,10 @@ bool pmkid_capture_scene_on_event(void* context, SceneManagerEvent event) {
             }
             app->pmkid_done = true;
             pmkid_flush(app);
+            ghost_flipper_led_reset(app);
+            if(app->pmkid_state == G5PmkidValid) {
+                ghost_flipper_led_event(app, G5_FLED_EVT_PMKID_WIN);
+            }
             pmkid_draw(app);
             return true;
         }
@@ -5546,6 +5887,7 @@ bool pmkid_capture_scene_on_event(void* context, SceneManagerEvent event) {
 void pmkid_capture_scene_on_exit(void* context) {
     Ghost5App* app = context;
     if(!app->pmkid_done) uart_helper_send(app->uart_helper, "STOP\n", 5);
+    ghost_flipper_led_reset(app);
 }
 
 // ============================================================================
@@ -6218,7 +6560,7 @@ void ble_scan_scene_on_enter(void* context) {
     bleScanFinish = false;
     int times = 0;
     while(bleScanFinish == false && times < 24) {
-        ghost_flipper_led_scan_pulse(app);
+        ghost_flipper_led_pulse_state(app, G5_FLED_SCAN_BLE);
         furi_delay_ms(500);
         times++;
     }
@@ -6234,7 +6576,8 @@ bool ble_scan_scene_on_event(void* context, SceneManagerEvent event) {
     return false;
 }
 void ble_scan_scene_on_exit(void* context) {
-    UNUSED(context);
+    Ghost5App* app = context;
+    ghost_flipper_led_reset(app);
 }
 
 void ble_list_scene_on_enter(void* context) {
@@ -6251,6 +6594,21 @@ void ble_list_scene_on_enter(void* context) {
     // 5Ghost anti-stalk: 疑似跟踪(近距离 + 持续)时震动告警一次,让用户不必盯屏幕。
     if(ble_stalk_count(app) > 0) {
         notification_message(app->notif, &sequence_single_vibro);
+        ghost_fled_note_queue_delay(60u);
+    }
+    bool ble_has_tracker = false;
+    bool ble_has_flipper = false;
+    for(int i = 0; i < app->bleCount; i++) {
+        if(app->bleList[i].type == 'A') {
+            ble_has_tracker = true;
+        } else if(app->bleList[i].type == 'F') {
+            ble_has_flipper = true;
+        }
+    }
+    if(ble_has_tracker) {
+        ghost_flipper_led_event(app, G5_FLED_EVT_BLE_TRACKER);
+    } else if(ble_has_flipper) {
+        ghost_flipper_led_event(app, G5_FLED_EVT_BLE_FLIPPER);
     }
     with_view_model(
         app->ble_list_view,
@@ -6279,7 +6637,8 @@ bool ble_list_scene_on_event(void* context, SceneManagerEvent event) {
     return false;
 }
 void ble_list_scene_on_exit(void* context) {
-    UNUSED(context);
+    Ghost5App* app = context;
+    ghost_flipper_led_reset(app);
 }
 
 // 5Ghost P6: single BLE device detail card. Kind spelled out (from the firmware
@@ -6599,7 +6958,7 @@ void gatt_probe_scene_on_enter(void* context) {
     gattProbeFinish = false;
     int times = 0;
     while(gattProbeFinish == false && times < 68) {
-        ghost_flipper_led_scan_pulse(app);
+        ghost_flipper_led_pulse_state(app, G5_FLED_SCAN_GATT);
         furi_delay_ms(500);
         times++;
     }
@@ -6625,7 +6984,8 @@ bool gatt_probe_scene_on_event(void* context, SceneManagerEvent event) {
     return false;
 }
 void gatt_probe_scene_on_exit(void* context) {
-    UNUSED(context);
+    Ghost5App* app = context;
+    ghost_flipper_led_reset(app);
 }
 // ========================== end 5Ghost ②: GATT active recon ===================
 
@@ -7181,7 +7541,10 @@ void ble_adv_run_scene_on_enter(void* context) {
     view_dispatcher_switch_to_view(app->view_dispatcher, beaconInfoView);
     char cmd[80];
     int n = snprintf(cmd, sizeof(cmd), "BLEADV %s %d\n", app->bleadv_hex, app->bleadv_secs);
-    if(n > 0 && (size_t)n < sizeof(cmd)) uart_helper_send(app->uart_helper, cmd, (size_t)n);
+    if(n > 0 && (size_t)n < sizeof(cmd)) {
+        uart_helper_send(app->uart_helper, cmd, (size_t)n);
+        ghost_flipper_led_set_state(app, G5_FLED_ATTACK_BLE_ADV, 0u);
+    }
 }
 bool ble_adv_run_scene_on_event(void* context, SceneManagerEvent event) {
     Ghost5App* app = context;
@@ -7192,6 +7555,7 @@ bool ble_adv_run_scene_on_event(void* context, SceneManagerEvent event) {
     }
     if(event.type == SceneManagerEventTypeCustom &&
        (event.event == GHOST_EVT_BLEADV_DONE || event.event == GHOST_EVT_BLEADV_FAIL)) {
+        ghost_flipper_led_reset(app);
         bleadv_run_draw(app);
         return true;
     }
@@ -7201,6 +7565,7 @@ void ble_adv_run_scene_on_exit(void* context) {
     Ghost5App* app = context;
     if(app->bleadv_waiting && !app->bleadv_done) uart_helper_send(app->uart_helper, "STOP\n", 5);
     app->bleadv_waiting = false;
+    ghost_flipper_led_reset(app);
     widget_reset(app->widget);
 }
 // ========================== end issue #7 =====================================
@@ -7354,6 +7719,8 @@ static bool sta_list_input_callback(InputEvent* event, void* context) {
                 cmd, sizeof(cmd), "DEAUTH %s %s %d\n", bssid12, app->staList[sel].mac, ap->channel);
             uart_helper_send(app->uart_helper, cmd, strlen(cmd));
             notification_message(app->notif, &sequence_single_vibro);
+            ghost_fled_note_queue_delay(60u);
+            ghost_flipper_led_set_state(app, G5_FLED_ATTACK_DEAUTH, 0u);
         }
         return true;
     }
@@ -7401,7 +7768,7 @@ void sta_list_scene_on_enter(void* context) {
     staScanFinish = false;
     int times = 0;
     while(staScanFinish == false && times < 24) { // ~12s: 8s scan + slack
-        ghost_flipper_led_scan_pulse(app);
+        ghost_flipper_led_pulse_state(app, G5_FLED_SCAN_STA);
         furi_delay_ms(500);
         times++;
     }
@@ -7428,7 +7795,8 @@ bool sta_list_scene_on_event(void* context, SceneManagerEvent event) {
     return false;
 }
 void sta_list_scene_on_exit(void* context) {
-    UNUSED(context);
+    Ghost5App* app = context;
+    ghost_flipper_led_reset(app);
 }
 // ========================== end 5Ghost FUNC-A: station list ==================
 
@@ -7516,6 +7884,9 @@ static void audit_write_sidecar(Ghost5App* app) {
 
 static void audit_finish(Ghost5App* app, G5AuditResult result) {
     audit_timer_stop(app);
+    ghost_flipper_led_reset(app);
+    app->hs_done = true;
+    app->pmkid_done = true;
     app->audit_result = result;
     app->audit_done = true;
     app->audit_next = G5AuditNextStop;
@@ -7534,6 +7905,7 @@ static void audit_start_capture(Ghost5App* app) {
     app->hs_bssid[sizeof(app->hs_bssid) - 1] = '\0';
     app->hs_channel = app->audit_channel;
     ghost_hs_begin(app);
+    app->hs_led_eapol_seen = 0;
     if(!app->hs_buf) {
         audit_finish(app, G5AuditResultTimeout);
         return;
@@ -7546,6 +7918,9 @@ static void audit_start_capture(Ghost5App* app) {
     app->audit_done = false;
     /* Firmware streams until CAPSTOP then HSDONE. Do not treat dwell as success. */
     audit_timer_start(app, AUDIT_WAIT_CAPTURE, AUDIT_CAPTURE_TICKS);
+    /* Set capture LED AFTER audit_timer_start(), because audit_timer_start() calls
+     * audit_timer_stop() which unconditionally resets the Flipper LED. */
+    ghost_flipper_led_set_state(app, G5_FLED_CAPTURE_HS, 0u);
     audit_draw(app);
 }
 
@@ -7577,6 +7952,8 @@ static void audit_start_pmkid(Ghost5App* app) {
     app->audit_next = G5AuditNextPmkid;
     app->audit_path = G5AuditPathPmkid;
     app->audit_done = false;
+    app->pmkid_stage = 0u;
+    ghost_flipper_led_set_state(app, G5_FLED_CAPTURE_PMKID, 0u);
     audit_draw(app);
 }
 
@@ -7631,6 +8008,9 @@ static void audit_on_hs_done(Ghost5App* app) {
     app->hs_done = true;
     app->audit_path = G5AuditPathHs;
     audit_finish(app, g5_audit_map_hs(quality_valid, have_pcap, have_json));
+    if(quality_valid) {
+        ghost_flipper_led_event(app, G5_FLED_EVT_HS_COMPLETE);
+    }
 }
 
 static void audit_on_pmkid_done(Ghost5App* app) {
@@ -7666,6 +8046,9 @@ static void audit_on_pmkid_done(Ghost5App* app) {
     audit_finish(
         app,
         g5_audit_map_pmkid(app->pmkid_state, app->pmkid_report.reason, have_22000, have_json));
+    if(app->pmkid_state == G5PmkidValid) {
+        ghost_flipper_led_event(app, G5_FLED_EVT_PMKID_WIN);
+    }
 }
 
 static void audit_build_menu(Ghost5App* app) {
@@ -7759,6 +8142,7 @@ void audit_select_scene_on_exit(void* context) {
         ghost_listap_finish_rows(app);
     }
     audit_timer_stop(app);
+    ghost_flipper_led_reset(app);
     submenu_reset(app->submenu);
 }
 
@@ -7886,7 +8270,7 @@ bool audit_run_scene_on_event(void* context, SceneManagerEvent event) {
             return true;
         }
         if(app->audit_wait_kind != AUDIT_WAIT_STASCAN) return true;
-        ghost_flipper_led_scan_pulse(app);
+        ghost_flipper_led_pulse_state(app, G5_FLED_SCAN_STA);
         if(staScanFinish) {
             audit_timer_stop(app);
             G5AuditFacts facts = {
@@ -7917,6 +8301,13 @@ bool audit_run_scene_on_event(void* context, SceneManagerEvent event) {
         return true;
     }
     if(event.event == GHOST_EVT_HS_UPDATE) {
+        if(app->audit_next == G5AuditNextCapture && !app->audit_done && !app->hs_done &&
+           !app->hs_stopping && app->hs_eapol_count > app->hs_led_eapol_seen) {
+            app->hs_led_eapol_seen = app->hs_eapol_count;
+            ghost_flipper_led_event(app, G5_FLED_EVT_EAPOL_HIT);
+            ghost_flipper_led_set_state(
+                app, G5_FLED_CAPTURE_HS, (uint8_t)app->hs_eapol_count);
+        }
         audit_draw(app);
         return true;
     }
@@ -7927,11 +8318,15 @@ bool audit_run_scene_on_event(void* context, SceneManagerEvent event) {
     if(event.event == GHOST_EVT_HS_ERROR) {
         app->hs_done = true;
         ghost_hs_abort(app);
+        ghost_flipper_led_reset(app);
         audit_finish(app, G5AuditResultTimeout);
         return true;
     }
     if(event.event == GHOST_EVT_PMKID_UPDATE) {
-        if(app->audit_next == G5AuditNextPmkid && !app->audit_done) audit_draw(app);
+        if(app->audit_next == G5AuditNextPmkid && !app->audit_done) {
+            ghost_flipper_led_set_state(app, G5_FLED_CAPTURE_PMKID, app->pmkid_stage);
+            audit_draw(app);
+        }
         return true;
     }
     if(event.event == GHOST_EVT_PMKID_DONE) {
@@ -7954,6 +8349,7 @@ void audit_run_scene_on_exit(void* context) {
         uart_helper_send(app->uart_helper, "STOP\n", 5);
     }
     audit_timer_stop(app);
+    ghost_flipper_led_reset(app);
     app->session_id[0] = '\0';
     widget_reset(app->widget);
 }
@@ -8099,6 +8495,7 @@ static void settings_menu_cb(void* context, uint32_t index) {
     if(index == SettingsMenuRegion) {
         scene_manager_next_scene(app->scene_manager, regionScene);
     } else if(index == SettingsMenuRgbLed) {
+        scene_manager_set_scene_state(app->scene_manager, rgbSettingsScene, 0);
         scene_manager_next_scene(app->scene_manager, rgbSettingsScene);
     } else if(index == SettingsMenuScanRounds) {
         scene_manager_next_scene(app->scene_manager, scanRoundsScene);
@@ -8128,6 +8525,17 @@ void settings_menu_scene_on_exit(void* context) {
     submenu_reset(app->submenu);
 }
 
+enum {
+    RgbSettingTheme = 0,
+    RgbSettingBrightness = 1,
+    RgbSettingActionFx = 2,
+    RgbSettingReactive = 3,
+    RgbSettingFlipperLed = 4,
+    RgbSettingCustomColors = 5,
+    RgbSettingLiveShowcase = 6,
+    RgbSettingPreviewDemo = 7,
+};
+
 static void rgb_theme_change_cb(VariableItem* item) {
     Ghost5App* app = variable_item_get_context(item);
     uint8_t idx = variable_item_get_current_value_index(item);
@@ -8138,6 +8546,8 @@ static void rgb_theme_change_cb(VariableItem* item) {
     ghost_rgb_send_preview(app);
     if(!g5_rgb_flipper_led_allowed(&app->rgb_cfg)) {
         ghost_flipper_led_reset(app);
+    } else {
+        ghost_flipper_led_set_state(app, G5_FLED_IDLE, 0u);
     }
 }
 
@@ -8149,6 +8559,18 @@ static void rgb_bright_change_cb(VariableItem* item) {
     app->rgb_dirty = true;
     variable_item_set_current_value_text(item, g5_rgb_bright_label(idx));
     ghost_rgb_send_preview(app);
+    ghost_flipper_led_set_state(app, G5_FLED_IDLE, 0u);
+}
+
+static void rgb_action_fx_change_cb(VariableItem* item) {
+    Ghost5App* app = variable_item_get_context(item);
+    uint8_t idx = variable_item_get_current_value_index(item);
+    if(idx >= G5_RGB_FX_COUNT) idx = G5_RGB_FX_SEMANTIC;
+    app->rgb_cfg.action_fx = idx;
+    app->rgb_dirty = true;
+    variable_item_set_current_value_text(item, g5_rgb_action_fx_label(idx));
+    ghost_rgb_send_fx_preview(app);
+    ghost_flipper_led_set_state(app, G5_FLED_IDLE, 0u);
 }
 
 static void rgb_reactive_change_cb(VariableItem* item) {
@@ -8170,18 +8592,24 @@ static void rgb_flipper_led_change_cb(VariableItem* item) {
     variable_item_set_current_value_text(item, g5_rgb_flipper_led_label(idx));
     if(!g5_rgb_flipper_led_allowed(&app->rgb_cfg)) {
         ghost_flipper_led_reset(app);
+    } else {
+        ghost_flipper_led_set_state(app, G5_FLED_IDLE, 0u);
     }
 }
 
 static void rgb_settings_enter_cb(void* context, uint32_t index) {
     Ghost5App* app = context;
-    if(index == 4) {
-        G5IdentInfo ident;
-        fw_ident_snapshot(app, &ident);
-        if(app->uart_helper && !app->uart_port_busy && ident.status == G5_FW_OFFICIAL &&
-           g5_rgb_fw_has_cap(ident.fw_caps)) {
-            uart_helper_send(app->uart_helper, "RGBDEMO\n", 8);
-        }
+    if(index == RgbSettingCustomColors) {
+        scene_manager_set_scene_state(app->scene_manager, rgbSettingsScene, index);
+        scene_manager_set_scene_state(app->scene_manager, rgbColorsScene, 0);
+        view_dispatcher_send_custom_event(app->view_dispatcher, GHOST_EVT_RGB_OPEN_COLORS);
+    } else if(index == RgbSettingLiveShowcase) {
+        scene_manager_set_scene_state(app->scene_manager, rgbSettingsScene, index);
+        view_dispatcher_send_custom_event(app->view_dispatcher, GHOST_EVT_RGB_OPEN_SHOWCASE);
+    } else if(index == RgbSettingPreviewDemo) {
+        ghost_rgb_send_demo(app);
+        ghost_flipper_led_event(app, G5_FLED_EVT_HS_COMPLETE);
+        ghost_flipper_led_set_state(app, G5_FLED_IDLE, 0u);
     }
 }
 
@@ -8204,6 +8632,11 @@ void rgb_settings_scene_on_enter(void* context) {
     variable_item_set_current_value_text(item, g5_rgb_bright_label(app->rgb_cfg.bright));
 
     item = variable_item_list_add(
+        app->variableList, "Action FX", G5_RGB_FX_COUNT, rgb_action_fx_change_cb, app);
+    variable_item_set_current_value_index(item, app->rgb_cfg.action_fx);
+    variable_item_set_current_value_text(item, g5_rgb_action_fx_label(app->rgb_cfg.action_fx));
+
+    item = variable_item_list_add(
         app->variableList, "Reactive", G5_RGB_REACTIVE_COUNT, rgb_reactive_change_cb, app);
     variable_item_set_current_value_index(item, app->rgb_cfg.reactive);
     variable_item_set_current_value_text(item, g5_rgb_reactive_label(app->rgb_cfg.reactive));
@@ -8218,16 +8651,33 @@ void rgb_settings_scene_on_enter(void* context) {
     variable_item_set_current_value_text(
         item, g5_rgb_flipper_led_label(app->rgb_cfg.flipper_led));
 
+    item = variable_item_list_add(app->variableList, "Custom Colors", 1, NULL, app);
+    variable_item_set_current_value_text(item, ">");
+
+    item = variable_item_list_add(app->variableList, "Live Showcase", 1, NULL, app);
+    variable_item_set_current_value_text(item, ">");
+
     item = variable_item_list_add(app->variableList, "Preview", 1, NULL, app);
     variable_item_set_current_value_text(item, "Demo");
 
     variable_item_list_set_enter_callback(app->variableList, rgb_settings_enter_cb, app);
+    variable_item_list_set_selected_item(
+        app->variableList, scene_manager_get_scene_state(app->scene_manager, rgbSettingsScene));
     view_dispatcher_switch_to_view(app->view_dispatcher, configAPView);
 }
 
 bool rgb_settings_scene_on_event(void* context, SceneManagerEvent event) {
-    UNUSED(context);
-    UNUSED(event);
+    Ghost5App* app = context;
+    if(event.type == SceneManagerEventTypeCustom) {
+        if(event.event == GHOST_EVT_RGB_OPEN_COLORS) {
+            scene_manager_next_scene(app->scene_manager, rgbColorsScene);
+            return true;
+        }
+        if(event.event == GHOST_EVT_RGB_OPEN_SHOWCASE) {
+            scene_manager_next_scene(app->scene_manager, rgbShowcaseScene);
+            return true;
+        }
+    }
     return false;
 }
 
@@ -8236,7 +8686,264 @@ void rgb_settings_scene_on_exit(void* context) {
     if(app->rgb_dirty) {
         ghost_rgb_save(app);
     }
+    ghost_flipper_led_reset(app);
     variable_item_list_reset(app->variableList);
+}
+
+enum {
+    RgbColorRowIdle = G5_RGB_SLOT_IDLE,
+    RgbColorRowScan = G5_RGB_SLOT_SCAN,
+    RgbColorRowAttack = G5_RGB_SLOT_ATTACK,
+    RgbColorRowReset = G5_RGB_SLOT_COUNT,
+};
+
+static void rgb_slot_apply_change(VariableItem* item, uint8_t slot) {
+    Ghost5App* app = variable_item_get_context(item);
+    if(!app || slot >= G5_RGB_SLOT_COUNT) return;
+    uint8_t idx = variable_item_get_current_value_index(item);
+    if(slot == G5_RGB_SLOT_IDLE) {
+        if(idx >= G5_RGB_PRESET_COUNT) idx = 0;
+        const G5RgbPreset* p = g5_rgb_preset_get(idx);
+        if(!p) return;
+        app->rgb_cfg.slot_auto[slot] = false;
+        app->rgb_cfg.slot_color[slot] = p->rgb;
+    } else {
+        if(idx == 0) {
+            app->rgb_cfg.slot_auto[slot] = true;
+        } else {
+            uint8_t pi = (uint8_t)(idx - 1u);
+            if(pi >= G5_RGB_PRESET_COUNT) pi = 0;
+            const G5RgbPreset* p = g5_rgb_preset_get(pi);
+            if(!p) return;
+            app->rgb_cfg.slot_auto[slot] = false;
+            app->rgb_cfg.slot_color[slot] = p->rgb;
+        }
+    }
+    app->rgb_dirty = true;
+    if(g5_rgb_format_slot_label(
+           &app->rgb_cfg, slot, app->rgb_slot_labels[slot], sizeof(app->rgb_slot_labels[slot]))) {
+        variable_item_set_current_value_text(item, app->rgb_slot_labels[slot]);
+    }
+    ghost_rgb_send_slot_preview(app, slot);
+    ghost_flipper_led_slot_preview(app, slot);
+}
+
+static void rgb_slot_idle_change_cb(VariableItem* item) {
+    rgb_slot_apply_change(item, G5_RGB_SLOT_IDLE);
+}
+
+static void rgb_slot_scan_change_cb(VariableItem* item) {
+    rgb_slot_apply_change(item, G5_RGB_SLOT_SCAN);
+}
+
+static void rgb_slot_attack_change_cb(VariableItem* item) {
+    rgb_slot_apply_change(item, G5_RGB_SLOT_ATTACK);
+}
+
+static void rgb_colors_enter_cb(void* context, uint32_t index) {
+    Ghost5App* app = context;
+    if(index < G5_RGB_SLOT_COUNT) {
+        app->rgb_edit_slot = (uint8_t)index;
+        scene_manager_set_scene_state(app->scene_manager, rgbColorsScene, index);
+        view_dispatcher_send_custom_event(app->view_dispatcher, GHOST_EVT_RGB_OPEN_HEX);
+    } else if(index == RgbColorRowReset) {
+        scene_manager_set_scene_state(app->scene_manager, rgbColorsScene, index);
+        view_dispatcher_send_custom_event(app->view_dispatcher, GHOST_EVT_RGB_RESET_COLORS);
+    }
+}
+
+static void rgb_colors_build(Ghost5App* app) {
+    static const VariableItemChangeCallback kSlotChangeCbs[G5_RGB_SLOT_COUNT] = {
+        rgb_slot_idle_change_cb,
+        rgb_slot_scan_change_cb,
+        rgb_slot_attack_change_cb,
+    };
+    if(!g5_rgb_user_config_is_valid(&app->rgb_cfg)) {
+        app->rgb_cfg = g5_rgb_default_user_config();
+    }
+    variable_item_list_reset(app->variableList);
+
+    for(uint8_t slot = 0; slot < (uint8_t)G5_RGB_SLOT_COUNT; slot++) {
+        const uint8_t values_count =
+            (slot == G5_RGB_SLOT_IDLE) ? G5_RGB_PRESET_COUNT : (uint8_t)(G5_RGB_PRESET_COUNT + 1u);
+        VariableItem* item = variable_item_list_add(
+            app->variableList, g5_rgb_slot_label(slot), values_count, kSlotChangeCbs[slot], app);
+        uint8_t sel_idx = 0;
+        if(slot == G5_RGB_SLOT_IDLE) {
+            const int pi = g5_rgb_preset_find(app->rgb_cfg.slot_color[slot]);
+            sel_idx = (pi >= 0) ? (uint8_t)pi : 0u;
+        } else if(app->rgb_cfg.slot_auto[slot]) {
+            sel_idx = 0u;
+        } else {
+            const int pi = g5_rgb_preset_find(app->rgb_cfg.slot_color[slot]);
+            sel_idx = (pi >= 0) ? (uint8_t)(pi + 1) : 1u;
+        }
+        variable_item_set_current_value_index(item, sel_idx);
+        if(!g5_rgb_format_slot_label(
+               &app->rgb_cfg,
+               slot,
+               app->rgb_slot_labels[slot],
+               sizeof(app->rgb_slot_labels[slot]))) {
+            snprintf(app->rgb_slot_labels[slot], sizeof(app->rgb_slot_labels[slot]), "?");
+        }
+        variable_item_set_current_value_text(item, app->rgb_slot_labels[slot]);
+    }
+
+    VariableItem* reset_item =
+        variable_item_list_add(app->variableList, "Reset Colors", 1, NULL, app);
+    variable_item_set_current_value_text(reset_item, "Default");
+
+    variable_item_list_set_enter_callback(app->variableList, rgb_colors_enter_cb, app);
+    variable_item_list_set_selected_item(
+        app->variableList, scene_manager_get_scene_state(app->scene_manager, rgbColorsScene));
+    view_dispatcher_switch_to_view(app->view_dispatcher, configAPView);
+}
+
+void rgb_colors_scene_on_enter(void* context) {
+    Ghost5App* app = context;
+    rgb_colors_build(app);
+}
+
+bool rgb_colors_scene_on_event(void* context, SceneManagerEvent event) {
+    Ghost5App* app = context;
+    if(event.type == SceneManagerEventTypeCustom) {
+        if(event.event == GHOST_EVT_RGB_OPEN_HEX) {
+            scene_manager_next_scene(app->scene_manager, rgbColorHexScene);
+            return true;
+        }
+        if(event.event == GHOST_EVT_RGB_RESET_COLORS) {
+            const G5RgbUserConfig def = g5_rgb_default_user_config();
+            for(uint8_t slot = 0; slot < (uint8_t)G5_RGB_SLOT_COUNT; slot++) {
+                app->rgb_cfg.slot_auto[slot] = def.slot_auto[slot];
+                app->rgb_cfg.slot_color[slot] = def.slot_color[slot];
+            }
+            app->rgb_dirty = true;
+            ghost_rgb_send_all_slots_preview(app);
+            ghost_flipper_led_slot_preview(app, G5_RGB_SLOT_IDLE);
+            rgb_colors_build(app);
+            return true;
+        }
+    }
+    return false;
+}
+
+void rgb_colors_scene_on_exit(void* context) {
+    Ghost5App* app = context;
+    ghost_rgb_stop_show_if_active(app);
+    if(app->rgb_dirty) {
+        ghost_rgb_save(app);
+    }
+    ghost_flipper_led_reset(app);
+    variable_item_list_reset(app->variableList);
+}
+
+// Reuses app->byteInput on aPmacAddresView; defer commit via dispatcher custom event
+// to avoid ViewPort-lock re-entry inside ByteInput's input callback.
+static void rgb_color_hex_byte_input_callback(void* context) {
+    Ghost5App* app = context;
+    view_dispatcher_send_custom_event(app->view_dispatcher, GHOST_EVT_RGB_HEX_SAVE);
+}
+
+void rgb_color_hex_scene_on_enter(void* context) {
+    static const char* const kSlotHexHeaders[G5_RGB_SLOT_COUNT] = {
+        "Idle/Custom #RRGGBB",
+        "Scan Color #RRGGBB",
+        "Attack Color #RRGGBB",
+    };
+    static const G5RgbColor kSlotDefaultHex[G5_RGB_SLOT_COUNT] = {
+        {G5_RGB_DEFAULT_CUSTOM_R, G5_RGB_DEFAULT_CUSTOM_G, G5_RGB_DEFAULT_CUSTOM_B},
+        {0x00u, 0xE6u, 0x5Au}, // Emerald default starting point when Scan is AUTO
+        {0xFFu, 0x14u, 0x28u}, // Crimson default starting point when Attack is AUTO
+    };
+    Ghost5App* app = context;
+    uint8_t slot = app->rgb_edit_slot;
+    if(slot >= G5_RGB_SLOT_COUNT) {
+        slot = G5_RGB_SLOT_IDLE;
+        app->rgb_edit_slot = slot;
+    }
+    const G5RgbColor seed =
+        app->rgb_cfg.slot_auto[slot] ? kSlotDefaultHex[slot] : app->rgb_cfg.slot_color[slot];
+    app->rgb_hex_store[0] = seed.r;
+    app->rgb_hex_store[1] = seed.g;
+    app->rgb_hex_store[2] = seed.b;
+
+    byte_input_set_header_text(app->byteInput, kSlotHexHeaders[slot]);
+    byte_input_set_result_callback(
+        app->byteInput, rgb_color_hex_byte_input_callback, NULL, app, app->rgb_hex_store, 3);
+    view_dispatcher_switch_to_view(app->view_dispatcher, aPmacAddresView);
+}
+
+bool rgb_color_hex_scene_on_event(void* context, SceneManagerEvent event) {
+    Ghost5App* app = context;
+    if(event.type == SceneManagerEventTypeCustom && event.event == GHOST_EVT_RGB_HEX_SAVE) {
+        const uint8_t slot =
+            (app->rgb_edit_slot < G5_RGB_SLOT_COUNT) ? app->rgb_edit_slot : G5_RGB_SLOT_IDLE;
+        app->rgb_cfg.slot_auto[slot] = false;
+        app->rgb_cfg.slot_color[slot].r = app->rgb_hex_store[0];
+        app->rgb_cfg.slot_color[slot].g = app->rgb_hex_store[1];
+        app->rgb_cfg.slot_color[slot].b = app->rgb_hex_store[2];
+        app->rgb_dirty = true;
+        ghost_rgb_send_slot_preview(app, slot);
+        scene_manager_previous_scene(app->scene_manager);
+        ghost_flipper_led_slot_preview(app, slot);
+        return true;
+    }
+    return false;
+}
+
+void rgb_color_hex_scene_on_exit(void* context) {
+    Ghost5App* app = context;
+    ghost_flipper_led_reset(app);
+}
+
+static void rgb_showcase_cb(void* context, uint32_t index) {
+    Ghost5App* app = context;
+    if(index >= G5_RGB_SHOW_COUNT) return;
+    app->rgb_show_id = (uint8_t)index;
+    scene_manager_set_scene_state(app->scene_manager, rgbShowcaseScene, index);
+    ghost_rgb_send_show(app, (uint8_t)index);
+    ghost_flipper_led_show(app, (uint8_t)index);
+}
+
+void rgb_showcase_scene_on_enter(void* context) {
+    static const uint8_t kShowOrder[G5_RGB_SHOW_COUNT] = {
+        G5_RGB_SHOW_AUTO_TOUR,
+        G5_RGB_SHOW_IDLE,
+        G5_RGB_SHOW_SCAN_2G,
+        G5_RGB_SHOW_SCAN_5G,
+        G5_RGB_SHOW_DEAUTH_MULTI,
+        G5_RGB_SHOW_BEACON_SPAM,
+        G5_RGB_SHOW_EVIL_PORTAL,
+        G5_RGB_SHOW_EAPOL_WIN,
+        G5_RGB_SHOW_BADBLE_TYPE,
+        G5_RGB_SHOW_OFF,
+    };
+    Ghost5App* app = context;
+    submenu_reset(app->submenu);
+    submenu_set_header(app->submenu, "Live Showcase");
+    for(size_t i = 0; i < COUNT_OF(kShowOrder); i++) {
+        const uint8_t id = kShowOrder[i];
+        submenu_add_item(app->submenu, g5_rgb_show_label(id), id, rgb_showcase_cb, app);
+    }
+    uint32_t sel = scene_manager_get_scene_state(app->scene_manager, rgbShowcaseScene);
+    if(sel == 0 && !app->rgb_show_active) {
+        sel = G5_RGB_SHOW_AUTO_TOUR;
+    }
+    submenu_set_selected_item(app->submenu, sel);
+    view_dispatcher_switch_to_view(app->view_dispatcher, beaconListView);
+}
+
+bool rgb_showcase_scene_on_event(void* context, SceneManagerEvent event) {
+    UNUSED(context);
+    UNUSED(event);
+    return false;
+}
+
+void rgb_showcase_scene_on_exit(void* context) {
+    Ghost5App* app = context;
+    ghost_rgb_stop_show_if_active(app);
+    ghost_flipper_led_reset(app);
+    submenu_reset(app->submenu);
 }
 
 void (*const Ghost5App_scene_on_enter_handlers[])(void*) = {
@@ -8286,7 +8993,10 @@ void (*const Ghost5App_scene_on_enter_handlers[])(void*) = {
     scan_rounds_scene_on_enter,
     deauth_confirm_scene_on_enter,
     settings_menu_scene_on_enter,
-    rgb_settings_scene_on_enter};
+    rgb_settings_scene_on_enter,
+    rgb_colors_scene_on_enter,
+    rgb_color_hex_scene_on_enter,
+    rgb_showcase_scene_on_enter};
 
 bool (*const Ghost5App_scene_on_event_handlers[])(void*, SceneManagerEvent) = {
     splash_scene_on_event,
@@ -8335,7 +9045,10 @@ bool (*const Ghost5App_scene_on_event_handlers[])(void*, SceneManagerEvent) = {
     scan_rounds_scene_on_event,
     deauth_confirm_scene_on_event,
     settings_menu_scene_on_event,
-    rgb_settings_scene_on_event};
+    rgb_settings_scene_on_event,
+    rgb_colors_scene_on_event,
+    rgb_color_hex_scene_on_event,
+    rgb_showcase_scene_on_event};
 
 void (*const Ghost5App_scene_on_exit_handlers[])(void*) = {
     splash_scene_on_exit,
@@ -8384,7 +9097,10 @@ void (*const Ghost5App_scene_on_exit_handlers[])(void*) = {
     scan_rounds_scene_on_exit,
     deauth_confirm_scene_on_exit,
     settings_menu_scene_on_exit,
-    rgb_settings_scene_on_exit};
+    rgb_settings_scene_on_exit,
+    rgb_colors_scene_on_exit,
+    rgb_color_hex_scene_on_exit,
+    rgb_showcase_scene_on_exit};
 
 static const SceneManagerHandlers Ghost5App_scene_manager_handlers = {
     .on_enter_handlers = Ghost5App_scene_on_enter_handlers,
@@ -8773,6 +9489,8 @@ void uart_process_line(FuriString* line, void* context) {
         app->bleadv_done = true;
         app->bleadv_waiting = false;
         view_dispatcher_send_custom_event(app->view_dispatcher, GHOST_EVT_BLEADV_DONE);
+    } else if(strncmp(furi_string_get_cstr(line), "BLEBEACON:OK", 12) == 0) {
+        view_dispatcher_send_custom_event(app->view_dispatcher, GHOST_EVT_IBEACON_DONE);
     } else if(strncmp(furi_string_get_cstr(line), "ERR:", 4) == 0) {
         // P4 contract: fw emits machine-parseable ERR:<VERB>:<code> (e.g. ERR:DEAUTH:chan).
         const char* src = furi_string_get_cstr(line) + 4; // skip "ERR:"
@@ -8859,8 +9577,21 @@ void uart_process_line(FuriString* line, void* context) {
         app->hs_error[sizeof(app->hs_error) - 1] = '\0';
         view_dispatcher_send_custom_event(app->view_dispatcher, GHOST_EVT_HS_ERROR);
     } else if(strncmp(furi_string_get_cstr(line), "PMKID:", 6) == 0) {
-        // 5Ghost B3: worker only parses + signals; classify/build/storage stay main-thread.
-        if(g5_pmkid_parse_line(furi_string_get_cstr(line), &app->pmkid_report))
+        // 5Ghost B3 / RGB2-05: worker only parses + records stage + signals; UI/LED stay main-thread.
+        const char* pl = furi_string_get_cstr(line);
+        if(strncmp(pl + 6, "st=", 3) == 0) {
+            const char* st = pl + 9;
+            if(strncmp(st, "sync", 4) == 0) {
+                app->pmkid_stage = 0u;
+            } else if(strncmp(st, "auth", 4) == 0) {
+                app->pmkid_stage = 1u;
+            } else if(strncmp(st, "assoc", 5) == 0) {
+                app->pmkid_stage = 2u;
+            } else if(strncmp(st, "waitm1", 6) == 0) {
+                app->pmkid_stage = 3u;
+            }
+        }
+        if(g5_pmkid_parse_line(pl, &app->pmkid_report))
             view_dispatcher_send_custom_event(app->view_dispatcher, GHOST_EVT_PMKID_DONE);
         else if(app->pmkid_report.state == G5PmkidPending)
             view_dispatcher_send_custom_event(app->view_dispatcher, GHOST_EVT_PMKID_UPDATE);
@@ -9010,6 +9741,7 @@ static Ghost5App* app_alloc() {
     }
 
     app->notif = furi_record_open(RECORD_NOTIFICATION);
+    ghost_flipper_led_init_pool();
     if(!g5_rgb_flipper_led_allowed(&app->rgb_cfg)) {
         ghost_flipper_led_reset(app);
     }
@@ -9053,7 +9785,9 @@ static void app_free(Ghost5App* app) {
     scene_manager_free(app->scene_manager);
     view_dispatcher_free(app->view_dispatcher);
 
-    notification_message(app->notif, &sequence_reset_rgb);
+    // Synchronous drain guarantees NotificationSrv finishes all queued FAP-owned
+    // ring slots and static sequences BEFORE this FAP ELF is unloaded.
+    notification_message_block(app->notif, &sequence_reset_rgb);
     furi_record_close(RECORD_NOTIFICATION);
 
     // 4. Free all 11 custom Canvas views and all 8 GUI modules (zero per-launch leak).
@@ -9114,8 +9848,10 @@ int32_t ghost5_app(void* p) {
     scene_manager_next_scene(app->scene_manager, splashScene);
     view_dispatcher_run(app->view_dispatcher);
 
-    // tell the module to stop any active deauth/AP/portal on exit. The old "Exit" menu item
-    // did this; Back now exits the app, so we send STOP here to cover every exit path.
+    // tell the module to stop any active showcase or deauth/AP/portal on exit. The old "Exit"
+    // menu item did this; Back now exits the app, so we stop showcase & send STOP here to cover
+    // every exit path.
+    ghost_rgb_stop_show_if_active(app);
     if(app->uart_helper) uart_helper_send(app->uart_helper, "STOP\n", 5);
     app_free(app);
     expansion_enable(expansion);
