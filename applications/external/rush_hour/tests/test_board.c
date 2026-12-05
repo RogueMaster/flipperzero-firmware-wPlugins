@@ -57,10 +57,8 @@ static void test_pieces_stop_at_every_edge(void) {
     TutuPiece p[4] = {{2, 4, 2, TUTU_H}, {0, 0, 2, TUTU_H}, {4, 2, 2, TUTU_V}, {0, 1, 2, TUTU_V}};
     TutuBoard b;
     tutu_board_init(&b, p, 4);
-    assert(!tutu_board_can_move(&b, 0, +1));
-    // right edge
-    assert(!tutu_board_can_move(&b, 1, -1));
-    // left edge
+    assert(!tutu_board_can_move(&b, 0, +1)); // right edge
+    assert(!tutu_board_can_move(&b, 1, -1)); // left edge
     assert(!tutu_board_can_move(&b, 2, +1)); // bottom edge
     assert(!tutu_board_can_move(&b, 3, -1)); // top edge
 }
