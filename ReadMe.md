@@ -76,6 +76,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [Avocado Zero v0.1.3 (By Endika)](https://github.com/Endika/flipper-avocado-zero)
 - Updated: [5Ghost Wifi Lab v2.9 (By pingequalab)](https://github.com/pingequalab/5ghost-wifi-lab)
 - Added: [Signal School v1.0 (By Baris Mert)](https://github.com/barismert98/signal-school)
+- OFW: NFC: [MIFARE Classic emulation passes IronLogic CP-Z-2 readers (HALT, short frames, probe) #4545 (By mishamyte)](https://github.com/flipperdevices/flipperzero-firmware/pull/4545)
 
 <a name="release"></a>
 

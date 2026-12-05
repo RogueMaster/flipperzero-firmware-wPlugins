@@ -194,7 +194,6 @@ static bool fake_rename(void* ctx, const char* src, const char* dst) {
     if(!s) {
         return false;
     }
-
     if(fp->force_rename_fail_dst[0] && strcmp(fp->force_rename_fail_dst, dst) == 0) {
         return false;
     }
@@ -395,6 +394,7 @@ static void test_all_backup_slots_full_blocks_without_overwriting(void) {
     fake_port_bind(&fp, &port);
 
     fill_backup_slots(&fp);
+
     const uint8_t garbage[3] = {0xAA, 0xBB, 0xCC};
     fake_set_bytes(&fp, MAIN_PATH, garbage, sizeof(garbage));
 
