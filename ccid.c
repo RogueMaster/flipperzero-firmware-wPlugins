@@ -412,6 +412,8 @@ size_t seader_ccid_process(Seader* seader, uint8_t* cmd, size_t cmd_len) {
         if(message.bMessageType == CCID_MESSAGE_TYPE_RDR_TO_PC_PARAMETERS) {
             SEADER_VERBOSE_D(TAG, "Got Parameters");
             if(seader_uart->T == 1) {
+                // a SAM powered again restarts its T=1 sequence numbers
+                seader_t_1_reset(seader_uart);
                 seader_t_1_set_IFSD(seader);
             } else {
                 seader_worker_send_version(seader);
