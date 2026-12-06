@@ -102,6 +102,14 @@ void seader_ccid_check_for_sam(SeaderUartBridge* seader_uart) {
     seader_ccid_GetSlotStatus(seader_uart, 0);
 }
 
+void seader_ccid_power_off(SeaderUartBridge* seader_uart) {
+    for(uint8_t slot = 0; slot < SEADER_CCID_SLOT_COUNT; slot++) {
+        if(seader_ccid_slot_state(seader_uart, slot)->powered) {
+            seader_ccid_IccPowerOff(seader_uart, slot);
+        }
+    }
+}
+
 void seader_ccid_GetSlotStatus(SeaderUartBridge* seader_uart, uint8_t slot) {
     SEADER_VERBOSE_D(TAG, "seader_ccid_GetSlotStatus(%d)", slot);
     uint8_t frame[2 + 10 + 1] = {0};
