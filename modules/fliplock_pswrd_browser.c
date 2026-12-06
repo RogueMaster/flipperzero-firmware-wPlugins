@@ -328,7 +328,7 @@ static void fliplock_pswrd_browser_draw_action_menu(
         box_y + 4U,
         AlignLeft,
         AlignTop,
-        pswrd_menu ? "Options" : "Create");
+        create_menu ? "Create" : "Options");
 
     canvas_draw_line(
         canvas, box_x + 1U, box_y + 12U, box_x + box_w - 2U, box_y + 12U);
