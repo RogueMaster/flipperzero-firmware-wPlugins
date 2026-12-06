@@ -40,6 +40,12 @@ typedef struct {
     bool has_sam;
     uint8_t sam_slot;
     uint8_t retries;
+    /* T=1 parameters set, no block from the SAM yet. */
+    bool t1_unanswered;
+    /* Fi/Di from the ATR, after no answer at the default. */
+    bool ta1_fidi;
+    /* Power off sent after a mute power on. */
+    bool cold_reset;
     SeaderCcidSlotState slots[SEADER_CCID_SLOT_COUNT];
 } SeaderCcidState;
 
