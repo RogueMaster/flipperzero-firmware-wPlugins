@@ -521,9 +521,7 @@ static void nfc_stock_inventory_refresh(NfcStockApp *app) {
   size_t count = 0;
   if (!fs_read_all_stock_items(app->active_db_path, &items, &count) ||
       count == 0) {
-    if (items) {
-      free(items);
-    }
+    free(items);
     nfc_stock_inventory_show_empty(app);
     return;
   }
