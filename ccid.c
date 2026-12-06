@@ -96,6 +96,9 @@ void seader_ccid_check_for_sam(SeaderUartBridge* seader_uart) {
     ccid_state->has_sam = false; // If someone is calling this, reset sam state
     ccid_state->sam_slot = 0;
     ccid_state->retries = 3;
+    ccid_state->t1_unanswered = false;
+    ccid_state->ta1_fidi = false;
+    ccid_state->cold_reset = false;
     for(size_t slot = 0; slot < SEADER_CCID_SLOT_COUNT; slot++) {
         ccid_state->slots[slot].powered = false;
     }
@@ -164,7 +167,7 @@ void seader_ccid_SetParameters(Seader* seader, uint8_t slot) {
         frame[2 + 15] = seader_uart->t1.ifsc; //bIFSC
         frame[2 + 16] = 0x00; //bNadValue
     } else if(seader_uart->T == 1) {
-        frame[2 + 10] = 0x11; //atr[2]; //bmFindexDindex
+        frame[2 + 10] = seader_ccid_state(seader_uart)->ta1_fidi ? atr[2] : 0x11; //bmFindexDindex
         frame[2 + 11] = 0x10; //bmTCCKST1
         frame[2 + 12] = 0x00; //bGuardTimeT1
         frame[2 + 13] = 0x4d; //atr[6]; //bWaitingIntegerT1
@@ -399,6 +402,23 @@ size_t seader_ccid_process(Seader* seader, uint8_t* cmd, size_t cmd_len) {
             return message.consumed;
         }
         if(message.bError != 0) {
+            // no answer at the default rate: cold reset, then the Fi/Di of the ATR
+            if(message.bError == CCID_ERROR_ICC_MUTE && ccid_state->t1_unanswered &&
+               !ccid_state->ta1_fidi) {
+                ccid_state->t1_unanswered = false;
+                ccid_state->ta1_fidi = true;
+                ccid_state->has_sam = false;
+                seader_ccid_IccPowerOff(seader_uart, message.bSlot);
+                return cmd_len;
+            }
+            // no ATR: one cold reset, a reader can keep the slot active after a failed power on
+            if(message.bError == CCID_ERROR_ICC_MUTE && !ccid_state->has_sam &&
+               message.bMessageType == CCID_MESSAGE_TYPE_RDR_TO_PC_DATA_BLOCK &&
+               !ccid_state->cold_reset) {
+                ccid_state->cold_reset = true;
+                seader_ccid_IccPowerOff(seader_uart, message.bSlot);
+                return cmd_len;
+            }
             switch(message.bError) {
             case CCID_ERROR_ICC_MUTE:
                 FURI_LOG_W(TAG, "CCID error ICC_MUTE");
@@ -422,6 +442,7 @@ size_t seader_ccid_process(Seader* seader, uint8_t* cmd, size_t cmd_len) {
             if(seader_uart->T == 1) {
                 // a SAM powered again restarts its T=1 sequence numbers
                 seader_t_1_reset(seader_uart);
+                ccid_state->t1_unanswered = true;
                 seader_t_1_set_IFSD(seader);
             } else {
                 seader_worker_send_version(seader);
@@ -436,6 +457,7 @@ size_t seader_ccid_process(Seader* seader, uint8_t* cmd, size_t cmd_len) {
                         seader_worker_process_sam_message(
                             seader, message.payload, message.dwLength);
                     } else if(seader_uart->T == 1) {
+                        ccid_state->t1_unanswered = false;
                         seader_recv_t1(seader, &message);
                     }
                 } else {
