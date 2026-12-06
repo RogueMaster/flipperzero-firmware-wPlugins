@@ -81,8 +81,10 @@ This software is for experimental purposes only and is not meant for any illegal
 - OFW: Storage: [Fix SD-card modification timestamps by packing seconds in two-second units](https://github.com/flipperdevices/flipperzero-firmware/pull/4540)
 - OFW: RTC: [Keep the running second across reboots](https://github.com/flipperdevices/flipperzero-firmware/pull/4541)
 - UL: Clock & Alarm: [Add multiple alarms with weekday selection](https://github.com/DarkFlippers/unleashed-firmware/pull/1250)
-- UL: Animations: [Add Happy Holidays, Sleigh Ride, and New Year dolphin animations (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/7aa256f6d73d1e7c89e10d4d4582baf5504c91aa)
 - Updated: [NFC Seader v4.2 (By bettse)](https://github.com/bettse/seader)
+- UL: NFC: [Stop Opal, Myki and ITSO parsers crashing on a DESFire file that was not read (By Endika)](https://github.com/DarkFlippers/unleashed-firmware/pull/1255)
+- UL: Animations: [Add Happy Holidays, Sleigh Ride, and New Year dolphin animations (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/7aa256f6d73d1e7c89e10d4d4582baf5504c91aa)
+- Animations: [Add Fireplace dolphin animations (By xMasterX)](https://github.com/RogueMaster/flipperzero-firmware-wPlugins/commit/3161c1f8ec62968e154b3f0b5d7a76b6a5e7926f)
 
 <a name="release"></a>
 

@@ -1,191 +1,60 @@
 ## Main changes
 - Current API: 88.30
 - Apps: Build tag (**5dec2026**) - **Check out more Apps updates and fixes by following** [this link](https://github.com/xMasterX/all-the-plugins/commits/dev)
-- SubGHz: **New protocol - BelKorn, 118 bits, rolling code with no encryption, 36-bit serial, with custom buttons and Add Manually** - (Korn, BelGate, Furniteh, Euro5 and other rebrands; the frame carries no manufacturer field, so they all read as `BelKorn`)
-- SubGHz: **New KeeLoq manufacturer - FAAC FIX, with `KL: FAAC FIX` in Add Manually and custom button support** (thanks @Anat01y)
-- SubGHz: **Alutech AT-4N: Add Manually `Alutech AT4L` (`0x1Dxxxxxx` prefix) and full smart clone packs in CounterMode 1 & 2** - Mode 1 uses a 3-press cycle (`0x0000` x4, `0x0001` x4, then `0xFFFE` x4 + `0xFFFF` x4 in one press for MCSW-3.3M); Mode 2 sends `0x0000..0x0005` (14 frames) in a single press while preserving the file counter
-- SubGHz: **The read list names the system a multi-system protocol decoded, instead of the protocol - CAME, Nice FloR-S, Faac SLH and KeeLoq**
-- SubGHz: **DEA Mio preserves the original remote's discriminator, shows it as `Ds:`, and asks for it in Advanced Add Manually**
-- SubGHz: **Stilmatic (R-Tech, Grow Swing and other rebrands) preserves the original remote's discriminator (12-bit by default, also covers 8/10-bit remotes), shows it as `Ds:`, and asks for it in Advanced Add Manually**
-- SubGHz: **Add Manually now has one entry per system, followed by a frequency/modulation picker listing the system's own frequencies first and every other one below**
-- SubGHz: **Advanced Add Manually asks for TE (Princeton, ZKTeco, FAAC TM) and guard time (Princeton, ZKTeco) where the protocol carries them**
-- SubGHz: **`More` on a saved RAW file now has an `Edit` entry that opens it straight in Sub-GHz RAW Edit and returns to Sub-GHz when you leave the editor** (by @Lechnio | PR #1221)
-- Apps: **Sub-GHz RAW Edit v2.0 ships with the firmware now** - no longer part of the extra pack; SD-backed editing with no length limit, Copy/Paste, Undo history, Decode and Locate (by [Lechnio](https://github.com/Lechnio/SubGHz-RAW-Edit))
-- Apps: **New app - SIM800, drives a SIM800 GSM module over GPIO UART: voice calls, SMS (including multipart & UCS2/Cyrillic), incoming SMS alerts, phonebook & SMS presets, inbox, USSD, DTMF, audio and power commands** - `Apps -> GPIO -> SIM800`, see [wiring and powering](/documentation/SIM800.md)
-- Archive: **New `Phone` tab for the SIM800 phonebook - a `.phone` entry opens straight in the app**
-- BadUSB: **New `DUCKY_LANG` script command - a script picks its own keyboard layout from `badusb/assets/layouts/<name>.kl`, instead of every script running on the one layout set in the app** (the native `.kl` map is ASCII only, and a missing or invalid name falls back to the built-in en-US) (by @ANTONiO-eagle | PR #1224 | Closes #1218)
-- JS: **New `usbdisk.createImage(path, size)` method to create empty disk images**
-- NFC: **Recover and restore the 3DES key on counterfeit/magic Ultralight-C cards** - use `Read -> More -> Recover Key`, crack the key in [qUnleashed](https://github.com/DarkFlippers/qUnleashed), then `More -> Finish Key Recovery` to restore it and add it to the dictionary (genuine NXP cards are automatically detected and refused; based on noproto & doegox's "BREAKMEIFYOUCAN!" attack) (by @mishamyte | PR #1248)
+- NFC: Stop Opal, Myki and ITSO parsers crashing on a DESFire file that was not read (#1255) (by @Endika | PR #1255)
 ## Other changes
-- OFW: fix: resolve PVS-Studio warnings reported on dev
-- OFW: Fix BLE key storage callback lifetime across radio restarts
-- OFW: Fix BadUSB `MOUSESCROLL`/`MOUSEMOVE` reading past end of line without arguments
-- OFW: Storage CLI: stop `storage write` and `read_chunks` when the host closes the session
-- OFW: BLE HID service: only claim GATT writes to its own attributes
-- NFC: **Fix third-party NFC apps reading the wrong NTAG/Ultralight pages (Weebo "Wrong password" on every amiibo) - the Ultralight AES fields no longer sit in the middle of `MfUltralightData`**
-- NFC: **Fix Texkom reader crashing when the speaker / TIM16 bus is busy**
-- NFC: **Fix MIFARE Classic emulation not being accepted by IronLogic readers (firmware 7.20 and 7.28) - HALT and short frames are now handled like a real card** (by @mishamyte | PR #1254)
-- SubGHz: **Half-rate KeeLoq remotes now show their real manufacturer instead of `Crypt Key`, marked as `KL HR` in the read list and `66b HR` in signal info**
-- SubGHz: **Fix KeeLoq/KeeloqHR false positives on ~250us 66-bit remotes by tightening sync-gap bounds and validating bit period**
-- SubGHz: **Fix missing read list beep/buzz with `Delete old signals` on when memory or the list is full**
-- Remote Analyzer: **Drop BelGate (now a firmware Sub-GHz protocol) and list self-decoded protocols in `How to use`**
-- SubGHz: **Advanced Add Manually key field is now as long as the protocol's bits, instead of padding it with `00` to 8 bytes**
-- SubGHz: **`subghz rx`, `tx` and `tx_from_file` over the CLI work on the internal radio again, instead of stopping at `Device 0 failed to start`** (by @GodKimba | PR #1216 | Fixes #1215)
-- SubGHz: **Feron frames are verified against their checksum, instead of any 32 bits that fit the timings decoding as Feron** (by @Lechnio | PR #1219)
-- SubGHz: **A settings file from another firmware no longer hides whole groups of protocols in Read - only the bits the `Ignore` options own are kept from a saved `IgnoreFilter`** (by @Lechnio | PR #1220)
-- RFID: **Fix Gallagher writes to EM4305 being shifted by one bit, so the written tag did not read back** (by @Firat17aze | PR #1217)
-- SubGHz: **`Signal settings` and `Radio settings` ship as embedded `.fal` plugins, so their scenes are only resident while the page is open** (by @Lechnio | PR #1222)
-- SubGHz: **Two more frequencies in the default list - 317.0 and 336.1 MHz**
-- SubGHz: **Fix `Edit button` in Signal Settings not saving the new button to the file for static protocols**
-- JS: **Fix `subghz.isExternal()` reporting internal radio when an external CC1101 is connected**
-- GUI: **Fix TextInput writing past its buffer when drawing the cursor and mishandling 256+ character strings** (by @jeje77131 | PR #1239)
-- SubGHz: **Serialize receive history between the worker and GUI, and keep the open signal from being dropped when `Delete old signals` is on** (by @jeje77131 | PR #1240)
-- SubGHz: **Fix renaming a saved file with a 64+ character name dropping its `.sub` extension** (by @jeje77131 | PR #1242)
-- Furi: **`realloc()` copies only the old block when growing, and `calloc()` checks for overflow** (by @jeje77131 | PR #1243)
-- SubGHz: **Security+ 1.0 & 2.0: decode LiftMaster multi-protocol remotes (1.0 shortened start pulses; 2.0 ~1 ms lead-in burst with ~4.5 ms half-gaps) and fix Security+ 1.0 low-counter / odd-step emulation** (thanks @matzi667 | Fixes #1247)
-- SubGHz: **Fix transmitter scene including `devices.c` instead of `devices.h`** (by @jgalea | PR #1228)
-- Anims: Add winter animations
+- None yet.
 <br><br>
 
 ----
 
-### Added:
-- Apps:
-  - Games: Checkers (by @H4W9)
-  - GPIO: CAN Commander (by @MatthewKuKanich)
-  - NFC:
-    - ISO 15693-3 NFC Writer (by @ch4istO)
-    - UL-C Bruteforce (by @noproto)
-    - UL-C Relay (by @noproto)
-    - ULCFkey (by @noproto)
-  - Sub-GHz: ProtoPirate (by @RocketGod-git & @xMasterX & @zero-mega et al.)
-  - Tools: Flipper Wedge (by @dangerous-tac0s)
-- Sub-GHz:
-  - UL: Add support for 42+ Keeloq based systems (with partial Add Manually support) (by @zero-mega, @xMasterX, ARF Team)
-  - UL: Cardin S449 protocol full support (64bit keeloq) (with Add manually, and all button codes) (use FSK12K modulation to read the remote) (by @xMasterX & @zero-mega)
-  - UL: Beninca ARC AES128 protocol full support (128bit dynamic) (with Add manually, and 2 button codes) (by @xMasterX & @zero-mega)
-  - UL: Jarolift protocol full support (72bit dynamic) (with Add manually, and all button codes) (by @xMasterX & d82k & Steffen (bastelbudenbuben de))
-  - UL: Treadmill37 protocol support (37bit static) (by @xMasterX)
-  - UL: Ditec GOL4 protocol (with programming mode, button switch, add manually) (by @xMasterX & @zero-mega)
-  - UL: KeyFinder protocol (24bit static) (by @xMasterX & @mishamyte)
-  - UL: Nord ICE protocol (33 bits, Static) (by @xMasterX)
-  - UL: Allstar Firefly 318ALD31K protocol (18 bits, Static) (by @jlaughter)
-  - UL: Add CAME TOP44FGN support in CAME TWEE protocol (by @xMasterX)
-  - UL: New modulation FSK with 12KHz deviation (by @xMasterX)
-  - UL: KingGates Stylo 4k Add manually and button switch support and refactoring of encoder (by @xMasterX)
-  - UL: Stilmatic (R-Tech) 12bit discr. fix & button 9 support (two buttons hold simulation) (mapped on arrow keys) (by @xMasterX)
-  - UL: Sommer last button code 0x6 support (mapped on arrow keys) (by @xMasterX)
-  - UL: V2 Phoenix (Phox) added 2 counter modes support (docs updated) (by @xMasterX)
-  - UL: Add 390MHz and 430.5MHz to default hopper list (6 elements like in OFW) (works well with Hopper RSSI level set for your enviroment) (by @xMasterX)
-  - UL: Add signals button editor and real remote simulation (full signal transmit with just one click) (by @Dmitry422)
-  - UL: KeeLoq add counter mode 7 (sends 7 signals increasing counter with 0x3333 steps) - may bypass counter on some receivers! (by @xMasterX)
-  - UL: TX Power setting (by @LeeroysHub)
-  - UL: Somfy Keytis button switch and Add Manually support (by @xMasterX)
-  - UL: Genius Echo/Bravo add 2 buttons hold simulation (0xB btn code) (by @xMasterX)
-  - UL: Add all 0x0s and all 0xFs KeeLoq MF codes for normal and simple learning (by @xMasterX)
-  - UL: Better support for CAME Atomo type remotes (TOPD4REN) (decode + button codes) (by @xMasterX & Roman)
-- NFC:
-  - Add Mifare Ultralight C Write Support (#524 by @haw8411)
-  - UL: Add ISO15693-3 and SLIX write-back support (by @DoniyorI)
-  - UL: Add new parsers SZPPK, SKPPK and SevPPK, upgrade Plantain parser, fix TwoCities parser (by @mxcdoam)
-- OFW PR 4343: RFID: Add Indala 224-bit (long format) protocol support (by @kuzaxak)
-- UL: JS: Add IR capabilities to the JS engine (by @LuisMayo)
-- FBT: Allow apps to specify custom cflags (by @WillyJL)
-- UL: Docs: Add [full list of supported SubGHz protocols](https://github.com/Next-Flip/Momentum-Firmware/blob/dev/documentation/SubGHzSupportedSystems.md) and their frequencies/modulations that can be used for reading remotes (by @xMasterX)
-UL: API: Add `canvas_get_buffer`, `canvas_get_buffer_size` to public API (by @xMasterX)
+[-> How to install firmware](https://github.com/DarkFlippers/unleashed-firmware/blob/dev/documentation/HowToInstall.md)
 
-### Updated:
-- Apps:
-  - XERO: MFKey: 4.1 with 40% faster key recovery, improved memory efficiency (by @dchristle), new SEN dictionary for 10x faster recovery (by @noproto)
-  - UL: Update Sub-GHz apps for FM12K modulation (by @xMasterX)
-  - UL: USB/BT Remote: PTT improvements (by @hryamzik)
-  - Ami Tool: Remove copyrighted names, write card fully using low level poller (by @Firefox2100)
-  - CAN Tools: Parity with DBC format, support importing DBC files (by @MatthewKuKanich)
-  - ESP Flasher: Bump Marauder 1.14.3 (by @justcallmekoko) FlipperHTTP 2.1.1 (by @jblanked) Blackmagic 0.1.2-rc (by @hedger), quick flash fix (by @xMasterX), advanced flashing mode (by @H4W9)
-  - ESP32 WiFi Marauder: Marauder 1.12.0 support (by @pfefferle), Marauder 1.10.0 support (by @justcallmekoko), Marauder 1.9.0 support (by @H4W9)
-  - FlipLibrary: Added Fahrenheit, current weather, and wind speed/direction (by @H4W9)
-  - FlipSocial: Autocomplete, keyboard improvements, explore and profile view enhancements, bugfixes (by @jblanked)
-  - FlipWeather: Added Fahrenheit, current weather, and wind speed/direction, custom location option (by @H4W9)
-  - Free Roam: Minimap, code optimization, ux improvements, online mode, option to hide/show player (by @jblanked)
-  - Flipper Blackhat: TUI command (by @o7-machinehum)
-  - Geometry Dash: Major refactor, bugfixes and performance improvements, rename from Geometry Flip (by @gooseprjkt)
-  - GhostESP: Many bugfixes, added Flock Detection, Flock List, and Stop Flock Detection commands (by @jaylikesbunda)
-  - HC-SR04 Distance Sensor: Option to change measure units (by @Tyl3rA)
-  - IconEdit: Save/Send animations, settings tab with canvas scale and cursor guides, bugfixes (by @rdefeo)
-  - INA2xx INA Meter: Fixed application freezing when the sensor is not connected (by @cepetr)
-  - KT0803 FM Transmitter: Many bugfixes (by @nixvio64)
-  - Lidar Emulator: Settings menu with external output and 5V power on support, separate thread for timing the infrared signal (by @ANTodorov)
-  - Lidar Emulator: Support external IR boards (by @ANTodorov)
-  - Metroflip: Bugfixes (by @baalpeteor2)
-  - NearbyFiles: GPS Baudrate selection, Ability to add GPS to file (by @xMasterX)
-  - NFC Login: Code refactor, bugfixes, renamed from NFC PC Login, restore BLE profile on app exit (by @Play2BReal)
-  - Passy: Bugfixes, Save advanced files as well (by @bettse)
-  - Picopass: Option to Create credential without a card (by @redteamlife), info screen improvements, allow Emulation of NRMAC dumped cards, Clean MKF option (by @bettse)
-  - Seader: SAM ATR3 support, better IFSC/IFSD handling, various improvements (by @bettse), reverse engineered U90 packet, SNMP support, multi-card selection, memory optimization, refactoring (by @cindersocket)
-  - Seos Compatible: Seos write support, various improvements (by @aaronjamt), support switching key sets (by @pcunning), code refactoring, various bugfixes (by @bettse)
-  - Sub-GHz Scheduler: Added new interval times, bugfixes and improvements (by @shalebridge)
-  - Tetris: Various bugfixes (by @Bricktech2000)
-  - Unitemp: Numerous improvements from @MLAB-project fork (by @MLAB-project), Many changes, new sensors and code refactoring in v2.0 (by @quen0n)
-  - Weebo: Cycle between .nfc files in the same directory (by @sethgregory), new figure IDs (by @Brickleberry19), bugfixes and refactoring (by @bettse)
-  - XRemote: Add dolphin xp and crash bugfix (by @teohumeau)
-  - Yatzee: Fix Full House calculation, improve code readability (by @zessx)
-- Sub-GHz:
-  - Sub-GHz app is now external on SD card, like on OFW (by @WillyJL)
-    - This was done to free some space on flash, which is always running out
-    - It means RAM consumption while using the Sub-GHz app has increased
-    - Usability remains mostly unaffected, our testing showed it can receive up to ~50 signals normally and ~10 signals with qFlipper / Flipper Mobile App connected
-    - You may experience some "out of memory" messages, this is inevitable as RAM eventually fragments and needs to be rearraged, simply resume as normal after the reboot
-  - Add Manually menu transparently refactored into a "separate app" for lower RAM usage, it is still accessed as before from Sub-GHz app (by @WillyJL)
-  - UL: Counter editor refactoring (by @Dmitry422)
-  - UL: Alutech AT-4N & Nice Flor S turbo speedup (by @Dmitry422)
-  - UL: Sommer fm2 in Add manually now uses FM12K modulation (Sommer without fm2 tag uses FM476) (try this if regular option doesn't work for you) (by @xMasterX)
-  - UL: Replaced Cars ignore option with Revers RB2 protocol ignore option (by @xMasterX)
-  - UL: Improve docs on low level code (by @Dmitry422)
-  - UL: KeeLoq display decrypted `Hop` instead of showing encrypted as is (encrypted non byte reversed hop is still displayed in `Key` field) (by @xMasterX)
-  - UL: BFT KeeLoq try decoding with zero seed too (by @xMasterX)
-  - UL: KeeLoq display BFT programming mode TX (when arrow button is held) (by @xMasterX)
-  - UL: Signal Settings Improvements (by @Dmitry422)
-  - UL: KeeLoq change delta size (by @xMasterX)
-- Archive: Support opening and pinning ProtoPirate files from Archive (#510 by @LeeroysHub)
-- Display: Extend lcd contrast range to -10 to +18 (by @ShaTie)
-- OFW PR 4297: RFID: Make FDX-B readout more descriptive (by @snowsign)
-- OFW PR 4320: API: Make `view_port_send_to_back()` public (by @loftyinclination)
+[-> Unleashed FW Web Installer](https://web.unleashedflip.com)
 
-### Fixed:
-- Sub-GHz:
-  - Fix display of memory full (by @WillyJL)
-  - UL: Fixed button mapping for FAAC RC/XT (by @xMasterX)
-  - UL: Possible Sommer timings fix (by @xMasterX)
-  - UL: Various fixes and cleanup (by @xMasterX)
-  - UL: Nice Flor S remove extra uint64 variable (by @xMasterX)
-  - UL: Fix Alutech AT4N false positives (by @xMasterX)
-  - UL: Fix documentation link for HT12A protocol (by @carlogrisetti)
-  - UL: BFT Mitto fix decode bug (seed was not resetting after one successful decode) (by @xMasterX)
-  - UL: KeeLoq fix display of AN-Motors and HCS101 keys (by @xMasterX)
-  - UL: Fix CAME TWEE repeats count for button click (by @xMasterX)
-  - UL: Fix small logic error in KingGatesStylo4k protocol (by @xMasterX & @X-Stuff)
-  - UL: Improve Nice FLO decoding (by @xMasterX & Roman)
-  - UL: Fix duplicate code in RAW protocol (by @xMasterX)
-  - UL: Fix FAAC SLH wrong decode/encode, apply little code cleanup (by @xMasterX)
-- NFC:
-  - Fix sending 32+ byte ISO 15693-3 commands (by @WillyJL)
-  - Fixes to `READ_MULTI` and `GET_BLOCK_SECURITY` commands in ISO 15693-3 emulation (#501 by @WillyJL & aaronjamt)
-  - Fix Type 4 Tag read edge case for cards not supporting specific EF in DF select mode (by @WillyJL)
-  - Fix CLI with NTAG4xx and Type 4 Tag support (by @WillyJL)
-  - UL: Fix LED not blinking at SLIX unlock (by @xMasterX)
-  - UL: Fix "MIR" and other EMV cards crash on Read (by @Dmitry422)
-  - OFW PR 4362: Fix BusFault in Write to Initial Card (by @akrylysov)
-  - OFW PR 4369: Fix stack buffer overflows in MFUL FAST_READ and DESFire file settings parsers (by @qp-x-qp)
-- GUI: Optimize RAM usage of FileBrowser (by @WillyJL)
-- Archive: Fix wrong cursor when opening dirs with more than 220 files (by @WillyJL)
-- uFBT: Fix .clangd config for IDEs besides VSCode (by @WillyJL)
-- UL: Settings: Storage settings exit scenes properly if used via favourites (by @xMasterX)
-- UL: UI: Some small changes (by @xMasterX)
-- OFW PR 4364: JS: Address utf8 support when uploading JavaScript application (by @bekindpleaserewind)
-- OFW PR 4338: USB: Fix USB HID keyboard LED state reporting (by @Caballosanex)
+## Please support development of the project
 
-### Removed:
-- Sub-GHz:
-  - Removed Starline, ScherKhan and Kia protocols from main Sub-GHz app, they can be decoded with `Apps > Sub-GHz > ProtoPirate` external app
-  - Disabled X10 and Hormann Bisecur protocols due to flash space constraints and very limited usefulness, Momentum now has the same protocol list as Unleashed
-- Desktop: Removed winter holidays anims
+| Service                                                                                                                                                                                        | Remark                    | QR Code                                                                                                                                                                                                                             | Link/Wallet                                                                                       |
+|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------|
+| <img src="https://cdn.simpleicons.org/patreon/dark/white" alt="Patreon" width="14"/> **Patreon**                                                                                               |                           | <div align="center"><a href="https://github.com/user-attachments/assets/a88a90a5-28c3-40b4-864a-0c0b79494a42"><img src="https://github.com/user-attachments/assets/da3a864d-d1c7-42cc-8a86-6fcaf26663ec" alt="QR image"/></a></div> | [patreon.com/mmxdev](https://patreon.com/mmxdev)                                                  |
+| <img src="https://cdn.simpleicons.org/boosty" alt="Boosty" width="14"/> **Boosty**                                                                                                             | patreon alternative       | <div align="center"><a href="https://github.com/user-attachments/assets/893c0760-f738-42c1-acaa-916019a7bdf8"><img src="https://github.com/user-attachments/assets/da3a864d-d1c7-42cc-8a86-6fcaf26663ec" alt="QR image"/></a></div> | [boosty.to/mmxdev](https://boosty.to/mmxdev)                                                      |
+| <img src="https://gist.githubusercontent.com/m-xim/255a3ef36c886dec144a58864608084c/raw/71da807b4abbd1582e511c9ea30fad27f78d642a/cloudtips_icon.svg" alt="Cloudtips" width="14"/> CloudTips    | only RU payments accepted | <div align="center"><a href="https://github.com/user-attachments/assets/5de31d6a-ef24-4d30-bd8e-c06af815332a"><img src="https://github.com/user-attachments/assets/da3a864d-d1c7-42cc-8a86-6fcaf26663ec" alt="QR image"/></a></div> | [pay.cloudtips.ru/p/7b3e9d65](https://pay.cloudtips.ru/p/7b3e9d65)                                |
+| <img src="https://raw.githubusercontent.com/gist/PonomareVlad/55c8708f11702b4df629ae61129a9895/raw/1657350724dab66f2ad68ea034c480a2df2a1dfd/YooMoney.svg" alt="YooMoney" width="14"/> YooMoney | only RU payments accepted | <div align="center"><a href="https://github.com/user-attachments/assets/33454f79-074b-4349-b453-f94fdadc3c68"><img src="https://github.com/user-attachments/assets/da3a864d-d1c7-42cc-8a86-6fcaf26663ec" alt="QR image"/></a></div> | [yoomoney.ru/fundraise/XA49mgQLPA0.221209](https://yoomoney.ru/fundraise/XA49mgQLPA0.221209)      |
+| <img src="https://cdn.simpleicons.org/tether" alt="USDT" width="14"/> USDT                                                                                                                     | TRC20                     | <div align="center"><a href="https://github.com/user-attachments/assets/0500498d-18ed-412d-a1a4-8a66d0b6f057"><img src="https://github.com/user-attachments/assets/da3a864d-d1c7-42cc-8a86-6fcaf26663ec" alt="QR image"/></a></div> | `TSXcitMSnWXUFqiUfEXrTVpVewXy2cYhrs`                                                              |
+| <img src="https://cdn.simpleicons.org/ethereum" alt="ETH" width="14"/> ETH                                                                                                                     | BSC/ERC20-Tokens          | <div align="center"><a href="https://github.com/user-attachments/assets/0f323e98-c524-4f41-abb2-f4f1cec83ab6"><img src="https://github.com/user-attachments/assets/da3a864d-d1c7-42cc-8a86-6fcaf26663ec" alt="QR image"/></a></div> | `0xFebF1bBc8229418FF2408C07AF6Afa49152fEc6a`                                                      |
+| <img src="https://cdn.simpleicons.org/bitcoin" alt="BTC" width="14"/> BTC                                                                                                                      |                           | <div align="center"><a href="https://github.com/user-attachments/assets/5a904d45-947e-4b92-9f0f-7fbaaa7b37f8"><img src="https://github.com/user-attachments/assets/da3a864d-d1c7-42cc-8a86-6fcaf26663ec" alt="QR image"/></a></div> | `bc1q0np836jk9jwr4dd7p6qv66d04vamtqkxrecck9`                                                      |
+| <img src="https://cdn.simpleicons.org/solana" alt="SOL" width="13"/> SOL                                                                                                                       | Solana/Tokens             | <div align="center"><a href="https://github.com/user-attachments/assets/ab33c5e0-dd59-497b-9c91-ceb89c36b34d"><img src="https://github.com/user-attachments/assets/da3a864d-d1c7-42cc-8a86-6fcaf26663ec" alt="QR image"/></a></div> | `DSgwouAEgu8iP5yr7EHHDqMNYWZxAqXWsTEeqCAXGLj8`                                                    |
+| <img src="https://cdn.simpleicons.org/dogecoin" alt="DOGE" width="14"/> DOGE                                                                                                                   |                           | <div align="center"><a href="https://github.com/user-attachments/assets/2937edd0-5c85-4465-a444-14d4edb481c0"><img src="https://github.com/user-attachments/assets/da3a864d-d1c7-42cc-8a86-6fcaf26663ec" alt="QR image"/></a></div> | `D6R6gYgBn5LwTNmPyvAQR6bZ9EtGgFCpvv`                                                              |
+| <img src="https://cdn.simpleicons.org/litecoin" alt="LTC" width="14"/> LTC                                                                                                                     |                           | <div align="center"><a href="https://github.com/user-attachments/assets/441985fe-f028-4400-83c1-c215760c1e74"><img src="https://github.com/user-attachments/assets/da3a864d-d1c7-42cc-8a86-6fcaf26663ec" alt="QR image"/></a></div> | `ltc1q3ex4ejkl0xpx3znwrmth4lyuadr5qgv8tmq8z9`                                                     |
+| <img src="https://bitcoincash.org/img/green/bitcoin-cash-circle.svg" alt="BCH" width="14"/> BCH                                                                                                |                           | <div align="center"><a href="https://github.com/user-attachments/assets/7f365976-19a3-4777-b17e-4bfba5f69eff"><img src="https://github.com/user-attachments/assets/da3a864d-d1c7-42cc-8a86-6fcaf26663ec" alt="QR image"/></a></div> | `qquxfyzntuqufy2dx0hrfr4sndp0tucvky4sw8qyu3`                                                      |
+| <img src="https://cdn.simpleicons.org/monero" alt="XMR" width="14"/> XMR                                                                                                                       | Monero                    | <div align="center"><a href="https://github.com/user-attachments/assets/96186c06-61e7-4b4d-b716-6eaf1779bfd8"><img src="https://github.com/user-attachments/assets/da3a864d-d1c7-42cc-8a86-6fcaf26663ec" alt="QR image"/></a></div> | `41xUz92suUu1u5Mu4qkrcs52gtfpu9rnZRdBpCJ244KRHf6xXSvVFevdf2cnjS7RAeYr5hn9MsEfxKoFDRSctFjG5fv1Mhn` |
+| <img src="https://cdn.simpleicons.org/ton" alt="TON" width="14"/> TON                                                                                                                          |                           | <div align="center"><a href="https://github.com/user-attachments/assets/92a57e57-7462-42b7-a342-6f22c6e600c1"><img src="https://github.com/user-attachments/assets/da3a864d-d1c7-42cc-8a86-6fcaf26663ec" alt="QR image"/></a></div> | `UQCOqcnYkvzOZUV_9bPE_8oTbOrOF03MnF-VcJyjisTZmsxa`                                                |
+
+#### Thanks to our sponsors who supported project in the past and special thanks to sponsors who supports us on regular basis
+
+@mishamyte, ClaraCrazy, Pathfinder [Count Zero cDc], callmezimbra, Quen0n, MERRON, grvpvl (lvpvrg), art_col, ThurstonWaffles, Moneron, UterGrooll, LUCFER, Northpirate, zloepuzo, T.Rat, Alexey B., ionelife, ...
+and all other great people who supported our project and me (xMasterX), thanks to you all!
+
+## **Recommended update option - Web Updater**
+
+### What `e`, ` `, `c` means? What I need to download if I don't want to use Web updater?
+
+What build I should download and what this name means - `flipper-z-f7-update-(version)(e / c).tgz` ? <br>
+`flipper-z` = for Flipper Zero device<br>
+`f7` = Hardware version - same for all flipper zero devices<br>
+`update` = Update package, contains updater, all assets (plugins, IR libs, etc.), and firmware itself<br>
+`(version)` = Firmware version<br>
+
+| Designation | [Base Apps](https://github.com/xMasterX/all-the-plugins#default-pack) | [Extra Apps](https://github.com/xMasterX/all-the-plugins#extra-pack) |
+|-----|:---:|:---:|
+| ` ` | ✅ |  |
+| `c` |  |  |
+| `e` | ✅ | ✅ |
+
+**To enable RGB Backlight support go into LCD & Notifications settings**
+
+⚠️RGB backlight [hardware mod](https://github.com/quen0n/flipperzero-firmware-rgb#readme), works only on modded flippers! do not enable on non modded device!
+
+Firmware Self-update package (update from microSD) - `flipper-z-f7-update-(version).tgz` for mobile app / qFlipper / web<br>
+Archive of `scripts` folder (contains scripts for FW/plugins development) - `flipper-z-any-scripts-(version).tgz`<br>
+SDK files for plugins development and uFBT - `flipper-z-f7-sdk-(version).zip`
