@@ -82,6 +82,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - OFW: RTC: [Keep the running second across reboots](https://github.com/flipperdevices/flipperzero-firmware/pull/4541)
 - UL: Clock & Alarm: [Add multiple alarms with weekday selection](https://github.com/DarkFlippers/unleashed-firmware/pull/1250)
 - UL: Animations: [Add Happy Holidays, Sleigh Ride, and New Year dolphin animations (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/7aa256f6d73d1e7c89e10d4d4582baf5504c91aa)
+- Updated: [NFC Seader v4.2 (By bettse)](https://github.com/bettse/seader)
 
 <a name="release"></a>
 
