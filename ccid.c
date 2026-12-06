@@ -9,6 +9,8 @@ const uint8_t SAM_ATR[] =
 const uint8_t SAM_ATR2[] = {0x3b, 0x90, 0x96, 0x91, 0x81, 0xb1, 0xfe, 0x55, 0x1f, 0xc7, 0xd4};
 //3b95968011fc47726163653c
 const uint8_t SAM_ATR3[] = {0x3b, 0x95, 0x96, 0x80, 0x11, 0xfc, 0x47, 0x72, 0x61, 0x63, 0x65, 0x3c};
+//3b95978011fc47726163653d
+const uint8_t SAM_ATR4[] = {0x3b, 0x95, 0x97, 0x80, 0x11, 0xfc, 0x47, 0x72, 0x61, 0x63, 0x65, 0x3d};
 
 static SeaderCcidState* seader_ccid_state(SeaderUartBridge* seader_uart) {
     return &seader_uart->ccid;
@@ -451,8 +453,11 @@ size_t seader_ccid_process(Seader* seader, uint8_t* cmd, size_t cmd_len) {
                     memcpy(seader->ATR, message.payload, seader->ATR_len);
                     // I don't have an ATR2 to test with
                     seader_ccid_GetParameters(seader_uart);
-                } else if(seader_ccid_payload_matches_exact(
-                              message.payload, message.dwLength, SAM_ATR3, sizeof(SAM_ATR3))) {
+                } else if(
+                    seader_ccid_payload_matches_exact(
+                        message.payload, message.dwLength, SAM_ATR3, sizeof(SAM_ATR3)) ||
+                    seader_ccid_payload_matches_exact(
+                        message.payload, message.dwLength, SAM_ATR4, sizeof(SAM_ATR4))) {
                     SEADER_VERBOSE_I(TAG, "SAM ATR3!");
                     ccid_state->has_sam = true;
                     ccid_state->sam_slot = message.bSlot;
