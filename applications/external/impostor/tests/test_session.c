@@ -36,6 +36,7 @@ static void test_begin_rejects_invalid_impostor_count(void) {
     GameSession s;
     GameSetup none = make_setup(4, 0);
     GameSetup too_many = make_setup(4, 3);
+
     const bool began_none = session_begin(&s, &none, scripted_rng, &script);
     const bool began_too_many = session_begin(&s, &too_many, scripted_rng, &script);
     assert(!began_none);
@@ -47,7 +48,6 @@ static void test_reveal_walks_players_in_shuffled_order(void) {
     const uint32_t values[] = {0, 0, 0, 1, 1, 0};
     Script script = {values, 0};
     const GameSetup setup = make_setup(4, 2);
-
     GameSession s;
     const bool began = session_begin(&s, &setup, scripted_rng, &script);
     assert(began);
@@ -59,7 +59,6 @@ static void test_reveal_walks_players_in_shuffled_order(void) {
         assert(session_reveal_is_impostor(&s) == expected[i]);
         session_reveal_after_card_ok(&s);
     }
-
     assert(session_reveal_done(&s));
 }
 
@@ -103,6 +102,5 @@ int main(void) {
     test_reveal_walks_players_in_shuffled_order();
     test_current_slot_is_zero_once_everyone_revealed();
     test_pick_starter_uses_rng_modulo_player_count();
-
     return 0;
 }

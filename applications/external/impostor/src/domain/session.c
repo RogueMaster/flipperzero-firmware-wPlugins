@@ -35,7 +35,6 @@ bool session_begin(
 
     fill_identity(session->reveal_order, setup->player_count);
     shuffle_indices(session->reveal_order, setup->player_count, rng, rng_ctx);
-
     for(uint8_t k = 0; k < setup->impostor_count; ++k) {
         session->is_impostor[session->reveal_order[k]] = 1;
     }

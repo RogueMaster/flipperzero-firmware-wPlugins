@@ -17,13 +17,11 @@ int main(void) {
     assert(strcmp(names[0], "a") == 0);
     assert(strcmp(names[1], "c") == 0);
     assert(names[2][0] == '\0');
-
     assert(strcmp(names[3], "spare") == 0);
 
     player_roster_remove_at(names, NULL, 0);
     player_roster_remove_at(names, &n, n);
     assert(n == 2);
-
     assert(strcmp(names[1], "c") == 0);
 
     return 0;

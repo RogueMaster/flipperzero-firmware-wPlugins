@@ -8,7 +8,6 @@ int main(void) {
     assert(game_rules_validate_player_count(65) == false);
 
     assert(game_rules_max_impostors(65) == 0);
-
     assert(game_rules_max_impostors(3) == 1);
     assert(game_rules_max_impostors(8) == 6);
     assert(game_rules_max_impostors(24) == 22);
