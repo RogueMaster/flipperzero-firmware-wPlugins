@@ -1383,6 +1383,11 @@ bool seader_worker_state_machine(
             }
         } else {
             FURI_LOG_W(TAG, "Payload_PR_errorResponse");
+            // the conversation is over: Fail stops the NFC poller
+            SeaderWorker* seader_worker = seader_get_active_worker(seader);
+            if(seader_worker && seader_worker->stage == SeaderPollerEventTypeConversation) {
+                seader_worker->stage = SeaderPollerEventTypeFail;
+            }
             view_dispatcher_send_custom_event(
                 seader->view_dispatcher, SeaderCustomEventWorkerExit);
         }
