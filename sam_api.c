@@ -26,13 +26,14 @@ const uint8_t seader_oid[] =
     {0x2B, 0x06, 0x01, 0x04, 0x01, 0x81, 0xE4, 0x38, 0x01, 0x01, 0x02, 0x04};
 
 static void log_hex(const char* prefix, const uint8_t* data, size_t len) {
+    if(FuriLogLevelWarn > SEADER_LOG_LEVEL) return;
     char hex[256];
     size_t i;
     for(i = 0; i < len && i < 120; i++) {
         snprintf(hex + (i * 2), sizeof(hex) - (i * 2), "%02X", data[i]);
     }
     hex[i * 2] = '\0';
-    FURI_LOG_W(TAG, "%s len=%zu: %s", prefix, len, hex);
+    SEADER_LOG_W(TAG, "%s len=%zu: %s", prefix, len, hex);
 }
 
 static void seader_sam_set_state(
@@ -285,7 +286,7 @@ void seader_sam_force_idle_for_recovery(Seader* seader) {
         return;
     }
 
-    FURI_LOG_W(TAG, "Force SAM idle state=%d intent=%d", seader->sam_state, seader->sam_intent);
+    SEADER_LOG_W(TAG, "Force SAM idle state=%d intent=%d", seader->sam_state, seader->sam_intent);
     seader_sam_set_state(seader, SeaderSamStateIdle, SeaderSamIntentNone, SamCommand_PR_NOTHING);
     if(seader->worker) {
         seader_worker_reset_poller_session(seader->worker);
@@ -337,7 +338,7 @@ void seader_virtual_picopass_state_machine(Seader* seader, uint8_t* buffer, size
     BitBuffer* tx_buffer = bit_buffer_alloc(len);
     BitBuffer* rx_buffer = bit_buffer_alloc(SEADER_POLLER_MAX_BUFFER_SIZE);
     if(!tx_buffer || !rx_buffer) {
-        FURI_LOG_E(TAG, "Failed to allocate virtual Picopass buffers");
+        SEADER_LOG_E(TAG, "Failed to allocate virtual Picopass buffers");
         if(tx_buffer) bit_buffer_free(tx_buffer);
         if(rx_buffer) bit_buffer_free(rx_buffer);
         return;
@@ -365,7 +366,7 @@ void seader_virtual_picopass_state_machine(Seader* seader, uint8_t* buffer, size
                 const uint8_t* fragment =
                     seader_virtual_sio_fragment(seader->credential, buffer[1], PICOPASS_BLOCK_LEN);
                 if(!fragment) {
-                    FURI_LOG_W(TAG, "Virtual read of block %02x outside saved SIO", buffer[1]);
+                    SEADER_LOG_W(TAG, "Virtual read of block %02x outside saved SIO", buffer[1]);
                     break;
                 }
                 bit_buffer_append_bytes(rx_buffer, fragment, PICOPASS_BLOCK_LEN);
@@ -400,7 +401,7 @@ void seader_virtual_picopass_state_machine(Seader* seader, uint8_t* buffer, size
                 const uint8_t* fragment = seader_virtual_sio_fragment(
                     seader->credential, buffer[1], PICOPASS_BLOCK_LEN * 4);
                 if(!fragment) {
-                    FURI_LOG_W(TAG, "Virtual read4 of block %02x outside saved SIO", buffer[1]);
+                    SEADER_LOG_W(TAG, "Virtual read4 of block %02x outside saved SIO", buffer[1]);
                     break;
                 }
                 bit_buffer_append_bytes(rx_buffer, fragment, PICOPASS_BLOCK_LEN * 4);
@@ -440,7 +441,7 @@ bool seader_send_apdu(
 
     // Must account for MAX_FRAME_HEADERS headroom in scratchpad mode
     if(MAX_FRAME_HEADERS + header_len + payloadLen > SEADER_UART_RX_BUF_SIZE) {
-        FURI_LOG_E(TAG, "Cannot send message, too long: %d", header_len + payloadLen);
+        SEADER_LOG_E(TAG, "Cannot send message, too long: %d", header_len + payloadLen);
         return false;
     }
 
@@ -530,13 +531,13 @@ void seader_send_payload(
     }
 
     if(er.encoded < 0) {
-        FURI_LOG_E(TAG, "Failed to encode payload");
+        SEADER_LOG_E(TAG, "Failed to encode payload");
         return;
     }
 
     size_t apdu_payload_len = ASN1_PREFIX + (size_t)er.encoded;
     if(apdu_payload_len > UINT8_MAX) {
-        FURI_LOG_E(TAG, "Encoded payload too large for APDU: %d", (int)apdu_payload_len);
+        SEADER_LOG_E(TAG, "Encoded payload too large for APDU: %d", (int)apdu_payload_len);
         return;
     }
 
@@ -548,10 +549,10 @@ void seader_send_payload(
             ->op->print_struct(
                 &asn_DEF_Payload, payload, 1, seader_print_struct_callback, payloadDebug);
         if(strlen(payloadDebug) > 0) {
-            FURI_LOG_D(TAG, "Sending payload[%d %d %d]: %s", to, from, replyTo, payloadDebug);
+            SEADER_LOG_D(TAG, "Sending payload[%d %d %d]: %s", to, from, replyTo, payloadDebug);
         }
     } else {
-        FURI_LOG_W(TAG, "Failed to print_struct payload");
+        SEADER_LOG_W(TAG, "Failed to print_struct payload");
     }
 #endif
     //0xa0, 0xda, 0x02, 0x63, 0x00, 0x00, 0x0a,
@@ -699,7 +700,7 @@ void seader_send_card_detected(Seader* seader, CardDetails_t* cardDetails) {
     payload.choice.samCommand = samCommand;
     seader_trace(
         TAG, "send cardDetected state=%d intent=%d", seader->sam_state, seader->sam_intent);
-    FURI_LOG_D(
+    SEADER_LOG_D(
         TAG,
         "Send cardDetected csn_len=%zu has_sak=%d has_ats=%d protocol_len=%zu",
         cardDetails->csn.size,
@@ -756,12 +757,12 @@ static bool seader_store_pacs_bits(
 static bool seader_unpack_pacs2_bits(Seader* seader, const OCTET_STRING_t* pacs_bits) {
     SeaderCredential* seader_credential = seader->credential;
     if(!pacs_bits || !pacs_bits->buf || pacs_bits->size < 2) {
-        FURI_LOG_W(TAG, "Malformed pacs2 bits: pacs_bits=%p", (void*)pacs_bits);
+        SEADER_LOG_W(TAG, "Malformed pacs2 bits: pacs_bits=%p", (void*)pacs_bits);
         if(pacs_bits) {
-            FURI_LOG_W(TAG, "  buf=%p, size=%zu", (void*)pacs_bits->buf, pacs_bits->size);
+            SEADER_LOG_W(TAG, "  buf=%p, size=%zu", (void*)pacs_bits->buf, pacs_bits->size);
             if(pacs_bits->buf) {
                 for(size_t i = 0; i < pacs_bits->size && i < 16; i++) {
-                    FURI_LOG_W(TAG, "    byte[%zu] = 0x%02x", i, pacs_bits->buf[i]);
+                    SEADER_LOG_W(TAG, "    byte[%zu] = 0x%02x", i, pacs_bits->buf[i]);
                 }
             }
         }
@@ -794,7 +795,7 @@ static bool seader_unpack_pacs2_bits(Seader* seader, const OCTET_STRING_t* pacs_
                 SEADER_VERBOSE_D(TAG, "SIO: %s", sioDebug);
             }
         } else {
-            FURI_LOG_W(TAG, "Failed to decode SIO %d consumed", rval.consumed);
+            SEADER_LOG_W(TAG, "Failed to decode SIO %d consumed", rval.consumed);
         }
 
         ASN_STRUCT_FREE_CONTENTS_ONLY(asn_DEF_SIO, &sio);
@@ -807,7 +808,7 @@ static bool seader_unpack_pacs2_bits(Seader* seader, const OCTET_STRING_t* pacs_
     SEADER_VERBOSE_D(TAG, "PACS2 unused_bits=%u payload_size=%zu", unused_bits, payload_size);
 
     if(!seader_store_pacs_bits(seader_credential, payload, payload_size, unused_bits)) {
-        FURI_LOG_W(TAG, "Failed to store PACS2 bits");
+        SEADER_LOG_W(TAG, "Failed to store PACS2 bits");
         return false;
     }
 
@@ -829,7 +830,7 @@ bool seader_parse_version(Seader* seader, uint8_t* buf, size_t size) {
     bool rtn = false;
     if(size > MAX_VERSION_SIZE) {
         // Too large to handle now
-        FURI_LOG_W(TAG, "Version of %d is too long to parse", size);
+        SEADER_LOG_W(TAG, "Version of %d is too long to parse", size);
         return false;
     }
     SamVersion_t version = {0};
@@ -861,7 +862,7 @@ bool seader_parse_version(Seader* seader, uint8_t* buf, size_t size) {
 
         rtn = true;
     } else {
-        FURI_LOG_W(TAG, "Failed to decode SamVersion %d consumed, size %d", rval.consumed, size);
+        SEADER_LOG_W(TAG, "Failed to decode SamVersion %d consumed, size %d", rval.consumed, size);
     }
 
     ASN_STRUCT_FREE_CONTENTS_ONLY(asn_DEF_SamVersion, &version);
@@ -957,7 +958,7 @@ void seader_abort_active_read_with_reason(
     const char* detail) {
     SeaderWorker* seader_worker = seader_get_active_worker(seader);
     const int stage = seader_worker ? (int)seader_worker->stage : -1;
-    FURI_LOG_W(TAG, "Abort active read stage=%d sam=%d", stage, seader->samCommand);
+    SEADER_LOG_W(TAG, "Abort active read stage=%d sam=%d", stage, seader->samCommand);
     seader_trace(
         TAG,
         "abort stage=%d sam=%d state=%d intent=%d",
@@ -997,7 +998,7 @@ bool seader_parse_sam_response2(Seader* seader, SamResponse2_t* samResponse) {
         if((seader->sam_state != SeaderSamStateConversation &&
             seader->sam_state != SeaderSamStateFinishing) ||
            seader->sam_intent != SeaderSamIntentReadPacs2) {
-            FURI_LOG_W(
+            SEADER_LOG_W(
                 TAG,
                 "Unexpected pacs2 response in state=%d intent=%d",
                 seader->sam_state,
@@ -1025,7 +1026,7 @@ bool seader_parse_sam_response2(Seader* seader, SamResponse2_t* samResponse) {
                 seader_uhf_snmp_probe_standard_pacs_keys_present(&seader->snmp_probe),
                 read_error,
                 sizeof(read_error));
-            FURI_LOG_W(
+            SEADER_LOG_W(
                 TAG,
                 "Empty PACS2 after card read: media=%d probe=%d",
                 seader->credential->pacs_media_type,
@@ -1068,24 +1069,24 @@ bool seader_parse_sam_response(Seader* seader, SamResponse_t* samResponse) {
     case SeaderSamStateConversation:
     case SeaderSamStateFinishing:
         if(seader->sam_intent == SeaderSamIntentConfig) {
-            FURI_LOG_I(TAG, "samResponse config");
+            SEADER_LOG_I(TAG, "samResponse config");
             if(seader_worker) {
                 seader_worker->stage = SeaderPollerEventTypeFail;
             }
             seader_sam_set_state(
                 seader, SeaderSamStateIdle, SeaderSamIntentNone, SamCommand_PR_NOTHING);
         } else {
-            FURI_LOG_W(TAG, "Unexpected samResponse intent=%d", seader->sam_intent);
+            SEADER_LOG_W(TAG, "Unexpected samResponse intent=%d", seader->sam_intent);
             seader_abort_active_read(seader);
         }
         break;
     case SeaderSamStateVersionPending:
-        FURI_LOG_I(TAG, "samResponse version");
+        SEADER_LOG_I(TAG, "samResponse version");
         seader_parse_version(seader, samResponse->buf, samResponse->size);
         seader_worker_send_serial_number(seader);
         break;
     case SeaderSamStateSerialPending:
-        FURI_LOG_I(TAG, "samResponse serial");
+        SEADER_LOG_I(TAG, "samResponse serial");
         seader_parse_serial_number(seader, samResponse->buf, samResponse->size);
         seader_start_snmp_probe(seader);
         break;
@@ -1129,7 +1130,7 @@ bool seader_parse_sam_response(Seader* seader, SamResponse_t* samResponse) {
         } else if(seader->sam_intent == SeaderSamIntentReadPacs2) {
             seader_send_request_pacs2(seader);
         } else {
-            FURI_LOG_W(TAG, "Unexpected detect intent=%d", seader->sam_intent);
+            SEADER_LOG_W(TAG, "Unexpected detect intent=%d", seader->sam_intent);
             seader_abort_active_read(seader);
         }
         break;
@@ -1143,12 +1144,12 @@ bool seader_parse_sam_response(Seader* seader, SamResponse_t* samResponse) {
             seader, SeaderSamStateIdle, SeaderSamIntentNone, SamCommand_PR_NOTHING);
         break;
     case SeaderSamStateIdle:
-        FURI_LOG_W(TAG, "Unexpected samResponse while idle");
+        SEADER_LOG_W(TAG, "Unexpected samResponse while idle");
         SEADER_VERBOSE_HEX(
             FuriLogLevelDebug, TAG, "Unexpected samResponse", samResponse->buf, samResponse->size);
         break;
     default:
-        FURI_LOG_W(TAG, "Unhandled sam state %d", seader->sam_state);
+        SEADER_LOG_W(TAG, "Unhandled sam state %d", seader->sam_state);
         seader_abort_active_read(seader);
         break;
     }
@@ -1237,14 +1238,14 @@ static void seader_dispatch_nfc_send(
             action.len,
             (unsigned long)action.timeout);
         if(!seader->plugin_hf->handle_action(seader->hf_plugin_ctx, &action)) {
-            FURI_LOG_W(TAG, "HF plugin failed to handle action");
+            SEADER_LOG_W(TAG, "HF plugin failed to handle action");
             SeaderWorker* seader_worker = seader_get_active_worker(seader);
             if(seader_worker) {
                 seader_worker->stage = SeaderPollerEventTypeFail;
             }
         }
     } else {
-        FURI_LOG_W(TAG, "No HF plugin available for nfcSend");
+        SEADER_LOG_W(TAG, "No HF plugin available for nfcSend");
     }
 }
 
@@ -1299,7 +1300,7 @@ void seader_parse_nfc_command(Seader* seader, NFCCommand_t* nfcCommand, SeaderPo
         }
         break;
     default:
-        FURI_LOG_W(TAG, "unparsed NFCCommand");
+        SEADER_LOG_W(TAG, "unparsed NFCCommand");
         break;
     };
 }
@@ -1371,7 +1372,7 @@ bool seader_worker_state_machine(
                     seader_finish_failed_snmp_probe(seader);
                 }
             } else {
-                FURI_LOG_W(
+                SEADER_LOG_W(
                     TAG,
                     "SNMP probe unhandled error stage=%s code=0x%02lx data=%02x%02x len=%zu",
                     seader_snmp_probe_stage_name(previous_stage),
@@ -1382,7 +1383,7 @@ bool seader_worker_state_machine(
                 seader_finish_failed_snmp_probe(seader);
             }
         } else {
-            FURI_LOG_W(TAG, "Payload_PR_errorResponse");
+            SEADER_LOG_W(TAG, "Payload_PR_errorResponse");
             // the conversation is over: Fail stops the NFC poller
             SeaderWorker* seader_worker = seader_get_active_worker(seader);
             if(seader_worker && seader_worker->stage == SeaderPollerEventTypeConversation) {
@@ -1393,7 +1394,7 @@ bool seader_worker_state_machine(
         }
         break;
     default:
-        FURI_LOG_W(TAG, "unhandled payload");
+        SEADER_LOG_W(TAG, "unhandled payload");
         break;
     };
 
@@ -1491,7 +1492,7 @@ NfcCommand seader_worker_card_detect(
        currently supports on this read path. */
     size_t diversifier_len = uid_len;
     if(diversifier_len > sizeof(credential->diversifier)) {
-        FURI_LOG_W(
+        SEADER_LOG_W(
             TAG, "Clamp diversifier uid_len=%u to %zu", uid_len, sizeof(credential->diversifier));
         diversifier_len = sizeof(credential->diversifier);
     }
@@ -1499,7 +1500,7 @@ NfcCommand seader_worker_card_detect(
     credential->diversifier_len = diversifier_len;
 
     if(!seader_card_details_build(&cardDetails, sak, uid, uid_len, ats, ats_len)) {
-        FURI_LOG_E(TAG, "Failed to build card details");
+        SEADER_LOG_E(TAG, "Failed to build card details");
         return NfcCommandStop;
     }
 

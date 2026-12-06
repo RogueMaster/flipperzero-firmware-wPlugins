@@ -27,6 +27,15 @@
 #define FURI_LOG_E(...) \
     do {                \
     } while(0)
+#define SEADER_LOG_D(...) \
+    do {                  \
+    } while(0)
+#define SEADER_LOG_I(...) \
+    do {                  \
+    } while(0)
+#define SEADER_LOG_W(...) \
+    do {                  \
+    } while(0)
 
 typedef struct {
     char* data;

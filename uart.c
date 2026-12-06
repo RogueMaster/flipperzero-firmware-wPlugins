@@ -96,7 +96,7 @@ int32_t seader_uart_worker(void* context) {
         uint32_t events =
             furi_thread_flags_wait(WORKER_ALL_RX_EVENTS, FuriFlagWaitAny, FuriWaitForever);
         if(events & FuriFlagError) {
-            FURI_LOG_E(
+            SEADER_LOG_E(
                 TAG,
                 "RX worker flag error events=0x%08lx thread=%p tx_thread=%p",
                 (unsigned long)events,
@@ -111,7 +111,7 @@ int32_t seader_uart_worker(void* context) {
         }
         if(events & (WorkerEvtRxDone | WorkerEvtSamTxComplete)) {
             if(cmd_len >= sizeof(cmd)) {
-                FURI_LOG_I(TAG, "RX buffer full, resetting");
+                SEADER_LOG_I(TAG, "RX buffer full, resetting");
                 memset(cmd, 0, sizeof(cmd));
                 cmd_len = 0;
             }
@@ -185,7 +185,7 @@ int32_t seader_uart_tx_thread(void* context) {
         uint32_t events =
             furi_thread_flags_wait(WORKER_ALL_TX_EVENTS, FuriFlagWaitAny, FuriWaitForever);
         if(events & FuriFlagError) {
-            FURI_LOG_E(
+            SEADER_LOG_E(
                 TAG,
                 "TX worker flag error events=0x%08lx serial_handle=%p",
                 (unsigned long)events,

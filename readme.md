@@ -45,6 +45,67 @@ Optionally 3d print a [case designed by sean](https://www.printables.com/model/5
  * `ufbt` to build
  * `ufbt launch` to launch
 
+### To Build With More Logs
+
+`ufbt` builds print only errors. For more, build with a higher `SEADER_LOG_LEVEL`:
+
+| `SEADER_LOG_LEVEL` | Prints | Macro | Read with |
+|---|---|---|---|
+| `FuriLogLevelNone` | nothing | | |
+| `FuriLogLevelError` (`ufbt` default) | errors | `SEADER_LOG_E` | `log error` |
+| `FuriLogLevelWarn` | + warnings | `SEADER_LOG_W` | `log warn` |
+| `FuriLogLevelInfo` | + info | `SEADER_LOG_I` | `log info` |
+| `FuriLogLevelDebug` | + debug | `SEADER_LOG_D` | `log debug` |
+| `FuriLogLevelTrace` (`./fbt DEBUG=1` default) | + trace | `SEADER_LOG_T` | `log trace` |
+
+#### Same level for the whole app
+
+Build with the level as an option, e.g. Debug:
+
+```
+ufbt --extra-define=SEADER_LOG_LEVEL=FuriLogLevelDebug
+```
+
+#### A different level for each part
+
+`application.fam` has three `App()`: `seader` (the app), `plugin_wiegand` (Wiegand formats) and `plugin_hf` (HF reads). Add the lines marked `# added`, with the level you want, then build with `ufbt`:
+
+```python
+App(
+    appid="seader",
+    ...
+    cdefines=[
+        "APP_SEADER",
+        ...
+        "SEADER_ENABLE_TRACE_LOG",
+        "SEADER_LOG_LEVEL=FuriLogLevelDebug",  # added
+    ],
+    ...
+)
+
+App(
+    appid="plugin_wiegand",
+    apptype=FlipperAppType.PLUGIN,
+    entry_point="plugin_wiegand_ep",
+    cdefines=["SEADER_LOG_LEVEL=FuriLogLevelWarn"],  # added
+    ...
+)
+
+App(
+    appid="plugin_hf",
+    apptype=FlipperAppType.PLUGIN,
+    entry_point="plugin_hf_ep",
+    cdefines=["SEADER_LOG_LEVEL=FuriLogLevelTrace"],  # added
+    ...
+)
+```
+
+`...` stands for the lines already there, unchanged. An `App()` without the line keeps the `ufbt` default, errors only.
+
+#### Read the logs
+
+With the Flipper on USB, run `ufbt cli`, then the `log` command of the highest level you built (last column of the table), e.g. `log debug` after the `ufbt` example, `log trace` after the `application.fam` one.
+
 ### To Build ASN1 (if you change seader.asn1)
 
  * Install git version of [asnc1](https://github.com/vlm/asn1c) (`brew install asn1c --head` on macos)

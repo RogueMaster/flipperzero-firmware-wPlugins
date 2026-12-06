@@ -1,4 +1,5 @@
 #include "../seader_i.h"
+#include "../trace_log.h"
 
 void seader_scene_delete_widget_callback(GuiButtonType result, InputType type, void* context) {
     Seader* seader = context;
@@ -11,7 +12,7 @@ void seader_scene_delete_on_enter(void* context) {
     Seader* seader = context;
     Widget* widget = seader_get_widget(seader);
     if(!widget) {
-        FURI_LOG_E("SeaderSceneDelete", "Widget view unavailable");
+        SEADER_LOG_E("SeaderSceneDelete", "Widget view unavailable");
         return;
     }
 
