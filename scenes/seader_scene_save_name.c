@@ -1,4 +1,5 @@
 #include "../seader_i.h"
+#include "../trace_log.h"
 #include <lib/toolbox/name_generator.h>
 #include <gui/modules/validators.h>
 #include <toolbox/path.h>
@@ -17,7 +18,7 @@ void seader_scene_save_name_on_enter(void* context) {
     // Setup view
     TextInput* text_input = seader_get_text_input(seader);
     if(!text_input) {
-        FURI_LOG_E(TAG, "Text input view unavailable");
+        SEADER_LOG_E(TAG, "Text input view unavailable");
         return;
     }
     bool cred_name_empty = false;
@@ -60,7 +61,8 @@ bool seader_scene_save_name_on_event(void* context, SceneManagerEvent event) {
         if(event.event == SeaderCustomEventTextInputDone) {
             if(seader->credential->save_format == SeaderCredentialSaveFormatAgnostic &&
                strcmp(seader->credential->name, "") != 0) {
-                FURI_LOG_D(TAG, "Delete existing named credential [%s]", seader->credential->name);
+                SEADER_LOG_D(
+                    TAG, "Delete existing named credential [%s]", seader->credential->name);
                 seader_credential_delete(seader->credential, true);
             }
             strlcpy(

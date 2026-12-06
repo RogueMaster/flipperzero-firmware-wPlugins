@@ -3,6 +3,7 @@
 #else
 #include "sam_api.h"
 #include "t_1.h"
+#include "trace_log.h"
 #endif
 
 #include "t_1_logic.h"
@@ -132,7 +133,7 @@ static void seader_t_1_send_nak(Seader* seader) {
     frame_len = 3;
 
     frame_len = seader_add_lrc(frame, frame_len);
-    FURI_LOG_W(TAG, "Sending R-Block NACK: PCB: %02x", frame[1]);
+    SEADER_LOG_W(TAG, "Sending R-Block NACK: PCB: %02x", frame[1]);
     seader_ccid_XfrBlock(seader_uart, frame, frame_len);
 }
 
@@ -281,7 +282,7 @@ bool seader_recv_t1(Seader* seader, CCID_Message* message) {
         return false;
 
     case SeaderT1ActionResourceExhausted:
-        FURI_LOG_W(TAG, "T=1 chained APDU allocation failed");
+        SEADER_LOG_W(TAG, "T=1 chained APDU allocation failed");
         seader_t1_reset_link_state(t1);
         seader_abort_active_read_with_reason(
             seader, SeaderHfReadFailureReasonResourceExhausted, NULL);
@@ -292,7 +293,7 @@ bool seader_recv_t1(Seader* seader, CCID_Message* message) {
 
     case SeaderT1ActionError:
     default:
-        FURI_LOG_W(TAG, "T=1 error or unhandled action %d", action);
+        SEADER_LOG_W(TAG, "T=1 error or unhandled action %d", action);
         return false;
     }
 }

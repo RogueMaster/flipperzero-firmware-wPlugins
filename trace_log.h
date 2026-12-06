@@ -46,6 +46,29 @@ void seader_verbose_hex(
     } while(0)
 #endif
 
+// highest FuriLogLevel printed, FuriLogLevelNone to FuriLogLevelTrace; to change it for one App(),
+// add e.g. "SEADER_LOG_LEVEL=FuriLogLevelWarn" to its cdefines in application.fam
+#ifndef SEADER_LOG_LEVEL
+#if SEADER_VERBOSE_LOG
+#define SEADER_LOG_LEVEL FuriLogLevelTrace
+#else
+#define SEADER_LOG_LEVEL FuriLogLevelError
+#endif
+#endif
+
+// constant condition: the compiler drops a call above the level together with its string
+#define SEADER_LOG(level, tag, format, ...)                           \
+    do {                                                              \
+        if((level) <= SEADER_LOG_LEVEL) {                             \
+            furi_log_print_format(level, tag, format, ##__VA_ARGS__); \
+        }                                                             \
+    } while(0)
+#define SEADER_LOG_E(tag, format, ...) SEADER_LOG(FuriLogLevelError, tag, format, ##__VA_ARGS__)
+#define SEADER_LOG_W(tag, format, ...) SEADER_LOG(FuriLogLevelWarn, tag, format, ##__VA_ARGS__)
+#define SEADER_LOG_I(tag, format, ...) SEADER_LOG(FuriLogLevelInfo, tag, format, ##__VA_ARGS__)
+#define SEADER_LOG_D(tag, format, ...) SEADER_LOG(FuriLogLevelDebug, tag, format, ##__VA_ARGS__)
+#define SEADER_LOG_T(tag, format, ...) SEADER_LOG(FuriLogLevelTrace, tag, format, ##__VA_ARGS__)
+
 #ifdef SEADER_ENABLE_TRACE_LOG
 
 /* Define SEADER_ENABLE_TRACE_LOG in the app build to enable SD-card tracing. */

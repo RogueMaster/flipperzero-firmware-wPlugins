@@ -1,5 +1,8 @@
 
 #include "interface.h"
+#ifndef SEADER_HOST_TEST
+#include "../trace_log.h"
+#endif
 
 #include <lib/bit_lib/bit_lib.h>
 #include <flipper_application/flipper_application.h>
@@ -72,7 +75,7 @@ static int wiegand_C1k35s_parse(uint8_t bit_length, uint64_t bits, FuriString* d
         furi_string_cat_printf(description, "C1k35s\nFC: %ld CN: %ld\n", fc, cn);
         return 1;
     } else {
-        FURI_LOG_D(PLUGIN_APP_ID, "C1k35s invalid");
+        SEADER_LOG_D(PLUGIN_APP_ID, "C1k35s invalid");
     }
 
     return 0;
@@ -97,7 +100,7 @@ static int wiegand_h10301_parse(uint8_t bit_length, uint64_t bits, FuriString* d
     bool oParity = bit_lib_test_parity_32((bits & oParityMask) >> 1, BitLibParityOdd) ==
                    (oBit == 1);
 
-    FURI_LOG_D(
+    SEADER_LOG_D(
         PLUGIN_APP_ID,
         "eBit: %d, oBit: %d, eParity: %d, oParity: %d",
         eBit,
@@ -115,7 +118,7 @@ static int wiegand_h10301_parse(uint8_t bit_length, uint64_t bits, FuriString* d
         furi_string_cat_printf(description, "H10301\nFC: %d CN: %d\n", fc, cn);
         return 1;
     } else {
-        FURI_LOG_D(PLUGIN_APP_ID, "H10301 invalid");
+        SEADER_LOG_D(PLUGIN_APP_ID, "H10301 invalid");
     }
 
     return 0;
@@ -140,7 +143,7 @@ static int wiegand_H10304_parse(uint8_t bit_length, uint64_t bits, FuriString* d
         furi_string_cat_printf(description, "H10304\nFC: %ld CN: %ld\n", fc, cn);
         return 1;
     } else {
-        FURI_LOG_D(PLUGIN_APP_ID, "H10304 invalid");
+        SEADER_LOG_D(PLUGIN_APP_ID, "H10304 invalid");
     }
 
     return 0;
@@ -164,7 +167,7 @@ static int wiegand_H10302_parse(uint8_t bit_length, uint64_t bits, FuriString* d
         furi_string_cat_printf(description, "H10302\nCN: %lld\n", cn);
         return 1;
     } else {
-        FURI_LOG_D(PLUGIN_APP_ID, "H10302 invalid");
+        SEADER_LOG_D(PLUGIN_APP_ID, "H10302 invalid");
     }
 
     return 0;
@@ -190,7 +193,7 @@ static int wiegand_format_count(uint8_t bit_length, uint64_t bits) {
 
     furi_string_free(ignore);
 
-    FURI_LOG_I(PLUGIN_APP_ID, "count: %i/%zu", count, COUNT_OF(wiegand_format_parsers));
+    SEADER_LOG_I(PLUGIN_APP_ID, "count: %i/%zu", count, COUNT_OF(wiegand_format_parsers));
     return count;
 }
 
@@ -199,7 +202,7 @@ static void wiegand_format_description(
     uint64_t bits,
     size_t index,
     FuriString* description) {
-    FURI_LOG_I(PLUGIN_APP_ID, "description %d", index);
+    SEADER_LOG_I(PLUGIN_APP_ID, "description %d", index);
     furi_string_reset(description);
 
     size_t match_index = 0;

@@ -1,4 +1,5 @@
 #include "usb_ccid_reader.h"
+#include "trace_log.h"
 
 #include <furi_hal_usb.h>
 #include <usb.h>
@@ -503,9 +504,9 @@ void seader_usb_ccid_reader_start(const SeaderCcidReaderConfig* cfg) {
     g_ccid->prev = furi_hal_usb_get_config();
     furi_hal_usb_unlock();
     if(!furi_hal_usb_set_config(&g_ccid->iface, NULL)) {
-        FURI_LOG_E(TAG, "furi_hal_usb_set_config failed");
+        SEADER_LOG_E(TAG, "furi_hal_usb_set_config failed");
     }
-    FURI_LOG_I(TAG, "CCID reader up: '%s' %04x:%04x", g_ccid->str_prod + 2, cfg->vid, cfg->pid);
+    SEADER_LOG_I(TAG, "CCID reader up: '%s' %04x:%04x", g_ccid->str_prod + 2, cfg->vid, cfg->pid);
 }
 
 void seader_usb_ccid_reader_stop(void) {
@@ -525,7 +526,7 @@ void seader_usb_ccid_reader_stop(void) {
     furi_stream_buffer_free(g_ccid->rx_stream);
     free(g_ccid);
     g_ccid = NULL;
-    FURI_LOG_I(TAG, "CCID reader down");
+    SEADER_LOG_I(TAG, "CCID reader down");
 }
 
 void seader_usb_ccid_reader_stats(uint8_t* last_cmd, uint32_t* count) {

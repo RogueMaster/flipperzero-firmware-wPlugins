@@ -13,14 +13,14 @@
 #include "t_1_logic.h"
 
 /* Keep the host harness aligned with the production UART scratchpad size. */
-#define SEADER_UART_RX_BUF_SIZE   (272)
-#define FURI_LOG_W(tag, fmt, ...) ((void)0)
-#define furi_check(expr)                                                                  \
-    do {                                                                                  \
-        if(!(expr)) {                                                                     \
+#define SEADER_UART_RX_BUF_SIZE     (272)
+#define SEADER_LOG_W(tag, fmt, ...) ((void)0)
+#define furi_check(expr)                                                                   \
+    do {                                                                                   \
+        if(!(expr)) {                                                                      \
             fprintf(stderr, "furi_check failed: %s (%s:%d)\n", #expr, __FILE__, __LINE__); \
-            abort();                                                                      \
-        }                                                                                 \
+            abort();                                                                       \
+        }                                                                                  \
     } while(0)
 
 typedef struct BitBuffer BitBuffer;
@@ -28,7 +28,9 @@ typedef struct Seader Seader;
 typedef struct SeaderWorker SeaderWorker;
 typedef struct SeaderUartBridge SeaderUartBridge;
 
-typedef enum { SeaderWorkerEventSamPresent = 53 } SeaderWorkerEvent;
+typedef enum {
+    SeaderWorkerEventSamPresent = 53
+} SeaderWorkerEvent;
 
 typedef void (*SeaderWorkerCallback)(uint32_t event, void* context);
 

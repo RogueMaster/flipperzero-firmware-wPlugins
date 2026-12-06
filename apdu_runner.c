@@ -41,7 +41,7 @@ bool seader_apdu_runner_send_next_line(Seader* seader) {
 
     size_t len = furi_string_size(line) / 2; // String is in HEX, divide by 2 for bytes
     if(len > SEADER_UART_RX_BUF_SIZE || len > SEADER_APDU_MAX_LEN) {
-        FURI_LOG_E(TAG, "APDU length is too long");
+        SEADER_LOG_E(TAG, "APDU length is too long");
         seader_apdu_runner_cleanup(seader, SeaderWorkerEventAPDURunnerError);
         furi_string_free(line);
         return false;
@@ -50,7 +50,7 @@ bool seader_apdu_runner_send_next_line(Seader* seader) {
     uint8_t apdu[SEADER_APDU_MAX_LEN];
 
     if(!hex_chars_to_uint8(furi_string_get_cstr(line), apdu)) {
-        FURI_LOG_E(TAG, "Failed to convert line to number");
+        SEADER_LOG_E(TAG, "Failed to convert line to number");
         seader_apdu_runner_cleanup(seader, SeaderWorkerEventAPDURunnerError);
         furi_string_free(line);
         return false;
@@ -83,7 +83,7 @@ void seader_apdu_runner_init(Seader* seader) {
     if(apdu_log_check_presence(SEADER_APDU_RUNNER_FILE_NAME)) {
         SEADER_VERBOSE_I(TAG, "APDU log file exists");
     } else {
-        FURI_LOG_W(TAG, "APDU log file does not exist");
+        SEADER_LOG_W(TAG, "APDU log file does not exist");
         return;
     }
 
@@ -108,7 +108,7 @@ bool seader_apdu_runner_response(Seader* seader, uint8_t* r_apdu, size_t r_len) 
 
     switch(SW1) {
     case 0x61:
-        //FURI_LOG_D(TAG, "Request %d bytes", SW2);
+        //SEADER_LOG_D(TAG, "Request %d bytes", SW2);
         GET_RESPONSE[4] = SW2;
         seader_ccid_XfrBlock(seader_uart, GET_RESPONSE, sizeof(GET_RESPONSE));
         return true;
@@ -125,7 +125,7 @@ bool seader_apdu_runner_response(Seader* seader, uint8_t* r_apdu, size_t r_len) 
     FuriString* line = furi_string_alloc();
     apdu_log_get_next_log_str(seader->apdu_log, line);
     if(furi_string_size(line) % 2 == 1) {
-        FURI_LOG_E(TAG, "APDU log file has odd number of characters");
+        SEADER_LOG_E(TAG, "APDU log file has odd number of characters");
         seader_apdu_runner_cleanup(seader, SeaderWorkerEventAPDURunnerError);
         furi_string_free(line);
         return false;
@@ -133,7 +133,7 @@ bool seader_apdu_runner_response(Seader* seader, uint8_t* r_apdu, size_t r_len) 
 
     size_t len = furi_string_size(line) / 2; // String is in HEX, divide by 2 for bytes
     if(len > SEADER_APDU_MAX_LEN) {
-        FURI_LOG_E(TAG, "Expected APDU length is too long");
+        SEADER_LOG_E(TAG, "Expected APDU length is too long");
         seader_apdu_runner_cleanup(seader, SeaderWorkerEventAPDURunnerError);
         furi_string_free(line);
         return false;
@@ -141,7 +141,7 @@ bool seader_apdu_runner_response(Seader* seader, uint8_t* r_apdu, size_t r_len) 
     uint8_t apdu[SEADER_APDU_MAX_LEN];
 
     if(!hex_chars_to_uint8(furi_string_get_cstr(line), apdu)) {
-        FURI_LOG_E(TAG, "Failed to convert line to byte array");
+        SEADER_LOG_E(TAG, "Failed to convert line to byte array");
         seader_apdu_runner_cleanup(seader, SeaderWorkerEventAPDURunnerError);
         // TODO: Send failed event
         furi_string_free(line);
@@ -152,7 +152,7 @@ bool seader_apdu_runner_response(Seader* seader, uint8_t* r_apdu, size_t r_len) 
     furi_string_free(line);
 
     if(memcmp(r_apdu + r_len - 2, apdu + len - 2, 2) != 0) {
-        FURI_LOG_W(
+        SEADER_LOG_W(
             TAG,
             "APDU runner response does not match.  Response %02x%02x != expected %02x%02x",
             r_apdu[r_len - 2],

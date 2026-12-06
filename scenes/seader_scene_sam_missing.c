@@ -1,4 +1,5 @@
 #include "../seader_i.h"
+#include "../trace_log.h"
 #include <gui/elements.h>
 
 void seader_scene_sam_missing_widget_callback(GuiButtonType result, InputType type, void* context) {
@@ -12,13 +13,13 @@ void seader_scene_sam_missing_on_enter(void* context) {
     Seader* seader = context;
     Widget* widget = seader_get_widget(seader);
     if(!widget) {
-        FURI_LOG_E("SeaderSceneSamMissing", "Widget view unavailable");
+        SEADER_LOG_E("SeaderSceneSamMissing", "Widget view unavailable");
         return;
     }
     const bool retry_exhausted = (seader->board_retry_remaining == 0U);
 
     if(!seader_temp_strings_ensure(seader, 2U)) {
-        FURI_LOG_E("SeaderSceneSamMissing", "Temp string allocation failed");
+        SEADER_LOG_E("SeaderSceneSamMissing", "Temp string allocation failed");
         return;
     }
     furi_string_reset(seader->temp_string1);

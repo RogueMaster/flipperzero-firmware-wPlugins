@@ -37,7 +37,7 @@ static uint8_t seader_ccid_next_sequence(SeaderUartBridge* seader_uart, uint8_t 
 static void
     seader_ccid_publish_tx_frame(SeaderUartBridge* seader_uart, const uint8_t* frame, size_t len) {
     if(!seader_uart_tx_enqueue(seader_uart, frame, len)) {
-        FURI_LOG_E(TAG, "Failed to queue CCID frame len=%u", (unsigned)len);
+        SEADER_LOG_E(TAG, "Failed to queue CCID frame len=%u", (unsigned)len);
     }
 }
 
@@ -199,7 +199,7 @@ void seader_ccid_XfrBlockToSlot(
     size_t len) {
     uint8_t header_len = 2 + 10;
     if(!seader_ccid_payload_fits_frame(len, SEADER_UART_RX_BUF_SIZE, header_len)) {
-        FURI_LOG_E(TAG, "CCID frame too long: %d", (int)(header_len + len));
+        SEADER_LOG_E(TAG, "CCID frame too long: %d", (int)(header_len + len));
         return;
     }
 
@@ -313,14 +313,14 @@ size_t seader_ccid_process(Seader* seader, uint8_t* cmd, size_t cmd_len) {
 
     while(cmd_len >= 3 && cmd[0] == SYNC && cmd[1] == NAK) {
         // 031516
-        FURI_LOG_W(TAG, "NAK");
+        SEADER_LOG_W(TAG, "NAK");
         cmd += 3;
         cmd_len -= 3;
         message.consumed += 3;
     }
 
     while(cmd_len > 2 && (cmd[0] != SYNC || cmd[1] != CTRL)) {
-        FURI_LOG_W(TAG, "invalid start: %02x", cmd[0]);
+        SEADER_LOG_W(TAG, "invalid start: %02x", cmd[0]);
         cmd += 1;
         cmd_len -= 1;
         message.consumed += 1;
@@ -343,7 +343,7 @@ size_t seader_ccid_process(Seader* seader, uint8_t* cmd, size_t cmd_len) {
         message.consumed += 2 + 10 + message.dwLength + 1;
 
         if(seader_validate_lrc(cmd, 2 + 10 + message.dwLength + 1) == false) {
-            FURI_LOG_W(
+            SEADER_LOG_W(
                 TAG,
                 "Invalid LRC.  Recv: %02x vs Calc: %02x",
                 cmd[2 + 10 + message.dwLength],
@@ -360,7 +360,7 @@ size_t seader_ccid_process(Seader* seader, uint8_t* cmd, size_t cmd_len) {
                 seader_ccid_IccPowerOn(seader_uart, message.bSlot);
                 return message.consumed;
             } else if(status == CCID_ICC_STATUS_NOT_PRESENT) {
-                FURI_LOG_W(TAG, "No ICC is present [retries %d]", ccid_state->retries);
+                SEADER_LOG_W(TAG, "No ICC is present [retries %d]", ccid_state->retries);
                 if(ccid_state->retries-- > 1 && ccid_state->has_sam == false) {
                     furi_delay_ms(100);
                     seader_ccid_GetSlotStatus(seader_uart, ccid_state->retries % 2);
@@ -376,7 +376,7 @@ size_t seader_ccid_process(Seader* seader, uint8_t* cmd, size_t cmd_len) {
 
         //0306 80 00000000 0001 42fe 00 38
         if(message.bStatus == 0x41 && message.bError == 0xfe) {
-            FURI_LOG_W(TAG, "card probably upside down");
+            SEADER_LOG_W(TAG, "card probably upside down");
             ccid_state->has_sam = false;
             if(seader_worker->callback) {
                 seader_worker->callback(SeaderWorkerEventSamMissing, seader_worker->context);
@@ -384,7 +384,7 @@ size_t seader_ccid_process(Seader* seader, uint8_t* cmd, size_t cmd_len) {
             return message.consumed;
         }
         if(message.bStatus == 0x42 && message.bError == 0xfe) {
-            FURI_LOG_W(TAG, "No card");
+            SEADER_LOG_W(TAG, "No card");
             if(seader_worker->callback) {
                 seader_worker->callback(SeaderWorkerEventSamMissing, seader_worker->context);
             }
@@ -393,13 +393,13 @@ size_t seader_ccid_process(Seader* seader, uint8_t* cmd, size_t cmd_len) {
         if(message.bError != 0) {
             switch(message.bError) {
             case CCID_ERROR_ICC_MUTE:
-                FURI_LOG_W(TAG, "CCID error ICC_MUTE");
+                SEADER_LOG_W(TAG, "CCID error ICC_MUTE");
                 break;
             case CCID_ERROR_HW_ERROR:
-                FURI_LOG_W(TAG, "CCID error HW_ERROR");
+                SEADER_LOG_W(TAG, "CCID error HW_ERROR");
                 break;
             default:
-                FURI_LOG_W(TAG, "Unhandled CCID error %02x", message.bError);
+                SEADER_LOG_W(TAG, "Unhandled CCID error %02x", message.bError);
                 break;
             }
             message.consumed = cmd_len;
@@ -469,14 +469,14 @@ size_t seader_ccid_process(Seader* seader, uint8_t* cmd, size_t cmd_len) {
                         seader_ccid_SetParameters(seader, ccid_state->sam_slot);
                     }
                 } else {
-                    FURI_LOG_W(TAG, "Unknown ATR");
+                    SEADER_LOG_W(TAG, "Unknown ATR");
                     if(seader_worker->callback) {
                         seader_worker->callback(SeaderWorkerEventSamWrong, seader_worker->context);
                     }
                 }
             }
         } else {
-            FURI_LOG_W(TAG, "Unhandled CCID message type %02x", message.bMessageType);
+            SEADER_LOG_W(TAG, "Unhandled CCID message type %02x", message.bMessageType);
         }
     }
 

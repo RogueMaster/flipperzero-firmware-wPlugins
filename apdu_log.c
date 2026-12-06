@@ -1,4 +1,5 @@
 #include "apdu_log.h"
+#include "trace_log.h"
 
 #include <storage/storage.h>
 #include <flipper_format/flipper_format.h>
@@ -19,7 +20,7 @@ static inline void apdu_log_add_ending_new_line(APDULog* instance) {
 
         // Check if the last char is new line or add a new line
         if(stream_read(instance->stream, &last_char, 1) == 1 && last_char != '\n') {
-            FURI_LOG_D(TAG, "Adding new line ending");
+            SEADER_LOG_D(TAG, "Adding new line ending");
             stream_write_char(instance->stream, '\n');
         }
 
@@ -39,7 +40,7 @@ static bool apdu_log_read_log_line(APDULog* instance, FuriString* line, bool* is
             furi_string_left(line, newline_index);
         }
 
-        FURI_LOG_T(
+        SEADER_LOG_T(
             TAG, "Read line: %s, len: %zu", furi_string_get_cstr(line), furi_string_size(line));
 
         return true;
@@ -96,7 +97,7 @@ APDULog* apdu_log_alloc(const char* path, APDULogMode mode) {
         }
     }
     stream_rewind(instance->stream);
-    FURI_LOG_I(TAG, "Loaded log with %zu lines", instance->total_lines);
+    SEADER_LOG_I(TAG, "Loaded log with %zu lines", instance->total_lines);
 
     furi_string_free(line);
 
