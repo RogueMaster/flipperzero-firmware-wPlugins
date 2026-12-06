@@ -20,3 +20,6 @@ jobs:
     uses: Endika/.github/.github/workflows/codeql.yml@v1
     with:
       language: c-cpp
+      build-mode: manual
+      ufbt: true
+      build-command: make test-bins
