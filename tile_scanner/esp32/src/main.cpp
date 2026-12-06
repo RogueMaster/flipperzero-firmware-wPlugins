@@ -4,6 +4,10 @@
 
 #include "driver/uart.h"
 
+#define USER_LED            GPIO_NUM_15
+#define LED_ON              LOW
+#define LED_OFF             HIGH
+
 #define SCAN_INTERVAL_MS    100
 #define SCAN_WINDOW_MS      99
 
@@ -45,7 +49,6 @@ class ScanCallbacks : public NimBLEScanCallbacks {
     
     void onScanEnd(const NimBLEScanResults& scanResults, int reason) override {
         // no-op
-        Serial.printf("Scan ended\n");
     }
     
     void onDiscovered(const NimBLEAdvertisedDevice* advertisedDevice) override {
@@ -61,6 +64,8 @@ void startScanner() {
     // continue = false -> To clear results
     // restart = false -> Do not restart scan if already in progress
     pScan->start(0, false, false);
+    digitalWrite(USER_LED, LED_ON);
+    g_lastHeartbeat = 0; // Immediately send the heartbeat
 }
 
 void stopScanner() {
@@ -68,6 +73,8 @@ void stopScanner() {
     
     printf("Stopping Scanner\n");
     pScan->stop();
+    digitalWrite(USER_LED, LED_OFF);
+    g_lastHeartbeat = 0; // Immediately send the heartbeat
 }
 
 void setup() {
@@ -96,6 +103,9 @@ void setup() {
     uart_driver_install(UART_PORT_NUM, UART_BUF_SIZE * 2, 0, 0, NULL, 0);
     uart_param_config(UART_PORT_NUM, &uart_config);
     uart_set_pin(UART_PORT_NUM, UART_TX, UART_RX, UART_PIN_NO_CHANGE, UART_PIN_NO_CHANGE);
+    
+    pinMode(USER_LED, OUTPUT);
+    digitalWrite(USER_LED, LED_OFF);
 }
 
 void loop() {
