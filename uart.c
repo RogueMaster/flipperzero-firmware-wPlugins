@@ -129,6 +129,8 @@ int32_t seader_uart_worker(void* context) {
             }
         }
     }
+    // the last frame leaves the line before the port is closed
+    furi_hal_serial_tx_wait_complete(seader_uart->serial_handle);
     seader_uart_serial_deinit(seader_uart);
 
     furi_thread_flags_set(furi_thread_get_id(seader_uart->tx_thread), WorkerEvtTxStop);

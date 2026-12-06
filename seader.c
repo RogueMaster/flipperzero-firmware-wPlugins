@@ -1264,6 +1264,8 @@ void seader_free(Seader* seader) {
     seader_hf_host_nfc_release(seader);
     seader_hf_buffer_pair_free(&seader->picopass_host_buffers);
 
+    // 5 V from USB outlives the app: the SAM is not left on
+    seader_ccid_power_off(seader->uart);
     seader_uart_free(seader->uart);
     seader->uart = NULL;
     seader_board_power_off(seader);
