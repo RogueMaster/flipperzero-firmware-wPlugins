@@ -81,12 +81,13 @@ This software is for experimental purposes only and is not meant for any illegal
 - OFW: Storage: [Fix SD-card modification timestamps by packing seconds in two-second units](https://github.com/flipperdevices/flipperzero-firmware/pull/4540)
 - OFW: RTC: [Keep the running second across reboots](https://github.com/flipperdevices/flipperzero-firmware/pull/4541)
 - UL: Clock & Alarm: [Add multiple alarms with weekday selection](https://github.com/DarkFlippers/unleashed-firmware/pull/1250)
-- Updated: [NFC Seader v4.2 (By bettse)](https://github.com/bettse/seader)
 - UL: NFC: [Stop Opal, Myki and ITSO parsers crashing on a DESFire file that was not read (By Endika)](https://github.com/DarkFlippers/unleashed-firmware/pull/1255)
 - UL: Animations: [Add Happy Holidays, Sleigh Ride, and New Year dolphin animations (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/7aa256f6d73d1e7c89e10d4d4582baf5504c91aa)
 - Animations: [Add Fireplace dolphin animations (By xMasterX)](https://github.com/RogueMaster/flipperzero-firmware-wPlugins/commit/d2f3785b1476189c59898118c79408d3716b22e0)
 - Added: [FlipJump v1.0 (By kolo)](https://github.com/koloideal/FlipJump)
 - Added: [Value Block ditor v1.0 (By yaba)](https://github.com/yaba/flipper-value-block-editor)
+- Updated: [NFC Seader v4.2 (By bettse)](https://github.com/bettse/seader)
+- Sub-GHz: [Fix Signal Settings plugin failing to load (Settings plugin is missing or outdated) by exporting `subghz_save_to_file` in the SubGHz app API (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/16bbdfba4ec0580c41c8533fb029e9e1f3b26548)
 
 <a name="release"></a>
 
