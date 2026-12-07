@@ -4,20 +4,13 @@ App(
     apptype=FlipperAppType.EXTERNAL,
     targets=["f7"],
     entry_point="value_block_editor_app",
-    # Host unit tests live in tests/ and must not be built into the .fap.
     sources=["*.c", "!tests"],
-    requires=[
-        "storage",
-        "gui",
-        "dialogs",
-        "notification",
-    ],
     stack_size=4 * 1024,
-    fap_description="Edit MIFARE Classic 1K value blocks and numeric fields, on a card or in a dump",
-    fap_version="1.0",
     fap_icon="assets/app_icon_10px.png",
-    fap_category="NFC",
     fap_icon_assets="assets",
+    fap_category="NFC",
     fap_author="YaBa",
     fap_weburl="https://github.com/yaba/flipper-value-block-editor",
+    fap_version="1.0",
+    fap_description="Edit MIFARE Classic 1K value blocks and numeric fields, on a card or in a dump",
 )

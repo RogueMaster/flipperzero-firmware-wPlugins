@@ -24,7 +24,8 @@ static void uncertain_toast(VbeApp* app) {
 
 static uint8_t popcount_mask(uint64_t m) {
     uint8_t n = 0;
-    for(; m; m &= m - 1) n++;
+    for(; m; m &= m - 1)
+        n++;
     return n;
 }
 
@@ -68,18 +69,17 @@ void vbe_scene_write_result_on_enter(void* context) {
         vbe_show_dialog(app, "Different card", text, "Back", NULL, NULL);
         break;
     }
-    case VbeCustomEventWriterCardLost:
-        {
-            char note[28];
-            uncertain_note(app, note, sizeof(note));
-            snprintf(
-                text,
-                sizeof(text),
-                "%d of %d written.\nTap again to finish.\n%s",
-                app->write_done_count,
-                app->write_done_count + popcount_mask(app->session->pend_mask),
-                note);
-        }
+    case VbeCustomEventWriterCardLost: {
+        char note[28];
+        uncertain_note(app, note, sizeof(note));
+        snprintf(
+            text,
+            sizeof(text),
+            "%d of %d written.\nTap again to finish.\n%s",
+            app->write_done_count,
+            app->write_done_count + popcount_mask(app->session->pend_mask),
+            note);
+    }
         vbe_show_dialog(app, "Card lost", text, "Later", NULL, "Retry");
         break;
     case VbeCustomEventWriterStopped:

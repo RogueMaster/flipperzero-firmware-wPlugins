@@ -4,4 +4,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
-#define furi_check(x) do { if(!(x)) abort(); } while(0)
+#define furi_check(x)     \
+    do {                  \
+        if(!(x)) abort(); \
+    } while(0)

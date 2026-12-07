@@ -86,6 +86,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - UL: Animations: [Add Happy Holidays, Sleigh Ride, and New Year dolphin animations (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/7aa256f6d73d1e7c89e10d4d4582baf5504c91aa)
 - Animations: [Add Fireplace dolphin animations (By xMasterX)](https://github.com/RogueMaster/flipperzero-firmware-wPlugins/commit/d2f3785b1476189c59898118c79408d3716b22e0)
 - Added: [FlipJump v1.0 (By kolo)](https://github.com/koloideal/FlipJump)
+- Added: [Value Block ditor v1.0 (By yaba)](https://github.com/yaba/flipper-value-block-editor)
 
 <a name="release"></a>
 
@@ -1151,6 +1152,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [USB PurpleCheck v0.3 (By RogerF5)](https://github.com/RogerF5-Security/USB-PurpleCheck) - USB security control assessment | `USB` |
 | [UUlm Card Zero v1.0 (By mowi12)](https://github.com/mowi12/uulm-card-zero) | `NFC` |
 | [UV Meter v1.0 (By michaelbaisch)](https://github.com/michaelbaisch/uv_meter) `Req: AS7331` | `GPIO/Sensors` |
+| [Value Block ditor v1.0 (By yaba)](https://github.com/yaba/flipper-value-block-editor) | `NFC` |
 | [Varta v1.1 (By mishamyte)](https://github.com/DarkFlippers/varta) - Varta-M intercom key tools | `RFID` |
 | [VaultFlipper v0.1 - Offline Bitwarden/Vaultwarden vault and USB login keyboard (By Sven Würth / its-sven)](https://github.com/its-sven/vaultflipper) | `Tools` |
 | [VB Migration Assistant v1.3 (By GMMan)](https://github.com/GMMan/flipperzero-vb-migrate) - Vital Bracelet character transfer | `NFC` |

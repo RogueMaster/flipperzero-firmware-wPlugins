@@ -7,10 +7,10 @@
 #include <stdio.h>
 #include <string.h>
 
-#define ROW_H        10
-#define ROW_Y0       12
-#define RIGHT_MAX_W  76
-#define TOAST_MS     1400
+#define ROW_H       10
+#define ROW_Y0      12
+#define RIGHT_MAX_W 76
+#define TOAST_MS    1400
 
 struct VbeList {
     View* view;
@@ -92,7 +92,8 @@ static void vbe_list_draw(Canvas* canvas, void* _model) {
 
     if(scroll) {
         const int track = m->visible * ROW_H + 1;
-        for(int y = ROW_Y0 - 1; y < ROW_Y0 - 1 + track; y += 2) canvas_draw_dot(canvas, 126, y);
+        for(int y = ROW_Y0 - 1; y < ROW_Y0 - 1 + track; y += 2)
+            canvas_draw_dot(canvas, 126, y);
         int h = (track * m->visible) / m->count;
         if(h < 4) h = 4;
         const int y = ROW_Y0 - 1 + ((track - h) * m->selected) / (m->count - 1);
@@ -139,7 +140,8 @@ static void vbe_list_draw(Canvas* canvas, void* _model) {
         canvas_set_color(canvas, ColorBlack);
         canvas_draw_rframe(canvas, 6, y, 116, h, 2);
         for(uint8_t i = 0; i < n; i++) {
-            canvas_draw_str_aligned(canvas, 64, y + 3 + (i + 1) * 10 - 2, AlignCenter, AlignBottom, lines[i]);
+            canvas_draw_str_aligned(
+                canvas, 64, y + 3 + (i + 1) * 10 - 2, AlignCenter, AlignBottom, lines[i]);
         }
     }
 }

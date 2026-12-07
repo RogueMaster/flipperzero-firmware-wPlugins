@@ -88,8 +88,13 @@ bool vbe_scene_read_card_on_event(void* context, SceneManagerEvent event) {
         if(app->keys_from_other_card) {
             size_t n = 0;
             app->dump_uid_str[0] = '\0';
-            for(uint8_t i = 0; i < app->key_list.dump_uid_len && n + 2 < sizeof(app->dump_uid_str); i++) {
-                n += snprintf(app->dump_uid_str + n, sizeof(app->dump_uid_str) - n, "%02X", app->key_list.dump_uid[i]);
+            for(uint8_t i = 0; i < app->key_list.dump_uid_len && n + 2 < sizeof(app->dump_uid_str);
+                i++) {
+                n += snprintf(
+                    app->dump_uid_str + n,
+                    sizeof(app->dump_uid_str) - n,
+                    "%02X",
+                    app->key_list.dump_uid[i]);
             }
         }
 

@@ -196,7 +196,8 @@ void vbe_dump_output_path(const char* in_path, FuriString* out_path) {
        strcmp(furi_string_get_cstr(name) + len - 4, "_vbe") == 0) {
         furi_string_left(name, len - 4);
     }
-    furi_string_printf(out_path, "%s/%s_vbe.nfc", furi_string_get_cstr(dir), furi_string_get_cstr(name));
+    furi_string_printf(
+        out_path, "%s/%s_vbe.nfc", furi_string_get_cstr(dir), furi_string_get_cstr(name));
 
     furi_string_free(name);
     furi_string_free(dir);

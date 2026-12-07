@@ -40,8 +40,8 @@ static void vbe_scene_value_key(void* context, VbeValueKey key) {
     case VbeValueKeyLeft:
     case VbeValueKeyRight: {
         const int64_t step = vbe_settings_get_step(&app->settings);
-        const VbeStepResult r = vbe_session_value_step(
-            ses, app->edit_block, key == VbeValueKeyLeft ? -step : step);
+        const VbeStepResult r =
+            vbe_session_value_step(ses, app->edit_block, key == VbeValueKeyLeft ? -step : step);
         if(r == VbeStepAtMin) {
             vbe_value_view_show_toast(app->value_view, "Min is 0");
         } else if(r == VbeStepAtMax) {

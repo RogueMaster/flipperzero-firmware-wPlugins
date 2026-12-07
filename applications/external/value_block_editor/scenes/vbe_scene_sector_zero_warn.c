@@ -3,7 +3,12 @@
 void vbe_scene_sector_zero_warn_on_enter(void* context) {
     VbeApp* app = context;
     vbe_show_dialog(
-        app, "Sector 0", "Holds the maker block\nand card directory.\nEdit anyway?", "Back", NULL, "Edit");
+        app,
+        "Sector 0",
+        "Holds the maker block\nand card directory.\nEdit anyway?",
+        "Back",
+        NULL,
+        "Edit");
 }
 
 bool vbe_scene_sector_zero_warn_on_event(void* context, SceneManagerEvent event) {

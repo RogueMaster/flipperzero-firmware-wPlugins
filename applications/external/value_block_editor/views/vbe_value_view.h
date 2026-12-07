@@ -20,7 +20,10 @@ VbeValueView* vbe_value_view_alloc(void);
 void vbe_value_view_free(VbeValueView* value_view);
 View* vbe_value_view_get_view(VbeValueView* value_view);
 
-void vbe_value_view_set_callback(VbeValueView* value_view, VbeValueViewCallback callback, void* context);
+void vbe_value_view_set_callback(
+    VbeValueView* value_view,
+    VbeValueViewCallback callback,
+    void* context);
 
 /**
  * @param header   left header text

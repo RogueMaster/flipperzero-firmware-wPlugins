@@ -76,7 +76,8 @@ static void vbe_progress_draw(Canvas* canvas, void* _model) {
         canvas_draw_line(canvas, 0, 11, 127, 11);
         draw_card_icon(canvas, 44, 18);
         canvas_set_font(canvas, FontSecondary);
-        canvas_draw_str_aligned(canvas, 64, 50, AlignCenter, AlignBottom, "Apply card to the back");
+        canvas_draw_str_aligned(
+            canvas, 64, 50, AlignCenter, AlignBottom, "Apply card to the back");
         return;
     }
 

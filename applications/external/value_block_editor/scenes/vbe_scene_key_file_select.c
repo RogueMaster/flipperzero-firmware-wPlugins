@@ -37,7 +37,8 @@ void vbe_scene_key_file_select_on_enter(void* context) {
             event = VbeCustomEventKeyFileChosen;
         } else {
             app->error_header = "Cannot use file";
-            app->error_text = kr == VbeKeysTooBig ? "File too big." : "No usable keys\nin this file.";
+            app->error_text = kr == VbeKeysTooBig ? "File too big." :
+                                                    "No usable keys\nin this file.";
             app->error_back_to = VbeSceneReadMenu;
             event = VbeCustomEventKeyFileInvalid;
         }
@@ -57,7 +58,11 @@ bool vbe_scene_key_file_select_on_event(void* context, SceneManagerEvent event) 
         consumed = true;
         if(event.event == VbeCustomEventKeyFileChosen) {
             // Read menu shows the toast through a string that outlives this scene.
-            snprintf(app->error_buf, sizeof(app->error_buf), "%s", furi_string_get_cstr(app->dialog_text));
+            snprintf(
+                app->error_buf,
+                sizeof(app->error_buf),
+                "%s",
+                furi_string_get_cstr(app->dialog_text));
             app->pending_toast = app->error_buf;
             scene_manager_previous_scene(app->scene_manager);
         } else if(event.event == VbeCustomEventKeyFileInvalid) {

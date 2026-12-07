@@ -28,19 +28,14 @@ void vbe_scene_field_menu_on_enter(void* context) {
         snprintf(title, sizeof(title), "%s", app->layouts[app->edit_layout].name);
     } else {
         snprintf(
-            title,
-            sizeof(title),
-            "S%d B%d @%d %dB",
-            f->sector,
-            f->block,
-            f->offset,
-            f->length);
+            title, sizeof(title), "S%d B%d @%d %dB", f->sector, f->block, f->offset, f->length);
     }
     vbe_list_reset(app->list, title);
     vbe_list_add(app->list, "Set value", "", ItemSet);
     vbe_list_add(app->list, "Reset to 0", "", ItemReset);
     vbe_list_add(app->list, "Undo changes", "", ItemUndo);
-    vbe_list_add(app->list, is_saved_layout(app) ? "Delete layout" : "Save layout", "", ItemLayout);
+    vbe_list_add(
+        app->list, is_saved_layout(app) ? "Delete layout" : "Save layout", "", ItemLayout);
     if(is_saved_layout(app)) vbe_list_add(app->list, "Layout settings", "", ItemSettings);
     vbe_list_set_callback(app->list, vbe_scene_field_menu_callback, app);
     vbe_list_set_selected(

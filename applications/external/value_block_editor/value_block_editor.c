@@ -39,8 +39,9 @@ static bool vbe_custom_event_callback(void* context, uint32_t event) {
 
     // Clicks on dialog buttons and list items right after a screen change are most likely a
     // double click meant for the previous screen: they must not confirm the next one.
-    const bool is_click = (event >= VbeCustomEventDialogLeft && event <= VbeCustomEventDialogRight) ||
-                          event >= VbeCustomEventListItem;
+    const bool is_click =
+        (event >= VbeCustomEventDialogLeft && event <= VbeCustomEventDialogRight) ||
+        event >= VbeCustomEventListItem;
     if(is_click && furi_get_tick() - app->view_switch_tick < VBE_CLICK_GUARD_MS) return true;
     return scene_manager_handle_custom_event(app->scene_manager, event);
 }

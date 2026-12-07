@@ -3,7 +3,14 @@
 #include <stdio.h>
 #include <string.h>
 static int fails, checks;
-#define CHECK(c) do { checks++; if(!(c)) { fails++; printf("FAIL line %d: %s\n", __LINE__, #c); } } while(0)
+#define CHECK(c)                                        \
+    do {                                                \
+        checks++;                                       \
+        if(!(c)) {                                      \
+            fails++;                                    \
+            printf("FAIL line %d: %s\n", __LINE__, #c); \
+        }                                               \
+    } while(0)
 int main(void) {
     uint8_t k[6];
     CHECK(vbe_keyparse_line("A0A1A2A3A4A5", k) && k[0] == 0xA0 && k[5] == 0xA5);
@@ -13,10 +20,11 @@ int main(void) {
     CHECK(!vbe_keyparse_line("# comment AABBCCDDEEFF", k));
     CHECK(!vbe_keyparse_line("", k));
     CHECK(!vbe_keyparse_line("\n", k));
-    CHECK(!vbe_keyparse_line("AABBCCDDEE", k));   // 10 chars
+    CHECK(!vbe_keyparse_line("AABBCCDDEE", k)); // 10 chars
     CHECK(!vbe_keyparse_line("AABBCCDDEEFG", k)); // not hex
     CHECK(!vbe_keyparse_line(" AABBCCDDEEFF", k));
-    memcpy(k, "\1\2\3\4\5\6", 6); CHECK(!vbe_keyparse_line("AABBCCDDEEZZ", k) && k[0] == 1); // untouched on failure
+    memcpy(k, "\1\2\3\4\5\6", 6);
+    CHECK(!vbe_keyparse_line("AABBCCDDEEZZ", k) && k[0] == 1); // untouched on failure
     printf("%d checks, %d failures\n", checks, fails);
     return fails != 0;
 }

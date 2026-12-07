@@ -82,7 +82,8 @@ static bool wait_for_card(VbeWriter* w, Iso14443_3aData* iso) {
 }
 
 // On StepFailed `s->text` says why; the caller emits the event.
-static StepResult write_one(VbeWriter* w, uint8_t blk, uint8_t index, uint8_t total, VbeWriteStatus* sp) {
+static StepResult
+    write_one(VbeWriter* w, uint8_t blk, uint8_t index, uint8_t total, VbeWriteStatus* sp) {
     VbeWriteStatus s;
     memset(&s, 0, sizeof(s));
     s.index = index;
@@ -100,21 +101,32 @@ static StepResult write_one(VbeWriter* w, uint8_t blk, uint8_t index, uint8_t to
     // Label from what was read at the start (same text as the review screen).
     {
         const bool orig_is_value = mf_classic_block_to_value(&w->orig->block[blk], &old_v, &addr);
-        const VbePlan p0 =
-            vbe_plan_block(
-                w->orig,
-                blk,
-                orig_is_value,
-                old_v,
-                new_is_value,
-                new_v,
-                same_address(&w->orig->block[blk], target));
+        const VbePlan p0 = vbe_plan_block(
+            w->orig,
+            blk,
+            orig_is_value,
+            old_v,
+            new_is_value,
+            new_v,
+            same_address(&w->orig->block[blk], target));
         if(orig_is_value && new_is_value) {
             snprintf(
-                s.label, sizeof(s.label), "S%dB%d %ld>%ld %s", sector, blk & 3, (long)old_v,
-                (long)new_v, vbe_method_name(p0.method));
+                s.label,
+                sizeof(s.label),
+                "S%dB%d %ld>%ld %s",
+                sector,
+                blk & 3,
+                (long)old_v,
+                (long)new_v,
+                vbe_method_name(p0.method));
         } else {
-            snprintf(s.label, sizeof(s.label), "S%dB%d bytes %s", sector, blk & 3, vbe_method_name(p0.method));
+            snprintf(
+                s.label,
+                sizeof(s.label),
+                "S%dB%d bytes %s",
+                sector,
+                blk & 3,
+                vbe_method_name(p0.method));
         }
     }
     emit(w, VbeWriterEventProgress, &s);
@@ -145,8 +157,8 @@ static StepResult write_one(VbeWriter* w, uint8_t blk, uint8_t index, uint8_t to
     }
     MfClassicKey read_key = mf_classic_get_key(w->orig, sector, rk);
     MfClassicBlock cur;
-    StepResult r = map_error(
-        mf_classic_poller_sync_read_block(w->nfc, blk, &read_key, rk, &cur), &s, what);
+    StepResult r =
+        map_error(mf_classic_poller_sync_read_block(w->nfc, blk, &read_key, rk, &cur), &s, what);
     if(r != StepOk) {
         memcpy(sp->text, s.text, sizeof(s.text));
         return r;
@@ -238,7 +250,8 @@ static int32_t vbe_writer_thread(void* context) {
         emit(w, VbeWriterEventCardFound, &s);
 
         uint8_t total = 0;
-        for(uint64_t m = w->mask; m; m &= m - 1) total++;
+        for(uint64_t m = w->mask; m; m &= m - 1)
+            total++;
         s.total = total;
 
         uint8_t index = 0, done = 0;
@@ -254,9 +267,12 @@ static int32_t vbe_writer_thread(void* context) {
             } else {
                 ok = false;
                 s.index = done;
-                if(r == StepCardLost) emit(w, VbeWriterEventCardLost, &s);
-                else if(r == StepWrongCard) emit(w, VbeWriterEventWrongCard, &s);
-                else emit(w, VbeWriterEventFailed, &s);
+                if(r == StepCardLost)
+                    emit(w, VbeWriterEventCardLost, &s);
+                else if(r == StepWrongCard)
+                    emit(w, VbeWriterEventWrongCard, &s);
+                else
+                    emit(w, VbeWriterEventFailed, &s);
             }
         }
         if(ok && !w->stop) {

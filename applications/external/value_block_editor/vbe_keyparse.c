@@ -20,6 +20,7 @@ bool vbe_keyparse_line(const char* line, uint8_t key[6]) {
         if(h < 0 || l < 0) return false;
         tmp[i] = (uint8_t)((h << 4) | l);
     }
-    for(int i = 0; i < 6; i++) key[i] = tmp[i];
+    for(int i = 0; i < 6; i++)
+        key[i] = tmp[i];
     return true;
 }

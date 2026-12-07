@@ -3,7 +3,8 @@
 #include <string.h>
 
 // Runs on the worker thread.
-static void vbe_scene_write_callback(void* context, VbeWriterEvent event, const VbeWriteStatus* s) {
+static void
+    vbe_scene_write_callback(void* context, VbeWriterEvent event, const VbeWriteStatus* s) {
     VbeApp* app = context;
     uint32_t custom = 0;
 
@@ -14,7 +15,8 @@ static void vbe_scene_write_callback(void* context, VbeWriterEvent event, const 
         break;
     case VbeWriterEventProgress:
         if(s->verifying) vbe_sound(app, VbeSoundTick); // one tick per block written
-        vbe_progress_view_set_write(app->progress_view, s->index, s->total, s->verifying, s->label);
+        vbe_progress_view_set_write(
+            app->progress_view, s->index, s->total, s->verifying, s->label);
         return;
     case VbeWriterEventDone:
         custom = VbeCustomEventWriterDone;
@@ -89,7 +91,8 @@ void vbe_scene_write_on_exit(void* context) {
         // Whatever the card now holds becomes the new baseline, whatever ended the write.
         vbe_writer_stop(app->writer);
         const uint64_t done = vbe_writer_done_mask(app->writer);
-        for(uint64_t m = done; m; m &= m - 1) app->write_done_count++;
+        for(uint64_t m = done; m; m &= m - 1)
+            app->write_done_count++;
         vbe_session_commit_mask(app->session, done);
 
         // Blocks the worker saw but did not finish: the card really holds what it saw, which may

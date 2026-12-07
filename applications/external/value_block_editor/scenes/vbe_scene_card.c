@@ -50,8 +50,7 @@ void vbe_scene_card_on_enter(void* context) {
 
         snprintf(left, sizeof(left), "S%d B%d", blk >> 2, blk & 3);
         if(mf_classic_block_to_value(&ses->pend[blk], &value, &addr)) {
-            snprintf(
-                right, sizeof(right), "%ld%s", (long)value, unsure ? "?" : edited ? "*" : "");
+            snprintf(right, sizeof(right), "%ld%s", (long)value, unsure ? "?" : edited ? "*" : "");
         } else {
             snprintf(right, sizeof(right), "raw%s", unsure ? "?" : edited ? "*" : "");
         }
@@ -89,7 +88,8 @@ void vbe_scene_card_on_enter(void* context) {
     if(changes) vbe_list_add(app->list, "Discard changes", "", ID_DISCARD);
 
     vbe_list_set_callback(app->list, vbe_scene_card_list_callback, app);
-    vbe_list_set_selected(app->list, scene_manager_get_scene_state(app->scene_manager, VbeSceneCard));
+    vbe_list_set_selected(
+        app->list, scene_manager_get_scene_state(app->scene_manager, VbeSceneCard));
 
     vbe_switch_view(app, VbeViewList);
 

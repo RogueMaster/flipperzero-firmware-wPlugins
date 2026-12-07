@@ -5,8 +5,8 @@ void vbe_scene_other_uid_warn_on_enter(void* context) {
 
     char card[21];
     vbe_uid_to_str(app->session->orig, card, sizeof(card));
-    FuriString* text = furi_string_alloc_printf(
-        "Dump %s,\ncard %s.\nKeys used anyway.", app->dump_uid_str, card);
+    FuriString* text =
+        furi_string_alloc_printf("Dump %s,\ncard %s.\nKeys used anyway.", app->dump_uid_str, card);
     vbe_show_dialog(app, "Keys from other card", furi_string_get_cstr(text), NULL, "OK", NULL);
     furi_string_free(text);
 }

@@ -72,16 +72,17 @@ void vbe_scene_review_on_enter(void* context) {
         VbePlan plan = {VbeMethodNo, MfClassicKeyTypeA, 0};
         if(ses->mode == VbeModeCard) {
             plan = vbe_plan_block(
-            ses->orig,
-            blk,
-            is_values,
-            old_v,
-            is_values,
-            new_v,
-            memcmp(&ses->orig->block[blk].data[12], &ses->pend[blk].data[12], 4) == 0);
+                ses->orig,
+                blk,
+                is_values,
+                old_v,
+                is_values,
+                new_v,
+                memcmp(&ses->orig->block[blk].data[12], &ses->pend[blk].data[12], 4) == 0);
         }
         if(is_values) {
-            snprintf(line, sizeof(line), "S%dB%d %ld>%ld", blk >> 2, blk & 3, (long)old_v, (long)new_v);
+            snprintf(
+                line, sizeof(line), "S%dB%d %ld>%ld", blk >> 2, blk & 3, (long)old_v, (long)new_v);
         } else {
             snprintf(line, sizeof(line), "S%dB%d bytes", blk >> 2, blk & 3);
         }

@@ -32,10 +32,7 @@ static void vbe_scene_field_refresh(VbeApp* app) {
     vbe_num_to_str(vbe_session_field_get(ses, f), number, sizeof(number));
 
     vbe_value_view_set_grid(
-        app->value_view,
-        ses->pend[f->sector * 4 + f->block].data,
-        f->offset,
-        f->length);
+        app->value_view, ses->pend[f->sector * 4 + f->block].data, f->offset, f->length);
     vbe_value_view_set(
         app->value_view, header, tag, number, NULL, vbe_settings_get_step(&app->settings));
 }

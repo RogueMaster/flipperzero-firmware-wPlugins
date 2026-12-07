@@ -121,8 +121,7 @@ static void toast_set(VbeDigitInputModel* m, const char* line1, const char* line
 
 static void toast_timer_callback(void* context) {
     VbeDigitInput* digit_input = context;
-    with_view_model(
-        digit_input->view, VbeDigitInputModel * m, { m->toast_on = false; }, true);
+    with_view_model(digit_input->view, VbeDigitInputModel * m, { m->toast_on = false; }, true);
 }
 
 static bool vbe_digit_input_input(InputEvent* event, void* context) {

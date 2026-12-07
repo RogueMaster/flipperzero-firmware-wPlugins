@@ -110,6 +110,7 @@ void vbe_num_to_str(VbeNum v, char* out, size_t out_size) {
 
     size_t i = 0;
     if(v.neg && i + 1 < out_size) out[i++] = '-';
-    while(n && i + 1 < out_size) out[i++] = tmp[--n];
+    while(n && i + 1 < out_size)
+        out[i++] = tmp[--n];
     if(out_size) out[i] = '\0';
 }

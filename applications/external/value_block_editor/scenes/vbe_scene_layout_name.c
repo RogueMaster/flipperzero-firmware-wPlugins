@@ -52,10 +52,9 @@ bool vbe_scene_layout_name_on_event(void* context, SceneManagerEvent event) {
             L->field = app->name_from_setup ? app->setup_field : app->edit_field;
             app->edit_layout = app->layout_count;
             app->layout_count++;
-            app->pending_toast =
-                vbe_layouts_save(app->storage, app->layouts, app->layout_count) ?
-                    "Layout saved" :
-                    "Saved here, not on SD";
+            app->pending_toast = vbe_layouts_save(app->storage, app->layouts, app->layout_count) ?
+                                     "Layout saved" :
+                                     "Saved here, not on SD";
         }
         if(app->name_from_setup) {
             scene_manager_search_and_switch_to_previous_scene(

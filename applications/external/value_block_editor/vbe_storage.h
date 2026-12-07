@@ -10,8 +10,8 @@
 #define VBE_STEP_INDEX_CUSTOM VBE_STEP_PRESET_COUNT
 #define VBE_STEP_INDEX_COUNT  (VBE_STEP_PRESET_COUNT + 1)
 
-#define VBE_STEP_MIN        1UL
-#define VBE_STEP_MAX        2147483647UL
+#define VBE_STEP_MIN            1UL
+#define VBE_STEP_MAX            2147483647UL
 #define VBE_STEP_DEFAULT_CUSTOM 250UL
 
 typedef struct {

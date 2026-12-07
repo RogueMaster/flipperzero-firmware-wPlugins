@@ -69,7 +69,8 @@ static void vbe_value_view_draw(Canvas* canvas, void* _model) {
             canvas_draw_str(canvas, x, m->grid ? 28 : 30, digits);
         } else {
             canvas_set_font(canvas, FontSecondary);
-            canvas_draw_str_aligned(canvas, 64, m->grid ? 26 : 28, AlignCenter, AlignBottom, m->number);
+            canvas_draw_str_aligned(
+                canvas, 64, m->grid ? 26 : 28, AlignCenter, AlignBottom, m->number);
         }
 
         canvas_set_font(canvas, FontSecondary);

@@ -18,8 +18,8 @@ void vbe_scene_save_as_on_enter(void* context) {
     FuriString* name = furi_string_alloc();
     path_extract_dirname(furi_string_get_cstr(app->out_path), dir);
     path_extract_basename(furi_string_get_cstr(app->out_path), name);
-    FuriString* text =
-        furi_string_alloc_printf("%s\nin %s", furi_string_get_cstr(name), furi_string_get_cstr(dir));
+    FuriString* text = furi_string_alloc_printf(
+        "%s\nin %s", furi_string_get_cstr(name), furi_string_get_cstr(dir));
     vbe_show_dialog(app, "Save as", furi_string_get_cstr(text), "Back", NULL, "Save");
     furi_string_free(text);
     furi_string_free(name);

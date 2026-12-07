@@ -5,8 +5,8 @@
 
 #include "vbe_num.h"
 
-#define VBE_BLOCKS      64
-#define VBE_SECTORS     16
+#define VBE_BLOCKS           64
+#define VBE_SECTORS          16
 #define VBE_VALUE_BLOCKS_MAX (VBE_SECTORS * 3)
 
 typedef enum {
@@ -52,7 +52,6 @@ VbePermissions vbe_session_permissions(const VbeSession* ses, uint8_t block);
 
 #define VBE_VALUE_MIN 0
 #define VBE_VALUE_MAX INT32_MAX
-
 
 /** Number of blocks that differ from orig. */
 uint8_t vbe_session_change_count(const VbeSession* ses);

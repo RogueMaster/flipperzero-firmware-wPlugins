@@ -16,7 +16,12 @@ void vbe_scene_advanced_on_enter(void* context) {
     vbe_list_add(app->list, "New field", "", ID_NEW_FIELD);
     for(uint8_t i = 0; i < app->layout_count; i++) {
         char where[12];
-        snprintf(where, sizeof(where), "S%dB%d", app->layouts[i].field.sector, app->layouts[i].field.block);
+        snprintf(
+            where,
+            sizeof(where),
+            "S%dB%d",
+            app->layouts[i].field.sector,
+            app->layouts[i].field.block);
         vbe_list_add(app->list, app->layouts[i].name, where, i);
     }
     vbe_list_set_callback(app->list, vbe_scene_advanced_callback, app);

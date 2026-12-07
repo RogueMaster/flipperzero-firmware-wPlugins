@@ -15,8 +15,8 @@ bool vbe_scene_saved_on_event(void* context, SceneManagerEvent event) {
 
     if((event.type == SceneManagerEventTypeCustom && event.event == VbeCustomEventDialogCenter) ||
        event.type == SceneManagerEventTypeBack) {
-        consumed = scene_manager_search_and_switch_to_previous_scene(
-            app->scene_manager, VbeSceneCard);
+        consumed =
+            scene_manager_search_and_switch_to_previous_scene(app->scene_manager, VbeSceneCard);
     }
     return consumed;
 }

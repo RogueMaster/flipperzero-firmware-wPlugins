@@ -108,7 +108,8 @@ VbePermissions vbe_session_permissions(const VbeSession* ses, uint8_t block) {
 uint8_t vbe_session_change_count(const VbeSession* ses) {
     furi_assert(ses);
     uint8_t n = 0;
-    for(uint64_t m = ses->pend_mask; m; m &= m - 1) n++;
+    for(uint64_t m = ses->pend_mask; m; m &= m - 1)
+        n++;
     return n;
 }
 
@@ -171,7 +172,8 @@ void vbe_session_revert_block(VbeSession* ses, uint8_t block) {
 
 void vbe_session_revert_all(VbeSession* ses) {
     furi_assert(ses);
-    for(uint8_t i = 0; i < VBE_BLOCKS; i++) vbe_session_revert_block(ses, i);
+    for(uint8_t i = 0; i < VBE_BLOCKS; i++)
+        vbe_session_revert_block(ses, i);
 }
 
 void vbe_session_build_data(const VbeSession* ses, MfClassicData* out) {
@@ -252,7 +254,6 @@ void vbe_session_field_revert(VbeSession* ses, const VbeField* f) {
     furi_check(vbe_field_is_valid(f));
     const uint8_t blk = f->sector * 4 + f->block;
     furi_check(!mf_classic_is_sector_trailer(blk));
-    memcpy(
-        &ses->pend[blk].data[f->offset], &ses->orig->block[blk].data[f->offset], f->length);
+    memcpy(&ses->pend[blk].data[f->offset], &ses->orig->block[blk].data[f->offset], f->length);
     vbe_session_update_mask(ses, blk);
 }

@@ -3,8 +3,7 @@
 void vbe_scene_discard_confirm_on_enter(void* context) {
     VbeApp* app = context;
     const uint8_t n = vbe_session_change_count(app->session);
-    FuriString* text =
-        furi_string_alloc_printf("Drop %d queued\nchange%s?", n, n == 1 ? "" : "s");
+    FuriString* text = furi_string_alloc_printf("Drop %d queued\nchange%s?", n, n == 1 ? "" : "s");
     vbe_show_dialog(app, "Discard changes", furi_string_get_cstr(text), "Keep", NULL, "Drop");
     furi_string_free(text);
 }

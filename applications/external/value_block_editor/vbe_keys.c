@@ -68,7 +68,8 @@ static void load_from_text(const char* path, VbeKeyList* list) {
         bool overflow = false; // the rest of a too long line is thrown away
 
         size_t got;
-        while(!list->truncated && (got = stream_read(stream, (uint8_t*)chunk, sizeof(chunk))) > 0) {
+        while(!list->truncated &&
+              (got = stream_read(stream, (uint8_t*)chunk, sizeof(chunk))) > 0) {
             for(size_t i = 0; i < got && !list->truncated; i++) {
                 const char c = chunk[i];
                 if(c == '\n') {
