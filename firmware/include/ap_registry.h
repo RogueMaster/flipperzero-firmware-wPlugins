@@ -38,6 +38,7 @@ struct ApSnapshot {
     uint8_t clients;
     bool interesting;
     bool captured;
+    uint32_t auto_skip_until_ms;
     uint32_t last_seen_ms;
 };
 
@@ -58,6 +59,8 @@ public:
     bool isInteresting(const uint8_t bssid[6]);
 
     void markCaptured(const uint8_t bssid[6]);
+    // Skip this AP in Auto Active until the given uptime timestamp.
+    void markAutoSkip(const uint8_t bssid[6], uint32_t until_ms);
 
     size_t clientCount(const uint8_t bssid[6]);
     size_t copyClients(const uint8_t bssid[6], uint8_t out[][6], size_t max);
@@ -82,6 +85,7 @@ private:
         WifiSecurity security;
         bool interesting;
         bool captured;
+        uint32_t auto_skip_until_ms;
         uint32_t last_seen_ms;
         uint32_t last_beacon_ms;
     };

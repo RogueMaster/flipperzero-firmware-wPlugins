@@ -216,6 +216,17 @@ void ApRegistry::markCaptured(const uint8_t bssid[6]) {
     xSemaphoreGive(mutex_);
 }
 
+void ApRegistry::markAutoSkip(const uint8_t bssid[6], uint32_t until_ms) {
+    if (mutex_ == nullptr || xSemaphoreTake(mutex_, pdMS_TO_TICKS(5)) != pdTRUE) {
+        return;
+    }
+    ApRecord* record = findApLocked(bssid);
+    if (record != nullptr) {
+        record->auto_skip_until_ms = until_ms;
+    }
+    xSemaphoreGive(mutex_);
+}
+
 size_t ApRegistry::freshClientsLocked(const uint8_t bssid[6],
                                       uint32_t now_ms) {
     size_t count = 0;
@@ -298,6 +309,7 @@ size_t ApRegistry::snapshot(ApSnapshot* out, size_t max) {
         snapshot.clients = static_cast<uint8_t>(freshClientsLocked(ap.bssid, now));
         snapshot.interesting = ap.interesting;
         snapshot.captured = ap.captured;
+        snapshot.auto_skip_until_ms = ap.auto_skip_until_ms;
         snapshot.last_seen_ms = ap.last_seen_ms;
     }
 
@@ -324,6 +336,7 @@ bool ApRegistry::get(const uint8_t bssid[6], ApSnapshot* out) {
             freshClientsLocked(record->bssid, millis()));
         out->interesting = record->interesting;
         out->captured = record->captured;
+        out->auto_skip_until_ms = record->auto_skip_until_ms;
         out->last_seen_ms = record->last_seen_ms;
         found = true;
     }

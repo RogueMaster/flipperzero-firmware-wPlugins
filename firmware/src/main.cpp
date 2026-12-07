@@ -59,6 +59,8 @@ uint8_t attack_bssid_[6] = {};
 uint32_t attack_sent_ = 0;
 uint32_t attack_burst_ms_ = 0;
 uint32_t auto_stop_at_ms_ = 0;
+uint32_t auto_ap_started_ms_ = 0;
+uint32_t auto_ap_timeout_ms_ = PWNA_AUTO_AP_TIMEOUT_MS;
 
 size_t auto_active_idx_ = 0;
 
@@ -117,6 +119,7 @@ void stopAttack(const char* reason) {
     }
     attack_active_ = false;
     auto_stop_at_ms_ = 0;
+    auto_ap_started_ms_ = 0;
     mood.onAttackStop();
     char bssid[18] = {};
     macToStr(attack_bssid_, bssid, sizeof(bssid));
@@ -272,6 +275,11 @@ void processHandshakes() {
         sess->msg_mask |= bit;
         sess->last_ms = now;
 
+        // Mark the AP as captured/interesting so Auto Active moves on and
+        // the beacon is forwarded to the PCAP.
+        registry.markInteresting(info.bssid, info.channel, now);
+        registry.markCaptured(info.bssid);
+
         if (attack_active_ && memcmp(attack_bssid_, info.bssid, 6) == 0) {
             if (mode_ == Mode::AutoActive && auto_stop_at_ms_ == 0) {
                 // Stay on this channel a little longer so the remaining
@@ -338,6 +346,16 @@ void attackLoop() {
         return;
     }
     const uint32_t now = millis();
+
+    // Auto Active: don't spend more than 30s on one AP. Skip it for a while
+    // and let autoActiveLoop pick the next one.
+    if (mode_ == Mode::AutoActive && auto_stop_at_ms_ == 0 &&
+        now - auto_ap_started_ms_ >= auto_ap_timeout_ms_) {
+        registry.markAutoSkip(attack_bssid_, now + PWNA_AUTO_SKIP_MS);
+        stopAttack("timeout");
+        return;
+    }
+
     if (now - attack_burst_ms_ < PWNA_DEAUTH_MIN_INTERVAL_MS) {
         return;
     }
@@ -377,6 +395,8 @@ void autoActiveLoop() {
         return;
     }
 
+    const uint32_t now = millis();
+
     for (size_t tries = 0; tries < nap; ++tries) {
         if (auto_active_idx_ >= nap) {
             auto_active_idx_ = 0;
@@ -393,6 +413,10 @@ void autoActiveLoop() {
         if (ap.captured) {
             continue;
         }
+        if (ap.auto_skip_until_ms != 0 &&
+            static_cast<int32_t>(ap.auto_skip_until_ms - now) > 0) {
+            continue;
+        }
         if (wifiSecurityIsWpa3(ap.security)) {
             continue;
         }
@@ -402,10 +426,11 @@ void autoActiveLoop() {
         attack_sent_ = 0;
         attack_burst_ms_ = 0;
         auto_stop_at_ms_ = 0;
+        auto_ap_started_ms_ = now;
         deauth.setEnabled(true);
         auto_hop_ = false;
         scanner.setChannel(ap.channel);
-        registry.markInteresting(ap.bssid, ap.channel, millis());
+        registry.markInteresting(ap.bssid, ap.channel, now);
 
         char bssid_s[18] = {};
         macToStr(attack_bssid_, bssid_s, sizeof(bssid_s));
@@ -687,6 +712,17 @@ void handleCommand(char* line) {
             armed_until_ms_ = 0;
             auto_hop_ = true;
             uart_link.send("RSP AUTO state=passive");
+        } else if (!strcasecmp(sub, "TIMEOUT")) {
+            char* val = strtok_r(nullptr, " ", &save);
+            if (val == nullptr) {
+                uart_link.send("ERR code=bad_arg");
+            } else {
+                long sec = strtol(val, nullptr, 10);
+                if (sec < 5) sec = 5;
+                if (sec > 300) sec = 300;
+                auto_ap_timeout_ms_ = (uint32_t)sec * 1000UL;
+                uart_link.send("RSP AUTO timeout=%ld", sec);
+            }
         } else if (!strcasecmp(sub, "ACTIVE")) {
             if (strict_mode_) {
                 uart_link.send("ERR code=strict");

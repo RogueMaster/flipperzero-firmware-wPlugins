@@ -36,6 +36,7 @@ typedef struct {
     PwnAutoMode auto_mode;
     bool hop;
     uint8_t channel; // 0 = auto-hop, 1..13 = fixed
+    uint8_t aa_timeout_s; // Auto Active per-AP timeout: 15/30/60
     bool attack_until_hs; // true = stop after first valid HS, false = 5 min
 } PwnSettings;
 

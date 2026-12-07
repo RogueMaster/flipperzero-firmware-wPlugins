@@ -90,6 +90,10 @@
 #define PWNA_DEAUTH_MAX_PER_MIN 90
 #define PWNA_ATTACK_TTL_MS 300000UL
 
+// Auto Active: spend at most this long on one AP, then skip it for a while.
+#define PWNA_AUTO_AP_TIMEOUT_MS 30000UL
+#define PWNA_AUTO_SKIP_MS 60000UL
+
 #define PWNA_ARM_MIN 10
 #define PWNA_ARM_MAX 300
 

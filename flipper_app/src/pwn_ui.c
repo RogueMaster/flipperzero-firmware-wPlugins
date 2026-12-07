@@ -339,16 +339,16 @@ static void draw_settings_screen(Canvas* canvas, GotchiFlipApp* app) {
     canvas_draw_str(canvas, 0, 10, "Settings");
 
     const char* auto_labels[] = {"Off", "Passive", "Active"};
-    const uint8_t n_rows = 4;
-    const uint8_t row_h = 10;
-    const uint8_t start_y = 22;
+    const uint8_t n_rows = 5;
+    const uint8_t row_h = 8;
+    const uint8_t start_y = 20;
 
     if(app->settings_row >= n_rows) app->settings_row = n_rows - 1;
 
     for(uint8_t row = 0; row < n_rows; row++) {
         uint8_t y = start_y + row * row_h;
         if(row == app->settings_row) {
-            canvas_draw_box(canvas, 0, y - 7, 128, 9);
+            canvas_draw_box(canvas, 0, y - 6, 128, 8);
             canvas_set_color(canvas, ColorWhite);
         }
 
@@ -367,6 +367,9 @@ static void draw_settings_screen(Canvas* canvas, GotchiFlipApp* app) {
             }
             break;
         case 3:
+            snprintf(buf, sizeof(buf), "AA tmo: %us", (unsigned)app->settings.aa_timeout_s);
+            break;
+        case 4:
             snprintf(buf, sizeof(buf), "Clear BL");
             break;
         default:
@@ -599,7 +602,7 @@ static void input_settings(GotchiFlipApp* app, InputEvent* event) {
     if(event->key == InputKeyUp) {
         if(app->settings_row > 0) app->settings_row--;
     } else if(event->key == InputKeyDown) {
-        if(app->settings_row < 3) app->settings_row++;
+        if(app->settings_row < 4) app->settings_row++;
     } else if(event->key == InputKeyLeft || event->key == InputKeyRight) {
         bool inc = (event->key == InputKeyRight);
         switch(app->settings_row) {
@@ -638,11 +641,24 @@ static void input_settings(GotchiFlipApp* app, InputEvent* event) {
             }
             break;
         }
+        case 3: { // Auto Active per-AP timeout: 15/30/60, circular
+            uint8_t t = app->settings.aa_timeout_s;
+            if(inc) {
+                t = (t == 15) ? 30 : (t == 30) ? 60 : 15;
+            } else {
+                t = (t == 15) ? 60 : (t == 30) ? 15 : 30;
+            }
+            app->settings.aa_timeout_s = t;
+            char cmd[24];
+            snprintf(cmd, sizeof(cmd), "AUTO TIMEOUT %u", (unsigned)t);
+            pwn_uart_send(app->uart, cmd);
+            break;
+        }
         default:
             break;
         }
     } else if(event->key == InputKeyOk) {
-        if(app->settings_row == 3) {
+        if(app->settings_row == 4) {
             pwn_blacklist_clear(app->blacklist);
             pwn_blacklist_save(app->blacklist);
             pwn_uart_send(app->uart, "BL CLEAR");

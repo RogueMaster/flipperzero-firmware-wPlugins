@@ -134,6 +134,11 @@ static void pwn_send_startup(GotchiFlipApp* app) {
 
     pwn_uart_send(app->uart, "SCAN START");
     pwn_uart_send(app->uart, "AUTO PASSIVE");
+    {
+        char cmd[24];
+        snprintf(cmd, sizeof(cmd), "AUTO TIMEOUT %u", (unsigned)app->settings.aa_timeout_s);
+        pwn_uart_send(app->uart, cmd);
+    }
 
     // Sync settings
     if(app->settings.hop) {
@@ -168,6 +173,7 @@ int32_t gotchiflip_app(void* p) {
     app->settings.auto_mode = PwnAutoPassive;
     app->settings.hop = true;
     app->settings.channel = 1;
+    app->settings.aa_timeout_s = 30;
 
     // Viewport + GUI
     app->view_port = view_port_alloc();
