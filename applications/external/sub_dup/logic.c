@@ -55,8 +55,8 @@ void process_duplicates(HashDatabase* db) {
 
     sort_records(db->records, db->count);
 
-    size_t i =
-        0; // At i == count the run is empty (j = count + 1) and neither reads nor adds anything.
+    size_t i = 0;
+    // At i == count the run is empty (j = count + 1) and neither reads nor adds anything.
     // mull-ignore-next: cxx_lt_to_le
     while(i < db->count) {
         size_t j = i + 1;
@@ -74,6 +74,7 @@ void process_duplicates(HashDatabase* db) {
         i = j;
     }
 }
+
 static bool group_covers(const HashDatabase* db, const DuplicateGroup* group, size_t selected) {
     if(group->count > db->count || group->start_index > db->count - group->count) return false;
     return selected >= group->start_index && selected - group->start_index < group->count;

@@ -39,7 +39,6 @@ static void test_duplicate_detection() {
     set_record(&db, 1, "file2.sub", 200, 10);
     set_record(&db, 2, "file3.sub", 100, 10);
     set_record(&db, 3, "file4.sub", 300, 10);
-
     set_record(&db, 4, "file0.sub", 50, 10);
 
     process_duplicates(&db);
@@ -131,7 +130,6 @@ static void test_db_remove_record() {
     assert(db.records[0].hash == 100);
     assert(strcmp(db.records[1].path, "file3.sub") == 0);
     assert(db.records[1].hash == 300);
-
     assert(strcmp(db.records[2].path, "file3.sub") == 0);
 
     printf("Test passed: db_remove_record works.\n");
@@ -370,7 +368,6 @@ static void test_path_header_tail_keeps_short_path() {
     assert(strcmp(header, "/ext/subghz") == 0);
 
     path_header_tail("/ext/subghz", 11, header, sizeof(header));
-
     assert(strcmp(header, "/ext/subghz") == 0);
 
     printf("Test passed: a path that fits the header is shown in full.\n");

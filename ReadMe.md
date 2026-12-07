@@ -68,7 +68,6 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [WiFi Census v0.1.33 (By Endika)](https://github.com/Endika/flipper-wifi-census)
 - Updated: [Rush Hour v0.1.9 (By Endika)](https://github.com/Endika/flipper-tutu)
 - Updated: [Trivia Zero v0.1.15 (By Endika)](https://github.com/Endika/flipper-trivia-zero)
-- Updated: [Sub Duplicate Finder v1.3.2 (By Endika)](https://github.com/Endika/flipper-sub-dup)
 - Updated: [NFC Stock Manager v0.1.9 (By Endika)](https://github.com/Endika/flipper-nfc-stock)
 - Updated: [Impostor v0.1.5 (By Endika)](https://github.com/Endika/flipper-impostor-game)
 - Updated: [HyperFocus Calc v0.1.4 (By Endika)](https://github.com/Endika/flipper-hyper-focus-calc)
@@ -88,6 +87,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - Added: [Value Block ditor v1.0 (By yaba)](https://github.com/yaba/flipper-value-block-editor)
 - Updated: [NFC Seader v4.2 (By bettse)](https://github.com/bettse/seader)
 - Sub-GHz: [Fix Signal Settings plugin failing to load (Settings plugin is missing or outdated) by exporting `subghz_save_to_file` in the SubGHz app API (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/16bbdfba4ec0580c41c8533fb029e9e1f3b26548)
+- Updated: [Sub Duplicate Finder v1.3.2 (By Endika)](https://github.com/Endika/flipper-sub-dup)
 
 <a name="release"></a>
 
