@@ -50,6 +50,10 @@
 |---|---|---|
 | ![Blacklist](docs/screenshots/blacklist.png) | ![Log](docs/screenshots/log.png) | ![Launcher](docs/screenshots/launcher.png) |
 
+| Confirm Auto | Wiring (optional) | Hashes (optional) |
+|---|---|---|
+| ![Confirm auto](docs/screenshots/confirm_auto.png) | ![Wiring](docs/screenshots/wiring.jpg) | ![Hashes](docs/screenshots/hashes.png) |
+
 ---
 
 ## Features
@@ -232,14 +236,14 @@ Use qFlipper or copy the SD card.
 ### Main Screen
 
 ```
-┌────────────────────────────────┐
-│ LINK      PASS       CH1       │  ← top bar: link status, mode, channel
-│                                │
-│          (◉_◉)                 │  ← face
-│          happy                 │  ← mood (or "attacking SSID")
-│ AP12 C3   HS2 PK1             │  ← counters: APs, clients, handshakes, PMKIDs
-│ DX5 EP12 -42dB                │  ← deauths, EAPOL frames, RSSI
-└────────────────────────────────┘
++--------------------------------+
+| LINK      PASS       CH1       |  <- link / mode / channel
+|                                |
+|             (o_o)              |  <- face
+|             happy              |  <- mood (or "attacking SSID")
+| AP12 C3   HS2 PK1              |  <- APs, clients, handshakes, PMKIDs
+| DX5 EP12 -42dB                 |  <- deauths, EAPOL frames, RSSI
++--------------------------------+
 ```
 
 **Mode indicators:** `IDLE` / `PASS` (passive) / `ACT` (active) / `ATK` (attacking)
@@ -281,15 +285,15 @@ Shows: SSID, BSSID, channel, RSSI, security, client count.
 After pressing **OK** on `ATTACK`:
 
 ```
-┌────────────────────────────────┐
-│       Arm deauth? L/R          │
-│                                │
-│          Target:               │
-│      MyNetwork                 │
-│    Stop: 1st valid HS          │  ← toggle with ←/→
-│                                │
-│      OK:Yes        B:No        │
-└────────────────────────────────┘
++--------------------------------+
+|       Arm deauth? L/R          |
+|                                |
+|          Target:               |
+|      MyNetwork                 |
+|    Stop: 1st valid HS          |  <- toggle with L/R
+|                                |
+|      OK:Yes        B:No        |
++--------------------------------+
 ```
 
 - **←/→** toggles: `Stop: 1st valid HS` ↔ `Stop: after 5 min`
