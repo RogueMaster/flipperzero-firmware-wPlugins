@@ -1,0 +1,17 @@
+Filetype: Value Block Editor layouts
+Version: 1
+Count: 2
+Name 0: Points
+Sector 0: 6
+Block 0: 0
+Offset 0: 0
+Length 0: 2
+LE 0: 1
+Signed 0: 0
+Name 1: Gym visits
+Sector 1: 2
+Block 1: 0
+Offset 1: 4
+Length 1: 1
+LE 1: 1
+Signed 1: 0
