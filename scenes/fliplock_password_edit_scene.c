@@ -1,5 +1,38 @@
 #include "fliplock_password_edit_scene.h"
 
+void fliplock_edit_reset_all_buffers(void* context) {
+    App* app = context;
+
+    if(app->new_password_label_buffer) {
+        free(app->new_password_label_buffer);
+        app->new_password_label_buffer = NULL;
+    }
+    if(app->new_password_username_buffer) {
+        free(app->new_password_username_buffer);
+        app->new_password_username_buffer = NULL;
+    }
+    if(app->new_password_buffer) {
+        free(app->new_password_buffer);
+        app->new_password_buffer = NULL;
+    }
+    if(app->old_password_label_buffer) {
+        free(app->old_password_label_buffer);
+        app->old_password_label_buffer = NULL;
+    }
+    if(app->old_password_username_buffer) {
+        free(app->old_password_username_buffer);
+        app->old_password_username_buffer = NULL;
+    }
+    if(app->old_password_buffer) {
+        free(app->old_password_buffer);
+        app->old_password_buffer = NULL;
+    }
+    if(app->current_password_label) {
+        free(app->current_password_label);
+        app->current_password_label = NULL;
+    }
+}
+
 void set_current_credential_buffers(void* context) {
     App* app = context;
     char* credentials_buff = malloc(
@@ -239,34 +272,7 @@ bool fliplock_password_edit_on_event(
                 app->scene_manager, FlipLockScene_UnsavedChanges);
             consumed = true;
         } else {
-            if(app->new_password_label_buffer) {
-                free(app->new_password_label_buffer);
-                app->new_password_label_buffer = NULL;
-            }
-            if(app->new_password_username_buffer) {
-                free(app->new_password_username_buffer);
-                app->new_password_username_buffer = NULL;
-            }
-            if(app->new_password_buffer) {
-                free(app->new_password_buffer);
-                app->new_password_buffer = NULL;
-            }
-            if(app->old_password_label_buffer) {
-                free(app->old_password_label_buffer);
-                app->old_password_label_buffer = NULL;
-            }
-            if(app->old_password_username_buffer) {
-                free(app->old_password_username_buffer);
-                app->old_password_username_buffer = NULL;
-            }
-            if(app->old_password_buffer) {
-                free(app->old_password_buffer);
-                app->old_password_buffer = NULL;
-            }
-            if(app->current_password_label) {
-                free(app->current_password_label);
-                app->current_password_label = NULL;
-            }
+            fliplock_edit_reset_all_buffers(app);
         }
 
         break;
@@ -305,30 +311,8 @@ bool fliplock_password_edit_on_event(
                     "No changes to save for %s",
                     app->new_password_label_buffer);
             }
-            if(app->new_password_label_buffer) {
-                free(app->new_password_label_buffer);
-                app->new_password_label_buffer = NULL;
-            }
-            if(app->new_password_username_buffer) {
-                free(app->new_password_username_buffer);
-                app->new_password_username_buffer = NULL;
-            }
-            if(app->new_password_buffer) {
-                free(app->new_password_buffer);
-                app->new_password_buffer = NULL;
-            }
-            if(app->old_password_label_buffer) {
-                free(app->old_password_label_buffer);
-                app->old_password_label_buffer = NULL;
-            }
-            if(app->old_password_username_buffer) {
-                free(app->old_password_username_buffer);
-                app->old_password_username_buffer = NULL;
-            }
-            if(app->old_password_buffer) {
-                free(app->old_password_buffer);
-                app->old_password_buffer = NULL;
-            }
+
+            fliplock_edit_reset_all_buffers(app);
             scene_manager_previous_scene(app->scene_manager);
             consumed = true;
             break;
