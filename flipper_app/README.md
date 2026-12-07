@@ -31,7 +31,7 @@ PCAP can be converted with hcxpcapngtool and used with hashcat.
 2. Install the FAP on the Flipper.
 3. Wire the ESP32 to the Flipper and disconnect the ESP32 USB.
 4. Open GotchiFlip, wait for LINK, select an AP and start an attack.
-5. Copy the PCAP from the Flipper SD card and convert it with `hcxpcapngtool`.
+5. Copy the PCAP from the Flipper SD card and convert it with hcxpcapngtool.
 
 Full build, wiring, usage and troubleshooting instructions are in the
 repository README and documentation:
