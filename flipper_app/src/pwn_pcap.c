@@ -53,12 +53,12 @@ struct PwnPcap {
 // PCAP global header (24 bytes, little-endian)
 static const uint8_t pcap_global_header[24] = {
     0xd4, 0xc3, 0xb2, 0xa1, // magic
-    0x02, 0x00,              // version major
-    0x04, 0x00,              // version minor
-    0x00, 0x00, 0x00, 0x00,  // thiszone
-    0x00, 0x00, 0x00, 0x00,  // sigfigs
-    0xff, 0xff, 0x00, 0x00,  // snaplen 65535
-    0x7f, 0x00, 0x00, 0x00,  // linktype 127 (radiotap)
+    0x02, 0x00, // version major
+    0x04, 0x00, // version minor
+    0x00, 0x00, 0x00, 0x00, // thiszone
+    0x00, 0x00, 0x00, 0x00, // sigfigs
+    0xff, 0xff, 0x00, 0x00, // snaplen 65535
+    0x7f, 0x00, 0x00, 0x00, // linktype 127 (radiotap)
 };
 
 static uint64_t get_epoch_ms(PwnPcap* pcap, uint32_t esp_ts_ms) {
@@ -74,7 +74,8 @@ static uint64_t get_epoch_ms(PwnPcap* pcap, uint32_t esp_ts_ms) {
                 bool leap = (y % 4 == 0 && (y % 100 != 0 || y % 400 == 0));
                 epoch_sec += (leap ? 366 : 365) * 86400ULL;
             }
-            static const uint16_t mdays[] = {0,31,59,90,120,151,181,212,243,273,304,334};
+            static const uint16_t mdays[] = {
+                0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334};
             if(dt.month >= 1 && dt.month <= 12) {
                 epoch_sec += mdays[dt.month - 1] * 86400ULL;
                 bool leap = (dt.year % 4 == 0 && (dt.year % 100 != 0 || dt.year % 400 == 0));
@@ -105,8 +106,12 @@ static void build_radiotap(uint8_t* rt, uint8_t channel, int8_t rssi) {
     // Radiotap 13 bytes: version, pad, len, present, channel, flags, signal.
     rt[0] = 0;
     rt[1] = 0;
-    rt[2] = 13; rt[3] = 0;
-    rt[4] = 0x28; rt[5] = 0; rt[6] = 0; rt[7] = 0;
+    rt[2] = 13;
+    rt[3] = 0;
+    rt[4] = 0x28;
+    rt[5] = 0;
+    rt[6] = 0;
+    rt[7] = 0;
 
     uint16_t freq;
     if(channel == 14) {
@@ -118,7 +123,8 @@ static void build_radiotap(uint8_t* rt, uint8_t channel, int8_t rssi) {
     }
     rt[8] = freq & 0xFF;
     rt[9] = (freq >> 8) & 0xFF;
-    rt[10] = 0x80; rt[11] = 0x00;
+    rt[10] = 0x80;
+    rt[11] = 0x00;
     rt[12] = (uint8_t)rssi;
 }
 
@@ -126,8 +132,8 @@ static void sanitize_name(const char* in, char* out, size_t out_size) {
     size_t j = 0;
     for(size_t i = 0; in[i] != '\0' && j + 1 < out_size; i++) {
         const char c = in[i];
-        if((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
-           (c >= '0' && c <= '9') || c == '-' || c == '_' || c == '.') {
+        if((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') ||
+           c == '-' || c == '_' || c == '.') {
             out[j++] = c;
         } else {
             out[j++] = '_';
@@ -153,15 +159,26 @@ static void generate_filename(PwnPcap* pcap) {
     }
 
     if(valid) {
-        snprintf(pcap->filepath, PWN_PCAP_FILENAME_LEN,
-                 "%s/%s_%02d_%02d_%04d_%02d_%02d.pcap",
-                 PWN_PCAP_DIR, name,
-                 dt.day, dt.month, dt.year, dt.hour, dt.minute);
+        snprintf(
+            pcap->filepath,
+            PWN_PCAP_FILENAME_LEN,
+            "%s/%s_%02d_%02d_%04d_%02d_%02d.pcap",
+            PWN_PCAP_DIR,
+            name,
+            dt.day,
+            dt.month,
+            dt.year,
+            dt.hour,
+            dt.minute);
     } else {
         uint32_t up = furi_get_tick() / 1000;
-        snprintf(pcap->filepath, PWN_PCAP_FILENAME_LEN,
-                 "%s/%s_uptime_%lu.pcap",
-                 PWN_PCAP_DIR, name, (unsigned long)up);
+        snprintf(
+            pcap->filepath,
+            PWN_PCAP_FILENAME_LEN,
+            "%s/%s_uptime_%lu.pcap",
+            PWN_PCAP_DIR,
+            name,
+            (unsigned long)up);
     }
 
     // Never overwrite an existing capture from the same minute.
@@ -173,8 +190,7 @@ static void generate_filename(PwnPcap* pcap) {
         char* dot = strrchr(base, '.');
         if(dot) *dot = '\0';
         for(uint8_t n = 2; n < 100; n++) {
-            snprintf(pcap->filepath, PWN_PCAP_FILENAME_LEN,
-                     "%s_%u.pcap", base, n);
+            snprintf(pcap->filepath, PWN_PCAP_FILENAME_LEN, "%s_%u.pcap", base, n);
             if(storage_common_stat(pcap->storage, pcap->filepath, &info) != FSE_OK) {
                 break;
             }
@@ -283,8 +299,7 @@ static int32_t pcap_worker_thread(void* context) {
         }
 
         furi_mutex_acquire(pcap->mutex, FuriWaitForever);
-        if(pcap->recording && pcap->file &&
-           item.session_id == pcap->session_id) {
+        if(pcap->recording && pcap->file && item.session_id == pcap->session_id) {
             write_frame(pcap, &item);
         }
         furi_mutex_release(pcap->mutex);
@@ -298,11 +313,10 @@ PwnPcap* pwn_pcap_alloc(void) {
     furi_check(pcap != NULL);
     memset(pcap, 0, sizeof(PwnPcap));
 
-    pcap->queue = furi_message_queue_alloc(
-        PWN_PCAP_QUEUE_DEPTH, sizeof(PcapQueueItem));
+    pcap->queue = furi_message_queue_alloc(PWN_PCAP_QUEUE_DEPTH, sizeof(PcapQueueItem));
     pcap->mutex = furi_mutex_alloc(FuriMutexTypeNormal);
-    pcap->worker = furi_thread_alloc_ex(
-        "PwnPcap", PWN_PCAP_THREAD_STACK, pcap_worker_thread, pcap);
+    pcap->worker =
+        furi_thread_alloc_ex("PwnPcap", PWN_PCAP_THREAD_STACK, pcap_worker_thread, pcap);
     return pcap;
 }
 
@@ -398,8 +412,13 @@ bool pwn_pcap_is_recording(PwnPcap* pcap) {
     return pcap && pcap->recording;
 }
 
-bool pwn_pcap_enqueue(PwnPcap* pcap, uint32_t ts_ms, uint8_t channel,
-                      int8_t rssi, const uint8_t* raw_data, uint16_t raw_len) {
+bool pwn_pcap_enqueue(
+    PwnPcap* pcap,
+    uint32_t ts_ms,
+    uint8_t channel,
+    int8_t rssi,
+    const uint8_t* raw_data,
+    uint16_t raw_len) {
     if(!pcap || !pcap->recording || !raw_data || raw_len == 0) return false;
     if(raw_len > PWN_PCAP_FRAME_MAX) return false;
 

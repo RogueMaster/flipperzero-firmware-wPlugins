@@ -4,10 +4,10 @@
 #include <stdint.h>
 
 #define PWN_LOG_LINE_LEN 64
-#define PWN_LOG_DEPTH 32
-#define PWN_AP_MAX 32
-#define PWN_BL_MAX 32
-#define PWN_SSID_MAX 33
+#define PWN_LOG_DEPTH    32
+#define PWN_AP_MAX       32
+#define PWN_BL_MAX       32
+#define PWN_SSID_MAX     33
 
 typedef enum {
     PwnMoodUnknown = 0,
@@ -34,7 +34,7 @@ typedef struct {
     char security[12]; // open/wep/wpa/wpa2/wpa3/wpa2/wpa3
     uint8_t clients;
     bool captured; // HS or PMKID seen
-    bool has_hs;   // valid 4-way (M1+M2) captured
+    bool has_hs; // valid 4-way (M1+M2) captured
     bool has_pmkid; // PMKID captured
     uint32_t last_seen_tick;
 } PwnApEntry;
@@ -90,8 +90,14 @@ void pwn_state_unlock(PwnState* state);
 void pwn_state_add_log(PwnState* state, const char* fmt, ...);
 
 // AP management (caller must hold mutex)
-void pwn_state_update_ap(PwnState* state, const char* bssid, const char* ssid,
-                         uint8_t ch, int8_t rssi, const char* sec, uint8_t clients);
+void pwn_state_update_ap(
+    PwnState* state,
+    const char* bssid,
+    const char* ssid,
+    uint8_t ch,
+    int8_t rssi,
+    const char* sec,
+    uint8_t clients);
 void pwn_state_age_aps(PwnState* state, uint32_t now_tick, uint32_t timeout_ms);
 void pwn_state_clear_aps(PwnState* state);
 // Sort APs by RSSI descending. Returns ap_count.

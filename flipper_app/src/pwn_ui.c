@@ -12,10 +12,18 @@ static void draw_main_screen(Canvas* canvas, PwnagotchiApp* app) {
 
     const char* mode_short;
     switch(s->mode) {
-        case PwnModeAutoPassive: mode_short = "PASS"; break;
-        case PwnModeAutoActive:  mode_short = "ACT"; break;
-        case PwnModeManualAttack:mode_short = "ATK"; break;
-        default:                 mode_short = "IDLE"; break;
+    case PwnModeAutoPassive:
+        mode_short = "PASS";
+        break;
+    case PwnModeAutoActive:
+        mode_short = "ACT";
+        break;
+    case PwnModeManualAttack:
+        mode_short = "ATK";
+        break;
+    default:
+        mode_short = "IDLE";
+        break;
     }
 
     // Top bar: LINK left, mode center, channel right.
@@ -25,8 +33,7 @@ static void draw_main_screen(Canvas* canvas, PwnagotchiApp* app) {
     snprintf(buf, sizeof(buf), "CH%u", (unsigned)s->channel);
     canvas_draw_str_aligned(canvas, 127, 9, AlignRight, AlignBottom, buf);
 
-    bool attacking = (s->attack_target[0] != '\0' &&
-                      strcmp(s->attack_target, "-") != 0);
+    bool attacking = (s->attack_target[0] != '\0' && strcmp(s->attack_target, "-") != 0);
 
     // The ESP keeps "angry" for a while after deauth; once the attack has
     // stopped, show a neutral face/mood instead.
@@ -37,8 +44,7 @@ static void draw_main_screen(Canvas* canvas, PwnagotchiApp* app) {
 
     // Face (center)
     canvas_set_font(canvas, FontPrimary);
-    canvas_draw_str_aligned(canvas, 64, 22, AlignCenter, AlignCenter,
-                            pwn_mood_face(disp_mood));
+    canvas_draw_str_aligned(canvas, 64, 22, AlignCenter, AlignCenter, pwn_mood_face(disp_mood));
 
     // While attacking, replace the mood with the target SSID.
     canvas_set_font(canvas, FontSecondary);
@@ -64,14 +70,23 @@ static void draw_main_screen(Canvas* canvas, PwnagotchiApp* app) {
     for(uint8_t i = 0; i < s->ap_count; i++) {
         total_clients += s->aps[i].clients;
     }
-    snprintf(buf, sizeof(buf), "AP%u C%u  HS%lu PK%lu",
-             (unsigned)s->ap_count, (unsigned)total_clients,
-             (unsigned long)s->handshakes, (unsigned long)s->pmkids);
+    snprintf(
+        buf,
+        sizeof(buf),
+        "AP%u C%u  HS%lu PK%lu",
+        (unsigned)s->ap_count,
+        (unsigned)total_clients,
+        (unsigned long)s->handshakes,
+        (unsigned long)s->pmkids);
     canvas_draw_str_aligned(canvas, 64, 46, AlignCenter, AlignTop, buf);
 
-    snprintf(buf, sizeof(buf), "DX%lu EP%lu %ddB",
-             (unsigned long)s->deauths, (unsigned long)s->eapol_frames,
-             s->rssi);
+    snprintf(
+        buf,
+        sizeof(buf),
+        "DX%lu EP%lu %ddB",
+        (unsigned long)s->deauths,
+        (unsigned long)s->eapol_frames,
+        s->rssi);
     canvas_draw_str_aligned(canvas, 64, 55, AlignCenter, AlignTop, buf);
 }
 
@@ -103,8 +118,7 @@ static void draw_ap_list_screen(Canvas* canvas, PwnagotchiApp* app) {
     const uint8_t count = app->list_count;
 
     if(count == 0) {
-        canvas_draw_str_aligned(canvas, 64, 36, AlignCenter, AlignCenter,
-                                "No APs yet");
+        canvas_draw_str_aligned(canvas, 64, 36, AlignCenter, AlignCenter, "No APs yet");
         canvas_draw_str(canvas, 0, 63, "B:Back");
         return;
     }
@@ -192,8 +206,7 @@ static void draw_hs_list_screen(Canvas* canvas, PwnagotchiApp* app) {
     }
 
     if(n == 0) {
-        canvas_draw_str_aligned(canvas, 64, 36, AlignCenter, AlignCenter,
-                                "No handshakes yet");
+        canvas_draw_str_aligned(canvas, 64, 36, AlignCenter, AlignCenter, "No handshakes yet");
         canvas_draw_str(canvas, 0, 63, "B:Back");
         return;
     }
@@ -222,10 +235,10 @@ static void draw_hs_list_screen(Canvas* canvas, PwnagotchiApp* app) {
         snprintf(buf, sizeof(buf), "%.12s", ssid);
         canvas_draw_str(canvas, 2, y + 7, buf);
 
-        const char* tag = (ap->has_hs && ap->has_pmkid) ? "HS+PK"
-                          : ap->has_hs                    ? "HS"
-                          : ap->has_pmkid                 ? "PK"
-                                                          : "CAP";
+        const char* tag = (ap->has_hs && ap->has_pmkid) ? "HS+PK" :
+                          ap->has_hs                    ? "HS" :
+                          ap->has_pmkid                 ? "PK" :
+                                                          "CAP";
         canvas_draw_str_aligned(canvas, 126, y + 7, AlignRight, AlignBottom, tag);
 
         if(idx == app->hs_selected) {
@@ -271,14 +284,16 @@ static void draw_target_screen(Canvas* canvas, PwnagotchiApp* app) {
     const PwnApEntry* ap = &ap_copy;
 
     // Header includes client count, leaving three well-spaced body lines.
-    snprintf(buf, sizeof(buf), "Target  c:%u%s", ap->clients,
-             ap->captured ? " CAP" : "");
+    snprintf(buf, sizeof(buf), "Target  c:%u%s", ap->clients, ap->captured ? " CAP" : "");
     canvas_draw_str(canvas, 0, 10, buf);
 
     uint8_t y = 20;
-    snprintf(buf, sizeof(buf), "SSID %.14s%s",
-             ap->ssid[0] ? ap->ssid : "<hidden>",
-             ap->captured ? " *" : "");
+    snprintf(
+        buf,
+        sizeof(buf),
+        "SSID %.14s%s",
+        ap->ssid[0] ? ap->ssid : "<hidden>",
+        ap->captured ? " *" : "");
     canvas_draw_str(canvas, 0, y, buf);
     y += 9;
 
@@ -286,8 +301,7 @@ static void draw_target_screen(Canvas* canvas, PwnagotchiApp* app) {
     canvas_draw_str(canvas, 0, y, buf);
     y += 9;
 
-    snprintf(buf, sizeof(buf), "CH%u %ddB %.10s", ap->channel, ap->rssi,
-             ap->security);
+    snprintf(buf, sizeof(buf), "CH%u %ddB %.10s", ap->channel, ap->rssi, ap->security);
     canvas_draw_str(canvas, 0, y, buf);
 
     // Horizontal action row (keeps all three actions visible on 128x64).
@@ -299,9 +313,9 @@ static void draw_target_screen(Canvas* canvas, PwnagotchiApp* app) {
     if(is_bl) actions[1] = "UNBL";
 
     pwn_state_lock(s);
-    bool is_attacking = (strcmp(s->attack_target, ap->bssid) == 0 &&
-                         s->attack_target[0] != '\0' &&
-                         strcmp(s->attack_target, "-") != 0);
+    bool is_attacking =
+        (strcmp(s->attack_target, ap->bssid) == 0 && s->attack_target[0] != '\0' &&
+         strcmp(s->attack_target, "-") != 0);
     pwn_state_unlock(s);
     if(is_attacking) actions[0] = "STOP";
 
@@ -311,8 +325,8 @@ static void draw_target_screen(Canvas* canvas, PwnagotchiApp* app) {
             canvas_draw_box(canvas, x, action_y, action_w, 11);
             canvas_set_color(canvas, ColorWhite);
         }
-        canvas_draw_str_aligned(canvas, x + action_w / 2, action_y + 9,
-                                AlignCenter, AlignBottom, actions[i]);
+        canvas_draw_str_aligned(
+            canvas, x + action_w / 2, action_y + 9, AlignCenter, AlignBottom, actions[i]);
         if(i == app->target_action) {
             canvas_set_color(canvas, ColorBlack);
         }
@@ -339,28 +353,25 @@ static void draw_settings_screen(Canvas* canvas, PwnagotchiApp* app) {
         }
 
         switch(row) {
-            case 0:
-                snprintf(buf, sizeof(buf), "Mode: %s",
-                         auto_labels[app->settings.auto_mode]);
-                break;
-            case 1:
-                snprintf(buf, sizeof(buf), "Hop: %s",
-                         app->settings.hop ? "ON" : "OFF");
-                break;
-            case 2:
-                if(app->settings.hop) {
-                    snprintf(buf, sizeof(buf), "Channel: AUTO");
-                } else {
-                    snprintf(buf, sizeof(buf), "Channel: %u",
-                             (unsigned)app->settings.channel);
-                }
-                break;
-            case 3:
-                snprintf(buf, sizeof(buf), "Clear BL");
-                break;
-            default:
-                buf[0] = '\0';
-                break;
+        case 0:
+            snprintf(buf, sizeof(buf), "Mode: %s", auto_labels[app->settings.auto_mode]);
+            break;
+        case 1:
+            snprintf(buf, sizeof(buf), "Hop: %s", app->settings.hop ? "ON" : "OFF");
+            break;
+        case 2:
+            if(app->settings.hop) {
+                snprintf(buf, sizeof(buf), "Channel: AUTO");
+            } else {
+                snprintf(buf, sizeof(buf), "Channel: %u", (unsigned)app->settings.channel);
+            }
+            break;
+        case 3:
+            snprintf(buf, sizeof(buf), "Clear BL");
+            break;
+        default:
+            buf[0] = '\0';
+            break;
         }
         canvas_draw_str(canvas, 4, y, buf);
         if(row == app->settings_row) {
@@ -378,8 +389,7 @@ static void draw_blacklist_screen(Canvas* canvas, PwnagotchiApp* app) {
 
     uint8_t count = pwn_blacklist_count(app->blacklist);
     if(count == 0) {
-        canvas_draw_str_aligned(canvas, 64, 36, AlignCenter, AlignCenter,
-                                "Empty");
+        canvas_draw_str_aligned(canvas, 64, 36, AlignCenter, AlignCenter, "Empty");
         canvas_draw_str(canvas, 0, 63, "B:Back");
         return;
     }
@@ -395,8 +405,7 @@ static void draw_blacklist_screen(Canvas* canvas, PwnagotchiApp* app) {
         uint8_t y = start_y + i * row_h;
         const char* bssid = pwn_blacklist_at(app->blacklist, idx);
         const char* ssid = pwn_blacklist_ssid_at(app->blacklist, idx);
-        const char* label =
-            (ssid && ssid[0] != '\0') ? ssid : (bssid ? bssid : "?");
+        const char* label = (ssid && ssid[0] != '\0') ? ssid : (bssid ? bssid : "?");
 
         if(i == 0) {
             canvas_draw_box(canvas, 0, y - 1, 128, row_h);
@@ -445,28 +454,24 @@ static void draw_log_screen(Canvas* canvas, PwnagotchiApp* app) {
 static void draw_confirm_screen(Canvas* canvas, PwnagotchiApp* app) {
     if(app->confirm_action == PwnConfirmAttack) {
         canvas_set_font(canvas, FontPrimary);
-        canvas_draw_str_aligned(canvas, 64, 2, AlignCenter, AlignTop,
-                                "Arm deauth? L/R");
+        canvas_draw_str_aligned(canvas, 64, 2, AlignCenter, AlignTop, "Arm deauth? L/R");
         canvas_set_font(canvas, FontSecondary);
-        canvas_draw_str_aligned(canvas, 64, 18, AlignCenter, AlignTop,
-                                "Target:");
-        canvas_draw_str_aligned(canvas, 64, 28, AlignCenter, AlignTop,
-                                app->confirm_target);
-        canvas_draw_str_aligned(canvas, 64, 38, AlignCenter, AlignTop,
-                                app->settings.attack_until_hs
-                                    ? "Stop: 1st valid HS"
-                                    : "Stop: after 5 min");
+        canvas_draw_str_aligned(canvas, 64, 18, AlignCenter, AlignTop, "Target:");
+        canvas_draw_str_aligned(canvas, 64, 28, AlignCenter, AlignTop, app->confirm_target);
+        canvas_draw_str_aligned(
+            canvas,
+            64,
+            38,
+            AlignCenter,
+            AlignTop,
+            app->settings.attack_until_hs ? "Stop: 1st valid HS" : "Stop: after 5 min");
     } else if(app->confirm_action == PwnConfirmAutoActive) {
         canvas_set_font(canvas, FontPrimary);
-        canvas_draw_str_aligned(canvas, 64, 2, AlignCenter, AlignTop,
-                                "Auto Active?");
+        canvas_draw_str_aligned(canvas, 64, 2, AlignCenter, AlignTop, "Auto Active?");
         canvas_set_font(canvas, FontSecondary);
-        canvas_draw_str_aligned(canvas, 64, 18, AlignCenter, AlignTop,
-                                "Deauth APs with clients");
-        canvas_draw_str_aligned(canvas, 64, 28, AlignCenter, AlignTop,
-                                "Only non-blacklisted");
-        canvas_draw_str_aligned(canvas, 64, 38, AlignCenter, AlignTop,
-                                "TTL 5 min");
+        canvas_draw_str_aligned(canvas, 64, 18, AlignCenter, AlignTop, "Deauth APs with clients");
+        canvas_draw_str_aligned(canvas, 64, 28, AlignCenter, AlignTop, "Only non-blacklisted");
+        canvas_draw_str_aligned(canvas, 64, 38, AlignCenter, AlignTop, "TTL 5 min");
     }
 
     canvas_draw_str_aligned(canvas, 32, 63, AlignCenter, AlignBottom, "OK:Yes");
@@ -482,14 +487,30 @@ void pwn_ui_draw(Canvas* canvas, void* context) {
 
     pwn_state_lock(app->state);
     switch(app->screen) {
-        case PwnScreenMain:     draw_main_screen(canvas, app); break;
-        case PwnScreenApList:   draw_ap_list_screen(canvas, app); break;
-        case PwnScreenTarget:   draw_target_screen(canvas, app); break;
-        case PwnScreenSettings: draw_settings_screen(canvas, app); break;
-        case PwnScreenBlacklist:draw_blacklist_screen(canvas, app); break;
-        case PwnScreenLog:      draw_log_screen(canvas, app); break;
-        case PwnScreenConfirm:  draw_confirm_screen(canvas, app); break;
-        case PwnScreenHsList:   draw_hs_list_screen(canvas, app); break;
+    case PwnScreenMain:
+        draw_main_screen(canvas, app);
+        break;
+    case PwnScreenApList:
+        draw_ap_list_screen(canvas, app);
+        break;
+    case PwnScreenTarget:
+        draw_target_screen(canvas, app);
+        break;
+    case PwnScreenSettings:
+        draw_settings_screen(canvas, app);
+        break;
+    case PwnScreenBlacklist:
+        draw_blacklist_screen(canvas, app);
+        break;
+    case PwnScreenLog:
+        draw_log_screen(canvas, app);
+        break;
+    case PwnScreenConfirm:
+        draw_confirm_screen(canvas, app);
+        break;
+    case PwnScreenHsList:
+        draw_hs_list_screen(canvas, app);
+        break;
     }
     pwn_state_unlock(app->state);
 }
@@ -530,9 +551,10 @@ static void input_ap_list(PwnagotchiApp* app, InputEvent* event) {
         if(count > 0 && app->list_selected < count - 1) app->list_selected++;
     } else if(event->key == InputKeyOk) {
         if(count > 0) {
-            strncpy(app->selected_bssid,
-                    app->list_bssids[app->list_selected],
-                    sizeof(app->selected_bssid) - 1);
+            strncpy(
+                app->selected_bssid,
+                app->list_bssids[app->list_selected],
+                sizeof(app->selected_bssid) - 1);
             app->selected_bssid[sizeof(app->selected_bssid) - 1] = '\0';
             app->screen = PwnScreenTarget;
             app->target_action = 0;
@@ -558,8 +580,10 @@ static void input_hs_list(PwnagotchiApp* app, InputEvent* event) {
         if(n > 0 && app->hs_selected < n - 1) app->hs_selected++;
     } else if(event->key == InputKeyOk) {
         if(n > 0 && app->hs_selected < n) {
-            strncpy(app->selected_bssid, s->aps[idxs[app->hs_selected]].bssid,
-                    sizeof(app->selected_bssid) - 1);
+            strncpy(
+                app->selected_bssid,
+                s->aps[idxs[app->hs_selected]].bssid,
+                sizeof(app->selected_bssid) - 1);
             app->selected_bssid[sizeof(app->selected_bssid) - 1] = '\0';
             app->screen = PwnScreenTarget;
             app->target_action = 0;
@@ -579,47 +603,43 @@ static void input_settings(PwnagotchiApp* app, InputEvent* event) {
     } else if(event->key == InputKeyLeft || event->key == InputKeyRight) {
         bool inc = (event->key == InputKeyRight);
         switch(app->settings_row) {
-            case 0: { // Mode: Off/Passive/Active, circular both ways
-                PwnAutoMode next =
-                    (PwnAutoMode)((app->settings.auto_mode + (inc ? 1 : 2)) % 3);
-                if(next == PwnAutoActive) {
-                    app->confirm_action = PwnConfirmAutoActive;
-                    app->screen = PwnScreenConfirm;
-                    return;
-                }
-                app->settings.auto_mode = next;
-                pwn_uart_send(app->uart,
-                              next == PwnAutoOff ? "AUTO OFF" : "AUTO PASSIVE");
-                if(app->pcap_for_attack) {
-                    pwn_pcap_stop(app->pcap);
-                    app->pcap_for_attack = false;
-                    app->attack_seen = false;
-                }
-                break;
+        case 0: { // Mode: Off/Passive/Active, circular both ways
+            PwnAutoMode next = (PwnAutoMode)((app->settings.auto_mode + (inc ? 1 : 2)) % 3);
+            if(next == PwnAutoActive) {
+                app->confirm_action = PwnConfirmAutoActive;
+                app->screen = PwnScreenConfirm;
+                return;
             }
-            case 1: // Hop
-                app->settings.hop = !app->settings.hop;
-                pwn_uart_send(app->uart, app->settings.hop ? "HOP ON" : "HOP OFF");
-                break;
-            case 2: { // Channel 1..13, circular
-                if(!app->settings.hop) {
-                    if(inc) {
-                        app->settings.channel =
-                            (app->settings.channel >= 13) ? 1
-                                                          : app->settings.channel + 1;
-                    } else {
-                        app->settings.channel =
-                            (app->settings.channel <= 1) ? 13
-                                                         : app->settings.channel - 1;
-                    }
-                    char cmd[20];
-                    snprintf(cmd, sizeof(cmd), "CHANNEL %u", (unsigned)app->settings.channel);
-                    pwn_uart_send(app->uart, cmd);
-                }
-                break;
+            app->settings.auto_mode = next;
+            pwn_uart_send(app->uart, next == PwnAutoOff ? "AUTO OFF" : "AUTO PASSIVE");
+            if(app->pcap_for_attack) {
+                pwn_pcap_stop(app->pcap);
+                app->pcap_for_attack = false;
+                app->attack_seen = false;
             }
-            default:
-                break;
+            break;
+        }
+        case 1: // Hop
+            app->settings.hop = !app->settings.hop;
+            pwn_uart_send(app->uart, app->settings.hop ? "HOP ON" : "HOP OFF");
+            break;
+        case 2: { // Channel 1..13, circular
+            if(!app->settings.hop) {
+                if(inc) {
+                    app->settings.channel =
+                        (app->settings.channel >= 13) ? 1 : app->settings.channel + 1;
+                } else {
+                    app->settings.channel =
+                        (app->settings.channel <= 1) ? 13 : app->settings.channel - 1;
+                }
+                char cmd[20];
+                snprintf(cmd, sizeof(cmd), "CHANNEL %u", (unsigned)app->settings.channel);
+                pwn_uart_send(app->uart, cmd);
+            }
+            break;
+        }
+        default:
+            break;
         }
     } else if(event->key == InputKeyOk) {
         if(app->settings_row == 3) {
@@ -647,65 +667,63 @@ static void input_target(PwnagotchiApp* app, InputEvent* event) {
         if(target[0] == '\0') return;
 
         switch(app->target_action) {
-            case 0: // Attack/Stop
-            {
+        case 0: // Attack/Stop
+        {
+            pwn_state_lock(s);
+            bool attacking = (strcmp(s->attack_target, target) == 0);
+            pwn_state_unlock(s);
+
+            if(attacking) {
+                pwn_uart_send(app->uart, "STOP");
+            } else {
+                // Need confirm (ARM)
+                strncpy(app->confirm_target, target, sizeof(app->confirm_target) - 1);
+                app->confirm_target[sizeof(app->confirm_target) - 1] = '\0';
+                app->confirm_action = PwnConfirmAttack;
+                app->screen = PwnScreenConfirm;
+            }
+            break;
+        }
+        case 1: // Blacklist toggle
+            if(pwn_blacklist_contains(app->blacklist, target)) {
+                char cmd[32];
+                snprintf(cmd, sizeof(cmd), "BL DEL bssid=%.17s", target);
+                pwn_uart_send(app->uart, cmd);
+                pwn_blacklist_remove(app->blacklist, target);
+                pwn_blacklist_save(app->blacklist);
+                pwn_state_add_log(app->state, "BL del %s", target);
+            } else {
+                char target_ssid[PWN_SSID_MAX] = {0};
                 pwn_state_lock(s);
-                bool attacking = (strcmp(s->attack_target, target) == 0);
+                for(uint8_t i = 0; i < s->ap_count; i++) {
+                    if(strcmp(s->aps[i].bssid, target) == 0) {
+                        strncpy(target_ssid, s->aps[i].ssid, sizeof(target_ssid) - 1);
+                        break;
+                    }
+                }
                 pwn_state_unlock(s);
 
-                if(attacking) {
-                    pwn_uart_send(app->uart, "STOP");
-                } else {
-                    // Need confirm (ARM)
-                    strncpy(app->confirm_target, target, sizeof(app->confirm_target) - 1);
-                    app->confirm_target[sizeof(app->confirm_target) - 1] = '\0';
-                    app->confirm_action = PwnConfirmAttack;
-                    app->screen = PwnScreenConfirm;
-                }
-                break;
+                pwn_blacklist_add(app->blacklist, target, target_ssid);
+                pwn_blacklist_save(app->blacklist);
+                char cmd[32];
+                snprintf(cmd, sizeof(cmd), "BL ADD bssid=%.17s", target);
+                pwn_uart_send(app->uart, cmd);
+                // Remove from local AP list
+                pwn_state_lock(s);
+                pwn_state_remove_ap(s, target);
+                pwn_state_unlock(s);
+                pwn_state_add_log(app->state, "BL add %s", target_ssid[0] ? target_ssid : target);
             }
-            case 1: // Blacklist toggle
-                if(pwn_blacklist_contains(app->blacklist, target)) {
-                    char cmd[32];
-                    snprintf(cmd, sizeof(cmd), "BL DEL bssid=%.17s", target);
-                    pwn_uart_send(app->uart, cmd);
-                    pwn_blacklist_remove(app->blacklist, target);
-                    pwn_blacklist_save(app->blacklist);
-                    pwn_state_add_log(app->state, "BL del %s", target);
-                } else {
-                    char target_ssid[PWN_SSID_MAX] = {0};
-                    pwn_state_lock(s);
-                    for(uint8_t i = 0; i < s->ap_count; i++) {
-                        if(strcmp(s->aps[i].bssid, target) == 0) {
-                            strncpy(target_ssid, s->aps[i].ssid,
-                                    sizeof(target_ssid) - 1);
-                            break;
-                        }
-                    }
-                    pwn_state_unlock(s);
-
-                    pwn_blacklist_add(app->blacklist, target, target_ssid);
-                    pwn_blacklist_save(app->blacklist);
-                    char cmd[32];
-                    snprintf(cmd, sizeof(cmd), "BL ADD bssid=%.17s", target);
-                    pwn_uart_send(app->uart, cmd);
-                    // Remove from local AP list
-                    pwn_state_lock(s);
-                    pwn_state_remove_ap(s, target);
-                    pwn_state_unlock(s);
-                    pwn_state_add_log(app->state, "BL add %s",
-                                      target_ssid[0] ? target_ssid : target);
-                }
-                // Rebuild the AP snapshot so the blacklisted entry disappears
-                // instead of leaving an empty, selectable row.
-                take_ap_snapshot(app);
-                app->list_selected = 0;
-                app->list_scroll = 0;
-                app->screen = PwnScreenApList;
-                break;
-            case 2: // Back
-                app->screen = PwnScreenApList;
-                break;
+            // Rebuild the AP snapshot so the blacklisted entry disappears
+            // instead of leaving an empty, selectable row.
+            take_ap_snapshot(app);
+            app->list_selected = 0;
+            app->list_scroll = 0;
+            app->screen = PwnScreenApList;
+            break;
+        case 2: // Back
+            app->screen = PwnScreenApList;
+            break;
         }
     } else if(event->key == InputKeyBack) {
         app->screen = PwnScreenApList;
@@ -728,8 +746,7 @@ static void input_blacklist(PwnagotchiApp* app, InputEvent* event) {
             pwn_uart_send(app->uart, cmd);
             pwn_blacklist_remove(app->blacklist, bssid);
             pwn_blacklist_save(app->blacklist);
-            if(app->bl_scroll >= pwn_blacklist_count(app->blacklist) &&
-               app->bl_scroll > 0) {
+            if(app->bl_scroll >= pwn_blacklist_count(app->blacklist) && app->bl_scroll > 0) {
                 app->bl_scroll--;
             }
         }
@@ -777,16 +794,14 @@ static void input_confirm(PwnagotchiApp* app, InputEvent* event) {
             pwn_state_lock(app->state);
             for(uint8_t i = 0; i < app->state->ap_count; i++) {
                 if(strcmp(app->state->aps[i].bssid, app->confirm_target) == 0) {
-                    strncpy(target_name, app->state->aps[i].ssid,
-                            sizeof(target_name) - 1);
+                    strncpy(target_name, app->state->aps[i].ssid, sizeof(target_name) - 1);
                     break;
                 }
             }
             pwn_state_unlock(app->state);
 
             pwn_pcap_stop(app->pcap);
-            pwn_pcap_set_target(app->pcap,
-                                target_name[0] ? target_name : app->confirm_target);
+            pwn_pcap_set_target(app->pcap, target_name[0] ? target_name : app->confirm_target);
             if(!pwn_pcap_start(app->pcap)) {
                 pwn_state_add_log(app->state, "PCAP open failed");
             } else {
@@ -834,14 +849,30 @@ void pwn_ui_handle_input(PwnagotchiApp* app, InputEvent* event) {
     }
 
     switch(app->screen) {
-        case PwnScreenMain:      input_main(app, event); break;
-        case PwnScreenApList:    input_ap_list(app, event); break;
-        case PwnScreenTarget:    input_target(app, event); break;
-        case PwnScreenSettings:  input_settings(app, event); break;
-        case PwnScreenBlacklist: input_blacklist(app, event); break;
-        case PwnScreenLog:       input_log(app, event); break;
-        case PwnScreenConfirm:   input_confirm(app, event); break;
-        case PwnScreenHsList:    input_hs_list(app, event); break;
+    case PwnScreenMain:
+        input_main(app, event);
+        break;
+    case PwnScreenApList:
+        input_ap_list(app, event);
+        break;
+    case PwnScreenTarget:
+        input_target(app, event);
+        break;
+    case PwnScreenSettings:
+        input_settings(app, event);
+        break;
+    case PwnScreenBlacklist:
+        input_blacklist(app, event);
+        break;
+    case PwnScreenLog:
+        input_log(app, event);
+        break;
+    case PwnScreenConfirm:
+        input_confirm(app, event);
+        break;
+    case PwnScreenHsList:
+        input_hs_list(app, event);
+        break;
     }
 
     view_port_update(app->view_port);

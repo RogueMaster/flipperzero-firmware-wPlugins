@@ -201,10 +201,14 @@ cd flipper_app
 Copy `dist/pwnagotchi.fap` to Flipper SD card:
 
 ```
-/ext/apps/GPIO/ESP/pwnagotchi.fap
+/ext/apps/GPIO/pwnagotchi.fap
 ```
 
 Use qFlipper or copy the SD card.
+
+> The Flipper Application Catalog only supports single-level categories, so the
+> public build is installed under `GPIO`. On your own device you can also keep a
+> copy in `/ext/apps/GPIO/ESP/` for organization; the launcher will still see it.
 
 ---
 
@@ -212,7 +216,7 @@ Use qFlipper or copy the SD card.
 
 1. **Wire** Flipper ↔ ESP32 per the wiring table above.
 2. **Disconnect** ESP32 USB.
-3. **Power on** Flipper, open **GotchiFlip** from `GPIO → ESP`.
+3. **Power on** Flipper, open **GotchiFlip** from `GPIO`.
 
 ### Expected
 
@@ -498,7 +502,7 @@ MIT License — see [LICENSE](LICENSE).
 - **Подключение:** GPIO13/14 (Flipper) ↔ GPIO3/1 (ESP32), GND, 3.3V. USB ESP32 отключить.
 - **Сборка ESP32:** `.\.venv\Scripts\pio.exe run -d firmware -e esp32dev`
 - **Сборка FAP:** `cd flipper_app; ..\..\.venv\Scripts\ufbt.exe build`
-- **Установка:** `/ext/apps/GPIO/ESP/pwnagotchi.fap`
+- **Установка:** `/ext/apps/GPIO/pwnagotchi.fap` (каталог Flipper Lab кладёт в `GPIO`; вручную можно и в `GPIO/ESP`)
 - **Режимы:** Off / Passive / Active. Атака через подтверждение, TTL 5 мин.
 - **PCAP:** `/ext/apps_data/gotchiflip/pcap/`
 - **Blacklist:** полное игнорирование BSSID.

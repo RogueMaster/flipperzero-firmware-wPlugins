@@ -35,13 +35,14 @@ static void ensure_dirs(Storage* storage) {
 }
 
 static bool is_valid_bssid(const char* s) {
-    return strlen(s) == 17 && s[2] == ':' && s[5] == ':' && s[8] == ':' &&
-           s[11] == ':' && s[14] == ':';
+    return strlen(s) == 17 && s[2] == ':' && s[5] == ':' && s[8] == ':' && s[11] == ':' &&
+           s[14] == ':';
 }
 
 static void trim(char* s) {
     char* start = s;
-    while(*start == ' ' || *start == '\t') start++;
+    while(*start == ' ' || *start == '\t')
+        start++;
     size_t len = strlen(start);
     while(len > 0 && (start[len - 1] == ' ' || start[len - 1] == '\t')) {
         start[--len] = '\0';
@@ -127,8 +128,7 @@ bool pwn_blacklist_save(PwnBlacklist* bl) {
         if(bl->entries[i].ssid[0] != '\0') {
             storage_file_write(file, (const uint8_t*)"\t", 1);
             storage_file_write(
-                file, (const uint8_t*)bl->entries[i].ssid,
-                strlen(bl->entries[i].ssid));
+                file, (const uint8_t*)bl->entries[i].ssid, strlen(bl->entries[i].ssid));
         }
         storage_file_write(file, (const uint8_t*)"\n", 1);
     }

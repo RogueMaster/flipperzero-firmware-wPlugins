@@ -50,17 +50,17 @@ typedef struct {
     FuriSemaphore* exit_sem;
 
     PwnScreen screen;
-    uint8_t list_scroll;     // AP list scroll offset
-    uint8_t list_selected;   // AP list cursor
-    uint8_t list_count;      // AP list snapshot size (set on entry)
+    uint8_t list_scroll; // AP list scroll offset
+    uint8_t list_selected; // AP list cursor
+    uint8_t list_count; // AP list snapshot size (set on entry)
     char list_bssids[PWN_AP_MAX][18]; // snapshot of BSSIDs at entry
-    uint8_t target_action;   // 0=Attack/Stop, 1=Blacklist, 2=Back
-    uint8_t settings_row;    // Settings cursor row
+    uint8_t target_action; // 0=Attack/Stop, 1=Blacklist, 2=Back
+    uint8_t settings_row; // Settings cursor row
     uint8_t settings_scroll; // Settings scroll offset
-    uint8_t bl_scroll;       // Blacklist scroll
-    uint8_t log_scroll;      // Log scroll from bottom
-    uint8_t hs_selected;     // Captured HS list cursor
-    uint8_t hs_scroll;       // Captured HS list scroll
+    uint8_t bl_scroll; // Blacklist scroll
+    uint8_t log_scroll; // Log scroll from bottom
+    uint8_t hs_selected; // Captured HS list cursor
+    uint8_t hs_scroll; // Captured HS list scroll
     char selected_bssid[18]; // stable target across AP list re-sorting
     PwnConfirmAction confirm_action;
     char confirm_target[18]; // BSSID for confirm
@@ -69,8 +69,8 @@ typedef struct {
     bool uart_started;
     bool startup_done;
     bool attack_stop_sent; // "until first HS" STOP already sent
-    bool pcap_for_attack;  // PCAP was started for an attack/Auto Active
-    bool attack_seen;      // an attack target was observed since PCAP start
+    bool pcap_for_attack; // PCAP was started for an attack/Auto Active
+    bool attack_seen; // an attack target was observed since PCAP start
 } PwnagotchiApp;
 
 // UI entry: called from pwnagotchi_app.c

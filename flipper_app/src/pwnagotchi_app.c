@@ -13,9 +13,9 @@
 #include "pwn_pcap.h"
 #include "pwn_blacklist.h"
 
-#define PWN_UART_BAUD 115200
+#define PWN_UART_BAUD          115200
 #define PWN_LINK_TIMEOUT_TICKS 5000
-#define PWN_AP_AGE_TIMEOUT_MS 15000
+#define PWN_AP_AGE_TIMEOUT_MS  15000
 
 static void pwn_uart_line_callback(const char* line, void* context) {
     PwnagotchiApp* app = context;
@@ -50,16 +50,15 @@ static void pwn_timer_callback(void* context) {
 
     link_ok = app->state->link_ok;
 
-    const bool target_valid = (app->state->attack_target[0] != '\0' &&
-                               strcmp(app->state->attack_target, "-") != 0);
+    const bool target_valid =
+        (app->state->attack_target[0] != '\0' && strcmp(app->state->attack_target, "-") != 0);
     if(target_valid) {
         app->attack_seen = true;
     }
 
     // Stop recording when an attack / Auto Active session ends.
     bool stop_pcap = false;
-    if(app->pcap_for_attack && app->attack_seen &&
-       pwn_pcap_is_recording(app->pcap) &&
+    if(app->pcap_for_attack && app->attack_seen && pwn_pcap_is_recording(app->pcap) &&
        app->state->mode != PwnModeAutoActive && !target_valid) {
         stop_pcap = true;
         app->pcap_for_attack = false;
@@ -69,8 +68,7 @@ static void pwn_timer_callback(void* context) {
     }
 
     // "Until first HS" attack mode: send STOP once the target is captured.
-    if(app->state->attack_target[0] == '\0' ||
-       strcmp(app->state->attack_target, "-") == 0) {
+    if(app->state->attack_target[0] == '\0' || strcmp(app->state->attack_target, "-") == 0) {
         app->attack_stop_sent = false;
     } else if(app->settings.attack_until_hs && !app->attack_stop_sent) {
         for(uint8_t i = 0; i < app->state->ap_count; i++) {

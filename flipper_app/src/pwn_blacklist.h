@@ -4,12 +4,12 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#define PWN_BL_MAX 32
+#define PWN_BL_MAX       32
 #define PWN_BL_BSSID_LEN 18 // "aa:bb:cc:dd:ee:ff"
-#define PWN_BL_SSID_LEN 33
+#define PWN_BL_SSID_LEN  33
 
 #define PWN_BLACKLIST_PATH "/ext/apps_data/gotchiflip/blacklist.txt"
-#define PWN_DATA_DIR "/ext/apps_data/gotchiflip"
+#define PWN_DATA_DIR       "/ext/apps_data/gotchiflip"
 
 typedef struct PwnBlacklist PwnBlacklist;
 

@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define PWN_UART_RX_BUFFER 2048
+#define PWN_UART_RX_BUFFER    2048
 #define PWN_UART_THREAD_STACK 4096
 
 struct PwnUart {
@@ -23,8 +23,8 @@ struct PwnUart {
     size_t line_len;
 };
 
-static void pwn_uart_rx_isr(FuriHalSerialHandle* handle, FuriHalSerialRxEvent event,
-                            void* context) {
+static void
+    pwn_uart_rx_isr(FuriHalSerialHandle* handle, FuriHalSerialRxEvent event, void* context) {
     PwnUart* uart = context;
     if(event != FuriHalSerialRxEventData) {
         return;
@@ -85,8 +85,7 @@ PwnUart* pwn_uart_alloc(PwnUartLineCallback callback, void* context) {
     uart->callback_context = context;
     uart->rx_stream = furi_stream_buffer_alloc(PWN_UART_RX_BUFFER, 1);
     uart->tx_mutex = furi_mutex_alloc(FuriMutexTypeNormal);
-    uart->thread = furi_thread_alloc_ex("PwnUart", PWN_UART_THREAD_STACK,
-                                        pwn_uart_thread, uart);
+    uart->thread = furi_thread_alloc_ex("PwnUart", PWN_UART_THREAD_STACK, pwn_uart_thread, uart);
     return uart;
 }
 

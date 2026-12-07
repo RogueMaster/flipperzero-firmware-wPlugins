@@ -15,16 +15,25 @@ static char* next_kv(char** cursor, char** val) {
     if(!p) return NULL;
 
     // Skip spaces
-    while(*p == ' ') p++;
-    if(*p == '\0') { *cursor = NULL; return NULL; }
+    while(*p == ' ')
+        p++;
+    if(*p == '\0') {
+        *cursor = NULL;
+        return NULL;
+    }
 
     char* key = p;
     // Find '='
-    while(*p && *p != '=' && *p != ' ') p++;
+    while(*p && *p != '=' && *p != ' ')
+        p++;
     if(*p != '=') {
         // No '=', skip this token
-        while(*p && *p != ' ') p++;
-        if(*p == ' ') { *p = '\0'; p++; }
+        while(*p && *p != ' ')
+            p++;
+        if(*p == ' ') {
+            *p = '\0';
+            p++;
+        }
         *cursor = p;
         return next_kv(cursor, val);
     }
@@ -32,7 +41,8 @@ static char* next_kv(char** cursor, char** val) {
     *p = '\0'; // NUL-terminate key
     char* value = p + 1;
     char* q = value;
-    while(*q && *q != ' ') q++;
+    while(*q && *q != ' ')
+        q++;
     if(*q == ' ') {
         *q = '\0';
         *cursor = q + 1;
@@ -124,8 +134,7 @@ static void apply_status(PwnState* state, char* args) {
             state->rssi = (int16_t)atoi(val);
         } else if(strcmp(key, "mood") == 0) {
             state->mood = mood_from_string(val);
-            strncpy(state->face, pwn_mood_face(state->mood),
-                    sizeof(state->face) - 1);
+            strncpy(state->face, pwn_mood_face(state->mood), sizeof(state->face) - 1);
             state->face[sizeof(state->face) - 1] = '\0';
         } else if(strcmp(key, "bl") == 0) {
             state->bl_count_esp = (uint32_t)strtoul(val, NULL, 10);
@@ -200,8 +209,8 @@ static void apply_frame(PwnState* state, PwnPcap* pcap, char* args) {
 
     if(data_ptr && len > 0 && len <= PWN_PCAP_FRAME_MAX && pcap) {
         uint8_t decoded[PWN_PCAP_FRAME_MAX];
-        size_t decoded_len = pwn_base64_decode(data_ptr, strlen(data_ptr),
-                                               decoded, sizeof(decoded));
+        size_t decoded_len =
+            pwn_base64_decode(data_ptr, strlen(data_ptr), decoded, sizeof(decoded));
         if(decoded_len == len) {
             pwn_pcap_enqueue(pcap, ts_ms, ch, rssi, decoded, (uint16_t)decoded_len);
         } else {

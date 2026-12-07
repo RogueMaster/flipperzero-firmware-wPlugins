@@ -63,8 +63,14 @@ static PwnApEntry* find_ap(PwnState* state, const char* bssid) {
     return NULL;
 }
 
-void pwn_state_update_ap(PwnState* state, const char* bssid, const char* ssid,
-                         uint8_t ch, int8_t rssi, const char* sec, uint8_t clients) {
+void pwn_state_update_ap(
+    PwnState* state,
+    const char* bssid,
+    const char* ssid,
+    uint8_t ch,
+    int8_t rssi,
+    const char* sec,
+    uint8_t clients) {
     PwnApEntry* ap = find_ap(state, bssid);
     if(ap == NULL) {
         if(state->ap_count >= PWN_AP_MAX) {
@@ -166,36 +172,55 @@ void pwn_state_remove_ap(PwnState* state, const char* bssid) {
 
 const char* pwn_mood_name(PwnMood mood) {
     switch(mood) {
-        case PwnMoodBored: return "bored";
-        case PwnMoodLonely: return "lonely";
-        case PwnMoodHappy: return "happy";
-        case PwnMoodExcited: return "excited";
-        case PwnMoodAngry: return "angry";
-        case PwnMoodSleeping: return "sleeping";
-        case PwnMoodUnknown:
-        default: return "unknown";
+    case PwnMoodBored:
+        return "bored";
+    case PwnMoodLonely:
+        return "lonely";
+    case PwnMoodHappy:
+        return "happy";
+    case PwnMoodExcited:
+        return "excited";
+    case PwnMoodAngry:
+        return "angry";
+    case PwnMoodSleeping:
+        return "sleeping";
+    case PwnMoodUnknown:
+    default:
+        return "unknown";
     }
 }
 
 const char* pwn_mood_face(PwnMood mood) {
     switch(mood) {
-        case PwnMoodBored: return "(-_-)";
-        case PwnMoodLonely: return "(o_o)";
-        case PwnMoodHappy: return "(^_^)";
-        case PwnMoodExcited: return "(>_<)";
-        case PwnMoodAngry: return "(>:[)";
-        case PwnMoodSleeping: return "(-.-)";
-        case PwnMoodUnknown:
-        default: return "(?_?)";
+    case PwnMoodBored:
+        return "(-_-)";
+    case PwnMoodLonely:
+        return "(o_o)";
+    case PwnMoodHappy:
+        return "(^_^)";
+    case PwnMoodExcited:
+        return "(>_<)";
+    case PwnMoodAngry:
+        return "(>:[)";
+    case PwnMoodSleeping:
+        return "(-.-)";
+    case PwnMoodUnknown:
+    default:
+        return "(?_?)";
     }
 }
 
 const char* pwn_mode_name(PwnMode mode) {
     switch(mode) {
-        case PwnModeIdle: return "IDLE";
-        case PwnModeAutoPassive: return "AUTO-P";
-        case PwnModeAutoActive: return "AUTO-A";
-        case PwnModeManualAttack: return "ATTACK";
-        default: return "?";
+    case PwnModeIdle:
+        return "IDLE";
+    case PwnModeAutoPassive:
+        return "AUTO-P";
+    case PwnModeAutoActive:
+        return "AUTO-A";
+    case PwnModeManualAttack:
+        return "ATTACK";
+    default:
+        return "?";
     }
 }
