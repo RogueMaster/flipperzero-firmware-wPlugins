@@ -10,6 +10,9 @@ typedef enum {
     SeaderStartupStageNone = 0,
     SeaderStartupStageCheckingSam,
     SeaderStartupStageRetryingBoard,
+    SeaderStartupStageSamVersion,
+    SeaderStartupStageSamSerial,
+    SeaderStartupStageSamKeys,
 } SeaderStartupStage;
 
 const char* seader_startup_stage_header(SeaderStartupStage stage);

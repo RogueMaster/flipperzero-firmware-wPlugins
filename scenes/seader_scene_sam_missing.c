@@ -85,8 +85,12 @@ bool seader_scene_sam_missing_on_event(void* context, SceneManagerEvent event) {
             consumed = true;
         } else if(event.event == SeaderWorkerEventSamPresent) {
             seader->board_status = SeaderBoardStatusReady;
-            seader->sam_present_menu_guard_active = true;
-            scene_manager_next_scene(seader->scene_manager, SeaderSceneSamPresent);
+            seader->start_sam_present = true;
+            scene_manager_next_scene(seader->scene_manager, SeaderSceneStart);
+            consumed = true;
+        } else if(event.event == SeaderWorkerEventSamWrong) {
+            seader->board_status = SeaderBoardStatusReady;
+            scene_manager_next_scene(seader->scene_manager, SeaderSceneSamWrong);
             consumed = true;
         }
     } else if(event.type == SceneManagerEventTypeBack) {

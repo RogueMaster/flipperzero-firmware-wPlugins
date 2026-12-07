@@ -477,7 +477,6 @@ static void seader_board_power_fail(Seader* seader, SeaderBoardStatus status) {
     }
     seader->board_power_enabled = false;
     seader->board_power_owned = false;
-    seader->board_class = SeaderBoardClassUnknown;
     seader->board_status = status;
 }
 
@@ -539,7 +538,6 @@ static bool seader_board_power_on(Seader* seader) {
     }
     seader->board_power_enabled = true;
     seader->board_status = SeaderBoardStatusPowerReadyPendingValidation;
-    seader_board_refresh_class(seader);
     return true;
 }
 
@@ -555,7 +553,6 @@ static void seader_board_power_off(Seader* seader) {
     }
     seader->board_power_enabled = false;
     seader->board_power_owned = false;
-    seader->board_class = SeaderBoardClassUnknown;
 }
 
 bool seader_board_retry_power_cycle(Seader* seader) {
@@ -1139,6 +1136,9 @@ Seader* seader_alloc() {
     seader->power = furi_record_open(RECORD_POWER);
     if(!seader_board_power_on(seader)) {
         SEADER_LOG_W(TAG, "Shared board power enable failed");
+    } else {
+        // once, before the UART takes PC1/PC0: the probe leaves them analog
+        seader_board_refresh_class(seader);
     }
     seader->is_debug_enabled = furi_hal_rtc_is_flag_set(FuriHalRtcFlagDebug);
     seader->samCommand = SamCommand_PR_NOTHING;
@@ -1234,6 +1234,7 @@ Seader* seader_alloc() {
     seader_hf_read_reset(seader);
     seader->loading_popup_enabled = true;
     seader->start_scene_active = false;
+    seader->start_sam_present = false;
     seader->sam_present_menu_guard_active = false;
 
     if(seader->is_debug_enabled) {
@@ -1586,6 +1587,14 @@ bool seader_hf_finish_teardown_action(Seader* seader) {
         scene_manager_next_scene(seader->scene_manager, SeaderSceneSaveName);
         return true;
     case SeaderHfTeardownActionRestartRead:
+        if(!seader->uart->ccid.has_sam || seader_sam_is_starting_up(seader)) {
+            // no ATR since the read failed, or start-up still running: the start scene first
+            seader->start_sam_present = seader->uart->ccid.has_sam;
+            seader->board_auto_recover_pending = true;
+            seader->board_auto_recover_resume_read = true;
+            scene_manager_next_scene(seader->scene_manager, SeaderSceneStart);
+            return true;
+        }
         scene_manager_next_scene(seader->scene_manager, SeaderSceneRead);
         return true;
     case SeaderHfTeardownActionStopApp:
@@ -1648,6 +1657,15 @@ bool seader_worker_acquire(Seader* seader) {
     return seader->worker != NULL;
 }
 
+// released worker: the scene shown still learns of a SAM taken out, put back or unsupported
+static void seader_released_worker_callback(uint32_t event, void* context) {
+    Seader* seader = context;
+    if(event == SeaderWorkerEventSamPresent || event == SeaderWorkerEventSamWrong ||
+       event == SeaderWorkerEventSamMissing) {
+        view_dispatcher_send_custom_event(seader->view_dispatcher, event);
+    }
+}
+
 void seader_worker_release(Seader* seader) {
     furi_assert(seader);
 
@@ -1656,8 +1674,8 @@ void seader_worker_release(Seader* seader) {
     }
 
     seader_worker_stop(seader->worker);
-    seader->worker->callback = NULL;
-    seader->worker->context = NULL;
+    seader->worker->callback = seader_released_worker_callback;
+    seader->worker->context = seader;
     seader_worker_change_state(seader->worker, SeaderWorkerStateReady);
 }
 
