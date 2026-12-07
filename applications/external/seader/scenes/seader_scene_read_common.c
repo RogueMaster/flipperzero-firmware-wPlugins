@@ -10,7 +10,7 @@ void seader_sam_check_worker_callback(uint32_t event, void* context) {
 
 void seader_scene_read_prepare(Seader* seader) {
     furi_assert(seader);
-    FURI_LOG_D("SceneRead", "Prepare session sam=%d", seader->samCommand);
+    SEADER_LOG_D("SceneRead", "Prepare session sam=%d", seader->samCommand);
     seader_trace(
         "SceneRead",
         "prepare sam=%d state=%d intent=%d",
@@ -26,7 +26,7 @@ void seader_scene_read_prepare(Seader* seader) {
 
 void seader_scene_read_cleanup(Seader* seader) {
     furi_assert(seader);
-    FURI_LOG_D("SceneRead", "Cleanup session sam=%d", seader->samCommand);
+    SEADER_LOG_D("SceneRead", "Cleanup session sam=%d", seader->samCommand);
     seader_trace(
         "SceneRead",
         "cleanup sam=%d state=%d intent=%d",
@@ -39,7 +39,7 @@ void seader_scene_read_cleanup(Seader* seader) {
 
 void seader_scene_read_abort_cleanup(Seader* seader) {
     furi_assert(seader);
-    FURI_LOG_D("SceneRead", "Abort cleanup session sam=%d", seader->samCommand);
+    SEADER_LOG_D("SceneRead", "Abort cleanup session sam=%d", seader->samCommand);
 
     if(seader_sam_has_active_card(seader)) {
         seader_send_no_card_detected(seader);

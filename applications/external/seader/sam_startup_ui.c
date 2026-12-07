@@ -7,6 +7,9 @@ const char* seader_startup_stage_header(SeaderStartupStage stage) {
     case SeaderStartupStageRetryingBoard:
         return "Retrying Board";
     case SeaderStartupStageCheckingSam:
+    case SeaderStartupStageSamVersion:
+    case SeaderStartupStageSamSerial:
+    case SeaderStartupStageSamKeys:
         return "Checking SAM";
     case SeaderStartupStageNone:
     default:
@@ -20,6 +23,12 @@ const char* seader_startup_stage_text(SeaderStartupStage stage) {
         return "Power cycle\nand retry";
     case SeaderStartupStageCheckingSam:
         return "Waiting for\nCCID/SAM";
+    case SeaderStartupStageSamVersion:
+        return "Reading SAM\nversion";
+    case SeaderStartupStageSamSerial:
+        return "Reading SAM\nserial number";
+    case SeaderStartupStageSamKeys:
+        return "Reading SAM\nkeys";
     case SeaderStartupStageNone:
     default:
         return NULL;

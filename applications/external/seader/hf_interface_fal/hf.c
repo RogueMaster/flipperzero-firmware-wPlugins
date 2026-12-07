@@ -52,7 +52,7 @@ static const uint8_t plugin_hf_file_not_found[] = {0x6a, 0x82};
 
 static NfcCommand plugin_hf_run_conversation(PluginHfContext* ctx) {
     if(!ctx || !ctx->api) {
-        FURI_LOG_E(TAG, "Cannot run HF conversation without valid context");
+        SEADER_LOG_E(TAG, "Cannot run HF conversation without valid context");
         return NfcCommandStop;
     }
 
@@ -170,16 +170,16 @@ static SeaderHfBridgeRfStatus plugin_hf_mf_classic_status(MfClassicError error) 
 
 static bool plugin_hf_validate_host_api(const PluginHfHostApi* api) {
     if(!api) {
-        FURI_LOG_E(TAG, "Missing HF host API");
+        SEADER_LOG_E(TAG, "Missing HF host API");
         return false;
     }
 
-#define HF_REQUIRE_API(field)                             \
-    do {                                                  \
-        if(!(api->field)) {                               \
-            FURI_LOG_E(TAG, "Missing host API: " #field); \
-            return false;                                 \
-        }                                                 \
+#define HF_REQUIRE_API(field)                               \
+    do {                                                    \
+        if(!(api->field)) {                                 \
+            SEADER_LOG_E(TAG, "Missing host API: " #field); \
+            return false;                                   \
+        }                                                   \
     } while(false)
 
     HF_REQUIRE_API(notify_worker_exit);
@@ -210,7 +210,7 @@ static bool plugin_hf_validate_host_api(const PluginHfHostApi* api) {
 static PluginHfContext* plugin_hf_get_ctx(void* plugin_ctx) {
     PluginHfContext* ctx = plugin_ctx;
     if(!ctx || !ctx->api || !ctx->host_ctx || !ctx->nfc || !ctx->nfc_device) {
-        FURI_LOG_W(
+        SEADER_LOG_W(
             TAG,
             "Invalid HF plugin context ctx=%p api=%p host=%p nfc=%p device=%p",
             (void*)ctx,
@@ -331,7 +331,7 @@ static void plugin_hf_iso15693_transmit(
         return;
     }
     if(!buffer || len == 0U) {
-        FURI_LOG_W(TAG, "Skip picopass transmit invalid input");
+        SEADER_LOG_W(TAG, "Skip picopass transmit invalid input");
         ctx->api->set_stage(ctx->host_ctx, PluginHfStageFail);
         return;
     }
@@ -340,7 +340,7 @@ static void plugin_hf_iso15693_transmit(
            HF_PLUGIN_POLLER_MAX_BUFFER_SIZE + 1U,
            HF_PLUGIN_POLLER_MAX_BUFFER_SIZE,
            len)) {
-        FURI_LOG_E(TAG, "Failed to prepare picopass buffers");
+        SEADER_LOG_E(TAG, "Failed to prepare picopass buffers");
         ctx->api->set_stage(ctx->host_ctx, PluginHfStageFail);
         return;
     }
@@ -396,7 +396,7 @@ static void plugin_hf_iso14443a_transmit(
         return;
     }
     if(!buffer || len == 0U || !ctx->iso14443_4a_poller) {
-        FURI_LOG_W(TAG, "Skip 14A transmit invalid state");
+        SEADER_LOG_W(TAG, "Skip 14A transmit invalid state");
         ctx->api->set_stage(ctx->host_ctx, PluginHfStageFail);
         return;
     }
@@ -406,7 +406,7 @@ static void plugin_hf_iso14443a_transmit(
            HF_PLUGIN_POLLER_MAX_BUFFER_SIZE + 1U,
            HF_PLUGIN_POLLER_MAX_BUFFER_SIZE,
            len + 1U)) {
-        FURI_LOG_E(TAG, "Failed to prepare 14A buffers");
+        SEADER_LOG_E(TAG, "Failed to prepare 14A buffers");
         ctx->api->set_stage(ctx->host_ctx, PluginHfStageFail);
         return;
     }
@@ -425,7 +425,7 @@ static void plugin_hf_iso14443a_transmit(
         Iso14443_4aError error =
             iso14443_4a_poller_send_block(ctx->iso14443_4a_poller, tx_buffer, rx_buffer);
         if(error != Iso14443_4aErrorNone) {
-            FURI_LOG_W(TAG, "iso14443_4a_poller_send_block error %d", error);
+            SEADER_LOG_W(TAG, "iso14443_4a_poller_send_block error %d", error);
             plugin_hf_send_error_status(ctx, plugin_hf_iso14443_4a_status(error));
             break;
         }
@@ -462,7 +462,7 @@ static void plugin_hf_mfc_transmit(
         return;
     }
     if(!buffer || len == 0U || !ctx->mfc_poller) {
-        FURI_LOG_W(TAG, "Skip MFC transmit invalid state");
+        SEADER_LOG_W(TAG, "Skip MFC transmit invalid state");
         ctx->api->set_stage(ctx->host_ctx, PluginHfStageFail);
         return;
     }
@@ -472,7 +472,7 @@ static void plugin_hf_mfc_transmit(
            HF_PLUGIN_POLLER_MAX_BUFFER_SIZE + 1U,
            HF_PLUGIN_POLLER_MAX_BUFFER_SIZE,
            len)) {
-        FURI_LOG_E(TAG, "Failed to prepare MFC buffers");
+        SEADER_LOG_E(TAG, "Failed to prepare MFC buffers");
         ctx->api->set_stage(ctx->host_ctx, PluginHfStageFail);
         return;
     }
@@ -487,7 +487,7 @@ static void plugin_hf_mfc_transmit(
             MfClassicError error =
                 mf_classic_poller_send_frame(ctx->mfc_poller, tx_buffer, rx_buffer, mfc_fwt_fc);
             if(error != MfClassicErrorNone) {
-                FURI_LOG_W(TAG, "mf_classic_poller_send_frame error %d", error);
+                SEADER_LOG_W(TAG, "mf_classic_poller_send_frame error %d", error);
                 plugin_hf_send_error_status(ctx, plugin_hf_mf_classic_status(error));
                 break;
             }
@@ -527,7 +527,7 @@ static void plugin_hf_mfc_transmit(
                     plugin_hf_set_read_error(
                         ctx, "Protected read timed out.\nNo supported data\nor wrong key.");
                 }
-                FURI_LOG_W(TAG, "mf_classic_poller_send_custom_parity_frame error %d", error);
+                SEADER_LOG_W(TAG, "mf_classic_poller_send_custom_parity_frame error %d", error);
                 plugin_hf_send_error_status(ctx, plugin_hf_mf_classic_status(error));
                 break;
             }
@@ -568,7 +568,7 @@ static void plugin_hf_mfc_transmit(
 
             bit_buffer_copy_bytes(rx_buffer, with_parity, length);
         } else {
-            FURI_LOG_W(TAG, "Unhandled MFC format");
+            SEADER_LOG_W(TAG, "Unhandled MFC format");
             plugin_hf_send_error_status(ctx, SeaderHfBridgeRfStatusProtocol);
             break;
         }
@@ -588,7 +588,7 @@ static NfcCommand plugin_hf_poller_callback_iso14443_4a(NfcGenericEvent event, v
     NfcCommand ret = NfcCommandContinue;
     const Iso14443_4aPollerEvent* iso_event = event.event_data;
     if(event.protocol != NfcProtocolIso14443_4a || !iso_event) {
-        FURI_LOG_W(TAG, "14A callback invalid event");
+        SEADER_LOG_W(TAG, "14A callback invalid event");
         ctx->api->set_stage(ctx->host_ctx, PluginHfStageFail);
         return NfcCommandStop;
     }
@@ -599,13 +599,13 @@ static NfcCommand plugin_hf_poller_callback_iso14443_4a(NfcGenericEvent event, v
         HF_DIAG_D("14A ready stage=%d", stage);
         if(stage == PluginHfStageCardDetect) {
             if(!ctx->poller) {
-                FURI_LOG_E(TAG, "14A detect without poller poller=%p", (void*)ctx->poller);
+                SEADER_LOG_E(TAG, "14A detect without poller poller=%p", (void*)ctx->poller);
                 ctx->api->set_stage(ctx->host_ctx, PluginHfStageFail);
                 return NfcCommandStop;
             }
             const Iso14443_4aData* iso_data = nfc_poller_get_data(ctx->poller);
             if(!iso_data) {
-                FURI_LOG_E(TAG, "14A ready without poller data");
+                SEADER_LOG_E(TAG, "14A ready without poller data");
                 ctx->api->set_stage(ctx->host_ctx, PluginHfStageFail);
                 return NfcCommandStop;
             }
@@ -613,13 +613,13 @@ static NfcCommand plugin_hf_poller_callback_iso14443_4a(NfcGenericEvent event, v
             size_t uid_len = 0;
             const uint8_t* uid = iso14443_4a_get_uid(iso_data, &uid_len);
             if(!uid) {
-                FURI_LOG_E(TAG, "14A uid unavailable");
+                SEADER_LOG_E(TAG, "14A uid unavailable");
                 ctx->api->set_stage(ctx->host_ctx, PluginHfStageFail);
                 return NfcCommandStop;
             }
             const Iso14443_3aData* iso3a = iso14443_4a_get_base_data(iso_data);
             if(!iso3a) {
-                FURI_LOG_E(TAG, "14A base data unavailable");
+                SEADER_LOG_E(TAG, "14A base data unavailable");
                 ctx->api->set_stage(ctx->host_ctx, PluginHfStageFail);
                 return NfcCommandStop;
             }
@@ -645,7 +645,7 @@ static NfcCommand plugin_hf_poller_callback_iso14443_4a(NfcGenericEvent event, v
                 .t1_tk_size = t1_tk_size,
             };
             if(!seader_hf_14a_build_ats(&ats_source, ats, sizeof(ats), &ats_size)) {
-                FURI_LOG_E(TAG, "14A ATS unavailable size=%u", (unsigned)t1_tk_size);
+                SEADER_LOG_E(TAG, "14A ATS unavailable size=%u", (unsigned)t1_tk_size);
                 ctx->api->set_stage(ctx->host_ctx, PluginHfStageFail);
                 return NfcCommandStop;
             }
@@ -679,7 +679,7 @@ static NfcCommand plugin_hf_poller_callback_mfc(NfcGenericEvent event, void* con
     NfcCommand ret = NfcCommandContinue;
     MfClassicPollerEvent* mfc_event = event.event_data;
     if(event.protocol != NfcProtocolMfClassic || !mfc_event) {
-        FURI_LOG_W(TAG, "MFC callback invalid event");
+        SEADER_LOG_W(TAG, "MFC callback invalid event");
         ctx->api->set_stage(ctx->host_ctx, PluginHfStageFail);
         return NfcCommandStop;
     }
@@ -690,20 +690,20 @@ static NfcCommand plugin_hf_poller_callback_mfc(NfcGenericEvent event, void* con
         HF_DIAG_D("MFC success stage=%d", stage);
         if(stage == PluginHfStageCardDetect) {
             if(!ctx->poller) {
-                FURI_LOG_E(TAG, "MFC detect without poller");
+                SEADER_LOG_E(TAG, "MFC detect without poller");
                 ctx->api->set_stage(ctx->host_ctx, PluginHfStageFail);
                 return NfcCommandStop;
             }
             const MfClassicData* mfc_data = nfc_poller_get_data(ctx->poller);
             if(!mfc_data || !mfc_data->iso14443_3a_data) {
-                FURI_LOG_E(TAG, "MFC data unavailable");
+                SEADER_LOG_E(TAG, "MFC data unavailable");
                 ctx->api->set_stage(ctx->host_ctx, PluginHfStageFail);
                 return NfcCommandStop;
             }
             size_t uid_len = 0;
             const uint8_t* uid = mf_classic_get_uid(mfc_data, &uid_len);
             if(!uid) {
-                FURI_LOG_E(TAG, "MFC uid unavailable");
+                SEADER_LOG_E(TAG, "MFC uid unavailable");
                 ctx->api->set_stage(ctx->host_ctx, PluginHfStageFail);
                 return NfcCommandStop;
             }
@@ -742,7 +742,7 @@ static NfcCommand plugin_hf_poller_callback_picopass(PicopassPollerEvent event, 
         if(stage == PluginHfStageCardDetect) {
             uint8_t* csn = ctx->api->picopass_get_csn(ctx->host_ctx);
             if(!csn) {
-                FURI_LOG_E(TAG, "Picopass CSN unavailable");
+                SEADER_LOG_E(TAG, "Picopass CSN unavailable");
                 ctx->api->set_stage(ctx->host_ctx, PluginHfStageFail);
                 return NfcCommandStop;
             }
@@ -766,11 +766,11 @@ static NfcCommand plugin_hf_poller_callback_picopass(PicopassPollerEvent event, 
 static void* plugin_hf_alloc(const PluginHfHostApi* api, void* host_ctx) {
     PluginHfContext* ctx = calloc(1, sizeof(PluginHfContext));
     if(!ctx) {
-        FURI_LOG_E(TAG, "Failed to allocate plugin context");
+        SEADER_LOG_E(TAG, "Failed to allocate plugin context");
         return NULL;
     }
     if(!host_ctx) {
-        FURI_LOG_E(TAG, "Missing HF host context");
+        SEADER_LOG_E(TAG, "Missing HF host context");
         free(ctx);
         return NULL;
     }
@@ -783,7 +783,7 @@ static void* plugin_hf_alloc(const PluginHfHostApi* api, void* host_ctx) {
     ctx->nfc = api->get_nfc ? api->get_nfc(host_ctx) : NULL;
     ctx->nfc_device = api->get_nfc_device ? api->get_nfc_device(host_ctx) : NULL;
     if(!ctx->nfc || !ctx->nfc_device) {
-        FURI_LOG_E(
+        SEADER_LOG_E(
             TAG,
             "Host NFC objects unavailable nfc=%p device=%p",
             (void*)ctx->nfc,
@@ -811,7 +811,7 @@ static size_t plugin_hf_detect_supported_types(
     size_t detected_capacity) {
     PluginHfContext* ctx = plugin_hf_get_ctx(plugin_ctx);
     if(!ctx || !detected_types || detected_capacity == 0U) {
-        FURI_LOG_W(TAG, "HF detect called with invalid state");
+        SEADER_LOG_W(TAG, "HF detect called with invalid state");
         return 0U;
     }
     size_t detected_type_count = 0;
@@ -819,7 +819,7 @@ static size_t plugin_hf_detect_supported_types(
     ctx->detected_type_count = 0U;
     NfcPoller* poller_detect = nfc_poller_alloc(ctx->nfc, NfcProtocolIso14443_4a);
     if(!poller_detect) {
-        FURI_LOG_W(TAG, "Failed to allocate 14A detect poller");
+        SEADER_LOG_W(TAG, "Failed to allocate 14A detect poller");
     } else if(nfc_poller_detect(poller_detect)) {
         plugin_hf_add_detected_type(
             detected_types, &detected_type_count, detected_capacity, SeaderCredentialType14A);
@@ -828,7 +828,7 @@ static size_t plugin_hf_detect_supported_types(
 
     poller_detect = nfc_poller_alloc(ctx->nfc, NfcProtocolMfClassic);
     if(!poller_detect) {
-        FURI_LOG_W(TAG, "Failed to allocate MFC detect poller");
+        SEADER_LOG_W(TAG, "Failed to allocate MFC detect poller");
     } else if(nfc_poller_detect(poller_detect)) {
         plugin_hf_add_detected_type(
             detected_types,
@@ -870,7 +870,7 @@ static bool plugin_hf_start_read_for_type(void* plugin_ctx, SeaderCredentialType
         if(verify_start_type) {
             poller_detect = nfc_poller_alloc(ctx->nfc, NfcProtocolIso14443_4a);
             if(!poller_detect) {
-                FURI_LOG_E(TAG, "Failed to allocate 14A detect poller");
+                SEADER_LOG_E(TAG, "Failed to allocate 14A detect poller");
                 return false;
             }
             if(!nfc_poller_detect(poller_detect)) {
@@ -881,7 +881,7 @@ static bool plugin_hf_start_read_for_type(void* plugin_ctx, SeaderCredentialType
         }
         ctx->poller = nfc_poller_alloc(ctx->nfc, NfcProtocolIso14443_4a);
         if(!ctx->poller) {
-            FURI_LOG_E(TAG, "Failed to allocate 14A poller");
+            SEADER_LOG_E(TAG, "Failed to allocate 14A poller");
             return false;
         }
         ctx->api->set_credential_type(ctx->host_ctx, SeaderCredentialType14A);
@@ -892,7 +892,7 @@ static bool plugin_hf_start_read_for_type(void* plugin_ctx, SeaderCredentialType
         if(verify_start_type) {
             poller_detect = nfc_poller_alloc(ctx->nfc, NfcProtocolMfClassic);
             if(!poller_detect) {
-                FURI_LOG_E(TAG, "Failed to allocate MFC detect poller");
+                SEADER_LOG_E(TAG, "Failed to allocate MFC detect poller");
                 return false;
             }
             if(!nfc_poller_detect(poller_detect)) {
@@ -903,7 +903,7 @@ static bool plugin_hf_start_read_for_type(void* plugin_ctx, SeaderCredentialType
         }
         ctx->poller = nfc_poller_alloc(ctx->nfc, NfcProtocolMfClassic);
         if(!ctx->poller) {
-            FURI_LOG_E(TAG, "Failed to allocate MFC poller");
+            SEADER_LOG_E(TAG, "Failed to allocate MFC poller");
             return false;
         }
         ctx->api->set_credential_type(ctx->host_ctx, SeaderCredentialTypeMifareClassic);
@@ -935,7 +935,7 @@ static void plugin_hf_stop(void* plugin_ctx) {
 static bool plugin_hf_handle_action(void* plugin_ctx, const PluginHfAction* action) {
     PluginHfContext* ctx = plugin_hf_get_ctx(plugin_ctx);
     if(!ctx || !action) {
-        FURI_LOG_W(TAG, "HF action called with invalid state");
+        SEADER_LOG_W(TAG, "HF action called with invalid state");
         return false;
     }
     HF_DIAG_D("Handle action type=%d len=%u", action->type, action->len);
@@ -956,7 +956,7 @@ static bool plugin_hf_handle_action(void* plugin_ctx, const PluginHfAction* acti
         return true;
     }
 
-    FURI_LOG_W(TAG, "Unhandled HF action %d", action->type);
+    SEADER_LOG_W(TAG, "Unhandled HF action %d", action->type);
     return false;
 }
 

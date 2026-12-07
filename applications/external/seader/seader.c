@@ -85,7 +85,7 @@ Submenu* seader_get_submenu(Seader* seader) {
     if(!seader->submenu) {
         seader->submenu = submenu_alloc();
         if(!seader->submenu) {
-            FURI_LOG_E(TAG, "Failed to allocate submenu view");
+            SEADER_LOG_E(TAG, "Failed to allocate submenu view");
             return NULL;
         }
 
@@ -145,7 +145,7 @@ TextInput* seader_get_text_input(Seader* seader) {
     if(!seader->text_input) {
         seader->text_input = text_input_alloc();
         if(!seader->text_input) {
-            FURI_LOG_E(TAG, "Failed to allocate text input view");
+            SEADER_LOG_E(TAG, "Failed to allocate text input view");
             return NULL;
         }
 
@@ -164,7 +164,7 @@ TextBox* seader_get_text_box(Seader* seader) {
     if(!seader->text_box) {
         seader->text_box = text_box_alloc();
         if(!seader->text_box) {
-            FURI_LOG_E(TAG, "Failed to allocate text box view");
+            SEADER_LOG_E(TAG, "Failed to allocate text box view");
             return NULL;
         }
 
@@ -183,7 +183,7 @@ Widget* seader_get_widget(Seader* seader) {
     if(!seader->widget) {
         seader->widget = widget_alloc();
         if(!seader->widget) {
-            FURI_LOG_E(TAG, "Failed to allocate widget view");
+            SEADER_LOG_E(TAG, "Failed to allocate widget view");
             return NULL;
         }
 
@@ -245,7 +245,7 @@ static bool seader_board_auto_recover_begin(Seader* seader) {
     seader->board_auto_recover_read_type =
         resume_read ? seader_hf_mode_get_selected_read_type(seader) : SeaderCredentialTypeNone;
 
-    FURI_LOG_I(
+    SEADER_LOG_I(
         TAG, "Begin board auto recovery resume_read=%d", seader->board_auto_recover_resume_read);
     seader_board_runtime_clear_loss_pending(seader);
     seader_show_loading_popup(seader, true);
@@ -278,7 +278,7 @@ static bool seader_board_handle_runtime_power_lost(Seader* seader) {
         return false;
     }
 
-    FURI_LOG_W(TAG, "Runtime board power lost");
+    SEADER_LOG_W(TAG, "Runtime board power lost");
     seader_board_runtime_clear_loss_pending(seader);
     seader->board_power_enabled = false;
     seader_show_loading_popup(seader, false);
@@ -388,7 +388,7 @@ static void seader_board_runtime_monitor_tick(Seader* seader) {
         if(!seader->board_power_loss_pending) {
             seader->board_power_loss_pending = true;
             seader->board_power_loss_started_at = now;
-            FURI_LOG_I(TAG, "Waiting for OTG handoff");
+            SEADER_LOG_I(TAG, "Waiting for OTG handoff");
         }
     }
 
@@ -431,7 +431,7 @@ static void seader_board_refresh_class(Seader* seader) {
     const bool pc1 = seader_board_probe_pin_pulldown_high(&gpio_ext_pc1);
     const bool pc0 = seader_board_probe_pin_pulldown_high(&gpio_ext_pc0);
     seader->board_class = seader_board_classify(pa4, pc1, pc0);
-    FURI_LOG_I(
+    SEADER_LOG_I(
         TAG, "Board class=%u straps pa4=%u pc1=%u pc0=%u", seader->board_class, pa4, pc1, pc0);
 }
 
@@ -478,7 +478,6 @@ static void seader_board_power_fail(Seader* seader, SeaderBoardStatus status) {
     }
     seader->board_power_enabled = false;
     seader->board_power_owned = false;
-    seader->board_class = SeaderBoardClassUnknown;
     seader->board_status = status;
 }
 
@@ -512,7 +511,7 @@ static bool seader_board_power_on(Seader* seader) {
     seader->board_power_owned = plan.owns_otg && otg_enabled;
 
     if(!seader_board_power_is_available(otg_enabled, vbus_mv)) {
-        FURI_LOG_W(
+        SEADER_LOG_W(
             TAG,
             "Board power unavailable after OTG request: otg=%d vbus=%umV",
             otg_enabled,
@@ -522,11 +521,11 @@ static bool seader_board_power_on(Seader* seader) {
     }
 
     if(!otg_enabled && vbus_mv >= 4500U) {
-        FURI_LOG_I(TAG, "Using external VBUS power at %umV", vbus_mv);
+        SEADER_LOG_I(TAG, "Using external VBUS power at %umV", vbus_mv);
     }
 
     if(furi_hal_power_check_otg_fault()) {
-        FURI_LOG_W(TAG, "Board power fault before enable");
+        SEADER_LOG_W(TAG, "Board power fault before enable");
         seader_board_power_fail(seader, SeaderBoardStatusFaultPreEnable);
         return false;
     }
@@ -534,13 +533,12 @@ static bool seader_board_power_on(Seader* seader) {
     seader_board_set_enable_pin(true);
     furi_delay_ms(SEADER_BOARD_ENABLE_SETTLE_MS);
     if(furi_hal_power_check_otg_fault()) {
-        FURI_LOG_W(TAG, "Board power fault after enable");
+        SEADER_LOG_W(TAG, "Board power fault after enable");
         seader_board_power_fail(seader, SeaderBoardStatusFaultPostEnable);
         return false;
     }
     seader->board_power_enabled = true;
     seader->board_status = SeaderBoardStatusPowerReadyPendingValidation;
-    seader_board_refresh_class(seader);
     return true;
 }
 
@@ -556,7 +554,6 @@ static void seader_board_power_off(Seader* seader) {
     }
     seader->board_power_enabled = false;
     seader->board_power_owned = false;
-    seader->board_class = SeaderBoardClassUnknown;
 }
 
 bool seader_board_retry_power_cycle(Seader* seader) {
@@ -588,7 +585,7 @@ static NfcCommand seader_hf_picopass_detect_callback(PicopassPollerEvent event, 
 static void seader_hf_plugin_notify_event(void* host_ctx, uint32_t event) {
     Seader* seader = host_ctx;
     if(!seader || !seader->view_dispatcher) {
-        FURI_LOG_W(TAG, "Drop HF plugin event %lu without dispatcher", event);
+        SEADER_LOG_W(TAG, "Drop HF plugin event %lu without dispatcher", event);
         return;
     }
     view_dispatcher_send_custom_event(seader->view_dispatcher, event);
@@ -607,7 +604,7 @@ static bool seader_hf_plugin_begin_card_session(
     uint8_t ats_len) {
     Seader* seader = host_ctx;
     if(!seader || !seader->worker || !seader->credential || !uid || uid_len == 0U) {
-        FURI_LOG_E(
+        SEADER_LOG_E(
             TAG,
             "Drop HF card session invalid state seader=%p worker=%p cred=%p uid=%p uid_len=%u",
             (void*)seader,
@@ -665,10 +662,10 @@ static void seader_hf_plugin_send_nfc_rx_status(
 static void seader_hf_plugin_run_conversation(void* host_ctx) {
     Seader* seader = host_ctx;
     if(!seader || !seader->worker) {
-        FURI_LOG_W(TAG, "Skip HF conversation without worker");
+        SEADER_LOG_W(TAG, "Skip HF conversation without worker");
         return;
     }
-    FURI_LOG_D(TAG, "HF plugin run conversation stage=%d", seader->worker->stage);
+    SEADER_LOG_D(TAG, "HF plugin run conversation stage=%d", seader->worker->stage);
     seader_worker_run_hf_conversation(seader);
 }
 
@@ -796,7 +793,7 @@ static bool seader_hf_plugin_picopass_detect(void* host_ctx) {
     SeaderHfPicopassDetectContext detect_context = {0};
 
     if(!poller) {
-        FURI_LOG_W(TAG, "Failed to allocate Picopass detect poller");
+        SEADER_LOG_W(TAG, "Failed to allocate Picopass detect poller");
         return false;
     }
 
@@ -871,7 +868,7 @@ static bool seader_hf_plugin_picopass_transmit(
 
     if(!seader_hf_buffer_pair_prepare(
            &seader->picopass_host_buffers, tx_len, rx_capacity, tx_len)) {
-        FURI_LOG_E(TAG, "Failed to allocate picopass host tx/rx buffers");
+        SEADER_LOG_E(TAG, "Failed to allocate picopass host tx/rx buffers");
         if(status) {
             *status = SeaderHfBridgeRfStatusProtocol;
         }
@@ -966,7 +963,7 @@ static bool seader_hf_host_nfc_acquire(Seader* seader) {
     }
 
     if(seader->nfc || seader->nfc_device) {
-        FURI_LOG_W(
+        SEADER_LOG_W(
             TAG,
             "Normalize partial host NFC state nfc=%p device=%p",
             (void*)seader->nfc,
@@ -984,7 +981,7 @@ static bool seader_hf_host_nfc_acquire(Seader* seader) {
     seader->nfc = nfc_alloc();
     seader->nfc_device = seader->nfc ? nfc_device_alloc() : NULL;
     if(!seader->nfc || !seader->nfc_device) {
-        FURI_LOG_E(
+        SEADER_LOG_E(
             TAG,
             "Failed to allocate host NFC objects nfc=%p device=%p",
             (void*)seader->nfc,
@@ -1047,7 +1044,7 @@ static void seader_hf_release_plugin_stop(void* context) {
 static void seader_hf_release_host_poller(void* context) {
     Seader* seader = context;
     if(seader && seader->poller) {
-        FURI_LOG_I(TAG, "Stopping host NFC poller");
+        SEADER_LOG_I(TAG, "Stopping host NFC poller");
         nfc_poller_stop(seader->poller);
         nfc_poller_free(seader->poller);
         seader->poller = NULL;
@@ -1057,7 +1054,7 @@ static void seader_hf_release_host_poller(void* context) {
 static void seader_hf_release_host_picopass(void* context) {
     Seader* seader = context;
     if(seader && seader->picopass_poller) {
-        FURI_LOG_I(TAG, "Stopping host Picopass poller");
+        SEADER_LOG_I(TAG, "Stopping host Picopass poller");
         picopass_poller_stop(seader->picopass_poller);
         picopass_poller_free(seader->picopass_poller);
         seader->picopass_poller = NULL;
@@ -1081,7 +1078,7 @@ static void seader_hf_release_plugin_free(void* context) {
 static void seader_hf_release_plugin_manager(void* context) {
     Seader* seader = context;
     if(seader && seader->hf_plugin_manager) {
-        FURI_LOG_I(TAG, "Unloading HF plugin");
+        SEADER_LOG_I(TAG, "Unloading HF plugin");
         plugin_manager_free(seader->hf_plugin_manager);
         seader->hf_plugin_manager = NULL;
     }
@@ -1139,7 +1136,10 @@ Seader* seader_alloc() {
     seader->expansion = furi_record_open(RECORD_EXPANSION);
     seader->power = furi_record_open(RECORD_POWER);
     if(!seader_board_power_on(seader)) {
-        FURI_LOG_W(TAG, "Shared board power enable failed");
+        SEADER_LOG_W(TAG, "Shared board power enable failed");
+    } else {
+        // once, before the UART takes PC1/PC0: the probe leaves them analog
+        seader_board_refresh_class(seader);
     }
     seader->is_debug_enabled = furi_hal_rtc_is_flag_set(FuriHalRtcFlagDebug);
     seader->samCommand = SamCommand_PR_NOTHING;
@@ -1235,10 +1235,11 @@ Seader* seader_alloc() {
     seader_hf_read_reset(seader);
     seader->loading_popup_enabled = true;
     seader->start_scene_active = false;
+    seader->start_sam_present = false;
     seader->sam_present_menu_guard_active = false;
 
     if(seader->is_debug_enabled) {
-        FURI_LOG_D(
+        SEADER_LOG_D(
             TAG,
             "Launch heap free=%zu min=%zu",
             memmgr_get_free_heap(),
@@ -1265,6 +1266,8 @@ void seader_free(Seader* seader) {
     seader_hf_host_nfc_release(seader);
     seader_hf_buffer_pair_free(&seader->picopass_host_buffers);
 
+    // 5 V from USB outlives the app: the SAM is not left on
+    seader_ccid_power_off(seader->uart);
     seader_uart_free(seader->uart);
     seader->uart = NULL;
     seader_board_power_off(seader);
@@ -1375,22 +1378,22 @@ bool seader_wiegand_plugin_acquire(Seader* seader) {
         seader->plugin_manager =
             plugin_manager_alloc(PLUGIN_APP_ID, PLUGIN_API_VERSION, firmware_api_interface);
         if(!seader->plugin_manager) {
-            FURI_LOG_E(TAG, "Failed to allocate plugin manager");
+            SEADER_LOG_E(TAG, "Failed to allocate plugin manager");
             return false;
         }
     }
 
-    FURI_LOG_I(TAG, "Loading Wiegand plugin from %s", SEADER_WIEGAND_PLUGIN_PATH);
+    SEADER_LOG_I(TAG, "Loading Wiegand plugin from %s", SEADER_WIEGAND_PLUGIN_PATH);
     if(plugin_manager_load_single(seader->plugin_manager, SEADER_WIEGAND_PLUGIN_PATH) !=
        PluginManagerErrorNone) {
-        FURI_LOG_E(TAG, "Failed to load Wiegand plugin");
+        SEADER_LOG_E(TAG, "Failed to load Wiegand plugin");
         plugin_manager_free(seader->plugin_manager);
         seader->plugin_manager = NULL;
         return false;
     }
 
     if(plugin_manager_get_count(seader->plugin_manager) == 0) {
-        FURI_LOG_E(TAG, "Wiegand plugin manager is empty after load");
+        SEADER_LOG_E(TAG, "Wiegand plugin manager is empty after load");
         plugin_manager_free(seader->plugin_manager);
         seader->plugin_manager = NULL;
         return false;
@@ -1399,13 +1402,13 @@ bool seader_wiegand_plugin_acquire(Seader* seader) {
     seader->plugin_wiegand = (PluginWiegand*)plugin_manager_get_ep(seader->plugin_manager, 0);
 
     if(!seader->plugin_wiegand) {
-        FURI_LOG_E(TAG, "Failed to resolve Wiegand plugin entry point");
+        SEADER_LOG_E(TAG, "Failed to resolve Wiegand plugin entry point");
         plugin_manager_free(seader->plugin_manager);
         seader->plugin_manager = NULL;
         return false;
     }
 
-    FURI_LOG_I(TAG, "Wiegand plugin loaded: %s", seader->plugin_wiegand->name);
+    SEADER_LOG_I(TAG, "Wiegand plugin loaded: %s", seader->plugin_wiegand->name);
     return true;
 }
 
@@ -1417,7 +1420,7 @@ void seader_wiegand_plugin_release(Seader* seader) {
         return;
     }
 
-    FURI_LOG_I(TAG, "Unloading Wiegand plugin");
+    SEADER_LOG_I(TAG, "Unloading Wiegand plugin");
     seader->plugin_wiegand = NULL;
     plugin_manager_free(seader->plugin_manager);
     seader->plugin_manager = NULL;
@@ -1428,12 +1431,12 @@ bool seader_hf_plugin_acquire(Seader* seader) {
 
     /* UHF maintenance and HF runtime are mutually exclusive mode owners. */
     if(seader->mode_runtime == SeaderModeRuntimeUHF) {
-        FURI_LOG_W(TAG, "Reject HF plugin acquire while UHF runtime is active");
+        SEADER_LOG_W(TAG, "Reject HF plugin acquire while UHF runtime is active");
         return false;
     }
 
     if(seader->hf_session_state == SeaderHfSessionStateTearingDown) {
-        FURI_LOG_W(TAG, "Reject HF plugin acquire during teardown");
+        SEADER_LOG_W(TAG, "Reject HF plugin acquire during teardown");
         return false;
     }
 
@@ -1450,7 +1453,7 @@ bool seader_hf_plugin_acquire(Seader* seader) {
        instead of trying to reason about each damaged combination inline. */
     if(seader->hf_plugin_manager || seader->plugin_hf || seader->hf_plugin_ctx || seader->nfc ||
        seader->nfc_device) {
-        FURI_LOG_W(
+        SEADER_LOG_W(
             TAG,
             "Normalize partial HF session manager=%p plugin=%p ctx=%p nfc=%p device=%p state=%d",
             (void*)seader->hf_plugin_manager,
@@ -1470,16 +1473,16 @@ bool seader_hf_plugin_acquire(Seader* seader) {
         seader->hf_plugin_manager =
             plugin_manager_alloc(HF_PLUGIN_APP_ID, HF_PLUGIN_API_VERSION, firmware_api_interface);
         if(!seader->hf_plugin_manager) {
-            FURI_LOG_E(TAG, "Failed to allocate HF plugin manager");
+            SEADER_LOG_E(TAG, "Failed to allocate HF plugin manager");
             seader_hf_host_nfc_release(seader);
             return false;
         }
     }
 
-    FURI_LOG_I(TAG, "Loading HF plugin from %s", SEADER_HF_PLUGIN_PATH);
+    SEADER_LOG_I(TAG, "Loading HF plugin from %s", SEADER_HF_PLUGIN_PATH);
     if(plugin_manager_load_single(seader->hf_plugin_manager, SEADER_HF_PLUGIN_PATH) !=
        PluginManagerErrorNone) {
-        FURI_LOG_E(TAG, "Failed to load HF plugin");
+        SEADER_LOG_E(TAG, "Failed to load HF plugin");
         plugin_manager_free(seader->hf_plugin_manager);
         seader_hf_session_force_unloaded(seader);
         seader_hf_host_nfc_release(seader);
@@ -1489,7 +1492,7 @@ bool seader_hf_plugin_acquire(Seader* seader) {
     seader->plugin_hf = (PluginHf*)plugin_manager_get_ep(seader->hf_plugin_manager, 0);
 
     if(!seader->plugin_hf) {
-        FURI_LOG_E(TAG, "Failed to resolve HF plugin entry point");
+        SEADER_LOG_E(TAG, "Failed to resolve HF plugin entry point");
         plugin_manager_free(seader->hf_plugin_manager);
         seader_hf_session_force_unloaded(seader);
         seader_hf_host_nfc_release(seader);
@@ -1498,7 +1501,7 @@ bool seader_hf_plugin_acquire(Seader* seader) {
 
     seader->hf_plugin_ctx = seader->plugin_hf->alloc(&seader_hf_plugin_host_api, seader);
     if(!seader->hf_plugin_ctx) {
-        FURI_LOG_E(TAG, "Failed to allocate HF plugin context");
+        SEADER_LOG_E(TAG, "Failed to allocate HF plugin context");
         plugin_manager_free(seader->hf_plugin_manager);
         seader_hf_session_force_unloaded(seader);
         seader_hf_host_nfc_release(seader);
@@ -1507,7 +1510,7 @@ bool seader_hf_plugin_acquire(Seader* seader) {
 
     seader->hf_session_state = SeaderHfSessionStateLoaded;
     seader->mode_runtime = SeaderModeRuntimeHF;
-    FURI_LOG_I(TAG, "HF plugin loaded: %s", seader->plugin_hf->name);
+    SEADER_LOG_I(TAG, "HF plugin loaded: %s", seader->plugin_hf->name);
     return true;
 }
 
@@ -1526,13 +1529,13 @@ static void seader_hf_teardown_blocking(Seader* seader) {
 
     seader->hf_session_state = SeaderHfSessionStateTearingDown;
     if(!seader_worker_acquire(seader) || !seader->worker || !seader->uart) {
-        FURI_LOG_W(TAG, "HF blocking teardown fallback");
+        SEADER_LOG_W(TAG, "HF blocking teardown fallback");
         seader_hf_plugin_release(seader);
         return;
     }
 
     seader_worker_stop(seader->worker);
-    FURI_LOG_I(TAG, "HF teardown blocking");
+    SEADER_LOG_I(TAG, "HF teardown blocking");
     seader_worker_start(seader->worker, SeaderWorkerStateHfTeardown, seader->uart, NULL, seader);
     seader_worker_join(seader->worker);
 }
@@ -1563,7 +1566,7 @@ bool seader_hf_finish_teardown_action(Seader* seader) {
         return false;
     }
 
-    FURI_LOG_I(TAG, "HF teardown complete action=%d", seader->hf_teardown_action);
+    SEADER_LOG_I(TAG, "HF teardown complete action=%d", seader->hf_teardown_action);
     seader_show_loading_popup(seader, false);
     seader_hf_mode_reset(seader);
 
@@ -1585,6 +1588,14 @@ bool seader_hf_finish_teardown_action(Seader* seader) {
         scene_manager_next_scene(seader->scene_manager, SeaderSceneSaveName);
         return true;
     case SeaderHfTeardownActionRestartRead:
+        if(!seader->uart->ccid.has_sam || seader_sam_is_starting_up(seader)) {
+            // no ATR since the read failed, or start-up still running: the start scene first
+            seader->start_sam_present = seader->uart->ccid.has_sam;
+            seader->board_auto_recover_pending = true;
+            seader->board_auto_recover_resume_read = true;
+            scene_manager_next_scene(seader->scene_manager, SeaderSceneStart);
+            return true;
+        }
         scene_manager_next_scene(seader->scene_manager, SeaderSceneRead);
         return true;
     case SeaderHfTeardownActionStopApp:
@@ -1602,7 +1613,7 @@ bool seader_hf_finish_teardown_action(Seader* seader) {
 bool seader_hf_request_teardown(Seader* seader, SeaderHfTeardownAction action) {
     furi_assert(seader);
 
-    FURI_LOG_I(
+    SEADER_LOG_I(
         TAG,
         "HF teardown requested action=%d state=%d worker_state=%d",
         action,
@@ -1647,6 +1658,15 @@ bool seader_worker_acquire(Seader* seader) {
     return seader->worker != NULL;
 }
 
+// released worker: the scene shown still learns of a SAM taken out, put back or unsupported
+static void seader_released_worker_callback(uint32_t event, void* context) {
+    Seader* seader = context;
+    if(event == SeaderWorkerEventSamPresent || event == SeaderWorkerEventSamWrong ||
+       event == SeaderWorkerEventSamMissing) {
+        view_dispatcher_send_custom_event(seader->view_dispatcher, event);
+    }
+}
+
 void seader_worker_release(Seader* seader) {
     furi_assert(seader);
 
@@ -1655,8 +1675,8 @@ void seader_worker_release(Seader* seader) {
     }
 
     seader_worker_stop(seader->worker);
-    seader->worker->callback = NULL;
-    seader->worker->context = NULL;
+    seader->worker->callback = seader_released_worker_callback;
+    seader->worker->context = seader;
     seader_worker_change_state(seader->worker, SeaderWorkerStateReady);
 }
 
@@ -1686,7 +1706,7 @@ SeaderCredentialType seader_hf_mode_get_selected_read_type(const Seader* seader)
 
 void seader_hf_mode_set_selected_read_type(Seader* seader, SeaderCredentialType type) {
     if(!seader || !seader->hf_mode_active) {
-        FURI_LOG_W(
+        SEADER_LOG_W(
             TAG,
             "Ignoring HF selected read type update without mode context seader=%p active=%d type=%d",
             seader,
@@ -1702,7 +1722,7 @@ void seader_hf_mode_set_detected_types(
     const SeaderCredentialType* types,
     size_t count) {
     if(!seader || !seader->hf_mode_active) {
-        FURI_LOG_W(
+        SEADER_LOG_W(
             TAG,
             "Ignoring HF detected types update without mode context seader=%p active=%d count=%zu",
             seader,

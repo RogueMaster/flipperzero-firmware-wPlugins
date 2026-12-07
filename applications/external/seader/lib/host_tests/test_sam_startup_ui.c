@@ -10,6 +10,14 @@ static MunitResult test_startup_stage_strings(const MunitParameter params[], voi
         seader_startup_stage_header(SeaderStartupStageCheckingSam), "Checking SAM");
     munit_assert_string_equal(
         seader_startup_stage_text(SeaderStartupStageRetryingBoard), "Power cycle\nand retry");
+    munit_assert_string_equal(
+        seader_startup_stage_header(SeaderStartupStageSamKeys), "Checking SAM");
+    munit_assert_string_equal(
+        seader_startup_stage_text(SeaderStartupStageSamVersion), "Reading SAM\nversion");
+    munit_assert_string_equal(
+        seader_startup_stage_text(SeaderStartupStageSamSerial), "Reading SAM\nserial number");
+    munit_assert_string_equal(
+        seader_startup_stage_text(SeaderStartupStageSamKeys), "Reading SAM\nkeys");
     return MUNIT_OK;
 }
 

@@ -1,4 +1,5 @@
 #include "../seader_i.h"
+#include "../trace_log.h"
 #include <dolphin/dolphin.h>
 
 static void seader_scene_formats_alloc_strings(Seader* seader) {
@@ -16,7 +17,7 @@ void seader_scene_formats_on_enter(void* context) {
     SeaderCredential* credential = seader->credential;
     TextBox* text_box = seader_get_text_box(seader);
     if(!text_box) {
-        FURI_LOG_E("SeaderSceneFormats", "Text box view unavailable");
+        SEADER_LOG_E("SeaderSceneFormats", "Text box view unavailable");
         return;
     }
 

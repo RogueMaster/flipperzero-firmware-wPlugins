@@ -161,7 +161,7 @@ static void seader_reader_get_atr(void* ctx, uint8_t* atr, uint16_t* atr_len) {
         memcpy(atr, SEADER_READER_FALLBACK_ATR, sizeof(SEADER_READER_FALLBACK_ATR));
         *atr_len = (uint16_t)sizeof(SEADER_READER_FALLBACK_ATR);
     }
-    FURI_LOG_I(TAG, "ICC power on, ATR len=%u", (unsigned)*atr_len);
+    SEADER_LOG_I(TAG, "ICC power on, ATR len=%u", (unsigned)*atr_len);
 }
 
 /* Undo WUDF's corruption of the extended Grace single-shot: on some Windows
@@ -269,7 +269,7 @@ static bool seader_reader_xfr(
     }
 
     if(apdu_len == 0 || apdu_len > SEADER_READER_MAX_APDU) {
-        FURI_LOG_W(TAG, "Rejecting APDU len=%u", (unsigned)apdu_len);
+        SEADER_LOG_W(TAG, "Rejecting APDU len=%u", (unsigned)apdu_len);
         resp[0] = 0x6F;
         resp[1] = 0x00;
         *resp_len = 2;
@@ -286,7 +286,7 @@ static bool seader_reader_xfr(
            SEADER_CCID_MAX_RESP,
            &total,
            SEADER_READER_TIMEOUT_MS)) {
-        FURI_LOG_W(TAG, "SAM relay timeout/short");
+        SEADER_LOG_W(TAG, "SAM relay timeout/short");
         resp[0] = 0x6F;
         resp[1] = 0x00;
         *resp_len = 2;
@@ -335,7 +335,7 @@ bool seader_reader_sam_response(Seader* seader, uint8_t* apdu, uint32_t len) {
         reader->resp_len = n;
         furi_semaphore_release(reader->resp_ready);
     } else {
-        FURI_LOG_D(TAG, "Dropping unsolicited SAM response len=%lu", (unsigned long)len);
+        SEADER_LOG_D(TAG, "Dropping unsolicited SAM response len=%lu", (unsigned long)len);
     }
     furi_mutex_release(reader->lock);
     return true;

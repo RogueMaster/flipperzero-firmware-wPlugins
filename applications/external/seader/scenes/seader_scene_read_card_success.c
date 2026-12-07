@@ -1,4 +1,5 @@
 #include "../seader_i.h"
+#include "../trace_log.h"
 #include "../credential_sio_label.h"
 #include <dolphin/dolphin.h>
 
@@ -28,12 +29,12 @@ void seader_scene_read_card_success_on_enter(void* context) {
     PluginWiegand* plugin = seader_wiegand_plugin_acquire(seader) ? seader->plugin_wiegand : NULL;
     Widget* widget = seader_get_widget(seader);
     if(!widget) {
-        FURI_LOG_E(TAG, "Widget view unavailable");
+        SEADER_LOG_E(TAG, "Widget view unavailable");
         return;
     }
 
     if(!seader_temp_strings_ensure(seader, 4U)) {
-        FURI_LOG_E(TAG, "Temp string allocation failed");
+        SEADER_LOG_E(TAG, "Temp string allocation failed");
         seader_wiegand_plugin_release(seader);
         return;
     }
@@ -93,13 +94,13 @@ void seader_scene_read_card_success_on_enter(void* context) {
     if(credential->bit_length > 0) {
         if(plugin) {
             size_t format_count = plugin->count(credential->bit_length, credential->credential);
-            FURI_LOG_D(
+            SEADER_LOG_D(
                 TAG,
                 "Plugin present, bit_length=%d, format_count=%zu",
                 credential->bit_length,
                 format_count);
         } else {
-            FURI_LOG_D(
+            SEADER_LOG_D(
                 TAG, "Parse available without plugin bit_length=%d", credential->bit_length);
         }
         widget_add_button_element(
@@ -109,7 +110,7 @@ void seader_scene_read_card_success_on_enter(void* context) {
             seader_scene_read_card_success_widget_callback,
             seader);
     } else if(!plugin) {
-        FURI_LOG_D(TAG, "Plugin=%p, bit_length=%d", plugin, credential->bit_length);
+        SEADER_LOG_D(TAG, "Plugin=%p, bit_length=%d", plugin, credential->bit_length);
     }
 
     widget_add_string_element(
@@ -137,7 +138,7 @@ void seader_scene_read_card_success_on_enter(void* context) {
            sio_label,
            sizeof(sio_label))) {
         if(strcmp(sio_label, "+SIO(?)") == 0) {
-            FURI_LOG_E(TAG, "Unknown SIO start block: %d", credential->sio_start_block);
+            SEADER_LOG_E(TAG, "Unknown SIO start block: %d", credential->sio_start_block);
         }
         furi_string_set(sio_str, sio_label);
         widget_add_string_element(

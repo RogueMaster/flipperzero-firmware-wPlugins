@@ -1,4 +1,5 @@
 #include "../seader_i.h"
+#include "../trace_log.h"
 #include <dolphin/dolphin.h>
 
 #define TAG "SeaderSamInfoScene"
@@ -14,12 +15,12 @@ void seader_scene_sam_info_on_enter(void* context) {
     Seader* seader = context;
     Widget* widget = seader_get_widget(seader);
     if(!widget) {
-        FURI_LOG_E(TAG, "Widget view unavailable");
+        SEADER_LOG_E(TAG, "Widget view unavailable");
         return;
     }
 
     if(!seader_temp_strings_ensure(seader, 3U)) {
-        FURI_LOG_E(TAG, "Temp string allocation failed");
+        SEADER_LOG_E(TAG, "Temp string allocation failed");
         return;
     }
     FuriString* fw_str = seader->temp_string1;
