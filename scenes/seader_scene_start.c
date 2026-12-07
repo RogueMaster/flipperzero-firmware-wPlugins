@@ -6,6 +6,9 @@ enum SubmenuIndex {
     SubmenuIndexSamMissing,
 };
 
+// SAM starting up: version, serial number and key probe still to end
+static bool sam_ready_wait = false;
+
 static void seader_scene_start_detect_callback(void* context) {
     Seader* seader = context;
     if(!seader || !seader->start_scene_active) {
@@ -38,6 +41,38 @@ static void seader_scene_start_finish_board_auto_recover(Seader* seader, bool pr
     }
 }
 
+static SeaderStartupStage seader_scene_start_sam_stage(const Seader* seader) {
+    switch(seader->sam_state) {
+    case SeaderSamStateVersionPending:
+        return SeaderStartupStageSamVersion;
+    case SeaderSamStateSerialPending:
+        return SeaderStartupStageSamSerial;
+    case SeaderSamStateCapabilityPending:
+        return SeaderStartupStageSamKeys;
+    default:
+        return SeaderStartupStageCheckingSam;
+    }
+}
+
+static void seader_scene_start_wait_sam(Seader* seader) {
+    // SAM found: keys no longer report it missing, Back reaches the scene
+    popup_set_callback(seader->popup, NULL);
+    sam_ready_wait = true;
+}
+
+static void seader_scene_start_sam_ready(Seader* seader) {
+    if(seader->board_auto_recover_pending) {
+        const bool resume_read = seader->board_auto_recover_resume_read;
+        seader_scene_start_finish_board_auto_recover(seader, resume_read);
+        if(resume_read) {
+            scene_manager_next_scene(seader->scene_manager, SeaderSceneRead);
+            return;
+        }
+    }
+    seader->sam_present_menu_guard_active = true;
+    scene_manager_next_scene(seader->scene_manager, SeaderSceneSamPresent);
+}
+
 void seader_scene_start_submenu_callback(void* context, uint32_t index) {
     Seader* seader = context;
     view_dispatcher_send_custom_event(seader->view_dispatcher, index);
@@ -54,6 +89,11 @@ void seader_scene_start_on_enter(void* context) {
     seader_start_popup_set_stage(seader, SeaderStartupStageCheckingSam);
 
     view_dispatcher_switch_to_view(seader->view_dispatcher, SeaderViewPopup);
+    if(seader->start_sam_present) {
+        seader->start_sam_present = false;
+        seader_scene_start_wait_sam(seader);
+        return;
+    }
     view_dispatcher_send_custom_event(seader->view_dispatcher, SeaderCustomEventStartDetect);
 }
 
@@ -73,19 +113,8 @@ bool seader_scene_start_on_event(void* context, SceneManagerEvent event) {
             consumed = true;
         } else if(event.event == SeaderWorkerEventSamPresent) {
             seader->board_status = SeaderBoardStatusReady;
-            if(seader->board_auto_recover_pending) {
-                const bool resume_read = seader->board_auto_recover_resume_read;
-                seader_scene_start_finish_board_auto_recover(seader, resume_read);
-                if(resume_read) {
-                    scene_manager_next_scene(seader->scene_manager, SeaderSceneRead);
-                } else {
-                    seader->sam_present_menu_guard_active = true;
-                    scene_manager_next_scene(seader->scene_manager, SeaderSceneSamPresent);
-                }
-            } else {
-                seader->sam_present_menu_guard_active = true;
-                scene_manager_next_scene(seader->scene_manager, SeaderSceneSamPresent);
-            }
+            // the key probe holds the UHF mode: no menu or HF read until it ends
+            seader_scene_start_wait_sam(seader);
             consumed = true;
         } else if(event.event == SeaderWorkerEventSamMissing) {
             if(seader->board_retry_remaining > 0U &&
@@ -137,6 +166,22 @@ bool seader_scene_start_on_event(void* context, SceneManagerEvent event) {
         }
 
         scene_manager_set_scene_state(seader->scene_manager, SeaderSceneStart, event.event);
+    } else if(event.type == SceneManagerEventTypeTick && sam_ready_wait) {
+        if(!seader_sam_is_starting_up(seader)) {
+            sam_ready_wait = false;
+            seader_scene_start_sam_ready(seader);
+        } else {
+            const SeaderStartupStage stage = seader_scene_start_sam_stage(seader);
+            if(stage != seader->startup_stage) {
+                seader_start_popup_set_stage(seader, stage);
+            }
+        }
+        consumed = true;
+    } else if(event.type == SceneManagerEventTypeBack && sam_ready_wait) {
+        // as Back on the menu
+        scene_manager_stop(seader->scene_manager);
+        view_dispatcher_stop(seader->view_dispatcher);
+        consumed = true;
     }
 
     return consumed;
@@ -144,6 +189,7 @@ bool seader_scene_start_on_event(void* context, SceneManagerEvent event) {
 
 void seader_scene_start_on_exit(void* context) {
     Seader* seader = context;
+    sam_ready_wait = false;
     seader->start_scene_active = false;
     popup_reset(seader->popup);
     seader_worker_release(seader);

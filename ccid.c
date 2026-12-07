@@ -279,8 +279,9 @@ size_t seader_ccid_process(Seader* seader, uint8_t* cmd, size_t cmd_len) {
                 break;
             case CCID_SLOT_0_CARD_OUT:
                 SEADER_VERBOSE_D(TAG, "Card Removed (0)");
+                // SAM or not: the next card gets its power on
+                ccid_state->slots[0].powered = false;
                 if(ccid_state->has_sam && ccid_state->sam_slot == 0) {
-                    ccid_state->slots[0].powered = false;
                     ccid_state->has_sam = false;
                     ccid_state->retries = 3;
                     if(seader_worker->callback) {
@@ -306,8 +307,9 @@ size_t seader_ccid_process(Seader* seader, uint8_t* cmd, size_t cmd_len) {
                 break;
             case CCID_SLOT_1_CARD_OUT:
                 SEADER_VERBOSE_D(TAG, "Card Removed (1)");
+                // SAM or not: the next card gets its power on
+                ccid_state->slots[1].powered = false;
                 if(ccid_state->has_sam && ccid_state->sam_slot == 1) {
-                    ccid_state->slots[1].powered = false;
                     ccid_state->has_sam = false;
                     ccid_state->retries = 3;
                     if(seader_worker->callback) {
@@ -490,7 +492,13 @@ size_t seader_ccid_process(Seader* seader, uint8_t* cmd, size_t cmd_len) {
                         message.payload, message.dwLength, SAM_ATR3, sizeof(SAM_ATR3)) ||
                     seader_ccid_payload_matches_exact(
                         message.payload, message.dwLength, SAM_ATR4, sizeof(SAM_ATR4))) {
-                    SEADER_VERBOSE_I(TAG, "SAM ATR3!");
+                    SEADER_VERBOSE_I(
+                        TAG,
+                        "SAM ATR%d!",
+                        seader_ccid_payload_matches_exact(
+                            message.payload, message.dwLength, SAM_ATR4, sizeof(SAM_ATR4)) ?
+                            4 :
+                            3);
                     ccid_state->has_sam = true;
                     ccid_state->sam_slot = message.bSlot;
                     seader->ATR_len = sizeof(SAM_ATR3);
@@ -502,6 +510,9 @@ size_t seader_ccid_process(Seader* seader, uint8_t* cmd, size_t cmd_len) {
                     }
                 } else {
                     SEADER_LOG_W(TAG, "Unknown ATR");
+                    // shown by "Unsupported SAM"
+                    seader->ATR_len = MIN((size_t)message.dwLength, sizeof(seader->ATR));
+                    memcpy(seader->ATR, message.payload, seader->ATR_len);
                     if(seader_worker->callback) {
                         seader_worker->callback(SeaderWorkerEventSamWrong, seader_worker->context);
                     }

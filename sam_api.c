@@ -281,6 +281,14 @@ bool seader_sam_has_active_card(const Seader* seader) {
            seader->sam_state == SeaderSamStateFinishing;
 }
 
+// version, serial number and key probe that follow every ATR, SAM not reported taken out
+bool seader_sam_is_starting_up(const Seader* seader) {
+    return seader->uart && seader->uart->ccid.has_sam &&
+           (seader->sam_state == SeaderSamStateVersionPending ||
+            seader->sam_state == SeaderSamStateSerialPending ||
+            seader->sam_state == SeaderSamStateCapabilityPending);
+}
+
 void seader_sam_force_idle_for_recovery(Seader* seader) {
     if(!seader) {
         return;
@@ -1384,6 +1392,12 @@ bool seader_worker_state_machine(
             }
         } else {
             SEADER_LOG_W(TAG, "Payload_PR_errorResponse");
+            if(seader->sam_state == SeaderSamStateVersionPending ||
+               seader->sam_state == SeaderSamStateSerialPending) {
+                // start-up over, without the key probe
+                seader_sam_set_state(
+                    seader, SeaderSamStateIdle, SeaderSamIntentNone, SamCommand_PR_NOTHING);
+            }
             // the conversation is over: Fail stops the NFC poller
             SeaderWorker* seader_worker = seader_get_active_worker(seader);
             if(seader_worker && seader_worker->stage == SeaderPollerEventTypeConversation) {
