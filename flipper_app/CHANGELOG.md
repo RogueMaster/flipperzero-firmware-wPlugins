@@ -3,6 +3,7 @@
 ## 0.2.0
 
 - Added Captured HS screen with the list of captured networks.
+- Added configurable Auto Active per-AP timeout (15/30/60 s) and automatic skip.
 - Added circular navigation for settings values and target actions.
 - Added network names to the blacklist display.
 - Added PCAP auto-stop after a valid capture and empty-file cleanup.
