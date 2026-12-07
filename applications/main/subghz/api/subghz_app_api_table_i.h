@@ -19,6 +19,7 @@ static constexpr auto subghz_app_api_table = sort(create_array_t<sym_entry>(
     API_METHOD(subghz_key_load, bool, (SubGhz*, const char*, bool)),
     API_METHOD(subghz_tx_start, bool, (SubGhz*, FlipperFormat*)),
     API_METHOD(subghz_txrx_stop, void, (SubGhzTxRx*)),
+    API_METHOD(subghz_save_to_file, void, (void*)),
     // Radio Settings retains RM's module polling, amplifier control and GPS selection.
     API_METHOD(
         subghz_txrx_radio_device_set,
