@@ -1,8 +1,8 @@
 App(
-    appid="pwnagotchi",
+    appid="gotchiflip",
     name="GotchiFlip",
     apptype=FlipperAppType.EXTERNAL,
-    entry_point="pwnagotchi_app",
+    entry_point="gotchiflip_app",
     stack_size=8 * 1024,
     fap_version="0.2",
     fap_description="ESP32 Wi-Fi handshake and PMKID capture for Flipper Zero",
@@ -10,6 +10,6 @@ App(
     fap_weburl="https://github.com/kyotoplaya/gotchiflip",
     fap_icon="gotchiflip_icon.png",
     fap_category="GPIO",
-    sources=["src/pwnagotchi_app.c", "src/pwn_base64.c", "src/pwn_state.c", "src/pwn_uart.c", "src/pwn_blacklist.c", "src/pwn_pcap.c", "src/pwn_protocol.c", "src/pwn_ui.c"],
+    sources=["src/gotchiflip_app.c", "src/pwn_base64.c", "src/pwn_state.c", "src/pwn_uart.c", "src/pwn_blacklist.c", "src/pwn_pcap.c", "src/pwn_protocol.c", "src/pwn_ui.c"],
     requires=["gui"],
 )

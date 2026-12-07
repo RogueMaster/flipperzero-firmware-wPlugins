@@ -2,7 +2,7 @@
 
 #include <Arduino.h>
 
-// Pwnagotchi-like mood. Names/faces are shared with the Flipper UI through
+// GotchiFlip mood. Names/faces are shared with the Flipper UI through
 // the STATUS message (mood=<name>); the Flipper owns actual drawing.
 enum class Mood : uint8_t {
     Bored = 0,

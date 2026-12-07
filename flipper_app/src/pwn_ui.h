@@ -71,8 +71,8 @@ typedef struct {
     bool attack_stop_sent; // "until first HS" STOP already sent
     bool pcap_for_attack; // PCAP was started for an attack/Auto Active
     bool attack_seen; // an attack target was observed since PCAP start
-} PwnagotchiApp;
+} GotchiFlipApp;
 
-// UI entry: called from pwnagotchi_app.c
+// UI entry: called from gotchiflip_app.c
 void pwn_ui_draw(Canvas* canvas, void* context);
-void pwn_ui_handle_input(PwnagotchiApp* app, InputEvent* event);
+void pwn_ui_handle_input(GotchiFlipApp* app, InputEvent* event);

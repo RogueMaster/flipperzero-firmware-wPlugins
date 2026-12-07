@@ -18,15 +18,15 @@
 #define PWN_AP_AGE_TIMEOUT_MS  15000
 
 static void pwn_uart_line_callback(const char* line, void* context) {
-    PwnagotchiApp* app = context;
+    GotchiFlipApp* app = context;
     pwn_protocol_handle_line(app->state, app->pcap, line);
     view_port_update(app->view_port);
 }
 
-static void pwn_send_startup(PwnagotchiApp* app);
+static void pwn_send_startup(GotchiFlipApp* app);
 
 static void pwn_timer_callback(void* context) {
-    PwnagotchiApp* app = context;
+    GotchiFlipApp* app = context;
     bool changed = false;
     bool link_ok = false;
 
@@ -110,11 +110,11 @@ static void pwn_timer_callback(void* context) {
 }
 
 static void pwn_input_callback(InputEvent* event, void* context) {
-    PwnagotchiApp* app = context;
+    GotchiFlipApp* app = context;
     pwn_ui_handle_input(app, event);
 }
 
-static void pwn_send_startup(PwnagotchiApp* app) {
+static void pwn_send_startup(GotchiFlipApp* app) {
     // Startup sequence per protocol:
     // PING, VERSION, BL CLEAR, BL ADD..., SCAN START, AUTO PASSIVE, STATUS
     pwn_uart_send(app->uart, "PING");
@@ -148,12 +148,12 @@ static void pwn_send_startup(PwnagotchiApp* app) {
     pwn_uart_send(app->uart, "STATUS");
 }
 
-int32_t pwnagotchi_app(void* p) {
+int32_t gotchiflip_app(void* p) {
     UNUSED(p);
 
-    PwnagotchiApp* app = malloc(sizeof(PwnagotchiApp));
+    GotchiFlipApp* app = malloc(sizeof(GotchiFlipApp));
     furi_check(app != NULL);
-    memset(app, 0, sizeof(PwnagotchiApp));
+    memset(app, 0, sizeof(GotchiFlipApp));
 
     // Init components
     app->state = pwn_state_alloc();

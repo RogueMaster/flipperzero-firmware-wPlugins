@@ -131,7 +131,7 @@
 #define PWNA_SD_MISO 19
 #define PWNA_SD_SCK  18
 #define PWNA_SD_SPI_HZ 4000000
-#define PWNA_PCAP_DIR "/pwnagotchi/pcap"
+#define PWNA_PCAP_DIR "/gotchiflip/pcap"
 #define PWNA_PCAP_QUEUE_DEPTH 24
 #define PWNA_PCAP_MAX_PACKET 1500
 #define PWNA_PCAP_MAX_FILE_MB 64

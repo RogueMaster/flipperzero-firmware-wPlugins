@@ -114,7 +114,7 @@
 ## Repository Layout
 
 ```text
-flipper-pwnagotchi-esp32/
+gotchiflip/
 ├── firmware/                    # ESP32 firmware (PlatformIO / Arduino)
 │   ├── platformio.ini           # env: esp32dev
 │   ├── include/                 # headers: config, scanner, deauth, registry, etc.
@@ -122,7 +122,7 @@ flipper-pwnagotchi-esp32/
 ├── flipper_app/                 # Flipper FAP (C, ufbt)
 │   ├── application.fam          # app manifest
 │   ├── gotchiflip_icon.png      # 10×10 icon
-│   └── src/                     # pwnagotchi_app, pwn_ui, pwn_uart, pwn_pcap, etc.
+│   └── src/                     # gotchiflip_app, pwn_ui, pwn_uart, pwn_pcap, etc.
 ├── docs/screenshots/            # UI screenshots used in this README
 ├── .gitignore
 ├── CHANGELOG.md
@@ -185,7 +185,7 @@ cd flipper_app
 ..\..\.venv\Scripts\ufbt.exe build
 ```
 
-The output is `flipper_app/dist/pwnagotchi.fap`.
+The output is `flipper_app/dist/gotchiflip.fap`.
 
 ### Install
 
@@ -198,10 +198,10 @@ cd flipper_app
 
 **Option B: Manual copy**
 
-Copy `dist/pwnagotchi.fap` to Flipper SD card:
+Copy `dist/gotchiflip.fap` to Flipper SD card:
 
 ```
-/ext/apps/GPIO/pwnagotchi.fap
+/ext/apps/GPIO/gotchiflip.fap
 ```
 
 Use qFlipper or copy the SD card.
@@ -502,7 +502,7 @@ MIT License — see [LICENSE](LICENSE).
 - **Подключение:** GPIO13/14 (Flipper) ↔ GPIO3/1 (ESP32), GND, 3.3V. USB ESP32 отключить.
 - **Сборка ESP32:** `.\.venv\Scripts\pio.exe run -d firmware -e esp32dev`
 - **Сборка FAP:** `cd flipper_app; ..\..\.venv\Scripts\ufbt.exe build`
-- **Установка:** `/ext/apps/GPIO/pwnagotchi.fap` (каталог Flipper Lab кладёт в `GPIO`; вручную можно и в `GPIO/ESP`)
+- **Установка:** `/ext/apps/GPIO/gotchiflip.fap` (каталог Flipper Lab кладёт в `GPIO`; вручную можно и в `GPIO/ESP`)
 - **Режимы:** Off / Passive / Active. Атака через подтверждение, TTL 5 мин.
 - **PCAP:** `/ext/apps_data/gotchiflip/pcap/`
 - **Blacklist:** полное игнорирование BSSID.

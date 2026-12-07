@@ -6,7 +6,7 @@
 
 // --- Helpers ---
 
-static void draw_main_screen(Canvas* canvas, PwnagotchiApp* app) {
+static void draw_main_screen(Canvas* canvas, GotchiFlipApp* app) {
     PwnState* s = app->state;
     char buf[64];
 
@@ -90,7 +90,7 @@ static void draw_main_screen(Canvas* canvas, PwnagotchiApp* app) {
     canvas_draw_str_aligned(canvas, 64, 55, AlignCenter, AlignTop, buf);
 }
 
-static void take_ap_snapshot(PwnagotchiApp* app) {
+static void take_ap_snapshot(GotchiFlipApp* app) {
     PwnState* s = app->state;
     pwn_state_lock(s);
     uint8_t count = pwn_state_sort_aps_by_rssi(s);
@@ -108,7 +108,7 @@ static void take_ap_snapshot(PwnagotchiApp* app) {
     }
 }
 
-static void draw_ap_list_screen(Canvas* canvas, PwnagotchiApp* app) {
+static void draw_ap_list_screen(Canvas* canvas, GotchiFlipApp* app) {
     PwnState* s = app->state;
     char buf[64];
 
@@ -191,7 +191,7 @@ static void draw_ap_list_screen(Canvas* canvas, PwnagotchiApp* app) {
     canvas_draw_str(canvas, 0, 63, buf);
 }
 
-static void draw_hs_list_screen(Canvas* canvas, PwnagotchiApp* app) {
+static void draw_hs_list_screen(Canvas* canvas, GotchiFlipApp* app) {
     PwnState* s = app->state;
     char buf[64];
 
@@ -250,7 +250,7 @@ static void draw_hs_list_screen(Canvas* canvas, PwnagotchiApp* app) {
     canvas_draw_str(canvas, 0, 63, buf);
 }
 
-static void draw_target_screen(Canvas* canvas, PwnagotchiApp* app) {
+static void draw_target_screen(Canvas* canvas, GotchiFlipApp* app) {
     PwnState* s = app->state;
     char buf[64];
 
@@ -333,7 +333,7 @@ static void draw_target_screen(Canvas* canvas, PwnagotchiApp* app) {
     }
 }
 
-static void draw_settings_screen(Canvas* canvas, PwnagotchiApp* app) {
+static void draw_settings_screen(Canvas* canvas, GotchiFlipApp* app) {
     char buf[64];
     canvas_set_font(canvas, FontSecondary);
     canvas_draw_str(canvas, 0, 10, "Settings");
@@ -382,7 +382,7 @@ static void draw_settings_screen(Canvas* canvas, PwnagotchiApp* app) {
     canvas_draw_str(canvas, 0, 63, "L/R:Change B:Back");
 }
 
-static void draw_blacklist_screen(Canvas* canvas, PwnagotchiApp* app) {
+static void draw_blacklist_screen(Canvas* canvas, GotchiFlipApp* app) {
     char buf[64];
     canvas_set_font(canvas, FontSecondary);
     canvas_draw_str(canvas, 0, 10, "Blacklist");
@@ -423,7 +423,7 @@ static void draw_blacklist_screen(Canvas* canvas, PwnagotchiApp* app) {
     canvas_draw_str(canvas, 0, 63, buf);
 }
 
-static void draw_log_screen(Canvas* canvas, PwnagotchiApp* app) {
+static void draw_log_screen(Canvas* canvas, GotchiFlipApp* app) {
     PwnState* s = app->state;
     char buf[PWN_LOG_LINE_LEN + 4];
 
@@ -451,7 +451,7 @@ static void draw_log_screen(Canvas* canvas, PwnagotchiApp* app) {
     canvas_draw_str(canvas, 0, 63, "Up/Dn:Scroll B:Back");
 }
 
-static void draw_confirm_screen(Canvas* canvas, PwnagotchiApp* app) {
+static void draw_confirm_screen(Canvas* canvas, GotchiFlipApp* app) {
     if(app->confirm_action == PwnConfirmAttack) {
         canvas_set_font(canvas, FontPrimary);
         canvas_draw_str_aligned(canvas, 64, 2, AlignCenter, AlignTop, "Arm deauth? L/R");
@@ -479,7 +479,7 @@ static void draw_confirm_screen(Canvas* canvas, PwnagotchiApp* app) {
 }
 
 void pwn_ui_draw(Canvas* canvas, void* context) {
-    PwnagotchiApp* app = context;
+    GotchiFlipApp* app = context;
     furi_check(app != NULL);
 
     canvas_clear(canvas);
@@ -517,7 +517,7 @@ void pwn_ui_draw(Canvas* canvas, void* context) {
 
 // --- Input ---
 
-static void input_main(PwnagotchiApp* app, InputEvent* event) {
+static void input_main(GotchiFlipApp* app, InputEvent* event) {
     if(event->key == InputKeyOk) {
         app->screen = PwnScreenApList;
         app->list_selected = 0;
@@ -542,7 +542,7 @@ static void input_main(PwnagotchiApp* app, InputEvent* event) {
     }
 }
 
-static void input_ap_list(PwnagotchiApp* app, InputEvent* event) {
+static void input_ap_list(GotchiFlipApp* app, InputEvent* event) {
     const uint8_t count = app->list_count;
 
     if(event->key == InputKeyUp) {
@@ -564,7 +564,7 @@ static void input_ap_list(PwnagotchiApp* app, InputEvent* event) {
     }
 }
 
-static void input_hs_list(PwnagotchiApp* app, InputEvent* event) {
+static void input_hs_list(GotchiFlipApp* app, InputEvent* event) {
     PwnState* s = app->state;
     pwn_state_lock(s);
 
@@ -595,7 +595,7 @@ static void input_hs_list(PwnagotchiApp* app, InputEvent* event) {
     pwn_state_unlock(s);
 }
 
-static void input_settings(PwnagotchiApp* app, InputEvent* event) {
+static void input_settings(GotchiFlipApp* app, InputEvent* event) {
     if(event->key == InputKeyUp) {
         if(app->settings_row > 0) app->settings_row--;
     } else if(event->key == InputKeyDown) {
@@ -653,7 +653,7 @@ static void input_settings(PwnagotchiApp* app, InputEvent* event) {
     }
 }
 
-static void input_target(PwnagotchiApp* app, InputEvent* event) {
+static void input_target(GotchiFlipApp* app, InputEvent* event) {
     PwnState* s = app->state;
 
     if(event->key == InputKeyLeft) {
@@ -730,7 +730,7 @@ static void input_target(PwnagotchiApp* app, InputEvent* event) {
     }
 }
 
-static void input_blacklist(PwnagotchiApp* app, InputEvent* event) {
+static void input_blacklist(GotchiFlipApp* app, InputEvent* event) {
     uint8_t count = pwn_blacklist_count(app->blacklist);
 
     if(event->key == InputKeyUp) {
@@ -761,7 +761,7 @@ static void input_blacklist(PwnagotchiApp* app, InputEvent* event) {
     }
 }
 
-static void input_log(PwnagotchiApp* app, InputEvent* event) {
+static void input_log(GotchiFlipApp* app, InputEvent* event) {
     PwnState* s = app->state;
     pwn_state_lock(s);
     uint8_t count = s->log_count;
@@ -776,7 +776,7 @@ static void input_log(PwnagotchiApp* app, InputEvent* event) {
     }
 }
 
-static void input_confirm(PwnagotchiApp* app, InputEvent* event) {
+static void input_confirm(GotchiFlipApp* app, InputEvent* event) {
     if(event->key == InputKeyLeft || event->key == InputKeyRight) {
         // Toggle attack duration on the attack confirm screen.
         if(app->confirm_action == PwnConfirmAttack) {
@@ -843,7 +843,7 @@ static void input_confirm(PwnagotchiApp* app, InputEvent* event) {
     }
 }
 
-void pwn_ui_handle_input(PwnagotchiApp* app, InputEvent* event) {
+void pwn_ui_handle_input(GotchiFlipApp* app, InputEvent* event) {
     if(event->type != InputTypePress && event->type != InputTypeRepeat) {
         return;
     }
