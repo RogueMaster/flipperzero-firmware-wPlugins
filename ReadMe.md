@@ -85,6 +85,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - UL: NFC: [Stop Opal, Myki and ITSO parsers crashing on a DESFire file that was not read (By Endika)](https://github.com/DarkFlippers/unleashed-firmware/pull/1255)
 - UL: Animations: [Add Happy Holidays, Sleigh Ride, and New Year dolphin animations (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/7aa256f6d73d1e7c89e10d4d4582baf5504c91aa)
 - Animations: [Add Fireplace dolphin animations (By xMasterX)](https://github.com/RogueMaster/flipperzero-firmware-wPlugins/commit/d2f3785b1476189c59898118c79408d3716b22e0)
+- Added: [FlipJump v1.0 (By kolo)](https://github.com/koloideal/FlipJump)
 
 <a name="release"></a>
 
@@ -273,6 +274,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Flipcraft v2.8 (By apfxtech)](https://github.com/apfxtech/Flipcraft) | `Games` |
 | [Flipper Hero v1.4 (By mentoster)](https://github.com/mentoster/Flipper-hero) | `Games` |
 | [Flipper Poser v1.0 (By mrnullone)](https://github.com/MrNull1/flipperpose) | `Games` |
+| [FlipJump v1.0 (By kolo)](https://github.com/koloideal/FlipJump) | `Games` |
 | [Flippy Road v1.1 (By rkilpadi)](https://github.com/rkilpadi/flippy-road) | `Games` |
 | [FlipRogue v1.2.2 (By Abzac)](https://github.com/Abzac/fliprogue) | `Games` |
 | [FMatrix v0.3.5 (By misterwaztaken)](https://github.com/misterwaztaken/fmatrix) | `Games` |
