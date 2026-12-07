@@ -55,3 +55,6 @@ desktop.ini
 # Internal documentation (kept locally, not published on GitHub)
 docs/*
 !docs/screenshots/
+
+# Internal tools (kept locally, not published on GitHub)
+tools/

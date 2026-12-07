@@ -119,7 +119,6 @@ flipper-pwnagotchi-esp32/
 │   ├── application.fam          # app manifest
 │   ├── gotchiflip_icon.png      # 10×10 icon
 │   └── src/                     # pwnagotchi_app, pwn_ui, pwn_uart, pwn_pcap, etc.
-├── tools/                       # Python utilities (PCAP analysis, UART probe)
 ├── docs/screenshots/            # UI screenshots used in this README
 ├── .gitignore
 ├── CHANGELOG.md
