@@ -1,0 +1,14 @@
+App(
+    appid="il_check",
+    name="IL Check",
+    apptype=FlipperAppType.EXTERNAL,
+    targets=["f7"],
+    entry_point="il_check_app",
+    requires=["gui"],
+    stack_size=2 * 1024,
+    fap_icon="icon.png",
+    fap_category="NFC",
+    fap_version="1.0",
+    fap_author="mishamyte",
+    fap_description="Runs the anti-clone checks of the IronLogic CP-Z-2 (mod. MF-I) reader, FW 7.28, against a MIFARE Classic card and predicts whether the reader would accept it. Read-only: never writes to the card.",
+)
