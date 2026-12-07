@@ -46,13 +46,13 @@
 |---|---|---|
 | ![Target](docs/screenshots/target.png) | ![Confirm attack](docs/screenshots/confirm_attack.png) | ![Settings](docs/screenshots/settings.png) |
 
-| Blacklist | Log | Launcher |
+| Blacklist | Log | Confirm Auto |
 |---|---|---|
-| ![Blacklist](docs/screenshots/blacklist.png) | ![Log](docs/screenshots/log.png) | ![Launcher](docs/screenshots/launcher.png) |
+| ![Blacklist](docs/screenshots/blacklist.png) | ![Log](docs/screenshots/log.png) | ![Confirm auto](docs/screenshots/confirm_auto.png) |
 
-| Confirm Auto | Wiring (optional) | Hashes (optional) |
-|---|---|---|
-| ![Confirm auto](docs/screenshots/confirm_auto.png) | ![Wiring](docs/screenshots/wiring.jpg) | ![Hashes](docs/screenshots/hashes.png) |
+| Wiring (optional) | Hashes (optional) |
+|---|---|
+| ![Wiring](docs/screenshots/wiring.jpg) | ![Hashes](docs/screenshots/hashes.png) |
 
 ---
 
