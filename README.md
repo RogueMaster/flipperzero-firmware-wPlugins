@@ -8,6 +8,7 @@
 
 ## Table of Contents
 
+- [Screenshots](#screenshots)
 - [Features](#features)
 - [Requirements](#requirements)
 - [Hardware Wiring](#hardware-wiring)
@@ -30,6 +31,24 @@
 - [Known Limitations](#known-limitations)
 - [Legal Disclaimer](#legal-disclaimer)
 - [Credits & Links](#credits--links)
+
+---
+
+## Screenshots
+
+> Images are added by the author. Until then the links below show as placeholders.
+
+| Main | Captured HS | AP List |
+|---|---|---|
+| ![Main screen](docs/screenshots/main.png) | ![Captured HS](docs/screenshots/hs_list.png) | ![AP list](docs/screenshots/ap_list.png) |
+
+| Target | Confirm Attack | Settings |
+|---|---|---|
+| ![Target](docs/screenshots/target.png) | ![Confirm attack](docs/screenshots/confirm_attack.png) | ![Settings](docs/screenshots/settings.png) |
+
+| Blacklist | Log | Launcher |
+|---|---|---|
+| ![Blacklist](docs/screenshots/blacklist.png) | ![Log](docs/screenshots/log.png) | ![Launcher](docs/screenshots/launcher.png) |
 
 ---
 
@@ -101,7 +120,7 @@ flipper-pwnagotchi-esp32/
 │   ├── gotchiflip_icon.png      # 10×10 icon
 │   └── src/                     # pwnagotchi_app, pwn_ui, pwn_uart, pwn_pcap, etc.
 ├── tools/                       # Python utilities (PCAP analysis, UART probe)
-├── docs/                        # Architecture, protocol, deploy guide, screenshots
+├── docs/screenshots/            # UI screenshots used in this README
 ├── .gitignore
 ├── CHANGELOG.md
 ├── LICENSE                      # MIT
@@ -456,11 +475,8 @@ By using this software, you agree to comply with all applicable laws and regulat
 
 ### Documentation
 
-- [Architecture](docs/ARCHITECTURE.md)
-- [Protocol](docs/PROTOCOL.md)
-- [Deploy Guide](docs/DEPLOY.md)
-- [Screenshot Checklist](docs/SCREENSHOTS.md)
 - [Changelog](CHANGELOG.md)
+- [License](LICENSE)
 
 ---
 

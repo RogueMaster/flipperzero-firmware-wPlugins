@@ -51,3 +51,7 @@ desktop.ini
 .env
 *.pem
 *.key
+
+# Internal documentation (kept locally, not published on GitHub)
+docs/*
+!docs/screenshots/

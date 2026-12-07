@@ -15,8 +15,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Target STOP button**: shows `STOP` instead of `ATTACK` when attack is already running on selected AP.
 - **Circular navigation** for target actions (`ATTACK / BLACK / BACK`) and settings mode (`Off / Passive / Active`).
 - **Empty PCAP auto-cleanup**: files with only a header are removed automatically.
-- `docs/SCREENSHOTS.md` — screenshot checklist for the README.
-- `docs/DEPLOY.md` — GitHub / GitLab / Flipper Lab release guide.
 
 ### Changed
 - **Removed `Strict` and `REC` from UI**. FAP sends `STRICT OFF` automatically before each attack; ESP32 remains strict by default.
