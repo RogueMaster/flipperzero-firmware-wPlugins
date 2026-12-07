@@ -23,6 +23,9 @@ void set_current_credential_buffers(void* context) {
             FLIPLOCK_PASSWORD_EDIT_SCENE_FLAG,
             "Failed to open %s",
             furi_string_get_cstr(file_path));
+        free(credentials_buff);
+        furi_string_free(file_path);
+        furi_string_free(file_name);
         return;
     }
 
@@ -102,6 +105,9 @@ bool change_password_entry_data(void* context) {
             furi_string_get_cstr(oldFilePath),
             furi_string_get_cstr(newFilePath),
             rename_result);
+        furi_string_free(oldFilePath);
+        furi_string_free(newFilePath);
+        furi_string_free(passwordCredentials);
         return false;
     }
 
@@ -257,7 +263,12 @@ bool fliplock_password_edit_on_event(
                 free(app->old_password_buffer);
                 app->old_password_buffer = NULL;
             }
+            if(app->current_password_label) {
+                free(app->current_password_label);
+                app->current_password_label = NULL;
+            }
         }
+
         break;
     case SceneManagerEventTypeCustom:
         switch(event.event) {

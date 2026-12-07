@@ -17,6 +17,8 @@ void read_password_credentials_and_set_to_buffer(void* context) {
             FLIPLOCK_PASWORD_INJECTION_FLAG,
             "Failed to open %s",
             furi_string_get_cstr(file_path));
+        free(credentials_buff);
+        furi_string_free(file_path);
         return;
     }
 
@@ -94,6 +96,17 @@ bool fliplock_password_injection_on_event(
     bool consumed = false;
 
     switch(event.type) {
+    case SceneManagerEventTypeBack:
+        if(app->current_password_label) {
+            free(app->current_password_label);
+            app->current_password_label = NULL;
+        }
+        if(app->inject_buffer) {
+            free(app->inject_buffer);
+            app->inject_buffer = NULL;
+            app->inject_buffer_size = 0;
+        }
+        break;
     case SceneManagerEventTypeCustom:
         switch(event.event) {
         case FlipLockPasswordInjectionEventInjectBothRequest:

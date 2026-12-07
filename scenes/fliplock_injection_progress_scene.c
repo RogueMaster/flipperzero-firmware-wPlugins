@@ -101,6 +101,10 @@ void fliplock_injection_progress_on_exit(void* context) {
     app->inject_buffer = NULL;
 
     app->inject_buffer_size = 0;
+    if(app->current_password_label) {
+        free(app->current_password_label);
+        app->current_password_label = NULL;
+    }
 
     furi_hal_usb_set_config(app->usb_prev_mode, NULL);
     notification_message(app->notifier, &sequence_blink_stop);
