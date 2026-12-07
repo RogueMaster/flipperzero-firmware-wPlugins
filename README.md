@@ -50,9 +50,9 @@
 |---|---|---|
 | ![Blacklist](docs/screenshots/blacklist.png) | ![Log](docs/screenshots/log.png) | ![Confirm auto](docs/screenshots/confirm_auto.png) |
 
-| Wiring (optional) | Hashes (optional) |
-|---|---|
-| ![Wiring](docs/screenshots/wiring.jpg) | ![Hashes](docs/screenshots/hashes.png) |
+| Wiring (optional) |
+|---|
+| ![Wiring](docs/screenshots/wiring.jpg) |
 
 ---
 
