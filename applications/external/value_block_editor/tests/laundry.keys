@@ -1,0 +1,6 @@
+# Example key file in the MIFARE Classic Tool format (.keys)
+# Copy to /ext/nfc/assets/ on the Flipper and pick it in Read card > Keys.
+FFFFFFFFFFFF
+A0A1A2A3A4A5
+D3F7D3F7D3F7
+b0b1b2b3b4b5
