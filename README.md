@@ -52,7 +52,7 @@
 
 | Wiring (optional) |
 |---|
-| ![Wiring](docs/screenshots/wiring.jpg) |
+| ![Wiring](docs/screenshots/wiring.png) |
 
 ---
 
