@@ -1,26 +1,31 @@
 # Value Block Editor for Flipper Zero
 
-View and edit MIFARE Classic 1K **value blocks** and **numeric fields** on Flipper Zero, either on a real card or in a `.nfc` dump.
+Edit the balances and counters stored on MIFARE Classic 1K cards directly on your Flipper Zero, on the card itself or in a saved `.nfc` dump.
 
 ![Main menu](.catalog/screens/main.png) ![Card](.catalog/screens/card.png)
 ![Value](.catalog/screens/value.png) ![Field setup](.catalog/screens/field_setup.png)
 
-## Features
+## Why
 
-- **Value blocks.** Lists every block that has the standard value-block format (value, ~value, value, address bytes). You can increment and decrement it with a configurable step (1 / 10 / 100 / 1000 / custom), set an exact value, reset it to 0 or undo. Values stay in 0..2147483647, and the address byte is kept.
-- **Card mode.**
-  - Reads the card using keys from a file you pick. That can be a MIFARE Classic Tool `.keys` file, any text dictionary (one 12-hex key per line, `#` comments), or a `.nfc` dump of the card.
-  - Sectors without a known key are shown as locked and cannot be edited.
-  - Changes are queued and shown on a review screen before anything is written.
-- **Safe writes.**
-  - The card must have the same UID as the one that was read. This is checked again before every block.
-  - INC/DEC is used when the access bits allow it, otherwise a plain block write.
-  - Every block is read back and compared.
-  - An interrupted write can be resumed, and it never applies an INC/DEC twice.
-- **Dump mode.** Opens an official Flipper `.nfc` dump and saves the result as `<name>_vbe.nfc`, without touching the original. Write it to a card later with the stock NFC app.
-- **Advanced mode.** Any field defined by sector, block, offset, length (1, 2, 3, 4 or 8 bytes), byte order (LE/BE) and sign (signed/unsigned), shown as a decimal number. Field definitions can be saved as named layouts.
-- **Never writes sector trailers** (keys and access bits) and never writes block 0. Editing sector 0 asks for confirmation first.
-- Optional sounds (Settings → Sound). They follow the system volume and silent mode.
+Some MIFARE Classic cards keep a balance, credit or counter in *value blocks*: a 16-byte format that stores the number three times, plus a small address byte. I had a few of these cards, and changing a value meant one of two things:
+- opening the card in MIFARE Classic Tool on Android, converting the whole block to a number and back by hand, and writing it;
+- keeping backups of the card and restoring them.
+
+Both were slow and easy to get wrong. This app does the same job on the Flipper. You see the values as plain numbers, change them, check what will be written, and the app writes and verifies it for you.
+
+## What it does
+
+- **Reads the card with your own keys.** Use a MIFARE Classic Tool `.keys` file, any text key list, or a `.nfc` dump of the card. There is no brute force: sectors without a known key are shown as locked and left alone.
+- **Lists the value blocks as numbers.** You can raise or lower each one with a step you choose (1, 10, 100, 1000 or custom), set an exact value, reset it to 0, or undo.
+- **Lets you review before writing.** Changes are queued, and a review screen shows each one (`2000 > 2100`) and how it will be written. The card's own increment/decrement commands are used when its access rules allow them, otherwise a normal block write.
+- **Writes carefully.**
+  - It only writes to the same card, checking the UID before every block.
+  - It reads every block back to confirm.
+  - If the card is pulled away mid-write, you can tap it again to finish, and nothing is applied twice.
+- **Works on dumps too.** Open a `.nfc` file, edit it and save a copy (`<name>_vbe.nfc`). The original is left untouched, and you can write the copy later with the stock NFC app.
+- **Advanced mode** for cards that store numbers their own way: pick any sector, block, offset and size (1, 2, 3, 4 or 8 bytes), byte order and sign. Save the definition as a named layout to reuse it.
+- **Stays away from what can brick a card.** It never writes sector trailers (keys and access bits) or block 0, and it asks before editing sector 0.
+- Optional sounds, which follow the Flipper's volume and silent mode.
 
 ## Install
 
