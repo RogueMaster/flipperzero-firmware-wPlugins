@@ -49,6 +49,18 @@ connection result and Read, Saved, Capture and Hardware.
 
 - [Proxmark3 firmware](https://github.com/RfidResearchGroup/proxmark3)
 - [PM5 and Flipper usage](https://github.com/RfidResearchGroup/proxmark3/blob/master/doc/md/PM5_Start_Here/PM5-FLIPPER-USAGE.md)
+- [Screenshots](https://github.com/RfidResearchGroup/Proxmark5_FlipperZero_FAP/tree/master/screenshots)
+
+## Credits
+
+- **DXL**: original app, CEP handshake and PM5 CEP firmware
+- **Tom Harkness**: CEP transport fixes, HF 14a Reader, Hardware Status,
+  release and catalog
+- **Adrian Stepien**: readers, saved reads, waveform capture, Antenna Check,
+  PM5 Report, BWM Power Settings, DMA CEP transfers
+- **Msprg**: frame cache and Hitag2 page fixes
+- **Iceman** and **Philippe Teuwen**: Proxmark3 firmware, review and
+  maintenance
 
 ## License
 
