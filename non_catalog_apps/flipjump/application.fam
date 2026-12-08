@@ -1,0 +1,14 @@
+App(
+    appid="flipjump",
+    name="FlipJump",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="flipjump_app",
+    stack_size=4 * 1024,
+    fap_category="Games",
+    fap_version="1.0",
+    fap_icon="flipjump.png",
+    fap_description="Doodle Jump adaptation for Flipper Zero",
+    fap_author="kolo",
+    fap_weburl="https://github.com/koloideal/FlipJump",
+    sources=["core/*.c", "fap/*.c"],
+)

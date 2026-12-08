@@ -17,6 +17,7 @@ dvd_bounce
 etch
 fighterjet
 flappy_bird
+flipjump
 flipper_hero
 flipper_pong
 furious_birds
