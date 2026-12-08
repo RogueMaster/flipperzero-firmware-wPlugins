@@ -88,6 +88,8 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [NFC Seader v4.2 (By bettse)](https://github.com/bettse/seader)
 - Sub-GHz: [Fix Signal Settings plugin failing to load (Settings plugin is missing or outdated) by exporting `subghz_save_to_file` in the SubGHz app API (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/16bbdfba4ec0580c41c8533fb029e9e1f3b26548)
 - Updated: [Sub Duplicate Finder v1.3.2 (By Endika)](https://github.com/Endika/flipper-sub-dup)
+- Updated: [Sub Duplicate Finder v1.3.2 (By Endika)](https://github.com/Endika/flipper-sub-dup)
+- Added: [IL Check v1.0 (By mishamyte)](https://github.com/xMasterX/all-the-plugins/tree/dev/base_pack/il_check)
 
 <a name="release"></a>
 
@@ -749,6 +751,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [ID Card v3.0 (By evillero)](https://github.com/evillero/ID_card_v2) | `Tools` |
 | [IDentity v0.22 (By Dani)](https://github.com/daniqed/flipper-identity) - Electronic identity document reader | `NFC` |
 | [IFTTT Button (By Ferrazzi)](https://github.com/Ferrazzi/FlipperZero_IFTTT_Virtual_Button) `Req: ESP8266 w/ IFTTT FW Flashed` | `GPIO/ESP8266` |
+| [IL Check v1.0 (By mishamyte)](https://github.com/xMasterX/all-the-plugins/tree/dev/base_pack/il_check) | `NFC` |
 | [Image Scroller v0.1 (By fgreil)](https://github.com/fgreil/mitzi-scroller) | `Media` |
 | [Image Viewer v0.2 (By polioan)](https://github.com/polioan/flipper-zero-image-viewer) | `Media` |
 | [INA Meter v0.8 (By cepetr)](https://github.com/cepetr/flipper-tina) | `GPIO` |
