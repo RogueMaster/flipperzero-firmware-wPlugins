@@ -32,3 +32,24 @@ This should work with other ESP32s, with only needing to change the UART RX and 
 | RX (D7)                   | TX (Pin 13) |
 | 5V                        | 5V (Pin  1) |
 | GND                       | GND (Pin 8) |
+
+### Communication
+
+#### Commands
+
+Commands to the ESP32 are single letters.
+
+| Command | Letter | Description                    |
+| ------- | ------ | ------------------------------ |
+| Start   | B or b | Starts the bluetooth scanning  |
+| Stop    | S or s | Stops the bluetooth scanning   |
+| Toggle  | T or t | Toggles the bluetooth scanning |
+
+#### Messages
+
+Messages are single line strings detailing events from the ESP32.
+
+| Message    | Description                                                                    |
+| ---------- | ------------------------------------------------------------------------------ |
+| Status     | A letter 'h' followed by a 0 or 1 for whether or not the bluetooth is scanning |
+| Tile Found | MAC address followed by the RSSI with a comma in between                       |
