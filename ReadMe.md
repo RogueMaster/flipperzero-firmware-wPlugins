@@ -88,8 +88,9 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [NFC Seader v4.2 (By bettse)](https://github.com/bettse/seader)
 - Sub-GHz: [Fix Signal Settings plugin failing to load (Settings plugin is missing or outdated) by exporting `subghz_save_to_file` in the SubGHz app API (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/16bbdfba4ec0580c41c8533fb029e9e1f3b26548)
 - Updated: [Sub Duplicate Finder v1.3.2 (By Endika)](https://github.com/Endika/flipper-sub-dup)
-- Updated: [Sub Duplicate Finder v1.3.2 (By Endika)](https://github.com/Endika/flipper-sub-dup)
 - Added: [IL Check v1.0 (By mishamyte)](https://github.com/xMasterX/all-the-plugins/tree/dev/base_pack/il_check)
+- Added: [NFC APDU Spy v1.0.2 (By Menrix)](https://github.com/Menrix/NFC_Apdu_Spy)
+- Added: [Gotchiflip v0.2 (By kyotoplaya)](https://github.com/kyotoplaya/gotchiflip) `Req: ESP32-WROOM-32`
 
 <a name="release"></a>
 
@@ -704,6 +705,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [GlitchTrigger v1.3 (By at0m-b0mb)](https://github.com/at0m-b0mb/GlitchTrigger-FlipperZero) - GPIO fault-injection pulse generator | `GPIO` |
 | [GnomishTool v1.0 (By Andreeved88)](https://github.com/Andreeved88/GnomishTool) - Ruler and electronics multitool | `Tools` |
 | [Goodweather AC v1.0 (By xMasterX)](https://github.com/xMasterX/all-the-plugins) | `Infrared` |
+| [Gotchiflip v0.2 (By kyotoplaya)](https://github.com/kyotoplaya/gotchiflip) `Req: ESP32-WROOM-32` | `GPIO/ESP32` |
 | [Govee Control v0.1 (By devdotbo)](https://github.com/devdotbo/GlowFin) | `Bluetooth` |
 | [GPIO 7-Segment Output v1.3 (By jamisonderek)](https://github.com/jamisonderek/flipper-zero-tutorials/tree/main/gpio) | `GPIO` |
 | [GPIO Badge v1.0 (By jamisonderek)](https://github.com/jamisonderek/flipper-zero-tutorials/tree/main/gpio/gpio_badge) | `GPIO` |
@@ -893,6 +895,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Network Subnet v0.1 (By aaumkar)](https://github.com/aaumkar/network_subnet) | `Tools` |
 | [Networking NFC + QR v2.0 (By DonJulve)](https://github.com/DonJulve/Networking_NFC_QR_Flipper_Zero) | `NFC` |
 | [NFC APDU Runner v0.3.5 (By SpenserCai)](https://github.com/SpenserCai/nfc_apdu_runner) | `NFC` |
+| [NFC APDU Spy v1.0.2 (By Menrix)](https://github.com/Menrix/NFC_Apdu_Spy) | `NFC` |
 | [NFC Canary v0.2 (By antitree)](https://github.com/antitree/nfc_canary) - NFC reader detection alerts | `NFC` |
 | [NFC Comparator v2.6 (By acegoal07)](https://github.com/acegoal07/FlipperZero_NFC_Comparator) | `NFC` |
 | [NFC Compare v1.0 (By lewisQ17)](https://github.com/lewisQ17/Momentum-Firmware) | `NFC` |
