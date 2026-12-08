@@ -52,7 +52,6 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [Spectrum Analyzer v1.6: corrected sweep mapping, bandwidth profiles, peak interpolation and responsive controls (By jolcese, xMasterX, theY4Kman, ALEEF02 & LittleHelper00)](https://github.com/xMasterX/all-the-plugins)
 - Added: [Volt Probe v1.0 (By Leeak82)](https://github.com/Leeak82/Volt-Probe)
 - Updated: [Gurpil v0.1.11 (By Endika)](https://github.com/Endika/flipper-gurpil)
-- Updated: [GTA VI Companion v2.4 (By RogueMaster)](https://github.com/RogueMaster/GTA_VI_Companion)
 - Added: [Codex Quotas v1.3: Work and Codex quota percentages and reset timers over USB (By MrOlim7)](https://github.com/MrOlim7/codex-quotas-flipper)
 - Added: [GhostWatch v3.0 (By anubisdarkwatch)](https://github.com/anubisdarkwatch/GhostWatch)
 - Added: [GPU nvtop v0.2 (By Juan Quirino)](https://github.com/1quirino/flipper-nvtop)
@@ -93,6 +92,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - Added: [Gotchiflip v0.2 (By kyotoplaya)](https://github.com/kyotoplaya/gotchiflip) `Req: ESP32-WROOM-32`
 - Added: [Aura v0.9 (By haito)](https://github.com/alainszerdahelyi/haito-aura) `Req: ESP32/NRF24`
 - Added: [WiFi Hunter v0.1 (By mhs30)](https://github.com/mhs30/flipperzero-wifi-hunter) `Req: ESP32`
+- Updated: [GTA VI Companion v2.5 (By RogueMaster)](https://github.com/RogueMaster/GTA_VI_Companion)
 
 <a name="release"></a>
 
@@ -724,7 +724,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [GPU nvtop v0.2 (By Juan Quirino)](https://github.com/1quirino/flipper-nvtop) `Req: Linux host with NVIDIA GPU over USB` | `Tools` |
 | [Gree AC v1.0 (By xMasterX)](https://github.com/xMasterX/flipper_ac) | `Infrared` |
 | [GS1 Parser v0.3 (By kdiller713)](https://github.com/kdiller713/public-FlipperApps/tree/main/gs1_rfid_parser) `Req: U107 or YRM100` | `GPIO` |
-| [GTA VI Companion v2.4 (By RogueMaster)](https://github.com/RogueMaster/GTA_VI_Companion) | `NFC` |
+| [GTA VI Companion v2.5 (By RogueMaster)](https://github.com/RogueMaster/GTA_VI_Companion) | `NFC` |
 | [Guido Music Score Reader v0.1 (By fgreil)](https://github.com/fgreil/mitzi-guido) | `Media` |
 | [Guitar Chords v1.0 (By KingBoa / NoodleNugget-com)](https://github.com/NoodleNugget-com/flipper-guitar-chords) | `Media` |
 | [H1030L Writer v1.3 (By Zacvr)](https://github.com/Zacvr/h10301_writer) | `RFID` |

@@ -2631,3 +2631,50 @@ Previous descriptions retained for reference:
 - flamingos_inland.tsv / 5300: Oceanarium - Railing | Catalan Key, Oceanarium. | First figure beside the green cart on the north side of the pond.; Route: #48.
 - flamingos_inland.tsv / 5301: Oceanarium - Rear of Box | Catalan Key, Oceanarium. | Second figure beside the same green cart.; Route: #49.
 - flamingos_north.tsv / 5166: Moreau - River Rock | Moreau, northeast of 247 West Kalaga. | Rock in the junk area north of the river.; Route: #111.
+
+## December 5 — Collection map reconciliation
+
+- GTA6GPS's December 4–5 changelog lists 414 additions across nine categories: 199 cards, 57 flamingos, 55 style unlocks, 40 meteorites, 31 underwater discoveries, 24 yellow loot boxes, five Randy locations, two Kenton markers and one missing tourist. The category totals are not unique game checklist IDs. https://gta6gps.com/map/whats-new
+- 64 new per-record map URLs and 14 additional direction notes were applied across 64 existing progress IDs; 46 checked marker/record matches already had the same numeric pin. No new IDs were allocated.
+- Underwater: 26 discovery map references and five related Kenton wreck references were added. Unresolved wreck aliases and conflicting locations remain separate research candidates; do not assign them by elimination.
+- No Flusher: all 15 map URLs were retrieved, but only Banana Hole, High Tide Hotel and Hotel Sapphire could be matched to existing street-name IDs with sufficient confidence; all three were already present. Twelve aliases remain unresolved.
+- Flamingos: 123 existing records remain, including overlapping search leads. The complete route describes 125 targets while the GPS directory has 126 pins. Three coordinate/landmark matches were added; do not infer two missing identities simply from row count.
+- Cards: the retrieved category page exposed 326 locations although the newer map shell lists 525. Two new links were added from exact identity matches. The full 199 new-marker batch was not available as an enumerated export.
+- Meteorite, random loot box, AHOL, wildlife, standout vehicle, Randy and missing-tourist reconciliation remains incomplete; no speculative new entries were introduced.
+- Magazine tattoo records are checked individually (22 entries); the game’s 17 physical magazine credits are a separate metric. Shared-design IDs and save format are unchanged.
+- Container network access could not retrieve the raw map database, so URLs were resolved individually through public category pages. Static validation only; no firmware or device test was performed.
+
+
+## December 6 — Catalog wording and location checks
+
+- The map update dated December 6 lists 306 new markers: 117 vehicles, 82 AHOL, 55 random events, 27 weapons, 13 safes and 12 Easter eggs. The street-art directory retrieved during this check still exposed only 28 of 110 map markers. https://gta6gps.com/map/whats-new
+- Checked the 125-flamingo route and the current meteorite and legendary-animal directories against existing entries. Previously stored pins were not counted again. Unresolved aliases retain their existing progress IDs.
+- Standardized uncertainty labels and removed selected publisher names from player-facing TSV text. Unconfirmed locations remain explicitly distinguished from confirmed identities.
+
+- Nine individual vehicle pins matched existing named variants. Yago’s Elegy and the Blazin’ Phoenix were withheld because map regions conflict with the current mission descriptions. No additional progress IDs were allocated.
+
+
+## December 6 — Editorial maintenance
+
+- Corrected incomplete sentences, inconsistent labels, source attribution in gameplay directions, duplicate instructions and selected confidence statements.
+- Preserved record keys, progress IDs, input sequences, existing links and application code. Uncertain details remain explicitly labeled; this was an editorial review rather than gameplay testing.
+
+### Archived technical notes
+
+- `assets/collections/flamingos.tsv` (row 20, field 4): Shared individual map marker with Flamingos - Capri Dock Pins.
+- `assets/collections/flamingos.tsv` (row 20, field 4): GPS 918147 is the waterside half of ID 2537; the other marker 918146 is ID 3915. The map labels this dock northern Belpoint.
+- `assets/collections/flamingos.tsv` (row 27, field 4): Shared individual map marker with Flamingo - Watson Bay Table.
+- `assets/collections/flamingos_north.tsv` (row 9, field 4): Shared individual map marker with Flamingo - Gellhorn House.
+- `assets/collections/location_leads.tsv` (row 3, field 4): Shared individual map marker with Watson Bay - Table Inside Building.
+- `assets/collections/location_leads.tsv` (row 5, field 4): Shared individual map marker with Port Gellhorn Highway House.
+- `assets/collections/location_leads.tsv` (row 6, field 4): Shared individual map marker with Capri Under Dock.
+- `assets/collections/stickup_leads.tsv` (row 96, field 4): Save-file research: possible robbery key 0xcbcf59dd; source classifies Dutch Courage as convenience and explicitly flags it inferred, contrary to the liquor-store directory. Verify before relying on this match.
+
+## December 6 — Collection notes
+
+- The map update lists 306 additional markers: 117 vehicles, 82 AHOL pieces, 55 random events, 27 weapon variants, 13 safes and 12 Easter eggs. Individual identities require reconciliation; marker totals are not checklist totals.
+- The optional Ferris wheel victim is Unconfirmed; it does not receive a separate progress ID.
+- AHOL Fridge 207 and Buckets 437 remain unresolved because the source location or object label differs.
+- Kenton has seven sets; the eighth map marker is not a verified additional set.
+
+Sources: https://gta6gps.com/map/whats-new, https://gta6gps.com/map/game/street-art, https://gta6gps.com/map/game/missing-tourists, https://gta6gps.com/map/game/no-flusher-tags, https://www.powerpyx.com/gta-6-all-kenton-sets-locations-search-the-dive-sites

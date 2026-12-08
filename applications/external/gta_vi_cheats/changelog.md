@@ -1,14 +1,59 @@
 # GTA VI Companion changelog
 
+## v2.5 — Collection Maps & Locations
+- Added individual caddy and alternate vehicle maps; expanded raceway, container and mission reward directions, Highwayman Sanchez retention, and vehicle protection and price details. Streamlined gameplay instructions and map labels.
+- Added individual vehicle maps and container, garage and runway directions; clarified Cellerica Shamal access, Yago’s reward, separate shared-area markers, vehicle protection and price details.
+- Separated named Standout progress from other vehicle pickups without changing saved IDs; added named vehicle maps, protection and price details, clarified shared map locations, alternate vehicle identities and recovery conditions.
+- Completed the 25 named Standout sets with Bret’s Rebel, Flipside Enduro and Ambergris Torlan; distinguished alternate pickup leads from named discovery credit, added individual vehicle maps, and clarified police, reward, edition and registration restrictions.
+- Expanded Randy’s vehicle pickup alternatives and active-board guidance, tracker registration stages, one-off reward retention, stunt reward locations, restoration timing and garage access; clarified the 1010 mural deadline and vehicle ownership.
+- Clarified unique race unlocks, race medal targets and Swamp Run finishing positions, drone par and finish credit, shooting range tactics and shop rewards, optional stunt goals, and distinct sports activity credit. Added race, drone, range, stunt and sports guides.
+- Added fish log slots, Cal’s five fishing dares and vehicle reward, captive wildlife study routes, hunting variant search tips, and Bret’s deck reward and delivery guidance. Distinguished fish study from catch credit and the eight required unique hunts from additional rare encounters.
+- Expanded individual store landmarks, bank safe clues, Guardia and Palmer valuables, and Crosstown lab entrances; distinguished store discovery from completed robbery credit.
+- Clarified all 22 bank jobs and the overlapping vault-hit counter, operation key valuables and safe types, repeat robbery credit, Stick Up eligibility, shop completion, North Balsero’s keypad clue and Tyrone’s finale unlock. Added robbery and lab progression guides.
+- Completed card progress-slot numbering for all 18 sets, expanded alternate publication pickups, and clarified randomized loot, duplicate credits, safe clues, style discovery, unique weapon retention and Standout Vehicle registration.
+- Added complete 100% completion and trophy guides; distinguished base vehicles, standard-issue weapons, WAiNK locations, optional tasks, activity medals and individual cheat unlocks from collection checkmarks. Clarified challenge milestones, fencing targets, animal study, and Bret’s unique-hunt trophy.
+- Expanded optional questline guides and trophy requirements; clarified Merle’s poster mission, Kirk’s hunts, Alvan’s alternate finales and character-switch fix, Kyle’s stamina reward and lab follow-up, Freddie’s bunker access, Yago’s race, and Billy and Andy’s rewards.
+- Added Chapter 1–2 progression, missables, finances, Wyman and Moses, and relationship/profile guides; clarified Shirley and Cal’s deadlines, Donnie’s keepsakes, Linda’s pendant, temporary Port Gellhorn restrictions and free registration.
+- Added Chapter 5 progression, Operation Savage Glory, Protective Custody choices, finale preparation, missables and post-story guides; clarified ending conditions, Abe’s fee, Fitzroy’s survival, relationship locking, and late-game rewards.
+- Added Chapter 4 progression, missables, VCIA Takedown and Pilot Pete/vault guides; clarified Felipe’s conditional gift, Shayna’s timed call, Eddie’s invitation, unique weapon pickups and Yasmani’s vault unlock.
+- Added Chapter 3 mission progression, missables and Cartel Heist guides; clarified Nicole’s survival, preparation objectives, Halifax’s choices, tool unlocks, mission rewards and apartment access deadlines.
+- Clarified BURG facility locations, safe code and meteorite pickups; clarified Kenton dive-site unlocks, temporary availability and completion requirements.
+- Clarified numbered flamingo routes, Meerwunder beach pickups, Little Hardin maps, Palmer warehouse safe clues and White Sands pawn shop directions.
+- Clarified fishing lure requirements, marina and motel safe clues, card aliases and pickup directions, magazine access and optional mission triggers.
+- Clarified Little Hardin flamingo routes, shared pickup locations, Mount Kalaga and submarine meteorite directions, Gold Rush Tempesta acquisition sites, and the Deadringer and Money Bag 1922 weapon names.
+- Clarified safe combinations and clue locations, cheat unlock conditions, the Legendary Hunter roster, White Fox search area and Wyman farmhouse directions.
+- Added individual underwater discovery, Kenton wreck, style magazine, luxury watch, collectible card and cocaine flamingo map references.
+- Refined BURG facility entrances, wreck fragment locations, rooftop access and selected style pickup directions.
+- Distinguished the 22 tracked magazine tattoo entries from the 17 in-game magazine credits; retained all progress IDs and existing NFC references.
+- Added individual map images for No Flusher tags and selected card variants, numbered artwork map references, additional underwater and flamingo pins, and refined fishing locations and lure directions.
+- Expanded individual Standout Vehicle maps and refined legendary animal hunts and secret encounters.
+- Refined gameplay directions, alternate pickup descriptions, uncertainty labels and NFC map instructions.
+- Added individual AHOL artwork and missing-tourist mine maps, expanded the optional Ferris wheel encounter, and clarified No Flusher and Kenton treasure completion requirements.
+- Added 28 individual AHOL artwork map references, refined artwork pickup directions, and clarified safe access clues and variable combinations.
+- Expanded individual vehicle map references and refined variant identification, alternate acquisition locations, delivery prerequisites, magazine directions and wildlife search areas.
+- Added individual motorcycle, muscle car and off-road vehicle map references; clarified reward retention, alternate vehicle search areas, security requirements and container access clues.
+- Refined sports car, SUV and aircraft acquisition instructions, unique weapon pickups, flamingo search areas and meteorite routes; clarified alternate locations and shared map references.
+- Refined collectible card pickup directions, safe access, alternate locations, color identification and random loot container instructions.
+- Refined wildlife encounter and study instructions, random loot container access, and alternate collectible search directions.
+- Refined optional mission prerequisites, secret encounters, Kitty Litter lab entrances, hunting deck instructions, robbery location distinctions, WAiNK scans and magazine pickup directions.
+- Corrected stunt jump speed and landing requirements; clarified bridge crossing identification, basketball court routes, knife flight and BASE jump approaches, and publication pickup directions.
+- Clarified challenge and cheat unlock requirements, drone trial completion, race payout differences, remaining BASE jump approaches, meditation sites and Wyman restoration instructions.
+- Added the Easter Eggs NFC map fallback, refined random loot map selection and corrected the Washington Beach Dispatch assignment.
+- Expanded regional Dispatch coverage for alternate card pickups, Port Gellhorn sandbars and Keys underwater discoveries.
+- Clarified shared venue and landmark NFC labels for vehicle, weapon and card pickups.
+- Clarified NFC reward collection, shared venue and landmark labels for vehicles, weapons, watches and meteorite pickups.
+- Completed and clarified NFC location labels for Mount Kalaga, Balsero, Big Pine, Grassrivers and the collectible card set guide.
+- Clarified NFC location labels for Sound4Sound Studio and Mill Station Radar Base.
+
 ## v2.4 — Exploits, Secrets and Garages
 - Added personal garage first-person, three-bag multiplier and capped-bag trunk methods; updated exploit compatibility for Title Update 930.087.001, marked-bill fencing requirements and patched Zombix exploit.
-- Expanded The Final Flush and Frampton bunker, Belville simulation garage, secret playlists and planet-room mystery; reconciled related meteorite and card pickups.
+- Expanded The Final Flush and Frampton bunker, Belville simulation garage, secret playlists and planet-room mystery; clarified related meteorite and card pickups.
 - Added four unlockable garages, regular and discounted purchase prices, and two vehicle garage codes.
 - Refined Kingpin Bowling, La Cascara Motel, Los Santos Panic cards, magazine styles and Kitty Litter lab directions; retained wildlife collection architecture and existing progress IDs.
 - Matched existing cocaine flamingo locations to the complete illustrated route; added individual map references for three No Flusher tags, Raul’s pistol and additional flamingo search areas. Refined stash house and Casa Guardia loot routes and Randy’s vehicle search landmarks.
 - Completed individual No Flusher tag map references, refined the Richard Barebone Park, Oceanarium and Meerwunder flamingo routes, and added EJ, Pete and Kirk weapon acquisition maps.
 - Added card progress-menu numbers, alternate pickup locations and access directions for sports, wrestling, dancer and comic sets; streamlined flamingo pickup directions and added illustrated set guides.
-- Reconciled progress-menu numbers and access clues for Vice City Flamingos, Club De Fútbol, Nine1Nine, Legends of Ratface and Right Wing cards; refined meteorite dive routes and individual submarine map access.
+- Corrected progress-menu numbers and access clues for Vice City Flamingos, Club De Fútbol, Nine1Nine, Legends of Ratface and Right Wing cards; refined meteorite dive routes and individual submarine map access.
 - Refined Liberty City card access routes, added individual card guides, clarified underwater fragment searches and expanded flamingo route directions.
 - Added Headliners, McClane Garage, Dumpster Lawyer, Millport container and nighttime airstrip acquisition details; expanded mission recovery clues and individual NFC references.
 - Added Diablo Roofing and its AHOL vehicle reward, expanded garage coordinates and access details, added five northern flamingo pickups and map references, refined aquarium and wreck pickup directions, and corrected the Endings menu count to 14.
@@ -84,12 +129,12 @@
 - Partitioned item NFC links into fixed 256-ID TSV ranges; each lookup scans one file with category fallback retained. Added 35 individually mapped random-card pickup locations, without increasing the 480 named card identities. Retained all existing item IDs, NFC records and save migration support.
 - Added 74 individual card NFC records and enriched 13 existing records with GTADB map links for Backyard Wrestling, Liberty City Penetrators, Vice City Club De Fútbol and Liberty City Wrath; retained existing IDs, prior links and alternate pickup reports.
 - Expanded individual NFC references for Liberty City Swingers, Los Santos Corkers, Los Santos Panic, Vice City Narcos and America's Next Top Hooker; added 103 card link records (including targeted guide references for Taylor Blanc and Badge Teal), enriched 16 existing records, and documented alternate pickup clues without changing progress IDs.
-- Completed individual references for all 480 cataloged card identities with 160 additional NFC records, including 157 individual map references and 3 targeted guide-only references. Reconciled the remaining six card sets, retained all prior links and IDs, and documented conflicting pickup locations without merging unresolved card identities.
+- Completed individual references for all 480 cataloged card identities with 160 additional NFC records, including 157 individual map references and 3 targeted guide-only references. Completed references for the remaining six card sets, retained all prior links and IDs, and documented conflicting pickup locations without merging unresolved card identities.
 - Allocated checklist and guide indexes at their exact sizes, packed checklist IDs and offsets into four bytes per row, and released temporary detail text after rendering. Added allocation guards for catalog buffers and complete progress records.
 - Added 11 optional missions from Freddie, Dodos Rising, and Papa Audacity, bringing the checklist to 43. Added 44 individual references for missions, arcade titles, early Bret decks, weapon pickups, and the Crowex Octane 'Bobby Ambrose'. Corrected Billy's late mission chapters and arcade notes, and documented supplemental vehicle sightings.
 
 ## v1.9.10 — GPS and Collection Expansion
-- Reconciled all 100 basketball hoop references to the current guide numbering and completed all 100 individual map previews (89 added). Expanded the stick-up search checklist to 107 reported stores, including six individual store pins; added 19 reported Kitty Litter lab locations, individual Mamba and Kit Car wreck guides, five unidentified style/watch search leads and a probable shared Vice Beach drone venue pin. Retained all existing progress IDs and distinguished reported store leads from the 91 eligible stick-ups.
+- Matched all 100 basketball hoop references to the numbered map and completed all 100 individual map previews (89 added). Expanded the stick-up search checklist to 107 reported stores, including six individual store pins; added 19 reported Kitty Litter lab locations, individual Mamba and Kit Car wreck guides, five unidentified style/watch search leads and a probable shared Vice Beach drone venue pin. Retained all existing progress IDs and distinguished reported store leads from the 91 eligible stick-ups.
 - Added 97 NFC item-to-location mappings across 34 distinct GTA6GPS pins: 16 meditation completions at nine sites, 39 drone trials at 13 venues and all 42 shooting gold challenges at 12 courses. Added course fee and weapon-class details, selected drone rewards, Bret hunting clues and the five-lab Burg Industries search route. Retained all existing progress IDs and guide references.
 - Added 101 direct GTA6GPS stunt-jump pins and 8 named collectible-card pins. Retained shared guide links, progress IDs and existing collection counts. Added chapter availability and dive-batch guidance for six underwater wrecks and five Kenton sets.
 - Added individual GTA6GPS NFC pins for all 40 Knife Flights and 56 Under the Bridge crossings. Expanded aircraft acquisition and stunt completion instructions, plus La Noche and Lujuriosa chest search clues. Preserved all progress IDs and earlier source references.
@@ -227,9 +272,9 @@
 ## v1.9.4 - Expanded Locations and Collectibles
 - Added 26 separately checkable, guide-reported Meteorite Chunk locations; marked the total and completion status as not established.
 - Added a five-stage Missing Persons walkthrough, distinguishing the warehouse and mine finale from the three reported missing tourists.
-- Added 22 basketball hoop guide-number locations with ball pickup instructions, bringing the documented location records from 51 to 73; marked legacy crosswalk conflicts for continued review.
+- Added 22 basketball hoop guide-number locations with ball pickup instructions, bringing the documented location records from 51 to 73; marked conflicting hoop locations as Unconfirmed.
 - Expanded the collection progress bitmap from 2,048 to 4,096 IDs. Added redundant `progress2.a` / `progress2.b` saves and read-only migration from `progress.a` / `progress.b` to retain existing checkmarks.
-- Updated the README with new checklists, diving/quest references, safe migration instructions, and unresolved WAiNK/flamingo research. Kept home menu, existing IDs, and separate Secret Missions saves unchanged.
+- Updated the README with new checklists, diving/quest references, safe migration instructions, and remaining WAiNK and flamingo location gaps. Kept home menu, existing IDs, and separate Secret Missions saves unchanged.
 - Added 55 individually checkable Standout Vehicle entries with reported locations, including rare cars, motorcycles, an aircraft, and mission rewards.
 - Added vehicle acquisition notes for shared spawns, story prerequisites, garage access, and Key Cloner requirements.
 - Added two reported garage combinations: Red Apple Orchard (`360782`) for the Applesauce Bobcat, and Southside Storage (`1010`) for the mural-reward Cheetah.

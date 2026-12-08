@@ -1,14 +1,14 @@
-Player	$250,000	Up Right Down Left Up Left Down Right	Up Right Down Left Up Left Down Right	Adds $250,000 in cash.	Finish the main story. If locked, earn $250,000 from fenced goods.		
+Player	$250,000	Up Right Down Left Up Left Down Right	Up Right Down Left Up Left Down Right	Adds $250,000 in cash.	Finish the main story. Check Progress > Cheats if locked; an additional $250,000 fenced-goods requirement is Unconfirmed.		
 Player	Drunk	Up Left Right Up Up Left Right Up Left Right	Up Left Right Up Up Left Right Up Left Right	Makes you and your partner drunk.	Spend $2,500 on alcohol.		
-Player	Raise Heat Level	Left Down Right Down Up Down Up	Left Down Right Down Up Down Up	Raises Heat across the map.	Escape a 3-star Wanted level 25 times.		
+Player	Raise Heat Level	Left Down Right Down Up Down Up	Left Down Right Down Up Down Up	Raises Heat across the map.	Escape a 3-star Wanted level 25 times; check Progress > Cheats (Unconfirmed threshold).		
 Player	Raise Wanted Level	Left Down Right Down Up Right Up	Left Down Right Down Up Right Up	Raises your Wanted level.	Escape a 3-star Wanted level 50 times.		
-Player	Unlimited Focus	Down Up Up Down Up Down Up Down Up Right	Down Up Up Down Up Down Up Down Up Right	Keeps Focus from running out.	Finish the main story. See Glitches > Max Focus glitch for stat training without cheats.		
+Player	Unlimited Focus	Down Up Up Down Up Down Up Down Up Right	Down Up Up Down Up Down Up Down Up Right	Keeps Focus from running out.	Finish the story; check Progress > Cheats for any additional requirement (Unconfirmed).		
 Player	No Fall Damage	Down Up Up Up Up Up Up Up Down	Down Up Up Up Up Up Up Up Down	Immune to fall damage.	Survive a 40-foot freefall 20 times.		
 Player	Parachute	Right Up Left Up Right Up Left Up Right	Right Up Left Up Right Up Left Up Right	Adds parachute to loadout.	Complete 50 skydives or base jumps from 300 feet or higher.		
 Player	Body Armor	Down Up Left Up Up Up Up Up Down Down	Down Up Left Up Up Up Up Up Down Down	Adds armor to your loadout.	Finish 100 workouts.		
-Player	Repair Vehicle	Right Down Down Right Down Right Right Down	Right Down Down Right Down Right Right Down	Fully repairs current vehicle.	Win 10 races at Gellhorn Raceway, Thrillbilly Mud Club and Boone Speedway.		
-Player	Unlimited Nitrous	Right Down Down Right Down Right Right Left	Right Down Down Right Down Right Right Left	Nitrous and fuel never run out.	Complete 50 stunt jumps.		
-Combat	Max Ammo	Down Up Right Down Left Left Up Up Down Left	Down Up Right Down Left Left Up Up Down Left	Restocks ammo for all weapons.	Earn 25 bronze-or-better medals at shooting ranges.		
+Player	Repair Vehicle	Right Down Down Right Down Right Right Down	Right Down Down Right Down Right Right Down	Fully repairs current vehicle.	Win 10 races across Gellhorn Raceway, Thrillbilly Mud Club and Boone Speedway; medal trials and other venues do not substitute. Check the separate cheat counter.		
+Player	Unlimited Nitrous	Right Down Down Right Down Right Right Left	Right Down Down Right Down Right Right Left	Nitrous and fuel never run out.	Complete 50 distinct stunt jumps; bridge passes, knife flights and BASE jumps do not substitute.		
+Combat	Max Ammo	Down Up Right Down Left Left Up Up Down Left	Down Up Right Down Left Left Up Up Down Left	Restocks ammo for all weapons.	Earn 20 or 25 bronze-or-better range medals (Conflicting). Aim for 25 and check Progress > Cheats.		
 Combat	Infinite Ammo	Down Up Right Down Left Left Up Down Down Down	Down Up Right Down Left Left Up Down Down Down	Ammo never runs out; reload normally.	Earn 25 silver-or-better shooting range medals.		
 Combat	No Reload	Down Up Right Down Left Left Up Down Down Up	Down Up Right Down Left Left Up Down Down Up	Unlimited ammo without reloading.	Earn 25 shooting range gold medals.		
 Combat	All Explosive Weapons	Right Up Left Up Right Up Left Up Left	Right Up Left Up Right Up Left Up Left	Grants all explosive weapons with full ammo.	Throw 100 grenades.	If the code fails, check the final direction in Progress > Cheats.	
@@ -16,7 +16,7 @@ Combat	Incendiary Ammo	Down Up Right Down Left Down Up Right Down Down	Down Up R
 Combat	Exploding Bottles	Down Up Left Left Right Down Down Up Left	Down Up Left Left Right Down Down Up Left	Bottles explode when damaged.	Throw 100 Molotovs.		
 Combat	Explosive Shotgun	Down Up Right Down Left Down Up Right Down Left	Down Up Right Down Left Down Up Right Down Left	Grants Mason & Keen Shortstraw with explosive shells.	Hit 100 enemies with explosive damage.		
 Combat	Hauners H-AT	Right Up Left Up Right Up Left Up Up	Right Up Left Up Right Up Left Up Up	Adds Hauners H-AT to loadout.	Blow up 100 vehicles.		
-Combat	Attack Force	Down Up Left Left Right Down Down Up Down	Down Up Left Left Right Down Down Up Down	Hits send targets flying.	Finish the main story. If locked, complete 100 melee kills or knockouts.		
+Combat	Attack Force	Down Up Left Left Right Down Down Up Down	Down Up Left Left Right Down Down Up Down	Hits send targets flying.	Finish the main story. Extra melee-kill requirement (Unconfirmed).	Use the nine-direction sequence above. Alternate eight-direction input (Unconfirmed): Down Up Left Right Down Down Up Down. Check Progress > Cheats.	
 Combat	Exploding Balls	Down Up Left Left Right Down Down Up Right	Down Up Left Left Right Down Down Up Right	Sports balls detonate on impact.	Damage 20 enemies with explosions.		
 Combat	Vehicle Force	Down Up Left Left Right Down Left Up Down	Down Up Left Left Right Down Left Up Down	Vehicle impacts launch targets.	Get 25 kills with a vehicle.		
 Vehicles	Interstate Ambulance	Left Up Right Down Left Right Right Right	Left Up Right Down Left Right Right Right	Spawns Interstate Ambulance.	Discover the Interstate Ambulance in Progress.		
@@ -28,9 +28,9 @@ Vehicles	Nagasaki Carbon RS	Left Up Right Down Left Left Up Up	Left Up Right Dow
 Vehicles	65 Vapid Dominator	Left Up Right Down Left Right Left Right	Left Up Right Down Left Right Left Right	Spawns 65 Vapid Dominator.	Complete all fitness challenges.		
 Vehicles	Progen Emerus	Left Up Right Down Left Right Up Right	Left Up Right Down Left Right Up Right	Spawns Progen Emerus.	Complete all vehicle challenges.		
 Vehicles	Inflatable Flamingo	Left Up Right Down Left Down Up Down	Left Up Right Down Left Down Up Down	Spawns Inflatable Flamingo.	Destroy 50 cocaine flamingos.		
-Vehicles	MTL Pumper	Left Up Right Down Left Right Right Up	Left Up Right Down Left Right Right Up	Spawns an MTL Pumper.	Discover the MTL Pumper in Progress.		
+Vehicles	MTL Pumper	Left Up Right Down Left Right Right Up	Left Up Right Down Left Right Right Up	Spawns an MTL Pumper.	Discover the MTL Pumper in Progress; check whether the cheat unlocks (additional requirements Unconfirmed).		
 Vehicles	Vapid Stanier G2 Taxi	Left Up Right Down Left Right Right Left	Left Up Right Down Left Right Right Left	Spawns Vapid Stanier G2 Taxi.	Complete 5 sports challenges.		
-Vehicles	Hauners P-996 Lazer	Left Up Right Down Left Up Up Down	Left Up Right Down Left Up Up Down	Spawns Hauners P-996 Lazer.	Complete all challenges.		
+Vehicles	Hauners P-996 Lazer	Left Up Right Down Left Up Up Down	Left Up Right Down Left Up Up Down	Spawns Hauners P-996 Lazer.	Complete all 80 named challenges; 70 is enough for 100% completion.		
 Vehicles	HVY Bulldozer	Left Up Right Down Left Right Right Down	Left Up Right Down Left Right Right Down	Spawns an HVY Bulldozer.	Discover the HVY Bulldozer in Progress.		
 Vehicles	Lapwing Mallard	Left Up Right Down Left Up Up Up	Left Up Right Down Left Up Up Up	Spawns Lapwing Mallard.	Complete 5 vehicle challenges.		
 Vehicles	Brimstone Golfer	Left Up Right Down Left Right Up Down	Left Up Right Down Left Right Up Down	Spawns Brimstone Golfer.	Complete all sports challenges.		
@@ -42,7 +42,7 @@ Vehicles	Truffade Thrax	Left Up Right Down Left Right Up Up	Left Up Right Down L
 Vehicles	Western Zombie Bobber	Left Up Right Down Left Left Up Down	Left Up Right Down Left Left Up Down	Spawns Western Zombie Bobber.	Complete all criminal challenges.		
 Environment	Move Time Forward	Down Right Up Down Right Up Up	Down Right Up Down Right Up Up	Moves the time of day forward.	Find 10 collectible watches.		
 Environment	Pause Time of Day	Down Right Up Down Right Up Left	Down Right Up Down Right Up Left	Pauses the current time of day.	Find 20 collectible watches.		
-Environment	Cycle Weather	Down Right Up Down Right Up Right	Down Right Up Down Right Up Right	Cycles to the next weather type.	Reveal the entire map. Requires story completion.		
+Environment	Cycle Weather	Down Right Up Down Right Up Right	Down Right Up Down Right Up Right	Cycles to the next weather type.	Finish the main story. Full map discovery may also be required (Unconfirmed); check Progress > Cheats.		
 Filters	Golden Hour	Down Down Up Right Right Up Left Left Up Up	Down Down Up Right Right Up Left Left Up Up	Golden widescreen filter.	Spend 4 hours holding hands.		
 Filters	Powdered Sugar	Down Down Up Right Right Up Left Left Up Right	Down Down Up Right Right Up Left Left Up Right	White world with sparkling highlights.	Scan all space debris with WAiNK.		
 Filters	Pinhole	Down Down Up Right Right Up Left Left Up Down	Down Down Up Right Right Up Left Left Up Down	Pinhole camera filter.	Clear 25 gang operations with your partner.		
@@ -54,8 +54,8 @@ Filters	Dark Mirror	Down Down Up Right Right Up Left Left Right Left	Down Down U
 Filters	Migraine	Down Down Up Right Right Up Left Left Down Up	Down Down Up Right Right Up Left Left Down Up	Blurred and distorted screen filter.	Survive 6 minutes with a 6-star Wanted level.		
 Filters	Dollhouse	Down Down Up Right Right Up Left Left Down Right	Down Down Up Right Right Up Left Left Down Right	Vivid colors with a narrow frame.	Spend 8 hours with your partner.		
 Filters	Bubblegum	Down Down Up Right Right Up Left Left Down Down	Down Down Up Right Right Up Left Left Down Down	Purple-yellow sparkling filter.	Find all 24 Vice City Flamingos collectible cards.		
-Filters	Fast Forward	Down Down Up Right Right Up Left Left Down Left	Down Down Up Right Right Up Left Left Down Left	Motion blur and faster-moving clouds.	Complete 50 meditations.		
-Filters	Fisheye	Down Down Up Right Right Up Left Left Left Up	Down Down Up Right Right Up Left Left Left Up	Fisheye-lens filter.	Catch 100 fish.		
+Filters	Fast Forward	Down Down Up Right Right Up Left Left Down Left	Down Down Up Right Right Up Left Left Down Left	Motion blur and faster-moving clouds.	Complete 50 meditation sessions; repeat visits count toward the session goal, not 50 distinct locations.		
+Filters	Fisheye	Down Down Up Right Right Up Left Left Left Up	Down Down Up Right Right Up Left Left Left Up	Fisheye-lens filter.	Catch 100 fish; not 100 different species.		
 Filters	Faded Glory	Down Down Up Right Right Up Left Left Left Right	Down Down Up Right Right Up Left Left Left Right	Simulates a color CRT display.	Rob 50 shops with your partner.		
 Filters	Pixel Art	Down Down Up Right Right Up Left Left Left Down	Down Down Up Right Right Up Left Left Left Down	Pixelated filter.	Make $250,000 selling collectibles.		
 Filters	Hellscape	Down Down Up Right Right Up Left Left Left Left	Down Down Up Right Right Up Left Left Left Left	Red-orange heat-haze filter.	Steal 100 police vehicles.		

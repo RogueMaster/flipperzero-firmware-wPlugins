@@ -1,4 +1,4 @@
-3000	Combat: Speed Kills	Progress > Challenges > Combat	Kill three enemies in under 30 seconds. Kills count; merely injuring or knocking out an enemy does not satisfy this challenge.
+3000	Combat: Speed Kills	Progress > Challenges > Combat	Kill three enemies in under 30 seconds. Kills count; merely injuring or knocking out an enemy does not satisfy this challenge.\nThe 80 named challenges have separate 50 (trophy), 70 (100%) and 80 (Lazer cheat) thresholds.
 3001	Combat: Melee Combat	Progress > Challenges > Combat	Kill or knock out five enemies consecutively with melee weapons, without dying.
 3002	Combat: Explosive Combat	Progress > Challenges > Combat	Kill or injure three enemies with one explosive blast.
 3003	Combat: Headshots	Progress > Challenges > Combat	Land four fatal headshots during one Combat Focus activation.
@@ -6,7 +6,7 @@
 3005	Combat: Stealth Sniping	Progress > Challenges > Combat	Kill seven unalerted enemies with a scoped sniper rifle; do not die or get arrested.
 3006	Combat: Incendiary	Progress > Challenges > Combat	Burn or injure five enemies with fire within 15 seconds.
 3007	Combat: Revolver Headshots	Progress > Challenges > Combat	Score six revolver headshot kills without reloading or changing weapons.
-3008	Combat: Long-Range Sniping	Progress > Challenges > Combat	Shoot three enemies in 10 seconds using a scoped rifle from at least 300 feet.\nRequirement is three kills, not merely hits.
+3008	Combat: Long-Range Sniping	Progress > Challenges > Combat	Get three kills with a scoped sniper rifle from at least 300 feet within 10 seconds. Hits without kills do not count.
 3009	Combat: High Explosive	Progress > Challenges > Combat	Kill or injure eight enemies with explosives within 20 seconds without taking damage.
 3010	Criminal: Mugging	Progress > Challenges > Criminal	Rob five pedestrians.
 3011	Criminal: Stick Ups	Progress > Challenges > Criminal	Rob three stores in one game day without death or arrest.
@@ -27,7 +27,7 @@
 3026	Exploration: Underwater Treasures	Progress > Challenges > Exploration	Recover 85 underwater treasures.
 3027	Exploration: Black Hole Wrecks	Progress > Challenges > Exploration	Locate all 11 Black Hole wrecks.
 3028	Exploration: Road Trip	Progress > Challenges > Exploration	Drive through every Leonida city and town in one day; exit only to refuel.
-3029	Exploration: Helipad Flyovers	Progress > Challenges > Exploration	Fly at or below 100 feet over 41 helipads in Vice City and Vice Beach in ten minutes.\nOptional for the 70-challenge completion target; Alcast identifies this as a particularly demanding objective.
+3029	Exploration: Helipad Flyovers	Progress > Challenges > Exploration	Fly at or below 100 feet over 41 helipads in Vice City and Vice Beach in ten minutes.\nOptional for the 70-challenge completion target.
 3030	Fitness: Gym Member	Progress > Challenges > Fitness	Purchase a membership at any gym.
 3031	Fitness: Foot Travel	Progress > Challenges > Fitness	Walk or run five miles during one in-game day.
 3032	Fitness: Pro Cyclist	Progress > Challenges > Fitness	Cycle 15 miles within one in-game day.
@@ -38,15 +38,15 @@
 3037	Fitness: Waning Sands Run	Progress > Challenges > Fitness	Run from the Tip pier gate to Waning Sands in less than 13 minutes without taking damage.
 3038	Fitness: Tequesta Swim	Progress > Challenges > Fitness	Swim from Tequesta Retreat to Starfish Island in under 15 minutes.
 3039	Fitness: Southwind Cycle	Progress > Challenges > Fitness	Cycle from Williams Guest House in Grayson to Chicky's Tiki Bar, Southwind, in under 22 minutes without falling.
-3040	Shopping: Vehicle Modder	Progress > Challenges > Shopping	Buy five modifications for a vehicle at a mod shop.\nInexpensive cosmetic changes are reported to count; check the challenge counter after purchase.
+3040	Shopping: Vehicle Modder	Progress > Challenges > Shopping	Buy five modifications for a vehicle at a mod shop.\nInexpensive cosmetic changes may count; check the challenge counter after purchase.
 3041	Shopping: Grocery Shopper	Progress > Challenges > Shopping	Spend more than $250 at food or liquor stores in one day.
 3042	Shopping: Well Armed	Progress > Challenges > Shopping	Buy three handguns and three long guns from Ammu-Nation.
 3043	Shopping: Well Groomed	Progress > Challenges > Shopping	Spend more than $1,000 at barbers or beauty salons.
-3044	Shopping: Stylishly Armed	Progress > Challenges > Shopping	Customize five handguns and five long guns at Ammu-Nation.\nReported eligible changes include cosmetic weapon customization; verify progress on both weapon classes.
+3044	Shopping: Stylishly Armed	Progress > Challenges > Shopping	Customize five handguns and five long guns at Ammu-Nation.\nEligible changes include cosmetic weapon customization; verify progress on both weapon classes (Unconfirmed).
 3045	Shopping: Well Dressed	Progress > Challenges > Shopping	Spend more than $5,000 on clothes.
 3046	Shopping: Custom Ride	Progress > Challenges > Shopping	Spend over $20,000 during one vehicle-customization visit.
-3047	Shopping: Heavily Armed	Progress > Challenges > Shopping	Spend over $50,000 at Ammu-Nation.\nReported cumulative spend across Ammu-Nation stores.
-3048	Shopping: Serious Modder	Progress > Challenges > Shopping	Spend more than $125,000 at vehicle-modification shops.\nReported cumulative spend across mod shops; a qualifying Custom Ride visit also contributes.
+3047	Shopping: Heavily Armed	Progress > Challenges > Shopping	Spend over $50,000 at Ammu-Nation.\nCumulative spend across Ammu-Nation stores (Unconfirmed).
+3048	Shopping: Serious Modder	Progress > Challenges > Shopping	Spend more than $125,000 at vehicle-modification shops.\nCumulative spend across mod shops; a qualifying Custom Ride visit also contributes (Unconfirmed).
 3049	Shopping: Nest Egg	Progress > Challenges > Shopping	Hold $1,500,000 in a BuckMe checking account.\nDeposit into checking; carried cash does not meet the balance requirement.
 3050	Sports: Basketball Rookie	Progress > Challenges > Sports	Score at three different hoops in a single day.\nThe same numbered hoops can be used for the county and all-hoops objectives.
 3051	Sports: Golf Rookie	Progress > Challenges > Sports	Finish 18 holes at King Gator or Frontier Adventure Golf in under 30 minutes, at three under par or better.
@@ -54,21 +54,21 @@
 3053	Sports: Pool Streak	Progress > Challenges > Sports	Win pool at three venues in one day, without losing or quitting.\nUse three distinct pool venues, not three games at one table.
 3054	Sports: Basketball Tour	Progress > Challenges > Sports	Score at least once in each county.\nHoops used for Rookie and Pro may overlap.
 3055	Sports: Golf Pro	Progress > Challenges > Sports	Finish 18 holes at BOTH King Gator and Frontier Adventure Golf in one in-game day, scoring par or better at each.
-3056	Sports: Triple Bank	Progress > Challenges > Sports	Pot a ball after banking the cue ball off three rails.\nReportedly any pool table can count.
+3056	Sports: Triple Bank	Progress > Challenges > Sports	Pot a ball after banking the cue ball off three rails.\nUnconfirmed: any pool table can count.
 3057	Sports: Basketball Pro	Progress > Challenges > Sports	Score a basket at all 100 numbered hoops.\nRookie and Tour hoops may also contribute.
 3058	Sports: 8-Ball Break	Progress > Challenges > Sports	Win a pool match by potting the eight ball on the break.
 3059	Sports: Double Hole In One	Progress > Challenges > Sports	Make two consecutive holes in one in the same round at King Gator or Frontier Adventure Golf.
 3060	Survival: Alligator Kills	Progress > Challenges > Survival	Hunt three wild alligators.
 3061	Survival: Big Fish	Progress > Challenges > Survival	Catch a fish weighing at least 20 pounds.\nTry offshore fishing with the medium saltwater lure; let the fish tire before reeling in.
-3062	Survival: Marksman	Progress > Challenges > Survival	Earn a shooting-range medal at both ranges in one day.\nReported prerequisite: purchase the $5 Waiver Pass from the clerk at each range to expose events.
-3063	Survival: Catch of the Day	Progress > Challenges > Survival	Catch three fish with each lure type in one day.\nA challenge guide reports three catches each with small freshwater, small saltwater and medium saltwater lures. Other lure sizes exist; check the active challenge counter for the required set.
-3064	Survival: Zoologist	Progress > Challenges > Survival	Study twenty different animal species using binoculars.
-3065	Survival: Angler	Progress > Challenges > Survival	Catch four fish species in under six minutes.
-3066	Survival: Pro Marksman	Progress > Challenges > Survival	Earn Gold in the Master class of three different shooting-range events consecutively. Do not fail or quit between events; lower shooting-range difficulties do not fulfill this challenge.\nA $5 range waiver is reported to unlock events at each range; check Master difficulty availability first.
+3062	Survival: Marksman	Progress > Challenges > Survival	Earn a shooting-range medal at both ranges in one day.\nPrerequisite: purchase the $5 Waiver Pass from the clerk at each range to expose events (Unconfirmed).
+3063	Survival: Catch of the Day	Progress > Challenges > Survival	Catch three fish with each required lure type in one in-game day. Bring small and medium freshwater and small, medium and large saltwater lures. Check the active challenge counter after each lure group; the exact counted lure set is Unconfirmed. Do not assume Candy Cane is required.
+3064	Survival: Zoologist	Progress > Challenges > Survival	Study twenty distinct animal entries. Use binoculars; fish can also be studied underwater or caught. Eligible hunting deliveries may register previously unstudied animals. Verify the Animals log.
+3065	Survival: Angler	Progress > Challenges > Survival	Catch four different fish species in six real-time minutes. Try a freshwater hotspot with overlapping species; change lure if repeated catches are the same species.
+3066	Survival: Pro Marksman	Progress > Challenges > Survival	Earn Gold in the Master class of three different shooting-range events consecutively. Do not fail or quit between events; lower shooting-range difficulties do not fulfill this challenge.\nA $5 range waiver may unlock events at each range; check Master difficulty availability first.
 3067	Survival: Hunting Spree	Progress > Challenges > Survival	Hunt a boar, rattlesnake and panther in 15 minutes without taking damage.
-3068	Survival: Pro Angler	Progress > Challenges > Survival	Catch a specimen of each fish species.
-3069	Survival: Legendary Hunter	Progress > Challenges > Survival	Hunt eight unique animals for this challenge. Nine Snapmatic hunts and two other rare creatures are listed under Activities / Robberies > Legendary Animals; not all necessarily count toward this objective. Check the in-game counter. Fair Game is reported for a first legendary hunt.\nEight named Unique animal descriptions are reported: Swamp Alligator, Black Bear, Wild Boar, Coyote, Crocodile, Buck, White Fox and Panther. Golf Course Alligator, Karkinos and Gang Panther remain separate tracked encounters; their credit toward this specific challenge is unverified.
-3070	Vehicle: Vehicle Discovery	Progress > Challenges > Vehicle	Discover six distinct vehicles; WAiNK scans count.\nReportedly includes boats and aircraft; scan distinct discoveries.
+3068	Survival: Pro Angler	Progress > Challenges > Survival	Catch all 35 fish species. Studying fish underwater fills the Animals log but does not replace rod catches for this challenge. Verify fishing activity progress.
+3069	Survival: Legendary Hunter	Progress > Challenges > Survival	Hunt the eight named Unique animals: Swamp Alligator, Black Bear, Wild Boar, Coyote, Crocodile, Buck, White Fox and Panther. Check Progress > Challenges for credit. Golf Course Alligator, Karkinos and Gang Panther are tracked separately; do not substitute them for the eight required hunts. Fair Game is awarded for the first unique hunt for Bret.
+3070	Vehicle: Vehicle Discovery	Progress > Challenges > Vehicle	Discover six distinct vehicles; WAiNK scans count.\nUnconfirmed: includes boats and aircraft; scan distinct discoveries.
 3071	Vehicle: Wheelie	Progress > Challenges > Vehicle	Ride a wheelie for one-quarter mile.
 3072	Vehicle: Winning Streak	Progress > Challenges > Vehicle	Win one race each in a muscle car, sports car and supercar.
 3073	Vehicle: Throttled	Progress > Challenges > Vehicle	Keep a road vehicle above 100 mph for two minutes.

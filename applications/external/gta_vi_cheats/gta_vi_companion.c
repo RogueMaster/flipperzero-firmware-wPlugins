@@ -584,9 +584,10 @@ static void gta_show_menu(GtaApp* app, GtaScreen screen) {
             submenu_set_selected_item(app->menu, app->safe_list_selection);
     } else if(screen == ScreenStandouts) {
         submenu_set_header(app->menu, "Standout Vehicles");
-        gta_item(app, "All Standout Vehicles", ItemStandoutRow);
+        gta_item(app, "All Named Standouts", ItemStandoutRow);
         for(size_t i = 0; i < GTA_STANDOUT_CATEGORY_COUNT; ++i)
             gta_item(app, gta_standout_categories[i].title, ItemStandoutRow + 1u + i);
+        gta_item(app, "Other Vehicle Pickups", ItemStandoutRow + GTA_STANDOUT_PICKUP_VIEW);
         submenu_set_selected_item(app->menu, app->standout_selection);
     } else if(screen == ScreenCollections || screen == ScreenCollectionGroup) {
         const bool root = screen == ScreenCollections;
@@ -1067,7 +1068,7 @@ static bool gta_event(void* context, uint32_t event) {
         gta_companion_open_dispatch(app->companion, app->dispatch_region);
         gta_release_unused(app, ViewCollectionDetail);
     } else if(app->screen == ScreenStandouts) {
-        if(event < ItemStandoutRow || event - ItemStandoutRow > GTA_STANDOUT_CATEGORY_COUNT)
+        if(event < ItemStandoutRow || event - ItemStandoutRow > GTA_STANDOUT_PICKUP_VIEW)
             return false;
         app->standout_selection = event;
         app->companion_back = ScreenStandouts;

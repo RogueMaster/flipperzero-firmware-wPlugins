@@ -44,7 +44,7 @@ static const GtaExploreSection playlists[] = {
 static const GtaExploreSection styles[] = {
     GTA_LEAF("Jason's Magazine Styles", "styles_jason", 13, "Discovered"),
     GTA_LEAF("Lucia's Magazine Styles", "styles_lucia", 15, "Discovered"),
-    GTA_LEAF("Magazine Tattoos", "tattoos", 17, "Discovered"),
+    GTA_LEAF("Magazine Tattoo Entries", "tattoos", 22, "Checked"),
     GTA_LEAF("Luxury Watches", "watches", 34, "Collected"),
 };
 static const GtaExploreSection stunt_jumps[] = {

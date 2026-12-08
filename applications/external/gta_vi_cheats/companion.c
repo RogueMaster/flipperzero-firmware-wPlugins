@@ -136,7 +136,7 @@ struct GtaCompanion {
     bool standout_view;
     uint32_t* rows; // ID and byte offset per row, followed by the end offset.
     uint32_t* standout_ends; // All view: end offset and source file per row.
-    size_t standout_selections[GTA_STANDOUT_CATEGORY_COUNT + 1u];
+    size_t standout_selections[GTA_STANDOUT_PICKUP_VIEW + 1u];
     GtaRecord selected_record;
     GtaCollectionEntry selected_entry;
     size_t selected_row;
@@ -1133,6 +1133,32 @@ static bool gta_load_all_standouts(GtaCompanion* companion) {
     return true;
 }
 
+/* Additional pickup IDs are intentionally excluded from named roster totals.
+ * Keep their saved bits and category entries intact. Update this list if an
+ * additional lead is promoted to a named variant or a new lead is added. */
+static bool gta_standout_is_pickup(uint16_t id) {
+    static const uint16_t pickup_ids[] = {
+        133, 144, 147, 150, 154, 156, 170, 171, 174, 178, 181, 187, 191, 199, 200, 205, 208, 210, 211, 222, 232,
+    };
+    for(size_t i = 0; i < sizeof(pickup_ids) / sizeof(pickup_ids[0]); ++i) {
+        if(pickup_ids[i] == id) return true;
+    }
+    return false;
+}
+
+/* The virtual row and its end/source word must move together. Never rewrite
+ * progress bits: both views use the original ID, as do the category lists. */
+static void gta_filter_standouts(GtaCompanion* companion, bool pickups) {
+    size_t out = 0;
+    for(size_t i = 0; i < companion->explore_list.count; ++i) {
+        if(gta_standout_is_pickup(gta_row_id(companion, i)) != pickups) continue;
+        companion->rows[out] = companion->rows[i];
+        companion->standout_ends[out] = companion->standout_ends[i];
+        ++out;
+    }
+    companion->explore_list.count = out;
+}
+
 static bool gta_prepare_vehicle(GtaCompanion* companion, GtaCollectionId id) {
     gta_release_exploration(companion);
     companion->explore_list = gta_collection_catalog[id];
@@ -1140,8 +1166,12 @@ static bool gta_prepare_vehicle(GtaCompanion* companion, GtaCollectionId id) {
     companion->asset = gta_vehicle_assets[id];
     companion->vehicle_asset = true;
     companion->standout_view = id == GtaCollectionStandout;
-    return id == GtaCollectionStandout ? gta_load_all_standouts(companion) :
-                                         gta_load_explore_asset(companion, companion->asset);
+    if(id == GtaCollectionStandout) {
+        if(!gta_load_all_standouts(companion)) return false;
+        gta_filter_standouts(companion, false);
+        return true;
+    }
+    return gta_load_explore_asset(companion, companion->asset);
 }
 static bool gta_prepare_exploration(GtaCompanion* companion, const GtaExploreSection* section) {
     if(companion->explore_section == section) return companion->explore_list.count != 0;
@@ -1313,10 +1343,18 @@ static void gta_open_checklist(
 }
 
 void gta_companion_open_standouts(GtaCompanion* companion, size_t category) {
-    if(category > GTA_STANDOUT_CATEGORY_COUNT) return;
+    if(category > GTA_STANDOUT_PICKUP_VIEW) return;
     bool loaded;
     if(!category) {
         loaded = gta_prepare_vehicle(companion, GtaCollectionStandout);
+    } else if(category == GTA_STANDOUT_PICKUP_VIEW) {
+        gta_release_exploration(companion);
+        companion->explore_list =
+            (GtaCollection){.title = "Other Vehicle Pickups", .checked_label = "Acquired"};
+        companion->vehicle_asset = true;
+        companion->standout_view = true;
+        loaded = gta_load_all_standouts(companion);
+        if(loaded) gta_filter_standouts(companion, true);
     } else {
         gta_release_exploration(companion);
         const GtaStandoutCategory* item = &gta_standout_categories[category - 1u];
