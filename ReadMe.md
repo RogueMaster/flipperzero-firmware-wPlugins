@@ -93,6 +93,9 @@ This software is for experimental purposes only and is not meant for any illegal
 - Added: [Aura v0.9 (By haito)](https://github.com/alainszerdahelyi/haito-aura) `Req: ESP32/NRF24`
 - Added: [WiFi Hunter v0.1 (By mhs30)](https://github.com/mhs30/flipperzero-wifi-hunter) `Req: ESP32`
 - Updated: [GTA VI Companion v2.5 (By RogueMaster)](https://github.com/RogueMaster/GTA_VI_Companion)
+- NFC: [Fix Lost the tag! during MIFARE Classic reads when the card only recovers after being lifted (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1257)
+- NFC: [Fix Don't move lasting ~8 s on MIFARE Classic reads, and Bip cards never reaching their parser's read (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1258)
+- NFC: [Speed up MIFARE Classic reads when a key is wrong: a rejected key is tried once per sector, not on every block (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1259)
 
 <a name="release"></a>
 
