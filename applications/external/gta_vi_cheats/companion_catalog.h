@@ -40,5 +40,5 @@ typedef struct {
     const char* asset;
 } GtaStandoutCategory;
 #define GTA_STANDOUT_CATEGORY_COUNT 9u
-#define GTA_STANDOUT_PICKUP_VIEW (GTA_STANDOUT_CATEGORY_COUNT + 1u)
+#define GTA_STANDOUT_PICKUP_VIEW    (GTA_STANDOUT_CATEGORY_COUNT + 1u)
 extern const GtaStandoutCategory gta_standout_categories[GTA_STANDOUT_CATEGORY_COUNT];

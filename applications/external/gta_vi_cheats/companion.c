@@ -1138,7 +1138,8 @@ static bool gta_load_all_standouts(GtaCompanion* companion) {
  * additional lead is promoted to a named variant or a new lead is added. */
 static bool gta_standout_is_pickup(uint16_t id) {
     static const uint16_t pickup_ids[] = {
-        133, 144, 147, 150, 154, 156, 170, 171, 174, 178, 181, 187, 191, 199, 200, 205, 208, 210, 211, 222, 232,
+        133, 144, 147, 150, 154, 156, 170, 171, 174, 178, 181,
+        187, 191, 199, 200, 205, 208, 210, 211, 222, 232,
     };
     for(size_t i = 0; i < sizeof(pickup_ids) / sizeof(pickup_ids[0]); ++i) {
         if(pickup_ids[i] == id) return true;
