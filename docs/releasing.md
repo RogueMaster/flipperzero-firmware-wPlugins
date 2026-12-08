@@ -19,23 +19,34 @@ build also runs daily to catch SDK changes.
 
 ## GitHub releases (test builds)
 
-`.github/workflows/release.yml` runs only when a tag starting with `v` is
-pushed. Normal pushes and merges never make a release.
+`.github/workflows/release.yml` makes a release. Normal pushes and merges
+never do. Both ways below need write access to this repo.
 
 1. Make sure `fap_version` in `application.fam` is the version you're
-   releasing, and that it's merged to master.
-2. Tag master and push the tag (needs write access to this repo):
+   releasing, `docs/changelog.md` has a `vX.Y:` entry for it, and both are
+   merged to master.
+2. Either:
+   - in the Actions tab, open "FAP: Release", Run workflow on `master` and
+     enter the tag (`v1.0-rc1`). The workflow creates the tag; or
+   - tag master and push the tag:
 
-       git tag v1.0-rc1 origin/master
-       git push origin v1.0-rc1
+         git tag v1.0-rc1 origin/master
+         git push origin v1.0-rc1
 
-3. The workflow:
-   - checks the tag matches `fap_version` (`v1.0` or `v1.0-<anything>` for
-     `fap_version="1.0"`) and fails before building if not;
-   - builds for OFW release, OFW rc, Momentum release and Momentum dev;
-   - creates a GitHub release named after the tag, with one FAP per
-     firmware and notes generated from the merged PRs.
-4. A tag with a `-` (`v1.0-rc1`) makes a pre-release. A plain tag (`v1.0`)
+3. The workflow checks, before building:
+   - the tag matches `fap_version` (`v1.0` or `v1.0-<anything>` for
+     `fap_version="1.0"`);
+   - the commit is on master, and from the Actions tab the tag doesn't
+     exist yet;
+   - `docs/changelog.md` has an entry for the version;
+   - `ufbt lint` passes;
+   - the catalog's own bundle check passes on a manifest for this commit
+     (README and changelog rules, screenshots, catalog build).
+4. It then builds for OFW release, OFW rc, Momentum release and Momentum
+   dev, and creates a GitHub release named after the tag with one FAP per
+   firmware, the catalog `manifest.yml` and notes generated from the merged
+   PRs.
+5. A tag with a `-` (`v1.0-rc1`) makes a pre-release. A plain tag (`v1.0`)
    makes a normal release.
 
 FAP names are `<appid>-<tag>-<firmware>-api<api>.fap`, for example
@@ -58,7 +69,8 @@ For each version:
 
 1. Bump `fap_version` (`major.minor`; it must go up every submission) and
    add a `vX.Y:` entry to `docs/changelog.md`. Merge to master.
-2. Note the merge commit's full 40-character SHA.
+2. Release it as above. The release's `manifest.yml` already has the
+   commit's full SHA. Otherwise use the merge commit's full 40-character SHA.
 3. In a fork of the catalog, add or update
    `applications/RFID/proxmark5/manifest.yml`:
 
