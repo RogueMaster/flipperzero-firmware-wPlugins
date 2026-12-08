@@ -96,6 +96,8 @@ This software is for experimental purposes only and is not meant for any illegal
 - NFC: [Fix Lost the tag! during MIFARE Classic reads when the card only recovers after being lifted (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1257)
 - NFC: [Fix Don't move lasting ~8 s on MIFARE Classic reads, and Bip cards never reaching their parser's read (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1258)
 - NFC: [Speed up MIFARE Classic reads when a key is wrong: a rejected key is tried once per sector, not on every block (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1259)
+- Updated: [TPMS Reader v2.0 (By wosk)](https://github.com/wosk/flipperzero-tpms)
+- UL: Desktop: [Load the dolphin level-up animation from the SD card (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1263)
 
 <a name="release"></a>
 
@@ -299,6 +301,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Ghouls v0.6 (By jblanked)](https://github.com/jblanked/Ghouls-Flipper) `Req: ESP32` with [FliperHTTP Firmware](https://github.com/jblanked/FlipperHTTP) | `GPIO/ESP32` |
 | [Grimoire v0.1 (By rseufert)](https://github.com/rseufert/grimoire) | `Games` |
 | [Groks Adventure v0.15 (By DigiMancer3D)](https://github.com/DigiMancer3D/Groks_Adventure) | `Games` |
+| [GTA VI Companion v2.5 (By RogueMaster)](https://github.com/RogueMaster/GTA_VI_Companion) - Guide / Provides weblinks via NFC | `Games` |
 | [Guess The Number v1.3 (By kWAYTV)](https://github.com/kWAYTV/guess-the-number-fz) | `Games` |
 | [Guess The Number v1.2 (By Prevo128)](https://github.com/xMasterX/all-the-plugins/tree/dev/non_catalog_apps/guess_the_number) - Player and computer guessing modes | `Games` |
 | [Gurpil v0.1.11 (By Endika)](https://github.com/Endika/flipper-gurpil) | `Games` |
@@ -727,7 +730,6 @@ This software is for experimental purposes only and is not meant for any illegal
 | [GPU nvtop v0.2 (By Juan Quirino)](https://github.com/1quirino/flipper-nvtop) `Req: Linux host with NVIDIA GPU over USB` | `Tools` |
 | [Gree AC v1.0 (By xMasterX)](https://github.com/xMasterX/flipper_ac) | `Infrared` |
 | [GS1 Parser v0.3 (By kdiller713)](https://github.com/kdiller713/public-FlipperApps/tree/main/gs1_rfid_parser) `Req: U107 or YRM100` | `GPIO` |
-| [GTA VI Companion v2.5 (By RogueMaster)](https://github.com/RogueMaster/GTA_VI_Companion) | `NFC` |
 | [Guido Music Score Reader v0.1 (By fgreil)](https://github.com/fgreil/mitzi-guido) | `Media` |
 | [Guitar Chords v1.0 (By KingBoa / NoodleNugget-com)](https://github.com/NoodleNugget-com/flipper-guitar-chords) | `Media` |
 | [H1030L Writer v1.3 (By Zacvr)](https://github.com/Zacvr/h10301_writer) | `RFID` |
@@ -1128,7 +1130,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Toshiba AC v1.0 (By xMasterX)](https://github.com/xMasterX/flipper_ac) | `Infrared` |
 | [TPMS Bridge v1.1 (By VishovVladimir)](https://github.com/VishovVladimir/flipper-zero-tpms) | `Sub-GHz` |
 | [TPMS Editor v4.5.3 (By teiksef)](https://github.com/teiksef/TPMS-Editor-TxF) | `Sub-GHz` |
-| [TPMS Reader v1.0 (By wosk)](https://github.com/wosk/flipperzero-tpms) | `Sub-GHz` |
+| [TPMS Reader v2.0 (By wosk)](https://github.com/wosk/flipperzero-tpms) | `Sub-GHz` |
 | [Tree Identification v0.0.5 (By fgreil)](https://github.com/fgreil/mitzi-tree-ident) | `Tools` |
 | [Tricorder v0.3 (By rseufert)](https://github.com/rseufert/tricorder) - Multi-sensor signal scanner | `Tools` |
 | [Trident v1.1 (By at0m-b0mb)](https://github.com/at0m-b0mb/Trident-FlipperZero) - Three-radio expansion board controller `Req: 3-in-1 ESP32 + NRF24 + CC1101` | `GPIO/ESP32` |

@@ -69,39 +69,47 @@ void tpms_view_receiver_info_draw(Canvas* canvas, TPMSReceiverInfoModel* model) 
     // Temperature
     canvas_draw_icon(canvas, 6, 43, &I_Therm_7x16);
 
-    uint8_t temp_x1 = 0;
-    uint8_t temp_x2 = 0;
-    if(furi_hal_rtc_get_locale_units() == FuriHalRtcLocaleUnitsMetric) {
-        snprintf(buffer, sizeof(buffer), "%2.0f C", (double)model->generic->temperature);
-        if(model->generic->temperature < -9.0f) {
-            temp_x1 = 42;
-            temp_x2 = 33;
-        } else {
-            temp_x1 = 40;
-            temp_x2 = 30;
-        }
+    if(model->generic->temperature <= -900.0f) {
+        canvas_draw_str_aligned(canvas, 34, 47, AlignRight, AlignTop, "--");
     } else {
-        snprintf(
-            buffer,
-            sizeof(buffer),
-            "%3.0f F",
-            (double)locale_celsius_to_fahrenheit(model->generic->temperature));
-        if((model->generic->temperature < -27.77f) || (model->generic->temperature > 37.77f)) {
-            temp_x1 = 43;
-            temp_x2 = 35;
+        uint8_t temp_x1 = 0;
+        uint8_t temp_x2 = 0;
+        if(furi_hal_rtc_get_locale_units() == FuriHalRtcLocaleUnitsMetric) {
+            snprintf(buffer, sizeof(buffer), "%2.0f C", (double)model->generic->temperature);
+            if(model->generic->temperature < -9.0f) {
+                temp_x1 = 42;
+                temp_x2 = 33;
+            } else {
+                temp_x1 = 40;
+                temp_x2 = 30;
+            }
         } else {
-            temp_x1 = 41;
-            temp_x2 = 33;
+            snprintf(
+                buffer,
+                sizeof(buffer),
+                "%3.0f F",
+                (double)locale_celsius_to_fahrenheit(model->generic->temperature));
+            if((model->generic->temperature < -27.77f) || (model->generic->temperature > 37.77f)) {
+                temp_x1 = 43;
+                temp_x2 = 35;
+            } else {
+                temp_x1 = 41;
+                temp_x2 = 33;
+            }
         }
-    }
 
-    canvas_draw_str_aligned(canvas, temp_x1, 47, AlignRight, AlignTop, buffer);
-    canvas_draw_circle(canvas, temp_x2, 46, 1);
+        canvas_draw_str_aligned(canvas, temp_x1, 47, AlignRight, AlignTop, buffer);
+        canvas_draw_circle(canvas, temp_x2, 46, 1);
+    }
 
     // Pressure
     canvas_draw_icon(canvas, 46, 43, &I_Press_7x16);
-    snprintf(buffer, sizeof(buffer), "%2.1fbar", (double)model->generic->pressure);
-    canvas_draw_str(canvas, 56, 55, buffer);
+    if(model->generic->pressure <= -900.0f) {
+        canvas_draw_str(canvas, 56, 55, "-- bar");
+    } else {
+        snprintf(buffer, sizeof(buffer), "%2.1fbar", (double)model->generic->pressure);
+        canvas_draw_str(canvas, 56, 55, buffer);
+    }
 
     if((int)model->generic->timestamp > 0 && model->curr_ts) {
         int ts_diff = (int)model->curr_ts - (int)model->generic->timestamp;

@@ -3,6 +3,7 @@
 #include <furi.h>
 #include <furi_hal.h>
 #include "protocols/protocol_items.h"
+#include "protocols/tpms_presets.h"
 
 static bool tpms_app_custom_event_callback(void* context, uint32_t event) {
     furi_assert(context);
@@ -23,7 +24,7 @@ static void tpms_app_tick_event_callback(void* context) {
 }
 
 TPMSApp* tpms_app_alloc() {
-    TPMSApp* app = malloc(sizeof(TPMSApp));
+    TPMSApp* app = calloc(1, sizeof(TPMSApp));
 
     // GUI
     app->gui = furi_record_open(RECORD_GUI);
@@ -76,15 +77,22 @@ TPMSApp* tpms_app_alloc() {
     //init setting
     app->setting = subghz_setting_alloc();
 
-    //ToDo FIX  file name setting
-    subghz_setting_load(app->setting, EXT_PATH("subghz/assets/setting_user.txt"));
+    subghz_setting_load(app->setting, EXT_PATH("subghz/assets/setting_user"));
+    tpms_presets_preload(app->setting);
 
     //init Worker & Protocol & History
     app->lock = TPMSLockOff;
-    app->txrx = malloc(sizeof(TPMSTxRx));
-    app->txrx->preset = malloc(sizeof(SubGhzRadioPreset));
+    app->txrx = calloc(1, sizeof(TPMSTxRx));
+    app->txrx->preset = calloc(1, sizeof(SubGhzRadioPreset));
     app->txrx->preset->name = furi_string_alloc();
-    tpms_preset_init(app, "AM650", subghz_setting_get_default_frequency(app->setting), NULL, 0);
+    int preset_idx = subghz_setting_get_inx_preset_by_name(app->setting, TPMS_DEFAULT_PRESET_NAME);
+    if(preset_idx < 0) preset_idx = 0;
+    tpms_preset_init(
+        app,
+        subghz_setting_get_preset_name(app->setting, (size_t)preset_idx),
+        subghz_setting_get_default_frequency(app->setting),
+        subghz_setting_get_preset_data(app->setting, (size_t)preset_idx),
+        subghz_setting_get_preset_data_size(app->setting, (size_t)preset_idx));
 
     app->txrx->hopper_state = TPMSHopperStateOFF;
     app->txrx->history = tpms_history_alloc();
@@ -111,17 +119,7 @@ TPMSApp* tpms_app_alloc() {
 
     furi_hal_power_suppress_charge_enter();
 
-    // Initialize scan mode defaults
-    app->scan_mode = TPMSScanModeScanOnly;
-    app->protocol_filter = TPMSProtocolFilterAll;
-
-    // Initialize sweep config defaults
-    app->sweep_start_frequency = 0; // 433.92 MHz
-    app->sweep_start_preset = 0; // AM650
-    app->sweep_max_cycles = 3;
-    app->sweep_seconds_per_combo = 4;
-
-    scene_manager_next_scene(app->scene_manager, TPMSSceneSplash);
+    scene_manager_next_scene(app->scene_manager, TPMSSceneReceiver);
 
     return app;
 }

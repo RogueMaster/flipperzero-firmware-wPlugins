@@ -6,6 +6,10 @@ Dolphin assets are split into 3 parts:
 - internal  - Internal animations that are used for idle dolphin animation. Converted to `assets_dolphin_internal.[h,c]`.
 - external  - External animations that are used for idle dolphin animation. Packed to resource folder and placed on SD card.
 
+RM loads `Levelup_128x64` by folder name. The selected asset pack can supply it in
+`Anims`, or the desktop uses the copy in `/ext/dolphin`. A pack can omit it from
+its manifest. Existing level-up icon overrides still work.
+
 # Files
 
 - `manifest.txt` - contains animations enumeration that is used for random animation selection. Starting point for Dolphin.

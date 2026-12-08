@@ -23,11 +23,11 @@ App(
     fap_icon="icon.png",
     fap_file_assets="assets",
     fap_icon_assets="menu_icons",
-    fap_category="NFC",
+    fap_category="Games",
     fap_author="RogueMaster",
     fap_weburl="https://github.com/RogueMaster/GTA_VI_Companion",
     fap_version="2.5",
-    fap_description="GTA VI guides, secrets, vehicles and collection checklists",
+    fap_description="GTA VI guides, secrets, vehicles and collection checklists. Provides map resources and references via NFC URL.",
 )
 
 App(

@@ -65,6 +65,9 @@ void animation_storage_cache_animation(StorageAnimation* storage_animation);
  */
 StorageAnimation* animation_storage_find_animation(const char* name);
 
+/** Load a one-shot animation by folder name, falling back to the base SD directory. */
+StorageAnimation* animation_storage_load_one_shot(const char* name);
+
 /**
  * Get meta information of storage animation.
  * This information allows to randomly select animation.

@@ -3,7 +3,7 @@
 #include <furi.h>
 #include <furi_hal.h>
 
-#define TPMS_VERSION_APP "0.1"
+#define TPMS_VERSION_APP "2.0"
 #define TPMS_DEVELOPED   "wosk"
 #define TPMS_GITHUB      "https://github.com/beewosk/flipperzero-tpms"
 

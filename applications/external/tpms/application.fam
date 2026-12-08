@@ -11,7 +11,7 @@ App(
     fap_category="Sub-GHz",
     fap_author="wosk",
     fap_weburl="https://github.com/wosk/flipperzero-tpms",
-    fap_version="1.0",
+    fap_version="2.0",
     fap_description="Use SubGHz and RFID to read or activate TPMS sensors. Tire Pressure Monintoring System application for Flipper Zero. Read TPMS sensors. Relearn by 125kHz signal.",
     #   v0.2: [Add Schrader SMD3MA4, Schrader EG53MA4, and Abarth 124 (By mslocrian)](https://github.com/wosk/flipperzero-tpms/pull/26)
 )

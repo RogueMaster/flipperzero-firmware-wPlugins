@@ -1,4 +1,6 @@
 #include "tpms_app_i.h"
+#include "protocols/tpms_presets.h"
+#include "protocols/tpms_subghz_protocol.h"
 
 #define TAG "TPMS"
 #include <flipper_format/flipper_format_i.h>
@@ -47,35 +49,48 @@ void tpms_get_frequency_modulation(TPMSApp* app, FuriString* frequency, FuriStri
             app->txrx->preset->frequency / 10000 % 100);
     }
     if(modulation != NULL) {
-        furi_string_printf(modulation, "%.2s", furi_string_get_cstr(app->txrx->preset->name));
+        const char* name = furi_string_get_cstr(app->txrx->preset->name);
+        const char* short_label = tpms_preset_short_label(name);
+        if(short_label) {
+            furi_string_set_str(modulation, short_label);
+        } else {
+            furi_string_printf(modulation, "%.2s", name);
+        }
     }
 }
 
 void tpms_begin(TPMSApp* app, uint8_t* preset_data) {
     furi_assert(app);
-    UNUSED(preset_data);
-    furi_hal_subghz_reset();
-    furi_hal_subghz_idle();
-    furi_hal_subghz_load_custom_preset(preset_data);
-    furi_hal_gpio_init(&gpio_cc1101_g0, GpioModeInput, GpioPullNo, GpioSpeedLow);
+    furi_assert(preset_data);
+    subghz_devices_reset(app->txrx->radio_device);
+    subghz_devices_idle(app->txrx->radio_device);
+    subghz_devices_load_preset(app->txrx->radio_device, FuriHalSubGhzPresetCustom, preset_data);
+
+    SubGhzProtocolDecoderBase* decoder = subghz_receiver_search_decoder_base_by_name(
+        app->txrx->receiver, TPMS_PROTOCOL_ENGINE_NAME);
+    if(decoder) {
+        tpms_protocol_decoder_engine_set_modulation(
+            decoder, tpms_preset_is_ook(preset_data) ? TpmsModulationOok : TpmsModulationFsk);
+    }
+
     app->txrx->txrx_state = TPMSTxRxStateIDLE;
 }
 
 uint32_t tpms_rx(TPMSApp* app, uint32_t frequency) {
     furi_assert(app);
-    if(!furi_hal_subghz_is_frequency_valid(frequency)) {
+    if(!subghz_devices_is_frequency_valid(app->txrx->radio_device, frequency)) {
         furi_crash("TPMS: Incorrect RX frequency.");
     }
     furi_assert(
         app->txrx->txrx_state != TPMSTxRxStateRx && app->txrx->txrx_state != TPMSTxRxStateSleep);
 
-    furi_hal_subghz_idle();
-    uint32_t value = furi_hal_subghz_set_frequency_and_path(frequency);
-    furi_hal_gpio_init(&gpio_cc1101_g0, GpioModeInput, GpioPullNo, GpioSpeedLow);
-    furi_hal_subghz_flush_rx();
-    furi_hal_subghz_rx();
+    subghz_devices_idle(app->txrx->radio_device);
+    uint32_t value = subghz_devices_set_frequency(app->txrx->radio_device, frequency);
+    subghz_devices_flush_rx(app->txrx->radio_device);
+    subghz_devices_set_rx(app->txrx->radio_device);
 
-    furi_hal_subghz_start_async_rx(subghz_worker_rx_callback, app->txrx->worker);
+    subghz_devices_start_async_rx(
+        app->txrx->radio_device, subghz_worker_rx_callback, app->txrx->worker);
     subghz_worker_start(app->txrx->worker);
     app->txrx->txrx_state = TPMSTxRxStateRx;
     return value;
@@ -84,7 +99,7 @@ uint32_t tpms_rx(TPMSApp* app, uint32_t frequency) {
 void tpms_idle(TPMSApp* app) {
     furi_assert(app);
     furi_assert(app->txrx->txrx_state != TPMSTxRxStateSleep);
-    furi_hal_subghz_idle();
+    subghz_devices_idle(app->txrx->radio_device);
     app->txrx->txrx_state = TPMSTxRxStateIDLE;
 }
 
@@ -93,15 +108,15 @@ void tpms_rx_end(TPMSApp* app) {
     furi_assert(app->txrx->txrx_state == TPMSTxRxStateRx);
     if(subghz_worker_is_running(app->txrx->worker)) {
         subghz_worker_stop(app->txrx->worker);
-        furi_hal_subghz_stop_async_rx();
+        subghz_devices_stop_async_rx(app->txrx->radio_device);
     }
-    furi_hal_subghz_idle();
+    subghz_devices_idle(app->txrx->radio_device);
     app->txrx->txrx_state = TPMSTxRxStateIDLE;
 }
 
 void tpms_sleep(TPMSApp* app) {
     furi_assert(app);
-    furi_hal_subghz_sleep();
+    subghz_devices_sleep(app->txrx->radio_device);
     app->txrx->txrx_state = TPMSTxRxStateSleep;
 }
 
@@ -124,7 +139,7 @@ void tpms_hopper_update(TPMSApp* app) {
     float rssi = -127.0f;
     if(app->txrx->hopper_state != TPMSHopperStateRSSITimeOut) {
         // See RSSI Calculation timings in CC1101 17.3 RSSI
-        rssi = furi_hal_subghz_get_rssi();
+        rssi = subghz_devices_get_rssi(app->txrx->radio_device);
 
         // Stay if RSSI is high enough
         if(rssi > -90.0f) {

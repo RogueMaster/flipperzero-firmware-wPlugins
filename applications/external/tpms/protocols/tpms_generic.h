@@ -15,7 +15,9 @@
 extern "C" {
 #endif
 
-#define TPMS_NO_BATT 0xFF
+#define TPMS_NO_BATT     0xFF
+#define TPMS_NO_TEMP     (-999.0f)
+#define TPMS_NO_PRESSURE (-999.0f)
 
 typedef struct TPMSBlockGeneric TPMSBlockGeneric;
 
