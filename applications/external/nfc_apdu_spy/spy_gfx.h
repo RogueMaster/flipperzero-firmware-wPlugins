@@ -67,7 +67,8 @@ static void gfx_fill(int x0, int y0, int x1, int y1, uint8_t l) {
     if(x1 > 127) x1 = 127;
     if(y1 > 63) y1 = 63;
     for(int y = y0; y <= y1; y++)
-        for(int x = x0; x <= x1; x++) lev[y][x] = l;
+        for(int x = x0; x <= x1; x++)
+            lev[y][x] = l;
 }
 
 static inline void gfx_px(int x, int y, uint8_t l, int ymax) {
@@ -83,7 +84,8 @@ static void gfx_char(const SpyFont* f, int x, int y, char c, uint8_t l, int ymax
 }
 
 static void gfx_text(const SpyFont* f, int x, int y, const char* s, uint8_t l, int ymax) {
-    for(; *s; s++, x += f->w) gfx_char(f, x, y, *s, l, ymax);
+    for(; *s; s++, x += f->w)
+        gfx_char(f, x, y, *s, l, ymax);
 }
 
 // width of the inked part of a text
@@ -139,13 +141,21 @@ static void gfx_tri(int x, int y, int h, uint8_t l) {
     int mid = (h - 1) / 2;
     for(int r = 0; r < h; r++) {
         int len = (r <= mid ? r : h - 1 - r) + 1;
-        for(int c = 0; c < len; c++) gfx_px(x + c, y + r, l, 63);
+        for(int c = 0; c < len; c++)
+            gfx_px(x + c, y + r, l, 63);
     }
 }
 
 // text clipped to the horizontal range [xmin, xmax] (for a scrolling marquee)
-static void
-    gfx_text_clip(const SpyFont* f, int x, int y, const char* s, uint8_t l, int ymax, int xmin, int xmax) {
+static void gfx_text_clip(
+    const SpyFont* f,
+    int x,
+    int y,
+    const char* s,
+    uint8_t l,
+    int ymax,
+    int xmin,
+    int xmax) {
     for(; *s; s++, x += f->w) {
         char c = *s;
         if(c < 32 || c > 126) c = '?';
@@ -184,7 +194,8 @@ static void gfx_overlay(const SpyOverlay* o) {
 // status text (1-bit mode): status left, Stop button sprite on the right
 static void gfx_status_text(const char* status) {
     gfx_fill(0, 52, 127, 63, 0);
-    for(int x = 0; x < 128; x++) lev[51][x] = GRAY_P;
+    for(int x = 0; x < 128; x++)
+        lev[51][x] = GRAY_P;
     gfx_text(&font_status, 2, STATUS_TOP, status, GRAY_P, 63);
     gfx_button(&btn_stop, 128 - btn_stop.w, 64 - btn_stop.h);
 }
@@ -196,7 +207,8 @@ static void gfx_status_bar(const char* status) {
     const int bpr = (STOP_W + 7) / 8;
     for(int j = 0; j < STOP_H; j++)
         for(int i = 0; i < STOP_W; i++)
-            lev[STOP_Y + j][STOP_X + i] = (art_stop[j * bpr + (i >> 3)] >> (i & 7)) & 1 ? GRAY_P : 0;
+            lev[STOP_Y + j][STOP_X + i] = (art_stop[j * bpr + (i >> 3)] >> (i & 7)) & 1 ? GRAY_P :
+                                                                                          0;
 }
 
 // monitor window (from the picture: see-through dark glass with a white frame)
@@ -214,13 +226,8 @@ static void gfx_box_background(void) {
 
 // monitor window with the live log. ink = text tone (0 = white)
 // bw = 1-bit mode: black window with the white frame picture, else gray glass
-static void gfx_log_box(
-    char lines[][BOX_CHARS + 1],
-    int n,
-    int typed,
-    bool cursor,
-    uint8_t ink,
-    bool bw) {
+static void
+    gfx_log_box(char lines[][BOX_CHARS + 1], int n, int typed, bool cursor, uint8_t ink, bool bw) {
     if(bw) {
         gfx_fill(BOX_X0, BOX_Y0, BOX_X1, BOX_Y1, GRAY_P);
         gfx_overlay(&ov_frame);

@@ -1,0 +1,15 @@
+App(
+    appid="wifi_hunter",
+    name="WiFi Hunter [ESP32]",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="wifi_hunter_app",
+    stack_size=4 * 1024,
+    sources=["wifi_hunter.c", "core/*.c"],
+    fap_file_assets="files",
+    fap_icon="wifi_hunter.png",
+    fap_category="GPIO/ESP32",
+    fap_author="mhs30",
+    fap_weburl="https://github.com/mhs30/flipperzero-wifi-hunter",
+    fap_version="0.1",
+    fap_description="Find a WiFi network, device, camera or rogue hotspot by walking toward its signal. Get warned about deauth, evil twins, Pineapples and more. Needs the WiFi Dev Board running Marauder.",
+)

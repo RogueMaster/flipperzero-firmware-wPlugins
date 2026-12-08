@@ -1,0 +1,15 @@
+App(
+    appid="aura",
+    name="aura [haito]",
+    apptype=FlipperAppType.EXTERNAL,
+    targets=["f7"],
+    entry_point="haito_aura_app",
+    stack_size=4 * 1024,
+    fap_icon="haito_aura.png",
+    fap_icon_assets_symbol="haito_aura",
+    fap_category="GPIO/ESP32",
+    fap_author="[haito]",
+    fap_weburl="https://github.com/alainszerdahelyi/haito-aura",
+    fap_version="0.9",
+    fap_description="Shows the radio activity around you. Defensive RF hygiene scanner by [haito].",
+)

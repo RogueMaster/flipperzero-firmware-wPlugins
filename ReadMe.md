@@ -91,6 +91,8 @@ This software is for experimental purposes only and is not meant for any illegal
 - Added: [IL Check v1.0 (By mishamyte)](https://github.com/xMasterX/all-the-plugins/tree/dev/base_pack/il_check)
 - Added: [NFC APDU Spy v1.0.2 (By Menrix)](https://github.com/Menrix/NFC_Apdu_Spy)
 - Added: [Gotchiflip v0.2 (By kyotoplaya)](https://github.com/kyotoplaya/gotchiflip) `Req: ESP32-WROOM-32`
+- Added: [Aura v0.9 (By haito)](https://github.com/alainszerdahelyi/haito-aura) `Req: ESP32/NRF24`
+- Added: [WiFi Hunter v0.1 (By mhs30)](https://github.com/mhs30/flipperzero-wifi-hunter) `Req: ESP32`
 
 <a name="release"></a>
 
@@ -454,6 +456,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Atari SIO Emulator v0.5 (By cepetr)](https://github.com/cepetr/sio2flip) | `GPIO` |
 | [ATM Player v1.0.8 (By apfxtech)](https://github.com/apfxtech/FlipperATM) - Four-channel tracker music player | `Media` |
 | [Atomic Dice Roller v1.1 (By nmrr)](https://github.com/nmrr/flipperzero-atomicdiceroller) | `GPIO/Sensors` |
+| [Aura v0.9 (By haito)](https://github.com/alainszerdahelyi/haito-aura) `Req: ESP32/NRF24` | `GPIO/ESP32` |
 | [Authenticator/TOTP v5.19.0 (By akopachov)](https://github.com/akopachov/flipper-zero_authenticator) | `Tools` |
 | [AVR Flasher v1.5 (By Skorpionm)](https://github.com/flipperdevices/flipperzero-firmware/pull/2475) | `GPIO/Debug` |
 | [AVR UPDI v0.2 (By gztproject)](https://github.com/gztproject/avr-updi) - AVR microcontroller programmer | `GPIO` |
@@ -1192,6 +1195,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [WiFi (Deauther) V2 (By Timmotools)](https://github.com/Timmotools/flipperzero_esp8266_deautherv2) `Req: ESP8266` | `GPIO/ESP8266` |
 | [WiFi (Marauder) v0.8.0 (By 0xchocolate & tcpassos)](https://github.com/0xchocolate/flipperzero-wifi-marauder) `Req: ESP32` with [ESP32 MARAUDER Firmware](https://github.com/justcallmekoko/ESP32Marauder/releases/latest) | `GPIO/ESP32` |
 | [WiFi Census v0.1.33 (By Endika)](https://github.com/Endika/flipper-wifi-census) `Req: ESP32` | `GPIO/ESP32` |
+| [WiFi Hunter v0.1 (By mhs30)](https://github.com/mhs30/flipperzero-wifi-hunter) `Req: ESP32` | `GPIO/ESP32` |
 | [Wifi Internet Watch v1.3 (By DruzhininPavel)](https://github.com/DruzhininPavel/wifi-internet-watch-flipper) `Req: ESP32` | `GPIO/ESP32` |
 | [Wifi Mapping (By carvilsi)](https://github.com/carvilsi/flipper0-wifi-map/tree/main) `Req: ESP32` | `GPIO/ESP32` |
 | [Wifi Radio v1.0 (By thecoolguy2001)](https://github.com/thecoolguy2001/flipper-wifi-radio) `Req: ESP32` | `GPIO/ESP32` |

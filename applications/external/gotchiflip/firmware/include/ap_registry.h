@@ -50,11 +50,9 @@ public:
     void begin();
 
     bool upsert(const ApInfo& ap, uint32_t now_ms);
-    void noteClient(const uint8_t bssid[6], const uint8_t client[6],
-                    uint32_t now_ms);
+    void noteClient(const uint8_t bssid[6], const uint8_t client[6], uint32_t now_ms);
 
-    bool markInteresting(const uint8_t bssid[6], uint8_t channel,
-                         uint32_t now_ms);
+    bool markInteresting(const uint8_t bssid[6], uint8_t channel, uint32_t now_ms);
     bool shouldForwardBeacon(const uint8_t bssid[6], uint32_t now_ms);
     bool isInteresting(const uint8_t bssid[6]);
 
@@ -98,8 +96,7 @@ private:
     };
 
     ApRecord* findApLocked(const uint8_t bssid[6]);
-    ClientRecord* findClientLocked(const uint8_t bssid[6],
-                                   const uint8_t mac[6]);
+    ClientRecord* findClientLocked(const uint8_t bssid[6], const uint8_t mac[6]);
     ClientRecord* allocClientLocked(uint32_t now_ms);
     size_t freshClientsLocked(const uint8_t bssid[6], uint32_t now_ms);
 

@@ -17,27 +17,37 @@ class DeauthModule {
 public:
     void begin();
 
-    void setEnabled(bool enabled) { enabled_ = enabled; }
-    bool enabled() const { return enabled_; }
+    void setEnabled(bool enabled) {
+        enabled_ = enabled;
+    }
+    bool enabled() const {
+        return enabled_;
+    }
 
     // Send a burst of up to PWNA_DEAUTH_BURST deauth frames.
     // If clients is nullptr or client_count == 0, uses broadcast destination.
     // Returns the number of frames actually sent.
-    uint16_t sendBurst(const uint8_t bssid[6],
-                       const uint8_t clients[][6], size_t client_count);
+    uint16_t sendBurst(const uint8_t bssid[6], const uint8_t clients[][6], size_t client_count);
 
     // Legacy single-frame send (kept for compatibility).
-    bool send(const uint8_t bssid[6], const uint8_t station[6],
-              uint8_t reason = PWNA_DEAUTH_REASON);
+    bool
+        send(const uint8_t bssid[6], const uint8_t station[6], uint8_t reason = PWNA_DEAUTH_REASON);
 
-    uint32_t sentCount() const { return sent_; }
-    uint32_t attemptsCount() const { return attempts_; }
-    int lastError() const { return last_error_; }
-    int lastStaError() const { return last_sta_error_; }
+    uint32_t sentCount() const {
+        return sent_;
+    }
+    uint32_t attemptsCount() const {
+        return attempts_;
+    }
+    int lastError() const {
+        return last_error_;
+    }
+    int lastStaError() const {
+        return last_sta_error_;
+    }
 
 private:
-    bool sendOne(const uint8_t bssid[6], const uint8_t station[6],
-                 uint8_t reason);
+    bool sendOne(const uint8_t bssid[6], const uint8_t station[6], uint8_t reason);
     bool rateLimitOk();
 
     bool enabled_ = false;

@@ -16,21 +16,21 @@ constexpr uint32_t kLinkTypeRadiotap = 127;
 constexpr uint8_t kRadiotapLen = 13;
 
 uint16_t channelToFreq(uint8_t channel) {
-    if (channel == 14) {
+    if(channel == 14) {
         return 2484;
     }
-    if (channel >= 1 && channel <= 13) {
+    if(channel >= 1 && channel <= 13) {
         return static_cast<uint16_t>(2407 + channel * 5);
     }
-    if (channel >= 32) {
+    if(channel >= 32) {
         return static_cast<uint16_t>(5000 + channel * 5);
     }
     return 2412;
 }
 
 void writeLe16(File& file, uint16_t value) {
-    const uint8_t bytes[2] = {static_cast<uint8_t>(value & 0xff),
-                               static_cast<uint8_t>((value >> 8) & 0xff)};
+    const uint8_t bytes[2] = {
+        static_cast<uint8_t>(value & 0xff), static_cast<uint8_t>((value >> 8) & 0xff)};
     file.write(bytes, sizeof(bytes));
 }
 
@@ -46,32 +46,32 @@ void writeLe32(File& file, uint32_t value) {
 
 portMUX_TYPE g_stats_mux = portMUX_INITIALIZER_UNLOCKED;
 
-}  // namespace
+} // namespace
 
 bool PcapStorage::begin() {
-    if (mounted_) {
+    if(mounted_) {
         return true;
     }
 
     SPI.begin(PWNA_SD_SCK, PWNA_SD_MISO, PWNA_SD_MOSI, PWNA_SD_CS);
-    if (!SD.begin(PWNA_SD_CS, SPI, PWNA_SD_SPI_HZ)) {
+    if(!SD.begin(PWNA_SD_CS, SPI, PWNA_SD_SPI_HZ)) {
         return false;
     }
     SD.mkdir(PWNA_PCAP_DIR);
     mounted_ = true;
 
-    if (file_mutex_ == nullptr) {
+    if(file_mutex_ == nullptr) {
         file_mutex_ = xSemaphoreCreateMutex();
     }
-    if (queue_ == nullptr) {
+    if(queue_ == nullptr) {
         queue_ = xQueueCreate(PWNA_PCAP_QUEUE_DEPTH, sizeof(PacketJob));
     }
-    if (queue_ == nullptr || file_mutex_ == nullptr) {
+    if(queue_ == nullptr || file_mutex_ == nullptr) {
         mounted_ = false;
         return false;
     }
 
-    if (task_ == nullptr) {
+    if(task_ == nullptr) {
         xTaskCreate(writerTask, "pcap_writer", 4096, this, 1, &task_);
     }
     return true;
@@ -80,15 +80,15 @@ bool PcapStorage::begin() {
 void PcapStorage::end() {
     stopSession();
 
-    if (task_ != nullptr) {
+    if(task_ != nullptr) {
         vTaskDelete(task_);
         task_ = nullptr;
     }
-    if (queue_ != nullptr) {
+    if(queue_ != nullptr) {
         vQueueDelete(queue_);
         queue_ = nullptr;
     }
-    if (file_mutex_ != nullptr) {
+    if(file_mutex_ != nullptr) {
         vSemaphoreDelete(file_mutex_);
         file_mutex_ = nullptr;
     }
@@ -96,14 +96,14 @@ void PcapStorage::end() {
 }
 
 bool PcapStorage::startSession() {
-    if (!mounted_ || file_mutex_ == nullptr) {
+    if(!mounted_ || file_mutex_ == nullptr) {
         return false;
     }
-    if (xSemaphoreTake(file_mutex_, portMAX_DELAY) != pdTRUE) {
+    if(xSemaphoreTake(file_mutex_, portMAX_DELAY) != pdTRUE) {
         return false;
     }
 
-    if (active_) {
+    if(active_) {
         closeFileLocked();
     }
     const bool ok = openFileLocked();
@@ -112,10 +112,10 @@ bool PcapStorage::startSession() {
 }
 
 void PcapStorage::stopSession() {
-    if (file_mutex_ == nullptr) {
+    if(file_mutex_ == nullptr) {
         return;
     }
-    if (xSemaphoreTake(file_mutex_, portMAX_DELAY) != pdTRUE) {
+    if(xSemaphoreTake(file_mutex_, portMAX_DELAY) != pdTRUE) {
         return;
     }
     active_ = false;
@@ -123,10 +123,9 @@ void PcapStorage::stopSession() {
     xSemaphoreGive(file_mutex_);
 }
 
-bool PcapStorage::enqueuePacket(const uint8_t* frame, uint16_t len,
-                                 uint8_t channel, int8_t rssi) {
-    if (!active_ || queue_ == nullptr || frame == nullptr || len == 0 ||
-        len > PWNA_PCAP_MAX_PACKET) {
+bool PcapStorage::enqueuePacket(const uint8_t* frame, uint16_t len, uint8_t channel, int8_t rssi) {
+    if(!active_ || queue_ == nullptr || frame == nullptr || len == 0 ||
+       len > PWNA_PCAP_MAX_PACKET) {
         taskENTER_CRITICAL(&g_stats_mux);
         stats_.dropped++;
         taskEXIT_CRITICAL(&g_stats_mux);
@@ -134,7 +133,7 @@ bool PcapStorage::enqueuePacket(const uint8_t* frame, uint16_t len,
     }
 
     uint8_t* copy = static_cast<uint8_t*>(malloc(len));
-    if (copy == nullptr) {
+    if(copy == nullptr) {
         taskENTER_CRITICAL(&g_stats_mux);
         stats_.dropped++;
         taskEXIT_CRITICAL(&g_stats_mux);
@@ -143,7 +142,7 @@ bool PcapStorage::enqueuePacket(const uint8_t* frame, uint16_t len,
     memcpy(copy, frame, len);
 
     const PacketJob job = {len, channel, rssi, copy};
-    if (xQueueSend(queue_, &job, 0) != pdTRUE) {
+    if(xQueueSend(queue_, &job, 0) != pdTRUE) {
         free(copy);
         taskENTER_CRITICAL(&g_stats_mux);
         stats_.dropped++;
@@ -164,16 +163,16 @@ void PcapStorage::writerTask(void* arg) {
     auto* self = static_cast<PcapStorage*>(arg);
     PacketJob job = {};
 
-    for (;;) {
-        if (xQueueReceive(self->queue_, &job, portMAX_DELAY) != pdTRUE) {
+    for(;;) {
+        if(xQueueReceive(self->queue_, &job, portMAX_DELAY) != pdTRUE) {
             continue;
         }
-        if (job.data == nullptr) {
+        if(job.data == nullptr) {
             continue;
         }
 
-        if (xSemaphoreTake(self->file_mutex_, portMAX_DELAY) == pdTRUE) {
-            if (self->active_ && self->file_) {
+        if(xSemaphoreTake(self->file_mutex_, portMAX_DELAY) == pdTRUE) {
+            if(self->active_ && self->file_) {
                 self->writeRecord(job);
             }
             xSemaphoreGive(self->file_mutex_);
@@ -183,15 +182,17 @@ void PcapStorage::writerTask(void* arg) {
 }
 
 bool PcapStorage::openFileLocked() {
-    const uint32_t seconds =
-        static_cast<uint32_t>(esp_timer_get_time() / 1000000ULL);
+    const uint32_t seconds = static_cast<uint32_t>(esp_timer_get_time() / 1000000ULL);
     const uint32_t rnd = esp_random() & 0xffff;
-    snprintf(path_, sizeof(path_), PWNA_PCAP_DIR "/hs_%08lx_%04lx.pcap",
-             static_cast<unsigned long>(seconds),
-             static_cast<unsigned long>(rnd));
+    snprintf(
+        path_,
+        sizeof(path_),
+        PWNA_PCAP_DIR "/hs_%08lx_%04lx.pcap",
+        static_cast<unsigned long>(seconds),
+        static_cast<unsigned long>(rnd));
 
     file_ = SD.open(path_, FILE_WRITE);
-    if (!file_) {
+    if(!file_) {
         path_[0] = '\0';
         return false;
     }
@@ -205,7 +206,7 @@ bool PcapStorage::openFileLocked() {
 }
 
 void PcapStorage::closeFileLocked() {
-    if (file_) {
+    if(file_) {
         file_.flush();
         file_.close();
     }
@@ -252,4 +253,4 @@ void PcapStorage::writeRecord(const PacketJob& job) {
     taskEXIT_CRITICAL(&g_stats_mux);
 }
 
-#endif  // PWNA_HAS_SD
+#endif // PWNA_HAS_SD

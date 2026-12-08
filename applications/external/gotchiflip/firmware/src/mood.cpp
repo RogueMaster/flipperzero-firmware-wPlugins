@@ -5,7 +5,7 @@ constexpr uint32_t kBoredAfterMs = 60000;
 constexpr uint32_t kLonelyAfterMs = 300000;
 constexpr uint32_t kSleepAfterMs = 1800000;
 constexpr uint32_t kIdleSleepAfterMs = 600000;
-}  // namespace
+} // namespace
 
 void MoodEngine::onHandshake() {
     handshakes_++;
@@ -36,63 +36,61 @@ void MoodEngine::onAttackStop() {
 }
 
 void MoodEngine::tick(uint32_t now_ms, bool scanning) {
-    if (last_event_ms_ == 0) {
+    if(last_event_ms_ == 0) {
         last_event_ms_ = now_ms;
         mood_ = Mood::Bored;
         return;
     }
 
-    if (!scanning) {
-        if (now_ms - last_event_ms_ > kIdleSleepAfterMs) {
+    if(!scanning) {
+        if(now_ms - last_event_ms_ > kIdleSleepAfterMs) {
             mood_ = Mood::Sleeping;
         }
         return;
     }
 
-    const uint32_t idle = (now_ms >= last_event_ms_)
-                              ? (now_ms - last_event_ms_)
-                              : 0;
-    if (idle > kSleepAfterMs) {
+    const uint32_t idle = (now_ms >= last_event_ms_) ? (now_ms - last_event_ms_) : 0;
+    if(idle > kSleepAfterMs) {
         mood_ = Mood::Sleeping;
-    } else if (idle > kLonelyAfterMs) {
+    } else if(idle > kLonelyAfterMs) {
         mood_ = Mood::Lonely;
-    } else if (idle > kBoredAfterMs) {
+    } else if(idle > kBoredAfterMs) {
         mood_ = Mood::Bored;
     }
 }
 
 const char* MoodEngine::name() const {
-    switch (mood_) {
-        case Mood::Bored:
-            return "bored";
-        case Mood::Lonely:
-            return "lonely";
-        case Mood::Happy:
-            return "happy";
-        case Mood::Excited:
-            return "excited";
-        case Mood::Angry:
-            return "angry";
-        case Mood::Sleeping:
-            return "sleeping";
+    switch(mood_) {
+    case Mood::Bored:
+        return "bored";
+    case Mood::Lonely:
+        return "lonely";
+    case Mood::Happy:
+        return "happy";
+    case Mood::Excited:
+        return "excited";
+    case Mood::Angry:
+        return "angry";
+    case Mood::Sleeping:
+        return "sleeping";
     }
     return "bored";
 }
 
 const char* MoodEngine::face() const {
-    switch (mood_) {
-        case Mood::Bored:
-            return "(-_-)";
-        case Mood::Lonely:
-            return "(o_o)";
-        case Mood::Happy:
-            return "(^_^)";
-        case Mood::Excited:
-            return "(>_<)";
-        case Mood::Angry:
-            return "(>:[)";
-        case Mood::Sleeping:
-            return "(-.-)";
+    switch(mood_) {
+    case Mood::Bored:
+        return "(-_-)";
+    case Mood::Lonely:
+        return "(o_o)";
+    case Mood::Happy:
+        return "(^_^)";
+    case Mood::Excited:
+        return "(>_<)";
+    case Mood::Angry:
+        return "(>:[)";
+    case Mood::Sleeping:
+        return "(-.-)";
     }
     return "(o_o)";
 }

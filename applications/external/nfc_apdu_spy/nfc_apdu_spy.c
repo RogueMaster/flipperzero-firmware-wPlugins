@@ -54,19 +54,23 @@ static const uint16_t spy_rates[] = {60, 75, 90, 100, 120, 150};
 #define ACTIVE_MS    2000 // "SPYING" as long as the phone talked within this time
 #define DONE_SHOW_MS 3500 // "Data SAVED" + path before returning to the menu
 #define SCAN_SHOW_MS 1000 // SUCCESS / ERROR after a scan
-#define SCAN_BUSY_MS 500  // "SCANNING..." beat
+#define SCAN_BUSY_MS 500 // "SCANNING..." beat
 
 // ---------- scan feedback: sounds + vibration ----------
 // success: two rising notes in harmony (C5 -> G5, a fifth), short buzz
 // error: two falling, dissonant notes (Bb4 -> E4, a tritone), long buzz
 static const NotificationMessage m_c5 = {
-    .type = NotificationMessageTypeSoundOn, .data.sound = {.frequency = 523.25f, .volume = 1.0f}};
+    .type = NotificationMessageTypeSoundOn,
+    .data.sound = {.frequency = 523.25f, .volume = 1.0f}};
 static const NotificationMessage m_g5 = {
-    .type = NotificationMessageTypeSoundOn, .data.sound = {.frequency = 783.99f, .volume = 1.0f}};
+    .type = NotificationMessageTypeSoundOn,
+    .data.sound = {.frequency = 783.99f, .volume = 1.0f}};
 static const NotificationMessage m_bb4 = {
-    .type = NotificationMessageTypeSoundOn, .data.sound = {.frequency = 466.16f, .volume = 1.0f}};
+    .type = NotificationMessageTypeSoundOn,
+    .data.sound = {.frequency = 466.16f, .volume = 1.0f}};
 static const NotificationMessage m_e4 = {
-    .type = NotificationMessageTypeSoundOn, .data.sound = {.frequency = 329.63f, .volume = 1.0f}};
+    .type = NotificationMessageTypeSoundOn,
+    .data.sound = {.frequency = 329.63f, .volume = 1.0f}};
 // sound-only sequences (vibration is fired separately so both can be toggled)
 static const NotificationSequence seq_ok_sound = {
     &m_c5,
@@ -331,7 +335,8 @@ static void spy_parse_profile(NfcApduSpy* app, const char* text) {
     const char* line = text;
     while(line && *line) {
         const char* end = strchr(line, '\n');
-        while(*line == ' ' || *line == '\t') line++;
+        while(*line == ' ' || *line == '\t')
+            line++;
         if(*line && *line != '#' && *line != '\n' && *line != '\r') {
             const char* arg;
             if((arg = kw_match(line, "UID"))) {
@@ -353,12 +358,14 @@ static void spy_parse_profile(NfcApduSpy* app, const char* text) {
                     memcpy(ats, t, n);
                 }
             } else if((arg = kw_match(line, "RANDOM_UID"))) {
-                while(*arg == ' ' || *arg == '\t') arg++;
+                while(*arg == ' ' || *arg == '\t')
+                    arg++;
                 rnd = (*arg != '0');
             } else {
                 // answer line: <prefix hex> <answer hex>, or * <hex>
                 const char* sp = line;
-                while(*sp && *sp != ' ' && *sp != '\t' && *sp != '\n' && *sp != '\r') sp++;
+                while(*sp && *sp != ' ' && *sp != '\t' && *sp != '\n' && *sp != '\r')
+                    sp++;
                 if(*sp == ' ' || *sp == '\t') {
                     if(*line == '*') {
                         app->default_answer_len = (uint8_t)parse_hex(
@@ -381,7 +388,8 @@ static void spy_parse_profile(NfcApduSpy* app, const char* text) {
     }
 
     if(rnd)
-        for(int i = 0; i < uid_len; i++) uid[i] = (uint8_t)furi_hal_random_get();
+        for(int i = 0; i < uid_len; i++)
+            uid[i] = (uint8_t)furi_hal_random_get();
     iso14443_3a_set_uid(app->data, uid, uid_len);
     iso14443_3a_set_atqa(app->data, atqa);
     iso14443_3a_set_sak(app->data, sak);
@@ -430,7 +438,8 @@ static void spy_read_name(NfcApduSpy* app, const char* fname, char* out, size_t 
         char* h = strchr(buf, '#');
         if(h) {
             h++;
-            while(*h == ' ' || *h == '\t') h++;
+            while(*h == ' ' || *h == '\t')
+                h++;
             size_t k = 0;
             while(h[k] && h[k] != '\n' && h[k] != '\r' && k < out_len - 1) {
                 out[k] = h[k];
@@ -668,7 +677,8 @@ static void spy_file_puts(NfcApduSpy* app, const char* s) {
 }
 
 static void spy_hex_append(FuriString* s, const uint8_t* d, size_t n) {
-    for(size_t i = 0; i < n; i++) furi_string_cat_printf(s, "%02X", d[i]);
+    for(size_t i = 0; i < n; i++)
+        furi_string_cat_printf(s, "%02X", d[i]);
 }
 
 // opens a temporary log file. It is only renamed to a real name if the user saves.
@@ -768,7 +778,8 @@ static bool spy_scan_read(NfcApduSpy* app) {
         app->scan_sak = iso14443_3a_get_sak(d);
         iso14443_3a_get_atqa(d, app->scan_atqa);
         app->scan_uhex[0] = '\0';
-        for(size_t i = 0; i < ul && i < 7; i++) snprintf(&app->scan_uhex[i * 2], 3, "%02X", uid[i]);
+        for(size_t i = 0; i < ul && i < 7; i++)
+            snprintf(&app->scan_uhex[i * 2], 3, "%02X", uid[i]);
         ok = app->scan_uhex[0] != '\0';
     }
     iso14443_3a_free(d);
@@ -1041,7 +1052,8 @@ static int spy_flicker(void) {
 #define SEP_ROW 51 // the picture ends here (same line as the start screen)
 static void bar_base(void) {
     gfx_fill(0, 52, 127, 63, 0); // orange bar
-    for(int x = 0; x < 128; x++) lev[SEP_ROW][x] = GRAY_P; // separator at the picture edge
+    for(int x = 0; x < 128; x++)
+        lev[SEP_ROW][x] = GRAY_P; // separator at the picture edge
 }
 // back button at the right (sprite)
 static void bar_back(void) {
@@ -1069,7 +1081,8 @@ static void menu_row_y(int y, const char* left, const char* right, bool sel, boo
     if(active) gfx_fill(3, y + 4, 6, y + 8, ink); // marker dot for the active item
     gfx_text(&font_status, 11, y, left, ink, SEP_ROW - 1);
     if(right && right[0])
-        gfx_text(&font_status, rw - 3 - gfx_text_width(&font_status, right), y, right, ink, SEP_ROW - 1);
+        gfx_text(
+            &font_status, rw - 3 - gfx_text_width(&font_status, right), y, right, ink, SEP_ROW - 1);
 }
 static void menu_row(int idx, const char* left, const char* right, bool sel, bool active) {
     menu_row_y(ROW_Y0 + idx * ROW_H, left, right, sel, active, 127);
@@ -1079,7 +1092,8 @@ static void menu_row(int idx, const char* left, const char* right, bool sel, boo
 static void menu_scrollbar(int count, int top, int visible) {
     if(count <= visible) return;
     const int x = 125, y0 = 1, y1 = SEP_ROW - 2, h = y1 - y0;
-    for(int y = y0; y <= y1; y++) gfx_px(x, y, GRAY_P, 63); // track
+    for(int y = y0; y <= y1; y++)
+        gfx_px(x, y, GRAY_P, 63); // track
     int th = h * visible / count;
     if(th < 6) th = 6;
     int ty = y0 + (h - th) * top / (count - visible);
@@ -1173,7 +1187,8 @@ static void spy_draw_menu(NfcApduSpy* app) {
         menu_page("SETTINGS");
         menu_row_y(2, "Graphics", ">", app->sel_main == 0, false, 127);
         menu_row_y(14, "Info / About", ">", app->sel_main == 1, false, 127);
-        menu_row_y(26, "Sound", app->sound_on ? "< ON >" : "< OFF >", app->sel_main == 2, false, 127);
+        menu_row_y(
+            26, "Sound", app->sound_on ? "< ON >" : "< OFF >", app->sel_main == 2, false, 127);
         menu_row_y(
             38, "Vibration", app->vibro_on ? "< ON >" : "< OFF >", app->sel_main == 3, false, 127);
     } else if(app->menu == MenuGfx) {
@@ -1322,14 +1337,16 @@ static void spy_paint(NfcApduSpy* app, uint32_t pic) {
     case ScreenLog:
     case ScreenAsk: {
         bool busy = (now - app->last_activity) < ACTIVE_MS;
-        if(app->screen == ScreenLog && app->typed < (app->box_n ? (int)strlen(app->box[app->box_n - 1]) : 0)) {
+        if(app->screen == ScreenLog &&
+           app->typed < (app->box_n ? (int)strlen(app->box[app->box_n - 1]) : 0)) {
             app->typed += 2;
             gfx_log_box(app->box, app->box_n, app->typed, true, 0, bw);
         } else {
             char tmp[BOX_LINES][BOX_CHARS + 1];
             int n = 0;
             int from = app->box_n >= BOX_LINES ? app->box_n - (BOX_LINES - 1) : 0;
-            for(int i = from; i < app->box_n; i++) strcpy(tmp[n++], app->box[i]);
+            for(int i = from; i < app->box_n; i++)
+                strcpy(tmp[n++], app->box[i]);
             if(n < BOX_LINES) tmp[n++][0] = '\0';
             gfx_log_box(tmp, n, -1, (pic / 6) % 2 == 0, 0, bw);
         }
@@ -1365,7 +1382,8 @@ static void spy_paint(NfcApduSpy* app, uint32_t pic) {
         static const char* const l[3] = {"Select or", "scan a tag", "first!"};
         int ty = (BOX_Y0 + BOX_Y1) / 2 - 11;
         for(int i = 0; i < 3; i++, ty += 8)
-            gfx_text(&font_name, bcx - gfx_text_width(&font_name, l[i]) / 2, ty, l[i], 0, BOX_Y1 - 1);
+            gfx_text(
+                &font_name, bcx - gfx_text_width(&font_name, l[i]) / 2, ty, l[i], 0, BOX_Y1 - 1);
         bar_base();
         gfx_button(&btn_back, 128 - btn_back.w, 64 - btn_back.h);
         return;
@@ -1410,7 +1428,8 @@ static void draw_slow(Canvas* canvas, const uint8_t* picture) {
     memset(xbm, 0, sizeof(xbm));
     for(int y = 0; y < 64; y++)
         for(int x = 0; x < 128; x++)
-            if(picture[PX_IDX(x, y)] & PX_BIT(y)) xbm[y * 16 + (x >> 3)] |= (uint8_t)(1 << (x & 7));
+            if(picture[PX_IDX(x, y)] & PX_BIT(y))
+                xbm[y * 16 + (x >> 3)] |= (uint8_t)(1 << (x & 7));
     canvas_clear(canvas);
     canvas_set_color(canvas, ColorBlack);
     canvas_draw_xbm(canvas, 0, 0, 128, 64, xbm);
@@ -1442,7 +1461,8 @@ static void spy_settings_load(NfcApduSpy* app) {
         storage_file_read(f, buf, sizeof(buf) - 1);
         int m = 0, s = 0, r = 0, snd = 1, vib = 1;
         char tg[FNAME_LEN] = {0};
-        if(sscanf(buf, "v4 gray=%d s=%d rate=%d tag=%41s snd=%d vib=%d", &m, &s, &r, tg, &snd, &vib) >=
+        if(sscanf(
+               buf, "v4 gray=%d s=%d rate=%d tag=%41s snd=%d vib=%d", &m, &s, &r, tg, &snd, &vib) >=
            3) {
             app->gray = m != 0;
             if(s >= 3 && s <= GRAY_PMAX) g_p = s;
@@ -1690,8 +1710,7 @@ int32_t nfc_apdu_spy_app(void* p) {
                     app->sel_tag = (app->sel_tag + n - 1) % n;
                 else if(ev.key == InputKeyDown)
                     app->sel_tag = (app->sel_tag + 1) % n;
-                else if(
-                    ev.key == InputKeyOk && ev.type == InputTypeShort && app->profile_count > 0) {
+                else if(ev.key == InputKeyOk && ev.type == InputTypeShort && app->profile_count > 0) {
                     // choose this profile as the active target, back to the menu
                     spy_apply_profile(app, app->sel_tag);
                     app->had_saved_tag = true;
@@ -1812,8 +1831,7 @@ int32_t nfc_apdu_spy_app(void* p) {
             spy_goto_home(app);
         if(app->screen == ScreenNoTag && now - app->screen_since > 4000)
             app->menu = MenuHome; // auto-dismiss the notice
-        if(app->screen == ScreenDone && now - app->screen_since > DONE_SHOW_MS)
-            spy_goto_home(app);
+        if(app->screen == ScreenDone && now - app->screen_since > DONE_SHOW_MS) spy_goto_home(app);
 
         // ----- name keyboard (stock Flipper text input) -----
         // Runs its own event loop, so we hand the GUI/input back for the duration
@@ -1889,7 +1907,8 @@ int32_t nfc_apdu_spy_app(void* p) {
                 furi_delay_ms((uint32_t)(wait - 500) / 1000);
             else
                 furi_delay_tick(1);
-            while((int32_t)(next - DWT->CYCCNT) > 0) furi_thread_yield();
+            while((int32_t)(next - DWT->CYCCNT) > 0)
+                furi_thread_yield();
 
             gfx_render_subframe(sf, frame, gmode);
             if(screen)

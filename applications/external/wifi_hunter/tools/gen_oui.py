@@ -1,0 +1,140 @@
+#!/usr/bin/env python3
+"""Builds the maker table from the IEEE address list.
+
+Input : tools/data/oui.csv  (download: curl -o tools/data/oui.csv https://standards-oui.ieee.org/oui/oui.csv)
+Output: files/oui.bin        sorted 4-byte records (3-byte prefix, maker id), copied to the SD card
+        core/makers_gen.c    maker names and kinds, compiled into the app
+
+Only makers listed in RULES are kept, to keep the file small (about 13 KB,
+read-only on the SD card). Left out on purpose:
+- phone and Apple makers: phones, iPads and Macs use private addresses on
+  WiFi by default, which the app already labels "Phone/laptop";
+- router makers: routers show up as networks, and their names say enough.
+The kind is a guess about what that maker's WiFi devices usually are.
+First matching rule wins, so specific names come before general ones.
+"""
+import csv
+import pathlib
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+
+# (text in the IEEE organisation name, label shown on the Flipper, kind)
+RULES = [
+    ("Sony Interactive", "PlayStation", "KindConsole"),
+    ("Nintendo", "Nintendo", "KindConsole"),
+    ("Valve Corporation", "Valve", "KindConsole"),
+    ("Meta Platforms", "Meta", "KindHeadset"),
+    ("Oculus", "Meta", "KindHeadset"),
+    ("Beijing Xiaomi Electronics", "Xiaomi", "KindSmartHome"),
+    ("Intel Corporate", "Intel", "KindComputer"),
+    ("Raspberry Pi", "Raspberry Pi", "KindComputer"),
+    ("Liteon", "Lite-On", "KindComputer"),
+    ("LITE-ON Technology", "Lite-On", "KindComputer"),
+    ("AzureWave", "AzureWave", "KindComputer"),
+    ("Hon Hai", "Foxconn", "KindComputer"),
+    ("CLOUD NETWORK TECHNOLOGY", "Foxconn", "KindComputer"),
+    ("Cloud Network Technology", "Foxconn", "KindComputer"),
+    ("Wistron", "Wistron", "KindComputer"),
+    ("Quanta Computer", "Quanta", "KindComputer"),
+    ("COMPAL INFORMATION", "Compal", "KindComputer"),
+    ("Compal Electronics", "Compal", "KindComputer"),
+    ("Chicony", "Chicony", "KindComputer"),
+    ("Universal Global Scientific", "USI", "KindComputer"),
+    ("REALTEK", "Realtek", "KindComputer"),
+    ("Dell Inc", "Dell", "KindComputer"),
+    ("LENOVO", "Lenovo", "KindComputer"),
+    ("Microsoft Corporation", "Microsoft", "KindComputer"),
+    ("ASUSTek", "ASUS", "KindComputer"),
+    ("Espressif", "Espressif", "KindSmartHome"),
+    ("Tuya Smart", "Tuya", "KindSmartHome"),
+    ("Shelly", "Shelly", "KindSmartHome"),
+    ("BroadLink", "BroadLink", "KindSmartHome"),
+    ("Signify", "Philips Hue", "KindSmartHome"),
+    ("Philips Lighting", "Philips Hue", "KindSmartHome"),
+    ("iRobot", "iRobot", "KindSmartHome"),
+    ("ecobee", "ecobee", "KindSmartHome"),
+    ("Nest Labs", "Google Nest", "KindSmartHome"),
+    ("Google, Inc", "Google", "KindSmartHome"),
+    ("Amazon Technologies", "Amazon", "KindSmartHome"),
+    ("Amazon.com", "Amazon", "KindSmartHome"),
+    ("Murata Manufacturing", "Murata", "KindSmartHome"),
+    ("Hui Zhou Gaoshengda", "GSD", "KindSmartHome"),
+    ("Ring LLC", "Ring", "KindCamera"),
+    ("Hikvision", "Hikvision", "KindCamera"),
+    ("Dahua", "Dahua", "KindCamera"),
+    ("Wyze", "Wyze", "KindCamera"),
+    ("Reolink", "Reolink", "KindCamera"),
+    ("Roku", "Roku", "KindTv"),
+    ("LG Electronics", "LG", "KindTv"),
+    ("Sony Corporation", "Sony", "KindTv"),
+    ("Sony Home Entertainment", "Sony", "KindTv"),
+    ("SONOS", "Sonos", "KindSpeaker"),
+    ("Sonos", "Sonos", "KindSpeaker"),
+    ("Bose Corporation", "Bose", "KindSpeaker"),
+    ("HP Inc", "HP", "KindPrinter"),
+    ("Brother Industries", "Brother", "KindPrinter"),
+    ("Brother industries", "Brother", "KindPrinter"),
+    ("Seiko Epson", "Epson", "KindPrinter"),
+    ("CANON INC", "Canon", "KindPrinter"),
+    ("Garmin", "Garmin", "KindWearable"),
+    ("Fitbit", "Fitbit", "KindWearable"),
+    ("Withings", "Withings", "KindWearable"),
+    ("Tesla", "Tesla", "KindCar"),
+]
+
+
+def main():
+    labels = []  # (label, kind), index = maker id
+    records = {}
+    with open(ROOT / "tools/data/oui.csv", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            if row["Registry"] != "MA-L":
+                continue
+            org = row["Organization Name"]
+            for text, label, kind in RULES:
+                if text.lower() in org.lower():
+                    key = (label, kind)
+                    if key not in labels:
+                        labels.append(key)
+                    records[bytes.fromhex(row["Assignment"])] = labels.index(key)
+                    break
+    if len(records) * 4 > 16 * 1024:
+        sys.exit("oui.bin over 16 KB: keep the app light")
+    if len(labels) > 255:
+        sys.exit("too many makers for a 1-byte id")
+    for label, _ in labels:
+        assert len(label) <= 12, label
+
+    with open(ROOT / "files/oui.bin", "wb") as out:
+        for prefix in sorted(records):
+            out.write(prefix + bytes([records[prefix]]))
+
+    lines = [
+        "/* Generated by tools/gen_oui.py from the IEEE address list. Do not edit. */",
+        "#include <stddef.h>",
+        '#include "classify.h"',
+        "",
+        "static const char* const names[] = {",
+        *[f'    "{label}",' for label, _ in labels],
+        "};",
+        "static const uint8_t kinds[] = {",
+        *[f"    {kind}," for _, kind in labels],
+        "};",
+        f"const uint8_t maker_count = {len(labels)};",
+        "",
+        "const char* maker_name(uint8_t id) {",
+        "    return id < maker_count ? names[id] : NULL;",
+        "}",
+        "",
+        "DevKind maker_kind(uint8_t id) {",
+        "    return id < maker_count ? (DevKind)kinds[id] : KindUnknown;",
+        "}",
+        "",
+    ]
+    (ROOT / "core/makers_gen.c").write_text("\n".join(lines))
+    print(f"{len(records)} prefixes, {len(labels)} makers, {len(records) * 4} bytes")
+
+
+if __name__ == "__main__":
+    main()

@@ -27,14 +27,19 @@ public:
 
     bool startSession();
     void stopSession();
-    bool isActive() const { return active_; }
+    bool isActive() const {
+        return active_;
+    }
 
-    bool enqueuePacket(const uint8_t* frame, uint16_t len, uint8_t channel,
-                       int8_t rssi);
+    bool enqueuePacket(const uint8_t* frame, uint16_t len, uint8_t channel, int8_t rssi);
 
     Stats stats();
-    const char* currentFile() const { return path_; }
-    bool mounted() const { return mounted_; }
+    const char* currentFile() const {
+        return path_;
+    }
+    bool mounted() const {
+        return mounted_;
+    }
 
 private:
     struct PacketJob {
@@ -62,4 +67,4 @@ private:
     Stats stats_ = {};
 };
 
-#endif  // PWNA_HAS_SD
+#endif // PWNA_HAS_SD

@@ -24,7 +24,9 @@ public:
     // Re-evaluates idle moods. Call from loop().
     void tick(uint32_t now_ms, bool scanning);
 
-    Mood mood() const { return mood_; }
+    Mood mood() const {
+        return mood_;
+    }
     const char* name() const;
     const char* face() const;
 

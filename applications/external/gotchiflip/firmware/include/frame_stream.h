@@ -20,13 +20,18 @@ public:
     // Called from Wi-Fi callback. Copies the frame into the queue.
     // Returns false and increments dropped/oversize when the frame
     // cannot be accepted.
-    bool enqueue(const uint8_t* frame, uint16_t len, uint8_t channel,
-                 int8_t rssi);
+    bool enqueue(const uint8_t* frame, uint16_t len, uint8_t channel, int8_t rssi);
 
-    size_t queued() const { return queue_ != nullptr ? uxQueueMessagesWaiting(queue_) : 0; }
+    size_t queued() const {
+        return queue_ != nullptr ? uxQueueMessagesWaiting(queue_) : 0;
+    }
 
-    uint32_t droppedCount() const { return dropped_; }
-    uint32_t oversizeCount() const { return oversize_; }
+    uint32_t droppedCount() const {
+        return dropped_;
+    }
+    uint32_t oversizeCount() const {
+        return oversize_;
+    }
 
 private:
     struct FrameItem {

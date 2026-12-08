@@ -3,19 +3,19 @@
 #include <string.h>
 
 void Blacklist::begin() {
-    if (mutex_ == nullptr) {
+    if(mutex_ == nullptr) {
         mutex_ = xSemaphoreCreateMutex();
     }
 }
 
 bool Blacklist::contains(const uint8_t bssid[6]) {
-    if (mutex_ == nullptr || bssid == nullptr ||
-        xSemaphoreTake(mutex_, pdMS_TO_TICKS(2)) != pdTRUE) {
+    if(mutex_ == nullptr || bssid == nullptr ||
+       xSemaphoreTake(mutex_, pdMS_TO_TICKS(2)) != pdTRUE) {
         return false;
     }
     bool found = false;
-    for (size_t i = 0; i < count_; ++i) {
-        if (memcmp(entries_[i], bssid, 6) == 0) {
+    for(size_t i = 0; i < count_; ++i) {
+        if(memcmp(entries_[i], bssid, 6) == 0) {
             found = true;
             break;
         }
@@ -25,19 +25,19 @@ bool Blacklist::contains(const uint8_t bssid[6]) {
 }
 
 bool Blacklist::add(const uint8_t bssid[6]) {
-    if (mutex_ == nullptr || bssid == nullptr ||
-        xSemaphoreTake(mutex_, pdMS_TO_TICKS(10)) != pdTRUE) {
+    if(mutex_ == nullptr || bssid == nullptr ||
+       xSemaphoreTake(mutex_, pdMS_TO_TICKS(10)) != pdTRUE) {
         return false;
     }
 
     // Deduplicate.
-    for (size_t i = 0; i < count_; ++i) {
-        if (memcmp(entries_[i], bssid, 6) == 0) {
+    for(size_t i = 0; i < count_; ++i) {
+        if(memcmp(entries_[i], bssid, 6) == 0) {
             xSemaphoreGive(mutex_);
             return true;
         }
     }
-    if (count_ >= PWNA_BLACKLIST_MAX) {
+    if(count_ >= PWNA_BLACKLIST_MAX) {
         xSemaphoreGive(mutex_);
         return false;
     }
@@ -48,15 +48,15 @@ bool Blacklist::add(const uint8_t bssid[6]) {
 }
 
 bool Blacklist::remove(const uint8_t bssid[6]) {
-    if (mutex_ == nullptr || bssid == nullptr ||
-        xSemaphoreTake(mutex_, pdMS_TO_TICKS(10)) != pdTRUE) {
+    if(mutex_ == nullptr || bssid == nullptr ||
+       xSemaphoreTake(mutex_, pdMS_TO_TICKS(10)) != pdTRUE) {
         return false;
     }
     bool found = false;
-    for (size_t i = 0; i < count_; ++i) {
-        if (memcmp(entries_[i], bssid, 6) == 0) {
+    for(size_t i = 0; i < count_; ++i) {
+        if(memcmp(entries_[i], bssid, 6) == 0) {
             // Shift remaining entries down.
-            for (size_t j = i; j + 1 < count_; ++j) {
+            for(size_t j = i; j + 1 < count_; ++j) {
                 memcpy(entries_[j], entries_[j + 1], 6);
             }
             count_--;
@@ -69,7 +69,7 @@ bool Blacklist::remove(const uint8_t bssid[6]) {
 }
 
 void Blacklist::clear() {
-    if (mutex_ == nullptr || xSemaphoreTake(mutex_, pdMS_TO_TICKS(10)) != pdTRUE) {
+    if(mutex_ == nullptr || xSemaphoreTake(mutex_, pdMS_TO_TICKS(10)) != pdTRUE) {
         return;
     }
     count_ = 0;
@@ -78,7 +78,7 @@ void Blacklist::clear() {
 }
 
 size_t Blacklist::count() {
-    if (mutex_ == nullptr || xSemaphoreTake(mutex_, pdMS_TO_TICKS(5)) != pdTRUE) {
+    if(mutex_ == nullptr || xSemaphoreTake(mutex_, pdMS_TO_TICKS(5)) != pdTRUE) {
         return 0;
     }
     const size_t c = count_;
@@ -87,11 +87,10 @@ size_t Blacklist::count() {
 }
 
 bool Blacklist::at(size_t index, uint8_t out[6]) {
-    if (mutex_ == nullptr || out == nullptr ||
-        xSemaphoreTake(mutex_, pdMS_TO_TICKS(5)) != pdTRUE) {
+    if(mutex_ == nullptr || out == nullptr || xSemaphoreTake(mutex_, pdMS_TO_TICKS(5)) != pdTRUE) {
         return false;
     }
-    if (index >= count_) {
+    if(index >= count_) {
         xSemaphoreGive(mutex_);
         return false;
     }
