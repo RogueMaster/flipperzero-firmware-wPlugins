@@ -111,8 +111,6 @@ void tpms_scene_receiver_on_enter(void* context) {
     str_buff = furi_string_alloc();
 
     if(app->txrx->rx_key_state == TPMSRxKeyStateIDLE) {
-        tpms_preset_init(
-            app, "AM650", subghz_setting_get_default_frequency(app->setting), NULL, 0);
         tpms_history_reset(app->txrx->history);
         app->txrx->rx_key_state = TPMSRxKeyStateStart;
     }
@@ -170,8 +168,6 @@ bool tpms_scene_receiver_on_event(void* context, SceneManagerEvent event) {
             subghz_receiver_set_rx_callback(app->txrx->receiver, NULL, app);
 
             app->txrx->rx_key_state = TPMSRxKeyStateIDLE;
-            tpms_preset_init(
-                app, "AM650", subghz_setting_get_default_frequency(app->setting), NULL, 0);
             if(scene_manager_has_previous_scene(app->scene_manager, TPMSSceneStart)) {
                 consumed = scene_manager_search_and_switch_to_previous_scene(
                     app->scene_manager, TPMSSceneStart);
@@ -206,7 +202,7 @@ bool tpms_scene_receiver_on_event(void* context, SceneManagerEvent event) {
             tpms_scene_receiver_update_statusbar(app);
         }
         // Get current RSSI
-        float rssi = furi_hal_subghz_get_rssi();
+        float rssi = subghz_devices_get_rssi(app->txrx->radio_device);
         tpms_view_receiver_set_rssi(app->tpms_receiver, rssi);
 
         if(app->txrx->txrx_state == TPMSTxRxStateRx) {

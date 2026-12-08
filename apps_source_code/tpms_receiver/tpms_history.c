@@ -11,6 +11,7 @@
 
 typedef struct {
     FuriString* item_str;
+    FuriString* protocol_name;
     FlipperFormat* flipper_string;
     uint8_t type;
     uint32_t id;
@@ -47,6 +48,7 @@ void tpms_history_free(TPMSHistory* instance) {
     for
         M_EACH(item, instance->history->data, TPMSHistoryItemArray_t) {
             furi_string_free(item->item_str);
+            furi_string_free(item->protocol_name);
             furi_string_free(item->preset->name);
             free(item->preset);
             flipper_format_free(item->flipper_string);
@@ -81,6 +83,7 @@ void tpms_history_reset(TPMSHistory* instance) {
     for
         M_EACH(item, instance->history->data, TPMSHistoryItemArray_t) {
             furi_string_free(item->item_str);
+            furi_string_free(item->protocol_name);
             furi_string_free(item->preset->name);
             free(item->preset);
             flipper_format_free(item->flipper_string);
@@ -157,7 +160,10 @@ TPMSHistoryStateAddKey
     instance->last_update_timestamp = furi_get_tick();
 
     FlipperFormat* fff = flipper_format_string_alloc();
+    FuriString* proto_name = furi_string_alloc();
     uint32_t id = 0;
+    float new_pressure = TPMS_NO_PRESSURE;
+    float new_temp = TPMS_NO_TEMP;
     subghz_protocol_decoder_base_serialize(decoder_base, fff, preset);
 
     do {
@@ -165,22 +171,47 @@ TPMSHistoryStateAddKey
             FURI_LOG_E(TAG, "Rewind error");
             break;
         }
+        if(!flipper_format_read_string(fff, "Protocol", proto_name)) {
+            FURI_LOG_E(TAG, "Missing Protocol");
+            break;
+        }
         if(!flipper_format_read_uint32(fff, "Id", (uint32_t*)&id, 1)) {
             FURI_LOG_E(TAG, "Missing Id");
             break;
         }
+        flipper_format_read_float(fff, "Pressure", &new_pressure, 1);
+        flipper_format_read_float(fff, "Temp", &new_temp, 1);
     } while(false);
     flipper_format_free(fff);
 
-    // Update record if found
+    // Update record if found (match both protocol name and ID)
     bool sensor_found = false;
     for(size_t i = 0; i < TPMSHistoryItemArray_size(instance->history->data); i++) {
         TPMSHistoryItem* item = TPMSHistoryItemArray_get(instance->history->data, i);
-        if(item->id == id) {
+        if(item->id == id && furi_string_equal(item->protocol_name, proto_name)) {
             sensor_found = true;
+            float prev_pressure = TPMS_NO_PRESSURE;
+            float prev_temp = TPMS_NO_TEMP;
+            if(flipper_format_rewind(item->flipper_string)) {
+                flipper_format_read_float(item->flipper_string, "Pressure", &prev_pressure, 1);
+                flipper_format_read_float(item->flipper_string, "Temp", &prev_temp, 1);
+            }
+
             Stream* flipper_string_stream = flipper_format_get_raw_stream(item->flipper_string);
             stream_clean(flipper_string_stream);
             subghz_protocol_decoder_base_serialize(decoder_base, item->flipper_string, preset);
+
+            /* Preserve prior pressure/temperature for alternating protocols (e.g. SmarTire). */
+            if(new_pressure <= -900.0f && prev_pressure > -900.0f) {
+                flipper_format_rewind(item->flipper_string);
+                flipper_format_update_float(item->flipper_string, "Pressure", &prev_pressure, 1);
+            }
+            if(new_temp <= -900.0f && prev_temp > -900.0f) {
+                flipper_format_rewind(item->flipper_string);
+                flipper_format_update_float(item->flipper_string, "Temp", &prev_temp, 1);
+            }
+
+            furi_string_free(proto_name);
             return TPMSHistoryStateAddKeyUpdateData;
         }
     }
@@ -196,37 +227,17 @@ TPMSHistoryStateAddKey
         item->preset->data = preset->data;
         item->preset->data_size = preset->data_size;
         item->id = id;
+        item->protocol_name = proto_name;
 
         item->item_str = furi_string_alloc();
         item->flipper_string = flipper_format_string_alloc();
         subghz_protocol_decoder_base_serialize(decoder_base, item->flipper_string, preset);
 
-        do {
-            if(!flipper_format_rewind(item->flipper_string)) {
-                FURI_LOG_E(TAG, "Rewind error");
-                break;
-            }
-            if(!flipper_format_read_string(
-                   item->flipper_string, "Protocol", instance->tmp_string)) {
-                FURI_LOG_E(TAG, "Missing Protocol");
-                break;
-            }
-
-            if(!flipper_format_rewind(item->flipper_string)) {
-                FURI_LOG_E(TAG, "Rewind error");
-                break;
-            }
-            uint32_t id = 0;
-            if(!flipper_format_read_uint32(item->flipper_string, "Id", &id, 1)) {
-                FURI_LOG_E(TAG, "Missing Id");
-                break;
-            }
-            furi_string_cat_printf(instance->tmp_string, " %lX", id);
-
-            furi_string_set(item->item_str, instance->tmp_string);
-        } while(false);
+        furi_string_printf(
+            item->item_str, "%s %lX", furi_string_get_cstr(item->protocol_name), id);
         instance->last_index_write++;
         return TPMSHistoryStateAddKeyNewDada;
     }
+    furi_string_free(proto_name);
     return TPMSHistoryStateAddKeyUnknown;
 }

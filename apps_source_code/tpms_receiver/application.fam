@@ -7,7 +7,7 @@ App(
     requires=["gui"],
     stack_size=4 * 1024,
     fap_icon="tpms_10px.png",
-    fap_version="1.0",
+    fap_version="2.0",
     fap_author="@wosk",
     fap_weburl="https://github.com/wosk/flipperzero-tpms",
     fap_description="Use SubGHz and RFID to read or activate TPMS sensors",

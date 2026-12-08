@@ -1,6 +1,7 @@
 #include "../tpms_app_i.h"
 #include "../helpers/tpms_types.h"
-#include "../protocols/protocol_items.h"
+#include "../protocols/tpms_proto.h"
+#include <string.h>
 
 void tpms_scene_about_widget_callback(GuiButtonType result, InputType type, void* context) {
     TPMSApp* app = context;
@@ -37,27 +38,21 @@ void tpms_scene_about_on_enter(void* context) {
 
     furi_string_cat_printf(temp_str, "Supported protocols:\n");
 
-    for(size_t i = 0; i < subghz_protocol_registry_count(&tpms_protocol_registry); ++i) {
-        char* frequency = NULL;
-        char* modulation = NULL;
-        const SubGhzProtocol* protocol =
-            subghz_protocol_registry_get_by_index(&tpms_protocol_registry, i);
+    const char* prev_label = NULL;
+    for(uint8_t i = 0; i < tpms_protocol_count; ++i) {
+        const TpmsProtocol* protocol = &tpms_protocols[i];
+        if(prev_label && strcmp(prev_label, protocol->label) == 0) continue;
+        prev_label = protocol->label;
 
-        if((protocol->flag & SubGhzProtocolFlag_433) &&
-           (protocol->flag & SubGhzProtocolFlag_315)) {
-            frequency = "433|315";
-        } else if(protocol->flag & SubGhzProtocolFlag_433) {
+        const char* frequency = "433|315";
+        if(protocol->band_flags == TPMS_BAND_433) {
             frequency = "433";
-        } else if(protocol->flag & SubGhzProtocolFlag_315) {
+        } else if(protocol->band_flags == TPMS_BAND_315) {
             frequency = "315";
         }
 
-        if(protocol->flag & SubGhzProtocolFlag_AM) {
-            modulation = "AM";
-        } else if(protocol->flag & SubGhzProtocolFlag_FM) {
-            modulation = "FM";
-        }
-        furi_string_cat_printf(temp_str, "%s (%s %s)\n", protocol->name, frequency, modulation);
+        const char* modulation = (protocol->modulation == TpmsModulationOok) ? "OOK" : "FSK";
+        furi_string_cat_printf(temp_str, "%s (%s %s)\n", protocol->label, frequency, modulation);
     }
 
     widget_add_text_scroll_element(app->widget, 0, 16, 128, 50, furi_string_get_cstr(temp_str));
