@@ -1,4 +1,5 @@
 #include "seader_credential.h"
+#include "trace_log.h"
 
 #include <toolbox/path.h>
 #include <flipper_format/flipper_format.h>
@@ -170,7 +171,7 @@ static bool seader_credential_load(SeaderCredential* cred, FuriString* path, boo
         }
     }
     if(parsed) {
-        FURI_LOG_I(TAG, "PACS: (%d) %016llx", cred->bit_length, cred->credential);
+        SEADER_LOG_I(TAG, "PACS: (%d) %016llx", cred->bit_length, cred->credential);
     }
 
     furi_string_free(temp_str);
@@ -203,7 +204,7 @@ bool seader_credential_save_mfc(SeaderCredential* cred, const char* name) {
         furi_string_printf(
             temp_str, "%s/%s%s", SEADER_APP_MFC_FOLDER, name, SEADER_APP_MFC_EXTENSION);
 
-        FURI_LOG_D(TAG, "Save as MFC [%s]", furi_string_get_cstr(temp_str));
+        SEADER_LOG_D(TAG, "Save as MFC [%s]", furi_string_get_cstr(temp_str));
 
         mf_classic_reset(mf_data);
         mf_data->type = MfClassicType1k;
@@ -302,7 +303,7 @@ bool seader_credential_save_agnostic(SeaderCredential* cred, const char* name) {
                 temp_str, "%s/%s%s", STORAGE_APP_DATA_PATH_PREFIX, name, SEADER_APP_EXTENSION);
         }
 
-        FURI_LOG_D(TAG, "Save as Seader [%s]", furi_string_get_cstr(temp_str));
+        SEADER_LOG_D(TAG, "Save as Seader [%s]", furi_string_get_cstr(temp_str));
 
         // Open file
         if(!flipper_format_file_open_always(file, furi_string_get_cstr(temp_str))) break;
@@ -354,10 +355,10 @@ bool seader_credential_save_picopass(SeaderCredential* cred, const char* name) {
     storage_simply_mkdir(cred->storage, EXT_PATH("apps_data/picopass"));
     furi_string_printf(temp_str, "%s/%s%s", EXT_PATH("apps_data/picopass"), name, ".picopass");
 
-    FURI_LOG_D(TAG, "Save as Picopass [%s]", furi_string_get_cstr(temp_str));
+    SEADER_LOG_D(TAG, "Save as Picopass [%s]", furi_string_get_cstr(temp_str));
     uint64_t sentinel = 1ULL << cred->bit_length;
     uint64_t swapped = __builtin_bswap64(cred->credential | sentinel);
-    // FURI_LOG_D(TAG, "PACS: (%d) %016llx | %016llx => %016llx", cred->bit_length, cred->credential, sentinel, swapped);
+    // SEADER_LOG_D(TAG, "PACS: (%d) %016llx | %016llx => %016llx", cred->bit_length, cred->credential, sentinel, swapped);
     do {
         if(!flipper_format_file_open_always(file, furi_string_get_cstr(temp_str))) break;
         if(!flipper_format_write_header_cstr(file, "Flipper Picopass device", 1)) break;
@@ -484,7 +485,7 @@ bool seader_credential_save_rfid(SeaderCredential* cred, const char* name) {
     ProtocolDict* dict = protocol_dict_alloc(lfrfid_protocols, LFRFIDProtocolMax);
     ProtocolId protocol = LFRFIDProtocolHidGeneric;
 
-    FURI_LOG_D(TAG, "Original (%d): %016llx", cred->bit_length, cred->credential);
+    SEADER_LOG_D(TAG, "Original (%d): %016llx", cred->bit_length, cred->credential);
     uint64_t target = 0;
     if(cred->bit_length == 26) {
         //3 bytes
@@ -499,7 +500,7 @@ bool seader_credential_save_rfid(SeaderCredential* cred, const char* name) {
         uint64_t sentinel = 1ULL << cred->bit_length;
         if(cred->bit_length <= 36) {
             uint64_t header = 1ULL << 37;
-            FURI_LOG_D(
+            SEADER_LOG_D(
                 TAG,
                 "Prox Format (%d): %011llx",
                 cred->bit_length,
@@ -515,7 +516,7 @@ bool seader_credential_save_rfid(SeaderCredential* cred, const char* name) {
         target = __builtin_bswap64(target);
     }
 
-    FURI_LOG_D(TAG, "LFRFID (%d): %016llx", cred->bit_length, target);
+    SEADER_LOG_D(TAG, "LFRFID (%d): %016llx", cred->bit_length, target);
     size_t data_size = protocol_dict_get_data_size(dict, protocol);
     uint8_t stack_data[32];
     uint8_t* data = NULL;
@@ -526,7 +527,7 @@ bool seader_credential_save_rfid(SeaderCredential* cred, const char* name) {
     } else {
         data = malloc(data_size);
         if(!data) {
-            FURI_LOG_E(TAG, "Failed to allocate LFRFID data buffer");
+            SEADER_LOG_E(TAG, "Failed to allocate LFRFID data buffer");
             protocol_dict_free(dict);
             furi_string_free(file_path);
             return false;
@@ -550,13 +551,13 @@ bool seader_credential_save_rfid(SeaderCredential* cred, const char* name) {
     FuriString* briefStr;
     briefStr = furi_string_alloc();
     protocol_dict_render_brief_data(dict, briefStr, protocol);
-    FURI_LOG_D(TAG, "LFRFID Brief: %s", furi_string_get_cstr(briefStr));
+    SEADER_LOG_D(TAG, "LFRFID Brief: %s", furi_string_get_cstr(briefStr));
     furi_string_free(briefStr);
 
     if(result) {
-        FURI_LOG_D(TAG, "Written: %d", result);
+        SEADER_LOG_D(TAG, "Written: %d", result);
     } else {
-        FURI_LOG_D(TAG, "Failed to write");
+        SEADER_LOG_D(TAG, "Failed to write");
     }
 
     furi_string_free(file_path);

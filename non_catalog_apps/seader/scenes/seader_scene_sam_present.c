@@ -151,7 +151,11 @@ bool seader_scene_sam_present_on_event(void* context, SceneManagerEvent event) {
         if(seader->sam_present_menu_guard_active) {
             seader->sam_present_menu_guard_active = false;
         }
-        if(fwChecks > 0 && seader->sam_version[0] != 0 && seader->sam_version[1] != 0) {
+        if(seader_sam_is_starting_up(seader)) {
+            // SAM powered on again in the background: wait as at app start
+            seader->start_sam_present = true;
+            scene_manager_next_scene(seader->scene_manager, SeaderSceneStart);
+        } else if(fwChecks > 0 && seader->sam_version[0] != 0 && seader->sam_version[1] != 0) {
             fwChecks--;
             Submenu* submenu = seader_get_submenu(seader);
             if(submenu) {

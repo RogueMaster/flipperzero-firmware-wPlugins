@@ -1,4 +1,5 @@
 #include "../seader_i.h"
+#include "../trace_log.h"
 #include <gui/elements.h>
 
 void seader_scene_sam_wrong_widget_callback(GuiButtonType result, InputType type, void* context) {
@@ -12,13 +13,13 @@ void seader_scene_sam_wrong_on_enter(void* context) {
     Seader* seader = context;
     Widget* widget = seader_get_widget(seader);
     if(!widget) {
-        FURI_LOG_E("SeaderSceneSamWrong", "Widget view unavailable");
+        SEADER_LOG_E("SeaderSceneSamWrong", "Widget view unavailable");
         return;
     }
     char atr_summary[48];
 
     if(!seader_temp_strings_ensure(seader, 1U)) {
-        FURI_LOG_E("SeaderSceneSamWrong", "Temp string allocation failed");
+        SEADER_LOG_E("SeaderSceneSamWrong", "Temp string allocation failed");
         return;
     }
     seader_format_atr_summary(seader->ATR, seader->ATR_len, atr_summary, sizeof(atr_summary));
@@ -66,8 +67,8 @@ bool seader_scene_sam_wrong_on_event(void* context, SceneManagerEvent event) {
             consumed = true;
         } else if(event.event == SeaderWorkerEventSamPresent) {
             seader->board_status = SeaderBoardStatusReady;
-            seader->sam_present_menu_guard_active = true;
-            scene_manager_next_scene(seader->scene_manager, SeaderSceneSamPresent);
+            seader->start_sam_present = true;
+            scene_manager_next_scene(seader->scene_manager, SeaderSceneStart);
             consumed = true;
         }
     } else if(event.type == SceneManagerEventTypeBack) {

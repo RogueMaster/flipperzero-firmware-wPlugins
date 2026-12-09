@@ -1,4 +1,5 @@
 #include "../seader_i.h"
+#include "../trace_log.h"
 #include "../credential_sio_label.h"
 #include <dolphin/dolphin.h>
 
@@ -26,12 +27,12 @@ void seader_scene_credential_info_on_enter(void* context) {
     seader_wiegand_plugin_acquire(seader);
     Widget* widget = seader_get_widget(seader);
     if(!widget) {
-        FURI_LOG_E(TAG, "Widget view unavailable");
+        SEADER_LOG_E(TAG, "Widget view unavailable");
         return;
     }
 
     if(!seader_temp_strings_ensure(seader, 4U)) {
-        FURI_LOG_E(TAG, "Temp string allocation failed");
+        SEADER_LOG_E(TAG, "Temp string allocation failed");
         seader_wiegand_plugin_release(seader);
         return;
     }

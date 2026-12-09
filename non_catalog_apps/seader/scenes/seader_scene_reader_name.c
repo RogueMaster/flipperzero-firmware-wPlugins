@@ -1,4 +1,5 @@
 #include "../seader_i.h"
+#include "../trace_log.h"
 
 #define TAG "Seader:Scene:ReaderName"
 
@@ -12,7 +13,7 @@ void seader_scene_reader_name_on_enter(void* context) {
 
     TextInput* text_input = seader_get_text_input(seader);
     if(!text_input) {
-        FURI_LOG_E(TAG, "Text input view unavailable");
+        SEADER_LOG_E(TAG, "Text input view unavailable");
         return;
     }
 

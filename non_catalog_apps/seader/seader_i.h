@@ -218,6 +218,8 @@ struct Seader {
     uint32_t hf_read_last_progress_tick;
     bool loading_popup_enabled;
     bool start_scene_active;
+    // SAM already starting up: the start scene only waits for the end
+    bool start_sam_present;
     bool sam_present_menu_guard_active;
 
     APDULog* apdu_log;

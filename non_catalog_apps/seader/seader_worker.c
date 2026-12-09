@@ -103,7 +103,7 @@ static void seader_worker_fail_protocol(Seader* seader, const char* detail) {
         return;
     }
 
-    FURI_LOG_W(TAG, "%s", detail ? detail : "HF protocol failure");
+    SEADER_LOG_W(TAG, "%s", detail ? detail : "HF protocol failure");
     seader->hf_read_state = SeaderHfReadStateTerminalFail;
     seader->hf_read_failure_reason = SeaderHfReadFailureReasonProtocolError;
     strlcpy(
@@ -121,7 +121,7 @@ static void seader_worker_clear_active_card(Seader* seader, const char* reason) 
     }
 
     if(seader_sam_has_active_card(seader)) {
-        FURI_LOG_I(TAG, "Clear active SAM card (%s)", reason ? reason : "worker");
+        SEADER_LOG_I(TAG, "Clear active SAM card (%s)", reason ? reason : "worker");
         seader_send_no_card_detected(seader);
     }
 }
@@ -149,7 +149,7 @@ static bool seader_worker_detect_picopass(Nfc* nfc) {
     SeaderPicopassDetectContext detect_context = {0};
 
     if(!poller) {
-        FURI_LOG_W(TAG, "Failed to allocate Picopass detect poller");
+        SEADER_LOG_W(TAG, "Failed to allocate Picopass detect poller");
         return false;
     }
 
@@ -308,7 +308,7 @@ void seader_worker_change_state(SeaderWorker* seader_worker, SeaderWorkerState s
 
 void seader_worker_cancel_poller_session(SeaderWorker* seader_worker) {
     furi_assert(seader_worker);
-    FURI_LOG_D(
+    SEADER_LOG_D(
         TAG,
         "Cancel poller session stage=%d queued=%ld",
         seader_worker->stage,
@@ -323,7 +323,7 @@ void seader_worker_cancel_poller_session(SeaderWorker* seader_worker) {
 
 void seader_worker_reset_poller_session(SeaderWorker* seader_worker) {
     furi_assert(seader_worker);
-    FURI_LOG_D(
+    SEADER_LOG_D(
         TAG,
         "Reset poller session stage=%d queued=%ld",
         seader_worker->stage,
@@ -384,7 +384,7 @@ bool seader_process_success_response(Seader* seader, uint8_t* apdu, size_t len) 
         if(apdu_decision == SeaderHfBridgeApduDecisionQueue) {
             uint8_t slot_index = 0U;
             if(!seader_worker_claim_apdu_slot(seader_worker, &slot_index)) {
-                FURI_LOG_W(TAG, "No free APDU slot for len=%u", (unsigned)len);
+                SEADER_LOG_W(TAG, "No free APDU slot for len=%u", (unsigned)len);
                 seader_worker_fail_protocol(seader, "No free APDU slot");
                 return true;
             }
@@ -394,15 +394,15 @@ bool seader_process_success_response(Seader* seader, uint8_t* apdu, size_t len) 
 
             if(furi_message_queue_put(seader_worker->messages, &slot_index, FuriWaitForever) !=
                FuriStatusOk) {
-                FURI_LOG_W(TAG, "Failed to queue APDU slot=%u", slot_index);
+                SEADER_LOG_W(TAG, "Failed to queue APDU slot=%u", slot_index);
                 seader_worker_release_apdu_slot(seader_worker, slot_index);
                 seader_worker_fail_protocol(seader, "Failed to queue SAM APDU");
             }
         } else if(len > SEADER_POLLER_MAX_BUFFER_SIZE) {
-            FURI_LOG_W(TAG, "Oversized SAM message len=%u", (unsigned)len);
+            SEADER_LOG_W(TAG, "Oversized SAM message len=%u", (unsigned)len);
             seader_worker_fail_protocol(seader, "Oversized SAM APDU");
         } else {
-            FURI_LOG_W(TAG, "No SAM APDU queue space for len=%u", (unsigned)len);
+            SEADER_LOG_W(TAG, "No SAM APDU queue space for len=%u", (unsigned)len);
             seader_worker_fail_protocol(seader, "No SAM APDU queue space");
         }
     }
@@ -445,7 +445,7 @@ bool seader_worker_process_sam_message(Seader* seader, uint8_t* apdu, uint32_t l
 
     switch(SW1) {
     case 0x61:
-        // FURI_LOG_I(TAG, "Request %d bytes", SW2);
+        // SEADER_LOG_I(TAG, "Request %d bytes", SW2);
         GET_RESPONSE[4] = SW2;
         seader_ccid_XfrBlock(seader_uart, GET_RESPONSE, sizeof(GET_RESPONSE));
         return true;
@@ -458,7 +458,7 @@ bool seader_worker_process_sam_message(Seader* seader, uint8_t* apdu, uint32_t l
         }
         break;
     default:
-        FURI_LOG_W(TAG, "Unknown SW %02x%02x", SW1, SW2);
+        SEADER_LOG_W(TAG, "Unknown SW %02x%02x", SW1, SW2);
         break;
     }
 
@@ -484,7 +484,7 @@ void seader_worker_virtual_credential(Seader* seader) {
 
             uint8_t slot_index = 0U;
             if(!seader_worker_dequeue_apdu(seader_worker, &slot_index, FuriWaitForever)) {
-                FURI_LOG_W(TAG, "furi_message_queue_get fail");
+                SEADER_LOG_W(TAG, "furi_message_queue_get fail");
                 view_dispatcher_send_custom_event(
                     seader->view_dispatcher, SeaderCustomEventWorkerExit);
                 continue;
@@ -570,7 +570,7 @@ void seader_worker_reading(Seader* seader) {
     SEADER_VERBOSE_I(TAG, "Reading loop started");
 
     if(!seader_hf_plugin_acquire(seader) || !seader->plugin_hf || !seader->hf_plugin_ctx) {
-        FURI_LOG_E(
+        SEADER_LOG_E(
             TAG,
             "HF plugin unavailable acquire=%d plugin=%p ctx=%p",
             seader->plugin_hf != NULL && seader->hf_plugin_ctx != NULL,
@@ -586,7 +586,7 @@ void seader_worker_reading(Seader* seader) {
         SeaderCredentialType type_to_read = seader_hf_mode_get_selected_read_type(seader);
         SeaderHfReadPlan read_plan = {0};
         if(!seader_sam_can_accept_card(seader) || seader->hf_read_state != SeaderHfReadStateIdle) {
-            FURI_LOG_W(
+            SEADER_LOG_W(
                 TAG,
                 "Recover stale HF read state=%d sam=%d intent=%d",
                 seader->hf_read_state,
@@ -697,7 +697,7 @@ void seader_worker_run_hf_conversation(Seader* seader) {
             const uint32_t elapsed = furi_get_tick() - seader->hf_read_last_progress_tick;
             if(seader_hf_read_should_timeout(
                    seader->hf_read_state, elapsed, SEADER_HF_CONVERSATION_TIMEOUT_MS)) {
-                FURI_LOG_W(TAG, "HF conversation timeout after %lu ms", elapsed);
+                SEADER_LOG_W(TAG, "HF conversation timeout after %lu ms", elapsed);
                 seader->hf_read_state = SeaderHfReadStateTerminalFail;
                 seader->hf_read_failure_reason = SeaderHfReadFailureReasonSamTimeout;
                 strlcpy(
@@ -710,7 +710,7 @@ void seader_worker_run_hf_conversation(Seader* seader) {
                     seader->view_dispatcher, SeaderCustomEventWorkerExit);
             }
         } else {
-            FURI_LOG_W(TAG, "furi_message_queue_get fail %d", status);
+            SEADER_LOG_W(TAG, "furi_message_queue_get fail %d", status);
             seader->hf_read_state = SeaderHfReadStateTerminalFail;
             seader->hf_read_failure_reason = SeaderHfReadFailureReasonProtocolError;
             strlcpy(

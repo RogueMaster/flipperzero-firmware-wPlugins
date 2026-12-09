@@ -9,6 +9,8 @@ const uint8_t SAM_ATR[] =
 const uint8_t SAM_ATR2[] = {0x3b, 0x90, 0x96, 0x91, 0x81, 0xb1, 0xfe, 0x55, 0x1f, 0xc7, 0xd4};
 //3b95968011fc47726163653c
 const uint8_t SAM_ATR3[] = {0x3b, 0x95, 0x96, 0x80, 0x11, 0xfc, 0x47, 0x72, 0x61, 0x63, 0x65, 0x3c};
+//3b95978011fc47726163653d
+const uint8_t SAM_ATR4[] = {0x3b, 0x95, 0x97, 0x80, 0x11, 0xfc, 0x47, 0x72, 0x61, 0x63, 0x65, 0x3d};
 
 static SeaderCcidState* seader_ccid_state(SeaderUartBridge* seader_uart) {
     return &seader_uart->ccid;
@@ -35,7 +37,7 @@ static uint8_t seader_ccid_next_sequence(SeaderUartBridge* seader_uart, uint8_t 
 static void
     seader_ccid_publish_tx_frame(SeaderUartBridge* seader_uart, const uint8_t* frame, size_t len) {
     if(!seader_uart_tx_enqueue(seader_uart, frame, len)) {
-        FURI_LOG_E(TAG, "Failed to queue CCID frame len=%u", (unsigned)len);
+        SEADER_LOG_E(TAG, "Failed to queue CCID frame len=%u", (unsigned)len);
     }
 }
 
@@ -94,10 +96,21 @@ void seader_ccid_check_for_sam(SeaderUartBridge* seader_uart) {
     ccid_state->has_sam = false; // If someone is calling this, reset sam state
     ccid_state->sam_slot = 0;
     ccid_state->retries = 3;
+    ccid_state->t1_unanswered = false;
+    ccid_state->ta1_fidi = false;
+    ccid_state->cold_reset = false;
     for(size_t slot = 0; slot < SEADER_CCID_SLOT_COUNT; slot++) {
         ccid_state->slots[slot].powered = false;
     }
     seader_ccid_GetSlotStatus(seader_uart, 0);
+}
+
+void seader_ccid_power_off(SeaderUartBridge* seader_uart) {
+    for(uint8_t slot = 0; slot < SEADER_CCID_SLOT_COUNT; slot++) {
+        if(seader_ccid_slot_state(seader_uart, slot)->powered) {
+            seader_ccid_IccPowerOff(seader_uart, slot);
+        }
+    }
 }
 
 void seader_ccid_GetSlotStatus(SeaderUartBridge* seader_uart, uint8_t slot) {
@@ -154,7 +167,7 @@ void seader_ccid_SetParameters(Seader* seader, uint8_t slot) {
         frame[2 + 15] = seader_uart->t1.ifsc; //bIFSC
         frame[2 + 16] = 0x00; //bNadValue
     } else if(seader_uart->T == 1) {
-        frame[2 + 10] = 0x11; //atr[2]; //bmFindexDindex
+        frame[2 + 10] = seader_ccid_state(seader_uart)->ta1_fidi ? atr[2] : 0x11; //bmFindexDindex
         frame[2 + 11] = 0x10; //bmTCCKST1
         frame[2 + 12] = 0x00; //bGuardTimeT1
         frame[2 + 13] = 0x4d; //atr[6]; //bWaitingIntegerT1
@@ -197,7 +210,7 @@ void seader_ccid_XfrBlockToSlot(
     size_t len) {
     uint8_t header_len = 2 + 10;
     if(!seader_ccid_payload_fits_frame(len, SEADER_UART_RX_BUF_SIZE, header_len)) {
-        FURI_LOG_E(TAG, "CCID frame too long: %d", (int)(header_len + len));
+        SEADER_LOG_E(TAG, "CCID frame too long: %d", (int)(header_len + len));
         return;
     }
 
@@ -266,8 +279,9 @@ size_t seader_ccid_process(Seader* seader, uint8_t* cmd, size_t cmd_len) {
                 break;
             case CCID_SLOT_0_CARD_OUT:
                 SEADER_VERBOSE_D(TAG, "Card Removed (0)");
+                // SAM or not: the next card gets its power on
+                ccid_state->slots[0].powered = false;
                 if(ccid_state->has_sam && ccid_state->sam_slot == 0) {
-                    ccid_state->slots[0].powered = false;
                     ccid_state->has_sam = false;
                     ccid_state->retries = 3;
                     if(seader_worker->callback) {
@@ -293,8 +307,9 @@ size_t seader_ccid_process(Seader* seader, uint8_t* cmd, size_t cmd_len) {
                 break;
             case CCID_SLOT_1_CARD_OUT:
                 SEADER_VERBOSE_D(TAG, "Card Removed (1)");
+                // SAM or not: the next card gets its power on
+                ccid_state->slots[1].powered = false;
                 if(ccid_state->has_sam && ccid_state->sam_slot == 1) {
-                    ccid_state->slots[1].powered = false;
                     ccid_state->has_sam = false;
                     ccid_state->retries = 3;
                     if(seader_worker->callback) {
@@ -311,14 +326,14 @@ size_t seader_ccid_process(Seader* seader, uint8_t* cmd, size_t cmd_len) {
 
     while(cmd_len >= 3 && cmd[0] == SYNC && cmd[1] == NAK) {
         // 031516
-        FURI_LOG_W(TAG, "NAK");
+        SEADER_LOG_W(TAG, "NAK");
         cmd += 3;
         cmd_len -= 3;
         message.consumed += 3;
     }
 
     while(cmd_len > 2 && (cmd[0] != SYNC || cmd[1] != CTRL)) {
-        FURI_LOG_W(TAG, "invalid start: %02x", cmd[0]);
+        SEADER_LOG_W(TAG, "invalid start: %02x", cmd[0]);
         cmd += 1;
         cmd_len -= 1;
         message.consumed += 1;
@@ -341,7 +356,7 @@ size_t seader_ccid_process(Seader* seader, uint8_t* cmd, size_t cmd_len) {
         message.consumed += 2 + 10 + message.dwLength + 1;
 
         if(seader_validate_lrc(cmd, 2 + 10 + message.dwLength + 1) == false) {
-            FURI_LOG_W(
+            SEADER_LOG_W(
                 TAG,
                 "Invalid LRC.  Recv: %02x vs Calc: %02x",
                 cmd[2 + 10 + message.dwLength],
@@ -358,7 +373,7 @@ size_t seader_ccid_process(Seader* seader, uint8_t* cmd, size_t cmd_len) {
                 seader_ccid_IccPowerOn(seader_uart, message.bSlot);
                 return message.consumed;
             } else if(status == CCID_ICC_STATUS_NOT_PRESENT) {
-                FURI_LOG_W(TAG, "No ICC is present [retries %d]", ccid_state->retries);
+                SEADER_LOG_W(TAG, "No ICC is present [retries %d]", ccid_state->retries);
                 if(ccid_state->retries-- > 1 && ccid_state->has_sam == false) {
                     furi_delay_ms(100);
                     seader_ccid_GetSlotStatus(seader_uart, ccid_state->retries % 2);
@@ -374,7 +389,7 @@ size_t seader_ccid_process(Seader* seader, uint8_t* cmd, size_t cmd_len) {
 
         //0306 80 00000000 0001 42fe 00 38
         if(message.bStatus == 0x41 && message.bError == 0xfe) {
-            FURI_LOG_W(TAG, "card probably upside down");
+            SEADER_LOG_W(TAG, "card probably upside down");
             ccid_state->has_sam = false;
             if(seader_worker->callback) {
                 seader_worker->callback(SeaderWorkerEventSamMissing, seader_worker->context);
@@ -382,22 +397,39 @@ size_t seader_ccid_process(Seader* seader, uint8_t* cmd, size_t cmd_len) {
             return message.consumed;
         }
         if(message.bStatus == 0x42 && message.bError == 0xfe) {
-            FURI_LOG_W(TAG, "No card");
+            SEADER_LOG_W(TAG, "No card");
             if(seader_worker->callback) {
                 seader_worker->callback(SeaderWorkerEventSamMissing, seader_worker->context);
             }
             return message.consumed;
         }
         if(message.bError != 0) {
+            // no answer at the default rate: cold reset, then the Fi/Di of the ATR
+            if(message.bError == CCID_ERROR_ICC_MUTE && ccid_state->t1_unanswered &&
+               !ccid_state->ta1_fidi) {
+                ccid_state->t1_unanswered = false;
+                ccid_state->ta1_fidi = true;
+                ccid_state->has_sam = false;
+                seader_ccid_IccPowerOff(seader_uart, message.bSlot);
+                return cmd_len;
+            }
+            // no ATR: one cold reset, a reader can keep the slot active after a failed power on
+            if(message.bError == CCID_ERROR_ICC_MUTE && !ccid_state->has_sam &&
+               message.bMessageType == CCID_MESSAGE_TYPE_RDR_TO_PC_DATA_BLOCK &&
+               !ccid_state->cold_reset) {
+                ccid_state->cold_reset = true;
+                seader_ccid_IccPowerOff(seader_uart, message.bSlot);
+                return cmd_len;
+            }
             switch(message.bError) {
             case CCID_ERROR_ICC_MUTE:
-                FURI_LOG_W(TAG, "CCID error ICC_MUTE");
+                SEADER_LOG_W(TAG, "CCID error ICC_MUTE");
                 break;
             case CCID_ERROR_HW_ERROR:
-                FURI_LOG_W(TAG, "CCID error HW_ERROR");
+                SEADER_LOG_W(TAG, "CCID error HW_ERROR");
                 break;
             default:
-                FURI_LOG_W(TAG, "Unhandled CCID error %02x", message.bError);
+                SEADER_LOG_W(TAG, "Unhandled CCID error %02x", message.bError);
                 break;
             }
             message.consumed = cmd_len;
@@ -410,6 +442,9 @@ size_t seader_ccid_process(Seader* seader, uint8_t* cmd, size_t cmd_len) {
         if(message.bMessageType == CCID_MESSAGE_TYPE_RDR_TO_PC_PARAMETERS) {
             SEADER_VERBOSE_D(TAG, "Got Parameters");
             if(seader_uart->T == 1) {
+                // a SAM powered again restarts its T=1 sequence numbers
+                seader_t_1_reset(seader_uart);
+                ccid_state->t1_unanswered = true;
                 seader_t_1_set_IFSD(seader);
             } else {
                 seader_worker_send_version(seader);
@@ -424,6 +459,7 @@ size_t seader_ccid_process(Seader* seader, uint8_t* cmd, size_t cmd_len) {
                         seader_worker_process_sam_message(
                             seader, message.payload, message.dwLength);
                     } else if(seader_uart->T == 1) {
+                        ccid_state->t1_unanswered = false;
                         seader_recv_t1(seader, &message);
                     }
                 } else {
@@ -451,9 +487,18 @@ size_t seader_ccid_process(Seader* seader, uint8_t* cmd, size_t cmd_len) {
                     memcpy(seader->ATR, message.payload, seader->ATR_len);
                     // I don't have an ATR2 to test with
                     seader_ccid_GetParameters(seader_uart);
-                } else if(seader_ccid_payload_matches_exact(
-                              message.payload, message.dwLength, SAM_ATR3, sizeof(SAM_ATR3))) {
-                    SEADER_VERBOSE_I(TAG, "SAM ATR3!");
+                } else if(
+                    seader_ccid_payload_matches_exact(
+                        message.payload, message.dwLength, SAM_ATR3, sizeof(SAM_ATR3)) ||
+                    seader_ccid_payload_matches_exact(
+                        message.payload, message.dwLength, SAM_ATR4, sizeof(SAM_ATR4))) {
+                    SEADER_VERBOSE_I(
+                        TAG,
+                        "SAM ATR%d!",
+                        seader_ccid_payload_matches_exact(
+                            message.payload, message.dwLength, SAM_ATR4, sizeof(SAM_ATR4)) ?
+                            4 :
+                            3);
                     ccid_state->has_sam = true;
                     ccid_state->sam_slot = message.bSlot;
                     seader->ATR_len = sizeof(SAM_ATR3);
@@ -464,14 +509,17 @@ size_t seader_ccid_process(Seader* seader, uint8_t* cmd, size_t cmd_len) {
                         seader_ccid_SetParameters(seader, ccid_state->sam_slot);
                     }
                 } else {
-                    FURI_LOG_W(TAG, "Unknown ATR");
+                    SEADER_LOG_W(TAG, "Unknown ATR");
+                    // shown by "Unsupported SAM"
+                    seader->ATR_len = MIN((size_t)message.dwLength, sizeof(seader->ATR));
+                    memcpy(seader->ATR, message.payload, seader->ATR_len);
                     if(seader_worker->callback) {
                         seader_worker->callback(SeaderWorkerEventSamWrong, seader_worker->context);
                     }
                 }
             }
         } else {
-            FURI_LOG_W(TAG, "Unhandled CCID message type %02x", message.bMessageType);
+            SEADER_LOG_W(TAG, "Unhandled CCID message type %02x", message.bMessageType);
         }
     }
 
