@@ -32,6 +32,9 @@ The randomizer currently doesn't let you select the length of your random passwo
 
 Using the flipper's badusb functionality, you can have the app autotype your credentials! Making it even easier to login to all of your accounts.
 
+### Limitations
 
+Currently all credential files stored by the app store the information in plain text. So keep that in mind and use at your own risk.
+I do plan on addressing this in the future, but my hope is to do it in a not so ram intensive way.
 
 

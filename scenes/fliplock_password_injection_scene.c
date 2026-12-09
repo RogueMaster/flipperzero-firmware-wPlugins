@@ -6,6 +6,8 @@ void read_password_credentials_and_set_to_buffer(void* context) {
         FLIPLOCK_USERNAME_MAX_SIZE + FLIPLOCK_PASSWORD_MAX_SIZE + 2);
     FuriString* file_path =
         furi_string_alloc_set(app->current_display_path);
+    FuriString* username = furi_string_alloc();
+    FuriString* password = furi_string_alloc();
     path_append(file_path, app->current_password_label);
 
     if(!storage_file_open(
@@ -27,11 +29,26 @@ void read_password_credentials_and_set_to_buffer(void* context) {
         credentials_buff,
         FLIPLOCK_USERNAME_MAX_SIZE + FLIPLOCK_PASSWORD_MAX_SIZE);
 
+    FuriString* credentialsFS = furi_string_alloc_set(credentials_buff);
+    size_t newline = furi_string_search_char(credentialsFS, '\n', 0);
+
+    if(newline != FURI_STRING_FAILURE) {
+        furi_string_set_n(username, credentialsFS, 0, newline);
+        furi_string_set_n(
+            password,
+            credentialsFS,
+            newline + 1,
+            furi_string_size(credentialsFS) - newline - 1);
+    }
+
     app->old_password_username_buffer =
-        strdup(strtok(credentials_buff, "\n"));
-    app->old_password_buffer = strdup(strtok(NULL, "\n"));
+        strdup(furi_string_get_cstr(username));
+    app->old_password_buffer = strdup(furi_string_get_cstr(password));
     free(credentials_buff);
     furi_string_free(file_path);
+    furi_string_free(username);
+    furi_string_free(password);
+    furi_string_free(credentialsFS);
     storage_file_close(app->storage_file);
 }
 

@@ -19,6 +19,8 @@ void fliplock_password_info_on_enter(void* context) {
     FuriString* file_path =
         furi_string_alloc_set(app->current_display_path);
     FuriString* contents = furi_string_alloc_set("Username: ");
+    FuriString* username = furi_string_alloc();
+    FuriString* password = furi_string_alloc();
     char* credentials_buff = malloc(
         FLIPLOCK_USERNAME_MAX_SIZE + FLIPLOCK_PASSWORD_MAX_SIZE + 2);
 
@@ -40,21 +42,17 @@ void fliplock_password_info_on_enter(void* context) {
         credentials_buff,
         FLIPLOCK_USERNAME_MAX_SIZE + FLIPLOCK_PASSWORD_MAX_SIZE);
 
-    FURI_LOG_D(
-        FLIPLOCK_PASSWORD_INFO_FLAG,
-        "File contents: %s",
-        credentials_buff);
+    FuriString* credentialsFS = furi_string_alloc_set(credentials_buff);
+    size_t newline = furi_string_search_char(credentialsFS, '\n', 0);
 
-    char* username = strtok(credentials_buff, "\n");
-    FURI_LOG_D(
-        FLIPLOCK_PASSWORD_INFO_FLAG,
-        "After first token: %s",
-        credentials_buff);
-    char* password = strtok(NULL, "\n");
-    FURI_LOG_D(
-        FLIPLOCK_PASSWORD_INFO_FLAG,
-        "After second token: %s",
-        credentials_buff);
+    if(newline != FURI_STRING_FAILURE) {
+        furi_string_set_n(username, credentialsFS, 0, newline);
+        furi_string_set_n(
+            password,
+            credentialsFS,
+            newline + 1,
+            furi_string_size(credentialsFS) - newline - 1);
+    }
 
     furi_string_cat(contents, username);
     furi_string_cat(contents, "\nPassword: ");
@@ -80,6 +78,9 @@ void fliplock_password_info_on_enter(void* context) {
 
     furi_string_free(file_path);
     furi_string_free(contents);
+    furi_string_free(username);
+    furi_string_free(password);
+    furi_string_free(credentialsFS);
     free(credentials_buff);
 }
 
