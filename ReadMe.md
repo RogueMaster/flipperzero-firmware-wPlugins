@@ -84,7 +84,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - Animations: [Add Fireplace dolphin animations (By xMasterX)](https://github.com/RogueMaster/flipperzero-firmware-wPlugins/commit/d2f3785b1476189c59898118c79408d3716b22e0)
 - Added: [FlipJump v1.0 (By kolo)](https://github.com/koloideal/FlipJump)
 - Added: [Value Block ditor v1.0 (By yaba)](https://github.com/yaba/flipper-value-block-editor)
-- Updated: [NFC Seader v4.2 (By bettse)](https://github.com/bettse/seader)
+- Updated: [NFC Seader v4.3 (By bettse)](https://github.com/bettse/seader)
 - Sub-GHz: [Fix Signal Settings plugin failing to load (Settings plugin is missing or outdated) by exporting `subghz_save_to_file` in the SubGHz app API (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/16bbdfba4ec0580c41c8533fb029e9e1f3b26548)
 - Updated: [Sub Duplicate Finder v1.3.2 (By Endika)](https://github.com/Endika/flipper-sub-dup)
 - Added: [IL Check v1.0 (By mishamyte)](https://github.com/xMasterX/all-the-plugins/tree/dev/base_pack/il_check)
@@ -100,6 +100,8 @@ This software is for experimental purposes only and is not meant for any illegal
 - UL: Desktop: [Load the dolphin level-up animation from the SD card (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1263)
 - Added: [Finscope v0.1 (By Finscope contributors)](https://github.com/Re11oy/finscope)
 - UL: Sub-GHz: [Add manual frequency entry in Read Config (Debug) and frequency/modulation editing in Signal Settings (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/e5aeecbf7b50f2efd5acbe8236740fed4763dd8e)
+- GUI: [Add reusable `WheelInput` big-digit numeric picker module to firmware API (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/e5aeecbf7b50f2efd5acbe8236740fed4763dd8e)
+- Sub-GHz: [Add manual frequency entry in Read Config (Debug) and frequency/modulation editing in Signal Settings (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/e5aeecbf7b50f2efd5acbe8236740fed4763dd8e)
 
 <a name="release"></a>
 
@@ -921,7 +923,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [NFC Playlist v3.5 (By acegoal07)](https://github.com/acegoal07/FlipperZero_NFC_Playlist/tree/main) | `NFC` |
 | [NFC QR Presenter v1.1 (By RogerF5-Security)](https://github.com/RogerF5-Security/NFC_QR_Presenter) | `NFC` |
 | [NFC Relay v0.2 (By leommxj)](https://github.com/leommxj/nfc_relay) | `NFC` |
-| [NFC Seader v4.2 (By bettse)](https://github.com/bettse/seader) - HID credential reader | `NFC` |
+| [NFC Seader v4.3 (By bettse)](https://github.com/bettse/seader) - HID credential reader | `NFC` |
 | [NFC Sniffer v0.3 (By kdiller713)](https://github.com/kdiller713/public-FlipperApps/tree/main/nfc_sniffer) | `NFC` |
 | [NFC Stock Manager v0.1.9 (By Endika)](https://github.com/Endika/flipper-nfc-stock) | `NFC` |
 | [NFC Tools v1.3 (By wakdev)](https://github.com/wakdev/nfctools-fz) | `NFC` |
