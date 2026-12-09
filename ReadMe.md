@@ -103,6 +103,8 @@ This software is for experimental purposes only and is not meant for any illegal
 - GUI: [Add reusable `WheelInput` big-digit numeric picker module to firmware API (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/e5aeecbf7b50f2efd5acbe8236740fed4763dd8e)
 - Sub-GHz: [Add manual frequency entry in Read Config (Debug) and frequency/modulation editing in Signal Settings (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/e5aeecbf7b50f2efd5acbe8236740fed4763dd8e)
 - Added: [Proxmark5 v1.0 (By Rfid Research Group)](https://github.com/RfidResearchGroup/Proxmark5_FlipperZero_FAP)
+- NFC: [Fix MIFARE Classic emulation reads failing on the first try: encrypted replies are no longer cut short (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1267)
+- NFC: [Save emulation sessions as Proxmark3 `.trace` files (NFC > Debug > Emulation Trace, while Debug is on) (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1265)
 
 <a name="release"></a>
 

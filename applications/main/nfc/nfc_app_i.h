@@ -38,6 +38,7 @@
 #include "helpers/felica_auth.h"
 #include "helpers/slix_unlock.h"
 #include "helpers/mf_ultralight_ndef.h"
+#include "helpers/nfc_trace.h"
 
 #include <flipper_application/plugins/composite_resolver.h>
 #include <loader/loader.h>
@@ -246,6 +247,8 @@ struct NfcApp {
     NfcPoller* poller;
     NfcScanner* scanner;
     NfcListener* listener;
+    NfcTrace* trace;
+    NfcTraceMode trace_mode;
 
     FelicaAuthenticationContext* felica_auth;
     MfUltralightAuth* mf_ul_auth;
