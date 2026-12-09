@@ -25,7 +25,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parent.parent
 DRIVER = ROOT / "lib/proxmark5_driver"
 
-HAL = r'''
+HAL = r"""
 #pragma once
 #include <assert.h>
 #include <stdbool.h>
@@ -64,9 +64,9 @@ static inline void furi_mutex_free(FuriMutex* m) {
 }
 uint32_t furi_get_tick(void);
 void furi_delay_ms(uint32_t ms);
-'''
+"""
 
-HOST = r'''
+HOST = r"""
 #include <furi_hal.h>
 #include <stdio.h>
 #include <string.h>
@@ -197,9 +197,9 @@ bool proxmark5_com_handshake(void) {
     if(handshake_ok) link_active = true;
     return handshake_ok;
 }
-'''
+"""
 
-CASES = r'''
+CASES = r"""
 static int scan(iso14a_card_select_t* card, bool* found) {
     if(!proxmark5_frame_begin_operation(&canceled)) return PM3_EOPABORTED;
     int status = read_hf14a_test(&canceled, card, found);
@@ -350,21 +350,43 @@ int main(void) {
 
     puts("PM5 reply order: stale UID, download and echo discarded, restart recovered");
 }
-'''
+"""
 
 source = (ROOT / "pages/read_hf14a_page.c").read_text()
-reader = source[source.index("static int read_hf14a_test("):source.index("static void format_uid_hex(")]
+reader = source[
+    source.index("static int read_hf14a_test(") : source.index(
+        "static void format_uid_hex("
+    )
+]
 bigbuf = (ROOT / "readers/bigbuf.c").read_text()
-range_header = bigbuf[bigbuf.index("#define BIGBUF_REPLY_TIMEOUT_MS"):bigbuf.index("static int bigbuf_reply_limit")]
-range_reader = bigbuf[bigbuf.index("static int bigbuf_receive_range"):bigbuf.index("\nint bigbuf_download(")]
+range_header = bigbuf[
+    bigbuf.index("#define BIGBUF_REPLY_TIMEOUT_MS") : bigbuf.index(
+        "static int bigbuf_reply_limit"
+    )
+]
+range_reader = bigbuf[
+    bigbuf.index("static int bigbuf_receive_range") : bigbuf.index(
+        "\nint bigbuf_download("
+    )
+]
 with tempfile.TemporaryDirectory(prefix="pm5-reply-order-") as directory:
     temp = Path(directory)
     (temp / "furi_hal.h").write_text(HAL)
     (temp / "test.c").write_text(HOST + reader + range_header + range_reader + CASES)
     executable = temp / "test"
     command = shlex.split(os.environ.get("CC", "cc")) + [
-        "-std=c11", "-Wall", "-Wextra", "-Werror", "-I", str(temp), "-I", str(DRIVER),
-        str(DRIVER / "proxmark5_frame.c"), str(temp / "test.c"), "-o", str(executable),
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-I",
+        str(temp),
+        "-I",
+        str(DRIVER),
+        str(DRIVER / "proxmark5_frame.c"),
+        str(temp / "test.c"),
+        "-o",
+        str(executable),
     ]
     subprocess.run(command, check=True)
     subprocess.run([str(executable)], check=True)

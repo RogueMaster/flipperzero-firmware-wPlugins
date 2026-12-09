@@ -24,7 +24,7 @@ import shlex
 import subprocess
 import tempfile
 
-PREAMBLE = r'''
+PREAMBLE = r"""
 #include <assert.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -100,9 +100,9 @@ static bool proxmark5_frame_take_by_cmd(uint16_t cmd, PacketResponseNG* out) {
     if(cancel_after_reply) cancel = true;
     return true;
 }
-'''
+"""
 
-TEST = r'''
+TEST = r"""
 static void setup(void) {
     tick = sends = breaks = authentications = clears = 0;
     queued = silent = crypto = override_response = cancel_on_delay = cancel = send_failed = false;
@@ -189,7 +189,7 @@ int main(void) {
     puts("Hitag2 UID tests: OK");
     return 0;
 }
-'''
+"""
 
 
 def extract(source, name):
@@ -197,31 +197,49 @@ def extract(source, name):
     if not match:
         raise ValueError("Missing function: " + name)
     end = source.index("\n}", match.start()) + 2
-    return source[match.start():end] + "\n"
+    return source[match.start() : end] + "\n"
 
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--source", type=Path, help="read page source for negative controls")
+    parser.add_argument(
+        "--source", type=Path, help="read page source for negative controls"
+    )
     args = parser.parse_args()
     root = Path(__file__).resolve().parent.parent
     source = (args.source or root / "pages/read_hitag2_page.c").read_text()
     frame_source = (root / "lib/proxmark5_driver/proxmark5_frame.c").read_text()
     constants = re.findall(r"^#define HITAG2_UID_ATTEMPTS \d+$", source, re.MULTILINE)
-    functions = "\n".join(constants) + "\n" + extract(frame_source, "proxmark5_frame_wait") + "".join(
-        extract(source, name)
-        for name in (
-            "read_hitag2_uid",
-            "read_hitag2_scan",
+    functions = (
+        "\n".join(constants)
+        + "\n"
+        + extract(frame_source, "proxmark5_frame_wait")
+        + "".join(
+            extract(source, name)
+            for name in (
+                "read_hitag2_uid",
+                "read_hitag2_scan",
+            )
         )
     )
     with tempfile.TemporaryDirectory(prefix="hitag2-uid-test-") as directory:
         executable = Path(directory) / "hitag2-uid-test"
         command = shlex.split(os.environ.get("CC", "cc")) + [
-            "-std=c99", "-O2", "-Wall", "-Werror", "-I", str(root / "lib/proxmark5_driver"),
-            "-x", "c", "-", "-o", str(executable),
+            "-std=c99",
+            "-O2",
+            "-Wall",
+            "-Werror",
+            "-I",
+            str(root / "lib/proxmark5_driver"),
+            "-x",
+            "c",
+            "-",
+            "-o",
+            str(executable),
         ]
-        subprocess.run(command, input=PREAMBLE + functions + TEST, text=True, check=True)
+        subprocess.run(
+            command, input=PREAMBLE + functions + TEST, text=True, check=True
+        )
         subprocess.run([str(executable)], check=True)
 
 

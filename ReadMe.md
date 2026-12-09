@@ -102,6 +102,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - UL: Sub-GHz: [Add manual frequency entry in Read Config (Debug) and frequency/modulation editing in Signal Settings (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/e5aeecbf7b50f2efd5acbe8236740fed4763dd8e)
 - GUI: [Add reusable `WheelInput` big-digit numeric picker module to firmware API (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/e5aeecbf7b50f2efd5acbe8236740fed4763dd8e)
 - Sub-GHz: [Add manual frequency entry in Read Config (Debug) and frequency/modulation editing in Signal Settings (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/e5aeecbf7b50f2efd5acbe8236740fed4763dd8e)
+- Added: [Proxmark5 v1.0 (By Rfid Research Group)](https://github.com/RfidResearchGroup/Proxmark5_FlipperZero_FAP)
 
 <a name="release"></a>
 
@@ -994,6 +995,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Programmer Calculator v0.9.2 (By armixz)](https://github.com/armixz/Flipper-Zero-Programmer-Calculator) | `Tools` |
 | [ProtoPirate v4.1 (By RocketGod-git)](https://protopirate.net/ProtoPirate/ProtoPirate) | `Sub-GHz` |
 | [ProtoView v1.5 (By antirez)](https://github.com/antirez/protoview) - Radio signal visualizer | `Sub-GHz` |
+| [Proxmark5 v1.0 (By Rfid Research Group)](https://github.com/RfidResearchGroup/Proxmark5_FlipperZero_FAP) | `RFID` |
 | [Pulse BPM v1.0 (By alaviation)](https://github.com/alaviation/flipper-pulse) | `Tools` |
 | [PwnPal v3.0.1 (By mrq1911)](https://github.com/mrq1911/pwnpal) - ESP32 Pwnagotchi companion `Req: ESP32` | `GPIO/ESP32` |
 | [QR Code v2.1.4 (By bmatcuk)](https://github.com/bmatcuk/flipperzero-qrcode) | `Tools` |

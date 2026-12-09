@@ -25,7 +25,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parent.parent
 
-STUBS = r'''
+STUBS = r"""
 #include <assert.h>
 #include <stdbool.h>
 #include <stdint.h>
@@ -114,9 +114,9 @@ bool proxmark5_com_handshake(void) {
     if(cancel_handshake) page.worker_thread_cancel_requested = true;
     return handshake_ok;
 }
-'''
+"""
 
-CASES = r'''
+CASES = r"""
 static void check(int first, int second, bool connected, bool found, bool cancel,
                   ReadHf14aPageState expected, int expected_reads, int expected_handshakes) {
     memset(&model, 0, sizeof(model));
@@ -162,7 +162,7 @@ int main(void) {
     check(PM3_EOPABORTED, 0, true, false, false, ReadHf14aPageStateIdle, 1, 0);
     puts("HF reader recovery and reopen: 12 cases passed");
 }
-'''
+"""
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--source", type=Path)
@@ -171,16 +171,27 @@ source = (args.source or ROOT / "pages/read_hf14a_page.c").read_text()
 worker = "static void read_hf14a_page_scan("
 start = source.index(worker)
 end = source.index("\nReadHf14aPage*", start)
-controls = source[source.index("void read_hf14a_page_tick("):]
+controls = source[source.index("void read_hf14a_page_tick(") :]
 with tempfile.TemporaryDirectory(prefix="hf14a-reconnect-") as folder:
     source_file = Path(folder) / "test.c"
     executable = Path(folder) / "test"
     source_file.write_text(
-        STUBS + "\n#define HF14A_RECONNECT_ATTEMPTS 3\n" + source[start:end] + controls + CASES
+        STUBS
+        + "\n#define HF14A_RECONNECT_ATTEMPTS 3\n"
+        + source[start:end]
+        + controls
+        + CASES
     )
     command = shlex.split(os.environ.get("CC", "cc")) + [
-        "-std=c11", "-Wall", "-Wextra", "-Werror", "-I", str(ROOT / "lib/proxmark5_driver"),
-        str(source_file), "-o", str(executable),
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-I",
+        str(ROOT / "lib/proxmark5_driver"),
+        str(source_file),
+        "-o",
+        str(executable),
     ]
     subprocess.run(command, check=True)
     subprocess.run([str(executable)], check=True)

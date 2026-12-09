@@ -8,7 +8,7 @@ import tempfile
 
 APP = Path(__file__).resolve().parent.parent
 
-TEST = r'''
+TEST = r"""
 #include <assert.h>
 #include <stdio.h>
 #include "bigbuf.c"
@@ -373,7 +373,7 @@ int main(void) {
     test_t5577();
     puts("LF reader tests passed");
 }
-'''
+"""
 
 with tempfile.TemporaryDirectory() as directory:
     tmp = Path(directory)
@@ -404,9 +404,22 @@ with tempfile.TemporaryDirectory() as directory:
     (tmp / "test.c").write_text(TEST)
     exe = tmp / "lf_readers"
     subprocess.run(
-        [os.environ.get("CC", "cc"), "-std=c11", "-Wall", "-Wextra", "-Werror",
-         "-I", str(tmp), "-I", str(APP / "readers"), "-I", str(APP / "lib/proxmark5_driver"),
-         str(tmp / "test.c"), "-o", str(exe)],
+        [
+            os.environ.get("CC", "cc"),
+            "-std=c11",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            "-I",
+            str(tmp),
+            "-I",
+            str(APP / "readers"),
+            "-I",
+            str(APP / "lib/proxmark5_driver"),
+            str(tmp / "test.c"),
+            "-o",
+            str(exe),
+        ],
         check=True,
     )
     subprocess.run([exe], check=True)
