@@ -10,8 +10,8 @@ App(
     # Optional values
     fap_version="1.0",
     fap_icon="images/fmps_cxt.png",  # 10x10 1-bit PNG
-    fap_description="Operate your PM5 on F0",
-    fap_author="RRG",
+    fap_description="Run a Proxmark5 from the Flipper over the CEP port",
+    fap_author="Rfid Research Group",
     fap_weburl="https://github.com/RfidResearchGroup/Proxmark5_FlipperZero_FAP",
     fap_icon_assets="images",  # Image assets to compile for this application
     # list of additional libraries distributed as sources alongside the app
