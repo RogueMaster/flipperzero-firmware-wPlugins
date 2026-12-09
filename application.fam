@@ -8,9 +8,9 @@ App(
     stack_size=2 * 1024,
     fap_category="Tools",
     # Optional values
-    fap_version="0.1",
+    fap_version="1.0",
     fap_icon="fliplock.png",  # 10x10 1-bit PNG
-    fap_description="A virtual password notebook",
+    fap_description="A virtual password notebook for storing and injecting login credentials",
     fap_author="Juan Lasso",
     fap_weburl="https://github.com/user/fliplock",
     fap_icon_assets="images",  # Image assets to compile for this application

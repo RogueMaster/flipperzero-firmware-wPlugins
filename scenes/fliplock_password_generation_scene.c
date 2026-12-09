@@ -25,7 +25,7 @@ void fliplock_password_generation_on_enter(void* context) {
     FuriString* generateString = furi_string_alloc_set("Generate");
 
     submenu_reset(app->submenu);
-    submenu_set_header(app->submenu, "Username");
+    submenu_set_header(app->submenu, "Password");
     submenu_add_item(
         app->submenu,
         furi_string_get_cstr(manualString),

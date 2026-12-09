@@ -40,8 +40,6 @@ typedef struct {
     size_t scroll_counter;
     bool has_parent;
     bool action_menu_open;
-    FlipLockPswrdBrowserMode mode;
-    FlipLockPswrdBrowserMenuType menu_type;
     FuriString* draw_string;
     uint8_t icon_ids[FLIPLOCK_PSWRD_BROWSER_VISIBLE_ROWS];
     uint8_t icon_xbm[FLIPLOCK_PSWRD_BROWSER_VISIBLE_ROWS]
@@ -848,8 +846,6 @@ void fliplock_pswrd_browser_reset(FlipLockPswrdBrowser* browser) {
             model->scroll_counter = 0U;
             model->has_parent = false;
             model->action_menu_open = false;
-            model->mode = FlipLockPswrdBrowserModeBrowse;
-            model->menu_type = FlipLockPswrdBrowserMenuTypeObject;
         },
         true);
 }
@@ -894,32 +890,6 @@ bool fliplock_pswrd_browser_get_has_parent(
         { has_parent = model->has_parent; },
         false);
     return has_parent;
-}
-
-void fliplock_pswrd_browser_set_mode(
-    FlipLockPswrdBrowser* browser,
-    FlipLockPswrdBrowserMode mode) {
-    furi_check(browser);
-    with_view_model(
-        browser->view,
-        FlipLockPswrdBrowserModel * model,
-        {
-            model->mode = mode;
-            model->action_menu_open = false;
-            model->scroll_counter = 0U;
-        },
-        true);
-}
-
-void fliplock_pswrd_browser_set_add_menu_type(
-    FlipLockPswrdBrowser* browser,
-    FlipLockPswrdBrowserMenuType kind) {
-    furi_check(browser);
-    with_view_model(
-        browser->view,
-        FlipLockPswrdBrowserModel * model,
-        { model->menu_type = kind; },
-        true);
 }
 
 void fliplock_pswrd_browser_add_item(

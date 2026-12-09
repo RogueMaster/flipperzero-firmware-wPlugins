@@ -23,16 +23,6 @@ typedef enum {
 } FlipLockPswrdBrowserItemType;
 
 typedef enum {
-    FlipLockPswrdBrowserModeBrowse = 0,
-    FlipLockPswrdBrowserModeActions,
-} FlipLockPswrdBrowserMode;
-
-typedef enum {
-    FlipLockPswrdBrowserMenuTypeObject = 0,
-    FlipLockPswrdBrowserMenuTypeItem,
-} FlipLockPswrdBrowserMenuType;
-
-typedef enum {
     FlipLockPswrdBrowserActionEdit = 0,
     FlipLockPswrdBrowserActionInject,
     FlipLockPswrdBrowserActionView,
@@ -91,12 +81,6 @@ void fliplock_pswrd_browser_set_has_parent(
     bool has_parent);
 bool fliplock_pswrd_browser_get_has_parent(
     const FlipLockPswrdBrowser* browser);
-void fliplock_pswrd_browser_set_mode(
-    FlipLockPswrdBrowser* browser,
-    FlipLockPswrdBrowserMode mode);
-void fliplock_pswrd_browser_set_add_menu_type(
-    FlipLockPswrdBrowser* browser,
-    FlipLockPswrdBrowserMenuType add_menu_type);
 void fliplock_pswrd_browser_add_item(
     FlipLockPswrdBrowser* browser,
     FlipLockPswrdBrowserItemType type,
