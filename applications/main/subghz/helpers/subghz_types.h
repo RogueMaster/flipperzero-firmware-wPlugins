@@ -86,6 +86,7 @@ typedef enum {
     SubGhzViewIdFrequencyAnalyzer, // Registered by the analyzer plugin, not by the app
     SubGhzViewIdReadRAW,
     SubGhzViewIdNumberInput, // Registered by the Add Manually TE scene
+    SubGhzViewIdWheelInput,
 
 } SubGhzViewId;
 

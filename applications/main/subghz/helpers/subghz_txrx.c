@@ -1070,7 +1070,14 @@ const char* subghz_txrx_set_preset_internal(
     //Grab the prset name.
     SubGhzSetting* setting = subghz_txrx_get_setting(instance);
     const char* preset_name = subghz_setting_get_preset_name(setting, index);
-    subghz_setting_set_default_frequency(setting, frequency);
+    // Keep the listed default when the active preset uses a manually entered frequency.
+    size_t frequency_count = subghz_setting_get_frequency_count(setting);
+    for(size_t i = 0; i < frequency_count; i++) {
+        if(subghz_setting_get_frequency(setting, i) == frequency) {
+            subghz_setting_set_default_frequency(setting, frequency);
+            break;
+        }
+    }
 
     //Get the preset data now so we can set TX power.
     uint8_t* preset_data = subghz_setting_get_preset_data(setting, index);

@@ -54,6 +54,7 @@ void subghz_scene_plugin_unload(SubGhz* subghz) {
         // Reset the list's enter callback, which outlives variable_item_list_reset.
         variable_item_list_set_enter_callback(
             subghz->variable_item_list, subghz_scene_plugin_enter_stub, NULL);
+        wheel_input_reset(subghz->wheel_input);
     }
     subghz_feature_plugin_unload(subghz, subghz->scene_plugin_manager);
     subghz->scene_plugin_manager = NULL;

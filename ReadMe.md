@@ -98,6 +98,8 @@ This software is for experimental purposes only and is not meant for any illegal
 - NFC: [Speed up MIFARE Classic reads when a key is wrong: a rejected key is tried once per sector, not on every block (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1259)
 - Updated: [TPMS Reader v2.0 (By wosk)](https://github.com/wosk/flipperzero-tpms)
 - UL: Desktop: [Load the dolphin level-up animation from the SD card (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1263)
+- Added: [Finscope v0.1 (By Finscope contributors)](https://github.com/Re11oy/finscope)
+- UL: Sub-GHz: [Add manual frequency entry in Read Config (Debug) and frequency/modulation editing in Signal Settings (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/e5aeecbf7b50f2efd5acbe8236740fed4763dd8e)
 
 <a name="release"></a>
 
@@ -625,6 +627,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Fencing Test Box v0.1 (By aarjaneiro)](https://www.github.com/aarjaneiro/fencing_testbox) | `GPIO` |
 | [Financial Calculator v1.0 (By schaene)](https://github.com/schaene/Flipper-Financial-Calculator) | `Tools` |
 | [FindMy Flipper v3.5.2 (By MatthewKuKanich)](https://github.com/MatthewKuKanich/FindMyFlipper) | `Bluetooth` |
+| [Finscope v0.1 (By Finscope contributors)](https://github.com/Re11oy/finscope) - USB logic analyzer and oscilloscope | `GPIO` |
 | [Fire String v2.0 (By RyanAboueljoud)](https://github.com/RyanAboueljoud/Fire-String) - Infrared random string generator | `Infrared` |
 | [Flame RNG v0.3 (By OrionW06)](https://github.com/OrionW06/Flame-RNG) | `Infrared` |
 | [Flashlight v1.3 (By xMasterX)](https://github.com/xMasterX/flipper-flashlight) | `GPIO` |

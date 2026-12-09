@@ -3,6 +3,10 @@
 
 #define TAG "SubGhzSceneReceiverConfig"
 
+static VariableItem* manual_frequency_item;
+static bool frequency_input_open;
+static uint32_t manual_frequency;
+
 enum SubGhzSettingIndex {
     SubGhzSettingIndexFrequency,
     SubGhzSettingIndexModulation,
@@ -146,17 +150,22 @@ uint8_t subghz_scene_receiver_config_next_frequency(const uint32_t value, void* 
     furi_assert(context);
     SubGhz* subghz = context;
     SubGhzSetting* setting = subghz_txrx_get_setting(subghz->txrx);
+    size_t count = subghz_setting_get_frequency_count(setting);
 
-    uint8_t index = 0;
-    for(size_t i = 0; i < subghz_setting_get_frequency_count(setting); i++) {
-        if(value == subghz_setting_get_frequency(setting, i)) {
-            index = i;
-            break;
-        } else {
-            index = subghz_setting_get_frequency_default_index(setting);
+    uint8_t nearest_index = subghz_setting_get_frequency_default_index(setting);
+    uint32_t nearest_diff = UINT32_MAX;
+    for(size_t i = 0; i < count; i++) {
+        uint32_t freq = subghz_setting_get_frequency(setting, i);
+        if(value == freq) {
+            return i;
+        }
+        uint32_t diff = (value > freq) ? (value - freq) : (freq - value);
+        if(diff < nearest_diff) {
+            nearest_diff = diff;
+            nearest_index = i;
         }
     }
-    return index;
+    return nearest_index;
 }
 
 uint8_t subghz_scene_receiver_config_next_preset(const char* preset_name, void* context) {
@@ -192,41 +201,75 @@ uint8_t subghz_scene_receiver_config_hopper_value_index(void* context) {
     }
 }
 
+static bool subghz_scene_receiver_config_is_raw(SubGhz* subghz) {
+    return scene_manager_get_scene_state(subghz->scene_manager, SubGhzSceneReadRAW) ==
+           SubGhzCustomEventManagerSet;
+}
+
+static bool subghz_scene_receiver_config_frequency_allowed(SubGhz* subghz, uint32_t frequency) {
+    return subghz_txrx_radio_device_is_frequency_valid(subghz->txrx, frequency) &&
+           subghz_txrx_radio_device_check_tx(subghz->txrx, frequency) == SubGhzTxAllowed;
+}
+
+static void
+    subghz_scene_receiver_config_update_frequency_rows(SubGhz* subghz, uint32_t frequency) {
+    VariableItem* item =
+        variable_item_list_get(subghz->variable_item_list, SubGhzSettingIndexFrequency);
+    char text[12];
+    snprintf(
+        text, sizeof(text), "%lu.%03lu", frequency / 1000000UL, (frequency / 1000UL) % 1000UL);
+    variable_item_set_current_value_index(
+        item, subghz_scene_receiver_config_next_frequency(frequency, subghz));
+    variable_item_set_current_value_text(item, text);
+    if(manual_frequency_item) {
+        variable_item_set_current_value_text(manual_frequency_item, text);
+    }
+}
+
+static void subghz_scene_receiver_config_apply_frequency(SubGhz* subghz, uint32_t frequency) {
+    SubGhzSetting* setting = subghz_txrx_get_setting(subghz->txrx);
+    SubGhzRadioPreset preset = subghz_txrx_get_preset(subghz->txrx);
+    subghz_txrx_set_tx_power(preset.data, preset.data_size, subghz->tx_power);
+    subghz_txrx_set_preset(
+        subghz->txrx,
+        furi_string_get_cstr(preset.name),
+        frequency,
+        NAN,
+        NAN,
+        preset.data,
+        preset.data_size);
+    subghz->last_settings->frequency = frequency;
+    const uint8_t index = subghz_scene_receiver_config_next_frequency(frequency, subghz);
+    if(subghz_setting_get_frequency(setting, index) == frequency) {
+        subghz_setting_set_default_frequency(setting, frequency);
+    }
+    subghz_scene_receiver_config_update_frequency_rows(subghz, frequency);
+}
+
+static bool subghz_scene_receiver_config_validate_frequency(
+    int32_t value_khz,
+    FuriString* error,
+    void* context) {
+    if(subghz_scene_receiver_config_frequency_allowed(context, (uint32_t)value_khz * 1000UL)) {
+        return true;
+    }
+    furi_string_set(error, "Frequency not allowed\nfor this radio");
+    return false;
+}
+
+static void subghz_scene_receiver_config_frequency_callback(void* context, int32_t value_khz) {
+    SubGhz* subghz = context;
+    manual_frequency = (uint32_t)value_khz * 1000UL;
+    view_dispatcher_send_custom_event(subghz->view_dispatcher, SubGhzCustomEventWheelInputDone);
+}
+
 static void subghz_scene_receiver_config_set_frequency(VariableItem* item) {
     SubGhz* subghz = variable_item_get_context(item);
-    uint8_t index = variable_item_get_current_value_index(item);
     SubGhzSetting* setting = subghz_txrx_get_setting(subghz->txrx);
-
     if(subghz_txrx_hopper_get_state(subghz->txrx) == SubGhzHopperStateOFF) {
-        char text_buf[10] = {0};
-        uint32_t frequency = subghz_setting_get_frequency(setting, index);
-        SubGhzRadioPreset preset = subghz_txrx_get_preset(subghz->txrx);
-
-        snprintf(
-            text_buf,
-            sizeof(text_buf),
-            "%lu.%02lu",
-            frequency / 1000000,
-            (frequency % 1000000) / 10000);
-        variable_item_set_current_value_text(item, text_buf);
-
-        //Set TX Power
-        subghz_txrx_set_tx_power(preset.data, preset.data_size, subghz->tx_power);
-
-        //Set the preset now.
-        subghz_txrx_set_preset(
-            subghz->txrx,
-            furi_string_get_cstr(preset.name),
-            frequency,
-            NAN,
-            NAN,
-            preset.data,
-            preset.data_size);
-
-        preset = subghz_txrx_get_preset(subghz->txrx);
-
-        subghz->last_settings->frequency = preset.frequency;
-        subghz_setting_set_default_frequency(setting, preset.frequency);
+        const uint8_t index = variable_item_get_current_value_index(item);
+        subghz_scene_receiver_config_apply_frequency(
+            subghz, subghz_setting_get_frequency(setting, index));
     } else {
         variable_item_set_current_value_index(
             item, subghz_setting_get_frequency_default_index(setting));
@@ -263,39 +306,19 @@ static void subghz_scene_receiver_config_set_hopping(VariableItem* item) {
     variable_item_set_current_value_text(item, hopping_mode_text[index]);
 
     if(index == 0) {
-        char text_buf[10] = {0};
-        uint32_t frequency = subghz_setting_get_default_frequency(setting);
-        SubGhzRadioPreset preset = subghz_txrx_get_preset(subghz->txrx);
-
-        snprintf(
-            text_buf,
-            sizeof(text_buf),
-            "%lu.%02lu",
-            frequency / 1000000,
-            (frequency % 1000000) / 10000);
-        variable_item_set_current_value_text(frequency_item, text_buf);
-
-        //Edit TX power, if necessary.
-        subghz_txrx_set_tx_power(preset.data, preset.data_size, subghz->tx_power);
-
-        // Maybe better add one more function with only with the frequency argument?
-        subghz_txrx_set_preset(
-            subghz->txrx,
-            furi_string_get_cstr(preset.name),
-            frequency,
-            NAN,
-            NAN,
-            preset.data,
-            preset.data_size);
-        variable_item_set_current_value_index(
-            frequency_item, subghz_setting_get_frequency_default_index(setting));
-
+        uint32_t frequency = subghz->last_settings->frequency;
+        if(!subghz_scene_receiver_config_frequency_allowed(subghz, frequency)) {
+            frequency = subghz_setting_get_default_frequency(setting);
+        }
+        subghz_scene_receiver_config_apply_frequency(subghz, frequency);
         variable_item_set_item_label(item, "Hopping");
     } else {
         variable_item_set_current_value_text(frequency_item, " -----");
         variable_item_set_current_value_index(
             frequency_item, subghz_setting_get_frequency_default_index(setting));
-
+        if(manual_frequency_item) {
+            variable_item_set_current_value_text(manual_frequency_item, " -----");
+        }
         variable_item_set_item_label(item, "Hopping RSSI");
     }
     subghz->last_settings->enable_hopping = index != 0;
@@ -452,7 +475,25 @@ static void subghz_scene_receiver_config_set_niceflors(VariableItem* item) {
 static void subghz_scene_receiver_config_var_list_enter_callback(void* context, uint32_t index) {
     furi_assert(context);
     SubGhz* subghz = context;
-    if(index == SubGhzSettingIndexRemoveDuplicates) {
+    if(manual_frequency_item &&
+       variable_item_list_get(subghz->variable_item_list, index) == manual_frequency_item) {
+        wheel_input_reset(subghz->wheel_input);
+        wheel_input_set_header_text(subghz->wheel_input, "Manual Frequency");
+        wheel_input_set_format(subghz->wheel_input, 6, 3, "MHz");
+        wheel_input_set_validator(
+            subghz->wheel_input, subghz_scene_receiver_config_validate_frequency, subghz);
+        wheel_input_set_result_callback(
+            subghz->wheel_input,
+            subghz_scene_receiver_config_frequency_callback,
+            subghz,
+            (subghz->last_settings->frequency + 500UL) / 1000UL,
+            0,
+            999999);
+        frequency_input_open = true;
+        view_dispatcher_switch_to_view(subghz->view_dispatcher, SubGhzViewIdWheelInput);
+    } else if(subghz_scene_receiver_config_is_raw(subghz)) {
+        return;
+    } else if(index == SubGhzSettingIndexRemoveDuplicates) {
         view_dispatcher_send_custom_event(
             subghz->view_dispatcher, SubGhzCustomEventSceneSettingRemoveDuplicates);
     } else if(index == SubGhzSettingIndexLock) {
@@ -522,17 +563,7 @@ void subghz_scene_receiver_config_on_enter(void* context) {
         subghz_setting_get_frequency_count(setting),
         subghz_scene_receiver_config_set_frequency,
         subghz);
-    value_index = subghz_scene_receiver_config_next_frequency(preset.frequency, subghz);
-    variable_item_set_current_value_index(item, value_index);
-    char text_buf[10] = {0};
-    uint32_t frequency = subghz_setting_get_frequency(setting, value_index);
-    snprintf(
-        text_buf,
-        sizeof(text_buf),
-        "%lu.%02lu",
-        frequency / 1000000,
-        (frequency % 1000000) / 10000);
-    variable_item_set_current_value_text(item, text_buf);
+    subghz_scene_receiver_config_update_frequency_rows(subghz, preset.frequency);
 
     item = variable_item_list_add(
         subghz->variable_item_list,
@@ -753,6 +784,21 @@ void subghz_scene_receiver_config_on_enter(void* context) {
         variable_item_set_current_value_text(item, raw_threshold_rssi_text[value_index]);
     }
 
+    if(furi_hal_rtc_is_flag_set(FuriHalRtcFlagDebug)) {
+        manual_frequency_item =
+            variable_item_list_add(subghz->variable_item_list, "Manual Freq", 1, NULL, subghz);
+        if(!subghz_scene_receiver_config_is_raw(subghz) &&
+           subghz_txrx_hopper_get_state(subghz->txrx) != SubGhzHopperStateOFF) {
+            variable_item_set_current_value_text(manual_frequency_item, " -----");
+        } else {
+            subghz_scene_receiver_config_update_frequency_rows(subghz, preset.frequency);
+        }
+        variable_item_list_set_enter_callback(
+            subghz->variable_item_list,
+            subghz_scene_receiver_config_var_list_enter_callback,
+            subghz);
+    }
+
     variable_item_list_set_selected_item(
         subghz->variable_item_list,
         scene_manager_get_scene_state(subghz->scene_manager, SubGhzSceneReceiverConfig));
@@ -781,7 +827,30 @@ bool subghz_scene_receiver_config_on_event(void* context, SceneManagerEvent even
         } else if(event.event == SubGhzCustomEventSceneSettingResetToDefault) {
             scene_manager_previous_scene(subghz->scene_manager);
             consumed = true;
+        } else if(event.event == SubGhzCustomEventWheelInputDone && frequency_input_open) {
+            if(subghz_scene_receiver_config_frequency_allowed(subghz, manual_frequency)) {
+                if(!subghz_scene_receiver_config_is_raw(subghz)) {
+                    VariableItem* hopping = variable_item_list_get(
+                        subghz->variable_item_list, SubGhzSettingIndexHopping);
+                    subghz_txrx_hopper_set_state(subghz->txrx, SubGhzHopperStateOFF);
+                    subghz->last_settings->enable_hopping = false;
+                    subghz->last_settings->hopping_threshold = hopping_mode_value[0];
+                    variable_item_set_current_value_index(hopping, 0);
+                    variable_item_set_current_value_text(hopping, hopping_mode_text[0]);
+                    variable_item_set_item_label(hopping, "Hopping");
+                }
+                subghz_scene_receiver_config_apply_frequency(subghz, manual_frequency);
+            }
+            frequency_input_open = false;
+            wheel_input_reset(subghz->wheel_input);
+            view_dispatcher_switch_to_view(subghz->view_dispatcher, SubGhzViewIdVariableItemList);
+            consumed = true;
         }
+    } else if(event.type == SceneManagerEventTypeBack && frequency_input_open) {
+        frequency_input_open = false;
+        wheel_input_reset(subghz->wheel_input);
+        view_dispatcher_switch_to_view(subghz->view_dispatcher, SubGhzViewIdVariableItemList);
+        consumed = true;
     } else if(event.type == SceneManagerEventTypeTick) {
         // The receiver keeps running while its configuration screen is open.
         subghz_txrx_radio_device_poll_active(subghz->txrx);
@@ -791,6 +860,10 @@ bool subghz_scene_receiver_config_on_event(void* context, SceneManagerEvent even
 
 void subghz_scene_receiver_config_on_exit(void* context) {
     SubGhz* subghz = context;
+
+    wheel_input_reset(subghz->wheel_input);
+    frequency_input_open = false;
+    manual_frequency_item = NULL;
 
     if(subghz->repeater_bin_raw_was_off) {
         subghz->last_settings->filter = bin_raw_value[0 /*BinRAW Off*/];

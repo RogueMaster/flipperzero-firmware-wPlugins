@@ -158,6 +158,13 @@ SubGhz* subghz_alloc(bool alloc_for_tx_only) {
             SubGhzViewIdByteInput,
             byte_input_get_view(subghz->byte_input));
 
+        // Wheel Input
+        subghz->wheel_input = wheel_input_alloc();
+        view_dispatcher_add_view(
+            subghz->view_dispatcher,
+            SubGhzViewIdWheelInput,
+            wheel_input_get_view(subghz->wheel_input));
+
         // Custom Widget
         subghz->widget = widget_alloc();
         view_dispatcher_add_view(
@@ -207,7 +214,7 @@ SubGhz* subghz_alloc(bool alloc_for_tx_only) {
     subghz_last_settings_load(subghz->last_settings, preset_count);
     subghz_txrx_set_ext_leds_and_amp(subghz->txrx, subghz->last_settings->leds_and_amp);
     if(!alloc_for_tx_only) {
-        // Make sure we select a frequency available in loaded setting configuration
+        // Restore a manually entered frequency only in Debug and when the radio allows it.
         uint32_t last_frequency = subghz->last_settings->frequency;
         size_t count = subghz_setting_get_frequency_count(setting);
         bool found_last = false;
@@ -220,7 +227,11 @@ SubGhz* subghz_alloc(bool alloc_for_tx_only) {
             }
             if(frequency == SUBGHZ_LAST_SETTING_DEFAULT_FREQUENCY) found_default = true;
         }
-        if(!found_last) {
+        const bool use_manual =
+            !found_last && furi_hal_rtc_is_flag_set(FuriHalRtcFlagDebug) &&
+            subghz_txrx_radio_device_check_tx(subghz->txrx, last_frequency) == SubGhzTxAllowed &&
+            subghz_txrx_radio_device_is_frequency_valid(subghz->txrx, last_frequency);
+        if(!found_last && !use_manual) {
             if(found_default) {
                 last_frequency = SUBGHZ_LAST_SETTING_DEFAULT_FREQUENCY;
             } else if(count > 0) {
@@ -272,6 +283,9 @@ SubGhz* subghz_alloc(bool alloc_for_tx_only) {
 #endif
     //Init Error_str
     subghz->error_str = furi_string_alloc();
+    if(alloc_for_tx_only) {
+        subghz->wheel_input = NULL;
+    }
 
 #ifndef SUBGHZ_ADD_MANUALLY
     if(subghz->last_settings->gps_baudrate != 0) {
@@ -318,6 +332,10 @@ void subghz_free(SubGhz* subghz, bool alloc_for_tx_only) {
         // ByteInput
         view_dispatcher_remove_view(subghz->view_dispatcher, SubGhzViewIdByteInput);
         byte_input_free(subghz->byte_input);
+
+        // WheelInput
+        view_dispatcher_remove_view(subghz->view_dispatcher, SubGhzViewIdWheelInput);
+        wheel_input_free(subghz->wheel_input);
 
         // Custom Widget
         view_dispatcher_remove_view(subghz->view_dispatcher, SubGhzViewIdWidget);

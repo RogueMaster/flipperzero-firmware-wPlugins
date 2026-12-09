@@ -1,0 +1,13 @@
+App(
+    appid="finscope",
+    name="Finscope",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="finscope_app",
+    stack_size=2 * 1024,
+    fap_icon="icon.png",
+    fap_category="GPIO",
+    fap_author="Finscope contributors",
+    fap_weburl="https://github.com/Re11oy/finscope",
+    fap_version="0.1",
+    fap_description="Logic analyzer for the Finscope web page: 8 digital channels with edge timestamps and one analog input over USB",
+)
