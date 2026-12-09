@@ -3,6 +3,8 @@
 </p>
 
 <p align="center"><em>Find the cameras that are watching you.</em></p>
+<p align="center"><em>THIS PROJECT HEAVILY RELIES ON COMMUNITY RESEARCH. DON'T BE SHY TO CONTRIBUTE. IF YOU HAVE AN IDEA PLEASE FEEL FREE TO START A DISCUSSION OR SUBMIT A PULL REQUEST <3</em></p>
+
 
 FlipDeFlock is a Flipper Zero app that pairs the Flipper with an ESP32 board to
 survey the radio around you for surveillance gear: Flock Safety and other ALPR
