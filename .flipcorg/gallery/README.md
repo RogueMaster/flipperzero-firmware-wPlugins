@@ -6,17 +6,17 @@ This app effectively works as a virtual password notebook on your flipper zero a
 
 There may be plans to improve security in the cases where your flipper zero gets stolen or the SD card is compromised, but in all honesty, if you're looking for those kind of features, there are much better apps available for the flipper zero to do so (if your flipper can handle them).
 
-## Key Features
+# Key Features
 
-### Organizing
+## Organizing
 
 This app has a custom folder system that allows users to organize their credentials into different categories, making it easier to manage and retrieve them when needed.
 
-### Editing
+## Editing
 
 This app is made for easy editing of credentials, allowing users to update their login information as needed.
 
-### Random Generation
+## Random Generation
 
 Using flipper's true random number generator, you are able to quickly and effectively generate strong passwords for all your accounts. You can even edit generation results manually if you're not happy with them. Currently there is no way to choose the length of the password you want to generate. To adjust the length you'll need to manually delete characters from the password after generating it. (I will make this better in the future I promise!)
 
@@ -24,15 +24,11 @@ Since this app uses the Momentum flipper firmware text_input module, all keyboar
 
 You can even randomly generate usernames ... if your into that kind of thing. For now this isn't a very useful feature as it just uses the same algorithm as the password generator. This will be improved in the future so that it follows more conventional username standards.
 
-#### Planned Improvements
-
-The randomizer currently doesn't let you select the length of your random passwords (or usernames). For now that works just fine for my purposes, but that will be changed soon as that seems like a pretty basic feature.
-
-### Injection
+## Injection
 
 Using the flipper's badusb functionality, you can have the app autotype your credentials! Making it even easier to login to all of your accounts.
 
-### Limitations
+## Limitations
 
 Currently all credential files stored by the app store the information in plain text. So keep that in mind and use at your own risk.
 I do plan on addressing this in the future, but my hope is to do it in a not so ram intensive way.
