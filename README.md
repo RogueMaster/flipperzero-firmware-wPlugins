@@ -6,6 +6,12 @@ anti-clone filters the reader runs on that key - then which blank tags get past 
 It is built for **Vizit RF 3.1** keys (MIFARE Ultralight EV1) and the Vizit readers that check
 them.
 
+| Scanning a reader | What it checks |
+|:---:|:---:|
+| ![Scan screen: the reader is talking, both checks seen](screenshots/scan.png) | ![Results: version check x20, OTP write test x20, no other commands](screenshots/results.png) |
+| **Tags that pass (Right)** | **One check in detail (OK)** |
+| ![Tags: UL-5 is the only tag that passes both checks](screenshots/tags.png) | ![Version check: what this reader did and whether the dump passes](screenshots/version_check.png) |
+
 ## What it detects
 
 | Filter | What the reader does | Fails it |
