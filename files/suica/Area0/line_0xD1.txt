@@ -1,0 +1,15 @@
+0xD1,0x02,Ikegami,Gotanda,1,0,IK01,池上線,五反田
+0xD1,0x03,Ikegami,Osakihirokouji,2,0,IK02,池上線,大崎広小路
+0xD1,0x04,Ikegami,Togoshi-ginza,3,0,IK03,池上線,戸越銀座
+0xD1,0x05,Ikegami,Ebara-nakanobu,4,0,IK04,池上線,荏原中延
+0xD1,0x07,Ikegami,Hatanodai,5,0,IK05,池上線,旗の台
+0xD1,0x08,Ikegami,Nagahara,6,0,IK06,池上線,長原
+0xD1,0x09,Ikegami,Senzoku-ike,7,0,IK07,池上線,洗足池
+0xD1,0x0A,Ikegami,Ishikawa-dai,8,0,IK08,池上線,石川台
+0xD1,0x0B,Ikegami,Yukigaya-otsuka,9,0,IK09,池上線,雪が谷大塚
+0xD1,0x0C,Ikegami,Ontakesan,10,0,IK10,池上線,御嶽山
+0xD1,0x0D,Ikegami,Kugahara,11,0,IK11,池上線,久が原
+0xD1,0x0E,Ikegami,Chidoricho,12,0,IK12,池上線,千鳥町
+0xD1,0x0F,Ikegami,Ikegami,13,0,IK13,池上線,池上
+0xD1,0x10,Ikegami,Hasunuma,14,0,IK14,池上線,蓮沼
+0xD1,0x12,Ikegami,Kamata,15,0,IK15,池上線,蒲田

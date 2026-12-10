@@ -1,0 +1,16 @@
+0xCF,0x12,Tamagawa,Kamata,7,0,TM07,東急多摩川線,蒲田
+0xCF,0x14,Tamagawa,Yaguchinowatashi,6,0,TM06,東急多摩川線,矢口渡
+0xCF,0x15,Tamagawa,Musashi-nitta,5,0,TM05,東急多摩川線,武蔵新田
+0xCF,0x16,Tamagawa,Shimomaruko,4,0,TM04,東急多摩川線,下丸子
+0xCF,0x17,Tamagawa,Unoki,3,0,TM03,東急多摩川線,鵜の木
+0xCF,0x18,Tamagawa,Numabe,2,0,TM02,東急多摩川線,沼部
+0xCF,0x19,Tamagawa,Tamagawa,1,0,TM01,東急多摩川線,多摩川
+,,,,,,,,
+0xCF,0x1A,Meguro,Den-en-chofu,8,0,MG08,目黒線,田園調布
+0xCF,0x1B,Meguro,Okusawa,7,0,MG07,目黒線,奥沢
+0xCF,0x1C,Meguro,Ookayama,6,0,MG06,目黒線,大岡山
+0xCF,0x1D,Meguro,Sensoku,5,0,MG05,目黒線,洗足
+0xCF,0x1E,Meguro,Nishi-koyama,4,0,MG04,目黒線,西小山
+0xCF,0x1F,Meguro,Musashi-koyama,3,0,MG03,目黒線,武蔵小山
+0xCF,0x20,Meguro,Fudo-mae,2,0,MG02,目黒線,不動前
+0xCF,0x21,Meguro,Meguro,1,0,MG01,目黒線,目黒

@@ -1,0 +1,2 @@
+0xD7,0x60,Kobe Sub Hokushin,Shin-Kobe,0,KS,S02,北神線,新神戸
+0xD7,0x62,Kobe Sub Hokushin,Tanigami,0,KS,S01,北神線,谷上

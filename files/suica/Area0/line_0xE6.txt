@@ -1,0 +1,14 @@
+0xE6,0x21,Hanzomon,Shibuya,1,0,,半蔵門線,渋谷
+0xE6,0x22,Hanzomon,Omotesando,2,0,Z-02,半蔵門線,表参道
+0xE6,0x23,Hanzomon,Aoyama-itchome,3,0,Z-03,,
+0xE6,0x26,Hanzomon,Nagatacho,4,0,Z-04,半蔵門線,永田町
+0xE6,0x27,Hanzomon,Hanzomon,5,0,Z-5,半蔵門線,半蔵門
+0xE6,0x28,Hanzomon,Kudanshita,6,0,Z-06,半蔵門線,九段下
+0xE6,0x29,Hanzomon,Jimbocho,7,0,,半蔵門線,神保町
+0xE6,0x2B,Hanzomon,Otemachi,8,0,Z-07,半蔵門線,大手町
+0xE6,0x2C,Hanzomon,Mitsukoshimae,9,0,,半蔵門線,三越前
+0xE6,0x2D,Hanzomon,Suitengumae,10,0,Z-10,半蔵門線,水天宮前
+0xE6,0x2F,Hanzomon,Kiyosumi-shirakawa,11,0,E-14,半蔵門線,清澄白河
+0xE6,0x31,Hanzomon,Sumiyoshi,12,0,Z12,半蔵門線,住吉
+0xE6,0x33,Hanzomon,Kinshicho,13,0,Z13,半蔵門線,錦糸町
+0xE6,0x35,Hanzomon,Oshiage,14,0,Z14,半蔵門線,押上

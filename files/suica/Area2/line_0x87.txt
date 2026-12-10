@@ -1,0 +1,17 @@
+0x87,0x07,#7 Nagahori T-R,Kadoma-minami,27,0,N27,7号線(長堀鶴見緑地線),門真南
+0x87,0x08,#7 Nagahori T-R,Tsurumi-ryokuchi,26,0,N26,7号線(長堀鶴見緑地線),鶴見緑地
+0x87,0x0A,#7 Nagahori T-R,Yokozutsumi,25,0,N25,7号線(長堀鶴見緑地線),横堤
+0x87,0x0B,#7 Nagahori T-R,Imafuku-Tsurumi,24,0,N24,7号線(長堀鶴見緑地線),今福鶴見
+0x87,0x0C,#7 Nagahori T-R,Gamo 4-chome,23,0,N23,7号線(長堀鶴見緑地線),蒲生四丁目
+0x87,0x0E,#7 Nagahori T-R,Kyobashi,22,0,N22,7号線(長堀鶴見緑地線),京橋
+0x87,0x0F,#7 Nagahori T-R,Osaka Business Park,21,0,N21,7号線(長堀鶴見緑地線),大阪ビジネスパーク
+0x87,0x11,#7 Nagahori T-R,Morinomiya,20,0,N20,7号線(長堀鶴見緑地線),森ノ宮
+0x87,0x12,#7 Nagahori T-R,Tamatsukuri,19,0,N19,7号線(長堀鶴見緑地線),玉造
+0x87,0x14,#7 Nagahori T-R,Tanimachi 6-chome,18,0,N18,7号線(長堀鶴見緑地線),谷町六丁目
+0x87,0x15,#7 Nagahori T-R,Matsuyacho,17,0,N17,7号線(長堀鶴見緑地線),松屋町
+0x87,0x16,#7 Nagahori T-R,Nagahoribashi,16,0,N16,7号線(長堀鶴見緑地線),長堀橋
+0x87,0x17,#7 Nagahori T-R,Shinsaibashi,15,0,N15,7号線(長堀鶴見緑地線),心斎橋
+0x87,0x19,#7 Nagahori T-R,Nishiohashi,14,0,N14,7号線(長堀鶴見緑地線),西大橋
+0x87,0x1A,#7 Nagahori T-R,Nishinagahori,13,0,N13,7号線(長堀鶴見緑地線),西長堀
+0x87,0x1B,#7 Nagahori T-R,Dome-mae Chiyozaki,12,0,N12,7号線(長堀鶴見緑地線),ドーム前千代崎
+0x87,0x1C,#7 Nagahori T-R,Taisho,11,0,N11,7号線(長堀鶴見緑地線),大正

@@ -1,0 +1,8 @@
+0x58,0x03,Taita,Tajimi,7,0,,太多線,小泉
+0x58,0x03,Taita,Koizummi,6,0,,太多線,小泉
+0x58,0x04,Taita,Nemoto,5,0,CI05,太多線,根本
+0x58,0x06,Taita,Hime,4,0,CI04,太多線,姫
+0x58,0x07,Taita,Shimogiri,3,0,CI03,太多線,下切
+0x58,0x09,Taita,Kani,2,0,CI02,太多線,可児
+0x58,0x0A,Taita,Mino Kawai,1,0,CI01,太多線,美濃川合
+0x58,0x0B,Taita,Mino-Ota,0,0,,,

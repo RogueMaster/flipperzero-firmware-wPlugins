@@ -1,0 +1,2 @@
+0x00,0x00,UnknownLine,Unknown,0,0,,,
+0x00,0xF0,JRH Area,Sapporo City,0,JR,,,札幌市内

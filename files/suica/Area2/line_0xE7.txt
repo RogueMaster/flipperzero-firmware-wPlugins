@@ -1,0 +1,49 @@
+0xE7,0x01,Kintetsu Namba,Osaka Namba,0,KT,A01,難波線,大阪難波
+0xE7,0x02,Kintetsu Namba,Kintetsu Nippombashi,0,KT,A02,難波線,近鉄日本橋
+0xE7,0x03,Kintetsu Osaka,Osaka Uehommachi,0,KT,D03,大阪線,大阪上本町
+0xE7,0x04,Kintetsu Osaka,Tsuruhashi,0,KT,D04,大阪線,鶴橋
+0xE7,0x06,Kintetsu Osaka,Imazato,0,KT,D05,大阪線,今里
+0xE7,0x07,Kintetsu Osaka,Fuse,0,KT,D06,大阪線,布施
+0xE7,0x08,Kintetsu Osaka,Shuntokumichi,0,KT,D07,大阪線,俊徳道
+0xE7,0x09,Kintetsu Osaka,Nagase,0,KT,D08,大阪線,長瀬
+0xE7,0x0A,Kintetsu Osaka,Mito,0,KT,D09,大阪線,弥刀
+0xE7,0x0B,Kintetsu Osaka,Kyuhojiguchi,0,KT,D10,大阪線,久宝寺口
+0xE7,0x0C,Kintetsu Osaka,Kintetsu-Yao,0,KT,D11,大阪線,近鉄八尾
+0xE7,0x0E,Kintetsu Osaka,Kawachi-Yamamoto,0,KT,D12,大阪線,河内山本
+0xE7,0x0F,Kintetsu Osaka,Takayasu,0,KT,D13,大阪線,高安
+0xE7,0x10,Kintetsu Osaka,Onji,0,KT,D14,大阪線,恩智
+0xE7,0x11,Kintetsu Osaka,Hozenji,0,KT,D15,大阪線,法善寺
+0xE7,0x12,Kintetsu Osaka,Katashimo,0,KT,D16,大阪線,堅下
+0xE7,0x13,Kintetsu Osaka,Ando,0,KT,D17,大阪線,安堂
+0xE7,0x15,Kintetsu Osaka,Kawachi-Kokubu,0,KT,D18,大阪線,河内国分
+0xE7,0x16,Kintetsu Osaka,Osaka-Kyoikudai-mae,0,KT,D19,大阪線,大阪教育大前
+0xE7,0x18,Kintetsu Osaka,Sekiya,0,KT,D20,大阪線,関屋
+0xE7,0x1A,Kintetsu Osaka,Nijo,0,KT,D21,大阪線,二上
+0xE7,0x1B,Kintetsu Osaka,Kintetsu Shimoda,0,KT,D22,大阪線,近鉄下田
+0xE7,0x1C,Kintetsu Osaka,Goido,0,KT,D23,大阪線,五位堂
+0xE7,0x1E,Kintetsu Osaka,Tsukiyama,0,KT,D24,大阪線,築山
+0xE7,0x1F,Kintetsu Osaka,Yamato-Takada,0,KT,D25,大阪線,大和高田
+0xE7,0x21,Kintetsu Osaka,Matsuzuka,0,KT,D26,大阪線,松塚
+0xE7,0x22,Kintetsu Osaka,Masuga,0,KT,D27,大阪線,真菅
+0xE7,0x24,Kintetsu Osaka,Yamato-Yagi,0,KT,D39,大阪線,大和八木
+0xE7,0x26,Kintetsu Osaka,Miminashi,0,KT,D40,大阪線,耳成
+0xE7,0x27,Kintetsu Osaka,Daifuku,0,KT,D41,大阪線,大福
+0xE7,0x28,Kintetsu Osaka,Sakurai,0,KT,D42,大阪線,桜井
+0xE7,0x2A,Kintetsu Osaka,Yamato-Asakura,0,KT,D43,大阪線,大和朝倉
+0xE7,0x2D,Kintetsu Osaka,Hasedera,0,KT,D44,大阪線,長谷寺
+0xE7,0x30,Kintetsu Osaka,Haibara,0,KT,D45,大阪線,榛原
+0xE7,0x35,Kintetsu Osaka,Muroguchi-Ono,0,KT,D46,大阪線,室生口大野
+0xE7,0x37,Kintetsu Osaka,Sambommatsu,0,KT,D47,大阪線,三本松
+0xE7,0x3A,Kintetsu Osaka,Akameguchi,0,KT,D48,大阪線,赤目口
+0xE7,0x3D,Kintetsu Osaka,Nabari,0,KT,D49,大阪線,名張
+0xE7,0x3F,Kintetsu Osaka,Kikyogaoka,0,KT,D50,大阪線,桔梗が丘
+0xE7,0x42,Kintetsu Osaka,Mihata,0,KT,D51,大阪線,美旗
+0xE7,0x44,Kintetsu Osaka,Iga-Kambe,0,KT,D52,大阪線,伊賀神戸
+0xE7,0x46,Kintetsu Osaka,Aoyamacho,0,KT,D53,大阪線,青山町
+0xE7,0x48,Kintetsu Osaka,Iga-Kozu,0,KT,D54,大阪線,伊賀上津
+0xE7,0x4C,Kintetsu Osaka,Nishi-Aoyama,0,KT,D55,大阪線,西青山
+0xE7,0x4F,Kintetsu Osaka,Higashi-Aoyama,0,KT,D56,大阪線,東青山
+0xE7,0x54,Kintetsu Osaka,Sakakibara-Onsenguchi,0,KT,D57,大阪線,榊原温泉口
+0xE7,0x56,Kintetsu Osaka,Omitsu,0,KT,D58,大阪線,大三
+0xE7,0x59,Kintetsu Osaka,Ise-Ishibashi,0,KT,D59,大阪線,伊勢石橋
+0xE7,0x5B,Kintetsu Osaka,Kawai-Takaoka,0,KT,D60,大阪線,川合高岡

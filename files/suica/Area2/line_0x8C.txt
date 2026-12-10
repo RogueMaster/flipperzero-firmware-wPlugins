@@ -1,0 +1,10 @@
+0x8C,0x16,Nanko PortTown,Cosmosquare,9,0,P09,南港ポートタウン線,コスモスクエア
+0x8C,0x1A,Nanko PortTown,Trade Center-mae,10,0,P10,南港ポートタウン線,トレードセンター前
+0x8C,0x1C,Nanko PortTown,Nakafuto,11,0,P11,南港ポートタウン線,中ふ頭
+0x8C,0x1E,Nanko PortTown,Port Town-nishi,12,0,P12,南港ポートタウン線,ポートタウン西
+0x8C,0x20,Nanko PortTown,Port Town-higashi,13,0,P13,南港ポートタウン線,ポートタウン東
+0x8C,0x22,Nanko PortTown,Ferry Terminal,14,0,P14,南港ポートタウン線,フェリーターミナル
+0x8C,0x24,Nanko PortTown,Nanko-higashi,15,0,P15,南港ポートタウン線,南港東
+0x8C,0x26,Nanko PortTown,Nanko-guchi,16,0,P16,南港ポートタウン線,南港口
+0x8C,0x28,Nanko PortTown,Hirabayashi,17,0,P17,南港ポートタウン線,平林
+0x8C,0x2A,Nanko PortTown,Suminoekoen,18,0,P18,南港ポートタウン線,住之江公園

@@ -1,0 +1,7 @@
+0xB4,0x55,Nankai Kada,Higashi-Matsue,0,NK,NK44-1,加太線,東松江
+0xB4,0x57,Nankai Kada,Nakamatsue,0,NK,NK44-2,加太線,中松江
+0xB4,0x59,Nankai Kada,Hachimanmae,0,NK,NK44-3,加太線,八幡前
+0xB4,0x5B,Nankai Kada,Nishinosho,0,NK,NK44-4,加太線,西ノ庄
+0xB4,0x5D,Nankai Kada,Nirigahama,0,NK,NK44-5,加太線,二里ヶ浜
+0xB4,0x5F,Nankai Kada,Isonoura,0,NK,NK44-6,加太線,磯ノ浦
+0xB4,0x61,Nankai Kada,Kabuto,0,NK,NK44-7,加太線,加太

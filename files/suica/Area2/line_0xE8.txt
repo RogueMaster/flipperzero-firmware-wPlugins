@@ -1,0 +1,19 @@
+0xE8,0x07,Kintetsu Nara,Fuse,0,KT,A06,奈良線,布施
+0xE8,0x08,Kintetsu Nara,Kawachi-Eiwa,0,KT,A07,奈良線,河内永和
+0xE8,0x09,Kintetsu Nara,Kawachi-Kosaka,0,KT,A08,奈良線,河内小阪
+0xE8,0x0A,Kintetsu Nara,Yaenosato,0,KT,A09,奈良線,八戸ノ里
+0xE8,0x0C,Kintetsu Nara,Wakae-Iwata,0,KT,A10,奈良線,若江岩田
+0xE8,0x0D,Kintetsu Nara,Kawachi-Hanazono,0,KT,A11,奈良線,河内花園
+0xE8,0x0E,Kintetsu Nara,Higashi-Hanazono,0,KT,A12,奈良線,東花園
+0xE8,0x0F,Kintetsu Nara,Hyotan-yama,0,KT,A13,奈良線,瓢箪山
+0xE8,0x10,Kintetsu Nara,Hiraoka,0,KT,A14,奈良線,枚岡
+0xE8,0x11,Kintetsu Nara,Nukada,0,KT,A15,奈良線,額田
+0xE8,0x12,Kintetsu Nara,Ishikiri,0,KT,A16,奈良線,石切
+0xE8,0x14,Kintetsu Nara,Ikoma,0,KT,A17,奈良線,生駒
+0xE8,0x15,Kintetsu Nara,Higashi-Ikoma,0,KT,A18,奈良線,東生駒
+0xE8,0x17,Kintetsu Nara,Tomio,0,KT,A19,奈良線,富雄
+0xE8,0x18,Kintetsu Nara,Gakuen-Mae,0,KT,A20,奈良線,学園前
+0xE8,0x19,Kintetsu Nara,Ayameike,0,KT,A21,奈良線,菖蒲池
+0xE8,0x1B,Kintetsu Nara,Yamato-Saidaiji,0,KT,A26,奈良線,大和西大寺
+0xE8,0x1D,Kintetsu Nara,Shin-Omiya,0,KT,A27,奈良線,新大宮
+0xE8,0x1F,Kintetsu Nara,Kintetsu Nara,0,KT,A28,奈良線,近鉄奈良

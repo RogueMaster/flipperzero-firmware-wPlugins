@@ -1,0 +1,20 @@
+0x3D,0x01,Gotemba,Kozu,0,0,,,
+0x3D,0x02,Gotemba,Shimo-Soga,1,0,CB01,御殿場線,下曽我
+0x3D,0x03,Gotemba,Kami-Oi,2,0,CB02,御殿場線,上大井
+0x3D,0x04,Gotemba,Sagami-Kaneko,3,0,CB03,御殿場線,相模金子
+0x3D,0x06,Gotemba,Matsuda,4,0,CB04,御殿場線,松田
+0x3D,0x07,Gotemba,Higashi-Yamakita,5,0,CB05,御殿場線,東山北
+0x3D,0x08,Gotemba,Yamakita,6,0,CB06,御殿場線,山北
+0x3D,0x09,Gotemba,Yaga,7,0,CB07,御殿場線,谷峨
+0x3D,0x0B,Gotemba,Suruga-Oyama,8,0,CB08,御殿場線,駿河小山
+0x3D,0x0C,Gotemba,Ashigara,9,0,CB09,御殿場線,足柄
+0x3D,0x0D,Gotemba,Gotemba,10,0,CB10,御殿場線,御殿場
+0x3D,0x0E,Gotemba,Minami-Gotemba,11,0,CB11,御殿場線,南御殿場
+0x3D,0x10,Gotemba,Fujioka,12,0,CB12,御殿場線,富士岡
+0x3D,0x11,Gotemba,Iwanami,13,0,CB13,御殿場線,岩波
+0x3D,0x12,Gotemba,Susono,14,0,CB14,御殿場線,裾野
+0x3D,0x13,Gotemba,Nagaizumi-Nameri,15,0,CB15,御殿場線,長泉なめり
+0x3D,0x14,Gotemba,Shimo-Togari,16,0,CB16,御殿場線,下土狩
+0x3D,0x15,Gotemba,Ooka,17,0,CB17,御殿場線,大岡
+0x3D,0xC3,JRH Kaikyo,Shiriuchi,0,JR,,海峡線,知内
+0x3D,0xC8,JRH Kaikyo,Tsugaruimabetsu,0,JR,,海峡線,津軽今別

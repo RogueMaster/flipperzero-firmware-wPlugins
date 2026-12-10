@@ -1,0 +1,3 @@
+0x70,0x22,Kansai Airport,Rinku Town,46,0,,関西空港線,りんくうタウン
+0x70,0x24,Kansai Airport,Kansai Airport,47,0,,関西空港線,関西空港
+0x70,0x02,JRW Hanwa,Higashi-Hagoromo,0,JR,,阪和線,東羽衣

@@ -1,0 +1,3 @@
+0x95,0x19,Hanshin Mukogawa,Higashi-Naruo,0,HS,HS53,武庫川線,東鳴尾
+0x95,0x1A,Hanshin Mukogawa,Suzaki,0,HS,HS52,武庫川線,洲先
+0x95,0x1B,Hanshin Mukogawa,Mukogawadanchimae,0,HS,HS51,武庫川線,武庫川団地前

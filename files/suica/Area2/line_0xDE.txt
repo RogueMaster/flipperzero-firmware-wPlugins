@@ -1,0 +1,6 @@
+0xDE,0x01,Kitakyu Namboku,Esaka,0,M,M11,南北線,江坂
+0xDE,0x02,Kitakyu Namboku,Ryokuchi-koen,0,M,M10,南北線,緑地公園
+0xDE,0x04,Kitakyu Namboku,Momoyamadai,0,M,M09,南北線,桃山台
+0xDE,0x05,Kitakyu Namboku,Senri-chuo,0,M,M08,南北線,千里中央
+0xDE,0x06,Kitakyu Namboku,Minoh-semba handai-mae,0,M,M07,南北線,箕面船場阪大前
+0xDE,0x07,Kitakyu Namboku,Minoh-kayano,0,M,M06,南北線,箕面萱野

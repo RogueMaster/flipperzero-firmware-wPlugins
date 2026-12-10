@@ -1,0 +1,24 @@
+0x82,0x01,Rinkai,Shin-kiba,1,0,R01,臨海副都心線,新木場
+0x82,0x03,Rinkai,Shinonome,2,0,R02,臨海副都心線,東雲
+0x82,0x04,Rinkai,Kokusai-tenjijo,3,0,R03,臨海副都心線,国際展示場
+0x82,0x05,Rinkai,Tokyo Teleport,4,0,R04,臨海副都心線,東京テレポート
+0x82,0x06,Rinkai,Tennozu Isle,5,0,R05,臨海副都心線,天王洲アイル
+0x82,0x07,Rinkai,Shinagawa Seaside,6,0,R06,臨海副都心線,品川シーサイド
+0x82,0x08,Rinkai,Oimachi,7,0,R07,臨海副都心線,大井町
+0x82,0x0A,Rinkai,Osaki,8,0,R08,臨海副都心線,大崎
+0x82,0x41,Yurikamome,Shimbashi,1,0,U01,東京臨海新交通臨海線,新橋
+0x82,0x42,Yurikamome,Shiodome,2,0,U02,東京臨海新交通臨海線,汐留
+0x82,0x44,Yurikamome,Takeshiba,3,0,U03,東京臨海新交通臨海線,竹芝
+0x82,0x45,Yurikamome,Hinode,4,0,U04,東京臨海新交通臨海線,日の出
+0x82,0x46,Yurikamome,Shibaura-futo,5,0,U05,東京臨海新交通臨海線,芝浦ふ頭
+0x82,0x48,Yurikamome,Odaiba-kaihinkoen,6,0,U06,東京臨海新交通臨海線,お台場海浜公園
+0x82,0x49,Yurikamome,Daiba,7,0,U07,東京臨海新交通臨海線,台場
+0x82,0x4a,Yurikamome,TYO Int'l Cruise Terminal,8,0,U08,東京臨海新交通臨海線,船の科学館
+0x82,0x4b,Yurikamome,Telecom Center,9,0,U09,東京臨海新交通臨海線,テレコムセンター
+0x82,0x4c,Yurikamome,Aomi,10,0,U10,東京臨海新交通臨海線,青海
+0x82,0x4e,Yurikamome,Tokyo Big Sight,11,0,U11,東京臨海新交通臨海線,国際展示場正門
+0x82,0x4f,Yurikamome,Ariake,12,0,U12,東京臨海新交通臨海線,有明
+0x82,0x50,Yurikamome,Ariake-Tennis-no-mori,13,0,U13,東京臨海新交通臨海線,有明テニスの森
+0x82,0x52,Yurikamome,Shijo-mae,14,0,U14,東京臨海新交通臨海線,市場前
+0x82,0x54,Yurikamome,Shin-toyosu,15,0,U15,東京臨海新交通臨海線,新豊洲
+0x82,0x56,Yurikamome,Toyosu,16,0,U16,東京臨海新交通臨海線,豊洲

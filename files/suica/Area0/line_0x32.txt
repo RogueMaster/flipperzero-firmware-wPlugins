@@ -1,0 +1,10 @@
+0x32,0x66,JRW Sanko,Funasa,0,JR,,三江線,船佐
+0x32,0x67,JRW Sanko,Hase,0,JR,EN12,三江線,長谷
+0x32,0xC1,JRH Rumoi,Fukagawa,0,JR,A24,留萌本線,深川
+0x32,0xC2,JRH Rumoi,Kita-Ichiyan,0,JR,,留萌本線,北一己
+0x32,0xC3,JRH Rumoi,Chippubetsu,0,JR,,留萌本線,秩父別
+0x32,0xC4,JRH Rumoi,Kita-Chippubetsu,0,JR,,留萌本線,北秩父別
+0x32,0xC6,JRH Rumoi,Ishikari-Numata,0,JR,,留萌本線,石狩沼田
+0x32,0xD1,JRH Rumoi,Rumoi,0,JR,,留萌本線,留萌
+0x32,0xDA,JRH Rumoi,Hashibetsu,0,JR,,留萌本線,箸別
+0x32,0xDB,JRH Rumoi,Mashike,0,JR,,留萌本線,増毛

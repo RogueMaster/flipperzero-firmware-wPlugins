@@ -1,0 +1,7 @@
+0xC7,0x72,Keihan Uji,Kangetsukyo,0,KH,KH71,宇治線,観月橋
+0xC7,0x74,Keihan Uji,Momoyama-minamiguchi,0,KH,KH72,宇治線,桃山南口
+0xC7,0x76,Keihan Uji,Rokujizo,0,KH,KH73,宇治線,六地蔵
+0xC7,0x78,Keihan Uji,Kobata,0,KH,KH74,宇治線,木幡
+0xC7,0x7A,Keihan Uji,Obaku,0,KH,KH75,宇治線,黄檗
+0xC7,0x7C,Keihan Uji,Mimurodo,0,KH,KH76,宇治線,三室戸
+0xC7,0x7E,Keihan Uji,Uji,0,KH,KH77,宇治線,宇治

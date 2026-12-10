@@ -1,0 +1,8 @@
+0xF4,0x05,Kintetsu Yoro,Shimo-Fukaya,0,KT,,養老線,下深谷
+0xF4,0x09,Kintetsu Yoro,Tado,0,KT,,養老線,多度
+0xF4,0x13,Kintetsu Yoro,Komano,0,KT,,養老線,駒野
+0xF4,0x19,Kintetsu Yoro,Yoro,0,KT,,養老線,養老
+0xF4,0x1B,Kintetsu Yoro,Mino-Takada,0,KT,,養老線,美濃高田
+0xF4,0x23,Kintetsu Yoro,Nishi-Ogaki,0,KT,,養老線,西大垣
+0xF4,0x25,Kintetsu Yoro,Ogaki,0,KT,,養老線,大垣
+0xF4,0x32,Kintetsu Yoro,Ibi,0,KT,,養老線,揖斐

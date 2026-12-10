@@ -1,0 +1,7 @@
+0xC6,0x64,Keihan Katano,Miyanosaka,0,KH,KH61,交野線,宮之阪
+0xC6,0x66,Keihan Katano,Hoshigaoka,0,KH,KH62,交野線,星ヶ丘
+0xC6,0x68,Keihan Katano,Murano,0,KH,KH63,交野線,村野
+0xC6,0x6A,Keihan Katano,Kozu,0,KH,KH64,交野線,郡津
+0xC6,0x6C,Keihan Katano,Katanoshi,0,KH,KH65,交野線,交野市
+0xC6,0x6E,Keihan Katano,Kawachi-Mori,0,KH,KH66,交野線,河内森
+0xC6,0x70,Keihan Katano,Kisaichi,0,KH,KH67,交野線,私市

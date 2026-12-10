@@ -1,0 +1,10 @@
+0x1D,0x04,Negishi,Hongodai,2,0,JK02,根岸線,本郷台
+0x1D,0x06,Negishi,Konandai,3,0,JK03,根岸線,港南台
+0x1D,0x07,Negishi,Yokodai,4,0,JK04,根岸線,洋光台
+0x1D,0x08,Negishi,Shin-sugita,5,0,JK05,根岸線,新杉田
+0x1D,0x09,Negishi,Isogo,6,0,JK06,根岸線,磯子
+0x1D,0x0A,Negishi,Negishi,7,0,JK07,根岸線,根岸
+0x1D,0x0C,Negishi,Yamate,8,0,JK08,根岸線,山手
+0x1D,0x0D,Negishi,Ishikawacho,9,0,JK09,根岸線,石川町
+0x1D,0x0E,Negishi,Kannai,10,0,JK10,根岸線,関内
+0x1D,0x0F,Negishi,Sakuragicho,11,0,JK11,根岸線,桜木町

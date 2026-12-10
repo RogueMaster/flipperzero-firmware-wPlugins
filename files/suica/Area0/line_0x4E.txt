@@ -1,0 +1,7 @@
+0x4E,0x02,JRW Himi,Etchu-Nakagawa,0,JR,,氷見線,越中中川
+0x4E,0x03,JRW Himi,Nomachi,0,JR,,氷見線,能町
+0x4E,0x04,JRW Himi,Fushiki,0,JR,,氷見線,伏木
+0x4E,0x06,JRW Himi,Etchu-Kokubu,0,JR,,氷見線,越中国分
+0x4E,0x07,JRW Himi,Amaharashi,0,JR,,氷見線,雨晴
+0x4E,0x08,JRW Himi,Shimao,0,JR,,氷見線,島尾
+0x4E,0x09,JRW Himi,Himi,0,JR,,氷見線,氷見

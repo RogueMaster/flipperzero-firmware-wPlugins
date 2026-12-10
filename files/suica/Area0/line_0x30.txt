@@ -1,0 +1,2 @@
+0x30,0xE4,JRH Hidaka,Nishi-Samani,0,JR,,日高本線,西様似
+0x30,0xE5,JRH Hidaka,Samani,0,JR,,日高本線,様似

@@ -1,0 +1,15 @@
+0x84,0x16,#4 Chuo,Cosmosquare,10,0,C10,4号線(中央線),コスモスクエア
+0x84,0x17,#4 Chuo,Osakako,11,0,C11,4号線(中央線),大阪港
+0x84,0x18,#4 Chuo,Asashiobashi,12,0,C12,4号線(中央線),朝潮橋
+0x84,0x19,#4 Chuo,Bentencho,13,0,C13,4号線(中央線),弁天町
+0x84,0x1D,#4 Chuo,Kujo,14,0,C14,4号線(中央線),九条
+0x84,0x1F,#4 Chuo,Awaza,15,0,C15,4号線(中央線),阿波座
+0x84,0x21,#4 Chuo,Hommachi,16,0,C16,4号線(中央線),本町
+0x84,0x22,#4 Chuo,Sakaisuji-Hommachi,17,0,C17,4号線(中央線),堺筋本町
+0x84,0x24,#4 Chuo,Tanimachi 4-chome,18,0,C18,4号線(中央線),谷町四丁目
+0x84,0x26,#4 Chuo,Morinomiya,19,0,C19,4号線(中央線),森ノ宮
+0x84,0x27,#4 Chuo,Midoribashi,20,0,C20,4号線(中央線),緑橋
+0x84,0x28,#4 Chuo,Fukaebashi,21,0,C21,4号線(中央線),深江橋
+0x84,0x29,#4 Chuo,Takaida,22,0,,4号線(中央線),高井田
+0x84,0x2B,#4 Chuo,Nagata,23,0,,4号線(中央線),長田
+0x84,0x14,#4 Chuo,Yumeshima,0,0,C09,4号線(中央線),夢洲

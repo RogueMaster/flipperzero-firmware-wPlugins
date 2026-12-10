@@ -1,0 +1,120 @@
+0x03,0x01,Chuo Rapid,Tokyo,1,TYO,JC01,中央線,東京
+0x03,0x02,Chuo Rapid,Kanda,2,KND,JC02,中央線,神田
+0x03,0x03,Chuo Rapid,Ochanomizu,3,0,JB18,中央線,御茶ノ水
+0x03,0x08,Chuo Rapid,Yotsuya,4,0,JB14,中央線,四ツ谷
+0x03,0x0D,Chuo Rapid,Shinjuku,5,SJK,JB10,中央線,新宿
+0x03,0x11,Chuo Rapid,Nakano,6,0,JC06,中央線,中野
+0x03,0x12,Chuo Rapid,Koenji,7,0,,中央線,高円寺
+0x03,0x13,Chuo Rapid,Asagaya,8,0,,中央線,阿佐ケ谷
+0x03,0x15,Chuo Rapid,Ogikubo,9,0,JB04,中央線,荻窪
+0x03,0x16,Chuo Rapid,Nishi-Ogikubo,10,0,JB03,中央線,西荻窪
+0x03,0x17,Chuo Rapid,Kichijoji,11,0,JB02,中央線,吉祥寺
+0x03,0x18,Chuo Rapid,Mitaka,12,0,JB01,中央線,三鷹
+0x03,0x1A,Chuo Rapid,Musashi-Sakai,13,0,JC13,中央線,武蔵境
+0x03,0x1B,Chuo Rapid,Higashi-Koganei,14,0,JC14,中央線,東小金井
+0x03,0x1C,Chuo Rapid,Musashi-Koganei,15,0,JC15,中央線,武蔵小金井
+0x03,0x1D,Chuo Rapid,Kokubunji,16,0,JC16,中央線,国分寺
+0x03,0x1F,Chuo Rapid,Nishi-Kokubunji,17,0,JC17,中央線,西国分寺
+0x03,0x20,Chuo Rapid,Kunitachi,18,0,JC18,中央線,国立
+0x03,0x22,Chuo Rapid,Tachikawa,19,0,JC19,中央線,立川
+0x03,0x24,Chuo Rapid,Hino,20,0,JC20,中央線,日野
+0x03,0x25,Chuo Rapid,Toyoda,21,0,JC21,中央線,豊田
+0x03,0x27,Chuo Rapid,Hachioji,22,0,JC22,中央線,八王子
+0x03,0x28,Chuo Rapid,Nishi-Hachioji,23,0,JC23,中央線,西八王子
+0x03,0x29,Chuo Rapid,Takao,24,0,JC24,中央線,高尾
+0x03,0x2A,Chuo Rapid,Sagamiko,25,0,JC25,中央線,相模湖
+0x03,0x2C,Chuo Rapid,Fujino,26,0,JC26,中央線,藤野
+0x03,0x2D,Chuo Rapid,Uenohara,27,0,JC27,中央線,上野原
+0x03,0x2E,Chuo Rapid,Shiotsu,28,0,JC28,中央線,四方津
+0x03,0x2F,Chuo Rapid,Yanagawa,29,0,JC29,中央線,梁川
+0x03,0x31,Chuo Rapid,Torisawa,30,0,JC30,中央線,鳥沢
+0x03,0x32,Chuo Rapid,Saruhashi,31,0,JC31,中央線,猿橋
+0x03,0x33,Chuo Rapid,Otsuki,32,0,JC32,中央線,大月
+,,,,,,,,
+0x03,0x35,Chuo Main,Hatsukari,33,0,CO33,中央線,初狩
+0x03,0x37,Chuo Main,Sasago,34,0,CO34,中央線,笹子
+0x03,0x39,Chuo Main,Kai-Yamato,35,0,CO35,中央線,甲斐大和
+0x03,0x3B,Chuo Main,Katsunuma-budokyo,36,0,,中央線,勝沼ぶどう郷
+0x03,0x3C,Chuo Main,Enzan,37,0,,中央線,塩山
+0x03,0x3D,Chuo Main,Higashi-Yamanashi,38,0,CO38,中央線,東山梨
+0x03,0x3E,Chuo Main,Yamanashishi,39,0,CO39,中央線,山梨市
+0x03,0x40,Chuo Main,Kasugaicho,40,0,CO40,中央線,春日居町
+0x03,0x41,Chuo Main,Izawa-onsen,41,0,CO41,中央線,石和温泉
+0x03,0x42,Chuo Main,Sakaori,42,0,CO42,中央線,酒折
+0x03,0x43,Chuo Main,Kofu,43,0,CO43,中央本線,甲府
+0x03,0x45,Chuo Main,Ryuo,44,0,CO44,中央本線,竜王
+0x03,0x46,Chuo Main,Shiozaki,45,0,CO45,中央本線,塩崎
+0x03,0x47,Chuo Main,Nirasaki,46,0,CO46,中央本線,韮崎
+0x03,0x48,Chuo Main,Shimpu,47,0,CO47,中央本線,新府
+0x03,0x49,Chuo Main,Anayama,48,0,CO48,中央本線,穴山
+0x03,0x4B,Chuo Main,Hinoharu,49,0,CO49,中央本線,日野春
+0x03,0x4C,Chuo Main,Nagasaka,50,0,CO50,中央本線,長坂
+0x03,0x4D,Chuo Main,Kobuchizawa,51,0,CO51,中央本線,小淵沢
+0x03,0x4E,Chuo Main,Shinano-Sakai,52,0,CO52,中央本線,信濃境
+0x03,0x4F,Chuo Main,Fujimi,53,0,CO53,中央本線,富士見
+0x03,0x50,Chuo Main,Suzurannosato,54,0,CO54,中央本線,すずらんの里
+0x03,0x51,Chuo Main,Aoyagi,55,0,CO55,中央本線,青柳
+0x03,0x52,Chuo Main,Chino,56,0,CO56,中央本線,茅野
+0x03,0x53,Chuo Main,Kami-Suwa,57,0,CO57,中央本線,上諏訪
+0x03,0x54,Chuo Main,Shimo-Suwa,58,0,CO58,中央本線,下諏訪
+0x03,0x55,Chuo Main,Okaya,59,0,CO59,中央本線,岡谷
+0x03,0x58,Chuo Main,Midoriko,60,0,CO60,中央本線,みどり湖
+0x03,0x5C,Chuo Main,Shiojiri,61,0,CO61,中央本線,塩尻
+,,,,,,,,
+0x03,0x5E,Central Chuo,Seba,38,0,,中央本線,洗馬
+0x03,0x5F,Central Chuo,Hideshio,37,0,,中央本線,日出塩
+0x03,0x60,Central Chuo,Niekawa,36,0,,中央本線,贄川
+0x03,0x61,Central Chuo,Kiso-Hirasawa,35,0,,中央本線,木曽平沢
+0x03,0x63,Central Chuo,Narai,34,0,,中央本線,奈良井
+0x03,0x64,Central Chuo,Yabuhara,33,0,,中央本線,藪原
+0x03,0x65,Central Chuo,Miyanokoshi,32,0,,中央本線,宮ノ越
+0x03,0x66,Central Chuo,Harano,31,0,,中央本線,原野
+0x03,0x68,Central Chuo,Kiso-Fukushima,30,0,CF30,中央本線,木曽福島
+0x03,0x69,Central Chuo,Agematsu,29,0,CF29,中央本線,上松
+0x03,0x6A,Central Chuo,Kuramoto,28,0,CF28,中央本線,倉本
+0x03,0x6B,Central Chuo,Suhara,27,0,CF27,中央本線,須原
+0x03,0x6D,Central Chuo,Okuwa,26,0,CF26,中央本線,大桑
+0x03,0x6E,Central Chuo,Nojiri,25,0,CF25,中央本線,野尻
+0x03,0x6F,Central Chuo,Junikane,24,0,CF24,中央本線,十二兼
+0x03,0x70,Central Chuo,Nagiso,23,0,CF23,中央本線,南木曽
+0x03,0x72,Central Chuo,Tadachi,22,0,CF22,中央本線,田立
+0x03,0x73,Central Chuo,Sakashita,21,0,CF21,中央本線,坂下
+0x03,0x74,Central Chuo,Ochiaigawa,20,0,CF20,中央本線,落合川
+0x03,0x75,Central Chuo,Nakatsugawa,19,0,CF19,中央本線,中津川
+,,,,,,,,
+0x03,0x77,Central Chuo,Mino-Sakamoto,18,0,CF18,中央本線,美乃坂本
+0x03,0x79,Central Chuo,Ena,17,0,CF17,中央本線,恵那
+0x03,0x7B,Central Chuo,Takenami,16,0,CF16,中央本線,武並
+0x03,0x7D,Central Chuo,Kamado,15,0,CF15,中央本線,釜戸
+0x03,0x7F,Central Chuo,Mizunami,14,0,CF14,中央本線,瑞浪
+0x03,0x81,Central Chuo,Tokishi,13,0,CF13,中央本線,土岐市
+0x03,0x83,Central Chuo,Tajimi,12,0,CF12,中央本線,多治見
+0x03,0x85,Central Chuo,Kokokei,11,0,CF11,中央本線,古虎渓
+0x03,0x87,Central Chuo,Jokoji,10,0,CF10,中央本線,定光寺
+0x03,0x89,Central Chuo,Kozoji,9,0,CF09,中央本線,高蔵寺
+0x03,0x8B,Central Chuo,Jinryo,8,0,CF08,中央本線,神領
+0x03,0x8C,Central Chuo,Kasugai,7,0,CF07,中央本線,春日井
+0x03,0x8E,Central Chuo,Kachigawa,6,0,CF06,中央本線,勝川
+0x03,0x8F,Central Chuo,Shin-Moriyama,5,0,CF05,中央本線,新守山
+0x03,0x91,Central Chuo,Ozone,4,0,CF04,中央本線,大曽根
+0x03,0x92,Central Chuo,Chikusa,3,0,CF03,中央本線,千種
+0x03,0x93,Central Chuo,Tsurumai,2,0,CF02,中央本線,鶴舞
+,,,,,,,,
+0x03,0x03,Chuo-Sobu,Ochanomizu,18,0,JB18,中央線,御茶ノ水
+0x03,0x04,Chuo-Sobu,Suidobashi,17,0,JB17,中央線,水道橋
+0x03,0x06,Chuo-Sobu,Iidabashi,16,0,JB16,中央線,飯田橋
+0x03,0x07,Chuo-Sobu,Ichigaya,15,0,JB15,中央線,市ケ谷
+0x03,0x08,Chuo-Sobu,Yotsuya,14,0,JB14,中央線,四ツ谷
+0x03,0x09,Chuo-Sobu,Shinanomachi,13,0,JB13,中央線,信濃町
+0x03,0x0B,Chuo-Sobu,Sendagaya,12,0,JB12,中央線,千駄ケ谷
+0x03,0x0C,Chuo-Sobu,Yoyogi,11,0,JB11,中央線,代々木
+0x03,0x0D,Chuo-Sobu,Shinjuku,10,SJK,JB10,中央線,新宿
+0x03,0x0E,Chuo-Sobu,Okubo,9,0,JB09,中央線,大久保
+0x03,0x10,Chuo-Sobu,Higashi-Nakano,8,0,JB08,中央線,東中野
+0x03,0x11,Chuo-Sobu,Nakano,7,0,JC06,中央線,中野
+0x03,0x12,Chuo-Sobu,Koenji,6,0,,中央線,高円寺
+0x03,0x13,Chuo-Sobu,Asagaya,5,0,,中央線,阿佐ケ谷
+0x03,0x15,Chuo-Sobu,Ogikubo,4,0,JB04,中央線,荻窪
+0x03,0x16,Chuo-Sobu,Nishi-Ogikubo,3,0,JB03,中央線,西荻窪
+0x03,0x17,Chuo-Sobu,Kichijoji,2,0,JB02,中央線,吉祥寺
+0x03,0x18,Chuo-Sobu,Mitaka,1,0,JB01,中央線,三鷹

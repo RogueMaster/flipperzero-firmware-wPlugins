@@ -1,0 +1,6 @@
+0xBA,0x1D,Nankai Semboku,Nakamozu,0,NK,SB01,泉北線,中百舌鳥
+0xBA,0x67,Nankai Semboku,Fukai,0,NK,SB02,泉北線,深井
+0xBA,0x6B,Nankai Semboku,Izumigaoka,0,NK,SB03,泉北線,泉ケ丘
+0xBA,0x6D,Nankai Semboku,Toga-Mikita,0,NK,SB04,泉北線,栂・美木多
+0xBA,0x6F,Nankai Semboku,Komyoike,0,NK,SB05,泉北線,光明池
+0xBA,0x71,Nankai Semboku,Izumi-Chuo,0,NK,SB06,泉北線,和泉中央

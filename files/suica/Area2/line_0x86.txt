@@ -1,0 +1,10 @@
+0x86,0x1A,#6 Sakaisuji,Tenjinbashisuji 6-chome,11,0,K11,6号線(堺筋線),天神橋筋六丁目
+0x86,0x1C,#6 Sakaisuji,Ogimachi,12,0,K12,6号線(堺筋線),扇町
+0x86,0x1E,#6 Sakaisuji,Minamimorimachi,13,0,K13,6号線(堺筋線),南森町
+0x86,0x20,#6 Sakaisuji,Kitahama,14,0,K14,6号線(堺筋線),北浜
+0x86,0x22,#6 Sakaisuji,Sakaisuji-Hommachi,15,0,K15,6号線(堺筋線),堺筋本町
+0x86,0x24,#6 Sakaisuji,Nagahoribashi,16,0,K16,6号線(堺筋線),長堀橋
+0x86,0x25,#6 Sakaisuji,Nippombashi,17,0,K17,6号線(堺筋線),日本橋
+0x86,0x26,#6 Sakaisuji,Ebisucho,18,0,K18,6号線(堺筋線),恵美須町
+0x86,0x28,#6 Sakaisuji,Dobutsuen-mae,19,0,K19,6号線(堺筋線),動物園前
+0x86,0x2A,#6 Sakaisuji,Tengachaya,20,0,K20,6号線(堺筋線),天下茶屋

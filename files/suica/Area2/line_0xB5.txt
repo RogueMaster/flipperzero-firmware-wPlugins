@@ -1,0 +1,3 @@
+0xB5,0x51,Nankai Tanagawa,Fukecho,0,NK,NK41-1,多奈川線,深日町
+0xB5,0x53,Nankai Tanagawa,Fukeko,0,NK,NK41-2,多奈川線,深日港
+0xB5,0x55,Nankai Tanagawa,Tanagawa,0,NK,NK41-3,多奈川線,多奈川

@@ -1,0 +1,19 @@
+0x87,0x30,Sapporo Tozai,Miyanosawa,0,SS,T01,東西線,宮の沢
+0x87,0x32,Sapporo Tozai,Hassamu-Minami,0,SS,T02,東西線,発寒南
+0x87,0x34,Sapporo Tozai,Kotoni,0,SS,T03,東西線,琴似
+0x87,0x36,Sapporo Tozai,Nijuyon-Ken,0,SS,T04,東西線,二十四軒
+0x87,0x38,Sapporo Tozai,Nishi-Nijuhatchome,0,SS,T05,東西線,西28丁目
+0x87,0x3A,Sapporo Tozai,Maruyama-Koen,0,SS,T06,東西線,円山公園
+0x87,0x3C,Sapporo Tozai,Nishi-Juhatchome,0,SS,T07,東西線,西18丁目
+0x87,0x3E,Sapporo Tozai,Nishi-Juitchome,0,SS,T08,東西線,西11丁目
+0x87,0x40,Sapporo Tozai,Odori,0,SS,T09,東西線,大通
+0x87,0x42,Sapporo Tozai,Bus Center-Mae,0,SS,T10,東西線,バスセンター前
+0x87,0x44,Sapporo Tozai,Kikusui,0,SS,T11,東西線,菊水
+0x87,0x46,Sapporo Tozai,Higashi-Sapporo,0,SS,T12,東西線,東札幌
+0x87,0x48,Sapporo Tozai,Shiroishi,0,SS,T13,東西線,白石
+0x87,0x4A,Sapporo Tozai,Nango-Nana-Chome,0,SS,T14,東西線,南郷7丁目
+0x87,0x4C,Sapporo Tozai,Nango-Jusan-Chome,0,SS,T15,東西線,南郷13丁目
+0x87,0x4E,Sapporo Tozai,Nango-Juhatchome,0,SS,T16,東西線,南郷18丁目
+0x87,0x50,Sapporo Tozai,Oyachi,0,SS,T17,東西線,大谷地
+0x87,0x52,Sapporo Tozai,Hibarigaoka,0,SS,T18,東西線,ひばりが丘
+0x87,0x54,Sapporo Tozai,Shin-Sapporo,0,SS,T19,東西線,新さっぽろ

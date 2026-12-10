@@ -1,0 +1,7 @@
+0xE5,0x04,Kintetsu Nagano,Kishi,0,KT,O17,長野線,喜志
+0xE5,0x06,Kintetsu Nagano,Tondabayashi,0,KT,O18,長野線,富田林
+0xE5,0x07,Kintetsu Nagano,Tondabayashi-nishiguchi,0,KT,O19,長野線,富田林西口
+0xE5,0x08,Kintetsu Nagano,Kawanishi,0,KT,O20,長野線,川西
+0xE5,0x09,Kintetsu Nagano,Takidanifudo,0,KT,O21,長野線,滝谷不動
+0xE5,0x0B,Kintetsu Nagano,Shionomiya,0,KT,O22,長野線,汐ノ宮
+0xE5,0x0D,Kintetsu Nagano,Kawachinagano,0,KT,O23,長野線,河内長野

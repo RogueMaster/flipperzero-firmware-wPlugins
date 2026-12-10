@@ -1,0 +1,4 @@
+0xAC,0x0F,Osaka Mono Saito,Koen-higashiguchi,0,MO,,国際文化公園都市モノレール線(彩都線),公園東口
+0xAC,0x11,Osaka Mono Saito,Handai-byoin-mae,0,MO,,国際文化公園都市モノレール線(彩都線),阪大病院前
+0xAC,0x13,Osaka Mono Saito,Toyokawa,0,MO,,国際文化公園都市モノレール線(彩都線),豊川
+0xAC,0x15,Osaka Mono Saito,Saito-nishi,0,MO,54,国際文化公園都市モノレール線(彩都線),彩都西

@@ -1,0 +1,6 @@
+0xDA,0x9C,Sanyo Elec Aboshi,Nishi-Shikama,0,SY,SY51,網干線,西飾磨
+0xDA,0x9E,Sanyo Elec Aboshi,Yumesakigawa,0,SY,SY52,網干線,夢前川
+0xDA,0xA0,Sanyo Elec Aboshi,Hirohata,0,SY,SY53,網干線,広畑
+0xDA,0xA2,Sanyo Elec Aboshi,Sanyo-Temma,0,SY,SY54,網干線,山陽天満
+0xDA,0xA4,Sanyo Elec Aboshi,Hiramatsu,0,SY,SY55,網干線,平松
+0xDA,0xA6,Sanyo Elec Aboshi,Sanyo-Aboshi,0,SY,SY56,網干線,山陽網干

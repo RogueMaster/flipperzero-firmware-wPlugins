@@ -1,0 +1,8 @@
+0,0x35,0x42,Seto-Ohashi,Uematsu,9,,,
+0,0x35,0x43,Seto-Ohashi,Kimi,10,,,
+0,0x35,0x45,Seto-Ohashi,Kaminocho,11,,,
+0,0x35,0x47,Seto-Ohashi,Kojima,12,,,
+0x35,0x42,JRW Seto-Ohashi,Uematsu,0,JR,,本四備讃線,植松
+0x35,0x43,JRW Seto-Ohashi,Kimi,0,JR,,本四備讃線,木見
+0x35,0x45,JRW Seto-Ohashi,Kaminocho,0,JR,,本四備讃線,上の町
+0x35,0x47,JRW Seto-Ohashi,Kojima,0,JR,,本四備讃線,児島

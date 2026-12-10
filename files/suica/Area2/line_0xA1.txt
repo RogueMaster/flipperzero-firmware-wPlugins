@@ -1,0 +1,10 @@
+0xA1,0x0E,Hankyu Imazu,Imazu,0,HK,,今津線,今津
+0xA1,0x10,Hankyu Imazu,Hanshin-Kokudo,0,HK,HK-22,今津線,阪神国道
+0xA1,0x12,Hankyu Imazu,Nishinomiya-Kitaguchi,0,HK,HK-08,今津線,西宮北口
+0xA1,0x14,Hankyu Imazu,Mondo-Yakujin,0,HK,HK-23,今津線,門戸厄神
+0xA1,0x16,Hankyu Imazu,Kotoen,0,HK,HK-24,今津線,甲東園
+0xA1,0x18,Hankyu Imazu,Nigawa,0,HK,HK-25,今津線,仁川
+0xA1,0x1A,Hankyu Imazu,Kobayashi,0,HK,HK-26,今津線,小林
+0xA1,0x1C,Hankyu Imazu,Sakasegawa,0,HK,HK-27,今津線,逆瀬川
+0xA1,0x1E,Hankyu Imazu,Takarazuka-Minamiguchi,0,HK,HK-28,今津線,宝塚南口
+0xA1,0x20,Hankyu Imazu,Takarazuka,0,HK,HK-29,今津線,宝塚

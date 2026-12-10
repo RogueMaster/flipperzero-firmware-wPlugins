@@ -1,0 +1,2 @@
+0xE0,0x01,Ohmi Yokaichi,Omi-Hachiman,0,OR,,八日市線,近江八幡
+0xE0,0x05,Ohmi Yokaichi,Heita,0,OR,TK45,八日市線,平田

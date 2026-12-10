@@ -1,0 +1,2 @@
+0xAE,0x2B,Nose Nissei,Yamashita,0,NS,SG08,日生線,山下
+0xAE,0x2F,Nose Nissei,Nissei Chuo,0,NS,NS21,日生線,日生中央

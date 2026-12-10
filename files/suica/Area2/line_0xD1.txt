@@ -1,0 +1,8 @@
+0xD1,0x01,Eiden Eizan,Demachiyanagi,0,EI,KH42,叡山本線,出町柳
+0xD1,0x02,Eiden Eizan,Mototanaka,0,EI,,叡山本線,元田中
+0xD1,0x03,Eiden Eizan,Chayama-Kyoto Geidai,0,EI,,叡山本線,茶山・京都芸術大学
+0xD1,0x04,Eiden Eizan,Ichijoji,0,EI,,叡山本線,一乗寺
+0xD1,0x05,Eiden Eizan,Shugakuin,0,EI,E05,叡山本線,修学院
+0xD1,0x06,Eiden Eizan,Takaragaike,0,EI,,叡山本線,宝ケ池
+0xD1,0x07,Eiden Eizan,Miyake-Hachiman,0,EI,,叡山本線,三宅八幡
+0xD1,0x08,Eiden Eizan,Yase-Hieizanguchi,0,EI,,叡山本線,八瀬比叡山口

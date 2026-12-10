@@ -1,0 +1,3 @@
+0xED,0x03,Kintetsu Shigi,Hattorigawa,0,KT,J13,信貴線,服部川
+0xED,0x04,Kintetsu Shigi,Shigisanguchi,0,KT,J14,信貴線,信貴山口
+0xED,0x06,Kintetsu Shigi Cable,Takayasuyama,0,KT,Z15,西信貴鋼索線,高安山

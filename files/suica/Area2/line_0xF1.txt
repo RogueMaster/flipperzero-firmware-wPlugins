@@ -1,0 +1,8 @@
+0xF1,0x02,Kintetsu Utsube,Akahori,0,KT,,内部線,赤堀
+0xF1,0x06,Kintetsu Utsube,Hinaga,0,KT,,内部線,日永
+0xF1,0x07,Kintetsu Utsube,Minami-Hinaga,0,KT,,内部線,南日永
+0xF1,0x08,Kintetsu Utsube,Tomari,0,KT,,内部線,泊
+0xF1,0x09,Kintetsu Utsube,Oiwake,0,KT,OT33,内部線,追分
+0xF1,0x0A,Kintetsu Utsube,Ogoso,0,KT,,内部線,小古曽
+0xF1,0x0B,Kintetsu Utsube,Utsube,0,KT,,内部線,内部
+0xF1,0x41,Kintetsu Hachioji,Nishihino,0,KT,,八王子線,西日野

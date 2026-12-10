@@ -1,0 +1,175 @@
+0x01,0x01,East Tokaido,Tokyo,1,TYO,JK26,東海道線,東京
+0x01,0x03,East Tokaido,Shimbashi,2,SMB,JK24,東海道線,新橋
+0x01,0x07,East Tokaido,Shinagawa,3,SGW,JK20,東海道線,品川
+0x01,0x0D,East Tokaido,Kawasaki,4,KWS,JK16,東海道線,川崎
+0x01,0x12,East Tokaido,Yokohama,5,YHM,JK12,東海道線,横浜
+0x01,0x16,East Tokaido,Totsuka,6,TTK,JT06,東海道線,戸塚
+0x01,0x18,East Tokaido,Ofuna,7,OFN,JT07,東海道線,大船
+0x01,0x19,East Tokaido,Fujisawa,8,0,JT08,東海道線,藤沢
+0x01,0x1A,East Tokaido,Tsujido,9,0,JT09,東海道線,辻堂
+0x01,0x1B,East Tokaido,Chigasaki,10,0,JT10,東海道線,茅ケ崎
+0x01,0x1D,East Tokaido,Hiratsuka,11,0,JT11,東海道線,平塚
+0x01,0x1E,East Tokaido,Oiso,12,0,JT12,東海道線,大磯
+0x01,0x20,East Tokaido,Ninomiya,13,0,JT13,東海道線,二宮
+0x01,0x21,East Tokaido,Kozu,14,0,JT14,東海道線,国府津
+0x01,0x22,East Tokaido,Kamonomiya,15,0,JT15,東海道線,鴨宮
+0x01,0x23,East Tokaido,Odawara,16,0,JT16,東海道線,小田原
+0x01,0x25,East Tokaido,Hayakawa,17,0,JT17,東海道線,早川
+0x01,0x26,East Tokaido,Nebukawa,18,0,JT18,東海道線,根府川
+0x01,0x28,East Tokaido,Manazuru,19,0,JT19,東海道線,真鶴
+0x01,0x29,East Tokaido,Yugawara,20,0,JT20,東海道線,湯河原
+0x01,0x2B,East Tokaido,Atami,21,0,JT21,東海道本線,熱海
+,,,,,,,,
+0x01,0x01,Keihin Tohoku,Tokyo,26,TYO,JK26,東海道線,東京
+0x01,0x02,Keihin Tohoku,Yurakucho,25,0,JK25,東海道線,有楽町
+0x01,0x03,Keihin Tohoku,Shimbashi,24,SMB,JK24,東海道線,新橋
+0x01,0x04,Keihin Tohoku,Hamamatsucho,23,HMC,JK28,東海道線,浜松町
+0x01,0x06,Keihin Tohoku,Tamachi,22,0,JK21,東海道線,高輪ゲートウェイ
+0x01,0x07,Keihin Tohoku,Shinagawa,20,SGW,JK20,東海道線,品川
+0x01,0x08,Keihin Tohoku,Oimachi,19,0,JK19,東海道線,大井町
+0x01,0x09,Keihin Tohoku,Omori,18,0,JK18,東海道線,大森
+0x01,0x0B,Keihin Tohoku,Kamata,17,0,JK17,東海道線,蒲田
+0x01,0x0D,Keihin Tohoku,Kawasaki,16,KWS,JK16,東海道線,川崎
+0x01,0x0E,Keihin Tohoku,Tsurumi,15,0,JK15,東海道線,鶴見
+0x01,0x10,Keihin Tohoku,Shin-koyasu,14,0,JK14,東海道線,新子安
+0x01,0x11,Keihin Tohoku,Higashi-kanagawa,13,0,JK13,東海道線,東神奈川
+0x01,0x12,Keihin Tohoku,Yokohama,12,YHM,JK12,東海道線,横浜
+,,,,,,,,
+0x01,0x2B,Central Tokaido,Atami,0,0,JT21,東海道本線,熱海
+0x01,0x33,Central Tokaido,Kannami,1,0,CA01,東海道本線,函南
+0x01,0x35,Central Tokaido,Mishima,2,0,CA02,東海道本線,三島
+0x01,0x37,Central Tokaido,Numazu,3,0,CA03,東海道本線,沼津
+0x01,0x38,Central Tokaido,Katahama,4,0,CA04,東海道本線,片浜
+0x01,0x39,Central Tokaido,Hara,5,0,CA05,東海道本線,原
+0x01,0x3B,Central Tokaido,Higashi-Tagonoura,6,0,CA06,東海道本線,東田子の浦
+0x01,0x3C,Central Tokaido,Yoshiwara,7,0,CA07,東海道本線,吉原
+0x01,0x3E,Central Tokaido,Fuji,8,0,CA08,東海道本線,富士
+0x01,0x40,Central Tokaido,Fujikawa,9,0,CA09,東海道本線,富士川
+0x01,0x41,Central Tokaido,Shin-Kambara,10,0,CA10,東海道本線,新蒲原
+0x01,0x42,Central Tokaido,Kambara,11,0,CA11,東海道本線,蒲原
+0x01,0x43,Central Tokaido,Yui,12,0,CA12,東海道本線,由比
+0x01,0x45,Central Tokaido,Okitsu,13,0,CA13,東海道本線,興津
+0x01,0x47,Central Tokaido,Shimizu,14,0,CA14,東海道本線,清水
+0x01,0x49,Central Tokaido,Kusanagi,15,0,CA15,東海道本線,草薙
+0x01,0x4B,Central Tokaido,Higashi-Shizuoka,16,0,CA16,東海道本線,東静岡
+0x01,0x4C,Central Tokaido,Shizuoka,17,0,CA17,東海道本線,静岡
+0x01,0x4E,Central Tokaido,Abekawa,18,0,CA18,東海道本線,安倍川
+0x01,0x4F,Central Tokaido,Mochimune,19,0,CA19,東海道本線,用宗
+0x01,0x51,Central Tokaido,Yaizu,20,0,CA20,東海道本線,焼津
+0x01,0x52,Central Tokaido,Nishi-Yaizu,21,0,CA21,東海道本線,西焼津
+0x01,0x53,Central Tokaido,Fujieda,22,0,CA22,東海道本線,藤枝
+0x01,0x55,Central Tokaido,Rokugo,23,0,CA23,東海道本線,六合
+0x01,0x56,Central Tokaido,Shimada,24,0,CA24,東海道本線,島田
+0x01,0x58,Central Tokaido,Kanaya,25,0,CA25,東海道本線,金谷
+0x01,0x5A,Central Tokaido,Kikugawa,26,0,CA26,東海道本線,菊川
+0x01,0x5C,Central Tokaido,Kakegawa,27,0,CA27,東海道本線,掛川
+0x01,0x5D,Central Tokaido,Aino,28,0,CA28,東海道本線,愛野
+0x01,0x5E,Central Tokaido,Fukuroi,29,0,CA29,東海道本線,袋井
+0x01,0x5F,Central Tokaido,Mikuriya,30,0,CA30,,
+0x01,0x60,Central Tokaido,Iwata,31,0,CA31,東海道本線,磐田
+0x01,0x61,Central Tokaido,Toyodacho,32,0,CA32,東海道本線,豊田町
+0x01,0x62,Central Tokaido,Tenryugawa,33,0,CA33,東海道本線,天竜川
+0x01,0x64,Central Tokaido,Hamamatsu,34,0,CA34,東海道本線,浜松
+0x01,0x66,Central Tokaido,Takatsuka,35,0,CA35,東海道本線,高塚
+0x01,0x68,Central Tokaido,Maisaka,36,0,CA36,東海道本線,舞阪
+0x01,0x69,Central Tokaido,Bentenjima,37,0,CA37,東海道本線,弁天島
+0x01,0x6A,Central Tokaido,Araimachi,38,0,CA38,東海道本線,新居町
+0x01,0x6B,Central Tokaido,Washizu,39,0,CA39,東海道本線,鷲津
+0x01,0x6D,Central Tokaido,Shinjohara,40,0,CA40,東海道本線,新所原
+0x01,0x6E,Central Tokaido,Futagawa,41,0,,東海道本線,二川
+0x01,0x70,Central Tokaido,Toyohashi,42,0,CA42,東海道本線,豊橋
+0x01,0x72,Central Tokaido,Nishi-Kozakai,43,0,,東海道本線,西小坂井
+0x01,0x73,Central Tokaido,Aichi-Mito,44,0,CA44,東海道本線,愛知御津
+0x01,0x74,Central Tokaido,Mikawa-Otsuka,45,0,CA45,東海道本線,三河大塚
+0x01,0x75,Central Tokaido,Mikawa-Miya,46,0,CA46,東海道本線,三河三谷
+0x01,0x76,Central Tokaido,Gamagori,47,0,CA47,東海道本線,蒲郡
+0x01,0x77,Central Tokaido,Mikawa-Shiotsu,48,0,CA48,東海道本線,三河塩津
+0x01,0x78,Central Tokaido,Sangane,49,0,CA49,東海道本線,三ヶ根
+0x01,0x79,Central Tokaido,Koda,50,0,CA50,東海道本線,幸田
+0x01,0x7A,Central Tokaido,Aimi,51,0,CA51,,
+0x01,0x7C,Central Tokaido,Okazaki,52,0,CA52,東海道本線,岡崎
+0x01,0x7D,Central Tokaido,Nishi-Okazaki,53,0,CA53,東海道本線,西岡崎
+0x01,0x7E,Central Tokaido,Anjo,54,0,CA54,東海道本線,安城
+0x01,0x7F,Central Tokaido,Mikawa-Anjo,55,0,CA55,東海道本線,三河安城
+0x01,0x80,Central Tokaido,Higashi-Kariya,56,0,CA56,東海道本線,東刈谷
+0x01,0x81,Central Tokaido,Noda-Shinmachi,57,0,CA57,東海道本線,野田新町
+0x01,0x82,Central Tokaido,Kariya,58,0,CA58,東海道本線,刈谷
+0x01,0x83,Central Tokaido,Aizuma,59,0,CA59,東海道本線,逢妻
+0x01,0x84,Central Tokaido,Obu,60,0,CA60,東海道本線,大府
+0x01,0x86,Central Tokaido,Kyowa,61,0,CA61,東海道本線,共和
+0x01,0x87,Central Tokaido,Minami-Odaka,62,0,CA62,東海道本線,南大高
+0x01,0x88,Central Tokaido,Odaka,63,0,CA63,東海道本線,大高
+0x01,0x8A,Central Tokaido,Kasadera,64,0,CA64,東海道本線,笠寺
+0x01,0x8C,Central Tokaido,Atsuta,65,0,CA65,東海道本線,熱田
+0x01,0x8D,Central Tokaido,Kanayama,66,0,CA66,東海道本線,金山
+0x01,0x8E,Central Tokaido,Otobashi,67,0,CA67,東海道本線,尾頭橋
+0x01,0x90,Central Tokaido,Nagoya,68,0,CA68,東海道本線,名古屋
+0x01,0x92,Central Tokaido,Biwajima,69,0,CA69,東海道本線,枇杷島
+0x01,0x94,Central Tokaido,Kiyosu,70,0,CA70,東海道本線,清洲
+0x01,0x96,Central Tokaido,Inazawa,71,0,CA71,東海道本線,稲沢
+0x01,0x99,Central Tokaido,Owari-Ichinomiya,72,0,CA72,東海道本線,尾張一宮
+0x01,0x9B,Central Tokaido,Kisogawa,73,0,CA73,東海道本線,木曽川
+0x01,0x9E,Central Tokaido,Gifu,74,0,CA74,東海道本線,岐阜
+0x01,0x9F,Central Tokaido,Nishi-Gifu,75,0,CA75,東海道本線,西岐阜
+0x01,0xA1,Central Tokaido,Hozumi,76,0,CA76,東海道本線,穂積
+0x01,0xA3,Central Tokaido,Ogaki,77,0,CA77,東海道本線,大垣
+0x01,0xA6,Central Tokaido,Tarui,78,0,CA78,東海道本線,垂井
+0x01,0xA8,Central Tokaido,Sekigahara,79,0,CA79,東海道本線,関ケ原
+0x01,0xAA,Central Tokaido,Kashiwabara,80,0,CA80,東海道本線,柏原
+0x01,0xAB,Central Tokaido,Omi-Nagaoka,81,0,CA81,東海道本線,近江長岡
+0x01,0xAD,Central Tokaido,Samegai,82,0,CA82,東海道本線,醒ヶ井
+,,,,,,,,
+0x01,0xAF,Biwako,Maibara,12,0,JR-A12,東海道本線,米原
+0x01,0xB1,Biwako,Hikone,13,0,JR-A13,東海道本線,彦根
+0x01,0xB2,Biwako,Minami-Hikone,14,0,JR-A14,東海道本線,南彦根
+0x01,0xB3,Biwako,Kawase,15,0,JR-A15,東海道本線,河瀬
+0x01,0xB5,Biwako,Inae,16,0,JR-A16,東海道本線,稲枝
+0x01,0xB6,Biwako,Notogawa,17,0,JR-A17,東海道本線,能登川
+0x01,0xB8,Biwako,Azuchi,18,0,JR-A18,東海道本線,安土
+0x01,0xBA,Biwako,Omi-Hachiman,19,0,JR-A19,東海道本線,近江八幡
+0x01,0xBC,Biwako,Shinohara,20,0,JR-A20,東海道本線,篠原
+0x01,0xBE,Biwako,Yasu,21,0,JR-A21,東海道本線,野洲
+0x01,0xC0,Biwako,Moriyama,22,0,JR-A22,東海道本線,守山
+0x01,0xC1,Biwako,Ritto,23,0,JR-A23,東海道本線,栗東
+0x01,0xC2,Biwako,Kusatsu,24,0,JR-A24,東海道本線,草津
+0x01,0xC3,Biwako,Minami-Kusatsu,25,0,JR-A25,東海道本線,南草津
+0x01,0xC5,Biwako,Seta,26,0,JR-A26,東海道本線,瀬田
+0x01,0xC6,Biwako,Ishiyama,27,0,JR-A27,東海道本線,石山
+0x01,0xC7,Biwako,Zeze,28,0,JR-A28,東海道本線,膳所
+0x01,0xC8,Biwako,Otsu,29,0,JR-A29,東海道本線,大津
+0x01,0xCA,Biwako,Yamashina,30,0,JR-A30,東海道本線,山科
+0x01,0xCC,Biwako,Kyoto,31,0,JR-A31,東海道本線,京都
+,,,,,,,,
+0x01,0xCC,Kyoto,Kyoto,31,0,JR-A31,東海道本線,京都
+0x01,0xCD,Kyoto,Nishioji,32,0,JR-A32,東海道本線,西大路
+0x01,0xCF,Kyoto,Katsuragawa,33,0,JR-A33,東海道本線,桂川
+0x01,0xD0,Kyoto,Mukomachi,34,0,JR-A34,東海道本線,向日町
+0x01,0xD2,Kyoto,Nagaokakyo,35,0,JR-A35,東海道本線,長岡京
+0x01,0xD5,Kyoto,Yamazaki,36,0,JR-A36,東海道本線,山崎
+0x01,0xD6,Kyoto,Shimamoto,37,0,JR-A37,東海道本線,島本
+0x01,0xD8,Kyoto,Takatsuki,38,0,JR-A38,東海道本線,高槻
+0x01,0xDB,Kyoto,Settsu-Tonda,39,0,JR-A39,東海道本線,摂津富田
+0x01,0xDC,Kyoto,Sojiji,40,0,JR-A40,,
+0x01,0xDD,Kyoto,Ibaraki,41,0,JR-A41,東海道本線,茨木
+0x01,0xE0,Kyoto,Senrioka,42,0,JR-A42,東海道本線,千里丘
+0x01,0xE1,Kyoto,Kishibe,43,0,JR-A43,東海道本線,岸辺
+0x01,0xE2,Kyoto,Suita,44,0,JR-A44,東海道本線,吹田
+0x01,0xE5,Kyoto,Higashi-Yodogawa,45,0,JR-A45,東海道本線,東淀川
+0x01,0xE6,Kyoto,Shin-Osaka,46,0,JR-A46,東海道本線,新大阪
+0x01,0xE8,Kyoto,Osaka,47,0,JR-A47,東海道本線,大阪
+0x01,0xEA,Kobe,Tsukamoto,48,0,JR-A48,東海道本線,塚本
+0x01,0xEC,Kobe,Amagasaki,49,0,JR-A49,東海道本線,尼崎
+0x01,0xEE,Kobe,Tachibana,50,0,JR-A50,東海道本線,立花
+0x01,0xEF,Kobe,Koshienguchi,51,0,JR-A51,東海道本線,甲子園口
+0x01,0xF1,Kobe,Nishinomiya,52,0,JR-A52,東海道本線,西宮
+0x01,0xF2,Kobe,Sakura Shukugawa,53,0,JR-A53,東海道本線,さくら夙川
+0x01,0xF3,Kobe,Ashiya,54,0,JR-A54,東海道本線,芦屋
+0x01,0xF4,Kobe,Konan-Yamate,55,0,JR-A55,東海道本線,甲南山手
+0x01,0xF6,Kobe,Settsu-Motoyama,56,0,JR-A56,東海道本線,摂津本山
+0x01,0xF7,Kobe,Sumiyoshi,57,0,JR-A57,東海道本線,住吉
+0x01,0xF8,Kobe,Rokkomichi,58,0,JR-A58,東海道本線,六甲道
+0x01,0xF9,Kobe,Maya,59,0,JR-A59,,
+0x01,0xFA,Kobe,Nada,60,0,JR-A60,東海道本線,灘
+0x01,0xFB,Kobe,Sannomiya,61,0,JR-A61,東海道本線,三ノ宮
+0x01,0xFC,Kobe,Motomachi,62,0,JR-A62,東海道本線,元町
+0x01,0xFD,Kobe,Kobe,63,0,JR-A63,東海道本線,神戸

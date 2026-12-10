@@ -1,0 +1,163 @@
+0x0B,0x01,Sagano,Kyoto,1,0,,,
+0x0B,0x02,Sagano,Umekoji-Kyotonishi,2,0,JR-E02,山陰線,梅小路京都西
+0x0B,0x03,Sagano,Tambaguchi,3,0,JR-E03,山陰線,丹波口
+0x0B,0x04,Sagano,Nijo,4,0,JR-E04,山陰線,二条
+0x0B,0x06,Sagano,Emmachi,5,0,JR-E05,山陰線,円町
+0x0B,0x07,Sagano,Hanazono,6,0,JR-E06,山陰線,花園
+0x0B,0x08,Sagano,Uzumasa,7,0,JR-E07,山陰線,太秦
+0x0B,0x09,Sagano,Saga-Arashiyama,8,0,JR-E08,山陰線,嵯峨嵐山
+0x0B,0x0B,Sagano,Hozukyo,9,0,JR-E09,山陰線,保津峡
+0x0B,0x0D,Sagano,Umahori,10,0,JR-E10,山陰本線,馬堀
+0x0B,0x0E,Sagano,Kameoka,11,0,JR-E11,山陰線,亀岡
+0x0B,0x0F,Sagano,Namikawa,12,0,JR-E12,山陰線,並河
+0x0B,0x10,Sagano,Chiyokawa,13,0,JR-E13,山陰線,千代川
+0x0B,0x12,Sagano,Yagi,14,0,JR-E14,山陰線,八木
+0x0B,0x13,Sagano,Yoshitomi,15,0,JR-E15,山陰線,吉富
+0x0B,0x14,Sagano,Sonobe,16,0,JR-E16,山陰線,園部
+0x0B,0x0C,JRW San-in,Umahori,0,JR,,山陰線,馬堀
+0x0B,0x16,JRW San-in,Funaoka,0,JR,,山陰線,船岡
+0x0B,0x17,JRW San-in,Hiyoshi,0,JR,,山陰線,日吉
+0x0B,0x18,JRW San-in,Shinkyu-Daigaku-mae,0,JR,,山陰線,鍼灸大学前
+0x0B,0x19,JRW San-in,Goma,0,JR,,山陰線,胡麻
+0x0B,0x1B,JRW San-in,Shimoyama,0,JR,GN25,山陰線,下山
+0x0B,0x1D,JRW San-in,Wachi,0,JR,,山陰線,和知
+0x0B,0x1E,JRW San-in,Aseri,0,JR,,山陰線,安栖里
+0x0B,0x1F,JRW San-in,Tachiki,0,JR,,山陰線,立木
+0x0B,0x20,JRW San-in,Yamaga,0,JR,,山陰線,山家
+0x0B,0x22,JRW San-in,Ayabe,0,JR,,山陰線,綾部
+0x0B,0x23,JRW San-in,Takatsu,0,JR,DT09,山陰線,高津
+0x0B,0x24,JRW San-in,Isa,0,JR,CR11,山陰線,石原
+0x0B,0x26,JRW San-in,Fukuchiyama,0,JR,,山陰線,福知山
+0x0B,0x28,JRW San-in,Kamikawaguchi,0,JR,,山陰線,上川口
+0x0B,0x2A,JRW San-in,Shimo-Yakuno,0,JR,,山陰線,下夜久野
+0x0B,0x2B,JRW San-in,Kami-Yakuno,0,JR,,山陰線,上夜久野
+0x0B,0x2C,JRW San-in,Yanase,0,JR,,山陰線,梁瀬
+0x0B,0x2D,JRW San-in,Wadayama,0,JR,,山陰線,和田山
+0x0B,0x2F,JRW San-in,Yabu,0,JR,,山陰線,養父
+0x0B,0x30,JRW San-in,Yoka,0,JR,,山陰線,八鹿
+0x0B,0x31,JRW San-in,Ebara,0,JR,,山陰線,江原
+0x0B,0x32,JRW San-in,Kokufu,0,JR,NH04,山陰線,国府
+0x0B,0x34,JRW San-in,Toyooka,0,JR,,山陰線,豊岡
+0x0B,0x35,JRW San-in,Gembudo,0,JR,,山陰線,玄武洞
+0x0B,0x36,JRW San-in,Kinosaki Onsen,0,JR,,山陰線,城崎温泉
+0x0B,0x37,JRW San-in,Takeno,0,JR,,山陰線,竹野
+0x0B,0x39,JRW San-in,Satsu,0,JR,,山陰線,佐津
+0x0B,0x3A,JRW San-in,Shibayama,0,JR,,山陰線,柴山
+0x0B,0x3B,JRW San-in,Kasumi,0,JR,,山陰線,香住
+0x0B,0x3C,JRW San-in,Yoroi,0,JR,,山陰線,鎧
+0x0B,0x3D,JRW San-in,Amarube,0,JR,,山陰線,餘部
+0x0B,0x3E,JRW San-in,Kutani,0,JR,,山陰線,久谷
+0x0B,0x40,JRW San-in,Hamasaka,0,JR,,山陰線,浜坂
+0x0B,0x41,JRW San-in,Moroyose,0,JR,,山陰線,諸寄
+0x0B,0x42,JRW San-in,Igumi,0,JR,,山陰線,居組
+0x0B,0x43,JRW San-in,Higashihama,0,JR,,山陰線,東浜
+0x0B,0x45,JRW San-in,Iwami,0,JR,,山陰線,岩美
+0x0B,0x46,JRW San-in,Oiwa,0,JR,,山陰線,大岩
+0x0B,0x47,JRW San-in,Fukube,0,JR,,山陰線,福部
+0x0B,0x48,JRW San-in,Tottori,0,JR,,山陰線,鳥取
+0x0B,0x4A,JRW San-in,Koyama,0,JR,,山陰線,湖山
+0x0B,0x4B,JRW San-in,Tottoridaigakumae,0,JR,,山陰線,鳥取大学前
+0x0B,0x4C,JRW San-in,Suetsune,0,JR,,山陰線,末恒
+0x0B,0x4D,JRW San-in,Hogi,0,JR,,山陰線,宝木
+0x0B,0x4E,JRW San-in,Hamamura,0,JR,,山陰線,浜村
+0x0B,0x4F,JRW San-in,Aoya,0,JR,,山陰線,青谷
+0x0B,0x50,JRW San-in,Tomari,0,JR,,山陰線,泊
+0x0B,0x51,JRW San-in,Matsuzaki,0,JR,,山陰線,松崎
+0x0B,0x52,JRW San-in,Kurayoshi,0,JR,,山陰線,倉吉
+0x0B,0x54,JRW San-in,Shimohojo,0,JR,,山陰線,下北条
+0x0B,0x55,JRW San-in,Yura,0,JR,,山陰線,由良
+0x0B,0x56,JRW San-in,Urayasu,0,JR,T18,山陰線,浦安
+0x0B,0x57,JRW San-in,Yabase,0,JR,,山陰線,八橋
+0x0B,0x59,JRW San-in,Akasaki,0,JR,,山陰線,赤碕
+0x0B,0x5A,JRW San-in,Nakayamaguchi,0,JR,,山陰線,中山口
+0x0B,0x5B,JRW San-in,Shimoichi,0,JR,,山陰線,下市
+0x0B,0x5C,JRW San-in,Mikuriya,0,JR,,山陰線,御来屋
+0x0B,0x5E,JRW San-in,Nawa,0,JR,TA06,山陰線,名和
+0x0B,0x5F,JRW San-in,Daisenguchi,0,JR,,山陰線,大山口
+0x0B,0x60,JRW San-in,Yodoe,0,JR,,山陰線,淀江
+0x0B,0x61,JRW San-in,Hoki-Daisen,0,JR,,山陰線,伯耆大山
+0x0B,0x62,JRW San-in,Higashiyama Koen,0,JR,,山陰線,東山公園
+0x0B,0x63,JRW San-in,Yonago,0,JR,,山陰線,米子
+0x0B,0x64,JRW San-in,Yasugi,0,JR,,山陰線,安来
+0x0B,0x65,JRW San-in,Arashima,0,JR,,山陰線,荒島
+0x0B,0x66,JRW San-in,Iya,0,JR,,山陰線,揖屋
+0x0B,0x67,JRW San-in,Iya,0,JR,,山陰本線,揖屋
+0x0B,0x68,JRW San-in,Higashi-Matsue,0,JR,NK44-1,山陰線,東松江
+0x0B,0x69,JRW San-in,Matsue,0,JR,,山陰線,松江
+0x0B,0x6A,JRW San-in,Nogi,0,JR,,山陰線,乃木
+0x0B,0x6B,JRW San-in,Tamatsukuri-Onsen,0,JR,,山陰線,玉造温泉
+0x0B,0x6C,JRW San-in,Kimachi,0,JR,,山陰本線,来待
+0x0B,0x6D,JRW San-in,Kimachi,0,JR,,山陰線,来待
+0x0B,0x6E,JRW San-in,Shinji,0,JR,,山陰線,宍道
+0x0B,0x6F,JRW San-in,Shobara,0,JR,,山陰線,荘原
+0x0B,0x70,JRW San-in,Naoe,0,JR,,山陰線,直江
+0x0B,0x71,JRW San-in,Nishi-Izumo,0,JR,,山陰本線,西出雲
+0x0B,0x72,JRW San-in,Izumoshi,0,JR,,山陰線,出雲市
+0x0B,0x73,JRW San-in,Nishi-Izumo,0,JR,,山陰線,西出雲
+0x0B,0x74,JRW San-in,Izumo-Jinzai,0,JR,,山陰線,出雲神西
+0x0B,0x75,JRW San-in,Konan,0,JR,,山陰線,江南
+0x0B,0x76,JRW San-in,Oda,0,JR,,山陰線,小田
+0x0B,0x77,JRW San-in,Tagi,0,JR,,山陰線,田儀
+0x0B,0x78,JRW San-in,Hane,0,JR,,山陰線,波根
+0x0B,0x79,JRW San-in,Kute,0,JR,,山陰線,久手
+0x0B,0x7A,JRW San-in,Odashi,0,JR,,山陰線,大田市
+0x0B,0x7C,JRW San-in,Shizuma,0,JR,,山陰線,静間
+0x0B,0x7D,JRW San-in,Isotake,0,JR,,山陰線,五十猛
+0x0B,0x7E,JRW San-in,Nima,0,JR,,山陰線,仁万
+0x0B,0x7F,JRW San-in,Maji,0,JR,,山陰線,馬路
+0x0B,0x81,JRW San-in,Yusato,0,JR,,山陰線,湯里
+0x0B,0x82,JRW San-in,Yunotsu,0,JR,,山陰線,温泉津
+0x0B,0x83,JRW San-in,Iwami-Fukumitsu,0,JR,,山陰線,石見福光
+0x0B,0x84,JRW San-in,Kuromatsu,0,JR,N03,山陰線,黒松
+0x0B,0x86,JRW San-in,Asari,0,JR,,山陰線,浅利
+0x0B,0x87,JRW San-in,Gotsu,0,JR,,山陰線,江津
+0x0B,0x88,JRW San-in,Tsunozu,0,JR,,山陰線,都野津
+0x0B,0x89,JRW San-in,Uyagawa,0,JR,,山陰線,敬川
+0x0B,0x8B,JRW San-in,Hashi,0,JR,,山陰線,波子
+0x0B,0x8C,JRW San-in,Kushiro,0,JR,,山陰線,久代
+0x0B,0x8D,JRW San-in,Shimoko,0,JR,,山陰線,下府
+0x0B,0x8E,JRW San-in,Hamada,0,JR,,山陰線,浜田
+0x0B,0x90,JRW San-in,Nishi-Hamada,0,JR,,山陰線,西浜田
+0x0B,0x91,JRW San-in,Sufu,0,JR,,山陰線,周布
+0x0B,0x92,JRW San-in,Orii,0,JR,,山陰線,折居
+0x0B,0x93,JRW San-in,Miho-Misumi,0,JR,,山陰線,三保三隅
+0x0B,0x95,JRW San-in,Okami,0,JR,,山陰線,岡見
+0x0B,0x96,JRW San-in,Kamate,0,JR,,山陰線,鎌手
+0x0B,0x97,JRW San-in,Iwami-Tsuda,0,JR,,山陰線,石見津田
+0x0B,0x98,JRW San-in,Masuda,0,JR,,山陰線,益田
+0x0B,0x9A,JRW San-in,Todakohama,0,JR,,山陰線,戸田小浜
+0x0B,0x9B,JRW San-in,Iinoura,0,JR,,山陰線,飯浦
+0x0B,0x9C,JRW San-in,Esaki,0,JR,,山陰線,江崎
+0x0B,0x9D,JRW San-in,Susa,0,JR,,山陰線,須佐
+0x0B,0x9F,JRW San-in,Utago,0,JR,,山陰線,宇田郷
+0x0B,0xA0,JRW San-in,Kiyo,0,JR,,山陰線,木与
+0x0B,0xA1,JRW San-in,Nago,0,JR,,山陰線,奈古
+0x0B,0xA2,JRW San-in,Nagato-Oi,0,JR,,山陰線,長門大井
+0x0B,0xA4,JRW San-in,Koshigahama,0,JR,,山陰線,越ケ浜
+0x0B,0xA5,JRW San-in,Higashi-Hagi,0,JR,,山陰線,東萩
+0x0B,0xA6,JRW San-in,Hagi,0,JR,,山陰線,萩
+0x0B,0xA7,JRW San-in,Tamae,0,JR,,山陰線,玉江
+0x0B,0xA9,JRW San-in,Sammi,0,JR,,山陰線,三見
+0x0B,0xAA,JRW San-in,Ii,0,JR,,山陰線,飯井
+0x0B,0xAB,JRW San-in,Nagato-Misumi,0,JR,,山陰線,長門三隅
+0x0B,0xAC,JRW San-in,Nagatoshi,0,JR,,山陰線,長門市
+0x0B,0xAE,JRW San-in,Kiwado,0,JR,,山陰線,黄波戸
+0x0B,0xAF,JRW San-in,Nagato-Furuichi,0,JR,,山陰線,長門古市
+0x0B,0xB0,JRW San-in,Hitomaru,0,JR,,山陰線,人丸
+0x0B,0xB1,JRW San-in,Igami,0,JR,,山陰線,伊上
+0x0B,0xB3,JRW San-in,Nagato-Awano,0,JR,,山陰線,長門粟野
+0x0B,0xB4,JRW San-in,Agawa,0,JR,,山陰線,阿川
+0x0B,0xB5,JRW San-in,Kottoi,0,JR,,山陰線,特牛
+0x0B,0xB6,JRW San-in,Takibe,0,JR,,山陰線,滝部
+0x0B,0xB8,JRW San-in,Nagato-Futami,0,JR,,山陰線,長門二見
+0x0B,0xB9,JRW San-in,Ukahongo,0,JR,,山陰線,宇賀本郷
+0x0B,0xBA,JRW San-in,Yutama,0,JR,,山陰線,湯玉
+0x0B,0xBB,JRW San-in,Kogushi,0,JR,,山陰線,小串
+0x0B,0xBD,JRW San-in,Kawatana-Onsen,0,JR,,山陰線,川棚温泉
+0x0B,0xBE,JRW San-in,Kuroimura,0,JR,,山陰線,黒井村
+0x0B,0xBF,JRW San-in,Umegato,0,JR,,山陰線,梅ケ峠
+0x0B,0xC0,JRW San-in,Yoshimi,0,JR,,山陰線,吉見
+0x0B,0xC1,JRW San-in,Fukue,0,JR,,山陰線,福江
+0x0B,0xC2,JRW San-in,Yasuoka,0,JR,,山陰線,安岡
+0x0B,0xC3,JRW San-in,Kajikuri-Godaichi,0,JR,,山陰線,梶栗郷台地
+0x0B,0xC4,JRW San-in,Ayaragi,0,JR,,山陰線,綾羅木

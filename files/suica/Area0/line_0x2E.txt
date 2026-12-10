@@ -1,0 +1,5 @@
+0x2E,0xC4,JRH Sekisho,Azumaoiwake,0,JR,K16,石勝線,東追分
+0x2E,0xC5,JRH Sekisho,Kawabata,0,JR,K17,石勝線,川端
+0x2E,0xC9,JRH Sekisho,Shin-Yubari,0,JR,K20,石勝線,新夕張
+0x2E,0xCC,JRH Sekisho,Shimukappu,0,JR,K21,石勝線,占冠
+0x2E,0xCD,JRH Sekisho,Tomamu,0,JR,K22,石勝線,トマム

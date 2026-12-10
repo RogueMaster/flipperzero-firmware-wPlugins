@@ -1,0 +1,9 @@
+0x94,0x01,Hanshin Namba,Osaka Namba,0,HS,HS41,阪神なんば線,大阪難波
+0x94,0x03,Hanshin Namba,Sakuragawa,0,HS,HS42,阪神なんば線,桜川
+0x94,0x04,Hanshin Namba,Dome-mae,0,HS,HS43,阪神なんば線,ドーム前
+0x94,0x05,Hanshin Namba,Kujo,0,HS,HS44,阪神なんば線,九条
+0x94,0x07,Hanshin Namba,Nishikujo,0,HS,HS45,阪神なんば線,西九条
+0x94,0x08,Hanshin Namba,Chidoribashi,0,HS,HS46,阪神なんば線,千鳥橋
+0x94,0x09,Hanshin Namba,Dempo,0,HS,HS47,阪神なんば線,伝法
+0x94,0x0B,Hanshin Namba,Fuku,0,HS,HS48,阪神なんば線,福
+0x94,0x0D,Hanshin Namba,Dekijima,0,HS,HS49,阪神なんば線,出来島

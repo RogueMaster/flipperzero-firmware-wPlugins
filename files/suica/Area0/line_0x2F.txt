@@ -1,0 +1,5 @@
+0x2F,0x48,JRW Kisuki,Kisuki,0,JR,,木次線,木次
+0x2F,0x51,JRW Kisuki,Yakawa,0,JR,,木次線,八川
+0x2F,0x52,JRW Kisuki,Izumo Sakane,0,JR,,木次線,出雲坂根
+0x2F,0xC6,JRH Sekisho,Shikanotani,0,JR,Y24,石勝線,鹿ノ谷
+0x2F,0xC7,JRH Sekisho,Yubari,0,JR,Y25,石勝線,夕張

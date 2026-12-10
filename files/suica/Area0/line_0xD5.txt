@@ -1,0 +1,50 @@
+0xD5,0x01,Keikyu Main,Sengakuji,7,0,,本線,泉岳寺
+0xD5,0x02,Keikyu Main,Shinagawa,1,0,KK01,本線,品川
+0xD5,0x03,Keikyu Main,Kita-Shinagawa,2,0,KK02,本線,北品川
+0xD5,0x04,Keikyu Main,Shimbamba,3,0,KK03,本線,新馬場
+0xD5,0x06,Keikyu Main,Aomono-yokocho,4,0,KK04,本線,青物横丁
+0xD5,0x07,Keikyu Main,Samezu,5,0,KK05,本線,鮫洲
+0xD5,0x08,Keikyu Main,Tachiaigawa,6,0,KK06,本線,立会川
+0xD5,0x09,Keikyu Main,Omorikaigan,7,0,KK07,本線,大森海岸
+0xD5,0x0A,Keikyu Main,Heiwajima,8,0,KK08,本線,平和島
+0xD5,0x0B,Keikyu Main,Omorimachi,9,0,KK09,本線,大森町
+0xD5,0x0C,Keikyu Main,Umeyashiki,10,0,KK10,本線,梅屋敷
+0xD5,0x0D,Keikyu Main,Keikyu Kamata,11,0,KK11,本線,京急蒲田
+0xD5,0x0E,Keikyu Main,Zoshiki,18,0,KK18,本線,雑色
+0xD5,0x0F,Keikyu Main,Rokugodote,19,0,KK19,本線,六郷土手
+0xD5,0x10,Keikyu Main,Keikyu Kawasaki,20,0,KK20,本線,京急川崎
+0xD5,0x11,Keikyu Main,Hatcho-nawate,27,0,KK27,本線,八丁畷
+0xD5,0x12,Keikyu Main,Tsurumi-ichiba,28,0,KK28,本線,鶴見市場
+0xD5,0x13,Keikyu Main,Keikyu Tsurumi,29,0,KK29,本線,京急鶴見
+0xD5,0x14,Keikyu Main,Kagetsu-sojiji,30,0,KK30,本線,花月総持寺
+0xD5,0x15,Keikyu Main,Namamugi,31,0,KK31,本線,生麦
+0xD5,0x16,Keikyu Main,Keikyu Shinkoyasu,32,0,KK32,本線,京急新子安
+0xD5,0x17,Keikyu Main,Koyasu,33,0,KK33,本線,子安
+0xD5,0x18,Keikyu Main,Kanagawa-shimmachi,34,0,KK34,本線,神奈川新町
+0xD5,0x19,Keikyu Main,KK Higashi-kanagawa,35,0,KK35,本線,京急東神奈川
+0xD5,0x1A,Keikyu Main,Kanagawa,36,0,KK36,本線,神奈川
+0xD5,0x1B,Keikyu Main,Yokohama,37,0,KK37,本線,横浜
+0xD5,0x1C,Keikyu Main,Tobe,38,0,KK38,本線,戸部
+0xD5,0x1D,Keikyu Main,Hinodecho,39,0,KK39,本線,日ノ出町
+0xD5,0x1E,Keikyu Main,Koganecho,40,0,KK40,本線,黄金町
+0xD5,0x1F,Keikyu Main,Minamiota,41,0,KK41,本線,南太田
+0xD5,0x20,Keikyu Main,Idogaya,42,0,KK42,本線,井土ヶ谷
+0xD5,0x21,Keikyu Main,Gumyoji,43,0,KK43,本線,弘明寺
+0xD5,0x22,Keikyu Main,Kamiooka,44,0,KK44,本線,上大岡
+0xD5,0x24,Keikyu Main,Byobugaura,45,0,KK45,本線,屏風浦
+0xD5,0x25,Keikyu Main,Sugita,46,0,KK46,本線,杉田
+0xD5,0x27,Keikyu Main,Keikyu Tomioka,47,0,KK47,本線,京急富岡
+0xD5,0x28,Keikyu Main,Nokendai,48,0,KK48,本線,能見台
+0xD5,0x29,Keikyu Main,Kanazawa-bunko,49,0,KK49,本線,金沢文庫
+0xD5,0x2A,Keikyu Main,Kanazawa-hakkei,50,0,KK50,本線,金沢八景
+0xD5,0x2B,Keikyu Main,Oppama,54,0,KK54,本線,追浜
+0xD5,0x2C,Keikyu Main,Keikyu Taura,55,0,KK55,本線,京急田浦
+0xD5,0x2E,Keikyu Main,Anjinzuka,56,0,KK56,本線,安針塚
+0xD5,0x2F,Keikyu Main,Hemi,57,0,KK57,本線,逸見
+0xD5,0x30,Keikyu Main,Shioiri,58,0,KK58,本線,汐入
+0xD5,0x31,Keikyu Main,Yokosuka-chuo,59,0,KK59,本線,横須賀中央
+0xD5,0x32,Keikyu Main,Kenritsudaigaku,60,0,KK60,本線,県立大学
+0xD5,0x33,Keikyu Main,Horinouchi,61,0,KK61,本線,堀ノ内
+0xD5,0x34,Keikyu Main,Keikyu Otsu,62,0,KK62,本線,京急大津
+0xD5,0x35,Keikyu Main,Maborikaigan,63,0,KK63,本線,馬堀海岸
+0xD5,0x36,Keikyu Main,Uraga,64,0,KK64,本線,浦賀

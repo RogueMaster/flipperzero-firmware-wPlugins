@@ -1,0 +1,4 @@
+0xEE,0x0B,Kintetsu Iga,Kayamachi,0,KT,,伊賀線,茅町
+0xEE,0x0C,Kintetsu Iga,Hirokoji,0,KT,,伊賀線,広小路
+0xEE,0x0D,Kintetsu Iga,Uenoshi,0,KT,,伊賀線,上野市
+0xEE,0x11,Kintetsu Iga,Iga-Ueno,0,KT,,伊賀線,伊賀上野

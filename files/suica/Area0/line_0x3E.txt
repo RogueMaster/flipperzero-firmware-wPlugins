@@ -1,0 +1,12 @@
+0x3E,0x01,Minobu,Fiji,0,0,,,
+0x3E,0x02,Minobu,Yunoki,1,0,,身延線,柚木
+0x3E,0x03,Minobu,Tatehori,2,0,CC02,身延線,竪堀
+0x3E,0x04,Minobu,Iriyamase,3,0,CC03,身延線,入山瀬
+0x3E,0x06,Minobu,Fujine,4,0,CC04,身延線,富士根
+0x3E,0x07,Minobu,Gendoji,5,0,CC05,身延線,源道寺
+0x3E,0x08,Minobu,Fujinomiya,6,0,CC06,身延線,富士宮
+0x3E,0x09,Minobu,Nishi-Fujinomiya,7,0,CC07,身延線,西富士宮
+0x3E,0x21,Minobu,Ichikawa-Daimon,26,0,CC08,身延線,市川大門
+0x3E,0x22,Minobu,Ichikawa-Hommachi,27,0,CC09,身延線,市川本町
+0x3E,0x23,Minobu,Ashikawa,28,0,CC10,身延線,芦川
+0x3E,0x24,Minobu,Kai-Ueno,29,0,CC11,身延線,甲斐上野

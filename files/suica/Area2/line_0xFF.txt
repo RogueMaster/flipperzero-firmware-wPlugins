@@ -1,0 +1,12 @@
+0xFF,0xB5,Kobe Liner Port Liner,Sannomiya,0,KL,P01,ポートアイランド線,三宮
+0xFF,0xB7,Kobe Liner Port Liner,Boeki Center,0,KL,,ポートアイランド線,貿易センター
+0xFF,0xB9,Kobe Liner Port Liner,Port Terminal,0,KL,,ポートアイランド線,ポートターミナル
+0xFF,0xBB,Kobe Liner Port Liner,Naka Koen,0,KL,,ポートアイランド線,中公園
+0xFF,0xBD,Kobe Liner Port Liner,Minatojima,0,KL,,ポートアイランド線,みなとじま
+0xFF,0xBF,Kobe Liner Port Liner,Shimin Hiroba,0,KL,,ポートアイランド線,市民広場
+0xFF,0xC1,Kobe Liner Port Liner,Minami Koen,0,KL,,ポートアイランド線,南公園
+0xFF,0xC3,Kobe Liner Port Liner,Naka Futo,0,KL,,ポートアイランド線,中埠頭
+0xFF,0xC5,Kobe Liner Port Liner,Kita Futo,0,KL,,ポートアイランド線,北埠頭
+0xFF,0xC7,Kobe Liner Port Liner,Iryo Center,0,KL,,ポートアイランド線,医療センター
+0xFF,0xC9,Kobe Liner Port Liner,Keisan Kagaku Center,0,KL,,ポートアイランド線,計算科学センター
+0xFF,0xCB,Kobe Liner Port Liner,Kobe Airport,0,KL,P09,ポートアイランド線,神戸空港

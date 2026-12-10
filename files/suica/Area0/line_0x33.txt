@@ -1,0 +1,2 @@
+0x33,0x42,JRW Onoda,Hamagochi,0,JR,,小野田線,浜河内
+0x33,0x43,JRW Onoda,Nagato-Motoyama,0,JR,,小野田線,長門本山

@@ -1,0 +1,16 @@
+0x9D,0x01,Hankyu Kobe,Osaka-Umeda,0,HK,HK-01,神戸線,大阪梅田
+0x9D,0x03,Hankyu Kobe,Nakatsu,0,HK,HK-02,神戸線,中津
+0x9D,0x05,Hankyu Kobe,Juso,0,HK,HK-03,神戸線,十三
+0x9D,0x07,Hankyu Kobe,Kanzakigawa,0,HK,HK-04,神戸線,神崎川
+0x9D,0x0A,Hankyu Kobe,Sonoda,0,HK,HK-05,神戸線,園田
+0x9D,0x0D,Hankyu Kobe,Tsukaguchi,0,HK,HK-06,神戸線,塚口
+0x9D,0x0F,Hankyu Kobe,Mukonoso,0,HK,HK-07,神戸線,武庫之荘
+0x9D,0x12,Hankyu Kobe,Nishinomiya-Kitaguchi,0,HK,HK-08,神戸線,西宮北口
+0x9D,0x14,Hankyu Kobe,Shukugawa,0,HK,HK-09,神戸線,夙川
+0x9D,0x16,Hankyu Kobe,Ashiyagawa,0,HK,HK-10,神戸線,芦屋川
+0x9D,0x18,Hankyu Kobe,Okamoto,0,HK,HK-11,神戸線,岡本
+0x9D,0x1A,Hankyu Kobe,Mikage,0,HK,HK-12,神戸線,御影
+0x9D,0x1C,Hankyu Kobe,Rokko,0,HK,HK-13,神戸線,六甲
+0x9D,0x1E,Hankyu Kobe,Oji-koen,0,HK,HK-14,神戸線,王子公園
+0x9D,0x20,Hankyu Kobe,Kasuganomichi,0,HK,HK-15,神戸線,春日野道
+0x9D,0x22,Hankyu Kobe,Kobe-Sannomiya,0,HK,HK-16,神戸線,神戸三宮

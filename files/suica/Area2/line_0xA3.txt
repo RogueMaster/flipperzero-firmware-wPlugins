@@ -1,0 +1,4 @@
+0xA3,0x15,Hankyu Minoo,Ishibashi,0,HK,HK-48,箕面線,石橋
+0xA3,0x17,Hankyu Minoo,Sakurai,0,HK,,箕面線,桜井
+0xA3,0x19,Hankyu Minoo,Makiochi,0,HK,HK-58,箕面線,牧落
+0xA3,0x1B,Hankyu Minoo,Minoo,0,HK,HK-59,箕面線,箕面

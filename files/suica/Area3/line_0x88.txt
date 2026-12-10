@@ -1,0 +1,14 @@
+0x88,0x32,Sapporo Toho,Sakaecho,0,SS,H01,東豊線,栄町
+0x88,0x34,Sapporo Toho,Shindo-Higashi,0,SS,H02,東豊線,新道東
+0x88,0x36,Sapporo Toho,Motomachi,0,SS,H03,東豊線,元町
+0x88,0x38,Sapporo Toho,Kanjo-Dori-Higashi,0,SS,H04,東豊線,環状通東
+0x88,0x3A,Sapporo Toho,Higashi-Kuyakusho-Mae,0,SS,H05,東豊線,東区役所前
+0x88,0x3C,Sapporo Toho,Kita-Jusan-Jo-Higashi,0,SS,H06,東豊線,北13条東
+0x88,0x3E,Sapporo Toho,Sapporo,0,SS,H07,東豊線,さっぽろ
+0x88,0x40,Sapporo Toho,Odori,0,SS,H08,東豊線,大通
+0x88,0x42,Sapporo Toho,Hosui-Susukino,0,SS,H09,東豊線,豊水すすきの
+0x88,0x44,Sapporo Toho,Gakuen-Mae,0,SS,H10,東豊線,学園前
+0x88,0x46,Sapporo Toho,Toyohira-Koen,0,SS,H11,東豊線,豊平公園
+0x88,0x48,Sapporo Toho,Misono,0,SS,H12,東豊線,美園
+0x88,0x4A,Sapporo Toho,Tsukisamu-Chuo,0,SS,H13,東豊線,月寒中央
+0x88,0x4C,Sapporo Toho,Fukuzumi,0,SS,H14,東豊線,福住

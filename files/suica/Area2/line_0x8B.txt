@@ -1,0 +1,16 @@
+0x8B,0x93,Kyoto Sub Tozai,Rokujizo,0,KS,T01,東西線,六地蔵
+0x8B,0x95,Kyoto Sub Tozai,Ishida,0,KS,T02,東西線,石田
+0x8B,0x97,Kyoto Sub Tozai,Daigo,0,KS,T03,東西線,醍醐
+0x8B,0x99,Kyoto Sub Tozai,Ono,0,KS,T04,東西線,小野
+0x8B,0x9B,Kyoto Sub Tozai,Nagitsuji,0,KS,T05,東西線,椥辻
+0x8B,0x9D,Kyoto Sub Tozai,Higashino,0,KS,T06,東西線,東野
+0x8B,0x9F,Kyoto Sub Tozai,Yamashina,0,KS,T07,東西線,山科
+0x8B,0xA1,Kyoto Sub Tozai,Misasagi,0,KS,T08,東西線,御陵
+0x8B,0xA3,Kyoto Sub Tozai,Keage,0,KS,T09,東西線,蹴上
+0x8B,0xA5,Kyoto Sub Tozai,Higashiyama,0,KS,T10,東西線,東山
+0x8B,0xA6,Kyoto Sub Tozai,Sanjo Keihan,0,KS,T11,東西線,三条京阪
+0x8B,0xA7,Kyoto Sub Tozai,Kyoto Shiyakusho-mae,0,KS,T12,東西線,京都市役所前
+0x8B,0xAB,Kyoto Sub Tozai,Nijojo-mae,0,KS,T14,東西線,二条城前
+0x8B,0xAC,Kyoto Sub Tozai,Nijo,0,KS,T15,東西線,二条
+0x8B,0xAE,Kyoto Sub Tozai,Nishioji Oike,0,KS,T16,東西線,西大路御池
+0x8B,0xB0,Kyoto Sub Tozai,Uzumasa Tenjingawa,0,KS,T17,東西線,太秦天神川

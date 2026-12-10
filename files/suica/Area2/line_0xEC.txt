@@ -1,0 +1,3 @@
+0xEC,0x02,Kintetsu Tenri,Nikaido,0,KT,H33,天理線,二階堂
+0xEC,0x04,Kintetsu Tenri,Senzai,0,KT,H34,天理線,前栽
+0xEC,0x05,Kintetsu Tenri,Tenri,0,KT,H35,天理線,天理

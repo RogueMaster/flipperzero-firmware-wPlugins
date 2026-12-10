@@ -1,0 +1,76 @@
+0xEF,0x01,Kintetsu Nagoya,Kintetsu Nagoya,0,KT,,名古屋線,近鉄名古屋
+0xEF,0x02,Kintetsu Nagoya,Komeno,0,KT,,名古屋線,米野
+0xEF,0x03,Kintetsu Nagoya,Kogane,0,KT,,名古屋線,黄金
+0xEF,0x04,Kintetsu Nagoya,Kasumori,0,KT,,名古屋線,烏森
+0xEF,0x05,Kintetsu Nagoya,Kintetsu Hatta,0,KT,,名古屋線,近鉄八田
+0xEF,0x07,Kintetsu Nagoya,Fushiya,0,KT,,名古屋線,伏屋
+0xEF,0x09,Kintetsu Nagoya,Toda,0,KT,JA19,名古屋線,戸田
+0xEF,0x0A,Kintetsu Nagoya,Kintetsu Kanie,0,KT,,名古屋線,近鉄蟹江
+0xEF,0x0C,Kintetsu Nagoya,Tomiyoshi,0,KT,,名古屋線,富吉
+0xEF,0x0E,Kintetsu Nagoya,Sakogi,0,KT,,名古屋線,佐古木
+0xEF,0x10,Kintetsu Nagoya,Kintetsu Yatomi,0,KT,,名古屋線,近鉄弥富
+0xEF,0x13,Kintetsu Nagoya,Kintetsu Nagashima,0,KT,,名古屋線,近鉄長島
+0xEF,0x16,Kintetsu Nagoya,Kuwana,0,KT,,名古屋線,桑名
+0xEF,0x17,Kintetsu Nagoya,Masuo,0,KT,,名古屋線,益生
+0xEF,0x19,Kintetsu Nagoya,Ise-Asahi,0,KT,,名古屋線,伊勢朝日
+0xEF,0x1B,Kintetsu Nagoya,Kawagoe Tomisuhara,0,KT,,名古屋線,川越富洲原
+0xEF,0x1D,Kintetsu Nagoya,Kintetsu Tomida,0,KT,,名古屋線,近鉄富田
+0xEF,0x1F,Kintetsu Nagoya,Kasumigaura,0,KT,,名古屋線,霞ヶ浦
+0xEF,0x20,Kintetsu Nagoya,Akuragawa,0,KT,,名古屋線,阿倉川
+0xEF,0x21,Kintetsu Nagoya,Kawaramachi,0,KT,,名古屋線,川原町
+0xEF,0x22,Kintetsu Nagoya,Kintetsu Yokkaichi,0,KT,,名古屋線,近鉄四日市
+0xEF,0x23,Kintetsu Nagoya,Shinsho,0,KT,,名古屋線,新正
+0xEF,0x24,Kintetsu Nagoya,Miyamado,0,KT,,名古屋線,海山道
+0xEF,0x25,Kintetsu Nagoya,Shiohama,0,KT,,名古屋線,塩浜
+0xEF,0x27,Kintetsu Nagoya,Kita-Kusu,0,KT,,名古屋線,北楠
+0xEF,0x29,Kintetsu Nagoya,Kusu,0,KT,,名古屋線,楠
+0xEF,0x2A,Kintetsu Nagoya,Nagonoura,0,KT,,名古屋線,長太ノ浦
+0xEF,0x2B,Kintetsu Nagoya,Mida,0,KT,,名古屋線,箕田
+0xEF,0x2C,Kintetsu Nagoya,Ise-Wakamatsu,0,KT,,名古屋線,伊勢若松
+0xEF,0x2E,Kintetsu Nagoya,Chiyozaki,0,KT,,名古屋線,千代崎
+0xEF,0x30,Kintetsu Nagoya,Shiroko,0,KT,,名古屋線,白子
+0xEF,0x31,Kintetsu Nagoya,Tsuzumigaura,0,KT,,名古屋線,鼓ヶ浦
+0xEF,0x33,Kintetsu Nagoya,Isoyama,0,KT,,名古屋線,磯山
+0xEF,0x35,Kintetsu Nagoya,Chisato,0,KT,,名古屋線,千里
+0xEF,0x37,Kintetsu Nagoya,Toyotsu-Ueno,0,KT,,名古屋線,豊津上野
+0xEF,0x39,Kintetsu Nagoya,Shiratsuka,0,KT,,名古屋線,白塚
+0xEF,0x3B,Kintetsu Nagoya,Takadahonzan,0,KT,,名古屋線,高田本山
+0xEF,0x3C,Kintetsu Nagoya,Edobashi,0,KT,,名古屋線,江戸橋
+0xEF,0x3D,Kintetsu Nagoya,Tsu,0,KT,E39,名古屋線,津
+0xEF,0x3F,Kintetsu Nagoya,Tsu-shimmachi,0,KT,E40,名古屋線,津新町
+0xEF,0x41,Kintetsu Nagoya,Minamigaoka,0,KT,E41,名古屋線,南が丘
+0xEF,0x43,Kintetsu Nagoya,Hisai,0,KT,E42,名古屋線,久居
+0xEF,0x44,Kintetsu Nagoya,Momozono,0,KT,E43,名古屋線,桃園
+0xEF,0x47,Kintetsu Nagoya,Ise-Nakagawa,0,KT,E61,名古屋線,伊勢中川
+0xEF,0x49,Kintetsu Yamada,Ise-Nakahara,0,KT,M62,山田線,伊勢中原
+0xEF,0x4B,Kintetsu Yamada,Matsugasaki,0,KT,M63,山田線,松ヶ崎
+0xEF,0x4D,Kintetsu Yamada,Matsusaka,0,KT,M64,山田線,松阪
+0xEF,0x4F,Kintetsu Yamada,Higashi-Matsusaka,0,KT,M65,山田線,東松阪
+0xEF,0x52,Kintetsu Yamada,Kushida,0,KT,M66,山田線,櫛田
+0xEF,0x54,Kintetsu Yamada,Koishiro,0,KT,M67,山田線,漕代
+0xEF,0x55,Kintetsu Yamada,Saiku,0,KT,M68,山田線,斎宮
+0xEF,0x57,Kintetsu Yamada,Myojo,0,KT,M69,山田線,明星
+0xEF,0x59,Kintetsu Yamada,Akeno,0,KT,M70,山田線,明野
+0xEF,0x5B,Kintetsu Yamada,Obata,0,KT,M71,山田線,小俣
+0xEF,0x5D,Kintetsu Yamada,Miyamachi,0,KT,M72,山田線,宮町
+0xEF,0x5E,Kintetsu Yamada,Iseshi,0,KT,M73,山田線,伊勢市
+0xEF,0x5F,Kintetsu Yamada,Ujiyamada,0,KT,M74,山田線,宇治山田
+0xEF,0x61,Kintetsu Toba,Isuzugawa,0,KT,M75,鳥羽線,五十鈴川
+0xEF,0x63,Kintetsu Toba,Asama,0,KT,M76,鳥羽線,朝熊
+0xEF,0x67,Kintetsu Toba,Ikenoura,0,KT,M77,鳥羽線,池の浦
+0xEF,0x69,Kintetsu Toba,Toba,0,KT,M78,鳥羽線,鳥羽
+0xEF,0x6A,Kintetsu Shima,Nakanogo,0,KT,,志摩線,中之郷
+0xEF,0x6B,Kintetsu Shima,Shima-Akasaki,0,KT,,志摩線,志摩赤崎
+0xEF,0x6D,Kintetsu Shima,Funatsu,0,KT,M81,志摩線,船津
+0xEF,0x6F,Kintetsu Shima,Kamo,0,KT,,志摩線,加茂
+0xEF,0x70,Kintetsu Shima,Matsuo,0,KT,,志摩線,松尾
+0xEF,0x71,Kintetsu Shima,Shiraki,0,KT,,志摩線,白木
+0xEF,0x74,Kintetsu Shima,Gochi,0,KT,,志摩線,五知
+0xEF,0x75,Kintetsu Shima,Kutsukake,0,KT,,志摩線,沓掛
+0xEF,0x77,Kintetsu Shima,Kaminogo,0,KT,,志摩線,上之郷
+0xEF,0x78,Kintetsu Shima,Shima-Isobe,0,KT,,志摩線,志摩磯部
+0xEF,0x7A,Kintetsu Shima,Anagawa,0,KT,CM07,志摩線,穴川
+0xEF,0x7C,Kintetsu Shima,Shima-Yokoyama,0,KT,,志摩線,志摩横山
+0xEF,0x7D,Kintetsu Shima,Ugata,0,KT,,志摩線,鵜方
+0xEF,0x7F,Kintetsu Shima,Shima-Shimmei,0,KT,,志摩線,志摩神明
+0xEF,0x81,Kintetsu Shima,Kashikojima,0,KT,,志摩線,賢島

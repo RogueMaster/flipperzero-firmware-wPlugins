@@ -1,0 +1,5 @@
+0xB0,0x01,Kishu Main,Gobo,0,KI,,紀州鉄道線,御坊
+0xB0,0x03,Kishu Main,Gakumon,0,KI,,紀州鉄道線,学問
+0xB0,0x05,Kishu Main,Kii-Gobo,0,KI,,紀州鉄道線,紀伊御坊
+0xB0,0x07,Kishu Main,Shiyakushomae,0,KI,,紀州鉄道線,市役所前
+0xB0,0x09,Kishu Main,Nishi-Gobo,0,KI,,紀州鉄道線,西御坊

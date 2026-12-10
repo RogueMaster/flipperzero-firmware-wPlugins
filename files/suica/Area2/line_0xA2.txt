@@ -1,0 +1,3 @@
+0xA2,0x14,Hankyu Koyo,Shukugawa,0,HK,HK-09,甲陽線,夙川
+0xA2,0x16,Hankyu Koyo,Kurakuenguchi,0,HK,HK-29,甲陽線,苦楽園口
+0xA2,0x18,Hankyu Koyo,Koyoen,0,HK,HK-30,甲陽線,甲陽園

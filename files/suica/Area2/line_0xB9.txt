@@ -1,0 +1,9 @@
+0xB9,0x07,Hankai Uemachi,Tennoji-Ekimae,0,HN,HN01,上町線,天王寺駅前
+0xB9,0x09,Hankai Uemachi,Abeno,0,HN,HN02,上町線,阿倍野
+0xB9,0x0B,Hankai Uemachi,Matsumushi,0,HN,HN03,上町線,松虫
+0xB9,0x0D,Hankai Uemachi,Higashi-Tengachaya,0,HN,HN04,上町線,東天下茶屋
+0xB9,0x0F,Hankai Uemachi,Kitabatake,0,HN,HN05,上町線,北畠
+0xB9,0x11,Hankai Uemachi,Himematsu,0,HN,HN06,上町線,姫松
+0xB9,0x13,Hankai Uemachi,Tezukayama-3,0,HN,HN07,上町線,帝塚山三丁目
+0xB9,0x15,Hankai Uemachi,Tezukayama-4,0,HN,HN08,上町線,帝塚山四丁目
+0xB9,0x17,Hankai Uemachi,Kaminoki,0,HN,HN09,上町線,神ノ木

@@ -1,0 +1,6 @@
+0xC8,0x8A,Keihan Keishin,Misasagi,0,KH,,京津線,御陵
+0xC8,0x8C,Keihan Keishin,Keihan-yamashina,0,KH,OT31,京津線,京阪山科
+0xC8,0x8E,Keihan Keishin,Shinomiya,0,KH,OT32,京津線,四宮
+0xC8,0x90,Keihan Keishin,Oiwake,0,KH,OT33,京津線,追分
+0xC8,0x92,Keihan Keishin,Otani,0,KH,OT34,京津線,大谷
+0xC8,0x96,Keihan Keishin,Kamisakaemachi,0,KH,OT35,京津線,上栄町

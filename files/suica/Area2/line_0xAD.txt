@@ -1,0 +1,14 @@
+0xAD,0x19,Nose Myoken,Kawanishi-Noseguchi,0,NS,,妙見線,川西能勢口
+0xAD,0x1B,Nose Myoken,Kinunobebashi,0,NS,NS02,妙見線,絹延橋
+0xAD,0x1D,Nose Myoken,Takiyama,0,NS,NS03,妙見線,滝山
+0xAD,0x1F,Nose Myoken,Uguisunomori,0,NS,NS04,妙見線,鴬の森
+0xAD,0x21,Nose Myoken,Tsuzumigataki,0,NS,NS05,妙見線,鼓滝
+0xAD,0x23,Nose Myoken,Tada,0,NS,NS06,妙見線,多田
+0xAD,0x25,Nose Myoken,Hirano,0,NS,NS07,妙見線,平野
+0xAD,0x27,Nose Myoken,Ichinotorii,0,NS,NS08,妙見線,一の鳥居
+0xAD,0x29,Nose Myoken,Uneno,0,NS,NS09,妙見線,畦野
+0xAD,0x2B,Nose Myoken,Yamashita,0,NS,NS10,妙見線,山下
+0xAD,0x2D,Nose Myoken,Sasabe,0,NS,NS11,妙見線,笹部
+0xAD,0x2F,Nose Myoken,Kofudai,0,NS,NS12,妙見線,光風台
+0xAD,0x30,Nose Myoken,Tokiwadai,0,NS,NS13,妙見線,ときわ台
+0xAD,0x32,Nose Myoken,Myokenguchi,0,NS,NS14,妙見線,妙見口

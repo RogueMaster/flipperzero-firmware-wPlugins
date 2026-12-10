@@ -1,0 +1,8 @@
+0xF3,0x02,Kintetsu Hokusei,Nishi-Kuwana,0,KT,,北勢線,西桑名
+0xF3,0x03,Kintetsu Hokusei,Umamichi,0,KT,,北勢線,馬道
+0xF3,0x04,Kintetsu Hokusei,Nishibessho,0,KT,,北勢線,西別所
+0xF3,0x05,Kintetsu Hokusei,Rengeji,0,KT,,北勢線,蓮花寺
+0xF3,0x06,Kintetsu Hokusei,Ariyoshi,0,KT,,北勢線,在良
+0xF3,0x07,Kintetsu Hokusei,Sakaibashihaishi,0,KT,,北勢線,坂井橋　廃止
+0xF3,0x0B,Kintetsu Hokusei,Roppanohaishi,0,KT,,北勢線,六把野　廃止
+0xF3,0x0C,Kintetsu Hokusei,Kitaoyashiro,0,KT,,北勢線,北大社

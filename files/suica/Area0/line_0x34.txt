@@ -1,0 +1,10 @@
+0x34,0xC1,JRH Furano,Furano,0,JR,,富良野線,富良野
+0x34,0xC2,JRH Furano,Gakuden,0,JR,F44,富良野線,学田
+0x34,0xC3,JRH Furano,Shikauchi,0,JR,F43,富良野線,鹿討
+0x34,0xC4,JRH Furano,Naka-Furano,0,JR,F42,富良野線,中富良野
+0x34,0xC5,JRH Furano,Lavender Farm,0,JR,F41,富良野線,ラベンダー畑
+0x34,0xC6,JRH Furano,Nishinaka,0,JR,F40,富良野線,西中
+0x34,0xC7,JRH Furano,Kami-Furano,0,JR,F39,富良野線,上富良野
+0x34,0xC8,JRH Furano,Bibaushi,0,JR,F38,富良野線,美馬牛
+0x34,0xC9,JRH Furano,Biei,0,JR,F37,富良野線,美瑛
+0x34,0xD3,JRH Furano,Kaguraoka,0,JR,F29,富良野線,神楽岡

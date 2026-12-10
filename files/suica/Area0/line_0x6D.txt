@@ -1,0 +1,19 @@
+0x6D,0x05,Kosai,Otsukyo,29,0,OT15,湖西線,大津京
+0x6D,0x07,Kosai,Karasaki,28,0,,湖西線,唐崎
+0x6D,0x08,Kosai,Hieizan Sakamoto,27,0,,湖西線,比叡山坂本
+0x6D,0x09,Kosai,Ogoto-onsen,26,0,,湖西線,おごと温泉
+0x6D,0x0B,Kosai,Katada,25,0,,湖西線,堅田
+0x6D,0x0C,Kosai,Ono,24,0,KB57,湖西線,小野
+0x6D,0x0D,Kosai,Wani,23,0,,湖西線,和邇
+0x6D,0x0F,Kosai,Horai,22,0,,湖西線,蓬莱
+0x6D,0x10,Kosai,Shiga,21,0,,湖西線,志賀
+0x6D,0x12,Kosai,Hira,20,0,,湖西線,比良
+0x6D,0x13,Kosai,Omi-Maiko,19,0,,湖西線,近江舞子
+0x6D,0x14,Kosai,Kitakomatsu,18,0,,湖西線,北小松
+0x6D,0x17,Kosai,Omi-Takashima,17,0,,湖西線,近江高島
+0x6D,0x18,Kosai,Adogawa,16,0,,湖西線,安曇川
+0x6D,0x19,Kosai,Shin-Asahi,15,0,,湖西線,新旭
+0x6D,0x1A,Kosai,Omi-Imazu,14,0,,湖西線,近江今津
+0x6D,0x1C,Kosai,Omi-Nakasho,13,0,,湖西線,近江中庄
+0x6D,0x1D,Kosai,Makino,12,0,,湖西線,マキノ
+0x6D,0x1F,Kosai,Nagahara,11,0,,湖西線,永原
