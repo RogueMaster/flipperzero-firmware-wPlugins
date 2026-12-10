@@ -5,6 +5,8 @@ dist/*
 .editorconfig
 .env
 .ufbt
+bin/
+lib/
 bin/*
 lib/*
 pyvenv.cfg
