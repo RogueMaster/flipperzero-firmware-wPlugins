@@ -19,7 +19,7 @@ void tpms_scene_about_on_enter(void* context) {
         14,
         AlignCenter,
         AlignBottom,
-        "\e#\e!          TPMS           \e!\n",
+        "\e#\e!       TPMS Editor       \e!\n",
         false);
 
     FuriString* text = furi_string_alloc();
@@ -53,10 +53,12 @@ void tpms_scene_about_on_enter(void* context) {
     furi_string_cat_printf(text, "19 Nissan PMV-C811 TEST\n");
 
     widget_add_text_scroll_element(app->widget, 0, 16, 128, 50, furi_string_get_cstr(text));
+#ifndef OFW_BUILD // placing an empty label is not compliant, and this button is not a must
     /* Seven short OK presses open the hidden PIN screen. Empty label keeps
        the normal Info page visually unchanged. */
     widget_add_button_element(
         app->widget, GuiButtonTypeCenter, "", tpms_scene_about_widget_callback, app);
+#endif
     app->lab_about_taps = 0U;
     app->lab_about_last_tick = 0U;
     furi_string_free(text);

@@ -110,6 +110,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - Added: [Deal With It v1.0.0 (By Endika)](https://github.com/Endika/flipper-deal-with-it)
 - Added: [WiiM Remote v0.1 (By zuyan9)](https://github.com/zuyan9/Flipper-Zero-WiiM-Remote)
 - Updated: [GTA VI Companion v2.6 (By RogueMaster)](https://github.com/RogueMaster/GTA_VI_Companion)
+- Updated: [TPMS Editor v4.5.5 (By teiksef)](https://github.com/teiksef/TPMS-Editor-TxF)
 
 <a name="release"></a>
 
@@ -1146,7 +1147,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [TonUINO Writer v2.0 (By Bastelsaal)](https://github.com/Bastelsaal/tonuino-flipper-zero) | `NFC` |
 | [Toshiba AC v1.0 (By xMasterX)](https://github.com/xMasterX/flipper_ac) | `Infrared` |
 | [TPMS Bridge v1.1 (By VishovVladimir)](https://github.com/VishovVladimir/flipper-zero-tpms) | `Sub-GHz` |
-| [TPMS Editor v4.5.3 (By teiksef)](https://github.com/teiksef/TPMS-Editor-TxF) | `Sub-GHz` |
+| [TPMS Editor v4.5.5 (By teiksef)](https://github.com/teiksef/TPMS-Editor-TxF) | `Sub-GHz` |
 | [TPMS Reader v2.0 (By wosk)](https://github.com/wosk/flipperzero-tpms) | `Sub-GHz` |
 | [Tree Identification v0.0.5 (By fgreil)](https://github.com/fgreil/mitzi-tree-ident) | `Tools` |
 | [Tricorder v0.3 (By rseufert)](https://github.com/rseufert/tricorder) - Multi-sensor signal scanner | `Tools` |
@@ -1223,7 +1224,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Wifi Radio v1.0 (By thecoolguy2001)](https://github.com/thecoolguy2001/flipper-wifi-radio) `Req: ESP32` | `GPIO/ESP32` |
 | [Wii EC Analyzer v1.1 (By csBlueChip)](https://github.com/csBlueChip/FlipperZero_WiiEC) | `GPIO` |
 | [WiiM Remote v0.1 (By zuyan9)](https://github.com/zuyan9/Flipper-Zero-WiiM-Remote) | `Bluetooth` |
-| [WikiFlip v1.3 (By RogerF5-Security)](https://github.com/RogerF5-Security/WikiFlip) - Offline cybersecurity dictionary | `Tools/Educational` |
+| [WikiFlip v1.4 (By RogerF5-Security)](https://github.com/RogerF5-Security/WikiFlip) - Offline cybersecurity dictionary | `Tools/Educational` |
 | [WildBoar Lab v1.0.1 (By WildBoar-Lab)](https://github.com/WildBoar-Lab/WildBoar-Lab) | `Sub-GHz` |
 | [Wire Tester v1.1 (By unixispower)](https://gitlab.com/unixispower/flipper-wire-tester) | `GPIO` |
 | [wM-Buster v1.1.1 (By i12bp8)](https://github.com/i12bp8/wmbuster) - Wireless utility meter reader | `Sub-GHz` |

@@ -88,7 +88,7 @@ static uint16_t tpms_lab_build_saved_page(TPMSApp* app) {
     Storage* storage = furi_record_open(RECORD_STORAGE);
     if(!storage) return 0U;
     storage_common_mkdir(storage, EXT_PATH("apps_data"));
-    storage_common_mkdir(storage, EXT_PATH("apps_data/tpms_editor"));
+    storage_common_mkdir(storage, APP_DATA_PATH(""));
     storage_common_mkdir(storage, TPMS_LAB_SAVED_FOLDER);
 
     File* dir = storage_file_alloc(storage);

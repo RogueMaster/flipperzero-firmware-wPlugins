@@ -15,7 +15,7 @@
 #define TPMS_LAB_LEGACY_SAVED_MAX 10U
 
 static void tpms_lab_slot_path(uint8_t slot, char* path, size_t size) {
-    snprintf(path, size, EXT_PATH("apps_data/tpms_editor/.lab_session_%02u.tpl"), slot);
+    snprintf(path, size, APP_DATA_PATH(".lab_session_%02u.tpl"), slot);
 }
 
 void tpms_lab_clear_session_files(void) {
@@ -50,7 +50,7 @@ static bool tpms_lab_has_tpl_extension(const char* name) {
 }
 
 static void tpms_lab_legacy_saved_slot_path(uint8_t slot, char* path, size_t size) {
-    snprintf(path, size, EXT_PATH("apps_data/tpms_editor/lab_saved_%02u.tpl"), slot);
+    snprintf(path, size, APP_DATA_PATH("lab_saved_%02u.tpl"), slot);
 }
 
 static void tpms_lab_saved_profile_path(
@@ -76,7 +76,7 @@ static bool tpms_lab_saved_store_internal(
     Storage* storage = furi_record_open(RECORD_STORAGE);
     if(!storage) return false;
     storage_common_mkdir(storage, EXT_PATH("apps_data"));
-    storage_common_mkdir(storage, EXT_PATH("apps_data/tpms_editor"));
+    storage_common_mkdir(storage, APP_DATA_PATH(""));
     storage_common_mkdir(storage, TPMS_LAB_SAVED_FOLDER);
     furi_record_close(RECORD_STORAGE);
 
@@ -89,7 +89,7 @@ void tpms_lab_saved_migrate_legacy(void) {
     Storage* storage = furi_record_open(RECORD_STORAGE);
     if(!storage) return;
     storage_common_mkdir(storage, EXT_PATH("apps_data"));
-    storage_common_mkdir(storage, EXT_PATH("apps_data/tpms_editor"));
+    storage_common_mkdir(storage, APP_DATA_PATH(""));
     storage_common_mkdir(storage, TPMS_LAB_SAVED_FOLDER);
     furi_record_close(RECORD_STORAGE);
 
@@ -121,7 +121,7 @@ uint16_t tpms_lab_saved_count(void) {
     Storage* storage = furi_record_open(RECORD_STORAGE);
     if(!storage) return 0U;
     storage_common_mkdir(storage, EXT_PATH("apps_data"));
-    storage_common_mkdir(storage, EXT_PATH("apps_data/tpms_editor"));
+    storage_common_mkdir(storage, APP_DATA_PATH(""));
     storage_common_mkdir(storage, TPMS_LAB_SAVED_FOLDER);
 
     File* dir = storage_file_alloc(storage);

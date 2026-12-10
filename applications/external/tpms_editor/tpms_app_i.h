@@ -119,6 +119,9 @@ struct TPMSApp {
     uint32_t autosave_cache_keys[32];
     uint32_t autosave_cache_hashes[32];
 
+    /* tpmse 4.5.4: saving unknown data catched */
+    bool debugunknown_enabled;
+
     /* One-shot simulator prefill selected from LAB session/saved library. */
     bool simulation_prefill_valid;
     TpmsEditValues simulation_prefill_values;
@@ -180,7 +183,7 @@ void tpms_hopper_update(TPMSApp* app);
 /* Hidden AUTO LAB helpers. Session capture stays capped at 10, while
    explicitly saved profiles live in an SD-card library without a 10-item cap. */
 #define TPMS_LAB_MAX_SENSORS  10U
-#define TPMS_LAB_SAVED_FOLDER EXT_PATH("apps_data/tpms_editor/lab_saved")
+#define TPMS_LAB_SAVED_FOLDER APP_DATA_PATH("lab_saved")
 
 typedef enum {
     TPMSLabListSaved = 0,

@@ -9,12 +9,15 @@
 
 typedef struct TPMSApp TPMSApp;
 
-#define TPMS_PROFILE_FOLDER           EXT_PATH("apps_data/tpms_editor/profiles")
-#define TPMS_PROFILE_RX_FOLDER        EXT_PATH("apps_data/tpms_editor/profiles/rx")
-#define TPMS_PROFILE_EDITED_FOLDER    EXT_PATH("apps_data/tpms_editor/profiles/edited")
-#define TPMS_AUTOSAVE_FOLDER          EXT_PATH("apps_data/tpms_editor/autosave")
-#define TPMS_AUTOSAVE_CONFIG          EXT_PATH("apps_data/tpms_editor/autosave.cfg")
+#define TPMS_PROFILE_FOLDER           APP_DATA_PATH("/profiles")
+#define TPMS_PROFILE_RX_FOLDER        APP_DATA_PATH("/profiles/rx")
+#define TPMS_PROFILE_EDITED_FOLDER    APP_DATA_PATH("/profiles/edited")
+#define TPMS_AUTOSAVE_FOLDER          APP_DATA_PATH("/autosave")
+#define TPMS_AUTOSAVE_CONFIG          APP_DATA_PATH("/autosave.cfg")
 #define TPMS_AUTOSAVE_DEFAULT_ENABLED true
+
+#define TPMS_DEBUGUNKNOWN_CONFIG          APP_DATA_PATH("/debugunk.cfg")
+#define TPMS_DEBUGUNKNOWN_DEFAULT_ENABLED false
 
 /** Save the exact signed RAW timings retained for a received history item. */
 bool tpms_save_original_raw(
@@ -90,3 +93,13 @@ bool tpms_autosave_process_decoder(
     float frame_rssi,
     uint8_t wake_profile,
     bool wake_profile_valid);
+
+/* TPMSE 4.5.4 Debug Unknown */
+bool tpms_debugunknown_load_enabled(void);
+bool tpms_debugunknown_set_enabled(TPMSApp* app, bool enabled);
+// likely not a most proper way to do it
+typedef struct {
+    bool debugunknown_enabled;
+} GlobalFlags;
+bool tpms_cfg_is_debugunknown_enabled(void);
+void tpms_cfg_set_debugunknown(bool enabled);

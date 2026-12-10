@@ -308,13 +308,14 @@ static void tpms_view_receiver_draw_frame(Canvas* canvas, uint16_t idx, bool scr
 }
 
 static void tpms_view_rssi_draw(Canvas* canvas, TPMSReceiverModel* model) {
-    char buffer[32];
     /* Compact live bar plus numeric LIVE/MAX. Bottom line continues to show
        the current frequency and modulation, which matters in AUTO mode. */
     canvas_draw_frame(canvas, 45, 48, TPMS_RSSI_BAR_WIDTH + 3U, 5);
     if(model->u_rssi > 0U) {
         canvas_draw_box(canvas, 47, 50, model->u_rssi, 1);
     }
+#ifndef OFW_BUILD // no space to show these without redesigning, so cease to show when compliance is needed
+    char buffer[32];
     if(model->rssi_valid) {
         if(model->rssi_max_valid) {
             snprintf(
@@ -327,6 +328,7 @@ static void tpms_view_rssi_draw(Canvas* canvas, TPMSReceiverModel* model) {
     }
     canvas_set_font(canvas, FontSecondary);
     canvas_draw_str_aligned(canvas, 127, 53, AlignRight, AlignBottom, buffer);
+#endif
 }
 
 void tpms_view_receiver_draw(Canvas* canvas, TPMSReceiverModel* model) {
@@ -369,7 +371,7 @@ void tpms_view_receiver_draw(Canvas* canvas, TPMSReceiverModel* model) {
         canvas_set_font(canvas, FontPrimary);
         canvas_draw_str(canvas, 63, 46, "Scanning...");
         canvas_set_font(canvas, FontSecondary);
-        canvas_draw_str(canvas, 44, 10, model->external_radio ? "Ext" : "Int");
+        canvas_draw_str(canvas, 41, 18, model->external_radio ? "Ext" : "Int");
         canvas_draw_str(
             canvas,
             48,

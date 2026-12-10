@@ -7,7 +7,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#define TPMS_FORD_DIAG_FOLDER EXT_PATH("apps_data/tpms_editor")
+#define TPMS_FORD_DIAG_FOLDER APP_DATA_PATH("")
 
 static uint32_t tpms_ford_diag_last_signature = 0U;
 static bool tpms_ford_diag_last_signature_valid = false;

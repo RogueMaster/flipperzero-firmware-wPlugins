@@ -50,7 +50,7 @@ static uint16_t tpms_saved_scan(TPMSApp* app) {
     Storage* storage = furi_record_open(RECORD_STORAGE);
     if(!storage) return 0U;
     storage_common_mkdir(storage, EXT_PATH("apps_data"));
-    storage_common_mkdir(storage, EXT_PATH("apps_data/tpms_editor"));
+    storage_common_mkdir(storage, APP_DATA_PATH(""));
     storage_common_mkdir(storage, TPMS_PROFILE_FOLDER);
     storage_common_mkdir(storage, TPMS_PROFILE_RX_FOLDER);
     storage_common_mkdir(storage, TPMS_PROFILE_EDITED_FOLDER);

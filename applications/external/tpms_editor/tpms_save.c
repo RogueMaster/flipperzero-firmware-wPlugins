@@ -12,9 +12,9 @@
 #include <string.h>
 
 #define TAG                   "TPMSSave"
-#define TPMS_SAVE_FOLDER      EXT_PATH("subghz/TPMS_TEST")
-#define TPMS_SAVE_FOLDER_ORG  EXT_PATH("subghz/TPMS_TEST/ORG")
-#define TPMS_SAVE_FOLDER_MOD  EXT_PATH("subghz/TPMS_TEST/MOD")
+#define TPMS_SAVE_FOLDER      APP_DATA_PATH("saved")
+#define TPMS_SAVE_FOLDER_ORG  APP_DATA_PATH("saved/ORG")
+#define TPMS_SAVE_FOLDER_MOD  APP_DATA_PATH("saved/MOD")
 #define TPMS_RAW_FILE_TYPE    "Flipper SubGhz RAW File"
 #define TPMS_RAW_FILE_VERSION 1U
 #define TPMS_RAW_CHUNK        64U
@@ -398,7 +398,7 @@ bool tpms_profile_save_named(
     Storage* storage = furi_record_open(RECORD_STORAGE);
     if(!storage) return false;
     storage_common_mkdir(storage, EXT_PATH("apps_data"));
-    storage_common_mkdir(storage, EXT_PATH("apps_data/tpms_editor"));
+    storage_common_mkdir(storage, APP_DATA_PATH(""));
     storage_common_mkdir(storage, TPMS_PROFILE_FOLDER);
     storage_common_mkdir(storage, TPMS_PROFILE_RX_FOLDER);
     storage_common_mkdir(storage, TPMS_PROFILE_EDITED_FOLDER);
@@ -707,7 +707,8 @@ bool tpms_save_original_raw_named(
         free(samples);
         return false;
     }
-    storage_common_mkdir(storage, EXT_PATH("subghz"));
+    storage_common_mkdir(storage, EXT_PATH("apps_data"));
+    storage_common_mkdir(storage, APP_DATA_PATH(""));
     storage_common_mkdir(storage, TPMS_SAVE_FOLDER);
     storage_common_mkdir(storage, TPMS_SAVE_FOLDER_ORG);
 
@@ -758,7 +759,8 @@ bool tpms_save_edited_raw(
         free(wave);
         return false;
     }
-    storage_common_mkdir(storage, EXT_PATH("subghz"));
+    storage_common_mkdir(storage, EXT_PATH("apps_data"));
+    storage_common_mkdir(storage, APP_DATA_PATH(""));
     storage_common_mkdir(storage, TPMS_SAVE_FOLDER);
     storage_common_mkdir(storage, TPMS_SAVE_FOLDER_MOD);
 
@@ -784,7 +786,7 @@ bool tpms_profile_save_to_path_named(
     Storage* storage = furi_record_open(RECORD_STORAGE);
     if(!storage) return false;
     storage_common_mkdir(storage, EXT_PATH("apps_data"));
-    storage_common_mkdir(storage, EXT_PATH("apps_data/tpms_editor"));
+    storage_common_mkdir(storage, APP_DATA_PATH(""));
     FlipperFormat* format = flipper_format_file_alloc(storage);
     bool ok = false;
     if(format && flipper_format_file_open_always(format, path)) {
@@ -974,7 +976,7 @@ bool tpms_autosave_set_enabled(TPMSApp* app, bool enabled) {
     Storage* storage = furi_record_open(RECORD_STORAGE);
     if(!storage) return false;
     storage_common_mkdir(storage, EXT_PATH("apps_data"));
-    storage_common_mkdir(storage, EXT_PATH("apps_data/tpms_editor"));
+    storage_common_mkdir(storage, APP_DATA_PATH(""));
     storage_common_mkdir(storage, TPMS_AUTOSAVE_FOLDER);
 
     FlipperFormat* format = flipper_format_file_alloc(storage);
@@ -1098,7 +1100,7 @@ bool tpms_autosave_process_decoder(
         Storage* storage = furi_record_open(RECORD_STORAGE);
         if(!storage) break;
         storage_common_mkdir(storage, EXT_PATH("apps_data"));
-        storage_common_mkdir(storage, EXT_PATH("apps_data/tpms_editor"));
+        storage_common_mkdir(storage, APP_DATA_PATH(""));
         storage_common_mkdir(storage, TPMS_AUTOSAVE_FOLDER);
 
         char type_token[24];
@@ -1127,4 +1129,72 @@ bool tpms_autosave_process_decoder(
     if(protocol) furi_string_free(protocol);
     if(serialized) flipper_format_free(serialized);
     return saved;
+}
+
+/* ---- TPMS 4.5.4 unknown data handling ---- */
+
+#define TPMS_DEBUGUNKNOWN_CONFIG_TYPE    "TPMS DebugUnknown Config"
+#define TPMS_DEBUGUNKNOWN_CONFIG_VERSION 1U
+
+bool tpms_debugunknown_load_enabled(void) {
+    Storage* storage = furi_record_open(RECORD_STORAGE);
+    if(!storage) return TPMS_DEBUGUNKNOWN_DEFAULT_ENABLED;
+
+    FlipperFormat* format = flipper_format_file_alloc(storage);
+    FuriString* type = furi_string_alloc();
+    uint32_t version = 0U;
+    uint32_t enabled = 0U;
+    /* It has an option to be automatically enabled. The setting is persistent anyway */
+    bool result = TPMS_DEBUGUNKNOWN_DEFAULT_ENABLED;
+
+    if(format && type && flipper_format_file_open_existing(format, TPMS_DEBUGUNKNOWN_CONFIG)) {
+        if(flipper_format_read_header(format, type, &version) &&
+           strcmp(furi_string_get_cstr(type), TPMS_DEBUGUNKNOWN_CONFIG_TYPE) == 0 &&
+           version == TPMS_DEBUGUNKNOWN_CONFIG_VERSION &&
+           flipper_format_read_uint32(format, "Enabled", &enabled, 1U)) {
+            result = enabled != 0U;
+        }
+        flipper_format_file_close(format);
+    }
+
+    if(type) furi_string_free(type);
+    if(format) flipper_format_free(format);
+    furi_record_close(RECORD_STORAGE);
+    return result;
+}
+
+static GlobalFlags global_flags;
+bool tpms_cfg_is_debugunknown_enabled(void) {
+    return global_flags.debugunknown_enabled;
+}
+
+void tpms_cfg_set_debugunknown(bool enabled) {
+    global_flags.debugunknown_enabled = enabled;
+}
+
+bool tpms_debugunknown_set_enabled(TPMSApp* app, bool enabled) {
+    if(!app) return false;
+
+    Storage* storage = furi_record_open(RECORD_STORAGE);
+    if(!storage) return false;
+    storage_common_mkdir(storage, EXT_PATH("apps_data"));
+    storage_common_mkdir(storage, APP_DATA_PATH(""));
+
+    FlipperFormat* format = flipper_format_file_alloc(storage);
+    bool ok = false;
+    if(format && flipper_format_file_open_always(format, TPMS_DEBUGUNKNOWN_CONFIG)) {
+        uint32_t value = enabled ? 1U : 0U;
+        ok = flipper_format_write_header_cstr(
+            format, TPMS_DEBUGUNKNOWN_CONFIG_TYPE, TPMS_DEBUGUNKNOWN_CONFIG_VERSION);
+        if(ok) ok = flipper_format_write_uint32(format, "Enabled", &value, 1U);
+        flipper_format_file_close(format);
+    }
+    if(format) flipper_format_free(format);
+    furi_record_close(RECORD_STORAGE);
+
+    if(ok) {
+        app->debugunknown_enabled = enabled;
+        global_flags.debugunknown_enabled = enabled;
+    }
+    return ok;
 }

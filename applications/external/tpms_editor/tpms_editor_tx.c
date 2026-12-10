@@ -81,7 +81,11 @@ bool tpms_editor_send(TPMSApp* app, const TpmsEditValues* values) {
         if(!tpms_radio_ensure_selected(app) || !app->txrx->radio_device) break;
         if(!subghz_devices_is_frequency_valid(app->txrx->radio_device, tx_wave.frequency_hz))
             break;
-
+#ifdef OFW_BUILD
+        if(!furi_hal_region_is_frequency_allowed(tx_wave.frequency_hz) ||
+           !furi_hal_subghz_is_frequency_valid(tx_wave.frequency_hz))
+            break;
+#endif
         subghz_devices_reset(app->txrx->radio_device);
         subghz_devices_idle(app->txrx->radio_device);
         subghz_devices_load_preset(
