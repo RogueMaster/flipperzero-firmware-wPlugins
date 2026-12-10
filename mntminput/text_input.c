@@ -230,24 +230,11 @@ static const Keyboard* keyboards[] = {
     &cap_keyboard,
 };
 
-/**
- * @brief Switch to the next text-input keyboard layout.
- *
- * @param model View or data model passed to the method.
- * @return None.
- */
 static void switch_keyboard(TextInputModel* model) {
     model->selected_keyboard =
         (model->selected_keyboard + 1) % keyboard_count;
 }
 
-/**
- * @brief Return the number of keys in a text-input keyboard row.
- *
- * @param keyboard Argument used by this method to perform its operation.
- * @param row_index Argument used by this method to perform its operation.
- * @return The value produced by the method.
- */
 static uint8_t get_row_size(const Keyboard* keyboard, uint8_t row_index) {
     uint8_t row_size = 0;
     if(keyboard == &symbol_keyboard) {
@@ -283,13 +270,6 @@ static uint8_t get_row_size(const Keyboard* keyboard, uint8_t row_index) {
     return row_size;
 }
 
-/**
- * @brief Implement get_row behavior for the FlipLock application.
- *
- * @param keyboard Argument used by this method to perform its operation.
- * @param row_index Argument used by this method to perform its operation.
- * @return Pointer to the allocated or retrieved resource, or NULL when unavailable.
- */
 static const TextInputKey*
     get_row(const Keyboard* keyboard, uint8_t row_index) {
     const TextInputKey* row = NULL;
@@ -302,12 +282,6 @@ static const TextInputKey*
     return row;
 }
 
-/**
- * @brief Return the character currently selected in the text input.
- *
- * @param model View or data model passed to the method.
- * @return The value produced by the method.
- */
 static char get_selected_char(TextInputModel* model) {
     return get_row(
                keyboards[model->selected_keyboard],
@@ -315,22 +289,10 @@ static char get_selected_char(TextInputModel* model) {
         .text;
 }
 
-/**
- * @brief Determine whether an ASCII character is lowercase.
- *
- * @param letter Argument used by this method to perform its operation.
- * @return True when the operation succeeds or event is consumed; false otherwise.
- */
 static bool char_is_lowercase(char letter) {
     return letter >= 0x61 && letter <= 0x7A;
 }
 
-/**
- * @brief Convert a lowercase ASCII character to uppercase.
- *
- * @param letter Argument used by this method to perform its operation.
- * @return The value produced by the method.
- */
 static char char_to_uppercase(const char letter) {
     if(letter == '_') {
         return 0x20;
@@ -341,12 +303,6 @@ static char char_to_uppercase(const char letter) {
     }
 }
 
-/**
- * @brief Map an input character to an illegal-symbol keyboard value.
- *
- * @param original Argument used by this method to perform its operation.
- * @return The value produced by the method.
- */
 static char char_to_illegal_symbol(char original) {
     switch(original) {
     default:
@@ -374,12 +330,6 @@ static char char_to_illegal_symbol(char original) {
     }
 }
 
-/**
- * @brief Implement text_input_backspace_cb behavior for the FlipLock application.
- *
- * @param model View or data model passed to the method.
- * @return None.
- */
 static void text_input_backspace_cb(TextInputModel* model) {
     if(model->clear_default_text) {
         model->text_buffer[0] = 0;
@@ -391,13 +341,6 @@ static void text_input_backspace_cb(TextInputModel* model) {
     }
 }
 
-/**
- * @brief Handle the callback result and update scene state or emit a scene event.
- *
- * @param canvas Canvas used to draw the view.
- * @param _model Opaque GUI view-model pointer supplied by the framework.
- * @return None.
- */
 static void text_input_view_draw_callback(Canvas* canvas, void* _model) {
     TextInputModel* model = _model;
     uint8_t text_length = model->text_buffer ? strlen(model->text_buffer) :
@@ -539,13 +482,6 @@ static void text_input_view_draw_callback(Canvas* canvas, void* _model) {
     }
 }
 
-/**
- * @brief Implement text_input_handle_up behavior for the FlipLock application.
- *
- * @param text_input Text-input instance being configured or queried.
- * @param model View or data model passed to the method.
- * @return None.
- */
 static void
     text_input_handle_up(TextInput* text_input, TextInputModel* model) {
     UNUSED(text_input);
@@ -572,13 +508,6 @@ static void
     }
 }
 
-/**
- * @brief Implement text_input_handle_down behavior for the FlipLock application.
- *
- * @param text_input Text-input instance being configured or queried.
- * @param model View or data model passed to the method.
- * @return None.
- */
 static void
     text_input_handle_down(TextInput* text_input, TextInputModel* model) {
     UNUSED(text_input);
@@ -604,13 +533,6 @@ static void
     }
 }
 
-/**
- * @brief Implement text_input_handle_left behavior for the FlipLock application.
- *
- * @param text_input Text-input instance being configured or queried.
- * @param model View or data model passed to the method.
- * @return None.
- */
 static void
     text_input_handle_left(TextInput* text_input, TextInputModel* model) {
     UNUSED(text_input);
@@ -630,13 +552,6 @@ static void
     }
 }
 
-/**
- * @brief Implement text_input_handle_right behavior for the FlipLock application.
- *
- * @param text_input Text-input instance being configured or queried.
- * @param model View or data model passed to the method.
- * @return None.
- */
 static void
     text_input_handle_right(TextInput* text_input, TextInputModel* model) {
     UNUSED(text_input);
@@ -655,14 +570,6 @@ static void
     }
 }
 
-/**
- * @brief Implement text_input_handle_ok behavior for the FlipLock application.
- *
- * @param text_input Text-input instance being configured or queried.
- * @param model View or data model passed to the method.
- * @param type Input or GUI event type accompanying the callback.
- * @return None.
- */
 static void text_input_handle_ok(
     TextInput* text_input,
     TextInputModel* model,
@@ -725,13 +632,6 @@ static void text_input_handle_ok(
     }
 }
 
-/**
- * @brief Handle the callback result and update scene state or emit a scene event.
- *
- * @param event Scene or input event delivered for processing.
- * @param context Shared application or callback context used to access FlipLock state and services.
- * @return True when the operation succeeds or event is consumed; false otherwise.
- */
 static bool
     text_input_view_input_callback(InputEvent* event, void* context) {
     TextInput* text_input = context;
@@ -828,13 +728,6 @@ static bool
 }
 
 /*
-/**
- * @brief Handle the callback result and update scene state or emit a scene event.
- *
- * @param event Scene or input event delivered for processing.
- * @param context Shared application or callback context used to access FlipLock state and services.
- * @return True when the operation succeeds or event is consumed; false otherwise.
- */
 static bool text_input_view_ascii_callback(AsciiEvent* event, void* context) {
     TextInput* text_input = context;
     furi_assert(text_input);
@@ -905,12 +798,6 @@ static bool text_input_view_ascii_callback(AsciiEvent* event, void* context) {
 
 */
 
-/**
- * @brief Handle the callback result and update scene state or emit a scene event.
- *
- * @param context Shared application or callback context used to access FlipLock state and services.
- * @return None.
- */
 void text_input_timer_callback(void* context) {
     furi_assert(context);
     TextInput* text_input = context;
@@ -922,12 +809,6 @@ void text_input_timer_callback(void* context) {
         true);
 }
 
-/**
- * @brief Allocate and initialize the text-input view and keyboard model.
- *
- * @param[in] None.
- * @return Pointer to the allocated or retrieved resource, or NULL when unavailable.
- */
 TextInput* text_input_alloc(void) {
     TextInput* text_input = malloc(sizeof(TextInput));
     text_input->view = view_alloc();
@@ -960,12 +841,6 @@ TextInput* text_input_alloc(void) {
     return text_input;
 }
 
-/**
- * @brief Release the text-input view, timer, model, and owned resources.
- *
- * @param text_input Text-input instance being configured or queried.
- * @return None.
- */
 void text_input_free(TextInput* text_input) {
     furi_check(text_input);
     with_view_model(
@@ -984,12 +859,6 @@ void text_input_free(TextInput* text_input) {
     free(text_input);
 }
 
-/**
- * @brief Clear text-input state without freeing caller-owned text storage.
- *
- * @param text_input Text-input instance being configured or queried.
- * @return None.
- */
 void text_input_reset(TextInput* text_input) {
     furi_check(text_input);
     with_view_model(
@@ -1017,28 +886,11 @@ void text_input_reset(TextInput* text_input) {
         true);
 }
 
-/**
- * @brief Retrieve the GUI view owned by the text-input instance.
- *
- * @param text_input Text-input instance being configured or queried.
- * @return Pointer to the allocated or retrieved resource, or NULL when unavailable.
- */
 View* text_input_get_view(TextInput* text_input) {
     furi_check(text_input);
     return text_input->view;
 }
 
-/**
- * @brief Handle the callback result and update scene state or emit a scene event.
- *
- * @param text_input Text-input instance being configured or queried.
- * @param callback Callback invoked when the associated action occurs.
- * @param callback_context Context passed to the callback.
- * @param text_buffer Argument used by this method to perform its operation.
- * @param text_buffer_size Argument used by this method to perform its operation.
- * @param clear_default_text Argument used by this method to perform its operation.
- * @return None.
- */
 void text_input_set_result_callback(
     TextInput* text_input,
     TextInputCallback callback,
@@ -1070,13 +922,6 @@ void text_input_set_result_callback(
         true);
 }
 
-/**
- * @brief Implement text_input_set_minimum_length behavior for the FlipLock application.
- *
- * @param text_input Text-input instance being configured or queried.
- * @param minimum_length Argument used by this method to perform its operation.
- * @return None.
- */
 void text_input_set_minimum_length(
     TextInput* text_input,
     size_t minimum_length) {
@@ -1088,13 +933,6 @@ void text_input_set_minimum_length(
         true);
 }
 
-/**
- * @brief Implement text_input_show_illegal_symbols behavior for the FlipLock application.
- *
- * @param text_input Text-input instance being configured or queried.
- * @param show Argument used by this method to perform its operation.
- * @return None.
- */
 void text_input_show_illegal_symbols(TextInput* text_input, bool show) {
     furi_check(text_input);
     with_view_model(
@@ -1104,14 +942,6 @@ void text_input_show_illegal_symbols(TextInput* text_input, bool show) {
         true);
 }
 
-/**
- * @brief Implement text_input_set_validator behavior for the FlipLock application.
- *
- * @param text_input Text-input instance being configured or queried.
- * @param callback Callback invoked when the associated action occurs.
- * @param callback_context Context passed to the callback.
- * @return None.
- */
 void text_input_set_validator(
     TextInput* text_input,
     TextInputValidatorCallback callback,
@@ -1127,12 +957,6 @@ void text_input_set_validator(
         true);
 }
 
-/**
- * @brief Handle the callback result and update scene state or emit a scene event.
- *
- * @param text_input Text-input instance being configured or queried.
- * @return The value produced by the method.
- */
 TextInputValidatorCallback
     text_input_get_validator_callback(TextInput* text_input) {
     furi_check(text_input);
@@ -1145,12 +969,6 @@ TextInputValidatorCallback
     return validator_callback;
 }
 
-/**
- * @brief Implement text_input_get_validator_callback_context behavior for the FlipLock application.
- *
- * @param text_input Text-input instance being configured or queried.
- * @return Pointer to the allocated or retrieved resource, or NULL when unavailable.
- */
 void* text_input_get_validator_callback_context(TextInput* text_input) {
     furi_check(text_input);
     void* validator_callback_context = NULL;
@@ -1164,13 +982,6 @@ void* text_input_get_validator_callback_context(TextInput* text_input) {
     return validator_callback_context;
 }
 
-/**
- * @brief Implement text_input_set_header_text behavior for the FlipLock application.
- *
- * @param text_input Text-input instance being configured or queried.
- * @param text Text value being validated or displayed.
- * @return None.
- */
 void text_input_set_header_text(TextInput* text_input, const char* text) {
     furi_check(text_input);
     with_view_model(

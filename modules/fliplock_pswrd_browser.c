@@ -79,42 +79,18 @@ static bool fliplock_pswrd_browser_selected_is_password(
 static bool fliplock_pswrd_browser_selected_is_add(
     const FlipLockPswrdBrowserModel* model);
 
-/**
- * @brief Return the number of actions available for the selected item.
- *
- * @param[in] None.
- * @return The requested numeric value or count.
- */
 static uint32_t fliplock_pswrd_browser_password_action_count(void) {
     return COUNT_OF(fliplock_pswrd_browser_password_action_labels);
 }
 
-/**
- * @brief Return the number of actions available for the selected item.
- *
- * @param[in] None.
- * @return The requested numeric value or count.
- */
 static uint32_t fliplock_pswrd_browser_create_action_count(void) {
     return COUNT_OF(fliplock_pswrd_browser_create_action_labels);
 }
 
-/**
- * @brief Return the number of actions available for the selected item.
- *
- * @param[in] None.
- * @return The requested numeric value or count.
- */
 static uint32_t fliplock_pswrd_browser_folder_action_count(void) {
     return COUNT_OF(fliplock_pswrd_browser_folder_action_labels);
 }
 
-/**
- * @brief Return the number of actions available for the selected item.
- *
- * @param model View or data model passed to the method.
- * @return The requested numeric value or count.
- */
 static uint32_t fliplock_pswrd_browser_action_count(
     const FlipLockPswrdBrowserModel* model) {
     if(fliplock_pswrd_browser_selected_is_password(model)) {
@@ -125,13 +101,6 @@ static uint32_t fliplock_pswrd_browser_action_count(
     return fliplock_pswrd_browser_folder_action_count();
 }
 
-/**
- * @brief Implement fliplock_pswrd_browser_clamp_action_index_for_model behavior for the FlipLock application.
- *
- * @param model View or data model passed to the method.
- * @param index Selected item or callback action index.
- * @return The requested numeric value or count.
- */
 static uint32_t fliplock_pswrd_browser_clamp_action_index_for_model(
     const FlipLockPswrdBrowserModel* model,
     uint32_t index) {
@@ -143,12 +112,6 @@ static uint32_t fliplock_pswrd_browser_clamp_action_index_for_model(
     return 0U;
 }
 
-/**
- * @brief Report whether the selected browser row matches the requested item type.
- *
- * @param model View or data model passed to the method.
- * @return True when the operation succeeds or event is consumed; false otherwise.
- */
 static bool fliplock_pswrd_browser_selected_is_password(
     const FlipLockPswrdBrowserModel* model) {
     return model->item_count > 0U &&
@@ -157,12 +120,6 @@ static bool fliplock_pswrd_browser_selected_is_password(
                FlipLockPswrdBrowserItemPassword;
 }
 
-/**
- * @brief Report whether the selected browser row matches the requested item type.
- *
- * @param model View or data model passed to the method.
- * @return True when the operation succeeds or event is consumed; false otherwise.
- */
 static bool fliplock_pswrd_browser_selected_is_add(
     const FlipLockPswrdBrowserModel* model) {
     return model->item_count > 0U &&
@@ -171,12 +128,6 @@ static bool fliplock_pswrd_browser_selected_is_add(
                FlipLockPswrdBrowserItemAdd;
 }
 
-/**
- * @brief Report whether the selected browser row matches the requested item type.
- *
- * @param model View or data model passed to the method.
- * @return True when the operation succeeds or event is consumed; false otherwise.
- */
 static bool fliplock_pswrd_browser_selected_is_folder(
     const FlipLockPswrdBrowserModel* model) {
     return model->item_count > 0U &&
@@ -185,24 +136,12 @@ static bool fliplock_pswrd_browser_selected_is_folder(
                FlipLockPswrdBrowserItemFolder;
 }
 
-/**
- * @brief Report whether the selected browser row matches the requested item type.
- *
- * @param model View or data model passed to the method.
- * @return True when the operation succeeds or event is consumed; false otherwise.
- */
 static bool fliplock_pswrd_browser_selected_is_actionable(
     const FlipLockPswrdBrowserModel* model) {
     return model->item_count > 0U &&
            model->selected_index < model->item_count;
 }
 
-/**
- * @brief Calculate the first row shown in the visible browser window.
- *
- * @param model View or data model passed to the method.
- * @return The requested numeric value or count.
- */
 static uint32_t fliplock_pswrd_browser_window_offset(
     const FlipLockPswrdBrowserModel* model) {
     if(model->item_count <= FLIPLOCK_PSWRD_BROWSER_VISIBLE_ROWS ||
@@ -219,12 +158,6 @@ static uint32_t fliplock_pswrd_browser_window_offset(
     return offset;
 }
 
-/**
- * @brief Implement fliplock_pswrd_browser_icon_needs_file behavior for the FlipLock application.
- *
- * @param item Argument used by this method to perform its operation.
- * @return True when the operation succeeds or event is consumed; false otherwise.
- */
 static bool fliplock_pswrd_browser_icon_needs_file(
     const FlipLockPswrdBrowserItem* item) {
     return item->icon_id < FLIPLOCK_PSWRD_BROWSER_ICON_COUNT &&
@@ -233,13 +166,6 @@ static bool fliplock_pswrd_browser_icon_needs_file(
              item->icon_id != 0U));
 }
 
-/**
- * @brief Implement fliplock_pswrd_browser_cached_icon behavior for the FlipLock application.
- *
- * @param model View or data model passed to the method.
- * @param icon_id Argument used by this method to perform its operation.
- * @return Pointer to the allocated or retrieved resource, or NULL when unavailable.
- */
 static const uint8_t* fliplock_pswrd_browser_cached_icon(
     const FlipLockPswrdBrowserModel* model,
     uint8_t icon_id) {
@@ -252,16 +178,6 @@ static const uint8_t* fliplock_pswrd_browser_cached_icon(
     return NULL;
 }
 
-/**
- * @brief Draw the corresponding password-browser element to the canvas.
- *
- * @param canvas Canvas used to draw the view.
- * @param model View or data model passed to the method.
- * @param item Argument used by this method to perform its operation.
- * @param x Argument used by this method to perform its operation.
- * @param y Argument used by this method to perform its operation.
- * @return None.
- */
 static void fliplock_pswrd_browser_draw_item_icon(
     Canvas* canvas,
     const FlipLockPswrdBrowserModel* model,
@@ -298,13 +214,6 @@ static void fliplock_pswrd_browser_draw_item_icon(
     }
 }
 
-/**
- * @brief Draw the corresponding password-browser element to the canvas.
- *
- * @param canvas Canvas used to draw the view.
- * @param model View or data model passed to the method.
- * @return None.
- */
 static void fliplock_pswrd_browser_draw_list(
     Canvas* canvas,
     const FlipLockPswrdBrowserModel* model) {
@@ -392,13 +301,6 @@ static void fliplock_pswrd_browser_draw_list(
     }
 }
 
-/**
- * @brief Draw the corresponding password-browser element to the canvas.
- *
- * @param canvas Canvas used to draw the view.
- * @param model View or data model passed to the method.
- * @return None.
- */
 static void fliplock_pswrd_browser_draw_action_menu(
     Canvas* canvas,
     FlipLockPswrdBrowserModel* model) {
@@ -451,13 +353,6 @@ static void fliplock_pswrd_browser_draw_action_menu(
     elements_button_center(canvas, "Select");
 }
 
-/**
- * @brief Draw the corresponding password-browser element to the canvas.
- *
- * @param canvas Canvas used to draw the view.
- * @param model View or data model passed to the method.
- * @return None.
- */
 static void fliplock_pswrd_browser_draw_buttons(
     Canvas* canvas,
     FlipLockPswrdBrowserModel* model) {
@@ -483,13 +378,6 @@ static void fliplock_pswrd_browser_draw_buttons(
     }
 }
 
-/**
- * @brief Handle the callback result and update scene state or emit a scene event.
- *
- * @param canvas Canvas used to draw the view.
- * @param _model Opaque GUI view-model pointer supplied by the framework.
- * @return None.
- */
 static void
     fliplock_pswrd_browser_draw_callback(Canvas* canvas, void* _model) {
     FlipLockPswrdBrowserModel* model = _model;
@@ -511,13 +399,6 @@ static void
     fliplock_pswrd_browser_draw_buttons(canvas, model);
 }
 
-/**
- * @brief Implement fliplock_pswrd_browser_emit behavior for the FlipLock application.
- *
- * @param browser Password browser instance being configured or queried.
- * @param event Scene or input event delivered for processing.
- * @return None.
- */
 static void fliplock_pswrd_browser_emit(
     FlipLockPswrdBrowser* browser,
     FlipLockPswrdBrowserEvent event) {
@@ -533,12 +414,6 @@ static void fliplock_pswrd_browser_emit(
     }
 }
 
-/**
- * @brief Implement fliplock_pswrd_browser_sync_icons behavior for the FlipLock application.
- *
- * @param browser Password browser instance being configured or queried.
- * @return None.
- */
 static void
     fliplock_pswrd_browser_sync_icons(FlipLockPswrdBrowser* browser) {
     uint8_t wanted[FLIPLOCK_PSWRD_BROWSER_VISIBLE_ROWS];
@@ -642,13 +517,6 @@ static void
         true);
 }
 
-/**
- * @brief Move list or action-menu selection by a relative step.
- *
- * @param browser Password browser instance being configured or queried.
- * @param delta Relative selection movement.
- * @return None.
- */
 static void fliplock_pswrd_browser_move_selection(
     FlipLockPswrdBrowser* browser,
     int8_t delta) {
@@ -681,13 +549,6 @@ static void fliplock_pswrd_browser_move_selection(
     fliplock_pswrd_browser_sync_icons(browser);
 }
 
-/**
- * @brief Handle the callback result and update scene state or emit a scene event.
- *
- * @param event Scene or input event delivered for processing.
- * @param context Shared application or callback context used to access FlipLock state and services.
- * @return True when the operation succeeds or event is consumed; false otherwise.
- */
 static bool fliplock_pswrd_browser_input_callback(
     InputEvent* event,
     void* context) {
@@ -859,12 +720,6 @@ static bool fliplock_pswrd_browser_input_callback(
     return consumed;
 }
 
-/**
- * @brief Handle the callback result and update scene state or emit a scene event.
- *
- * @param context Shared application or callback context used to access FlipLock state and services.
- * @return None.
- */
 static void fliplock_pswrd_browser_timer_callback(void* context) {
     FlipLockPswrdBrowser* browser = context;
     furi_assert(browser);
@@ -876,12 +731,6 @@ static void fliplock_pswrd_browser_timer_callback(void* context) {
         true);
 }
 
-/**
- * @brief Handle the callback result and update scene state or emit a scene event.
- *
- * @param context Shared application or callback context used to access FlipLock state and services.
- * @return None.
- */
 static void fliplock_pswrd_browser_enter_callback(void* context) {
     FlipLockPswrdBrowser* browser = context;
     furi_assert(browser);
@@ -895,24 +744,12 @@ static void fliplock_pswrd_browser_enter_callback(void* context) {
         browser->scroll_timer, FLIPLOCK_PSWRD_BROWSER_SCROLL_INTERVAL_MS);
 }
 
-/**
- * @brief Handle the callback result and update scene state or emit a scene event.
- *
- * @param context Shared application or callback context used to access FlipLock state and services.
- * @return None.
- */
 static void fliplock_pswrd_browser_exit_callback(void* context) {
     FlipLockPswrdBrowser* browser = context;
     furi_assert(browser);
     furi_timer_stop(browser->scroll_timer);
 }
 
-/**
- * @brief Allocate and initialize the password browser view and model.
- *
- * @param[in] None.
- * @return Pointer to the allocated or retrieved resource, or NULL when unavailable.
- */
 FlipLockPswrdBrowser* fliplock_pswrd_browser_alloc(void) {
     FlipLockPswrdBrowser* browser = malloc(sizeof(FlipLockPswrdBrowser));
     browser->view = view_alloc();
@@ -954,12 +791,6 @@ FlipLockPswrdBrowser* fliplock_pswrd_browser_alloc(void) {
     return browser;
 }
 
-/**
- * @brief Release the password browser view and owned resources.
- *
- * @param browser Password browser instance being configured or queried.
- * @return None.
- */
 void fliplock_pswrd_browser_free(FlipLockPswrdBrowser* browser) {
     furi_check(browser);
 
@@ -979,25 +810,11 @@ void fliplock_pswrd_browser_free(FlipLockPswrdBrowser* browser) {
     free(browser);
 }
 
-/**
- * @brief Implement fliplock_pswrd_browser_get_view behavior for the FlipLock application.
- *
- * @param browser Password browser instance being configured or queried.
- * @return Pointer to the allocated or retrieved resource, or NULL when unavailable.
- */
 View* fliplock_pswrd_browser_get_view(FlipLockPswrdBrowser* browser) {
     furi_check(browser);
     return browser->view;
 }
 
-/**
- * @brief Handle the callback result and update scene state or emit a scene event.
- *
- * @param browser Password browser instance being configured or queried.
- * @param callback Callback invoked when the associated action occurs.
- * @param context Shared application or callback context used to access FlipLock state and services.
- * @return None.
- */
 void fliplock_pswrd_browser_set_callback(
     FlipLockPswrdBrowser* browser,
     FlipLockPswrdBrowserCallback callback,
@@ -1007,13 +824,6 @@ void fliplock_pswrd_browser_set_callback(
     browser->callback_context = context;
 }
 
-/**
- * @brief Implement fliplock_pswrd_browser_set_back_filter behavior for the FlipLock application.
- *
- * @param browser Password browser instance being configured or queried.
- * @param filter Argument used by this method to perform its operation.
- * @return None.
- */
 void fliplock_pswrd_browser_set_back_filter(
     FlipLockPswrdBrowser* browser,
     FlipLockPswrdBrowserBackFilter filter) {
@@ -1021,12 +831,6 @@ void fliplock_pswrd_browser_set_back_filter(
     browser->back_filter = filter;
 }
 
-/**
- * @brief Clear browser rows and reset selection and menu state.
- *
- * @param browser Password browser instance being configured or queried.
- * @return None.
- */
 void fliplock_pswrd_browser_reset(FlipLockPswrdBrowser* browser) {
     furi_check(browser);
 
@@ -1046,13 +850,6 @@ void fliplock_pswrd_browser_reset(FlipLockPswrdBrowser* browser) {
         true);
 }
 
-/**
- * @brief Implement fliplock_pswrd_browser_set_header behavior for the FlipLock application.
- *
- * @param browser Password browser instance being configured or queried.
- * @param header Argument used by this method to perform its operation.
- * @return None.
- */
 void fliplock_pswrd_browser_set_header(
     FlipLockPswrdBrowser* browser,
     const char* header) {
@@ -1071,13 +868,6 @@ void fliplock_pswrd_browser_set_header(
         true);
 }
 
-/**
- * @brief Implement fliplock_pswrd_browser_set_has_parent behavior for the FlipLock application.
- *
- * @param browser Password browser instance being configured or queried.
- * @param has_parent Argument used by this method to perform its operation.
- * @return None.
- */
 void fliplock_pswrd_browser_set_has_parent(
     FlipLockPswrdBrowser* browser,
     bool has_parent) {
@@ -1089,12 +879,6 @@ void fliplock_pswrd_browser_set_has_parent(
         true);
 }
 
-/**
- * @brief Implement fliplock_pswrd_browser_get_has_parent behavior for the FlipLock application.
- *
- * @param browser Password browser instance being configured or queried.
- * @return True when the operation succeeds or event is consumed; false otherwise.
- */
 bool fliplock_pswrd_browser_get_has_parent(
     const FlipLockPswrdBrowser* browser) {
     bool has_parent = false;
@@ -1108,15 +892,6 @@ bool fliplock_pswrd_browser_get_has_parent(
     return has_parent;
 }
 
-/**
- * @brief Implement fliplock_pswrd_browser_add_item behavior for the FlipLock application.
- *
- * @param browser Password browser instance being configured or queried.
- * @param type Input or GUI event type accompanying the callback.
- * @param label Argument used by this method to perform its operation.
- * @param icon_id Argument used by this method to perform its operation.
- * @return None.
- */
 void fliplock_pswrd_browser_add_item(
     FlipLockPswrdBrowser* browser,
     FlipLockPswrdBrowserItemType type,
@@ -1143,13 +918,6 @@ void fliplock_pswrd_browser_add_item(
         true);
 }
 
-/**
- * @brief Implement fliplock_pswrd_browser_set_selected_item behavior for the FlipLock application.
- *
- * @param browser Password browser instance being configured or queried.
- * @param index Selected item or callback action index.
- * @return None.
- */
 void fliplock_pswrd_browser_set_selected_item(
     FlipLockPswrdBrowser* browser,
     uint32_t index) {
@@ -1170,12 +938,6 @@ void fliplock_pswrd_browser_set_selected_item(
     fliplock_pswrd_browser_sync_icons(browser);
 }
 
-/**
- * @brief Implement fliplock_pswrd_browser_get_selected_item behavior for the FlipLock application.
- *
- * @param browser Password browser instance being configured or queried.
- * @return The requested numeric value or count.
- */
 uint32_t fliplock_pswrd_browser_get_selected_item(
     const FlipLockPswrdBrowser* browser) {
     uint32_t selected = 0U;
@@ -1189,12 +951,6 @@ uint32_t fliplock_pswrd_browser_get_selected_item(
     return selected;
 }
 
-/**
- * @brief Implement fliplock_pswrd_browser_get_selected_label behavior for the FlipLock application.
- *
- * @param browser Password browser instance being configured or queried.
- * @return Pointer to the allocated or retrieved resource, or NULL when unavailable.
- */
 char* fliplock_pswrd_browser_get_selected_label(
     const FlipLockPswrdBrowser* browser) {
     char* label = NULL;
@@ -1213,13 +969,6 @@ char* fliplock_pswrd_browser_get_selected_label(
     return label;
 }
 
-/**
- * @brief Implement fliplock_pswrd_browser_set_action_selected behavior for the FlipLock application.
- *
- * @param browser Password browser instance being configured or queried.
- * @param index Selected item or callback action index.
- * @return None.
- */
 void fliplock_pswrd_browser_set_action_selected(
     FlipLockPswrdBrowser* browser,
     uint32_t index) {
@@ -1236,12 +985,6 @@ void fliplock_pswrd_browser_set_action_selected(
         true);
 }
 
-/**
- * @brief Implement fliplock_pswrd_browser_get_action_selected behavior for the FlipLock application.
- *
- * @param browser Password browser instance being configured or queried.
- * @return The requested numeric value or count.
- */
 uint32_t fliplock_pswrd_browser_get_action_selected(
     const FlipLockPswrdBrowser* browser) {
     uint32_t selected = 0U;
@@ -1258,13 +1001,6 @@ uint32_t fliplock_pswrd_browser_get_action_selected(
     return selected;
 }
 
-/**
- * @brief Implement fliplock_pswrd_browser_set_action_menu_open behavior for the FlipLock application.
- *
- * @param browser Password browser instance being configured or queried.
- * @param open Argument used by this method to perform its operation.
- * @return None.
- */
 void fliplock_pswrd_browser_set_action_menu_open(
     FlipLockPswrdBrowser* browser,
     bool open) {
@@ -1276,12 +1012,6 @@ void fliplock_pswrd_browser_set_action_menu_open(
         true);
 }
 
-/**
- * @brief Implement fliplock_pswrd_browser_is_action_menu_open behavior for the FlipLock application.
- *
- * @param browser Password browser instance being configured or queried.
- * @return True when the operation succeeds or event is consumed; false otherwise.
- */
 bool fliplock_pswrd_browser_is_action_menu_open(
     const FlipLockPswrdBrowser* browser) {
     bool open = false;
@@ -1295,12 +1025,6 @@ bool fliplock_pswrd_browser_is_action_menu_open(
     return open;
 }
 
-/**
- * @brief Implement fliplock_pswrd_browser_get_selected_type behavior for the FlipLock application.
- *
- * @param browser Password browser instance being configured or queried.
- * @return The value produced by the method.
- */
 FlipLockPswrdBrowserItemType fliplock_pswrd_browser_get_selected_type(
     const FlipLockPswrdBrowser* browser) {
     FlipLockPswrdBrowserItemType type = FlipLockPswrdBrowserItemAdd;

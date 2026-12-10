@@ -1,11 +1,5 @@
 #include "fliplock_injection_progress_scene.h"
 
-/**
- * @brief Type a string through timed USB HID keyboard presses.
- *
- * @param str String to type through USB HID.
- * @return None.
- */
 void hid_type_string(const char* str) {
     for(size_t i = 0; str[i] != '\0'; i++) {
         uint16_t keycode = HID_ASCII_TO_KEY(str[i]);
@@ -21,12 +15,6 @@ void hid_type_string(const char* str) {
     }
 }
 
-/**
- * @brief Initialize and display this scene and its scene-specific UI state.
- *
- * @param context Shared application or callback context used to access FlipLock state and services.
- * @return None.
- */
 void fliplock_injection_progress_on_enter(void* context) {
     App* app = context;
 
@@ -69,13 +57,6 @@ void fliplock_injection_progress_on_enter(void* context) {
         FlipLockInjectionProgressEventInjectionComplete);
 }
 
-/**
- * @brief Process a scene-manager event and report whether the event was consumed.
- *
- * @param context Shared application or callback context used to access FlipLock state and services.
- * @param event Scene or input event delivered for processing.
- * @return True when the operation succeeds or event is consumed; false otherwise.
- */
 bool fliplock_injection_progress_on_event(
     void* context,
     SceneManagerEvent event) {
@@ -104,12 +85,6 @@ bool fliplock_injection_progress_on_event(
     return consumed;
 }
 
-/**
- * @brief Clean up and reset resources owned by this scene.
- *
- * @param context Shared application or callback context used to access FlipLock state and services.
- * @return None.
- */
 void fliplock_injection_progress_on_exit(void* context) {
     App* app = context;
 

@@ -102,13 +102,6 @@ static const SceneManagerHandlers fliplock_scene_manager_handlers = {
     .on_exit_handlers = fliplock_scene_on_exit_handlers,
     .scene_num = FlipLockSceneCount};
 
-/**
- * @brief Forward a custom event to the active scene manager.
- *
- * @param context Shared application or callback context used to access FlipLock state and services.
- * @param custom_event Application-defined event ID forwarded to the scene manager.
- * @return True when the operation succeeds or event is consumed; false otherwise.
- */
 static bool
     fliplock_custom_callback(void* context, uint32_t custom_event) {
     furi_assert(context);
@@ -117,24 +110,12 @@ static bool
         app->scene_manager, custom_event);
 }
 
-/**
- * @brief Forward back-navigation input to the active scene manager.
- *
- * @param context Shared application or callback context used to access FlipLock state and services.
- * @return True when the operation succeeds or event is consumed; false otherwise.
- */
 bool fliplock_back_event_callback(void* context) {
     furi_assert(context);
     App* app = context;
     return scene_manager_handle_back_event(app->scene_manager);
 }
 
-/**
- * @brief Allocate the shared application state and UI, storage, scene, and notification resources.
- *
- * @param[in] None.
- * @return Pointer to the allocated or retrieved resource, or NULL when unavailable.
- */
 static App* app_alloc() {
     App* app = malloc(sizeof(App));
     app->scene_manager =
@@ -203,12 +184,6 @@ static App* app_alloc() {
     return app;
 }
 
-/**
- * @brief Release all resources owned by the FlipLock application.
- *
- * @param app Shared application state containing views, scenes, storage, and draft buffers.
- * @return None.
- */
 static void app_free(App* app) {
     furi_assert(app);
     view_dispatcher_remove_view(
@@ -276,12 +251,6 @@ static void app_free(App* app) {
     free(app);
 }
 
-/**
- * @brief Start the FlipLock scene loop and return the application exit status.
- *
- * @param p Framework entry argument; unused by the method.
- * @return The application exit status or numeric result.
- */
 int32_t fliplock_app(void* p) {
     UNUSED(p);
     App* app = app_alloc();
