@@ -1,5 +1,11 @@
 #include "fliplock_enter_password_scene.h"
 
+/**
+ * @brief Handle the callback result and update scene state or emit a scene event.
+ *
+ * @param context Shared application or callback context used to access FlipLock state and services.
+ * @return None.
+ */
 void fliplock_enter_password_result_callback(void* context) {
     App* app = context;
 
@@ -15,6 +21,12 @@ void fliplock_enter_password_result_callback(void* context) {
         app->scene_manager, FlipLockEnterPasswordEventSubmitPassword);
 }
 
+/**
+ * @brief Initialize and display this scene and its scene-specific UI state.
+ *
+ * @param context Shared application or callback context used to access FlipLock state and services.
+ * @return None.
+ */
 void fliplock_enter_password_on_enter(void* context) {
     App* app = context;
     bool clear_text = false;
@@ -38,6 +50,13 @@ void fliplock_enter_password_on_enter(void* context) {
         app->view_dispatcher, FlipLockModules_TextInputEditor);
 }
 
+/**
+ * @brief Process a scene-manager event and report whether the event was consumed.
+ *
+ * @param context Shared application or callback context used to access FlipLock state and services.
+ * @param event Scene or input event delivered for processing.
+ * @return True when the operation succeeds or event is consumed; false otherwise.
+ */
 bool fliplock_enter_password_on_event(
     void* context,
     SceneManagerEvent event) {
@@ -74,6 +93,12 @@ bool fliplock_enter_password_on_event(
     return consumed;
 }
 
+/**
+ * @brief Clean up and reset resources owned by this scene.
+ *
+ * @param context Shared application or callback context used to access FlipLock state and services.
+ * @return None.
+ */
 void fliplock_enter_password_on_exit(void* context) {
     App* app = context;
 

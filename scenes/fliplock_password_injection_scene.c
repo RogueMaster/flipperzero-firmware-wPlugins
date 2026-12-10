@@ -1,5 +1,11 @@
 #include "fliplock_password_injection_scene.h"
 
+/**
+ * @brief Read a credential file and store its username and password temporarily.
+ *
+ * @param context Shared application or callback context used to access FlipLock state and services.
+ * @return None.
+ */
 void read_password_credentials_and_set_to_buffer(void* context) {
     App* app = context;
     char* credentials_buff = malloc(
@@ -54,6 +60,13 @@ void read_password_credentials_and_set_to_buffer(void* context) {
     storage_file_close(app->storage_file);
 }
 
+/**
+ * @brief Handle the callback result and update scene state or emit a scene event.
+ *
+ * @param context Shared application or callback context used to access FlipLock state and services.
+ * @param index Selected item or callback action index.
+ * @return None.
+ */
 void fliplock_password_injection_item_callback(
     void* context,
     uint32_t index) {
@@ -80,6 +93,12 @@ void fliplock_password_injection_item_callback(
     }
 }
 
+/**
+ * @brief Initialize and display this scene and its scene-specific UI state.
+ *
+ * @param context Shared application or callback context used to access FlipLock state and services.
+ * @return None.
+ */
 void fliplock_password_injection_on_enter(void* context) {
     App* app = context;
 
@@ -108,6 +127,13 @@ void fliplock_password_injection_on_enter(void* context) {
         app->view_dispatcher, FlipLockModules_Submenu);
 }
 
+/**
+ * @brief Process a scene-manager event and report whether the event was consumed.
+ *
+ * @param context Shared application or callback context used to access FlipLock state and services.
+ * @param event Scene or input event delivered for processing.
+ * @return True when the operation succeeds or event is consumed; false otherwise.
+ */
 bool fliplock_password_injection_on_event(
     void* context,
     SceneManagerEvent event) {
@@ -192,6 +218,12 @@ bool fliplock_password_injection_on_event(
     return consumed;
 }
 
+/**
+ * @brief Clean up and reset resources owned by this scene.
+ *
+ * @param context Shared application or callback context used to access FlipLock state and services.
+ * @return None.
+ */
 void fliplock_password_injection_on_exit(void* context) {
     App* app = context;
 

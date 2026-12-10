@@ -1,5 +1,12 @@
 #include "fliplock_new_password_entry_scene.h"
 
+/**
+ * @brief Handle the callback result and update scene state or emit a scene event.
+ *
+ * @param context Shared application or callback context used to access FlipLock state and services.
+ * @param index Selected item or callback action index.
+ * @return None.
+ */
 void fliplock_new_password_entry_item_callback(
     void* context,
     uint32_t index) {
@@ -31,6 +38,12 @@ void fliplock_new_password_entry_item_callback(
     }
 }
 
+/**
+ * @brief Create a credential file from the label, username, and password draft buffers.
+ *
+ * @param context Shared application or callback context used to access FlipLock state and services.
+ * @return True when the operation succeeds or event is consumed; false otherwise.
+ */
 bool create_new_password_entry(void* context) {
     App* app = context;
     bool success = false;
@@ -91,6 +104,12 @@ bool create_new_password_entry(void* context) {
     return success;
 }
 
+/**
+ * @brief Initialize and display this scene and its scene-specific UI state.
+ *
+ * @param context Shared application or callback context used to access FlipLock state and services.
+ * @return None.
+ */
 void fliplock_password_entry_on_enter(void* context) {
     App* app = context;
     FuriString* nameItemLabel = furi_string_alloc_set("Entry Label");
@@ -144,6 +163,13 @@ void fliplock_password_entry_on_enter(void* context) {
     furi_string_free(passwordItemLabel);
 }
 
+/**
+ * @brief Process a scene-manager event and report whether the event was consumed.
+ *
+ * @param context Shared application or callback context used to access FlipLock state and services.
+ * @param event Scene or input event delivered for processing.
+ * @return True when the operation succeeds or event is consumed; false otherwise.
+ */
 bool fliplock_password_entry_on_event(
     void* context,
     SceneManagerEvent event) {
@@ -208,6 +234,12 @@ bool fliplock_password_entry_on_event(
     return consumed; // event not handled
 }
 
+/**
+ * @brief Clean up and reset resources owned by this scene.
+ *
+ * @param context Shared application or callback context used to access FlipLock state and services.
+ * @return None.
+ */
 void fliplock_password_entry_on_exit(void* context) {
     App* app = context;
     submenu_reset(app->submenu);

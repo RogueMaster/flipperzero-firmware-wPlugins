@@ -1,5 +1,12 @@
 #include "fliplock_delete_password_confirmation_scene.h"
 
+/**
+ * @brief Handle the callback result and update scene state or emit a scene event.
+ *
+ * @param result User-selected dialog or GUI result.
+ * @param context Shared application or callback context used to access FlipLock state and services.
+ * @return None.
+ */
 void fliplock_delete_password_confirmation_dialog_callback(
     DialogExResult result,
     void* context) {
@@ -21,6 +28,12 @@ void fliplock_delete_password_confirmation_dialog_callback(
     }
 }
 
+/**
+ * @brief Initialize and display this scene and its scene-specific UI state.
+ *
+ * @param context Shared application or callback context used to access FlipLock state and services.
+ * @return None.
+ */
 void fliplock_delete_password_confirmation_on_enter(void* context) {
     App* app = context;
 
@@ -50,6 +63,13 @@ void fliplock_delete_password_confirmation_on_enter(void* context) {
         app->view_dispatcher, FlipLockModules_Dialog);
 }
 
+/**
+ * @brief Process a scene-manager event and report whether the event was consumed.
+ *
+ * @param context Shared application or callback context used to access FlipLock state and services.
+ * @param event Scene or input event delivered for processing.
+ * @return True when the operation succeeds or event is consumed; false otherwise.
+ */
 bool fliplock_delete_password_confirmation_on_event(
     void* context,
     SceneManagerEvent event) {
@@ -97,6 +117,12 @@ bool fliplock_delete_password_confirmation_on_event(
     return consumed;
 }
 
+/**
+ * @brief Clean up and reset resources owned by this scene.
+ *
+ * @param context Shared application or callback context used to access FlipLock state and services.
+ * @return None.
+ */
 void fliplock_delete_password_confirmation_on_exit(void* context) {
     App* app = context;
 

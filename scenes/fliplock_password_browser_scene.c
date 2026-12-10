@@ -2,6 +2,13 @@
 
 #define FLIPLOCK_PASSWORD_BROWSER_SCENE_TAG "PSWRD_BROWSER_SCENE"
 
+/**
+ * @brief Handle the callback result and update scene state or emit a scene event.
+ *
+ * @param event Scene or input event delivered for processing.
+ * @param context Shared application or callback context used to access FlipLock state and services.
+ * @return None.
+ */
 void fliplock_password_browser_scene_callback(
     FlipLockPswrdBrowserEvent event,
     void* context) {
@@ -134,6 +141,12 @@ void fliplock_password_browser_scene_callback(
     }
 }
 
+/**
+ * @brief Implement fliplock_password_browser_load_contents behavior for the FlipLock application.
+ *
+ * @param context Shared application or callback context used to access FlipLock state and services.
+ * @return None.
+ */
 void fliplock_password_browser_load_contents(void* context) {
     App* app = context;
     FURI_LOG_D(
@@ -188,6 +201,12 @@ void fliplock_password_browser_load_contents(void* context) {
     storage_dir_close(app->storage_file);
 }
 
+/**
+ * @brief Initialize and display this scene and its scene-specific UI state.
+ *
+ * @param context Shared application or callback context used to access FlipLock state and services.
+ * @return None.
+ */
 void fliplock_password_browser_on_enter(void* context) {
     App* app = context;
     FURI_LOG_D(FLIPLOCK_DEBUG_LOG_TAG, "Entered password browser scene");
@@ -231,6 +250,13 @@ void fliplock_password_browser_on_enter(void* context) {
         app->view_dispatcher, FlipLockModules_PasswordBrowser);
 }
 
+/**
+ * @brief Process a scene-manager event and report whether the event was consumed.
+ *
+ * @param context Shared application or callback context used to access FlipLock state and services.
+ * @param event Scene or input event delivered for processing.
+ * @return True when the operation succeeds or event is consumed; false otherwise.
+ */
 bool fliplock_password_browser_on_event(
     void* context,
     SceneManagerEvent event) {
@@ -369,6 +395,12 @@ bool fliplock_password_browser_on_event(
     return consumed; // event not handled
 }
 
+/**
+ * @brief Clean up and reset resources owned by this scene.
+ *
+ * @param context Shared application or callback context used to access FlipLock state and services.
+ * @return None.
+ */
 void fliplock_password_browser_on_exit(void* context) {
     FURI_LOG_D(
         FLIPLOCK_PASSWORD_BROWSER_SCENE_TAG,

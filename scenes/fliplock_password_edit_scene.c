@@ -1,5 +1,11 @@
 #include "fliplock_password_edit_scene.h"
 
+/**
+ * @brief Release all credential label, username, and password draft buffers.
+ *
+ * @param context Shared application or callback context used to access FlipLock state and services.
+ * @return None.
+ */
 void fliplock_edit_reset_all_buffers(void* context) {
     App* app = context;
 
@@ -33,6 +39,12 @@ void fliplock_edit_reset_all_buffers(void* context) {
     }
 }
 
+/**
+ * @brief Load a credential file and populate the edit draft buffers.
+ *
+ * @param context Shared application or callback context used to access FlipLock state and services.
+ * @return None.
+ */
 void set_current_credential_buffers(void* context) {
     App* app = context;
     char* credentials_buff = malloc(
@@ -100,6 +112,12 @@ void set_current_credential_buffers(void* context) {
     storage_file_close(app->storage_file);
 }
 
+/**
+ * @brief Compare edit draft buffers with the originally loaded credential values.
+ *
+ * @param context Shared application or callback context used to access FlipLock state and services.
+ * @return True when the operation succeeds or event is consumed; false otherwise.
+ */
 bool credentials_have_been_changed(void* context) {
     App* app = context;
     bool changed = false;
@@ -128,6 +146,12 @@ bool credentials_have_been_changed(void* context) {
     return changed;
 }
 
+/**
+ * @brief Rename and rewrite a credential entry from its edit draft buffers.
+ *
+ * @param context Shared application or callback context used to access FlipLock state and services.
+ * @return True when the operation succeeds or event is consumed; false otherwise.
+ */
 bool change_password_entry_data(void* context) {
     App* app = context;
     bool success = false;
@@ -193,6 +217,13 @@ bool change_password_entry_data(void* context) {
     return success;
 }
 
+/**
+ * @brief Handle the callback result and update scene state or emit a scene event.
+ *
+ * @param context Shared application or callback context used to access FlipLock state and services.
+ * @param index Selected item or callback action index.
+ * @return None.
+ */
 void fliplock_password_edit_item_callback(void* context, uint32_t index) {
     App* app = context;
 
@@ -221,6 +252,12 @@ void fliplock_password_edit_item_callback(void* context, uint32_t index) {
     }
 }
 
+/**
+ * @brief Initialize and display this scene and its scene-specific UI state.
+ *
+ * @param context Shared application or callback context used to access FlipLock state and services.
+ * @return None.
+ */
 void fliplock_password_edit_on_enter(void* context) {
     App* app = context;
     FuriString* nameItemLabel = furi_string_alloc_set("Entry Label");
@@ -278,6 +315,13 @@ void fliplock_password_edit_on_enter(void* context) {
     furi_string_free(passwordItemLabel);
 }
 
+/**
+ * @brief Process a scene-manager event and report whether the event was consumed.
+ *
+ * @param context Shared application or callback context used to access FlipLock state and services.
+ * @param event Scene or input event delivered for processing.
+ * @return True when the operation succeeds or event is consumed; false otherwise.
+ */
 bool fliplock_password_edit_on_event(
     void* context,
     SceneManagerEvent event) {
@@ -344,6 +388,12 @@ bool fliplock_password_edit_on_event(
     return consumed;
 }
 
+/**
+ * @brief Clean up and reset resources owned by this scene.
+ *
+ * @param context Shared application or callback context used to access FlipLock state and services.
+ * @return None.
+ */
 void fliplock_password_edit_on_exit(void* context) {
     App* app = context;
 

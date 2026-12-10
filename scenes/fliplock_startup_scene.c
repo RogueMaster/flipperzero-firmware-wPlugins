@@ -2,6 +2,14 @@
 
 #define FLIPLOCK_STARTUP_DEBUG_FLAG "Startup"
 
+/**
+ * @brief Handle the callback result and update scene state or emit a scene event.
+ *
+ * @param result User-selected dialog or GUI result.
+ * @param type Input or GUI event type accompanying the callback.
+ * @param context Shared application or callback context used to access FlipLock state and services.
+ * @return None.
+ */
 void fliplock_startup_button_callback(
     GuiButtonType result,
     InputType type,
@@ -14,6 +22,12 @@ void fliplock_startup_button_callback(
     }
 }
 
+/**
+ * @brief Initialize and display this scene and its scene-specific UI state.
+ *
+ * @param context Shared application or callback context used to access FlipLock state and services.
+ * @return None.
+ */
 void fliplock_startup_on_enter(void* context) {
     App* app = context;
 
@@ -58,6 +72,13 @@ void fliplock_startup_on_enter(void* context) {
         app->view_dispatcher, FlipLockModules_Widget);
 }
 
+/**
+ * @brief Process a scene-manager event and report whether the event was consumed.
+ *
+ * @param context Shared application or callback context used to access FlipLock state and services.
+ * @param event Scene or input event delivered for processing.
+ * @return True when the operation succeeds or event is consumed; false otherwise.
+ */
 bool fliplock_startup_on_event(void* context, SceneManagerEvent event) {
     App* app = context;
     bool consumed = false;
@@ -78,6 +99,12 @@ bool fliplock_startup_on_event(void* context, SceneManagerEvent event) {
     return consumed;
 }
 
+/**
+ * @brief Clean up and reset resources owned by this scene.
+ *
+ * @param context Shared application or callback context used to access FlipLock state and services.
+ * @return None.
+ */
 void fliplock_startup_on_exit(void* context) {
     App* app = context;
     widget_reset(app->widget);
