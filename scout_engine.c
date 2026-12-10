@@ -1,6 +1,7 @@
 #include "scout_engine.h"
 
 #include <furi.h>
+#include <furi_hal_info.h>
 #include <furi_hal_nfc.h>
 #include <nfc/nfc_device.h>
 #include <nfc/nfc_listener.h>
@@ -18,6 +19,10 @@
 #define SCOUT_HEAP_BLOCK_MIN (12U * 1024U)
 
 #define SCOUT_NAME_PREFIX "Mifare "
+
+// The first API with NfcTraceEventTypeRxUnanswered (Unleashed PR #1277)
+#define SCOUT_API_UNANSWERED_MAJOR (88U)
+#define SCOUT_API_UNANSWERED_MINOR (33U)
 
 struct ScoutEngine {
     Nfc* nfc;
@@ -42,8 +47,11 @@ static void scout_engine_trace_callback(const NfcTraceEvent* event, void* contex
     case NfcTraceEventTypeActivated:
         frame.type = ScoutFrameTypeActivated;
         break;
+    case NfcTraceEventTypeRxUnanswered:
+        frame.type = ScoutFrameTypeRxUnanswered;
+        break;
     default:
-        return; // e.g. RxUnanswered: the rules read only frames the emulated tag took
+        return; // a type newer than this app
     }
 
     if(event->frame) {
@@ -186,6 +194,16 @@ size_t scout_engine_drain(ScoutEngine* engine, ScoutRules* rules, uint32_t* new_
 const ScoutDump* scout_engine_get_dump(const ScoutEngine* engine) {
     furi_check(engine);
     return &engine->dump;
+}
+
+bool scout_engine_sees_unanswered(void) {
+    // The loader checks only the API major, so this app also runs on older 88.x firmware,
+    // where unanswered frames never come
+    uint16_t major = 0;
+    uint16_t minor = 0;
+    furi_hal_info_get_api_version(&major, &minor);
+    return major == SCOUT_API_UNANSWERED_MAJOR ? minor >= SCOUT_API_UNANSWERED_MINOR :
+                                                 major > SCOUT_API_UNANSWERED_MAJOR;
 }
 
 bool scout_dump_version_ok(const ScoutDump* dump) {

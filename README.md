@@ -8,21 +8,27 @@ them.
 
 | Scanning a reader | What it checks |
 |:---:|:---:|
-| ![Scan screen: the reader is talking, both checks seen](screenshots/scan.png) | ![Results: version check x20, OTP write test x20, no other commands](screenshots/results.png) |
+| ![Scan screen: the reader is talking, all three checks seen](screenshots/scan.png) | ![Results: Gen1 backdoor, version check and OTP write test x31 each in 124 polls](screenshots/results.png) |
 | **Tags that pass (Right)** | **One check in detail (OK)** |
-| ![Tags: UL-5 is the only tag that passes both checks](screenshots/tags.png) | ![Version check: what this reader did and whether the dump passes](screenshots/version_check.png) |
+| ![Tags: UL-5 is the only tag that passes all three checks](screenshots/tags.png) | ![Version check: what this reader did and whether the dump passes](screenshots/version_check.png) |
 
 ## What it detects
 
 | Filter | What the reader does | Fails it |
 |---|---|---|
+| **Gen1 backdoor** | After a `HALT` sends `40` in 7 bits, the wake-up of the Gen1 backdoor, and waits for an answer. A genuine tag never answers | UL-0116 and UL-0416, the first blanks, written through the backdoor |
 | **Version check** | Asks for the tag's version (`GET_VERSION`, `60`) and compares the vendor byte of the answer with the first UID byte. Vizit RF 3.1 keys are `34` (Micron) in both | A stock UL21, which answers `04` (NXP) |
 | **OTP write test** | Writes `00 00 00 00` to page 3 (OTP) and reads it back. A real EV1 refuses the write; if the page changed, the reader writes the old value back and rejects the tag | ULtra, whose OTP page is rewritable |
 
 Anything else the reader sends the emulated tag outside the usual read, password and version flow
 is listed under **Other commands**, which is where a filter this app does not know yet would show
-up. Results shows that row even at 0, so "nothing else" is visible rather than assumed. When it is
-not 0, the Tags footer ends in `+ ?`: the list covers only the filters the app knows.
+up. Results lists that row even at 0 (the last row, scroll down), so "nothing else" is visible
+rather than assumed. When it is
+not 0, the Tags footer ends in `+?`: the list covers only the filters the app knows.
+
+The Gen1 probe goes to a halted tag, which the emulation does not answer, so only firmware that
+traces unanswered frames (API 88.33) shows it. On older firmware the app still runs: Gen1 shows
+`?` instead of `no`, and the other filters work as before.
 
 ## Which tag
 
@@ -30,9 +36,12 @@ The **Tags** page lists every tag that passes the filters the reader ran, the pl
 
 | Tag | Passes |
 |---|---|
-| UL21 (China) | no filters |
-| ULtra (RU) | version check |
-| UL-5 | version check and OTP write test |
+| UL21 (China) | Gen1 backdoor |
+| ULtra (RU) | Gen1 backdoor and version check |
+| UL-5 | all three |
+
+None of them answers the Gen1 backdoor: each later filter was added against blanks that already
+got past it.
 
 ## How to use
 
@@ -80,7 +89,7 @@ the free heap before it starts emulating and refuses with a message rather than 
 ## Requirements
 
 Unleashed firmware with API 88.32 or newer: the NFC trace callback the app relies on arrived
-there.
+there. The Gen1 backdoor check needs API 88.33, the first to trace frames sent to a halted tag.
 
 ## Building
 

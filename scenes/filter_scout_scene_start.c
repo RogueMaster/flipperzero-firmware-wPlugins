@@ -50,7 +50,10 @@ static bool filter_scout_scene_start_pick_and_start(FilterScoutApp* app) {
         return false;
     }
 
-    scout_rules_reset(&app->rules, scout_dump_version_ok(scout_engine_get_dump(app->engine)));
+    scout_rules_reset(
+        &app->rules,
+        scout_dump_version_ok(scout_engine_get_dump(app->engine)),
+        scout_engine_sees_unanswered());
     return true;
 }
 

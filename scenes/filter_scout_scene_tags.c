@@ -25,7 +25,8 @@ static bool filter_scout_scene_tags_blocker(const ScoutRules* rules, char* text,
     return false;
 }
 
-// "Checks: VER + OTP", and "+ ?" when the reader also sent commands the app does not know
+// "Checks: VER+OTP", and "+?" when the reader also sent commands the app does not know. No
+// spaces: with them, all three and "?" need ~124 of 128 px and overflow the footer buffer
 static void filter_scout_scene_tags_footer(
     const ScoutRules* rules,
     uint32_t found,
@@ -35,12 +36,12 @@ static void filter_scout_scene_tags_footer(
     bool first = true;
     for(size_t i = 0; i < ScoutFilterCount; i++) {
         if(!(found & SCOUT_FILTER_BIT(i))) continue;
-        if(!first) strlcat(footer, " + ", size);
+        if(!first) strlcat(footer, "+", size);
         strlcat(footer, scout_kb_filters[i].chip, size);
         first = false;
     }
     if(scout_rules_others(rules)) {
-        strlcat(footer, first ? "?" : " + ?", size);
+        strlcat(footer, first ? "?" : "+?", size);
     } else if(first) {
         strlcat(footer, "none", size);
     }

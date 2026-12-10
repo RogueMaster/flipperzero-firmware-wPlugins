@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1
+
+- Detect the Vizit Gen1 backdoor check: `40` in 7 bits sent to the halted tag. It needs firmware with API 88.33, which traces the frames a halted tag leaves unanswered; on older firmware Gen1 shows `?` instead of `no`, and the other checks work as before
+- Read unanswered frames with the same rules: a version or OTP probe sent after the emulation went idle still counts. An unanswered `HALT` never counts a poll as finished: the tag had left already, maybe on a bad frame. `REQA` and `WUPA` to the sleeping tag are plain polling and are not listed
+- Scan screen: three chips (Gen1, VER, OTP), filled once seen; the counts are on Results
+- Tags footer without spaces (`Checks: Gen1+VER+OTP+?`), so all three checks and the `?` fit
+
 ## 1.0
 
 - Initial release: emulate a key from a `.nfc` dump with the firmware's own emulation and show which anti-clone filters the reader runs on it, live while the Flipper sits on the reader

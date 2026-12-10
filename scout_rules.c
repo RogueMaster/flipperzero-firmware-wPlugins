@@ -8,6 +8,11 @@
 #define SCOUT_CMD_COMP_WRITE  (0xA0)
 #define SCOUT_CMD_WRITE       (0xA2)
 
+// 7-bit frames
+#define SCOUT_CMD_REQA (0x26)
+#define SCOUT_CMD_GEN1 (0x40) // the Gen1 backdoor wake-up
+#define SCOUT_CMD_WUPA (0x52)
+
 #define SCOUT_OTP_PAGE (3U)
 
 // Tag replies to PWD_AUTH: PACK + CRC, or a 4-bit NAK
@@ -81,18 +86,27 @@ static uint32_t scout_rules_hit(ScoutRules* rules, ScoutFilter filter) {
     return first ? SCOUT_FILTER_BIT(filter) : 0;
 }
 
-static uint32_t scout_rules_rx(ScoutRules* rules, const ScoutFrame* frame) {
+static uint32_t scout_rules_short(ScoutRules* rules, uint8_t cmd, bool unanswered) {
+    if(cmd == SCOUT_CMD_GEN1) return scout_rules_hit(rules, ScoutFilterGen1);
+    // REQA or WUPA to a sleeping tag is the reader polling, not probing
+    if(unanswered && (cmd == SCOUT_CMD_REQA || cmd == SCOUT_CMD_WUPA)) return 0;
+    scout_other_add(rules, cmd, true);
+    return 0;
+}
+
+// unanswered: sent while the tag was halted or idle, so no reply follows
+static uint32_t scout_rules_rx(ScoutRules* rules, const ScoutFrame* frame, bool unanswered) {
     const uint8_t prev = rules->last_cmd;
     rules->last_cmd = 0;
 
+    // 7 bits on air. The chip may hand an unanswered one over as 8 bits with bit 8 clear
+    const bool short_frame = frame->bits < 8U || (unanswered && frame->bits == 8U && frame->len &&
+                                                  !(frame->data[0] & 0x80U));
+    // Never a COMP_WRITE's data half: a NAKed part 1 leaves prev set, and 40(7) may follow it
+    if(short_frame) return frame->len ? scout_rules_short(rules, frame->data[0], unanswered) : 0;
+
     // The data half of a COMP_WRITE, not a command
     if(prev == SCOUT_CMD_COMP_WRITE) return 0;
-
-    // A short frame while the card is selected (normal emulation ignores it)
-    if(frame->bits < 8U) {
-        if(frame->len) scout_other_add(rules, frame->data[0], true);
-        return 0;
-    }
 
     // Longer than kept, so its CRC can't be checked: still a command the reader sent
     if(frame->bits % 8U == 0 && frame->bits > SCOUT_FRAME_DATA_MAX * 8U) {
@@ -111,7 +125,9 @@ static uint32_t scout_rules_rx(ScoutRules* rules, const ScoutFrame* frame) {
     uint32_t found = 0;
     switch(cmd[0]) {
     case SCOUT_CMD_HALT:
-        scout_rules_poll_end(rules);
+        // Unanswered, the tag had left already: a NAK ended the poll, or the emulation dropped
+        // out on a bad frame, which is no finished check
+        if(!unanswered) scout_rules_poll_end(rules);
         break;
     case SCOUT_CMD_GET_VERSION:
         found = scout_rules_hit(rules, ScoutFilterVersion);
@@ -139,9 +155,9 @@ static uint32_t scout_rules_rx(ScoutRules* rules, const ScoutFrame* frame) {
 
 static void scout_rules_tx(ScoutRules* rules, const ScoutFrame* frame) {
     if(rules->last_cmd != SCOUT_CMD_PWD_AUTH) {
-        // A NAK sends the emulated tag to IDLE, where the rest of the poll (the HALT after the
-        // OTP write, say) never reaches the trace. Other replies leave last_cmd alone: a
-        // COMP_WRITE's ACK comes before its data half
+        // A NAK sends the emulated tag to IDLE, so the poll's HALT shows only on firmware that
+        // traces unanswered frames. Other replies leave last_cmd alone: a COMP_WRITE's ACK
+        // comes before its data half
         if(scout_is_nak(frame)) scout_rules_poll_end(rules);
         return;
     }
@@ -154,9 +170,10 @@ static void scout_rules_tx(ScoutRules* rules, const ScoutFrame* frame) {
     }
 }
 
-void scout_rules_reset(ScoutRules* rules, bool version_ok) {
+void scout_rules_reset(ScoutRules* rules, bool version_ok, bool sees_unanswered) {
     memset(rules, 0, sizeof(*rules));
     rules->version_ok = version_ok;
+    rules->sees_unanswered = sees_unanswered;
 }
 
 uint32_t scout_rules_feed(ScoutRules* rules, const ScoutFrame* frame) {
@@ -165,7 +182,10 @@ uint32_t scout_rules_feed(ScoutRules* rules, const ScoutFrame* frame) {
     uint32_t found = 0;
     switch(frame->type) {
     case ScoutFrameTypeRx:
-        found = scout_rules_rx(rules, frame);
+        found = scout_rules_rx(rules, frame, false);
+        break;
+    case ScoutFrameTypeRxUnanswered:
+        found = scout_rules_rx(rules, frame, true);
         break;
     case ScoutFrameTypeTx:
         scout_rules_tx(rules, frame);
@@ -189,6 +209,13 @@ uint32_t scout_rules_found(const ScoutRules* rules) {
     return found;
 }
 
+uint32_t scout_rules_watched(const ScoutRules* rules) {
+    // Gen1's probe comes after a HALT: without unanswered frames it shows only if sent to an
+    // active tag, so not seeing it proves nothing
+    if(rules->sees_unanswered) return SCOUT_FILTERS_ALL;
+    return SCOUT_FILTERS_ALL & ~SCOUT_FILTER_BIT(ScoutFilterGen1);
+}
+
 uint32_t scout_rules_others(const ScoutRules* rules) {
     return (uint32_t)rules->other_count + rules->other_dropped;
 }
@@ -201,7 +228,7 @@ ScoutVerdict scout_rules_verdict(const ScoutRules* rules) {
     // A tag taken away mid-poll leaves later filters unseen, which must not read as "none"
     if(!rules->checks) return ScoutVerdictIncomplete;
     // A lost frame may have been the probe of a filter not seen
-    if(rules->dropped && scout_rules_found(rules) != SCOUT_FILTERS_ALL) {
+    if(rules->dropped && (scout_rules_watched(rules) & ~scout_rules_found(rules))) {
         return ScoutVerdictMissedFrames;
     }
     return ScoutVerdictOk;

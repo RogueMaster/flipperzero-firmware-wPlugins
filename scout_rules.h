@@ -17,6 +17,7 @@ typedef enum {
     ScoutFrameTypeRx, /**< Reader to Flipper. */
     ScoutFrameTypeTx, /**< Flipper to reader. */
     ScoutFrameTypeActivated, /**< The chip answered anticollision: the reader polled again. */
+    ScoutFrameTypeRxUnanswered, /**< Reader to Flipper while the tag was halted or idle. */
 } ScoutFrameType;
 
 /** One frame as the NFC thread hands it over: fixed size, no pointers. */
@@ -31,6 +32,7 @@ typedef struct {
 _Static_assert(sizeof(ScoutFrame) == 16, "ScoutFrame is a 16-byte queue item");
 
 typedef enum {
+    ScoutFilterGen1, /**< Sends 40(7), the Gen1 backdoor wake-up: any answer means a clone. */
     ScoutFilterVersion, /**< GET_VERSION vendor byte must match UID[0]. */
     ScoutFilterOtp, /**< Writes the OTP page and reads it back. */
     ScoutFilterCount,
@@ -46,7 +48,7 @@ _Static_assert(ScoutFilterCount < 32, "filters are bits of a uint32_t");
 
 typedef struct {
     uint8_t cmd;
-    bool short_frame; /**< Under 8 bits on air, e.g. 40(7). */
+    bool short_frame; /**< Under 8 bits on air, e.g. 50(7). */
     uint16_t count;
 } ScoutOther;
 
@@ -55,12 +57,13 @@ typedef enum {
     ScoutVerdictAuthFailed, /**< PWD_AUTH got a NAK, never a PACK. */
     ScoutVerdictDumpFailsVersion, /**< The reader checks the version and the dump fails it. */
     ScoutVerdictIncomplete, /**< No poll went from PACK to its end: the reader may not have finished. */
-    ScoutVerdictMissedFrames, /**< Frames were lost while a filter was unseen: it may hide there. */
-    ScoutVerdictOk, /**< The reader finished and nothing was lost: a filter not seen was not run. */
+    ScoutVerdictMissedFrames, /**< Frames were lost while a watched filter was unseen. */
+    ScoutVerdictOk, /**< The reader finished, nothing was lost: a watched filter not seen was not run. */
 } ScoutVerdict;
 
 typedef struct {
     bool version_ok; /**< The dump's GET_VERSION vendor byte equals its UID[0]. */
+    bool sees_unanswered; /**< The firmware traces frames sent to a halted tag, like Gen1's. */
 
     uint16_t hits[ScoutFilterCount];
     uint16_t polls;
@@ -80,13 +83,16 @@ typedef struct {
     bool poll_authed; /**< This poll got a PACK. */
 } ScoutRules;
 
-void scout_rules_reset(ScoutRules* rules, bool version_ok);
+void scout_rules_reset(ScoutRules* rules, bool version_ok, bool sees_unanswered);
 
 /** Feed one frame, in the order they happened. @return filters seen for the first time. */
 uint32_t scout_rules_feed(ScoutRules* rules, const ScoutFrame* frame);
 
 /** @return every filter seen so far, as SCOUT_FILTER_BIT flags. */
 uint32_t scout_rules_found(const ScoutRules* rules);
+
+/** @return the filters this firmware can see, so "not seen" can mean "not run". */
+uint32_t scout_rules_watched(const ScoutRules* rules);
 
 /** @return distinct commands outside the known flow, kept or not. */
 uint32_t scout_rules_others(const ScoutRules* rules);

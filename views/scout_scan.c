@@ -5,13 +5,14 @@
 #include <furi.h>
 
 #define SCOUT_CHIP_TOP    (52)
-#define SCOUT_CHIP_WIDTH  (62)
+#define SCOUT_CHIP_WIDTH  (42)
+#define SCOUT_CHIP_STEP   (SCOUT_CHIP_WIDTH + 1)
 #define SCOUT_CHIP_HEIGHT (12)
 #define SCOUT_DIVIDER_X   (58)
 #define SCOUT_TEXT_X      (63)
 
-// Two 62 px chips and a 4 px gap fill the 128 px row exactly
-_Static_assert(ScoutFilterCount == 2, "the scan screen has room for two filter chips");
+#define SCOUT_CHIPS_WIDTH (SCOUT_CHIP_STEP * ScoutFilterCount - 1)
+_Static_assert(SCOUT_CHIPS_WIDTH <= 128, "the filter chips fit the 128 px row");
 
 struct ScoutScan {
     View* view;
@@ -65,20 +66,24 @@ static void scout_scan_draw_reader(Canvas* canvas, uint8_t waves) {
     }
 }
 
-static void
-    scout_scan_draw_chip(Canvas* canvas, int32_t x, const ScoutFilterInfo* info, uint16_t hits) {
-    char count[8] = "";
-    if(hits) {
+// Filled once the reader ran the filter, "?" while the firmware can't see it. No count: three
+// chips leave no room for one, and Results has it
+static void scout_scan_draw_chip(
+    Canvas* canvas,
+    int32_t x,
+    const ScoutFilterInfo* info,
+    bool hit,
+    bool watched) {
+    char label[8];
+    snprintf(label, sizeof(label), "%s%s", info->chip, hit || watched ? "" : "?");
+    if(hit) {
         canvas_draw_rbox(canvas, x, SCOUT_CHIP_TOP, SCOUT_CHIP_WIDTH, SCOUT_CHIP_HEIGHT, 3);
         canvas_set_color(canvas, ColorWhite);
-        snprintf(count, sizeof(count), "x%u", hits);
     } else {
         canvas_draw_rframe(canvas, x, SCOUT_CHIP_TOP, SCOUT_CHIP_WIDTH, SCOUT_CHIP_HEIGHT, 3);
     }
-    scout_draw_glyph(canvas, hits ? ScoutGlyphCheck : ScoutGlyphDash, x + 3, SCOUT_CHIP_TOP + 1);
-    canvas_draw_str(canvas, x + 15, SCOUT_CHIP_TOP + 9, info->chip);
     canvas_draw_str_aligned(
-        canvas, x + SCOUT_CHIP_WIDTH - 4, SCOUT_CHIP_TOP + 9, AlignRight, AlignBottom, count);
+        canvas, x + SCOUT_CHIP_WIDTH / 2, SCOUT_CHIP_TOP + 9, AlignCenter, AlignBottom, label);
     canvas_set_color(canvas, ColorBlack);
 }
 
@@ -120,7 +125,11 @@ static void scout_scan_draw(Canvas* canvas, void* data) {
 
     for(size_t i = 0; i < ScoutFilterCount; i++) {
         scout_scan_draw_chip(
-            canvas, (int32_t)i * (SCOUT_CHIP_WIDTH + 4), &scout_kb_filters[i], status->hits[i]);
+            canvas,
+            (int32_t)i * SCOUT_CHIP_STEP,
+            &scout_kb_filters[i],
+            status->hits[i],
+            status->watched & SCOUT_FILTER_BIT(i));
     }
 }
 
@@ -178,7 +187,8 @@ void scout_scan_set_dump(ScoutScan* scan, const ScoutDump* dump) {
 // Field by field: memcmp would also compare padding
 static bool scout_scan_status_equal(const ScoutScanStatus* a, const ScoutScanStatus* b) {
     return a->state == b->state && a->polls == b->polls && a->frames == b->frames &&
-           a->dropped == b->dropped && memcmp(a->hits, b->hits, sizeof(a->hits)) == 0;
+           a->dropped == b->dropped && a->watched == b->watched &&
+           memcmp(a->hits, b->hits, sizeof(a->hits)) == 0;
 }
 
 void scout_scan_update(ScoutScan* scan, const ScoutScanStatus* status, uint8_t phase) {

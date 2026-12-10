@@ -12,6 +12,7 @@ static void filter_scout_scene_scan_refresh(FilterScoutApp* app) {
         .polls = rules->polls,
         .frames = rules->frames,
         .dropped = rules->dropped,
+        .watched = scout_rules_watched(rules),
     };
     if(!rules->frames) {
         status.state = ScoutScanStateWaiting;

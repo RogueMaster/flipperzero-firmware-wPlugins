@@ -22,6 +22,7 @@ typedef struct {
     uint16_t polls;
     uint32_t frames;
     uint32_t dropped;
+    uint32_t watched; /**< Filters the firmware can see: the others get a "?". */
     uint16_t hits[ScoutFilterCount];
 } ScoutScanStatus;
 

@@ -55,6 +55,9 @@ size_t scout_engine_drain(ScoutEngine* engine, ScoutRules* rules, uint32_t* new_
 /** The dump of the last successful start. */
 const ScoutDump* scout_engine_get_dump(const ScoutEngine* engine);
 
+/** @return whether the firmware traces frames sent to a halted tag (API 88.33 and later). */
+bool scout_engine_sees_unanswered(void);
+
 /** @return whether the dump answers GET_VERSION with the vendor byte its UID starts with. */
 bool scout_dump_version_ok(const ScoutDump* dump);
 

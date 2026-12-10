@@ -43,6 +43,7 @@ void filter_scout_scene_results_on_enter(void* context) {
     const ScoutVerdict verdict = scout_rules_verdict(rules);
     // Only a conclusive scan says "no"; otherwise a command not seen may just not have come yet
     const bool conclusive = verdict == ScoutVerdictOk;
+    const uint32_t watched = scout_rules_watched(rules);
 
     scout_menu_reset(app->menu, "Reader filters", "Tags");
     char value[SCOUT_MENU_VALUE_MAX];
@@ -50,7 +51,8 @@ void filter_scout_scene_results_on_enter(void* context) {
         if(rules->hits[i]) {
             snprintf(value, sizeof(value), "x%u", rules->hits[i]);
         } else {
-            strlcpy(value, conclusive ? "no" : "?", sizeof(value));
+            const bool no = conclusive && (watched & SCOUT_FILTER_BIT(i));
+            strlcpy(value, no ? "no" : "?", sizeof(value));
         }
         scout_menu_add(
             app->menu,

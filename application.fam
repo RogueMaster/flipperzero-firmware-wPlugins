@@ -11,6 +11,6 @@ App(
     fap_icon_assets="images",
     fap_category="NFC",
     fap_author="mishamyte",
-    fap_version="1.0",
+    fap_version="1.1",
     fap_description="Emulates a key from a .nfc dump and shows which anti-clone filters the reader runs, then the tags that pass them. Vizit RF 3.1 (Ultralight EV1) readers for now.",
 )

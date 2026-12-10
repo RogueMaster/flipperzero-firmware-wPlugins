@@ -76,6 +76,16 @@ static uint32_t feed(ScoutRules* rules, ScoutFrame f) {
 #define HALT        RX(0x50, 0x00, 0x57, 0xCD)
 #define NAK         frame(ScoutFrameTypeTx, 4, (uint8_t[]){0x00}, 1)
 
+// Sent while the tag is halted: firmware with API 88.33 traces these
+static ScoutFrame unanswered(ScoutFrame f) {
+    f.type = ScoutFrameTypeRxUnanswered;
+    return f;
+}
+
+#define GEN1 frame(ScoutFrameTypeRxUnanswered, 7, (uint8_t[]){0x40}, 1)
+
+#define RX_SHORT(cmd) frame(ScoutFrameTypeRx, 7, (uint8_t[]){cmd}, 1)
+
 static size_t fitting(uint32_t found, const char** names) {
     size_t count = 0;
     for(size_t i = 0; i < scout_kb_blanks_count; i++) {
@@ -96,7 +106,12 @@ static void finished_poll(ScoutRules* rules) {
 
 static void test_genuine_flow(void) {
     ScoutRules rules;
-    scout_rules_reset(&rules, true);
+    scout_rules_reset(&rules, true, true);
+    // Gen1: HALT, then 40(7) and HALT to the halted tag, then WUPA
+    feed(&rules, activated);
+    feed(&rules, HALT);
+    CHECK(feed(&rules, GEN1) == SCOUT_FILTER_BIT(ScoutFilterGen1));
+    feed(&rules, unanswered(HALT));
     feed(&rules, activated);
     feed(&rules, READ_P3);
     feed(&rules, PWD_AUTH);
@@ -105,9 +120,9 @@ static void test_genuine_flow(void) {
     feed(&rules, VERSION);
     CHECK(feed(&rules, OTP_ZERO) == SCOUT_FILTER_BIT(ScoutFilterOtp));
     feed(&rules, NAK);
-    feed(&rules, HALT);
+    feed(&rules, unanswered(HALT));
 
-    CHECK(rules.polls == 1);
+    CHECK(rules.polls == 2);
     CHECK(rules.checks == 1);
     CHECK(rules.auth_ok == 1);
     CHECK(rules.auth_failed == 0);
@@ -123,7 +138,7 @@ static void test_genuine_flow(void) {
 
 static void test_second_hit_is_not_new(void) {
     ScoutRules rules;
-    scout_rules_reset(&rules, true);
+    scout_rules_reset(&rules, true, true);
     feed(&rules, activated);
     CHECK(feed(&rules, GET_VERSION) != 0);
     feed(&rules, activated);
@@ -133,7 +148,7 @@ static void test_second_hit_is_not_new(void) {
 
 static void test_no_filters(void) {
     ScoutRules rules;
-    scout_rules_reset(&rules, true);
+    scout_rules_reset(&rules, true, true);
     finished_poll(&rules);
     CHECK(scout_rules_found(&rules) == 0);
     CHECK(scout_rules_verdict(&rules) == ScoutVerdictOk);
@@ -152,12 +167,89 @@ static void test_version_only(void) {
     CHECK(strcmp(names[1], "UL-5") == 0);
     CHECK(fitting(SCOUT_FILTER_BIT(ScoutFilterOtp), names) == 1);
     CHECK(strcmp(names[0], "UL-5") == 0);
+    // No blank the app knows answers the Gen1 backdoor
+    CHECK(fitting(SCOUT_FILTER_BIT(ScoutFilterGen1), names) == 3);
+}
+
+// Unanswered frames go through the same rules: the tag was halted, the reader still probed
+static void test_unanswered_frames(void) {
+    ScoutRules rules;
+    scout_rules_reset(&rules, true, true);
+    feed(&rules, activated);
+    feed(&rules, HALT);
+    // Untimed 7-bit frames may come as 8 bits with bit 8 clear
+    CHECK(feed(&rules, frame(ScoutFrameTypeRxUnanswered, 8, (uint8_t[]){0x40}, 1)) != 0);
+    CHECK(rules.hits[ScoutFilterGen1] == 1);
+    // A reader polling a halted tag is not a probe
+    feed(&rules, frame(ScoutFrameTypeRxUnanswered, 7, (uint8_t[]){0x26}, 1));
+    CHECK(scout_rules_others(&rules) == 0);
+    // An unknown one is
+    feed(&rules, frame(ScoutFrameTypeRxUnanswered, 8, (uint8_t[]){0x20}, 1));
+    CHECK(rules.other_count == 1);
+    CHECK(rules.other[0].cmd == 0x20 && rules.other[0].short_frame);
+    // 8 bits with bit 8 set is no 7-bit frame, and has no CRC
+    feed(&rules, frame(ScoutFrameTypeRxUnanswered, 8, (uint8_t[]){0xC0}, 1));
+    CHECK(rules.garbled == 1);
+    // A filter command the emulation missed after going idle still counts
+    CHECK(feed(&rules, unanswered(GET_VERSION)) == SCOUT_FILTER_BIT(ScoutFilterVersion));
+}
+
+// An unanswered HALT comes after the tag left: it never finishes a poll by itself
+static void test_unanswered_halt_does_not_end_poll(void) {
+    ScoutRules rules;
+    scout_rules_reset(&rules, true, true);
+    // The emulation dropped out after the PACK (a bad frame sends it to sleep without a NAK)
+    feed(&rules, activated);
+    feed(&rules, PWD_AUTH);
+    feed(&rules, PACK);
+    feed(&rules, RX(0x60, 0xF8, 0x33));
+    feed(&rules, unanswered(HALT));
+    CHECK(rules.checks == 0);
+    CHECK(scout_rules_verdict(&rules) == ScoutVerdictIncomplete);
+
+    // After the OTP NAK the poll is already over: the HALT adds nothing
+    feed(&rules, activated);
+    feed(&rules, PWD_AUTH);
+    feed(&rules, PACK);
+    feed(&rules, OTP_ZERO);
+    feed(&rules, NAK);
+    feed(&rules, unanswered(HALT));
+    CHECK(rules.checks == 1);
+}
+
+// The emulation NAKs a COMP_WRITE to a locked page 3: no data half follows, the next frame counts
+static void test_gen1_after_naked_comp_write(void) {
+    ScoutRules rules;
+    scout_rules_reset(&rules, true, true);
+    feed(&rules, activated);
+    feed(&rules, PWD_AUTH);
+    feed(&rules, PACK);
+    CHECK(feed(&rules, RX_CRC(0xA0, 0x03)) == SCOUT_FILTER_BIT(ScoutFilterOtp));
+    feed(&rules, NAK);
+    CHECK(feed(&rules, GEN1) == SCOUT_FILTER_BIT(ScoutFilterGen1));
+}
+
+// On firmware before API 88.33 the probe after HALT never shows: Gen1 unseen proves nothing
+static void test_gen1_unwatched_on_old_firmware(void) {
+    ScoutRules rules;
+    scout_rules_reset(&rules, true, false);
+    CHECK(scout_rules_watched(&rules) == (SCOUT_FILTERS_ALL & ~SCOUT_FILTER_BIT(ScoutFilterGen1)));
+    finished_poll(&rules);
+    feed(&rules, GET_VERSION);
+    feed(&rules, OTP_ZERO);
+    rules.dropped = 1;
+    // Every filter it can see was seen, so the loss hides nothing
+    CHECK(scout_rules_verdict(&rules) == ScoutVerdictOk);
+
+    // A 40(7) to an active tag shows on any firmware
+    CHECK(feed(&rules, RX_SHORT(0x40)) == SCOUT_FILTER_BIT(ScoutFilterGen1));
+    CHECK(scout_rules_verdict(&rules) == ScoutVerdictOk);
 }
 
 // The Flipper taken away mid-poll: the filters after it must not read as "not run"
 static void test_interrupted_poll_is_incomplete(void) {
     ScoutRules rules;
-    scout_rules_reset(&rules, true);
+    scout_rules_reset(&rules, true, true);
     feed(&rules, activated);
     feed(&rules, READ_P3);
     feed(&rules, PWD_AUTH);
@@ -175,7 +267,7 @@ static void test_interrupted_poll_is_incomplete(void) {
 // The emulated tag sleeps after a NAK, so the reader's HALT never shows: the NAK ends the poll
 static void test_nak_after_password_ends_poll(void) {
     ScoutRules rules;
-    scout_rules_reset(&rules, true);
+    scout_rules_reset(&rules, true, true);
     feed(&rules, activated);
     feed(&rules, READ_P3);
     feed(&rules, PWD_AUTH);
@@ -191,7 +283,7 @@ static void test_nak_after_password_ends_poll(void) {
 
 static void test_ack_does_not_end_poll(void) {
     ScoutRules rules;
-    scout_rules_reset(&rules, true);
+    scout_rules_reset(&rules, true, true);
     feed(&rules, activated);
     feed(&rules, PWD_AUTH);
     feed(&rules, PACK);
@@ -203,7 +295,7 @@ static void test_ack_does_not_end_poll(void) {
 
 static void test_read_and_halt_is_incomplete(void) {
     ScoutRules rules;
-    scout_rules_reset(&rules, true);
+    scout_rules_reset(&rules, true, true);
     CHECK(scout_rules_verdict(&rules) == ScoutVerdictNoReader);
     feed(&rules, activated);
     feed(&rules, READ_P3);
@@ -213,7 +305,7 @@ static void test_read_and_halt_is_incomplete(void) {
 
 static void test_wrong_password(void) {
     ScoutRules rules;
-    scout_rules_reset(&rules, true);
+    scout_rules_reset(&rules, true, true);
     feed(&rules, activated);
     feed(&rules, READ_P3);
     feed(&rules, PWD_AUTH);
@@ -229,7 +321,7 @@ static void test_wrong_password(void) {
 
 static void test_new_poll_cancels_pending_auth(void) {
     ScoutRules rules;
-    scout_rules_reset(&rules, true);
+    scout_rules_reset(&rules, true, true);
     feed(&rules, activated);
     feed(&rules, PWD_AUTH);
     feed(&rules, activated);
@@ -243,7 +335,7 @@ static void test_new_poll_cancels_pending_auth(void) {
 // The PACK was lost: the OTP NAK that follows must not count as a rejected password
 static void test_reader_frame_cancels_pending_auth(void) {
     ScoutRules rules;
-    scout_rules_reset(&rules, true);
+    scout_rules_reset(&rules, true, true);
     feed(&rules, activated);
     feed(&rules, PWD_AUTH);
     CHECK(feed(&rules, OTP_ZERO) == SCOUT_FILTER_BIT(ScoutFilterOtp));
@@ -253,7 +345,7 @@ static void test_reader_frame_cancels_pending_auth(void) {
 
 static void test_dump_fails_version(void) {
     ScoutRules rules;
-    scout_rules_reset(&rules, false);
+    scout_rules_reset(&rules, false, true);
     feed(&rules, activated);
     feed(&rules, PWD_AUTH);
     feed(&rules, PACK);
@@ -265,14 +357,14 @@ static void test_dump_fails_version(void) {
 // A dump with the wrong vendor byte is fine on a reader that never asks
 static void test_dump_fails_version_unchecked(void) {
     ScoutRules rules;
-    scout_rules_reset(&rules, false);
+    scout_rules_reset(&rules, false, true);
     finished_poll(&rules);
     CHECK(scout_rules_verdict(&rules) == ScoutVerdictOk);
 }
 
 static void test_bad_crc_is_garbled(void) {
     ScoutRules rules;
-    scout_rules_reset(&rules, true);
+    scout_rules_reset(&rules, true, true);
     feed(&rules, activated);
     CHECK(feed(&rules, RX(0x60, 0xF8, 0x33)) == 0);
     CHECK(feed(&rules, RX(0x60, 0xF9, 0x32)) == 0);
@@ -284,7 +376,7 @@ static void test_bad_crc_is_garbled(void) {
 
 static void test_any_otp_page_write_is_otp(void) {
     ScoutRules rules;
-    scout_rules_reset(&rules, true);
+    scout_rules_reset(&rules, true, true);
     feed(&rules, activated);
     CHECK(feed(&rules, OTP_RESTORE) == SCOUT_FILTER_BIT(ScoutFilterOtp));
     feed(&rules, RX_CRC(0xA0, 0x03)); // COMP_WRITE to page 3
@@ -305,7 +397,7 @@ static void test_any_otp_page_write_is_otp(void) {
 
 static void test_write_to_other_page_is_other(void) {
     ScoutRules rules;
-    scout_rules_reset(&rules, true);
+    scout_rules_reset(&rules, true, true);
     feed(&rules, activated);
     CHECK(feed(&rules, RX_CRC(0xA2, 0x04, 0x00, 0x00, 0x00, 0x00)) == 0);
     CHECK(rules.hits[ScoutFilterOtp] == 0);
@@ -316,19 +408,23 @@ static void test_write_to_other_page_is_other(void) {
 
 static void test_short_frame_is_other(void) {
     ScoutRules rules;
-    scout_rules_reset(&rules, true);
+    scout_rules_reset(&rules, true, true);
     feed(&rules, activated);
-    feed(&rules, frame(ScoutFrameTypeRx, 7, (uint8_t[]){0x40}, 1));
-    feed(&rules, frame(ScoutFrameTypeRx, 7, (uint8_t[]){0x40}, 1));
-    CHECK(rules.other_count == 1);
-    CHECK(rules.other[0].cmd == 0x40);
+    // 50(7), as IronLogic readers send to an active tag
+    feed(&rules, RX_SHORT(0x50));
+    feed(&rules, RX_SHORT(0x50));
+    // REQA to an active tag is no plain poll, so it is shown
+    feed(&rules, RX_SHORT(0x26));
+    CHECK(rules.other_count == 2);
+    CHECK(rules.other[0].cmd == 0x50);
     CHECK(rules.other[0].short_frame);
     CHECK(rules.other[0].count == 2);
+    CHECK(rules.other[1].cmd == 0x26);
 }
 
 static void test_other_overflow_counts_distinct(void) {
     ScoutRules rules;
-    scout_rules_reset(&rules, true);
+    scout_rules_reset(&rules, true, true);
     feed(&rules, activated);
     for(uint8_t cmd = 0xB0; cmd < 0xB0 + SCOUT_OTHER_MAX + 2U; cmd++) {
         feed(&rules, RX_CRC(cmd));
@@ -345,7 +441,7 @@ static void test_other_overflow_counts_distinct(void) {
 
 static void test_long_frame_is_other(void) {
     ScoutRules rules;
-    scout_rules_reset(&rules, true);
+    scout_rules_reset(&rules, true, true);
     feed(&rules, activated);
     // 18 bytes on air, 12 kept: its CRC can't be checked, but it is still a command
     uint8_t data[SCOUT_FRAME_DATA_MAX] = {0xA6};
@@ -357,7 +453,7 @@ static void test_long_frame_is_other(void) {
 
 static void test_missed_frames(void) {
     ScoutRules rules;
-    scout_rules_reset(&rules, true);
+    scout_rules_reset(&rules, true, true);
     finished_poll(&rules);
     CHECK(scout_rules_verdict(&rules) == ScoutVerdictOk);
     // A lost frame could have been an unseen filter's probe
@@ -367,13 +463,15 @@ static void test_missed_frames(void) {
     feed(&rules, activated);
     feed(&rules, GET_VERSION);
     feed(&rules, OTP_ZERO);
+    CHECK(scout_rules_verdict(&rules) == ScoutVerdictMissedFrames);
+    feed(&rules, GEN1);
     // Nothing left unseen, so the loss can't hide a filter
     CHECK(scout_rules_verdict(&rules) == ScoutVerdictOk);
 }
 
 static void test_counters_saturate(void) {
     ScoutRules rules;
-    scout_rules_reset(&rules, true);
+    scout_rules_reset(&rules, true, true);
     rules.polls = UINT16_MAX;
     rules.hits[ScoutFilterVersion] = UINT16_MAX;
     feed(&rules, activated);
@@ -404,6 +502,10 @@ int main(void) {
     test_second_hit_is_not_new();
     test_no_filters();
     test_version_only();
+    test_unanswered_frames();
+    test_unanswered_halt_does_not_end_poll();
+    test_gen1_after_naked_comp_write();
+    test_gen1_unwatched_on_old_firmware();
     test_interrupted_poll_is_incomplete();
     test_nak_after_password_ends_poll();
     test_ack_does_not_end_poll();
