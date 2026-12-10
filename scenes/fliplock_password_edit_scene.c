@@ -61,6 +61,8 @@ void set_current_credential_buffers(void* context) {
         free(credentials_buff);
         furi_string_free(file_path);
         furi_string_free(file_name);
+        furi_string_free(username);
+        furi_string_free(password);
         return;
     }
 

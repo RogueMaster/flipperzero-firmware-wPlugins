@@ -21,6 +21,8 @@ void read_password_credentials_and_set_to_buffer(void* context) {
             furi_string_get_cstr(file_path));
         free(credentials_buff);
         furi_string_free(file_path);
+        furi_string_free(username);
+        furi_string_free(password);
         return;
     }
 
