@@ -1,0 +1,13 @@
+dist/*
+.vscode
+.clang-format
+.clangd
+.editorconfig
+.env
+.ufbt
+bin/
+lib/
+venv/
+dist/
+pyvenv.cfg
+temp_for_c_config/*
