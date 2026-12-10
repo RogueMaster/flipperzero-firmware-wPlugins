@@ -13,3 +13,6 @@
 [submodule "base_pack/super-sniffer-card"]
 	path = base_pack/super-sniffer-card
 	url = https://github.com/DarkFlippers/super-sniffer-card.git
+[submodule "base_pack/filter-scout"]
+	path = base_pack/filter-scout
+	url = https://github.com/DarkFlippers/filter-scout.git

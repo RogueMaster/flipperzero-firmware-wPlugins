@@ -1,4 +1,5 @@
 # NFC / MIFARE -- MIFARE-family (Classic / Plus / Ultralight C) read, edit, attack.
+filter_scout
 il_check
 mfc_editor
 mfp_reader
