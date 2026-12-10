@@ -1,18 +1,15 @@
-# For details & more options, see documentation/AppManifests.md in firmware repo
-
 App(
-    appid="fliplock",  # Must be unique
-    name="Fliplock",  # Displayed in menus
+    appid="fliplock",
+    name="Fliplock",
     apptype=FlipperAppType.EXTERNAL,
     entry_point="fliplock_app",
     stack_size=2 * 1024,
+    sources=["*.c", "!*.clang*", "!*/bin/*"],
+    fap_icon_assets="images",
+    fap_icon="fliplock.png",
     fap_category="Tools",
-    # Optional values
-    fap_version="1.1",
-    fap_icon="fliplock.png",  # 10x10 1-bit PNG
-    fap_description="A virtual password notebook for storing and injecting login credentials",
     fap_author="JuanLassoVelasco",
-    fap_weburl="https://github.com/user/fliplock",
-    fap_icon_assets="images",  # Image assets to compile for this application
-    sources=["*.c", "!*.clang*", "!*/bin/*"],  # Source files to compile for this application
+    fap_weburl="https://github.com/JuanLassoVelasco/fliplock",
+    fap_version="1.1",
+    fap_description="A virtual password notebook for storing and injecting login credentials",
 )

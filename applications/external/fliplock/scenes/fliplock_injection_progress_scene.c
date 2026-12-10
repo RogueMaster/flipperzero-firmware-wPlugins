@@ -18,11 +18,9 @@ void hid_type_string(const char* str) {
 void fliplock_injection_progress_on_enter(void* context) {
     App* app = context;
 
-    view_dispatcher_switch_to_view(
-        app->view_dispatcher, FlipLockModules_Loading);
+    view_dispatcher_switch_to_view(app->view_dispatcher, FlipLockModules_Loading);
 
-    FURI_LOG_D(
-        FLIPLOCK_INJECTION_PROGRESS_FLAG, "Entered Injection progress");
+    FURI_LOG_D(FLIPLOCK_INJECTION_PROGRESS_FLAG, "Entered Injection progress");
 
     app->usb_prev_mode = furi_hal_usb_get_config();
     furi_hal_usb_unlock();
@@ -34,8 +32,7 @@ void fliplock_injection_progress_on_enter(void* context) {
         furi_delay_ms(1000);
     }
 
-    FURI_LOG_D(
-        FLIPLOCK_INJECTION_PROGRESS_FLAG, "USB injection mode connected");
+    FURI_LOG_D(FLIPLOCK_INJECTION_PROGRESS_FLAG, "USB injection mode connected");
 
     if(app->inject_buffer_size == 2) {
         hid_type_string(app->inject_buffer[0]);
@@ -53,13 +50,10 @@ void fliplock_injection_progress_on_enter(void* context) {
     }
 
     scene_manager_handle_custom_event(
-        app->scene_manager,
-        FlipLockInjectionProgressEventInjectionComplete);
+        app->scene_manager, FlipLockInjectionProgressEventInjectionComplete);
 }
 
-bool fliplock_injection_progress_on_event(
-    void* context,
-    SceneManagerEvent event) {
+bool fliplock_injection_progress_on_event(void* context, SceneManagerEvent event) {
     App* app = context;
     bool consumed = true;
 
@@ -70,8 +64,7 @@ bool fliplock_injection_progress_on_event(
     case SceneManagerEventTypeCustom:
         switch(event.event) {
         case FlipLockInjectionProgressEventInjectionComplete:
-            scene_manager_next_scene(
-                app->scene_manager, FlipLockScene_InjectionComplete);
+            scene_manager_next_scene(app->scene_manager, FlipLockScene_InjectionComplete);
             consumed = true;
             break;
         default:

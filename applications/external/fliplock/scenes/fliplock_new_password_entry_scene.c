@@ -1,30 +1,24 @@
 #include "fliplock_new_password_entry_scene.h"
 
-void fliplock_new_password_entry_item_callback(
-    void* context,
-    uint32_t index) {
+void fliplock_new_password_entry_item_callback(void* context, uint32_t index) {
     App* app = context;
 
     switch(index) {
     case FlipLockNewPasswordEntryItemLabel:
         scene_manager_handle_custom_event(
-            app->scene_manager,
-            FlipLockNewPasswordEntryEventGoToFileNameEntry);
+            app->scene_manager, FlipLockNewPasswordEntryEventGoToFileNameEntry);
         break;
     case FlipLockNewPasswordEntryItemUsername:
         scene_manager_handle_custom_event(
-            app->scene_manager,
-            FlipLockNewPasswordEntryEventGoToUsernameEntry);
+            app->scene_manager, FlipLockNewPasswordEntryEventGoToUsernameEntry);
         break;
     case FlipLockNewPasswordEntryItemPassword:
         scene_manager_handle_custom_event(
-            app->scene_manager,
-            FlipLockNewPasswordEntryEventGoToPasswordEntry);
+            app->scene_manager, FlipLockNewPasswordEntryEventGoToPasswordEntry);
         break;
     case FlipLockNewPasswordEntryItemCreate:
         scene_manager_handle_custom_event(
-            app->scene_manager,
-            FlipLockNewPasswordEntryEventCreatePasswordFile);
+            app->scene_manager, FlipLockNewPasswordEntryEventCreatePasswordFile);
         break;
     default:
         break;
@@ -54,27 +48,19 @@ bool create_new_password_entry(void* context) {
         return false;
     }
 
-    FuriString* newFileName =
-        furi_string_alloc_set(app->current_display_path);
-    FuriString* passwordCredentials =
-        furi_string_alloc_set(app->new_password_username_buffer);
+    FuriString* newFileName = furi_string_alloc_set(app->current_display_path);
+    FuriString* passwordCredentials = furi_string_alloc_set(app->new_password_username_buffer);
     path_append(newFileName, app->new_password_label_buffer);
     furi_string_cat(newFileName, ".txt");
     furi_string_cat(passwordCredentials, "\n");
     furi_string_cat(passwordCredentials, app->new_password_buffer);
     furi_string_cat(passwordCredentials, "\n");
-    size_t credentials_size =
-        strlen(furi_string_get_cstr(passwordCredentials));
+    size_t credentials_size = strlen(furi_string_get_cstr(passwordCredentials));
 
     if(storage_file_open(
-           app->storage_file,
-           furi_string_get_cstr(newFileName),
-           FSAM_WRITE,
-           FSOM_CREATE_NEW)) {
+           app->storage_file, furi_string_get_cstr(newFileName), FSAM_WRITE, FSOM_CREATE_NEW)) {
         size_t written = storage_file_write(
-            app->storage_file,
-            furi_string_get_cstr(passwordCredentials),
-            credentials_size);
+            app->storage_file, furi_string_get_cstr(passwordCredentials), credentials_size);
 
         if(written != credentials_size) {
             success = false;
@@ -129,56 +115,43 @@ void fliplock_password_entry_on_enter(void* context) {
         2U,
         fliplock_new_password_entry_item_callback,
         app);
-    submenu_add_item(
-        app->submenu,
-        "Create",
-        3U,
-        fliplock_new_password_entry_item_callback,
-        app);
+    submenu_add_item(app->submenu, "Create", 3U, fliplock_new_password_entry_item_callback, app);
 
-    view_dispatcher_switch_to_view(
-        app->view_dispatcher, FlipLockModules_Submenu);
+    view_dispatcher_switch_to_view(app->view_dispatcher, FlipLockModules_Submenu);
 
     furi_string_free(nameItemLabel);
     furi_string_free(usernameItemLabel);
     furi_string_free(passwordItemLabel);
 }
 
-bool fliplock_password_entry_on_event(
-    void* context,
-    SceneManagerEvent event) {
+bool fliplock_password_entry_on_event(void* context, SceneManagerEvent event) {
     App* app = context;
     bool consumed = false;
 
     switch(event.type) {
     case SceneManagerEventTypeBack:
-        if(app->new_password_label_buffer ||
-           app->new_password_username_buffer || app->new_password_buffer) {
-            scene_manager_next_scene(
-                app->scene_manager, FlipLockScene_UnsavedChanges);
+        if(app->new_password_label_buffer || app->new_password_username_buffer ||
+           app->new_password_buffer) {
+            scene_manager_next_scene(app->scene_manager, FlipLockScene_UnsavedChanges);
             consumed = true;
         }
         break;
     case SceneManagerEventTypeCustom:
         switch(event.event) {
         case FlipLockNewPasswordEntryEventGoToFileNameEntry:
-            scene_manager_next_scene(
-                app->scene_manager, FlipLockScene_PasswordNameEntry);
+            scene_manager_next_scene(app->scene_manager, FlipLockScene_PasswordNameEntry);
             consumed = true;
             break;
         case FlipLockNewPasswordEntryEventGoToUsernameEntry:
-            scene_manager_next_scene(
-                app->scene_manager, FlipLockScene_UsernameGeneration);
+            scene_manager_next_scene(app->scene_manager, FlipLockScene_UsernameGeneration);
             consumed = true;
             break;
         case FlipLockNewPasswordEntryEventGoToPasswordEntry:
-            scene_manager_next_scene(
-                app->scene_manager, FlipLockScene_PasswordGeneration);
+            scene_manager_next_scene(app->scene_manager, FlipLockScene_PasswordGeneration);
             consumed = true;
             break;
         case FlipLockNewPasswordEntryEventCreatePasswordFile:
-            if(app->new_password_label_buffer &&
-               app->new_password_username_buffer &&
+            if(app->new_password_label_buffer && app->new_password_username_buffer &&
                app->new_password_buffer) {
                 if(create_new_password_entry(app)) {
                     free(app->new_password_label_buffer);

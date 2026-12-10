@@ -112,6 +112,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [TPMS Editor v4.5.5 (By teiksef)](https://github.com/teiksef/TPMS-Editor-TxF)
 - NFC: [Save emulation sessions as Proxmark3 `.trace` files, including the reader frames the card leaves unanswered (HALT or REQA to a halted card, 40(7) probes) (NFC > Debug > Emu Trace, while Debug is on) (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1277)
 - Added: [Filter Scout v1.1 (By mishamyte)](https://github.com/DarkFlippers/filter-scout)
+- Added: [FlipLock v1.1 (By JuanLassoVelasco)](https://github.com/JuanLassoVelasco/fliplock)
 
 <a name="release"></a>
 
@@ -664,6 +665,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [FlipGemini v1.0 (By jblanked)](https://github.com/jblanked/FlipGemini) - Gemini AI chat client `Req: ESP32` with [FliperHTTP Firmware](https://github.com/jblanked/FlipperHTTP) | `GPIO` |
 | [FlipIRFreq v0.2 (By jsammarco)](https://github.com/jsammarco/FlipIRFreq) | `Infrared` |
 | [FlipLibrary v1.5 (By jblanked)](https://github.com/jblanked/FlipLibrary) - Online reference and facts `Req: ESP32` with [FliperHTTP Firmware](https://github.com/jblanked/FlipperHTTP) | `GPIO/ESP32` |
+| [FlipLock v1.1 (By JuanLassoVelasco)](https://github.com/JuanLassoVelasco/fliplock) | `Tools` |
 | [FlipMap v0.2.2 (By jblanked)](https://github.com/jblanked/FlipMap) `Req: ESP32` with [FliperHTTP Firmware](https://github.com/jblanked/FlipperHTTP) | `GPIO/ESP32` |
 | [FlipNote v1.0 (By morty517)](https://github.com/morty517/flipnote) | `Tools` |
 | [FliPort v0.3 (By FliPort)](https://github.com/TheRealLuro/Flipper-zero-drop-detector.-) `Req: ICM42688P IMU` | `Tools` |

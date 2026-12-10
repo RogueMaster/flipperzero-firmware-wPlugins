@@ -9,8 +9,7 @@ void generate_password(char* buffer, size_t buffer_length) {
     if(buffer == NULL || buffer_length == 0) return;
 
     for(size_t i = 0; i < buffer_length - 1; i++) {
-        buffer[i] = fliplock_password_available_chars[fl_rand_range(
-            0, NUM_PASSWORD - 1)];
+        buffer[i] = fliplock_password_available_chars[fl_rand_range(0, NUM_PASSWORD - 1)];
     }
     buffer[buffer_length - 1] = '\0';
 }

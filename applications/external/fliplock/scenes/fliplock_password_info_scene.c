@@ -1,8 +1,6 @@
 #include "fliplock_password_info_scene.h"
 
-void fliplock_password_info_result_callback(
-    DialogExResult result,
-    void* context) {
+void fliplock_password_info_result_callback(DialogExResult result, void* context) {
     App* app = context;
 
     switch(result) {
@@ -16,25 +14,18 @@ void fliplock_password_info_result_callback(
 
 void fliplock_password_info_on_enter(void* context) {
     App* app = context;
-    FuriString* file_path =
-        furi_string_alloc_set(app->current_display_path);
+    FuriString* file_path = furi_string_alloc_set(app->current_display_path);
     FuriString* contents = furi_string_alloc_set("Username: ");
     FuriString* username = furi_string_alloc();
     FuriString* password = furi_string_alloc();
-    char* credentials_buff = malloc(
-        FLIPLOCK_USERNAME_MAX_SIZE + FLIPLOCK_PASSWORD_MAX_SIZE + 2);
+    char* credentials_buff = malloc(FLIPLOCK_USERNAME_MAX_SIZE + FLIPLOCK_PASSWORD_MAX_SIZE + 2);
 
     path_append(file_path, app->current_password_label);
 
     if(!storage_file_open(
-           app->storage_file,
-           furi_string_get_cstr(file_path),
-           FSAM_READ,
-           FSOM_OPEN_EXISTING)) {
+           app->storage_file, furi_string_get_cstr(file_path), FSAM_READ, FSOM_OPEN_EXISTING)) {
         FURI_LOG_E(
-            FLIPLOCK_PASSWORD_INFO_FLAG,
-            "Failed to open %s",
-            furi_string_get_cstr(file_path));
+            FLIPLOCK_PASSWORD_INFO_FLAG, "Failed to open %s", furi_string_get_cstr(file_path));
     }
 
     storage_file_read(
@@ -48,10 +39,7 @@ void fliplock_password_info_on_enter(void* context) {
     if(newline != FURI_STRING_FAILURE) {
         furi_string_set_n(username, credentialsFS, 0, newline);
         furi_string_set_n(
-            password,
-            credentialsFS,
-            newline + 1,
-            furi_string_size(credentialsFS) - newline - 1);
+            password, credentialsFS, newline + 1, furi_string_size(credentialsFS) - newline - 1);
     }
 
     furi_string_cat(contents, username);
@@ -60,19 +48,12 @@ void fliplock_password_info_on_enter(void* context) {
 
     dialog_ex_reset(app->dialog);
     dialog_ex_set_text(
-        app->dialog,
-        furi_string_get_cstr(contents),
-        64U,
-        30U,
-        AlignCenter,
-        AlignCenter);
+        app->dialog, furi_string_get_cstr(contents), 64U, 30U, AlignCenter, AlignCenter);
     dialog_ex_set_left_button_text(app->dialog, "Back");
-    dialog_ex_set_result_callback(
-        app->dialog, fliplock_password_info_result_callback);
+    dialog_ex_set_result_callback(app->dialog, fliplock_password_info_result_callback);
     dialog_ex_set_context(app->dialog, app);
 
-    view_dispatcher_switch_to_view(
-        app->view_dispatcher, FlipLockModules_Dialog);
+    view_dispatcher_switch_to_view(app->view_dispatcher, FlipLockModules_Dialog);
 
     storage_file_close(app->storage_file);
 
@@ -84,9 +65,7 @@ void fliplock_password_info_on_enter(void* context) {
     free(credentials_buff);
 }
 
-bool fliplock_password_info_on_event(
-    void* context,
-    SceneManagerEvent event) {
+bool fliplock_password_info_on_event(void* context, SceneManagerEvent event) {
     UNUSED(context);
     UNUSED(event);
     return false; // event not handled

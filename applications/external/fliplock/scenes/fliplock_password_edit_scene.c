@@ -35,25 +35,17 @@ void fliplock_edit_reset_all_buffers(void* context) {
 
 void set_current_credential_buffers(void* context) {
     App* app = context;
-    char* credentials_buff = malloc(
-        FLIPLOCK_USERNAME_MAX_SIZE + FLIPLOCK_PASSWORD_MAX_SIZE + 2);
-    FuriString* file_path =
-        furi_string_alloc_set(app->current_display_path);
-    FuriString* file_name =
-        furi_string_alloc_set(app->current_password_label);
+    char* credentials_buff = malloc(FLIPLOCK_USERNAME_MAX_SIZE + FLIPLOCK_PASSWORD_MAX_SIZE + 2);
+    FuriString* file_path = furi_string_alloc_set(app->current_display_path);
+    FuriString* file_name = furi_string_alloc_set(app->current_password_label);
     FuriString* username = furi_string_alloc();
     FuriString* password = furi_string_alloc();
     path_append(file_path, app->current_password_label);
-    path_extract_filename_no_ext(
-        furi_string_get_cstr(file_path), file_name);
-    app->old_password_label_buffer =
-        strdup(furi_string_get_cstr(file_name));
+    path_extract_filename_no_ext(furi_string_get_cstr(file_path), file_name);
+    app->old_password_label_buffer = strdup(furi_string_get_cstr(file_name));
 
     if(!storage_file_open(
-           app->storage_file,
-           furi_string_get_cstr(file_path),
-           FSAM_READ,
-           FSOM_OPEN_EXISTING)) {
+           app->storage_file, furi_string_get_cstr(file_path), FSAM_READ, FSOM_OPEN_EXISTING)) {
         FURI_LOG_E(
             FLIPLOCK_PASSWORD_EDIT_SCENE_FLAG,
             "Failed to open %s",
@@ -77,19 +69,13 @@ void set_current_credential_buffers(void* context) {
     if(newline != FURI_STRING_FAILURE) {
         furi_string_set_n(username, credentialsFS, 0, newline);
         furi_string_set_n(
-            password,
-            credentialsFS,
-            newline + 1,
-            furi_string_size(credentialsFS) - newline - 1);
+            password, credentialsFS, newline + 1, furi_string_size(credentialsFS) - newline - 1);
     }
 
-    app->old_password_username_buffer =
-        strdup(furi_string_get_cstr(username));
+    app->old_password_username_buffer = strdup(furi_string_get_cstr(username));
     app->old_password_buffer = strdup(furi_string_get_cstr(password));
-    app->new_password_label_buffer =
-        strdup(app->old_password_label_buffer);
-    app->new_password_username_buffer =
-        strdup(app->old_password_username_buffer);
+    app->new_password_label_buffer = strdup(app->old_password_label_buffer);
+    app->new_password_username_buffer = strdup(app->old_password_username_buffer);
     app->new_password_buffer = strdup(app->old_password_buffer);
     free(credentials_buff);
     furi_string_free(file_path);
@@ -104,24 +90,21 @@ bool credentials_have_been_changed(void* context) {
     App* app = context;
     bool changed = false;
 
-    if(app->old_password_label_buffer &&
-       strncmp(
-           app->old_password_label_buffer,
-           app->new_password_label_buffer,
-           FLIPLOCK_ENTRY_NAME_MAX_SIZE) != 0) {
+    if(app->old_password_label_buffer && strncmp(
+                                             app->old_password_label_buffer,
+                                             app->new_password_label_buffer,
+                                             FLIPLOCK_ENTRY_NAME_MAX_SIZE) != 0) {
         changed = true;
     }
-    if(app->old_password_username_buffer &&
-       strncmp(
-           app->old_password_username_buffer,
-           app->new_password_username_buffer,
-           FLIPLOCK_USERNAME_MAX_SIZE) != 0) {
+    if(app->old_password_username_buffer && strncmp(
+                                                app->old_password_username_buffer,
+                                                app->new_password_username_buffer,
+                                                FLIPLOCK_USERNAME_MAX_SIZE) != 0) {
         changed = true;
     }
-    if(app->old_password_buffer && strncmp(
-                                       app->old_password_buffer,
-                                       app->new_password_buffer,
-                                       FLIPLOCK_PASSWORD_MAX_SIZE) != 0) {
+    if(app->old_password_buffer &&
+       strncmp(app->old_password_buffer, app->new_password_buffer, FLIPLOCK_PASSWORD_MAX_SIZE) !=
+           0) {
         changed = true;
     }
 
@@ -131,12 +114,9 @@ bool credentials_have_been_changed(void* context) {
 bool change_password_entry_data(void* context) {
     App* app = context;
     bool success = false;
-    FuriString* oldFilePath =
-        furi_string_alloc_set(app->current_display_path);
-    FuriString* newFilePath =
-        furi_string_alloc_set(app->current_display_path);
-    FuriString* passwordCredentials =
-        furi_string_alloc_set(app->new_password_username_buffer);
+    FuriString* oldFilePath = furi_string_alloc_set(app->current_display_path);
+    FuriString* newFilePath = furi_string_alloc_set(app->current_display_path);
+    FuriString* passwordCredentials = furi_string_alloc_set(app->new_password_username_buffer);
     path_append(oldFilePath, app->old_password_label_buffer);
     path_append(newFilePath, app->new_password_label_buffer);
     furi_string_cat(oldFilePath, ".txt");
@@ -146,9 +126,7 @@ bool change_password_entry_data(void* context) {
     furi_string_cat(passwordCredentials, "\n");
 
     FS_Error rename_result = storage_common_rename(
-        app->storage,
-        furi_string_get_cstr(oldFilePath),
-        furi_string_get_cstr(newFilePath));
+        app->storage, furi_string_get_cstr(oldFilePath), furi_string_get_cstr(newFilePath));
 
     if(rename_result != FSE_OK) {
         FURI_LOG_E(
@@ -164,10 +142,7 @@ bool change_password_entry_data(void* context) {
     }
 
     if(storage_file_open(
-           app->storage_file,
-           furi_string_get_cstr(newFilePath),
-           FSAM_WRITE,
-           FSOM_CREATE_ALWAYS)) {
+           app->storage_file, furi_string_get_cstr(newFilePath), FSAM_WRITE, FSOM_CREATE_ALWAYS)) {
         size_t written = storage_file_write(
             app->storage_file,
             furi_string_get_cstr(passwordCredentials),
@@ -199,18 +174,15 @@ void fliplock_password_edit_item_callback(void* context, uint32_t index) {
     switch(index) {
     case FlipLockPasswordEditItemLabel:
         scene_manager_handle_custom_event(
-            app->scene_manager,
-            FlipLockPasswordEditEventGoToFileNameEntry);
+            app->scene_manager, FlipLockPasswordEditEventGoToFileNameEntry);
         break;
     case FlipLockPasswordEditItemUsername:
         scene_manager_handle_custom_event(
-            app->scene_manager,
-            FlipLockPasswordEditEventGoToUsernameEntry);
+            app->scene_manager, FlipLockPasswordEditEventGoToUsernameEntry);
         break;
     case FlipLockPasswordEditItemPassword:
         scene_manager_handle_custom_event(
-            app->scene_manager,
-            FlipLockPasswordEditEventGoToPasswordEntry);
+            app->scene_manager, FlipLockPasswordEditEventGoToPasswordEntry);
         break;
     case FlipLockPasswordEditItemSave:
         scene_manager_handle_custom_event(
@@ -270,25 +242,21 @@ void fliplock_password_edit_on_enter(void* context) {
         fliplock_password_edit_item_callback,
         app);
 
-    view_dispatcher_switch_to_view(
-        app->view_dispatcher, FlipLockModules_Submenu);
+    view_dispatcher_switch_to_view(app->view_dispatcher, FlipLockModules_Submenu);
 
     furi_string_free(nameItemLabel);
     furi_string_free(usernameItemLabel);
     furi_string_free(passwordItemLabel);
 }
 
-bool fliplock_password_edit_on_event(
-    void* context,
-    SceneManagerEvent event) {
+bool fliplock_password_edit_on_event(void* context, SceneManagerEvent event) {
     App* app = context;
     bool consumed = false;
 
     switch(event.type) {
     case SceneManagerEventTypeBack:
         if(credentials_have_been_changed(app)) {
-            scene_manager_next_scene(
-                app->scene_manager, FlipLockScene_UnsavedChanges);
+            scene_manager_next_scene(app->scene_manager, FlipLockScene_UnsavedChanges);
             consumed = true;
         } else {
             fliplock_edit_reset_all_buffers(app);
@@ -298,18 +266,15 @@ bool fliplock_password_edit_on_event(
     case SceneManagerEventTypeCustom:
         switch(event.event) {
         case FlipLockPasswordEditEventGoToFileNameEntry:
-            scene_manager_next_scene(
-                app->scene_manager, FlipLockScene_PasswordNameEntry);
+            scene_manager_next_scene(app->scene_manager, FlipLockScene_PasswordNameEntry);
             consumed = true;
             break;
         case FlipLockPasswordEditEventGoToUsernameEntry:
-            scene_manager_next_scene(
-                app->scene_manager, FlipLockScene_UsernameGeneration);
+            scene_manager_next_scene(app->scene_manager, FlipLockScene_UsernameGeneration);
             consumed = true;
             break;
         case FlipLockPasswordEditEventGoToPasswordEntry:
-            scene_manager_next_scene(
-                app->scene_manager, FlipLockScene_PasswordGeneration);
+            scene_manager_next_scene(app->scene_manager, FlipLockScene_PasswordGeneration);
             consumed = true;
             break;
         case FlipLockPasswordEditEventSaveChanges:

@@ -3,11 +3,8 @@
 void fliplock_enter_password_result_callback(void* context) {
     App* app = context;
 
-    if(!app->new_password_buffer ||
-       strlen(app->new_password_buffer) == 0) {
-        FURI_LOG_E(
-            FLIPLOCK_ENTER_PASSWORD_FLAG,
-            "Failed to populate new password buffer");
+    if(!app->new_password_buffer || strlen(app->new_password_buffer) == 0) {
+        FURI_LOG_E(FLIPLOCK_ENTER_PASSWORD_FLAG, "Failed to populate new password buffer");
         return;
     }
 
@@ -34,20 +31,16 @@ void fliplock_enter_password_on_enter(void* context) {
         FLIPLOCK_PASSWORD_MAX_SIZE,
         clear_text);
 
-    view_dispatcher_switch_to_view(
-        app->view_dispatcher, FlipLockModules_TextInputEditor);
+    view_dispatcher_switch_to_view(app->view_dispatcher, FlipLockModules_TextInputEditor);
 }
 
-bool fliplock_enter_password_on_event(
-    void* context,
-    SceneManagerEvent event) {
+bool fliplock_enter_password_on_event(void* context, SceneManagerEvent event) {
     App* app = context;
     bool consumed = false;
 
     switch(event.type) {
     case SceneManagerEventTypeBack:
-        if(app->new_password_buffer &&
-           strlen(app->new_password_buffer) == 0) {
+        if(app->new_password_buffer && strlen(app->new_password_buffer) == 0) {
             free(app->new_password_buffer);
             app->new_password_buffer = NULL;
         }

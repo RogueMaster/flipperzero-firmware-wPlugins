@@ -4,25 +4,20 @@ void fliplock_enter_username_callback(void* context) {
     App* app = context;
     furi_assert(app->current_display_path != NULL);
 
-    if(!app->new_password_username_buffer ||
-       strlen(app->new_password_username_buffer) == 0) {
-        FURI_LOG_E(
-            FLIPLOCK_ENTER_USERNAME_FLAG,
-            "Failed to populate new username buffer");
+    if(!app->new_password_username_buffer || strlen(app->new_password_username_buffer) == 0) {
+        FURI_LOG_E(FLIPLOCK_ENTER_USERNAME_FLAG, "Failed to populate new username buffer");
 
         return;
     }
 
-    scene_manager_handle_custom_event(
-        app->scene_manager, FlipLockEnterUsernameEventSubmitName);
+    scene_manager_handle_custom_event(app->scene_manager, FlipLockEnterUsernameEventSubmitName);
 }
 
 void fliplock_enter_username_on_enter(void* context) {
     App* app = context;
 
     if(!app->new_password_username_buffer) {
-        app->new_password_username_buffer =
-            malloc(FLIPLOCK_USERNAME_MAX_SIZE);
+        app->new_password_username_buffer = malloc(FLIPLOCK_USERNAME_MAX_SIZE);
         app->new_password_username_buffer[0] = '\0';
     }
 
@@ -38,20 +33,16 @@ void fliplock_enter_username_on_enter(void* context) {
         FLIPLOCK_USERNAME_MAX_SIZE,
         clear_text);
 
-    view_dispatcher_switch_to_view(
-        app->view_dispatcher, FlipLockModules_TextInputEditor);
+    view_dispatcher_switch_to_view(app->view_dispatcher, FlipLockModules_TextInputEditor);
 }
 
-bool fliplock_enter_username_on_event(
-    void* context,
-    SceneManagerEvent event) {
+bool fliplock_enter_username_on_event(void* context, SceneManagerEvent event) {
     App* app = context;
     bool consumed = false;
 
     switch(event.type) {
     case SceneManagerEventTypeBack:
-        if(app->new_password_username_buffer &&
-           strlen(app->new_password_username_buffer) == 0) {
+        if(app->new_password_username_buffer && strlen(app->new_password_username_buffer) == 0) {
             free(app->new_password_username_buffer);
             app->new_password_username_buffer = NULL;
         }

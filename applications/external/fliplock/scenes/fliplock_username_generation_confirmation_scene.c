@@ -9,13 +9,11 @@ void fliplock_username_generation_confirmation_result_callback(
     switch(result) {
     case DialogExResultRight:
         scene_manager_handle_custom_event(
-            app->scene_manager,
-            FlipLockUsernameGenerationConfirmationEventConfirm);
+            app->scene_manager, FlipLockUsernameGenerationConfirmationEventConfirm);
         break;
     case DialogExResultLeft:
         scene_manager_handle_custom_event(
-            app->scene_manager,
-            FlipLockUsernameGenerationConfirmationEventCancel);
+            app->scene_manager, FlipLockUsernameGenerationConfirmationEventCancel);
         break;
     default:
         break;
@@ -26,13 +24,7 @@ void fliplock_username_generation_confirmation_on_enter(void* context) {
     App* app = context;
 
     dialog_ex_reset(app->dialog);
-    dialog_ex_set_header(
-        app->dialog,
-        "Generate Username?",
-        64U,
-        12U,
-        AlignCenter,
-        AlignCenter);
+    dialog_ex_set_header(app->dialog, "Generate Username?", 64U, 12U, AlignCenter, AlignCenter);
     dialog_ex_set_text(
         app->dialog,
         "Doing so will overwrite\n previous username",
@@ -43,26 +35,19 @@ void fliplock_username_generation_confirmation_on_enter(void* context) {
     dialog_ex_set_left_button_text(app->dialog, "Cancel");
     dialog_ex_set_right_button_text(app->dialog, "Yes");
     dialog_ex_set_result_callback(
-        app->dialog,
-        fliplock_username_generation_confirmation_result_callback);
+        app->dialog, fliplock_username_generation_confirmation_result_callback);
     dialog_ex_set_context(app->dialog, app);
 
-    view_dispatcher_switch_to_view(
-        app->view_dispatcher, FlipLockModules_Dialog);
+    view_dispatcher_switch_to_view(app->view_dispatcher, FlipLockModules_Dialog);
 }
 
-bool fliplock_username_generation_confirmation_on_event(
-    void* context,
-    SceneManagerEvent event) {
+bool fliplock_username_generation_confirmation_on_event(void* context, SceneManagerEvent event) {
     App* app = context;
     bool consumed = false;
-    uint32_t username_length =
-        (FLIPLOCK_USERNAME_MAX_SIZE / sizeof(char)) - 50;
+    uint32_t username_length = (FLIPLOCK_USERNAME_MAX_SIZE / sizeof(char)) - 50;
 
     FURI_LOG_D(
-        FLIPLOCK_USERNAME_GENERATION_CONFIRMATION_FLAG,
-        "Username length: %li",
-        username_length);
+        FLIPLOCK_USERNAME_GENERATION_CONFIRMATION_FLAG, "Username length: %li", username_length);
 
     switch(event.type) {
     case SceneManagerEventTypeCustom:
@@ -72,14 +57,10 @@ bool fliplock_username_generation_confirmation_on_event(
                 free(app->new_password_username_buffer);
                 app->new_password_username_buffer = NULL;
             }
-            app->new_password_username_buffer =
-                malloc(FLIPLOCK_USERNAME_MAX_SIZE);
+            app->new_password_username_buffer = malloc(FLIPLOCK_USERNAME_MAX_SIZE);
 
-            generate_password(
-                app->new_password_username_buffer, username_length);
-            scene_manager_next_scene(
-                app->scene_manager,
-                FlipLockScene_UsernameGenerationResult);
+            generate_password(app->new_password_username_buffer, username_length);
+            scene_manager_next_scene(app->scene_manager, FlipLockScene_UsernameGenerationResult);
             consumed = true;
             break;
         case FlipLockUsernameGenerationConfirmationEventCancel:

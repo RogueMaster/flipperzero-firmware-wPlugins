@@ -1,15 +1,12 @@
 #include "fliplock_unsaved_changes_scene.h"
 
-void fliplock_unsaved_changes_result_callback(
-    DialogExResult result,
-    void* context) {
+void fliplock_unsaved_changes_result_callback(DialogExResult result, void* context) {
     App* app = context;
 
     switch(result) {
     case DialogExResultLeft:
         scene_manager_handle_custom_event(
-            app->scene_manager,
-            FlipLockUnsavedChangesSceneEventRemoveChanges);
+            app->scene_manager, FlipLockUnsavedChangesSceneEventRemoveChanges);
         break;
     case DialogExResultRight:
         scene_manager_handle_custom_event(
@@ -24,28 +21,18 @@ void fliplock_unsaved_changes_on_enter(void* context) {
     App* app = context;
 
     dialog_ex_reset(app->dialog);
-    dialog_ex_set_header(
-        app->dialog, "Unsaved Changes", 64U, 22U, AlignCenter, AlignCenter);
+    dialog_ex_set_header(app->dialog, "Unsaved Changes", 64U, 22U, AlignCenter, AlignCenter);
     dialog_ex_set_text(
-        app->dialog,
-        "Do you wish to discard them?",
-        64U,
-        35U,
-        AlignCenter,
-        AlignCenter);
+        app->dialog, "Do you wish to discard them?", 64U, 35U, AlignCenter, AlignCenter);
     dialog_ex_set_left_button_text(app->dialog, "Discard");
     dialog_ex_set_right_button_text(app->dialog, "Return");
-    dialog_ex_set_result_callback(
-        app->dialog, fliplock_unsaved_changes_result_callback);
+    dialog_ex_set_result_callback(app->dialog, fliplock_unsaved_changes_result_callback);
     dialog_ex_set_context(app->dialog, app);
 
-    view_dispatcher_switch_to_view(
-        app->view_dispatcher, FlipLockModules_Dialog);
+    view_dispatcher_switch_to_view(app->view_dispatcher, FlipLockModules_Dialog);
 }
 
-bool fliplock_unsaved_changes_on_event(
-    void* context,
-    SceneManagerEvent event) {
+bool fliplock_unsaved_changes_on_event(void* context, SceneManagerEvent event) {
     App* app = context;
     bool consumed = false;
 

@@ -1,20 +1,16 @@
 #include "fliplock_username_generation_scene.h"
 
-void fliplock_username_generation_item_callback(
-    void* context,
-    uint32_t index) {
+void fliplock_username_generation_item_callback(void* context, uint32_t index) {
     App* app = context;
 
     switch(index) {
     case FlipLockUsernameGenerationItemEnterManually:
         scene_manager_handle_custom_event(
-            app->scene_manager,
-            FlipLockUsernameGenerationEventManualEntryRequest);
+            app->scene_manager, FlipLockUsernameGenerationEventManualEntryRequest);
         break;
     case FlipLockUsernameGenerationItemGenerate:
         scene_manager_handle_custom_event(
-            app->scene_manager,
-            FlipLockUsernameGenerationEventGenerateRequest);
+            app->scene_manager, FlipLockUsernameGenerationEventGenerateRequest);
         break;
     default:
         break;
@@ -41,16 +37,13 @@ void fliplock_username_generation_on_enter(void* context) {
         fliplock_username_generation_item_callback,
         app);
 
-    view_dispatcher_switch_to_view(
-        app->view_dispatcher, FlipLockModules_Submenu);
+    view_dispatcher_switch_to_view(app->view_dispatcher, FlipLockModules_Submenu);
 
     furi_string_free(manualString);
     furi_string_free(generateString);
 }
 
-bool fliplock_username_generation_on_event(
-    void* context,
-    SceneManagerEvent event) {
+bool fliplock_username_generation_on_event(void* context, SceneManagerEvent event) {
     App* app = context;
     bool consumed = false;
 
@@ -58,14 +51,12 @@ bool fliplock_username_generation_on_event(
     case SceneManagerEventTypeCustom:
         switch(event.event) {
         case FlipLockUsernameGenerationEventManualEntryRequest:
-            scene_manager_next_scene(
-                app->scene_manager, FlipLockScene_EnterUsername);
+            scene_manager_next_scene(app->scene_manager, FlipLockScene_EnterUsername);
             consumed = true;
             break;
         case FlipLockUsernameGenerationEventGenerateRequest:
             scene_manager_next_scene(
-                app->scene_manager,
-                FlipLockScene_UsernameGenerationConfirmation);
+                app->scene_manager, FlipLockScene_UsernameGenerationConfirmation);
             consumed = true;
             break;
         }

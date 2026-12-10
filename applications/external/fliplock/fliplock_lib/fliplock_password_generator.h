@@ -9,12 +9,11 @@
 extern "C" {
 #endif
 
-static const char fliplock_password_available_chars[] =
-    "abcdefghijklmnopqrstuvwxyz"
-    "abcdefghijklmnopqrstuvwxyz"
-    "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
-    "0123456789"
-    "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~";
+static const char fliplock_password_available_chars[] = "abcdefghijklmnopqrstuvwxyz"
+                                                        "abcdefghijklmnopqrstuvwxyz"
+                                                        "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+                                                        "0123456789"
+                                                        "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~";
 
 enum {
     NUM_PASSWORD = sizeof(fliplock_password_available_chars) - 1,

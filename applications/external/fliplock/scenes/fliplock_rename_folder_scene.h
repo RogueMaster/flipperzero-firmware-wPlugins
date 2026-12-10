@@ -14,9 +14,7 @@ typedef enum {
 } FlipLockRenameFolderSceneEvent;
 
 void fliplock_rename_folder_scene_on_enter(void* context);
-bool fliplock_rename_folder_scene_on_event(
-    void* context,
-    SceneManagerEvent event);
+bool fliplock_rename_folder_scene_on_event(void* context, SceneManagerEvent event);
 void fliplock_rename_folder_scene_on_exit(void* context);
 
 #ifdef __cplusplus

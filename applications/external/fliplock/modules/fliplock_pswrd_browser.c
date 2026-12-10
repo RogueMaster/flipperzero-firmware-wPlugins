@@ -15,8 +15,7 @@
 #define FLIPLOCK_PSWRD_BROWSER_ICON_X             4U
 #define FLIPLOCK_PSWRD_BROWSER_TEXT_X             17U
 
-#define FLIPLOCK_PSWRD_BROWSER_ICON_FILE \
-    APP_ASSETS_PATH("fliplock_icons_10x10.bin")
+#define FLIPLOCK_PSWRD_BROWSER_ICON_FILE  APP_ASSETS_PATH("fliplock_icons_10x10.bin")
 #define FLIPLOCK_PSWRD_BROWSER_ICON_COUNT 69U
 #define FLIPLOCK_PSWRD_BROWSER_ICON_SIZE  10U
 #define FLIPLOCK_PSWRD_BROWSER_ICON_BYTES 20U
@@ -42,8 +41,7 @@ typedef struct {
     bool action_menu_open;
     FuriString* draw_string;
     uint8_t icon_ids[FLIPLOCK_PSWRD_BROWSER_VISIBLE_ROWS];
-    uint8_t icon_xbm[FLIPLOCK_PSWRD_BROWSER_VISIBLE_ROWS]
-                    [FLIPLOCK_PSWRD_BROWSER_ICON_BYTES];
+    uint8_t icon_xbm[FLIPLOCK_PSWRD_BROWSER_VISIBLE_ROWS][FLIPLOCK_PSWRD_BROWSER_ICON_BYTES];
 } FlipLockPswrdBrowserModel;
 
 struct FlipLockPswrdBrowser {
@@ -55,8 +53,8 @@ struct FlipLockPswrdBrowser {
     bool icon_file_unavailable;
 };
 
-static const char* fliplock_pswrd_browser_password_action_labels
-    [FlipLockPswrdBrowserActionCount] = {
+static const char* fliplock_pswrd_browser_password_action_labels[FlipLockPswrdBrowserActionCount] =
+    {
         "Edit",
         "Inject",
         "View",
@@ -74,10 +72,8 @@ static const char* fliplock_pswrd_browser_folder_action_labels[] = {
     "Delete",
 };
 
-static bool fliplock_pswrd_browser_selected_is_password(
-    const FlipLockPswrdBrowserModel* model);
-static bool fliplock_pswrd_browser_selected_is_add(
-    const FlipLockPswrdBrowserModel* model);
+static bool fliplock_pswrd_browser_selected_is_password(const FlipLockPswrdBrowserModel* model);
+static bool fliplock_pswrd_browser_selected_is_add(const FlipLockPswrdBrowserModel* model);
 
 static uint32_t fliplock_pswrd_browser_password_action_count(void) {
     return COUNT_OF(fliplock_pswrd_browser_password_action_labels);
@@ -91,8 +87,7 @@ static uint32_t fliplock_pswrd_browser_folder_action_count(void) {
     return COUNT_OF(fliplock_pswrd_browser_folder_action_labels);
 }
 
-static uint32_t fliplock_pswrd_browser_action_count(
-    const FlipLockPswrdBrowserModel* model) {
+static uint32_t fliplock_pswrd_browser_action_count(const FlipLockPswrdBrowserModel* model) {
     if(fliplock_pswrd_browser_selected_is_password(model)) {
         return fliplock_pswrd_browser_password_action_count();
     } else if(fliplock_pswrd_browser_selected_is_add(model)) {
@@ -104,73 +99,54 @@ static uint32_t fliplock_pswrd_browser_action_count(
 static uint32_t fliplock_pswrd_browser_clamp_action_index_for_model(
     const FlipLockPswrdBrowserModel* model,
     uint32_t index) {
-    const uint32_t action_count =
-        fliplock_pswrd_browser_action_count(model);
+    const uint32_t action_count = fliplock_pswrd_browser_action_count(model);
     if(action_count > 0U && index < action_count) {
         return index;
     }
     return 0U;
 }
 
-static bool fliplock_pswrd_browser_selected_is_password(
-    const FlipLockPswrdBrowserModel* model) {
-    return model->item_count > 0U &&
-           model->selected_index < model->item_count &&
-           model->items[model->selected_index].type ==
-               FlipLockPswrdBrowserItemPassword;
+static bool fliplock_pswrd_browser_selected_is_password(const FlipLockPswrdBrowserModel* model) {
+    return model->item_count > 0U && model->selected_index < model->item_count &&
+           model->items[model->selected_index].type == FlipLockPswrdBrowserItemPassword;
 }
 
-static bool fliplock_pswrd_browser_selected_is_add(
-    const FlipLockPswrdBrowserModel* model) {
-    return model->item_count > 0U &&
-           model->selected_index < model->item_count &&
-           model->items[model->selected_index].type ==
-               FlipLockPswrdBrowserItemAdd;
+static bool fliplock_pswrd_browser_selected_is_add(const FlipLockPswrdBrowserModel* model) {
+    return model->item_count > 0U && model->selected_index < model->item_count &&
+           model->items[model->selected_index].type == FlipLockPswrdBrowserItemAdd;
 }
 
-static bool fliplock_pswrd_browser_selected_is_folder(
-    const FlipLockPswrdBrowserModel* model) {
-    return model->item_count > 0U &&
-           model->selected_index < model->item_count &&
-           model->items[model->selected_index].type ==
-               FlipLockPswrdBrowserItemFolder;
+static bool fliplock_pswrd_browser_selected_is_folder(const FlipLockPswrdBrowserModel* model) {
+    return model->item_count > 0U && model->selected_index < model->item_count &&
+           model->items[model->selected_index].type == FlipLockPswrdBrowserItemFolder;
 }
 
-static bool fliplock_pswrd_browser_selected_is_actionable(
-    const FlipLockPswrdBrowserModel* model) {
-    return model->item_count > 0U &&
-           model->selected_index < model->item_count;
+static bool fliplock_pswrd_browser_selected_is_actionable(const FlipLockPswrdBrowserModel* model) {
+    return model->item_count > 0U && model->selected_index < model->item_count;
 }
 
-static uint32_t fliplock_pswrd_browser_window_offset(
-    const FlipLockPswrdBrowserModel* model) {
+static uint32_t fliplock_pswrd_browser_window_offset(const FlipLockPswrdBrowserModel* model) {
     if(model->item_count <= FLIPLOCK_PSWRD_BROWSER_VISIBLE_ROWS ||
        model->selected_index < FLIPLOCK_PSWRD_BROWSER_VISIBLE_ROWS) {
         return 0U;
     }
-    uint32_t max_offset =
-        model->item_count - FLIPLOCK_PSWRD_BROWSER_VISIBLE_ROWS;
-    uint32_t offset =
-        model->selected_index - FLIPLOCK_PSWRD_BROWSER_VISIBLE_ROWS + 1U;
+    uint32_t max_offset = model->item_count - FLIPLOCK_PSWRD_BROWSER_VISIBLE_ROWS;
+    uint32_t offset = model->selected_index - FLIPLOCK_PSWRD_BROWSER_VISIBLE_ROWS + 1U;
     if(model->selected_index > max_offset) {
         return max_offset;
     }
     return offset;
 }
 
-static bool fliplock_pswrd_browser_icon_needs_file(
-    const FlipLockPswrdBrowserItem* item) {
+static bool fliplock_pswrd_browser_icon_needs_file(const FlipLockPswrdBrowserItem* item) {
     return item->icon_id < FLIPLOCK_PSWRD_BROWSER_ICON_COUNT &&
            (item->type == FlipLockPswrdBrowserItemPassword ||
-            (item->type == FlipLockPswrdBrowserItemFolder &&
-             item->icon_id != 0U));
+            (item->type == FlipLockPswrdBrowserItemFolder && item->icon_id != 0U));
 }
 
-static const uint8_t* fliplock_pswrd_browser_cached_icon(
-    const FlipLockPswrdBrowserModel* model,
-    uint8_t icon_id) {
-    for(uint32_t slot = 0U; slot < FLIPLOCK_PSWRD_BROWSER_VISIBLE_ROWS;
-        slot++) {
+static const uint8_t*
+    fliplock_pswrd_browser_cached_icon(const FlipLockPswrdBrowserModel* model, uint8_t icon_id) {
+    for(uint32_t slot = 0U; slot < FLIPLOCK_PSWRD_BROWSER_VISIBLE_ROWS; slot++) {
         if(model->items[slot].icon_id == icon_id) {
             return model->icon_xbm[slot];
         }
@@ -214,25 +190,18 @@ static void fliplock_pswrd_browser_draw_item_icon(
     }
 }
 
-static void fliplock_pswrd_browser_draw_list(
-    Canvas* canvas,
-    const FlipLockPswrdBrowserModel* model) {
-    const bool show_scrollbar = model->item_count >
-                                FLIPLOCK_PSWRD_BROWSER_VISIBLE_ROWS;
-    const uint32_t selected =
-        (model->item_count > 0U) ? model->selected_index : 0U;
-    const uint32_t window_offset =
-        fliplock_pswrd_browser_window_offset(model);
+static void
+    fliplock_pswrd_browser_draw_list(Canvas* canvas, const FlipLockPswrdBrowserModel* model) {
+    const bool show_scrollbar = model->item_count > FLIPLOCK_PSWRD_BROWSER_VISIBLE_ROWS;
+    const uint32_t selected = (model->item_count > 0U) ? model->selected_index : 0U;
+    const uint32_t window_offset = fliplock_pswrd_browser_window_offset(model);
 
     canvas_set_font(canvas, FontSecondary);
 
-    for(uint32_t row = 0U; row < FLIPLOCK_PSWRD_BROWSER_VISIBLE_ROWS;
-        row++) {
+    for(uint32_t row = 0U; row < FLIPLOCK_PSWRD_BROWSER_VISIBLE_ROWS; row++) {
         const uint32_t item_index = window_offset + row;
-        const uint32_t y = FLIPLOCK_PSWRD_BROWSER_LIST_Y +
-                           row * FLIPLOCK_PSWRD_BROWSER_ROW_HEIGHT;
-        const bool is_selected = item_index < model->item_count &&
-                                 item_index == selected;
+        const uint32_t y = FLIPLOCK_PSWRD_BROWSER_LIST_Y + row * FLIPLOCK_PSWRD_BROWSER_ROW_HEIGHT;
+        const bool is_selected = item_index < model->item_count && item_index == selected;
 
         if(item_index >= model->item_count) {
             continue;
@@ -241,27 +210,19 @@ static void fliplock_pswrd_browser_draw_list(
         if(is_selected) {
             canvas_set_color(canvas, ColorBlack);
             elements_slightly_rounded_box(
-                canvas,
-                0,
-                y,
-                show_scrollbar ? 122U : 127U,
-                FLIPLOCK_PSWRD_BROWSER_ROW_HEIGHT);
+                canvas, 0, y, show_scrollbar ? 122U : 127U, FLIPLOCK_PSWRD_BROWSER_ROW_HEIGHT);
             canvas_set_color(canvas, ColorWhite);
         } else {
             canvas_set_color(canvas, ColorBlack);
         }
 
-        furi_string_set_str(
-            model->draw_string, model->items[item_index].label);
-        const FlipLockPswrdBrowserItemType type =
-            model->items[item_index].type;
+        furi_string_set_str(model->draw_string, model->items[item_index].label);
+        const FlipLockPswrdBrowserItemType type = model->items[item_index].type;
         uint8_t label_x = 4U;
         uint8_t label_width = show_scrollbar ? 116U : 121U;
 
-        if(type == FlipLockPswrdBrowserItemUp ||
-           type == FlipLockPswrdBrowserItemAdd ||
-           type == FlipLockPswrdBrowserItemFolder ||
-           type == FlipLockPswrdBrowserItemPassword) {
+        if(type == FlipLockPswrdBrowserItemUp || type == FlipLockPswrdBrowserItemAdd ||
+           type == FlipLockPswrdBrowserItemFolder || type == FlipLockPswrdBrowserItemPassword) {
             fliplock_pswrd_browser_draw_item_icon(
                 canvas,
                 model,
@@ -288,60 +249,45 @@ static void fliplock_pswrd_browser_draw_list(
             canvas,
             126,
             FLIPLOCK_PSWRD_BROWSER_LIST_Y,
-            FLIPLOCK_PSWRD_BROWSER_VISIBLE_ROWS *
-                    FLIPLOCK_PSWRD_BROWSER_ROW_HEIGHT -
-                1U,
+            FLIPLOCK_PSWRD_BROWSER_VISIBLE_ROWS * FLIPLOCK_PSWRD_BROWSER_ROW_HEIGHT - 1U,
             selected,
             model->item_count);
     }
 
     if(model->item_count == 0U) {
-        canvas_draw_str_aligned(
-            canvas, 64, 32, AlignCenter, AlignCenter, "Empty");
+        canvas_draw_str_aligned(canvas, 64, 32, AlignCenter, AlignCenter, "Empty");
     }
 }
 
-static void fliplock_pswrd_browser_draw_action_menu(
-    Canvas* canvas,
-    FlipLockPswrdBrowserModel* model) {
+static void
+    fliplock_pswrd_browser_draw_action_menu(Canvas* canvas, FlipLockPswrdBrowserModel* model) {
     // Implementation for drawing the action menu goes here
     const uint8_t box_x = 60U;
     const uint8_t box_y = 0U;
     const uint8_t box_w = 68U;
     const uint8_t box_h = 50U;
-    const bool pswrd_menu =
-        fliplock_pswrd_browser_selected_is_password(model);
+    const bool pswrd_menu = fliplock_pswrd_browser_selected_is_password(model);
     const bool create_menu = fliplock_pswrd_browser_selected_is_add(model);
 
     canvas_set_color(canvas, ColorWhite);
-    canvas_draw_box(
-        canvas, box_x - 1U, box_y - 1U, box_w - 2U, box_h - 2U);
+    canvas_draw_box(canvas, box_x - 1U, box_y - 1U, box_w - 2U, box_h - 2U);
     canvas_set_color(canvas, ColorBlack);
     elements_slightly_rounded_frame(canvas, box_x, box_y, box_w, box_h);
 
     canvas_set_font(canvas, FontPrimary);
     canvas_draw_str_aligned(
-        canvas,
-        box_x + 4U,
-        box_y + 4U,
-        AlignLeft,
-        AlignTop,
-        create_menu ? "Create" : "Options");
+        canvas, box_x + 4U, box_y + 4U, AlignLeft, AlignTop, create_menu ? "Create" : "Options");
 
-    canvas_draw_line(
-        canvas, box_x + 1U, box_y + 12U, box_x + box_w - 2U, box_y + 12U);
+    canvas_draw_line(canvas, box_x + 1U, box_y + 12U, box_x + box_w - 2U, box_y + 12U);
 
     canvas_set_font(canvas, FontSecondary);
-    for(uint32_t i = 0U; i < fliplock_pswrd_browser_action_count(model);
-        i++) {
+    for(uint32_t i = 0U; i < fliplock_pswrd_browser_action_count(model); i++) {
         const uint8_t row_y = (uint8_t)(15U + i * 9U);
         const bool is_selected = model->action_selected_index == i;
-        const char* label =
-            pswrd_menu ?
-                fliplock_pswrd_browser_password_action_labels[i] :
-                (create_menu ?
-                     fliplock_pswrd_browser_create_action_labels[i] :
-                     fliplock_pswrd_browser_folder_action_labels[i]);
+        const char* label = pswrd_menu ?
+                                fliplock_pswrd_browser_password_action_labels[i] :
+                                (create_menu ? fliplock_pswrd_browser_create_action_labels[i] :
+                                               fliplock_pswrd_browser_folder_action_labels[i]);
 
         if(is_selected) {
             canvas_draw_str(canvas, box_x + 4U, row_y + 7U, ">");
@@ -353,9 +299,7 @@ static void fliplock_pswrd_browser_draw_action_menu(
     elements_button_center(canvas, "Select");
 }
 
-static void fliplock_pswrd_browser_draw_buttons(
-    Canvas* canvas,
-    FlipLockPswrdBrowserModel* model) {
+static void fliplock_pswrd_browser_draw_buttons(Canvas* canvas, FlipLockPswrdBrowserModel* model) {
     if(model->action_menu_open) {
         fliplock_pswrd_browser_draw_action_menu(canvas, model);
         return;
@@ -378,8 +322,7 @@ static void fliplock_pswrd_browser_draw_buttons(
     }
 }
 
-static void
-    fliplock_pswrd_browser_draw_callback(Canvas* canvas, void* _model) {
+static void fliplock_pswrd_browser_draw_callback(Canvas* canvas, void* _model) {
     FlipLockPswrdBrowserModel* model = _model;
 
     canvas_clear(canvas);
@@ -387,39 +330,27 @@ static void
     canvas_set_font(canvas, FontSecondary);
     furi_string_set_str(model->draw_string, model->header);
     elements_scrollable_text_line(
-        canvas,
-        2,
-        8,
-        124U,
-        model->draw_string,
-        model->scroll_counter,
-        true);
+        canvas, 2, 8, 124U, model->draw_string, model->scroll_counter, true);
 
     fliplock_pswrd_browser_draw_list(canvas, model);
     fliplock_pswrd_browser_draw_buttons(canvas, model);
 }
 
-static void fliplock_pswrd_browser_emit(
-    FlipLockPswrdBrowser* browser,
-    FlipLockPswrdBrowserEvent event) {
+static void
+    fliplock_pswrd_browser_emit(FlipLockPswrdBrowser* browser, FlipLockPswrdBrowserEvent event) {
     furi_assert(browser);
-    FURI_LOG_D(
-        "PSWRD_Browser", "Password Browser event Emit method called");
+    FURI_LOG_D("PSWRD_Browser", "Password Browser event Emit method called");
 
     if(browser->callback != NULL) {
-        FURI_LOG_D(
-            "PSWRD_Browser",
-            "Attempting to send emitted event to callback");
+        FURI_LOG_D("PSWRD_Browser", "Attempting to send emitted event to callback");
         browser->callback(event, browser->callback_context);
     }
 }
 
-static void
-    fliplock_pswrd_browser_sync_icons(FlipLockPswrdBrowser* browser) {
+static void fliplock_pswrd_browser_sync_icons(FlipLockPswrdBrowser* browser) {
     uint8_t wanted[FLIPLOCK_PSWRD_BROWSER_VISIBLE_ROWS];
     uint8_t missing[FLIPLOCK_PSWRD_BROWSER_VISIBLE_ROWS];
-    uint8_t loaded[FLIPLOCK_PSWRD_BROWSER_VISIBLE_ROWS]
-                  [FLIPLOCK_PSWRD_BROWSER_ICON_BYTES];
+    uint8_t loaded[FLIPLOCK_PSWRD_BROWSER_VISIBLE_ROWS][FLIPLOCK_PSWRD_BROWSER_ICON_BYTES];
     uint8_t wanted_count = 0;
     uint8_t missing_count = 0;
     uint8_t loaded_count = 0;
@@ -431,11 +362,10 @@ static void
     const FlipLockPswrdBrowserModel* model = view_get_model(browser->view);
     const uint32_t offset = fliplock_pswrd_browser_window_offset(model);
 
-    for(uint32_t rows = 0; rows < FLIPLOCK_PSWRD_BROWSER_VISIBLE_ROWS &&
-                           offset + rows < model->item_count;
+    for(uint32_t rows = 0;
+        rows < FLIPLOCK_PSWRD_BROWSER_VISIBLE_ROWS && offset + rows < model->item_count;
         rows++) {
-        const FlipLockPswrdBrowserItem* item =
-            &model->items[offset + rows];
+        const FlipLockPswrdBrowserItem* item = &model->items[offset + rows];
         if(!fliplock_pswrd_browser_icon_needs_file(item) ||
            memchr(wanted, item->icon_id, wanted_count) != NULL) {
             continue;
@@ -443,8 +373,7 @@ static void
 
         wanted[wanted_count++] = item->icon_id;
 
-        if(fliplock_pswrd_browser_cached_icon(model, item->icon_id) ==
-           NULL) {
+        if(fliplock_pswrd_browser_cached_icon(model, item->icon_id) == NULL) {
             missing[missing_count++] = item->icon_id;
         }
     }
@@ -457,25 +386,15 @@ static void
 
     Storage* storage = furi_record_open(RECORD_STORAGE);
     File* file = storage_file_alloc(storage);
-    if(storage_file_open(
-           file,
-           FLIPLOCK_PSWRD_BROWSER_ICON_FILE,
-           FSAM_READ,
-           FSOM_OPEN_EXISTING) &&
+    if(storage_file_open(file, FLIPLOCK_PSWRD_BROWSER_ICON_FILE, FSAM_READ, FSOM_OPEN_EXISTING) &&
        storage_file_size(file) ==
-           (uint16_t)FLIPLOCK_PSWRD_BROWSER_ICON_COUNT *
-               FLIPLOCK_PSWRD_BROWSER_ICON_BYTES) {
-        while(loaded_count < missing_count &&
-              storage_file_seek(
-                  file,
-                  (uint32_t)missing[loaded_count] *
-                      FLIPLOCK_PSWRD_BROWSER_ICON_BYTES,
-                  true) &&
-              storage_file_read(
-                  file,
-                  loaded[loaded_count],
-                  FLIPLOCK_PSWRD_BROWSER_ICON_BYTES) ==
-                  FLIPLOCK_PSWRD_BROWSER_ICON_BYTES) {
+           (uint16_t)FLIPLOCK_PSWRD_BROWSER_ICON_COUNT * FLIPLOCK_PSWRD_BROWSER_ICON_BYTES) {
+        while(
+            loaded_count < missing_count &&
+            storage_file_seek(
+                file, (uint32_t)missing[loaded_count] * FLIPLOCK_PSWRD_BROWSER_ICON_BYTES, true) &&
+            storage_file_read(file, loaded[loaded_count], FLIPLOCK_PSWRD_BROWSER_ICON_BYTES) ==
+                FLIPLOCK_PSWRD_BROWSER_ICON_BYTES) {
             loaded_count++;
         }
         if(loaded_count != missing_count) {
@@ -498,10 +417,7 @@ static void
             uint32_t slot = 0U;
             for(uint8_t i = 0U; i < loaded_count; i++) {
                 while(slot < FLIPLOCK_PSWRD_BROWSER_VISIBLE_ROWS &&
-                      memchr(
-                          wanted,
-                          mutable_model->icon_ids[slot],
-                          wanted_count) != NULL) {
+                      memchr(wanted, mutable_model->icon_ids[slot], wanted_count) != NULL) {
                     slot++;
                 }
                 if(slot == FLIPLOCK_PSWRD_BROWSER_VISIBLE_ROWS) {
@@ -509,39 +425,30 @@ static void
                 }
                 mutable_model->icon_ids[slot] = missing[i];
                 memcpy(
-                    mutable_model->icon_xbm[slot],
-                    loaded[i],
-                    FLIPLOCK_PSWRD_BROWSER_ICON_BYTES);
+                    mutable_model->icon_xbm[slot], loaded[i], FLIPLOCK_PSWRD_BROWSER_ICON_BYTES);
             }
         },
         true);
 }
 
-static void fliplock_pswrd_browser_move_selection(
-    FlipLockPswrdBrowser* browser,
-    int8_t delta) {
+static void fliplock_pswrd_browser_move_selection(FlipLockPswrdBrowser* browser, int8_t delta) {
     with_view_model(
         browser->view,
         FlipLockPswrdBrowserModel * model,
         {
             if(model->action_menu_open) {
-                const uint32_t action_count =
-                    fliplock_pswrd_browser_action_count(model);
-                const uint32_t current =
-                    fliplock_pswrd_browser_clamp_action_index_for_model(
-                        model, model->action_selected_index);
-                model->action_selected_index =
-                    (delta > 0) ?
-                        ((current + 1U) % action_count) :
-                        ((current + action_count - 1U) % action_count);
+                const uint32_t action_count = fliplock_pswrd_browser_action_count(model);
+                const uint32_t current = fliplock_pswrd_browser_clamp_action_index_for_model(
+                    model, model->action_selected_index);
+                model->action_selected_index = (delta > 0) ?
+                                                   ((current + 1U) % action_count) :
+                                                   ((current + action_count - 1U) % action_count);
             } else if(model->item_count > 0U) {
                 const uint32_t count = model->item_count;
-                const uint32_t current = (model->selected_index < count) ?
-                                             model->selected_index :
-                                             0U;
-                model->selected_index =
-                    (delta > 0) ? ((current + 1U) % count) :
-                                  ((current + count - 1U) % count);
+                const uint32_t current = (model->selected_index < count) ? model->selected_index :
+                                                                           0U;
+                model->selected_index = (delta > 0) ? ((current + 1U) % count) :
+                                                      ((current + count - 1U) % count);
             }
             model->scroll_counter = 0U;
         },
@@ -549,9 +456,7 @@ static void fliplock_pswrd_browser_move_selection(
     fliplock_pswrd_browser_sync_icons(browser);
 }
 
-static bool fliplock_pswrd_browser_input_callback(
-    InputEvent* event,
-    void* context) {
+static bool fliplock_pswrd_browser_input_callback(InputEvent* event, void* context) {
     FlipLockPswrdBrowser* browser = context;
     bool consumed = false;
 
@@ -562,35 +467,26 @@ static bool fliplock_pswrd_browser_input_callback(
 
     if((event->key == InputKeyUp || event->key == InputKeyDown) &&
        (event->type == InputTypeShort || event->type == InputTypeRepeat)) {
-        fliplock_pswrd_browser_move_selection(
-            browser, event->key == InputKeyDown ? 1 : -1);
+        fliplock_pswrd_browser_move_selection(browser, event->key == InputKeyDown ? 1 : -1);
         FURI_LOG_D("PSWRD_Browser", "Password Browser selection moved");
         return true;
     }
 
     FlipLockPswrdBrowserModel* model = view_get_model(browser->view);
     const bool action_menu_open = model->action_menu_open;
-    const bool selected_folder =
-        fliplock_pswrd_browser_selected_is_folder(model);
-    const bool selected_password =
-        fliplock_pswrd_browser_selected_is_password(model);
-    const bool selected_up = model->item_count > 0U &&
-                             model->selected_index < model->item_count &&
+    const bool selected_folder = fliplock_pswrd_browser_selected_is_folder(model);
+    const bool selected_password = fliplock_pswrd_browser_selected_is_password(model);
+    const bool selected_up = model->item_count > 0U && model->selected_index < model->item_count &&
                              model->items[model->selected_index].type ==
                                  FlipLockPswrdBrowserItemUp;
-    const bool selected_add =
-        fliplock_pswrd_browser_selected_is_add(model);
-    const bool selected_actionable =
-        fliplock_pswrd_browser_selected_is_actionable(model);
+    const bool selected_add = fliplock_pswrd_browser_selected_is_add(model);
+    const bool selected_actionable = fliplock_pswrd_browser_selected_is_actionable(model);
     const bool has_parent = model->has_parent;
     const bool is_normal_press = event->type == InputTypePress;
     view_commit_model(browser->view, false);
 
-    if(event->key == InputKeyOk && selected_actionable &&
-       !action_menu_open && is_normal_press) {
-        FURI_LOG_D(
-            FLIPLOCK_PASSWORD_BROWSER_MODULE_FLAG,
-            "Action Menu Input Detected");
+    if(event->key == InputKeyOk && selected_actionable && !action_menu_open && is_normal_press) {
+        FURI_LOG_D(FLIPLOCK_PASSWORD_BROWSER_MODULE_FLAG, "Action Menu Input Detected");
         if(selected_password || selected_add || selected_folder) {
             FURI_LOG_D("PSWRD_Browser", "Opening Action Menu for Item");
             with_view_model(
@@ -598,25 +494,19 @@ static bool fliplock_pswrd_browser_input_callback(
                 FlipLockPswrdBrowserModel * mutable_model,
                 { mutable_model->action_menu_open = true; },
                 true);
-            fliplock_pswrd_browser_emit(
-                browser, FlipLockPswrdBrowserEventOpenActionMenu);
+            fliplock_pswrd_browser_emit(browser, FlipLockPswrdBrowserEventOpenActionMenu);
             return true;
         } else if(selected_up) {
-            fliplock_pswrd_browser_emit(
-                browser, FlipLockPswrdBrowserEventBack);
+            fliplock_pswrd_browser_emit(browser, FlipLockPswrdBrowserEventBack);
             return true;
         }
     }
 
     if(action_menu_open) {
-        FURI_LOG_D(
-            "PSWRD_Browser", "Action menu accessed an input entered");
+        FURI_LOG_D("PSWRD_Browser", "Action menu accessed an input entered");
         if(event->key == InputKeyOk && is_normal_press) {
-            FURI_LOG_D(
-                "PSWRD_Browser",
-                "Attempting to emit action selection event");
-            fliplock_pswrd_browser_emit(
-                browser, FlipLockPswrdBrowserEventSelectAction);
+            FURI_LOG_D("PSWRD_Browser", "Attempting to emit action selection event");
+            fliplock_pswrd_browser_emit(browser, FlipLockPswrdBrowserEventSelectAction);
             return true;
         }
 
@@ -627,8 +517,7 @@ static bool fliplock_pswrd_browser_input_callback(
                     FlipLockPswrdBrowserModel * mutable_model,
                     { mutable_model->action_menu_open = false; },
                     true);
-                fliplock_pswrd_browser_emit(
-                    browser, FlipLockPswrdBrowserEventCloseActionMenu);
+                fliplock_pswrd_browser_emit(browser, FlipLockPswrdBrowserEventCloseActionMenu);
             }
             return true;
         }
@@ -637,18 +526,12 @@ static bool fliplock_pswrd_browser_input_callback(
     }
 
     if(event->key == InputKeyBack && browser->back_filter != NULL &&
-       browser->back_filter(browser->callback_context) &&
-       is_normal_press) {
-        FURI_LOG_D(
-            FLIPLOCK_PASSWORD_BROWSER_MODULE_FLAG,
-            "Back filter action detected");
+       browser->back_filter(browser->callback_context) && is_normal_press) {
+        FURI_LOG_D(FLIPLOCK_PASSWORD_BROWSER_MODULE_FLAG, "Back filter action detected");
         return true;
     }
 
-    FURI_LOG_D(
-        FLIPLOCK_PASSWORD_BROWSER_MODULE_FLAG,
-        "Event Key: %d",
-        event->key);
+    FURI_LOG_D(FLIPLOCK_PASSWORD_BROWSER_MODULE_FLAG, "Event Key: %d", event->key);
 
     if(!is_normal_press) {
         return false;
@@ -656,35 +539,24 @@ static bool fliplock_pswrd_browser_input_callback(
 
     switch(event->key) {
     case InputKeyLeft:
-        FURI_LOG_D(
-            FLIPLOCK_PASSWORD_BROWSER_MODULE_FLAG,
-            "Has parent: %b",
-            has_parent);
+        FURI_LOG_D(FLIPLOCK_PASSWORD_BROWSER_MODULE_FLAG, "Has parent: %b", has_parent);
         if(has_parent) {
-            fliplock_pswrd_browser_emit(
-                browser, FlipLockPswrdBrowserEventBack);
+            fliplock_pswrd_browser_emit(browser, FlipLockPswrdBrowserEventBack);
             consumed = true;
         }
         break;
     case InputKeyOk:
-        if((selected_add || selected_password || selected_folder ||
-            selected_up)) {
+        if((selected_add || selected_password || selected_folder || selected_up)) {
             FURI_LOG_D("PSWRD_Browser", "Normal enter input event sent");
-            fliplock_pswrd_browser_emit(
-                browser, FlipLockPswrdBrowserEventEnter);
+            fliplock_pswrd_browser_emit(browser, FlipLockPswrdBrowserEventEnter);
             consumed = true;
         }
         break;
     case InputKeyRight:
-        FURI_LOG_D(
-            FLIPLOCK_PASSWORD_BROWSER_MODULE_FLAG, "Input Key Right");
-        FURI_LOG_D(
-            FLIPLOCK_PASSWORD_BROWSER_MODULE_FLAG,
-            "Is folder: %b",
-            selected_folder);
+        FURI_LOG_D(FLIPLOCK_PASSWORD_BROWSER_MODULE_FLAG, "Input Key Right");
+        FURI_LOG_D(FLIPLOCK_PASSWORD_BROWSER_MODULE_FLAG, "Is folder: %b", selected_folder);
         if(selected_folder) {
-            fliplock_pswrd_browser_emit(
-                browser, FlipLockPswrdBrowserEventEnter);
+            fliplock_pswrd_browser_emit(browser, FlipLockPswrdBrowserEventEnter);
             consumed = true;
         } else if(selected_password || selected_add) {
             with_view_model(
@@ -692,29 +564,23 @@ static bool fliplock_pswrd_browser_input_callback(
                 FlipLockPswrdBrowserModel * mutable_model,
                 { mutable_model->action_menu_open = true; },
                 true);
-            fliplock_pswrd_browser_emit(
-                browser, FlipLockPswrdBrowserEventOpenActionMenu);
+            fliplock_pswrd_browser_emit(browser, FlipLockPswrdBrowserEventOpenActionMenu);
             consumed = true;
         }
         break;
     case InputKeyBack:
         if(has_parent) {
-            fliplock_pswrd_browser_emit(
-                browser, FlipLockPswrdBrowserEventBack);
+            fliplock_pswrd_browser_emit(browser, FlipLockPswrdBrowserEventBack);
             consumed = true;
         }
         break;
     default:
-        FURI_LOG_D(
-            FLIPLOCK_PASSWORD_BROWSER_MODULE_FLAG,
-            "No Valid input detected");
+        FURI_LOG_D(FLIPLOCK_PASSWORD_BROWSER_MODULE_FLAG, "No Valid input detected");
         break;
     }
 
     if(!consumed) {
-        FURI_LOG_D(
-            FLIPLOCK_PASSWORD_BROWSER_MODULE_FLAG,
-            "No Valid input detected");
+        FURI_LOG_D(FLIPLOCK_PASSWORD_BROWSER_MODULE_FLAG, "No Valid input detected");
     }
 
     return consumed;
@@ -725,10 +591,7 @@ static void fliplock_pswrd_browser_timer_callback(void* context) {
     furi_assert(browser);
 
     with_view_model(
-        browser->view,
-        FlipLockPswrdBrowserModel * model,
-        { model->scroll_counter++; },
-        true);
+        browser->view, FlipLockPswrdBrowserModel * model, { model->scroll_counter++; }, true);
 }
 
 static void fliplock_pswrd_browser_enter_callback(void* context) {
@@ -736,12 +599,8 @@ static void fliplock_pswrd_browser_enter_callback(void* context) {
     furi_assert(browser);
 
     with_view_model(
-        browser->view,
-        FlipLockPswrdBrowserModel * model,
-        { model->scroll_counter = 0U; },
-        true);
-    furi_timer_start(
-        browser->scroll_timer, FLIPLOCK_PSWRD_BROWSER_SCROLL_INTERVAL_MS);
+        browser->view, FlipLockPswrdBrowserModel * model, { model->scroll_counter = 0U; }, true);
+    furi_timer_start(browser->scroll_timer, FLIPLOCK_PSWRD_BROWSER_SCROLL_INTERVAL_MS);
 }
 
 static void fliplock_pswrd_browser_exit_callback(void* context) {
@@ -753,37 +612,25 @@ static void fliplock_pswrd_browser_exit_callback(void* context) {
 FlipLockPswrdBrowser* fliplock_pswrd_browser_alloc(void) {
     FlipLockPswrdBrowser* browser = malloc(sizeof(FlipLockPswrdBrowser));
     browser->view = view_alloc();
-    browser->scroll_timer = furi_timer_alloc(
-        fliplock_pswrd_browser_timer_callback,
-        FuriTimerTypePeriodic,
-        browser);
+    browser->scroll_timer =
+        furi_timer_alloc(fliplock_pswrd_browser_timer_callback, FuriTimerTypePeriodic, browser);
     browser->callback = NULL;
     browser->back_filter = NULL;
     browser->callback_context = NULL;
     browser->icon_file_unavailable = false;
 
     view_set_context(browser->view, browser);
-    view_allocate_model(
-        browser->view,
-        ViewModelTypeLocking,
-        sizeof(FlipLockPswrdBrowserModel));
-    view_set_draw_callback(
-        browser->view, fliplock_pswrd_browser_draw_callback);
-    view_set_input_callback(
-        browser->view, fliplock_pswrd_browser_input_callback);
-    view_set_enter_callback(
-        browser->view, fliplock_pswrd_browser_enter_callback);
-    view_set_exit_callback(
-        browser->view, fliplock_pswrd_browser_exit_callback);
+    view_allocate_model(browser->view, ViewModelTypeLocking, sizeof(FlipLockPswrdBrowserModel));
+    view_set_draw_callback(browser->view, fliplock_pswrd_browser_draw_callback);
+    view_set_input_callback(browser->view, fliplock_pswrd_browser_input_callback);
+    view_set_enter_callback(browser->view, fliplock_pswrd_browser_enter_callback);
+    view_set_exit_callback(browser->view, fliplock_pswrd_browser_exit_callback);
     with_view_model(
         browser->view,
         FlipLockPswrdBrowserModel * model,
         {
             model->draw_string = furi_string_alloc();
-            memset(
-                model->icon_ids,
-                FLIPLOCK_PSWRD_BROWSER_ICON_NONE,
-                sizeof(model->icon_ids));
+            memset(model->icon_ids, FLIPLOCK_PSWRD_BROWSER_ICON_NONE, sizeof(model->icon_ids));
         },
         false);
 
@@ -850,27 +697,17 @@ void fliplock_pswrd_browser_reset(FlipLockPswrdBrowser* browser) {
         true);
 }
 
-void fliplock_pswrd_browser_set_header(
-    FlipLockPswrdBrowser* browser,
-    const char* header) {
+void fliplock_pswrd_browser_set_header(FlipLockPswrdBrowser* browser, const char* header) {
     furi_check(browser);
 
     with_view_model(
         browser->view,
         FlipLockPswrdBrowserModel * model,
-        {
-            snprintf(
-                model->header,
-                sizeof(model->header),
-                "%s",
-                header != NULL ? header : "");
-        },
+        { snprintf(model->header, sizeof(model->header), "%s", header != NULL ? header : ""); },
         true);
 }
 
-void fliplock_pswrd_browser_set_has_parent(
-    FlipLockPswrdBrowser* browser,
-    bool has_parent) {
+void fliplock_pswrd_browser_set_has_parent(FlipLockPswrdBrowser* browser, bool has_parent) {
     furi_check(browser);
     with_view_model(
         browser->view,
@@ -879,8 +716,7 @@ void fliplock_pswrd_browser_set_has_parent(
         true);
 }
 
-bool fliplock_pswrd_browser_get_has_parent(
-    const FlipLockPswrdBrowser* browser) {
+bool fliplock_pswrd_browser_get_has_parent(const FlipLockPswrdBrowser* browser) {
     bool has_parent = false;
 
     furi_check(browser);
@@ -904,23 +740,16 @@ void fliplock_pswrd_browser_add_item(
         FlipLockPswrdBrowserModel * model,
         {
             if(model->item_count < FLIPLOCK_PASSWORD_BROWSER_MAX_ITEMS) {
-                FlipLockPswrdBrowserItem* item =
-                    &model->items[model->item_count++];
+                FlipLockPswrdBrowserItem* item = &model->items[model->item_count++];
                 item->type = type;
                 item->icon_id = icon_id;
-                snprintf(
-                    item->label,
-                    sizeof(item->label),
-                    "%s",
-                    label != NULL ? label : "");
+                snprintf(item->label, sizeof(item->label), "%s", label != NULL ? label : "");
             }
         },
         true);
 }
 
-void fliplock_pswrd_browser_set_selected_item(
-    FlipLockPswrdBrowser* browser,
-    uint32_t index) {
+void fliplock_pswrd_browser_set_selected_item(FlipLockPswrdBrowser* browser, uint32_t index) {
     furi_check(browser);
 
     with_view_model(
@@ -928,9 +757,7 @@ void fliplock_pswrd_browser_set_selected_item(
         FlipLockPswrdBrowserModel * model,
         {
             model->selected_index =
-                (model->item_count == 0U) ?
-                    0U :
-                    ((index < model->item_count) ? index : 0U);
+                (model->item_count == 0U) ? 0U : ((index < model->item_count) ? index : 0U);
             model->scroll_counter = 0U;
         },
         true);
@@ -938,8 +765,7 @@ void fliplock_pswrd_browser_set_selected_item(
     fliplock_pswrd_browser_sync_icons(browser);
 }
 
-uint32_t fliplock_pswrd_browser_get_selected_item(
-    const FlipLockPswrdBrowser* browser) {
+uint32_t fliplock_pswrd_browser_get_selected_item(const FlipLockPswrdBrowser* browser) {
     uint32_t selected = 0U;
 
     furi_check(browser);
@@ -951,8 +777,7 @@ uint32_t fliplock_pswrd_browser_get_selected_item(
     return selected;
 }
 
-char* fliplock_pswrd_browser_get_selected_label(
-    const FlipLockPswrdBrowser* browser) {
+char* fliplock_pswrd_browser_get_selected_label(const FlipLockPswrdBrowser* browser) {
     char* label = NULL;
 
     furi_check(browser);
@@ -960,8 +785,7 @@ char* fliplock_pswrd_browser_get_selected_label(
         browser->view,
         FlipLockPswrdBrowserModel * model,
         {
-            if(model->item_count > 0U &&
-               model->selected_index < model->item_count) {
+            if(model->item_count > 0U && model->selected_index < model->item_count) {
                 label = model->items[model->selected_index].label;
             }
         },
@@ -969,9 +793,7 @@ char* fliplock_pswrd_browser_get_selected_label(
     return label;
 }
 
-void fliplock_pswrd_browser_set_action_selected(
-    FlipLockPswrdBrowser* browser,
-    uint32_t index) {
+void fliplock_pswrd_browser_set_action_selected(FlipLockPswrdBrowser* browser, uint32_t index) {
     furi_check(browser);
 
     with_view_model(
@@ -979,14 +801,12 @@ void fliplock_pswrd_browser_set_action_selected(
         FlipLockPswrdBrowserModel * model,
         {
             model->action_selected_index =
-                fliplock_pswrd_browser_clamp_action_index_for_model(
-                    model, index);
+                fliplock_pswrd_browser_clamp_action_index_for_model(model, index);
         },
         true);
 }
 
-uint32_t fliplock_pswrd_browser_get_action_selected(
-    const FlipLockPswrdBrowser* browser) {
+uint32_t fliplock_pswrd_browser_get_action_selected(const FlipLockPswrdBrowser* browser) {
     uint32_t selected = 0U;
 
     furi_check(browser);
@@ -1001,9 +821,7 @@ uint32_t fliplock_pswrd_browser_get_action_selected(
     return selected;
 }
 
-void fliplock_pswrd_browser_set_action_menu_open(
-    FlipLockPswrdBrowser* browser,
-    bool open) {
+void fliplock_pswrd_browser_set_action_menu_open(FlipLockPswrdBrowser* browser, bool open) {
     furi_check(browser);
     with_view_model(
         browser->view,
@@ -1012,8 +830,7 @@ void fliplock_pswrd_browser_set_action_menu_open(
         true);
 }
 
-bool fliplock_pswrd_browser_is_action_menu_open(
-    const FlipLockPswrdBrowser* browser) {
+bool fliplock_pswrd_browser_is_action_menu_open(const FlipLockPswrdBrowser* browser) {
     bool open = false;
 
     furi_check(browser);
@@ -1025,8 +842,8 @@ bool fliplock_pswrd_browser_is_action_menu_open(
     return open;
 }
 
-FlipLockPswrdBrowserItemType fliplock_pswrd_browser_get_selected_type(
-    const FlipLockPswrdBrowser* browser) {
+FlipLockPswrdBrowserItemType
+    fliplock_pswrd_browser_get_selected_type(const FlipLockPswrdBrowser* browser) {
     FlipLockPswrdBrowserItemType type = FlipLockPswrdBrowserItemAdd;
 
     furi_check(browser);
@@ -1034,8 +851,7 @@ FlipLockPswrdBrowserItemType fliplock_pswrd_browser_get_selected_type(
         browser->view,
         FlipLockPswrdBrowserModel * model,
         {
-            if(model->item_count > 0U &&
-               model->selected_index < model->item_count) {
+            if(model->item_count > 0U && model->selected_index < model->item_count) {
                 type = model->items[model->selected_index].type;
             }
         },

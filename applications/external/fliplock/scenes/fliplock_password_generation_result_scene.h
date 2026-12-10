@@ -6,8 +6,7 @@
 extern "C" {
 #endif
 
-#define FLIPLOCK_PASSWORD_GENERATION_RESULT_FLAG \
-    "Password Generation Result"
+#define FLIPLOCK_PASSWORD_GENERATION_RESULT_FLAG "Password Generation Result"
 
 typedef enum {
     FlipLockPasswordGenerationResultEventContinue,
@@ -15,9 +14,7 @@ typedef enum {
 } FlipLockPasswordGenerationResultEvent;
 
 void fliplock_password_generation_result_on_enter(void* context);
-bool fliplock_password_generation_result_on_event(
-    void* context,
-    SceneManagerEvent event);
+bool fliplock_password_generation_result_on_event(void* context, SceneManagerEvent event);
 void fliplock_password_generation_result_on_exit(void* context);
 
 #ifdef __cplusplus

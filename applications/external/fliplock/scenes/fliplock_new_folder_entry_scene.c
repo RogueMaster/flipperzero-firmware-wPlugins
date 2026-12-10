@@ -5,17 +5,14 @@ void fliplock_new_folder_entry_name_submit_callback(void* context) {
     furi_assert(app->current_display_path != NULL);
     furi_assert(app->new_folder_label_buffer != NULL);
 
-    FuriString* dir_create_path =
-        furi_string_alloc_set(app->current_display_path);
+    FuriString* dir_create_path = furi_string_alloc_set(app->current_display_path);
     path_append(dir_create_path, app->new_folder_label_buffer);
 
-    FS_Error dir_create_error = storage_common_mkdir(
-        app->storage, furi_string_get_cstr(dir_create_path));
+    FS_Error dir_create_error =
+        storage_common_mkdir(app->storage, furi_string_get_cstr(dir_create_path));
 
     if(dir_create_error != FSE_OK) {
-        FURI_LOG_E(
-            FLIPLOCK_NEW_FOLDER_ENTRY_SCENE_FLAG,
-            "Failed to create new directory");
+        FURI_LOG_E(FLIPLOCK_NEW_FOLDER_ENTRY_SCENE_FLAG, "Failed to create new directory");
         if(dir_create_path) {
             furi_string_free(dir_create_path);
         }
@@ -50,13 +47,10 @@ void fliplock_new_folder_entry_on_enter(void* context) {
         FLIPLOCK_FOLDER_NAME_MAX_SIZE,
         clear_text);
 
-    view_dispatcher_switch_to_view(
-        app->view_dispatcher, FlipLockModules_TextInputEditor);
+    view_dispatcher_switch_to_view(app->view_dispatcher, FlipLockModules_TextInputEditor);
 }
 
-bool fliplock_new_folder_entry_on_event(
-    void* context,
-    SceneManagerEvent event) {
+bool fliplock_new_folder_entry_on_event(void* context, SceneManagerEvent event) {
     App* app = context;
 
     switch(event.type) {

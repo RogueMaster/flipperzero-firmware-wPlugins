@@ -6,13 +6,11 @@ void fliplock_password_generation_callback(void* context, uint32_t index) {
     switch(index) {
     case FlipLockPasswordGenerationItemEnterManually:
         scene_manager_handle_custom_event(
-            app->scene_manager,
-            FlipLockPasswordGenerationEventManualEntryRequest);
+            app->scene_manager, FlipLockPasswordGenerationEventManualEntryRequest);
         break;
     case FlipLockPasswordGenerationItemGenerate:
         scene_manager_handle_custom_event(
-            app->scene_manager,
-            FlipLockPasswordGenerationEventGenerateRequest);
+            app->scene_manager, FlipLockPasswordGenerationEventGenerateRequest);
         break;
     default:
         break;
@@ -39,16 +37,13 @@ void fliplock_password_generation_on_enter(void* context) {
         fliplock_password_generation_callback,
         app);
 
-    view_dispatcher_switch_to_view(
-        app->view_dispatcher, FlipLockModules_Submenu);
+    view_dispatcher_switch_to_view(app->view_dispatcher, FlipLockModules_Submenu);
 
     furi_string_free(manualString);
     furi_string_free(generateString);
 }
 
-bool fliplock_password_generation_on_event(
-    void* context,
-    SceneManagerEvent event) {
+bool fliplock_password_generation_on_event(void* context, SceneManagerEvent event) {
     App* app = context;
     bool consumed = false;
 
@@ -56,14 +51,12 @@ bool fliplock_password_generation_on_event(
     case SceneManagerEventTypeCustom:
         switch(event.event) {
         case FlipLockPasswordGenerationEventManualEntryRequest:
-            scene_manager_next_scene(
-                app->scene_manager, FlipLockScene_EnterPassword);
+            scene_manager_next_scene(app->scene_manager, FlipLockScene_EnterPassword);
             consumed = true;
             break;
         case FlipLockPasswordGenerationEventGenerateRequest:
             scene_manager_next_scene(
-                app->scene_manager,
-                FlipLockScene_PasswordGenerationConfirmation);
+                app->scene_manager, FlipLockScene_PasswordGenerationConfirmation);
             consumed = true;
             break;
         }

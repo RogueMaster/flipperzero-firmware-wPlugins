@@ -1,8 +1,6 @@
 #include "fliplock_injection_complete_scene.h"
 
-void fliplock_injection_complete_result_callback(
-    DialogExResult result,
-    void* context) {
+void fliplock_injection_complete_result_callback(DialogExResult result, void* context) {
     App* app = context;
 
     switch(result) {
@@ -21,25 +19,15 @@ void fliplock_injection_complete_on_enter(void* context) {
     notification_message(app->notifier, &vibro_pulse_sequence);
 
     dialog_ex_reset(app->dialog);
-    dialog_ex_set_header(
-        app->dialog,
-        "Injection Complete!",
-        64U,
-        32U,
-        AlignCenter,
-        AlignCenter);
+    dialog_ex_set_header(app->dialog, "Injection Complete!", 64U, 32U, AlignCenter, AlignCenter);
     dialog_ex_set_center_button_text(app->dialog, "Continue");
-    dialog_ex_set_result_callback(
-        app->dialog, fliplock_injection_complete_result_callback);
+    dialog_ex_set_result_callback(app->dialog, fliplock_injection_complete_result_callback);
     dialog_ex_set_context(app->dialog, app);
 
-    view_dispatcher_switch_to_view(
-        app->view_dispatcher, FlipLockModules_Dialog);
+    view_dispatcher_switch_to_view(app->view_dispatcher, FlipLockModules_Dialog);
 }
 
-bool fliplock_injection_complete_on_event(
-    void* context,
-    SceneManagerEvent event) {
+bool fliplock_injection_complete_on_event(void* context, SceneManagerEvent event) {
     App* app = context;
     bool consumed = false;
 

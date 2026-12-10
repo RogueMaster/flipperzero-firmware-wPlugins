@@ -14,9 +14,7 @@ typedef enum {
 } FlipLockInjectionCompleteEvent;
 
 void fliplock_injection_complete_on_enter(void* context);
-bool fliplock_injection_complete_on_event(
-    void* context,
-    SceneManagerEvent event);
+bool fliplock_injection_complete_on_event(void* context, SceneManagerEvent event);
 void fliplock_injection_complete_on_exit(void* context);
 
 #ifdef __cplusplus

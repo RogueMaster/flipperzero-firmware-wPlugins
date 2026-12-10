@@ -5,9 +5,7 @@ void fliplock_password_name_entry_result_callback(void* context) {
     furi_assert(app->current_display_path != NULL);
 
     if(!app->new_password_label_buffer) {
-        FURI_LOG_E(
-            FLIPLOCK_PASSWORD_NAME_ENTRY_FLAG,
-            "Failed to populate password label buffer");
+        FURI_LOG_E(FLIPLOCK_PASSWORD_NAME_ENTRY_FLAG, "Failed to populate password label buffer");
 
         return;
     }
@@ -21,8 +19,7 @@ void fliplock_password_name_entry_on_enter(void* context) {
     bool clear_text = false;
 
     if(!app->new_password_label_buffer) {
-        app->new_password_label_buffer =
-            malloc(FLIPLOCK_ENTRY_NAME_MAX_SIZE);
+        app->new_password_label_buffer = malloc(FLIPLOCK_ENTRY_NAME_MAX_SIZE);
         app->new_password_label_buffer[0] = '\0';
     }
 
@@ -41,25 +38,19 @@ void fliplock_password_name_entry_on_enter(void* context) {
         FLIPLOCK_ENTRY_NAME_MAX_SIZE,
         clear_text);
 
-    view_dispatcher_switch_to_view(
-        app->view_dispatcher, FlipLockModules_TextInputEditor);
+    view_dispatcher_switch_to_view(app->view_dispatcher, FlipLockModules_TextInputEditor);
 }
 
-bool fliplock_password_name_entry_on_event(
-    void* context,
-    SceneManagerEvent event) {
+bool fliplock_password_name_entry_on_event(void* context, SceneManagerEvent event) {
     App* app = context;
     bool consumed = false;
 
     switch(event.type) {
     case SceneManagerEventTypeBack:
-        if(app->new_password_label_buffer &&
-           strlen(app->new_password_label_buffer) == 0) {
+        if(app->new_password_label_buffer && strlen(app->new_password_label_buffer) == 0) {
             free(app->new_password_label_buffer);
             app->new_password_label_buffer = NULL;
-            FURI_LOG_D(
-                FLIPLOCK_PASSWORD_NAME_ENTRY_FLAG,
-                "Freed password label buffer");
+            FURI_LOG_D(FLIPLOCK_PASSWORD_NAME_ENTRY_FLAG, "Freed password label buffer");
         }
         break;
     case SceneManagerEventTypeCustom:

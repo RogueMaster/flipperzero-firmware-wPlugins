@@ -6,10 +6,8 @@ void fliplock_rename_folder_scene_result_callback(void* context) {
     furi_assert(app->new_folder_label_buffer != NULL);
     furi_assert(app->old_folder_label_buffer != NULL);
 
-    FuriString* old_folder_path =
-        furi_string_alloc_set(app->current_display_path);
-    FuriString* dir_new_path =
-        furi_string_alloc_set(app->current_display_path);
+    FuriString* old_folder_path = furi_string_alloc_set(app->current_display_path);
+    FuriString* dir_new_path = furi_string_alloc_set(app->current_display_path);
     path_append(old_folder_path, app->old_folder_label_buffer);
     path_append(dir_new_path, app->new_folder_label_buffer);
 
@@ -21,13 +19,10 @@ void fliplock_rename_folder_scene_result_callback(void* context) {
     }
 
     FS_Error dir_rename_error = storage_common_rename(
-        app->storage,
-        furi_string_get_cstr(old_folder_path),
-        furi_string_get_cstr(dir_new_path));
+        app->storage, furi_string_get_cstr(old_folder_path), furi_string_get_cstr(dir_new_path));
 
     if(dir_rename_error != FSE_OK) {
-        FURI_LOG_E(
-            FLIPLOCK_RENAME_FOLDER_FLAG, "Failed to rename directory");
+        FURI_LOG_E(FLIPLOCK_RENAME_FOLDER_FLAG, "Failed to rename directory");
         if(dir_new_path) {
             furi_string_free(dir_new_path);
         }
@@ -64,12 +59,9 @@ void fliplock_rename_folder_scene_on_enter(void* context) {
         FLIPLOCK_FOLDER_NAME_MAX_SIZE,
         clear_text);
 
-    view_dispatcher_switch_to_view(
-        app->view_dispatcher, FlipLockModules_TextInputEditor);
+    view_dispatcher_switch_to_view(app->view_dispatcher, FlipLockModules_TextInputEditor);
 }
-bool fliplock_rename_folder_scene_on_event(
-    void* context,
-    SceneManagerEvent event) {
+bool fliplock_rename_folder_scene_on_event(void* context, SceneManagerEvent event) {
     App* app = context;
     bool consumed = false;
 
