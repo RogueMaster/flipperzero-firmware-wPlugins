@@ -105,6 +105,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - Added: [Proxmark5 v1.0 (By Rfid Research Group)](https://github.com/RfidResearchGroup/Proxmark5_FlipperZero_FAP)
 - NFC: [Fix MIFARE Classic emulation reads failing on the first try: encrypted replies are no longer cut short (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1267)
 - NFC: [Save emulation sessions as Proxmark3 `.trace` files (NFC > Debug > Emulation Trace, while Debug is on) (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1265)
+- NFC: [Fix card emulation not being heard by some readers on some Flippers: softer load modulation & Fix FeliCa emulation leaving the NFC chip on factory defaults until reboot (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1272)
 
 <a name="release"></a>
 

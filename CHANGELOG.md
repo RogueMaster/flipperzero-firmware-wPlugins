@@ -1,6 +1,6 @@
 ## Main changes
 - Current API: 88.32
-- Apps: Build tag (**8dec2026**) - **Check out more Apps updates and fixes by following** [this link](https://github.com/xMasterX/all-the-plugins/commits/dev)
+- Apps: Build tag (**9dec2026**) - **Check out more Apps updates and fixes by following** [this link](https://github.com/xMasterX/all-the-plugins/commits/dev)
 - GUI: Add reusable `WheelInput` big-digit numeric picker module to firmware API
 - SubGHz: Add manual frequency entry in Read Config (Debug) and frequency/modulation editing in Signal Settings
 - NFC: Stop Opal, Myki and ITSO parsers crashing on a DESFire file that was not read (#1255) (by @Endika | PR #1255)
@@ -11,5 +11,7 @@
 - Desktop: **Free 12 KB of flash by loading the level-up animations from the SD card** (by @mishamyte | PR #1263 | Closes #1262)
 - NFC: **Fix MIFARE Classic emulation reads failing on the first try: encrypted replies are no longer cut short** (by @mishamyte | PR #1269 | Fixes #1267)
 - NFC: **Save emulation sessions as Proxmark3 `.trace` files** (NFC > Debug > Emulation Trace, while Debug is on) (by @mishamyte | PR #1266 | Closes #1265)
+- NFC: **Fix card emulation not being heard by some readers on some Flippers: softer load modulation** (by @mishamyte | PR #1272 | Fixes #1270)
+- NFC: **Fix FeliCa emulation leaving the NFC chip on factory defaults until reboot** (by @mishamyte | PR #1272 | Fixes #1271)
 ## Other changes
 - None yet.
