@@ -1,0 +1,6 @@
+0x27,0x41,JRW Gantoku,Iwakuni,0,JR,JR-R16,岩徳線,岩国
+0x27,0x42,JRW Gantoku,Nishi-Iwakuni,0,JR,,岩徳線,西岩国
+0x27,0x43,JRW Gantoku,Kawanishi,0,JR,,岩徳線,川西
+0x27,0x44,JRW Gantoku,Hashirano,0,JR,,岩徳線,柱野
+0x27,0x45,JRW Gantoku,Kimmeiji,0,JR,,岩徳線,欽明路
+0x27,0x50,JRW Gantoku,Suo-Hanaoka,0,JR,,岩徳線,周防花岡

@@ -1,0 +1,36 @@
+0x23,0x01,JR Tozai,Amagasaki,49,0,JR-H49,JR東西線,尼崎
+0x23,0x03,JR Tozai,Kashima,48,0,JR-H48,JR東西線,加島
+0x23,0x05,JR Tozai,Mitejima,47,0,JR-H47,JR東西線,御幣島
+0x23,0x07,JR Tozai,Ebie,46,0,JR-H46,JR東西線,海老江
+0x23,0x08,JR Tozai,Shin-Fukushima,45,0,JR-H45,JR東西線,新福島
+0x23,0x09,JR Tozai,Kita-Shinchi,44,0,JR-H44,JR東西線,北新地
+0x23,0x0B,JR Tozai,Osaka-Temmangu,43,0,JR-H43,JR東西線,大阪天満宮
+0x23,0x0D,JR Tozai,Osakajo-Kitazume,42,0,JR-H42,JR東西線,大阪城北詰
+0x23,0x42,Hakubi,Kiyone,6,0,,伯備線,清音
+0x23,0x43,Hakubi,Soja,7,0,,伯備線,総社
+0x23,0x44,Hakubi,Gokei,8,0,JR-V08,伯備線,豪渓
+0x23,0x46,Hakubi,Hiwa,9,0,JR-V09,伯備線,日羽
+0x23,0x47,Hakubi,Minagi,10,0,JR-V10,伯備線,美袋
+0x23,0x48,Hakubi,Bitchu-Hirose,11,0,JR-V11,伯備線,備中広瀬
+0x23,0x49,Hakubi,Bitchu-Takahashi,12,0,JR-V12,伯備線,備中高梁
+0x23,0x4A,Hakubi,Kinoyama,13,0,,,
+0x23,0x4B,Hakubi,Bitchu-Kawamo,14,0,JR-V13,伯備線,木野山
+0x23,0x4C,Hakubi,Hokoku,15,0,JR-V14,伯備線,備中川面
+0x23,0x4E,Hakubi,Ikura,16,0,JR-V16,伯備線,井倉
+0x23,0x4F,Hakubi,Ishiga,17,0,,,
+0x23,0x51,Hakubi,Niimi,18,0,,伯備線,新見
+0x23,0x4D,JRW Hakubi,Hokoku,0,JR,JR-V15,伯備線,方谷
+0x23,0x50,JRW Hakubi,Ishiga,0,JR,JR-V17,伯備線,石蟹
+0x23,0x52,JRW Hakubi,Nunohara,0,JR,,伯備線,布原
+0x23,0x53,JRW Hakubi,Bitchu-Kojiro,0,JR,,伯備線,備中神代
+0x23,0x54,JRW Hakubi,Ashidachi,0,JR,,伯備線,足立
+0x23,0x56,JRW Hakubi,Niizato,0,JR,CR03,伯備線,新郷
+0x23,0x57,JRW Hakubi,Kami-Iwami,0,JR,,伯備線,上石見
+0x23,0x58,JRW Hakubi,Shoyama,0,JR,,伯備線,生山
+0x23,0x59,JRW Hakubi,Kamisuge,0,JR,,伯備線,上菅
+0x23,0x5B,JRW Hakubi,Kurosaka,0,JR,,伯備線,黒坂
+0x23,0x5C,JRW Hakubi,Neu,0,JR,,伯備線,根雨
+0x23,0x5D,JRW Hakubi,Muko,0,JR,,伯備線,武庫
+0x23,0x5E,JRW Hakubi,Ebi,0,JR,,伯備線,江尾
+0x23,0x60,JRW Hakubi,Hoki-Mizoguchi,0,JR,,伯備線,伯耆溝口
+0x23,0x61,JRW Hakubi,Kishimoto,0,JR,,伯備線,岸本

@@ -1,0 +1,11 @@
+0xA4,0x07,Hankyu Senri,Tenjimbashisuji Rokuchome,0,HK,,千里線,天神橋筋六丁目
+0xA4,0x09,Hankyu Senri,Kunijima,0,HK,,千里線,柴島
+0xA4,0x0B,Hankyu Senri,Awaji,0,HK,HK-63,千里線,淡路
+0xA4,0x0D,Hankyu Senri,Shimo-Shinjo,0,HK,HK-88,千里線,下新庄
+0xA4,0x0F,Hankyu Senri,Suita,0,HK,HK-89,千里線,吹田
+0xA4,0x11,Hankyu Senri,Toyotsu,0,HK,HK-90,千里線,豊津
+0xA4,0x13,Hankyu Senri,Kandai-mae,0,HK,HK-91,千里線,関大前
+0xA4,0x15,Hankyu Senri,Senriyama,0,HK,HK-92,千里線,千里山
+0xA4,0x17,Hankyu Senri,Minami-Senri,0,HK,HK-93,千里線,南千里
+0xA4,0x19,Hankyu Senri,Yamada,0,HK,HK-94,千里線,山田
+0xA4,0x1B,Hankyu Senri,Kita-Senri,0,HK,HK-95,千里線,北千里

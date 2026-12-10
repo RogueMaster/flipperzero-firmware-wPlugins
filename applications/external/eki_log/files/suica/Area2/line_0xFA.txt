@@ -1,0 +1,16 @@
+0xFA,0xA5,Kobe Sub Seishin,Seishin-chuo,0,KS,,西神延伸線,西神中央
+0xFA,0xA7,Kobe Sub Seishin,Seishin-minami,0,KS,,西神延伸線,西神南
+0xFA,0xA9,Kobe Sub Seishin,Ikawadani,0,KS,,西神延伸線,伊川谷
+0xFA,0xAA,Kobe Sub Seishin,Gakuen-Toshi,0,KS,,西神延伸線,学園都市
+0xFA,0xAD,Kobe Sub Seishin,Sogo Undo Koen,0,KS,S13,西神延伸線,総合運動公園
+0xFA,0xAF,Kobe Sub Seishin,Myodani,0,KS,S12,西神線,名谷
+0xFA,0xB1,Kobe Sub Seishin,Myohoji,0,KS,S11,西神線,妙法寺
+0xFA,0xB3,Kobe Sub Seishin,Itayado,0,KS,S10,西神線,板宿
+0xFA,0xB4,Kobe Sub Yamate,Shin-Nagata,0,KS,,山手線,新長田
+0xFA,0xB5,Kobe Sub Yamate,Nagata,0,KS,,山手線,長田
+0xFA,0xB7,Kobe Sub Yamate,Kamisawa,0,KS,,山手線,上沢
+0xFA,0xB9,Kobe Sub Yamate,Minatogawa-koen,0,KS,,山手線,湊川公園
+0xFA,0xBB,Kobe Sub Yamate,Okurayama,0,KS,TY15,山手線,大倉山
+0xFA,0xBD,Kobe Sub Yamate,Kenchomae,0,KS,,山手線,県庁前
+0xFA,0xBE,Kobe Sub Yamate,Sannomiya,0,KS,,山手線,三宮
+0xFA,0xBF,Kobe Sub Yamate,Shin-Kobe,0,KS,S02,山手線,新神戸

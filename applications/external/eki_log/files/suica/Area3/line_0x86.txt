@@ -1,0 +1,16 @@
+0x86,0x34,Sapporo Namboku,Aso,0,SS,N01,南北線,麻生
+0x86,0x36,Sapporo Namboku,Kita-Sanjuyo-Jo,0,SS,N02,南北線,北34条
+0x86,0x38,Sapporo Namboku,Kita-Nijuyo-Jo,0,SS,N03,南北線,北24条
+0x86,0x3A,Sapporo Namboku,Kita-Juhachi-Jo,0,SS,N04,南北線,北18条
+0x86,0x3C,Sapporo Namboku,Kita-Juni-Jo,0,SS,N05,南北線,北12条
+0x86,0x3E,Sapporo Namboku,Sapporo,0,SS,N06,南北線,さっぽろ
+0x86,0x40,Sapporo Namboku,Odori,0,SS,N07,南北線,大通
+0x86,0x42,Sapporo Namboku,Susukino,0,SS,N08,南北線,すすきの
+0x86,0x44,Sapporo Namboku,Nakajima-Koen,0,SS,N09,南北線,中島公園
+0x86,0x46,Sapporo Namboku,Horohira-Bashi,0,SS,N10,南北線,幌平橋
+0x86,0x48,Sapporo Namboku,Nakanoshima,0,SS,N11,南北線,中の島
+0x86,0x4A,Sapporo Namboku,Hiragishi,0,SS,N12,南北線,平岸
+0x86,0x4C,Sapporo Namboku,Minami-Hiragishi,0,SS,N13,南北線,南平岸
+0x86,0x4E,Sapporo Namboku,Sumikawa,0,SS,N14,南北線,澄川
+0x86,0x50,Sapporo Namboku,Jieitai-Mae,0,SS,N15,南北線,自衛隊前
+0x86,0x52,Sapporo Namboku,Makomanai,0,SS,N16,南北線,真駒内

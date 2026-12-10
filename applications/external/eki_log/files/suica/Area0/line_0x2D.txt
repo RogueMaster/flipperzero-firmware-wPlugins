@@ -1,0 +1,13 @@
+0x2D,0x42,Kabe,Mitaki,4,0,JR-B04,可部線,三滝
+0x2D,0x43,Kabe,Aki-Nagatsuka,5,0,JR-B05,可部線,安芸長束
+0x2D,0x44,Kabe,Shimo-Gion,6,0,JR-B06,可部線,下祇園
+0x2D,0x46,Kabe,Furuichibashi,7,0,JR-B07,可部線,古市橋
+0x2D,0x47,Kabe,Omachi,8,0,JR-B08,可部線,大町
+0x2D,0x48,Kabe,Midorii,9,0,JR-B09,可部線,緑井
+0x2D,0x49,Kabe,Shichikendjaya,10,0,JR-B10,可部線,七軒茶屋
+0x2D,0x4A,Kabe,Bairin,11,0,JR-B11,可部線,梅林
+0x2D,0x4B,Kabe,Kami-Yagi,12,0,JR-B12,可部線,上八木
+0x2D,0x4C,Kabe,Nakashima,13,0,JR-B13,可部線,中島
+0x2D,0x4D,Kabe,Kabe,14,0,JR-B14,可部線,可部
+0x2D,0x4E,Kabe,Kodo-Homachigawa,15,0,JR-B15,,
+0x2D,0x4F,Kabe,Aki-Kameyama,16,0,JR-B16,,

@@ -1,0 +1,24 @@
+0x69,0x0B,JRW Gakkentoshi,Katamachi,0,JR,,片町線,片町
+0x69,0x0C,JRW Gakkentoshi,Kyobashi,0,JR,,片町線,京橋
+0x69,0x0D,JRW Gakkentoshi,Shigino,0,JR,,片町線,鴫野
+0x69,0x0E,JRW Gakkentoshi,Hanaten,0,JR,JR-H39,片町線,放出
+0x69,0x10,JRW Gakkentoshi,Tokuan,0,JR,JR-H38,片町線,徳庵
+0x69,0x11,JRW Gakkentoshi,Konoikeshinden,0,JR,JR-H37,片町線,鴻池新田
+0x69,0x12,JRW Gakkentoshi,Suminodo,0,JR,JR-H36,片町線,住道
+0x69,0x13,JRW Gakkentoshi,Nozaki,0,JR,JR-H35,片町線,野崎
+0x69,0x15,JRW Gakkentoshi,Shijonawate,0,JR,JR-H34,片町線,四条畷
+0x69,0x16,JRW Gakkentoshi,Shinobugaoka,0,JR,JR-H33,片町線,忍ケ丘
+0x69,0x17,JRW Gakkentoshi,Neyagawa-Koen,0,JR,JR-H32,片町線,寝屋川公園
+0x69,0x18,JRW Gakkentoshi,Hoshida,0,JR,JR-H31,片町線,星田
+0x69,0x19,JRW Gakkentoshi,Kawachi-Iwafune,0,JR,JR-H30,片町線,河内磐船
+0x69,0x1A,JRW Gakkentoshi,Tsuda,0,JR,JR-H29,片町線,津田
+0x69,0x1B,JRW Gakkentoshi,Fujisaka,0,JR,JR-H28,片町線,藤阪
+0x69,0x1C,JRW Gakkentoshi,Nagao,0,JR,JR-H27,片町線,長尾
+0x69,0x1D,JRW Gakkentoshi,Matsuiyamate,0,JR,JR-H26,片町線,松井山手
+0x69,0x1E,JRW Gakkentoshi,Osumi,0,JR,JR-H25,片町線,大住
+0x69,0x1F,JRW Gakkentoshi,Kyotanabe,0,JR,JR-H24,片町線,京田辺
+0x69,0x20,JRW Gakkentoshi,Doshishamae,0,JR,JR-H23,片町線,同志社前
+0x69,0x21,JRW Gakkentoshi,JR Miyamaki,0,JR,JR-H22,片町線,JR三山木
+0x69,0x22,JRW Gakkentoshi,Shimokoma,0,JR,JR-H21,片町線,下狛
+0x69,0x23,JRW Gakkentoshi,Hosono,0,JR,JR-H20,片町線,祝園
+0x69,0x24,JRW Gakkentoshi,Nishi-Kizu,0,JR,JR-H19,片町線,西木津

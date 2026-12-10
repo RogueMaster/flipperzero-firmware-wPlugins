@@ -1,0 +1,9 @@
+0xD2,0x09,Eiden Kurama,Hachimanmae,0,EI,NK44-3,鞍馬線,八幡前
+0xD2,0x0A,Eiden Kurama,Iwakura,0,EI,IY07,鞍馬線,岩倉
+0xD2,0x0C,Eiden Kurama,Kino,0,EI,,鞍馬線,木野
+0xD2,0x0D,Eiden Kurama,Kyoto Seikadai-mae,0,EI,,鞍馬線,京都精華大前
+0xD2,0x0E,Eiden Kurama,Nikenchaya,0,EI,,鞍馬線,二軒茶屋
+0xD2,0x0F,Eiden Kurama,Ichihara,0,EI,,鞍馬線,市原
+0xD2,0x10,Eiden Kurama,Ninose,0,EI,,鞍馬線,二ノ瀬
+0xD2,0x11,Eiden Kurama,Kibuneguchi,0,EI,,鞍馬線,貴船口
+0xD2,0x12,Eiden Kurama,Kurama,0,EI,,鞍馬線,鞍馬

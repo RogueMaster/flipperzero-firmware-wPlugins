@@ -1,0 +1,14 @@
+0xF3,0x03,Oedo,Morishita,13,0,E-13,12号線 大江戸線,森下
+0xF3,0x05,Oedo,Ryogoku,12,0,E12,12号線 大江戸線,両国
+0xF3,0x07,Oedo,Kuramae,11,0,E11,12号線 大江戸線,蔵前
+0xF3,0x09,Oedo,Shin-okachimachi,10,0,E10,12号線 大江戸線,新御徒町
+0xF3,0x0B,Oedo,Ueno-okachimachi,9,0,E-09,12号線 大江戸線,上野御徒町
+0xF3,0x0D,Oedo,Hongo-sanchome,8,0,E-08,12号線 大江戸線,本郷三丁目
+0xF3,0x0F,Oedo,Kasuga,7,0,E-07,12号線 大江戸線,春日
+0xF3,0x11,Oedo,Iidabashi,6,0,E06,12号線 大江戸線,飯田橋
+0xF3,0x13,Oedo,Ushigome-kagurazaka,5,0,E-05,12号線 大江戸線,牛込神楽坂
+0xF3,0x15,Oedo,Ushigome-yanagicho,4,0,E-04,12号線 大江戸線,牛込柳町
+0xF3,0x17,Oedo,Wakamatsu-kawada,3,0,E-03,12号線 大江戸線,若松河田
+0xF3,0x19,Oedo,Higashi-shinjuku,2,0,E-02,12号線 大江戸線,東新宿
+0xF3,0x1B,Oedo,Shinjuku-nishiguchi,1,0,E01,12号線 大江戸線,新宿西口
+0xF3,0x1D,Oedo,Tochomae,28,0,E28,12号線 大江戸線,都庁前

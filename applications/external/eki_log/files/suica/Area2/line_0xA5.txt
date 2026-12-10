@@ -1,0 +1,4 @@
+0xA5,0x2D,Hankyu Arashiyama,Katsura,0,HK,HK-81,嵐山線,桂
+0xA5,0x2F,Hankyu Arashiyama,Kami-Katsura,0,HK,HK-96,嵐山線,上桂
+0xA5,0x31,Hankyu Arashiyama,Matsuo-Taisha,0,HK,HK-97,嵐山線,松尾大社
+0xA5,0x33,Hankyu Arashiyama,Arashiyama,0,HK,HK-98,嵐山線,嵐山

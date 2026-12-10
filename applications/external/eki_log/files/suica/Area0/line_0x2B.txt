@@ -1,0 +1,12 @@
+0x2B,0x42,JRW Mine,Yunoto,0,JR,,美祢線,湯ノ峠
+0x2B,0x43,JRW Mine,Atsu,0,JR,,美祢線,厚保
+0x2B,0x44,JRW Mine,Shirogahara,0,JR,,美祢線,四郎ケ原
+0x2B,0x46,JRW Mine,Minami-Omine,0,JR,,美祢線,南大嶺
+0x2B,0x47,JRW Mine,Mine,0,JR,,美祢線,美祢
+0x2B,0x48,JRW Mine,Shigeyasu,0,JR,,美祢線,重安
+0x2B,0x49,JRW Mine,Ofuku,0,JR,,美祢線,於福
+0x2B,0x4B,JRW Mine,Shibuki,0,JR,,美祢線,渋木
+0x2B,0x4C,JRW Mine,Nagato-Yumoto,0,JR,,美祢線,長門湯本
+0x2B,0x4D,JRW Mine,Itamochi,0,JR,,美祢線,板持
+0x2B,0x4F,JRW San-in,Senzaki,0,JR,,山陰線,仙崎
+0x2B,0xC6,JRH Muroran,Muroran,0,JR,M36,室蘭本線,室蘭

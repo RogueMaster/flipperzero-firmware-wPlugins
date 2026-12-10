@@ -1,0 +1,13 @@
+0xCF,0x01,Randen Arashiyama,Shijo-Omiya,0,RD,A1,嵐山本線,四条大宮
+0xCF,0x04,Randen Arashiyama,Saiin,0,RD,A2,嵐山本線,西院
+0xCF,0x05,Randen Arashiyama,Nishioji-Sanjo,0,RD,A3,嵐山本線,西大路三条
+0xCF,0x06,Randen Arashiyama,Yamanouchi,0,RD,A4,嵐山本線,山ノ内
+0xCF,0x07,Randen Arashiyama,Randen-Tenjingawa,0,RD,A5,嵐山本線,嵐電天神川
+0xCF,0x08,Randen Arashiyama,Kaikonoyashiro,0,RD,A6,嵐山本線,蚕ノ社
+0xCF,0x09,Randen Arashiyama,Uzumasa-Koryuji,0,RD,A7,嵐山本線,太秦広隆寺
+0xCF,0x0B,Randen Arashiyama,Katabiranotsuji,0,RD,A8,嵐山本線,帷子ノ辻
+0xCF,0x0C,Randen Arashiyama,Arisugawa,0,RD,A9,嵐山本線,有栖川
+0xCF,0x0D,Randen Arashiyama,Kurumazaki-jinja,0,RD,A10,嵐山本線,車折神社
+0xCF,0x0E,Randen Arashiyama,Rokuoin,0,RD,A11,嵐山本線,鹿王院
+0xCF,0x0F,Randen Arashiyama,Randen-Saga,0,RD,A12,嵐山本線,嵐電嵯峨
+0xCF,0x10,Randen Arashiyama,Arashiyama,0,RD,A13,嵐山本線,嵐山

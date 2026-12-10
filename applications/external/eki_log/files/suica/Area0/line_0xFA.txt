@@ -1,0 +1,11 @@
+0xFA,0x01,Tokyo Monorail,Monorail Hamamatsucho,1,0,,東京モノレール羽田空港線,浜松町
+0xFA,0x03,Tokyo Monorail,Tennozu Isle,2,0,MO02,東京モノレール羽田空港線,天王洲アイル
+0xFA,0x04,Tokyo Monorail,Oi Keibajo Mae,3,0,MO03,東京モノレール羽田空港線,大井競馬場前
+0xFA,0x05,Tokyo Monorail,Ryutsu Center,4,0,MO04,東京モノレール羽田空港線,流通センター
+0xFA,0x06,Tokyo Monorail,Showajima,5,0,MO05,東京モノレール羽田空港線,昭和島
+0xFA,0x07,Tokyo Monorail,Seibijo,6,0,MO06,東京モノレール羽田空港線,整備場
+0xFA,0x09,Tokyo Monorail,Tenkubashi,7,0,MO07,東京モノレール羽田空港線,天空橋
+0xFA,0x0A,Tokyo Monorail,Haneda Airport T3,8,0,MO08,東京モノレール羽田空港線,羽田空港国際線ビル
+0xFA,0x0B,Tokyo Monorail,Shinseibijo,9,0,MO09,東京モノレール羽田空港線,新整備場
+0xFA,0x0C,Tokyo Monorail,Haneda Airport T1,10,0,MO10,東京モノレール羽田空港線,羽田空港第1ビル
+0xFA,0x0D,Tokyo Monorail,Haneda Airport T2,11,0,MO11,東京モノレール羽田空港線,羽田空港第2ビル

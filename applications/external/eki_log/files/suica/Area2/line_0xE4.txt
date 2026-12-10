@@ -1,0 +1,2 @@
+0xE4,0x03,Kintetsu Domyoji,Kashiwara-minamiguchi,0,KT,N16,道明寺線,柏原南口
+0xE4,0x04,Kintetsu Domyoji,Kashiwara,0,KT,N17,道明寺線,柏原

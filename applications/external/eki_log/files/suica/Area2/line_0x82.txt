@@ -1,0 +1,26 @@
+0x82,0x12,#2 Tanimachi,Dainichi,11,0,T11,2号線(谷町線),大日
+0x82,0x14,#2 Tanimachi,Moriguchi,12,0,T12,2号線(谷町線),守口
+0x82,0x15,#2 Tanimachi,Taishibashi-Imaichi,13,0,T13,2号線(谷町線),太子橋今市
+0x82,0x16,#2 Tanimachi,Sembayashi-Omiya,14,0,T14,2号線(谷町線),千林大宮
+0x82,0x17,#2 Tanimachi,Sekime-Takadono,15,0,T15,2号線(谷町線),関目高殿
+0x82,0x18,#2 Tanimachi,Noe-Uchindai,16,0,T16,2号線(谷町線),野江内代
+0x82,0x19,#2 Tanimachi,Miyakojima,17,0,T17,2号線(谷町線),都島
+0x82,0x1A,#2 Tanimachi,Tenjimbashisuji 6-chome,18,0,T18,2号線(谷町線),天神橋筋六丁目
+0x82,0x1B,#2 Tanimachi,Nakazakicho,19,0,T19,2号線(谷町線),中崎町
+0x82,0x1C,#2 Tanimachi,Higashi-Umeda,20,0,T20,2号線(谷町線),東梅田
+0x82,0x1E,#2 Tanimachi,Minamimorimachi,21,0,T21,2号線(谷町線),南森町
+0x82,0x22,#2 Tanimachi,Temmabashi,22,0,T22,2号線(谷町線),天満橋
+0x82,0x24,#2 Tanimachi,Tanimachi 4-chome,23,0,T23,2号線(谷町線),谷町四丁目
+0x82,0x26,#2 Tanimachi,Tanimachi 6-chome,24,0,T24,2号線(谷町線),谷町六丁目
+0x82,0x27,#2 Tanimachi,Tanimachi 9-chome,25,0,T25,2号線(谷町線),谷町九丁目
+0x82,0x28,#2 Tanimachi,Shitennoji-mae Yuhigaoka,26,0,T26,2号線(谷町線),四天王寺前夕陽ケ丘
+0x82,0x2A,#2 Tanimachi,Tennoji,27,0,T27,2号線(谷町線),天王寺
+0x82,0x2C,#2 Tanimachi,Abeno,28,0,T28,2号線(谷町線),阿倍野
+0x82,0x2E,#2 Tanimachi,Fuminosato,29,0,T29,2号線(谷町線),文の里
+0x82,0x2F,#2 Tanimachi,Tanabe,30,0,T30,2号線(谷町線),田辺
+0x82,0x30,#2 Tanimachi,Komagawa-Nakano,31,0,T31,2号線(谷町線),駒川中野
+0x82,0x31,#2 Tanimachi,Hirano,32,0,T32,2号線(谷町線),平野
+0x82,0x32,#2 Tanimachi,Kire-Uriwari,33,0,T33,2号線(谷町線),喜連瓜破
+0x82,0x33,#2 Tanimachi,Deto,34,0,T34,2号線(谷町線),出戸
+0x82,0x34,#2 Tanimachi,Nagahara,35,0,T35,2号線(谷町線),長原
+0x82,0x35,#2 Tanimachi,Yao-minami,36,0,T36,2号線(谷町線),八尾南

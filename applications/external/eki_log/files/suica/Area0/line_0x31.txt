@@ -1,0 +1,16 @@
+0x31,0x41,JRW Sakai,Yonago,0,JR,,境線,米子
+0x31,0x42,JRW Sakai,Bakuromachi,0,JR,,境線,博労町
+0x31,0x43,JRW Sakai,Fujimicho,0,JR,SMR2,境線,富士見町
+0x31,0x44,JRW Sakai,Goto,0,JR,,境線,後藤
+0x31,0x46,JRW Sakai,Sambommatsuguchi,0,JR,,境線,三本松口
+0x31,0x48,JRW Sakai,Kawasakiguchi,0,JR,,境線,河崎口
+0x31,0x49,JRW Sakai,Yumigahama,0,JR,,境線,弓ケ浜
+0x31,0x4B,JRW Sakai,Wadahama,0,JR,,境線,和田浜
+0x31,0x4C,JRW Sakai,Oshinozucho,0,JR,,境線,大篠津町
+0x31,0x4D,JRW Sakai,Yonago Airport,0,JR,,境線,米子空港
+0x31,0x4F,JRW Sakai,Nakahama,0,JR,,境線,中浜
+0x31,0x50,JRW Sakai,Takamatsucho,0,JR,,境線,高松町
+0x31,0x51,JRW Sakai,Amariko,0,JR,,境線,余子
+0x31,0x53,JRW Sakai,Agarimichi,0,JR,JR-S05,境線,上道
+0x31,0x54,JRW Sakai,Babasakicho,0,JR,,境線,馬場崎町
+0x31,0x55,JRW Sakai,Sakaiminato,0,JR,,境線,境港

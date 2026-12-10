@@ -1,0 +1,4 @@
+0x2C,0x41,JRW Yamaguchi,Suo-Shimogo,0,JR,,山口線,周防下郷
+0x2C,0x42,JRW Yamaguchi,Kamigo,0,JR,,山口線,上郷
+0x2C,0x43,JRW Yamaguchi,Nihozu,0,JR,,山口線,仁保津
+0x2C,0x44,JRW Yamaguchi,Otoshi,0,JR,,山口線,大歳

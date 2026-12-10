@@ -1,0 +1,3 @@
+0xB3,0x57,Wakayama Kishigawa,Wakayama,0,WK,,貴志川線,和歌山
+0xB3,0x59,Wakayama Kishigawa,Tanakaguchi,0,WK,,貴志川線,田中口
+0xB3,0x6F,Wakayama Kishigawa,Kishi,0,WK,14,貴志川線,貴志

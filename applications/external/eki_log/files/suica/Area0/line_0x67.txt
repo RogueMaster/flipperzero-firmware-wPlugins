@@ -1,0 +1,16 @@
+0x67,0x02,JRW Bantan,Takeda,0,JR,,播但線,竹田
+0x67,0x04,JRW Bantan,Aokura,0,JR,,播但線,青倉
+0x67,0x05,JRW Bantan,Arai,0,JR,,播但線,新井
+0x67,0x07,JRW Bantan,Ikuno,0,JR,A52,播但線,生野
+0x67,0x08,JRW Bantan,Hase,0,JR,EN12,播但線,長谷
+0x67,0x0A,JRW Bantan,Teramae,0,JR,,播但線,寺前
+0x67,0x0B,JRW Bantan,Aratano,0,JR,M16,播但線,新野
+0x67,0x0C,JRW Bantan,Tsurui,0,JR,,播但線,鶴居
+0x67,0x0D,JRW Bantan,Amaji,0,JR,,播但線,甘地
+0x67,0x0F,JRW Bantan,Fukusaki,0,JR,,播但線,福崎
+0x67,0x10,JRW Bantan,Mizoguchi,0,JR,,播但線,溝口
+0x67,0x11,JRW Bantan,Koro,0,JR,,播但線,香呂
+0x67,0x12,JRW Bantan,Nibuno,0,JR,,播但線,仁豊野
+0x67,0x14,JRW Bantan,Tohori,0,JR,,播但線,砥堀
+0x67,0x15,JRW Bantan,Nozato,0,JR,,播但線,野里
+0x67,0x16,JRW Bantan,Kyoguchi,0,JR,,播但線,京口

@@ -1,0 +1,48 @@
+0x5F,0x01,Yamatoji,JR Namba,17,0,JR-Q17,関西線,JR難波
+0x5F,0x02,Yamatoji,Imamiya,18,0,JR-Q18,,
+0x5F,0x03,Yamatoji,Shin-Imamiya,19,0,JR-Q19,,
+0x5F,0x04,Yamatoji,Tennoji,20,0,JR-Q20,,
+0x5F,0x05,Yamatoji,Tobu-shijo-mae,21,0,JR-Q21,関西線,東部市場前
+0x5F,0x06,Yamatoji,Hirano,22,0,JR-Q22,関西線,平野
+0x5F,0x07,Yamatoji,Kami,23,0,JR-Q23,関西線,加美
+0x5F,0x08,Yamatoji,Kyuhouji,24,0,JR-Q24,関西線,久宝寺
+0x5F,0x09,Yamatoji,Yao,25,0,JR-Q25,関西線,八尾
+0x5F,0x0B,Yamatoji,Shiki,26,0,JR-Q26,関西線,志紀
+0x5F,0x0C,Yamatoji,Kashiwabara,27,0,JR-Q27,関西線,柏原
+0x5F,0x0D,Yamatoji,Takaida,28,0,JR-Q28,関西線,高井田
+0x5F,0x0E,Yamatoji,Kawachi-Katakami,29,0,JR-Q29,関西線,河内堅上
+0x5F,0x0F,Yamatoji,Sango,30,0,JR-Q30,関西線,三郷
+0x5F,0x10,Yamatoji,Oji,31,0,JR-Q31,関西線,王寺
+0x5F,0x12,Yamatoji,Horyuji,32,0,JR-Q32,関西線,法隆寺
+0x5F,0x13,Yamatoji,Yamato-Koizumi,33,0,JR-Q33,関西線,大和小泉
+0x5F,0x14,Yamatoji,Koriyama,34,0,JR-Q34,関西線,郡山
+0x5F,0x16,Yamatoji,Nara,36,0,JR-Q36,関西線,奈良
+0x5F,0x18,Yamatoji,Narayama,37,0,,関西線,平城山
+0x5F,0x1A,Yamatoji,Kizu,38,0,,関西線,木津
+0x5F,0x1C,Yamatoji,Kamo,39,0,,関西線,加茂
+0x5F,0x2C,Kansai Main,Kameyama,17,0,,,
+0x5F,0x2D,Kansai Main,Idagawa,16,0,,関西本線,井田川
+0x5F,0x2E,Kansai Main,Kasado,15,0,,関西本線,加佐登
+0x5F,0x30,Kansai Main,Kawano,14,0,,関西本線,河曲
+0x5F,0x32,Kansai Main,Kawarada,13,0,,関西本線,河原田
+0x5F,0x34,Kansai Main,Minami-Yokkaichi,12,0,,関西本線,南四日市
+0x5F,0x36,Kansai Main,Yokkaichi,11,0,,関西本線,四日市
+0x5F,0x38,Kansai Main,Tomidahama,10,0,,関西本線,富田浜
+0x5F,0x39,Kansai Main,Tomita,9,0,,関西本線,富田
+0x5F,0x3A,Kansai Main,Asahi,8,0,,関西本線,朝日
+0x5F,0x3B,Kansai Main,Kuwana,7,0,,関西本線,桑名
+0x5F,0x3D,Kansai Main,Nagashima,6,0,,関西本線,長島
+0x5F,0x3F,Kansai Main,Yatomi,5,0,TB11,関西本線,弥富
+0x5F,0x41,Kansai Main,Eiwa,4,0,,関西本線,永和
+0x5F,0x42,Kansai Main,Kanie,3,0,,関西本線,蟹江
+0x5F,0x43,Kansai Main,Haruta,2,0,,関西本線,春田
+0x5F,0x1E,JRW Kansai,Kasagi,0,JR,,関西線,笠置
+0x5F,0x1F,JRW Kansai,Okawara,0,JR,,関西線,大河原
+0x5F,0x20,JRW Kansai,Tsukigase-guchi,0,JR,,関西線,月ケ瀬口
+0x5F,0x21,JRW Kansai,Shimagahara,0,JR,,関西線,島ケ原
+0x5F,0x22,JRW Kansai,Iga-Ueno,0,JR,,関西線,伊賀上野
+0x5F,0x23,JRW Kansai,Sanagu,0,JR,,関西線,佐那具
+0x5F,0x24,JRW Kansai,Shindo,0,JR,,関西線,新堂
+0x5F,0x26,JRW Kansai,Tsuge,0,JR,,関西線,柘植
+0x5F,0x28,JRW Kansai,Kabuto,0,JR,NK44-7,関西線,加太
+0x5F,0x2A,JRW Kansai,Seki,0,JR,7,関西線,関

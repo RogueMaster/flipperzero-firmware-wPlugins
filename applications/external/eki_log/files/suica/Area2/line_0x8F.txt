@@ -1,0 +1,8 @@
+0x8F,0x43,Kobe Kosoku Tozai,Hanshinsannomiya,0,KK,,東西線,阪神三宮
+0x8F,0x44,Kobe Kosoku Tozai,Motomachi,0,KK,,東西線,元町
+0x8F,0x46,Kobe Kosoku Tozai,Nishi-Motomachi,0,KK,HS34,東西線,西元町
+0x8F,0x48,Kobe Kosoku Tozai,Kosoku Kobe,0,KK,HS35,東西線,高速神戸
+0x8F,0x49,Kobe Kosoku Tozai,Shinkaichi,0,KK,HS36,東西線,新開地
+0x8F,0x4B,Kobe Kosoku Tozai,Daikai,0,KK,HS37,東西線,大開
+0x8F,0x4D,Kobe Kosoku Tozai,Kosoku Nagata,0,KK,HS38,東西線,高速長田
+0x8F,0x4F,Kobe Kosoku Tozai,Nishidai,0,KK,HS39,東西線,西代

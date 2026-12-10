@@ -1,0 +1,20 @@
+0xD6,0x5A,Shintetsu Ao,Suzurandai,0,KB,,粟生線,鈴蘭台
+0xD6,0x5C,Shintetsu Ao,Suzurandai-nishiguchi,0,KB,KB41,粟生線,鈴蘭台西口
+0xD6,0x5D,Shintetsu Ao,Nishi-Suzurandai,0,KB,KB42,粟生線,西鈴蘭台
+0xD6,0x5F,Shintetsu Ao,Aina,0,KB,KB43,粟生線,藍那
+0xD6,0x62,Shintetsu Ao,Kizu,0,KB,KB44,粟生線,木津
+0xD6,0x64,Shintetsu Ao,Kobata,0,KB,KB45,粟生線,木幡
+0xD6,0x66,Shintetsu Ao,Sakae,0,KB,KB46,粟生線,栄
+0xD6,0x68,Shintetsu Ao,Oshibedani,0,KB,KB47,粟生線,押部谷
+0xD6,0x6A,Shintetsu Ao,Midorigaoka,0,KB,KB48,粟生線,緑が丘
+0xD6,0x6C,Shintetsu Ao,Hirono Golf-jo-mae,0,KB,KB49,粟生線,広野ゴルフ場前
+0xD6,0x6E,Shintetsu Ao,Shijimi,0,KB,KB50,粟生線,志染
+0xD6,0x70,Shintetsu Ao,Ebisu,0,KB,KB51,粟生線,恵比須
+0xD6,0x72,Shintetsu Ao,Miki Uenomaru,0,KB,KB52,粟生線,三木上の丸
+0xD6,0x74,Shintetsu Ao,Miki,0,KB,KB53,粟生線,三木
+0xD6,0x76,Shintetsu Ao,Omura,0,KB,KB54,粟生線,大村
+0xD6,0x78,Shintetsu Ao,Kashiyama,0,KB,KB55,粟生線,樫山
+0xD6,0x7A,Shintetsu Ao,Ichiba,0,KB,KB56,粟生線,市場
+0xD6,0x7C,Shintetsu Ao,Ono,0,KB,KB57,粟生線,小野
+0xD6,0x7E,Shintetsu Ao,Hata,0,KB,KB58,粟生線,葉多
+0xD6,0x80,Shintetsu Ao,Ao,0,KB,KB59,粟生線,粟生

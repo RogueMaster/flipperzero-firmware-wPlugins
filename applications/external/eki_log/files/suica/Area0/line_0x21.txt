@@ -1,0 +1,10 @@
+0x21,0x42,JRW Tsuyama,Hokaiin,0,JR,,津山線,法界院
+0x21,0x43,JRW Tsuyama,Bizen-Hara,0,JR,,津山線,備前原
+0x21,0x44,JRW Tsuyama,Tamagashi,0,JR,,津山線,玉柏
+0x21,0x55,JRW Tsuyama,Tsuyama,0,JR,,津山線,津山
+0x21,0x61,JRW Inbi,Chizu,0,JR,,因美線,智頭
+0x21,0x62,JRW Inbi,Inaba-Yashiro,0,JR,,因美線,因幡社
+0x21,0xC3,JRH Esashi,Nanaehama,0,JR,sh11,江差線,七重浜
+0x21,0xCF,JRH Esashi,Kikonai,0,JR,,江差線,木古内
+0x21,0xD0,JRH Esashi,Oshima-Tsuruoka,0,JR,,江差線,渡島鶴岡
+0x21,0xDA,JRH Esashi,Esashi,0,JR,,江差線,江差

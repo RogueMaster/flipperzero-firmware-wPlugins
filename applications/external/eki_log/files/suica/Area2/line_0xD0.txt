@@ -1,0 +1,9 @@
+0xD0,0x01,Randen Kitano,Tokiwa,0,RD,B2,北野線,常盤
+0xD0,0x02,Randen Kitano,Narutaki,0,RD,B3,北野線,鳴滝
+0xD0,0x03,Randen Kitano,Utano,0,RD,B4,北野線,宇多野
+0xD0,0x04,Randen Kitano,Omuro-Ninnaji,0,RD,B5,北野線,御室仁和寺
+0xD0,0x05,Randen Kitano,Myoshinji,0,RD,B6,北野線,妙心寺
+0xD0,0x06,Randen Kitano,Ryoanji,0,RD,B7,北野線,龍安寺
+0xD0,0x07,Randen Kitano,Tojiin-Ritsumeikan,0,RD,B8,北野線,等持院・立命館大学衣笠キャンパス前
+0xD0,0x08,Randen Kitano,Satsueisho-mae,0,RD,B1,北野線,撮影所前
+0xD0,0x09,Randen Kitano,Kitano-Hakubaicho,0,RD,B9,北野線,北野白梅町

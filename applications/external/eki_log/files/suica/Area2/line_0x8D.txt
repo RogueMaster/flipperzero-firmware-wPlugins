@@ -1,0 +1,2 @@
+0x8D,0x16,#4 Chuo,Cosmosquare,0,0,C10,4号線(中央線),コスモスクエア
+0x8D,0x17,#4 Chuo,Osakako,0,0,C11,4号線(中央線),大阪港

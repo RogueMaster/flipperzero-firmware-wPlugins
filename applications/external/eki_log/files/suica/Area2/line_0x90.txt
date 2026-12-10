@@ -1,0 +1,2 @@
+0x90,0x44,Kobe Kosoku Tozai,Kobe-Sannomiya,0,KK,HK-16,東西線,神戸三宮
+0x90,0x46,Kobe Kosoku Tozai,Hanakuma,0,KK,HK-17,東西線,花隈

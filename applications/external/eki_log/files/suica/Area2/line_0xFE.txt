@@ -1,0 +1,6 @@
+0xFE,0xA1,Kobe Liner Rokko Liner,Sumiyoshi,0,KL,,六甲アイランド線,住吉
+0xFE,0xA3,Kobe Liner Rokko Liner,Uozaki,0,KL,R02,六甲アイランド線,魚崎
+0xFE,0xA5,Kobe Liner Rokko Liner,Minami-Uozaki,0,KL,R03,六甲アイランド線,南魚崎
+0xFE,0xA7,Kobe Liner Rokko Liner,Island Kitaguchi,0,KL,R04,六甲アイランド線,アイランド北口
+0xFE,0xA9,Kobe Liner Rokko Liner,Island Center,0,KL,R05,六甲アイランド線,アイランドセンター
+0xFE,0xAB,Kobe Liner Rokko Liner,Marine Park,0,KL,R06,六甲アイランド線,マリンパーク

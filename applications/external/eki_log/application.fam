@@ -1,0 +1,16 @@
+App(
+    appid="eki_log",
+    name="Eki Log",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="eki_log_app",
+    requires=["gui", "storage", "dialogs"],
+    stack_size=4 * 1024,
+    fap_category="NFC",
+    fap_icon="eki_log.png",
+    fap_icon_assets="images",
+    fap_file_assets="files",
+    fap_version="0.6",
+    fap_description="Japanese transit IC cards (Suica, PASMO, ICOCA...): history that keeps growing, calendar, stats, CSV",
+    fap_author="xBuneZ",
+    fap_weburl="https://github.com/xBuneZ/eki-log",
+)

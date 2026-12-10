@@ -1,0 +1,14 @@
+0xCE,0x01,Sangi Sangi,Kintetsu Tomida,0,SG,,三岐線,近鉄富田
+0xCE,0x81,Sangi Hokusei,Nishi-Kuwana,0,SG,,北勢線,西桑名
+0xCE,0x83,Sangi Hokusei,Umamichi,0,SG,,北勢線,馬道
+0xCE,0x85,Sangi Hokusei,Nishibessho,0,SG,,北勢線,西別所
+0xCE,0x87,Sangi Hokusei,Rengeji,0,SG,,北勢線,蓮花寺
+0xCE,0x89,Sangi Hokusei,Ariyoshi,0,SG,,北勢線,在良
+0xCE,0x8C,Sangi Hokusei,Hoshikawa,0,SG,SO05,北勢線,星川
+0xCE,0x8D,Sangi Hokusei,Nanawa,0,SG,,北勢線,七和
+0xCE,0x8F,Sangi Hokusei,Anoh,0,SG,OT19,北勢線,穴太
+0xCE,0x92,Sangi Hokusei,Toin,0,SG,,北勢線,東員
+0xCE,0x96,Sangi Hokusei,Oizumi,0,SG,T60,北勢線,大泉
+0xCE,0x99,Sangi Hokusei,Sohara,0,SG,,北勢線,楚原
+0xCE,0x9D,Sangi Hokusei,Ohda,0,SG,,北勢線,麻生田
+0xCE,0xA1,Sangi Hokusei,Ageki,0,SG,,北勢線,阿下喜

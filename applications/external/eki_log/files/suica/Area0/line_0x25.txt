@@ -1,0 +1,33 @@
+0x25,0x01,Yamanote,Shinagawa,25,SGW,JY25,山手線,品川
+0x25,0x02,Yamanote,Osaki,24,OSK,JY24,山手線,大崎
+0x25,0x03,Yamanote,Gotanda,23,0,JY23,山手線,五反田
+0x25,0x04,Yamanote,Meguro,22,0,JY22,山手線,目黒
+0x25,0x06,Yamanote,Ebisu,21,EBS,JY21,山手線,恵比寿
+0x25,0x07,Yamanote,Shibuya,20,SBY,JY20,山手線,渋谷
+0x25,0x08,Yamanote,Harajuku,19,0,JY19,山手線,原宿
+0x25,0x09,Yamanote,Yoyogi,18,0,JY18,山手線,代々木
+0x25,0x0A,Yamanote,Shinjuku,17,SJK,JY17,山手線,新宿
+0x25,0x0C,Yamanote,Shin-Okubo,16,0,JY16,山手線,新大久保
+0x25,0x0D,Yamanote,Takadanobaba,15,0,JY15,山手線,高田馬場
+0x25,0x0E,Yamanote,Mejiro,14,0,JY14,山手線,目白
+0x25,0x0F,Yamanote,Ikebukuro,13,IKB,JY13,山手線,池袋
+0x25,0x11,Yamanote,Otsuka,12,0,JY12,山手線,大塚
+0x25,0x12,Yamanote,Sugamo,11,0,JY11,山手線,巣鴨
+0x25,0x13,Yamanote,Komagome,10,0,JY10,山手線,駒込
+0x25,0x42,JRW Fukuen,Bingo-Honjo,0,JR,,福塩線,備後本庄
+0x25,0x43,JRW Fukuen,Yokoo,0,JR,,福塩線,横尾
+0x25,0x44,JRW Fukuen,Kannabe,0,JR,,福塩線,神辺
+0x25,0x46,JRW Fukuen,Yudamura,0,JR,,福塩線,湯田村
+0x25,0xC2,JRH Chitose,Heiwa,0,JR,H04,千歳線,平和
+0x25,0xC3,JRH Chitose,Shin-Sapporo,0,JR,H05,千歳線,新札幌
+0x25,0xC5,JRH Chitose,Kami-Nopporo,0,JR,H06,千歳線,上野幌
+0x25,0xC7,JRH Chitose,Kita-Hiroshima,0,JR,H07,千歳線,北広島
+0x25,0xC9,JRH Chitose,Shimamatsu,0,JR,H08,千歳線,島松
+0x25,0xCA,JRH Chitose,Megumino,0,JR,H09,千歳線,恵み野
+0x25,0xCB,JRH Chitose,Eniwa,0,JR,H10,千歳線,恵庭
+0x25,0xCC,JRH Chitose,Sapporo Beer Teien,0,JR,H11,千歳線,サッポロビール庭園
+0x25,0xCD,JRH Chitose,Osatsu,0,JR,H12,千歳線,長都
+0x25,0xCF,JRH Chitose,Chitose,0,JR,H13,千歳線,千歳
+0x25,0xD0,JRH Chitose,Minami-Chitose,0,JR,H14,千歳線,南千歳
+0x25,0xD2,JRH Chitose,Mimi,0,JR,H15,千歳線,美々
+0x25,0xD4,JRH Chitose,Uenae,0,JR,H16,千歳線,植苗

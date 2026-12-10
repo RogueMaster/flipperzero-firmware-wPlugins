@@ -1,0 +1,7 @@
+dist/
+.vscode/
+capturas/
+testdata/TEST_big.ekl
+.clang-format
+.editorconfig
+.gitignore_

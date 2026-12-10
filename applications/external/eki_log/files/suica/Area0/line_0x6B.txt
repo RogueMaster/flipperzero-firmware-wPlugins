@@ -1,0 +1,9 @@
+0x6B,0x03,JRW Kusatsu,Aburahi,0,JR,,草津線,油日
+0x6B,0x04,JRW Kusatsu,Koka,0,JR,,草津線,甲賀
+0x6B,0x05,JRW Kusatsu,Terasho,0,JR,,草津線,寺庄
+0x6B,0x06,JRW Kusatsu,Konan,0,JR,,草津線,甲南
+0x6B,0x08,JRW Kusatsu,Kibukawa,0,JR,,草津線,貴生川
+0x6B,0x0A,JRW Kusatsu,Mikumo,0,JR,,草津線,三雲
+0x6B,0x0B,JRW Kusatsu,Kosei,0,JR,,草津線,甲西
+0x6B,0x0C,JRW Kusatsu,Ishibe,0,JR,,草津線,石部
+0x6B,0x0E,JRW Kusatsu,Tehara,0,JR,,草津線,手原

@@ -1,0 +1,14 @@
+0x4D,0x01,JRW Johana,Takaoka,0,JR,,城端線,高岡
+0x4D,0x02,JRW Johana,Futatsuka,0,JR,,城端線,二塚
+0x4D,0x03,JRW Johana,Futatsuka,0,JR,,城端線,二塚
+0x4D,0x04,JRW Johana,Hayashi,0,JR,,城端線,林
+0x4D,0x05,JRW Johana,Toide,0,JR,,城端線,戸出
+0x4D,0x06,JRW Johana,Aburaden,0,JR,,城端線,油田
+0x4D,0x07,JRW Johana,Tonami,0,JR,,城端線,砺波
+0x4D,0x08,JRW Johana,Higashi-Nojiri,0,JR,,城端線,東野尻
+0x4D,0x09,JRW Johana,Takagi,0,JR,,城端線,高儀
+0x4D,0x0B,JRW Johana,Fukuno,0,JR,20,城端線,福野
+0x4D,0x0C,JRW Johana,Higashi-Ishiguro,0,JR,,城端線,東石黒
+0x4D,0x0D,JRW Johana,Fukumitsu,0,JR,,城端線,福光
+0x4D,0x0E,JRW Johana,Etchu-Yamada,0,JR,,城端線,越中山田
+0x4D,0x10,JRW Johana,Johana,0,JR,,城端線,城端

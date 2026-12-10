@@ -1,0 +1,14 @@
+0xAB,0x01,Osaka Mono Main,Osaka Airport,0,MO,,大阪モノレール線,大阪空港
+0xAB,0x03,Osaka Mono Main,Hotarugaike,0,MO,,大阪モノレール線,蛍池
+0xAB,0x05,Osaka Mono Main,Shibahara,0,MO,,大阪モノレール線,柴原
+0xAB,0x07,Osaka Mono Main,Shoji,0,MO,,大阪モノレール線,少路
+0xAB,0x09,Osaka Mono Main,Senri-chuo,0,MO,,大阪モノレール線,千里中央
+0xAB,0x0B,Osaka Mono Main,Yamada,0,MO,,大阪モノレール線,山田
+0xAB,0x0D,Osaka Mono Main,Bampaku-kinen-koen,0,MO,TX18,大阪モノレール線,万博記念公園
+0xAB,0x0F,Osaka Mono Main,Unobe,0,MO,,大阪モノレール線,宇野辺
+0xAB,0x11,Osaka Mono Main,Minami-Ibaraki,0,MO,,大阪モノレール線,南茨木
+0xAB,0x13,Osaka Mono Main,Sawaragi,0,MO,,大阪モノレール線,沢良宜
+0xAB,0x15,Osaka Mono Main,Settsu,0,MO,,大阪モノレール線,摂津
+0xAB,0x17,Osaka Mono Main,Minami Settsu,0,MO,,大阪モノレール線,南摂津
+0xAB,0x19,Osaka Mono Main,Dainichi,0,MO,,大阪モノレール線,大日
+0xAB,0x1B,Osaka Mono Main,Kadoma-shi,0,MO,KH13,大阪モノレール線,門真市

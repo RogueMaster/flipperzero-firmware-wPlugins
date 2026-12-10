@@ -1,0 +1,43 @@
+0xD9,0x50,Sanyo Elec Main,Nishidai,0,SY,,本線,西代
+0xD9,0x52,Sanyo Elec Main,Itayado,0,SY,,本線,板宿
+0xD9,0x54,Sanyo Elec Main,Higashi-Suma,0,SY,SY03,本線,東須磨
+0xD9,0x56,Sanyo Elec Main,Tsukimiyama,0,SY,SY04,本線,月見山
+0xD9,0x58,Sanyo Elec Main,Sumadera,0,SY,SY05,本線,須磨寺
+0xD9,0x59,Sanyo Elec Main,Sanyo Suma,0,SY,SY06,本線,山陽須磨
+0xD9,0x5B,Sanyo Elec Main,Sumaura-koen,0,SY,SY07,本線,須磨浦公園
+0xD9,0x5D,Sanyo Elec Main,Sanyo Shioya,0,SY,SY08,本線,山陽塩屋
+0xD9,0x5F,Sanyo Elec Main,Takinochaya,0,SY,SY09,本線,滝の茶屋
+0xD9,0x61,Sanyo Elec Main,Higashi-Tarumi,0,SY,SY10,本線,東垂水
+0xD9,0x63,Sanyo Elec Main,Sanyo Tarumi,0,SY,SY11,本線,山陽垂水
+0xD9,0x65,Sanyo Elec Main,Kasumigaoka,0,SY,SY12,本線,霞ヶ丘
+0xD9,0x67,Sanyo Elec Main,Maiko-koen,0,SY,SY13,本線,舞子公園
+0xD9,0x69,Sanyo Elec Main,Nishi-Maiko,0,SY,SY14,本線,西舞子
+0xD9,0x6B,Sanyo Elec Main,Okuradani,0,SY,SY15,本線,大蔵谷
+0xD9,0x6C,Sanyo Elec Main,Hitomarumae,0,SY,SY16,本線,人丸前
+0xD9,0x6E,Sanyo Elec Main,Sanyo Akashi,0,SY,SY17,本線,山陽明石
+0xD9,0x70,Sanyo Elec Main,Nishi-Shimmachi,0,SY,SY18,本線,西新町
+0xD9,0x72,Sanyo Elec Main,Hayashisaki-Matsuekaigan,0,SY,SY19,本線,林崎松江海岸
+0xD9,0x74,Sanyo Elec Main,Fujie,0,SY,SY20,本線,藤江
+0xD9,0x76,Sanyo Elec Main,Nakayagi,0,SY,SY21,本線,中八木
+0xD9,0x78,Sanyo Elec Main,Eigashima,0,SY,SY22,本線,江井ヶ島
+0xD9,0x7A,Sanyo Elec Main,Nishi-Eigashima,0,SY,SY23,本線,西江井ヶ島
+0xD9,0x7C,Sanyo Elec Main,Sanyo Uozumi,0,SY,SY24,本線,山陽魚住
+0xD9,0x7E,Sanyo Elec Main,Higashi-Futami,0,SY,SY25,本線,東二見
+0xD9,0x7F,Sanyo Elec Main,Nishi-Futami,0,SY,SY26,本線,西二見
+0xD9,0x80,Sanyo Elec Main,Harimacho,0,SY,SY27,本線,播磨町
+0xD9,0x82,Sanyo Elec Main,Befu,0,SY,SY28,本線,別府
+0xD9,0x84,Sanyo Elec Main,Hamanomiya,0,SY,SY29,本線,浜の宮
+0xD9,0x86,Sanyo Elec Main,Onoenomatsu,0,SY,SY30,本線,尾上の松
+0xD9,0x88,Sanyo Elec Main,Takasago,0,SY,SY31,本線,高砂
+0xD9,0x8A,Sanyo Elec Main,Arai,0,SY,SY32,本線,荒井
+0xD9,0x8C,Sanyo Elec Main,Iho,0,SY,SY33,本線,伊保
+0xD9,0x8E,Sanyo Elec Main,Sanyo Sone,0,SY,SY34,本線,山陽曽根
+0xD9,0x90,Sanyo Elec Main,Oshio,0,SY,SY35,本線,大塩
+0xD9,0x92,Sanyo Elec Main,Matogata,0,SY,SY36,本線,的形
+0xD9,0x94,Sanyo Elec Main,Yaka,0,SY,SY37,本線,八家
+0xD9,0x96,Sanyo Elec Main,Shirahamanomiya,0,SY,SY38,本線,白浜の宮
+0xD9,0x98,Sanyo Elec Main,Mega,0,SY,SY39,本線,妻鹿
+0xD9,0x9A,Sanyo Elec Main,Shikama,0,SY,SY40,本線,飾磨
+0xD9,0x9C,Sanyo Elec Main,Kameyama,0,SY,SY41,本線,亀山
+0xD9,0x9E,Sanyo Elec Main,Tegara,0,SY,SY42,本線,手柄
+0xD9,0xA0,Sanyo Elec Main,Sanyo Himeji,0,SY,SY43,本線,山陽姫路

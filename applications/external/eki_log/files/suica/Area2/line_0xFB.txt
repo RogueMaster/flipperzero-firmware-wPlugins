@@ -1,0 +1,9 @@
+0xFB,0xCA,Kobe Sub Kaigan,Komagabayashi,0,KS,,海岸線,駒ヶ林
+0xFB,0xCC,Kobe Sub Kaigan,Karumo,0,KS,,海岸線,苅藻
+0xFB,0xCE,Kobe Sub Kaigan,Misaki-Koen,0,KS,K07,海岸線,御崎公園
+0xFB,0xD0,Kobe Sub Kaigan,Wadamisaki,0,KS,K06,海岸線,和田岬
+0xFB,0xD2,Kobe Sub Kaigan,Chuo-Ichibamae,0,KS,K05,海岸線,中央市場前
+0xFB,0xD4,Kobe Sub Kaigan,Harborland,0,KS,K04,海岸線,ハーバーランド
+0xFB,0xD6,Kobe Sub Kaigan,Minatomotomachi,0,KS,K03,海岸線,みなと元町
+0xFB,0xD8,Kobe Sub Kaigan,Kyukyoryuchi-Daimarumae,0,KS,K02,海岸線,旧居留地・大丸前
+0xFB,0xD9,Kobe Sub Kaigan,Sannomiya-Hanadokeimae,0,KS,K01,海岸線,三宮・花時計前

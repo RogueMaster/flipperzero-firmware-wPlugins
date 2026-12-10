@@ -1,0 +1,4 @@
+0xA0,0x0D,Hankyu Itami,Tsukaguchi,0,HK,HK-06,伊丹線,塚口
+0xA0,0x0F,Hankyu Itami,Inano,0,HK,HK-18,伊丹線,稲野
+0xA0,0x11,Hankyu Itami,Shin-Itami,0,HK,HK-19,伊丹線,新伊丹
+0xA0,0x13,Hankyu Itami,Itami,0,HK,HK-20,伊丹線,伊丹

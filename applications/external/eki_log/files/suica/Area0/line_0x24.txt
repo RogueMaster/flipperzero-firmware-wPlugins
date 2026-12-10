@@ -1,0 +1,26 @@
+0x24,0x6C,Geibi,Karuga,9,0,JR-P09,芸備線,狩留家
+0x24,0x6E,Geibi,Kamifukawa,8,0,JR-P08,芸備線,上深川
+0x24,0x6F,Geibi,Nakafukawa,7,0,JR-P07,芸備線,中深川
+0x24,0x70,Geibi,Shimofukawa,6,0,JR-P06,芸備線,下深川
+0x24,0x71,Geibi,Kumura,5,0,,芸備線,玖村
+0x24,0x72,Geibi,Kumura,5,0,,芸備線,玖村
+0x24,0x73,Geibi,Akiyaguchi,4,0,JR-P04,芸備線,安芸矢口
+0x24,0x74,Geibi,Hesaka,3,0,JR-P03,芸備線,戸坂
+0x24,0x75,Geibi,Yaga,2,0,JR-P02,芸備線,矢賀
+0x24,0x5D,JRW Geibi,Miyoshi,0,JR,,芸備線,三次
+0x24,0xC2,JRH Gakuen-Toshi,Hachiken,0,JR,G03,札沼線,八軒
+0x24,0xC3,JRH Gakuen-Toshi,Shinkawa,0,JR,G04,札沼線,新川
+0x24,0xC5,JRH Gakuen-Toshi,Shin-Kotoni,0,JR,G05,札沼線,新琴似
+0x24,0xC6,JRH Gakuen-Toshi,Taihei,0,JR,G06,札沼線,太平
+0x24,0xC8,JRH Gakuen-Toshi,Yurigahara,0,JR,G07,札沼線,百合が原
+0x24,0xC9,JRH Gakuen-Toshi,Shinoro,0,JR,G08,札沼線,篠路
+0x24,0xCB,JRH Gakuen-Toshi,Takuhoku,0,JR,G09,札沼線,拓北
+0x24,0xCD,JRH Gakuen-Toshi,Ainosato-Kyoikudai,0,JR,G10,札沼線,あいの里教育大
+0x24,0xCE,JRH Gakuen-Toshi,Ainosato-koen,0,JR,G11,札沼線,あいの里公園
+0x24,0xD0,JRH Gakuen-Toshi,Ishikarifutomi,0,JR,G12,札沼線,石狩太美
+0x24,0xD2,JRH Gakuen-Toshi,Ishikaritobetsu,0,JR,G13,札沼線,石狩当別
+0x24,0xD4,JRH Gakuen-Toshi,Hokkaido-Iryodaigaku,0,JR,G14,札沼線,北海道医療大学
+0x24,0xD5,JRH Gakuen-Toshi,Ishikari-Kanazawa,0,JR,G15,札沼線,石狩金沢
+0x24,0xE6,JRH Gakuen-Toshi,Shimotoppu,0,JR,G16,札沼線,下徳富
+0x24,0xE7,JRH Gakuen-Toshi,Nakatoppu,0,JR,G17,札沼線,中徳富
+0x24,0xE8,JRH Gakuen-Toshi,Shin-Totsukawa,0,JR,G18,札沼線,新十津川

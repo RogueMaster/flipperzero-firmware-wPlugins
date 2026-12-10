@@ -1,0 +1,15 @@
+0xD4,0x4F,Shintetsu Arima,Minatogawa,0,KB,KB02,有馬線,湊川
+0xD4,0x52,Shintetsu Arima,Nagata,0,KB,KB03,有馬線,長田
+0xD4,0x54,Shintetsu Arima,Maruyama,0,KB,KB04,有馬線,丸山
+0xD4,0x56,Shintetsu Arima,Hiyodorigoe,0,KB,KB05,有馬線,鵯越
+0xD4,0x5A,Shintetsu Arima,Suzurandai,0,KB,KB06,有馬線,鈴蘭台
+0xD4,0x5C,Shintetsu Arima,Kita-Suzurandai,0,KB,KB07,有馬線,北鈴蘭台
+0xD4,0x5E,Shintetsu Arima,Yamanomachi,0,KB,KB08,有馬線,山の街
+0xD4,0x60,Shintetsu Arima,Minotani,0,KB,KB09,有馬線,箕谷
+0xD4,0x62,Shintetsu Arima,Tanigami,0,KB,KB10,有馬線,谷上
+0xD4,0x64,Shintetsu Arima,Hanayama,0,KB,KB11,有馬線,花山
+0xD4,0x66,Shintetsu Arima,Oike,0,KB,KB12,有馬線,大池
+0xD4,0x68,Shintetsu Arima,Shintetsu Rokko,0,KB,KB13,有馬線,神鉄六甲
+0xD4,0x6A,Shintetsu Arima,Karatodai,0,KB,KB14,有馬線,唐櫃台
+0xD4,0x6C,Shintetsu Arima,Arimaguchi,0,KB,KB15,有馬線,有馬口
+0xD4,0x70,Shintetsu Arima,Arima Onsen,0,KB,KB16,有馬線,有馬温泉

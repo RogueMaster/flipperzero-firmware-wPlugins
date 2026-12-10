@@ -1,0 +1,9 @@
+0x20,0x42,Kibi Momotaro,Bizen-Mikado,2,0,JR-U02,吉備線,備前三門
+0x20,0x43,Kibi Momotaro,Daianji,3,0,JR-U03,吉備線,大安寺
+0x20,0x44,Kibi Momotaro,Bizen-Ichinomiya,4,0,JR-U04,吉備線,備前一宮
+0x20,0x46,Kibi Momotaro,Kibitsu,5,0,JR-U05,吉備線,吉備津
+0x20,0x47,Kibi Momotaro,Bitchu-Takamatsu,6,0,JR-U06,吉備線,備中高松
+0x20,0x48,Kibi Momotaro,Ashimori,7,0,JR-U07,吉備線,足守
+0x20,0x49,Kibi Momotaro,Hattori,8,0,JR-U08,吉備線,服部
+0x20,0x4B,Kibi Momotaro,Higashi-Soja,9,0,JR-U09,吉備線,東総社
+0x20,0x4C,Kibi Momotaro,Soja,10,0,JR-U10,吉備線,総社

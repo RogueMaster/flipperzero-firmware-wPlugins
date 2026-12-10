@@ -1,0 +1,9 @@
+0xF2,0x03,Kintetsu Yunoyama,Nakagawara,0,KT,,湯の山線,中川原
+0xF2,0x04,Kintetsu Yunoyama,Ise-Matsumoto,0,KT,,湯の山線,伊勢松本
+0xF2,0x06,Kintetsu Yunoyama,Ise-Kawashima,0,KT,,湯の山線,伊勢川島
+0xF2,0x07,Kintetsu Yunoyama,Takatsuno,0,KT,,湯の山線,高角
+0xF2,0x09,Kintetsu Yunoyama,Sakura,0,KT,,湯の山線,桜
+0xF2,0x0B,Kintetsu Yunoyama,Komono,0,KT,,湯の山線,菰野
+0xF2,0x0C,Kintetsu Yunoyama,Naka-Komono,0,KT,,湯の山線,中菰野
+0xF2,0x0D,Kintetsu Yunoyama,Obane-en,0,KT,,湯の山線,大羽根園
+0xF2,0x0F,Kintetsu Yunoyama,Yunoyama-Onsen,0,KT,,湯の山線,湯の山温泉

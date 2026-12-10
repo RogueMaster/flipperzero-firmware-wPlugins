@@ -1,0 +1,16 @@
+0x8A,0x93,Kyoto Sub Karasuma,Kokusaikaikan,0,KS,K01,烏丸線,国際会館
+0x8A,0x95,Kyoto Sub Karasuma,Matsugasaki,0,KS,K02,烏丸線,松ヶ崎
+0x8A,0x97,Kyoto Sub Karasuma,Kitayama,0,KS,,烏丸線,北山
+0x8A,0x98,Kyoto Sub Karasuma,Kitayama,0,KS,,烏丸線,北山
+0x8A,0x99,Kyoto Sub Karasuma,Kitaoji,0,KS,K04,烏丸線,北大路
+0x8A,0x9A,Kyoto Sub Karasuma,Kuramaguchi,0,KS,K05,烏丸線,鞍馬口
+0x8A,0x9C,Kyoto Sub Karasuma,Imadegawa,0,KS,K06,烏丸線,今出川
+0x8A,0x9E,Kyoto Sub Karasuma,Marutamachi,0,KS,K07,烏丸線,丸太町
+0x8A,0x9F,Kyoto Sub Karasuma,Karasuma Oike,0,KS,K08,烏丸線,烏丸御池
+0x8A,0xA1,Kyoto Sub Karasuma,Shijo,0,KS,K09,烏丸線,四条
+0x8A,0xA3,Kyoto Sub Karasuma,Gojo,0,KS,K10,烏丸線,五条
+0x8A,0xA5,Kyoto Sub Karasuma,Kyoto,0,KS,K11,烏丸線,京都
+0x8A,0xA7,Kyoto Sub Karasuma,Kujo,0,KS,K12,烏丸線,九条
+0x8A,0xA8,Kyoto Sub Karasuma,Jujo,0,KS,K13,烏丸線,十条
+0x8A,0xA9,Kyoto Sub Karasuma,Kuinabashi,0,KS,K14,烏丸線,くいな橋
+0x8A,0xAA,Kyoto Sub Karasuma,Takeda,0,KS,K15,烏丸線,竹田

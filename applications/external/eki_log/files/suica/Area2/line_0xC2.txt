@@ -1,0 +1,10 @@
+0xC2,0x01,Mizuma Main,Kaizuka,0,MZ,,水間線,貝塚
+0xC2,0x05,Mizuma Main,Kaizuka Shiyakushomae,0,MZ,,水間線,貝塚市役所前
+0xC2,0x07,Mizuma Main,Koginosato,0,MZ,,水間線,近義の里
+0xC2,0x09,Mizuma Main,Ishizai,0,MZ,,水間線,石才
+0xC2,0x0B,Mizuma Main,Sechigo,0,MZ,,水間線,清児
+0xC2,0x0D,Mizuma Main,Nagose,0,MZ,,水間線,名越
+0xC2,0x0F,Mizuma Main,Mori,0,MZ,,水間線,森
+0xC2,0x11,Mizuma Main,Mitsumatsu,0,MZ,,水間線,三ツ松
+0xC2,0x13,Mizuma Main,Mikayamaguchi,0,MZ,,水間線,三ヶ山口
+0xC2,0x15,Mizuma Main,Mizuma Kannon,0,MZ,,水間線,水間観音

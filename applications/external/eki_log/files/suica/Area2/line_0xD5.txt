@@ -1,0 +1,12 @@
+0xD5,0x6E,Shintetsu Sanda,Gosha,0,KB,KB21,三田線,五社
+0xD5,0x72,Shintetsu Sanda,Okaba,0,KB,KB22,三田線,岡場
+0xD5,0x74,Shintetsu Sanda,Taoji,0,KB,KB23,三田線,田尾寺
+0xD5,0x76,Shintetsu Sanda,Niro,0,KB,KB24,三田線,二郎
+0xD5,0x78,Shintetsu Sanda,Dojo-minamiguchi,0,KB,KB25,三田線,道場南口
+0xD5,0x7C,Shintetsu Sanda,Shintetsu Dojo,0,KB,KB26,三田線,神鉄道場
+0xD5,0x7E,Shintetsu Sanda,Yokoyama,0,KB,KB27,三田線,横山
+0xD5,0x80,Shintetsu Sanda,Sanda Honmachi,0,KB,KB28,三田線,三田本町
+0xD5,0x82,Shintetsu Sanda,Sanda,0,KB,KB29,三田線,三田
+0xD5,0x84,Shintetsu Koen-Toshi,Flower Town,0,KB,KB31,公園都市線,フラワータウン
+0xD5,0x86,Shintetsu Koen-Toshi,Minami Woody Town,0,KB,KB32,公園都市線,南ウッディタウン
+0xD5,0x88,Shintetsu Koen-Toshi,Woody Town Chuo,0,KB,KB33,公園都市線,ウッディタウン中央

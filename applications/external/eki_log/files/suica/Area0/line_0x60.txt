@@ -1,0 +1,39 @@
+0x60,0x01,Kyoto,Kyoto,1,0,JR-D01,奈良線,京都
+0x60,0x02,Kyoto,Tofukuji,2,0,JR-D02,奈良線,東福寺
+0x60,0x03,Kyoto,Inari,3,0,JR-D03,奈良線,稲荷
+0x60,0x04,Kyoto,JR Fujinomori,4,0,JR-D04,奈良線,JR藤森
+0x60,0x06,Kyoto,Momoyama,5,0,JR-D05,奈良線,桃山
+0x60,0x07,Kyoto,Rokujizo,6,0,JR-D06,奈良線,六地蔵
+0x60,0x08,Kyoto,Kohata,7,0,JR-D07,奈良線,木幡
+0x60,0x09,Kyoto,Obaku,8,0,JR-D08,奈良線,黄檗
+0x60,0x0C,Kyoto,Uji,9,0,JR-D09,奈良線,宇治
+0x60,0x0D,Kyoto,JR Ogura,10,0,JR-D10,奈良線,JR小倉
+0x60,0x0E,Kyoto,Shinden,11,0,JR-D11,奈良線,新田
+0x60,0x10,Kyoto,Joyo,12,0,JR-D12,奈良線,城陽
+0x60,0x11,Kyoto,Nagaike,13,0,JR-D13,奈良線,長池
+0x60,0x13,Kyoto,Yamashiro-Aodani,14,0,JR-D14,奈良線,山城青谷
+0x60,0x14,Kyoto,Yamashiro-Taga,15,0,JR-D15,奈良線,山城多賀
+0x60,0x15,Kyoto,Tamamizu,16,0,JR-D16,奈良線,玉水
+0x60,0x17,Kyoto,Tanakura,17,0,JR-D17,奈良線,棚倉
+0x60,0x19,Kyoto,Kamikoma,18,0,JR-D18,奈良線,上狛
+0x60,0x1A,Kyoto,Kizu,19,0,JR-D19,,
+0x60,0x1B,Kyoto,Narayama,20,0,JR-D20,,
+0x60,0x1D,Kyoto,Nara,21,0,JR-D21,,
+0x60,0x1E,Kyoto,Nara,21,0,JR-D22,,
+0x60,0x1F,JRW Sakurai,Kyobate,0,JR,,桜井線,京終
+0x60,0x20,JRW Sakurai,Obitoke,0,JR,,桜井線,帯解
+0x60,0x21,JRW Sakurai,Ichinomoto,0,JR,,桜井線,櫟本
+0x60,0x23,JRW Sakurai,Tenri,0,JR,,桜井線,天理
+0x60,0x24,JRW Sakurai,Nagara,0,JR,,桜井線,長柄
+0x60,0x25,JRW Sakurai,Yanagimoto,0,JR,,桜井線,柳本
+0x60,0x26,JRW Sakurai,Makimuku,0,JR,,桜井線,巻向
+0x60,0x28,JRW Sakurai,Miwa,0,JR,,桜井線,三輪
+0x60,0x29,JRW Sakurai,Sakurai,0,JR,,桜井線,桜井
+0x60,0x2A,JRW Sakurai,Kaguyama,0,JR,,桜井線,香久山
+0x60,0x2B,JRW Sakurai,Unebi,0,JR,,桜井線,畝傍
+0x60,0x2D,JRW Sakurai,Kanahashi,0,JR,,桜井線,金橋
+0x60,0x2E,JRW Wakayama,Takada,0,JR,,和歌山線,高田
+0x60,0x2F,JRW Wakayama,JR Goido,0,JR,,和歌山線,JR五位堂
+0x60,0x30,JRW Wakayama,Kashiba,0,JR,,和歌山線,香芝
+0x60,0x31,JRW Wakayama,Shizumi,0,JR,,和歌山線,志都美
+0x60,0x32,JRW Wakayama,Hatakeda,0,JR,,和歌山線,畠田

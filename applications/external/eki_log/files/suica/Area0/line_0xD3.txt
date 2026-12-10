@@ -1,0 +1,10 @@
+0xD3,0x06,Setagaya,Sangen-jaya,1,0,SG01,世田谷線,三軒茶屋
+0xD3,0x08,Setagaya,Nishi-taishido,2,0,SG02,世田谷線,西太子堂
+0xD3,0x09,Setagaya,Wakabayashi,3,0,SG03,世田谷線,若林
+0xD3,0x0A,Setagaya,Shoin-jinja-mae,4,0,SG04,世田谷線,松陰神社前
+0xD3,0x0B,Setagaya,Setagaya,5,0,SG05,世田谷線,世田谷
+0xD3,0x0C,Setagaya,Kamimachi,6,0,SG06,世田谷線,上町
+0xD3,0x0D,Setagaya,Miyanosaka,7,0,SG07,世田谷線,宮の坂
+0xD3,0x0F,Setagaya,Yamashita,8,0,SG08,世田谷線,山下
+0xD3,0x11,Setagaya,Matsubara,9,0,SG09,世田谷線,松原
+0xD3,0x12,Setagaya,Shimo-takaido,10,0,SG10,世田谷線,下高井戸

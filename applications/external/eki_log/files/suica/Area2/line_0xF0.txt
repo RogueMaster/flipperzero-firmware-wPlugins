@@ -1,0 +1,4 @@
+0xF0,0x03,Kintetsu Suzuka,Yanagi,0,KT,,鈴鹿線,柳
+0xF0,0x05,Kintetsu Suzuka,Suzukashi Kintetsu,0,KT,L31,鈴鹿線,鈴鹿市
+0xF0,0x07,Kintetsu Suzuka,Mikkaichi,0,KT,,鈴鹿線,三日市
+0xF0,0x09,Kintetsu Suzuka,Hiratacho,0,KT,,鈴鹿線,平田町

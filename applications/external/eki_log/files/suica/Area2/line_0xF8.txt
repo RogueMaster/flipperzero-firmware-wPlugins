@@ -1,0 +1,8 @@
+0xF8,0x02,Kintetsu Keihanna,Nagata,0,KT,,けいはんな線,長田
+0xF8,0x04,Kintetsu Keihanna,Aramoto,0,KT,C24,けいはんな線,荒本
+0xF8,0x06,Kintetsu Keihanna,Yoshita,0,KT,C25,けいはんな線,吉田
+0xF8,0x08,Kintetsu Keihanna,Shin-Ishikiri,0,KT,C26,けいはんな線,新石切
+0xF8,0x0A,Kintetsu Keihanna,Ikoma,0,KT,C27,けいはんな線,生駒
+0xF8,0x0C,Kintetsu Keihanna,Shiraniwadai,0,KT,C28,けいはんな線,白庭台
+0xF8,0x0E,Kintetsu Keihanna,Gakken Kita-Ikoma,0,KT,C29,けいはんな線,学研北生駒
+0xF8,0x10,Kintetsu Keihanna,Gakken Nara-Tomigaoka,0,KT,C30,けいはんな線,学研奈良登美ヶ丘

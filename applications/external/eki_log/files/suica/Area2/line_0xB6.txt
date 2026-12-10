@@ -1,0 +1,2 @@
+0xB6,0x23,Nankai Takashinohama,Kyarabashi,0,NK,NK16-1,高師浜線,伽羅橋
+0xB6,0x25,Nankai Takashinohama,Takashinohama,0,NK,NK16-2,高師浜線,高師浜

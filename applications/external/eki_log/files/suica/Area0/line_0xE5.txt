@@ -1,0 +1,30 @@
+0xE5,0x21,Marunouchi,Ikebukuro,25,0,,丸ノ内線,池袋
+0xE5,0x23,Marunouchi,Shin-otsuka,24,0,M-24,丸ノ内線,新大塚
+0xE5,0x24,Marunouchi,Myogadani,23,0,M-23,丸ノ内線,茗荷谷
+0xE5,0x26,Marunouchi,Korakuen,22,0,M-22,丸ノ内線,後楽園
+0xE5,0x27,Marunouchi,Hongo-sanchome,21,0,M-21,丸ノ内線,本郷三丁目
+0xE5,0x28,Marunouchi,Ochanomizu,20,0,M-20,丸ノ内線,御茶ノ水
+0xE5,0x29,Marunouchi,Awajicho,19,0,M-19,丸ノ内線,淡路町
+0xE5,0x2A,Marunouchi,Otemachi,18,0,M-18,丸ノ内線,大手町
+0xE5,0x2B,Marunouchi,Tokyo,17,0,M-17,丸ノ内線,東京
+0xE5,0x2C,Marunouchi,Ginza,16,0,M-16,丸ノ内線,銀座
+0xE5,0x2D,Marunouchi,Kasumigaseki,15,0,M-15,丸ノ内線,霞ケ関
+0xE5,0x2E,Marunouchi,Kokkai-gijidomae,14,0,M-14,丸ノ内線,国会議事堂前
+0xE5,0x2F,Marunouchi,Akasaka-mitsuke,13,0,M-13,丸ノ内線,赤坂見附
+0xE5,0x30,Marunouchi,Yotsuya,12,0,M-12,丸ノ内線,四ツ谷
+0xE5,0x31,Marunouchi,Yotsuya-sanchome,11,0,M-11,丸ノ内線,四谷三丁目
+0xE5,0x32,Marunouchi,Shinjuku-gyoemmae,10,0,M-10,丸ノ内線,新宿御苑前
+0xE5,0x33,Marunouchi,Shinjuku-sanchome,9,0,M-09,丸ノ内線,新宿三丁目
+0xE5,0x34,Marunouchi,Shinjuku,8,0,M-08,丸ノ内線,新宿
+0xE5,0x35,Marunouchi,Nishi-shinjuku,7,0,M-07,丸ノ内線,西新宿
+0xE5,0x36,Marunouchi,Nakano-sakaue,6,0,M-06,丸ノ内線,中野坂上
+0xE5,0x37,Marunouchi,Shin-nakano,5,0,M-05,丸ノ内線,新中野
+0xE5,0x38,Marunouchi,Higashi-koenji,4,0,M-04,丸ノ内線,東高円寺
+0xE5,0x39,Marunouchi,Shin-koenji,3,0,M-03,丸ノ内線,新高円寺
+0xE5,0x3A,Marunouchi,Minami-asagaya,2,0,M-02,丸ノ内線,南阿佐ケ谷
+0xE5,0x3C,Marunouchi,Ogikubo,1,0,M-01,丸ノ内線,荻窪
+,,,,,,,,
+0xE5,0x41,M Honancho,Nakano-sakaue,6,0,,丸ノ内線,中野坂上
+0xE5,0x42,M Honancho,Nakano-shimbashi,5,0,Mb-05,丸ノ内線,中野新橋
+0xE5,0x43,M Honancho,Nakano-fujimicho,4,0,Mb-04,丸ノ内線,中野富士見町
+0xE5,0x44,M Honancho,Honancho,3,0,Mb-03,丸ノ内線,方南町

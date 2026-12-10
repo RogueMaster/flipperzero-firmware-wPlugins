@@ -1,0 +1,2 @@
+0xB7,0x03,Nankai Airport,Rinku Town,0,NK,NK31,空港線,りんくうタウン
+0xB7,0x05,Nankai Airport,Kansai Airport,0,NK,NK32,空港線,関西空港

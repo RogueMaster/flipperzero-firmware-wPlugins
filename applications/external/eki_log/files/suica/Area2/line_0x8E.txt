@@ -1,0 +1,3 @@
+0x8E,0x16,Nanko PortTown,Cosmosquare,0,0,P09,南港ポートタウン線,コスモスクエア
+0x8E,0x1A,Nanko PortTown,Trade Center-mae,0,0,P10,南港ポートタウン線,トレードセンター前
+0x8E,0x1C,Nanko PortTown,Nakafuto,0,0,P11,南港ポートタウン線,中ふ頭

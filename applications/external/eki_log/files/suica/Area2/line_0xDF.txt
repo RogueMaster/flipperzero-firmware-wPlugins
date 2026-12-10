@@ -1,0 +1,4 @@
+0xDF,0x01,Ohmi Main,Maibara,0,OR,OR01,本線,米原
+0xDF,0x02,Ohmi Main,Fujitec-mae,0,OR,,本線,フジテック前
+0xDF,0x07,Ohmi Main,Hikone,0,OR,,本線,彦根
+0xDF,0x13,Ohmi Main,Yokaichi,0,OR,,本線,八日市
