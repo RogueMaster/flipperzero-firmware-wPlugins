@@ -1,0 +1,144 @@
+# Deal With It: insultos en castellano.
+# Pieza 1 (con su artículo) + pieza 2 (invariable) + pieza 3 (remate).
+# Las piezas 2 y 3 tienen que valer igual tras «una cotorra» que tras «un zoquete».
+order=1,2,3
+invariant_prefixes=de,con,sin,en,a,para,por,como
+
+[1]
+un zascandil
+un gaznápiro
+un mequetrefe
+un pazguato
+un mentecato
+un pánfilo
+un botarate
+un cenutrio
+un papanatas
+un tarambana
+un mastuerzo
+un percebe
+un melón
+un zoquete
+un ceporro
+un zopenco
+un majadero
+un cantamañanas
+un pelanas
+un tontaina
+un lechuguino
+un sabiondo
+un merluzo
+un berzotas
+un cazurro
+un pasmado
+un soplagaitas
+un mamarracho
+un mendrugo
+un pelele
+un fantoche
+un tuercebotas
+un chisgarabís
+un zángano
+un gañán
+un mindundi
+un bobalicón
+un chupóptero
+un pasmarote
+un cernícalo
+un badulaque
+un lameplatos
+un cenizo
+una cotorra
+una veleta
+una calamidad
+
+[2]
+de tomo y lomo
+de pacotilla
+de tres al cuarto
+de manual
+de campeonato
+de medio pelo
+de mucho cuidado
+de libro
+de marca mayor
+de primera
+de edición única
+con pretensiones
+con ínfulas
+con diploma
+con carné
+con certificado
+con sello oficial
+con ganas
+sin remedio
+sin fisuras
+sin parangón
+sin garantía
+sin filtro
+sin frenos
+en estado puro
+en su salsa
+en prácticas
+en versión beta
+en alta definición
+a tiempo completo
+a jornada partida
+a domicilio
+a pedales
+a escala real
+para enmarcar
+para nota
+para museo
+por vocación
+por oposición
+por méritos
+de órdago
+como nadie
+de catálogo
+de colección
+
+[3]
+con gracia de lunes
+con alma de calcetín
+como pulpo en garaje
+con la batería al 2 %
+con lag en la vida
+con wifi de aeropuerto
+con el turbo roto
+sin parches desde 2009
+en bucle infinito
+con un 404 en la sesera
+con ping de 900 ms
+con diseño a codazos
+con tests en rojo
+con más bugs que un zoo
+que se cuelga al pensar
+con un cable suelto
+con la RAM de memes
+con el firmware caducado
+con la antena doblada
+sin señal en la azotea
+a velocidad de módem
+con un píxel muerto
+que consulta al tostador
+que discute con el GPS
+que empata al solitario
+que se ríe en diferido
+con sabor a nada
+con carisma de grapadora
+torpe como un pato
+con la brújula del revés
+que tropieza con el aire
+con un plan sin plan
+con puntería de aspersor
+con la mente en pausa
+que aplaude al aterrizar
+que mete la pata a pares
+que pierde en modo fácil
+con más giros que un USB
+que nunca guarda cambios
+con memoria de pez
+con goteras en el wifi
+con reflejos de perezoso
+que saluda al eco

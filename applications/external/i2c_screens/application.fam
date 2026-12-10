@@ -1,0 +1,14 @@
+App(
+    appid="i2c_screens",
+    name="I2C Screens",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="i2c_screens_app",
+    sources=["i2c_screens.c", "screen.c"],
+    stack_size=4 * 1024,
+    fap_icon="icon.png",
+    fap_category="GPIO",
+    fap_author="rox4H",
+    fap_weburl="https://github.com/rox4H/flipperzero-i2c",
+    fap_version="0.1",
+    fap_description="Test and control I2C LCD and OLED displays",
+)

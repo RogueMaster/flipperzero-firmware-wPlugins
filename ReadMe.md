@@ -92,7 +92,6 @@ This software is for experimental purposes only and is not meant for any illegal
 - Added: [Gotchiflip v0.2 (By kyotoplaya)](https://github.com/kyotoplaya/gotchiflip) `Req: ESP32-WROOM-32`
 - Added: [Aura v0.9 (By haito)](https://github.com/alainszerdahelyi/haito-aura) `Req: ESP32/NRF24`
 - Added: [WiFi Hunter v0.1 (By mhs30)](https://github.com/mhs30/flipperzero-wifi-hunter) `Req: ESP32`
-- Updated: [GTA VI Companion v2.5 (By RogueMaster)](https://github.com/RogueMaster/GTA_VI_Companion)
 - NFC: [Fix Lost the tag! during MIFARE Classic reads when the card only recovers after being lifted (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1257)
 - NFC: [Fix Don't move lasting ~8 s on MIFARE Classic reads, and Bip cards never reaching their parser's read (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1258)
 - NFC: [Speed up MIFARE Classic reads when a key is wrong: a rejected key is tried once per sector, not on every block (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1259)
@@ -106,6 +105,11 @@ This software is for experimental purposes only and is not meant for any illegal
 - NFC: [Fix MIFARE Classic emulation reads failing on the first try: encrypted replies are no longer cut short (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1267)
 - NFC: [Save emulation sessions as Proxmark3 `.trace` files (NFC > Debug > Emulation Trace, while Debug is on) (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1265)
 - NFC: [Fix card emulation not being heard by some readers on some Flippers: softer load modulation & Fix FeliCa emulation leaving the NFC chip on factory defaults until reboot (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1272)
+- Added: [I2C Screens v0.1 (By rox4H)](https://github.com/rox4H/flipperzero-i2c)
+- Added: [Rock Paper Psychic v1.4 (By Dofeyna)](https://github.com/Dofeyna/rock-paper-psychic)
+- Added: [Deal With It v1.0.0 (By Endika)](https://github.com/Endika/flipper-deal-with-it)
+- Added: [WiiM Remote v0.1 (By zuyan9)](https://github.com/zuyan9/Flipper-Zero-WiiM-Remote)
+- Updated: [GTA VI Companion v2.6 (By RogueMaster)](https://github.com/RogueMaster/GTA_VI_Companion)
 
 <a name="release"></a>
 
@@ -259,6 +263,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Cribbage Calc v1.0 (By dchristiansen)](https://github.com/dchristiansen/cribCalc) | `Games` |
 | [Crossy Road v1.0 (By Mikael098)](https://github.com/Mikael098/CrossyRoad-FlipperZero-) | `Games` |
 | [DeadZone v0.2 (By retrooper)](https://github.com/retrooper/deadzone) | `Games` |
+| [Deal With It v1.0.0 (By Endika)](https://github.com/Endika/flipper-deal-with-it) | `Games` |
 | [Decision Maker v1.0 (By Gerijacki)](https://github.com/Gerijacki/random_decision_maker) | `Games` |
 | [Devilliers Platformer v0.1 (By adevil5)](https://github.com/adevil5/flipper-platformer-game) | `Games` |
 | [Dice (RM) Including SEX/WAR/8BALL/WEED/DRINK DICE v2.6 (By RogueMaster)](https://github.com/RogueMaster/flipperzero-dice) | `Games` |
@@ -309,7 +314,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Ghouls v0.6 (By jblanked)](https://github.com/jblanked/Ghouls-Flipper) `Req: ESP32` with [FliperHTTP Firmware](https://github.com/jblanked/FlipperHTTP) | `GPIO/ESP32` |
 | [Grimoire v0.1 (By rseufert)](https://github.com/rseufert/grimoire) | `Games` |
 | [Groks Adventure v0.15 (By DigiMancer3D)](https://github.com/DigiMancer3D/Groks_Adventure) | `Games` |
-| [GTA VI Companion v2.5 (By RogueMaster)](https://github.com/RogueMaster/GTA_VI_Companion) - Guide / Provides weblinks via NFC | `Games` |
+| [GTA VI Companion v2.6 (By RogueMaster)](https://github.com/RogueMaster/GTA_VI_Companion) - Guide / Provides weblinks via NFC | `Games` |
 | [Guess The Number v1.3 (By kWAYTV)](https://github.com/kWAYTV/guess-the-number-fz) | `Games` |
 | [Guess The Number v1.2 (By Prevo128)](https://github.com/xMasterX/all-the-plugins/tree/dev/non_catalog_apps/guess_the_number) - Player and computer guessing modes | `Games` |
 | [Gurpil v0.1.11 (By Endika)](https://github.com/Endika/flipper-gurpil) | `Games` |
@@ -380,6 +385,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Reaction Time (By ihatecsv)](https://github.com/ihatecsv/flipper_reaction_time) | `Games` |
 | [Reaction Time Stats v1.0 (By luvrltop)](https://github.com/luvrltop/ReactionTime) | `Games` |
 | [Reversi v1.4 (By dimat)](https://github.com/dimat/flipperzero-reversi) | `Games` |
+| [Rock Paper Psychic v1.4 (By Dofeyna)](https://github.com/Dofeyna/rock-paper-psychic) | `Games` |
 | [Rock Paper Scissors v1.5 (By CodeAllNight/jamisonderek)](https://github.com/jamisonderek/flipper-zero-tutorials/tree/main/subghz/plugins/rock_paper_scissors) | `Games` |
 | [Rock Paper Scissors 2 v1.1 (By benwoo1110)](https://github.com/benwoo1110/rps-FlipperZero) | `Games` |
 | [Rock Paper Scissors 3 v1.0 (By xantopren)](https://github.com/xantopren/rock-paper-scissors) | `Games` |
@@ -762,6 +768,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [HyperFocus Calc v0.1.4 (By Endika)](https://github.com/Endika/flipper-hyper-focus-calc) | `Tools` |
 | [I2C BMS Reader v0.4 (By gazirov)](https://github.com/gazirov/battery_reader) `Req: TI BQ30/BQ40 controllers` | `GPIO` |
 | [I2C Explorer v0.9 (By 4mb3rz)](https://github.com/4mb3rz/Flipper-I2C-Explorer) | `GPIO` |
+| [I2C Screens v0.1 (By rox4H)](https://github.com/rox4H/flipperzero-i2c) | `GPIO` |
 | [I2C Tools Cli v1.0 (By Tristus1er)](https://github.com/Tristus1er/flipperzero-i2c-tools-cli) | `GPIO` |
 | [i2c Tools v1.2 (By NaejEL)](https://github.com/NaejEL/flipperzero-i2ctools) | `GPIO/Debug` |
 | [iButton Converter v1.1 (By Leptopt1los)](https://github.com/Leptopt1los/ibutton_converter) | `iButton` |
@@ -1215,6 +1222,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Wifi Mapping (By carvilsi)](https://github.com/carvilsi/flipper0-wifi-map/tree/main) `Req: ESP32` | `GPIO/ESP32` |
 | [Wifi Radio v1.0 (By thecoolguy2001)](https://github.com/thecoolguy2001/flipper-wifi-radio) `Req: ESP32` | `GPIO/ESP32` |
 | [Wii EC Analyzer v1.1 (By csBlueChip)](https://github.com/csBlueChip/FlipperZero_WiiEC) | `GPIO` |
+| [WiiM Remote v0.1 (By zuyan9)](https://github.com/zuyan9/Flipper-Zero-WiiM-Remote) | `Bluetooth` |
 | [WikiFlip v1.3 (By RogerF5-Security)](https://github.com/RogerF5-Security/WikiFlip) - Offline cybersecurity dictionary | `Tools/Educational` |
 | [WildBoar Lab v1.0.1 (By WildBoar-Lab)](https://github.com/WildBoar-Lab/WildBoar-Lab) | `Sub-GHz` |
 | [Wire Tester v1.1 (By unixispower)](https://gitlab.com/unixispower/flipper-wire-tester) | `GPIO` |

@@ -1,5 +1,10 @@
 # GTA VI Companion changelog
 
+## v2.6 — Patched Exploits
+- Added partner stash bag handoff, drone trial and Quick Buck relationship methods with game-build compatibility and recovery guidance. Moved Nude Bottoms to Patched Exploits. Expanded Old Goliath, Four Horsemen clue order, Tallaloko Knife and DriveShaft Devanity instructions; clarified ground-drop duplication and mission fixes.
+- Added the Key Cloner bypass and expanded Scooter Bros duplication instructions with current-build warnings; moved the early Thrax phone clip into the removed exploits list. Clarified Hamlet reset methods, current mission fixes, save recovery and stunt reward unlocks. Updated gameplay wording and compatibility labels.
+- Added a shared Patched Exploits submenu at the end of Glitches, PS5 Cheats and Xbox Cheats, with game-version removal labels and separate Unconfirmed entries for dependent methods. Updated December 8 exploit status, preserved all 61 D-pad codes, and clarified the normal Thrax and Hamlet loot routes.
+
 ## v2.5 — Collection Maps & Locations
 - Added individual caddy and alternate vehicle maps; expanded raceway, container and mission reward directions, Highwayman Sanchez retention, and vehicle protection and price details. Streamlined gameplay instructions and map labels.
 - Added individual vehicle maps and container, garage and runway directions; clarified Cellerica Shamal access, Yago’s reward, separate shared-area markers, vehicle protection and price details.

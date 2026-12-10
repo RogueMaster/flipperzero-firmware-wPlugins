@@ -58,6 +58,7 @@ typedef enum {
 typedef enum {
     GuideQuick,
     GuideGlitches,
+    GuidePatched,
 } GtaGuideKind;
 enum {
     ItemPs5,
@@ -70,6 +71,7 @@ enum {
     ItemSafeCodes,
     ItemSecretMissions,
     ItemGlitches,
+    ItemPatched,
     ItemRow = 16,
     ItemCollection = 128,
     ItemDispatch = ItemCollection + GtaCollectionCount,
@@ -157,6 +159,9 @@ typedef struct {
     size_t guide_count;
     size_t guide_page;
     GtaGuideKind guide_kind;
+    bool patched_from_glitches;
+    uint32_t patched_parent_selection;
+    size_t patched_parent_page;
     GtaScreen companion_back;
     const GtaExploreSection* explore_group;
     GtaListMode list_mode;
@@ -174,6 +179,8 @@ typedef struct {
 } GtaApp;
 static const char* gta_guide_asset(GtaGuideKind kind) {
     switch(kind) {
+    case GuidePatched:
+        return "guide_patched.tsv";
     case GuideGlitches:
         return GTA_GLITCH_ASSET;
     default:
@@ -182,6 +189,8 @@ static const char* gta_guide_asset(GtaGuideKind kind) {
 }
 static const char* gta_guide_title(GtaGuideKind kind) {
     switch(kind) {
+    case GuidePatched:
+        return "Patched Exploits";
     case GuideGlitches:
         return "Glitches";
     default:
@@ -636,6 +645,7 @@ static void gta_show_menu(GtaApp* app, GtaScreen screen) {
         snprintf(label, sizeof(label), "Unverified codes (%zu)", gta_unverified_count);
         gta_item(app, label, ItemUnverified);
         gta_item(app, "Quick guide / warnings", ItemGuide);
+        gta_item(app, "Patched Exploits", ItemPatched);
         submenu_set_selected_item(app->menu, app->category_selection);
     } else if(screen == ScreenList) {
         const bool unverified = app->list_mode == ListUnverified;
@@ -795,6 +805,7 @@ static void gta_detail(GtaApp* app, const GtaCheat* cheat, const GtaScreenshotCo
 }
 static void gta_guide(GtaApp* app, GtaGuideKind kind) {
     app->guide_back = app->screen;
+    app->patched_from_glitches = false;
     app->guide_kind = kind;
     app->guide_selection = ItemGuideSection;
     app->guide_page = 0;
@@ -808,6 +819,19 @@ static void gta_guide_detail(GtaApp* app, size_t index) {
     const char* asset = gta_guide_asset(app->guide_kind);
     bool ok = gta_record_read(storage, asset, index, 5, &row) && *row.field[0] &&
               strlen(row.field[0]) < GTA_GUIDE_TITLE_MAX;
+    if(ok && app->guide_kind == GuideGlitches && !strcmp(row.field[1], "patched_menu")) {
+        gta_record_clear(&row);
+        gta_record_index_release();
+        furi_record_close(RECORD_STORAGE);
+        app->patched_from_glitches = true;
+        app->patched_parent_selection = app->guide_selection;
+        app->patched_parent_page = app->guide_page;
+        app->guide_kind = GuidePatched;
+        app->guide_selection = ItemGuideSection;
+        app->guide_page = 0;
+        gta_show_menu(app, ScreenGuide);
+        return;
+    }
     if(ok && app->guide_kind == GuideGlitches && !strcmp(row.field[1], GTA_GUIDE_MONEY_MAP_MODE)) {
         gta_record_clear(&row);
         gta_record_index_release();
@@ -1101,7 +1125,9 @@ static bool gta_event(void* context, uint32_t event) {
         }
     } else if(app->screen == ScreenCategories) {
         app->category_selection = event;
-        if(event == ItemGuide) {
+        if(event == ItemPatched) {
+            gta_guide(app, GuidePatched);
+        } else if(event == ItemGuide) {
             gta_guide(app, GuideQuick);
         } else if(
             event == ItemPublished || event == ItemAll || event == ItemUnverified ||
@@ -1170,7 +1196,15 @@ static bool gta_back(void* context) {
         gta_show_menu(app, ScreenGuide);
         break;
     case ScreenGuide:
-        gta_show_menu(app, app->guide_back);
+        if(app->guide_kind == GuidePatched && app->patched_from_glitches) {
+            app->patched_from_glitches = false;
+            app->guide_kind = GuideGlitches;
+            app->guide_selection = app->patched_parent_selection;
+            app->guide_page = app->patched_parent_page;
+            gta_show_menu(app, ScreenGuide);
+        } else {
+            gta_show_menu(app, app->guide_back);
+        }
         break;
     case ScreenCompanion:
         if(!gta_companion_back(app->companion)) {

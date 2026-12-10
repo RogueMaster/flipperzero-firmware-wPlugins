@@ -1,0 +1,136 @@
+# Deal With It: English insults.
+# Piece 2 ("You" + adjective) + piece 1 (noun) + piece 3 (punchline).
+order=2,1,3
+
+[1]
+turnip
+numpty
+nincompoop
+doofus
+dingbat
+wombat
+muffin
+wazzock
+clot
+knucklehead
+nitwit
+dimwit
+goober
+buffoon
+chump
+lummox
+oaf
+galoot
+dunderhead
+numbskull
+bonehead
+dork
+dweeb
+ninny
+twit
+prat
+dolt
+noodle
+potato
+sausage
+spanner
+plank
+melon
+pudding
+wally
+goose
+banana
+teacake
+scallywag
+rapscallion
+blockhead
+clodhopper
+lunk
+
+[2]
+You absolute
+You utter
+You certified
+You magnificent
+You walking
+You colossal
+You premium
+You artisanal
+You vintage
+You limited-edition
+You award-winning
+You open-source
+You freshly baked
+You hand-crafted
+You lo-fi
+You buffering
+You 8-bit
+You beta-version
+You discount
+You deluxe
+You unpatched
+You overclocked
+You lukewarm
+You glorious
+You bargain-bin
+You industrial
+You ceremonial
+You professional
+You part-time
+You budget
+You turbo
+You bootleg
+You decaf
+You gluten-free
+You pocket-sized
+You heritage
+You off-brand
+You laminated
+You reheated
+You dial-up
+You wireless
+You self-proclaimed
+
+[3]
+with wet-sock charm
+who lags in real life
+with 2% battery forever
+running on hamster power
+with a 404 for a brain
+compiled without tests
+who ties at solitaire
+with fridge-like grace
+who argues with the GPS
+who thanks the microwave
+with a dead pixel soul
+lost in a hallway
+with goldfish memory
+who never hits save
+with more bugs than a zoo
+who flips the USB thrice
+last updated in 2009
+with a bent antenna
+with no signal on a roof
+slower than a fax machine
+advised by a toaster
+who trips over wifi
+with sprinkler aim
+with a sideways compass
+who claps at landings
+who loses on easy mode
+laughing a week late
+with stapler charisma
+like a duck on skates
+with a plan, sort of
+with sloth reflexes
+drawn with an elbow
+rained on indoors
+stuck in an infinite loop
+with a stuck spacebar
+with a loose cable
+with RAM full of memes
+with a ping of 900 ms
+with lost-sock energy
+who crashes mid-thought
+who waves at doors
+blander than tap water

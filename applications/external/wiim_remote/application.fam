@@ -1,0 +1,15 @@
+App(
+    appid="wiim_remote",
+    name="WiiM Remote",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="wiim_remote_app",
+    stack_size=3 * 1024,
+    sources=["wiim_*.c"],
+    fap_libs=["ble_profile"],
+    fap_icon="wiim_remote_10px.png",
+    fap_category="Bluetooth",
+    fap_author="zuyan9",
+    fap_weburl="https://github.com/zuyan9/Flipper-Zero-WiiM-Remote",
+    fap_version="0.1",
+    fap_description="Bluetooth remote for WiiM streamers and amps",
+)
