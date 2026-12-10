@@ -349,7 +349,8 @@ SUICA_SPLIT static void suica_draw_train_page_1(
             suica_draw_str_fit_bold(canvas, 26, 51, 82 - tw, history.exit_line.long_name);
 
             canvas_set_font(canvas, FontSecondary);
-            suica_draw_str_fit(canvas, 2, 62, 106, furi_string_get_cstr(history.exit_station.name));
+            suica_draw_str_fit(
+                canvas, 2, 62, 106, furi_string_get_cstr(history.exit_station.name));
         }
         break;
 
@@ -751,19 +752,40 @@ SUICA_SPLIT static void
     canvas_draw_icon(
         canvas, 87, 30, (current_intertic_bits & 0b10000000) ? &I_Suica_BigStar : &I_Suica_Nothing);
     canvas_draw_icon(
-        canvas, 90, 12, (current_intertic_bits & 0b01000000) ? &I_Suica_PlusStar : &I_Suica_Nothing);
+        canvas,
+        90,
+        12,
+        (current_intertic_bits & 0b01000000) ? &I_Suica_PlusStar : &I_Suica_Nothing);
     canvas_draw_icon(
-        canvas, 99, 34, (current_intertic_bits & 0b00100000) ? &I_Suica_SmallStar : &I_Suica_Nothing);
+        canvas,
+        99,
+        34,
+        (current_intertic_bits & 0b00100000) ? &I_Suica_SmallStar : &I_Suica_Nothing);
     canvas_draw_icon(
-        canvas, 103, 12, (current_intertic_bits & 0b00010000) ? &I_Suica_SmallStar : &I_Suica_Nothing);
+        canvas,
+        103,
+        12,
+        (current_intertic_bits & 0b00010000) ? &I_Suica_SmallStar : &I_Suica_Nothing);
     canvas_draw_icon(
-        canvas, 106, 21, (current_intertic_bits & 0b00001000) ? &I_Suica_BigStar : &I_Suica_Nothing);
+        canvas,
+        106,
+        21,
+        (current_intertic_bits & 0b00001000) ? &I_Suica_BigStar : &I_Suica_Nothing);
     canvas_draw_icon(
-        canvas, 109, 43, (current_intertic_bits & 0b00000100) ? &I_Suica_PlusStar : &I_Suica_Nothing);
+        canvas,
+        109,
+        43,
+        (current_intertic_bits & 0b00000100) ? &I_Suica_PlusStar : &I_Suica_Nothing);
     canvas_draw_icon(
-        canvas, 117, 28, (current_intertic_bits & 0b00000010) ? &I_Suica_BigStar : &I_Suica_Nothing);
+        canvas,
+        117,
+        28,
+        (current_intertic_bits & 0b00000010) ? &I_Suica_BigStar : &I_Suica_Nothing);
     canvas_draw_icon(
-        canvas, 115, 16, (current_intertic_bits & 0b00000100) ? &I_Suica_PlusStar : &I_Suica_Nothing);
+        canvas,
+        115,
+        16,
+        (current_intertic_bits & 0b00000100) ? &I_Suica_PlusStar : &I_Suica_Nothing);
 }
 
 SUICA_SPLIT static void suica_draw_vending_machine_page_1(
@@ -1266,7 +1288,13 @@ SUICA_SPLIT static void suica_draw_train_page_ja(Canvas* canvas, SuicaHistoryVie
             (m->animator_tick == i) ? &I_Suica_FilledArrowDown : &I_Suica_EmptyArrowDown);
     }
     suica_draw_stop_ja(
-        canvas, m, 11, false, &m->history.entry_line, &m->history.entry_station, m->history.in_time);
+        canvas,
+        m,
+        11,
+        false,
+        &m->history.entry_line,
+        &m->history.entry_station,
+        m->history.in_time);
     suica_draw_stop_ja(
         canvas, m, 39, true, &m->history.exit_line, &m->history.exit_station, m->history.out_time);
 }
@@ -1289,17 +1317,23 @@ static void suica_draw_fit(Canvas* c, int x, int y, const char* str, int max_w) 
 }
 
 /* 3x5 pixel font for the calendar: digits and the weekday letters. */
-static const uint16_t suica_mini_digits[10] = {
-    0x7B6F, 0x2C97, 0x73E7, 0x72CF, 0x5BC9, 0x79CF, 0x79EF, 0x7292, 0x7BEF, 0x7BCF};
+static const uint16_t suica_mini_digits[10] =
+    {0x7B6F, 0x2C97, 0x73E7, 0x72CF, 0x5BC9, 0x79CF, 0x79EF, 0x7292, 0x7BEF, 0x7BCF};
 static uint16_t suica_mini_glyph(char ch) {
     if(ch >= '0' && ch <= '9') return suica_mini_digits[ch - '0'];
     switch(ch) {
-    case 'M': return 0x5FED;
-    case 'T': return 0x7492;
-    case 'W': return 0x5BFD;
-    case 'F': return 0x79A4;
-    case 'S': return 0x79CF;
-    default: return 0;
+    case 'M':
+        return 0x5FED;
+    case 'T':
+        return 0x7492;
+    case 'W':
+        return 0x5BFD;
+    case 'F':
+        return 0x79A4;
+    case 'S':
+        return 0x79CF;
+    default:
+        return 0;
     }
 }
 /* rows top to bottom, 3 bits each (bit 2 = left), 15 bits in all */
@@ -1346,15 +1380,15 @@ static void suica_draw_calendar(Canvas* canvas, SuicaHistoryViewModel* m) {
         if(e < m->size) {
             const uint8_t* cur = &m->travel_history[(e - 1) * 16];
             const uint8_t* prev = &m->travel_history[e * 16];
-            int32_t delta = (int32_t)(cur[10] | (cur[11] << 8)) - (int32_t)(prev[10] | (prev[11] << 8));
+            int32_t delta =
+                (int32_t)(cur[10] | (cur[11] << 8)) - (int32_t)(prev[10] | (prev[11] << 8));
             if(delta < 0) spent[d] += (uint32_t)(-delta);
         }
     }
     char buf[32], num[16];
     canvas_set_color(canvas, ColorBlack);
     canvas_set_font(canvas, FontPrimary);
-    snprintf(
-        buf, sizeof(buf), "%s %u", months[(m->cal_m + 11) % 12], 2000 + m->cal_y);
+    snprintf(buf, sizeof(buf), "%s %u", months[(m->cal_m + 11) % 12], 2000 + m->cal_y);
     canvas_draw_str(canvas, 1, 8, buf);
     canvas_set_font(canvas, FontSecondary);
     if(count[m->cal_d]) {
@@ -1390,11 +1424,31 @@ static void suica_draw_calendar(Canvas* canvas, SuicaHistoryViewModel* m) {
 
 /* Achievements, in the order of their bits. */
 static const char* const SuicaAchName[SUICA_ACH_NUM] = {
-    "First ride", "10 rides", "50 rides", "100 rides", "Airport run", "Big fare",
-    "Early bird", "Night owl", "Explorer", "Wanderer", "Line hopper", "Week of travel"};
+    "First ride",
+    "10 rides",
+    "50 rides",
+    "100 rides",
+    "Airport run",
+    "Big fare",
+    "Early bird",
+    "Night owl",
+    "Explorer",
+    "Wanderer",
+    "Line hopper",
+    "Week of travel"};
 static const char* const SuicaAchHint[SUICA_ACH_NUM] = {
-    "1 ride", "10", "50", "100", "airport", "1,000+ yen",
-    "before 6:00", "after 22:00", "10 stations", "25 stations", "5 lines", "7 days"};
+    "1 ride",
+    "10",
+    "50",
+    "100",
+    "airport",
+    "1,000+ yen",
+    "before 6:00",
+    "after 22:00",
+    "10 stations",
+    "25 stations",
+    "5 lines",
+    "7 days"};
 
 static void suica_draw_collection(Canvas* canvas, SuicaHistoryViewModel* m) {
     const SuicaStats* st = &m->stats;
@@ -1467,7 +1521,12 @@ SUICA_SPLIT static void suica_draw_stats(Canvas* canvas, SuicaHistoryViewModel* 
     canvas_set_color(canvas, ColorBlack);
     // black title bar
     const char* titles[SUICA_STATS_PAGE_NUM] = {
-        "Summary", "Fares", "Top stations", "Top routes", "Ride times", "Spend per day",
+        "Summary",
+        "Fares",
+        "Top stations",
+        "Top routes",
+        "Ride times",
+        "Spend per day",
         "Per month"};
     canvas_draw_box(canvas, 0, 0, 128, 13);
     canvas_set_color(canvas, ColorWhite);
@@ -1619,7 +1678,12 @@ SUICA_SPLIT static void suica_draw_stats(Canvas* canvas, SuicaHistoryViewModel* 
                 uint8_t x = x0 + i * slot;
                 if(h) canvas_draw_box(canvas, x + 3, base - h, slot - 6, h);
                 canvas_draw_str_aligned(
-                    canvas, x + slot / 2, 63, AlignCenter, AlignBottom, mon[st->month_key[first + i] % 12]);
+                    canvas,
+                    x + slot / 2,
+                    63,
+                    AlignCenter,
+                    AlignBottom,
+                    mon[st->month_key[first + i] % 12]);
             }
         }
     } else {
@@ -1660,8 +1724,7 @@ static void suica_history_draw_callback(Canvas* canvas, void* model) {
     canvas_set_bitmap_mode(canvas, true);
     SuicaHistoryViewModel* my_model = (SuicaHistoryViewModel*)model;
     // Eki Log: nothing to draw while no card is loaded (e.g. while leaving)
-    if(!my_model->travel_history || my_model->size == 0 ||
-       !my_model->history.entry_station.name) {
+    if(!my_model->travel_history || my_model->size == 0 || !my_model->history.entry_station.name) {
         return;
     }
     if(my_model->calendar_mode) {
@@ -1895,7 +1958,8 @@ static void suica_history_draw_callback(Canvas* canvas, void* model) {
         furi_string_printf(buffer, "%d", my_model->entry);
         canvas_set_font(canvas, FontKeyboard);
         canvas_set_color(canvas, ColorWhite);
-        canvas_draw_str_aligned(canvas, 113, 8, AlignCenter, AlignBottom, furi_string_get_cstr(buffer));
+        canvas_draw_str_aligned(
+            canvas, 113, 8, AlignCenter, AlignBottom, furi_string_get_cstr(buffer));
     }
 
     canvas_set_color(canvas, ColorBlack);
@@ -1903,4 +1967,3 @@ static void suica_history_draw_callback(Canvas* canvas, void* model) {
 
     furi_string_free(buffer);
 }
-

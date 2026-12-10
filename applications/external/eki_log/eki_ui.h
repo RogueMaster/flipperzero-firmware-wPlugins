@@ -326,7 +326,8 @@ static void eki_cards_draw(Canvas* c, void* model) {
     }
     if(m->count > 1) {
         if(m->sel > 0) canvas_draw_str(c, 1, 63, "<");
-        if(m->sel + 1 < m->count) canvas_draw_str_aligned(c, 127, 63, AlignRight, AlignBottom, ">");
+        if(m->sel + 1 < m->count)
+            canvas_draw_str_aligned(c, 127, 63, AlignRight, AlignBottom, ">");
     }
 }
 

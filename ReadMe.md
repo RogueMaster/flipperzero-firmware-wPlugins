@@ -113,6 +113,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - NFC: [Save emulation sessions as Proxmark3 `.trace` files, including the reader frames the card leaves unanswered (HALT or REQA to a halted card, 40(7) probes) (NFC > Debug > Emu Trace, while Debug is on) (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1277)
 - Added: [Filter Scout v1.1 (By mishamyte)](https://github.com/DarkFlippers/filter-scout)
 - Added: [FlipLock v1.1 (By JuanLassoVelasco)](https://github.com/JuanLassoVelasco/fliplock)
+- Added: [Eki Log v0.6 (By xBuneZ)](https://github.com/xBuneZ/eki-log)
 
 <a name="release"></a>
 
@@ -607,6 +608,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [E220 LoRa Configurator v0.1 (By crackerjacques)](https://github.com/crackerjacques/Flipper_E220_Lora_Module_Configurator) `Req: E220-900T22S(JP)` | `GPIO` |
 | [E6B Flight Computer v1.0 (By Marcopiiit)](https://github.com/skylovervibecoder/Flipper-Zero-E6B-Flight-Computer) | `Tools` |
 | [Ear Trainer v1.1 (By barismert98)](https://github.com/barismert98/flipper-ear-trainer) | `Media` |
+| [Eki Log v0.6 (By xBuneZ)](https://github.com/xBuneZ/eki-log) | `NFC` |
 | [EM4100 Key Generator v1.1 (By Milk-Cool)](https://github.com/Milk-Cool/fz-em4100-generator) | `RFID` |
 | [Embraco Starter v1.0.0 (By Adam Gray (Expert Hub))](https://github.com/graycoderep/Embraco-Starter) `Req: External PWM-controlled compressor interface` | `Tools` |
 | [eMRTD Reader v1.0 (By filipsedivy)](https://github.com/filipsedivy/emrtd-flipperzero) | `NFC` |

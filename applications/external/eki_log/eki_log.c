@@ -31,17 +31,17 @@
 #define EKI_VERSION "0.6"
 #include "eki_ui.h"
 
-#define EKI_CARDS_DIR      APP_DATA_PATH("cards")
-#define EKI_CARD_EXT       ".ekl"
-#define EKI_MAGIC          "EKL1"
-#define EKI_NAME_LEN       24
-#define EKI_MAX_CARDS      32
-#define EKI_MAX_TAPS       200
-#define EKI_CARD_HISTORY   20 // blocks of service 0x090F on the card
-#define EKI_CARD_TAPS      3 // blocks of service 0x108F on the card
-#define EKI_SYSTEM_JAPAN   0x0003
-#define EKI_METROFLIP_DIR  "/ext/apps_data/metroflip"
-#define EKI_SETTINGS_PATH  APP_DATA_PATH("settings.bin")
+#define EKI_CARDS_DIR     APP_DATA_PATH("cards")
+#define EKI_CARD_EXT      ".ekl"
+#define EKI_MAGIC         "EKL1"
+#define EKI_NAME_LEN      24
+#define EKI_MAX_CARDS     32
+#define EKI_MAX_TAPS      200
+#define EKI_CARD_HISTORY  20 // blocks of service 0x090F on the card
+#define EKI_CARD_TAPS     3 // blocks of service 0x108F on the card
+#define EKI_SYSTEM_JAPAN  0x0003
+#define EKI_METROFLIP_DIR "/ext/apps_data/metroflip"
+#define EKI_SETTINGS_PATH APP_DATA_PATH("settings.bin")
 
 static const uint16_t EKI_LOW_LIMITS[4] = {0, 500, 1000, 2000};
 
@@ -66,10 +66,23 @@ enum {
 };
 static const char* const EKI_JA_STATIC[EkiJaSetValue] = {
     "駅ログ",
-    "カードを読む", "マイカード", "ファイル読込", "設定", "情報",
-    "履歴", "カレンダー", "統計", "コレクション", "CSV保存", "名前変更", "削除",
+    "カードを読む",
+    "マイカード",
+    "ファイル読込",
     "設定",
-    "起動画面", "残高アラート", "音・振動", "言語"};
+    "情報",
+    "履歴",
+    "カレンダー",
+    "統計",
+    "コレクション",
+    "CSV保存",
+    "名前変更",
+    "削除",
+    "設定",
+    "起動画面",
+    "残高アラート",
+    "音・振動",
+    "言語"};
 
 typedef enum {
     EkiViewMenu,
@@ -421,7 +434,10 @@ static void eki_merge_taps(EkiCard* c, const uint8_t* blocks, uint8_t n) {
         const uint8_t* b = blocks + i * FELICA_DATA_BLOCK_SIZE;
         if(!eki_block_used(b) || eki_contains(c->taps, c->h.n_taps, b)) continue;
         if(c->h.n_taps >= EKI_MAX_TAPS) {
-            memmove(c->taps, c->taps + FELICA_DATA_BLOCK_SIZE, (EKI_MAX_TAPS - 1) * FELICA_DATA_BLOCK_SIZE);
+            memmove(
+                c->taps,
+                c->taps + FELICA_DATA_BLOCK_SIZE,
+                (EKI_MAX_TAPS - 1) * FELICA_DATA_BLOCK_SIZE);
             c->h.n_taps--;
         }
         memcpy(c->taps + c->h.n_taps * FELICA_DATA_BLOCK_SIZE, b, FELICA_DATA_BLOCK_SIZE);
@@ -523,8 +539,7 @@ static void eki_store_read(
             m->added = added;
             m->total = c.h.n_hist;
             m->balance = balance;
-            m->low = c.h.n_hist && app->cfg.low_idx &&
-                     balance < EKI_LOW_LIMITS[app->cfg.low_idx];
+            m->low = c.h.n_hist && app->cfg.low_idx && balance < EKI_LOW_LIMITS[app->cfg.low_idx];
         },
         true);
     if(c.h.n_hist && app->cfg.low_idx && balance < EKI_LOW_LIMITS[app->cfg.low_idx] &&
@@ -565,12 +580,14 @@ static void eki_csv_prefix(const char* name, char* out, size_t len) {
     size_t n = 0;
     for(size_t i = 0; name[i] && n + 1 < len; i++) {
         char ch = name[i];
-        bool ok = (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9') ||
-                  ch == '-' || ch == '_';
+        bool ok = (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') ||
+                  (ch >= '0' && ch <= '9') || ch == '-' || ch == '_';
         out[n++] = ok ? ch : '_';
     }
-    if(n == 0) strlcpy(out, "card", len);
-    else out[n] = '\0';
+    if(n == 0)
+        strlcpy(out, "card", len);
+    else
+        out[n] = '\0';
 }
 
 static bool eki_history_open(EkiApp* app) {
@@ -1059,7 +1076,10 @@ static void eki_open_card_menu(EkiApp* app) {
         eki_card_free(&c);
     }
     with_view_model(
-        app->card_menu->view, EkiMenuModel * m, { strlcpy(m->title, name, sizeof(m->title)); }, true);
+        app->card_menu->view,
+        EkiMenuModel * m,
+        { strlcpy(m->title, name, sizeof(m->title)); },
+        true);
     eki_switch(app, EkiViewCardMenu);
 }
 
@@ -1095,7 +1115,10 @@ static void eki_open_cards(EkiApp* app) {
     if(n == 0) {
         free(info);
         eki_message(
-            app, "No cards yet", "Read a card or import\na file saved with\nMetroflip first.", EkiViewMenu);
+            app,
+            "No cards yet",
+            "Read a card or import\na file saved with\nMetroflip first.",
+            EkiViewMenu);
         return;
     }
     with_view_model(
@@ -1157,12 +1180,11 @@ static void eki_card_menu_cb(void* context, uint32_t index) {
             strlcpy(name, c.h.name, sizeof(name));
             eki_card_free(&c);
         }
-        FuriString* text = furi_string_alloc_printf(
-            "%.20s\nand its saved history?\nCSV files are kept.", name);
+        FuriString* text =
+            furi_string_alloc_printf("%.20s\nand its saved history?\nCSV files are kept.", name);
         DialogMessage* msg = dialog_message_alloc();
         dialog_message_set_header(msg, "Delete card?", 64, 2, AlignCenter, AlignTop);
-        dialog_message_set_text(
-            msg, furi_string_get_cstr(text), 64, 34, AlignCenter, AlignCenter);
+        dialog_message_set_text(msg, furi_string_get_cstr(text), 64, 34, AlignCenter, AlignCenter);
         dialog_message_set_buttons(msg, "Cancel", NULL, "Delete");
         DialogMessageButton res = dialog_message_show(app->dialogs, msg);
         dialog_message_free(msg);

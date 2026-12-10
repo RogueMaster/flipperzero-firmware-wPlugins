@@ -234,8 +234,7 @@ static void suica_parse_train_code(
     }
 
     // Eki Log: station number and Japanese names (columns 7-9 of the row)
-    if(station_found &&
-       (ride_type == SuicaTrainRideEntry || ride_type == SuicaTrainRideExit)) {
+    if(station_found && (ride_type == SuicaTrainRideEntry || ride_type == SuicaTrainRideExit)) {
         bool is_exit = ride_type == SuicaTrainRideExit;
         const char* row = furi_string_get_cstr(line);
         char field[48];
@@ -592,9 +591,14 @@ SUICA_SPLIT static void suica_compute_stats(SuicaHistoryViewModel* m) {
             uint16_t dkey = ((uint16_t)h->year << 9) | ((uint16_t)h->month << 5) | h->day;
             if(st->chart_n == 0 || st->chart_key[st->chart_n - 1] != dkey) {
                 if(st->chart_n == SUICA_CHART_DAYS) {
-                    memmove(st->chart_key, st->chart_key + 1, (SUICA_CHART_DAYS - 1) * sizeof(uint16_t));
                     memmove(
-                        st->chart_spent, st->chart_spent + 1, (SUICA_CHART_DAYS - 1) * sizeof(uint32_t));
+                        st->chart_key,
+                        st->chart_key + 1,
+                        (SUICA_CHART_DAYS - 1) * sizeof(uint16_t));
+                    memmove(
+                        st->chart_spent,
+                        st->chart_spent + 1,
+                        (SUICA_CHART_DAYS - 1) * sizeof(uint32_t));
                     st->chart_n--;
                 }
                 st->chart_key[st->chart_n] = dkey;
@@ -609,9 +613,14 @@ SUICA_SPLIT static void suica_compute_stats(SuicaHistoryViewModel* m) {
                 while(st->month_n == 0 || st->month_key[st->month_n - 1] < mkey) {
                     uint16_t next = st->month_n ? st->month_key[st->month_n - 1] + 1 : mkey;
                     if(st->month_n == SUICA_MONTHS) {
-                        memmove(st->month_key, st->month_key + 1, (SUICA_MONTHS - 1) * sizeof(uint16_t));
                         memmove(
-                            st->month_spent, st->month_spent + 1, (SUICA_MONTHS - 1) * sizeof(uint32_t));
+                            st->month_key,
+                            st->month_key + 1,
+                            (SUICA_MONTHS - 1) * sizeof(uint16_t));
+                        memmove(
+                            st->month_spent,
+                            st->month_spent + 1,
+                            (SUICA_MONTHS - 1) * sizeof(uint32_t));
                         st->month_n--;
                     }
                     st->month_key[st->month_n] = next;
@@ -788,8 +797,8 @@ SUICA_SPLIT static bool
         now.hour,
         now.minute,
         now.second);
-    FuriString* path = furi_string_alloc_printf(
-        "%s/%s", SUICA_EXPORT_DIR, furi_string_get_cstr(file_name));
+    FuriString* path =
+        furi_string_alloc_printf("%s/%s", SUICA_EXPORT_DIR, furi_string_get_cstr(file_name));
     FuriString* line = furi_string_alloc();
     File* file = storage_file_alloc(storage);
     bool ok = storage_file_open(file, furi_string_get_cstr(path), FSAM_WRITE, FSOM_CREATE_ALWAYS);
@@ -806,12 +815,7 @@ SUICA_SPLIT static bool
             suica_parse(m);
             SuicaHistory* h = &m->history;
             furi_string_printf(
-                line,
-                "%u,20%02d-%02d-%02d,",
-                (unsigned)n++,
-                h->year,
-                h->month,
-                h->day);
+                line, "%u,20%02d-%02d-%02d,", (unsigned)n++, h->year, h->month, h->day);
             if(h->history_type == SuicaHistoryPosAndTaxi ||
                h->history_type == SuicaHistoryVendingMachine) {
                 furi_string_cat_printf(line, "%02d:%02d", h->hour, h->minute);
@@ -873,4 +877,3 @@ static void suica_show_toast(SuicaHistoryViewModel* m, const char* text, uint8_t
     strlcpy(m->toast, text, sizeof(m->toast));
     m->toast_ticks = ticks;
 }
-
