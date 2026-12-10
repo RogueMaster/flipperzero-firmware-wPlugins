@@ -7,7 +7,7 @@ dist/*
 .ufbt
 bin/
 lib/
-bin/*
-lib/*
+venv/
+dist/
 pyvenv.cfg
 temp_for_c_config/*
