@@ -144,6 +144,7 @@ static bool fliplock_pswrd_browser_selected_is_actionable(
 
 static uint32_t fliplock_pswrd_browser_window_offset(
     const FlipLockPswrdBrowserModel* model) {
+    // Keep the selected row in view by offsetting only after the selection leaves the first four rows.
     if(model->item_count <= FLIPLOCK_PSWRD_BROWSER_VISIBLE_ROWS ||
        model->selected_index < FLIPLOCK_PSWRD_BROWSER_VISIBLE_ROWS) {
         return 0U;
@@ -217,6 +218,7 @@ static void fliplock_pswrd_browser_draw_item_icon(
 static void fliplock_pswrd_browser_draw_list(
     Canvas* canvas,
     const FlipLockPswrdBrowserModel* model) {
+    // Render a fixed four-row window; all scrolling is handled through window_offset().
     const bool show_scrollbar = model->item_count >
                                 FLIPLOCK_PSWRD_BROWSER_VISIBLE_ROWS;
     const uint32_t selected =
@@ -416,6 +418,7 @@ static void fliplock_pswrd_browser_emit(
 
 static void
     fliplock_pswrd_browser_sync_icons(FlipLockPswrdBrowser* browser) {
+    // Load only icon payloads for visible password/folder rows from the packed asset file.
     uint8_t wanted[FLIPLOCK_PSWRD_BROWSER_VISIBLE_ROWS];
     uint8_t missing[FLIPLOCK_PSWRD_BROWSER_VISIBLE_ROWS];
     uint8_t loaded[FLIPLOCK_PSWRD_BROWSER_VISIBLE_ROWS]
@@ -520,6 +523,7 @@ static void
 static void fliplock_pswrd_browser_move_selection(
     FlipLockPswrdBrowser* browser,
     int8_t delta) {
+    // Up/down wraps within the action menu or item list; it does not descend into folders.
     with_view_model(
         browser->view,
         FlipLockPswrdBrowserModel * model,

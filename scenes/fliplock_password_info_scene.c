@@ -45,6 +45,7 @@ void fliplock_password_info_on_enter(void* context) {
     FuriString* credentialsFS = furi_string_alloc_set(credentials_buff);
     size_t newline = furi_string_search_char(credentialsFS, '\n', 0);
 
+    // Split the file at its first newline because the trailing newline belongs to the password format.
     if(newline != FURI_STRING_FAILURE) {
         furi_string_set_n(username, credentialsFS, 0, newline);
         furi_string_set_n(

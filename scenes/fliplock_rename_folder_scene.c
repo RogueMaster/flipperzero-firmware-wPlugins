@@ -13,6 +13,7 @@ void fliplock_rename_folder_scene_result_callback(void* context) {
     path_append(old_folder_path, app->old_folder_label_buffer);
     path_append(dir_new_path, app->new_folder_label_buffer);
 
+    // Avoid issuing a storage rename when the input did not actually change the folder name.
     if(furi_string_equal(old_folder_path, dir_new_path)) {
         furi_string_free(old_folder_path);
         furi_string_free(dir_new_path);

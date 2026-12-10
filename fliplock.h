@@ -89,11 +89,13 @@ typedef struct App {
     DialogEx* dialog;
     Widget* widget;
     Loading* loading;
+    // Storage and navigation state are shared by the scene handlers.
     Storage* storage;
     File* storage_file;
     FuriString* root_path;
     FuriString* current_display_path;
     bool at_root_path;
+    // Separate old and new buffers preserve an edit snapshot until the user saves.
     char* current_password_label;
     char* new_password_label_buffer;
     char* new_password_username_buffer;

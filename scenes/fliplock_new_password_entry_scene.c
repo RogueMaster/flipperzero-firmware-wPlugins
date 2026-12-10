@@ -60,6 +60,7 @@ bool create_new_password_entry(void* context) {
         furi_string_alloc_set(app->new_password_username_buffer);
     path_append(newFileName, app->new_password_label_buffer);
     furi_string_cat(newFileName, ".txt");
+    // Credential files use username, newline, password, newline as their on-disk format.
     furi_string_cat(passwordCredentials, "\n");
     furi_string_cat(passwordCredentials, app->new_password_buffer);
     furi_string_cat(passwordCredentials, "\n");

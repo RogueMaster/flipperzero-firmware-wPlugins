@@ -1,5 +1,5 @@
 dist/*
-.vscode
+.vscode/
 .clang-format
 .clangd
 .editorconfig

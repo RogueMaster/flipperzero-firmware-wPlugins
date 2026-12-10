@@ -67,6 +67,7 @@ bool fliplock_delete_password_confirmation_on_event(
             consumed = true;
             break;
         case FlipLockDeletePasswordConfirmationEventDeleteRequest:
+            // Delete the selected file beneath the current folder, not a similarly named entry elsewhere.
             path_append(file_path, app->current_password_label);
             FURI_LOG_D(
                 FLIPLOCK_DELETE_PASSWORD_CONFIRMATION_FLAG,

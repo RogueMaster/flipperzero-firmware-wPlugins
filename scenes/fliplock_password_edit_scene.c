@@ -74,6 +74,7 @@ void set_current_credential_buffers(void* context) {
     FuriString* credentialsFS = furi_string_alloc_set(credentials_buff);
     size_t newline = furi_string_search_char(credentialsFS, '\n', 0);
 
+    // The first newline separates the username from the password in the stored text file.
     if(newline != FURI_STRING_FAILURE) {
         furi_string_set_n(username, credentialsFS, 0, newline);
         furi_string_set_n(
@@ -141,6 +142,7 @@ bool change_password_entry_data(void* context) {
     path_append(newFilePath, app->new_password_label_buffer);
     furi_string_cat(oldFilePath, ".txt");
     furi_string_cat(newFilePath, ".txt");
+    // Rebuild the file contents before writing so a label rename cannot leave stale credentials behind.
     furi_string_cat(passwordCredentials, "\n");
     furi_string_cat(passwordCredentials, app->new_password_buffer);
     furi_string_cat(passwordCredentials, "\n");

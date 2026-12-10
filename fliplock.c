@@ -24,6 +24,7 @@
 
 const char* fliplock_item_label_offset_string = "        ";
 
+// Scene enter handlers, indexed by FlipLockScene.
 void (*const fliplock_scene_on_enter_handlers[])(void*) = {
     fliplock_startup_on_enter,
     fliplock_password_browser_on_enter,
@@ -48,6 +49,7 @@ void (*const fliplock_scene_on_enter_handlers[])(void*) = {
     fliplock_injection_progress_on_enter,
     fliplock_injection_complete_on_enter};
 
+// Scene event handlers, indexed by FlipLockScene.
 bool (*const fliplock_scene_on_event_handlers[])(void*, SceneManagerEvent) =
     {fliplock_startup_on_event,
      fliplock_password_browser_on_event,
@@ -72,6 +74,7 @@ bool (*const fliplock_scene_on_event_handlers[])(void*, SceneManagerEvent) =
      fliplock_injection_progress_on_event,
      fliplock_injection_complete_on_event};
 
+// Scene exit handlers, indexed by FlipLockScene.
 void (*const fliplock_scene_on_exit_handlers[])(void*) = {
     fliplock_startup_on_exit,
     fliplock_password_browser_on_exit,
@@ -118,6 +121,7 @@ bool fliplock_back_event_callback(void* context) {
 
 static App* app_alloc() {
     App* app = malloc(sizeof(App));
+    // Allocate the scene-independent UI modules once; scenes switch among these views.
     app->scene_manager =
         scene_manager_alloc(&fliplock_scene_manager_handlers, app);
     app->view_dispatcher = view_dispatcher_alloc();
@@ -158,6 +162,7 @@ static App* app_alloc() {
         loading_get_view(app->loading));
     app->storage = furi_record_open(RECORD_STORAGE);
     app->storage_file = storage_file_alloc(app->storage);
+    // The file browser removes the trailing slash from APP_DATA_PATH so path_append can add children.
     app->root_path = furi_string_alloc();
     furi_string_set(app->root_path, APP_DATA_PATH(""));
     furi_string_left(app->root_path, furi_string_size(app->root_path) - 1);

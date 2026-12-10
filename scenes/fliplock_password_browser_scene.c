@@ -241,6 +241,7 @@ bool fliplock_password_browser_on_event(
     char* selected_label =
         fliplock_pswrd_browser_get_selected_label(app->password_browser);
 
+    // Navigation events update one shared display path, so reload the browser after folder changes.
     switch(event.type) {
     case SceneManagerEventTypeBack:
         if(fliplock_pswrd_browser_is_action_menu_open(

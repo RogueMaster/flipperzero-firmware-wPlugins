@@ -53,6 +53,7 @@ bool fliplock_unsaved_changes_on_event(
     case SceneManagerEventTypeCustom:
         switch(event.event) {
         case FlipLockUnsavedChangesSceneEventRemoveChanges:
+            // Discard mode frees both the draft fields and, in edit mode, the original snapshot.
             if(app->new_password_label_buffer) {
                 free(app->new_password_label_buffer);
                 app->new_password_label_buffer = NULL;
