@@ -32,8 +32,8 @@ const ScoutBlank scout_kb_blanks[] = {
 const size_t scout_kb_blanks_count = sizeof(scout_kb_blanks) / sizeof(scout_kb_blanks[0]);
 
 const char* const scout_kb_other_text =
-    "Commands outside the usual read, password and version flow. A filter this app does not "
-    "know yet would show up here.";
+    "Commands the reader sent the emulated tag outside the usual read, password and version "
+    "flow. A filter this app does not know yet would show up here.";
 
 const char* const scout_kb_tags_text =
     "After a scan, Tags lists every tag that passes the filters the reader ran.\n\n"

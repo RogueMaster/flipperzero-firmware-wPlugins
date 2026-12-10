@@ -13,8 +13,10 @@ them.
 | **Version check** | Asks for the tag's version (`GET_VERSION`, `60`) and compares the vendor byte of the answer with the first UID byte. Vizit RF 3.1 keys are `34` (Micron) in both | A stock UL21, which answers `04` (NXP) |
 | **OTP write test** | Writes `00 00 00 00` to page 3 (OTP) and reads it back. A real EV1 refuses the write; if the page changed, the reader writes the old value back and rejects the tag | ULtra, whose OTP page is rewritable |
 
-Anything else the reader sends outside the usual read, password and version flow is listed under
-**Other commands**, which is where a filter this app does not know yet would show up.
+Anything else the reader sends the emulated tag outside the usual read, password and version flow
+is listed under **Other commands**, which is where a filter this app does not know yet would show
+up. Results shows that row even at 0, so "nothing else" is visible rather than assumed. When it is
+not 0, the Tags footer ends in `+ ?`: the list covers only the filters the app knows.
 
 ## Which tag
 
@@ -32,29 +34,39 @@ The **Tags** page lists every tag that passes the filters the reader ran, the pl
 2. Open **Filter Scout** and pick **Scan reader**, then the dump.
 3. Hold the Flipper to the reader. The chips at the bottom light up as the reader runs each
    check; give it a few polls.
-4. Press **OK** (or Back) to see the results, then **Right** for the tags that fit.
+4. Press **OK** (or Back) to see the results, then **Right** for the tags that fit. OK on a
+   result opens what this reader did, then the article on that filter.
+
+Some readers sleep until something new lands on them: if the scan stays on WAITING, lift the
+Flipper and put it back.
 
 The dump file is only read: the emulation works on a copy, so a reader writing to the tag never
 changes it.
 
+The **Filter guide** on the start screen has the same articles without scanning, one folder per
+reader family (Vizit for now).
+
 ## When there is no advice
 
-"No filter found" only means "the reader has none" when the reader actually got through the
-key. So Tags shows a reason instead of a list when:
+"No filter found" only means "the reader has none" when the reader finished with the key. The
+app counts a poll as a **full check** (Results: `Polls: N (M full)`) when the reader's password
+was accepted and the poll then ended: the reader sent `HALT`, or the tag refused a command with
+a NAK, which puts it to sleep for the rest of the poll (the OTP write test ends that way). Results
+shows `?` instead of `no` for anything not seen, and Tags shows a reason instead of a list, when:
 
 | Shown | Why |
 |---|---|
 | No reader seen | Nothing polled the Flipper |
 | Dump password rejected | The reader sent a password the dump does not have, and stopped there |
 | Dump fails version check | The dump answers a different version than its UID implies, so the reader stopped before its next check |
-| Reader did not read it | The reader polled but never read the tag |
-| Missed N frames | Frames were lost while the reader talked, and one of them could have been a check |
+| Reader did not finish | No poll ended after the password: the Flipper was taken away mid-check, or the reader never got that far |
+| Missed N frames | Frames were lost while a filter was still unseen, and one of them could have been its check |
 
 ## How it works
 
 The emulation is the firmware's own (`nfc_listener`), unchanged: the app only watches the frames
 through the NFC trace callback and matches them against the filters' probes. Matching happens on
-the GUI thread; the NFC thread only copies each frame (at most 12 bytes) into a fixed 128-entry
+the app thread; the NFC thread only copies each frame (at most 12 bytes) into a fixed 128-entry
 queue without waiting. Nothing is allocated per frame, so memory use stays flat however long a
 reader talks, and a full queue drops frames and says so instead of hiding a check. The app checks
 the free heap before it starts emulating and refuses with a message rather than running out.
@@ -73,7 +85,8 @@ ufbt
 The filter rules are plain C and have host tests, run on a PC from the repository root:
 
 ```
-clang -std=c11 -Wall -Wextra -Werror -I. test/test_rules.c scout_rules.c scout_kb.c -o test_rules
+clang -std=c11 -Wall -Wextra -Werror -fstrict-flex-arrays=3 -fsanitize=array-bounds \
+    -fsanitize-trap=array-bounds -I. test/test_rules.c scout_rules.c scout_kb.c -o test_rules
 ./test_rules
 ```
 

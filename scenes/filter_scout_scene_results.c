@@ -1,42 +1,56 @@
 #include "../filter_scout_i.h"
 
-static void filter_scout_scene_results_footer(FilterScoutApp* app, char* footer, size_t size) {
-    const ScoutRules* rules = &app->rules;
-    switch(scout_rules_verdict(rules)) {
+// The filter rows, then Other: OK on a row sends its index, which is also its Detail page
+_Static_assert(ScoutFilterCount + 1 <= SCOUT_MENU_ROWS_MAX, "every result row fits the menu");
+_Static_assert(
+    (int)FilterScoutPageOther == (int)ScoutFilterCount,
+    "the Other row opens the Other page");
+
+static void filter_scout_scene_results_footer(
+    const ScoutRules* rules,
+    ScoutVerdict verdict,
+    char* footer,
+    size_t size) {
+    switch(verdict) {
     case ScoutVerdictNoReader:
         strlcpy(footer, "No reader seen", size);
-        break;
+        return;
     case ScoutVerdictAuthFailed:
         strlcpy(footer, "Dump password rejected", size);
-        break;
+        return;
     case ScoutVerdictDumpFailsVersion:
         strlcpy(footer, "Dump fails version check", size);
-        break;
-    case ScoutVerdictNoRead:
-        strlcpy(footer, "Reader did not read it", size);
+        return;
+    case ScoutVerdictIncomplete:
+        strlcpy(footer, "Reader did not finish", size);
+        return;
+    case ScoutVerdictMissedFrames:
         break;
     case ScoutVerdictOk:
-    default:
-        if(app->dropped) {
-            snprintf(footer, size, "Missed %lu frames", app->dropped);
-        } else {
-            snprintf(footer, size, "Polls: %u", rules->polls);
+        // Frames lost after every filter was seen change nothing, but are still worth saying
+        if(!rules->dropped) {
+            snprintf(footer, size, "Polls: %u (%u full)", rules->polls, rules->checks);
+            return;
         }
         break;
     }
+    snprintf(footer, size, "Missed %lu frames", rules->dropped);
 }
 
 void filter_scout_scene_results_on_enter(void* context) {
     FilterScoutApp* app = context;
     const ScoutRules* rules = &app->rules;
+    const ScoutVerdict verdict = scout_rules_verdict(rules);
+    // Only a conclusive scan says "no"; otherwise a command not seen may just not have come yet
+    const bool conclusive = verdict == ScoutVerdictOk;
 
     scout_menu_reset(app->menu, "Reader filters", "Tags");
-    char value[12];
+    char value[SCOUT_MENU_VALUE_MAX];
     for(size_t i = 0; i < ScoutFilterCount; i++) {
         if(rules->hits[i]) {
             snprintf(value, sizeof(value), "x%u", rules->hits[i]);
         } else {
-            strlcpy(value, "no", sizeof(value));
+            strlcpy(value, conclusive ? "no" : "?", sizeof(value));
         }
         scout_menu_add(
             app->menu,
@@ -44,13 +58,17 @@ void filter_scout_scene_results_on_enter(void* context) {
             scout_kb_filters[i].name,
             value);
     }
-    if(rules->other_count) {
-        snprintf(value, sizeof(value), "%u", rules->other_count + rules->other_dropped);
-        scout_menu_add(app->menu, ScoutGlyphList, "Other commands", value);
+    // Shown at 0 too: it says the app watched for filters it does not know, and saw none
+    const uint32_t others = scout_rules_others(rules);
+    if(others || conclusive) {
+        snprintf(value, sizeof(value), "%lu", others);
+    } else {
+        strlcpy(value, "?", sizeof(value));
     }
+    scout_menu_add(app->menu, others ? ScoutGlyphList : ScoutGlyphDash, "Other commands", value);
 
-    char footer[28];
-    filter_scout_scene_results_footer(app, footer, sizeof(footer));
+    char footer[SCOUT_MENU_FOOTER_MAX];
+    filter_scout_scene_results_footer(rules, verdict, footer, sizeof(footer));
     scout_menu_set_footer(app->menu, footer);
     scout_menu_set_selected(
         app->menu, scene_manager_get_scene_state(app->scene_manager, FilterScoutSceneResults));
@@ -61,17 +79,18 @@ bool filter_scout_scene_results_on_event(void* context, SceneManagerEvent event)
     FilterScoutApp* app = context;
     if(event.type != SceneManagerEventTypeCustom) return false;
 
+    // Back from Tags or Detail returns to the row that was highlighted
+    scene_manager_set_scene_state(
+        app->scene_manager, FilterScoutSceneResults, scout_menu_get_selected(app->menu));
+
     if(event.event == SCOUT_MENU_EVENT_TAB) {
         scene_manager_next_scene(app->scene_manager, FilterScoutSceneTags);
         return true;
     }
 
-    // Rows: the filters in ScoutFilter order, then Other when present
-    if(event.event > ScoutFilterCount) return false;
-    scene_manager_set_scene_state(app->scene_manager, FilterScoutSceneResults, event.event);
-    const uint32_t page = event.event < ScoutFilterCount ? event.event : FilterScoutPageOther;
+    if(event.event > FilterScoutPageOther) return false;
     scene_manager_set_scene_state(
-        app->scene_manager, FilterScoutSceneDetail, page | FILTER_SCOUT_PAGE_WITH_SCAN);
+        app->scene_manager, FilterScoutSceneDetail, event.event | FILTER_SCOUT_PAGE_WITH_SCAN);
     scene_manager_next_scene(app->scene_manager, FilterScoutSceneDetail);
     return true;
 }

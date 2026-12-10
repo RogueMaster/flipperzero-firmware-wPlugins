@@ -2,6 +2,7 @@
 
 // The live screen while the Flipper sits on a reader.
 
+#include "../scout_engine.h"
 #include "../scout_rules.h"
 
 #include <gui/view.h>
@@ -17,14 +18,12 @@ typedef enum {
 } ScoutScanState;
 
 typedef struct {
-    char tag[20]; /**< Dump type, right of the title. */
     ScoutScanState state;
     uint16_t polls;
     uint32_t frames;
     uint32_t dropped;
     uint16_t hits[ScoutFilterCount];
-    uint8_t phase; /**< Animation step. */
-} ScoutScanModel;
+} ScoutScanStatus;
 
 typedef struct ScoutScan ScoutScan;
 
@@ -38,8 +37,11 @@ void scout_scan_free(ScoutScan* scan);
 View* scout_scan_get_view(ScoutScan* scan);
 void scout_scan_set_callback(ScoutScan* scan, ScoutScanCallback callback, void* context);
 
-/** Replace the shown state with a copy of model. */
-void scout_scan_update(ScoutScan* scan, const ScoutScanModel* model);
+/** The dump being emulated, for the header: set once per scan. */
+void scout_scan_set_dump(ScoutScan* scan, const ScoutDump* dump);
+
+/** Show status; phase is the animation step, one per tick. Redraws only on a visible change. */
+void scout_scan_update(ScoutScan* scan, const ScoutScanStatus* status, uint8_t phase);
 
 #ifdef __cplusplus
 }

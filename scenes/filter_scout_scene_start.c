@@ -9,15 +9,24 @@ enum {
     StartRowAbout,
 };
 
-static void filter_scout_scene_start_error(FilterScoutApp* app, ScoutStartResult result) {
-    const char* text = "Can't read the file";
-    if(result == ScoutStartNoMemory) {
-        text = "Not enough memory.\nReboot and try again.";
-    } else if(result == ScoutStartUnsupported) {
-        text = "Pick an Ultralight dump,\nlike a Vizit RF 3.1 key.";
-    } else if(result == ScoutStartBusy) {
-        text = "NFC is busy.\nClose other NFC apps.";
+static const char* filter_scout_scene_start_error_text(ScoutStartResult result) {
+    switch(result) {
+    case ScoutStartNoMemory:
+        return "Not enough memory.\nReboot and try again.";
+    case ScoutStartFileError:
+        return "Can't load the file.\nIs it a valid dump?";
+    case ScoutStartUnsupported:
+        return "Pick an Ultralight dump,\nlike a Vizit RF 3.1 key.";
+    case ScoutStartBusy:
+        return "NFC is busy. Close\nother NFC apps or CLI.";
+    case ScoutStartOk:
+        break;
     }
+    return "Can't start";
+}
+
+static void filter_scout_scene_start_error(FilterScoutApp* app, ScoutStartResult result) {
+    const char* text = filter_scout_scene_start_error_text(result);
 
     DialogMessage* message = dialog_message_alloc();
     dialog_message_set_header(message, "Can't scan", 64, 3, AlignCenter, AlignTop);
@@ -42,7 +51,6 @@ static bool filter_scout_scene_start_pick_and_start(FilterScoutApp* app) {
     }
 
     scout_rules_reset(&app->rules, scout_dump_version_ok(scout_engine_get_dump(app->engine)));
-    app->dropped = 0;
     return true;
 }
 

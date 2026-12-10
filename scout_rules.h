@@ -27,11 +27,16 @@ typedef struct {
     uint8_t data[SCOUT_FRAME_DATA_MAX];
 } ScoutFrame;
 
+// The engine's queue is sized from this: 128 frames = 2 KB
+_Static_assert(sizeof(ScoutFrame) == 16, "ScoutFrame is a 16-byte queue item");
+
 typedef enum {
     ScoutFilterVersion, /**< GET_VERSION vendor byte must match UID[0]. */
-    ScoutFilterOtp, /**< Writes zeros to the OTP page and reads it back. */
+    ScoutFilterOtp, /**< Writes the OTP page and reads it back. */
     ScoutFilterCount,
 } ScoutFilter;
+
+_Static_assert(ScoutFilterCount < 32, "filters are bits of a uint32_t");
 
 #define SCOUT_FILTER_BIT(filter) (1UL << (filter))
 #define SCOUT_FILTERS_ALL        (SCOUT_FILTER_BIT(ScoutFilterCount) - 1UL)
@@ -47,10 +52,11 @@ typedef struct {
 
 typedef enum {
     ScoutVerdictNoReader, /**< No poll at all. */
-    ScoutVerdictAuthFailed, /**< The reader sent PWD_AUTH and never got a PACK. */
+    ScoutVerdictAuthFailed, /**< PWD_AUTH got a NAK, never a PACK. */
     ScoutVerdictDumpFailsVersion, /**< The reader checks the version and the dump fails it. */
-    ScoutVerdictNoRead, /**< The reader polled but never read the tag. */
-    ScoutVerdictOk, /**< The reader got through: a filter not seen was not run. */
+    ScoutVerdictIncomplete, /**< No poll went from PACK to its end: the reader may not have finished. */
+    ScoutVerdictMissedFrames, /**< Frames were lost while a filter was unseen: it may hide there. */
+    ScoutVerdictOk, /**< The reader finished and nothing was lost: a filter not seen was not run. */
 } ScoutVerdict;
 
 typedef struct {
@@ -58,16 +64,20 @@ typedef struct {
 
     uint16_t hits[ScoutFilterCount];
     uint16_t polls;
+    uint16_t checks; /**< Polls that got a PACK, then a HALT or a NAK: the reader finished. */
     uint32_t frames;
-    uint16_t reads;
     uint16_t auth_ok;
     uint16_t auth_failed;
+    uint16_t garbled; /**< Reader frames with a bad CRC or a broken length, never matched. */
+    uint32_t dropped; /**< Frames lost before they reached the rules: set by whoever feeds them. */
 
     ScoutOther other[SCOUT_OTHER_MAX];
     uint8_t other_count;
     uint16_t other_dropped; /**< Distinct commands past SCOUT_OTHER_MAX. */
+    uint8_t other_seen[256U * 2U / 8U]; /**< Bit per command and frame kind ever seen. */
 
-    bool auth_pending; /**< The last reader frame was PWD_AUTH. */
+    uint8_t last_cmd; /**< The previous reader command with a good CRC, 0 after anything else. */
+    bool poll_authed; /**< This poll got a PACK. */
 } ScoutRules;
 
 void scout_rules_reset(ScoutRules* rules, bool version_ok);
@@ -78,6 +88,10 @@ uint32_t scout_rules_feed(ScoutRules* rules, const ScoutFrame* frame);
 /** @return every filter seen so far, as SCOUT_FILTER_BIT flags. */
 uint32_t scout_rules_found(const ScoutRules* rules);
 
+/** @return distinct commands outside the known flow, kept or not. */
+uint32_t scout_rules_others(const ScoutRules* rules);
+
+/** ScoutVerdictOk means the filters found are the whole story, so tags can be advised. */
 ScoutVerdict scout_rules_verdict(const ScoutRules* rules);
 
 /** @return the Ultralight name of a command byte, NULL when unknown. */

@@ -20,10 +20,14 @@ typedef enum {
     ScoutGlyphDash,
     ScoutGlyphList,
     ScoutGlyphTag,
+    ScoutGlyphFolder,
 } ScoutGlyph;
 
 /** Bold title over a rule; with a tab, an inverted "<tab> >" at the right says Right opens it. */
 void scout_draw_header(Canvas* canvas, const char* title, const char* tab);
+
+/** Bold title over a rule, with plain info text at the right; the title is cut to fit. */
+void scout_draw_header_info(Canvas* canvas, const char* title, const char* info);
 
 /** Draw a 9x9 glyph with its top left at x, y, in the current color. */
 void scout_draw_glyph(Canvas* canvas, ScoutGlyph glyph, int32_t x, int32_t y);

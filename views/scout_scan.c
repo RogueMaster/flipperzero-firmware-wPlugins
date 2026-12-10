@@ -10,13 +10,23 @@
 #define SCOUT_DIVIDER_X   (58)
 #define SCOUT_TEXT_X      (63)
 
+// Two 62 px chips and a 4 px gap fill the 128 px row exactly
+_Static_assert(ScoutFilterCount == 2, "the scan screen has room for two filter chips");
+
 struct ScoutScan {
     View* view;
     ScoutScanCallback callback;
     void* context;
 };
 
-// A ")" of radius r centred on cx, cy: the right third of a circle
+typedef struct {
+    char file[SCOUT_DUMP_FILE_MAX];
+    char tag[SCOUT_DUMP_NAME_MAX];
+    ScoutScanStatus status;
+    uint8_t waves;
+} ScoutScanModel;
+
+// A ")" of radius r centred on cx, cy: about a quarter of a circle
 static void scout_scan_draw_wave(Canvas* canvas, int32_t cx, int32_t cy, int32_t r) {
     const int32_t reach = r * 2 / 3;
     for(int32_t dy = -reach; dy <= reach; dy++) {
@@ -28,7 +38,20 @@ static void scout_scan_draw_wave(Canvas* canvas, int32_t cx, int32_t cy, int32_t
     }
 }
 
-static void scout_scan_draw_reader(Canvas* canvas, const ScoutScanModel* model) {
+// Fast while talking, slow while waiting so it looks alive, one wave when quiet
+static uint8_t scout_scan_waves(ScoutScanState state, uint8_t phase) {
+    switch(state) {
+    case ScoutScanStateTalking:
+        return 1 + (phase / 3) % 3;
+    case ScoutScanStateWaiting:
+        return 1 + (phase / 10) % 3;
+    case ScoutScanStateQuiet:
+        break;
+    }
+    return 1;
+}
+
+static void scout_scan_draw_reader(Canvas* canvas, uint8_t waves) {
     // Reader with a display and a keypad
     canvas_draw_rframe(canvas, 4, 17, 22, 32, 3);
     canvas_draw_rframe(canvas, 8, 21, 14, 7, 1);
@@ -37,21 +60,13 @@ static void scout_scan_draw_reader(Canvas* canvas, const ScoutScanModel* model) 
             canvas_draw_box(canvas, 9 + col * 5, 32 + row * 5, 2, 2);
         }
     }
-
-    // Waves roll outwards while the reader talks, one stays lit otherwise
-    uint8_t waves = 1;
-    if(model->state == ScoutScanStateTalking) waves = 1 + (model->phase / 3) % 3;
     for(uint8_t i = 0; i < waves; i++) {
         scout_scan_draw_wave(canvas, 22, 33, 10 + i * 8);
     }
 }
 
-static void scout_scan_draw_chip(
-    Canvas* canvas,
-    int32_t x,
-    const ScoutFilterInfo* info,
-    uint16_t hits,
-    uint8_t phase) {
+static void
+    scout_scan_draw_chip(Canvas* canvas, int32_t x, const ScoutFilterInfo* info, uint16_t hits) {
     char count[8] = "";
     if(hits) {
         canvas_draw_rbox(canvas, x, SCOUT_CHIP_TOP, SCOUT_CHIP_WIDTH, SCOUT_CHIP_HEIGHT, 3);
@@ -59,8 +74,6 @@ static void scout_scan_draw_chip(
         snprintf(count, sizeof(count), "x%u", hits);
     } else {
         canvas_draw_rframe(canvas, x, SCOUT_CHIP_TOP, SCOUT_CHIP_WIDTH, SCOUT_CHIP_HEIGHT, 3);
-        // Not seen yet: a dot runs along the bottom edge, under the text, while listening
-        canvas_draw_dot(canvas, x + 4 + (phase % 18) * 3, SCOUT_CHIP_TOP + SCOUT_CHIP_HEIGHT - 2);
     }
     scout_draw_glyph(canvas, hits ? ScoutGlyphCheck : ScoutGlyphDash, x + 3, SCOUT_CHIP_TOP + 1);
     canvas_draw_str(canvas, x + 15, SCOUT_CHIP_TOP + 9, info->chip);
@@ -70,20 +83,20 @@ static void scout_scan_draw_chip(
 }
 
 static void scout_scan_draw(Canvas* canvas, void* data) {
-    ScoutScanModel* model = data;
+    const ScoutScanModel* model = data;
+    const ScoutScanStatus* status = &model->status;
     canvas_clear(canvas);
-    scout_draw_header(canvas, "Scanning", NULL);
 
-    canvas_set_font(canvas, FontSecondary);
+    // The file as title (the state word says it is scanning); lost frames replace the type
     char line[24];
-    if(model->dropped) {
-        snprintf(line, sizeof(line), "missed %lu", model->dropped);
-        canvas_draw_str_aligned(canvas, 127, 10, AlignRight, AlignBottom, line);
-    } else {
-        canvas_draw_str_aligned(canvas, 127, 10, AlignRight, AlignBottom, model->tag);
+    const char* info = model->tag;
+    if(status->dropped) {
+        snprintf(line, sizeof(line), "missed %lu", status->dropped);
+        info = line;
     }
+    scout_draw_header_info(canvas, model->file, info);
 
-    scout_scan_draw_reader(canvas, model);
+    scout_scan_draw_reader(canvas, model->waves);
     canvas_draw_line(canvas, SCOUT_DIVIDER_X, 17, SCOUT_DIVIDER_X, 48);
 
     static const char* const states[] = {
@@ -92,26 +105,22 @@ static void scout_scan_draw(Canvas* canvas, void* data) {
         [ScoutScanStateQuiet] = "QUIET",
     };
     canvas_set_font(canvas, FontPrimary);
-    canvas_draw_str(canvas, SCOUT_TEXT_X, 26, states[model->state]);
+    canvas_draw_str(canvas, SCOUT_TEXT_X, 26, states[status->state]);
 
     canvas_set_font(canvas, FontSecondary);
-    if(model->state == ScoutScanStateWaiting) {
+    if(status->state == ScoutScanStateWaiting) {
         canvas_draw_str(canvas, SCOUT_TEXT_X, 37, "Hold Flipper");
         canvas_draw_str(canvas, SCOUT_TEXT_X, 46, "to the reader");
     } else {
-        snprintf(line, sizeof(line), "Polls: %u", model->polls);
+        snprintf(line, sizeof(line), "Polls: %u", status->polls);
         canvas_draw_str(canvas, SCOUT_TEXT_X, 37, line);
-        snprintf(line, sizeof(line), "Frames: %lu", model->frames);
+        snprintf(line, sizeof(line), "Frames: %lu", status->frames);
         canvas_draw_str(canvas, SCOUT_TEXT_X, 46, line);
     }
 
     for(size_t i = 0; i < ScoutFilterCount; i++) {
         scout_scan_draw_chip(
-            canvas,
-            (int32_t)i * (SCOUT_CHIP_WIDTH + 4),
-            &scout_kb_filters[i],
-            model->hits[i],
-            model->phase);
+            canvas, (int32_t)i * (SCOUT_CHIP_WIDTH + 4), &scout_kb_filters[i], status->hits[i]);
     }
 }
 
@@ -153,8 +162,38 @@ void scout_scan_set_callback(ScoutScan* scan, ScoutScanCallback callback, void* 
     scan->context = context;
 }
 
-void scout_scan_update(ScoutScan* scan, const ScoutScanModel* model) {
+void scout_scan_set_dump(ScoutScan* scan, const ScoutDump* dump) {
     furi_check(scan);
-    furi_check(model);
-    with_view_model(scan->view, ScoutScanModel * shown, { *shown = *model; }, true);
+    furi_check(dump);
+    with_view_model(
+        scan->view,
+        ScoutScanModel * model,
+        {
+            strlcpy(model->file, dump->file, sizeof(model->file));
+            strlcpy(model->tag, dump->name, sizeof(model->tag));
+        },
+        true);
+}
+
+// Field by field: memcmp would also compare padding
+static bool scout_scan_status_equal(const ScoutScanStatus* a, const ScoutScanStatus* b) {
+    return a->state == b->state && a->polls == b->polls && a->frames == b->frames &&
+           a->dropped == b->dropped && memcmp(a->hits, b->hits, sizeof(a->hits)) == 0;
+}
+
+void scout_scan_update(ScoutScan* scan, const ScoutScanStatus* status, uint8_t phase) {
+    furi_check(scan);
+    furi_check(status);
+    const uint8_t waves = scout_scan_waves(status->state, phase);
+    // Most ticks change nothing on screen, and a redraw costs ~4 ms of drawing and SPI
+    bool changed = false;
+    with_view_model(
+        scan->view,
+        ScoutScanModel * model,
+        {
+            changed = model->waves != waves || !scout_scan_status_equal(&model->status, status);
+            model->status = *status;
+            model->waves = waves;
+        },
+        changed);
 }

@@ -7,21 +7,19 @@ static void filter_scout_scene_scan_refresh(FilterScoutApp* app) {
     const ScoutRules* rules = &app->rules;
     const uint32_t now = furi_get_tick();
 
-    ScoutScanModel model = {0};
-    strlcpy(model.tag, scout_engine_get_dump(app->engine)->name, sizeof(model.tag));
+    ScoutScanStatus status = {
+        .state = ScoutScanStateQuiet,
+        .polls = rules->polls,
+        .frames = rules->frames,
+        .dropped = rules->dropped,
+    };
     if(!rules->frames) {
-        model.state = ScoutScanStateWaiting;
+        status.state = ScoutScanStateWaiting;
     } else if(now - app->last_frame_tick < furi_ms_to_ticks(FILTER_SCOUT_TALKING_MS)) {
-        model.state = ScoutScanStateTalking;
-    } else {
-        model.state = ScoutScanStateQuiet;
+        status.state = ScoutScanStateTalking;
     }
-    model.polls = rules->polls;
-    model.frames = rules->frames;
-    model.dropped = scout_engine_get_dropped(app->engine);
-    memcpy(model.hits, rules->hits, sizeof(model.hits));
-    model.phase = app->phase;
-    scout_scan_update(app->scan, &model);
+    memcpy(status.hits, rules->hits, sizeof(status.hits));
+    scout_scan_update(app->scan, &status, app->phase);
 }
 
 static void filter_scout_scene_scan_tick(FilterScoutApp* app) {
@@ -39,16 +37,16 @@ static void filter_scout_scene_scan_finish(FilterScoutApp* app) {
     // Frames queued before the stop still count
     uint32_t new_hits = 0;
     scout_engine_drain(app->engine, &app->rules, &new_hits);
-    app->dropped = scout_engine_get_dropped(app->engine);
 
     // Always the results, so a scan nothing polled says "No reader seen" instead of vanishing.
-    // Back from them goes home, not into another file pick
+    // Back from them goes home, not to the stopped scan
     scene_manager_set_scene_state(app->scene_manager, FilterScoutSceneResults, 0);
     scene_manager_search_and_switch_to_another_scene(app->scene_manager, FilterScoutSceneResults);
 }
 
 void filter_scout_scene_scan_on_enter(void* context) {
     FilterScoutApp* app = context;
+    scout_scan_set_dump(app->scan, scout_engine_get_dump(app->engine));
     app->last_frame_tick = 0;
     app->phase = 0;
     filter_scout_scene_scan_refresh(app);

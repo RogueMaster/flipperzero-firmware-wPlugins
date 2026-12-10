@@ -5,10 +5,11 @@
 #include <nfc/nfc_device.h>
 #include <nfc/nfc_listener.h>
 #include <nfc/protocols/mf_ultralight/mf_ultralight.h>
+#include <toolbox/path.h>
 
 #define TAG "FilterScout"
 
-// 128 x 16 B = 2 KB. A reader poll is a few dozen frames and the GUI drains every 50 ms
+// 128 x 16 B = 2 KB. A reader poll is a few dozen frames and the app drains it every tick
 #define SCOUT_QUEUE_LEN (128U)
 
 // Emulation starts the NFC worker (an 8 KB stack, in one block) and copies the dump (~2.2 KB).
@@ -42,7 +43,7 @@ static void scout_engine_trace_callback(const NfcTraceEvent* event, void* contex
         frame.type = ScoutFrameTypeActivated;
         break;
     default:
-        return; // types added to the firmware later
+        return; // e.g. RxUnanswered: the rules read only frames the emulated tag took
     }
 
     if(event->frame) {
@@ -65,7 +66,12 @@ static NfcCommand scout_engine_listener_callback(NfcGenericEvent event, void* co
     return NfcCommandContinue;
 }
 
-static void scout_dump_fill(ScoutDump* dump, const MfUltralightData* data) {
+static void scout_dump_fill(ScoutDump* dump, const char* path, const MfUltralightData* data) {
+    FuriString* file = furi_string_alloc();
+    path_extract_filename_no_ext(path, file);
+    strlcpy(dump->file, furi_string_get_cstr(file), sizeof(dump->file));
+    furi_string_free(file);
+
     const char* name = mf_ultralight_get_device_name(data, NfcDeviceNameTypeFull);
     if(strncmp(name, SCOUT_NAME_PREFIX, strlen(SCOUT_NAME_PREFIX)) == 0) {
         name += strlen(SCOUT_NAME_PREFIX);
@@ -90,8 +96,8 @@ ScoutEngine* scout_engine_alloc(void) {
     return engine;
 }
 
-// nfc_alloc furi_checks the chip is free, so a busy chip would crash the app: ask first. Only
-// one app runs at a time, so nothing should take the chip between the release and nfc_alloc
+// nfc_alloc furi_checks the chip is free, so a busy chip would crash the app: ask first. Not
+// airtight (the nfc CLI could take it before nfc_alloc), so the caller probes last
 static bool scout_engine_nfc_free(void) {
     if(furi_hal_nfc_acquire() != FuriHalNfcErrorNone) return false;
     furi_hal_nfc_release();
@@ -124,21 +130,20 @@ ScoutStartResult scout_engine_start(ScoutEngine* engine, const char* path) {
         result = ScoutStartUnsupported;
         if(nfc_device_get_protocol(device) != NfcProtocolMfUltralight) break;
 
-        result = ScoutStartBusy;
-        if(!scout_engine_nfc_free()) break;
-
         const MfUltralightData* data = nfc_device_get_data(device, NfcProtocolMfUltralight);
-        scout_dump_fill(&engine->dump, data);
-
+        scout_dump_fill(&engine->dump, path, data);
         furi_message_queue_reset(engine->queue);
         engine->dropped = 0;
+
+        result = ScoutStartBusy;
+        if(!scout_engine_nfc_free()) break;
 
         // Held only while emulating, so the guide and the results never keep the chip
         engine->nfc = nfc_alloc();
         // Only allowed while the NFC instance is idle (it furi_checks), so before the start.
         // No raw-parity flag: it deafens the chip after a WUPA from HALT
         nfc_set_trace_callback(engine->nfc, NfcTraceFlagNone, scout_engine_trace_callback, engine);
-        // The listener keeps its own copy, so the reader's writes never reach the file
+        // The listener copies the data, so device can be freed below
         engine->listener = nfc_listener_alloc(engine->nfc, NfcProtocolMfUltralight, data);
         nfc_listener_start(engine->listener, scout_engine_listener_callback, engine);
         result = ScoutStartOk;
@@ -168,18 +173,14 @@ size_t scout_engine_drain(ScoutEngine* engine, ScoutRules* rules, uint32_t* new_
 
     ScoutFrame frame;
     size_t count = 0;
-    // Bounded, so a busy reader cannot keep the GUI thread here
+    // Bounded, so a busy reader cannot keep the app thread here
     while(count < SCOUT_QUEUE_LEN &&
           furi_message_queue_get(engine->queue, &frame, 0) == FuriStatusOk) {
         *new_hits |= scout_rules_feed(rules, &frame);
         count++;
     }
+    rules->dropped = engine->dropped;
     return count;
-}
-
-uint32_t scout_engine_get_dropped(const ScoutEngine* engine) {
-    furi_check(engine);
-    return engine->dropped;
 }
 
 const ScoutDump* scout_engine_get_dump(const ScoutEngine* engine) {

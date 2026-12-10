@@ -51,9 +51,9 @@ static FilterScoutApp* filter_scout_alloc(void) {
     view_dispatcher_add_view(
         app->view_dispatcher, FilterScoutViewScan, scout_scan_get_view(app->scan));
 
-    app->widget = widget_alloc();
+    app->text_view = scout_text_alloc();
     view_dispatcher_add_view(
-        app->view_dispatcher, FilterScoutViewWidget, widget_get_view(app->widget));
+        app->view_dispatcher, FilterScoutViewText, scout_text_get_view(app->text_view));
 
     view_dispatcher_attach_to_gui(app->view_dispatcher, app->gui, ViewDispatcherTypeFullscreen);
     return app;
@@ -65,10 +65,10 @@ static void filter_scout_free(FilterScoutApp* app) {
 
     view_dispatcher_remove_view(app->view_dispatcher, FilterScoutViewMenu);
     view_dispatcher_remove_view(app->view_dispatcher, FilterScoutViewScan);
-    view_dispatcher_remove_view(app->view_dispatcher, FilterScoutViewWidget);
+    view_dispatcher_remove_view(app->view_dispatcher, FilterScoutViewText);
     scout_menu_free(app->menu);
     scout_scan_free(app->scan);
-    widget_free(app->widget);
+    scout_text_free(app->text_view);
     scene_manager_free(app->scene_manager);
     view_dispatcher_free(app->view_dispatcher);
 
