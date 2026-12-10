@@ -21,4 +21,9 @@ jobs:
   trigger:
     runs-on: ubuntu-latest
     steps:
-      - run: echo "PR #${{ github.event.pull_request.number }} - labels are applied by the PR Labeler workflow"
+      # Keep `run: |`. In a plain one-line value, YAML reads ` #` as the start of a
+      # comment, which cuts the command down to `echo "PR` and fails the job.
+      - env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          echo "PR #$PR_NUMBER - labels are applied by the PR Labeler workflow"

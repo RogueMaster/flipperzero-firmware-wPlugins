@@ -3,6 +3,10 @@
 # not viable, so this walks the PR diff down to `pack/appname` directories and
 # builds only what actually changed.
 #
+# Some apps are git submodules (varta, filter-scout, ...). In a diff a submodule is
+# a bare `pack/appname` path with no file under it, and checkout leaves its directory
+# empty, so both jobs fetch the app's submodule before looking inside it.
+#
 # Apps are built with standalone `ufbt` against the Unleashed SDK - the same index
 # and channel a maintainer uses locally - NOT inside the firmware tree. Some apps
 # need firmware-internal headers (assets_icons.h, lib/subghz/protocol_items.h and
@@ -79,19 +83,27 @@ jobs:
             # Deliberately unquoted: the input is a space-separated list to split.
             printf '%s\n' $DISPATCH_APPS | sort -u > candidates.txt
           else
+            # `(/|$)`: a file inside an app dir, or a submodule app's bare path.
             git diff --name-only HEAD^1 HEAD \
-              | { grep -E '^(base_pack|apps_source_code|non_catalog_apps)/[^/]+/' || true; } \
+              | { grep -E '^(base_pack|apps_source_code|non_catalog_apps)/[^/]+(/|$)' || true; } \
               | cut -d/ -f1-2 | sort -u > candidates.txt
           fi
 
           # Drop anything that isn't a buildable app: deleted directories, files
           # moved out of an app, and the apps known not to build standalone.
+          # A submodule app is an empty directory until fetched, so fetch it first.
+          # A fetch that fails (no .gitmodules entry, SSH or private URL, unreachable
+          # commit) is listed as skipped rather than failing the whole job. stdin is
+          # closed so git can't read the rest of candidates.txt or wait for a password.
           skiplist="$(grep -vE '^[[:space:]]*(#|$)' .github/no-standalone-build.txt 2>/dev/null || true)"
           : > selected.txt
           : > skipped.txt
           while read -r dir; do
             [ -n "$dir" ] || continue
-            if [ ! -f "$dir/application.fam" ]; then
+            if git ls-tree HEAD -- "$dir" | grep -q '^160000 ' \
+               && ! GIT_TERMINAL_PROMPT=0 git submodule update --init --depth 1 -- "$dir" < /dev/null; then
+              echo "$dir - submodule could not be fetched (no .gitmodules entry, SSH or private URL, or unreachable commit)" >> skipped.txt
+            elif [ ! -f "$dir/application.fam" ]; then
               echo "$dir - no application.fam (deleted, or not an app directory)" >> skipped.txt
             elif printf '%s\n' "$skiplist" | grep -qxF "$dir"; then
               echo "$dir - listed in .github/no-standalone-build.txt" >> skipped.txt
@@ -143,6 +155,12 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+
+      # Does nothing for a plain app directory.
+      - name: Fetch app submodule
+        env:
+          APP_DIR: ${{ matrix.app }}
+        run: git submodule update --init --depth 1 -- "$APP_DIR"
 
       - uses: actions/setup-python@v7
         with:

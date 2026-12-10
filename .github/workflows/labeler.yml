@@ -11,7 +11,8 @@ name: "PR Labeler"
 #
 # This workflow never checks out or executes PR code. It finds the PR through the
 # API, actions/labeler reads the changed-file list through the API, and the category
-# step fetches application.fam through the API and regexes one field.
+# step fetches application.fam through the API and regexes one field. For a
+# submodule app it reads application.fam from the app's own GitHub repo.
 on:
   workflow_run:
     workflows: ["PR Labeler trigger"]
@@ -77,11 +78,12 @@ jobs:
         run: |
           set -euo pipefail
 
-          # Collect the app folders (pack/appname) this PR touches.
+          # Collect the app folders (pack/appname) this PR touches. `*` also matches
+          # `/`, so this takes files inside an app and a submodule app's bare path.
           declare -A apps=()
           while IFS= read -r f; do
             case "$f" in
-              base_pack/*/*|apps_source_code/*/*|non_catalog_apps/*/*)
+              base_pack/*|apps_source_code/*|non_catalog_apps/*)
                 apps["$(printf '%s' "$f" | cut -d/ -f1-2)"]=1 ;;
             esac
           done < <(gh pr diff "$PR" --repo "$REPO" --name-only)
@@ -96,6 +98,18 @@ jobs:
           for app in "${!apps[@]}"; do
             fam=$(gh api "repos/$REPO/contents/$app/application.fam?ref=$HEAD_SHA" \
                     --jq '.content' 2>/dev/null | base64 -d 2>/dev/null || true)
+            if [ -z "$fam" ]; then
+              # A submodule app keeps application.fam in its own repo: read it there,
+              # at the commit this PR pins. The URL comes from the PR's .gitmodules,
+              # so it goes into an API path only as a plain github.com owner/repo.
+              sub=$(gh api "repos/$REPO/contents/$app?ref=$HEAD_SHA" \
+                      --jq 'select(type == "object" and .type == "submodule")
+                            | "\(.submodule_git_url) \(.sha)"' 2>/dev/null || true)
+              if [[ "$sub" =~ ^https://github\.com/([A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9_][A-Za-z0-9_.-]*)\ ([0-9a-f]{40})$ ]]; then
+                fam=$(gh api "repos/${BASH_REMATCH[1]%.git}/contents/application.fam?ref=${BASH_REMATCH[2]}" \
+                        --jq '.content' 2>/dev/null | base64 -d 2>/dev/null || true)
+              fi
+            fi
             cat=$(printf '%s' "$fam" | sed -nE 's/.*fap_category="?([^",]+)"?.*/\1/p' | head -1)
             if [ -z "$cat" ]; then
               echo "::warning::no fap_category found for $app"
