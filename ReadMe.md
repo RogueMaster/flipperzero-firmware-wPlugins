@@ -103,7 +103,6 @@ This software is for experimental purposes only and is not meant for any illegal
 - Sub-GHz: [Add manual frequency entry in Read Config (Debug) and frequency/modulation editing in Signal Settings (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/e5aeecbf7b50f2efd5acbe8236740fed4763dd8e)
 - Added: [Proxmark5 v1.0 (By Rfid Research Group)](https://github.com/RfidResearchGroup/Proxmark5_FlipperZero_FAP)
 - NFC: [Fix MIFARE Classic emulation reads failing on the first try: encrypted replies are no longer cut short (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1267)
-- NFC: [Save emulation sessions as Proxmark3 `.trace` files (NFC > Debug > Emulation Trace, while Debug is on) (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1265)
 - NFC: [Fix card emulation not being heard by some readers on some Flippers: softer load modulation & Fix FeliCa emulation leaving the NFC chip on factory defaults until reboot (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1272)
 - Added: [I2C Screens v0.1 (By rox4H)](https://github.com/rox4H/flipperzero-i2c)
 - Added: [Rock Paper Psychic v1.4 (By Dofeyna)](https://github.com/Dofeyna/rock-paper-psychic)
@@ -111,6 +110,8 @@ This software is for experimental purposes only and is not meant for any illegal
 - Added: [WiiM Remote v0.1 (By zuyan9)](https://github.com/zuyan9/Flipper-Zero-WiiM-Remote)
 - Updated: [GTA VI Companion v2.6 (By RogueMaster)](https://github.com/RogueMaster/GTA_VI_Companion)
 - Updated: [TPMS Editor v4.5.5 (By teiksef)](https://github.com/teiksef/TPMS-Editor-TxF)
+- NFC: [Save emulation sessions as Proxmark3 `.trace` files, including the reader frames the card leaves unanswered (HALT or REQA to a halted card, 40(7) probes) (NFC > Debug > Emu Trace, while Debug is on) (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1277)
+- Added: [Filter Scout v1.1 (By mishamyte)](https://github.com/DarkFlippers/filter-scout)
 
 <a name="release"></a>
 
@@ -638,6 +639,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [FCC ID Lookup v0.1 (By lrehmann)](https://github.com/lrehmann/fcc-id-lookup-flipper) | `Tools` |
 | [FDX-B Maker v1.0 (By snowsign)](https://github.com/snowsign/fdxb-maker) | `RFID` |
 | [Fencing Test Box v0.1 (By aarjaneiro)](https://www.github.com/aarjaneiro/fencing_testbox) | `GPIO` |
+| [Filter Scout v1.1 (By mishamyte)](https://github.com/DarkFlippers/filter-scout) | `NFC` |
 | [Financial Calculator v1.0 (By schaene)](https://github.com/schaene/Flipper-Financial-Calculator) | `Tools` |
 | [FindMy Flipper v3.5.2 (By MatthewKuKanich)](https://github.com/MatthewKuKanich/FindMyFlipper) | `Bluetooth` |
 | [Finscope v0.1 (By Finscope contributors)](https://github.com/Re11oy/finscope) - USB logic analyzer and oscilloscope | `GPIO` |

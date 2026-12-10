@@ -11,5 +11,5 @@ App(
     fap_author="TxF",
     fap_weburl="https://github.com/teiksef/TPMS-Editor-TxF",
     fap_version="4.5.5",
-    fap_description="TPMS Editor: triggering, receiving and sending tire pressure sensor (TPMS) data for various brands"
+    fap_description="TPMS Editor: triggering, receiving and sending tire pressure sensor (TPMS) data for various brands",
 )
