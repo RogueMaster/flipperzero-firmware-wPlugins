@@ -1,0 +1,16 @@
+App(
+    appid="filter_scout",
+    name="Filter Scout",
+    apptype=FlipperAppType.EXTERNAL,
+    targets=["f7"],
+    entry_point="filter_scout_app",
+    sources=["*.c*", "!test"],
+    requires=["gui", "dialogs", "storage", "notification"],
+    stack_size=4 * 1024,
+    fap_icon="icon.png",
+    fap_icon_assets="images",
+    fap_category="NFC",
+    fap_author="mishamyte",
+    fap_version="1.0",
+    fap_description="Emulates a key from a .nfc dump and shows which anti-clone filters the reader runs, then the tags that pass them. Vizit RF 3.1 (Ultralight EV1) readers for now.",
+)

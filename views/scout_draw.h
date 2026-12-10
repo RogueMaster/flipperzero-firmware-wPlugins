@@ -1,0 +1,33 @@
+#pragma once
+
+// Drawing shared by every screen, so they all look like one app.
+
+#include <gui/canvas.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#define SCOUT_HEADER_BOTTOM (13)
+#define SCOUT_GLYPH_SIZE    (9)
+
+typedef enum {
+    ScoutGlyphNone,
+    ScoutGlyphScan,
+    ScoutGlyphGuide,
+    ScoutGlyphInfo,
+    ScoutGlyphCheck,
+    ScoutGlyphDash,
+    ScoutGlyphList,
+    ScoutGlyphTag,
+} ScoutGlyph;
+
+/** Bold title over a rule; with a tab, an inverted "<tab> >" at the right says Right opens it. */
+void scout_draw_header(Canvas* canvas, const char* title, const char* tab);
+
+/** Draw a 9x9 glyph with its top left at x, y, in the current color. */
+void scout_draw_glyph(Canvas* canvas, ScoutGlyph glyph, int32_t x, int32_t y);
+
+#ifdef __cplusplus
+}
+#endif

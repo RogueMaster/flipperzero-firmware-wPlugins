@@ -1,0 +1,6 @@
+ADD_SCENE(filter_scout, start, Start)
+ADD_SCENE(filter_scout, scan, Scan)
+ADD_SCENE(filter_scout, results, Results)
+ADD_SCENE(filter_scout, tags, Tags)
+ADD_SCENE(filter_scout, guide, Guide)
+ADD_SCENE(filter_scout, detail, Detail)

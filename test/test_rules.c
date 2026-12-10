@@ -1,0 +1,281 @@
+// Host test for the rules, no Flipper needed:
+//   clang -std=c11 -Wall -Wextra -Werror -I. test/test_rules.c scout_rules.c scout_kb.c -o test_rules
+// Frames are copied byte for byte from PM3 sniffs of a Vizit RD-5F reader, CRC included.
+
+#include "../scout_kb.h"
+#include "../scout_rules.h"
+
+#include <stdio.h>
+#include <string.h>
+
+static int failures = 0;
+
+#define CHECK(cond)                                                \
+    do {                                                           \
+        if(!(cond)) {                                              \
+            printf("FAIL %s:%d: %s\n", __FILE__, __LINE__, #cond); \
+            failures++;                                            \
+        }                                                          \
+    } while(0)
+
+static ScoutFrame frame(ScoutFrameType type, uint16_t bits, const uint8_t* data, size_t len) {
+    ScoutFrame f = {.type = (uint8_t)type, .bits = bits};
+    f.len = (uint8_t)(len < SCOUT_FRAME_DATA_MAX ? len : SCOUT_FRAME_DATA_MAX);
+    memcpy(f.data, data, f.len);
+    return f;
+}
+
+#define RX(...)                                \
+    frame(                                     \
+        ScoutFrameTypeRx,                      \
+        sizeof((uint8_t[]){__VA_ARGS__}) * 8U, \
+        (uint8_t[]){__VA_ARGS__},              \
+        sizeof((uint8_t[]){__VA_ARGS__}))
+#define TX(...)                                \
+    frame(                                     \
+        ScoutFrameTypeTx,                      \
+        sizeof((uint8_t[]){__VA_ARGS__}) * 8U, \
+        (uint8_t[]){__VA_ARGS__},              \
+        sizeof((uint8_t[]){__VA_ARGS__}))
+
+static const ScoutFrame activated = {.type = ScoutFrameTypeActivated, .bits = 80, .len = 0};
+
+static uint32_t feed(ScoutRules* rules, ScoutFrame f) {
+    return scout_rules_feed(rules, &f);
+}
+
+// From the sniffs
+#define READ_P3     RX(0x30, 0x03, 0x99, 0x9A)
+#define PWD_AUTH    RX(0x1B, 0xFD, 0xA7, 0x72, 0xE2, 0xE4, 0x8B)
+#define PACK        TX(0xF6, 0xBC, 0x9F, 0x49)
+#define GET_VERSION RX(0x60, 0xF8, 0x32)
+#define VERSION     TX(0x00, 0x04, 0x03, 0x01, 0x01, 0x00, 0x0E, 0x03, 0x45, 0x89)
+#define OTP_ZERO    RX(0xA2, 0x03, 0x00, 0x00, 0x00, 0x00, 0xEB, 0xA2)
+#define OTP_RESTORE RX(0xA2, 0x03, 0xCC, 0x3B, 0xF5, 0x8C, 0xDA, 0xED)
+#define HALT        RX(0x50, 0x00, 0x57, 0xCD)
+#define NAK         frame(ScoutFrameTypeTx, 4, (uint8_t[]){0x00}, 1)
+
+static size_t fitting(uint32_t found, const char** names) {
+    size_t count = 0;
+    for(size_t i = 0; i < scout_kb_blanks_count; i++) {
+        if(scout_kb_blank_fits(&scout_kb_blanks[i], found))
+            names[count++] = scout_kb_blanks[i].name;
+    }
+    return count;
+}
+
+static void test_genuine_flow(void) {
+    ScoutRules rules;
+    scout_rules_reset(&rules, true);
+    feed(&rules, activated);
+    feed(&rules, READ_P3);
+    feed(&rules, PWD_AUTH);
+    feed(&rules, PACK);
+    CHECK(feed(&rules, GET_VERSION) == SCOUT_FILTER_BIT(ScoutFilterVersion));
+    feed(&rules, VERSION);
+    CHECK(feed(&rules, OTP_ZERO) == SCOUT_FILTER_BIT(ScoutFilterOtp));
+    feed(&rules, NAK);
+    feed(&rules, HALT);
+
+    CHECK(rules.polls == 1);
+    CHECK(rules.auth_ok == 1);
+    CHECK(rules.auth_failed == 0);
+    CHECK(rules.reads == 1);
+    CHECK(rules.other_count == 0);
+    CHECK(scout_rules_found(&rules) == SCOUT_FILTERS_ALL);
+    CHECK(scout_rules_verdict(&rules) == ScoutVerdictOk);
+
+    const char* names[4];
+    CHECK(fitting(scout_rules_found(&rules), names) == 1);
+    CHECK(strcmp(names[0], "UL-5") == 0);
+}
+
+static void test_second_hit_is_not_new(void) {
+    ScoutRules rules;
+    scout_rules_reset(&rules, true);
+    feed(&rules, activated);
+    CHECK(feed(&rules, GET_VERSION) != 0);
+    feed(&rules, activated);
+    CHECK(feed(&rules, GET_VERSION) == 0);
+    CHECK(rules.hits[ScoutFilterVersion] == 2);
+}
+
+static void test_no_filters(void) {
+    ScoutRules rules;
+    scout_rules_reset(&rules, true);
+    feed(&rules, activated);
+    feed(&rules, READ_P3);
+    feed(&rules, PWD_AUTH);
+    feed(&rules, PACK);
+    feed(&rules, HALT);
+    CHECK(scout_rules_found(&rules) == 0);
+    CHECK(scout_rules_verdict(&rules) == ScoutVerdictOk);
+
+    const char* names[4];
+    CHECK(fitting(0, names) == 3);
+    CHECK(strcmp(names[0], "UL21") == 0);
+    CHECK(strcmp(names[1], "ULtra") == 0);
+    CHECK(strcmp(names[2], "UL-5") == 0);
+}
+
+static void test_version_only(void) {
+    const char* names[4];
+    CHECK(fitting(SCOUT_FILTER_BIT(ScoutFilterVersion), names) == 2);
+    CHECK(strcmp(names[0], "ULtra") == 0);
+    CHECK(strcmp(names[1], "UL-5") == 0);
+    CHECK(fitting(SCOUT_FILTER_BIT(ScoutFilterOtp), names) == 1);
+    CHECK(strcmp(names[0], "UL-5") == 0);
+}
+
+static void test_wrong_password(void) {
+    ScoutRules rules;
+    scout_rules_reset(&rules, true);
+    feed(&rules, activated);
+    feed(&rules, READ_P3);
+    feed(&rules, PWD_AUTH);
+    feed(&rules, NAK);
+    CHECK(rules.auth_failed == 1);
+    CHECK(scout_rules_verdict(&rules) == ScoutVerdictAuthFailed);
+
+    // One accepted try in a later poll is enough
+    feed(&rules, activated);
+    feed(&rules, PWD_AUTH);
+    feed(&rules, PACK);
+    CHECK(scout_rules_verdict(&rules) == ScoutVerdictOk);
+}
+
+static void test_ack_after_other_frame_is_not_auth(void) {
+    ScoutRules rules;
+    scout_rules_reset(&rules, true);
+    feed(&rules, activated);
+    feed(&rules, PWD_AUTH);
+    feed(&rules, activated); // a new poll cancels the pending PWD_AUTH
+    feed(&rules, PACK);
+    feed(&rules, READ_P3);
+    feed(&rules, NAK);
+    CHECK(rules.auth_ok == 0);
+    CHECK(rules.auth_failed == 0);
+}
+
+static void test_dump_fails_version(void) {
+    ScoutRules rules;
+    scout_rules_reset(&rules, false);
+    feed(&rules, activated);
+    feed(&rules, PWD_AUTH);
+    feed(&rules, PACK);
+    feed(&rules, GET_VERSION);
+    CHECK(scout_rules_verdict(&rules) == ScoutVerdictDumpFailsVersion);
+}
+
+static void test_no_reader_no_read(void) {
+    ScoutRules rules;
+    scout_rules_reset(&rules, true);
+    CHECK(scout_rules_verdict(&rules) == ScoutVerdictNoReader);
+    feed(&rules, activated);
+    feed(&rules, HALT);
+    CHECK(scout_rules_verdict(&rules) == ScoutVerdictNoRead);
+}
+
+static void test_bad_crc_is_ignored(void) {
+    ScoutRules rules;
+    scout_rules_reset(&rules, true);
+    feed(&rules, activated);
+    CHECK(feed(&rules, RX(0x60, 0xF8, 0x33)) == 0);
+    CHECK(feed(&rules, RX(0xA2, 0x03, 0x00, 0x00, 0x00, 0x00, 0xEB, 0xA3)) == 0);
+    CHECK(rules.other_count == 0);
+    CHECK(scout_rules_found(&rules) == 0);
+}
+
+static void test_restore_write_is_other(void) {
+    ScoutRules rules;
+    scout_rules_reset(&rules, true);
+    feed(&rules, activated);
+    CHECK(feed(&rules, OTP_RESTORE) == 0);
+    CHECK(rules.hits[ScoutFilterOtp] == 0);
+    CHECK(rules.other_count == 1);
+    CHECK(rules.other[0].cmd == 0xA2);
+    CHECK(strcmp(scout_rules_command_name(0xA2), "WRITE") == 0);
+}
+
+static void test_short_frame_is_other(void) {
+    ScoutRules rules;
+    scout_rules_reset(&rules, true);
+    feed(&rules, activated);
+    feed(&rules, frame(ScoutFrameTypeRx, 7, (uint8_t[]){0x40}, 1));
+    feed(&rules, frame(ScoutFrameTypeRx, 7, (uint8_t[]){0x40}, 1));
+    CHECK(rules.other_count == 1);
+    CHECK(rules.other[0].cmd == 0x40);
+    CHECK(rules.other[0].short_frame);
+    CHECK(rules.other[0].count == 2);
+}
+
+static uint16_t crc_a(const uint8_t* data, size_t len) {
+    uint16_t crc = 0x6363;
+    for(size_t i = 0; i < len; i++) {
+        uint8_t byte = data[i] ^ (uint8_t)crc;
+        byte ^= (uint8_t)(byte << 4);
+        crc = (crc >> 8) ^ ((uint16_t)byte << 8) ^ ((uint16_t)byte << 3) ^ (byte >> 4);
+    }
+    return crc;
+}
+
+static void test_other_overflow(void) {
+    ScoutRules rules;
+    scout_rules_reset(&rules, true);
+    feed(&rules, activated);
+    for(uint8_t cmd = 0xB0; cmd < 0xB0 + SCOUT_OTHER_MAX + 2U; cmd++) {
+        uint8_t data[3] = {cmd};
+        const uint16_t crc = crc_a(data, 1);
+        data[1] = (uint8_t)crc;
+        data[2] = (uint8_t)(crc >> 8);
+        feed(&rules, frame(ScoutFrameTypeRx, 24, data, 3));
+    }
+    CHECK(rules.other_count == SCOUT_OTHER_MAX);
+    CHECK(rules.other_dropped == 2);
+}
+
+static void test_long_frame_is_skipped(void) {
+    ScoutRules rules;
+    scout_rules_reset(&rules, true);
+    feed(&rules, activated);
+    // 18 bytes on air, 12 kept: never matched, never read past the copy
+    uint8_t data[SCOUT_FRAME_DATA_MAX] = {0x60};
+    feed(&rules, frame(ScoutFrameTypeRx, 18 * 8, data, sizeof(data)));
+    CHECK(scout_rules_found(&rules) == 0);
+    CHECK(rules.other_count == 0);
+}
+
+static void test_counters_saturate(void) {
+    ScoutRules rules;
+    scout_rules_reset(&rules, true);
+    rules.polls = UINT16_MAX;
+    rules.hits[ScoutFilterVersion] = UINT16_MAX;
+    feed(&rules, activated);
+    CHECK(feed(&rules, GET_VERSION) == 0);
+    CHECK(rules.polls == UINT16_MAX);
+    CHECK(rules.hits[ScoutFilterVersion] == UINT16_MAX);
+}
+
+int main(void) {
+    test_genuine_flow();
+    test_second_hit_is_not_new();
+    test_no_filters();
+    test_version_only();
+    test_wrong_password();
+    test_ack_after_other_frame_is_not_auth();
+    test_dump_fails_version();
+    test_no_reader_no_read();
+    test_bad_crc_is_ignored();
+    test_restore_write_is_other();
+    test_short_frame_is_other();
+    test_other_overflow();
+    test_long_frame_is_skipped();
+    test_counters_saturate();
+
+    if(failures) {
+        printf("%d check(s) failed\n", failures);
+        return 1;
+    }
+    printf("all rules tests passed\n");
+    return 0;
+}
