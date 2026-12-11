@@ -114,6 +114,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - Added: [Filter Scout v1.1 (By mishamyte)](https://github.com/DarkFlippers/filter-scout)
 - Added: [FlipLock v1.1 (By JuanLassoVelasco)](https://github.com/JuanLassoVelasco/fliplock)
 - Added: [Eki Log v0.6 (By xBuneZ)](https://github.com/xBuneZ/eki-log)
+- Sub-GHz: [Add PPA and PPA Static protocols with Add Manually support (28-bit static / 56-bit dynamic) (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/cc8e738692435fdaa3337b5300d1964d3d0698cc)
 
 <a name="release"></a>
 

@@ -152,6 +152,8 @@ typedef enum {
     SetTypeNordIce,
     SetTypeNormstahl,
     SetTypeNovoferm,
+    SetTypePPA,
+    SetTypePPAStatic,
     SetTypePhantomHiland,
     SetTypePrastel,
     SetTypePricenton,
