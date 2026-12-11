@@ -10,18 +10,20 @@
 
 #define TAG "FilterScout"
 
-// 128 x 16 B = 2 KB. A reader poll is a few dozen frames and the app drains it every tick
+// 128 x 20 B = 2.5 KB. A reader poll is a few dozen frames and the app drains it every tick
 #define SCOUT_QUEUE_LEN (128U)
 
-// Emulation starts the NFC worker (an 8 KB stack, in one block) and copies the dump (~2.2 KB).
+// Emulation starts the NFC worker (an 8 KB stack, in one block) and copies the dump (~2.2 KB
+// for an Ultralight, ~4.2 KB for any Classic), once the dump itself is loaded: the block is
+// checked before and after the load.
 // Flipper's malloc crashes instead of returning NULL, so this check is the only graceful refusal
 #define SCOUT_HEAP_FREE_MIN  (32U * 1024U)
 #define SCOUT_HEAP_BLOCK_MIN (12U * 1024U)
 
 #define SCOUT_NAME_PREFIX "Mifare "
 
+#define SCOUT_API_MAJOR            (88U)
 // The first API with NfcTraceEventTypeRxUnanswered (Unleashed PR #1277)
-#define SCOUT_API_UNANSWERED_MAJOR (88U)
 #define SCOUT_API_UNANSWERED_MINOR (33U)
 
 struct ScoutEngine {
@@ -36,7 +38,7 @@ struct ScoutEngine {
 static void scout_engine_trace_callback(const NfcTraceEvent* event, void* context) {
     ScoutEngine* engine = context;
 
-    ScoutFrame frame = {0};
+    ScoutFrame frame = {.end = event->end};
     switch(event->type) {
     case NfcTraceEventTypeRx:
         frame.type = ScoutFrameTypeRx;
@@ -74,27 +76,43 @@ static NfcCommand scout_engine_listener_callback(NfcGenericEvent event, void* co
     return NfcCommandContinue;
 }
 
-static void scout_dump_fill(ScoutDump* dump, const char* path, const MfUltralightData* data) {
+static void scout_dump_fill(
+    ScoutDump* dump,
+    const char* path,
+    const NfcDevice* device,
+    ScoutReader reader) {
+    memset(dump, 0, sizeof(*dump));
     FuriString* file = furi_string_alloc();
     path_extract_filename_no_ext(path, file);
     strlcpy(dump->file, furi_string_get_cstr(file), sizeof(dump->file));
     furi_string_free(file);
 
-    const char* name = mf_ultralight_get_device_name(data, NfcDeviceNameTypeFull);
+    const char* name = nfc_device_get_name(device, NfcDeviceNameTypeFull);
     if(strncmp(name, SCOUT_NAME_PREFIX, strlen(SCOUT_NAME_PREFIX)) == 0) {
         name += strlen(SCOUT_NAME_PREFIX);
     }
     strlcpy(dump->name, name, sizeof(dump->name));
 
     size_t uid_len = 0;
-    const uint8_t* uid = mf_ultralight_get_uid(data, &uid_len);
+    const uint8_t* uid = nfc_device_get_uid(device, &uid_len);
     dump->uid0 = uid_len ? uid[0] : 0;
 
+    dump->reader = reader;
+    if(reader != ScoutReaderVizit) return;
+    const MfUltralightData* data = nfc_device_get_data(device, NfcProtocolMfUltralight);
     const bool supported = mf_ultralight_get_feature_support_set(data->type) &
                            MfUltralightFeatureSupportReadVersion;
     const MfUltralightVersion empty = {0};
     dump->has_version = supported && memcmp(&data->version, &empty, sizeof(empty)) != 0;
     dump->version_vendor = data->version.vendor_id;
+}
+
+// The loader checks the API major and the imports: 88.32, before RxUnanswered, still loads
+static bool scout_engine_api_at_least(uint16_t minor_min) {
+    uint16_t major = 0;
+    uint16_t minor = 0;
+    furi_hal_info_get_api_version(&major, &minor);
+    return major == SCOUT_API_MAJOR ? minor >= minor_min : major > SCOUT_API_MAJOR;
 }
 
 ScoutEngine* scout_engine_alloc(void) {
@@ -119,32 +137,46 @@ void scout_engine_free(ScoutEngine* engine) {
     free(engine);
 }
 
+static bool scout_engine_heap_ok(void) {
+    const size_t heap_free = memmgr_get_free_heap();
+    const size_t heap_block = memmgr_heap_get_max_free_block();
+    if(heap_free >= SCOUT_HEAP_FREE_MIN && heap_block >= SCOUT_HEAP_BLOCK_MIN) return true;
+    FURI_LOG_W(TAG, "Heap too low: %zu free, %zu block", heap_free, heap_block);
+    return false;
+}
+
 ScoutStartResult scout_engine_start(ScoutEngine* engine, const char* path) {
     furi_check(engine);
     furi_check(!engine->listener);
 
-    const size_t heap_free = memmgr_get_free_heap();
-    const size_t heap_block = memmgr_heap_get_max_free_block();
-    if(heap_free < SCOUT_HEAP_FREE_MIN || heap_block < SCOUT_HEAP_BLOCK_MIN) {
-        FURI_LOG_W(TAG, "Heap too low: %zu free, %zu block", heap_free, heap_block);
-        return ScoutStartNoMemory;
-    }
+    if(!scout_engine_heap_ok()) return ScoutStartNoMemory;
 
     NfcDevice* device = nfc_device_alloc();
     ScoutStartResult result = ScoutStartFileError;
     do {
         if(!nfc_device_load(device, path)) break;
 
-        result = ScoutStartUnsupported;
-        if(nfc_device_get_protocol(device) != NfcProtocolMfUltralight) break;
+        // The tag type picks the reader family
+        const NfcProtocol protocol = nfc_device_get_protocol(device);
+        ScoutReader reader;
+        if(protocol == NfcProtocolMfUltralight) {
+            reader = ScoutReaderVizit;
+        } else if(protocol == NfcProtocolMfClassic) {
+            reader = ScoutReaderIronLogic;
+        } else {
+            result = ScoutStartUnsupported;
+            break;
+        }
 
-        const MfUltralightData* data = nfc_device_get_data(device, NfcProtocolMfUltralight);
-        scout_dump_fill(&engine->dump, path, data);
-        furi_message_queue_reset(engine->queue);
-        engine->dropped = 0;
-
+        result = ScoutStartNoMemory;
+        if(!scout_engine_heap_ok()) break;
         result = ScoutStartBusy;
         if(!scout_engine_nfc_free()) break;
+
+        // Only now: a start that fails leaves the last scan's dump and drop count as they were
+        scout_dump_fill(&engine->dump, path, device, reader);
+        furi_message_queue_reset(engine->queue);
+        engine->dropped = 0;
 
         // Held only while emulating, so the guide and the results never keep the chip
         engine->nfc = nfc_alloc();
@@ -152,7 +184,8 @@ ScoutStartResult scout_engine_start(ScoutEngine* engine, const char* path) {
         // No raw-parity flag: it deafens the chip after a WUPA from HALT
         nfc_set_trace_callback(engine->nfc, NfcTraceFlagNone, scout_engine_trace_callback, engine);
         // The listener copies the data, so device can be freed below
-        engine->listener = nfc_listener_alloc(engine->nfc, NfcProtocolMfUltralight, data);
+        engine->listener =
+            nfc_listener_alloc(engine->nfc, protocol, nfc_device_get_data(device, protocol));
         nfc_listener_start(engine->listener, scout_engine_listener_callback, engine);
         result = ScoutStartOk;
     } while(false);
@@ -174,7 +207,7 @@ void scout_engine_stop(ScoutEngine* engine) {
     engine->nfc = NULL;
 }
 
-size_t scout_engine_drain(ScoutEngine* engine, ScoutRules* rules, uint32_t* new_hits) {
+void scout_engine_drain(ScoutEngine* engine, ScoutRules* rules, uint32_t* new_hits) {
     furi_check(engine);
     furi_check(rules);
     furi_check(new_hits);
@@ -188,7 +221,6 @@ size_t scout_engine_drain(ScoutEngine* engine, ScoutRules* rules, uint32_t* new_
         count++;
     }
     rules->dropped = engine->dropped;
-    return count;
 }
 
 const ScoutDump* scout_engine_get_dump(const ScoutEngine* engine) {
@@ -197,13 +229,7 @@ const ScoutDump* scout_engine_get_dump(const ScoutEngine* engine) {
 }
 
 bool scout_engine_sees_unanswered(void) {
-    // The loader checks only the API major, so this app also runs on older 88.x firmware,
-    // where unanswered frames never come
-    uint16_t major = 0;
-    uint16_t minor = 0;
-    furi_hal_info_get_api_version(&major, &minor);
-    return major == SCOUT_API_UNANSWERED_MAJOR ? minor >= SCOUT_API_UNANSWERED_MINOR :
-                                                 major > SCOUT_API_UNANSWERED_MAJOR;
+    return scout_engine_api_at_least(SCOUT_API_UNANSWERED_MINOR);
 }
 
 bool scout_dump_version_ok(const ScoutDump* dump) {

@@ -5,6 +5,58 @@ void filter_scout_view_callback(void* context, uint32_t event) {
     view_dispatcher_send_custom_event(app->view_dispatcher, event);
 }
 
+static const char* filter_scout_start_error_text(ScoutStartResult result) {
+    switch(result) {
+    case ScoutStartNoMemory:
+        return "Not enough memory.\nReboot and try again.";
+    case ScoutStartFileError:
+        return "Can't load the file.\nIs it a valid dump?";
+    case ScoutStartUnsupported:
+        return "Pick an Ultralight or\na Classic dump.";
+    case ScoutStartBusy:
+        return "NFC is busy. Close\nother NFC apps or CLI.";
+    case ScoutStartOk:
+        break;
+    }
+    return "Can't start";
+}
+
+bool filter_scout_scan_start(FilterScoutApp* app, const char* path) {
+    const ScoutStartResult result =
+        scout_engine_start(app->engine, path ? path : furi_string_get_cstr(app->scan_path));
+    if(result != ScoutStartOk) {
+        DialogMessage* message = dialog_message_alloc();
+        dialog_message_set_header(message, "Can't scan", 64, 3, AlignCenter, AlignTop);
+        dialog_message_set_text(
+            message, filter_scout_start_error_text(result), 64, 32, AlignCenter, AlignCenter);
+        dialog_message_set_buttons(message, NULL, "OK", NULL);
+        dialog_message_show(app->dialogs, message);
+        dialog_message_free(message);
+        return false;
+    }
+
+    // Only a dump that started: a failed start leaves Again on the last one
+    if(path) furi_string_set_str(app->scan_path, path);
+    const ScoutDump* dump = scout_engine_get_dump(app->engine);
+    scout_rules_reset(
+        &app->rules, dump->reader, scout_dump_version_ok(dump), scout_engine_sees_unanswered());
+    return true;
+}
+
+bool filter_scout_row_page(ScoutReader reader, uint32_t row, uint32_t extra_page, uint32_t* page) {
+    const uint32_t filters = scout_rules_reader_filters(reader);
+    const ScoutFilter filter = scout_rules_nth_filter(filters, row);
+    if(filter < ScoutFilterCount) {
+        *page = filter;
+    } else if(row == (uint32_t)__builtin_popcount(filters)) {
+        *page = extra_page;
+    } else {
+        // No such row: a stray event, like a second OK from the scan
+        return false;
+    }
+    return true;
+}
+
 static bool filter_scout_custom_event_callback(void* context, uint32_t event) {
     FilterScoutApp* app = context;
     return scene_manager_handle_custom_event(app->scene_manager, event);
@@ -29,6 +81,7 @@ static FilterScoutApp* filter_scout_alloc(void) {
     app->notifications = furi_record_open(RECORD_NOTIFICATION);
     app->engine = scout_engine_alloc();
     app->path = furi_string_alloc();
+    app->scan_path = furi_string_alloc();
     app->text = furi_string_alloc();
 
     app->view_dispatcher = view_dispatcher_alloc();
@@ -73,6 +126,7 @@ static void filter_scout_free(FilterScoutApp* app) {
     view_dispatcher_free(app->view_dispatcher);
 
     furi_string_free(app->path);
+    furi_string_free(app->scan_path);
     furi_string_free(app->text);
     notification_message(app->notifications, &sequence_blink_stop);
     furi_record_close(RECORD_NOTIFICATION);

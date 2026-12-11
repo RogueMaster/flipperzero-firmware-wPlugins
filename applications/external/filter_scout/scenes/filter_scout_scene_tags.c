@@ -1,5 +1,7 @@
 #include "../filter_scout_i.h"
 
+_Static_assert(SCOUT_KB_TAGS_MAX <= SCOUT_MENU_ROWS_MAX, "every tag of a reader gets a row");
+
 // Why there is no advice: "nothing found" only means "no filter" when the scan was conclusive.
 // @return false when there is advice
 static bool filter_scout_scene_tags_blocker(const ScoutRules* rules, char* text, size_t size) {
@@ -25,19 +27,21 @@ static bool filter_scout_scene_tags_blocker(const ScoutRules* rules, char* text,
     return false;
 }
 
-// "Checks: VER+OTP", and "+?" when the reader also sent commands the app does not know. No
-// spaces: with them, all three and "?" need ~124 of 128 px and overflow the footer buffer
+// "Checks: VER+OTP": "?" after a check the reader may have run unseen, "+?" for commands the
+// app does not know. No spaces: all three, a "?" and "+?" already take 124 of 128 px
 static void filter_scout_scene_tags_footer(
     const ScoutRules* rules,
-    uint32_t found,
+    uint32_t checks,
     char* footer,
     size_t size) {
+    const uint32_t found = scout_rules_found(rules);
     strlcpy(footer, "Checks: ", size);
     bool first = true;
     for(size_t i = 0; i < ScoutFilterCount; i++) {
-        if(!(found & SCOUT_FILTER_BIT(i))) continue;
+        if(!(checks & SCOUT_FILTER_BIT(i))) continue;
         if(!first) strlcat(footer, "+", size);
         strlcat(footer, scout_kb_filters[i].chip, size);
+        if(!(found & SCOUT_FILTER_BIT(i))) strlcat(footer, "?", size);
         first = false;
     }
     if(scout_rules_others(rules)) {
@@ -50,30 +54,49 @@ static void filter_scout_scene_tags_footer(
 void filter_scout_scene_tags_on_enter(void* context) {
     FilterScoutApp* app = context;
     const ScoutRules* rules = &app->rules;
-    const uint32_t found = scout_rules_found(rules);
+    // A check the reader may have run unseen counts: a blank that fails it may be rejected
+    const uint32_t checks = scout_rules_may_check(rules);
 
-    scout_menu_reset(app->menu, "Tags that fit", NULL);
+    scout_menu_reset(app->menu, "Tags that fit", NULL, NULL);
     char blocker[SCOUT_MENU_EMPTY_MAX];
     if(filter_scout_scene_tags_blocker(rules, blocker, sizeof(blocker))) {
         scout_menu_set_empty(app->menu, blocker);
     } else {
-        for(size_t i = 0; i < scout_kb_blanks_count; i++) {
-            const ScoutBlank* blank = &scout_kb_blanks[i];
-            if(scout_kb_blank_fits(blank, found)) {
-                scout_menu_add(app->menu, ScoutGlyphTag, blank->name, blank->origin);
-            }
+        // The same lookup as OK on a row, so a row always opens its own tag
+        for(size_t row = 0;; row++) {
+            const size_t index = scout_kb_nth_fitting(rules->reader, checks, row);
+            if(index >= scout_kb_blanks_count) break;
+            const ScoutBlank* blank = &scout_kb_blanks[index];
+            char label[SCOUT_MENU_LABEL_MAX];
+            snprintf(label, sizeof(label), "%s%s", blank->name, blank->unsure ? "*" : "");
+            scout_menu_add(app->menu, ScoutGlyphTag, label, blank->origin);
         }
+        // Back from a tag's page: rows are fixed for a scan, so the saved row is still that tag
+        scout_menu_set_selected(
+            app->menu, scene_manager_get_scene_state(app->scene_manager, FilterScoutSceneTags));
         char footer[SCOUT_MENU_FOOTER_MAX];
-        filter_scout_scene_tags_footer(rules, found, footer, sizeof(footer));
+        filter_scout_scene_tags_footer(rules, checks, footer, sizeof(footer));
         scout_menu_set_footer(app->menu, footer);
     }
     view_dispatcher_switch_to_view(app->view_dispatcher, FilterScoutViewMenu);
 }
 
 bool filter_scout_scene_tags_on_event(void* context, SceneManagerEvent event) {
-    UNUSED(context);
-    // OK on a tag does nothing: the row is the whole answer
-    return event.type == SceneManagerEventTypeCustom;
+    FilterScoutApp* app = context;
+    if(event.type != SceneManagerEventTypeCustom) return false;
+    // Not a row: a stray event, like a second OK from the scan
+    if(event.event >= SCOUT_MENU_ROWS_MAX) return true;
+    const size_t index =
+        scout_kb_nth_fitting(app->rules.reader, scout_rules_may_check(&app->rules), event.event);
+    // The rows came from this lookup
+    furi_check(index < scout_kb_blanks_count);
+
+    // Back from the page lands on this row
+    scene_manager_set_scene_state(app->scene_manager, FilterScoutSceneTags, event.event);
+    scene_manager_set_scene_state(
+        app->scene_manager, FilterScoutSceneDetail, FILTER_SCOUT_PAGE_BLANK | index);
+    scene_manager_next_scene(app->scene_manager, FilterScoutSceneDetail);
+    return true;
 }
 
 void filter_scout_scene_tags_on_exit(void* context) {

@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.2
+
+- Iron Logic readers, from a MIFARE Classic dump: Emulator (`50` in 7 bits to the selected card), Gen1 (`40` in 7 bits) and OTP1 (`REQA` to the selected card, an RF pause, then a blind `SELECT`; the app spots the pause by timing). The reader's OTP2 mode, the same without the pause, checks something not known yet: its `REQA` shows under Other commands. OTP1, like Vizit's Gen1, needs API 88.33: older firmware shows `?`
+- An Iron Logic poll counts as a full check at the reader's first `AUTH`, as every filter comes before it; the encrypted frames after the card's nonce are not read
+- Start screen: **Scan reader** emulates a key that ships with the app, for Vizit or Iron Logic; **Advanced scan** emulates a dump of your own as before, and its tag type picks the reader (Ultralight for Vizit, Classic for Iron Logic)
+- The scan stops by itself once the reader is done: a second full check, a second rejection of the dump, or a second of quiet after the first. The screen stays on DONE with a check mark until OK, Back or Left
+- Back on a scan the reader sent nothing to goes back to the menu instead of the results
+- **Left** scans again with the same dump, counts cleared: on the scan screen (DONE shows `◀ Again` above `OK Results`) and on Results (an `Again` tab; the title is now "Results"). A restart that fails says why, then shows the last scan's results
+- Tags counts a check the reader may have run unseen (`?` on Results) and marks it `?` in its footer: on older firmware, Iron Logic no longer lists blanks that fail OTP1
+- WAITING, TALKING and QUIET follow the reader's commands: a reader polling the sleeping tag no longer counts as talking
+- Scan screen: one chip per filter of the reader (EMU, Gen1 and OTP1 for Iron Logic)
+- Tags lists only the blanks for the reader; Other commands names Classic commands (READ, WRITE, RATS, ...) for Iron Logic
+- Magic tags used to get past Iron Logic readers: Zero (Gen1), OTP (FUID), MF-8 (CUID), OTP 2.0, MF-3 (CUID), MF-3.2 (CUID static nonce), MF-4 and Gen4. Tags shows their short names and stars (`*`) the ones the reader's OTP2 or MF3 filter may stop: the app can't detect those yet
+- OK on a tag opens its page: its full name, what its `*` means, then the filters it passes and fails. A failed one says `not run here`: Tags lists such a tag only when the reader skips that filter
+- Filter guide: an Iron Logic folder next to Vizit, each with its own "Which tag?" page
+- Readers named without their models: "Vizit" and "Iron Logic"
+
 ## 1.1
 
 - Detect the Vizit Gen1 backdoor check: `40` in 7 bits sent to the halted tag. It needs firmware with API 88.33, which traces the frames a halted tag leaves unanswered; on older firmware Gen1 shows `?` instead of `no`, and the other checks work as before

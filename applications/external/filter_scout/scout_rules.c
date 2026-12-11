@@ -8,10 +8,42 @@
 #define SCOUT_CMD_COMP_WRITE  (0xA0)
 #define SCOUT_CMD_WRITE       (0xA2)
 
+// MIFARE Classic
+#define SCOUT_CMD_AUTH_A (0x60)
+#define SCOUT_CMD_AUTH_B (0x61)
+
+// Cascade levels 1-3: anticollision and SELECT, which the NFC chip answers itself
+#define SCOUT_CMD_SEL_CL1 (0x93)
+#define SCOUT_CMD_SEL_CL2 (0x95)
+#define SCOUT_CMD_SEL_CL3 (0x97)
+#define SCOUT_NVB_SELECT  (0x70) // the whole UID follows: SELECT, not anticollision
+
 // 7-bit frames
 #define SCOUT_CMD_REQA (0x26)
 #define SCOUT_CMD_GEN1 (0x40) // the Gen1 backdoor wake-up
 #define SCOUT_CMD_WUPA (0x52)
+
+#define SCOUT_FILTERS_VIZIT                                                     \
+    (SCOUT_FILTER_BIT(ScoutFilterGen1) | SCOUT_FILTER_BIT(ScoutFilterVersion) | \
+     SCOUT_FILTER_BIT(ScoutFilterOtp))
+#define SCOUT_FILTERS_IRONLOGIC                                                 \
+    (SCOUT_FILTER_BIT(ScoutFilterIlEmu) | SCOUT_FILTER_BIT(ScoutFilterIlGen1) | \
+     SCOUT_FILTER_BIT(ScoutFilterIlOtp1))
+_Static_assert(
+    (SCOUT_FILTERS_VIZIT | SCOUT_FILTERS_IRONLOGIC) == SCOUT_FILTERS_ALL &&
+        (SCOUT_FILTERS_VIZIT & SCOUT_FILTERS_IRONLOGIC) == 0,
+    "every filter belongs to one reader");
+
+// Without unanswered frames these prove nothing unseen: Vizit's Gen1 may come after a HALT, and
+// Iron Logic's OTP1 SELECT reaches the card once it went idle
+#define SCOUT_FILTERS_UNANSWERED \
+    (SCOUT_FILTER_BIT(ScoutFilterGen1) | SCOUT_FILTER_BIT(ScoutFilterIlOtp1))
+
+// Iron Logic, end of the emulation's ATQA to the REQA to end of the SELECT: 1,124.1 us with the
+// pause (OTP1), 1,067.5 us without it (the reader's OTP2 mode, whose check is unknown), each
+// within 0.2 us over 6 and 8 polls of one reader. The REQA's own end stamp came 65-74 us early
+// in 2 of those polls, so it is no reference
+#define SCOUT_IL_OTP1_MIN_CYCLES (70131U) // halfway: 1,095.8 us at 64 MHz
 
 #define SCOUT_OTP_PAGE (3U)
 
@@ -86,10 +118,36 @@ static uint32_t scout_rules_hit(ScoutRules* rules, ScoutFilter filter) {
     return first ? SCOUT_FILTER_BIT(filter) : 0;
 }
 
+// 7 bits on air. The chip may hand an unanswered one over as 8 bits with bit 8 clear
+static bool scout_is_short(const ScoutFrame* frame, bool unanswered) {
+    return frame->bits < 8U ||
+           (unanswered && frame->bits == 8U && frame->len && !(frame->data[0] & 0x80U));
+}
+
+// Longer than kept, so its CRC can't be checked: still a command the reader sent
+static bool scout_is_long(const ScoutFrame* frame) {
+    return frame->bits % 8U == 0 && frame->bits > SCOUT_FRAME_DATA_MAX * 8U;
+}
+
+static bool scout_is_poll_cmd(uint8_t cmd) {
+    return cmd == SCOUT_CMD_REQA || cmd == SCOUT_CMD_WUPA;
+}
+
+// A whole command's payload length, or 0 once a frame too long to check or garbled is counted
+static size_t scout_rules_payload(ScoutRules* rules, const ScoutFrame* frame) {
+    if(scout_is_long(frame)) {
+        scout_other_add(rules, frame->data[0], false);
+        return 0;
+    }
+    const size_t payload = scout_standard_payload(frame);
+    if(!payload) scout_inc16(&rules->garbled);
+    return payload;
+}
+
 static uint32_t scout_rules_short(ScoutRules* rules, uint8_t cmd, bool unanswered) {
     if(cmd == SCOUT_CMD_GEN1) return scout_rules_hit(rules, ScoutFilterGen1);
     // REQA or WUPA to a sleeping tag is the reader polling, not probing
-    if(unanswered && (cmd == SCOUT_CMD_REQA || cmd == SCOUT_CMD_WUPA)) return 0;
+    if(unanswered && scout_is_poll_cmd(cmd)) return 0;
     scout_other_add(rules, cmd, true);
     return 0;
 }
@@ -99,26 +157,16 @@ static uint32_t scout_rules_rx(ScoutRules* rules, const ScoutFrame* frame, bool 
     const uint8_t prev = rules->last_cmd;
     rules->last_cmd = 0;
 
-    // 7 bits on air. The chip may hand an unanswered one over as 8 bits with bit 8 clear
-    const bool short_frame = frame->bits < 8U || (unanswered && frame->bits == 8U && frame->len &&
-                                                  !(frame->data[0] & 0x80U));
     // Never a COMP_WRITE's data half: a NAKed part 1 leaves prev set, and 40(7) may follow it
-    if(short_frame) return frame->len ? scout_rules_short(rules, frame->data[0], unanswered) : 0;
+    if(scout_is_short(frame, unanswered)) {
+        return frame->len ? scout_rules_short(rules, frame->data[0], unanswered) : 0;
+    }
 
     // The data half of a COMP_WRITE, not a command
     if(prev == SCOUT_CMD_COMP_WRITE) return 0;
 
-    // Longer than kept, so its CRC can't be checked: still a command the reader sent
-    if(frame->bits % 8U == 0 && frame->bits > SCOUT_FRAME_DATA_MAX * 8U) {
-        scout_other_add(rules, frame->data[0], false);
-        return 0;
-    }
-
-    const size_t payload = scout_standard_payload(frame);
-    if(!payload) {
-        scout_inc16(&rules->garbled);
-        return 0;
-    }
+    const size_t payload = scout_rules_payload(rules, frame);
+    if(!payload) return 0;
 
     const uint8_t* cmd = frame->data;
     rules->last_cmd = cmd[0];
@@ -170,71 +218,127 @@ static void scout_rules_tx(ScoutRules* rules, const ScoutFrame* frame) {
     }
 }
 
-void scout_rules_reset(ScoutRules* rules, bool version_ok, bool sees_unanswered) {
-    memset(rules, 0, sizeof(*rules));
-    rules->version_ok = version_ok;
-    rules->sees_unanswered = sees_unanswered;
+static uint32_t scout_rules_il_short(ScoutRules* rules, uint8_t cmd, bool unanswered) {
+    if(!unanswered && !rules->poll_authed) {
+        switch(cmd) {
+        case SCOUT_CMD_HALT: // alone, cut to 7 bits
+            return scout_rules_hit(rules, ScoutFilterIlEmu);
+        case SCOUT_CMD_GEN1:
+            return scout_rules_hit(rules, ScoutFilterIlGen1);
+        case SCOUT_CMD_REQA:
+            // The chip answers REQA itself to an idle card: this one reached a selected card. The
+            // next reader frame tells whether it is OTP1
+            rules->otp = ScoutOtpReqa;
+            return 0;
+        default:
+            break;
+        }
+    } else if(scout_is_poll_cmd(cmd)) {
+        return 0; // Polling an idle card, or after this poll's AUTH: every filter comes before it
+    }
+    scout_other_add(rules, cmd, true);
+    return 0;
 }
 
-uint32_t scout_rules_feed(ScoutRules* rules, const ScoutFrame* frame) {
-    if(rules->frames < UINT32_MAX) rules->frames++;
+// The SELECT OTP1's pause delays: the whole UID, with no anticollision before it
+static bool scout_rules_il_blind_select(const ScoutFrame* frame) {
+    return frame->len >= 2U && frame->data[0] == SCOUT_CMD_SEL_CL1 &&
+           frame->data[1] == SCOUT_NVB_SELECT;
+}
 
-    uint32_t found = 0;
-    switch(frame->type) {
-    case ScoutFrameTypeRx:
-        found = scout_rules_rx(rules, frame, false);
+// A REQA to the selected card is settled by the next reader frame, NULL for a new poll: a SELECT
+// right after its ATQA. The pause never reaches the emulation, it only makes the SELECT late
+// (OTP1); on time, it is the reader's OTP2 mode. Anything else leaves OTP1 unknown, not "no"
+static uint32_t scout_rules_il_settle(ScoutRules* rules, const ScoutFrame* frame) {
+    if(rules->otp == ScoutOtpIdle) return 0;
+    const bool timed = rules->otp == ScoutOtpAtqa;
+    rules->otp = ScoutOtpIdle;
+    if(!timed || !frame || !scout_rules_il_blind_select(frame)) {
+        rules->unresolved |= SCOUT_FILTER_BIT(ScoutFilterIlOtp1);
+    } else if(frame->end - rules->otp_atqa_end >= SCOUT_IL_OTP1_MIN_CYCLES) {
+        return scout_rules_hit(rules, ScoutFilterIlOtp1);
+    } else {
+        scout_other_add(rules, SCOUT_CMD_REQA, true);
+    }
+    return 0;
+}
+
+// MIFARE Classic: every Iron Logic filter comes before the first AUTH, ciphertext after it
+static uint32_t scout_rules_il_rx(ScoutRules* rules, const ScoutFrame* frame, bool unanswered) {
+    const uint32_t otp1 = scout_rules_il_settle(rules, frame);
+    if(otp1) return otp1;
+
+    if(scout_is_short(frame, unanswered)) {
+        // Never ciphertext: the reader is polling again
+        rules->encrypted = false;
+        return frame->len ? scout_rules_il_short(rules, frame->data[0], unanswered) : 0;
+    }
+    if(rules->encrypted) return 0;
+
+    // Anticollision has no CRC. Unanswered, it is polling or Iron Logic's blind SELECT
+    const uint8_t cmd = frame->data[0];
+    if(cmd == SCOUT_CMD_SEL_CL1 || cmd == SCOUT_CMD_SEL_CL2 || cmd == SCOUT_CMD_SEL_CL3) return 0;
+
+    if(!scout_rules_payload(rules, frame)) return 0;
+
+    switch(cmd) {
+    case SCOUT_CMD_AUTH_A:
+    case SCOUT_CMD_AUTH_B:
+        // Unanswered, the card had left: no nonce, so the reader starts over
+        if(!unanswered) {
+            scout_inc16(&rules->checks);
+            rules->poll_authed = true;
+            rules->encrypted = true;
+        }
         break;
-    case ScoutFrameTypeRxUnanswered:
-        found = scout_rules_rx(rules, frame, true);
-        break;
-    case ScoutFrameTypeTx:
-        scout_rules_tx(rules, frame);
-        break;
-    case ScoutFrameTypeActivated:
-        scout_inc16(&rules->polls);
-        rules->last_cmd = 0;
-        rules->poll_authed = false;
+    case SCOUT_CMD_HALT:
         break;
     default:
+        scout_other_add(rules, cmd, false);
         break;
     }
-    return found;
+    return 0;
 }
 
-uint32_t scout_rules_found(const ScoutRules* rules) {
-    uint32_t found = 0;
-    for(size_t i = 0; i < ScoutFilterCount; i++) {
-        if(rules->hits[i]) found |= SCOUT_FILTER_BIT(i);
+// The emulation's ATQA to a REQA on the selected card: the SELECT is timed from it
+static void scout_rules_il_tx(ScoutRules* rules, const ScoutFrame* frame) {
+    if(rules->otp == ScoutOtpIdle) return;
+    rules->otp = ScoutOtpAtqa;
+    rules->otp_atqa_end = frame->end;
+}
+
+// Plaintext again, and a REQA still pending had no SELECT after it: every time on firmware
+// without unanswered frames
+static void scout_rules_il_poll(ScoutRules* rules) {
+    rules->encrypted = false;
+    scout_rules_il_settle(rules, NULL);
+}
+
+static const char* scout_rules_mfc_command_name(uint8_t cmd) {
+    switch(cmd) {
+    case 0x30:
+        return "READ";
+    case 0x64:
+    case 0x65:
+        return "BACKDOOR_AUTH";
+    case 0xA0:
+        return "WRITE";
+    case 0xB0:
+        return "TRANSFER";
+    case 0xC0:
+        return "DECREMENT";
+    case 0xC1:
+        return "INCREMENT";
+    case 0xC2:
+        return "RESTORE";
+    case 0xE0:
+        return "RATS";
+    default:
+        return NULL;
     }
-    return found;
 }
 
-uint32_t scout_rules_watched(const ScoutRules* rules) {
-    // Gen1's probe comes after a HALT: without unanswered frames it shows only if sent to an
-    // active tag, so not seeing it proves nothing
-    if(rules->sees_unanswered) return SCOUT_FILTERS_ALL;
-    return SCOUT_FILTERS_ALL & ~SCOUT_FILTER_BIT(ScoutFilterGen1);
-}
-
-uint32_t scout_rules_others(const ScoutRules* rules) {
-    return (uint32_t)rules->other_count + rules->other_dropped;
-}
-
-ScoutVerdict scout_rules_verdict(const ScoutRules* rules) {
-    if(!rules->polls) return ScoutVerdictNoReader;
-    if(rules->auth_failed && !rules->auth_ok) return ScoutVerdictAuthFailed;
-    // The reader stops at a failed check, so the filters after it were never run
-    if(rules->hits[ScoutFilterVersion] && !rules->version_ok) return ScoutVerdictDumpFailsVersion;
-    // A tag taken away mid-poll leaves later filters unseen, which must not read as "none"
-    if(!rules->checks) return ScoutVerdictIncomplete;
-    // A lost frame may have been the probe of a filter not seen
-    if(rules->dropped && (scout_rules_watched(rules) & ~scout_rules_found(rules))) {
-        return ScoutVerdictMissedFrames;
-    }
-    return ScoutVerdictOk;
-}
-
-const char* scout_rules_command_name(uint8_t cmd) {
+static const char* scout_rules_ul_command_name(uint8_t cmd) {
     switch(cmd) {
     case 0x1A:
         return "AUTH";
@@ -259,4 +363,151 @@ const char* scout_rules_command_name(uint8_t cmd) {
     default:
         return NULL;
     }
+}
+
+typedef struct {
+    uint32_t filters;
+    uint32_t (*rx)(ScoutRules* rules, const ScoutFrame* frame, bool unanswered);
+    void (*tx)(ScoutRules* rules, const ScoutFrame* frame); // NULL: the replies tell nothing
+    void (*poll)(ScoutRules* rules); // A new poll; NULL: nothing carries over
+    const char* (*command_name)(uint8_t cmd);
+} ScoutReaderRules;
+
+static const ScoutReaderRules scout_reader_rules[ScoutReaderCount] = {
+    [ScoutReaderVizit] =
+        {
+            .filters = SCOUT_FILTERS_VIZIT,
+            .rx = scout_rules_rx,
+            .tx = scout_rules_tx,
+            .command_name = scout_rules_ul_command_name,
+        },
+    // A card reply only times the OTP1 SELECT
+    [ScoutReaderIronLogic] =
+        {
+            .filters = SCOUT_FILTERS_IRONLOGIC,
+            .rx = scout_rules_il_rx,
+            .tx = scout_rules_il_tx,
+            .poll = scout_rules_il_poll,
+            .command_name = scout_rules_mfc_command_name,
+        },
+};
+
+void scout_rules_reset(
+    ScoutRules* rules,
+    ScoutReader reader,
+    bool version_ok,
+    bool sees_unanswered) {
+    memset(rules, 0, sizeof(*rules));
+    rules->reader = (uint8_t)reader;
+    rules->version_ok = version_ok;
+    rules->sees_unanswered = sees_unanswered;
+}
+
+uint32_t scout_rules_reader_filters(ScoutReader reader) {
+    return scout_reader_rules[reader].filters;
+}
+
+ScoutFilter scout_rules_nth_filter(uint32_t filters, size_t n) {
+    for(size_t i = 0; i < ScoutFilterCount; i++) {
+        if(!(filters & SCOUT_FILTER_BIT(i))) continue;
+        if(n-- == 0) return (ScoutFilter)i;
+    }
+    return ScoutFilterCount;
+}
+
+// The reader polling a sleeping tag, which it does for as long as the tag lies there
+static bool scout_is_polling(const ScoutFrame* frame) {
+    return frame->type == ScoutFrameTypeRxUnanswered && scout_is_short(frame, true) &&
+           frame->len && scout_is_poll_cmd(frame->data[0]);
+}
+
+uint32_t scout_rules_feed(ScoutRules* rules, const ScoutFrame* frame) {
+    if(rules->frames < UINT32_MAX) rules->frames++;
+    if(frame->type != ScoutFrameTypeTx && !scout_is_polling(frame) &&
+       rules->commands < UINT32_MAX) {
+        rules->commands++;
+    }
+
+    const ScoutReaderRules* reader = &scout_reader_rules[rules->reader];
+    uint32_t found = 0;
+    switch(frame->type) {
+    case ScoutFrameTypeRx:
+    case ScoutFrameTypeRxUnanswered:
+        found = reader->rx(rules, frame, frame->type == ScoutFrameTypeRxUnanswered);
+        break;
+    case ScoutFrameTypeTx:
+        if(reader->tx) reader->tx(rules, frame);
+        break;
+    case ScoutFrameTypeActivated:
+        scout_inc16(&rules->polls);
+        rules->last_cmd = 0;
+        rules->poll_authed = false;
+        if(reader->poll) reader->poll(rules);
+        break;
+    default:
+        break;
+    }
+    return found;
+}
+
+uint32_t scout_rules_found(const ScoutRules* rules) {
+    uint32_t found = 0;
+    for(size_t i = 0; i < ScoutFilterCount; i++) {
+        if(rules->hits[i]) found |= SCOUT_FILTER_BIT(i);
+    }
+    return found;
+}
+
+uint32_t scout_rules_unseeable(const ScoutRules* rules) {
+    if(rules->sees_unanswered) return 0;
+    return scout_rules_reader_filters(rules->reader) & SCOUT_FILTERS_UNANSWERED;
+}
+
+uint32_t scout_rules_watched(const ScoutRules* rules) {
+    // One seen settles a filter left unresolved
+    const uint32_t unknown = scout_rules_unseeable(rules) |
+                             (rules->unresolved & ~scout_rules_found(rules));
+    return scout_rules_reader_filters(rules->reader) & ~unknown;
+}
+
+uint32_t scout_rules_may_check(const ScoutRules* rules) {
+    return scout_rules_found(rules) |
+           (scout_rules_reader_filters(rules->reader) & ~scout_rules_watched(rules));
+}
+
+uint32_t scout_rules_others(const ScoutRules* rules) {
+    return (uint32_t)rules->other_count + rules->other_dropped;
+}
+
+ScoutVerdict scout_rules_verdict(const ScoutRules* rules) {
+    if(!rules->polls) return ScoutVerdictNoReader;
+    if(rules->auth_failed && !rules->auth_ok) return ScoutVerdictAuthFailed;
+    // The reader stops at a failed check, so the filters after it were never run
+    if(rules->hits[ScoutFilterVersion] && !rules->version_ok) return ScoutVerdictDumpFailsVersion;
+    // A tag taken away mid-poll leaves later filters unseen, which must not read as "none"
+    if(!rules->checks) return ScoutVerdictIncomplete;
+    // A lost frame may have been the probe of a filter not seen
+    if(rules->dropped && (scout_rules_watched(rules) & ~scout_rules_found(rules))) {
+        return ScoutVerdictMissedFrames;
+    }
+    return ScoutVerdictOk;
+}
+
+bool scout_rules_done(const ScoutRules* rules, bool quiet) {
+    // A second time means the reader went round again, so whatever follows the first one came too
+    switch(scout_rules_verdict(rules)) {
+    case ScoutVerdictOk:
+        return quiet || rules->checks >= 2U;
+    case ScoutVerdictAuthFailed:
+        return quiet || rules->auth_failed >= 2U;
+    case ScoutVerdictDumpFailsVersion:
+        return quiet || rules->hits[ScoutFilterVersion] >= 2U;
+    default:
+        // No reader yet, a poll cut short or frames lost: the next polls may still settle it
+        return false;
+    }
+}
+
+const char* scout_rules_command_name(ScoutReader reader, uint8_t cmd) {
+    return scout_reader_rules[reader].command_name(cmd);
 }

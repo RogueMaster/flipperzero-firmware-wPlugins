@@ -21,8 +21,10 @@ extern "C" {
 
 typedef struct ScoutMenu ScoutMenu;
 
-// OK sends the row index; Right sends SCOUT_MENU_EVENT_TAB when the header has a tab
-#define SCOUT_MENU_EVENT_TAB (0x100U)
+// OK sends the row index; Right sends SCOUT_MENU_EVENT_TAB when the header has a tab, Left
+// SCOUT_MENU_EVENT_LEFT_TAB when it has a left one
+#define SCOUT_MENU_EVENT_TAB      (0x100U)
+#define SCOUT_MENU_EVENT_LEFT_TAB (0x101U)
 
 typedef void (*ScoutMenuCallback)(void* context, uint32_t event);
 
@@ -32,8 +34,13 @@ View* scout_menu_get_view(ScoutMenu* menu);
 
 void scout_menu_set_callback(ScoutMenu* menu, ScoutMenuCallback callback, void* context);
 
-/** Clear rows, footer and empty text, select the first row. tab may be NULL. */
-void scout_menu_reset(ScoutMenu* menu, const char* title, const char* tab);
+/** Clear rows, footer and empty text, select the first row. Header tabs, NULL for none: Left
+ *  fires left_tab, Right right_tab. */
+void scout_menu_reset(
+    ScoutMenu* menu,
+    const char* title,
+    const char* left_tab,
+    const char* right_tab);
 
 /** Rows past SCOUT_MENU_ROWS_MAX are ignored. */
 void scout_menu_add(ScoutMenu* menu, ScoutGlyph glyph, const char* label, const char* value);

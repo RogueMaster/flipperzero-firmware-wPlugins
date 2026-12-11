@@ -13,8 +13,9 @@ extern "C" {
 
 typedef enum {
     ScoutScanStateWaiting, /**< No reader yet. */
-    ScoutScanStateTalking, /**< Frames in the last second. */
-    ScoutScanStateQuiet, /**< A reader was here, silent now. */
+    ScoutScanStateTalking, /**< A reader command in the last second. */
+    ScoutScanStateQuiet, /**< No command for a second, nothing settled: polling, or cut short. */
+    ScoutScanStateDone, /**< The reader is done and emulation stopped: OK for the results. */
 } ScoutScanState;
 
 typedef struct {
@@ -29,7 +30,9 @@ typedef struct {
 typedef struct ScoutScan ScoutScan;
 
 /** Sent on OK. */
-#define SCOUT_SCAN_EVENT_DONE (0x200U)
+#define SCOUT_SCAN_EVENT_DONE  (0x200U)
+/** Sent on Left: scan again from the start. */
+#define SCOUT_SCAN_EVENT_AGAIN (0x201U)
 
 typedef void (*ScoutScanCallback)(void* context, uint32_t event);
 
@@ -38,7 +41,7 @@ void scout_scan_free(ScoutScan* scan);
 View* scout_scan_get_view(ScoutScan* scan);
 void scout_scan_set_callback(ScoutScan* scan, ScoutScanCallback callback, void* context);
 
-/** The dump being emulated, for the header: set once per scan. */
+/** The dump being emulated, for the header and the reader's chips: set once per scan. */
 void scout_scan_set_dump(ScoutScan* scan, const ScoutDump* dump);
 
 /** Show status; phase is the animation step, one per tick. Redraws only on a visible change. */

@@ -6,29 +6,36 @@
 #define SCOUT_TAB_ARROW (6)
 #define SCOUT_FIT_MAX   (32)
 
-static void scout_draw_arrow_right(Canvas* canvas, int32_t x, int32_t y) {
+void scout_draw_arrow(Canvas* canvas, int32_t x, int32_t y, bool left) {
     for(int32_t i = 0; i < 3; i++) {
-        canvas_draw_line(canvas, x + i, y + i, x + i, y + 6 - i);
+        const int32_t column = left ? x + 2 - i : x + i;
+        canvas_draw_line(canvas, column, y + i, column, y + 6 - i);
     }
 }
 
-void scout_draw_header(Canvas* canvas, const char* title, const char* tab) {
-    canvas_set_color(canvas, ColorBlack);
-    canvas_set_font(canvas, FontPrimary);
-    canvas_draw_str(canvas, 2, 11, title);
-    canvas_draw_line(canvas, 0, SCOUT_HEADER_BOTTOM, 127, SCOUT_HEADER_BOTTOM);
-
-    if(!tab || !tab[0]) return;
+// The tab sits on the rule and runs off the screen edge, so only its inner side is rounded.
+// @return its width
+static int32_t scout_draw_tab(Canvas* canvas, const char* tab, bool left) {
     canvas_set_font(canvas, FontSecondary);
     const int32_t width = canvas_string_width(canvas, tab) + 2 * SCOUT_TAB_PAD + SCOUT_TAB_ARROW;
-    const int32_t x = 128 - width;
-    // Rounded on the left only: the tab sits on the rule and runs off the right edge
+    const int32_t x = left ? 0 : 128 - width;
     canvas_draw_rbox(canvas, x, 0, width, SCOUT_HEADER_BOTTOM + 1, 3);
-    canvas_draw_box(canvas, x + 3, 0, width - 3, SCOUT_HEADER_BOTTOM + 1);
+    canvas_draw_box(canvas, left ? x : x + 3, 0, width - 3, SCOUT_HEADER_BOTTOM + 1);
     canvas_set_color(canvas, ColorWhite);
-    canvas_draw_str(canvas, x + SCOUT_TAB_PAD, 10, tab);
-    scout_draw_arrow_right(canvas, 128 - SCOUT_TAB_PAD - 3, 3);
+    canvas_draw_str(canvas, x + SCOUT_TAB_PAD + (left ? SCOUT_TAB_ARROW : 0), 10, tab);
+    scout_draw_arrow(canvas, left ? x + SCOUT_TAB_PAD : x + width - SCOUT_TAB_PAD - 3, 3, left);
     canvas_set_color(canvas, ColorBlack);
+    return width;
+}
+
+void scout_draw_header(Canvas* canvas, const char* title, const char* left, const char* right) {
+    canvas_set_color(canvas, ColorBlack);
+    canvas_draw_line(canvas, 0, SCOUT_HEADER_BOTTOM, 127, SCOUT_HEADER_BOTTOM);
+    int32_t title_x = 2;
+    if(left && left[0]) title_x += scout_draw_tab(canvas, left, true) + 1;
+    if(right && right[0]) scout_draw_tab(canvas, right, false);
+    canvas_set_font(canvas, FontPrimary);
+    canvas_draw_str(canvas, title_x, 11, title);
 }
 
 // Draw str in the current font, cut and ended with ".." when wider than width. One pass over

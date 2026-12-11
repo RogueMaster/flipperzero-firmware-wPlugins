@@ -56,7 +56,7 @@ static size_t scout_text_wrap(Canvas* canvas, const char* text, const char** nex
 static void scout_text_draw(Canvas* canvas, void* data) {
     ScoutTextModel* model = data;
     canvas_clear(canvas);
-    scout_draw_header(canvas, model->title, NULL);
+    scout_draw_header(canvas, model->title, NULL, NULL);
     canvas_set_font(canvas, FontSecondary);
 
     char line[SCOUT_TEXT_LINE_MAX + 1];

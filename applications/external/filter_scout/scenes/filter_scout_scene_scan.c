@@ -1,11 +1,15 @@
 #include "../filter_scout_i.h"
 
-// A reader silent this long is shown as QUIET
+// A reader that sent no command this long is QUIET. Polling a sleeping tag doesn't count: a
+// reader does it for as long as the tag lies there
 #define FILTER_SCOUT_TALKING_MS (1000U)
+
+static bool filter_scout_scene_scan_quiet(const FilterScoutApp* app) {
+    return furi_get_tick() - app->last_command_tick >= furi_ms_to_ticks(FILTER_SCOUT_TALKING_MS);
+}
 
 static void filter_scout_scene_scan_refresh(FilterScoutApp* app) {
     const ScoutRules* rules = &app->rules;
-    const uint32_t now = furi_get_tick();
 
     ScoutScanStatus status = {
         .state = ScoutScanStateQuiet,
@@ -14,44 +18,85 @@ static void filter_scout_scene_scan_refresh(FilterScoutApp* app) {
         .dropped = rules->dropped,
         .watched = scout_rules_watched(rules),
     };
-    if(!rules->frames) {
+    if(app->scan_done) {
+        status.state = ScoutScanStateDone;
+    } else if(!rules->commands) {
         status.state = ScoutScanStateWaiting;
-    } else if(now - app->last_frame_tick < furi_ms_to_ticks(FILTER_SCOUT_TALKING_MS)) {
+    } else if(!filter_scout_scene_scan_quiet(app)) {
         status.state = ScoutScanStateTalking;
     }
     memcpy(status.hits, rules->hits, sizeof(status.hits));
     scout_scan_update(app->scan, &status, app->phase);
 }
 
-static void filter_scout_scene_scan_tick(FilterScoutApp* app) {
+// Frames queued before the stop still count
+static void filter_scout_scene_scan_stop(FilterScoutApp* app) {
+    scout_engine_stop(app->engine);
     uint32_t new_hits = 0;
-    if(scout_engine_drain(app->engine, &app->rules, &new_hits)) {
-        app->last_frame_tick = furi_get_tick();
-    }
+    scout_engine_drain(app->engine, &app->rules, &new_hits);
+}
+
+// Stop emulating but stay here: the final chips wait for OK
+static void filter_scout_scene_scan_done(FilterScoutApp* app) {
+    filter_scout_scene_scan_stop(app);
+    app->scan_done = true;
+    notification_message(app->notifications, &sequence_blink_stop);
+    notification_message(app->notifications, &sequence_double_vibro);
+}
+
+static void filter_scout_scene_scan_tick(FilterScoutApp* app) {
+    // Nothing changes once emulation stopped
+    if(app->scan_done) return;
+
+    const uint32_t commands = app->rules.commands;
+    uint32_t new_hits = 0;
+    scout_engine_drain(app->engine, &app->rules, &new_hits);
+    if(app->rules.commands != commands) app->last_command_tick = furi_get_tick();
     if(new_hits) notification_message(app->notifications, &sequence_single_vibro);
+
+    if(scout_rules_done(&app->rules, filter_scout_scene_scan_quiet(app))) {
+        filter_scout_scene_scan_done(app);
+    }
     app->phase++;
     filter_scout_scene_scan_refresh(app);
 }
 
-static void filter_scout_scene_scan_finish(FilterScoutApp* app) {
-    scout_engine_stop(app->engine);
-    // Frames queued before the stop still count
-    uint32_t new_hits = 0;
-    scout_engine_drain(app->engine, &app->rules, &new_hits);
+// OK always opens the results, so a scan nothing polled says "No reader seen". Back does too
+// once a frame came in; before that it leaves, as from a scan started by mistake
+static bool filter_scout_scene_scan_finish(FilterScoutApp* app, bool back) {
+    filter_scout_scene_scan_stop(app);
+    if(back && !app->rules.frames) return false;
 
-    // Always the results, so a scan nothing polled says "No reader seen" instead of vanishing.
     // Back from them goes home, not to the stopped scan
     scene_manager_set_scene_state(app->scene_manager, FilterScoutSceneResults, 0);
     scene_manager_search_and_switch_to_another_scene(app->scene_manager, FilterScoutSceneResults);
+    return true;
+}
+
+// The engine just started
+static void filter_scout_scene_scan_begin(FilterScoutApp* app) {
+    scout_scan_set_dump(app->scan, scout_engine_get_dump(app->engine));
+    app->last_command_tick = 0;
+    app->scan_done = false;
+    app->phase = 0;
+    filter_scout_scene_scan_refresh(app);
+    notification_message(app->notifications, &sequence_blink_start_cyan);
+}
+
+// Left: the same dump from the start. A start that fails says why, then the last scan's results
+static void filter_scout_scene_scan_again(FilterScoutApp* app) {
+    // No drain: a start resets the rules, and a failed one leaves the frames for the results
+    scout_engine_stop(app->engine);
+    if(filter_scout_scan_start(app, NULL)) {
+        filter_scout_scene_scan_begin(app);
+    } else {
+        filter_scout_scene_scan_finish(app, false);
+    }
 }
 
 void filter_scout_scene_scan_on_enter(void* context) {
     FilterScoutApp* app = context;
-    scout_scan_set_dump(app->scan, scout_engine_get_dump(app->engine));
-    app->last_frame_tick = 0;
-    app->phase = 0;
-    filter_scout_scene_scan_refresh(app);
-    notification_message(app->notifications, &sequence_blink_start_cyan);
+    filter_scout_scene_scan_begin(app);
     view_dispatcher_switch_to_view(app->view_dispatcher, FilterScoutViewScan);
 }
 
@@ -61,9 +106,11 @@ bool filter_scout_scene_scan_on_event(void* context, SceneManagerEvent event) {
         filter_scout_scene_scan_tick(app);
         return true;
     }
-    if(event.type == SceneManagerEventTypeBack ||
-       (event.type == SceneManagerEventTypeCustom && event.event == SCOUT_SCAN_EVENT_DONE)) {
-        filter_scout_scene_scan_finish(app);
+    if(event.type == SceneManagerEventTypeBack) return filter_scout_scene_scan_finish(app, true);
+    if(event.type != SceneManagerEventTypeCustom) return false;
+    if(event.event == SCOUT_SCAN_EVENT_DONE) return filter_scout_scene_scan_finish(app, false);
+    if(event.event == SCOUT_SCAN_EVENT_AGAIN) {
+        filter_scout_scene_scan_again(app);
         return true;
     }
     return false;

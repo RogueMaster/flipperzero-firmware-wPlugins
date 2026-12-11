@@ -23,8 +23,12 @@ typedef enum {
     ScoutGlyphFolder,
 } ScoutGlyph;
 
-/** Bold title over a rule; with a tab, an inverted "<tab> >" at the right says Right opens it. */
-void scout_draw_header(Canvas* canvas, const char* title, const char* tab);
+/** Bold title over a rule. Tabs are inverted: "< left" at the left says Left fires it, "right >"
+ *  at the right that Right opens it. Either may be NULL. */
+void scout_draw_header(Canvas* canvas, const char* title, const char* left, const char* right);
+
+/** A 3x7 arrow with its top left at x, y, in the current color. */
+void scout_draw_arrow(Canvas* canvas, int32_t x, int32_t y, bool left);
 
 /** Bold title over a rule, with plain info text at the right; the title is cut to fit. */
 void scout_draw_header_info(Canvas* canvas, const char* title, const char* info);

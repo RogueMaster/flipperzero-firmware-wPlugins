@@ -1,10 +1,7 @@
 #include "../filter_scout_i.h"
 
-// The filter rows, then Other: OK on a row sends its index, which is also its Detail page
+// The reader's filter rows, then Other: OK on a row sends its index
 _Static_assert(ScoutFilterCount + 1 <= SCOUT_MENU_ROWS_MAX, "every result row fits the menu");
-_Static_assert(
-    (int)FilterScoutPageOther == (int)ScoutFilterCount,
-    "the Other row opens the Other page");
 
 static void filter_scout_scene_results_footer(
     const ScoutRules* rules,
@@ -44,10 +41,12 @@ void filter_scout_scene_results_on_enter(void* context) {
     // Only a conclusive scan says "no"; otherwise a command not seen may just not have come yet
     const bool conclusive = verdict == ScoutVerdictOk;
     const uint32_t watched = scout_rules_watched(rules);
+    const uint32_t filters = scout_rules_reader_filters(rules->reader);
 
-    scout_menu_reset(app->menu, "Reader filters", "Tags");
+    scout_menu_reset(app->menu, "Results", "Again", "Tags");
     char value[SCOUT_MENU_VALUE_MAX];
     for(size_t i = 0; i < ScoutFilterCount; i++) {
+        if(!(filters & SCOUT_FILTER_BIT(i))) continue;
         if(rules->hits[i]) {
             snprintf(value, sizeof(value), "x%u", rules->hits[i]);
         } else {
@@ -86,13 +85,25 @@ bool filter_scout_scene_results_on_event(void* context, SceneManagerEvent event)
         app->scene_manager, FilterScoutSceneResults, scout_menu_get_selected(app->menu));
 
     if(event.event == SCOUT_MENU_EVENT_TAB) {
+        scene_manager_set_scene_state(app->scene_manager, FilterScoutSceneTags, 0);
         scene_manager_next_scene(app->scene_manager, FilterScoutSceneTags);
         return true;
     }
+    if(event.event == SCOUT_MENU_EVENT_LEFT_TAB) {
+        // Scan takes Results' place on the stack, as before: Back still leads home
+        if(filter_scout_scan_start(app, NULL)) {
+            scene_manager_search_and_switch_to_another_scene(
+                app->scene_manager, FilterScoutSceneScan);
+        }
+        return true;
+    }
 
-    if(event.event > FilterScoutPageOther) return false;
+    uint32_t page;
+    if(!filter_scout_row_page(app->rules.reader, event.event, FilterScoutPageOther, &page)) {
+        return false;
+    }
     scene_manager_set_scene_state(
-        app->scene_manager, FilterScoutSceneDetail, event.event | FILTER_SCOUT_PAGE_WITH_SCAN);
+        app->scene_manager, FilterScoutSceneDetail, page | FILTER_SCOUT_PAGE_WITH_SCAN);
     scene_manager_next_scene(app->scene_manager, FilterScoutSceneDetail);
     return true;
 }

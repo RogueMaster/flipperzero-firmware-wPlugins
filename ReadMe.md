@@ -121,6 +121,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - UL: Sub-GHz: [Keep temporary transmitters local to Add Manually key generators](https://github.com/DarkFlippers/unleashed-firmware/pull/1251)
 - OFW: CLI: [Reset the cursor after a whitespace-only command](https://github.com/flipperdevices/flipperzero-firmware/pull/4550)
 - Updated: [GTA VI Companion v2.7 (By RogueMaster)](https://github.com/RogueMaster/GTA_VI_Companion)
+- Updated: [Filter Scout v1.2 (By mishamyte)](https://github.com/DarkFlippers/filter-scout)
 
 <a name="release"></a>
 
@@ -649,7 +650,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [FCC ID Lookup v0.1 (By lrehmann)](https://github.com/lrehmann/fcc-id-lookup-flipper) | `Tools` |
 | [FDX-B Maker v1.0 (By snowsign)](https://github.com/snowsign/fdxb-maker) | `RFID` |
 | [Fencing Test Box v0.1 (By aarjaneiro)](https://www.github.com/aarjaneiro/fencing_testbox) | `GPIO` |
-| [Filter Scout v1.1 (By mishamyte)](https://github.com/DarkFlippers/filter-scout) | `NFC` |
+| [Filter Scout v1.2 (By mishamyte)](https://github.com/DarkFlippers/filter-scout) | `NFC` |
 | [Financial Calculator v1.0 (By schaene)](https://github.com/schaene/Flipper-Financial-Calculator) | `Tools` |
 | [FindMy Flipper v3.5.2 (By MatthewKuKanich)](https://github.com/MatthewKuKanich/FindMyFlipper) | `Bluetooth` |
 | [Finscope v0.1 (By Finscope contributors)](https://github.com/Re11oy/finscope) - USB logic analyzer and oscilloscope | `GPIO` |

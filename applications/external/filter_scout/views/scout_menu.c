@@ -31,7 +31,8 @@ typedef struct {
 
 typedef struct {
     char title[20];
-    char tab[10];
+    char left_tab[10];
+    char right_tab[10];
     char footer[SCOUT_MENU_FOOTER_MAX];
     char empty[SCOUT_MENU_EMPTY_MAX];
     ScoutMenuRow rows[SCOUT_MENU_ROWS_MAX];
@@ -51,7 +52,7 @@ static void scout_menu_scroll_to_selected(ScoutMenuModel* model) {
 static void scout_menu_draw(Canvas* canvas, void* data) {
     ScoutMenuModel* model = data;
     canvas_clear(canvas);
-    scout_draw_header(canvas, model->title, model->tab);
+    scout_draw_header(canvas, model->title, model->left_tab, model->right_tab);
 
     const bool scrollbar = model->count > SCOUT_MENU_ROWS_SHOWN;
     const int32_t row_width = scrollbar ? 123 : 128;
@@ -126,8 +127,10 @@ static bool scout_menu_input(InputEvent* event, void* context) {
             } else if(event->type == InputTypeShort) {
                 if(event->key == InputKeyOk && model->count) {
                     fire = model->selected;
-                } else if(event->key == InputKeyRight && model->tab[0]) {
+                } else if(event->key == InputKeyRight && model->right_tab[0]) {
                     fire = SCOUT_MENU_EVENT_TAB;
+                } else if(event->key == InputKeyLeft && model->left_tab[0]) {
+                    fire = SCOUT_MENU_EVENT_LEFT_TAB;
                 }
             }
         },
@@ -150,7 +153,7 @@ ScoutMenu* scout_menu_alloc(void) {
     view_set_context(menu->view, menu);
     view_set_draw_callback(menu->view, scout_menu_draw);
     view_set_input_callback(menu->view, scout_menu_input);
-    scout_menu_reset(menu, "", "");
+    scout_menu_reset(menu, "", NULL, NULL);
     return menu;
 }
 
@@ -171,7 +174,11 @@ void scout_menu_set_callback(ScoutMenu* menu, ScoutMenuCallback callback, void* 
     menu->context = context;
 }
 
-void scout_menu_reset(ScoutMenu* menu, const char* title, const char* tab) {
+void scout_menu_reset(
+    ScoutMenu* menu,
+    const char* title,
+    const char* left_tab,
+    const char* right_tab) {
     furi_check(menu);
     with_view_model(
         menu->view,
@@ -179,7 +186,8 @@ void scout_menu_reset(ScoutMenu* menu, const char* title, const char* tab) {
         {
             memset(model, 0, sizeof(ScoutMenuModel));
             strlcpy(model->title, title, sizeof(model->title));
-            if(tab) strlcpy(model->tab, tab, sizeof(model->tab));
+            if(left_tab) strlcpy(model->left_tab, left_tab, sizeof(model->left_tab));
+            if(right_tab) strlcpy(model->right_tab, right_tab, sizeof(model->right_tab));
         },
         true);
 }

@@ -24,13 +24,14 @@ typedef enum {
     ScoutStartOk,
     ScoutStartNoMemory, /**< Refused before allocating: the heap could not hold emulation. */
     ScoutStartFileError,
-    ScoutStartUnsupported, /**< Not an Ultralight dump. */
+    ScoutStartUnsupported, /**< Neither an Ultralight nor a MIFARE Classic dump. */
     ScoutStartBusy, /**< Something else holds the NFC chip. */
 } ScoutStartResult;
 
 typedef struct {
     char file[SCOUT_DUMP_FILE_MAX]; /**< File name, without folder or extension. */
     char name[SCOUT_DUMP_NAME_MAX]; /**< Tag type, e.g. "Ultralight 21". */
+    ScoutReader reader; /**< Whose filters to look for, from the tag type. */
     uint8_t uid0;
     bool has_version; /**< The tag type answers GET_VERSION and the dump holds one. */
     uint8_t version_vendor; /**< Valid only when has_version. */
@@ -48,9 +49,8 @@ ScoutStartResult scout_engine_start(ScoutEngine* engine, const char* path);
 void scout_engine_stop(ScoutEngine* engine);
 
 /** App thread: feed the queued frames to the rules, OR-ing first-seen filters into new_hits, and
- *  set rules->dropped to the frames lost to a full queue since the start.
- *  @return frames fed. */
-size_t scout_engine_drain(ScoutEngine* engine, ScoutRules* rules, uint32_t* new_hits);
+ *  set rules->dropped to the frames lost to a full queue since the start. */
+void scout_engine_drain(ScoutEngine* engine, ScoutRules* rules, uint32_t* new_hits);
 
 /** The dump of the last successful start. */
 const ScoutDump* scout_engine_get_dump(const ScoutEngine* engine);
