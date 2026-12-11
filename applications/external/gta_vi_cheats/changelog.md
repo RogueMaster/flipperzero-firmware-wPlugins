@@ -1,5 +1,11 @@
 # GTA VI Companion changelog
 
+## v2.7 — Duplication & Exploit Compatibility
+- Expanded loot-specific handoff value guidance, Yasmani sale checks, Scooter Bros version checks, Euroform recovery and garage camera compatibility. Added named weapon and watch map references, the Pacific Manchez pin and wildlife encounter directions; clarified standard pickups and shared weapon locations.
+- Restored Yasmani Ghost Bag Sell to Glitches with player-tested drop/walk/drop and pickup/drop variations, payment checks and recovery guidance.
+- Separated Partner Cover Bag Duplication from the partner crouch handoff variation. Retained the ground Duck/Drop guide as Unconfirmed and the original stationary value loop in Patched Exploits with its historical instructions. Expanded Scooter Bros copy sales; clarified conflicting trunk duplication status and current-build compatibility.
+- Added Yasmani ghost-bag resale and Euroform semi-God-Mode instructions; clarified the removed duck/drop method, partner handoff timing, Scooter Bros copy sales and drone-trial recovery. Expanded luxury watch encounters, style rewards and Tyrone’s W-10 acquisition.
+
 ## v2.6 — Patched Exploits
 - Added partner stash bag handoff, drone trial and Quick Buck relationship methods with game-build compatibility and recovery guidance. Moved Nude Bottoms to Patched Exploits. Expanded Old Goliath, Four Horsemen clue order, Tallaloko Knife and DriveShaft Devanity instructions; clarified ground-drop duplication and mission fixes.
 - Added the Key Cloner bypass and expanded Scooter Bros duplication instructions with current-build warnings; moved the early Thrax phone clip into the removed exploits list. Clarified Hamlet reset methods, current mission fixes, save recovery and stunt reward unlocks. Updated gameplay wording and compatibility labels.

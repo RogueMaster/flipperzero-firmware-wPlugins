@@ -108,7 +108,6 @@ This software is for experimental purposes only and is not meant for any illegal
 - Added: [Rock Paper Psychic v1.4 (By Dofeyna)](https://github.com/Dofeyna/rock-paper-psychic)
 - Added: [Deal With It v1.0.0 (By Endika)](https://github.com/Endika/flipper-deal-with-it)
 - Added: [WiiM Remote v0.1 (By zuyan9)](https://github.com/zuyan9/Flipper-Zero-WiiM-Remote)
-- Updated: [GTA VI Companion v2.6 (By RogueMaster)](https://github.com/RogueMaster/GTA_VI_Companion)
 - Updated: [TPMS Editor v4.5.5 (By teiksef)](https://github.com/teiksef/TPMS-Editor-TxF)
 - NFC: [Save emulation sessions as Proxmark3 `.trace` files, including the reader frames the card leaves unanswered (HALT or REQA to a halted card, 40(7) probes) (NFC > Debug > Emu Trace, while Debug is on) (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1277)
 - Added: [Filter Scout v1.1 (By mishamyte)](https://github.com/DarkFlippers/filter-scout)
@@ -121,6 +120,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [Eki Log v0.7 (By xBuneZ)](https://github.com/xBuneZ/eki-log)
 - UL: Sub-GHz: [Keep temporary transmitters local to Add Manually key generators](https://github.com/DarkFlippers/unleashed-firmware/pull/1251)
 - OFW: CLI: [Reset the cursor after a whitespace-only command](https://github.com/flipperdevices/flipperzero-firmware/pull/4550)
+- Updated: [GTA VI Companion v2.7 (By RogueMaster)](https://github.com/RogueMaster/GTA_VI_Companion)
 
 <a name="release"></a>
 
@@ -325,7 +325,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Ghouls v0.6 (By jblanked)](https://github.com/jblanked/Ghouls-Flipper) `Req: ESP32` with [FliperHTTP Firmware](https://github.com/jblanked/FlipperHTTP) | `GPIO/ESP32` |
 | [Grimoire v0.1 (By rseufert)](https://github.com/rseufert/grimoire) | `Games` |
 | [Groks Adventure v0.15 (By DigiMancer3D)](https://github.com/DigiMancer3D/Groks_Adventure) | `Games` |
-| [GTA VI Companion v2.6 (By RogueMaster)](https://github.com/RogueMaster/GTA_VI_Companion) - Guide / Provides weblinks via NFC | `Games` |
+| [GTA VI Companion v2.7 (By RogueMaster)](https://github.com/RogueMaster/GTA_VI_Companion) - Guide / Provides weblinks via NFC | `Games` |
 | [Guess The Number v1.3 (By kWAYTV)](https://github.com/kWAYTV/guess-the-number-fz) | `Games` |
 | [Guess The Number v1.2 (By Prevo128)](https://github.com/xMasterX/all-the-plugins/tree/dev/non_catalog_apps/guess_the_number) - Player and computer guessing modes | `Games` |
 | [Gurpil v0.1.11 (By Endika)](https://github.com/Endika/flipper-gurpil) | `Games` |

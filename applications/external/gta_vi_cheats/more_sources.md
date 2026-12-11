@@ -2,7 +2,40 @@
 
 Additional maps, guides and walkthroughs for the app’s gameplay references. Main instructions are in [README.md](README.md). Catalog comparisons and unresolved locations are in [extra.md](extra.md).
 
-## Current patch compatibility (November 30, 2026)
+## December 8–11, 2026 exploit compatibility
+
+- [Xbox Series S handoff loot observations and timing](https://www.reddit.com/r/gtaglitches/comments/1ygx9yy/new_gta_6_stash_bag_money_glitch_gta_6_works/)
+- [December 10 bag value and fence payout test](https://damnmodz.com/wiki/gta-6/guides/money-glitch/)
+- [December 8 shadow bag negative test](https://www.youtube.com/watch?v=Z3V9zlEZLqQ)
+- [Yasmani historical ghost bag resale](https://www.vicehunters.com/find/invisible-bag-resell)
+- [Scooter Bros December 8 footage](https://www.youtube.com/watch?v=zr47wwOGo6I)
+- [Scooter Bros version evidence](https://vicecity.fyi/gta-6-money-guide)
+- [Euroform December 11 demonstration](https://www.reddit.com/r/gtaglitches/comments/1yhy1mj/gta_6_new_invisibilitysemi_godmode_glitch_that/)
+- [Garage first-person compatibility](https://rockstarreport.com/features/gta-6-first-person-glitch-ps5-xbox-guide)
+
+## Weapon, watch, vehicle and wildlife locations
+
+- [Named weapon map and shared pickups](https://gta6gps.com/guides/weapons)
+- [130-variant guide and edition interpretation](https://outputlag.com/guides/gta-6-unique-weapons-locations/)
+- [Style unlock maps](https://gta6gps.com/map/game/style-unlocks)
+- [December map additions](https://gta6gps.com/map/whats-new)
+- [Gertrude doghouse](https://gta6-life.com/en/guides/gta-6-braithwaite-manor-doghouse/)
+- [Power plant wildlife](https://thegameswiki.com/gta6/wiki/th-power-station)
+- [Pet encounter areas](https://gta6guides.cc/guides/gta-6-cats-and-dogs/)
+
+- [December 10–11 partner cover duplication hands-on test](https://www.gamesradar.com/games/grand-theft-auto/gta-6-fans-discover-new-stash-bag-money-glitch-just-2-days-after-rockstar-killed-the-last-one-ive-tried-it-but-its-harder-to-pull-off/)
+- [December 9 partner cover handoff guide](https://www.vice.com/en/article/gta-6-money-glitch-after-patch/)
+- [December 8 PS5 stationary bag loop retest](https://www.gamesradar.com/games/grand-theft-auto/it-took-19-days-but-rockstar-has-finally-killed-gta-6s-stash-bag-money-exploit/)
+- [December 10 animation-timed duplication footage](https://www.youtube.com/watch?v=S6w3besTY3A)
+- [December 10 additional gameplay index](https://vicepulse.org/t/gta6-postpatch-solo-stash-bag-duplication-purebred)
+- [December 9–11 partner cover and crouch timing](https://www.reddit.com/r/gtaglitches/comments/1ygx9yy/new_gta_6_stash_bag_money_glitch_gta_6_works/)
+- [December 10 handoff troubleshooting](https://damnmodz.com/wiki/gta-6/guides/money-glitch/)
+- [December 9 Scooter Bros footage index](https://heistlounge.com/tools/money-methods)
+- [Trunk duplication status claim, December 10](https://askpal.ca/guides/glitches-and-bugs/)
+- [Older invisible bag resale method](https://www.vicehunters.com/find/invisible-bag-resell)
+- [December 10 remote drop-off payment issue](https://gta6bugs.com/bugs/gta-6-yasmanis-drop-off-doesnt-pay-for-the-bags-551)
+
+## November 30, 2026 patch compatibility (historical)
 - [Rockstar title update 930.087.001](https://support.rockstargames.com/articles/2Xfk96a8GyQSMKFrogTzNL/gtavi-title-update-930-087-001-notes-ps5-xbox-series-x-or-s)
 - [Insider Gaming — post-update stash bag test](https://insider-gaming.com/is-gta-6-money-glitch-fixed-gta-update/)
 - [December 1 player reports — Hamlet reset patched, stash duplication working](https://www.reddit.com/r/GTAVI/comments/1y9yx10/so_they_have_patched_the_money_glitch/)
