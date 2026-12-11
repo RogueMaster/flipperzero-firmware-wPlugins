@@ -5,6 +5,7 @@
 void fliplock_startup_button_callback(GuiButtonType result, InputType type, void* context) {
     FURI_LOG_D(FLIPLOCK_STARTUP_DEBUG_FLAG, "Back event called");
     App* app = context;
+    // Act on release rather than press so a held button does not emit immediately.
     if(result == GuiButtonTypeRight && type == InputTypeRelease) {
         scene_manager_handle_custom_event(app->scene_manager, FlipLockStartupViewPasswordsEvent);
     }

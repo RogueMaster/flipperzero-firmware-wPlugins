@@ -8,6 +8,7 @@ void generate_password(char* buffer, size_t buffer_length) {
     assert(buffer != NULL && buffer_length != 0);
     if(buffer == NULL || buffer_length == 0) return;
 
+    // Reserve the final byte for the NUL terminator.
     for(size_t i = 0; i < buffer_length - 1; i++) {
         buffer[i] = fliplock_password_available_chars[fl_rand_range(0, NUM_PASSWORD - 1)];
     }

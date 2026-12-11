@@ -27,6 +27,7 @@ void read_password_credentials_and_set_to_buffer(void* context) {
     FuriString* credentialsFS = furi_string_alloc_set(credentials_buff);
     size_t newline = furi_string_search_char(credentialsFS, '\n', 0);
 
+    // Store the two fields separately so the menu can inject each one or type both with a TAB between them.
     if(newline != FURI_STRING_FAILURE) {
         furi_string_set_n(username, credentialsFS, 0, newline);
         furi_string_set_n(
