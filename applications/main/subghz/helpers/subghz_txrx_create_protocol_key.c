@@ -679,11 +679,11 @@ bool subghz_txrx_gen_ppa_protocol(
 
     bool res = false;
 
-    txrx->transmitter = subghz_transmitter_alloc_init(txrx->environment, SUBGHZ_PROTOCOL_PPA_NAME);
+    SubGhzTransmitter* transmitter = subghz_transmitter_alloc_init(txrx->environment, SUBGHZ_PROTOCOL_PPA_NAME);
     subghz_txrx_set_preset(txrx, preset_name, frequency, NULL, 0);
 
-    if(txrx->transmitter && subghz_protocol_ppa_create_data(
-                                subghz_transmitter_get_protocol_instance(txrx->transmitter),
+    if(transmitter && subghz_protocol_ppa_create_data(
+                                subghz_transmitter_get_protocol_instance(transmitter),
                                 txrx->fff_data,
                                 serial,
                                 btn,
@@ -692,7 +692,9 @@ bool subghz_txrx_gen_ppa_protocol(
         res = true;
     }
 
-    subghz_transmitter_free(txrx->transmitter);
+    if(transmitter) {
+        subghz_transmitter_free(transmitter);
+    }
 
     return res;
 }
