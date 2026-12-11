@@ -46,7 +46,7 @@
 0x05,0x4B,Joban,Yotsukura,46,0,,常磐線,四ツ倉
 0x05,0x4C,Joban,Hisanohama,47,0,,常磐線,久ノ浜
 0x05,0x4D,Joban,Suetsugi,48,0,,常磐線,末続
-0x05,0x4F,Joban,Hirono,49,0,JR-G63,常磐線,広野
+0x05,0x4F,Joban,Hirono,49,0,,常磐線,広野
 0x05,0x50,Joban,J-Village,50,0,,常磐線,Jヴィレッジ
 0x05,0x51,Joban,Kido,51,0,,常磐線,木戸
 0x05,0x52,Joban,Tatsuta,52,0,,常磐線,竜田
@@ -65,7 +65,7 @@
 0x05,0x65,Joban,Komagamine,65,0,,常磐線,駒ケ嶺
 0x05,0x66,Joban,Shinchi,66,0,,常磐線,新地
 0x05,0x68,Joban,Sakamoto,67,0,,常磐線,坂元
-0x05,0x69,Joban,Yamashita,68,0,SG08,常磐線,山下
+0x05,0x69,Joban,Yamashita,68,0,,常磐線,山下
 0x05,0x6A,Joban,Hamayoshida,69,0,,常磐線,浜吉田
 0x05,0x6B,Joban,Watari,70,0,,常磐線,亘理
 0x05,0x6C,Joban,Okuma,71,0,,常磐線,逢隈
@@ -84,3 +84,8 @@
 0x05,0x15,Joban Local,Abiko,30,0,JL30,常磐線,我孫子
 0x05,0x16,Joban Local,Tennodai,31,0,JL31,常磐線,天王台
 0x05,0x18,Joban Local,Toride,32,,JL32,常磐線,取手
+0x05,0x26,JRE Joban,Ishioka,0,JR,,常磐線,石岡
+0x05,0x56,JRE Joban,Yonomori,0,JR,,常磐線,夜ノ森
+0x05,0x57,JRE Joban,Ono,0,JR,,常磐線,大野
+0x05,0x59,JRE Joban,Futaba,0,JR,,常磐線,双葉
+0x05,0x5E,JRE Joban,Iwaki-Ota,0,JR,,常磐線,磐城太田

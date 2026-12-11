@@ -1,0 +1,8 @@
+0xB0,0x08,Meitetsu Tsushima,Suga mouth,0,MT,,津島線,須ケ口
+0xB0,0x0A,Meitetsu Tsushima,Jimokuji,0,MT,TB01,津島線,甚目寺
+0xB0,0x0C,Meitetsu Tsushima,Shippo,0,MT,TB02,津島線,七宝
+0xB0,0x0E,Meitetsu Tsushima,Kida,0,MT,TB03,津島線,木田
+0xB0,0x10,Meitetsu Tsushima,Aotsuka,0,MT,TB04,津島線,青塚
+0xB0,0x12,Meitetsu Tsushima,Shobata,0,MT,TB05,津島線,勝幡
+0xB0,0x14,Meitetsu Tsushima,Fujinami,0,MT,TB06,津島線,藤浪
+0xB0,0x16,Meitetsu Tsushima,Tsushima,0,MT,TB07,津島線,津島

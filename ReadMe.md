@@ -115,6 +115,12 @@ This software is for experimental purposes only and is not meant for any illegal
 - Added: [FlipLock v1.1 (By JuanLassoVelasco)](https://github.com/JuanLassoVelasco/fliplock)
 - Added: [Eki Log v0.6 (By xBuneZ)](https://github.com/xBuneZ/eki-log)
 - Sub-GHz: [Add PPA and PPA Static protocols with Add Manually support (28-bit static / 56-bit dynamic) (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/cc8e738692435fdaa3337b5300d1964d3d0698cc)
+- Updated: [FlipLock v1.2 (By JuanLassoVelasco)](https://github.com/JuanLassoVelasco/fliplock)
+- Updated: [Codex Quotas v1.4 (By MrOlim7)](https://github.com/MrOlim7/codex-quotas-flipper)
+- Updated: [VolorSavanna v1.1 (By Invizabel)](https://github.com/Invizabel/VolorSavanna)
+- Updated: [Eki Log v0.7 (By xBuneZ)](https://github.com/xBuneZ/eki-log)
+- UL: Sub-GHz: [Keep temporary transmitters local to Add Manually key generators](https://github.com/DarkFlippers/unleashed-firmware/pull/1251)
+- OFW: CLI: [Reset the cursor after a whitespace-only command](https://github.com/flipperdevices/flipperzero-firmware/pull/4550)
 
 <a name="release"></a>
 
@@ -435,7 +441,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Video Game Module Tool v1.4 (By gsurkov)](https://github.com/flipperdevices/flipperzero-good-faps/pull/127) `Req: Video Game Module By Flipper Devices` | `GPIO/VGM` |
 | [Video Poker v1.5 (By PixlEmly)](https://github.com/PixlEmly/flipperzero-firmware-testing/blob/420/applications/VideoPoker/poker.c) | `Games` |
 | [VL6180X Pong v0.1 (By kdiller713)](https://github.com/kdiller713/public-FlipperApps/tree/main/vl6180x_pong) `Req: Adafruit VL6180X` | `GPIO/Games` |
-| [VolorSavanna v1.0 (By Invizabel)](https://github.com/Invizabel/VolorSavanna) | `Games` |
+| [VolorSavanna v1.1 (By Invizabel)](https://github.com/Invizabel/VolorSavanna) | `Games` |
 | [Wave v0.2 (By Sladkisnovraper)](https://github.com/Sladkisnovraper/Wave-game-for-Flipper-Zero) | `Games` |
 | [Wolfenduino v1.0 (By apfxtech)](https://github.com/apfxtech/FlipperWolfenstein) | `Games` |
 | [Yappy Invaders (By dagnazty)](https://github.com/dagnazty/Yappy_Invaders) | `Games` |
@@ -566,7 +572,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Coach Watch v1.0 (By alaviation)](https://github.com/alaviation/flipper-coach-watch) | `Tools` |
 | [Cocktail Book v0.4 (By resu95)](https://github.com/resu95/flipper_cocktail_book) | `Tools/Educational` |
 | [Codex Monitor v1.4 (By Dr. Mosfet)](https://github.com/kamylwnb/codex-monitor) - Codex quota and reset timers over Bluetooth or USB | `Bluetooth` |
-| [Codex Quotas v1.3 (By MrOlim7)](https://github.com/MrOlim7/codex-quotas-flipper) - Work and Codex quotas over USB; requires a Linux PC relay | `Tools` |
+| [Codex Quotas v1.4 (By MrOlim7)](https://github.com/MrOlim7/codex-quotas-flipper) - Work and Codex quotas over USB; requires a Linux PC relay | `Tools` |
 | [Coffee-EEPROM (By wh00hw)](https://github.com/wh00hw/Coffee-EEPROM-FAP) For ethical pentest only. | `GPIO` |
 | [COGS MyKey v1.1 (By lupettohf)](https://github.com/lupettohf/mykey) - COGES vending key editor | `NFC` |
 | [Combo Cracker v0.5 (By CharlesTheGreat77)](https://github.com/CharlesTheGreat77/ComboCracker-FZ) | `Tools` |
@@ -609,7 +615,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [E220 LoRa Configurator v0.1 (By crackerjacques)](https://github.com/crackerjacques/Flipper_E220_Lora_Module_Configurator) `Req: E220-900T22S(JP)` | `GPIO` |
 | [E6B Flight Computer v1.0 (By Marcopiiit)](https://github.com/skylovervibecoder/Flipper-Zero-E6B-Flight-Computer) | `Tools` |
 | [Ear Trainer v1.1 (By barismert98)](https://github.com/barismert98/flipper-ear-trainer) | `Media` |
-| [Eki Log v0.6 (By xBuneZ)](https://github.com/xBuneZ/eki-log) | `NFC` |
+| [Eki Log v0.7 (By xBuneZ)](https://github.com/xBuneZ/eki-log) | `NFC` |
 | [EM4100 Key Generator v1.1 (By Milk-Cool)](https://github.com/Milk-Cool/fz-em4100-generator) | `RFID` |
 | [Embraco Starter v1.0.0 (By Adam Gray (Expert Hub))](https://github.com/graycoderep/Embraco-Starter) `Req: External PWM-controlled compressor interface` | `Tools` |
 | [eMRTD Reader v1.0 (By filipsedivy)](https://github.com/filipsedivy/emrtd-flipperzero) | `NFC` |
@@ -668,7 +674,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [FlipGemini v1.0 (By jblanked)](https://github.com/jblanked/FlipGemini) - Gemini AI chat client `Req: ESP32` with [FliperHTTP Firmware](https://github.com/jblanked/FlipperHTTP) | `GPIO` |
 | [FlipIRFreq v0.2 (By jsammarco)](https://github.com/jsammarco/FlipIRFreq) | `Infrared` |
 | [FlipLibrary v1.5 (By jblanked)](https://github.com/jblanked/FlipLibrary) - Online reference and facts `Req: ESP32` with [FliperHTTP Firmware](https://github.com/jblanked/FlipperHTTP) | `GPIO/ESP32` |
-| [FlipLock v1.1 (By JuanLassoVelasco)](https://github.com/JuanLassoVelasco/fliplock) | `Tools` |
+| [FlipLock v1.2 (By JuanLassoVelasco)](https://github.com/JuanLassoVelasco/fliplock) | `Tools` |
 | [FlipMap v0.2.2 (By jblanked)](https://github.com/jblanked/FlipMap) `Req: ESP32` with [FliperHTTP Firmware](https://github.com/jblanked/FlipperHTTP) | `GPIO/ESP32` |
 | [FlipNote v1.0 (By morty517)](https://github.com/morty517/flipnote) | `Tools` |
 | [FliPort v0.3 (By FliPort)](https://github.com/TheRealLuro/Flipper-zero-drop-detector.-) `Req: ICM42688P IMU` | `Tools` |

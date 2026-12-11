@@ -1,5 +1,5 @@
-0x0F,0x02,JRH Soya,Asahikawa-Yojo,0,JR,A29,宗谷線,旭川四条
-0x0F,0x03,JRH Soya,Shin-Asahikawa,0,JR,A39,宗谷線,新旭川
+0x0F,0x02,JRH Soya,Asahikawa-Yojo,0,JR,,宗谷線,旭川四条
+0x0F,0x03,JRH Soya,Shin-Asahikawa,0,JR,,宗谷線,新旭川
 0x0F,0x05,JRH Soya,Nagayama,0,JR,W31,宗谷線,永山
 0x0F,0x07,JRH Soya,Kita-Nagayama,0,JR,W32,宗谷線,北永山
 0x0F,0x08,JRH Soya,Minami-Pippu,0,JR,W33,宗谷線,南比布

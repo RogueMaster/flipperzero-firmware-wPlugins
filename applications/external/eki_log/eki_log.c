@@ -28,7 +28,7 @@
 #include "eki_log_icons.h"
 #include "suica/suica_parse.h"
 
-#define EKI_VERSION "0.6"
+#define EKI_VERSION "0.7"
 #include "eki_ui.h"
 
 #define EKI_CARDS_DIR     APP_DATA_PATH("cards")

@@ -1,0 +1,15 @@
+0x28,0x03,JRE Narita,Higashi-Abiko,0,JR,,成田線,東我孫子
+0x28,0x04,JRE Narita,Kohoku,0,JR,,成田線,湖北
+0x28,0x05,JRE Narita,Shingi,0,JR,,成田線,新木
+0x28,0x07,JRE Narita,Fusa,0,JR,,成田線,布佐
+0x28,0x08,JRE Narita,Kioroshi,0,JR,,成田線,木下
+0x28,0x0A,JRE Narita,Obayashi,0,JR,,成田線,小林
+0x28,0x0C,JRE Narita,Ajiki,0,JR,,成田線,安食
+0x28,0x0E,JRE Narita,Shimosa-Manzaki,0,JR,,成田線,下総松崎
+0x28,0x10,JRE Narita,Narita,0,JR,,成田線,成田
+0x28,0x12,JRE Narita,Shisui,0,JR,JO34,成田線,酒々井
+0x28,0x82,JRE Yamada,Kami-Morioka,0,JR,,山田線,上盛岡
+0x28,0x83,JRE Yamada,Yamagishi,0,JR,,山田線,山岸
+0x28,0x96,JRE Yamada,Miyako,0,JR,,山田線,宮古
+0x28,0x97,JRE Yamada,Sokei,0,JR,,山田線,磯鶏
+0x28,0xA2,JRE Yamada,Unosumai,0,JR,,山田線,鵜住居

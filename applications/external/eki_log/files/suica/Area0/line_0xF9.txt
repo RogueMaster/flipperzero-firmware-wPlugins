@@ -1,0 +1,19 @@
+0xF9,0x01,Chiba Mono #2,Chiba,0,CM,CM03,2号線,千葉
+0xF9,0x03,Chiba Mono #2,Chiba-koen,0,CM,CM04,2号線,千葉公園
+0xF9,0x05,Chiba Mono #2,Sakusabe,0,CM,CM05,2号線,作草部
+0xF9,0x07,Chiba Mono #2,Tendai,0,CM,CM06,2号線,天台
+0xF9,0x09,Chiba Mono #2,Anagawa,0,CM,CM07,2号線,穴川
+0xF9,0x0B,Chiba Mono #2,Sports Center,0,CM,CM08,2号線,スポーツセンター
+0xF9,0x0D,Chiba Mono #2,Dobutsukoen,0,CM,CM09,2号線,動物公園
+0xF9,0x0F,Chiba Mono #2,Mitsuwadai,0,CM,CM10,2号線,みつわ台
+0xF9,0x11,Chiba Mono #2,Tsuga,0,CM,CM11,2号線,都賀
+0xF9,0x13,Chiba Mono #2,Sakuragi,0,CM,CM12,2号線,桜木
+0xF9,0x15,Chiba Mono #2,Oguradai,0,CM,CM13,2号線,小倉台
+0xF9,0x17,Chiba Mono #2,Chishirodai-Kita,0,CM,CM14,2号線,千城台北
+0xF9,0x19,Chiba Mono #2,Chishirodai,0,CM,CM15,2号線,千城台
+0xF9,0x41,Chiba Mono #1,Chiba-Minato,0,CM,CM01,1号線,千葉みなと
+0xF9,0x43,Chiba Mono #1,Shiyakushomae,0,CM,CM02,1号線,市役所前
+0xF9,0x45,Chiba Mono #1,Chiba,0,CM,CM03,1号線,千葉
+0xF9,0x47,Chiba Mono #1,Sakaecho,0,CM,CM16,1号線,栄町
+0xF9,0x49,Chiba Mono #1,Yoshikawa-koen,0,CM,CM17,1号線,葭川公園
+0xF9,0x4B,Chiba Mono #1,Kenchomae,0,CM,CM18,1号線,県庁前

@@ -1,0 +1,8 @@
+0xED,0x01,Saitama Rly Saitama Rapid,Akabane-iwabuchi,0,SR,SR19,埼玉高速鉄道線,赤羽岩淵
+0xED,0x02,Saitama Rly Saitama Rapid,Kawaguchi-Motogo,0,SR,SR20,埼玉高速鉄道線,川口元郷
+0xED,0x04,Saitama Rly Saitama Rapid,Minami-Hatogaya,0,SR,SR21,埼玉高速鉄道線,南鳩ヶ谷
+0xED,0x06,Saitama Rly Saitama Rapid,Hatogaya,0,SR,SR22,埼玉高速鉄道線,鳩ヶ谷
+0xED,0x08,Saitama Rly Saitama Rapid,Araijuku,0,SR,SR23,埼玉高速鉄道線,新井宿
+0xED,0x0A,Saitama Rly Saitama Rapid,Tozuka-angyo,0,SR,SR24,埼玉高速鉄道線,戸塚安行
+0xED,0x0C,Saitama Rly Saitama Rapid,Higashi-Kawaguchi,0,SR,SR25,埼玉高速鉄道線,東川口
+0xED,0x0E,Saitama Rly Saitama Rapid,Urawa Misono,0,SR,SR26,埼玉高速鉄道線,浦和美園

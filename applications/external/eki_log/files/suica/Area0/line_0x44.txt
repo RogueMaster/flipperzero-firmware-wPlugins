@@ -21,3 +21,16 @@
 0x44,0x23,Takayama,Hida-Ichinomiya,24,0,,高山線,飛騨一ノ宮
 0x44,0x24,Takayama,Takayama,25,0,CG25,高山線,高山
 0x44,0x28,Takayama,Hida-Furukawa,28,0,,高山線,飛騨古川
+0x44,0x0D,JRC Takayama,Kobi,0,JR,,高山線,古井
+0x44,0x0E,JRC Takayama,Nakakawabe,0,JR,,高山線,中川辺
+0x44,0x10,JRC Takayama,Shimoaso,0,JR,,高山線,下麻生
+0x44,0x12,JRC Takayama,Kamiaso,0,JR,,高山線,上麻生
+0x44,0x1A,JRC Takayama,Gero,0,JR,CG16,高山線,下呂
+0x44,0x25,JRC Takayama,Hozue,0,JR,,高山線,上枝
+0x44,0x27,JRC Takayama,Hida-Kokufu,0,JR,,高山線,飛騨国府
+0x44,0x29,JRC Takayama,Sugisaki,0,JR,,高山線,杉崎
+0x44,0x2A,JRC Takayama,Hida-Hosoe,0,JR,,高山線,飛騨細江
+0x44,0x2C,JRC Takayama,Tsunogawa,0,JR,,高山線,角川
+0x44,0x2D,JRC Takayama,Sakakami,0,JR,,高山線,坂上
+0x44,0x2E,JRC Takayama,Utsubo,0,JR,,高山線,打保
+0x44,0x2F,JRC Takayama,Sugihara,0,JR,,高山線,杉原

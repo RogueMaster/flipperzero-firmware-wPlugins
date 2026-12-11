@@ -1,0 +1,7 @@
+0xC7,0x01,Peach Liner,Komaki,0,PL,KM06,桃花台線,小牧
+0xC7,0x04,Peach Liner,Komakihara,0,PL,KM05,桃花台線,小牧原
+0xC7,0x07,Peach Liner,Higashitanaka,0,PL,KM04,桃花台線,東田中
+0xC7,0x0A,Peach Liner,Kamisue,0,PL,KM03,桃花台線,上末
+0xC7,0x0D,Peach Liner,Tokadai Nishi,0,PL,KM02,桃花台線,桃花台西
+0xC7,0x10,Peach Liner,Tokadai Center,0,PL,KM01,桃花台線,桃花台センター
+0xC7,0x13,Peach Liner,Tokadaihigashi,0,PL,,桃花台線,桃花台東

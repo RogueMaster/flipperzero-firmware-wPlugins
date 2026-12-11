@@ -10,3 +10,5 @@
 0x2B,0x4D,JRW Mine,Itamochi,0,JR,,美祢線,板持
 0x2B,0x4F,JRW San-in,Senzaki,0,JR,,山陰線,仙崎
 0x2B,0xC6,JRH Muroran,Muroran,0,JR,M36,室蘭本線,室蘭
+0x2B,0x84,JRE Ominato,Fukkoshi,0,JR,,大湊線,吹越
+0x2B,0x86,JRE Ominato,Mutsu-Yokohama,0,JR,,大湊線,陸奥横浜

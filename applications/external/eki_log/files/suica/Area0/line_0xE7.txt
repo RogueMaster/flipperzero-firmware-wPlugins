@@ -17,3 +17,13 @@
 0xE7,0x39,Namboku,Oji-kamiya,17,0,N17,南北線,王子神谷
 0xE7,0x3B,Namboku,Shimo,18,0,N18,南北線,志茂
 0xE7,0x3C,Namboku,Akabane-iwabuchi,19,0,N19,南北線,赤羽岩淵
+0xE7,0x01,Tokyo Metro Fukutoshin,Kotake-mukaihara,0,TM,,副都心線,小竹向原
+0xE7,0x04,Tokyo Metro Fukutoshin,Ikebukuro,0,TM,,副都心線,池袋
+0xE7,0x05,Fukuoka Sub Kuko,Fujisaki,0,FS,K03,空港線,藤崎
+0xE7,0x06,Tokyo Metro Fukutoshin,Zoshigaya,0,TM,F-10,副都心線,雑司が谷
+0xE7,0x08,Tokyo Metro Fukutoshin,Nishi-Waseda,0,TM,F-11,副都心線,西早稲田
+0xE7,0x0A,Tokyo Metro Fukutoshin,Higashi-Shinjuku,0,TM,F-12,副都心線,東新宿
+0xE7,0x0C,Tokyo Metro Fukutoshin,Shinjuku-sanchome,0,TM,F-13,副都心線,新宿三丁目
+0xE7,0x0E,Tokyo Metro Fukutoshin,Kitasando,0,TM,F-14,副都心線,北参道
+0xE7,0x10,Tokyo Metro Fukutoshin,Meiji-Jingumae,0,TM,F-15,副都心線,明治神宮前
+0xE7,0x12,Tokyo Metro Fukutoshin,Shibuya,0,TM,F-16,副都心線,渋谷

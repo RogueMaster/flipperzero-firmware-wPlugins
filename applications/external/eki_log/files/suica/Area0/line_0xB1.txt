@@ -1,0 +1,3 @@
+0xB1,0x01,Keisei Kanamachi,Keisei-Takasago,0,KS,KS10,金町線,京成高砂
+0xB1,0x02,Keisei Kanamachi,Shibamata,0,KS,KS50,金町線,柴又
+0xB1,0x04,Keisei Kanamachi,Keisei Kanamachi,0,KS,KS51,金町線,京成金町

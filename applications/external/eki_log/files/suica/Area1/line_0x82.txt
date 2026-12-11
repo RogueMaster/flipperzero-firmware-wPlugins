@@ -1,0 +1,18 @@
+0x82,0x0A,Nagoya Sub Meijo,Nagoyako,0,NS,E07,2号線 名城線及び名港線,名古屋港
+0x82,0x0C,Nagoya Sub Meijo,Tsukiji-guchi,0,NS,E6,2号線 名城線及び名港線,築地口
+0x82,0x0E,Nagoya Sub Meijo,Minato Kuyakusho,0,NS,E5,2号線 名城線及び名港線,港区役所
+0x82,0x10,Nagoya Sub Meijo,Tokai-dori,0,NS,E4,2号線 名城線及び名港線,東海通
+0x82,0x14,Nagoya Sub Meijo,Rokuban-cho,0,NS,E3,2号線 名城線及び名港線,六番町
+0x82,0x18,Nagoya Sub Meijo,Hibino,0,NS,,2号線 名城線及び名港線,日比野
+0x82,0x1C,Nagoya Sub Meijo,Kanayama,0,NS,E01,2号線 名城線及び名港線,金山
+0x82,0x1E,Nagoya Sub Meijo,Higashi Betsuin,0,NS,M02,2号線 名城線及び名港線,東別院
+0x82,0x20,Nagoya Sub Meijo,Kamimaezu,0,NS,M03,2号線 名城線及び名港線,上前津
+0x82,0x22,Nagoya Sub Meijo,Yabacho,0,NS,M04,2号線 名城線及び名港線,矢場町
+0x82,0x24,Nagoya Sub Meijo,Sakae,0,NS,M05,2号線 名城線及び名港線,栄
+0x82,0x26,Nagoya Sub Meijo,Hisaya-odori,0,NS,M06,2号線 名城線及び名港線,久屋大通
+0x82,0x28,Nagoya Sub Meijo,Nagoyajo,0,NS,M07,2号線 名城線及び名港線,名古屋城
+0x82,0x2C,Nagoya Sub Meijo,Meijo Koen,0,NS,M08,2号線 名城線及び名港線,名城公園
+0x82,0x30,Nagoya Sub Meijo,Kurokawa,0,NS,M09,2号線 名城線及び名港線,黒川
+0x82,0x34,Nagoya Sub Meijo,Shiga-hondori,0,NS,M10,2号線 名城線及び名港線,志賀本通
+0x82,0x36,Nagoya Sub Meijo,Heian-dori,0,NS,M11,2号線 名城線及び名港線,平安通
+0x82,0x38,Nagoya Sub Meijo,Ozone,0,NS,M12,2号線 名城線及び名港線,大曽根

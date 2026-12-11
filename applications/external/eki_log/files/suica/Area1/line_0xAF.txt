@@ -1,0 +1,6 @@
+0xAF,0x08,Meitetsu Chita New,Fuki,0,MT,KC17,知多新線,富貴
+0xAF,0x0A,Meitetsu Chita New,Kaminoma,0,MT,KC20,知多新線,上野間
+0xAF,0x0B,Meitetsu Chita New,Mihama Ryokuen,0,MT,KC21,知多新線,美浜緑苑
+0xAF,0x0C,Meitetsu Chita New,Chita-Okuda,0,MT,KC22,知多新線,知多奥田
+0xAF,0x0E,Meitetsu Chita New,Noma,0,MT,KC23,知多新線,野間
+0xAF,0x12,Meitetsu Chita New,Utsumi,0,MT,KC24,知多新線,内海

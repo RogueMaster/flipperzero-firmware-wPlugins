@@ -6,10 +6,10 @@
 0x02,0x07,Keihin Tohoku,Uguisudani,31,0,JK31,東北線,鶯谷
 0x02,0x08,Keihin Tohoku,Nippori,32,NPR,JK32,東北線,日暮里
 0x02,0x09,Keihin Tohoku,Nishi-Nippori,33,0,JK33,東北線,西日暮里
-0x02,0x0b,Keihin Tohoku,Tabata,34,0,JK34,東北線,田端
-0x02,0x0c,Keihin Tohoku,Kami-Nakazato,35,0,JK35,東北線,上中里
-0x02,0x0d,Keihin Tohoku,Oji,36,0,JK36,東北線,王子
-0x02,0x0e,Keihin Tohoku,Higashi-Jujo,37,0,JK37,東北線,東十条
+0x02,0x0B,Keihin Tohoku,Tabata,34,0,JK34,東北線,田端
+0x02,0x0C,Keihin Tohoku,Kami-Nakazato,35,0,JK35,東北線,上中里
+0x02,0x0D,Keihin Tohoku,Oji,36,0,JK36,東北線,王子
+0x02,0x0E,Keihin Tohoku,Higashi-Jujo,37,0,JK37,東北線,東十条
 0x02,0x10,Keihin Tohoku,Akabane,38,ABN,JK38,東北線,赤羽
 0x02,0x11,Keihin Tohoku,Kawaguchi,39,0,JK39,東北線,川口
 0x02,0x12,Keihin Tohoku,Nishi-Kawaguchi,40,0,JK40,東北線,西川口
@@ -19,17 +19,17 @@
 0x02,0x17,Keihin Tohoku,Kita-Urawa,44,0,JK44,東北線,北浦和
 0x02,0x18,Keihin Tohoku,Yono,45,0,JK45,東北線,与野
 0x02,0x19,Keihin Tohoku,Saitama-Shintoshin,46,0,JK46,東北線,さいたま新都心
-0x02,0x1a,Keihin Tohoku,Omiya,47,OMY,JK47,東北線,大宮
+0x02,0x1A,Keihin Tohoku,Omiya,47,OMY,JK47,東北線,大宮
 ,,,,,,,,
 0x02,0x01,Utsunomiya,Tokyo,1,TYO,JK26,東北線,東京
 0x02,0x06,Utsunomiya,Ueno,2,UEN,JK30,東北線,上野
 0x02,0x10,Utsunomiya,Akabane,4,ABN,JK38,東北線,赤羽
 0x02,0x16,Tohoku Main,Urawa,5,URW,JK43,東北線,浦和
 0x02,0x19,Utsunomiya,Saitama-Shintoshin,6,0,JK46,東北線,さいたま新都心
-0x02,0x1a,Utsunomiya,Omiya,7,OMY,JK47,東北線,大宮
-0x02,0x1b,Utsunomiya,Toro,8,0,,東北線,土呂
-0x02,0x1c,Utsunomiya,Higashi-Omiya,9,0,,東北線,東大宮
-0x02,0x1e,Utsunomiya,Hasuda,10,0,,東北線,蓮田
+0x02,0x1A,Utsunomiya,Omiya,7,OMY,JK47,東北線,大宮
+0x02,0x1B,Utsunomiya,Toro,8,0,,東北線,土呂
+0x02,0x1C,Utsunomiya,Higashi-Omiya,9,0,,東北線,東大宮
+0x02,0x1E,Utsunomiya,Hasuda,10,0,,東北線,蓮田
 0x02,0x20,Utsunomiya,Shiraoka,11,0,,東北線,白岡
 0x02,0x21,Utsunomiya,Shin-Shiraaka,12,0,,東北線,新白岡
 0x02,0x22,Utsunomiya,Kuki,13,0,,東北線,久喜
@@ -38,10 +38,10 @@
 0x02,0x26,Utsunomiya,Koga,16,0,,東北線,古河
 0x02,0x27,Utsunomiya,Nogi,17,0,,東北線,野木
 0x02,0x28,Utsunomiya,Mamada,18,0,,東北線,間々田
-0x02,0x2a,Utsunomiya,Oyama,19,0,,東北線,小山
-0x02,0x2c,Utsunomiya,Koganei,20,0,,東北線,小金井
-0x02,0x2d,Utsunomiya,Jichi Medical University,21,0,,東北線,自治医大
-0x02,0x2e,Utsunomiya,Ishibashi,22,0,51,東北線,石橋
+0x02,0x2A,Utsunomiya,Oyama,19,0,,東北線,小山
+0x02,0x2C,Utsunomiya,Koganei,20,0,,東北線,小金井
+0x02,0x2D,Utsunomiya,Jichi Medical University,21,0,,東北線,自治医大
+0x02,0x2E,Utsunomiya,Ishibashi,22,0,,東北線,石橋
 0x02,0x30,Utsunomiya,Suzumenomiya,23,0,,東北線,雀宮
 0x02,0x32,Utsunomiya,Utsunomiya,24,0,,東北線,宇都宮
 0x02,0x34,Utsunomiya,Okamoto,25,0,,東北線,岡本
@@ -49,9 +49,133 @@
 0x02,0x36,Utsunomiya,Ujiie,27,0,,東北線,氏家
 0x02,0x37,Utsunomiya,Kamasusaka,28,0,,東北線,蒲須坂
 0x02,0x39,Utsunomiya,Kataoka,29,0,,東北線,片岡
-0x02,0x3a,Utsunomiya,Yaita,30,0,,東北線,矢板
-0x02,0x3b,Utsunomiya,Nozaki,31,0,,東北線,野崎
-0x02,0x3c,Utsunomiya,Nishi-Nasuno,32,0,,東北線,西那須野
-0x02,0x3e,Utsunomiya,Nasushiobara,33,0,,東北線,那須塩原
-0x02,0x3f,Utsunomiya,Kuroiso,34,0,,東北線,黒磯
-0x02,0xfd,Mobile Suica,MobileSuica,1,0,,モバイルSuica線,モバイルSuica
+0x02,0x3A,Utsunomiya,Yaita,30,0,,東北線,矢板
+0x02,0x3B,Utsunomiya,Nozaki,31,0,,東北線,野崎
+0x02,0x3C,Utsunomiya,Nishi-Nasuno,32,0,,東北線,西那須野
+0x02,0x3E,Utsunomiya,Nasushiobara,33,0,,東北線,那須塩原
+0x02,0x3F,Utsunomiya,Kuroiso,34,0,,東北線,黒磯
+0x02,0xFD,Mobile Suica,MobileSuica,1,0,,モバイルSuica線,モバイルSuica
+0x02,0x40,JRE Tohoku,Takaku,0,JR,,東北線,高久
+0x02,0x41,JRE Tohoku,Kurodahara,0,JR,,東北線,黒田原
+0x02,0x43,JRE Tohoku,Toyohara,0,JR,,東北線,豊原
+0x02,0x44,JRE Tohoku,Shirasaka,0,JR,,東北線,白坂
+0x02,0x45,JRE Tohoku,Shin-Shirakawa,0,JR,,東北線,新白河
+0x02,0x46,JRE Tohoku,Shirakawa,0,JR,,東北線,白河
+0x02,0x48,JRE Tohoku,Kutano,0,JR,,東北線,久田野
+0x02,0x49,JRE Tohoku,Izumizaki,0,JR,,東北線,泉崎
+0x02,0x4A,JRE Tohoku,Yabuki,0,JR,,東北線,矢吹
+0x02,0x4B,JRE Tohoku,Kagamiishi,0,JR,,東北線,鏡石
+0x02,0x4D,JRE Tohoku,Sukagawa,0,JR,,東北線,須賀川
+0x02,0x4E,JRE Tohoku,Asaka-Nagamori,0,JR,,東北線,安積永盛
+0x02,0x4F,JRE Tohoku,Koriyama,0,JR,,東北線,郡山
+0x02,0x50,JRE Tohoku,Hiwada,0,JR,,東北線,日和田
+0x02,0x52,JRE Tohoku,Gohyakugawa,0,JR,,東北線,五百川
+0x02,0x53,JRE Tohoku,Hongu,0,JR,,東北線,本宮
+0x02,0x54,JRE Tohoku,Sugita,0,JR,,東北線,杉田
+0x02,0x55,JRE Tohoku,Nihonmatsu,0,JR,,東北線,二本松
+0x02,0x57,JRE Tohoku,Adachi,0,JR,,東北線,安達
+0x02,0x58,JRE Tohoku,Matsukawa,0,JR,,東北線,松川
+0x02,0x59,JRE Tohoku,Kanayagawa,0,JR,,東北線,金谷川
+0x02,0x5B,JRE Tohoku,Minami-Fukushima,0,JR,,東北線,南福島
+0x02,0x5C,JRE Tohoku,Fukushima,0,JR,,東北線,福島
+0x02,0x5E,JRE Tohoku,Higashi-Fukushima,0,JR,,東北線,東福島
+0x02,0x5F,JRE Tohoku,Date,0,JR,,東北線,伊達
+0x02,0x60,JRE Tohoku,Koori,0,JR,,東北線,桑折
+0x02,0x61,JRE Tohoku,Fujita,0,JR,,東北線,藤田
+0x02,0x63,JRE Tohoku,Kaida,0,JR,,東北線,貝田
+0x02,0x64,JRE Tohoku,Kosugo,0,JR,,東北線,越河
+0x02,0x66,JRE Tohoku,Shiroishi,0,JR,,東北線,白石
+0x02,0x67,JRE Tohoku,Higashi-Shiroishi,0,JR,,東北線,東白石
+0x02,0x68,JRE Tohoku,Kita-Shirakawa,0,JR,,東北線,北白川
+0x02,0x69,JRE Tohoku,Ogawara,0,JR,,東北線,大河原
+0x02,0x6B,JRE Tohoku,Funaoka,0,JR,,東北線,船岡
+0x02,0x6C,JRE Tohoku,Tsukinoki,0,JR,,東北線,槻木
+0x02,0x6D,JRE Tohoku,Iwanuma,0,JR,,東北線,岩沼
+0x02,0x6E,JRE Tohoku,Tatekoshi,0,JR,,東北線,館腰
+0x02,0x6F,JRE Tohoku,Natori,0,JR,,東北線,名取
+0x02,0x70,JRE Tohoku,Minami-Sendai,0,JR,,東北線,南仙台
+0x02,0x71,JRE Tohoku,Taishido,0,JR,,東北線,太子堂
+0x02,0x72,JRE Tohoku,Nagamachi,0,JR,,東北線,長町
+0x02,0x73,JRE Tohoku,Sendai,0,JR,,東北線,仙台
+0x02,0x75,JRE Tohoku,Higashi-Sendai,0,JR,,東北線,東仙台
+0x02,0x76,JRE Tohoku,Iwakiri,0,JR,,東北線,岩切
+0x02,0x77,JRE Tohoku,Rikuzen-Sanno,0,JR,,東北線,陸前山王
+0x02,0x78,JRE Tohoku,Kokufu-Tagajo,0,JR,,東北線,国府多賀城
+0x02,0x79,JRE Tohoku,Shiogama,0,JR,,東北線,塩釜
+0x02,0x7A,JRE Tohoku,Matsushima,0,JR,,東北線,松島
+0x02,0x7B,JRE Tohoku,Atago,0,JR,,東北線,愛宕
+0x02,0x7C,JRE Tohoku,Shinainuma,0,JR,,東北線,品井沼
+0x02,0x7E,JRE Tohoku,Kashimadai,0,JR,,東北線,鹿島台
+0x02,0x7F,JRE Tohoku,Matsuyama-Machi,0,JR,,東北線,松山町
+0x02,0x80,JRE Tohoku,Kogota,0,JR,,東北線,小牛田
+0x02,0x82,JRE Tohoku,Tajiri,0,JR,,東北線,田尻
+0x02,0x84,JRE Tohoku,Semine,0,JR,,東北線,瀬峰
+0x02,0x85,JRE Tohoku,Umegasawa,0,JR,,東北線,梅ケ沢
+0x02,0x86,JRE Tohoku,Shinden,0,JR,,東北線,新田
+0x02,0x88,JRE Tohoku,Ishikoshi,0,JR,,東北線,石越
+0x02,0x89,JRE Tohoku,Yushima,0,JR,,東北線,油島
+0x02,0x8A,JRE Tohoku,Hanaizumi,0,JR,,東北線,花泉
+0x02,0x8B,JRE Tohoku,Shimizuhara,0,JR,,東北線,清水原
+0x02,0x8D,JRE Tohoku,Arikabe,0,JR,,東北線,有壁
+0x02,0x8F,JRE Tohoku,Ichinoseki,0,JR,,東北線,一ノ関
+0x02,0x90,JRE Tohoku,Yamanome,0,JR,,東北線,山ノ目
+0x02,0x91,JRE Tohoku,Hiraizumi,0,JR,,東北線,平泉
+0x02,0x92,JRE Tohoku,Maesawa,0,JR,,東北線,前沢
+0x02,0x94,JRE Tohoku,Rikuchu-Orii,0,JR,,東北線,陸中折居
+0x02,0x95,JRE Tohoku,Mizusawa,0,JR,,東北線,水沢
+0x02,0x96,JRE Tohoku,Kanegasaki,0,JR,,東北線,金ケ崎
+0x02,0x97,JRE Tohoku,Rokuhara,0,JR,,東北線,六原
+0x02,0x99,JRE Tohoku,Kitakami,0,JR,,東北線,北上
+0x02,0x9A,JRE Tohoku,Murasakino,0,JR,,東北線,村崎野
+0x02,0x9B,JRE Tohoku,Hanamaki,0,JR,,東北線,花巻
+0x02,0x9C,JRE Tohoku,Hanamaki Airport,0,JR,,東北線,花巻空港
+0x02,0x9D,JRE Tohoku,Ishidoriya,0,JR,,東北線,石鳥谷
+0x02,0x9E,JRE Tohoku,Hizume,0,JR,,東北線,日詰
+0x02,0x9F,JRE Tohoku,Shiwachuo,0,JR,,東北線,紫波中央
+0x02,0xA0,JRE Tohoku,Furudate,0,JR,,東北線,古館
+0x02,0xA1,JRE Tohoku,Yahaba,0,JR,,東北線,矢幅
+0x02,0xA3,JRE Tohoku,Iwate-Iioka,0,JR,,東北線,岩手飯岡
+0x02,0xA4,JRE Tohoku,Senbokucho,0,JR,,東北線,仙北町
+0x02,0xA5,JRE Tohoku,Morioka,0,JR,,東北線,盛岡
+0x02,0xA6,JRE Tohoku,Kuriyagawa,0,JR,,東北線,厨川
+0x02,0xA8,JRE Tohoku,Takizawa,0,JR,,東北線,滝沢
+0x02,0xA9,JRE Tohoku,Shibutami,0,JR,,東北線,渋民
+0x02,0xAA,JRE Tohoku,Koma,0,JR,,東北線,好摩
+0x02,0xAB,JRE Tohoku,Iwate-Kawaguchi,0,JR,,東北線,岩手川口
+0x02,0xAD,JRE Tohoku,Iwate-Numakunai,0,JR,,東北線,いわて沼宮内
+0x02,0xAE,JRE Tohoku,Mido,0,JR,,東北線,御堂
+0x02,0xAF,JRE Tohoku,OkuNakayama,0,JR,,東北線,奥中山
+0x02,0xB0,JRE Tohoku,Kotsunagi,0,JR,,東北線,小繋
+0x02,0xB2,JRE Tohoku,Kozuya,0,JR,,東北線,小鳥谷
+0x02,0xB3,JRE Tohoku,Ichinohe,0,JR,,東北線,一戸
+0x02,0xB4,JRE Tohoku,Ninohe,0,JR,,東北線,二戸
+0x02,0xB5,JRE Tohoku,Tomai,0,JR,,東北線,斗米
+0x02,0xB7,JRE Tohoku,Kintaichi-Onsen,0,JR,,東北線,金田一温泉
+0x02,0xB8,JRE Tohoku,Metoki,0,JR,,東北線,目時
+0x02,0xB9,JRE Tohoku,Sannohe,0,JR,,東北線,三戸
+0x02,0xBA,JRE Tohoku,Suwanotaira,0,JR,,東北線,諏訪ノ平
+0x02,0xBC,JRE Tohoku,Kenyoshi,0,JR,,東北線,剣吉
+0x02,0xBD,JRE Tohoku,Tomabechi,0,JR,,東北線,苫米地
+0x02,0xBE,JRE Tohoku,Kitatakaiwa,0,JR,,東北線,北高岩
+0x02,0xBF,JRE Tohoku,Hachinohe,0,JR,,東北線,八戸
+0x02,0xC1,JRE Tohoku,Mutsu-Ichikawa,0,JR,,東北線,陸奥市川
+0x02,0xC2,JRE Tohoku,Shimoda,0,JR,,東北線,下田
+0x02,0xC3,JRE Tohoku,Mukaiyama,0,JR,,東北線,向山
+0x02,0xC4,JRE Tohoku,Mitsusawa,0,JR,,東北線,三沢
+0x02,0xC6,JRE Tohoku,Kogawara,0,JR,,東北線,小川原
+0x02,0xC7,JRE Tohoku,Kamikitacho,0,JR,,東北線,上北町
+0x02,0xC8,JRE Tohoku,Ottomo,0,JR,,東北線,乙供
+0x02,0xC9,JRE Tohoku,Chibiki,0,JR,,東北線,千曳
+0x02,0xCA,JRE Tohoku,Shichinohe-Towada,0,JR,,東北線,七戸十和田
+0x02,0xCB,JRE Tohoku,Noheji,0,JR,,東北線,野辺地
+0x02,0xCC,JRE Tohoku,Karibasawa,0,JR,,東北線,狩場沢
+0x02,0xCD,JRE Tohoku,Shimizugawa,0,JR,,東北線,清水川
+0x02,0xCE,JRE Tohoku,Kominato,0,JR,,東北線,小湊
+0x02,0xD0,JRE Tohoku,Nishi-Hiranai,0,JR,,東北線,西平内
+0x02,0xD1,JRE Tohoku,Asamushi-Onsen,0,JR,,東北線,浅虫温泉
+0x02,0xD2,JRE Tohoku,Nonai,0,JR,,東北線,野内
+0x02,0xD4,JRE Tohoku,Yadamae,0,JR,,東北線,矢田前
+0x02,0xD5,JRE Tohoku,Oyanagi,0,JR,,東北線,小柳
+0x02,0xD6,JRE Tohoku,Higashi-Aomori,0,JR,,東北線,東青森
+0x02,0xD8,JRE Tohoku,Aomori,0,JR,,東北線,青森
+0x02,0xFE,JRE Tohoku,Suica Internet Services,0,JR,,Suicaインターネットサービス線,Suicaインターネットサービス

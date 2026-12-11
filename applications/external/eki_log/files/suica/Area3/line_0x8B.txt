@@ -1,0 +1,4 @@
+0x8B,0x01,Sendai Apt Sendai Airport,Natori,0,SA,,仙台空港線,名取
+0x8B,0x03,Sendai Apt Sendai Airport,Morisekinoshita,0,SA,,仙台空港線,杜せきのした
+0x8B,0x05,Sendai Apt Sendai Airport,Mitazono,0,SA,,仙台空港線,美田園
+0x8B,0x07,Sendai Apt Sendai Airport,Sendai Airport,0,SA,,仙台空港線,仙台空港

@@ -1,0 +1,10 @@
+0x6C,0x01,Shigaraki Shigaraki line,Kibukawa,0,SK,,信楽線,貴生川
+0x6C,0x02,Shigaraki Shigaraki line,Shigarakigushi,0,SK,,信楽線,紫香楽宮跡
+0x6C,0x03,Shigaraki Shigaraki line,Kumoi,0,SK,,信楽線,雲井
+0x6C,0x04,Shigaraki Shigaraki line,Chokushi,0,SK,,信楽線,勅旨
+0x6C,0x05,Shigaraki Shigaraki line,Gyokukeijimae,0,SK,,信楽線,玉桂寺前
+0x6C,0x06,Shigaraki Shigaraki line,Shigaraki,0,SK,,信楽線,信楽
+0x6C,0x42,JRK Nichinan,Tayoshi,0,JR,,日南線,田吉
+0x6C,0x83,JRS Yosan,Iyo-Ohira,0,JR,U07,予讃線,伊予大平
+0x6C,0x85,JRS Yosan,Iyo-Nakayama,0,JR,U08,予讃線,伊予中山
+0x6C,0x87,JRS Yosan,Iyo-Tachikawa,0,JR,U09,予讃線,伊予立川

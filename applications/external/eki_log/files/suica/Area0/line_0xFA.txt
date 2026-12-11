@@ -9,3 +9,4 @@
 0xFA,0x0B,Tokyo Monorail,Shinseibijo,9,0,MO09,東京モノレール羽田空港線,新整備場
 0xFA,0x0C,Tokyo Monorail,Haneda Airport T1,10,0,MO10,東京モノレール羽田空港線,羽田空港第1ビル
 0xFA,0x0D,Tokyo Monorail,Haneda Airport T2,11,0,MO11,東京モノレール羽田空港線,羽田空港第2ビル
+0xFA,0x08,Tokyo Mono Tokyo Monorail,Haneda,0,MO,,東京モノレール羽田線,羽田

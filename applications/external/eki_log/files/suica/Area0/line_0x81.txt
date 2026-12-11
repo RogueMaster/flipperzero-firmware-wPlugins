@@ -1,0 +1,37 @@
+0x81,0x01,Chichibu,Kumagaya,0,CR,CR09,秩父本線,熊谷
+0x81,0x03,Chichibu,Kami-Kumagaya,0,CR,CR10,秩父本線,上熊谷
+0x81,0x05,Chichibu,Isa,0,CR,CR11,秩父本線,石原
+0x81,0x07,Chichibu,Hirose-Yacho-no-Mori,0,CR,CR12,秩父本線,ひろせ野鳥の森
+0x81,0x09,Chichibu,Oaso,0,CR,CR13,秩父本線,大麻生
+0x81,0x0A,Chichibu,Aketo,0,CR,CR14,秩父本線,明戸
+0x81,0x0B,Chichibu,Takekawa,0,CR,CR15,秩父本線,武川
+0x81,0x0D,Chichibu,Nagata,0,CR,CR16,秩父本線,永田
+0x81,0x0E,Chichibu,Fukaya Hanazono,0,CR,CR17,秩父本線,ふかや花園
+0x81,0x0F,Chichibu,Omaeda,0,CR,CR18,秩父本線,小前田
+0x81,0x10,Chichibu,Sakurazawa,0,CR,CR19,秩父本線,桜沢
+0x81,0x11,Chichibu,Yorii,0,CR,CR20,秩父本線,寄居
+0x81,0x13,Chichibu,Hagure,0,CR,CR21,秩父本線,波久礼
+0x81,0x15,Chichibu,Higuchi,0,CR,CR22,秩父本線,樋口
+0x81,0x17,Chichibu,Nogami,0,CR,CR23,秩父本線,野上
+0x81,0x19,Chichibu,Nagatoro,0,CR,CR24,秩父本線,長瀞
+0x81,0x1B,Chichibu,Kami-Nagatoro,0,CR,CR25,秩父本線,上長瀞
+0x81,0x1D,Chichibu,Oyahana,0,CR,CR26,秩父本線,親鼻
+0x81,0x1F,Chichibu,Minano,0,CR,CR27,秩父本線,皆野
+0x81,0x21,Chichibu,Wado-Kuroya,0,CR,CR28,秩父本線,和銅黒谷
+0x81,0x25,Chichibu,Onohara,0,CR,CR29,秩父本線,大野原
+0x81,0x27,Chichibu,Chichibu,0,CR,CR30,秩父本線,秩父
+0x81,0x29,Chichibu,Ohanabatake,0,CR,,秩父本線,御花畑
+0x81,0x2B,Chichibu,Kagemori,0,CR,,秩父本線,影森
+0x81,0x2D,Chichibu,Urayamaguchi,0,CR,CR33,秩父本線,浦山口
+0x81,0x2F,Chichibu,Bushu-Nakagawa,0,CR,CR34,秩父本線,武州中川
+0x81,0x31,Chichibu,Bushu-Hino,0,CR,CR35,秩父本線,武州日野
+0x81,0x33,Chichibu,Shiroku,0,CR,CR36,秩父本線,白久
+0x81,0x35,Chichibu,Mitsumineguchi,0,CR,CR37,秩父本線,三峰口
+0x81,0x37,Chichibu,Socio Distribution Center,0,CR,CR08,秩父本線,ソシオ流通センター
+0x81,0x39,Chichibu,Mochida,0,CR,CR07,秩父本線,持田
+0x81,0x3B,Chichibu,Gyodashi,0,CR,CR06,秩父本線,行田市
+0x81,0x3D,Chichibu,Higashi-Gyoda,0,CR,CR05,秩父本線,東行田
+0x81,0x3F,Chichibu,Bushu-Araki,0,CR,CR04,秩父本線,武州荒木
+0x81,0x41,Chichibu,Niizato,0,CR,CR03,秩父本線,新郷
+0x81,0x42,Chichibu,Nishi-Hanyu,0,CR,CR02,秩父本線,西羽生
+0x81,0x43,Chichibu,Hanyu,0,CR,CR01,秩父本線,羽生

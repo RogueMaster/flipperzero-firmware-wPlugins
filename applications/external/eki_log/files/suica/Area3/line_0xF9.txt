@@ -1,0 +1,2 @@
+0xF9,0x41,Chiba Mono #1,Chiba-Minato,0,CM,CM01,１号線,千葉みなと
+0xF9,0x4B,Chiba Mono #1,Kenchomae,0,CM,,１号線,県庁前

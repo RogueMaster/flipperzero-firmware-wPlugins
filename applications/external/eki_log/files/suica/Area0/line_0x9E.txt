@@ -1,0 +1,5 @@
+0x9E,0x01,Tobu Kameido,Hikifune,0,TB,TS04,亀戸線,曳舟
+0x9E,0x02,Tobu Kameido,Omurai,0,TB,TS41,亀戸線,小村井
+0x9E,0x03,Tobu Kameido,Higashi-Azuma,0,TB,TS42,亀戸線,東あずま
+0x9E,0x04,Tobu Kameido,Kameidosuijin,0,TB,TS43,亀戸線,亀戸水神
+0x9E,0x05,Tobu Kameido,Kameido,0,TB,TS44,亀戸線,亀戸

@@ -1,0 +1,8 @@
+0xAA,0x01,Tobu Ogose,Sakado,0,TB,TJ26,越生線,坂戸
+0xAA,0x03,Tobu Ogose,Ipponmatsu,0,TB,TJ41,越生線,一本松
+0xAA,0x04,Tobu Ogose,Nishi-Oya,0,TB,TJ42,越生線,西大家
+0xAA,0x05,Tobu Ogose,Kawakado,0,TB,TJ43,越生線,川角
+0xAA,0x06,Tobu Ogose,Bushu-Nagase,0,TB,TJ44,越生線,武州長瀬
+0xAA,0x07,Tobu Ogose,Higashi-Moro,0,TB,TJ45,越生線,東毛呂
+0xAA,0x08,Tobu Ogose,Bushu-Karasawa,0,TB,TJ46,越生線,武州唐沢
+0xAA,0x09,Tobu Ogose,Ogose,0,TB,TJ47,越生線,越生

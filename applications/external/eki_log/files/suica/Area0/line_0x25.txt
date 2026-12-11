@@ -31,3 +31,8 @@
 0x25,0xD0,JRH Chitose,Minami-Chitose,0,JR,H14,千歳線,南千歳
 0x25,0xD2,JRH Chitose,Mimi,0,JR,H15,千歳線,美々
 0x25,0xD4,JRH Chitose,Uenae,0,JR,H16,千歳線,植苗
+0x25,0x81,JRE Kesennuma,Maeyachi,0,JR,,気仙沼線,前谷地
+0x25,0x82,JRE Kesennuma,Wabuchi,0,JR,,気仙沼線,和渕
+0x25,0x83,JRE Kesennuma,Nonodake,0,JR,,気仙沼線,のの岳
+0x25,0x84,JRE Kesennuma,Rikuzen-Toyosato,0,JR,,気仙沼線,陸前豊里
+0x25,0x86,JRE Kesennuma,Mitakedo,0,JR,,気仙沼線,御岳堂

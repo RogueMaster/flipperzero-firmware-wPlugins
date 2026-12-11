@@ -1,0 +1,18 @@
+0x86,0x32,Nagoya Sub Sakura-dori,Taiko-dori,0,NS,S01,6号線 桜通線,太閤通
+0x86,0x38,Nagoya Sub Sakura-dori,Kokusai Center,0,NS,S03,6号線 桜通線,国際センター
+0x86,0x40,Nagoya Sub Sakura-dori,Takaoka,0,NS,S06,6号線 桜通線,高岳
+0x86,0x44,Nagoya Sub Sakura-dori,Kurumamichi,0,NS,S07,6号線 桜通線,車道
+0x86,0x46,Nagoya Sub Sakura-dori,Imaike,0,NS,S08,6号線 桜通線,今池
+0x86,0x48,Nagoya Sub Sakura-dori,Fukiage,0,NS,S09,6号線 桜通線,吹上
+0x86,0x4A,Nagoya Sub Sakura-dori,Gokiso,0,NS,S10,6号線 桜通線,御器所
+0x86,0x4E,Nagoya Sub Sakura-dori,Sakurayama,0,NS,S11,6号線 桜通線,桜山
+0x86,0x50,Nagoya Sub Sakura-dori,Mizuho Kuyakusho,0,NS,S12,6号線 桜通線,瑞穂区役所
+0x86,0x52,Nagoya Sub Sakura-dori,Mizuho Undojo Nishi,0,NS,S13,6号線 桜通線,瑞穂運動場西
+0x86,0x54,Nagoya Sub Sakura-dori,Aratama-bashi,0,NS,S14,6号線 桜通線,新瑞橋
+0x86,0x56,Nagoya Sub Sakura-dori,Sakura-hommachi,0,NS,S15,6号線 桜通線,桜本町
+0x86,0x58,Nagoya Sub Sakura-dori,Tsurusato,0,NS,S16,6号線 桜通線,鶴里
+0x86,0x5A,Nagoya Sub Sakura-dori,Nonami,0,NS,S17,6号線 桜通線,野並
+0x86,0x5C,Nagoya Sub Sakura-dori,Naruko Kita,0,NS,S18,6号線 桜通線,鳴子北
+0x86,0x5E,Nagoya Sub Sakura-dori,Aioiyama,0,NS,S19,6号線 桜通線,相生山
+0x86,0x62,Nagoya Sub Sakura-dori,Kamisawa,0,NS,S20,6号線 桜通線,神沢
+0x86,0x64,Nagoya Sub Sakura-dori,Tokushige,0,NS,S21,6号線 桜通線,徳重

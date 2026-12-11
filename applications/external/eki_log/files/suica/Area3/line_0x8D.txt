@@ -1,0 +1,13 @@
+0x8D,0x14,Sendai Sub Tozai,Yagiyama Zoological Park,0,SS,T01,東西線,八木山動物公園
+0x8D,0x16,Sendai Sub Tozai,Aobayama,0,SS,T02,東西線,青葉山
+0x8D,0x18,Sendai Sub Tozai,Sendai,0,SS,T03,東西線,川内
+0x8D,0x1A,Sendai Sub Tozai,International center,0,SS,T04,東西線,国際センター
+0x8D,0x1C,Sendai Sub Tozai,Omachi Nishi-koen,0,SS,T05,東西線,大町西公園
+0x8D,0x1E,Sendai Sub Tozai,Aoba-dori Ichibancho,0,SS,T06,東西線,青葉通一番町
+0x8D,0x20,Sendai Sub Tozai,Sendai,0,SS,T07,東西線,仙台
+0x8D,0x22,Sendai Sub Tozai,Miyagino-dori,0,SS,T08,東西線,宮城野通
+0x8D,0x24,Sendai Sub Tozai,Rembo,0,SS,T09,東西線,連坊
+0x8D,0x26,Sendai Sub Tozai,Yakushido,0,SS,T10,東西線,薬師堂
+0x8D,0x28,Sendai Sub Tozai,Oroshimachi,0,SS,T11,東西線,卸町
+0x8D,0x2A,Sendai Sub Tozai,Rokuchonome,0,SS,T12,東西線,六丁の目
+0x8D,0x2C,Sendai Sub Tozai,Arai,0,SS,T13,東西線,荒井

@@ -1,0 +1,13 @@
+0xE7,0x01,Fukuoka Sub Kuko,Meinohama,0,FS,K01,1号線(空港線),姪浜
+0xE7,0x03,Fukuoka Sub Kuko,Muromi,0,FS,K02,1号線(空港線),室見
+0xE7,0x05,Fukuoka Sub Kuko,Fujisaki,0,FS,K03,1号線(空港線),藤崎
+0xE7,0x07,Fukuoka Sub Kuko,Nishijin,0,FS,K04,1号線(空港線),西新
+0xE7,0x09,Fukuoka Sub Kuko,Tojinmachi,0,FS,K05,1号線(空港線),唐人町
+0xE7,0x0B,Fukuoka Sub Kuko,Ohorikoen,0,FS,K06,1号線(空港線),大濠公園
+0xE7,0x0D,Fukuoka Sub Kuko,Akasaka,0,FS,K07,1号線(空港線),赤坂
+0xE7,0x0F,Fukuoka Sub Kuko,Tenjin,0,FS,K08,1号線(空港線),天神
+0xE7,0x11,Fukuoka Sub Kuko,Nakasu-Kawabata,0,FS,K09,1号線(空港線),中洲川端
+0xE7,0x13,Fukuoka Sub Kuko,Gion,0,FS,K10,1号線(空港線),祇園
+0xE7,0x15,Fukuoka Sub Kuko,Hakata,0,FS,K11,1号線(空港線),博多
+0xE7,0x17,Fukuoka Sub Kuko,Higashi-Hie,0,FS,K12,1号線(空港線),東比恵
+0xE7,0x19,Fukuoka Sub Kuko,Fukuokakuko,0,FS,K13,1号線(空港線),福岡空港

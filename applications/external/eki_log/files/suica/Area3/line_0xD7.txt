@@ -1,0 +1,51 @@
+0xD7,0x65,Nishitetsu Tenjin Omuta,Nishitetsu Fukuoka,0,NT,,天神大牟田線,西鉄福岡
+0xD7,0x67,Nishitetsu Tenjin Omuta,Yakuin,0,NT,,天神大牟田線,薬院
+0xD7,0x69,Nishitetsu Tenjin Omuta,Nishitetsu Hirao,0,NT,T03,天神大牟田線,西鉄平尾
+0xD7,0x6B,Nishitetsu Tenjin Omuta,Takamiya,0,NT,,天神大牟田線,高宮
+0xD7,0x6D,Nishitetsu Tenjin Omuta,Ohashi,0,NT,,天神大牟田線,大橋
+0xD7,0x6F,Nishitetsu Tenjin Omuta,Ijiri,0,NT,,天神大牟田線,井尻
+0xD7,0x70,Nishitetsu Tenjin Omuta,Ijiri,0,NT,,天神大牟田線,井尻
+0xD7,0x71,Nishitetsu Tenjin Omuta,Zasshonokuma,0,NT,T07,天神大牟田線,雑餉隈
+0xD7,0x72,Nishitetsu Tenjin Omuta,Sakuranamiki,0,NT,T08,天神大牟田線,桜並木
+0xD7,0x73,Nishitetsu Tenjin Omuta,Kasugabaru,0,NT,T09,天神大牟田線,春日原
+0xD7,0x75,Nishitetsu Tenjin Omuta,Shirakibaru,0,NT,T10,天神大牟田線,白木原
+0xD7,0x77,Nishitetsu Tenjin Omuta,Shimoori,0,NT,T11,天神大牟田線,下大利
+0xD7,0x79,Nishitetsu Tenjin Omuta,Tofuromae,0,NT,T12,天神大牟田線,都府楼前
+0xD7,0x7B,Nishitetsu Tenjin Omuta,Nishitetsu Futsukaichi,0,NT,T13,天神大牟田線,西鉄二日市
+0xD7,0x7C,Nishitetsu Tenjin Omuta,Murasaki,0,NT,T14,天神大牟田線,紫
+0xD7,0x7D,Nishitetsu Tenjin Omuta,Asakuragaido,0,NT,T15,天神大牟田線,朝倉街道
+0xD7,0x7F,Nishitetsu Tenjin Omuta,Sakuradai,0,NT,T16,天神大牟田線,桜台
+0xD7,0x81,Nishitetsu Tenjin Omuta,Chikushi,0,NT,T17,天神大牟田線,筑紫
+0xD7,0x83,Nishitetsu Tenjin Omuta,Tsuko,0,NT,T18,天神大牟田線,津古
+0xD7,0x84,Nishitetsu Tenjin Omuta,Mikunigaoka,0,NT,T19,天神大牟田線,三国が丘
+0xD7,0x85,Nishitetsu Tenjin Omuta,Mitsusawa,0,NT,T20,天神大牟田線,三沢
+0xD7,0x87,Nishitetsu Tenjin Omuta,Oho,0,NT,T21,天神大牟田線,大保
+0xD7,0x89,Nishitetsu Tenjin Omuta,Nishitetsu Ogori,0,NT,T22,天神大牟田線,西鉄小郡
+0xD7,0x8B,Nishitetsu Tenjin Omuta,Hatama,0,NT,T23,天神大牟田線,端間
+0xD7,0x8D,Nishitetsu Tenjin Omuta,Ajisaka,0,NT,T24,天神大牟田線,味坂
+0xD7,0x8F,Nishitetsu Tenjin Omuta,Miyanojin,0,NT,T25,天神大牟田線,宮の陣
+0xD7,0x91,Nishitetsu Tenjin Omuta,Kushiwara,0,NT,T26,天神大牟田線,櫛原
+0xD7,0x93,Nishitetsu Tenjin Omuta,Nishitetsu Kurume,0,NT,T27,天神大牟田線,西鉄久留米
+0xD7,0x95,Nishitetsu Tenjin Omuta,Hanabatake,0,NT,T28,天神大牟田線,花畑
+0xD7,0x97,Nishitetsu Tenjin Omuta,St. Mary's Hospital,0,NT,T29,天神大牟田線,聖マリア病院前
+0xD7,0x99,Nishitetsu Tenjin Omuta,Tsubuku,0,NT,T30,天神大牟田線,津福
+0xD7,0x9B,Nishitetsu Tenjin Omuta,Yasutake,0,NT,T31,天神大牟田線,安武
+0xD7,0x9D,Nishitetsu Tenjin Omuta,Daizenji,0,NT,T32,天神大牟田線,大善寺
+0xD7,0x9F,Nishitetsu Tenjin Omuta,Mizuma,0,NT,T33,天神大牟田線,三潴
+0xD7,0xA1,Nishitetsu Tenjin Omuta,Inuzuka,0,NT,T34,天神大牟田線,犬塚
+0xD7,0xA3,Nishitetsu Tenjin Omuta,Omizo,0,NT,T35,天神大牟田線,大溝
+0xD7,0xA5,Nishitetsu Tenjin Omuta,Hatchomuta,0,NT,T36,天神大牟田線,八丁牟田
+0xD7,0xA7,Nishitetsu Tenjin Omuta,Kamachi,0,NT,T37,天神大牟田線,蒲池
+0xD7,0xA9,Nishitetsu Tenjin Omuta,Yakabe,0,NT,T38,天神大牟田線,矢加部
+0xD7,0xAB,Nishitetsu Tenjin Omuta,Nishitetsu Yanagawa,0,NT,T39,天神大牟田線,西鉄柳川
+0xD7,0xAD,Nishitetsu Tenjin Omuta,Tokumasu,0,NT,T40,天神大牟田線,徳益
+0xD7,0xAF,Nishitetsu Tenjin Omuta,Shiotsuka,0,NT,T41,天神大牟田線,塩塚
+0xD7,0xB1,Nishitetsu Tenjin Omuta,Nishitetsu-Nakashima,0,NT,T42,天神大牟田線,西鉄中島
+0xD7,0xB3,Nishitetsu Tenjin Omuta,Enoura,0,NT,T43,天神大牟田線,江の浦
+0xD7,0xB5,Nishitetsu Tenjin Omuta,Hiraki,0,NT,T44,天神大牟田線,開
+0xD7,0xB7,Nishitetsu Tenjin Omuta,Nishitetsu-Wataze,0,NT,T45,天神大牟田線,西鉄渡瀬
+0xD7,0xB9,Nishitetsu Tenjin Omuta,Kuranaga,0,NT,T46,天神大牟田線,倉永
+0xD7,0xBB,Nishitetsu Tenjin Omuta,Higashi-Amagi,0,NT,T47,天神大牟田線,東甘木
+0xD7,0xBD,Nishitetsu Tenjin Omuta,Nishitetsu Ginsui,0,NT,T48,天神大牟田線,西鉄銀水
+0xD7,0xBF,Nishitetsu Tenjin Omuta,Shin-Sakaemachi,0,NT,T49,天神大牟田線,新栄町
+0xD7,0xC1,Nishitetsu Tenjin Omuta,Omuta,0,NT,T50,天神大牟田線,大牟田

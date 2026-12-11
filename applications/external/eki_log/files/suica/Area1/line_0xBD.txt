@@ -1,0 +1,3 @@
+0xBD,0x08,Meitetsu Monorail,Inuyama-Yuen,0,MT,IY16,モンキーパークモノレール線,犬山遊園
+0xBD,0x0A,Meitetsu Monorail,Naritasan,0,MT,,モンキーパークモノレール線,成田山
+0xBD,0x0C,Meitetsu Monorail,Dobutsuen,0,MT,,モンキーパークモノレール線,動物園

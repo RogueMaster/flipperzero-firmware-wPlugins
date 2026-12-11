@@ -1,0 +1,17 @@
+0x4C,0x01,Noto Noto Railway Noto,Anamizu,0,NT,,能登線,穴水
+0x4C,0x13,Noto Noto Railway Noto,Jomon-Mawaki,0,NT,,能登線,縄文真脇
+0x4C,0x41,JRK Kashii,Saitozaki,0,JR,JD01,香椎線,西戸崎
+0x4C,0x42,JRK Kashii,Umi-no-Nakamichi,0,JR,JD02,香椎線,海ノ中道
+0x4C,0x44,JRK Kashii,Gannosu,0,JR,JD03,香椎線,雁ノ巣
+0x4C,0x45,JRK Kashii,Nata,0,JR,,香椎線,奈多
+0x4C,0x46,JRK Kashii,Wajiro,0,JR,,香椎線,和白
+0x4C,0x49,JRK Kashii,Kashii-Jingu,0,JR,JD07,香椎線,香椎神宮
+0x4C,0x4A,JRK Kashii,Maimatsubara,0,JR,JD08,香椎線,舞松原
+0x4C,0x4B,JRK Kashii,Doi,0,JR,JD09,香椎線,土井
+0x4C,0x4C,JRK Kashii,Iga,0,JR,JD10,香椎線,伊賀
+0x4C,0x4D,JRK Kashii,Chojabaru,0,JR,JD11,香椎線,長者原
+0x4C,0x4E,JRK Kashii,Sakado,0,JR,JD12,香椎線,酒殿
+0x4C,0x4F,JRK Kashii,Sue,0,JR,JD13,香椎線,須恵
+0x4C,0x50,JRK Kashii,Sue-Chuo,0,JR,JD14,香椎線,須恵中央
+0x4C,0x51,JRK Kashii,Shinbaru,0,JR,JD15,香椎線,新原
+0x4C,0x52,JRK Kashii,Umi,0,JR,JD16,香椎線,宇美

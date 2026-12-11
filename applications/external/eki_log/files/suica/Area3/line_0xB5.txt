@@ -1,0 +1,15 @@
+0xB5,0x01,Ibara,Soja,0,IB,,井原線,総社
+0xB5,0x03,Ibara,Kiyone,0,IB,,井原線,清音
+0xB5,0x05,Ibara,Kawabejuku,0,IB,,井原線,川辺宿
+0xB5,0x07,Ibara,Kibinomakibi,0,IB,,井原線,吉備真備
+0xB5,0x09,Ibara,Bitchu-Kurese,0,IB,,井原線,備中呉妹
+0xB5,0x0B,Ibara,Mitani,0,IB,,井原線,三谷
+0xB5,0x0D,Ibara,Yakage,0,IB,,井原線,矢掛
+0xB5,0x0F,Ibara,Oda,0,IB,,井原線,小田
+0xB5,0x11,Ibara,Sounnosato-Ebara,0,IB,,井原線,早雲の里荏原
+0xB5,0x13,Ibara,Ibara,0,IB,,井原線,井原
+0xB5,0x15,Ibara,Izue,0,IB,,井原線,いずえ
+0xB5,0x17,Ibara,Komoriutanosato-Takaya,0,IB,,井原線,子守唄の里高屋
+0xB5,0x19,Ibara,Goryo,0,IB,,井原線,御領
+0xB5,0x1B,Ibara,Yuno,0,IB,,井原線,湯野
+0xB5,0x1D,Ibara,Kannabe,0,IB,,井原線,神辺

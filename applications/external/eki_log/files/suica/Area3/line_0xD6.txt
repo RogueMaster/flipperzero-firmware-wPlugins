@@ -1,0 +1,16 @@
+0xD6,0x33,Nishitetsu Kaizuka,Tsuyazaki,0,NT,,宮地岳線,津屋崎
+0xD6,0x35,Nishitetsu Kaizuka,Miyajidake,0,NT,,宮地岳線,宮地岳
+0xD6,0x37,Nishitetsu Kaizuka,Nishitetsu-Fukuma,0,NT,,宮地岳線,西鉄福間
+0xD6,0x39,Nishitetsu Kaizuka,Hanami,0,NT,,宮地岳線,花見
+0xD6,0x3B,Nishitetsu Kaizuka,Nishitetsu-Koga,0,NT,,宮地岳線,西鉄古賀
+0xD6,0x3D,Nishitetsu Kaizuka,Koga-Golfjomae,0,NT,,宮地岳線,古賀ゴルフ場前
+0xD6,0x3F,Nishitetsu Kaizuka,Nishitetsu Shingu,0,NT,,貝塚線,西鉄新宮
+0xD6,0x41,Nishitetsu Kaizuka,Mitoma,0,NT,,貝塚線,三苫
+0xD6,0x43,Nishitetsu Kaizuka,Wajiro,0,NT,,貝塚線,和白
+0xD6,0x45,Nishitetsu Kaizuka,Tonoharu,0,NT,,貝塚線,唐の原
+0xD6,0x47,Nishitetsu Kaizuka,Kashii-Kaenmae,0,NT,,貝塚線,香椎花園前
+0xD6,0x49,Nishitetsu Kaizuka,Nishitetsu Kashii,0,NT,,貝塚線,西鉄香椎
+0xD6,0x4B,Nishitetsu Kaizuka,Kashii-Miyamae,0,NT,,貝塚線,香椎宮前
+0xD6,0x4D,Nishitetsu Kaizuka,Nishitetsuchihaya,0,NT,,貝塚線,西鉄千早
+0xD6,0x4F,Nishitetsu Kaizuka,Najima,0,NT,,貝塚線,名島
+0xD6,0x51,Nishitetsu Kaizuka,Kaizuka,0,NT,,貝塚線,貝塚

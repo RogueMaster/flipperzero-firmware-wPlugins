@@ -1,0 +1,20 @@
+0x83,0x1E,Nagoya Sub Tsurumai,Kami-Otai,0,NS,T01,3号線 鶴舞線,上小田井
+0x83,0x20,Nagoya Sub Tsurumai,Shonai Ryokuchi Koen,0,NS,T02,3号線 鶴舞線,庄内緑地公園
+0x83,0x24,Nagoya Sub Tsurumai,Shonai-dori,0,NS,T03,3号線 鶴舞線,庄内通
+0x83,0x28,Nagoya Sub Tsurumai,Joshin,0,NS,T04,3号線 鶴舞線,浄心
+0x83,0x2A,Nagoya Sub Tsurumai,Sengen-cho,0,NS,T05,3号線 鶴舞線,浅間町
+0x83,0x2C,Nagoya Sub Tsurumai,Marunouchi,0,NS,T06,3号線 鶴舞線,丸の内
+0x83,0x30,Nagoya Sub Tsurumai,Fushimi,0,NS,T07,3号線 鶴舞線,伏見
+0x83,0x34,Nagoya Sub Tsurumai,Osu Kannon,0,NS,T08,3号線 鶴舞線,大須観音
+0x83,0x36,Nagoya Sub Tsurumai,Kamimaezu,0,NS,T09,3号線 鶴舞線,上前津
+0x83,0x38,Nagoya Sub Tsurumai,Tsurumai,0,NS,T10,3号線 鶴舞線,鶴舞
+0x83,0x3C,Nagoya Sub Tsurumai,Arahata,0,NS,T11,3号線 鶴舞線,荒畑
+0x83,0x3E,Nagoya Sub Tsurumai,Gokiso,0,NS,T12,3号線 鶴舞線,御器所
+0x83,0x42,Nagoya Sub Tsurumai,Kawana,0,NS,T13,3号線 鶴舞線,川名
+0x83,0x44,Nagoya Sub Tsurumai,Irinaka,0,NS,T14,3号線 鶴舞線,いりなか
+0x83,0x48,Nagoya Sub Tsurumai,Yagoto,0,NS,T15,3号線 鶴舞線,八事
+0x83,0x4C,Nagoya Sub Tsurumai,Shiogama-guchi,0,NS,T16,3号線 鶴舞線,塩釜口
+0x83,0x50,Nagoya Sub Tsurumai,Ueta,0,NS,T17,3号線 鶴舞線,植田
+0x83,0x52,Nagoya Sub Tsurumai,Hara,0,NS,T18,3号線 鶴舞線,原
+0x83,0x54,Nagoya Sub Tsurumai,Hirabari,0,NS,T19,3号線 鶴舞線,平針
+0x83,0x58,Nagoya Sub Tsurumai,Akaike,0,NS,T20,3号線 鶴舞線,赤池

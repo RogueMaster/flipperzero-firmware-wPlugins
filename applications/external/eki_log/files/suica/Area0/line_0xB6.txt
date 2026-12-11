@@ -1,0 +1,24 @@
+0xB6,0x01,Keisei Matsudo,Matsudo,0,KS,,松戸線,松戸
+0xB6,0x02,Keisei Matsudo,Kamihongo,0,KS,SL02,松戸線,上本郷
+0xB6,0x03,Keisei Matsudo,Matsudo-Shinden,0,KS,SL03,松戸線,松戸新田
+0xB6,0x04,Keisei Matsudo,Minoridai,0,KS,SL04,松戸線,みのり台
+0xB6,0x05,Keisei Matsudo,Yabashira,0,KS,SL05,松戸線,八柱
+0xB6,0x06,Keisei Matsudo,Tokiwadaira,0,KS,SL06,松戸線,常盤平
+0xB6,0x08,Keisei Matsudo,Goko,0,KS,SL07,松戸線,五香
+0xB6,0x09,Keisei Matsudo,Motoyama,0,KS,SL08,松戸線,元山
+0xB6,0x0A,Keisei Matsudo,Kunugiyama,0,KS,SL09,松戸線,くぬぎ山
+0xB6,0x0B,Keisei Matsudo,Kita-Hatsutomi,0,KS,SL10,松戸線,北初富
+0xB6,0x0C,Keisei Matsudo,Shin-Kamagaya,0,KS,SL11,松戸線,新鎌ヶ谷
+0xB6,0x0D,Keisei Matsudo,Hatsutomi,0,KS,SL12,松戸線,初富
+0xB6,0x0E,Keisei Matsudo,Kamagaya-Daibutsu,0,KS,SL13,松戸線,鎌ヶ谷大仏
+0xB6,0x0F,Keisei Matsudo,Futawamukodai,0,KS,SL14,松戸線,二和向台
+0xB6,0x10,Keisei Matsudo,Misaki,0,KS,SL15,松戸線,三咲
+0xB6,0x11,Keisei Matsudo,Takifudo,0,KS,SL16,松戸線,滝不動
+0xB6,0x12,Keisei Matsudo,Takanekodan,0,KS,SL17,松戸線,高根公団
+0xB6,0x13,Keisei Matsudo,Takanekido,0,KS,SL18,松戸線,高根木戸
+0xB6,0x14,Keisei Matsudo,Kita-Narashino,0,KS,SL19,松戸線,北習志野
+0xB6,0x15,Keisei Matsudo,Narashino,0,KS,SL20,松戸線,習志野
+0xB6,0x16,Keisei Matsudo,Yakuendai,0,KS,SL21,松戸線,薬園台
+0xB6,0x17,Keisei Matsudo,Maebara,0,KS,SL22,松戸線,前原
+0xB6,0x18,Keisei Matsudo,Shin-Tsudanuma,0,KS,SL23,松戸線,新津田沼
+0xB6,0x19,Keisei Matsudo,Keisei Tsudanuma,0,KS,SL24,松戸線,京成津田沼

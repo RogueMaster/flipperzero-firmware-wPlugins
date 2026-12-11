@@ -8,3 +8,6 @@
 0xD3,0x0F,Setagaya,Yamashita,8,0,SG08,世田谷線,山下
 0xD3,0x11,Setagaya,Matsubara,9,0,SG09,世田谷線,松原
 0xD3,0x12,Setagaya,Shimo-takaido,10,0,SG10,世田谷線,下高井戸
+0xD3,0x35,Tokyu Yokohama Minatomirai Railway Kodomonokuni,Nagatsuta,0,TK,KD01,こどもの国線,長津田
+0xD3,0x37,Tokyu Yokohama Minatomirai Railway Kodomonokuni,Onda,0,TK,KD02,こどもの国線,恩田
+0xD3,0x3A,Tokyu Yokohama Minatomirai Railway Kodomonokuni,Kodomonokuni,0,TK,KD03,こどもの国線,こどもの国

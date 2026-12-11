@@ -18,3 +18,5 @@
 0x81,0x30,#1 Midosuji,Kitahanada,28,0,M28,1号線(御堂筋線),北花田
 0x81,0x31,#1 Midosuji,Shinkanaoka,29,0,M29,1号線(御堂筋線),新金岡
 0x81,0x32,#1 Midosuji,Nakamozu,30,0,M30,1号線(御堂筋線),中百舌鳥
+0x81,0x01,Osaka Metro Honkyoku,Baitenhanbai-yo,0,OM,,本局線,売店販売用
+0x81,0x87,Osaka Metro Honkyoku,Zensenteiki,0,OM,,,* 大阪市高速電気軌道 全線

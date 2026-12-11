@@ -1,0 +1,11 @@
+0xCB,0x01,Tarumi,Ogaki,0,TR,TR01,樽見線,大垣
+0xCB,0x03,Tarumi,Higashi-Ogaki,0,TR,TR02,樽見線,東大垣
+0xCB,0x05,Tarumi,Yokoya,0,TR,TR03,樽見線,横屋
+0xCB,0x07,Tarumi,Jukujo,0,TR,TR04,樽見線,十九条
+0xCB,0x09,Tarumi,Mieji,0,TR,TR05,樽見線,美江寺
+0xCB,0x0B,Tarumi,Kitagata-Makuwa,0,TR,TR06,樽見線,北方真桑
+0xCB,0x0C,Tarumi,Morera-Gifu,0,TR,TR07,樽見線,モレラ岐阜
+0xCB,0x0D,Tarumi,Itonuki,0,TR,TR08,樽見線,糸貫
+0xCB,0x0F,Tarumi,Motosu,0,TR,TR09,樽見線,本巣
+0xCB,0x10,Tarumi,Oribe,0,TR,TR10,樽見線,織部
+0xCB,0x11,Tarumi,Kochibora,0,TR,TR11,樽見線,木知原

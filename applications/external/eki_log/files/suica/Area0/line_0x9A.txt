@@ -1,0 +1,10 @@
+0x9A,0x0C,Yokohama Sub Green,Hiyoshi,0,YS,G10,4号線,日吉
+0x9A,0x0E,Yokohama Sub Green,Hiyoshi-Honcho,0,YS,G09,4号線,日吉本町
+0x9A,0x10,Yokohama Sub Green,Takada,0,YS,G08,4号線,高田
+0x9A,0x12,Yokohama Sub Green,Higashi-Yamata,0,YS,G07,4号線,東山田
+0x9A,0x14,Yokohama Sub Green,Kita-Yamata,0,YS,G06,4号線,北山田
+0x9A,0x16,Yokohama Sub Green,Center-Kita,0,YS,G05,4号線,センター北
+0x9A,0x18,Yokohama Sub Green,Center-Minami,0,YS,G04,4号線,センター南
+0x9A,0x1A,Yokohama Sub Green,Tsuzuki-Fureai-no-Oka,0,YS,G03,4号線,都筑ふれあいの丘
+0x9A,0x1C,Yokohama Sub Green,Kawawacho,0,YS,G02,4号線,川和町
+0x9A,0x1E,Yokohama Sub Green,Nakayama,0,YS,G01,4号線,中山

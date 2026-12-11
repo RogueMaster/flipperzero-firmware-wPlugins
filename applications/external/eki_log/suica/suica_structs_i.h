@@ -122,7 +122,7 @@ typedef struct {
     uint8_t month_n;
 } SuicaStats;
 
-#define SUICA_TOTAL_STATIONS 3504 // rows in files/suica (tools/gen_jp.py)
+#define SUICA_TOTAL_STATIONS 6436 // distinct station names in files/suica
 #define SUICA_ACH_NUM        12
 
 typedef struct {

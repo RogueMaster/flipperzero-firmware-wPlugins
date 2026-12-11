@@ -1,0 +1,7 @@
+0xC1,0x01,Tango Miyafuku,Fukuchiyama,0,KT,,宮福線,福知山
+0xC1,0x03,Tango Miyafuku,Fukuchiyama-shimin-byoin-guchi,0,KT,,宮福線,福知山市民病院口
+0xC1,0x05,Tango Miyafuku,Aragakashinokidai,0,KT,,宮福線,荒河かしの木台
+0xC1,0x07,Tango Miyafuku,Maki,0,KT,,宮福線,牧
+0xC1,0x09,Tango Miyafuku,Shimo-Amazu,0,KT,,宮福線,下天津
+0xC1,0x0B,Tango Miyafuku,Gujo,0,KT,,宮福線,公庄
+0xC1,0x0D,Tango Miyafuku,Oe,0,KT,TA03,宮福線,大江

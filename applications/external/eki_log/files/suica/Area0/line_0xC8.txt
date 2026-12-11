@@ -1,0 +1,7 @@
+0xC8,0x01,Keio Takao,Kitano,0,KO,KO33,高尾線,北野
+0xC8,0x02,Keio Takao,Keio-Katakura,0,KO,KO48,高尾線,京王片倉
+0xC8,0x03,Keio Takao,Yamada,0,KO,KO49,高尾線,山田
+0xC8,0x04,Keio Takao,Mejirodai,0,KO,KO50,高尾線,めじろ台
+0xC8,0x05,Keio Takao,Hazama,0,KO,KO51,高尾線,狭間
+0xC8,0x06,Keio Takao,Takao,0,KO,KO52,高尾線,高尾
+0xC8,0x07,Keio Takao,Takaosanguchi,0,KO,KO53,高尾線,高尾山口

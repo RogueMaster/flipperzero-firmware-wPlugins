@@ -1,0 +1,16 @@
+0x99,0x14,Yokohama Sub Blue,Kannai,0,YS,B18,3号線,関内
+0x99,0x16,Yokohama Sub Blue,Sakuragicho,0,YS,,3号線,桜木町
+0x99,0x18,Yokohama Sub Blue,Takashimacho,0,YS,B19,3号線,高島町
+0x99,0x1A,Yokohama Sub Blue,Yokohama,0,YS,B20,3号線,横浜
+0x99,0x1C,Yokohama Sub Blue,Mitsuzawa-shimocho,0,YS,B21,3号線,三ツ沢下町
+0x99,0x1E,Yokohama Sub Blue,Mitsuzawa-kamicho,0,YS,B22,3号線,三ツ沢上町
+0x99,0x20,Yokohama Sub Blue,Katakuracho,0,YS,B23,3号線,片倉町
+0x99,0x22,Yokohama Sub Blue,Kishine-koen,0,YS,B24,3号線,岸根公園
+0x99,0x24,Yokohama Sub Blue,Shin-Yokohama,0,YS,B25,3号線,新横浜
+0x99,0x26,Yokohama Sub Blue,Kita Shin-Yokohama,0,YS,B26,3号線,北新横浜
+0x99,0x28,Yokohama Sub Blue,Nippa,0,YS,B27,3号線,新羽
+0x99,0x2A,Yokohama Sub Blue,Nakamachidai,0,YS,B28,3号線,仲町台
+0x99,0x2C,Yokohama Sub Blue,Center-Minami,0,YS,B29,3号線,センター南
+0x99,0x2E,Yokohama Sub Blue,Center-Kita,0,YS,B30,3号線,センター北
+0x99,0x30,Yokohama Sub Blue,Nakagawa,0,YS,B31,3号線,中川
+0x99,0x32,Yokohama Sub Blue,Azamino,0,YS,B32,3号線,あざみ野

@@ -1,0 +1,12 @@
+0xC7,0x01,Keio Sagamihara,Chofu,0,KO,KO18,相模原線,調布
+0xC7,0x02,Keio Sagamihara,Keio-Tamagawa,0,KO,KO35,相模原線,京王多摩川
+0xC7,0x03,Keio Sagamihara,Keio-inadazutsumi,0,KO,KO36,相模原線,京王稲田堤
+0xC7,0x04,Keio Sagamihara,Keio-Yomiuri-Land,0,KO,KO37,相模原線,京王よみうりランド
+0xC7,0x05,Keio Sagamihara,Inagi,0,KO,KO38,相模原線,稲城
+0xC7,0x06,Keio Sagamihara,Wakabadai,0,KO,KO39,相模原線,若葉台
+0xC7,0x07,Keio Sagamihara,Keio-nagayama,0,KO,KO40,相模原線,京王永山
+0xC7,0x08,Keio Sagamihara,Keio-tama-center,0,KO,KO41,相模原線,京王多摩センター
+0xC7,0x09,Keio Sagamihara,Keio-Horinouchi,0,KO,KO42,相模原線,京王堀之内
+0xC7,0x0A,Keio Sagamihara,Minami-Osawa,0,KO,KO43,相模原線,南大沢
+0xC7,0x0B,Keio Sagamihara,Tamasakai,0,KO,KO44,相模原線,多摩境
+0xC7,0x0C,Keio Sagamihara,Hashimoto,0,KO,KO45,相模原線,橋本

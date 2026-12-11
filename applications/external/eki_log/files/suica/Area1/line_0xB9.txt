@@ -1,0 +1,18 @@
+0xB9,0x08,Meitetsu Kakamigahara,Meitetsu Gifu,0,MT,,各務原線,名鉄岐阜
+0xB9,0x0A,Meitetsu Kakamigahara,Tagami,0,MT,KG16,各務原線,田神
+0xB9,0x0C,Meitetsu Kakamigahara,Hosobata,0,MT,KG15,各務原線,細畑
+0xB9,0x0E,Meitetsu Kakamigahara,Kiridoshi,0,MT,KG14,各務原線,切通
+0xB9,0x10,Meitetsu Kakamigahara,Tejikara,0,MT,KG13,各務原線,手力
+0xB9,0x12,Meitetsu Kakamigahara,Takadabashi,0,MT,KG12,各務原線,高田橋
+0xB9,0x14,Meitetsu Kakamigahara,Shin-Kano,0,MT,KG11,各務原線,新加納
+0xB9,0x16,Meitetsu Kakamigahara,Shin-Naka,0,MT,KG10,各務原線,新那加
+0xB9,0x18,Meitetsu Kakamigahara,Shimin-Koen-mae,0,MT,KG09,各務原線,市民公園前
+0xB9,0x1A,Meitetsu Kakamigahara,Kakamigahara-Shiyakusho-mae,0,MT,KG08,各務原線,各務原市役所前
+0xB9,0x1C,Meitetsu Kakamigahara,Rokken,0,MT,KG07,各務原線,六軒
+0xB9,0x1E,Meitetsu Kakamigahara,Mikakino,0,MT,KG06,各務原線,三柿野
+0xB9,0x20,Meitetsu Kakamigahara,Nijikken,0,MT,KG05,各務原線,二十軒
+0xB9,0x22,Meitetsu Kakamigahara,Meiden Kakamigahara,0,MT,KG04,各務原線,名電各務原
+0xB9,0x24,Meitetsu Kakamigahara,Ramie only torrent,0,MT,KG03,各務原線,苧ケ瀬
+0xB9,0x26,Meitetsu Kakamigahara,Haba,0,MT,KG02,各務原線,羽場
+0xB9,0x28,Meitetsu Kakamigahara,Unumajuku,0,MT,KG01,各務原線,鵜沼宿
+0xB9,0x2A,Meitetsu Kakamigahara,Shin-Unuma,0,MT,,各務原線,新鵜沼

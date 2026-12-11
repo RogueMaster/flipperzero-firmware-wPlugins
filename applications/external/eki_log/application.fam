@@ -11,6 +11,6 @@ App(
     fap_category="NFC",
     fap_author="xBuneZ",
     fap_weburl="https://github.com/xBuneZ/eki-log",
-    fap_version="0.6",
+    fap_version="0.7",
     fap_description="Japanese transit IC cards (Suica, PASMO, ICOCA...): history that keeps growing, calendar, stats, CSV",
 )

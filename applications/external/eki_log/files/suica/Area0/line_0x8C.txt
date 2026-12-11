@@ -1,0 +1,3 @@
+0x8C,0x01,Choshi Choshi Electric,Choshi,0,CD,CD01,銚子電気鉄道線,銚子
+0x8C,0x0D,Choshi Choshi Electric,Inuboh,0,CD,CD09,銚子電気鉄道線,犬吠
+0x8C,0x0F,Choshi Choshi Electric,Tokawa,0,CD,CD10,銚子電気鉄道線,外川

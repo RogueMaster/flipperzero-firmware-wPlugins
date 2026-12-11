@@ -1,0 +1,16 @@
+0xFF,0x02,Izukyu Izu Kyuko,Ito,0,IK,IZ01,伊豆急行線,伊東
+0xFF,0x04,Izukyu Izu Kyuko,Minami-Ito,0,IK,IZ02,伊豆急行線,南伊東
+0xFF,0x06,Izukyu Izu Kyuko,Kawana,0,IK,IZ03,伊豆急行線,川奈
+0xFF,0x08,Izukyu Izu Kyuko,Futo,0,IK,IZ04,伊豆急行線,富戸
+0xFF,0x09,Izukyu Izu Kyuko,Jogasaki-Kaigan,0,IK,IZ05,伊豆急行線,城ヶ崎海岸
+0xFF,0x0A,Izukyu Izu Kyuko,Izu-Kogen,0,IK,IZ06,伊豆急行線,伊豆高原
+0xFF,0x0C,Izukyu Izu Kyuko,Izu-Okawa,0,IK,IZ07,伊豆急行線,伊豆大川
+0xFF,0x0E,Izukyu Izu Kyuko,Izu-Hokkawa,0,IK,IZ08,伊豆急行線,伊豆北川
+0xFF,0x10,Izukyu Izu Kyuko,Izu-Atagawa,0,IK,IZ09,伊豆急行線,伊豆熱川
+0xFF,0x12,Izukyu Izu Kyuko,Katase-Shirata,0,IK,IZ10,伊豆急行線,片瀬白田
+0xFF,0x14,Izukyu Izu Kyuko,Izu-Inatori,0,IK,IZ11,伊豆急行線,伊豆稲取
+0xFF,0x16,Izukyu Izu Kyuko,Imaihama-Kaigan,0,IK,IZ12,伊豆急行線,今井浜海岸
+0xFF,0x18,Izukyu Izu Kyuko,Kawazu,0,IK,IZ13,伊豆急行線,河津
+0xFF,0x1A,Izukyu Izu Kyuko,Inazusa,0,IK,IZ14,伊豆急行線,稲梓
+0xFF,0x1C,Izukyu Izu Kyuko,Rendaiji,0,IK,IZ15,伊豆急行線,蓮台寺
+0xFF,0x1E,Izukyu Izu Kyuko,Izukyu Shimoda,0,IK,IZ16,伊豆急行線,伊豆急下田

@@ -1,0 +1,10 @@
+0x93,0x01,Sotetsu Izumino,Futamatagawa,0,SO,SO10,いずみ野線,二俣川
+0x93,0x02,Sotetsu Izumino,Minami-Makigahara,0,SO,SO31,いずみ野線,南万騎が原
+0x93,0x03,Sotetsu Izumino,Ryokuentoshi,0,SO,SO32,いずみ野線,緑園都市
+0x93,0x04,Sotetsu Izumino,Yayoidai,0,SO,SO33,いずみ野線,弥生台
+0x93,0x05,Sotetsu Izumino,Izumino,0,SO,SO34,いずみ野線,いずみ野
+0x93,0x07,Sotetsu Izumino,Izumi-chuo,0,SO,SO35,いずみ野線,いずみ中央
+0x93,0x08,Sotetsu Izumino,Yumegaoka,0,SO,SO36,いずみ野線,ゆめが丘
+0x93,0x09,Sotetsu Izumino,Shonandai,0,SO,SO37,いずみ野線,湘南台
+0x93,0x83,Sotetsu Shin-Yokohama,Hazawa Yokohama-Kokudai,0,SO,SO51,相鉄新横浜線,羽沢横浜国大
+0x93,0x85,Sotetsu Shin-Yokohama,Shin-Yokohama,0,SO,,相鉄新横浜線,新横浜

@@ -1,0 +1,17 @@
+0x8C,0x0E,Sendai Sub Namboku,Izumi-Chuo,0,SS,N01,南北線,泉中央
+0x8C,0x10,Sendai Sub Namboku,Yaotome,0,SS,N02,南北線,八乙女
+0x8C,0x12,Sendai Sub Namboku,Kuromatsu,0,SS,N03,南北線,黒松
+0x8C,0x14,Sendai Sub Namboku,Asahigaoka,0,SS,N04,南北線,旭ヶ丘
+0x8C,0x16,Sendai Sub Namboku,Dainohara,0,SS,N05,南北線,台原
+0x8C,0x18,Sendai Sub Namboku,Kita-Sendai,0,SS,N06,南北線,北仙台
+0x8C,0x1A,Sendai Sub Namboku,Kita-Yobancho,0,SS,N07,南北線,北四番丁
+0x8C,0x1C,Sendai Sub Namboku,Kotodai-Koen,0,SS,N08,南北線,勾当台公園
+0x8C,0x1E,Sendai Sub Namboku,Hirose-dori,0,SS,N09,南北線,広瀬通
+0x8C,0x20,Sendai Sub Namboku,Sendai,0,SS,N10,南北線,仙台
+0x8C,0x22,Sendai Sub Namboku,Itsutsubashi,0,SS,N11,南北線,五橋
+0x8C,0x24,Sendai Sub Namboku,Atagobashi,0,SS,N12,南北線,愛宕橋
+0x8C,0x26,Sendai Sub Namboku,Kawaramachi,0,SS,N13,南北線,河原町
+0x8C,0x28,Sendai Sub Namboku,Nagamachi-Itchome,0,SS,N14,南北線,長町一丁目
+0x8C,0x2A,Sendai Sub Namboku,Nagamachi,0,SS,N15,南北線,長町
+0x8C,0x2C,Sendai Sub Namboku,Nagamachi-Minami,0,SS,N16,南北線,長町南
+0x8C,0x2E,Sendai Sub Namboku,Tomizawa,0,SS,N17,南北線,富沢

@@ -1,0 +1,10 @@
+0xA4,0x01,Tobu Kinugawa,Shimo-Imaichi,0,TB,TN23,鬼怒川線,下今市
+0xA4,0x02,Tobu Kinugawa,Daiyamuko,0,TB,TN51,鬼怒川線,大谷向
+0xA4,0x04,Tobu Kinugawa,Okuwa,0,TB,TN52,鬼怒川線,大桑
+0xA4,0x06,Tobu Kinugawa,Shin-Takatoku,0,TB,TN53,鬼怒川線,新高徳
+0xA4,0x08,Tobu Kinugawa,Kosagoe,0,TB,TN54,鬼怒川線,小佐越
+0xA4,0x09,Tobu Kinugawa,Tobu World Square,0,TB,TN55,鬼怒川線,東武ワールドスクウェア
+0xA4,0x0A,Tobu Kinugawa,Kinugawa-Onsen,0,TB,TN56,鬼怒川線,鬼怒川温泉
+0xA4,0x0B,Tobu Kinugawa,Kinugawa-Koen,0,TB,TN57,鬼怒川線,鬼怒川公園
+0xA4,0x0C,Tobu Kinugawa,Shin-Fujiwara,0,TB,TN58,鬼怒川線,新藤原
+0xA4,0x1D,Kambara Kanbara Tetsudo line,Gosen,0,KB,,蒲原鉄道線,五泉

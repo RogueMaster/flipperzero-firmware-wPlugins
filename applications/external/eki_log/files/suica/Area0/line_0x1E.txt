@@ -1,0 +1,8 @@
+0x1E,0x02,JRE Yokosuka,Kita-Kamakura,0,JR,JO08,横須賀線,北鎌倉
+0x1E,0x03,JRE Yokosuka,Kamakura,0,JR,JO07,横須賀線,鎌倉
+0x1E,0x04,JRE Yokosuka,Zushi,0,JR,JO06,横須賀線,逗子
+0x1E,0x06,JRE Yokosuka,Higashi-Zushi,0,JR,JO05,横須賀線,東逗子
+0x1E,0x07,JRE Yokosuka,Taura,0,JR,JO04,横須賀線,田浦
+0x1E,0x08,JRE Yokosuka,Yokosuka,0,JR,JO03,横須賀線,横須賀
+0x1E,0x09,JRE Yokosuka,Kinugasa,0,JR,JO02,横須賀線,衣笠
+0x1E,0x0B,JRE Yokosuka,Kurihama,0,JR,JO01,横須賀線,久里浜

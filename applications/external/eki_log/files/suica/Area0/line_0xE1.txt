@@ -1,0 +1,17 @@
+0xE1,0x01,Odakyu Enoshima,Sagami-Ono,0,OH,,江ノ島線,相模大野
+0xE1,0x02,Odakyu Enoshima,Higashi-Rinkan,0,OH,OE01,江ノ島線,東林間
+0xE1,0x03,Odakyu Enoshima,Chuo-Rinkan,0,OH,OE02,江ノ島線,中央林間
+0xE1,0x04,Odakyu Enoshima,Minami-Rinkan,0,OH,OE03,江ノ島線,南林間
+0xE1,0x05,Odakyu Enoshima,Tsuruma,0,OH,OE04,江ノ島線,鶴間
+0xE1,0x07,Odakyu Enoshima,Yamato,0,OH,OE05,江ノ島線,大和
+0xE1,0x08,Odakyu Enoshima,Sakuragaoka,0,OH,OE06,江ノ島線,桜ヶ丘
+0xE1,0x09,Odakyu Enoshima,Koza-Shibuya,0,OH,OE07,江ノ島線,高座渋谷
+0xE1,0x0B,Odakyu Enoshima,Chogo,0,OH,OE08,江ノ島線,長後
+0xE1,0x0C,Odakyu Enoshima,Shonandai,0,OH,OE09,江ノ島線,湘南台
+0xE1,0x0D,Odakyu Enoshima,Mutsuai-Nichidaimae,0,OH,OE10,江ノ島線,六会日大前
+0xE1,0x0E,Odakyu Enoshima,Zengyo,0,OH,OE11,江ノ島線,善行
+0xE1,0x0F,Odakyu Enoshima,Fujisawa-Hommachi,0,OH,OE12,江ノ島線,藤沢本町
+0xE1,0x10,Odakyu Enoshima,Fujisawa,0,OH,OE13,江ノ島線,藤沢
+0xE1,0x11,Odakyu Enoshima,Hon-Kugenuma,0,OH,OE14,江ノ島線,本鵠沼
+0xE1,0x12,Odakyu Enoshima,Kugenuma-Kaigan,0,OH,OE15,江ノ島線,鵠沼海岸
+0xE1,0x14,Odakyu Enoshima,Katase-Enoshima,0,OH,OE16,江ノ島線,片瀬江ノ島

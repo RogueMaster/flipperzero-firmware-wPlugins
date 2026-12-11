@@ -1,0 +1,3 @@
+0x8A,0x01,Kantetsu Ryugasaki,Sanuki,0,KT,,竜ヶ崎線,佐貫
+0x8A,0x03,Kantetsu Ryugasaki,Ireji,0,KT,,竜ヶ崎線,入地
+0x8A,0x05,Kantetsu Ryugasaki,Ryugasaki,0,KT,,竜ヶ崎線,竜ヶ崎

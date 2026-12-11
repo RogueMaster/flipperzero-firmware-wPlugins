@@ -1,1 +1,5 @@
 0x62,0x03,JRW Sanyo,Wadamisaki,0,JR,K06,山陽線,和田岬
+0x62,0x4F,JRK Kyudai,Chikugo-Oishi,0,JR,,久大本線,筑後大石
+0x62,0x51,JRK Kyudai,Yoake,0,JR,,久大本線,夜明
+0x62,0x54,JRK Kyudai,Hita,0,JR,,久大本線,日田
+0x62,0x63,JRK Kyudai,Yufuin,0,JR,,久大本線,由布院

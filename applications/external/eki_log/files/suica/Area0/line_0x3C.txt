@@ -1,0 +1,14 @@
+0x3C,0x0C,JRE Kashima,Kashima Soccer Stadium,0,JR,,鹿島線,鹿島サッカースタジアム
+0x3C,0x0D,JRE Kashima,Kashima-Jingu,0,JR,,鹿島線,鹿島神宮
+0x3C,0x0E,JRE Kashima,Nobukata,0,JR,,鹿島線,延方
+0x3C,0x10,JRE Kashima,Itako,0,JR,,鹿島線,潮来
+0x3C,0x11,JRE Kashima,Junikyo,0,JR,,鹿島線,十二橋
+0x3C,0x81,JRE Oga,Oiwake,0,JR,,男鹿線,追分
+0x3C,0x82,JRE Oga,Detohama,0,JR,,男鹿線,出戸浜
+0x3C,0x83,JRE Oga,Kami-Futada,0,JR,,男鹿線,上二田
+0x3C,0x84,JRE Oga,Futada,0,JR,,男鹿線,二田
+0x3C,0x86,JRE Oga,Tenno,0,JR,,男鹿線,天王
+0x3C,0x87,JRE Oga,Funakoshi,0,JR,,男鹿線,船越
+0x3C,0x88,JRE Oga,Wakimoto,0,JR,,男鹿線,脇本
+0x3C,0x89,JRE Oga,Hadachi,0,JR,,男鹿線,羽立
+0x3C,0x8B,JRE Oga,Oga,0,JR,,男鹿線,男鹿

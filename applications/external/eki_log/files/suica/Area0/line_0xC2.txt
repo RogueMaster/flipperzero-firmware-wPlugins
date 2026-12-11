@@ -1,0 +1,6 @@
+0xC2,0x01,Seibu Tamagawa,Musashi-Sakai,0,SI,SW01,多摩川線,武蔵境
+0xC2,0x02,Seibu Tamagawa,Shin-Koganei,0,SI,SW02,多摩川線,新小金井
+0xC2,0x04,Seibu Tamagawa,Tama,0,SI,SW03,多摩川線,多磨
+0xC2,0x05,Seibu Tamagawa,Shiraitodai,0,SI,SW04,多摩川線,白糸台
+0xC2,0x06,Seibu Tamagawa,Kyoteijomae,0,SI,SW05,多摩川線,競艇場前
+0xC2,0x07,Seibu Tamagawa,Koremasa,0,SI,SW06,多摩川線,是政

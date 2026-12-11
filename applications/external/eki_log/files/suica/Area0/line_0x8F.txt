@@ -1,0 +1,15 @@
+0x8F,0x01,Enoden Enoshima Electric,Fujisawa,0,EN,EN01,江ノ島電鉄線,藤沢
+0x8F,0x03,Enoden Enoshima Electric,Ishigami,0,EN,EN02,江ノ島電鉄線,石上
+0x8F,0x05,Enoden Enoshima Electric,Yanagikoji,0,EN,EN03,江ノ島電鉄線,柳小路
+0x8F,0x07,Enoden Enoshima Electric,Kugenuma,0,EN,EN04,江ノ島電鉄線,鵠沼
+0x8F,0x09,Enoden Enoshima Electric,Shonankaigankoen,0,EN,EN05,江ノ島電鉄線,湘南海岸公園
+0x8F,0x0B,Enoden Enoshima Electric,Enoshima,0,EN,EN06,江ノ島電鉄線,江ノ島
+0x8F,0x0D,Enoden Enoshima Electric,Koshigoe,0,EN,EN07,江ノ島電鉄線,腰越
+0x8F,0x0F,Enoden Enoshima Electric,Kamakurakokomae,0,EN,EN08,江ノ島電鉄線,鎌倉高校前
+0x8F,0x11,Enoden Enoshima Electric,Shichirigahama,0,EN,EN09,江ノ島電鉄線,七里ヶ浜
+0x8F,0x13,Enoden Enoshima Electric,Inamuragasaki,0,EN,EN10,江ノ島電鉄線,稲村ヶ崎
+0x8F,0x15,Enoden Enoshima Electric,Gokurakuji,0,EN,EN11,江ノ島電鉄線,極楽寺
+0x8F,0x17,Enoden Enoshima Electric,Hase,0,EN,EN12,江ノ島電鉄線,長谷
+0x8F,0x19,Enoden Enoshima Electric,Yuigahama,0,EN,EN13,江ノ島電鉄線,由比ヶ浜
+0x8F,0x1B,Enoden Enoshima Electric,Wadazuka,0,EN,EN14,江ノ島電鉄線,和田塚
+0x8F,0x1D,Enoden Enoshima Electric,Kamakura,0,EN,EN15,江ノ島電鉄線,鎌倉

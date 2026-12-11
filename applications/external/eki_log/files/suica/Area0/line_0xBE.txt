@@ -1,0 +1,7 @@
+0xBE,0x01,Seibu Kokubunji,Kokubunji,0,SI,SK01,国分寺線,国分寺
+0xBE,0x03,Seibu Kokubunji,Koigakubo,0,SI,SK02,国分寺線,恋ヶ窪
+0xBE,0x04,Seibu Kokubunji,Takanodai,0,SI,SK03,国分寺線,鷹の台
+0xBE,0x09,Seibu Kokubunji,Ogawa,0,SI,SK04,国分寺線,小川
+0xBE,0x19,Seibu Kokubunji,Higashi-Murayama,0,SI,SK05,国分寺線,東村山
+0xBE,0x1B,Seibu Seibu-en,Seibuen,0,SI,SK06,西武園線,西武園
+0xBE,0x23,Astram Asutoramu,Gion-shinbashi-kita,0,AS,,アストラム線,祇園新橋北

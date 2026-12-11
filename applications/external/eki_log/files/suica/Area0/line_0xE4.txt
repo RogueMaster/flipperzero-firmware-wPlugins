@@ -21,13 +21,13 @@
 0xE4,0x3E,Hibiya,Naka-meguro,1,0,H01,日比谷線,中目黒
 ,,,,,,,,
 0xE4,0x41,Tozai,Nakano,1,0,T01,東西線,中野
-0xE4,0x43,Tozai,Ochiai,2,0,T-02,東西線,落合
+0xE4,0x43,Tozai,Ochiai,2,0,,東西線,落合
 0xE4,0x45,Tozai,Takadanobaba,3,0,,東西線,高田馬場
 0xE4,0x47,Tozai,Waseda,4,0,,東西線,早稲田
 0xE4,0x48,Tozai,Kagurazaka,5,0,,東西線,神楽坂
 0xE4,0x49,Tozai,Iidabashi,6,0,T06,東西線,飯田橋
 0xE4,0x4A,Tozai,Kudanshita,7,0,,東西線,九段下
-0xE4,0x4B,Tozai,Takebashi,8,0,T-08,東西線,竹橋
+0xE4,0x4B,Tozai,Takebashi,8,0,,東西線,竹橋
 0xE4,0x4C,Tozai,Otemachi,9,0,,東西線,大手町
 0xE4,0x4D,Tozai,Nihombashi,10,0,T10,東西線,日本橋
 0xE4,0x4E,Tozai,Kayabacho,11,0,T11,東西線,茅場町
@@ -43,3 +43,4 @@
 0xE4,0x5A,Tozai,Myoden,21,0,T21,東西線,妙典
 0xE4,0x5C,Tozai,Baraki-nakayama,22,0,T22,東西線,原木中山
 0xE4,0x5E,Tozai,Nishi-funabashi,23,0,T23,東西線,西船橋
+0xE4,0x36,Tokyo Metro #2 Hibiya,Toranomon Hills,0,TM,H-06,日比谷線,虎ノ門ヒルズ

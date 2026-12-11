@@ -1,0 +1,17 @@
+0xCB,0x01,Keio Inokashira,Shibuya,0,KO,IN01,井の頭線,渋谷
+0xCB,0x02,Keio Inokashira,Shinsen,0,KO,IN02,井の頭線,神泉
+0xCB,0x03,Keio Inokashira,Komaba-Todaimae,0,KO,IN03,井の頭線,駒場東大前
+0xCB,0x04,Keio Inokashira,Ikenoue,0,KO,IN04,井の頭線,池ノ上
+0xCB,0x05,Keio Inokashira,Shimo-Kitazawa,0,KO,IN05,井の頭線,下北沢
+0xCB,0x06,Keio Inokashira,Shin-Daita,0,KO,IN06,井の頭線,新代田
+0xCB,0x07,Keio Inokashira,Higashi-Matsubara,0,KO,IN07,井の頭線,東松原
+0xCB,0x08,Keio Inokashira,Meidaimae,0,KO,IN08,井の頭線,明大前
+0xCB,0x09,Keio Inokashira,Eifukucho,0,KO,IN09,井の頭線,永福町
+0xCB,0x0A,Keio Inokashira,Nishi-Eifuku,0,KO,IN10,井の頭線,西永福
+0xCB,0x0B,Keio Inokashira,Hamadayama,0,KO,IN11,井の頭線,浜田山
+0xCB,0x0C,Keio Inokashira,Takaido,0,KO,IN12,井の頭線,高井戸
+0xCB,0x0D,Keio Inokashira,Fujimigaoka,0,KO,IN13,井の頭線,富士見ヶ丘
+0xCB,0x0E,Keio Inokashira,Kugayama,0,KO,IN14,井の頭線,久我山
+0xCB,0x0F,Keio Inokashira,Mitakadai,0,KO,IN15,井の頭線,三鷹台
+0xCB,0x10,Keio Inokashira,Inokashira-koen,0,KO,IN16,井の頭線,井の頭公園
+0xCB,0x11,Keio Inokashira,Kichijoji,0,KO,IN17,井の頭線,吉祥寺

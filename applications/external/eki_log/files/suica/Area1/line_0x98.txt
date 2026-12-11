@@ -1,0 +1,14 @@
+0x98,0x01,Chitetsu,Dentetsu-Toyama,0,TC,T01,本線,電鉄富山
+0x98,0x13,Chitetsu,Kamiichi,0,TC,T12,本線,上市
+0x98,0x2B,Chitetsu,Shin-Uozu,0,TC,T24,本線,新魚津
+0x98,0x41,Chitetsu,Shin-Kurobe,0,TC,,本線,新黒部
+0x98,0x42,Chitetsu,Shitayama,0,TC,,本線,舌山
+0x98,0x43,Chitetsu,Wakaguri,0,TC,,本線,若栗
+0x98,0x44,Chitetsu,Tochiya,0,TC,,本線,栃屋
+0x98,0x45,Chitetsu,Urayama,0,TC,,本線,浦山
+0x98,0x46,Chitetsu,Oritateguchi,0,TC,,本線,下立口
+0x98,0x47,Chitetsu,Oritate,0,TC,,本線,下立
+0x98,0x48,Chitetsu,Aimoto,0,TC,,本線,愛本
+0x98,0x49,Chitetsu,Uchiyama,0,TC,,本線,内山
+0x98,0x4A,Chitetsu,Otozawa,0,TC,,本線,音沢
+0x98,0x4B,Chitetsu,Unazukionsen,0,TC,T41,本線,宇奈月温泉

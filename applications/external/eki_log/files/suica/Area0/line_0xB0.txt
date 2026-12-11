@@ -1,0 +1,6 @@
+0xB0,0x01,Keisei Oshiage,Aoto,0,KS,KS09,押上線,青砥
+0xB0,0x02,Keisei Oshiage,Keisei Tateishi,0,KS,KS49,押上線,京成立石
+0xB0,0x03,Keisei Oshiage,Yotsugi,0,KS,KS48,押上線,四ツ木
+0xB0,0x04,Keisei Oshiage,Yahiro,0,KS,KS47,押上線,八広
+0xB0,0x05,Keisei Oshiage,Keisei Hikifune,0,KS,KS46,押上線,京成曳舟
+0xB0,0x06,Keisei Oshiage,Oshiage,0,KS,KS45,押上線,押上

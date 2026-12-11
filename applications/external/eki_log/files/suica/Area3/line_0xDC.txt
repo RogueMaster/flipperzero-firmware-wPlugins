@@ -1,0 +1,19 @@
+0xDC,0x01,Yui Rail Okinawa Urban Monorail,Naha Airport,0,YR,,沖縄都市モノレール線,那覇空港
+0xDC,0x05,Yui Rail Okinawa Urban Monorail,Akamine,0,YR,2,沖縄都市モノレール線,赤嶺
+0xDC,0x07,Yui Rail Okinawa Urban Monorail,Oroku,0,YR,3,沖縄都市モノレール線,小禄
+0xDC,0x09,Yui Rail Okinawa Urban Monorail,Onoyama Park,0,YR,4,沖縄都市モノレール線,奥武山公園
+0xDC,0x0B,Yui Rail Okinawa Urban Monorail,Tsubogawa,0,YR,5,沖縄都市モノレール線,壺川
+0xDC,0x0D,Yui Rail Okinawa Urban Monorail,Asahibashi,0,YR,6,沖縄都市モノレール線,旭橋
+0xDC,0x0F,Yui Rail Okinawa Urban Monorail,Kenchomae,0,YR,7,沖縄都市モノレール線,県庁前
+0xDC,0x11,Yui Rail Okinawa Urban Monorail,Miebashi,0,YR,8,沖縄都市モノレール線,美栄橋
+0xDC,0x13,Yui Rail Okinawa Urban Monorail,Makishi,0,YR,9,沖縄都市モノレール線,牧志
+0xDC,0x15,Yui Rail Okinawa Urban Monorail,Asato,0,YR,10,沖縄都市モノレール線,安里
+0xDC,0x17,Yui Rail Okinawa Urban Monorail,Omoromachi,0,YR,11,沖縄都市モノレール線,おもろまち
+0xDC,0x19,Yui Rail Okinawa Urban Monorail,Furujima,0,YR,12,沖縄都市モノレール線,古島
+0xDC,0x1B,Yui Rail Okinawa Urban Monorail,Naha City Hospital,0,YR,13,沖縄都市モノレール線,市立病院前
+0xDC,0x1D,Yui Rail Okinawa Urban Monorail,Gibo,0,YR,14,沖縄都市モノレール線,儀保
+0xDC,0x1F,Yui Rail Okinawa Urban Monorail,Shuri,0,YR,15,沖縄都市モノレール線,首里
+0xDC,0x21,Yui Rail Okinawa Urban Monorail,Ishimine,0,YR,16,沖縄都市モノレール線,石嶺
+0xDC,0x23,Yui Rail Okinawa Urban Monorail,Kyozuka,0,YR,17,沖縄都市モノレール線,経塚
+0xDC,0x25,Yui Rail Okinawa Urban Monorail,Urasoe-Maeda,0,YR,18,沖縄都市モノレール線,浦添前田
+0xDC,0x27,Yui Rail Okinawa Urban Monorail,Tedako-Uranishi,0,YR,19,沖縄都市モノレール線,てだこ浦西

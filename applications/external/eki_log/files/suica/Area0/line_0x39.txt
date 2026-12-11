@@ -1,0 +1,21 @@
+0x39,0x03,JRE Narita,Kuzumi,0,JR,,成田線,久住
+0x39,0x05,JRE Narita,Namegawa,0,JR,,成田線,滑河
+0x39,0x07,JRE Narita,Shimosa-Kozaki,0,JR,,成田線,下総神崎
+0x39,0x08,JRE Narita,Oto,0,JR,,成田線,大戸
+0x39,0x09,JRE Narita,Sawara,0,JR,,成田線,佐原
+0x39,0x0A,JRE Narita,Katori,0,JR,,成田線,香取
+0x39,0x0C,JRE Narita,Suigo,0,JR,,成田線,水郷
+0x39,0x0D,JRE Narita,Omigawa,0,JR,,成田線,小見川
+0x39,0x0E,JRE Narita,Sasagawa,0,JR,,成田線,笹川
+0x39,0x0F,JRE Narita,Shimosa-Tachibana,0,JR,,成田線,下総橘
+0x39,0x10,JRE Narita,Shimosa-Toyosato,0,JR,,成田線,下総豊里
+0x39,0x11,JRE Narita,Shiishiba,0,JR,,成田線,椎柴
+0x39,0x41,Aoimori,Metoki,0,AO,,青い森鉄道線,目時
+0x39,0x47,Aoimori,Kitatakaiwa,0,AO,,青い森鉄道線,北高岩
+0x39,0x48,Aoimori,Hachinohe,0,AO,,青い森鉄道線,八戸
+0x39,0x6B,Aoimori,Higashi-Aomori,0,AO,,青い森鉄道線,東青森
+0x39,0x6E,Aoimori,Aomori,0,AO,,青い森鉄道線,青森
+0x39,0x8D,JRE Tsugaru,Kanita,0,JR,,津軽線,蟹田
+0x39,0x8E,JRE Tsugaru,Naka-Oguni,0,JR,,津軽線,中小国
+0x39,0x91,JRE Tsugaru,Tsugaru-Futamata,0,JR,,津軽線,津軽二股
+0x39,0x96,JRE Tsugaru,Minmaya,0,JR,,津軽線,三厩

@@ -22,3 +22,8 @@
 0x69,0x22,JRW Gakkentoshi,Shimokoma,0,JR,JR-H21,片町線,下狛
 0x69,0x23,JRW Gakkentoshi,Hosono,0,JR,JR-H20,片町線,祝園
 0x69,0x24,JRW Gakkentoshi,Nishi-Kizu,0,JR,JR-H19,片町線,西木津
+0x69,0x83,JRS Tokushima,Kuramoto,0,JR,B02,徳島線,蔵本
+0x69,0x84,JRS Tokushima,Akui,0,JR,B03,徳島線,鮎喰
+0x69,0x85,JRS Tokushima,Fuchu,0,JR,B04,徳島線,府中
+0x69,0x86,JRS Tokushima,Ishii,0,JR,B05,徳島線,石井
+0x69,0x9A,JRS Tokushima,Mikamo,0,JR,B21,徳島線,三加茂

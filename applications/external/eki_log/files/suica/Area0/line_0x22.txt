@@ -1,0 +1,3 @@
+0x22,0x02,JRC Tokaido,Arao,0,JR,,東海道線,荒尾
+0x22,0x03,JRC Tokaido,Mino-Akasaka,0,JR,,東海道線,美濃赤坂
+0x22,0x92,Aizu,Aidzukogen,0,AT,,会津鉄道線,会津高原

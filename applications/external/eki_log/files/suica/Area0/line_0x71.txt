@@ -1,0 +1,10 @@
+0x71,0x01,Ise Ise Railway Ise,Tsu,0,IS,12,伊勢線,津
+0x71,0x03,Ise Ise Railway Ise,Higashi-Ishinden,0,IS,11,伊勢線,東一身田
+0x71,0x05,Ise Ise Railway Ise,Kawage,0,IS,10,伊勢線,河芸
+0x71,0x07,Ise Ise Railway Ise,Ise-Ueno,0,IS,9,伊勢線,伊勢上野
+0x71,0x09,Ise Ise Railway Ise,Nakaseko,0,IS,8,伊勢線,中瀬古
+0x71,0x0A,Ise Ise Railway Ise,Tokuda,0,IS,7,伊勢線,徳田
+0x71,0x0B,Ise Ise Railway Ise,Suzuka Circuit Ino,0,IS,6,伊勢線,鈴鹿サーキット稲生
+0x71,0x0D,Ise Ise Railway Ise,Tamagaki,0,IS,5,伊勢線,玉垣
+0x71,0x0F,Ise Ise Railway Ise,Suzuka,0,IS,4,伊勢線,鈴鹿
+0x71,0x11,Ise Ise Railway Ise,Kawarada,0,IS,3,伊勢線,河原田

@@ -1,0 +1,2 @@
+0xC9,0x01,Keio Keibajo,Higashi-Fuchu,0,KO,KO23,競馬場線,東府中
+0xC9,0x02,Keio Keibajo,Fuchu-Keiba-Seimon-mae,0,KO,KO46,競馬場線,府中競馬正門前

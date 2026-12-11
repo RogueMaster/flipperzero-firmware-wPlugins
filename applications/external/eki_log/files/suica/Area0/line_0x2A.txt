@@ -19,3 +19,12 @@
 0x2A,0xED,JRH Muroran,Hayakita,0,JR,H15,室蘭本線,早来
 0x2A,0xEE,JRH Muroran,Abira,0,JR,H14,室蘭本線,安平
 0x2A,0xEF,JRH Muroran,Oiwake,0,JR,H13,室蘭本線,追分
+0x2A,0x0B,JRE Tokaido,Shin-Kawasaki,0,JR,,東海道線,新川崎
+0x2A,0x0C,JRE Tokaido,Musashi-Kosugi,0,JR,,東海道線,武蔵小杉
+0x2A,0x0D,JRE Tokaido,Nishi-Oi,0,JR,,東海道線,西大井
+0x2A,0x0E,JRE Yokosuka,Nishi-Oi,0,JR,,横須賀線,西大井
+0x2A,0x15,JRE Sobu,Shin-Nihombashi,0,JR,JO20,総武線,新日本橋
+0x2A,0x16,JRE Sobu,Bakurocho,0,JR,JO21,総武線,馬喰町
+0x2A,0x82,JRE Hachinohe,Naganawashiro,0,JR,,八戸線,長苗代
+0x2A,0x83,JRE Hachinohe,Hon-Hachinohe,0,JR,,八戸線,本八戸
+0x2A,0x9D,JRE Hachinohe,Kuji,0,JR,,八戸線,久慈

@@ -1,0 +1,20 @@
+0xBA,0x0A,Meitetsu Seto,Sakaecho,0,MT,ST01,瀬戸線,栄町
+0xBA,0x0E,Meitetsu Seto,Higashiote,0,MT,ST02,瀬戸線,東大手
+0xBA,0x12,Meitetsu Seto,Shimizu,0,MT,ST03,瀬戸線,清水
+0xBA,0x14,Meitetsu Seto,Slope only nun,0,MT,ST04,瀬戸線,尼ケ坂
+0xBA,0x16,Meitetsu Seto,Morishita,0,MT,ST05,瀬戸線,森下
+0xBA,0x18,Meitetsu Seto,Ozone,0,MT,ST06,瀬戸線,大曽根
+0xBA,0x1A,Meitetsu Seto,Yata,0,MT,ST07,瀬戸線,矢田
+0xBA,0x1C,Meitetsu Seto,Moriyama-Jieitai-Mae,0,MT,ST08,瀬戸線,守山自衛隊前
+0xBA,0x1E,Meitetsu Seto,Hyotan-yama,0,MT,ST09,瀬戸線,瓢箪山
+0xBA,0x20,Meitetsu Seto,Obata,0,MT,ST10,瀬戸線,小幡
+0xBA,0x22,Meitetsu Seto,Kitayama,0,MT,ST11,瀬戸線,喜多山
+0xBA,0x24,Meitetsu Seto,Omori-Kinjogakuin-mae,0,MT,ST12,瀬戸線,大森・金城学院前
+0xBA,0x25,Meitetsu Seto,Inba,0,MT,ST13,瀬戸線,印場
+0xBA,0x26,Meitetsu Seto,Asahi-mae,0,MT,ST14,瀬戸線,旭前
+0xBA,0x28,Meitetsu Seto,Owari Asahi,0,MT,ST15,瀬戸線,尾張旭
+0xBA,0x2A,Meitetsu Seto,Misato,0,MT,ST16,瀬戸線,三郷
+0xBA,0x2C,Meitetsu Seto,Mizuno,0,MT,ST17,瀬戸線,水野
+0xBA,0x2E,Meitetsu Seto,Shin-Seto,0,MT,ST18,瀬戸線,新瀬戸
+0xBA,0x30,Meitetsu Seto,Seto-Shiyakusho-mae,0,MT,ST19,瀬戸線,瀬戸市役所前
+0xBA,0x32,Meitetsu Seto,Owari Seto,0,MT,ST20,瀬戸線,尾張瀬戸

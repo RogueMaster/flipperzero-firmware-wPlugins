@@ -1,0 +1,32 @@
+0x37,0x05,JRE Uchibo,Hamano,0,JR,,内房線,浜野
+0x37,0x06,JRE Uchibo,Yawatajuku,0,JR,,内房線,八幡宿
+0x37,0x07,JRE Uchibo,Goi,0,JR,,内房線,五井
+0x37,0x09,JRE Uchibo,Anegasaki,0,JR,,内房線,姉ケ崎
+0x37,0x0B,JRE Uchibo,Nagaura,0,JR,,内房線,長浦
+0x37,0x0C,JRE Uchibo,Sodegaura,0,JR,,内房線,袖ケ浦
+0x37,0x0D,JRE Uchibo,Iwane,0,JR,,内房線,巌根
+0x37,0x0E,JRE Uchibo,Kisarazu,0,JR,,内房線,木更津
+0x37,0x10,JRE Uchibo,Kimitsu,0,JR,,内房線,君津
+0x37,0x11,JRE Uchibo,Aohori,0,JR,,内房線,青堀
+0x37,0x12,JRE Uchibo,Onuki,0,JR,,内房線,大貫
+0x37,0x13,JRE Uchibo,Sanukimachi,0,JR,,内房線,佐貫町
+0x37,0x15,JRE Uchibo,Kazusa-Minato,0,JR,,内房線,上総湊
+0x37,0x16,JRE Uchibo,Takeoka,0,JR,,内房線,竹岡
+0x37,0x17,JRE Uchibo,Hamakanaya,0,JR,,内房線,浜金谷
+0x37,0x18,JRE Uchibo,Hota,0,JR,,内房線,保田
+0x37,0x1A,JRE Uchibo,Awa-Katsuyama,0,JR,,内房線,安房勝山
+0x37,0x1B,JRE Uchibo,Iwai,0,JR,,内房線,岩井
+0x37,0x1C,JRE Uchibo,Tomiura,0,JR,,内房線,富浦
+0x37,0x1D,JRE Uchibo,Nakofunakata,0,JR,,内房線,那古船形
+0x37,0x1F,JRE Uchibo,Tateyama,0,JR,,内房線,館山
+0x37,0x20,JRE Uchibo,Kokonoe,0,JR,,内房線,九重
+0x37,0x21,JRE Uchibo,Chikura,0,JR,,内房線,千倉
+0x37,0x22,JRE Uchibo,Chitose,0,JR,,内房線,千歳
+0x37,0x24,JRE Uchibo,Minamihara,0,JR,,内房線,南三原
+0x37,0x25,JRE Uchibo,Wadaura,0,JR,,内房線,和田浦
+0x37,0x26,JRE Uchibo,Emi,0,JR,,内房線,江見
+0x37,0x27,JRE Uchibo,Futomi,0,JR,,内房線,太海
+0x37,0xC1,Chihoku Furusato Ginga,Ikeda,0,CH,,ふるさと銀河線,池田
+0x37,0xC2,Chihoku Furusato Ginga,Samamai,0,CH,,ふるさと銀河線,様舞
+0x37,0xE4,Chihoku Furusato Ginga,Hokkosha,0,CH,,ふるさと銀河線,北光社
+0x37,0xE6,Chihoku Furusato Ginga,Kitami,0,CH,A60,ふるさと銀河線,北見

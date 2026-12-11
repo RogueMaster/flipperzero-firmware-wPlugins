@@ -1,0 +1,22 @@
+0xAE,0x08,Meitetsu Kowa,Otagawa,0,MT,,河和線,太田川
+0xAE,0x0A,Meitetsu Kowa,Takayokosuka,0,MT,KC01,河和線,高横須賀
+0xAE,0x0B,Meitetsu Kowa,Kagiya-nakanoike,0,MT,KC02,河和線,加木屋中ノ池
+0xAE,0x0C,Meitetsu Kowa,Minami-Kagiya,0,MT,KC03,河和線,南加木屋
+0xAE,0x0E,Meitetsu Kowa,Yawata Shinden,0,MT,KC04,河和線,八幡新田
+0xAE,0x10,Meitetsu Kowa,Tatsumigaoka,0,MT,KC05,河和線,巽ケ丘
+0xAE,0x12,Meitetsu Kowa,Shirasawa,0,MT,KC06,河和線,白沢
+0xAE,0x14,Meitetsu Kowa,Sakabe,0,MT,KC07,河和線,坂部
+0xAE,0x15,Meitetsu Kowa,Agui,0,MT,KC08,河和線,阿久比
+0xAE,0x16,Meitetsu Kowa,Mukuoka,0,MT,,河和線,椋岡
+0xAE,0x18,Meitetsu Kowa,Uedai,0,MT,KC09,河和線,植大
+0xAE,0x1A,Meitetsu Kowa,Handaguchi,0,MT,KC10,河和線,半田口
+0xAE,0x1C,Meitetsu Kowa,Sumiyoshicho,0,MT,KC11,河和線,住吉町
+0xAE,0x1E,Meitetsu Kowa,Chita-Handa,0,MT,KC12,河和線,知多半田
+0xAE,0x20,Meitetsu Kowa,Narawa,0,MT,KC13,河和線,成岩
+0xAE,0x22,Meitetsu Kowa,Aoyama,0,MT,KC14,河和線,青山
+0xAE,0x24,Meitetsu Kowa,Age,0,MT,KC15,河和線,上ゲ
+0xAE,0x26,Meitetsu Kowa,Chita-Taketoyo,0,MT,KC16,河和線,知多武豊
+0xAE,0x28,Meitetsu Kowa,Fuki,0,MT,KC17,河和線,富貴
+0xAE,0x2A,Meitetsu Kowa,Futto,0,MT,,河和線,布土
+0xAE,0x2C,Meitetsu Kowa,Kowaguchi,0,MT,KC18,河和線,河和口
+0xAE,0x2E,Meitetsu Kowa,Kowa,0,MT,KC19,河和線,河和

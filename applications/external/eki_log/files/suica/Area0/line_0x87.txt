@@ -1,0 +1,13 @@
+0x87,0x01,New Shuttle,Omiya,0,NS,NS01,伊奈線,大宮
+0x87,0x03,New Shuttle,Tetsudo-Hakubutsukan,0,NS,NS02,伊奈線,鉄道博物館
+0x87,0x05,New Shuttle,Kamonomiya,0,NS,NS03,伊奈線,加茂宮
+0x87,0x07,New Shuttle,Higashi-Miyahara,0,NS,NS04,伊奈線,東宮原
+0x87,0x09,New Shuttle,Komba,0,NS,NS05,伊奈線,今羽
+0x87,0x0B,New Shuttle,Yoshinohara,0,NS,NS06,伊奈線,吉野原
+0x87,0x0D,New Shuttle,Haraichi,0,NS,NS07,伊奈線,原市
+0x87,0x0F,New Shuttle,Shonan,0,NS,NS08,伊奈線,沼南
+0x87,0x11,New Shuttle,Maruyama,0,NS,NS09,伊奈線,丸山
+0x87,0x13,New Shuttle,Shiku,0,NS,NS10,伊奈線,志久
+0x87,0x15,New Shuttle,Ina-Chuo,0,NS,NS11,伊奈線,伊奈中央
+0x87,0x17,New Shuttle,Hanuki,0,NS,NS12,伊奈線,羽貫
+0x87,0x19,New Shuttle,Uchijuku,0,NS,NS13,伊奈線,内宿

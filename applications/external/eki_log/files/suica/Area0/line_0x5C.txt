@@ -2,3 +2,9 @@
 0x5C,0x02,Sakurajima,Ajikawaguchi,15,0,,桜島線,安治川口
 0x5C,0x03,Sakurajima,Universal City,16,0,JR-P16,桜島線,ユニバーサルシティ
 0x5C,0x04,Sakurajima,Sakurajima,17,0,,桜島線,桜島
+0x5C,0x47,JRK Sasebo,Takeo-Onsen,0,JR,,佐世保線,武雄温泉
+0x5C,0x4D,JRK Sasebo,Kami-Arita,0,JR,,佐世保線,上有田
+0x5C,0x4E,JRK Sasebo,Arita,0,JR,,佐世保線,有田
+0x5C,0x50,JRK Sasebo,Mikawachi,0,JR,,佐世保線,三河内
+0x5C,0x52,JRK Sasebo,Haiki,0,JR,,佐世保線,早岐
+0x5C,0x56,JRK Sasebo,Sasebo,0,JR,,佐世保線,佐世保

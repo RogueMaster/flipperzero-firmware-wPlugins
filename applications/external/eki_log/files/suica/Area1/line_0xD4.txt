@@ -1,0 +1,7 @@
+0xD4,0x01,Gakunan,Yoshiwara,0,GK,GD01,岳南鉄道線,吉原
+0xD4,0x02,Gakunan,Jatco-mae,0,GK,,岳南鉄道線,ジヤトコ前
+0xD4,0x03,Gakunan,Yoshiwara-honcho,0,GK,,岳南鉄道線,吉原本町
+0xD4,0x04,Gakunan,Hon-Yoshiwara,0,GK,,岳南鉄道線,本吉原
+0xD4,0x05,Gakunan,Gakunan-Harada,0,GK,,岳南鉄道線,岳南原田
+0xD4,0x06,Gakunan,Hina,0,GK,,岳南鉄道線,比奈
+0xD4,0x07,Gakunan,Gakunan-Fujioka,0,GK,,岳南鉄道線,岳南富士岡

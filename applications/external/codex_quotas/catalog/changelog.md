@@ -1,3 +1,7 @@
+## Version 1.4
+
+- Updated both catalog screenshots to use the standard orange Flipper display.
+
 ## Version 1.3
 
 - First submission to the Flipper Apps Catalog.

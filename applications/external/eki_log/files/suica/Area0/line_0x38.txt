@@ -1,0 +1,12 @@
+0x38,0x41,IGR Iwate Galaxy,Morioka,0,IG,,いわて銀河鉄道線,盛岡
+0x38,0x42,IGR Iwate Galaxy,Aoyama,0,IG,KC14,いわて銀河鉄道線,青山
+0x38,0x43,IGR Iwate Galaxy,Kuriyagawa,0,IG,,いわて銀河鉄道線,厨川
+0x38,0x44,IGR Iwate Galaxy,Sugo,0,IG,,いわて銀河鉄道線,巣子
+0x38,0x46,IGR Iwate Galaxy,Takizawa,0,IG,,いわて銀河鉄道線,滝沢
+0x38,0x47,IGR Iwate Galaxy,Shibutami,0,IG,,いわて銀河鉄道線,渋民
+0x38,0x48,IGR Iwate Galaxy,Koma,0,IG,,いわて銀河鉄道線,好摩
+0x38,0x4C,IGR Iwate Galaxy,Mido,0,IG,,いわて銀河鉄道線,御堂
+0x38,0x4D,IGR Iwate Galaxy,Okunakayama-Kogen,0,IG,,いわて銀河鉄道線,奥中山高原
+0x38,0x4E,IGR Iwate Galaxy,Kotsunagi,0,IG,,いわて銀河鉄道線,小繋
+0x38,0x55,IGR Iwate Galaxy,Kintaichi-Onsen,0,IG,,いわて銀河鉄道線,金田一温泉
+0x38,0x56,IGR Iwate Galaxy,Metoki,0,IG,,いわて銀河鉄道線,目時

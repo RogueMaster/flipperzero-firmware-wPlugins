@@ -1,0 +1,2 @@
+0xCA,0x01,Keio Dobutsuen,Takahatafudo,0,KO,KO29,動物園線,高幡不動
+0xCA,0x02,Keio Dobutsuen,Tama-Dobutsukoen,0,KO,KO47,動物園線,多摩動物公園

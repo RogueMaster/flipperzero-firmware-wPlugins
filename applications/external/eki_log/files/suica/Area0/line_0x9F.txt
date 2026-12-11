@@ -1,0 +1,2 @@
+0x9F,0x01,Tobu Daishi,Nishiarai,0,TB,TS13,大師線,西新井
+0x9F,0x02,Tobu Daishi,Daishimae,0,TB,TS51,大師線,大師前

@@ -1,0 +1,2 @@
+0xC2,0x01,Mizuma Mizuma Railway Mizuma,Kaizuka,0,MZ,,水間線,貝塚
+0xC2,0x15,Mizuma Mizuma Railway Mizuma,Mizuma,0,MZ,,水間線,水間

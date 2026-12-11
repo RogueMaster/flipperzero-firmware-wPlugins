@@ -1,0 +1,9 @@
+0x48,0x07,JRE Joetsu Shinkansen,Kumagaya,0,JR,,上越新幹線,熊谷
+0x48,0x08,JRE Joetsu Shinkansen,Honjo-Waseda,0,JR,,上越新幹線,本庄早稲田
+0x48,0x09,JRE Joetsu Shinkansen,Takasaki,0,JR,,上越新幹線,高崎
+0x48,0x0B,JRE Joetsu Shinkansen,Jomo-Kogen,0,JR,,上越新幹線,上毛高原
+0x48,0x0D,JRE Joetsu Shinkansen,Echigo-Yuzawa,0,JR,,上越新幹線,越後湯沢
+0x48,0x0F,JRE Joetsu Shinkansen,Urasa,0,JR,,上越新幹線,浦佐
+0x48,0x11,JRE Joetsu Shinkansen,Nagaoka,0,JR,,上越新幹線,長岡
+0x48,0x13,JRE Joetsu Shinkansen,Tsubame-Sanjo,0,JR,,上越新幹線,燕三条
+0x48,0x15,JRE Joetsu Shinkansen,Niigata,0,JR,,上越新幹線,新潟

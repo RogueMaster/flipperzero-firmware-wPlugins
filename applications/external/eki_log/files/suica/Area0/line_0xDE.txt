@@ -1,0 +1,8 @@
+0xDE,0x01,Odakyu Tama,Shin-Yurigaoka,0,OH,,多摩線,新百合ヶ丘
+0xDE,0x02,Odakyu Tama,Satsukidai,0,OH,OT01,多摩線,五月台
+0xDE,0x03,Odakyu Tama,Kurihira,0,OH,OT02,多摩線,栗平
+0xDE,0x04,Odakyu Tama,Kurokawa,0,OH,OT03,多摩線,黒川
+0xDE,0x05,Odakyu Tama,Haruhino,0,OH,OT04,多摩線,はるひ野
+0xDE,0x06,Odakyu Tama,Odakyu Nagayama,0,OH,OT05,多摩線,小田急永山
+0xDE,0x08,Odakyu Tama,Odakyu Tama Center,0,OH,OT06,多摩線,小田急多摩センター
+0xDE,0x0A,Odakyu Tama,Karakida,0,OH,OT07,多摩線,唐木田

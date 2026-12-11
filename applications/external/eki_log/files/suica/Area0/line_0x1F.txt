@@ -6,3 +6,26 @@
 0x1F,0x48,Seto-Ohashi,Kukuhara,7,0,,宇野線,久々原
 0x1F,0x49,Seto-Ohashi,Chayamachi,8,0,,宇野線,茶屋町
 0x1F,0xC2,JRH Hakodate,Ikedaen,0,JR,N71,函館線,池田園
+0x1F,0x02,JRE Sagami,Kita-Chigasaki,0,JR,,相模線,北茅ケ崎
+0x1F,0x03,JRE Sagami,Kagawa,0,JR,,相模線,香川
+0x1F,0x04,JRE Sagami,Samukawa,0,JR,,相模線,寒川
+0x1F,0x06,JRE Sagami,Miyayama,0,JR,,相模線,宮山
+0x1F,0x07,JRE Sagami,Kurami,0,JR,,相模線,倉見
+0x1F,0x08,JRE Sagami,Kadosawabashi,0,JR,,相模線,門沢橋
+0x1F,0x09,JRE Sagami,Shake,0,JR,,相模線,社家
+0x1F,0x0B,JRE Sagami,Atsugi,0,JR,,相模線,厚木
+0x1F,0x0C,JRE Sagami,Ebina,0,JR,,相模線,海老名
+0x1F,0x0D,JRE Sagami,Iriya,0,JR,,相模線,入谷
+0x1F,0x0E,JRE Sagami,Sobudaishita,0,JR,,相模線,相武台下
+0x1F,0x0F,JRE Sagami,Shimomizo,0,JR,,相模線,下溝
+0x1F,0x10,JRE Sagami,Harataima,0,JR,,相模線,原当麻
+0x1F,0x12,JRE Sagami,Banda,0,JR,,相模線,番田
+0x1F,0x13,JRE Sagami,Kamimizo,0,JR,,相模線,上溝
+0x1F,0x14,JRE Sagami,Minami-Hashimoto,0,JR,,相模線,南橋本
+0x1F,0x82,JRE Ban'etsu West,Kikuta,0,JR,,磐越西線,喜久田
+0x1F,0x90,JRE Ban'etsu West,Hirota,0,JR,,磐越西線,広田
+0x1F,0x91,JRE Ban'etsu West,Aizu-Wakamatsu,0,JR,,磐越西線,会津若松
+0x1F,0xAE,JRE Ban'etsu West,Gosen,0,JR,,磐越西線,五泉
+0x1F,0xAF,JRE Ban'etsu West,Kita-Gosen,0,JR,,磐越西線,北五泉
+0x1F,0xB0,JRE Ban'etsu West,Shinseki,0,JR,,磐越西線,新関
+0x1F,0xB1,JRE Ban'etsu West,Higashi-Niitsu,0,JR,,磐越西線,東新津

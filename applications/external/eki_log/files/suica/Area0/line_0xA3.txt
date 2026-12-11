@@ -1,0 +1,11 @@
+0xA3,0x01,Tobu Utsunomiya,Shin-Tochigi,0,TB,TN12,宇都宮線,新栃木
+0xA3,0x02,Tobu Utsunomiya,Yashu-Hirakawa,0,TB,TN31,宇都宮線,野州平川
+0xA3,0x03,Tobu Utsunomiya,Yashu-Otsuka,0,TB,TN32,宇都宮線,野州大塚
+0xA3,0x05,Tobu Utsunomiya,Mibu,0,TB,TN33,宇都宮線,壬生
+0xA3,0x07,Tobu Utsunomiya,Kuniya,0,TB,TN34,宇都宮線,国谷
+0xA3,0x08,Tobu Utsunomiya,Omochanomachi,0,TB,TN35,宇都宮線,おもちゃのまち
+0xA3,0x0A,Tobu Utsunomiya,Yasuzuka,0,TB,TN36,宇都宮線,安塚
+0xA3,0x0C,Tobu Utsunomiya,Nishikawada,0,TB,TN37,宇都宮線,西川田
+0xA3,0x0D,Tobu Utsunomiya,Esojima,0,TB,TN38,宇都宮線,江曽島
+0xA3,0x0E,Tobu Utsunomiya,Minami-Utsunomiya,0,TB,TN39,宇都宮線,南宇都宮
+0xA3,0x10,Tobu Utsunomiya,Tobu-Utsunomiya,0,TB,TN40,宇都宮線,東武宇都宮

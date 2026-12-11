@@ -1,0 +1,5 @@
+0xA6,0x08,Meitetsu Toyokawa,Kokufu,0,MT,,豊川線,国府
+0xA6,0x0A,Meitetsu Toyokawa,Yahata,0,MT,TK01,豊川線,八幡
+0xA6,0x10,Meitetsu Toyokawa,Suwacho,0,MT,TK02,豊川線,諏訪町
+0xA6,0x12,Meitetsu Toyokawa,Inariguchi,0,MT,TK03,豊川線,稲荷口
+0xA6,0x14,Meitetsu Toyokawa,Toyokawa-inari,0,MT,TK04,豊川線,豊川稲荷

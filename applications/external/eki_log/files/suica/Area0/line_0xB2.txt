@@ -1,0 +1,10 @@
+0xB2,0x01,Keisei Chiba,Keisei Tsudanuma,0,KS,KS26,千葉線,京成津田沼
+0xB2,0x03,Keisei Chiba,Keiseimakuharihongo,0,KS,,千葉線,京成幕張本郷
+0xB2,0x04,Keisei Chiba,Keisei Makuhari,0,KS,KS53,千葉線,京成幕張
+0xB2,0x06,Keisei Chiba,Kemigawa,0,KS,KS54,千葉線,検見川
+0xB2,0x08,Keisei Chiba,Keisei Inage,0,KS,KS55,千葉線,京成稲毛
+0xB2,0x0A,Keisei Chiba,Midori-dai,0,KS,KS56,千葉線,みどり台
+0xB2,0x0B,Keisei Chiba,Nishi-Nobuto,0,KS,KS57,千葉線,西登戸
+0xB2,0x0C,Keisei Chiba,Shin-Chiba,0,KS,KS58,千葉線,新千葉
+0xB2,0x0D,Keisei Chiba,Keisei Chiba,0,KS,KS59,千葉線,京成千葉
+0xB2,0x0E,Keisei Chiba,Chiba-Chuo,0,KS,KS60,千葉線,千葉中央

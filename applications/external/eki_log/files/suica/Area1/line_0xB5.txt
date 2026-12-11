@@ -1,0 +1,18 @@
+0xB5,0x08,Meitetsu Inuyama,Biwajima Junction,0,MT,,犬山線,枇杷島分岐点
+0xB5,0x0A,Meitetsu Inuyama,Shimo-Otai,0,MT,IY01,犬山線,下小田井
+0xB5,0x0C,Meitetsu Inuyama,Naka-Otai,0,MT,IY02,犬山線,中小田井
+0xB5,0x0E,Meitetsu Inuyama,Kami-Otai,0,MT,IY03,犬山線,上小田井
+0xB5,0x10,Meitetsu Inuyama,Nishiharu,0,MT,IY04,犬山線,西春
+0xB5,0x12,Meitetsu Inuyama,Tokushige-Nagoya-Geidai,0,MT,IY05,犬山線,徳重・名古屋芸大
+0xB5,0x14,Meitetsu Inuyama,Taisanji,0,MT,IY06,犬山線,大山寺
+0xB5,0x16,Meitetsu Inuyama,Iwakura,0,MT,IY07,犬山線,岩倉
+0xB5,0x18,Meitetsu Inuyama,Ishibotoke,0,MT,IY08,犬山線,石仏
+0xB5,0x1A,Meitetsu Inuyama,Hotei,0,MT,IY09,犬山線,布袋
+0xB5,0x1C,Meitetsu Inuyama,Konan,0,MT,IY10,犬山線,江南
+0xB5,0x1E,Meitetsu Inuyama,Kashiwamori,0,MT,IY11,犬山線,柏森
+0xB5,0x20,Meitetsu Inuyama,Fuso,0,MT,IY12,犬山線,扶桑
+0xB5,0x22,Meitetsu Inuyama,Kotsuyosui,0,MT,IY13,犬山線,木津用水
+0xB5,0x24,Meitetsu Inuyama,Inuyamaguchi,0,MT,IY14,犬山線,犬山口
+0xB5,0x26,Meitetsu Inuyama,Inuyama,0,MT,IY15,犬山線,犬山
+0xB5,0x28,Meitetsu Inuyama,Inuyama-Yuen,0,MT,IY16,犬山線,犬山遊園
+0xB5,0x2A,Meitetsu Inuyama,Shin-Unuma,0,MT,IY17,犬山線,新鵜沼

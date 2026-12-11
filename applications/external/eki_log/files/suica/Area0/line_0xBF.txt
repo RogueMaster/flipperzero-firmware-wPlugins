@@ -1,0 +1,8 @@
+0xBF,0x01,Seibu Haijima,Haijima,0,SI,SS36,拝島線,拝島
+0xBF,0x03,Seibu Haijima,Seibu-Tachikawa,0,SI,SS35,拝島線,西武立川
+0xBF,0x04,Seibu Haijima,Musashi-Sunagawa,0,SI,SS34,拝島線,武蔵砂川
+0xBF,0x06,Seibu Haijima,Tamagawa-Josui,0,SI,SS33,拝島線,玉川上水
+0xBF,0x07,Seibu Haijima,Higashi-Yamatoshi,0,SI,SS32,拝島線,東大和市
+0xBF,0x09,Seibu Haijima,Ogawa,0,SI,SS31,拝島線,小川
+0xBF,0x0A,Seibu Haijima,Hagiyama,0,SI,SS30,拝島線,萩山
+0xBF,0x16,Seibu Haijima,Kodaira,0,SI,SS19,拝島線,小平

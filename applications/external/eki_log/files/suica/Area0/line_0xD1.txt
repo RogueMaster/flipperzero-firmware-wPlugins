@@ -13,3 +13,5 @@
 0xD1,0x0F,Ikegami,Ikegami,13,0,IK13,池上線,池上
 0xD1,0x10,Ikegami,Hasunuma,14,0,IK14,池上線,蓮沼
 0xD1,0x12,Ikegami,Kamata,15,0,IK15,池上線,蒲田
+0xD1,0x85,Tokyu Shin-Yokohama,Shin-Tsunashima,0,TK,SH02,東急新横浜線,新綱島
+0xD1,0x89,Tokyu Shin-Yokohama,Shin-Yokohama,0,TK,,東急新横浜線,新横浜

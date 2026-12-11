@@ -27,6 +27,21 @@ static inline const char* victory_level(char* name) {
     return result;
 }
 
+static inline const char* volor_savanna_lion_prompt(const char* opening) {
+    const char* question = " do you kill The Mighty Lion?\n\n1- Find out!\n";
+    const size_t opening_length = strlen(opening);
+    const size_t name_length = strlen(name);
+    char* prompt = malloc(opening_length + name_length + strlen(question) + 1);
+    if(!prompt) return "Not enough memory.";
+
+    memcpy(prompt, opening, opening_length);
+    memcpy(prompt + opening_length, name, name_length);
+    strcpy(prompt + opening_length + name_length, question);
+    level = 4;
+    new_rand = rand() % 2 + 1;
+    return prompt;
+}
+
 static inline const char* VolorSavannaGame() {
     if(strcmp(character, "1") == 0 && level == 0) {
         size_t length =
@@ -1613,56 +1628,20 @@ static inline const char* VolorSavannaGame() {
 
     if(strcmp(character, "the_mighty_lion_terrain") == 0 && level == 3 &&
        strcmp(choice, "1") == 0) {
-        size_t length =
-            strlen(name) +
-            strlen(
-                "You have chosen to use your trusty knife to kill The Mighty Lion!\nSo, +  do you kill The Mighty Lion?\n\n1- Find out!\n") +
-            strlen(":\n") + 1;
-        char* result = (char*)malloc(length);
-        strcpy(
-            result,
-            "You have chosen to use your trusty knife to kill The Mighty Lion!\nSo, +  do you kill The Mighty Lion?\n\n1- Find out!\n");
-        strcpy(result + strlen(result), name);
-        strcpy(result + strlen(result), ":\n");
-        level = 4;
-        new_rand = rand() % 2 + 1;
-        return result;
+        return volor_savanna_lion_prompt(
+            "You have chosen to use your trusty knife to kill The Mighty Lion!\nSo, ");
     }
 
     if(strcmp(character, "the_mighty_lion_terrain") == 0 && level == 3 &&
        strcmp(choice, "2") == 0) {
-        size_t length =
-            strlen(name) +
-            strlen(
-                "You have chosen to use your mighty bow and arrows to kill The Mighty Lion!\nSo, +  do you kill The Mighty Lion?\n\n1- Find out!\n") +
-            strlen(":\n") + 1;
-        char* result = (char*)malloc(length);
-        strcpy(
-            result,
-            "You have chosen to use your mighty bow and arrows to kill The Mighty Lion!\nSo, +  do you kill The Mighty Lion?\n\n1- Find out!\n");
-        strcpy(result + strlen(result), name);
-        strcpy(result + strlen(result), ":\n");
-        level = 4;
-        new_rand = rand() % 2 + 1;
-        return result;
+        return volor_savanna_lion_prompt(
+            "You have chosen to use your mighty bow and arrows to kill The Mighty Lion!\nSo, ");
     }
 
     if(strcmp(character, "the_mighty_lion_terrain") == 0 && level == 3 &&
        strcmp(choice, "3") == 0) {
-        size_t length =
-            strlen(name) +
-            strlen(
-                "You have chosen to use your powerful spear to kill The Mighty Lion.\nSo, +  do you kill The Mighty Lion?\n\n1- Find out!\n") +
-            strlen(":\n") + 1;
-        char* result = (char*)malloc(length);
-        strcpy(
-            result,
-            "You have chosen to use your powerful spear to kill The Mighty Lion.\nSo, +  do you kill The Mighty Lion?\n\n1- Find out!\n");
-        strcpy(result + strlen(result), name);
-        strcpy(result + strlen(result), ":\n");
-        level = 4;
-        new_rand = rand() % 2 + 1;
-        return result;
+        return volor_savanna_lion_prompt(
+            "You have chosen to use your powerful spear to kill The Mighty Lion.\nSo, ");
     }
 
     if(strcmp(character, "the_mighty_lion_terrain") == 0 && level == 3 &&

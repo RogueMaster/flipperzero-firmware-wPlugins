@@ -1,0 +1,24 @@
+0x52,0x02,JRE Shinonoi,Hirooka,0,JR,,篠ノ井線,広丘
+0x52,0x03,JRE Shinonoi,Murai,0,JR,,篠ノ井線,村井
+0x52,0x04,JRE Shinonoi,Hirata,0,JR,,篠ノ井線,平田
+0x52,0x05,JRE Shinonoi,Minami-Matsumoto,0,JR,,篠ノ井線,南松本
+0x52,0x07,JRE Shinonoi,Tazawa,0,JR,,篠ノ井線,田沢
+0x52,0x08,JRE Shinonoi,Akashina,0,JR,,篠ノ井線,明科
+0x52,0x09,JRE Shinonoi,Saijo,0,JR,JR-G10,篠ノ井線,西条
+0x52,0x0A,JRE Shinonoi,Sakakita,0,JR,,篠ノ井線,坂北
+0x52,0x0B,JRE Shinonoi,Hijiri-Kogen,0,JR,,篠ノ井線,聖高原
+0x52,0x0C,JRE Shinonoi,Kamuriki,0,JR,,篠ノ井線,冠着
+0x52,0x0D,JRE Shinonoi,Obasute,0,JR,,篠ノ井線,姨捨
+0x52,0x0E,JRE Shinonoi,Inariyama,0,JR,,篠ノ井線,稲荷山
+0x52,0x0F,JRE Shinonoi,Shinonoi,0,JR,,篠ノ井線,篠ノ井
+0x52,0x11,JRE Shin'etsu,Imai,0,JR,,信越線,今井
+0x52,0x13,JRE Shin'etsu,Kawanakajima,0,JR,,信越線,川中島
+0x52,0x15,JRE Shin'etsu,Amori,0,JR,,信越線,安茂里
+0x52,0x42,JRK Misumi,Midorikawa,0,JR,,三角線,緑川
+0x52,0x43,JRK Misumi,Sumiyoshi,0,JR,,三角線,住吉
+0x52,0x44,JRK Misumi,Higo-Nagahama,0,JR,,三角線,肥後長浜
+0x52,0x46,JRK Misumi,Oda,0,JR,,三角線,網田
+0x52,0x47,JRK Misumi,Akase,0,JR,,三角線,赤瀬
+0x52,0x48,JRK Misumi,Ishiuchi Dam,0,JR,,三角線,石打ダム
+0x52,0x49,JRK Misumi,Hataura,0,JR,,三角線,波多浦
+0x52,0x4A,JRK Misumi,Misumi,0,JR,,三角線,三角

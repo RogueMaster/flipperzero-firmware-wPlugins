@@ -1,0 +1,9 @@
+0x8F,0x01,Linimo,Fujigaoka,0,L,L01,東部丘陵線,藤が丘
+0x8F,0x04,Linimo,Hanamizuki-dori,0,L,L02,東部丘陵線,はなみずき通
+0x8F,0x07,Linimo,Every month the park pond,0,L,L03,東部丘陵線,杁ケ池公園
+0x8F,0x0A,Linimo,Nagakute Kosenjo,0,L,L04,東部丘陵線,長久手古戦場
+0x8F,0x0D,Linimo,Geidai-dori,0,L,L05,東部丘陵線,芸大通
+0x8F,0x10,Linimo,Koen-nishi,0,L,L06,東部丘陵線,公園西
+0x8F,0x13,Linimo,Aichikyuhaku-kinen-koen,0,L,L07,東部丘陵線,愛・地球博記念公園
+0x8F,0x16,Linimo,Toji-shiryokan-minami,0,L,L08,東部丘陵線,陶磁資料館南
+0x8F,0x19,Linimo,Yakusa,0,L,L09,東部丘陵線,八草

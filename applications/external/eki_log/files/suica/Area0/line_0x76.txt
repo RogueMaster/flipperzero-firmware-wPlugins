@@ -1,0 +1,3 @@
+0x76,0x01,Akechi,Ena,0,AT,11,明知線,恵那
+0x76,0x0D,Akechi,Iwamura,0,AT,5,明知線,岩村
+0x76,0x15,Akechi,Akechi,0,AT,1,明知線,明智

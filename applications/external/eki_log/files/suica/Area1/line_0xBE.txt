@@ -1,0 +1,3 @@
+0xBE,0x08,Meitetsu Monorail,Inuyamayuen2008.12.28Haishi,0,MT,,モノレール線,犬山遊園　　2008.12.28廃止
+0xBE,0x0A,Meitetsu Monorail,Naritayama2008.12.28Haishi,0,MT,,モノレール線,成田山　　2008.12.28廃止
+0xBE,0x0C,Meitetsu Monorail,Dobu~tsuen2008.12.28Haishi,0,MT,,モノレール線,動物園　2008.12.28廃止
