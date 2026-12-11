@@ -4,3 +4,4 @@
 0xD6,0x04,Keikyu Airport,Anamori-Inari,14,0,KK14,空港線,穴守稲荷
 0xD6,0x05,Keikyu Airport,Tenkubashi,15,0,KK15,空港線,天空橋
 0xD6,0x06,Keikyu Airport,Haneda-Airport,16,0,KK16,空港線,羽田空港第3ターミナル
+0xD6,0x07,Keikyu Airport,Haneda Airport Terminal 1-2,0,KK,KK17,空港線,羽田空港第1・第2ターミナル

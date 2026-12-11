@@ -1,0 +1,14 @@
+0xB8,0x08,Meitetsu Komaki,Inuyama,0,MT,,小牧線,犬山
+0xB8,0x0A,Meitetsu Komaki,Haguro,0,MT,KM01,小牧線,羽黒
+0xB8,0x0C,Meitetsu Komaki,Gakuden,0,MT,KM02,小牧線,楽田
+0xB8,0x0E,Meitetsu Komaki,Tagata-jinja-mae,0,MT,KM03,小牧線,田県神社前
+0xB8,0x10,Meitetsu Komaki,Ajioka,0,MT,KM04,小牧線,味岡
+0xB8,0x12,Meitetsu Komaki,Komakihara,0,MT,KM05,小牧線,小牧原
+0xB8,0x14,Meitetsu Komaki,Komaki,0,MT,KM06,小牧線,小牧
+0xB8,0x16,Meitetsu Komaki,Komakiguchi,0,MT,KM07,小牧線,小牧口
+0xB8,0x18,Meitetsu Komaki,Manai,0,MT,KM08,小牧線,間内
+0xB8,0x1A,Meitetsu Komaki,Ushiyama,0,MT,KM09,小牧線,牛山
+0xB8,0x1C,Meitetsu Komaki,Kasugai,0,MT,KM10,小牧線,春日井
+0xB8,0x1E,Meitetsu Komaki,Ajiyoshi,0,MT,KM11,小牧線,味美
+0xB8,0x20,Meitetsu Komaki,Ajima,0,MT,KM12,小牧線,味鋺
+0xB8,0x22,Meitetsu Komaki,Kamiiida,0,MT,KM13,小牧線,上飯田

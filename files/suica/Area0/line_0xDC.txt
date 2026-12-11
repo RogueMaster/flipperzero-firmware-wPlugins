@@ -1,0 +1,14 @@
+0xDC,0x01,Alpico Kamikochi,Matsumoto,0,AL,AK01,上高地線,松本
+0xDC,0x03,Alpico Kamikochi,Nishi-Matsumoto,0,AL,AK02,上高地線,西松本
+0xDC,0x05,Alpico Kamikochi,Nagisa,0,AL,AK03,上高地線,渚
+0xDC,0x07,Alpico Kamikochi,Shinano-Arai,0,AL,AK04,上高地線,信濃荒井
+0xDC,0x09,Alpico Kamikochi,Oniwa,0,AL,AK05,上高地線,大庭
+0xDC,0x0B,Alpico Kamikochi,Shimonii,0,AL,AK06,上高地線,下新
+0xDC,0x0D,Alpico Kamikochi,Kitanii-Matsumotodaigakumae,0,AL,AK07,上高地線,北新・松本大学前
+0xDC,0x0F,Alpico Kamikochi,Niimura,0,AL,AK08,上高地線,新村
+0xDC,0x11,Alpico Kamikochi,Samizo,0,AL,AK09,上高地線,三溝
+0xDC,0x13,Alpico Kamikochi,Moriguchi,0,AL,AK10,上高地線,森口
+0xDC,0x15,Alpico Kamikochi,Shimojima,0,AL,AK11,上高地線,下島
+0xDC,0x17,Alpico Kamikochi,Hata,0,AL,AK12,上高地線,波田
+0xDC,0x19,Alpico Kamikochi,Endo,0,AL,AK13,上高地線,渕東
+0xDC,0x1B,Alpico Kamikochi,Shin-Shimashima,0,AL,AK14,上高地線,新島々

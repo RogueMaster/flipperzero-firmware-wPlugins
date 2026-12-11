@@ -1,0 +1,14 @@
+0x72,0x02,JRC Meisho,Kaminosho,0,JR,,名松線,上ノ庄
+0x72,0x03,JRC Meisho,Gongemmae,0,JR,,名松線,権現前
+0x72,0x04,JRC Meisho,Ise-Hata,0,JR,,名松線,伊勢八太
+0x72,0x06,JRC Meisho,Ichishi,0,JR,,名松線,一志
+0x72,0x07,JRC Meisho,Isegi,0,JR,,名松線,井関
+0x72,0x08,JRC Meisho,Ise-Oi,0,JR,,名松線,伊勢大井
+0x72,0x09,JRC Meisho,Ise-Kawaguchi,0,JR,,名松線,伊勢川口
+0x72,0x0B,JRC Meisho,Sekinomiya,0,JR,,名松線,関ノ宮
+0x72,0x0C,JRC Meisho,Ieki,0,JR,,名松線,家城
+0x72,0x0D,JRC Meisho,Ise-Takehara,0,JR,,名松線,伊勢竹原
+0x72,0x0E,JRC Meisho,Ise-Kamakura,0,JR,,名松線,伊勢鎌倉
+0x72,0x10,JRC Meisho,Ise-Yachi,0,JR,,名松線,伊勢八知
+0x72,0x11,JRC Meisho,Hitsu,0,JR,,名松線,比津
+0x72,0x12,JRC Meisho,Ise-Okitsu,0,JR,,名松線,伊勢奥津

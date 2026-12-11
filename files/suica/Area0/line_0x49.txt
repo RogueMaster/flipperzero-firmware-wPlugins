@@ -1,0 +1,6 @@
+0x49,0x0B,JRE Hokuriku Shinkansen,Annaka-Haruna,0,JR,,北陸新幹線,安中榛名
+0x49,0x0D,JRE Hokuriku Shinkansen,Karuizawa,0,JR,,北陸新幹線,軽井沢
+0x49,0x0F,JRE Hokuriku Shinkansen,Sakudaira,0,JR,,北陸新幹線,佐久平
+0x49,0x11,JRE Hokuriku Shinkansen,Ueda,0,JR,,北陸新幹線,上田
+0x49,0x13,JRE Hokuriku Shinkansen,Nagano,0,JR,,北陸新幹線,長野
+0x49,0x15,JRE Hokuriku Shinkansen,Iiyama,0,JR,,北陸新幹線,飯山

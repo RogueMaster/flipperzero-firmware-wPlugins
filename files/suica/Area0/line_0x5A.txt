@@ -1,0 +1,9 @@
+0x5A,0x01,Tango Miyazu,Toyooka,0,KT,,宮津線,豊岡
+0x5A,0x02,Tango Miyazu,Konotori-no-sato,0,KT,,宮津線,コウノトリの郷
+0x5A,0x08,Tango Miyazu,Yuhigaura-Kitsu-onsen,0,KT,,宮津線,夕日ヶ浦木津温泉
+0x5A,0x09,Tango Miyazu,Amino,0,KT,,宮津線,網野
+0x5A,0x0B,Tango Miyazu,Mineyama,0,KT,,宮津線,峰山
+0x5A,0x10,Tango Miyazu,Amanohashidate,0,KT,,宮津線,天橋立
+0x5A,0x12,Tango Miyazu,Miyazu,0,KT,,宮津線,宮津
+0x5A,0x19,Tango Miyazu,Shisho,0,KT,,宮津線,四所
+0x5A,0x1B,Tango Miyazu,Nishi-Maizuru,0,KT,,宮津線,西舞鶴

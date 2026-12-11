@@ -3,3 +3,27 @@
 0x2E,0xC9,JRH Sekisho,Shin-Yubari,0,JR,K20,石勝線,新夕張
 0x2E,0xCC,JRH Sekisho,Shimukappu,0,JR,K21,石勝線,占冠
 0x2E,0xCD,JRH Sekisho,Tomamu,0,JR,K22,石勝線,トマム
+0x2E,0x01,Watarase,Kiryu,0,WK,WK01,わたらせ渓谷線,桐生
+0x2E,0x02,Watarase,Shimo-Shinden,0,WK,WK02,わたらせ渓谷線,下新田
+0x2E,0x03,Watarase,Aioi,0,WK,WK03,わたらせ渓谷線,相老
+0x2E,0x04,Watarase,Undo-Koen,0,WK,WK04,わたらせ渓谷線,運動公園
+0x2E,0x05,Watarase,Omama,0,WK,WK05,わたらせ渓谷線,大間々
+0x2E,0x06,Watarase,Kami-Kambai,0,WK,WK06,わたらせ渓谷線,上神梅
+0x2E,0x07,Watarase,Motojuku,0,WK,WK07,わたらせ渓谷線,本宿
+0x2E,0x08,Watarase,Mizunuma,0,WK,WK08,わたらせ渓谷線,水沼
+0x2E,0x09,Watarase,Hanawa,0,WK,WK09,わたらせ渓谷線,花輪
+0x2E,0x0A,Watarase,Nakano,0,WK,WK10,わたらせ渓谷線,中野
+0x2E,0x0B,Watarase,Konaka,0,WK,WK11,わたらせ渓谷線,小中
+0x2E,0x0C,Watarase,Kobe,0,WK,WK12,わたらせ渓谷線,神戸
+0x2E,0x0D,Watarase,Sori,0,WK,WK13,わたらせ渓谷線,沢入
+0x2E,0x0E,Watarase,Haramuko,0,WK,WK14,わたらせ渓谷線,原向
+0x2E,0x0F,Watarase,Tsudo,0,WK,WK15,わたらせ渓谷線,通洞
+0x2E,0x10,Watarase,Ashio,0,WK,WK16,わたらせ渓谷線,足尾
+0x2E,0x82,JRE Senzan,Toshogu,0,JR,,仙山線,東照宮
+0x2E,0x83,JRE Senzan,Kita-Sendai,0,JR,,仙山線,北仙台
+0x2E,0x84,JRE Senzan,Kitayama,0,JR,,仙山線,北山
+0x2E,0x85,JRE Senzan,Tohoku-Fukushi-dai-mae,0,JR,,仙山線,東北福祉大前
+0x2E,0x86,JRE Senzan,Kunimi,0,JR,,仙山線,国見
+0x2E,0x87,JRE Senzan,Kuzuoka,0,JR,,仙山線,葛岡
+0x2E,0x88,JRE Senzan,Rikuzen-Ochiai,0,JR,,仙山線,陸前落合
+0x2E,0x89,JRE Senzan,Ayashi,0,JR,,仙山線,愛子

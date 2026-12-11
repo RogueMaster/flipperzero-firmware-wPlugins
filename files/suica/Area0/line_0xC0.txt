@@ -1,0 +1,11 @@
+0xC0,0x01,Seibu Tamako,Kokubunji,0,SI,ST01,多摩湖線,国分寺
+0xC0,0x02,Seibu Tamako,Hitotsubashi-Gakuen,0,SI,,多摩湖線,一橋学園
+0xC0,0x03,Seibu Tamako,Hitotsubashi-Gakuen,0,SI,,多摩湖線,一橋学園
+0xC0,0x04,Seibu Tamako,Omekaido,0,SI,ST03,多摩湖線,青梅街道
+0xC0,0x0A,Seibu Tamako,Hagiyama,0,SI,ST04,多摩湖線,萩山
+0xC0,0x0B,Seibu Tamako,Yasaka,0,SI,ST05,多摩湖線,八坂
+0xC0,0x0D,Seibu Tamako,Musashi-Yamato,0,SI,ST06,多摩湖線,武蔵大和
+0xC0,0x0E,Seibu Tamako,Tamako,0,SI,ST07,多摩湖線、山口線,多摩湖
+0xC0,0x0F,Seibu Yamaguchi,Seibuen-yuenchi,0,SI,SY02,山口線,西武園ゆうえんち
+0xC0,0x11,Seibu Tamako,Seibu-Kyujo-mae,0,SI,ST08,山口線、狭山線,西武球場前
+0xC0,0x13,Seibu Sayama,Shimo-Yamaguchi,0,SI,,狭山線,下山口

@@ -7,3 +7,7 @@
 0x20,0x49,Kibi Momotaro,Hattori,8,0,JR-U08,吉備線,服部
 0x20,0x4B,Kibi Momotaro,Higashi-Soja,9,0,JR-U09,吉備線,東総社
 0x20,0x4C,Kibi Momotaro,Soja,10,0,JR-U10,吉備線,総社
+0x20,0x8D,JRE Ban'etsu East,Funehiki,0,JR,,磐越東線,船引
+0x20,0x8E,JRE Ban'etsu East,Kanameta,0,JR,,磐越東線,要田
+0x20,0x90,JRE Ban'etsu East,Miharu,0,JR,,磐越東線,三春
+0x20,0x91,JRE Ban'etsu East,Mogi,0,JR,,磐越東線,舞木

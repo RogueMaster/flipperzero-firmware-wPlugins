@@ -1,0 +1,13 @@
+0xFD,0x02,Izuhakone Sunzu,Mishima,0,IZ,IS01,駿豆線,三島
+0xFD,0x04,Izuhakone Sunzu,Mishima-Hirokoji,0,IZ,IS02,駿豆線,三島広小路
+0xFD,0x06,Izuhakone Sunzu,Mishima-Tamachi,0,IZ,IS03,駿豆線,三島田町
+0xFD,0x08,Izuhakone Sunzu,Mishima-Futsukamachi,0,IZ,IS04,駿豆線,三島二日町
+0xFD,0x0A,Izuhakone Sunzu,Daiba,0,IZ,IS05,駿豆線,大場
+0xFD,0x0C,Izuhakone Sunzu,Izu-Nitta,0,IZ,IS06,駿豆線,伊豆仁田
+0xFD,0x0E,Izuhakone Sunzu,Baraki,0,IZ,IS07,駿豆線,原木
+0xFD,0x10,Izuhakone Sunzu,Nirayama,0,IZ,IS08,駿豆線,韮山
+0xFD,0x12,Izuhakone Sunzu,Izu-Nagaoka,0,IZ,IS09,駿豆線,伊豆長岡
+0xFD,0x14,Izuhakone Sunzu,Takyo,0,IZ,IS10,駿豆線,田京
+0xFD,0x16,Izuhakone Sunzu,Ohito,0,IZ,IS11,駿豆線,大仁
+0xFD,0x18,Izuhakone Sunzu,Makinoko,0,IZ,IS12,駿豆線,牧之郷
+0xFD,0x1A,Izuhakone Sunzu,Shuzenji,0,IZ,IS13,駿豆線,修善寺

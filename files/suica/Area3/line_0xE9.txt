@@ -1,0 +1,17 @@
+0xE9,0x01,Fukuoka Sub Nanakuma,Hashimoto,0,FS,N01,3号線(七隈線),橋本
+0xE9,0x03,Fukuoka Sub Nanakuma,Jiromaru,0,FS,N02,3号線(七隈線),次郎丸
+0xE9,0x05,Fukuoka Sub Nanakuma,Kamo,0,FS,N03,3号線(七隈線),賀茂
+0xE9,0x07,Fukuoka Sub Nanakuma,Noke,0,FS,N04,3号線(七隈線),野芥
+0xE9,0x09,Fukuoka Sub Nanakuma,Bairin,0,FS,N05,3号線(七隈線),梅林
+0xE9,0x0B,Fukuoka Sub Nanakuma,Fukudaimae,0,FS,N06,3号線(七隈線),福大前
+0xE9,0x0D,Fukuoka Sub Nanakuma,Nanakuma,0,FS,N07,3号線(七隈線),七隈
+0xE9,0x0F,Fukuoka Sub Nanakuma,Kanayama,0,FS,N08,3号線(七隈線),金山
+0xE9,0x11,Fukuoka Sub Nanakuma,Chayama,0,FS,N09,3号線(七隈線),茶山
+0xE9,0x13,Fukuoka Sub Nanakuma,Befu,0,FS,N10,3号線(七隈線),別府
+0xE9,0x15,Fukuoka Sub Nanakuma,Ropponmatsu,0,FS,N11,3号線(七隈線),六本松
+0xE9,0x17,Fukuoka Sub Nanakuma,Sakurazaka,0,FS,N12,3号線(七隈線),桜坂
+0xE9,0x19,Fukuoka Sub Nanakuma,Yakuin-odori,0,FS,,3号線(七隈線),薬院大通
+0xE9,0x1B,Fukuoka Sub Nanakuma,Yakuin,0,FS,,3号線(七隈線),薬院
+0xE9,0x1D,Fukuoka Sub Nanakuma,Watanabe-dori,0,FS,N15,3号線(七隈線),渡辺通
+0xE9,0x1F,Fukuoka Sub Nanakuma,Tenjin-minami,0,FS,N16,3号線(七隈線),天神南
+0xE9,0x21,Fukuoka Sub Nanakuma,Kushida Shrine,0,FS,N17,3号線(七隈線),櫛田神社前

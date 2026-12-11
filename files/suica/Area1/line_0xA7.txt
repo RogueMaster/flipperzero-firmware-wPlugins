@@ -1,0 +1,25 @@
+0xA7,0x08,Meitetsu Nishio,Shin-Anjo,0,MT,,西尾線,新安城
+0xA7,0x0A,Meitetsu Nishio,Kita-Anjo,0,MT,GN01,西尾線,北安城
+0xA7,0x0C,Meitetsu Nishio,Minami-Anjo,0,MT,GN02,西尾線,南安城
+0xA7,0x0E,Meitetsu Nishio,Hekikai-Furui,0,MT,GN03,西尾線,碧海古井
+0xA7,0x10,Meitetsu Nishio,Horiuchi-Koen,0,MT,GN04,西尾線,堀内公園
+0xA7,0x12,Meitetsu Nishio,Sakurai,0,MT,GN05,西尾線,桜井
+0xA7,0x13,Meitetsu Nishio,Minami-sakurai,0,MT,GN06,西尾線,南桜井
+0xA7,0x14,Meitetsu Nishio,Yonezu,0,MT,GN07,西尾線,米津
+0xA7,0x16,Meitetsu Nishio,Sakuramachi-mae,0,MT,GN08,西尾線,桜町前
+0xA7,0x18,Meitetsu Nishio,Nishioguchi,0,MT,GN09,西尾線,西尾口
+0xA7,0x1A,Meitetsu Nishio,Nishio,0,MT,GN10,西尾線,西尾
+0xA7,0x1C,Meitetsu Nishio,Fukuchi,0,MT,GN11,西尾線,福地
+0xA7,0x1E,Meitetsu Nishio,Kamaya,0,MT,,西尾線,鎌谷
+0xA7,0x20,Meitetsu Nishio,Kami-Yokosuka,0,MT,GN12,西尾線,上横須賀
+0xA7,0x22,Meitetsu Nishio,Mikawa Ogihara,0,MT,,西尾線,三河荻原
+0xA7,0x24,Meitetsu Nishio,Kira-Yoshida,0,MT,GN13,西尾線,吉良吉田
+0xA7,0x26,Meitetsu Gamagori,Mikawa-Toba,0,MT,GN14,蒲郡線,三河鳥羽
+0xA7,0x28,Meitetsu Gamagori,Nishi-Hazu,0,MT,GN15,蒲郡線,西幡豆
+0xA7,0x2A,Meitetsu Gamagori,Higashi-Hazu,0,MT,GN16,蒲郡線,東幡豆
+0xA7,0x2C,Meitetsu Gamagori,Kodomonokuni,0,MT,GN17,蒲郡線,こどもの国
+0xA7,0x2E,Meitetsu Gamagori,Nishiura,0,MT,GN18,蒲郡線,西浦
+0xA7,0x30,Meitetsu Gamagori,Katahara,0,MT,GN19,蒲郡線,形原
+0xA7,0x32,Meitetsu Gamagori,Mikawa-Kashima,0,MT,GN20,蒲郡線,三河鹿島
+0xA7,0x34,Meitetsu Gamagori,Gamagori-Kyoteijo-Mae,0,MT,GN21,蒲郡線,蒲郡競艇場前
+0xA7,0x36,Meitetsu Gamagori,Gamagori,0,MT,GN22,蒲郡線,蒲郡

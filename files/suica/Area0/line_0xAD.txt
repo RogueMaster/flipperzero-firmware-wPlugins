@@ -1,0 +1,2 @@
+0xAD,0x01,Yagan Aizu Kinugawa,Aizukogen-Ozeguchi,0,YG,,会津鬼怒川線,会津高原尾瀬口
+0xAD,0x11,Yagan Aizu Kinugawa,Shin-Fujiwara,0,YG,,会津鬼怒川線,新藤原

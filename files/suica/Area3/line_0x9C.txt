@@ -1,0 +1,10 @@
+0x9C,0x01,Sanriku Kita-Rias,Kuji,0,SR,,北リアス線,久慈
+0x9C,0x03,Sanriku Kita-Rias,Rikuchu-Ube,0,SR,,北リアス線,陸中宇部
+0x9C,0x06,Sanriku Kita-Rias,Tofugaura-Kaigan,0,SR,,北リアス線,十府ヶ浦海岸
+0x9C,0x11,Sanriku Kita-Rias,Iwaizumi-Omoto,0,SR,,北リアス線,岩泉小本
+0x9C,0x1A,Sanriku Kita-Rias,Yamaguchi Danchi,0,SR,,北リアス線,山口団地
+0x9C,0x1B,Sanriku,Miyako,0,SR,,北リアス線、リアス線,宮古
+0x9C,0x20,Sanriku,Yagisawa Miyakotandai,0,SR,,リアス線,八木沢・宮古短大
+0x9C,0x41,Sanriku,Kamaishi,0,SR,,リアス線、南リアス線,釜石
+0x9C,0x43,Sanriku Minami-Rias,Hirata,0,SR,TK45,南リアス線,平田
+0x9C,0x51,Sanriku Minami-Rias,Sakari,0,SR,,南リアス線,盛

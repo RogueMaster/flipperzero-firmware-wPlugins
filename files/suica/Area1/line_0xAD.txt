@@ -1,0 +1,2 @@
+0xAD,0x08,Meitetsu Chikko,Oe,0,MT,TA03,築港線,大江
+0xAD,0x0A,Meitetsu Chikko,Higashi-Nagoyako,0,MT,CH01,築港線,東名古屋港

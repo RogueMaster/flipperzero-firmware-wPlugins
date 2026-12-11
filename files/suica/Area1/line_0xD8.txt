@@ -1,0 +1,9 @@
+0xD8,0x01,Asunarou Utsube,Asunarou Yokkaichi,0,AS,,内部線,あすなろう四日市
+0xD8,0x03,Asunarou Utsube,Akahori,0,AS,,内部線,赤堀
+0xD8,0x05,Asunarou Utsube,Hinaga,0,AS,,内部線,日永
+0xD8,0x07,Asunarou Utsube,Minami-Hinaga,0,AS,,内部線,南日永
+0xD8,0x09,Asunarou Utsube,Tomari,0,AS,,内部線,泊
+0xD8,0x0B,Asunarou Utsube,Oiwake,0,AS,,内部線,追分
+0xD8,0x0D,Asunarou Utsube,Ogoso,0,AS,,内部線,小古曽
+0xD8,0x0F,Asunarou Utsube,Utsube,0,AS,,内部線,内部
+0xD8,0x41,Asunarou Hachioji,Nishihino,0,AS,,八王子線,西日野

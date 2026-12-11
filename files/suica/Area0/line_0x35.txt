@@ -6,3 +6,16 @@
 0x35,0x43,JRW Seto-Ohashi,Kimi,0,JR,,本四備讃線,木見
 0x35,0x45,JRW Seto-Ohashi,Kaminocho,0,JR,,本四備讃線,上の町
 0x35,0x47,JRW Seto-Ohashi,Kojima,0,JR,,本四備讃線,児島
+0x35,0x02,JRE Chuo,Kawagishi,0,JR,,中央線,川岸
+0x35,0x04,JRE Chuo,Tatsuno,0,JR,,中央本線,辰野
+0x35,0x05,JRE Chuo,Shinano-Kawashima,0,JR,,中央本線,信濃川島
+0x35,0x06,JRE Chuo,Ono,0,JR,,中央本線,小野
+0x35,0x0B,JRE Saikyo,Kita-Yono,0,JR,JA25,埼京線,北与野
+0x35,0x0D,JRE Saikyo,Yono-Hommachi,0,JR,JA24,埼京線,与野本町
+0x35,0x0F,JRE Saikyo,Minami-Yono,0,JR,JA23,埼京線,南与野
+0x35,0x11,JRE Saikyo,Naka-Urawa,0,JR,JA22,埼京線,中浦和
+0x35,0x15,JRE Saikyo,Kita-Toda,0,JR,JA20,埼京線,北戸田
+0x35,0x17,JRE Saikyo,Toda,0,JR,JA19,埼京線,戸田
+0x35,0x19,JRE Saikyo,Toda-Koen,0,JR,JA18,埼京線,戸田公園
+0x35,0x1B,JRE Saikyo,Ukima-Funado,0,JR,JA17,埼京線,浮間舟渡
+0x35,0x1D,JRE Saikyo,Kita-Akabane,0,JR,JA16,埼京線,北赤羽

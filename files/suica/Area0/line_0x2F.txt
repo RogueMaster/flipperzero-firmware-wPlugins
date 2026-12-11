@@ -3,3 +3,13 @@
 0x2F,0x52,JRW Kisuki,Izumo Sakane,0,JR,,木次線,出雲坂根
 0x2F,0xC6,JRH Sekisho,Shikanotani,0,JR,Y24,石勝線,鹿ノ谷
 0x2F,0xC7,JRH Sekisho,Yubari,0,JR,Y25,石勝線,夕張
+0x2F,0x02,JRE Nikko,Tsuruta,0,JR,,日光線,鶴田
+0x2F,0x03,JRE Nikko,Kanuma,0,JR,,日光線,鹿沼
+0x2F,0x04,JRE Nikko,Bunkyo,0,JR,,日光線,文挾
+0x2F,0x06,JRE Nikko,Shimotsuke-Osawa,0,JR,,日光線,下野大沢
+0x2F,0x07,JRE Nikko,Imaichi,0,JR,,日光線,今市
+0x2F,0x08,JRE Nikko,Nikko,0,JR,,日光線,日光
+0x2F,0x82,JRE Rikuu East,Kitaura,0,JR,,陸羽東線,北浦
+0x2F,0x85,JRE Rikuu East,Furukawa,0,JR,,陸羽東線,古川
+0x2F,0xA5,JRE Rikuu West,Tsuya,0,JR,,陸羽西線,津谷
+0x2F,0xA7,JRE Rikuu West,Furukuchi,0,JR,,陸羽西線,古口

@@ -1,0 +1,4 @@
+0xAE,0x01,Keisei Narita Airport,Inba-Nihon-Idai,0,KS,,成田空港線,印旛日本医大
+0xAE,0x03,Keisei Narita Airport,Narita Yukawa,0,KS,KS43,成田空港線,成田湯川
+0xAE,0x07,Keisei Narita Airport,Narita Airport Terminal 23,0,KS,,成田空港線,空港第2ビル
+0xAE,0x09,Keisei Narita Airport,Narita Airport Terminal 1,0,KS,,成田空港線,成田空港

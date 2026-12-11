@@ -1,0 +1,6 @@
+0xB5,0x01,Keisei Chihara,Chiba-Chuo,0,KS,KS60,千原線,千葉中央
+0xB5,0x04,Keisei Chihara,Chibadera,0,KS,KS61,千原線,千葉寺
+0xB5,0x06,Keisei Chihara,Omoridai,0,KS,KS62,千原線,大森台
+0xB5,0x09,Keisei Chihara,Gakuen-mae,0,KS,KS63,千原線,学園前
+0xB5,0x0B,Keisei Chihara,Oyumino,0,KS,KS64,千原線,おゆみ野
+0xB5,0x0E,Keisei Chihara,Chiharadai,0,KS,KS65,千原線,ちはら台

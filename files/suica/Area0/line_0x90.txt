@@ -1,0 +1,11 @@
+0x90,0x01,Hakone Tozan,Odawara,0,OH,,鉄道線,小田原
+0x90,0x03,Hakone Tozan,Hakone-Itabashi,0,OH,OH48,鉄道線,箱根板橋
+0x90,0x05,Hakone Tozan,Kazamatsuri,0,OH,OH49,鉄道線,風祭
+0x90,0x07,Hakone Tozan,Iriuda,0,OH,,鉄道線,入生田
+0x90,0x09,Hakone Tozan,Hakone-Yumoto,0,OH,,鉄道線,箱根湯本
+0x90,0x0A,Hakone Tozan,Tonosawa,0,OH,OH52,鉄道線,塔ノ沢
+0x90,0x0B,Hakone Tozan,Ohiradai,0,OH,OH53,鉄道線,大平台
+0x90,0x0D,Hakone Tozan,Miyanoshita,0,OH,OH54,鉄道線,宮ノ下
+0x90,0x0F,Hakone Tozan,Kowakidani,0,OH,OH55,鉄道線,小涌谷
+0x90,0x11,Hakone Tozan,Chokoku-no-Mori,0,OH,OH56,鉄道線,彫刻の森
+0x90,0x13,Hakone Tozan,Gora,0,OH,OH57,鉄道線,強羅

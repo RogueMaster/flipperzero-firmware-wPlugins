@@ -8,3 +8,41 @@
 0x1D,0x0D,Negishi,Ishikawacho,9,0,JK09,根岸線,石川町
 0x1D,0x0E,Negishi,Kannai,10,0,JK10,根岸線,関内
 0x1D,0x0F,Negishi,Sakuragicho,11,0,JK11,根岸線,桜木町
+0x1D,0x13,JRE Yokohama,Oguchi,0,JR,JH14,横浜線,大口
+0x1D,0x14,JRE Yokohama,Kikuna,0,JR,JH15,横浜線,菊名
+0x1D,0x16,JRE Yokohama,Shin-Yokohama,0,JR,JH16,横浜線,新横浜
+0x1D,0x17,JRE Yokohama,Kozukue,0,JR,JH17,横浜線,小机
+0x1D,0x19,JRE Yokohama,Kamoi,0,JR,JH18,横浜線,鴨居
+0x1D,0x1A,JRE Yokohama,Nakayama,0,JR,JH19,横浜線,中山
+0x1D,0x1B,JRE Yokohama,Tokaichiba,0,JR,JH20,横浜線,十日市場
+0x1D,0x1C,JRE Yokohama,Nagatsuta,0,JR,JH21,横浜線,長津田
+0x1D,0x1D,JRE Yokohama,Naruse,0,JR,JH22,横浜線,成瀬
+0x1D,0x1E,JRE Yokohama,Machida,0,JR,JH23,横浜線,町田
+0x1D,0x1F,JRE Yokohama,Kobuchi,0,JR,JH24,横浜線,古淵
+0x1D,0x20,JRE Yokohama,Fuchinobe,0,JR,JH25,横浜線,淵野辺
+0x1D,0x21,JRE Yokohama,Yabe,0,JR,JH26,横浜線,矢部
+0x1D,0x22,JRE Yokohama,Sagamihara,0,JR,JH27,横浜線,相模原
+0x1D,0x23,JRE Yokohama,Hashimoto,0,JR,JH28,横浜線,橋本
+0x1D,0x25,JRE Yokohama,Aihara,0,JR,JH29,横浜線,相原
+0x1D,0x26,JRE Yokohama,Hachiojiminamino,0,JR,JH30,横浜線,八王子みなみ野
+0x1D,0x27,JRE Yokohama,Katakura,0,JR,JH31,横浜線,片倉
+0x1D,0x2A,JRE Hachiko,Kita-Hachioji,0,JR,,八高線,北八王子
+0x1D,0x2B,JRE Hachiko,Komiya,0,JR,,八高線,小宮
+0x1D,0x2E,JRE Hachiko,Higashi-Fussa,0,JR,,八高線,東福生
+0x1D,0x30,JRE Hachiko,Hakonegasaki,0,JR,,八高線,箱根ケ崎
+0x1D,0x31,JRE Hachiko,Kaneko,0,JR,,八高線,金子
+0x1D,0x33,JRE Hachiko,Higashi-Hanno,0,JR,,八高線,東飯能
+0x1D,0x35,JRE Hachiko,Komagawa,0,JR,,八高線,高麗川
+0x1D,0x37,JRE Hachiko,Moro,0,JR,,八高線,毛呂
+0x1D,0x38,JRE Hachiko,Ogose,0,JR,,八高線,越生
+0x1D,0x3A,JRE Hachiko,Myokaku,0,JR,,八高線,明覚
+0x1D,0x3C,JRE Hachiko,Ogawamachi,0,JR,,八高線,小川町
+0x1D,0x3D,JRE Hachiko,Takezawa,0,JR,,八高線,竹沢
+0x1D,0x3E,JRE Hachiko,Orihara,0,JR,,八高線,折原
+0x1D,0x3F,JRE Hachiko,Yorii,0,JR,,八高線,寄居
+0x1D,0x41,JRE Hachiko,Yodo,0,JR,,八高線,用土
+0x1D,0x42,JRE Hachiko,Matsuhisa,0,JR,,八高線,松久
+0x1D,0x43,JRE Hachiko,Kodama,0,JR,,八高線,児玉
+0x1D,0x44,JRE Hachiko,Tansho,0,JR,,八高線,丹荘
+0x1D,0x46,JRE Hachiko,Gunma-Fujioka,0,JR,,八高線,群馬藤岡
+0x1D,0x47,JRE Hachiko,Kita-Fujioka,0,JR,,八高線,北藤岡

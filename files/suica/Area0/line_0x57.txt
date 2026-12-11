@@ -1,0 +1,8 @@
+0x57,0x02,JRE Hakushin,Nishi-Shibata,0,JR,,白新線,西新発田
+0x57,0x03,JRE Hakushin,Sasaki,0,JR,,白新線,佐々木
+0x57,0x04,JRE Hakushin,Kuroyama,0,JR,,白新線,黒山
+0x57,0x06,JRE Hakushin,Toyosaka,0,JR,,白新線,豊栄
+0x57,0x07,JRE Hakushin,Hayadori,0,JR,,白新線,早通
+0x57,0x08,JRE Hakushin,Niizaki,0,JR,,白新線,新崎
+0x57,0x09,JRE Hakushin,Ogata,0,JR,,白新線,大形
+0x57,0x0B,JRE Hakushin,Higashi-Niigata,0,JR,,白新線,東新潟

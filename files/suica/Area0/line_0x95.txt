@@ -1,0 +1,15 @@
+0x95,0x01,Kashima Rinkai Oarai-Kashima,Mito,0,KR,,大洗鹿島線,水戸
+0x95,0x03,Kashima Rinkai Oarai-Kashima,Higashi-Mito,0,KR,,大洗鹿島線,東水戸
+0x95,0x05,Kashima Rinkai Oarai-Kashima,Tsunezumi,0,KR,,大洗鹿島線,常澄
+0x95,0x07,Kashima Rinkai Oarai-Kashima,Oarai,0,KR,,大洗鹿島線,大洗
+0x95,0x09,Kashima Rinkai Oarai-Kashima,Hinuma,0,KR,,大洗鹿島線,涸沼
+0x95,0x0B,Kashima Rinkai Oarai-Kashima,Kashima-Asahi,0,KR,,大洗鹿島線,鹿島旭
+0x95,0x0D,Kashima Rinkai Oarai-Kashima,Tokushuku,0,KR,,大洗鹿島線,徳宿
+0x95,0x0F,Kashima Rinkai Oarai-Kashima,Shin-Hokota,0,KR,,大洗鹿島線,新鉾田
+0x95,0x11,Kashima Rinkai Oarai-Kashima,Kitaurakohan,0,KR,,大洗鹿島線,北浦湖畔
+0x95,0x13,Kashima Rinkai Oarai-Kashima,Taiyo,0,KR,,大洗鹿島線,大洋
+0x95,0x15,Kashima Rinkai Oarai-Kashima,Kashimanada,0,KR,,大洗鹿島線,鹿島灘
+0x95,0x17,Kashima Rinkai Oarai-Kashima,Kashima-Ono,0,KR,,大洗鹿島線,鹿島大野
+0x95,0x18,Kashima Rinkai Oarai-Kashima,Chojagahamashiosaihamanasukoenmae,0,KR,,大洗鹿島線,長者ケ浜潮騒はまなす公園前
+0x95,0x19,Kashima Rinkai Oarai-Kashima,Koyadai,0,KR,,大洗鹿島線,荒野台
+0x95,0x1B,Kashima Rinkai Oarai-Kashima,Kashima Soccer Stadium,0,KR,,大洗鹿島線,鹿島サッカースタジアム

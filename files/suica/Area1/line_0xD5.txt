@@ -1,0 +1,15 @@
+0xD5,0x01,Shizutetsu Shizuoka-Shimizu,Shin-Shizuoka,0,SZ,,静岡清水線,新静岡
+0xD5,0x03,Shizutetsu Shizuoka-Shimizu,Hiyoshicho,0,SZ,,静岡清水線,日吉町
+0xD5,0x05,Shizutetsu Shizuoka-Shimizu,Otowacho,0,SZ,,静岡清水線,音羽町
+0xD5,0x07,Shizutetsu Shizuoka-Shimizu,Kasugacho,0,SZ,,静岡清水線,春日町
+0xD5,0x09,Shizutetsu Shizuoka-Shimizu,Yunoki,0,SZ,S05,静岡清水線,柚木
+0xD5,0x0B,Shizutetsu Shizuoka-Shimizu,Naganuma,0,SZ,KO32,静岡清水線,長沼
+0xD5,0x0D,Shizutetsu Shizuoka-Shimizu,Furusho,0,SZ,,静岡清水線,古庄
+0xD5,0x0F,Shizutetsu Shizuoka-Shimizu,Ken-Sogo Undojo,0,SZ,,静岡清水線,県総合運動場
+0xD5,0x10,Shizutetsu Shizuoka-Shimizu,Kenritsu Bijutsukanmae,0,SZ,,静岡清水線,県立美術館前
+0xD5,0x11,Shizutetsu Shizuoka-Shimizu,Kusanagi,0,SZ,S10,静岡清水線,草薙
+0xD5,0x15,Shizutetsu Shizuoka-Shimizu,Mikadodai,0,SZ,,静岡清水線,御門台
+0xD5,0x17,Shizutetsu Shizuoka-Shimizu,Kitsunegasaki,0,SZ,,静岡清水線,狐ヶ崎
+0xD5,0x19,Shizutetsu Shizuoka-Shimizu,Sakurabashi,0,SZ,,静岡清水線,桜橋
+0xD5,0x1B,Shizutetsu Shizuoka-Shimizu,Irieoka,0,SZ,,静岡清水線,入江岡
+0xD5,0x1D,Shizutetsu Shizuoka-Shimizu,Shin-Shimizu,0,SZ,,静岡清水線,新清水

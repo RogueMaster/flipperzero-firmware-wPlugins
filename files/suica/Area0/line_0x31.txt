@@ -14,3 +14,11 @@
 0x31,0x53,JRW Sakai,Agarimichi,0,JR,JR-S05,境線,上道
 0x31,0x54,JRW Sakai,Babasakicho,0,JR,,境線,馬場崎町
 0x31,0x55,JRW Sakai,Sakaiminato,0,JR,,境線,境港
+0x31,0x81,JRE Tazawako,Morioka,0,JR,,田沢湖線,盛岡
+0x31,0x82,JRE Tazawako,Okama,0,JR,,田沢湖線,大釜
+0x31,0x83,JRE Tazawako,Koiwai,0,JR,,田沢湖線,小岩井
+0x31,0x84,JRE Tazawako,Shizukuishi,0,JR,,田沢湖線,雫石
+0x31,0x86,JRE Tazawako,Harukiba,0,JR,,田沢湖線,春木場
+0x31,0x87,JRE Tazawako,Akabuchi,0,JR,,田沢湖線,赤渕
+0x31,0x88,JRE Tazawako,Tazawako,0,JR,,田沢湖線,田沢湖
+0x31,0x8D,JRE Tazawako,Kakunodate,0,JR,,田沢湖線,角館

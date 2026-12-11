@@ -1,0 +1,2 @@
+0xB4,0x08,Meitetsu Hashima,Egira,0,MT,TH08,羽島線,江吉良
+0xB4,0x0A,Meitetsu Hashima,Shin-Hashima,0,MT,TH09,羽島線,新羽島

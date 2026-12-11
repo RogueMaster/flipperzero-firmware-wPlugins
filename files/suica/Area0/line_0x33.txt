@@ -1,2 +1,9 @@
 0x33,0x42,JRW Onoda,Hamagochi,0,JR,,小野田線,浜河内
 0x33,0x43,JRW Onoda,Nagato-Motoyama,0,JR,,小野田線,長門本山
+0x33,0x02,JRE Suigun,Minami-Sakaide,0,JR,,水郡線,南酒出
+0x33,0x03,JRE Suigun,Nukata,0,JR,,水郡線,額田
+0x33,0x04,JRE Suigun,Kawai,0,JR,,水郡線,河合
+0x33,0x06,JRE Suigun,Yagawara,0,JR,,水郡線,谷河原
+0x33,0x07,JRE Suigun,Hitachi-Ota,0,JR,,水郡線,常陸太田
+0x33,0x81,JRE Hanawa,Koma,0,JR,,花輪線,好摩
+0x33,0x82,JRE Hanawa,Higashi-Obuke,0,JR,,花輪線,東大更

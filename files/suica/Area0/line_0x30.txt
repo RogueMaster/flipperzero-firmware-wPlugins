@@ -1,2 +1,16 @@
 0x30,0xE4,JRH Hidaka,Nishi-Samani,0,JR,,日高本線,西様似
 0x30,0xE5,JRH Hidaka,Samani,0,JR,,日高本線,様似
+0x30,0x02,JRE Karasuyama,Shimotsuke-Hanaoka,0,JR,,烏山線,下野花岡
+0x30,0x03,JRE Karasuyama,Niita,0,JR,,烏山線,仁井田
+0x30,0x04,JRE Karasuyama,Konoyama,0,JR,,烏山線,鴻野山
+0x30,0x05,JRE Karasuyama,Ogane,0,JR,,烏山線,大金
+0x30,0x06,JRE Karasuyama,Kobana,0,JR,,烏山線,小塙
+0x30,0x07,JRE Karasuyama,Kobana,0,JR,,烏山線,小塙
+0x30,0x08,JRE Karasuyama,Taki,0,JR,,烏山線,滝
+0x30,0x09,JRE Karasuyama,Karasuyama,0,JR,,烏山線,烏山
+0x30,0x81,JRE Kitakami,Kitakami,0,JR,,北上線,北上
+0x30,0x82,JRE Kitakami,Yanagihara,0,JR,,北上線,柳原
+0x30,0x83,JRE Kitakami,Ezuriko,0,JR,,北上線,江釣子
+0x30,0x84,JRE Kitakami,Fujine,0,JR,,北上線,藤根
+0x30,0x86,JRE Kitakami,Tatekawame,0,JR,,北上線,立川目
+0x30,0x8C,JRE Kitakami,Hottoyuda,0,JR,,北上線,ほっとゆだ

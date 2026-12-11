@@ -1,3 +1,6 @@
+v0.7:
+About 7,800 stations all over Japan (was 3,500): Nagoya and Chubu, Kyushu, Shikoku, Tohoku and more private lines. Better English line names.
+
 v0.6:
 Settings: start screen, low balance alert, sound and vibration, Japanese menus. Spend per month. History filter (hold Down).
 

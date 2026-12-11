@@ -1,0 +1,32 @@
+0x15,0x01,JRE Joetsu,Takasaki,0,JR,,上越線,高崎
+0x15,0x02,JRE Joetsu,Takasakitonyamachi,0,JR,,上越線,高崎問屋町
+0x15,0x03,JRE Joetsu,Ino,0,JR,,上越線,井野
+0x15,0x04,JRE Joetsu,Shin-Maebashi,0,JR,,上越線,新前橋
+0x15,0x05,JRE Joetsu,Gumma-Soja,0,JR,,上越線,群馬総社
+0x15,0x06,JRE Joetsu,Yagihara,0,JR,,上越線,八木原
+0x15,0x07,JRE Joetsu,Shibukawa,0,JR,,上越線,渋川
+0x15,0x08,JRE Joetsu,Shikishima,0,JR,,上越線,敷島
+0x15,0x09,JRE Joetsu,Tsukuda,0,JR,,上越線,津久田
+0x15,0x0B,JRE Joetsu,Iwamoto,0,JR,,上越線,岩本
+0x15,0x0C,JRE Joetsu,Numata,0,JR,,上越線,沼田
+0x15,0x0D,JRE Joetsu,Gokan,0,JR,,上越線,後閑
+0x15,0x10,JRE Joetsu,Kammaki,0,JR,,上越線,上牧
+0x15,0x11,JRE Joetsu,Minakami,0,JR,,上越線,水上
+0x15,0x12,JRE Joetsu,Yubiso,0,JR,,上越線,湯檜曽
+0x15,0x13,JRE Joetsu,Doai,0,JR,,上越線,土合
+0x15,0x15,JRE Joetsu,Tsuchitaru,0,JR,,上越線,土樽
+0x15,0x16,JRE Joetsu,Echigo-Nakazato,0,JR,,上越線,越後中里
+0x15,0x17,JRE Joetsu,Iwappara-Skiing Ground,0,JR,,上越線,岩原スキー場前
+0x15,0x18,JRE Joetsu,Echigo-Yuzawa,0,JR,,上越線,越後湯沢
+0x15,0x19,JRE Joetsu,Ishiuchi,0,JR,,上越線,石打
+0x15,0x1A,JRE Joetsu,Osawa,0,JR,,上越線,大沢
+0x15,0x1B,JRE Joetsu,Joetsu International Skiing Ground,0,JR,,上越線,上越国際スキー場前
+0x15,0x1C,JRE Joetsu,Shiozawa,0,JR,,上越線,塩沢
+0x15,0x1D,JRE Joetsu,Muikamachi,0,JR,,上越線,六日町
+0x15,0x1F,JRE Joetsu,Itsukamachi,0,JR,,上越線,五日町
+0x15,0x20,JRE Joetsu,Urasa,0,JR,,上越線,浦佐
+0x15,0x21,JRE Joetsu,Yairo,0,JR,,上越線,八色
+0x15,0x22,JRE Joetsu,Koide,0,JR,,上越線,小出
+0x15,0x24,JRE Joetsu,Echigo-Horinouchi,0,JR,,上越線,越後堀之内
+0x15,0x25,JRE Joetsu,Kita-Horinouchi,0,JR,,上越線,北堀之内
+0x15,0x26,JRE Joetsu,Echigo-Kawaguchi,0,JR,,上越線,越後川口

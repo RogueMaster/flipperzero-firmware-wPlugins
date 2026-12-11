@@ -1,0 +1,4 @@
+0xEE,0x01,Disney Rsrt,Resort Gateway,0,DR,,ディズニーリゾートライン,リゾートゲートウェイ・ステーション
+0xEE,0x02,Disney Rsrt,Tokyo Disneyland,0,DR,,ディズニーリゾートライン,東京ディズニーランド・ステーション
+0xEE,0x04,Disney Rsrt,Bayside,0,DR,,ディズニーリゾートライン,ベイサイド・ステーション
+0xEE,0x06,Disney Rsrt,Tokyo DisneySea,0,DR,,ディズニーリゾートライン,東京ディズニーシー・ステーション

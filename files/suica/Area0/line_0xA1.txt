@@ -1,0 +1,10 @@
+0xA1,0x01,Tobu Koizumi,Higashi-Koizumi,0,TB,TI44,小泉線,東小泉
+0xA1,0x03,Tobu Koizumi,Ryumai,0,TB,TI46,小泉線,竜舞
+0xA1,0x05,Tobu Kiryu,Ota,0,TB,TI18,桐生線,太田
+0xA1,0x07,Tobu Kiryu,Sammaibashi,0,TB,TI51,桐生線,三枚橋
+0xA1,0x09,Tobu Kiryu,Jiroembashi,0,TB,TI52,桐生線,治良門橋
+0xA1,0x0B,Tobu Kiryu,Yabuzuka,0,TB,TI53,桐生線,藪塚
+0xA1,0x0D,Tobu Kiryu,Azami,0,TB,TI54,桐生線,阿左美
+0xA1,0x0E,Tobu Kiryu,Shin-Kiryu,0,TB,TI55,桐生線,新桐生
+0xA1,0x10,Tobu Kiryu,Aioi,0,TB,TI56,桐生線,相老
+0xA1,0x12,Tobu Kiryu,Akagi,0,TB,TI57,桐生線,赤城

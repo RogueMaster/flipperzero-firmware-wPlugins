@@ -1,0 +1,15 @@
+0xB9,0x01,Hokuso,Keisei-Takasago,0,HS,,北総線,京成高砂
+0xB9,0x02,Hokuso,Shin-Shibamata,0,HS,HS01,北総線,新柴又
+0xB9,0x03,Hokuso,Yagiri,0,HS,HS02,北総線,矢切
+0xB9,0x04,Hokuso,Kita-Kokubun,0,HS,HS03,北総線,北国分
+0xB9,0x06,Hokuso,Akiyama,0,HS,HS04,北総線,秋山
+0xB9,0x07,Hokuso,Higashi-Matsudo,0,HS,HS05,北総線,東松戸
+0xB9,0x0C,Hokuso,Matsuhidai,0,HS,HS06,北総線,松飛台
+0xB9,0x0E,Hokuso,Omachi,0,HS,HS07,北総線,大町
+0xB9,0x10,Hokuso,Shin-Kamagaya,0,HS,HS08,北総線,新鎌ヶ谷
+0xB9,0x12,Hokuso,Nishi-Shiroi,0,HS,HS09,北総線,西白井
+0xB9,0x14,Hokuso,Shiroi,0,HS,HS10,北総線,白井
+0xB9,0x16,Hokuso,Komuro,0,HS,HS11,北総線,小室
+0xB9,0x19,Hokuso,Chiba Newtown Chuo,0,HS,HS12,北総線,千葉ニュータウン中央
+0xB9,0x1D,Hokuso,Inzai-Makinohara,0,HS,HS13,北総線,印西牧の原
+0xB9,0x21,Hokuso,Inba-Nihon-Idai,0,HS,HS14,北総線,印旛日本医大

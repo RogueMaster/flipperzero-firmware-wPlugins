@@ -1,0 +1,2 @@
+0xA8,0x01,Tobu Isesaki,Hikifune,0,TB,TS04,伊勢崎線,曳舟
+0xA8,0x03,Tobu Isesaki,Oshiage,0,TB,TS03,伊勢崎線,押上

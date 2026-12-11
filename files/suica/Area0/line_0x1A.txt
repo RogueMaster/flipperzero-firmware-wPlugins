@@ -1,0 +1,3 @@
+0x1A,0x03,JRE Nambu,Hatchonawate,0,JR,JN51,南武線,八丁畷
+0x1A,0x04,JRE Nambu,Kawasaki-Shimmachi,0,JR,JN52,南武線,川崎新町
+0x1A,0x05,JRE Nambu,Odasakae,0,JR,JN53,南武線,小田栄

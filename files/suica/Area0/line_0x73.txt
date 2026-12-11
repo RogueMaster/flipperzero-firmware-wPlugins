@@ -15,3 +15,4 @@
 0x73,0x05,JRW Ako,Banshu-Ako,0,JR,,赤穂線,播州赤穂
 0x73,0x06,JRW Ako,Tenwa,0,JR,,赤穂線,天和
 0x73,0x07,JRW Ako,Bizen-Fukukawa,0,JR,,赤穂線,備前福河
+0x73,0x44,JRK Miyazaki Kuko,Miyazaki Airport,0,JR,,宮崎空港線,宮崎空港

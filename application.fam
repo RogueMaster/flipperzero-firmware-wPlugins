@@ -9,7 +9,7 @@ App(
     fap_icon="eki_log.png",
     fap_icon_assets="images",
     fap_file_assets="files",
-    fap_version="0.6",
+    fap_version="0.7",
     fap_description="Japanese transit IC cards (Suica, PASMO, ICOCA...): history that keeps growing, calendar, stats, CSV",
     fap_author="xBuneZ",
     fap_weburl="https://github.com/xBuneZ/eki-log",

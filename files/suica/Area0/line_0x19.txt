@@ -1,0 +1,9 @@
+0x19,0x02,JRE Tsurumi,Kokudo,0,JR,JI02,鶴見線,国道
+0x19,0x03,JRE Tsurumi,Tsurumi-Ono,0,JR,JI03,鶴見線,鶴見小野
+0x19,0x04,JRE Tsurumi,Bentembashi,0,JR,JI04,鶴見線,弁天橋
+0x19,0x06,JRE Tsurumi,Asano,0,JR,JI05,鶴見線,浅野
+0x19,0x07,JRE Tsurumi,Anzen,0,JR,JI06,鶴見線,安善
+0x19,0x08,JRE Tsurumi,Musashi-Shiraishi,0,JR,JI07,鶴見線,武蔵白石
+0x19,0x09,JRE Tsurumi,Hama-Kawasaki,0,JR,JI08,鶴見線,浜川崎
+0x19,0x0B,JRE Tsurumi,Showa,0,JR,JI09,鶴見線,昭和
+0x19,0x0C,JRE Tsurumi,Ogimachi,0,JR,JI10,鶴見線,扇町

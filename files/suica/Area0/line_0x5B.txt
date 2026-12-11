@@ -6,3 +6,7 @@
 0x5B,0x08,Osaka Loop,Ashiharabashi,17,0,JR-O17,大阪環状線,芦原橋
 0x5B,0x0A,Osaka Loop,Imamiya,18,0,JR-O18,大阪環状線,今宮
 0x5B,0x0B,Osaka Loop,Shin-Imamiya,19,0,JR-O19,大阪環状線,新今宮
+0x5B,0x4E,JRK Karatsu,Yamamoto,0,JR,,唐津線,山本
+0x5B,0x4F,JRK Karatsu,Onizuka,0,JR,,唐津線,鬼塚
+0x5B,0x50,JRK Karatsu,Karatsu,0,JR,JK20,唐津線,唐津
+0x5B,0x51,JRK Karatsu,Nishi-Karatsu,0,JR,JK21,唐津線,西唐津

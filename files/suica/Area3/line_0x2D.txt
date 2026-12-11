@@ -1,0 +1,24 @@
+0x2D,0x81,Abukyu Abukuma Express,Tsukinoki,0,AB,,阿武隈急行線,槻木
+0x2D,0x83,Abukyu Abukuma Express,Higashi-Funaoka,0,AB,,阿武隈急行線,東船岡
+0x2D,0x85,Abukyu Abukuma Express,Oka,0,AB,,阿武隈急行線,岡
+0x2D,0x87,Abukyu Abukuma Express,Yokokura,0,AB,,阿武隈急行線,横倉
+0x2D,0x89,Abukyu Abukuma Express,Kakuda,0,AB,,阿武隈急行線,角田
+0x2D,0x8B,Abukyu Abukuma Express,Minami-Kakuda,0,AB,,阿武隈急行線,南角田
+0x2D,0x8D,Abukyu Abukuma Express,Kita-Marumori,0,AB,,阿武隈急行線,北丸森
+0x2D,0x8F,Abukyu Abukuma Express,Marumori,0,AB,,阿武隈急行線,丸森
+0x2D,0x91,Abukyu Abukuma Express,Abukuma,0,AB,,阿武隈急行線,あぶくま
+0x2D,0x93,Abukyu Abukuma Express,Kabuto,0,AB,,阿武隈急行線,兜
+0x2D,0x95,Abukyu Abukuma Express,Tomino,0,AB,,阿武隈急行線,富野
+0x2D,0x97,Abukyu Abukuma Express,Yanagawa Kibonomori Koen-mae,0,AB,,阿武隈急行線,やながわ希望の森公園前
+0x2D,0x99,Abukyu Abukuma Express,Yanagawa,0,AB,JC29,阿武隈急行線,梁川
+0x2D,0x9B,Abukyu Abukuma Express,Shinden,0,AB,TS18,阿武隈急行線,新田
+0x2D,0x9D,Abukyu Abukuma Express,Niida,0,AB,,阿武隈急行線,二井田
+0x2D,0x9F,Abukyu Abukuma Express,Oizumi,0,AB,T60,阿武隈急行線,大泉
+0x2D,0xA1,Abukyu Abukuma Express,Hobara,0,AB,,阿武隈急行線,保原
+0x2D,0xA3,Abukyu Abukuma Express,Kamihobara,0,AB,,阿武隈急行線,上保原
+0x2D,0xA5,Abukyu Abukuma Express,Takako,0,AB,,阿武隈急行線,高子
+0x2D,0xA7,Abukyu Abukuma Express,Mukaisenoue,0,AB,,阿武隈急行線,向瀬上
+0x2D,0xA9,Abukyu Abukuma Express,Senoue,0,AB,,阿武隈急行線,瀬上
+0x2D,0xAA,Abukyu Abukuma Express,Fukushima Gakuin-mae,0,AB,,阿武隈急行線,福島学院前
+0x2D,0xAB,Abukyu Abukuma Express,Oroshimachi,0,AB,,阿武隈急行線,卸町
+0x2D,0xAD,Abukyu Abukuma Express,Fukushima,0,AB,,阿武隈急行線,福島

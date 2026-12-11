@@ -1,0 +1,9 @@
+0xD9,0x01,Keikyu Kurihama,Horinouchi,0,KK,KK61,久里浜線,堀ノ内
+0xD9,0x02,Keikyu Kurihama,Shin-Otsu,0,KK,KK65,久里浜線,新大津
+0xD9,0x03,Keikyu Kurihama,Kitakurihama,0,KK,KK66,久里浜線,北久里浜
+0xD9,0x05,Keikyu Kurihama,Keikyu Kurihama,0,KK,KK67,久里浜線,京急久里浜
+0xD9,0x06,Keikyu Kurihama,YRP Nobi,0,KK,KK68,久里浜線,YRP野比
+0xD9,0x07,Keikyu Kurihama,Keikyu Nagasawa,0,KK,KK69,久里浜線,京急長沢
+0xD9,0x08,Keikyu Kurihama,Tsukuihama,0,KK,KK70,久里浜線,津久井浜
+0xD9,0x09,Keikyu Kurihama,Miurakaigan,0,KK,KK71,久里浜線,三浦海岸
+0xD9,0x0A,Keikyu Kurihama,Misakiguchi,0,KK,KK72,久里浜線,三崎口

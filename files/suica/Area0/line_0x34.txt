@@ -8,3 +8,20 @@
 0x34,0xC8,JRH Furano,Bibaushi,0,JR,F38,富良野線,美馬牛
 0x34,0xC9,JRH Furano,Biei,0,JR,F37,富良野線,美瑛
 0x34,0xD3,JRH Furano,Kaguraoka,0,JR,F29,富良野線,神楽岡
+0x34,0x01,Moka,Shimodate,0,MO,,真岡線,下館
+0x34,0x02,Moka,Shimodate-Nikomae,0,MO,,真岡線,下館二高前
+0x34,0x03,Moka,Orimoto,0,MO,,真岡線,折本
+0x34,0x04,Moka,Higuchi,0,MO,,真岡線,ひぐち
+0x34,0x05,Moka,Kugeta,0,MO,,真岡線,久下田
+0x34,0x06,Moka,Terauchi,0,MO,,真岡線,寺内
+0x34,0x07,Moka,Moka,0,MO,,真岡線,真岡
+0x34,0x08,Moka,Kita-Mooka,0,MO,,真岡線,北真岡
+0x34,0x09,Moka,Nishidai,0,MO,,真岡線,西田井
+0x34,0x0A,Moka,Kitayama,0,MO,K03,真岡線,北山
+0x34,0x0B,Moka,Mashiko,0,MO,,真岡線,益子
+0x34,0x0C,Moka,Nanai,0,MO,,真岡線,七井
+0x34,0x0D,Moka,Tatara,0,MO,,真岡線,多田羅
+0x34,0x0E,Moka,Ichihana,0,MO,,真岡線,市塙
+0x34,0x0F,Moka,Sasaharada,0,MO,,真岡線,笹原田
+0x34,0x10,Moka,Ten'yaba,0,MO,,真岡線,天矢場
+0x34,0x11,Moka,Motegi,0,MO,,真岡線,茂木

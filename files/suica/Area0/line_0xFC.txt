@@ -1,0 +1,6 @@
+0xFC,0x01,Yukarigaoka Yamaman Yukarigaoka,Yukarigaoka,0,YM,,ユーカリが丘線,ユーカリが丘
+0xFC,0x03,Yukarigaoka Yamaman Yukarigaoka,Chiku center,0,YM,,ユーカリが丘線,地区センター
+0xFC,0x05,Yukarigaoka Yamaman Yukarigaoka,Koen,0,YM,,ユーカリが丘線,公園
+0xFC,0x07,Yukarigaoka Yamaman Yukarigaoka,Joshidai,0,YM,,ユーカリが丘線,女子大
+0xFC,0x09,Yukarigaoka Yamaman Yukarigaoka,Chugakko,0,YM,,ユーカリが丘線,中学校
+0xFC,0x0B,Yukarigaoka Yamaman Yukarigaoka,Ino,0,YM,,ユーカリが丘線,井野

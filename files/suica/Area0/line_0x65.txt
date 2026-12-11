@@ -1,0 +1,6 @@
+0x65,0x03,Hojo,Abiki,0,HJ,,北条線,網引
+0x65,0x81,JRS Naruto,Ikenotani,0,JR,N04,鳴門線,池谷
+0x65,0x82,JRS Naruto,Awa-Otani,0,JR,N05,鳴門線,阿波大谷
+0x65,0x83,JRS Naruto,Tatsumichi,0,JR,N06,鳴門線,立道
+0x65,0x84,JRS Naruto,Kyokaimae,0,JR,N07,鳴門線,教会前
+0x65,0x86,JRS Naruto,Konpiramae,0,JR,N08,鳴門線,金比羅前

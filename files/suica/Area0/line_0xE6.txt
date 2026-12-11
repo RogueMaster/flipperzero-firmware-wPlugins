@@ -8,7 +8,8 @@
 0xE6,0x2B,Hanzomon,Otemachi,8,0,Z-07,半蔵門線,大手町
 0xE6,0x2C,Hanzomon,Mitsukoshimae,9,0,,半蔵門線,三越前
 0xE6,0x2D,Hanzomon,Suitengumae,10,0,Z-10,半蔵門線,水天宮前
-0xE6,0x2F,Hanzomon,Kiyosumi-shirakawa,11,0,E-14,半蔵門線,清澄白河
+0xE6,0x2F,Hanzomon,Kiyosumi-shirakawa,11,0,,半蔵門線,清澄白河
 0xE6,0x31,Hanzomon,Sumiyoshi,12,0,Z12,半蔵門線,住吉
 0xE6,0x33,Hanzomon,Kinshicho,13,0,Z13,半蔵門線,錦糸町
 0xE6,0x35,Hanzomon,Oshiage,14,0,Z14,半蔵門線,押上
+0xE6,0x24,Tokyo Metro #11 Hanzomon,Aoyama-itchome,0,TM,,半蔵門線,青山一丁目

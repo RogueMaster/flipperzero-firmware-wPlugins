@@ -1,0 +1,34 @@
+0x3F,0x02,JRE Keiyo,Hatchobori,0,JR,JE02,京葉線,八丁堀
+0x3F,0x03,JRE Keiyo,Etchujima,0,JR,JE03,京葉線,越中島
+0x3F,0x04,JRE Keiyo,Shiomi,0,JR,JE04,京葉線,潮見
+0x3F,0x05,JRE Keiyo,Shin-Kiba,0,JR,JE05,京葉線,新木場
+0x3F,0x07,JRE Keiyo,Kasairinkaikoen,0,JR,JE06,京葉線,葛西臨海公園
+0x3F,0x08,JRE Keiyo,Maihama,0,JR,JE07,京葉線,舞浜
+0x3F,0x0A,JRE Keiyo,Shin-Urayasu,0,JR,JE08,京葉線,新浦安
+0x3F,0x0B,JRE Keiyo,Ichikawashiohama,0,JR,JE09,京葉線,市川塩浜
+0x3F,0x0D,JRE Keiyo,Futamatashimmachi,0,JR,JE10,京葉線,二俣新町
+0x3F,0x0F,JRE Keiyo,Minami-Funabashi,0,JR,JE11,京葉線,南船橋
+0x3F,0x10,JRE Keiyo,Shin-Narashino,0,JR,JE12,京葉線,新習志野
+0x3F,0x11,JRE Keiyo,Makuhari-Toyosuna,0,JR,JE13,京葉線,幕張豊砂
+0x3F,0x12,JRE Keiyo,Kaihimmakuhari,0,JR,JE14,京葉線,海浜幕張
+0x3F,0x13,JRE Keiyo,Kemigawahama,0,JR,JE15,京葉線,検見川浜
+0x3F,0x14,JRE Keiyo,Inage-Kaigan,0,JR,JE16,京葉線,稲毛海岸
+0x3F,0x16,JRE Keiyo,Chiba-Minato,0,JR,JE17,京葉線,千葉みなと
+0x3F,0x18,JRE Keiyo,Soga,0,JR,JE18,京葉線,蘇我
+0x3F,0x83,JRE Aterazawa,Higashi-Kanai,0,JR,,左沢線,東金井
+0x3F,0x84,JRE Aterazawa,Uzen-Yamabe,0,JR,,左沢線,羽前山辺
+0x3F,0x86,JRE Aterazawa,Uzen-Kanezawa,0,JR,,左沢線,羽前金沢
+0x3F,0x87,JRE Aterazawa,Uzen-Nagasaki,0,JR,,左沢線,羽前長崎
+0x3F,0x88,JRE Aterazawa,Minami-Sagae,0,JR,,左沢線,南寒河江
+0x3F,0x89,JRE Aterazawa,Sagae,0,JR,,左沢線,寒河江
+0x3F,0x8B,JRE Aterazawa,Nishi-Sagae,0,JR,,左沢線,西寒河江
+0x3F,0x8C,JRE Aterazawa,Uzen-Takamatsu,0,JR,,左沢線,羽前高松
+0x3F,0x8D,JRE Aterazawa,Shibahashi,0,JR,,左沢線,柴橋
+0x3F,0x8E,JRE Aterazawa,Aterazawa,0,JR,,左沢線,左沢
+0x3F,0xC3,JRE Hokuriku Shinkansen,Annaka-Haruna,0,JR,,北陸新幹線,安中榛名
+0x3F,0xC5,JRE Hokuriku Shinkansen,Karuizawa,0,JR,,北陸新幹線,軽井沢
+0x3F,0xC7,JRE Hokuriku Shinkansen,Sakudaira,0,JR,,北陸新幹線,佐久平
+0x3F,0xC9,JRE Hokuriku Shinkansen,Ueda,0,JR,,北陸新幹線,上田
+0x3F,0xCB,JRE Hokuriku Shinkansen,Nagano,0,JR,,北陸新幹線,長野
+0x3F,0xCD,JRE Hokuriku Shinkansen,Iiyama,0,JR,,北陸新幹線,飯山
+0x3F,0xCF,JRE Hokuriku Shinkansen,Joetsumyoko,0,JR,,北陸新幹線,上越妙高

@@ -1,0 +1,2 @@
+0xD8,0x02,Nishitetsu Dazaifu,Nishitetsu Gojo,0,NT,,太宰府線,西鉄五条
+0xD8,0x04,Nishitetsu Dazaifu,Dazaifu,0,NT,,太宰府線,太宰府

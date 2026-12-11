@@ -1,0 +1,3 @@
+0xDD,0x01,Shimatetsu Shimabara,Isahaya,0,SH,,島原鉄道線,諫早
+0xDD,0x23,Shimatetsu Shimabara,Shimabara,0,SH,,島原鉄道線,島原
+0xDD,0x27,Shimatetsu Shimabara,Shimabarako,0,SH,,島原鉄道線,島原港

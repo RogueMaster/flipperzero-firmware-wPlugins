@@ -1,0 +1,15 @@
+0xA0,0x01,Tobu Sano,Kuzu,0,TB,TI39,佐野線,葛生
+0xA0,0x03,Tobu Sano,Tada,0,TB,TI38,佐野線,多田
+0xA0,0x04,Tobu Sano,Tanuma,0,TB,TI37,佐野線,田沼
+0xA0,0x06,Tobu Sano,Yoshimizu,0,TB,TI36,佐野線,吉水
+0xA0,0x08,Tobu Sano,Horigome,0,TB,TI35,佐野線,堀米
+0xA0,0x09,Tobu Sano,Sano,0,TB,TI34,佐野線,佐野
+0xA0,0x0A,Tobu Sano,Sanoshi,0,TB,TI33,佐野線,佐野市
+0xA0,0x0D,Tobu Sano,Tajima,0,TB,TI32,佐野線,田島
+0xA0,0x10,Tobu Sano,Wataze,0,TB,TI31,佐野線,渡瀬
+0xA0,0x14,Tobu Koizumi,Narushima,0,TB,TI41,小泉線,成島
+0xA0,0x16,Tobu Koizumi,Hon-Nakano,0,TB,TI42,小泉線,本中野
+0xA0,0x18,Tobu Koizumi,Shinozuka,0,TB,TI43,小泉線,篠塚
+0xA0,0x19,Tobu Koizumi,Higashi-Koizumi,0,TB,TI44,小泉線,東小泉
+0xA0,0x1A,Tobu Koizumi,Koizumimachi,0,TB,TI45,小泉線,小泉町
+0xA0,0x1B,Tobu Koizumi,Nishi-Koizumi,0,TB,TI46,小泉線,西小泉

@@ -10,3 +10,31 @@
 0x3E,0x22,Minobu,Ichikawa-Hommachi,27,0,CC09,身延線,市川本町
 0x3E,0x23,Minobu,Ashikawa,28,0,CC10,身延線,芦川
 0x3E,0x24,Minobu,Kai-Ueno,29,0,CC11,身延線,甲斐上野
+0x3E,0x0B,JRC Minobu,Numakubo,0,JR,,身延線,沼久保
+0x3E,0x0C,JRC Minobu,Shibakawa,0,JR,,身延線,芝川
+0x3E,0x0D,JRC Minobu,Inako,0,JR,,身延線,稲子
+0x3E,0x0E,JRC Minobu,Toshima,0,JR,,身延線,十島
+0x3E,0x10,JRC Minobu,Ide,0,JR,,身延線,井出
+0x3E,0x11,JRC Minobu,Yorihata,0,JR,,身延線,寄畑
+0x3E,0x12,JRC Minobu,Utsubuna,0,JR,,身延線,内船
+0x3E,0x13,JRC Minobu,Kai-Oshima,0,JR,,身延線,甲斐大島
+0x3E,0x15,JRC Minobu,Minobu,0,JR,,身延線,身延
+0x3E,0x16,JRC Minobu,Shionosawa,0,JR,,身延線,塩之沢
+0x3E,0x17,JRC Minobu,Hadakajima,0,JR,,身延線,波高島
+0x3E,0x18,JRC Minobu,Shimobe-onsen,0,JR,,身延線,下部温泉
+0x3E,0x1A,JRC Minobu,Kai-Tokiwa,0,JR,,身延線,甲斐常葉
+0x3E,0x1B,JRC Minobu,Ichinose,0,JR,,身延線,市ノ瀬
+0x3E,0x1C,JRC Minobu,Kunado,0,JR,,身延線,久那土
+0x3E,0x1D,JRC Minobu,Kai-Iwama,0,JR,,身延線,甲斐岩間
+0x3E,0x1F,JRC Minobu,Ochii,0,JR,,身延線,落居
+0x3E,0x20,JRC Minobu,Kajikazawaguchi,0,JR,,身延線,鰍沢口
+0x3E,0x25,JRC Minobu,Higashi-Hanawa,0,JR,,身延線,東花輪
+0x3E,0x26,JRC Minobu,Koikawa,0,JR,,身延線,小井川
+0x3E,0x27,JRC Minobu,Joei,0,JR,,身延線,常永
+0x3E,0x29,JRC Minobu,Kokubo,0,JR,,身延線,国母
+0x3E,0x2A,JRC Minobu,Kai-Sumiyoshi,0,JR,,身延線,甲斐住吉
+0x3E,0x2B,JRC Minobu,Minami-Kofu,0,JR,,身延線,南甲府
+0x3E,0x2C,JRC Minobu,Zenkoji,0,JR,,身延線,善光寺
+0x3E,0x2E,JRC Minobu,Kanente,0,JR,,身延線,金手
+0x3E,0x82,JRE Tohoku,Shin-Rifu,0,JR,,東北本線,新利府
+0x3E,0x83,JRE Tohoku,Rifu,0,JR,,東北本線,利府

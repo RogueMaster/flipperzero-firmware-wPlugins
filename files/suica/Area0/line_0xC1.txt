@@ -1,0 +1,4 @@
+0xC1,0x01,Seibu Yurakucho,Kotake-mukaihara,0,SI,SI37,西武有楽町線,小竹向原
+0xC1,0x03,Seibu Yurakucho,Shin-Sakuradai,0,SI,SI38,西武有楽町線,新桜台
+0xC1,0x07,Seibu SeibuYurakucho,Nerima,0,SI,SI06,西武有楽町線、豊島線,練馬
+0xC1,0x08,Seibu Toshima,Toshimaen,0,SI,,豊島線,豊島園

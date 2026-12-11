@@ -1,0 +1,15 @@
+0x84,0x06,Nagoya Sub Meijo,Nishi Takakura,0,NS,M28,4号線 名城線,西高蔵
+0x84,0x08,Nagoya Sub Meijo,Atsuta Jingu Nishi,0,NS,M27,4号線 名城線,熱田神宮西
+0x84,0x0C,Nagoya Sub Meijo,Atsuta Jingu Temma-cho,0,NS,M26,4号線 名城線,熱田神宮伝馬町
+0x84,0x10,Nagoya Sub Meijo,Horita,0,NS,M25,4号線 名城線,堀田
+0x84,0x12,Nagoya Sub Meijo,Myoon-dori,0,NS,M24,4号線 名城線,妙音通
+0x84,0x14,Nagoya Sub Meijo,Aratama-bashi,0,NS,M23,4号線 名城線,新瑞橋
+0x84,0x16,Nagoya Sub Meijo,Mizuho Undojo Higashi,0,NS,M22,4号線 名城線,瑞穂運動場東
+0x84,0x1A,Nagoya Sub Meijo,Sogo Rihabiri Center,0,NS,M21,4号線 名城線,総合リハビリセンター
+0x84,0x20,Nagoya Sub Meijo,Yagoto Nisseki,0,NS,M19,4号線 名城線,八事日赤
+0x84,0x22,Nagoya Sub Meijo,Nagoya Daigaku,0,NS,M18,4号線 名城線,名古屋大学
+0x84,0x24,Nagoya Sub Meijo,Motoyama,0,NS,M17,4号線 名城線,本山
+0x84,0x26,Nagoya Sub Meijo,Jiyugaoka,0,NS,M16,4号線 名城線,自由ヶ丘
+0x84,0x28,Nagoya Sub Meijo,Chayagasaka,0,NS,M15,4号線 名城線,茶屋ヶ坂
+0x84,0x2A,Nagoya Sub Meijo,Sunadabashi,0,NS,M14,4号線 名城線,砂田橋
+0x84,0x2C,Nagoya Sub Meijo,Nagoya Dome-mae Yada,0,NS,M13,4号線 名城線,ナゴヤドーム前矢田

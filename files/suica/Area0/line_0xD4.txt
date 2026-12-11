@@ -1,0 +1,6 @@
+0xD4,0x01,Minatomirai,Yokohama,0,MM,MM01,みなとみらい21線,横浜
+0xD4,0x03,Minatomirai,Shin-Takashima,0,MM,MM02,みなとみらい21線,新高島
+0xD4,0x05,Minatomirai,Minatomirai,0,MM,MM03,みなとみらい21線,みなとみらい
+0xD4,0x07,Minatomirai,Bashamichi,0,MM,MM04,みなとみらい21線,馬車道
+0xD4,0x09,Minatomirai,Nihon-odori,0,MM,MM05,みなとみらい21線,日本大通り
+0xD4,0x0B,Minatomirai,Motomachi-Chukagai,0,MM,MM06,みなとみらい21線,元町・中華街

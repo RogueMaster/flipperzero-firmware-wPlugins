@@ -14,3 +14,4 @@
 0x86,0x4E,Sapporo Namboku,Sumikawa,0,SS,N14,南北線,澄川
 0x86,0x50,Sapporo Namboku,Jieitai-Mae,0,SS,N15,南北線,自衛隊前
 0x86,0x52,Sapporo Namboku,Makomanai,0,SS,N16,南北線,真駒内
+0x86,0x01,Ibaraki Kotsu Ibaraki Kotsu Co.,Katsuta,0,IK,,茨城交通線,勝田

@@ -17,3 +17,6 @@
 0x6D,0x1C,Kosai,Omi-Nakasho,13,0,,湖西線,近江中庄
 0x6D,0x1D,Kosai,Makino,12,0,,湖西線,マキノ
 0x6D,0x1F,Kosai,Nagahara,11,0,,湖西線,永原
+0x6D,0x4A,JRK Kitto,Obayashi,0,JR,,吉都線,小林
+0x6D,0x50,JRK Kitto,Ebino Uwae,0,JR,,吉都線,えびの上江
+0x6D,0x51,JRK Kitto,Ebino,0,JR,,吉都線,えびの

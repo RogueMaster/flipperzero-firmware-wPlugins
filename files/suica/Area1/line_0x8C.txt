@@ -1,0 +1,11 @@
+0x8C,0x01,Aonami,Nagoya,0,AN,AN01,西名古屋港線,名古屋
+0x8C,0x04,Aonami,Sasashima-raibu,0,AN,AN02,西名古屋港線,ささしまライブ
+0x8C,0x0A,Aonami,Komoto,0,AN,AN03,西名古屋港線,小本
+0x8C,0x0D,Aonami,Arako,0,AN,AN04,西名古屋港線,荒子
+0x8C,0x10,Aonami,Minami-Arako,0,AN,AN05,西名古屋港線,南荒子
+0x8C,0x13,Aonami,Nakajima,0,AN,AN06,西名古屋港線,中島
+0x8C,0x16,Aonami,Kohoku,0,AN,AN07,西名古屋港線,港北
+0x8C,0x19,Aonami,Arakogawa-koen,0,AN,AN08,西名古屋港線,荒子川公園
+0x8C,0x1C,Aonami,Inaei,0,AN,AN09,西名古屋港線,稲永
+0x8C,0x1F,Aonami,Noseki,0,AN,AN10,西名古屋港線,野跡
+0x8C,0x22,Aonami,Kinjo-futo,0,AN,AN11,西名古屋港線,金城ふ頭

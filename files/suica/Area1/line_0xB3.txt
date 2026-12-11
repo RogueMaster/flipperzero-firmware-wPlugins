@@ -1,0 +1,9 @@
+0xB3,0x08,Meitetsu Takehana,Kasamatsu,0,MT,,竹鼻線,笠松
+0xB3,0x0A,Meitetsu Takehana,Nishi-Kasamatsu,0,MT,TH01,竹鼻線,西笠松
+0xB3,0x0C,Meitetsu Takehana,Yanaizu,0,MT,TH02,竹鼻線,柳津
+0xB3,0x0E,Meitetsu Takehana,Minami-Juku,0,MT,TH03,竹鼻線,南宿
+0xB3,0x10,Meitetsu Takehana,Suka,0,MT,TH04,竹鼻線,須賀
+0xB3,0x12,Meitetsu Takehana,Fuwa-Ishiki,0,MT,TH05,竹鼻線,不破一色
+0xB3,0x14,Meitetsu Takehana,Takehana,0,MT,TH06,竹鼻線,竹鼻
+0xB3,0x16,Meitetsu Takehana,Hashimashiyakushomae,0,MT,TH07,竹鼻線,羽島市役所前
+0xB3,0x17,Meitetsu Takehana,Egira,0,MT,TH08,竹鼻線,江吉良

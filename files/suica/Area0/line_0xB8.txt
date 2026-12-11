@@ -1,0 +1,9 @@
+0xB8,0x01,Toyo Rapid,Nishi-Funabashi,0,TR,TR01,東葉高速線,西船橋
+0xB8,0x03,Toyo Rapid,Higashi-Kaijin,0,TR,TR02,東葉高速線,東海神
+0xB8,0x06,Toyo Rapid,Hasama,0,TR,TR03,東葉高速線,飯山満
+0xB8,0x08,Toyo Rapid,Kita-Narashino,0,TR,TR04,東葉高速線,北習志野
+0xB8,0x09,Toyo Rapid,Funabashi-Nichidaimae,0,TR,TR05,東葉高速線,船橋日大前
+0xB8,0x0B,Toyo Rapid,Yachiyo-Midorigaoka,0,TR,TR06,東葉高速線,八千代緑が丘
+0xB8,0x0E,Toyo Rapid,Yachiyo-Chuo,0,TR,TR07,東葉高速線,八千代中央
+0xB8,0x10,Toyo Rapid,Murakami,0,TR,TR08,東葉高速線,村上
+0xB8,0x11,Toyo Rapid,Toyo-Katsutadai,0,TR,TR09,東葉高速線,東葉勝田台

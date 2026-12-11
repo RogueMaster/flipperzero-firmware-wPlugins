@@ -55,10 +55,10 @@
 0x0A,0x4D,San'yo FY-MH,Matsunaga,16,0,JR-X16,山陽線,松永
 0x0A,0x4E,San'yo FY-MH,Higashi-Onomichi,17,0,JR-X17,山陽線,東尾道
 0x0A,0x4F,San'yo FY-MH,Onomichi,18,0,JR-X18,山陽線,尾道
-0x0A,0x51,San'yo FY-MH,Itozaki,19,0,JR-G17,山陽線,糸崎
-0x0A,0x53,San'yo FY-MH,Mihara,20,0,JR-G16,山陽線,三原
-0x0A,0x51,San'yo IZ-HS,Itozaki,17,0,JR-G17,山陽線,糸崎
-0x0A,0x53,San'yo IZ-HS,Mihara,16,0,JR-G16,山陽線,三原
+0x0A,0x51,San'yo FY-MH,Itozaki,19,0,,山陽線,糸崎
+0x0A,0x53,San'yo FY-MH,Mihara,20,0,,山陽線,三原
+0x0A,0x51,San'yo IZ-HS,Itozaki,17,0,,山陽線,糸崎
+0x0A,0x53,San'yo IZ-HS,Mihara,16,0,,山陽線,三原
 0x0A,0x56,San'yo IZ-HS,Hongo,15,0,JR-G15,山陽線,本郷
 0x0A,0x58,San'yo IZ-HS,Kochi,14,0,JR-G14,山陽線,河内
 0x0A,0x59,San'yo IZ-HS,Nyuno,13,0,JR-G13,山陽線,入野

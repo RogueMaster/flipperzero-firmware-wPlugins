@@ -1,0 +1,29 @@
+0x42,0x01,Aikanto Aichi Loop,Okazaki,0,AK,01,愛知環状鉄道線,岡崎
+0x42,0x03,Aikanto Aichi Loop,Mutsuna,0,AK,02,愛知環状鉄道線,六名
+0x42,0x05,Aikanto Aichi Loop,Naka-Okazaki,0,AK,03,愛知環状鉄道線,中岡崎
+0x42,0x07,Aikanto Aichi Loop,Kita-Okazaki,0,AK,04,愛知環状鉄道線,北岡崎
+0x42,0x09,Aikanto Aichi Loop,Daimon,0,AK,05,愛知環状鉄道線,大門
+0x42,0x0B,Aikanto Aichi Loop,Kitano-Masuzuka,0,AK,06,愛知環状鉄道線,北野桝塚
+0x42,0x0D,Aikanto Aichi Loop,Mikawa-Kamigo,0,AK,07,愛知環状鉄道線,三河上郷
+0x42,0x0F,Aikanto Aichi Loop,Ekaku,0,AK,08,愛知環状鉄道線,永覚
+0x42,0x11,Aikanto Aichi Loop,Suenohara,0,AK,09,愛知環状鉄道線,末野原
+0x42,0x13,Aikanto Aichi Loop,Mikawa-Toyota,0,AK,10,愛知環状鉄道線,三河豊田
+0x42,0x15,Aikanto Aichi Loop,Shin-Uwagoromo,0,AK,11,愛知環状鉄道線,新上挙母
+0x42,0x17,Aikanto Aichi Loop,Shin-Toyota,0,AK,12,愛知環状鉄道線,新豊田
+0x42,0x18,Aikanto Aichi Loop,Aikan-Umetsubo,0,AK,13,愛知環状鉄道線,愛環梅坪
+0x42,0x19,Aikanto Aichi Loop,Shigo,0,AK,14,愛知環状鉄道線,四郷
+0x42,0x1A,Aikanto Aichi Loop,Kaizu,0,AK,15,愛知環状鉄道線,貝津
+0x42,0x1B,Aikanto Aichi Loop,Homi,0,AK,16,愛知環状鉄道線,保見
+0x42,0x1D,Aikanto Aichi Loop,Shinohara,0,AK,17,愛知環状鉄道線,篠原
+0x42,0x1F,Aikanto Aichi Loop,Yakusa,0,AK,18,愛知環状鉄道線,八草
+0x42,0x21,Aikanto Aichi Loop,Yamaguchi,0,AK,19,愛知環状鉄道線,山口
+0x42,0x23,Aikanto Aichi Loop,Setoguchi,0,AK,20,愛知環状鉄道線,瀬戸口
+0x42,0x25,Aikanto Aichi Loop,Setoshi,0,AK,21,愛知環状鉄道線,瀬戸市
+0x42,0x27,Aikanto Aichi Loop,Nakamizuno,0,AK,22,愛知環状鉄道線,中水野
+0x42,0x29,Aikanto Aichi Loop,Kozoji,0,AK,23,愛知環状鉄道線,高蔵寺
+0x42,0x81,Johoku,Kachigawa,0,TK,,城北線,勝川
+0x42,0x82,Johoku,Ajiyoshi,0,TK,KM11,城北線,味美
+0x42,0x83,Johoku,Hira,0,TK,,城北線,比良
+0x42,0x84,Johoku,Otai,0,TK,,城北線,小田井
+0x42,0x85,Johoku,Owari-Hoshinomiya,0,TK,,城北線,尾張星の宮
+0x42,0x86,Johoku,Biwajima,0,TK,,城北線,枇杷島

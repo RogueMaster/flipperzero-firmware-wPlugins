@@ -1,0 +1,2 @@
+0x1B,0x02,JRE Tsurumi,Shin-Shibaura,0,JR,JI51,鶴見線,新芝浦
+0x1B,0x03,JRE Tsurumi,Umi-Shibaura,0,JR,JI52,鶴見線,海芝浦

@@ -17,3 +17,8 @@
 0x5E,0x2A,JRW Kakogawa,Hon-Kuroda,0,JR,,加古川線,本黒田
 0x5E,0x2B,JRW Kakogawa,Funamachiguchi,0,JR,,加古川線,船町口
 0x5E,0x2D,JRW Kakogawa,Kugemura,0,JR,,加古川線,久下村
+0x5E,0x42,JRK Omura,Huis Ten Bosch,0,JR,,大村線,ハウステンボス
+0x5E,0x43,JRK Omura,Haenosaki,0,JR,,大村線,南風崎
+0x5E,0x44,JRK Omura,Ogushigo,0,JR,,大村線,小串郷
+0x5E,0x45,JRK Omura,Kawatana,0,JR,,大村線,川棚
+0x5E,0x4D,JRK Omura,Omura,0,JR,,大村線,大村

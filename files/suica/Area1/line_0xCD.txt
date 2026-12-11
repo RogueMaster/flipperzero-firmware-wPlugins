@@ -1,0 +1,16 @@
+0xCD,0x02,Toyotetsu Atsumi,Shin-Toyohashi,0,TY,1,渥美線,新豊橋
+0xCD,0x04,Toyotetsu Atsumi,Yagyu-bashi,0,TY,2,渥美線,柳生橋
+0xCD,0x06,Toyotetsu Atsumi,Koike,0,TY,3,渥美線,小池
+0xCD,0x08,Toyotetsu Atsumi,Aichidaigakumae,0,TY,4,渥美線,愛知大学前
+0xCD,0x0A,Toyotetsu Atsumi,Minami-Sakae,0,TY,5,渥美線,南栄
+0xCD,0x0C,Toyotetsu Atsumi,Takashi,0,TY,6,渥美線,高師
+0xCD,0x0E,Toyotetsu Atsumi,Ashihara,0,TY,7,渥美線,芦原
+0xCD,0x10,Toyotetsu Atsumi,Ueda,0,TY,8,渥美線,植田
+0xCD,0x12,Toyotetsu Atsumi,Mukougaoka,0,TY,9,渥美線,向ヶ丘
+0xCD,0x14,Toyotetsu Atsumi,Oshimizu,0,TY,10,渥美線,大清水
+0xCD,0x16,Toyotetsu Atsumi,Oitsu,0,TY,11,渥美線,老津
+0xCD,0x18,Toyotetsu Atsumi,Sugiyama,0,TY,12,渥美線,杉山
+0xCD,0x1A,Toyotetsu Atsumi,Yagumadai,0,TY,13,渥美線,やぐま台
+0xCD,0x1C,Toyotetsu Atsumi,Toshima,0,TY,14,渥美線,豊島
+0xCD,0x1D,Toyotetsu Atsumi,Kobe,0,TY,15,渥美線,神戸
+0xCD,0x1E,Toyotetsu Atsumi,Mikawa Tahara,0,TY,16,渥美線,三河田原

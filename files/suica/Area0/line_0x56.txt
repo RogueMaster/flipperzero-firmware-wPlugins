@@ -1,0 +1,9 @@
+0x56,0x01,JRE Yahiko,Yahiko,0,JR,,弥彦線,弥彦
+0x56,0x02,JRE Yahiko,Yahagi,0,JR,,弥彦線,矢作
+0x56,0x03,JRE Yahiko,Yoshita,0,JR,,弥彦線,吉田
+0x56,0x04,JRE Yahiko,Nishi-Tsubame,0,JR,,弥彦線,西燕
+0x56,0x05,JRE Yahiko,Tsubame,0,JR,,弥彦線,燕
+0x56,0x06,JRE Yahiko,Tsubame-Sanjo,0,JR,,弥彦線,燕三条
+0x56,0x07,JRE Yahiko,Kita-Sanjo,0,JR,,弥彦線,北三条
+0x56,0x44,JRK Ibusuki Makurazaki,Usuki,0,JR,,指宿枕崎線,宇宿
+0x56,0x46,JRK Ibusuki Makurazaki,Taniyama,0,JR,,指宿枕崎線,谷山

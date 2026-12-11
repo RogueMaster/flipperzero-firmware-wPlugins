@@ -1,0 +1,7 @@
+0xE8,0x01,Fukuoka Sub Hakozaki,Nakasu-Kawabata,0,FS,,2号線(箱崎線),中洲川端
+0xE8,0x03,Fukuoka Sub Hakozaki,Gofukumachi,0,FS,,2号線(箱崎線),呉服町
+0xE8,0x05,Fukuoka Sub Hakozaki,Chiyo-Kenchoguchi,0,FS,H03,2号線(箱崎線),千代県庁口
+0xE8,0x07,Fukuoka Sub Hakozaki,Maidashi-Kyudaibyoinmae,0,FS,H04,2号線(箱崎線),馬出九大病院前
+0xE8,0x09,Fukuoka Sub Hakozaki,Hakozaki-Miyamae,0,FS,H05,2号線(箱崎線),箱崎宮前
+0xE8,0x0B,Fukuoka Sub Hakozaki,Hakozaki-Kyudai-mae,0,FS,H06,2号線(箱崎線),箱崎九大前
+0xE8,0x0D,Fukuoka Sub Hakozaki,Kaizuka,0,FS,H09,2号線(箱崎線),貝塚

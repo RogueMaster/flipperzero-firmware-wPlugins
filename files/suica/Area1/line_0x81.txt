@@ -1,0 +1,22 @@
+0x81,0x28,Nagoya Sub Higashiyama,Takabata,0,NS,H01,1号線 東山線,高畑
+0x81,0x2A,Nagoya Sub Higashiyama,Hatta,0,NS,H02,1号線 東山線,八田
+0x81,0x2C,Nagoya Sub Higashiyama,Iwatsuka,0,NS,H03,1号線 東山線,岩塚
+0x81,0x30,Nagoya Sub Higashiyama,Nakamura Koen,0,NS,H04,1号線 東山線,中村公園
+0x81,0x32,Nagoya Sub Higashiyama,Nakamura Nisseki,0,NS,H05,1号線 東山線,中村日赤
+0x81,0x34,Nagoya Sub Higashiyama,Honjin,0,NS,H06,1号線 東山線,本陣
+0x81,0x36,Nagoya Sub Higashiyama,Kamejima,0,NS,H07,1号線 東山線,亀島
+0x81,0x3A,Nagoya Sub Higashiyama,Nagoya,0,NS,H08,1号線 東山線,名古屋
+0x81,0x3E,Nagoya Sub Higashiyama,Fushimi,0,NS,H09,1号線 東山線,伏見
+0x81,0x42,Nagoya Sub Higashiyama,Sakae,0,NS,H10,1号線 東山線,栄
+0x81,0x46,Nagoya Sub Higashiyama,Shin-Sakaemachi,0,NS,H11,1号線 東山線,新栄町
+0x81,0x48,Nagoya Sub Higashiyama,Chikusa,0,NS,H12,1号線 東山線,千種
+0x81,0x4A,Nagoya Sub Higashiyama,Imaike,0,NS,H13,1号線 東山線,今池
+0x81,0x4C,Nagoya Sub Higashiyama,Ikeshita,0,NS,H14,1号線 東山線,池下
+0x81,0x4E,Nagoya Sub Higashiyama,Kakuozan,0,NS,H15,1号線 東山線,覚王山
+0x81,0x52,Nagoya Sub Higashiyama,Motoyama,0,NS,H16,1号線 東山線,本山
+0x81,0x54,Nagoya Sub Higashiyama,Higashiyamakoen,0,NS,H17,1号線 東山線,東山公園
+0x81,0x58,Nagoya Sub Higashiyama,Hoshigaoka,0,NS,H18,1号線 東山線,星ヶ丘
+0x81,0x5C,Nagoya Sub Higashiyama,Issha,0,NS,H19,1号線 東山線,一社
+0x81,0x60,Nagoya Sub Higashiyama,Kamiyashiro,0,NS,H20,1号線 東山線,上社
+0x81,0x62,Nagoya Sub Higashiyama,Hongo,0,NS,H21,1号線 東山線,本郷
+0x81,0x66,Nagoya Sub Higashiyama,Fujigaoka,0,NS,H22,1号線 東山線,藤が丘

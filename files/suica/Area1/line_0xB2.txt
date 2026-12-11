@@ -1,0 +1,5 @@
+0xB2,0x08,Meitetsu Bisai,Meitetsu-Ichinomiya,0,MT,,尾西線,名鉄一宮
+0xB2,0x0A,Meitetsu Bisai,Nishi-Ichinomiya,0,MT,BS21,尾西線,西一宮
+0xB2,0x0C,Meitetsu Bisai,Kaimei,0,MT,BS22,尾西線,開明
+0xB2,0x0E,Meitetsu Bisai,Okucho,0,MT,BS23,尾西線,奥町
+0xB2,0x10,Meitetsu Bisai,Tamanoi,0,MT,BS24,尾西線,玉ノ井

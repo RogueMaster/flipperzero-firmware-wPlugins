@@ -1,0 +1,4 @@
+0xE4,0x01,Hisatsu Orng Hisatsu Orange,Yatsushiro,0,HO,OR01,肥薩おれんじ鉄道線,八代
+0xE4,0x0E,Hisatsu Orng Hisatsu Orange,Tanoura Otachimisaki Park,0,HO,OR06,肥薩おれんじ鉄道線,たのうら御立岬公園
+0xE4,0x43,Hisatsu Orng Hisatsu Orange,Kami-Sendai,0,HO,OR27,肥薩おれんじ鉄道線,上川内
+0xE4,0x46,Hisatsu Orng Hisatsu Orange,Sendai,0,HO,OR28,肥薩おれんじ鉄道線,川内

@@ -1,0 +1,2 @@
+0xB4,0x01,Shibayama,Higashi-Narita,0,SR,KS44,芝山鉄道線,東成田
+0xB4,0x03,Shibayama,Shibayama-Chiyoda,0,SR,SR01,芝山鉄道線,芝山千代田

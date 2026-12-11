@@ -1,0 +1,13 @@
+0xF4,0x06,Toei Nippori-Toneri Liner,Nippori,0,TO,NT01,日暮里・舎人ライナー,日暮里
+0xF4,0x08,Toei Nippori-Toneri Liner,Nishi-Nippori,0,TO,NT02,日暮里・舎人ライナー,西日暮里
+0xF4,0x0A,Toei Nippori-Toneri Liner,Akado-shogakkomae,0,TO,NT03,日暮里・舎人ライナー,赤土小学校前
+0xF4,0x0C,Toei Nippori-Toneri Liner,Kumanomae,0,TO,NT04,日暮里・舎人ライナー,熊野前
+0xF4,0x0E,Toei Nippori-Toneri Liner,Adachi-Odai,0,TO,NT05,日暮里・舎人ライナー,足立小台
+0xF4,0x10,Toei Nippori-Toneri Liner,Ogi-ohashi,0,TO,NT06,日暮里・舎人ライナー,扇大橋
+0xF4,0x12,Toei Nippori-Toneri Liner,Koya,0,TO,NT07,日暮里・舎人ライナー,高野
+0xF4,0x14,Toei Nippori-Toneri Liner,Kohoku,0,TO,NT08,日暮里・舎人ライナー,江北
+0xF4,0x16,Toei Nippori-Toneri Liner,Nishiaraidaishi-nishi,0,TO,NT09,日暮里・舎人ライナー,西新井大師西
+0xF4,0x18,Toei Nippori-Toneri Liner,Yazaike,0,TO,NT10,日暮里・舎人ライナー,谷在家
+0xF4,0x1A,Toei Nippori-Toneri Liner,Toneri-koen,0,TO,NT11,日暮里・舎人ライナー,舎人公園
+0xF4,0x1C,Toei Nippori-Toneri Liner,Toneri,0,TO,NT12,日暮里・舎人ライナー,舎人
+0xF4,0x1E,Toei Nippori-Toneri Liner,Minumadai-shinsuikoen,0,TO,NT13,日暮里・舎人ライナー,見沼代親水公園

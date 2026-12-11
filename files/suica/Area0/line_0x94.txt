@@ -1,0 +1,15 @@
+0x94,0x01,Seaside Kanazawa Seaside,Shin-Sugita,0,SL,1,金沢シーサイドライン,新杉田
+0x94,0x03,Seaside Kanazawa Seaside,Nambu-Shijo,0,SL,2,金沢シーサイドライン,南部市場
+0x94,0x04,Hanshin Hanshin Namba,Dome-mae,0,HS,,阪神なんば線,ドーム前
+0x94,0x05,Seaside Kanazawa Seaside,Torihama,0,SL,3,金沢シーサイドライン,鳥浜
+0x94,0x07,Seaside Kanazawa Seaside,Namiki-Kita,0,SL,4,金沢シーサイドライン,並木北
+0x94,0x09,Seaside Kanazawa Seaside,Namiki-Chuo,0,SL,5,金沢シーサイドライン,並木中央
+0x94,0x0B,Seaside Kanazawa Seaside,Sachiura,0,SL,6,金沢シーサイドライン,幸浦
+0x94,0x0D,Seaside Kanazawa Seaside,Sangyoshinko Center,0,SL,7,金沢シーサイドライン,産業振興センター
+0x94,0x0F,Seaside Kanazawa Seaside,Fukuura,0,SL,8,金沢シーサイドライン,福浦
+0x94,0x11,Seaside Kanazawa Seaside,Shidai-Igakubu,0,SL,9,金沢シーサイドライン,市大医学部
+0x94,0x13,Seaside Kanazawa Seaside,Hakkeijima,0,SL,10,金沢シーサイドライン,八景島
+0x94,0x15,Seaside Kanazawa Seaside,Uminokoen-Shibaguchi,0,SL,11,金沢シーサイドライン,海の公園柴口
+0x94,0x17,Seaside Kanazawa Seaside,Uminokoen-Minamiguchi,0,SL,12,金沢シーサイドライン,海の公園南口
+0x94,0x19,Seaside Kanazawa Seaside,Nojimakoen,0,SL,13,金沢シーサイドライン,野島公園
+0x94,0x1B,Seaside Kanazawa Seaside,Kanazawa-hakkei,0,SL,14,金沢シーサイドライン,金沢八景

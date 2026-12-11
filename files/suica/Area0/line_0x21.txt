@@ -8,3 +8,9 @@
 0x21,0xCF,JRH Esashi,Kikonai,0,JR,,江差線,木古内
 0x21,0xD0,JRH Esashi,Oshima-Tsuruoka,0,JR,,江差線,渡島鶴岡
 0x21,0xDA,JRH Esashi,Esashi,0,JR,,江差線,江差
+0x21,0x02,JRE Ito,Kinomiya,0,JR,JT22,伊東線,来宮
+0x21,0x03,JRE Ito,Izu-Taga,0,JR,JT23,伊東線,伊豆多賀
+0x21,0x04,JRE Ito,Ajiro,0,JR,JT24,伊東線,網代
+0x21,0x06,JRE Ito,Usami,0,JR,JT25,伊東線,宇佐美
+0x21,0x07,JRE Ito,Ito,0,JR,JT26,伊東線,伊東
+0x21,0x82,JRE Tadami,Nanukamachi,0,JR,,只見線,七日町

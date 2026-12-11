@@ -6,3 +6,18 @@
 0x58,0x09,Taita,Kani,2,0,CI02,太多線,可児
 0x58,0x0A,Taita,Mino Kawai,1,0,CI01,太多線,美濃川合
 0x58,0x0B,Taita,Mino-Ota,0,0,,,
+0x58,0x42,JRK Nagasaki,Shin-Tosu,0,JR,JH02,長崎本線,新鳥栖
+0x58,0x43,JRK Nagasaki,Hizen-Fumoto,0,JR,JH03,長崎本線,肥前麓
+0x58,0x45,JRK Nagasaki,Nakabaru,0,JR,JH04,長崎本線,中原
+0x58,0x47,JRK Nagasaki,Yoshinogari Park,0,JR,JH05,長崎本線,吉野ヶ里公園
+0x58,0x48,JRK Nagasaki,Kanzaki,0,JR,JH06,長崎本線,神埼
+0x58,0x4A,JRK Nagasaki,Igaya,0,JR,JH07,長崎本線,伊賀屋
+0x58,0x4C,JRK Nagasaki,Saga,0,JR,JH08,長崎本線,佐賀
+0x58,0x4E,JRK Nagasaki,Nabeshima,0,JR,,長崎本線,鍋島
+0x58,0x4F,JRK Nagasaki,Balloon Saga,0,JR,,長崎本線,バルーンさが
+0x58,0x50,JRK Nagasaki,Kubota,0,JR,,長崎本線,久保田
+0x58,0x51,JRK Nagasaki,Ushizu,0,JR,,長崎本線,牛津
+0x58,0x53,JRK Nagasaki,Hizenyamaguchi,0,JR,,長崎本線,肥前山口
+0x58,0x6B,JRK Nagasaki,Isahaya,0,JR,,長崎本線,諫早
+0x58,0x73,JRK Nagasaki,Urakami,0,JR,,長崎本線,浦上
+0x58,0x74,JRK Nagasaki,Nagasaki,0,JR,,長崎本線,長崎

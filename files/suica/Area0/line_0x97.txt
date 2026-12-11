@@ -1,0 +1,17 @@
+0x97,0x04,Yokohama Sub Blue,Kannai,0,YS,B18,1号線,関内
+0x97,0x06,Yokohama Sub Blue,Isezaki-chojamachi,0,YS,B16,1号線,伊勢佐木長者町
+0x97,0x08,Yokohama Sub Blue,Bandobashi,0,YS,B15,1号線,阪東橋
+0x97,0x0A,Yokohama Sub Blue,Yoshinocho,0,YS,B14,1号線,吉野町
+0x97,0x0C,Yokohama Sub Blue,Maita,0,YS,B13,1号線,蒔田
+0x97,0x0E,Yokohama Sub Blue,Gumyoji,0,YS,B12,1号線,弘明寺
+0x97,0x10,Yokohama Sub Blue,Kamiooka,0,YS,B11,1号線,上大岡
+0x97,0x12,Yokohama Sub Blue,Konan-Chuo,0,YS,B10,1号線,港南中央
+0x97,0x14,Yokohama Sub Blue,Kaminagaya,0,YS,B09,1号線,上永谷
+0x97,0x16,Yokohama Sub Blue,Shimonagaya,0,YS,B08,1号線,下永谷
+0x97,0x18,Yokohama Sub Blue,Maioka,0,YS,B07,1号線,舞岡
+0x97,0x1A,Yokohama Sub Blue,Totsuka,0,YS,B06,1号線,戸塚
+0x97,0x1C,Yokohama Sub Blue,Odoriba,0,YS,B05,1号線,踊場
+0x97,0x1E,Yokohama Sub Blue,Nakada,0,YS,B04,1号線,中田
+0x97,0x20,Yokohama Sub Blue,Tateba,0,YS,B03,1号線,立場
+0x97,0x22,Yokohama Sub Blue,Shimoiida,0,YS,B02,1号線,下飯田
+0x97,0x24,Yokohama Sub Blue,Shonandai,0,YS,B01,1号線,湘南台

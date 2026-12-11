@@ -1,0 +1,12 @@
+0xD9,0x01,Nishitetsu Amagi,Miyanojin,0,NT,,甘木線,宮の陣
+0xD9,0x02,Nishitetsu Amagi,Goromaru,0,NT,,甘木線,五郎丸
+0xD9,0x04,Nishitetsu Amagi,Gakkomae,0,NT,,甘木線,学校前
+0xD9,0x06,Nishitetsu Amagi,Koganchaya,0,NT,,甘木線,古賀茶屋
+0xD9,0x08,Nishitetsu Amagi,Kitano,0,NT,KO33,甘木線,北野
+0xD9,0x0A,Nishitetsu Amagi,Oki,0,NT,,甘木線,大城
+0xD9,0x0C,Nishitetsu Amagi,Kanashima,0,NT,,甘木線,金島
+0xD9,0x0E,Nishitetsu Amagi,Ozeki,0,NT,,甘木線,大堰
+0xD9,0x10,Nishitetsu Amagi,Hongo,0,NT,,甘木線,本郷
+0xD9,0x12,Nishitetsu Amagi,Kamiura,0,NT,,甘木線,上浦
+0xD9,0x14,Nishitetsu Amagi,Mada,0,NT,,甘木線,馬田
+0xD9,0x16,Nishitetsu Amagi,Amagi,0,NT,,甘木線,甘木

@@ -1,0 +1,12 @@
+0xB6,0x08,Meitetsu Hiromi,Inuyama,0,MT,,広見線,犬山
+0xB6,0x0A,Meitetsu Hiromi,Tomioka-mae,0,MT,HM01,広見線,富岡前
+0xB6,0x0C,Meitetsu Hiromi,Zenjino,0,MT,HM02,広見線,善師野
+0xB6,0x0E,Meitetsu Hiromi,Nishi Kani,0,MT,HM03,広見線,西可児
+0xB6,0x10,Meitetsu Hiromi,Kanigawa,0,MT,HM04,広見線,可児川
+0xB6,0x12,Meitetsu Hiromi,Nihon Rhine Imawatari,0,MT,HM05,広見線,日本ライン今渡
+0xB6,0x14,Meitetsu Hiromi,Shin-Kani,0,MT,HM06,広見線,新可児
+0xB6,0x16,Meitetsu Hiromi,Gakko-Mae,0,MT,,広見線,学校前
+0xB6,0x18,Meitetsu Hiromi,Akechi,0,MT,HM07,広見線,明智
+0xB6,0x1A,Meitetsu Hiromi,Godo,0,MT,HM08,広見線,顔戸
+0xB6,0x1C,Meitetsu Hiromi,Mitakeguchi,0,MT,HM09,広見線,御嵩口
+0xB6,0x1E,Meitetsu Hiromi,Mitake,0,MT,HM10,広見線,御嵩

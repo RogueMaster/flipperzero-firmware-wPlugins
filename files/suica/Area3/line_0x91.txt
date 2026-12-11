@@ -1,0 +1,34 @@
+0x91,0x01,Joshin,Takasaki,0,JD,,上信線,高崎
+0x91,0x0D,Joshin,Yoshii,0,JD,,上信線,吉井
+0x91,0x13,Joshin,Joshu-Tomioka,0,JD,,上信線,上州富岡
+0x91,0x1F,Joshin,Shimonita,0,JD,,上信線,下仁田
+0x91,0x41,Hokuetsu Hokuhoku,Muikamachi,0,HK,,ほくほく線,六日町
+0x91,0x43,Hokuetsu Hokuhoku,Uonuma-Kyuryo,0,HK,,ほくほく線,魚沼丘陵
+0x91,0x45,Hokuetsu Hokuhoku,Misashima,0,HK,,ほくほく線,美佐島
+0x91,0x46,Hokuetsu Hokuhoku,Shinza,0,HK,,ほくほく線,しんざ
+0x91,0x48,Hokuetsu Hokuhoku,Tokamachi,0,HK,,ほくほく線,十日町
+0x91,0x4A,Hokuetsu Hokuhoku,Matsudai,0,HK,,ほくほく線,まつだい
+0x91,0x4C,Hokuetsu Hokuhoku,Hokuhoku-Oshima,0,HK,,ほくほく線,ほくほく大島
+0x91,0x4E,Hokuetsu Hokuhoku,Mushigawa-Osugi,0,HK,,ほくほく線,虫川大杉
+0x91,0x4F,Hokuetsu Hokuhoku,Uragawara,0,HK,,ほくほく線,うらがわら
+0x91,0x51,Hokuetsu Hokuhoku,Oike-Ikoi-no-mori,0,HK,,ほくほく線,大池いこいの森
+0x91,0x52,Hokuetsu Hokuhoku,Kubiki,0,HK,,ほくほく線,くびき
+0x91,0x54,Hokuetsu Hokuhoku,Saigata,0,HK,,ほくほく線,犀潟
+0x91,0x81,Shinano,Karuizawa,0,SR,,しなの鉄道線,軽井沢
+0x91,0x83,Shinano,Naka-Karuizawa,0,SR,,しなの鉄道線,中軽井沢
+0x91,0x85,Shinano,Shinano-Oiwake,0,SR,,しなの鉄道線,信濃追分
+0x91,0x87,Shinano,Miyota,0,SR,,しなの鉄道線,御代田
+0x91,0x89,Shinano,Hirahara,0,SR,,しなの鉄道線,平原
+0x91,0x8B,Shinano,Komoro,0,SR,,しなの鉄道線,小諸
+0x91,0x8D,Shinano,Shigeno,0,SR,,しなの鉄道線,滋野
+0x91,0x8F,Shinano,Tanaka,0,SR,,しなの鉄道線,田中
+0x91,0x91,Shinano,Oya,0,SR,,しなの鉄道線,大屋
+0x91,0x92,Shinano,Shinano-Kokubunji,0,SR,,しなの鉄道線,信濃国分寺
+0x91,0x93,Shinano,Ueda,0,SR,,しなの鉄道線,上田
+0x91,0x95,Shinano,Nishi-Ueda,0,SR,,しなの鉄道線,西上田
+0x91,0x96,Shinano,Tekuno-Sakaki,0,SR,,しなの鉄道線,テクノさかき
+0x91,0x97,Shinano,Sakaki,0,SR,,しなの鉄道線,坂城
+0x91,0x99,Shinano,Togura,0,SR,,しなの鉄道線,戸倉
+0x91,0x9B,Shinano,Yashiro,0,SR,,しなの鉄道線,屋代
+0x91,0x9C,Shinano,Yashiro-koko-mae,0,SR,,しなの鉄道線,屋代高校前
+0x91,0x9D,Shinano,Shinonoi,0,SR,,しなの鉄道線,篠ノ井

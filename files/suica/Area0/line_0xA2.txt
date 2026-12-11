@@ -1,0 +1,25 @@
+0xA2,0x03,Tobu Nikko,Sugito-Takanodai,0,TB,TN01,日光線,杉戸高野台
+0xA2,0x04,Tobu Nikko,Satte,0,TB,TN02,日光線,幸手
+0xA2,0x05,Tobu Nikko,Minami-kurihashi,0,TB,TN03,日光線,南栗橋
+0xA2,0x07,Tobu Nikko,Kurihashi,0,TB,TN04,日光線,栗橋
+0xA2,0x0A,Tobu Nikko,Shin-koga,0,TB,TN05,日光線,新古河
+0xA2,0x0C,Tobu Nikko,Yagyu,0,TB,TN06,日光線,柳生
+0xA2,0x0D,Tobu Nikko,Itakura Toyodai-mae,0,TB,TN07,日光線,板倉東洋大前
+0xA2,0x0F,Tobu Nikko,Fujioka,0,TB,TN08,日光線,藤岡
+0xA2,0x12,Tobu Nikko,Shizuwa,0,TB,TN09,日光線,静和
+0xA2,0x14,Tobu Nikko,Shin-Ohirashita,0,TB,TN10,日光線,新大平下
+0xA2,0x17,Tobu Nikko,Tochigi,0,TB,TN11,日光線,栃木
+0xA2,0x19,Tobu Nikko,Shin-Tochigi,0,TB,TN12,日光線,新栃木
+0xA2,0x1B,Tobu Nikko,Kassemba,0,TB,TN13,日光線,合戦場
+0xA2,0x1D,Tobu Nikko,Ienaka,0,TB,TN14,日光線,家中
+0xA2,0x20,Tobu Nikko,Tobu Kanasaki,0,TB,TN15,日光線,東武金崎
+0xA2,0x23,Tobu Nikko,Niregi,0,TB,TN16,日光線,楡木
+0xA2,0x25,Tobu Nikko,Momiyama,0,TB,TN17,日光線,樅山
+0xA2,0x27,Tobu Nikko,Shin-Kanuma,0,TB,TN18,日光線,新鹿沼
+0xA2,0x29,Tobu Nikko,Kita-Kanuma,0,TB,TN19,日光線,北鹿沼
+0xA2,0x2C,Tobu Nikko,Itaga,0,TB,TN20,日光線,板荷
+0xA2,0x2E,Tobu Nikko,Shimo-Goshiro,0,TB,TN21,日光線,下小代
+0xA2,0x30,Tobu Nikko,Myojin,0,TB,TN22,日光線,明神
+0xA2,0x33,Tobu Nikko,Shimo-Imaichi,0,TB,TN23,日光線,下今市
+0xA2,0x34,Tobu Nikko,Kami-Imaichi,0,TB,TN24,日光線,上今市
+0xA2,0x37,Tobu Nikko,Tobu Nikko,0,TB,TN25,日光線,東武日光

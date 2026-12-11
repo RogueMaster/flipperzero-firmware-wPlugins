@@ -30,3 +30,7 @@
 0x74,0x2C,JRW Kishin,Osakabe,0,JR,,姫新線,刑部
 0x74,0x2D,JRW Kishin,Tajibe,0,JR,,姫新線,丹治部
 0x74,0x2F,JRW Kishin,Iwayama,0,JR,,姫新線,岩山
+0x74,0x43,JRK Gotoji,Kami-Mio,0,JR,JJ02,後藤寺線,上三緒
+0x74,0x44,JRK Gotoji,Shimo-Kamoo,0,JR,JJ03,後藤寺線,下鴨生
+0x74,0x45,JRK Gotoji,Chikuzen-Shonai,0,JR,JJ04,後藤寺線,筑前庄内
+0x74,0x47,JRK Gotoji,Funao,0,JR,JJ05,後藤寺線,船尾

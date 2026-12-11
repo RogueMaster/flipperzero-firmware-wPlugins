@@ -32,7 +32,7 @@
 0x5F,0x3A,Kansai Main,Asahi,8,0,,関西本線,朝日
 0x5F,0x3B,Kansai Main,Kuwana,7,0,,関西本線,桑名
 0x5F,0x3D,Kansai Main,Nagashima,6,0,,関西本線,長島
-0x5F,0x3F,Kansai Main,Yatomi,5,0,TB11,関西本線,弥富
+0x5F,0x3F,Kansai Main,Yatomi,5,0,,関西本線,弥富
 0x5F,0x41,Kansai Main,Eiwa,4,0,,関西本線,永和
 0x5F,0x42,Kansai Main,Kanie,3,0,,関西本線,蟹江
 0x5F,0x43,Kansai Main,Haruta,2,0,,関西本線,春田
@@ -46,3 +46,4 @@
 0x5F,0x26,JRW Kansai,Tsuge,0,JR,,関西線,柘植
 0x5F,0x28,JRW Kansai,Kabuto,0,JR,NK44-7,関西線,加太
 0x5F,0x2A,JRW Kansai,Seki,0,JR,7,関西線,関
+0x5F,0x44,JRC Kansai,Hatta,0,JR,,関西本線,八田

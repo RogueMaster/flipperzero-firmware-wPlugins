@@ -1,0 +1,12 @@
+0xA9,0x08,Meitetsu Mikawa,Chiryu,0,MT,,三河線,知立
+0xA9,0x0A,Meitetsu Mikawa,Mikawa Chiryu,0,MT,MY01,三河線,三河知立
+0xA9,0x0C,Meitetsu Mikawa,Mikawa Yatsuhashi,0,MT,MY02,三河線,三河八橋
+0xA9,0x0E,Meitetsu Mikawa,Wakabayashi,0,MT,MY03,三河線,若林
+0xA9,0x10,Meitetsu Mikawa,Takemura,0,MT,MY04,三河線,竹村
+0xA9,0x12,Meitetsu Mikawa,Tsuchihashi,0,MT,MY05,三河線,土橋
+0xA9,0x14,Meitetsu Mikawa,Uwagoromo,0,MT,MY06,三河線,上挙母
+0xA9,0x16,Meitetsu Mikawa,Toyotashi,0,MT,MY07,三河線,豊田市
+0xA9,0x18,Meitetsu Mikawa,Umetsubo,0,MT,MY08,三河線,梅坪
+0xA9,0x1A,Meitetsu Mikawa,Koshido,0,MT,MY09,三河線,越戸
+0xA9,0x1C,Meitetsu Mikawa,Hiratobashi,0,MT,MY10,三河線,平戸橋
+0xA9,0x1E,Meitetsu Mikawa,Sanage,0,MT,MY11,三河線,猿投

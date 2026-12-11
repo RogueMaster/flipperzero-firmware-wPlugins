@@ -24,3 +24,11 @@
 0x24,0xE6,JRH Gakuen-Toshi,Shimotoppu,0,JR,G16,札沼線,下徳富
 0x24,0xE7,JRH Gakuen-Toshi,Nakatoppu,0,JR,G17,札沼線,中徳富
 0x24,0xE8,JRH Gakuen-Toshi,Shin-Totsukawa,0,JR,G18,札沼線,新十津川
+0x24,0x02,JRE Itsukaichi,Kumagawa,0,JR,JC81,五日市線,熊川
+0x24,0x03,JRE Itsukaichi,Higashi-Akiru,0,JR,JC82,五日市線,東秋留
+0x24,0x04,JRE Itsukaichi,Akigawa,0,JR,JC83,五日市線,秋川
+0x24,0x06,JRE Itsukaichi,Musashi-Hikida,0,JR,JC84,五日市線,武蔵引田
+0x24,0x07,JRE Itsukaichi,Musashi-Masuko,0,JR,JC85,五日市線,武蔵増戸
+0x24,0x08,JRE Itsukaichi,Musashi-Itsukaichi,0,JR,JC86,五日市線,武蔵五日市
+0x24,0x81,JRE Ishinomaki,Kogota,0,JR,,石巻線,小牛田
+0x24,0x82,JRE Ishinomaki,Kami-Wakuya,0,JR,,石巻線,上涌谷

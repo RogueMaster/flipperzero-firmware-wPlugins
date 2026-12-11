@@ -4,7 +4,7 @@
 0xEF,0x04,Kintetsu Nagoya,Kasumori,0,KT,,名古屋線,烏森
 0xEF,0x05,Kintetsu Nagoya,Kintetsu Hatta,0,KT,,名古屋線,近鉄八田
 0xEF,0x07,Kintetsu Nagoya,Fushiya,0,KT,,名古屋線,伏屋
-0xEF,0x09,Kintetsu Nagoya,Toda,0,KT,JA19,名古屋線,戸田
+0xEF,0x09,Kintetsu Nagoya,Toda,0,KT,,名古屋線,戸田
 0xEF,0x0A,Kintetsu Nagoya,Kintetsu Kanie,0,KT,,名古屋線,近鉄蟹江
 0xEF,0x0C,Kintetsu Nagoya,Tomiyoshi,0,KT,,名古屋線,富吉
 0xEF,0x0E,Kintetsu Nagoya,Sakogi,0,KT,,名古屋線,佐古木

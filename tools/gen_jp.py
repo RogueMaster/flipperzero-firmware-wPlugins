@@ -208,6 +208,26 @@ for keys in groups:
         width = len(a) - len(prefix(a))
         chosen[k] = prefix(a) + str(na + step * (i - lo)).zfill(width)
 
+# ---- JR East and JR Kyushu numbers start with J, JR Central ones with C: a JR
+# station that got another letter took the number of a subway or private
+# station with the same name (仙台 -> Sendai subway T07)
+JR_FIRST = {'東日本旅客鉄道': 'J', '九州旅客鉄道': 'J', '東海旅客鉄道': 'C'}
+for k in list(chosen):
+    s = station_ja(k)
+    first = JR_FIRST.get(s['会社名']) if s else None
+    if first and not chosen[k].startswith(first):
+        del chosen[k]
+# ---- a prefix seen once or twice on a line where another one is common
+for keys in groups:
+    c = collections.Counter(prefix(chosen[k]) for k in keys if k in chosen)
+    if not c:
+        continue
+    top, n = c.most_common(1)[0]
+    if n >= 3:
+        for k in keys:
+            if k in chosen and prefix(chosen[k]) != top and c[prefix(chosen[k])] <= 2:
+                del chosen[k]
+
 # ---- a number used by two stations of one line is wrong for at least one: drop it
 for keys in groups:
     seen = collections.Counter(chosen[k] for k in keys if k in chosen)

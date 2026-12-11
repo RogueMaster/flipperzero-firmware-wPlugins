@@ -1,0 +1,25 @@
+0xAC,0x08,Meitetsu Tokoname,Jingu-mae,0,MT,,常滑線,神宮前
+0xAC,0x0A,Meitetsu Tokoname,Toyodahommachi,0,MT,TA01,常滑線,豊田本町
+0xAC,0x0C,Meitetsu Tokoname,Dotoku,0,MT,TA02,常滑線,道徳
+0xAC,0x0E,Meitetsu Tokoname,Oe,0,MT,TA03,常滑線,大江
+0xAC,0x10,Meitetsu Tokoname,Daidocho,0,MT,TA04,常滑線,大同町
+0xAC,0x12,Meitetsu Tokoname,Shibata,0,MT,TA05,常滑線,柴田
+0xAC,0x14,Meitetsu Tokoname,Nawa,0,MT,TA06,常滑線,名和
+0xAC,0x16,Meitetsu Tokoname,Shurakuen,0,MT,TA07,常滑線,聚楽園
+0xAC,0x18,Meitetsu Tokoname,Shinnittetsu-mae,0,MT,TA08,常滑線,新日鉄前
+0xAC,0x1A,Meitetsu Tokoname,Otagawa,0,MT,TA09,常滑線,太田川
+0xAC,0x1C,Meitetsu Tokoname,Owari-Yokosuka,0,MT,TA10,常滑線,尾張横須賀
+0xAC,0x1E,Meitetsu Tokoname,Teramoto,0,MT,TA11,常滑線,寺本
+0xAC,0x20,Meitetsu Tokoname,Asakura,0,MT,TA12,常滑線,朝倉
+0xAC,0x22,Meitetsu Tokoname,Komi,0,MT,TA13,常滑線,古見
+0xAC,0x24,Meitetsu Tokoname,Nagaura,0,MT,TA14,常滑線,長浦
+0xAC,0x26,Meitetsu Tokoname,Hinaga,0,MT,TA15,常滑線,日長
+0xAC,0x28,Meitetsu Tokoname,Shin-Maiko,0,MT,TA16,常滑線,新舞子
+0xAC,0x2A,Meitetsu Tokoname,Onomachi,0,MT,TA17,常滑線,大野町
+0xAC,0x2C,Meitetsu Tokoname,Nishinokuchi,0,MT,TA18,常滑線,西ノ口
+0xAC,0x2E,Meitetsu Tokoname,Kamachi,0,MT,TA19,常滑線,蒲池
+0xAC,0x30,Meitetsu Tokoname,Enokido,0,MT,TA20,常滑線,榎戸
+0xAC,0x32,Meitetsu Tokoname,Taya,0,MT,TA21,常滑線,多屋
+0xAC,0x34,Meitetsu Tokoname,Tokoname,0,MT,TA22,常滑線,常滑
+0xAC,0x36,Meitetsu Airport,Rinku-Tokoname,0,MT,TA23,空港線,りんくう常滑
+0xAC,0x38,Meitetsu Airport,Central Japan International Airport,0,MT,TA24,空港線,中部国際空港

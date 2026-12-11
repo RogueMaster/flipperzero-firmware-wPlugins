@@ -1,0 +1,8 @@
+0xFB,0x01,Shonan Mono Enoshima,Ofuna,0,SM,SMR1,江の島線,大船
+0xFB,0x03,Shonan Mono Enoshima,Fujimicho,0,SM,SMR2,江の島線,富士見町
+0xFB,0x05,Shonan Mono Enoshima,Shonan-Machiya,0,SM,SMR3,江の島線,湘南町屋
+0xFB,0x07,Shonan Mono Enoshima,Shonan-Fukasawa,0,SM,SMR4,江の島線,湘南深沢
+0xFB,0x09,Shonan Mono Enoshima,Nishi-Kamakura,0,SM,SMR5,江の島線,西鎌倉
+0xFB,0x0B,Shonan Mono Enoshima,Kataseyama,0,SM,SMR6,江の島線,片瀬山
+0xFB,0x0D,Shonan Mono Enoshima,Mejiroyamashita,0,SM,SMR7,江の島線,目白山下
+0xFB,0x0F,Shonan Mono Enoshima,Shonan-Enoshima,0,SM,SMR8,江の島線,湘南江の島

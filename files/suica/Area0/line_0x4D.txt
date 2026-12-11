@@ -12,3 +12,13 @@
 0x4D,0x0D,JRW Johana,Fukumitsu,0,JR,,城端線,福光
 0x4D,0x0E,JRW Johana,Etchu-Yamada,0,JR,,城端線,越中山田
 0x4D,0x10,JRW Johana,Johana,0,JR,,城端線,城端
+0x4D,0x42,JRK Sasaguri,Yusu,0,JR,,篠栗線,柚須
+0x4D,0x43,JRK Sasaguri,Harumachi,0,JR,JC03,篠栗線,原町
+0x4D,0x44,JRK Sasaguri,Chojabaru,0,JR,JC04,篠栗線,長者原
+0x4D,0x45,JRK Sasaguri,Kadomatsu,0,JR,JC05,篠栗線,門松
+0x4D,0x46,JRK Sasaguri,Sasaguri,0,JR,JC06,篠栗線,篠栗
+0x4D,0x48,JRK Sasaguri,Chikuzen-Yamate,0,JR,JC07,篠栗線,筑前山手
+0x4D,0x49,JRK Sasaguri,Kido-Nanzoin-mae,0,JR,JC08,篠栗線,城戸南蔵院前
+0x4D,0x4B,JRK Sasaguri,Kurobaru,0,JR,JC09,篠栗線,九郎原
+0x4D,0x4C,JRK Sasaguri,Chikuzen-Daibu,0,JR,JC10,篠栗線,筑前大分
+0x4D,0x4E,JRK Sasaguri,Katsuragawa,0,JR,JC11,篠栗線,桂川

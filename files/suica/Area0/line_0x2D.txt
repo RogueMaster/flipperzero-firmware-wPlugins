@@ -11,3 +11,34 @@
 0x2D,0x4D,Kabe,Kabe,14,0,JR-B14,可部線,可部
 0x2D,0x4E,Kabe,Kodo-Homachigawa,15,0,JR-B15,,
 0x2D,0x4F,Kabe,Aki-Kameyama,16,0,JR-B16,,
+0x2D,0x03,JRE Ryomo,Maebashi,0,JR,,両毛線,前橋
+0x2D,0x05,JRE Ryomo,Maebashi-Oshima,0,JR,,両毛線,前橋大島
+0x2D,0x06,JRE Ryomo,Komagata,0,JR,,両毛線,駒形
+0x2D,0x08,JRE Ryomo,Isesaki,0,JR,,両毛線,伊勢崎
+0x2D,0x0B,JRE Ryomo,Kunisada,0,JR,,両毛線,国定
+0x2D,0x0D,JRE Ryomo,Iwajuku,0,JR,,両毛線,岩宿
+0x2D,0x10,JRE Ryomo,Kiryu,0,JR,,両毛線,桐生
+0x2D,0x12,JRE Ryomo,Obata,0,JR,,両毛線,小俣
+0x2D,0x15,JRE Ryomo,Yamamae,0,JR,,両毛線,山前
+0x2D,0x18,JRE Ryomo,Ashikaga,0,JR,,両毛線,足利
+0x2D,0x1A,JRE Ryomo,Ashikaga Flower Park,0,JR,,両毛線,あしかがフラワーパーク
+0x2D,0x1B,JRE Ryomo,Tonda,0,JR,,両毛線,富田
+0x2D,0x1C,JRE Ryomo,Sano,0,JR,,両毛線,佐野
+0x2D,0x20,JRE Ryomo,Iwafune,0,JR,,両毛線,岩舟
+0x2D,0x21,JRE Ryomo,Ohirashita,0,JR,,両毛線,大平下
+0x2D,0x22,JRE Ryomo,Tochigi,0,JR,,両毛線,栃木
+0x2D,0x24,JRE Ryomo,Omoigawa,0,JR,,両毛線,思川
+0x2D,0x27,JRE Mito,Otabayashi,0,JR,,水戸線,小田林
+0x2D,0x28,JRE Mito,Yuki,0,JR,,水戸線,結城
+0x2D,0x29,JRE Mito,Higashi-Yuki,0,JR,,水戸線,東結城
+0x2D,0x2A,JRE Mito,Kawashima,0,JR,,水戸線,川島
+0x2D,0x2B,JRE Mito,Tamado,0,JR,,水戸線,玉戸
+0x2D,0x2C,JRE Mito,Shimodate,0,JR,,水戸線,下館
+0x2D,0x2D,JRE Mito,Niihari,0,JR,,水戸線,新治
+0x2D,0x2E,JRE Mito,Yamato,0,JR,,水戸線,大和
+0x2D,0x2F,JRE Mito,Iwase,0,JR,,水戸線,岩瀬
+0x2D,0x30,JRE Mito,Haguro,0,JR,,水戸線,羽黒
+0x2D,0x31,JRE Mito,Fukuhara,0,JR,,水戸線,福原
+0x2D,0x32,JRE Mito,Inada,0,JR,,水戸線,稲田
+0x2D,0x33,JRE Mito,Kasama,0,JR,,水戸線,笠間
+0x2D,0x34,JRE Mito,Shishido,0,JR,,水戸線,宍戸

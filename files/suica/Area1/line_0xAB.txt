@@ -1,0 +1,8 @@
+0xAB,0x08,Meitetsu Toyota,Umetsubo,0,MT,,豊田線,梅坪
+0xAB,0x0A,Meitetsu Toyota,Kamitoyota,0,MT,TT01,豊田線,上豊田
+0xAB,0x0C,Meitetsu Toyota,Josui,0,MT,TT02,豊田線,浄水
+0xAB,0x0E,Meitetsu Toyota,Miyoshigaoka,0,MT,TT03,豊田線,三好ケ丘
+0xAB,0x10,Meitetsu Toyota,Kurozasa,0,MT,TT04,豊田線,黒笹
+0xAB,0x12,Meitetsu Toyota,Komenoki,0,MT,TT05,豊田線,米野木
+0xAB,0x14,Meitetsu Toyota,Nisshin,0,MT,TT06,豊田線,日進
+0xAB,0x16,Meitetsu Toyota,Akaike,0,MT,TT07,豊田線,赤池

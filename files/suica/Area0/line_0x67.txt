@@ -14,3 +14,7 @@
 0x67,0x14,JRW Bantan,Tohori,0,JR,,播但線,砥堀
 0x67,0x15,JRW Bantan,Nozato,0,JR,,播但線,野里
 0x67,0x16,JRW Bantan,Kyoguchi,0,JR,,播但線,京口
+0x67,0x82,JRS Uchiko,Niiya,0,JR,U13,内子線,新谷
+0x67,0x83,JRS Uchiko,Kitayama,0,JR,U12,内子線,喜多山
+0x67,0x84,JRS Uchiko,Ikazaki,0,JR,U11,内子線,五十崎
+0x67,0x86,JRS Uchiko,Uchiko,0,JR,U10,内子線,内子

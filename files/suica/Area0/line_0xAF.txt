@@ -1,0 +1,41 @@
+0xAF,0x01,Keisei,Keisei Ueno,0,KS,KS01,本線,京成上野
+0xAF,0x03,Keisei,Nippori,0,KS,KS02,本線,日暮里
+0xAF,0x04,Keisei,Shim-Mikawashima,0,KS,KS03,本線,新三河島
+0xAF,0x05,Keisei,Machiya,0,KS,KS04,本線,町屋
+0xAF,0x06,Keisei,Senjuohashi,0,KS,KS05,本線,千住大橋
+0xAF,0x07,Keisei,Keisei Sekiya,0,KS,KS06,本線,京成関屋
+0xAF,0x08,Keisei,Horikiri-Shobuen,0,KS,KS07,本線,堀切菖蒲園
+0xAF,0x09,Keisei,Ohanajaya,0,KS,KS08,本線,お花茶屋
+0xAF,0x0A,Keisei,Aoto,0,KS,KS09,本線,青砥
+0xAF,0x0B,Keisei,Keisei-Takasago,0,KS,KS10,本線,京成高砂
+0xAF,0x0D,Keisei,Keisei Koiwa,0,KS,KS11,本線,京成小岩
+0xAF,0x0E,Keisei,Edogawa,0,KS,KS12,本線,江戸川
+0xAF,0x0F,Keisei,Konodai,0,KS,KS13,本線,国府台
+0xAF,0x10,Keisei,Ichikawamama,0,KS,KS14,本線,市川真間
+0xAF,0x11,Keisei,Sugano,0,KS,KS15,本線,菅野
+0xAF,0x12,Keisei,Keisei Yawata,0,KS,KS16,本線,京成八幡
+0xAF,0x13,Keisei,Onigoe,0,KS,KS17,本線,鬼越
+0xAF,0x14,Keisei,Keisei Nakayama,0,KS,KS18,本線,京成中山
+0xAF,0x15,Keisei,Higashi-Nakayama,0,KS,KS19,本線,東中山
+0xAF,0x16,Keisei,Keisei-Nishifuna,0,KS,KS20,本線,京成西船
+0xAF,0x17,Keisei,Kaijin,0,KS,KS21,本線,海神
+0xAF,0x19,Keisei,Keisei Funabashi,0,KS,KS22,本線,京成船橋
+0xAF,0x1B,Keisei,Daijingushita,0,KS,KS23,本線,大神宮下
+0xAF,0x1C,Keisei,Funabashikeibajo,0,KS,KS24,本線,船橋競馬場
+0xAF,0x1D,Keisei,Yatsu,0,KS,KS25,本線,谷津
+0xAF,0x1F,Keisei,Keisei Tsudanuma,0,KS,KS26,本線,京成津田沼
+0xAF,0x21,Keisei,Keisei Okubo,0,KS,KS27,本線,京成大久保
+0xAF,0x23,Keisei,Mimomi,0,KS,KS28,本線,実籾
+0xAF,0x25,Keisei,Yachiyodai,0,KS,KS29,本線,八千代台
+0xAF,0x27,Keisei,Keisei Owada,0,KS,KS30,本線,京成大和田
+0xAF,0x29,Keisei,Katsutadai,0,KS,KS31,本線,勝田台
+0xAF,0x2B,Keisei,Shizu,0,KS,KS32,本線,志津
+0xAF,0x2C,Keisei,Yukarigaoka,0,KS,KS33,本線,ユーカリが丘
+0xAF,0x2E,Keisei,Keisei-Usui,0,KS,KS34,本線,京成臼井
+0xAF,0x31,Keisei,Keisei-Sakura,0,KS,KS35,本線,京成佐倉
+0xAF,0x33,Keisei,Osakura,0,KS,KS36,本線,大佐倉
+0xAF,0x35,Keisei,Keisei Shisui,0,KS,KS37,本線,京成酒々井
+0xAF,0x37,Keisei,Sogosando,0,KS,KS38,本線,宗吾参道
+0xAF,0x39,Keisei,Kozunomori,0,KS,KS39,本線,公津の杜
+0xAF,0x3A,Keisei,Keisei Narita,0,KS,KS40,本線,京成成田
+0xAF,0x3D,Keisei Higashi-Narita,Higashi-Narita,0,KS,KS44,東成田線,東成田

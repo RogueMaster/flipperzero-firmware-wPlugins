@@ -1,0 +1,12 @@
+0xFE,0x02,Izuhakone Daiyuzan,Odawara,0,IZ,,大雄山線,小田原
+0xFE,0x04,Izuhakone Daiyuzan,Midoricho,0,IZ,ID02,大雄山線,緑町
+0xFE,0x06,Izuhakone Daiyuzan,Isaida,0,IZ,ID03,大雄山線,井細田
+0xFE,0x08,Izuhakone Daiyuzan,Gohyakurakan,0,IZ,ID04,大雄山線,五百羅漢
+0xFE,0x0A,Izuhakone Daiyuzan,Anabe,0,IZ,ID05,大雄山線,穴部
+0xFE,0x0C,Izuhakone Daiyuzan,Iidaoka,0,IZ,ID06,大雄山線,飯田岡
+0xFE,0x0E,Izuhakone Daiyuzan,Sagami-Numata,0,IZ,ID07,大雄山線,相模沼田
+0xFE,0x10,Izuhakone Daiyuzan,Iwahara,0,IZ,ID08,大雄山線,岩原
+0xFE,0x12,Izuhakone Daiyuzan,Tsukahara,0,IZ,ID09,大雄山線,塚原
+0xFE,0x14,Izuhakone Daiyuzan,Wadagahara,0,IZ,ID10,大雄山線,和田河原
+0xFE,0x16,Izuhakone Daiyuzan,Fujifilm-Mae,0,IZ,ID11,大雄山線,富士フイルム前
+0xFE,0x18,Izuhakone Daiyuzan,Daiyuzan,0,IZ,ID12,大雄山線,大雄山

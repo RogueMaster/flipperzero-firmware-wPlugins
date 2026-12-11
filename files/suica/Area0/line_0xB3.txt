@@ -1,0 +1,3 @@
+0xB3,0x01,Keisei,Keisei Narita,0,KS,KS40,本線,京成成田
+0xB3,0x04,Keisei,Narita Airport Terminal 23,0,KS,,本線,空港第2ビル
+0xB3,0x05,Keisei,Narita Airport Terminal 1,0,KS,,本線,成田空港

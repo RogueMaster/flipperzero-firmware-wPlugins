@@ -1,0 +1,8 @@
+0xC0,0x01,Chizukyu,Kamigori,0,CK,,智頭線,上郡
+0xC0,0x03,Chizukyu,Kokenawa,0,CK,,智頭線,苔縄
+0xC0,0x04,Chizukyu,Konohara-Enshin,0,CK,,智頭線,河野原円心
+0xC0,0x05,Chizukyu,Kuzaki,0,CK,,智頭線,久崎
+0xC0,0x07,Chizukyu,Sayo,0,CK,,智頭線,佐用
+0xC0,0x09,Chizukyu,Hirafuku,0,CK,,智頭線,平福
+0xC0,0x12,Chizukyu,Koi-Yamagata,0,CK,,智頭線,恋山形
+0xC0,0x14,Chizukyu,Chizu,0,CK,,智頭線,智頭

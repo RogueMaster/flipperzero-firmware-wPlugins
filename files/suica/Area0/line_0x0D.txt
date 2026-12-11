@@ -53,7 +53,7 @@
 0x0D,0x4F,JRH Hakodate,Hassamu-Chuo,0,JR,S04,函館線,発寒中央
 0x0D,0x50,JRH Hakodate,Kotoni,0,JR,S03,函館線,琴似
 0x0D,0x52,JRH Hakodate,Soen,0,JR,S02,函館線,桑園
-0x0D,0x53,JRH Hakodate,Sapporo,0,JR,01,函館線,札幌
+0x0D,0x53,JRH Hakodate,Sapporo,0,JR,,函館線,札幌
 0x0D,0x54,JRH Hakodate,Naebo,0,JR,H02,函館線,苗穂
 0x0D,0x56,JRH Hakodate,Shiroishi,0,JR,H03,函館線,白石
 0x0D,0x58,JRH Hakodate,Atsubetsu,0,JR,A04,函館線,厚別

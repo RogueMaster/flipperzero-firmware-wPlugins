@@ -1,0 +1,13 @@
+0xE6,0x01,Kitakyu Mono,Ogura,0,KM,,小倉線,小倉
+0xE6,0x02,Kitakyu Mono,Heiwadori,0,KM,02,小倉線,平和通
+0xE6,0x03,Kitakyu Mono,Tanga,0,KM,,小倉線,旦過
+0xE6,0x05,Kitakyu Mono,Kawaraguchi Mihagino,0,KM,,小倉線,香春口三萩野
+0xE6,0x07,Kitakyu Mono,Katano,0,KM,,小倉線,片野
+0xE6,0x09,Kitakyu Mono,Jono,0,KM,,小倉線,城野
+0xE6,0x0B,Kitakyu Mono,Kitagata,0,KM,,小倉線,北方
+0xE6,0x0D,Kitakyu Mono,Keibajomae,0,KM,DY05,小倉線,競馬場前
+0xE6,0x0F,Kitakyu Mono,Moritsune,0,KM,,小倉線,守恒
+0xE6,0x11,Kitakyu Mono,Tokuriki Kodanmae,0,KM,,小倉線,徳力公団前
+0xE6,0x13,Kitakyu Mono,Tokuriki Arashiyamaguchi,0,KM,,小倉線,徳力嵐山口
+0xE6,0x15,Kitakyu Mono,Shii,0,KM,,小倉線,志井
+0xE6,0x17,Kitakyu Mono,Kikugaoka,0,KM,,小倉線,企救丘
