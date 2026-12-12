@@ -30,12 +30,19 @@ bool ck_vc_parse_keyblock(const uint8_t* file, size_t length, CkVaultKeyBlock* o
                           ((uint32_t)p[3] << 24);
     uint8_t flags = p[4];
     if(iterations < CK_VC_MIN_ITERATIONS || iterations > CK_VC_MAX_ITERATIONS) return false;
-    if(flags & (uint8_t)~CK_VC_FLAG_DEVICE_BOUND) return false;
-    if(p[5] || p[6] || p[7]) return false;
+    uint8_t combo_len = p[5];
+    if(flags & (uint8_t)~CK_VC_FLAGS_KNOWN) return false;
+    if(flags & CK_VC_FLAG_COMBO) {
+        if(combo_len == 0 || combo_len > CK_VC_COMBO_MAX_LEN) return false;
+    } else if(combo_len) {
+        return false;
+    }
+    if(p[6] || p[7]) return false;
     p += 8;
 
     out->iterations = iterations;
     out->flags = flags;
+    out->combo_len = combo_len;
     memcpy(out->salt, p, CK_VC_SALT_LEN);
     p += CK_VC_SALT_LEN;
     memcpy(out->wrap_nonce, p, CK_VC_NONCE_LEN);
@@ -55,7 +62,8 @@ void ck_vc_write_keyblock(const CkVaultKeyBlock* block, uint8_t out[CK_VC_V2_KEY
     p[2] = (uint8_t)(block->iterations >> 16);
     p[3] = (uint8_t)(block->iterations >> 24);
     p[4] = block->flags;
-    p[5] = p[6] = p[7] = 0;
+    p[5] = (block->flags & CK_VC_FLAG_COMBO) ? block->combo_len : 0;
+    p[6] = p[7] = 0;
     p += 8;
     memcpy(p, block->salt, CK_VC_SALT_LEN);
     p += CK_VC_SALT_LEN;
@@ -68,6 +76,11 @@ void ck_vc_write_keyblock(const CkVaultKeyBlock* block, uint8_t out[CK_VC_V2_KEY
 
 bool ck_vc_pin_ok_for_new(const char* pin) {
     return pin && strlen(pin) >= CK_VC_PIN_MIN_LEN;
+}
+
+uint8_t ck_vc_combo_len(const CkVaultKeyBlock* block) {
+    if(!block || !(block->flags & CK_VC_FLAG_COMBO)) return 0;
+    return block->combo_len;
 }
 
 /* HMAC with the pad blocks absorbed once, so each PBKDF2 round costs two compressions. */

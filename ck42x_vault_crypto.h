@@ -24,11 +24,15 @@
 #define CK_VC_LEGACY_PIN_MIN_LEN 4U
 
 #define CK_VC_FLAG_DEVICE_BOUND 0x01U
+/* The secret is a combo-lock move run; the byte after flags holds its length. */
+#define CK_VC_FLAG_COMBO        0x02U
+#define CK_VC_FLAGS_KNOWN       (CK_VC_FLAG_DEVICE_BOUND | CK_VC_FLAG_COMBO)
+#define CK_VC_COMBO_MAX_LEN     32U
 #define CK_VC_MIN_ITERATIONS    1000U
 #define CK_VC_MAX_ITERATIONS    2000000U
 
 #define CK_VC_V1_HDR_LEN (CK_VC_MAGIC_LEN + CK_VC_SALT_LEN + CK_VC_NONCE_LEN + CK_VC_TAG_LEN)
-/* magic | iterations u32le | flags | 3 reserved | salt: authenticated, never secret */
+/* magic | iterations u32le | flags | combo len | 2 reserved | salt: authenticated, never secret */
 #define CK_VC_V2_PREFIX_LEN (CK_VC_MAGIC_LEN + 4U + 1U + 3U + CK_VC_SALT_LEN)
 #define CK_VC_V2_KEYBLOCK_LEN \
     (CK_VC_V2_PREFIX_LEN + CK_VC_NONCE_LEN + CK_VC_TAG_LEN + CK_VC_KEY_LEN)
@@ -46,6 +50,7 @@ typedef enum {
 typedef struct {
     uint32_t iterations;
     uint8_t flags;
+    uint8_t combo_len;
     uint8_t salt[CK_VC_SALT_LEN];
     uint8_t wrap_nonce[CK_VC_NONCE_LEN];
     uint8_t wrap_tag[CK_VC_TAG_LEN];
@@ -57,6 +62,9 @@ bool ck_vc_parse_keyblock(const uint8_t* file, size_t length, CkVaultKeyBlock* o
 void ck_vc_write_keyblock(const CkVaultKeyBlock* block, uint8_t out[CK_VC_V2_KEYBLOCK_LEN]);
 
 bool ck_vc_pin_ok_for_new(const char* pin);
+
+/* Move count of a combo-locked vault, 0 for a typed-PIN vault. */
+uint8_t ck_vc_combo_len(const CkVaultKeyBlock* block);
 
 void ck_vc_hmac_sha256(
     const uint8_t* key,

@@ -21,6 +21,7 @@ jobs:
           python3 test_inject_hid_ready_contract.py
           python3 test_hivekey_mode_contract.py
           python3 test_vault_kdf_contract.py
+          python3 test_combo_lock_contract.py
           python3 test_release_workflow_contract.py
           python3 desktop/hivekey/test_hivekey.py
       - name: Vault store unit test
@@ -31,6 +32,10 @@ jobs:
         run: |
           gcc -std=c11 -Wall -Wextra -Werror -O2 -o test_vault_crypto test_vault_crypto.c ck42x_vault_crypto.c ck42x_sha256.c
           ./test_vault_crypto
+      - name: Combo lock tests
+        run: |
+          gcc -std=c11 -Wall -Wextra -Werror -O2 -o test_combo test_combo.c ck42x_combo.c
+          ./test_combo
       - name: FIDO2 / HiveKey core tests
         run: |
           gcc -std=c11 -Wall -Wextra -Werror -O2 -o test_fido2_core test_fido2_core.c ck42x_ctap2.c ck42x_sha256.c vendor/micro-ecc/uECC.c

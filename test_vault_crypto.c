@@ -129,6 +129,7 @@ static void test_keyblock_roundtrip(void) {
     expect("reserved zero", file[13] == 0 && file[14] == 0 && file[15] == 0);
 
     CkVaultKeyBlock parsed;
+    memset(&parsed, 0, sizeof(parsed));
     expect("detect v2", ck_vc_detect(file, sizeof(file)) == CkVaultFormatV2);
     expect("parse v2", ck_vc_parse_keyblock(file, sizeof(file), &parsed));
     expect("roundtrip", memcmp(&parsed, &block, sizeof(block)) == 0);
@@ -145,11 +146,48 @@ static void test_keyblock_roundtrip(void) {
     bad[11] = 0x7f;
     expect("too many iterations rejected", !ck_vc_parse_keyblock(bad, sizeof(bad), &parsed));
     memcpy(bad, file, sizeof(file));
-    bad[12] = 0x02;
+    bad[12] = 0x04;
     expect("unknown flag rejected", !ck_vc_parse_keyblock(bad, sizeof(bad), &parsed));
+    memcpy(bad, file, sizeof(file));
+    bad[12] = CK_VC_FLAG_DEVICE_BOUND | CK_VC_FLAG_COMBO;
+    expect("combo flag without length rejected", !ck_vc_parse_keyblock(bad, sizeof(bad), &parsed));
     memcpy(bad, file, sizeof(file));
     bad[13] = 1;
     expect("reserved byte rejected", !ck_vc_parse_keyblock(bad, sizeof(bad), &parsed));
+}
+
+/* A combo-locked vault records its move count so the lock opens on the last move. */
+static void test_combo_keyblock(void) {
+    CkVaultKeyBlock block;
+    memset(&block, 0, sizeof(block));
+    block.iterations = 10000;
+    block.flags = CK_VC_FLAG_DEVICE_BOUND | CK_VC_FLAG_COMBO;
+    block.combo_len = 8;
+    uint8_t file[CK_VC_V2_HDR_LEN];
+    memset(file, 0, sizeof(file));
+    ck_vc_write_keyblock(&block, file);
+    expect("combo flag byte", file[12] == (CK_VC_FLAG_DEVICE_BOUND | CK_VC_FLAG_COMBO));
+    expect("combo length byte", file[13] == 8);
+    expect("combo reserved zero", file[14] == 0 && file[15] == 0);
+
+    CkVaultKeyBlock parsed;
+    memset(&parsed, 0, sizeof(parsed));
+    expect("combo parse", ck_vc_parse_keyblock(file, sizeof(file), &parsed));
+    expect("combo roundtrip", memcmp(&parsed, &block, sizeof(block)) == 0);
+    expect("combo detected", ck_vc_combo_len(&parsed) == 8);
+
+    file[13] = 0;
+    expect("combo zero length rejected", !ck_vc_parse_keyblock(file, sizeof(file), &parsed));
+    file[13] = CK_VC_COMBO_MAX_LEN + 1;
+    expect("combo overlong rejected", !ck_vc_parse_keyblock(file, sizeof(file), &parsed));
+
+    block.flags = CK_VC_FLAG_DEVICE_BOUND;
+    block.combo_len = 8;
+    ck_vc_write_keyblock(&block, file);
+    expect("pin vault writes no length", file[13] == 0);
+    memset(&parsed, 0, sizeof(parsed));
+    expect("pin vault parses", ck_vc_parse_keyblock(file, sizeof(file), &parsed));
+    expect("pin vault has no combo", ck_vc_combo_len(&parsed) == 0);
 }
 
 static void test_detect_v1(void) {
@@ -174,6 +212,7 @@ int main(void) {
     test_legacy_kdf_unchanged();
     test_kek();
     test_keyblock_roundtrip();
+    test_combo_keyblock();
     test_detect_v1();
     test_pin_policy();
     if(failures) {

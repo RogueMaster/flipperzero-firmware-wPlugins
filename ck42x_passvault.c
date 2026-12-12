@@ -7,6 +7,7 @@
 #include <gui/modules/widget.h>
 #include <gui/modules/dialog_ex.h>
 #include <storage/storage.h>
+#include <input/input.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -16,6 +17,8 @@
 #include "ck42x_fido2_service.h"
 #include "ck42x_vault_store.h"
 #include "ck42x_vault_crypto.h"
+#include "ck42x_combo.h"
+#include "ck42x_lock_view.h"
 
 #define CK_TAG            "CK42XPassVault"
 #define CK_INPUT_LEN      72
@@ -25,6 +28,12 @@
 #define CK_PLAINTEXT_FILE APP_DATA_PATH("vault.tsv")
 #define CK_VAULT_FILE     APP_DATA_PATH("vault.pv1")
 #define CK_VAULT_TEMP_FILE APP_DATA_PATH("vault.pv1.tmp")
+/* Consecutive wrong unlocks, kept on SD so restarting the app does not reset the cool-off. */
+#define CK_GUARD_FILE      APP_DATA_PATH("guard.bin")
+
+/* An unlocked vault with no key presses for this long closes itself; paused while serving FIDO2/HiveKey. */
+#define CK_AUTOLOCK_MS     (3U * 60U * 1000U)
+#define CK_IDLE_CHECK_MS   1000U
 
 /* PBKDF2-HMAC-SHA256 rounds for new and re-sealed vaults; stored per vault. */
 #define CK_KDF_ITERATIONS 10000U
@@ -40,6 +49,7 @@ typedef enum {
     CkViewTextInput,
     CkViewWidget,
     CkViewDialog,
+    CkViewLock,
 } CkView;
 
 typedef enum {
@@ -64,6 +74,12 @@ typedef enum {
 } CkDialogPurpose;
 
 typedef enum {
+    CkComboUnlock = 0,
+    CkComboCreate,
+    CkComboChange,
+} CkComboPurpose;
+
+typedef enum {
     CkInjectOk = 0,
     CkInjectNoSwitch,
     CkInjectNoHost,
@@ -76,6 +92,7 @@ typedef enum {
     CkEventSecurityKey = 3,
     CkEventMacKeyboardSetup = 4,
     CkEventHiveKey = 5,
+    CkEventChangeCombo = 6,
     CkEventSavedBase = 0x1000,
     CkEventTextDone = 300,
     CkEventChooseGenerate = 400,
@@ -90,6 +107,9 @@ typedef enum {
     CkEventWidgetEdit = 602,
     CkEventDialogRight = 700,
     CkEventDialogLeft = 701,
+    CkEventComboSubmit = 800,
+    CkEventComboExit = 801,
+    CkEventAutoLock = 802,
 } CkEvent;
 
 typedef enum {
@@ -106,6 +126,7 @@ typedef struct {
     TextInput* text_input;
     Widget* widget;
     DialogEx* dialog;
+    CkLockView* lock;
     Storage* storage;
 
     CkVaultStore vault;
@@ -133,6 +154,17 @@ typedef struct {
     char pending_pin[CK_INPUT_LEN];
     bool upgrading;
     bool unlocked;
+
+    CkComboPurpose combo_purpose;
+    bool combo_confirming;
+    uint32_t failures;
+    uint32_t cooloff_until;
+
+    FuriPubSub* input_events;
+    FuriPubSubSubscription* input_observer;
+    FuriTimer* idle_timer;
+    volatile uint32_t last_input;
+    volatile bool autolock_sent;
 } CkApp;
 
 static void ck_show_main(CkApp* app);
@@ -152,6 +184,7 @@ static void ck_stop_fido2(CkApp* app);
 static void ck_show_inject_confirm(CkApp* app);
 static void ck_handle_event(CkApp* app, uint32_t event);
 static void ck_begin_auth(CkApp* app);
+static void ck_lock_now(CkApp* app);
 
 static void ck_copy(char* dst, size_t dst_size, const char* src) {
     if(dst_size == 0) return;
@@ -402,7 +435,7 @@ static bool ck_keyblock_kek(
 
 /* Wraps the current data key under a fresh PIN key. The data key itself never
  * changes, so fido2.pv1 (encrypted with it) keeps opening across PIN changes. */
-static bool ck_seal_vault_key(CkApp* app, const char* pin) {
+static bool ck_seal_vault_key(CkApp* app, const char* pin, uint8_t combo_len) {
     CkVaultKeyBlock block;
     uint8_t kek[CK_VC_KEY_LEN];
     uint8_t prefix[CK_VC_V2_KEYBLOCK_LEN];
@@ -411,6 +444,10 @@ static bool ck_seal_vault_key(CkApp* app, const char* pin) {
     memset(&block, 0, sizeof(block));
     block.iterations = CK_KDF_ITERATIONS;
     block.flags = CK_VC_FLAG_DEVICE_BOUND;
+    if(combo_len) {
+        block.flags |= CK_VC_FLAG_COMBO;
+        block.combo_len = combo_len;
+    }
     furi_hal_random_fill_buf(block.salt, CK_VC_SALT_LEN);
     furi_hal_random_fill_buf(block.wrap_nonce, CK_VC_NONCE_LEN);
     ck_vc_write_keyblock(&block, prefix);
@@ -630,7 +667,8 @@ static bool ck_navigation_callback(void* context) {
         return true;
     }
     if(app->current_view == CkViewMain && app->menu_mode == CkMenuModeMain) {
-        view_dispatcher_stop(app->dispatcher);
+        /* Back on the menu drops the padlock; Back on the padlock leaves the app. */
+        ck_lock_now(app);
     } else {
         ck_show_main(app);
     }
@@ -644,10 +682,16 @@ static void ck_show_main(CkApp* app) {
     app->selected = -1;
     app->editing_entry = false;
     submenu_reset(app->submenu);
-    submenu_set_header(app->submenu, "PāSSVΛŭLƬ");
+    submenu_set_header(app->submenu, "PASSVAULT");
     submenu_add_item(app->submenu, "+ Add New Password", CkEventAdd, ck_submenu_callback, app);
     submenu_add_item(app->submenu, "FIDO2 Security Key", CkEventSecurityKey, ck_submenu_callback, app);
     submenu_add_item(app->submenu, "HiveKey", CkEventHiveKey, ck_submenu_callback, app);
+    submenu_add_item(
+        app->submenu,
+        ck_vc_combo_len(&app->keyblock) ? "Change Unlock Combo" : "Switch to Combo Lock",
+        CkEventChangeCombo,
+        ck_submenu_callback,
+        app);
     submenu_add_item(
         app->submenu,
         app->mac_hid_active ? "macOS HID Active" : "macOS Keyboard Setup",
@@ -1067,22 +1111,133 @@ static void ck_lock_out(CkApp* app, const char* header, const char* message) {
     ck_show_status(app, header, message);
 }
 
+static bool ck_cooling_off(const CkApp* app) {
+    return app->cooloff_until && (int32_t)(app->cooloff_until - furi_get_tick()) > 0;
+}
+
+static void ck_guard_start_cooloff(CkApp* app) {
+    uint32_t wait = ck_combo_backoff_ms(app->failures);
+    app->cooloff_until = wait ? furi_get_tick() + furi_ms_to_ticks(wait) : 0;
+}
+
+static void ck_guard_load(CkApp* app) {
+    uint8_t* raw = NULL;
+    size_t len = 0;
+    app->failures = 0;
+    if(ck_read_file(app, CK_GUARD_FILE, &raw, &len) && len == sizeof(uint32_t)) {
+        app->failures = (uint32_t)raw[0] | ((uint32_t)raw[1] << 8) | ((uint32_t)raw[2] << 16) |
+                        ((uint32_t)raw[3] << 24);
+    }
+    free(raw);
+    ck_guard_start_cooloff(app);
+}
+
+static void ck_guard_record(CkApp* app, bool unlocked) {
+    if(unlocked) {
+        app->cooloff_until = 0;
+        if(app->failures) ck_remove_file(app, CK_GUARD_FILE);
+        app->failures = 0;
+        return;
+    }
+    if(app->failures < UINT32_MAX) app->failures++;
+    uint8_t raw[4] = {
+        (uint8_t)app->failures,
+        (uint8_t)(app->failures >> 8),
+        (uint8_t)(app->failures >> 16),
+        (uint8_t)(app->failures >> 24)};
+    FuriString* path = ck_app_data_path(app, CK_GUARD_FILE);
+    File* file = storage_file_alloc(app->storage);
+    if(storage_file_open(file, furi_string_get_cstr(path), FSAM_WRITE, FSOM_CREATE_ALWAYS))
+        storage_file_write(file, raw, sizeof(raw));
+    storage_file_close(file);
+    storage_file_free(file);
+    furi_string_free(path);
+    ck_guard_start_cooloff(app);
+}
+
+/* Every unlock, typed or combo, goes through the same cool-off counter. */
+static bool ck_try_unlock(CkApp* app, const char* secret) {
+    bool ok = ck_load_encrypted_entries(app, secret);
+    ck_guard_record(app, ok);
+    return ok;
+}
+
+/* Move count of the vault's combo lock; 0 when it opens with a typed PIN. */
+static uint8_t ck_vault_combo_len(CkApp* app) {
+    uint8_t* file = NULL;
+    size_t len = 0;
+    uint8_t combo = 0;
+    CkVaultKeyBlock block;
+    memset(&block, 0, sizeof(block));
+    if(ck_read_file(app, CK_VAULT_FILE, &file, &len) && ck_vc_parse_keyblock(file, len, &block))
+        combo = ck_vc_combo_len(&block);
+    ck_secure_zero(&block, sizeof(block));
+    if(file) {
+        ck_secure_zero(file, len);
+        free(file);
+    }
+    return combo <= CK_COMBO_MAX_LEN ? combo : 0;
+}
+
+static void ck_show_lock(
+    CkApp* app,
+    CkComboPurpose purpose,
+    CkLockMode mode,
+    uint8_t target,
+    const char* header) {
+    app->combo_purpose = purpose;
+    app->combo_confirming = mode == CkLockModeConfirm;
+    ck_lock_view_reset(app->lock, mode, target, header);
+    ck_lock_view_set_cooloff(
+        app->lock, purpose == CkComboUnlock && ck_cooling_off(app) ? app->cooloff_until : 0);
+    app->current_view = CkViewLock;
+    view_dispatcher_switch_to_view(app->dispatcher, CkViewLock);
+}
+
 static void ck_begin_auth(CkApp* app) {
     app->unlocked = false;
     app->upgrading = false;
     ck_vault_store_reset(&app->vault);
     if(ck_file_exists(app, CK_VAULT_FILE)) {
-        ck_show_text_input(app, CkInputUnlockPin, "Enter Master PIN", NULL);
+        uint8_t combo = ck_vault_combo_len(app);
+        if(combo)
+            ck_show_lock(app, CkComboUnlock, CkLockModeUnlock, combo, "Locked");
+        else
+            ck_show_text_input(app, CkInputUnlockPin, "Enter Master PIN", NULL);
     } else {
-        ck_show_text_input(app, CkInputNewPin, "Set PIN: 6+ chars", NULL);
+        ck_clear_pins(app);
+        ck_show_lock(app, CkComboCreate, CkLockModeSet, 0, "Set a Combo");
     }
 }
 
-static bool ck_create_vault(CkApp* app, const char* pin) {
+/* Closes the vault without leaving the app: keys and entries wiped, padlock drops. */
+static void ck_lock_now(CkApp* app) {
+    uint8_t combo = ck_vc_combo_len(&app->keyblock);
+    ck_stop_mac_keyboard_setup(app);
+    ck_stop_fido2(app);
+    ck_fido2_service_free(app->fido2_service);
+    app->fido2_service = NULL;
+    app->hivekey_mode = false;
+    app->unlocked = false;
+    app->upgrading = false;
+    app->editing_entry = false;
+    app->selected = -1;
+    ck_secure_zero(app->vault_key, sizeof(app->vault_key));
+    ck_secure_zero(&app->keyblock, sizeof(app->keyblock));
+    ck_secure_zero(&app->draft, sizeof(app->draft));
+    ck_clear_pins(app);
+    ck_vault_store_reset(&app->vault);
+
+    ck_show_lock(app, CkComboUnlock, CkLockModeUnlock, combo, "Locked");
+    ck_lock_view_close(app->lock);
+    if(!combo) ck_begin_auth(app);
+}
+
+static bool ck_create_vault(CkApp* app, const char* pin, uint8_t combo_len) {
     bool had_plaintext = ck_file_exists(app, CK_PLAINTEXT_FILE);
     furi_hal_random_fill_buf(app->vault_key, CK_VC_KEY_LEN);
     ck_vault_store_reset(&app->vault);
-    if(!ck_seal_vault_key(app, pin)) {
+    if(!ck_seal_vault_key(app, pin, combo_len)) {
         ck_lock_out(app, "Setup Failed", "Secure enclave\nunavailable.");
         return false;
     }
@@ -1105,7 +1260,7 @@ static bool ck_create_vault(CkApp* app, const char* pin) {
 static bool ck_upgrade_vault(CkApp* app, const char* pin) {
     CkVaultFormat previous = app->vault_format;
     app->vault_format = CkVaultFormatV2;
-    if(ck_seal_vault_key(app, pin) && ck_save_entries(app)) {
+    if(ck_seal_vault_key(app, pin, 0) && ck_save_entries(app)) {
         app->upgrading = false;
         return true;
     }
@@ -1132,13 +1287,18 @@ static void ck_handle_confirm_pin(CkApp* app) {
         return;
     }
     bool ok = app->upgrading ? ck_upgrade_vault(app, app->pending_pin) :
-                               ck_create_vault(app, app->pending_pin);
+                               ck_create_vault(app, app->pending_pin, 0);
     ck_clear_pins(app);
     if(ok) ck_show_main(app);
 }
 
 static void ck_handle_unlock_pin(CkApp* app) {
-    if(!ck_load_encrypted_entries(app, app->input)) {
+    if(ck_cooling_off(app)) {
+        ck_clear_pins(app);
+        ck_show_status(app, "Cooling Off", "Too many wrong tries.\nWait, then reopen.");
+        return;
+    }
+    if(!ck_try_unlock(app, app->input)) {
         ck_clear_pins(app);
         ck_show_text_input(app, CkInputUnlockPin, "PIN Incorrect - Retry", NULL);
         return;
@@ -1184,6 +1344,79 @@ static void ck_handle_text_done(CkApp* app) {
     }
 }
 
+/* Re-wraps the data key under a new secret; on failure the old unlock keeps working. */
+static bool ck_rekey(CkApp* app, const char* secret, uint8_t combo_len) {
+    CkVaultKeyBlock previous = app->keyblock;
+    bool ok = ck_seal_vault_key(app, secret, combo_len) && ck_save_entries(app);
+    if(!ok) {
+        app->keyblock = previous;
+        ck_show_status(app, "Combo Not Saved", "Old unlock still works.");
+    }
+    ck_secure_zero(&previous, sizeof(previous));
+    return ok;
+}
+
+static void ck_combo_unlock(CkApp* app, const char* moves) {
+    if(ck_cooling_off(app)) {
+        ck_lock_view_fail(app->lock, "Locked");
+        ck_lock_view_set_cooloff(app->lock, app->cooloff_until);
+        return;
+    }
+    ck_lock_view_spin(app->lock);
+    if(ck_try_unlock(app, moves)) {
+        ck_lock_view_open(app->lock);
+        ck_show_main(app);
+        return;
+    }
+    ck_lock_view_fail(app->lock, "Wrong Combo");
+    ck_lock_view_set_cooloff(app->lock, ck_cooling_off(app) ? app->cooloff_until : 0);
+}
+
+static void ck_combo_confirm(CkApp* app, const char* moves) {
+    if(strcmp(moves, app->pending_pin) != 0) {
+        ck_clear_pins(app);
+        ck_lock_view_fail(app->lock, "No Match");
+        ck_show_lock(app, app->combo_purpose, CkLockModeSet, 0, "Try a New Combo");
+        return;
+    }
+    uint8_t length = (uint8_t)strlen(app->pending_pin);
+    bool ok = app->combo_purpose == CkComboCreate ?
+                  ck_create_vault(app, app->pending_pin, length) :
+                  ck_rekey(app, app->pending_pin, length);
+    ck_clear_pins(app);
+    app->combo_confirming = false;
+    if(!ok) return;
+    ck_lock_view_chime(app->lock);
+    ck_show_main(app);
+}
+
+static void ck_handle_lock_submit(CkApp* app) {
+    char moves[CK_COMBO_MAX_LEN + 1];
+    ck_lock_view_take(app->lock, moves, sizeof(moves));
+    if(app->combo_purpose == CkComboUnlock) {
+        ck_combo_unlock(app, moves);
+    } else if(!app->combo_confirming) {
+        ck_copy(app->pending_pin, sizeof(app->pending_pin), moves);
+        ck_show_lock(
+            app, app->combo_purpose, CkLockModeConfirm, (uint8_t)strlen(moves), "Again to Confirm");
+    } else {
+        ck_combo_confirm(app, moves);
+    }
+    ck_secure_zero(moves, sizeof(moves));
+}
+
+static void ck_handle_lock_exit(CkApp* app) {
+    if(app->combo_purpose != CkComboUnlock && app->combo_confirming) {
+        ck_clear_pins(app);
+        ck_show_lock(app, app->combo_purpose, CkLockModeSet, 0, "New Combo");
+    } else if(app->combo_purpose == CkComboChange && app->unlocked) {
+        ck_clear_pins(app);
+        ck_show_main(app);
+    } else {
+        view_dispatcher_stop(app->dispatcher);
+    }
+}
+
 static void ck_save_draft(CkApp* app) {
     if(app->editing_entry) {
         if(app->selected < 0 || (size_t)app->selected >= app->vault.count) {
@@ -1223,7 +1456,19 @@ static void ck_save_draft(CkApp* app) {
 static void ck_handle_event(CkApp* app, uint32_t event) {
     if(!app->unlocked) {
         if(event == CkEventWidgetBack) view_dispatcher_stop(app->dispatcher);
-        if(event != CkEventTextDone) return;
+        if(event != CkEventTextDone && event != CkEventComboSubmit && event != CkEventComboExit)
+            return;
+    }
+
+    if(event == CkEventComboSubmit) {
+        ck_handle_lock_submit(app);
+        return;
+    } else if(event == CkEventComboExit) {
+        ck_handle_lock_exit(app);
+        return;
+    } else if(event == CkEventAutoLock) {
+        if(!app->security_key_view && !app->upgrading) ck_lock_now(app);
+        return;
     }
 
     if(event == CkEventAdd) {
@@ -1237,6 +1482,9 @@ static void ck_handle_event(CkApp* app, uint32_t event) {
         ck_show_mac_keyboard_setup(app);
     } else if(event == CkEventHiveKey) {
         ck_show_hivekey(app);
+    } else if(event == CkEventChangeCombo) {
+        ck_clear_pins(app);
+        ck_show_lock(app, CkComboChange, CkLockModeSet, 0, "New Combo");
     } else if(event == CkEventAbout) {
         ck_show_about(app);
     } else if(event >= CkEventSavedBase && event < CkFido2ServiceEventPresence) {
@@ -1331,6 +1579,28 @@ static void ck_handle_event(CkApp* app, uint32_t event) {
     }
 }
 
+static void ck_lock_callback(CkLockEvent event, void* context) {
+    CkApp* app = context;
+    view_dispatcher_send_custom_event(
+        app->dispatcher, event == CkLockEventSubmit ? CkEventComboSubmit : CkEventComboExit);
+}
+
+/* Runs on the input service thread: only note the time, never touch the vault. */
+static void ck_input_observer(const void* message, void* context) {
+    UNUSED(message);
+    CkApp* app = context;
+    app->last_input = furi_get_tick();
+    app->autolock_sent = false;
+}
+
+static void ck_idle_check(void* context) {
+    CkApp* app = context;
+    if(!app->unlocked || app->security_key_view || app->autolock_sent) return;
+    if(furi_get_tick() - app->last_input < furi_ms_to_ticks(CK_AUTOLOCK_MS)) return;
+    app->autolock_sent = true;
+    view_dispatcher_send_custom_event(app->dispatcher, CkEventAutoLock);
+}
+
 static CkApp* ck_app_alloc(void) {
     CkApp* app = malloc(sizeof(CkApp));
     furi_assert(app);
@@ -1345,6 +1615,8 @@ static CkApp* ck_app_alloc(void) {
     app->text_input = text_input_alloc();
     app->widget = widget_alloc();
     app->dialog = dialog_ex_alloc();
+    app->lock = ck_lock_view_alloc();
+    ck_lock_view_set_callback(app->lock, ck_lock_callback, app);
 
     view_dispatcher_set_event_callback_context(app->dispatcher, app);
     view_dispatcher_set_custom_event_callback(app->dispatcher, ck_custom_event_callback);
@@ -1355,22 +1627,35 @@ static CkApp* ck_app_alloc(void) {
         app->dispatcher, CkViewTextInput, text_input_get_view(app->text_input));
     view_dispatcher_add_view(app->dispatcher, CkViewWidget, widget_get_view(app->widget));
     view_dispatcher_add_view(app->dispatcher, CkViewDialog, dialog_ex_get_view(app->dialog));
+    view_dispatcher_add_view(app->dispatcher, CkViewLock, ck_lock_view_get_view(app->lock));
+
+    app->last_input = furi_get_tick();
+    app->input_events = furi_record_open(RECORD_INPUT_EVENTS);
+    app->input_observer = furi_pubsub_subscribe(app->input_events, ck_input_observer, app);
+    app->idle_timer = furi_timer_alloc(ck_idle_check, FuriTimerTypePeriodic, app);
+    furi_timer_start(app->idle_timer, furi_ms_to_ticks(CK_IDLE_CHECK_MS));
 
     return app;
 }
 
 static void ck_app_free(CkApp* app) {
     if(!app) return;
+    furi_timer_stop(app->idle_timer);
+    furi_timer_free(app->idle_timer);
+    furi_pubsub_unsubscribe(app->input_events, app->input_observer);
+    furi_record_close(RECORD_INPUT_EVENTS);
     ck_fido2_service_free(app->fido2_service);
     app->fido2_service = NULL;
     view_dispatcher_remove_view(app->dispatcher, CkViewMain);
     view_dispatcher_remove_view(app->dispatcher, CkViewTextInput);
     view_dispatcher_remove_view(app->dispatcher, CkViewWidget);
     view_dispatcher_remove_view(app->dispatcher, CkViewDialog);
+    view_dispatcher_remove_view(app->dispatcher, CkViewLock);
     submenu_free(app->submenu);
     text_input_free(app->text_input);
     widget_free(app->widget);
     dialog_ex_free(app->dialog);
+    ck_lock_view_free(app->lock);
     view_dispatcher_free(app->dispatcher);
     furi_record_close(RECORD_STORAGE);
     ck_secure_zero(app->vault_key, sizeof(app->vault_key));
@@ -1389,6 +1674,7 @@ int32_t ck42x_passvault_app(void* p) {
     CkApp* app = ck_app_alloc();
     app->gui = furi_record_open(RECORD_GUI);
     view_dispatcher_attach_to_gui(app->dispatcher, app->gui, ViewDispatcherTypeFullscreen);
+    ck_guard_load(app);
     ck_begin_auth(app);
     view_dispatcher_run(app->dispatcher);
 

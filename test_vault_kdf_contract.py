@@ -33,8 +33,9 @@ assert load_at < encrypt_at < unload_at
 assert "ck_vc_device_challenge(" in device
 
 # Sealing wraps the current data key; it never re-derives it from the PIN.
-seal = body("static bool ck_seal_vault_key(CkApp* app, const char* pin)")
+seal = body("static bool ck_seal_vault_key(CkApp* app, const char* pin, uint8_t combo_len)")
 assert "CK_VC_FLAG_DEVICE_BOUND" in seal
+assert "block.flags |= CK_VC_FLAG_COMBO;" in seal and "block.combo_len = combo_len;" in seal
 assert "CK_KDF_ITERATIONS" in seal
 assert "ck_keyblock_kek(pin, &block, kek)" in seal
 kek = body("static bool ck_keyblock_kek(\n    const char* pin,\n    const CkVaultKeyBlock* block,\n    uint8_t kek[CK_VC_KEY_LEN])")
@@ -71,12 +72,12 @@ confirm = body("static void ck_handle_confirm_pin(CkApp* app)")
 assert "PINs differ" in confirm
 assert "ck_create_vault(" in confirm and "ck_upgrade_vault(" in confirm
 upgrade = body("static bool ck_upgrade_vault(CkApp* app, const char* pin)")
-assert "ck_seal_vault_key(app, pin) && ck_save_entries(app)" in upgrade
+assert "ck_seal_vault_key(app, pin, 0) && ck_save_entries(app)" in upgrade
 
 # New vaults get a random data key.
-create = body("static bool ck_create_vault(CkApp* app, const char* pin)")
+create = body("static bool ck_create_vault(CkApp* app, const char* pin, uint8_t combo_len)")
 assert "furi_hal_random_fill_buf(app->vault_key, CK_VC_KEY_LEN)" in create
-assert create.index("furi_hal_random_fill_buf(app->vault_key") < create.index("ck_seal_vault_key(app, pin)")
+assert create.index("furi_hal_random_fill_buf(app->vault_key") < create.index("ck_seal_vault_key(app, pin, combo_len)")
 
 # A locked app never reaches the menu: Back from a failure screen or a forced upgrade exits.
 handler = body("static void ck_handle_event(CkApp* app, uint32_t event)")

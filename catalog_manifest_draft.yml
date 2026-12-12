@@ -13,4 +13,11 @@ short_description: CK42X.com PIN-gated password vault with memorable generator a
 description: "@README.md"
 changelog: "@changelog.md"
 screenshots:
-  - screenshots/ck42x-passvault-main.png
+  - screenshots/01-main-menu.png
+  - screenshots/02-vault-list.png
+  - screenshots/03-add-entry.png
+  - screenshots/04-generator-presets.png
+  - screenshots/05-generated-entry.png
+  - screenshots/06-entry-view.png
+  - screenshots/07-set-combo.png
+  - screenshots/08-combo-lock.png

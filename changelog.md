@@ -1,3 +1,14 @@
+v0.6.0:
+- new vaults lock with a D-pad combo instead of a typed PIN: 8 to 12 taps and holds on Up, Down, Left, Right and OK, so 10 symbols per move; the moves feed the same device-bound PBKDF2 key, nothing about the crypto got weaker
+- every move clicks a rising pentatonic note chosen by how many moves are in, never by which key, so the sound gives nothing away; tap versus hold is felt only (one tick vs a double thunk)
+- the last move auto-submits because the vault header records the combo length; the dial ratchets while the key is derived, then a C major arpeggio with a green flash and the shackle lifts, or a falling buzz with a red flash and the padlock shakes
+- wrong unlocks (combo or PIN) are counted on the SD card: four free tries, then a 30 s cool-off that doubles per miss up to 15 min, and restarting the app does not reset it
+- Back on the main menu now locks the vault with a shackle-drop clunk instead of quitting; Back on the padlock quits
+- the vault locks itself after 3 minutes without a key press, except while serving FIDO2 or HiveKey
+- `Switch to Combo Lock` / `Change Unlock Combo` in the main menu re-wraps the same data key, so FIDO2 and HiveKey credentials keep working; if the save fails, the old unlock still works
+- existing PIN vaults keep opening with their PIN until switched
+- vault header byte 13 (was reserved) holds the combo length behind a new `combo` flag; older builds reject a combo vault instead of misreading it
+
 v0.5.0:
 - hardened the vault key: a random data key is now wrapped under PBKDF2-HMAC-SHA256 (10,000 rounds) of the PIN mixed with a per-device secret from the Flipper's secure enclave, so a copied SD card or vault backup cannot be brute-forced on another machine
 - new vault format `CKPV2`; v1 vaults still open with the old PIN and are upgraded in place on first unlock, keeping the same data key so FIDO2 and HiveKey credentials keep working

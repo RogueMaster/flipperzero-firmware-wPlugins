@@ -1,6 +1,6 @@
 # CK42X PassVault
 
-CK42X PassVault is a Flipper Zero app for storing, generating, editing, and typing passwords from the device. Version 0.5.0 hardens vault encryption with a device-bound key, adds HiveKey, which unlocks a Linux computer when the Flipper is plugged in and locks it when unplugged, makes password typing reliable on Linux and through USB hubs, has no password vault cap, and still includes experimental FIDO2 WebAuthn registration and authentication plus an explicit macOS ANSI keyboard setup flow.
+CK42X PassVault is a Flipper Zero app for storing, generating, editing, and typing passwords from the device. Version 0.6.0 adds a tap-and-hold D-pad combo lock with sound and haptic feedback. Version 0.5.0 hardens vault encryption with a device-bound key, adds HiveKey, which unlocks a Linux computer when the Flipper is plugged in and locks it when unplugged, makes password typing reliable on Linux and through USB hubs, has no password vault cap, and still includes experimental FIDO2 WebAuthn registration and authentication plus an explicit macOS ANSI keyboard setup flow.
 
 It lets you save and edit as many account entries as Flipper memory and SD space allow, generate passwords from readable presets, and type a selected password over USB HID after explicit confirmation on the Flipper. After macOS identifies the keyboard once, PassVault keeps the HID session active for repeated injections until the app exits.
 
