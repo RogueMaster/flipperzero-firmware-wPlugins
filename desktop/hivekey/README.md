@@ -25,23 +25,26 @@ using plain FIDO2 mode for websites never locks the computer.
 
 ```sh
 sudo pacman -S pam-u2f
-desktop/hivekey/install.sh          # links hivekey, writes the fprintd-list shim, installs the unit
+git clone --depth 1 https://github.com/lordbuffcloud/flipper-ck42x-passvault.git ~/.local/share/flipper-ck42x-passvault
+~/.local/share/flipper-ck42x-passvault/desktop/hivekey/install.sh   # links hivekey, writes the fprintd-list shim, installs the unit
 hivekey enroll --label flipper      # PassVault > HiveKey open, press OK once on the Flipper
 hivekey pam install                 # stages the PAM flow and waiter, prints the two sudo commands
 systemctl --user enable --now hivekey
 hivekey status
 ```
 
+Keep the cloned folder: `~/.local/bin/hivekey` is a link into it.
+
 Test before you trust it: lock with the hotkey, plug in, watch it open. Then lock again with the
 Flipper away and unlock with the password.
 
 ## What this trades
 
-- Anyone holding your Flipper with HiveKey open, past the PassVault PIN, can open this computer
+- Anyone holding your Flipper with HiveKey open, past the PassVault combo or PIN, can open this computer
   by plugging it in. Treat HiveKey mode like a car key. Close it when you are not using it.
 - Key in means open: an idle lock while the Flipper is plugged in reopens right away. Pull the
   Flipper to keep the computer locked.
-- The PassVault PIN KDF is light. Use a long PIN.
+- The PassVault unlock KDF is light. Use a 10+ move combo or a long PIN.
 
 ## Lost, stolen, or broken Flipper
 
