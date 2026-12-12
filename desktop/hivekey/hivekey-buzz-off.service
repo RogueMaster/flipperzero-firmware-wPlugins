@@ -1,0 +1,12 @@
+[Unit]
+Description=HiveKey Buzz Off: lock when the Flipper walks away
+After=graphical-session.target bluetooth.target
+PartOf=graphical-session.target
+
+[Service]
+ExecStart=%h/.local/bin/hivekey buzz-off
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target

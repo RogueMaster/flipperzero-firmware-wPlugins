@@ -34,7 +34,13 @@
 
 #define CK_HID_POLL_MS             50U
 #define CK_HID_CONNECT_TIMEOUT_MS  4000U
-#define CK_HID_HOST_SETTLE_MS      600U
+#define CK_HID_HOST_SETTLE_MS      2500U
+#define CK_HID_COMBO_HOLD_MS       80U
+
+/* HiveKey lock shortcuts, one HID report each (modifiers + key). */
+#define CK_LOCK_OMARCHY (KEY_MOD_LEFT_GUI | KEY_MOD_LEFT_CTRL | HID_KEYBOARD_L)
+#define CK_LOCK_WINDOWS (KEY_MOD_LEFT_GUI | HID_KEYBOARD_L)
+#define CK_LOCK_MAC (KEY_MOD_LEFT_CTRL | KEY_MOD_LEFT_GUI | HID_KEYBOARD_Q)
 #define CK_HID_RELEASE_HOLD_MS     400U
 
 static const uint8_t ck_vault_magic[CK_MAGIC_LEN] = {'C', 'K', 'P', 'V', '1', 0, 0, 0};
@@ -50,6 +56,7 @@ typedef enum {
     CkMenuModeMain = 0,
     CkMenuModeGenerateOrCustom,
     CkMenuModePreset,
+    CkMenuModeHiveKey,
 } CkMenuMode;
 
 typedef enum {
@@ -78,6 +85,10 @@ typedef enum {
     CkEventAbout = 2,
     CkEventSecurityKey = 3,
     CkEventMacKeyboardSetup = 4,
+    CkEventHiveKey = 5,
+    CkEventLockOmarchy = 800,
+    CkEventLockWindows = 801,
+    CkEventLockMac = 802,
     CkEventSavedBase = 0x1000,
     CkEventTextDone = 300,
     CkEventChooseGenerate = 400,
@@ -707,6 +718,8 @@ static void ck_show_main(CkApp* app) {
     submenu_add_item(app->submenu, "+ Add New Password", CkEventAdd, ck_submenu_callback, app);
     submenu_add_item(app->submenu, "FIDO2 Security Key", CkEventSecurityKey, ck_submenu_callback, app);
     submenu_add_item(
+        app->submenu, "HiveKey: Lock Computer", CkEventHiveKey, ck_submenu_callback, app);
+    submenu_add_item(
         app->submenu,
         app->mac_hid_active ? "macOS HID Active" : "macOS Keyboard Setup",
         CkEventMacKeyboardSetup,
@@ -721,6 +734,18 @@ static void ck_show_main(CkApp* app) {
             ck_submenu_callback,
             app);
     }
+    app->current_view = CkViewMain;
+    view_dispatcher_switch_to_view(app->dispatcher, CkViewMain);
+}
+
+static void ck_show_hivekey_menu(CkApp* app) {
+    app->menu_mode = CkMenuModeHiveKey;
+    submenu_reset(app->submenu);
+    submenu_set_header(app->submenu, "HiveKey Lock");
+    submenu_add_item(
+        app->submenu, "Lock Omarchy / Linux", CkEventLockOmarchy, ck_submenu_callback, app);
+    submenu_add_item(app->submenu, "Lock Windows", CkEventLockWindows, ck_submenu_callback, app);
+    submenu_add_item(app->submenu, "Lock macOS", CkEventLockMac, ck_submenu_callback, app);
     app->current_view = CkViewMain;
     view_dispatcher_switch_to_view(app->dispatcher, CkViewMain);
 }
@@ -1067,8 +1092,8 @@ static void ck_restore_usb(CkApp* app) {
     }
 }
 
-static CkInjectResult ck_inject_selected(CkApp* app) {
-    if(app->selected < 0 || (size_t)app->selected >= app->vault.count) return CkInjectNoSwitch;
+/* One USB HID session: types text, or presses one combo (text NULL), then restores USB. */
+static CkInjectResult ck_hid_session(CkApp* app, const char* text, uint16_t combo) {
     app->previous_usb = furi_hal_usb_get_config();
     bool switched = app->previous_usb != &usb_hid;
     if(switched && !furi_hal_usb_set_config(&usb_hid, NULL)) return CkInjectNoSwitch;
@@ -1078,15 +1103,38 @@ static CkInjectResult ck_inject_selected(CkApp* app) {
         ck_restore_usb(app);
         return CkInjectNoHost;
     }
-    // Enumeration done is not input ready: the compositor still has to open the new device.
+    // Enumeration done is not input ready: udev hooks (input-remapper autoload) delay the
+    // compositor seeing a new keyboard by up to ~1.3 s on Linux, and keys sent before that vanish.
     if(switched) furi_delay_ms(CK_HID_HOST_SETTLE_MS);
 
-    bool typed = ck_hid_type_string(app->vault.entries[app->selected].password);
+    bool typed = true;
+    if(combo) {
+        typed = furi_hal_hid_kb_press(combo);
+        furi_delay_ms(CK_HID_COMBO_HOLD_MS);
+    }
+    if(typed && text) typed = ck_hid_type_string(text);
     furi_hal_hid_kb_release_all();
     furi_delay_ms(CK_HID_RELEASE_HOLD_MS);
 
     ck_restore_usb(app);
     return typed ? CkInjectOk : CkInjectDropped;
+}
+
+static CkInjectResult ck_inject_selected(CkApp* app) {
+    if(app->selected < 0 || (size_t)app->selected >= app->vault.count) return CkInjectNoSwitch;
+    return ck_hid_session(app, app->vault.entries[app->selected].password, 0);
+}
+
+static void ck_lock_computer(CkApp* app, uint16_t combo) {
+    CkInjectResult result = ck_hid_session(app, NULL, combo);
+    if(result == CkInjectOk)
+        ck_show_status(app, "Lock Sent", "If the screen did not lock,\ncheck the OS shortcut.");
+    else if(result == CkInjectNoHost)
+        ck_show_status(app, "Host Not Ready", "Computer never accepted\nthe USB keyboard.");
+    else if(result == CkInjectDropped)
+        ck_show_status(app, "Lock Cut Off", "Host dropped the key.\nTry again.");
+    else
+        ck_show_status(app, "HID Failed", "Could not switch USB HID.");
 }
 
 static void ck_begin_auth(CkApp* app) {
@@ -1208,6 +1256,14 @@ static void ck_handle_event(CkApp* app, uint32_t event) {
         ck_show_security_key(app);
     } else if(event == CkEventMacKeyboardSetup) {
         ck_show_mac_keyboard_setup(app);
+    } else if(event == CkEventHiveKey) {
+        ck_show_hivekey_menu(app);
+    } else if(event == CkEventLockOmarchy) {
+        ck_lock_computer(app, CK_LOCK_OMARCHY);
+    } else if(event == CkEventLockWindows) {
+        ck_lock_computer(app, CK_LOCK_WINDOWS);
+    } else if(event == CkEventLockMac) {
+        ck_lock_computer(app, CK_LOCK_MAC);
     } else if(event == CkEventAbout) {
         ck_show_about(app);
     } else if(event >= CkEventSavedBase && event < CkFido2ServiceEventPresence) {

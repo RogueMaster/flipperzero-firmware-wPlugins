@@ -1,0 +1,467 @@
+#!/usr/bin/env python3
+"""HiveKey desktop companion for CK42X PassVault.
+
+Buzz Off: lock this computer when the Flipper's Bluetooth goes quiet.
+Tap In:   enroll the Flipper (or a backup key) for the lock screen via pam_u2f.
+Fallback: the account password always works; keys can be revoked; vault backups.
+
+Stdlib only. Nothing here needs root; PAM changes are printed for you to apply.
+"""
+import argparse
+import getpass
+import json
+import os
+import pathlib
+import queue
+import re
+import shutil
+import subprocess
+import sys
+import threading
+import time
+
+ORIGIN = "pam://hivekey"
+PAM_FILE = pathlib.Path("/etc/pam.d/omarchy-lock-password")
+PAM_MARK = "# hivekey tap-in (remove: hivekey pam uninstall)"
+# Never add nouserok: it makes pam_u2f SUCCEED for a user with no enrolled key.
+PAM_LINE = f"auth       [success=3 default=ignore]  pam_u2f.so cue origin={ORIGIN} appid={ORIGIN}"
+
+XDG_CONFIG = pathlib.Path(os.environ.get("XDG_CONFIG_HOME", pathlib.Path.home() / ".config"))
+XDG_STATE = pathlib.Path(os.environ.get("XDG_STATE_HOME", pathlib.Path.home() / ".local/state"))
+XDG_DATA = pathlib.Path(os.environ.get("XDG_DATA_HOME", pathlib.Path.home() / ".local/share"))
+CONFIG_DIR = XDG_CONFIG / "hivekey"
+CONFIG_FILE = CONFIG_DIR / "config.json"
+KEYS_FILE = CONFIG_DIR / "keys.json"
+AUTHFILE = XDG_CONFIG / "Yubico" / "u2f_keys"  # pam_u2f default location
+OFF_FLAG = XDG_STATE / "hivekey" / "off"
+BACKUP_DIR = XDG_DATA / "hivekey" / "backups"
+FLIPPER_APP_DATA = "/ext/apps_data/ck42x_passvault"
+
+DEFAULTS = {"mac": None, "grace_s": 20, "rssi_floor": None, "lock_cmd": ["omarchy-system-lock"]}
+
+ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]|\x01|\x02")
+RSSI = re.compile(r"RSSI:\s*(?:0x[0-9a-fA-F]+\s*\((-?\d+)\)|(-?\d+))")
+
+
+# ---------------------------------------------------------------- pure logic
+
+
+class Tether:
+    """Walk-away state: arms on a sighting, fires once after `grace_s` of silence."""
+
+    def __init__(self, grace_s):
+        self.grace_s = grace_s
+        self.last_seen = None
+        self.fired = False
+
+    def seen(self, now):
+        self.last_seen = now
+        self.fired = False
+
+    def tick(self, now, enabled=True):
+        if not enabled:
+            self.last_seen = None  # re-enabling waits for a fresh sighting
+            return False
+        if self.last_seen is None or self.fired:
+            return False
+        if now - self.last_seen >= self.grace_s:
+            self.fired = True
+            return True
+        return False
+
+
+def parse_sighting(line, mac):
+    """(seen, rssi) for one bluetoothctl line about `mac`."""
+    line = ANSI.sub("", line)
+    if mac.upper() not in line.upper() or "[DEL]" in line:
+        return (False, None)
+    m = RSSI.search(line)
+    if not m:
+        return (True, None)
+    return (True, int(m.group(1) or m.group(2)))
+
+
+def counts_as_near(sighting, rssi_floor=None):
+    seen, rssi = sighting
+    if not seen:
+        return False
+    return rssi_floor is None or rssi is None or rssi >= rssi_floor
+
+
+def credential_from_pamu2fcfg(output):
+    line = output.strip().splitlines()[-1] if output.strip() else ""
+    _, sep, cred = line.partition(":")
+    if not sep or "," not in cred:
+        raise ValueError("pamu2fcfg produced no credential")
+    return cred
+
+
+def _split_authfile(text):
+    rows = []
+    for raw in text.splitlines():
+        user, sep, rest = raw.partition(":")
+        rows.append((user, rest.split(":") if sep and rest else [], raw))
+    return rows
+
+
+def authfile_add(text, user, cred):
+    out, done = [], False
+    for u, creds, raw in _split_authfile(text):
+        if u == user and creds:
+            if cred not in creds:
+                creds = creds + [cred]
+            out.append(f"{u}:{':'.join(creds)}")
+            done = True
+        else:
+            out.append(raw)
+    if not done:
+        out.append(f"{user}:{cred}")
+    return "".join(f"{l}\n" for l in out)
+
+
+def authfile_remove(text, user, key_handle):
+    out, removed = [], 0
+    for u, creds, raw in _split_authfile(text):
+        if u == user and creds:
+            keep = [c for c in creds if c.split(",", 1)[0] != key_handle]
+            removed += len(creds) - len(keep)
+            if keep:
+                out.append(f"{u}:{':'.join(keep)}")
+        else:
+            out.append(raw)
+    if removed == 0:
+        return (text, 0)
+    return ("".join(f"{l}\n" for l in out), removed)
+
+
+def pam_with_tap_in(text):
+    if PAM_MARK in text:
+        return text
+    lines = text.splitlines(keepends=True)
+    pre = [i for i, l in enumerate(lines) if "pam_faillock.so" in l and "preauth" in l]
+    unix = [i for i, l in enumerate(lines) if re.match(r"\s*auth\s.*pam_unix\.so", l)]
+    permit = [i for i, l in enumerate(lines) if "pam_permit.so" in l]
+    if len(pre) != 1 or len(unix) != 1 or len(permit) != 1 or not pre[0] < unix[0] < permit[0]:
+        raise ValueError("unexpected omarchy-lock-password layout; refusing to edit")
+    if permit[0] - pre[0] != 4:
+        raise ValueError("success=3 jump would not land on pam_permit; refusing to edit")
+    lines[pre[0] + 1 : pre[0] + 1] = [PAM_MARK + "\n", PAM_LINE + "\n"]
+    return "".join(lines)
+
+
+def pam_without_tap_in(text):
+    return "".join(
+        l for l in text.splitlines(keepends=True) if PAM_MARK not in l and f"origin={ORIGIN}" not in l
+    )
+
+
+# ---------------------------------------------------------------- io helpers
+
+
+def load_config():
+    cfg = dict(DEFAULTS)
+    if CONFIG_FILE.exists():
+        cfg.update(json.loads(CONFIG_FILE.read_text()))
+    return cfg
+
+
+def save_json(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data, indent=2) + "\n")
+    tmp.chmod(0o600)
+    tmp.replace(path)
+
+
+def load_keys():
+    return json.loads(KEYS_FILE.read_text()) if KEYS_FILE.exists() else {}
+
+
+def write_private(path, text):
+    path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(text)
+    tmp.chmod(0o600)
+    tmp.replace(path)
+
+
+def enabled():
+    return not OFF_FLAG.exists()
+
+
+def notify(msg):
+    if shutil.which("notify-send"):
+        subprocess.run(["notify-send", "-a", "HiveKey", "HiveKey", msg], check=False)
+    print(msg, flush=True)
+
+
+def run_lock(cfg):
+    subprocess.run(cfg["lock_cmd"], check=False)
+
+
+def bluetoothctl_lines(stop):
+    """Yield bluetoothctl output lines while LE discovery runs with duplicate reports on."""
+    proc = subprocess.Popen(
+        ["bluetoothctl"],
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+        bufsize=1,
+    )
+    q = queue.Queue()
+
+    def pump():
+        for line in proc.stdout:
+            q.put(line)
+        q.put(None)
+
+    threading.Thread(target=pump, daemon=True).start()
+
+    def send(cmd):
+        proc.stdin.write(cmd + "\n")
+        proc.stdin.flush()
+
+    for cmd in ("menu scan", "transport le", "duplicate-data on", "back", "scan on"):
+        send(cmd)
+    last_kick = time.monotonic()
+    try:
+        while not stop.is_set():
+            if time.monotonic() - last_kick > 60:
+                send("scan on")  # another client may have stopped discovery
+                last_kick = time.monotonic()
+            try:
+                line = q.get(timeout=1)
+            except queue.Empty:
+                yield None
+                continue
+            if line is None:
+                return
+            yield line
+    finally:
+        try:
+            send("scan off")
+            send("quit")
+        except (BrokenPipeError, OSError):
+            pass
+        proc.terminate()
+
+
+# ---------------------------------------------------------------- commands
+
+
+def cmd_status(args):
+    cfg = load_config()
+    keys = load_keys()
+    pam = PAM_FILE.read_text() if PAM_FILE.exists() else ""
+    print(f"Buzz Off:  {'on' if enabled() else 'OFF (kill switch)'}")
+    print(f"Flipper:   {cfg['mac'] or 'not learned (run: hivekey learn)'}")
+    print(f"Grace:     {cfg['grace_s']} s, RSSI floor {cfg['rssi_floor']}")
+    print(f"Tap In:    {'installed in ' + str(PAM_FILE) if PAM_MARK in pam else 'not installed'}")
+    print(f"Keys:      {', '.join(keys) if keys else 'none enrolled'}")
+    print(f"pam_u2f:   {'present' if pathlib.Path('/usr/lib/security/pam_u2f.so').exists() else 'missing (sudo pacman -S pam-u2f)'}")
+    if PAM_MARK in pam and len(keys) < 2:
+        print("WARNING:   only one key enrolled; enroll a backup (hivekey enroll --label backup)")
+
+
+def cmd_lock(args):
+    run_lock(load_config())
+
+
+def cmd_switch(args):
+    if args.state == "toggle":
+        args.state = "off" if enabled() else "on"
+    if args.state == "off":
+        OFF_FLAG.parent.mkdir(parents=True, exist_ok=True)
+        OFF_FLAG.touch()
+    else:
+        OFF_FLAG.unlink(missing_ok=True)
+    notify(f"Buzz Off {'disarmed' if args.state == 'off' else 'armed'}")
+
+
+def cmd_learn(args):
+    cfg = load_config()
+    if args.mac:
+        cfg["mac"] = args.mac.upper()
+        save_json(CONFIG_FILE, cfg)
+        print(f"Saved {cfg['mac']}")
+        return
+    pattern = re.compile(args.pattern, re.I)
+    print(f"Scanning {args.seconds} s for names matching /{args.pattern}/ ...")
+    stop = threading.Event()
+    found = {}
+    deadline = time.monotonic() + args.seconds
+    for line in bluetoothctl_lines(stop):
+        if time.monotonic() > deadline:
+            stop.set()
+        if not line:
+            continue
+        m = re.search(r"Device ([0-9A-F:]{17}) (.+)$", ANSI.sub("", line).strip(), re.I)
+        if m and pattern.search(m.group(2)) and "RSSI" not in m.group(2):
+            found[m.group(1).upper()] = m.group(2)
+    if len(found) == 1:
+        mac = next(iter(found))
+        cfg["mac"] = mac
+        save_json(CONFIG_FILE, cfg)
+        print(f"Learned {found[mac]} at {mac}")
+    else:
+        print("Candidates:" if found else "Nothing matched. Is Bluetooth ON on the Flipper?")
+        for mac, name in found.items():
+            print(f"  {mac}  {name}   -> hivekey learn --mac {mac}")
+        sys.exit(1)
+
+
+def cmd_buzz_off(args):
+    cfg = load_config()
+    if not cfg["mac"]:
+        sys.exit("No Flipper learned. Run: hivekey learn")
+    grace = args.grace or cfg["grace_s"]
+    floor = args.rssi_floor if args.rssi_floor is not None else cfg["rssi_floor"]
+    tether = Tether(grace)
+    stop = threading.Event()
+    print(f"Buzz Off watching {cfg['mac']} (grace {grace} s, rssi floor {floor})", flush=True)
+    while True:
+        for line in bluetoothctl_lines(stop):
+            now = time.monotonic()
+            if line and counts_as_near(parse_sighting(line, cfg["mac"]), floor):
+                if tether.last_seen is None:
+                    print("Flipper seen; armed", flush=True)
+                tether.seen(now)
+            if tether.tick(now, enabled=enabled()):
+                if args.dry_run:
+                    print("WOULD LOCK (dry run)", flush=True)
+                else:
+                    print("Flipper gone; locking", flush=True)
+                    run_lock(cfg)
+        print("bluetoothctl exited; restarting in 5 s", flush=True)
+        time.sleep(5)
+
+
+def cmd_enroll(args):
+    if not shutil.which("pamu2fcfg"):
+        sys.exit("pamu2fcfg missing. Install: sudo pacman -S pam-u2f")
+    keys = load_keys()
+    if args.label in keys:
+        sys.exit(f"Label {args.label!r} already enrolled; revoke it first")
+    cmd = ["pamu2fcfg", "-n", f"-o{ORIGIN}", f"-i{ORIGIN}"]
+    if args.device:
+        cmd += ["-d", args.device]
+    print("Touch/confirm the key now (Flipper: PassVault > FIDO2 Security Key > OK) ...", flush=True)
+    res = subprocess.run(cmd, capture_output=True, text=True)
+    if res.returncode != 0:
+        sys.exit(f"pamu2fcfg failed: {res.stderr.strip()}")
+    cred = credential_from_pamu2fcfg(res.stdout)
+    user = getpass.getuser()
+    text = AUTHFILE.read_text() if AUTHFILE.exists() else ""
+    write_private(AUTHFILE, authfile_add(text, user, cred))
+    keys[args.label] = cred.split(",", 1)[0]
+    save_json(KEYS_FILE, keys)
+    print(f"Enrolled {args.label!r} in {AUTHFILE}")
+
+
+def cmd_revoke(args):
+    keys = load_keys()
+    labels = list(keys) if args.all else [args.label]
+    text = AUTHFILE.read_text() if AUTHFILE.exists() else ""
+    user = getpass.getuser()
+    for label in labels:
+        if label not in keys:
+            sys.exit(f"No key labelled {label!r}. Known: {', '.join(keys) or 'none'}")
+        text, n = authfile_remove(text, user, keys.pop(label))
+        print(f"Revoked {label!r} ({n} credential removed)")
+    write_private(AUTHFILE, text)
+    save_json(KEYS_FILE, keys)
+    if not keys:
+        print("No keys left: Tap In is inert; password unlock is unaffected.")
+
+
+def cmd_keys(args):
+    keys = load_keys()
+    for label, kh in keys.items():
+        print(f"{label:12} {kh[:16]}...")
+    if not keys:
+        print("none")
+
+
+def cmd_pam(args):
+    current = PAM_FILE.read_text()
+    if args.action == "check":
+        print("Tap In installed" if PAM_MARK in current else "Tap In not installed")
+        sys.exit(0 if PAM_MARK in current else 1)
+    new = pam_with_tap_in(current) if args.action == "install" else pam_without_tap_in(current)
+    if new == current:
+        print("Nothing to change.")
+        return
+    stage = pathlib.Path(os.environ.get("TMPDIR", "/tmp")) / "hivekey-omarchy-lock-password"
+    stage.write_text(new)
+    print(f"Staged {stage}. Review, then run:\n")
+    print(f"  sudo cp -a {PAM_FILE} {PAM_FILE}.pre-hivekey")
+    print(f"  sudo install -m644 -o root -g root {stage} {PAM_FILE}\n")
+    print("Keep a second terminal with `sudo -s` open until a password unlock is proven.")
+
+
+def cmd_backup(args):
+    scripts = sorted(pathlib.Path.home().glob(".ufbt*/current/scripts/storage.py"))
+    py = pathlib.Path.home() / ".local/share/venvs/ufbt/bin/python"
+    if not scripts or not py.exists():
+        sys.exit("Need uFBT's storage.py and its venv (see flipper-app-development notes)")
+    stamp = time.strftime("%Y%m%d-%H%M%S")
+    dest = (args.dest or BACKUP_DIR) / stamp
+    dest.mkdir(parents=True, mode=0o700)
+    ok = False
+    for name in ("vault.pv1", "fido2.pv1"):
+        res = subprocess.run(
+            [str(py), str(scripts[0]), "-p", args.port, "receive", f"{FLIPPER_APP_DATA}/{name}", str(dest / name)],
+            capture_output=True,
+            text=True,
+        )
+        if res.returncode == 0 and (dest / name).exists():
+            (dest / name).chmod(0o600)
+            print(f"saved {dest / name} ({(dest / name).stat().st_size} bytes)")
+            ok = ok or name == "vault.pv1"
+        else:
+            print(f"skip {name}: {(res.stderr or res.stdout).strip().splitlines()[-1:] or 'not found'}")
+    if not ok:
+        sys.exit("vault.pv1 not saved. Flipper must be plugged in, unlocked screen, PassVault closed.")
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(prog="hivekey", description=__doc__.splitlines()[0])
+    sub = p.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("status").set_defaults(fn=cmd_status)
+    sub.add_parser("lock").set_defaults(fn=cmd_lock)
+    for state in ("on", "off", "toggle"):
+        sub.add_parser(state).set_defaults(fn=cmd_switch, state=state)
+    s = sub.add_parser("learn")
+    s.add_argument("--mac")
+    s.add_argument("--pattern", default="flip|oaspote")
+    s.add_argument("--seconds", type=int, default=20)
+    s.set_defaults(fn=cmd_learn)
+    s = sub.add_parser("buzz-off")
+    s.add_argument("--grace", type=int)
+    s.add_argument("--rssi-floor", type=int)
+    s.add_argument("--dry-run", action="store_true")
+    s.set_defaults(fn=cmd_buzz_off)
+    s = sub.add_parser("enroll")
+    s.add_argument("--label", required=True)
+    s.add_argument("--device")
+    s.set_defaults(fn=cmd_enroll)
+    s = sub.add_parser("revoke")
+    g = s.add_mutually_exclusive_group(required=True)
+    g.add_argument("label", nargs="?")
+    g.add_argument("--all", action="store_true")
+    s.set_defaults(fn=cmd_revoke)
+    sub.add_parser("keys").set_defaults(fn=cmd_keys)
+    s = sub.add_parser("pam")
+    s.add_argument("action", choices=("check", "install", "uninstall"))
+    s.set_defaults(fn=cmd_pam)
+    s = sub.add_parser("backup")
+    s.add_argument("--port", default="/dev/ttyACM0")
+    s.add_argument("--dest", type=pathlib.Path)
+    s.set_defaults(fn=cmd_backup)
+    args = p.parse_args(argv)
+    args.fn(args)
+
+
+if __name__ == "__main__":
+    main()

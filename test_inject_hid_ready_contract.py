@@ -11,8 +11,8 @@ source = Path("ck42x_passvault.c").read_text(encoding="utf-8")
 
 assert "static bool ck_hid_wait_connected(uint32_t timeout_ms)" in source
 
-inject_start = source.index("static CkInjectResult ck_inject_selected")
-inject_end = source.index("static void ck_begin_auth", inject_start)
+inject_start = source.index("static CkInjectResult ck_hid_session")
+inject_end = source.index("static CkInjectResult ck_inject_selected", inject_start)
 inject = source[inject_start:inject_end]
 
 wait_at = inject.index("ck_hid_wait_connected(CK_HID_CONNECT_TIMEOUT_MS)")
@@ -22,6 +22,7 @@ assert inject.index("CK_HID_HOST_SETTLE_MS") < type_at, "must let the host input
 assert "CK_HID_RELEASE_HOLD_MS" in inject[type_at:], "must hold HID briefly after the last key"
 assert "CkInjectNoHost" in inject
 assert "CkInjectDropped" in inject
+assert "ck_hid_session(app, app->vault.entries[app->selected].password, 0)" in source
 
 type_start = source.index("static bool ck_hid_type_string")
 type_end = source.index("static", type_start + 10)

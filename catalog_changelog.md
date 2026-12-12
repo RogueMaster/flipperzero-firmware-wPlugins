@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.5.0
+
+- Added HiveKey: Lock Computer, which locks Omarchy/Linux, Windows, or macOS from the Flipper.
+- Added an optional Linux companion for walk-away locking and tap-to-unlock.
+
 ## v0.4.7
 
 - Fixed password typing doing nothing on some Linux computers and through USB hubs. PassVault now waits for the computer to accept the keyboard before typing.

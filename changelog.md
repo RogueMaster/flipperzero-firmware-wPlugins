@@ -1,3 +1,7 @@
+v0.5.0:
+- added HiveKey: Lock Computer menu that sends the lock shortcut for Omarchy/Linux (Super+Ctrl+L), Windows (Win+L), or macOS (Ctrl+Cmd+Q) over the same host-ready USB keyboard path
+- added the `desktop/hivekey` companion: Buzz Off walk-away lock over Bluetooth, Tap In lock-screen unlock via pam_u2f, key revoke, and encrypted vault backup
+
 v0.4.7:
 - fixed password typing silently doing nothing on Linux hosts and through USB hubs: typing now waits until the computer has accepted the USB keyboard, then pauses briefly for the desktop to start reading it
 - shows Host Not Ready when the computer never accepts the keyboard, and Typing Cut Off when keys are dropped, instead of failing silently

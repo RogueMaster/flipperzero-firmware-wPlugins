@@ -42,13 +42,13 @@ assert "app->mac_hid_active = true;" in finish
 assert "app->mac_setup_view = false;" in finish
 assert "furi_hal_usb_set_config" not in finish
 
-inject_start = source.index("static CkInjectResult ck_inject_selected")
-inject_end = source.index("static void ck_begin_auth", inject_start)
+inject_start = source.index("static CkInjectResult ck_hid_session")
+inject_end = source.index("static CkInjectResult ck_inject_selected", inject_start)
 inject = source[inject_start:inject_end]
 assert "app->previous_usb != &usb_hid" in inject
 assert "ck_restore_usb(app);" in inject
 restore_start = source.index("static void ck_restore_usb(CkApp* app)")
-restore = source[restore_start:source.index("static CkInjectResult ck_inject_selected", restore_start)]
+restore = source[restore_start:source.index("static CkInjectResult ck_hid_session", restore_start)]
 assert "app->previous_usb && app->previous_usb != &usb_hid" in restore
 
 cleanup = source[source.index("static void ck_stop_mac_keyboard_setup"):]
