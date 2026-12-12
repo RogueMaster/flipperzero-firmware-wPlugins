@@ -104,6 +104,9 @@ This software is for experimental purposes only and is not meant for any illegal
 - Added: [Proxmark5 v1.0 (By Rfid Research Group)](https://github.com/RfidResearchGroup/Proxmark5_FlipperZero_FAP)
 - NFC: [Fix MIFARE Classic emulation reads failing on the first try: encrypted replies are no longer cut short (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1267)
 - NFC: [Fix card emulation not being heard by some readers on some Flippers: softer load modulation & Fix FeliCa emulation leaving the NFC chip on factory defaults until reboot (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1272)
+- BLE: [Export GATT client procedures to apps (By jgalea)](https://github.com/DarkFlippers/unleashed-firmware/pull/1228)
+- NFC: [Stop the SmartRider parser crashing on a concession type it has no name for (By Endika)](https://github.com/DarkFlippers/unleashed-firmware/pull/1256)
+- NFC: [Stop the NDEF parser crashing on a SLIX card with no data to read (By Endika)](https://github.com/DarkFlippers/unleashed-firmware/pull/1260)
 - Added: [I2C Screens v0.1 (By rox4H)](https://github.com/rox4H/flipperzero-i2c)
 - Added: [Rock Paper Psychic v1.4 (By Dofeyna)](https://github.com/Dofeyna/rock-paper-psychic)
 - Added: [Deal With It v1.0.0 (By Endika)](https://github.com/Endika/flipper-deal-with-it)
@@ -122,6 +125,9 @@ This software is for experimental purposes only and is not meant for any illegal
 - OFW: CLI: [Reset the cursor after a whitespace-only command](https://github.com/flipperdevices/flipperzero-firmware/pull/4550)
 - Updated: [GTA VI Companion v2.7 (By RogueMaster)](https://github.com/RogueMaster/GTA_VI_Companion)
 - Updated: [Filter Scout v1.2 (By mishamyte)](https://github.com/DarkFlippers/filter-scout)
+- Sub-GHz: [Add Manually: add KL: Pecinin, KL: Rosh and KL: Rossi (moved to Gate Openers in the supported systems list) (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/6a8d1a5b94c8ac6d64916473cfcd4c51c0a2277d)
+- Sub-GHz: [Add Manually: Security+2.0 no longer reports success when the key could not be created (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/a2b8e4c666da02556a597fd56042a3749b401dec)
+- Sub-GHz: [Add Manually: key generators no longer crash if the protocol transmitter can't be created, and no longer leave a freed transmitter behind (By kwaadrat)](https://github.com/DarkFlippers/unleashed-firmware/pull/1251)
 
 <a name="release"></a>
 
