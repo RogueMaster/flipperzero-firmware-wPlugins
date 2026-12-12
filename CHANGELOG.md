@@ -2,6 +2,12 @@
 
 The pre-1.0 entries include local development builds. The Flipper application manifest stores the major and minor version.
 
+## 1.0.2
+
+- Seek FM stations in either direction on RDA5807M, save four presets, and restore the last tuned frequency and volume from microSD.
+- Adjust Sub-GHz squelch from Radio or switch to always-open audio. Save the gate settings independently from scanner settings.
+- Filter BoarLog by the selected reading’s exact frequency and open a matching reading directly in Radio.
+
 ## 1.0.1
 
 - Add External FM tuning and volume control for an RDA5807M breakout. Audio uses the module output.

@@ -118,7 +118,7 @@ static void draw_header(Canvas* canvas, const char* title) {
 
 static bool lab_root_screen(const Lab* lab) {
     return lab->screen == LabFormulaList || lab->screen == LabBook || lab->screen == LabGpio ||
-           (lab->screen == LabAir && !lab->air.rf_has_parent);
+           (lab->screen == LabAir && !lab->air.rf_has_parent && !lab->air.rf_gate_menu);
 }
 
 static void draw_tabs(Canvas* canvas, const Lab* lab) {
@@ -529,7 +529,7 @@ int32_t wildboar_lab_app(void* context) {
             lab.drafts[lab.selected][1] = 0;
             lab.field = 0;
         }
-        if(dispatch && (event.type != InputTypeLong || lab.screen == LabAir)) {
+        if(dispatch && (event.type != InputTypeLong || lab.screen == LabAir || lab.screen == LabFm)) {
             switch(lab.screen) {
             case LabFormulaList:
                 lab_list_input(&lab, event.key);

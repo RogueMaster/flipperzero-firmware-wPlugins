@@ -20,7 +20,7 @@ The calculator stores each entered value as an integer in thousandths of its dis
 
 The built-in CC1101 uses a 270 or 650 kHz OOK receive bandwidth. The 25 kHz tuning step moves the center frequency. Bandwidth determines how much spectrum around that center enters the receiver. A wider filter can admit more noise and signals from nearby channels.
 
-The app reads RSSI about every 80 ms. The audio gate opens at −85 dBm and closes at −90 dBm. The interval between those levels keeps the speaker from switching rapidly around a single threshold. A retune clears the gate immediately. A weak or short burst may remain inaudible even when the RSSI display changes.
+The app reads RSSI about every 80 ms. The default audio gate opens at −85 dBm and closes at −90 dBm. The opening threshold is adjustable from −110 to −35 dBm in 5 dB steps, with a fixed 5 dB closing margin. Always-open mode bypasses the gate. The interval between those levels keeps the speaker from switching rapidly around a single threshold. A retune clears the gate immediately. A weak or short burst may remain inaudible even when the RSSI display changes.
 
 - **RSSI tone** converts the most recent level into a synthesized pitch. A louder RF signal does not mean louder speaker output. Pitch rises by 60 Hz for every 5 dB across the supported mapping.
 - **OOK pulses** routes the CC1101's digital output to the speaker while the gate is open. Bursts may produce clicks or a buzz. A carrier can have strong RSSI yet produce no audible transitions. The output contains neither decoded payloads nor voice audio.
@@ -28,7 +28,7 @@ The app reads RSSI about every 80 ms. The audio gate opens at −85 dBm and clos
 
 RSSI is reported in dBm, a logarithmic power scale referenced to 1 mW. P in mW = 10^(dBm/10). A 3 dB change is roughly a factor of two in power. A stronger RSSI can indicate interference as well as wanted reception.
 
-The CC1101 covers the app's Sub-GHz tuning ranges and exposes digital data rather than broadcast audio. An RDA5807M breakout can demodulate broadcast FM and supply stereo audio through its own output. WildBoar Lab sends tuning and volume commands over I²C and polls tuner status every 250 ms. The wire carries control and status, while audio stays on the module. See the [wiring and controls](../README.md#broadcast-fm-with-an-external-receiver).
+The CC1101 covers the app's Sub-GHz tuning ranges and exposes digital data rather than broadcast audio. An RDA5807M breakout can demodulate broadcast FM and supply stereo audio through its own output. WildBoar Lab sends tuning and volume commands over I²C and polls tuner status every 250 ms. Seek checks each channel in 100 kHz steps and accepts a station only when the tuner reports the requested channel, ready status, and a station. The audio stays muted while seeking and resumes when the search ends or is canceled. See the [wiring and controls](../README.md#broadcast-fm-with-an-external-receiver).
 
 - [TI CC1101 datasheet](https://www.ti.com/lit/ds/symlink/cc1101.pdf)
 - [RDA5807M datasheet](https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2017/09/RDA5807M_datasheet_v1.1.pdf)
@@ -39,7 +39,7 @@ The CC1101 covers the app's Sub-GHz tuning ranges and exposes digital data rathe
 
 BoarScan tunes each center frequency and waits at least 120 ms before measuring it. A full-band sweep uses 250 kHz steps. Scan records the first sample at or above the selected threshold and marks the channel active. It can report activity again after a sample at least 5 dB below the threshold. A broad or strong signal can appear at multiple scan points. Press OK on a hit to open its center frequency and bandwidth in Radio.
 
-The journal stores device-local timestamps, frequency in Hz, RSSI in dBm, the record source and the selected bandwidth. Favorites store a center frequency and bandwidth per slot. Both live under `apps_data/wildboar_lab/` on microSD.
+The journal stores device-local timestamps, frequency in Hz, RSSI in dBm, the record source and the selected bandwidth. Favorites store a center frequency and bandwidth per slot. The journal’s exact-frequency filter uses the stored value in Hz and keeps the CSV intact. Both live under `apps_data/wildboar_lab/` on microSD.
 
 ## BoarGPIO
 

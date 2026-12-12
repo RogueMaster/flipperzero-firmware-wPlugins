@@ -9,12 +9,15 @@
 
 #define BOAR_LOG_PATH      APP_DATA_PATH("airlog.v1.csv")
 #define BOAR_SETTINGS_PATH APP_DATA_PATH("radio_settings.v1")
+#define BOAR_GATE_PATH APP_DATA_PATH("radio_gate.v1")
 
 enum {
     ScanDwellMs = 120,
     RfSampleMs = 80,
     RfGateOpenDbm = -85,
-    RfGateCloseDbm = -90,
+    RfGateHysteresis = 5,
+    RfGateMin = -110,
+    RfGateMax = -35,
     TuningStepHz = 25000,
     DefaultFrequencyHz = 433920000,
     LogLineSize = 39
@@ -67,6 +70,26 @@ static BoarChannel channel_decode(const uint8_t bytes[4]) {
     return (BoarChannel){stored & UINT32_C(0x7fffffff), (stored >> 31) != 0};
 }
 
+static void gate_settings(BoarAir* air, bool save) {
+    Storage* storage = furi_record_open(RECORD_STORAGE);
+    File* file = storage_file_alloc(storage);
+    uint8_t data[2] = {(uint8_t)(air->rf_gate_dbm - RfGateMin), air->rf_gate_open_mode};
+    bool saved = false;
+    if(save) {
+        saved = storage_file_open(file, BOAR_GATE_PATH, FSAM_WRITE, FSOM_CREATE_ALWAYS) &&
+                storage_file_write(file, data, sizeof(data)) == sizeof(data);
+    } else if(storage_file_open(file, BOAR_GATE_PATH, FSAM_READ, FSOM_OPEN_EXISTING) &&
+              storage_file_size(file) == sizeof(data) &&
+              storage_file_read(file, data, sizeof(data)) == sizeof(data) &&
+              data[0] <= RfGateMax - RfGateMin && data[1] <= 1) {
+        air->rf_gate_dbm = RfGateMin + data[0];
+        air->rf_gate_open_mode = data[1];
+    }
+    if(storage_file_close(file) && saved) air->rf_gate_dirty = false;
+    storage_file_free(file);
+    furi_record_close(RECORD_STORAGE);
+}
+
 static void settings_load(BoarAir* air) {
     Storage* storage = furi_record_open(RECORD_STORAGE);
     File* file = storage_file_alloc(storage);
@@ -91,10 +114,12 @@ static void settings_load(BoarAir* air) {
     storage_file_close(file);
     storage_file_free(file);
     furi_record_close(RECORD_STORAGE);
+    gate_settings(air, false);
     air->settings_loaded = true;
 }
 
 void boar_air_save_settings(BoarAir* air) {
+    if(air->rf_gate_dirty) gate_settings(air, true);
     if(!air->settings_dirty || !air->settings_writable) return;
 
     uint8_t bytes[8];
@@ -273,7 +298,9 @@ static bool log_decode(const char* record, BoarLogEntry* entry) {
     return true;
 }
 
-static void log_read(BoarAir* air, uint32_t index) {
+static void log_search(BoarAir* air, uint32_t index, bool newer) {
+    const uint32_t previous_index = air->log_index;
+    const bool previous_valid = air->log_valid;
     Storage* storage = furi_record_open(RECORD_STORAGE);
     File* file = storage_file_alloc(storage);
     air->log_valid = false;
@@ -287,11 +314,27 @@ static void log_read(BoarAir* air, uint32_t index) {
             air->log_count = (uint32_t)count;
             air->log_index = index < air->log_count ? index : air->log_count - 1;
             char record[LogLineSize];
-            const uint32_t offset = (air->log_count - 1 - air->log_index) * LogLineSize;
-            if(storage_file_seek(file, offset, true) &&
-               storage_file_read(file, record, sizeof(record)) == sizeof(record)) {
-                air->log_valid = log_decode(record, &air->log_entry);
-                air->status = air->log_valid ? NULL : "Invalid log entry";
+            for(;;) {
+                const uint32_t offset = (air->log_count - 1 - air->log_index) * LogLineSize;
+                if(!storage_file_seek(file, offset, true) ||
+                   storage_file_read(file, record, sizeof(record)) != sizeof(record)) break;
+                BoarLogEntry entry;
+                const bool valid = log_decode(record, &entry);
+                if(!air->log_frequency ||
+                   (valid && entry.channel.frequency == air->log_frequency)) {
+                    if(valid) air->log_entry = entry;
+                    air->log_valid = valid;
+                    air->status = valid ? NULL : "Invalid log entry";
+                    break;
+                }
+                if(newer ? air->log_index == 0 : air->log_index + 1 == air->log_count) {
+                    air->log_index = previous_index;
+                    air->log_valid = previous_valid;
+                    air->status = previous_valid ? NULL : "No matching readings";
+                    break;
+                }
+                if(newer) --air->log_index;
+                else ++air->log_index;
             }
         } else if(!count) {
             air->status = "No recorded events";
@@ -303,6 +346,9 @@ static void log_read(BoarAir* air, uint32_t index) {
     storage_file_close(file);
     storage_file_free(file);
     furi_record_close(RECORD_STORAGE);
+}
+static void log_read(BoarAir* air, uint32_t index) {
+    log_search(air, index, false);
 }
 
 static void pulse_capture(bool level, uint32_t duration, void* context) {
@@ -437,6 +483,7 @@ static void scan_move_source(BoarAir* air, bool forward) {
 void boar_air_init(BoarAir* air) {
     air->channel.frequency = DefaultFrequencyHz;
     air->scan_threshold = -75;
+    air->rf_gate_dbm = RfGateOpenDbm;
     air->scan_sound = true;
     air->rf_audio_preference = BoarAudioRssi;
 }
@@ -454,6 +501,7 @@ static bool radio_acquire(BoarAir* air) {
 void boar_air_open(BoarAir* air, BoarAirView view) {
     if(!air->settings_loaded) settings_load(air);
     air->view = view;
+    air->rf_gate_menu = false;
     air->rf_has_parent = false;
     air->status = NULL;
     if(view == BoarAirLog) {
@@ -499,6 +547,10 @@ static void open_rf_channel(BoarAir* air, BoarChannel channel) {
 }
 
 bool boar_air_back(BoarAir* air) {
+    if(air->view == BoarAirRf && air->rf_gate_menu) {
+        air->rf_gate_menu = false;
+        return false;
+    }
     boar_air_stop(air);
     if(air->view != BoarAirRf || !air->rf_has_parent) return true;
 
@@ -544,13 +596,16 @@ bool boar_air_poll(BoarAir* air) {
     air->sample_valid = true;
     air->sample_tick = furi_get_tick();
     if(!scanning) {
-        if(air->rf_signal) {
-            if(rssi <= RfGateCloseDbm) air->rf_signal = false;
-        } else if(rssi >= RfGateOpenDbm) {
+        const bool gate_was_open = air->rf_signal;
+        if(air->rf_gate_open_mode) {
+            air->rf_signal = true;
+        } else if(air->rf_signal) {
+            if(rssi <= air->rf_gate_dbm - RfGateHysteresis) air->rf_signal = false;
+        } else if(rssi >= air->rf_gate_dbm) {
             air->rf_signal = true;
         }
         rf_audio_update(air);
-        return reading_changed;
+        return reading_changed || air->rf_signal != gate_was_open;
     }
 
     bool hit = false;
@@ -594,6 +649,24 @@ static uint32_t adjacent_preset(uint32_t frequency, bool higher) {
 
 static void rf_input(BoarAir* air, const InputEvent* event) {
     if(!air->device) return;
+    if(air->rf_gate_menu) {
+        if(event->type != InputTypeShort && event->type != InputTypeRepeat) return;
+        if(event->key == InputKeyLeft || event->key == InputKeyRight) {
+            const int delta = event->key == InputKeyRight ? 5 : -5;
+            air->rf_gate_dbm = CLAMP(air->rf_gate_dbm + delta, RfGateMax, RfGateMin);
+            air->rf_gate_open_mode = false;
+            air->rf_gate_dirty = true;
+        } else if(event->key == InputKeyOk && event->type == InputTypeShort) {
+            air->rf_gate_open_mode = !air->rf_gate_open_mode;
+            air->rf_gate_dirty = true;
+        } else if(event->key == InputKeyUp && event->type == InputTypeShort) {
+            BoarChannel channel = air->channel;
+            channel.wide = !channel.wide;
+            tune(air, channel);
+            air->settings_dirty = true;
+        }
+        return;
+    }
     const bool channel_key = event->key == InputKeyUp || event->key == InputKeyDown;
     if(channel_key && event->type == InputTypeRepeat) return;
     BoarChannel channel = air->channel;
@@ -630,7 +703,8 @@ static void rf_input(BoarAir* air, const InputEvent* event) {
             return;
         }
         if(event->key != InputKeyUp) return;
-        channel.wide = !channel.wide;
+        air->rf_gate_menu = true;
+        return;
     } else if(event->key == InputKeyUp || event->key == InputKeyDown) {
         channel.frequency = adjacent_preset(channel.frequency, event->key == InputKeyUp);
     } else if(event->key == InputKeyLeft || event->key == InputKeyRight) {
@@ -700,11 +774,16 @@ void boar_air_input(BoarAir* air, const InputEvent* event) {
         }
         break;
     case BoarAirLog:
-        if(event->type == InputTypeLong) break;
+        if(event->type == InputTypeLong) {
+            if(key == InputKeyOk && (air->log_frequency || air->log_valid)) {
+                air->log_frequency = air->log_frequency ? 0 : air->log_entry.channel.frequency;
+            }
+            break;
+        }
         if(key == InputKeyUp && air->log_index + 1 < air->log_count) {
             log_read(air, air->log_index + 1);
         }
-        if(key == InputKeyDown && air->log_index > 0) log_read(air, air->log_index - 1);
+        if(key == InputKeyDown && air->log_index > 0) log_search(air, air->log_index - 1, true);
         if(key == InputKeyOk && air->log_valid) open_rf_channel(air, air->log_entry.channel);
         break;
     }
@@ -712,6 +791,14 @@ void boar_air_input(BoarAir* air, const InputEvent* event) {
 
 static void draw_rf(Canvas* canvas, const BoarAir* air) {
     char text[24];
+    if(air->rf_gate_menu) {
+        snprintf(text, sizeof(text), "Gate: %d dBm", air->rf_gate_dbm);
+        canvas_draw_str(canvas, 3, 22, air->rf_gate_open_mode ? "Gate: always open" : text);
+        canvas_draw_str(canvas, 3, 31, "LR Level    OK Gate on/off");
+        canvas_draw_str(canvas, 3, 40, air->channel.wide ? "Up Bandwidth: 650 kHz" : "Up Bandwidth: 270 kHz");
+        canvas_draw_str(canvas, 3, 49, "Back Return");
+        return;
+    }
     frequency_text(text, sizeof(text), air->channel.frequency);
     canvas_set_font(canvas, FontPrimary);
     canvas_draw_str(canvas, 3, 22, text);
@@ -820,7 +907,7 @@ static void draw_log(Canvas* canvas, const BoarAir* air) {
         text,
         sizeof(text),
         "%s   %u kHz",
-        entry->automatic ? "Auto" : "Manual",
+        air->log_frequency ? "Exact" : entry->automatic ? "Auto" : "Manual",
         entry->channel.wide ? 650u : 270u);
     canvas_draw_str(canvas, 3, 40, text);
     snprintf(
@@ -832,7 +919,7 @@ static void draw_log(Canvas* canvas, const BoarAir* air) {
     if(canvas_string_width(canvas, text) < 61) {
         canvas_draw_str_aligned(canvas, 125, 40, AlignRight, AlignBottom, text);
     }
-    canvas_draw_str(canvas, 3, 49, "UD Browse  OK Open");
+    canvas_draw_str(canvas, 3, 49, air->log_frequency ? "Filtered  Hold OK Clear" : "UD Browse  OK Open");
 }
 
 void boar_air_draw(Canvas* canvas, const BoarAir* air) {
@@ -841,6 +928,13 @@ void boar_air_draw(Canvas* canvas, const BoarAir* air) {
     canvas_draw_str(canvas, 3, 10, titles[air->view]);
     canvas_draw_line(canvas, 0, 13, 127, 13);
     canvas_set_font(canvas, FontSecondary);
+    if(air->view == BoarAirLog) {
+        canvas_draw_str_aligned(
+            canvas, 125, 10, AlignRight, AlignBottom,
+            air->log_frequency ? "Exact frequency" : "Hold OK Filter");
+    } else if(air->view == BoarAirRf && !air->rf_gate_menu && air->device) {
+        canvas_draw_str_aligned(canvas, 125, 10, AlignRight, AlignBottom, "Hold Up: Gate");
+    }
     if((air->view == BoarAirRf || air->view == BoarAirScan) && !air->device) {
         canvas_draw_str(canvas, 3, 34, "Radio unavailable");
         return;
