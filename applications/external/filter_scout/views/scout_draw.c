@@ -111,6 +111,12 @@ void scout_draw_glyph(Canvas* canvas, ScoutGlyph glyph, int32_t x, int32_t y) {
         canvas_draw_line(canvas, x, y + 1, x + 3, y + 1);
         canvas_draw_frame(canvas, x, y + 2, 9, 6);
         break;
+    case ScoutGlyphCross: // two pixels thick, like the check
+        canvas_draw_line(canvas, x + 1, y + 1, x + 7, y + 7);
+        canvas_draw_line(canvas, x + 2, y + 1, x + 8, y + 7);
+        canvas_draw_line(canvas, x + 7, y + 1, x + 1, y + 7);
+        canvas_draw_line(canvas, x + 8, y + 1, x + 2, y + 7);
+        break;
     case ScoutGlyphNone:
     default:
         break;

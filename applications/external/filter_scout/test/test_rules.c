@@ -97,6 +97,10 @@ static ScoutFrame at(ScoutFrame f, uint32_t end) {
 #define NAMES_MAX (16U)
 
 static size_t fitting(ScoutReader reader, uint32_t found, const char** names) {
+    // A tag missing from the list fails its strcmp instead of reading garbage
+    for(size_t i = 0; i < NAMES_MAX; i++) {
+        names[i] = "";
+    }
     size_t count = 0;
     for(size_t i = 0; i < scout_kb_blanks_count; i++) {
         const ScoutBlank* blank = &scout_kb_blanks[i];
@@ -501,7 +505,11 @@ static void test_done_after_second_check_or_quiet(void) {
     CHECK(!scout_rules_done(&rules, true));
     finished_poll(&rules);
     CHECK(scout_rules_verdict(&rules) == ScoutVerdictOk);
-    // The rest of the reader's cycle may still come
+    // The rest of the reader's cycle may still come, a select with nothing in it too
+    CHECK(!scout_rules_done(&rules, false));
+    feed(&rules, activated);
+    feed(&rules, activated);
+    feed(&rules, activated);
     CHECK(!scout_rules_done(&rules, false));
     CHECK(scout_rules_done(&rules, true));
     finished_poll(&rules);
@@ -542,6 +550,11 @@ static void test_polling_is_not_a_command(void) {
     feed(&rules, TX(0x00, 0x00, 0x00, 0x00));
     feed(&rules, GEN1);
     CHECK(rules.commands == 3);
+}
+
+// The first says_len bytes of says are text, whole
+static bool says_is(const char* says, size_t says_len, const char* text) {
+    return says_len == strlen(text) && strncmp(says, text, says_len) == 0;
 }
 
 // The "Which tag?" page's line for a tag: its name, then " (alias)", "*" or ":".
@@ -630,7 +643,7 @@ static void test_kb_tables(void) {
             CHECK(strncmp(after, blank->unsure ? "*:" : ":", blank->unsure ? 2 : 1) == 0);
         }
         // After ": " the line agrees with passes: "fails <chips>" names exactly what it
-        // fails; "all three"/"every filter" only when it fails nothing, "every filter" never
+        // fails; "all <n>"/"every filter" only when it fails nothing, "every filter" never
         // for a starred tag; "passes a, b" names as many filters as it passes
         if(line) {
             const uint32_t fails = scout_rules_reader_filters(blank->reader) & ~blank->passes;
@@ -638,15 +651,19 @@ static void test_kb_tables(void) {
             const size_t says_len = strcspn(says, "\n");
             char want_says[48] = "fails ";
             chips(fails, want_says + 6, sizeof(want_says) - 6);
-            const bool all = strncmp(says, "passes all three", says_len) == 0 ||
-                             strncmp(says, "passes every filter", says_len) == 0;
+            static const char* const counts[] = {[3] = "three", [4] = "four"};
+            const int filters = __builtin_popcount(scout_rules_reader_filters(blank->reader));
+            char all_n[24] = "";
+            if(filters < (int)(sizeof(counts) / sizeof(counts[0])) && counts[filters]) {
+                snprintf(all_n, sizeof(all_n), "passes all %s", counts[filters]);
+            }
+            const bool every = says_is(says, says_len, "passes every filter");
+            const bool all = (all_n[0] && says_is(says, says_len, all_n)) || every;
             if(strncmp(says, "fails ", 6) == 0) {
-                CHECK(
-                    fails && says_len == strlen(want_says) &&
-                    strncmp(says, want_says, says_len) == 0);
+                CHECK(fails && says_is(says, says_len, want_says));
             } else if(all) {
                 CHECK(fails == 0);
-                if(strncmp(says, "passes every filter", says_len) == 0) CHECK(!blank->unsure);
+                if(every) CHECK(!blank->unsure);
             } else {
                 CHECK(strncmp(says, "passes ", 7) == 0 && fails);
                 size_t items = 1;
@@ -688,6 +705,11 @@ static void test_kb_tables(void) {
                 strcmp(text + tl - rl, reason) == 0);
             // 3 lines under the tag's name on its page: ~26 characters a line
             CHECK(rl <= 80U);
+            // A star is for a filter the app can't detect: none of the reader's
+            const uint32_t filters = scout_rules_reader_filters(i);
+            for(size_t f = 0; f < ScoutFilterCount; f++) {
+                if(filters & SCOUT_FILTER_BIT(f)) CHECK(!strstr(reason, scout_kb_filters[f].chip));
+            }
         }
     }
     // Tags has a row for each: with no filter found, all of a reader's tags fit
@@ -697,7 +719,10 @@ static void test_kb_tables(void) {
     }
 }
 
-// Iron Logic: made-up frames in the order its reader (firmware 7.28) sends them
+// Iron Logic: made-up frames in the order its reader (firmware 7.28) sends them. OTP2 shows only
+// at the end of a pass
+#define IL_BEFORE_OTP2 \
+    (scout_rules_reader_filters(ScoutReaderIronLogic) & ~SCOUT_FILTER_BIT(ScoutFilterIlOtp2))
 #define IL_ATQA         TX(0x04, 0x00)
 #define IL_BLIND_SELECT unanswered(RX_CRC(0x93, 0x70, 0xDE, 0xAD, 0xBE, 0xEF, 0x22))
 #define IL_AUTH         RX_CRC(0x60, 0x00)
@@ -727,9 +752,9 @@ static void test_kb_tables(void) {
        0x96)
 
 // The emulation's ATQA end to blind SELECT end in 64 MHz cycles, from a Flipper's traces of one
-// reader: 6 OTP1 and 8 OTP2 polls, each within 0.2 us
+// reader: 6 polls with OTP1 and 8 with it off, each within 0.2 us
 #define IL_OTP1_GAP     (71943U)
-#define IL_OTP2_GAP     (68319U)
+#define IL_NO_PAUSE_GAP (68319U)
 #define IL_ATQA_END     (1000U)
 // REQA end to ATQA end: FDT 86 us and a 2-byte ATQA ~189 us
 #define IL_REQA_TO_ATQA (17600U)
@@ -750,7 +775,7 @@ static uint32_t il_otp(ScoutRules* rules, uint32_t atqa_end, uint32_t gap) {
     return feed(rules, at(IL_BLIND_SELECT, atqa_end + gap));
 }
 
-// The three filters, then the poll that authenticates and reads
+// EMU, Gen1 and OTP1, then the poll that authenticates and reads
 static void il_cycle(ScoutRules* rules) {
     feed(rules, activated);
     feed(rules, RX_SHORT(0x50));
@@ -905,7 +930,7 @@ static void test_il_watched_and_missed(void) {
 
     // With them, a lost frame may have been the OTP1 SELECT, until it shows
     il_reset(&rules);
-    CHECK(scout_rules_watched(&rules) == scout_rules_reader_filters(ScoutReaderIronLogic));
+    CHECK(scout_rules_watched(&rules) == IL_BEFORE_OTP2);
     feed(&rules, activated);
     feed(&rules, RX_SHORT(0x50));
     feed(&rules, RX_SHORT(0x40));
@@ -913,7 +938,7 @@ static void test_il_watched_and_missed(void) {
     rules.dropped = 1;
     CHECK(scout_rules_verdict(&rules) == ScoutVerdictMissedFrames);
     feed(&rules, activated);
-    il_otp(&rules, IL_ATQA_END, IL_OTP2_GAP);
+    il_otp(&rules, IL_ATQA_END, IL_NO_PAUSE_GAP);
     CHECK(scout_rules_verdict(&rules) == ScoutVerdictMissedFrames);
     feed(&rules, activated);
     il_otp(&rules, IL_ATQA_END, IL_OTP1_GAP);
@@ -929,10 +954,11 @@ static void test_nth_filter(void) {
     CHECK(scout_rules_nth_filter(il, 0) == ScoutFilterIlEmu);
     CHECK(scout_rules_nth_filter(il, 1) == ScoutFilterIlGen1);
     CHECK(scout_rules_nth_filter(il, 2) == ScoutFilterIlOtp1);
-    CHECK(scout_rules_nth_filter(il, 3) == ScoutFilterCount);
+    CHECK(scout_rules_nth_filter(il, 3) == ScoutFilterIlOtp2);
+    CHECK(scout_rules_nth_filter(il, 4) == ScoutFilterCount);
 }
 
-// Every filter comes before the AUTH: a reader polling again without a HALT runs no OTP filter
+// EMU, Gen1 and OTP1 come before the AUTH: a reader polling again without a HALT runs no OTP1
 static void test_il_short_frames_after_auth(void) {
     ScoutRules rules;
     il_reset(&rules);
@@ -1051,7 +1077,7 @@ static void test_tags_row_to_blank(void) {
     const char* names[NAMES_MAX];
     const uint32_t all = scout_rules_reader_filters(ScoutReaderIronLogic);
     const size_t count = fitting(ScoutReaderIronLogic, all, names);
-    CHECK(count == 5);
+    CHECK(count == 4);
     for(size_t row = 0; row < count; row++) {
         const size_t index = scout_kb_nth_fitting(ScoutReaderIronLogic, all, row);
         CHECK(index < scout_kb_blanks_count);
@@ -1078,7 +1104,7 @@ static void test_tags_row_to_blank(void) {
     CHECK(row1 < scout_kb_blanks_count && strcmp(scout_kb_blanks[row1].name, "OTP 2.0") == 0);
 }
 
-// EMU stops no tag, Gen1 stops Zero, OTP1 stops OTP and MF-8
+// EMU stops no tag, Gen1 stops Zero, OTP1 stops OTP and MF-8, OTP2 stops OTP 2.0
 static void test_il_blanks_per_filter(void) {
     const char* names[NAMES_MAX];
     size_t n = fitting(ScoutReaderIronLogic, SCOUT_FILTER_BIT(ScoutFilterIlEmu), names);
@@ -1087,28 +1113,30 @@ static void test_il_blanks_per_filter(void) {
     CHECK(names_are(names, n, "OTP|MF-8|OTP 2.0|MF-3|MF-3.2|MF-4|Gen4"));
     n = fitting(ScoutReaderIronLogic, SCOUT_FILTER_BIT(ScoutFilterIlOtp1), names);
     CHECK(names_are(names, n, "Zero|OTP 2.0|MF-3|MF-3.2|MF-4|Gen4"));
+    n = fitting(ScoutReaderIronLogic, SCOUT_FILTER_BIT(ScoutFilterIlOtp2), names);
+    CHECK(names_are(names, n, "Zero|OTP|MF-8|MF-3|MF-3.2|MF-4|Gen4"));
     n = fitting(ScoutReaderIronLogic, scout_rules_reader_filters(ScoutReaderIronLogic), names);
-    CHECK(names_are(names, n, "OTP 2.0|MF-3|MF-3.2|MF-4|Gen4"));
+    CHECK(names_are(names, n, "MF-3|MF-3.2|MF-4|Gen4"));
 }
 
 // The pause only delays the SELECT: 25 us of jitter either way, or a counter wrap, keep the
-// verdict. Without the pause (OTP2) the REQA is a probe this app does not know yet
+// verdict. Without the pause (OTP1 off) the REQA is a probe this app does not know yet
 static void test_il_otp1_by_timing(void) {
     static const struct {
         uint32_t atqa_end;
         uint32_t gap;
         bool otp1;
     } cases[] = {
-        {IL_ATQA_END, IL_OTP2_GAP, false},
-        {IL_ATQA_END, IL_OTP2_GAP + 1600U, false},
+        {IL_ATQA_END, IL_NO_PAUSE_GAP, false},
+        {IL_ATQA_END, IL_NO_PAUSE_GAP + 1600U, false},
         {IL_ATQA_END, IL_OTP1_GAP, true},
         {IL_ATQA_END, IL_OTP1_GAP - 1600U, true},
-        {UINT32_MAX - 1000U, IL_OTP2_GAP, false},
+        {UINT32_MAX - 1000U, IL_NO_PAUSE_GAP, false},
         {UINT32_MAX - 1000U, IL_OTP1_GAP, true},
         // The threshold before the wrap, the SELECT after it
         {UINT32_MAX - 71000U, IL_OTP1_GAP, true},
         // Far from 0: the gap counts, not the SELECT's own stamp
-        {0x80000000U, IL_OTP2_GAP, false},
+        {0x80000000U, IL_NO_PAUSE_GAP, false},
         {0x80000000U, IL_OTP1_GAP, true},
     };
     for(size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); i++) {
@@ -1175,14 +1203,14 @@ static void test_il_otp1_unresolved(void) {
     // No ATQA to time from, even with an old one on record
     il_reset(&rules);
     feed(&rules, activated);
-    il_otp(&rules, IL_ATQA_END, IL_OTP2_GAP);
+    il_otp(&rules, IL_ATQA_END, IL_NO_PAUSE_GAP);
     feed(&rules, RX_SHORT(0x26));
     CHECK(feed(&rules, at(IL_BLIND_SELECT, IL_ATQA_END + IL_OTP1_GAP)) == 0);
     CHECK(il_otp1_unknown(&rules) && rules.other_count == 1);
     // One OTP1 settles it
     feed(&rules, activated);
     CHECK(il_otp(&rules, IL_ATQA_END, IL_OTP1_GAP) == SCOUT_FILTER_BIT(ScoutFilterIlOtp1));
-    CHECK(scout_rules_watched(&rules) == scout_rules_reader_filters(ScoutReaderIronLogic));
+    CHECK(scout_rules_watched(&rules) == IL_BEFORE_OTP2);
 }
 
 // The reader polling the idle card after the filter: its REQA is no OTP filter
@@ -1203,7 +1231,7 @@ static void test_il_polling_reqa_is_no_otp(void) {
 static void test_tags_count_unseen_checks(void) {
     ScoutRules rules;
     const char* names[NAMES_MAX];
-    // Old firmware: Iron Logic's OTP1 may run unseen, and OTP2's REQA can't show either
+    // Old firmware: Iron Logic's OTP1 may run unseen, and a REQA with no pause can't show either
     scout_rules_reset(&rules, ScoutReaderIronLogic, false, false);
     feed(&rules, activated);
     feed(&rules, RX_SHORT(0x50));
@@ -1214,9 +1242,9 @@ static void test_tags_count_unseen_checks(void) {
     CHECK(scout_rules_verdict(&rules) == ScoutVerdictOk);
     CHECK(rules.other_count == 0);
     CHECK(scout_rules_may_check(&rules) == scout_rules_reader_filters(ScoutReaderIronLogic));
-    CHECK(fitting(ScoutReaderIronLogic, scout_rules_may_check(&rules), names) == 5);
-    CHECK(strcmp(names[0], "OTP 2.0") == 0);
-    // OTP1 seen not to run
+    CHECK(fitting(ScoutReaderIronLogic, scout_rules_may_check(&rules), names) == 4);
+    CHECK(strcmp(names[0], "MF-3") == 0);
+    // OTP1 seen not to run; OTP2 may still, as the pass never ended
     il_reset(&rules);
     feed(&rules, activated);
     feed(&rules, RX_SHORT(0x50));
@@ -1225,8 +1253,9 @@ static void test_tags_count_unseen_checks(void) {
     feed(&rules, IL_AUTH);
     CHECK(
         scout_rules_may_check(&rules) ==
-        (SCOUT_FILTER_BIT(ScoutFilterIlEmu) | SCOUT_FILTER_BIT(ScoutFilterIlGen1)));
-    CHECK(fitting(ScoutReaderIronLogic, scout_rules_may_check(&rules), names) == 7);
+        (SCOUT_FILTER_BIT(ScoutFilterIlEmu) | SCOUT_FILTER_BIT(ScoutFilterIlGen1) |
+         SCOUT_FILTER_BIT(ScoutFilterIlOtp2)));
+    CHECK(fitting(ScoutReaderIronLogic, scout_rules_may_check(&rules), names) == 6);
     CHECK(strcmp(names[0], "OTP") == 0);
     // Vizit's Gen1 unseen changes nothing: every Vizit blank passes it
     scout_rules_reset(&rules, ScoutReaderVizit, true, false);
@@ -1234,6 +1263,283 @@ static void test_tags_count_unseen_checks(void) {
     CHECK(
         fitting(ScoutReaderVizit, SCOUT_FILTER_BIT(ScoutFilterGen1), names) ==
         fitting(ScoutReaderVizit, 0, names));
+}
+
+// One poll of the reader's pass: the select, a plain AUTH to block, then the rest of it. The
+// app answers the AUTH itself, so its nT is never traced
+static void il_auth_poll(ScoutRules* rules, uint8_t block, bool key_ok) {
+    feed(rules, activated);
+    feed(rules, RX_CRC(0x60, block));
+    feed(rules, IL_NR_AR);
+    if(!key_ok) return;
+    feed(rules, IL_AT);
+    feed(rules, IL_ENC_READ);
+}
+
+// The filters, then AUTH 56, 0 and 4, each after its own select
+static void il_pass(ScoutRules* rules) {
+    feed(rules, activated);
+    feed(rules, RX_SHORT(0x50));
+    feed(rules, RX_SHORT(0x40));
+    il_otp(rules, IL_ATQA_END, IL_OTP1_GAP);
+    il_auth_poll(rules, 56, true);
+    il_auth_poll(rules, 0, true);
+    il_auth_poll(rules, 4, true);
+}
+
+#define SCOUT_TEST_PRESENCE_POLLS (2U)
+
+// The reader only checks the card is there: selects with nothing after them
+static void il_presence(ScoutRules* rules) {
+    for(size_t i = 0; i <= SCOUT_TEST_PRESENCE_POLLS; i++) {
+        feed(rules, activated);
+    }
+}
+
+// Issue #1: every sector is a select and an AUTH, so the second AUTH is no second pass. Only
+// presence checks end it, two of them: one alone also follows a failed AUTH
+static void test_il_done_after_the_pass(void) {
+    ScoutRules rules;
+    il_reset(&rules);
+    il_pass(&rules);
+    CHECK(rules.checks == 3);
+    CHECK(!scout_rules_done(&rules, false));
+    feed(&rules, activated);
+    feed(&rules, activated);
+    CHECK(!rules.pass_over && !scout_rules_done(&rules, false));
+    feed(&rules, activated);
+    CHECK(rules.pass_over);
+    CHECK(scout_rules_done(&rules, false));
+    // Selects with no AUTH before the first one are no presence checks
+    il_reset(&rules);
+    il_presence(&rules);
+    il_auth_poll(&rules, 56, true);
+    CHECK(!rules.pass_over);
+    // An AUTH between them starts the count again
+    il_reset(&rules);
+    il_auth_poll(&rules, 56, true);
+    feed(&rules, activated);
+    il_auth_poll(&rules, 0, true);
+    feed(&rules, activated);
+    feed(&rules, activated);
+    CHECK(!rules.pass_over);
+    // Polling the card while it sleeps is part of a presence check
+    il_reset(&rules);
+    il_pass(&rules);
+    for(size_t i = 0; i <= SCOUT_TEST_PRESENCE_POLLS; i++) {
+        feed(&rules, activated);
+        feed(&rules, unanswered(RX_SHORT(0x52)));
+    }
+    CHECK(rules.pass_over);
+    // A poll with frames is no presence check: the reader starting its pass over
+    il_reset(&rules);
+    il_auth_poll(&rules, 56, true);
+    feed(&rules, activated);
+    feed(&rules, RX_CRC(0xE0, 0x80));
+    feed(&rules, activated);
+    feed(&rules, RX_SHORT(0x50));
+    feed(&rules, activated);
+    CHECK(!rules.pass_over && !scout_rules_done(&rules, false));
+}
+
+// Moved off mid-pass, the reader starts over: the full pass after it still settles OTP2
+static void test_il_pass_restarted(void) {
+    ScoutRules rules;
+    il_reset(&rules);
+    il_pass(&rules);
+    // Back on the reader: its RATS poll and filters again, before any presence check
+    feed(&rules, activated);
+    feed(&rules, RX_CRC(0xE0, 0x80));
+    CHECK(!scout_rules_done(&rules, false));
+    il_pass(&rules);
+    CHECK(!scout_rules_done(&rules, false));
+    il_presence(&rules);
+    CHECK(scout_rules_il_pass_clean(&rules));
+    CHECK(scout_rules_done(&rules, false));
+}
+
+// A reader with OTP 2 reads its sectors, then marks the card in sector 2 and starts over
+static void test_il_otp2_reject(void) {
+    ScoutRules rules;
+    il_reset(&rules);
+    il_pass(&rules);
+    CHECK(!(scout_rules_watched(&rules) & SCOUT_FILTER_BIT(ScoutFilterIlOtp2)));
+    feed(&rules, activated);
+    CHECK(feed(&rules, RX_CRC(0x60, 0x08)) == SCOUT_FILTER_BIT(ScoutFilterIlOtp2));
+    feed(&rules, IL_NR_AR);
+    feed(&rules, IL_AT);
+    feed(&rules, IL_ENC_READ);
+    // WRITE: the command, its ACK, the block, its ACK
+    feed(&rules, RX(0x3C, 0x91, 0x0E, 0x55));
+    feed(&rules, frame(ScoutFrameTypeTx, 4, (uint8_t[]){0x07}, 1));
+    feed(&rules, IL_ENC_WRITE);
+    feed(&rules, frame(ScoutFrameTypeTx, 4, (uint8_t[]){0x0B}, 1));
+    // The pass again: a RATS poll first, then the filters
+    feed(&rules, activated);
+    feed(&rules, RX_CRC(0xE0, 0x80));
+    feed(&rules, activated);
+    CHECK(rules.hits[ScoutFilterIlOtp2] == 1);
+    // The AUTH to sector 2 is an AUTH like the others: its ciphertext is no command
+    CHECK(rules.checks == 4 && rules.garbled == 0 && !rules.pass_unsure);
+    CHECK(scout_rules_others(&rules) == 1 && rules.other[0].cmd == 0xE0);
+    CHECK(scout_rules_watched(&rules) == scout_rules_reader_filters(ScoutReaderIronLogic));
+    CHECK(scout_rules_verdict(&rules) == ScoutVerdictOk);
+    CHECK(scout_rules_done(&rules, false));
+    const char* names[NAMES_MAX];
+    CHECK(names_are(
+        names,
+        fitting(ScoutReaderIronLogic, scout_rules_may_check(&rules), names),
+        "MF-3|MF-3.2|MF-4|Gen4"));
+}
+
+// Any block of sector 2, either key; not the sectors around it, not an AUTH to an idle card
+static void test_il_otp2_sector_2_only(void) {
+    static const struct {
+        uint8_t cmd;
+        uint8_t block;
+        bool otp2;
+    } cases[] = {
+        {0x60, 7, false},
+        {0x60, 8, true},
+        {0x61, 9, true},
+        {0x60, 11, true},
+        {0x61, 12, false},
+        {0x60, 136, false}, // 4K: a 16-block sector past 128, not sector 2
+    };
+    for(size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); i++) {
+        ScoutRules rules;
+        il_reset(&rules);
+        feed(&rules, activated);
+        const uint32_t found = feed(&rules, RX_CRC(cases[i].cmd, cases[i].block));
+        if((found != 0) != cases[i].otp2) printf("  case %zu\n", i);
+        CHECK((found != 0) == cases[i].otp2);
+    }
+    ScoutRules rules;
+    il_reset(&rules);
+    feed(&rules, activated);
+    CHECK(feed(&rules, unanswered(RX_CRC(0x60, 0x08))) == 0);
+}
+
+// No AUTH 8 after a pass on the dump's keys: OTP2 is "no", as OTP 2.0 would pass this reader
+static void test_il_otp2_no(void) {
+    ScoutRules rules;
+    il_reset(&rules);
+    il_pass(&rules);
+    il_presence(&rules);
+    CHECK(scout_rules_il_pass_clean(&rules));
+    CHECK(scout_rules_watched(&rules) == scout_rules_reader_filters(ScoutReaderIronLogic));
+    CHECK(scout_rules_found(&rules) == IL_BEFORE_OTP2);
+    const char* names[NAMES_MAX];
+    CHECK(names_are(
+        names,
+        fitting(ScoutReaderIronLogic, scout_rules_may_check(&rules), names),
+        "OTP 2.0|MF-3|MF-3.2|MF-4|Gen4"));
+    // A frame lost on the way may have been the AUTH to sector 2: keep scanning for it
+    rules.dropped = 1;
+    CHECK(scout_rules_verdict(&rules) == ScoutVerdictMissedFrames);
+    CHECK(!scout_rules_done(&rules, true));
+    feed(&rules, activated);
+    CHECK(feed(&rules, RX_CRC(0x60, 0x08)) == SCOUT_FILTER_BIT(ScoutFilterIlOtp2));
+    CHECK(scout_rules_verdict(&rules) == ScoutVerdictOk);
+}
+
+// What can't test OTP 2 leaves it unknown however the pass ends
+static void test_il_otp2_unsure(void) {
+    ScoutRules rules;
+    // The chip's own nT, traced, comes slots after +0: the reader lets it through
+    il_reset(&rules);
+    feed(&rules, activated);
+    feed(&rules, IL_AUTH);
+    feed(&rules, IL_NT);
+    feed(&rules, IL_NR_AR);
+    feed(&rules, IL_AT);
+    il_presence(&rules);
+    CHECK(rules.pass_over && !scout_rules_il_pass_clean(&rules));
+    // A broken AUTH: no nT went out
+    il_reset(&rules);
+    il_auth_poll(&rules, 56, true);
+    feed(&rules, activated);
+    feed(&rules, RX(0x60, 0x00, 0x00, 0x00));
+    CHECK(rules.garbled == 1);
+    il_presence(&rules);
+    CHECK(!scout_rules_il_pass_clean(&rules));
+    CHECK(!(scout_rules_watched(&rules) & SCOUT_FILTER_BIT(ScoutFilterIlOtp2)));
+    // An AUTH to the idle card got none either
+    il_reset(&rules);
+    il_auth_poll(&rules, 56, true);
+    feed(&rules, activated);
+    feed(&rules, unanswered(RX_CRC(0x60, 0x00)));
+    il_presence(&rules);
+    CHECK(!scout_rules_il_pass_clean(&rules));
+    // A frame too long to check is no AUTH
+    il_reset(&rules);
+    il_pass(&rules);
+    feed(&rules, IL_ENC_WRITE);
+    feed(&rules, activated);
+    feed(&rules, IL_ENC_WRITE);
+    il_presence(&rules);
+    CHECK(scout_rules_il_pass_clean(&rules));
+}
+
+// The reader lacks the dump's keys (Scan reader's dump, or a wrong one): its pass never gets to
+// OTP 2, which stays unknown however the scan ends
+static void test_il_otp2_unknown_on_wrong_keys(void) {
+    ScoutRules rules;
+    il_reset(&rules);
+    feed(&rules, activated);
+    feed(&rules, RX_SHORT(0x50));
+    feed(&rules, RX_SHORT(0x40));
+    il_otp(&rules, IL_ATQA_END, IL_OTP1_GAP);
+    il_auth_poll(&rules, 56, false);
+    // It selects the card again, then tries the next sector: nothing more to learn
+    feed(&rules, activated);
+    CHECK(!scout_rules_done(&rules, false));
+    il_auth_poll(&rules, 1, false);
+    CHECK(rules.pass_unsure);
+    CHECK(scout_rules_done(&rules, false));
+    CHECK(!scout_rules_il_pass_clean(&rules));
+    CHECK(scout_rules_watched(&rules) == IL_BEFORE_OTP2);
+    CHECK(scout_rules_verdict(&rules) == ScoutVerdictOk);
+    // One bad AUTH spoils the pass, whatever good ones follow
+    il_reset(&rules);
+    il_auth_poll(&rules, 56, true);
+    il_auth_poll(&rules, 0, false);
+    il_auth_poll(&rules, 4, true);
+    il_presence(&rules);
+    CHECK(rules.pass_over && !scout_rules_il_pass_clean(&rules));
+}
+
+// An AUTH finishes only by its steps in order: {nR}{aR}, then a 32-bit aT
+static void test_il_auth_steps(void) {
+    ScoutRules rules;
+    // A lost {nR}{aR}: the READ after it is not one
+    il_reset(&rules);
+    feed(&rules, activated);
+    feed(&rules, IL_AUTH);
+    feed(&rules, IL_ENC_READ);
+    feed(&rules, IL_AT);
+    feed(&rules, activated);
+    CHECK(rules.pass_unsure);
+    // A 4-bit reply is no aT
+    il_reset(&rules);
+    feed(&rules, activated);
+    feed(&rules, IL_AUTH);
+    feed(&rules, IL_NR_AR);
+    feed(&rules, NAK);
+    feed(&rules, activated);
+    CHECK(rules.pass_unsure);
+    // Polling again mid-AUTH: the next select finds it open
+    il_reset(&rules);
+    feed(&rules, activated);
+    feed(&rules, IL_AUTH);
+    feed(&rules, RX_SHORT(0x26));
+    feed(&rules, activated);
+    CHECK(rules.pass_unsure && rules.auth == ScoutAuthIdle);
+    // In order, nothing is left open
+    il_reset(&rules);
+    il_auth_poll(&rules, 56, true);
+    feed(&rules, activated);
+    CHECK(!rules.pass_unsure);
 }
 
 int main(void) {
@@ -1288,6 +1594,14 @@ int main(void) {
     test_il_otp1_unresolved();
     test_il_polling_reqa_is_no_otp();
     test_tags_count_unseen_checks();
+    test_il_done_after_the_pass();
+    test_il_otp2_reject();
+    test_il_otp2_sector_2_only();
+    test_il_pass_restarted();
+    test_il_otp2_no();
+    test_il_otp2_unsure();
+    test_il_otp2_unknown_on_wrong_keys();
+    test_il_auth_steps();
 
     if(failures) {
         printf("%d check(s) failed\n", failures);

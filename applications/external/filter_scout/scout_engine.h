@@ -1,11 +1,13 @@
 #pragma once
 
-// Runs the firmware's own emulation of a dump and hands every frame to the app thread.
+// Emulates a dump and hands every frame to the app thread: an Ultralight with the firmware's own
+// emulation, a Classic with the app's (scout_mfc), which answers the AUTH after a select at +0.
 //
 // Memory: everything is allocated in scout_engine_alloc / scout_engine_start, nothing per frame,
 // so heap use stays flat however long a reader talks. The trace callback runs in the NFC worker
-// thread (highest priority) and only copies a frame into a fixed-size queue without waiting;
-// all analysis happens on the app thread in scout_engine_drain.
+// thread (highest priority) and copies a frame into a fixed-size queue without waiting, except
+// after a Classic select, when it takes the next frame itself (up to 4 ms, interrupts off); all
+// analysis happens on the app thread in scout_engine_drain.
 
 #include "scout_rules.h"
 
@@ -58,7 +60,7 @@ const ScoutDump* scout_engine_get_dump(const ScoutEngine* engine);
 /** @return whether the firmware traces frames sent to a halted tag (API 88.33 and later). */
 bool scout_engine_sees_unanswered(void);
 
-/** @return whether the dump answers GET_VERSION with the vendor byte its UID starts with. */
+/** @return whether the dump's GET_VERSION passes Vizit's version check. */
 bool scout_dump_version_ok(const ScoutDump* dump);
 
 #ifdef __cplusplus

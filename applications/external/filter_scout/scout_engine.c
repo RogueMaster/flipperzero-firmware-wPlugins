@@ -1,10 +1,13 @@
 #include "scout_engine.h"
+#include "scout_mfc.h"
+#include "scout_xtx.h"
 
 #include <furi.h>
 #include <furi_hal_info.h>
 #include <furi_hal_nfc.h>
 #include <nfc/nfc_device.h>
 #include <nfc/nfc_listener.h>
+#include <nfc/protocols/mf_classic/mf_classic.h>
 #include <nfc/protocols/mf_ultralight/mf_ultralight.h>
 #include <toolbox/path.h>
 
@@ -14,8 +17,8 @@
 #define SCOUT_QUEUE_LEN (128U)
 
 // Emulation starts the NFC worker (an 8 KB stack, in one block) and copies the dump (~2.2 KB
-// for an Ultralight, ~4.2 KB for any Classic), once the dump itself is loaded: the block is
-// checked before and after the load.
+// for an Ultralight, ~5 KB for any Classic with the app's own emulation), once the dump itself
+// is loaded: the block is checked before and after the load.
 // Flipper's malloc crashes instead of returning NULL, so this check is the only graceful refusal
 #define SCOUT_HEAP_FREE_MIN  (32U * 1024U)
 #define SCOUT_HEAP_BLOCK_MIN (12U * 1024U)
@@ -29,12 +32,54 @@
 struct ScoutEngine {
     Nfc* nfc;
     NfcListener* listener;
+    ScoutMfc* mfc; // Classic only, with xtx
+    ScoutXtx* xtx;
     FuriMessageQueue* queue;
     volatile uint32_t dropped; // written by the NFC worker only
     ScoutDump dump;
 };
 
-// NFC worker thread: copy and queue, never wait, allocate or log
+// A queue item is all or nothing, unlike a stream buffer that can take half a record
+static void scout_engine_queue(ScoutEngine* engine, const ScoutFrame* frame) {
+    if(furi_message_queue_put(engine->queue, frame, 0) != FuriStatusOk) engine->dropped++;
+}
+
+// Iron Logic's OTP 2 rejects a card whose nT comes at +0, about 8 slots before the chip's own
+// path can send it: to test for it, the frame after the select is taken, and an AUTH answered,
+// outside the chip
+static void scout_engine_xtx(ScoutEngine* engine) {
+    const ScoutXtxResult* res = scout_xtx_run(engine->xtx);
+    // What nfc.c does with the listener's command, which the chip's own path would have returned
+    switch(scout_mfc_take(engine->mfc, res)) {
+    case NfcCommandHalt:
+        furi_hal_nfc_listener_sleep();
+        break;
+    case NfcCommandSleep:
+        furi_hal_nfc_listener_idle();
+        break;
+    default:
+        break;
+    }
+    // A sent nT draws the next: encoded now, while the reader's {nR}{aR} comes
+    scout_xtx_prepare(engine->xtx, scout_mfc_peek_nt(engine->mfc)->data);
+    // Lost like a frame a full queue drops: it may have been a filter's
+    if(res->lost) engine->dropped++;
+    // The chip never saw the frame: the rules get it from here, its parity stripped as the
+    // chip's trace would. Stamped late, which nothing times
+    if(res->bits) {
+        ScoutFrame frame = {
+            .type = ScoutFrameTypeRx,
+            .end = DWT->CYCCNT,
+            .bits = res->bits == 7U ? 7U : 32U,
+            .len = res->bits == 7U ? 1U : 4U,
+        };
+        memcpy(frame.data, res->data, frame.len);
+        scout_engine_queue(engine, &frame);
+    }
+}
+
+// NFC worker thread: copy and queue, never allocate or log; after a Classic select, also take the
+// next frame
 static void scout_engine_trace_callback(const NfcTraceEvent* event, void* context) {
     ScoutEngine* engine = context;
 
@@ -64,10 +109,17 @@ static void scout_engine_trace_callback(const NfcTraceEvent* event, void* contex
         memcpy(frame.data, bit_buffer_get_data(event->frame), bytes);
     }
 
-    // A queue item is all or nothing, unlike a stream buffer that can take half a record
-    if(furi_message_queue_put(engine->queue, &frame, 0) != FuriStatusOk) {
-        engine->dropped++;
-    }
+    scout_engine_queue(engine, &frame);
+    if(frame.type == ScoutFrameTypeActivated && engine->xtx) scout_engine_xtx(engine);
+}
+
+// The chip's own path answers a plain AUTH, too late for +0, when the frame came after the wait:
+// its next nonce is encoded here, not in the short gap between the next select and its AUTH
+static NfcCommand scout_engine_mfc_callback(NfcGenericEvent event, void* context) {
+    ScoutEngine* engine = context;
+    const NfcCommand command = scout_mfc_run(event, engine->mfc);
+    scout_xtx_prepare(engine->xtx, scout_mfc_peek_nt(engine->mfc)->data);
+    return command;
 }
 
 static NfcCommand scout_engine_listener_callback(NfcGenericEvent event, void* context) {
@@ -183,10 +235,19 @@ ScoutStartResult scout_engine_start(ScoutEngine* engine, const char* path) {
         // Only allowed while the NFC instance is idle (it furi_checks), so before the start.
         // No raw-parity flag: it deafens the chip after a WUPA from HALT
         nfc_set_trace_callback(engine->nfc, NfcTraceFlagNone, scout_engine_trace_callback, engine);
-        // The listener copies the data, so device can be freed below
-        engine->listener =
-            nfc_listener_alloc(engine->nfc, protocol, nfc_device_get_data(device, protocol));
-        nfc_listener_start(engine->listener, scout_engine_listener_callback, engine);
+        // The listeners copy the data, so device can be freed below
+        if(protocol == NfcProtocolMfClassic) {
+            const MfClassicData* data = nfc_device_get_data(device, protocol);
+            engine->listener = nfc_listener_alloc(
+                engine->nfc, NfcProtocolIso14443_3a, mf_classic_get_base_data(data));
+            engine->mfc = scout_mfc_alloc(data);
+            engine->xtx = scout_xtx_alloc(scout_mfc_peek_nt(engine->mfc)->data);
+            nfc_listener_start(engine->listener, scout_engine_mfc_callback, engine);
+        } else {
+            engine->listener =
+                nfc_listener_alloc(engine->nfc, protocol, nfc_device_get_data(device, protocol));
+            nfc_listener_start(engine->listener, scout_engine_listener_callback, engine);
+        }
         result = ScoutStartOk;
     } while(false);
     nfc_device_free(device);
@@ -203,6 +264,12 @@ void scout_engine_stop(ScoutEngine* engine) {
     nfc_set_trace_callback(engine->nfc, NfcTraceFlagNone, NULL, NULL);
     nfc_listener_free(engine->listener);
     engine->listener = NULL;
+    if(engine->mfc) {
+        scout_mfc_free(engine->mfc);
+        engine->mfc = NULL;
+        scout_xtx_free(engine->xtx);
+        engine->xtx = NULL;
+    }
     nfc_free(engine->nfc);
     engine->nfc = NULL;
 }
@@ -233,5 +300,5 @@ bool scout_engine_sees_unanswered(void) {
 }
 
 bool scout_dump_version_ok(const ScoutDump* dump) {
-    return dump->has_version && dump->version_vendor == dump->uid0;
+    return dump->has_version && scout_rules_vendor_ok(dump->uid0, dump->version_vendor);
 }

@@ -1,6 +1,6 @@
 #pragma once
 
-// The live screen while the Flipper sits on a reader.
+// The live screen while the Flipper sits on a reader, or while Test tag runs on a tag.
 
 #include "../scout_engine.h"
 #include "../scout_rules.h"
@@ -12,8 +12,8 @@ extern "C" {
 #endif
 
 typedef enum {
-    ScoutScanStateWaiting, /**< No reader yet. */
-    ScoutScanStateTalking, /**< A reader command in the last second. */
+    ScoutScanStateWaiting, /**< No reader yet, or no tag. */
+    ScoutScanStateTalking, /**< A reader command in the last second, or a test under way. */
     ScoutScanStateQuiet, /**< No command for a second, nothing settled: polling, or cut short. */
     ScoutScanStateDone, /**< The reader is done and emulation stopped: OK for the results. */
 } ScoutScanState;
@@ -23,8 +23,8 @@ typedef struct {
     uint16_t polls;
     uint32_t frames;
     uint32_t dropped;
-    uint32_t watched; /**< Filters the firmware can see: the others get a "?". */
-    uint16_t hits[ScoutFilterCount];
+    uint32_t watched; /**< Filters the firmware can see, or a tag's settled: others get a "?". */
+    uint16_t hits[ScoutFilterCount]; /**< For a tag: non-zero = the filter caught it. */
 } ScoutScanStatus;
 
 typedef struct ScoutScan ScoutScan;
@@ -43,6 +43,9 @@ void scout_scan_set_callback(ScoutScan* scan, ScoutScanCallback callback, void* 
 
 /** The dump being emulated, for the header and the reader's chips: set once per scan. */
 void scout_scan_set_dump(ScoutScan* scan, const ScoutDump* dump);
+
+/** Test tag instead: a tag in place of the reader, the reader's chips, uid at the top right. */
+void scout_scan_set_tag(ScoutScan* scan, ScoutReader reader, const char* uid);
 
 /** Show status; phase is the animation step, one per tick. Redraws only on a visible change. */
 void scout_scan_update(ScoutScan* scan, const ScoutScanStatus* status, uint8_t phase);

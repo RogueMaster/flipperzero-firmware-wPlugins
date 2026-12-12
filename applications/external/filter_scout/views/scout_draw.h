@@ -21,6 +21,7 @@ typedef enum {
     ScoutGlyphList,
     ScoutGlyphTag,
     ScoutGlyphFolder,
+    ScoutGlyphCross,
 } ScoutGlyph;
 
 /** Bold title over a rule. Tabs are inverted: "< left" at the left says Left fires it, "right >"

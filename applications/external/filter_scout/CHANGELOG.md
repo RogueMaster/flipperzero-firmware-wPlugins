@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.4
+
+- **Test tag**, on the start screen: pick Vizit or Iron Logic, hold a tag to the Flipper's back, and the app runs that reader's filters on it the way the reader does, then shows which ones catch it
+- Vizit: Gen1 backdoor (`HALT`, then `40` in 7 bits), version check (`GET_VERSION`'s vendor byte must match the UID's first byte, or be `34` from a UID that starts with `04`) and OTP write test (`00 00 00 00` to page 3, then read back; `?` when page 3 is already zeros, or when page 3 kept its value after a write the tag didn't act on). Like the reader, the OTP test writes the old value back when the page changed, or may have, and Back waits for it (up to about 5 s) without blocking the screen. If it can't, a dialog, the Results footer and the OTP page say **Page 3 NOT restored**; the dialog gives the tag's UID and the old value and closes only on OK, the page gives the old value
+- Iron Logic: it replaces the IL Check app, with its checks split per filter: Emulator (`50` in 7 bits after the select), Gen1 (`40` in 7 bits right after the `50`, as the reader sends it: Zero answers only then), OTP 1 (the reader's flow with the RF pause, then its next poll) and OTP 2, which is new
+- OTP 2 times the tag's nonce after `AUTH`: the app keeps its receiver deaf a little longer after each `AUTH`, half a slot a step, until the nonce comes out cut, then checks 20 times that it never comes before slot +1. A nonce before +1, even once, is caught: an OTP 2.0's jitters, and the reader marks a tag the first time. OTP 2's page shows the tag's slot and its SAK's
+- Every filter but Vizit's OTP and Iron Logic's OTP 2 runs 3 times, on a fresh field each time: `caught 1/3` when the tag failed only some of the runs that counted, `?` with fewer than 2. OK on a filter opens what the tag answered; **Looks like** lists the known tags that pass and fail the same filters. **Left** tests again
+- Test tag writes nothing but Vizit's page 3, which it puts back if the write changed it, or may have, and never completes an authentication: it sends `AUTH` only to time the nonce
+- Vizit's version check also takes `34` from a UID that starts with `04`, as the reader does: Scan reader no longer says **Dump fails version check** for such a dump
+- README: screenshots of Test tag; the start screen shows it
+- README: the tag table marks passes, fails and unknowns with ✅, ❌ and ❓
+
+## 1.3
+
+- Iron Logic's OTP 2: the reader times the card's nonce after its first `AUTH` and rejects one in the earliest slot ISO 14443-A allows (+0), as OTP 2.0 sends it; it then marks the card in sector 2. For Classic dumps the app now runs its own emulation, which takes the reader's frame off the NFC chip's pins after each select and answers its `AUTH` at +0, and counts OTP 2 when the reader authenticates to sector 2
+- OTP 2 shows `no` only after a whole pass in which every `AUTH` went through on the dump's keys, answered at +0. **Scan reader**'s built-in dump has no reader's keys, so there it stays `?`: use **Advanced scan** with your card's dump
+- An Iron Logic scan no longer stops at the reader's second `AUTH`, mid-pass, which made the reader reject the emulated card: the reader selects the card again for each sector it reads. The scan now stops once the reader's pass ends: two presence checks in a row, or a restart after OTP 2 settled or can't be (#1)
+- Iron Logic's filters are named "OTP 1" and "OTP 2" (chips `OTP1` and `OTP2`). A reader without OTP 1 was called "OTP2 mode", which was wrong: the reader sends its `REQA` and blind `SELECT` either way
+- Tags: OTP 2.0 fails OTP 2, so it is listed only when the reader runs no OTP 2; MF-3 passes all four filters the app detects. The `*` now stands for the MF3 filter alone
+- Scan screen: four chips for Iron Logic, each as wide as its label needs. Tags footer without "Checks: " (`EMU+Gen1+OTP1+OTP2`), so all four fit
+
 ## 1.2
 
 - Iron Logic readers, from a MIFARE Classic dump: Emulator (`50` in 7 bits to the selected card), Gen1 (`40` in 7 bits) and OTP1 (`REQA` to the selected card, an RF pause, then a blind `SELECT`; the app spots the pause by timing). The reader's OTP2 mode, the same without the pause, checks something not known yet: its `REQA` shows under Other commands. OTP1, like Vizit's Gen1, needs API 88.33: older firmware shows `?`

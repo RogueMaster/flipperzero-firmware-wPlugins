@@ -14,24 +14,27 @@ static const char* filter_scout_start_error_text(ScoutStartResult result) {
     case ScoutStartUnsupported:
         return "Pick an Ultralight or\na Classic dump.";
     case ScoutStartBusy:
-        return "NFC is busy. Close\nother NFC apps or CLI.";
+        return FILTER_SCOUT_NFC_BUSY;
     case ScoutStartOk:
         break;
     }
     return "Can't start";
 }
 
+void filter_scout_error_dialog(FilterScoutApp* app, const char* header, const char* text) {
+    DialogMessage* message = dialog_message_alloc();
+    dialog_message_set_header(message, header, 64, 3, AlignCenter, AlignTop);
+    dialog_message_set_text(message, text, 64, 32, AlignCenter, AlignCenter);
+    dialog_message_set_buttons(message, NULL, "OK", NULL);
+    dialog_message_show(app->dialogs, message);
+    dialog_message_free(message);
+}
+
 bool filter_scout_scan_start(FilterScoutApp* app, const char* path) {
     const ScoutStartResult result =
         scout_engine_start(app->engine, path ? path : furi_string_get_cstr(app->scan_path));
     if(result != ScoutStartOk) {
-        DialogMessage* message = dialog_message_alloc();
-        dialog_message_set_header(message, "Can't scan", 64, 3, AlignCenter, AlignTop);
-        dialog_message_set_text(
-            message, filter_scout_start_error_text(result), 64, 32, AlignCenter, AlignCenter);
-        dialog_message_set_buttons(message, NULL, "OK", NULL);
-        dialog_message_show(app->dialogs, message);
-        dialog_message_free(message);
+        filter_scout_error_dialog(app, "Can't scan", filter_scout_start_error_text(result));
         return false;
     }
 
@@ -113,8 +116,9 @@ static FilterScoutApp* filter_scout_alloc(void) {
 }
 
 static void filter_scout_free(FilterScoutApp* app) {
-    // Emulation first: the NFC worker must be gone before anything it touches
+    // Emulation and the tester first: their threads must be gone before anything they touch
     scout_engine_free(app->engine);
+    if(app->tester) scout_tester_free(app->tester);
 
     view_dispatcher_remove_view(app->view_dispatcher, FilterScoutViewMenu);
     view_dispatcher_remove_view(app->view_dispatcher, FilterScoutViewScan);

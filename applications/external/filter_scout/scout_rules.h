@@ -32,7 +32,14 @@ typedef struct {
 // The engine's queue is sized from this: 128 frames = 2.5 KB
 _Static_assert(sizeof(ScoutFrame) == 20, "ScoutFrame is a 20-byte queue item");
 
-/** The reader family, picked by the dump: each runs its own filters. */
+/** The Ultralight page Vizit's OTP filter writes. */
+#define SCOUT_OTP_PAGE      (3U)
+/** UID0 and GET_VERSION vendor bytes: NXP's, and Mikron's, which every Vizit key has. */
+#define SCOUT_VENDOR_NXP    (0x04U)
+#define SCOUT_VENDOR_MIKRON (0x34U)
+
+/** The reader family, picked by the dump, or by the user in Test tag: each runs its own
+ *  filters. */
 typedef enum {
     ScoutReaderVizit, /**< Ultralight dumps, like Vizit keys. */
     ScoutReaderIronLogic, /**< MIFARE Classic dumps. */
@@ -42,12 +49,14 @@ typedef enum {
 typedef enum {
     // Vizit
     ScoutFilterGen1, /**< Sends 40(7), the Gen1 backdoor wake-up: any answer means a clone. */
-    ScoutFilterVersion, /**< GET_VERSION vendor byte must match UID[0]. */
+    ScoutFilterVersion, /**< GET_VERSION vendor byte: see scout_rules_vendor_ok(). */
     ScoutFilterOtp, /**< Writes the OTP page and reads it back. */
     // Iron Logic, in the order the reader sends them
     ScoutFilterIlEmu, /**< 50(7), HALT's first byte alone, to the selected card. */
     ScoutFilterIlGen1, /**< 40(7), the Gen1 backdoor wake-up, to the selected card. */
     ScoutFilterIlOtp1, /**< REQA to the selected card, an RF pause, a blind SELECT. */
+    /** nT at +0 or earlier fails: the reader then authenticates to sector 2 to mark the card. */
+    ScoutFilterIlOtp2,
     ScoutFilterCount,
 } ScoutFilter;
 
@@ -74,23 +83,30 @@ typedef enum {
     ScoutVerdictOk, /**< The reader finished, nothing was lost: a watched filter not seen was not run. */
 } ScoutVerdict;
 
-/** Iron Logic's OTP probe: a REQA to the selected card, the emulation's ATQA, then the SELECT. */
+/** Iron Logic's OTP 1 probe: a REQA to the selected card, the emulation's ATQA, the SELECT. */
 typedef enum {
     ScoutOtpIdle,
     ScoutOtpReqa, /**< A REQA reached the selected card, maybe OTP1's. */
     ScoutOtpAtqa, /**< The emulation answered it, ending at otp_atqa_end: the SELECT is next. */
 } ScoutOtp;
 
+/** Iron Logic's plain AUTH, done once the emulation's aT shows the reader has the dump's key. */
+typedef enum {
+    ScoutAuthIdle,
+    ScoutAuthSent, /**< The reader's AUTH: nT follows, from the chip or sent outside it. */
+    ScoutAuthAnswered, /**< The reader's {nR}{aR}. */
+} ScoutAuth;
+
 typedef struct {
     uint8_t reader; /**< ScoutReader. */
-    bool version_ok; /**< The dump's GET_VERSION vendor byte equals its UID[0]. */
+    bool version_ok; /**< The dump's GET_VERSION passes scout_rules_vendor_ok(). */
     /** The firmware traces frames to a halted or idle tag: Vizit's Gen1, Iron Logic's OTP1. */
     bool sees_unanswered;
 
     uint16_t hits[ScoutFilterCount];
     uint16_t polls;
-    /** Polls the reader finished checking. Vizit: a PACK, then a HALT or a NAK. Iron Logic: the
-     *  first AUTH, as its filters come before it. */
+    /** Polls the reader finished checking. Vizit: a PACK, then a HALT or a NAK. Iron Logic: an
+     *  AUTH, as EMU, Gen1 and OTP 1 come before the first. */
     uint16_t checks;
     uint32_t frames;
     uint32_t
@@ -107,11 +123,23 @@ typedef struct {
 
     uint8_t last_cmd; /**< The previous reader command with a good CRC, 0 after anything else. */
     bool poll_authed; /**< This poll got a PACK (Vizit) or sent its AUTH (Iron Logic). */
+    bool poll_heard; /**< This poll had a reader frame, polling a sleeping tag aside. */
     bool encrypted; /**< Iron Logic: past the AUTH, so the frames are ciphertext. */
+    /** Iron Logic: a poll after a check had no AUTH: the pass ended, broke off or starts over. */
+    bool auth_gap;
+    uint8_t quiet_polls; /**< Iron Logic: polls in a row after a check, with nothing in them. */
+    /** Iron Logic: polls with nothing in them followed the checks: the reader finished its pass
+     *  and now only checks the card is there. */
+    bool pass_over;
+    uint8_t auth; /**< ScoutAuth, in this poll. */
+    /** Iron Logic: OTP 2 can't be "no": an AUTH may not have gone through at +0 on the dump's
+     *  keys. */
+    bool pass_unsure;
     uint8_t otp; /**< ScoutOtp, in this poll. */
     uint32_t otp_atqa_end; /**< As ScoutFrame.end. */
     /** Filters whose settling frame went unseen, unknown until one is seen: Iron Logic's OTP1
-     *  after a REQA with no SELECT right after it. */
+     *  after a REQA with no SELECT right after it. OTP2, unknown until a clean pass, is not kept
+     *  here: scout_rules_watched works it out. */
     uint32_t unresolved;
 } ScoutRules;
 
@@ -123,6 +151,9 @@ void scout_rules_reset(
 
 /** @return the filters a reader family runs, as SCOUT_FILTER_BIT flags. */
 uint32_t scout_rules_reader_filters(ScoutReader reader);
+
+/** Vizit's version check: the vendor byte matches UID0, or an NXP UID answers Mikron's. */
+bool scout_rules_vendor_ok(uint8_t uid0, uint8_t vendor);
 
 /** @return the filter at index n among filters (SCOUT_FILTER_BIT flags), ScoutFilterCount past
  *  the last: maps a menu row to its filter. */
@@ -141,6 +172,10 @@ uint32_t scout_rules_unseeable(const ScoutRules* rules);
 /** @return the reader's filters this scan can see, so "not seen" can mean "not run". */
 uint32_t scout_rules_watched(const ScoutRules* rules);
 
+/** @return whether Iron Logic's pass ended with every AUTH on the dump's keys: only then can
+ *  OTP 2, which shows at the pass's end, be "no". */
+bool scout_rules_il_pass_clean(const ScoutRules* rules);
+
 /** @return the filters seen, and those the reader may have run unseen: what a blank must pass. */
 uint32_t scout_rules_may_check(const ScoutRules* rules);
 
@@ -151,7 +186,8 @@ uint32_t scout_rules_others(const ScoutRules* rules);
 ScoutVerdict scout_rules_verdict(const ScoutRules* rules);
 
 /** @return whether scanning on adds nothing: the reader reached an outcome it can't leave (a
- *  finished check, or a stop at the dump), then repeated it or went quiet. */
+ *  finished check, or a stop at the dump), then repeated it or went quiet. Iron Logic: once its
+ *  pass is over. */
 bool scout_rules_done(const ScoutRules* rules, bool quiet);
 
 /** @return the name of a command byte in the reader's protocol, NULL when unknown. */

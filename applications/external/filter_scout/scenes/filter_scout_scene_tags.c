@@ -27,27 +27,26 @@ static bool filter_scout_scene_tags_blocker(const ScoutRules* rules, char* text,
     return false;
 }
 
-// "Checks: VER+OTP": "?" after a check the reader may have run unseen, "+?" for commands the
-// app does not know. No spaces: all three, a "?" and "+?" already take 124 of 128 px
+// "EMU+Gen1+OTP1+OTP2?": the checks counted, "?" after one the reader may have run unseen, "+?"
+// for commands the app does not know. No "Checks: " or spaces: Iron Logic's four, two "?" and
+// "+?" already take 125 of 128 px
 static void filter_scout_scene_tags_footer(
     const ScoutRules* rules,
     uint32_t checks,
     char* footer,
     size_t size) {
     const uint32_t found = scout_rules_found(rules);
-    strlcpy(footer, "Checks: ", size);
-    bool first = true;
+    footer[0] = '\0';
     for(size_t i = 0; i < ScoutFilterCount; i++) {
         if(!(checks & SCOUT_FILTER_BIT(i))) continue;
-        if(!first) strlcat(footer, "+", size);
+        if(footer[0]) strlcat(footer, "+", size);
         strlcat(footer, scout_kb_filters[i].chip, size);
         if(!(found & SCOUT_FILTER_BIT(i))) strlcat(footer, "?", size);
-        first = false;
     }
     if(scout_rules_others(rules)) {
-        strlcat(footer, first ? "?" : "+?", size);
-    } else if(first) {
-        strlcat(footer, "none", size);
+        strlcat(footer, footer[0] ? "+?" : "?", size);
+    } else if(!footer[0]) {
+        strlcpy(footer, "No checks", size);
     }
 }
 

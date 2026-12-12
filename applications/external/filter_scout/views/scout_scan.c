@@ -7,6 +7,9 @@
 #define SCOUT_CHIP_TOP    (52)
 #define SCOUT_CHIP_GAP    (1)
 #define SCOUT_CHIP_HEIGHT (12)
+// Inside the frame, each side of the label: at 2, Iron Logic's four with "?" need 131 px of 128
+#define SCOUT_CHIP_PAD    (1)
+#define SCOUT_CHIP_LABEL  (8)
 #define SCOUT_DIVIDER_X   (58)
 #define SCOUT_TEXT_X      (63)
 
@@ -19,6 +22,7 @@ struct ScoutScan {
 typedef struct {
     char file[SCOUT_DUMP_FILE_MAX];
     char tag[SCOUT_DUMP_NAME_MAX];
+    bool tag_test; // Test tag: file is the title, tag the UID
     uint32_t filters; // the reader's: one chip each
     ScoutScanStatus status;
     uint8_t waves;
@@ -51,7 +55,7 @@ static uint8_t scout_scan_waves(ScoutScanState state, uint8_t phase) {
     return 1;
 }
 
-// A check in a disc where the waves were: the reader is done
+// A check in a disc where the waves were: the reader, or the test, is done
 static void scout_scan_draw_done_badge(Canvas* canvas) {
     const int32_t cx = 42;
     const int32_t cy = 33;
@@ -74,6 +78,16 @@ static void scout_scan_draw_hint(Canvas* canvas, int32_t y, const char* key, con
     canvas_draw_str(canvas, SCOUT_TEXT_X + 18, y, what);
 }
 
+// A card with its antenna coil and chip, where the reader would be
+static void scout_scan_draw_card(Canvas* canvas, uint8_t waves) {
+    canvas_draw_rframe(canvas, 4, 17, 22, 32, 3);
+    canvas_draw_rframe(canvas, 7, 20, 16, 26, 2);
+    canvas_draw_box(canvas, 12, 29, 6, 8);
+    for(uint8_t i = 0; i < waves; i++) {
+        scout_scan_draw_wave(canvas, 22, 33, 10 + i * 8);
+    }
+}
+
 static void scout_scan_draw_reader(Canvas* canvas, uint8_t waves) {
     // Reader with a display and a keypad
     canvas_draw_rframe(canvas, 4, 17, 22, 32, 3);
@@ -88,8 +102,16 @@ static void scout_scan_draw_reader(Canvas* canvas, uint8_t waves) {
     }
 }
 
-// Filled once the reader ran the filter, "?" while the firmware can't see it. No count: three
-// 42 px chips leave no room for one, and Results has it
+// As wide as the chip's label with its "?": an even share of four leaves "OTP2?" touching its
+// frame
+static int32_t scout_scan_chip_min_width(Canvas* canvas, const ScoutFilterInfo* info) {
+    char label[SCOUT_CHIP_LABEL];
+    snprintf(label, sizeof(label), "%s?", info->chip);
+    return canvas_string_width(canvas, label) + 2 * (1 + SCOUT_CHIP_PAD);
+}
+
+// Filled once the reader ran the filter, or the filter caught the tag; "?" while it can't tell.
+// No count: four chips leave no room for one, and Results has it
 static void scout_scan_draw_chip(
     Canvas* canvas,
     int32_t x,
@@ -97,7 +119,7 @@ static void scout_scan_draw_chip(
     const ScoutFilterInfo* info,
     bool hit,
     bool watched) {
-    char label[8];
+    char label[SCOUT_CHIP_LABEL];
     snprintf(label, sizeof(label), "%s%s", info->chip, hit || watched ? "" : "?");
     if(hit) {
         canvas_draw_rbox(canvas, x, SCOUT_CHIP_TOP, width, SCOUT_CHIP_HEIGHT, 3);
@@ -124,7 +146,11 @@ static void scout_scan_draw(Canvas* canvas, void* data) {
     }
     scout_draw_header_info(canvas, model->file, info);
 
-    scout_scan_draw_reader(canvas, model->waves);
+    if(model->tag_test) {
+        scout_scan_draw_card(canvas, model->waves);
+    } else {
+        scout_scan_draw_reader(canvas, model->waves);
+    }
     if(status->state == ScoutScanStateDone) scout_scan_draw_done_badge(canvas);
     canvas_draw_line(canvas, SCOUT_DIVIDER_X, 17, SCOUT_DIVIDER_X, 48);
 
@@ -135,12 +161,17 @@ static void scout_scan_draw(Canvas* canvas, void* data) {
         [ScoutScanStateDone] = "DONE",
     };
     canvas_set_font(canvas, FontPrimary);
-    canvas_draw_str(canvas, SCOUT_TEXT_X, 26, states[status->state]);
+    const bool testing = model->tag_test && status->state == ScoutScanStateTalking;
+    canvas_draw_str(canvas, SCOUT_TEXT_X, 26, testing ? "TESTING" : states[status->state]);
 
     canvas_set_font(canvas, FontSecondary);
     if(status->state == ScoutScanStateWaiting) {
-        canvas_draw_str(canvas, SCOUT_TEXT_X, 37, "Hold Flipper");
-        canvas_draw_str(canvas, SCOUT_TEXT_X, 46, "to the reader");
+        canvas_draw_str(canvas, SCOUT_TEXT_X, 37, model->tag_test ? "Hold a tag" : "Hold Flipper");
+        canvas_draw_str(
+            canvas, SCOUT_TEXT_X, 46, model->tag_test ? "to the back" : "to the reader");
+    } else if(testing) {
+        canvas_draw_str(canvas, SCOUT_TEXT_X, 37, "Keep the tag");
+        canvas_draw_str(canvas, SCOUT_TEXT_X, 46, "still");
     } else if(status->state == ScoutScanStateDone) {
         // Results has the counts
         scout_scan_draw_hint(canvas, 37, NULL, "Again");
@@ -152,13 +183,22 @@ static void scout_scan_draw(Canvas* canvas, void* data) {
         canvas_draw_str(canvas, SCOUT_TEXT_X, 46, line);
     }
 
-    // The chips share the row
+    // The chips share the row: each gets its label's width and an even share of the rest, the
+    // last whatever the division leaves
     const int32_t chips = __builtin_popcount(model->filters);
     if(!chips) return;
-    const int32_t width = (128 + SCOUT_CHIP_GAP) / chips - SCOUT_CHIP_GAP;
-    int32_t x = 0;
+    int32_t min_width[ScoutFilterCount];
+    int32_t spare = 128 + SCOUT_CHIP_GAP;
     for(size_t i = 0; i < ScoutFilterCount; i++) {
         if(!(model->filters & SCOUT_FILTER_BIT(i))) continue;
+        min_width[i] = scout_scan_chip_min_width(canvas, &scout_kb_filters[i]);
+        spare -= min_width[i] + SCOUT_CHIP_GAP;
+    }
+    int32_t x = 0;
+    int32_t left = chips;
+    for(size_t i = 0; i < ScoutFilterCount; i++) {
+        if(!(model->filters & SCOUT_FILTER_BIT(i))) continue;
+        const int32_t width = --left ? min_width[i] + spare / chips : 128 - x;
         scout_scan_draw_chip(
             canvas,
             x,
@@ -222,7 +262,24 @@ void scout_scan_set_dump(ScoutScan* scan, const ScoutDump* dump) {
         {
             strlcpy(model->file, dump->file, sizeof(model->file));
             strlcpy(model->tag, dump->name, sizeof(model->tag));
+            model->tag_test = false;
             model->filters = scout_rules_reader_filters(dump->reader);
+        },
+        true);
+}
+
+void scout_scan_set_tag(ScoutScan* scan, ScoutReader reader, const char* uid) {
+    furi_check(scan);
+    furi_check(reader < ScoutReaderCount);
+    furi_check(uid);
+    with_view_model(
+        scan->view,
+        ScoutScanModel * model,
+        {
+            strlcpy(model->file, "Test tag", sizeof(model->file));
+            strlcpy(model->tag, uid, sizeof(model->tag));
+            model->tag_test = true;
+            model->filters = scout_rules_reader_filters(reader);
         },
         true);
 }
