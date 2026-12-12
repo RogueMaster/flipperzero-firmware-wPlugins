@@ -464,11 +464,12 @@ cleanup:
 static uint8_t parse_assertion(
     const uint8_t* data, size_t length, uint8_t client_hash[32],
     const uint8_t** rp_id, size_t* rp_length,
-    const uint8_t* credential_ids[32], size_t* credential_count) {
+    const uint8_t* credential_ids[32], size_t* credential_count, bool* up_requested) {
     Reader reader = {data, length, 0};
     uint64_t count;
     bool client_found = false, rp_found = false, uv_requested = false;
     *credential_count = 0;
+    *up_requested = true;
     if(!enter(&reader, 5, &count)) return CK_CTAP2_ERR_INVALID_CBOR;
     while(count-- != 0U) {
         uint64_t key;
@@ -522,6 +523,8 @@ static uint8_t parse_assertion(
                     return CK_CTAP2_ERR_INVALID_CBOR;
                 if(name_length == 2U && memcmp(name, "uv", 2) == 0 && value == 21U)
                     uv_requested = true;
+                if(name_length == 2U && memcmp(name, "up", 2) == 0 && value == 20U)
+                    *up_requested = false;
             }
         } else if(!skip_item(&reader, 0)) return CK_CTAP2_ERR_INVALID_CBOR;
     }
@@ -538,8 +541,10 @@ static uint8_t get_assertion(
     CkCtap2Credential credential;
     const uint8_t *rp_id = NULL, *credential_ids[32];
     size_t rp_length = 0, record_length = 0, signature_length = 0, credential_count = 0;
+    bool up_requested = true;
     uint8_t status = parse_assertion(
-        data, length, client_hash, &rp_id, &rp_length, credential_ids, &credential_count);
+        data, length, client_hash, &rp_id, &rp_length, credential_ids, &credential_count,
+        &up_requested);
     Writer out = {response, capacity, 0, true};
     if(status != CK_CTAP2_OK) return fail_response(status, response, capacity, response_length);
     if(!authenticator->platform.load_credential || !authenticator->platform.user_present)
@@ -565,7 +570,9 @@ static uint8_t get_assertion(
     if(!found) {
         status = CK_CTAP2_ERR_NO_CREDENTIALS; goto cleanup;
     }
-    if(!authenticator->platform.user_present(authenticator->platform.context)) {
+    bool silent = !up_requested && authenticator->platform.silent_allowed &&
+                  authenticator->platform.silent_allowed(authenticator->platform.context, rp_hash);
+    if(!silent && !authenticator->platform.user_present(authenticator->platform.context)) {
         status = authenticator->platform.was_cancelled &&
                          authenticator->platform.was_cancelled(authenticator->platform.context) ?
                      CK_CTAP2_ERR_KEEPALIVE_CANCEL :
@@ -573,7 +580,7 @@ static uint8_t get_assertion(
         goto cleanup;
     }
     memcpy(auth_data, rp_hash, 32);
-    auth_data[32] = 0x01U;
+    auth_data[32] = silent ? 0x00U : 0x01U;
     if(credential.sign_count != UINT32_MAX) ++credential.sign_count;
     auth_data[33] = (uint8_t)(credential.sign_count >> 24);
     auth_data[34] = (uint8_t)(credential.sign_count >> 16);
@@ -614,11 +621,13 @@ cleanup:
     return true;
 }
 
-static bool get_info(uint8_t* response, size_t capacity, size_t* length) {
+static bool get_info(bool hivekey, uint8_t* response, size_t capacity, size_t* length) {
     Writer out = {response, capacity, 0, true};
     put_byte(&out, CK_CTAP2_OK);
-    put_head(&out, 5, 4);
+    put_head(&out, 5, hivekey ? 5 : 4);
     put_uint(&out, 1); put_head(&out, 4, 1); put_text(&out, "FIDO_2_0");
+    /* Extension tag lets the desktop watcher tell HiveKey mode from FIDO2 mode. */
+    if(hivekey) { put_uint(&out, 2); put_head(&out, 4, 1); put_text(&out, "hivekey"); }
     put_uint(&out, 3); put_bytes(&out, (const uint8_t[16]){0}, 16);
     put_uint(&out, 4); put_head(&out, 5, 2);
     put_text(&out, "rk"); put_byte(&out, 0xf4U);
@@ -639,7 +648,9 @@ bool ck_ctap2_handle(
         if(request_length != 1U)
             return fail_response(CK_CTAP2_ERR_INVALID_LENGTH, response, response_capacity,
                                  response_length);
-        return get_info(response, response_capacity, response_length);
+        return get_info(
+            authenticator->platform.silent_allowed != NULL,
+            response, response_capacity, response_length);
     }
     if(request[0] == CK_CTAP2_CMD_MAKE_CREDENTIAL)
         return make_credential(authenticator, request + 1, request_length - 1U,

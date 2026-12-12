@@ -1,91 +1,140 @@
 #!/usr/bin/env python3
 """HiveKey desktop companion for CK42X PassVault.
 
-Buzz Off: lock this computer when the Flipper's Bluetooth goes quiet.
-Tap In:   enroll the Flipper (or a backup key) for the lock screen via pam_u2f.
-Fallback: the account password always works; keys can be revoked; vault backups.
+Plug in: open HiveKey on the Flipper, plug it into the locked computer, it unlocks.
+Pull it: the computer locks.
 
-Stdlib only. Nothing here needs root; PAM changes are printed for you to apply.
+How: Omarchy's lock screen runs its "fingerprint" PAM flow by itself, no Enter needed.
+HiveKey installs that flow as pam_echo -> wait for the Flipper -> pam_u2f (no button),
+and `hivekey watch` locks on unplug and wakes the lock screen on plug-in.
+The account password always keeps working: its PAM stack is never edited.
+
+Stdlib only. Nothing here needs root; root steps are printed for you to run.
 """
 import argparse
 import getpass
 import json
 import os
 import pathlib
-import queue
 import re
 import shutil
 import subprocess
 import sys
-import threading
 import time
 
 ORIGIN = "pam://hivekey"
-PAM_FILE = pathlib.Path("/etc/pam.d/omarchy-lock-password")
-PAM_MARK = "# hivekey tap-in (remove: hivekey pam uninstall)"
+FLIPPER_U2F_HID = "HID_ID=0003:00000483:00005741"
+PAM_FILE = pathlib.Path("/etc/pam.d/omarchy-lock-fingerprint")
+PAM_MARK = "# hivekey plug-in unlock (remove: hivekey pam uninstall)"
+WAITER_PATH = "/usr/local/libexec/hivekey-wait"
+
+# Omarchy's lock runs this stack in a loop while locked. Any non-error message
+# (pam_echo) marks an attempt as reaching the device, which keeps the retry at
+# 250 ms instead of backing off to 40 s. The waiter blocks (cheaply) until the
+# Flipper's U2F node is usable, so the loop is idle while the Flipper is away.
+# Only pam_u2f can grant: echo is optional, the waiter is requisite.
 # Never add nouserok: it makes pam_u2f SUCCEED for a user with no enrolled key.
-PAM_LINE = f"auth       [success=3 default=ignore]  pam_u2f.so cue origin={ORIGIN} appid={ORIGIN}"
+FINGERPRINT_PAM = f"""#%PAM-1.0
+{PAM_MARK}
+auth       optional    pam_echo.so HiveKey
+auth       requisite   pam_exec.so quiet {WAITER_PATH}
+auth       required    pam_u2f.so origin={ORIGIN} appid={ORIGIN} userpresence=0
+account    include     system-local-login
+"""
+
+WAITER = f"""#!/bin/sh
+# hivekey: succeed once a Flipper U2F node is present and openable, else give up after ~15 s.
+PATH=/usr/bin:/bin
+i=0
+while [ "$i" -lt 60 ]; do
+  for d in /sys/class/hidraw/hidraw*; do
+    if grep -qs '{FLIPPER_U2F_HID}' "$d/device/uevent"; then
+      n="/dev/${{d##*/}}"
+      [ -r "$n" ] && [ -w "$n" ] && exit 0
+    fi
+  done
+  sleep 0.25
+  i=$((i + 1))
+done
+exit 1
+"""
+
+# Omarchy only starts its automatic PAM flow when `fprintd-list` reports an
+# enrolled finger. This shim reports one so the HiveKey stack above runs.
+FPRINTD_SHIM = """#!/bin/sh
+# hivekey: lets Omarchy's lock screen run /etc/pam.d/omarchy-lock-fingerprint (HiveKey).
+echo "Fingerprints for user ${1:-$USER} on HiveKey:"
+echo ' - #0: hivekey'
+"""
 
 XDG_CONFIG = pathlib.Path(os.environ.get("XDG_CONFIG_HOME", pathlib.Path.home() / ".config"))
 XDG_STATE = pathlib.Path(os.environ.get("XDG_STATE_HOME", pathlib.Path.home() / ".local/state"))
 XDG_DATA = pathlib.Path(os.environ.get("XDG_DATA_HOME", pathlib.Path.home() / ".local/share"))
 CONFIG_DIR = XDG_CONFIG / "hivekey"
-CONFIG_FILE = CONFIG_DIR / "config.json"
 KEYS_FILE = CONFIG_DIR / "keys.json"
 AUTHFILE = XDG_CONFIG / "Yubico" / "u2f_keys"  # pam_u2f default location
 OFF_FLAG = XDG_STATE / "hivekey" / "off"
 BACKUP_DIR = XDG_DATA / "hivekey" / "backups"
+SHIM_PATH = pathlib.Path.home() / ".local/bin/fprintd-list"
 FLIPPER_APP_DATA = "/ext/apps_data/ck42x_passvault"
-
-DEFAULTS = {"mac": None, "grace_s": 20, "rssi_floor": None, "lock_cmd": ["omarchy-system-lock"]}
-
-ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]|\x01|\x02")
-RSSI = re.compile(r"RSSI:\s*(?:0x[0-9a-fA-F]+\s*\((-?\d+)\)|(-?\d+))")
+LOCK_CMD = ["omarchy-system-lock"]
+WAKE_CMD = ["omarchy-shell", "lock", "wake"]
+IS_LOCKED_CMD = ["omarchy-shell", "lock", "isLocked"]
 
 
 # ---------------------------------------------------------------- pure logic
 
 
-class Tether:
-    """Walk-away state: arms on a sighting, fires once after `grace_s` of silence."""
+class Plug:
+    """Key in means open, key out means locked.
 
-    def __init__(self, grace_s):
-        self.grace_s = grace_s
-        self.last_seen = None
-        self.fired = False
+    step() returns "unlock" (wake the lock screen so its PAM flow sees the key),
+    "lock", or None. One wake per lock; one lock per unplug.
+    """
 
-    def seen(self, now):
-        self.last_seen = now
-        self.fired = False
+    def __init__(self):
+        self.armed = False
+        self.poked = False
 
-    def tick(self, now, enabled=True):
+    def step(self, hivekey, locked, enabled=True):
         if not enabled:
-            self.last_seen = None  # re-enabling waits for a fresh sighting
-            return False
-        if self.last_seen is None or self.fired:
-            return False
-        if now - self.last_seen >= self.grace_s:
-            self.fired = True
+            self.armed = self.poked = False
+            return None
+        if hivekey:
+            self.armed = True
+            if not locked:
+                self.poked = False
+                return None
+            if self.poked:
+                return None
+            self.poked = True
+            return "unlock"
+        self.poked = False
+        if self.armed:
+            self.armed = False
+            return "lock"
+        return None
+
+
+def flipper_hidraws(uevents):
+    """{"hidrawN": uevent text} -> sorted /dev paths of Flipper U2F nodes."""
+    return sorted(f"/dev/{name}" for name, text in uevents.items() if FLIPPER_U2F_HID in text)
+
+
+def is_hivekey_info(text):
+    """fido2-token -I output -> True when PassVault is in HiveKey mode."""
+    for line in text.splitlines():
+        key, _, value = line.partition(":")
+        if key.strip() == "extension strings" and "hivekey" in value.split(", ") + value.split():
             return True
-        return False
+    return False
 
 
-def parse_sighting(line, mac):
-    """(seen, rssi) for one bluetoothctl line about `mac`."""
-    line = ANSI.sub("", line)
-    if mac.upper() not in line.upper() or "[DEL]" in line:
-        return (False, None)
-    m = RSSI.search(line)
-    if not m:
-        return (True, None)
-    return (True, int(m.group(1) or m.group(2)))
-
-
-def counts_as_near(sighting, rssi_floor=None):
-    seen, rssi = sighting
-    if not seen:
-        return False
-    return rssi_floor is None or rssi is None or rssi >= rssi_floor
+def enroll_command(device):
+    cmd = ["pamu2fcfg", "-n", "-P", f"-o{ORIGIN}", f"-i{ORIGIN}"]
+    if device:
+        cmd += ["-d", device]
+    return cmd
 
 
 def credential_from_pamu2fcfg(output):
@@ -134,35 +183,7 @@ def authfile_remove(text, user, key_handle):
     return ("".join(f"{l}\n" for l in out), removed)
 
 
-def pam_with_tap_in(text):
-    if PAM_MARK in text:
-        return text
-    lines = text.splitlines(keepends=True)
-    pre = [i for i, l in enumerate(lines) if "pam_faillock.so" in l and "preauth" in l]
-    unix = [i for i, l in enumerate(lines) if re.match(r"\s*auth\s.*pam_unix\.so", l)]
-    permit = [i for i, l in enumerate(lines) if "pam_permit.so" in l]
-    if len(pre) != 1 or len(unix) != 1 or len(permit) != 1 or not pre[0] < unix[0] < permit[0]:
-        raise ValueError("unexpected omarchy-lock-password layout; refusing to edit")
-    if permit[0] - pre[0] != 4:
-        raise ValueError("success=3 jump would not land on pam_permit; refusing to edit")
-    lines[pre[0] + 1 : pre[0] + 1] = [PAM_MARK + "\n", PAM_LINE + "\n"]
-    return "".join(lines)
-
-
-def pam_without_tap_in(text):
-    return "".join(
-        l for l in text.splitlines(keepends=True) if PAM_MARK not in l and f"origin={ORIGIN}" not in l
-    )
-
-
 # ---------------------------------------------------------------- io helpers
-
-
-def load_config():
-    cfg = dict(DEFAULTS)
-    if CONFIG_FILE.exists():
-        cfg.update(json.loads(CONFIG_FILE.read_text()))
-    return cfg
 
 
 def save_json(path, data):
@@ -195,77 +216,84 @@ def notify(msg):
     print(msg, flush=True)
 
 
-def run_lock(cfg):
-    subprocess.run(cfg["lock_cmd"], check=False)
-
-
-def bluetoothctl_lines(stop):
-    """Yield bluetoothctl output lines while LE discovery runs with duplicate reports on."""
-    proc = subprocess.Popen(
-        ["bluetoothctl"],
-        stdin=subprocess.PIPE,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-        text=True,
-        bufsize=1,
-    )
-    q = queue.Queue()
-
-    def pump():
-        for line in proc.stdout:
-            q.put(line)
-        q.put(None)
-
-    threading.Thread(target=pump, daemon=True).start()
-
-    def send(cmd):
-        proc.stdin.write(cmd + "\n")
-        proc.stdin.flush()
-
-    for cmd in ("menu scan", "transport le", "duplicate-data on", "back", "scan on"):
-        send(cmd)
-    last_kick = time.monotonic()
-    try:
-        while not stop.is_set():
-            if time.monotonic() - last_kick > 60:
-                send("scan on")  # another client may have stopped discovery
-                last_kick = time.monotonic()
-            try:
-                line = q.get(timeout=1)
-            except queue.Empty:
-                yield None
-                continue
-            if line is None:
-                return
-            yield line
-    finally:
+def read_uevents():
+    out = {}
+    for d in pathlib.Path("/sys/class/hidraw").glob("hidraw*"):
         try:
-            send("scan off")
-            send("quit")
-        except (BrokenPipeError, OSError):
+            out[d.name] = (d / "device/uevent").read_text()
+        except OSError:
             pass
-        proc.terminate()
+    return out
+
+
+def probe_hivekey(node):
+    """True/False once the node answers getInfo; None if it is not ready yet."""
+    if not os.access(node, os.R_OK | os.W_OK):
+        return None
+    try:
+        res = subprocess.run(["fido2-token", "-I", node], capture_output=True, text=True, timeout=5)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return is_hivekey_info(res.stdout) if res.returncode == 0 else None
+
+
+def is_locked():
+    try:
+        res = subprocess.run(IS_LOCKED_CMD, capture_output=True, text=True, timeout=5)
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return res.stdout.strip() == "true"
 
 
 # ---------------------------------------------------------------- commands
 
 
+def cmd_watch(args):
+    plug = Plug()
+    modes = {}  # node -> True/False (HiveKey or plain FIDO2), tries
+    tries = {}
+    print("HiveKey watching USB (plug in: unlock, pull: lock)", flush=True)
+    while True:
+        nodes = flipper_hidraws(read_uevents())
+        for gone in set(modes) - set(nodes):
+            modes.pop(gone)
+        for gone in set(tries) - set(nodes):
+            tries.pop(gone)
+        for node in nodes:
+            if node in modes:
+                continue
+            mode = probe_hivekey(node)
+            tries[node] = tries.get(node, 0) + 1
+            if mode is not None or tries[node] >= 20:
+                modes[node] = bool(mode)
+                print(f"{node}: {'HiveKey' if mode else 'plain FIDO2 (ignored)'}", flush=True)
+        hivekey = any(modes.values())
+        action = plug.step(hivekey, is_locked() if hivekey else False, enabled=enabled())
+        if action == "unlock":
+            print("HiveKey in while locked: waking the lock screen", flush=True)
+            if not args.dry_run:
+                subprocess.run(WAKE_CMD, capture_output=True, check=False)
+        elif action == "lock":
+            print("HiveKey pulled: locking", flush=True)
+            if not args.dry_run:
+                subprocess.run(LOCK_CMD, check=False)
+        time.sleep(args.interval)
+
+
 def cmd_status(args):
-    cfg = load_config()
     keys = load_keys()
     pam = PAM_FILE.read_text() if PAM_FILE.exists() else ""
-    print(f"Buzz Off:  {'on' if enabled() else 'OFF (kill switch)'}")
-    print(f"Flipper:   {cfg['mac'] or 'not learned (run: hivekey learn)'}")
-    print(f"Grace:     {cfg['grace_s']} s, RSSI floor {cfg['rssi_floor']}")
-    print(f"Tap In:    {'installed in ' + str(PAM_FILE) if PAM_MARK in pam else 'not installed'}")
-    print(f"Keys:      {', '.join(keys) if keys else 'none enrolled'}")
+    unit = subprocess.run(
+        ["systemctl", "--user", "is-active", "hivekey"], capture_output=True, text=True
+    ).stdout.strip()
+    print(f"Watcher:   {unit or 'unknown'}{'' if enabled() else ' (switched OFF: hivekey on)'}")
+    print(f"PAM flow:  {'installed' if PAM_MARK in pam else 'not installed' if not pam else 'OTHER (real fingerprint setup; left alone)'}")
+    print(f"Waiter:    {'present' if os.access(WAITER_PATH, os.X_OK) else 'missing'}")
+    print(f"Shim:      {'present' if SHIM_PATH.exists() else 'missing (run install.sh)'}")
     print(f"pam_u2f:   {'present' if pathlib.Path('/usr/lib/security/pam_u2f.so').exists() else 'missing (sudo pacman -S pam-u2f)'}")
-    if PAM_MARK in pam and len(keys) < 2:
-        print("WARNING:   only one key enrolled; enroll a backup (hivekey enroll --label backup)")
-
-
-def cmd_lock(args):
-    run_lock(load_config())
+    print(f"Keys:      {', '.join(keys) if keys else 'none enrolled (hivekey enroll --label flipper)'}")
+    nodes = flipper_hidraws(read_uevents())
+    print(f"Flipper:   {', '.join(f'{n} {probe_hivekey(n)}' for n in nodes) if nodes else 'not plugged in as a security key'}")
 
 
 def cmd_switch(args):
@@ -276,65 +304,7 @@ def cmd_switch(args):
         OFF_FLAG.touch()
     else:
         OFF_FLAG.unlink(missing_ok=True)
-    notify(f"Buzz Off {'disarmed' if args.state == 'off' else 'armed'}")
-
-
-def cmd_learn(args):
-    cfg = load_config()
-    if args.mac:
-        cfg["mac"] = args.mac.upper()
-        save_json(CONFIG_FILE, cfg)
-        print(f"Saved {cfg['mac']}")
-        return
-    pattern = re.compile(args.pattern, re.I)
-    print(f"Scanning {args.seconds} s for names matching /{args.pattern}/ ...")
-    stop = threading.Event()
-    found = {}
-    deadline = time.monotonic() + args.seconds
-    for line in bluetoothctl_lines(stop):
-        if time.monotonic() > deadline:
-            stop.set()
-        if not line:
-            continue
-        m = re.search(r"Device ([0-9A-F:]{17}) (.+)$", ANSI.sub("", line).strip(), re.I)
-        if m and pattern.search(m.group(2)) and "RSSI" not in m.group(2):
-            found[m.group(1).upper()] = m.group(2)
-    if len(found) == 1:
-        mac = next(iter(found))
-        cfg["mac"] = mac
-        save_json(CONFIG_FILE, cfg)
-        print(f"Learned {found[mac]} at {mac}")
-    else:
-        print("Candidates:" if found else "Nothing matched. Is Bluetooth ON on the Flipper?")
-        for mac, name in found.items():
-            print(f"  {mac}  {name}   -> hivekey learn --mac {mac}")
-        sys.exit(1)
-
-
-def cmd_buzz_off(args):
-    cfg = load_config()
-    if not cfg["mac"]:
-        sys.exit("No Flipper learned. Run: hivekey learn")
-    grace = args.grace or cfg["grace_s"]
-    floor = args.rssi_floor if args.rssi_floor is not None else cfg["rssi_floor"]
-    tether = Tether(grace)
-    stop = threading.Event()
-    print(f"Buzz Off watching {cfg['mac']} (grace {grace} s, rssi floor {floor})", flush=True)
-    while True:
-        for line in bluetoothctl_lines(stop):
-            now = time.monotonic()
-            if line and counts_as_near(parse_sighting(line, cfg["mac"]), floor):
-                if tether.last_seen is None:
-                    print("Flipper seen; armed", flush=True)
-                tether.seen(now)
-            if tether.tick(now, enabled=enabled()):
-                if args.dry_run:
-                    print("WOULD LOCK (dry run)", flush=True)
-                else:
-                    print("Flipper gone; locking", flush=True)
-                    run_lock(cfg)
-        print("bluetoothctl exited; restarting in 5 s", flush=True)
-        time.sleep(5)
+    notify(f"HiveKey unplug-lock {'off' if args.state == 'off' else 'on'}")
 
 
 def cmd_enroll(args):
@@ -343,11 +313,8 @@ def cmd_enroll(args):
     keys = load_keys()
     if args.label in keys:
         sys.exit(f"Label {args.label!r} already enrolled; revoke it first")
-    cmd = ["pamu2fcfg", "-n", f"-o{ORIGIN}", f"-i{ORIGIN}"]
-    if args.device:
-        cmd += ["-d", args.device]
-    print("Touch/confirm the key now (Flipper: PassVault > FIDO2 Security Key > OK) ...", flush=True)
-    res = subprocess.run(cmd, capture_output=True, text=True)
+    print("Press OK on the Flipper when it asks (PassVault > HiveKey) ...", flush=True)
+    res = subprocess.run(enroll_command(args.device), capture_output=True, text=True)
     if res.returncode != 0:
         sys.exit(f"pamu2fcfg failed: {res.stderr.strip()}")
     cred = credential_from_pamu2fcfg(res.stdout)
@@ -372,7 +339,7 @@ def cmd_revoke(args):
     write_private(AUTHFILE, text)
     save_json(KEYS_FILE, keys)
     if not keys:
-        print("No keys left: Tap In is inert; password unlock is unaffected.")
+        print("No keys left: plug-in unlock is inert; password unlock is unaffected.")
 
 
 def cmd_keys(args):
@@ -384,20 +351,25 @@ def cmd_keys(args):
 
 
 def cmd_pam(args):
-    current = PAM_FILE.read_text()
+    current = PAM_FILE.read_text() if PAM_FILE.exists() else ""
+    ours = PAM_MARK in current
     if args.action == "check":
-        print("Tap In installed" if PAM_MARK in current else "Tap In not installed")
-        sys.exit(0 if PAM_MARK in current else 1)
-    new = pam_with_tap_in(current) if args.action == "install" else pam_without_tap_in(current)
-    if new == current:
-        print("Nothing to change.")
+        print("installed" if ours and current == FINGERPRINT_PAM else "stale" if ours else "not installed")
+        sys.exit(0 if ours and current == FINGERPRINT_PAM else 1)
+    if current and not ours:
+        sys.exit(f"{PAM_FILE} belongs to a real fingerprint setup; refusing to touch it")
+    if args.action == "uninstall":
+        print("Run:\n")
+        print(f"  sudo rm -f {PAM_FILE} {WAITER_PATH}" if ours else f"  sudo rm -f {WAITER_PATH}")
         return
-    stage = pathlib.Path(os.environ.get("TMPDIR", "/tmp")) / "hivekey-omarchy-lock-password"
-    stage.write_text(new)
-    print(f"Staged {stage}. Review, then run:\n")
-    print(f"  sudo cp -a {PAM_FILE} {PAM_FILE}.pre-hivekey")
-    print(f"  sudo install -m644 -o root -g root {stage} {PAM_FILE}\n")
-    print("Keep a second terminal with `sudo -s` open until a password unlock is proven.")
+    stage = pathlib.Path(os.environ.get("TMPDIR", "/tmp")) / "hivekey-stage"
+    stage.mkdir(parents=True, exist_ok=True)
+    (stage / "omarchy-lock-fingerprint").write_text(FINGERPRINT_PAM)
+    (stage / "hivekey-wait").write_text(WAITER)
+    print(f"Staged in {stage}. Review, then run:\n")
+    print(f"  sudo install -D -m755 -o root -g root {stage}/hivekey-wait {WAITER_PATH}")
+    print(f"  sudo install -m644 -o root -g root {stage}/omarchy-lock-fingerprint {PAM_FILE}\n")
+    print("Your password stack is not touched; the password keeps working throughout.")
 
 
 def cmd_backup(args):
@@ -429,19 +401,12 @@ def main(argv=None):
     p = argparse.ArgumentParser(prog="hivekey", description=__doc__.splitlines()[0])
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("status").set_defaults(fn=cmd_status)
-    sub.add_parser("lock").set_defaults(fn=cmd_lock)
     for state in ("on", "off", "toggle"):
         sub.add_parser(state).set_defaults(fn=cmd_switch, state=state)
-    s = sub.add_parser("learn")
-    s.add_argument("--mac")
-    s.add_argument("--pattern", default="flip|oaspote")
-    s.add_argument("--seconds", type=int, default=20)
-    s.set_defaults(fn=cmd_learn)
-    s = sub.add_parser("buzz-off")
-    s.add_argument("--grace", type=int)
-    s.add_argument("--rssi-floor", type=int)
+    s = sub.add_parser("watch")
+    s.add_argument("--interval", type=float, default=0.25)
     s.add_argument("--dry-run", action="store_true")
-    s.set_defaults(fn=cmd_buzz_off)
+    s.set_defaults(fn=cmd_watch)
     s = sub.add_parser("enroll")
     s.add_argument("--label", required=True)
     s.add_argument("--device")

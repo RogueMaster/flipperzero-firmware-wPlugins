@@ -22,7 +22,7 @@ assert inject.index("CK_HID_HOST_SETTLE_MS") < type_at, "must let the host input
 assert "CK_HID_RELEASE_HOLD_MS" in inject[type_at:], "must hold HID briefly after the last key"
 assert "CkInjectNoHost" in inject
 assert "CkInjectDropped" in inject
-assert "ck_hid_session(app, app->vault.entries[app->selected].password, 0)" in source
+assert "ck_hid_session(app, app->vault.entries[app->selected].password)" in source
 
 type_start = source.index("static bool ck_hid_type_string")
 type_end = source.index("static", type_start + 10)

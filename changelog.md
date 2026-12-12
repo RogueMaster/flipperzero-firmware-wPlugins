@@ -1,6 +1,6 @@
 v0.5.0:
-- added HiveKey: Lock Computer menu that sends the lock shortcut for Omarchy/Linux (Super+Ctrl+L), Windows (Win+L), or macOS (Ctrl+Cmd+Q) over the same host-ready USB keyboard path
-- added the `desktop/hivekey` companion: Buzz Off walk-away lock over Bluetooth, Tap In lock-screen unlock via pam_u2f, key revoke, and encrypted vault backup
+- added HiveKey mode: plug the Flipper into a locked Linux computer to unlock it, pull it out to lock; it signs only the `pam://hivekey` RP without a button press, and plain FIDO2 mode is unchanged
+- added the `desktop/hivekey` companion: Omarchy lock-screen PAM flow, unplug-lock watcher, key enroll/revoke, and encrypted vault backup
 
 v0.4.7:
 - fixed password typing silently doing nothing on Linux hosts and through USB hubs: typing now waits until the computer has accepted the USB keyboard, then pauses briefly for the desktop to start reading it

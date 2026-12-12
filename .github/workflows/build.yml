@@ -19,12 +19,18 @@ jobs:
           python3 test_macos_hid_contract.py
           python3 test_fido2_runtime_contract.py
           python3 test_inject_hid_ready_contract.py
-          python3 test_hivekey_lock_contract.py
+          python3 test_hivekey_mode_contract.py
           python3 desktop/hivekey/test_hivekey.py
       - name: Vault store unit test
         run: |
           gcc -std=c11 -Wall -Wextra -Werror -O2 -o test_vault_store test_vault_store.c ck42x_vault_store.c
           ./test_vault_store
+      - name: FIDO2 / HiveKey core tests
+        run: |
+          gcc -std=c11 -Wall -Wextra -Werror -O2 -o test_fido2_core test_fido2_core.c ck42x_ctap2.c ck42x_sha256.c vendor/micro-ecc/uECC.c
+          ./test_fido2_core
+          gcc -std=c11 -Wall -Wextra -Werror -O2 -o test_fido2_hid test_fido2_hid.c ck42x_fido2.c ck42x_ctap2.c ck42x_sha256.c vendor/micro-ecc/uECC.c
+          ./test_fido2_hid
 
   build:
     runs-on: ubuntu-latest

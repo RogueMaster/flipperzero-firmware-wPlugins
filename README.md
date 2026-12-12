@@ -25,12 +25,17 @@ Website: <https://ck42x.com>
     restores the previous USB mode. Credential creation and assertion require
     an explicit on-device Approve/Deny decision.
 
-## HiveKey: lock this computer
+## HiveKey: plug in to unlock, pull out to lock
 
-`HiveKey: Lock Computer` sends the lock shortcut for Omarchy/Linux (Super+Ctrl+L),
-Windows (Win+L), or macOS (Ctrl+Cmd+Q). It uses the same wait-for-host USB keyboard
-path as password typing. Walk-away locking and tap-to-unlock live in the optional
-[desktop companion](desktop/hivekey/README.md).
+Open `HiveKey` from the main menu and plug the Flipper into the locked computer: it
+unlocks with no typing and no button. Pull the Flipper out and the computer locks.
+Back or Stop on the Flipper also locks, because the key leaves the USB bus.
+
+HiveKey is the FIDO2 security key with one extra permission: it may sign without a
+button press, and only for the desktop lock RP `pam://hivekey`. Websites still need the
+on-device Approve. Plain `FIDO2 Security Key` mode never signs silently.
+
+The computer side is the [desktop companion](desktop/hivekey/README.md) (Omarchy/Linux).
 
 ## Edit a saved entry
 

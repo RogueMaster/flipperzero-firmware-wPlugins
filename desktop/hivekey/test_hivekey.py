@@ -10,64 +10,59 @@ _loader = importlib.machinery.SourceFileLoader("hivekey", str(HERE / "hivekey"))
 hk = types.ModuleType(_loader.name)
 _loader.exec_module(hk)
 
-MAC = "AA:BB:CC:DD:EE:FF"
+
+class PlugTest(unittest.TestCase):
+    """Plug in a HiveKey: unlock if locked. Pull it: lock. Nothing else moves."""
+
+    def test_plug_into_locked_pc_unlocks_and_unplug_locks(self):
+        p = hk.Plug()
+        self.assertIsNone(p.step(hivekey=False, locked=True))
+        self.assertEqual(p.step(hivekey=True, locked=True), "unlock")
+        self.assertIsNone(p.step(hivekey=True, locked=False), "one poke per plug")
+        self.assertEqual(p.step(hivekey=False, locked=False), "lock")
+        self.assertIsNone(p.step(hivekey=False, locked=True), "lock fires once")
+
+    def test_plug_into_unlocked_pc_still_arms_the_unplug_lock(self):
+        p = hk.Plug()
+        self.assertIsNone(p.step(hivekey=True, locked=False))
+        self.assertEqual(p.step(hivekey=False, locked=False), "lock")
+
+    def test_key_in_means_open_even_after_an_idle_lock(self):
+        p = hk.Plug()
+        p.step(hivekey=True, locked=True)
+        p.step(hivekey=True, locked=False)
+        self.assertEqual(p.step(hivekey=True, locked=True), "unlock", "idle lock with key in reopens")
+        self.assertEqual(p.step(hivekey=False, locked=True), "lock")
+        self.assertEqual(p.step(hivekey=True, locked=True), "unlock")
+
+    def test_disabled_does_nothing_and_forgets_the_arm(self):
+        p = hk.Plug()
+        p.step(hivekey=True, locked=False)
+        self.assertIsNone(p.step(hivekey=False, locked=False, enabled=False))
+        self.assertIsNone(p.step(hivekey=True, locked=True, enabled=False))
+        self.assertIsNone(p.step(hivekey=False, locked=True))
 
 
-class TetherTest(unittest.TestCase):
-    def test_never_locks_before_the_flipper_was_seen(self):
-        t = hk.Tether(grace_s=20)
-        self.assertFalse(t.tick(1000))
+class DeviceTest(unittest.TestCase):
+    def test_finds_flipper_u2f_hidraw_only(self):
+        uevents = {
+            "hidraw3": "HID_ID=0003:0000046D:0000C52B\nHID_NAME=Logitech USB Receiver\n",
+            "hidraw10": "HID_ID=0003:00000483:00005741\nHID_NAME=Flipper Devices Inc. U2F Token\n",
+        }
+        self.assertEqual(hk.flipper_hidraws(uevents), ["/dev/hidraw10"])
 
-    def test_locks_once_after_grace(self):
-        t = hk.Tether(grace_s=20)
-        t.seen(100)
-        self.assertFalse(t.tick(119))
-        self.assertTrue(t.tick(120))
-        self.assertFalse(t.tick(200), "must not re-lock while still away")
+    def test_hivekey_tag_from_fido2_token_info(self):
+        info = "proto: 0x02\nversion strings: FIDO_2_0\nextension strings: hivekey\naaguid: 00\n"
+        self.assertTrue(hk.is_hivekey_info(info))
+        self.assertFalse(hk.is_hivekey_info("version strings: FIDO_2_0\naaguid: 00\n"))
+        self.assertFalse(hk.is_hivekey_info(""))
 
-    def test_returning_rearms(self):
-        t = hk.Tether(grace_s=20)
-        t.seen(100)
-        self.assertTrue(t.tick(130))
-        t.seen(300)
-        self.assertFalse(t.tick(310))
-        self.assertTrue(t.tick(321))
-
-    def test_disabled_never_locks_and_needs_a_fresh_sighting(self):
-        t = hk.Tether(grace_s=20)
-        t.seen(100)
-        self.assertFalse(t.tick(500, enabled=False))
-        self.assertFalse(t.tick(600, enabled=True), "re-enable must wait for a new sighting")
-        t.seen(700)
-        self.assertTrue(t.tick(721))
-
-
-class ParseTest(unittest.TestCase):
-    def test_rssi_forms(self):
-        self.assertEqual(
-            hk.parse_sighting(f"[CHG] Device {MAC} RSSI: 0xffffffb5 (-75)", MAC), (True, -75)
-        )
-        self.assertEqual(hk.parse_sighting(f"[CHG] Device {MAC} RSSI: -61", MAC), (True, -61))
-
-    def test_line_without_rssi_counts_as_seen(self):
-        self.assertEqual(hk.parse_sighting(f"[NEW] Device {MAC} Oaspote", MAC), (True, None))
-
-    def test_other_devices_and_case(self):
-        self.assertEqual(hk.parse_sighting("[CHG] Device 11:22:33:44:55:66 RSSI: -40", MAC), (False, None))
-        self.assertEqual(hk.parse_sighting(f"[CHG] Device {MAC.lower()} RSSI: -40", MAC), (True, -40))
-
-    def test_ansi_noise_is_ignored(self):
-        line = f"\x1b[0;93m[CHG]\x1b[0m Device {MAC} RSSI: -70"
-        self.assertEqual(hk.parse_sighting(line, MAC), (True, -70))
-
-    def test_disappearance_is_not_a_sighting(self):
-        self.assertEqual(hk.parse_sighting(f"[DEL] Device {MAC} Oaspote", MAC), (False, None))
-
-    def test_rssi_floor(self):
-        self.assertTrue(hk.counts_as_near((True, -70), rssi_floor=-80))
-        self.assertFalse(hk.counts_as_near((True, -90), rssi_floor=-80))
-        self.assertTrue(hk.counts_as_near((True, None), rssi_floor=-80))
-        self.assertFalse(hk.counts_as_near((False, None), rssi_floor=-80))
+    def test_enroll_command(self):
+        cmd = hk.enroll_command(device=None)
+        self.assertIn("-P", cmd, "plug-in unlock has no button press")
+        self.assertIn("-opam://hivekey", cmd)
+        self.assertIn("-ipam://hivekey", cmd)
+        self.assertEqual(hk.enroll_command(device="/dev/hidraw10")[-2:], ["-d", "/dev/hidraw10"])
 
 
 class AuthfileTest(unittest.TestCase):
@@ -110,41 +105,46 @@ class AuthfileTest(unittest.TestCase):
 
 
 class PamTest(unittest.TestCase):
-    STOCK = (
-        "#%PAM-1.0\n"
-        "auth       required                    pam_faillock.so preauth silent deny=10 unlock_time=120\n"
-        "-auth      [success=2 default=ignore]  pam_systemd_home.so\n"
-        "auth       [success=1 default=bad]     pam_unix.so try_first_pass nullok\n"
-        "auth       [default=die]               pam_faillock.so authfail deny=10 unlock_time=120\n"
-        "auth       optional                    pam_permit.so\n"
-        "auth       required                    pam_env.so\n"
-        "auth       required                    pam_faillock.so authsucc\n"
-        "account    include                     system-local-login\n"
-    )
+    """Plug-in unlock rides Omarchy's automatic (fingerprint) PAM flow; the password stack is untouched."""
 
-    def test_insert_after_preauth_and_jump_lands_on_permit(self):
-        out = hk.pam_with_tap_in(self.STOCK)
-        lines = out.splitlines()
-        i = next(n for n, l in enumerate(lines) if "pam_u2f.so" in l and not l.startswith("#"))
-        self.assertIn("[success=3 default=ignore]", lines[i])
-        self.assertIn("pam_permit.so", lines[i + 4])
-        self.assertIn("pam_unix.so", out, "password path must stay")
-        self.assertTrue(lines[i - 1].startswith("#"), "marker sits on its own comment line")
-        self.assertIn("preauth", lines[i - 2])
+    def rules(self):
+        return [l.split() for l in hk.FINGERPRINT_PAM.splitlines() if l.strip() and not l.startswith("#")]
 
-    def test_never_succeeds_without_an_enrolled_key(self):
-        line = next(l for l in hk.pam_with_tap_in(self.STOCK).splitlines() if "pam_u2f.so" in l)
-        self.assertNotIn("nouserok", line)
-        self.assertNotIn("#", line, "no trailing comments on a PAM rule")
+    def test_announces_then_waits_then_asks_the_key(self):
+        mods = [r[2] for r in self.rules() if r[0] == "auth"]
+        self.assertEqual(mods, ["pam_echo.so", "pam_exec.so", "pam_u2f.so"])
 
-    def test_idempotent_and_removable(self):
-        once = hk.pam_with_tap_in(self.STOCK)
-        self.assertEqual(hk.pam_with_tap_in(once), once)
-        self.assertEqual(hk.pam_without_tap_in(once), self.STOCK)
+    def test_only_the_key_can_grant(self):
+        rules = {r[2]: r for r in self.rules() if r[0] == "auth"}
+        self.assertEqual(rules["pam_u2f.so"][1], "required")
+        self.assertNotIn("pam_permit.so", hk.FINGERPRINT_PAM)
+        self.assertEqual(rules["pam_exec.so"][1], "requisite", "a waiter exit 0 must not grant auth")
+        self.assertIn(hk.WAITER_PATH, rules["pam_exec.so"])
 
-    def test_refuses_unexpected_layout(self):
-        with self.assertRaises(ValueError):
-            hk.pam_with_tap_in("auth required pam_unix.so\n")
+    def test_key_line(self):
+        u2f = next(" ".join(r) for r in self.rules() if r[2] == "pam_u2f.so")
+        self.assertIn("origin=pam://hivekey", u2f)
+        self.assertIn("appid=pam://hivekey", u2f)
+        self.assertIn("userpresence=0", u2f)
+        self.assertNotIn("nouserok", u2f)
+        self.assertNotIn("cue", u2f)
+
+    def test_marked_so_uninstall_never_removes_a_real_fingerprint_setup(self):
+        self.assertIn(hk.PAM_MARK, hk.FINGERPRINT_PAM)
+        self.assertTrue(hk.FINGERPRINT_PAM.startswith("#%PAM-1.0\n"))
+        self.assertIn("account", hk.FINGERPRINT_PAM)
+
+    def test_waiter_watches_the_flipper_u2f_node_and_times_out(self):
+        self.assertIn("HID_ID=0003:00000483:00005741", hk.WAITER)
+        self.assertIn("-r", hk.WAITER)
+        self.assertIn("-w", hk.WAITER)
+        self.assertIn("exit 1", hk.WAITER)
+        self.assertIn("PATH=/usr/bin:/bin", hk.WAITER, "pam_exec gives an empty environment")
+
+    def test_shim_satisfies_omarchy_probe(self):
+        import re
+        out = "\n".join(l.split("echo ", 1)[1].strip("'\"") for l in hk.FPRINTD_SHIM.splitlines() if "echo " in l)
+        self.assertRegex(out, re.compile(r"^[ \t]*-[ \t]*#[0-9]+:", re.M))
 
 
 if __name__ == "__main__":

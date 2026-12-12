@@ -2,8 +2,8 @@
 
 ## v0.5.0
 
-- Added HiveKey: Lock Computer, which locks Omarchy/Linux, Windows, or macOS from the Flipper.
-- Added an optional Linux companion for walk-away locking and tap-to-unlock.
+- Added HiveKey: plug the Flipper into a locked Linux computer to unlock it, unplug to lock it.
+- Added an optional Linux companion that sets up the lock screen side.
 
 ## v0.4.7
 
