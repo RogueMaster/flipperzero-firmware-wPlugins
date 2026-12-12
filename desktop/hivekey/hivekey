@@ -379,7 +379,7 @@ def cmd_backup(args):
         sys.exit("Need uFBT's storage.py and its venv (see flipper-app-development notes)")
     stamp = time.strftime("%Y%m%d-%H%M%S")
     dest = (args.dest or BACKUP_DIR) / stamp
-    dest.mkdir(parents=True, mode=0o700)
+    dest.mkdir(parents=True, mode=0o700, exist_ok=True)
     ok = False
     for name in ("vault.pv1", "fido2.pv1"):
         res = subprocess.run(

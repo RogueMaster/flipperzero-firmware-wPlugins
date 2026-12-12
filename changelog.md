@@ -6,6 +6,7 @@ v0.5.0:
 - Back on a setup failure screen now exits instead of reaching the menu while locked
 - added HiveKey mode: plug the Flipper into a locked Linux computer to unlock it, pull it out to lock; it signs only the `pam://hivekey` RP without a button press, and plain FIDO2 mode is unchanged
 - added the `desktop/hivekey` companion: Omarchy lock-screen PAM flow, unplug-lock watcher, key enroll/revoke, and encrypted vault backup
+- releases now ship two builds, official firmware (API 88) and Momentum (API 87); the ck42x.com web installer reads the Flipper's API version and picks the right one
 
 v0.4.7:
 - fixed password typing silently doing nothing on Linux hosts and through USB hubs: typing now waits until the computer has accepted the USB keyboard, then pauses briefly for the desktop to start reading it

@@ -50,7 +50,9 @@ Flipper away and unlock with the password.
   `ssh alert1 ~/.local/bin/hivekey revoke flipper`.
 - **Switch off unplug-lock**: `hivekey off` (and `hivekey on`).
 - **Vault backup**: `hivekey backup` copies the encrypted `vault.pv1` and `fido2.pv1` to
-  `~/.local/share/hivekey/backups/` with mode 0600. Close PassVault first.
+  `~/.local/share/hivekey/backups/` with mode 0600. Run `hivekey off` first: closing PassVault
+  looks like a pull and locks the screen. It uses uFBT's `storage.py`, which needs `colorlog` in
+  the uFBT venv (`pip install colorlog`). Run `hivekey on` when done.
   Since PassVault 0.5.0 the vault is bound to the Flipper that sealed it: a backup restores
   onto that same Flipper (after an SD wipe or swap), not onto a different one.
 - **Undo**: `hivekey pam uninstall` prints the `sudo rm` for the PAM flow and waiter.

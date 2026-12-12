@@ -15,34 +15,45 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install uFBT
         run: python3 -m pip install --upgrade ufbt
-      - name: Build
-        run: ufbt
-      - name: Package artifact
+      - name: Build for official firmware
+        run: |
+          ufbt
+          cp dist/ck42x_passvault.fap "dist/ck42x_passvault-${GITHUB_REF_NAME}.fap"
+      - name: Build for Momentum firmware
+        env:
+          UFBT_HOME: ${{ runner.temp }}/ufbt-momentum
+        run: |
+          ufbt update --index-url=https://up.momentum-fw.dev/firmware/directory.json --channel=release
+          ufbt
+          cp dist/ck42x_passvault.fap "dist/ck42x_passvault-${GITHUB_REF_NAME}-momentum.fap"
+      - name: Write release notes
         run: |
           VERSION="${GITHUB_REF_NAME}"
-          cp dist/ck42x_passvault.fap "dist/ck42x_passvault-${VERSION}.fap"
-          SUM="$(sha256sum "dist/ck42x_passvault-${VERSION}.fap" | awk '{print $1}')"
-          SIZE="$(wc -c < "dist/ck42x_passvault-${VERSION}.fap" | tr -d ' ')"
+          line() {
+            SUM="$(sha256sum "dist/$1" | awk '{print $1}')"
+            SIZE="$(wc -c < "dist/$1" | tr -d ' ')"
+            echo "- \`$1\` ($2): ${SIZE} bytes, SHA-256 ${SUM}"
+          }
           {
             echo "CK42X PassVault ${VERSION}"
             echo
-            echo "Highlights:"
-            echo "- Removed the 20-entry password vault cap. Saved accounts grow with available Flipper memory and SD space."
-            echo "- Existing encrypted vault.pv1 files keep the same format."
-            echo "- FIDO2 credential storage remains separately limited to 20 records."
+            echo "Changes:"
+            python3 release_notes.py "${VERSION}" changelog.md
             echo
-            echo "Artifact:"
-            echo "- ck42x_passvault-${VERSION}.fap"
-            echo "- Size: ${SIZE} bytes"
-            echo "- SHA-256: ${SUM}"
+            echo "Pick the build that matches your firmware (the ck42x.com web installer picks for you):"
+            line "ck42x_passvault-${VERSION}.fap" "official firmware"
+            line "ck42x_passvault-${VERSION}-momentum.fap" "Momentum firmware"
             echo
             echo "Security posture:"
             echo "PassVault and its FIDO2 implementation remain experimental and unaudited. Flipper Zero has no secure element, this build is not FIDO certified, and it should not be your only authenticator or account-recovery method."
           } > release-body.md
+          cat release-body.md
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           name: CK42X PassVault ${{ github.ref_name }}
-          files: dist/ck42x_passvault-${{ github.ref_name }}.fap
+          files: |
+            dist/ck42x_passvault-${{ github.ref_name }}.fap
+            dist/ck42x_passvault-${{ github.ref_name }}-momentum.fap
           body_path: release-body.md
           make_latest: true

@@ -21,6 +21,7 @@ jobs:
           python3 test_inject_hid_ready_contract.py
           python3 test_hivekey_mode_contract.py
           python3 test_vault_kdf_contract.py
+          python3 test_release_workflow_contract.py
           python3 desktop/hivekey/test_hivekey.py
       - name: Vault store unit test
         run: |
