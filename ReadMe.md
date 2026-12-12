@@ -128,6 +128,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - Sub-GHz: [Add Manually: add KL: Pecinin, KL: Rosh and KL: Rossi (moved to Gate Openers in the supported systems list) (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/6a8d1a5b94c8ac6d64916473cfcd4c51c0a2277d)
 - Sub-GHz: [Add Manually: Security+2.0 no longer reports success when the key could not be created (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/a2b8e4c666da02556a597fd56042a3749b401dec)
 - Sub-GHz: [Add Manually: key generators no longer crash if the protocol transmitter can't be created, and no longer leave a freed transmitter behind (By kwaadrat)](https://github.com/DarkFlippers/unleashed-firmware/pull/1251)
+- Removed: [IL Check v1.0 (By mishamyte)](https://github.com/xMasterX/all-the-plugins/tree/dev/base_pack/il_check) Replaced By [Filter Scout v1.2 (By mishamyte)](https://github.com/DarkFlippers/filter-scout)
 
 <a name="release"></a>
 
@@ -798,7 +799,6 @@ This software is for experimental purposes only and is not meant for any illegal
 | [ID Card v3.0 (By evillero)](https://github.com/evillero/ID_card_v2) | `Tools` |
 | [IDentity v0.22 (By Dani)](https://github.com/daniqed/flipper-identity) - Electronic identity document reader | `NFC` |
 | [IFTTT Button (By Ferrazzi)](https://github.com/Ferrazzi/FlipperZero_IFTTT_Virtual_Button) `Req: ESP8266 w/ IFTTT FW Flashed` | `GPIO/ESP8266` |
-| [IL Check v1.0 (By mishamyte)](https://github.com/xMasterX/all-the-plugins/tree/dev/base_pack/il_check) | `NFC` |
 | [Image Scroller v0.1 (By fgreil)](https://github.com/fgreil/mitzi-scroller) | `Media` |
 | [Image Viewer v0.2 (By polioan)](https://github.com/polioan/flipper-zero-image-viewer) | `Media` |
 | [INA Meter v0.8 (By cepetr)](https://github.com/cepetr/flipper-tina) | `GPIO` |
