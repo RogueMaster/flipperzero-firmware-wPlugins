@@ -32,6 +32,11 @@
 #define CK_MAGIC_LEN 8
 #define CK_HDR_LEN   (CK_MAGIC_LEN + CK_SALT_LEN + CK_NONCE_LEN + CK_TAG_LEN)
 
+#define CK_HID_POLL_MS             50U
+#define CK_HID_CONNECT_TIMEOUT_MS  4000U
+#define CK_HID_HOST_SETTLE_MS      600U
+#define CK_HID_RELEASE_HOLD_MS     400U
+
 static const uint8_t ck_vault_magic[CK_MAGIC_LEN] = {'C', 'K', 'P', 'V', '1', 0, 0, 0};
 
 typedef enum {
@@ -60,6 +65,13 @@ typedef enum {
     CkDialogInjectConfirm,
     CkDialogFido2Presence,
 } CkDialogPurpose;
+
+typedef enum {
+    CkInjectOk = 0,
+    CkInjectNoSwitch,
+    CkInjectNoHost,
+    CkInjectDropped,
+} CkInjectResult;
 
 typedef enum {
     CkEventAdd = 1,
@@ -1029,33 +1041,52 @@ static void ck_send_mac_ansi_keys(CkApp* app) {
         "Choose ANSI, then Back.\nHID stays active.");
 }
 
-static void ck_hid_type_string(const char* text) {
+static bool ck_hid_type_string(const char* text) {
     for(const char* p = text; *p; p++) {
         uint16_t key = HID_ASCII_TO_KEY(*p);
         if(key == HID_KEYBOARD_NONE) continue;
-        furi_hal_hid_kb_press(key);
+        if(!furi_hal_hid_kb_press(key)) return false;
         furi_delay_ms(18);
         furi_hal_hid_kb_release_all();
         furi_delay_ms(12);
     }
+    return true;
 }
 
-static bool ck_inject_selected(CkApp* app) {
-    if(app->selected < 0 || (size_t)app->selected >= app->vault.count) return false;
-    app->previous_usb = furi_hal_usb_get_config();
-    if(app->previous_usb != &usb_hid) {
-        if(!furi_hal_usb_set_config(&usb_hid, NULL)) return false;
-        furi_delay_ms(800);
+static bool ck_hid_wait_connected(uint32_t timeout_ms) {
+    for(uint32_t waited = 0; waited < timeout_ms; waited += CK_HID_POLL_MS) {
+        if(furi_hal_hid_is_connected()) return true;
+        furi_delay_ms(CK_HID_POLL_MS);
     }
+    return furi_hal_hid_is_connected();
+}
 
-    ck_hid_type_string(app->vault.entries[app->selected].password);
-    furi_hal_hid_kb_release_all();
-    furi_delay_ms(100);
-
+static void ck_restore_usb(CkApp* app) {
     if(app->previous_usb && app->previous_usb != &usb_hid) {
         furi_hal_usb_set_config(app->previous_usb, NULL);
     }
-    return true;
+}
+
+static CkInjectResult ck_inject_selected(CkApp* app) {
+    if(app->selected < 0 || (size_t)app->selected >= app->vault.count) return CkInjectNoSwitch;
+    app->previous_usb = furi_hal_usb_get_config();
+    bool switched = app->previous_usb != &usb_hid;
+    if(switched && !furi_hal_usb_set_config(&usb_hid, NULL)) return CkInjectNoSwitch;
+
+    // The host must enumerate the keyboard before any key lands; through a hub that takes ~1 s.
+    if(!ck_hid_wait_connected(CK_HID_CONNECT_TIMEOUT_MS)) {
+        ck_restore_usb(app);
+        return CkInjectNoHost;
+    }
+    // Enumeration done is not input ready: the compositor still has to open the new device.
+    if(switched) furi_delay_ms(CK_HID_HOST_SETTLE_MS);
+
+    bool typed = ck_hid_type_string(app->vault.entries[app->selected].password);
+    furi_hal_hid_kb_release_all();
+    furi_delay_ms(CK_HID_RELEASE_HOLD_MS);
+
+    ck_restore_usb(app);
+    return typed ? CkInjectOk : CkInjectDropped;
 }
 
 static void ck_begin_auth(CkApp* app) {
@@ -1255,9 +1286,13 @@ static void ck_handle_event(CkApp* app, uint32_t event) {
         if(app->dialog_purpose == CkDialogSave) {
             ck_save_draft(app);
         } else if(app->dialog_purpose == CkDialogInjectConfirm) {
-            bool ok = ck_inject_selected(app);
-            if(ok)
+            CkInjectResult result = ck_inject_selected(app);
+            if(result == CkInjectOk)
                 ck_show_entry_widget(app);
+            else if(result == CkInjectNoHost)
+                ck_show_status(app, "Host Not Ready", "Computer never accepted\nthe USB keyboard.");
+            else if(result == CkInjectDropped)
+                ck_show_status(app, "Typing Cut Off", "Host dropped keys.\nClear field, retry.");
             else
                 ck_show_status(app, "HID Failed", "Could not switch USB HID.");
         } else if(app->dialog_purpose == CkDialogFido2Presence) {

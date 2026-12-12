@@ -1,3 +1,7 @@
+v0.4.7:
+- fixed password typing silently doing nothing on Linux hosts and through USB hubs: typing now waits until the computer has accepted the USB keyboard, then pauses briefly for the desktop to start reading it
+- shows Host Not Ready when the computer never accepts the keyboard, and Typing Cut Off when keys are dropped, instead of failing silently
+
 v0.4.6:
 - removed the 20-entry password vault cap so saved accounts grow until Flipper memory or SD write fails
 - existing encrypted `vault.pv1` format is unchanged; larger vaults use the same AES-GCM file

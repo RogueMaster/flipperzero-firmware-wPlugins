@@ -18,6 +18,7 @@ jobs:
           python3 test_password_presets.py
           python3 test_macos_hid_contract.py
           python3 test_fido2_runtime_contract.py
+          python3 test_inject_hid_ready_contract.py
       - name: Vault store unit test
         run: |
           gcc -std=c11 -Wall -Wextra -Werror -O2 -o test_vault_store test_vault_store.c ck42x_vault_store.c

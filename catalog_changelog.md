@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.4.7
+
+- Fixed password typing doing nothing on some Linux computers and through USB hubs. PassVault now waits for the computer to accept the keyboard before typing.
+- Shows an error when the computer never accepts the keyboard or drops keys, instead of failing silently.
+
 ## v0.4.6
 
 - Removed the 20-entry password vault cap. Saved accounts now grow with available Flipper memory and SD space.
