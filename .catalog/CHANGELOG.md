@@ -1,5 +1,9 @@
 # Changelog
 
+v1.7:
+Drop four names from the list: Rosalind Franklin, Albert Sabin, Ed Roberts and
+Diego Maradona.
+
 v1.6:
 Grow the people list past two thousand names, adding classic film and television,
 rock pop and country, sport, politics and history, cartoons and comics, science
