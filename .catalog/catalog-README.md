@@ -11,7 +11,7 @@ names stay guessed, and the game ends when the whole list has been used.
 In a turn, Right scores a guess, Left skips, OK pauses and Back stops. While
 paused, Up reveals the current person's description and attributes.
 
-The app carries a list of 48 people and unpacks it to
+The app carries a list of more than two thousand people and unpacks it to
 `/ext/apps_data/celebrity/celebrities.csv` the first time it runs. Replace that
 file to play with your own list.
 

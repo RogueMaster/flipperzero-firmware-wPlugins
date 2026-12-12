@@ -1,5 +1,12 @@
 # Changelog
 
+v1.6:
+Grow the people list past two thousand names, adding classic film and television,
+rock pop and country, sport, politics and history, cartoons and comics, science
+technology and space, and internet fame. Correct the vitality of the people
+whose entries had gone stale. Describe the shipped list correctly in the app
+page and the readme, which had said it held a few dozen names.
+
 v1.5:
 Add the copyright and licence notice to About and to the release notes, and put
 the licence identifier in the source files. Add a gallery of the catalogue

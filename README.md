@@ -82,9 +82,11 @@ The shipped list travels inside the `.fap` as `assets/celebrities.csv.hs`, a
 heatshrink-compressed copy, and is unpacked to
 `/ext/apps_data/celebrity/celebrities.csv` the first time the app runs — which is
 what makes the app complete when it is installed on its own, from the app
-catalogue or anywhere else. A database already on the card is never overwritten:
-it is yours once it exists. To get the shipped list back, delete the file and
-relaunch.
+catalogue or anywhere else. The shipped list holds more than two thousand
+people — real and fictional, from myth and history through film, television,
+music, sport, science and the internet. A database already on the card is never
+overwritten: it is yours once it exists. To get the shipped list back, delete
+the file and relaunch.
 
 To change the list, edit `data/celebrities.csv`, then run
 `tools/pack_database.py` (it needs `heatshrink2`) and commit both. CI re-runs the
