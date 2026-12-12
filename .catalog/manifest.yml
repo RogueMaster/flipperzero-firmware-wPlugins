@@ -1,15 +1,16 @@
 # The manifest submitted to flipperdevices/flipper-application-catalog, kept
-# here so the paths sit next to the files they name. The catalogue reads the
-# name, id, category, version and author from application.fam, so they are not
-# repeated. commit_sha is the commit being submitted; fill it in when the pull
+# here so the paths sit next to the files they name. This is the file as the
+# catalogue holds it after the 1.6 pull request; the catalogue reads the name,
+# id, category, version and author from application.fam, so they are not
+# repeated, and it drops the short description the 1.5 submission carried.
+# commit_sha is the commit the catalogue builds; it is filled in when the pull
 # request is opened.
 sourcecode:
   type: git
   location:
     origin: https://github.com/ccady/Celebrity.git
-    commit_sha: 39a5e531be10af4bf021c07d178c881dabb2d10d
+    commit_sha: 8f9c85facc2e4965cba104aaf9d155e1705c8aa1
 
-short_description: "Describe a celebrity and your team guesses, then pass the Flipper on when the clock runs out."
 description: "@.catalog/APPSTORE.md"
 changelog: "@.catalog/CHANGELOG.md"
 screenshots:

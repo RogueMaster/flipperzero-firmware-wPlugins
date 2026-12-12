@@ -1,7 +1,3 @@
-<!-- Copied to applications/Games/celebrity/README.md in the Flipper
-     Application Catalogue when the manifest PR is opened; it shows through the
-     Manifest link on the published app page. Not the repository README. -->
-
 ## Celebrity
 
 A party word-guessing game for the Flipper Zero. One person describes the
