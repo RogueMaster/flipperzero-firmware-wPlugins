@@ -589,7 +589,7 @@ Levi Strauss,male,real,dead,german,,,business,modern,German-American merchant wh
 Milton Hershey,male,real,dead,american,,,business,modern,American confectioner who built a town around his factory.
 Richard Branson,male,real,living,british,,,business,modern,British entrepreneur who started an airline and a record label.
 Bill Gates,male,real,living,american,,,business,modern,American founder who then turned to global health giving.
-Warren Buffett,male,real,living,american,,,business,modern,American investor known for patient value investing.
+Warren Buffett,male,real,dead,american,,,business,modern,American investor known for patient value investing.
 Elon Musk,male,real,living,south-african,,,business,modern,South African born entrepreneur behind electric cars and reusable rockets.
 Jeff Bezos,male,real,living,american,,,business,modern,American founder who turned an online bookshop into everything.
 Mark Zuckerberg,male,real,living,american,,,business,modern,American founder who built the largest social network.
@@ -1267,8 +1267,8 @@ Derek Jeter,male,real,living,american,,,sport,modern,American baseball shortstop
 Mark Spitz,male,real,living,american,,,sport,modern,American swimmer who won seven golds at one games.
 Mary Lou Retton,female,real,living,american,,,sport,modern,American gymnast who won the all around title.
 Ian McKellen,male,real,living,british,,film,,modern,British actor who plays wizards and mutants.
-Patrick Stewart,male,real,living,british,,film,,modern,British actor who captains a starship and leads mutants.
-Michael Caine,male,real,living,british,,film,,modern,British actor with a distinctive accent and many films.
+Patrick Stewart,male,real,dead,british,,film,,modern,British actor who captains a starship and leads mutants.
+Michael Caine,male,real,dead,british,,film,,modern,British actor with a distinctive accent and many films.
 Sean Connery,male,real,dead,scottish,,film,,modern,Scottish actor who first played a famous spy.
 Gary Oldman,male,real,living,british,,film,,modern,British actor known for total transformation.
 Christian Bale,male,real,living,british,,film,,modern,British actor who changes his body for roles.
@@ -2204,7 +2204,7 @@ Thornton Wilder,male,real,dead,american,,stage,literature,modern,American playwr
 Edward Albee,male,real,dead,american,,stage,literature,modern,American playwright known for a vicious marital confrontation.
 Neil Simon,male,real,dead,american,,stage,literature,modern,American playwright who mined his own life for comedy.
 David Mamet,male,real,living,american,,stage,literature,modern,American playwright known for staccato dialogue.
-Tom Stoppard,male,real,living,british,,stage,literature,modern,British playwright of wordplay and ideas.
+Tom Stoppard,male,real,dead,british,,stage,literature,modern,British playwright of wordplay and ideas.
 Harold Pinter,male,real,dead,british,,stage,literature,modern,British playwright of menace and long pauses.
 Henrik Ibsen,male,real,dead,norwegian,,stage,literature,modern,Norwegian playwright who wrote of a woman leaving her husband.
 Federico Garcia Lorca,male,real,dead,spanish,,stage,literature,modern,Spanish poet and playwright who wrote of blood and honour.
@@ -2366,3 +2366,32 @@ Martha Stewart,female,real,living,american,,tv,business,modern,American homemaki
 Steve Irwin,male,real,dead,australian,,tv,science,modern,Australian naturalist who wrestled crocodiles on television.
 Tony Hawk,male,real,living,american,,,sport,modern,American skateboarder who landed the first recorded vertical spin.
 Shaun White,male,real,living,american,,,sport,modern,American snowboarder with a shock of red hair and many medals.
+Spencer Tracy,male,real,dead,american,,film,,modern,American actor with a plain face who won two awards in a row.
+Madame Tussaud,female,real,dead,french,,,art,modern,Wax sculptor whose collection of figures became a famous museum.
+Gizmo,male,fictional,living,,,film,,modern,Small furry creature who must never be fed after midnight.
+Isabella Rossellini,female,real,living,italian,,film,,modern,Italian actress and model who became the face of a cosmetics house.
+Larry Ellison,male,real,living,american,,,business,modern,American software executive who co-founded a database company.
+Rudyard Kipling,male,real,dead,british,,,literature,modern,British writer of India and the jungle and the empire.
+Truman Capote,male,real,dead,american,,,literature,modern,American writer who made a true crime story into literature.
+J. D. Salinger,male,real,dead,american,,,literature,modern,American writer who gave a generation a catcher in the rye.
+Arlo Guthrie,male,real,living,american,,,music,modern,American folk singer who made a long song out of a Thanksgiving dinner.
+Salome,female,mythical,,,hebrew,,,,Dancer whose request for a prophet's head is granted.
+Bathsheba,female,mythical,,,hebrew,,,,Woman seen bathing from a king's roof whose beauty changes a kingdom.
+Joe Pesci,male,real,living,american,,film,,modern,American actor who plays small men with short tempers.
+Chevy Chase,male,real,living,american,,tv,,modern,American comedian who falls over on television.
+Adam Sandler,male,real,living,american,,film,music,modern,American comedian whose films mix silly voices with soft endings.
+Al Franken,male,real,living,american,,tv,politics,modern,American comedian who became a senator.
+Martin Short,male,real,living,canadian,,tv,,modern,Canadian comedian who plays wildly cheerful characters.
+Washington Irving,male,real,dead,american,,,literature,modern,American writer who told of a headless horseman and a long sleep.
+Doctor Moreau,male,fictional,living,,,book,science,modern,Island surgeon who turns animals into people.
+Miss Moneypenny,female,fictional,living,british,,book,,modern,Secretary who flirts with a famous spy between assignments.
+Ernst Stavro Blofeld,male,fictional,living,,,book,crime,modern,Bald villain who strokes a white cat and runs a criminal network.
+Oddjob,male,fictional,living,,,film,crime,modern,Silent henchman who throws a hat with a razor in the brim.
+Andre the Giant,male,real,dead,french,,,sport,modern,French wrestler and actor of enormous size and gentle manner.
+Peter Dinklage,male,real,living,american,,tv,,modern,American actor who plays a clever nobleman in a fantasy series.
+Warwick Davis,male,real,living,british,,film,,modern,British actor who appears under heavy makeup in fantasy films.
+Herve Villechaize,male,real,dead,french,,tv,,modern,French actor who announced the arriving plane on a fantasy island.
+Ricardo Montalban,male,real,dead,mexican,,tv,,modern,Mexican actor with a rich voice who welcomed guests to a fantasy island.
+Harry Houdini,male,real,dead,hungarian,,,art,modern,Hungarian born escapologist who freed himself from chains and tanks.
+Billy Graham,male,real,dead,american,,,religion,modern,American evangelist who preached to stadium crowds.
+Lucrezia Borgia,female,real,dead,italian,,,politics,renaissance,Renaissance noblewoman whose family name meant poison to her enemies.
