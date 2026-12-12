@@ -51,4 +51,6 @@ Flipper away and unlock with the password.
 - **Switch off unplug-lock**: `hivekey off` (and `hivekey on`).
 - **Vault backup**: `hivekey backup` copies the encrypted `vault.pv1` and `fido2.pv1` to
   `~/.local/share/hivekey/backups/` with mode 0600. Close PassVault first.
+  Since PassVault 0.5.0 the vault is bound to the Flipper that sealed it: a backup restores
+  onto that same Flipper (after an SD wipe or swap), not onto a different one.
 - **Undo**: `hivekey pam uninstall` prints the `sudo rm` for the PAM flow and waiter.

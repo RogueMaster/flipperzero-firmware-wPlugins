@@ -15,30 +15,25 @@
 
 #include "ck42x_fido2_service.h"
 #include "ck42x_vault_store.h"
+#include "ck42x_vault_crypto.h"
 
 #define CK_TAG            "CK42XPassVault"
 #define CK_INPUT_LEN      72
-#define CK_PIN_MIN_LEN    4
 /* Sanity bound for a corrupt vault file, not an entry-count cap. */
 #define CK_MAX_VAULT_FILE (256U * 1024U)
 
 #define CK_PLAINTEXT_FILE APP_DATA_PATH("vault.tsv")
 #define CK_VAULT_FILE     APP_DATA_PATH("vault.pv1")
+#define CK_VAULT_TEMP_FILE APP_DATA_PATH("vault.pv1.tmp")
 
-#define CK_KEY_LEN   32
-#define CK_SALT_LEN  16
-#define CK_NONCE_LEN 12
-#define CK_TAG_LEN   16
-#define CK_MAGIC_LEN 8
-#define CK_HDR_LEN   (CK_MAGIC_LEN + CK_SALT_LEN + CK_NONCE_LEN + CK_TAG_LEN)
+/* PBKDF2-HMAC-SHA256 rounds for new and re-sealed vaults; stored per vault. */
+#define CK_KDF_ITERATIONS 10000U
 
 #define CK_HID_POLL_MS             50U
 #define CK_HID_CONNECT_TIMEOUT_MS  4000U
 #define CK_HID_HOST_SETTLE_MS      2500U
 
 #define CK_HID_RELEASE_HOLD_MS     400U
-
-static const uint8_t ck_vault_magic[CK_MAGIC_LEN] = {'C', 'K', 'P', 'V', '1', 0, 0, 0};
 
 typedef enum {
     CkViewMain = 0,
@@ -57,7 +52,8 @@ typedef enum {
     CkInputAccount = 0,
     CkInputUsername,
     CkInputCustomPassword,
-    CkInputSetPin,
+    CkInputNewPin,
+    CkInputConfirmPin,
     CkInputUnlockPin,
 } CkInputStage;
 
@@ -131,8 +127,11 @@ typedef struct {
     bool mac_hid_active;
     bool editing_entry;
 
-    uint8_t vault_key[CK_KEY_LEN];
-    uint8_t vault_salt[CK_SALT_LEN];
+    uint8_t vault_key[CK_VC_KEY_LEN];
+    CkVaultKeyBlock keyblock;
+    CkVaultFormat vault_format;
+    char pending_pin[CK_INPUT_LEN];
+    bool upgrading;
     bool unlocked;
 } CkApp;
 
@@ -174,174 +173,6 @@ static void ck_secure_zero(void* ptr, size_t len) {
     volatile uint8_t* p = ptr;
     while(len--)
         *p++ = 0;
-}
-
-typedef struct {
-    uint8_t data[64];
-    uint32_t datalen;
-    uint64_t bitlen;
-    uint32_t state[8];
-} CkSha256Ctx;
-
-static const uint32_t ck_sha256_k[64] = {
-    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4,
-    0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe,
-    0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f,
-    0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7,
-    0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc,
-    0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b,
-    0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070, 0x19a4c116,
-    0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
-    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7,
-    0xc67178f2};
-
-static uint32_t ck_rotr32(uint32_t x, uint32_t n) {
-    return (x >> n) | (x << (32 - n));
-}
-
-static void ck_sha256_transform(CkSha256Ctx* ctx, const uint8_t data[64]) {
-    uint32_t a, b, c, d, e, f, g, h, t1, t2, m[64];
-
-    for(uint8_t i = 0, j = 0; i < 16; i++, j += 4) {
-        m[i] = ((uint32_t)data[j] << 24) | ((uint32_t)data[j + 1] << 16) |
-               ((uint32_t)data[j + 2] << 8) | (uint32_t)data[j + 3];
-    }
-    for(uint8_t i = 16; i < 64; i++) {
-        uint32_t s0 = ck_rotr32(m[i - 15], 7) ^ ck_rotr32(m[i - 15], 18) ^ (m[i - 15] >> 3);
-        uint32_t s1 = ck_rotr32(m[i - 2], 17) ^ ck_rotr32(m[i - 2], 19) ^ (m[i - 2] >> 10);
-        m[i] = m[i - 16] + s0 + m[i - 7] + s1;
-    }
-
-    a = ctx->state[0];
-    b = ctx->state[1];
-    c = ctx->state[2];
-    d = ctx->state[3];
-    e = ctx->state[4];
-    f = ctx->state[5];
-    g = ctx->state[6];
-    h = ctx->state[7];
-
-    for(uint8_t i = 0; i < 64; i++) {
-        uint32_t s1 = ck_rotr32(e, 6) ^ ck_rotr32(e, 11) ^ ck_rotr32(e, 25);
-        uint32_t ch = (e & f) ^ ((~e) & g);
-        t1 = h + s1 + ch + ck_sha256_k[i] + m[i];
-        uint32_t s0 = ck_rotr32(a, 2) ^ ck_rotr32(a, 13) ^ ck_rotr32(a, 22);
-        uint32_t maj = (a & b) ^ (a & c) ^ (b & c);
-        t2 = s0 + maj;
-
-        h = g;
-        g = f;
-        f = e;
-        e = d + t1;
-        d = c;
-        c = b;
-        b = a;
-        a = t1 + t2;
-    }
-
-    ctx->state[0] += a;
-    ctx->state[1] += b;
-    ctx->state[2] += c;
-    ctx->state[3] += d;
-    ctx->state[4] += e;
-    ctx->state[5] += f;
-    ctx->state[6] += g;
-    ctx->state[7] += h;
-}
-
-static void ck_sha256_init(CkSha256Ctx* ctx) {
-    ctx->datalen = 0;
-    ctx->bitlen = 0;
-    ctx->state[0] = 0x6a09e667;
-    ctx->state[1] = 0xbb67ae85;
-    ctx->state[2] = 0x3c6ef372;
-    ctx->state[3] = 0xa54ff53a;
-    ctx->state[4] = 0x510e527f;
-    ctx->state[5] = 0x9b05688c;
-    ctx->state[6] = 0x1f83d9ab;
-    ctx->state[7] = 0x5be0cd19;
-}
-
-static void ck_sha256_update(CkSha256Ctx* ctx, const uint8_t* data, size_t len) {
-    for(size_t i = 0; i < len; i++) {
-        ctx->data[ctx->datalen++] = data[i];
-        if(ctx->datalen == 64) {
-            ck_sha256_transform(ctx, ctx->data);
-            ctx->bitlen += 512;
-            ctx->datalen = 0;
-        }
-    }
-}
-
-static void ck_sha256_final(CkSha256Ctx* ctx, uint8_t hash[32]) {
-    uint32_t i = ctx->datalen;
-
-    ctx->data[i++] = 0x80;
-    if(i > 56) {
-        while(i < 64)
-            ctx->data[i++] = 0x00;
-        ck_sha256_transform(ctx, ctx->data);
-        i = 0;
-    }
-    while(i < 56)
-        ctx->data[i++] = 0x00;
-
-    ctx->bitlen += (uint64_t)ctx->datalen * 8;
-    ctx->data[63] = ctx->bitlen;
-    ctx->data[62] = ctx->bitlen >> 8;
-    ctx->data[61] = ctx->bitlen >> 16;
-    ctx->data[60] = ctx->bitlen >> 24;
-    ctx->data[59] = ctx->bitlen >> 32;
-    ctx->data[58] = ctx->bitlen >> 40;
-    ctx->data[57] = ctx->bitlen >> 48;
-    ctx->data[56] = ctx->bitlen >> 56;
-    ck_sha256_transform(ctx, ctx->data);
-
-    for(i = 0; i < 4; i++) {
-        hash[i] = (ctx->state[0] >> (24 - i * 8)) & 0xff;
-        hash[i + 4] = (ctx->state[1] >> (24 - i * 8)) & 0xff;
-        hash[i + 8] = (ctx->state[2] >> (24 - i * 8)) & 0xff;
-        hash[i + 12] = (ctx->state[3] >> (24 - i * 8)) & 0xff;
-        hash[i + 16] = (ctx->state[4] >> (24 - i * 8)) & 0xff;
-        hash[i + 20] = (ctx->state[5] >> (24 - i * 8)) & 0xff;
-        hash[i + 24] = (ctx->state[6] >> (24 - i * 8)) & 0xff;
-        hash[i + 28] = (ctx->state[7] >> (24 - i * 8)) & 0xff;
-    }
-}
-
-static void ck_derive_key_from_pin(
-    const char* pin,
-    const uint8_t salt[CK_SALT_LEN],
-    uint8_t key[CK_KEY_LEN]) {
-    static const char domain[] = "CK42X-PassVault-KDF-v1";
-    uint8_t block[32];
-    uint8_t round_le[4];
-    CkSha256Ctx ctx;
-    size_t pin_len = strlen(pin);
-
-    ck_sha256_init(&ctx);
-    ck_sha256_update(&ctx, (const uint8_t*)domain, sizeof(domain) - 1);
-    ck_sha256_update(&ctx, salt, CK_SALT_LEN);
-    ck_sha256_update(&ctx, (const uint8_t*)pin, pin_len);
-    ck_sha256_final(&ctx, block);
-
-    for(uint32_t round = 0; round < 4096; round++) {
-        round_le[0] = round;
-        round_le[1] = round >> 8;
-        round_le[2] = round >> 16;
-        round_le[3] = round >> 24;
-        ck_sha256_init(&ctx);
-        ck_sha256_update(&ctx, (const uint8_t*)domain, sizeof(domain) - 1);
-        ck_sha256_update(&ctx, block, sizeof(block));
-        ck_sha256_update(&ctx, salt, CK_SALT_LEN);
-        ck_sha256_update(&ctx, (const uint8_t*)pin, pin_len);
-        ck_sha256_update(&ctx, round_le, sizeof(round_le));
-        ck_sha256_final(&ctx, block);
-    }
-
-    memcpy(key, block, CK_KEY_LEN);
-    ck_secure_zero(block, sizeof(block));
-    ck_secure_zero(&ctx, sizeof(ctx));
 }
 
 static bool ck_password_exists(const CkApp* app, const char* password) {
@@ -537,43 +368,140 @@ static bool ck_serialize_entries(CkApp* app, uint8_t** out, size_t* out_len) {
     return ck_vault_store_serialize(&app->vault, out, out_len);
 }
 
+/* Per-device secret: the enclave's unique key encrypts a salt-bound challenge.
+ * It never leaves the Flipper, so a copied SD card alone cannot be brute-forced. */
+static bool ck_device_secret(const uint8_t salt[CK_VC_SALT_LEN], uint8_t out[32]) {
+    static const uint8_t iv[16] = {
+        'C', 'K', '4', '2', 'X', '-', 'P', 'V', '-', 'd', 'e', 'v', 'i', 'c', 'e', '2'};
+    uint8_t challenge[32];
+    bool ok = false;
+    ck_vc_device_challenge(salt, challenge);
+    if(furi_hal_crypto_enclave_ensure_key(FURI_HAL_CRYPTO_ENCLAVE_UNIQUE_KEY_SLOT) &&
+       furi_hal_crypto_enclave_load_key(FURI_HAL_CRYPTO_ENCLAVE_UNIQUE_KEY_SLOT, iv)) {
+        ok = furi_hal_crypto_encrypt(challenge, out, sizeof(challenge));
+        furi_hal_crypto_enclave_unload_key(FURI_HAL_CRYPTO_ENCLAVE_UNIQUE_KEY_SLOT);
+    }
+    ck_secure_zero(challenge, sizeof(challenge));
+    if(!ok) ck_secure_zero(out, 32);
+    return ok;
+}
+
+static bool ck_keyblock_kek(
+    const char* pin,
+    const CkVaultKeyBlock* block,
+    uint8_t kek[CK_VC_KEY_LEN]) {
+    uint8_t device[32];
+    bool bound = block->flags & CK_VC_FLAG_DEVICE_BOUND;
+    if(bound && !ck_device_secret(block->salt, device)) return false;
+    uint32_t started = furi_get_tick();
+    ck_vc_kek(pin, block, bound ? device : NULL, kek);
+    FURI_LOG_I(CK_TAG, "KDF %lu rounds: %lu ms", block->iterations, furi_get_tick() - started);
+    ck_secure_zero(device, sizeof(device));
+    return true;
+}
+
+/* Wraps the current data key under a fresh PIN key. The data key itself never
+ * changes, so fido2.pv1 (encrypted with it) keeps opening across PIN changes. */
+static bool ck_seal_vault_key(CkApp* app, const char* pin) {
+    CkVaultKeyBlock block;
+    uint8_t kek[CK_VC_KEY_LEN];
+    uint8_t prefix[CK_VC_V2_KEYBLOCK_LEN];
+    bool ok = false;
+
+    memset(&block, 0, sizeof(block));
+    block.iterations = CK_KDF_ITERATIONS;
+    block.flags = CK_VC_FLAG_DEVICE_BOUND;
+    furi_hal_random_fill_buf(block.salt, CK_VC_SALT_LEN);
+    furi_hal_random_fill_buf(block.wrap_nonce, CK_VC_NONCE_LEN);
+    ck_vc_write_keyblock(&block, prefix);
+
+    if(ck_keyblock_kek(pin, &block, kek)) {
+        ok = furi_hal_crypto_gcm_encrypt_and_tag(
+                 kek,
+                 block.wrap_nonce,
+                 prefix,
+                 CK_VC_V2_PREFIX_LEN,
+                 app->vault_key,
+                 block.wrapped_key,
+                 CK_VC_KEY_LEN,
+                 block.wrap_tag) == FuriHalCryptoGCMStateOk;
+    }
+    if(ok) app->keyblock = block;
+
+    ck_secure_zero(kek, sizeof(kek));
+    ck_secure_zero(&block, sizeof(block));
+    return ok;
+}
+
+static bool ck_decrypt_vault(
+    CkApp* app,
+    const uint8_t key[CK_VC_KEY_LEN],
+    const uint8_t* aad,
+    size_t aad_length,
+    const uint8_t* file,
+    size_t file_length,
+    size_t header_length) {
+    const uint8_t* nonce = file + header_length - CK_VC_NONCE_LEN - CK_VC_TAG_LEN;
+    const uint8_t* tag = nonce + CK_VC_NONCE_LEN;
+    size_t cipher_length = file_length - header_length;
+    uint8_t* plain = malloc(cipher_length + 1);
+    if(!plain) return false;
+
+    bool ok = furi_hal_crypto_gcm_decrypt_and_verify(
+                  key, nonce, aad, aad_length, file + header_length, plain, cipher_length, tag) ==
+              FuriHalCryptoGCMStateOk;
+    if(ok) {
+        plain[cipher_length] = '\0';
+        ok = ck_parse_entries(app, (char*)plain);
+    }
+    ck_secure_zero(plain, cipher_length + 1);
+    free(plain);
+    return ok;
+}
+
 static bool ck_load_encrypted_entries(CkApp* app, const char* pin) {
     uint8_t* file_buf = NULL;
-    uint8_t* plain = NULL;
     size_t file_len = 0;
     bool ok = false;
-    uint8_t key[CK_KEY_LEN];
+    uint8_t key[CK_VC_KEY_LEN];
+    uint8_t kek[CK_VC_KEY_LEN];
+    CkVaultKeyBlock block;
+    memset(&block, 0, sizeof(block));
 
     if(!ck_read_file(app, CK_VAULT_FILE, &file_buf, &file_len)) return false;
-    if(file_len < CK_HDR_LEN || memcmp(file_buf, ck_vault_magic, CK_MAGIC_LEN) != 0) goto cleanup;
+    CkVaultFormat format = ck_vc_detect(file_buf, file_len);
 
-    const uint8_t* salt = file_buf + CK_MAGIC_LEN;
-    const uint8_t* nonce = salt + CK_SALT_LEN;
-    const uint8_t* tag = nonce + CK_NONCE_LEN;
-    const uint8_t* cipher = tag + CK_TAG_LEN;
-    size_t cipher_len = file_len - CK_HDR_LEN;
+    if(format == CkVaultFormatV2) {
+        if(!ck_vc_parse_keyblock(file_buf, file_len, &block)) goto cleanup;
+        if(!ck_keyblock_kek(pin, &block, kek)) goto cleanup;
+        if(furi_hal_crypto_gcm_decrypt_and_verify(
+               kek,
+               block.wrap_nonce,
+               file_buf,
+               CK_VC_V2_PREFIX_LEN,
+               block.wrapped_key,
+               key,
+               CK_VC_KEY_LEN,
+               block.wrap_tag) != FuriHalCryptoGCMStateOk)
+            goto cleanup;
+        ok = ck_decrypt_vault(
+            app, key, file_buf, CK_VC_V2_KEYBLOCK_LEN, file_buf, file_len, CK_VC_V2_HDR_LEN);
+    } else if(format == CkVaultFormatV1) {
+        ck_vc_legacy_kdf(pin, file_buf + CK_VC_MAGIC_LEN, key);
+        ok = ck_decrypt_vault(
+            app, key, ck_vc_magic_v1, CK_VC_MAGIC_LEN, file_buf, file_len, CK_VC_V1_HDR_LEN);
+    }
+    if(!ok) goto cleanup;
 
-    plain = malloc(cipher_len + 1);
-    if(!plain) goto cleanup;
-
-    ck_derive_key_from_pin(pin, salt, key);
-    FuriHalCryptoGCMState state = furi_hal_crypto_gcm_decrypt_and_verify(
-        key, nonce, ck_vault_magic, CK_MAGIC_LEN, cipher, plain, cipher_len, tag);
-    if(state != FuriHalCryptoGCMStateOk) goto cleanup;
-
-    plain[cipher_len] = '\0';
-    if(!ck_parse_entries(app, (char*)plain)) goto cleanup;
-    memcpy(app->vault_key, key, CK_KEY_LEN);
-    memcpy(app->vault_salt, salt, CK_SALT_LEN);
+    memcpy(app->vault_key, key, CK_VC_KEY_LEN);
+    app->keyblock = block;
+    app->vault_format = format;
     app->unlocked = true;
-    ok = true;
 
 cleanup:
     ck_secure_zero(key, sizeof(key));
-    if(plain) {
-        ck_secure_zero(plain, file_len > CK_HDR_LEN ? file_len - CK_HDR_LEN : 0);
-        free(plain);
-    }
+    ck_secure_zero(kek, sizeof(kek));
+    ck_secure_zero(&block, sizeof(block));
     if(file_buf) {
         ck_secure_zero(file_buf, file_len);
         free(file_buf);
@@ -581,38 +509,47 @@ cleanup:
     return ok;
 }
 
+/* Always writes v2, to a temp file first, so a pulled cable never truncates the vault. */
 static bool ck_save_entries(CkApp* app) {
-    if(!app->unlocked) return false;
+    if(!app->unlocked || app->vault_format != CkVaultFormatV2) return false;
 
     uint8_t* plain = NULL;
     uint8_t* cipher = NULL;
     size_t plain_len = 0;
-    uint8_t nonce[CK_NONCE_LEN];
-    uint8_t tag[CK_TAG_LEN];
+    uint8_t keyblock[CK_VC_V2_KEYBLOCK_LEN];
+    uint8_t nonce[CK_VC_NONCE_LEN];
+    uint8_t tag[CK_VC_TAG_LEN];
     bool ok = false;
 
     if(!ck_serialize_entries(app, &plain, &plain_len)) return false;
     cipher = malloc(plain_len ? plain_len : 1);
     if(!cipher) goto cleanup;
 
-    furi_hal_random_fill_buf(nonce, CK_NONCE_LEN);
+    ck_vc_write_keyblock(&app->keyblock, keyblock);
+    furi_hal_random_fill_buf(nonce, CK_VC_NONCE_LEN);
     FuriHalCryptoGCMState state = furi_hal_crypto_gcm_encrypt_and_tag(
-        app->vault_key, nonce, ck_vault_magic, CK_MAGIC_LEN, plain, cipher, plain_len, tag);
+        app->vault_key, nonce, keyblock, sizeof(keyblock), plain, cipher, plain_len, tag);
     if(state != FuriHalCryptoGCMStateOk) goto cleanup;
 
+    FuriString* temp = ck_app_data_path(app, CK_VAULT_TEMP_FILE);
     FuriString* path = ck_app_data_path(app, CK_VAULT_FILE);
     File* file = storage_file_alloc(app->storage);
-    if(storage_file_open(file, furi_string_get_cstr(path), FSAM_WRITE, FSOM_CREATE_ALWAYS)) {
-        ok = true;
-        ok = ok && storage_file_write(file, ck_vault_magic, CK_MAGIC_LEN) == CK_MAGIC_LEN;
-        ok = ok && storage_file_write(file, app->vault_salt, CK_SALT_LEN) == CK_SALT_LEN;
-        ok = ok && storage_file_write(file, nonce, CK_NONCE_LEN) == CK_NONCE_LEN;
-        ok = ok && storage_file_write(file, tag, CK_TAG_LEN) == CK_TAG_LEN;
+    if(storage_file_open(file, furi_string_get_cstr(temp), FSAM_WRITE, FSOM_CREATE_ALWAYS)) {
+        ok = storage_file_write(file, keyblock, sizeof(keyblock)) == sizeof(keyblock);
+        ok = ok && storage_file_write(file, nonce, CK_VC_NONCE_LEN) == CK_VC_NONCE_LEN;
+        ok = ok && storage_file_write(file, tag, CK_VC_TAG_LEN) == CK_VC_TAG_LEN;
         if(plain_len) ok = ok && storage_file_write(file, cipher, plain_len) == plain_len;
-        if(ok) storage_file_sync(file);
+        if(ok) ok = storage_file_sync(file);
     }
     storage_file_close(file);
     storage_file_free(file);
+    if(ok) {
+        ok = storage_common_rename(
+                 app->storage, furi_string_get_cstr(temp), furi_string_get_cstr(path)) == FSE_OK;
+    } else {
+        storage_common_remove(app->storage, furi_string_get_cstr(temp));
+    }
+    furi_string_free(temp);
     furi_string_free(path);
 
 cleanup:
@@ -688,7 +625,7 @@ static bool ck_navigation_callback(void* context) {
         }
         return true;
     }
-    if(!app->unlocked) {
+    if(!app->unlocked || app->upgrading) {
         view_dispatcher_stop(app->dispatcher);
         return true;
     }
@@ -773,7 +710,9 @@ static void ck_show_text_input(CkApp* app, CkInputStage stage, const char* heade
     text_input_set_header_text(app->text_input, header);
     text_input_set_minimum_length(
         app->text_input,
-        (stage == CkInputSetPin || stage == CkInputUnlockPin) ? CK_PIN_MIN_LEN : 1);
+        stage == CkInputUnlockPin                                ? CK_VC_LEGACY_PIN_MIN_LEN :
+        (stage == CkInputNewPin || stage == CkInputConfirmPin) ? CK_VC_PIN_MIN_LEN :
+                                                                  1);
     text_input_set_result_callback(
         app->text_input, ck_text_input_callback, app, app->input, sizeof(app->input), false);
     app->current_view = CkViewTextInput;
@@ -1114,59 +1053,118 @@ static CkInjectResult ck_inject_selected(CkApp* app) {
     return ck_hid_session(app, app->vault.entries[app->selected].password);
 }
 
+static void ck_clear_pins(CkApp* app) {
+    ck_secure_zero(app->input, sizeof(app->input));
+    ck_secure_zero(app->pending_pin, sizeof(app->pending_pin));
+}
+
+static void ck_lock_out(CkApp* app, const char* header, const char* message) {
+    app->unlocked = false;
+    app->upgrading = false;
+    ck_secure_zero(app->vault_key, sizeof(app->vault_key));
+    ck_secure_zero(&app->keyblock, sizeof(app->keyblock));
+    ck_vault_store_reset(&app->vault);
+    ck_show_status(app, header, message);
+}
+
 static void ck_begin_auth(CkApp* app) {
     app->unlocked = false;
+    app->upgrading = false;
     ck_vault_store_reset(&app->vault);
     if(ck_file_exists(app, CK_VAULT_FILE)) {
         ck_show_text_input(app, CkInputUnlockPin, "Enter Master PIN", NULL);
     } else {
-        ck_show_text_input(app, CkInputSetPin, "Set Master PIN", NULL);
+        ck_show_text_input(app, CkInputNewPin, "Set PIN: 6+ chars", NULL);
     }
 }
 
-static void ck_handle_set_pin(CkApp* app) {
-    if(strlen(app->input) < CK_PIN_MIN_LEN) {
-        ck_show_text_input(app, CkInputSetPin, "PIN: 4+ chars", NULL);
-        return;
-    }
-
+static bool ck_create_vault(CkApp* app, const char* pin) {
     bool had_plaintext = ck_file_exists(app, CK_PLAINTEXT_FILE);
-    furi_hal_random_fill_buf(app->vault_salt, CK_SALT_LEN);
-    ck_derive_key_from_pin(app->input, app->vault_salt, app->vault_key);
-    ck_secure_zero(app->input, sizeof(app->input));
-    app->unlocked = true;
+    furi_hal_random_fill_buf(app->vault_key, CK_VC_KEY_LEN);
     ck_vault_store_reset(&app->vault);
+    if(!ck_seal_vault_key(app, pin)) {
+        ck_lock_out(app, "Setup Failed", "Secure enclave\nunavailable.");
+        return false;
+    }
+    app->vault_format = CkVaultFormatV2;
+    app->unlocked = true;
 
     if(had_plaintext && !ck_load_plaintext_entries(app)) {
-        app->unlocked = false;
-        ck_secure_zero(app->vault_key, sizeof(app->vault_key));
-        ck_show_status(app, "Migration Failed", "Plaintext vault\nwas not imported.");
+        ck_lock_out(app, "Migration Failed", "Plaintext vault\nwas not imported.");
+        return false;
+    }
+    if(!ck_save_entries(app)) {
+        ck_lock_out(app, "Setup Failed", "Could not write\nencrypted vault.");
+        return false;
+    }
+    if(had_plaintext) ck_remove_file(app, CK_PLAINTEXT_FILE);
+    return true;
+}
+
+/* v1 -> v2 in place: same data key and entries, new key block. */
+static bool ck_upgrade_vault(CkApp* app, const char* pin) {
+    CkVaultFormat previous = app->vault_format;
+    app->vault_format = CkVaultFormatV2;
+    if(ck_seal_vault_key(app, pin) && ck_save_entries(app)) {
+        app->upgrading = false;
+        return true;
+    }
+    app->vault_format = previous;
+    ck_lock_out(app, "Upgrade Failed", "Old vault kept.\nOpen it to retry.");
+    return false;
+}
+
+static void ck_handle_new_pin(CkApp* app) {
+    if(!ck_vc_pin_ok_for_new(app->input)) {
+        ck_clear_pins(app);
+        ck_show_text_input(app, CkInputNewPin, "PIN: 6+ chars", NULL);
         return;
     }
+    ck_copy(app->pending_pin, sizeof(app->pending_pin), app->input);
+    ck_secure_zero(app->input, sizeof(app->input));
+    ck_show_text_input(app, CkInputConfirmPin, "Confirm PIN", NULL);
+}
 
-    if(ck_save_entries(app)) {
-        if(had_plaintext) ck_remove_file(app, CK_PLAINTEXT_FILE);
-        ck_show_main(app);
-    } else {
-        app->unlocked = false;
-        ck_secure_zero(app->vault_key, sizeof(app->vault_key));
-        ck_show_status(app, "Setup Failed", "Could not write\nencrypted vault.");
+static void ck_handle_confirm_pin(CkApp* app) {
+    if(strcmp(app->input, app->pending_pin) != 0) {
+        ck_clear_pins(app);
+        ck_show_text_input(app, CkInputNewPin, "PINs differ - retry", NULL);
+        return;
     }
+    bool ok = app->upgrading ? ck_upgrade_vault(app, app->pending_pin) :
+                               ck_create_vault(app, app->pending_pin);
+    ck_clear_pins(app);
+    if(ok) ck_show_main(app);
 }
 
 static void ck_handle_unlock_pin(CkApp* app) {
-    if(ck_load_encrypted_entries(app, app->input)) {
-        ck_secure_zero(app->input, sizeof(app->input));
-        ck_show_main(app);
-    } else {
-        ck_secure_zero(app->input, sizeof(app->input));
+    if(!ck_load_encrypted_entries(app, app->input)) {
+        ck_clear_pins(app);
         ck_show_text_input(app, CkInputUnlockPin, "PIN Incorrect - Retry", NULL);
+        return;
     }
+    if(app->vault_format == CkVaultFormatV1) {
+        if(ck_vc_pin_ok_for_new(app->input)) {
+            bool ok = ck_upgrade_vault(app, app->input);
+            ck_clear_pins(app);
+            if(ok) ck_show_main(app);
+            return;
+        }
+        app->upgrading = true;
+        ck_clear_pins(app);
+        ck_show_text_input(app, CkInputNewPin, "New PIN: 6+ chars", NULL);
+        return;
+    }
+    ck_clear_pins(app);
+    ck_show_main(app);
 }
 
 static void ck_handle_text_done(CkApp* app) {
-    if(app->input_stage == CkInputSetPin) {
-        ck_handle_set_pin(app);
+    if(app->input_stage == CkInputNewPin) {
+        ck_handle_new_pin(app);
+        return;
+    } else if(app->input_stage == CkInputConfirmPin) {
+        ck_handle_confirm_pin(app);
         return;
     } else if(app->input_stage == CkInputUnlockPin) {
         ck_handle_unlock_pin(app);
@@ -1223,7 +1221,10 @@ static void ck_save_draft(CkApp* app) {
 }
 
 static void ck_handle_event(CkApp* app, uint32_t event) {
-    if(!app->unlocked && event != CkEventTextDone && event != CkEventWidgetBack) return;
+    if(!app->unlocked) {
+        if(event == CkEventWidgetBack) view_dispatcher_stop(app->dispatcher);
+        if(event != CkEventTextDone) return;
+    }
 
     if(event == CkEventAdd) {
         app->editing_entry = false;
@@ -1373,7 +1374,8 @@ static void ck_app_free(CkApp* app) {
     view_dispatcher_free(app->dispatcher);
     furi_record_close(RECORD_STORAGE);
     ck_secure_zero(app->vault_key, sizeof(app->vault_key));
-    ck_secure_zero(app->vault_salt, sizeof(app->vault_salt));
+    ck_secure_zero(&app->keyblock, sizeof(app->keyblock));
+    ck_secure_zero(app->pending_pin, sizeof(app->pending_pin));
     ck_secure_zero(app->input, sizeof(app->input));
     ck_secure_zero(&app->draft, sizeof(app->draft));
     ck_vault_store_free(&app->vault);

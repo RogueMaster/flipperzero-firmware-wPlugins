@@ -6,8 +6,8 @@ Website: <https://ck42x.com>
 
 ## Flow
 
-1. First launch: set a master PIN. Existing legacy `vault.tsv` data is migrated into encrypted storage after setup.
-2. Later launches: unlock with the master PIN.
+1. First launch: set a master PIN (6+ characters, entered twice). Existing legacy `vault.tsv` data is migrated into encrypted storage after setup.
+2. Later launches: unlock with the master PIN. A pre-0.5 vault is upgraded on its first unlock; if its PIN is shorter than 6, PassVault asks for a new one.
 3. `+ Add New Password`
 4. Enter account name
 5. Enter username
@@ -127,10 +127,25 @@ If USB automation is unavailable, copy `dist/ck42x_passvault.fap` to the Flipper
 
 Generated passwords use the Flipper RNG and the app checks generated passwords against saved entries before saving, so it will not intentionally create a duplicate generated password already in the vault.
 
-v0.4 stores the active vault in app data as AES-GCM encrypted `vault.pv1` and gates vault access behind a master PIN. The key is derived in-app from the PIN and a per-vault random salt using a compact SHA-256 KDF. A fresh random AES-GCM nonce is used on each save. Saved password entries grow as needed; the old 20-entry cap is gone. A 256 KiB encrypted-file sanity bound remains so a corrupt vault cannot request an unbounded allocation.
+The vault lives in app data as AES-GCM encrypted `vault.pv1`. Since v0.5.0 (format `CKPV2`):
+
+- A random 256-bit data key encrypts the entries. It is wrapped (AES-GCM) under a key-encryption key.
+- KEK = HMAC-SHA256(PBKDF2-HMAC-SHA256(PIN, domain + salt, 10,000), domain + device secret).
+- The device secret is a salt-bound challenge encrypted with the Flipper's per-device enclave key
+  (`FURI_HAL_CRYPTO_ENCLAVE_UNIQUE_KEY_SLOT`). It never leaves the Flipper.
+- Header fields (iterations, flags, salt) are authenticated as AAD. Each save uses a fresh nonce and
+  writes a temp file that is renamed over the vault.
+- PINs need 6+ characters. A v1 vault (`CKPV1`, 4096-round SHA-256 KDF) still opens with its old PIN
+  and is upgraded in place on first unlock. The data key is kept, so `fido2.pv1` keeps opening.
+
+What this buys: a copied SD card, a stolen `hivekey backup`, or a synced vault file cannot be
+brute-forced on another machine. What it does not: anyone holding the Flipper itself can run code
+that asks the enclave for the same secret, so then the PIN is the only wall. Use a long PIN with
+letters, and revoke HiveKey keys if the Flipper is lost. The vault only opens on the Flipper that
+sealed it; there is no cross-device restore, so keep a separate copy of passwords you cannot lose. Saved password entries grow as needed; the old 20-entry cap is gone. A 256 KiB encrypted-file sanity bound remains so a corrupt vault cannot request an unbounded allocation.
 
 FIDO2 credentials are kept separately in AES-GCM encrypted `fido2.pv1`, using
-distinct file magic/AAD and the unlocked vault key. The experimental store is
+distinct file magic/AAD and the unlocked data key. The experimental store is
 bounded to 20 non-resident credentials and does not change `vault.pv1`.
 
 If a legacy plaintext `vault.tsv` exists and no encrypted vault exists, first PIN setup imports it once, saves the encrypted vault, and removes the plaintext file after the encrypted save succeeds.

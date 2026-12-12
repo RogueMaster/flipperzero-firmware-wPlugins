@@ -1,4 +1,9 @@
 v0.5.0:
+- hardened the vault key: a random data key is now wrapped under PBKDF2-HMAC-SHA256 (10,000 rounds) of the PIN mixed with a per-device secret from the Flipper's secure enclave, so a copied SD card or vault backup cannot be brute-forced on another machine
+- new vault format `CKPV2`; v1 vaults still open with the old PIN and are upgraded in place on first unlock, keeping the same data key so FIDO2 and HiveKey credentials keep working
+- new PINs need 6+ characters; a v1 vault with a shorter PIN asks for a new PIN (entered twice) right after unlocking
+- vault saves go to a temp file and rename over the old vault, so a pulled cable cannot truncate it
+- Back on a setup failure screen now exits instead of reaching the menu while locked
 - added HiveKey mode: plug the Flipper into a locked Linux computer to unlock it, pull it out to lock; it signs only the `pam://hivekey` RP without a button press, and plain FIDO2 mode is unchanged
 - added the `desktop/hivekey` companion: Omarchy lock-screen PAM flow, unplug-lock watcher, key enroll/revoke, and encrypted vault backup
 

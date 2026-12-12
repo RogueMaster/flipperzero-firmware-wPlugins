@@ -2,6 +2,8 @@
 
 ## v0.5.0
 
+- Stronger vault encryption. The vault key now depends on your PIN and on a secret that never leaves your Flipper, so a copied SD card cannot be cracked on another computer.
+- PINs now need 6 or more characters. Existing vaults still open; if your PIN is shorter, PassVault asks for a new one right after you unlock.
 - Added HiveKey: plug the Flipper into a locked Linux computer to unlock it, unplug to lock it.
 - Added an optional Linux companion that sets up the lock screen side.
 
