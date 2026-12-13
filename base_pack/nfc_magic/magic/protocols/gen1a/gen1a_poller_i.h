@@ -4,6 +4,7 @@
 #include <nfc/protocols/nfc_generic_event.h>
 #include <nfc/nfc_device.h>
 #include <nfc/protocols/mf_classic/mf_classic.h>
+#include "../../nfc_magic_uid.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -27,6 +28,7 @@ typedef enum {
     Gen1aPollerStateWrite,
     Gen1aPollerStateDumpDataRequest,
     Gen1aPollerStateDump,
+    Gen1aPollerStateWriteUid,
     Gen1aPollerStateSuccess,
     Gen1aPollerStateFail,
 
@@ -46,6 +48,9 @@ struct Gen1aPoller {
 
     uint16_t current_block;
     uint8_t uid_len; // Target UID length (4 or 7); selects the wipe block-0 layout
+    uint8_t current_uid[NFC_MAGIC_UID_MAX_LEN]; // Write UID mode only: the UID the scan saw
+    uint8_t new_uid[NFC_MAGIC_UID_MAX_LEN]; // Write UID mode only
+    uint8_t new_uid_len;
     NfcDevice* mfc_device;
 
     BitBuffer* tx_buffer;

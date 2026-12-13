@@ -229,6 +229,8 @@ NfcCommand gen4_poller_request_mode_handler(Gen4Poller* instance) {
         instance->state = Gen4PollerStateSetShadowMode;
     } else if(instance->gen4_event_data.request_mode.mode == Gen4PollerModeSetDirectWriteBlock0Mode) {
         instance->state = Gen4PollerStateSetDirectWriteBlock0;
+    } else if(instance->gen4_event_data.request_mode.mode == Gen4PollerModeWriteUid) {
+        instance->state = Gen4PollerStateWriteUid;
     } else {
         instance->state = Gen4PollerStateFail;
     }
@@ -777,6 +779,134 @@ NfcCommand gen4_poller_set_direct_write_block_0_mode_handler(Gen4Poller* instanc
     return command;
 }
 
+static bool gen4_poller_write_uid_mf_classic(Gen4Poller* instance) {
+    uint8_t block_0[GEN4_POLLER_BLOCK_SIZE];
+    uint8_t written[GEN4_POLLER_BLOCK_SIZE];
+
+    if(gen4_poller_read_block(instance, instance->password, 0, block_0) != Gen4PollerErrorNone) {
+        FURI_LOG_E(TAG, "Failed to read block 0");
+        return false;
+    }
+    nfc_magic_uid_patch_mf_classic_block_0(block_0, instance->new_uid, instance->new_uid_len);
+    if(gen4_poller_write_block(instance, instance->password, 0, block_0) != Gen4PollerErrorNone) {
+        FURI_LOG_E(TAG, "Failed to write block 0");
+        return false;
+    }
+    if(gen4_poller_read_block(instance, instance->password, 0, written) != Gen4PollerErrorNone) {
+        FURI_LOG_E(TAG, "Failed to read block 0 back");
+        return false;
+    }
+    if(memcmp(block_0, written, GEN4_POLLER_BLOCK_SIZE) != 0) {
+        FURI_LOG_E(TAG, "Block 0 read back differs from the one written");
+        return false;
+    }
+
+    return true;
+}
+
+// Pages the Ultralight UID write reads: 0-2 hold the UID, 3-5 only fill out the 16-byte frames.
+#define GEN4_POLLER_WRITE_UID_UL_PAGES (NFC_MAGIC_UID_MF_ULTRALIGHT_PAGES + 3)
+
+// A Gen4 write always sends 16 bytes, and the full Ultralight write fills the 12 after the page
+// with the dump's next pages. Here they are what the card holds there by then (pages 1-2 already
+// patched, 3-5 as read), so only the target page changes whether the card stores 4 bytes or 16.
+static bool gen4_poller_write_uid_mf_ultralight(Gen4Poller* instance) {
+    uint8_t pages[GEN4_POLLER_WRITE_UID_UL_PAGES * MF_ULTRALIGHT_PAGE_SIZE];
+    uint8_t block[GEN4_POLLER_BLOCK_SIZE];
+
+    // One read per page: only the first 4 bytes of a read are known to be the page asked for.
+    for(uint8_t page = 0; page < GEN4_POLLER_WRITE_UID_UL_PAGES; page++) {
+        if(gen4_poller_read_block(instance, instance->password, page, block) !=
+           Gen4PollerErrorNone) {
+            FURI_LOG_E(TAG, "Failed to read page %u", page);
+            return false;
+        }
+        memcpy(&pages[page * MF_ULTRALIGHT_PAGE_SIZE], block, MF_ULTRALIGHT_PAGE_SIZE);
+    }
+
+    nfc_magic_uid_patch_mf_ultralight_pages(pages, instance->new_uid);
+
+    // Page 0 holds the whole first anticollision level, so it changes in one write, last.
+    for(int8_t page = NFC_MAGIC_UID_MF_ULTRALIGHT_PAGES - 1; page >= 0; page--) {
+        if(gen4_poller_write_block(
+               instance, instance->password, page, &pages[page * MF_ULTRALIGHT_PAGE_SIZE]) !=
+           Gen4PollerErrorNone) {
+            FURI_LOG_E(TAG, "Failed to write page %d", page);
+            return false;
+        }
+    }
+
+    for(uint8_t page = 0; page < NFC_MAGIC_UID_MF_ULTRALIGHT_PAGES; page++) {
+        if(gen4_poller_read_block(instance, instance->password, page, block) !=
+           Gen4PollerErrorNone) {
+            FURI_LOG_E(TAG, "Failed to read page %u back", page);
+            return false;
+        }
+        if(memcmp(block, &pages[page * MF_ULTRALIGHT_PAGE_SIZE], MF_ULTRALIGHT_PAGE_SIZE) != 0) {
+            FURI_LOG_E(TAG, "Page %u read back differs from the one written", page);
+            return false;
+        }
+    }
+
+    return true;
+}
+
+NfcCommand gen4_poller_success_handler(Gen4Poller* instance);
+NfcCommand gen4_poller_fail_handler(Gen4Poller* instance);
+
+NfcCommand gen4_poller_write_uid_handler(Gen4Poller* instance) {
+    furi_check(instance->new_uid_len == 4 || instance->new_uid_len == 7);
+
+    bool success = false;
+
+    do {
+        // The config as it is now, not as detection saw it: it picks the layout to patch, and a
+        // card swapped in since must not get a UID of the wrong length.
+        Gen4Config config = {};
+        size_t config_size = 0;
+        Gen4PollerError error =
+            gen4_poller_get_config(instance, instance->password, &config, &config_size);
+        if(error != Gen4PollerErrorNone) {
+            FURI_LOG_E(TAG, "Failed to read config: %d", error);
+            break;
+        }
+        if(gen4_config_get_write_uid_len(&config) != instance->new_uid_len) {
+            FURI_LOG_E(TAG, "Config doesn't take a %u-byte UID", instance->new_uid_len);
+            break;
+        }
+
+        const bool is_mf_classic = (config.data_parsed.protocol == Gen4ProtocolMfClassic);
+        if(gen4_config_is_shadow_mode_on(&config)) {
+            // Turned off before the write, or the next power-up could put the old UID back. These
+            // are the modes the full write leaves a card in.
+            const Gen4ShadowMode off = is_mf_classic ? Gen4ShadowModeDisabled :
+                                                       Gen4ShadowModeHighSpeedDisabled;
+            error = gen4_poller_set_shadow_mode(instance, instance->password, off);
+            if(error != Gen4PollerErrorNone) {
+                FURI_LOG_E(TAG, "Failed to turn shadow mode off: %d", error);
+                break;
+            }
+            // The command's reply only says the card answered. In Restore mode a write still reads
+            // back fine before power-up puts the old UID back, so the config is what proves it.
+            error = gen4_poller_get_config(instance, instance->password, &config, &config_size);
+            if(error != Gen4PollerErrorNone || gen4_config_is_shadow_mode_on(&config)) {
+                FURI_LOG_E(TAG, "Shadow mode is still on (err %d)", error);
+                break;
+            }
+        }
+
+        success = is_mf_classic ? gen4_poller_write_uid_mf_classic(instance) :
+                                  gen4_poller_write_uid_mf_ultralight(instance);
+    } while(false);
+
+    instance->state = success ? Gen4PollerStateSuccess : Gen4PollerStateFail;
+
+    // Report in this pass: the next one waits for the card to activate again, and a firmware that
+    // still takes 0x88 at the start of a cascade level for a cascade tag never activates a card
+    // whose new UID has it there.
+    return success ? gen4_poller_success_handler(instance) : gen4_poller_fail_handler(instance);
+}
+
 NfcCommand gen4_poller_success_handler(Gen4Poller* instance) {
     NfcCommand command = NfcCommandContinue;
 
@@ -812,6 +942,7 @@ static const Gen4PollerStateHandler gen4_poller_state_handlers[Gen4PollerStateNu
     [Gen4PollerStateSetDefaultConfig] = gen4_poller_set_default_cfg_handler,
     [Gen4PollerStateSetShadowMode] = gen4_poller_set_shadow_mode_handler,
     [Gen4PollerStateSetDirectWriteBlock0] = gen4_poller_set_direct_write_block_0_mode_handler,
+    [Gen4PollerStateWriteUid] = gen4_poller_write_uid_handler,
     [Gen4PollerStateSuccess] = gen4_poller_success_handler,
     [Gen4PollerStateFail] = gen4_poller_fail_handler,
 
@@ -869,4 +1000,13 @@ void gen4_poller_struct_set_shadow_mode(Gen4Poller* instance, Gen4ShadowMode mod
     furi_assert(instance);
 
     instance->shadow_mode = mode;
+}
+
+void gen4_poller_set_new_uid(Gen4Poller* instance, const uint8_t* uid, uint8_t uid_len) {
+    furi_assert(instance);
+    furi_assert(uid);
+    furi_check(uid_len == 4 || uid_len == 7);
+
+    memcpy(instance->new_uid, uid, uid_len);
+    instance->new_uid_len = uid_len;
 }

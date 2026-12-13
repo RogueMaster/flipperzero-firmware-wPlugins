@@ -134,3 +134,12 @@ bool gen4_config_size_is_known(const Gen4* instance);
 // Clamped for use as a loop bound over data_raw. Reports a length the card
 // never gave, so not for display.
 size_t gen4_get_config_size_or_max(const Gen4* instance);
+
+// The UID length a config describes, when Write UID supports it: 4 or 7 for
+// MIFARE Classic, 7 for Ultralight. 0 otherwise, triple size (10 bytes) included.
+uint8_t gen4_config_get_write_uid_len(const Gen4Config* config);
+
+// True unless the config's shadow mode is one of the two disabled modes. Write UID
+// turns any other mode off first: in Restore mode the next power-up puts the shadow
+// copy, old UID included, back.
+bool gen4_config_is_shadow_mode_on(const Gen4Config* config);

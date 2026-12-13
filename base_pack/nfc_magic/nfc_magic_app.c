@@ -330,6 +330,45 @@ bool nfc_magic_load_from_file_select(NfcMagicApp* instance) {
     return result;
 }
 
+uint8_t nfc_magic_app_get_write_uid_len(const NfcMagicApp* instance) {
+    furi_assert(instance);
+
+    switch(instance->protocol) {
+    case NfcMagicProtocolGen1:
+        // 0 when the tag never activated: its length is unknown, and guessing it could put a
+        // 4-byte layout on a 7-byte tag or the other way round.
+        return instance->gen1_uid_len;
+    case NfcMagicProtocolGen2:
+    case NfcMagicProtocolClassic:
+        return (instance->card_uid_len == 4 || instance->card_uid_len == 7) ?
+                   instance->card_uid_len :
+                   0;
+    case NfcMagicProtocolGen4:
+        // The config decides what the card announces, whatever block 0 holds.
+        return gen4_config_get_write_uid_len(&instance->gen4_data->config);
+    case NfcMagicProtocolUscuidUl:
+    case NfcMagicProtocolUscuidUlNotDetected:
+        return 7; // an Ultralight UID is always double size
+    default:
+        return 0;
+    }
+}
+
+void nfc_magic_app_start_write_uid(NfcMagicApp* instance) {
+    furi_assert(instance);
+
+    instance->new_uid_len = nfc_magic_app_get_write_uid_len(instance);
+    furi_check(instance->new_uid_len == 4 || instance->new_uid_len == 7);
+
+    if(instance->card_uid_len == instance->new_uid_len) {
+        memcpy(instance->new_uid, instance->card_uid, instance->new_uid_len);
+    } else {
+        // A tag that only answered its backdoor gave no UID to start from.
+        memset(instance->new_uid, 0, sizeof(instance->new_uid));
+    }
+    instance->write_uid_mode = true;
+}
+
 int32_t nfc_magic_app(void* p) {
     UNUSED(p);
     NfcMagicApp* instance = nfc_magic_app_alloc();

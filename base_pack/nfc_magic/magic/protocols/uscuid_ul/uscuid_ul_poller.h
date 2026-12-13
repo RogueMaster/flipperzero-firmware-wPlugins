@@ -41,10 +41,12 @@ typedef struct {
     bool maybe_ul5; // unpersonalized UL-5 hint (UID prefix AA 55); detect-only, never writable
 } UscuidUlData;
 
-// Page-write order strategy (shares the whole write engine; only the order differs).
+// Write mode. Write and Wipe share the page-write engine and differ only in page order; WriteUid
+// has its own read, patch and write handler.
 typedef enum {
     UscuidUlPollerModeWrite, // clone a dump: data pages 4..N first, block 0 (UID) last
     UscuidUlPollerModeWipe, // factory reset: ascending 0..N (clears static locks before locked pages)
+    UscuidUlPollerModeWriteUid, // UID only: pages 0-2 patched, written 2,1,0, read back
 } UscuidUlPollerMode;
 
 typedef enum {
@@ -132,6 +134,10 @@ void uscuid_ul_poller_set_wakeup(UscuidUlPoller* instance, UscuidUlWakeup wakeup
 // after activation, so protected pages on a genuine/ATS tag become writable. A rejected
 // password aborts with AuthFailed without retrying (retries can brick the tag via AUTHLIM).
 void uscuid_ul_poller_set_password(UscuidUlPoller* instance, const uint8_t* password);
+
+// Sets the 7-byte UID that UscuidUlPollerModeWriteUid writes. Only the UID and its two BCCs
+// change; the rest of page 2 (internal and static lock bytes) is read from the tag and kept.
+void uscuid_ul_poller_set_new_uid(UscuidUlPoller* instance, const uint8_t* uid);
 void uscuid_ul_poller_start(
     UscuidUlPoller* instance,
     UscuidUlPollerCallback callback,

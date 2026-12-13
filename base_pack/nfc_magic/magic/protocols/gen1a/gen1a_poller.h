@@ -22,6 +22,7 @@ typedef enum {
     Gen1aPollerModeWipe,
     Gen1aPollerModeDump,
     Gen1aPollerModeWrite,
+    Gen1aPollerModeWriteUid, // UID only: patch block 0 in place, see gen1a_poller_set_new_uid
 } Gen1aPollerMode;
 
 typedef struct {
@@ -58,6 +59,18 @@ Gen1aPoller* gen1a_poller_alloc(Nfc* nfc);
 // Sets the target UID length (4 or 7) for wipe: controls the block-0 layout and the
 // all-zero UID written. Values other than 7 are treated as 4.
 void gen1a_poller_set_uid_len(Gen1aPoller* instance, uint8_t uid_len);
+
+// Sets the UID that Gen1aPollerModeWriteUid writes (4 or 7 bytes, the tag's current length). Only
+// the UID changes, plus its BCC at byte 4 for a 4-byte UID; the rest of block 0 is read from the
+// tag and kept. current_uid is the UID the scan saw: the backdoor skips anticollision, so the
+// poller can't tell the UID length, and block 0 must still start with current_uid (or new_uid,
+// after a write that landed). A card swapped in since, which may have the other length, is refused
+// before anything is written.
+void gen1a_poller_set_new_uid(
+    Gen1aPoller* instance,
+    const uint8_t* current_uid,
+    const uint8_t* new_uid,
+    uint8_t uid_len);
 
 void gen1a_poller_free(Gen1aPoller* instance);
 

@@ -50,6 +50,14 @@ static void nfc_dict_attack_rewind_dict(NfcMagicApp* instance) {
     }
 }
 
+// Whether the attack already settled a UID write either way: block 0 can take the new UID, or the
+// card can never take it. More keys can still turn Locked into Ready, so that one isn't settled.
+static bool nfc_dict_attack_uid_write_settled(NfcMagicApp* instance) {
+    const Gen2PollerUidWriteStatus status =
+        gen2_poller_check_uid_write(nfc_poller_get_data(instance->poller), instance->new_uid_len);
+    return status == Gen2PollerUidWriteReady || status == Gen2PollerUidWriteWrongCard;
+}
+
 NfcCommand nfc_dict_attack_worker_callback(NfcGenericEvent event, void* context) {
     furi_assert(context);
     furi_assert(event.event_data);
@@ -60,6 +68,24 @@ NfcCommand nfc_dict_attack_worker_callback(NfcGenericEvent event, void* context)
     MfClassicPollerEvent* mfc_event = event.event_data;
 
     NfcMagicApp* instance = context;
+
+    // A UID write stops as soon as it is settled: after a sector read (KeyAttackStart) or before
+    // the next key is tried (RequestKey), two events whose command the poller honours. Otherwise a
+    // write that key A already allows would wait for the whole dictionary to fail at key B.
+    if(instance->write_uid_mode &&
+       (mfc_event->type == MfClassicPollerEventTypeKeyAttackStart ||
+        mfc_event->type == MfClassicPollerEventTypeRequestKey) &&
+       nfc_dict_attack_uid_write_settled(instance)) {
+        if(mfc_event->type == MfClassicPollerEventTypeRequestKey) {
+            mfc_event->data->key_request_data.key_provided = false;
+        }
+        nfc_device_set_data(
+            instance->target_dev, NfcProtocolMfClassic, nfc_poller_get_data(instance->poller));
+        view_dispatcher_send_custom_event(
+            instance->view_dispatcher, NfcMagicAppCustomEventDictAttackComplete);
+        return NfcCommandStop;
+    }
+
     if(mfc_event->type == MfClassicPollerEventTypeCardDetected) {
         instance->nfc_dict_context.is_card_present = true;
         view_dispatcher_send_custom_event(
@@ -111,6 +137,15 @@ NfcCommand nfc_dict_attack_worker_callback(NfcGenericEvent event, void* context)
         instance->nfc_dict_context.current_sector = data_update->current_sector;
         view_dispatcher_send_custom_event(
             instance->view_dispatcher, NfcMagicAppCustomEventDictAttackDataUpdate);
+    } else if(mfc_event->type == MfClassicPollerEventTypeNextSector && instance->write_uid_mode) {
+        // A UID lives in block 0, so sector 0 is all this pass needs: the poller leaving it ends
+        // the pass, sparing a full card's worth of dictionary walks. Whether the keys found are
+        // enough, or the next phase has to try sector 0 again, is the scene's call.
+        const MfClassicData* mfc_data = nfc_poller_get_data(instance->poller);
+        nfc_device_set_data(instance->target_dev, NfcProtocolMfClassic, mfc_data);
+        view_dispatcher_send_custom_event(
+            instance->view_dispatcher, NfcMagicAppCustomEventDictAttackComplete);
+        command = NfcCommandStop;
     } else if(mfc_event->type == MfClassicPollerEventTypeNextSector) {
         nfc_dict_attack_rewind_dict(instance);
         // The cache cursor is per-sector, and this is the only event that moves the sector. A key
@@ -291,7 +326,36 @@ static void nfc_magic_scene_mf_classic_dict_attack_notify_read(NfcMagicApp* inst
     }
 }
 
+// A UID write skips the write-check warnings, which judge the whole card against a whole dump:
+// only sector 0 matters here, and a failure says which way it fell short.
+static void nfc_magic_scene_mf_classic_dict_attack_proceed_to_write_uid(NfcMagicApp* instance) {
+    const MfClassicData* target = nfc_device_get_data(instance->target_dev, NfcProtocolMfClassic);
+
+    NfcMagicWriteFailReason reason = NfcMagicWriteFailReasonGeneric;
+    switch(gen2_poller_check_uid_write(target, instance->new_uid_len)) {
+    case Gen2PollerUidWriteReady:
+        scene_manager_next_scene(instance->scene_manager, NfcMagicSceneWrite);
+        return;
+    case Gen2PollerUidWriteNotRead:
+        reason = NfcMagicWriteFailReasonUidNotRead;
+        break;
+    case Gen2PollerUidWriteLocked:
+        reason = NfcMagicWriteFailReasonUidLocked;
+        break;
+    case Gen2PollerUidWriteWrongCard:
+        reason = NfcMagicWriteFailReasonUidWrongCard;
+        break;
+    }
+    scene_manager_set_scene_state(instance->scene_manager, NfcMagicSceneWriteFail, reason);
+    scene_manager_next_scene(instance->scene_manager, NfcMagicSceneWriteFail);
+}
+
 static void nfc_magic_scene_mf_classic_dict_attack_proceed_to_write(NfcMagicApp* instance) {
+    if(instance->write_uid_mode) {
+        nfc_magic_scene_mf_classic_dict_attack_proceed_to_write_uid(instance);
+        return;
+    }
+
     // A wipe authenticates each sector with a found key; with none found it can only fail. Skip the
     // write-check warnings (which imply a workable "proceed") and report the real reason directly --
     // ahead of the read-success cue/deed below, which would otherwise chirp success on a dead wipe.
@@ -316,12 +380,16 @@ static void nfc_magic_scene_mf_classic_dict_attack_proceed_to_write(NfcMagicApp*
 // look for once every sector is read and both its keys are known. Stopping there matters because
 // each further phase restarts the poller and reloads its dictionary -- the system one is ~67 KB
 // read on this thread -- which a cache hit that finished the card would otherwise pay for twice.
-// Only the cache phase can finish a card outright, so the dictionary chain is unchanged.
+// Only the cache phase can finish a card outright, so the dictionary chain is unchanged. A UID
+// write is the exception: any phase ends the chain once the UID write is settled.
 static void nfc_magic_scene_mf_classic_dict_attack_advance(NfcMagicApp* instance, uint32_t state) {
-    const bool card_read = (state == DictAttackStateKeyCacheInProgress) &&
-                           mf_classic_is_card_read(nfc_poller_get_data(instance->poller));
+    // A UID write is done once it is settled, whichever phase got it there.
+    const bool done = instance->write_uid_mode ?
+                          nfc_dict_attack_uid_write_settled(instance) :
+                          ((state == DictAttackStateKeyCacheInProgress) &&
+                           mf_classic_is_card_read(nfc_poller_get_data(instance->poller)));
 
-    if(state == DictAttackStateSystemDictInProgress || card_read) {
+    if(state == DictAttackStateSystemDictInProgress || done) {
         nfc_magic_scene_mf_classic_dict_attack_proceed_to_write(instance);
     } else {
         nfc_magic_scene_mf_classic_dict_attack_start_phase(instance, (DictAttackState)(state + 1));

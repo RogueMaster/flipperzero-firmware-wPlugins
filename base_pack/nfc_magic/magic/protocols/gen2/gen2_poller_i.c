@@ -280,6 +280,48 @@ Gen2PollerError gen2_poller_halt(Gen2Poller* instance) {
 }
 
 Gen2PollerError
+    gen2_poller_read_block(Gen2Poller* instance, uint8_t block_num, MfClassicBlock* data) {
+    Gen2PollerError ret = Gen2PollerErrorNone;
+
+    do {
+        uint8_t read_block_cmd[2] = {MF_CLASSIC_CMD_READ_BLOCK, block_num};
+        bit_buffer_copy_bytes(instance->tx_plain_buffer, read_block_cmd, sizeof(read_block_cmd));
+        iso14443_crc_append(Iso14443CrcTypeA, instance->tx_plain_buffer);
+
+        crypto1_encrypt(
+            instance->crypto, NULL, instance->tx_plain_buffer, instance->tx_encrypted_buffer);
+
+        Iso14443_3aError error = iso14443_3a_poller_txrx_custom_parity(
+            instance->iso3_poller,
+            instance->tx_encrypted_buffer,
+            instance->rx_encrypted_buffer,
+            GEN2_POLLER_MAX_FWT);
+        if(error != Iso14443_3aErrorNone) {
+            ret = gen2_poller_process_iso3_error(error);
+            break;
+        }
+        if(bit_buffer_get_size_bytes(instance->rx_encrypted_buffer) !=
+           sizeof(MfClassicBlock) + 2) {
+            ret = Gen2PollerErrorProtocol;
+            break;
+        }
+
+        crypto1_decrypt(
+            instance->crypto, instance->rx_encrypted_buffer, instance->rx_plain_buffer);
+
+        if(!iso14443_crc_check(Iso14443CrcTypeA, instance->rx_plain_buffer)) {
+            FURI_LOG_D(TAG, "Bad CRC reading block %d", block_num);
+            ret = Gen2PollerErrorProtocol;
+            break;
+        }
+        iso14443_crc_trim(instance->rx_plain_buffer);
+        bit_buffer_write_bytes(instance->rx_plain_buffer, data->data, sizeof(MfClassicBlock));
+    } while(false);
+
+    return ret;
+}
+
+Gen2PollerError
     gen2_poller_write_block(Gen2Poller* instance, uint8_t block_num, const MfClassicBlock* data) {
     Gen2PollerError ret = Gen2PollerErrorNone;
     Iso14443_3aError error = Iso14443_3aErrorNone;
@@ -392,28 +434,6 @@ Gen2PollerError gen2_poller_probe_block0_writable(Gen2Poller* instance, bool* wr
     return ret;
 }
 
-bool gen2_poller_can_write_block(const MfClassicData* target_data, uint8_t block_num) {
-    furi_assert(target_data);
-
-    bool can_write = true;
-
-    if(block_num == 0 && target_data->iso14443_3a_data->uid_len == 7) {
-        // 7-byte UID gen2 cards are not supported yet, need further testing. Keep this guard:
-        // the wipe's block-0 default (gen2_poller.c) hard-codes SAK/ATQA at the 4-byte-UID offsets
-        // (bytes 5-7); a 7-byte UID puts them at 7-9, so writing block 0 would corrupt it. When
-        // adding 7-byte support, derive the offsets from uid_len (or use nfc_generate_mf_classic_block_0).
-        can_write = false;
-    }
-
-    if(mf_classic_is_sector_trailer(block_num)) {
-        can_write = gen2_poller_can_write_sector_trailer(target_data, block_num).all_problems == 0;
-    } else {
-        can_write = gen2_poller_can_write_data_block(target_data, block_num).all_problems == 0;
-    }
-
-    return can_write;
-}
-
 Gen2PollerWriteProblems
     gen2_poller_can_write_data_block(const MfClassicData* target_data, uint8_t block_num) {
     // Check whether it's possible to write the block
@@ -444,7 +464,7 @@ Gen2PollerWriteProblems
                target_data, block_num, MfClassicKeyTypeA, MfClassicActionDataWrite) &&
            !gen2_is_allowed_access(
                target_data, block_num, MfClassicKeyTypeB, MfClassicActionDataWrite)) {
-            if(!gen2_can_reset_access_conditions(target_data, block_num)) {
+            if(!gen2_poller_find_reset_key(target_data, block_num, NULL)) {
                 can_write.locked_access_bits = true;
             }
         }
@@ -487,7 +507,7 @@ Gen2PollerWriteProblems
                target_data, block_num, MfClassicKeyTypeA, MfClassicActionKeyAWrite) &&
            !gen2_is_allowed_access(
                target_data, block_num, MfClassicKeyTypeB, MfClassicActionKeyAWrite)) {
-            if(!gen2_can_reset_access_conditions(target_data, block_num)) {
+            if(!gen2_poller_find_reset_key(target_data, block_num, NULL)) {
                 can_write.locked_access_bits = true;
             }
         }
@@ -501,7 +521,7 @@ Gen2PollerWriteProblems
                target_data, block_num, MfClassicKeyTypeA, MfClassicActionKeyBWrite) &&
            !gen2_is_allowed_access(
                target_data, block_num, MfClassicKeyTypeB, MfClassicActionKeyBWrite)) {
-            if(!gen2_can_reset_access_conditions(target_data, block_num)) {
+            if(!gen2_poller_find_reset_key(target_data, block_num, NULL)) {
                 can_write.locked_access_bits = true;
             }
         }
@@ -510,58 +530,83 @@ Gen2PollerWriteProblems
     return can_write;
 }
 
-bool gen2_can_reset_access_conditions(const MfClassicData* target_data, uint8_t block_num) {
-    // Check whether it's possible to reset the access conditions
-    furi_assert(target_data);
+// Whether a key of key_type was found for block_num's sector and its access bits let that key
+// write the block as a whole: the data for a data block, both keys and the access bits for a
+// trailer.
+static bool gen2_poller_key_may_write(
+    const MfClassicData* target_data,
+    uint8_t block_num,
+    MfClassicKeyType key_type) {
+    const uint8_t sector_num = mf_classic_get_sector_by_block(block_num);
+    if(!mf_classic_is_key_found(target_data, sector_num, key_type)) return false;
 
-    // Check rules:
-    // 1. Check if the sector trailer for this block is read
-    // 2. Check if we have any of the keys
-    // 3. For each key, check if we can write the access conditions
-    // 3.1. If none of the keys can write the access conditions, return false
-
-    bool can_reset = false;
-
-    bool has_key_a = mf_classic_is_key_found(
-        target_data, mf_classic_get_sector_by_block(block_num), MfClassicKeyTypeA);
-    bool has_key_b = mf_classic_is_key_found(
-        target_data, mf_classic_get_sector_by_block(block_num), MfClassicKeyTypeB);
-    uint8_t sector_tr_num = mf_classic_get_sector_trailer_num_by_block(block_num);
-
-    if(!mf_classic_is_block_read(target_data, sector_tr_num)) {
-        can_reset = false;
-        return can_reset;
+    if(mf_classic_is_sector_trailer(block_num)) {
+        return gen2_is_allowed_access(
+                   target_data, block_num, key_type, MfClassicActionKeyAWrite) &&
+               gen2_is_allowed_access(target_data, block_num, key_type, MfClassicActionACWrite) &&
+               gen2_is_allowed_access(target_data, block_num, key_type, MfClassicActionKeyBWrite);
     }
-
-    if(!has_key_a && !has_key_b) {
-        can_reset = false;
-        return can_reset;
-    }
-    if(gen2_is_allowed_access(target_data, block_num, MfClassicKeyTypeA, MfClassicActionACWrite) ||
-       gen2_is_allowed_access(target_data, block_num, MfClassicKeyTypeB, MfClassicActionACWrite)) {
-        can_reset = true;
-    }
-
-    return can_reset;
+    return gen2_is_allowed_access(target_data, block_num, key_type, MfClassicActionDataWrite);
 }
 
-MfClassicKeyType
-    gen2_poller_get_key_type_to_write(const MfClassicData* target_data, uint8_t block_num) {
-    // Get the key type to use for writing
-    // We assume that at least one of the keys can write the block
+bool gen2_poller_find_write_key(
+    const MfClassicData* target_data,
+    uint8_t block_num,
+    MfClassicKeyType* key_type) {
     furi_assert(target_data);
+    furi_assert(key_type);
 
-    MfClassicKeyType key_type = MfClassicKeyTypeA;
-
-    if(gen2_is_allowed_access(
-           target_data, block_num, MfClassicKeyTypeA, MfClassicActionDataWrite)) {
-        key_type = MfClassicKeyTypeA;
-    } else if(gen2_is_allowed_access(
-                  target_data, block_num, MfClassicKeyTypeB, MfClassicActionDataWrite)) {
-        key_type = MfClassicKeyTypeB;
+    // The sector trailer holds the access bits, so without it nothing can be judged.
+    if(!mf_classic_is_block_read(
+           target_data, mf_classic_get_sector_trailer_num_by_block(block_num))) {
+        return false;
     }
 
-    return key_type;
+    static const MfClassicKeyType key_types[] = {MfClassicKeyTypeA, MfClassicKeyTypeB};
+    for(size_t i = 0; i < COUNT_OF(key_types); i++) {
+        if(gen2_poller_key_may_write(target_data, block_num, key_types[i])) {
+            *key_type = key_types[i];
+            return true;
+        }
+    }
+
+    return false;
+}
+
+bool gen2_poller_find_reset_key(
+    const MfClassicData* target_data,
+    uint8_t block_num,
+    MfClassicKeyType* key_type) {
+    furi_assert(target_data);
+
+    const uint8_t sector_num = mf_classic_get_sector_by_block(block_num);
+    // The access bits are judged on the trailer itself: asked about a data block, the access check
+    // reads that block's own bits, which never grant an access bit write.
+    const uint8_t trailer_num = mf_classic_get_sector_trailer_num_by_block(block_num);
+
+    if(!mf_classic_is_block_read(target_data, trailer_num)) return false;
+
+    // A reset rewrites the whole trailer, keys included, so both must be known for it to keep
+    // them. A trailer read stores only the access bits and GPB, and a key lands there only when
+    // found, so an unfound key is zeros and would be written over the real one.
+    if(!mf_classic_is_key_found(target_data, sector_num, MfClassicKeyTypeA) ||
+       !mf_classic_is_key_found(target_data, sector_num, MfClassicKeyTypeB)) {
+        return false;
+    }
+
+    MfClassicKeyType reset_key_type;
+    if(gen2_is_allowed_access(
+           target_data, trailer_num, MfClassicKeyTypeA, MfClassicActionACWrite)) {
+        reset_key_type = MfClassicKeyTypeA;
+    } else if(gen2_is_allowed_access(
+                  target_data, trailer_num, MfClassicKeyTypeB, MfClassicActionACWrite)) {
+        reset_key_type = MfClassicKeyTypeB;
+    } else {
+        return false;
+    }
+
+    if(key_type) *key_type = reset_key_type;
+    return true;
 }
 
 static bool gen2_is_allowed_access_sector_trailer(

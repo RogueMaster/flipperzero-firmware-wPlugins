@@ -160,6 +160,13 @@ Gen1aPollerError
             FURI_LOG_D(TAG, "Expected 18 bytes, got %d", bit_buffer_get_size(instance->rx_buffer));
             break;
         }
+        // A block read here may be patched and written straight back to the tag, so a garbled
+        // frame must not pass as data.
+        if(!iso14443_crc_check(Iso14443CrcTypeA, instance->rx_buffer)) {
+            ret = Gen1aPollerErrorProtocol;
+            FURI_LOG_D(TAG, "Bad CRC reading block %d", block_num);
+            break;
+        }
 
         memcpy(block->data, bit_buffer_get_data(instance->rx_buffer), 16);
     } while(false);

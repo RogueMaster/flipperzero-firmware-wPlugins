@@ -6,6 +6,7 @@ enum SubmenuIndex {
     SubmenuIndexWrite,
     SubmenuIndexWipe,
     SubmenuIndexAuthPassword,
+    SubmenuIndexWriteUid,
 };
 
 // Map a recognised USCUID-UL type to its "Add manually" default-dump generator.
@@ -51,6 +52,7 @@ void nfc_magic_scene_uscuid_ul_menu_submenu_callback(void* context, uint32_t ind
 void nfc_magic_scene_uscuid_ul_menu_on_enter(void* context) {
     NfcMagicApp* instance = context;
     instance->uscuid_ul_is_wipe_mode = false;
+    instance->write_uid_mode = false;
 
     Submenu* submenu = instance->submenu;
     submenu_add_item(
@@ -59,6 +61,14 @@ void nfc_magic_scene_uscuid_ul_menu_on_enter(void* context) {
         SubmenuIndexWrite,
         nfc_magic_scene_uscuid_ul_menu_submenu_callback,
         instance);
+    if(nfc_magic_app_get_write_uid_len(instance) != 0) {
+        submenu_add_item(
+            submenu,
+            "Write UID",
+            SubmenuIndexWriteUid,
+            nfc_magic_scene_uscuid_ul_menu_submenu_callback,
+            instance);
+    }
 
     // Wipe is offered for any writable USCUID-UL: the recognised types and UL-5 (a UL21).
     // Same gate as the write path; excludes UL-C, UL-Y/unknown and not-detected.
@@ -102,6 +112,11 @@ bool nfc_magic_scene_uscuid_ul_menu_on_event(void* context, SceneManagerEvent ev
             consumed = true;
         } else if(event.event == SubmenuIndexAuthPassword) {
             scene_manager_next_scene(instance->scene_manager, NfcMagicSceneUscuidUlPwdInput);
+            consumed = true;
+        } else if(event.event == SubmenuIndexWriteUid) {
+            nfc_magic_app_start_write_uid(instance);
+            scene_manager_set_scene_state(instance->scene_manager, NfcMagicSceneWriteUidSource, 0);
+            scene_manager_next_scene(instance->scene_manager, NfcMagicSceneWriteUidSource);
             consumed = true;
         }
         scene_manager_set_scene_state(

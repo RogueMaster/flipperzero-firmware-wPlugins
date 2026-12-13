@@ -4,6 +4,7 @@
 #include <nfc/nfc.h>
 #include <nfc/nfc_poller.h>
 #include <nfc/protocols/iso14443_3a/iso14443_3a_poller.h>
+#include "../../nfc_magic_uid.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -20,6 +21,8 @@ extern "C" {
 #define USCUID_UL_ACK    (0x0A) // 4-bit
 
 // Commands available once in backdoor mode (same opcodes as plain UL).
+#define USCUID_UL_CMD_READ       (0x30) // 30 <page> -> 16 bytes (pages page..page+3)
+#define USCUID_UL_READ_SIZE      (16)
 #define USCUID_UL_CMD_WRITE      (0xA2) // A2 <page> <4 bytes> -> ACK
 #define USCUID_UL_CMD_PWD_AUTH   (0x1B) // 1B <pwd 4 bytes>    -> 2-byte PACK
 #define USCUID_UL_PACK_SIZE      (2) // PWD-AUTH success response (PACK) length
@@ -51,6 +54,7 @@ typedef enum {
     UscuidUlPollerStateRequestMode,
     UscuidUlPollerStateRequestDataToWrite,
     UscuidUlPollerStateWrite,
+    UscuidUlPollerStateWriteUid,
     UscuidUlPollerStateSuccess,
     UscuidUlPollerStatePartial, // finished, but some soft (config/lock) pages didn't take
     UscuidUlPollerStateFail,
@@ -93,6 +97,8 @@ struct UscuidUlPoller {
     bool authed;
     bool auth_ever_ok;
 
+    uint8_t new_uid[NFC_MAGIC_UID_MAX_LEN]; // Write UID mode only, always 7 bytes
+
     BitBuffer* tx_buffer;
     BitBuffer* rx_buffer;
 
@@ -111,6 +117,9 @@ UscuidUlPollerError uscuid_ul_poller_wakeup(UscuidUlPoller* instance, UscuidUlWa
 UscuidUlPollerError uscuid_ul_poller_read_config(UscuidUlPoller* instance, uint8_t* config);
 UscuidUlPollerError
     uscuid_ul_poller_write_page(UscuidUlPoller* instance, uint8_t page, const uint8_t* data);
+// READ on either transport: USCUID_UL_READ_SIZE bytes, pages page..page+3.
+UscuidUlPollerError
+    uscuid_ul_poller_read_pages(UscuidUlPoller* instance, uint8_t page, uint8_t* data);
 // PWD-AUTH on the direct (iso3) engine: 1B <pwd> -> 2-byte PACK. None = accepted.
 UscuidUlPollerError uscuid_ul_poller_auth_pwd(UscuidUlPoller* instance);
 

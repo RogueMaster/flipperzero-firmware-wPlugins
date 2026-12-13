@@ -36,6 +36,7 @@
 #include <toolbox/keys_dict.h>
 
 #include "magic/nfc_magic_scanner.h"
+#include "magic/nfc_magic_uid.h"
 #include "magic/protocols/nfc_magic_protocols.h"
 #include "magic/protocols/gen1a/gen1a_poller.h"
 #include "magic/protocols/gen2/gen2_poller.h"
@@ -58,8 +59,10 @@
 #define NFC_MAGIC_APP_BYTE_INPUT_STORE_SIZE (4)
 
 enum NfcMagicAppCustomEvent {
-    // Reserve first 100 events for button types and indexes, starting from 0
-    NfcMagicAppCustomEventReserved = 100,
+    // Reserve the first 100 events for button types and indexes, and the next 100 for
+    // NfcMagicCustomEvent: a scene can still get events the previous one queued, and a shared
+    // value would read as another event (a dict attack CardLost as a write's WorkerPartial).
+    NfcMagicAppCustomEventReserved = 200,
 
     NfcMagicAppCustomEventViewExit,
     NfcMagicAppCustomEventWorkerExit,
@@ -102,6 +105,18 @@ typedef enum {
     NfcMagicWipeFailReasonNoKeys, // no sector keys found, so the wipe never started
 } NfcMagicWipeFailReason;
 
+// Reason the WriteFail scene shows, passed in its scene state. Only the MIFARE Classic UID write
+// (Gen2 and plain Classic, after the dict attack) sets a specific one; every other failure shows
+// Generic.
+typedef enum {
+    NfcMagicWriteFailReasonGeneric, // an error occurred while writing
+    NfcMagicWriteFailReasonUidNotRead, // sector 0's trailer wasn't read with the keys found
+    // Sector 0's access bits let no found key write block 0: the one that may, often key B, wasn't
+    // found, or none may.
+    NfcMagicWriteFailReasonUidLocked,
+    NfcMagicWriteFailReasonUidWrongCard, // the card's UID length isn't the scanned card's
+} NfcMagicWriteFailReason;
+
 struct NfcMagicApp {
     ViewDispatcher* view_dispatcher;
     Gui* gui;
@@ -131,6 +146,11 @@ struct NfcMagicApp {
     uint8_t uscuid_ul_password[USCUID_UL_PWD_SIZE]; // PWD-AUTH password (direct/ATS tags)
     bool uscuid_ul_password_set; // auth before writes is armed
     bool uscuid_ul_is_wipe_mode; // Wipe = write a synthesized factory-default dump
+    // Write UID: replace only the UID (and its BCCs) of the tag in the field. Armed by the menus,
+    // which clear it on entry, so every other Write still means writing a dump.
+    bool write_uid_mode;
+    uint8_t new_uid[NFC_MAGIC_UID_MAX_LEN]; // edited in place by the UID input
+    uint8_t new_uid_len; // always the tag's own UID length
     bool source_uid_mismatch;
     NfcMagicScanner* scanner;
     NfcPoller* poller;
@@ -187,3 +207,14 @@ void nfc_magic_app_blink_stop(NfcMagicApp* nfc_magic);
 void nfc_magic_app_show_loading_popup(void* context, bool show);
 
 bool nfc_magic_load_from_file_select(NfcMagicApp* instance);
+
+// The UID length Write UID would keep on the scanned tag: 4 or 7. 0 when the feature is not
+// offered for it: a Gen1 whose length is unknown, a Gen4 configured for a 10-byte UID, and any
+// UID length other than 4 or 7.
+uint8_t nfc_magic_app_get_write_uid_len(const NfcMagicApp* instance);
+
+// Arms Write UID, from a menu or when the user picks Enter Manually. Call only when
+// nfc_magic_app_get_write_uid_len is nonzero; it crashes otherwise. The input starts from the
+// tag's current UID, so changing one byte means editing one byte, or from zeros when the scan gave
+// no UID of that length.
+void nfc_magic_app_start_write_uid(NfcMagicApp* instance);

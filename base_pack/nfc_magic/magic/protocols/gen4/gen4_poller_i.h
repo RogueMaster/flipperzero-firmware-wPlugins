@@ -4,6 +4,7 @@
 #include <nfc/nfc_poller.h>
 #include <nfc/protocols/iso14443_3a/iso14443_3a_poller.h>
 #include <bit_lib/bit_lib.h>
+#include "../../nfc_magic_uid.h"
 
 #define TAG "Gen4Poller"
 
@@ -29,6 +30,7 @@ typedef enum {
     Gen4PollerStateSetDefaultConfig,
     Gen4PollerStateSetShadowMode,
     Gen4PollerStateSetDirectWriteBlock0,
+    Gen4PollerStateWriteUid,
 
     Gen4PollerStateSuccess,
     Gen4PollerStateFail,
@@ -52,6 +54,8 @@ struct Gen4Poller {
     size_t card_config_size;
     Gen4ShadowMode shadow_mode;
     Gen4DirectWriteBlock0Mode direct_write_block_0_mode;
+    uint8_t new_uid[NFC_MAGIC_UID_MAX_LEN]; // Write UID mode only
+    uint8_t new_uid_len;
 
     BitBuffer* tx_buffer;
     BitBuffer* rx_buffer;
@@ -81,6 +85,14 @@ Gen4PollerError gen4_poller_write_block(
     Gen4Password password,
     uint8_t block_num,
     const uint8_t* data);
+
+// Backdoor read of one block (one page in Ultralight mode) into 16 bytes. In Ultralight mode only
+// the first 4 bytes are the page asked for; what follows them is not relied on.
+Gen4PollerError gen4_poller_read_block(
+    Gen4Poller* instance,
+    Gen4Password password,
+    uint8_t block_num,
+    uint8_t* data);
 
 Gen4PollerError gen4_poller_change_password(
     Gen4Poller* instance,

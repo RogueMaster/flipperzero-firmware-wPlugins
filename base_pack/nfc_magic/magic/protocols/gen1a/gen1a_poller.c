@@ -5,6 +5,8 @@
 
 #include <furi/furi.h>
 
+#define TAG "GEN1A_POLLER"
+
 #define GEN1A_POLLER_THREAD_FLAG_DETECTED (1U << 0)
 
 typedef NfcCommand (*Gen1aPollerStateHandler)(Gen1aPoller* instance);
@@ -72,6 +74,21 @@ void gen1a_poller_set_uid_len(Gen1aPoller* instance, uint8_t uid_len) {
     furi_assert(instance);
     // Only 4- and 7-byte UIDs are valid; anything else (e.g. undetected) falls back to 4.
     instance->uid_len = (uid_len == 7) ? 7 : 4;
+}
+
+void gen1a_poller_set_new_uid(
+    Gen1aPoller* instance,
+    const uint8_t* current_uid,
+    const uint8_t* new_uid,
+    uint8_t uid_len) {
+    furi_assert(instance);
+    furi_assert(current_uid);
+    furi_assert(new_uid);
+    furi_check(uid_len == 4 || uid_len == 7);
+
+    memcpy(instance->current_uid, current_uid, uid_len);
+    memcpy(instance->new_uid, new_uid, uid_len);
+    instance->new_uid_len = uid_len;
 }
 
 NfcCommand gen1a_poller_detect_callback(NfcEvent event, void* context) {
@@ -171,6 +188,8 @@ NfcCommand gen1a_poller_request_mode_handler(Gen1aPoller* instance) {
         instance->state = Gen1aPollerStateWipe;
     } else if(instance->gen1a_event_data.request_mode.mode == Gen1aPollerModeDump) {
         instance->state = Gen1aPollerStateDumpDataRequest;
+    } else if(instance->gen1a_event_data.request_mode.mode == Gen1aPollerModeWriteUid) {
+        instance->state = Gen1aPollerStateWriteUid;
     } else {
         instance->state = Gen1aPollerStateWriteDataRequest;
     }
@@ -311,6 +330,51 @@ NfcCommand gen1a_poller_dump_handler(Gen1aPoller* instance) {
     return command;
 }
 
+// Read, patch and write back block 0 in one backdoor session, so SAK, ATQA and the manufacturer
+// bytes stay those of the tag in the field. Reading it back afterwards is what declares success.
+NfcCommand gen1a_poller_write_uid_handler(Gen1aPoller* instance) {
+    furi_check(instance->new_uid_len == 4 || instance->new_uid_len == 7);
+
+    MfClassicBlock block_0 = {};
+    MfClassicBlock written = {};
+    bool success = false;
+
+    do {
+        if(gen1a_poller_data_access(instance) != Gen1aPollerErrorNone) {
+            FURI_LOG_E(TAG, "Backdoor wakeup failed");
+            break;
+        }
+        if(gen1a_poller_read_block(instance, 0, &block_0) != Gen1aPollerErrorNone) {
+            FURI_LOG_E(TAG, "Failed to read block 0");
+            break;
+        }
+        // The scanned UID, or the new one when a write landed but its result was lost.
+        if(memcmp(block_0.data, instance->current_uid, instance->new_uid_len) != 0 &&
+           memcmp(block_0.data, instance->new_uid, instance->new_uid_len) != 0) {
+            FURI_LOG_E(TAG, "Block 0 doesn't hold the scanned UID: another card?");
+            break;
+        }
+
+        nfc_magic_uid_patch_mf_classic_block_0(
+            block_0.data, instance->new_uid, instance->new_uid_len);
+        if(gen1a_poller_write_block(instance, 0, &block_0) != Gen1aPollerErrorNone) {
+            FURI_LOG_E(TAG, "Failed to write block 0");
+            break;
+        }
+
+        if(gen1a_poller_read_block(instance, 0, &written) != Gen1aPollerErrorNone) {
+            FURI_LOG_E(TAG, "Failed to read block 0 back");
+            break;
+        }
+        success = (memcmp(block_0.data, written.data, sizeof(MfClassicBlock)) == 0);
+        if(!success) FURI_LOG_E(TAG, "Block 0 read back differs from the one written");
+    } while(false);
+
+    instance->state = success ? Gen1aPollerStateSuccess : Gen1aPollerStateFail;
+
+    return NfcCommandContinue;
+}
+
 NfcCommand gen1a_poller_success_handler(Gen1aPoller* instance) {
     NfcCommand command = NfcCommandContinue;
 
@@ -339,6 +403,7 @@ static const Gen1aPollerStateHandler gen1a_poller_state_handlers[Gen1aPollerStat
     [Gen1aPollerStateWrite] = gen1a_poller_write_handler,
     [Gen1aPollerStateDumpDataRequest] = gen1a_poller_dump_data_request_handler,
     [Gen1aPollerStateDump] = gen1a_poller_dump_handler,
+    [Gen1aPollerStateWriteUid] = gen1a_poller_write_uid_handler,
     [Gen1aPollerStateSuccess] = gen1a_poller_success_handler,
     [Gen1aPollerStateFail] = gen1a_poller_fail_handler,
 

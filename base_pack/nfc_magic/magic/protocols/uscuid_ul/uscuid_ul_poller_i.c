@@ -179,6 +179,47 @@ UscuidUlPollerError
     return ret;
 }
 
+UscuidUlPollerError
+    uscuid_ul_poller_read_pages(UscuidUlPoller* instance, uint8_t page, uint8_t* data) {
+    furi_assert(instance);
+    furi_assert(data);
+
+    bit_buffer_reset(instance->tx_buffer);
+    bit_buffer_append_byte(instance->tx_buffer, USCUID_UL_CMD_READ);
+    bit_buffer_append_byte(instance->tx_buffer, page);
+
+    if(uscuid_ul_is_direct(instance)) {
+        // send_standard_frame appends the CRC, then checks and strips the one on the reply.
+        Iso14443_3aError error = iso14443_3a_poller_send_standard_frame(
+            instance->iso3_poller,
+            instance->tx_buffer,
+            instance->rx_buffer,
+            USCUID_UL_POLLER_MAX_FWT);
+        if(error != Iso14443_3aErrorNone) {
+            return uscuid_ul_process_iso3_error(error);
+        }
+    } else {
+        iso14443_crc_append(Iso14443CrcTypeA, instance->tx_buffer);
+        NfcError error = nfc_poller_trx(
+            instance->nfc, instance->tx_buffer, instance->rx_buffer, USCUID_UL_POLLER_MAX_FWT);
+        if(error != NfcErrorNone) {
+            return uscuid_ul_process_nfc_error(error);
+        }
+        // Raw frame: the caller patches and writes back what was read, so check the CRC here.
+        if(!iso14443_crc_check(Iso14443CrcTypeA, instance->rx_buffer)) {
+            return UscuidUlPollerErrorProtocol;
+        }
+        iso14443_crc_trim(instance->rx_buffer);
+    }
+
+    if(bit_buffer_get_size_bytes(instance->rx_buffer) != USCUID_UL_READ_SIZE) {
+        return UscuidUlPollerErrorProtocol;
+    }
+    bit_buffer_write_bytes(instance->rx_buffer, data, USCUID_UL_READ_SIZE);
+
+    return UscuidUlPollerErrorNone;
+}
+
 uint8_t
     uscuid_ul_poller_page_for_index(UscuidUlPollerMode mode, uint16_t index, uint16_t pages_total) {
     if(mode == UscuidUlPollerModeWipe) {

@@ -28,29 +28,6 @@ const uint8_t GEN2_ATS[3][16] = {
     {0x09, 0x78, 0x00, 0x91, 0x02, 0xDA, 0xBC, 0x19, 0x10, 0xF0, 0x05},
     {0x0D, 0x78, 0x00, 0x71, 0x02, 0x88, 0x49, 0xA1, 0x30, 0x20, 0x15, 0x06, 0x08, 0x56, 0x3D}};
 
-// Wiped block 0 (1K base): all-zero UID matching the Gen1a + USCUID-UL wipes; BCC stays 0x00
-// (0^0^0^0). SAK/ATQA below are the 1K values -- the wipe handler overrides them for 4K/Mini so a
-// wiped card keeps announcing its real type.
-static const MfClassicBlock gen2_poller_default_block_0 = {
-    .data =
-        {0x00,
-         0x00,
-         0x00,
-         0x00,
-         0x00, // BCC = UID0^UID1^UID2^UID3 = 0
-         0x08, // SAK
-         0x04, // ATQA0
-         0x00, // ATQA1
-         0x00,
-         0x00,
-         0x00,
-         0x00,
-         0x00,
-         0x00,
-         0x00,
-         0x00},
-};
-
 static const MfClassicBlock gen2_poller_default_empty_block = {
     .data =
         {0x00,
@@ -471,7 +448,7 @@ NfcCommand gen2_poller_request_mode_handler(Gen2Poller* instance) {
     instance->gen2_event.type = Gen2PollerEventTypeRequestMode;
     command = instance->callback(instance->gen2_event, instance->context);
     instance->mode = instance->gen2_event_data.poller_mode.mode;
-    if(instance->gen2_event_data.poller_mode.mode == Gen2PollerModeWipe) {
+    if(instance->mode == Gen2PollerModeWipe || instance->mode == Gen2PollerModeWriteUid) {
         instance->state = Gen2PollerStateWriteTargetDataRequest;
     } else {
         instance->state = Gen2PollerStateWriteSourceDataRequest;
@@ -505,6 +482,8 @@ NfcCommand gen2_poller_write_target_data_request_handler(Gen2Poller* instance) {
         sizeof(MfClassicData));
     if(instance->mode == Gen2PollerModeWipe) {
         instance->state = Gen2PollerStateWipe;
+    } else if(instance->mode == Gen2PollerModeWriteUid) {
+        instance->state = Gen2PollerStateWriteUid;
     } else {
         instance->state = Gen2PollerStateWrite;
     }
@@ -512,47 +491,111 @@ NfcCommand gen2_poller_write_target_data_request_handler(Gen2Poller* instance) {
     return command;
 }
 
-Gen2PollerError gen2_poller_write_block_handler(
+static Gen2PollerError gen2_poller_write_block_handler(
     Gen2Poller* instance,
     uint16_t block_num,
-    const MfClassicBlock* block) {
+    const MfClassicBlock* block,
+    MfClassicKeyType key_type) {
     furi_assert(instance);
 
     Gen2PollerError error = Gen2PollerErrorNone;
     Gen2PollerWriteContext* write_ctx = &instance->mode_ctx.write_ctx;
-    MfClassicKey auth_key = write_ctx->auth_key;
+    const MfClassicData* target = write_ctx->mfc_data_target;
 
     do {
         // Skip only a block we actually read that already matches. An unread block's buffer is
         // zero, which can falsely equal the default/source -- write it rather than trust it.
-        if(mf_classic_is_block_read(write_ctx->mfc_data_target, block_num) &&
-           memcmp(block->data, write_ctx->mfc_data_target->block[block_num].data, 16) == 0) {
+        if(mf_classic_is_block_read(target, block_num) &&
+           memcmp(block->data, target->block[block_num].data, 16) == 0) {
             FURI_LOG_D(TAG, "Block %d is the same, skipping", block_num);
             break;
         }
 
         // Reauth if necessary
         if(write_ctx->need_halt_before_write) {
-            FURI_LOG_D(TAG, "Auth before writing block %d", write_ctx->current_block);
-            error = gen2_poller_auth(
-                instance, write_ctx->current_block, &auth_key, write_ctx->write_key, NULL);
+            const MfClassicSectorTrailer* sec_tr = mf_classic_get_sector_trailer_by_sector(
+                target, mf_classic_get_sector_by_block(block_num));
+            MfClassicKey auth_key = (key_type == MfClassicKeyTypeA) ? sec_tr->key_a :
+                                                                      sec_tr->key_b;
+            FURI_LOG_D(TAG, "Auth before writing block %d", block_num);
+            error = gen2_poller_auth(instance, block_num, &auth_key, key_type, NULL);
             if(error != Gen2PollerErrorNone) {
-                FURI_LOG_D(
-                    TAG, "Failed to auth to block %d for writing", write_ctx->current_block);
+                FURI_LOG_D(TAG, "Failed to auth to block %d for writing", block_num);
                 break;
             }
         }
 
         // Write the block
-        error = gen2_poller_write_block(instance, write_ctx->current_block, block);
+        error = gen2_poller_write_block(instance, block_num, block);
         if(error != Gen2PollerErrorNone) {
-            FURI_LOG_D(TAG, "Failed to write block %d", write_ctx->current_block);
+            FURI_LOG_D(TAG, "Failed to write block %d", block_num);
             break;
         }
     } while(false);
-    FURI_LOG_D(TAG, "Block %d finished, halting", write_ctx->current_block);
+    FURI_LOG_D(TAG, "Block %d finished, halting", block_num);
     gen2_poller_halt(instance);
     return error;
+}
+
+typedef enum {
+    Gen2PollerBlockWriteReady, // key_type may write the block now
+    Gen2PollerBlockWriteRetry, // access bits reset; the card is halted, write on the next pass
+    Gen2PollerBlockWriteBlocked, // no found key may write it, now or after a reset
+} Gen2PollerBlockWrite;
+
+// Finds the key to write block_num with. When no found key may write it, but both keys are known
+// and one may rewrite the access bits, the sector trailer goes first, rewritten with the transport
+// access bits FF 07 80, keys and GPB unchanged, which give key A full rights over the sector. A
+// Write puts the dump's own trailer back later if the dump has one, otherwise the transport bits
+// stay; a Wipe writes its default trailer anyway.
+static Gen2PollerBlockWrite gen2_poller_prepare_block_write(
+    Gen2Poller* instance,
+    uint16_t block_num,
+    MfClassicKeyType* key_type) {
+    MfClassicData* target = instance->mode_ctx.write_ctx.mfc_data_target;
+
+    if(gen2_poller_find_write_key(target, block_num, key_type)) return Gen2PollerBlockWriteReady;
+
+    MfClassicKeyType reset_key_type;
+    if(!gen2_poller_find_reset_key(target, block_num, &reset_key_type)) {
+        FURI_LOG_E(TAG, "Block %d cannot be written", block_num);
+        return Gen2PollerBlockWriteBlocked;
+    }
+
+    const uint8_t trailer_num = mf_classic_get_sector_trailer_num_by_block(block_num);
+    MfClassicBlock trailer = target->block[trailer_num];
+    memcpy(&trailer.data[6], "\xFF\x07\x80", 3);
+
+    FURI_LOG_D(TAG, "Resetting access bits in trailer %d for block %d", trailer_num, block_num);
+    if(gen2_poller_write_block_handler(instance, trailer_num, &trailer, reset_key_type) !=
+       Gen2PollerErrorNone) {
+        FURI_LOG_E(TAG, "Failed to reset access bits in trailer %d", trailer_num);
+        return Gen2PollerBlockWriteBlocked;
+    }
+    // Track the card as it now is, so this block and the ones after it are judged on the new bits.
+    target->block[trailer_num] = trailer;
+
+    // The reset ended with a halt, and a halted card answers nothing but a wakeup: the block is
+    // written on the next pass, after the poller activates the card again. That pass finds the
+    // write key straight away, so it can't come back here.
+    return gen2_poller_find_write_key(target, block_num, key_type) ? Gen2PollerBlockWriteRetry :
+                                                                     Gen2PollerBlockWriteBlocked;
+}
+
+// Wiped block 0: an all-zero UID of the card's own length, then the SAK and ATQA the card reported
+// at activation. They are kept rather than derived from the detected MfClassicType: a magic CUID
+// card that answers 4K-only blocks gets detected as 4K (the firmware type probe auths block 254),
+// but its real SAK still says 1K. Keeping them also keeps the real ATQA and the ISO14443-4 bit. A
+// 4-byte UID is followed by its BCC, 0 here; a 7-byte one has none in block 0, so SAK follows it.
+static MfClassicBlock gen2_poller_wiped_block_0(const Iso14443_3aData* iso3) {
+    MfClassicBlock block_0 = {};
+    const uint8_t sak_offset = (iso3->uid_len == 7) ? 7 : 5;
+
+    block_0.data[sak_offset] = iso3->sak;
+    block_0.data[sak_offset + 1] = iso3->atqa[0];
+    block_0.data[sak_offset + 2] = iso3->atqa[1];
+
+    return block_0;
 }
 
 NfcCommand gen2_poller_wipe_handler(Gen2Poller* instance) {
@@ -572,64 +615,29 @@ NfcCommand gen2_poller_wipe_handler(Gen2Poller* instance) {
             break;
         }
 
-        // Check whether ACs need to be reset and whether they can be reset
-        if(!gen2_poller_can_write_block(write_ctx->mfc_data_target, block_num)) {
-            if(!gen2_can_reset_access_conditions(write_ctx->mfc_data_target, block_num)) {
-                FURI_LOG_E(TAG, "Block %d cannot be written", block_num);
-                block_failed = true;
-                break;
-            } else {
-                FURI_LOG_D(TAG, "Resetting ACs for block %d", block_num);
-                // Generate a block with old keys and default ACs (0xFF, 0x07, 0x80)
-                MfClassicBlock block;
-                memset(&block, 0, sizeof(block));
-                memcpy(block.data, write_ctx->mfc_data_target->block[block_num].data, 16);
-                memcpy(block.data + 6, "\xFF\x07\x80", 3);
-
-                error = gen2_poller_write_block_handler(instance, block_num, &block);
-                if(error != Gen2PollerErrorNone) {
-                    FURI_LOG_E(TAG, "Failed to reset ACs for block %d", block_num);
-                    block_failed = true;
-                    break;
-                } else {
-                    FURI_LOG_D(TAG, "ACs for block %d reset", block_num);
-                    memcpy(write_ctx->mfc_data_target->block[block_num].data, block.data, 16);
-                }
-            }
-        }
-
-        // Figure out which key to use for writing
-        write_ctx->write_key =
-            gen2_poller_get_key_type_to_write(write_ctx->mfc_data_target, block_num);
-
-        // Get the key to use for writing from the target data
-        MfClassicSectorTrailer* sec_tr = mf_classic_get_sector_trailer_by_sector(
-            write_ctx->mfc_data_target, mf_classic_get_sector_by_block(block_num));
-        if(write_ctx->write_key == MfClassicKeyTypeA) {
-            write_ctx->auth_key = sec_tr->key_a;
-        } else {
-            write_ctx->auth_key = sec_tr->key_b;
+        MfClassicKeyType key_type;
+        const Gen2PollerBlockWrite prepared =
+            gen2_poller_prepare_block_write(instance, block_num, &key_type);
+        if(prepared == Gen2PollerBlockWriteRetry) return command; // same block, next pass
+        if(prepared == Gen2PollerBlockWriteBlocked) {
+            block_failed = true;
+            break;
         }
 
         // Write the default block depending on the block type
-        if(block_num == 0) {
-            // Block 0 announces the card via SAK/ATQA. Preserve what the card actually reported at
-            // activation rather than deriving from the detected MfClassicType: a magic CUID card
-            // that answers 4K-only blocks gets mis-detected as 4K (the firmware type probe auths
-            // block 254), but its real SAK still says 1K -- deriving from type would stamp a 1K
-            // card as 4K. Preserving also keeps the card's real ATQA and the ISO14443-4/ATS bit.
-            MfClassicBlock block_0 = gen2_poller_default_block_0;
-            const Iso14443_3aData* iso3 = write_ctx->mfc_data_target->iso14443_3a_data;
-            block_0.data[5] = iso3->sak;
-            block_0.data[6] = iso3->atqa[0];
-            block_0.data[7] = iso3->atqa[1];
-            error = gen2_poller_write_block_handler(instance, block_num, &block_0);
+        const Iso14443_3aData* iso3 = write_ctx->mfc_data_target->iso14443_3a_data;
+        if(block_num == 0 && iso3->uid_len != 4 && iso3->uid_len != 7) {
+            FURI_LOG_E(TAG, "No block 0 layout for a %u-byte UID", iso3->uid_len);
+            block_failed = true;
+        } else if(block_num == 0) {
+            const MfClassicBlock block_0 = gen2_poller_wiped_block_0(iso3);
+            error = gen2_poller_write_block_handler(instance, block_num, &block_0, key_type);
         } else if(mf_classic_is_sector_trailer(block_num)) {
             error = gen2_poller_write_block_handler(
-                instance, block_num, &gen2_poller_default_sector_trailer_block);
+                instance, block_num, &gen2_poller_default_sector_trailer_block, key_type);
         } else {
             error = gen2_poller_write_block_handler(
-                instance, block_num, &gen2_poller_default_empty_block);
+                instance, block_num, &gen2_poller_default_empty_block, key_type);
         }
         if(error != Gen2PollerErrorNone) {
             FURI_LOG_E(TAG, "Couldn't write block %d", block_num);
@@ -687,48 +695,18 @@ NfcCommand gen2_poller_write_handler(Gen2Poller* instance) {
             break;
         }
 
-        // Check whether ACs need to be reset and whether they can be reset
-        if(!gen2_poller_can_write_block(write_ctx->mfc_data_target, block_num)) {
-            if(!gen2_can_reset_access_conditions(write_ctx->mfc_data_target, block_num)) {
-                FURI_LOG_E(TAG, "Block %d cannot be written", block_num);
-                block_failed = true;
-                break;
-            } else {
-                FURI_LOG_D(TAG, "Resetting ACs for block %d", block_num);
-                // Generate a block with old keys and default ACs (0xFF, 0x07, 0x80)
-                MfClassicBlock block;
-                memset(&block, 0, sizeof(block));
-                memcpy(block.data, write_ctx->mfc_data_target->block[block_num].data, 16);
-                memcpy(block.data + 6, "\xFF\x07\x80", 3);
-
-                error = gen2_poller_write_block_handler(instance, block_num, &block);
-                if(error != Gen2PollerErrorNone) {
-                    FURI_LOG_E(TAG, "Failed to reset ACs for block %d", block_num);
-                    block_failed = true;
-                    break;
-                } else {
-                    FURI_LOG_D(TAG, "ACs for block %d reset", block_num);
-                    memcpy(write_ctx->mfc_data_target->block[block_num].data, block.data, 16);
-                }
-            }
-        }
-
-        // Figure out which key to use for writing
-        write_ctx->write_key =
-            gen2_poller_get_key_type_to_write(write_ctx->mfc_data_target, block_num);
-
-        // Get the key to use for writing from the target data
-        MfClassicSectorTrailer* sec_tr = mf_classic_get_sector_trailer_by_sector(
-            write_ctx->mfc_data_target, mf_classic_get_sector_by_block(block_num));
-        if(write_ctx->write_key == MfClassicKeyTypeA) {
-            write_ctx->auth_key = sec_tr->key_a;
-        } else {
-            write_ctx->auth_key = sec_tr->key_b;
+        MfClassicKeyType key_type;
+        const Gen2PollerBlockWrite prepared =
+            gen2_poller_prepare_block_write(instance, block_num, &key_type);
+        if(prepared == Gen2PollerBlockWriteRetry) return command; // same block, next pass
+        if(prepared == Gen2PollerBlockWriteBlocked) {
+            block_failed = true;
+            break;
         }
 
         // Write the block
         error = gen2_poller_write_block_handler(
-            instance, block_num, &write_ctx->mfc_data_source->block[block_num]);
+            instance, block_num, &write_ctx->mfc_data_source->block[block_num], key_type);
         if(error != Gen2PollerErrorNone) {
             FURI_LOG_E(TAG, "Couldn't write block %d", block_num);
             block_failed = true;
@@ -762,6 +740,71 @@ NfcCommand gen2_poller_write_handler(Gen2Poller* instance) {
     }
 
     return command;
+}
+
+NfcCommand gen2_poller_success_handler(Gen2Poller* instance);
+NfcCommand gen2_poller_fail_handler(Gen2Poller* instance);
+
+// UID only, in one session, like the other families. The dict attack supplied the keys and access
+// bits; block 0 itself is read here, from the card in the field, so nothing stale is written back.
+// That card must have a UID of the new UID's length, or the patch would land on its SAK and ATQA.
+NfcCommand gen2_poller_write_uid_handler(Gen2Poller* instance) {
+    furi_check(instance->new_uid_len == 4 || instance->new_uid_len == 7);
+
+    const MfClassicData* target = instance->mode_ctx.write_ctx.mfc_data_target;
+    const Iso14443_3aData* card = nfc_poller_get_data(instance->poller);
+    MfClassicBlock block_0 = {};
+    MfClassicBlock written = {};
+    bool success = false;
+
+    do {
+        if(card->uid_len != instance->new_uid_len) {
+            FURI_LOG_E(
+                TAG, "Card has a %u-byte UID, not %u", card->uid_len, instance->new_uid_len);
+            break;
+        }
+
+        MfClassicKeyType key_type;
+        if(!gen2_poller_find_write_key(target, 0, &key_type)) {
+            FURI_LOG_E(TAG, "No found key may write block 0");
+            break;
+        }
+        const MfClassicSectorTrailer* sec_tr = mf_classic_get_sector_trailer_by_sector(target, 0);
+        MfClassicKey key = (key_type == MfClassicKeyTypeA) ? sec_tr->key_a : sec_tr->key_b;
+
+        if(gen2_poller_auth(instance, 0, &key, key_type, NULL) != Gen2PollerErrorNone) {
+            FURI_LOG_E(TAG, "Auth to block 0 failed");
+            break;
+        }
+        // A key that may write a data block may also read it, whatever its access bits.
+        if(gen2_poller_read_block(instance, 0, &block_0) != Gen2PollerErrorNone) {
+            FURI_LOG_E(TAG, "Failed to read block 0");
+            break;
+        }
+
+        nfc_magic_uid_patch_mf_classic_block_0(
+            block_0.data, instance->new_uid, instance->new_uid_len);
+        if(gen2_poller_write_block(instance, 0, &block_0) != Gen2PollerErrorNone) {
+            FURI_LOG_E(TAG, "Failed to write block 0");
+            break;
+        }
+
+        // Some cards ACK a block 0 write and keep the old block, so only the read-back counts.
+        if(gen2_poller_read_block(instance, 0, &written) != Gen2PollerErrorNone) {
+            FURI_LOG_E(TAG, "Failed to read block 0 back");
+            break;
+        }
+        success = (memcmp(block_0.data, written.data, sizeof(MfClassicBlock)) == 0);
+        if(!success) FURI_LOG_E(TAG, "Block 0 read back differs from the one written");
+    } while(false);
+
+    gen2_poller_halt(instance);
+    instance->state = success ? Gen2PollerStateSuccess : Gen2PollerStateFail;
+
+    // Report in this pass: the next one waits for the card to activate again, and a firmware that
+    // still takes 0x88 at the start of a cascade level for a cascade tag never activates a card
+    // whose new UID has it there.
+    return success ? gen2_poller_success_handler(instance) : gen2_poller_fail_handler(instance);
 }
 
 NfcCommand gen2_poller_success_handler(Gen2Poller* instance) {
@@ -820,6 +863,7 @@ static const Gen2PollerStateHandler gen2_poller_state_handlers[Gen2PollerStateNu
     [Gen2PollerStateWriteSourceDataRequest] = gen2_poller_write_source_data_request_handler,
     [Gen2PollerStateWriteTargetDataRequest] = gen2_poller_write_target_data_request_handler,
     [Gen2PollerStateWrite] = gen2_poller_write_handler,
+    [Gen2PollerStateWriteUid] = gen2_poller_write_uid_handler,
     [Gen2PollerStateSuccess] = gen2_poller_success_handler,
     [Gen2PollerStatePartial] = gen2_poller_partial_handler,
     [Gen2PollerStateFail] = gen2_poller_fail_handler,
@@ -860,6 +904,39 @@ void gen2_poller_stop(Gen2Poller* instance) {
     FURI_LOG_D(TAG, "Stopping Gen2 poller");
     nfc_poller_stop(instance->poller);
     return;
+}
+
+void gen2_poller_set_new_uid(Gen2Poller* instance, const uint8_t* uid, uint8_t uid_len) {
+    furi_assert(instance);
+    furi_assert(uid);
+    furi_check(uid_len == 4 || uid_len == 7);
+
+    memcpy(instance->new_uid, uid, uid_len);
+    instance->new_uid_len = uid_len;
+}
+
+Gen2PollerUidWriteStatus
+    gen2_poller_check_uid_write(const MfClassicData* target_data, uint8_t uid_len) {
+    furi_assert(target_data);
+
+    // No card seen yet (Skip before one was found): nothing was read, so nothing is wrong yet.
+    const uint8_t card_uid_len = target_data->iso14443_3a_data->uid_len;
+    if(card_uid_len == 0) return Gen2PollerUidWriteNotRead;
+    // The new UID's length comes from the scan. A card of the other length, swapped in since,
+    // keeps SAK and ATQA where the patch would put UID bytes or a BCC.
+    if(card_uid_len != uid_len) return Gen2PollerUidWriteWrongCard;
+
+    // The trailer holds the access bits that decide the write key. The write reads block 0 itself.
+    if(!mf_classic_is_block_read(target_data, mf_classic_get_sector_trailer_num_by_block(0))) {
+        return Gen2PollerUidWriteNotRead;
+    }
+
+    MfClassicKeyType key_type;
+    if(!gen2_poller_find_write_key(target_data, 0, &key_type)) {
+        return Gen2PollerUidWriteLocked;
+    }
+
+    return Gen2PollerUidWriteReady;
 }
 
 Gen2PollerWriteProblems gen2_poller_check_target_problems(NfcDevice* target_dev) {
