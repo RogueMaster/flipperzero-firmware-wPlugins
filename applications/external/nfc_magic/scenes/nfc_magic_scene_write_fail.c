@@ -20,8 +20,20 @@ void nfc_magic_scene_write_fail_on_enter(void* context) {
     widget_add_string_element(
         widget, 64, 0, AlignCenter, AlignTop, FontPrimary, "Failed to Write");
 
-    widget_add_string_multiline_element(
-        widget, 0, 13, AlignLeft, AlignTop, FontSecondary, "Something went\nwrong while\nwriting");
+    const NfcMagicWriteFailReason reason =
+        scene_manager_get_scene_state(instance->scene_manager, NfcMagicSceneWriteFail);
+    // A UID write that stopped partway can leave the UID and a BCC out of step; writing it again
+    // to the same tag puts both right, so that is what the generic text says in UID mode.
+    const char* text = instance->write_uid_mode ? "UID write\ndidn't finish.\nRetry same tag" :
+                                                  "Something went\nwrong while\nwriting";
+    if(reason == NfcMagicWriteFailReasonUidNotRead) {
+        text = "Couldn't read\nsector 0 with\nthe keys found";
+    } else if(reason == NfcMagicWriteFailReasonUidLocked) {
+        text = "No found key\nmay write\nblock 0";
+    } else if(reason == NfcMagicWriteFailReasonUidWrongCard) {
+        text = "Not the card\nthat was\nscanned";
+    }
+    widget_add_string_multiline_element(widget, 0, 13, AlignLeft, AlignTop, FontSecondary, text);
 
     widget_add_button_element(
         widget, GuiButtonTypeLeft, "Retry", nfc_magic_scene_write_fail_widget_callback, instance);
@@ -52,5 +64,8 @@ bool nfc_magic_scene_write_fail_on_event(void* context, SceneManagerEvent event)
 void nfc_magic_scene_write_fail_on_exit(void* context) {
     NfcMagicApp* instance = context;
 
+    // Only the screen that found the reason sets one; every other way in shows the generic text.
+    scene_manager_set_scene_state(
+        instance->scene_manager, NfcMagicSceneWriteFail, NfcMagicWriteFailReasonGeneric);
     widget_reset(instance->widget);
 }

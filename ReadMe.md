@@ -140,6 +140,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - [Fix `loader close` rebooting the Flipper, leaving hardware on or losing a setting in LF RFID, Infrared, Remote Analyzer, Sub-GHz, Sub-GHz Remote, GPIO, iButton, T5577, SIM800 and Bluetooth Remote; `scene_manager_stop()` now empties the scene stack, so apps can also call it after `view_dispatcher_run()` (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1290)
 - Updated: [CK42X Passvault v0.6 (By lordbuffcloud)](https://github.com/lordbuffcloud/flipper-ck42x-passvault)
 - UL Apps: [Group 12 hardware test apps under GPIO/Testers](https://github.com/xMasterX/all-the-plugins/commit/80ad6c2f4636abfdea643e8ac443b38f99a66874)
+- Updated: [NFC Magic v2.4 (By gornekich)](https://github.com/flipperdevices/flipperzero-firmware/pull/1966)
 
 <a name="release"></a>
 

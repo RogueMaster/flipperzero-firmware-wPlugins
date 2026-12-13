@@ -4,19 +4,51 @@
 
 ### Added
 
-- **ISO15693 / NfcV support** - The app can now detect an ISO15693 tag, show its Info, and
-  **clone / wipe / write the UID** of a magic ISO15693 card the same way it handles other magic
-  types. **gen1 and gen2 cards only; gen3 is not supported.**
-  - Magic status on ISO15693 can only be confirmed by writing, so the scan shows every ISO15693
-    tag as a Magic candidate.
-  - **A wipe can brick a gen3 card.** It cannot tell if a card is gen3, and zeroing an
-    un-finalized gen3 card's configuration bricks it permanently, per the author of proxmark's
-    ISO15693 V3 support (not tried in testing). The wipe's confirmation screen warns about it.
-  - **A wipe can change a gen1 card's UID**, since blocks 56/57 are its UID registers. The app
-    re-reads the UID afterwards and, where it can, displays the UID the card now answers to.
-  - **Keep one tag in the field at a time.** Most writes are addressed to the card, but the gen2
-    UID write and all reads are not.
-  - See [ISO15693.md](ISO15693.md) for how each operation behaves and what it was tested on.
+- **Write UID: change only a tag's UID and keep everything else.** A new menu item for Gen 1a,
+  Gen 2, Gen 4, USCUID-UL and unconfirmed MIFARE Classic tags. The new UID is entered by hand,
+  starting from the tag's own UID, or taken from a saved card's file. Its length is always the
+  tag's current one, 4 or 7 bytes (an Ultralight UID is always 7), so a tag never switches UID
+  size, and a saved card with the other length is refused. The app calculates the check bytes: the
+  BCC at byte 4 of a MIFARE Classic block 0 for a 4-byte UID, and BCC0 and BCC1 on Ultralight
+  pages 0 and 2. SAK, ATQA, the manufacturer bytes and the Ultralight lock bytes are read from the
+  tag and written back unchanged. Every family reads, patches, writes and reads back in one
+  session, and Success is shown only when the read-back matches what was written. Gen 4 re-reads
+  its configuration first, refuses if it no longer takes a UID of that length, and turns shadow
+  mode off, then checks that it is off, so a power-up can't bring the old UID back. Gen 2 and
+  MIFARE Classic only need sector 0's keys, so the key search stops as soon as block 0 can be
+  written, and a UID write never changes access bits; when block 0 can't be written, the failure
+  screen says why. Gen 1a is offered only when the scan knew its UID length, and block 0 must
+  still hold the scanned UID, so a tag of the other length swapped in after the scan is never
+  given the wrong layout. The confirm screen warns when the new UID puts the cascade tag 0x88
+  where readers look for it, which some readers misread.
+
+### Fixed
+
+- **Gen 2 Wipe no longer corrupts block 0 on a card with a 7-byte UID.** The wiped block 0 always
+  put SAK and ATQA at bytes 5 to 7, after a 4-byte UID and its BCC. A 7-byte UID has no BCC in
+  block 0, so its SAK and ATQA sit at bytes 7 to 9, and the wipe overwrote two of its UID bytes
+  and left SAK and ATQA wrong. A guard meant to skip block 0 on 7-byte cards never took effect,
+  because the line after it overwrote its result. The layout now follows the card's UID length,
+  and a length that is neither 4 nor 7 leaves block 0 untouched.
+
+- **Gen 2 Write and Wipe can now open a block that the access bits lock.** The reset check asked
+  whether a key may rewrite the access bits of the data block itself, which no data block allows,
+  so the reset never ran. Had it run, it would have written the transport access bits into the
+  data block rather than its sector trailer, with a key left over from another block. It now
+  rewrites the sector trailer with FF 07 80, keeping both keys and the GPB, only when both keys
+  are known, and writes the locked block on the next pass, once the card is woken again.
+
+- **Gen 2 Write and Wipe use a key the card accepts.** A sector trailer was always written with
+  key A, even when only key B may write it, and a block was written with whichever key the access
+  bits allowed, even one the key search never found. The key must now be both found and allowed:
+  for a trailer, allowed to write both keys and the access bits.
+
+- **Gen 1a block reads check the CRC.** A garbled frame passed as block data, both in Dump and in
+  Write UID, which writes what it reads back to the tag.
+
+- **Skipping the key search no longer lands on a wrong screen.** The key search's events and the
+  write's events shared the same numbers, so an event the key search had queued before Skip could
+  reach the Write screen as a failure, a partial write or a failed authentication.
 
 ## 2.3
 

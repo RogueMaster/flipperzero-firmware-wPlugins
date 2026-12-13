@@ -3,6 +3,7 @@
 enum SubmenuIndex {
     SubmenuIndexWrite,
     SubmenuIndexWipe,
+    SubmenuIndexWriteUid,
 };
 
 void nfc_magic_scene_gen2_menu_submenu_callback(void* context, uint32_t index) {
@@ -13,10 +14,19 @@ void nfc_magic_scene_gen2_menu_submenu_callback(void* context, uint32_t index) {
 
 void nfc_magic_scene_gen2_menu_on_enter(void* context) {
     NfcMagicApp* instance = context;
+    instance->write_uid_mode = false;
 
     Submenu* submenu = instance->submenu;
     submenu_add_item(
         submenu, "Write", SubmenuIndexWrite, nfc_magic_scene_gen2_menu_submenu_callback, instance);
+    if(nfc_magic_app_get_write_uid_len(instance) != 0) {
+        submenu_add_item(
+            submenu,
+            "Write UID",
+            SubmenuIndexWriteUid,
+            nfc_magic_scene_gen2_menu_submenu_callback,
+            instance);
+    }
     submenu_add_item(
         submenu, "Wipe", SubmenuIndexWipe, nfc_magic_scene_gen2_menu_submenu_callback, instance);
 
@@ -37,6 +47,12 @@ bool nfc_magic_scene_gen2_menu_on_event(void* context, SceneManagerEvent event) 
         } else if(event.event == SubmenuIndexWipe) {
             instance->gen2_poller_is_wipe_mode = true;
             scene_manager_next_scene(instance->scene_manager, NfcMagicSceneMfClassicDictAttack);
+            consumed = true;
+        } else if(event.event == SubmenuIndexWriteUid) {
+            instance->gen2_poller_is_wipe_mode = false;
+            nfc_magic_app_start_write_uid(instance);
+            scene_manager_set_scene_state(instance->scene_manager, NfcMagicSceneWriteUidSource, 0);
+            scene_manager_next_scene(instance->scene_manager, NfcMagicSceneWriteUidSource);
             consumed = true;
         }
         scene_manager_set_scene_state(instance->scene_manager, NfcMagicSceneGen2Menu, event.event);

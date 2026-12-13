@@ -4,6 +4,7 @@
 #include <nfc/protocols/nfc_generic_event.h>
 #include "crypto1.h" // TODO: Move to a better home
 #include <nfc/protocols/iso14443_3a/iso14443_3a_poller.h>
+#include "../../nfc_magic_uid.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -24,6 +25,7 @@ typedef enum {
     Gen2PollerStateWriteSourceDataRequest,
     Gen2PollerStateWriteTargetDataRequest,
     Gen2PollerStateWrite,
+    Gen2PollerStateWriteUid,
     Gen2PollerStateSuccess,
     Gen2PollerStatePartial,
     Gen2PollerStateFail,
@@ -44,9 +46,6 @@ typedef enum {
 typedef struct {
     MfClassicData* mfc_data_source;
     MfClassicData* mfc_data_target;
-    MfClassicKey auth_key;
-    MfClassicKeyType read_key;
-    MfClassicKeyType write_key;
     uint16_t current_block;
     bool need_halt_before_write;
     uint16_t failed_block_count; // wipe/clone: blocks that couldn't be written
@@ -69,6 +68,9 @@ struct Gen2Poller {
 
     Gen2PollerModeContext mode_ctx;
     Gen2PollerMode mode;
+
+    uint8_t new_uid[NFC_MAGIC_UID_MAX_LEN]; // Write UID mode only
+    uint8_t new_uid_len;
 
     Crypto1* crypto;
     BitBuffer* tx_plain_buffer;
@@ -128,12 +130,25 @@ Gen2PollerError gen2_poller_probe_block0_writable(Gen2Poller* instance, bool* wr
 Gen2PollerError
     gen2_poller_write_block(Gen2Poller* instance, uint8_t block_num, const MfClassicBlock* data);
 
-MfClassicKeyType
-    gen2_poller_get_key_type_to_write(const MfClassicData* mfc_data, uint8_t block_num);
+// Reads one block in the authenticated session.
+Gen2PollerError
+    gen2_poller_read_block(Gen2Poller* instance, uint8_t block_num, MfClassicBlock* data);
 
-bool gen2_poller_can_write_block(const MfClassicData* mfc_data, uint8_t block_num);
+// The key type to write block_num with as the card stands: one the dict attack found and the
+// sector's access bits let write it (for a trailer, both keys and the access bits). False when no
+// found key may, or the trailer holding the access bits wasn't read.
+bool gen2_poller_find_write_key(
+    const MfClassicData* mfc_data,
+    uint8_t block_num,
+    MfClassicKeyType* key_type);
 
-bool gen2_can_reset_access_conditions(const MfClassicData* mfc_data, uint8_t block_num);
+// The key type that may rewrite the access bits of block_num's sector, so a block no found key may
+// write can be opened up. Needs the trailer read and both keys found, since resetting the access
+// bits rewrites the whole trailer. key_type may be NULL when only the answer matters.
+bool gen2_poller_find_reset_key(
+    const MfClassicData* mfc_data,
+    uint8_t block_num,
+    MfClassicKeyType* key_type);
 
 Gen2PollerWriteProblems
     gen2_poller_can_write_data_block(const MfClassicData* mfc_data, uint8_t block_num);

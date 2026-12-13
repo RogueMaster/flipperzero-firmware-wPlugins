@@ -67,6 +67,7 @@ typedef enum {
 typedef enum {
     Gen2PollerModeWipe,
     Gen2PollerModeWrite,
+    Gen2PollerModeWriteUid, // block 0's UID only; asks for target data, never for a dump
 } Gen2PollerMode;
 
 typedef struct {
@@ -138,6 +139,25 @@ void gen2_poller_free(Gen2Poller* instance);
 void gen2_poller_start(Gen2Poller* instance, Gen2PollerCallback callback, void* context);
 
 void gen2_poller_stop(Gen2Poller* instance);
+
+// Sets the UID that Gen2PollerModeWriteUid writes, 4 or 7 bytes. The card in the field must have a
+// UID of that length; block 0 is read in the same session, only its UID bytes (and the BCC of a
+// 4-byte UID) change, and the block is read back before Success is reported.
+void gen2_poller_set_new_uid(Gen2Poller* instance, const uint8_t* uid, uint8_t uid_len);
+
+// Whether block 0 can take a new UID, judged from what the dict attack found on the card.
+typedef enum {
+    Gen2PollerUidWriteReady,
+    Gen2PollerUidWriteNotRead, // sector 0's trailer wasn't read with the keys found
+    Gen2PollerUidWriteLocked, // sector 0's access bits let no found key write block 0
+    Gen2PollerUidWriteWrongCard, // the card's UID isn't uid_len bytes, so it isn't the scanned one
+} Gen2PollerUidWriteStatus;
+
+// A UID write must change the UID and nothing else, so unlike a full Write it must not reset
+// access bits: a block 0 that only a reset would open reports Locked. The write engine would reset
+// them, so check this before starting a UID write.
+Gen2PollerUidWriteStatus
+    gen2_poller_check_uid_write(const MfClassicData* target_data, uint8_t uid_len);
 
 Gen2PollerWriteProblems gen2_poller_check_target_problems(NfcDevice* target_dev);
 

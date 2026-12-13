@@ -45,7 +45,8 @@ typedef enum {
 
     Gen4PollerModeSetDefaultCfg,
     Gen4PollerModeSetShadowMode,
-    Gen4PollerModeSetDirectWriteBlock0Mode
+    Gen4PollerModeSetDirectWriteBlock0Mode,
+    Gen4PollerModeWriteUid, // UID only, see gen4_poller_set_new_uid
 } Gen4PollerMode;
 
 typedef struct {
@@ -95,6 +96,12 @@ void gen4_poller_struct_set_direct_write_block_0_mode(
     Gen4DirectWriteBlock0Mode mode);
 
 void gen4_poller_struct_set_shadow_mode(Gen4Poller* instance, Gen4ShadowMode mode);
+
+// Sets the UID that Gen4PollerModeWriteUid writes: 4 or 7 bytes for a MIFARE Classic config, 7 for
+// an Ultralight one. The write fails, before touching anything, if the card's config disagrees.
+// Shadow mode is turned off first when on, so a power-up can't restore the old UID. The rest of
+// block 0 (or pages 0-2) is read from the card and kept.
+void gen4_poller_set_new_uid(Gen4Poller* instance, const uint8_t* uid, uint8_t uid_len);
 
 #ifdef __cplusplus
 }

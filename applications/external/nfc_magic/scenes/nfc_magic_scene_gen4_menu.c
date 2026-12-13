@@ -7,6 +7,7 @@ enum SubmenuIndex {
     SubmenuIndexSetDirectWriteBlock0Mode,
     SubmenuIndexInfo,
     SubmenuIndexWipe,
+    SubmenuIndexWriteUid,
 };
 
 void nfc_magic_scene_gen4_menu_submenu_callback(void* context, uint32_t index) {
@@ -17,10 +18,19 @@ void nfc_magic_scene_gen4_menu_submenu_callback(void* context, uint32_t index) {
 
 void nfc_magic_scene_gen4_menu_on_enter(void* context) {
     NfcMagicApp* instance = context;
+    instance->write_uid_mode = false;
 
     Submenu* submenu = instance->submenu;
     submenu_add_item(
         submenu, "Write", SubmenuIndexWrite, nfc_magic_scene_gen4_menu_submenu_callback, instance);
+    if(nfc_magic_app_get_write_uid_len(instance) != 0) {
+        submenu_add_item(
+            submenu,
+            "Write UID",
+            SubmenuIndexWriteUid,
+            nfc_magic_scene_gen4_menu_submenu_callback,
+            instance);
+    }
     submenu_add_item(
         submenu,
         "Change password",
@@ -84,6 +94,11 @@ bool nfc_magic_scene_gen4_menu_on_event(void* context, SceneManagerEvent event) 
             consumed = true;
         } else if(event.event == SubmenuIndexInfo) {
             scene_manager_next_scene(instance->scene_manager, NfcMagicSceneGen4GetInfo);
+            consumed = true;
+        } else if(event.event == SubmenuIndexWriteUid) {
+            nfc_magic_app_start_write_uid(instance);
+            scene_manager_set_scene_state(instance->scene_manager, NfcMagicSceneWriteUidSource, 0);
+            scene_manager_next_scene(instance->scene_manager, NfcMagicSceneWriteUidSource);
             consumed = true;
         } else if(event.event == SubmenuIndexSetShadowMode) {
             scene_manager_next_scene(instance->scene_manager, NfcMagicSceneGen4SelectShdMode);

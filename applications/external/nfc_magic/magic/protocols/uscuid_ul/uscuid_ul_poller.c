@@ -62,6 +62,13 @@ void uscuid_ul_poller_set_password(UscuidUlPoller* instance, const uint8_t* pass
     instance->password_set = true;
 }
 
+void uscuid_ul_poller_set_new_uid(UscuidUlPoller* instance, const uint8_t* uid) {
+    furi_assert(instance);
+    furi_assert(uid);
+    furi_assert(instance->session_state == UscuidUlPollerSessionStateIdle);
+    memcpy(instance->new_uid, uid, sizeof(instance->new_uid));
+}
+
 void uscuid_ul_poller_free(UscuidUlPoller* instance) {
     furi_assert(instance);
 
@@ -279,9 +286,77 @@ static NfcCommand uscuid_ul_poller_idle_handler(UscuidUlPoller* instance) {
 static NfcCommand uscuid_ul_poller_request_mode_handler(UscuidUlPoller* instance) {
     instance->event.type = UscuidUlPollerEventTypeRequestMode;
     NfcCommand command = instance->callback(instance->event, instance->context);
-    instance->mode = instance->event_data.poller_mode.mode; // selects the page-order strategy
-    instance->state = UscuidUlPollerStateRequestDataToWrite;
+    instance->mode = instance->event_data.poller_mode.mode; // page order, or the UID-only write
+    instance->state = (instance->mode == UscuidUlPollerModeWriteUid) ?
+                          UscuidUlPollerStateWriteUid :
+                          UscuidUlPollerStateRequestDataToWrite;
     return command;
+}
+
+// UID only, in one session: read pages 0-3, patch the UID and both BCCs, write pages 2, 1, 0 and
+// read them back. The second anticollision level is split across page 1 (UID3-6) and page 2
+// (BCC1), so it is out of step between those two writes whatever the order. Page 0 holds the whole
+// first level (UID0-2 and BCC0) and goes last, as in the clone. A failure stops at once: a reset
+// would re-run anticollision on a tag whose BCC1 may be out of step.
+static NfcCommand uscuid_ul_poller_success_handler(UscuidUlPoller* instance);
+static NfcCommand uscuid_ul_poller_fail_handler(UscuidUlPoller* instance);
+
+static NfcCommand uscuid_ul_poller_write_uid_handler(UscuidUlPoller* instance) {
+    uint8_t pages[USCUID_UL_READ_SIZE];
+    uint8_t written[USCUID_UL_READ_SIZE];
+
+    instance->pages_total = NFC_MAGIC_UID_MF_ULTRALIGHT_PAGES;
+    instance->written = 0;
+
+    do {
+        // PWD-AUTH once, before anything else, like the clone path: a wrong password costs one
+        // attempt against AUTHLIM, never a loop of them.
+        if(instance->password_set && uscuid_ul_is_direct(instance)) {
+            UscuidUlPollerError auth_error = uscuid_ul_poller_auth_pwd(instance);
+            if(auth_error != UscuidUlPollerErrorNone) {
+                FURI_LOG_E(TAG, "PWD-AUTH failed (err %d)", auth_error);
+                instance->state = UscuidUlPollerStateAuthFailed;
+                return NfcCommandContinue;
+            }
+        }
+
+        if(uscuid_ul_poller_read_pages(instance, 0, pages) != UscuidUlPollerErrorNone) {
+            FURI_LOG_E(TAG, "Failed to read pages 0-3");
+            break;
+        }
+
+        nfc_magic_uid_patch_mf_ultralight_pages(pages, instance->new_uid);
+
+        for(int8_t page = NFC_MAGIC_UID_MF_ULTRALIGHT_PAGES - 1; page >= 0; page--) {
+            if(uscuid_ul_poller_write_page(
+                   instance, page, &pages[page * MF_ULTRALIGHT_PAGE_SIZE]) !=
+               UscuidUlPollerErrorNone) {
+                FURI_LOG_E(TAG, "Write failed at page %d", page);
+                break;
+            }
+            instance->written++;
+        }
+        if(instance->written != instance->pages_total) break;
+
+        if(uscuid_ul_poller_read_pages(instance, 0, written) != UscuidUlPollerErrorNone) {
+            FURI_LOG_E(TAG, "Failed to read the UID back");
+            break;
+        }
+        if(memcmp(pages, written, NFC_MAGIC_UID_MF_ULTRALIGHT_PAGES * MF_ULTRALIGHT_PAGE_SIZE) !=
+           0) {
+            FURI_LOG_E(TAG, "UID read back differs from the one written");
+            break;
+        }
+
+        instance->state = UscuidUlPollerStateSuccess;
+        // Report in this pass: the next one waits for the card to activate again, and a
+        // firmware that still takes 0x88 at the start of a cascade level for a cascade tag never
+        // activates a card whose new UID has it there.
+        return uscuid_ul_poller_success_handler(instance);
+    } while(false);
+
+    instance->state = UscuidUlPollerStateFail;
+    return uscuid_ul_poller_fail_handler(instance);
 }
 
 // Full clone: write every page the dump read (data + UID + config). PWD-AUTH runs first only when a
@@ -432,6 +507,7 @@ static const UscuidUlPollerStateHandler uscuid_ul_poller_state_handlers[UscuidUl
     [UscuidUlPollerStateRequestMode] = uscuid_ul_poller_request_mode_handler,
     [UscuidUlPollerStateRequestDataToWrite] = uscuid_ul_poller_request_data_handler,
     [UscuidUlPollerStateWrite] = uscuid_ul_poller_write_handler,
+    [UscuidUlPollerStateWriteUid] = uscuid_ul_poller_write_uid_handler,
     [UscuidUlPollerStateSuccess] = uscuid_ul_poller_success_handler,
     [UscuidUlPollerStatePartial] = uscuid_ul_poller_partial_handler,
     [UscuidUlPollerStateFail] = uscuid_ul_poller_fail_handler,

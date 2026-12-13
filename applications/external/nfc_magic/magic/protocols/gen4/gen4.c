@@ -134,3 +134,26 @@ const char* gen4_get_configuration_name(const Gen4Config* config) {
         break;
     };
 }
+
+uint8_t gen4_config_get_write_uid_len(const Gen4Config* config) {
+    furi_check(config);
+
+    const Gen4UIDLength uid_len_code = config->data_parsed.uid_len_code;
+    switch(config->data_parsed.protocol) {
+    case Gen4ProtocolMfClassic:
+        if(uid_len_code == Gen4UIDLengthSingle) return 4;
+        if(uid_len_code == Gen4UIDLengthDouble) return 7;
+        return 0;
+    case Gen4ProtocolMfUltralight:
+        return (uid_len_code == Gen4UIDLengthDouble) ? 7 : 0;
+    default:
+        return 0;
+    }
+}
+
+bool gen4_config_is_shadow_mode_on(const Gen4Config* config) {
+    furi_check(config);
+
+    const Gen4ShadowMode mode = config->data_parsed.gtu_mode;
+    return (mode != Gen4ShadowModeDisabled) && (mode != Gen4ShadowModeHighSpeedDisabled);
+}
