@@ -4,6 +4,23 @@ Travel history for Japanese transit IC cards on the Flipper Zero: **Suica** and 
 
 A card only keeps its last 20 operations. Eki Log saves every entry it reads on the SD card, so each time you read your card the history grows instead of being lost.
 
+## Screenshots
+
+<table>
+<tr><td><img src="screenshots/08_menu.png" width="384" alt="Main menu"></td><td><img src="screenshots/07_cards.png" width="384" alt="Card list"></td></tr>
+<tr><td align="center">Main menu</td><td align="center">Your cards</td></tr>
+<tr><td><img src="screenshots/01_history.png" width="384" alt="History"></td><td><img src="screenshots/02_history_ja.png" width="384" alt="History in Japanese"></td></tr>
+<tr><td align="center">History</td><td align="center">History in Japanese, with station numbers</td></tr>
+<tr><td><img src="screenshots/03_badges.png" width="384" alt="Station numbers"></td><td><img src="screenshots/04_calendar.png" width="384" alt="Calendar"></td></tr>
+<tr><td align="center">Station numbers</td><td align="center">Calendar</td></tr>
+<tr><td><img src="screenshots/05_stats.png" width="384" alt="Stats"></td><td><img src="screenshots/06_routes.png" width="384" alt="Top routes"></td></tr>
+<tr><td align="center">Stats</td><td align="center">Top routes</td></tr>
+<tr><td><img src="screenshots/10_collection.png" width="384" alt="Collection"></td><td><img src="screenshots/11_achievements.png" width="384" alt="Achievements"></td></tr>
+<tr><td align="center">Collection</td><td align="center">Achievements</td></tr>
+</table>
+
+Screenshots use an invented demo card (testdata/make_demo.py).
+
 ## Features
 
 - **Read a card** (hold it on the back of the Flipper) or **import** a file saved by the NFC app or by Metroflip.

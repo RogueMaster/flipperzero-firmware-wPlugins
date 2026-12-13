@@ -134,6 +134,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - NFC: [A companion app can follow a MIFARE Classic emulation's reader auths as they happen, and read the UID, ATQA and SAK of a card held to the Flipper, over RPC (DataExchange mfc_emulation_live and read_uid) (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1285)
 - NFC: [RPC exit answers once emulation has saved its files (the shadow and .mfc_emulation.log), so a companion app can read them right after (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1285)
 - Updated: [CK42X Passvault v0.5 (By lordbuffcloud)](https://github.com/lordbuffcloud/flipper-ck42x-passvault)
+- Updated: [Eki Log v0.7 (By xBuneZ)](https://github.com/xBuneZ/eki-log)
 
 <a name="release"></a>
 
