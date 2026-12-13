@@ -25,6 +25,13 @@ Website: <https://ck42x.com>
     restores the previous USB mode. Credential creation and assertion require
     an explicit on-device Approve/Deny decision.
 
+## HiveKey: lock this computer
+
+`HiveKey: Lock Computer` sends the lock shortcut for Omarchy/Linux (Super+Ctrl+L),
+Windows (Win+L), or macOS (Ctrl+Cmd+Q). It uses the same wait-for-host USB keyboard
+path as password typing. Walk-away locking and tap-to-unlock live in the optional
+[desktop companion](desktop/hivekey/README.md).
+
 ## Edit a saved entry
 
 Version `v0.4.6` can update an existing entry without changing the encrypted vault format. The password vault is no longer capped at 20 saved accounts.

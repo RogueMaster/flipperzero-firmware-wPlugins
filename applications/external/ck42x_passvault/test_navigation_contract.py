@@ -10,11 +10,11 @@ required = (
     'ck_show_text_input(app, CkInputUnlockPin, "Enter Master PIN", NULL)',
     'dialog_ex_set_right_button_text(app->dialog, "Enter")',
     "app->selected = (int32_t)saved_index;\n        ck_show_entry_widget(app);",
-    "if(ok)\n                ck_show_entry_widget(app);",
+    "if(result == CkInjectOk)\n                ck_show_entry_widget(app);",
 )
 for contract in required:
     assert contract in source, contract
 
 assert 'dialog_ex_set_right_button_text(app->dialog, "Save")' not in source
-assert 'fap_version="0.4.6"' in manifest
+assert 'fap_version="0.5.0"' in manifest
 print("OK: PassVault navigation contract checks passed")

@@ -18,7 +18,7 @@ assert "ck_vault_store_serialize(&app->vault, out, out_len)" in source
 assert "CkEventSavedBase = 0x1000" in source
 assert "event >= CkEventSavedBase && event < CkFido2ServiceEventPresence" in source
 assert "CK_MAX_VAULT_FILE (256U * 1024U)" in source
-assert 'fap_version="0.4.6"' in manifest
+assert 'fap_version="0.5.0"' in manifest
 
 assert (
     "bool ck_vault_store_reserve(CkVaultStore* store, size_t needed);" in store_header
