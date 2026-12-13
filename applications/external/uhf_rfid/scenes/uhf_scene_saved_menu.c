@@ -1,9 +1,9 @@
 #include "../uhf_app_i.h"
 
 enum SubmenuIndex {
-    SubmenuIndexDelete,
     SubmenuIndexInfo,
     SubmenuIndexWrite,
+    SubmenuIndexDelete,
 };
 
 void uhf_scene_saved_menu_submenu_callback(void* context, uint32_t index) {
@@ -16,12 +16,13 @@ void uhf_scene_saved_menu_on_enter(void* context) {
     UHFApp* uhf_app = context;
     Submenu* submenu = uhf_app->submenu;
 
-    submenu_add_item(
-        submenu, "Delete", SubmenuIndexDelete, uhf_scene_saved_menu_submenu_callback, uhf_app);
+    submenu_set_header(submenu, uhf_app->uhf_device->dev_name);
     submenu_add_item(
         submenu, "Info", SubmenuIndexInfo, uhf_scene_saved_menu_submenu_callback, uhf_app);
     submenu_add_item(
-        submenu, "Write", SubmenuIndexWrite, uhf_scene_saved_menu_submenu_callback, uhf_app);
+        submenu, "Write to Tag", SubmenuIndexWrite, uhf_scene_saved_menu_submenu_callback, uhf_app);
+    submenu_add_item(
+        submenu, "Delete", SubmenuIndexDelete, uhf_scene_saved_menu_submenu_callback, uhf_app);
 
     submenu_set_selected_item(
         uhf_app->submenu,

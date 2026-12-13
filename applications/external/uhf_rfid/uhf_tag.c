@@ -26,6 +26,8 @@ UHFTag* uhf_tag_alloc() {
     uhf_tag->epc = (EPCMemoryBank*)malloc(sizeof(EPCMemoryBank));
     uhf_tag->tid = (TIDMemoryBank*)malloc(sizeof(TIDMemoryBank));
     uhf_tag->user = (UserMemoryBank*)malloc(sizeof(UserMemoryBank));
+    memset(uhf_tag->reserved, 0, sizeof(ReservedMemoryBank));
+    uhf_tag_reset(uhf_tag);
     return uhf_tag;
 }
 

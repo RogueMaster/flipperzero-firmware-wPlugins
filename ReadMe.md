@@ -134,6 +134,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - NFC: [A companion app can follow a MIFARE Classic emulation's reader auths as they happen, and read the UID, ATQA and SAK of a card held to the Flipper, over RPC (DataExchange mfc_emulation_live and read_uid) (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1285)
 - NFC: [RPC exit answers once emulation has saved its files (the shadow and .mfc_emulation.log), so a companion app can read them right after (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1285)
 - Updated: [CK42X Passvault v0.6 (By lordbuffcloud)](https://github.com/lordbuffcloud/flipper-ck42x-passvault)
+- Updated: [UHF RFID WIP v1.3 (By frux-c)](https://github.com/frux-c/uhf_rfid) `Req: M100 or QM100`
 
 <a name="release"></a>
 
@@ -1189,7 +1190,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [UART Terminal v1.7 (By cool4uma)](https://github.com/cool4uma/UART_Terminal) | `GPIO` |
 | [UDECard v1.0.4 (By hahnworks)](https://github.com/hahnworks/UDECard) - Duisburg-Essen student card reader | `NFC` |
 | [UHF Expansion v1.9 (By mtoolstec)](https://github.com/mtoolstec/fz-uhf-expansion) | `GPIO` |
-| [UHF RFID WIP v1.0 (By frux-c)](https://github.com/frux-c/uhf_rfid) `Req: M100 or QM100` | `GPIO` |
+| [UHF RFID WIP v1.3 (By frux-c)](https://github.com/frux-c/uhf_rfid) `Req: M100 or QM100` | `GPIO` |
 | [UID Brute Smarter v1.2 (By fbettag)](https://github.com/fbettag/uid_brute_smarter) | `NFC` |
 | [UL-C Bruteforce Optimized v1.0 (By noproto)](https://github.com/zc-public/breakme-resources/tree/main/flipper_apps) | `NFC` |
 | [UL-C Relay v1.0 (By noproto)](https://github.com/zc-public/breakme-resources/tree/main/flipper_apps) | `NFC` |

@@ -1,10 +1,13 @@
 #include "../uhf_app_i.h"
-#include <dolphin/dolphin.h>
 
-void uhf_read_tag_success_worker_callback(UHFWorkerEvent event, void* ctx) {
-    UNUSED(event);
-    UNUSED(ctx);
-}
+/*
+ *  Read Success      96-bit
+ *  PC 3000  CRC 1A2B
+ *  ─────────────────────────
+ *  E280 1160 6000 0209     ▲  (Up/Down scrolls long EPCs)
+ *  1234 5678               ▼
+ *  ◀ Retry    Save    More ▶
+ */
 
 void uhf_scene_read_card_success_widget_callback(GuiButtonType result, InputType type, void* ctx) {
     furi_assert(ctx);
@@ -18,82 +21,52 @@ void uhf_scene_read_card_success_widget_callback(GuiButtonType result, InputType
 void uhf_scene_read_tag_success_on_enter(void* ctx) {
     UHFApp* uhf_app = ctx;
     UHFTag* uhf_tag = uhf_app->worker->uhf_tag_wrapper->uhf_tag;
+    Widget* widget = uhf_app->widget;
     FuriString* temp_str = furi_string_alloc();
 
-    dolphin_deed(DolphinDeedNfcReadSuccess);
-
-    // Send notification
-    notification_message(uhf_app->notifications, &sequence_success);
-
+    widget_add_string_element(widget, 2, 1, AlignLeft, AlignTop, FontPrimary, "Read Success");
+    furi_string_printf(temp_str, "%u-bit", (unsigned)(uhf_tag_get_epc_size(uhf_tag) * 8));
     widget_add_string_element(
-        uhf_app->widget, 32, 5, AlignLeft, AlignCenter, FontPrimary, "Read Success");
+        widget, 126, 2, AlignRight, AlignTop, FontSecondary, furi_string_get_cstr(temp_str));
 
-    widget_add_string_element(uhf_app->widget, 3, 18, AlignLeft, AlignCenter, FontPrimary, "PC :");
-
-    widget_add_string_element(
-        uhf_app->widget, 66, 18, AlignLeft, AlignCenter, FontPrimary, "CRC :");
-
-    widget_add_string_element(
-        uhf_app->widget, 3, 32, AlignLeft, AlignCenter, FontPrimary, "EPC :");
-
-    furi_string_cat_printf(temp_str, "%04X", uhf_tag->epc->pc);
-    widget_add_string_element(
-        uhf_app->widget,
-        26,
-        19,
-        AlignLeft,
-        AlignCenter,
-        FontKeyboard,
-        furi_string_get_cstr(temp_str));
     furi_string_reset(temp_str);
-    furi_string_cat_printf(temp_str, "%04X", uhf_tag->epc->crc);
+    uhf_format_pc_crc(temp_str, uhf_tag);
     widget_add_string_element(
-        uhf_app->widget,
-        96,
-        19,
-        AlignLeft,
-        AlignCenter,
-        FontKeyboard,
-        furi_string_get_cstr(temp_str));
-    char* epc = convertToHexString(uhf_tag->epc->data, uhf_tag->epc->size);
-    if(epc != NULL) {
-        widget_add_string_multiline_element(
-            uhf_app->widget, 34, 29, AlignLeft, AlignTop, FontKeyboard, epc);
-    }
+        widget, 2, 13, AlignLeft, AlignTop, FontKeyboard, furi_string_get_cstr(temp_str));
+    widget_add_line_element(widget, 0, 23, 127, 23);
+
+    furi_string_reset(temp_str);
+    uhf_format_hex_words(temp_str, uhf_tag_get_epc(uhf_tag), uhf_tag_get_epc_size(uhf_tag));
+    widget_add_text_scroll_element(
+        widget, UHF_HEX_SCROLL_X, 26, UHF_HEX_SCROLL_WIDTH, 22, furi_string_get_cstr(temp_str));
+
     widget_add_button_element(
-        uhf_app->widget,
-        GuiButtonTypeRight,
-        "More",
-        uhf_scene_read_card_success_widget_callback,
-        uhf_app);
+        widget, GuiButtonTypeLeft, "Retry", uhf_scene_read_card_success_widget_callback, uhf_app);
     widget_add_button_element(
-        uhf_app->widget,
-        GuiButtonTypeLeft,
-        "Exit",
-        uhf_scene_read_card_success_widget_callback,
-        uhf_app);
+        widget, GuiButtonTypeCenter, "Save", uhf_scene_read_card_success_widget_callback, uhf_app);
+    widget_add_button_element(
+        widget, GuiButtonTypeRight, "More", uhf_scene_read_card_success_widget_callback, uhf_app);
+
     view_dispatcher_switch_to_view(uhf_app->view_dispatcher, UHFViewWidget);
-    free(epc);
     furi_string_free(temp_str);
 }
 
 bool uhf_scene_read_tag_success_on_event(void* ctx, SceneManagerEvent event) {
     UHFApp* uhf_app = ctx;
     bool consumed = false;
-    if(event.event == SceneManagerEventTypeBack) {
-        uhf_app->worker->state = UHFWorkerStateStop;
-    }
-    if(event.type == SceneManagerEventTypeCustom) {
-        // if 'exit' is pressed go back to home screen
+    if(event.type == SceneManagerEventTypeBack) {
+        consumed = scene_manager_search_and_switch_to_previous_scene(
+            uhf_app->scene_manager, UHFSceneStart);
+    } else if(event.type == SceneManagerEventTypeCustom) {
         if(event.event == GuiButtonTypeLeft) {
-            consumed = scene_manager_search_and_switch_to_previous_scene(
-                uhf_app->scene_manager, UHFSceneStart);
+            // back to the read scene, which starts detecting again
+            consumed = scene_manager_previous_scene(uhf_app->scene_manager);
+        } else if(event.event == GuiButtonTypeCenter) {
+            scene_manager_next_scene(uhf_app->scene_manager, UHFSceneSaveName);
+            consumed = true;
         } else if(event.event == GuiButtonTypeRight) {
             scene_manager_next_scene(uhf_app->scene_manager, UHFSceneTagMenu);
             consumed = true;
-        } else if(event.event == GuiButtonTypeCenter) {
-            // consumed = scene_manager_search_and_switch_to_another_scene(
-            //     picopass->scene_manager, PicopassSceneStart);
         }
     }
     return consumed;
@@ -101,11 +74,5 @@ bool uhf_scene_read_tag_success_on_event(void* ctx, SceneManagerEvent event) {
 
 void uhf_scene_read_tag_success_on_exit(void* ctx) {
     UHFApp* uhf_app = ctx;
-
-    // // Stop worker
-    uhf_worker_stop(uhf_app->worker);
-    // Clear view
-    popup_reset(uhf_app->popup);
-    // clear widget
     widget_reset(uhf_app->widget);
 }

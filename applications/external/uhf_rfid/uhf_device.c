@@ -10,6 +10,7 @@ static const uint32_t uhf_file_version = 1;
 
 UHFDevice* uhf_device_alloc() {
     UHFDevice* uhf_device = malloc(sizeof(UHFDevice));
+    *uhf_device = (UHFDevice){0};
     uhf_device->storage = furi_record_open(RECORD_STORAGE);
     uhf_device->dialogs = furi_record_open(RECORD_DIALOGS);
     uhf_device->load_path = furi_string_alloc();
@@ -18,7 +19,7 @@ UHFDevice* uhf_device_alloc() {
 
 void uhf_device_set_name(UHFDevice* dev, const char* name) {
     furi_assert(dev);
-    strlcpy(dev->dev_name, name, UHF_DEV_NAME_MAX_LEN);
+    strlcpy(dev->dev_name, name, sizeof(dev->dev_name));
 }
 
 static bool uhf_device_save_file(
@@ -135,6 +136,7 @@ static bool uhf_device_load_data(UHFDevice* dev, FuriString* path, bool show_dia
         uhf_tag_set_epc_crc(uhf_tag, (temp_arr2[0] << 8) + temp_arr2[1]);
         // read epc
         if(!flipper_format_read_uint32(file, UHF_EPC_BANK_LENGTH_LABEL, temp_arr, 1)) break;
+        if(temp_arr[0] > MAX_BANK_SIZE) break;
         uhf_tag_set_epc_size(uhf_tag, temp_arr[0]);
         if(!flipper_format_read_hex(
                file, UHF_EPC_BANK_LABEL, uhf_tag_get_epc(uhf_tag), uhf_tag_get_epc_size(uhf_tag)))
@@ -142,12 +144,14 @@ static bool uhf_device_load_data(UHFDevice* dev, FuriString* path, bool show_dia
 
         // read tid
         if(!flipper_format_read_uint32(file, UHF_TID_BANK_LENGTH_LABEL, temp_arr, 1)) break;
+        if(temp_arr[0] > MAX_BANK_SIZE) break;
         uhf_tag_set_tid_size(uhf_tag, temp_arr[0]);
         if(!flipper_format_read_hex(
                file, UHF_TID_BANK_LABEL, uhf_tag_get_tid(uhf_tag), uhf_tag_get_tid_size(uhf_tag)))
             break;
         // read user
         if(!flipper_format_read_uint32(file, UHF_USER_BANK_LENGTH_LABEL, temp_arr, 1)) break;
+        if(temp_arr[0] > MAX_BANK_SIZE) break;
         uhf_tag_set_user_size(uhf_tag, temp_arr[0]);
         if(!flipper_format_read_hex(
                file,
@@ -202,7 +206,7 @@ bool uhf_file_select(UHFDevice* dev) {
         FuriString* filename;
         filename = furi_string_alloc();
         path_extract_filename(dev->load_path, filename, true);
-        strncpy(dev->dev_name, furi_string_get_cstr(filename), UHF_DEV_NAME_MAX_LEN);
+        strlcpy(dev->dev_name, furi_string_get_cstr(filename), sizeof(dev->dev_name));
         res = uhf_device_load_data(dev, dev->load_path, true);
         if(res) {
             uhf_device_set_name(dev, dev->dev_name);

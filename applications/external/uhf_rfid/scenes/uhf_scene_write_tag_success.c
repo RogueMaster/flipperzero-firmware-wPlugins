@@ -1,10 +1,13 @@
 #include "../uhf_app_i.h"
-#include <dolphin/dolphin.h>
 
-void uhf_write_tag_success_worker_callback(UHFWorkerEvent event, void* ctx) {
-    UNUSED(event);
-    UNUSED(ctx);
-}
+/*
+ *  Write Success
+ *  Wrote: EPC + User
+ *  ─────────────────────────
+ *  E280 1160 6000 0209     (EPC that was written)
+ *  1234 5678
+ *  ◀ Again              Done ▶
+ */
 
 void uhf_scene_write_tag_success_widget_callback(GuiButtonType result, InputType type, void* ctx) {
     furi_assert(ctx);
@@ -15,68 +18,71 @@ void uhf_scene_write_tag_success_widget_callback(GuiButtonType result, InputType
     }
 }
 
+static void uhf_scene_write_tag_success_format_banks(FuriString* out, M100Module* module) {
+    const struct {
+        WriteMask mask;
+        const char* name;
+    } banks[] = {{WRITE_EPC, "EPC"}, {WRITE_TID, "TID"}, {WRITE_USER, "User"}};
+    furi_string_set(out, "Wrote:");
+    bool first = true;
+    for(size_t i = 0; i < COUNT_OF(banks); i++) {
+        if(!m100_is_write_mask_enabled(module, banks[i].mask)) continue;
+        furi_string_cat_printf(out, first ? " %s" : " + %s", banks[i].name);
+        first = false;
+    }
+    if(first) furi_string_cat_str(out, " nothing (see Settings)");
+}
+
 void uhf_scene_write_tag_success_on_enter(void* ctx) {
     UHFApp* uhf_app = ctx;
+    UHFTag* uhf_tag = uhf_app->worker->uhf_tag_wrapper->uhf_tag;
+    Widget* widget = uhf_app->widget;
+    FuriString* temp_str = furi_string_alloc();
 
-    dolphin_deed(DolphinDeedNfcReadSuccess);
-
-    // Send notification
-    notification_message(uhf_app->notifications, &sequence_success);
-
+    widget_add_string_element(widget, 2, 1, AlignLeft, AlignTop, FontPrimary, "Write Success");
+    uhf_scene_write_tag_success_format_banks(temp_str, uhf_app->worker->module);
     widget_add_string_element(
-        uhf_app->widget, 32, 5, AlignLeft, AlignCenter, FontPrimary, "Write Success");
+        widget, 2, 13, AlignLeft, AlignTop, FontSecondary, furi_string_get_cstr(temp_str));
+    widget_add_line_element(widget, 0, 23, 127, 23);
 
-    // widget_add_string_element(uhf_app->widget, 3, 18, AlignLeft, AlignCenter, FontPrimary, "PC :");
-
-    // widget_add_string_element(
-    //     uhf_app->widget, 66, 18, AlignLeft, AlignCenter, FontPrimary, "CRC :");
-
-    // widget_add_string_element(
-    //     uhf_app->widget, 3, 32, AlignLeft, AlignCenter, FontPrimary, "EPC :");
-
-    // char* pc = convertToHexString(uhf_tag->pc, 2);
-    // widget_add_string_element(uhf_app->widget, 26, 19, AlignLeft, AlignCenter, FontKeyboard, pc);
-    // char* crc = convertToHexString(uhf_tag->crc, 2);
-    // widget_add_string_element(uhf_app->widget, 96, 19, AlignLeft, AlignCenter, FontKeyboard, crc);
-    // char* epc = convertToHexString(uhf_tag->epc + 2, uhf_tag->epc_length - 2);
-    // widget_add_string_multiline_element(
-    //     uhf_app->widget, 34, 29, AlignLeft, AlignTop, FontKeyboard, epc);
+    if(m100_is_write_mask_enabled(uhf_app->worker->module, WRITE_EPC)) {
+        furi_string_reset(temp_str);
+        uhf_format_hex_words(temp_str, uhf_tag_get_epc(uhf_tag), uhf_tag_get_epc_size(uhf_tag));
+        widget_add_text_scroll_element(
+            widget, UHF_HEX_SCROLL_X, 26, UHF_HEX_SCROLL_WIDTH, 22, furi_string_get_cstr(temp_str));
+    }
 
     widget_add_button_element(
-        uhf_app->widget,
-        GuiButtonTypeRight,
-        "More",
-        uhf_scene_write_tag_success_widget_callback,
-        uhf_app);
+        widget, GuiButtonTypeLeft, "Again", uhf_scene_write_tag_success_widget_callback, uhf_app);
     widget_add_button_element(
-        uhf_app->widget,
-        GuiButtonTypeLeft,
-        "Exit",
-        uhf_scene_write_tag_success_widget_callback,
-        uhf_app);
+        widget, GuiButtonTypeRight, "Done", uhf_scene_write_tag_success_widget_callback, uhf_app);
     view_dispatcher_switch_to_view(uhf_app->view_dispatcher, UHFViewWidget);
-    // free(pc);
-    // free(crc);
-    // free(epc);
+    furi_string_free(temp_str);
+}
+
+static bool uhf_scene_write_tag_success_done(UHFApp* uhf_app) {
+    // return to whichever menu started the write
+    const uint32_t targets[] = {UHFSceneSavedMenu, UHFSceneTagMenu, UHFSceneStart};
+    for(size_t i = 0; i < COUNT_OF(targets); i++) {
+        if(scene_manager_has_previous_scene(uhf_app->scene_manager, targets[i])) {
+            return scene_manager_search_and_switch_to_previous_scene(
+                uhf_app->scene_manager, targets[i]);
+        }
+    }
+    return false;
 }
 
 bool uhf_scene_write_tag_success_on_event(void* ctx, SceneManagerEvent event) {
     UHFApp* uhf_app = ctx;
     bool consumed = false;
-    if(event.event == SceneManagerEventTypeBack) {
-        uhf_app->worker->state = UHFWorkerStateStop;
-    }
-    if(event.type == SceneManagerEventTypeCustom) {
-        // if 'exit' is pressed go back to home screen
+    if(event.type == SceneManagerEventTypeBack) {
+        consumed = uhf_scene_write_tag_success_done(uhf_app);
+    } else if(event.type == SceneManagerEventTypeCustom) {
         if(event.event == GuiButtonTypeLeft) {
-            consumed = scene_manager_search_and_switch_to_previous_scene(
-                uhf_app->scene_manager, UHFSceneStart);
+            // back to the write scene, which writes the next tag
+            consumed = scene_manager_previous_scene(uhf_app->scene_manager);
         } else if(event.event == GuiButtonTypeRight) {
-            scene_manager_next_scene(uhf_app->scene_manager, UHFSceneTagMenu);
-            consumed = true;
-        } else if(event.event == GuiButtonTypeCenter) {
-            // consumed = scene_manager_search_and_switch_to_another_scene(
-            //     picopass->scene_manager, PicopassSceneStart);
+            consumed = uhf_scene_write_tag_success_done(uhf_app);
         }
     }
     return consumed;
@@ -84,11 +90,5 @@ bool uhf_scene_write_tag_success_on_event(void* ctx, SceneManagerEvent event) {
 
 void uhf_scene_write_tag_success_on_exit(void* ctx) {
     UHFApp* uhf_app = ctx;
-
-    // // Stop worker
-    uhf_worker_stop(uhf_app->worker);
-    // Clear view
-    popup_reset(uhf_app->popup);
-    // clear widget
     widget_reset(uhf_app->widget);
 }

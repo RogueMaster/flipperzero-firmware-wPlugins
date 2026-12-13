@@ -1,9 +1,12 @@
 #include "uhf_app_i.h"
 #include "expansion/expansion.h"
 
+// Returns a heap-allocated, NUL-terminated string. Caller must free() it.
 char* convertToHexString(uint8_t* array, size_t length) {
     if(array == NULL || length == 0) {
-        return " ";
+        char* empty = malloc(1);
+        empty[0] = '\0';
+        return empty;
     }
     FuriString* temp_str = furi_string_alloc();
 
@@ -13,11 +16,28 @@ char* convertToHexString(uint8_t* array, size_t length) {
     const char* furi_str = furi_string_get_cstr(temp_str);
 
     size_t str_len = strlen(furi_str);
-    char* str = (char*)malloc(sizeof(char) * str_len);
+    char* str = (char*)malloc(sizeof(char) * (str_len + 1));
 
-    memcpy(str, furi_str, str_len);
+    memcpy(str, furi_str, str_len + 1);
     furi_string_free(temp_str);
     return str;
+}
+
+void uhf_format_hex_words(FuriString* out, const uint8_t* data, size_t size) {
+    for(size_t i = 0; i < size; i++) {
+        if(i % UHF_HEX_BYTES_PER_LINE == 0) {
+            if(i) furi_string_push_back(out, '\n');
+            furi_string_cat_str(out, "\e*");
+        } else if(i % 2 == 0) {
+            furi_string_push_back(out, ' ');
+        }
+        furi_string_cat_printf(out, "%02X", data[i]);
+    }
+}
+
+void uhf_format_pc_crc(FuriString* out, UHFTag* uhf_tag) {
+    furi_string_cat_printf(
+        out, "PC %04X  CRC %04X", uhf_tag_get_epc_pc(uhf_tag), uhf_tag_get_epc_crc(uhf_tag));
 }
 
 bool uhf_custom_event_callback(void* ctx, uint32_t event) {
@@ -53,9 +73,6 @@ UHFApp* uhf_alloc() {
     uhf_app->gui = furi_record_open(RECORD_GUI);
     view_dispatcher_attach_to_gui(
         uhf_app->view_dispatcher, uhf_app->gui, ViewDispatcherTypeFullscreen);
-
-    // Variable Item List
-    uhf_app->variable_item_list = variable_item_list_alloc();
 
     //worker
     uhf_app->worker = uhf_worker_alloc();
@@ -134,12 +151,13 @@ void uhf_free(UHFApp* uhf_app) {
     view_dispatcher_remove_view(uhf_app->view_dispatcher, UHFViewVariableItemList);
     variable_item_list_free(uhf_app->variable_item_list);
 
-    // Tag
-    uhf_tag_wrapper_free(uhf_app->worker->uhf_tag_wrapper);
-
-    // Worker
+    // Worker (stop before freeing the tag it may still be using)
     uhf_worker_stop(uhf_app->worker);
+    UHFTagWrapper* uhf_tag_wrapper = uhf_app->worker->uhf_tag_wrapper;
     uhf_worker_free(uhf_app->worker);
+
+    // Tag
+    uhf_tag_wrapper_free(uhf_tag_wrapper);
 
     // Device
     uhf_device_free(uhf_app->uhf_device);

@@ -41,6 +41,7 @@ enum UHFCustomEvent {
     UHFCustomEventVerifyDone,
     UHFCustomEventViewExit,
     UHFCustomEventWorkerExit,
+    UHFCustomEventWorkerFail,
     UHFCustomEventByteInputDone,
     UHFCustomEventTextInputDone,
     UHFCustomEventSceneSettingLock,
@@ -107,5 +108,17 @@ void uhf_show_loading_popup(void* context, bool show);
 bool uhf_is_memset(const uint8_t* data, const uint8_t pattern, size_t size);
 
 char* convertToHexString(uint8_t* array, size_t length);
+
+// Layout of hex dumps in text scroll elements: 8 bytes as 4 words per line,
+// "E280 1160 6000 0209" is 19 monospace glyphs (114px).
+#define UHF_HEX_BYTES_PER_LINE 8
+#define UHF_HEX_SCROLL_X       2
+#define UHF_HEX_SCROLL_WIDTH   118
+
+/** Append data as monospace hex lines grouped by 16-bit word, for a text scroll element. */
+void uhf_format_hex_words(FuriString* out, const uint8_t* data, size_t size);
+
+/** Append a plain "PC xxxx  CRC xxxx" line for the tag's EPC bank. */
+void uhf_format_pc_crc(FuriString* out, UHFTag* uhf_tag);
 
 // bool uhf_save_read_data(UHFResponseData* uhf_response_data, Storage* storage, const char* filename);

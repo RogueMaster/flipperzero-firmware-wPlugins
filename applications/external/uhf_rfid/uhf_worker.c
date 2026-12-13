@@ -25,21 +25,28 @@ UHFTag* send_polling_command(UHFWorker* uhf_worker) {
     return uhf_tag;
 }
 
+#define UHF_WORKER_MAX_BANK_WORDS   64
+#define UHF_WORKER_READ_MAX_RETRIES 3
+
+// Binary search for the largest word count the bank accepts.
+// Successful reads grow monotonically, so the last one leaves the most data in the tag.
 UHFWorkerEvent read_bank_till_max_length(UHFWorker* uhf_worker, UHFTag* uhf_tag, BankType bank) {
-    unsigned int word_low = 0, word_high = 64;
-    unsigned int word_size;
-    M100ResponseType status;
-    do {
+    int word_low = 1, word_high = UHF_WORKER_MAX_BANK_WORDS;
+    int retries = 0;
+    while(word_low <= word_high) {
         if(uhf_worker->state == UHFWorkerStateStop) return UHFWorkerEventAborted;
-        if(word_low >= word_high) return UHFWorkerEventSuccess;
-        word_size = (word_low + word_high) / 2;
-        status = m100_read_label_data_storage(uhf_worker->module, uhf_tag, bank, 0, word_size);
+        int word_size = (word_low + word_high) / 2;
+        M100ResponseType status =
+            m100_read_label_data_storage(uhf_worker->module, uhf_tag, bank, 0, word_size);
         if(status == M100SuccessResponse) {
             word_low = word_size + 1;
-        } else if(status == M100MemoryOverrun) {
+            retries = 0;
+        } else if(status == M100MemoryOverrun || ++retries > UHF_WORKER_READ_MAX_RETRIES) {
+            // too large, or this size keeps failing: treat as unreadable
             word_high = word_size - 1;
+            retries = 0;
         }
-    } while(true);
+    }
     return UHFWorkerEventSuccess;
 }
 
@@ -49,6 +56,7 @@ UHFWorkerEvent read_single_card(UHFWorker* uhf_worker) {
     uhf_tag_wrapper_set_tag(uhf_worker->uhf_tag_wrapper, uhf_tag);
     // set select
     while(m100_set_select(uhf_worker->module, uhf_tag) != M100SuccessResponse) {
+        if(uhf_worker->state == UHFWorkerStateStop) return UHFWorkerEventAborted;
     }
     // read tid
     UHFWorkerEvent event;
@@ -60,35 +68,43 @@ UHFWorkerEvent read_single_card(UHFWorker* uhf_worker) {
     return UHFWorkerEventSuccess;
 }
 
+static bool write_bank(
+    UHFWorker* uhf_worker,
+    WriteMask mask,
+    BankType bank,
+    UHFTag* uhf_tag_from,
+    UHFTag* uhf_tag_des) {
+    while(m100_is_write_mask_enabled(uhf_worker->module, mask)) {
+        M100ResponseType rp_type = m100_write_label_data_storage(
+            uhf_worker->module, uhf_tag_from, uhf_tag_des, bank, 0, 0);
+        if(uhf_worker->state == UHFWorkerStateStop) return false;
+        if(rp_type == M100SuccessResponse) break;
+    }
+    return true;
+}
+
 UHFWorkerEvent write_single_card(UHFWorker* uhf_worker) {
+    UHFTag* uhf_tag_from = uhf_worker->uhf_tag_wrapper->uhf_tag;
+    if(uhf_tag_from == NULL) return UHFWorkerEventFail;
     UHFTag* uhf_tag_des = send_polling_command(uhf_worker);
     if(uhf_tag_des == NULL) return UHFWorkerEventAborted;
-    UHFTag* uhf_tag_from = uhf_worker->uhf_tag_wrapper->uhf_tag;
-    M100ResponseType rp_type;
+    UHFWorkerEvent event = UHFWorkerEventAborted;
     do {
-        rp_type = m100_set_select(uhf_worker->module, uhf_tag_des);
-        if(uhf_worker->state == UHFWorkerStateStop) return UHFWorkerEventAborted;
-        if(rp_type == M100SuccessResponse) break;
-    } while(true);
-    while(m100_is_write_mask_enabled(uhf_worker->module, WRITE_USER)) {
-        rp_type = m100_write_label_data_storage(
-            uhf_worker->module, uhf_tag_from, uhf_tag_des, UserBank, 0, 0);
-        if(uhf_worker->state == UHFWorkerStateStop) return UHFWorkerEventAborted;
-        if(rp_type == M100SuccessResponse) break;
-    }
-    while(m100_is_write_mask_enabled(uhf_worker->module, WRITE_TID)) {
-        rp_type = m100_write_label_data_storage(
-            uhf_worker->module, uhf_tag_from, uhf_tag_des, TIDBank, 0, 0);
-        if(uhf_worker->state == UHFWorkerStateStop) return UHFWorkerEventAborted;
-        if(rp_type == M100SuccessResponse) break;
-    }
-    while(m100_is_write_mask_enabled(uhf_worker->module, WRITE_EPC)) {
-        rp_type = m100_write_label_data_storage(
-            uhf_worker->module, uhf_tag_from, uhf_tag_des, EPCBank, 0, 0);
-        if(uhf_worker->state == UHFWorkerStateStop) return UHFWorkerEventAborted;
-        if(rp_type == M100SuccessResponse) break;
-    }
-    return UHFWorkerEventSuccess;
+        bool selected = false;
+        while(uhf_worker->state != UHFWorkerStateStop) {
+            if(m100_set_select(uhf_worker->module, uhf_tag_des) == M100SuccessResponse) {
+                selected = true;
+                break;
+            }
+        }
+        if(!selected) break;
+        if(!write_bank(uhf_worker, WRITE_USER, UserBank, uhf_tag_from, uhf_tag_des)) break;
+        if(!write_bank(uhf_worker, WRITE_TID, TIDBank, uhf_tag_from, uhf_tag_des)) break;
+        if(!write_bank(uhf_worker, WRITE_EPC, EPCBank, uhf_tag_from, uhf_tag_des)) break;
+        event = UHFWorkerEventSuccess;
+    } while(false);
+    uhf_tag_free(uhf_tag_des);
+    return event;
 }
 
 int32_t uhf_worker_task(void* ctx) {
@@ -113,6 +129,8 @@ UHFWorker* uhf_worker_alloc() {
     uhf_worker->module = m100_module_alloc();
     uhf_worker->callback = NULL;
     uhf_worker->ctx = NULL;
+    uhf_worker->state = UHFWorkerStateNone;
+    uhf_worker->uhf_tag_wrapper = NULL;
     return uhf_worker;
 }
 

@@ -25,8 +25,12 @@ bool uhf_scene_delete_success_on_event(void* context, SceneManagerEvent event) {
 
     if(event.type == SceneManagerEventTypeCustom) {
         if(event.event == UHFCustomEventViewExit) {
+            // reopen the file browser so the next tag can be picked
             consumed = scene_manager_search_and_switch_to_previous_scene(
-                uhf_app->scene_manager, UHFSceneStart);
+                uhf_app->scene_manager,
+                scene_manager_has_previous_scene(uhf_app->scene_manager, UHFSceneFileSelect) ?
+                    UHFSceneFileSelect :
+                    UHFSceneStart);
         }
     }
     return consumed;

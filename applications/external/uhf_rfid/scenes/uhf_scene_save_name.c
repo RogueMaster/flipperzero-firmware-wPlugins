@@ -49,7 +49,7 @@ bool uhf_scene_save_name_on_event(void* context, SceneManagerEvent event) {
             strlcpy(
                 uhf_app->uhf_device->dev_name,
                 uhf_app->text_store,
-                strlen(uhf_app->text_store) + 1);
+                sizeof(uhf_app->uhf_device->dev_name));
             if(uhf_device_save(uhf_app->uhf_device, uhf_app->text_store)) {
                 scene_manager_next_scene(uhf_app->scene_manager, UHFSceneSaveSuccess);
                 consumed = true;

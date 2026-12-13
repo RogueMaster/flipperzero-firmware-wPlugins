@@ -2,7 +2,8 @@
 
 enum SubmenuIndex {
     SubmenuIndexSave,
-    SubmenuIndexChangeKey,
+    SubmenuIndexInfo,
+    SubmenuIndexWrite,
 };
 
 void uhf_scene_tag_menu_submenu_callback(void* ctx, uint32_t index) {
@@ -18,7 +19,13 @@ void uhf_scene_tag_menu_on_enter(void* ctx) {
     submenu_add_item(
         submenu, "Save", SubmenuIndexSave, uhf_scene_tag_menu_submenu_callback, uhf_app);
     submenu_add_item(
-        submenu, "Change Key", SubmenuIndexChangeKey, uhf_scene_tag_menu_submenu_callback, uhf_app);
+        submenu, "Info", SubmenuIndexInfo, uhf_scene_tag_menu_submenu_callback, uhf_app);
+    submenu_add_item(
+        submenu,
+        "Write to Another Tag",
+        SubmenuIndexWrite,
+        uhf_scene_tag_menu_submenu_callback,
+        uhf_app);
 
     submenu_set_selected_item(
         submenu, scene_manager_get_scene_state(uhf_app->scene_manager, UHFSceneTagMenu));
@@ -30,22 +37,19 @@ bool uhf_scene_tag_menu_on_event(void* ctx, SceneManagerEvent event) {
     UHFApp* uhf_app = ctx;
     bool consumed = false;
 
+    // Back is left unconsumed and returns to the read result
     if(event.type == SceneManagerEventTypeCustom) {
+        scene_manager_set_scene_state(uhf_app->scene_manager, UHFSceneTagMenu, event.event);
         if(event.event == SubmenuIndexSave) {
-            scene_manager_set_scene_state(
-                uhf_app->scene_manager, UHFSceneTagMenu, SubmenuIndexSave);
             scene_manager_next_scene(uhf_app->scene_manager, UHFSceneSaveName);
             consumed = true;
+        } else if(event.event == SubmenuIndexInfo) {
+            scene_manager_next_scene(uhf_app->scene_manager, UHFSceneDeviceInfo);
+            consumed = true;
+        } else if(event.event == SubmenuIndexWrite) {
+            scene_manager_next_scene(uhf_app->scene_manager, UHFSceneWriteTag);
+            consumed = true;
         }
-        // else if(event.event == SubmenuIndexChangeKey) {
-        //     scene_manager_set_scene_state(
-        //         picopass->scene_manager, UHFSceneTagMenu, SubmenuIndexChangeKey);
-        //     scene_manager_next_scene(picopass->scene_manager, PicopassSceneKeyMenu);
-        //     consumed = true;
-        // }
-    } else if(event.type == SceneManagerEventTypeBack) {
-        consumed = scene_manager_search_and_switch_to_previous_scene(
-            uhf_app->scene_manager, UHFSceneStart);
     }
 
     return consumed;

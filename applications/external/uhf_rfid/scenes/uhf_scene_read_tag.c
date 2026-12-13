@@ -28,7 +28,10 @@ void uhf_scene_read_tag_on_enter(void* ctx) {
 bool uhf_scene_read_tag_on_event(void* ctx, SceneManagerEvent event) {
     UHFApp* uhf_app = ctx;
     bool consumed = false;
-    if(event.event == UHFCustomEventWorkerExit) {
+    if(event.type == SceneManagerEventTypeCustom && event.event == UHFCustomEventWorkerExit) {
+        // Notify here, not in the success scene, so returning to it stays quiet
+        dolphin_deed(DolphinDeedNfcReadSuccess);
+        notification_message(uhf_app->notifications, &sequence_success);
         scene_manager_next_scene(uhf_app->scene_manager, UHFSceneReadTagSuccess);
         consumed = true;
     }
