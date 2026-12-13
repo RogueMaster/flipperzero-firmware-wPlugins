@@ -7,6 +7,7 @@
 #include <gui/modules/widget.h>
 #include <gui/modules/dialog_ex.h>
 #include <storage/storage.h>
+#include <input/input.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -15,55 +16,54 @@
 
 #include "ck42x_fido2_service.h"
 #include "ck42x_vault_store.h"
+#include "ck42x_vault_crypto.h"
+#include "ck42x_combo.h"
+#include "ck42x_lock_view.h"
 
 #define CK_TAG            "CK42XPassVault"
 #define CK_INPUT_LEN      72
-#define CK_PIN_MIN_LEN    4
 /* Sanity bound for a corrupt vault file, not an entry-count cap. */
 #define CK_MAX_VAULT_FILE (256U * 1024U)
 
-#define CK_PLAINTEXT_FILE APP_DATA_PATH("vault.tsv")
-#define CK_VAULT_FILE     APP_DATA_PATH("vault.pv1")
+#define CK_PLAINTEXT_FILE  APP_DATA_PATH("vault.tsv")
+#define CK_VAULT_FILE      APP_DATA_PATH("vault.pv1")
+#define CK_VAULT_TEMP_FILE APP_DATA_PATH("vault.pv1.tmp")
+/* Consecutive wrong unlocks, kept on SD so restarting the app does not reset the cool-off. */
+#define CK_GUARD_FILE      APP_DATA_PATH("guard.bin")
 
-#define CK_KEY_LEN   32
-#define CK_SALT_LEN  16
-#define CK_NONCE_LEN 12
-#define CK_TAG_LEN   16
-#define CK_MAGIC_LEN 8
-#define CK_HDR_LEN   (CK_MAGIC_LEN + CK_SALT_LEN + CK_NONCE_LEN + CK_TAG_LEN)
+/* An unlocked vault with no key presses for this long closes itself; paused while serving FIDO2/HiveKey. */
+#define CK_AUTOLOCK_MS   (3U * 60U * 1000U)
+#define CK_IDLE_CHECK_MS 1000U
+
+/* PBKDF2-HMAC-SHA256 rounds for new and re-sealed vaults; stored per vault. */
+#define CK_KDF_ITERATIONS 10000U
 
 #define CK_HID_POLL_MS            50U
 #define CK_HID_CONNECT_TIMEOUT_MS 4000U
 #define CK_HID_HOST_SETTLE_MS     2500U
-#define CK_HID_COMBO_HOLD_MS      80U
 
-/* HiveKey lock shortcuts, one HID report each (modifiers + key). */
-#define CK_LOCK_OMARCHY        (KEY_MOD_LEFT_GUI | KEY_MOD_LEFT_CTRL | HID_KEYBOARD_L)
-#define CK_LOCK_WINDOWS        (KEY_MOD_LEFT_GUI | HID_KEYBOARD_L)
-#define CK_LOCK_MAC            (KEY_MOD_LEFT_CTRL | KEY_MOD_LEFT_GUI | HID_KEYBOARD_Q)
 #define CK_HID_RELEASE_HOLD_MS 400U
-
-static const uint8_t ck_vault_magic[CK_MAGIC_LEN] = {'C', 'K', 'P', 'V', '1', 0, 0, 0};
 
 typedef enum {
     CkViewMain = 0,
     CkViewTextInput,
     CkViewWidget,
     CkViewDialog,
+    CkViewLock,
 } CkView;
 
 typedef enum {
     CkMenuModeMain = 0,
     CkMenuModeGenerateOrCustom,
     CkMenuModePreset,
-    CkMenuModeHiveKey,
 } CkMenuMode;
 
 typedef enum {
     CkInputAccount = 0,
     CkInputUsername,
     CkInputCustomPassword,
-    CkInputSetPin,
+    CkInputNewPin,
+    CkInputConfirmPin,
     CkInputUnlockPin,
 } CkInputStage;
 
@@ -72,6 +72,12 @@ typedef enum {
     CkDialogInjectConfirm,
     CkDialogFido2Presence,
 } CkDialogPurpose;
+
+typedef enum {
+    CkComboUnlock = 0,
+    CkComboCreate,
+    CkComboChange,
+} CkComboPurpose;
 
 typedef enum {
     CkInjectOk = 0,
@@ -86,9 +92,7 @@ typedef enum {
     CkEventSecurityKey = 3,
     CkEventMacKeyboardSetup = 4,
     CkEventHiveKey = 5,
-    CkEventLockOmarchy = 800,
-    CkEventLockWindows = 801,
-    CkEventLockMac = 802,
+    CkEventChangeCombo = 6,
     CkEventSavedBase = 0x1000,
     CkEventTextDone = 300,
     CkEventChooseGenerate = 400,
@@ -103,6 +107,9 @@ typedef enum {
     CkEventWidgetEdit = 602,
     CkEventDialogRight = 700,
     CkEventDialogLeft = 701,
+    CkEventComboSubmit = 800,
+    CkEventComboExit = 801,
+    CkEventAutoLock = 802,
 } CkEvent;
 
 typedef enum {
@@ -119,6 +126,7 @@ typedef struct {
     TextInput* text_input;
     Widget* widget;
     DialogEx* dialog;
+    CkLockView* lock;
     Storage* storage;
 
     CkVaultStore vault;
@@ -134,14 +142,29 @@ typedef struct {
     FuriHalUsbInterface* mac_previous_usb;
     CkFido2Service* fido2_service;
     bool security_key_view;
+    bool hivekey_mode;
     bool mac_setup_view;
     bool mac_setup_keys_sent;
     bool mac_hid_active;
     bool editing_entry;
 
-    uint8_t vault_key[CK_KEY_LEN];
-    uint8_t vault_salt[CK_SALT_LEN];
+    uint8_t vault_key[CK_VC_KEY_LEN];
+    CkVaultKeyBlock keyblock;
+    CkVaultFormat vault_format;
+    char pending_pin[CK_INPUT_LEN];
+    bool upgrading;
     bool unlocked;
+
+    CkComboPurpose combo_purpose;
+    bool combo_confirming;
+    uint32_t failures;
+    uint32_t cooloff_until;
+
+    FuriPubSub* input_events;
+    FuriPubSubSubscription* input_observer;
+    FuriTimer* idle_timer;
+    volatile uint32_t last_input;
+    volatile bool autolock_sent;
 } CkApp;
 
 static void ck_show_main(CkApp* app);
@@ -151,6 +174,7 @@ static void ck_show_entry_widget(CkApp* app);
 static void ck_begin_edit(CkApp* app);
 static void ck_show_about(CkApp* app);
 static void ck_show_security_key(CkApp* app);
+static void ck_show_hivekey(CkApp* app);
 static void ck_show_mac_keyboard_setup(CkApp* app);
 static void ck_send_mac_ansi_keys(CkApp* app);
 static void ck_finish_mac_keyboard_setup(CkApp* app);
@@ -160,6 +184,7 @@ static void ck_stop_fido2(CkApp* app);
 static void ck_show_inject_confirm(CkApp* app);
 static void ck_handle_event(CkApp* app, uint32_t event);
 static void ck_begin_auth(CkApp* app);
+static void ck_lock_now(CkApp* app);
 
 static void ck_copy(char* dst, size_t dst_size, const char* src) {
     if(dst_size == 0) return;
@@ -181,174 +206,6 @@ static void ck_secure_zero(void* ptr, size_t len) {
     volatile uint8_t* p = ptr;
     while(len--)
         *p++ = 0;
-}
-
-typedef struct {
-    uint8_t data[64];
-    uint32_t datalen;
-    uint64_t bitlen;
-    uint32_t state[8];
-} CkSha256Ctx;
-
-static const uint32_t ck_sha256_k[64] = {
-    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4,
-    0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe,
-    0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f,
-    0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7,
-    0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc,
-    0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b,
-    0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070, 0x19a4c116,
-    0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
-    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7,
-    0xc67178f2};
-
-static uint32_t ck_rotr32(uint32_t x, uint32_t n) {
-    return (x >> n) | (x << (32 - n));
-}
-
-static void ck_sha256_transform(CkSha256Ctx* ctx, const uint8_t data[64]) {
-    uint32_t a, b, c, d, e, f, g, h, t1, t2, m[64];
-
-    for(uint8_t i = 0, j = 0; i < 16; i++, j += 4) {
-        m[i] = ((uint32_t)data[j] << 24) | ((uint32_t)data[j + 1] << 16) |
-               ((uint32_t)data[j + 2] << 8) | (uint32_t)data[j + 3];
-    }
-    for(uint8_t i = 16; i < 64; i++) {
-        uint32_t s0 = ck_rotr32(m[i - 15], 7) ^ ck_rotr32(m[i - 15], 18) ^ (m[i - 15] >> 3);
-        uint32_t s1 = ck_rotr32(m[i - 2], 17) ^ ck_rotr32(m[i - 2], 19) ^ (m[i - 2] >> 10);
-        m[i] = m[i - 16] + s0 + m[i - 7] + s1;
-    }
-
-    a = ctx->state[0];
-    b = ctx->state[1];
-    c = ctx->state[2];
-    d = ctx->state[3];
-    e = ctx->state[4];
-    f = ctx->state[5];
-    g = ctx->state[6];
-    h = ctx->state[7];
-
-    for(uint8_t i = 0; i < 64; i++) {
-        uint32_t s1 = ck_rotr32(e, 6) ^ ck_rotr32(e, 11) ^ ck_rotr32(e, 25);
-        uint32_t ch = (e & f) ^ ((~e) & g);
-        t1 = h + s1 + ch + ck_sha256_k[i] + m[i];
-        uint32_t s0 = ck_rotr32(a, 2) ^ ck_rotr32(a, 13) ^ ck_rotr32(a, 22);
-        uint32_t maj = (a & b) ^ (a & c) ^ (b & c);
-        t2 = s0 + maj;
-
-        h = g;
-        g = f;
-        f = e;
-        e = d + t1;
-        d = c;
-        c = b;
-        b = a;
-        a = t1 + t2;
-    }
-
-    ctx->state[0] += a;
-    ctx->state[1] += b;
-    ctx->state[2] += c;
-    ctx->state[3] += d;
-    ctx->state[4] += e;
-    ctx->state[5] += f;
-    ctx->state[6] += g;
-    ctx->state[7] += h;
-}
-
-static void ck_sha256_init(CkSha256Ctx* ctx) {
-    ctx->datalen = 0;
-    ctx->bitlen = 0;
-    ctx->state[0] = 0x6a09e667;
-    ctx->state[1] = 0xbb67ae85;
-    ctx->state[2] = 0x3c6ef372;
-    ctx->state[3] = 0xa54ff53a;
-    ctx->state[4] = 0x510e527f;
-    ctx->state[5] = 0x9b05688c;
-    ctx->state[6] = 0x1f83d9ab;
-    ctx->state[7] = 0x5be0cd19;
-}
-
-static void ck_sha256_update(CkSha256Ctx* ctx, const uint8_t* data, size_t len) {
-    for(size_t i = 0; i < len; i++) {
-        ctx->data[ctx->datalen++] = data[i];
-        if(ctx->datalen == 64) {
-            ck_sha256_transform(ctx, ctx->data);
-            ctx->bitlen += 512;
-            ctx->datalen = 0;
-        }
-    }
-}
-
-static void ck_sha256_final(CkSha256Ctx* ctx, uint8_t hash[32]) {
-    uint32_t i = ctx->datalen;
-
-    ctx->data[i++] = 0x80;
-    if(i > 56) {
-        while(i < 64)
-            ctx->data[i++] = 0x00;
-        ck_sha256_transform(ctx, ctx->data);
-        i = 0;
-    }
-    while(i < 56)
-        ctx->data[i++] = 0x00;
-
-    ctx->bitlen += (uint64_t)ctx->datalen * 8;
-    ctx->data[63] = ctx->bitlen;
-    ctx->data[62] = ctx->bitlen >> 8;
-    ctx->data[61] = ctx->bitlen >> 16;
-    ctx->data[60] = ctx->bitlen >> 24;
-    ctx->data[59] = ctx->bitlen >> 32;
-    ctx->data[58] = ctx->bitlen >> 40;
-    ctx->data[57] = ctx->bitlen >> 48;
-    ctx->data[56] = ctx->bitlen >> 56;
-    ck_sha256_transform(ctx, ctx->data);
-
-    for(i = 0; i < 4; i++) {
-        hash[i] = (ctx->state[0] >> (24 - i * 8)) & 0xff;
-        hash[i + 4] = (ctx->state[1] >> (24 - i * 8)) & 0xff;
-        hash[i + 8] = (ctx->state[2] >> (24 - i * 8)) & 0xff;
-        hash[i + 12] = (ctx->state[3] >> (24 - i * 8)) & 0xff;
-        hash[i + 16] = (ctx->state[4] >> (24 - i * 8)) & 0xff;
-        hash[i + 20] = (ctx->state[5] >> (24 - i * 8)) & 0xff;
-        hash[i + 24] = (ctx->state[6] >> (24 - i * 8)) & 0xff;
-        hash[i + 28] = (ctx->state[7] >> (24 - i * 8)) & 0xff;
-    }
-}
-
-static void ck_derive_key_from_pin(
-    const char* pin,
-    const uint8_t salt[CK_SALT_LEN],
-    uint8_t key[CK_KEY_LEN]) {
-    static const char domain[] = "CK42X-PassVault-KDF-v1";
-    uint8_t block[32];
-    uint8_t round_le[4];
-    CkSha256Ctx ctx;
-    size_t pin_len = strlen(pin);
-
-    ck_sha256_init(&ctx);
-    ck_sha256_update(&ctx, (const uint8_t*)domain, sizeof(domain) - 1);
-    ck_sha256_update(&ctx, salt, CK_SALT_LEN);
-    ck_sha256_update(&ctx, (const uint8_t*)pin, pin_len);
-    ck_sha256_final(&ctx, block);
-
-    for(uint32_t round = 0; round < 4096; round++) {
-        round_le[0] = round;
-        round_le[1] = round >> 8;
-        round_le[2] = round >> 16;
-        round_le[3] = round >> 24;
-        ck_sha256_init(&ctx);
-        ck_sha256_update(&ctx, (const uint8_t*)domain, sizeof(domain) - 1);
-        ck_sha256_update(&ctx, block, sizeof(block));
-        ck_sha256_update(&ctx, salt, CK_SALT_LEN);
-        ck_sha256_update(&ctx, (const uint8_t*)pin, pin_len);
-        ck_sha256_update(&ctx, round_le, sizeof(round_le));
-        ck_sha256_final(&ctx, block);
-    }
-
-    memcpy(key, block, CK_KEY_LEN);
-    ck_secure_zero(block, sizeof(block));
-    ck_secure_zero(&ctx, sizeof(ctx));
 }
 
 static bool ck_password_exists(const CkApp* app, const char* password) {
@@ -544,43 +401,142 @@ static bool ck_serialize_entries(CkApp* app, uint8_t** out, size_t* out_len) {
     return ck_vault_store_serialize(&app->vault, out, out_len);
 }
 
+/* Per-device secret: the enclave's unique key encrypts a salt-bound challenge.
+ * It never leaves the Flipper, so a copied SD card alone cannot be brute-forced. */
+static bool ck_device_secret(const uint8_t salt[CK_VC_SALT_LEN], uint8_t out[32]) {
+    static const uint8_t iv[16] = {
+        'C', 'K', '4', '2', 'X', '-', 'P', 'V', '-', 'd', 'e', 'v', 'i', 'c', 'e', '2'};
+    uint8_t challenge[32];
+    bool ok = false;
+    ck_vc_device_challenge(salt, challenge);
+    if(furi_hal_crypto_enclave_ensure_key(FURI_HAL_CRYPTO_ENCLAVE_UNIQUE_KEY_SLOT) &&
+       furi_hal_crypto_enclave_load_key(FURI_HAL_CRYPTO_ENCLAVE_UNIQUE_KEY_SLOT, iv)) {
+        ok = furi_hal_crypto_encrypt(challenge, out, sizeof(challenge));
+        furi_hal_crypto_enclave_unload_key(FURI_HAL_CRYPTO_ENCLAVE_UNIQUE_KEY_SLOT);
+    }
+    ck_secure_zero(challenge, sizeof(challenge));
+    if(!ok) ck_secure_zero(out, 32);
+    return ok;
+}
+
+static bool
+    ck_keyblock_kek(const char* pin, const CkVaultKeyBlock* block, uint8_t kek[CK_VC_KEY_LEN]) {
+    uint8_t device[32];
+    bool bound = block->flags & CK_VC_FLAG_DEVICE_BOUND;
+    if(bound && !ck_device_secret(block->salt, device)) return false;
+    uint32_t started = furi_get_tick();
+    ck_vc_kek(pin, block, bound ? device : NULL, kek);
+    FURI_LOG_I(CK_TAG, "KDF %lu rounds: %lu ms", block->iterations, furi_get_tick() - started);
+    ck_secure_zero(device, sizeof(device));
+    return true;
+}
+
+/* Wraps the current data key under a fresh PIN key. The data key itself never
+ * changes, so fido2.pv1 (encrypted with it) keeps opening across PIN changes. */
+static bool ck_seal_vault_key(CkApp* app, const char* pin, uint8_t combo_len) {
+    CkVaultKeyBlock block;
+    uint8_t kek[CK_VC_KEY_LEN];
+    uint8_t prefix[CK_VC_V2_KEYBLOCK_LEN];
+    bool ok = false;
+
+    memset(&block, 0, sizeof(block));
+    block.iterations = CK_KDF_ITERATIONS;
+    block.flags = CK_VC_FLAG_DEVICE_BOUND;
+    if(combo_len) {
+        block.flags |= CK_VC_FLAG_COMBO;
+        block.combo_len = combo_len;
+    }
+    furi_hal_random_fill_buf(block.salt, CK_VC_SALT_LEN);
+    furi_hal_random_fill_buf(block.wrap_nonce, CK_VC_NONCE_LEN);
+    ck_vc_write_keyblock(&block, prefix);
+
+    if(ck_keyblock_kek(pin, &block, kek)) {
+        ok = furi_hal_crypto_gcm_encrypt_and_tag(
+                 kek,
+                 block.wrap_nonce,
+                 prefix,
+                 CK_VC_V2_PREFIX_LEN,
+                 app->vault_key,
+                 block.wrapped_key,
+                 CK_VC_KEY_LEN,
+                 block.wrap_tag) == FuriHalCryptoGCMStateOk;
+    }
+    if(ok) app->keyblock = block;
+
+    ck_secure_zero(kek, sizeof(kek));
+    ck_secure_zero(&block, sizeof(block));
+    return ok;
+}
+
+static bool ck_decrypt_vault(
+    CkApp* app,
+    const uint8_t key[CK_VC_KEY_LEN],
+    const uint8_t* aad,
+    size_t aad_length,
+    const uint8_t* file,
+    size_t file_length,
+    size_t header_length) {
+    const uint8_t* nonce = file + header_length - CK_VC_NONCE_LEN - CK_VC_TAG_LEN;
+    const uint8_t* tag = nonce + CK_VC_NONCE_LEN;
+    size_t cipher_length = file_length - header_length;
+    uint8_t* plain = malloc(cipher_length + 1);
+    if(!plain) return false;
+
+    bool ok = furi_hal_crypto_gcm_decrypt_and_verify(
+                  key, nonce, aad, aad_length, file + header_length, plain, cipher_length, tag) ==
+              FuriHalCryptoGCMStateOk;
+    if(ok) {
+        plain[cipher_length] = '\0';
+        ok = ck_parse_entries(app, (char*)plain);
+    }
+    ck_secure_zero(plain, cipher_length + 1);
+    free(plain);
+    return ok;
+}
+
 static bool ck_load_encrypted_entries(CkApp* app, const char* pin) {
     uint8_t* file_buf = NULL;
-    uint8_t* plain = NULL;
     size_t file_len = 0;
     bool ok = false;
-    uint8_t key[CK_KEY_LEN];
+    uint8_t key[CK_VC_KEY_LEN];
+    uint8_t kek[CK_VC_KEY_LEN];
+    CkVaultKeyBlock block;
+    memset(&block, 0, sizeof(block));
 
     if(!ck_read_file(app, CK_VAULT_FILE, &file_buf, &file_len)) return false;
-    if(file_len < CK_HDR_LEN || memcmp(file_buf, ck_vault_magic, CK_MAGIC_LEN) != 0) goto cleanup;
+    CkVaultFormat format = ck_vc_detect(file_buf, file_len);
 
-    const uint8_t* salt = file_buf + CK_MAGIC_LEN;
-    const uint8_t* nonce = salt + CK_SALT_LEN;
-    const uint8_t* tag = nonce + CK_NONCE_LEN;
-    const uint8_t* cipher = tag + CK_TAG_LEN;
-    size_t cipher_len = file_len - CK_HDR_LEN;
+    if(format == CkVaultFormatV2) {
+        if(!ck_vc_parse_keyblock(file_buf, file_len, &block)) goto cleanup;
+        if(!ck_keyblock_kek(pin, &block, kek)) goto cleanup;
+        if(furi_hal_crypto_gcm_decrypt_and_verify(
+               kek,
+               block.wrap_nonce,
+               file_buf,
+               CK_VC_V2_PREFIX_LEN,
+               block.wrapped_key,
+               key,
+               CK_VC_KEY_LEN,
+               block.wrap_tag) != FuriHalCryptoGCMStateOk)
+            goto cleanup;
+        ok = ck_decrypt_vault(
+            app, key, file_buf, CK_VC_V2_KEYBLOCK_LEN, file_buf, file_len, CK_VC_V2_HDR_LEN);
+    } else if(format == CkVaultFormatV1) {
+        ck_vc_legacy_kdf(pin, file_buf + CK_VC_MAGIC_LEN, key);
+        ok = ck_decrypt_vault(
+            app, key, ck_vc_magic_v1, CK_VC_MAGIC_LEN, file_buf, file_len, CK_VC_V1_HDR_LEN);
+    }
+    if(!ok) goto cleanup;
 
-    plain = malloc(cipher_len + 1);
-    if(!plain) goto cleanup;
-
-    ck_derive_key_from_pin(pin, salt, key);
-    FuriHalCryptoGCMState state = furi_hal_crypto_gcm_decrypt_and_verify(
-        key, nonce, ck_vault_magic, CK_MAGIC_LEN, cipher, plain, cipher_len, tag);
-    if(state != FuriHalCryptoGCMStateOk) goto cleanup;
-
-    plain[cipher_len] = '\0';
-    if(!ck_parse_entries(app, (char*)plain)) goto cleanup;
-    memcpy(app->vault_key, key, CK_KEY_LEN);
-    memcpy(app->vault_salt, salt, CK_SALT_LEN);
+    memcpy(app->vault_key, key, CK_VC_KEY_LEN);
+    app->keyblock = block;
+    app->vault_format = format;
     app->unlocked = true;
-    ok = true;
 
 cleanup:
     ck_secure_zero(key, sizeof(key));
-    if(plain) {
-        ck_secure_zero(plain, file_len > CK_HDR_LEN ? file_len - CK_HDR_LEN : 0);
-        free(plain);
-    }
+    ck_secure_zero(kek, sizeof(kek));
+    ck_secure_zero(&block, sizeof(block));
     if(file_buf) {
         ck_secure_zero(file_buf, file_len);
         free(file_buf);
@@ -588,38 +544,47 @@ cleanup:
     return ok;
 }
 
+/* Always writes v2, to a temp file first, so a pulled cable never truncates the vault. */
 static bool ck_save_entries(CkApp* app) {
-    if(!app->unlocked) return false;
+    if(!app->unlocked || app->vault_format != CkVaultFormatV2) return false;
 
     uint8_t* plain = NULL;
     uint8_t* cipher = NULL;
     size_t plain_len = 0;
-    uint8_t nonce[CK_NONCE_LEN];
-    uint8_t tag[CK_TAG_LEN];
+    uint8_t keyblock[CK_VC_V2_KEYBLOCK_LEN];
+    uint8_t nonce[CK_VC_NONCE_LEN];
+    uint8_t tag[CK_VC_TAG_LEN];
     bool ok = false;
 
     if(!ck_serialize_entries(app, &plain, &plain_len)) return false;
     cipher = malloc(plain_len ? plain_len : 1);
     if(!cipher) goto cleanup;
 
-    furi_hal_random_fill_buf(nonce, CK_NONCE_LEN);
+    ck_vc_write_keyblock(&app->keyblock, keyblock);
+    furi_hal_random_fill_buf(nonce, CK_VC_NONCE_LEN);
     FuriHalCryptoGCMState state = furi_hal_crypto_gcm_encrypt_and_tag(
-        app->vault_key, nonce, ck_vault_magic, CK_MAGIC_LEN, plain, cipher, plain_len, tag);
+        app->vault_key, nonce, keyblock, sizeof(keyblock), plain, cipher, plain_len, tag);
     if(state != FuriHalCryptoGCMStateOk) goto cleanup;
 
+    FuriString* temp = ck_app_data_path(app, CK_VAULT_TEMP_FILE);
     FuriString* path = ck_app_data_path(app, CK_VAULT_FILE);
     File* file = storage_file_alloc(app->storage);
-    if(storage_file_open(file, furi_string_get_cstr(path), FSAM_WRITE, FSOM_CREATE_ALWAYS)) {
-        ok = true;
-        ok = ok && storage_file_write(file, ck_vault_magic, CK_MAGIC_LEN) == CK_MAGIC_LEN;
-        ok = ok && storage_file_write(file, app->vault_salt, CK_SALT_LEN) == CK_SALT_LEN;
-        ok = ok && storage_file_write(file, nonce, CK_NONCE_LEN) == CK_NONCE_LEN;
-        ok = ok && storage_file_write(file, tag, CK_TAG_LEN) == CK_TAG_LEN;
+    if(storage_file_open(file, furi_string_get_cstr(temp), FSAM_WRITE, FSOM_CREATE_ALWAYS)) {
+        ok = storage_file_write(file, keyblock, sizeof(keyblock)) == sizeof(keyblock);
+        ok = ok && storage_file_write(file, nonce, CK_VC_NONCE_LEN) == CK_VC_NONCE_LEN;
+        ok = ok && storage_file_write(file, tag, CK_VC_TAG_LEN) == CK_VC_TAG_LEN;
         if(plain_len) ok = ok && storage_file_write(file, cipher, plain_len) == plain_len;
-        if(ok) storage_file_sync(file);
+        if(ok) ok = storage_file_sync(file);
     }
     storage_file_close(file);
     storage_file_free(file);
+    if(ok) {
+        ok = storage_common_rename(
+                 app->storage, furi_string_get_cstr(temp), furi_string_get_cstr(path)) == FSE_OK;
+    } else {
+        storage_common_remove(app->storage, furi_string_get_cstr(temp));
+    }
+    furi_string_free(temp);
     furi_string_free(path);
 
 cleanup:
@@ -695,12 +660,13 @@ static bool ck_navigation_callback(void* context) {
         }
         return true;
     }
-    if(!app->unlocked) {
+    if(!app->unlocked || app->upgrading) {
         view_dispatcher_stop(app->dispatcher);
         return true;
     }
     if(app->current_view == CkViewMain && app->menu_mode == CkMenuModeMain) {
-        view_dispatcher_stop(app->dispatcher);
+        /* Back on the menu drops the padlock; Back on the padlock leaves the app. */
+        ck_lock_now(app);
     } else {
         ck_show_main(app);
     }
@@ -714,12 +680,17 @@ static void ck_show_main(CkApp* app) {
     app->selected = -1;
     app->editing_entry = false;
     submenu_reset(app->submenu);
-    submenu_set_header(app->submenu, "PāSSVΛŭLƬ");
+    submenu_set_header(app->submenu, "PASSVAULT");
     submenu_add_item(app->submenu, "+ Add New Password", CkEventAdd, ck_submenu_callback, app);
     submenu_add_item(
         app->submenu, "FIDO2 Security Key", CkEventSecurityKey, ck_submenu_callback, app);
+    submenu_add_item(app->submenu, "HiveKey", CkEventHiveKey, ck_submenu_callback, app);
     submenu_add_item(
-        app->submenu, "HiveKey: Lock Computer", CkEventHiveKey, ck_submenu_callback, app);
+        app->submenu,
+        ck_vc_combo_len(&app->keyblock) ? "Change Unlock Combo" : "Switch to Combo Lock",
+        CkEventChangeCombo,
+        ck_submenu_callback,
+        app);
     submenu_add_item(
         app->submenu,
         app->mac_hid_active ? "macOS HID Active" : "macOS Keyboard Setup",
@@ -735,18 +706,6 @@ static void ck_show_main(CkApp* app) {
             ck_submenu_callback,
             app);
     }
-    app->current_view = CkViewMain;
-    view_dispatcher_switch_to_view(app->dispatcher, CkViewMain);
-}
-
-static void ck_show_hivekey_menu(CkApp* app) {
-    app->menu_mode = CkMenuModeHiveKey;
-    submenu_reset(app->submenu);
-    submenu_set_header(app->submenu, "HiveKey Lock");
-    submenu_add_item(
-        app->submenu, "Lock Omarchy / Linux", CkEventLockOmarchy, ck_submenu_callback, app);
-    submenu_add_item(app->submenu, "Lock Windows", CkEventLockWindows, ck_submenu_callback, app);
-    submenu_add_item(app->submenu, "Lock macOS", CkEventLockMac, ck_submenu_callback, app);
     app->current_view = CkViewMain;
     view_dispatcher_switch_to_view(app->dispatcher, CkViewMain);
 }
@@ -790,7 +749,9 @@ static void ck_show_text_input(CkApp* app, CkInputStage stage, const char* heade
     text_input_set_header_text(app->text_input, header);
     text_input_set_minimum_length(
         app->text_input,
-        (stage == CkInputSetPin || stage == CkInputUnlockPin) ? CK_PIN_MIN_LEN : 1);
+        stage == CkInputUnlockPin                              ? CK_VC_LEGACY_PIN_MIN_LEN :
+        (stage == CkInputNewPin || stage == CkInputConfirmPin) ? CK_VC_PIN_MIN_LEN :
+                                                                 1);
     text_input_set_result_callback(
         app->text_input, ck_text_input_callback, app, app->input, sizeof(app->input), false);
     app->current_view = CkViewTextInput;
@@ -916,13 +877,20 @@ static void ck_show_security_key(CkApp* app) {
     if(!app->fido2_service) {
         app->fido2_service = ck_fido2_service_alloc(app->storage, app->vault_key, app->dispatcher);
     }
+    if(app->fido2_service) ck_fido2_service_set_hivekey(app->fido2_service, app->hivekey_mode);
     if(!app->fido2_service || !ck_fido2_service_start(app->fido2_service)) {
         ck_show_status(app, "FIDO2 Failed", "Could not start\nUSB security key.");
         return;
     }
     widget_reset(app->widget);
     widget_add_string_element(
-        app->widget, 64, 6, AlignCenter, AlignTop, FontPrimary, "CK42X FIDO2");
+        app->widget,
+        64,
+        6,
+        AlignCenter,
+        AlignTop,
+        FontPrimary,
+        app->hivekey_mode ? "HiveKey Armed" : "CK42X FIDO2");
     widget_add_text_box_element(
         app->widget,
         4,
@@ -931,7 +899,8 @@ static void ck_show_security_key(CkApp* app) {
         32,
         AlignCenter,
         AlignCenter,
-        "Ready / waiting\nExperimental runtime\nHardware proof pending",
+        app->hivekey_mode ? "Plug in: unlock\nUnplug: lock\nBack also locks" :
+                            "Ready / waiting\nExperimental runtime\nHardware proof pending",
         false);
     widget_add_button_element(
         app->widget, GuiButtonTypeLeft, "Back", ck_widget_button_callback, app);
@@ -940,6 +909,11 @@ static void ck_show_security_key(CkApp* app) {
     app->security_key_view = true;
     app->current_view = CkViewWidget;
     view_dispatcher_switch_to_view(app->dispatcher, CkViewWidget);
+}
+
+static void ck_show_hivekey(CkApp* app) {
+    app->hivekey_mode = true;
+    ck_show_security_key(app);
 }
 
 static void ck_show_fido2_presence(CkApp* app) {
@@ -1085,8 +1059,8 @@ static void ck_restore_usb(CkApp* app) {
     }
 }
 
-/* One USB HID session: types text, or presses one combo (text NULL), then restores USB. */
-static CkInjectResult ck_hid_session(CkApp* app, const char* text, uint16_t combo) {
+/* One USB HID session: waits for the host, types text, then restores USB. */
+static CkInjectResult ck_hid_session(CkApp* app, const char* text) {
     app->previous_usb = furi_hal_usb_get_config();
     bool switched = app->previous_usb != &usb_hid;
     if(switched && !furi_hal_usb_set_config(&usb_hid, NULL)) return CkInjectNoSwitch;
@@ -1100,12 +1074,7 @@ static CkInjectResult ck_hid_session(CkApp* app, const char* text, uint16_t comb
     // compositor seeing a new keyboard by up to ~1.3 s on Linux, and keys sent before that vanish.
     if(switched) furi_delay_ms(CK_HID_HOST_SETTLE_MS);
 
-    bool typed = true;
-    if(combo) {
-        typed = furi_hal_hid_kb_press(combo);
-        furi_delay_ms(CK_HID_COMBO_HOLD_MS);
-    }
-    if(typed && text) typed = ck_hid_type_string(text);
+    bool typed = ck_hid_type_string(text);
     furi_hal_hid_kb_release_all();
     furi_delay_ms(CK_HID_RELEASE_HOLD_MS);
 
@@ -1115,74 +1084,237 @@ static CkInjectResult ck_hid_session(CkApp* app, const char* text, uint16_t comb
 
 static CkInjectResult ck_inject_selected(CkApp* app) {
     if(app->selected < 0 || (size_t)app->selected >= app->vault.count) return CkInjectNoSwitch;
-    return ck_hid_session(app, app->vault.entries[app->selected].password, 0);
+    return ck_hid_session(app, app->vault.entries[app->selected].password);
 }
 
-static void ck_lock_computer(CkApp* app, uint16_t combo) {
-    CkInjectResult result = ck_hid_session(app, NULL, combo);
-    if(result == CkInjectOk)
-        ck_show_status(app, "Lock Sent", "If the screen did not lock,\ncheck the OS shortcut.");
-    else if(result == CkInjectNoHost)
-        ck_show_status(app, "Host Not Ready", "Computer never accepted\nthe USB keyboard.");
-    else if(result == CkInjectDropped)
-        ck_show_status(app, "Lock Cut Off", "Host dropped the key.\nTry again.");
-    else
-        ck_show_status(app, "HID Failed", "Could not switch USB HID.");
+static void ck_clear_pins(CkApp* app) {
+    ck_secure_zero(app->input, sizeof(app->input));
+    ck_secure_zero(app->pending_pin, sizeof(app->pending_pin));
+}
+
+static void ck_lock_out(CkApp* app, const char* header, const char* message) {
+    app->unlocked = false;
+    app->upgrading = false;
+    ck_secure_zero(app->vault_key, sizeof(app->vault_key));
+    ck_secure_zero(&app->keyblock, sizeof(app->keyblock));
+    ck_vault_store_reset(&app->vault);
+    ck_show_status(app, header, message);
+}
+
+static bool ck_cooling_off(const CkApp* app) {
+    return app->cooloff_until && (int32_t)(app->cooloff_until - furi_get_tick()) > 0;
+}
+
+static void ck_guard_start_cooloff(CkApp* app) {
+    uint32_t wait = ck_combo_backoff_ms(app->failures);
+    app->cooloff_until = wait ? furi_get_tick() + furi_ms_to_ticks(wait) : 0;
+}
+
+static void ck_guard_load(CkApp* app) {
+    uint8_t* raw = NULL;
+    size_t len = 0;
+    app->failures = 0;
+    if(ck_read_file(app, CK_GUARD_FILE, &raw, &len) && len == sizeof(uint32_t)) {
+        app->failures = (uint32_t)raw[0] | ((uint32_t)raw[1] << 8) | ((uint32_t)raw[2] << 16) |
+                        ((uint32_t)raw[3] << 24);
+    }
+    free(raw);
+    ck_guard_start_cooloff(app);
+}
+
+static void ck_guard_record(CkApp* app, bool unlocked) {
+    if(unlocked) {
+        app->cooloff_until = 0;
+        if(app->failures) ck_remove_file(app, CK_GUARD_FILE);
+        app->failures = 0;
+        return;
+    }
+    if(app->failures < UINT32_MAX) app->failures++;
+    uint8_t raw[4] = {
+        (uint8_t)app->failures,
+        (uint8_t)(app->failures >> 8),
+        (uint8_t)(app->failures >> 16),
+        (uint8_t)(app->failures >> 24)};
+    FuriString* path = ck_app_data_path(app, CK_GUARD_FILE);
+    File* file = storage_file_alloc(app->storage);
+    if(storage_file_open(file, furi_string_get_cstr(path), FSAM_WRITE, FSOM_CREATE_ALWAYS))
+        storage_file_write(file, raw, sizeof(raw));
+    storage_file_close(file);
+    storage_file_free(file);
+    furi_string_free(path);
+    ck_guard_start_cooloff(app);
+}
+
+/* Every unlock, typed or combo, goes through the same cool-off counter. */
+static bool ck_try_unlock(CkApp* app, const char* secret) {
+    bool ok = ck_load_encrypted_entries(app, secret);
+    ck_guard_record(app, ok);
+    return ok;
+}
+
+/* Move count of the vault's combo lock; 0 when it opens with a typed PIN. */
+static uint8_t ck_vault_combo_len(CkApp* app) {
+    uint8_t* file = NULL;
+    size_t len = 0;
+    uint8_t combo = 0;
+    CkVaultKeyBlock block;
+    memset(&block, 0, sizeof(block));
+    if(ck_read_file(app, CK_VAULT_FILE, &file, &len) && ck_vc_parse_keyblock(file, len, &block))
+        combo = ck_vc_combo_len(&block);
+    ck_secure_zero(&block, sizeof(block));
+    if(file) {
+        ck_secure_zero(file, len);
+        free(file);
+    }
+    return combo <= CK_COMBO_MAX_LEN ? combo : 0;
+}
+
+static void ck_show_lock(
+    CkApp* app,
+    CkComboPurpose purpose,
+    CkLockMode mode,
+    uint8_t target,
+    const char* header) {
+    app->combo_purpose = purpose;
+    app->combo_confirming = mode == CkLockModeConfirm;
+    ck_lock_view_reset(app->lock, mode, target, header);
+    ck_lock_view_set_cooloff(
+        app->lock, purpose == CkComboUnlock && ck_cooling_off(app) ? app->cooloff_until : 0);
+    app->current_view = CkViewLock;
+    view_dispatcher_switch_to_view(app->dispatcher, CkViewLock);
 }
 
 static void ck_begin_auth(CkApp* app) {
     app->unlocked = false;
+    app->upgrading = false;
     ck_vault_store_reset(&app->vault);
     if(ck_file_exists(app, CK_VAULT_FILE)) {
-        ck_show_text_input(app, CkInputUnlockPin, "Enter Master PIN", NULL);
+        uint8_t combo = ck_vault_combo_len(app);
+        if(combo)
+            ck_show_lock(app, CkComboUnlock, CkLockModeUnlock, combo, "Locked");
+        else
+            ck_show_text_input(app, CkInputUnlockPin, "Enter Master PIN", NULL);
     } else {
-        ck_show_text_input(app, CkInputSetPin, "Set Master PIN", NULL);
+        ck_clear_pins(app);
+        ck_show_lock(app, CkComboCreate, CkLockModeSet, 0, "Set a Combo");
     }
 }
 
-static void ck_handle_set_pin(CkApp* app) {
-    if(strlen(app->input) < CK_PIN_MIN_LEN) {
-        ck_show_text_input(app, CkInputSetPin, "PIN: 4+ chars", NULL);
-        return;
-    }
-
-    bool had_plaintext = ck_file_exists(app, CK_PLAINTEXT_FILE);
-    furi_hal_random_fill_buf(app->vault_salt, CK_SALT_LEN);
-    ck_derive_key_from_pin(app->input, app->vault_salt, app->vault_key);
-    ck_secure_zero(app->input, sizeof(app->input));
-    app->unlocked = true;
+/* Closes the vault without leaving the app: keys and entries wiped, padlock drops. */
+static void ck_lock_now(CkApp* app) {
+    uint8_t combo = ck_vc_combo_len(&app->keyblock);
+    ck_stop_mac_keyboard_setup(app);
+    ck_stop_fido2(app);
+    ck_fido2_service_free(app->fido2_service);
+    app->fido2_service = NULL;
+    app->hivekey_mode = false;
+    app->unlocked = false;
+    app->upgrading = false;
+    app->editing_entry = false;
+    app->selected = -1;
+    ck_secure_zero(app->vault_key, sizeof(app->vault_key));
+    ck_secure_zero(&app->keyblock, sizeof(app->keyblock));
+    ck_secure_zero(&app->draft, sizeof(app->draft));
+    ck_clear_pins(app);
     ck_vault_store_reset(&app->vault);
 
+    ck_show_lock(app, CkComboUnlock, CkLockModeUnlock, combo, "Locked");
+    ck_lock_view_close(app->lock);
+    if(!combo) ck_begin_auth(app);
+}
+
+static bool ck_create_vault(CkApp* app, const char* pin, uint8_t combo_len) {
+    bool had_plaintext = ck_file_exists(app, CK_PLAINTEXT_FILE);
+    furi_hal_random_fill_buf(app->vault_key, CK_VC_KEY_LEN);
+    ck_vault_store_reset(&app->vault);
+    if(!ck_seal_vault_key(app, pin, combo_len)) {
+        ck_lock_out(app, "Setup Failed", "Secure enclave\nunavailable.");
+        return false;
+    }
+    app->vault_format = CkVaultFormatV2;
+    app->unlocked = true;
+
     if(had_plaintext && !ck_load_plaintext_entries(app)) {
-        app->unlocked = false;
-        ck_secure_zero(app->vault_key, sizeof(app->vault_key));
-        ck_show_status(app, "Migration Failed", "Plaintext vault\nwas not imported.");
+        ck_lock_out(app, "Migration Failed", "Plaintext vault\nwas not imported.");
+        return false;
+    }
+    if(!ck_save_entries(app)) {
+        ck_lock_out(app, "Setup Failed", "Could not write\nencrypted vault.");
+        return false;
+    }
+    if(had_plaintext) ck_remove_file(app, CK_PLAINTEXT_FILE);
+    return true;
+}
+
+/* v1 -> v2 in place: same data key and entries, new key block. */
+static bool ck_upgrade_vault(CkApp* app, const char* pin) {
+    CkVaultFormat previous = app->vault_format;
+    app->vault_format = CkVaultFormatV2;
+    if(ck_seal_vault_key(app, pin, 0) && ck_save_entries(app)) {
+        app->upgrading = false;
+        return true;
+    }
+    app->vault_format = previous;
+    ck_lock_out(app, "Upgrade Failed", "Old vault kept.\nOpen it to retry.");
+    return false;
+}
+
+static void ck_handle_new_pin(CkApp* app) {
+    if(!ck_vc_pin_ok_for_new(app->input)) {
+        ck_clear_pins(app);
+        ck_show_text_input(app, CkInputNewPin, "PIN: 6+ chars", NULL);
         return;
     }
+    ck_copy(app->pending_pin, sizeof(app->pending_pin), app->input);
+    ck_secure_zero(app->input, sizeof(app->input));
+    ck_show_text_input(app, CkInputConfirmPin, "Confirm PIN", NULL);
+}
 
-    if(ck_save_entries(app)) {
-        if(had_plaintext) ck_remove_file(app, CK_PLAINTEXT_FILE);
-        ck_show_main(app);
-    } else {
-        app->unlocked = false;
-        ck_secure_zero(app->vault_key, sizeof(app->vault_key));
-        ck_show_status(app, "Setup Failed", "Could not write\nencrypted vault.");
+static void ck_handle_confirm_pin(CkApp* app) {
+    if(strcmp(app->input, app->pending_pin) != 0) {
+        ck_clear_pins(app);
+        ck_show_text_input(app, CkInputNewPin, "PINs differ - retry", NULL);
+        return;
     }
+    bool ok = app->upgrading ? ck_upgrade_vault(app, app->pending_pin) :
+                               ck_create_vault(app, app->pending_pin, 0);
+    ck_clear_pins(app);
+    if(ok) ck_show_main(app);
 }
 
 static void ck_handle_unlock_pin(CkApp* app) {
-    if(ck_load_encrypted_entries(app, app->input)) {
-        ck_secure_zero(app->input, sizeof(app->input));
-        ck_show_main(app);
-    } else {
-        ck_secure_zero(app->input, sizeof(app->input));
-        ck_show_text_input(app, CkInputUnlockPin, "PIN Incorrect - Retry", NULL);
+    if(ck_cooling_off(app)) {
+        ck_clear_pins(app);
+        ck_show_status(app, "Cooling Off", "Too many wrong tries.\nWait, then reopen.");
+        return;
     }
+    if(!ck_try_unlock(app, app->input)) {
+        ck_clear_pins(app);
+        ck_show_text_input(app, CkInputUnlockPin, "PIN Incorrect - Retry", NULL);
+        return;
+    }
+    if(app->vault_format == CkVaultFormatV1) {
+        if(ck_vc_pin_ok_for_new(app->input)) {
+            bool ok = ck_upgrade_vault(app, app->input);
+            ck_clear_pins(app);
+            if(ok) ck_show_main(app);
+            return;
+        }
+        app->upgrading = true;
+        ck_clear_pins(app);
+        ck_show_text_input(app, CkInputNewPin, "New PIN: 6+ chars", NULL);
+        return;
+    }
+    ck_clear_pins(app);
+    ck_show_main(app);
 }
 
 static void ck_handle_text_done(CkApp* app) {
-    if(app->input_stage == CkInputSetPin) {
-        ck_handle_set_pin(app);
+    if(app->input_stage == CkInputNewPin) {
+        ck_handle_new_pin(app);
+        return;
+    } else if(app->input_stage == CkInputConfirmPin) {
+        ck_handle_confirm_pin(app);
         return;
     } else if(app->input_stage == CkInputUnlockPin) {
         ck_handle_unlock_pin(app);
@@ -1199,6 +1331,79 @@ static void ck_handle_text_done(CkApp* app) {
     } else if(app->input_stage == CkInputCustomPassword) {
         ck_copy(app->draft.password, sizeof(app->draft.password), app->input);
         ck_show_save_dialog(app);
+    }
+}
+
+/* Re-wraps the data key under a new secret; on failure the old unlock keeps working. */
+static bool ck_rekey(CkApp* app, const char* secret, uint8_t combo_len) {
+    CkVaultKeyBlock previous = app->keyblock;
+    bool ok = ck_seal_vault_key(app, secret, combo_len) && ck_save_entries(app);
+    if(!ok) {
+        app->keyblock = previous;
+        ck_show_status(app, "Combo Not Saved", "Old unlock still works.");
+    }
+    ck_secure_zero(&previous, sizeof(previous));
+    return ok;
+}
+
+static void ck_combo_unlock(CkApp* app, const char* moves) {
+    if(ck_cooling_off(app)) {
+        ck_lock_view_fail(app->lock, "Locked");
+        ck_lock_view_set_cooloff(app->lock, app->cooloff_until);
+        return;
+    }
+    ck_lock_view_spin(app->lock);
+    if(ck_try_unlock(app, moves)) {
+        ck_lock_view_open(app->lock);
+        ck_show_main(app);
+        return;
+    }
+    ck_lock_view_fail(app->lock, "Wrong Combo");
+    ck_lock_view_set_cooloff(app->lock, ck_cooling_off(app) ? app->cooloff_until : 0);
+}
+
+static void ck_combo_confirm(CkApp* app, const char* moves) {
+    if(strcmp(moves, app->pending_pin) != 0) {
+        ck_clear_pins(app);
+        ck_lock_view_fail(app->lock, "No Match");
+        ck_show_lock(app, app->combo_purpose, CkLockModeSet, 0, "Try a New Combo");
+        return;
+    }
+    uint8_t length = (uint8_t)strlen(app->pending_pin);
+    bool ok = app->combo_purpose == CkComboCreate ?
+                  ck_create_vault(app, app->pending_pin, length) :
+                  ck_rekey(app, app->pending_pin, length);
+    ck_clear_pins(app);
+    app->combo_confirming = false;
+    if(!ok) return;
+    ck_lock_view_chime(app->lock);
+    ck_show_main(app);
+}
+
+static void ck_handle_lock_submit(CkApp* app) {
+    char moves[CK_COMBO_MAX_LEN + 1];
+    ck_lock_view_take(app->lock, moves, sizeof(moves));
+    if(app->combo_purpose == CkComboUnlock) {
+        ck_combo_unlock(app, moves);
+    } else if(!app->combo_confirming) {
+        ck_copy(app->pending_pin, sizeof(app->pending_pin), moves);
+        ck_show_lock(
+            app, app->combo_purpose, CkLockModeConfirm, (uint8_t)strlen(moves), "Again to Confirm");
+    } else {
+        ck_combo_confirm(app, moves);
+    }
+    ck_secure_zero(moves, sizeof(moves));
+}
+
+static void ck_handle_lock_exit(CkApp* app) {
+    if(app->combo_purpose != CkComboUnlock && app->combo_confirming) {
+        ck_clear_pins(app);
+        ck_show_lock(app, app->combo_purpose, CkLockModeSet, 0, "New Combo");
+    } else if(app->combo_purpose == CkComboChange && app->unlocked) {
+        ck_clear_pins(app);
+        ck_show_main(app);
+    } else {
+        view_dispatcher_stop(app->dispatcher);
     }
 }
 
@@ -1239,24 +1444,37 @@ static void ck_save_draft(CkApp* app) {
 }
 
 static void ck_handle_event(CkApp* app, uint32_t event) {
-    if(!app->unlocked && event != CkEventTextDone && event != CkEventWidgetBack) return;
+    if(!app->unlocked) {
+        if(event == CkEventWidgetBack) view_dispatcher_stop(app->dispatcher);
+        if(event != CkEventTextDone && event != CkEventComboSubmit && event != CkEventComboExit)
+            return;
+    }
+
+    if(event == CkEventComboSubmit) {
+        ck_handle_lock_submit(app);
+        return;
+    } else if(event == CkEventComboExit) {
+        ck_handle_lock_exit(app);
+        return;
+    } else if(event == CkEventAutoLock) {
+        if(!app->security_key_view && !app->upgrading) ck_lock_now(app);
+        return;
+    }
 
     if(event == CkEventAdd) {
         app->editing_entry = false;
         memset(&app->draft, 0, sizeof(app->draft));
         ck_show_text_input(app, CkInputAccount, "Name", NULL);
     } else if(event == CkEventSecurityKey) {
+        app->hivekey_mode = false;
         ck_show_security_key(app);
     } else if(event == CkEventMacKeyboardSetup) {
         ck_show_mac_keyboard_setup(app);
     } else if(event == CkEventHiveKey) {
-        ck_show_hivekey_menu(app);
-    } else if(event == CkEventLockOmarchy) {
-        ck_lock_computer(app, CK_LOCK_OMARCHY);
-    } else if(event == CkEventLockWindows) {
-        ck_lock_computer(app, CK_LOCK_WINDOWS);
-    } else if(event == CkEventLockMac) {
-        ck_lock_computer(app, CK_LOCK_MAC);
+        ck_show_hivekey(app);
+    } else if(event == CkEventChangeCombo) {
+        ck_clear_pins(app);
+        ck_show_lock(app, CkComboChange, CkLockModeSet, 0, "New Combo");
     } else if(event == CkEventAbout) {
         ck_show_about(app);
     } else if(event >= CkEventSavedBase && event < CkFido2ServiceEventPresence) {
@@ -1351,6 +1569,28 @@ static void ck_handle_event(CkApp* app, uint32_t event) {
     }
 }
 
+static void ck_lock_callback(CkLockEvent event, void* context) {
+    CkApp* app = context;
+    view_dispatcher_send_custom_event(
+        app->dispatcher, event == CkLockEventSubmit ? CkEventComboSubmit : CkEventComboExit);
+}
+
+/* Runs on the input service thread: only note the time, never touch the vault. */
+static void ck_input_observer(const void* message, void* context) {
+    UNUSED(message);
+    CkApp* app = context;
+    app->last_input = furi_get_tick();
+    app->autolock_sent = false;
+}
+
+static void ck_idle_check(void* context) {
+    CkApp* app = context;
+    if(!app->unlocked || app->security_key_view || app->autolock_sent) return;
+    if(furi_get_tick() - app->last_input < furi_ms_to_ticks(CK_AUTOLOCK_MS)) return;
+    app->autolock_sent = true;
+    view_dispatcher_send_custom_event(app->dispatcher, CkEventAutoLock);
+}
+
 static CkApp* ck_app_alloc(void) {
     CkApp* app = malloc(sizeof(CkApp));
     furi_assert(app);
@@ -1365,6 +1605,8 @@ static CkApp* ck_app_alloc(void) {
     app->text_input = text_input_alloc();
     app->widget = widget_alloc();
     app->dialog = dialog_ex_alloc();
+    app->lock = ck_lock_view_alloc();
+    ck_lock_view_set_callback(app->lock, ck_lock_callback, app);
 
     view_dispatcher_set_event_callback_context(app->dispatcher, app);
     view_dispatcher_set_custom_event_callback(app->dispatcher, ck_custom_event_callback);
@@ -1375,26 +1617,40 @@ static CkApp* ck_app_alloc(void) {
         app->dispatcher, CkViewTextInput, text_input_get_view(app->text_input));
     view_dispatcher_add_view(app->dispatcher, CkViewWidget, widget_get_view(app->widget));
     view_dispatcher_add_view(app->dispatcher, CkViewDialog, dialog_ex_get_view(app->dialog));
+    view_dispatcher_add_view(app->dispatcher, CkViewLock, ck_lock_view_get_view(app->lock));
+
+    app->last_input = furi_get_tick();
+    app->input_events = furi_record_open(RECORD_INPUT_EVENTS);
+    app->input_observer = furi_pubsub_subscribe(app->input_events, ck_input_observer, app);
+    app->idle_timer = furi_timer_alloc(ck_idle_check, FuriTimerTypePeriodic, app);
+    furi_timer_start(app->idle_timer, furi_ms_to_ticks(CK_IDLE_CHECK_MS));
 
     return app;
 }
 
 static void ck_app_free(CkApp* app) {
     if(!app) return;
+    furi_timer_stop(app->idle_timer);
+    furi_timer_free(app->idle_timer);
+    furi_pubsub_unsubscribe(app->input_events, app->input_observer);
+    furi_record_close(RECORD_INPUT_EVENTS);
     ck_fido2_service_free(app->fido2_service);
     app->fido2_service = NULL;
     view_dispatcher_remove_view(app->dispatcher, CkViewMain);
     view_dispatcher_remove_view(app->dispatcher, CkViewTextInput);
     view_dispatcher_remove_view(app->dispatcher, CkViewWidget);
     view_dispatcher_remove_view(app->dispatcher, CkViewDialog);
+    view_dispatcher_remove_view(app->dispatcher, CkViewLock);
     submenu_free(app->submenu);
     text_input_free(app->text_input);
     widget_free(app->widget);
     dialog_ex_free(app->dialog);
+    ck_lock_view_free(app->lock);
     view_dispatcher_free(app->dispatcher);
     furi_record_close(RECORD_STORAGE);
     ck_secure_zero(app->vault_key, sizeof(app->vault_key));
-    ck_secure_zero(app->vault_salt, sizeof(app->vault_salt));
+    ck_secure_zero(&app->keyblock, sizeof(app->keyblock));
+    ck_secure_zero(app->pending_pin, sizeof(app->pending_pin));
     ck_secure_zero(app->input, sizeof(app->input));
     ck_secure_zero(&app->draft, sizeof(app->draft));
     ck_vault_store_free(&app->vault);
@@ -1408,6 +1664,7 @@ int32_t ck42x_passvault_app(void* p) {
     CkApp* app = ck_app_alloc();
     app->gui = furi_record_open(RECORD_GUI);
     view_dispatcher_attach_to_gui(app->dispatcher, app->gui, ViewDispatcherTypeFullscreen);
+    ck_guard_load(app);
     ck_begin_auth(app);
     view_dispatcher_run(app->dispatcher);
 

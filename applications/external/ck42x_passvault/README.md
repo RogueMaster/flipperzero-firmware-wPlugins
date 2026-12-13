@@ -6,8 +6,8 @@ Website: <https://ck42x.com>
 
 ## Flow
 
-1. First launch: set a master PIN. Existing legacy `vault.tsv` data is migrated into encrypted storage after setup.
-2. Later launches: unlock with the master PIN.
+1. First launch: set an unlock combo, then repeat it to confirm (see Combo lock below). Existing legacy `vault.tsv` data is migrated into encrypted storage after setup.
+2. Later launches: enter the combo; the last move opens the vault. Vaults made before 0.6 still open with their master PIN, and a pre-0.5 vault is upgraded on its first unlock (a PIN shorter than 6 is replaced).
 3. `+ Add New Password`
 4. Enter account name
 5. Enter username
@@ -25,12 +25,36 @@ Website: <https://ck42x.com>
     restores the previous USB mode. Credential creation and assertion require
     an explicit on-device Approve/Deny decision.
 
-## HiveKey: lock this computer
+## Combo lock
 
-`HiveKey: Lock Computer` sends the lock shortcut for Omarchy/Linux (Super+Ctrl+L),
-Windows (Win+L), or macOS (Ctrl+Cmd+Q). It uses the same wait-for-host USB keyboard
-path as password typing. Walk-away locking and tap-to-unlock live in the optional
-[desktop companion](desktop/hivekey/README.md).
+The unlock secret is a run of 8 to 12 moves on the D-pad. Each move is a tap or a hold on Up, Down,
+Left, Right or OK, so there are 10 symbols per move: `uUdD` alone are four different moves.
+
+- Tap a key: a click and one crisp tick. Hold it: the same click, then a double thunk while it is still down.
+- The click's pitch rises one pentatonic step per move. It depends only on how many moves are in, never on
+  the key, and taps and holds sound identical, so nobody can learn the combo by listening.
+- Back undoes one move. Back with nothing entered leaves the app.
+- Setting a combo: enter 8+ moves, hold Back to set it, then enter it again (the second entry auto-submits).
+- Unlocking: the last move submits by itself. The dial ratchets while the key is derived, then a rising chime,
+  green flash and lifting shackle, or a falling buzz, red flash and a shaking padlock.
+- Wrong combos and PINs share one counter kept on the SD card: four free tries, then a 30 s cool-off that
+  doubles per miss up to 15 minutes. Restarting the app does not reset it.
+- Back on the main menu drops the shackle and locks. The vault also locks after 3 minutes with no key press,
+  except while FIDO2 or HiveKey is running.
+- `Switch to Combo Lock` (PIN vaults) or `Change Unlock Combo` in the main menu re-wraps the same data key,
+  so FIDO2 and HiveKey keep working.
+
+## HiveKey: plug in to unlock, pull out to lock
+
+Open `HiveKey` from the main menu and plug the Flipper into the locked computer: it
+unlocks with no typing and no button. Pull the Flipper out and the computer locks.
+Back or Stop on the Flipper also locks, because the key leaves the USB bus.
+
+HiveKey is the FIDO2 security key with one extra permission: it may sign without a
+button press, and only for the desktop lock RP `pam://hivekey`. Websites still need the
+on-device Approve. Plain `FIDO2 Security Key` mode never signs silently.
+
+The computer side is the [desktop companion](desktop/hivekey/README.md) (Omarchy/Linux).
 
 ## Edit a saved entry
 
@@ -122,10 +146,27 @@ If USB automation is unavailable, copy `dist/ck42x_passvault.fap` to the Flipper
 
 Generated passwords use the Flipper RNG and the app checks generated passwords against saved entries before saving, so it will not intentionally create a duplicate generated password already in the vault.
 
-v0.4 stores the active vault in app data as AES-GCM encrypted `vault.pv1` and gates vault access behind a master PIN. The key is derived in-app from the PIN and a per-vault random salt using a compact SHA-256 KDF. A fresh random AES-GCM nonce is used on each save. Saved password entries grow as needed; the old 20-entry cap is gone. A 256 KiB encrypted-file sanity bound remains so a corrupt vault cannot request an unbounded allocation.
+The vault lives in app data as AES-GCM encrypted `vault.pv1`. Since v0.5.0 (format `CKPV2`):
+
+- A random 256-bit data key encrypts the entries. It is wrapped (AES-GCM) under a key-encryption key.
+- KEK = HMAC-SHA256(PBKDF2-HMAC-SHA256(PIN, domain + salt, 10,000), domain + device secret).
+- The device secret is a salt-bound challenge encrypted with the Flipper's per-device enclave key
+  (`FURI_HAL_CRYPTO_ENCLAVE_UNIQUE_KEY_SLOT`). It never leaves the Flipper.
+- Header fields (iterations, flags, salt) are authenticated as AAD. Each save uses a fresh nonce and
+  writes a temp file that is renamed over the vault.
+- A combo is stored as its move string (`u d l r o` taps, `U D L R O` holds) and goes through the same KDF
+  as a PIN. The header's `combo` flag and length byte are authenticated; they let the last move submit.
+- PINs need 6+ characters. A v1 vault (`CKPV1`, 4096-round SHA-256 KDF) still opens with its old PIN
+  and is upgraded in place on first unlock. The data key is kept, so `fido2.pv1` keeps opening.
+
+What this buys: a copied SD card, a stolen `hivekey backup`, or a synced vault file cannot be
+brute-forced on another machine. What it does not: anyone holding the Flipper itself can run code
+that asks the enclave for the same secret, so then the PIN or combo is the only wall: 10^8 tries for an
+8-move combo, 10^12 for 12. Use a long combo (or a long PIN with letters), and revoke HiveKey keys if the Flipper is lost. The vault only opens on the Flipper that
+sealed it; there is no cross-device restore, so keep a separate copy of passwords you cannot lose. Saved password entries grow as needed; the old 20-entry cap is gone. A 256 KiB encrypted-file sanity bound remains so a corrupt vault cannot request an unbounded allocation.
 
 FIDO2 credentials are kept separately in AES-GCM encrypted `fido2.pv1`, using
-distinct file magic/AAD and the unlocked vault key. The experimental store is
+distinct file magic/AAD and the unlocked data key. The experimental store is
 bounded to 20 non-resident credentials and does not change `vault.pv1`.
 
 If a legacy plaintext `vault.tsv` exists and no encrypted vault exists, first PIN setup imports it once, saves the encrypted vault, and removes the plaintext file after the encrypted save succeeds.

@@ -25,6 +25,7 @@ CkFido2Service* ck_fido2_service_alloc(
     ViewDispatcher* dispatcher);
 void ck_fido2_service_free(CkFido2Service* service);
 
+void ck_fido2_service_set_hivekey(CkFido2Service* service, bool hivekey);
 bool ck_fido2_service_start(CkFido2Service* service);
 void ck_fido2_service_stop(CkFido2Service* service);
 bool ck_fido2_service_is_running(const CkFido2Service* service);

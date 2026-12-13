@@ -133,8 +133,8 @@ This software is for experimental purposes only and is not meant for any illegal
 - NFC: [MIFARE Classic emulation saves MFKey nonces for the plain auths a reader makes with keys the dump lacks (to .mfkey32.log when emulation stops; MFKey needs two tries per key); a companion app can ask over RPC (DataExchange mfc_emulation_log) for an emulation's nonces, and how many of the reader's auths each sector key passed, failed or failed nested, in .mfc_emulation.log instead (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1285)
 - NFC: [A companion app can follow a MIFARE Classic emulation's reader auths as they happen, and read the UID, ATQA and SAK of a card held to the Flipper, over RPC (DataExchange mfc_emulation_live and read_uid) (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1285)
 - NFC: [RPC exit answers once emulation has saved its files (the shadow and .mfc_emulation.log), so a companion app can read them right after (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1285)
-- Updated: [CK42X Passvault v0.5 (By lordbuffcloud)](https://github.com/lordbuffcloud/flipper-ck42x-passvault)
 - Updated: [Eki Log v0.7 (By xBuneZ)](https://github.com/xBuneZ/eki-log)
+- Updated: [CK42X Passvault v0.6 (By lordbuffcloud)](https://github.com/lordbuffcloud/flipper-ck42x-passvault)
 
 <a name="release"></a>
 
@@ -571,7 +571,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [ChaosID v0.6 (By cybersantana83)](https://github.com/cybersantana83/ChaosID) - RFID/NFC security assessment | `NFC` |
 | [Chief Cooker v1.1 (By denr01)](https://github.com/denr01/FZ-ChiefCooker) - Restaurant pager signal tool | `Sub-GHz` |
 | [Chronometer (By nmrr)](https://github.com/nmrr/flipperzero-chronometer) | `Tools` |
-| [CK42X Passvault v0.5 (By lordbuffcloud)](https://github.com/lordbuffcloud/flipper-ck42x-passvault) | `Tools` |
+| [CK42X Passvault v0.6 (By lordbuffcloud)](https://github.com/lordbuffcloud/flipper-ck42x-passvault) | `Tools` |
 | [CK42X Wakeup v2.29 (By lordbuffcloud)](https://github.com/lordbuffcloud/flipper-ck42x-wakeup) - Multi-alarm clock utility | `Tools` |
 | [Claude Buddy v0.6 (By jxw1102)](https://github.com/jxw1102/flipper-claude-buddy) | `Bluetooth` |
 | [Claude Remote v0.4 (By Petr Korobeinikov)](https://github.com/petr-korobeinikov/f0-claude-remote) | `Bluetooth` |

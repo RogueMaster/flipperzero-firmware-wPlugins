@@ -2,6 +2,7 @@
 
 #include "ck42x_ctap2.h"
 #include "ck42x_fido2.h"
+#include "ck42x_sha256.h"
 
 #include <furi_hal.h>
 #include <furi_hal_usb_hid_u2f.h>
@@ -27,6 +28,8 @@
 
 static const uint8_t ck_fido2_magic[CK_FIDO2_MAGIC_SIZE] = {'C', 'K', 'F', '2', 'P', 'V', '1', 0};
 
+#define CK_FIDO2_HIVEKEY_RP "pam://hivekey"
+
 struct CkFido2Service {
     Storage* storage;
     ViewDispatcher* dispatcher;
@@ -36,6 +39,7 @@ struct CkFido2Service {
     FuriHalUsbInterface* previous_usb;
     uint8_t vault_key[CK_FIDO2_KEY_SIZE];
     volatile bool running;
+    bool hivekey;
     volatile bool presence_pending;
     volatile bool presence_approved;
     volatile bool presence_cancelled;
@@ -310,6 +314,15 @@ static bool ck_fido2_user_present(void* context) {
     return approved;
 }
 
+/* HiveKey mode only: silent assertions for the desktop unlock RP, nothing else. */
+static bool ck_fido2_silent_allowed(void* context, const uint8_t rp_id_hash[32]) {
+    CkFido2Service* service = context;
+    if(!service->hivekey) return false;
+    uint8_t expected[32];
+    ck_sha256((const uint8_t*)CK_FIDO2_HIVEKEY_RP, sizeof(CK_FIDO2_HIVEKEY_RP) - 1U, expected);
+    return memcmp(rp_id_hash, expected, sizeof(expected)) == 0;
+}
+
 static bool ck_fido2_was_cancelled(void* context) {
     CkFido2Service* service = context;
     return service->presence_cancelled;
@@ -413,6 +426,7 @@ static int32_t ck_fido2_worker(void* context) {
         .was_cancelled = ck_fido2_was_cancelled,
         .save_credential = ck_fido2_save_credential,
         .load_credential = ck_fido2_load_credential,
+        .silent_allowed = service->hivekey ? ck_fido2_silent_allowed : NULL,
     };
     uint8_t request[CK_FIDO2_SERVICE_MAX_MESSAGE];
     uint8_t response[CK_FIDO2_SERVICE_MAX_MESSAGE];
@@ -503,6 +517,11 @@ CkFido2Service* ck_fido2_service_alloc(
         return NULL;
     }
     return service;
+}
+
+void ck_fido2_service_set_hivekey(CkFido2Service* service, bool hivekey) {
+    if(!service || service->running) return;
+    service->hivekey = hivekey;
 }
 
 bool ck_fido2_service_start(CkFido2Service* service) {

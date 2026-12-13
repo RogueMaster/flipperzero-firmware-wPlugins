@@ -13,6 +13,7 @@ typedef struct {
     uint8_t rng_value;
     bool deny_presence;
     bool cancelled;
+    bool allow_silent;
 } TestPlatform;
 
 static bool test_rng(void* context, uint8_t* output, size_t length) {
@@ -59,6 +60,15 @@ static bool test_load(
     memcpy(record, platform->record, platform->record_length);
     *length = platform->record_length;
     return true;
+}
+
+static const char hivekey_rp[] = "pam://hivekey";
+
+static bool test_silent_allowed(void* context, const uint8_t rp_id_hash[32]) {
+    TestPlatform* platform = context;
+    uint8_t expected[32];
+    ck_sha256((const uint8_t*)hivekey_rp, sizeof(hivekey_rp) - 1U, expected);
+    return platform->allow_silent && memcmp(rp_id_hash, expected, 32) == 0;
 }
 
 static CkCtap2 make_authenticator(TestPlatform* platform) {
@@ -115,6 +125,150 @@ static void test_get_info(void) {
             response_length,
             unsupported_client_pin,
             sizeof(unsupported_client_pin) - 1U) == SIZE_MAX);
+    assert(find_offset(response, response_length, "hivekey", 7U) == SIZE_MAX);
+
+    authenticator.platform.silent_allowed = test_silent_allowed;
+    assert(ck_ctap2_handle(
+        &authenticator, request, sizeof(request), response, sizeof(response), &response_length));
+    assert(response[0] == CK_CTAP2_OK);
+    assert(find_offset(response, response_length, "hivekey", 7U) != SIZE_MAX);
+}
+
+static size_t put_short_text(uint8_t* out, size_t offset, const char* text) {
+    size_t n = strlen(text);
+    assert(n < 24U);
+    out[offset++] = (uint8_t)(0x60U | n);
+    memcpy(out + offset, text, n);
+    return offset + n;
+}
+
+static size_t build_make(uint8_t* out, const char* rp) {
+    size_t o = 0;
+    out[o++] = CK_CTAP2_CMD_MAKE_CREDENTIAL;
+    out[o++] = 0xa4;
+    out[o++] = 0x01;
+    out[o++] = 0x58;
+    out[o++] = 0x20;
+    for(uint8_t i = 0; i < 32U; ++i)
+        out[o++] = i;
+    out[o++] = 0x02;
+    out[o++] = 0xa1;
+    o = put_short_text(out, o, "id");
+    o = put_short_text(out, o, rp);
+    out[o++] = 0x03;
+    out[o++] = 0xa2;
+    o = put_short_text(out, o, "id");
+    out[o++] = 0x44;
+    out[o++] = 1;
+    out[o++] = 2;
+    out[o++] = 3;
+    out[o++] = 4;
+    o = put_short_text(out, o, "name");
+    o = put_short_text(out, o, "u");
+    out[o++] = 0x04;
+    out[o++] = 0x81;
+    out[o++] = 0xa2;
+    o = put_short_text(out, o, "alg");
+    out[o++] = 0x26;
+    o = put_short_text(out, o, "type");
+    o = put_short_text(out, o, "public-key");
+    return o;
+}
+
+static size_t
+    build_assert(uint8_t* out, const char* rp, const uint8_t* credential_id, bool silent) {
+    size_t o = 0;
+    out[o++] = CK_CTAP2_CMD_GET_ASSERTION;
+    out[o++] = silent ? 0xa4 : 0xa3;
+    out[o++] = 0x01;
+    o = put_short_text(out, o, rp);
+    out[o++] = 0x02;
+    out[o++] = 0x58;
+    out[o++] = 0x20;
+    for(uint8_t i = 0; i < 32U; ++i)
+        out[o++] = (uint8_t)(0x80U + i);
+    out[o++] = 0x03;
+    out[o++] = 0x81;
+    out[o++] = 0xa2;
+    o = put_short_text(out, o, "id");
+    out[o++] = 0x58;
+    out[o++] = CK_CTAP2_CREDENTIAL_ID_SIZE;
+    memcpy(out + o, credential_id, CK_CTAP2_CREDENTIAL_ID_SIZE);
+    o += CK_CTAP2_CREDENTIAL_ID_SIZE;
+    o = put_short_text(out, o, "type");
+    o = put_short_text(out, o, "public-key");
+    if(silent) {
+        out[o++] = 0x05;
+        out[o++] = 0xa1;
+        o = put_short_text(out, o, "up");
+        out[o++] = 0xf4;
+    }
+    return o;
+}
+
+static uint8_t assertion_flags(const uint8_t* response, size_t length, const char* rp) {
+    uint8_t rp_hash[32];
+    ck_sha256((const uint8_t*)rp, strlen(rp), rp_hash);
+    size_t at = find_offset(response, length, rp_hash, sizeof(rp_hash));
+    assert(at != SIZE_MAX && at + 32U < length);
+    return response[at + 32U];
+}
+
+static void
+    enroll(CkCtap2* authenticator, TestPlatform* platform, const char* rp, uint8_t id[32]) {
+    uint8_t request[160], response[1024];
+    size_t response_length = 0;
+    size_t length = build_make(request, rp);
+    assert(ck_ctap2_handle(
+        authenticator, request, length, response, sizeof(response), &response_length));
+    assert(response[0] == CK_CTAP2_OK);
+    memcpy(id, platform->record + CK_CTAP2_RECORD_CREDENTIAL_ID_OFFSET, 32U);
+}
+
+static uint8_t run_assert(CkCtap2* authenticator, const char* rp, const uint8_t* id, bool silent) {
+    uint8_t request[160], response[1024];
+    size_t response_length = 0;
+    size_t length = build_assert(request, rp, id, silent);
+    assert(ck_ctap2_handle(
+        authenticator, request, length, response, sizeof(response), &response_length));
+    assert(response[0] == CK_CTAP2_OK);
+    return assertion_flags(response, response_length, rp);
+}
+
+/* HiveKey: silent (up:false) assertions only for pam://hivekey, only when the
+   platform allows it. Everything else still needs the OK button. */
+static void test_hivekey_silent_assertion(void) {
+    TestPlatform platform = {0};
+    CkCtap2 authenticator = make_authenticator(&platform);
+    authenticator.platform.silent_allowed = test_silent_allowed;
+    uint8_t id[32];
+
+    enroll(&authenticator, &platform, hivekey_rp, id);
+    assert(platform.presence_calls == 1U);
+
+    platform.allow_silent = true;
+    assert(run_assert(&authenticator, hivekey_rp, id, true) == 0x00U);
+    assert(platform.presence_calls == 1U);
+
+    assert(run_assert(&authenticator, hivekey_rp, id, false) == 0x01U);
+    assert(platform.presence_calls == 2U);
+
+    platform.allow_silent = false;
+    assert(run_assert(&authenticator, hivekey_rp, id, true) == 0x01U);
+    assert(platform.presence_calls == 3U);
+
+    enroll(&authenticator, &platform, "example.com", id);
+    platform.allow_silent = true;
+    unsigned before = platform.presence_calls;
+    assert(run_assert(&authenticator, "example.com", id, true) == 0x01U);
+    assert(platform.presence_calls == before + 1U);
+
+    TestPlatform plain = {0};
+    CkCtap2 normal = make_authenticator(&plain);
+    enroll(&normal, &plain, hivekey_rp, id);
+    plain.allow_silent = true;
+    assert(run_assert(&normal, hivekey_rp, id, true) == 0x01U);
+    assert(plain.presence_calls == 2U);
 }
 
 static void test_sha256_known_answer(void) {
@@ -338,6 +492,7 @@ int main(void) {
     test_rejects_truncation_and_wrong_rp();
     test_record_round_trip_and_rejects_bad_version();
     test_signature_counter_saturates();
+    test_hivekey_silent_assertion();
     puts("OK: CK42X CTAP2 core tests passed");
     return 0;
 }

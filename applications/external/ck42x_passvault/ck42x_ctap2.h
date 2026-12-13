@@ -32,6 +32,8 @@
 typedef bool (*CkCtap2Random)(void* context, uint8_t* output, size_t length);
 typedef bool (*CkCtap2UserPresent)(void* context);
 typedef bool (*CkCtap2WasCancelled)(void* context);
+/* HiveKey: may an up:false assertion for this RP skip the button? NULL = never. */
+typedef bool (*CkCtap2SilentAllowed)(void* context, const uint8_t rp_id_hash[32]);
 typedef bool (*CkCtap2SaveCredential)(void* context, const uint8_t* record, size_t length);
 typedef bool (*CkCtap2LoadCredential)(
     void* context,
@@ -47,6 +49,7 @@ typedef struct {
     CkCtap2WasCancelled was_cancelled;
     CkCtap2SaveCredential save_credential;
     CkCtap2LoadCredential load_credential;
+    CkCtap2SilentAllowed silent_allowed;
 } CkCtap2Platform;
 
 typedef struct {
