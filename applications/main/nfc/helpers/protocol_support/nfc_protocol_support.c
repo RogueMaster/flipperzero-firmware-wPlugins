@@ -58,7 +58,7 @@ static const NfcProtocolSupportCommonSceneBase nfc_protocol_support_scenes[];
  * Without it the app silently behaves as if the card had no features at all, which reads as a
  * broken card rather than as a missing plugin or an out-of-memory condition.
  */
-static void nfc_protocol_support_on_enter_load_failed(NfcApp* instance) {
+void nfc_protocol_support_on_enter_load_failed(NfcApp* instance) {
     // Reset first: several common scenes' on_exit clear something other than the widget - the
     // menus clear the submenu, Read the popup, Save Name the text input - so without this the
     // elements pile up across entries.
@@ -533,6 +533,12 @@ static bool nfc_protocol_support_scene_read_on_event(NfcApp* instance, SceneMana
 }
 
 static void nfc_protocol_support_scene_read_on_exit(NfcApp* instance) {
+    // Still running only after loader close: every event that leaves frees it first
+    if(instance->poller) {
+        nfc_poller_stop(instance->poller);
+        nfc_poller_free(instance->poller);
+        instance->poller = NULL;
+    }
     popup_reset(instance->popup);
     // This scene can show the plugin failure screen, which draws into the widget. Leave it
     // behind and the next card's success screen renders on top of "Plugin Not Loaded".
@@ -1408,7 +1414,12 @@ static bool nfc_protocol_support_scene_rpc_setup_ui_and_emulate(NfcApp* instance
         return false;
     }
 
+    // Before on_enter, which may replace it (MFC: a non-default PRNG on the first line). The popup
+    // after: it keeps the pointer, and an in-place rewrite would not redraw
     nfc_text_store_set(instance, "emulating\n%s", furi_string_get_cstr(instance->file_name));
+
+    nfc_protocol_support_trace_start(instance);
+    base->scene_emulate.on_enter(instance);
 
     popup_set_header(instance->popup, "NFC", 89, 42, AlignCenter, AlignBottom);
     popup_set_text(instance->popup, instance->text_store, 89, 44, AlignCenter, AlignTop);
@@ -1418,9 +1429,6 @@ static bool nfc_protocol_support_scene_rpc_setup_ui_and_emulate(NfcApp* instance
 
     notification_message(instance->notifications, &sequence_display_backlight_on);
     nfc_blink_emulate_start(instance);
-
-    nfc_protocol_support_trace_start(instance);
-    base->scene_emulate.on_enter(instance);
 
     instance->rpc_state = NfcRpcStateEmulating;
     return true;

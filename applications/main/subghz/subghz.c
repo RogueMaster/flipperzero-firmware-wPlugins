@@ -499,6 +499,8 @@ int32_t subghz_app(char* p) {
     furi_hal_power_suppress_charge_enter();
 
     view_dispatcher_run(subghz->view_dispatcher);
+    // loader close stops the loop without leaving the current scene
+    scene_manager_stop(subghz->scene_manager);
 
     if(subghz->timer) {
         furi_timer_stop(subghz->timer);

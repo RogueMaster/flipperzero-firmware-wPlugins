@@ -189,6 +189,8 @@ void nfc_app_free(NfcApp* instance) {
     }
 
     nfc_free(instance->nfc);
+    // Extract MFC Keys hands it to the next scene, so loader close there leaves it behind
+    if(instance->mfkey32_logger) mfkey32_logger_free(instance->mfkey32_logger);
 
     nfc_detected_protocols_free(instance->detected_protocols);
     felica_auth_free(instance->felica_auth);
@@ -208,7 +210,7 @@ void nfc_app_free(NfcApp* instance) {
     view_dispatcher_remove_view(instance->view_dispatcher, NfcViewMenu);
     submenu_free(instance->submenu);
 
-    // Variable Item List: only allocated if the Debug menu was opened
+    // Variable Item List: only allocated if the Debug or Settings menu was opened
     if(instance->variable_item_list) {
         view_dispatcher_remove_view(instance->view_dispatcher, NfcViewVarItemList);
         variable_item_list_free(instance->variable_item_list);
@@ -291,6 +293,22 @@ void nfc_text_store_set(NfcApp* nfc, const char* text, ...) {
     vsnprintf(nfc->text_store, sizeof(nfc->text_store), text, args);
 
     va_end(args);
+}
+
+VariableItemList* nfc_get_variable_item_list(NfcApp* nfc) {
+    // Allocated on first use and freed with the app, never on exit: removing the current view
+    // stops the view dispatcher
+    if(!nfc->variable_item_list) {
+        nfc->variable_item_list = variable_item_list_alloc();
+        view_dispatcher_add_view(
+            nfc->view_dispatcher,
+            NfcViewVarItemList,
+            variable_item_list_get_view(nfc->variable_item_list));
+    }
+    variable_item_list_reset(nfc->variable_item_list);
+    // reset() keeps the cursor, which may be past the end of the next scene's list
+    variable_item_list_set_selected_item(nfc->variable_item_list, 0);
+    return nfc->variable_item_list;
 }
 
 void nfc_text_store_clear(NfcApp* nfc) {
@@ -660,6 +678,8 @@ int32_t nfc_app(void* p) {
     }
 
     view_dispatcher_run(nfc->view_dispatcher);
+    // nfc_free() requires an idle Nfc: a scene left running holds its poller or listener
+    scene_manager_stop(nfc->scene_manager);
 
     nfc_app_free(nfc);
 
