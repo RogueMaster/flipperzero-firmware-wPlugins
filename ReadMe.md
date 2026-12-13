@@ -133,7 +133,6 @@ This software is for experimental purposes only and is not meant for any illegal
 - NFC: [MIFARE Classic emulation saves MFKey nonces for the plain auths a reader makes with keys the dump lacks (to .mfkey32.log when emulation stops; MFKey needs two tries per key); a companion app can ask over RPC (DataExchange mfc_emulation_log) for an emulation's nonces, and how many of the reader's auths each sector key passed, failed or failed nested, in .mfc_emulation.log instead (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1285)
 - NFC: [A companion app can follow a MIFARE Classic emulation's reader auths as they happen, and read the UID, ATQA and SAK of a card held to the Flipper, over RPC (DataExchange mfc_emulation_live and read_uid) (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1285)
 - NFC: [RPC exit answers once emulation has saved its files (the shadow and .mfc_emulation.log), so a companion app can read them right after (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1285)
-- Updated: [Eki Log v0.7 (By xBuneZ)](https://github.com/xBuneZ/eki-log)
 - Updated: [CK42X Passvault v0.6 (By lordbuffcloud)](https://github.com/lordbuffcloud/flipper-ck42x-passvault)
 
 <a name="release"></a>
