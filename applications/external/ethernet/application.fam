@@ -47,7 +47,7 @@ App(
             ],
         ),
     ],
-    fap_category="GPIO/Debug",
+    fap_category="GPIO/Testers",
     fap_author="karasevia & arag0re & xMasterX",
     fap_weburl="https://github.com/karasevia/finik_eth",
     fap_version="1.3",

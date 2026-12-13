@@ -1,7 +1,7 @@
 #include "ck42x_ctap2.h"
 
 #include "ck42x_sha256.h"
-#include "vendor/micro-ecc/uECC.h"
+#include "vendor/micro_ecc/uECC.h"
 
 #include <string.h>
 

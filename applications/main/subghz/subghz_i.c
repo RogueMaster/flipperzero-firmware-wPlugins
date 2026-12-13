@@ -566,16 +566,18 @@ bool subghz_is_legal(FuriString* val_str) {
     return is_allowed;
 }
 
+#ifndef SUBGHZ_ADD_MANUALLY
 void subghz_decode_raw_worker_free(SubGhz* subghz) {
     furi_assert(subghz);
     if(!subghz->decode_raw_file_worker_encoder) return;
-    // stop() asserts a running worker
+
     if(subghz_file_encoder_worker_is_running(subghz->decode_raw_file_worker_encoder)) {
         subghz_file_encoder_worker_stop(subghz->decode_raw_file_worker_encoder);
     }
     subghz_file_encoder_worker_free(subghz->decode_raw_file_worker_encoder);
     subghz->decode_raw_file_worker_encoder = NULL;
 }
+#endif
 
 void subghz_rx_key_state_set(SubGhz* subghz, SubGhzRxKeyState state) {
     furi_assert(subghz);

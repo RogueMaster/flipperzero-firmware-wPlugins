@@ -9,7 +9,7 @@ App(
         "volt_logic.c",
     ],
     fap_icon="volt_probe_10px.png",
-    fap_category="GPIO",
+    fap_category="GPIO/Testers",
     fap_author="Anthony Lee",
     fap_weburl="https://github.com/Leeak82/Volt-Probe",
     fap_version="1.0",

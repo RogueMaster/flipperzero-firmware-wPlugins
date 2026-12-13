@@ -5,7 +5,7 @@ App(
     entry_point="servotester_app_entry",
     stack_size=8 * 1024,
     fap_icon="appicon.png",
-    fap_category="GPIO",
+    fap_category="GPIO/Testers",
     fap_icon_assets_symbol="servotester2",
     fap_author="mhasbini",
     fap_weburl="https://github.com/mhasbini/ServoTesterApp/tree/master",

@@ -133,8 +133,13 @@ This software is for experimental purposes only and is not meant for any illegal
 - NFC: [MIFARE Classic emulation saves MFKey nonces for the plain auths a reader makes with keys the dump lacks (to .mfkey32.log when emulation stops; MFKey needs two tries per key); a companion app can ask over RPC (DataExchange mfc_emulation_log) for an emulation's nonces, and how many of the reader's auths each sector key passed, failed or failed nested, in .mfc_emulation.log instead (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1285)
 - NFC: [A companion app can follow a MIFARE Classic emulation's reader auths as they happen, and read the UID, ATQA and SAK of a card held to the Flipper, over RPC (DataExchange mfc_emulation_live and read_uid) (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1285)
 - NFC: [RPC exit answers once emulation has saved its files (the shadow and .mfc_emulation.log), so a companion app can read them right after (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1285)
-- Updated: [CK42X Passvault v0.6 (By lordbuffcloud)](https://github.com/lordbuffcloud/flipper-ck42x-passvault)
+- NFC: [Fix `loader close` rebooting the Flipper while NFC emulates, reads a card or extracts MFC keys (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1287)
+- NFC: [MIFARE Classic emulation can send weak, static or static encrypted nonces (NFC > Settings > MFC PRNG; Hard stays the default) (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1286)
+- NFC: [A non-default MFC PRNG also shows in Extract MFC Keys and in emulation a mobile or companion app starts, so a forgotten setting is not mistaken for the card (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1288)
 - Updated: [UHF RFID WIP v1.3 (By frux-c)](https://github.com/frux-c/uhf_rfid) `Req: M100 or QM100`
+- [Fix `loader close` rebooting the Flipper, leaving hardware on or losing a setting in LF RFID, Infrared, Remote Analyzer, Sub-GHz, Sub-GHz Remote, GPIO, iButton, T5577, SIM800 and Bluetooth Remote; `scene_manager_stop()` now empties the scene stack, so apps can also call it after `view_dispatcher_run()` (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1290)
+- Updated: [CK42X Passvault v0.6 (By lordbuffcloud)](https://github.com/lordbuffcloud/flipper-ck42x-passvault)
+- UL Apps: [Group 12 hardware test apps under GPIO/Testers](https://github.com/xMasterX/all-the-plugins/commit/80ad6c2f4636abfdea643e8ac443b38f99a66874)
 
 <a name="release"></a>
 

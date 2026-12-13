@@ -47,7 +47,7 @@ App(
             ],
         ),
     ],
-    fap_category="GPIO",
+    fap_category="GPIO/Testers",
     fap_author="Dok2d",
     fap_version="2.10.0",
     fap_weburl="https://github.com/dok2d/fz-W5500-lan-analyse",

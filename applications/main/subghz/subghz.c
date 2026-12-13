@@ -300,11 +300,10 @@ void subghz_free(SubGhz* subghz, bool alloc_for_tx_only) {
     furi_assert(subghz);
 
 #ifndef SUBGHZ_ADD_MANUALLY
-    // Its scene drops it on exit, but a kill signals the event loop directly and runs no scene
-    // handler, leaving a registered view that view_dispatcher_free furi_checks on. Must stay
-    // above the view dispatcher, last settings and notification teardown - the plugin uses them.
+    // The scene unloads it on exit. Keep this fallback ahead of view and notification teardown.
     subghz_frequency_analyzer_plugin_unload(subghz);
     subghz_scene_plugin_unload(subghz);
+    subghz_decode_raw_worker_free(subghz);
 
     if(subghz->rpc_ctx) {
         rpc_system_app_set_callback(subghz->rpc_ctx, NULL, NULL);
@@ -499,13 +498,15 @@ int32_t subghz_app(char* p) {
     furi_hal_power_suppress_charge_enter();
 
     view_dispatcher_run(subghz->view_dispatcher);
-    // loader close stops the loop without leaving the current scene
-    scene_manager_stop(subghz->scene_manager);
 
     if(subghz->timer) {
         furi_timer_stop(subghz->timer);
         furi_timer_free(subghz->timer);
+        subghz->timer = NULL;
     }
+
+    // Loader close stops the dispatcher without leaving the current scene.
+    scene_manager_stop(subghz->scene_manager);
 
     furi_hal_power_suppress_charge_exit();
 
@@ -538,6 +539,7 @@ int32_t subghz_add_manually(void* p) {
     scene_manager_next_scene(subghz->scene_manager, SubGhzSceneSetType);
 
     view_dispatcher_run(subghz->view_dispatcher);
+    scene_manager_stop(subghz->scene_manager);
 
     subghz_free(subghz, alloc_for_tx);
 

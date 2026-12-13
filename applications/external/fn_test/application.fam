@@ -21,7 +21,7 @@ App(
             fap_include_paths=[".", "core", "proto", "transport"],
         )
     ],
-    fap_category="GPIO",
+    fap_category="GPIO/Testers",
     fap_author="Igor Danilov",
     fap_weburl="https://github.com/polarikus/flipper-zero_fn_tester",
     fap_version=(0, 7, 0),

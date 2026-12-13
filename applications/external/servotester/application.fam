@@ -5,7 +5,7 @@ App(
     entry_point="servotester_app",
     stack_size=1 * 1024,
     fap_icon="servotester.png",
-    fap_category="GPIO",
+    fap_category="GPIO/Testers",
     fap_icon_assets_symbol="servotester",
     fap_author="Alexander Semion",
     fap_weburl="https://github.com/spin7ion/flipper-servotester",

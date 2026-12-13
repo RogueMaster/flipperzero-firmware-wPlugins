@@ -234,6 +234,8 @@ int32_t subghz_remote_app(void* arg) {
 #endif
 
     view_dispatcher_run(subghz_remote_app->view_dispatcher);
+    // Loader close stops the dispatcher without leaving the current scene.
+    scene_manager_stop(subghz_remote_app->scene_manager);
 
     subghz_remote_app_free(subghz_remote_app);
 

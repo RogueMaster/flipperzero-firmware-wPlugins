@@ -222,13 +222,7 @@ bool subghz_scene_decode_raw_next(SubGhz* subghz) {
                 subghz->scene_manager, SubGhzSceneDecodeRAW, SubGhzDecodeRawStateLoaded);
             subghz->state_notifications = SubGhzNotificationStateIDLE;
 
-            if(subghz->decode_raw_file_worker_encoder) {
-                if(subghz_file_encoder_worker_is_running(subghz->decode_raw_file_worker_encoder)) {
-                    subghz_file_encoder_worker_stop(subghz->decode_raw_file_worker_encoder);
-                }
-                subghz_file_encoder_worker_free(subghz->decode_raw_file_worker_encoder);
-                subghz->decode_raw_file_worker_encoder = NULL;
-            }
+            subghz_decode_raw_worker_free(subghz);
 
             subghz_view_receiver_add_data_progress(subghz->subghz_receiver, "Done!");
             return false; // No more samples available
