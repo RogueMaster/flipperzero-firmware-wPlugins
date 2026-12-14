@@ -114,14 +114,17 @@ void name_generator_make_detailed_datetime(
     char date[16];
     switch(furi_hal_rtc_get_locale_dateformat()) {
     case FuriHalRtcLocaleDateFormatDMY:
-        snprintf(date, sizeof(date), "%02u-%02u-%04u", dateTime.day, dateTime.month, dateTime.year);
+        snprintf(
+            date, sizeof(date), "%02u-%02u-%04u", dateTime.day, dateTime.month, dateTime.year);
         break;
     case FuriHalRtcLocaleDateFormatMDY:
-        snprintf(date, sizeof(date), "%02u-%02u-%04u", dateTime.month, dateTime.day, dateTime.year);
+        snprintf(
+            date, sizeof(date), "%02u-%02u-%04u", dateTime.month, dateTime.day, dateTime.year);
         break;
     case FuriHalRtcLocaleDateFormatYMD:
     default:
-        snprintf(date, sizeof(date), "%04u-%02u-%02u", dateTime.year, dateTime.month, dateTime.day);
+        snprintf(
+            date, sizeof(date), "%04u-%02u-%02u", dateTime.year, dateTime.month, dateTime.day);
         break;
     }
 

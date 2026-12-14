@@ -61,7 +61,6 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [A/C Master: adjust LCD control positions (By Enlighten Tech)](https://github.com/gbhobbytech/flipper-ac-multi-remote)
 - UL: NFC: [Recover and restore counterfeit Ultralight-C 3DES keys, reject oversized NFC replies and sync saved dictionary keys (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/commit/b72bc38c93693f74c4014f72103fd3f02b9fb12f)
 - Updated: [LoRa Talk v1.1: custom keyboard and connection wiring screen (By patr1k)](https://github.com/patr1k/loratalk)
-- Updated: [WildBoar Lab v1.0.1: external FM control, GPIO connection confirmation and RF audio gating (By WildBoar-Lab)](https://github.com/WildBoar-Lab/WildBoar-Lab)
 - Updated: [Amiibo Emulator: refresh and cache NFC library lists, find nested keys and shorten the splash (By Soap-n-Cartridge)](https://github.com/Soap-n-Cartridge/flipper_amiibo)
 - Updated: [ESP32 Marauder v1.21.1 firmware for Flipper Zero WiFi Dev Board S2, MultiBoard S3, ESP32-C5-DevKitC-1 and Marauder Dev Board Pro/BFFB (By justcallmekoko)](https://github.com/justcallmekoko/ESP32Marauder/releases/tag/v1.21.1)
 - Updated: [WiFi Census v0.1.33 (By Endika)](https://github.com/Endika/flipper-wifi-census)
@@ -124,7 +123,6 @@ This software is for experimental purposes only and is not meant for any illegal
 - UL: Sub-GHz: [Keep temporary transmitters local to Add Manually key generators](https://github.com/DarkFlippers/unleashed-firmware/pull/1251)
 - OFW: CLI: [Reset the cursor after a whitespace-only command](https://github.com/flipperdevices/flipperzero-firmware/pull/4550)
 - Updated: [GTA VI Companion v2.7 (By RogueMaster)](https://github.com/RogueMaster/GTA_VI_Companion)
-- Updated: [Filter Scout v1.2 (By mishamyte)](https://github.com/DarkFlippers/filter-scout)
 - Sub-GHz: [Add Manually: add KL: Pecinin, KL: Rosh and KL: Rossi (moved to Gate Openers in the supported systems list) (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/6a8d1a5b94c8ac6d64916473cfcd4c51c0a2277d)
 - Sub-GHz: [Add Manually: Security+2.0 no longer reports success when the key could not be created (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/a2b8e4c666da02556a597fd56042a3749b401dec)
 - Sub-GHz: [Add Manually: key generators no longer crash if the protocol transmitter can't be created, and no longer leave a freed transmitter behind (By kwaadrat)](https://github.com/DarkFlippers/unleashed-firmware/pull/1251)
@@ -177,6 +175,9 @@ This software is for experimental purposes only and is not meant for any illegal
 - UL: Sub-GHz: [Use a compact slash between the serial and button in the Read list (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/16c9e123b8d049072a42c25ebd53324c3c19d2cd)
 - UL: Bad USB: [Report invalid keyboard layouts as script errors (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/d29bf13a6d157ab26aaedddbbb052851ace2352d)
 - BadUSB: [`DUCKY_LANG` now supports case-insensitive short layout aliases (`us`, `uk`, `de`, `fr`, `es`, `it`, `jp`, etc.), errors on invalid/missing layouts instead of falling back to `en-US`, and no longer rejects non-ASCII `STRING` lines (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/d29bf13a6d157ab26aaedddbbb052851ace2352d)
+- Updated: [Filter Scout v1.5 (By mishamyte)](https://github.com/DarkFlippers/filter-scout)
+- Added: [Push/Fold v1.3 (By xnl-h4ck3r)](https://github.com/xnl-h4ck3r/flipper)
+- UL: Bad USB: [Add keyboard layout aliases and a built-in en-US fallback (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/d29bf13a6d157ab26aaedddbbb052851ace2352d)
 
 <a name="release"></a>
 
@@ -447,6 +448,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Portal Putt v0.1 (By rseufert)](https://github.com/rseufert/portal_putt) | `Games` |
 | [Prince Of Arabia v1.0.12 (By apfxtech)](https://github.com/apfxtech/FlipperPrinceOfArabia) | `Games` |
 | [Puck Girl v0.3 (By fgreil)](https://github.com/fgreil/mitzi-puck) | `Games` |
+| [Push/Fold v1.3 (By xnl-h4ck3r)](https://github.com/xnl-h4ck3r/flipper) - Heads-up hold’em charts and practice drills | `Games` |
 | [Quadrastic v1.1 (By ivanbarsukov)](https://github.com/ivanbarsukov/flipperzero-quadrastic) | `Games` |
 | [Questions v1.1 (By nikilark)](https://github.com/nikilark/flipper_questions) | `Games` |
 | [Race Game v1.0 (By mrc19056)](https://github.com/mrc19056/flipper-race-game) | `Games` |
@@ -708,7 +710,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [FCC ID Lookup v0.1 (By lrehmann)](https://github.com/lrehmann/fcc-id-lookup-flipper) | `Tools` |
 | [FDX-B Maker v1.0 (By snowsign)](https://github.com/snowsign/fdxb-maker) | `RFID` |
 | [Fencing Test Box v0.1 (By aarjaneiro)](https://www.github.com/aarjaneiro/fencing_testbox) | `GPIO` |
-| [Filter Scout v1.4 (By mishamyte)](https://github.com/DarkFlippers/filter-scout) | `NFC` |
+| [Filter Scout v1.5 (By mishamyte)](https://github.com/DarkFlippers/filter-scout) | `NFC` |
 | [Financial Calculator v1.0 (By schaene)](https://github.com/schaene/Flipper-Financial-Calculator) | `Tools` |
 | [FindMy Flipper v3.5.2 (By MatthewKuKanich)](https://github.com/MatthewKuKanich/FindMyFlipper) | `Bluetooth` |
 | [Finscope v0.1 (By Finscope contributors)](https://github.com/Re11oy/finscope) - USB logic analyzer and oscilloscope | `GPIO` |

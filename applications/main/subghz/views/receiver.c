@@ -11,13 +11,13 @@
 
 #include "subghz_read_raw.h"
 
-#define FRAME_HEIGHT 12
-#define MAX_LEN_PX   111
-#define MENU_ITEMS   4u
-#define UNLOCK_CNT   3
+#define FRAME_HEIGHT  12
+#define MAX_LEN_PX    111
+#define MENU_ITEMS    4u
+#define UNLOCK_CNT    3
 #define BTN_SLASH_W   3
 #define BTN_SLASH_GAP 1
-#define FLIP_TIMEOUT (650)
+#define FLIP_TIMEOUT  (650)
 
 typedef struct {
     FuriString* item_str;
