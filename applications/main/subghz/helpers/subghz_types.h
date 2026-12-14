@@ -87,6 +87,7 @@ typedef enum {
     SubGhzViewIdReadRAW,
     SubGhzViewIdNumberInput, // Registered by the Add Manually TE scene
     SubGhzViewIdWheelInput,
+    SubGhzViewIdReceiverInfo,
 
 } SubGhzViewId;
 
