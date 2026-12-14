@@ -153,6 +153,13 @@ This software is for experimental purposes only and is not meant for any illegal
 - Sub-GHz: Ported UL Receiver history improvements, including serial/button identifiers, improved text fitting and capture timestamps, while retaining repeat counters and protocol-specific descriptions. Fixed preset restoration compatibility with GPS-aware radio preset API.
 - Sub-GHz: Fix the Receiver app failing to load after history formatting update.
 - Sub-GHz: Fix Receiver Info and Signal Inspector so browsing a capture leaves live RX settings and decoder state intact. Reset decoders before starting RX and restore Read after Send or a canceled Save.
+- OFW: NFC: [stop the NDEF parser crashing on a SLIX card with no data to read (By Endika)](https://github.com/flipperdevices/flipperzero-firmware/pull/4548) (Already in RM)
+- OFW: NFC: [stop Opal, Myki and ITSO parsers crashing on a DESFire file that was not read (By Endika)](https://github.com/flipperdevices/flipperzero-firmware/pull/4547) (Already in RM)
+- OFW: NFC: [Fix reboot in CLI field command after raw (By clalos)](https://github.com/flipperdevices/flipperzero-firmware/pull/4481)
+- OFW: [FatFs: store seconds / 2 in get_fattime() (By AndrewLuebke)](https://github.com/flipperdevices/flipperzero-firmware/pull/4540) (Already in RM)
+- OFW: [FuriHal: RTC: keep the running second on boot (By AndrewLuebke)](https://github.com/flipperdevices/flipperzero-firmware/pull/4541) (Already in RM)
+- OFW: [CLI: reset the cursor after a whitespace-only line (By Mr-JoE1)](https://github.com/flipperdevices/flipperzero-firmware/pull/4550)
+- OFW: NFC: [genuine-NXP SAK 0x24 for DESFire tag emulation (By Tristus1er)](https://github.com/flipperdevices/flipperzero-firmware/pull/4522)
 
 <a name="release"></a>
 
