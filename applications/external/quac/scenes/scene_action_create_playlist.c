@@ -2,7 +2,6 @@
 #include "quac.h"
 #include "scenes.h"
 #include "../actions/playlist_limits.h"
-#include "../actions/playlist_playback.h"
 
 #include <toolbox/path.h>
 #include <toolbox/stream/file_stream.h>
@@ -81,7 +80,7 @@ static void playlist_show_menu(App* app) {
     text_input_reset(app->text_input);
     submenu_reset(app->sub_menu);
     submenu_set_header(
-        app->sub_menu, furi_string_empty(draft->path) ? "New IR playlist" : "Edit IR playlist");
+        app->sub_menu, furi_string_empty(draft->path) ? "New playlist" : "Edit playlist");
 
     FuriString* label = furi_string_alloc();
     for(size_t i = 0; i < PlaylistEntryArray_size(draft->entries); ++i) {
@@ -104,8 +103,7 @@ static void playlist_show_menu(App* app) {
     }
     furi_string_free(label);
 
-    submenu_add_item(
-        app->sub_menu, "Add IR Signal", PlaylistAddSignal, playlist_menu_callback, app);
+    submenu_add_item(app->sub_menu, "Add Signal", PlaylistAddSignal, playlist_menu_callback, app);
     submenu_add_item(app->sub_menu, "Add Pause", PlaylistAddPause, playlist_menu_callback, app);
     submenu_add_item(app->sub_menu, "Save Playlist", PlaylistSave, playlist_menu_callback, app);
     submenu_set_selected_item(
@@ -146,18 +144,25 @@ static bool playlist_confirm(App* app, const char* header, const char* text) {
     return confirmed;
 }
 
+static bool playlist_is_signal(FuriString* path) {
+    char ext[MAX_EXT_LEN] = {0};
+    path_extract_extension(path, ext, sizeof(ext));
+    ItemType type = item_get_item_type_from_extension(ext);
+    return type == Item_SubGhz || type == Item_RFID || type == Item_IR || type == Item_NFC ||
+           type == Item_iButton || type == Item_Picopass;
+}
+
 static void playlist_add_signal(App* app) {
     struct PlaylistDraft* draft = app->playlist_draft;
     DialogsFileBrowserOptions options;
-    dialog_file_browser_set_basic_options(&options, ".ir", NULL);
+    dialog_file_browser_set_basic_options(&options, ".sub|.rfid|.ir|.nfc|.ibtn|.picopass", NULL);
     options.base_path = STORAGE_EXT_PATH_PREFIX;
     options.skip_assets = true;
     options.hide_dot_files = !app->settings.show_hidden;
 
     if(dialog_file_browser_show(app->dialog, draft->browser_path, draft->browser_path, &options)) {
         const char* path = furi_string_get_cstr(draft->browser_path);
-        if(strcspn(path, "\"\r\n") != strlen(path) ||
-           !furi_string_end_with_str(draft->browser_path, ".ir")) {
+        if(strcspn(path, "\"\r\n") != strlen(path) || !playlist_is_signal(draft->browser_path)) {
             dialog_message_show_storage_error(app->dialog, "Unsupported signal path");
         } else {
             FuriString* entry =
@@ -303,8 +308,6 @@ static bool playlist_load(App* app, FuriString* error) {
     struct PlaylistDraft* draft = app->playlist_draft;
     Stream* file = file_stream_alloc(app->storage);
     FuriString* line = furi_string_alloc();
-    FuriString* parsed_line = furi_string_alloc();
-    FuriString* entry = furi_string_alloc();
     bool success =
         file_stream_open(file, furi_string_get_cstr(draft->path), FSAM_READ, FSOM_OPEN_EXISTING);
     if(success && stream_size(file) > PLAYLIST_MAX_BYTES) {
@@ -318,15 +321,6 @@ static bool playlist_load(App* app, FuriString* error) {
                              furi_string_get_char(line, length - 1) == '\r')) {
                 furi_string_left(line, --length);
             }
-            furi_string_set(parsed_line, line);
-            furi_string_trim(parsed_line);
-            if(!furi_string_empty(parsed_line) && furi_string_get_char(parsed_line, 0) != '#') {
-                uint32_t pause;
-                if(!playlist_parse_ir_entry(parsed_line, entry, "", &pause, error)) {
-                    success = false;
-                    break;
-                }
-            }
             if(!playlist_set_entry(draft, NULL, line)) {
                 furi_string_set_str(error, PLAYLIST_LIMIT_ERROR);
                 success = false;
@@ -338,8 +332,6 @@ static bool playlist_load(App* app, FuriString* error) {
     }
     file_stream_close(file);
     stream_free(file);
-    furi_string_free(entry);
-    furi_string_free(parsed_line);
     furi_string_free(line);
     if(!success && furi_string_empty(error))
         furi_string_set_str(error, "Could not read playlist.");

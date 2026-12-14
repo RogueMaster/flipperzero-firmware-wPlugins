@@ -1,7 +1,9 @@
 ## 0.11.0
 
-- Create, edit and repeat infrared playlists with pauses and a live progress view.
-- Keep the original playlist recoverable when saving an edit fails.
+- Create and edit playlists with Sub-GHz, RFID, infrared, NFC, iButton, Picopass, and pauses. Edits preserve existing comments and duration overrides.
+- Convert compatible `.txt` playlists into uniquely named `.qpl` files while keeping the originals.
+- Play playlists and their Quac Links once, a set number of times, or indefinitely. The progress view shows the current entry and recent activity. Press Back to stop.
+- Support quoted paths and validate playback times. Protect edits with a temporary file and recovery backup. Drafts and conversions support up to 64 entries and 8 KiB.
 
 ## 0.10.0
 

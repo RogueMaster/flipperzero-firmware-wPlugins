@@ -15,6 +15,8 @@ The app does not provide any recording functionality - you can use the existing 
 * Flexible signal organization
 * In-app file management
 * Playlist support
+* In-app playlist creation with ordered signals and pauses
+* Automatic conversion of Sub-Ghz-Playlist-Creator `.txt` playlists
 * Flexible naming/sorting, hidden file/folder support
 * File linking
 * Customizable UI
@@ -33,7 +35,13 @@ The files in a folder can be of mixed types. **This is Quac's main strength!** S
 
 ## Playlists
 
-You can chain multiple signal playback actions together by creating a playlist. Simply create a text file which contains a list of paths to the signals you wish to transmit - they will be played sequentially. Playlist names show up as clickable button, like all other individual signals/actions.
+Hold **Right** on an item and choose **Create Playlist** to add signals and pauses. On a saved `.qpl`, choose **Edit Playlist** to add, move or remove entries and change pauses. Choose **Save Playlist** to keep your changes or **Back** to discard them.
+
+Select a Sub-Ghz-Playlist-Creator `.txt` file through either import option, or press **OK** on one in a Quac folder. Quac converts it to a new `.qpl` and keeps the original. Missing or invalid signals stop conversion. Drafts and converted output support up to 64 entries and 8 KiB. Text imports also have an 8 KiB input limit.
+
+Press **OK** on a playlist or its Quac Link to play it once. Hold **Right** and choose **Repeat Playlist** for **Once**, **Set Count**, or **Infinite**. The count is the total number of playthroughs for that run.
+
+The live screen shows the playlist, highlighted current entry, three latest completed entries, and progress through each pass. Long names scroll. Press **Back** to stop. An active signal finishes first and pauses stop promptly.
 
 Errors found in the playlist will halt playback and vibrate the Flipperzero. Blank lines are ignored.
 

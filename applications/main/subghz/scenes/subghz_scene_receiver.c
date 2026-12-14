@@ -322,6 +322,12 @@ void subghz_scene_receiver_on_enter(void* context) {
     FuriString* item_time = furi_string_alloc();
 
     if(subghz_rx_key_state_get(subghz) == SubGhzRxKeyStateIDLE) {
+        subghz_txrx_set_preset_internal(
+            subghz->txrx,
+            subghz->last_settings->frequency,
+            subghz->last_settings->preset_index,
+            subghz->last_settings->tx_power);
+
         subghz->filter = subghz->last_settings->filter;
         subghz_txrx_receiver_set_filter(subghz->txrx, subghz->filter);
         subghz->ignore_filter = subghz->last_settings->ignore_filter;
@@ -331,6 +337,25 @@ void subghz_scene_receiver_on_enter(void* context) {
         subghz_history_reset(history);
         subghz_rx_key_state_set(subghz, SubGhzRxKeyStateStart);
         subghz->idx_menu_chosen = 0;
+    } else {
+        // Opening an older signal in ReceiverInfo loads its captured frequency/preset into txrx;
+        // restore the configured Read frequency and modulation when returning to the list
+        SubGhzSetting* setting = subghz_txrx_get_setting(subghz->txrx);
+        const char* preset_name =
+            subghz_setting_get_preset_name(setting, subghz->last_settings->preset_index);
+        uint8_t* preset_data =
+            subghz_setting_get_preset_data(setting, subghz->last_settings->preset_index);
+        size_t preset_data_size =
+            subghz_setting_get_preset_data_size(setting, subghz->last_settings->preset_index);
+        subghz_txrx_set_tx_power(preset_data, preset_data_size, subghz->tx_power);
+        subghz_txrx_set_preset(
+            subghz->txrx,
+            preset_name,
+            subghz->last_settings->frequency,
+            NAN,
+            NAN,
+            preset_data,
+            preset_data_size);
     }
 
     subghz_view_receiver_set_mode(subghz->subghz_receiver, SubGhzViewReceiverModeLive);

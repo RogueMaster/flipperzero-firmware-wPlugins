@@ -2,11 +2,13 @@
 #include "scenes.h"
 #include "../actions/playlist_limits.h"
 #include "../actions/playlist_playback.h"
+#include "../actions/action.h"
 
 typedef enum {
     PlaylistRepeatMenu,
     PlaylistRepeatCount,
     PlaylistRepeatPlaying,
+    PlaylistRepeatStartOnce,
 } PlaylistRepeatMode;
 
 enum {
@@ -23,6 +25,7 @@ struct PlaylistPlayback {
     FuriString* error;
     FuriThread* thread;
     atomic_bool cancel;
+    bool is_link;
     uint32_t count;
     PlaylistRepeatMode mode;
     char count_text[11];
@@ -48,14 +51,22 @@ static bool playlist_repeat_validator(const char* text, FuriString* error, void*
 
 static int32_t playlist_repeat_worker(void* context) {
     struct PlaylistPlayback* playback = context;
-    playlist_ir_repeat(
-        playback->app,
-        playback->path,
-        playback->error,
-        playback->count,
-        &playback->cancel,
-        playlist_progress_report,
-        playback->app->playlist_progress);
+    FuriString* path = playback->path;
+    if(playback->is_link) {
+        path = furi_string_alloc();
+        action_ql_resolve(playback->app, playback->path, path, playback->error);
+    }
+    if(furi_string_empty(playback->error)) {
+        action_qpl_repeat_tx(
+            playback->app,
+            path,
+            playback->error,
+            playback->count,
+            &playback->cancel,
+            playlist_progress_report,
+            playback->app->playlist_progress);
+    }
+    if(playback->is_link) furi_string_free(path);
     return 0;
 }
 
@@ -101,14 +112,15 @@ static void playlist_repeat_start(App* app, uint32_t count) {
         view_dispatcher_get_event_loop(app->view_dispatcher), 100, playlist_repeat_tick, app);
 }
 
-void scene_playlist_playback_open(App* app, const Item* item) {
+void scene_playlist_playback_open(App* app, const Item* item, bool play_once) {
     struct PlaylistPlayback* playback = malloc(sizeof(struct PlaylistPlayback));
     playback->app = app;
     playback->path = furi_string_alloc_set(item->path);
     playback->name = furi_string_alloc_set(item->name);
     playback->error = furi_string_alloc();
+    playback->is_link = item->is_link;
     playback->thread = NULL;
-    playback->mode = PlaylistRepeatMenu;
+    playback->mode = play_once ? PlaylistRepeatStartOnce : PlaylistRepeatMenu;
     atomic_init(&playback->cancel, false);
     strlcpy(playback->count_text, "2", sizeof(playback->count_text));
     app->playlist_playback = playback;
@@ -117,10 +129,14 @@ void scene_playlist_playback_open(App* app, const Item* item) {
 
 void scene_playlist_playback_on_enter(void* context) {
     App* app = context;
+    if(app->playlist_playback->mode == PlaylistRepeatStartOnce) {
+        playlist_repeat_start(app, 1);
+        return;
+    }
     app->playlist_playback->mode = PlaylistRepeatMenu;
     text_input_reset(app->text_input);
     submenu_reset(app->sub_menu);
-    submenu_set_header(app->sub_menu, "Play IR playlist");
+    submenu_set_header(app->sub_menu, "Repeat playlist");
     submenu_add_item(app->sub_menu, "Once", PlaylistRepeatOnce, playlist_repeat_callback, app);
     submenu_add_item(
         app->sub_menu, "Set Count", PlaylistRepeatSetCount, playlist_repeat_callback, app);

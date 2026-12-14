@@ -11,6 +11,7 @@
 #include "scene_action_create_playlist.h"
 #include "scene_playlist_playback.h"
 #include "../actions/action.h"
+#include "../actions/playlist_convert.h"
 #include "quac_icons.h"
 
 // Define different settings per Action
@@ -20,9 +21,9 @@ typedef enum {
     ActionSettingsImport, // Copy a remote file into "current" folder
     ActionSettingsImportLink, // Create a link to a remote file into "current" folder
     ActionSettingsCreateGroup, // Create new empty folder in "current" folder
-    ActionSettingsCreatePlaylist,
-    ActionSettingsEditIRPlaylist,
-    ActionSettingsPlayIRPlaylist,
+    ActionSettingsCreatePlaylist, // Build a new playlist in the current folder
+    ActionSettingsEditPlaylist,
+    ActionSettingsRepeatPlaylist,
 } ActionSettingsIndex;
 
 // Delete the file of the currently selected item
@@ -77,7 +78,7 @@ static bool scene_action_settings_import_file_browser_callback(
     FuriString* item_name) {
     UNUSED(context);
     UNUSED(item_name);
-    char ext[MAX_EXT_LEN];
+    char ext[MAX_EXT_LEN] = {0};
     path_extract_extension(path, ext, MAX_EXT_LEN);
     if(!strcmp(ext, ".sub")) {
         memcpy(*icon, icon_get_frame_data(&I_SubGHz_10px, 0), 32); // TODO: find the right size!
@@ -91,7 +92,7 @@ static bool scene_action_settings_import_file_browser_callback(
         memcpy(*icon, icon_get_frame_data(&I_iButton_10px, 0), 32);
     } else if(!strcmp(ext, ".picopass")) {
         memcpy(*icon, icon_get_frame_data(&I_Picopass_10px, 0), 32);
-    } else if(!strcmp(ext, ".qpl")) {
+    } else if(!strcmp(ext, ".qpl") || !strcasecmp(ext, ".txt")) {
         memcpy(*icon, icon_get_frame_data(&I_Playlist_10px, 0), 32);
     } else {
         return false;
@@ -185,6 +186,16 @@ void scene_action_settings_callback(void* context, uint32_t index) {
     view_dispatcher_send_custom_event(app->view_dispatcher, index);
 }
 
+static void scene_action_settings_convert_playlist(App* app, FuriString* source) {
+    FuriString* error = furi_string_alloc();
+    if(playlist_convert_text(app, source, error)) {
+        scene_manager_previous_scene(app->scene_manager);
+    } else {
+        dialog_message_show_storage_error(app->dialog, furi_string_get_cstr(error));
+    }
+    furi_string_free(error);
+}
+
 void scene_action_settings_on_enter(void* context) {
     App* app = context;
 
@@ -199,17 +210,19 @@ void scene_action_settings_on_enter(void* context) {
             menu, "Rename", ActionSettingsRename, scene_action_settings_callback, app);
         submenu_add_item(
             menu, "Delete", ActionSettingsDelete, scene_action_settings_callback, app);
-        if(item->type == Item_Playlist && !item->is_link && strcmp(item->ext, ".qpl") == 0) {
+        if(item->type == Item_Playlist && !strcmp(item->ext, ".qpl")) {
+            if(!item->is_link) {
+                submenu_add_item(
+                    menu,
+                    "Edit Playlist",
+                    ActionSettingsEditPlaylist,
+                    scene_action_settings_callback,
+                    app);
+            }
             submenu_add_item(
                 menu,
-                "Edit IR Playlist",
-                ActionSettingsEditIRPlaylist,
-                scene_action_settings_callback,
-                app);
-            submenu_add_item(
-                menu,
-                "Play IR Playlist",
-                ActionSettingsPlayIRPlaylist,
+                "Repeat Playlist",
+                ActionSettingsRepeatPlaylist,
                 scene_action_settings_callback,
                 app);
         }
@@ -224,7 +237,7 @@ void scene_action_settings_on_enter(void* context) {
     submenu_add_item(
         menu, "Create Group", ActionSettingsCreateGroup, scene_action_settings_callback, app);
     submenu_add_item(
-        menu, "New IR Playlist", ActionSettingsCreatePlaylist, scene_action_settings_callback, app);
+        menu, "Create Playlist", ActionSettingsCreatePlaylist, scene_action_settings_callback, app);
 
     view_dispatcher_switch_to_view(app->view_dispatcher, QView_SubMenu);
 }
@@ -256,7 +269,9 @@ bool scene_action_settings_on_event(void* context, SceneManagerEvent event) {
                 char ext[MAX_EXT_LEN] = {0};
 
                 path_extract_extension(import_file, ext, MAX_EXT_LEN);
-                if(!strcmp(ext, ".ir")) {
+                if(!strcasecmp(ext, ".txt")) {
+                    scene_action_settings_convert_playlist(app, import_file);
+                } else if(!strcmp(ext, ".ir")) {
                     FURI_LOG_I(TAG, "Loading ir file %s", furi_string_get_cstr(app->temp_str));
                     // load scene that takes filename and lists all commands
                     // the scene should write the new file, eh?
@@ -320,7 +335,9 @@ bool scene_action_settings_on_event(void* context, SceneManagerEvent event) {
                 char ext[MAX_EXT_LEN] = {0};
 
                 path_extract_extension(import_file, ext, MAX_EXT_LEN);
-                if(!strcmp(ext, ".ir")) {
+                if(!strcasecmp(ext, ".txt")) {
+                    scene_action_settings_convert_playlist(app, import_file);
+                } else if(!strcmp(ext, ".ir")) {
                     dialog_message_show_storage_error(
                         app->dialog, "Can't import IR file as link at this time");
                 } else if(!strcmp(ext, ".ql")) {
@@ -394,19 +411,19 @@ bool scene_action_settings_on_event(void* context, SceneManagerEvent event) {
                 app->scene_manager, QScene_ActionCreatePlaylist, PlaylistEditorCreate);
             scene_manager_next_scene(app->scene_manager, QScene_ActionCreatePlaylist);
             break;
-        case ActionSettingsEditIRPlaylist: {
+        case ActionSettingsEditPlaylist: {
+            consumed = true;
             Item* item = ItemArray_get(app->items_view->items, app->selected_item);
             furi_string_set(app->temp_str, item->path);
             scene_manager_set_scene_state(
                 app->scene_manager, QScene_ActionCreatePlaylist, PlaylistEditorEdit);
             scene_manager_next_scene(app->scene_manager, QScene_ActionCreatePlaylist);
-            consumed = true;
             break;
         }
-        case ActionSettingsPlayIRPlaylist: {
-            Item* item = ItemArray_get(app->items_view->items, app->selected_item);
-            scene_playlist_playback_open(app, item);
+        case ActionSettingsRepeatPlaylist: {
             consumed = true;
+            Item* item = ItemArray_get(app->items_view->items, app->selected_item);
+            scene_playlist_playback_open(app, item, false);
             break;
         }
         }

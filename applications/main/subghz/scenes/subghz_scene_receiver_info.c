@@ -10,6 +10,7 @@
 #define TAG "SubGhzSceneReceiverInfo"
 
 static void subghz_scene_receiver_info_callback(SubGhzCustomEvent event, void* context) {
+    furi_assert(context);
     SubGhz* subghz = context;
     view_dispatcher_send_custom_event(subghz->view_dispatcher, event);
 }

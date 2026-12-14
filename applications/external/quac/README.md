@@ -38,11 +38,13 @@ The app does not provide any recording functionality - you must use the existing
 * Pressing `OK` on a signal will transmit that signal / playlist
 * Pressing `Back` will take you up one folder
 * Pressing `Up` and `Down` will, you know, select things up and down...
-* Long pressing `Right` will open that item's settings: Rename, Delete, Import Here, Create Group
+* Long pressing `Right` will open that item's settings: Rename, Delete, Import Here, Create Group, Create Playlist
 
 ## Signal playback
 
-The signal files are played back as recorded. During playback/transmit, the LED light will flash blue until the action is complete. For RFID, NFC, iButton, and Picopass signals, they are continuously played back for their defined durations: RFID - 2.5 seconds, NFC - 1 second, iButton - 1 second, Picopass - 1 second. These defaults can be changed in [application Settings](README.md#application-settings).
+On RM, opening a standalone Picopass action starts continuous emulation until you press `Back`. Picopass entries in playlists use the configured or per-entry duration.
+
+The signal files are played back as recorded. During playback/transmit, the LED light will flash blue until the action is complete. RFID, NFC, and iButton actions play for their configured durations. The defaults are 2.5 seconds for RFID and 1 second each for NFC and iButton. Picopass entries in playlists default to 1 second. These defaults can be changed in [application Settings](README.md#application-settings).
 
 SubGhz signals that are dynamic (i.e. have rolling codes / counters) will be re-saved on playback, ensuring the persistence of the new counter values. If an External SubGhz antenna is available, it will be used.
 
@@ -76,6 +78,7 @@ Long pressing the `Right` button will launch a settings menu for the currently s
 * **Rename**: Allows you to rename the selected item. Useful for changing sorting order. The file extension is preserved on signal files. **Note: folder renaming is broken right now**
 * **Delete**: Deletes files and folders - folders must be empty
 * **Import Here**: Launches file browser to let you select a signal file from anywhere on the SDcard and then copies it to the current folder.
+  * Selecting a `.txt` playlist automatically converts it to a `.qpl` in the current folder, keeping the original text file.
   * When importing an IR file, you are prompted to select which IR command to import. This individual command is imported as it's own `.ir` file into the current location. You can also select `* IMPORT ALL *` to, well, import all commands.
   * If an Import fails, the Flipperzero will flash red and buzz - this may be caused by a duplicate filename (i.e. that file/IR command already exists in the current folder) or the target file can not be read.
 * **Import Link Here**: Similar to Import Here, but instead of copying the file, it will generate a Quac Link file (`.ql`) which contains the path of the selected file. This acts like a symbolic link on linux or other operating systems.
@@ -83,17 +86,49 @@ Long pressing the `Right` button will launch a settings menu for the currently s
   * At this time, you can not create a link to an IR file, as this would need to also include a reference to the specific signal within the target file.
   * You can not create a link to a Quac Link file.
 * **Create Group**: Prompts for the name of a new folder that will be created at that point in the folder structure.
+* **Create Playlist**: Opens a playlist builder and saves a new `.qpl` in the folder you are currently viewing.
+* **Edit Playlist**: Available on saved `.qpl` files. Opens the same builder with the existing entries and saves changes to that file.
+* **Repeat Playlist**: Available on `.qpl` files and their Quac Links. Choose **Once**, **Set Count**, or **Infinite** for the current playback.
 
 ## Playlists
 
-You can chain multiple signal playback actions together by creating a playlist. Simply create a text file, with extension `.qpl`, which contains a list of paths to the signals you wish to transmit - they will be played sequentially. Playlist names show up as clickable action, like all other individual signals/actions. Playlist files feature the following:
+### Create or edit on the Flipper
 
-* Comments: lines that start with a `#` are ignored
-* `pause <ms>` on a line will pause the playback by the specified millisecond duration
-* Signal file names can be absolute (full path) or relative to the current directory
-* SubGhz, RFID, NFC, and Picopass files can have an optional duration specified. Simply add a space after the signal's file name, followed by a millisecond duration. This duration will override the Quac! Settings value, just for this one signal.
+1. Hold `Right` on an item or on `<Empty, Hold Right>` and choose **Create Playlist**. To edit an existing `.qpl`, hold `Right` on it and choose **Edit Playlist**.
+2. Choose **Add Signal** for a `.sub`, `.rfid`, `.ir`, `.nfc`, `.ibtn`, or `.picopass` file. You can add the same signal more than once. Use **Add Pause** for a delay in milliseconds.
+3. Select an entry to move it up or down, remove it, or change a pause.
+4. Choose **Save Playlist**. Give a new playlist a unique name. Quac adds the `.qpl` extension and saves it in the current folder.
 
-Errors found in the playlist will halt playback and vibrate the Flipper. Blank lines are ignored.
+`Back` from the keyboard or browser keeps the draft. Leaving the builder with unsaved changes asks for confirmation. Edits preserve comments, blank lines, relative paths, and duration overrides. An unchanged playlist is never rewritten. Edit the original `.qpl` file to change a linked playlist.
+
+Quac writes edits to a temporary file and keeps the original in a hidden `.quac_edit*.bak` backup until the replacement succeeds. If saving fails, you can retry. If the SD card prevents restoring the original, the error identifies the recovery backup.
+
+Drafts can contain up to 64 entries and 8 KiB, including line endings. Blank lines and comments count toward the limit. Oversized drafts are rejected without changing the file.
+
+The builder stores absolute paths. Keep the original signals in place so changes and rolling counters stay with those files. An IR entry plays the first command in the file. To choose another, use **Import Here** to import that command first. You cannot add nested playlists or Quac Links.
+
+### Play and repeat
+
+Press `OK` on a playlist or its Quac Link to play it once. Hold `Right` and choose **Repeat Playlist** for **Once**, **Set Count**, or **Infinite**. The count is the total number of playthroughs (1 to 4,294,967,295) and applies only to that run.
+
+The live screen highlights the current file or pause above the three latest completed entries. Long names scroll. The counter and bar show progress through the current pass, including pauses. Press `Back` to stop. Pauses stop promptly and an active signal finishes first.
+
+### Import a text playlist
+
+Select a [Sub-Ghz-Playlist-Creator](https://github.com/coolerUA/Sub-Ghz-Playlist-Creator) `.txt` file through **Import Here** or **Import Link Here**, or press `OK` on one in a Quac folder. Both import options convert the file. Quac keeps the original, saves `Example.qpl` in the current folder, and adds a number if needed (e.g. `Example1.qpl`). Conversion does not start playback.
+
+The converter accepts `sub: /ext/subghz/Signal.sub` entries, plain or quoted `.sub` paths, spaces, comments, blank lines, and Windows line endings. Relative paths start in the text file's folder. Invalid or missing signals stop conversion and show the line number. The source must fit in 8 KiB and the converted output must fit the builder limits.
+
+### Write a .qpl file by hand
+
+Quac streams existing playlists in order, including files larger than the builder limits. Each action line can contain up to 8 KiB.
+
+* Use one signal path per line, absolute or relative to the playlist's folder. Quote paths containing spaces, e.g. `"/ext/subghz/Living Room.sub"`.
+* Add an optional duration in milliseconds after a Sub-GHz, RFID, NFC, iButton, or Picopass path. It overrides the app setting for that entry only.
+* Use `pause <ms>` for a positive delay in milliseconds. Use whole numbers for all times.
+* Blank lines and comments starting with `#` are ignored.
+
+A playlist error stops playback and vibrates the Flipper.
 
 Here's an example playlist called `/ext/apps_data/quac/arrive_home.qpl`:
 
@@ -147,10 +182,6 @@ For some errors, Quac! will show an error message on screen. In other cases, it 
 
 ## Building
 
-This app is currently built with [ufbt](https://github.com/flipperdevices/flipperzero-ufbt), intended for the official firmware. I have not tested this on other firmwares. The `.fap` file can be found in the Releases section on the right.
+Run `./fbt fap_quac` from the RM firmware root to build Quac.
 
 <a href="https://www.buymeacoffee.com/rdefeo" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" style="height: 60px !important;width: 217px !important;" ></a>
-
-### Infrared playlists on RM
-
-Open an item's action menu and select **New IR Playlist**. Add `.ir` files and pauses, then save. For a saved `.qpl`, select **Edit IR Playlist** to reorder entries or change pauses, or **Play IR Playlist** for the progress view and repeat controls. Press Back to stop playback.

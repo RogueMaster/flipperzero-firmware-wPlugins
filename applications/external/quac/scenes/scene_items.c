@@ -9,7 +9,9 @@
 #include "quac.h"
 #include "scenes.h"
 #include "scene_items.h"
+#include "scene_playlist_playback.h"
 #include "../actions/action.h"
+#include "../actions/playlist_convert.h"
 #include "../views/action_menu.h"
 
 #include <lib/toolbox/path.h>
@@ -122,22 +124,34 @@ bool scene_items_on_event(void* context, SceneManagerEvent event) {
                     FURI_LOG_I(
                         TAG, "Starting picopass emulation: %s", furi_string_get_cstr(item->name));
                     scene_manager_next_scene(app->scene_manager, QScene_PicopassEmulate);
+                } else if(!strcasecmp(item->ext, ".txt") && !item->is_link) {
+                    FuriString* error = furi_string_alloc();
+                    if(playlist_convert_text(app, item->path, error)) {
+                        // The menu borrows item labels until the new list replaces them.
+                        ItemsView* previous = app->items_view;
+                        app->items_view = item_get_items_view_from_path(app, previous->path);
+                        scene_items_on_enter(app);
+                        item_items_view_free(previous);
+                    } else {
+                        dialog_message_show_storage_error(app->dialog, furi_string_get_cstr(error));
+                    }
+                    furi_string_free(error);
+                } else if(item->type == Item_Playlist && !strcmp(item->ext, ".qpl")) {
+                    scene_playlist_playback_open(app, item, true);
                 } else {
                     FURI_LOG_I(
                         TAG, "Initiating item action: %s", furi_string_get_cstr(item->name));
 
                     // LED goes blinky blinky
-                    App* app = context;
                     notification_message(app->notifications, &sequence_blink_start_blue);
 
                     // Prepare error string for action calls
-                    FuriString* error;
-                    error = furi_string_alloc();
+                    FuriString* error = furi_string_alloc();
 
                     action_tx(app, item, error);
 
                     if(furi_string_size(error)) {
-                        FURI_LOG_E(TAG, furi_string_get_cstr(error));
+                        FURI_LOG_E(TAG, "%s", furi_string_get_cstr(error));
                         // Fire up the LED and vibrate!
                         notification_message(app->notifications, &sequence_error);
                     }

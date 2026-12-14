@@ -63,13 +63,53 @@ static bool playlist_next(
     return !furi_string_empty(line);
 }
 
-bool playlist_parse_ir_entry(
+static void playlist_signal(App* app, FuriString* path, const char* args, FuriString* error) {
+    char ext[MAX_EXT_LEN] = {0};
+    path_extract_extension(path, ext, sizeof(ext));
+    void (*play)(void*, const FuriString*, FuriString*);
+    uint32_t* duration;
+    if(!strcmp(ext, ".sub")) {
+        play = action_subghz_tx;
+        duration = &app->settings.subghz_duration;
+    } else if(!strcmp(ext, ".rfid")) {
+        play = action_rfid_tx;
+        duration = &app->settings.rfid_duration;
+    } else if(!strcmp(ext, ".nfc")) {
+        play = action_nfc_tx;
+        duration = &app->settings.nfc_duration;
+    } else if(!strcmp(ext, ".ibtn")) {
+        play = action_ibutton_tx;
+        duration = &app->settings.ibutton_duration;
+    } else if(!strcmp(ext, ".picopass")) {
+        play = action_picopass_tx;
+        duration = &app->settings.picopass_duration;
+    } else if(!strcmp(ext, ".ir")) {
+        action_ir_tx(app, path, error);
+        return;
+    } else if(!strcmp(ext, ".qpl")) {
+        ACTION_SET_ERROR("Playlist: Can't call playlist from playlist");
+        return;
+    } else {
+        ACTION_SET_ERROR("Playlist: Unknown file/command! %s", furi_string_get_cstr(path));
+        return;
+    }
+
+    // An optional override applies to this entry only, even if playback fails.
+    uint32_t original = *duration;
+    if(*args && !playlist_parse_number(args, duration)) {
+        ACTION_SET_ERROR("Playlist: Invalid signal duration");
+        return;
+    }
+    play(app, path, error);
+    *duration = original;
+}
+
+static bool playlist_parse_entry(
     FuriString* line,
     FuriString* entry,
     const char* directory,
     uint32_t* pause,
     FuriString* error) {
-    *pause = 0;
     // Older SDKs do not check for a missing closing quote.
     if(furi_string_get_char(line, 0) == '"' &&
        (furi_string_size(line) < 2 ||
@@ -94,20 +134,13 @@ bool playlist_parse_ir_entry(
             return false;
         }
         furi_string_printf(entry, "Pause %lu ms", (unsigned long)*pause);
-    } else {
-        const char* extension = strrchr(furi_string_get_cstr(entry), '.');
-        if(!extension || strcasecmp(extension, ".ir") != 0) {
-            ACTION_SET_ERROR("IR playlists accept\nonly .ir files and pauses");
-            return false;
-        }
-        if(furi_string_get_char(entry, 0) != '/') {
-            furi_string_replace_at(entry, 0, 0, directory);
-        }
+    } else if(furi_string_get_char(entry, 0) != '/') {
+        furi_string_replace_at(entry, 0, 0, directory);
     }
     return true;
 }
 
-void playlist_ir_repeat(
+void action_qpl_repeat_tx(
     void* context,
     const FuriString* path,
     FuriString* error,
@@ -127,29 +160,24 @@ void playlist_ir_repeat(
     uint32_t total = 0;
     if(!file_stream_open(reader.file, furi_string_get_cstr(path), FSAM_READ, FSOM_OPEN_EXISTING)) {
         ACTION_SET_ERROR("Could not open playlist");
-    } else {
-        // Validate every entry before sending the first IR command.
-        uint32_t pause;
-        while(
-            playlist_next(&reader, line, error, cancel) &&
-            playlist_parse_ir_entry(line, entry, furi_string_get_cstr(directory), &pause, error)) {
+    } else if(callback) {
+        // Count once for the progress bar, even when repeating indefinitely.
+        while(playlist_next(&reader, line, error, cancel))
             ++total;
-        }
     }
 
-    if(total == 0 && !playlist_cancelled(cancel) && furi_string_empty(error)) {
-        ACTION_SET_ERROR("Playlist has no actions");
-    }
+    bool needs_rewind = callback != NULL;
     while(!playlist_cancelled(cancel) && furi_string_empty(error)) {
-        if(!stream_rewind(reader.file)) {
+        if(needs_rewind && !stream_rewind(reader.file)) {
             ACTION_SET_ERROR("Could not rewind playlist");
             break;
         }
+        needs_rewind = true;
         uint32_t index = 0;
         if(callback) callback(callback_context, PlaylistPlaybackPass, NULL, 0, total);
         while(!playlist_cancelled(cancel) && playlist_next(&reader, line, error, cancel)) {
             uint32_t ms = 0;
-            if(!playlist_parse_ir_entry(line, entry, furi_string_get_cstr(directory), &ms, error))
+            if(!playlist_parse_entry(line, entry, furi_string_get_cstr(directory), &ms, error))
                 break;
             ++index;
             if(callback) {
@@ -169,7 +197,7 @@ void playlist_ir_repeat(
                 }
                 if(playlist_cancelled(cancel)) break;
             } else {
-                action_ir_tx(app, entry, error);
+                playlist_signal(app, entry, furi_string_get_cstr(line), error);
                 if(!furi_string_empty(error)) break;
             }
             if(callback) callback(callback_context, PlaylistPlaybackEntryDone, NULL, index, total);

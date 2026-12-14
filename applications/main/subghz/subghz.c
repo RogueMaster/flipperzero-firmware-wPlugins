@@ -292,6 +292,7 @@ SubGhz* subghz_alloc(bool alloc_for_tx_only) {
     subghz->error_str = furi_string_alloc();
     if(alloc_for_tx_only) {
         subghz->wheel_input = NULL;
+        subghz->subghz_receiver_info = NULL;
     }
 
 #ifndef SUBGHZ_ADD_MANUALLY

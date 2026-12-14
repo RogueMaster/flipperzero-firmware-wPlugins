@@ -141,7 +141,6 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [CK42X Passvault v0.6 (By lordbuffcloud)](https://github.com/lordbuffcloud/flipper-ck42x-passvault)
 - UL Apps: [Group 12 hardware test apps under GPIO/Testers](https://github.com/xMasterX/all-the-plugins/commit/80ad6c2f4636abfdea643e8ac443b38f99a66874)
 - Updated: [NFC Magic v2.4 (By gornekich)](https://github.com/flipperdevices/flipperzero-firmware/pull/1966)
-- Updated: [Quac! v0.11.0 (By rdefeo)](https://github.com/rdefeo/quac)
 - Added: [Laser Rangefinder v1.0 (By mtoolstec)](https://github.com/mtoolstec/fz-laser-rangefinder) `Req: ZB-LM1A`
 - Sub-GHz: [Fix CAME TWEE emulation sending extra cycles on button hold (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/0e469a6054e0c721d765260d649330354bfb7a81)
 - Sub-GHz: [Fix Nero Radio 56-bit static encoder timings (`4800` baud `208/416 us`, `6 ms` gap, `6` repeats) (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/0e469a6054e0c721d765260d649330354bfb7a81)
@@ -150,6 +149,8 @@ This software is for experimental purposes only and is not meant for any illegal
 - Sub-GHz: [Switch between Read list signals with Up/Down in signal info screen (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/5553e12309bb4bb90b7d5e3f5cf6e7705bc6e2be)
 - Sub-GHz: [Add Holtek HT6P20B 28-bit static protocol (also covers PPA Static) with custom buttons and Add Manually support (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/a1de336bea7320003e440d4dd846f948d7c39507)
 - Sub-GHz: [Show serial and button (`Sn:Btn`) instead of raw key for dynamic protocols and **CAME TWEE** in Read list (with `..` cutoff, `Received at` timestamp, and CAME TWEE burst deduplication) (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/e6b98490add661c12d0364b54faa3329c51fcfee)
+- Updated: [Quac! v0.11.0 (By rdefeo)](https://github.com/rdefeo/quac)
+- Sub-GHz: Ported UL Receiver history improvements, including serial/button identifiers, improved text fitting and capture timestamps, while retaining repeat counters and protocol-specific descriptions. Fixed preset restoration compatibility with GPS-aware radio preset API.
 
 <a name="release"></a>
 

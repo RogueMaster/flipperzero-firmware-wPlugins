@@ -166,7 +166,7 @@ ItemType item_get_item_type_from_extension(const char* ext) {
         type = Item_iButton;
     } else if(!strcmp(ext, ".picopass")) {
         type = Item_Picopass;
-    } else if(!strcmp(ext, ".qpl")) {
+    } else if(!strcmp(ext, ".qpl") || !strcasecmp(ext, ".txt")) {
         type = Item_Playlist;
     }
     return type;

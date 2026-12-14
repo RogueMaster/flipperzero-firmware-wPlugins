@@ -17,15 +17,8 @@ typedef void (*PlaylistPlaybackCallback)(
     uint32_t index,
     uint32_t total);
 
-bool playlist_parse_ir_entry(
-    FuriString* line,
-    FuriString* entry,
-    const char* directory,
-    uint32_t* pause,
-    FuriString* error);
-
 // A count of zero repeats until cancellation; other counts are total playthroughs.
-void playlist_ir_repeat(
+void action_qpl_repeat_tx(
     void* context,
     const FuriString* path,
     FuriString* error,
