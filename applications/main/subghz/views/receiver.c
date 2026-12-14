@@ -299,8 +299,8 @@ static void subghz_view_receiver_fit_item_str(
     const char* raw,
     FuriString* out,
     size_t max_width) {
-    const char* sep = strpbrk(raw, "\t\v");
-    if(!sep) {
+    const char* sep = raw + strcspn(raw, "\t\v");
+    if(*sep == '\0') {
         furi_string_set_str(out, raw);
         subghz_view_receiver_fit_width(canvas, out, max_width);
         return;
