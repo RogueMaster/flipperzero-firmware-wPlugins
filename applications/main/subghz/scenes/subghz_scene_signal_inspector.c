@@ -2,7 +2,6 @@
 #include "../helpers/subghz_custom_event.h"
 
 #include <lib/subghz/blocks/generic.h>
-#include <lib/subghz/protocols/nice_flor_s.h>
 #include <lib/subghz/protocols/public_api.h>
 
 #define TAG "SubGhzSceneSignalInspector"
@@ -51,7 +50,8 @@ void subghz_scene_signal_inspector_on_enter(void* context) {
 
     // Parse and render one history record before the receive worker can move it.
     furi_mutex_acquire(subghz->history_mutex, FuriWaitForever);
-    if(subghz_scene_receiver_info_update_parser_locked(subghz)) {
+    SubGhzProtocolDecoderBase* decoder = subghz_scene_receiver_info_alloc_decoder_locked(subghz);
+    if(decoder) {
         const char* protocol_name =
             subghz_history_get_protocol_name(subghz->history, subghz->idx_menu_chosen);
         uint32_t frequency =
@@ -63,7 +63,6 @@ void subghz_scene_signal_inspector_on_enter(void* context) {
         DateTime datetime = subghz_history_get_datetime(subghz->history, subghz->idx_menu_chosen);
 
         // Fixed-vs-rolling classification, read from the decoder's protocol type.
-        SubGhzProtocolDecoderBase* decoder = subghz_txrx_get_decoder(subghz->txrx);
         const char* security_line =
             subghz_scene_signal_inspector_security_line(decoder->protocol->type);
 
@@ -98,9 +97,8 @@ void subghz_scene_signal_inspector_on_enter(void* context) {
         subghz_protocol_decoder_base_get_string(decoder, text);
 
         // Offer Save only for signals the existing save path can serialize.
-        bool raw_only = (strcmp(decoder->protocol->name, SUBGHZ_PROTOCOL_NICE_FLOR_S_NAME) == 0) &&
-                        subghz_protocol_decoder_nice_flor_s_is_o_code_no_ic(decoder);
-        show_save = !raw_only && subghz_txrx_protocol_is_serializable(subghz->txrx);
+        show_save = subghz_scene_receiver_info_can_save(decoder);
+        decoder->protocol->decoder->free(decoder);
     } else {
         furi_string_set(text, "Error history parse.");
     }
@@ -121,6 +119,7 @@ void subghz_scene_signal_inspector_on_enter(void* context) {
     }
 
     furi_string_free(text);
+    subghz_scene_receiver_info_resume_read(subghz);
 
     view_dispatcher_switch_to_view(subghz->view_dispatcher, SubGhzViewIdWidget);
 }
@@ -137,21 +136,16 @@ bool subghz_scene_signal_inspector_on_event(void* context, SceneManagerEvent eve
             subghz_txrx_hopper_set_state(subghz->txrx, SubGhzHopperStateOFF);
             subghz_txrx_stop(subghz->txrx);
 
-            if(!subghz_scene_receiver_info_update_parser(subghz)) {
-                return false;
-            }
-
-            SubGhzProtocolDecoderBase* decoder = subghz_txrx_get_decoder(subghz->txrx);
-            bool raw_only =
-                (strcmp(decoder->protocol->name, SUBGHZ_PROTOCOL_NICE_FLOR_S_NAME) == 0) &&
-                subghz_protocol_decoder_nice_flor_s_is_o_code_no_ic(decoder);
-            if(!raw_only && subghz_txrx_protocol_is_serializable(subghz->txrx)) {
+            if(subghz_scene_receiver_info_update_parser(subghz) &&
+               subghz_scene_receiver_info_can_save(subghz_txrx_get_decoder(subghz->txrx))) {
                 subghz_file_name_clear(subghz);
 
                 subghz->save_datetime =
                     subghz_history_get_datetime(subghz->history, subghz->idx_menu_chosen);
                 subghz->save_datetime_set = true;
                 scene_manager_next_scene(subghz->scene_manager, SubGhzSceneSaveName);
+            } else {
+                subghz_scene_receiver_info_resume_read(subghz);
             }
             return true;
         }

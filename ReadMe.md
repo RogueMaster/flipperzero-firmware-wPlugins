@@ -151,6 +151,8 @@ This software is for experimental purposes only and is not meant for any illegal
 - Sub-GHz: [Show serial and button (`Sn:Btn`) instead of raw key for dynamic protocols and **CAME TWEE** in Read list (with `..` cutoff, `Received at` timestamp, and CAME TWEE burst deduplication) (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/e6b98490add661c12d0364b54faa3329c51fcfee)
 - Updated: [Quac! v0.11.0 (By rdefeo)](https://github.com/rdefeo/quac)
 - Sub-GHz: Ported UL Receiver history improvements, including serial/button identifiers, improved text fitting and capture timestamps, while retaining repeat counters and protocol-specific descriptions. Fixed preset restoration compatibility with GPS-aware radio preset API.
+- Sub-GHz: Fix the Receiver app failing to load after history formatting update.
+- Sub-GHz: Fix Receiver Info and Signal Inspector so browsing a capture leaves live RX settings and decoder state intact. Reset decoders before starting RX and restore Read after Send or a canceled Save.
 
 <a name="release"></a>
 

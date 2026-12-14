@@ -150,14 +150,16 @@ void subghz_blink_stop(SubGhz* subghz);
 bool subghz_tx_start(SubGhz* subghz, FlipperFormat* flipper_format);
 
 /** (Re)load the decoder for the currently selected history record.
- *  Shared with the Signal Inspector scene. Read-only, transmits nothing.
+ *  Call only after stopping the live receiver. Used by Save and Send.
  *
  * @param context SubGhz instance
  * @return true if the decoder was loaded and deserialized successfully
  */
 bool subghz_scene_receiver_info_update_parser(void* context);
-/** Same parser; caller must already hold history_mutex. */
-bool subghz_scene_receiver_info_update_parser_locked(SubGhz* subghz);
+/** Allocate a decoder for display. Caller holds history_mutex and must free it. */
+SubGhzProtocolDecoderBase* subghz_scene_receiver_info_alloc_decoder_locked(SubGhz* subghz);
+bool subghz_scene_receiver_info_can_save(SubGhzProtocolDecoderBase* decoder);
+void subghz_scene_receiver_info_resume_read(SubGhz* subghz);
 void subghz_dialog_message_freq_error(SubGhz* subghz, SubGhzTx can_tx);
 
 bool subghz_key_load(SubGhz* subghz, const char* file_path, bool show_dialog);

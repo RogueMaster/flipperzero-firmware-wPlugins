@@ -374,7 +374,9 @@ static bool subghz_protocol_decoder_bin_raw_buffers(SubGhzProtocolDecoderBinRAW*
         return false;
     }
     instance->data_raw = malloc(BIN_RAW_BUF_RAW_SIZE * sizeof(int32_t));
-    instance->data = malloc(BIN_RAW_BUF_RAW_SIZE * sizeof(uint8_t));
+    if(!instance->data) {
+        instance->data = malloc(BIN_RAW_BUF_RAW_SIZE * sizeof(uint8_t));
+    }
     return true;
 }
 
@@ -1035,9 +1037,14 @@ SubGhzProtocolStatus
     SubGhzProtocolStatus res = SubGhzProtocolStatusError;
     uint32_t temp_data = 0;
 
-    if(!subghz_protocol_decoder_bin_raw_buffers(instance)) {
-        return SubGhzProtocolStatusErrorParserOthers;
+    // Stored records need decoded bytes, but do not need the live pulse buffer.
+    if(!instance->data) {
+        if(memmgr_heap_get_max_free_block() < BIN_RAW_BUF_RAW_SIZE + 256U) {
+            return SubGhzProtocolStatusErrorParserOthers;
+        }
+        instance->data = malloc(BIN_RAW_BUF_RAW_SIZE * sizeof(uint8_t));
     }
+    memset(instance->data, 0, BIN_RAW_BUF_DATA_SIZE);
 
     do {
         if(!flipper_format_rewind(flipper_format)) {
@@ -1062,39 +1069,29 @@ SubGhzProtocolStatus
         temp_data = 0;
         uint16_t ind = 0;
         uint16_t byte_bias = 0;
-        uint16_t byte_count = 0;
         memset(instance->data_markup, 0x00, BIN_RAW_MAX_MARKUP_COUNT * sizeof(BinRAW_Markup));
         while(flipper_format_read_uint32(flipper_format, "Bit_RAW", (uint32_t*)&temp_data, 1)) {
             if(ind >= BIN_RAW_MAX_MARKUP_COUNT) {
                 FURI_LOG_E(TAG, "Markup overflow");
-                res = SubGhzProtocolStatusErrorParserOthers;
-                break;
+                return SubGhzProtocolStatusErrorParserOthers;
             }
-            byte_count += subghz_protocol_bin_raw_get_full_byte(temp_data);
-            if(byte_count > BIN_RAW_BUF_DATA_SIZE) {
-                FURI_LOG_E(TAG, "Receive buffer overflow");
-                res = SubGhzProtocolStatusErrorParserOthers;
-                break;
+            if(temp_data == 0 || temp_data > (BIN_RAW_BUF_DATA_SIZE - byte_bias) * 8U) {
+                FURI_LOG_E(TAG, "Invalid markup size");
+                return SubGhzProtocolStatusErrorParserOthers;
             }
-
+            const uint16_t segment_bytes = subghz_protocol_bin_raw_get_full_byte(temp_data);
+            if(!flipper_format_read_hex(
+                   flipper_format, "Data_RAW", instance->data + byte_bias, segment_bytes)) {
+                FURI_LOG_E(TAG, "Missing Data_RAW");
+                return SubGhzProtocolStatusErrorParserOthers;
+            }
             instance->data_markup[ind].bit_count = temp_data;
             instance->data_markup[ind].byte_bias = byte_bias;
-            byte_bias += subghz_protocol_bin_raw_get_full_byte(temp_data);
-
-            if(!flipper_format_read_hex(
-                   flipper_format,
-                   "Data_RAW",
-                   instance->data + instance->data_markup[ind].byte_bias,
-                   subghz_protocol_bin_raw_get_full_byte(temp_data))) {
-                instance->data_markup[ind].bit_count = 0;
-                FURI_LOG_E(TAG, "Missing Data_RAW");
-                res = SubGhzProtocolStatusErrorParserOthers;
-                break;
-            }
+            byte_bias += segment_bytes;
             ind++;
         }
 
-        res = SubGhzProtocolStatusOk;
+        res = ind > 0 ? SubGhzProtocolStatusOk : SubGhzProtocolStatusErrorParserOthers;
     } while(0);
 
     return res;
