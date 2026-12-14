@@ -12,6 +12,29 @@ void subghz_scene_save_name_text_input_callback(void* context) {
     view_dispatcher_send_custom_event(subghz->view_dispatcher, SubGhzCustomEventSceneSaveName);
 }
 
+static void subghz_scene_save_name_make_auto(SubGhz* subghz, char* name, DateTime* datetime) {
+    const char* prefix = SUBGHZ_APP_FILENAME_PREFIX;
+    FuriString* protocol_name = NULL;
+    if(subghz->last_settings->protocol_file_names) {
+#ifdef SUBGHZ_ADD_MANUALLY
+        // This app has already serialized the protocol selected in Add Manually.
+        FlipperFormat* format = subghz_txrx_get_fff_data(subghz->txrx);
+        protocol_name = furi_string_alloc();
+        if(flipper_format_rewind(format) &&
+           flipper_format_read_string(format, "Protocol", protocol_name) &&
+           !furi_string_empty(protocol_name)) {
+            prefix = furi_string_get_cstr(protocol_name);
+        }
+#else
+        SubGhzProtocolDecoderBase* decoder = subghz_txrx_get_decoder(subghz->txrx);
+        if(decoder && decoder->protocol->name[0]) prefix = decoder->protocol->name;
+#endif
+    }
+
+    name_generator_make_auto_datetime(name, SUBGHZ_MAX_LEN_NAME, prefix, datetime);
+    if(protocol_name) furi_string_free(protocol_name);
+}
+
 void subghz_scene_save_name_on_enter(void* context) {
     SubGhz* subghz = context;
 
@@ -26,22 +49,13 @@ void subghz_scene_save_name_on_enter(void* context) {
     DateTime* datetime = subghz->save_datetime_set ? &subghz->save_datetime : NULL;
     subghz->save_datetime_set = false;
 #ifdef SUBGHZ_ADD_MANUALLY
-    name_generator_make_auto_datetime(
-        file_name_buf, SUBGHZ_MAX_LEN_NAME, SUBGHZ_APP_FILENAME_PREFIX, datetime);
+    subghz_scene_save_name_make_auto(subghz, file_name_buf, datetime);
     furi_string_set(file_name, file_name_buf);
     furi_string_set(subghz->file_path, SUBGHZ_APP_FOLDER);
     dev_name_empty = true;
 #else
     if(!subghz_path_is_file(subghz->file_path)) {
-        SubGhzProtocolDecoderBase* decoder_result = subghz_txrx_get_decoder(subghz->txrx);
-        if(subghz->last_settings->protocol_file_names && decoder_result != NULL &&
-           strlen(decoder_result->protocol->name) != 0) {
-            name_generator_make_auto_datetime(
-                file_name_buf, SUBGHZ_MAX_LEN_NAME, decoder_result->protocol->name, datetime);
-        } else {
-            name_generator_make_auto_datetime(
-                file_name_buf, SUBGHZ_MAX_LEN_NAME, SUBGHZ_APP_FILENAME_PREFIX, datetime);
-        }
+        subghz_scene_save_name_make_auto(subghz, file_name_buf, datetime);
         furi_string_set(file_name, file_name_buf);
         furi_string_set(subghz->file_path, SUBGHZ_APP_FOLDER);
         //highlighting the entire filename by default

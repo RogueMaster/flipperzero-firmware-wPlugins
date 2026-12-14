@@ -87,8 +87,10 @@ static int32_t ducky_fnc_string(BadUsbScript* bad_usb, const char* line, int32_t
 static int32_t ducky_fnc_language(BadUsbScript* bad_usb, const char* line, int32_t param) {
     UNUSED(param);
     const char* argument = strchr(line, ' ');
-    // Absent/invalid/missing language falls back to built-in en-US with a warning.
-    ducky_layout_language(bad_usb->layout, argument ? argument + 1 : "");
+    argument = argument ? argument + 1 : "";
+    if(!ducky_layout_language(bad_usb->layout, argument)) {
+        return ducky_error(bad_usb, "Invalid layout %s", argument);
+    }
     return 0;
 }
 

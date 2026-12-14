@@ -111,40 +111,46 @@ void name_generator_make_detailed_datetime(
         furi_hal_rtc_get_datetime(&dateTime);
     }
 
-    if(prefix) {
-        if(prefix_after) {
-            snprintf(
-                name,
-                max_name_size,
-                "%.4d-%.2d-%.2d_%.2d,%.2d,%.2d_%s",
-                dateTime.year,
-                dateTime.month,
-                dateTime.day,
-                dateTime.hour,
-                dateTime.minute,
-                dateTime.second,
-                prefix);
-        } else {
-            snprintf(
-                name,
-                max_name_size,
-                "%s_%.4d-%.2d-%.2d_%.2d,%.2d,%.2d",
-                prefix,
-                dateTime.year,
-                dateTime.month,
-                dateTime.day,
-                dateTime.hour,
-                dateTime.minute,
-                dateTime.second);
-        }
+    char date[16];
+    switch(furi_hal_rtc_get_locale_dateformat()) {
+    case FuriHalRtcLocaleDateFormatDMY:
+        snprintf(date, sizeof(date), "%02u-%02u-%04u", dateTime.day, dateTime.month, dateTime.year);
+        break;
+    case FuriHalRtcLocaleDateFormatMDY:
+        snprintf(date, sizeof(date), "%02u-%02u-%04u", dateTime.month, dateTime.day, dateTime.year);
+        break;
+    case FuriHalRtcLocaleDateFormatYMD:
+    default:
+        snprintf(date, sizeof(date), "%04u-%02u-%02u", dateTime.year, dateTime.month, dateTime.day);
+        break;
+    }
+
+    if(prefix && prefix_after) {
+        snprintf(
+            name,
+            max_name_size,
+            "%s_%02u,%02u,%02u_%s",
+            date,
+            dateTime.hour,
+            dateTime.minute,
+            dateTime.second,
+            prefix);
+    } else if(prefix) {
+        snprintf(
+            name,
+            max_name_size,
+            "%s_%s_%02u,%02u,%02u",
+            prefix,
+            date,
+            dateTime.hour,
+            dateTime.minute,
+            dateTime.second);
     } else {
         snprintf(
             name,
             max_name_size,
-            "%.4d-%.2d-%.2d_%.2d,%.2d,%.2d",
-            dateTime.year,
-            dateTime.month,
-            dateTime.day,
+            "%s_%02u,%02u,%02u",
+            date,
             dateTime.hour,
             dateTime.minute,
             dateTime.second);

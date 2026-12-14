@@ -415,7 +415,7 @@ static bool subghz_history_format_dynamic_item(
     const char sep = (!strcmp(proto, SUBGHZ_PROTOCOL_ALUTECH_AT_4N_NAME)) ? '\v' : '\t';
     if(btn) {
         furi_string_printf(
-            out_item, "%s%c%.*s:%.*s", display_name, sep, (int)id_len, id, (int)btn_len, btn);
+            out_item, "%s%c%.*s/%.*s", display_name, sep, (int)id_len, id, (int)btn_len, btn);
     } else {
         furi_string_printf(out_item, "%s%c%.*s", display_name, sep, (int)id_len, id);
     }
