@@ -141,6 +141,8 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [CK42X Passvault v0.6 (By lordbuffcloud)](https://github.com/lordbuffcloud/flipper-ck42x-passvault)
 - UL Apps: [Group 12 hardware test apps under GPIO/Testers](https://github.com/xMasterX/all-the-plugins/commit/80ad6c2f4636abfdea643e8ac443b38f99a66874)
 - Updated: [NFC Magic v2.4 (By gornekich)](https://github.com/flipperdevices/flipperzero-firmware/pull/1966)
+- Updated: [Quac! v0.11.0 (By rdefeo)](https://github.com/rdefeo/quac)
+- Added: [Laser Rangefinder v1.0 (By mtoolstec)](https://github.com/mtoolstec/fz-laser-rangefinder) `Req: ZB-LM1A`
 
 <a name="release"></a>
 
@@ -856,6 +858,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Lab401/DigiLab v1.1.1 (By lab-401 & tixlegeek)](https://github.com/lab-401/fzDigiLab) - Digital electronics probing toolkit | `GPIO` |
 | [Lab401/Light MESSENGER v1.4.1 (By tixlegeek)](https://github.com/lab-401/fzLightMessenger/tree/main/401lightMessengerApp) | `GPIO` |
 | [LAN Tester v2.10 (By dok2d)](https://github.com/dok2d/fz-W5500-lan-analyse) | `GPIO` |
+| [Laser Rangefinder v1.0 (By mtoolstec)](https://github.com/mtoolstec/fz-laser-rangefinder) `Req: ZB-LM1A` | `GPIO` |
 | [LaserCat v1.1 (By DroWez)](https://github.com/DroWez/LaserCat) - External laser pointer control | `GPIO` |
 | [Lasko 2519 Timer v1.0 (By LN4CY)](https://github.com/LN4CY/lasko-2519-timer) | `Infrared` |
 | [LD2410 Human Detector v1.0 (By sistemasorp)](https://github.com/sistemasorp/flipper-ld2410_human_detector) | `GPIO` |
@@ -1043,7 +1046,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [PwnPal v3.0.1 (By mrq1911)](https://github.com/mrq1911/pwnpal) - ESP32 Pwnagotchi companion `Req: ESP32` | `GPIO/ESP32` |
 | [QR Code v2.1.4 (By bmatcuk)](https://github.com/bmatcuk/flipperzero-qrcode) | `Tools` |
 | [QRCode Generator v0.1 (By qw3rtty)](https://github.com/qw3rtty/flipperzero-qrcode-generator) | `Tools` |
-| [Quac! v0.10.0 (By rdefeo)](https://github.com/rdefeo/quac) - Saved signal launcher | `Tools` |
+| [Quac! v0.11.0 (By rdefeo)](https://github.com/rdefeo/quac) - Saved signal launcher | `Tools` |
 | [Quadratic Solver v0.1 (By paul-sopin)](https://github.com/paul-sopin/flipper-quadratic-solver) | `Tools` |
 | [R.O.B. Control v1.0.1 (By riney)](https://github.com/riney/flip_rob) | `Infrared` |
 | [Radar Scanner v2.0 (By MatthewKuKanich)](https://github.com/MatthewKuKanich/flipper-radar) `Req: RCWL-0516` | `GPIO/Sensors` |

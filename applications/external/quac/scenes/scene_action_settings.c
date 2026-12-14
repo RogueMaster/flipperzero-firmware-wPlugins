@@ -8,6 +8,8 @@
 #include "quac.h"
 #include "scenes.h"
 #include "scene_action_settings.h"
+#include "scene_action_create_playlist.h"
+#include "scene_playlist_playback.h"
 #include "../actions/action.h"
 #include "quac_icons.h"
 
@@ -18,8 +20,9 @@ typedef enum {
     ActionSettingsImport, // Copy a remote file into "current" folder
     ActionSettingsImportLink, // Create a link to a remote file into "current" folder
     ActionSettingsCreateGroup, // Create new empty folder in "current" folder
-    ActionSettingsCreatePlaylist, // Turn this folder into a playlist
-    ActionSettingsAddToPlaylist, // Append a remote file to this playlist
+    ActionSettingsCreatePlaylist,
+    ActionSettingsEditIRPlaylist,
+    ActionSettingsPlayIRPlaylist,
 } ActionSettingsIndex;
 
 // Delete the file of the currently selected item
@@ -196,6 +199,20 @@ void scene_action_settings_on_enter(void* context) {
             menu, "Rename", ActionSettingsRename, scene_action_settings_callback, app);
         submenu_add_item(
             menu, "Delete", ActionSettingsDelete, scene_action_settings_callback, app);
+        if(item->type == Item_Playlist && !item->is_link && strcmp(item->ext, ".qpl") == 0) {
+            submenu_add_item(
+                menu,
+                "Edit IR Playlist",
+                ActionSettingsEditIRPlaylist,
+                scene_action_settings_callback,
+                app);
+            submenu_add_item(
+                menu,
+                "Play IR Playlist",
+                ActionSettingsPlayIRPlaylist,
+                scene_action_settings_callback,
+                app);
+        }
     } else {
         submenu_set_header(menu, furi_string_get_cstr(app->items_view->name));
     }
@@ -206,6 +223,8 @@ void scene_action_settings_on_enter(void* context) {
         menu, "Import Link Here", ActionSettingsImportLink, scene_action_settings_callback, app);
     submenu_add_item(
         menu, "Create Group", ActionSettingsCreateGroup, scene_action_settings_callback, app);
+    submenu_add_item(
+        menu, "New IR Playlist", ActionSettingsCreatePlaylist, scene_action_settings_callback, app);
 
     view_dispatcher_switch_to_view(app->view_dispatcher, QView_SubMenu);
 }
@@ -369,6 +388,27 @@ bool scene_action_settings_on_event(void* context, SceneManagerEvent event) {
             consumed = true;
             scene_manager_next_scene(app->scene_manager, QScene_ActionCreateGroup);
             break;
+        case ActionSettingsCreatePlaylist:
+            consumed = true;
+            scene_manager_set_scene_state(
+                app->scene_manager, QScene_ActionCreatePlaylist, PlaylistEditorCreate);
+            scene_manager_next_scene(app->scene_manager, QScene_ActionCreatePlaylist);
+            break;
+        case ActionSettingsEditIRPlaylist: {
+            Item* item = ItemArray_get(app->items_view->items, app->selected_item);
+            furi_string_set(app->temp_str, item->path);
+            scene_manager_set_scene_state(
+                app->scene_manager, QScene_ActionCreatePlaylist, PlaylistEditorEdit);
+            scene_manager_next_scene(app->scene_manager, QScene_ActionCreatePlaylist);
+            consumed = true;
+            break;
+        }
+        case ActionSettingsPlayIRPlaylist: {
+            Item* item = ItemArray_get(app->items_view->items, app->selected_item);
+            scene_playlist_playback_open(app, item);
+            consumed = true;
+            break;
+        }
         }
     }
 

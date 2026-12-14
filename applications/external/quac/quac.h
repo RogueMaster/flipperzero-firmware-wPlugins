@@ -13,6 +13,7 @@
 #include <notification/notification_messages.h>
 
 #include "views/action_menu.h"
+#include "views/playlist_progress.h"
 #include "item.h"
 
 #define QUAC_NAME "Quac!"
@@ -40,6 +41,7 @@ typedef struct App {
     Submenu* sub_menu;
     TextInput* text_input;
     Popup* popup;
+    PlaylistProgress* playlist_progress;
 
     Storage* storage;
     NotificationApp* notifications;
@@ -51,6 +53,8 @@ typedef struct App {
     FuriString* temp_str; // used for renames/etc
     char temp_cstr[MAX_NAME_LEN]; // used for renames/etc
     uint32_t temp_u32;
+    struct PlaylistDraft* playlist_draft;
+    struct PlaylistPlayback* playlist_playback;
 
     struct {
         QuacAppLayout layout; // Defaults to Portrait

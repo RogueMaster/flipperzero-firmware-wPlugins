@@ -1,0 +1,14 @@
+App(
+    appid="flipper_lrf",
+    name="Laser Rangefinder",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="lrf_app",
+    stack_size=4 * 1024,
+    fap_icon="assets/laser_rangefinder_10px.png",
+    sources=["*.c"],
+    fap_category="GPIO",
+    fap_author="MTCK",
+    fap_weburl="https://github.com/mtoolstec/fz-laser-rangefinder",
+    fap_version="1.0",
+    fap_description="Laser distance and height measurements with a ZB-LM1A module",
+)

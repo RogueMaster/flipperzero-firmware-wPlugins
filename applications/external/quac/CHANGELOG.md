@@ -1,3 +1,8 @@
+## 0.11.0
+
+- Create, edit and repeat infrared playlists with pauses and a live progress view.
+- Keep the original playlist recoverable when saving an edit fails.
+
 ## 0.10.0
 
 - Added support for Picopass / iClass (.picopass) emulation

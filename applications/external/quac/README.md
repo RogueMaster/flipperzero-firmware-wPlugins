@@ -150,3 +150,7 @@ For some errors, Quac! will show an error message on screen. In other cases, it 
 This app is currently built with [ufbt](https://github.com/flipperdevices/flipperzero-ufbt), intended for the official firmware. I have not tested this on other firmwares. The `.fap` file can be found in the Releases section on the right.
 
 <a href="https://www.buymeacoffee.com/rdefeo" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" style="height: 60px !important;width: 217px !important;" ></a>
+
+### Infrared playlists on RM
+
+Open an item's action menu and select **New IR Playlist**. Add `.ir` files and pauses, then save. For a saved `.qpl`, select **Edit IR Playlist** to reorder entries or change pauses, or **Play IR Playlist** for the progress view and repeat controls. Press Back to stop playback.
