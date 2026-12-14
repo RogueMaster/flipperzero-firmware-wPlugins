@@ -1,0 +1,2 @@
+## v0.3
+- Initial release with 5 lighting modes, speed/brightness controls, and main menu.

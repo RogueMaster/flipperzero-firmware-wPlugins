@@ -356,7 +356,8 @@ static bool subghz_history_find_hex(
             const char* v = p + klen;
             if((v[0] == '0') && ((v[1] == 'x') || (v[1] == 'X'))) v += 2;
             const char* end = v;
-            while(subghz_history_is_hex(*end)) end++;
+            while(subghz_history_is_hex(*end))
+                end++;
             if((end > v) &&
                ((*end == '\0') || (*end == ' ') || (*end == '\r') || (*end == '\n'))) {
                 *start_out = v;
@@ -533,12 +534,13 @@ bool subghz_history_add_to_history(
         }
         subghz_history_name_variant(
             instance->tmp_string, item->flipper_string, decoder_base, text);
-        if(show_sn && subghz_history_format_dynamic_item(
-                          decoder_base, text, furi_string_get_cstr(instance->tmp_string),
-                          item->item_str)) {
+        if(show_sn &&
+           subghz_history_format_dynamic_item(
+               decoder_base, text, furi_string_get_cstr(instance->tmp_string), item->item_str)) {
             // Serial/button label takes priority for dynamic protocols and CAME TWEE.
-        } else if(decoder_base->protocol && decoder_base->protocol->decoder &&
-                  decoder_base->protocol->decoder->get_string_brief) {
+        } else if(
+            decoder_base->protocol && decoder_base->protocol->decoder &&
+            decoder_base->protocol->decoder->get_string_brief) {
             decoder_base->protocol->decoder->get_string_brief(decoder_base, item->item_str);
         } else if(data != 0) {
             if(!(uint32_t)(data >> 32)) {

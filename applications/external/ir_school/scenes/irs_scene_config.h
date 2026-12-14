@@ -1,0 +1,6 @@
+ADD_SCENE(menu)
+ADD_SCENE(live)
+ADD_SCENE(card)
+ADD_SCENE(tv)
+ADD_SCENE(examples)
+ADD_SCENE(about)

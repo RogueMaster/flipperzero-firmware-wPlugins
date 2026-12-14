@@ -1,0 +1,13 @@
+App(
+    appid="rainbow_led",
+    name="Rainbow LED",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="rainbow_led_app",
+    stack_size=1 * 1024,
+    fap_icon="rainbow_led.png",
+    fap_category="Tools",
+    fap_author="Floppa_King_Really",
+    fap_weburl="https://github.com/FloppaKing356/flipper-rainbow-led",
+    fap_version="0.3",
+    fap_description="RGB LED controller with rainbow, police, breathing, strobe and solid color modes",
+)

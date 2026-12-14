@@ -1,0 +1,14 @@
+App(
+    appid="wildboar_link",
+    name="WildBoar Link",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="wildboar_link_app",
+    stack_size=7 * 1024,
+    fap_icon="flipper/wildboar_link.png",
+    sources=["flipper/*.c", "flipper/*/*.c"],
+    fap_category="GPIO/ESP32",
+    fap_author="WildBoar Lab",
+    fap_weburl="https://github.com/WildBoar-Lab/WildBoar-Link",
+    fap_version="1.0",
+    fap_description="Wi-Fi, Bluetooth LE, and network diagnostics with an ESP32-S3 module",
+)

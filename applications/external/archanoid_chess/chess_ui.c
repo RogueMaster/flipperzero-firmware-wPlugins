@@ -2030,7 +2030,7 @@ static const GuidePage guide[GUIDE_PAGES] = {
     {"Pause menu",
      KeyBack,
      false,
-     {"Back: pause", "Undo, move list,", "draw, flip, export,", "resign, main menu"}},
+     {"Back: pause menu", "Undo, moves, draw,", "export, resign...", "Hold Back: save+quit"}},
     {"Stars",
      0,
      false,

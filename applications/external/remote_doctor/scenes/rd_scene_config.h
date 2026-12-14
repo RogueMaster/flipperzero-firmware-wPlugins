@@ -1,0 +1,6 @@
+ADD_SCENE(menu)
+ADD_SCENE(button_test)
+ADD_SCENE(hold_test)
+ADD_SCENE(demo)
+ADD_SCENE(verdict)
+ADD_SCENE(about)

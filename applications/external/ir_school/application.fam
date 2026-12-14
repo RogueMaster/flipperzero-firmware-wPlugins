@@ -1,0 +1,15 @@
+App(
+    appid="ir_school",
+    name="IR School",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="ir_school_app",
+    sources=["*.c*", "!tests", "!tools"],
+    stack_size=4 * 1024,
+    fap_icon="icon.png",
+    targets=["f7"],
+    fap_category="Infrared",
+    fap_author="Baris Mert",
+    fap_weburl="https://github.com/barismert98/ir-school",
+    fap_version="1.0",
+    fap_description="Point a remote at your Flipper and learn what it sends",
+)

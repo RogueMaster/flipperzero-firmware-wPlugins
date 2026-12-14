@@ -83,6 +83,10 @@ public:
     // keeps Beacon, so a backend that supports only Beacon needs no override.
     virtual void selectMode(uint8_t /*modeId*/) {
     }
+    // Points the visit at the round's capture destination, before beginRound. The default no-op
+    // keeps the board card, so a backend without the Flipper pull needs no override.
+    virtual void selectDestination(uint8_t /*dest*/) {
+    }
     // Seed the round-scoped transmit budget once per round at start. The default ignores it, so a
     // passive-only backend needs no override.
     virtual void seedTransmitBudget(uint32_t /*frames*/) {
@@ -119,6 +123,34 @@ public:
     virtual SelfTest runSelfTest() {
         return {};
     }
+    // Flipper-card capture pull (feature bit 7). A backend without an override advertises no bit 7,
+    // so the board rejects a Flipper destination and the capture verbs with bad_request.
+    virtual bool supportsFlipperCapture() const {
+        return false;
+    }
+    // The staged Flipper capture (feature bit 7). A Flipper-destination round builds one sealed
+    // PCAP in RAM; the board serves it over capture_read until capture_ack or the pull deadline.
+    // The defaults report no staged capture, so a board without the pull serves no bytes.
+    virtual bool captureStaged() const {
+        return false;
+    }
+    virtual uint32_t stagedCaptureSize() const {
+        return 0;
+    }
+    virtual uint32_t stagedCaptureCrc() const {
+        return 0;
+    }
+    // Copies up to max bytes of the staged capture from offset into out; returns the count copied.
+    virtual size_t readStagedCapture(uint32_t /*offset*/, uint8_t* /*out*/, size_t /*max*/) const {
+        return 0;
+    }
+    // Drops the staged capture so its buffer is free again. Called when the pull deadline expires.
+    virtual void dropStagedCapture() {
+    }
+    // Resolves the staged capture after the Flipper's pull: ok maps the save to saved, err to
+    // storage_error. The default no-op suits a backend without the pull.
+    virtual void ackCapture(bool /*ok*/) {
+    }
 };
 
 class PassiveRound {
@@ -127,14 +159,20 @@ public:
         : visit_(visit) {
     }
 
-    bool start(const VisitId& id, const session::Profile& profile, uint8_t modeId = beaconModeId) {
+    bool start(
+        const VisitId& id,
+        const session::Profile& profile,
+        uint8_t modeId = beaconModeId,
+        uint8_t dest = captureDestBoard) {
         if(profile.size() == 0 || state_ == State::running || state_ == State::finalizing) {
             return false;
         }
         // Select on every start, after the running-round check so a start never switches the mode
         // of a running round, and so a start after an EAPOL round returns the visit to Beacon.
         visit_.selectMode(modeId);
+        visit_.selectDestination(dest);
         visit_.seedTransmitBudget(transmitCap(modeId));
+        dest_ = dest;
         id_ = id;
         status_ = {};
         status_.profile = profile;
@@ -144,6 +182,7 @@ public:
         stopRequested_ = false;
         observationInterrupted_ = false;
         anySaved_ = false;
+        pulling_ = false;
         budget_ = {visit_.nowUs(), profile.size() * visitBudgetUs(modeId)};
         state_ = State::running;
         outcome_ = Outcome::none;
@@ -211,11 +250,58 @@ public:
     SelfTest runSelfTest() {
         return visit_.runSelfTest();
     }
+    bool supportsFlipperCapture() const {
+        return visit_.supportsFlipperCapture();
+    }
+    uint8_t destination() const {
+        return dest_;
+    }
+
+    // The staged Flipper capture the board serves over capture_read. capturePending() is true only
+    // while the round holds a staged capture in finalizing, waiting for the pull; capturePulled()
+    // resets the inactivity deadline on each valid read.
+    bool capturePending() const {
+        return state_ == State::finalizing && pulling_ && visit_.captureStaged();
+    }
+    uint32_t captureSize() const {
+        return visit_.stagedCaptureSize();
+    }
+    uint32_t captureCrc() const {
+        return visit_.stagedCaptureCrc();
+    }
+    size_t readCapture(uint32_t offset, uint8_t* out, size_t max) const {
+        return visit_.readStagedCapture(offset, out, max);
+    }
+    void capturePulled() {
+        lastPullUs_ = visit_.nowUs();
+    }
+
+    // The slot the staged capture belongs to: 0 for a single-point round, else the 1-based point.
+    // capture_ack must name this slot. It matches the slot beginSave() passed for this point.
+    unsigned captureSlot() const {
+        return status_.profile.size() == 1 ? 0U : static_cast<unsigned>(current_ + 1);
+    }
+
+    // The Flipper acknowledges the pull: ok resolves the point saved, err storage_error. The round
+    // then advances to the next point or finalizes, as it does for a board save result.
+    void acknowledgeCapture(bool ok) {
+        if(!capturePending()) {
+            return;
+        }
+        pulling_ = false;
+        visit_.ackCapture(ok);
+        updateSaveResult();
+    }
 
 private:
+    // The pull deadline on a Flipper-destination round: 15 s without a read, or 30 s in all, bounds
+    // a stalled or looping drain so a staged capture never hangs the board in finalizing.
+    static constexpr uint64_t capturePullIdleUs = 15000000ULL;
+    static constexpr uint64_t capturePullTotalUs = 30000000ULL;
+
     // The point's budget per mode: Beacon allows up to 7 s of listening plus radio setup and
     // storage within 10 s; EAPOL waits for a client to join, so it gets 60 s, of which the mode
-    // keeps a 3 s save reserve. See docs/t11.md, "Timing".
+    // keeps a 3 s save reserve. See docs/restricted-capture.md, "Timing".
     static constexpr uint64_t visitBudgetUs(uint8_t modeId) {
         return (modeId == eapolModeId || modeId == activeModeId) ? 60000000ULL : 10000000ULL;
     }
@@ -235,11 +321,12 @@ private:
             finish(State::stopped, Outcome::not_observed);
         } else if(
             budget_.remainingAt(visit_.nowUs()) == 0 ||
-            (visit_.supportsSelfTest() && !visit_.cardMounted())) {
+            (dest_ == captureDestBoard && visit_.supportsSelfTest() && !visit_.cardMounted())) {
             // The deadline passed, or the microSD preflight found no card. A card-capable board
             // checks the mount before it opens the radio, so a card-less round reports
             // storage_error up front, not after it saves nothing; a board without the probe keeps
-            // the old behaviour.
+            // the old behaviour. A Flipper-destination round skips the board-card gate: the capture
+            // stays in RAM and the Flipper owns the card.
             fail(Outcome::storage_error);
         } else {
             startCurrent();
@@ -310,16 +397,39 @@ private:
             return;
         }
         state_ = State::finalizing;
-        const auto slot = status_.profile.size() == 1 ? 0U : static_cast<unsigned>(current_ + 1);
-        visit_.beginSave({id_, slot});
+        visit_.beginSave({id_, captureSlot()});
+        armPull();
         updateSaveResult();
+    }
+
+    // A Flipper-destination round that built its capture holds it in RAM for the pull. The board
+    // then serves capture_read until capture_ack or the deadline, so arm the pull clocks here.
+    void armPull() {
+        pulling_ = dest_ == captureDestFlipper && visit_.saveResult() == Outcome::none &&
+                   visit_.captureStaged();
+        if(pulling_) {
+            pullStartedUs_ = visit_.nowUs();
+            lastPullUs_ = pullStartedUs_;
+        }
+    }
+
+    bool pullExpired() const {
+        const uint64_t now = visit_.nowUs();
+        return now - lastPullUs_ >= capturePullIdleUs ||
+               now - pullStartedUs_ >= capturePullTotalUs;
     }
 
     void updateSaveResult() {
         const Outcome result = visit_.saveResult();
         if(result == Outcome::none) {
+            if(pulling_ && pullExpired()) {
+                pulling_ = false;
+                visit_.dropStagedCapture();
+                fail(Outcome::storage_error);
+            }
             return;
         }
+        pulling_ = false;
         if(result != Outcome::saved && result != Outcome::not_observed) {
             fail(result);
             return;
@@ -348,6 +458,10 @@ private:
     State terminalState_ = State::idle;
     Outcome terminalOutcome_ = Outcome::none;
     Outcome terminalPoint_ = Outcome::none;
+    uint8_t dest_ = captureDestBoard;
+    bool pulling_ = false;
+    uint64_t pullStartedUs_ = 0;
+    uint64_t lastPullUs_ = 0;
 };
 
 } // namespace uart

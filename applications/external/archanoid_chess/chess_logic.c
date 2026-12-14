@@ -672,9 +672,20 @@ void chess_engine_move(ChessState* s, ChessMove m, uint32_t now) {
     int8_t piece = s->game.pos.b[m.from];
     int8_t victim = (m.flags & MF_EP) ? (int8_t)(piece > 0 ? -PAWN : PAWN) : s->game.pos.b[m.to];
     if(!game_play(&s->game, m)) {
-        s->engine_request = true; /* a stale reply: think again on this position */
-        return;
+        /* a stale reply: think again on this position. Should that keep
+         * failing, play any legal move: the computer's turn must never hang */
+        if(++s->stale_replies < 3) {
+            s->engine_request = true;
+            return;
+        }
+        ChessMove legal[CHESS_MAX_MOVES];
+        if(chess_legal_moves(&s->game.pos, legal) <= 0) return;
+        m = legal[0];
+        piece = s->game.pos.b[m.from];
+        victim = (m.flags & MF_EP) ? (int8_t)(piece > 0 ? -PAWN : PAWN) : s->game.pos.b[m.to];
+        if(!game_play(&s->game, m)) return;
     }
+    s->stale_replies = 0;
     after_move(s, m, piece, victim, now, true);
     premove_settle(s);
     /* guide the eye: put the cursor where the engine just moved, unless the
@@ -1173,6 +1184,20 @@ void chess_input(ChessState* s, InputKey key, InputType type, uint32_t now) {
             if(type == InputTypeRepeat) return;
         }
     }
+    /* Hold Back leaves the app at once from any screen, a running game
+     * included: it is saved first, so Continue picks it up right there */
+    if(key == InputKeyBack && type == InputTypeLong && s->screen != ScreenExit) {
+        bool in_game = s->screen == ScreenGame || s->screen == ScreenPause ||
+                       s->screen == ScreenMoves || s->screen == ScreenPromotion;
+        if(in_game && s->game.result == RESULT_ONGOING && s->mode != ModeOnline)
+            s->save_now = true;
+        s->holding = s->pre_hold = s->has_premove = false;
+        s->hint_request = s->engine_request = false;
+        s->engine_thinking = false;
+        s->engine_gen++; /* a running search is dropped */
+        s->exit = true; /* straight out, no goodbye animation */
+        return;
+    }
     bool step = arrow ? (type == InputTypePress || type == InputTypeRepeat) :
                         type == InputTypeShort;
     bool tap = arrow ? type == InputTypePress : type == InputTypeShort; /* once, no repeat */
@@ -1319,7 +1344,6 @@ void chess_input(ChessState* s, InputKey key, InputType type, uint32_t now) {
             }
             break;
         }
-        if(type == InputTypeLong && key == InputKeyBack) break; /* the short press pauses */
         if(s->mode == ModeOnline && chess_net_draw_offered(s) && type == InputTypeShort &&
            (key == InputKeyOk || key == InputKeyBack)) {
             chess_net_answer_draw(s, key == InputKeyOk, now);

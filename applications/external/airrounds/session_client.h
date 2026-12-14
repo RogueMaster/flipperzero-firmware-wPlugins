@@ -1,10 +1,80 @@
 #pragma once
 
+#include <cinttypes>
+#include <cstdio>
+
+#include <storage/storage.h>
+
+#include "shared/pcap_format.h"
 #include "shared/target.h"
 #include "shared/uart_reply.h"
 
 namespace airrounds {
 namespace flipper {
+
+// Adapts an open Storage file to the duck-typed File that pcap::validate reads: a read returns the
+// byte count, advancing the file cursor, so validate walks the whole capture once.
+class CaptureReadFile {
+public:
+    explicit CaptureReadFile(File* file)
+        : file_(file) {
+    }
+    long read(uint8_t* data, size_t size) {
+        return static_cast<long>(storage_file_read(file_, data, size));
+    }
+
+private:
+    File* file_;
+};
+
+// Owns one open Storage file. A move hands the File* over and clears the source, so a class that
+// holds one keeps a single owner under its defaulted moves. The destructor closes a file still open.
+class OwnedFile {
+public:
+    OwnedFile() = default;
+    OwnedFile(const OwnedFile&) = delete;
+    OwnedFile& operator=(const OwnedFile&) = delete;
+    OwnedFile(OwnedFile&& other) noexcept
+        : file_(other.file_) {
+        other.file_ = nullptr;
+    }
+    OwnedFile& operator=(OwnedFile&& other) noexcept {
+        if(this != &other) {
+            reset();
+            file_ = other.file_;
+            other.file_ = nullptr;
+        }
+        return *this;
+    }
+    ~OwnedFile() {
+        reset();
+    }
+
+    File* get() const {
+        return file_;
+    }
+    // Takes ownership of file, closing any file held before.
+    void adopt(File* file) {
+        reset();
+        file_ = file;
+    }
+    // Gives up ownership without closing; the caller closes and frees the returned file.
+    File* release() {
+        File* file = file_;
+        file_ = nullptr;
+        return file;
+    }
+    void reset() {
+        if(file_ != nullptr) {
+            storage_file_close(file_);
+            storage_file_free(file_);
+            file_ = nullptr;
+        }
+    }
+
+private:
+    File* file_ = nullptr;
+};
 
 enum class Link {
     connecting,
@@ -24,7 +94,9 @@ enum class Request {
     firmware,
     modes,
     card,
-    selftest
+    selftest,
+    capture_read,
+    capture_ack
 };
 // The board firmware version: not asked for, being read, not reported by an older board, or known.
 enum class BoardFirmware {
@@ -53,10 +125,21 @@ class SessionClient {
 public:
     using Send = void (*)(void*, const char*, size_t);
 
-    SessionClient(Send send, void* context, uint64_t nonce)
+    SessionClient(Send send, void* context, uint64_t nonce, Storage* storage = nullptr)
         : send_(send)
         , context_(context)
-        , nonce_(nonce & ~uart::readRequestBit) {
+        , nonce_(nonce & ~uart::readRequestBit)
+        , storage_(storage) {
+    }
+
+    // The client owns the open staged-capture file through OwnedFile, so a copy is deleted and a
+    // move hands the file to the new client; the moved-from client closes nothing.
+    SessionClient(const SessionClient&) = delete;
+    SessionClient& operator=(const SessionClient&) = delete;
+    SessionClient(SessionClient&&) = default;
+    SessionClient& operator=(SessionClient&&) = default;
+    ~SessionClient() {
+        dropPartialPull();
     }
 
     Link link() const {
@@ -78,6 +161,12 @@ public:
         return snapshot_.outcome;
     }
     uart::JournalState journalState() const {
+        // The board writes no journal for a Flipper-destination round, so it reports none; a
+        // Flipper-side journal that failed to publish reports failed, as a board journal would.
+        if(journalFailed_ && journalValid_ && journalBoot_ == boot_ &&
+           journalSession_ == snapshot_.session) {
+            return uart::JournalState::failed;
+        }
         return snapshot_.journal;
     }
 
@@ -108,6 +197,18 @@ public:
     // Feature bit 6: the board runs a self-test and reports the microSD mount state.
     bool supportsSelfTest() const {
         return supportsSelfTest_;
+    }
+    // Feature bit 7: the board serves the Flipper-card capture pull.
+    bool supportsFlipperCapture() const {
+        return supportsFlipperCapture_;
+    }
+    // The destination a round_status_mode reply reported for the running round, 0 board or 1
+    // Flipper. Valid only when hasRoundDestination() is true.
+    uint8_t roundDestination() const {
+        return snapshot_.dest;
+    }
+    bool hasRoundDestination() const {
+        return snapshot_.hasDest;
     }
     BoardCard cardState() const {
         return cardState_;
@@ -160,6 +261,12 @@ public:
         return snapshot_.mode;
     }
 
+    // The app version string the Flipper-side session journal records. The app sets it once at
+    // startup to FAP_VERSION; it must outlive the client, as the journal keeps the pointer.
+    void setAppVersion(const char* version) {
+        appVersion_ = version;
+    }
+
     // Reads the board firmware version once, before the next status read.
     void requestFirmware() {
         if(firmwareState_ != BoardFirmware::known) {
@@ -175,9 +282,12 @@ public:
         const size_t limit = supportsScan_    ? session::Profile::capacity :
                              supportsRounds() ? session::Profile::legacyCapacity :
                                                 1U;
+        // A card read still owed after a busy refusal decides the destination; a Start before its
+        // reply would send a card-less board round to the missing board card.
         return count > 0 && count <= limit && canMutate() && snapshot_.session != UINT32_MAX &&
                state() != uart::State::running && state() != uart::State::finalizing &&
-               scanState_ != uart::ScanState::running;
+               scanState_ != uart::ScanState::running &&
+               !(supportsSelfTest_ && cardState_ == BoardCard::reading);
     }
 
     bool scan(uint32_t now) {
@@ -215,12 +325,21 @@ public:
         return profile.add(target) && start(profile, now);
     }
 
-    bool start(const session::Profile& profile, uint32_t now, uint8_t modeId = 0) {
+    bool start(
+        const session::Profile& profile,
+        uint32_t now,
+        uint8_t modeId = 0,
+        uint8_t dest = uart::captureDestBoard) {
         if(!canStart(profile.size())) {
             return false;
         }
         requestedProfile_ = profile;
         requestedMode_ = modeId;
+        requestedDest_ = dest;
+        // A new round starts with no pulled captures recorded for its journal.
+        for(size_t index = 0; index < session::Profile::capacity; ++index) {
+            pulledSizes_[index] = 0;
+        }
         request(Request::start, now, &requestedProfile_);
         return true;
     }
@@ -247,13 +366,18 @@ public:
         reconnect(Link::lost, now);
     }
 
+    // The self-test and the card read both mount the board microSD inline, so their replies get a
+    // longer deadline than a plain read.
+    uint32_t replyDeadline() const {
+        if(pending_ == Request::selftest) {
+            return selfTestTimeoutMs;
+        }
+        return pending_ == Request::card ? cardTimeoutMs : requestTimeoutMs;
+    }
+
     void poll(uint32_t now) {
         if(pending_ != Request::none) {
-            // The board runs the self-test inline and answers only when it finishes, so its reply
-            // gets a longer deadline than a plain read.
-            const uint32_t deadline = pending_ == Request::selftest ? selfTestTimeoutMs :
-                                                                      requestTimeoutMs;
-            if(now - sentAt_ < deadline) {
+            if(now - sentAt_ < replyDeadline()) {
                 return;
             }
             // A read without a usable reply must not drop the link, or a board that answers in an
@@ -285,7 +409,7 @@ public:
                 request(Request::hello, now);
             } else if(firmwareState_ == BoardFirmware::reading) {
                 request(Request::firmware, now);
-            } else if(supportsSelfTest_ && cardState_ == BoardCard::reading) {
+            } else if(supportsSelfTest_ && cardState_ == BoardCard::reading && !cardDeferred_) {
                 request(Request::card, now);
             } else if(selfTestPending_) {
                 selfTestPending_ = false;
@@ -295,6 +419,10 @@ public:
                 request(Request::scan_stop, now);
             } else if(scanState_ == uart::ScanState::running) {
                 request(Request::scan_read, now);
+            } else if(pull_ == Pull::draining) {
+                request(Request::capture_read, now);
+            } else if(pull_ == Pull::acking) {
+                request(Request::capture_ack, now);
             } else if(supportsCaptureModes_ && modesPending_ && !modesTried_) {
                 // One modes attempt per cycle, then the status poll clears modesTried_, so a board
                 // that keeps failing modes cannot starve the status poll.
@@ -329,16 +457,33 @@ public:
     }
 
 private:
+    // The Flipper-card pull: not pulling, draining chunks over capture_read, or sending capture_ack.
+    enum class Pull {
+        idle,
+        draining,
+        acking
+    };
+    static constexpr const char* capturesDir = APP_DATA_PATH("captures");
+    static constexpr const char* partPath = APP_DATA_PATH("captures/pull.part");
+    static constexpr const char* journalPartPath = APP_DATA_PATH("captures/session.log.part");
+
+    // One formatted line of the Flipper-side session journal, terminator included.
+    static constexpr size_t journalLineCapacity = 200;
     static constexpr uint32_t requestTimeoutMs = 900;
     // The board runs the self-test inline (microSD mount, radio, a short probe, a test write), so
     // its reply can take a few seconds; give it a wider deadline than a plain read.
     static constexpr uint32_t selfTestTimeoutMs = 4000;
+    // The board answers a card read only after an inline microSD mount. With no card, the mount
+    // fails after about 1050 ms on the bench Devboard, past requestTimeoutMs. A card read cut off
+    // there leaves the card state unknown, and the round then goes to the missing board card.
+    static constexpr uint32_t cardTimeoutMs = 3000;
     static constexpr uint32_t reconnectMs = 300;
     static constexpr uint32_t pollMs = 350;
 
     bool mutationPending() const {
         return pending_ == Request::start || pending_ == Request::stop ||
-               pending_ == Request::scan || pending_ == Request::scan_stop;
+               pending_ == Request::scan || pending_ == Request::scan_stop ||
+               pending_ == Request::capture_ack;
     }
 
     bool canMutate() const {
@@ -359,8 +504,13 @@ private:
         cancelScanPending_ = false;
         modesTried_ = false;
         cardState_ = BoardCard::none;
+        cardDeferred_ = false;
         selfTestPending_ = false;
         selfTestRun_ = SelfTestRun::idle;
+        // Drop a partial pull: a fresh round_status_mode restarts it from the seal the board still
+        // holds. The pulled-slot marker stays, so a slot already acked is not pulled again.
+        dropPartialPull();
+        pull_ = Pull::idle;
         link_ = reason;
         pending_ = Request::none;
         length_ = 0;
@@ -422,6 +572,12 @@ private:
             return "card";
         case Request::selftest:
             return "selftest";
+        case Request::capture_read:
+            scope = snapshot_.session;
+            return "capture_read";
+        case Request::capture_ack:
+            scope = snapshot_.session;
+            return "capture_ack";
         case Request::status:
             expectsRound_ = supportsRounds_;
             expectsJournal_ = supportsJournal_;
@@ -455,6 +611,18 @@ private:
             *out++ = ' ';
             out = hex<2>(out, scanResults_.size());
         }
+        if(kind == Request::capture_read) {
+            *out++ = ' ';
+            out = hex<4>(out, pullOffset_);
+        }
+        if(kind == Request::capture_ack) {
+            *out++ = ' ';
+            out = hex<2>(out, pullSlot_);
+            const char* verdict = pullOk_ ? " ok" : " err";
+            const size_t verdictLength = strlen(verdict);
+            memcpy(out, verdict, verdictLength);
+            out += verdictLength;
+        }
         for(size_t index = 0; profile != nullptr && index < profile->size(); ++index) {
             const auto& target = (*profile)[index];
             *out++ = ' ';
@@ -468,6 +636,14 @@ private:
             memcpy(out, marker, sizeof(marker) - 1);
             out += sizeof(marker) - 1;
             out = hex<2>(out, requestedMode_);
+        }
+        // A Flipper-destination round carries a dest <1> tail; the board default (0) is omitted, so
+        // a board round keeps the plain line and a pre-bit-7 board is unchanged.
+        if(kind == Request::start && expectsRound_ && requestedDest_ != uart::captureDestBoard) {
+            const char marker[] = " dest ";
+            memcpy(out, marker, sizeof(marker) - 1);
+            out += sizeof(marker) - 1;
+            out = hex<1>(out, requestedDest_);
         }
         *out++ = '\n';
         send_(context_, frame, static_cast<size_t>(out - frame));
@@ -498,12 +674,9 @@ private:
            !uart::matchesReplyKey(reply.envelope.key, key_)) {
             return;
         }
-        // The self-test reply is slow by design; match the per-request deadline poll() waits, or a
-        // reply that legitimately arrives after requestTimeoutMs would match the key and then drop
-        // the link, discarding the result.
-        const uint32_t deadline = pending_ == Request::selftest ? selfTestTimeoutMs :
-                                                                  requestTimeoutMs;
-        if(now - sentAt_ >= deadline) {
+        // Match the deadline poll() waits, or a slow reply that arrives after requestTimeoutMs
+        // would match the key and then drop the link, discarding the result.
+        if(now - sentAt_ >= replyDeadline()) {
             transportLost(now);
             return;
         }
@@ -546,8 +719,17 @@ private:
             modesPending_ = false;
         }
         supportsSelfTest_ = (reply.features & uart::selfTestFeature) != 0;
+        // The pull follows the dest marker of round_status_mode, a bit-5 read, so bit 7 without bit
+        // 5 cannot work: such a board keeps the board card.
+        supportsFlipperCapture_ = supportsCaptureModes_ &&
+                                  (reply.features & uart::flipperCaptureFeature) != 0;
+        if(supportsFlipperCapture_ && firmwareState_ == BoardFirmware::none) {
+            // The Flipper-side journal records the board firmware version.
+            requestFirmware();
+        }
         // Read the microSD state once for this boot; the self-test waits for the operator.
         cardState_ = supportsSelfTest_ ? BoardCard::reading : BoardCard::none;
+        cardDeferred_ = false;
         selfTestRun_ = SelfTestRun::idle;
         selfTestPending_ = false;
         boot_ = reply.envelope.key.boot;
@@ -575,6 +757,10 @@ private:
             pending_ == Request::scan || pending_ == Request::scan_read ||
             pending_ == Request::scan_stop) {
             acceptScan(reply, now);
+        } else if(pending_ == Request::capture_read) {
+            acceptCaptureRead(reply, now);
+        } else if(pending_ == Request::capture_ack) {
+            acceptCaptureAck(reply, now);
         } else {
             acceptStatus(reply, now);
         }
@@ -585,10 +771,16 @@ private:
            reply.hasCard != (reply.code == uart::Code::ok)) {
             return;
         }
-        // An older or busy board refuses and leaves the state unknown; the link stays up.
-        cardState_ = !reply.hasCard ? BoardCard::none :
-                     reply.card     ? BoardCard::present :
-                                      BoardCard::absent;
+        // A busy board (a scan or a round runs) mounts no card: read again once the board is idle,
+        // or an unknown state sends the next round to a missing board card. Any other refusal
+        // leaves the state unknown for this boot; the link stays up.
+        if(reply.code == uart::Code::busy) {
+            cardDeferred_ = true;
+        } else {
+            cardState_ = !reply.hasCard ? BoardCard::none :
+                         reply.card     ? BoardCard::present :
+                                          BoardCard::absent;
+        }
         rememberMutation(reply.lastMutation);
         pending_ = Request::none;
         wait_ = {now, 0};
@@ -602,6 +794,15 @@ private:
         if(reply.hasSelfTest) {
             selfTest_ = reply.selfTest;
             selfTestRun_ = SelfTestRun::done;
+            // The microSD check mounts the card again, so its result replaces the connect-time
+            // state: the destination follows what Test board just showed.
+            if(reply.selfTest.sd == uart::CheckResult::pass) {
+                cardState_ = BoardCard::present;
+                cardDeferred_ = false;
+            } else if(reply.selfTest.sd == uart::CheckResult::fail) {
+                cardState_ = BoardCard::absent;
+                cardDeferred_ = false;
+            }
         } else {
             // A refusal, a busy board, or an older board: report the run as failed.
             selfTestRun_ = SelfTestRun::failed;
@@ -846,15 +1047,385 @@ private:
            (mutation && (reply.session != key_.scope || reply.lastMutation != key_.request))) {
             return;
         }
+        // The board marks a Flipper round only while it runs or finalizes, so remember it for the
+        // journal its terminal status triggers. The accepted Start also names it, for a round that
+        // ends between two polls.
+        if((pending_ == Request::start && requestedDest_ == uart::captureDestFlipper) ||
+           (reply.hasDest && reply.dest == uart::captureDestFlipper)) {
+            flipperRoundValid_ = true;
+            flipperRoundBoot_ = reply.envelope.key.boot;
+            flipperRoundSession_ = reply.session;
+        }
         acceptSnapshot(reply);
         rememberMutation(reply.lastMutation);
         if(!mutation) {
             link_ = Link::ready;
         }
+        if(cardDeferred_ && boardIdle()) {
+            cardDeferred_ = false;
+        }
         // The status poll ran this cycle; let the next cycle retry a still-pending modes read.
         modesTried_ = false;
         pending_ = Request::none;
         wait_ = {now, link_ == Link::ready ? pollMs : 0};
+        maybeStartPull(now);
+        maybeWriteJournal();
+    }
+
+    // Write the Flipper-side session journal once a Flipper-destination round reaches a terminal
+    // state. The board writes no journal for a dest-1 round, so this is the only record of its
+    // captures. Written once per session; a re-poll of the same finished round does not rewrite it.
+    void maybeWriteJournal() {
+        if(storage_ == nullptr || !supportsFlipperCapture_ || !flipperRoundValid_ ||
+           flipperRoundBoot_ != boot_ || flipperRoundSession_ != snapshot_.session) {
+            return;
+        }
+        const uart::State roundState = snapshot_.state;
+        if(roundState != uart::State::complete && roundState != uart::State::stopped &&
+           roundState != uart::State::error) {
+            return;
+        }
+        if(journalValid_ && journalBoot_ == boot_ && journalSession_ == snapshot_.session) {
+            return;
+        }
+        journalValid_ = true;
+        journalBoot_ = boot_;
+        journalSession_ = snapshot_.session;
+        withdrawUnsavedCaptures();
+        // One attempt per session: a fault on a full or pulled card does not retry on every poll,
+        // and journalState() reports it as failed.
+        journalFailed_ = !writeSessionJournal();
+    }
+
+    bool writeSessionJournal() {
+        const FS_Error dir = storage_common_mkdir(storage_, capturesDir);
+        if(dir != FSE_OK && dir != FSE_EXIST) {
+            return false;
+        }
+        char finalPath[64];
+        buildJournalPath(finalPath);
+        // Keep a journal already there. Firmware from before the marker fix also marks a finished
+        // round dest 1, so an app relaunched after it would write one with no pulled sizes over
+        // the journal of the client that pulled the round; rename overwrites, so check first.
+        if(storage_common_exists(storage_, finalPath)) {
+            return true;
+        }
+        File* file = storage_file_alloc(storage_);
+        if(!storage_file_open(file, journalPartPath, FSAM_WRITE, FSOM_CREATE_ALWAYS)) {
+            storage_file_free(file);
+            return false;
+        }
+        const size_t count = snapshot_.round.profile.size();
+        const char* firmwareName = firmware_[0] != '\0' ? firmware_ : "unknown";
+        char line[journalLineCapacity];
+        int header = snprintf(
+            line,
+            sizeof(line),
+            "format=airrounds-session-flipper-v1 dest=flipper\n"
+            "firmware=%s app=%s mode=%02x protocol=%02x\n"
+            "boot=%016" PRIx64 " session=%08" PRIx32 " state=%s outcome=%s points=%u\n",
+            firmwareName,
+            appVersion_,
+            static_cast<unsigned>(snapshot_.mode),
+            static_cast<unsigned>(uart::version),
+            boot_,
+            snapshot_.session,
+            uart::wireName(snapshot_.state),
+            uart::wireName(snapshot_.outcome),
+            static_cast<unsigned>(count));
+        bool ok = writeJournalChunk(file, line, header);
+        for(size_t index = 0; ok && index < count; ++index) {
+            const auto& target = snapshot_.round.profile[index];
+            const uart::Outcome result = snapshot_.round.results[index];
+            char name[64];
+            const char* pcap = "-";
+            if(result == uart::Outcome::saved) {
+                buildCaptureName(name, index, count);
+                pcap = name + sizeof(APP_DATA_PATH("captures/")) - 1;
+            }
+            const int written = snprintf(
+                line,
+                sizeof(line),
+                "point=%u bssid=%012" PRIx64 " channel=%u outcome=%s verified_file_size=%" PRIu32
+                " pcap=%s\n",
+                static_cast<unsigned>(index + 1),
+                session::addressValue(target),
+                static_cast<unsigned>(target.channel),
+                uart::wireName(result),
+                pulledSizes_[index],
+                pcap);
+            ok = ok && writeJournalChunk(file, line, written);
+        }
+        ok = storage_file_sync(file) && ok;
+        if(!storage_file_close(file)) {
+            ok = false;
+        }
+        storage_file_free(file);
+        if(ok) {
+            return publishJournal(finalPath);
+        }
+        storage_common_remove(storage_, journalPartPath);
+        return false;
+    }
+
+    static bool writeJournalChunk(File* file, const char* text, int length) {
+        if(length <= 0 || static_cast<size_t>(length) >= journalLineCapacity) {
+            return false;
+        }
+        const size_t wrote = storage_file_write(
+            file, reinterpret_cast<const uint8_t*>(text), static_cast<size_t>(length));
+        return wrote == static_cast<size_t>(length);
+    }
+
+    void buildJournalPath(char* finalPath) const {
+        const char prefix[] = APP_DATA_PATH("captures/session-");
+        memcpy(finalPath, prefix, sizeof(prefix) - 1);
+        char* cursor = finalPath + sizeof(prefix) - 1;
+        cursor = hex<16>(cursor, boot_);
+        *cursor++ = '-';
+        cursor = hex<8>(cursor, snapshot_.session);
+        const char suffix[] = ".log";
+        memcpy(cursor, suffix, sizeof(suffix));
+    }
+
+    bool publishJournal(const char* finalPath) {
+        if(storage_common_rename(storage_, journalPartPath, finalPath) == FSE_OK) {
+            return true;
+        }
+        storage_common_remove(storage_, journalPartPath);
+        return false;
+    }
+
+    // A point the board did not save keeps no published capture: its ok ack may have been lost
+    // with the link while the board's pull deadline expired, so the board recorded a storage error.
+    void withdrawUnsavedCaptures() {
+        const size_t count = snapshot_.round.profile.size();
+        for(size_t index = 0; index < count && index < session::Profile::capacity; ++index) {
+            if(pulledSizes_[index] == 0 ||
+               snapshot_.round.results[index] == uart::Outcome::saved) {
+                continue;
+            }
+            char path[64];
+            buildCaptureName(path, index, count);
+            storage_common_remove(storage_, path);
+            pulledSizes_[index] = 0;
+        }
+    }
+
+    // The slot the board names for the finalizing point: 0 for a single-target round, else the
+    // one-based point index, matching the board's captureSlot().
+    unsigned captureSlot() const {
+        return snapshot_.round.profile.size() == 1 ?
+                   0U :
+                   static_cast<unsigned>(snapshot_.round.next() + 1);
+    }
+
+    // Start a Flipper-card pull when a bit-7 board finalizes a dest-1 point whose capture this client
+    // has not yet resolved. A card that cannot stage the file goes straight to an err ack, so the
+    // board fails the point now rather than after its own pull deadline.
+    void maybeStartPull(uint32_t now) {
+        if(pull_ != Pull::idle || storage_ == nullptr || !supportsFlipperCapture_ ||
+           snapshot_.state != uart::State::finalizing || !snapshot_.hasDest ||
+           snapshot_.dest != uart::captureDestFlipper) {
+            return;
+        }
+        const unsigned slot = captureSlot();
+        if(pulledValid_ && pulledBoot_ == boot_ && pulledSession_ == snapshot_.session &&
+           pulledSlot_ == slot) {
+            return;
+        }
+        pullSlot_ = slot;
+        if(beginPull()) {
+            pull_ = Pull::draining;
+        } else {
+            pullOk_ = false;
+            pull_ = Pull::acking;
+        }
+        wait_ = {now, 0};
+    }
+
+    bool beginPull() {
+        const FS_Error dir = storage_common_mkdir(storage_, capturesDir);
+        if(dir != FSE_OK && dir != FSE_EXIST) {
+            return false;
+        }
+        captureFile_.adopt(storage_file_alloc(storage_));
+        if(!storage_file_open(captureFile_.get(), partPath, FSAM_WRITE, FSOM_CREATE_ALWAYS)) {
+            closeCaptureFile();
+            return false;
+        }
+        pullOffset_ = 0;
+        return true;
+    }
+
+    // A capture_read reply carries one chunk or the seal, with no round fields. A non-ok reply means
+    // the board no longer serves this capture, so stop retrying the slot.
+    void acceptCaptureRead(const uart::Reply& reply, uint32_t now) {
+        if(reply.hasRound || reply.hasScan || reply.hasFirmware || reply.hasJournal ||
+           reply.hasCard || reply.hasSelfTest) {
+            return;
+        }
+        if(reply.code != uart::Code::ok) {
+            abortPull(now);
+            return;
+        }
+        if(reply.session != snapshot_.session) {
+            return;
+        }
+        if(reply.hasSeal) {
+            finishPull(reply.sealSize, reply.sealCrc, now);
+            return;
+        }
+        if(!reply.hasCapture || reply.captureOffset != pullOffset_ ||
+           captureFile_.get() == nullptr) {
+            return;
+        }
+        const size_t wrote =
+            storage_file_write(captureFile_.get(), reply.captureData, reply.captureLength);
+        if(wrote != reply.captureLength) {
+            failPull(now);
+            return;
+        }
+        pullOffset_ += static_cast<uint32_t>(reply.captureLength);
+        pending_ = Request::none;
+        wait_ = {now, 0};
+    }
+
+    // Close the staged file, verify its size and CRC against the seal, publish it under captures/,
+    // and ack ok; any local fault acks err so the board marks the point a storage error.
+    void finishPull(uint32_t size, uint32_t crc, uint32_t now) {
+        File* file = captureFile_.release();
+        bool ok = file != nullptr && storage_file_sync(file);
+        if(file != nullptr) {
+            if(!storage_file_close(file)) {
+                ok = false;
+            }
+            storage_file_free(file);
+        }
+        ok = ok && pullOffset_ == size && verifyCapture(size, crc) && publishCapture();
+        if(!ok) {
+            storage_common_remove(storage_, partPath);
+        } else {
+            const unsigned index = pullSlot_ == 0 ? 0U : pullSlot_ - 1U;
+            if(index < session::Profile::capacity) {
+                pulledSizes_[index] = pullOffset_;
+            }
+        }
+        pullOk_ = ok;
+        pull_ = Pull::acking;
+        pending_ = Request::none;
+        wait_ = {now, 0};
+    }
+
+    bool verifyCapture(uint32_t size, uint32_t crc) {
+        File* file = storage_file_alloc(storage_);
+        bool ok = false;
+        if(storage_file_open(file, partPath, FSAM_READ, FSOM_OPEN_EXISTING)) {
+            CaptureReadFile reader(file);
+            ok = storage::pcap::validate(reader, size, crc);
+        }
+        storage_file_close(file);
+        storage_file_free(file);
+        return ok;
+    }
+
+    bool publishCapture() {
+        char finalPath[64];
+        buildFinalPath(finalPath);
+        // The SDK rename overwrites a stale capture of the same name.
+        return storage_common_rename(storage_, partPath, finalPath) == FSE_OK;
+    }
+
+    void buildFinalPath(char* out) const {
+        buildCaptureName(
+            out, pullSlot_ == 0 ? 0U : pullSlot_ - 1U, snapshot_.round.profile.size());
+    }
+
+    // captures/visit-<boot>-<session>[-<slot>].pcap; the slot is added only for a multi-point round,
+    // where more than one capture shares the session. slot is the one-based point index.
+    void buildCaptureName(char* out, size_t index, size_t count) const {
+        const char prefix[] = APP_DATA_PATH("captures/visit-");
+        memcpy(out, prefix, sizeof(prefix) - 1);
+        char* cursor = out + sizeof(prefix) - 1;
+        cursor = hex<16>(cursor, boot_);
+        *cursor++ = '-';
+        cursor = hex<8>(cursor, snapshot_.session);
+        if(count != 1) {
+            *cursor++ = '-';
+            cursor = hex<2>(cursor, static_cast<unsigned>(index + 1));
+        }
+        const char suffix[] = ".pcap";
+        memcpy(cursor, suffix, sizeof(suffix));
+    }
+
+    void acceptCaptureAck(const uart::Reply& reply, uint32_t now) {
+        if(reply.hasRound || reply.hasScan || reply.hasFirmware || reply.hasCapture ||
+           reply.hasSeal || reply.session != key_.scope) {
+            return;
+        }
+        rememberMutation(reply.lastMutation);
+        // An ok ack resolves the slot; a rejected ack means the board already moved past it. Either
+        // way the client stops pulling this slot and lets the status poll advance the round.
+        if(pullOk_ && reply.code != uart::Code::ok) {
+            // The board expired the pull and records a storage error for the point, so the
+            // capture this client published is withdrawn: a failed save leaves no sealed file.
+            char finalPath[64];
+            buildFinalPath(finalPath);
+            storage_common_remove(storage_, finalPath);
+            const unsigned index = pullSlot_ == 0 ? 0U : pullSlot_ - 1U;
+            if(index < session::Profile::capacity) {
+                pulledSizes_[index] = 0;
+            }
+        }
+        markPulled();
+        pull_ = Pull::idle;
+        pending_ = Request::none;
+        wait_ = {now, 0};
+    }
+
+    // A local write or verify fault: drop the staged file and ack err so the board fails the point.
+    void failPull(uint32_t now) {
+        closeCaptureFile();
+        storage_common_remove(storage_, partPath);
+        pullOk_ = false;
+        pull_ = Pull::acking;
+        pending_ = Request::none;
+        wait_ = {now, 0};
+    }
+
+    // The board no longer serves this capture: drop the staged file and stop pulling the slot.
+    void abortPull(uint32_t now) {
+        closeCaptureFile();
+        storage_common_remove(storage_, partPath);
+        markPulled();
+        pull_ = Pull::idle;
+        pending_ = Request::none;
+        wait_ = {now, 0};
+    }
+
+    void markPulled() {
+        pulledValid_ = true;
+        pulledBoot_ = boot_;
+        pulledSession_ = snapshot_.session;
+        pulledSlot_ = pullSlot_;
+    }
+
+    void closeCaptureFile() {
+        captureFile_.reset();
+    }
+
+    // A pull cut off by a lost link or an app exit leaves no staged file behind.
+    void dropPartialPull() {
+        if(captureFile_.get() != nullptr) {
+            closeCaptureFile();
+            storage_common_remove(storage_, partPath);
+        }
+    }
+
+    // No scan runs and no round is running or finalizing, so the board answers a card read.
+    bool boardIdle() const {
+        return scanState_ != uart::ScanState::running && snapshot_.state != uart::State::running &&
+               snapshot_.state != uart::State::finalizing;
     }
 
     void rememberMutation(uint64_t boardId) {
@@ -888,6 +1459,7 @@ private:
     bool modesPending_ = false;
     bool modesTried_ = false;
     uint8_t requestedMode_ = 0;
+    uint8_t requestedDest_ = uart::captureDestBoard;
     uint8_t boardModeCount_ = 0;
     uint8_t boardModeIds_[8]{};
     Link link_ = Link::connecting;
@@ -901,13 +1473,36 @@ private:
     uint32_t sentAt_ = 0;
     BoardFirmware firmwareState_ = BoardFirmware::none;
     bool supportsSelfTest_ = false;
+    bool supportsFlipperCapture_ = false;
     BoardCard cardState_ = BoardCard::none;
+    // The board answered the card read busy; read again once a status shows it idle.
+    bool cardDeferred_ = false;
     SelfTestRun selfTestRun_ = SelfTestRun::idle;
     bool selfTestPending_ = false;
     uart::SelfTest selfTest_;
     char firmware_[sizeof(uart::Reply::firmware)]{};
     char line_[uart::wireReplyCapacity]{};
     size_t length_ = 0;
+    Storage* storage_ = nullptr;
+    OwnedFile captureFile_;
+    Pull pull_ = Pull::idle;
+    uint32_t pullOffset_ = 0;
+    unsigned pullSlot_ = 0;
+    bool pullOk_ = false;
+    bool pulledValid_ = false;
+    uint64_t pulledBoot_ = 0;
+    uint32_t pulledSession_ = 0;
+    unsigned pulledSlot_ = 0;
+    const char* appVersion_ = "";
+    uint32_t pulledSizes_[session::Profile::capacity]{};
+    bool journalValid_ = false;
+    bool journalFailed_ = false;
+    // The last round this client saw marked dest 1, by boot and session.
+    bool flipperRoundValid_ = false;
+    uint64_t flipperRoundBoot_ = 0;
+    uint32_t flipperRoundSession_ = 0;
+    uint64_t journalBoot_ = 0;
+    uint32_t journalSession_ = 0;
 };
 
 } // namespace flipper

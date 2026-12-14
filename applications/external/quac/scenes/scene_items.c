@@ -133,7 +133,8 @@ bool scene_items_on_event(void* context, SceneManagerEvent event) {
                         scene_items_on_enter(app);
                         item_items_view_free(previous);
                     } else {
-                        dialog_message_show_storage_error(app->dialog, furi_string_get_cstr(error));
+                        dialog_message_show_storage_error(
+                            app->dialog, furi_string_get_cstr(error));
                     }
                     furi_string_free(error);
                 } else if(item->type == Item_Playlist && !strcmp(item->ext, ".qpl")) {

@@ -31,8 +31,12 @@ screen keeps BSSIDs and channels out of the interface. The list preserves
 matching selections and outcomes during rescans while AirRounds is open.
 
 **Capture mode** chooses the mode of the next round. Beacon is always available;
-**EAPOL** is available once the board lists it. **Flash board hardware** and
-**Test board** are empty menu entries. **About** shows the app version and the
+A restricted capture mode is available once the board lists it. **Flash board hardware** flashes
+the Devboard firmware and verifies the image. On a sync failure it prompts
+**Hold BOOT, tap RESET** to drive the board into the ROM serial loader so the
+sync retry catches it.
+**Test board** runs a self-test of the microSD card, the radio, the receive
+path, and an SD write. **About** shows the app version and the
 board firmware version. An older board with scan support shows **Unknown**.
 About is part of the scan menu only, so a board without scan support never shows
 it. Back returns to the menu.

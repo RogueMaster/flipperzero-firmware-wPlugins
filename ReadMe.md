@@ -160,6 +160,18 @@ This software is for experimental purposes only and is not meant for any illegal
 - OFW: [FuriHal: RTC: keep the running second on boot (By AndrewLuebke)](https://github.com/flipperdevices/flipperzero-firmware/pull/4541) (Already in RM)
 - OFW: [CLI: reset the cursor after a whitespace-only line (By Mr-JoE1)](https://github.com/flipperdevices/flipperzero-firmware/pull/4550)
 - OFW: NFC: [genuine-NXP SAK 0x24 for DESFire tag emulation (By Tristus1er)](https://github.com/flipperdevices/flipperzero-firmware/pull/4522)
+- Updated: [AirRounds v0.2: fix ESP32-S2 flash verification, including the status reply and binary MD5 digest (By pavelzaitsau)](https://github.com/pavelzaitsau/airrounds/blob/50344c9fbf194222ab15ee3666c5a0a81a24b601/flipper/esp_flasher.h)
+- Updated: [Archanoid Chess v1.0: recover stalled computer turns and save the game when holding Back to exit (By Prevo128)](https://github.com/Prevo128/archanoid-chess/commit/56ea27c48708bec005ecb3e1b0e71df7b3391863)
+- Added: [BitPal v1.0 (By GeekyDad4)](https://github.com/GeekyDad4/BitPal)
+- Updated: [Celebrity v1.6: expanded the built-in and editable name lists (By ccady)](https://github.com/ccady/Celebrity/commit/b60655d9022dd389d4573f1b7b94a8b63273c3b7)
+- Added: [Georgian Joker v0.7 (By georgegach)](https://github.com/georgegach/Flipper.Jokeri)
+- Added: [IR School v1.0 (By Baris Mert)](https://github.com/barismert98/ir-school)
+- Added: [LoRa Detect v0.2 (By Paul Timmins and Codex)](https://github.com/PaulTimmins/Flipper-LoRa-Detect-RX) - Receive-only LoRa and mesh packet viewer using the built-in CC1101
+- Added: [NFC RPG (By mattwhite7982)](https://github.com/mattwhite7982/flipper_rpg)
+- Added: [Rainbow LED v0.3 (By Floppa_King_Really)](https://github.com/FloppaKing356/flipper-rainbow-led)
+- Added: [Remote Doctor v1.0 (By Baris Mert)](https://github.com/barismert98/remote-doctor)
+- Updated: [WildBoar Lab v1.0.2: adjustable RF audio gate, frequency-filtered logs and FM seeking (By WildBoar-Lab)](https://github.com/WildBoar-Lab/WildBoar-Lab/commit/615acecbd8c1ec9d3a77c59a2113fe84960a7d6b)
+- Added: [WildBoar Link v1.0 (By WildBoar Lab)](https://github.com/WildBoar-Lab/WildBoar-Link) `Req: ESP32-S3 with WildBoar Link firmware`
 
 <a name="release"></a>
 
@@ -288,6 +300,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Avocado Zero v0.1.3 (By Endika)](https://github.com/Endika/flipper-avocado-zero) | `Games` |
 | [Banana v0.4 (By DrEverr)](https://github.com/DrEverr/FlipperApps) | `Games` |
 | [BeepBack v1.1 (By h4sw5q2wr9-byte)](https://github.com/h4sw5q2wr9-byte/BEEPBACK) | `Games` |
+| [BitPal v1.0 (By GeekyDad4)](https://github.com/GeekyDad4/BitPal) | `Games` |
 | [Blackjack v0.1 (By RocketGod)](https://github.com/RocketGod-Git/Flipper-Zero-Blackjack) | `Games` |
 | [BlackJack v1.1 (By teeebor)](https://github.com/teeebor/flipper_games) | `Games` |
 | [Bomberduck v1.3 (By leo-need-more-coffee)](https://github.com/leo-need-more-coffee/flipperzero-bomberduck) | `Games` |
@@ -297,7 +310,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [BzzBzz v0.3 (By ikiruneo)](https://github.com/ikiruneo/BzzBzz) | `Games` |
 | [CarJacker v1.0 (By RocketGod-git)](https://github.com/RocketGod-git/Flipper-Zero-CarJacker) | `Games` |
 | [Catacombs Of The Damned! v4.0 (By apfxtech)](https://github.com/apfxtech/FlipperCatacombs) | `Games` |
-| [Celebrity v1.5 (By ccady)](https://github.com/ccady/Celebrity) | `Games` |
+| [Celebrity v1.6 (By ccady)](https://github.com/ccady/Celebrity) | `Games` |
 | [Cell Lab v1.1 (By PilotOfAsuka)](https://github.com/PilotOfAsuka/cell_lab_fliperzero) | `Games` |
 | [Checkers v1.0 (By H4W9)](https://github.com/H4W9/FlipCheckers) | `Games` |
 | [Chess Clock (By ihatecsv)](https://github.com/ihatecsv/flipper_chess_clock) | `Games` |
@@ -361,6 +374,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [GameBoy Emu / FlipGB v5.1 (By D4C1-Labs & jgilchrist)](https://github.com/D4C1-Labs/Flipper-ARF) | `Games` |
 | [Gauntlet v1.0 (By at0m-b0mb)](https://github.com/at0m-b0mb/Gauntlet-FlipperZero) | `Games` |
 | [Geometry Dash v0.1 (By goosedev72-projects)](https://github.com/goosedev72-projects/flipperzero-geometryflip) | `Games` |
+| [Georgian Joker v0.7 (By georgegach)](https://github.com/georgegach/Flipper.Jokeri) | `Games` |
 | [Ghouls v0.6 (By jblanked)](https://github.com/jblanked/Ghouls-Flipper) `Req: ESP32` with [FliperHTTP Firmware](https://github.com/jblanked/FlipperHTTP) | `GPIO/ESP32` |
 | [Grimoire v0.1 (By rseufert)](https://github.com/rseufert/grimoire) | `Games` |
 | [Groks Adventure v0.15 (By DigiMancer3D)](https://github.com/DigiMancer3D/Groks_Adventure) | `Games` |
@@ -409,6 +423,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Mystic Balloon v3.0 (By apfxtech)](https://github.com/apfxtech/FlipperMysticBalloon) | `Games` |
 | [Nah 2 da Nah Nah Nah v0.2 (By DigiMancer3D)](https://github.com/DigiMancer3D/nah2nah3) | `Games` |
 | [Network Defender v1.2.1 (By w84death)](https://github.com/w84death/network-defender) | `Games` |
+| [NFC RPG (By mattwhite7982)](https://github.com/mattwhite7982/flipper_rpg) | `Games` |
 | [Nu Pogodi! (Ну, погоди!) v1.3 (By sionyx)](https://github.com/sionyx/flipper_nupogodi) | `Games` |
 | [NW Crawl v0.4 (By rseufert)](https://github.com/rseufert/nw_crawl) | `Games` |
 | [Optimal Blackjack v1.0 (By Optimal Blackjack)](https://github.com/blackjackprostudio/optimal-blackjack-flipper) - Blackjack strategy and card-counting trainer | `Games` |
@@ -849,6 +864,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [IR RAW Edit v1.0 (By Lechnio)](https://github.com/Lechnio/IR-RAW-Edit) - Trim, decode and merge infrared signal files | `Infrared` |
 | [IR Remote v1.1 (By Hong5489)](https://github.com/Hong5489/ir_remote) | `Infrared` |
 | [IR Remote Maker v1.0 (By lewisQ17)](https://github.com/lewisQ17/Momentum-Firmware) | `Infrared` |
+| [IR School v1.0 (By Baris Mert)](https://github.com/barismert98/ir-school) - Learn and compare infrared remote signals | `Infrared` |
 | [IR Scope v1.4 (By kallanreed)](https://github.com/kallanreed/unleashed-firmware/tree/dev/applications/external/ir_scope) | `Infrared` |
 | [IR Signal Generator v1.0 (By temboohms68)](https://github.com/temboohms68/Flipper-Zero-IR-Signal-Generator) | `Infrared` |
 | [IR Transfer WIP v0.1 (By WBP20)](https://github.com/WBP20/ir_transfer) | `Infrared` |
@@ -894,6 +910,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [ListEM v1.5 (By Clawzman)](https://github.com/Clawzman/Flipper_ListEM) - RFID/NFC/iButton UID dictionary generator | `Tools` |
 | [Logic Analyzer v1.1 (By g3gg0)](https://github.com/g3gg0/flipper-logic_analyzer) | `GPIO` |
 | [Longwave Clock v0.1 (By m7i-org)](https://github.com/m7i-org/flipper_longwave_clock) | `GPIO` |
+| [LoRa Detect v0.2 (By Paul Timmins and Codex)](https://github.com/PaulTimmins/Flipper-LoRa-Detect-RX) - Receive-only LoRa and mesh packet viewer using the built-in CC1101 | `Sub-GHz` |
 | [LoRa Relay v1.1.3 (By ElectronicCats)](https://github.com/ElectronicCats/flipper-SX1262-LoRa) `Req: SX1262 By ElectronicCats` | `GPIO` |
 | [LoRa Sample v1.1.3 (By ElectronicCats)](https://github.com/ElectronicCats/flipper-SX1262-LoRa) `Req: SX1262 By ElectronicCats` | `GPIO` |
 | [LoRa Talk v1.1 (By patr1k)](https://github.com/patr1k/loratalk) | `GPIO` |
@@ -1069,11 +1086,13 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Radar Scanner v2.0 (By MatthewKuKanich)](https://github.com/MatthewKuKanich/flipper-radar) `Req: RCWL-0516` | `GPIO/Sensors` |
 | [Radiation Sensor v1.0 (By sionyx)](https://github.com/sionyx/flipper_radsens) `Req: RadSens` | `GPIO/Sensors` |
 | [Radio Scanner v0.3 (By RocketGod)](https://github.com/RocketGod-Git/Flipper-Zero-Radio-Scanner) | `Sub-GHz` |
+| [Rainbow LED v0.3 (By Floppa_King_Really)](https://github.com/FloppaKing356/flipper-rainbow-led) - RGB effects for the built-in status LED | `Tools` |
 | [Ray Hunter Client v1.0 (By barkandbite)](https://github.com/barkandbite/flipper_suite) `Req: ESP32` | `GPIO/ESP32` |
 | [RC2014 ColecoVision (By ezod)](https://github.com/ezod/flipperzero-rc2014-coleco) | `GPIO` |
 | [RCWL-516 Motion Sensor (By ahmedafe1)](https://github.com/ahmedafe1/rcwl_0516-Flipperzero) | `GPIO/Sensors` |
 | [Reality Clock v4.1 (By Eris-Margeta)](https://github.com/Eris-Margeta/flipper-apps) | `Tools` |
 | [Remote Analyzer v1.0 (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware) | `Sub-GHz` |
+| [Remote Doctor v1.0 (By Baris Mert)](https://github.com/barismert98/remote-doctor) - Listen-only infrared remote tester | `Infrared` |
 | [Remote for CaiXianlin v1.0 (By anty-ce)](https://github.com/anty-ce/flipper_zero_caixianlin_remote) | `Sub-GHz` |
 | [Remote Maker (By gid9798)](https://github.com/DarkFlippers/unleashed-firmware/pull/487) | `Sub-GHz` |
 | [Resistance Calculator v1.4 (By instantiator)](https://github.com/instantiator/flipper-zero-experimental-apps) | `Tools` |
@@ -1277,7 +1296,8 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Wii EC Analyzer v1.1 (By csBlueChip)](https://github.com/csBlueChip/FlipperZero_WiiEC) | `GPIO` |
 | [WiiM Remote v0.1 (By zuyan9)](https://github.com/zuyan9/Flipper-Zero-WiiM-Remote) | `Bluetooth` |
 | [WikiFlip v1.4 (By RogerF5-Security)](https://github.com/RogerF5-Security/WikiFlip) - Offline cybersecurity dictionary | `Tools/Educational` |
-| [WildBoar Lab v1.0.1 (By WildBoar-Lab)](https://github.com/WildBoar-Lab/WildBoar-Lab) | `Sub-GHz` |
+| [WildBoar Lab v1.0.2 (By WildBoar-Lab)](https://github.com/WildBoar-Lab/WildBoar-Lab) | `Sub-GHz` |
+| [WildBoar Link v1.0 (By WildBoar Lab)](https://github.com/WildBoar-Lab/WildBoar-Link) `Req: ESP32-S3 with WildBoar Link firmware` | `GPIO/ESP32` |
 | [Wire Tester v1.1 (By unixispower)](https://gitlab.com/unixispower/flipper-wire-tester) | `GPIO` |
 | [wM-Buster v1.1.1 (By i12bp8)](https://github.com/i12bp8/wmbuster) - Wireless utility meter reader | `Sub-GHz` |
 | [WMBus Decoder v1.0 (By maresmar)](https://github.com/maresmar/wmbus-decoder) | `Sub-GHz` |

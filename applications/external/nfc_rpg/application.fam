@@ -1,0 +1,12 @@
+App(
+    appid="nfc_rpg",
+    name="NFC RPG",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="nfc_rpg_app",
+    stack_size=8 * 1024,
+    fap_icon="nfc_rpg.png",
+    fap_category="Games",
+    fap_author="mattwhite7982",
+    fap_weburl="https://github.com/mattwhite7982/flipper_rpg",
+    fap_description="NFC tag collection and turn-based RPG",
+)

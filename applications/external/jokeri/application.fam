@@ -1,0 +1,14 @@
+App(
+    appid="jokeri",
+    name="Georgian Joker",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="georgian_joker_app",
+    stack_size=4 * 1024,
+    fap_icon_assets="images",
+    fap_icon="images/gj-icon.png",
+    fap_category="Games",
+    fap_author="georgegach",
+    fap_weburl="https://joker.agentic.ge",
+    fap_version="0.7",
+    fap_description="The Georgian trick-taking card game: a full 24-deal pulka against three AI players",
+)

@@ -1,0 +1,15 @@
+App(
+    appid="remote_doctor",
+    name="Remote Doctor",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="remote_doctor_app",
+    sources=["*.c*", "!tests", "!tools"],
+    stack_size=4 * 1024,
+    fap_icon="icon.png",
+    targets=["f7"],
+    fap_category="Infrared",
+    fap_author="Baris Mert",
+    fap_weburl="https://github.com/barismert98/remote-doctor",
+    fap_version="1.0",
+    fap_description="Check if an infrared remote is healthy, listen-only",
+)

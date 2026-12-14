@@ -34,7 +34,7 @@ enum class State {
     error
 };
 // absence_confirmed (digit 5) is a per-point result only round_status_mode carries; the board
-// never sends it in T11. See docs/t11.md, "Client reply parser".
+// never sends it in T11. See docs/restricted-capture.md, "Client reply parser".
 enum class Outcome {
     none = 0,
     not_observed = 1,
@@ -60,6 +60,13 @@ constexpr uint8_t roundDetailFeature = 0x10;
 constexpr uint8_t captureModeFeature = 0x20; // Bit 5: the board lists capture modes and runs R5.
 constexpr uint8_t selfTestFeature =
     0x40; // Bit 6: the board runs a self-test and reports card state.
+constexpr uint8_t flipperCaptureFeature =
+    0x80; // Bit 7: the board serves the Flipper-card capture pull.
+
+// Capture destinations, one wire digit on the round-start grammar. Board is the default, so a round
+// with no dest tail, and any pre-bit-7 board, keeps the board card.
+constexpr uint8_t captureDestBoard = 0x00;
+constexpr uint8_t captureDestFlipper = 0x01;
 constexpr size_t wireReplyCapacity = 240;
 
 // One self-test check result, one wire character each: pass, fail, blocked, or not run.
@@ -206,6 +213,8 @@ struct Reply {
     char firmware[16]{}; // Up to 15 characters of digits and dots, then a terminator.
     bool hasMode = false;
     uint8_t mode = 0; // The round's capture-mode wire ID, from a round_status_mode reply.
+    bool hasDest = false;
+    uint8_t dest = 0; // The round's capture destination, from a bit-7 round_status_mode reply.
     bool hasModes = false;
     uint8_t modeCount = 0;
     uint8_t modeIds[8]{}; // The board's listed capture-mode wire IDs, from a modes reply.
@@ -213,6 +222,14 @@ struct Reply {
     bool card = false; // The microSD mount state from a card reply: true when mounted.
     bool hasSelfTest = false;
     SelfTest selfTest;
+    bool hasCapture = false;
+    uint32_t captureOffset = 0;
+    uint8_t captureData[64]{}; // Up to 64 raw bytes of one capture_read chunk.
+    size_t captureLength = 0;
+    bool hasSeal = false;
+    uint32_t sealSize =
+        0; // The staged capture's total size and CRC-32, from a capture_seal reply.
+    uint32_t sealCrc = 0;
 };
 
 inline bool readFirmware(Fields& fields, Reply& reply) {
@@ -330,27 +347,50 @@ inline bool readSelfTest(Fields& fields, Reply& reply) {
     return true;
 }
 
-inline bool readReplyDetails(Fields& fields, Reply& reply) {
-    if(fields.atEnd()) {
-        return true;
+// A capture_read reply appends `capture <offset:04x> <hex>`, up to 64 raw bytes (128 hex chars) of
+// the staged capture. Needs feature bit 7; carries no round fields.
+inline bool readCapture(Fields& fields, Reply& reply) {
+    uint64_t offset = 0;
+    if((reply.features & flipperCaptureFeature) == 0 || !fields.take().hex(4, offset)) {
+        return false;
     }
-    auto marker = fields.take();
-    if(marker.is("firmware")) {
-        return readFirmware(fields, reply);
+    const auto hexData = fields.take();
+    if(!fields.atEnd() || hexData.size == 0 || hexData.size % 2 != 0 ||
+       hexData.size > sizeof(reply.captureData) * 2) {
+        return false;
     }
-    if(marker.is("scan")) {
-        reply.hasScan = true;
-        return (reply.features & scanFeature) != 0 && readScanReply(fields, reply.scan);
+    reply.captureLength = hexData.size / 2;
+    for(size_t index = 0; index < reply.captureLength; ++index) {
+        uint64_t byte = 0;
+        const Field pair{hexData.data + index * 2, 2};
+        if(!pair.hex(2, byte)) {
+            return false;
+        }
+        reply.captureData[index] = static_cast<uint8_t>(byte);
     }
-    if(marker.is("modes")) {
-        return readModes(fields, reply);
+    reply.captureOffset = static_cast<uint32_t>(offset);
+    reply.hasCapture = true;
+    return true;
+}
+
+// A capture_seal reply appends `capture_seal <size:08x> <crc:08x>`, the staged capture's size and
+// CRC-32, with no data. Needs feature bit 7.
+inline bool readCaptureSeal(Fields& fields, Reply& reply) {
+    uint64_t size = 0;
+    uint64_t crc = 0;
+    if((reply.features & flipperCaptureFeature) == 0 || !fields.take().hex(8, size) ||
+       !fields.take().hex(8, crc) || !fields.atEnd()) {
+        return false;
     }
-    if(marker.is("card")) {
-        return readCard(fields, reply);
-    }
-    if(marker.is("selftest")) {
-        return readSelfTest(fields, reply);
-    }
+    reply.sealSize = static_cast<uint32_t>(size);
+    reply.sealCrc = static_cast<uint32_t>(crc);
+    reply.hasSeal = true;
+    return true;
+}
+
+// The optional markers a round-status reply carries before aps: journal, interrupted, mode, and
+// dest, each behind its feature bit and in that order. Advances marker past the last one present.
+inline bool readRoundTailMarkers(Fields& fields, Reply& reply, Field& marker) {
     if(marker.is("journal")) {
         if((reply.features & sessionJournalFeature) == 0 ||
            !readWireName(fields.take(), JournalState::failed, reply.journal)) {
@@ -378,6 +418,50 @@ inline bool readReplyDetails(Fields& fields, Reply& reply) {
         reply.mode = static_cast<uint8_t>(modeId);
         reply.hasMode = true;
         marker = fields.take();
+    }
+    if(marker.is("dest")) {
+        // A bit-7 round_status_mode reply inserts dest <0|1> after mode, before aps.
+        uint64_t dest = 0;
+        if((reply.features & flipperCaptureFeature) == 0 || !fields.take().hex(1, dest) ||
+           dest > 1) {
+            return false;
+        }
+        reply.dest = static_cast<uint8_t>(dest);
+        reply.hasDest = true;
+        marker = fields.take();
+    }
+    return true;
+}
+
+inline bool readReplyDetails(Fields& fields, Reply& reply) {
+    if(fields.atEnd()) {
+        return true;
+    }
+    auto marker = fields.take();
+    if(marker.is("firmware")) {
+        return readFirmware(fields, reply);
+    }
+    if(marker.is("scan")) {
+        reply.hasScan = true;
+        return (reply.features & scanFeature) != 0 && readScanReply(fields, reply.scan);
+    }
+    if(marker.is("modes")) {
+        return readModes(fields, reply);
+    }
+    if(marker.is("card")) {
+        return readCard(fields, reply);
+    }
+    if(marker.is("selftest")) {
+        return readSelfTest(fields, reply);
+    }
+    if(marker.is("capture")) {
+        return readCapture(fields, reply);
+    }
+    if(marker.is("capture_seal")) {
+        return readCaptureSeal(fields, reply);
+    }
+    if(!readRoundTailMarkers(fields, reply, marker)) {
+        return false;
     }
     reply.hasRound = marker.is("aps");
     return reply.hasRound && (reply.features & passiveRoundFeature) != 0 &&

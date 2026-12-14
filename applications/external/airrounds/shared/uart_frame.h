@@ -13,7 +13,10 @@
 namespace airrounds {
 namespace uart {
 
-constexpr size_t frameCapacity = 144;
+// The send and receive buffer for one command line. The longest command is a full-profile round
+// carrying both tails: '@01 <boot> <req> <scope> round' + 5 aps + ' mode XX' + ' dest X' + '\n' =
+// 148 bytes. The buffer holds it with a few bytes to spare.
+constexpr size_t frameCapacity = 152;
 constexpr uint64_t readRequestBit = uint64_t{1} << 63U;
 
 struct TimedByte {

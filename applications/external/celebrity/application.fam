@@ -20,6 +20,6 @@ App(
     fap_category="Games",
     fap_author="C. Conrad Cady",
     fap_weburl="https://github.com/ccady/Celebrity",
-    fap_version="1.5",
+    fap_version="1.6",
     fap_description="Describe a celebrity and your team guesses, then pass the Flipper on when the clock runs out.",
 )

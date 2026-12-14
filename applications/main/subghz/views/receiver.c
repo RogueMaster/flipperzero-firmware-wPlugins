@@ -320,7 +320,8 @@ static void subghz_view_receiver_fit_item_str(
         size_t nlen = name_len;
         while(nlen > 2) {
             nlen--;
-            while((nlen > 2) && subghz_view_receiver_is_trim_punct(raw[nlen - 1])) nlen--;
+            while((nlen > 2) && subghz_view_receiver_is_trim_punct(raw[nlen - 1]))
+                nlen--;
             furi_string_printf(out, "%.*s.. %.*s", (int)nlen, raw, (int)id_len, suffix);
             if(canvas_string_width(canvas, furi_string_get_cstr(out)) <= max_width) return;
         }

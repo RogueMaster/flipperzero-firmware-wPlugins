@@ -161,17 +161,39 @@ enum class FlashPhase {
     failed
 };
 
+// Debug log tag. `log debug` on the Flipper CLI shows these lines; see docs/device-debugging.md.
+constexpr const char* logTag = "AirRounds";
+
 struct App {
     App(Storage* storageHandle, uint64_t nonce)
-        : client(send, this, nonce)
+        : client(send, this, nonce, storageHandle)
         , store(storageHandle)
         , storage(storageHandle) {
+        client.setAppVersion(FAP_VERSION);
     }
 
     static void send(void* context, const char* bytes, size_t count) {
         auto& app = *static_cast<App*>(context);
         furi_hal_serial_tx(app.serial, reinterpret_cast<const uint8_t*>(bytes), count);
+        const size_t shown = count > 0 && bytes[count - 1] == '\n' ? count - 1 : count;
+        FURI_LOG_D(logTag, "uart tx %.*s", static_cast<int>(shown), bytes);
     }
+
+    // Collects board reply bytes into lines for the debug log. A line longer than the buffer is
+    // logged in pieces; the protocol parser sees every byte either way.
+    void logReceived(uint8_t byte) {
+        if(byte == '\n' || wireLogLength == sizeof(wireLog)) {
+            FURI_LOG_D(logTag, "uart rx %.*s", static_cast<int>(wireLogLength), wireLog);
+            wireLogLength = 0;
+            if(byte == '\n') {
+                return;
+            }
+        }
+        wireLog[wireLogLength++] = byte >= ' ' && byte <= '~' ? static_cast<char>(byte) : '?';
+    }
+
+    char wireLog[uart::wireReplyCapacity]{};
+    size_t wireLogLength = 0;
 
     flipper::SessionClient client;
     flipper::ProfileStorage store;
@@ -254,6 +276,12 @@ const char* actionLabel(Action action) {
         return "Results";
     case Action::last:
         return "Last result";
+    case Action::testBoard:
+        return "Retry";
+    case Action::flashBoard:
+        return "Retry";
+    case Action::flashConfirm:
+        return "Flash";
     default:
         return nullptr;
     }
@@ -294,6 +322,9 @@ constexpr size_t captureModeItem = 1;
 constexpr size_t flashBoardItem = 2;
 constexpr size_t testBoardItem = 3;
 constexpr size_t aboutItem = scanMenuSize - 1;
+// The manual home always lists the first entry, Access points, Last result, and Flash board
+// hardware. Only three rows fit the 64 px screen, so the list scrolls like the other long lists.
+constexpr size_t manualMenuRows = 4;
 
 size_t topRow(size_t focus, size_t visible = visibleNetworkRows) {
     return focus < visible ? 0 : focus - visible + 1;
@@ -318,10 +349,45 @@ bool readyToStart(const App& app) {
     return app.client.supportsScan() ? app.client.canStart(1) : canStart(app);
 }
 
-// A board with the microSD feature blocks Scan and Capture when it reports no card. An older board
-// never blocks, and the firmware round preflight is the backstop if the card is pulled later.
+// The destination a round writes to: the board /sd, the Flipper microSD, or neither.
+enum class CaptureDest {
+    board,
+    flipper,
+    none
+};
+
+// A write probe on the Flipper microSD. APP_DATA_PATH lives on the SD card, so a create-and-remove
+// there proves the card is present and writable without a storage_sd_status call.
+bool flipperCardUsable(const App& app) {
+    if(app.storage == nullptr) {
+        return false;
+    }
+    File* probe = storage_file_alloc(app.storage);
+    const bool opened =
+        storage_file_open(probe, APP_DATA_PATH(".sdprobe"), FSAM_WRITE, FSOM_CREATE_ALWAYS);
+    storage_file_close(probe);
+    storage_file_free(probe);
+    storage_common_remove(app.storage, APP_DATA_PATH(".sdprobe"));
+    return opened;
+}
+
+// Pick the destination for the next round. The board card is preferred; a bit-7 board with no board
+// card falls back to a usable Flipper card; otherwise neither card can take the capture.
+CaptureDest captureDestination(const App& app) {
+    // A board without the self-test feature never reports its card, so keep the T13 board path.
+    if(!app.client.supportsSelfTest() || !app.client.cardMissing()) {
+        return CaptureDest::board;
+    }
+    if(app.client.supportsFlipperCapture() && flipperCardUsable(app)) {
+        return CaptureDest::flipper;
+    }
+    return CaptureDest::none;
+}
+
+// Scan and Capture are refused only when no card can take the capture. The firmware round preflight
+// is the backstop if the selected card is pulled later.
 bool cardBlocks(const App& app) {
-    return app.client.supportsSelfTest() && app.client.cardMissing();
+    return captureDestination(app) == CaptureDest::none;
 }
 
 const char* checkText(uart::CheckResult result) {
@@ -427,7 +493,9 @@ const char* boardIssue(const App& app) {
     if(app.client.link() == Link::lost) {
         return "Devboard offline";
     }
-    if(app.client.link() == Link::ready) {
+    // Start waits for a card read the board still owes, which the status screens show as a check.
+    if(app.client.link() == Link::ready &&
+       !(app.client.supportsSelfTest() && app.client.cardState() == flipper::BoardCard::reading)) {
         return "Board unavailable";
     }
     return "Checking status";
@@ -486,9 +554,9 @@ void showStatus(Frame& frame, const App& app) {
         frame.row("AirRounds firmware");
     } else if(app.page == Page::board && !flipper::sessionBusy(client.state())) {
         title(frame, canStart(app) ? "Ready" : boardIssue(app));
-        frame.row(
-            client.supportsRounds() || app.profile.size() < 2 ? "Press Back for menu" :
-                                                                "Use newer board firmware");
+        if(!(client.supportsRounds() || app.profile.size() < 2)) {
+            frame.row("Use newer board firmware");
+        }
     } else if(app.restarted && !flipper::sessionBusy(client.state())) {
         title(frame, "Devboard restarted");
         frame.row("Check board SD");
@@ -532,7 +600,6 @@ void showStatus(Frame& frame, const App& app) {
         }
     } else if(client.state() == State::idle) {
         title(frame, readyToStart(app) ? "Ready" : boardIssue(app));
-        frame.row("Press Back for menu");
     } else {
         showOutcome(frame, currentRun(app), roundMode(app));
     }
@@ -570,43 +637,45 @@ void showHome(Frame& frame, const App& app) {
     if(app.restarted || (unconfirmedStart(app) && app.client.link() != Link::ready)) {
         first = HomeEntry::status;
     }
+    const char* firstLabel = "Session status";
+    Action firstAction = Action::status;
     switch(first) {
     case HomeEntry::status:
-        frame.row("Session status");
+        firstLabel = "Session status";
+        firstAction = Action::status;
         break;
     case HomeEntry::setup:
-        frame.row("Set up points");
+        firstLabel = "Set up points";
+        firstAction = Action::points;
         break;
     case HomeEntry::start:
-        frame.row("Start session");
+        firstLabel = "Start session";
+        firstAction = Action::review;
         break;
     case HomeEntry::board:
-        frame.row("Board status");
+        firstLabel = "Board status";
+        firstAction = Action::board;
         break;
     }
-    frame.row("Access points");
-    frame.row("Last result");
-    frame.selected = static_cast<int>(app.focus);
-    Action action = Action::last;
-    if(app.focus == 0) {
-        switch(first) {
-        case HomeEntry::status:
-            action = Action::status;
-            break;
-        case HomeEntry::setup:
-            action = Action::points;
-            break;
-        case HomeEntry::start:
-            action = Action::review;
-            break;
-        case HomeEntry::board:
-            action = Action::board;
-            break;
-        }
-    } else if(app.focus == 1) {
-        action = Action::points;
+    // Recovery: a failed flash leaves the Devboard in the ROM serial loader, so it stops answering
+    // the handshake and supportsScan() turns false, which hides the full menu's "Flash board
+    // hardware". Keep a flash entry here so a board that is down can still be reflashed; the flasher
+    // force-enters the ROM loader over EN/IO0 itself, and the active-image attestation still gates.
+    const char* const items[manualMenuRows] = {
+        firstLabel, "Access points", "Last result", "Flash board hardware"};
+    const Action actions[manualMenuRows] = {
+        firstAction, Action::points, Action::last, Action::flashBoard};
+    // A board that drops scan support (a failed flash leaves it in the ROM loader) can hand this
+    // branch a focus left over from the longer scan menu, so clamp it before indexing.
+    const size_t focus = app.focus < manualMenuRows ? app.focus : manualMenuRows - 1;
+    const size_t top = topRow(focus);
+    frame.scrollUp = top > 0;
+    frame.scrollDown = top + visibleNetworkRows < manualMenuRows;
+    frame.selected = static_cast<int>(focus - top);
+    for(size_t row = top; row < manualMenuRows && row < top + visibleNetworkRows; ++row) {
+        frame.row(items[row]);
     }
-    frame.binding = {action, app.focus, {}};
+    frame.binding = {actions[focus], focus, {}};
 }
 
 void profileAction(Frame& frame, const App& app, const char* pageTitle, Action action) {
@@ -623,9 +692,6 @@ void showScan(Frame& frame, const App& app) {
     if(app.scanStarted && app.client.scanState() == uart::ScanState::running) {
         title(frame, app.scanCancel ? "Canceling..." : "Scanning...");
         frame.row("Listening for networks");
-        if(!app.scanCancel) {
-            frame.row("Back to cancel");
-        }
         return;
     }
     title(frame, app.scanCancel ? "Cancel failed" : "Scan failed");
@@ -970,7 +1036,6 @@ void showFlash(Frame& frame, const App& app) {
         title(frame, "Active TX image");
         frame.row("Transmits deauth.");
         frame.row("Own network only.");
-        snprintf(frame.hint, sizeof(frame.hint), "%s", "OK to flash");
         frame.binding = {Action::flashConfirm, 0, {}};
         return;
     case FlashPhase::flashing: {
@@ -1000,7 +1065,6 @@ void showFlash(Frame& frame, const App& app) {
         if(app.flashError == FlashError::sync) {
             frame.row("Hold BOOT, tap RESET");
         }
-        snprintf(frame.hint, sizeof(frame.hint), "%s", "OK to retry");
         frame.binding = {Action::flashBoard, 0, {}};
         return;
     case FlashPhase::idle:
@@ -1021,7 +1085,6 @@ void showTestBoard(Frame& frame, const App& app) {
         return;
     case flipper::SelfTestRun::failed:
         frame.row("No response");
-        snprintf(frame.hint, sizeof(frame.hint), "%s", "Press OK to retry");
         frame.binding = {Action::testBoard, 0, {}};
         return;
     case flipper::SelfTestRun::idle:
@@ -1035,7 +1098,6 @@ void showTestBoard(Frame& frame, const App& app) {
     for(size_t index = 0; index < 4; ++index) {
         frame.row(names[index], checkText(checks[index]));
     }
-    snprintf(frame.hint, sizeof(frame.hint), "%s", "OK to run again");
     frame.binding = {Action::testBoard, 0, {}};
 }
 
@@ -1449,18 +1511,47 @@ void leaveScan(App& app) {
     }
 }
 
-void startCapture(App& app, const session::Profile& profile, uint32_t now) {
-    if(cardBlocks(app)) {
-        go(app, Page::card);
-        return;
+// Logs the Beacons list in screen order, so a bench script knows how many Down presses reach a row
+// and which BSSID each row targets. Row 0 is the top row.
+void logNetworks(const App& app) {
+    for(size_t row = 0; row < app.networks.size(); ++row) {
+        char name[25];
+        app.networks.label(row, name);
+        const auto& target = app.networks.targetAt(row);
+        FURI_LOG_I(
+            logTag,
+            "scan row=%u bssid=%012" PRIx64 " channel=%u name=%s",
+            static_cast<unsigned>(row),
+            session::addressValue(target),
+            static_cast<unsigned>(target.channel),
+            name);
     }
+}
+
+void startCapture(App& app, const session::Profile& profile, uint32_t now) {
     // A non-Beacon choice cannot start until the board confirms its mode list, as the hidden Start
     // button on the list already shows. The Right gesture reaches here too, so gate it here as
-    // well.
+    // well, before the destination check writes its Flipper card probe.
     if(app.captureMode != flipper::beaconModeIndex && app.client.modesPending()) {
         return;
     }
-    if(!app.client.start(profile, now, flipper::captureModes[app.captureMode].wireId)) {
+    const CaptureDest dest = captureDestination(app);
+    FURI_LOG_I(
+        logTag,
+        "round dest=%s selftest=%d cardMissing=%d flipperCapture=%d",
+        dest == CaptureDest::board   ? "board" :
+        dest == CaptureDest::flipper ? "flipper" :
+                                       "none",
+        app.client.supportsSelfTest() ? 1 : 0,
+        app.client.cardMissing() ? 1 : 0,
+        app.client.supportsFlipperCapture() ? 1 : 0);
+    if(dest == CaptureDest::none) {
+        go(app, Page::card);
+        return;
+    }
+    const uint8_t destId = dest == CaptureDest::flipper ? uart::captureDestFlipper :
+                                                          uart::captureDestBoard;
+    if(!app.client.start(profile, now, flipper::captureModes[app.captureMode].wireId, destId)) {
         return;
     }
     app.submitted = profile;
@@ -1618,8 +1709,15 @@ bool input(InputEvent* event, void* context) {
                 count = flipper::reportSize(app.selectedReport);
             } else if(app.page == Page::home && app.client.supportsScan()) {
                 count = scanMenuSize;
+            } else if(app.page == Page::home) {
+                count = manualMenuRows;
             }
             if(count != 0) {
+                // A shrinking list (the scan menu losing scan support, say) can leave focus past
+                // the last row; pull it onto the last row before stepping so the step lands right.
+                if(app.focus >= count) {
+                    app.focus = count - 1;
+                }
                 app.focus = (app.focus + (event->key == InputKeyDown ? 1U : count - 1U)) % count;
             }
             if(app.page == Page::networks) {
@@ -1823,6 +1921,7 @@ void tick(void* context) {
             uart::TimedByte byte{};
             if(furi_message_queue_get(app.rx, &byte, 0) == FuriStatusOk && !damaged) {
                 app.client.receive(byte);
+                app.logReceived(byte.value);
             }
         }
         if((pending == Request::status || pending == Request::start || pending == Request::stop) &&
@@ -1844,6 +1943,7 @@ void tick(void* context) {
         if(app.page == Page::scan && app.scanStarted) {
             if(app.client.scanState() == uart::ScanState::complete) {
                 app.networks.replace(app.client.scanResults());
+                logNetworks(app);
                 app.scanStarted = false;
                 app.selectionLimit = false;
                 enterNetworks(app);

@@ -28,7 +28,8 @@ SubGhzProtocolDecoderBase* subghz_scene_receiver_info_alloc_decoder_locked(SubGh
     SubGhzProtocolDecoderBase* decoder = protocol->decoder->alloc(subghz->txrx->environment);
     if(!decoder) return NULL;
     if(subghz_protocol_decoder_base_deserialize(
-           decoder, subghz_history_get_raw_data(subghz->history, index)) != SubGhzProtocolStatusOk) {
+           decoder, subghz_history_get_raw_data(subghz->history, index)) !=
+       SubGhzProtocolStatusOk) {
         protocol->decoder->free(decoder);
         return NULL;
     }
@@ -57,8 +58,8 @@ void subghz_scene_receiver_info_resume_read(SubGhz* subghz) {
     subghz_txrx_hopper_set_state(
         subghz->txrx,
         subghz->last_settings->enable_hopping ? SubGhzHopperStateRunning : SubGhzHopperStateOFF);
-    subghz->state_notifications =
-        subghz->history_full ? SubGhzNotificationStateIDLE : SubGhzNotificationStateRx;
+    subghz->state_notifications = subghz->history_full ? SubGhzNotificationStateIDLE :
+                                                         SubGhzNotificationStateRx;
 }
 
 static bool subghz_scene_receiver_info_update_parser_locked(SubGhz* subghz) {
@@ -115,7 +116,9 @@ static void subghz_scene_receiver_info_draw(SubGhz* subghz) {
     if(parsed) {
         const SubGhzRadioPreset* preset = subghz_history_get_radio_preset(subghz->history, index);
         furi_string_printf(
-            frequency, "%03ld.%02ld", preset->frequency / 1000000 % 1000,
+            frequency,
+            "%03ld.%02ld",
+            preset->frequency / 1000000 % 1000,
             preset->frequency / 10000 % 100);
         furi_string_printf(modulation, "%.2s", furi_string_get_cstr(preset->name));
         subghz_protocol_decoder_base_get_string(decoder, text);

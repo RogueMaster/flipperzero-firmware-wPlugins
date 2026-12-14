@@ -64,6 +64,10 @@ typedef struct {
     int rssi;
     bool sample_valid;
     bool rf_signal;
+    bool rf_gate_open_mode;
+    bool rf_gate_menu;
+    bool rf_gate_dirty;
+    int rf_gate_dbm;
     bool ook_active;
     BoarAudio audio;
     BoarAudio rf_audio_preference;
@@ -86,6 +90,7 @@ typedef struct {
 
     uint32_t log_index;
     uint32_t log_count;
+    uint32_t log_frequency;
     BoarLogEntry log_entry;
     bool log_valid;
 } BoarAir;

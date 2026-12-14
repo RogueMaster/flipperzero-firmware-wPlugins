@@ -55,6 +55,7 @@ typedef struct {
     uint16_t job_gen; /* the game the job belongs to */
     int job_ply; /* analysis: which position */
     uint32_t job_started;
+    uint32_t idle_since; /* the watchdog: since when nothing runs that should */
     uint32_t game_seed;
     /* the radio for online games, running only while the online code wants it */
     SubGhzTxRxWorker* radio;
@@ -718,6 +719,23 @@ static bool job_wanted(App* app) {
 static void engine_service(App* app, uint32_t now) {
     ChessState* s = &app->state;
     if(app->engine_busy && !job_wanted(app)) app->engine_stop = true; /* finishes quickly */
+
+    /* watchdog: nothing may leave the computer's turn, or "Thinking...",
+     * hanging. If no search runs and none is asked for, start one. */
+    bool want_move = chess_engine_turn(s) && s->screen == ScreenGame && !s->anim.active &&
+                     !s->engine_request;
+    bool stale_flag = s->engine_thinking && !s->engine_request && !s->hint_request;
+    if(!app->engine_busy && (want_move || stale_flag)) {
+        if(!app->idle_since) {
+            app->idle_since = now | 1;
+        } else if(now - app->idle_since > 1500) {
+            app->idle_since = 0;
+            s->engine_thinking = false;
+            if(chess_engine_turn(s)) s->engine_request = true;
+        }
+    } else {
+        app->idle_since = 0;
+    }
 
     /* safety net: every search has a time limit, so a job running far past
      * it means something went wrong; stop it instead of waiting forever */

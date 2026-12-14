@@ -1,0 +1,6 @@
+#ifndef WILDBOAR_LINK_BUILD_H
+#define WILDBOAR_LINK_BUILD_H
+
+#define LINK_BUILD_VERSION "1.0.0-rc.1"
+
+#endif

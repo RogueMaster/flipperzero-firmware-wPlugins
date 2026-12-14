@@ -239,14 +239,14 @@ Charles Babbage,male,real,dead,british,,,technology,modern,English inventor who 
 Grace Hopper,female,real,dead,american,,,technology,modern,American admiral who wrote an early compiler and popularized a term for bugs.
 John von Neumann,male,real,dead,hungarian,,,mathematics,modern,Hungarian-American thinker who designed the architecture of modern computers.
 Tim Berners-Lee,male,real,living,british,,,technology,modern,English engineer who invented the world wide web.
-Margaret Hamilton,female,real,living,american,,,technology,modern,American engineer who wrote the flight software for the moon landings.
+Margaret Hamilton,female,real,dead,american,,,technology,modern,American engineer who wrote the flight software for the moon landings.
 Dian Fossey,female,real,dead,american,,,science,modern,American zoologist who studied mountain gorillas and fought poaching.
 Konrad Lorenz,male,real,dead,austrian,,,science,modern,Austrian zoologist who studied imprinting in young birds.
 Edwin Hubble,male,real,dead,american,,,science,modern,American astronomer who showed that the universe is expanding.
 Thomas Edison,male,real,dead,american,,,technology,modern,American inventor whose laboratory produced the phonograph and a practical lamp.
 Alexander Graham Bell,male,real,dead,british,,,technology,modern,Scottish-born inventor who patented the telephone.
 Guglielmo Marconi,male,real,dead,italian,,,technology,modern,Italian inventor who sent the first radio signals across the Atlantic.
-Orville Wright,male,real,dead,american,,,technology,modern,American bicycle maker who flew the first powered aircraft.
+Orville Wright,male,real,dead,american,,,technology,modern,American bicycle maker who made the first powered flight.
 Karl Benz,male,real,dead,german,,,technology,modern,German engineer who built the first practical motor car.
 Henry Ford,male,real,dead,american,,,business,modern,American industrialist who used a moving line to build cheap cars.
 Rudolf Diesel,male,real,dead,german,,,technology,modern,German engineer who gave his name to a compression-ignition engine.
@@ -335,7 +335,7 @@ Alexander Pushkin,male,real,dead,russian,,,literature,modern,Russian poet who ga
 Jorge Luis Borges,male,real,dead,argentine,,,literature,modern,Argentine writer of labyrinths and infinite libraries.
 Pablo Neruda,male,real,dead,chilean,,,literature,modern,Chilean poet who wrote love poems and political odes.
 Isabel Allende,female,real,living,chilean,,,literature,modern,Chilean novelist who writes family sagas with a touch of magic.
-Mario Vargas Llosa,male,real,living,peruvian,,,literature,modern,Peruvian novelist who won the Nobel for his political and comic fiction.
+Mario Vargas Llosa,male,real,dead,peruvian,,,literature,modern,Peruvian novelist who won the Nobel for his political and comic fiction.
 James Joyce,male,real,dead,irish,,,literature,modern,Irish novelist who compressed a whole city into a single day.
 Oscar Wilde,male,real,dead,irish,,,literature,modern,Irish wit who wrote plays and a novel about a portrait that ages.
 W. B. Yeats,male,real,dead,irish,,,literature,modern,Irish poet who wrote of myth and revolution and old age.
@@ -408,7 +408,7 @@ Jimi Hendrix,male,real,dead,american,,,music,modern,American guitarist who bent 
 Janis Joplin,female,real,dead,american,,,music,modern,American singer whose raw blues voice burned out young.
 Jim Morrison,male,real,dead,american,,,music,modern,American singer and poet who fronted a psychedelic rock band.
 Johnny Cash,male,real,dead,american,,,music,modern,American singer who wrote of prisoners and trains and heartbreak.
-Dolly Parton,female,real,living,american,,,music,modern,American singer and songwriter from the Appalachian mountains.
+Dolly Parton,female,real,dead,american,,,music,modern,American singer and songwriter from the Appalachian mountains.
 Bruce Springsteen,male,real,living,american,,,music,modern,American songwriter who wrote of working lives in his home state.
 Edith Piaf,female,real,dead,french,,,music,modern,French singer whose ballads of loss became national treasures.
 Maria Callas,female,real,dead,,greek,,music,modern,Greek soprano whose dramatic acting transformed opera performance.
@@ -589,7 +589,7 @@ Levi Strauss,male,real,dead,german,,,business,modern,German-American merchant wh
 Milton Hershey,male,real,dead,american,,,business,modern,American confectioner who built a town around his factory.
 Richard Branson,male,real,living,british,,,business,modern,British entrepreneur who started an airline and a record label.
 Bill Gates,male,real,living,american,,,business,modern,American founder who then turned to global health giving.
-Warren Buffett,male,real,living,american,,,business,modern,American investor known for patient value investing.
+Warren Buffett,male,real,dead,american,,,business,modern,American investor known for patient value investing.
 Elon Musk,male,real,living,south-african,,,business,modern,South African born entrepreneur behind electric cars and reusable rockets.
 Jeff Bezos,male,real,living,american,,,business,modern,American founder who turned an online bookshop into everything.
 Mark Zuckerberg,male,real,living,american,,,business,modern,American founder who built the largest social network.
@@ -599,7 +599,7 @@ Jane Addams,female,real,dead,american,,,activism,modern,American reformer who fo
 Dorothea Dix,female,real,dead,american,,,activism,modern,American reformer who campaigned for better treatment of the mentally ill.
 Cesar Chavez,male,real,dead,american,,,activism,modern,American labour organizer who led a grape boycott.
 Betty Friedan,female,real,dead,american,,,activism,modern,American writer whose book questioned suburban contentment.
-Gloria Steinem,female,real,living,american,,,activism,modern,American writer and campaigner who co-founded a feminist magazine.
+Gloria Steinem,female,real,dead,american,,,activism,modern,American writer and campaigner who co-founded a feminist magazine.
 Angela Davis,female,real,living,american,,,activism,modern,American scholar and activist tried and acquitted in a notorious case.
 W. E. B. Du Bois,male,real,dead,american,,,activism,modern,American scholar who helped found a civil rights movement.
 Booker T. Washington,male,real,dead,american,,,activism,modern,American educator who built a college for Black students.
@@ -991,7 +991,7 @@ Keith Richards,male,real,living,british,,,music,modern,British guitarist known f
 Roger Daltrey,male,real,living,british,,,music,modern,British singer who swung a microphone on stage.
 Pete Townshend,male,real,living,british,,,music,modern,British guitarist who wrote rock operas.
 Axl Rose,male,real,living,american,,,music,modern,American singer who fronted a hard rock band.
-Brian Wilson,male,real,living,american,,,music,modern,American songwriter who built lush vocal harmonies for a surf band.
+Brian Wilson,male,real,dead,american,,,music,modern,American songwriter who built lush vocal harmonies for a surf band.
 Ray Charles,male,real,dead,american,,,music,modern,American pianist and singer who blended gospel and blues.
 Otis Redding,male,real,dead,american,,,music,modern,American soul singer known for his raw delivery.
 Sam Cooke,male,real,dead,american,,,music,modern,American soul singer who also ran a record label.
@@ -1085,7 +1085,7 @@ George Washington Carver,male,real,dead,american,,,science,modern,American agric
 Samuel Morse,male,real,dead,american,,,technology,modern,American inventor whose code carried messages along wires.
 Eli Whitney,male,real,dead,american,,,technology,modern,American inventor who made cotton profitable to clean.
 James Watt,male,real,dead,,scottish,,technology,renaissance,Scottish engineer whose improvements powered the industrial age.
-Wilbur Wright,male,real,dead,american,,,technology,modern,American bicycle maker who flew the first powered aircraft.
+Wilbur Wright,male,real,dead,american,,,technology,modern,American bicycle maker who flew a little longer than his brother.
 Alfred Nobel,male,real,dead,swedish,,,technology,modern,Swedish inventor of dynamite who left his fortune for prizes.
 Anders Celsius,male,real,dead,,swedish,,science,renaissance,Swedish astronomer who devised a temperature scale.
 Daniel Fahrenheit,male,real,dead,,german,,science,renaissance,German physicist who devised another temperature scale.
@@ -1267,8 +1267,8 @@ Derek Jeter,male,real,living,american,,,sport,modern,American baseball shortstop
 Mark Spitz,male,real,living,american,,,sport,modern,American swimmer who won seven golds at one games.
 Mary Lou Retton,female,real,living,american,,,sport,modern,American gymnast who won the all around title.
 Ian McKellen,male,real,living,british,,film,,modern,British actor who plays wizards and mutants.
-Patrick Stewart,male,real,living,british,,film,,modern,British actor who captains a starship and leads mutants.
-Michael Caine,male,real,living,british,,film,,modern,British actor with a distinctive accent and many films.
+Patrick Stewart,male,real,dead,british,,film,,modern,British actor who captains a starship and leads mutants.
+Michael Caine,male,real,dead,british,,film,,modern,British actor with a distinctive accent and many films.
 Sean Connery,male,real,dead,scottish,,film,,modern,Scottish actor who first played a famous spy.
 Gary Oldman,male,real,living,british,,film,,modern,British actor known for total transformation.
 Christian Bale,male,real,living,british,,film,,modern,British actor who changes his body for roles.
@@ -1277,7 +1277,7 @@ Russell Crowe,male,real,living,new-zealander,,film,,modern,New Zealand actor who
 Mel Gibson,male,real,living,australian,,film,,modern,Australian actor and director of historical epics.
 Bruce Willis,male,real,dead,american,,film,,modern,American actor who walked barefoot through a tower block.
 Sylvester Stallone,male,real,living,american,,film,,modern,American actor who created a boxer and a soldier.
-Chuck Norris,male,real,living,american,,film,,modern,American martial artist and actor.
+Chuck Norris,male,real,dead,american,,film,,modern,American martial artist and actor.
 Jet Li,male,real,living,chinese,,film,,modern,Chinese martial artist who became a film star.
 Judi Dench,female,real,living,british,,film,,modern,British actress who played a spymaster.
 Helen Mirren,female,real,living,british,,film,,modern,British actress who played queens and detectives.
@@ -1372,7 +1372,7 @@ Amedeo Modigliani,male,real,dead,italian,,,art,modern,Italian painter of elongat
 Marc Chagall,male,real,dead,russian,,,art,modern,Russian painter who floated figures over village rooftops.
 Paul Klee,male,real,dead,swiss,,,art,modern,Swiss painter who drew on children's art and music.
 Marcel Duchamp,male,real,dead,french,,,art,modern,French artist who put a urinal in an exhibition.
-David Hockney,male,real,living,british,,,art,modern,British painter of bright Californian swimming pools.
+David Hockney,male,real,dead,british,,,art,modern,British painter of bright Californian swimming pools.
 Banksy,,real,living,british,,,art,modern,Anonymous street artist whose stencils sell for millions.
 Keith Haring,male,real,dead,american,,,art,modern,American artist of dancing figures and public murals.
 Willem de Kooning,male,real,dead,dutch,,,art,modern,Dutch-American painter of turbulent abstract figures.
@@ -1736,7 +1736,7 @@ Elmore Leonard,male,real,dead,american,,,literature,modern,American writer whose
 John Grisham,male,real,living,american,,,literature,modern,American lawyer turned writer of legal thrillers.
 Tom Clancy,male,real,dead,american,,,literature,modern,American writer of military and intelligence thrillers.
 Robert Ludlum,male,real,dead,american,,,literature,modern,American writer of amnesiac spy thrillers.
-Frederick Forsyth,male,real,living,british,,,literature,modern,English writer of meticulous political thrillers.
+Frederick Forsyth,male,real,dead,british,,,literature,modern,English writer of meticulous political thrillers.
 Ken Follett,male,real,living,british,,,literature,modern,Welsh writer of historical epics and spy stories.
 Lee Child,male,real,living,british,,,literature,modern,English writer who created a drifter ex military policeman.
 Michael Connelly,male,real,living,american,,,literature,modern,American writer of detective novels set in Los Angeles.
@@ -1781,7 +1781,7 @@ Little Red Hen,female,fictional,living,british,,,literature,,Hen who bakes bread
 Peter Cottontail,male,fictional,living,american,,,literature,,Rabbit who hops down the bunny trail.
 Rose Red,female,fictional,living,german,,,literature,medieval,Sister who is bold and outgoing where her sibling is quiet.
 Solomon Grundy,male,fictional,living,british,,,folklore,,Man whose whole life is told in a single week.
-Lech Walesa,male,real,living,polish,,,politics,modern,Polish shipyard electrician who led a trade union movement and became president.
+Lech Walesa,male,real,living,polish,,,politics,modern,Polish shipyard electrician who led a union and became president.
 Bambi,male,fictional,living,american,,film,,,Deer who grows up in a forest with his friends.
 Thumper,male,fictional,living,american,,film,,,Rabbit who drums his foot when he is agitated.
 Flower,female,fictional,living,american,,film,,,Skunk who befriends a young deer.
@@ -1834,11 +1834,11 @@ Andrew Cuomo,male,real,living,american,,,politics,modern,American governor who r
 Jesse Ventura,male,real,living,american,,,politics,modern,American wrestler who became a state governor.
 Sonny Bono,male,real,dead,american,,,music,modern,American singer and partner who became a congressman.
 Donald Rumsfeld,male,real,dead,american,,,politics,modern,American defence secretary during two wars.
-Dick Cheney,male,real,living,american,,,politics,modern,American vice president known for his influence.
+Dick Cheney,male,real,dead,american,,,politics,modern,American vice president known for his influence.
 Robert McNamara,male,real,dead,american,,,politics,modern,American defence secretary during a long war.
 Krazy Kat,,fictional,living,american,,comic,,modern,Comic strip cat in an impossible desert landscape.
 Jimmie Walker,male,real,living,american,,tv,,modern,American comedian who played a tall joking son on a sitcom.
-Tim Curry,male,real,living,british,,film,,modern,British actor who played a sweet transvestite and a clown.
+Tim Curry,male,real,dead,british,,film,,modern,British actor who played a sweet transvestite and a clown.
 Meriwether Lewis,male,real,dead,american,,,exploration,modern,American explorer who led an expedition up a great river.
 William Clark,male,real,dead,american,,,exploration,modern,American soldier who mapped the west with his partner.
 Kit Carson,male,real,dead,american,,,exploration,modern,American frontiersman and scout of the old west.
@@ -1875,7 +1875,7 @@ Isabel Sanford,female,real,dead,american,,tv,,modern,American actress who played
 Carroll O'Connor,male,real,dead,american,,tv,,modern,American actor who played a bigoted patriarch.
 Jean Stapleton,female,real,dead,american,,tv,,modern,American actress who played a sweet voiced wife.
 Alan Alda,male,real,living,american,,tv,,modern,American actor who played an army surgeon.
-Loretta Swit,female,real,living,american,,tv,,modern,American actress who played a head nurse.
+Loretta Swit,female,real,dead,american,,tv,,modern,American actress who played a head nurse.
 Jamie Farr,male,real,living,american,,tv,,modern,American actor who wore dresses to get out of the army.
 Ted Knight,male,real,dead,american,,tv,,modern,American actor who played a pompous news anchor.
 Valerie Harper,female,real,dead,american,,tv,,modern,American actress who played a wisecracking neighbour.
@@ -1953,7 +1953,7 @@ Carlos Santana,male,real,living,mexican,,,music,modern,Mexican guitarist who fus
 Stevie Ray Vaughan,male,real,dead,american,,,music,modern,American blues guitarist who died young.
 Slash,male,real,living,british,,,music,modern,British guitarist with a top hat and a Les Paul.
 Angus Young,male,real,living,australian,,,music,modern,Australian guitarist in a schoolboy uniform.
-Ozzy Osbourne,male,real,living,british,,,music,modern,British singer who bit the head off a bat.
+Ozzy Osbourne,male,real,dead,british,,,music,modern,British singer who bit the head off a bat.
 Ronnie James Dio,male,real,dead,american,,,music,modern,American singer who popularised a hand gesture.
 Dave Grohl,male,real,living,american,,,music,modern,American drummer who became a frontman.
 Thom Yorke,male,real,living,british,,,music,modern,British singer of anxious electronic rock.
@@ -2039,7 +2039,7 @@ Hadrian,male,real,dead,,roman,,politics,classical,Roman emperor who built a wall
 Commodus,male,real,dead,,roman,,politics,classical,Roman emperor who fought as a gladiator in the arena.
 Domitian,male,real,dead,,roman,,politics,classical,Roman emperor of a harsh and suspicious reign.
 Diocletian,male,real,dead,,roman,,politics,classical,Roman emperor who split the empire into four parts.
-Brigitte Bardot,female,real,living,french,,film,,modern,French actress who became a symbol of a generation.
+Brigitte Bardot,female,real,dead,french,,film,,modern,French actress who became a symbol of a generation.
 Catherine Deneuve,female,real,living,french,,film,,modern,French actress famed for her cool elegance.
 Alain Delon,male,real,living,french,,film,,modern,French actor with striking looks and a hard edge.
 Juliette Binoche,female,real,living,french,,film,,modern,French actress of international art house films.
@@ -2071,7 +2071,7 @@ Cat Stevens,male,real,living,british,,,music,modern,British singer who converted
 Gordon Lightfoot,male,real,dead,canadian,,,music,modern,Canadian songwriter who sang of shipwrecks and railways.
 Jim Croce,male,real,dead,american,,,music,modern,American songwriter who died in a plane crash at thirty.
 Marilyn vos Savant,female,real,living,american,,,mathematics,modern,American writer listed as having the highest recorded IQ.
-Robert Jarvik,male,real,living,american,,,medicine,modern,American physician who designed an artificial heart.
+Robert Jarvik,male,real,dead,american,,,medicine,modern,American physician who designed an artificial heart.
 Radagast the Brown,male,fictional,living,,british,book,,medieval,Wizard who cares for birds and beasts rather than people.
 Saruman,male,fictional,dead,,british,book,,medieval,Wizard who betrays his order for the promise of power.
 Louis Prima,male,real,dead,american,,,music,modern,American bandleader who sang in a rasping swing style.
@@ -2204,7 +2204,2072 @@ Thornton Wilder,male,real,dead,american,,stage,literature,modern,American playwr
 Edward Albee,male,real,dead,american,,stage,literature,modern,American playwright known for a vicious marital confrontation.
 Neil Simon,male,real,dead,american,,stage,literature,modern,American playwright who mined his own life for comedy.
 David Mamet,male,real,living,american,,stage,literature,modern,American playwright known for staccato dialogue.
-Tom Stoppard,male,real,living,british,,stage,literature,modern,British playwright of wordplay and ideas.
+Tom Stoppard,male,real,dead,british,,stage,literature,modern,British playwright of wordplay and ideas.
 Harold Pinter,male,real,dead,british,,stage,literature,modern,British playwright of menace and long pauses.
 Henrik Ibsen,male,real,dead,norwegian,,stage,literature,modern,Norwegian playwright who wrote of a woman leaving her husband.
 Federico Garcia Lorca,male,real,dead,spanish,,stage,literature,modern,Spanish poet and playwright who wrote of blood and honour.
+Daryl Hannah,female,real,living,american,,film,,modern,American actress who swam in Splash and ran in Blade Runner.
+Bo Derek,female,real,living,american,,film,,modern,American actress and model who starred in the film Ten.
+El Cid,male,real,dead,spanish,,,military,medieval,Castilian knight who took Valencia from the Moors and became a hero of Spain.
+Omar Sharif,male,real,dead,egyptian,,film,,modern,Egyptian actor who found fame in Lawrence of Arabia and Doctor Zhivago.
+Treebeard,male,fictional,living,,british,book,,medieval,Ancient Ent who leads the trees of Fangorn against Saruman.
+Ivana Trump,female,real,dead,czech,,,business,modern,Czech-born businesswoman and first wife of Donald Trump.
+Melania Trump,female,real,living,slovenian,,,politics,modern,Slovenian-born model who became first lady of the United States.
+Dudley Do-Right,male,fictional,living,canadian,,cartoon,,modern,Mountie hero of the Rocky and Bullwinkle cartoons who always saves Nell.
+Snidely Whiplash,male,fictional,living,,,cartoon,crime,modern,Moustache-twirling villain who ties women to railway tracks.
+Dr. No,male,fictional,living,,,film,crime,modern,Bond villain who plots to wreck American rocket launches from his island.
+Goldfinger,male,fictional,living,,,film,crime,modern,Bond villain who plans to irradiate the gold inside Fort Knox.
+Octopussy,female,fictional,living,,,film,crime,modern,Smuggling queen who lives on an island of women and helps Bond.
+Pussy Galore,female,fictional,living,,,book,crime,modern,Bond's pilot adversary in Goldfinger who turns against her employer.
+Paul Allen,male,real,dead,american,,,technology,modern,Microsoft co-founder who later funded private space flight.
+James Stewart,male,real,dead,american,,film,,modern,American actor with a drawl who played ordinary men in extraordinary situations.
+Robert Redford,male,real,dead,american,,film,,modern,American actor and director who founded the Sundance festival.
+Steve McQueen,male,real,dead,american,,film,,modern,American actor known for cool under pressure and his own stunts.
+Jane Fonda,female,real,living,american,,film,activism,modern,American actress and activist who led an exercise craze and protested a war.
+Dustin Hoffman,male,real,living,american,,film,,modern,American actor who played the lead in The Graduate and Rain Man.
+Gregory Peck,male,real,dead,american,,film,,modern,American actor who played the lawyer Atticus Finch.
+Kirk Douglas,male,real,dead,american,,film,,modern,American actor with a famous chin and a very long career.
+Ava Gardner,female,real,dead,american,,film,,modern,American actress known for her beauty and stormy marriages.
+Rita Hayworth,female,real,dead,american,,film,,modern,American actress and dancer who was a wartime pin-up.
+Lauren Bacall,female,real,dead,american,,film,,modern,American actress with a smoky voice and a famous screen partnership.
+Shirley Temple,female,real,dead,american,,film,politics,modern,American child star who later served as an ambassador.
+Bing Crosby,male,real,dead,american,,music,,modern,American singer and actor with a warm baritone.
+Roger Moore,male,real,dead,british,,film,,modern,British actor who played Bond with a raised eyebrow.
+Peter O'Toole,male,real,dead,irish,,film,,modern,Irish actor who crossed the desert in Lawrence of Arabia.
+Richard Burton,male,real,dead,british,,film,,modern,British actor with a voice made for verse.
+Woody Allen,male,real,living,american,,film,,modern,American director and comic who made New York his subject.
+Ed Sullivan,male,real,dead,american,,tv,,modern,American host whose show introduced the Beatles to the country.
+Bob Barker,male,real,dead,american,,tv,,modern,American game show host who asked viewers to have their pets fixed.
+Alex Trebek,male,real,dead,canadian,,tv,,modern,Canadian host of a quiz show where the answers came first.
+Pat Sajak,male,real,living,american,,tv,,modern,American host of a wheel spinning word game.
+Vanna White,female,real,living,american,,tv,,modern,American hostess who turns the letters on a game show.
+Regis Philbin,male,real,dead,american,,tv,,modern,American host of morning chat and quiz shows.
+Dick Clark,male,real,dead,american,,tv,,modern,American host of a dance show and a New Year countdown.
+Carol Burnett,female,real,living,american,,tv,,modern,American comic and variety show host.
+Mary Tyler Moore,female,real,dead,american,,tv,,modern,American actress who played a single woman making it on her own.
+Jackie Gleason,male,real,dead,american,,tv,,modern,American comic who played a blustering bus driver.
+William Shatner,male,real,living,canadian,,tv,,modern,Canadian actor who played Captain Kirk.
+Leonard Nimoy,male,real,dead,american,,tv,,modern,American actor who played the Vulcan Spock.
+Mr. T,male,real,living,american,,tv,,modern,American actor and wrestler known for gold chains and a mohawk.
+Edith Bunker,female,fictional,living,american,,tv,,modern,Archie's kind-hearted wife who often gets the last word by accident.
+Ethel Mertz,female,fictional,living,american,,tv,,modern,Lucy's landlady and partner in mischief.
+Columbo,male,fictional,living,american,,tv,crime,modern,Rumpled detective who solves the case after one more question.
+Kojak,male,fictional,living,american,,tv,crime,modern,Bald New York detective with a lollipop and a catchphrase.
+MacGyver,male,fictional,living,american,,tv,science,modern,Secret agent who escapes traps with tape and a pocket knife.
+Freddy Krueger,male,fictional,living,,,film,crime,modern,Dream demon who kills teenagers in their sleep.
+Fats Domino,male,real,dead,american,,music,,modern,American pianist who found his thrill on Blueberry Hill.
+Bo Diddley,male,real,dead,american,,music,,modern,American guitarist with a trademark beat and box guitar.
+Nat King Cole,male,real,dead,american,,music,,modern,American singer and pianist with a velvet voice.
+Sugar Ray Leonard,male,real,living,american,,,sport,modern,American boxer with fast hands and a bright smile.
+Wilt Chamberlain,male,real,dead,american,,,sport,modern,American basketball center who once scored a hundred points.
+Bill Russell,male,real,dead,american,,,sport,modern,American center who won eleven championships.
+Larry Bird,male,real,living,american,,,sport,modern,American forward who shot and talked with equal confidence.
+Jerry Rice,male,real,living,american,,,sport,modern,American receiver who caught more passes than anyone.
+Gordie Howe,male,real,dead,canadian,,,sport,modern,Canadian hockey player known as Mr Hockey.
+Bobby Orr,male,real,living,canadian,,,sport,modern,Canadian defenceman who flew through the air after the winning goal.
+Lionel Messi,male,real,living,argentine,,,sport,modern,Argentine footballer who finally won the World Cup.
+Rafael Nadal,male,real,living,spanish,,,sport,modern,Spanish tennis champion who ruled the clay courts.
+Usain Bolt,male,real,living,jamaican,,,sport,modern,Jamaican sprinter who was the fastest man on earth.
+Simone Biles,female,real,living,american,,,sport,modern,American gymnast who performs moves no one else attempts.
+Carl Sagan,male,real,dead,american,,tv,science,modern,American astronomer who explained the cosmos on television.
+Neil deGrasse Tyson,male,real,living,american,,tv,science,modern,American astrophysicist who makes the universe understandable.
+Katherine Johnson,female,real,dead,american,,,mathematics,modern,American mathematician whose sums put astronauts on the right path.
+Carl Friedrich Gauss,male,real,dead,german,,,mathematics,modern,German mathematician who found patterns in numbers and magnetism.
+John Nash,male,real,dead,american,,,mathematics,modern,American mathematician whose game theory won a Nobel prize.
+Emmy Noether,female,real,dead,german,,,mathematics,modern,German mathematician whose theorem tied symmetry to conservation.
+Linus Pauling,male,real,dead,american,,,science,modern,American chemist who won two Nobel prizes and praised vitamin C.
+Steve Wozniak,male,real,living,american,,,technology,modern,American engineer who built the first Apple computers by hand.
+Larry Page,male,real,living,american,,,technology,modern,American engineer who co-founded a search engine.
+Sergey Brin,male,real,living,russian,,,technology,modern,Russian-born American engineer who co-founded a search engine.
+Linus Torvalds,male,real,living,finnish,,,technology,modern,Finnish programmer who wrote the kernel of a free operating system.
+Alan Kay,male,real,living,american,,,technology,modern,American computer scientist who imagined the laptop.
+Dennis Ritchie,male,real,dead,american,,,technology,modern,American computer scientist who created a language still used everywhere.
+Ken Thompson,male,real,dead,american,,,technology,modern,American computer scientist who built a small and durable operating system.
+Gordon Moore,male,real,dead,american,,,technology,modern,American engineer whose law predicted how fast chips would grow.
+Robert Noyce,male,real,dead,american,,,technology,modern,American engineer who co-founded the chip industry.
+Jack Kilby,male,real,dead,american,,,technology,modern,American engineer who built the first integrated circuit.
+Claude Shannon,male,real,dead,american,,,mathematics,modern,American mathematician who founded information theory.
+Donald Knuth,male,real,living,american,,,technology,modern,American computer scientist who wrote the book on algorithms.
+George Stephenson,male,real,dead,british,,,technology,modern,British engineer who built the first useful steam locomotives.
+Igor Sikorsky,male,real,dead,russian,,,technology,modern,Russian-born American engineer who built the first practical helicopter.
+Robert Goddard,male,real,dead,american,,,technology,modern,American engineer who launched the first liquid fuel rocket.
+Yuri Gagarin,male,real,dead,russian,,,exploration,modern,Soviet cosmonaut who was the first person to orbit the earth.
+Emmeline Pankhurst,female,real,dead,british,,,activism,modern,British campaigner who fought and suffered for votes for women.
+Johann Wolfgang von Goethe,male,real,dead,german,,,literature,renaissance,German writer of Faust and a giant of European letters.
+Gabriel Garcia Marquez,male,real,dead,colombian,,,literature,modern,Colombian novelist who made magic seem ordinary.
+Laozi,male,real,dead,chinese,,,philosophy,ancient,Chinese sage whose short book begins with a way that cannot be spoken.
+Machiavelli,male,real,dead,italian,,,philosophy,renaissance,Florentine thinker who wrote cold advice on keeping power.
+Montesquieu,male,real,dead,french,,,philosophy,renaissance,French thinker who argued that power must be divided.
+Alexis de Tocqueville,male,real,dead,french,,,politics,modern,French writer who described a young American democracy.
+Leif Erikson,male,real,dead,norwegian,norse,,exploration,medieval,Norse sailor who reached North America long before Columbus.
+Rameses II,male,real,dead,egyptian,,,politics,ancient,Egyptian pharaoh who built temples and fought the Hittites.
+Qin Shi Huang,male,real,dead,chinese,,,politics,ancient,Chinese emperor who united the warring states and built a tomb army.
+Roald Amundsen,male,real,dead,norwegian,,,exploration,modern,Norwegian explorer who reached the South Pole first.
+Robert Falcon Scott,male,real,dead,british,,,exploration,modern,British explorer who died walking back from the South Pole.
+Donatello,male,real,dead,italian,,,art,renaissance,Italian sculptor who gave stone a new natural life.
+Aaron Copland,male,real,dead,american,,,music,modern,American composer whose music sounds like open country.
+John Philip Sousa,male,real,dead,american,,,music,modern,American bandmaster who wrote the marching tunes of a nation.
+Shaggy,male,fictional,living,american,,cartoon,,modern,Hungry coward who solves mysteries with a talking dog.
+Velma,female,fictional,living,american,,cartoon,,modern,Clever member of a mystery gang who keeps losing her glasses.
+Fred Jones,male,fictional,living,american,,cartoon,,modern,Leader of a mystery gang who sets the traps.
+Daphne Blake,female,fictional,living,american,,cartoon,,modern,Well dressed member of a mystery gang who is always being kidnapped.
+Maggie Simpson,female,fictional,living,american,,cartoon,,modern,Baby of a cartoon family who says almost nothing.
+Brian Griffin,male,fictional,living,american,,cartoon,,modern,Talking dog who drinks and writes in a cartoon household.
+Mr. Krabs,male,fictional,living,,,cartoon,,modern,Miserly crab who runs a fast food restaurant on the sea floor.
+Plankton,male,fictional,living,,,cartoon,,modern,Tiny villain who plots to steal a secret recipe.
+Sandy Cheeks,female,fictional,living,american,,cartoon,,modern,Texan squirrel who lives under the sea in a diving suit.
+Dexter,male,fictional,living,,,cartoon,,modern,Boy genius with a laboratory hidden behind a bookshelf.
+Johnny Bravo,male,fictional,living,american,,cartoon,,modern,Muscular man with a pompadour who fails at every romance.
+The Powerpuff Girls,female,fictional,living,american,,cartoon,,modern,Three small superheroes made from sugar and spice and a chemical.
+Alfred Pennyworth,male,fictional,living,british,,comic,,modern,Butler who keeps a billionaire's secret and mends his suits.
+Archie Andrews,male,fictional,living,american,,comic,,modern,Red haired teenager who cannot choose between two girls.
+Jughead Jones,male,fictional,living,american,,comic,,modern,Hungry friend who wears a crown shaped hat.
+Jon Arbuckle,male,fictional,living,american,,comic,,modern,Cartoonist who shares a house with a lazy fat cat.
+Olive Oyl,female,fictional,living,american,,cartoon,,modern,Thin girlfriend of a sailor who is always being carried off.
+Bluto,male,fictional,living,,,cartoon,,modern,Bearded brute who competes for a sailor's sweetheart.
+Tweety Bird,male,fictional,living,american,,cartoon,,modern,Small yellow canary who always outwits the cat.
+Pepe Le Pew,male,fictional,living,french,,cartoon,,modern,Amorous skunk who mistakes a cat for a lady skunk.
+Marvin the Martian,male,fictional,living,,,cartoon,,modern,Small space villain who wants to blow up the Earth.
+Ren and Stimpy,male,fictional,living,canadian,,cartoon,,modern,Excitable chihuahua and dim cat who share a cartoon.
+Beavis and Butt-Head,male,fictional,living,american,,cartoon,,modern,Two teenagers who laugh at everything on television.
+Stan Marsh,male,fictional,living,american,,cartoon,,modern,Boy whose ordinary town is full of strange events.
+Kyle Broflovski,male,fictional,living,american,,cartoon,,modern,Boy in an orange parka who argues with his friends.
+Curious George,male,fictional,living,,,book,,modern,Good little monkey whose curiosity always causes trouble.
+Babar,male,fictional,living,french,,book,,modern,Elephant king who learned to live among people.
+Pippi Longstocking,female,fictional,living,swedish,,book,,modern,Strongest girl in the world who lives alone with a horse.
+Matilda,female,fictional,living,british,,book,,modern,Girl genius who punishes a cruel headmistress.
+Percy Jackson,male,fictional,living,american,,book,,modern,Boy who finds out that his father is a Greek god.
+Greg Heffley,male,fictional,living,american,,book,,modern,Schoolboy who writes down his troubles in a diary.
+Captain Underpants,male,fictional,living,american,,book,,modern,Principal hypnotised into believing he is a superhero.
+Smaug,male,fictional,living,,british,book,,medieval,Dragon who guards stolen gold beneath a mountain.
+Oscar the Grouch,male,fictional,living,american,,tv,,modern,Furry green monster who lives in a bin and loves trash.
+Fozzie Bear,male,fictional,living,american,,tv,,modern,Well meaning bear whose jokes never land.
+Gonzo,male,fictional,living,,,tv,,modern,Blue whatever who performs dangerous stunts with a chicken.
+Grogu,male,fictional,living,,,tv,,modern,Small green child with long ears and strange powers.
+Stan Lee,male,real,dead,american,,comic,,modern,American writer who created a gallery of famous superheroes.
+MrBeast,male,real,living,american,,tv,business,modern,American video maker known for enormous stunts and giveaways.
+PewDiePie,male,real,living,swedish,,tv,business,modern,Swedish video maker who was long the most followed on his platform.
+Markiplier,male,real,living,american,,video-game,,modern,American video maker known for screaming at horror games.
+Ninja,male,real,living,american,,video-game,,modern,American streamer who made a fortune playing battle royale games.
+Kylie Jenner,female,real,living,american,,tv,business,modern,American reality television figure who built a cosmetics company.
+Kris Jenner,female,real,living,american,,tv,business,modern,American manager who turned her family into a television empire.
+Caitlyn Jenner,female,real,living,american,,tv,sport,modern,American decathlon champion who later became a television figure.
+Paris Hilton,female,real,living,american,,tv,business,modern,American heiress who became famous for being photographed.
+Dwayne Johnson,male,real,living,american,,film,sport,modern,American wrestler who became one of the biggest film stars.
+Ryan Reynolds,male,real,living,canadian,,film,,modern,Canadian actor who jokes his way through action films.
+Tom Holland,male,real,living,british,,film,,modern,British actor who plays a young spider hero.
+Zendaya,female,real,living,american,,film,music,modern,American actress and singer who grew up on screen.
+Gordon Ramsay,male,real,living,british,,tv,business,modern,British chef who shouts in kitchens and owns restaurants.
+Joe Rogan,male,real,living,american,,tv,business,modern,American podcaster whose long conversations reach millions.
+Guy Fieri,male,real,living,american,,tv,business,modern,American cook who tours the country for diners and drive ins.
+Martha Stewart,female,real,living,american,,tv,business,modern,American homemaking expert who built a magazine and television empire.
+Steve Irwin,male,real,dead,australian,,tv,science,modern,Australian naturalist who wrestled crocodiles on television.
+Tony Hawk,male,real,living,american,,,sport,modern,American skateboarder who landed the first recorded vertical spin.
+Shaun White,male,real,living,american,,,sport,modern,American snowboarder with a shock of red hair and many medals.
+Spencer Tracy,male,real,dead,american,,film,,modern,American actor with a plain face who won two awards in a row.
+Madame Tussaud,female,real,dead,french,,,art,modern,Wax sculptor whose collection of figures became a famous museum.
+Gizmo,male,fictional,living,,,film,,modern,Small furry creature who must never be fed after midnight.
+Isabella Rossellini,female,real,living,italian,,film,,modern,Italian actress and model who became the face of a cosmetics house.
+Larry Ellison,male,real,living,american,,,business,modern,American software executive who co-founded a database company.
+Rudyard Kipling,male,real,dead,british,,,literature,modern,British writer of India and the jungle and the empire.
+Truman Capote,male,real,dead,american,,,literature,modern,American writer who made a true crime story into literature.
+J. D. Salinger,male,real,dead,american,,,literature,modern,American writer who gave a generation a catcher in the rye.
+Arlo Guthrie,male,real,living,american,,,music,modern,American folk singer who made a long song out of a Thanksgiving dinner.
+Salome,female,mythical,,,hebrew,,,,Dancer whose request for a prophet's head is granted.
+Bathsheba,female,mythical,,,hebrew,,,,Woman seen bathing from a king's roof whose beauty changes a kingdom.
+Joe Pesci,male,real,living,american,,film,,modern,American actor who plays small men with short tempers.
+Chevy Chase,male,real,living,american,,tv,,modern,American comedian who falls over on television.
+Adam Sandler,male,real,living,american,,film,music,modern,American comedian whose films mix silly voices with soft endings.
+Al Franken,male,real,living,american,,tv,politics,modern,American comedian who became a senator.
+Martin Short,male,real,living,canadian,,tv,,modern,Canadian comedian who plays wildly cheerful characters.
+Washington Irving,male,real,dead,american,,,literature,modern,American writer who told of a headless horseman and a long sleep.
+Doctor Moreau,male,fictional,living,,,book,science,modern,Island surgeon who turns animals into people.
+Miss Moneypenny,female,fictional,living,british,,book,,modern,Secretary who flirts with a famous spy between assignments.
+Ernst Stavro Blofeld,male,fictional,living,,,book,crime,modern,Bald villain who strokes a white cat and runs a criminal network.
+Oddjob,male,fictional,living,,,film,crime,modern,Silent henchman who throws a hat with a razor in the brim.
+Andre the Giant,male,real,dead,french,,,sport,modern,French wrestler and actor of enormous size and gentle manner.
+Peter Dinklage,male,real,living,american,,tv,,modern,American actor who plays a clever nobleman in a fantasy series.
+Warwick Davis,male,real,living,british,,film,,modern,British actor who appears under heavy makeup in fantasy films.
+Herve Villechaize,male,real,dead,french,,tv,,modern,French actor who announced the arriving plane on a fantasy island.
+Ricardo Montalban,male,real,dead,mexican,,tv,,modern,Mexican actor with a rich voice who welcomed guests to a fantasy island.
+Harry Houdini,male,real,dead,hungarian,,,art,modern,Hungarian born escapologist who freed himself from chains and tanks.
+Billy Graham,male,real,dead,american,,,religion,modern,American evangelist who preached to stadium crowds.
+Lucrezia Borgia,female,real,dead,italian,,,politics,renaissance,Renaissance noblewoman whose family name meant poison to her enemies.
+Lassie,female,fictional,living,american,,tv,,modern,Collie who runs home across many miles and always saves the boy.
+Toto,male,fictional,living,american,,film,,modern,Small dog who rides in a basket and pulls back a curtain.
+Old Yeller,male,fictional,living,american,,book,,modern,A big stray dog who saves a family and leaves them heartbroken.
+Secretariat,male,real,dead,american,,,sport,modern,American racehorse who won the Triple Crown by a record margin.
+Koko the Gorilla,female,real,dead,american,,,science,modern,Gorilla who learned hundreds of signs in a sign language.
+Punxsutawney Phil,male,real,living,american,,,,modern,Groundhog whose shadow is said to predict six more weeks of winter.
+Maleficent,female,fictional,living,,,film,,modern,Horned fairy who curses a princess to sleep and becomes a dragon.
+Zsa Zsa Gabor,female,real,dead,hungarian,,film,,modern,Hungarian actress and socialite famous for her many marriages.
+Pink,female,real,living,american,,,music,modern,American singer with a fierce voice and a taste for acrobatics.
+The Pink Panther,male,fictional,living,,,cartoon,,modern,Smooth pink cat who walks to a slinky tune and never speaks.
+Betty White,female,real,dead,american,,tv,,modern,American actress who worked in television for seven decades.
+Redd Foxx,male,real,dead,american,,tv,,modern,American comedian who played a junk dealer with a bad heart.
+Papa Smurf,male,fictional,living,belgian,,cartoon,,modern,Bearded leader of the little blue people in white hats.
+Bagheera,male,fictional,living,indian,,book,,modern,Black panther who raises a boy among the wolves.
+Shere Khan,male,fictional,living,indian,,book,,modern,Lame tiger who hates humans and hunts a jungle boy.
+Mowgli,male,fictional,living,indian,,book,,modern,Boy raised by wolves who speaks the languages of the jungle.
+Jack Black,male,real,living,american,,film,music,modern,American actor and rock comic who plays loud and funny.
+Beetlejuice,male,fictional,living,american,,film,,modern,Foul ghost who is summoned by saying his name three times.
+Cheshire Cat,male,fictional,living,,,book,,modern,Striped cat who vanishes leaving only a grin behind.
+Tweedledee and Tweedledum,male,fictional,living,,,book,,modern,Round little men who agree to fight over a rattle.
+Mr. Bean,male,fictional,living,british,,tv,,modern,Nearly silent man whose small plans end in disaster.
+Harpo Marx,male,real,dead,american,,film,,modern,Marx brother who never spoke and played a harp.
+Gilbert Gottfried,male,real,dead,american,,tv,,modern,American comedian with a grating voice who voiced a parrot.
+Monstro,male,fictional,living,,,film,,modern,Enormous whale who swallows a wooden puppet and his father.
+Flipper,male,fictional,living,american,,tv,,modern,Dolphin who rescues swimmers and answers to his name.
+Loch Ness Monster,,mythical,,,scottish,,,,Long necked creature said to live in a Scottish lake.
+The French Taunter,male,fictional,living,british,,film,,modern,Rude knight on a castle wall who insults passing travellers.
+Jumbo,male,real,dead,,,,,modern,Elephant so famous that his name became the word for large.
+Dumbo,male,fictional,living,american,,film,,modern,Baby elephant with enormous ears who learns to fly.
+Mr. Snuffleupagus,male,fictional,living,american,,tv,,modern,Shaggy brown giant who is a child's best friend on a city street.
+Evel Knievel,male,real,dead,american,,,sport,modern,American stuntman in a white jumpsuit who jumped over everything.
+Clark Kent,male,fictional,living,american,,comic,,modern,Mild mannered reporter who hides a cape under his suit.
+Bruce Wayne,male,fictional,living,american,,comic,,modern,Wealthy orphan who disappears at night to fight crime.
+Pontius Pilate,male,real,dead,,roman,,politics,classical,Roman governor who washes his hands of a famous execution.
+Dirty Harry,male,fictional,living,american,,film,crime,modern,San Francisco detective with a large revolver and a short temper.
+Tammy Faye Bakker,female,real,dead,american,,tv,religion,modern,American televangelist with heavy eyelashes and a famous scandal.
+D.B. Cooper,male,real,,american,,,crime,modern,Hijacker who jumped from a plane with a parachute and vanished.
+Hans Christian Andersen,male,real,dead,danish,,,literature,modern,Danish novelist who created Thumbelina.
+Jimmy Wales,male,real,living,american,,,technology,modern,American computer scientist.
+Shakira,female,real,living,colombian,,,music,modern,Colombian singer.
+Augustine of Hippo,male,real,dead,,roman,,philosophy,classical,Philosopher.
+Friedrich Engels,male,real,dead,german,,,philosophy,modern,German philosopher.
+Paul the Apostle,male,real,dead,,roman,,religion,classical,Theologian.
+Avicenna,male,real,dead,,,,philosophy,medieval,Philosopher.
+Marcel Proust,male,real,dead,french,,,literature,modern,French novelist.
+Simone de Beauvoir,female,real,dead,french,,film,,modern,French actor.
+Francis Bacon,male,real,dead,british,,,philosophy,renaissance,British philosopher.
+Leon Trotsky,male,real,dead,ukrainian,,,philosophy,modern,Ukrainian philosopher.
+Arthur Conan Doyle,male,real,dead,british,,,medicine,modern,British physician who created Sherlock Holmes.
+Friedrich Schiller,male,real,dead,german,,,philosophy,renaissance,German philosopher.
+Ashoka,male,real,dead,,indian,,politics,ancient,Politician.
+Charles III,male,real,living,british,,,literature,modern,British writer.
+Benjamin Netanyahu,male,real,living,israeli,,,politics,modern,Israeli politician.
+Naguib Mahfouz,male,real,dead,egyptian,,,literature,modern,Egyptian novelist.
+Søren Kierkegaard,male,real,dead,danish,,,philosophy,modern,Danish philosopher.
+Heinrich Heine,male,real,dead,german,,,music,renaissance,German composer.
+Thomas Mann,male,real,dead,german,,,literature,modern,German novelist.
+David Hilbert,male,real,dead,russian,,,philosophy,modern,Russian philosopher.
+Hafez,male,real,dead,,persian,,literature,medieval,Writer.
+Thales,male,real,dead,,,,philosophy,ancient,Philosopher.
+Octave Mirbeau,male,real,dead,french,,,literature,modern,French novelist.
+Scarlett Johansson,female,real,living,american,,,music,modern,American singer.
+Guy de Maupassant,male,real,dead,french,,,literature,modern,French novelist.
+Lewis Carroll,male,real,dead,british,,,philosophy,modern,British philosopher who created Cheshire Cat.
+Ralph Waldo Emerson,male,real,dead,american,,,philosophy,modern,American philosopher.
+Robert Louis Stevenson,male,real,dead,british,,,music,modern,British songwriter.
+Democritus,male,real,dead,,,,philosophy,ancient,Philosopher.
+Vladimir Nabokov,male,real,dead,russian,,,literature,modern,Russian novelist.
+Alī ibn Abī Ṭālib,male,real,dead,,,,literature,medieval,Poet.
+Giordano Bruno,male,real,dead,italian,,,philosophy,renaissance,Italian philosopher.
+Giovanni Boccaccio,male,real,dead,,,,literature,medieval,Writer.
+Martin Heidegger,male,real,dead,german,,,philosophy,modern,German philosopher.
+Agnez Mo,female,real,living,,,,music,modern,Singer.
+Al-Ghazali,male,real,dead,,persian,,philosophy,medieval,Philosopher.
+Henry David Thoreau,male,real,dead,american,,,philosophy,modern,American philosopher.
+Heraclitus,male,real,dead,,roman,,philosophy,ancient,Philosopher.
+Satyajit Ray,male,real,dead,indian,,,music,modern,Indian songwriter.
+André Gide,male,real,dead,french,,film,,modern,French producer.
+Arthur Rimbaud,male,real,dead,french,,,literature,modern,French writer.
+Daniel Defoe,male,real,dead,british,,,literature,renaissance,British novelist.
+Mikhail Bakunin,male,real,dead,russian,,,philosophy,modern,Russian philosopher.
+Georges Pompidou,male,real,dead,french,,,politics,modern,French politician.
+Zoroaster,male,fictional,dead,,,,literature,,Writer.
+Justin Trudeau,male,real,living,canadian,,film,,modern,Canadian actor.
+Alexander von Humboldt,male,real,dead,german,,,science,renaissance,German astronomer.
+Michel de Montaigne,male,real,dead,french,,,philosophy,renaissance,French philosopher.
+Jennifer Lopez,female,real,living,american,,,music,modern,American singer.
+George Sand,female,real,dead,french,,,music,modern,French composer.
+Henri Bergson,male,real,dead,french,,,philosophy,modern,French philosopher.
+Walter Scott,male,real,dead,british,,,literature,renaissance,British historian.
+Ferdinand Marcos,male,real,dead,filipino,,,politics,modern,Filipino politician.
+Rainer Maria Rilke,male,real,dead,czech,,,literature,modern,Czech novelist.
+Richard Dawkins,male,real,living,british,,film,,modern,British actor.
+Stendhal,male,real,dead,french,,,literature,renaissance,French novelist.
+Doris Lessing,female,real,dead,british,,,literature,modern,British novelist.
+Knut Hamsun,male,real,dead,norwegian,,,literature,modern,Norwegian novelist.
+Samuel Johnson,male,real,dead,british,,,politics,renaissance,British politician.
+Auguste Comte,male,real,dead,french,,,philosophy,renaissance,French philosopher.
+Jean-Auguste-Dominique Ingres,male,real,dead,french,,,art,renaissance,French painter.
+Paulo Coelho,male,real,living,brazilian,,,music,modern,Brazilian songwriter.
+Joseph Fourier,male,real,dead,french,,,mathematics,renaissance,French mathematician.
+Maximilien Robespierre,male,real,dead,french,,,politics,renaissance,French politician.
+Anna Akhmatova,female,real,dead,ukrainian,,,literature,modern,Ukrainian writer.
+Averroes,male,real,dead,,,,philosophy,medieval,Philosopher.
+Gwyneth Paltrow,female,real,living,american,,,music,modern,American singer who played Emma Woodhouse.
+Christina Aguilera,female,real,living,american,,,music,modern,American songwriter.
+Haruki Murakami,male,real,living,japanese,,,literature,modern,Japanese novelist.
+Leonard Cohen,male,real,dead,canadian,,,music,modern,Canadian singer.
+Ferdowsi,male,real,dead,,persian,,literature,medieval,Writer who created Rostam.
+Gamal Abdel Nasser,male,real,dead,egyptian,,,politics,modern,Egyptian politician.
+Josip Broz Tito,male,real,dead,austrian,,,politics,modern,Austrian politician.
+Alice Munro,female,real,dead,canadian,,,literature,modern,Canadian novelist.
+John the Baptist,male,mythical,,,,,,ancient,1st-century Jewish itinerant preacher.
+Mikhail Lermontov,male,real,dead,russian,,,art,modern,Russian painter.
+Shimon Peres,male,real,dead,israeli,,,literature,modern,Israeli writer.
+Antonio Gramsci,male,real,dead,italian,,,philosophy,modern,Italian philosopher.
+Emma Goldman,female,real,dead,british,,tv,,modern,British voice actor.
+Hannah Arendt,female,real,dead,german,,,philosophy,modern,German philosopher.
+Napoleon III,male,real,dead,french,,,art,modern,French illustrator.
+Pierre-Simon Laplace,male,real,dead,french,,,philosophy,renaissance,French philosopher.
+Xenophon,male,real,dead,,,,philosophy,ancient,Philosopher.
+Chris Pratt,male,real,living,american,,film,,modern,American actor who played Star-Lord.
+Stefan Zweig,male,real,dead,austrian,,,literature,modern,Austrian historian.
+Andrew Garfield,male,real,living,american,,,music,modern,American singer who played Spider-Man.
+Jeremy Renner,male,real,living,american,,film,,modern,American actor who played Hawkeye.
+Jim Carrey,male,real,living,canadian,,film,,modern,Canadian actor who played Riddler.
+Joseph Brodsky,male,real,dead,russian,,,literature,modern,Russian writer.
+Louis XVI of France,male,real,dead,french,,,politics,renaissance,French politician.
+William James,male,real,dead,american,,,philosophy,modern,American philosopher.
+Erich Maria Remarque,male,real,dead,german,,,literature,modern,German novelist.
+Lope de Vega,male,real,dead,spanish,,,literature,renaissance,Spanish writer.
+Lucretius,male,real,dead,,roman,,philosophy,ancient,Philosopher.
+Paul Dirac,male,real,dead,british,,,science,modern,British physicist.
+Paul VI,male,real,dead,italian,,,religion,modern,Italian monk.
+Edmund Burke,male,real,dead,irish,,,philosophy,renaissance,Irish philosopher.
+Gerhard Schröder,male,real,living,german,,,politics,modern,German politician.
+Robert Burns,male,real,dead,british,,,literature,renaissance,British writer.
+Czesław Miłosz,male,real,dead,american,,,literature,modern,American writer.
+Jean Cocteau,male,real,dead,french,,,music,modern,French composer.
+Salvador Allende,male,real,dead,chilean,,,medicine,modern,Chilean physician.
+Sigourney Weaver,female,real,living,american,,film,,modern,American actor who played Ellen Ripley.
+Halle Berry,female,real,living,american,,film,,modern,American actor who played Catwoman.
+Christiaan Huygens,male,real,dead,dutch,,,science,renaissance,Dutch physicist.
+George VI,male,real,dead,british,,,military,modern,British officer.
+Herbert Spencer,male,real,dead,british,,,philosophy,modern,British philosopher.
+Joseph John Thomson,male,real,dead,british,,,science,modern,British physicist.
+Peter Kropotkin,male,real,dead,russian,,,philosophy,modern,Russian philosopher.
+Pius XI,male,real,dead,italian,,,religion,modern,Italian monk.
+Saul Bellow,male,real,dead,canadian,,,science,modern,Canadian sociologist.
+Astrid Lindgren,female,real,dead,swedish,,,literature,modern,Swedish novelist who created Pippi Longstocking.
+Cristina Fernández de Kirchner,female,real,living,argentine,,,politics,modern,Argentine politician.
+Jean Racine,male,real,dead,french,,,literature,renaissance,French historian.
+Max Born,male,real,dead,polish,,,science,modern,Polish physicist.
+Penélope Cruz,female,real,living,spanish,,film,,modern,Spanish actor.
+Thomas Hardy,male,real,dead,british,,,literature,modern,British novelist.
+G. K. Chesterton,male,real,dead,british,,,philosophy,modern,British philosopher.
+Kazuo Ishiguro,male,real,living,japanese,,,music,modern,Japanese songwriter.
+Nicolae Ceaușescu,male,real,dead,romanian,,,politics,modern,Romanian politician.
+Alfred Tennyson,male,real,dead,british,,,literature,modern,British writer.
+Epictetus,male,real,dead,,roman,,philosophy,classical,Philosopher.
+François Mauriac,male,real,dead,french,,,literature,modern,French novelist.
+Jodie Foster,female,real,living,american,,film,,modern,American actor.
+John Ruskin,male,real,dead,british,,,philosophy,modern,British philosopher.
+Hendrik Lorentz,male,real,dead,dutch,,,science,modern,Dutch physicist.
+J. M. Coetzee,male,real,living,south-african,,,literature,modern,South African novelist.
+Aishwarya Rai,female,real,living,indian,,film,,modern,Indian actor who played Elizabeth Bennet.
+Hypatia,female,real,dead,,egyptian,,philosophy,classical,Philosopher.
+Jean Le Rond d'Alembert,male,real,dead,french,,,philosophy,renaissance,French philosopher.
+Robert Boyle,male,real,dead,irish,,,philosophy,renaissance,Irish philosopher.
+Valéry Giscard d'Estaing,male,real,dead,german,,,politics,modern,German politician.
+Georg Cantor,male,real,dead,russian,,,mathematics,modern,Russian mathematician.
+Kendall Jenner,female,real,living,american,,film,,modern,American actor.
+Anaxagoras,male,real,dead,,,,philosophy,ancient,Philosopher.
+Giacomo Leopardi,male,real,dead,italian,,,philosophy,renaissance,Italian philosopher.
+Irène Joliot-Curie,female,real,dead,french,,,science,modern,French physicist.
+Jessica Alba,female,real,living,american,,film,,modern,American actor who played Invisible Woman.
+Johann Gottlieb Fichte,male,real,dead,german,,,philosophy,renaissance,German philosopher.
+Pierre de Fermat,male,real,dead,french,,,mathematics,renaissance,French mathematician.
+Taylor Lautner,male,real,living,american,,film,,modern,American actor who played Jacob Black.
+Christopher Lee,male,real,dead,british,,,music,modern,British singer who played Sherlock Holmes.
+Friedrich Hayek,male,real,dead,austrian,,,philosophy,modern,Austrian philosopher.
+George Berkeley,male,real,dead,irish,,,philosophy,renaissance,Irish philosopher.
+Luis Suárez,male,real,living,,,,literature,modern,Historian.
+Parmenides,male,real,dead,,,,philosophy,ancient,Philosopher.
+Abdullah II of Jordan,male,real,living,,,,,modern,King of the Hashemite Kingdom of Jordan.
+Anaximander,male,real,dead,,,,philosophy,ancient,Philosopher.
+Bernhard Riemann,male,real,dead,german,,,science,modern,German physicist.
+John Dewey,male,real,dead,american,,,philosophy,modern,American philosopher.
+Mae West,female,real,dead,american,,,music,modern,American singer.
+Sergei Yesenin,male,real,dead,russian,,,literature,modern,Russian poet.
+Alfred Adler,male,real,dead,austrian,,,science,modern,Austrian psychologist.
+Eratosthenes,male,real,dead,,,,philosophy,ancient,Philosopher.
+Mo Yan,male,real,living,chinese,,,literature,modern,Chinese novelist.
+Venus,female,mythical,,,,,,,Roman goddess of love sexuality procreation and pleasure.
+Cameron Diaz,female,real,living,american,,film,,modern,American actor.
+Jean-Baptiste de Lamarck,male,real,dead,french,,,science,renaissance,French chemist.
+Karel Čapek,male,real,dead,czech,,,philosophy,modern,Czech philosopher.
+Kevin Costner,male,real,living,american,,film,,modern,American actor who played Robin Hood.
+Ludwig Feuerbach,male,real,dead,german,,,philosophy,modern,German philosopher.
+Muhammad Iqbal,male,real,dead,pakistani,,,philosophy,modern,Pakistani philosopher.
+Thomas Henry Huxley,male,real,dead,british,,,philosophy,modern,British philosopher.
+Alessandro Manzoni,male,real,dead,italian,,,politics,renaissance,Italian politician.
+Carrie Fisher,female,real,dead,american,,,music,modern,American singer.
+Keira Knightley,female,real,living,british,,,music,modern,British singer who played Elizabeth Bennet.
+Mencius,male,real,dead,,,,philosophy,ancient,Philosopher.
+Monica Bellucci,female,real,living,italian,,film,,modern,Italian actor.
+Aisha,female,real,dead,,,,literature,medieval,Poet.
+D. H. Lawrence,male,real,dead,british,,,art,modern,British painter.
+Empedocles,male,real,dead,,,,philosophy,ancient,Philosopher.
+Erick Fromm,male,real,dead,german,,,philosophy,modern,German philosopher.
+Jeremy Bentham,male,real,dead,british,,,philosophy,renaissance,British philosopher.
+Kenzaburō Ōe,male,real,dead,japanese,,,literature,modern,Japanese novelist.
+Pierre-Joseph Proudhon,male,real,dead,french,,,philosophy,modern,French philosopher.
+Protagoras,male,real,dead,,,,philosophy,ancient,Philosopher.
+Roald Dahl,male,real,dead,british,,,literature,modern,British novelist who created Willy Wonka.
+Thabo Mbeki,male,real,living,south-african,,,politics,modern,South African politician.
+Alexandre Dumas fils,male,real,dead,french,,,literature,modern,French writer.
+Alphonse Daudet,male,real,dead,french,,,literature,modern,French novelist.
+Ibn al-Haytham,male,real,dead,,,,philosophy,medieval,Philosopher.
+Maria Theresa of Austria,female,real,dead,austrian,,,politics,renaissance,Austrian politician.
+Nancy Reagan,female,real,dead,american,,film,,modern,American actor.
+Pedro Calderón de la Barca,male,real,dead,spanish,,,military,renaissance,Spanish officer.
+Plautus,male,real,dead,,roman,,literature,ancient,Writer.
+Thomas Robert Malthus,male,real,dead,british,,,mathematics,renaissance,British mathematician.
+Akhenaten,male,real,dead,,egyptian,,,ancient,Egyptian pharaoh in 18th Dynasty.
+Charles Bukowski,male,real,dead,german,,film,,modern,German actor.
+Jean Piaget,male,real,dead,swiss,,,philosophy,modern,Swiss philosopher.
+Lucian of Samosata,male,real,dead,,,,philosophy,classical,Philosopher.
+Niccolò Paganini,male,real,dead,italian,,,music,renaissance,Italian composer.
+Simon Pegg,male,real,living,british,,film,,modern,British actor who played Montgomery Scott.
+Vin Diesel,male,real,living,american,,film,,modern,American actor who played Dom Toretto.
+George Soros,male,real,living,hungarian,,,philosophy,modern,Hungarian philosopher.
+Isaac,male,mythical,,,,,,,Biblical character; son of Abraham.
+Isabella I of Castile,female,real,dead,spanish,,,,renaissance,Queen of the Crown of Castile from 1474 to 1504; first queen of.
+Jacqueline Kennedy Onassis,female,real,dead,american,,,literature,modern,American writer.
+Pierce Brosnan,male,real,living,irish,,,music,modern,Irish singer who played Phileas Fogg.
+Christopher Plummer,male,real,dead,canadian,,,music,modern,Canadian singer who played Sherlock Holmes.
+Enver Hoxha,male,real,dead,,,,politics,modern,Politician.
+Joseph-Louis Lagrange,male,real,dead,italian,,,science,renaissance,Italian physicist.
+Jürgen Habermas,male,real,dead,german,,,philosophy,modern,German philosopher.
+Konstantin Tsiolkovsky,male,real,dead,russian,,,philosophy,modern,Russian philosopher.
+Pindar,male,real,dead,,,,literature,ancient,Writer.
+Plotinus,male,real,dead,,egyptian,,philosophy,classical,Philosopher.
+Catherine Zeta-Jones,female,real,living,british,,,music,modern,British singer who played Morticia Addams.
+Eugène Ionesco,male,real,dead,romanian,,film,,modern,Romanian actor.
+Fatima,female,real,dead,,,,literature,medieval,Poet.
+Husayn ibn Ali,male,real,dead,,,,religion,medieval,Theologian.
+Kristen Stewart,female,real,living,american,,film,,modern,American actor who played Bella Swan.
+Louise Glück,female,real,dead,american,,,literature,modern,American writer.
+Mary I,female,real,dead,british,,,politics,renaissance,British politician.
+Olga Tokarczuk,female,real,living,polish,,,science,modern,Polish psychologist.
+Robert E. Lee,male,real,dead,american,,,military,modern,American officer.
+Robert Hooke,male,real,dead,british,,,philosophy,renaissance,British philosopher.
+Titus,male,real,dead,,roman,,politics,classical,Politician.
+Antonio Banderas,male,real,living,spanish,,film,,modern,Spanish actor who played Zorro.
+Christopher Marlowe,male,real,dead,british,,,literature,renaissance,British writer.
+Edmund Husserl,male,real,dead,czech,,,philosophy,modern,Czech philosopher.
+Humphry Davy,male,real,dead,british,,,science,renaissance,British physicist.
+Jacques Derrida,male,real,dead,french,,,philosophy,modern,French philosopher.
+Johann Gottfried Herder,male,real,dead,polish,,,philosophy,renaissance,Polish philosopher.
+Michelle Pfeiffer,female,real,living,american,,,music,modern,American singer who played Catwoman.
+Pompey,male,real,dead,,roman,,politics,ancient,Politician.
+Gene Wilder,male,real,dead,american,,,music,modern,American singer who played Willy Wonka.
+J. M. Barrie,male,real,dead,british,,,literature,modern,British novelist who created Peter Pan.
+Jon Voight,male,real,living,american,,film,,modern,American actor.
+Konstantin Chernenko,male,real,dead,russian,,,politics,modern,Russian politician.
+Louis de Broglie,male,real,dead,french,,,science,modern,French physicist.
+Queen of Sheba,female,mythical,,,,,,ancient,Biblical figure.
+Roger Ebert,male,real,dead,american,,,literature,modern,American writer.
+Roger Martin du Gard,male,real,dead,french,,,literature,modern,French writer.
+W. H. Auden,male,real,dead,british,,,music,modern,British composer.
+Winona Ryder,female,real,living,american,,film,,modern,American actor.
+Alfred North Whitehead,male,real,dead,british,,,philosophy,modern,British philosopher.
+Diane Keaton,female,real,dead,american,,film,,modern,American actor.
+Henry Fonda,male,real,dead,american,,film,,modern,American actor.
+Huldrych Zwingli,male,real,dead,swiss,,,religion,renaissance,Swiss theologian.
+Jack Kerouac,male,real,dead,american,,,literature,modern,American novelist.
+Lise Meitner,female,real,dead,austrian,,,science,modern,Austrian physicist.
+Milla Jovovich,female,real,living,ukrainian,,film,,modern,Ukrainian actor who played Milady de Winter.
+Robert F. Kennedy,male,real,dead,american,,,literature,modern,American writer.
+Saint Joseph,male,mythical,,,,,,ancient,Christian saint; husband of Mary and father of Jesus.
+Sean Penn,male,real,living,american,,film,,modern,American actor.
+Xenophanes,male,real,dead,,,,philosophy,ancient,Philosopher.
+Zhuang Zhou,male,real,dead,,chinese,,philosophy,ancient,Philosopher.
+André Malraux,male,real,dead,french,,,science,modern,French archaeologist.
+Farabi,male,real,dead,,,,philosophy,medieval,Philosopher.
+François de La Rochefoucauld,male,real,dead,french,,,military,renaissance,French officer.
+Hans Christian Ørsted,male,real,dead,danish,,,science,renaissance,Danish physicist.
+Heracles,male,mythical,,,,,,,Divine hero in Greek mythology son of Zeus and Alcmene.
+John Amos Comenius,male,real,dead,czech,,,philosophy,renaissance,Czech philosopher.
+John Goodman,male,real,living,american,,,music,modern,American singer who played Fred Flintstone.
+Lev Landau,male,real,dead,russian,,,,modern,Soviet theoretical physicist.
+Mark Antony,male,real,dead,,roman,,politics,ancient,Politician.
+Michael Douglas,male,real,living,american,,film,,modern,American actor.
+Natalia Oreiro,female,real,living,spanish,,,music,modern,Spanish singer.
+Slavoj Žižek,male,real,living,slovenian,,film,,modern,Slovenian actor.
+Walter Benjamin,male,real,dead,german,,,philosophy,modern,German philosopher.
+Yoko Ono,female,real,living,japanese,,,music,modern,Japanese singer.
+Amy Adams,female,real,living,italian,,,music,modern,Italian singer who played Lois Lane.
+Camilo José Cela,male,real,dead,spanish,,film,,modern,Spanish actor.
+Karl Jaspers,male,real,dead,german,,,philosophy,modern,German philosopher.
+Liam Neeson,male,real,living,british,,film,,modern,British actor who played Philip Marlowe.
+Orlando Bloom,male,real,living,british,,film,,modern,British actor who played Legolas.
+Pranab Mukherjee,male,real,dead,indian,,,politics,modern,Indian politician.
+Robert Browning,male,real,dead,british,,,literature,modern,British writer.
+Sanae Takaichi,female,real,living,japanese,,,literature,modern,Japanese writer.
+Theophrastus,male,real,dead,,,,philosophy,ancient,Philosopher.
+Victoria Beckham,female,real,living,british,,,music,modern,British singer.
+William of Ockham,male,real,dead,,,,philosophy,medieval,Philosopher.
+Zeno of Elea,male,real,dead,,,,philosophy,ancient,Philosopher.
+Carles Puigdemont,male,real,living,spanish,,film,,modern,Spanish actor.
+Donald Sutherland,male,real,dead,canadian,,film,,modern,Canadian actor who played Hawkeye Pierce.
+Erich Honecker,male,real,dead,german,,,politics,modern,German politician.
+Friedrich Hölderlin,male,real,dead,german,,,philosophy,renaissance,German philosopher.
+Philippe Pétain,male,real,dead,french,,,politics,modern,French politician.
+Aurangzeb,male,real,dead,indian,,,,renaissance,The sixth Mughal Emperor from 1658 to 1707.
+Ayman al-Zawahiri,male,real,dead,egyptian,,,,modern,Former al-Qaeda leader  Sunni Muslim jurist and theologian and surgeon.
+Derek Walcott,male,real,dead,,,,literature,modern,Writer.
+Hestia,female,mythical,,,,,,,Greek goddess of the hearth and the home.
+Jigme Khesar Namgyel Wangchuck,male,real,living,nepali,,,,modern,Fifth and reigning King of Bhutan.
+Khadija bint Khuwaylid,female,real,dead,,,,,medieval,First wife of Prophet Muḥammad ﷺ First believer in Islam and Prophet Muhammad’s most.
+Liza Minnelli,female,real,living,american,,film,,modern,American actor.
+Otto Hahn,male,real,dead,german,,,science,modern,German physicist.
+Paul Samuelson,male,real,dead,american,,,literature,modern,American writer.
+Susan Sontag,female,real,dead,american,,,philosophy,modern,American philosopher.
+Allen Ginsberg,male,real,dead,american,,,art,modern,American photographer.
+Annie Ernaux,female,real,living,french,,,literature,modern,French writer.
+Emilia Clarke,female,real,living,british,,film,,modern,British actor who played Daenerys Targaryen.
+Gal Gadot,female,real,living,israeli,,film,,modern,Israeli actor who played Wonder Woman.
+Laura Bush,female,real,living,american,,,literature,modern,American writer.
+Louis-Ferdinand Céline,male,real,dead,french,,,medicine,modern,French physician.
+Luis Buñuel,male,real,dead,spanish,,,music,modern,Spanish composer.
+Nathalia Dill,female,real,living,brazilian,,film,,modern,Brazilian actor who played Elizabeth Bennet.
+Paul Valéry,male,real,dead,french,,,philosophy,modern,French philosopher.
+Robert Pattinson,male,real,living,british,,film,,modern,British actor who played Batman.
+Zac Efron,male,real,living,american,,,music,modern,American singer who played Fred Jones.
+Aaron,male,mythical,,,egyptian,,,ancient,Male human biblical and quranic figure brother of Moses.
+Anselm of Canterbury,male,real,dead,,,,philosophy,medieval,Philosopher.
+Antoninus Pius,male,real,dead,,roman,,politics,classical,Politician.
+Hugo Grotius,male,real,dead,dutch,,,philosophy,renaissance,Dutch philosopher.
+Xerxes I,male,real,dead,,,,politics,ancient,Politician.
+Boethius,male,real,dead,,,,philosophy,medieval,Philosopher.
+Charlton Heston,male,real,dead,american,,film,,modern,American actor who played Moses.
+Evangelista Torricelli,male,real,dead,italian,,,science,renaissance,Italian physicist.
+Friedrich Wilhelm Joseph Schelling,male,real,dead,german,,,philosophy,renaissance,German philosopher.
+Isabelle Adjani,female,real,living,french,,,music,modern,French singer.
+James Fenimore Cooper,male,real,dead,american,,,military,renaissance,American officer.
+James Gandolfini,male,real,dead,american,,film,,modern,American actor who played Tony Soprano.
+Margot Robbie,female,real,living,australian,,film,,modern,Australian actor who played Harley Quinn.
+Matthew McConaughey,male,real,living,american,,film,,modern,American actor.
+Max von Laue,male,real,dead,german,,,science,modern,German physicist.
+Nikolai Rimsky-Korsakov,male,real,dead,russian,,,music,modern,Russian composer.
+Peter Handke,male,real,living,austrian,,film,,modern,Austrian film director.
+Philip II of Macedon,male,real,dead,,,,,ancient,King of Macedon from 359 to 336 BC.
+Richard Strauss,male,real,dead,german,,,music,modern,German composer.
+Zulfikar Ali Bhutto,male,real,dead,pakistani,,,politics,modern,Pakistani politician.
+Anton Bruckner,male,real,dead,austrian,,,music,modern,Austrian composer.
+Asif Ali Zardari,male,real,living,pakistani,,,politics,modern,Pakistani politician.
+Bryan Adams,male,real,living,canadian,,,music,modern,Canadian singer.
+E. T. A. Hoffmann,male,real,dead,russian,,,art,renaissance,Russian painter.
+Edward Said,male,real,dead,israeli,,,philosophy,modern,Israeli philosopher.
+Ernst Mach,male,real,dead,czech,,,philosophy,modern,Czech philosopher.
+Eva Braun,female,real,dead,german,,,art,modern,German photographer.
+Gottlob Frege,male,real,dead,german,,,philosophy,modern,German philosopher.
+Joaquin Phoenix,male,real,living,american,,,music,modern,American singer.
+John Updike,male,real,dead,american,,,literature,modern,American novelist.
+Ludovico Ariosto,male,real,dead,italian,,,literature,renaissance,Italian writer.
+Matthew Perry,male,real,dead,american,,film,,modern,American actor who played Chandler Bing.
+Max Stirner,male,real,dead,german,,,philosophy,modern,German philosopher.
+Murray Gell-Mann,male,real,dead,american,,,science,modern,American physicist.
+Philip Roth,male,real,dead,american,,,literature,modern,American novelist.
+Queen Elizabeth the Queen Mother,female,real,dead,british,,,,modern,Queen consort of the United Kingdom from 1936 to 1952.
+Wilhelm Wundt,male,real,dead,german,,,philosophy,modern,German philosopher.
+Gisele Bündchen,female,real,living,brazilian,,film,,modern,Brazilian actor.
+Ilya Repin,male,real,dead,ukrainian,,,art,modern,Ukrainian painter.
+Kevin Spacey,male,real,living,american,,film,,modern,American actor who played Frank Underwood.
+Michael Clarke Duncan,male,real,dead,american,,film,,modern,American actor who played Groot.
+Parvati,female,mythical,,,,,,,Hindu goddess of fertility motherly love and devotion.
+Selim I,male,real,dead,turkish,,,literature,renaissance,Turkish poet.
+Thomas Young,male,real,dead,british,,,philosophy,renaissance,British philosopher.
+Théophile Gautier,male,real,dead,french,,,art,modern,French painter.
+Walter Gropius,male,real,dead,german,,,art,modern,German architect.
+Arthur Balfour,male,real,dead,british,,,philosophy,modern,British philosopher.
+Carlo Ancelotti,male,real,living,italian,,film,,modern,Italian actor.
+Eva Green,female,real,living,french,,,music,modern,French composer who played Milady de Winter.
+Ferdinand II of Aragon,male,real,dead,spanish,,,,renaissance,King of Aragon Sicily Naples and Valencia.
+Ibn Arabi,male,real,dead,,,,philosophy,medieval,Philosopher.
+Jessica Lange,female,real,living,american,,film,,modern,American actor.
+Johann Heinrich Pestalozzi,male,real,dead,swiss,,,,renaissance,Swiss pedagogue and educational reformer.
+John de Lancie,male,real,living,american,,,music,modern,American singer who played Brainiac.
+Jolin Tsai,female,real,living,taiwanese,,,music,modern,Taiwanese singer.
+Jude Law,male,real,living,british,,film,,modern,British actor who played Albus Dumbledore.
+Julio Cortázar,male,real,dead,mexican,,,literature,modern,Mexican writer.
+R. Kelly,male,real,living,american,,,music,modern,American singer.
+Sonia Gandhi,female,real,living,italian,,,politics,modern,Italian politician.
+André Breton,male,real,dead,french,,,art,modern,French photographer.
+Beatrix Potter,female,real,dead,british,,,art,modern,British painter.
+Claudia Cardinale,female,real,dead,italian,,film,,modern,Italian actor.
+Ewan McGregor,male,real,living,british,,,music,modern,British singer who played Obi-Wan Kenobi.
+George II of Great Britain,male,real,dead,german,,,,renaissance,King of Great Britain and Ireland from 1727 to 1760.
+Gustav Ludwig Hertz,male,real,dead,german,,,science,modern,German physicist.
+Mars,male,mythical,,,,,,,Roman god of war guardian of agriculture.
+Olivia Rodrigo,female,real,living,american,,,music,modern,American singer.
+Pegasus,,mythical,,,,,,,Mythological creature in Greek mythology.
+Peter Ustinov,male,real,dead,british,,,music,modern,British singer who played Hercule Poirot.
+Stéphane Mallarmé,male,real,dead,french,,,art,modern,French illustrator.
+Tom Hardy,male,real,living,british,,film,,modern,British actor who played Bane.
+Aeneas,male,mythical,,,,,,,Trojan hero son of Anchises and Aphrodite.
+Boris Nemtsov,male,real,dead,russian,,,science,modern,Russian physicist.
+Chen-ning Yang,male,real,dead,chinese,,,science,modern,Chinese physicist.
+Christina Ricci,female,real,living,american,,film,,modern,American actor who played Wednesday Addams.
+Courteney Cox,female,real,living,american,,film,,modern,American actor who played Monica Geller.
+Emmanuel Swedenborg,male,real,dead,swedish,,,philosophy,renaissance,Swedish philosopher.
+Gilles Deleuze,male,real,dead,french,,,philosophy,modern,French philosopher.
+Gorgias,male,real,dead,,,,philosophy,ancient,Philosopher.
+John Frederick William Herschel,male,real,dead,british,,,science,renaissance,British physicist.
+Leonid Kravchuk,male,real,dead,ukrainian,,film,,modern,Ukrainian actor.
+Martin Landau,male,real,dead,american,,film,,modern,American actor.
+Mercury,male,mythical,,,,,,,Roman god of trade merchants thieves and travel.
+Mike Myers,male,real,living,canadian,,,music,modern,Canadian singer.
+Nikos Kazantzakis,male,real,dead,,,,philosophy,modern,Philosopher.
+Pierre Bourdieu,male,real,dead,french,,,philosophy,modern,French philosopher.
+Richard III of England,male,real,dead,british,,,,renaissance,King of England from 1483 to 1485.
+Robert Musil,male,real,dead,austrian,,,technology,modern,Austrian engineer.
+Rupert Grint,male,real,living,british,,film,,modern,British actor who played Ron Weasley.
+Sabrina Carpenter,female,real,living,american,,film,,modern,American actor.
+Abigail Adams,female,real,dead,american,,,politics,renaissance,American politician.
+Amanda Seyfried,female,real,living,american,,,music,modern,American singer who played Daphne Blake.
+Antisthenes,male,real,dead,,,,philosophy,ancient,Philosopher.
+Ben Stiller,male,real,living,american,,film,,modern,American actor.
+Bill Cosby,male,real,living,american,,,music,modern,American singer who created Cliff Huxtable.
+Bryan Cranston,male,real,living,american,,film,,modern,American actor who played Walter White.
+Carlo Collodi,male,real,dead,italian,,,literature,modern,Italian novelist who created Pinocchio.
+Heinrich von Kleist,male,real,dead,german,,,literature,renaissance,German novelist.
+Helena Bonham Carter,female,real,living,british,,film,,modern,British actor who played Queen of Hearts.
+Herbert Marcuse,male,real,dead,german,,,philosophy,modern,German philosopher.
+Hürrem Sultan,female,real,dead,ukrainian,,,literature,renaissance,Ukrainian writer.
+Ismail Kadare,male,real,dead,french,,,literature,modern,French novelist.
+Jean Gabin,male,real,dead,french,,,music,modern,French singer.
+Jean-Baptiste Perrin,male,real,dead,french,,,science,modern,French physicist.
+Jefferson Davis,male,real,dead,american,,,literature,modern,American writer.
+Lata Mangeshkar,female,real,dead,indian,,,music,modern,Indian singer.
+M. C. Escher,male,real,dead,dutch,,,art,modern,Dutch painter.
+Mario Puzo,male,real,dead,american,,,literature,modern,American novelist who created Vito Corleone.
+Melinda Gates,female,real,living,american,,,business,modern,American businessman.
+Michael J. Fox,male,real,living,canadian,,film,,modern,Canadian actor who played Marty McFly.
+Norman Mailer,male,real,dead,american,,film,,modern,American actor.
+Oliver Stone,male,real,living,american,,film,,modern,American actor who created Tony Montana.
+Olivia de Havilland,female,real,dead,japanese,,film,,modern,Japanese actor who played Maid Marian.
+Paul Krugman,male,real,living,american,,,literature,modern,American writer.
+Sinéad O'Connor,female,real,dead,irish,,,,modern,Irish singer-songwriter.
+Val Kilmer,male,real,dead,american,,film,,modern,American actor who played Moses.
+Benedetto Croce,male,real,dead,italian,,,philosophy,modern,Italian philosopher.
+Callixtus III,male,real,dead,,,,,medieval,Pope of the Catholic Church from 1455 to 1458 from the Borgia family.
+Christina of Sweden,female,real,dead,swedish,,,philosophy,renaissance,Swedish philosopher.
+Constantine Stanislavsky,male,real,dead,russian,,film,,modern,Russian actor.
+Courtney Love,female,real,living,american,,,music,modern,American singer.
+Elijah Wood,male,real,living,american,,film,,modern,American actor who played Frodo Baggins.
+Elizabeth I of Russia,female,real,dead,russian,,,politics,renaissance,Russian politician.
+Georges Braque,male,real,dead,french,,,art,modern,French painter.
+Jacopo Tintoretto,male,real,dead,italian,,,art,renaissance,Italian painter.
+Jake Gyllenhaal,male,real,living,american,,film,,modern,American actor.
+Jennifer Garner,female,real,living,american,,film,,modern,American actor.
+John Rawls,male,real,dead,american,,,philosophy,modern,American philosopher.
+Joseph Stiglitz,male,real,living,american,,,literature,modern,American writer.
+Nikolay Karamzin,male,real,dead,russian,,,literature,renaissance,Russian historian.
+Rudolf Steiner,male,real,dead,austrian,,,philosophy,modern,Austrian philosopher.
+Willem Dafoe,male,real,living,american,,film,,modern,American actor who played Green Goblin.
+Al-Kindi,male,real,dead,,,,philosophy,medieval,Philosopher.
+Alexander Herzen,male,real,dead,russian,,,philosophy,modern,Russian philosopher.
+Amber Heard,female,real,living,american,,film,,modern,American actor.
+Anne Bancroft,female,real,dead,american,,film,,modern,American actor who played Miss Havisham.
+Anthony van Dyck,male,real,dead,,,,art,renaissance,Painter.
+Colin Firth,male,real,living,british,,film,,modern,British actor who played Fitzwilliam Darcy.
+G.H. Hardy,male,real,dead,british,,,mathematics,modern,British mathematician.
+Garry Shandling,male,real,dead,american,,film,,modern,American actor.
+Henry II of England,male,real,dead,,,,,medieval,King of England from 1154 to 1189.
+Jean Baudrillard,male,real,dead,french,,,philosophy,modern,French philosopher.
+Kate Beckinsale,female,real,living,british,,film,,modern,British actor who played Emma Woodhouse.
+Louis Aragon,male,real,dead,french,,,literature,modern,French historian.
+Nadezhda Krupskaya,female,real,dead,russian,,,literature,modern,Russian writer.
+Stephen Hillenburg,male,real,dead,american,,film,,modern,American actor who created SpongeBob SquarePants.
+Albert Speer,male,real,dead,german,,,,modern,German Nazi architect Government Minister of Armaments and War Production for Nazi.
+Aristotle Onassis,male,real,dead,argentine,,,business,modern,Argentine businessman.
+Asclepius,male,mythical,,,,,,,Greek god of medicine.
+Brendan Fraser,male,real,living,american,,film,,modern,American actor who played Tasmanian Devil.
+France Prešeren,male,real,dead,slovenian,,,literature,modern,Slovenian writer.
+Frances McDormand,female,real,living,american,,film,,modern,American actor.
+Frederick Soddy,male,real,dead,british,,,science,modern,British physicist.
+George Santayana,male,real,dead,spanish,,,philosophy,modern,Spanish philosopher.
+Jacques Lacan,male,real,dead,french,,,,modern,French psychoanalyst and writer.
+John Cale,male,real,living,british,,,music,modern,British singer.
+Jordan Peterson,male,real,living,canadian,,,science,modern,Canadian psychologist.
+Lucan,male,real,dead,,roman,,literature,classical,Historian.
+Mikhail Botvinnik,male,real,dead,russian,,,technology,modern,Russian engineer.
+Nerva,male,real,dead,,roman,,politics,classical,Politician.
+Nina Dobrev,female,real,living,canadian,,film,,modern,Canadian actor.
+Néstor Kirchner,male,real,dead,argentine,,,politics,modern,Argentine politician.
+Sixtus IV,male,real,dead,italian,,,,renaissance,Pope of the Catholic Church from 1471 to 1484.
+Viggo Mortensen,male,real,living,american,,,music,modern,American singer who played Aragorn.
+Vilfredo Pareto,male,real,dead,french,,,philosophy,modern,French philosopher.
+Alanis Morissette,female,real,living,canadian,,,music,modern,Canadian singer.
+Bob Hoskins,male,real,dead,british,,film,,modern,British actor who played Mario.
+Charlie Sheen,male,real,living,american,,film,,modern,American actor who played Aramis.
+Diana,female,mythical,,,,,,,Goddess of the hunt the moon and birthing equated with the Greek goddess Artemis.
+Emil Cioran,male,real,dead,romanian,,,philosophy,modern,Romanian philosopher.
+Francisco Quevedo,male,real,dead,spanish,,,literature,renaissance,Spanish novelist.
+Georg Christoph Lichtenberg,male,real,dead,german,,,philosophy,renaissance,German philosopher.
+Henry Cavill,male,real,living,british,,film,,modern,British actor who played Sherlock Holmes.
+James Franco,male,real,living,american,,film,,modern,American actor who played Green Goblin.
+Michel Houellebecq,male,real,living,french,,,music,modern,French songwriter.
+Nicholas of Cusa,male,real,dead,german,,,philosophy,renaissance,German philosopher.
+Rajendra Prasad,male,real,dead,indian,,,literature,modern,Indian writer.
+Roland Barthes,male,real,dead,french,,,philosophy,modern,French philosopher.
+Sarah,female,mythical,,,,,,ancient,Biblical matriarch prophet and major figure in Abrahamic religions.
+Satyendra Nath Bose,male,real,dead,indian,,,science,modern,Indian physicist.
+Sergei Shoigu,male,real,living,russian,,,politics,modern,Russian politician.
+Viktor Frankl,male,real,dead,austrian,,,science,modern,Austrian psychologist.
+Ögedei Khan,male,real,dead,,,,,medieval,Khan of the Mongol Empire.
+A. A. Milne,male,real,dead,british,,,literature,modern,British novelist who created Piglet.
+Aage Bohr,male,real,dead,danish,,,science,modern,Danish physicist.
+Alec Guinness,male,real,dead,british,,film,,modern,British actor who played Obi-Wan Kenobi.
+Andy Serkis,male,real,living,british,,film,,modern,British actor who played Alfred Pennyworth.
+Benoit Mandelbrot,male,real,dead,polish,,,mathematics,modern,Polish mathematician.
+Claudia Schiffer,female,real,living,german,,film,,modern,German actor.
+Ethan Hawke,male,real,living,american,,film,,modern,American actor.
+Germaine Greer,female,real,living,australian,,film,,modern,Australian actor.
+Henry Fielding,male,real,dead,british,,,literature,renaissance,British novelist.
+Innocent X,male,real,dead,italian,,,politics,renaissance,Italian diplomat.
+Jacques Brel,male,real,dead,,,,music,modern,Singer.
+Jahangir I,male,real,dead,indian,,,,renaissance,The fourth Mughal Emperor from 1605 to 1627.
+Jessica Biel,female,real,living,american,,film,,modern,American actor.
+Jill Biden,female,real,living,american,,,politics,modern,American politician.
+Lev Vygotsky,male,real,dead,russian,,,philosophy,modern,Russian philosopher.
+Lisa Kudrow,female,real,living,american,,film,,modern,American actor who played Phoebe Buffay.
+Tommy Lee Jones,male,real,living,american,,film,,modern,American actor who played Two-Face.
+Vissarion Belinsky,male,real,dead,finnish,,,philosophy,modern,Finnish philosopher.
+William Hogarth,male,real,dead,british,,,art,renaissance,British painter.
+Anne Carson,female,real,living,canadian,,,literature,modern,Canadian writer.
+Bartolomé Esteban Murillo,male,real,dead,spanish,,,art,renaissance,Spanish painter.
+Berthe Morisot,female,real,dead,french,,,art,modern,French painter.
+Blake Lively,female,real,living,american,,film,,modern,American actor.
+Carla Bruni,female,real,living,italian,,,music,modern,Italian singer.
+Charles Sanders Peirce,male,real,dead,american,,,philosophy,modern,American philosopher.
+Christopher Hitchens,male,real,dead,british,,,literature,modern,British writer.
+D. W. Griffith,male,real,dead,american,,film,,modern,American actor.
+Dennis Hopper,male,real,dead,american,,film,,modern,American actor who played Bowser.
+Eartha Kitt,female,real,dead,american,,,music,modern,American singer who played Catwoman.
+Francisco de Zurbarán,male,real,dead,spanish,,,art,renaissance,Spanish painter.
+Gerolamo Cardano,male,real,dead,italian,,,philosophy,renaissance,Italian philosopher.
+Jenna Ortega,female,real,living,american,,film,,modern,American actor who played Wednesday Addams.
+Lavrentiy Beria,male,real,dead,russian,,,politics,modern,Russian politician.
+Sarah Jessica Parker,female,real,living,american,,film,,modern,American actor who played Carrie Bradshaw.
+Usher,male,real,living,american,,,music,modern,American singer.
+Zoe Saldaña,female,real,living,american,,film,,modern,American actor who played Nyota Uhura.
+Alfred Sisley,male,real,dead,french,,,art,modern,French painter.
+Barbara Bush,female,real,dead,american,,,politics,modern,American politician.
+Carl XII of Sweden,male,real,dead,swedish,,,,renaissance,The fifth and last emperor of Sweden.
+Christoph Waltz,male,real,living,austrian,,film,,modern,Austrian actor who played Ernst Stavro Blofeld.
+Europa,female,mythical,,,,,,,Phoenician character in Greek mythology daughter of Agenor.
+Frédéric Joliot-Curie,male,real,dead,french,,film,,modern,French actor.
+Georges Méliès,male,real,dead,french,,film,,modern,French actor.
+Hande Yener,female,real,living,turkish,,,music,modern,Turkish singer.
+Hasan ibn Ali,male,real,dead,,,,politics,medieval,Politician.
+Hulegu Khan,male,real,dead,,,,,medieval,Western Asian Mongol ruler.
+Isabel Martínez de Perón,female,real,living,argentine,,film,,modern,Argentine comedian.
+Isaiah Berlin,male,real,dead,british,,,philosophy,modern,British philosopher.
+Macaulay Culkin,male,real,living,american,,film,,modern,American actor who played Kevin McCallister.
+Mel Brooks,male,real,living,american,,,music,modern,American songwriter.
+Michael Keaton,male,real,living,american,,,music,modern,American singer who played Batman.
+Paolo Veronese,male,real,dead,italian,,,art,renaissance,Italian painter.
+Percy Williams Bridgman,male,real,dead,american,,,science,modern,American physicist.
+Seth MacFarlane,male,real,living,american,,,music,modern,American singer who created Peter Griffin.
+Steven Soderbergh,male,real,living,american,,film,,modern,American actor.
+Walther Bothe,male,real,dead,german,,,science,modern,German physicist.
+Alexander Scriabin,male,real,dead,russian,,,music,modern,Russian pianist.
+Catherine I of Russia,female,real,dead,russian,,,,renaissance,The first Empress of Russia from 1725 to 1727.
+Charles Gounod,male,real,dead,french,,,music,modern,French composer.
+Elias Lönnrot,male,real,dead,finnish,,,medicine,modern,Finnish physician.
+Eva Mendes,female,real,living,american,,film,,modern,American actor.
+Giambattista Vico,male,real,dead,italian,,,philosophy,renaissance,Italian philosopher.
+Gustave Doré,male,real,dead,french,,,art,modern,French painter.
+Hans-Georg Gadamer,male,real,dead,german,,,philosophy,modern,German philosopher.
+Hippolyte Taine,male,real,dead,french,,,philosophy,modern,French philosopher.
+Laurence Sterne,male,real,dead,irish,,,religion,renaissance,Irish theologian.
+Ludwig von Mises,male,real,dead,austrian,,,philosophy,modern,Austrian philosopher.
+Martin Buber,male,real,dead,austrian,,,philosophy,modern,Austrian philosopher.
+Oceanus,male,mythical,,,,,,,Ancient Greek god of the earth-encircling river Oceanos.
+Olivia Wilde,female,real,living,american,,film,,modern,American actor.
+Richard Attenborough,male,real,dead,british,,film,,modern,British actor.
+Selene,female,mythical,,,,,,,Ancient Greek goddess and personification of the Moon daughter of Hyperion and Theia.
+Seth,male,mythical,,,,,,ancient,Biblical figure third son of Adam.
+Shelley Duvall,female,real,dead,american,,,music,modern,American singer who played Olive Oyl.
+Taron Egerton,male,real,living,british,,film,,modern,British actor who played Robin Hood.
+Aaliyah,female,real,dead,american,,film,,modern,American actor.
+Aleister Crowley,male,real,dead,british,,,art,modern,British painter.
+Arjuna,male,mythical,,,,,,,Central character of Indian epic Mahabharata.
+Arnold Sommerfeld,male,real,dead,russian,,,science,modern,Russian physicist.
+Christopher Reeve,male,real,dead,american,,film,,modern,American actor who played Superman.
+David Duchovny,male,real,living,american,,film,,modern,American actor who played Fox Mulder.
+Edmund Spenser,male,real,dead,british,,,literature,renaissance,British writer.
+Errol Flynn,male,real,dead,australian,,film,,modern,Australian actor who played Robin Hood.
+Giovanni Pico della Mirandola,male,real,dead,italian,,,philosophy,renaissance,Italian philosopher.
+Helena Blavatsky,female,real,dead,ukrainian,,,philosophy,modern,Ukrainian philosopher.
+Helios,male,mythical,,,,,,,Greek god and personification of the Sun.
+Hermann Weyl,male,real,dead,german,,,philosophy,modern,German philosopher.
+Jacob Bernoulli,male,real,dead,swiss,,,science,renaissance,Swiss physicist.
+John Duns Scotus,male,real,dead,,,,philosophy,medieval,Philosopher.
+Julia Kristeva,female,real,living,french,,,philosophy,modern,French philosopher.
+Katie Holmes,female,real,living,american,,film,,modern,American actor.
+Minos,male,mythical,,,,,,,Greek mythology character son of Zeus and Europa king of Crete.
+Napoleon II,male,real,dead,french,,,military,modern,French officer.
+Rubén Darío,male,real,dead,,,,literature,modern,Writer.
+Selim II,male,real,dead,turkish,,,,renaissance,11th Sultan of the Ottoman Empire.
+Stephenie Meyer,female,real,living,american,,film,,modern,American actor who created Edward Cullen.
+Will Ferrell,male,real,living,american,,film,,modern,American actor.
+William Morris,male,real,dead,british,,,art,modern,British painter.
+William S. Burroughs,male,real,dead,american,,,music,modern,American singer.
+André Maurois,male,real,dead,french,,,philosophy,modern,French philosopher.
+Brooke Shields,female,real,living,american,,film,,modern,American actor.
+Colin Farrell,male,real,living,irish,,film,,modern,Irish actor.
+Ernest Borgnine,male,real,dead,american,,film,,modern,American actor.
+Faye Dunaway,female,real,living,american,,film,,modern,American actor who played Milady de Winter.
+Hermann Minkowski,male,real,dead,,,,science,modern,Physicist.
+Jason Momoa,male,real,living,american,,film,,modern,American actor who played Khal Drogo.
+John Malkovich,male,real,living,american,,film,,modern,American actor who played Hercule Poirot.
+Kaley Cuoco,female,real,living,american,,film,,modern,American actor who played Harley Quinn.
+Karl Barth,male,real,dead,swiss,,,religion,modern,Swiss theologian.
+Larry David,male,real,living,american,,film,,modern,American actor who created George Costanza.
+Louis Althusser,male,real,dead,french,,,philosophy,modern,French philosopher.
+Matt LeBlanc,male,real,living,american,,film,,modern,American actor who played Joey Tribbiani.
+Nikolai Bukharin,male,real,dead,russian,,,philosophy,modern,Russian philosopher.
+Norah Jones,female,real,living,american,,,music,modern,American singer.
+Robert Graves,male,real,dead,british,,,literature,modern,British novelist.
+Theocritus,male,real,dead,,roman,,literature,ancient,Writer.
+Thomas Pynchon,male,real,living,american,,,literature,modern,American novelist.
+Zbigniew Brzezinski,male,real,dead,polish,,film,,modern,Polish actor.
+Alicia Vikander,female,real,living,swedish,,film,,modern,Swedish actor who played Lara Croft.
+Alva Myrdal,female,real,dead,swedish,,,science,modern,Swedish sociologist.
+Aristarchus of Samos,male,real,dead,,,,mathematics,ancient,Mathematician.
+Donald Pleasence,male,real,dead,british,,film,,modern,British actor who played Ernst Stavro Blofeld.
+Fritz Lang,male,real,dead,austrian,,film,,modern,Austrian actor.
+Gustavo Adolfo Bécquer,male,real,dead,spanish,,,art,modern,Spanish painter.
+Holly Hunter,female,real,living,american,,film,,modern,American actor.
+Joachim Murat,male,real,dead,french,,,politics,renaissance,French politician.
+John Cage,male,real,dead,american,,,music,modern,American pianist.
+Joséphine de Beauharnais,female,real,dead,french,,,,renaissance,Empress consort of the French from 1804 to 1814.
+Kiefer Sutherland,male,real,living,british,,,music,modern,British singer who played Jack Bauer.
+Laurence Fishburne,male,real,living,american,,film,,modern,American actor who played Silver Surfer.
+Malcolm Turnbull,male,real,living,australian,,,literature,modern,Australian journalist.
+Nicholas Hoult,male,real,living,british,,film,,modern,British actor who played Lex Luthor.
+Sam Altman,male,real,living,american,,,,modern,American entrepreneur and investor.
+Themis,female,mythical,,,,,,,In ancient Greek mythology a titaness the personification of divine order fairness.
+Warren Beatty,male,real,living,american,,film,,modern,American actor.
+chimera,,mythical,,,,,,,Mythical or fictional animal with parts taken from various animals.
+Alcide De Gasperi,male,real,dead,italian,,,literature,modern,Italian journalist.
+Alfred Marshall,male,real,dead,british,,,philosophy,modern,British philosopher.
+Andrew Mountbatten-Windsor,male,real,living,british,,,,modern,Third child of Queen Elizabeth II and Prince Philip Duke of Edinburgh.
+Anna Magnani,female,real,dead,italian,,film,,modern,Italian actor.
+Baltasar Gracián,male,real,dead,spanish,,,philosophy,renaissance,Spanish philosopher.
+Ceres,female,mythical,,,,,,,Roman goddess of agriculture.
+Charles III of Spain,male,real,dead,spanish,,,,renaissance,King of Spain from 1759 to 1788.
+Christopher Walken,male,real,living,american,,film,,modern,American actor who played Captain Hook.
+Frantz Fanon,male,real,dead,french,,,philosophy,modern,French philosopher.
+Franz Marc,male,real,dead,german,,,art,modern,German painter.
+Freeman Dyson,male,real,dead,british,,,science,modern,British physicist.
+Georg Philipp Telemann,male,real,dead,german,,,music,renaissance,German composer.
+George Takei,male,real,living,american,,,music,modern,American singer who played Hikaru Sulu.
+Georgi Plekhanov,male,real,dead,russian,,,philosophy,modern,Russian philosopher.
+Japheth,male,mythical,,,,,,,Biblical figure son of Noah.
+L. Frank Baum,male,real,dead,american,,film,,modern,American actor who created Dorothy Gale.
+Laura Dern,female,real,living,american,,film,,modern,American actor.
+Lily Collins,female,real,living,british,,film,,modern,British actor.
+Matthew Arnold,male,real,dead,british,,,literature,modern,British writer.
+Nick Jonas,male,real,living,american,,,music,modern,American singer.
+Nicole Scherzinger,female,real,living,american,,,music,modern,American singer.
+Nikolai Berdyaev,male,real,dead,ukrainian,,,philosophy,modern,Ukrainian philosopher.
+Patrick Blackett,male,real,dead,british,,,science,modern,British physicist.
+Philip Pullman,male,real,living,british,,,literature,modern,British novelist.
+Quincy Jones,male,real,dead,american,,,music,modern,American singer.
+Ramon Llull,male,real,dead,,,,philosophy,medieval,Philosopher.
+Alcibiades,male,real,dead,,,,politics,ancient,Politician.
+Alfred Rosenberg,male,real,dead,russian,,,politics,modern,Russian politician.
+Andrei Gromyko,male,real,dead,russian,,,politics,modern,Russian politician.
+Antonio Salieri,male,real,dead,italian,,,music,renaissance,Italian composer.
+Chris Martin,male,real,living,british,,,music,modern,British singer.
+Dalida,female,real,dead,egyptian,,,music,modern,Egyptian singer.
+Egon Schiele,male,real,dead,austrian,,,art,modern,Austrian painter.
+Emperor Taishō,male,real,dead,japanese,,,politics,modern,Japanese politician.
+Garry Marshall,male,real,dead,american,,film,,modern,American actor who created Richie Cunningham.
+Giovanni Bellini,male,real,dead,italian,,,art,renaissance,Italian painter.
+Ham,male,mythical,,,,,,ancient,Biblical figure son of Noah.
+Isocrates,male,real,dead,,,,literature,ancient,Writer.
+Johann Bernoulli,male,real,dead,swiss,,,science,renaissance,Swiss scientist.
+Jonathan Winters,male,real,dead,american,,film,,modern,American actor.
+Jules Michelet,male,real,dead,french,,,philosophy,renaissance,French philosopher.
+Lenny Kravitz,male,real,living,american,,,music,modern,American singer.
+Martha Washington,female,real,dead,american,,,politics,renaissance,American politician.
+Mia Farrow,female,real,living,american,,film,,modern,American actor.
+Michael Fassbender,male,real,living,german,,film,,modern,German actor who played Magneto.
+Nasir al-Din al-Tusi,male,real,dead,,persian,,philosophy,medieval,Philosopher.
+Nelson Rockefeller,male,real,dead,american,,,politics,modern,American politician.
+Nyx,female,mythical,,,,,,,Greek goddess of the night.
+Osip Mandelstam,male,real,dead,polish,,,literature,modern,Polish writer.
+Rosalynn Carter,female,real,dead,american,,,literature,modern,American writer.
+Saint Anne,female,real,dead,,roman,,,ancient,Mother of Virgin Mary in Christian and Islamic traditions; unnamed in the New.
+Shem,male,mythical,,,,,,ancient,Biblical figure son of Noah ancestor of the Semites.
+Sophie Turner,female,real,living,british,,film,,modern,British actor who played Jean Grey.
+Ted Turner,male,real,dead,american,,,business,modern,American businessman.
+Vanessa Paradis,female,real,living,french,,,music,modern,French singer.
+Willis Lamb,male,real,dead,american,,,science,modern,American physicist.
+Yevgeny Zamyatin,male,real,dead,russian,,,technology,modern,Russian engineer.
+Yves Montand,male,real,dead,italian,,,music,modern,Italian singer.
+Adam Levine,male,real,living,american,,,music,modern,American singer.
+Alexei I of Russia,male,real,dead,russian,,,,renaissance,Tsar of Russia.
+Benigno Aquino III,male,real,dead,filipino,,,politics,modern,Filipino politician.
+Betty Ford,female,real,dead,american,,film,,modern,American comedian.
+Carl Philipp Emanuel Bach,male,real,dead,german,,,music,renaissance,German composer.
+Cormac McCarthy,male,real,dead,american,,,literature,modern,American novelist.
+Domenico Ghirlandaio,male,real,dead,italian,,,art,renaissance,Italian painter.
+Edward Bulwer-Lytton,male,real,dead,british,,,literature,modern,British novelist.
+Eos,female,mythical,,,,,,,Greek goddess of the dawn.
+Ivan Aivazovsky,male,real,dead,russian,,,art,modern,Russian painter.
+Matt Groening,male,real,living,american,,film,,modern,American actor who created Homer Simpson.
+Neil Patrick Harris,male,real,living,american,,,music,modern,American singer who played Barney Stinson.
+Pierre Bayle,male,real,dead,french,,,philosophy,renaissance,French philosopher.
+Steve Carell,male,real,living,american,,film,,modern,American actor.
+Tartarus,male,mythical,,,,,,,Deep abyss place of punishment in ancient Greek mythology.
+Ted Kennedy,male,real,dead,american,,,politics,modern,American politician.
+William Godwin,male,real,dead,british,,,philosophy,renaissance,British philosopher.
+William II of England,male,real,dead,,,,,medieval,King of England from 1087 to 1100.
+Alexander Dugin,male,real,living,russian,,,music,modern,Russian singer.
+Angelique Kerber,female,real,living,german,,,sport,modern,German tennis player.
+Chloë Grace Moretz,female,real,living,american,,film,,modern,American actor who played Wednesday Addams.
+Famke Janssen,female,real,living,dutch,,film,,modern,Dutch actor who played Jean Grey.
+Henri Rousseau,male,real,dead,french,,,art,modern,French painter.
+Jean Renoir,male,real,dead,french,,film,,modern,French actor.
+Jehovah,,mythical,,,,,,,Latinate transliteration of יהוה with the vowel points of Adonai.
+Jhumpa Lahiri,female,real,living,british,,film,,modern,British actor.
+Johann Peter Gustav Lejeune Dirichlet,male,real,dead,german,,,mathematics,modern,German mathematician.
+Joseph de Maistre,male,real,dead,french,,,philosophy,renaissance,French philosopher.
+Kit Harington,male,real,living,british,,film,,modern,British actor who played Jon Snow.
+Mark Hamill,male,real,living,american,,film,,modern,American actor who played Luke Skywalker.
+Max Ernst,male,real,dead,german,,,art,modern,German painter.
+Max Scheler,male,real,dead,german,,,philosophy,modern,German philosopher.
+Max von Sydow,male,real,dead,swedish,,film,,modern,Swedish actor who played Ernst Stavro Blofeld.
+Mikhail Khodorkovsky,male,real,living,russian,,,,modern,Russian businessman philanthropist and former oligarch.
+Nicholas Roerich,male,real,dead,russian,,,philosophy,modern,Russian philosopher.
+Peter Fonda,male,real,dead,american,,film,,modern,American actor.
+Samuel,male,mythical,,,,,politics,ancient,Judge.
+Tilda Swinton,female,real,living,british,,film,,modern,British actor who played White Witch.
+Abel,male,mythical,,,,,,ancient,Male human biblical figure in Genesis four son of Adam and Eve.
+Andrea Mantegna,male,real,dead,italian,,,art,renaissance,Italian painter.
+Aristippus,male,real,dead,,,,philosophy,ancient,Philosopher.
+Bella Hadid,female,real,living,american,,film,,modern,American actor.
+Dolph Lundgren,male,real,living,swedish,,film,,modern,Swedish actor who played Punisher.
+Evelyn Waugh,male,real,dead,british,,,literature,modern,British novelist.
+Georges Bataille,male,real,dead,french,,,philosophy,modern,French philosopher.
+Jean Dujardin,male,real,living,french,,film,,modern,French actor who played Zorro.
+Joanne Woodward,female,real,living,american,,film,,modern,American actor.
+John Huston,male,real,dead,american,,film,,modern,American actor who played Professor Moriarty.
+Joshua,male,mythical,,,,,,ancient,Figure in the Torah successor of Moses.
+Liv Ullmann,female,real,living,japanese,,film,,modern,Japanese actor.
+Menelaus,male,mythical,,,,,,,Mythical king of Sparta husband of Helen of Troy.
+Mickey Rooney,male,real,dead,american,,,music,modern,American singer who played Huckleberry Finn.
+Paul Simon,male,real,living,american,,,music,modern,American singer.
+Roberto Rossellini,male,real,dead,italian,,film,,modern,Italian actor.
+Romy Schneider,female,real,dead,austrian,,film,,modern,Austrian actor.
+Santiago Calatrava,male,real,living,spanish,,,technology,modern,Spanish engineer.
+Wilhelm Eduard Weber,male,real,dead,german,,,philosophy,modern,German philosopher.
+Aminah,female,real,dead,,,,literature,medieval,Poet.
+Andy Roddick,male,real,living,american,,film,,modern,American actor.
+Anjelica Huston,female,real,living,american,,film,,modern,American actor who played Morticia Addams.
+Boris Vian,male,real,dead,french,,,music,modern,French singer.
+Cassandra,female,mythical,,turkish,,,,,Mythological prophetess and princess of Troy.
+Chuck Palahniuk,male,real,living,american,,,literature,modern,American novelist who created Tyler Durden.
+David Schwimmer,male,real,living,american,,film,,modern,American actor who played Ross Geller.
+Domenico Scarlatti,male,real,dead,italian,,,music,renaissance,Italian composer.
+Edward the Confessor,male,real,dead,,,,politics,medieval,Politician.
+Eudoxus of Cnidus,male,real,dead,,,,philosophy,ancient,Philosopher.
+Frigg,female,mythical,,,,,,,Norse deity.
+Hecate,female,mythical,,,,,,,Greek goddess.
+Jane Wyman,female,real,dead,american,,film,,modern,American actor.
+Jean-Antoine Watteau,male,real,dead,french,,,art,renaissance,French painter.
+John Leguizamo,male,real,living,colombian,,film,,modern,Colombian actor who played Luigi.
+Joseph Bonaparte,male,real,dead,french,,,politics,renaissance,French politician.
+Joseph Gordon-Levitt,male,real,living,american,,film,,modern,American actor who played Jiminy Cricket.
+Joshua Reynolds,male,real,dead,british,,,art,renaissance,British painter.
+Karl Kautsky,male,real,dead,czech,,,philosophy,modern,Czech philosopher.
+Ken Kesey,male,real,dead,american,,,literature,modern,American novelist.
+Michelle Williams,female,real,living,american,,film,,modern,American actor.
+Mircea Eliade,male,real,dead,romanian,,,philosophy,modern,Romanian philosopher.
+Mumtaz Mahal,female,real,dead,indian,,,literature,renaissance,Indian poet.
+Patricia Arquette,female,real,living,american,,film,,modern,American actor.
+Serge Gainsbourg,male,real,dead,french,,,music,modern,French pianist.
+Suzanne Collins,female,real,living,american,,,literature,modern,American novelist who created Katniss Everdeen.
+Tim Robbins,male,real,living,american,,film,,modern,American actor who played Andy Dufresne.
+Yahweh,,mythical,,,,,,,National god of ancient Israel and Judah kingdoms god of monotheistic Judaism.
+Adonis,male,mythical,,,,,,,Greek god of beauty and desire.
+Amy Poehler,female,real,living,american,,film,,modern,American actor who played Leslie Knope.
+Attar of Nishapur,male,real,dead,,persian,,philosophy,medieval,Philosopher.
+Cambyses II,male,real,dead,,persian,,,ancient,The second Achaemenid emperor.
+Casey Affleck,male,real,living,american,,film,,modern,American actor.
+Cecil B. DeMille,male,real,dead,american,,film,,modern,American actor.
+Chris Evert,female,real,living,american,,,sport,modern,American tennis player.
+Daniel Dennett,male,real,dead,american,,,philosophy,modern,American philosopher.
+Elizabeth Gaskell,female,real,dead,british,,,literature,modern,British novelist.
+James McAvoy,male,real,living,british,,film,,modern,British actor who played Professor X.
+Jean-François Millet,male,real,dead,french,,,art,modern,French painter.
+Jerome Isaac Friedman,male,real,living,american,,,science,modern,American physicist.
+Katherine Mansfield,female,real,dead,,,,literature,modern,Writer.
+Martin Lawrence,male,real,living,german,,film,,modern,German actor.
+Mnemosyne,female,mythical,,,,,,,Personification of memory in Greek mythology mother of the nine muses.
+Nicolas Louis de Lacaille,male,real,dead,french,,,mathematics,renaissance,French mathematician.
+Paulette Goddard,female,real,dead,american,,film,,modern,American actor.
+Sita,female,mythical,,,,,,,Hindu goddess; Rama's consort and eternal companion incarnation of Lakshmi.
+Sophie Germain,female,real,dead,french,,,philosophy,renaissance,French philosopher.
+Ursula Andress,female,real,living,swiss,,film,,modern,Swiss actor.
+Utagawa Hiroshige,male,real,dead,japanese,,,art,renaissance,Japanese painter.
+Wilkie Collins,male,real,dead,british,,,literature,modern,British novelist.
+Ana de Armas,female,real,living,cuban,,film,,modern,Cuban actor.
+Baldur,male,mythical,,,,,,,Norse god associated with light beauty love and happiness.
+Bela Lugosi,male,real,dead,romanian,,film,,modern,Romanian actor who played Frankenstein's Monster.
+Bongbong Marcos,male,real,living,filipino,,,politics,modern,Filipino politician.
+Channing Tatum,male,real,living,american,,film,,modern,American actor who played Superman.
+Dan Castellaneta,male,real,living,american,,film,,modern,American actor who played Homer Simpson.
+David Niven,male,real,dead,british,,film,,modern,British actor who played Phileas Fogg.
+Dmitri Muratov,male,real,living,russian,,,literature,modern,Russian journalist.
+Ehud Barak,male,real,living,israeli,,,politics,modern,Israeli politician.
+Franz Boas,male,real,dead,german,,,philosophy,modern,German philosopher.
+Gabriel Fauré,male,real,dead,french,,,music,modern,French pianist.
+Jenny Slate,female,real,living,american,,,music,modern,American singer.
+John Knox,male,real,dead,british,,,religion,renaissance,British theologian.
+Lena Headey,female,real,living,british,,film,,modern,British actor who played Cersei Lannister.
+Man Ray,male,real,dead,american,,film,,modern,American actor.
+Mikhail Bakhtin,male,real,dead,russian,,,philosophy,modern,Russian philosopher.
+Mileva Marić,female,real,dead,serbian,,,science,modern,Serbian physicist.
+Penelope,female,mythical,,,,,,,Wife of Odysseus in Greek mythology.
+Publilius Syrus,male,real,dead,,roman,,philosophy,ancient,Philosopher.
+Rudolf Carnap,male,real,dead,german,,,philosophy,modern,German philosopher.
+Sarah Michelle Gellar,female,real,living,american,,film,,modern,American actor who played Daphne Blake.
+Sherwood Anderson,male,real,dead,american,,,literature,modern,American novelist.
+Shigeru Miyamoto,male,real,living,japanese,,,technology,modern,Japanese computer scientist who created Mario.
+The Joker,male,fictional,living,american,,,science,,American chemist.
+Tracy Chapman,female,real,living,american,,,music,modern,American guitarist.
+Alan Greenspan,male,real,dead,american,,,literature,modern,American writer.
+Anna Paquin,female,real,living,canadian,,film,,modern,Canadian actor who played Rogue.
+Anya Taylor-Joy,female,real,living,american,,film,,modern,American actor who played Emma Woodhouse.
+Castor and Pollux,,mythical,,,,,,,Greek mythical siblings.
+Erik the Red,male,real,dead,,,,,medieval,Explorer and founder of the first viking settlement in Greenland.
+Ferdinand Lassalle,male,real,dead,polish,,,philosophy,modern,Polish philosopher.
+Joseph Heller,male,real,dead,american,,,literature,modern,American novelist who created Yossarian.
+Josh Hutcherson,male,real,living,american,,film,,modern,American actor who played Peeta Mellark.
+Kate Moss,female,real,living,british,,,music,modern,British singer who played Maid Marian.
+Leopold Mozart,male,real,dead,german,,,music,renaissance,German composer.
+Leto,female,mythical,,,,,,,Greek mythological figure and mother of Apollo and Artemis.
+Lou Andreas-Salomem,female,real,dead,russian,,,philosophy,modern,Russian philosopher.
+Machado de Assis,male,real,dead,brazilian,,,literature,modern,Brazilian novelist.
+Manfred Eigen,male,real,dead,german,,,science,modern,German physicist.
+Osamu Tezuka,male,real,dead,japanese,,,medicine,modern,Japanese physician.
+Priam,male,mythical,,,,,,,The legendary and last king of Troy during the Trojan war; son of Laomedon.
+Ptah,male,mythical,,,,,,,Ancient Egyptian deity.
+Ruth Benedict,female,real,dead,american,,,,modern,American anthropologist and folklorologist.
+Sam Smith,,real,living,british,,,music,modern,British singer.
+Sania Mirza,female,real,living,indian,,,sport,modern,Indian tennis player.
+Stephen Jay Gould,male,real,dead,american,,,,modern,American biologist and historian of science.
+Tony Bennett,male,real,dead,american,,,music,modern,American singer.
+Andrea del Verrocchio,male,real,dead,italian,,,art,renaissance,Italian painter.
+Andrew Huxley,male,real,dead,british,,,science,modern,British physicist.
+Anthony Perkins,male,real,dead,american,,,music,modern,American singer who played Norman Bates.
+Arcangelo Corelli,male,real,dead,italian,,,music,renaissance,Italian composer.
+Carl Schmitt,male,real,dead,german,,,philosophy,modern,German philosopher.
+Chaos,male,mythical,,,,,,,Greek primordial deity.
+Clio,female,mythical,,,,,,,Greek mythological person muse of history or of lyre playing daughter of Zeus.
+Dizzy Gillespie,male,real,dead,american,,,music,modern,American singer.
+Edmond Rostand,male,real,dead,french,,,literature,modern,French writer.
+Enoch,male,mythical,,,,,,,Biblical figure son of Jared.
+Friedrich Gottlieb Klopstock,male,real,dead,german,,,literature,renaissance,German writer.
+Gigi Hadid,female,real,living,american,,,,modern,American fashion model and television personality.
+Giorgio de Chirico,male,real,dead,italian,,,art,modern,Italian painter.
+Giuseppe Peano,male,real,dead,italian,,,philosophy,modern,Italian philosopher.
+Hebe,female,mythical,,,,,,,Ancient Greek goddess of youth.
+James George Frazer,male,real,dead,british,,,religion,modern,British theologian.
+Jean-Baptiste Colbert,male,real,dead,french,,,politics,renaissance,French politician.
+John Fowles,male,real,dead,british,,,literature,modern,British novelist.
+John Green,male,real,living,american,,film,,modern,American producer.
+John Hurt,male,real,dead,british,,film,,modern,British actor who played The Doctor.
+Juliusz Słowacki,male,real,dead,ukrainian,,,philosophy,modern,Ukrainian philosopher.
+Kartikeya,male,mythical,,,,,,,Hindu deity god of war son of Shiva and Parvati.
+Lana Turner,female,real,dead,american,,,music,modern,American singer who played Milady de Winter.
+Maat,female,mythical,,,,,,,Egyptian deity and concepts of truth order and justice.
+Martin Freeman,male,real,living,british,,film,,modern,British actor who played Bilbo Baggins.
+Maximian,male,real,dead,,roman,,politics,classical,Politician.
+Mira Sorvino,female,real,living,american,,,music,modern,American singer.
+Mstislav Rostropovich,male,real,dead,russian,,,music,modern,Russian pianist.
+Nephthys,female,mythical,,,,,,,Egyptian deity.
+Norman Foster Ramsey,male,real,dead,american,,,science,modern,American physicist.
+Olena Zelenska,female,real,living,ukrainian,,film,,modern,Ukrainian actor.
+P. G. Wodehouse,male,real,dead,british,,,literature,modern,British novelist.
+Roman Jakobson,male,real,dead,russian,,,science,modern,Russian scientist.
+Seti I,male,real,dead,,egyptian,,politics,ancient,Politician.
+Styx,female,mythical,,,,,,,Greek divinity of the river Styx.
+Tarkan,male,real,living,german,,,music,modern,German singer.
+Teri Hatcher,female,real,living,american,,film,,modern,American actor who played Lois Lane.
+Tethys,female,mythical,,,,,,,Ancient Greek mythological figure; mother of the river gods and the Oceanids.
+Tipu Sultan,male,real,dead,indian,,,politics,renaissance,Indian politician.
+Tori Amos,female,real,living,american,,,music,modern,American singer.
+Vladimir Solovyov,male,real,dead,russian,,,philosophy,modern,Russian philosopher.
+Wes Craven,male,real,dead,american,,film,,modern,American actor who created Freddy Krueger.
+Alexander Ostrovsky,male,real,dead,russian,,,literature,modern,Russian writer.
+Amphitrite,female,mythical,,,,,,,Oceanid or Nereid of Greek mythology.
+Ariadne,female,mythical,,,,,,,The daughter of Minos in Greek mythology.
+Billy Bob Thornton,male,real,living,american,,,music,modern,American singer.
+Carole Lombard,female,real,dead,american,,film,,modern,American actor.
+Cesare Borgia,male,real,dead,italian,,,politics,renaissance,Italian politician.
+Constantin Brâncuși,male,real,dead,romanian,,,art,modern,Romanian painter.
+Daisy Ridley,female,real,living,british,,,music,modern,British singer who played Rey.
+Emil Theodor Kocher,male,real,dead,swiss,,,literature,modern,Swiss university teacher.
+Emmanuel Joseph Sieyès,male,real,dead,french,,,politics,renaissance,French politician.
+François Guizot,male,real,dead,french,,,literature,renaissance,French historian.
+Galerius,male,real,dead,,roman,,politics,classical,Politician.
+Gena Rowlands,female,real,dead,american,,film,,modern,American actor.
+Henry Adams,male,real,dead,american,,,mathematics,modern,American mathematician.
+Henry George,male,real,dead,american,,,philosophy,modern,American philosopher.
+Hergé,male,real,dead,,,,art,modern,Illustrator who created Tintin.
+Ivan V of Russia,male,real,dead,russian,,,,renaissance,Tsar of Russia from 1682 to 1696.
+Jochi,male,real,dead,,chinese,,,medieval,Military leader; eldest son of Genghis Khan.
+Leoš Janáček,male,real,dead,czech,,,music,modern,Czech composer.
+Pietro Perugino,male,real,dead,italian,,,art,renaissance,Italian painter.
+Robbie Coltrane,male,real,dead,british,,film,,modern,British actor who played Rubeus Hagrid.
+Tom Felton,male,real,living,british,,,music,modern,British singer.
+Aaron Eckhart,male,real,living,american,,film,,modern,American actor who played Two-Face.
+Abdul Qadir Gilani,male,real,dead,,persian,,religion,medieval,Theologian.
+Albert Finney,male,real,dead,british,,,music,modern,British singer who played Hercule Poirot.
+Aleksey Tolstoy,male,real,dead,russian,,,literature,modern,Russian novelist.
+Anouk Aimée,female,real,dead,french,,film,,modern,French actor.
+Aspasia,female,real,dead,,,,philosophy,ancient,Philosopher.
+August Macke,male,real,dead,german,,,art,modern,German painter.
+Chagatai Khan,male,real,dead,,,,,medieval,Second son of Genghis Khan and Börte.
+David Brewster,male,real,dead,british,,,philosophy,renaissance,British philosopher.
+David Hasselhoff,male,real,living,american,,,music,modern,American singer who played Nick Fury.
+Eric Bana,male,real,living,australian,,film,,modern,Australian actor who played Hulk.
+Erinyes,,mythical,,,,,,,Three mythical avenging deities.
+Feodor I of Russia,male,real,dead,russian,,,politics,renaissance,Russian politician.
+Frederick I of Prussia,male,real,dead,russian,,,politics,renaissance,Russian politician.
+Guy Ritchie,male,real,living,british,,film,,modern,British film director.
+Hagar,female,mythical,,,egyptian,,,ancient,Biblical character Egyptian handmaid of Sarah wife of Abraham.
+Henning Mankell,male,real,dead,swedish,,film,,modern,Swedish film director.
+Ian McEwan,male,real,living,british,,film,,modern,British producer.
+Jada Pinkett Smith,female,real,living,american,,,music,modern,American singer.
+Julie Kavner,female,real,living,american,,film,,modern,American actor who played Marge Simpson.
+Monica Vitti,female,real,dead,italian,,film,,modern,Italian actor.
+Robert Capa,male,real,dead,hungarian,,,art,modern,Hungarian photographer.
+Sade Adu,female,real,living,nigerian,,,music,modern,Nigerian singer.
+Telemachus,male,mythical,,,,,,,"In Greek mythology the son of Odysseus and Penelope a character from Homer's ""Odyssey""."
+Theia,female,mythical,,,,,,,Female Titan in Greek mythology; mother of Helios Selene and Eos.
+Triton,male,mythical,,,,,,,Greek god messenger of the sea.
+Émilie du Châtelet,female,real,dead,french,,,philosophy,renaissance,French philosopher.
+Cesare Beccaria,male,real,dead,italian,,,philosophy,renaissance,Italian philosopher.
+Dennis Quaid,male,real,living,american,,,music,modern,American composer.
+Dietrich Buxtehude,male,real,dead,swedish,,,music,renaissance,Swedish composer.
+Douglas Osheroff,male,real,living,american,,,science,modern,American physicist.
+Edward Thorndike,male,real,dead,american,,,science,modern,American psychologist.
+Eris,female,mythical,,,,,,,Greek goddess of discord.
+Fernando Botero,male,real,dead,colombian,,,art,modern,Colombian painter.
+Gustav Fechner,male,real,dead,german,,,philosophy,modern,German philosopher.
+Hayden Christensen,male,real,living,canadian,,film,,modern,Canadian actor who played Darth Vader.
+Hyperion,male,mythical,,,,,,,Titan in Greek mythology.
+James Earl Jones,male,real,dead,american,,film,,modern,American actor who played Darth Vader.
+Joyce Carol Oates,female,real,living,american,,,literature,modern,American novelist.
+Juan Gris,male,real,dead,spanish,,,art,modern,Spanish painter.
+Julian Barnes,male,real,living,british,,,literature,modern,British novelist.
+Karlheinz Stockhausen,male,real,dead,german,,,music,modern,German pianist.
+Kelsey Grammer,male,real,living,american,,film,,modern,American actor who played Beast.
+Liam Hemsworth,male,real,living,australian,,film,,modern,Australian actor.
+Lindsey Vonn,female,real,living,american,,film,,modern,American film director.
+Matt Smith,male,real,living,british,,film,,modern,British actor who played The Doctor.
+Mikis Theodorakis,male,real,dead,,,,music,modern,Songwriter.
+Moirai,,mythical,,,,,,,Personifications of fate in Greek mythology.
+Moses Mendelssohn,male,real,dead,german,,,philosophy,renaissance,German philosopher.
+Nina Hagen,female,real,living,german,,,music,modern,German singer.
+Phoebe,female,mythical,,,,,,,Titaness in Greek mythology.
+Pierre Boulez,male,real,dead,french,,,music,modern,French pianist.
+Rainer Werner Fassbinder,male,real,dead,german,,film,,modern,German actor.
+Rooney Mara,female,real,living,american,,film,,modern,American actor who played Lisbeth Salander.
+Rosanna Arquette,female,real,living,american,,film,,modern,American actor.
+Sam Mendes,male,real,living,british,,film,,modern,British film director.
+Agrippina the Younger,female,real,dead,,roman,,politics,classical,Politician.
+Billy Crystal,male,real,living,american,,,music,modern,American singer.
+Bolesław Prus,male,real,dead,polish,,,philosophy,modern,Polish philosopher.
+Boris Akunin,male,real,living,russian,,,literature,modern,Russian writer.
+Cato the Younger,male,real,dead,,roman,,politics,ancient,Politician.
+Danny Elfman,male,real,living,american,,,music,modern,American songwriter who played Dumbo.
+David Tennant,male,real,living,british,,film,,modern,British actor who played The Doctor.
+Ernst Bloch,male,real,dead,german,,,philosophy,modern,German philosopher.
+François Quesnay,male,real,dead,french,,,philosophy,renaissance,French philosopher.
+Gabriel Marcel,male,real,dead,french,,,philosophy,modern,French philosopher.
+Geb,male,mythical,,,,,,,Egyptian deity of the Earth.
+George C. Scott,male,real,dead,american,,film,,modern,American actor who played Ebenezer Scrooge.
+Germanicus,male,real,dead,,roman,,politics,ancient,Politician.
+Greer Garson,female,real,dead,british,,film,,modern,British actor who played Elizabeth Bennet.
+Iapetos,male,mythical,,,,,,,Titan in Greek mythology.
+Isla Fisher,female,real,living,australian,,film,,modern,Australian actor.
+Jack Kirby,male,real,dead,american,,,,modern,American comic book artist.
+Johann Joachim Winckelmann,male,real,dead,german,,,literature,renaissance,German historian.
+Johannes Scotus Eriugena,male,real,dead,,,,philosophy,medieval,Philosopher.
+Jon Favreau,male,real,living,american,,film,,modern,American actor who created Grogu.
+Louis Sullivan,male,real,dead,american,,,art,modern,American architect.
+Louise Bourgeois,female,real,dead,french,,,art,modern,French painter.
+Michael Richards,male,real,living,american,,,music,modern,American singer who played Cosmo Kramer.
+Nemesis,female,mythical,,,,,,,Goddess of Greek mythology.
+Pontus,male,mythical,,,,,,,Sea god of Greek mythology.
+Shapur II,male,real,dead,,persian,,,classical,Sasanian emperor.
+Shu,male,mythical,,,,,,,Primordial Egyptian god a personification of dry air spouse and counterpart.
+Stan Laurel,male,real,dead,british,,film,,modern,British actor.
+Stanley Tucci,male,real,living,american,,film,,modern,American actor who played Captain Hook.
+Steven Pinker,male,real,living,canadian,,,philosophy,modern,Canadian philosopher.
+Svetlana Alliluyeva,female,real,dead,russian,,,literature,modern,Russian writer.
+Typhon,male,mythical,,,,,,,Deadly monster of Greek mythology.
+Tyr,male,mythical,,,,,,,Germanic deity.
+Vince Vaughn,male,real,living,american,,film,,modern,American actor.
+Vittorio Alfieri,male,real,dead,italian,,,philosophy,renaissance,Italian philosopher.
+Zadie Smith,female,real,living,british,,,business,modern,British economist.
+bell hooks,female,real,dead,american,,,philosophy,modern,American philosopher.
+Abd Allah ibn Abd al-Muttalib,male,real,dead,,,,,medieval,Father of Muhammad.
+Adam Driver,male,real,living,american,,film,,modern,American actor who played Kylo Ren.
+Ann Radcliffe,female,real,dead,british,,,literature,renaissance,British novelist.
+Antigone,female,mythical,,,,,,,Mythical daughter of Oedipus and Jocasta.
+Bryce Dallas Howard,female,real,living,american,,film,,modern,American actor.
+Charles Lyell,male,real,dead,british,,,literature,renaissance,British writer.
+Christian Wolff,male,real,dead,polish,,,philosophy,renaissance,Polish philosopher.
+Clive Owen,male,real,living,british,,film,,modern,British actor who played King Arthur.
+Clytemnestra,female,mythical,,,,,,,Daughter of Tyndareus in Greek mythology.
+Coretta Scott King,female,real,dead,american,,,literature,modern,American writer.
+Darren Aronofsky,male,real,living,american,,film,,modern,American film director.
+David Rockefeller,male,real,dead,american,,,literature,modern,American writer.
+Debbie Harry,female,real,living,american,,,music,modern,American singer.
+Dianna Agron,female,real,living,american,,,music,modern,American singer.
+Echidna,female,mythical,,,,,,,Ancient Greek mythological monster the mother of monsters.
+Elizabeth,female,mythical,,,,,,ancient,Mother of John the Baptist and the wife of Zacharias/Zachary according to the Gospel.
+Epimetheus,male,mythical,,,,,,,Mythological figure.
+Fenrir,,mythical,,,,,,,Monstrous wolf in Norse mythology.
+Friedrich Wilhelm I of Prussia,male,real,dead,german,,,,renaissance,King of Prussia.
+Gaston Bachelard,male,real,dead,french,,,philosophy,modern,French philosopher.
+Jacob Burckhardt,male,real,dead,swiss,,,philosophy,modern,Swiss philosopher.
+Jared Kushner,male,real,living,american,,,politics,modern,American politician.
+Jeb Bush,male,real,living,american,,,literature,modern,American writer.
+John Mayer,male,real,living,american,,,music,modern,American singer.
+Khloé Kardashian,female,real,living,american,,film,,modern,American actor.
+Lady Bird Johnson,female,real,dead,american,,,politics,modern,American politician.
+Louis Bonaparte,male,real,dead,french,,,literature,renaissance,French historian.
+Markus Persson,male,real,living,swedish,,,,modern,Swedish video game programmer and founder of Mojang.
+Nicolas Malebranche,male,real,dead,french,,,philosophy,renaissance,French philosopher.
+Pat Nixon,female,real,dead,american,,film,,modern,American actor.
+Paul Bourget,male,real,dead,french,,,literature,modern,French novelist.
+Rehoboam,male,mythical,,,,,,ancient,First King of Judah.
+René Goscinny,male,real,dead,french,,,art,modern,French illustrator who created Obelix.
+Robert Bresson,male,real,dead,french,,,art,modern,French painter.
+Thomas De Quincey,male,real,dead,british,,,philosophy,renaissance,British philosopher.
+Vasili III of Moscow,male,real,dead,russian,,,politics,renaissance,Russian politician.
+William Lipscomb,male,real,dead,american,,,science,modern,American chemist.
+Abbas ibn Abd al-Muttalib,male,real,dead,,,,politics,medieval,Politician.
+Alban Berg,male,real,dead,austrian,,,music,modern,Austrian pianist.
+Andrea Dworkin,female,real,dead,american,,,literature,modern,American novelist.
+Anna Freud,female,real,dead,austrian,,,literature,modern,Austrian writer.
+Anton Webern,male,real,dead,austrian,,,music,modern,Austrian composer.
+Brandon Lee,male,real,dead,american,,film,,modern,American actor.
+Caesarion,male,real,dead,,egyptian,,,ancient,Last pharaoh of Ptolemaic Egypt from 44 to 30 BC.
+Charlie Puth,male,real,living,american,,,music,modern,American singer.
+Christopher Lambert,male,real,living,american,,film,,modern,American actor who played Tarzan.
+Edward the Elder,male,real,dead,,,,,medieval,King of the Anglo-Saxons.
+Ernst Lubitsch,male,real,dead,german,,film,,modern,German actor.
+Feodor Chaliapin,male,real,dead,russian,,,music,modern,Russian singer.
+Hamilcar Barca,male,real,dead,,,,politics,ancient,Politician.
+Io,female,mythical,,,,,,,Nymph seduced by Zeus in Greek mythology.
+Irina Shayk,female,real,living,russian,,film,,modern,Russian actor.
+Iris,female,mythical,,,,,,,The personification of the rainbow in ancient Greek religion and mythology.
+James Marsden,male,real,living,american,,,music,modern,American singer who played Cyclops.
+Johann Pachelbel,male,real,dead,german,,,music,renaissance,German composer.
+John Archibald Wheeler,male,real,dead,american,,,science,modern,American physicist.
+Joris-Karl Huysmans,male,real,dead,french,,,literature,modern,French novelist.
+Kim Yo-jong,female,real,living,north-korean,,,politics,modern,North Korean politician.
+Larry Hagman,male,real,dead,american,,film,,modern,American actor.
+Lisa Marie Presley,female,real,dead,american,,,music,modern,American singer.
+Ludvig Holberg,male,real,dead,norwegian,,,philosophy,renaissance,Norwegian philosopher.
+Maisie Williams,female,real,living,british,,film,,modern,British actor who played Arya Stark.
+Marcel Marceau,male,real,dead,french,,film,,modern,French actor.
+Marin Mersenne,male,real,dead,french,,,philosophy,renaissance,French philosopher.
+Matthew Fox,male,real,living,american,,film,,modern,American actor who played Jack Shephard.
+Naomi Scott,female,real,living,british,,,music,modern,British singer who played Jasmine.
+Neith,female,mythical,,,,,,,Egyptian goddess.
+Odilon Redon,male,real,dead,french,,,art,modern,French painter.
+Pierre Gassendi,male,real,dead,french,,,philosophy,renaissance,French philosopher.
+Pierre-Jean de Béranger,male,real,dead,french,,,music,renaissance,French composer.
+Priscilla Presley,female,real,living,american,,film,,modern,American actor.
+Proclus,male,real,dead,,,,philosophy,medieval,Philosopher.
+Richard Chamberlain,male,real,dead,american,,,music,modern,American singer who played Jason Bourne.
+Richard Matheson,male,real,dead,american,,,literature,modern,American novelist.
+Sextus Empiricus,male,real,dead,,roman,,philosophy,classical,Philosopher.
+Soong Ching-ling,female,real,dead,chinese,,,politics,modern,Chinese politician.
+Thalia,female,mythical,,,,,,,Muse of comedy in Greek mythology.
+Theo van Doesburg,male,real,dead,dutch,,,art,modern,Dutch painter.
+Thomas Wolfe,male,real,dead,american,,,literature,modern,American novelist.
+Aether,male,mythical,,,,,,,Primordial Greek deity personification of the upper air.
+Alejandro Jodorowsky,male,real,living,chilean,,,music,modern,Chilean composer.
+Alessandro Scarlatti,male,real,dead,italian,,,music,renaissance,Italian composer.
+Anne of Austria,female,real,dead,spanish,,,,renaissance,Queen consort of Louis XIII King of France lived.
+Bernard-Henri Lévy,male,real,living,french,,film,,modern,French actor.
+Brigitte Macron,female,real,living,french,,,,modern,French teacher spouse of French statesman Emmanuel Macron.
+Charites,,mythical,,,,,,,Greek goddesses of grace and beauty.
+Chiron,male,mythical,,,,,,,Centaur figure from Greek mythology.
+Coeus,male,mythical,,,,,,,Titan in Greek mythology one of the twelve titans.
+Comte de Lautréamont,male,real,dead,french,,,literature,modern,French writer.
+Danai Gurira,female,real,living,american,,film,,modern,American actor who played Michonne.
+Emmanuel Levinas,male,real,dead,french,,,philosophy,modern,French philosopher.
+Erebos,male,mythical,,,,,,,Primordial deity in Greek mythology.
+Faith Hill,female,real,living,american,,,music,modern,American singer.
+G. E. Moore,male,real,dead,british,,,philosophy,modern,British philosopher.
+Hugo de Vries,male,real,dead,dutch,,,literature,modern,Dutch university teacher.
+Ian Holm,male,real,dead,british,,film,,modern,British actor who played Hercule Poirot.
+Jakob Böhme,male,real,dead,polish,,,philosophy,renaissance,Polish philosopher.
+James Mason,male,real,dead,british,,film,,modern,British actor who played Captain Nemo.
+Jiang Qing,female,real,dead,chinese,,film,,modern,Chinese actor.
+Joan Jett,female,real,living,american,,,music,modern,American singer.
+John Krasinski,male,real,living,american,,film,,modern,American actor who played Jim Halpert.
+Juan Rulfo,male,real,dead,mexican,,,music,modern,Mexican singer.
+Juliette Lewis,female,real,living,american,,,music,modern,American singer.
+Jörmungandr,,mythical,,,,,,,World Serpent in Norse mythology.
+Lynn Margulis,female,real,dead,american,,,science,modern,American biologist.
+Maurice Merleau-Ponty,male,real,dead,french,,,philosophy,modern,French philosopher.
+Meghan Trainor,female,real,living,american,,,music,modern,American singer.
+Melpomene,female,mythical,,,,,,,Greek muse of tragedy.
+Nancy Sinatra,female,real,living,american,,,music,modern,American singer.
+Naomie Harris,female,real,living,british,,film,,modern,British actor who played Miss Moneypenny.
+Nemean lion,,mythical,,,,,,,Lion killed by Hercules.
+Patroclus,male,mythical,,,,,,,Son of Menoetius in Greek mythology a greek hero of the Trojan war.
+Paul Langevin,male,real,dead,french,,,science,modern,French physicist.
+Portia de Rossi,female,real,living,australian,,film,,modern,Australian actor.
+Roger Scruton,male,real,dead,british,,,philosophy,modern,British philosopher.
+Rupert Everett,male,real,living,british,,,music,modern,British singer who played Sherlock Holmes.
+Seneca the Elder,male,real,dead,,roman,,philosophy,ancient,Philosopher.
+Seth Rogen,male,real,living,canadian,,film,,modern,Canadian actor.
+Terah,male,mythical,,,,,,ancient,Figure in the Hebrew Bible; son of Nahor and father of Abraham.
+Urania,female,mythical,,,,,,,Muse of astronomy and astrology in Greek mythology.
+A. J. Ayer,male,real,dead,british,,,philosophy,modern,British philosopher.
+Aaron Paul,male,real,living,american,,film,,modern,American actor who played Jesse Pinkman.
+Abd Allah ibn Abbas,male,real,dead,,,,literature,medieval,Historian.
+Abraham de Moivre,male,real,dead,french,,,mathematics,renaissance,French mathematician.
+Abu Talib ibn ‘Abd al-Muttalib,male,real,dead,,,,literature,medieval,Poet.
+Adrien-Marie Legendre,male,real,dead,french,,,mathematics,renaissance,French mathematician.
+Al-Battani,male,real,dead,,,,mathematics,medieval,Mathematician.
+Alain Badiou,male,real,living,french,,,philosophy,modern,French philosopher.
+Alfred Binet,male,real,dead,french,,,science,modern,French psychologist.
+Ali Larijani,male,real,dead,iraqi,,,philosophy,modern,Iraqi philosopher.
+Alois Hitler,male,real,dead,austrian,,,,modern,Austrian civil servant; father of Adolf Hitler.
+Anton Rubinstein,male,real,dead,russian,,,music,modern,Russian pianist.
+Aryna Sabalenka,female,real,living,,,,sport,modern,Tennis player.
+Atalanta,female,mythical,,,,,,,Greek mythological character the only female Argonaut.
+Boris Karloff,male,real,dead,british,,film,,modern,British actor who played Frankenstein's Monster.
+Carlo Ponti,male,real,dead,italian,,film,,modern,Italian film director.
+Cicely Tyson,female,real,dead,american,,film,,modern,American actor.
+Dino Buzzati,male,real,dead,italian,,,art,modern,Italian painter.
+Dominic Monaghan,male,real,living,british,,film,,modern,British actor who played Meriadoc Brandybuck.
+Donald Glover,male,real,living,american,,,music,modern,American singer.
+Donald Trump Jr.,male,real,living,american,,,business,modern,American businessman.
+Eric Schmidt,male,real,living,american,,,technology,modern,American engineer.
+Hafsa bint Umar ibn Al-Khattab,female,real,dead,,,,,medieval,The fourth wife of Islamic prophet Muhammad.
+Hesperides,female,mythical,,,,,,,Nymphs in Greek mythology.
+Hryhorii Skovoroda,male,real,dead,ukrainian,,,philosophy,renaissance,Ukrainian philosopher.
+Iamblichus,male,real,dead,,roman,,philosophy,classical,Philosopher.
+Isao Takahata,male,real,dead,japanese,,film,,modern,Japanese film director.
+Jacques Bénigne Bossuet,male,real,dead,french,,,philosophy,renaissance,French philosopher.
+Jaden Smith,male,real,living,american,,,music,modern,American singer.
+James Randi,male,real,dead,canadian,,,philosophy,modern,Canadian philosopher.
+Jason Alexander,male,real,living,american,,,music,modern,American singer who played George Costanza.
+Jean-Martin Charcot,male,real,dead,french,,,science,modern,French psychologist.
+Joss Whedon,male,real,living,american,,,music,modern,American composer who created Thanos.
+Kate Bosworth,female,real,living,american,,film,,modern,American actor who played Lois Lane.
+Kreios,male,mythical,,,,,,,Titan in Greek mythology name that means ram.
+Kyle MacLachlan,male,real,living,american,,film,,modern,American actor who played Superman.
+Lazar Kaganovich,male,real,dead,ukrainian,,,politics,modern,Ukrainian politician.
+Lily James,female,real,living,british,,,music,modern,British singer who played Elizabeth Bennet.
+Lily-Rose Depp,female,real,living,french,,,music,modern,French singer.
+Logan Lerman,male,real,living,american,,film,,modern,American actor who played Percy Jackson.
+Mary Steenburgen,female,real,living,american,,film,,modern,American actor.
+Maurice Béjart,male,real,dead,french,,film,,modern,French actor.
+Melanie Klein,female,real,dead,austrian,,,,modern,British Austrian born psychoanalyst.
+Natalie Cole,female,real,dead,american,,,music,modern,American singer.
+Nikolai Yezhov,male,real,dead,russian,,,politics,modern,Russian politician.
+Otto Weininger,male,real,dead,austrian,,,philosophy,modern,Austrian philosopher.
+Paul Hindemith,male,real,dead,german,,,music,modern,German pianist.
+Paul Thomas Anderson,male,real,living,american,,film,,modern,American film director.
+Pierre-Louis Moreau de Maupertuis,male,real,dead,french,,,philosophy,renaissance,French philosopher.
+Rebecca West,female,real,dead,british,,,literature,modern,British novelist.
+Robert Johnson,male,real,dead,american,,,music,modern,American guitarist.
+Roger Garaudy,male,real,dead,french,,,philosophy,modern,French philosopher.
+Roman Reigns,male,real,living,american,,film,,modern,American actor.
+Roxana,female,real,dead,,,,,ancient,Bactrian princess and wife of Alexander the Great.
+Tefnut,female,mythical,,,,,,,Deity of moisture moist air dew and rain in Ancient Egyptian religion.
+Travis Scott,male,real,living,american,,,music,modern,American singer.
+Virna Lisi,female,real,dead,italian,,film,,modern,Italian actor who played Elizabeth Bennet.
+Adam Weishaupt,male,real,dead,german,,,philosophy,renaissance,German philosopher.
+Adrienne Rich,female,real,dead,american,,,literature,modern,American writer.
+Alexander Glazounov,male,real,dead,russian,,,music,modern,Russian pianist.
+Alexander Skarsgård,male,real,living,swedish,,film,,modern,Swedish actor who played Tarzan.
+Armen Dzhigarkhanyan,male,real,dead,russian,,film,,modern,Russian actor who played Long John Silver.
+Avempace,male,real,dead,,,,philosophy,medieval,Philosopher.
+Calliope,female,mythical,,,,,,,Muse of epic poetry.
+Calypso,female,mythical,,,,,,,Oceanid of Greek mythology.
+Carole Bouquet,female,real,living,french,,film,,modern,French actor.
+Chelsea Clinton,female,real,living,american,,,literature,modern,American historian.
+Garcilaso de la Vega,male,real,dead,spanish,,,military,renaissance,Spanish officer.
+Geraldine Chaplin,female,real,living,american,,film,,modern,American actor.
+Hel,female,mythical,,,,,,,Goddess of the underworld in Norse mythology.
+Iphigenia,female,mythical,,,,,,,Daughter of Agamemnon in Greek mythology.
+J. G. Ballard,male,real,dead,chinese,,,literature,modern,Chinese novelist.
+Jason Robards,male,real,dead,american,,film,,modern,American actor.
+Jean-Léon Gérôme,male,real,dead,french,,,art,modern,French painter.
+Jim Belushi,male,real,living,american,,,music,modern,American singer.
+Johann Friedrich Herbart,male,real,dead,german,,,philosophy,renaissance,German philosopher.
+John Millington Synge,male,real,dead,irish,,,literature,modern,Irish writer.
+Kate Mara,female,real,living,american,,film,,modern,American actor who played Invisible Woman.
+Kourtney Kardashian,female,real,living,american,,film,,modern,American actor.
+Leda,female,mythical,,,,,,,Daughter of Thestius in Greek mythology.
+Leona Lewis,female,real,living,british,,,music,modern,British singer.
+Mamie Eisenhower,female,real,dead,american,,film,,modern,American comedian.
+Mary Somerville,female,real,dead,british,,,science,renaissance,British scientist.
+Mary Todd Lincoln,female,real,dead,american,,,,modern,First Lady of the United States from 1861 to 1865.
+Metis,female,mythical,,,,,,,Oceanid of Greek mythology goddess of wisdom daughter of Oceanid and Tethys.
+Möngke Khan,male,real,dead,,,,,medieval,Fourth Great Khan of the Mongol Empire.
+Paul Wesley,male,real,living,american,,film,,modern,American actor who played James T. Kirk.
+Paul-Henri Spaak,male,real,dead,,,,politics,modern,Politician.
+R. D. Laing,male,real,dead,british,,,science,modern,British psychologist.
+Raisa Gorbacheva,female,real,dead,russian,,,philosophy,modern,Russian philosopher.
+Rick Riordan,male,real,living,american,,,literature,modern,American novelist who created Percy Jackson.
+Roger Vadim,male,real,dead,french,,film,,modern,French actor.
+Ryan Phillippe,male,real,living,american,,film,,modern,American actor.
+Samuel Richardson,male,real,dead,british,,,literature,renaissance,British novelist.
+Seal,male,real,living,british,,,,modern,British musician singer songwriter and record producer.
+Sean Astin,male,real,living,american,,film,,modern,American actor who played Samwise Gamgee.
+Ted Hughes,male,real,dead,british,,,literature,modern,British novelist.
+Theognis of Megara,male,real,dead,,,,literature,ancient,Writer.
+Thomas Piketty,male,real,living,french,,,literature,modern,French writer.
+Yasujirō Ozu,male,real,dead,japanese,,film,,modern,Japanese film director.
+Aeacus,male,mythical,,,,,,,Son of Zeus in Greek mythology.
+Albert Uderzo,male,real,dead,french,,,art,modern,French painter who created Obelix.
+Alfred Molina,male,real,living,british,,film,,modern,British actor who played Hercule Poirot.
+Amal Clooney,female,real,living,british,,,literature,modern,British writer.
+Anna Karina,female,real,dead,danish,,,music,modern,Danish singer.
+Augustus De Morgan,male,real,dead,indian,,,philosophy,modern,Indian philosopher.
+Barbara Hershey,female,real,living,american,,film,,modern,American actor who played Queen of Hearts.
+Bellerophon,male,mythical,,,,,,,Hero in Greek myth who rode Pegasus and killed the Chimera.
+Bill Maher,male,real,living,american,,film,,modern,American actor.
+Billy Ray Cyrus,male,real,living,american,,,music,modern,American singer.
+Bonaventura Cavalieri,male,real,dead,italian,,,religion,renaissance,Italian theologian.
+Charybdis,female,mythical,,,,,,,Figure in Greek mythology transformed in a sea monster by Zeus.
+Claire Foy,female,real,living,british,,film,,modern,British actor who played Lisbeth Salander.
+Danaë,female,mythical,,,,,,,Daughter of Acrisius of Argos and Queen Eurydice mother of Perseus in Greek mythology.
+David Foster Wallace,male,real,dead,american,,,literature,modern,American novelist.
+Emilio Salgari,male,real,dead,italian,,,literature,modern,Italian novelist.
+Erato,female,mythical,,,,,,,Greek muse of lyrical poetry.
+Galeazzo Ciano,male,real,dead,italian,,,politics,modern,Italian politician.
+György Ligeti,male,real,dead,romanian,,,music,modern,Romanian pianist.
+Hemera,female,mythical,,,,,,,Ancient Greek goddess of the day.
+Howard Hawks,male,real,dead,american,,film,,modern,American actor.
+John Flamsteed,male,real,dead,british,,,science,renaissance,British astronomer.
+Kelly Preston,female,real,dead,american,,film,,modern,American actor.
+Kim Jong-nam,male,real,dead,north-korean,,,politics,modern,North Korean politician.
+Li Peng,male,real,dead,chinese,,,technology,modern,Chinese engineer.
+Mahalia Jackson,female,real,dead,american,,,music,modern,American singer.
+Margot Kidder,female,real,dead,canadian,,film,,modern,Canadian actor who played Lois Lane.
+Nadia Boulanger,female,real,dead,french,,,music,modern,French pianist.
+Nas,male,real,living,american,,,music,modern,American songwriter.
+Ne-Yo,male,real,living,american,,,music,modern,American singer.
+Noomi Rapace,female,real,living,swedish,,film,,modern,Swedish actor who played Lisbeth Salander.
+Peleus,male,mythical,,,,,politics,,Politician.
+Peter Cushing,male,real,dead,british,,film,,modern,British actor who played Sherlock Holmes.
+Ruđer Josip Bošković,male,real,dead,,,,philosophy,renaissance,Philosopher.
+Sabiha Gökçen,female,real,dead,turkish,,,military,modern,Turkish officer.
+Sergei Prokudin-Gorskii,male,real,dead,russian,,,science,modern,Russian chemist.
+Stefan George,male,real,dead,german,,,literature,modern,German writer.
+Steve Bannon,male,real,living,american,,film,,modern,American film director.
+Terpsichore,female,mythical,,,,,,,Muse of dance in Greek mythology.
+Thomas Browne,male,real,dead,british,,,philosophy,renaissance,British philosopher.
+Tolui,male,real,dead,,,,,medieval,Son of Genghis Khan and regent of the Mongol Empire.
+Vijaya Lakshmi Pandit,female,real,dead,indian,,,politics,modern,Indian politician.
+Wilhelm Dilthey,male,real,dead,german,,,philosophy,modern,German philosopher.
+Zoë Kravitz,female,real,living,american,,,music,modern,American singer who played Catwoman.
+Absalom,male,mythical,,,,,,ancient,Biblical character; third son of David.
+André Derain,male,real,dead,french,,,art,modern,French painter.
+AnnaSophia Robb,female,real,living,american,,,music,modern,American singer who played Carrie Bradshaw.
+Anne Heche,female,real,dead,american,,film,,modern,American actor.
+Bess Truman,female,real,dead,american,,,politics,modern,American politician.
+Brandy Norwood,female,real,living,american,,,music,modern,American singer.
+Bruno Kreisky,male,real,dead,austrian,,,politics,modern,Austrian politician.
+Burt Bacharach,male,real,dead,american,,,music,modern,American singer.
+Chiang Ching-kuo,male,real,dead,chinese,,,politics,modern,Chinese politician.
+David Suchet,male,real,living,british,,film,,modern,British actor who played Hercule Poirot.
+Elisabeth Moss,female,real,living,american,,film,,modern,American actor who played Peggy Olson.
+Erasmus Darwin,male,real,dead,british,,,philosophy,renaissance,British philosopher.
+Frank Oz,male,real,living,british,,film,,modern,British actor who played Yoda.
+Gaspard Ulliel,male,real,dead,french,,film,,modern,French actor who played Hannibal Lecter.
+Gene Tierney,female,real,dead,american,,film,,modern,American actor.
+Guido Reni,male,real,dead,italian,,,art,renaissance,Italian painter.
+Guillaume de l'Hôpital,male,real,dead,french,,,mathematics,renaissance,French mathematician.
+Heimdall,male,mythical,,,,,,,Watchman of the gods and the guardian of the gods' stronghold in Norse mythology.
+Henry Moseley,male,real,dead,british,,,science,modern,British physicist.
+Hermann Oberth,male,real,dead,romanian,,,science,modern,Romanian physicist.
+Hermann Rorschach,male,real,dead,swiss,,,,modern,Swiss Freudian psychiatrist and psychoanalyst.
+Iman,female,real,living,american,,film,,modern,American actor.
+Irene Papas,female,real,dead,,,,music,modern,Singer.
+Isaac Barrow,male,real,dead,british,,,philosophy,renaissance,British philosopher.
+James Mill,male,real,dead,british,,,philosophy,renaissance,British philosopher.
+Jerry West,male,real,dead,american,,,sport,modern,American basketball player.
+Joachim,male,mythical,,,roman,,,ancient,Traditional father of the Virgin Mary.
+Joe Alaskey,male,real,dead,american,,film,,modern,American actor who played Muttley.
+Joe Satriani,male,real,living,american,,,music,modern,American singer.
+John Boyega,male,real,living,british,,film,,modern,British actor who played Finn.
+Johnny Galecki,male,real,living,american,,film,,modern,American actor who played Leonard Hofstadter.
+Julian Huxley,male,real,dead,british,,,philosophy,modern,British philosopher.
+Karl Pearson,male,real,dead,british,,,philosophy,modern,British philosopher.
+Kevin Michael Richardson,male,real,living,american,,film,,modern,American actor who played Jabba the Hutt.
+Louis C.K.,male,real,living,american,,film,,modern,American actor.
+Paul Lafargue,male,real,dead,cuban,,,philosophy,modern,Cuban philosopher.
+Paul Robeson,male,real,dead,american,,,music,modern,American singer.
+Paula Modersohn-Becker,female,real,dead,german,,,art,modern,German painter.
+Pyrrho,male,real,dead,,,,philosophy,ancient,Philosopher.
+Sarah Brightman,female,real,living,british,,,music,modern,British singer.
+Thomas Newcomen,male,real,dead,british,,,technology,renaissance,British engineer.
+Tiffany Trump,female,real,living,american,,,music,modern,American singer.
+Tom Welling,male,real,living,american,,film,,modern,American actor who played Superman.
+Tony Scott,male,real,dead,british,,film,,modern,British film director.
+Wilfred Owen,male,real,dead,british,,,literature,modern,British writer.
+William Hanna,male,real,dead,american,,film,,modern,American actor who created Tom Cat.
+William Hazlitt,male,real,dead,british,,,philosophy,renaissance,British philosopher.
+Alexander IV of Macedon,male,real,dead,,roman,,,ancient,King of Macedonia from 323/two to 309 BC.
+Alonzo Church,male,real,dead,american,,,philosophy,modern,American philosopher.
+Bar Refaeli,female,real,living,israeli,,,business,modern,Israeli businessman.
+Brian Aldiss,male,real,dead,british,,,literature,modern,British novelist.
+Calista Flockhart,female,real,living,american,,film,,modern,American actor.
+Camille Claudel,female,real,dead,french,,,art,modern,French painter.
+Claude Lorrain,male,real,dead,french,,,art,renaissance,French painter.
+Daphne,female,mythical,,,,,,,Greek mythological figure.
+Dionne Warwick,female,real,living,american,,,music,modern,American singer.
+Don DeLillo,male,real,living,american,,,literature,modern,American novelist.
+Eric Roberts,male,real,living,american,,film,,modern,American actor.
+Eugène Louis Boudin,male,real,dead,french,,,art,modern,French painter.
+Frank Lloyd,male,real,dead,british,,film,,modern,British actor.
+Franz Lehár,male,real,dead,hungarian,,,music,modern,Hungarian composer.
+Friedrich Ratzel,male,real,dead,german,,,literature,modern,German journalist.
+Georg Brandes,male,real,dead,danish,,,philosophy,modern,Danish philosopher.
+Hecuba,female,mythical,,,,,,,Spouse of king Priam.
+Hélène Cixous,female,real,living,french,,film,,modern,French actor.
+Ibn Tufayl,male,real,dead,,,,philosophy,medieval,Philosopher.
+Ip Man,male,real,dead,chinese,,,,modern,Hong Kong martial artist.
+Isabella of Portugal,female,real,dead,,,,politics,renaissance,Politician.
+Jason Isaacs,male,real,living,british,,film,,modern,British actor who played Captain Hook.
+Jeff Garlin,male,real,living,american,,,music,modern,American singer.
+John Rhys-Davies,male,real,living,british,,film,,modern,British actor who played Gimli.
+Jon Bernthal,male,real,living,american,,film,,modern,American actor who played Punisher.
+Joseph Barbera,male,real,dead,american,,film,,modern,American film director who created Tom Cat.
+Josh Radnor,male,real,living,american,,film,,modern,American actor who played Ted Mosby.
+Klara Hitler,female,real,dead,austrian,,,,modern,Mother of Adolf Hitler mi vrg.
+Leszek Kołakowski,male,real,dead,polish,,,philosophy,modern,Polish philosopher.
+Lyudmila Ocheretnaya,female,real,living,russian,,,politics,modern,Russian politician.
+Manu,male,mythical,,,,,,,First human being in Hindu tradition.
+Messalina,female,real,dead,,roman,,politics,classical,Politician.
+Moritz Schlick,male,real,dead,german,,,philosophy,modern,German philosopher.
+Nico,female,real,dead,german,,,music,modern,German singer.
+Njord,male,mythical,,,,,,,One of the Vanir a group of gods within Norse mythology.
+Paolo Sorrentino,male,real,living,italian,,film,,modern,Italian actor.
+Peter Behrens,male,real,dead,german,,,art,modern,German painter.
+Pierre Bonnard,male,real,dead,french,,,art,modern,French painter.
+Rhadamanthus,male,mythical,,,,,,,Greek mythology character son of Zeus and Europa.
+Richard Cromwell,male,real,dead,british,,,politics,renaissance,British politician.
+Roberto Bolaño,male,real,dead,chilean,,,literature,modern,Chilean novelist.
+Sarah Silverman,female,real,living,american,,,music,modern,American singer.
+Tantalus,male,mythical,,,,,,,Son of Zeus in Greek mythology.
+Thetis,female,mythical,,,,,,,Nereid of Greek mythology.
+Trey Parker,male,real,living,american,,,music,modern,American singer who created Eric Cartman.
+Alkmene,female,mythical,,,,,,,Mother of Heracles.
+Anders Zorn,male,real,dead,swedish,,,art,modern,Swedish painter.
+Birutė Galdikas,female,real,dead,german,,,politics,modern,German monarch.
+Charlie Hunnam,male,real,living,british,,film,,modern,British actor who played King Arthur.
+Dolley Madison,female,real,dead,american,,,literature,renaissance,American writer.
+El Lissitzky,male,real,dead,russian,,,art,modern,Russian painter.
+Eleonora Duse,female,real,dead,italian,,film,,modern,Italian actor.
+F. W. Murnau,male,real,dead,german,,film,,modern,German actor.
+Falco,male,real,dead,austrian,,,music,modern,Austrian singer.
+Freyr,male,mythical,,,,,,,Norse god associated with kingship fertility peace prosperity fair weather and good.
+George MacDonald,male,real,dead,british,,,philosophy,modern,British philosopher.
+Georges de La Tour,male,real,dead,french,,,art,renaissance,French painter.
+Gustave Moreau,male,real,dead,french,,,art,modern,French painter.
+Harmonia,female,mythical,,,,,,,Ancient Greek goddess of harmony and concord spouse of Cadmus; her opposite is Eris.
+Horae,,mythical,,,,,,,Goddesses of the seasons and the natural portions of time in Greek mythology.
+Hypnos,male,mythical,,,,,,,Personification of sleep in Greek mythology.
+Jason Derulo,male,real,living,american,,,music,modern,American singer.
+Jason Lee,male,real,living,american,,film,,modern,American actor.
+Jim Meskimen,male,real,living,american,,,music,modern,American singer who played Doctor Doom.
+John Searle,male,real,dead,american,,,philosophy,modern,American philosopher.
+Jules Amédée Barbey d'Aurevilly,male,real,dead,french,,,literature,modern,French historian.
+Lamia,female,mythical,,,,,,,A female daemon who devoured children usually described as having the upper body.
+Lou Henry Hoover,female,real,dead,american,,,politics,modern,American politician.
+Louis Couturat,male,real,dead,french,,,philosophy,modern,French philosopher.
+Louis Leakey,male,real,dead,,,,science,modern,Archaeologist.
+Mark Harmon,male,real,living,american,,film,,modern,American actor who played Superman.
+Martin Gardner,male,real,dead,american,,,philosophy,modern,American philosopher.
+Muriel Spark,female,real,dead,british,,,literature,modern,British novelist.
+Nabopolassar,male,real,dead,,,,,ancient,King of Babylon.
+Nefertari,female,real,dead,,egyptian,,,ancient,Ancient Egyptian queen consort.
+Nereus,male,mythical,,,,,,,Sea god of Greek mythology.
+Olympias,female,real,dead,,,,politics,ancient,Politician.
+Paul Tillich,male,real,dead,polish,,,philosophy,modern,Polish philosopher.
+Peter Bogdanovich,male,real,dead,american,,film,,modern,American actor.
+Peter Thiel,male,real,living,german,,,technology,modern,German computer scientist.
+Polyhymnia,female,mythical,,,,,,,Muse of sacred-poetry sacred hymn and eloquence as well as muse of agriculture.
+Ptolemy XIII Theos Philopator,male,real,dead,,egyptian,,,ancient,Pharaoh of Egypt from 51 to 47 BC.
+R. K. Narayan,male,real,dead,indian,,,literature,modern,Indian novelist.
+Richard Rorty,male,real,dead,american,,,philosophy,modern,American philosopher.
+Rosie O'Donnell,female,real,living,american,,,music,modern,American singer who played Betty Rubble.
+Talia Shire,female,real,living,american,,film,,modern,American actor.
+Tye Sheridan,male,real,living,american,,film,,modern,American actor who played Cyclops.
+Vincente Minnelli,male,real,dead,american,,film,,modern,American film director.
+Warner Baxter,male,real,dead,american,,film,,modern,American actor who played Jay Gatsby.
+Xenocrates,male,real,dead,,,,philosophy,ancient,Philosopher.
+Yakov Zeldovich,male,real,dead,russian,,,science,modern,Russian physicist.
+6ix9ine,male,real,living,american,,,music,modern,American singer.
+Aegeus,male,mythical,,,,,,,Mythical king of Athens.
+Ali MacGraw,female,real,living,american,,film,,modern,American actor.
+Andromache,female,mythical,,turkish,,,,,Wife of Hector in Greek mythology.
+Apollonius of Tyana,male,real,dead,,,,philosophy,classical,Philosopher.
+Ay,male,real,dead,,egyptian,,,ancient,Egyptian pharaoh of the late 18th Dynasty.
+Birdy,female,real,living,british,,,music,modern,British singer.
+Bridgit Mendler,female,real,living,american,,,music,modern,American singer.
+Cambyses I,male,real,dead,,,,,ancient,King of Anshan in Iran from c. 580 to 559 BC and the father of Cyrus the Great.
+Carl Czerny,male,real,dead,austrian,,,music,renaissance,Austrian composer.
+Charles Maurras,male,real,dead,french,,,music,modern,French composer.
+Clara Petacci,female,real,dead,italian,,,politics,modern,Italian politician.
+Clive Barker,male,real,living,british,,film,,modern,British actor.
+Eduardo Duhalde,male,real,living,argentine,,,politics,modern,Argentine politician.
+Empress Masako,female,real,living,japanese,,,politics,modern,Japanese diplomat.
+Euterpe,female,mythical,,,,,,,Muse of music in Greek mythology.
+Fanny Ardant,female,real,living,french,,film,,modern,French actor.
+Felix Salten,male,real,dead,hungarian,,film,,modern,Hungarian film director who created Faline.
+Filippo Lippi,male,real,dead,italian,,,art,renaissance,Italian painter.
+Francisco Suárez,male,real,dead,spanish,,,philosophy,renaissance,Spanish philosopher.
+Gene Simmons,male,real,living,israeli,,,,modern,Israeli-American musician and songwriter.
+Henry the Lion,male,real,dead,,,,,medieval,Welf dynasty Duke of Saxony as Henry III and Duke of Bavaria as Henry XII.
+Henry the Young King,male,real,dead,,,,,medieval,Second of five sons of King Henry II of England and Eleanor of Aquitaine.
+Hilary Putnam,male,real,dead,american,,,philosophy,modern,American philosopher.
+Hovhannes Tumanyan,male,real,dead,russian,,,literature,modern,Russian writer.
+Jean Arthur,female,real,dead,american,,film,,modern,American actor.
+John Frusciante,male,real,living,american,,,music,modern,American singer.
+Josef Albers,male,real,dead,german,,,art,modern,German painter.
+Leo Strauss,male,real,dead,german,,,philosophy,modern,German philosopher.
+Livia,female,real,dead,,roman,,politics,ancient,Politician.
+Lloyd Shapley,male,real,dead,american,,,mathematics,modern,American mathematician.
+Matilda of Flanders,female,real,dead,,,,,medieval,Wife of William the Conqueror and Queen consort of the Kingdom of England.
+Matt Stone,male,real,living,american,,film,,modern,American actor who created Eric Cartman.
+Merneptah,male,real,dead,,,,politics,ancient,Politician.
+Michael Gough,male,real,dead,british,,film,,modern,British actor who played Alfred Pennyworth.
+Miles Teller,male,real,living,american,,film,,modern,American actor who played Mister Fantastic.
+Monique Wittig,female,real,dead,french,,,philosophy,modern,French philosopher.
+Nicolas Steno,male,real,dead,danish,,,religion,renaissance,Danish theologian.
+Pasiphaë,female,mythical,,,,,,,Daughter of Perse and Helios the Sun in Greek mythology queen of Crete.
+Phobos,male,mythical,,,,,,,Personification of fear in Greek mythology.
+Rosario Dawson,female,real,living,american,,,music,modern,American singer who played Wonder Woman.
+Sandra Oh,female,real,living,canadian,,film,,modern,Canadian actor who played Cristina Yang.
+Saul Kripke,male,real,dead,american,,,philosophy,modern,American philosopher.
+Semele,female,mythical,,,,,,,Mother of Dionysus in Greek mythology.
+Trofim Lysenko,male,real,dead,ukrainian,,,science,modern,Ukrainian biologist.
+Vannevar Bush,male,real,dead,american,,,technology,modern,American engineer.
+Vasily Perov,male,real,dead,russian,,,art,modern,Russian painter.
+William Styron,male,real,dead,american,,,literature,modern,American novelist.
+Zoltán Kodály,male,real,dead,austrian,,,,modern,Hungarian composer ethnomusicologist pedagogue.
+Adam West,male,real,dead,american,,film,,modern,American actor who played Batman.
+Alan Watts,male,real,dead,british,,,philosophy,modern,British philosopher.
+Andriyan Nikolayev,male,real,dead,russian,,,literature,modern,Russian writer.
+Barry Goldwater,male,real,dead,american,,,art,modern,American photographer.
+Blanche of Castile,female,real,dead,,,,music,medieval,Composer.
+Brian Epstein,male,real,dead,british,,,music,modern,British songwriter.
+Carlo Bonaparte,male,real,dead,french,,,politics,renaissance,French politician.
+Caroline Kennedy,female,real,living,american,,,literature,modern,American writer.
+Cory Doctorow,male,real,living,canadian,,,literature,modern,Canadian writer.
+Cyrus I,male,real,dead,,,,,ancient,Third king of the Achaemenid kingdom.
+Dolores del Río,female,real,dead,mexican,,,music,modern,Mexican singer.
+Eduard Limonov,male,real,dead,russian,,,literature,modern,Russian writer.
+Erykah Badu,female,real,living,american,,,music,modern,American singer.
+Gemma Arterton,female,real,living,british,,film,,modern,British actor who played Elizabeth Bennet.
+Genrikh Yagoda,male,real,dead,russian,,,politics,modern,Russian politician.
+Gentile Bellini,male,real,dead,italian,,,art,renaissance,Italian painter.
+Hailey Bieber,female,real,living,american,,,business,modern,American businessman.
+Hermaphroditus,male,mythical,,,,,,,Son of Aphrodite and Hermes in Greek mythology.
+Hygieia,female,mythical,,,,,,,Goddess in Greek mythology personification of health.
+Ike Turner,male,real,dead,american,,,music,modern,American singer.
+James Ensor,male,real,dead,,,,art,modern,Painter.
+Jamie Lynn Spears,female,real,living,american,,film,,modern,American actor.
+John Oliver,male,real,living,british,,film,,modern,British actor.
+Juan Luis Vives,male,real,dead,spanish,,,philosophy,renaissance,Spanish philosopher.
+Julie Newmar,female,real,living,american,,,music,modern,American singer who played Catwoman.
+Lucian Freud,male,real,dead,german,,,art,modern,German painter.
+Luke Evans,male,real,living,british,,,music,modern,British singer who played Aramis.
+Margaret Rutherford,female,real,dead,british,,film,,modern,British actor who played Jane Marple.
+Maria Prymachenko,female,real,dead,ukrainian,,,art,modern,Ukrainian painter.
+Maria Theresa of Spain,female,real,dead,spanish,,,,renaissance,Queen Consort of France.
+Marianne Faithfull,female,real,dead,british,,,music,modern,British singer.
+Matt Bomer,male,real,living,american,,film,,modern,American actor who played Superman.
+Maurice Sendak,male,real,dead,american,,,art,modern,American painter.
+Miriam,female,mythical,,,egyptian,,,ancient,Sister of Moses and Aaron.
+Ninoy Aquino,male,real,dead,filipino,,,literature,modern,Filipino journalist.
+Olaf Stapledon,male,real,dead,british,,,philosophy,modern,British philosopher.
+Phaethon,male,mythical,,,,,,,Son of Helios from Greek mythology.
+Pontormo,male,real,dead,italian,,,art,renaissance,Italian painter.
+Priapus,male,mythical,,,,,,,Ancient Greek deity.
+Proteus,male,mythical,,,,,,,Sea divinity in Greek mythology.
+Ptolemy XII Auletes,male,real,dead,,,,,ancient,1st-century BC Egyptian pharaoh.
+Rosemary Clooney,female,real,dead,american,,,music,modern,American singer.
+Rufus Wainwright,male,real,living,american,,,music,modern,American singer.
+Sirius Black,male,fictional,dead,british,,,,modern,Fictional character in J. K. Rowling's Harry Potter novels.
+Stanislaw Shushkievich,male,real,dead,russian,,,science,modern,Russian physicist.
+Stephen Amell,male,real,living,canadian,,film,,modern,Canadian actor who played Green Arrow.
+Steve Vai,male,real,living,american,,,music,modern,American songwriter.
+Tara Strong,female,real,living,canadian,,,music,modern,Canadian pianist who played Harley Quinn.
+Thomas Mitchell,male,real,dead,american,,,music,modern,American composer who played Captain Nemo.
+Tobias Smollett,male,real,dead,british,,,medicine,renaissance,British physician.
+Tyrone Power,male,real,dead,american,,film,,modern,American actor who played Zorro.
+Zelda Fitzgerald,female,real,dead,american,,,art,modern,American painter.
+A$AP Rocky,male,real,living,american,,,music,modern,American singer.
+Alfonso VIII of Castile,male,real,dead,,,,,medieval,King of Castile.
+Alice Paul,female,real,dead,american,,,science,modern,American sociologist.
+Alma Mahler,female,real,dead,austrian,,,music,modern,Austrian composer.
+Angie Dickinson,female,real,living,american,,film,,modern,American actor.
+Boy George,male,real,living,british,,,music,modern,British singer.
+Bret Easton Ellis,male,real,living,american,,,literature,modern,American novelist who created Patrick Bateman.
+Britt Ekland,female,real,living,swedish,,film,,modern,Swedish actor.
+Carl Barks,male,real,dead,american,,,art,modern,American painter who created Daisy Duck.
+Cleanthes,male,real,dead,,,,philosophy,ancient,Philosopher.
+David Bohm,male,real,dead,american,,,philosophy,modern,American philosopher.
+Diana Wynne Jones,female,real,dead,british,,,literature,modern,British novelist.
+Elohim,male,mythical,,,,,,,Hebrew divine name used in the Tanakh.
+Empress Michiko,female,real,living,japanese,,,literature,modern,Japanese poet.
+Eugen Bleuler,male,real,dead,swiss,,,medicine,modern,Swiss physician.
+Frank Welker,male,real,living,american,,tv,,modern,American voice actor who played Darkseid.
+Freddie Highmore,male,real,living,british,,film,,modern,British actor who played Norman Bates.
+Fredric Jameson,male,real,dead,american,,,philosophy,modern,American philosopher.
+George Balanchine,male,real,dead,russian,,film,,modern,Russian comedian.
+Giulietta Masina,female,real,dead,italian,,film,,modern,Italian actor.
+Hristo Botev,male,real,dead,,,,literature,modern,Writer.
+Jamie Campbell Bower,male,real,living,british,,,music,modern,British singer who played King Arthur.
+Jean Buridan,male,real,dead,,,,philosophy,medieval,Philosopher.
+Jesse,male,mythical,,,,,,ancient,Son of Obed belonging to the tribe of Judah; father of David.
+John Candy,male,real,dead,canadian,,film,,modern,Canadian actor.
+Jon Hamm,male,real,living,american,,film,,modern,American actor who played Don Draper.
+Jérôme Bonaparte,male,real,dead,french,,,politics,renaissance,French politician.
+Lee Strasberg,male,real,dead,austrian,,film,,modern,Austrian actor.
+Lovis Corinth,male,real,dead,russian,,,art,modern,Russian painter.
+Maia,female,mythical,,,,,,,Pleiad and mother of Hermes.
+Maria-Letizia Bonaparte,female,real,dead,french,,,,renaissance,Mother of Napoleon.
+Marie Thérèse of France,female,real,dead,french,,,,renaissance,French Madame Royale.
+Martha Nussbaum,female,real,living,american,,,philosophy,modern,American philosopher.
+Maurice Denis,male,real,dead,french,,,art,modern,French painter.
+Maximilian II of Bavaria,male,real,dead,german,,,politics,modern,German politician.
+Maya Hawke,female,real,living,british,,,music,modern,British composer.
+Nero Claudius Drusus,male,real,dead,,roman,,politics,ancient,Politician.
+Noah Cyrus,female,real,living,american,,,music,modern,American singer.
+Nun,male,mythical,,,,,,,Egyptian deity.
+Otto Rank,male,real,dead,austrian,,,science,modern,Austrian psychologist.
+Paul Dano,male,real,living,american,,film,,modern,American actor who played Riddler.
+Peng Liyuan,female,real,living,chinese,,,music,modern,Chinese singer.
+Peter Capaldi,male,real,living,british,,film,,modern,British actor who played The Doctor.
+Peter Mayhew,male,real,dead,british,,film,,modern,British actor who played Chewbacca.
+Randy Newman,male,real,living,american,,,music,modern,American singer.
+Rhys Ifans,male,real,living,british,,film,,modern,British actor who played Mycroft Holmes.
+Richard Kind,male,real,living,american,,,music,modern,American singer.
+Robert Curthose,male,real,dead,,,,,medieval,Duke of Normandy.
+Robert Walser,male,real,dead,swiss,,,literature,modern,Swiss writer.
+Russell Brand,male,real,living,british,,,music,modern,British singer.
+Ruth Rendell,female,real,dead,british,,,literature,modern,British novelist.
+Sleipnir,,mythical,,,,,,,Odin's eight-legged horse.
+Sophia Alekseyevna of Russia,female,real,dead,russian,,,politics,renaissance,Russian politician.
+Stella McCartney,female,real,living,british,,film,,modern,British actor.
+Telly Savalas,male,real,dead,american,,,music,modern,American singer who played Ernst Stavro Blofeld.
+Tom Wolfe,male,real,dead,american,,,literature,modern,American novelist.
+Wadjet,female,mythical,,,,,,,Ancient Egyptian snake-headed goddess symbolizing Lower Egypt.
+Wallace Beery,male,real,dead,american,,film,,modern,American actor.
+Zaynab bint Jahsh,female,real,dead,,,,,medieval,Cousin and seventh wife of Muhammad.
+Æthelred I,male,real,dead,,,,,medieval,King of Wessex.
+Adolfo Bioy Casares,male,real,dead,argentine,,,art,modern,Argentine photographer.
+Alain,male,real,dead,french,,,philosophy,modern,French philosopher.
+Alfred Stieglitz,male,real,dead,american,,,art,modern,American photographer.
+Ankhesenamun,female,real,dead,,egyptian,,,ancient,Sister consort of Tutankhamun.
+Basil Rathbone,male,real,dead,south-african,,film,,modern,South African actor who played Sherlock Holmes.
+Ben Okri,male,real,living,nigerian,,,literature,modern,Nigerian novelist.
+Bilawal Zardari,male,real,living,pakistani,,,politics,modern,Pakistani politician.
+Bob Odenkirk,male,real,living,american,,film,,modern,American actor who played Saul Goodman.
+Ceto,female,mythical,,,,,,,Greek sea goddess.
+Charles-François Daubigny,male,real,dead,french,,,art,modern,French painter.
+Christopher Tolkien,male,real,dead,british,,,literature,modern,British novelist.
+Cornelia Funke,female,real,living,german,,,art,modern,German illustrator.
+Edie Falco,female,real,living,american,,film,,modern,American actor who played Carmela Soprano.
+Graça Machel,female,real,living,south-african,,,politics,modern,South African politician.
+Grimes,female,real,living,canadian,,,music,modern,Canadian singer.
+Hamza ibn ‘Abd al-Muttalib,male,real,dead,,,,literature,medieval,Writer.
+Irvin Yalom,male,real,living,american,,,science,modern,American psychologist.
+Jackson Browne,male,real,living,german,,,music,modern,German singer.
+Jeffrey Dean Morgan,male,real,living,american,,film,,modern,American actor who played Negan.
+Jens Peter Jacobsen,male,real,dead,danish,,,literature,modern,Danish novelist.
+Joan Plowright,female,real,dead,british,,film,,modern,British actor.
+John Banville,male,real,living,irish,,,literature,modern,Irish novelist.
+Jonathan Franzen,male,real,living,american,,,literature,modern,American novelist.
+Joseph Fiennes,male,real,living,british,,film,,modern,British actor.
+Kamadeva,male,mythical,,,,,,,Hindu god of love.
+Liu Cixin,male,real,living,chinese,,,technology,modern,Chinese engineer.
+Louisa Adams,female,real,dead,british,,,literature,renaissance,British writer.
+Maluma,male,real,living,colombian,,,music,modern,Colombian singer.
+Mango,male,real,dead,italian,,,music,modern,Italian singer.
+Maria al-Qibtiyya,female,real,dead,,roman,,,medieval,One of Muhammad's concubines.
+Mindy Kaling,female,real,living,american,,film,,modern,American actor.
+Muzio Clementi,male,real,dead,italian,,,music,renaissance,Italian composer.
+Nekhbet,female,mythical,,,,,,,Egyptian deity.
+Niko Pirosmani,male,real,dead,,,,art,modern,Painter.
+Paul Ehrenfest,male,real,dead,austrian,,,science,modern,Austrian physicist.
+Penthesilea,female,mythical,,,,,,,Amazonian queen in Greek mythology daughter of Ares and Otrera.
+Phorcys,male,mythical,,,,,,,Greek sea god.
+Raoul Dufy,male,real,dead,french,,,art,modern,French painter.
+Richard Rogers,male,real,dead,italian,,,art,modern,Italian architect.
+Sonny Rollins,male,real,dead,american,,,music,modern,American composer.
+Stanisław Ignacy Witkiewicz,male,real,dead,polish,,,philosophy,modern,Polish philosopher.
+Susanoo,male,mythical,,,,,,,God of The Seas Storms and Ne no Kuni.
+Terence Stamp,male,real,dead,british,,film,,modern,British actor who played General Zod.
+Thomas Cole,male,real,dead,british,,,art,modern,British painter.
+Tyche,female,mythical,,,,,,,Greek goddess of fortune.
+Umm Salama,female,real,dead,,,,,medieval,Muhammad's sixth wife.
+Wayne Knight,male,real,living,american,,,music,modern,American singer.
+Wilhelm Friedemann Bach,male,real,dead,german,,,music,renaissance,German composer.
+Aeolus,male,mythical,,,,,,,God of winds son of Hippotes in Greek mythology.
+Amy Irving,female,real,living,american,,,music,modern,American singer.
+Bill Hicks,male,real,dead,american,,,,modern,American comedian.
+Bill Skarsgård,male,real,living,swedish,,film,,modern,Swedish actor who played Pennywise.
+Brian Cox,male,real,living,british,,film,,modern,British actor who played Hannibal Lecter.
+Callisto,female,mythical,,,,,,,Nymph in Greek mythology.
+Camille Paglia,,real,living,american,,,literature,modern,American writer.
+Dione,female,mythical,,,,,,,Greek goddess mother of Aphrodite.
+E. L. Doctorow,male,real,dead,american,,,literature,modern,American novelist.
+Edith Roosevelt,female,real,dead,american,,,politics,modern,American politician.
+Eileithyia,female,mythical,,,,,,,Greek goddess of childbirth and midwifery.
+Elsa Pataky,female,real,living,spanish,,,music,modern,Spanish singer.
+Eudora Welty,female,real,dead,american,,,art,modern,American photographer.
+George Sanders,male,real,dead,russian,,,music,modern,Russian singer.
+Giulio Romano,male,real,dead,italian,,,art,renaissance,Italian painter.
+Guido Cavalcanti,male,real,dead,,,,literature,medieval,Writer.
+Hippolyta,female,mythical,,,,,,,Queen of the Amazons in Greek mythology.
+Houston Stewart Chamberlain,male,real,dead,british,,,philosophy,modern,British philosopher.
+Irving Thalberg,male,real,dead,american,,film,,modern,American producer.
+Jacob Elordi,male,real,living,australian,,film,,modern,Australian actor who played Frankenstein's Monster.
+Jeanette Winterson,female,real,living,british,,film,,modern,British producer.
+Jeff Kinney,male,real,living,american,,,art,modern,American illustrator who created Greg Heffley.
+Jocasta,female,mythical,,,,,,,Mythological queen of Thebes.
+Johann Nepomuk Hummel,male,real,dead,,,,music,renaissance,Composer.
+John Cazale,male,real,dead,american,,film,,modern,American actor.
+John Langshaw Austin,male,real,dead,british,,,philosophy,modern,British philosopher.
+Jon Lovitz,male,real,living,american,,film,,modern,American actor.
+Joseph Chamberlain,male,real,dead,british,,,politics,modern,British politician.
+June Carter Cash,female,real,dead,american,,,music,modern,American singer.
+Luke Wilson,male,real,living,american,,film,,modern,American actor who played Batman.
+Léon Bakst,male,real,dead,russian,,,art,modern,Russian painter.
+Manu Chao,male,real,living,french,,,music,modern,French singer.
+Marianne Williamson,female,real,living,american,,,literature,modern,American writer.
+Maurice Utrillo,male,real,dead,french,,,art,modern,French painter.
+Michael Chabon,male,real,living,american,,,literature,modern,American novelist.
+Michael Shannon,male,real,living,american,,film,,modern,American actor who played General Zod.
+Mihrimah Sultan,female,real,dead,turkish,,,literature,renaissance,Turkish writer.
+Niklas Luhmann,male,real,dead,german,,,philosophy,modern,German philosopher.
+Olivia Munn,female,real,living,american,,film,,modern,American actor.
+Qui-Gon Jinn,male,fictional,living,,,,,,Fictional character from Star Wars.
+Scott Carpenter,male,real,dead,american,,,literature,modern,American writer.
+Sharon den Adel,female,real,living,dutch,,,music,modern,Dutch singer.
+Suzanne Valadon,female,real,dead,french,,,art,modern,French painter.
+Thomas Sowell,male,real,living,american,,,literature,modern,American university teacher.
+Théodore Rousseau,male,real,dead,french,,,art,modern,French painter.
+Vincent D'Onofrio,male,real,living,american,,,music,modern,American singer who played Professor Moriarty.
+Vsevolod Meyerhold,male,real,dead,russian,,film,,modern,Russian actor.
+Zaynab bint Ali,female,real,dead,,indian,,,medieval,Daughter of Ali ibn Abi Talib and Fatimah bint Muhammad.
+Zygmunt Krasiński,male,real,dead,french,,,philosophy,modern,French philosopher.
+Æthelwulf,male,real,dead,,,,,medieval,King of Wessex.
+Agnolo Poliziano,male,real,dead,italian,,,literature,renaissance,Italian writer.
+Allen Dulles,male,real,dead,american,,,politics,modern,American politician.
+Amanda Lear,female,real,living,french,,,music,modern,French singer.
+Anatolij Sobĉak,male,real,dead,russian,,,politics,modern,Russian politician.
+Antaeus,male,mythical,,,,,,,Giant in Greek and Amazigh mythology.
+Antinous,male,real,dead,,roman,,,classical,Lover of Roman emperor Hadrian.
+Aristide Maillol,male,real,dead,french,,,art,modern,French painter.
+Arturo Pérez-Reverte,male,real,living,spanish,,,literature,modern,Spanish novelist.
+Atle Selberg,male,real,dead,norwegian,,,mathematics,modern,Norwegian mathematician.
+Aubrey Beardsley,male,real,dead,british,,,art,modern,British painter.
+Bella Abzug,female,real,dead,american,,,politics,modern,American politician.
+Bella Ramsey,,real,living,british,,film,,modern,British actor who played Ellie.
+Billy Preston,male,real,dead,american,,,music,modern,American singer.
+Bragi,male,mythical,,,,,,,Skaldic god of poetry in Norse mythology.
+Brian Kernighan,male,real,living,canadian,,,technology,modern,Canadian engineer.
+Börte,female,real,dead,,,,,medieval,First wife of Genghis Khan.
+Chaïm Soutine,male,real,dead,russian,,,art,modern,Russian painter.
+Claude Rains,male,real,dead,british,,,music,modern,British singer.
+Deepak Chopra,male,real,living,indian,,,medicine,modern,Indian physician.
+Deimos,male,mythical,,,,,,,Personal god of dread and terror in Greek mythology.
+Dirk Bogarde,male,real,dead,british,,film,,modern,British actor.
+Edith Nesbit,female,real,dead,british,,,literature,modern,British writer.
+Edward Bernays,male,real,dead,austrian,,,science,modern,Austrian psychologist.
+Edward Burne-Jones,male,real,dead,british,,,art,modern,British painter.
+Eugène de Beauharnais,male,real,dead,french,,,politics,renaissance,French politician.
+Eva Gabor,female,real,dead,hungarian,,film,,modern,Hungarian actor.
+Ferdinand Hodler,male,real,dead,swiss,,,art,modern,Swiss painter.
+Frances Burney,female,real,dead,british,,,literature,renaissance,British novelist.
+Francis Hutcheson,male,real,dead,british,,,philosophy,renaissance,British philosopher.
+Fred Trump,male,real,dead,american,,,,modern,American real estate developer; father of Donald Trump.
+Gaten Matarazzo,male,real,living,american,,film,,modern,American actor who played Dustin Henderson.
+George McGovern,male,real,dead,american,,,literature,modern,American historian.
+Ghislaine Maxwell,female,real,living,french,,,business,modern,French businessman.
+Ginny Weasley,female,fictional,living,british,,,literature,modern,British journalist.
+Grace Coolidge,female,real,dead,american,,,politics,modern,American politician.
+Hafsa Sultan,female,real,dead,,,,politics,renaissance,Politician.
+Henry Clay,male,real,dead,american,,,politics,renaissance,American politician.
+Izanagi,male,mythical,,,,,,,God of Creation and Life.
+Jacques Rivette,male,real,dead,french,,film,,modern,French actor.
+James Tissot,male,real,dead,french,,,art,modern,French painter.
+Jim Hanks,male,real,living,american,,film,,modern,American actor who played Woody.
+John Lasseter,male,real,living,american,,film,,modern,American film director who created Buzz Lightyear.
+Kasturba Gandhi,female,real,dead,indian,,,politics,modern,Indian politician.
+Lev Shestov,male,real,dead,ukrainian,,,philosophy,modern,Ukrainian philosopher.
+Linda McCartney,female,real,dead,american,,,music,modern,American singer.
+Liz Cheney,female,real,living,american,,,politics,modern,American politician.
+Malcolm Young,male,real,dead,british,,,music,modern,British songwriter.
+Malena Ernman,female,real,living,swedish,,,music,modern,Swedish singer.
+Mario Cuomo,male,real,dead,american,,,politics,modern,American politician.
+Martha Gellhorn,female,real,dead,american,,,literature,modern,American novelist.
+Maurice de Vlaminck,male,real,dead,french,,,art,modern,French painter.
+Mckenna Grace,female,real,living,american,,,music,modern,American singer who played Daphne Blake.
+Mel Blanc,male,real,dead,american,,film,,modern,American actor who played Woody Woodpecker.
+Misha Collins,male,real,living,american,,film,,modern,American actor who played Two-Face.
+Nick Carter,male,real,living,american,,,music,modern,American singer.
+Nigel Short,male,real,living,british,,,literature,modern,British writer.
+Nüwa,female,mythical,,,,,,,Legendary figure of Chinese prehistory the sister and wife of Fuxi and variously.
+Princess Caroline of Monaco,female,real,living,,,,,modern,Eldest child of Rainier III Prince of Monaco and Grace Kelly.
+Raul Julia,male,real,dead,american,,film,,modern,American actor who played Gomez Addams.
+Reinhold Niebuhr,male,real,dead,american,,,philosophy,modern,American philosopher.
+Robert Englund,male,real,living,american,,film,,modern,American actor who played Freddy Krueger.
+Sawda bint Zamʿa,female,real,dead,,,,,medieval,Second wife of the Islamic prophet Muhammad.
+Shams Tabrizi,male,real,dead,,persian,,philosophy,medieval,Philosopher.
+Stefanos Tsitsipas,male,real,living,russian,,,sport,modern,Russian tennis player.
+Steve Ditko,male,real,dead,american,,,art,modern,American illustrator who created Spider-Man.
+Sun Myung Moon,male,real,dead,north-korean,,,literature,modern,North Korean writer.
+Tom Kenny,male,real,living,american,,film,,modern,American actor who played Dick Dastardly.
+Vince Gilligan,male,real,living,american,,film,,modern,American film director who created Walter White.
+Wally Schirra,male,real,dead,american,,,business,modern,American businessman.
+Winsor McCay,male,real,dead,american,,,art,modern,American cartoonist.
+Śāriputra,male,real,dead,,indian,,philosophy,ancient,Philosopher.
+Adam Baldwin,male,real,living,american,,film,,modern,American actor who played Superman.
+Alexej von Jawlensky,male,real,dead,russian,,,art,modern,Russian painter.
+Alfred L. Kroeber,male,real,dead,american,,,science,modern,American archaeologist.
+Alina Kabaeva,female,real,living,russian,,film,,modern,Russian actor.
+Anoushka Shankar,female,real,living,british,,,music,modern,British singer.
+Anthony Anderson,male,real,living,american,,,music,modern,American composer.
+Anthony Daniels,male,real,living,british,,film,,modern,British actor who played C-3PO.
+Antonio Negri,male,real,dead,italian,,,philosophy,modern,Italian philosopher.
+Aristoxenus,male,real,dead,,,,philosophy,ancient,Philosopher.
+Artie Lange,male,real,living,american,,film,,modern,American actor.
+Ba Jin,male,real,dead,chinese,,,literature,modern,Chinese writer.
+Barbara Bouchet,female,real,living,czech,,film,,modern,Czech actor who played Miss Moneypenny.
+Bernard Mandeville,male,real,dead,dutch,,,philosophy,renaissance,Dutch philosopher.
+Charlie Cox,male,real,living,british,,film,,modern,British actor who played Daredevil.
+David Cross,male,real,living,american,,,music,modern,American singer.
+David Suzuki,male,real,living,canadian,,,science,modern,Canadian biologist.
+Edith Bolling Galt Wilson,female,real,dead,american,,,politics,modern,American politician.
+Elizabeth Monroe,female,real,dead,american,,,,renaissance,First Lady of the United States from 1817 to 1825.
+Eric Berne,male,real,dead,canadian,,,science,modern,Canadian psychologist.
+Frances Cleveland,female,real,dead,american,,,,modern,First Lady of the United States from 1886 to 1889 and 1893 to 1897.
+Frank Gorshin,male,real,dead,american,,film,,modern,American actor who played Riddler.
+Freddie Prinze Jr.,male,real,living,american,,film,,modern,American actor who played Fred Jones.
+Henri Fantin-Latour,male,real,dead,french,,,art,modern,French painter.
+Henry Fuseli,male,real,dead,swiss,,,art,renaissance,Swiss painter.
+Horace Greeley,male,real,dead,american,,,literature,modern,American writer.
+Höðr,male,mythical,,,,,,,Norse deity.
+Jamie Bell,male,real,living,british,,film,,modern,British actor who played Tintin.
+Jan Brueghel the Elder,male,real,dead,,,,art,renaissance,Painter.
+Joaquín Sorolla,male,real,dead,spanish,,,art,modern,Spanish painter.
+Jodie Whittaker,female,real,living,british,,film,,modern,British actor who played The Doctor.
+Khachatur Abovian,male,real,dead,russian,,,literature,modern,Russian novelist.
+Lea Salonga,female,real,living,filipino,,,music,modern,Filipino singer who played Jasmine.
+Lewis Mumford,male,real,dead,american,,,philosophy,modern,American philosopher.
+Lucretia Mott,female,real,dead,american,,,literature,renaissance,American writer.
+Machine Gun Kelly,male,real,living,american,,,music,modern,American singer.
+Maya Rudolph,female,real,living,american,,,music,modern,American singer who played Wonder Woman.
+Mel Ferrer,male,real,dead,american,,film,,modern,American actor.
+Michael Cunningham,male,real,living,american,,,literature,modern,American novelist.
+Mikhail Kasianov,male,real,living,russian,,,politics,modern,Russian politician.
+Motilal Nehru,male,real,dead,indian,,,politics,modern,Indian politician.
+Naseeruddin Shah,male,real,living,indian,,film,,modern,Indian actor who played Captain Nemo.
+Nefertem,male,mythical,,,,,,,Egyptian deity.
+Paul L. Smith,male,real,dead,american,,film,,modern,American actor who played Bluto.
+Phil LaMarr,male,real,living,american,,,music,modern,American singer who played Brainiac.
+Pieter Brueghel the Younger,male,real,dead,,,,art,renaissance,Painter.
+Pietro Bembo,male,real,dead,italian,,,religion,renaissance,Italian monk.
+Ptolemy XIV of Egypt,male,real,dead,,,,,ancient,Egyptian puppet pharao as the husband of Cleopatra VII.
+Rebecca De Mornay,female,real,living,american,,film,,modern,American actor who played Milady de Winter.
+Rhea Silvia,female,fictional,dead,,roman,,,ancient,Mother of Romulus and Remus.
+Ri Sol-ju,female,real,living,north-korean,,,music,modern,North Korean singer.
+Rita Wilson,female,real,living,american,,,music,modern,American singer.
+Sophia of Hanover,female,real,dead,dutch,,,politics,renaissance,Dutch politician.
+Vita Sackville-West,female,real,dead,british,,,literature,modern,British novelist.
+Xanthippe,female,real,dead,,,,,ancient,Ancient Athenian the wife of Socrates and mother of their three sons.
+Zaynab bint Khuzayma,female,real,dead,,,,,medieval,Muhammad's fifth wife.
+Ève Curie,female,real,dead,french,,,music,modern,French pianist.
+Alan Ladd,male,real,dead,american,,film,,modern,American actor who played Jay Gatsby.
+Alexander Ulyanov,male,real,dead,russian,,,,modern,Russian revolutionary and activist.
+Amilcare Ponchielli,male,real,dead,italian,,,music,modern,Italian composer.
+Amy Lawrence Lowell,female,real,dead,american,,,literature,modern,American writer.
+Anne Parillaud,female,real,living,french,,film,,modern,French actor.
+Arwen,female,mythical,,,,,,,Fictional character from J.R.R. Tolkien's legendarium.
+Bardiya,male,real,dead,,persian,,,ancient,Son of Cyrus the Great.
+Benjamin Bratt,male,real,living,american,,film,,modern,American actor who played Superman.
+Bertha Benz,female,real,dead,german,,,technology,modern,German inventor.
+Billy Boyd,male,real,living,british,,film,,modern,British actor who played Peregrin Took.
+Bimbisara,male,real,dead,,,,,ancient,King of Magadha active 543 B.C.-491 B.C.
+Bob Kane,male,real,dead,american,,,literature,modern,American writer who created Batman.
+Caroline Bonaparte,female,real,dead,french,,,,renaissance,Queen of Naples and Sicily.
+Charles Evans Hughes,male,real,dead,american,,,politics,modern,American politician.
+Christopher Eccleston,male,real,living,british,,film,,modern,British actor who played The Doctor.
+Clancy Brown,male,real,living,american,,film,,modern,American actor who played Frankenstein's Monster.
+Cleopatra Selene II,female,real,dead,,egyptian,,,ancient,Queen consort of Mauretania from 25 to five BC.
+Cole Sprouse,male,real,living,italian,,film,,modern,Italian actor who played Jughead Jones.
+Dane DeHaan,male,real,living,american,,film,,modern,American actor who played Green Goblin.
+David Mitchell,male,real,living,british,,,music,modern,British composer.
+Deianira,female,mythical,,,,,,,Wife of Heracles in Greek mythology.
+Edgard Varèse,male,real,dead,french,,,music,modern,French composer.
+Edmond O'Brien,male,real,dead,american,,film,,modern,American actor who played Winston Smith.
+Eric Trump,male,real,living,american,,,business,modern,American businessman.
+G. E. M. Anscombe,female,real,dead,irish,,,philosophy,modern,Irish philosopher.
+Gerrit Rietveld,male,real,dead,dutch,,,art,modern,Dutch architect.
+Gwendolyn Brooks,female,real,dead,american,,,literature,modern,American novelist.
+Hans-Hermann Hoppe,male,real,living,german,,,philosophy,modern,German philosopher.
+Iain Glen,male,real,living,british,,film,,modern,British actor who played Batman.
+Jared Harris,male,real,living,british,,film,,modern,British actor who played Professor Moriarty.
+Jason Schwartzman,male,real,living,american,,,music,modern,American composer.
+Javier Marías,male,real,dead,spanish,,,literature,modern,Spanish novelist.
+Jean Giraud,male,real,dead,french,,film,,modern,French actor.
+Jim Cummings,male,real,living,american,,,music,modern,American singer who played Tasmanian Devil.
+John F. Kennedy Jr.,male,real,dead,american,,,politics,modern,American lawyer.
+Joseph P. Kennedy Sr.,male,real,dead,american,,film,,modern,American producer.
+Kate Capshaw,female,real,living,american,,film,,modern,American actor.
+Lakshmana,male,mythical,,,,,,,An incarnation of Sheshnaga The younger and most beloved brother of Lord Rama.
+Lillian Hellman,female,real,dead,american,,film,,modern,American actor.
+Lola Montez,female,real,dead,irish,,film,,modern,Irish comedian.
+Lucien Bonaparte,male,real,dead,french,,,politics,renaissance,French politician.
+Maria Anna Mozart,female,real,dead,austrian,,,music,renaissance,Austrian composer.
+Marina Diamandis,female,real,living,british,,,music,modern,British singer.
+Mary Elizabeth Mastrantonio,female,real,living,american,,,music,modern,American singer who played Maid Marian.
+Maya,female,real,dead,,,,,ancient,Queen; mother of the Buddha.
+Meleager,male,mythical,,,,,,,Son of Oeneus in Greek mythology king of Calydon.
+Michael Moorcock,male,real,living,british,,,music,modern,British songwriter who created Elric.
+Mortimer J. Adler,male,real,dead,american,,,philosophy,modern,American philosopher.
+Neoptolemus,male,mythical,,,,,,,Son of Achilles.
+Nichelle Nichols,female,real,dead,american,,,music,modern,American singer who played Nyota Uhura.
+Procrustes,male,mythical,,,,,,,Son of Poseidon in Greek mythology.
+Ramla bint Abi Sufyan,female,real,dead,,,,,medieval,Muhammad's ninth wife.
+Robert Campin,male,real,dead,,,,art,medieval,Painter.
+Robert Jordan,male,real,dead,american,,,literature,modern,American novelist.
+Robert Rauschenberg,male,real,dead,american,,,art,modern,American painter.
+Roscoe Arbuckle,male,real,dead,american,,film,,modern,American actor.
+Shirley Jackson,female,real,dead,american,,,literature,modern,American novelist.
+Sue Grafton,female,real,dead,american,,,literature,modern,American novelist.
+Sônia Braga,female,real,living,brazilian,,film,,modern,Brazilian actor.
+Thomas Reid,male,real,dead,british,,,philosophy,renaissance,British philosopher.
+Valeria Bruni-Tedeschi,female,real,living,italian,,,music,modern,Italian singer.
+Vinoba Bhave,male,real,dead,indian,,,philosophy,modern,Indian philosopher.
+Vladimir Bukovsky,male,real,dead,russian,,,literature,modern,Russian writer.
+Yakov Dzhugashvili,male,real,dead,russian,,,military,modern,Russian officer.
+Zephyrus,male,mythical,,,,,,,Greek god of the wind from the west spring fertility procreation luck rebirth.
+Zipporah,female,mythical,,,,,,,Biblical character wife of Moses.

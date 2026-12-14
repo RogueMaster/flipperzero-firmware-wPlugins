@@ -20,9 +20,13 @@ Devboard powered during a session.
 ## What it does
 
 - **Scan area** lists nearby 2.4 GHz access points by network name.
-- **Capture mode** chooses Beacon or EAPOL capture for the next round.
+- **Capture mode** chooses Beacon or a restricted capture mode for the next round.
 - **Capture** records the approved points. The Devboard writes the frames it
   accepts to its microSD card as a PCAP file with a receipt.
+- **Flash board hardware** writes the board firmware image to the Devboard. See
+  [Board firmware](#board-firmware).
+- **Test board** checks the Devboard microSD card, radio, receive path, and
+  card write. It needs board firmware that reports the self-test.
 - **About** shows the app version and the board firmware version.
 
 Select one to five access points to capture in a round. Identical network names
@@ -31,10 +35,13 @@ interface.
 
 ## Board firmware
 
-AirRounds can flash the companion firmware to the Devboard from the app. The
-default image is receive-only. The app can also flash an active image, which you
+AirRounds can flash the companion firmware to the Devboard from the app. First
+copy the airrounds.bin and airrounds.manifest files from the AirRounds release
+to the apps_data/airrounds folder on the Flipper microSD card. Without these
+files, the app shows **No image**. The default image is receive-only. The app
+can also flash an active image, which you
 supply on the Devboard microSD card and confirm on screen; that image transmits
-a targeted deauthentication frame to test a network you own. The active image is
+a targeted frame to test a network you own. The active image is
 a separate, opt-in build and is not part of the default distribution.
 
 ## Scope

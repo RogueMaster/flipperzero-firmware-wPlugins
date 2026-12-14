@@ -18,6 +18,9 @@ public:
     uart::Outcome outcome(size_t index) const {
         return rows_[index].outcome;
     }
+    const session::Target& targetAt(size_t index) const {
+        return rows_[index].entry.target;
+    }
     bool selected(size_t index) const {
         return rows_[index].selected;
     }
