@@ -2,6 +2,7 @@
 // Vizit frames are copied byte for byte from PM3 sniffs of a Vizit reader, CRC included; the
 // Iron Logic ones (IL_*) are made up, but for the OTP timings from a Flipper's trace.
 
+#include "../scout_iso14443a.h"
 #include "../scout_kb.h"
 #include "../scout_rules.h"
 
@@ -63,6 +64,10 @@ static ScoutFrame rx_crc(const uint8_t* payload, size_t len) {
 
 static const ScoutFrame activated = {.type = ScoutFrameTypeActivated, .bits = 80, .len = 0};
 
+static void vizit_reset(ScoutRules* rules) {
+    scout_rules_reset(rules, ScoutReaderVizit, true, 0, true);
+}
+
 static uint32_t feed(ScoutRules* rules, ScoutFrame f) {
     return scout_rules_feed(rules, &f);
 }
@@ -123,7 +128,7 @@ static void finished_poll(ScoutRules* rules) {
 
 static void test_genuine_flow(void) {
     ScoutRules rules;
-    scout_rules_reset(&rules, ScoutReaderVizit, true, true);
+    vizit_reset(&rules);
     // Gen1: HALT, then 40(7) and HALT to the halted tag, then WUPA
     feed(&rules, activated);
     feed(&rules, HALT);
@@ -155,7 +160,7 @@ static void test_genuine_flow(void) {
 
 static void test_second_hit_is_not_new(void) {
     ScoutRules rules;
-    scout_rules_reset(&rules, ScoutReaderVizit, true, true);
+    vizit_reset(&rules);
     feed(&rules, activated);
     CHECK(feed(&rules, GET_VERSION) != 0);
     feed(&rules, activated);
@@ -165,7 +170,7 @@ static void test_second_hit_is_not_new(void) {
 
 static void test_no_filters(void) {
     ScoutRules rules;
-    scout_rules_reset(&rules, ScoutReaderVizit, true, true);
+    vizit_reset(&rules);
     finished_poll(&rules);
     CHECK(scout_rules_found(&rules) == 0);
     CHECK(scout_rules_verdict(&rules) == ScoutVerdictOk);
@@ -191,7 +196,7 @@ static void test_version_only(void) {
 // Unanswered frames go through the same rules: the tag was halted, the reader still probed
 static void test_unanswered_frames(void) {
     ScoutRules rules;
-    scout_rules_reset(&rules, ScoutReaderVizit, true, true);
+    vizit_reset(&rules);
     feed(&rules, activated);
     feed(&rules, HALT);
     // Untimed 7-bit frames may come as 8 bits with bit 8 clear
@@ -214,7 +219,7 @@ static void test_unanswered_frames(void) {
 // An unanswered HALT comes after the tag left: it never finishes a poll by itself
 static void test_unanswered_halt_does_not_end_poll(void) {
     ScoutRules rules;
-    scout_rules_reset(&rules, ScoutReaderVizit, true, true);
+    vizit_reset(&rules);
     // The emulation dropped out after the PACK (a bad frame sends it to sleep without a NAK)
     feed(&rules, activated);
     feed(&rules, PWD_AUTH);
@@ -237,7 +242,7 @@ static void test_unanswered_halt_does_not_end_poll(void) {
 // The emulation NAKs a COMP_WRITE to a locked page 3: no data half follows, the next frame counts
 static void test_gen1_after_naked_comp_write(void) {
     ScoutRules rules;
-    scout_rules_reset(&rules, ScoutReaderVizit, true, true);
+    vizit_reset(&rules);
     feed(&rules, activated);
     feed(&rules, PWD_AUTH);
     feed(&rules, PACK);
@@ -249,7 +254,7 @@ static void test_gen1_after_naked_comp_write(void) {
 // On firmware before API 88.33 the probe after HALT never shows: Gen1 unseen proves nothing
 static void test_gen1_unwatched_on_old_firmware(void) {
     ScoutRules rules;
-    scout_rules_reset(&rules, ScoutReaderVizit, true, false);
+    scout_rules_reset(&rules, ScoutReaderVizit, true, 0, false);
     CHECK(
         scout_rules_watched(&rules) ==
         (scout_rules_reader_filters(ScoutReaderVizit) & ~SCOUT_FILTER_BIT(ScoutFilterGen1)));
@@ -268,7 +273,7 @@ static void test_gen1_unwatched_on_old_firmware(void) {
 // The Flipper taken away mid-poll: the filters after it must not read as "not run"
 static void test_interrupted_poll_is_incomplete(void) {
     ScoutRules rules;
-    scout_rules_reset(&rules, ScoutReaderVizit, true, true);
+    vizit_reset(&rules);
     feed(&rules, activated);
     feed(&rules, READ_P3);
     feed(&rules, PWD_AUTH);
@@ -286,7 +291,7 @@ static void test_interrupted_poll_is_incomplete(void) {
 // The emulated tag sleeps after a NAK, so the reader's HALT never shows: the NAK ends the poll
 static void test_nak_after_password_ends_poll(void) {
     ScoutRules rules;
-    scout_rules_reset(&rules, ScoutReaderVizit, true, true);
+    vizit_reset(&rules);
     feed(&rules, activated);
     feed(&rules, READ_P3);
     feed(&rules, PWD_AUTH);
@@ -302,7 +307,7 @@ static void test_nak_after_password_ends_poll(void) {
 
 static void test_ack_does_not_end_poll(void) {
     ScoutRules rules;
-    scout_rules_reset(&rules, ScoutReaderVizit, true, true);
+    vizit_reset(&rules);
     feed(&rules, activated);
     feed(&rules, PWD_AUTH);
     feed(&rules, PACK);
@@ -314,7 +319,7 @@ static void test_ack_does_not_end_poll(void) {
 
 static void test_read_and_halt_is_incomplete(void) {
     ScoutRules rules;
-    scout_rules_reset(&rules, ScoutReaderVizit, true, true);
+    vizit_reset(&rules);
     CHECK(scout_rules_verdict(&rules) == ScoutVerdictNoReader);
     feed(&rules, activated);
     feed(&rules, READ_P3);
@@ -324,7 +329,7 @@ static void test_read_and_halt_is_incomplete(void) {
 
 static void test_wrong_password(void) {
     ScoutRules rules;
-    scout_rules_reset(&rules, ScoutReaderVizit, true, true);
+    vizit_reset(&rules);
     feed(&rules, activated);
     feed(&rules, READ_P3);
     feed(&rules, PWD_AUTH);
@@ -340,7 +345,7 @@ static void test_wrong_password(void) {
 
 static void test_new_poll_cancels_pending_auth(void) {
     ScoutRules rules;
-    scout_rules_reset(&rules, ScoutReaderVizit, true, true);
+    vizit_reset(&rules);
     feed(&rules, activated);
     feed(&rules, PWD_AUTH);
     feed(&rules, activated);
@@ -354,7 +359,7 @@ static void test_new_poll_cancels_pending_auth(void) {
 // The PACK was lost: the OTP NAK that follows must not count as a rejected password
 static void test_reader_frame_cancels_pending_auth(void) {
     ScoutRules rules;
-    scout_rules_reset(&rules, ScoutReaderVizit, true, true);
+    vizit_reset(&rules);
     feed(&rules, activated);
     feed(&rules, PWD_AUTH);
     CHECK(feed(&rules, OTP_ZERO) == SCOUT_FILTER_BIT(ScoutFilterOtp));
@@ -364,7 +369,7 @@ static void test_reader_frame_cancels_pending_auth(void) {
 
 static void test_dump_fails_version(void) {
     ScoutRules rules;
-    scout_rules_reset(&rules, ScoutReaderVizit, false, true);
+    scout_rules_reset(&rules, ScoutReaderVizit, false, 0, true);
     feed(&rules, activated);
     feed(&rules, PWD_AUTH);
     feed(&rules, PACK);
@@ -376,14 +381,14 @@ static void test_dump_fails_version(void) {
 // A dump with the wrong vendor byte is fine on a reader that never asks
 static void test_dump_fails_version_unchecked(void) {
     ScoutRules rules;
-    scout_rules_reset(&rules, ScoutReaderVizit, false, true);
+    scout_rules_reset(&rules, ScoutReaderVizit, false, 0, true);
     finished_poll(&rules);
     CHECK(scout_rules_verdict(&rules) == ScoutVerdictOk);
 }
 
 static void test_bad_crc_is_garbled(void) {
     ScoutRules rules;
-    scout_rules_reset(&rules, ScoutReaderVizit, true, true);
+    vizit_reset(&rules);
     feed(&rules, activated);
     CHECK(feed(&rules, RX(0x60, 0xF8, 0x33)) == 0);
     CHECK(feed(&rules, RX(0x60, 0xF9, 0x32)) == 0);
@@ -395,7 +400,7 @@ static void test_bad_crc_is_garbled(void) {
 
 static void test_any_otp_page_write_is_otp(void) {
     ScoutRules rules;
-    scout_rules_reset(&rules, ScoutReaderVizit, true, true);
+    vizit_reset(&rules);
     feed(&rules, activated);
     CHECK(feed(&rules, OTP_RESTORE) == SCOUT_FILTER_BIT(ScoutFilterOtp));
     feed(&rules, RX_CRC(0xA0, 0x03)); // COMP_WRITE to page 3
@@ -416,7 +421,7 @@ static void test_any_otp_page_write_is_otp(void) {
 
 static void test_write_to_other_page_is_other(void) {
     ScoutRules rules;
-    scout_rules_reset(&rules, ScoutReaderVizit, true, true);
+    vizit_reset(&rules);
     feed(&rules, activated);
     CHECK(feed(&rules, RX_CRC(0xA2, 0x04, 0x00, 0x00, 0x00, 0x00)) == 0);
     CHECK(rules.hits[ScoutFilterOtp] == 0);
@@ -427,7 +432,7 @@ static void test_write_to_other_page_is_other(void) {
 
 static void test_short_frame_is_other(void) {
     ScoutRules rules;
-    scout_rules_reset(&rules, ScoutReaderVizit, true, true);
+    vizit_reset(&rules);
     feed(&rules, activated);
     // 50(7), as Iron Logic readers send to an active tag
     feed(&rules, RX_SHORT(0x50));
@@ -443,7 +448,7 @@ static void test_short_frame_is_other(void) {
 
 static void test_other_overflow_counts_distinct(void) {
     ScoutRules rules;
-    scout_rules_reset(&rules, ScoutReaderVizit, true, true);
+    vizit_reset(&rules);
     feed(&rules, activated);
     for(uint8_t cmd = 0xB0; cmd < 0xB0 + SCOUT_OTHER_MAX + 2U; cmd++) {
         feed(&rules, RX_CRC(cmd));
@@ -460,7 +465,7 @@ static void test_other_overflow_counts_distinct(void) {
 
 static void test_long_frame_is_other(void) {
     ScoutRules rules;
-    scout_rules_reset(&rules, ScoutReaderVizit, true, true);
+    vizit_reset(&rules);
     feed(&rules, activated);
     // 18 bytes on air, 12 kept: its CRC can't be checked, but it is still a command
     uint8_t data[SCOUT_FRAME_DATA_MAX] = {0xA6};
@@ -472,7 +477,7 @@ static void test_long_frame_is_other(void) {
 
 static void test_missed_frames(void) {
     ScoutRules rules;
-    scout_rules_reset(&rules, ScoutReaderVizit, true, true);
+    vizit_reset(&rules);
     finished_poll(&rules);
     CHECK(scout_rules_verdict(&rules) == ScoutVerdictOk);
     // A lost frame could have been an unseen filter's probe
@@ -490,7 +495,7 @@ static void test_missed_frames(void) {
 
 static void test_counters_saturate(void) {
     ScoutRules rules;
-    scout_rules_reset(&rules, ScoutReaderVizit, true, true);
+    vizit_reset(&rules);
     rules.polls = UINT16_MAX;
     rules.hits[ScoutFilterVersion] = UINT16_MAX;
     feed(&rules, activated);
@@ -501,7 +506,7 @@ static void test_counters_saturate(void) {
 
 static void test_done_after_second_check_or_quiet(void) {
     ScoutRules rules;
-    scout_rules_reset(&rules, ScoutReaderVizit, true, true);
+    vizit_reset(&rules);
     CHECK(!scout_rules_done(&rules, true));
     finished_poll(&rules);
     CHECK(scout_rules_verdict(&rules) == ScoutVerdictOk);
@@ -518,7 +523,7 @@ static void test_done_after_second_check_or_quiet(void) {
 
 static void test_done_on_repeated_rejection(void) {
     ScoutRules rules;
-    scout_rules_reset(&rules, ScoutReaderVizit, true, true);
+    vizit_reset(&rules);
     for(int i = 0; i < 2; i++) {
         CHECK(!scout_rules_done(&rules, false));
         feed(&rules, activated);
@@ -528,7 +533,7 @@ static void test_done_on_repeated_rejection(void) {
     CHECK(scout_rules_done(&rules, false));
 
     // Lifted mid-check: wait however quiet, the user may put it back
-    scout_rules_reset(&rules, ScoutReaderVizit, true, true);
+    vizit_reset(&rules);
     feed(&rules, activated);
     feed(&rules, PWD_AUTH);
     feed(&rules, PACK);
@@ -538,7 +543,7 @@ static void test_done_on_repeated_rejection(void) {
 
 static void test_polling_is_not_a_command(void) {
     ScoutRules rules;
-    scout_rules_reset(&rules, ScoutReaderVizit, true, true);
+    vizit_reset(&rules);
     feed(&rules, unanswered(RX_SHORT(0x26)));
     feed(&rules, unanswered(RX_SHORT(0x52)));
     // Handed over as 8 bits with bit 8 clear
@@ -651,7 +656,7 @@ static void test_kb_tables(void) {
             const size_t says_len = strcspn(says, "\n");
             char want_says[48] = "fails ";
             chips(fails, want_says + 6, sizeof(want_says) - 6);
-            static const char* const counts[] = {[3] = "three", [4] = "four"};
+            static const char* const counts[] = {[3] = "three", [4] = "four", [5] = "five"};
             const int filters = __builtin_popcount(scout_rules_reader_filters(blank->reader));
             char all_n[24] = "";
             if(filters < (int)(sizeof(counts) / sizeof(counts[0])) && counts[filters]) {
@@ -705,11 +710,14 @@ static void test_kb_tables(void) {
                 strcmp(text + tl - rl, reason) == 0);
             // 3 lines under the tag's name on its page: ~26 characters a line
             CHECK(rl <= 80U);
-            // A star is for a filter the app can't detect: none of the reader's
+            // A star marks a guess about one of the reader's filters, which the reason names
             const uint32_t filters = scout_rules_reader_filters(i);
+            bool named = false;
             for(size_t f = 0; f < ScoutFilterCount; f++) {
-                if(filters & SCOUT_FILTER_BIT(f)) CHECK(!strstr(reason, scout_kb_filters[f].chip));
+                named |= (filters & SCOUT_FILTER_BIT(f)) &&
+                         strstr(reason, scout_kb_filters[f].chip);
             }
+            CHECK(named);
         }
     }
     // Tags has a row for each: with no filter found, all of a reader's tags fit
@@ -726,6 +734,7 @@ static void test_kb_tables(void) {
 #define IL_ATQA         TX(0x04, 0x00)
 #define IL_BLIND_SELECT unanswered(RX_CRC(0x93, 0x70, 0xDE, 0xAD, 0xBE, 0xEF, 0x22))
 #define IL_AUTH         RX_CRC(0x60, 0x00)
+#define IL_RATS         RX_CRC(0xE0, 0x80)
 #define IL_NT           TX(0x01, 0x02, 0x03, 0x04)
 #define IL_NR_AR        RX(0x9A, 0x51, 0x0C, 0xE7, 0x33, 0x48, 0xB1, 0x6D)
 #define IL_AT           TX(0x5E, 0x11, 0x87, 0xC2)
@@ -760,7 +769,7 @@ static void test_kb_tables(void) {
 #define IL_REQA_TO_ATQA (17600U)
 
 static void il_reset(ScoutRules* rules) {
-    scout_rules_reset(rules, ScoutReaderIronLogic, false, true);
+    scout_rules_reset(rules, ScoutReaderIronLogic, false, SCOUT_SAK_MFC_1K, true);
 }
 
 // A REQA to the selected card and the emulation's ATQA ending at atqa_end: the SELECT is next
@@ -895,7 +904,8 @@ static void test_il_ciphertext_ends_with_the_poll(void) {
 
 static void test_il_other_commands(void) {
     ScoutRules rules;
-    il_reset(&rules);
+    // A RATS to a SAK 28 card is SmartMX's, no MF3
+    scout_rules_reset(&rules, ScoutReaderIronLogic, false, 0x28, true);
     feed(&rules, activated);
     feed(&rules, RX_CRC(0xE0, 0x50));
     // Gen1 is sent to the selected card: to an idle one 40(7) is something else
@@ -915,10 +925,11 @@ static void test_il_other_commands(void) {
 static void test_il_watched_and_missed(void) {
     ScoutRules rules;
     // The OTP1 SELECT goes to an idle card: without unanswered frames it never shows
-    scout_rules_reset(&rules, ScoutReaderIronLogic, false, false);
+    scout_rules_reset(&rules, ScoutReaderIronLogic, false, SCOUT_SAK_MFC_1K, false);
     CHECK(
         scout_rules_watched(&rules) ==
-        (SCOUT_FILTER_BIT(ScoutFilterIlEmu) | SCOUT_FILTER_BIT(ScoutFilterIlGen1)));
+        (SCOUT_FILTER_BIT(ScoutFilterIlEmu) | SCOUT_FILTER_BIT(ScoutFilterIlGen1) |
+         SCOUT_FILTER_BIT(ScoutFilterIlMf3)));
     feed(&rules, activated);
     feed(&rules, RX_SHORT(0x50));
     feed(&rules, IL_AUTH);
@@ -926,6 +937,10 @@ static void test_il_watched_and_missed(void) {
     CHECK(scout_rules_verdict(&rules) == ScoutVerdictMissedFrames);
     feed(&rules, activated);
     feed(&rules, RX_SHORT(0x40));
+    // The lost frame may still have been MF3's RATS
+    CHECK(scout_rules_verdict(&rules) == ScoutVerdictMissedFrames);
+    feed(&rules, activated);
+    feed(&rules, IL_RATS);
     CHECK(scout_rules_verdict(&rules) == ScoutVerdictOk);
 
     // With them, a lost frame may have been the OTP1 SELECT, until it shows
@@ -942,7 +957,75 @@ static void test_il_watched_and_missed(void) {
     CHECK(scout_rules_verdict(&rules) == ScoutVerdictMissedFrames);
     feed(&rules, activated);
     il_otp(&rules, IL_ATQA_END, IL_OTP1_GAP);
+    CHECK(scout_rules_verdict(&rules) == ScoutVerdictMissedFrames);
+    feed(&rules, activated);
+    feed(&rules, IL_RATS);
     CHECK(scout_rules_verdict(&rules) == ScoutVerdictOk);
+}
+
+// Footer chips: a space apart, "?" on the marked, cut at the buffer's end
+static void test_kb_chips(void) {
+    const uint32_t il = scout_rules_reader_filters(ScoutReaderIronLogic);
+    char out[40] = "Caught: ";
+    scout_kb_chips_cat(out, sizeof(out), il, SCOUT_FILTER_BIT(ScoutFilterIlOtp2));
+    CHECK(!strcmp(out, "Caught: EMU Gen1 OTP1 OTP2? MF3"));
+    char tiny[8] = "";
+    scout_kb_chips_cat(tiny, sizeof(tiny), il, 0);
+    CHECK(!strcmp(tiny, "EMU Gen"));
+    char none[4] = "";
+    scout_kb_chips_cat(none, sizeof(none), 0, il);
+    CHECK(!none[0]);
+}
+
+// MF3: a RATS to the selected SAK 08 card, not to an idle one, nor to an ISO 14443-4 card
+static void test_il_mf3_rats(void) {
+    ScoutRules rules;
+    il_reset(&rules);
+    feed(&rules, activated);
+    CHECK(feed(&rules, IL_RATS) == SCOUT_FILTER_BIT(ScoutFilterIlMf3));
+    il_reset(&rules);
+    CHECK(feed(&rules, unanswered(IL_RATS)) == 0);
+    CHECK(rules.hits[ScoutFilterIlMf3] == 0 && scout_rules_others(&rules) == 1);
+    // Yet it may have been MF3's, until one is seen
+    CHECK(!(scout_rules_watched(&rules) & SCOUT_FILTER_BIT(ScoutFilterIlMf3)));
+    feed(&rules, activated);
+    CHECK(feed(&rules, IL_RATS) == SCOUT_FILTER_BIT(ScoutFilterIlMf3));
+    CHECK(scout_rules_watched(&rules) & SCOUT_FILTER_BIT(ScoutFilterIlMf3));
+    // A broken frame may have been MF3's RATS too, until one is seen
+    il_reset(&rules);
+    feed(&rules, activated);
+    CHECK(feed(&rules, RX(0xE0, 0x80, 0x12, 0x34)) == 0);
+    CHECK(rules.garbled == 1 && rules.pass_unsure);
+    CHECK(!(scout_rules_watched(&rules) & SCOUT_FILTER_BIT(ScoutFilterIlMf3)));
+    CHECK(scout_rules_may_check(&rules) & SCOUT_FILTER_BIT(ScoutFilterIlMf3));
+    feed(&rules, activated);
+    CHECK(feed(&rules, IL_RATS) == SCOUT_FILTER_BIT(ScoutFilterIlMf3));
+    CHECK(scout_rules_watched(&rules) & SCOUT_FILTER_BIT(ScoutFilterIlMf3));
+    // Not with a dump MF3 can't see
+    scout_rules_reset(&rules, ScoutReaderIronLogic, false, 0x28, true);
+    feed(&rules, activated);
+    feed(&rules, RX(0xE0, 0x80, 0x12, 0x34));
+    CHECK(!(rules.unresolved & SCOUT_FILTER_BIT(ScoutFilterIlMf3)));
+    // Any parameter: FSDI and CID are the reader's to pick
+    il_reset(&rules);
+    feed(&rules, activated);
+    CHECK(feed(&rules, RX_CRC(0xE0, 0x50)) == SCOUT_FILTER_BIT(ScoutFilterIlMf3));
+    // Nor can the scan tell with another SAK: MF3 never sends one to such a card. 18: 4K,
+    // 28: SmartMX, whose own option sends RATS
+    CHECK(scout_rules_mf3_visible(&rules));
+    static const uint8_t saks[] = {0x18, 0x28, 0x88, 0x09, 0x00};
+    for(size_t i = 0; i < sizeof(saks); i++) {
+        scout_rules_reset(&rules, ScoutReaderIronLogic, false, saks[i], true);
+        CHECK(!scout_rules_mf3_visible(&rules));
+        // Added to OTP2's unknown, not in its place
+        CHECK(
+            scout_rules_watched(&rules) == (IL_BEFORE_OTP2 & ~SCOUT_FILTER_BIT(ScoutFilterIlMf3)));
+        feed(&rules, activated);
+        CHECK(feed(&rules, IL_RATS) == 0);
+        CHECK(rules.hits[ScoutFilterIlMf3] == 0 && scout_rules_others(&rules) == 1);
+        CHECK(!(scout_rules_watched(&rules) & SCOUT_FILTER_BIT(ScoutFilterIlMf3)));
+        CHECK(scout_rules_may_check(&rules) & SCOUT_FILTER_BIT(ScoutFilterIlMf3));
+    }
 }
 
 static void test_nth_filter(void) {
@@ -955,7 +1038,8 @@ static void test_nth_filter(void) {
     CHECK(scout_rules_nth_filter(il, 1) == ScoutFilterIlGen1);
     CHECK(scout_rules_nth_filter(il, 2) == ScoutFilterIlOtp1);
     CHECK(scout_rules_nth_filter(il, 3) == ScoutFilterIlOtp2);
-    CHECK(scout_rules_nth_filter(il, 4) == ScoutFilterCount);
+    CHECK(scout_rules_nth_filter(il, 4) == ScoutFilterIlMf3);
+    CHECK(scout_rules_nth_filter(il, 5) == ScoutFilterCount);
 }
 
 // EMU, Gen1 and OTP1 come before the AUTH: a reader polling again without a HALT runs no OTP1
@@ -1012,7 +1096,7 @@ static void test_il_done(void) {
 static void test_done_other_verdicts(void) {
     ScoutRules rules;
     // A second GET_VERSION means the reader went round again
-    scout_rules_reset(&rules, ScoutReaderVizit, false, true);
+    scout_rules_reset(&rules, ScoutReaderVizit, false, 0, true);
     feed(&rules, activated);
     feed(&rules, GET_VERSION);
     CHECK(scout_rules_verdict(&rules) == ScoutVerdictDumpFailsVersion);
@@ -1023,7 +1107,7 @@ static void test_done_other_verdicts(void) {
     CHECK(scout_rules_done(&rules, false));
 
     // One rejected password, then quiet
-    scout_rules_reset(&rules, ScoutReaderVizit, true, true);
+    vizit_reset(&rules);
     feed(&rules, activated);
     feed(&rules, PWD_AUTH);
     feed(&rules, NAK);
@@ -1031,7 +1115,7 @@ static void test_done_other_verdicts(void) {
     CHECK(scout_rules_done(&rules, true));
 
     // A lost frame may have held a filter: keep scanning however quiet
-    scout_rules_reset(&rules, ScoutReaderVizit, true, true);
+    vizit_reset(&rules);
     finished_poll(&rules);
     rules.dropped = 1;
     CHECK(scout_rules_verdict(&rules) == ScoutVerdictMissedFrames);
@@ -1077,7 +1161,7 @@ static void test_tags_row_to_blank(void) {
     const char* names[NAMES_MAX];
     const uint32_t all = scout_rules_reader_filters(ScoutReaderIronLogic);
     const size_t count = fitting(ScoutReaderIronLogic, all, names);
-    CHECK(count == 4);
+    CHECK(count == 3);
     for(size_t row = 0; row < count; row++) {
         const size_t index = scout_kb_nth_fitting(ScoutReaderIronLogic, all, row);
         CHECK(index < scout_kb_blanks_count);
@@ -1104,7 +1188,7 @@ static void test_tags_row_to_blank(void) {
     CHECK(row1 < scout_kb_blanks_count && strcmp(scout_kb_blanks[row1].name, "OTP 2.0") == 0);
 }
 
-// EMU stops no tag, Gen1 stops Zero, OTP1 stops OTP and MF-8, OTP2 stops OTP 2.0
+// EMU stops no tag, Gen1 stops Zero, OTP1 stops OTP and MF-8, OTP2 stops OTP 2.0, MF3 stops MF-3
 static void test_il_blanks_per_filter(void) {
     const char* names[NAMES_MAX];
     size_t n = fitting(ScoutReaderIronLogic, SCOUT_FILTER_BIT(ScoutFilterIlEmu), names);
@@ -1115,8 +1199,10 @@ static void test_il_blanks_per_filter(void) {
     CHECK(names_are(names, n, "Zero|OTP 2.0|MF-3|MF-3.2|MF-4|Gen4"));
     n = fitting(ScoutReaderIronLogic, SCOUT_FILTER_BIT(ScoutFilterIlOtp2), names);
     CHECK(names_are(names, n, "Zero|OTP|MF-8|MF-3|MF-3.2|MF-4|Gen4"));
+    n = fitting(ScoutReaderIronLogic, SCOUT_FILTER_BIT(ScoutFilterIlMf3), names);
+    CHECK(names_are(names, n, "Zero|OTP|MF-8|OTP 2.0|MF-3.2|MF-4|Gen4"));
     n = fitting(ScoutReaderIronLogic, scout_rules_reader_filters(ScoutReaderIronLogic), names);
-    CHECK(names_are(names, n, "MF-3|MF-3.2|MF-4|Gen4"));
+    CHECK(names_are(names, n, "MF-3.2|MF-4|Gen4"));
 }
 
 // The pause only delays the SELECT: 25 us of jitter either way, or a counter wrap, keep the
@@ -1189,8 +1275,8 @@ static void test_il_otp1_unresolved(void) {
     CHECK(feed(&rules, at(IL_BLIND_SELECT, IL_ATQA_END + IL_OTP1_GAP)) == 0);
     // Another command, which still shows as one
     il_reqa(&rules);
-    feed(&rules, RX_CRC(0xE0, 0x50));
-    CHECK(il_otp1_unknown(&rules) && rules.other_count == 1 && rules.other[0].cmd == 0xE0);
+    feed(&rules, RX_CRC(0x30, 0x04));
+    CHECK(il_otp1_unknown(&rules) && rules.other_count == 1 && rules.other[0].cmd == 0x30);
     // A short frame
     il_reqa(&rules);
     CHECK(feed(&rules, RX_SHORT(0x50)) == SCOUT_FILTER_BIT(ScoutFilterIlEmu));
@@ -1232,7 +1318,7 @@ static void test_tags_count_unseen_checks(void) {
     ScoutRules rules;
     const char* names[NAMES_MAX];
     // Old firmware: Iron Logic's OTP1 may run unseen, and a REQA with no pause can't show either
-    scout_rules_reset(&rules, ScoutReaderIronLogic, false, false);
+    scout_rules_reset(&rules, ScoutReaderIronLogic, false, SCOUT_SAK_MFC_1K, false);
     feed(&rules, activated);
     feed(&rules, RX_SHORT(0x50));
     feed(&rules, RX_SHORT(0x40));
@@ -1241,7 +1327,10 @@ static void test_tags_count_unseen_checks(void) {
     feed(&rules, IL_AUTH);
     CHECK(scout_rules_verdict(&rules) == ScoutVerdictOk);
     CHECK(rules.other_count == 0);
-    CHECK(scout_rules_may_check(&rules) == scout_rules_reader_filters(ScoutReaderIronLogic));
+    // No RATS before the AUTH: MF3 is off
+    CHECK(
+        scout_rules_may_check(&rules) ==
+        (scout_rules_reader_filters(ScoutReaderIronLogic) & ~SCOUT_FILTER_BIT(ScoutFilterIlMf3)));
     CHECK(fitting(ScoutReaderIronLogic, scout_rules_may_check(&rules), names) == 4);
     CHECK(strcmp(names[0], "MF-3") == 0);
     // OTP1 seen not to run; OTP2 may still, as the pass never ended
@@ -1258,7 +1347,7 @@ static void test_tags_count_unseen_checks(void) {
     CHECK(fitting(ScoutReaderIronLogic, scout_rules_may_check(&rules), names) == 6);
     CHECK(strcmp(names[0], "OTP") == 0);
     // Vizit's Gen1 unseen changes nothing: every Vizit blank passes it
-    scout_rules_reset(&rules, ScoutReaderVizit, true, false);
+    scout_rules_reset(&rules, ScoutReaderVizit, true, 0, false);
     CHECK(scout_rules_may_check(&rules) == SCOUT_FILTER_BIT(ScoutFilterGen1));
     CHECK(
         fitting(ScoutReaderVizit, SCOUT_FILTER_BIT(ScoutFilterGen1), names) ==
@@ -1278,6 +1367,9 @@ static void il_auth_poll(ScoutRules* rules, uint8_t block, bool key_ok) {
 
 // The filters, then AUTH 56, 0 and 4, each after its own select
 static void il_pass(ScoutRules* rules) {
+    // MF3's RATS at first contact, then a new select
+    feed(rules, activated);
+    feed(rules, IL_RATS);
     feed(rules, activated);
     feed(rules, RX_SHORT(0x50));
     feed(rules, RX_SHORT(0x40));
@@ -1374,14 +1466,15 @@ static void test_il_otp2_reject(void) {
     feed(&rules, frame(ScoutFrameTypeTx, 4, (uint8_t[]){0x07}, 1));
     feed(&rules, IL_ENC_WRITE);
     feed(&rules, frame(ScoutFrameTypeTx, 4, (uint8_t[]){0x0B}, 1));
-    // The pass again: a RATS poll first, then the filters
+    // The pass again: MF3's RATS poll first, then the filters
     feed(&rules, activated);
-    feed(&rules, RX_CRC(0xE0, 0x80));
+    feed(&rules, IL_RATS);
+    CHECK(rules.hits[ScoutFilterIlMf3] == 2);
     feed(&rules, activated);
     CHECK(rules.hits[ScoutFilterIlOtp2] == 1);
     // The AUTH to sector 2 is an AUTH like the others: its ciphertext is no command
     CHECK(rules.checks == 4 && rules.garbled == 0 && !rules.pass_unsure);
-    CHECK(scout_rules_others(&rules) == 1 && rules.other[0].cmd == 0xE0);
+    CHECK(scout_rules_others(&rules) == 0);
     CHECK(scout_rules_watched(&rules) == scout_rules_reader_filters(ScoutReaderIronLogic));
     CHECK(scout_rules_verdict(&rules) == ScoutVerdictOk);
     CHECK(scout_rules_done(&rules, false));
@@ -1389,7 +1482,7 @@ static void test_il_otp2_reject(void) {
     CHECK(names_are(
         names,
         fitting(ScoutReaderIronLogic, scout_rules_may_check(&rules), names),
-        "MF-3|MF-3.2|MF-4|Gen4"));
+        "MF-3.2|MF-4|Gen4"));
 }
 
 // Any block of sector 2, either key; not the sectors around it, not an AUTH to an idle card
@@ -1433,7 +1526,7 @@ static void test_il_otp2_no(void) {
     CHECK(names_are(
         names,
         fitting(ScoutReaderIronLogic, scout_rules_may_check(&rules), names),
-        "OTP 2.0|MF-3|MF-3.2|MF-4|Gen4"));
+        "OTP 2.0|MF-3.2|MF-4|Gen4"));
     // A frame lost on the way may have been the AUTH to sector 2: keep scanning for it
     rules.dropped = 1;
     CHECK(scout_rules_verdict(&rules) == ScoutVerdictMissedFrames);
@@ -1579,6 +1672,8 @@ int main(void) {
     test_il_ciphertext_ends_with_the_poll();
     test_il_other_commands();
     test_il_watched_and_missed();
+    test_il_mf3_rats();
+    test_kb_chips();
     test_nth_filter();
     test_il_short_frames_after_auth();
     test_il_frames_around_the_auth();

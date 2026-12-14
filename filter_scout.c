@@ -42,7 +42,11 @@ bool filter_scout_scan_start(FilterScoutApp* app, const char* path) {
     if(path) furi_string_set_str(app->scan_path, path);
     const ScoutDump* dump = scout_engine_get_dump(app->engine);
     scout_rules_reset(
-        &app->rules, dump->reader, scout_dump_version_ok(dump), scout_engine_sees_unanswered());
+        &app->rules,
+        dump->reader,
+        scout_dump_version_ok(dump),
+        dump->sak,
+        scout_engine_sees_unanswered());
     return true;
 }
 

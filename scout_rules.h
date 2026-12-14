@@ -57,6 +57,9 @@ typedef enum {
     ScoutFilterIlOtp1, /**< REQA to the selected card, an RF pause, a blind SELECT. */
     /** nT at +0 or earlier fails: the reader then authenticates to sector 2 to mark the card. */
     ScoutFilterIlOtp2,
+    /** RATS right after the first SAK, then a new select: the reader times the card's replies
+     *  and rejects MF-3 (CUID) clones by their nT, READ and RATS answers together. */
+    ScoutFilterIlMf3,
     ScoutFilterCount,
 } ScoutFilter;
 
@@ -100,6 +103,9 @@ typedef enum {
 typedef struct {
     uint8_t reader; /**< ScoutReader. */
     bool version_ok; /**< The dump's GET_VERSION passes scout_rules_vendor_ok(). */
+    /** The dump's SAK. MF3 sends its RATS to SAK 08 cards alone: to another, a RATS is some
+     *  other option's, such as SmartMX's to SAK 28 cards. */
+    uint8_t sak;
     /** The firmware traces frames to a halted or idle tag: Vizit's Gen1, Iron Logic's OTP1. */
     bool sees_unanswered;
 
@@ -147,6 +153,7 @@ void scout_rules_reset(
     ScoutRules* rules,
     ScoutReader reader,
     bool version_ok,
+    uint8_t sak,
     bool sees_unanswered);
 
 /** @return the filters a reader family runs, as SCOUT_FILTER_BIT flags. */
@@ -154,6 +161,9 @@ uint32_t scout_rules_reader_filters(ScoutReader reader);
 
 /** Vizit's version check: the vendor byte matches UID0, or an NXP UID answers Mikron's. */
 bool scout_rules_vendor_ok(uint8_t uid0, uint8_t vendor);
+
+/** MF3 sends its RATS to SAK 08 cards alone: with a dump of another SAK it can't show. */
+bool scout_rules_mf3_visible(const ScoutRules* rules);
 
 /** @return the filter at index n among filters (SCOUT_FILTER_BIT flags), ScoutFilterCount past
  *  the last: maps a menu row to its filter. */

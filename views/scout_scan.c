@@ -7,7 +7,7 @@
 #define SCOUT_CHIP_TOP    (52)
 #define SCOUT_CHIP_GAP    (1)
 #define SCOUT_CHIP_HEIGHT (12)
-// Inside the frame, each side of the label: at 2, Iron Logic's four with "?" need 131 px of 128
+// Each side of the label in the frame: at 2, Iron Logic's five overflow 128 px even without "?"
 #define SCOUT_CHIP_PAD    (1)
 #define SCOUT_CHIP_LABEL  (8)
 #define SCOUT_DIVIDER_X   (58)
@@ -102,28 +102,46 @@ static void scout_scan_draw_reader(Canvas* canvas, uint8_t waves) {
     }
 }
 
-// As wide as the chip's label with its "?": an even share of four leaves "OTP2?" touching its
-// frame
-static int32_t scout_scan_chip_min_width(Canvas* canvas, const ScoutFilterInfo* info) {
+// As wide as the chip's label, with its "?" if marked: an even share leaves "OTP2?"
+// touching its frame
+static int32_t
+    scout_scan_chip_min_width(Canvas* canvas, const ScoutFilterInfo* info, bool marked) {
     char label[SCOUT_CHIP_LABEL];
-    snprintf(label, sizeof(label), "%s?", info->chip);
+    snprintf(label, sizeof(label), "%s%s", info->chip, marked ? "?" : "");
     return canvas_string_width(canvas, label) + 2 * (1 + SCOUT_CHIP_PAD);
 }
 
-// Filled once the reader ran the filter, or the filter caught the tag; "?" while it can't tell.
-// No count: four chips leave no room for one, and Results has it
+// Every other pixel of the frame: "?" when the row has no room for one
+static void scout_scan_draw_dotted(Canvas* canvas, int32_t x, int32_t width) {
+    const int32_t bottom = SCOUT_CHIP_TOP + SCOUT_CHIP_HEIGHT - 1;
+    for(int32_t i = x + 2; i < x + width - 2; i += 2) {
+        canvas_draw_dot(canvas, i, SCOUT_CHIP_TOP);
+        canvas_draw_dot(canvas, i, bottom);
+    }
+    for(int32_t j = SCOUT_CHIP_TOP + 2; j < bottom - 1; j += 2) {
+        canvas_draw_dot(canvas, x, j);
+        canvas_draw_dot(canvas, x + width - 1, j);
+    }
+}
+
+// Filled once the reader ran the filter, or the filter caught the tag; "?", or a dotted frame
+// when marked is off, while it can't tell. No count: the chips leave no room, and Results has it
 static void scout_scan_draw_chip(
     Canvas* canvas,
     int32_t x,
     int32_t width,
     const ScoutFilterInfo* info,
     bool hit,
-    bool watched) {
+    bool watched,
+    bool marked) {
     char label[SCOUT_CHIP_LABEL];
-    snprintf(label, sizeof(label), "%s%s", info->chip, hit || watched ? "" : "?");
+    const bool unknown = !hit && !watched;
+    snprintf(label, sizeof(label), "%s%s", info->chip, unknown && marked ? "?" : "");
     if(hit) {
         canvas_draw_rbox(canvas, x, SCOUT_CHIP_TOP, width, SCOUT_CHIP_HEIGHT, 3);
         canvas_set_color(canvas, ColorWhite);
+    } else if(unknown && !marked) {
+        scout_scan_draw_dotted(canvas, x, width);
     } else {
         canvas_draw_rframe(canvas, x, SCOUT_CHIP_TOP, width, SCOUT_CHIP_HEIGHT, 3);
     }
@@ -184,15 +202,21 @@ static void scout_scan_draw(Canvas* canvas, void* data) {
     }
 
     // The chips share the row: each gets its label's width and an even share of the rest, the
-    // last whatever the division leaves
+    // last whatever the division leaves. Iron Logic's five fit only without their "?"
     const int32_t chips = __builtin_popcount(model->filters);
     if(!chips) return;
     int32_t min_width[ScoutFilterCount];
-    int32_t spare = 128 + SCOUT_CHIP_GAP;
-    for(size_t i = 0; i < ScoutFilterCount; i++) {
-        if(!(model->filters & SCOUT_FILTER_BIT(i))) continue;
-        min_width[i] = scout_scan_chip_min_width(canvas, &scout_kb_filters[i]);
-        spare -= min_width[i] + SCOUT_CHIP_GAP;
+    int32_t spare = 0;
+    bool marked = true;
+    for(size_t pass = 0; pass < 2; pass++) {
+        spare = 128 + SCOUT_CHIP_GAP;
+        for(size_t i = 0; i < ScoutFilterCount; i++) {
+            if(!(model->filters & SCOUT_FILTER_BIT(i))) continue;
+            min_width[i] = scout_scan_chip_min_width(canvas, &scout_kb_filters[i], marked);
+            spare -= min_width[i] + SCOUT_CHIP_GAP;
+        }
+        if(spare >= 0) break;
+        marked = false;
     }
     int32_t x = 0;
     int32_t left = chips;
@@ -205,7 +229,8 @@ static void scout_scan_draw(Canvas* canvas, void* data) {
             width,
             &scout_kb_filters[i],
             status->hits[i],
-            status->watched & SCOUT_FILTER_BIT(i));
+            status->watched & SCOUT_FILTER_BIT(i),
+            marked);
         x += width + SCOUT_CHIP_GAP;
     }
 }

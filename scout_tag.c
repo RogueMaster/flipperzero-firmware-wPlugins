@@ -162,13 +162,77 @@ static ScoutTagScore scout_tag_otp1(const ScoutTagPauseRun* runs) {
 // One "run": caught if the nT came before slot +1 even once, as the reader marks the tag then
 static ScoutTagScore scout_tag_otp2(const ScoutTagSweep* nt) {
     ScoutTagScore score = {0};
-    if(nt->hal_fail || nt->lost || !nt->answered) return scout_tag_settle(score, 1);
+    if(!scout_tag_sweep_valid(nt)) return scout_tag_settle(score, 1);
     if(scout_tag_slot(nt) < 1 || nt->early) {
         scout_tag_add(&score, 0, false);
     } else if(nt->probed >= SCOUT_TAG_PROBE_RUNS) {
         scout_tag_add(&score, 0, true);
     }
     return scout_tag_settle(score, 1);
+}
+
+static ScoutTagSign scout_tag_sign(bool match) {
+    return match ? ScoutTagSignMatch : ScoutTagSignDiffers;
+}
+
+static bool scout_tag_in_window(const ScoutTagSweep* sweep, uint32_t first, uint32_t last) {
+    return sweep->last >= first && sweep->last <= last;
+}
+
+static bool scout_tag_nak(const ScoutTagFrame* frame) {
+    return scout_tag_frame_nibble(frame) && !scout_tag_frame_ack(frame);
+}
+
+ScoutTagMf3 scout_tag_mf3(const ScoutTagTest* test) {
+    ScoutTagMf3 mf3 = {0};
+    const ScoutTagSweep* nt = &test->nt;
+    if(scout_tag_sweep_valid(nt)) {
+        mf3.nt =
+            scout_tag_sign(scout_tag_in_window(nt, SCOUT_TAG_MF3_NT_FIRST, SCOUT_TAG_MF3_NT_LAST));
+    }
+
+    // The clones all NAK 4 the bare READ: no NAK at all differs, as surely as a late one. Cut at
+    // the first step, the NAK would come before slot -2: the mask hid it
+    const ScoutTagSweep* nak = &test->nak;
+    if(!nak->hal_fail && !nak->lost && !(nak->answered && scout_tag_sweep_floor(nak))) {
+        const bool nak4 = nak->answered && (nak->control.data[0] & 0x0FU) == SCOUT_NAK_AUTH;
+        mf3.read = scout_tag_sign(
+            nak4 && scout_tag_in_window(nak, SCOUT_TAG_MF3_NAK_FIRST, SCOUT_TAG_MF3_NAK_LAST));
+    }
+
+    for(uint8_t i = 0; i < SCOUT_TAG_RUNS; i++) {
+        const ScoutTagRun* run = &test->rats[i];
+        // Garbled: the tag answered, but no NAK can be read in it
+        if(!scout_tag_run_counts(run) || run->reply.reply == ScoutTagReplyError) continue;
+        mf3.rats_runs++;
+        if(scout_tag_nak(&run->reply)) mf3.rats_naks++;
+    }
+    // One NAK is enough, as the reader judges each poll's RATS alone; no NAK takes more runs
+    if(mf3.rats_naks) {
+        mf3.rats = ScoutTagSignMatch;
+    } else if(mf3.rats_runs >= SCOUT_TAG_RUNS_MIN) {
+        mf3.rats = ScoutTagSignDiffers;
+    }
+    return mf3;
+}
+
+// One "run": caught on all three signs, passed on any one that differs
+static ScoutTagScore scout_tag_mf3_score(const ScoutTagTest* test) {
+    const ScoutTagMf3 mf3 = scout_tag_mf3(test);
+    const uint8_t signs[] = {mf3.nt, mf3.read, mf3.rats};
+    bool differs = false;
+    bool unknown = false;
+    for(size_t i = 0; i < sizeof(signs) / sizeof(signs[0]); i++) {
+        differs |= signs[i] == ScoutTagSignDiffers;
+        unknown |= signs[i] == ScoutTagSignUnknown;
+    }
+    ScoutTagScore score = {0};
+    if(scout_tag_mf3_testable(test) && (differs || !unknown)) scout_tag_add(&score, 0, differs);
+    return scout_tag_settle(score, 1);
+}
+
+bool scout_tag_mf3_testable(const ScoutTagTest* test) {
+    return test->card.sak == SCOUT_SAK_MFC_1K;
 }
 
 ScoutTagScore scout_tag_score(const ScoutTagTest* test, ScoutFilter filter) {
@@ -187,6 +251,8 @@ ScoutTagScore scout_tag_score(const ScoutTagTest* test, ScoutFilter filter) {
         return scout_tag_otp1(test->otp1);
     case ScoutFilterIlOtp2:
         return scout_tag_otp2(&test->nt);
+    case ScoutFilterIlMf3:
+        return scout_tag_mf3_score(test);
     default:
         return scout_tag_settle((ScoutTagScore){0}, 1);
     }
@@ -206,6 +272,10 @@ int32_t scout_tag_slot(const ScoutTagSweep* sweep) {
     // Rounded down, so a step before +0's two is -1
     const int32_t steps = (int32_t)sweep->last - (int32_t)SCOUT_TAG_PLUS0_STEP;
     return steps >= 0 ? steps / 2 : (steps - 1) / 2;
+}
+
+bool scout_tag_sweep_valid(const ScoutTagSweep* sweep) {
+    return sweep->answered && !sweep->lost && !sweep->hal_fail;
 }
 
 bool scout_tag_sweep_open(const ScoutTagSweep* sweep) {

@@ -1,10 +1,13 @@
 #include "scout_kb.h"
 
+#include <stdio.h>
+#include <string.h>
+
 #define SCOUT_TAGS_INTRO \
     "After a scan, Tags lists every tag that passes the filters the reader ran.\n\n"
 
-// With the page's "* ", 3 lines under the tag's name: still on the first screen
-#define SCOUT_IL_UNSURE "May not pass the reader's MF3 filter, which this app can't detect yet."
+// With the page's "* ", at most 3 lines under the tag's name: still on the first screen
+#define SCOUT_IL_UNSURE "Counted as passing MF3, which some batches fail."
 
 const ScoutReaderInfo scout_kb_readers[ScoutReaderCount] = {
     [ScoutReaderVizit] =
@@ -17,11 +20,11 @@ const ScoutReaderInfo scout_kb_readers[ScoutReaderCount] = {
     [ScoutReaderIronLogic] =
         {
             .name = "Iron Logic",
-            .tags_text = SCOUT_TAGS_INTRO "Zero (Gen1)*: fails Gen1\n"
+            .tags_text = SCOUT_TAGS_INTRO "Zero (Gen1): fails Gen1\n"
                                           "OTP (FUID)*: fails OTP1\n"
-                                          "MF-8 (CUID)*: fails OTP1\n"
-                                          "OTP 2.0*: fails OTP2\n"
-                                          "MF-3 (CUID)*: passes all four\n"
+                                          "MF-8 (CUID): fails OTP1\n"
+                                          "OTP 2.0: fails OTP2\n"
+                                          "MF-3 (CUID): fails MF3\n"
                                           "MF-3.2 (CUID static nonce): passes every filter\n"
                                           "MF-4: passes every filter\n"
                                           "Gen4: passes every filter\n\n"
@@ -141,6 +144,24 @@ const ScoutFilterInfo scout_kb_filters[ScoutFilterCount] = {
                          "the first time its nT comes early. The SAK, which ISO sets at +0 for "
                          "every tag, is timed the same way, for information.",
         },
+    [ScoutFilterIlMf3] =
+        {
+            .chip = "MF3",
+            .name = "MF3",
+            .text = "To a card with SAK 08, right after the first SAK, the reader sends RATS, "
+                    "then selects the card again. Later it times the card's answers: it rejects "
+                    "a card whose nT comes in slot +6 and whose READ data comes in slot +1, if "
+                    "the card also NAKed the RATS. MF-3 (CUID) and some OTP (FUID) blanks "
+                    "answer so; the others differ in at least one.\n"
+                    "The app spots the RATS. Its emulation sends the nT at +0, so MF3 lets it by.",
+            .test_text = "The app takes the nT's slot from OTP 2, sends RATS 3 times, then READ "
+                         "with no AUTH, so no key is needed: the clones MF3 rejects NAK it in "
+                         "slot +1, where their READ data comes. Caught when the nT is within a "
+                         "slot of +6, the NAK 4 in +1, and a RATS got a NAK. MF3 sends no RATS "
+                         "to a tag whose SAK isn't 08: unknown.\n"
+                         "From Proxmark3 timings of 14 tags; a tag with its NAK and READ data "
+                         "in different slots is misjudged.",
+        },
 };
 
 // No Vizit blank has the Gen1 backdoor: the later filters target blanks that got past it
@@ -149,7 +170,9 @@ const ScoutFilterInfo scout_kb_filters[ScoutFilterCount] = {
 #define SCOUT_IL_PASSES_EMU_GEN1_OTP1                                           \
     (SCOUT_FILTER_BIT(ScoutFilterIlEmu) | SCOUT_FILTER_BIT(ScoutFilterIlGen1) | \
      SCOUT_FILTER_BIT(ScoutFilterIlOtp1))
-#define SCOUT_IL_PASSES_ALL (SCOUT_IL_PASSES_EMU_GEN1_OTP1 | SCOUT_FILTER_BIT(ScoutFilterIlOtp2))
+#define SCOUT_IL_PASSES_ALL                                                \
+    (SCOUT_IL_PASSES_EMU_GEN1_OTP1 | SCOUT_FILTER_BIT(ScoutFilterIlOtp2) | \
+     SCOUT_FILTER_BIT(ScoutFilterIlMf3))
 
 // Each blank's filters are named one by one: a filter added later must not count as passed
 const ScoutBlank scout_kb_blanks[] = {
@@ -163,39 +186,36 @@ const ScoutBlank scout_kb_blanks[] = {
      .reader = ScoutReaderVizit,
      .passes = SCOUT_PASSES_GEN1 | SCOUT_FILTER_BIT(ScoutFilterVersion) |
                SCOUT_FILTER_BIT(ScoutFilterOtp)},
-    // Magic tags used to get past Iron Logic readers: none fails EMU, only OTP 2.0 fails OTP2
+    // Magic tags used to get past Iron Logic readers: none fails EMU, only OTP 2.0 fails OTP2.
+    // MF3 from Proxmark3 timings and reader taps; an older FUID failed it, so OTP is starred
     {.name = "Zero",
      .alias = "Gen1",
      .origin = "",
      .reader = ScoutReaderIronLogic,
      .passes = SCOUT_FILTER_BIT(ScoutFilterIlEmu) | SCOUT_FILTER_BIT(ScoutFilterIlOtp1) |
-               SCOUT_FILTER_BIT(ScoutFilterIlOtp2),
-     .unsure = true},
+               SCOUT_FILTER_BIT(ScoutFilterIlOtp2) | SCOUT_FILTER_BIT(ScoutFilterIlMf3)},
     {.name = "OTP",
      .alias = "FUID",
      .origin = "",
      .reader = ScoutReaderIronLogic,
      .passes = SCOUT_FILTER_BIT(ScoutFilterIlEmu) | SCOUT_FILTER_BIT(ScoutFilterIlGen1) |
-               SCOUT_FILTER_BIT(ScoutFilterIlOtp2),
+               SCOUT_FILTER_BIT(ScoutFilterIlOtp2) | SCOUT_FILTER_BIT(ScoutFilterIlMf3),
      .unsure = true},
     {.name = "MF-8",
      .alias = "CUID",
      .origin = "",
      .reader = ScoutReaderIronLogic,
      .passes = SCOUT_FILTER_BIT(ScoutFilterIlEmu) | SCOUT_FILTER_BIT(ScoutFilterIlGen1) |
-               SCOUT_FILTER_BIT(ScoutFilterIlOtp2),
-     .unsure = true},
+               SCOUT_FILTER_BIT(ScoutFilterIlOtp2) | SCOUT_FILTER_BIT(ScoutFilterIlMf3)},
     {.name = "OTP 2.0",
      .origin = "",
      .reader = ScoutReaderIronLogic,
-     .passes = SCOUT_IL_PASSES_EMU_GEN1_OTP1,
-     .unsure = true},
+     .passes = SCOUT_IL_PASSES_EMU_GEN1_OTP1 | SCOUT_FILTER_BIT(ScoutFilterIlMf3)},
     {.name = "MF-3",
      .alias = "CUID",
      .origin = "",
      .reader = ScoutReaderIronLogic,
-     .passes = SCOUT_IL_PASSES_ALL,
-     .unsure = true},
+     .passes = SCOUT_IL_PASSES_EMU_GEN1_OTP1 | SCOUT_FILTER_BIT(ScoutFilterIlOtp2)},
     {.name = "MF-3.2",
      .alias = "CUID static nonce",
      .origin = "",
@@ -214,7 +234,7 @@ const char* const scout_kb_other_text =
 
 const char* const scout_kb_like_text =
     "Tags that pass and fail the same filters as this one. Only the filters it passed or "
-    "failed in every run count: a ? or a caught 1/3 leaves the filter out.";
+    "failed in every run count: a ? or a 2/3 leaves the filter out.";
 
 const char* const scout_kb_about_text =
     "Emulates a key from a .nfc dump and shows which anti-clone filters the reader runs on it, "
@@ -225,7 +245,7 @@ const char* const scout_kb_about_text =
     "Test tag runs a reader's filters on a tag and shows which ones catch it. Like the reader, "
     "Vizit's OTP write test writes zeros to page 3 and puts the old value back if it changed, or "
     "may have; nothing else is written. "
-    "Iron Logic's OTP 2 sends AUTH only to time the nonce.\n\n"
+    "Iron Logic's OTP 2 and MF3 send AUTH, RATS and READ only to see how the tag answers.\n\n"
     "by mishamyte";
 
 bool scout_kb_blank_fits(const ScoutBlank* blank, ScoutReader reader, uint32_t found) {
@@ -246,6 +266,22 @@ size_t scout_kb_count_behaving(ScoutReader reader, uint32_t passed, uint32_t cau
         count += scout_kb_blank_behaves(&scout_kb_blanks[i], reader, passed, caught);
     }
     return count;
+}
+
+void scout_kb_chips_cat(char* out, size_t size, uint32_t filters, uint32_t marked) {
+    size_t len = strlen(out);
+    const char* separator = "";
+    for(size_t i = 0; i < ScoutFilterCount && len < size; i++) {
+        if(!(filters & SCOUT_FILTER_BIT(i))) continue;
+        len += snprintf(
+            out + len,
+            size - len,
+            "%s%s%s",
+            separator,
+            scout_kb_filters[i].chip,
+            marked & SCOUT_FILTER_BIT(i) ? "?" : "");
+        separator = " ";
+    }
 }
 
 size_t scout_kb_nth_fitting(ScoutReader reader, uint32_t found, size_t n) {

@@ -1,6 +1,7 @@
 // Host test for Test tag's scores, no Flipper needed (see README for the build line). The runs
 // are made up; the mask steps follow a Flipper's ST25R3916: two steps a slot.
 
+#include "../scout_iso14443a.h"
 #include "../scout_kb.h"
 #include "../scout_tag.h"
 
@@ -21,6 +22,7 @@ static int failures = 0;
 static const ScoutTagFrame SILENT = {.reply = ScoutTagReplyNone};
 static const ScoutTagFrame ACK = {.reply = ScoutTagReplyData, .bits = 4, .data = {0x0A}};
 static const ScoutTagFrame NAK = {.reply = ScoutTagReplyData, .bits = 4, .data = {0x04}};
+static const ScoutTagFrame NAK5 = {.reply = ScoutTagReplyData, .bits = 4, .data = {0x05}};
 static const ScoutTagFrame SAK = {
     .reply = ScoutTagReplyData,
     .bits = 24,
@@ -51,11 +53,19 @@ static ScoutTagSweep sweep_at(int32_t steps) {
         .probed = SCOUT_TAG_PROBE_RUNS};
 }
 
-// Passes every filter, nT 6 slots late like MF-3.2
+// MF3's NAK sweep: its last step this far past +0, with this NAK
+static ScoutTagSweep nak_at(int32_t steps, ScoutTagFrame nak) {
+    ScoutTagSweep sweep = sweep_at(steps);
+    sweep.control = nak;
+    return sweep;
+}
+
+// Passes every filter like MF-3.2: nT 6 slots late, RATS NAKed, but NAK 5 at +0 to a bare READ
 static ScoutTagTest il_genuine(void) {
     ScoutTagTest test;
     memset(&test, 0, sizeof(test));
     test.reader = ScoutReaderIronLogic;
+    test.card.sak = SCOUT_SAK_MFC_1K;
     for(size_t i = 0; i < SCOUT_TAG_RUNS; i++) {
         test.emu[i] = (ScoutTagRun){.selected = true, .reply = SILENT};
         test.il_gen1[i] = (ScoutTagRun){.selected = true, .reply = SILENT};
@@ -66,9 +76,19 @@ static ScoutTagTest il_genuine(void) {
             .recover_atqa = true,
             .recover_sak = SAK};
         test.pause[i] = (ScoutTagPauseRun){.atqa = true, .sak = SILENT};
+        test.rats[i] = (ScoutTagRun){.selected = true, .reply = NAK};
     }
     test.nt = sweep_at(12);
     test.sak = sweep_at(0);
+    test.nak = nak_at(0, NAK5);
+    return test;
+}
+
+// MF-3 (CUID) as a Flipper timed it: nT last heard at step 29, NAK 4 to the bare READ at 17
+static ScoutTagTest il_mf3_clone(void) {
+    ScoutTagTest test = il_genuine();
+    test.nt = sweep_at(14);
+    test.nak = nak_at(2, NAK);
     return test;
 }
 
@@ -112,7 +132,8 @@ static void test_filters_follow_the_reader(void) {
     CHECK(
         scout_tag_filters(&test) ==
         (SCOUT_FILTER_BIT(ScoutFilterIlEmu) | SCOUT_FILTER_BIT(ScoutFilterIlGen1) |
-         SCOUT_FILTER_BIT(ScoutFilterIlOtp1) | SCOUT_FILTER_BIT(ScoutFilterIlOtp2)));
+         SCOUT_FILTER_BIT(ScoutFilterIlOtp1) | SCOUT_FILTER_BIT(ScoutFilterIlOtp2) |
+         SCOUT_FILTER_BIT(ScoutFilterIlMf3)));
     CHECK(scout_tag_score(&test, ScoutFilterGen1).outcome == ScoutTagUnknown);
     test = vizit_genuine();
     CHECK(scout_tag_filters(&test) == VIZIT_ALL);
@@ -125,7 +146,7 @@ static void test_filters_follow_the_reader(void) {
 
 static void test_genuine_passes_all(void) {
     const ScoutTagTest test = il_genuine();
-    for(size_t i = ScoutFilterIlEmu; i <= ScoutFilterIlOtp2; i++) {
+    for(size_t i = ScoutFilterIlEmu; i <= ScoutFilterIlMf3; i++) {
         const ScoutTagScore score = scout_tag_score(&test, i);
         CHECK(score.outcome == ScoutTagPass);
         CHECK(score.k == score.n);
@@ -140,9 +161,9 @@ static void test_genuine_passes_all(void) {
     CHECK(passed == scout_tag_filters(&test));
     CHECK(caught == 0);
     const char* first = NULL;
-    // MF-3, MF-3.2, MF-4 and Gen4
-    CHECK(like_count(&test, &first) == 4);
-    CHECK(first && !strcmp(first, "MF-3"));
+    // MF-3.2, MF-4 and Gen4
+    CHECK(like_count(&test, &first) == 3);
+    CHECK(first && !strcmp(first, "MF-3.2"));
 }
 
 static void test_gen1_ack_is_caught(void) {
@@ -312,10 +333,11 @@ static void test_unknown_left_out_of_split(void) {
     uint32_t passed = 0;
     uint32_t caught = 0;
     scout_tag_split(&test, &passed, &caught);
-    CHECK(passed == (IL_BIT(Emu) | IL_BIT(Gen1) | IL_BIT(Otp1)));
+    // MF3 still passes on the READ's NAK alone
+    CHECK(passed == (IL_BIT(Emu) | IL_BIT(Gen1) | IL_BIT(Otp1) | IL_BIT(Mf3)));
     CHECK(caught == 0);
     const char* first = NULL;
-    CHECK(like_count(&test, &first) == 5); // OTP 2.0, MF-3, MF-3.2, MF-4, Gen4
+    CHECK(like_count(&test, &first) == 4); // OTP 2.0, MF-3.2, MF-4, Gen4
 
     // Nothing settled: every tag matches, which the screens replace with ?
     memset(&test, 0, sizeof(test));
@@ -409,6 +431,175 @@ static void test_otp2_unknown_without_nt(void) {
     test.nt = sweep_at(-4);
     test.nt.lost = true;
     CHECK(scout_tag_score(&test, ScoutFilterIlOtp2).outcome == ScoutTagUnknown);
+}
+
+static ScoutTagOutcome mf3_outcome(const ScoutTagTest* test) {
+    return scout_tag_score(test, ScoutFilterIlMf3).outcome;
+}
+
+static void test_mf3_clone_caught(void) {
+    ScoutTagTest test = il_mf3_clone();
+    const ScoutTagMf3 mf3 = scout_tag_mf3(&test);
+    CHECK(mf3.nt == ScoutTagSignMatch && mf3.read == ScoutTagSignMatch);
+    CHECK(mf3.rats == ScoutTagSignMatch && mf3.rats_naks == SCOUT_TAG_RUNS);
+    CHECK(mf3_outcome(&test) == ScoutTagCaught);
+    const char* first = NULL;
+    CHECK(like_count(&test, &first) == 1);
+    CHECK(first && !strcmp(first, "MF-3"));
+    // Either step of the NAK's slot
+    test.nak = nak_at(3, NAK);
+    CHECK(mf3_outcome(&test) == ScoutTagCaught);
+    // The nT within a slot of +6, steps 26 to 31: the same clones timed 27 and 29
+    _Static_assert(SCOUT_TAG_MF3_NT_FIRST == 26U && SCOUT_TAG_MF3_NT_LAST == 31U, "nT window");
+    _Static_assert(SCOUT_TAG_MF3_NAK_FIRST == 17U && SCOUT_TAG_MF3_NAK_LAST == 18U, "NAK window");
+    for(int32_t steps = 11; steps <= 16; steps++) {
+        test = il_mf3_clone();
+        test.nt = sweep_at(steps);
+        CHECK(mf3_outcome(&test) == ScoutTagCaught);
+    }
+    // One NAK to RATS is enough: the reader judges each poll's alone, and a drop is silence
+    test = il_mf3_clone();
+    test.rats[1].reply = SILENT;
+    test.rats[2].reply = SILENT;
+    CHECK(mf3_outcome(&test) == ScoutTagCaught);
+    test.rats[0].reply = SILENT;
+    CHECK(scout_tag_mf3(&test).rats == ScoutTagSignDiffers);
+    CHECK(mf3_outcome(&test) == ScoutTagPass);
+    // Any NAK code
+    static const uint8_t codes[] = {0x00, 0x05};
+    for(size_t c = 0; c < sizeof(codes) / sizeof(codes[0]); c++) {
+        test.rats[0].reply =
+            (ScoutTagFrame){.reply = ScoutTagReplyData, .bits = 4, .data = {codes[c]}};
+        CHECK(scout_tag_mf3(&test).rats == ScoutTagSignMatch);
+        CHECK(mf3_outcome(&test) == ScoutTagCaught);
+    }
+    // An ACK is no NAK
+    for(size_t r = 0; r < SCOUT_TAG_RUNS; r++) {
+        test.rats[r].reply = ACK;
+    }
+    CHECK(scout_tag_mf3(&test).rats == ScoutTagSignDiffers);
+    // A 4-bit reply's upper bits are noise
+    test = il_mf3_clone();
+    test.nak.control.data[0] = 0xF4;
+    CHECK(mf3_outcome(&test) == ScoutTagCaught);
+}
+
+// One sign off is enough to pass, as the PM3 controls did
+static void test_mf3_one_sign_passes(void) {
+    static const struct {
+        int32_t nt_steps;
+        int32_t nak_steps;
+        uint8_t nak;
+        bool rats_nak;
+    } cases[] = {
+        {10, 2, 0x04, true}, // nT at step 25, a step early
+        {17, 2, 0x04, true}, // nT at step 32, a step late
+        {14, 0, 0x04, true}, // NAK at +0, like genuine cards and OTP 2.0
+        {14, 1, 0x04, true},
+        {14, 4, 0x04, true}, // NAK at +2
+        {14, 12, 0x04, true}, // NAK with the nT, like some OTP (FUID) batches and MF-8
+        {14, 2, 0x05, true}, // NAK 5, MF-3.2's code, at its stray +1
+        {14, 2, 0x04, false}, // RATS silent, like MF-4
+    };
+    for(size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); i++) {
+        ScoutTagTest test = il_mf3_clone();
+        test.nt = sweep_at(cases[i].nt_steps);
+        const ScoutTagFrame nak = {.reply = ScoutTagReplyData, .bits = 4, .data = {cases[i].nak}};
+        test.nak = nak_at(cases[i].nak_steps, nak);
+        for(size_t r = 0; r < SCOUT_TAG_RUNS; r++) {
+            test.rats[r].reply = cases[i].rats_nak ? NAK : SILENT;
+        }
+        const ScoutTagOutcome outcome = mf3_outcome(&test);
+        if(outcome != ScoutTagPass) printf("  case %zu\n", i);
+        CHECK(outcome == ScoutTagPass);
+    }
+    // No NAK at all
+    ScoutTagTest test = il_mf3_clone();
+    test.nak.answered = false;
+    test.nak.control = SILENT;
+    CHECK(scout_tag_mf3(&test).read == ScoutTagSignDiffers);
+    CHECK(mf3_outcome(&test) == ScoutTagPass);
+    // A sign unknown, another off: still a pass
+    test.nt.lost = true;
+    CHECK(scout_tag_mf3(&test).nt == ScoutTagSignUnknown);
+    CHECK(mf3_outcome(&test) == ScoutTagPass);
+    // RATS answered with data, as genuine ISO 14443-4 cards send an ATS: no NAK
+    test = il_mf3_clone();
+    const ScoutTagFrame ats = {.reply = ScoutTagReplyData, .bits = 40, .data = {0x05, 0x78}};
+    for(size_t r = 0; r < SCOUT_TAG_RUNS; r++) {
+        test.rats[r].reply = ats;
+    }
+    CHECK(scout_tag_mf3(&test).rats == ScoutTagSignDiffers);
+    CHECK(mf3_outcome(&test) == ScoutTagPass);
+}
+
+// Unknown only while no sign differs
+static void test_mf3_unknown(void) {
+    ScoutTagTest test = il_mf3_clone();
+    test.nt.hal_fail = true;
+    CHECK(scout_tag_mf3(&test).nt == ScoutTagSignUnknown);
+    CHECK(mf3_outcome(&test) == ScoutTagUnknown);
+    test = il_mf3_clone();
+    test.nak.lost = true;
+    CHECK(mf3_outcome(&test) == ScoutTagUnknown);
+    test = il_mf3_clone();
+    test.nak.hal_fail = true;
+    CHECK(mf3_outcome(&test) == ScoutTagUnknown);
+    test = il_mf3_clone();
+    test.nt.answered = false;
+    CHECK(mf3_outcome(&test) == ScoutTagUnknown);
+    // Cut at the first step: no NAK comes before slot -2, so the mask hid it
+    test = il_mf3_clone();
+    test.nak.last = SCOUT_TAG_MASK_FIRST - 1U;
+    CHECK(scout_tag_mf3(&test).read == ScoutTagSignUnknown);
+    CHECK(mf3_outcome(&test) == ScoutTagUnknown);
+    // Unless there was no NAK to cut
+    test.nak.answered = false;
+    CHECK(scout_tag_mf3(&test).read == ScoutTagSignDiffers);
+    // No NAK differs, wherever the sweep stopped
+    test.nak.last = SCOUT_TAG_MF3_NAK_FIRST;
+    CHECK(scout_tag_mf3(&test).read == ScoutTagSignDiffers);
+
+    // RATS: silence takes SCOUT_TAG_RUNS_MIN runs, one NAK doesn't
+    test = il_mf3_clone();
+    for(size_t r = 0; r < SCOUT_TAG_RUNS; r++) {
+        test.rats[r].selected = r < 1;
+        test.rats[r].reply = SILENT;
+    }
+    const ScoutTagMf3 one = scout_tag_mf3(&test);
+    CHECK(one.rats_runs == 1 && one.rats_naks == 0 && one.rats == ScoutTagSignUnknown);
+    CHECK(mf3_outcome(&test) == ScoutTagUnknown);
+    test.rats[0].reply = NAK;
+    CHECK(mf3_outcome(&test) == ScoutTagCaught);
+    // A broken reply doesn't count
+    test = il_mf3_clone();
+    test.rats[0].reply = (ScoutTagFrame){.reply = ScoutTagReplyFail};
+    CHECK(scout_tag_mf3(&test).rats_runs == SCOUT_TAG_RUNS - 1U);
+    CHECK(mf3_outcome(&test) == ScoutTagCaught);
+    // Nor a garbled one: the tag answered, but no NAK can be read in it
+    test = il_mf3_clone();
+    test.rats[0].reply = ERROR;
+    test.rats[1].reply = ERROR;
+    test.rats[2].reply = SILENT;
+    CHECK(scout_tag_mf3(&test).rats_runs == 1);
+    CHECK(mf3_outcome(&test) == ScoutTagUnknown);
+    // Two silent runs are enough
+    test.rats[1].reply = SILENT;
+    const ScoutTagMf3 two = scout_tag_mf3(&test);
+    CHECK(two.rats_runs == SCOUT_TAG_RUNS_MIN && two.rats == ScoutTagSignDiffers);
+    CHECK(mf3_outcome(&test) == ScoutTagPass);
+    // MF3 sends no RATS to another SAK: how it judges one is unknown, even when a sign differs
+    test = il_mf3_clone();
+    CHECK(scout_tag_mf3_testable(&test));
+    static const uint8_t saks[] = {0x88, 0x18, 0x09, 0x28};
+    for(size_t s = 0; s < sizeof(saks) / sizeof(saks[0]); s++) {
+        test = il_mf3_clone();
+        test.card.sak = saks[s];
+        CHECK(!scout_tag_mf3_testable(&test));
+        CHECK(mf3_outcome(&test) == ScoutTagUnknown);
+        test.nak.answered = false;
+        CHECK(mf3_outcome(&test) == ScoutTagUnknown);
+    }
 }
 
 static void test_sweep_bounds(void) {
@@ -1009,6 +1200,9 @@ int main(void) {
     test_frame_format_bounds();
     test_otp2_slots();
     test_otp2_unknown_without_nt();
+    test_mf3_clone_caught();
+    test_mf3_one_sign_passes();
+    test_mf3_unknown();
     test_sweep_bounds();
     test_frame_format();
     test_like_skips_other_readers();

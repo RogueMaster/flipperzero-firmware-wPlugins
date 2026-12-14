@@ -11,7 +11,7 @@
 extern "C" {
 #endif
 
-#define SCOUT_MENU_ROWS_MAX (8U)
+#define SCOUT_MENU_ROWS_MAX (9U)
 
 // Buffer sizes, terminator included: longer text is cut
 #define SCOUT_MENU_LABEL_MAX  (20U)

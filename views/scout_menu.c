@@ -101,8 +101,9 @@ static void scout_menu_draw(Canvas* canvas, void* data) {
     if(model->footer[0]) {
         canvas_set_font(canvas, FontSecondary);
         canvas_draw_line(canvas, 0, SCOUT_MENU_FOOTER_LINE, 127, SCOUT_MENU_FOOTER_LINE);
-        canvas_draw_str_aligned(
-            canvas, 64, SCOUT_MENU_FOOTER_BASELINE, AlignCenter, AlignBottom, model->footer);
+        // Centred; one wider than the screen starts at its left edge: the first word stays whole
+        const int32_t width = canvas_string_width(canvas, model->footer);
+        canvas_draw_str(canvas, MAX(0, 64 - width / 2), SCOUT_MENU_FOOTER_BASELINE, model->footer);
     }
 }
 

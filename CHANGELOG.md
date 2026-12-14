@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.5
+
+- Iron Logic's **MF3** filter, the fifth: the reader sends `RATS` right after the first SAK, then selects the card again, and later rejects a card by three signs together: its nonce 6 slots after +0, its `READ` data in slot +1, and a NAK to the `RATS`. MF-3 (CUID) blanks, and some OTP (FUID) batches, show all three; genuine cards and the other blanks differ in at least one. The signs come from Proxmark3 timings of 14 tags against a reader
+- Scan reader counts MF3 at a `RATS` to the selected card. In every trace so far, the reader sends it only to cards whose SAK is `08`: with a dump of another SAK, MF3 shows `?`, and the `RATS` the reader's SmartMX option sends SAK `28` cards goes to Other commands. Before, the `RATS` showed under Other commands. A `RATS` the card left unanswered, or a broken frame, leaves MF3 `?` until a whole one is seen
+- Test tag runs MF3 with no key: 3 `RATS`, then a `READ` of block 4 with no `AUTH`, whose NAK comes in the slot of the `READ` data on every tag timed. Caught when the nonce (from OTP 2's sweep) is within a slot of +6, the NAK 4 in +1, and `RATS` got a NAK in any run. The nonce is timed only that closely: the same tag reads a slot apart from one start of the app to the next. An emulator set to send its `READ` data late is not caught. One NAK heard counts, with the code heard unmasked (the mask can shift a NAK: 5 comes as 2), silence only when every run is silent, and with no mask a reply too broken to read never counts. MF3 is `?` for a tag whose SAK isn't `08`
+- Tags: MF-3 (CUID) fails MF3; Zero, MF-8, OTP 2.0, MF-3.2, MF-4 and Gen4 pass it. `*` now marks only OTP (FUID), counted as passing MF3, which some batches fail
+- Scan screen: Iron Logic's five chips fit only without their `?`, so an unknown chip there gets a dotted frame. Tags footer with spaces (`EMU Gen1 OTP1 OTP2? MF3`), so five checks fit with up to two `?`: the lone `?` goes once two checks are marked, and a footer still too wide starts at the left edge
+- Test tag results: a filter that caught the tag in only some runs shows `2/3` by its cross, as `caught 2/3` ran into Vizit's longer names. The footer lists what caught the tag with spaces (`Caught: Gen1 OTP2`), so four fit, or says `Caught by all 5`
+- A tag's page lists the filters it fails first, the reason Tags lists it, then the ones it passes; a tag that fails none says `Passes every filter`
+- MF3's guide and Test tag pages say the reader sends `RATS` only to SAK `08` cards, and the Test tag text is shorter
+
 ## 1.4
 
 - **Test tag**, on the start screen: pick Vizit or Iron Logic, hold a tag to the Flipper's back, and the app runs that reader's filters on it the way the reader does, then shows which ones catch it

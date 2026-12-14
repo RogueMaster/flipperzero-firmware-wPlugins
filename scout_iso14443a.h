@@ -11,6 +11,13 @@
 #define SCOUT_CMD_WUPA (0x52)
 #define SCOUT_CMD_GEN1 (0x40) // the Gen1 backdoor wake-up
 
+// MIFARE Classic 1K's SAK, the only one Iron Logic's MF3 sends its RATS to
+#define SCOUT_SAK_MFC_1K (0x08U)
+
+// RATS, ISO 14443-4's first frame: E0, then FSDI and CID
+#define SCOUT_CMD_RATS   (0xE0)
+#define SCOUT_RATS_PARAM (0x80)
+
 // A tag's 4-bit ACK or NAK
 #define SCOUT_ACK_BITS     (4U)
 #define SCOUT_ACK          (0x0AU)

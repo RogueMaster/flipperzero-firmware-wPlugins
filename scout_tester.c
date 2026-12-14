@@ -26,6 +26,7 @@
 #define SCOUT_TESTER_SWEEP_TRIES   (8U)
 // Steps in a row with the reply cut: the sweep is past it for good, not on a stray miss
 #define SCOUT_TESTER_SWEEP_MISSES  (2U)
+#define SCOUT_TESTER_NT_BITS       (MF_CLASSIC_NT_SIZE * 8U)
 // 5 ms, as the PM3 script Iron Logic's runs come from waits: 7-bit frames and the SELECTs after
 // the pause, Vizit's 40(7) too
 #define SCOUT_TESTER_FWT_LONG_FC   (5U * FURI_HAL_NFC_CARRIER_HZ / 1000U)
@@ -53,9 +54,16 @@ _Static_assert(SCOUT_NAK_AUTH == MF_ULTRALIGHT_CMD_AUTH_NAK, "NAK 4");
 
 typedef enum {
     ScoutTesterHeard,
-    ScoutTesterCut, /**< The tag was there, but the masked reply didn't come whole. */
+    ScoutTesterCut, /**< The masked reply didn't come whole. A NAK: none came, or another frame. */
     ScoutTesterLost, /**< No tag to time, or NFC failed: the run doesn't count. */
 } ScoutTesterTimed;
+
+/** The reply a sweep times. */
+typedef enum {
+    ScoutTesterTimeSak, /**< ISO sets it at +0 for every tag. */
+    ScoutTesterTimeNt, /**< To AUTH. */
+    ScoutTesterTimeNak, /**< To READ with no AUTH: the app's keyless stand-in for MF3's READ. */
+} ScoutTesterTime;
 
 struct ScoutTester {
     FuriThread* thread;
@@ -141,7 +149,10 @@ static bool scout_tester_select(ScoutTester* tester, ScoutTagCard* card, uint8_t
         const size_t skip = cascade ? 1 : 0;
         memcpy(&card->uid[card->uid_len], &cln[skip], 4 - skip);
         card->uid_len += 4 - skip;
-        if(!cascade) return true;
+        if(!cascade) {
+            card->sak = bit_buffer_get_byte(tester->rx, 0);
+            return true;
+        }
     }
     return false;
 }
@@ -181,6 +192,19 @@ static void scout_tester_send_emu(ScoutTester* tester, ScoutTagRun* run) {
 static void scout_tester_send_il_gen1(ScoutTester* tester, ScoutTagRun* run) {
     scout_tester_send_emu(tester, run);
     scout_tester_short_frame(tester, SCOUT_CMD_GEN1, &run->reply);
+}
+
+// MF3's RATS, right after the select: the clones it rejects all NAK it, and a silent tag passes
+static void scout_tester_send_rats(ScoutTester* tester, ScoutTagRun* run) {
+    static const uint8_t rats[] = {SCOUT_CMD_RATS, SCOUT_RATS_PARAM};
+    ScoutTagReply reply =
+        scout_tester_trx_crc(tester, rats, sizeof(rats), SCOUT_TESTER_FWT_LONG_FC);
+    // Neither a NAK nor a whole frame: no answer can be read in it
+    if(reply == ScoutTagReplyData && bit_buffer_get_size(tester->rx) != SCOUT_ACK_BITS &&
+       !iso14443_crc_check(Iso14443CrcTypeA, tester->rx)) {
+        reply = ScoutTagReplyError;
+    }
+    scout_tester_keep(&run->reply, reply, tester->rx);
 }
 
 // Vizit, as its reader's trace shows: HALT, then 40(7) to the halted tag
@@ -344,10 +368,47 @@ static void scout_tester_pause_only(ScoutTester* tester, ScoutTagPauseRun* run) 
     run->hal_fail = scout_poller_failed();
 }
 
-// One field with the mask on the SAK, or on the nT that answers AUTH. A tag gone or swapped is
-// Lost, not Cut: it would read as an early reply
-static ScoutTesterTimed
-    scout_tester_masked(ScoutTester* tester, bool sak, uint8_t steps, bool* hal_fail) {
+// After the select: AUTH for the nT, or READ with no AUTH for the NAK; keeps the reply if asked
+static ScoutTesterTimed scout_tester_masked_reply(
+    ScoutTester* tester,
+    ScoutTesterTime time,
+    uint8_t steps,
+    ScoutTagFrame* reply) {
+    static const uint8_t auth[] = {MF_CLASSIC_CMD_AUTH_KEY_A, 0x00};
+    static const uint8_t read[] = {MF_CLASSIC_CMD_READ_BLOCK, SCOUT_TAG_MF3_BLOCK};
+    furi_assert(time != ScoutTesterTimeSak);
+    const bool nak = time == ScoutTesterTimeNak;
+    if(steps) scout_poller_mask(steps);
+    const ScoutTagReply got = scout_tester_trx_crc(
+        tester, nak ? read : auth, nak ? sizeof(read) : sizeof(auth), SCOUT_TESTER_FWT_LONG_FC);
+    if(reply) scout_tester_keep(reply, got, tester->rx);
+    if(got == ScoutTagReplyData &&
+       bit_buffer_get_size(tester->rx) == (nak ? SCOUT_ACK_BITS : SCOUT_TESTER_NT_BITS)) {
+        return ScoutTesterHeard;
+    }
+    if(nak) {
+        // So short that a mask past its start leaves nothing to hear, as a drop does
+        if(got == ScoutTagReplyNone) return ScoutTesterCut;
+        // With no mask nothing cuts it: only a whole frame is another answer, the rest is noise
+        if(!steps) {
+            return got == ScoutTagReplyData && iso14443_crc_check(Iso14443CrcTypeA, tester->rx) ?
+                       ScoutTesterCut :
+                       ScoutTesterLost;
+        }
+    }
+    // Silence is a missed run for the nT, which no mask hides whole; a broken reply is a cut
+    return got == ScoutTagReplyData || got == ScoutTagReplyError ? ScoutTesterCut :
+                                                                   ScoutTesterLost;
+}
+
+// One field with the mask on the reply timed. A tag gone or swapped is Lost, not Cut: it would
+// read as an early reply
+static ScoutTesterTimed scout_tester_masked(
+    ScoutTester* tester,
+    ScoutTesterTime time,
+    uint8_t steps,
+    bool* hal_fail,
+    ScoutTagFrame* reply) {
     if(!scout_poller_field_on()) {
         *hal_fail = true;
         return ScoutTesterLost;
@@ -355,7 +416,7 @@ static ScoutTesterTimed
     scout_poller_mask(0);
     ScoutTagCard now;
     ScoutTesterTimed timed = ScoutTesterLost;
-    if(sak) {
+    if(time == ScoutTesterTimeSak) {
         bool cut = false;
         if(scout_tester_select(tester, &now, steps, &cut)) {
             timed = ScoutTesterHeard;
@@ -363,19 +424,7 @@ static ScoutTesterTimed
             timed = ScoutTesterCut;
         }
     } else if(scout_tester_select(tester, &now, 0, NULL)) {
-        if(steps) scout_poller_mask(steps);
-        bit_buffer_reset(tester->tx);
-        bit_buffer_append_byte(tester->tx, MF_CLASSIC_CMD_AUTH_KEY_A);
-        bit_buffer_append_byte(tester->tx, 0x00);
-        iso14443_crc_append(Iso14443CrcTypeA, tester->tx);
-        const ScoutTagReply reply =
-            scout_poller_trx(tester->tx, tester->rx, SCOUT_TESTER_FWT_LONG_FC);
-        // Silence is a missed run: even the widest mask leaves most of the nT to hear
-        if(reply == ScoutTagReplyData && bit_buffer_get_size(tester->rx) == 32) {
-            timed = ScoutTesterHeard;
-        } else if(reply == ScoutTagReplyData || reply == ScoutTagReplyError) {
-            timed = ScoutTesterCut;
-        }
+        timed = scout_tester_masked_reply(tester, time, steps, reply);
     }
     if(timed != ScoutTesterLost && memcmp(now.cl1, tester->test->card.cl1, sizeof(now.cl1))) {
         timed = ScoutTesterLost;
@@ -390,13 +439,13 @@ static ScoutTesterTimed
 
 // Heard or cut in SCOUT_TESTER_SWEEP_VOTES runs; Lost if the tag kept missing
 static ScoutTesterTimed
-    scout_tester_step(ScoutTester* tester, bool sak, uint8_t steps, bool* hal_fail) {
+    scout_tester_step(ScoutTester* tester, ScoutTesterTime time, uint8_t steps, bool* hal_fail) {
     size_t heard = 0;
     size_t cuts = 0;
     for(size_t i = 0; i < SCOUT_TESTER_SWEEP_TRIES && heard < SCOUT_TESTER_SWEEP_VOTES &&
                       cuts < SCOUT_TESTER_SWEEP_VOTES && !tester->stop;
         i++) {
-        const ScoutTesterTimed timed = scout_tester_masked(tester, sak, steps, hal_fail);
+        const ScoutTesterTimed timed = scout_tester_masked(tester, time, steps, hal_fail, NULL);
         if(timed == ScoutTesterHeard) heard++;
         if(timed == ScoutTesterCut) cuts++;
     }
@@ -404,37 +453,89 @@ static ScoutTesterTimed
     return cuts == SCOUT_TESTER_SWEEP_VOTES ? ScoutTesterCut : ScoutTesterLost;
 }
 
+// A drop sounds like a cut, but no mask makes a NAK up: one with the control's code settles the
+// step. A mask over a NAK's first bit shifts the rest, 5 comes as 2: another code is a cut, so
+// noise can't date the NAK later
+static ScoutTesterTimed
+    scout_tester_nak_step(ScoutTester* tester, uint8_t steps, bool* hal_fail, uint8_t code) {
+    size_t cuts = 0;
+    ScoutTagFrame nak = {0};
+    for(size_t i = 0;
+        i < SCOUT_TESTER_SWEEP_TRIES && cuts < SCOUT_TESTER_SWEEP_VOTES && !tester->stop;
+        i++) {
+        const ScoutTesterTimed timed =
+            scout_tester_masked(tester, ScoutTesterTimeNak, steps, hal_fail, &nak);
+        if(timed == ScoutTesterHeard && (nak.data[0] & 0x0FU) == code) return ScoutTesterHeard;
+        if(timed != ScoutTesterLost) cuts++;
+    }
+    return cuts == SCOUT_TESTER_SWEEP_VOTES ? ScoutTesterCut : ScoutTesterLost;
+}
+
+// The NAK's code, from runs with no mask that agree: 4 bits carry no parity. No NAK only when no
+// run brought one, as a tag that drops a few still NAKs
+static ScoutTesterTimed
+    scout_tester_nak_control(ScoutTester* tester, bool* hal_fail, ScoutTagFrame* nak) {
+    size_t heard = 0;
+    size_t none = 0;
+    uint8_t code = 0;
+    for(size_t i = 0;
+        i < SCOUT_TESTER_SWEEP_TRIES && heard < SCOUT_TESTER_SWEEP_VOTES && !tester->stop;
+        i++) {
+        const ScoutTesterTimed timed =
+            scout_tester_masked(tester, ScoutTesterTimeNak, 0, hal_fail, nak);
+        if(timed == ScoutTesterHeard) {
+            const uint8_t got = nak->data[0] & 0x0FU;
+            if(heard++ && got != code) return ScoutTesterLost;
+            code = got;
+        } else if(timed != ScoutTesterLost) {
+            none++;
+        }
+    }
+    if(heard == SCOUT_TESTER_SWEEP_VOTES) return ScoutTesterHeard;
+    return none == SCOUT_TESTER_SWEEP_TRIES ? ScoutTesterCut : ScoutTesterLost;
+}
+
 // Widen the mask a step at a time: the last step that still hears the reply dates it
-static void scout_tester_sweep(ScoutTester* tester, bool sak, ScoutTagSweep* sweep) {
+static void scout_tester_sweep(ScoutTester* tester, ScoutTesterTime time, ScoutTagSweep* sweep) {
     memset(sweep, 0, sizeof(ScoutTagSweep));
     sweep->last = SCOUT_TAG_MASK_FIRST - 1U;
     bool hal_fail = false;
-    const ScoutTesterTimed control = scout_tester_step(tester, sak, 0, &hal_fail);
+    const bool nak = time == ScoutTesterTimeNak;
+    const ScoutTesterTimed control =
+        nak ? scout_tester_nak_control(tester, &hal_fail, &sweep->control) :
+              scout_tester_step(tester, time, 0, &hal_fail);
     sweep->answered = control == ScoutTesterHeard;
     sweep->lost = control == ScoutTesterLost;
+    const uint8_t code = sweep->control.data[0] & 0x0FU;
 
     size_t misses = 0;
     for(uint32_t step = SCOUT_TAG_MASK_FIRST;
         sweep->answered && !sweep->lost && step <= SCOUT_TAG_MASK_LAST &&
         misses < SCOUT_TESTER_SWEEP_MISSES && !tester->stop;
         step++) {
-        const ScoutTesterTimed timed = scout_tester_step(tester, sak, step, &hal_fail);
+        const ScoutTesterTimed timed = nak ? scout_tester_nak_step(tester, step, &hal_fail, code) :
+                                             scout_tester_step(tester, time, step, &hal_fail);
         sweep->lost = timed == ScoutTesterLost;
         if(timed == ScoutTesterHeard) sweep->last = step;
         misses = timed == ScoutTesterHeard ? 0 : misses + 1;
+    }
+    // A tag that stopped NAKing reads as cuts: it must still NAK with no mask
+    if(nak && sweep->answered && !sweep->lost && !tester->stop &&
+       scout_tester_nak_step(tester, 0, &hal_fail, code) != ScoutTesterHeard) {
+        sweep->lost = true;
     }
     sweep->hal_fail = hal_fail;
 }
 
 // The sweep dates the usual nT; this catches one that only sometimes comes before slot +1
 static void scout_tester_probe_early(ScoutTester* tester, ScoutTagSweep* nt) {
-    if(!nt->answered || nt->lost || nt->last < SCOUT_TAG_PLUS1_STEP) return;
+    if(!scout_tag_sweep_valid(nt) || nt->last < SCOUT_TAG_PLUS1_STEP) return;
     bool hal_fail = false;
     size_t tries = 0;
     while(nt->probed < SCOUT_TAG_PROBE_RUNS && !nt->early && !tester->stop &&
           tries++ < SCOUT_TAG_PROBE_RUNS * 2) {
         const ScoutTesterTimed timed =
-            scout_tester_masked(tester, false, SCOUT_TAG_PLUS1_STEP, &hal_fail);
+            scout_tester_masked(tester, ScoutTesterTimeNt, SCOUT_TAG_PLUS1_STEP, &hal_fail, NULL);
         if(timed == ScoutTesterLost) continue;
         nt->probed++;
         nt->early = timed == ScoutTesterCut;
@@ -473,11 +574,29 @@ static void scout_tester_log_vizit(const ScoutTagTest* test) {
                                            "");
 }
 
+static const char* scout_tester_sweep_state(const ScoutTagSweep* sweep, const char* none) {
+    return sweep->hal_fail ? "NFC failed" : sweep->lost ? "lost" : !sweep->answered ? none : "ok";
+}
+
 static void scout_tester_log_iron_logic(const ScoutTagTest* test) {
     const ScoutTagScore emu = scout_tag_score(test, ScoutFilterIlEmu);
     const ScoutTagScore gen1 = scout_tag_score(test, ScoutFilterIlGen1);
     const ScoutTagScore otp1 = scout_tag_score(test, ScoutFilterIlOtp1);
     const ScoutTagScore pause = scout_tag_sees_pause(test);
+    const ScoutTagMf3 mf3 = scout_tag_mf3(test);
+    char nak[16];
+    scout_tag_frame_format(&test->nak.control, nak, sizeof(nak));
+    FURI_LOG_I(
+        TAG,
+        "MF3: RATS NAK %u/%u, READ %s, last step %u (%s), signs nT %u READ %u RATS %u",
+        mf3.rats_naks,
+        mf3.rats_runs,
+        nak,
+        test->nak.last,
+        scout_tester_sweep_state(&test->nak, "no NAK"),
+        mf3.nt,
+        mf3.read,
+        mf3.rats);
     FURI_LOG_I(
         TAG,
         "EMU %u/%u, Gen1 %u/%u, OTP1 %u/%u, sees pause %u/%u, nT last step %u (%s), early %u "
@@ -491,14 +610,11 @@ static void scout_tester_log_iron_logic(const ScoutTagTest* test) {
         pause.k,
         pause.n,
         test->nt.last,
-        test->nt.hal_fail  ? "NFC failed" :
-        test->nt.lost      ? "lost" :
-        !test->nt.answered ? "no nT" :
-                             "ok",
+        scout_tester_sweep_state(&test->nt, "no nT"),
         test->nt.early,
         test->nt.probed,
         test->sak.last,
-        test->sak.answered ? "ok" : "no SAK");
+        scout_tester_sweep_state(&test->sak, "no SAK"));
 }
 
 // Its runs are in: the screen may read its score
@@ -536,14 +652,21 @@ static void scout_tester_run_iron_logic(ScoutTester* tester) {
     }
     scout_tester_tested(tester, ScoutFilterIlOtp1);
 
-    scout_tester_sweep(tester, false, &test->nt);
+    scout_tester_sweep(tester, ScoutTesterTimeNt, &test->nt);
     scout_tester_probe_early(tester, &test->nt);
-    scout_tester_tested(tester, ScoutFilterIlOtp2);
+    // A stop mid-sweep leaves its last step short
+    if(!tester->stop) scout_tester_tested(tester, ScoutFilterIlOtp2);
     // Detail shows the SAK's slot only next to a valid nT
-    if(test->nt.answered && !test->nt.lost && !test->nt.hal_fail) {
-        scout_tester_sweep(tester, true, &test->sak);
+    if(scout_tag_sweep_valid(&test->nt)) {
+        scout_tester_sweep(tester, ScoutTesterTimeSak, &test->sak);
     }
-    if(!tester->stop) scout_tester_log_iron_logic(test);
+
+    // MF3 also needs the nT's slot, which OTP 2's sweep just dated
+    scout_tester_runs(tester, scout_tester_send_rats, test->rats);
+    scout_tester_sweep(tester, ScoutTesterTimeNak, &test->nak);
+    if(tester->stop) return;
+    scout_tester_tested(tester, ScoutFilterIlMf3);
+    scout_tester_log_iron_logic(test);
 }
 
 static void (*const scout_tester_readers[ScoutReaderCount])(ScoutTester* tester) = {
