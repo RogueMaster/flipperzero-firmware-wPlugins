@@ -35,6 +35,7 @@ typedef struct {
     char name[SCOUT_DUMP_NAME_MAX]; /**< Tag type, e.g. "Ultralight 21". */
     ScoutReader reader; /**< Whose filters to look for, from the tag type. */
     uint8_t uid0;
+    uint8_t sak; /**< Classic dumps; 0 otherwise. */
     bool has_version; /**< The tag type answers GET_VERSION and the dump holds one. */
     uint8_t version_vendor; /**< Valid only when has_version. */
 } ScoutDump;

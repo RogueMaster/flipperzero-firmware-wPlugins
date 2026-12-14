@@ -27,9 +27,13 @@ static bool filter_scout_scene_tags_blocker(const ScoutRules* rules, char* text,
     return false;
 }
 
-// "EMU+Gen1+OTP1+OTP2?": the checks counted, "?" after one the reader may have run unseen, "+?"
-// for commands the app does not know. No "Checks: " or spaces: Iron Logic's four, two "?" and
-// "+?" already take 125 of 128 px
+// "EMU Gen1 OTP1 OTP2? MF3": the checks counted, "?" after one the reader may have run unseen, a
+// lone "?" for commands the app does not know, which Results lists too. Iron Logic's five chips
+// take 112 of 128 px, each "?" 6 more, the lone " ?" 8: a third "?" on the chips still
+// overflows, so the menu draws it from the left edge
+#define FILTER_SCOUT_TAGS_CHIPS_FULL (5U)
+#define FILTER_SCOUT_TAGS_MARKS_MAX  (2U)
+
 static void filter_scout_scene_tags_footer(
     const ScoutRules* rules,
     uint32_t checks,
@@ -37,14 +41,11 @@ static void filter_scout_scene_tags_footer(
     size_t size) {
     const uint32_t found = scout_rules_found(rules);
     footer[0] = '\0';
-    for(size_t i = 0; i < ScoutFilterCount; i++) {
-        if(!(checks & SCOUT_FILTER_BIT(i))) continue;
-        if(footer[0]) strlcat(footer, "+", size);
-        strlcat(footer, scout_kb_filters[i].chip, size);
-        if(!(found & SCOUT_FILTER_BIT(i))) strlcat(footer, "?", size);
-    }
-    if(scout_rules_others(rules)) {
-        strlcat(footer, footer[0] ? "+?" : "?", size);
+    scout_kb_chips_cat(footer, size, checks, checks & ~found);
+    const bool room = __builtin_popcount(checks) < FILTER_SCOUT_TAGS_CHIPS_FULL ||
+                      __builtin_popcount(checks & ~found) < FILTER_SCOUT_TAGS_MARKS_MAX;
+    if(scout_rules_others(rules) && room) {
+        strlcat(footer, footer[0] ? " ?" : "?", size);
     } else if(!footer[0]) {
         strlcpy(footer, "No checks", size);
     }

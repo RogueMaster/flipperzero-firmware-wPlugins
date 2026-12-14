@@ -150,7 +150,11 @@ static void scout_dump_fill(
     dump->uid0 = uid_len ? uid[0] : 0;
 
     dump->reader = reader;
-    if(reader != ScoutReaderVizit) return;
+    if(reader == ScoutReaderIronLogic) {
+        const MfClassicData* data = nfc_device_get_data(device, NfcProtocolMfClassic);
+        dump->sak = iso14443_3a_get_sak(mf_classic_get_base_data(data));
+        return;
+    }
     const MfUltralightData* data = nfc_device_get_data(device, NfcProtocolMfUltralight);
     const bool supported = mf_ultralight_get_feature_support_set(data->type) &
                            MfUltralightFeatureSupportReadVersion;

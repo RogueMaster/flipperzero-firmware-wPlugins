@@ -18,6 +18,8 @@ static void filter_scout_scene_detail_filter_scan(FilterScoutApp* app, ScoutFilt
             why = rules->pass_unsure ? "An AUTH did not go through at +0, or a frame was lost: "
                                        "scan again with your card's dump." :
                                        "The reader's pass did not finish: scan again.";
+        } else if(filter == ScoutFilterIlMf3 && !scout_rules_mf3_visible(rules)) {
+            why = "MF3 is seen only with a SAK 08 dump, and yours is not: scan with one.";
         }
         furi_string_printf(app->text, "This reader: unknown. %s\n", why);
     } else if(scout_rules_verdict(rules) == ScoutVerdictOk) {
@@ -87,7 +89,7 @@ static void
 }
 
 // A tag's page: its full name, what its "*" means, then the filters of its reader family it
-// passes and fails. The "*" is why the page was opened, so its reason comes before the fold
+// fails and passes. The "*" and the fails are why it is listed, so they come before the fold
 static void filter_scout_scene_detail_blank(FilterScoutApp* app, const ScoutBlank* blank) {
     const char* bracket = blank->alias ? blank->alias : blank->origin;
     furi_string_set_str(app->text, blank->name);
@@ -96,11 +98,15 @@ static void filter_scout_scene_detail_blank(FilterScoutApp* app, const ScoutBlan
         furi_string_cat_printf(app->text, "*\n* %s", scout_kb_readers[blank->reader].unsure_text);
     }
     const uint32_t filters = scout_rules_reader_filters(blank->reader);
-    filter_scout_scene_detail_names(app->text, "\nPasses: ", filters & blank->passes);
     const uint32_t fails = filters & ~blank->passes;
-    filter_scout_scene_detail_names(app->text, "\nFails: ", fails);
+    if(!fails) {
+        furi_string_cat_str(app->text, "\nPasses every filter");
+        return;
+    }
     // Tags lists a tag only when the scan saw the reader skip every filter it fails
-    if(fails) furi_string_cat_str(app->text, " (not run here)");
+    filter_scout_scene_detail_names(app->text, "\nFails: ", fails);
+    furi_string_cat_str(app->text, " (not run here)");
+    filter_scout_scene_detail_names(app->text, "\nPasses: ", filters & blank->passes);
 }
 
 #define FILTER_SCOUT_TAG_NFC_FAILED "This tag: unknown, NFC failed. Test again.\n"
@@ -351,7 +357,7 @@ static void filter_scout_scene_detail_tag_otp2(FilterScoutApp* app, const ScoutT
     }
     furi_string_cat_printf(app->text, "Last mask step heard: nT %u", nt->last);
     const ScoutTagSweep* sak = &test->sak;
-    if(sak->answered && !sak->hal_fail && !sak->lost) {
+    if(scout_tag_sweep_valid(sak)) {
         const int32_t sak_slot = scout_tag_slot(sak);
         furi_string_cat_printf(
             app->text,
@@ -362,6 +368,75 @@ static void filter_scout_scene_detail_tag_otp2(FilterScoutApp* app, const ScoutT
     } else {
         furi_string_cat_str(app->text, ".\n");
     }
+}
+
+static const char* filter_scout_scene_detail_sign(uint8_t sign) {
+    return sign == ScoutTagSignMatch   ? "as the clones" :
+           sign == ScoutTagSignDiffers ? "differs" :
+                                         "unknown";
+}
+
+// Each sign with what MF3 rejects, by the last mask step that heard it
+static void filter_scout_scene_detail_tag_mf3(FilterScoutApp* app, const ScoutTagScore* score) {
+    const ScoutTagTest* test = &app->tag;
+    const ScoutTagMf3 mf3 = scout_tag_mf3(test);
+    if(!scout_tag_mf3_testable(test)) {
+        furi_string_printf(
+            app->text,
+            "This tag: unknown. MF3 sends RATS only to SAK 08 tags, and its SAK is %02X.\n",
+            test->card.sak);
+    } else {
+        furi_string_set_str(
+            app->text,
+            score->outcome == ScoutTagPass ?
+                "This tag: one sign differs, so it passes.\n" :
+            score->outcome == ScoutTagCaught ?
+                "This tag: all three signs match, so it is caught.\n" :
+                "This tag: unknown. Hold it still and test again.\n");
+    }
+
+    if(mf3.nt == ScoutTagSignUnknown) {
+        furi_string_cat_str(app->text, "nT: unknown, see OTP 2.\n");
+    } else {
+        furi_string_cat_printf(
+            app->text,
+            "nT: step %u, %s (%u-%u).\n",
+            test->nt.last,
+            filter_scout_scene_detail_sign(mf3.nt),
+            SCOUT_TAG_MF3_NT_FIRST,
+            SCOUT_TAG_MF3_NT_LAST);
+    }
+
+    const ScoutTagSweep* nak = &test->nak;
+    char frame[16];
+    filter_scout_scene_detail_frame(&nak->control, frame, sizeof(frame));
+    if(mf3.read == ScoutTagSignUnknown) {
+        furi_string_cat_str(
+            app->text,
+            nak->hal_fail ? "READ: unknown, NFC failed.\n" :
+            nak->lost     ? "READ: unknown, the tag kept missing or changed its NAK.\n" :
+                            "READ: unknown, cut at the first step.\n");
+    } else if(!nak->answered) {
+        furi_string_cat_printf(app->text, "READ: %s, no NAK, differs.\n", frame);
+    } else {
+        furi_string_cat_printf(
+            app->text,
+            "READ: %s at step %u%s, %s (NAK 4, %u-%u).\n",
+            frame,
+            nak->last,
+            scout_tag_sweep_open(nak) ? " or later" : "",
+            filter_scout_scene_detail_sign(mf3.read),
+            SCOUT_TAG_MF3_NAK_FIRST,
+            SCOUT_TAG_MF3_NAK_LAST);
+    }
+
+    furi_string_cat_printf(
+        app->text,
+        "RATS: a NAK in %u of %u runs, %s (any NAK).\n",
+        mf3.rats_naks,
+        mf3.rats_runs,
+        filter_scout_scene_detail_sign(mf3.rats));
+    furi_string_cat_str(app->text, "Mask steps run two a slot.\n");
 }
 
 static void filter_scout_scene_detail_tag_filter(FilterScoutApp* app, ScoutFilter filter) {
@@ -387,6 +462,9 @@ static void filter_scout_scene_detail_tag_filter(FilterScoutApp* app, ScoutFilte
         break;
     case ScoutFilterIlOtp2:
         filter_scout_scene_detail_tag_otp2(app, &score);
+        break;
+    case ScoutFilterIlMf3:
+        filter_scout_scene_detail_tag_mf3(app, &score);
         break;
     default:
         furi_crash("Not a Test tag filter");

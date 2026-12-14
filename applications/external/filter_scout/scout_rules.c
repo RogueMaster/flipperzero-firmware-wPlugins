@@ -22,9 +22,10 @@
 #define SCOUT_FILTERS_VIZIT                                                     \
     (SCOUT_FILTER_BIT(ScoutFilterGen1) | SCOUT_FILTER_BIT(ScoutFilterVersion) | \
      SCOUT_FILTER_BIT(ScoutFilterOtp))
-#define SCOUT_FILTERS_IRONLOGIC                                                 \
-    (SCOUT_FILTER_BIT(ScoutFilterIlEmu) | SCOUT_FILTER_BIT(ScoutFilterIlGen1) | \
-     SCOUT_FILTER_BIT(ScoutFilterIlOtp1) | SCOUT_FILTER_BIT(ScoutFilterIlOtp2))
+#define SCOUT_FILTERS_IRONLOGIC                                                  \
+    (SCOUT_FILTER_BIT(ScoutFilterIlEmu) | SCOUT_FILTER_BIT(ScoutFilterIlGen1) |  \
+     SCOUT_FILTER_BIT(ScoutFilterIlOtp1) | SCOUT_FILTER_BIT(ScoutFilterIlOtp2) | \
+     SCOUT_FILTER_BIT(ScoutFilterIlMf3))
 _Static_assert(
     (SCOUT_FILTERS_VIZIT | SCOUT_FILTERS_IRONLOGIC) == SCOUT_FILTERS_ALL &&
         (SCOUT_FILTERS_VIZIT & SCOUT_FILTERS_IRONLOGIC) == 0,
@@ -253,8 +254,8 @@ static uint32_t scout_rules_il_settle(ScoutRules* rules, const ScoutFrame* frame
     return 0;
 }
 
-// MIFARE Classic: EMU, Gen1 and OTP1 come before the first AUTH, ciphertext after it. OTP2 shows
-// as a plain AUTH to sector 2
+// MIFARE Classic: MF3's RATS, EMU, Gen1 and OTP1 come before the first AUTH, ciphertext after
+// it. OTP2 shows as a plain AUTH to sector 2
 static uint32_t scout_rules_il_rx(ScoutRules* rules, const ScoutFrame* frame, bool unanswered) {
     const uint32_t otp1 = scout_rules_il_settle(rules, frame);
     if(otp1) return otp1;
@@ -276,8 +277,13 @@ static uint32_t scout_rules_il_rx(ScoutRules* rules, const ScoutFrame* frame, bo
     if(cmd == SCOUT_CMD_SEL_CL1 || cmd == SCOUT_CMD_SEL_CL2 || cmd == SCOUT_CMD_SEL_CL3) return 0;
 
     if(!scout_rules_payload(rules, frame)) {
-        // A broken frame may have been an AUTH; one too long to check was not
-        if(!scout_is_long(frame)) rules->pass_unsure = true;
+        // A broken frame may have been an AUTH or MF3's RATS; one too long to check was not
+        if(!scout_is_long(frame)) {
+            rules->pass_unsure = true;
+            if(scout_rules_mf3_visible(rules)) {
+                rules->unresolved |= SCOUT_FILTER_BIT(ScoutFilterIlMf3);
+            }
+        }
         return 0;
     }
 
@@ -300,6 +306,14 @@ static uint32_t scout_rules_il_rx(ScoutRules* rules, const ScoutFrame* frame, bo
         break;
     case SCOUT_CMD_HALT:
         break;
+    case SCOUT_CMD_RATS:
+        // MF3 sends it to SAK 08 cards before the poll's AUTH, then selects again
+        if(scout_rules_mf3_visible(rules)) {
+            if(!unanswered) return scout_rules_hit(rules, ScoutFilterIlMf3);
+            // The card had left: this may have been MF3's
+            rules->unresolved |= SCOUT_FILTER_BIT(ScoutFilterIlMf3);
+        }
+        // fall through
     default:
         scout_other_add(rules, cmd, false);
         break;
@@ -407,7 +421,9 @@ static bool scout_rules_il_finished(const ScoutRules* rules) {
 }
 
 static uint32_t scout_rules_il_unknown(const ScoutRules* rules) {
-    return scout_rules_il_pass_clean(rules) ? 0 : SCOUT_FILTER_BIT(ScoutFilterIlOtp2);
+    uint32_t unknown = scout_rules_il_pass_clean(rules) ? 0 : SCOUT_FILTER_BIT(ScoutFilterIlOtp2);
+    if(!scout_rules_mf3_visible(rules)) unknown |= SCOUT_FILTER_BIT(ScoutFilterIlMf3);
+    return unknown;
 }
 
 typedef struct {
@@ -447,11 +463,17 @@ void scout_rules_reset(
     ScoutRules* rules,
     ScoutReader reader,
     bool version_ok,
+    uint8_t sak,
     bool sees_unanswered) {
     memset(rules, 0, sizeof(*rules));
     rules->reader = (uint8_t)reader;
     rules->version_ok = version_ok;
+    rules->sak = sak;
     rules->sees_unanswered = sees_unanswered;
+}
+
+bool scout_rules_mf3_visible(const ScoutRules* rules) {
+    return rules->sak == SCOUT_SAK_MFC_1K;
 }
 
 bool scout_rules_vendor_ok(uint8_t uid0, uint8_t vendor) {

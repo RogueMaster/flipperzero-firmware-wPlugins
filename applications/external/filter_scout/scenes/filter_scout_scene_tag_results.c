@@ -32,7 +32,8 @@ static void filter_scout_scene_tag_results_value(
     } else if(score->outcome == ScoutTagCaught) {
         strlcpy(text, "caught", sizeof(text));
     } else {
-        snprintf(text, sizeof(text), "caught %u/%u", score->n - score->k, score->n);
+        // The row's cross says caught: "caught 2/3" would run into Vizit's longer names
+        snprintf(text, sizeof(text), "%u/%u", score->n - score->k, score->n);
     }
     strlcpy(value, text, size);
 }
@@ -49,10 +50,11 @@ static ScoutGlyph filter_scout_scene_tag_results_glyph(const ScoutTagScore* scor
     }
 }
 
-// "Caught: Gen1+OTP2", or how many it passed. caught: in any run. A page 3 not restored comes
-// first: the tag needs it back
+// "Caught: Gen1 OTP2", or how many it passed. caught: in any run. A page 3 not restored comes
+// first: the tag needs it back. Four chips fit, so all five are counted instead
 static void filter_scout_scene_tag_results_footer(
     const ScoutTagTest* test,
+    uint32_t filters,
     uint32_t passed,
     uint32_t caught,
     char* out,
@@ -61,21 +63,16 @@ static void filter_scout_scene_tag_results_footer(
         strlcpy(out, FILTER_SCOUT_UNRESTORED, size);
         return;
     }
-    if(caught) {
-        size_t len = strlcpy(out, "Caught: ", size);
-        const char* separator = "";
-        for(size_t i = 0; i < ScoutFilterCount && len < size; i++) {
-            if(!(caught & SCOUT_FILTER_BIT(i))) continue;
-            len += snprintf(out + len, size - len, "%s%s", separator, scout_kb_filters[i].chip);
-            separator = "+";
-        }
-        return;
-    }
-    const int32_t total = __builtin_popcount(scout_tag_filters(test));
-    const int32_t pass = __builtin_popcount(passed);
-    if(pass == total) {
+    const int32_t total = __builtin_popcount(filters);
+    if(caught == filters) {
+        snprintf(out, size, "Caught by all %ld", (long)total);
+    } else if(caught) {
+        strlcpy(out, "Caught: ", size);
+        scout_kb_chips_cat(out, size, caught, 0);
+    } else if(__builtin_popcount(passed) == total) {
         snprintf(out, size, "Passes all %ld", (long)total);
     } else {
+        const int32_t pass = __builtin_popcount(passed);
         snprintf(out, size, "Passes %ld, %ld unknown", (long)pass, (long)(total - pass));
     }
 }
@@ -116,7 +113,7 @@ void filter_scout_scene_tag_results_on_enter(void* context) {
     scout_menu_add(app->menu, ScoutGlyphTag, "Looks like", value);
 
     char footer[SCOUT_MENU_FOOTER_MAX];
-    filter_scout_scene_tag_results_footer(test, passed, stopped, footer, sizeof(footer));
+    filter_scout_scene_tag_results_footer(test, filters, passed, stopped, footer, sizeof(footer));
     scout_menu_set_footer(app->menu, footer);
     scout_menu_set_selected(
         app->menu, scene_manager_get_scene_state(app->scene_manager, FilterScoutSceneTagResults));
