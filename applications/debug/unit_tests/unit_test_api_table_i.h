@@ -12,8 +12,6 @@
 #include <rpc/rpc_i.h>
 #include <storage/storage_open_timeout.h>
 #include <flipper.pb.h>
-#include <applications/system/js_app/js_thread.h>
-#include <applications/system/js_app/js_value.h>
 #include <toolbox/cli/shell/cli_shell_line.h>
 
 static constexpr auto unit_tests_api_table = sort(create_array_t<sym_entry>(
@@ -58,26 +56,6 @@ static constexpr auto unit_tests_api_table = sort(create_array_t<sym_entry>(
         xQueueGenericSend,
         BaseType_t,
         (QueueHandle_t, const void* const, TickType_t, const BaseType_t)),
-// These functions belong to the JS Runner FAP, not the resident test firmware.
-#ifndef JS_RUNNER_FAP
-    API_METHOD(
-        js_thread_run,
-        JsThread*,
-        (const char* script_path, JsThreadCallback callback, void* context)),
-    API_METHOD(js_thread_stop, void, (JsThread * worker)),
-    API_METHOD(js_value_buffer_size, size_t, (const JsValueParseDeclaration declaration)),
-    API_METHOD(
-        js_value_parse,
-        JsValueParseStatus,
-        (struct mjs * mjs,
-         const JsValueParseDeclaration declaration,
-         JsValueParseFlag flags,
-         mjs_val_t* buffer,
-         size_t buf_size,
-         mjs_val_t* source,
-         size_t n_c_vals,
-         ...)),
-#endif
     API_METHOD(cli_shell_line_alloc, CliShellLine*, (CliShell*)),
     API_METHOD(cli_shell_line_free, void, (CliShellLine*)),
     API_METHOD(cli_shell_line_get_editing, FuriString*, (CliShellLine*)),

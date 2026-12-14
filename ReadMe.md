@@ -176,6 +176,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - UL: Sub-GHz: [Use the selected protocol in Add Manually filenames when protocol filenames are enabled (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/16c9e123b8d049072a42c25ebd53324c3c19d2cd)
 - UL: Sub-GHz: [Use a compact slash between the serial and button in the Read list (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/16c9e123b8d049072a42c25ebd53324c3c19d2cd)
 - UL: Bad USB: [Report invalid keyboard layouts as script errors (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/d29bf13a6d157ab26aaedddbbb052851ace2352d)
+- BadUSB: [`DUCKY_LANG` now supports case-insensitive short layout aliases (`us`, `uk`, `de`, `fr`, `es`, `it`, `jp`, etc.), errors on invalid/missing layouts instead of falling back to `en-US`, and no longer rejects non-ASCII `STRING` lines (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/d29bf13a6d157ab26aaedddbbb052851ace2352d)
 
 <a name="release"></a>
 

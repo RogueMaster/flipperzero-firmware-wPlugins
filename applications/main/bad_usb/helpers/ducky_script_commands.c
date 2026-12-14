@@ -61,11 +61,7 @@ static int32_t ducky_fnc_defstrdelay(BadUsbScript* bad_usb, const char* line, in
 }
 
 static int32_t ducky_fnc_string(BadUsbScript* bad_usb, const char* line, int32_t param) {
-    const char* separator = strchr(line, ' ');
-    line = separator ? separator + 1 : "";
-    if(!ducky_layout_ascii_string(line)) {
-        return ducky_error(bad_usb, "Native .kl supports ASCII, not UTF-8");
-    }
+    line = &line[ducky_get_command_len(line) + 1];
     furi_string_set_str(bad_usb->string_print, line);
     if(param == 1) {
         furi_string_cat(bad_usb->string_print, "\n");
