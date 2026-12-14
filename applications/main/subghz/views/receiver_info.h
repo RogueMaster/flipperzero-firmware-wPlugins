@@ -25,6 +25,7 @@ void subghz_view_receiver_info_set_data(
     const char* text,
     bool show_save,
     bool show_send,
+    bool has_gps,
     uint16_t history_idx,
     uint16_t history_total);
 

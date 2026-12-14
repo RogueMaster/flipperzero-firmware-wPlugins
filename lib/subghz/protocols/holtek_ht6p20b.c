@@ -82,10 +82,12 @@ const SubGhzProtocolDecoder subghz_protocol_holtek_ht6p20b_decoder = {
     .feed = subghz_protocol_decoder_holtek_ht6p20b_feed,
     .reset = subghz_protocol_decoder_holtek_ht6p20b_reset,
 
-    .get_hash_data = subghz_protocol_decoder_common_get_hash_data,
+    .get_hash_data = NULL,
+    .get_hash_data_long = subghz_protocol_decoder_common_get_hash_data,
     .serialize = subghz_protocol_decoder_common_serialize_te,
     .deserialize = subghz_protocol_decoder_holtek_ht6p20b_deserialize,
     .get_string = subghz_protocol_decoder_holtek_ht6p20b_get_string,
+    .get_string_brief = NULL,
 };
 
 const SubGhzProtocolEncoder subghz_protocol_holtek_ht6p20b_encoder = {

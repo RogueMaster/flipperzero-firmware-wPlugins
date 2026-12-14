@@ -210,7 +210,7 @@ void nfc_app_free(NfcApp* instance) {
     view_dispatcher_remove_view(instance->view_dispatcher, NfcViewMenu);
     submenu_free(instance->submenu);
 
-    // Variable Item List: only allocated if the Debug or Settings menu was opened
+    // Variable Item List: only allocated if the Debug menu was opened
     if(instance->variable_item_list) {
         view_dispatcher_remove_view(instance->view_dispatcher, NfcViewVarItemList);
         variable_item_list_free(instance->variable_item_list);
@@ -678,7 +678,6 @@ int32_t nfc_app(void* p) {
     }
 
     view_dispatcher_run(nfc->view_dispatcher);
-    // nfc_free() requires an idle Nfc: a scene left running holds its poller or listener
     scene_manager_stop(nfc->scene_manager);
 
     nfc_app_free(nfc);

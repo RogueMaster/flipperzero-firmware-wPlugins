@@ -156,6 +156,7 @@ typedef enum {
     SetTypeNormstahl,
     SetTypeNovoferm,
     SetTypePecinin,
+    SetTypePhantomHiland,
     SetTypePPA,
     SetTypePrastel,
     SetTypePricenton,

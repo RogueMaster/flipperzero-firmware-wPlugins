@@ -19,6 +19,7 @@ typedef struct {
     bool parse_ok;
     bool show_save;
     bool show_send;
+    bool has_gps;
     uint16_t history_idx;
     uint16_t history_total;
 } SubGhzViewReceiverInfoModel;
@@ -39,6 +40,7 @@ void subghz_view_receiver_info_set_data(
     const char* text,
     bool show_save,
     bool show_send,
+    bool has_gps,
     uint16_t history_idx,
     uint16_t history_total) {
     furi_assert(instance);
@@ -52,6 +54,7 @@ void subghz_view_receiver_info_set_data(
             model->parse_ok = true;
             model->show_save = show_save;
             model->show_send = show_send;
+            model->has_gps = has_gps;
             model->history_idx = history_idx;
             model->history_total = history_total;
         },
@@ -133,12 +136,12 @@ static void subghz_view_receiver_info_draw_text(
     Canvas* canvas,
     const char* text,
     bool has_frequency,
-    bool has_bottom_bar) {
+    bool has_header) {
     const size_t font_height = canvas_current_font_height(canvas);
-    const int32_t max_y = has_bottom_bar ? 52 : (int32_t)canvas_height(canvas);
+    const int32_t max_y = canvas_height(canvas) - 12;
     const size_t canvas_w = canvas_width(canvas);
     FuriString* line = furi_string_alloc();
-    int32_t y = 0;
+    int32_t y = has_header ? (int32_t)font_height : 0;
 
     const char* start = text;
     while((*start != '\0') && ((y + 8) <= max_y)) {
@@ -186,106 +189,40 @@ static void subghz_view_receiver_info_draw_text(
     furi_string_free(line);
 }
 
-static void
-    subghz_view_receiver_info_draw_send_button(Canvas* canvas, int32_t x, const char* str) {
-    const size_t button_height = 12;
-    const size_t vertical_offset = 3;
-    const size_t horizontal_offset = 1;
-    const size_t string_width = canvas_string_width(canvas, str);
-    const Icon* icon = &I_ButtonCenter_7x7;
-    const int32_t icon_h_offset = 3;
-    const int32_t icon_width_with_offset = icon_get_width(icon) + icon_h_offset;
-    const int32_t icon_v_offset = icon_get_height(icon) + vertical_offset;
-    const size_t button_width = string_width + horizontal_offset * 2 + icon_width_with_offset;
-    const int32_t y = canvas_height(canvas);
-
-    canvas_draw_box(canvas, x, y - button_height, button_width, button_height);
-
-    canvas_draw_line(canvas, x - 1, y, x - 1, y - button_height + 0);
-    canvas_draw_line(canvas, x - 2, y, x - 2, y - button_height + 1);
-    canvas_draw_line(canvas, x - 3, y, x - 3, y - button_height + 2);
-
-    canvas_draw_line(canvas, x + button_width + 0, y, x + button_width + 0, y - button_height + 0);
-    canvas_draw_line(canvas, x + button_width + 1, y, x + button_width + 1, y - button_height + 1);
-    canvas_draw_line(canvas, x + button_width + 2, y, x + button_width + 2, y - button_height + 2);
-
-    canvas_invert_color(canvas);
-    canvas_draw_icon(canvas, x + horizontal_offset, y - icon_v_offset, icon);
-    canvas_draw_str(
-        canvas, x + horizontal_offset + icon_width_with_offset, y - vertical_offset, str);
-    canvas_invert_color(canvas);
-}
-
 static void subghz_view_receiver_info_draw(Canvas* canvas, SubGhzViewReceiverInfoModel* model) {
     canvas_clear(canvas);
     canvas_set_color(canvas, ColorBlack);
     canvas_set_font(canvas, FontSecondary);
 
-    char idx_str[16] = {0};
-    int32_t nav_right = 0;
-    if(model->history_total > 1) {
+    const bool has_history_controls = model->history_total > 1;
+    if(has_history_controls) {
+        char count[16];
+        const uint16_t index = MIN(model->history_idx, model->history_total - 1);
         snprintf(
-            idx_str,
-            sizeof(idx_str),
-            "%u/%u",
-            (unsigned int)(model->history_idx + 1),
-            (unsigned int)model->history_total);
-        nav_right = 8 + (int32_t)canvas_string_width(canvas, idx_str);
+            count, sizeof(count), "%u/%u", (unsigned)index + 1, (unsigned)model->history_total);
+        if(index > 0) canvas_draw_icon(canvas, 0, 2, &I_ButtonUp_7x4);
+        if(index + 1 < model->history_total) canvas_draw_icon(canvas, 8, 2, &I_ButtonDown_7x4);
+        canvas_draw_str_aligned(canvas, 18, 0, AlignLeft, AlignTop, count);
     }
 
     if(model->parse_ok) {
-        bool has_frequency = furi_string_size(model->frequency_str) > 0;
-        bool has_bottom_bar = model->show_save || model->show_send || (model->history_total > 1);
-
+        const bool has_frequency = !furi_string_empty(model->frequency_str);
         if(has_frequency) {
             canvas_draw_str_aligned(
                 canvas, 78, 0, AlignLeft, AlignTop, furi_string_get_cstr(model->frequency_str));
         }
-        if(furi_string_size(model->modulation_str)) {
+        if(!furi_string_empty(model->modulation_str)) {
             canvas_draw_str_aligned(
                 canvas, 113, 0, AlignLeft, AlignTop, furi_string_get_cstr(model->modulation_str));
         }
-        if(furi_string_size(model->text)) {
-            subghz_view_receiver_info_draw_text(
-                canvas, furi_string_get_cstr(model->text), has_frequency, has_bottom_bar);
-        }
-
-        if(model->show_save) {
-            elements_button_right(canvas, "Save");
-        }
-        if(model->show_send) {
-            const char* send_label = "Send";
-            const int32_t send_w = (int32_t)canvas_string_width(canvas, send_label) + 2 +
-                                   icon_get_width(&I_ButtonCenter_7x7) + 3;
-            int32_t send_x = ((int32_t)canvas_width(canvas) - send_w) / 2;
-            if((nav_right > 0) && ((send_x - 3) < (nav_right + 2))) {
-                send_x = nav_right + 5;
-                int32_t right_limit = (int32_t)canvas_width(canvas);
-                if(model->show_save) {
-                    const int32_t save_w = (int32_t)canvas_string_width(canvas, "Save") + 6 +
-                                           icon_get_width(&I_ButtonRight_4x7) + 3;
-                    right_limit = (int32_t)canvas_width(canvas) - save_w - 3 - 2;
-                }
-                const int32_t max_send_x = right_limit - send_w - 3;
-                if(send_x > max_send_x) send_x = max_send_x;
-            }
-            subghz_view_receiver_info_draw_send_button(canvas, send_x, send_label);
-        }
+        subghz_view_receiver_info_draw_text(
+            canvas, furi_string_get_cstr(model->text), has_frequency, has_history_controls);
+        elements_button_left(canvas, model->has_gps ? "Geo" : "More");
+        if(model->show_send) elements_button_center(canvas, "Send");
+        if(model->show_save) elements_button_right(canvas, "Save");
     } else {
         canvas_draw_icon(canvas, 83, 22, &I_WarningDolphinFlip_45x42);
-        canvas_draw_str_aligned(canvas, 13, 8, AlignLeft, AlignBottom, "Error history parse.");
-    }
-
-    if(model->history_total > 1) {
-        canvas_set_color(canvas, ColorBlack);
-        canvas_set_font(canvas, FontSecondary);
-        if(model->history_idx > 0) {
-            canvas_draw_icon(canvas, 0, 53, &I_ButtonUp_7x4);
-        }
-        if(model->history_idx + 1 < model->history_total) {
-            canvas_draw_icon(canvas, 0, 59, &I_ButtonDown_7x4);
-        }
-        canvas_draw_str(canvas, 8, 61, idx_str);
+        canvas_draw_str_aligned(canvas, 13, 18, AlignLeft, AlignBottom, "Error history parse.");
     }
 }
 
@@ -311,6 +248,24 @@ static bool subghz_view_receiver_info_input(InputEvent* event, void* context) {
             } else if(event->type == InputTypeRelease) {
                 instance->callback(SubGhzCustomEventSceneReceiverInfoTxStop, instance->context);
             }
+            consumed = true;
+        }
+    } else if(event->key == InputKeyLeft) {
+        bool available = false;
+        bool has_gps = false;
+        with_view_model(
+            instance->view,
+            SubGhzViewReceiverInfoModel * model,
+            {
+                available = model->parse_ok;
+                has_gps = model->has_gps;
+            },
+            false);
+        if(available && (event->type == InputTypeShort || event->type == InputTypeLong)) {
+            instance->callback(
+                event->type == InputTypeShort && has_gps ? SubGhzCustomEventSceneReceiverInfoSats :
+                                                           SubGhzCustomEventSceneReceiverInfoMore,
+                instance->context);
             consumed = true;
         }
     } else if(event->key == InputKeyRight) {

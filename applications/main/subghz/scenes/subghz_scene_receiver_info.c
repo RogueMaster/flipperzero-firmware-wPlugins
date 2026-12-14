@@ -10,46 +10,13 @@
 #define TAG "SubGhzSceneReceiverInfo"
 
 static void subghz_scene_receiver_info_callback(SubGhzCustomEvent event, void* context) {
-    furi_assert(context);
     SubGhz* subghz = context;
-
-    if((result == GuiButtonTypeCenter) && (type == InputTypePress)) {
-        view_dispatcher_send_custom_event(
-            subghz->view_dispatcher, SubGhzCustomEventSceneReceiverInfoTxStart);
-    } else if((result == GuiButtonTypeCenter) && (type == InputTypeRelease)) {
-        view_dispatcher_send_custom_event(
-            subghz->view_dispatcher, SubGhzCustomEventSceneReceiverInfoTxStop);
-    } else if((result == GuiButtonTypeRight) && (type == InputTypeShort)) {
-        view_dispatcher_send_custom_event(
-            subghz->view_dispatcher, SubGhzCustomEventSceneReceiverInfoSave);
-    } else if((result == GuiButtonTypeLeft) && (type == InputTypeShort) && subghz->gps) {
-        view_dispatcher_send_custom_event(
-            subghz->view_dispatcher, SubGhzCustomEventSceneReceiverInfoSats);
-    } else if((result == GuiButtonTypeLeft) && (type == InputTypeShort) && !subghz->gps) {
-        view_dispatcher_send_custom_event(
-            subghz->view_dispatcher, SubGhzCustomEventSceneReceiverInfoMore);
-    } else if((result == GuiButtonTypeLeft) && (type == InputTypeLong)) {
-        view_dispatcher_send_custom_event(
-            subghz->view_dispatcher, SubGhzCustomEventSceneReceiverInfoMore);
-    }
+    view_dispatcher_send_custom_event(subghz->view_dispatcher, event);
 }
 
-static bool subghz_scene_receiver_info_update_parser(
-    SubGhz* subghz,
-    uint16_t* history_idx,
-    uint16_t* history_total) {
-    bool res = false;
-
-    // RX goes on while this screen is up, and the receive callback keeps adding to the
-    // history from the radio worker thread, so the entry is read under the lock that
-    // callback writes under. The index is checked too: an entry that is not there reads as
-    // a parse error instead of as whatever lies past the end of the list
-    furi_mutex_acquire(subghz->history_mutex, FuriWaitForever);
-    uint16_t total = subghz_history_get_item(subghz->history);
-    if(history_idx) *history_idx = subghz->idx_menu_chosen;
-    if(history_total) *history_total = total;
-
-    if((subghz->idx_menu_chosen < total) &&
+bool subghz_scene_receiver_info_update_parser_locked(SubGhz* subghz) {
+    // RX can still change history. The caller holds history_mutex.
+    if((subghz->idx_menu_chosen < subghz_history_get_item(subghz->history)) &&
        subghz_txrx_load_decoder_by_name_protocol(
            subghz->txrx,
            subghz_history_get_protocol_name(subghz->history, subghz->idx_menu_chosen))) {
@@ -89,63 +56,47 @@ bool subghz_scene_receiver_info_update_parser(void* context) {
 }
 
 static void subghz_scene_receiver_info_draw(SubGhz* subghz) {
-    uint16_t history_idx = 0;
-    uint16_t history_total = 0;
+    FuriString* frequency = furi_string_alloc();
+    FuriString* modulation = furi_string_alloc();
+    FuriString* text = furi_string_alloc();
+    bool show_save = false;
+    bool show_send = false;
 
-    if(subghz_scene_receiver_info_update_parser(subghz, &history_idx, &history_total)) {
-        FuriString* frequency_str = furi_string_alloc();
-        FuriString* modulation_str = furi_string_alloc();
-        FuriString* text = furi_string_alloc();
-
-        subghz_txrx_get_frequency_and_modulation(
-            subghz->txrx, frequency_str, modulation_str, false);
-        subghz_protocol_decoder_base_get_string(subghz_txrx_get_decoder(subghz->txrx), text);
-        widget_add_string_multiline_element(
-            subghz->widget, 0, 0, AlignLeft, AlignTop, FontSecondary, furi_string_get_cstr(text));
-
-        // Left button: "Geo" opens GPS info when a fix is available, otherwise
-        // "More" opens the read-only Signal Inspector. A long press always
-        // opens the Signal Inspector regardless of the GPS state.
-        widget_add_button_element(
-            subghz->widget,
-            GuiButtonTypeLeft,
-            subghz->gps ? "Geo" : "More",
-            subghz_scene_receiver_info_callback,
-            subghz);
-
-        furi_string_free(frequency_str);
-        furi_string_free(modulation_str);
-        furi_string_free(text);
-
-        /* A Nice O-Code frame received without its installer code carries no usable
-         * serial or counter, so there is nothing worth saving and anything transmitted
-         * would be a different code. Show the raw key only; the Nice O-Code app is what
-         * recovers the installer code. */
+    furi_mutex_acquire(subghz->history_mutex, FuriWaitForever);
+    uint16_t index = subghz->idx_menu_chosen;
+    uint16_t count = subghz_history_get_item(subghz->history);
+    const bool parsed = subghz_scene_receiver_info_update_parser_locked(subghz);
+    if(parsed) {
+        subghz_txrx_get_frequency_and_modulation(subghz->txrx, frequency, modulation, false);
         SubGhzProtocolDecoderBase* decoder = subghz_txrx_get_decoder(subghz->txrx);
-        bool raw_only = (strcmp(decoder->protocol->name, SUBGHZ_PROTOCOL_NICE_FLOR_S_NAME) == 0) &&
-                        subghz_protocol_decoder_nice_flor_s_is_o_code_no_ic(decoder);
+        subghz_protocol_decoder_base_get_string(decoder, text);
 
-        bool show_save = !raw_only && subghz_txrx_protocol_is_serializable(subghz->txrx);
-        // Removed static check
-        bool show_send = !raw_only && subghz_txrx_protocol_is_transmittable(subghz->txrx, false);
+        // A Nice O-Code capture without its installer code is display-only.
+        const bool raw_only =
+            (strcmp(decoder->protocol->name, SUBGHZ_PROTOCOL_NICE_FLOR_S_NAME) == 0) &&
+            subghz_protocol_decoder_nice_flor_s_is_o_code_no_ic(decoder);
+        show_save = !raw_only && subghz_txrx_protocol_is_serializable(subghz->txrx);
+        show_send = !raw_only && subghz_txrx_protocol_is_transmittable(subghz->txrx, false);
+    }
+    furi_mutex_release(subghz->history_mutex);
 
+    if(parsed) {
         subghz_view_receiver_info_set_data(
             subghz->subghz_receiver_info,
-            furi_string_get_cstr(frequency_str),
-            furi_string_get_cstr(modulation_str),
+            furi_string_get_cstr(frequency),
+            furi_string_get_cstr(modulation),
             furi_string_get_cstr(text),
             show_save,
             show_send,
-            history_idx,
-            history_total);
-
-        furi_string_free(frequency_str);
-        furi_string_free(modulation_str);
-        furi_string_free(text);
+            subghz->gps != NULL,
+            index,
+            count);
     } else {
-        subghz_view_receiver_info_set_error(
-            subghz->subghz_receiver_info, history_idx, history_total);
+        subghz_view_receiver_info_set_error(subghz->subghz_receiver_info, index, count);
     }
+    furi_string_free(text);
+    furi_string_free(modulation);
+    furi_string_free(frequency);
 }
 
 void subghz_scene_receiver_info_on_enter(void* context) {
@@ -174,7 +125,7 @@ bool subghz_scene_receiver_info_on_event(void* context, SceneManagerEvent event)
     SubGhz* subghz = context;
     if(event.type == SceneManagerEventTypeCustom) {
         if(event.event == SubGhzCustomEventSceneReceiverInfoTxStart) {
-            if(!subghz_scene_receiver_info_update_parser(subghz, NULL, NULL)) {
+            if(!subghz_scene_receiver_info_update_parser(subghz)) {
                 return false;
             }
             //CC1101 Stop RX -> Start TX
@@ -217,7 +168,7 @@ bool subghz_scene_receiver_info_on_event(void* context, SceneManagerEvent event)
             subghz_txrx_hopper_set_state(subghz->txrx, SubGhzHopperStateOFF);
 
             subghz_txrx_stop(subghz->txrx);
-            if(!subghz_scene_receiver_info_update_parser(subghz, NULL, NULL)) {
+            if(!subghz_scene_receiver_info_update_parser(subghz)) {
                 return false;
             }
 
@@ -228,6 +179,33 @@ bool subghz_scene_receiver_info_on_event(void* context, SceneManagerEvent event)
                     subghz_history_get_datetime(subghz->history, subghz->idx_menu_chosen);
                 subghz->save_datetime_set = true;
                 scene_manager_next_scene(subghz->scene_manager, SubGhzSceneSaveName);
+            }
+            return true;
+        } else if(
+            event.event == SubGhzCustomEventSceneReceiverInfoPrev ||
+            event.event == SubGhzCustomEventSceneReceiverInfoNext) {
+            if(subghz->state_notifications == SubGhzNotificationStateTx ||
+               subghz->state_notifications == SubGhzNotificationStateTxWait) {
+                return true;
+            }
+
+            furi_mutex_acquire(subghz->history_mutex, FuriWaitForever);
+            const uint16_t count = subghz_history_get_item(subghz->history);
+            const uint16_t previous = subghz->idx_menu_chosen;
+            if(count == 0) {
+                subghz->idx_menu_chosen = 0;
+            } else if(previous >= count) {
+                subghz->idx_menu_chosen = count - 1;
+            } else if(event.event == SubGhzCustomEventSceneReceiverInfoPrev && previous > 0) {
+                subghz->idx_menu_chosen--;
+            } else if(event.event == SubGhzCustomEventSceneReceiverInfoNext && previous + 1 < count) {
+                subghz->idx_menu_chosen++;
+            }
+            const bool changed = previous != subghz->idx_menu_chosen;
+            furi_mutex_release(subghz->history_mutex);
+            if(changed) {
+                subghz_txrx_reset_dynamic_and_custom_btns(subghz->txrx);
+                subghz_scene_receiver_info_draw(subghz);
             }
             return true;
         } else if(event.event == SubGhzCustomEventSceneReceiverInfoMore) {
@@ -241,34 +219,6 @@ bool subghz_scene_receiver_info_on_event(void* context, SceneManagerEvent event)
             } else {
                 return false;
             }
-        } else if(
-            (event.event == SubGhzCustomEventSceneReceiverInfoPrev) ||
-            (event.event == SubGhzCustomEventSceneReceiverInfoNext)) {
-            if((subghz->state_notifications != SubGhzNotificationStateTx) &&
-               (subghz->state_notifications != SubGhzNotificationStateTxWait)) {
-                bool changed = false;
-                furi_mutex_acquire(subghz->history_mutex, FuriWaitForever);
-                uint16_t count = subghz_history_get_item(subghz->history);
-                if(event.event == SubGhzCustomEventSceneReceiverInfoPrev) {
-                    if((count > 0) && (subghz->idx_menu_chosen > 0)) {
-                        subghz->idx_menu_chosen = (subghz->idx_menu_chosen >= count) ?
-                                                      (count - 1) :
-                                                      (subghz->idx_menu_chosen - 1);
-                        changed = true;
-                    }
-                } else {
-                    if((count > 0) && (subghz->idx_menu_chosen + 1 < count)) {
-                        subghz->idx_menu_chosen++;
-                        changed = true;
-                    }
-                }
-                furi_mutex_release(subghz->history_mutex);
-                if(changed) {
-                    subghz_txrx_reset_dynamic_and_custom_btns(subghz->txrx);
-                    subghz_scene_receiver_info_draw(subghz);
-                }
-            }
-            return true;
         }
     } else if(event.type == SceneManagerEventTypeTick) {
         // Poll before hopping; this screen has no device indicator to refresh.
@@ -277,11 +227,10 @@ bool subghz_scene_receiver_info_on_event(void* context, SceneManagerEvent event)
             subghz_txrx_hopper_update(subghz->txrx, subghz->last_settings->hopping_threshold);
         }
         furi_mutex_acquire(subghz->history_mutex, FuriWaitForever);
-        uint16_t history_idx = subghz->idx_menu_chosen;
-        uint16_t history_total = subghz_history_get_item(subghz->history);
+        const uint16_t index = subghz->idx_menu_chosen;
+        const uint16_t count = subghz_history_get_item(subghz->history);
         furi_mutex_release(subghz->history_mutex);
-        subghz_view_receiver_info_set_index(
-            subghz->subghz_receiver_info, history_idx, history_total);
+        subghz_view_receiver_info_set_index(subghz->subghz_receiver_info, index, count);
 
         switch(subghz->state_notifications) {
         case SubGhzNotificationStateTx:

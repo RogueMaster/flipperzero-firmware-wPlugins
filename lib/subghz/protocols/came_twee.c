@@ -36,14 +36,26 @@
 #define CAME_TWEE_FRAME_PREFIX_MASK 0x3FFFFFUL
 #define CAME_TWEE_FRAME_PREFIX_SH   32
 
-/**
- * Rainbow table Came Twee (closed form: entry[idx] == 0x0E0E0E00 + idx*0x0F0F0F11).
+/** 
+ * Rainbow table Came Twee.
  */
-#define CAME_TWEE_PARCEL_COUNT 15U
-
-static inline uint32_t came_twee_magic_xor(uint8_t idx) {
-    return 0x0E0E0E00UL + (uint32_t)idx * 0x0F0F0F11UL;
-}
+static const uint32_t came_twee_magic_numbers_xor[15] = {
+    0x0E0E0E00,
+    0x1D1D1D11,
+    0x2C2C2C22,
+    0x3B3B3B33,
+    0x4A4A4A44,
+    0x59595955,
+    0x68686866,
+    0x77777777,
+    0x86868688,
+    0x95959599,
+    0xA4A4A4AA,
+    0xB3B3B3BB,
+    0xC2C2C2CC,
+    0xD1D1D1DD,
+    0xE0E0E0EE,
+};
 
 static const SubGhzBlockConst subghz_protocol_came_twee_const = {
     .te_short = 500,
@@ -79,6 +91,8 @@ typedef enum {
     CameTweeDecoderStepDecoderData,
 } CameTweeDecoderStep;
 
+static uint32_t subghz_protocol_decoder_came_twee_get_hash_data(void* context);
+
 const SubGhzProtocolDecoder subghz_protocol_came_twee_decoder = {
     .alloc = subghz_protocol_decoder_came_twee_alloc,
     .free = subghz_protocol_decoder_common_free,
@@ -87,7 +101,7 @@ const SubGhzProtocolDecoder subghz_protocol_came_twee_decoder = {
     .reset = subghz_protocol_decoder_came_twee_reset,
 
     .get_hash_data = NULL,
-    .get_hash_data_long = subghz_protocol_decoder_common_get_hash_data,
+    .get_hash_data_long = subghz_protocol_decoder_came_twee_get_hash_data,
     .serialize = subghz_protocol_decoder_common_serialize,
     .deserialize = subghz_protocol_decoder_came_twee_deserialize,
     .get_string = subghz_protocol_decoder_came_twee_get_string,
@@ -165,7 +179,7 @@ static void subghz_protocol_encoder_came_twee_get_upload(SubGhzProtocolEncoderCa
 
     for(int i = 14; i >= 0; i--) {
         temp_parcel = (temp_parcel & 0xFFFFFFFF00000000) |
-                      (instance->generic.serial ^ came_twee_magic_xor((uint8_t)i));
+                      (instance->generic.serial ^ came_twee_magic_numbers_xor[i]);
 
         for(uint8_t i = instance->generic.data_count_bit; i > 0; i--) {
             if(!manchester_encoder_advance(&enc_state, !bit_read(temp_parcel, i - 1), &result)) {
@@ -258,14 +272,14 @@ static void subghz_protocol_came_twee_remote_controller(SubGhzBlockGeneric* inst
     uint8_t cnt_parcel = (uint8_t)(instance->data & 0xF);
     uint32_t data = (uint32_t)(instance->data & 0x0FFFFFFFF);
 
-    // The parcel counter only ever runs 0xE..0x0, so there are 15 valid parcels.
+    // The parcel counter only ever runs 0xE..0x0, so the rainbow table has 15 entries.
     // A noisy 54 bit frame or a hand-edited key can still carry 0xF here - clamp to
-    // preserve the existing handling of this unsupported parcel counter.
-    if(cnt_parcel >= CAME_TWEE_PARCEL_COUNT) {
-        cnt_parcel = CAME_TWEE_PARCEL_COUNT - 1;
+    // stay inside the table instead of reading past its end.
+    if(cnt_parcel >= COUNT_OF(came_twee_magic_numbers_xor)) {
+        cnt_parcel = COUNT_OF(came_twee_magic_numbers_xor) - 1;
     }
 
-    data = (data ^ came_twee_magic_xor(cnt_parcel));
+    data = (data ^ came_twee_magic_numbers_xor[cnt_parcel]);
     instance->serial = data;
     data /= 4;
     instance->btn = (data >> 4) & 0x0F;
@@ -426,6 +440,15 @@ void subghz_protocol_decoder_came_twee_feed(void* context, bool level, uint32_t 
     }
 }
 
+/* The parcel counter counts down 0xE..0x0 while held, changing every raw frame in one
+ * burst. Decode first and hash the invariant decrypted serial so one press logs once. */
+static uint32_t subghz_protocol_decoder_came_twee_get_hash_data(void* context) {
+    furi_assert(context);
+    SubGhzProtocolDecoderCameTwee* instance = context;
+    subghz_protocol_came_twee_remote_controller(&instance->generic);
+    return subghz_protocol_decoder_common_get_hash_data_serial(context);
+}
+
 SubGhzProtocolStatus
     subghz_protocol_decoder_came_twee_deserialize(void* context, FlipperFormat* flipper_format) {
     furi_assert(context);
@@ -453,12 +476,13 @@ void subghz_protocol_decoder_came_twee_get_string(void* context, FuriString* out
         output,
         "%s %db\r\n"
         "Key:0x%lX%08lX\r\n"
-        "Btn:%X\r\n"
+        "Sn:%03lX Btn:%X\r\n"
         "DIP:" DIP_PATTERN "\r\n",
         instance->generic.protocol_name,
         instance->generic.data_count_bit,
         code_found_hi,
         code_found_lo,
+        instance->generic.cnt,
         instance->generic.btn,
         CNT_TO_DIP(instance->generic.cnt));
 }

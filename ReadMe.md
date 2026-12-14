@@ -116,7 +116,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - Added: [Filter Scout v1.1 (By mishamyte)](https://github.com/DarkFlippers/filter-scout)
 - Added: [FlipLock v1.1 (By JuanLassoVelasco)](https://github.com/JuanLassoVelasco/fliplock)
 - Added: [Eki Log v0.6 (By xBuneZ)](https://github.com/xBuneZ/eki-log)
-- Sub-GHz: [Add PPA and PPA Static protocols with Add Manually support (28-bit static / 56-bit dynamic) (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/cc8e738692435fdaa3337b5300d1964d3d0698cc)
+- Sub-GHz: [Add PPA protocol with Add Manually support (56-bit dynamic) (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/cc8e738692435fdaa3337b5300d1964d3d0698cc)
 - Updated: [FlipLock v1.2 (By JuanLassoVelasco)](https://github.com/JuanLassoVelasco/fliplock)
 - Updated: [Codex Quotas v1.4 (By MrOlim7)](https://github.com/MrOlim7/codex-quotas-flipper)
 - Updated: [VolorSavanna v1.1 (By Invizabel)](https://github.com/Invizabel/VolorSavanna)
@@ -143,6 +143,13 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [NFC Magic v2.4 (By gornekich)](https://github.com/flipperdevices/flipperzero-firmware/pull/1966)
 - Updated: [Quac! v0.11.0 (By rdefeo)](https://github.com/rdefeo/quac)
 - Added: [Laser Rangefinder v1.0 (By mtoolstec)](https://github.com/mtoolstec/fz-laser-rangefinder) `Req: ZB-LM1A`
+- Sub-GHz: [Fix CAME TWEE emulation sending extra cycles on button hold (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/0e469a6054e0c721d765260d649330354bfb7a81)
+- Sub-GHz: [Fix Nero Radio 56-bit static encoder timings (`4800` baud `208/416 us`, `6 ms` gap, `6` repeats) (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/0e469a6054e0c721d765260d649330354bfb7a81)
+- Sub-GHz: [Restore configured Read frequency and modulation when returning from signal info screen (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/0e469a6054e0c721d765260d649330354bfb7a81)
+- Sub-GHz: [Show signal number before received time in Read list (`1. 15:00:01`) (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/0e469a6054e0c721d765260d649330354bfb7a81)
+- Sub-GHz: [Switch between Read list signals with Up/Down in signal info screen (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/5553e12309bb4bb90b7d5e3f5cf6e7705bc6e2be)
+- Sub-GHz: [Add Holtek HT6P20B 28-bit static protocol (also covers PPA Static) with custom buttons and Add Manually support (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/a1de336bea7320003e440d4dd846f948d7c39507)
+- Sub-GHz: [Show serial and button (`Sn:Btn`) instead of raw key for dynamic protocols and **CAME TWEE** in Read list (with `..` cutoff, `Received at` timestamp, and CAME TWEE burst deduplication) (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/e6b98490add661c12d0364b54faa3329c51fcfee)
 
 <a name="release"></a>
 
