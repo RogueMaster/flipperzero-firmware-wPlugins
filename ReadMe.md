@@ -31,6 +31,7 @@ This software is for experimental purposes only and is not meant for any illegal
 
 - Last Synced/Checked OFW, changes in [commits](https://github.com/flipperdevices/flipperzero-firmware/commits/dev): `2026-12-15 03:30 EST`
 - Last Synced/Checked CFW, changes in [changelog](https://github.com/RogueMaster/flipperzero-firmware-wPlugins/blob/420/CHANGELOG.md): `2026-12-15 03:30 EST`
+- Added: [Bresser Weather v1.0 (By tulpe)](https://github.com/flipperdevices/flipper-application-catalog/pull/1492)
 - Sub-GHz: [Security+ 1.0 & 2.0: decode LiftMaster multi-protocol remotes (1.0 shortened start pulses; 2.0 ~1 ms lead-in burst with ~4.5 ms half-gaps) and fix Security+ 1.0 low-counter / odd-step emulation (By matzi667)](https://github.com/DarkFlippers/unleashed-firmware/issues/1247)
 - Updated: [Metroflip v2.1-beta.1 (By luu176)](https://github.com/luu176/Metroflip)
 - Added: [Archanoid Chess v1.0 (By Prevo128)](https://github.com/Prevo128/archanoid-chess)
@@ -82,7 +83,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - UL: Animations: [Add Happy Holidays, Sleigh Ride, and New Year dolphin animations (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/7aa256f6d73d1e7c89e10d4d4582baf5504c91aa)
 - Animations: [Add Fireplace dolphin animations (By xMasterX)](https://github.com/RogueMaster/flipperzero-firmware-wPlugins/commit/d2f3785b1476189c59898118c79408d3716b22e0)
 - Added: [FlipJump v1.0 (By kolo)](https://github.com/koloideal/FlipJump)
-- Added: [Value Block ditor v1.0 (By yaba)](https://github.com/yaba/flipper-value-block-editor)
+- Added: [Value Block Editor v1.0 (By yaba)](https://github.com/yaba/flipper-value-block-editor)
 - Updated: [NFC Seader v4.3 (By bettse)](https://github.com/bettse/seader)
 - Sub-GHz: [Fix Signal Settings plugin failing to load (Settings plugin is missing or outdated) by exporting `subghz_save_to_file` in the SubGHz app API (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/16bbdfba4ec0580c41c8533fb029e9e1f3b26548)
 - Updated: [Sub Duplicate Finder v1.3.2 (By Endika)](https://github.com/Endika/flipper-sub-dup)
@@ -425,6 +426,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Mind Probe v0.1 (By Miksang)](https://github.com/Miksang/flipper_guessing_game) | `Games` |
 | [Minesweeper Redux v1.7 (By squee72564)](https://github.com/squee72564/F0_Minesweeper_Fap) | `Games` |
 | [Minesweeper v1.2 (By panki27)](https://github.com/panki27/minesweeper) | `Games` |
+| [Mode 7 Demo v0.1 (By CookiePLMonster)](https://github.com/CookiePLMonster/flipper-bakery/tree/main/mode7_demo) - Pseudo-3D rendering demo | `Games` |
 | [Monster Slayer v0.1 (By ratmanZorry)](https://github.com/ratmanZorry/monster_slayer_flipper_zero) | `Games` |
 | [Monty Hall v1.3 (By DevMilanIan)](https://github.com/RogueMaster/flipperzero-firmware-wPlugins/pull/203) | `Games` |
 | [Moon Lander v1.0 (By FToThe3rdPower)](https://github.com/FToThe3rdPower/flipperMoonLander) | `Games` |
@@ -531,7 +533,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Agentic Remote USB/BT v0.28 (By Wet-wr-Labs)](https://github.com/Wet-wr-Labs/claupper) | `Bluetooth`, `USB` |
 | [AI Composer v1.0 (By TheProductAgency)](https://github.com/TheProductAgency/flipper-ai-composer) | `Media` |
 | [Air Level v1.0 (By jamisonderek)](https://github.com/jamisonderek/flipper-zero-tutorials/tree/main/vgm/air_level) `Req: Video Game Module By Flipper Devices` | `Tools` |
-| [AirRounds v0.2 (By pavelzaitsau)](https://github.com/pavelzaitsau/airrounds) - Passive Wi-Fi diagnostics `Req: ESP32-S2 WiFi DevBoard with AirRounds Firmware` | `GPIO/ESP32` |
+| [AirRounds v0.4 (By pavelzaitsau)](https://github.com/pavelzaitsau/airrounds) - Passive Wi-Fi diagnostics `Req: ESP32-S2 WiFi DevBoard with AirRounds Firmware` | `GPIO/ESP32` |
 | [Air Stats v1.0 (By thevan4)](https://github.com/thevan4/flipper-air-stats) Req: [See App Readme For Supported Modules](https://github.com/RogueMaster/flipperzero-firmware-wPlugins/blob/420/applications/external/air_stats/README.md) | `GPIO` |
 | [Alcohol Calc v1.0 (By vtlklr)](https://github.com/vtlklr/alcohol_calc) | `Tools` |
 | [Allstar Firefly v0.1 (By jlaughter)](https://github.com/jlaughter/flipper-allstar-firefly) - Gate remote decoder/encoder | `Sub-GHz` |
@@ -590,6 +592,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [BPM Tapper v1.3 (By panki27)](https://github.com/panki27/bpm-tapper) | `Media` |
 | [Brainfuck v1.5 (By nymda)](https://github.com/nymda/FlipperZeroBrainfuck) - Programming interpreter and editor | `Tools` |
 | [BreachMap v1.0 (By Gerijacki)](https://github.com/Gerijacki/BreachMap) - Physical security assessment notebook | `Tools` |
+| [Bresser Weather v1.0 (By tulpe)](https://github.com/vindolin/flipperzero-bresser-weather) - Bresser 5-in-1/6-in-1 receiver | `Sub-GHz` |
 | [BT Audio v1.2 (By FatherDivine)](https://github.com/FatherDivine/flipperzero-mayhem/tree/bt_audio/flipper_companion_apps/bt_audio) `Req: ESP32 w BT` & [This FW](https://github.com/RogueMaster/flipperzero-firmware-wPlugins/tree/420/applications/external/bt_audio/.esp32_firmware) | `GPIO/ESP32` |
 | [BT Remote for Kodi v1.2 (Remixed By coded-with-claws)](https://github.com/coded-with-claws/flipperzero-tools/tree/main/applications_user/bt_hid_kodi) | `Bluetooth` |
 | [BT Trigger v1.5 (By Nem0oo)](https://github.com/Nem0oo/flipper-zero_ios-bluetooth-trigger) - Bluetooth camera intervalometer | `Bluetooth` |
@@ -1132,6 +1135,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Samsung AC (Full) v1.0 (By xMasterX)](https://github.com/xMasterX/all-the-plugins) | `Infrared` |
 | [Samsung AC Remote v1.0 (By dappermint)](https://github.com/dappermint/samsung-ac-remote-flipper-app) | `Infrared` |
 | [San Morse v1.0.1 (By sanjorgek)](https://github.com/sanjorgek/san-morse-flipper) | `Tools` |
+| [SD Card Mounter v0.1 (By Aaronjamt)](https://github.com/aaronjamt/flipperzero-sd-mounter) | `USB` |
 | [SD Info v0.1 (By Sladkisnovraper)](https://github.com/Sladkisnovraper/SD-Info-For-Flipper-Zero) | `Tools` |
 | [SD SPI v0.5 (By Gl1tchub)](https://github.com/Gl1tchub/Flipperzero-SD-SPI) `Req: External SD Board` | `GPIO` |
 | [Security+ PIN v1.0 (By zero-mega & xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/e6ded9b108454b30a3e710295e6d2b7fd146e188) | `Sub-GHz` |
@@ -1271,7 +1275,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [USB PurpleCheck v0.3 (By RogerF5)](https://github.com/RogerF5-Security/USB-PurpleCheck) - USB security control assessment | `USB` |
 | [UUlm Card Zero v1.0 (By mowi12)](https://github.com/mowi12/uulm-card-zero) | `NFC` |
 | [UV Meter v1.0 (By michaelbaisch)](https://github.com/michaelbaisch/uv_meter) `Req: AS7331` | `GPIO/Sensors` |
-| [Value Block ditor v1.0 (By yaba)](https://github.com/yaba/flipper-value-block-editor) | `NFC` |
+| [Value Block Editor v1.0 (By yaba)](https://github.com/yaba/flipper-value-block-editor) | `NFC` |
 | [Varta v1.1 (By mishamyte)](https://github.com/DarkFlippers/varta) - Varta-M intercom key tools | `RFID` |
 | [VaultFlipper v0.1 - Offline Bitwarden/Vaultwarden vault and USB login keyboard (By Sven Würth / its-sven)](https://github.com/its-sven/vaultflipper) | `Tools` |
 | [VB Migration Assistant v1.3 (By GMMan)](https://github.com/GMMan/flipperzero-vb-migrate) - Vital Bracelet character transfer | `NFC` |
@@ -1282,7 +1286,6 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Video Player v0.4 (By LTVA1)](https://github.com/LTVA1/flipper-zero-video-player) | `Media` |
 | [VIN Decoder v0.2 (By evillero)](https://github.com/evillero/vin_decoder) | `Tools` |
 | [VK Thermo v1.1 (By VivoKey)](https://github.com/VivoKey/vkthermo-flipper) | `NFC` |
-| [VL6180X Distance Sensor I2C v0.1 (By kdiller713)](https://github.com/kdiller713/public-FlipperApps/tree/main/vl6180x) `Req: Adafruit VL6180X` | `GPIO/Sensors` |
 | [VL6180X Distance Sensor I2C v0.1 (By kdiller713)](https://github.com/kdiller713/public-FlipperApps/tree/main/vl6180x) `Req: Adafruit VL6180X` | `GPIO/Sensors` |
 | [Volt Probe v1.0 (By Leeak82)](https://github.com/Leeak82/Volt-Probe) | `GPIO` |
 | [Voltage Calculator v1.0 (By HappyAmos)](https://github.com/HappyAmos/Flipper_FAPS) | `Tools` |
