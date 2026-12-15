@@ -178,6 +178,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [Filter Scout v1.5 (By mishamyte)](https://github.com/DarkFlippers/filter-scout)
 - Added: [Push/Fold v1.3 (By xnl-h4ck3r)](https://github.com/xnl-h4ck3r/flipper)
 - UL: Bad USB: [Add keyboard layout aliases and a built-in en-US fallback (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/d29bf13a6d157ab26aaedddbbb052851ace2352d)
+- OFW: LFRFID: [Add PyramidExt for Pyramid cards that aren't 26 bit (By bettse)](https://github.com/flipperdevices/flipperzero-firmware/pull/4553)
 
 <a name="release"></a>
 

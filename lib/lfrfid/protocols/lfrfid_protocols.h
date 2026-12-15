@@ -37,6 +37,7 @@ typedef enum {
     LFRFIDProtocolNoralsy,
     LFRFIDProtocolInstaFob,
     LFRFIDProtocolIndala224,
+    LFRFIDProtocolPyramidExt,
 
     LFRFIDProtocolMax,
 } LFRFIDProtocol;
