@@ -179,6 +179,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - Added: [Push/Fold v1.3 (By xnl-h4ck3r)](https://github.com/xnl-h4ck3r/flipper)
 - UL: Bad USB: [Add keyboard layout aliases and a built-in en-US fallback (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/d29bf13a6d157ab26aaedddbbb052851ace2352d)
 - OFW: LFRFID: [Add PyramidExt for Pyramid cards that aren't 26 bit (By bettse)](https://github.com/flipperdevices/flipperzero-firmware/pull/4553)
+- Sub-GHz: [Nero Radio static 56/57-bit: add CRC-16 support, hold-counter simulation while held, custom/editable buttons, and Add Manually (`434.42 AM650`) (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/9b37499068bf5855b5c086565ea4935bf87eef6b)
 
 <a name="release"></a>
 
