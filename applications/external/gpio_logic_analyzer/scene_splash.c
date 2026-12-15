@@ -24,10 +24,10 @@
 #include "gpio_analyzer.h"
 
 // Auto-advance delay in milliseconds
-#define GA_SPLASH_DELAY_MS  3000U
+#define GA_SPLASH_DELAY_MS 3000U
 
 // Custom event fired when the timer expires
-#define GA_SPLASH_TIMER_DONE  0U
+#define GA_SPLASH_TIMER_DONE 0U
 
 // ============================================================
 // Splash timer callback (FreeRTOS timer service task)
@@ -74,8 +74,8 @@ static void ga_splash_draw_cb(Canvas* canvas, void* model) {
     // "github.com/UberGuidoZ" = 21 chars * 6 = 126px, x=(128-126)/2 = 1
     // ----------------------------------------------------------
     canvas_set_font(canvas, FontKeyboard);
-    canvas_draw_str(canvas,  7, 54, "v2.01 by UberGuidoZ");
-    canvas_draw_str(canvas,  1, 62, "github.com/UberGuidoZ");
+    canvas_draw_str(canvas, 7, 54, "v2.01 by UberGuidoZ");
+    canvas_draw_str(canvas, 1, 62, "github.com/UberGuidoZ");
 }
 
 // ============================================================
@@ -120,8 +120,7 @@ void scene_splash_on_enter(void* context) {
 
     // Allocate a one-shot timer. It is freed in on_exit so the
     // callback cannot fire after the scene has been torn down.
-    app->splash_timer = furi_timer_alloc(
-        ga_splash_timer_cb, FuriTimerTypeOnce, app);
+    app->splash_timer = furi_timer_alloc(ga_splash_timer_cb, FuriTimerTypeOnce, app);
     furi_check(app->splash_timer != NULL);
     furi_timer_start(app->splash_timer, GA_SPLASH_DELAY_MS);
 
@@ -132,8 +131,7 @@ bool scene_splash_on_event(void* context, SceneManagerEvent event) {
     GpioAnalyzer* app = (GpioAnalyzer*)context;
     furi_check(app != NULL);
 
-    if(event.type == SceneManagerEventTypeCustom &&
-       event.event == GA_SPLASH_TIMER_DONE) {
+    if(event.type == SceneManagerEventTypeCustom && event.event == GA_SPLASH_TIMER_DONE) {
         // Stop and free the timer before transitioning so it cannot
         // double-fire if the user tapped a key and the timer also
         // expired in the same tick.

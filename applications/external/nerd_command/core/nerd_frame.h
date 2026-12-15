@@ -18,7 +18,7 @@ enum {
     FRAME_PS_CONFIG = 8,
 };
 
-#define FRAME_HEADER_LEN 4
+#define FRAME_HEADER_LEN  4
 #define FRAME_MAX_PAYLOAD 0xFFFFFF
 
 // Writes the 4-byte header into out[0..3]. length must be <= FRAME_MAX_PAYLOAD.

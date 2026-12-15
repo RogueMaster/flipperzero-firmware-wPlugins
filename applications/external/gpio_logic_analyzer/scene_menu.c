@@ -26,24 +26,10 @@ void scene_menu_on_enter(void* context) {
     submenu_reset(app->submenu);
     submenu_set_header(app->submenu, "GPIO Logic Analyzer");
 
+    submenu_add_item(app->submenu, "Start Analyzer", GaEventMenuStart, ga_menu_submenu_cb, app);
     submenu_add_item(
-        app->submenu,
-        "Start Analyzer",
-        GaEventMenuStart,
-        ga_menu_submenu_cb,
-        app);
-    submenu_add_item(
-        app->submenu,
-        "Instructions",
-        GaEventMenuInstructions,
-        ga_menu_submenu_cb,
-        app);
-    submenu_add_item(
-        app->submenu,
-        "About",
-        GaEventMenuAbout,
-        ga_menu_submenu_cb,
-        app);
+        app->submenu, "Instructions", GaEventMenuInstructions, ga_menu_submenu_cb, app);
+    submenu_add_item(app->submenu, "About", GaEventMenuAbout, ga_menu_submenu_cb, app);
 
     view_dispatcher_switch_to_view(app->view_dispatcher, GaViewMenu);
 }

@@ -43,8 +43,8 @@ static void sm_splash_draw_cb(Canvas* canvas, void* model) {
     // ----------------------------------------------------------
     canvas_draw_line(canvas, 10, 44, 118, 44);
     canvas_set_font(canvas, FontKeyboard);
-    canvas_draw_str(canvas,  7, 54, "v1.11 by UberGuidoZ");
-    canvas_draw_str(canvas,  1, 62, "github.com/UberGuidoZ");
+    canvas_draw_str(canvas, 7, 54, "v1.11 by UberGuidoZ");
+    canvas_draw_str(canvas, 1, 62, "github.com/UberGuidoZ");
 }
 
 // ============================================================
@@ -90,8 +90,7 @@ bool scene_splash_on_event(void* context, SceneManagerEvent event) {
     SmartMeterApp* app = (SmartMeterApp*)context;
     furi_check(app != NULL);
 
-    if(event.type == SceneManagerEventTypeCustom &&
-       event.event == SM_SPLASH_TIMER_DONE) {
+    if(event.type == SceneManagerEventTypeCustom && event.event == SM_SPLASH_TIMER_DONE) {
         if(app->splash_timer != NULL) {
             furi_timer_stop(app->splash_timer);
             furi_timer_free(app->splash_timer);

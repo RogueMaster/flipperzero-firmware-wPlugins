@@ -5,7 +5,8 @@
 // ---- Encoder ---------------------------------------------------------------
 
 static void emit_le(nbuf_t* b, uint64_t v, int bytes) {
-    for(int i = 0; i < bytes; i++) nbuf_u8(b, (uint8_t)(v >> (i * 8)));
+    for(int i = 0; i < bytes; i++)
+        nbuf_u8(b, (uint8_t)(v >> (i * 8)));
 }
 
 void opack_emit_null(nbuf_t* b) {
@@ -127,7 +128,8 @@ static int rd_unsigned(op_parser_t* p, int n, uint64_t* out) {
         return -1;
     }
     uint64_t v = 0;
-    for(int i = 0; i < n; i++) v |= (uint64_t)p->src[p->pos + i] << (i * 8);
+    for(int i = 0; i < n; i++)
+        v |= (uint64_t)p->src[p->pos + i] << (i * 8);
     p->pos += n;
     *out = v;
     return 0;
@@ -169,8 +171,15 @@ static int parse_value(op_parser_t* p);
 
 // Reads a length according to the small/1/2/4 byte scheme shared by strings
 // and byte arrays. `small_max` is the inclusive tag below which len = tag-base.
-static int read_lenclass(op_parser_t* p, uint8_t tag, uint8_t small_max, uint8_t base,
-                         uint8_t t1, uint8_t t2, uint8_t t4, size_t* out) {
+static int read_lenclass(
+    op_parser_t* p,
+    uint8_t tag,
+    uint8_t small_max,
+    uint8_t base,
+    uint8_t t1,
+    uint8_t t2,
+    uint8_t t4,
+    size_t* out) {
     uint64_t u;
     if(tag <= small_max) {
         *out = (size_t)(tag - base);
@@ -386,10 +395,14 @@ static int parse_value(op_parser_t* p) {
     return -1;
 }
 
-int opack_parse(const uint8_t* data, size_t len,
-                op_node_t* node_pool, int node_cap,
-                int* uid_pool, int uid_cap,
-                op_parser_t* out) {
+int opack_parse(
+    const uint8_t* data,
+    size_t len,
+    op_node_t* node_pool,
+    int node_cap,
+    int* uid_pool,
+    int uid_cap,
+    op_parser_t* out) {
     out->nodes = node_pool;
     out->node_cap = node_cap;
     out->node_len = 0;

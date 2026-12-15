@@ -49,15 +49,18 @@ static NerdApp* nerd_app_alloc(void) {
     app->text_input = text_input_alloc();
     app->widget = widget_alloc();
 
-    view_dispatcher_add_view(app->view_dispatcher, NerdViewSubmenu, submenu_get_view(app->submenu));
-    view_dispatcher_add_view(app->view_dispatcher, NerdViewDialog, dialog_ex_get_view(app->dialog));
+    view_dispatcher_add_view(
+        app->view_dispatcher, NerdViewSubmenu, submenu_get_view(app->submenu));
+    view_dispatcher_add_view(
+        app->view_dispatcher, NerdViewDialog, dialog_ex_get_view(app->dialog));
     view_dispatcher_add_view(
         app->view_dispatcher, NerdViewTextInput, text_input_get_view(app->text_input));
     view_dispatcher_add_view(app->view_dispatcher, NerdViewWidget, widget_get_view(app->widget));
 
     app->mutex = furi_mutex_alloc(FuriMutexTypeNormal);
     app->link_flags = furi_event_flag_alloc();
-    app->pin_sem = furi_semaphore_alloc(8, 0); // starts empty; headroom avoids over-release asserts
+    app->pin_sem =
+        furi_semaphore_alloc(8, 0); // starts empty; headroom avoids over-release asserts
     app->rx_stream = furi_stream_buffer_alloc(2048, 1);
     app->l2cap_rx = furi_stream_buffer_alloc(8192, 1);
 

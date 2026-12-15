@@ -15,14 +15,14 @@
 
 typedef struct {
     uint32_t d[BN_MAX_LIMBS]; // little-endian limbs; limbs >= n are always 0
-    int n;                    // significant limb count (0 == value 0)
+    int n; // significant limb count (0 == value 0)
 } bn_t;
 
 typedef struct {
-    bn_t N;         // modulus
-    int n;          // N's limb count
+    bn_t N; // modulus
+    int n; // N's limb count
     uint32_t n0inv; // -N[0]^{-1} mod 2^32
-    bn_t rr;        // R^2 mod N, R = 2^(32*n)
+    bn_t rr; // R^2 mod N, R = 2^(32*n)
 } bn_mont_t;
 
 void bn_zero(bn_t* a);
@@ -44,9 +44,9 @@ int bn_is_zero(const bn_t* a);
 int bn_bitlen(const bn_t* a);
 int bn_get_bit(const bn_t* a, int i);
 
-void bn_add(bn_t* r, const bn_t* a, const bn_t* b);        // r = a + b
-void bn_sub(bn_t* r, const bn_t* a, const bn_t* b);        // r = a - b, requires a >= b
-void bn_mul(bn_t* r, const bn_t* a, const bn_t* b);        // r = a * b (schoolbook)
+void bn_add(bn_t* r, const bn_t* a, const bn_t* b); // r = a + b
+void bn_sub(bn_t* r, const bn_t* a, const bn_t* b); // r = a - b, requires a >= b
+void bn_mul(bn_t* r, const bn_t* a, const bn_t* b); // r = a * b (schoolbook)
 
 // Montgomery context for modulus N (N must be odd). Returns 0 on success.
 int bn_mont_init(bn_mont_t* m, const bn_t* N);

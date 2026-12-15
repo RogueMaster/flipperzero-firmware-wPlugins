@@ -29,9 +29,9 @@
 // Frequency and sample rate tables
 // ============================================================
 static const uint32_t k_frequencies[SM_FREQ_COUNT] = {
-    433920000U,   // 433.92 MHz - some water meters
-    868300000U,   // 868.30 MHz - EU electric / gas
-    915000000U,   // 915.00 MHz - US electric / gas (ERT/SCM)
+    433920000U, // 433.92 MHz - some water meters
+    868300000U, // 868.30 MHz - EU electric / gas
+    915000000U, // 915.00 MHz - US electric / gas (ERT/SCM)
 };
 
 static const char* const k_freq_labels[SM_FREQ_COUNT] = {
@@ -41,11 +41,11 @@ static const char* const k_freq_labels[SM_FREQ_COUNT] = {
 };
 
 static const uint32_t k_sample_rates[SM_RATE_COUNT] = {
-    100U,    //  100 ms - 13s  history
-    250U,    //  250 ms - 32s  history
-    500U,    //  500 ms - 64s  history (default)
-    1000U,   // 1000 ms - 128s history
-    2000U,   // 2000 ms - 256s history
+    100U, //  100 ms - 13s  history
+    250U, //  250 ms - 32s  history
+    500U, //  500 ms - 64s  history (default)
+    1000U, // 1000 ms - 128s history
+    2000U, // 2000 ms - 256s history
 };
 
 static const char* const k_rate_labels[SM_RATE_COUNT] = {
@@ -91,22 +91,22 @@ static void sm_radio_restart(SmartMeterApp* app) {
 static void sm_reset_stats(SmartMeterApp* app) {
     furi_check(app != NULL);
     furi_mutex_acquire(app->mutex, FuriWaitForever);
-    app->burst_count          = 0U;
-    app->last_burst_tick      = 0U;
-    app->last_interval_ms     = 0U;
-    app->avg_interval_ms      = 0U;
-    app->burst_ts_head        = 0U;
-    app->burst_ts_count       = 0U;
-    app->tx_per_min           = 0U;
-    app->burst_enter_tick     = 0U;
-    app->burst_sample_count   = 0U;
-    app->last_burst_samples   = 0U;
-    app->in_burst             = false;
-    app->burst_above          = 0U;
-    app->burst_below          = 0U;
+    app->burst_count = 0U;
+    app->last_burst_tick = 0U;
+    app->last_interval_ms = 0U;
+    app->avg_interval_ms = 0U;
+    app->burst_ts_head = 0U;
+    app->burst_ts_count = 0U;
+    app->tx_per_min = 0U;
+    app->burst_enter_tick = 0U;
+    app->burst_sample_count = 0U;
+    app->last_burst_samples = 0U;
+    app->in_burst = false;
+    app->burst_above = 0U;
+    app->burst_below = 0U;
     // Clear the RSSI history so the waveform starts fresh.
     memset(app->rssi_history, (uint8_t)SM_RSSI_MIN_DBM, sizeof(app->rssi_history));
-    app->rssi_head  = 0U;
+    app->rssi_head = 0U;
     app->rssi_count = 0U;
     furi_mutex_release(app->mutex);
 }
@@ -124,9 +124,12 @@ static void sm_sample_timer_cb(void* context) {
         // Read RSSI from CC1101.
         float rssi_f = furi_hal_subghz_get_rssi();
         int8_t rssi;
-        if(rssi_f      <= (float)SM_RSSI_MIN_DBM) rssi = (int8_t)SM_RSSI_MIN_DBM;
-        else if(rssi_f >= (float)SM_RSSI_MAX_DBM) rssi = (int8_t)SM_RSSI_MAX_DBM;
-        else                                       rssi = (int8_t)rssi_f;
+        if(rssi_f <= (float)SM_RSSI_MIN_DBM)
+            rssi = (int8_t)SM_RSSI_MIN_DBM;
+        else if(rssi_f >= (float)SM_RSSI_MAX_DBM)
+            rssi = (int8_t)SM_RSSI_MAX_DBM;
+        else
+            rssi = (int8_t)rssi_f;
 
         app->rssi_current = rssi;
 
@@ -143,10 +146,10 @@ static void sm_sample_timer_cb(void* context) {
             if(above) {
                 app->burst_above++;
                 if(app->burst_above >= SM_BURST_ENTER_SAMPLES) {
-                    app->in_burst           = true;
-                    app->burst_below        = 0U;
+                    app->in_burst = true;
+                    app->burst_below = 0U;
                     app->burst_sample_count = app->burst_above;
-                    app->burst_enter_tick   = furi_get_tick();
+                    app->burst_enter_tick = furi_get_tick();
                 }
             } else {
                 app->burst_above = 0U;
@@ -160,10 +163,10 @@ static void sm_sample_timer_cb(void* context) {
                 app->burst_below++;
                 if(app->burst_below >= SM_BURST_EXIT_SAMPLES) {
                     // Burst ended - record all stats.
-                    app->in_burst             = false;
-                    app->burst_above          = 0U;
-                    app->last_burst_samples   = app->burst_sample_count;
-                    app->burst_sample_count   = 0U;
+                    app->in_burst = false;
+                    app->burst_above = 0U;
+                    app->last_burst_samples = app->burst_sample_count;
+                    app->burst_sample_count = 0U;
 
                     uint32_t now = furi_get_tick();
 
@@ -182,8 +185,7 @@ static void sm_sample_timer_cb(void* context) {
 
                     // Tx/min: store timestamp in circular buffer.
                     app->burst_timestamps[app->burst_ts_head] = now;
-                    app->burst_ts_head =
-                        (uint8_t)((app->burst_ts_head + 1U) % 30U);
+                    app->burst_ts_head = (uint8_t)((app->burst_ts_head + 1U) % 30U);
                     if(app->burst_ts_count < 30U) app->burst_ts_count++;
 
                     // Count entries within the last 60 seconds.
@@ -224,7 +226,10 @@ static void sm_monitor_draw_cb(Canvas* canvas, void* model) {
 
     // Right side: frequency, rate, and paused indicator.
     char hdr[24];
-    snprintf(hdr, sizeof(hdr), "%s %s%s",
+    snprintf(
+        hdr,
+        sizeof(hdr),
+        "%s %s%s",
         k_freq_labels[app->freq_index],
         k_rate_labels[app->rate_index],
         app->monitoring ? "" : " II");
@@ -232,44 +237,50 @@ static void sm_monitor_draw_cb(Canvas* canvas, void* model) {
     canvas_draw_str(canvas, (int32_t)(SM_SCREEN_W - 1U - hw), 7, hdr);
 
     // Separator
-    canvas_draw_line(canvas, 0, (int32_t)(SM_HEADER_H - 1U),
-                     (int32_t)(SM_SCREEN_W - 1U), (int32_t)(SM_HEADER_H - 1U));
+    canvas_draw_line(
+        canvas,
+        0,
+        (int32_t)(SM_HEADER_H - 1U),
+        (int32_t)(SM_SCREEN_W - 1U),
+        (int32_t)(SM_HEADER_H - 1U));
 
     // ----------------------------------------------------------
     // RSSI waveform (bar graph, newest = rightmost column)
     // ----------------------------------------------------------
-    uint32_t count      = app->rssi_count;
-    uint32_t head       = app->rssi_head;
-    uint32_t show       = count < SM_WAVE_W ? count : SM_WAVE_W;
+    uint32_t count = app->rssi_count;
+    uint32_t head = app->rssi_head;
+    uint32_t show = count < SM_WAVE_W ? count : SM_WAVE_W;
     uint32_t oldest_idx = count < SM_HISTORY_SIZE ? 0U : head;
 
     for(uint32_t s = 0U; s < show; s++) {
-        uint32_t x          = SM_WAVE_W - show + s;
+        uint32_t x = SM_WAVE_W - show + s;
         uint32_t sample_idx = (oldest_idx + s) % SM_HISTORY_SIZE;
-        int8_t   rssi       = app->rssi_history[sample_idx];
+        int8_t rssi = app->rssi_history[sample_idx];
 
         int32_t h = ((int32_t)rssi - SM_RSSI_MIN_DBM) * (int32_t)SM_WAVE_H / SM_RSSI_RANGE;
-        if(h < 0)              h = 0;
+        if(h < 0) h = 0;
         if(h > (int32_t)SM_WAVE_H) h = (int32_t)SM_WAVE_H;
 
         if(h > 0) {
             canvas_draw_line(
                 canvas,
-                (int32_t)x, (int32_t)SM_WAVE_Y_BOT,
-                (int32_t)x, (int32_t)SM_WAVE_Y_BOT - h + 1);
+                (int32_t)x,
+                (int32_t)SM_WAVE_Y_BOT,
+                (int32_t)x,
+                (int32_t)SM_WAVE_Y_BOT - h + 1);
         }
     }
 
     // ----------------------------------------------------------
     // Threshold line (2-on, 2-off dashed across full width)
     // ----------------------------------------------------------
-    int32_t thr_h = ((int32_t)app->threshold_dbm - SM_RSSI_MIN_DBM) *
-                    (int32_t)SM_WAVE_H / SM_RSSI_RANGE;
-    if(thr_h < 0)               thr_h = 0;
+    int32_t thr_h =
+        ((int32_t)app->threshold_dbm - SM_RSSI_MIN_DBM) * (int32_t)SM_WAVE_H / SM_RSSI_RANGE;
+    if(thr_h < 0) thr_h = 0;
     if(thr_h > (int32_t)SM_WAVE_H) thr_h = (int32_t)SM_WAVE_H;
     int32_t thr_y = (int32_t)SM_WAVE_Y_BOT - thr_h;
     for(int32_t x = 0; x < (int32_t)SM_SCREEN_W; x += 4) {
-        canvas_draw_dot(canvas, x,     thr_y);
+        canvas_draw_dot(canvas, x, thr_y);
         canvas_draw_dot(canvas, x + 1, thr_y);
     }
 
@@ -278,7 +289,10 @@ static void sm_monitor_draw_cb(Canvas* canvas, void* model) {
     // ----------------------------------------------------------
     canvas_set_font(canvas, FontKeyboard);
     char s1[20];
-    snprintf(s1, sizeof(s1), "%4ddBm C:%03lu %2u/m",
+    snprintf(
+        s1,
+        sizeof(s1),
+        "%4ddBm C:%03lu %2u/m",
         (int)app->rssi_current,
         (unsigned long)app->burst_count,
         (unsigned)app->tx_per_min);
@@ -297,21 +311,19 @@ static void sm_monitor_draw_cb(Canvas* canvas, void* model) {
         snprintf(s2, sizeof(s2), "Thr:%3ddBm", (int)app->threshold_dbm);
     } else {
         uint32_t lst_s = app->last_interval_ms / 1000U;
-        uint32_t avg_s = app->avg_interval_ms  / 1000U;
+        uint32_t avg_s = app->avg_interval_ms / 1000U;
         if(lst_s > 999U) lst_s = 999U;
         if(avg_s > 999U) avg_s = 999U;
 
         const char* hint = "";
         if(app->last_burst_samples <= 2U) {
-            hint = " ~SCM";   // brief: consistent with meter packet
+            hint = " ~SCM"; // brief: consistent with meter packet
         } else if(app->last_burst_samples >= 4U) {
-            hint = " INT?";   // sustained: likely interference
+            hint = " INT?"; // sustained: likely interference
         }
 
-        snprintf(s2, sizeof(s2), "I:%3lus A:%3lus%s",
-            (unsigned long)lst_s,
-            (unsigned long)avg_s,
-            hint);
+        snprintf(
+            s2, sizeof(s2), "I:%3lus A:%3lus%s", (unsigned long)lst_s, (unsigned long)avg_s, hint);
     }
     canvas_draw_str(canvas, 0, (int32_t)SM_STATS2_Y, s2);
 
@@ -333,24 +345,19 @@ static bool sm_monitor_input_cb(InputEvent* event, void* context) {
                 app->ok_long_consumed = false;
                 return true;
             }
-            view_dispatcher_send_custom_event(
-                app->view_dispatcher, SmEventMonitorToggle);
+            view_dispatcher_send_custom_event(app->view_dispatcher, SmEventMonitorToggle);
             return true;
         case InputKeyUp:
-            view_dispatcher_send_custom_event(
-                app->view_dispatcher, SmEventMonitorThreshUp);
+            view_dispatcher_send_custom_event(app->view_dispatcher, SmEventMonitorThreshUp);
             return true;
         case InputKeyDown:
-            view_dispatcher_send_custom_event(
-                app->view_dispatcher, SmEventMonitorThreshDown);
+            view_dispatcher_send_custom_event(app->view_dispatcher, SmEventMonitorThreshDown);
             return true;
         case InputKeyLeft:
-            view_dispatcher_send_custom_event(
-                app->view_dispatcher, SmEventMonitorFreqPrev);
+            view_dispatcher_send_custom_event(app->view_dispatcher, SmEventMonitorFreqPrev);
             return true;
         case InputKeyRight:
-            view_dispatcher_send_custom_event(
-                app->view_dispatcher, SmEventMonitorFreqNext);
+            view_dispatcher_send_custom_event(app->view_dispatcher, SmEventMonitorFreqNext);
             return true;
         default:
             break;
@@ -359,16 +366,13 @@ static bool sm_monitor_input_cb(InputEvent* event, void* context) {
         switch(event->key) {
         case InputKeyOk:
             app->ok_long_consumed = true;
-            view_dispatcher_send_custom_event(
-                app->view_dispatcher, SmEventMonitorReset);
+            view_dispatcher_send_custom_event(app->view_dispatcher, SmEventMonitorReset);
             return true;
         case InputKeyUp:
-            view_dispatcher_send_custom_event(
-                app->view_dispatcher, SmEventMonitorRateUp);
+            view_dispatcher_send_custom_event(app->view_dispatcher, SmEventMonitorRateUp);
             return true;
         case InputKeyDown:
-            view_dispatcher_send_custom_event(
-                app->view_dispatcher, SmEventMonitorRateDown);
+            view_dispatcher_send_custom_event(app->view_dispatcher, SmEventMonitorRateDown);
             return true;
         default:
             break;
@@ -391,8 +395,7 @@ void scene_monitor_setup_view(SmartMeterApp* app) {
     view_set_input_callback(app->view_monitor, sm_monitor_input_cb);
     view_set_context(app->view_monitor, app);
 
-    view_allocate_model(
-        app->view_monitor, ViewModelTypeLockFree, sizeof(SmMonitorModel));
+    view_allocate_model(app->view_monitor, ViewModelTypeLockFree, sizeof(SmMonitorModel));
 
     SmMonitorModel* m = view_get_model(app->view_monitor);
     if(m != NULL) m->app = app;
@@ -424,7 +427,6 @@ bool scene_monitor_on_event(void* context, SceneManagerEvent event) {
     if(event.type != SceneManagerEventTypeCustom) return false;
 
     switch(event.event) {
-
     case SmEventMonitorToggle:
         app->monitoring = !app->monitoring;
         return true;
@@ -452,8 +454,8 @@ bool scene_monitor_on_event(void* context, SceneManagerEvent event) {
         return true;
 
     case SmEventMonitorFreqPrev:
-        app->freq_index = (uint8_t)(
-            app->freq_index > 0U ? app->freq_index - 1U : SM_FREQ_COUNT - 1U);
+        app->freq_index =
+            (uint8_t)(app->freq_index > 0U ? app->freq_index - 1U : SM_FREQ_COUNT - 1U);
         sm_radio_restart(app);
         sm_reset_stats(app);
         return true;

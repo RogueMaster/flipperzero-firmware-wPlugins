@@ -19,9 +19,9 @@ void scene_menu_on_enter(void* context) {
     submenu_reset(app->submenu_menu);
     submenu_set_header(app->submenu_menu, "Smart Meter Monitor");
 
-    submenu_add_item(app->submenu_menu, "Start Monitor",  SmEventMenuStart, sm_menu_cb, app);
-    submenu_add_item(app->submenu_menu, "Instructions",   SmEventMenuInstr, sm_menu_cb, app);
-    submenu_add_item(app->submenu_menu, "About",          SmEventMenuAbout, sm_menu_cb, app);
+    submenu_add_item(app->submenu_menu, "Start Monitor", SmEventMenuStart, sm_menu_cb, app);
+    submenu_add_item(app->submenu_menu, "Instructions", SmEventMenuInstr, sm_menu_cb, app);
+    submenu_add_item(app->submenu_menu, "About", SmEventMenuAbout, sm_menu_cb, app);
 
     view_dispatcher_switch_to_view(app->view_dispatcher, SmViewMenu);
 }

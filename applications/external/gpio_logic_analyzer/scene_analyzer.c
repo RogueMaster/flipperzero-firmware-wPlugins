@@ -41,35 +41,49 @@ static const GpioPin* const k_pins[GA_PIN_COUNT] = {
 };
 
 static const char* const k_pin_labels[GA_PIN_COUNT] = {
-    "A7", "A6", "A4", "B3", "B2", "C3", "C1", "C0",
+    "A7",
+    "A6",
+    "A4",
+    "B3",
+    "B2",
+    "C3",
+    "C1",
+    "C0",
 };
 
 // CSV column header names (must match k_pin_labels order)
 static const char* const k_csv_headers[GA_PIN_COUNT] = {
-    "A7", "A6", "A4", "B3", "B2", "C3", "C1", "C0",
+    "A7",
+    "A6",
+    "A4",
+    "B3",
+    "B2",
+    "C3",
+    "C1",
+    "C0",
 };
 
 // Pre-computed top-pixel y for each channel row.
 static const uint8_t k_row_top[GA_PIN_COUNT] = {
-    GA_HEADER_H + 0U * GA_ROW_H,  //  9
-    GA_HEADER_H + 1U * GA_ROW_H,  // 16
-    GA_HEADER_H + 2U * GA_ROW_H,  // 23
-    GA_HEADER_H + 3U * GA_ROW_H,  // 30
-    GA_HEADER_H + 4U * GA_ROW_H,  // 37
-    GA_HEADER_H + 5U * GA_ROW_H,  // 44
-    GA_HEADER_H + 6U * GA_ROW_H,  // 51
-    GA_HEADER_H + 7U * GA_ROW_H,  // 58
+    GA_HEADER_H + 0U * GA_ROW_H, //  9
+    GA_HEADER_H + 1U * GA_ROW_H, // 16
+    GA_HEADER_H + 2U * GA_ROW_H, // 23
+    GA_HEADER_H + 3U * GA_ROW_H, // 30
+    GA_HEADER_H + 4U * GA_ROW_H, // 37
+    GA_HEADER_H + 5U * GA_ROW_H, // 44
+    GA_HEADER_H + 6U * GA_ROW_H, // 51
+    GA_HEADER_H + 7U * GA_ROW_H, // 58
 };
 
 // ============================================================
 // Sample rate table
 // ============================================================
 static const uint32_t k_sample_rates[GA_RATE_COUNT] = {
-    10U,   // 10  Hz -- 100 ms
-    50U,   // 50  Hz -- 20  ms
-    100U,  // 100 Hz -- 10  ms
-    200U,  // 200 Hz -- 5   ms
-    500U,  // 500 Hz -- 2   ms
+    10U, // 10  Hz -- 100 ms
+    50U, // 50  Hz -- 20  ms
+    100U, // 100 Hz -- 10  ms
+    200U, // 200 Hz -- 5   ms
+    500U, // 500 Hz -- 2   ms
 };
 
 static const char* const k_rate_labels[GA_RATE_COUNT] = {
@@ -110,8 +124,8 @@ static void ga_clear_history(GpioAnalyzer* app) {
     furi_mutex_acquire(app->mutex, FuriWaitForever);
     for(uint8_t i = 0U; i < GA_PIN_COUNT; i++) {
         memset(app->channels[i].history, 0, sizeof(app->channels[i].history));
-        app->channels[i].history_head  = 0U;
-        app->channels[i].sample_count  = 0U;
+        app->channels[i].history_head = 0U;
+        app->channels[i].sample_count = 0U;
         app->channels[i].current_state = false;
     }
     furi_mutex_release(app->mutex);
@@ -139,8 +153,7 @@ static void ga_csv_open(GpioAnalyzer* app) {
         (int)dt.minute,
         (int)dt.second);
 
-    if(!storage_file_open(
-           app->csv_file, app->csv_path, FSAM_WRITE, FSOM_CREATE_ALWAYS)) {
+    if(!storage_file_open(app->csv_file, app->csv_path, FSAM_WRITE, FSOM_CREATE_ALWAYS)) {
         // No SD card or permission error = continue without CSV.
         notification_message(app->notifications, &sequence_error);
         return;
@@ -153,14 +166,19 @@ static void ga_csv_open(GpioAnalyzer* app) {
         header,
         sizeof(header),
         "sample,%s,%s,%s,%s,%s,%s,%s,%s\r\n",
-        k_csv_headers[0], k_csv_headers[1], k_csv_headers[2],
-        k_csv_headers[3], k_csv_headers[4], k_csv_headers[5],
-        k_csv_headers[6], k_csv_headers[7]);
+        k_csv_headers[0],
+        k_csv_headers[1],
+        k_csv_headers[2],
+        k_csv_headers[3],
+        k_csv_headers[4],
+        k_csv_headers[5],
+        k_csv_headers[6],
+        k_csv_headers[7]);
     if(hlen > 0 && hlen < (int)sizeof(header)) {
         storage_file_write(app->csv_file, header, (uint16_t)hlen);
     }
 
-    app->csv_open     = true;
+    app->csv_open = true;
     app->sample_number = 0U;
     notification_message(app->notifications, &sequence_success);
 }
@@ -296,8 +314,11 @@ static void ga_analyzer_draw_cb(Canvas* canvas, void* model) {
 
     // Separator line below header.
     canvas_draw_line(
-        canvas, 0, (int32_t)(GA_HEADER_H - 1U),
-        (int32_t)(GA_SCREEN_W - 1U), (int32_t)(GA_HEADER_H - 1U));
+        canvas,
+        0,
+        (int32_t)(GA_HEADER_H - 1U),
+        (int32_t)(GA_SCREEN_W - 1U),
+        (int32_t)(GA_HEADER_H - 1U));
 
     // ----------------------------------------------------------
     // Channel rows
@@ -305,11 +326,11 @@ static void ga_analyzer_draw_cb(Canvas* canvas, void* model) {
     canvas_set_font(canvas, FontKeyboard);
 
     for(uint8_t i = 0U; i < GA_PIN_COUNT; i++) {
-        const GaChannel* ch  = &app->channels[i];
-        uint8_t          ry  = k_row_top[i];
-        uint8_t          tb  = ry + GA_ROW_H - 1U;
-        uint8_t          yhi = ry + GA_WAVE_Y_HIGH;
-        uint8_t          ylo = ry + GA_WAVE_Y_LOW;
+        const GaChannel* ch = &app->channels[i];
+        uint8_t ry = k_row_top[i];
+        uint8_t tb = ry + GA_ROW_H - 1U;
+        uint8_t yhi = ry + GA_WAVE_Y_HIGH;
+        uint8_t ylo = ry + GA_WAVE_Y_LOW;
 
         // Pin label (left column)
         canvas_draw_str(canvas, (int32_t)GA_LABEL_X, (int32_t)tb, k_pin_labels[i]);
@@ -337,25 +358,23 @@ static void ga_analyzer_draw_cb(Canvas* canvas, void* model) {
         // We display min(sample_count, GA_WAVE_W) samples L-to-R,
         // with the newest sample always at the rightmost pixel column.
         // ----------------------------------------------------------
-        uint32_t count      = ch->sample_count;
-        uint32_t head       = ch->history_head;
-        uint32_t show       = (count < (uint32_t)GA_WAVE_W) ? count : (uint32_t)GA_WAVE_W;
-        uint32_t skip       = (uint32_t)GA_WAVE_W - show;
+        uint32_t count = ch->sample_count;
+        uint32_t head = ch->history_head;
+        uint32_t show = (count < (uint32_t)GA_WAVE_W) ? count : (uint32_t)GA_WAVE_W;
+        uint32_t skip = (uint32_t)GA_WAVE_W - show;
         uint32_t oldest_idx = (count < GA_HISTORY_SIZE) ? 0U : head;
-        uint8_t  prev_val   = 0xFFU;  // sentinel: no prior sample
+        uint8_t prev_val = 0xFFU; // sentinel: no prior sample
 
         for(uint32_t s = skip; s < (uint32_t)GA_WAVE_W; s++) {
-            uint32_t age        = s - skip;
+            uint32_t age = s - skip;
             uint32_t sample_idx = (oldest_idx + age) % GA_HISTORY_SIZE;
-            uint8_t  val        = ch->history[sample_idx];
-            uint8_t  px         = (uint8_t)((uint32_t)GA_WAVE_X + s);
-            uint8_t  py         = val ? yhi : ylo;
+            uint8_t val = ch->history[sample_idx];
+            uint8_t px = (uint8_t)((uint32_t)GA_WAVE_X + s);
+            uint8_t py = val ? yhi : ylo;
 
             // Draw vertical transition edge at rising and falling edges.
             if(prev_val != 0xFFU && prev_val != val) {
-                canvas_draw_line(
-                    canvas, (int32_t)px, (int32_t)yhi,
-                    (int32_t)px, (int32_t)ylo);
+                canvas_draw_line(canvas, (int32_t)px, (int32_t)yhi, (int32_t)px, (int32_t)ylo);
             }
             canvas_draw_dot(canvas, (int32_t)px, (int32_t)py);
             prev_val = val;
@@ -377,26 +396,22 @@ static bool ga_analyzer_input_cb(InputEvent* event, void* context) {
     if(event->type == InputTypeShort) {
         switch(event->key) {
         case InputKeyOk:
-            view_dispatcher_send_custom_event(
-                app->view_dispatcher, GaEventAnalyzerToggle);
+            view_dispatcher_send_custom_event(app->view_dispatcher, GaEventAnalyzerToggle);
             consumed = true;
             break;
         case InputKeyUp:
-            view_dispatcher_send_custom_event(
-                app->view_dispatcher, GaEventAnalyzerRateUp);
+            view_dispatcher_send_custom_event(app->view_dispatcher, GaEventAnalyzerRateUp);
             consumed = true;
             break;
         case InputKeyDown:
-            view_dispatcher_send_custom_event(
-                app->view_dispatcher, GaEventAnalyzerRateDown);
+            view_dispatcher_send_custom_event(app->view_dispatcher, GaEventAnalyzerRateDown);
             consumed = true;
             break;
         default:
             break;
         }
     } else if(event->type == InputTypeLong && event->key == InputKeyOk) {
-        view_dispatcher_send_custom_event(
-            app->view_dispatcher, GaEventAnalyzerClearHistory);
+        view_dispatcher_send_custom_event(app->view_dispatcher, GaEventAnalyzerClearHistory);
         consumed = true;
     }
 
@@ -419,8 +434,7 @@ void scene_analyzer_setup_view(GpioAnalyzer* app) {
 
     // LockFree model: just a pointer to app. We protect the actual
     // channel data with app->mutex rather than the view model lock.
-    view_allocate_model(
-        app->view_analyzer, ViewModelTypeLockFree, sizeof(GaAnalyzerModel));
+    view_allocate_model(app->view_analyzer, ViewModelTypeLockFree, sizeof(GaAnalyzerModel));
 
     GaAnalyzerModel* m = view_get_model(app->view_analyzer);
     if(m != NULL) m->app = app;

@@ -40,8 +40,8 @@ static void ga_about_draw_cb(Canvas* canvas, void* model) {
     // "github.com/UberGuidoZ" = 21 chars * 6 = 126px, x=(128-126)/2 = 1
     // ----------------------------------------------------------
     canvas_set_font(canvas, FontKeyboard);
-    canvas_draw_str(canvas,  7, 54, "v2.01 by UberGuidoZ");
-    canvas_draw_str(canvas,  1, 62, "github.com/UberGuidoZ");
+    canvas_draw_str(canvas, 7, 54, "v2.01 by UberGuidoZ");
+    canvas_draw_str(canvas, 1, 62, "github.com/UberGuidoZ");
 }
 
 // ============================================================

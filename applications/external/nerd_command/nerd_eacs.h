@@ -17,14 +17,14 @@
 #define NERD_TAG "NeRDEACS"
 
 // UART to the BLE bridge module. USART1 == Flipper GPIO pin 13 (TX) / 14 (RX).
-#define NERD_UART_BAUD 115200
+#define NERD_UART_BAUD      115200
 #define NERD_UART_SERIAL_ID FuriHalSerialIdUsart
 
 #define NERD_MAX_DEVICES 16
-#define NERD_NAME_MAX 24
-#define NERD_LOG_LINES 7
-#define NERD_LOG_WIDTH 40
-#define NERD_PIN_MAX 12
+#define NERD_NAME_MAX    24
+#define NERD_LOG_LINES   7
+#define NERD_LOG_WIDTH   40
+#define NERD_PIN_MAX     12
 
 typedef struct {
     uint8_t addr_type;
@@ -60,15 +60,15 @@ typedef struct {
 
     // UART / bridge link
     FuriHalSerialHandle* serial;
-    FuriStreamBuffer* rx_stream;   // raw UART bytes from the bridge
-    FuriStreamBuffer* l2cap_rx;    // reassembled L2CAP payload bytes for the session
-    FuriThread* uart_thread;       // parses packets off rx_stream
+    FuriStreamBuffer* rx_stream; // raw UART bytes from the bridge
+    FuriStreamBuffer* l2cap_rx; // reassembled L2CAP payload bytes for the session
+    FuriThread* uart_thread; // parses packets off rx_stream
     volatile bool uart_running;
 
     // Session worker
     FuriThread* session_thread;
     volatile bool session_running;
-    FuriEventFlag* link_flags;     // Connected / Disconnected signalling
+    FuriEventFlag* link_flags; // Connected / Disconnected signalling
     nerd_result_t result;
 
     // PIN handoff (session thread <-> GUI thread)

@@ -12,8 +12,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define NERD_SHA512_LEN 64
-#define NERD_AEAD_TAG_LEN 16
+#define NERD_SHA512_LEN     64
+#define NERD_AEAD_TAG_LEN   16
 #define NERD_AEAD_NONCE_LEN 12
 #define NERD_STREAM_KEY_LEN 32
 
@@ -31,26 +31,36 @@ int nerd_sha512_one(const uint8_t* data, size_t len, uint8_t out[NERD_SHA512_LEN
 
 // HKDF-SHA512 extract+expand to 32 bytes. A NULL/empty salt becomes 64 zero
 // bytes, matching the Swift/Java port. out must be NERD_STREAM_KEY_LEN bytes.
-int nerd_hkdf_sha512(const uint8_t* ikm, size_t ikm_len,
-                     const uint8_t* salt, size_t salt_len,
-                     const uint8_t* info, size_t info_len,
-                     uint8_t out[NERD_STREAM_KEY_LEN]);
+int nerd_hkdf_sha512(
+    const uint8_t* ikm,
+    size_t ikm_len,
+    const uint8_t* salt,
+    size_t salt_len,
+    const uint8_t* info,
+    size_t info_len,
+    uint8_t out[NERD_STREAM_KEY_LEN]);
 
 // ChaCha20-Poly1305 seal. Writes ciphertext (pt_len bytes) followed by the
 // 16-byte tag into out, which must hold pt_len + 16 bytes. Returns 0 on success.
-int nerd_chacha_seal(const uint8_t key[NERD_STREAM_KEY_LEN],
-                     const uint8_t nonce[NERD_AEAD_NONCE_LEN],
-                     const uint8_t* aad, size_t aad_len,
-                     const uint8_t* pt, size_t pt_len,
-                     uint8_t* out /* pt_len + 16 */);
+int nerd_chacha_seal(
+    const uint8_t key[NERD_STREAM_KEY_LEN],
+    const uint8_t nonce[NERD_AEAD_NONCE_LEN],
+    const uint8_t* aad,
+    size_t aad_len,
+    const uint8_t* pt,
+    size_t pt_len,
+    uint8_t* out /* pt_len + 16 */);
 
 // ChaCha20-Poly1305 open. ct_len includes the trailing 16-byte tag. Writes
 // (ct_len - 16) plaintext bytes into out. Returns 0 on success, <0 on auth fail.
-int nerd_chacha_open(const uint8_t key[NERD_STREAM_KEY_LEN],
-                     const uint8_t nonce[NERD_AEAD_NONCE_LEN],
-                     const uint8_t* aad, size_t aad_len,
-                     const uint8_t* ct, size_t ct_len,
-                     uint8_t* out /* ct_len - 16 */);
+int nerd_chacha_open(
+    const uint8_t key[NERD_STREAM_KEY_LEN],
+    const uint8_t nonce[NERD_AEAD_NONCE_LEN],
+    const uint8_t* aad,
+    size_t aad_len,
+    const uint8_t* ct,
+    size_t ct_len,
+    uint8_t* out /* ct_len - 16 */);
 
 // 12-byte little-endian nonce increment (matches Android/Swift incrementNonce).
 void nerd_nonce_increment(uint8_t nonce[NERD_AEAD_NONCE_LEN]);

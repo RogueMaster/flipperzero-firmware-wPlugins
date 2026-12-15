@@ -39,8 +39,8 @@ typedef enum {
 
 typedef struct {
     nerd_result_code_t code;
-    int eacs_sent;        // 1 if the EACS command was actually transmitted
-    char message[96];     // human-readable outcome
+    int eacs_sent; // 1 if the EACS command was actually transmitted
+    char message[96]; // human-readable outcome
 } nerd_result_t;
 
 // Runs the full session against an already-connected L2CAP transport (PSM

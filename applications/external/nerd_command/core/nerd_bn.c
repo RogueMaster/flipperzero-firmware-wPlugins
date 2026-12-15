@@ -19,14 +19,16 @@ void bn_set_u32(bn_t* a, uint32_t v) {
 }
 
 static void bn_norm(bn_t* a) {
-    while(a->n > 0 && a->d[a->n - 1] == 0) a->n--;
+    while(a->n > 0 && a->d[a->n - 1] == 0)
+        a->n--;
 }
 
 int bn_from_bytes(bn_t* r, const uint8_t* p, size_t len) {
     bn_zero(r);
     // skip leading zero bytes
     size_t start = 0;
-    while(start < len && p[start] == 0) start++;
+    while(start < len && p[start] == 0)
+        start++;
     size_t sig = len - start;
     if((sig + 3) / 4 > BN_MAX_LIMBS) return -1;
     for(size_t i = 0; i < sig; i++) {
@@ -212,7 +214,8 @@ int bn_mont_init(bn_mont_t* m, const bn_t* N) {
     // n0inv = -N[0]^{-1} mod 2^32 (Newton's iteration)
     uint32_t N0 = N->d[0];
     uint32_t inv = 1;
-    for(int i = 0; i < 6; i++) inv *= (2u - N0 * inv);
+    for(int i = 0; i < 6; i++)
+        inv *= (2u - N0 * inv);
     m->n0inv = (uint32_t)(0u - inv);
 
     // rr = R^2 mod N, R = 2^(32*n). Compute by doubling 2*32*n times from 1.
@@ -262,7 +265,8 @@ static void bn_montmul(bn_t* r, const bn_t* a, const bn_t* b, const bn_mont_t* m
     }
 
     bn_zero(r);
-    for(int j = 0; j < n; j++) r->d[j] = t[j];
+    for(int j = 0; j < n; j++)
+        r->d[j] = t[j];
     r->n = n;
     bn_norm(r);
     if(t[n] != 0 || bn_cmp(r, &m->N) >= 0) bn_sub(r, r, &m->N);
@@ -270,7 +274,7 @@ static void bn_montmul(bn_t* r, const bn_t* a, const bn_t* b, const bn_mont_t* m
 
 void bn_modmul(bn_t* r, const bn_t* a, const bn_t* b, const bn_mont_t* m) {
     bn_t t;
-    bn_montmul(&t, a, b, m);     // a*b*R^{-1}
+    bn_montmul(&t, a, b, m); // a*b*R^{-1}
     bn_montmul(r, &t, &m->rr, m); // *R^2*R^{-1} = a*b mod N
 }
 
@@ -278,7 +282,7 @@ void bn_modexp(bn_t* r, const bn_t* base, const bn_t* exp, const bn_mont_t* m) {
     bn_t one, base_mont, result;
     bn_set_u32(&one, 1);
     bn_montmul(&base_mont, base, &m->rr, m); // base * R mod N
-    bn_montmul(&result, &one, &m->rr, m);    // 1 * R mod N (= mont(1))
+    bn_montmul(&result, &one, &m->rr, m); // 1 * R mod N (= mont(1))
 
     int bits = bn_bitlen(exp);
     for(int i = bits - 1; i >= 0; i--) {

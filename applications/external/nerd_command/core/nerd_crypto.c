@@ -123,10 +123,12 @@ static void sha512_final(sha512_ctx* c, uint8_t out[64]) {
     uint8_t pad = 0x80;
     sha512_update(c, &pad, 1);
     uint8_t zero = 0;
-    while(c->buf_len != 112) sha512_update(c, &zero, 1);
+    while(c->buf_len != 112)
+        sha512_update(c, &zero, 1);
     uint8_t lenbuf[16];
     memset(lenbuf, 0, 8); // high 64 bits of the 128-bit length (always 0 here)
-    for(int i = 0; i < 8; i++) lenbuf[15 - i] = (uint8_t)(bitlen >> (i * 8));
+    for(int i = 0; i < 8; i++)
+        lenbuf[15 - i] = (uint8_t)(bitlen >> (i * 8));
     sha512_update(c, lenbuf, 16);
     for(int i = 0; i < 8; i++) {
         out[i * 8] = (uint8_t)(c->h[i] >> 56);
@@ -160,8 +162,12 @@ int nerd_sha512_one(const uint8_t* data, size_t len, uint8_t out[NERD_SHA512_LEN
 
 #define SHA512_BLOCK 128
 
-static void hmac_sha512(const uint8_t* key, size_t key_len, const uint8_t* msg, size_t msg_len,
-                        uint8_t out[64]) {
+static void hmac_sha512(
+    const uint8_t* key,
+    size_t key_len,
+    const uint8_t* msg,
+    size_t msg_len,
+    uint8_t out[64]) {
     uint8_t k[SHA512_BLOCK];
     memset(k, 0, sizeof(k));
     if(key_len > SHA512_BLOCK) {
@@ -181,10 +187,14 @@ static void hmac_sha512(const uint8_t* key, size_t key_len, const uint8_t* msg, 
     nerd_sha512(oc, 2, out);
 }
 
-int nerd_hkdf_sha512(const uint8_t* ikm, size_t ikm_len,
-                     const uint8_t* salt, size_t salt_len,
-                     const uint8_t* info, size_t info_len,
-                     uint8_t out[NERD_STREAM_KEY_LEN]) {
+int nerd_hkdf_sha512(
+    const uint8_t* ikm,
+    size_t ikm_len,
+    const uint8_t* salt,
+    size_t salt_len,
+    const uint8_t* info,
+    size_t info_len,
+    uint8_t out[NERD_STREAM_KEY_LEN]) {
     // A NULL/empty salt becomes 64 zero bytes (matches the Java/Swift port's
     // explicit choice, not RFC 5869's HashLen-zero default).
     uint8_t zero_salt[64];
@@ -217,10 +227,11 @@ static uint32_t rotl32(uint32_t x, int n) {
 }
 
 static uint32_t load32_le(const uint8_t* p) {
-    return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
+    return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) |
+           ((uint32_t)p[3] << 24);
 }
 
-#define QR(a, b, c, d)            \
+#define QR(a, b, c, d)                 \
     a += b, d ^= a, d = rotl32(d, 16); \
     c += d, b ^= c, b = rotl32(b, 12); \
     a += b, d ^= a, d = rotl32(d, 8);  \
@@ -228,7 +239,8 @@ static uint32_t load32_le(const uint8_t* p) {
 
 static void chacha20_block(const uint32_t in[16], uint8_t out[64]) {
     uint32_t x[16];
-    for(int i = 0; i < 16; i++) x[i] = in[i];
+    for(int i = 0; i < 16; i++)
+        x[i] = in[i];
     for(int i = 0; i < 10; i++) {
         QR(x[0], x[4], x[8], x[12]);
         QR(x[1], x[5], x[9], x[13]);
@@ -248,13 +260,17 @@ static void chacha20_block(const uint32_t in[16], uint8_t out[64]) {
     }
 }
 
-static void chacha20_init_state(uint32_t s[16], const uint8_t key[32], uint32_t counter,
-                                const uint8_t nonce[12]) {
+static void chacha20_init_state(
+    uint32_t s[16],
+    const uint8_t key[32],
+    uint32_t counter,
+    const uint8_t nonce[12]) {
     s[0] = 0x61707865;
     s[1] = 0x3320646e;
     s[2] = 0x79622d32;
     s[3] = 0x6b206574;
-    for(int i = 0; i < 8; i++) s[4 + i] = load32_le(key + i * 4);
+    for(int i = 0; i < 8; i++)
+        s[4 + i] = load32_le(key + i * 4);
     s[12] = counter;
     s[13] = load32_le(nonce + 0);
     s[14] = load32_le(nonce + 4);
@@ -262,8 +278,13 @@ static void chacha20_init_state(uint32_t s[16], const uint8_t key[32], uint32_t 
 }
 
 // Encrypt/decrypt with an explicit starting counter.
-static void chacha20_xor(const uint8_t key[32], uint32_t counter, const uint8_t nonce[12],
-                         const uint8_t* in, uint8_t* out, size_t len) {
+static void chacha20_xor(
+    const uint8_t key[32],
+    uint32_t counter,
+    const uint8_t nonce[12],
+    const uint8_t* in,
+    uint8_t* out,
+    size_t len) {
     uint32_t s[16];
     chacha20_init_state(s, key, counter, nonce);
     uint8_t block[64];
@@ -273,7 +294,8 @@ static void chacha20_xor(const uint8_t key[32], uint32_t counter, const uint8_t 
         s[12]++; // next block counter
         size_t n = len - off;
         if(n > 64) n = 64;
-        for(size_t i = 0; i < n; i++) out[off + i] = in[off + i] ^ block[i];
+        for(size_t i = 0; i < n; i++)
+            out[off + i] = in[off + i] ^ block[i];
         off += n;
     }
 }
@@ -297,7 +319,8 @@ static void poly1305_init(poly1305_ctx* st, const uint8_t key[32]) {
     st->r[2] = ((t1 >> 20) | (t2 << 12)) & 0x3ffc0ff;
     st->r[3] = ((t2 >> 14) | (t3 << 18)) & 0x3f03fff;
     st->r[4] = (t3 >> 8) & 0x00fffff;
-    for(int i = 0; i < 5; i++) st->h[i] = 0;
+    for(int i = 0; i < 5; i++)
+        st->h[i] = 0;
     st->pad[0] = load32_le(key + 16);
     st->pad[1] = load32_le(key + 20);
     st->pad[2] = load32_le(key + 24);
@@ -358,7 +381,8 @@ static void poly1305_blocks(poly1305_ctx* st, const uint8_t* m, size_t bytes, in
     st->h[4] = h4;
 }
 
-static void poly1305_finish(poly1305_ctx* st, const uint8_t* leftover, size_t rem, uint8_t mac[16]) {
+static void
+    poly1305_finish(poly1305_ctx* st, const uint8_t* leftover, size_t rem, uint8_t mac[16]) {
     if(rem) {
         uint8_t block[16];
         memset(block, 0, 16);
@@ -450,8 +474,13 @@ static void poly1305_finish(poly1305_ctx* st, const uint8_t* leftover, size_t re
 // Full AEAD per RFC 8439 2.8. We compute the one-time Poly1305 key from the
 // ChaCha20 keystream block 0, encrypt with counter starting at 1, then MAC
 // AAD || pad || ct || pad || len(AAD) || len(CT).
-static void chacha20poly1305_mac(const uint8_t poly_key[32], const uint8_t* aad, size_t aad_len,
-                                 const uint8_t* ct, size_t ct_len, uint8_t tag[16]) {
+static void chacha20poly1305_mac(
+    const uint8_t poly_key[32],
+    const uint8_t* aad,
+    size_t aad_len,
+    const uint8_t* ct,
+    size_t ct_len,
+    uint8_t tag[16]) {
     poly1305_ctx st;
     poly1305_init(&st, poly_key);
 
@@ -481,19 +510,24 @@ static void chacha20poly1305_mac(const uint8_t poly_key[32], const uint8_t* aad,
     // lengths (little-endian 64-bit each)
     uint8_t lenblock[16];
     uint64_t al = aad_len, cl = ct_len;
-    for(int i = 0; i < 8; i++) lenblock[i] = (uint8_t)(al >> (i * 8));
-    for(int i = 0; i < 8; i++) lenblock[8 + i] = (uint8_t)(cl >> (i * 8));
+    for(int i = 0; i < 8; i++)
+        lenblock[i] = (uint8_t)(al >> (i * 8));
+    for(int i = 0; i < 8; i++)
+        lenblock[8 + i] = (uint8_t)(cl >> (i * 8));
     poly1305_blocks(&st, lenblock, 16, 0);
 
     poly1305_finish(&st, NULL, 0, tag);
     (void)zeros;
 }
 
-int nerd_chacha_seal(const uint8_t key[NERD_STREAM_KEY_LEN],
-                     const uint8_t nonce[NERD_AEAD_NONCE_LEN],
-                     const uint8_t* aad, size_t aad_len,
-                     const uint8_t* pt, size_t pt_len,
-                     uint8_t* out) {
+int nerd_chacha_seal(
+    const uint8_t key[NERD_STREAM_KEY_LEN],
+    const uint8_t nonce[NERD_AEAD_NONCE_LEN],
+    const uint8_t* aad,
+    size_t aad_len,
+    const uint8_t* pt,
+    size_t pt_len,
+    uint8_t* out) {
     // one-time Poly1305 key = ChaCha20 keystream block with counter 0
     uint8_t poly_key[64];
     uint32_t s[16];
@@ -507,11 +541,14 @@ int nerd_chacha_seal(const uint8_t key[NERD_STREAM_KEY_LEN],
     return 0;
 }
 
-int nerd_chacha_open(const uint8_t key[NERD_STREAM_KEY_LEN],
-                     const uint8_t nonce[NERD_AEAD_NONCE_LEN],
-                     const uint8_t* aad, size_t aad_len,
-                     const uint8_t* ct, size_t ct_len,
-                     uint8_t* out) {
+int nerd_chacha_open(
+    const uint8_t key[NERD_STREAM_KEY_LEN],
+    const uint8_t nonce[NERD_AEAD_NONCE_LEN],
+    const uint8_t* aad,
+    size_t aad_len,
+    const uint8_t* ct,
+    size_t ct_len,
+    uint8_t* out) {
     if(ct_len < NERD_AEAD_TAG_LEN) return -1;
     size_t data_len = ct_len - NERD_AEAD_TAG_LEN;
     const uint8_t* tag = ct + data_len;
@@ -541,7 +578,8 @@ void nerd_nonce_increment(uint8_t nonce[NERD_AEAD_NONCE_LEN]) {
 
 int nerd_ct_equal(const uint8_t* a, const uint8_t* b, size_t len) {
     uint8_t d = 0;
-    for(size_t i = 0; i < len; i++) d |= (uint8_t)(a[i] ^ b[i]);
+    for(size_t i = 0; i < len; i++)
+        d |= (uint8_t)(a[i] ^ b[i]);
     return d == 0 ? 1 : 0;
 }
 

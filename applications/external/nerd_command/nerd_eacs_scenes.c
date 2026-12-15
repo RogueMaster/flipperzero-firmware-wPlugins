@@ -18,7 +18,10 @@ void nerd_eacs_scene_warning_on_enter(void* context) {
         d,
         "ERASES the target device\n(Erase All Content & Settings).\n"
         "Recovery mode + on-screen\ncode required. No undo.",
-        64, 30, AlignCenter, AlignCenter);
+        64,
+        30,
+        AlignCenter,
+        AlignCenter);
     dialog_ex_set_left_button_text(d, "Cancel");
     dialog_ex_set_right_button_text(d, "Proceed");
     dialog_ex_set_result_callback(d, warning_dialog_cb);
@@ -71,9 +74,15 @@ static void scan_rebuild(NerdApp* app) {
     for(int i = 0; i < app->device_count; i++) {
         char label[40];
         const char* nm = app->devices[i].name[0] ? app->devices[i].name : "(unnamed)";
-        snprintf(label, sizeof(label), "%02X%02X%02X %s %ddBm",
-                 app->devices[i].addr[3], app->devices[i].addr[4], app->devices[i].addr[5], nm,
-                 app->devices[i].rssi);
+        snprintf(
+            label,
+            sizeof(label),
+            "%02X%02X%02X %s %ddBm",
+            app->devices[i].addr[3],
+            app->devices[i].addr[4],
+            app->devices[i].addr[5],
+            nm,
+            app->devices[i].rssi);
         submenu_add_item(app->submenu, label, (uint32_t)i, scan_submenu_cb, app);
     }
     furi_mutex_release(app->mutex);
@@ -121,8 +130,7 @@ void nerd_eacs_scene_pin_on_enter(void* context) {
     text_input_reset(ti);
     text_input_set_header_text(ti, "Enter the 6-digit code");
     text_input_set_minimum_length(ti, 1);
-    text_input_set_result_callback(
-        ti, pin_commit_cb, app, app->pin_input, NERD_PIN_MAX + 1, true);
+    text_input_set_result_callback(ti, pin_commit_cb, app, app->pin_input, NERD_PIN_MAX + 1, true);
     view_dispatcher_switch_to_view(app->view_dispatcher, NerdViewTextInput);
 }
 
@@ -223,8 +231,8 @@ void nerd_eacs_scene_result_on_enter(void* context) {
         widget_add_string_element(
             app->widget, 2, y, AlignLeft, AlignTop, FontSecondary, "cmd sent: do NOT retry");
     }
-    widget_add_string_element(app->widget, 64, 56, AlignCenter, AlignTop, FontSecondary,
-                              "Back to exit");
+    widget_add_string_element(
+        app->widget, 64, 56, AlignCenter, AlignTop, FontSecondary, "Back to exit");
     view_dispatcher_switch_to_view(app->view_dispatcher, NerdViewWidget);
 }
 

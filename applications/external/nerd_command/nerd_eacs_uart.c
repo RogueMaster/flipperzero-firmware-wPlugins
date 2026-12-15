@@ -27,8 +27,7 @@ static void nerd_add_device(NerdApp* app, const uint8_t* pl, size_t len) {
     // dedupe by address
     int found = -1;
     for(int i = 0; i < app->device_count; i++) {
-        if(app->devices[i].addr_type == addr_type &&
-           memcmp(app->devices[i].addr, addr, 6) == 0) {
+        if(app->devices[i].addr_type == addr_type && memcmp(app->devices[i].addr, addr, 6) == 0) {
             found = i;
             break;
         }

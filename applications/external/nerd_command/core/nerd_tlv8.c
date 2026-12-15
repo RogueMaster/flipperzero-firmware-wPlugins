@@ -30,7 +30,8 @@ int tlv8_get(const uint8_t* pd, size_t pd_len, uint8_t tag, uint8_t* out, size_t
         if(t == tag) {
             found = 1;
             if(written + l > out_cap) return -2;
-            for(size_t i = 0; i < l; i++) out[written + i] = pd[pos + i];
+            for(size_t i = 0; i < l; i++)
+                out[written + i] = pd[pos + i];
             written += l;
         }
         pos += l;

@@ -11,8 +11,8 @@
 #include "nerd_tlv8.h"
 
 #define NERD_MAX_FRAME 4096
-#define NERD_NODES 160
-#define NERD_UIDS 160
+#define NERD_NODES     160
+#define NERD_UIDS      160
 
 // Pair-Setup-Encrypt constants (for the optional M4 tag-5 payload).
 static const uint8_t PS_ENCRYPT_SALT[] = "Pair-Setup-Encrypt-Salt";
@@ -143,8 +143,9 @@ static int send_encrypted(sess_t* s, const uint8_t* plaintext, size_t pt_len) {
     if(out.len + pt_len + NERD_AEAD_TAG_LEN > out.cap) return -1;
 
     // Seal directly into the output buffer after the header. AAD is the header.
-    if(nerd_chacha_seal(s->tx_key, s->tx_nonce, hdr, FRAME_HEADER_LEN, plaintext, pt_len,
-                        out.data + out.len) != 0)
+    if(nerd_chacha_seal(
+           s->tx_key, s->tx_nonce, hdr, FRAME_HEADER_LEN, plaintext, pt_len, out.data + out.len) !=
+       0)
         return -1;
     out.len += pt_len + NERD_AEAD_TAG_LEN;
     nerd_nonce_increment(s->tx_nonce);
@@ -162,8 +163,14 @@ static int read_encrypted_map(sess_t* s, uint8_t* dec_out) {
     }
     if(s->rx_len < NERD_AEAD_TAG_LEN) return -1;
     size_t pt_len = s->rx_len - NERD_AEAD_TAG_LEN;
-    if(nerd_chacha_open(s->rx_key, s->rx_nonce, s->frame_hdr, FRAME_HEADER_LEN, s->rx_payload,
-                        s->rx_len, dec_out) != 0)
+    if(nerd_chacha_open(
+           s->rx_key,
+           s->rx_nonce,
+           s->frame_hdr,
+           FRAME_HEADER_LEN,
+           s->rx_payload,
+           s->rx_len,
+           dec_out) != 0)
         return -1;
     nerd_nonce_increment(s->rx_nonce);
 
@@ -179,7 +186,8 @@ static int config_is_valid(sess_t* s, int content) {
     int bv;
     if(!opack_as_bool(p, opack_map_get_str(p, content, "NeRDSupportsMessaging"), &bv) || bv != 1)
         return 0;
-    if(!opack_as_bool(p, opack_map_get_str(p, content, "NeRDSupportsOOBMessaging"), &bv) || bv != 1)
+    if(!opack_as_bool(p, opack_map_get_str(p, content, "NeRDSupportsOOBMessaging"), &bv) ||
+       bv != 1)
         return 0;
     int64_t iv;
     if(!opack_as_int(p, opack_map_get_str(p, content, "NeRDVersionKey"), &iv) || iv != 2) return 0;
@@ -299,9 +307,14 @@ void nerd_session_run(const nerd_io_t* io, nerd_result_t* out) {
             int xn = tlv8_get(tlv, tlen, TLV_ENCRYPTED, extra, sizeof(extra));
             if(xn >= NERD_AEAD_TAG_LEN) {
                 uint8_t dkey[NERD_STREAM_KEY_LEN];
-                if(nerd_hkdf_sha512(srp->S_hash, SRP_HASH_LEN, PS_ENCRYPT_SALT,
-                                    sizeof(PS_ENCRYPT_SALT) - 1, PS_ENCRYPT_INFO,
-                                    sizeof(PS_ENCRYPT_INFO) - 1, dkey) == 0) {
+                if(nerd_hkdf_sha512(
+                       srp->S_hash,
+                       SRP_HASH_LEN,
+                       PS_ENCRYPT_SALT,
+                       sizeof(PS_ENCRYPT_SALT) - 1,
+                       PS_ENCRYPT_INFO,
+                       sizeof(PS_ENCRYPT_INFO) - 1,
+                       dkey) == 0) {
                     uint8_t tmp[256];
                     (void)nerd_chacha_open(dkey, PS_MSG04_NONCE, NULL, 0, extra, xn, tmp);
                 }
@@ -311,10 +324,22 @@ void nerd_session_run(const nerd_io_t* io, nerd_result_t* out) {
     slog(s, "p4 verified");
 
     // ---- Derive stream keys ----
-    if(nerd_hkdf_sha512(srp->S_hash, SRP_HASH_LEN, NULL, 0, (const uint8_t*)CLIENT_ENCRYPT,
-                        sizeof(CLIENT_ENCRYPT) - 1, s->tx_key) != 0 ||
-       nerd_hkdf_sha512(srp->S_hash, SRP_HASH_LEN, NULL, 0, (const uint8_t*)SERVER_ENCRYPT,
-                        sizeof(SERVER_ENCRYPT) - 1, s->rx_key) != 0) {
+    if(nerd_hkdf_sha512(
+           srp->S_hash,
+           SRP_HASH_LEN,
+           NULL,
+           0,
+           (const uint8_t*)CLIENT_ENCRYPT,
+           sizeof(CLIENT_ENCRYPT) - 1,
+           s->tx_key) != 0 ||
+       nerd_hkdf_sha512(
+           srp->S_hash,
+           SRP_HASH_LEN,
+           NULL,
+           0,
+           (const uint8_t*)SERVER_ENCRYPT,
+           sizeof(SERVER_ENCRYPT) - 1,
+           s->rx_key) != 0) {
         finish(out, NERD_RESULT_FAILURE, 0, "key derivation failed");
         goto cleanup;
     }
@@ -365,8 +390,7 @@ void nerd_session_run(const nerd_io_t* io, nerd_result_t* out) {
         if(!opack_as_int(&s->parser, opack_map_get_int(&s->parser, root, 1), &mt) || mt != 3)
             continue;
         int64_t rxid;
-        if(!opack_as_int(&s->parser, opack_map_get_int(&s->parser, root, 4), &rxid) ||
-           rxid != x1)
+        if(!opack_as_int(&s->parser, opack_map_get_int(&s->parser, root, 4), &rxid) || rxid != x1)
             continue;
         if(opack_map_get_str(&s->parser, root, "_ec") >= 0 ||
            opack_map_get_str(&s->parser, root, "_em") >= 0) {
@@ -406,8 +430,8 @@ void nerd_session_run(const nerd_io_t* io, nerd_result_t* out) {
         }
         slog(s, "cmd >");
         if(send_encrypted(s, b.data, b.len) != 0) {
-            finish(out, NERD_RESULT_FAILURE, 1,
-                   "send cmd failed (outcome uncertain; do not retry)");
+            finish(
+                out, NERD_RESULT_FAILURE, 1, "send cmd failed (outcome uncertain; do not retry)");
             goto cleanup;
         }
     }
@@ -417,8 +441,11 @@ void nerd_session_run(const nerd_io_t* io, nerd_result_t* out) {
     for(;;) {
         int root = read_encrypted_map(s, dec);
         if(root < 0) {
-            finish(out, NERD_RESULT_FAILURE, 1,
-                   "session failed (command already sent - outcome uncertain; do not retry)");
+            finish(
+                out,
+                NERD_RESULT_FAILURE,
+                1,
+                "session failed (command already sent - outcome uncertain; do not retry)");
             goto cleanup;
         }
         int64_t mt;
@@ -432,8 +459,8 @@ void nerd_session_run(const nerd_io_t* io, nerd_result_t* out) {
         if(state < 0) continue;
         if(opack_str_eq(&s->parser, state, "NeRDStateEACSSuccess")) {
             slog(s, "device ack: ok");
-            finish(out, NERD_RESULT_SUCCESS, 1,
-                   "device marked for erase. watch for reboot & wipe.");
+            finish(
+                out, NERD_RESULT_SUCCESS, 1, "device marked for erase. watch for reboot & wipe.");
             goto cleanup;
         } else if(opack_str_eq(&s->parser, state, "NeRDStateEACSFailed")) {
             finish(out, NERD_RESULT_FAILURE, 1, "device rejected command");

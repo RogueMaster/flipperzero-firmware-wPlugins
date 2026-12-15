@@ -26,7 +26,7 @@
 // Max safe line length: ~30 chars.
 // ============================================================
 
-#define GA_INSTR_BODY_LINES  5U
+#define GA_INSTR_BODY_LINES 5U
 
 static const char* const k_page_titles[GA_INSTR_PAGES] = {
     "Voltage & Safety",
@@ -130,13 +130,11 @@ static bool ga_instructions_input_cb(InputEvent* event, void* context) {
     if(event->type == InputTypeShort) {
         switch(event->key) {
         case InputKeyLeft:
-            view_dispatcher_send_custom_event(
-                app->view_dispatcher, GaEventInstrPageLeft);
+            view_dispatcher_send_custom_event(app->view_dispatcher, GaEventInstrPageLeft);
             consumed = true;
             break;
         case InputKeyRight:
-            view_dispatcher_send_custom_event(
-                app->view_dispatcher, GaEventInstrPageRight);
+            view_dispatcher_send_custom_event(app->view_dispatcher, GaEventInstrPageRight);
             consumed = true;
             break;
         default:
@@ -163,8 +161,7 @@ void scene_instructions_setup_view(GpioAnalyzer* app) {
 
     // LockFree model: just holds the current page number.
     // Only ever written from the scene event handler (GUI thread).
-    view_allocate_model(
-        app->view_instructions, ViewModelTypeLockFree, sizeof(GaInstrModel));
+    view_allocate_model(app->view_instructions, ViewModelTypeLockFree, sizeof(GaInstrModel));
 
     GaInstrModel* m = view_get_model(app->view_instructions);
     if(m != NULL) m->page = 0U;

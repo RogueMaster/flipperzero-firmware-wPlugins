@@ -13,7 +13,7 @@ enum {
     TLV_METHOD = 0,
     TLV_SALT = 2,
     TLV_PUBLIC_KEY = 3, // SRP A (client) / B (server)
-    TLV_PROOF = 4,      // SRP M1 (client) / M2 (server)
+    TLV_PROOF = 4, // SRP M1 (client) / M2 (server)
     TLV_ENCRYPTED = 5,
     TLV_STATE = 6,
     TLV_ERROR = 7,

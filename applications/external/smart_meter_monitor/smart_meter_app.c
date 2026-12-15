@@ -41,8 +41,8 @@ static void (*const sm_on_exit_handlers[])(void*) = {
 static const SceneManagerHandlers sm_scene_manager_handlers = {
     .on_enter_handlers = sm_on_enter_handlers,
     .on_event_handlers = sm_on_event_handlers,
-    .on_exit_handlers  = sm_on_exit_handlers,
-    .scene_num         = SmSceneCount,
+    .on_exit_handlers = sm_on_exit_handlers,
+    .scene_num = SmSceneCount,
 };
 
 // ============================================================
@@ -69,10 +69,10 @@ static SmartMeterApp* sm_alloc(void) {
     furi_check(app != NULL);
     memset(app, 0, sizeof(SmartMeterApp));
 
-    app->freq_index    = SM_DEFAULT_FREQ;
-    app->rate_index    = SM_DEFAULT_RATE;
+    app->freq_index = SM_DEFAULT_FREQ;
+    app->rate_index = SM_DEFAULT_RATE;
     app->threshold_dbm = (int8_t)SM_THRESHOLD_DEFAULT;
-    app->monitoring    = true;
+    app->monitoring = true;
 
     // ----------------------------------------------------------
     // Scene manager

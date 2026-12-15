@@ -54,8 +54,8 @@ typedef struct {
         } s; // str / bytes -> into source buffer
         struct {
             int first_child; // index of first child node, -1 if empty
-            int count;       // map: entry count; array: element count
-        } coll;              // map children are a flat k,v,k,v,... sibling list
+            int count; // map: entry count; array: element count
+        } coll; // map children are a flat k,v,k,v,... sibling list
     } v;
     int next; // next sibling index within a collection, -1 if last
 } op_node_t;
@@ -64,7 +64,7 @@ typedef struct {
     op_node_t* nodes;
     int node_cap;
     int node_len;
-    int* uids;   // node indices of interned scalars, in encounter order
+    int* uids; // node indices of interned scalars, in encounter order
     int uid_cap;
     int uid_len;
     const uint8_t* src;
@@ -75,14 +75,18 @@ typedef struct {
 
 // Parse one top-level value. Returns the root node index, or -1 on error
 // (malformed input, pool/uid overflow). Nodes/uids storage is caller-provided.
-int opack_parse(const uint8_t* data, size_t len,
-                op_node_t* node_pool, int node_cap,
-                int* uid_pool, int uid_cap,
-                op_parser_t* out_parser);
+int opack_parse(
+    const uint8_t* data,
+    size_t len,
+    op_node_t* node_pool,
+    int node_cap,
+    int* uid_pool,
+    int uid_cap,
+    op_parser_t* out_parser);
 
 // Accessors (all take the parser + a node index).
 op_type_t opack_type(const op_parser_t* p, int node);
-int opack_as_int(const op_parser_t* p, int node, int64_t* out);  // 1 ok, 0 type mismatch
+int opack_as_int(const op_parser_t* p, int node, int64_t* out); // 1 ok, 0 type mismatch
 int opack_as_bool(const op_parser_t* p, int node, int* out);
 // For OP_STR / OP_BYTES: sets *pp and *plen into source buffer.
 int opack_as_str(const op_parser_t* p, int node, const uint8_t** pp, size_t* plen);

@@ -3,9 +3,9 @@
 #include "nerd_eacs.h"
 
 // link_flags bits
-#define FLAG_CONNECTED 0x1
+#define FLAG_CONNECTED    0x1
 #define FLAG_DISCONNECTED 0x2
-#define FLAG_ABORT 0x4
+#define FLAG_ABORT        0x4
 
 static int io_write_all(void* ctx, const uint8_t* buf, size_t n) {
     NerdApp* app = ctx;
@@ -64,12 +64,15 @@ static int32_t nerd_session_worker(void* ctx) {
     // Wait for the bridge to report L2CAP open.
     if(!app->connected) {
         uint32_t f = furi_event_flag_wait(
-            app->link_flags, FLAG_CONNECTED | FLAG_DISCONNECTED | FLAG_ABORT,
-            FuriFlagWaitAny, 20000);
+            app->link_flags,
+            FLAG_CONNECTED | FLAG_DISCONNECTED | FLAG_ABORT,
+            FuriFlagWaitAny,
+            20000);
         if(!(f & FLAG_CONNECTED)) {
             app->result.code = NERD_RESULT_FAILURE;
             app->result.eacs_sent = 0;
-            strncpy(app->result.message, "bridge did not connect", sizeof(app->result.message) - 1);
+            strncpy(
+                app->result.message, "bridge did not connect", sizeof(app->result.message) - 1);
             app->result.message[sizeof(app->result.message) - 1] = '\0';
             app->session_running = false;
             view_dispatcher_send_custom_event(app->view_dispatcher, NerdEvtSessionDone);

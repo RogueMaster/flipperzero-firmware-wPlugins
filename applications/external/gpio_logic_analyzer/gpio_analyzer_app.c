@@ -40,8 +40,8 @@ static void (*const ga_on_exit_handlers[])(void*) = {
 static const SceneManagerHandlers ga_scene_manager_handlers = {
     .on_enter_handlers = ga_on_enter_handlers,
     .on_event_handlers = ga_on_event_handlers,
-    .on_exit_handlers  = ga_on_exit_handlers,
-    .scene_num         = GaSceneCount,
+    .on_exit_handlers = ga_on_exit_handlers,
+    .scene_num = GaSceneCount,
 };
 
 // ============================================================
@@ -100,8 +100,7 @@ static GpioAnalyzer* ga_alloc(void) {
     // ----------------------------------------------------------
     app->submenu = submenu_alloc();
     furi_check(app->submenu != NULL);
-    view_dispatcher_add_view(
-        app->view_dispatcher, GaViewMenu, submenu_get_view(app->submenu));
+    view_dispatcher_add_view(app->view_dispatcher, GaViewMenu, submenu_get_view(app->submenu));
 
     // ----------------------------------------------------------
     // Custom views (each scene_*.c sets up draw/input callbacks)

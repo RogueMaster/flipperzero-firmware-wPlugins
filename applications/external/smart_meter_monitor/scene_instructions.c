@@ -111,12 +111,10 @@ static bool sm_instructions_input_cb(InputEvent* event, void* context) {
     if(event->type == InputTypeShort) {
         switch(event->key) {
         case InputKeyLeft:
-            view_dispatcher_send_custom_event(
-                app->view_dispatcher, SmEventInstrPageLeft);
+            view_dispatcher_send_custom_event(app->view_dispatcher, SmEventInstrPageLeft);
             return true;
         case InputKeyRight:
-            view_dispatcher_send_custom_event(
-                app->view_dispatcher, SmEventInstrPageRight);
+            view_dispatcher_send_custom_event(app->view_dispatcher, SmEventInstrPageRight);
             return true;
         default:
             break;
@@ -138,8 +136,7 @@ void scene_instructions_setup_view(SmartMeterApp* app) {
     view_set_input_callback(app->view_instructions, sm_instructions_input_cb);
     view_set_context(app->view_instructions, app);
 
-    view_allocate_model(
-        app->view_instructions, ViewModelTypeLockFree, sizeof(SmInstrModel));
+    view_allocate_model(app->view_instructions, ViewModelTypeLockFree, sizeof(SmInstrModel));
 
     SmInstrModel* m = view_get_model(app->view_instructions);
     if(m != NULL) m->page = 0U;
