@@ -6,7 +6,7 @@ Electronics and receive-only radio tools for Flipper Zero. On-device controls an
 
 ## Install or update
 
-Pick the FAP for your firmware. Version 1.0.1 has builds for Official Firmware 1.5.1 (API 88.2) and Momentum mntm-012 (API 87.1). Use **Install via USB** on WildBoar Hub or copy the FAP to `apps/Tools/wildboar_lab.fap` with qFlipper. Your log, favorites and settings are in `apps_data/wildboar_lab/`. Keep that directory when updating or moving to a different card.
+Pick the FAP for your firmware. Version 1.0.2 has builds for Official Firmware 1.5.1 (API 88.2) and Momentum mntm-012 (API 87.1). Use **Install via USB** on WildBoar Hub or copy the FAP to `apps/Tools/wildboar_lab.fap` with qFlipper. Your log, favorites and settings are in `apps_data/wildboar_lab/`. Keep that directory when updating or moving to a different card.
 
 ## Controls
 
@@ -15,13 +15,13 @@ Left and Right select a tab on the bottom bar. OK enters it. Back returns to the
 | Tab | What to do |
 | --- | --- |
 | Calc | Select a formula or input with Up/Down. OK edits or confirms. While editing, Left/Right select a digit. Select **Calculate** for the result. |
-| Radio | OK starts Sub-GHz reception. Left/Right tune in 25 kHz steps, Up/Down jump between presets. Hold Up to change bandwidth, hold Down to log, or hold OK to save. Short OK cycles RSSI tone, OOK pulses and mute. |
+| Radio | OK starts Sub-GHz reception. Left/Right tune in 25 kHz steps, Up/Down jump between presets. Hold Up for squelch and bandwidth, hold Down to log, or hold OK to save. Short OK cycles RSSI tone, OOK pulses and mute. |
 | Scan | Left/Right select presets, favorites, or a band. Up/Down set the threshold. OK opens the last hit in Radio. Back resumes that scan. Hold OK toggles automatic logging and hold Down toggles the beep. |
-| Log / Saved | Up/Down browse. OK reopens a channel in Radio. Hold OK in Saved to delete the selected favorite. |
+| Log / Saved | Up/Down browse. OK reopens a channel in Radio. In Log, hold OK to filter by the selected entry’s exact frequency or clear that filter. In Saved, hold OK to delete the selected favorite. |
 | Guide | Left/Right turn pages. |
 | GPIO | Choose an ADC pin (2, 3, 4, 7, 15 or 16). Connect the signal and common ground. Keep the input within **0–2.048 V DC**. Press OK and confirm with OK. Stopping, changing pins, or leaving the tab clears confirmation. |
 
-The built-in CC1101 shows Sub-GHz signal strength and can play an RSSI tone or digital OOK pulses. The sound gate opens at −85 dBm and closes at −90 dBm. Broadcast FM uses separate hardware.
+The built-in CC1101 shows Sub-GHz signal strength and can play an RSSI tone or digital OOK pulses. Hold Up in Radio for **Gate** settings. Left/Right change the threshold, OK toggles between squelch and always open, and Up switches bandwidth. Back returns to tuning. The default gate opens at −85 dBm and closes at −90 dBm. The Scan threshold is separate. Broadcast FM uses separate hardware.
 
 ## Broadcast FM with an external receiver
 
@@ -51,7 +51,7 @@ These are off-the-shelf tuner boards that require an adapter or jumper wires. Th
 
 ### Tune a station
 
-Highlight **Radio** on the tab bar, hold **OK**, then press **OK** to detect the module. Left/Right tune 87.5–108.0 MHz in 100 kHz steps. Up/Down adjust volume. Back stops the tuner. Listen from the external audio output. This build uses 50 µs de-emphasis. Disconnect the FM board before using ADC pins 15 or 16.
+Highlight **Radio** on the tab bar, hold **OK**, then press **OK** to detect the module. Left/Right tune 87.5–108.0 MHz in 100 kHz steps. Hold Left/Right to seek in that direction. Press OK during a seek to cancel it. Up/Down adjust volume. Press OK to open Presets, select one of four slots with Left/Right, press OK to tune it, or hold OK to save the current station. Down leaves Presets. Back stops the tuner. The last frequency and volume are restored on reconnect. Listen from the external audio output. This build uses 50 µs de-emphasis. Disconnect the FM board before using ADC pins 15 or 16.
 
 ## Build and test
 

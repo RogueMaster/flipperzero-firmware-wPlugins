@@ -361,6 +361,26 @@ static void verify_fm(void) {
     boar_fm_stop(&fm);
     assert(!fm.connected && fm_registers[2] == 0 && !fm_on_bus);
     boar_fm_input(&fm, &ok);
+    assert(fm.channel == 5 && fm.volume == 5);
+    boar_fm_input(&fm, &(InputEvent){InputKeyRight, InputTypeLong});
+    assert(fm.seek == 1 && fm.channel == 6 && fm_registers[2] == 1);
+    fm_registers[10] = 5;
+    tick += 250;
+    assert(boar_fm_poll(&fm) && fm.seek == 1 && fm.channel == 7);
+    fm_registers[10] = 7;
+    tick += 250;
+    assert(boar_fm_poll(&fm) && !fm.seek && fm.station && fm.channel == 7);
+    assert(fm_registers[2] == 0xc001);
+    boar_fm_input(&fm, &ok);
+    boar_fm_input(&fm, &(InputEvent){InputKeyOk, InputTypeLong});
+    assert(fm.presets[0] == 7 && !fm.dirty);
+    boar_fm_stop(&fm);
+    fm = (BoarFm){0};
+    boar_fm_input(&fm, &ok);
+    assert(fm.connected && fm.channel == 7 && fm.presets[0] == 7);
+    boar_fm_input(&fm, &(InputEvent){InputKeyLeft, InputTypeLong});
+    boar_fm_input(&fm, &ok);
+    assert(!fm.seek && fm.channel == 7);
     fm_present = false;
     tick += 250;
     assert(boar_fm_poll(&fm) && !fm.connected && !fm_on_bus);
@@ -368,6 +388,7 @@ static void verify_fm(void) {
 
 int main(void) {
     verify_fm();
+    remove(FM_SETTINGS);
     tick = 0;
     remove(BOAR_LOG_PATH);
     remove("favorite-0.v1");

@@ -16,7 +16,48 @@ static void assert_log(const BoarAir* air, uint32_t frequency, int rssi, bool au
     assert(air->log_entry.rssi == rssi && air->log_entry.automatic == automatic);
 }
 
+static void verify_filters(void) {
+    BoarAir filtered = {0};
+    boar_air_init(&filtered);
+    assert(log_append(433920000, -71, false, true));
+    assert(log_append(868350000, -68, false, true));
+    assert(log_append(433920000, -61, true, true));
+    boar_air_open(&filtered, BoarAirLog);
+    input(&filtered, InputKeyOk, InputTypeLong);
+    assert(filtered.log_frequency == 433920000);
+    input(&filtered, InputKeyUp, InputTypeShort);
+    assert_log(&filtered, 433920000, -71, false);
+    input(&filtered, InputKeyDown, InputTypeShort);
+    assert_log(&filtered, 433920000, -61, true);
+    input(&filtered, InputKeyOk, InputTypeShort);
+    assert(filtered.view == BoarAirRf && tuned == 433920000);
+    input(&filtered, InputKeyUp, InputTypeLong);
+    input(&filtered, InputKeyRight, InputTypeShort);
+    assert(filtered.rf_gate_dbm == -80);
+    step(&filtered, 80, -84);
+    assert(!filtered.rf_signal);
+    input(&filtered, InputKeyOk, InputTypeShort);
+    tick += 80;
+    boar_air_poll(&filtered);
+    assert(filtered.rf_signal);
+    assert(!boar_air_back(&filtered));
+    assert(!boar_air_back(&filtered) && filtered.view == BoarAirLog);
+    input(&filtered, InputKeyOk, InputTypeLong);
+    input(&filtered, InputKeyUp, InputTypeShort);
+    assert_log(&filtered, 868350000, -68, false);
+    boar_air_save_settings(&filtered);
+
+    BoarAir reloaded = {0};
+    boar_air_init(&reloaded);
+    boar_air_open(&reloaded, BoarAirLog);
+    assert(reloaded.rf_gate_open_mode && reloaded.rf_gate_dbm == -80);
+    remove(BOAR_LOG_PATH);
+    remove(BOAR_GATE_PATH);
+    remove(BOAR_SETTINGS_PATH);
+}
+
 int main(void) {
+    verify_filters();
     remove(BOAR_LOG_PATH);
     remove("favorite-0.v1");
     BoarAir air = {0};
@@ -38,6 +79,8 @@ int main(void) {
     input(&air, InputKeyRight, InputTypeShort);
     assert(tuned == 433945000);
     input(&air, InputKeyUp, InputTypeLong);
+    input(&air, InputKeyUp, InputTypeShort);
+    assert(!boar_air_back(&air));
     assert(air.channel.wide);
     assert(air.audio == BoarAudioRssi && speaker_owned);
     step(&air, 80, -105);
@@ -214,6 +257,8 @@ int main(void) {
     boar_air_open(&settings, BoarAirRf);
     input(&settings, InputKeyUp, InputTypeShort);
     input(&settings, InputKeyUp, InputTypeLong);
+    input(&settings, InputKeyUp, InputTypeShort);
+    assert(!boar_air_back(&settings));
     input(&settings, InputKeyOk, InputTypeShort);
     input(&settings, InputKeyOk, InputTypeShort);
     assert(settings.channel.frequency == 868350000 && settings.channel.wide);
