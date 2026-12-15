@@ -1,0 +1,14 @@
+App(
+    appid="smart_meter_monitor",
+    name="Smart Meter Monitor",
+    apptype=FlipperAppType.EXTERNAL,
+    targets=["f7"],
+    entry_point="smart_meter_app",
+    stack_size=3 * 1024,
+    fap_icon="smart_meter_icon.png",
+    fap_category="Sub-GHz",
+    fap_author="UberGuidoZ",
+    fap_weburl="https://github.com/UberGuidoZ/Flipper/tree/main/Applications/UberGuidoZ/smart_meter_monitor",
+    fap_version="1.11",
+    fap_description="Monitors the 433 MHz, 868 MHz, and 915 MHz bands for smart meter radio transmissions using the Flipper Zero's built-in CC1101 sub-GHz radio. Displays live RSSI as a scrolling waveform, detects signal bursts, and tracks transmission intervals.",
+)

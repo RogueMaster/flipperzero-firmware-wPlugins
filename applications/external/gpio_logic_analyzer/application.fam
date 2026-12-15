@@ -1,0 +1,13 @@
+App(
+    appid="gpio_logic_analyzer",
+    name="GPIO Logic Analyzer",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="gpio_analyzer_app",
+    stack_size=3 * 1024,
+    fap_icon="gpio_analyzer_icon.png",
+    fap_category="GPIO",
+    fap_author="UberGuidoZ",
+    fap_weburl="https://github.com/UberGuidoZ/Flipper/tree/main/Applications/UberGuidoZ/gpio_logic_analyzer",
+    fap_version="2.1",
+    fap_description="A logic analyzer that monitors all 8 exposed GPIO pins on the Flipper Zero 18-pin header, draws live scrolling waveforms on the 128x64 OLED, and logs every sample to a timestamped CSV file on the SD card, with instructions.",
+)
