@@ -1,5 +1,13 @@
 # Flipper Elements
 
+[![Release](https://img.shields.io/github/v/release/steanlab/flipper-elements)](https://github.com/steanlab/flipper-elements/releases)
+[![License](https://img.shields.io/github/license/steanlab/flipper-elements)](LICENSE)
+![Flipper Zero](https://img.shields.io/badge/Flipper%20Zero-app-FF8200)
+![Elements](https://img.shields.io/badge/Elements-119-blue)
+![Language](https://img.shields.io/badge/Language-C-555555?logo=c&logoColor=white)
+![RAM](https://img.shields.io/badge/Data-flash%20only-success)
+[![Sponsor](https://img.shields.io/badge/Sponsor-GitHub-EA4AAA?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/steanlab)
+
 **A compact, yet exhaustive periodic table and chemical database for Flipper Zero**
 
 Explore essential chemical, physical, quantum, geochemical, and biological data for all 119 elements directly on your Flipper Zero.  
