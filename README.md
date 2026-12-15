@@ -1,5 +1,14 @@
 # BLE Beacon Simulator for Flipper Zero
 
+[![Release](https://img.shields.io/github/v/release/steanlab/BLE-Beacon)](https://github.com/steanlab/BLE-Beacon/releases)
+[![License](https://img.shields.io/github/license/steanlab/BLE-Beacon)](LICENSE)
+![Flipper Zero](https://img.shields.io/badge/Flipper%20Zero-app-FF8200)
+![Formats](https://img.shields.io/badge/Beacons-7%20formats-blue)
+![BTHome](https://img.shields.io/badge/BTHome-v1%20%2B%20v2-0082FC?logo=bluetooth&logoColor=white)
+![OEPL](https://img.shields.io/badge/OpenEPaperLink-ATC%20BLE%20OEPL-18BCF2)
+![Security](https://img.shields.io/badge/Advertising-unencrypted%20only-lightgrey)
+![Build](https://img.shields.io/badge/Build-uFBT-orange)
+
 **BLE Beacon Simulator** turns a Flipper Zero into a configurable, unencrypted Bluetooth Low Energy advertising beacon.
 
 The app is designed as a companion for the **BTHome Logger** Android application, but it can also be used independently for testing BLE scanners, smart-home integrations, widgets, dashboards, and mobile applications.
