@@ -17,7 +17,7 @@ typedef struct {
     bool map_index;
 } GtaUrlChoice;
 
-#define GTA_URL_CHOICES_MAX 16u
+#define GTA_URL_CHOICES_MAX 4u
 #define GTA_URL_LABEL_MAX   80u
 
 typedef struct {

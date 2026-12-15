@@ -55,7 +55,13 @@ static bool is_map(const char* url) {
            strstr(url, "/interactive-map") || strstr(url, "/gta-6-map/") ||
            strstr(url, "index-exploration.html?pin=") || host_is(url, "gta6-maps.net") ||
            host_is(url, "gta6mapwiki.com") || host_is(url, "gta6direct.com") ||
-           host_is(url, "maps.gamecraves.com");
+           host_is(url, "maps.gamecraves.com") ||
+           (host_is(url, "gta6map.city") && strstr(url, "?m=")) ||
+           (host_is(url, "gta6decoder.com") && strstr(url, "/atlas/")) ||
+           (host_is(url, "gta6playertracker.com") && strstr(url, "/map/place/")) ||
+           (host_is(url, "leonidex.app") && strstr(url, "?place=")) ||
+           (host_is(url, "gta-help.com") && strstr(url, "/en/locations/")) ||
+           (host_is(url, "gtatown.com") && strstr(url, "/locations/"));
 }
 
 static unsigned priority(const GtaUrlChoice* choice) {
@@ -119,7 +125,8 @@ GtaUrlLinks* gta_url_links_resolve(uint16_t id, const char* asset, const char* t
         snprintf(file, sizeof(file), "links_%02u.tsv", (unsigned)(id / 256u));
         if(gta_record_find(storage, file, key, 6, &url_record))
             add_record(&resolved, &url_record, false);
-        /* Up to two optional rows: id and id:2, each with four label/URL pairs. */
+        /* New catalogs use at most one extra row and four total item URLs.
+         * Read legacy id:2 rows for compatibility with older SD assets. */
         snprintf(file, sizeof(file), "links_extra_%02u.tsv", (unsigned)(id / 256u));
         for(size_t row = 0; row < 2; ++row) {
             if(row) snprintf(key, sizeof(key), "%u:2", (unsigned)id);
@@ -134,16 +141,21 @@ GtaUrlLinks* gta_url_links_resolve(uint16_t id, const char* asset, const char* t
             if(!*extra->field[8]) break;
         }
     }
-    /* Keep existing one-link behavior when possible. If the item has no GPS
-     * reference, expose the shared GTA6GPS map ahead of third-party links. */
+    /* A category fallback may fill free slots, but must never displace an
+     * item-specific URL or increase the list beyond four unique links. */
     bool has_gps = resolved.count && is_gps(resolved.choices[0].url);
-    if(!has_gps) {
+    if(!has_gps && resolved.count < GTA_URL_CHOICES_MAX) {
         const char* key = asset ? asset : title;
         bool found = key &&
                      gta_record_find(storage, "link_categories.tsv", key, 6, &category_record);
         if(!found && asset && title && strcmp(asset, title))
             found = gta_record_find(storage, "link_categories.tsv", title, 6, &category_record);
-        if(found) add_record(&resolved, &category_record, resolved.count != 0);
+        if(found) {
+            GtaUrlLinks fallback = {0};
+            add_record(&fallback, &category_record, resolved.count != 0);
+            for(size_t i = 0; i < fallback.count && resolved.count < GTA_URL_CHOICES_MAX; ++i)
+                gta_url_links_add(&resolved, fallback.choices[i]);
+        }
     }
     furi_record_close(RECORD_STORAGE);
     return &resolved;
@@ -165,6 +177,13 @@ static void provider_name(const char* url, char* out, size_t size) {
         const char* name;
     } providers[] = {
         {"gta6gps.com", "GTA6GPS"},
+        {"mappulse.gg", "MapPulse"},
+        {"gtaculture.com", "GTA Culture"},
+        {"gta-help.com", "GTA HELP"},
+        {"gtatown.com", "GTA Town"},
+        {"gtaresolvi.com", "ResolVI"},
+        {"vice-city.app", "Vice City Map"},
+        {"leonidex.app", "Leonida Map"},
         {"gtadb.net", "GTADB"},
         {"gta6map.io", "GTA6Map.io"},
         {"gta-walkthrough.com", "GTA Walkthrough"},

@@ -1170,15 +1170,15 @@ The following previous README material is retained for catalog maintenance and h
 
 ### Memory usage and installation
 
-Quick Guide topics are loaded from `assets/catalogs/guide_sections.tsv` (title, mode, body, two auxiliary fields). Glitches are loaded from `guide_glitches.tsv` using the same five-field structure; `money_map` mode uses field four for the NFC map label and field five is reserved (0). The selected row index is passed to the specialized money guide renderer, which reads the body from the same catalog. Randomized safe-code tips are a standard `text` topic in `guide_sections.tsv`. Wildlife uses nine standard four-field collection TSVs in `assets/collections/`, with stable progress IDs and the normal `links_XX.tsv` and `links_extra_XX.tsv` records. The Quick Guide and Glitches menu read titles from storage, load only the selected topic, and release temporary records/indexes. The collection progress page calculates live saved progress from `progress_ranges.tsv` (inclusive sorted first/last ID ranges, regenerate when catalog IDs change); the money guide uses the existing warehouse URL in `links_00.tsv`. Escapes `\\`, `\n`, `\t` and `\r` are decoded by the shared TSV loader. Collection and vehicle detail rows use the same escape decoding; escaped paragraph breaks display as actual line breaks. Preserve existing wildlife IDs when adding or reordering entries. Secret mission navigation links are in `secret_map_targets.tsv` (secret ID, collection asset, collection ID). The optional eighth field in `cheats.tsv` holds single-source inputs such as Pinhole separately from platform input fields. Menu routing, controller behavior, save layout, collection group synchronization and structural catalog descriptors remain code. Missing or malformed guide assets report unavailable rather than requiring a compiled-in copy.
+Quick Guide topics are loaded from `assets/catalogs/guide_sections.tsv` (title, mode, body, two auxiliary fields). Glitches are loaded from `guide_glitches.tsv` using the same five-field structure; `money_map` mode uses field four for the NFC map label and field five is reserved (0). The selected row index is passed to the specialized money guide renderer, which reads the body from the same catalog. Randomized safe-code tips are a standard `text` topic in `guide_sections.tsv`. Wildlife uses nine standard four-field collection TSVs in `assets/collections/`, with stable progress IDs and the normal `links_XX.tsv` and `links_extra_XX.tsv` records. The Quick Guide and Glitches menu read titles from storage, load only the selected topic, and release temporary records/indexes. The collection progress page calculates live saved progress from `progress_ranges.tsv` (inclusive sorted first/last ID ranges, regenerate when catalog IDs change); the money guide uses the existing warehouse URL for ID 222 in the NFC link catalogs. Escapes `\\`, `\n`, `\t` and `\r` are decoded by the shared TSV loader. Collection and vehicle detail rows use the same escape decoding; escaped paragraph breaks display as actual line breaks. Preserve existing wildlife IDs when adding or reordering entries. Secret mission navigation links are in `secret_map_targets.tsv` (secret ID, collection asset, collection ID). The optional eighth field in `cheats.tsv` holds single-source inputs such as Pinhole separately from platform input fields. Menu routing, controller behavior, save layout, collection group synchronization and structural catalog descriptors remain code. Missing or malformed guide assets report unavailable rather than requiring a compiled-in copy.
 
 ### Memory usage and installation
 
-Catalogs use UTF-8 TSV files without headers or a byte-order mark. Preserve progress IDs and unique keys in the NFC link catalogs. Item links are partitioned into `assets/catalogs/links_NN.tsv`, where `NN` is the zero-padded decimal result of dividing the item ID by 256 (integer division). Only nonempty partitions need to exist. Each lookup scans the item’s partition; category fallback remains in `link_categories.tsv`. Optional `links_extra_NN.tsv` partitions add up to eight labeled URLs per item without changing the six-column legacy format. Each extra row contains nine tab-separated fields: `id`, then four `label` / `url` pairs. Pad unused pairs with empty fields. If the first row contains four URLs, a second row keyed `id:2` may supply four more. Labels describe the location or purpose; the app adds the provider name. Exact duplicate URLs are merged, retaining a supplied location label. A shared GTA6GPS category map is offered first when no item-specific GTA6GPS reference exists. Remove the obsolete monolithic `assets/catalogs/links.tsv` when upgrading the source tree. Enable `GTA_RAM_DIAGNOSTICS` to log free heap, minimum free heap, the largest free heap block, and the app task's unused stack watermark.
+Catalogs use UTF-8 TSV files without headers or a byte-order mark. Preserve progress IDs and unique keys in the NFC link catalogs. Item links are partitioned into `assets/catalogs/links_NN.tsv`, where `NN` is the zero-padded decimal result of dividing the item ID by 256 (integer division). Only nonempty partitions need to exist. Each lookup scans the item’s partition; category fallback remains in `link_categories.tsv`. Optional `links_extra_NN.tsv` partitions store labeled URLs without changing the six-column legacy format. Each extra row contains nine tab-separated fields: `id`, then four `label` / `url` pairs. Pad unused pairs with empty fields. Store no more than four distinct URLs per item across both partitions; use a single extra row when labels are needed, without repeating URLs in the primary row. Do not add URLs to items already at four. The loader accepts legacy `id:2` rows for backward compatibility but limits the selector to four. Labels describe the location or purpose; the app adds the provider name. Prefer an individual GTA6GPS pin as the main URL, or another existing GTA6GPS reference when an individual pin is unavailable. A shared category map may fill an available slot but never displace an item-specific URL. Remove the obsolete monolithic `assets/catalogs/links.tsv` when upgrading the source tree. Enable `GTA_RAM_DIAGNOSTICS` to log free heap, minimum free heap, the largest free heap block, and the app task's unused stack watermark.
 
 ### Additional location guides
 
-- **Random card pickups:** Open the first Port Gellhorn pickup's alternate NFC links for the [GTABase yellow loot directory](https://www.gtabase.com/gta-6/map/?feature=yellow-loot-box) (362 reported markers), [GTA6Map UK](https://gta6map.uk/markers/yellow-loot-box/) (257 reported markers) and [GTA Town loot boxes](https://gtatown.com/map/loot-boxes). Source counts vary and do not establish unique card pickups. The construction-roof marker in Key Lento matches an existing entry; other comparison pins are explicitly unassigned. The app tracks 52 container locations.
+- **Random card pickups:** Additional reference directories include the [GTABase yellow loot directory](https://www.gtabase.com/gta-6/map/?feature=yellow-loot-box) (362 reported markers), [GTA6Map UK](https://gta6map.uk/markers/yellow-loot-box/) (257 reported markers) and [GTA Town loot boxes](https://gtatown.com/map/loot-boxes). Source counts vary and do not establish unique card pickups. The construction-roof marker in Key Lento matches an existing entry; other comparison pins are explicitly unassigned. The app tracks 52 container locations.
 - **Standout vehicles:** [GTA Town free vehicle directory](https://gtatown.com/garage/free-cars) reports 331 markers, not necessarily distinct Standout identities. Named variant pages supplement existing vehicle references; verify WAiNK identity before marking a vehicle. The Leaf Links Diamond Jubilee is separate from the Capri Randy search. The [GTA Scoop variant table](https://gtascoop.com/wiki/vehicles/standouts/) supplements 236 existing entries with reported surface scores (0–1000), seat capacities and missing speed ratings; surface scores are distinct from 0–10 menu handling and comparative tiers. Conflicting speed and seat reports are retained for in-game verification.
 - **Luxury watches:** [Leonipedia wardrobe guide](https://leonipedia.com/guides/luxury-watches/) reports character-specific finishes, including Jason's silver/black Takio; no separate Takio pickup or collection credit is established here. Watch markers are location reports, not a complete model checklist. Verify the in-game wardrobe counter before counting variants.
 - **Bret:** [CutsceneWire hunting guide](https://cutscenewire.com/games/gta-6/side-content/gta-6-brets-target-decks-hunting-guide/) reports early species; decks 05-15 remain without reliable numbered species lists. All 15 are required for 100%, and the hunting line remains available after the story; see [Vice Keys](https://getvicekeys.com/guides/gta-6-brets-target-decks). Use the six existing regional hunting leads and the active in-game text.
@@ -2508,10 +2508,10 @@ Prior meteorite notes (retained for reconciliation):
 - 5320: Search the cargo hull southeast of the helicopter wreck.
 - 5321: Dive beneath the submarine.
 - 2050: Selkie Hole has five separate underwater fragments. With scuba gear, enter the underwater tunnel from the entrance-dock side; search the passage for the first two fragments before surfacing inside the cave. Mark this entry only for one pickup actually obtained. Check near the mouth of the submerged passage before swimming deeper. The map also reports a fragment near the cave entrance. Five individual community map pins are available from Chunk 1. Map order is not collection order; exact numbering is unresolved. Mark each entry only after obtaining a distinct fragment.\nCounty: Kelly.\nmaps only the cave entrance search area; this is not a sixth pickup and does not assign an individual cave pin to Chunk 1.\nA filmed route shows a pickup amid pale rock formations before the Explorer's Knife; another appears in a low, dark passage afterward. Their numbering against the five map markers is uncertain.
-- 2051: Second pickup reported in the initial submerged tunnel at Selkie Hole. Search the tunnel passage before surfacing inside the main cave. Guide gives no individual coordinates for either tunnel fragment; count each actual pickup separately. All five shared community map pins are available from this entry. Map order is not collection order; exact numbering is unresolved. Mark each entry only after obtaining a distinct fragment.\nCounty: Kelly.\nThe additional cave-access map is under ID 2050; the five group pins are still shared and their pickup order is not established.
-- 2052: After finding two pieces in the entrance tunnel, surface inside Selkie Hole, face the deep central pit, and dive again. Search the lower waterways for three more fragments; precise positions of pieces 3-5 are not individually mapped. Mark only when collected. All five shared community map pins are available from this entry. Map order is not collection order; exact numbering is unresolved. Mark each entry only after obtaining a distinct fragment.\nCounty: Kelly.\nThe additional cave-access map is under ID 2050; the five group pins are still shared and their pickup order is not established.\nNov 27 GPS route: surface after the previous pickup, then dive through the central hole again to reach the third piece.
-- 2053: One of three separate fragments reported in the deep central pit waterways of Selkie Hole. Surface inside the cave after the first tunnel, turn toward the large pit, dive again and sweep the submerged branches. Individual placement is not confirmed. All five shared community map pins are available from this entry. Map order is not collection order; exact numbering is unresolved. Mark each entry only after obtaining a distinct fragment.\nCounty: Kelly.\nThe additional cave-access map is under ID 2050; the five group pins are still shared and their pickup order is not established.\nNov 27 GPS route: surface and return through the central opening to reach the next piece rather than assuming the previous position is the next credit.
-- 2054: Last of five reported Selkie Hole underwater pickups. After the two initial-tunnel fragments, use the deep central pit for the remaining three; search unvisited branches and verify each pickup in-game. Exact per-fragment coordinates are unavailable. A map reports a fragment near the cave exit before the lake; compare collected pieces. All five shared community map pins are available from this entry. Map order is not collection order; exact numbering is unresolved. Mark each entry only after obtaining a distinct fragment.\nCounty: Kelly.\nThe additional cave-access map is under ID 2050; the five group pins are still shared and their pickup order is not established.\nNov 27 GPS route: take another surface-to-centre dive for the final reported piece; verify the fifth pickup in the collection counter.
+- 2051: Second pickup reported in the initial submerged tunnel at Selkie Hole. Search the tunnel passage before surfacing inside the main cave. Guide gives no individual coordinates for either tunnel fragment; count each actual pickup separately. The five community map pins describe a shared cave route; the app retains up to four references per entry. Map order is not collection order; exact numbering is unresolved. Mark each entry only after obtaining a distinct fragment.\nCounty: Kelly.\nThe additional cave-access map is under ID 2050; the cave group pins describe shared navigation and their pickup order is not established.
+- 2052: After finding two pieces in the entrance tunnel, surface inside Selkie Hole, face the deep central pit, and dive again. Search the lower waterways for three more fragments; precise positions of pieces 3-5 are not individually mapped. Mark only when collected. The five community map pins describe a shared cave route; the app retains up to four references per entry. Map order is not collection order; exact numbering is unresolved. Mark each entry only after obtaining a distinct fragment.\nCounty: Kelly.\nThe additional cave-access map is under ID 2050; the cave group pins describe shared navigation and their pickup order is not established.\nNov 27 GPS route: surface after the previous pickup, then dive through the central hole again to reach the third piece.
+- 2053: One of three separate fragments reported in the deep central pit waterways of Selkie Hole. Surface inside the cave after the first tunnel, turn toward the large pit, dive again and sweep the submerged branches. Individual placement is not confirmed. The five community map pins describe a shared cave route; the app retains up to four references per entry. Map order is not collection order; exact numbering is unresolved. Mark each entry only after obtaining a distinct fragment.\nCounty: Kelly.\nThe additional cave-access map is under ID 2050; the cave group pins describe shared navigation and their pickup order is not established.\nNov 27 GPS route: surface and return through the central opening to reach the next piece rather than assuming the previous position is the next credit.
+- 2054: Last of five reported Selkie Hole underwater pickups. After the two initial-tunnel fragments, use the deep central pit for the remaining three; search unvisited branches and verify each pickup in-game. Exact per-fragment coordinates are unavailable. A map reports a fragment near the cave exit before the lake; compare collected pieces. The five community map pins describe a shared cave route; the app retains up to four references per entry. Map order is not collection order; exact numbering is unresolved. Mark each entry only after obtaining a distinct fragment.\nCounty: Kelly.\nThe additional cave-access map is under ID 2050; the cave group pins describe shared navigation and their pickup order is not established.\nNov 27 GPS route: take another surface-to-centre dive for the final reported piece; verify that the fifth distinct fragment was obtained.
 - 2073: Guide-listed chunk #26; inside the downstairs office of the Sands of Time retirement home, beyond the pool table. Another current route guide places a meteorite here; use Focus at night if it is hard to see. Full game total unknown. The office pickup is beside the pool table; the outdoor pool has a separate reported fragment. Map reference: about 250 m north of Leith River. now lists the fragment itself, rather than only a nearby landmark.\nInspect the office desk for the reported fragment.\nCounty: Leonard.\nReported: the lower office desk beyond the pool table.\nNov 27 GPS identifies the downstairs office beyond the pool table at Sands of Time.
 - 2521: Look for the glow indoors after dark. Map reference: about 450 m north of Emerald Springs; GPS describes a second-floor pickup. Reported: the Emerald Springs Country Store area; the fragment is reported on the second floor after entering from the roof.\nCounty: Kelly.\nAlternate location: Ambrosia 7 (roof entry).
 - 3656: Search the outdoor pool behind the building. This is separate from the office fragment.\nCounty: Leonard.\nAlternate location: pool (outside rear).\ndistinguishes the outdoor pool from the office pickup.
@@ -2678,3 +2678,199 @@ Previous descriptions retained for reference:
 - Kenton has seven sets; the eighth map marker is not a verified additional set.
 
 Sources: https://gta6gps.com/map/whats-new, https://gta6gps.com/map/game/street-art, https://gta6gps.com/map/game/missing-tourists, https://gta6gps.com/map/game/no-flusher-tags, https://www.powerpyx.com/gta-6-all-kenton-sets-locations-search-the-dive-sites
+
+### December 11 weapon and watch map crosswalk
+
+- [Weapon location directory](https://gta6gps.com/map/game/weapon-variants): 138 map markers include shared pickups, duplicate store locations, unnamed leads and regular pickups. The marker count is not the 130-slot in-game Variants count. [Alternate directory](https://www.gtabase.com/gta-6/map/?feature=unique-weapon) lists 125 locations; it is not a complete identity roster.
+- [Style map](https://gta6gps.com/map/game/style-unlocks): 90 mixed style markers; [watch directory](https://www.wikigtavi.com/map/luxury-watches) has 39 locations including alternatives. Neither establishes additional watch slots.
+- Existing weapon and watch IDs remain unchanged. Approximate mission pins and alternate identity leads are labeled accordingly.
+
+## Numbered flamingo route crosswalk
+
+Primary entries use the county-ordered [route guide](https://gtaplaybook.com/gta6/answers/cocaine-flamingos/). Older comparison entries retain their progress IDs; the numbered entry is the navigation target, not proof that an older checkmark matches it. Route #2 keeps ID 5036 in the flamingo collection.
+
+| Route | Progress ID | Entry |
+| --- | ---: | --- |
+| 1 | 1550 | Riquezas Keys SW Island |
+| 2 | 5036 | Permit Keys - Beach Party Shack |
+| 3 | 3649 | Mile Zero - Island Shed |
+| 4 | 3602 | Mile Zero - Rocky Shore |
+| 5 | 1548 | Abismo Key Southeast Coast |
+| 6 | 1543 | Key Lento - Eccentric House |
+| 7 | 1565 | Key Lento Beach |
+| 8 | 3788 | Key Lento - Birdbath |
+| 9 | 3648 | Key Lento - Surfside Drive |
+| 10 | 2412 | Key Lento - Rusty Anchor Roadside |
+| 11 | 5161 | Corsair Key - Live Birds |
+| 12 | 1551 | Grassrivers - Cottonmouth Burnt Buildings |
+| 13 | 3742 | Gullet Marsh - Fallen Figure |
+| 14 | 3741 | Gullet Marsh - Wooden Crate |
+| 15 | 1542 | Watson Bay Motel |
+| 16 | 3738 | Watson Bay - Construction Pit |
+| 17 | 5663 | Watson Bay - Candy Shore Deck |
+| 18 | 3796 | Watson Bay - Flower Bed Lead |
+| 19 | 1547 | Watson Bay - North House East Corner |
+| 20 | 5679 | Watson Bay - White House Deck |
+| 21 | 2413 | Watson Bay - Roadside Cave |
+| 22 | 1544 | Capri Halloween House |
+| 23 | 1546 | Capri La Costa |
+| 24 | 1545 | Capri Volcano Coffee |
+| 25 | 5664 | Capri - Grant Ashley Gallery |
+| 26 | 5665 | Capri - Inlet Bridge |
+| 27 | 2526 | Capri - Painted House |
+| 28 | 1536 | Belpoint Southeast Docks |
+| 29 | 1537 | Belpoint Big White House |
+| 30 | 1538 | Belpoint Small White House |
+| 31 | 3645 | Belpoint Lighthouse |
+| 32 | 1562 | Belpoint - Capsized Boat |
+| 33 | 1540 | Belpoint Beach Campfire |
+| 34 | 1539 | Belpoint Beach Container |
+| 35 | 1541 | Belpoint Yellow Container |
+| 36 | 3915 | Belpoint - North Stilt Dock |
+| 37 | 1564 | Belpoint - North Dock Red Crate |
+| 38 | 5666 | Power Station - Swamp Strip |
+| 39 | 5680 | Hamlet - Police Station Green House |
+| 40 | 5681 | Hamlet - L-Shaped Houses |
+| 41 | 3663 | Hamlet - BMX Junkyard |
+| 42 | 5607 | Bluegrass - Nursery Container |
+| 43 | 5608 | Peacock Bay - Church Pond |
+| 44 | 5609 | Southside - Joyeria House |
+| 45 | 5610 | Southside - Reggie’s Corner Lot |
+| 46 | 5611 | Southside - Community Center House |
+| 47 | 5612 | Peacock Bay - Colossus House |
+| 48 | 5300 | Oceanarium - Railing |
+| 49 | 5301 | Oceanarium - Green Cart 2 |
+| 50 | 5613 | Gloriana Key - Treatment Plant Bay |
+| 51 | 5614 | Tequesta - Rock Water Feature |
+| 52 | 5615 | Salton - Yellow House |
+| 53 | 2415 | Salton - Riverside Workshop |
+| 54 | 5682 | West Vice-Dale - Green Restrooms |
+| 55 | 5648 | West Vice-Dale - Construction Corner |
+| 56 | 5616 | Little Cuba - Beige House |
+| 57 | 5303 | Downtown - Orange Tents |
+| 58 | 5649 | Balsero - Electrical Box |
+| 59 | 5650 | Balsero - Stall Walkway |
+| 60 | 5651 | Balsero - Corridor Shelf |
+| 61 | 5310 | Zotico's Bar |
+| 62 | 5683 | Rockridge - Salon Belle Riverbank |
+| 63 | 3739 | Rockridge - Dorado Pawn Shop |
+| 64 | 5307 | Bayside - Chess Game |
+| 65 | 5720 | Crosstown - Tattoo Shop Lot |
+| 66 | 5667 | Crosstown - Vacant Corner Lot |
+| 67 | 5617 | La Perle - Aunt Zola Garden |
+| 68 | 1549 | La Perle C-Shaped Building |
+| 69 | 5668 | Balsero - Bridge Walkway |
+| 70 | 5669 | La Perle - Warehouse Yard |
+| 71 | 5308 | Vice Decor - Nola Roof |
+| 72 | 5684 | Ocean Beach - Narrow Apartments |
+| 73 | 5685 | Ocean Beach - Callus Balcony |
+| 74 | 5686 | Ocean Beach - Park House |
+| 75 | 5168 | Rialto - Vespucci Construction Shore |
+| 76 | 5687 | Washington Island - Building Bush |
+| 77 | 5688 | Buckskin - Wrecked Campsite |
+| 78 | 5689 | Buckskin - Fallen Tree |
+| 79 | 1563 | Port Gellhorn Dump |
+| 80 | 5690 | Port Gellhorn - Dirt Merchants Pink House |
+| 81 | 5691 | Port Gellhorn - Moses Green House |
+| 82 | 3666 | Port Gellhorn - Avery Inn Office |
+| 83 | 3780 | Port Gellhorn - Purple Trailer |
+| 84 | 5670 | Port Gellhorn - Empty Pool |
+| 85 | 5692 | Port Gellhorn - Railway Shack |
+| 86 | 3781 | Port Gellhorn - Drive-In Building |
+| 87 | 3668 | Port Gellhorn - North Rear Garden |
+| 88 | 2416 | Port Gellhorn - Rooftop |
+| 89 | 5693 | Port Gellhorn - Manifest Canyon Mudbank |
+| 90 | 5671 | Ambrosia - Railway Bridge Slab |
+| 91 | 5618 | Ambrosia - Blue Farmhouse |
+| 92 | 5169 | Ambrosia - Indoor Market |
+| 93 | 5619 | Ambrosia - Buddy Krever Neighbor |
+| 94 | 5620 | Ambrosia - Biff’s South Yard |
+| 95 | 5621 | Ambrosia - Green Townhouse |
+| 96 | 5622 | Belville - Bank South Backyard |
+| 97 | 5162 | Belville - Front Yard |
+| 98 | 5652 | Waning Sands - River Mud Patch |
+| 99 | 5653 | Waning Sands - Pool Pond Yard 1 |
+| 100 | 5654 | Waning Sands - Pool Pond Yard 2 |
+| 101 | 5655 | Waning Sands - Alpha Sports Houses |
+| 102 | 3670 | Waning Sands - Pink House Garage |
+| 103 | 5623 | Waning Sands - Pink House Garden |
+| 104 | 5599 | Lake Leonida - North Islet |
+| 105 | 5163 | Richard Barebone Park - Figure 1 |
+| 106 | 5164 | Richard Barebone Park - Figure 2 |
+| 107 | 5314 | Little Hardin - Southern Rock Hollow |
+| 108 | 5672 | Little Hardin - Northern Rock Crack |
+| 109 | 3782 | Mount Kalaga - Waterfall Cave |
+| 110 | 5165 | Grayson - House Front |
+| 111 | 5166 | Moreau - River Rock |
+| 112 | 3737 | Moreau - Railcar Fire Pit |
+| 113 | 5656 | Moreau - Ranger Station Shore |
+| 114 | 5600 | Saint Attaway - Cave Entrance |
+| 115 | 5601 | Saint Attaway - Inner Cave |
+| 116 | 5602 | Bonanza - Pier Rocks |
+| 117 | 5603 | Bonanza - Southwest Islet |
+| 118 | 1555 | Meerwunder Beach 1 |
+| 119 | 1556 | Meerwunder Beach 2 |
+| 120 | 1557 | Meerwunder Beach 3 |
+| 121 | 5715 | Meerwunder - Western Beach 1 |
+| 122 | 5694 | Meerwunder - Western Beach 2 |
+| 123 | 1554 | Featherstone - Ornament Beach |
+| 124 | 1553 | Featherstone - North Beach Bay |
+| 125 | 1552 | Featherstone - Northeast Shallows |
+
+The cave branch count remains unresolved; the 327-marker directory does not independently verify its pickups. The four regional leads are search checkmarks only. Dodo slot 7 and Karkinos slot 10 have documented identities; their exact Study/mission credit triggers still require gameplay verification.
+
+## GTA6GPS meteorite coordinate comparisons
+
+Map positions are comparison targets, not unique fragment identities. The distances are in map coordinate units. References for full items remain here instead of expanding their NFC selectors.
+
+| Entry | GTA6GPS | X | Y | Distance / relationship | Reference |
+|---:|---|---:|---:|---|---|
+| 5677 | [Pin 919466](https://gta6gps.com/?p=pin-919466) | -4264 | -6013 | 22.6 | NFC added |
+| 5673 | [Pin 919453](https://gta6gps.com/?p=pin-919453) | -5881 | 5552 | 16.1 | NFC added |
+| 2523 | [Pin 919457](https://gta6gps.com/?p=pin-919457) | -6799 | 5817 | 6.7 | documentation only (four existing URLs) |
+| 5329 | [Pin 919443](https://gta6gps.com/?p=pin-919443) | 244 | 5577 | 28.0 | NFC added |
+| 3743 | [Pin 919447](https://gta6gps.com/?p=pin-919447) | -9272 | 3922 | 3.0 | documentation only (four existing URLs) |
+| 5794 | [Pin 919458](https://gta6gps.com/?p=pin-919458) | -4020 | 5967 | 2.2 | documentation only (four existing URLs) |
+| 5323 | [Pin 920253](https://gta6gps.com/?p=pin-920253) | -1009 | -5730 | 11.7 | NFC added |
+| 5324 | [Pin 920258](https://gta6gps.com/?p=pin-920258) | -1120 | -5489 | 34.1 | NFC added |
+| 5760 | [Pin 920259](https://gta6gps.com/?p=pin-920259) | -1387 | -5669 | 39.6 | NFC added |
+| 5661 | [Pin 919465](https://gta6gps.com/?p=pin-919465) | -1568 | 7787 | 5.0 | NFC added |
+| 5794 | [Pin 920231](https://gta6gps.com/?p=pin-920231) | -1069 | 7880 | 4.1 | documentation only (four existing URLs) |
+| 2516 | [Pin 919456](https://gta6gps.com/?p=pin-919456) | -6388 | 696 | 5.1 | documentation only (four existing URLs) |
+| 5675 | [Pin 920263](https://gta6gps.com/?p=pin-920263) | -7586 | -574 | 33.5 | NFC added |
+| 2048 | [Pin 919459](https://gta6gps.com/?p=pin-919459) | -1505 | 2987 | not established | documentation only (identity not established) |
+| 2068 | [Pin 920260](https://gta6gps.com/?p=pin-920260) | -1038 | 8369 | 23.9 | documentation only (four existing URLs) |
+| 5797 | [Pin 919448](https://gta6gps.com/?p=pin-919448) | -7659 | -4713 | separate search position | NFC added |
+| 5798 | [Pin 920254](https://gta6gps.com/?p=pin-920254) | -6062 | -4911 | separate search position | NFC added |
+| 5799 | [Pin 920262](https://gta6gps.com/?p=pin-920262) | -4553 | -5713 | separate search position | NFC added |
+| 5800 | [Pin 919757](https://gta6gps.com/?p=pin-919757) | 462 | 4533 | separate search position | NFC added |
+| 5801 | [Pin 920266](https://gta6gps.com/?p=pin-920266) | -20 | 5997 | separate search position | NFC added |
+
+## Coastal and Belpoint search comparisons
+
+These map positions are grouped by search area, not counted as distinct pickups.
+
+| Entry | Coordinates | Individual map |
+|---:|---|---|
+| 5802 | -8047, 3781 | [Map](https://gta6.dexo.gg/place/gb-meteorite-217) |
+| 5802 | -7996, 3781 | [Map](https://gta6.dexo.gg/place/gb-meteorite-218) |
+| 5802 | -7922, 3783 | [Map](https://gta6.dexo.gg/place/gb-meteorite-219) |
+| 5803 | -8928, 2655 | [Map](https://gta6.dexo.gg/place/gb-meteorite-220) |
+| 5803 | -8823, 2711 | [Map](https://gta6.dexo.gg/place/gb-meteorite-221) |
+| 5803 | -8915, 2548 | [Map](https://gta6.dexo.gg/place/gb-meteorite-222) |
+| 5804 | -7594, -645 | [Map](https://gta6.dexo.gg/place/gb-meteorite-177) |
+| 5804 | -7545, -515 | [Map](https://gta6.dexo.gg/place/gb-meteorite-178) |
+
+The [office-area GTA6GPS marker](https://gta6gps.com/?p=pin-919455) at X 333, Y 4413 is approximately 13 map units from the existing Sands of Time desk coordinate (2073); the four stored links remain unchanged. The [reservoir GTA6GPS marker](https://gta6gps.com/?p=pin-919461) is approximately 7 map units from 5755 and is its primary map. Neither establishes an extra pickup.
+
+## Southern coastal and wildlife references
+
+- [Crude Islands and Kelly County meteorite directory](https://gta6.dexo.gg/collectibles/meteorite): 314 mapped positions; 300 visible in the directory. Entries 5805–5810 cover ten additional search positions; the count of distinct pickups is not established.
+- [Under-deck marker](https://gta6.dexo.gg/place/L6464) and [Draper shoreline marker](https://gta6.dexo.gg/place/gb-meteorite-153) supplement 5647 and 5636 as landmark comparisons.
+- [Animal log](https://vifieldguide.com/guides/animal-log/) and [legendary hunt guide](https://leonidawaypoint.com/guides/legendary-animals): study each living unique animal before hunting; wait for the clue and dry weather. The eight standard unique hunts are separate from the extra golf course alligator and secret hunts.
+
+## Flamingo and meteorite reconciliation
+
+The 125 primary flamingo entries remain in the destruction checklist. The 53 older comparisons have moved to Flamingo Search Leads, with saved IDs unchanged. Dispatch includes all 125 primary routes once; no legacy comparison is a destruction target. Older checkmarks are not reassigned.
+
+The [coordinate crosswalk](meteorite_reconciliation.tsv) records all 300 visible positions from the December 14 [meteorite directory](https://gta6.dexo.gg/collectibles/meteorite). Exact coordinate matches are references, not pickup verification. Nearby markers and matching map identifiers are comparisons. The remaining positions are grouped into 54 geographic search leads; the trash-labeled marker is excluded pending confirmation. Fourteen indexed positions are not visible in the listing. The Selkie Hole count remains uncertain.

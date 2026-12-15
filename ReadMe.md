@@ -122,7 +122,6 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [Eki Log v0.7 (By xBuneZ)](https://github.com/xBuneZ/eki-log)
 - UL: Sub-GHz: [Keep temporary transmitters local to Add Manually key generators](https://github.com/DarkFlippers/unleashed-firmware/pull/1251)
 - OFW: CLI: [Reset the cursor after a whitespace-only command](https://github.com/flipperdevices/flipperzero-firmware/pull/4550)
-- Updated: [GTA VI Companion v2.7 (By RogueMaster)](https://github.com/RogueMaster/GTA_VI_Companion)
 - Sub-GHz: [Add Manually: add KL: Pecinin, KL: Rosh and KL: Rossi (moved to Gate Openers in the supported systems list) (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/6a8d1a5b94c8ac6d64916473cfcd4c51c0a2277d)
 - Sub-GHz: [Add Manually: Security+2.0 no longer reports success when the key could not be created (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/a2b8e4c666da02556a597fd56042a3749b401dec)
 - Sub-GHz: [Add Manually: key generators no longer crash if the protocol transmitter can't be created, and no longer leave a freed transmitter behind (By kwaadrat)](https://github.com/DarkFlippers/unleashed-firmware/pull/1251)
@@ -180,6 +179,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - UL: Bad USB: [Add keyboard layout aliases and a built-in en-US fallback (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/d29bf13a6d157ab26aaedddbbb052851ace2352d)
 - OFW: LFRFID: [Add PyramidExt for Pyramid cards that aren't 26 bit (By bettse)](https://github.com/flipperdevices/flipperzero-firmware/pull/4553)
 - Sub-GHz: [Nero Radio static 56/57-bit: add CRC-16 support, hold-counter simulation while held, custom/editable buttons, and Add Manually (`434.42 AM650`) (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/9b37499068bf5855b5c086565ea4935bf87eef6b)
+- Updated: [GTA VI Companion v2.8 (By RogueMaster)](https://github.com/RogueMaster/GTA_VI_Companion)
 
 <a name="release"></a>
 
@@ -386,7 +386,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Ghouls v0.6 (By jblanked)](https://github.com/jblanked/Ghouls-Flipper) `Req: ESP32` with [FliperHTTP Firmware](https://github.com/jblanked/FlipperHTTP) | `GPIO/ESP32` |
 | [Grimoire v0.1 (By rseufert)](https://github.com/rseufert/grimoire) | `Games` |
 | [Groks Adventure v0.15 (By DigiMancer3D)](https://github.com/DigiMancer3D/Groks_Adventure) | `Games` |
-| [GTA VI Companion v2.7 (By RogueMaster)](https://github.com/RogueMaster/GTA_VI_Companion) - Guide / Provides weblinks via NFC | `Games` |
+| [GTA VI Companion v2.8 (By RogueMaster)](https://github.com/RogueMaster/GTA_VI_Companion) - Guide / Provides weblinks via NFC | `Games` |
 | [Guess The Number v1.3 (By kWAYTV)](https://github.com/kWAYTV/guess-the-number-fz) | `Games` |
 | [Guess The Number v1.2 (By Prevo128)](https://github.com/xMasterX/all-the-plugins/tree/dev/non_catalog_apps/guess_the_number) - Player and computer guessing modes | `Games` |
 | [Gurpil v0.1.11 (By Endika)](https://github.com/Endika/flipper-gurpil) | `Games` |

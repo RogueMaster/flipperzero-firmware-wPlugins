@@ -124,6 +124,7 @@ const GtaExploreSection gta_explore_sections[] = {
     GTA_LEAF("Fences", "fences", 7, "Unlocked"),
     GTA_LEAF("Kenton's Treasures", "kenton", 7, "Set complete"),
     GTA_LEAF("Knife Flights", "knife_flights", 40, "Completed"),
+    GTA_LEAF("Flamingo Search Leads", "flamingos_leads", 0, "Checked"),
     GTA_LEAF("Location Search Leads", "location_leads", 0, "Checked"),
     GTA_LEAF("Magazines, Books & Comics", "publications", 27, "Read"),
     GTA_LEAF("Meditations", "meditations", 18, "Completed"),
