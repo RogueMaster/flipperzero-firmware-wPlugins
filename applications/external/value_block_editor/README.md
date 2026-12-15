@@ -1,13 +1,17 @@
 # Value Block Editor for Flipper Zero
 
-Edit the balances and counters stored on MIFARE Classic 1K cards directly on your Flipper Zero, on the card itself or in a saved `.nfc` dump.
+A numeric editor for MIFARE Classic 1K cards on your Flipper Zero. It shows numbers stored on the card as plain decimals and lets you change them, on the card itself or in a saved `.nfc` dump.
+
+It is not tied to any card or system. It understands the standard MIFARE Classic **value block** format, which many different cards use for counters and values. For cards that store their numbers some other way, **Advanced mode** lets you define any field yourself: sector, block, offset, size, byte order and sign.
+
+> Only use it on cards you own or are authorized to modify. See [Disclaimer](#disclaimer).
 
 ![Main menu](.catalog/screens/main.png) ![Card](.catalog/screens/card.png)
 ![Value](.catalog/screens/value.png) ![Field setup](.catalog/screens/field_setup.png)
 
 ## Why
 
-Some MIFARE Classic cards keep a balance, credit or counter in *value blocks*: a 16-byte format that stores the number three times, plus a small address byte. I had a few of these cards, and changing a value meant one of two things:
+The MIFARE Classic standard defines *value blocks*: a 16-byte format that stores a number three times, plus a small address byte. Cards from many different systems use it for their counters and values. I had several such cards of my own, and changing a value meant one of two things:
 - opening the card in MIFARE Classic Tool on Android, converting the whole block to a number and back by hand, and writing it;
 - keeping backups of the card and restoring them.
 
@@ -23,7 +27,7 @@ Both were slow and easy to get wrong. This app does the same job on the Flipper.
   - It reads every block back to confirm.
   - If the card is pulled away mid-write, you can tap it again to finish, and nothing is applied twice.
 - **Works on dumps too.** Open a `.nfc` file, edit it and save a copy (`<name>_vbe.nfc`). The original is left untouched, and you can write the copy later with the stock NFC app.
-- **Advanced mode** for cards that store numbers their own way: pick any sector, block, offset and size (1, 2, 3, 4 or 8 bytes), byte order and sign. Save the definition as a named layout to reuse it.
+- **Edits any numeric field (Advanced mode).** For cards that don't use value blocks, pick any sector, block, offset and size (1, 2, 3, 4 or 8 bytes), byte order and sign, and the bytes are shown and edited as a decimal number. Save the definition as a named layout to reuse it.
 - **Stays away from what can brick a card.** It never writes sector trailers (keys and access bits) or block 0, and it asks before editing sector 0.
 - Optional sounds, which follow the Flipper's volume and silent mode.
 
@@ -57,7 +61,7 @@ You can also add keys with the stock app (NFC → Extra Actions → MIFARE Class
 **Open dump** → pick a `.nfc` file → edit → **Save dump**. The result is saved as `<name>_vbe.nfc` in the same folder.
 
 ### Advanced mode
-**Advanced → New field:** choose sector, block (0 to 2), offset, length, byte order and sign. The bytes of the field are highlighted in the block's hex dump. Save the definition as a layout to reuse it on any card or dump. **Layouts** in the main menu lets you manage them without a card.
+Use this for any number that isn't stored as a standard value block. **Advanced → New field:** choose sector, block (0 to 2), offset, length, byte order and sign. The bytes of the field are highlighted in the block's hex dump. Save the definition as a layout to reuse it on any card or dump. **Layouts** in the main menu lets you manage them without a card.
 
 ## Supported cards
 
