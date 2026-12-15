@@ -180,6 +180,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - OFW: LFRFID: [Add PyramidExt for Pyramid cards that aren't 26 bit (By bettse)](https://github.com/flipperdevices/flipperzero-firmware/pull/4553)
 - Sub-GHz: [Nero Radio static 56/57-bit: add CRC-16 support, hold-counter simulation while held, custom/editable buttons, and Add Manually (`434.42 AM650`) (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/9b37499068bf5855b5c086565ea4935bf87eef6b)
 - Updated: [GTA VI Companion v2.8 (By RogueMaster)](https://github.com/RogueMaster/GTA_VI_Companion)
+- Added: [NeRD EACS v0.1 (By UberGuidoZ)](https://github.com/UberGuidoZ/Flipper/blob/main/Applications/UberGuidoZ/NeRD_Command_Flipper/Source/flipper) `Req: ESP32-S3`
 
 <a name="release"></a>
 
@@ -992,6 +993,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Name Changer (By ESurge)](https://github.com/RogueMaster/flipperzero-firmware-wPlugins/pull/488) | `Settings` |
 | [Nearby Files v1.7 (By Stichoza)](https://github.com/Stichoza/flipper-nearby-files) | `GPIO/GPS` |
 | [Neoclima AC v1.0 (By xMasterX)](https://github.com/xMasterX/flipper_ac) | `Infrared` |
+| [NeRD EACS v0.1 (By UberGuidoZ)](https://github.com/UberGuidoZ/Flipper/blob/main/Applications/UberGuidoZ/NeRD_Command_Flipper/Source/flipper) `Req: ESP32-S3` - Apple Erase All Trigger | `Bluetooth` |
 | [NestBridge v1.0 (By Bibfortuna5057)](https://github.com/Bibfortuna5057/NestBridge-Flipper) `Req: Nest Gen 2 Thermostat` | `GPIO` |
 | [Netflix TV Remote v0.1 (By ablaran)](https://github.com/ablaran/NetflixTvRemote) | `Infrared` |
 | [Network Calculator v1.0 (By WolfRorDev)](https://github.com/WolfRorDev/Net-Calculator-for-Flipper-Zero) | `Tools` |
