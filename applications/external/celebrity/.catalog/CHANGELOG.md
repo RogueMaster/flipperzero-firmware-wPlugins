@@ -1,5 +1,9 @@
 # Changelog
 
+v1.6:
+Add more celebrities to the list, and describe the shipped list correctly in the
+app page and the readme, which had said it held a few dozen names.
+
 v1.5:
 Add the copyright and licence notice to About and to the release notes, and put
 the licence identifier in the source files. Add a gallery of the catalogue

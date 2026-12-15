@@ -17,11 +17,14 @@ the Flipper goes to the next team.
 
 ## People
 
-The app carries a list of 48 people, so it works as soon as it is installed. The
-list can be replaced: put a CSV file in the celebrity folder under apps_data on
-the card. The CSV has a header row, a name in the first column, a description in
-the last, and any attributes in between. Attributes appear in the People setting
-by themselves.
+The app carries a list of more than two thousand people, so it works as soon as
+it is installed. They come from every corner: monarchs and generals, saints and
+gods, scientists and astronauts, film and television, rock and country, sport,
+cartoons and comics, and the internet. The list can be replaced: put a CSV file
+in the celebrity folder under apps_data on the card. The CSV has a header row, a
+name in the first column, a description in the last, and any attributes in
+between. Attributes appear in the People setting by themselves, so you can play
+with just one decade, one country or one medium.
 
 ## Settings
 
