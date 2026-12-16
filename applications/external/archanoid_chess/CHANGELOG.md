@@ -1,8 +1,9 @@
 # Changelog
 
 ## 1.0
-- Holding Back exits immediately and saves the current game.
-- Recover a stalled computer turn and fall back to a legal move when needed.
+- Hold Back quits at once from any screen, a running game included; the game is saved first, so Continue picks it up.
+- A watchdog makes sure the computer's turn can never hang: if no search runs when one should, it starts again, and a reply that keeps not fitting the position falls back to a legal move.
+- No firmware flags in the app manifest (catalog requirement).
 - Licensed under the GNU GPL v3.0 or later, so the app and the Prevo-Nano engine stay open in everything built from them.
 - Premoves: while the computer thinks, pick up a piece and choose where it goes. An arrow shows it, and it is played the moment the computer has moved (if it is still legal). OK on an empty square or Back cancels it.
 - Holding an arrow now repeats sooner and faster, one square per glide, so the cursor runs smoothly across the board and through menus. A lost button release can never make it run away.

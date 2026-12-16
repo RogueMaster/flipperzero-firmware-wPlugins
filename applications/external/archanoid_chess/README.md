@@ -164,6 +164,7 @@ On other firmware versions, build it yourself (below).
 | **OK** | Pick up a piece, put it down. While the computer thinks: premove | Select |
 | **Hold OK** | Hint: the best move as an arrow | Reset stats (Settings), QR export (report) |
 | **Back** | Put a held piece down, cancel a premove, or pause | Back. On the main menu: quit |
+| **Hold Back** | Save the game and quit | Quit, from any screen |
 
 ## Files
 
