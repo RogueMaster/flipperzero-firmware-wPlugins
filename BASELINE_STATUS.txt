@@ -1,0 +1,21 @@
+Socket Remote v1.4
+
+UI navigation has been restructured around the Flipper firmware SceneManager and ViewDispatcher. Individual scene handlers are defined for MainMenu, CreateDipConfig, CreateRemoteName, RemoteControl, Universal, AnalyzeSender, and AnalyzeReceiver.
+
+Create stores each custom remote as one DIP-prefixed flat file; signals are
+generated dynamically when a button is pressed. Custom remote Sub-GHz TX uses
+the internal CC1101 on a worker thread so remote-button navigation stays
+responsive during transmission. Universal transmission is also implemented;
+Analyze Receiver tests DIP halves from left to right with user-confirmed
+feedback, alternating the command after positive responses.
+
+Menus and analysis/creation screens use landscape orientation; remote-control
+screens use portrait orientation. Analyze Sender listens at 433.92 MHz and
+displays the received key and its Socket Remote DIP/channel/command
+translation, then stops on the first recognized frame. Scan restarts reception;
+Save continues through the normal
+remote naming and creation flow with the decoded DIP combination.
+Saving and browsing generic RAW captures are not implemented.
+
+Build with ufbt using the target Flipper SDK. The app builds against the local
+SDK.
