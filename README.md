@@ -87,14 +87,6 @@ This project is licensed under GNU GPL version 3 or any later version. See
   to remote naming with the center-button Create Remote action. If neither half
   triggers the receiver, standard bottom Retry and Exit buttons are shown.
 
-## Still pending
-- Analyze Sender: saving and browsing generic RAW captures.
-- Migration of legacy remote folders.
-
-Sub-GHz transmissions use the firmware's Princeton protocol encoder. Verify
-the generated channel mappings and transmission behavior with the intended
-physical receiver.
-
 ## Signal parameters
 433,920,000 Hz; `FuriHalSubGhzPresetOok650Async`; Princeton; 24-bit key;
 `TE=320` us; `Guard_time=32`; repeat count is configured with
