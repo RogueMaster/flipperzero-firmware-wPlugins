@@ -32,3 +32,4 @@ Vauno EN8822C
 Solight TE44
 BL999
 Bresser-3CH
+Xmart SWS-S003

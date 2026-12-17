@@ -194,6 +194,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [IDentity v0.23 (By Dani)](https://github.com/daniqed/flipper-identity) [Add AES-256 PACE, Secure Messaging, and Chip Authentication support (By arfoll)](https://github.com/daniqed/flipper-identity/pull/3)
 - Updated: [Proxmark5 v1.0.1 (By Rfid Research Group)](https://github.com/RfidResearchGroup/Proxmark5_FlipperZero_FAP) [Add Paxton Hitag2 support: decode, EM4100 downgrade, and T5577 write (By panicacid)](https://github.com/RfidResearchGroup/Proxmark5_FlipperZero_FAP/pull/36)
 - Added: [Socket Remote v0.2 (By grafjan)](https://github.com/grafjan/socket_remote)
+- Updated: [Weather Station v2.3: Add Xmart SWS-S003 temperature and humidity sensor support. (By divomen)](https://github.com/flipperdevices/flipperzero-good-faps/pull/316)
 
 <a name="release"></a>
 
@@ -1310,7 +1311,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Water Sensor Reader v1.0 (By MatveyStrelov)](https://github.com/MatveyStrelov/flipper-water-sensor) | `GPIO/Sensors` |
 | [WAV Player v1.4 (By DrZlo13)](https://github.com/flipperdevices/flipperzero-firmware/tree/zlo/wav-player) | `Media` |
 | [WAV Recorder v0.2 (By scrolltex)](https://github.com/scrolltex/flipper-wav-recorder) | `GPIO` |
-| [Weather Station v2.2 (By Skorpionm)-OFW](https://github.com/flipperdevices/flipperzero-good-faps) | `Sub-GHz` |
+| [Weather Station v2.3 (By Skorpionm)-OFW](https://github.com/flipperdevices/flipperzero-good-faps) | `Sub-GHz` |
 | [Web Crawler v1.0.1 (By jblanked)](https://github.com/jblanked/WebCrawler-FlipperZero) `Req: ESP32` with [FliperHTTP Firmware](https://github.com/jblanked/FlipperHTTP) | `GPIO/ESP32` |
 | [Weebo v0.5.1 (By bettse)](https://github.com/bettse/weebo) `Req: key_retail.bin on SD card /nfc/assets` (Amiibo Remixer) | `NFC` |
 | [Wendigo Bluetooth Tracker WIP v0.5.1 (By chris-bc)](https://github.com/chris-bc/wendigo) `WIP Req: ESP32` | `GPIO/ESP32` |

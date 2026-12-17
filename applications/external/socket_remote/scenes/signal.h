@@ -3,11 +3,11 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define SR_REMOTE_ROOT   "/ext/apps_data/socket_remote"
-#define SR_DIP_COUNT     5
-#define SR_DIP_TEXT_SIZE (SR_DIP_COUNT + 1)
-#define SR_CHANNEL_COUNT 5U
-#define SR_COMMAND_COUNT 2U
+#define SR_REMOTE_ROOT             "/ext/apps_data/socket_remote"
+#define SR_DIP_COUNT               5
+#define SR_DIP_TEXT_SIZE           (SR_DIP_COUNT + 1)
+#define SR_CHANNEL_COUNT           5U
+#define SR_COMMAND_COUNT           2U
 #define SR_SIGNAL_REPEAT_COUNT_MIN 1U
 #define SR_SIGNAL_REPEAT_COUNT_MAX 100U
 
@@ -38,11 +38,7 @@ bool sr_format_dips(uint8_t dips, char text[SR_DIP_TEXT_SIZE]);
  * Decode a 24-bit Princeton key using the same field layout as transmission
  * key generation. Channel and command are returned as indexes.
  */
-bool sr_decode_key_data(
-    uint64_t key_data,
-    uint8_t* dips,
-    uint8_t* channel,
-    uint8_t* command);
+bool sr_decode_key_data(uint64_t key_data, uint8_t* dips, uint8_t* channel, uint8_t* command);
 /*
  * Decode a NUL-terminated 24-character Princeton codeword. The command index
  * is 0 for ON and 1 for OFF.

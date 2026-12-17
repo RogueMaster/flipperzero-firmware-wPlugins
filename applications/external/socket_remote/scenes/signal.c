@@ -11,16 +11,16 @@
 #include <stdatomic.h>
 #include <string.h>
 
-#define TAG                     "SocketRemote"
-#define SR_FREQUENCY            433920000U /* 433.92 MHz */
-#define SR_PRINCETON_NAME       "Princeton"
-#define SR_PRINCETON_BIT_COUNT  24U
-#define SR_PRINCETON_KEY_BYTES  sizeof(uint64_t)
+#define TAG                        "SocketRemote"
+#define SR_FREQUENCY               433920000U /* 433.92 MHz */
+#define SR_PRINCETON_NAME          "Princeton"
+#define SR_PRINCETON_BIT_COUNT     24U
+#define SR_PRINCETON_KEY_BYTES     sizeof(uint64_t)
 #define SR_PRINCETON_CODEWORD_SIZE SR_PRINCETON_BIT_COUNT
-#define SR_PRINCETON_TE         320U
-#define SR_PRINCETON_GUARD_TIME 32U
-#define SR_TX_TIMEOUT_MS        5000U
-#define SR_TX_POLL_INTERVAL_MS  5U
+#define SR_PRINCETON_TE            320U
+#define SR_PRINCETON_GUARD_TIME    32U
+#define SR_TX_TIMEOUT_MS           5000U
+#define SR_TX_POLL_INTERVAL_MS     5U
 
 static atomic_uint_least32_t sr_signal_repeat_count =
     ATOMIC_VAR_INIT(SR_SIGNAL_REPEAT_COUNT_MIN + 9U);
@@ -49,8 +49,7 @@ bool sr_set_signal_repeat_count(uint32_t repeat_count) {
     if(repeat_count < SR_SIGNAL_REPEAT_COUNT_MIN || repeat_count > SR_SIGNAL_REPEAT_COUNT_MAX)
         return false;
 
-    atomic_store_explicit(
-        &sr_signal_repeat_count, repeat_count, memory_order_relaxed);
+    atomic_store_explicit(&sr_signal_repeat_count, repeat_count, memory_order_relaxed);
     return true;
 }
 
@@ -93,8 +92,7 @@ static bool parse_bit_value(const char* bits, uint8_t bit_count, uint16_t* value
 }
 
 bool sr_make_key_data(uint8_t dips, uint8_t ch, uint8_t cmd, uint64_t* key_data) {
-    if(!key_data || !sr_validate_dips(dips) || ch >= SR_CHANNEL_COUNT ||
-       cmd >= SR_COMMAND_COUNT)
+    if(!key_data || !sr_validate_dips(dips) || ch >= SR_CHANNEL_COUNT || cmd >= SR_COMMAND_COUNT)
         return false;
 
     uint16_t dip_code = 0U;
@@ -108,13 +106,8 @@ bool sr_make_key_data(uint8_t dips, uint8_t ch, uint8_t cmd, uint64_t* key_data)
     return true;
 }
 
-bool sr_decode_key_data(
-    uint64_t key_data,
-    uint8_t* dips,
-    uint8_t* channel,
-    uint8_t* command) {
-    if(!dips || !channel || !command || (key_data & ~UINT64_C(0xFFFFFF)) != 0)
-        return false;
+bool sr_decode_key_data(uint64_t key_data, uint8_t* dips, uint8_t* channel, uint8_t* command) {
+    if(!dips || !channel || !command || (key_data & ~UINT64_C(0xFFFFFF)) != 0) return false;
 
     uint16_t dip_code = (uint16_t)((key_data >> 14) & 0x3FFU);
     uint16_t channel_code = (uint16_t)((key_data >> 4) & 0x3FFU);
@@ -122,8 +115,7 @@ bool sr_decode_key_data(
 
     uint8_t decoded_dips = 0;
     for(uint8_t i = 0; i < SR_DIP_COUNT; i++) {
-        uint8_t pair =
-            (uint8_t)((dip_code >> (2U * (SR_DIP_COUNT - i - 1U))) & 0x03U);
+        uint8_t pair = (uint8_t)((dip_code >> (2U * (SR_DIP_COUNT - i - 1U))) & 0x03U);
         if(pair == 0x00U)
             decoded_dips |= (uint8_t)(1U << i);
         else if(pair != 0x01U)
@@ -131,14 +123,12 @@ bool sr_decode_key_data(
     }
 
     uint8_t channel_index = 0;
-    while(channel_index < SR_CHANNEL_COUNT &&
-          channel_codes[channel_index] != channel_code)
+    while(channel_index < SR_CHANNEL_COUNT && channel_codes[channel_index] != channel_code)
         channel_index++;
     if(channel_index == SR_CHANNEL_COUNT) return false;
 
     uint8_t command_index = 0;
-    while(command_index < SR_COMMAND_COUNT &&
-          command_codes[command_index] != command_code)
+    while(command_index < SR_COMMAND_COUNT && command_codes[command_index] != command_code)
         command_index++;
     if(command_index == SR_COMMAND_COUNT) return false;
 
@@ -149,8 +139,7 @@ bool sr_decode_key_data(
 }
 
 bool sr_decode_codeword(const char* bits, uint8_t* dips, char* channel, uint8_t* command_index) {
-    if(!bits || !dips || !channel || !command_index ||
-       strlen(bits) != SR_PRINCETON_CODEWORD_SIZE)
+    if(!bits || !dips || !channel || !command_index || strlen(bits) != SR_PRINCETON_CODEWORD_SIZE)
         return false;
 
     uint8_t decoded_dips = 0;
@@ -213,8 +202,7 @@ static bool raw_data_next_duration(
     int32_t* duration,
     bool* has_duration) {
     while(*offset < raw_data_size &&
-          (raw_data[*offset] == ' ' || raw_data[*offset] == '\t' ||
-           raw_data[*offset] == '\n')) {
+          (raw_data[*offset] == ' ' || raw_data[*offset] == '\t' || raw_data[*offset] == '\n')) {
         (*offset)++;
     }
     if(*offset == raw_data_size) {
@@ -232,15 +220,14 @@ static bool raw_data_next_duration(
 
     uint32_t value = 0;
     uint32_t limit = negative ? UINT32_C(2147483648) : INT32_MAX;
-    while(*offset < raw_data_size && raw_data[*offset] >= '0' &&
-          raw_data[*offset] <= '9') {
+    while(*offset < raw_data_size && raw_data[*offset] >= '0' && raw_data[*offset] <= '9') {
         uint8_t digit = (uint8_t)(raw_data[*offset] - '0');
         if(value > (limit - digit) / 10U) return false;
         value = value * 10U + digit;
         (*offset)++;
     }
-    if(*offset < raw_data_size && raw_data[*offset] != ' ' &&
-       raw_data[*offset] != '\t' && raw_data[*offset] != '\n')
+    if(*offset < raw_data_size && raw_data[*offset] != ' ' && raw_data[*offset] != '\t' &&
+       raw_data[*offset] != '\n')
         return false;
 
     if(negative) {
@@ -261,8 +248,8 @@ static bool decode_princeton_frame(
     if(bit_count != SR_PRINCETON_CODEWORD_SIZE) return false;
     bits[bit_count] = '\0';
     char decoded_channel;
-    if(!sr_decode_codeword(bits, dips, &decoded_channel, command) ||
-       decoded_channel < 'A' || decoded_channel > 'E')
+    if(!sr_decode_codeword(bits, dips, &decoded_channel, command) || decoded_channel < 'A' ||
+       decoded_channel > 'E')
         return false;
 
     *channel = (uint8_t)(decoded_channel - 'A');
@@ -286,8 +273,7 @@ bool sr_decode_raw_princeton(
     while(offset < raw_data_size) {
         int32_t duration;
         bool has_duration;
-        if(!raw_data_next_duration(
-               raw_data, raw_data_size, &offset, &duration, &has_duration))
+        if(!raw_data_next_duration(raw_data, raw_data_size, &offset, &duration, &has_duration))
             return false;
         if(!has_duration) break;
 
@@ -401,8 +387,7 @@ static bool configure_princeton_transmitter(
 
     bool data_written =
         flipper_format_write_uint32(format, "Bit", &bit_count, 1) &&
-        flipper_format_write_hex(
-            format, "Key", key_bytes, (uint16_t)sizeof(key_bytes)) &&
+        flipper_format_write_hex(format, "Key", key_bytes, (uint16_t)sizeof(key_bytes)) &&
         flipper_format_write_uint32(format, "TE", &te, 1) &&
         flipper_format_write_uint32(format, "Guard_time", &guard_time, 1) &&
         flipper_format_write_uint32(format, "Repeat", &repeat_count, 1);
@@ -442,8 +427,7 @@ static SrTransmitResult transmit_generated_values(
     const uint8_t* dips_values,
     uint8_t dips_count,
     const SrTransmitOptions* options) {
-    if(!options ||
-       (!options->next_dips_callback && (!dips_values || !dips_count)) ||
+    if(!options || (!options->next_dips_callback && (!dips_values || !dips_count)) ||
        !sr_validate_channel_command(options->channel, options->command) ||
        options->repeat_count < SR_SIGNAL_REPEAT_COUNT_MIN ||
        options->repeat_count > SR_SIGNAL_REPEAT_COUNT_MAX) {
@@ -537,8 +521,7 @@ static SrTransmitResult transmit_generated_values(
          * held. Configure the transmitter once per DIP value, not once per
          * repeated transmission set.
          */
-        if(!configure_princeton_transmitter(
-               transmitter, key_data, options->repeat_count)) {
+        if(!configure_princeton_transmitter(transmitter, key_data, options->repeat_count)) {
             result = SrTransmitResultFailed;
             goto cleanup;
         }
@@ -551,8 +534,7 @@ static SrTransmitResult transmit_generated_values(
             options->command ? "OFF" : "ON");
 
         while(true) {
-            if(options->repeat_callback &&
-               !options->repeat_callback(options->repeat_context)) {
+            if(options->repeat_callback && !options->repeat_callback(options->repeat_context)) {
                 FURI_LOG_I(
                     TAG,
                     "Signal transmission stopped after %llu repeats",
@@ -576,8 +558,7 @@ static SrTransmitResult transmit_generated_values(
         if(options->dips_sent_callback)
             options->dips_sent_callback(options->dips_sent_context, dips);
         if(options->progress_callback)
-            options->progress_callback(
-                options->progress_context, completed, dips_count);
+            options->progress_callback(options->progress_context, completed, dips_count);
     }
 
 cleanup:
@@ -672,8 +653,7 @@ SrTransmitResult sr_transmit_generated_matching(
         return SrTransmitResultFailed;
     }
     const uint8_t valid_dips_mask = (uint8_t)((1U << SR_DIP_COUNT) - 1U);
-    if((dips_mask & (uint8_t)~valid_dips_mask) ||
-       (dips_value & (uint8_t)~dips_mask)) {
+    if((dips_mask & (uint8_t)~valid_dips_mask) || (dips_value & (uint8_t)~dips_mask)) {
         FURI_LOG_E(TAG, "Generated signal transmission rejected invalid DIP filter");
         return SrTransmitResultFailed;
     }

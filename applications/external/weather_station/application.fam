@@ -18,6 +18,6 @@ App(
     fap_category="Sub-GHz",
     fap_author="Skorpionm",
     fap_weburl="https://github.com/flipperdevices/flipperzero-good-faps",
-    fap_version="2.2",
+    fap_version="2.3",
     fap_description="Receive weather data from a wide range of supported Sub-1GHz remote sensor",
 )

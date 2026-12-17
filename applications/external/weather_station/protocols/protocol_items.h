@@ -30,4 +30,6 @@
 #include "bl999.h"
 #include "solight_te44.h"
 
+#include "xmart_sws_s003.h"
+
 extern const SubGhzProtocolRegistry weather_station_protocol_registry;

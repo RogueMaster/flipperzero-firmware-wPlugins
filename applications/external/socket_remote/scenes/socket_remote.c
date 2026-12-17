@@ -27,32 +27,32 @@
 #include <string.h>
 #include "signal.h"
 
-#define VIEW_MENU                    0
-#define VIEW_REMOTE                  1
-#define VIEW_NAME                    2
-#define MAX_REMOTES                  32
-#define NAME_LEN                     24
-#define REMOTE_EXTENSION              ".sub"
-#define REMOTE_EXTENSION_LEN          (sizeof(REMOTE_EXTENSION) - 1U)
-#define REMOTE_FILENAME_LEN           (NAME_LEN + REMOTE_EXTENSION_LEN + 1U)
-#define REMOTE_PATH_LEN              160
-#define TAG                          "SocketRemote"
-#define SR_ANALYZE_FREQUENCY         433920000U
-#define SENDER_STOP_FLAG             (1U << 0)
-#define TRANSMIT_CANCEL_FLAG         (1U << 0)
-#define REMOTE_BUTTON_RELEASED_FLAG  (1U << 1)
-#define TRANSMIT_PAUSE_FLAG          (1U << 2)
-#define TRANSMIT_STEP_FLAG           (1U << 3)
-#define TRANSMIT_PAUSED_ACK_FLAG     (1U << 4)
-#define SENDER_RESULT_LEN            128
-#define UNIVERSAL_TRANSMISSION_COUNT 32U
+#define VIEW_MENU                        0
+#define VIEW_REMOTE                      1
+#define VIEW_NAME                        2
+#define MAX_REMOTES                      32
+#define NAME_LEN                         24
+#define REMOTE_EXTENSION                 ".sub"
+#define REMOTE_EXTENSION_LEN             (sizeof(REMOTE_EXTENSION) - 1U)
+#define REMOTE_FILENAME_LEN              (NAME_LEN + REMOTE_EXTENSION_LEN + 1U)
+#define REMOTE_PATH_LEN                  160
+#define TAG                              "SocketRemote"
+#define SR_ANALYZE_FREQUENCY             433920000U
+#define SENDER_STOP_FLAG                 (1U << 0)
+#define TRANSMIT_CANCEL_FLAG             (1U << 0)
+#define REMOTE_BUTTON_RELEASED_FLAG      (1U << 1)
+#define TRANSMIT_PAUSE_FLAG              (1U << 2)
+#define TRANSMIT_STEP_FLAG               (1U << 3)
+#define TRANSMIT_PAUSED_ACK_FLAG         (1U << 4)
+#define SENDER_RESULT_LEN                128
+#define UNIVERSAL_TRANSMISSION_COUNT     32U
 #define ANALYZE_RECEIVER_UNKNOWN_CHANNEL SR_CHANNEL_COUNT
-#define ANALYZE_RECEIVER_MAX_BATCH      32U
-#define ANALYZE_RECEIVER_SETTLE_MS   750U
-#define SENDER_MUTEX_TIMEOUT_MS      100U
-#define CREATE_FROM_FILE_PATH        "/ext/subghz"
-#define CREATE_FROM_FILE_KEY_BITS    24U
-#define CREATE_FROM_FILE_ERROR_LEN   128U
+#define ANALYZE_RECEIVER_MAX_BATCH       32U
+#define ANALYZE_RECEIVER_SETTLE_MS       750U
+#define SENDER_MUTEX_TIMEOUT_MS          100U
+#define CREATE_FROM_FILE_PATH            "/ext/subghz"
+#define CREATE_FROM_FILE_KEY_BITS        24U
+#define CREATE_FROM_FILE_ERROR_LEN       128U
 
 static const char SR_CHANNELS[SR_CHANNEL_COUNT] = {'A', 'B', 'C', 'D', 'E'};
 static const char* const SR_COMMANDS[] = {"ON", "OFF"};
@@ -108,20 +108,17 @@ static const char* const create_from_file_error_texts[] = {
     [CreateFromFileErrorCrLineEnding] =
         "The file uses CR line endings; Unix LF endings are required.",
     [CreateFromFileErrorMalformedUtf8] = "The file contains malformed UTF-8.",
-    [CreateFromFileErrorIncompleteUtf8] =
-        "The file ends with an incomplete UTF-8 sequence.",
+    [CreateFromFileErrorIncompleteUtf8] = "The file ends with an incomplete UTF-8 sequence.",
     [CreateFromFileErrorInvalidKeyFormat] =
         "Key must contain eight 2-digit hexadecimal bytes separated by spaces.",
-    [CreateFromFileErrorKeyTooLarge] =
-        "Key exceeds 24 bits; the first five bytes must be 00.",
+    [CreateFromFileErrorKeyTooLarge] = "Key exceeds 24 bits; the first five bytes must be 00.",
     [CreateFromFileErrorUnsupportedFiletype] =
         "The first line must be Filetype: Flipper SubGhz Key File or "
         "Filetype: Flipper SubGhz RAW File.",
     [CreateFromFileErrorDuplicateFrequency] = "Frequency must appear exactly once.",
     [CreateFromFileErrorInvalidFrequency] = "Frequency must be exactly 433920000.",
     [CreateFromFileErrorDuplicatePreset] = "Preset must appear exactly once.",
-    [CreateFromFileErrorInvalidPreset] =
-        "Preset must be exactly FuriHalSubGhzPresetOok650Async.",
+    [CreateFromFileErrorInvalidPreset] = "Preset must be exactly FuriHalSubGhzPresetOok650Async.",
     [CreateFromFileErrorDuplicateProtocol] = "Protocol must appear exactly once.",
     [CreateFromFileErrorInvalidProtocol] =
         "Protocol must be Princeton for Key files or RAW for RAW files.",
@@ -131,8 +128,7 @@ static const char* const create_from_file_error_texts[] = {
     [CreateFromFileErrorEmptyKey] = "Key must not be empty.",
     [CreateFromFileErrorEmptyRawData] = "RAW_Data must not be empty.",
     [CreateFromFileErrorMissingFrequency] = "Frequency: 433920000 is missing.",
-    [CreateFromFileErrorMissingPreset] =
-        "Preset: FuriHalSubGhzPresetOok650Async is missing.",
+    [CreateFromFileErrorMissingPreset] = "Preset: FuriHalSubGhzPresetOok650Async is missing.",
     [CreateFromFileErrorMissingKeyProtocol] = "Protocol: Princeton is missing.",
     [CreateFromFileErrorMissingRawProtocol] = "Protocol: RAW is missing.",
     [CreateFromFileErrorMissingBit] = "Bit: 24 is missing.",
@@ -140,13 +136,11 @@ static const char* const create_from_file_error_texts[] = {
     [CreateFromFileErrorMissingRawData] = "RAW_Data is missing.",
     [CreateFromFileErrorNoSelection] = "No file was selected.",
     [CreateFromFileErrorStorageUnavailable] = "The storage service is unavailable.",
-    [CreateFromFileErrorFileHandleUnavailable] =
-        "A file handle could not be allocated.",
+    [CreateFromFileErrorFileHandleUnavailable] = "A file handle could not be allocated.",
     [CreateFromFileErrorFileOpenFailed] = "The selected file could not be opened.",
     [CreateFromFileErrorEmptyFile] = "The selected file is empty.",
     [CreateFromFileErrorFileTooLarge] = "The selected file is too large to read.",
-    [CreateFromFileErrorOutOfMemory] =
-        "Not enough memory is available to read the file.",
+    [CreateFromFileErrorOutOfMemory] = "Not enough memory is available to read the file.",
     [CreateFromFileErrorIncompleteRead] = "The selected file could not be read completely.",
     [CreateFromFileErrorNoDecodableSignal] =
         "RAW data contains no decodable 24-bit Princeton signal.",
@@ -389,14 +383,9 @@ static void draw(Canvas* c, void* ctx);
 static bool input(InputEvent* e, void* ctx);
 static void name_input_callback(void* ctx);
 static void sort_remotes(App* a);
-static bool remote_filename_to_name(
-    const char* filename,
-    char* remote_name,
-    size_t remote_name_size);
-static bool is_valid_utf8(
-    const char* text,
-    size_t size,
-    CreateFromFileError* failure_error);
+static bool
+    remote_filename_to_name(const char* filename, char* remote_name, size_t remote_name_size);
+static bool is_valid_utf8(const char* text, size_t size, CreateFromFileError* failure_error);
 
 static void refresh_view(App* a) {
     if(!a || !a->view) return;
@@ -442,8 +431,7 @@ static void sender_publish_result(
     uint8_t channel,
     uint8_t command) {
     if(!a || !result || !sr_validate_dips(dips) ||
-       !sr_validate_channel_command(channel, command) || !a->sender_mutex ||
-       !a->dispatcher)
+       !sr_validate_channel_command(channel, command) || !a->sender_mutex || !a->dispatcher)
         return;
     bool changed = false;
     if(furi_mutex_acquire(a->sender_mutex, furi_ms_to_ticks(SENDER_MUTEX_TIMEOUT_MS)) !=
@@ -481,11 +469,9 @@ static void sender_decode_socket_frame(App* a, SocketFrameDecoder* frame) {
         uint8_t command_index;
         if(sr_decode_codeword(frame->bits, &dips, &channel, &command_index)) {
             uint8_t channel_index = 0;
-            while(channel_index < SR_CHANNEL_COUNT &&
-                  SR_CHANNELS[channel_index] != channel)
+            while(channel_index < SR_CHANNEL_COUNT && SR_CHANNELS[channel_index] != channel)
                 channel_index++;
-            if(channel_index == SR_CHANNEL_COUNT ||
-               command_index >= SR_COMMAND_COUNT) {
+            if(channel_index == SR_CHANNEL_COUNT || command_index >= SR_COMMAND_COUNT) {
                 FURI_LOG_E(TAG, "Decoded Socket Remote frame has invalid channel or command");
                 frame->bit_count = 0;
                 frame->bits[0] = 0;
@@ -632,26 +618,23 @@ static bool remote_name_is_valid(const char* remote_name) {
     if(!remote_name || !remote_name[0]) return false;
 
     size_t name_size = strlen(remote_name);
-    if(name_size > NAME_LEN || strcmp(remote_name, ".") == 0 ||
-       strcmp(remote_name, "..") == 0 || remote_name[name_size - 1U] == '.' ||
-       remote_name[name_size - 1U] == ' ')
+    if(name_size > NAME_LEN || strcmp(remote_name, ".") == 0 || strcmp(remote_name, "..") == 0 ||
+       remote_name[name_size - 1U] == '.' || remote_name[name_size - 1U] == ' ')
         return false;
 
     CreateFromFileError failure_error = CreateFromFileErrorUnknown;
     if(!is_valid_utf8(remote_name, name_size, &failure_error)) return false;
     for(size_t i = 0; i < name_size; i++) {
         unsigned char ch = (unsigned char)remote_name[i];
-        if(ch < 0x20U || ch == 0x7FU || ch == '/' || ch == '\\' || ch == ':' ||
-           ch == '*' || ch == '?' || ch == '"' || ch == '<' || ch == '>' || ch == '|')
+        if(ch < 0x20U || ch == 0x7FU || ch == '/' || ch == '\\' || ch == ':' || ch == '*' ||
+           ch == '?' || ch == '"' || ch == '<' || ch == '>' || ch == '|')
             return false;
     }
     return true;
 }
 
-static bool remote_filename_to_name(
-    const char* filename,
-    char* remote_name,
-    size_t remote_name_size) {
+static bool
+    remote_filename_to_name(const char* filename, char* remote_name, size_t remote_name_size) {
     if(!filename || !remote_name || remote_name_size == 0) return false;
     size_t filename_size = strlen(filename);
     if(filename_size <= REMOTE_EXTENSION_LEN ||
@@ -745,11 +728,7 @@ static bool create_remote(App* a) {
         return false;
     }
     int filename_length = snprintf(
-        a->remote_filename,
-        sizeof(a->remote_filename),
-        "%s%s",
-        a->name,
-        REMOTE_EXTENSION);
+        a->remote_filename, sizeof(a->remote_filename), "%s%s", a->name, REMOTE_EXTENSION);
     if(filename_length <= 0 || (size_t)filename_length >= sizeof(a->remote_filename)) {
         FURI_LOG_E(TAG, "Remote filename exceeds supported size");
         return false;
@@ -831,7 +810,9 @@ static bool create_remote(App* a) {
         FS_Error error = storage_common_remove(storage, path);
         if(error != FSE_OK)
             FURI_LOG_W(
-                TAG, "Failed to remove incomplete remote file %s: %s", path,
+                TAG,
+                "Failed to remove incomplete remote file %s: %s",
+                path,
                 storage_error_get_desc(error));
     }
     furi_record_close(RECORD_STORAGE);
@@ -861,18 +842,11 @@ static void sort_remotes(App* a) {
         while(j >= 0 && strcasecmp(a->saved[j], name) > 0) {
             snprintf(a->saved[j + 1], sizeof(a->saved[j + 1]), "%s", a->saved[j]);
             snprintf(
-                a->remote_files[j + 1],
-                sizeof(a->remote_files[j + 1]),
-                "%s",
-                a->remote_files[j]);
+                a->remote_files[j + 1], sizeof(a->remote_files[j + 1]), "%s", a->remote_files[j]);
             j--;
         }
         snprintf(a->saved[j + 1], sizeof(a->saved[j + 1]), "%s", name);
-        snprintf(
-            a->remote_files[j + 1],
-            sizeof(a->remote_files[j + 1]),
-            "%s",
-            filename);
+        snprintf(a->remote_files[j + 1], sizeof(a->remote_files[j + 1]), "%s", filename);
     }
 }
 
@@ -917,8 +891,7 @@ static void scene_main_menu_on_enter(void* context) {
     App* a = context;
     submenu_reset(a->menu);
     submenu_add_item(a->menu, "Create Remote", EventMenuCreate, menu_callback, a);
-    submenu_add_item(
-        a->menu, "Create From File", EventMenuCreateFromFile, menu_callback, a);
+    submenu_add_item(a->menu, "Create From File", EventMenuCreateFromFile, menu_callback, a);
     submenu_add_item(a->menu, "Universal Remote", EventMenuUniversal, menu_callback, a);
     submenu_add_item(a->menu, "Analyze Sender", EventMenuAnalyzeSender, menu_callback, a);
     submenu_add_item(a->menu, "Analyze Receiver", EventMenuAnalyzeReceiver, menu_callback, a);
@@ -965,19 +938,13 @@ static bool open_create_from_file_browser(App* a) {
     options.base_path = CREATE_FROM_FILE_PATH;
     options.item_loader_callback = create_from_file_item_loader;
     options.item_loader_context = NULL;
-    bool selected = dialog_file_browser_show(
-        a->dialogs,
-        a->create_from_file_result,
-        initial_path,
-        &options);
+    bool selected =
+        dialog_file_browser_show(a->dialogs, a->create_from_file_result, initial_path, &options);
     furi_string_free(initial_path);
     return selected;
 }
 
-static bool is_valid_utf8(
-    const char* text,
-    size_t size,
-    CreateFromFileError* failure_error) {
+static bool is_valid_utf8(const char* text, size_t size, CreateFromFileError* failure_error) {
     FuriStringUTF8State state = FuriStringUTF8StateStarting;
     FuriStringUnicodeValue unicode = 0;
     for(size_t i = 0; i < size; i++) {
@@ -1101,9 +1068,8 @@ static bool validate_create_from_file_contents(
 
     while(line_start < contents_size) {
         const char* line_end = memchr(contents + line_start, '\n', contents_size - line_start);
-        size_t line_size =
-            line_end ? (size_t)(line_end - (contents + line_start)) :
-                       contents_size - line_start;
+        size_t line_size = line_end ? (size_t)(line_end - (contents + line_start)) :
+                                      contents_size - line_start;
         const char* line = contents + line_start;
 
         if(line_number == 0) {
@@ -1121,8 +1087,7 @@ static bool validate_create_from_file_contents(
                 return false;
             }
             frequency_found = true;
-        } else if(line_value(
-                      line, line_size, frequency_prefix, &payload, &payload_size)) {
+        } else if(line_value(line, line_size, frequency_prefix, &payload, &payload_size)) {
             *failure_error = CreateFromFileErrorInvalidFrequency;
             return false;
         } else if(line_equals(line, line_size, preset_line)) {
@@ -1134,15 +1099,17 @@ static bool validate_create_from_file_contents(
         } else if(line_value(line, line_size, preset_prefix, &payload, &payload_size)) {
             *failure_error = CreateFromFileErrorInvalidPreset;
             return false;
-        } else if(file_type == CreateFromFileTypeKey &&
-                  line_equals(line, line_size, key_protocol_line)) {
+        } else if(
+            file_type == CreateFromFileTypeKey &&
+            line_equals(line, line_size, key_protocol_line)) {
             if(protocol_found) {
                 *failure_error = CreateFromFileErrorDuplicateProtocol;
                 return false;
             }
             protocol_found = true;
-        } else if(file_type == CreateFromFileTypeRaw &&
-                  line_equals(line, line_size, raw_protocol_line)) {
+        } else if(
+            file_type == CreateFromFileTypeRaw &&
+            line_equals(line, line_size, raw_protocol_line)) {
             if(protocol_found) {
                 *failure_error = CreateFromFileErrorDuplicateProtocol;
                 return false;
@@ -1151,19 +1118,20 @@ static bool validate_create_from_file_contents(
         } else if(line_value(line, line_size, protocol_prefix, &payload, &payload_size)) {
             *failure_error = CreateFromFileErrorInvalidProtocol;
             return false;
-        } else if(file_type == CreateFromFileTypeKey &&
-                  line_equals(line, line_size, bit_line)) {
+        } else if(file_type == CreateFromFileTypeKey && line_equals(line, line_size, bit_line)) {
             if(bit_found) {
                 *failure_error = CreateFromFileErrorDuplicateBit;
                 return false;
             }
             bit_found = true;
-        } else if(file_type == CreateFromFileTypeKey &&
-                  line_value(line, line_size, bit_prefix, &payload, &payload_size)) {
+        } else if(
+            file_type == CreateFromFileTypeKey &&
+            line_value(line, line_size, bit_prefix, &payload, &payload_size)) {
             *failure_error = CreateFromFileErrorInvalidBit;
             return false;
-        } else if(file_type == CreateFromFileTypeKey &&
-                  line_value(line, line_size, key_prefix, &payload, &payload_size)) {
+        } else if(
+            file_type == CreateFromFileTypeKey &&
+            line_value(line, line_size, key_prefix, &payload, &payload_size)) {
             if(payload_found) {
                 *failure_error = CreateFromFileErrorDuplicateKey;
                 return false;
@@ -1173,13 +1141,12 @@ static bool validate_create_from_file_contents(
                 return false;
             }
             uint32_t key_value;
-            if(!parse_princeton_key(
-                   payload, payload_size, &key_value, failure_error))
+            if(!parse_princeton_key(payload, payload_size, &key_value, failure_error))
                 return false;
             payload_found = true;
-        } else if(file_type == CreateFromFileTypeRaw &&
-                  line_value(
-                      line, line_size, raw_data_prefix, &payload, &payload_size)) {
+        } else if(
+            file_type == CreateFromFileTypeRaw &&
+            line_value(line, line_size, raw_data_prefix, &payload, &payload_size)) {
             if(payload_size == 0) {
                 *failure_error = CreateFromFileErrorEmptyRawData;
                 return false;
@@ -1217,8 +1184,8 @@ static bool validate_create_from_file_contents(
     }
     if(!protocol_found) {
         *failure_error = file_type == CreateFromFileTypeKey ?
-                              CreateFromFileErrorMissingKeyProtocol :
-                              CreateFromFileErrorMissingRawProtocol;
+                             CreateFromFileErrorMissingKeyProtocol :
+                             CreateFromFileErrorMissingRawProtocol;
         return false;
     }
     if(file_type == CreateFromFileTypeKey && !bit_found) {
@@ -1226,9 +1193,8 @@ static bool validate_create_from_file_contents(
         return false;
     }
     if(!payload_found) {
-        *failure_error = file_type == CreateFromFileTypeKey ?
-                              CreateFromFileErrorMissingKey :
-                              CreateFromFileErrorMissingRawData;
+        *failure_error = file_type == CreateFromFileTypeKey ? CreateFromFileErrorMissingKey :
+                                                              CreateFromFileErrorMissingRawData;
         return false;
     }
 
@@ -1281,8 +1247,8 @@ static bool read_create_from_file(App* a) {
             } else {
                 size_t offset = 0;
                 while(offset < (size_t)file_size) {
-                    size_t read = storage_file_read(
-                        file, contents + offset, (size_t)file_size - offset);
+                    size_t read =
+                        storage_file_read(file, contents + offset, (size_t)file_size - offset);
                     if(!read) break;
                     offset += read;
                 }
@@ -1292,8 +1258,7 @@ static bool read_create_from_file(App* a) {
                 valid = offset == (size_t)file_size;
                 if(!valid) {
                     failure_error = CreateFromFileErrorIncompleteRead;
-                } else if(!is_valid_utf8(
-                              contents, (size_t)file_size, &failure_error)) {
+                } else if(!is_valid_utf8(contents, (size_t)file_size, &failure_error)) {
                     valid = false;
                 } else if(!validate_create_from_file_contents(
                               a, contents, (size_t)file_size, &failure_error)) {
@@ -1301,18 +1266,11 @@ static bool read_create_from_file(App* a) {
                 }
                 if(valid) {
                     furi_string_set_strn(
-                        a->create_from_file_contents,
-                        contents,
-                        (size_t)file_size);
-                    FuriString* selected_path =
-                        furi_string_alloc_set(a->create_from_file_result);
-                    path_extract_filename(
-                        selected_path, a->create_from_file_name, true);
+                        a->create_from_file_contents, contents, (size_t)file_size);
+                    FuriString* selected_path = furi_string_alloc_set(a->create_from_file_result);
+                    path_extract_filename(selected_path, a->create_from_file_name, true);
                     furi_string_free(selected_path);
-                    FURI_LOG_I(
-                        TAG,
-                        "Create From File: validation succeeded for %s",
-                        path);
+                    FURI_LOG_I(TAG, "Create From File: validation succeeded for %s", path);
                 } else {
                     FURI_LOG_W(
                         TAG,
@@ -1343,10 +1301,7 @@ static bool decode_create_from_file_signal(App* a) {
         uint32_t key_value;
         CreateFromFileError failure_error = CreateFromFileErrorUnknown;
         if(!parse_princeton_key(
-               key,
-               furi_string_size(a->create_from_file_payload),
-               &key_value,
-               &failure_error)) {
+               key, furi_string_size(a->create_from_file_payload), &key_value, &failure_error)) {
             FURI_LOG_W(
                 TAG,
                 "Create From File: key parsing failed: %s",
@@ -1381,26 +1336,20 @@ static bool decode_create_from_file_signal(App* a) {
     a->dips = dips;
     a->channel = channel;
     a->command = command;
-    snprintf(
-        a->name,
-        sizeof(a->name),
-        "%s",
-        furi_string_get_cstr(a->create_from_file_name));
+    snprintf(a->name, sizeof(a->name), "%s", furi_string_get_cstr(a->create_from_file_name));
     return true;
 }
 
 static bool load_remote_key(App* a) {
     char path[REMOTE_PATH_LEN];
-    int path_length = snprintf(
-        path, sizeof(path), "%s/%s", SR_REMOTE_ROOT, a->remote_filename);
+    int path_length = snprintf(path, sizeof(path), "%s/%s", SR_REMOTE_ROOT, a->remote_filename);
     if(path_length <= 0 || (size_t)path_length >= sizeof(path)) {
         FURI_LOG_E(TAG, "Remote file path exceeds buffer capacity");
         return false;
     }
 
     furi_string_set_str(a->create_from_file_result, path);
-    bool loaded = read_create_from_file(a) &&
-                  a->create_from_file_type == CreateFromFileTypeKey &&
+    bool loaded = read_create_from_file(a) && a->create_from_file_type == CreateFromFileTypeKey &&
                   decode_create_from_file_signal(a);
     furi_string_reset(a->create_from_file_result);
     if(!loaded) {
@@ -1408,8 +1357,7 @@ static bool load_remote_key(App* a) {
             TAG,
             "Failed to load remote key from %s: %s",
             path,
-            a->create_from_file_error[0] ? a->create_from_file_error :
-                                            "not a valid key file");
+            a->create_from_file_error[0] ? a->create_from_file_error : "not a valid key file");
     }
     return loaded;
 }
@@ -1513,15 +1461,10 @@ static void scene_create_from_file_on_enter(void* context) {
 
 static bool scene_create_from_file_on_event(void* context, SceneManagerEvent event) {
     App* a = context;
-    if(event.type != SceneManagerEventTypeCustom ||
-       event.event != EventDipInputBase + InputKeyOk)
+    if(event.type != SceneManagerEventTypeCustom || event.event != EventDipInputBase + InputKeyOk)
         return false;
 
-    snprintf(
-         a->name,
-         sizeof(a->name),
-         "%s",
-         furi_string_get_cstr(a->create_from_file_name));
+    snprintf(a->name, sizeof(a->name), "%s", furi_string_get_cstr(a->create_from_file_name));
     scene_manager_next_scene(a->scene_manager, SceneCreateRemoteName);
     return true;
 }
@@ -1602,8 +1545,7 @@ static void scene_remote_on_enter(void* context) {
     a->command = 0;
     a->universal = false;
     char display_name[NAME_LEN + 1];
-    if(!remote_filename_to_name(
-           a->remote_filename, display_name, sizeof(display_name)) ||
+    if(!remote_filename_to_name(a->remote_filename, display_name, sizeof(display_name)) ||
        !load_remote_key(a)) {
         FURI_LOG_E(TAG, "Selected remote file has an invalid name or Princeton key");
         snprintf(a->status, sizeof(a->status), "DIP config missing or invalid");
@@ -1643,8 +1585,7 @@ static bool remote_transmit_next_dips(void* context, uint8_t* dips) {
 
 static void remote_transmit_dips_sent(void* context, uint8_t dips) {
     App* a = context;
-    if(!a || !a->dispatcher || !a->transmit_flags ||
-       dips >= UNIVERSAL_TRANSMISSION_COUNT) {
+    if(!a || !a->dispatcher || !a->transmit_flags || dips >= UNIVERSAL_TRANSMISSION_COUNT) {
         FURI_LOG_E(TAG, "Ignoring invalid Universal transmission progress");
         return;
     }
@@ -1671,8 +1612,7 @@ static void remote_transmit_dips_sent(void* context, uint8_t dips) {
         furi_delay_ms(20);
     }
     furi_event_flag_clear(a->transmit_flags, TRANSMIT_PAUSED_ACK_FLAG);
-    if(strobe_stopped &&
-       !(furi_event_flag_get(a->transmit_flags) & TRANSMIT_CANCEL_FLAG))
+    if(strobe_stopped && !(furi_event_flag_get(a->transmit_flags) & TRANSMIT_CANCEL_FLAG))
         set_purple_send_strobe(true);
 }
 
@@ -1754,9 +1694,8 @@ static SrTransmitResult transmit_generated_request(RemoteTransmitRequest* reques
 
 static int32_t remote_transmit_worker(void* context) {
     RemoteTransmitRequest* request = context;
-    if(!request || !request->app || !sr_validate_channel_command(
-                                         request->channel_index,
-                                         request->command_index)) {
+    if(!request || !request->app ||
+       !sr_validate_channel_command(request->channel_index, request->command_index)) {
         FURI_LOG_E(TAG, "Transmit worker rejected invalid channel or command");
         if(request && request->app && request->app->dispatcher)
             view_dispatcher_send_custom_event(
@@ -1785,10 +1724,8 @@ static int32_t remote_transmit_worker(void* context) {
     return (int32_t)result;
 }
 
-static bool start_transmission_worker(
-    App* a,
-    RemoteTransmitRequest* request,
-    TransmitType transmit_type) {
+static bool
+    start_transmission_worker(App* a, RemoteTransmitRequest* request, TransmitType transmit_type) {
     FuriThread* thread = furi_thread_alloc();
     if(!thread) {
         FURI_LOG_E(TAG, "Failed to allocate transmit worker");
@@ -2024,8 +1961,8 @@ static bool scene_analyze_sender_on_event(void* context, SceneManagerEvent event
     App* a = context;
     if(event.type != SceneManagerEventTypeCustom) return false;
     if(event.event == EventAnalyzeSenderStatus) {
-        if(furi_mutex_acquire(
-               a->sender_mutex, furi_ms_to_ticks(SENDER_MUTEX_TIMEOUT_MS)) != FuriStatusOk) {
+        if(furi_mutex_acquire(a->sender_mutex, furi_ms_to_ticks(SENDER_MUTEX_TIMEOUT_MS)) !=
+           FuriStatusOk) {
             FURI_LOG_E(TAG, "Failed to lock Analyze Sender status update");
             return true;
         }
@@ -2035,8 +1972,8 @@ static bool scene_analyze_sender_on_event(void* context, SceneManagerEvent event
         return true;
     }
     if(event.event == EventAnalyzeSenderResult) {
-        if(furi_mutex_acquire(
-               a->sender_mutex, furi_ms_to_ticks(SENDER_MUTEX_TIMEOUT_MS)) != FuriStatusOk) {
+        if(furi_mutex_acquire(a->sender_mutex, furi_ms_to_ticks(SENDER_MUTEX_TIMEOUT_MS)) !=
+           FuriStatusOk) {
             FURI_LOG_E(TAG, "Failed to lock Analyze Sender result update");
             return true;
         }
@@ -2056,8 +1993,8 @@ static bool scene_analyze_sender_on_event(void* context, SceneManagerEvent event
     if(event.event == EventAnalyzeSenderSave) {
         uint8_t dips;
         bool decoded_dips_valid;
-        if(furi_mutex_acquire(
-               a->sender_mutex, furi_ms_to_ticks(SENDER_MUTEX_TIMEOUT_MS)) != FuriStatusOk) {
+        if(furi_mutex_acquire(a->sender_mutex, furi_ms_to_ticks(SENDER_MUTEX_TIMEOUT_MS)) !=
+           FuriStatusOk) {
             FURI_LOG_E(TAG, "Failed to lock decoded DIP configuration");
             return true;
         }
@@ -2081,8 +2018,8 @@ static bool scene_analyze_sender_on_event(void* context, SceneManagerEvent event
         uint8_t channel;
         uint8_t command;
         bool decoded_valid;
-        if(furi_mutex_acquire(
-               a->sender_mutex, furi_ms_to_ticks(SENDER_MUTEX_TIMEOUT_MS)) != FuriStatusOk) {
+        if(furi_mutex_acquire(a->sender_mutex, furi_ms_to_ticks(SENDER_MUTEX_TIMEOUT_MS)) !=
+           FuriStatusOk) {
             FURI_LOG_E(TAG, "Failed to lock decoded Analyze Sender signal");
             snprintf(a->status, sizeof(a->status), "Signal unavailable");
             refresh_view(a);
@@ -2159,7 +2096,8 @@ static void reset_analyze_receiver(App* a) {
 
 static bool start_analyze_receiver_batch(App* a, bool upper_half) {
     if(a->transmit_thread) {
-        FURI_LOG_W(TAG, "Cannot start Analyze Receiver batch while another transmission is active");
+        FURI_LOG_W(
+            TAG, "Cannot start Analyze Receiver batch while another transmission is active");
         a->receiver_stage = ReceiverStageTransmitError;
         snprintf(a->status, sizeof(a->status), "Transmission active");
         refresh_view(a);
@@ -2333,12 +2271,10 @@ static bool scene_analyze_receiver_on_event(void* context, SceneManagerEvent eve
     switch(a->receiver_stage) {
     case ReceiverStageSelectChannel:
         if(key == InputKeyLeft)
-            a->receiver_channel = a->receiver_channel ?
-                                      a->receiver_channel - 1U :
-                                      ANALYZE_RECEIVER_UNKNOWN_CHANNEL;
+            a->receiver_channel = a->receiver_channel ? a->receiver_channel - 1U :
+                                                        ANALYZE_RECEIVER_UNKNOWN_CHANNEL;
         else if(key == InputKeyRight)
-            a->receiver_channel =
-                (a->receiver_channel + 1U) % (SR_CHANNEL_COUNT + 1U);
+            a->receiver_channel = (a->receiver_channel + 1U) % (SR_CHANNEL_COUNT + 1U);
         else if(key == InputKeyOk)
             a->receiver_stage = ReceiverStageSelectState;
         else
@@ -2415,8 +2351,8 @@ static bool scene_analyze_receiver_on_event(void* context, SceneManagerEvent eve
             a->receiver_position = a->receiver_retry_position;
             a->receiver_known_mask = a->receiver_retry_mask;
             a->receiver_known_dips = a->receiver_retry_dips;
-            a->receiver_known_mask &= (uint8_t)~(1U << a->receiver_position);
-            a->receiver_known_dips &= (uint8_t)~(1U << a->receiver_position);
+            a->receiver_known_mask &= (uint8_t) ~(1U << a->receiver_position);
+            a->receiver_known_dips &= (uint8_t) ~(1U << a->receiver_position);
             a->receiver_current_state = a->receiver_retry_state;
             a->receiver_command = a->receiver_current_state;
             start_analyze_receiver_batch(a, true);
@@ -2455,10 +2391,8 @@ static bool scene_analyze_receiver_on_event(void* context, SceneManagerEvent eve
                     a->receiver_known_mask = a->receiver_retry_mask;
                     a->receiver_known_dips = a->receiver_retry_dips;
                     a->receiver_current_state = a->receiver_retry_state;
-                    a->receiver_known_mask &=
-                        (uint8_t)~(1U << a->receiver_position);
-                    a->receiver_known_dips &=
-                        (uint8_t)~(1U << a->receiver_position);
+                    a->receiver_known_mask &= (uint8_t) ~(1U << a->receiver_position);
+                    a->receiver_known_dips &= (uint8_t) ~(1U << a->receiver_position);
                     a->receiver_command = a->receiver_current_state;
                 }
                 start_analyze_receiver_batch(a, true);
@@ -2625,10 +2559,10 @@ static void universal_progress_timer_callback(void* context) {
         view_dispatcher_send_custom_event(a->dispatcher, EventUniversalProgressDismiss);
 }
 
-static const uint16_t overlay_back_icon[] = {
-    0x080, 0x180, 0x3FC, 0x182, 0x081, 0x001, 0x002, 0x07C};
-static const uint16_t overlay_center_icon[] = {
-    0x07C, 0x082, 0x139, 0x17D, 0x17D, 0x17D, 0x139, 0x082, 0x07C};
+static const uint16_t overlay_back_icon[] =
+    {0x080, 0x180, 0x3FC, 0x182, 0x081, 0x001, 0x002, 0x07C};
+static const uint16_t overlay_center_icon[] =
+    {0x07C, 0x082, 0x139, 0x17D, 0x17D, 0x17D, 0x139, 0x082, 0x07C};
 static const uint16_t overlay_select_icon[] = {0x24, 0x66, 0xE7, 0x66, 0x24};
 static const uint16_t overlay_up_icon[] = {0x08, 0x1C, 0x3E, 0x08, 0x08};
 
@@ -2650,12 +2584,11 @@ static void draw_overlay_bitmap(
 static void draw_universal_transmit_overlay(Canvas* c, const App* a) {
     char progress_text[8];
     uint8_t progress = atomic_load(&a->universal_progress);
-    bool complete = !a->transmit_thread &&
-                    progress >= UNIVERSAL_TRANSMISSION_COUNT;
-    const char* title = a->transmit_abort_requested ?
-                            "Stopping..." :
-                            (complete ? "Complete" :
-                                        (a->universal_transmit_paused ? "Paused" : "Sending..."));
+    bool complete = !a->transmit_thread && progress >= UNIVERSAL_TRANSMISSION_COUNT;
+    const char* title =
+        a->transmit_abort_requested ?
+            "Stopping..." :
+            (complete ? "Complete" : (a->universal_transmit_paused ? "Paused" : "Sending..."));
     const int panel_x = 1;
     const int panel_y = 24;
     const int panel_width = 62;
@@ -2665,8 +2598,7 @@ static void draw_universal_transmit_overlay(Canvas* c, const App* a) {
     canvas_draw_rbox(c, panel_x, panel_y, panel_width, panel_height, 6);
     canvas_set_color(c, ColorBlack);
     canvas_draw_rframe(c, panel_x, panel_y, panel_width, panel_height, 6);
-    canvas_draw_rframe(
-        c, panel_x + 1, panel_y + 1, panel_width - 2, panel_height - 2, 5);
+    canvas_draw_rframe(c, panel_x + 1, panel_y + 1, panel_width - 2, panel_height - 2, 5);
     canvas_set_color(c, ColorWhite);
     canvas_draw_line(c, 9, 108, 22, 108);
     canvas_draw_line(c, 41, 108, 54, 108);
@@ -2681,14 +2613,9 @@ static void draw_universal_transmit_overlay(Canvas* c, const App* a) {
     canvas_draw_str(c, (canvas_width(c) - title_width) / 2, 36, title);
 
     canvas_draw_frame(c, 5, 42, 54, 9);
-    uint8_t progress_width =
-        (uint8_t)(50U * progress / UNIVERSAL_TRANSMISSION_COUNT);
+    uint8_t progress_width = (uint8_t)(50U * progress / UNIVERSAL_TRANSMISSION_COUNT);
     if(progress_width) canvas_draw_box(c, 7, 44, progress_width, 5);
-    snprintf(
-        progress_text,
-        sizeof(progress_text),
-        "%u/32",
-        (unsigned)progress);
+    snprintf(progress_text, sizeof(progress_text), "%u/32", (unsigned)progress);
     int progress_text_width = canvas_string_width(c, progress_text);
     canvas_draw_str(c, (canvas_width(c) - progress_text_width) / 2, 63, progress_text);
 
@@ -2716,8 +2643,7 @@ static void draw_universal_transmit_overlay(Canvas* c, const App* a) {
 
 static void arm_universal_back_guard(App* a) {
     if(!a->universal_progress_timer ||
-       furi_timer_start(a->universal_progress_timer, furi_ms_to_ticks(300)) !=
-           FuriStatusOk) {
+       furi_timer_start(a->universal_progress_timer, furi_ms_to_ticks(300)) != FuriStatusOk) {
         FURI_LOG_E(TAG, "Failed to arm Universal back-button guard");
         a->universal_back_guard = false;
     }
@@ -2775,8 +2701,7 @@ static bool dispatcher_custom_event(void* context, uint32_t event) {
     }
     if(event > EventUniversalProgressBase &&
        event <= EventUniversalProgressBase + UNIVERSAL_TRANSMISSION_COUNT) {
-        if(a->universal_transmit_in_progress &&
-           a->transmit_type == TransmitTypeUniversal) {
+        if(a->universal_transmit_in_progress && a->transmit_type == TransmitTypeUniversal) {
             refresh_view(a);
         }
         return true;
@@ -2873,8 +2798,7 @@ static bool dispatcher_custom_event(void* context, uint32_t event) {
         if(universal && universal_save) {
             a->transmit_abort_requested = false;
             a->universal_transmit_in_progress = false;
-            if((result == SrTransmitResultAborted ||
-                result == SrTransmitResultCompleted) &&
+            if((result == SrTransmitResultAborted || result == SrTransmitResultCompleted) &&
                atomic_load(&a->universal_has_last_sent)) {
                 a->dips = atomic_load(&a->universal_last_sent_dips);
                 if(sr_format_dips(a->dips, a->name)) {
@@ -2935,10 +2859,9 @@ static bool dispatcher_custom_event(void* context, uint32_t event) {
             }
             if(result == SrTransmitResultCompleted) {
                 a->receiver_batch_progress = a->receiver_batch_total;
-                a->receiver_stage =
-                    a->receiver_stage == ReceiverStageChannelScanSending ?
-                        ReceiverStageChannelScanFeedback :
-                        ReceiverStageFeedback;
+                a->receiver_stage = a->receiver_stage == ReceiverStageChannelScanSending ?
+                                        ReceiverStageChannelScanFeedback :
+                                        ReceiverStageFeedback;
                 snprintf(a->status, sizeof(a->status), "Did receiver switch?");
             } else {
                 a->receiver_stage = ReceiverStageTransmitError;
@@ -2978,19 +2901,16 @@ static bool dispatcher_navigation_event(void* context) {
     App* a = context;
     if(!a || !a->scene_manager) return false;
     uint32_t scene = scene_manager_get_current_scene(a->scene_manager);
-    if(a->create_from_file_flow &&
-       (scene == SceneCreateFromFile || scene == SceneCreateRemoteName ||
-        scene == SceneNameError)) {
-        if(!scene_manager_search_and_switch_to_another_scene(
-               a->scene_manager, SceneMainMenu)) {
+    if(a->create_from_file_flow && (scene == SceneCreateFromFile ||
+                                    scene == SceneCreateRemoteName || scene == SceneNameError)) {
+        if(!scene_manager_search_and_switch_to_another_scene(a->scene_manager, SceneMainMenu)) {
             FURI_LOG_E(TAG, "Main menu missing after Create From File navigation");
         }
         a->create_from_file_flow = false;
         return true;
     }
     if(scene == SceneCreateFromFile || scene == SceneReadFromFileError) {
-        if(!scene_manager_search_and_switch_to_another_scene(
-               a->scene_manager, SceneMainMenu)) {
+        if(!scene_manager_search_and_switch_to_another_scene(a->scene_manager, SceneMainMenu)) {
             FURI_LOG_E(TAG, "Main menu missing after Create From File navigation");
         }
         return true;
@@ -3026,9 +2946,9 @@ static void draw_analyze_receiver_progress(Canvas* c, const App* a, bool move_up
     char dips_text[SR_DIP_COUNT * 2U];
     char dips_line[24];
     int current_dip_start = -1;
-    uint8_t highlighted_position =
-        a->receiver_stage == ReceiverStageIterationConfirm ?
-            a->receiver_retry_position : a->receiver_position;
+    uint8_t highlighted_position = a->receiver_stage == ReceiverStageIterationConfirm ?
+                                       a->receiver_retry_position :
+                                       a->receiver_position;
     for(uint8_t i = 0; i < SR_DIP_COUNT; i++) {
         dips_text[i * 2U] = (a->receiver_known_mask & (1U << i)) ?
                                 ((a->receiver_known_dips & (1U << i)) ? 'U' : 'L') :
@@ -3042,9 +2962,7 @@ static void draw_analyze_receiver_progress(Canvas* c, const App* a, bool move_up
     canvas_set_font(c, FontSecondary);
     size_t canvas_width_px = canvas_width(c);
     size_t dips_width = canvas_string_width(c, dips_line);
-    int dips_x = dips_width <= canvas_width_px ?
-                     (int)((canvas_width_px - dips_width) / 2U) :
-                     0;
+    int dips_x = dips_width <= canvas_width_px ? (int)((canvas_width_px - dips_width) / 2U) : 0;
     canvas_draw_str(c, dips_x, move_up_one_line ? 41 : 52, dips_line);
     if(current_dip_start >= 0) {
         int x = dips_x + canvas_string_width(c, "DIP: ") +
@@ -3058,8 +2976,7 @@ static void draw_cropped_frame(Canvas* c, int x, int y, size_t width, size_t hei
     canvas_draw_line(c, x + 1, y, x + (int)width - 2, y);
     canvas_draw_line(c, x + 1, y + (int)height - 1, x + (int)width - 2, y + (int)height - 1);
     canvas_draw_line(c, x, y + 1, x, y + (int)height - 2);
-    canvas_draw_line(
-        c, x + (int)width - 1, y + 1, x + (int)width - 1, y + (int)height - 2);
+    canvas_draw_line(c, x + (int)width - 1, y + 1, x + (int)width - 1, y + (int)height - 2);
 }
 
 static void draw_cropped_box(Canvas* c, int x, int y, size_t width, size_t height) {
@@ -3076,7 +2993,8 @@ static void draw_left_aligned_text(Canvas* c, const char* text, int y) {
     const int max_text_width = (int)canvas_width(c) - 4;
 
     while(start < text_size) {
-        while(text[start] == ' ') start++;
+        while(text[start] == ' ')
+            start++;
         if(start >= text_size) break;
 
         size_t end = start;
@@ -3094,7 +3012,8 @@ static void draw_left_aligned_text(Canvas* c, const char* text, int y) {
         }
 
         if(line_end == start) {
-            while(end < text_size && text[end] != ' ') end++;
+            while(end < text_size && text[end] != ' ')
+                end++;
             line_end = end;
         }
 
@@ -3105,15 +3024,13 @@ static void draw_left_aligned_text(Canvas* c, const char* text, int y) {
         canvas_draw_str(c, text_x, line_y, line);
         line_y += 11;
         start = line_end;
-        while(start < text_size && text[start] == ' ') start++;
+        while(start < text_size && text[start] == ' ')
+            start++;
     }
 }
 
-static void draw_dip_switch_board(
-    Canvas* c,
-    const App* a,
-    bool show_selected_switch,
-    bool show_dip_text) {
+static void
+    draw_dip_switch_board(Canvas* c, const App* a, bool show_selected_switch, bool show_dip_text) {
     const int board_x = show_selected_switch ? 9 : 7;
     const int board_y = 15;
     const int board_width = show_selected_switch ? 110 : 114;
@@ -3134,12 +3051,7 @@ static void draw_dip_switch_board(
         canvas_draw_frame(c, switch_x, switch_y, 9, show_selected_switch ? 14 : 14);
         if(!show_selected_switch)
             canvas_draw_line(c, switch_x + 1, switch_y + 7, switch_x + 7, switch_y + 7);
-        canvas_draw_box(
-            c,
-            switch_x + 2,
-            upper ? switch_y + 2 : switch_y + 7,
-            5,
-            5);
+        canvas_draw_box(c, switch_x + 2, upper ? switch_y + 2 : switch_y + 7, 5, 5);
 
         char number[2] = {(char)('1' + i), '\0'};
         if(show_selected_switch && i == a->dip_pos) {
@@ -3158,8 +3070,7 @@ static void draw_dip_switch_board(
         if(sr_format_dips(a->dips, dips_text)) {
             for(uint8_t i = 0; i < SR_DIP_COUNT; i++) {
                 spaced_dips[i * 2U] = dips_text[i];
-                spaced_dips[i * 2U + 1U] =
-                    i + 1U < SR_DIP_COUNT ? ' ' : '\0';
+                spaced_dips[i * 2U + 1U] = i + 1U < SR_DIP_COUNT ? ' ' : '\0';
             }
             int dips_width = canvas_string_width(c, spaced_dips);
             canvas_draw_str(c, canvas_width(c) - dips_width - 2, 63, spaced_dips);
@@ -3183,9 +3094,7 @@ static void draw_analyze_receiver(Canvas* c, const App* a) {
                 canvas_draw_box(c, x - 5, 29, 17, 15);
                 canvas_set_color(c, ColorWhite);
             }
-            char channel[2] = {
-                i == ANALYZE_RECEIVER_UNKNOWN_CHANNEL ? '?' : SR_CHANNELS[i],
-                '\0'};
+            char channel[2] = {i == ANALYZE_RECEIVER_UNKNOWN_CHANNEL ? '?' : SR_CHANNELS[i], '\0'};
             canvas_draw_str(c, x, 40, channel);
             canvas_set_color(c, ColorBlack);
         }
@@ -3194,11 +3103,7 @@ static void draw_analyze_receiver(Canvas* c, const App* a) {
     }
     case ReceiverStageSelectState:
         canvas_draw_str(c, 2, 24, "Current state:");
-        snprintf(
-            text,
-            sizeof(text),
-            "%s",
-            a->receiver_state_selection ? "ON" : "OFF");
+        snprintf(text, sizeof(text), "%s", a->receiver_state_selection ? "ON" : "OFF");
         canvas_set_font(c, FontPrimary);
         canvas_draw_str(c, 2, 41, text);
         canvas_set_font(c, FontSecondary);
@@ -3210,12 +3115,10 @@ static void draw_analyze_receiver(Canvas* c, const App* a) {
         uint8_t channel = channel_scan ? a->receiver_scan_channel : a->receiver_channel;
         int progress_y = channel_scan ? 31 : 20;
         int bar_y = channel_scan ? 35 : 24;
-        const char* progress_status = a->transmit_abort_requested ?
-                                          "Stopping" :
-                                          a->receiver_batch_progress >=
-                                                  a->receiver_batch_total ?
-                                              "Waiting" :
-                                              "Sending";
+        const char* progress_status = a->transmit_abort_requested ? "Stopping" :
+                                      a->receiver_batch_progress >= a->receiver_batch_total ?
+                                                                    "Waiting" :
+                                                                    "Sending";
         const char* command = a->receiver_command ? "Off" : "On";
         snprintf(
             text,
@@ -3229,17 +3132,13 @@ static void draw_analyze_receiver(Canvas* c, const App* a) {
         canvas_draw_str(c, 2, progress_y, text);
         canvas_draw_frame(c, 2, bar_y, 124, 9);
         if(a->receiver_batch_total) {
-            uint8_t width = (uint8_t)(
-                120U * a->receiver_batch_progress / a->receiver_batch_total);
+            uint8_t width = (uint8_t)(120U * a->receiver_batch_progress / a->receiver_batch_total);
             if(width) canvas_draw_box(c, 4, bar_y + 2, width, 5);
         }
-        if(!a->transmit_abort_requested)
-            elements_button_center(c, "Confirm");
-        if(!a->transmit_abort_requested && !channel_scan &&
-           !a->receiver_testing_upper)
+        if(!a->transmit_abort_requested) elements_button_center(c, "Confirm");
+        if(!a->transmit_abort_requested && !channel_scan && !a->receiver_testing_upper)
             elements_button_left(c, "Back");
-        if(!a->transmit_abort_requested &&
-           (channel_scan || a->receiver_testing_upper))
+        if(!a->transmit_abort_requested && (channel_scan || a->receiver_testing_upper))
             elements_button_right(c, "Skip");
         break;
     }
@@ -3271,9 +3170,8 @@ static void draw_analyze_receiver(Canvas* c, const App* a) {
             c,
             2,
             25,
-            a->receiver_channel == ANALYZE_RECEIVER_UNKNOWN_CHANNEL ?
-                "Channel not identified" :
-                "Code not identified");
+            a->receiver_channel == ANALYZE_RECEIVER_UNKNOWN_CHANNEL ? "Channel not identified" :
+                                                                      "Code not identified");
         if(a->receiver_channel != ANALYZE_RECEIVER_UNKNOWN_CHANNEL)
             draw_analyze_receiver_progress(c, a, true);
         elements_button_center(c, "Retry");
@@ -3293,8 +3191,7 @@ static void draw_analyze_receiver(Canvas* c, const App* a) {
        a->receiver_stage != ReceiverStageIterationConfirm &&
        a->receiver_stage != ReceiverStageChannelScanFeedback &&
        a->receiver_stage != ReceiverStageChannelScanSending &&
-       a->receiver_stage != ReceiverStageComplete &&
-       a->receiver_stage != ReceiverStageFailed &&
+       a->receiver_stage != ReceiverStageComplete && a->receiver_stage != ReceiverStageFailed &&
        !(a->receiver_stage == ReceiverStageTransmitError && a->receiver_channel_scan_mode))
         draw_analyze_receiver_progress(c, a, a->receiver_stage == ReceiverStageSending);
 }
@@ -3392,8 +3289,8 @@ static void draw(Canvas* c, void* model) {
 
         char result[SENDER_RESULT_LEN] = {0};
         if(a->sender_mutex &&
-           furi_mutex_acquire(
-               a->sender_mutex, furi_ms_to_ticks(SENDER_MUTEX_TIMEOUT_MS)) == FuriStatusOk) {
+           furi_mutex_acquire(a->sender_mutex, furi_ms_to_ticks(SENDER_MUTEX_TIMEOUT_MS)) ==
+               FuriStatusOk) {
             snprintf(result, sizeof(result), "%s", a->sender_result);
             furi_mutex_release(a->sender_mutex);
         }
@@ -3436,10 +3333,7 @@ static void draw(Canvas* c, void* model) {
         }
         int on_text_width = canvas_string_width(c, SR_COMMANDS[0]);
         canvas_draw_str(
-            c,
-            on_x + (button_width - on_text_width) / 2,
-            button_text_y,
-            SR_COMMANDS[0]);
+            c, on_x + (button_width - on_text_width) / 2, button_text_y, SR_COMMANDS[0]);
         canvas_set_color(c, ColorBlack);
 
         if(a->channel == row && a->command == 1) {
@@ -3448,10 +3342,7 @@ static void draw(Canvas* c, void* model) {
         }
         int off_text_width = canvas_string_width(c, SR_COMMANDS[1]);
         canvas_draw_str(
-            c,
-            off_x + (button_width - off_text_width) / 2,
-            button_text_y,
-            SR_COMMANDS[1]);
+            c, off_x + (button_width - off_text_width) / 2, button_text_y, SR_COMMANDS[1]);
         canvas_set_color(c, ColorBlack);
         draw_cropped_frame(c, on_x, button_frame_y, button_width, button_frame_height);
         draw_cropped_frame(c, off_x, button_frame_y, button_width, button_frame_height);
@@ -3471,8 +3362,7 @@ static bool input(InputEvent* event, void* context) {
     uint32_t scene = scene_manager_get_current_scene(a->scene_manager);
     if(scene == SceneCreateFromFile) {
         if(event->key == InputKeyOk && event->type == InputTypePress) {
-            view_dispatcher_send_custom_event(
-                a->dispatcher, EventDipInputBase + InputKeyOk);
+            view_dispatcher_send_custom_event(a->dispatcher, EventDipInputBase + InputKeyOk);
             return true;
         }
         if(event->key != InputKeyBack) return true;
@@ -3506,8 +3396,7 @@ static bool input(InputEvent* event, void* context) {
         return false; /* SceneManager handles BACK through dispatcher navigation. */
     if(scene == SceneAnalyzeReceiver) {
         if(event->type != InputTypePress) return true;
-        view_dispatcher_send_custom_event(
-            a->dispatcher, EventReceiverInputBase + event->key);
+        view_dispatcher_send_custom_event(a->dispatcher, EventReceiverInputBase + event->key);
         return true;
     }
     if(scene == SceneAnalyzeSender) {
@@ -3515,8 +3404,8 @@ static bool input(InputEvent* event, void* context) {
         if(a->transmit_thread) return true;
         bool decoded = false;
         if(a->sender_mutex &&
-           furi_mutex_acquire(
-               a->sender_mutex, furi_ms_to_ticks(SENDER_MUTEX_TIMEOUT_MS)) == FuriStatusOk) {
+           furi_mutex_acquire(a->sender_mutex, furi_ms_to_ticks(SENDER_MUTEX_TIMEOUT_MS)) ==
+               FuriStatusOk) {
             decoded = a->sender_decoded_dips_valid && sr_validate_dips(a->sender_decoded_dips);
             furi_mutex_release(a->sender_mutex);
         }
@@ -3577,9 +3466,8 @@ int32_t socket_remote_app(void* p) {
     a->create_from_file_name = furi_string_alloc();
     a->create_from_file_payload = furi_string_alloc();
     if(!a->sender_mutex || !a->sender_flags || !a->transmit_flags ||
-       !a->universal_progress_timer || !a->dispatcher || !a->menu || !a->view ||
-       !a->text_input || !a->dialogs || !a->create_from_file_result ||
-       !a->create_from_file_contents ||
+       !a->universal_progress_timer || !a->dispatcher || !a->menu || !a->view || !a->text_input ||
+       !a->dialogs || !a->create_from_file_result || !a->create_from_file_contents ||
        !a->create_from_file_name || !a->create_from_file_payload)
         goto cleanup;
 

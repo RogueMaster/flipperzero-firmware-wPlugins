@@ -1,3 +1,5 @@
+## 2.3
+ - Add protocol Xmart SWS-S003
 ## 2.2
  - Add Read RAW File: decode weather sensors from a saved Sub-GHz RAW recording
 ## 2.1
