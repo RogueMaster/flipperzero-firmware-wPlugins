@@ -193,6 +193,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - Added: [ZeroFlasher360 v0.1 (By RaggedBlade)](https://github.com/flipperdevices/flipper-application-catalog/pull/1493)
 - Updated: [IDentity v0.23 (By Dani)](https://github.com/daniqed/flipper-identity) [Add AES-256 PACE, Secure Messaging, and Chip Authentication support (By arfoll)](https://github.com/daniqed/flipper-identity/pull/3)
 - Updated: [Proxmark5 v1.0.1 (By Rfid Research Group)](https://github.com/RfidResearchGroup/Proxmark5_FlipperZero_FAP) [Add Paxton Hitag2 support: decode, EM4100 downgrade, and T5577 write (By panicacid)](https://github.com/RfidResearchGroup/Proxmark5_FlipperZero_FAP/pull/36)
+- Added: [Socket Remote v0.2 (By grafjan)](https://github.com/grafjan/socket_remote)
 
 <a name="release"></a>
 
@@ -1178,6 +1179,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Smartra VIN2PIN v2.0 (By evillero)](https://github.com/evillero/smartra_vin2pin) | `Tools` |
 | [Smoke Free v0.1 (By kamylwnb)](https://github.com/kamylwnb/smoke_free) | `Tools` |
 | [Snowflake v0.1 (By fgreil)](https://github.com/fgreil/mitzi-snowflake) - Snowflake pattern generator | `Media` |
+| [Socket Remote v0.2 (By grafjan)](https://github.com/grafjan/socket_remote) | `Sub-GHz` |
 | [Solar Compass v1.0 (By Marcopiiit)](https://github.com/skylovervibecoder/Flipper-Zero-Solar-Compass) | `Tools` |
 | [Sonic Head ID v1.0 (By flipper_zero)](https://git.mbirth.uk/flipper_zero/sonicare) | `NFC` |
 | [Space PLayground v0.1 (By alanfortlink)](https://github.com/alanfortlink/fzspground) - Space simulation screensaver | `Media` |
