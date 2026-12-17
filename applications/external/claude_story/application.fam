@@ -1,0 +1,14 @@
+App(
+    appid="claude_story",
+    name="Claude & the Dolphin",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="claude_story_app",
+    stack_size=4 * 1024,
+    fap_icon="app_icon.png",
+    fap_icon_assets="images",
+    fap_category="Games",
+    fap_author="SnowDiablo",
+    fap_weburl="https://github.com/SNOWDIABLO/flipper-claude-dolphin",
+    fap_version="1.0",
+    fap_description="A story + quiz game: Claude falls inside a Flipper and must find the exit.",
+)
