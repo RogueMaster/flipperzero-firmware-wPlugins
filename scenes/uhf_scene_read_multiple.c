@@ -2,18 +2,19 @@
 #include <dolphin/dolphin.h>
 
 /*
- *  ┌ Found 3 tags ──────────┐
- *  │ …6000 0209 1234   x41  │   one row per unique EPC: its last
- *  │ …6000 0209 5678   x12  │   3 words and how often it was seen
- *  │ …1F2E 3D4C 5B6A   x3   │
- *  └────────────────────────┘
+ *  ┌ 3 tags | RSSI dBm ─────┐   One row per EPC: its first and last 2 bytes
+ *  │ E280..1234  -41        │   and the live RSSI (closer to 0 = closer,
+ *  │ E280..5678  -63        │   "--" = out of range). The unit is in the
+ *  │ 3000..5B6A  --         │   header: rows have no room. How often a tag
+ *  └────────────────────────┘   was read shows under More -> Info.
  *  OK reads the highlighted tag in full; Back stops scanning.
  */
 
-// EPC words shown per row; the tail is what tends to differ between tags
-#define UHF_READ_MULTIPLE_LABEL_WORDS 3
-// Refresh read counts every N ticks (100 ms each)
-#define UHF_READ_MULTIPLE_REFRESH_TICKS 5
+// EPC bytes shown at each end of a row; the tail is what tends to differ between tags
+#define UHF_READ_MULTIPLE_HEAD_BYTES 2
+#define UHF_READ_MULTIPLE_TAIL_BYTES 2
+// Refresh the rows every N ticks (100 ms each) so the RSSI looks live
+#define UHF_READ_MULTIPLE_REFRESH_TICKS 2
 
 static size_t uhf_read_multiple_rows; // rows currently in the submenu
 static uint32_t uhf_read_multiple_ticks;
@@ -31,18 +32,33 @@ static void uhf_scene_read_multiple_submenu_callback(void* ctx, uint32_t index) 
     view_dispatcher_send_custom_event(uhf_app->view_dispatcher, index);
 }
 
+static void uhf_scene_read_multiple_cat_hex(FuriString* out, const uint8_t* data, size_t size) {
+    for(size_t i = 0; i < size; i++) {
+        // a space between 16-bit words, matching how EPCs are shown elsewhere
+        furi_string_cat_printf(out, (i && i % 2 == 0) ? " %02X" : "%02X", data[i]);
+    }
+}
+
 static void uhf_scene_read_multiple_format_label(FuriString* out, const UHFTagListEntry* entry) {
     const UHFEpc* epc = &entry->epc;
-    size_t words = epc->size / 2;
-    size_t first = words > UHF_READ_MULTIPLE_LABEL_WORDS ? words - UHF_READ_MULTIPLE_LABEL_WORDS :
-                                                           0;
-    furi_string_set(out, first ? "..." : "");
-    for(size_t w = first; w < words; w++) {
-        furi_string_cat_printf(
-            out, w > first ? " %02X%02X" : "%02X%02X", epc->data[w * 2], epc->data[w * 2 + 1]);
+    furi_string_reset(out);
+    if(!epc->size) {
+        furi_string_cat_str(out, "(no EPC)");
+    } else if(epc->size <= UHF_READ_MULTIPLE_HEAD_BYTES + UHF_READ_MULTIPLE_TAIL_BYTES) {
+        uhf_scene_read_multiple_cat_hex(out, epc->data, epc->size);
+    } else {
+        uhf_scene_read_multiple_cat_hex(out, epc->data, UHF_READ_MULTIPLE_HEAD_BYTES);
+        furi_string_cat_str(out, "..");
+        uhf_scene_read_multiple_cat_hex(
+            out,
+            epc->data + epc->size - UHF_READ_MULTIPLE_TAIL_BYTES,
+            UHF_READ_MULTIPLE_TAIL_BYTES);
     }
-    if(!words) furi_string_cat_str(out, "(empty EPC)");
-    furi_string_cat_printf(out, "  x%u", entry->count);
+    if(uhf_tag_list_entry_is_live(entry)) {
+        furi_string_cat_printf(out, "  %d", entry->rssi);
+    } else {
+        furi_string_cat_str(out, "  --");
+    }
 }
 
 // Add rows for new tags, update read counts and the header.
@@ -71,12 +87,13 @@ static void uhf_scene_read_multiple_refresh(UHFApp* uhf_app) {
     if(count == 0) {
         furi_string_set(text, "Scanning for tags...");
     } else {
+        // the rows' numbers are RSSI in dBm; there's no room to say so on each row
         furi_string_printf(
             text,
-            "Found %u tag%s%s",
+            "%u tag%s%s | RSSI dBm",
             (unsigned)count,
             count == 1 ? "" : "s",
-            count >= UHF_TAG_LIST_MAX ? " (full)" : "");
+            count >= UHF_TAG_LIST_MAX ? " max" : "");
     }
     submenu_set_header(submenu, furi_string_get_cstr(text));
     furi_string_free(text);

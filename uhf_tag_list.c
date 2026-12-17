@@ -30,7 +30,14 @@ UHFTagListResult uhf_tag_list_add(UHFTagList* list, const UHFEpc* epc, int8_t rs
     for(size_t i = 0; i < list->count; i++) {
         UHFTagListEntry* entry = &list->entries[i];
         if(uhf_epc_equal(&entry->epc, epc)) {
-            entry->rssi = rssi;
+            // Smooth out the jitter between reads, but start over when the tag
+            // comes back after going out of range
+            if(uhf_tag_list_entry_is_live(entry)) {
+                entry->rssi = (int8_t)((3 * entry->rssi + rssi - 2) / 4);
+            } else {
+                entry->rssi = rssi;
+            }
+            entry->last_seen = furi_get_tick();
             if(entry->count < UINT16_MAX) entry->count++;
             result = UHFTagListUpdated;
             break;
@@ -41,6 +48,7 @@ UHFTagListResult uhf_tag_list_add(UHFTagList* list, const UHFEpc* epc, int8_t rs
         entry->epc = *epc;
         entry->rssi = rssi;
         entry->count = 1;
+        entry->last_seen = furi_get_tick();
         result = UHFTagListAdded;
     }
     furi_mutex_release(list->mutex);
@@ -58,6 +66,24 @@ bool uhf_tag_list_get(UHFTagList* list, size_t index, UHFTagListEntry* out) {
     furi_check(furi_mutex_acquire(list->mutex, FuriWaitForever) == FuriStatusOk);
     bool found = index < list->count;
     if(found) *out = list->entries[index];
+    furi_mutex_release(list->mutex);
+    return found;
+}
+
+bool uhf_tag_list_entry_is_live(const UHFTagListEntry* entry) {
+    return furi_get_tick() - entry->last_seen < furi_ms_to_ticks(UHF_TAG_LIST_STALE_MS);
+}
+
+bool uhf_tag_list_find(UHFTagList* list, const UHFEpc* epc, UHFTagListEntry* out) {
+    bool found = false;
+    furi_check(furi_mutex_acquire(list->mutex, FuriWaitForever) == FuriStatusOk);
+    for(size_t i = 0; i < list->count; i++) {
+        if(uhf_epc_equal(&list->entries[i].epc, epc)) {
+            *out = list->entries[i];
+            found = true;
+            break;
+        }
+    }
     furi_mutex_release(list->mutex);
     return found;
 }

@@ -116,6 +116,10 @@ As this app is still in the development stage, I welcome contributions to this p
 - [TDS_1_9_Standard.pdf](assets/res/TDS_1_9_Standard.pdf)
 - [M5Stack Docs](https://docs.m5stack.com/en/unit/uhf_rfid)
 - [MagicRF Chip DS](http://www.magicrf.com/product_en.htm)
+- [UHF tag and IC database](https://github.com/Didgitalpunk/UHF-tag-and-IC-database) by @Didgitalpunk: datasheets for UHF chips and tags, and the MDID/TMN list the app uses to name chips. To update the app's chip table, regenerate it from that list:
+  ```sh
+  python3 tools/gen_chip_db.py "path/to/Digits'_mdid_list.json" > uhf_tag_chip_db.c
+  ```
 
 ## Contact
 

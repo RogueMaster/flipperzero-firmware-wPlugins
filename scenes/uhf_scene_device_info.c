@@ -20,6 +20,9 @@ typedef enum {
     UHFTagInfoCount,
 } UHFTagInfo;
 
+// Characters of bold text that fit across the scroll box
+#define UHF_CHIP_LINE_CHARS 18
+
 static const char* const uhf_tag_info_titles[UHFTagInfoCount] =
     {"EPC Bank", "TID Bank", "User Bank", "RFU Bank"};
 static const char* const uhf_tag_info_names[UHFTagInfoCount] = {"EPC", "TID", "User", "RFU"};
@@ -76,8 +79,12 @@ static void uhf_scene_device_info_render(UHFApp* uhf_app) {
     }
     UHFTagChip chip;
     if(bank == UHFTagInfoTID && uhf_tag_get_chip(uhf_tag, &chip)) {
-        if(chip.vendor && chip.model) {
+        if(chip.vendor && chip.model &&
+           strlen(chip.vendor) + 1 + strlen(chip.model) <= UHF_CHIP_LINE_CHARS) {
             furi_string_printf(temp_str, "\e#%s %s\n", chip.vendor, chip.model);
+        } else if(chip.vendor && chip.model) {
+            // too wide for one bold line: model first, vendor under it
+            furi_string_printf(temp_str, "\e#%s\n%s\n", chip.model, chip.vendor);
         } else if(chip.vendor) {
             furi_string_printf(temp_str, "\e#%s\n", chip.vendor);
         } else {
@@ -113,6 +120,16 @@ static void uhf_scene_device_info_render(UHFApp* uhf_app) {
         uhf_format_hex_words(temp_str, data, size);
     } else if(bank != UHFTagInfoEPC) {
         furi_string_cat_str(temp_str, "\ecEmpty or not readable");
+    }
+    // How often the scan heard this tag. Only while that scan is in the scene
+    // history: the list is kept after leaving it, and a saved tag with the same
+    // EPC would otherwise show a stale count.
+    UHFTagListEntry entry;
+    if(bank == UHFTagInfoEPC &&
+       scene_manager_has_previous_scene(uhf_app->scene_manager, UHFSceneReadMultiple) &&
+       uhf_tag_list_find(uhf_app->worker->tag_list, uhf_tag_get_epc_id(uhf_tag), &entry)) {
+        furi_string_cat_printf(
+            temp_str, "\nSeen %u time%s in scan", entry.count, entry.count == 1 ? "" : "s");
     }
     widget_add_text_scroll_element(
         widget, UHF_HEX_SCROLL_X, 15, UHF_HEX_SCROLL_WIDTH, 34, furi_string_get_cstr(temp_str));
