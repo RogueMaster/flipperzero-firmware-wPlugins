@@ -7,7 +7,7 @@ Pin up to 10 favorites. **Recent** keeps the last 5 apps you launched from App G
 Hold **Back** to switch layouts. App Grid remembers your choice.
 
 - **Icons** shows two rows of five large icons.
-- **Small** fits up to 36 icons on screen.
+- **Compact** fits up to 36 icons on screen.
 - **List** shows four names at a time.
 - **Cover** puts one large icon in the center.
 - **Shelf** gives each section a row and enlarges the active one.

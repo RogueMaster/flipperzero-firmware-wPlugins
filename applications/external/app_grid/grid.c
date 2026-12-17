@@ -21,7 +21,7 @@ static const struct {
     bool joined;
 } layouts[GridLayoutCount] = {
     [GridLayoutIcons] = {"Icons", 5, 2, false},
-    [GridLayoutSmall] = {"Small", 9, 4, true},
+    [GridLayoutSmall] = {"Compact", 9, 4, true},
     [GridLayoutList] = {"List", 1, 4, false},
     [GridLayoutCover] = {"Cover", 0, 0, false},
     [GridLayoutShelf] = {"Shelf", 0, 0, false},

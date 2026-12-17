@@ -197,6 +197,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [Weather Station v2.3: Add Xmart SWS-S003 temperature and humidity sensor support. (By divomen)](https://github.com/flipperdevices/flipperzero-good-faps/pull/316)
 - Added: [Claude & the Dolphin v1.0 (By SnowDiablo)](https://github.com/flipperdevices/flipper-application-catalog/pull/1497)
 - Added: [App Grid v1.4 (By Kookiejarz)](https://github.com/flipperdevices/flipper-application-catalog/pull/1498)
+- Updated: [App Grid v1.5: Rename Small layout to Compact. (By Kookiejarz)](https://github.com/flipperdevices/flipper-application-catalog/pull/1498)
 
 <a name="release"></a>
 
@@ -563,7 +564,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Anki Remote v1.3 (By Blue5GD)](https://github.com/Blue5GD/Anki-Remote) | `Bluetooth` |
 | [Answer Book v0.1 (By redbson)](https://github.com/redbson/The-Book-of-Answers) | `Tools/Educational` |
 | [API Caller v0.1.4 (By todotge)](https://github.com/todotge/Flipper-api-caller) | `Tools` |
-| [App Grid v1.4 (By Kookiejarz)](https://github.com/Kookiejarz/flipper-app-grid) - SD card app launcher | `Tools` |
+| [App Grid v1.5 (By Kookiejarz)](https://github.com/Kookiejarz/flipper-app-grid) - SD card app launcher | `Tools` |
 | [App Search v0.2 (By tbelbek)](https://github.com/tbelbek/flipper-app-search) | `Tools` |
 | [APRS TX v1.3.24 (By yo3gnd)](https://github.com/yo3gnd/flipper-zero-aprs-tx) | `Sub-GHz` |
 | [Argus v1.0 (By at0m-b0mb)](https://github.com/at0m-b0mb/Argus-FlipperZero) - Wi-Fi attack detection `Req: ESP32` | `GPIO/ESP32` |

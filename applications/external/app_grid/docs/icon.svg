@@ -1,5 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12" width="48" height="48">
-  <title>App Grid</title>
-  <rect width="12" height="12" rx="2.4" fill="#ff8c29"/>
-  <path fill="#140c00" d="M2 2h3v3H2zM7 2h3v3H7zM2 7h3v3H2zM7 7h3v3H7z"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" width="50" height="50"><title>App Grid</title><path fill="#fe8a2c" d="M0 0h4v4H0zM6 0h4v4H6zM0 6h4v4H0zM6 6h4v4H6z"/></svg>
