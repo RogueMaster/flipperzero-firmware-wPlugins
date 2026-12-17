@@ -2,6 +2,7 @@
 
 enum SubmenuIndex {
     SubmenuIndexRead,
+    SubmenuIndexReadMultiple,
     SubmenuIndexSaved,
     SubmenuIndexSettings
 };
@@ -18,6 +19,12 @@ void uhf_scene_start_on_enter(void* ctx) {
     submenu_add_item(
         submenu, "Read Tag", SubmenuIndexRead, uhf_scene_start_submenu_callback, uhf_app);
     submenu_add_item(
+        submenu,
+        "Read Multiple",
+        SubmenuIndexReadMultiple,
+        uhf_scene_start_submenu_callback,
+        uhf_app);
+    submenu_add_item(
         submenu, "Saved", SubmenuIndexSaved, uhf_scene_start_submenu_callback, uhf_app);
     submenu_add_item(
         submenu, "Settings", SubmenuIndexSettings, uhf_scene_start_submenu_callback, uhf_app);
@@ -33,7 +40,16 @@ bool uhf_scene_start_on_event(void* ctx, SceneManagerEvent event) {
     if(event.type == SceneManagerEventTypeCustom) {
         if(event.event == SubmenuIndexRead) {
             scene_manager_set_scene_state(uhf_app->scene_manager, UHFSceneStart, SubmenuIndexRead);
+            scene_manager_set_scene_state(
+                uhf_app->scene_manager, UHFSceneReadTag, UHFReadModeSingle);
             scene_manager_next_scene(uhf_app->scene_manager, UHFSceneReadTag);
+            consumed = true;
+        } else if(event.event == SubmenuIndexReadMultiple) {
+            scene_manager_set_scene_state(
+                uhf_app->scene_manager, UHFSceneStart, SubmenuIndexReadMultiple);
+            scene_manager_set_scene_state(
+                uhf_app->scene_manager, UHFSceneReadMultiple, UHFReadMultipleFresh);
+            scene_manager_next_scene(uhf_app->scene_manager, UHFSceneReadMultiple);
             consumed = true;
         } else if(event.event == SubmenuIndexSaved) {
             // Explicitly save state so that the correct item is

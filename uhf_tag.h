@@ -4,49 +4,47 @@
 #include <stdbool.h>
 #include <stddef.h>
 
-#define MAX_BANK_SIZE 200
-// storage enum
+// The PC word's EPC length field is 5 bits of words: at most 31 words.
+#define UHF_EPC_MAX_BYTES 62
+// TID/User banks are probed up to 64 words by the reader.
+#define UHF_BANK_MAX_BYTES 128
+// Kill and access passwords are 32 bits each.
+#define UHF_PASSWORD_BYTES 4
+// RFU bank layout (TDS 9.2): kill password at bits 00h-1Fh, access password at
+// 20h-3Fh; anything after 3Fh is chip specific.
+#define UHF_RFU_KILL_OFFSET   0
+#define UHF_RFU_ACCESS_OFFSET UHF_PASSWORD_BYTES
+
+// Gen2 memory banks, as numbered on the air interface
 typedef enum {
-    ReservedBank,
+    RFUBank, // bank 00, "Reserved" in the Gen2 and GS1 specs
     EPCBank,
     TIDBank,
     UserBank
 } BankType;
 
-// Reserved Memory Bank
+// A tag's identity as returned by an inventory round: PC, EPC and its CRC.
 typedef struct {
-    uint8_t kill_password[2]; // 2 bytes (16 bits) for kill password
-    uint8_t access_password[2]; // 2 bytes (16 bits) for access password
-} ReservedMemoryBank;
-
-// EPC Memory Bank
-typedef struct {
-    size_t size; // Size of EPC memory data
-    uint8_t data[MAX_BANK_SIZE]; // 2 bytes for CRC16, 2 bytes for PC, and max 14 bytes for EPC
     uint16_t pc;
     uint16_t crc;
-} EPCMemoryBank;
+    uint8_t size; // EPC length in bytes
+    uint8_t data[UHF_EPC_MAX_BYTES];
+} UHFEpc;
 
-// TID Memory Bank
 typedef struct {
-    size_t size; // Size of TID memory data
-    uint8_t data[MAX_BANK_SIZE]; // 4 bytes for Class ID
-} TIDMemoryBank;
+    size_t size;
+    uint8_t data[UHF_BANK_MAX_BYTES];
+} UHFBank;
 
-// User Memory Bank
+// EPC Gen2 tag with all memory banks, in a single allocation
 typedef struct {
-    size_t size; // Size of user memory data
-    uint8_t data[MAX_BANK_SIZE]; // Assuming max 512 bits (64 bytes) for User Memory
-} UserMemoryBank;
-
-// EPC Gen 2 Tag containing all memory banks
-typedef struct {
-    ReservedMemoryBank* reserved;
-    EPCMemoryBank* epc;
-    TIDMemoryBank* tid;
-    UserMemoryBank* user;
+    UHFEpc epc;
+    UHFBank rfu; // empty when the bank is locked or was not read
+    UHFBank tid;
+    UHFBank user;
 } UHFTag;
 
+// Shared slot for the "current" tag, owned by the app and used by worker and device
 typedef struct UHFTagWrapper {
     UHFTag* uhf_tag;
 } UHFTagWrapper;
@@ -59,19 +57,27 @@ UHFTag* uhf_tag_alloc();
 void uhf_tag_reset(UHFTag* uhf_tag);
 void uhf_tag_free(UHFTag* uhf_tag);
 
-void uhf_tag_set_kill_pwd(UHFTag* uhf_tag, uint8_t* data_in);
-void uhf_tag_set_access_pwd(UHFTag* uhf_tag, uint8_t* data_in);
+bool uhf_epc_equal(const UHFEpc* a, const UHFEpc* b);
+
+void uhf_tag_set_epc_id(UHFTag* uhf_tag, const UHFEpc* epc);
+void uhf_tag_set_rfu(UHFTag* uhf_tag, const uint8_t* data_in, size_t size);
+void uhf_tag_set_rfu_size(UHFTag* uhf_tag, size_t size);
 void uhf_tag_set_epc_pc(UHFTag* uhf_tag, uint16_t pc);
 void uhf_tag_set_epc_crc(UHFTag* uhf_tag, uint16_t crc);
-void uhf_tag_set_epc(UHFTag* uhf_tag, uint8_t* data_in, size_t size);
+void uhf_tag_set_epc(UHFTag* uhf_tag, const uint8_t* data_in, size_t size);
 void uhf_tag_set_epc_size(UHFTag* uhf_tag, size_t size);
-void uhf_tag_set_tid(UHFTag* uhf_tag, uint8_t* data_in, size_t size);
+void uhf_tag_set_tid(UHFTag* uhf_tag, const uint8_t* data_in, size_t size);
 void uhf_tag_set_tid_size(UHFTag* uhf_tag, size_t size);
-void uhf_tag_set_user(UHFTag* uhf_tag, uint8_t* data_in, size_t size);
+void uhf_tag_set_user(UHFTag* uhf_tag, const uint8_t* data_in, size_t size);
 void uhf_tag_set_user_size(UHFTag* uhf_tag, size_t size);
 
-uint8_t* uhf_tag_get_kill_pwd(UHFTag* uhf_tag);
-uint8_t* uhf_tag_get_access_pwd(UHFTag* uhf_tag);
+const UHFEpc* uhf_tag_get_epc_id(UHFTag* uhf_tag);
+uint8_t* uhf_tag_get_rfu(UHFTag* uhf_tag);
+size_t uhf_tag_get_rfu_size(UHFTag* uhf_tag);
+/** Kill password from the RFU bank, or NULL if the bank wasn't read that far. */
+const uint8_t* uhf_tag_get_kill_pwd(UHFTag* uhf_tag);
+/** Access password from the RFU bank, or NULL if the bank wasn't read that far. */
+const uint8_t* uhf_tag_get_access_pwd(UHFTag* uhf_tag);
 uint8_t* uhf_tag_get_epc(UHFTag* uhf_tag);
 uint16_t uhf_tag_get_epc_pc(UHFTag* uhf_tag);
 uint16_t uhf_tag_get_epc_crc(UHFTag* uhf_tag);
@@ -80,6 +86,3 @@ uint8_t* uhf_tag_get_tid(UHFTag* uhf_tag);
 size_t uhf_tag_get_tid_size(UHFTag* uhf_tag);
 uint8_t* uhf_tag_get_user(UHFTag* uhf_tag);
 size_t uhf_tag_get_user_size(UHFTag* uhf_tag);
-
-// debug
-char* uhf_tag_get_cstr(UHFTag* uhf_tag);
