@@ -3,19 +3,19 @@
 #include <furi.h>
 #include <furi_hal.h>
 #include "uhf_module.h"
+#include "uhf_tag_list.h"
 
-#define UHF_WORKER_STACK_SIZE 1 * 1024
+#define UHF_WORKER_STACK_SIZE 2 * 1024
 
 typedef enum {
     // Init states
     UHFWorkerStateNone,
-    UHFWorkerStateBroken,
-    UHFWorkerStateReady,
     UHFWorkerStateVerify,
     // Main worker states
     UHFWorkerStateDetectSingle,
+    UHFWorkerStateDetectMultiple, // inventory into tag_list until stopped
+    UHFWorkerStateReadSelected, // full read of the tag set with uhf_worker_set_target
     UHFWorkerStateWriteSingle,
-    UHFWorkerStateWriteKey,
     // Transition
     UHFWorkerStateStop,
 } UHFWorkerState;
@@ -25,7 +25,7 @@ typedef enum {
     UHFWorkerEventFail,
     UHFWorkerEventNoTagDetected,
     UHFWorkerEventAborted,
-    UHFWorkerEventCardDetected,
+    UHFWorkerEventCardDetected, // a new tag was added to tag_list
 } UHFWorkerEvent;
 
 typedef void (*UHFWorkerCallback)(UHFWorkerEvent event, void* ctx);
@@ -34,14 +34,17 @@ typedef struct UHFWorker {
     FuriThread* thread;
     M100Module* module;
     UHFWorkerCallback callback;
-    UHFWorkerState state;
+    volatile UHFWorkerState state;
     UHFTagWrapper* uhf_tag_wrapper;
+    UHFTagList* tag_list;
+    UHFEpc target;
     void* ctx;
 } UHFWorker;
 
 int32_t uhf_worker_task(void* ctx);
 UHFWorker* uhf_worker_alloc();
 void uhf_worker_change_state(UHFWorker* worker, UHFWorkerState state);
+void uhf_worker_set_target(UHFWorker* worker, const UHFEpc* epc);
 void uhf_worker_start(
     UHFWorker* uhf_worker,
     UHFWorkerState state,

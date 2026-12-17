@@ -118,3 +118,21 @@ App(
     requires=["loader"],
     sources=["eurocorp.c", "font.c"],
 )
+
+App(
+    appid="menu_style_compact_app_grid",
+    name="App Grid Compact",
+    apptype=FlipperAppType.PLUGIN,
+    entry_point="menu_style_compact_app_grid_ep",
+    requires=["loader"],
+    sources=["compact_app_grid.c"],
+)
+
+App(
+    appid="menu_style_app_grid_shelf",
+    name="App Grid Shelf",
+    apptype=FlipperAppType.PLUGIN,
+    entry_point="menu_style_app_grid_shelf_ep",
+    requires=["loader"],
+    sources=["app_grid_shelf.c"],
+)

@@ -1,0 +1,14 @@
+App(
+    appid="underclock",
+    name="Underclock",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="underclock_app",
+    stack_size=4 * 1024,
+    sources=["*.c", "!tests"],
+    fap_icon="underclock.png",
+    fap_category="Games",
+    fap_author="lazerduck",
+    fap_weburl="https://github.com/lazerduck/underclock",
+    fap_version="0.9",
+    fap_description="A turn-based scrapyard roguelike. Dodge artillery, break walls and fight six bosses.",
+)

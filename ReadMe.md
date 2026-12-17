@@ -134,7 +134,6 @@ This software is for experimental purposes only and is not meant for any illegal
 - NFC: [Fix `loader close` rebooting the Flipper while NFC emulates, reads a card or extracts MFC keys (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1287)
 - NFC: [MIFARE Classic emulation can send weak, static or static encrypted nonces (NFC > Settings > MFC PRNG; Hard stays the default) (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1286)
 - NFC: [A non-default MFC PRNG also shows in Extract MFC Keys and in emulation a mobile or companion app starts, so a forgotten setting is not mistaken for the card (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1288)
-- Updated: [UHF RFID WIP v1.3 (By frux-c)](https://github.com/frux-c/uhf_rfid) `Req: M100 or QM100`
 - [Fix `loader close` rebooting the Flipper, leaving hardware on or losing a setting in LF RFID, Infrared, Remote Analyzer, Sub-GHz, Sub-GHz Remote, GPIO, iButton, T5577, SIM800 and Bluetooth Remote; `scene_manager_stop()` now empties the scene stack, so apps can also call it after `view_dispatcher_run()` (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1290)
 - Updated: [CK42X Passvault v0.6 (By lordbuffcloud)](https://github.com/lordbuffcloud/flipper-ck42x-passvault)
 - UL Apps: [Group 12 hardware test apps under GPIO/Testers](https://github.com/xMasterX/all-the-plugins/commit/80ad6c2f4636abfdea643e8ac443b38f99a66874)
@@ -197,7 +196,10 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [Weather Station v2.3: Add Xmart SWS-S003 temperature and humidity sensor support. (By divomen)](https://github.com/flipperdevices/flipperzero-good-faps/pull/316)
 - Added: [Claude & the Dolphin v1.0 (By SnowDiablo)](https://github.com/flipperdevices/flipper-application-catalog/pull/1497)
 - Added: [App Grid v1.4 (By Kookiejarz)](https://github.com/flipperdevices/flipper-application-catalog/pull/1498)
-- Updated: [App Grid v1.5: Rename Small layout to Compact. (By Kookiejarz)](https://github.com/flipperdevices/flipper-application-catalog/pull/1498)
+- Updated: [App Grid v1.6: Add letter and digit icons for apps without artwork and use PNGs for built-in icons. (By Kookiejarz)](https://github.com/Kookiejarz/flipper-app-grid/commit/72ba17fd64a6051cf38fd861f0bba2e0bcbddc46)
+- Updated: [UHF RFID v2.0 (By frux-c)](https://github.com/frux-c/uhf_rfid) `Req: M100 or QM100`
+- Added: [Underclock v0.9 (By lazerduck)](https://github.com/flipperdevices/flipper-application-catalog/pull/1499)
+- Menu Styles: [Add App Grid Compact (9×4 icons) and App Grid Shelf (five apps per shelf) to the Main and Game menus. (By Kookiejarz)](https://github.com/Kookiejarz/flipper-app-grid/blob/8ae62fc23d473cfb12720a93aea733e1e33c6bd5/app/grid.c)
 
 <a name="release"></a>
 
@@ -520,6 +522,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [UART Pong v1.0 (By Olejka)](https://github.com/TheSainEyereg/flipper-uart-pong) | `GPIO/Games` |
 | [Ultimate Tic-Tac-Toe v1.1 (By Racso)](https://github.com/Racso/fzero-apps) | `Games` |
 | [Umpire Indicator v0.1 (By RocketGod)](https://github.com/RocketGod-Git/Flipper-Zero-Umpire-Indicator) | `Games` |
+| [Underclock v0.9 (By lazerduck)](https://github.com/lazerduck/underclock) | `Games` |
 | [Vexed v1.1 (By dlvoy)](https://github.com/dlvoy/flipper-zero-vexed) | `Games` |
 | [Video Game Module Tool v1.4 (By gsurkov)](https://github.com/flipperdevices/flipperzero-good-faps/pull/127) `Req: Video Game Module By Flipper Devices` | `GPIO/VGM` |
 | [Video Poker v1.5 (By PixlEmly)](https://github.com/PixlEmly/flipperzero-firmware-testing/blob/420/applications/VideoPoker/poker.c) | `Games` |
@@ -564,7 +567,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Anki Remote v1.3 (By Blue5GD)](https://github.com/Blue5GD/Anki-Remote) | `Bluetooth` |
 | [Answer Book v0.1 (By redbson)](https://github.com/redbson/The-Book-of-Answers) | `Tools/Educational` |
 | [API Caller v0.1.4 (By todotge)](https://github.com/todotge/Flipper-api-caller) | `Tools` |
-| [App Grid v1.5 (By Kookiejarz)](https://github.com/Kookiejarz/flipper-app-grid) - SD card app launcher | `Tools` |
+| [App Grid v1.6 (By Kookiejarz)](https://github.com/Kookiejarz/flipper-app-grid) - SD card app launcher | `Tools` |
 | [App Search v0.2 (By tbelbek)](https://github.com/tbelbek/flipper-app-search) | `Tools` |
 | [APRS TX v1.3.24 (By yo3gnd)](https://github.com/yo3gnd/flipper-zero-aprs-tx) | `Sub-GHz` |
 | [Argus v1.0 (By at0m-b0mb)](https://github.com/at0m-b0mb/Argus-FlipperZero) - Wi-Fi attack detection `Req: ESP32` | `GPIO/ESP32` |
@@ -1272,7 +1275,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [UART Terminal v1.7 (By cool4uma)](https://github.com/cool4uma/UART_Terminal) | `GPIO` |
 | [UDECard v1.0.4 (By hahnworks)](https://github.com/hahnworks/UDECard) - Duisburg-Essen student card reader | `NFC` |
 | [UHF Expansion v1.9 (By mtoolstec)](https://github.com/mtoolstec/fz-uhf-expansion) | `GPIO` |
-| [UHF RFID WIP v1.3 (By frux-c)](https://github.com/frux-c/uhf_rfid) `Req: M100 or QM100` | `GPIO` |
+| [UHF RFID v2.0 (By frux-c)](https://github.com/frux-c/uhf_rfid) `Req: M100 or QM100` | `GPIO` |
 | [UID Brute Smarter v1.2 (By fbettag)](https://github.com/fbettag/uid_brute_smarter) | `NFC` |
 | [UL-C Bruteforce Optimized v1.0 (By noproto)](https://github.com/zc-public/breakme-resources/tree/main/flipper_apps) | `NFC` |
 | [UL-C Relay v1.0 (By noproto)](https://github.com/zc-public/breakme-resources/tree/main/flipper_apps) | `NFC` |
