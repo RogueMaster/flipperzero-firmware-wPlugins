@@ -184,6 +184,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - Added: [NeRD EACS v0.1 (By UberGuidoZ)](https://github.com/UberGuidoZ/Flipper/blob/main/Applications/UberGuidoZ/NeRD_Command_Flipper) `Req: ESP32-S3`
 - Added: [Smart Meter Monitor v1.11 (By UberGuidoZ)](https://github.com/UberGuidoZ/Flipper/tree/main/Applications/UberGuidoZ/smart_meter_monitor)
 - Added: [GPIO Logic Analyzer v2.1 (By UberGuidoZ)](https://github.com/UberGuidoZ/Flipper/tree/main/Applications/UberGuidoZ/gpio_logic_analyzer)
+- OFW: [SubGhz: reject BinRAW signals that do not fit the upload buffer (By marco8154)](https://github.com/flipperdevices/flipperzero-firmware/pull/4555)
 
 <a name="release"></a>
 
