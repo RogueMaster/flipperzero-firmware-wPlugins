@@ -185,6 +185,10 @@ This software is for experimental purposes only and is not meant for any illegal
 - Added: [Smart Meter Monitor v1.11 (By UberGuidoZ)](https://github.com/UberGuidoZ/Flipper/tree/main/Applications/UberGuidoZ/smart_meter_monitor)
 - Added: [GPIO Logic Analyzer v2.1 (By UberGuidoZ)](https://github.com/UberGuidoZ/Flipper/tree/main/Applications/UberGuidoZ/gpio_logic_analyzer)
 - OFW: [SubGhz: reject BinRAW signals that do not fit the upload buffer (By marco8154)](https://github.com/flipperdevices/flipperzero-firmware/pull/4555)
+- SIM800: [When launched from Favorites/Archive, hide Edit and exit immediately on Back; always show text/preset choice for SMS, and lower entry signal bars by 2px (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/a520d48f879e360b63434f57942883d8fc9199bb)
+- Sub-GHz: [Fix Dickert MAHS key/bit display, enforce 36-bit frames (fixing send error and false positives), and improve receive timing tolerance (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/74b73de5ff69928beb486025726df8440a688687)
+- Sub-GHz: [CAME TWEE: improve decoding and TX behavior, show channel code, add button editing and custom buttons (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/eac11fbcc37fd4211ff18076d6b1fe6fe1eb7548)
+- Updated: [Remote Analyzer v1.0 (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware)
 
 <a name="release"></a>
 
