@@ -27,10 +27,26 @@ typedef struct {
     uint32_t size; /* of the .fap, to notice when it is replaced */
 } GridItem;
 
-typedef enum { GridUp, GridDown, GridLeft, GridRight, GridOk, GridBack } GridKey;
-typedef enum { GridShort, GridLong, GridRepeat } GridPress;
+typedef enum {
+    GridUp,
+    GridDown,
+    GridLeft,
+    GridRight,
+    GridOk,
+    GridBack
+} GridKey;
+typedef enum {
+    GridShort,
+    GridLong,
+    GridRepeat
+} GridPress;
 /* GridChanged: pins or the layout are different now, and worth saving */
-typedef enum { GridNothing, GridLaunch, GridExit, GridChanged } GridResult;
+typedef enum {
+    GridNothing,
+    GridLaunch,
+    GridExit,
+    GridChanged
+} GridResult;
 
 /* Saved by number, so add new ones at the end */
 typedef enum {

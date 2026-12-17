@@ -4,7 +4,11 @@
 #include <stdlib.h>
 #include <string.h>
 
-enum { SectionPinned, SectionRecent, SectionFolders };
+enum {
+    SectionPinned,
+    SectionRecent,
+    SectionFolders
+};
 
 #define TOP_BAR 14
 
@@ -41,7 +45,8 @@ static uint16_t section_size(const Grid* g, uint8_t section) {
 
 static uint8_t section_of(const Grid* g, uint16_t cell) {
     uint8_t s = 0;
-    while(g->first[s + 1] <= cell) s++;
+    while(g->first[s + 1] <= cell)
+        s++;
     return s;
 }
 
@@ -62,7 +67,8 @@ static uint16_t rows_for(const Grid* g, uint16_t cells) {
 static uint16_t row_count(const Grid* g) {
     if(layouts[g->layout].joined) return rows_for(g, g->cell_count);
     uint16_t rows = 0;
-    for(uint8_t s = 0; s < section_count(g); s++) rows = (uint16_t)(rows + rows_for(g, section_size(g, s)));
+    for(uint8_t s = 0; s < section_count(g); s++)
+        rows = (uint16_t)(rows + rows_for(g, section_size(g, s)));
     return rows;
 }
 
@@ -71,7 +77,8 @@ static uint16_t row_of(const Grid* g, uint16_t cell) {
     if(layouts[g->layout].joined) return cell / cols;
     uint16_t rows = 0;
     uint8_t section = section_of(g, cell);
-    for(uint8_t s = 0; s < section; s++) rows = (uint16_t)(rows + rows_for(g, section_size(g, s)));
+    for(uint8_t s = 0; s < section; s++)
+        rows = (uint16_t)(rows + rows_for(g, section_size(g, s)));
     return (uint16_t)(rows + (cell - g->first[section]) / cols);
 }
 
@@ -85,7 +92,8 @@ static Row row_at(const Grid* g, uint16_t row) {
     uint8_t s = 0, cols = layouts[g->layout].cols;
     uint16_t from = 0, to = g->cell_count;
     if(!layouts[g->layout].joined) {
-        for(uint16_t rows; row >= (rows = rows_for(g, section_size(g, s))); s++) row = (uint16_t)(row - rows);
+        for(uint16_t rows; row >= (rows = rows_for(g, section_size(g, s))); s++)
+            row = (uint16_t)(row - rows);
         from = g->first[s];
         to = g->first[s + 1];
     }
@@ -102,8 +110,10 @@ static void show(Grid* g, uint16_t cell) {
     if(row < g->top) g->top = row;
     if(row >= g->top + fit) g->top = (uint16_t)(row - fit + 1);
     /* the last screenful should not leave an empty row when there is more to show */
-    if(rows <= fit) g->top = 0;
-    else if(g->top > rows - fit) g->top = (uint16_t)(rows - fit);
+    if(rows <= fit)
+        g->top = 0;
+    else if(g->top > rows - fit)
+        g->top = (uint16_t)(rows - fit);
 }
 
 /* the same, with the start of a section at the top of the screen */
@@ -138,12 +148,14 @@ void grid_layout(Grid* g) {
     for(uint8_t s = 0; s < section_count(g); s++) {
         g->first[s] = cells;
         if(s == SectionRecent) {
-            for(uint8_t i = 0; i < g->recent_count; i++) g->cells[cells++] = g->recent[i];
+            for(uint8_t i = 0; i < g->recent_count; i++)
+                g->cells[cells++] = g->recent[i];
             continue;
         }
         for(uint16_t i = 0; i < g->count; i++) {
             const GridItem* it = &g->items[i];
-            if(s == SectionPinned ? it->pinned && pins++ < GRID_PINS : it->group == s - SectionFolders) {
+            if(s == SectionPinned ? it->pinned && pins++ < GRID_PINS :
+                                    it->group == s - SectionFolders) {
                 g->cells[cells++] = i;
             }
         }
@@ -187,7 +199,8 @@ void grid_return(Grid* g, const GridPlace* place) {
 
 void grid_touch(Grid* g, uint16_t item) {
     uint8_t at = 0;
-    while(at < g->recent_count && g->recent[at] != item) at++;
+    while(at < g->recent_count && g->recent[at] != item)
+        at++;
     if(at == g->recent_count && g->recent_count < GRID_RECENTS) g->recent_count++;
     if(at >= GRID_RECENTS) at = GRID_RECENTS - 1;
     memmove(g->recent + 1, g->recent, at * sizeof(g->recent[0]));
@@ -236,7 +249,8 @@ GridResult grid_key(Grid* g, GridKey key, GridPress press) {
         if(press != GridLong) return GridNothing;
         GridItem* it = grid_selected(g);
         uint8_t pins = 0;
-        for(uint16_t i = 0; i < g->count; i++) pins = (uint8_t)(pins + g->items[i].pinned);
+        for(uint16_t i = 0; i < g->count; i++)
+            pins = (uint8_t)(pins + g->items[i].pinned);
         if(!it->pinned && pins >= GRID_PINS) return GridNothing;
         it->pinned = !it->pinned;
         grid_layout(g);
@@ -247,16 +261,22 @@ GridResult grid_key(Grid* g, GridKey key, GridPress press) {
     int step = key == GridLeft || key == GridUp ? -1 : 1;
     switch(g->layout) {
     case GridLayoutList: /* up and down by app, across by folder */
-        if(!across) step_row(g, step);
-        else if(press == GridLong) break;
-        else if(step < 0) back_section(g);
-        else next_section(g, step);
+        if(!across)
+            step_row(g, step);
+        else if(press == GridLong)
+            break;
+        else if(step < 0)
+            back_section(g);
+        else
+            next_section(g, step);
         break;
     case GridLayoutCover: /* across by app, up and down by folder */
     case GridLayoutShelf:
         if(press == GridLong) break;
-        if(across) step_cell(g, step);
-        else next_section(g, step);
+        if(across)
+            step_cell(g, step);
+        else
+            next_section(g, step);
         break;
     default: /* grids: holding up or down strides over whole sections */
         if(across) {
@@ -296,18 +316,22 @@ static void draw_cell(const Grid* g, Canvas* c, uint16_t cell, int x, int y, int
     draw_icon(c, it->icon, x + margin, y + margin, scale);
     /* a corner mark on pinned apps where they also appear in their own folder */
     if(it->pinned && cell >= g->first[SectionPinned + 1]) {
-        if(scale > 1) canvas_draw_box(c, x + size - 4, y + 1, 3, 3);
-        else canvas_draw_box(c, x + size - 2, y, 2, 2);
+        if(scale > 1)
+            canvas_draw_box(c, x + size - 4, y + 1, 3, 3);
+        else
+            canvas_draw_box(c, x + size - 2, y, 2, 2);
     }
     canvas_set_color(c, ColorBlack);
 }
 
 static void dots_across(Canvas* c, int x, int to, int y) {
-    for(; x < to; x += 3) canvas_draw_dot(c, x, y);
+    for(; x < to; x += 3)
+        canvas_draw_dot(c, x, y);
 }
 
 static void dots_down(Canvas* c, int x, int y, int to) {
-    for(; y < to; y += 2) canvas_draw_dot(c, x, y);
+    for(; y < to; y += 2)
+        canvas_draw_dot(c, x, y);
 }
 
 /* white on black in the top right corner, clearing what is under it */
@@ -337,14 +361,16 @@ static void draw_scroll(Canvas* c, int y, int track, int at, int shown, int tota
         if(thumb < 5) thumb = 5;
         offset = (track - thumb) * at / (total - shown);
     }
-    for(int dot = y; dot < y + track; dot += 2) canvas_draw_dot(c, 125, dot);
+    for(int dot = y; dot < y + track; dot += 2)
+        canvas_draw_dot(c, 125, dot);
     canvas_draw_box(c, 124, y + offset, 3, (size_t)thumb);
 }
 
 /* "3/12": where the highlight is in its section */
 static void position(const Grid* g, char* text, size_t size) {
     uint8_t s = section_of(g, g->at);
-    snprintf(text, size, "%u/%u", (unsigned)(g->at - g->first[s] + 1), (unsigned)section_size(g, s));
+    snprintf(
+        text, size, "%u/%u", (unsigned)(g->at - g->first[s] + 1), (unsigned)section_size(g, s));
 }
 
 static void draw_grid(const Grid* g, Canvas* c, int scale, int pitch, int line) {
@@ -355,7 +381,8 @@ static void draw_grid(const Grid* g, Canvas* c, int scale, int pitch, int line) 
     for(uint8_t r = 0; r < fit && g->top + r < rows; r++) {
         Row row = row_at(g, (uint16_t)(g->top + r));
         int y = TOP_BAR + r * line;
-        for(uint8_t col = 0; col < row.n; col++) draw_cell(g, c, (uint16_t)(row.first + col), col * pitch, y, scale);
+        for(uint8_t col = 0; col < row.n; col++)
+            draw_cell(g, c, (uint16_t)(row.first + col), col * pitch, y, scale);
         /* a rule where one section ends and the next begins */
         if(layouts[g->layout].joined) {
             for(uint8_t s = 1; s < section_count(g); s++) {
@@ -428,7 +455,12 @@ static void draw_cover(const Grid* g, Canvas* c) {
             draw_icon(c, g->items[g->cells[g->at + i + 1]].icon, beside[i].x, y, scale);
         }
         if(g->at - i - 1 >= g->first[s]) {
-            draw_icon(c, g->items[g->cells[g->at - i - 1]].icon, 128 - beside[i].x - 10 * scale, y, scale);
+            draw_icon(
+                c,
+                g->items[g->cells[g->at - i - 1]].icon,
+                128 - beside[i].x - 10 * scale,
+                y,
+                scale);
         }
     }
     if(it->pinned && s != SectionPinned) canvas_draw_box(c, 86, middle - 20, 3, 3);
@@ -437,7 +469,8 @@ static void draw_cover(const Grid* g, Canvas* c) {
 }
 
 /* one section as a row of cells up to `width`, scrolled sideways to keep the highlight in view */
-static void draw_shelf(const Grid* g, Canvas* c, uint8_t section, int y, int scale, int pitch, int width) {
+static void
+    draw_shelf(const Grid* g, Canvas* c, uint8_t section, int y, int scale, int pitch, int width) {
     uint16_t from = g->first[section], to = g->first[section + 1];
     int fit = width / pitch;
     if(g->at >= from && g->at < to && to - from > fit) {
@@ -445,7 +478,8 @@ static void draw_shelf(const Grid* g, Canvas* c, uint8_t section, int y, int sca
         if(start > to - fit) start = to - fit;
         if(start > from) from = (uint16_t)start;
     }
-    for(int i = 0; i < fit && from + i < to; i++) draw_cell(g, c, (uint16_t)(from + i), i * pitch, y, scale);
+    for(int i = 0; i < fit && from + i < to; i++)
+        draw_cell(g, c, (uint16_t)(from + i), i * pitch, y, scale);
 }
 
 /* a shelf above or below the current one, with its name */
@@ -500,7 +534,13 @@ void grid_draw(const Grid* g, Canvas* c) {
     }
     if(g->announce) { /* the layout's name in the corner, until the next key */
         char text[16];
-        snprintf(text, sizeof(text), "%s %u/%u", layouts[g->layout].name, g->layout + 1u, (unsigned)GridLayoutCount);
+        snprintf(
+            text,
+            sizeof(text),
+            "%s %u/%u",
+            layouts[g->layout].name,
+            g->layout + 1u,
+            (unsigned)GridLayoutCount);
         draw_tag(c, text);
     }
 }

@@ -51,23 +51,35 @@ static const struct {
     uint8_t icon[20];
 } own_icons[] = {
     /* i on a disc */
-    {"assets/about.fap", {0xFC, 0x00, 0xCE, 0x01, 0xCF, 0x03, 0xFF, 0x03, 0xC7, 0x03, 0xCF, 0x03, 0xCF, 0x03, 0x86, 0x01, 0xFC, 0x00, 0x00, 0x00}},
+    {"Settings/about.fap", {0xFC, 0x00, 0xCE, 0x01, 0xCF, 0x03, 0xFF, 0x03, 0xC7, 0x03,
+                            0xCF, 0x03, 0xCF, 0x03, 0x86, 0x01, 0xFC, 0x00, 0x00, 0x00}},
     /* Bluetooth rune */
-    {"assets/bt_settings.fap", {0x20, 0x00, 0x60, 0x00, 0xA4, 0x00, 0x28, 0x01, 0xB0, 0x00, 0x60, 0x00, 0xB0, 0x00, 0x28, 0x01, 0xA4, 0x00, 0x60, 0x00}},
+    {"Settings/bt_settings.fap", {0x20, 0x00, 0x60, 0x00, 0xA4, 0x00, 0x28, 0x01, 0xB0, 0x00,
+                                  0x60, 0x00, 0xB0, 0x00, 0x28, 0x01, 0xA4, 0x00, 0x60, 0x00}},
     /* alarm clock */
-    {"assets/clock_settings.fap", {0x86, 0x01, 0x79, 0x02, 0x84, 0x00, 0x12, 0x01, 0x12, 0x01, 0x72, 0x01, 0x02, 0x01, 0x84, 0x00, 0x78, 0x00, 0x84, 0x00}},
+    {"Settings/clock_settings.fap", {0x86, 0x01, 0x79, 0x02, 0x84, 0x00, 0x12, 0x01, 0x12, 0x01,
+                                     0x72, 0x01, 0x02, 0x01, 0x84, 0x00, 0x78, 0x00, 0x84, 0x00}},
     /* monitor */
-    {"assets/desktop_settings.fap", {0xFF, 0x03, 0x01, 0x02, 0x01, 0x02, 0x01, 0x02, 0x01, 0x02, 0x01, 0x02, 0xFF, 0x03, 0x30, 0x00, 0x30, 0x00, 0xFC, 0x00}},
+    {"Settings/desktop_settings.fap",
+     {0xFF, 0x03, 0x01, 0x02, 0x01, 0x02, 0x01, 0x02, 0x01, 0x02,
+      0x01, 0x02, 0xFF, 0x03, 0x30, 0x00, 0x30, 0x00, 0xFC, 0x00}},
     /* chip */
-    {"assets/expansion_settings.fap", {0xB4, 0x00, 0xFE, 0x01, 0x03, 0x03, 0x1A, 0x01, 0x1B, 0x03, 0x03, 0x03, 0x02, 0x01, 0x03, 0x03, 0xFE, 0x01, 0xB4, 0x00}},
+    {"Settings/expansion_settings.fap",
+     {0xB4, 0x00, 0xFE, 0x01, 0x03, 0x03, 0x1A, 0x01, 0x1B, 0x03,
+      0x03, 0x03, 0x02, 0x01, 0x03, 0x03, 0xFE, 0x01, 0xB4, 0x00}},
     /* direction pad */
-    {"assets/input_settings.fap", {0x78, 0x00, 0x48, 0x00, 0x48, 0x00, 0xCF, 0x03, 0x01, 0x02, 0x01, 0x02, 0xCF, 0x03, 0x48, 0x00, 0x48, 0x00, 0x78, 0x00}},
+    {"Settings/input_settings.fap", {0x78, 0x00, 0x48, 0x00, 0x48, 0x00, 0xCF, 0x03, 0x01, 0x02,
+                                     0x01, 0x02, 0xCF, 0x03, 0x48, 0x00, 0x48, 0x00, 0x78, 0x00}},
     /* bell */
-    {"assets/notification_settings.fap", {0x30, 0x00, 0x78, 0x00, 0x84, 0x00, 0x84, 0x00, 0x84, 0x00, 0x84, 0x00, 0x02, 0x01, 0xFF, 0x03, 0x00, 0x00, 0x30, 0x00}},
+    {"Settings/notification_settings.fap",
+     {0x30, 0x00, 0x78, 0x00, 0x84, 0x00, 0x84, 0x00, 0x84, 0x00,
+      0x84, 0x00, 0x02, 0x01, 0xFF, 0x03, 0x00, 0x00, 0x30, 0x00}},
     /* ID card */
-    {"assets/passport.fap", {0x00, 0x00, 0xFF, 0x03, 0x01, 0x02, 0xC9, 0x02, 0x1D, 0x02, 0xC9, 0x02, 0x1D, 0x02, 0xDD, 0x02, 0x01, 0x02, 0xFF, 0x03}},
+    {"Settings/passport.fap", {0x00, 0x00, 0xFF, 0x03, 0x01, 0x02, 0xC9, 0x02, 0x1D, 0x02,
+                               0xC9, 0x02, 0x1D, 0x02, 0xDD, 0x02, 0x01, 0x02, 0xFF, 0x03}},
     /* radio mast */
-    {"GPIO/uwb_bu04.fap", {0x00, 0x00, 0x02, 0x01, 0x49, 0x02, 0xB5, 0x02, 0xB5, 0x02, 0x49, 0x02, 0x32, 0x01, 0x30, 0x00, 0x30, 0x00, 0x78, 0x00}},
+    {"GPIO/uwb_bu04.fap", {0x00, 0x00, 0x02, 0x01, 0x49, 0x02, 0xB5, 0x02, 0xB5, 0x02,
+                           0x49, 0x02, 0x32, 0x01, 0x30, 0x00, 0x30, 0x00, 0x78, 0x00}},
 };
 
 static const uint8_t* icon_for(const char* file, const uint8_t* pixels) {
@@ -94,7 +106,8 @@ typedef struct {
 /* ---- finding apps -------------------------------------------------------- */
 
 static uint32_t mix(uint32_t hash, const void* data, size_t len) {
-    for(const uint8_t* p = data; len--; p++) hash = (hash ^ *p) * 16777619u;
+    for(const uint8_t* p = data; len--; p++)
+        hash = (hash ^ *p) * 16777619u;
     return hash;
 }
 
@@ -114,16 +127,21 @@ static bool manifest_read(File* file, const char* path, FlipperApplicationManife
     bool ok = false;
     do {
         if(!storage_file_open(file, path, FSAM_READ, FSOM_OPEN_EXISTING)) break;
-        if(storage_file_read(file, head, sizeof(head)) != sizeof(head) || memcmp(head, "\177ELF", 4)) break;
+        if(storage_file_read(file, head, sizeof(head)) != sizeof(head) ||
+           memcmp(head, "\177ELF", 4))
+            break;
         memcpy(&table_at, head + 0x20, sizeof(table_at));
         memcpy(&entry_size, head + 0x2E, sizeof(entry_size));
         memcpy(&count, head + 0x30, sizeof(count));
         memcpy(&names_index, head + 0x32, sizeof(names_index));
-        if(entry_size != sizeof(ElfSection) || !count || count > 100 || names_index >= count) break;
+        if(entry_size != sizeof(ElfSection) || !count || count > 100 || names_index >= count)
+            break;
 
         size_t table_size = count * sizeof(ElfSection);
         table = malloc(table_size);
-        if(!storage_file_seek(file, table_at, true) || storage_file_read(file, table, table_size) != table_size) break;
+        if(!storage_file_seek(file, table_at, true) ||
+           storage_file_read(file, table, table_size) != table_size)
+            break;
 
         size_t names_size = table[names_index].size;
         if(!names_size || names_size > 4096) break;
@@ -136,7 +154,8 @@ static bool manifest_read(File* file, const char* path, FlipperApplicationManife
 
         for(uint16_t i = 0; i < count && !ok; i++) {
             if(table[i].name >= names_size || strcmp(names + table[i].name, ".fapmeta")) continue;
-            ok = table[i].size >= sizeof(*manifest) && storage_file_seek(file, table[i].offset, true) &&
+            ok = table[i].size >= sizeof(*manifest) &&
+                 storage_file_seek(file, table[i].offset, true) &&
                  storage_file_read(file, manifest, sizeof(*manifest)) == sizeof(*manifest);
             break;
         }
@@ -181,7 +200,8 @@ static void walk_app(Walk* w, const char* folder, const char* file, uint32_t siz
 
     const GridItem* same = NULL;
     for(uint16_t i = 0; w->old && !same && i < w->old->count; i++) {
-        if(w->old->items[i].size == size && !strcmp(w->old->items[i].file, it->file)) same = &w->old->items[i];
+        if(w->old->items[i].size == size && !strcmp(w->old->items[i].file, it->file))
+            same = &w->old->items[i];
     }
     if(same) {
         memcpy(it->name, same->name, sizeof(it->name));
@@ -193,7 +213,8 @@ static void walk_app(Walk* w, const char* folder, const char* file, uint32_t siz
         if(manifest_read(w->fap, furi_string_get_cstr(w->path), w->manifest)) {
             if(w->manifest->has_icon) memcpy(packed, w->manifest->icon, sizeof(packed));
             strlcpy(it->name, w->manifest->name, sizeof(it->name));
-        } else if(flipper_application_load_name_and_icon(w->path, w->app->storage, &icon, w->name)) {
+        } else if(flipper_application_load_name_and_icon(
+                      w->path, w->app->storage, &icon, w->name)) {
             strlcpy(it->name, furi_string_get_cstr(w->name), sizeof(it->name));
         } else {
             return;
@@ -303,7 +324,15 @@ static void sort(Grid* g) {
 
 /* ---- files --------------------------------------------------------------- */
 
-static void file_write(App* app, const char* path, const void* a, size_t an, const void* b, size_t bn, const void* c, size_t cn) {
+static void file_write(
+    App* app,
+    const char* path,
+    const void* a,
+    size_t an,
+    const void* b,
+    size_t bn,
+    const void* c,
+    size_t cn) {
     File* file = storage_file_alloc(app->storage);
     if(storage_file_open(file, path, FSAM_WRITE, FSOM_CREATE_ALWAYS)) {
         storage_file_write(file, a, an);
@@ -316,7 +345,8 @@ static void file_write(App* app, const char* path, const void* a, size_t an, con
 
 /* whether that many apps fit in memory, leaving enough for everything else */
 static bool room_for(uint16_t apps) {
-    return memmgr_heap_get_max_free_block() > apps * (sizeof(GridItem) + sizeof(uint16_t)) + 16 * 1024;
+    return memmgr_heap_get_max_free_block() >
+           apps * (sizeof(GridItem) + sizeof(uint16_t)) + 16 * 1024;
 }
 
 static bool index_load(App* app) {
@@ -327,9 +357,11 @@ static bool index_load(App* app) {
     if(storage_file_open(file, INDEX_PATH, FSAM_READ, FSOM_OPEN_EXISTING) &&
        storage_file_read(file, &head, sizeof(head)) == sizeof(head) && head.magic == INDEX_MAGIC &&
        head.count <= GRID_MAX && head.group_count <= GRID_GROUPS && room_for(head.count)) {
-        size_t groups = head.group_count * sizeof(g->groups[0]), items = head.count * sizeof(GridItem);
+        size_t groups = head.group_count * sizeof(g->groups[0]),
+               items = head.count * sizeof(GridItem);
         grid_make_room(g, head.count);
-        ok = storage_file_read(file, g->groups, groups) == groups && (!items || storage_file_read(file, g->items, items) == items);
+        ok = storage_file_read(file, g->groups, groups) == groups &&
+             (!items || storage_file_read(file, g->items, items) == items);
     }
     storage_file_close(file);
     storage_file_free(file);
@@ -344,7 +376,13 @@ static bool index_load(App* app) {
 static void index_save(App* app, const Grid* g, uint32_t fingerprint) {
     IndexHeader head = {INDEX_MAGIC, fingerprint, g->count, g->group_count, 0};
     file_write(
-        app, INDEX_PATH, &head, sizeof(head), g->groups, g->group_count * sizeof(g->groups[0]), g->items,
+        app,
+        INDEX_PATH,
+        &head,
+        sizeof(head),
+        g->groups,
+        g->group_count * sizeof(g->groups[0]),
+        g->items,
         g->count * sizeof(GridItem));
 }
 
@@ -367,7 +405,8 @@ static void state_load(App* app) {
     }
     for(int r = 0; ok && r < GRID_RECENTS; r++) {
         for(uint16_t i = 0; state->recent[r][0] && i < g->count; i++) {
-            if(!strncmp(state->recent[r], g->items[i].file, GRID_FILE)) g->recent[g->recent_count++] = i;
+            if(!strncmp(state->recent[r], g->items[i].file, GRID_FILE))
+                g->recent[g->recent_count++] = i;
         }
     }
     free(state);
@@ -381,7 +420,8 @@ static void state_save(App* app) {
     for(uint16_t i = 0; i < g->count && pins < GRID_PINS; i++) {
         if(g->items[i].pinned) memcpy(state->pins[pins++], g->items[i].file, GRID_FILE);
     }
-    for(int r = 0; r < g->recent_count; r++) memcpy(state->recent[r], g->items[g->recent[r]].file, GRID_FILE);
+    for(int r = 0; r < g->recent_count; r++)
+        memcpy(state->recent[r], g->items[g->recent[r]].file, GRID_FILE);
     state->layout = g->layout;
     file_write(app, STATE_PATH, state, sizeof(State), NULL, 0, NULL, 0);
     free(state);
@@ -404,7 +444,8 @@ static int32_t check_card(void* ctx) {
         /* too many apps to hold both lists: let the old one go and read them all */
         grid_make_room(g, 0);
         app->indexing = true;
-        while(room && !room_for(room)) room--;
+        while(room && !room_for(room))
+            room--;
     }
     furi_mutex_release(app->lock);
 
@@ -447,9 +488,17 @@ static void queue_return(Loader* loader, const GridPlace* place, uint32_t times)
     FuriString* path = furi_string_alloc();
     if(loader_get_application_launch_path(loader, path)) {
         FuriString* args = furi_string_alloc_printf(
-            "%lu\n%lu\n%u\n%s\n%s", furi_get_tick(), times, place->below_top, place->section, place->file);
+            "%lu\n%lu\n%u\n%s\n%s",
+            furi_get_tick(),
+            times,
+            place->below_top,
+            place->section,
+            place->file);
         loader_enqueue_launch(
-            loader, furi_string_get_cstr(path), furi_string_get_cstr(args), LoaderDeferredLaunchFlagNone);
+            loader,
+            furi_string_get_cstr(path),
+            furi_string_get_cstr(args),
+            LoaderDeferredLaunchFlagNone);
         furi_string_free(args);
     }
     furi_string_free(path);
@@ -473,7 +522,8 @@ static bool coming_back(const char* args, GridPlace* place) {
     place->section[len] = 0;
     strlcpy(place->file, file + 1, sizeof(place->file));
 
-    if(furi_get_tick() - queued < furi_ms_to_ticks(STRAIGHT_BACK_MS) || times >= STEP_ASIDE_MAX) return false;
+    if(furi_get_tick() - queued < furi_ms_to_ticks(STRAIGHT_BACK_MS) || times >= STEP_ASIDE_MAX)
+        return false;
     Loader* loader = furi_record_open(RECORD_LOADER);
     queue_return(loader, place, times + 1);
     furi_record_close(RECORD_LOADER);
@@ -526,13 +576,22 @@ int32_t app_grid_app(void* p) {
     furi_thread_start(checker);
 
     static const GridKey keys[] = {
-        [InputKeyUp] = GridUp,       [InputKeyDown] = GridDown, [InputKeyLeft] = GridLeft,
-        [InputKeyRight] = GridRight, [InputKeyOk] = GridOk,     [InputKeyBack] = GridBack,
+        [InputKeyUp] = GridUp,
+        [InputKeyDown] = GridDown,
+        [InputKeyLeft] = GridLeft,
+        [InputKeyRight] = GridRight,
+        [InputKeyOk] = GridOk,
+        [InputKeyBack] = GridBack,
     };
-    for(InputEvent event; furi_message_queue_get(app->input, &event, FuriWaitForever) == FuriStatusOk;) {
+    for(InputEvent event;
+        furi_message_queue_get(app->input, &event, FuriWaitForever) == FuriStatusOk;) {
         if(event.key >= COUNT_OF(keys)) continue;
-        if(event.type != InputTypeShort && event.type != InputTypeLong && event.type != InputTypeRepeat) continue;
-        GridPress press = event.type == InputTypeShort ? GridShort : event.type == InputTypeLong ? GridLong : GridRepeat;
+        if(event.type != InputTypeShort && event.type != InputTypeLong &&
+           event.type != InputTypeRepeat)
+            continue;
+        GridPress press = event.type == InputTypeShort ? GridShort :
+                          event.type == InputTypeLong  ? GridLong :
+                                                         GridRepeat;
 
         furi_mutex_acquire(app->lock, FuriWaitForever);
         GridResult result = grid_key(&app->grid, keys[event.key], press);
@@ -551,7 +610,8 @@ int32_t app_grid_app(void* p) {
         if(path) {
             /* the loader starts it once this app has gone, and then this one again */
             Loader* loader = furi_record_open(RECORD_LOADER);
-            loader_enqueue_launch(loader, furi_string_get_cstr(path), NULL, LoaderDeferredLaunchFlagGui);
+            loader_enqueue_launch(
+                loader, furi_string_get_cstr(path), NULL, LoaderDeferredLaunchFlagGui);
             queue_return(loader, &place, 0);
             furi_record_close(RECORD_LOADER);
             furi_string_free(path);

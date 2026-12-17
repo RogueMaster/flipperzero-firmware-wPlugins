@@ -9,15 +9,15 @@
 #include <storage/storage.h>
 #include "claude_story_icons.h"
 
-#define SAVE_DIR "/ext/apps_data/claude_story"
-#define SAVE_PATH SAVE_DIR "/save.bin"
+#define SAVE_DIR    "/ext/apps_data/claude_story"
+#define SAVE_PATH   SAVE_DIR "/save.bin"
 #define START_LIVES 3
 
 typedef enum {
-    S_TEXT,   // l1,l2 ; OK -> n1
+    S_TEXT, // l1,l2 ; OK -> n1
     S_CHOICE, // o1->n1, o2->n2 (pas de score)
-    S_QUIZ,   // l1 question ; o1,o2 ; correct=0/1 ; juste -> n1 (+score), faux -> -1 vie
-    S_END,    // fin ; OK -> menu
+    S_QUIZ, // l1 question ; o1,o2 ; correct=0/1 ; juste -> n1 (+score), faux -> -1 vie
+    S_END, // fin ; OK -> menu
 } SType;
 
 typedef struct {
@@ -61,13 +61,16 @@ static const Scene g_story[] = {
 };
 #define N_SCENES (int)(sizeof(g_story) / sizeof(g_story[0]))
 
-typedef enum { ST_MENU, ST_PLAY } AppState;
+typedef enum {
+    ST_MENU,
+    ST_PLAY
+} AppState;
 
 typedef struct {
     AppState state;
     int cur;
-    int sel;       // selection dans un choix/quiz
-    int menu_sel;  // 0 = nouvelle, 1 = continuer
+    int sel; // selection dans un choix/quiz
+    int menu_sel; // 0 = nouvelle, 1 = continuer
     int score;
     int lives;
     bool has_save;
