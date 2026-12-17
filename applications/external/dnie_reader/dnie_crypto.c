@@ -2,6 +2,7 @@
 
 #include <string.h>
 #include <mbedtls/sha1.h>
+#include <mbedtls/sha256.h>
 #include <mbedtls/aes.h>
 #include <mbedtls/des.h>
 
@@ -26,17 +27,45 @@ bool dnie_kdf_aes128(const uint8_t* secret, size_t secret_len, uint32_t counter,
     return ok;
 }
 
-bool dnie_aes128_ecb_encrypt(const uint8_t key[16], const uint8_t in[16], uint8_t out[16]) {
+bool dnie_kdf_aes256(const uint8_t* secret, size_t secret_len, uint32_t counter, uint8_t out[32]) {
+    const uint8_t c[4] = {
+        (uint8_t)(counter >> 24),
+        (uint8_t)(counter >> 16),
+        (uint8_t)(counter >> 8),
+        (uint8_t)counter};
+    mbedtls_sha256_context ctx;
+    bool ok = false;
+
+    mbedtls_sha256_init(&ctx);
+    if(mbedtls_sha256_starts(&ctx, 0) == 0 &&
+       mbedtls_sha256_update(&ctx, secret, secret_len) == 0 &&
+       mbedtls_sha256_update(&ctx, c, sizeof(c)) == 0 && mbedtls_sha256_finish(&ctx, out) == 0) {
+        ok = true;
+    }
+    mbedtls_sha256_free(&ctx);
+    return ok;
+}
+
+bool dnie_aes_ecb_encrypt(
+    const uint8_t* key,
+    unsigned int key_bits,
+    const uint8_t in[16],
+    uint8_t out[16]) {
     mbedtls_aes_context aes;
     mbedtls_aes_init(&aes);
-    bool ok = mbedtls_aes_setkey_enc(&aes, key, 128) == 0 &&
+    bool ok = mbedtls_aes_setkey_enc(&aes, key, key_bits) == 0 &&
               mbedtls_aes_crypt_ecb(&aes, MBEDTLS_AES_ENCRYPT, in, out) == 0;
     mbedtls_aes_free(&aes);
     return ok;
 }
 
-bool dnie_aes128_cbc(
-    const uint8_t key[16],
+bool dnie_aes128_ecb_encrypt(const uint8_t key[16], const uint8_t in[16], uint8_t out[16]) {
+    return dnie_aes_ecb_encrypt(key, 128, in, out);
+}
+
+bool dnie_aes_cbc(
+    const uint8_t* key,
+    unsigned int key_bits,
     const uint8_t iv[16],
     bool encrypt,
     const uint8_t* in,
@@ -48,12 +77,22 @@ bool dnie_aes128_cbc(
     mbedtls_aes_context aes;
     mbedtls_aes_init(&aes);
     bool ok =
-        (encrypt ? mbedtls_aes_setkey_enc(&aes, key, 128) :
-                   mbedtls_aes_setkey_dec(&aes, key, 128)) == 0 &&
+        (encrypt ? mbedtls_aes_setkey_enc(&aes, key, key_bits) :
+                   mbedtls_aes_setkey_dec(&aes, key, key_bits)) == 0 &&
         mbedtls_aes_crypt_cbc(
             &aes, encrypt ? MBEDTLS_AES_ENCRYPT : MBEDTLS_AES_DECRYPT, len, iv_copy, in, out) == 0;
     mbedtls_aes_free(&aes);
     return ok;
+}
+
+bool dnie_aes128_cbc(
+    const uint8_t key[16],
+    const uint8_t iv[16],
+    bool encrypt,
+    const uint8_t* in,
+    size_t len,
+    uint8_t* out) {
+    return dnie_aes_cbc(key, 128, iv, encrypt, in, len, out);
 }
 
 // Subclaves de CMAC: K1 = L<<1 (^0x87 si se desborda), K2 = K1<<1 (idem)
@@ -65,14 +104,19 @@ static void cmac_dbl(const uint8_t in[16], uint8_t out[16]) {
     if(carry) out[15] ^= 0x87;
 }
 
-bool dnie_aes128_cmac(const uint8_t key[16], const uint8_t* data, size_t len, uint8_t out[16]) {
+bool dnie_aes_cmac(
+    const uint8_t* key,
+    unsigned int key_bits,
+    const uint8_t* data,
+    size_t len,
+    uint8_t out[16]) {
     mbedtls_aes_context aes;
     uint8_t l[16] = {0}, k1[16], k2[16], x[16] = {0}, last[16];
     bool ok = false;
 
     mbedtls_aes_init(&aes);
     do {
-        if(mbedtls_aes_setkey_enc(&aes, key, 128) != 0) break;
+        if(mbedtls_aes_setkey_enc(&aes, key, key_bits) != 0) break;
         if(mbedtls_aes_crypt_ecb(&aes, MBEDTLS_AES_ENCRYPT, l, l) != 0) break;
         cmac_dbl(l, k1);
         cmac_dbl(k1, k2);
@@ -115,8 +159,13 @@ bool dnie_aes128_cmac(const uint8_t key[16], const uint8_t* data, size_t len, ui
     return ok;
 }
 
-bool dnie_aes128_cbc_decrypt_iv0(
-    const uint8_t key[16],
+bool dnie_aes128_cmac(const uint8_t key[16], const uint8_t* data, size_t len, uint8_t out[16]) {
+    return dnie_aes_cmac(key, 128, data, len, out);
+}
+
+bool dnie_aes_cbc_decrypt_iv0(
+    const uint8_t* key,
+    unsigned int key_bits,
     const uint8_t* in,
     size_t len,
     uint8_t* out) {
@@ -126,12 +175,20 @@ bool dnie_aes128_cbc_decrypt_iv0(
     bool ok = false;
 
     mbedtls_aes_init(&aes);
-    if(mbedtls_aes_setkey_dec(&aes, key, 128) == 0 &&
+    if(mbedtls_aes_setkey_dec(&aes, key, key_bits) == 0 &&
        mbedtls_aes_crypt_cbc(&aes, MBEDTLS_AES_DECRYPT, len, iv, in, out) == 0) {
         ok = true;
     }
     mbedtls_aes_free(&aes);
     return ok;
+}
+
+bool dnie_aes128_cbc_decrypt_iv0(
+    const uint8_t key[16],
+    const uint8_t* in,
+    size_t len,
+    uint8_t* out) {
+    return dnie_aes_cbc_decrypt_iv0(key, 128, in, len, out);
 }
 
 // ---------------------------------------------------------------------------

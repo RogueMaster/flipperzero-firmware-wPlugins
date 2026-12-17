@@ -6,11 +6,13 @@
 
 #define PACE_MAPPING_ECDH_GM 2
 #define PACE_CIPHER_AES128   2
+#define PACE_CIPHER_AES256   4
 #define PACE_PARAM_BP256R1   13
 
 bool dnie_pace_choose(const DniePaceInfo* infos, size_t n, DniePaceInfo* chosen) {
     for(size_t i = 0; i < n; i++) {
-        if(infos[i].mapping == PACE_MAPPING_ECDH_GM && infos[i].cipher == PACE_CIPHER_AES128 &&
+        if(infos[i].mapping == PACE_MAPPING_ECDH_GM &&
+           (infos[i].cipher == PACE_CIPHER_AES128 || infos[i].cipher == PACE_CIPHER_AES256) &&
            infos[i].has_param_id && infos[i].param_id == PACE_PARAM_BP256R1) {
             *chosen = infos[i];
             return true;

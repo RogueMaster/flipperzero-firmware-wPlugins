@@ -185,10 +185,14 @@ This software is for experimental purposes only and is not meant for any illegal
 - Added: [Smart Meter Monitor v1.11 (By UberGuidoZ)](https://github.com/UberGuidoZ/Flipper/tree/main/Applications/UberGuidoZ/smart_meter_monitor)
 - Added: [GPIO Logic Analyzer v2.1 (By UberGuidoZ)](https://github.com/UberGuidoZ/Flipper/tree/main/Applications/UberGuidoZ/gpio_logic_analyzer)
 - OFW: [SubGhz: reject BinRAW signals that do not fit the upload buffer (By marco8154)](https://github.com/flipperdevices/flipperzero-firmware/pull/4555)
-- SIM800: [When launched from Favorites/Archive, hide Edit and exit immediately on Back; always show text/preset choice for SMS, and lower entry signal bars by 2px (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/a520d48f879e360b63434f57942883d8fc9199bb)
+- UL: SIM800: [Fix Favorites and Archive exits, SMS source selection, and signal bar alignment. (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/a520d48f879e360b63434f57942883d8fc9199bb)
 - Sub-GHz: [Fix Dickert MAHS key/bit display, enforce 36-bit frames (fixing send error and false positives), and improve receive timing tolerance (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/74b73de5ff69928beb486025726df8440a688687)
 - Sub-GHz: [CAME TWEE: improve decoding and TX behavior, show channel code, add button editing and custom buttons (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/eac11fbcc37fd4211ff18076d6b1fe6fe1eb7548)
 - Updated: [Remote Analyzer v1.0 (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware)
+- Added: [VMZero v0.1 (By Brendan McCollam)](https://github.com/flipperdevices/flipper-application-catalog/pull/1494)
+- Added: [ZeroFlasher360 v0.1 (By RaggedBlade)](https://github.com/flipperdevices/flipper-application-catalog/pull/1493)
+- Updated: [IDentity v0.23 (By Dani)](https://github.com/daniqed/flipper-identity) [Add AES-256 PACE, Secure Messaging, and Chip Authentication support (By arfoll)](https://github.com/daniqed/flipper-identity/pull/3)
+- Updated: [Proxmark5 v1.0.1 (By Rfid Research Group)](https://github.com/RfidResearchGroup/Proxmark5_FlipperZero_FAP) [Add Paxton Hitag2 support: decode, EM4100 downgrade, and T5577 write (By panicacid)](https://github.com/RfidResearchGroup/Proxmark5_FlipperZero_FAP/pull/36)
 
 <a name="release"></a>
 
@@ -514,6 +518,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Video Game Module Tool v1.4 (By gsurkov)](https://github.com/flipperdevices/flipperzero-good-faps/pull/127) `Req: Video Game Module By Flipper Devices` | `GPIO/VGM` |
 | [Video Poker v1.5 (By PixlEmly)](https://github.com/PixlEmly/flipperzero-firmware-testing/blob/420/applications/VideoPoker/poker.c) | `Games` |
 | [VL6180X Pong v0.1 (By kdiller713)](https://github.com/kdiller713/public-FlipperApps/tree/main/vl6180x_pong) `Req: Adafruit VL6180X` | `GPIO/Games` |
+| [VMZero v0.1 (By Brendan McCollam)](https://github.com/bjmc/vmzero) - Dreamcast VMU emulator | `Games` |
 | [VolorSavanna v1.1 (By Invizabel)](https://github.com/Invizabel/VolorSavanna) | `Games` |
 | [Wave v0.2 (By Sladkisnovraper)](https://github.com/Sladkisnovraper/Wave-game-for-Flipper-Zero) | `Games` |
 | [Wolfenduino v1.0 (By apfxtech)](https://github.com/apfxtech/FlipperWolfenstein) | `Games` |
@@ -864,7 +869,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [iButton Fuzzer v1.8 (By gid9798)](https://github.com/DarkFlippers/unleashed-firmware/pull/507) | `iButton` |
 | [IconEdit v0.7.1 (By rdefeo)](https://github.com/rdefeo/iconedit) | `Tools` |
 | [ID Card v3.0 (By evillero)](https://github.com/evillero/ID_card_v2) | `Tools` |
-| [IDentity v0.22 (By Dani)](https://github.com/daniqed/flipper-identity) - Electronic identity document reader | `NFC` |
+| [IDentity v0.23 (By Dani)](https://github.com/daniqed/flipper-identity) - Electronic identity document reader | `NFC` |
 | [IFTTT Button (By Ferrazzi)](https://github.com/Ferrazzi/FlipperZero_IFTTT_Virtual_Button) `Req: ESP8266 w/ IFTTT FW Flashed` | `GPIO/ESP8266` |
 | [Image Scroller v0.1 (By fgreil)](https://github.com/fgreil/mitzi-scroller) | `Media` |
 | [Image Viewer v0.2 (By polioan)](https://github.com/polioan/flipper-zero-image-viewer) | `Media` |
@@ -1097,7 +1102,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Programmer Calculator v0.9.2 (By armixz)](https://github.com/armixz/Flipper-Zero-Programmer-Calculator) | `Tools` |
 | [ProtoPirate v4.1 (By RocketGod-git)](https://protopirate.net/ProtoPirate/ProtoPirate) | `Sub-GHz` |
 | [ProtoView v1.5 (By antirez)](https://github.com/antirez/protoview) - Radio signal visualizer | `Sub-GHz` |
-| [Proxmark5 v1.0 (By Rfid Research Group)](https://github.com/RfidResearchGroup/Proxmark5_FlipperZero_FAP) | `RFID` |
+| [Proxmark5 v1.0.1 (By Rfid Research Group)](https://github.com/RfidResearchGroup/Proxmark5_FlipperZero_FAP) | `RFID` |
 | [Pulse BPM v1.0 (By alaviation)](https://github.com/alaviation/flipper-pulse) | `Tools` |
 | [PwnPal v3.0.1 (By mrq1911)](https://github.com/mrq1911/pwnpal) - ESP32 Pwnagotchi companion `Req: ESP32` | `GPIO/ESP32` |
 | [QR Code v2.1.4 (By bmatcuk)](https://github.com/bmatcuk/flipperzero-qrcode) | `Tools` |
@@ -1335,6 +1340,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Z5Flip v1.0 (By Tobirg)](https://github.com/Tobirg/z5flip) - Controller Maintenance Tool `Req: IronLogic Z-5R` | `GPIO` |
 | [Zero Buster v1.1 (By DonJulve)](https://github.com/DonJulve/Zero_Buster) | `USB` |
 | [ZeroFIDO v0.8 (By MinorGlitch)](https://github.com/MinorGlitch/zerofido) - Passkey and security-key authenticator | `Tools` |
+| [ZeroFlasher360 v0.1 (By RaggedBlade)](https://github.com/RaggedBlade/ZeroFlasher360) - Xbox 360 flash utility | `GPIO` |
 | [ZeroMesh v3.1 (By SAMS0N1TE)](https://github.com/SAMS0N1TE/ZeroMesh) - Meshtastic messaging client `Req: Meshtastic` | `GPIO` |
 | [Zoom Remote v1.0 (By Manoah Ruiz Rodriguez)](https://github.com/Mableton/zoom_remote) | `Tools` |
 

@@ -38,8 +38,9 @@ static bool sm_mac(const DnieSm* sm, const uint8_t* m, size_t m_len, uint8_t mac
     size_t n_len = pad_m2(n, sm->block + m_len, sizeof(n), sm->block);
     if(n_len == 0) return false;
     if(sm->cipher == DnieSmCipher3Des) return dnie_retail_mac(sm->ks_mac, n, n_len, mac);
+    unsigned int bits = (sm->cipher == DnieSmCipherAes256) ? 256 : 128;
     uint8_t full[16];
-    if(!dnie_aes128_cmac(sm->ks_mac, n, n_len, full)) return false;
+    if(!dnie_aes_cmac(sm->ks_mac, bits, n, n_len, full)) return false;
     memcpy(mac, full, SM_MAC_LEN);
     return true;
 }
@@ -47,9 +48,10 @@ static bool sm_mac(const DnieSm* sm, const uint8_t* m, size_t m_len, uint8_t mac
 // Cifrado/descifrado de DO87 segun el modo
 static bool sm_crypt(const DnieSm* sm, bool encrypt, const uint8_t* in, size_t len, uint8_t* out) {
     if(sm->cipher == DnieSmCipher3Des) return dnie_3des_cbc_iv0(sm->ks_enc, encrypt, in, len, out);
+    unsigned int bits = (sm->cipher == DnieSmCipherAes256) ? 256 : 128;
     uint8_t iv[DNIE_SM_BLOCK];
-    return dnie_aes128_ecb_encrypt(sm->ks_enc, sm->ssc, iv) &&
-           dnie_aes128_cbc(sm->ks_enc, iv, encrypt, in, len, out);
+    return dnie_aes_ecb_encrypt(sm->ks_enc, bits, sm->ssc, iv) &&
+           dnie_aes_cbc(sm->ks_enc, bits, iv, encrypt, in, len, out);
 }
 
 // Escribe tag + longitud BER (corta o 0x81). Devuelve bytes escritos.
@@ -65,11 +67,19 @@ static size_t put_tl(uint8_t* p, uint8_t tag, size_t len) {
 }
 
 void dnie_sm_init(DnieSm* sm, const uint8_t ks_enc[16], const uint8_t ks_mac[16]) {
+    memset(sm, 0, sizeof(*sm));
     sm->cipher = DnieSmCipherAes;
     sm->block = 16;
     memcpy(sm->ks_enc, ks_enc, 16);
     memcpy(sm->ks_mac, ks_mac, 16);
-    memset(sm->ssc, 0, DNIE_SM_BLOCK); // AES: SSC = 0 tras PACE
+}
+
+void dnie_sm_init_aes256(DnieSm* sm, const uint8_t ks_enc[32], const uint8_t ks_mac[32]) {
+    memset(sm, 0, sizeof(*sm));
+    sm->cipher = DnieSmCipherAes256;
+    sm->block = 16;
+    memcpy(sm->ks_enc, ks_enc, 32);
+    memcpy(sm->ks_mac, ks_mac, 32);
 }
 
 void dnie_sm_init_3des(

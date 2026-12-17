@@ -42,6 +42,10 @@ void dnie_sm_init(DnieSm* sm, const uint8_t ks_enc[16], const uint8_t ks_mac[16]
     host->sm_init(sm, ks_enc, ks_mac);
 }
 
+void dnie_sm_init_aes256(DnieSm* sm, const uint8_t ks_enc[32], const uint8_t ks_mac[32]) {
+    host->sm_init_aes256(sm, ks_enc, ks_mac);
+}
+
 void dnie_sm_init_3des(
     DnieSm* sm,
     const uint8_t ks_enc[16],
@@ -54,8 +58,21 @@ bool dnie_kdf_aes128(const uint8_t* secret, size_t secret_len, uint32_t counter,
     return host->kdf_aes128(secret, secret_len, counter, out);
 }
 
+bool dnie_kdf_aes256(const uint8_t* secret, size_t secret_len, uint32_t counter, uint8_t out[32]) {
+    return host->kdf_aes256(secret, secret_len, counter, out);
+}
+
 bool dnie_kdf_3des(const uint8_t* secret, size_t secret_len, uint32_t counter, uint8_t out[16]) {
     return host->kdf_3des(secret, secret_len, counter, out);
+}
+
+bool dnie_aes_cbc_decrypt_iv0(
+    const uint8_t* key,
+    unsigned int key_bits,
+    const uint8_t* in,
+    size_t len,
+    uint8_t* out) {
+    return host->aes_cbc_decrypt_iv0(key, key_bits, in, len, out);
 }
 
 bool dnie_aes128_cbc_decrypt_iv0(
@@ -63,11 +80,20 @@ bool dnie_aes128_cbc_decrypt_iv0(
     const uint8_t* in,
     size_t len,
     uint8_t* out) {
-    return host->aes128_cbc_decrypt_iv0(key, in, len, out);
+    return host->aes_cbc_decrypt_iv0(key, 128, in, len, out);
+}
+
+bool dnie_aes_cmac(
+    const uint8_t* key,
+    unsigned int key_bits,
+    const uint8_t* data,
+    size_t len,
+    uint8_t out[16]) {
+    return host->aes_cmac(key, key_bits, data, len, out);
 }
 
 bool dnie_aes128_cmac(const uint8_t key[16], const uint8_t* data, size_t len, uint8_t out[16]) {
-    return host->aes128_cmac(key, data, len, out);
+    return host->aes_cmac(key, 128, data, len, out);
 }
 
 static const DnieEccApi api = {

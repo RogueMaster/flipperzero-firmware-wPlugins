@@ -21,9 +21,9 @@ App(
     stack_size=6 * 1024,  # el decodificador JPEG2000 corre en este hilo
     targets=["f7"],
     fap_icon="dnie_10px.png",
-    fap_file_assets="assets",  # csca.bin: claves CSCA de otros paises (se copia a la SD)
     fap_icon_assets_symbol="dnie_reader",
-    fap_libs=["mbedtls"],
+    fap_file_assets="assets",  # csca.bin: claves CSCA de otros paises (se copia a la SD)
+    fap_libs=["mbedtls"],  # SHA-1, AES y ECP del SDK
     # La libmbedtls.a del SDK no trae constant_time.o: lo compilamos nosotros (misma version 3.6.2)
     fap_private_libs=[
         Lib(
@@ -36,7 +36,7 @@ App(
     fap_category="NFC",
     fap_author="Dani",
     fap_weburl="https://github.com/daniqed/flipper-identity",
-    fap_version="0.22",
+    fap_version="0.23",
     fap_description="Read eIDs and ePassports and verify that they are genuine",
 )
 
@@ -54,12 +54,6 @@ App(
     ],
     cdefines=["DNIE_ON_FLIPPER"],
     fal_embedded=True,
-    targets=["f7"],
-    fap_category="NFC",
-    fap_author="Dani",
-    fap_weburl="https://github.com/daniqed/flipper-identity",
-    fap_version="0.22",
-    fap_description="IDentity photo decoding plugin",
 )
 
 App(
@@ -79,12 +73,6 @@ App(
         ),
     ],
     fal_embedded=True,
-    targets=["f7"],
-    fap_category="NFC",
-    fap_author="Dani",
-    fap_weburl="https://github.com/daniqed/flipper-identity",
-    fap_version="0.22",
-    fap_description="IDentity document authentication plugin",
 )
 
 App(
@@ -94,12 +82,6 @@ App(
     requires=["identity"],
     sources=["plugins/plugin_himnos.c"],
     fal_embedded=True,
-    targets=["f7"],
-    fap_category="NFC",
-    fap_author="Dani",
-    fap_weburl="https://github.com/daniqed/flipper-identity",
-    fap_version="0.22",
-    fap_description="IDentity anthem playback plugin",
 )
 
 App(
@@ -125,10 +107,4 @@ App(
         ),
     ],
     fal_embedded=True,
-    targets=["f7"],
-    fap_category="NFC",
-    fap_author="Dani",
-    fap_weburl="https://github.com/daniqed/flipper-identity",
-    fap_version="0.22",
-    fap_description="IDentity elliptic-curve authentication plugin",
 )

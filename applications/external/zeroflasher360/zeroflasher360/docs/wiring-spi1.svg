@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="1050" viewBox="0 0 1120 1050" role="img" aria-labelledby="title desc">
+<!-- SPDX-License-Identifier: GPL-2.0-only -->
+<title id="title">ZeroFlasher360 0.1 — recommended SPI1 wiring</title>
+<desc id="desc">Hardware SPI1 harness: Flipper pin3 PA6 to Xbox MISO pad4, pin7 PC3 to SS pad2, pin5 PB3 to CLK pad3, pin2 PA7 to MOSI pad1, pin4 PA4 to debug-enable pad6, pin6 PB2 to reset pad5, pin8 to ground. This is a signal map rather than physical connector placement. SMBus moves to pins15 and16 in this profile.</desc>
+<defs><style>text{font-family:Arial,Helvetica,sans-serif;fill:#192b36}.h{font-size:24px;font-weight:700}.sub{font-size:16px;fill:#52636d}.label{font-size:18px;font-weight:700}.mono{font-family:Consolas,Menlo,monospace;font-size:18px}.small{font-size:15px}.wire{fill:none;stroke-width:5;stroke-linecap:round}.pad{fill:#fff;stroke:#b8c5cc;stroke-width:2}</style></defs>
+<rect width="1120" height="1050" rx="20" fill="#f1f5f7"/><rect width="1120" height="12" fill="#2671cf"/>
+<text x="32" y="53" font-size="31" font-weight="700">ZeroFlasher360 · SPI1</text>
+<text x="32" y="82" class="sub">RECOMMENDED LAYOUT · Choose “SPI1” at Confirm wiring · Use printed pin numbers. Rows group signals.</text>
+<rect x="24" y="108" width="1072" height="506" rx="16" fill="#fff"/>
+<text x="48" y="146" class="h">Hardware SPI1 — NAND and 4 GB eMMC</text>
+<text x="48" y="174" class="sub">Wire with both devices powered off. Then connect Xbox standby power for the read-only speed test.</text>
+<rect x="48" y="196" width="268" height="360" rx="12" fill="#eaf3ff" stroke="#2671cf" stroke-width="2"/>
+<text x="68" y="225" class="label">FLIPPER GPIO</text><text x="770" y="225" class="label">XBOX HEADER / PAD</text>
+<g class="mono"><text x="70" y="264">3 · PA6 · input</text><text x="70" y="308">7 · PC3 · select</text><text x="70" y="352">5 · PB3 · SPI1 SCK</text><text x="70" y="396">2 · PA7 · output</text><text x="70" y="440">4 · PA4 · debug</text><text x="70" y="484">6 · PB2 · reset</text><text x="70" y="528">8 · GND</text></g>
+<g class="wire"><path d="M316 258H756" stroke="#dc7918"/><path d="M316 302H756" stroke="#85502c"/><path d="M316 346H756" stroke="#cf333c"/><path d="M316 390H756" stroke="#26313a"/><path d="M316 434H756" stroke="#2671cf"/><path d="M316 478H756" stroke="#228750"/><path d="M316 522H756" stroke="#a58b00"/></g>
+<g class="small" text-anchor="middle"><text x="535" y="247">SPI_MISO · Xbox → Flipper</text><text x="535" y="291">SPI_SS_N · software chip select</text><text x="535" y="335">SPI_CLK</text><text x="535" y="379">SPI_MOSI · Flipper → Xbox</text><text x="535" y="423">SMC_DBG_EN</text><text x="535" y="467">SMC_RST_XDK_N · open-drain reset</text><text x="535" y="511">COMMON GROUND</text></g>
+<g class="pad"><rect x="756" y="240" width="290" height="34" rx="7"/><rect x="756" y="284" width="290" height="34" rx="7"/><rect x="756" y="328" width="290" height="34" rx="7"/><rect x="756" y="372" width="290" height="34" rx="7"/><rect x="756" y="416" width="290" height="34" rx="7"/><rect x="756" y="460" width="290" height="34" rx="7"/><rect x="756" y="504" width="290" height="34" rx="7"/></g>
+<g class="mono"><text x="774" y="264">9-pin  · pad 4</text><text x="774" y="308">9-pin  · pad 2</text><text x="774" y="352">9-pin  · pad 3</text><text x="774" y="396">9-pin  · pad 1 ●</text><text x="774" y="440">13-pin · pad 6</text><text x="774" y="484">13-pin · pad 5</text><text x="774" y="528">9-pin  · pad 6</text></g>
+<text x="48" y="587" class="small">Locate pad 1 on each Xbox header. Rotate each diagram to match the board.</text>
+<rect x="24" y="636" width="620" height="196" rx="16" fill="#fff"/>
+<text x="48" y="674" class="h">Optional SMBus in the SPI1 profile</text>
+<g class="small"><text x="48" y="712">15 · PC1 · open-drain SDA</text><text x="334" y="712">↔ 13-pin pad 9 · SMB_DATA</text><text x="48" y="746">16 · PC0 · open-drain SCL</text><text x="334" y="746">↔ 13-pin pad 10 · SMB_CLK</text><text x="48" y="780">8 · GND</text><text x="334" y="780">↔ 13-pin pad 12 · GND</text><text x="48" y="812">SPI1 uses pins 2/3 for flash; move SMBus to 15/16 with this profile.</text></g>
+<rect x="668" y="636" width="428" height="196" rx="16" fill="#fff"/>
+<text x="692" y="674" class="h">Automatic speed test</text>
+<g class="small"><text x="692" y="712">Slow GPIO establishes a matching baseline.</text><text x="692" y="742">Read tests sweep up to a 32 MHz ceiling.</text><text x="692" y="772">The fastest matching sample sets the clock.</text><text x="692" y="802">Writes retain undo and read-back checks.</text></g>
+<rect x="24" y="854" width="1072" height="132" rx="12" fill="#fff1d9" stroke="#d58a24"/>
+<text x="48" y="884" class="label">Use only the SPI1 profile with this harness.</text>
+<text x="48" y="912" class="small">Never connect Flipper power pins or Xbox power pads. Confirm 3.3 V signal compatibility and share ground.</text>
+<text x="48" y="937" class="small">Even slow fallback uses the SPI1 pin layout. Remove SPI and SMBus wires before using “Both UARTs”.</text>
+<text x="48" y="962" class="small">32 MHz is the MCU limit. Use “Retest speed” after changing cables or consoles.</text>
+<text x="32" y="1018" class="small">ZeroFlasher360 0.1 · Bench validation pending · Read the wiring and speed guidance in README.md before programming.</text>
+</svg>

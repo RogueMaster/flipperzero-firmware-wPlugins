@@ -7,9 +7,12 @@
 #include "proxmark5_frame.h"
 #include "pm3_cmd.h"
 #include "hitag.h"
+#include "paxton.h"
+#include <string.h>
 
 #define HITAG2_RECONNECT_ATTEMPTS 3
 #define HITAG2_UID_ATTEMPTS       4
+#define HITAG2_PAGES_ATTEMPTS     3 // Paxton password read couples unreliably; retry
 
 typedef enum {
     ReadHitag2PageStateIdle,
@@ -25,6 +28,14 @@ typedef struct {
     ReadHitag2PageState state;
     int result;
     uint32_t uid;
+    bool has_blocks; // full page dump available (Paxton password read succeeded)
+    uint8_t blocks[HITAG2_MAX_BYTE_SIZE]; // Hitag2 pages 0-7
+    PaxtonCard paxton;
+    bool has_paxton; // blocks decoded as a Paxton token
+    bool has_em; // an EM4102 downgrade is available for this token
+    uint8_t em4102[5]; // the covert EM4102 downgrade ID
+    bool show_pages; // success screen: show the raw page dump
+    bool saved; // this read has already been saved
 } ReadHitag2PageModel;
 
 struct ReadHitag2Page {
@@ -124,6 +135,43 @@ static int read_hitag2_scan(volatile bool* cancel, uint32_t* out_uid) {
     return have_uid ? PM3_EWRONGANSWER : PM3_EFAILED;
 }
 
+// Read all 8 Hitag2 pages using the fixed Paxton password. Non-Paxton tags fail
+// this (wrong password) and the caller just keeps the UID-only result.
+static int read_hitag2_pages(volatile bool* cancel, uint8_t out[HITAG2_MAX_BYTE_SIZE]) {
+    static const uint8_t paxton_pwd[HITAG_PASSWORD_SIZE] = {
+        PAXTON_PWD_0, PAXTON_PWD_1, PAXTON_PWD_2, PAXTON_PWD_3};
+    if(cancel && *cancel) {
+        return PM3_EOPABORTED;
+    }
+
+    lf_hitag_data_t packet;
+    memset(&packet, 0, sizeof(packet));
+    packet.cmd = HT2F_PASSWORD;
+    memcpy(packet.pwd, paxton_pwd, sizeof(packet.pwd));
+
+    PacketResponseNG response;
+    clearCommandBuffer();
+    if(!SendCommandNG(CMD_LF_HITAG_READER, (uint8_t*)&packet, sizeof(packet))) {
+        return cancel && *cancel ? PM3_EOPABORTED : PM3_EIO;
+    }
+
+    int result = proxmark5_frame_wait(CMD_LF_HITAG_READER, &response, 2000, cancel);
+    if(result != PM3_SUCCESS) {
+        // No reply: the reader can still be looping on the device. Break it, or
+        // it stays busy and wedges the next scan ("no tag found").
+        SendCommandNG(CMD_BREAK_LOOP, NULL, 0);
+        return result;
+    }
+    if(response.status != PM3_SUCCESS) {
+        return response.status;
+    }
+    if(response.length < HITAG2_MAX_BYTE_SIZE) {
+        return PM3_ESOFT;
+    }
+    memcpy(out, response.data.asBytes, HITAG2_MAX_BYTE_SIZE);
+    return PM3_SUCCESS;
+}
+
 static void read_hitag2_page_draw_callback(Canvas* canvas, void* context) {
     ReadHitag2PageModel* model = context;
     if(!model) {
@@ -149,13 +197,50 @@ static void read_hitag2_page_draw_callback(Canvas* canvas, void* context) {
         canvas_draw_str(canvas, 4, 34, "PM5 did not reconnect");
         break;
     case ReadHitag2PageStateSuccess: {
-        char line[32];
-        const char* type = getHitagTypeStr(model->uid);
-        canvas_draw_str(canvas, 4, 26, "Read success");
-        snprintf(line, sizeof(line), "UID: %08lX", (unsigned long)model->uid);
-        canvas_draw_str(canvas, 4, 38, line);
-        snprintf(line, sizeof(line), "Type: %s", type[0] ? type : "Unknown");
-        canvas_draw_str(canvas, 4, 50, line);
+        char line[40];
+        if(model->show_pages && model->has_blocks) {
+            // Two columns of four, clear of the title and the button bar.
+            for(size_t i = 0; i < 8; i++) {
+                const uint8_t* b = model->blocks + i * 4;
+                snprintf(
+                    line, sizeof(line), "%u:%02X%02X%02X%02X", (unsigned)i, b[0], b[1], b[2], b[3]);
+                canvas_draw_str(canvas, (i < 4) ? 2 : 66, 23 + ((int)(i % 4)) * 9, line);
+            }
+            break;
+        }
+        if(model->has_paxton) {
+            const PaxtonCard* c = &model->paxton;
+            if(c->type == PaxtonNet2) {
+                canvas_draw_str(canvas, 4, 24, "Paxton Net2");
+            } else {
+                snprintf(line, sizeof(line), "Paxton Switch2 %s", paxton_kind_str(c->kind));
+                canvas_draw_str(canvas, 4, 24, line);
+            }
+            snprintf(line, sizeof(line), "No: %08lu", (unsigned long)c->cn);
+            canvas_draw_str(canvas, 4, 36, line);
+            if(model->has_em) {
+                const uint8_t* e = model->em4102;
+                snprintf(
+                    line,
+                    sizeof(line),
+                    "EM4100: %02X%02X%02X%02X%02X",
+                    e[0],
+                    e[1],
+                    e[2],
+                    e[3],
+                    e[4]);
+            } else {
+                snprintf(line, sizeof(line), "UID: %08lX", (unsigned long)model->uid);
+            }
+            canvas_draw_str(canvas, 4, 48, line);
+        } else {
+            const char* type = getHitagTypeStr(model->uid);
+            canvas_draw_str(canvas, 4, 26, "Read success");
+            snprintf(line, sizeof(line), "UID: %08lX", (unsigned long)model->uid);
+            canvas_draw_str(canvas, 4, 38, line);
+            snprintf(line, sizeof(line), "Type: %s", type[0] ? type : "Unknown");
+            canvas_draw_str(canvas, 4, 50, line);
+        }
         break;
     }
     case ReadHitag2PageStateTimeout:
@@ -180,10 +265,14 @@ static void read_hitag2_page_draw_callback(Canvas* canvas, void* context) {
         break;
     }
 
-    elements_button_left(canvas, model->state == ReadHitag2PageStateSuccess ? "Save" : "Back");
+    elements_button_left(
+        canvas, (model->state == ReadHitag2PageStateSuccess && !model->saved) ? "Save" : "Back");
     if(model->state != ReadHitag2PageStateRunning &&
        model->state != ReadHitag2PageStateReconnecting) {
-        elements_button_right(canvas, "Scan Again");
+        elements_button_right(canvas, "Scan");
+    }
+    if(model->state == ReadHitag2PageStateSuccess && model->has_blocks) {
+        elements_button_center(canvas, model->show_pages ? "Info" : "Pages");
     }
 }
 
@@ -198,10 +287,41 @@ static bool read_hitag2_page_input_callback(InputEvent* event, void* context) {
     }
 
     ReadHitag2PageModel* model = view_get_model(read_hitag2_page->view);
-    if(event->key == InputKeyLeft && model->state == ReadHitag2PageStateSuccess) {
-        SavedTagRead tag = {.type = SavedTagHitag2, .hitag2_uid = model->uid};
-        view_commit_model(read_hitag2_page->view, false);
-        saved_tag_read_save(&tag);
+    // Save writes the raw Hitag2 dump, plus the EM4100 downgrade key when the
+    // token has one, so a single press stores both the record and an
+    // emulatable 125 kHz tag.
+    if(event->key == InputKeyLeft && model->state == ReadHitag2PageStateSuccess && !model->saved) {
+        SavedTagRead tag = {.type = SavedTagHitag2};
+        tag.hitag2.uid = model->uid;
+        tag.hitag2.has_blocks = model->has_blocks;
+        if(model->has_blocks) {
+            memcpy(tag.hitag2.blocks, model->blocks, sizeof(tag.hitag2.blocks));
+        }
+        bool save_em = model->has_em;
+        uint8_t id[5];
+        char em_base[24];
+        if(save_em) {
+            memcpy(id, model->em4102, sizeof(id));
+            // Name the EM4100 key after the Paxton card number so it pairs with
+            // the saved tag dump (both named for the same card number).
+            snprintf(em_base, sizeof(em_base), "Paxton %08lu", (unsigned long)model->paxton.cn);
+        }
+        // Mark saved so the Save button turns into Back until the next scan.
+        model->saved = true;
+        view_commit_model(read_hitag2_page->view, true);
+        if(save_em) {
+            saved_tag_read_save_with_em(&tag, id, em_base);
+        } else {
+            saved_tag_read_save(&tag);
+        }
+        return true;
+    }
+
+    // OK or Up/Down toggles the raw page view.
+    if((event->key == InputKeyOk || event->key == InputKeyUp || event->key == InputKeyDown) &&
+       model->state == ReadHitag2PageStateSuccess && model->has_blocks) {
+        model->show_pages = !model->show_pages;
+        view_commit_model(read_hitag2_page->view, true);
         return true;
     }
 
@@ -246,6 +366,10 @@ static int read_hitag2_reconnect(volatile bool* cancel, uint32_t* uid) {
 
 static void read_hitag2_page_scan(ReadHitag2Page* read_hitag2_page) {
     uint32_t uid = 0;
+    uint8_t blocks[HITAG2_MAX_BYTE_SIZE] = {0};
+    bool has_blocks = false;
+    PaxtonCard paxton = {0};
+    bool has_paxton = false;
     volatile bool* cancel = &read_hitag2_page->worker_thread_cancel_requested;
     int result = PM3_EOPABORTED;
     if(proxmark5_frame_begin_operation(cancel)) {
@@ -261,6 +385,23 @@ static void read_hitag2_page_scan(ReadHitag2Page* read_hitag2_page) {
             result = reconnect ? read_hitag2_reconnect(cancel, &uid) : PM3_EOPABORTED;
         }
 
+        // With a UID in hand, try the Paxton password read for the full dump.
+        // The password read couples unreliably, so retry a few times before
+        // giving up; a non-Paxton tag simply fails every attempt.
+        if(result == PM3_SUCCESS && !*cancel) {
+            for(unsigned attempt = 0; attempt < HITAG2_PAGES_ATTEMPTS && !*cancel; attempt++) {
+                if(read_hitag2_pages(cancel, blocks) == PM3_SUCCESS) {
+                    has_blocks = true;
+                    break;
+                }
+            }
+            if(has_blocks) {
+                has_paxton = paxton_decode(
+                                 blocks + (4 * HITAG_BLOCK_SIZE), 4 * HITAG_BLOCK_SIZE, &paxton) !=
+                             PaxtonNone;
+            }
+        }
+
         proxmark5_frame_end_operation();
     }
     ReadHitag2PageModel* model = view_get_model(read_hitag2_page->view);
@@ -269,6 +410,16 @@ static void read_hitag2_page_scan(ReadHitag2Page* read_hitag2_page) {
     if(result == PM3_SUCCESS) {
         model->state = ReadHitag2PageStateSuccess;
         model->uid = uid;
+        model->has_blocks = has_blocks;
+        model->has_paxton = has_paxton;
+        model->show_pages = false;
+        model->saved = false;
+        if(has_blocks) memcpy(model->blocks, blocks, sizeof(model->blocks));
+        if(has_paxton) model->paxton = paxton;
+        model->has_em = has_paxton && paxton_has_em(&paxton);
+        if(model->has_em) {
+            paxton_em4102(blocks + (4 * HITAG_BLOCK_SIZE), model->em4102);
+        }
     } else if(result == PM3_EOPABORTED) {
         model->state = ReadHitag2PageStateIdle;
     } else if(result == PM3_ENOTTY) {
@@ -314,6 +465,11 @@ ReadHitag2Page*
     model->state = ReadHitag2PageStateIdle;
     model->result = PM3_SUCCESS;
     model->uid = 0;
+    model->has_blocks = false;
+    model->has_paxton = false;
+    model->has_em = false;
+    model->show_pages = false;
+    model->saved = false;
     // Required: with a locking model, view_get_model() holds the mutex until commit.
     view_commit_model(read_hitag2_page->view, false);
 
@@ -382,6 +538,11 @@ void read_hitag2_page_start(ReadHitag2Page* read_hitag2_page) {
     model->state = ReadHitag2PageStateRunning;
     model->result = PM3_SUCCESS;
     model->uid = 0;
+    model->has_blocks = false;
+    model->has_paxton = false;
+    model->has_em = false;
+    model->show_pages = false;
+    model->saved = false;
     view_commit_model(read_hitag2_page->view, true);
 
     read_hitag2_page->worker_thread = furi_thread_alloc_ex(

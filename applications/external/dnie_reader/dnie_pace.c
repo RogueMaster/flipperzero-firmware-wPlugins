@@ -29,16 +29,18 @@ typedef enum {
 typedef struct {
     DnieEccOp op;
     int ret;
+    unsigned int key_bits;
     mbedtls_ecp_group grp;
     mbedtls_mpi sk_map, sk_eph;
     mbedtls_ecp_point g_tilde;
     const uint8_t* s;
+    size_t s_len;
     uint8_t pk_map[DNIE_EC_POINT_LEN]; // nuestro PK de mapeo
     uint8_t pk_map_chip[DNIE_EC_POINT_LEN]; // PK de mapeo del chip
     uint8_t pk_eph[DNIE_EC_POINT_LEN]; // nuestro PK efimero
     uint8_t pk_chip[DNIE_EC_POINT_LEN]; // PK efimero del chip
-    uint8_t ks_enc[16];
-    uint8_t ks_mac[16];
+    uint8_t ks_enc[32];
+    uint8_t ks_mac[32];
 } DnieEccCtx;
 
 static int dnie_rng(void* ctx, unsigned char* buf, size_t len) {
@@ -65,7 +67,7 @@ static int dnie_ecc_run_op(DnieEccCtx* c) {
     case DnieEccOpMapAndEphemeral:
         if((ret = dnie_ec_point_read(&c->grp, &a, c->pk_map_chip, DNIE_EC_POINT_LEN)) != 0) break;
         if((ret = dnie_pace_map_gm(
-                &c->grp, c->s, DNIE_NONCE_LEN, &c->sk_map, &a, &c->g_tilde, dnie_rng, NULL)) != 0)
+                &c->grp, c->s, c->s_len, &c->sk_map, &a, &c->g_tilde, dnie_rng, NULL)) != 0)
             break;
         if((ret = dnie_pace_keypair(&c->grp, &c->g_tilde, &c->sk_eph, &b, true, dnie_rng, NULL)) !=
            0)
@@ -82,7 +84,7 @@ static int dnie_ecc_run_op(DnieEccCtx* c) {
         }
         if((ret = dnie_ec_point_read(&c->grp, &a, c->pk_chip, DNIE_EC_POINT_LEN)) != 0) break;
         if((ret = dnie_pace_shared_x(&c->grp, &c->sk_eph, &a, k, dnie_rng, NULL)) != 0) break;
-        if(!dnie_pace_derive_keys(k, c->ks_enc, c->ks_mac)) ret = -1;
+        if(!dnie_pace_derive_keys_aes(c->key_bits, k, c->ks_enc, c->ks_mac)) ret = -1;
         memset(k, 0, sizeof(k));
         break;
     }
@@ -142,9 +144,10 @@ static void dnie_pace_oid(const DniePaceInfo* info, uint8_t oid[DNIE_PACE_OID_LE
 }
 
 // General Authenticate: CLA 86 00 00 Lc | 7C L | tag len data | Le=00
-// Extrae de la respuesta el objeto resp_tag, que debe medir exactamente out_len.
+// Extrae de la respuesta el objeto resp_tag. Si out_len_out != NULL acepta 1..out_len bytes
+// y escribe la longitud real en *out_len_out; si es NULL exige exactamente out_len bytes.
 // Devuelve false si hubo error de transporte; si no, mira *sw y *found.
-static bool dnie_pace_ga(
+static bool dnie_pace_ga_ex(
     DnieTransport* poller,
     BitBuffer* tx,
     BitBuffer* rx,
@@ -155,6 +158,7 @@ static bool dnie_pace_ga(
     uint8_t resp_tag,
     uint8_t* out,
     size_t out_len,
+    size_t* out_len_out,
     uint16_t* sw,
     bool* found) {
     uint8_t apdu[5 + 2 + 2 + DNIE_EC_POINT_LEN + 1];
@@ -192,14 +196,32 @@ static bool dnie_pace_ga(
     while(pos + 2 <= end) {
         uint8_t t = d[pos], l = d[pos + 1];
         if(pos + 2 + l > end) break;
-        if(t == resp_tag && l == out_len) {
-            memcpy(out, &d[pos + 2], out_len);
+        if(t == resp_tag && (out_len_out ? (l > 0 && l <= out_len) : (l == out_len))) {
+            memcpy(out, &d[pos + 2], l);
+            if(out_len_out) *out_len_out = l;
             *found = true;
             break;
         }
         pos += 2 + l;
     }
     return true;
+}
+
+static bool dnie_pace_ga(
+    DnieTransport* poller,
+    BitBuffer* tx,
+    BitBuffer* rx,
+    bool chained,
+    uint8_t tag,
+    const uint8_t* data,
+    size_t len,
+    uint8_t resp_tag,
+    uint8_t* out,
+    size_t out_len,
+    uint16_t* sw,
+    bool* found) {
+    return dnie_pace_ga_ex(
+        poller, tx, rx, chained, tag, data, len, resp_tag, out, out_len, NULL, sw, found);
 }
 
 // Paso 1: MSE:Set AT + nonce cifrado + descifrado con K_pi = KDF(CAN, 3)
@@ -222,17 +244,22 @@ static DniePaceResult dnie_pace_step_nonce(
         return DniePaceErrorTransport;
     if(state->sw != SW_OK) return DniePaceErrorMse;
 
-    uint8_t z[DNIE_NONCE_LEN];
+    uint8_t z[DNIE_NONCE_MAX];
+    size_t z_len = 0;
     bool found;
-    if(!dnie_pace_ga(poller, tx, rx, true, 0, NULL, 0, 0x80, z, sizeof(z), &state->sw, &found))
+    if(!dnie_pace_ga_ex(
+           poller, tx, rx, true, 0, NULL, 0, 0x80, z, sizeof(z), &z_len, &state->sw, &found))
         return DniePaceErrorTransport;
     if(state->sw != SW_OK) return DniePaceErrorNonce;
-    if(!found) return DniePaceErrorFormat;
+    if(!found || (z_len % 16) != 0) return DniePaceErrorFormat;
 
-    uint8_t k_pi[16];
-    bool ok = dnie_kdf_aes128(pw->secret, pw->len, DNIE_KDF_PI, k_pi) &&
-              dnie_aes128_cbc_decrypt_iv0(k_pi, z, DNIE_NONCE_LEN, state->nonce);
+    bool aes256 = (state->info.cipher == 4);
+    uint8_t k_pi[32];
+    bool ok = (aes256 ? dnie_kdf_aes256(pw->secret, pw->len, DNIE_KDF_PI, k_pi) :
+                        dnie_kdf_aes128(pw->secret, pw->len, DNIE_KDF_PI, k_pi)) &&
+              dnie_aes_cbc_decrypt_iv0(k_pi, aes256 ? 256 : 128, z, z_len, state->nonce);
     memset(k_pi, 0, sizeof(k_pi));
+    state->nonce_len = z_len;
     return ok ? DniePaceOk : DniePaceErrorCrypto;
 }
 
@@ -255,6 +282,8 @@ DniePaceResult dnie_pace_establish(
     DniePaceResult result = DniePaceOk;
     uint8_t oid[DNIE_PACE_OID_LEN];
     dnie_pace_oid(&state->info, oid);
+    c->key_bits = (state->info.cipher == 4) ? 256 : 128;
+    uint8_t key_len = (c->key_bits == 256) ? 32 : 16;
     bool found;
 
     do {
@@ -301,6 +330,7 @@ DniePaceResult dnie_pace_establish(
         state->step = 3;
         if(progress) progress(3, progress_context);
         c->s = state->nonce;
+        c->s_len = state->nonce_len;
         if((ecc_ret = dnie_ecc_run(c, DnieEccOpMapAndEphemeral, &state->ecc_ms)) != 0) {
             result = ecc_error(ecc_ret, DniePaceErrorBadPoint);
             break;
@@ -339,8 +369,8 @@ DniePaceResult dnie_pace_establish(
         if(progress) progress(4, progress_context);
         uint8_t t_pcd[DNIE_PACE_TOKEN_LEN], t_chip[DNIE_PACE_TOKEN_LEN],
             t_exp[DNIE_PACE_TOKEN_LEN];
-        if(!dnie_pace_token(c->ks_mac, oid, c->pk_chip, t_pcd) ||
-           !dnie_pace_token(c->ks_mac, oid, c->pk_eph, t_exp)) {
+        if(!dnie_pace_token_aes(c->key_bits, c->ks_mac, oid, c->pk_chip, t_pcd) ||
+           !dnie_pace_token_aes(c->key_bits, c->ks_mac, oid, c->pk_eph, t_exp)) {
             result = DniePaceErrorCrypto;
             break;
         }
@@ -379,8 +409,9 @@ DniePaceResult dnie_pace_establish(
             break;
         }
 
-        memcpy(state->ks_enc, c->ks_enc, 16);
-        memcpy(state->ks_mac, c->ks_mac, 16);
+        memcpy(state->ks_enc, c->ks_enc, key_len);
+        memcpy(state->ks_mac, c->ks_mac, key_len);
+        state->key_len = key_len;
     } while(false);
 
     // Limpieza (incluye borrar secretos)
@@ -393,8 +424,9 @@ DniePaceResult dnie_pace_establish(
     bit_buffer_free(tx);
     bit_buffer_free(rx);
     if(result != DniePaceOk) {
-        memset(state->ks_enc, 0, 16);
-        memset(state->ks_mac, 0, 16);
+        memset(state->ks_enc, 0, sizeof(state->ks_enc));
+        memset(state->ks_mac, 0, sizeof(state->ks_mac));
+        state->key_len = 0;
     }
     return result;
 }

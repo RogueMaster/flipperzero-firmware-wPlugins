@@ -1,0 +1,15 @@
+App(
+    appid="vmzero",
+    name="VMZero",
+    apptype=FlipperAppType.EXTERNAL,
+    targets=["f7"],
+    entry_point="vmzero_app",
+    stack_size=4 * 1024,
+    fap_icon="vmzero.png",
+    sources=["src/*.c", "!scratch"],
+    fap_category="Games",
+    fap_author="Brendan McCollam",
+    fap_weburl="https://github.com/bjmc/vmzero",
+    fap_version="0.1",
+    fap_description="Dreamcast VMU Emulator",
+)

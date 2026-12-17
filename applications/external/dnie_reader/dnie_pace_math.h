@@ -39,15 +39,30 @@ int dnie_pace_shared_x(
     DnieRng f_rng,
     void* p_rng);
 
-// KSenc = KDF(K,1), KSmac = KDF(K,2)
+// KSenc = KDF(K,1), KSmac = KDF(K,2) (AES-128)
 bool dnie_pace_derive_keys(
     const uint8_t k[DNIE_EC_COORD_LEN],
     uint8_t ks_enc[16],
     uint8_t ks_mac[16]);
 
-// T = CMAC(KSmac, 7F49 { 06 OID, 86 PK })[0..8]
+// KSenc = KDF(K,1), KSmac = KDF(K,2) (AES-128 o AES-256 segun key_bits)
+bool dnie_pace_derive_keys_aes(
+    unsigned int key_bits,
+    const uint8_t k[DNIE_EC_COORD_LEN],
+    uint8_t* ks_enc,
+    uint8_t* ks_mac);
+
+// T = CMAC(KSmac, 7F49 { 06 OID, 86 PK })[0..8] (AES-128)
 bool dnie_pace_token(
     const uint8_t ks_mac[16],
+    const uint8_t oid[DNIE_PACE_OID_LEN],
+    const uint8_t pk[DNIE_EC_POINT_LEN],
+    uint8_t out[DNIE_PACE_TOKEN_LEN]);
+
+// T = CMAC(KSmac, 7F49 { 06 OID, 86 PK })[0..8] (AES-128 o AES-256 segun key_bits)
+bool dnie_pace_token_aes(
+    unsigned int key_bits,
+    const uint8_t* ks_mac,
     const uint8_t oid[DNIE_PACE_OID_LEN],
     const uint8_t pk[DNIE_EC_POINT_LEN],
     uint8_t out[DNIE_PACE_TOKEN_LEN]);

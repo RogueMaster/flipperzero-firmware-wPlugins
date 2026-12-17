@@ -162,7 +162,11 @@ static NfcCommand dnie_scene_read_poller_callback(NfcGenericEvent event, void* c
                 ecc->pace_establish(tr, &pw, &app->pace, dnie_scene_read_progress, app);
             memset(&pw, 0, sizeof(pw));
             if(app->pace_result != DniePaceOk) break;
-            dnie_sm_init(&sm, app->pace.ks_enc, app->pace.ks_mac);
+            if(app->pace.key_len == 32) {
+                dnie_sm_init_aes256(&sm, app->pace.ks_enc, app->pace.ks_mac);
+            } else {
+                dnie_sm_init(&sm, app->pace.ks_enc, app->pace.ks_mac);
+            }
             // Las claves de sesion ya estan en sm: fuera de app->pace
             memset(app->pace.ks_enc, 0, sizeof(app->pace.ks_enc));
             memset(app->pace.ks_mac, 0, sizeof(app->pace.ks_mac));

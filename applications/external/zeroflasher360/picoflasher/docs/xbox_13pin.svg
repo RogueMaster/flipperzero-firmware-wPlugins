@@ -1,0 +1,85 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='270' height='242' viewBox='0 0 270 242'>
+<title>13 pin header pinout</title>
+<rect width='270' height='242' rx='8' fill='#ffffff'/>
+<text x='135.0' y='20' font-family='ui-monospace,SFMono-Regular,Menlo,Consolas,monospace' font-size='12' font-weight='bold' fill='#24292f' text-anchor='middle' dominant-baseline='central'>13 pin header (2 mm, JST PHD)</text>
+<rect x='109' y='40' width='52' height='188' rx='4' fill='#eaeef2' stroke='#57606a' stroke-width='2'/>
+<rect x='140.0' y='48.0' width='16' height='16' rx='2' fill='#2fbf4a'/>
+<text x='148.0' y='57.0' font-family='ui-monospace,SFMono-Regular,Menlo,Consolas,monospace' font-size='9' font-weight='bold' fill='#ffffff' text-anchor='middle' dominant-baseline='central'>1</text>
+<line x1='157.0' y1='56.0' x2='173' y2='56.0' stroke='#2fbf4a' stroke-width='2'/>
+<g><rect x='173' y='48.0' width='74.0' height='16' rx='8.0' fill='#2fbf4a'/>
+<text x='210.0' y='56.5' font-family='ui-monospace,SFMono-Regular,Menlo,Consolas,monospace' font-size='10' font-weight='bold' fill='#ffffff' text-anchor='middle' dominant-baseline='central'>KER_DBG_RXD</text>
+</g>
+<circle cx='122.0' cy='56.0' r='8' fill='#2fbf4a'/>
+<text x='122.0' y='57.0' font-family='ui-monospace,SFMono-Regular,Menlo,Consolas,monospace' font-size='9' font-weight='bold' fill='#ffffff' text-anchor='middle' dominant-baseline='central'>2</text>
+<line x1='113.0' y1='56.0' x2='97' y2='56.0' stroke='#2fbf4a' stroke-width='2'/>
+<g><rect x='23.0' y='48.0' width='74.0' height='16' rx='8.0' fill='#2fbf4a'/>
+<text x='60.0' y='56.5' font-family='ui-monospace,SFMono-Regular,Menlo,Consolas,monospace' font-size='10' font-weight='bold' fill='#ffffff' text-anchor='middle' dominant-baseline='central'>KER_DBG_TXD</text>
+</g>
+<circle cx='148.0' cy='82.0' r='8' fill='#8a3ffc'/>
+<text x='148.0' y='83.0' font-family='ui-monospace,SFMono-Regular,Menlo,Consolas,monospace' font-size='9' font-weight='bold' fill='#ffffff' text-anchor='middle' dominant-baseline='central'>3</text>
+<line x1='157.0' y1='82.0' x2='173' y2='82.0' stroke='#8a3ffc' stroke-width='2'/>
+<g><rect x='173' y='74.0' width='74.0' height='16' rx='8.0' fill='#8a3ffc'/>
+<text x='210.0' y='82.5' font-family='ui-monospace,SFMono-Regular,Menlo,Consolas,monospace' font-size='10' font-weight='bold' fill='#ffffff' text-anchor='middle' dominant-baseline='central'>SMC_DBG_RXD</text>
+</g>
+<circle cx='122.0' cy='82.0' r='8' fill='#8a3ffc'/>
+<text x='122.0' y='83.0' font-family='ui-monospace,SFMono-Regular,Menlo,Consolas,monospace' font-size='9' font-weight='bold' fill='#ffffff' text-anchor='middle' dominant-baseline='central'>4</text>
+<line x1='113.0' y1='82.0' x2='97' y2='82.0' stroke='#8a3ffc' stroke-width='2'/>
+<g><rect x='23.0' y='74.0' width='74.0' height='16' rx='8.0' fill='#8a3ffc'/>
+<text x='60.0' y='82.5' font-family='ui-monospace,SFMono-Regular,Menlo,Consolas,monospace' font-size='10' font-weight='bold' fill='#ffffff' text-anchor='middle' dominant-baseline='central'>SMC_DBG_TXD</text>
+</g>
+<circle cx='148.0' cy='108.0' r='8' fill='#ffd000'/>
+<text x='148.0' y='109.0' font-family='ui-monospace,SFMono-Regular,Menlo,Consolas,monospace' font-size='9' font-weight='bold' fill='#000000' text-anchor='middle' dominant-baseline='central'>5</text>
+<line x1='157.0' y1='108.0' x2='173' y2='108.0' stroke='#ffd000' stroke-width='2'/>
+<g><rect x='173' y='100.0' width='86.0' height='16' rx='8.0' fill='#ffd000'/>
+<text x='216.0' y='108.5' font-family='ui-monospace,SFMono-Regular,Menlo,Consolas,monospace' font-size='10' font-weight='bold' fill='#000000' text-anchor='middle' dominant-baseline='central'>SMC_RST_XDK_N</text>
+</g>
+<circle cx='122.0' cy='108.0' r='8' fill='#ffd000'/>
+<text x='122.0' y='109.0' font-family='ui-monospace,SFMono-Regular,Menlo,Consolas,monospace' font-size='9' font-weight='bold' fill='#000000' text-anchor='middle' dominant-baseline='central'>6</text>
+<line x1='113.0' y1='108.0' x2='97' y2='108.0' stroke='#ffd000' stroke-width='2'/>
+<g><rect x='29.0' y='100.0' width='68.0' height='16' rx='8.0' fill='#ffd000'/>
+<text x='63.0' y='108.5' font-family='ui-monospace,SFMono-Regular,Menlo,Consolas,monospace' font-size='10' font-weight='bold' fill='#000000' text-anchor='middle' dominant-baseline='central'>SMC_DBG_EN</text>
+</g>
+<circle cx='148.0' cy='134.0' r='8' fill='#e5243b'/>
+<text x='148.0' y='135.0' font-family='ui-monospace,SFMono-Regular,Menlo,Consolas,monospace' font-size='9' font-weight='bold' fill='#ffffff' text-anchor='middle' dominant-baseline='central'>7</text>
+<line x1='157.0' y1='134.0' x2='173' y2='134.0' stroke='#e5243b' stroke-width='2'/>
+<g><rect x='173' y='126.0' width='62.0' height='16' rx='8.0' fill='#e5243b'/>
+<text x='204.0' y='134.5' font-family='ui-monospace,SFMono-Regular,Menlo,Consolas,monospace' font-size='10' font-weight='bold' fill='#ffffff' text-anchor='middle' dominant-baseline='central'>V_3P3STBY</text>
+</g>
+<circle cx='122.0' cy='134.0' r='8' fill='#e5243b'/>
+<text x='122.0' y='135.0' font-family='ui-monospace,SFMono-Regular,Menlo,Consolas,monospace' font-size='9' font-weight='bold' fill='#ffffff' text-anchor='middle' dominant-baseline='central'>8</text>
+<line x1='113.0' y1='134.0' x2='97' y2='134.0' stroke='#e5243b' stroke-width='2'/>
+<g><rect x='59.0' y='126.0' width='38.0' height='16' rx='8.0' fill='#e5243b'/>
+<text x='78.0' y='134.5' font-family='ui-monospace,SFMono-Regular,Menlo,Consolas,monospace' font-size='10' font-weight='bold' fill='#ffffff' text-anchor='middle' dominant-baseline='central'>V_3P3</text>
+</g>
+<circle cx='148.0' cy='160.0' r='8' fill='#00c2e0'/>
+<text x='148.0' y='161.0' font-family='ui-monospace,SFMono-Regular,Menlo,Consolas,monospace' font-size='9' font-weight='bold' fill='#ffffff' text-anchor='middle' dominant-baseline='central'>9</text>
+<line x1='157.0' y1='160.0' x2='173' y2='160.0' stroke='#00c2e0' stroke-width='2'/>
+<g><rect x='173' y='152.0' width='56.0' height='16' rx='8.0' fill='#00c2e0'/>
+<text x='201.0' y='160.5' font-family='ui-monospace,SFMono-Regular,Menlo,Consolas,monospace' font-size='10' font-weight='bold' fill='#ffffff' text-anchor='middle' dominant-baseline='central'>SMB_DATA</text>
+</g>
+<circle cx='122.0' cy='160.0' r='8' fill='#00c2e0'/>
+<text x='122.0' y='161.0' font-family='ui-monospace,SFMono-Regular,Menlo,Consolas,monospace' font-size='9' font-weight='bold' fill='#ffffff' text-anchor='middle' dominant-baseline='central'>10</text>
+<line x1='113.0' y1='160.0' x2='97' y2='160.0' stroke='#00c2e0' stroke-width='2'/>
+<g><rect x='47.0' y='152.0' width='50.0' height='16' rx='8.0' fill='#00c2e0'/>
+<text x='72.0' y='160.5' font-family='ui-monospace,SFMono-Regular,Menlo,Consolas,monospace' font-size='10' font-weight='bold' fill='#ffffff' text-anchor='middle' dominant-baseline='central'>SMB_CLK</text>
+</g>
+<circle cx='148.0' cy='186.0' r='8' fill='#ffd000'/>
+<text x='148.0' y='187.0' font-family='ui-monospace,SFMono-Regular,Menlo,Consolas,monospace' font-size='9' font-weight='bold' fill='#000000' text-anchor='middle' dominant-baseline='central'>11</text>
+<line x1='157.0' y1='186.0' x2='173' y2='186.0' stroke='#ffd000' stroke-width='2'/>
+<g><rect x='173' y='178.0' width='80.0' height='16' rx='8.0' fill='#ffd000'/>
+<text x='213.0' y='186.5' font-family='ui-monospace,SFMono-Regular,Menlo,Consolas,monospace' font-size='10' font-weight='bold' fill='#000000' text-anchor='middle' dominant-baseline='central'>EXT_PWR_ON_N</text>
+</g>
+<circle cx='122.0' cy='186.0' r='8' fill='#1f2328'/>
+<text x='122.0' y='187.0' font-family='ui-monospace,SFMono-Regular,Menlo,Consolas,monospace' font-size='9' font-weight='bold' fill='#ffffff' text-anchor='middle' dominant-baseline='central'>12</text>
+<line x1='113.0' y1='186.0' x2='97' y2='186.0' stroke='#1f2328' stroke-width='2'/>
+<g><rect x='71.0' y='178.0' width='26.0' height='16' rx='8.0' fill='#1f2328'/>
+<text x='84.0' y='186.5' font-family='ui-monospace,SFMono-Regular,Menlo,Consolas,monospace' font-size='10' font-weight='bold' fill='#ffffff' text-anchor='middle' dominant-baseline='central'>GND</text>
+</g>
+<circle cx='148.0' cy='212.0' r='8' fill='#e5243b'/>
+<text x='148.0' y='213.0' font-family='ui-monospace,SFMono-Regular,Menlo,Consolas,monospace' font-size='9' font-weight='bold' fill='#ffffff' text-anchor='middle' dominant-baseline='central'>13</text>
+<line x1='157.0' y1='212.0' x2='173' y2='212.0' stroke='#e5243b' stroke-width='2'/>
+<g><rect x='173' y='204.0' width='62.0' height='16' rx='8.0' fill='#e5243b'/>
+<text x='204.0' y='212.5' font-family='ui-monospace,SFMono-Regular,Menlo,Consolas,monospace' font-size='10' font-weight='bold' fill='#ffffff' text-anchor='middle' dominant-baseline='central'>V_5P0STBY</text>
+</g>
+<circle cx='122.0' cy='212.0' r='8' fill='none' stroke='#8c959f' stroke-dasharray='3 3'/>
+</svg>

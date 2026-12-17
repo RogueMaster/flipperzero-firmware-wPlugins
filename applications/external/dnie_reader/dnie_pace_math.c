@@ -40,8 +40,9 @@ int dnie_pace_map_gm(
             ret = MBEDTLS_ERR_ECP_BAD_INPUT_DATA;
             break;
         }
-        // s*G
+        // s*G (reducimos s mod N: para nonces de 32 bytes s puede ser >= N)
         if((ret = mbedtls_mpi_read_binary(&s_mpi, s, s_len)) != 0) break;
+        if((ret = mbedtls_mpi_mod_mpi(&s_mpi, &s_mpi, &grp->N)) != 0) break;
         if((ret = mbedtls_ecp_mul(grp, &s_g, &s_mpi, &grp->G, f_rng, p_rng)) != 0) break;
         // G~ = 1*(s*G) + 1*H  (muladd suma puntos; los datos ya son publicos/enmascarados)
         if((ret = mbedtls_mpi_lset(&one, 1)) != 0) break;
@@ -74,16 +75,29 @@ int dnie_pace_shared_x(
     return ret;
 }
 
-bool dnie_pace_derive_keys(
+bool dnie_pace_derive_keys_aes(
+    unsigned int key_bits,
     const uint8_t k[DNIE_EC_COORD_LEN],
-    uint8_t ks_enc[16],
-    uint8_t ks_mac[16]) {
+    uint8_t* ks_enc,
+    uint8_t* ks_mac) {
+    if(key_bits == 256) {
+        return dnie_kdf_aes256(k, DNIE_EC_COORD_LEN, DNIE_KDF_ENC, ks_enc) &&
+               dnie_kdf_aes256(k, DNIE_EC_COORD_LEN, DNIE_KDF_MAC, ks_mac);
+    }
     return dnie_kdf_aes128(k, DNIE_EC_COORD_LEN, DNIE_KDF_ENC, ks_enc) &&
            dnie_kdf_aes128(k, DNIE_EC_COORD_LEN, DNIE_KDF_MAC, ks_mac);
 }
 
-bool dnie_pace_token(
-    const uint8_t ks_mac[16],
+bool dnie_pace_derive_keys(
+    const uint8_t k[DNIE_EC_COORD_LEN],
+    uint8_t ks_enc[16],
+    uint8_t ks_mac[16]) {
+    return dnie_pace_derive_keys_aes(128, k, ks_enc, ks_mac);
+}
+
+bool dnie_pace_token_aes(
+    unsigned int key_bits,
+    const uint8_t* ks_mac,
     const uint8_t oid[DNIE_PACE_OID_LEN],
     const uint8_t pk[DNIE_EC_POINT_LEN],
     uint8_t out[DNIE_PACE_TOKEN_LEN]) {
@@ -103,7 +117,15 @@ bool dnie_pace_token(
     i += DNIE_EC_POINT_LEN;
 
     uint8_t mac[16];
-    if(!dnie_aes128_cmac(ks_mac, data, i, mac)) return false;
+    if(!dnie_aes_cmac(ks_mac, key_bits, data, i, mac)) return false;
     memcpy(out, mac, DNIE_PACE_TOKEN_LEN);
     return true;
+}
+
+bool dnie_pace_token(
+    const uint8_t ks_mac[16],
+    const uint8_t oid[DNIE_PACE_OID_LEN],
+    const uint8_t pk[DNIE_EC_POINT_LEN],
+    uint8_t out[DNIE_PACE_TOKEN_LEN]) {
+    return dnie_pace_token_aes(128, ks_mac, oid, pk, out);
 }

@@ -18,13 +18,14 @@
 typedef enum {
     DnieSmCipherAes,
     DnieSmCipher3Des,
+    DnieSmCipherAes256,
 } DnieSmCipher;
 
 typedef struct {
     uint8_t cipher; // DnieSmCipher
     uint8_t block; // 16 (AES) u 8 (3DES)
-    uint8_t ks_enc[16];
-    uint8_t ks_mac[16];
+    uint8_t ks_enc[32];
+    uint8_t ks_mac[32];
     uint8_t ssc[DNIE_SM_BLOCK]; // en 3DES solo se usan los 8 primeros bytes
 } DnieSm;
 
@@ -38,7 +39,11 @@ typedef enum {
     DnieSmErrorCrypto,
 } DnieSmResult;
 
-void dnie_sm_init(DnieSm* sm, const uint8_t ks_enc[16], const uint8_t ks_mac[16]); // AES, SSC=0
+void dnie_sm_init(DnieSm* sm, const uint8_t ks_enc[16], const uint8_t ks_mac[16]); // AES-128, SSC=0
+void dnie_sm_init_aes256(
+    DnieSm* sm,
+    const uint8_t ks_enc[32],
+    const uint8_t ks_mac[32]); // AES-256, SSC=0
 // 3DES con el SSC inicial dado (8 bytes; NULL = 0, que es lo que pide Chip Authentication)
 void dnie_sm_init_3des(
     DnieSm* sm,

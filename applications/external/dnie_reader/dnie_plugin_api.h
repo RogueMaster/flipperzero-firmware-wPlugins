@@ -13,7 +13,7 @@
 #include "dnie_sm.h"
 
 #define DNIE_PLUGIN_APP_ID      "dnie_reader"
-#define DNIE_PLUGIN_API_VERSION 1
+#define DNIE_PLUGIN_API_VERSION 2
 
 // Foto: decodificadores, pixel art y el retrato del modo demo
 typedef struct {
@@ -83,19 +83,27 @@ typedef struct {
         size_t* out_len,
         DnieLdsStatus* status);
     void (*sm_init)(DnieSm* sm, const uint8_t ks_enc[16], const uint8_t ks_mac[16]);
+    void (*sm_init_aes256)(DnieSm* sm, const uint8_t ks_enc[32], const uint8_t ks_mac[32]);
     void (*sm_init_3des)(
         DnieSm* sm,
         const uint8_t ks_enc[16],
         const uint8_t ks_mac[16],
         const uint8_t* ssc8);
     bool (*kdf_aes128)(const uint8_t* secret, size_t secret_len, uint32_t counter, uint8_t out[16]);
+    bool (*kdf_aes256)(const uint8_t* secret, size_t secret_len, uint32_t counter, uint8_t out[32]);
     bool (*kdf_3des)(const uint8_t* secret, size_t secret_len, uint32_t counter, uint8_t out[16]);
-    bool (*aes128_cbc_decrypt_iv0)(
-        const uint8_t key[16],
+    bool (*aes_cbc_decrypt_iv0)(
+        const uint8_t* key,
+        unsigned int key_bits,
         const uint8_t* in,
         size_t len,
         uint8_t* out);
-    bool (*aes128_cmac)(const uint8_t key[16], const uint8_t* data, size_t len, uint8_t out[16]);
+    bool (*aes_cmac)(
+        const uint8_t* key,
+        unsigned int key_bits,
+        const uint8_t* data,
+        size_t len,
+        uint8_t out[16]);
 } DnieEccHost;
 
 // Curva eliptica: PACE y Chip Authentication

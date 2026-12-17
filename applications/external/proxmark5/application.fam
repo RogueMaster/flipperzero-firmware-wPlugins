@@ -23,6 +23,6 @@ App(
     fap_category="RFID",
     fap_author="Rfid Research Group",
     fap_weburl="https://github.com/RfidResearchGroup/Proxmark5_FlipperZero_FAP",
-    fap_version="1.0",
+    fap_version="1.0.1",
     fap_description="Run a Proxmark5 from the Flipper over the CEP port. FlipperZero Master/ Proxmark5 Slave, TypeC Extend Transport.",
 )

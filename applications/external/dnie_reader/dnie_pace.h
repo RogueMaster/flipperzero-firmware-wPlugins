@@ -3,12 +3,13 @@
 #include "dnie_card.h"
 #include "dnie_pace_info.h"
 
-#define DNIE_NONCE_LEN  16 // AES: el nonce mide un bloque
+#define DNIE_NONCE_LEN  16 // AES-128: el nonce mide un bloque
+#define DNIE_NONCE_MAX  32 // AES-256: el nonce puede medir 32 bytes (2 bloques)
 #define DNIE_PACE_STEPS 4 // nonce, mapeo, ECDH, tokens
 
 typedef enum {
     DniePaceOk,
-    DniePaceErrorUnsupported, // el DNI no ofrece ECDH-GM AES-128 brainpoolP256r1
+    DniePaceErrorUnsupported, // el DNI no ofrece ECDH-GM AES-{128,256} brainpoolP256r1
     DniePaceErrorTransport,
     DniePaceErrorMse, // MSE:Set AT rechazado
     DniePaceErrorNonce, // GA paso 1 (nonce) rechazado
@@ -25,9 +26,11 @@ typedef enum {
 
 typedef struct {
     DniePaceInfo info; // variante elegida
-    uint8_t nonce[DNIE_NONCE_LEN]; // nonce s descifrado con K_pi
-    uint8_t ks_enc[16]; // claves de sesion para Secure Messaging
-    uint8_t ks_mac[16];
+    uint8_t nonce[DNIE_NONCE_MAX]; // nonce s descifrado con K_pi
+    size_t nonce_len; // longitud real del nonce (16 o 32)
+    uint8_t ks_enc[32]; // claves de sesion para Secure Messaging (16 o 32 bytes)
+    uint8_t ks_mac[32];
+    uint8_t key_len; // 16 (AES-128) o 32 (AES-256)
     uint16_t sw; // ultimo status word
     uint8_t step; // ultimo paso alcanzado (1..4)
     uint32_t ecc_ms; // tiempo total gastado en curva eliptica

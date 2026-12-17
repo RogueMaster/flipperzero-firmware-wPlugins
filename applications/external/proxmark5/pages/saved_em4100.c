@@ -72,7 +72,7 @@ static bool write_em4100(Storage* storage, const char* path, const uint8_t* id) 
     return false;
 }
 
-void saved_em4100_save(const uint8_t* id) {
+static void em4100_save_with_base(const uint8_t* id, const char* base) {
     Storage* storage = furi_record_open(RECORD_STORAGE);
     char text[2 * EM4100_ID_BYTES + 1];
     format_id(id, text, sizeof(text));
@@ -80,7 +80,7 @@ void saved_em4100_save(const uint8_t* id) {
     const char* title = "Save failed";
     const char* body = "Check the SD card";
     if(storage_simply_mkdir(storage, RFID_DIR)) {
-        FuriString* path = furi_string_alloc_printf(RFID_DIR "/EM4100-%s" RFID_EXTENSION, text);
+        FuriString* path = furi_string_alloc_printf(RFID_DIR "/%s" RFID_EXTENSION, base);
         const char* filename = furi_string_get_cstr(path);
         uint8_t previous[EM4100_ID_BYTES];
         if(read_em4100(storage, filename, previous) &&
@@ -96,6 +96,33 @@ void saved_em4100_save(const uint8_t* id) {
 
     furi_record_close(RECORD_STORAGE);
     saved_message(title, body);
+}
+
+void saved_em4100_save(const uint8_t* id) {
+    char text[2 * EM4100_ID_BYTES + 1];
+    format_id(id, text, sizeof(text));
+    char base[2 * EM4100_ID_BYTES + 8];
+    snprintf(base, sizeof(base), "EM4100-%s", text);
+    em4100_save_with_base(id, base);
+}
+
+bool saved_em4100_store_as(const uint8_t* id, const char* base) {
+    Storage* storage = furi_record_open(RECORD_STORAGE);
+    bool ok = false;
+    if(storage_simply_mkdir(storage, RFID_DIR)) {
+        FuriString* path = furi_string_alloc_printf(RFID_DIR "/%s" RFID_EXTENSION, base);
+        const char* filename = furi_string_get_cstr(path);
+        uint8_t previous[EM4100_ID_BYTES];
+        if(read_em4100(storage, filename, previous) &&
+           memcmp(previous, id, sizeof(previous)) == 0) {
+            ok = true; // identical key already present
+        } else {
+            ok = write_em4100(storage, filename, id);
+        }
+        furi_string_free(path);
+    }
+    furi_record_close(RECORD_STORAGE);
+    return ok;
 }
 
 static void select_first_rfid_file(Storage* storage, FuriString* path) {
@@ -120,11 +147,11 @@ static void select_first_rfid_file(Storage* storage, FuriString* path) {
     storage_file_free(directory);
 }
 
-void saved_em4100_browse(void) {
+bool saved_em4100_pick(uint8_t* id) {
+    bool picked = false;
     Storage* storage = furi_record_open(RECORD_STORAGE);
     if(storage_simply_mkdir(storage, RFID_DIR)) {
         DialogsFileBrowserOptions options;
-        // 125 kHz file icon from Flipper firmware assets.
         dialog_file_browser_set_basic_options(&options, RFID_EXTENSION, &I_rfid_file_10px);
         options.base_path = RFID_DIR;
         options.hide_ext = true;
@@ -137,11 +164,8 @@ void saved_em4100_browse(void) {
         furi_string_free(path);
         furi_record_close(RECORD_DIALOGS);
 
-        uint8_t id[EM4100_ID_BYTES];
         if(opened && read_em4100(storage, furi_string_get_cstr(selected), id)) {
-            char text[2 * EM4100_ID_BYTES + 1];
-            format_id(id, text, sizeof(text));
-            saved_message("Saved EM4100", text);
+            picked = true;
         } else if(opened) {
             saved_message("Unable to open", "Select an EM4100 file");
         }
@@ -149,6 +173,6 @@ void saved_em4100_browse(void) {
     } else {
         saved_message("Unable to open", "Check the SD card");
     }
-
     furi_record_close(RECORD_STORAGE);
+    return picked;
 }

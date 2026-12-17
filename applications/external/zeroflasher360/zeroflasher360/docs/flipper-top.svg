@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1320 552" role="img" aria-labelledby="title desc">
+<!-- SPDX-License-Identifier: GPL-2.0-only -->
+<title id="title">Flipper Zero seen from above, with the SPI1 and GPIO layouts</title>
+<desc id="desc">Look into the sockets with pin 1 on the left. Use one row only. SPI1 connects 2 MOSI, 3 MISO, 4 DBG, 5 CLK, 6 RST, 7 SS, 8 GND. GPIO connects 4 DBG, 5 RST, 6 SS, 7 CLK, 8 GND, 15 MISO and 16 MOSI. Leave pins 1 and 9 open.</desc>
+<defs>
+  <style>
+    svg{fill:#152f3b} text{font-family:Arial,Helvetica,sans-serif} .heading{font-size:30px;font-weight:700} .note{font-size:20px;fill:#47606b} .pins{font-size:22px;font-weight:700;text-anchor:middle} .case{font-size:18px;font-weight:700;text-anchor:middle} .row{font-size:22px;font-weight:700} .signal{font-size:14px;font-weight:700;text-anchor:middle} .signal{fill:white} .track{stroke:#a3b6bf;stroke-width:1.5;stroke-dasharray:4 5}
+  </style>
+  <linearGradient id="body" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".65" stop-color="#f9fafb"/><stop offset="1" stop-color="#dbe2e5"/></linearGradient>
+  <g id="socket">
+    <rect x="-20.5" y="-21" width="41" height="42" rx="4" fill="#35434b" stroke="#0a1b24"/>
+    <path fill="#586870" d="M-17-17H17L11-11H-11ZM-17 17V-17L-11-11V11Z"/>
+    <rect x="-11" y="-11" width="22" height="22" rx="2" fill="#09141c"/>
+    <path d="M-8-6V6M8-6V6" stroke="#cfa361" stroke-width="2.5"/>
+  </g>
+  <g id="four"><use xlink:href="#socket"/><use xlink:href="#socket" x="44"/><use xlink:href="#socket" x="88"/><use xlink:href="#socket" x="132"/></g>
+  <g id="eight"><use xlink:href="#four"/><use xlink:href="#four" x="176"/></g>
+  <rect id="cell" x="-21" y="-20" width="42" height="40" rx="7"/>
+  <g id="mosi"><use xlink:href="#cell" fill="#19232d"/><text y="5">MOSI</text></g>
+  <g id="miso"><use xlink:href="#cell" fill="#ee7727"/><text y="5" style="fill:#271605">MISO</text></g>
+  <g id="dbg"><use xlink:href="#cell" fill="#1662b8"/><text y="5">DBG</text></g>
+  <g id="clk"><use xlink:href="#cell" fill="#be273c"/><text y="5">CLK</text></g>
+  <g id="rst"><use xlink:href="#cell" fill="#08704d"/><text y="5">RST</text></g>
+  <g id="ss"><use xlink:href="#cell" fill="#824528"/><text y="5">SS</text></g>
+  <g id="gnd"><use xlink:href="#cell" fill="#ffda61"/><text y="5" style="fill:#271605">GND</text></g>
+  <g id="open" stroke="#b8c6cc" stroke-width="3" stroke-linecap="round"><path d="M-6 0H6"/></g>
+  <g id="spares"><use xlink:href="#open" x="220"/><use xlink:href="#open" x="752"/><use xlink:href="#open" x="796"/><use xlink:href="#open" x="840"/><use xlink:href="#open" x="884"/><use xlink:href="#open" x="928"/><use xlink:href="#open" x="972"/><use xlink:href="#open" x="1104"/><use xlink:href="#open" x="1148"/></g>
+</defs>
+<rect width="1320" height="552" rx="26" fill="#f0f4f6"/>
+<rect x="35" y="28" width="7" height="31" rx="3" fill="#f17d27"/>
+<text x="57" y="54" class="heading">Flipper Zero · Top view</text>
+<text x="1284" y="53" text-anchor="end" class="note">Look into the sockets with the 8-pin bank on the left.</text>
+<!-- GPIO edge. Socket pitch and position are schematic. -->
+<path d="M46 171L175 101H1226L1283 155V303L1232 356H231L163 345 127 362 46 302Z" fill="#cdd8dd"/>
+<path d="M46 166Q46 156 57 151L170 96H1226L1283 149V291L1232 344H240L161 333 127 350 46 294Z" fill="url(#body)" stroke="#82949e" stroke-width="3" stroke-linejoin="round"/>
+<path d="M46 160L1283 151M46 248L1283 249M46 294L1283 291" stroke="#c2cdd2" stroke-width="2" fill="none"/>
+<path d="M49 165Q72 151 94 157L104 165V267Q104 281 89 281H64L49 273Z" stroke="#91a0a8" stroke-width="2" fill="#253741"/>
+<path d="M62 178V257" stroke="#54646c" stroke-width="5" stroke-linecap="round"/>
+<path d="M63 298L84 292 155 327 125 339Z" stroke="#bc5915" fill="#f48b3a" stroke-width="2"/>
+<path d="M168 327L225 337M1085 334H1204" stroke="#afbdc4" stroke-width="3"/>
+<g class="pins" transform="translate(0 148)">
+  <text x="220" fill="#c52638">1</text><text x="264">2</text><text x="308">3</text><text x="352">4</text><text x="396">5</text><text x="440">6</text><text x="484">7</text><text x="528">8</text>
+  <text x="752" fill="#c52638">9</text><text x="796">10</text><text x="840">11</text><text x="884">12</text><text x="928">13</text><text x="972">14</text><text x="1016">15</text><text x="1060">16</text><text x="1104">17</text><text x="1148">18</text>
+</g>
+<g transform="translate(0 192)">
+  <rect x="193" y="-27" width="362" height="54" rx="7" fill="#12212c"/><use xlink:href="#eight" x="220"/>
+  <rect x="725" y="-27" width="450" height="54" rx="7" fill="#12212c"/><use xlink:href="#eight" x="752"/><use xlink:href="#socket" x="1104"/><use xlink:href="#socket" x="1148"/>
+</g>
+<g class="case" transform="translate(0 241)">
+  <text x="220" fill="#b62538">5V</text><text x="264">A7</text><text x="308">A6</text><text x="352">A4</text><text x="396">B3</text><text x="440">B2</text><text x="484">C3</text><text x="528">GND</text>
+  <text x="752" fill="#b62538">3V3</text><text x="796">SWC</text><text x="840">GND</text><text x="884">SIO</text><text x="928">TX</text><text x="972">RX</text><text x="1016">C1</text><text x="1060">C0</text><text x="1104">1W</text><text x="1148">GND</text>
+</g>
+<rect x="32" y="372" width="1256" height="54" rx="11" fill="#fff"/>
+<rect x="32" y="434" width="1256" height="54" rx="11" fill="#fff"/>
+<path class="track" d="M264 255V379M308 255V379M352 255V441M396 255V441M440 255V441M484 255V441M528 255V441M1016 255V441M1060 255V441"/>
+<g class="row"><text x="55" y="407">SPI1</text><text x="55" y="469">GPIO</text></g>
+<g class="signal">
+  <g transform="translate(0 399)"><use xlink:href="#spares"/><use xlink:href="#mosi" x="264"/><use xlink:href="#miso" x="308"/><use xlink:href="#dbg" x="352"/><use xlink:href="#clk" x="396"/><use xlink:href="#rst" x="440"/><use xlink:href="#ss" x="484"/><use xlink:href="#gnd" x="528"/><use xlink:href="#open" x="1016"/><use xlink:href="#open" x="1060"/></g>
+  <g transform="translate(0 461)"><use xlink:href="#spares"/><use xlink:href="#open" x="264"/><use xlink:href="#open" x="308"/><use xlink:href="#dbg" x="352"/><use xlink:href="#rst" x="396"/><use xlink:href="#ss" x="440"/><use xlink:href="#clk" x="484"/><use xlink:href="#gnd" x="528"/><use xlink:href="#miso" x="1016"/><use xlink:href="#mosi" x="1060"/></g>
+</g>
+<text x="36" y="527" class="note">Use one row only. A dash means leave the socket open.</text>
+<text x="1284" y="527" text-anchor="end" font-size="20" font-weight="bold" fill="#a72436">Leave 1 (5V) and 9 (3V3) disconnected.</text>
+</svg>

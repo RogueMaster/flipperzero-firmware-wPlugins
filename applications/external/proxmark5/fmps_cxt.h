@@ -18,6 +18,7 @@
 #include "pages/live_voltage_page.h"
 #include "pages/simple_reader_page.h"
 #include "pages/waveform_page.h"
+#include "pages/write_tag_page.h"
 
 typedef enum {
     // The main page of the app, showing the connection status and some basic info
@@ -39,6 +40,7 @@ typedef enum {
     SavedTagReadViewId,
     SimpleReaderPageViewId,
     WaveformViewId,
+    WriteTagPageViewId,
 } Proxmark5ViewId;
 
 typedef struct {
@@ -57,6 +59,7 @@ typedef struct {
     BwmPowerPage* bwm_power;
     SimpleReaderPage* simple_reader_page;
     WaveformPage* waveform_page;
+    WriteTagPage* write_tag_page;
     TextBox* saved_tag_view;
     FuriString* saved_tag_text;
 } Proxmark5App;

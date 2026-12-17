@@ -90,11 +90,13 @@ static const DnieEccHost ecc_host = {
     .card_apdu = dnie_card_apdu,
     .lds_sm_command = dnie_lds_sm_command,
     .sm_init = dnie_sm_init,
+    .sm_init_aes256 = dnie_sm_init_aes256,
     .sm_init_3des = dnie_sm_init_3des,
     .kdf_aes128 = dnie_kdf_aes128,
+    .kdf_aes256 = dnie_kdf_aes256,
     .kdf_3des = dnie_kdf_3des,
-    .aes128_cbc_decrypt_iv0 = dnie_aes128_cbc_decrypt_iv0,
-    .aes128_cmac = dnie_aes128_cmac,
+    .aes_cbc_decrypt_iv0 = dnie_aes_cbc_decrypt_iv0,
+    .aes_cmac = dnie_aes_cmac,
 };
 
 DniePluginStatus dnie_plugin_open_ecc(DniePlugin* plugin) {

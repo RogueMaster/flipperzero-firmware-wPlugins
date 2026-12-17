@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="24" viewBox="0 0 512 24" role="img" aria-labelledby="title">
+  <title id="title">ZeroFlasher360 0.1 · GPL-2.0-only · Official 1.5.1 · Momentum mntm-012</title>
+  <g fill="#263340">
+    <rect width="88" height="24" rx="5" fill="#fe8a2c"/>
+    <rect x="96" width="108" height="24" rx="5"/>
+    <rect x="212" width="118" height="24" rx="5"/>
+    <rect x="338" width="174" height="24" rx="5"/>
+  </g>
+  <g text-anchor="middle" font-family="Verdana, DejaVu Sans, sans-serif" font-size="12" fill="#fff">
+    <text x="44" y="16.5" fill="#171717" font-weight="bold">App 0.1</text>
+    <text x="150" y="16.5">GPL-2.0-only</text>
+    <text x="271" y="16.5">Official 1.5.1</text>
+    <text x="425" y="16.5">Momentum mntm-012</text>
+  </g>
+</svg>

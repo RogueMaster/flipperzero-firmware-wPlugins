@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1320 690" role="img" aria-labelledby="title desc">
+<!-- SPDX-License-Identifier: GPL-2.0-only -->
+<title id="title">Xbox 360 flash and debug headers with the matching Flipper pins</title>
+<desc id="desc">Orient each connector separately with the square pad 1 at upper right. Even pads are on the left. The lower left position is empty. Flash pads 1, 2, 3, 4 and 6 connect to MOSI, SS, clock, MISO and ground. Debug pads 5 and 6 connect to reset and debug enable. F means Flipper socket. Debug pad 11 is a power control signal. Leave it open. Debug pad 12 is ground. Do not connect power.</desc>
+<defs>
+  <style>
+    svg{fill:#152f3b} text{font-family:Arial,Helvetica,sans-serif} .heading{font-size:30px;font-weight:700} .note{font-size:20px;fill:#47606b} .name{font-size:23px;font-weight:700} .board{fill:#115746;stroke:#0b493a;stroke-width:2} .trace{fill:none;stroke:#e0f4e6;stroke-width:2} .pads{font-size:21px;text-anchor:middle;fill:white;font-weight:700} .wire{fill:none;stroke-width:5} .box{width:200px;height:56px;rx:9px} .link{font-size:19px;fill:#fff;font-weight:700;text-anchor:middle} .sub{font-size:16px} .unused{fill:#c7d4d8;font-size:17px;text-anchor:middle;font-weight:bold} .power{fill:#ffccd1} .lower{font-size:19px;fill:#e6f6ee}
+  </style>
+  <g id="pad"><circle r="22" fill="#dfb867" stroke="#ffe1a1" stroke-width="2"/><circle r="16" fill="#112e2a"/></g>
+  <g id="first"><rect x="-22" y="-22" width="44" height="44" rx="3" fill="#dfb867" stroke="#ffe1a1" stroke-width="2"/><circle r="16" fill="#112e2a"/><circle cx="39" cy="-30" r="5" fill="white"/></g>
+  <g id="pair"><use xlink:href="#pad" x="-32"/><use xlink:href="#pad" x="32"/></g>
+  <g id="rows" class="pads">
+    <use xlink:href="#pad" x="-32"/><use xlink:href="#first" x="32"/><text x="-32" y="7">2</text><text x="32" y="7">1</text>
+    <use xlink:href="#pair" y="66"/><text x="-32" y="73">4</text><text x="32" y="73">3</text>
+    <use xlink:href="#pair" y="132"/><text x="-32" y="139">6</text><text x="32" y="139">5</text>
+    <use xlink:href="#pair" y="198"/><text x="-32" y="205">8</text><text x="32" y="205">7</text>
+    <use xlink:href="#pad" x="32" y="264"/><text x="32" y="271">9</text>
+  </g>
+  <g id="blank"><path d="M-41-9L-23 9M-23-9L-41 9" stroke="#7dac9f" stroke-width="3" stroke-linecap="round"/></g>
+  <rect id="label" x="-100" y="-28" width="200" height="56" rx="9" stroke="#fff" stroke-opacity=".45"/>
+</defs>
+<rect width="1320" height="690" rx="26" fill="#f0f4f6"/>
+<rect x="35" y="28" width="7" height="31" rx="3" fill="#f17d27"/>
+<text x="57" y="54" class="heading">Xbox 360 · Header views</text>
+<text x="1284" y="53" text-anchor="end" class="note">Rotate each footprint to match square pad 1. Do not mirror it.</text>
+<text x="36" y="106" class="name">9-pin flash header · 5 wires</text>
+<text x="674" y="106" class="name">13-pin debug header · 2 wires</text>
+<!-- The coloured labels give the socket number for each alternative harness. -->
+<g transform="translate(341 181)">
+  <rect x="-308" y="-55" width="616" height="511" rx="17" class="board"/>
+  <rect x="-63" y="-32" width="126" height="328" rx="7" class="trace"/>
+  <g class="wire"><path d="M-93 0H-54" stroke="#d49c80"/><path d="M54 0H93" stroke="#19232d"/><path d="M-93 66H-54" stroke="#ee7727"/><path d="M54 66H93" stroke="#f45663"/><path d="M-93 132H-54" stroke="#ffda61"/></g>
+  <use xlink:href="#rows"/><use xlink:href="#blank" y="264"/>
+  <g class="link">
+    <g transform="translate(-191 0)"><use xlink:href="#label" fill="#824528"/><text y="-4">SS · Select</text><text y="18" class="sub">SPI1 F7  /  GPIO F6</text></g>
+    <g transform="translate(191 0)"><use xlink:href="#label" fill="#19232d"/><text y="-4">MOSI</text><text y="18" class="sub">SPI1 F2  /  GPIO F16</text></g>
+    <g transform="translate(-191 66)" fill="#271605"><use xlink:href="#label" fill="#ee7727"/><text y="-4">MISO</text><text y="18" class="sub">SPI1 F3  /  GPIO F15</text></g>
+    <g transform="translate(191 66)"><use xlink:href="#label" fill="#be273c"/><text y="-4">CLK · Clock</text><text y="18" class="sub">SPI1 F5  /  GPIO F7</text></g>
+    <g transform="translate(-191 132)" fill="#271605"><use xlink:href="#label" fill="#ffda61"/><text y="-4">GND · Ground</text><text y="18" class="sub">Both F8</text></g>
+  </g>
+  <g class="unused"><text x="191" y="138" class="power">5V standby · Leave open</text><text x="191" y="204">GND · Spare</text><text x="-191" y="204">NC</text><text x="191" y="270">NC</text></g>
+  <path d="M-280 324H280" stroke="#468475"/>
+  <g class="lower"><text x="-277" y="361" font-weight="bold">F = Flipper socket number</text><text x="-277" y="394">Use the SPI1 or GPIO value in every colored box.</text><text x="-277" y="425">Leave all other pads open for flashing.</text></g>
+</g>
+<g transform="translate(979 181)">
+  <rect x="-308" y="-55" width="616" height="511" rx="17" class="board"/>
+  <rect x="-63" y="-32" width="126" height="460" rx="7" class="trace"/>
+  <g class="wire"><path d="M-93 132H-54" stroke="#54adff"/><path d="M54 132H93" stroke="#5ad6a2"/></g>
+  <use xlink:href="#rows"/>
+  <g class="pads"><use xlink:href="#pad" x="-32" y="264"/><text x="-32" y="271">10</text>
+    <use xlink:href="#pair" y="330"/><text x="-32" y="337">12</text><text x="32" y="337">11</text>
+    <use xlink:href="#blank" y="396"/><use xlink:href="#pad" x="32" y="396"/><text x="32" y="403">13</text>
+  </g>
+  <g class="link">
+    <g transform="translate(-191 132)"><use xlink:href="#label" fill="#1662b8"/><text y="-4">DBG · Enable</text><text y="18" class="sub">Both F4</text></g>
+    <g transform="translate(191 132)"><use xlink:href="#label" fill="#08704d"/><text y="-4">RST · Reset</text><text y="18" class="sub">SPI1 F6  /  GPIO F5</text></g>
+  </g>
+  <g class="unused">
+    <text x="-191" y="6">Kernel TX</text><text x="191" y="6">Kernel RX</text>
+    <text x="-191" y="72">SMC TX</text><text x="191" y="72">SMC RX if routed</text>
+    <text x="-191" y="204" class="power">3V3 · Leave open</text><text x="191" y="204" class="power">3V3 standby · Leave open</text>
+    <text x="-191" y="270">SMBus clock</text><text x="191" y="270">SMBus data</text>
+    <text x="-191" y="336">GND</text><text x="191" y="336" class="power">Power control · Leave open</text>
+    <text x="191" y="402" class="power">5V standby · Leave open</text>
+  </g>
+</g>
+<text x="35" y="673" class="note">Even pads on the left · Odd pads on the right · × marks the missing position</text>
+<text x="1284" y="673" text-anchor="end" font-size="20" font-weight="bold" fill="#a72436">No power wires</text>
+</svg>

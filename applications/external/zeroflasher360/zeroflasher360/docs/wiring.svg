@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="1160" viewBox="0 0 1120 1160" role="img" aria-labelledby="title desc">
+<!-- SPDX-License-Identifier: GPL-2.0-only -->
+<title id="title">ZeroFlasher360 — Flipper Zero wiring</title>
+<desc id="desc">Signal map from numbered Flipper Zero GPIO pins to Xbox 360 nine-pin flash and thirteen-pin debug headers. Includes the seven-wire NAND/eMMC harness, dual UART and optional SMBus. These are signal rows, not physical connector positions. Find pin one on the motherboard before wiring. Never connect power rails.</desc>
+<defs><style>text{font-family:Arial,Helvetica,sans-serif;fill:#192b36}.h{font-size:24px;font-weight:700}.sub{font-size:16px;fill:#52636d}.label{font-size:18px;font-weight:700}.mono{font-family:Consolas,Menlo,monospace;font-size:18px}.small{font-size:15px}.wire{fill:none;stroke-width:5;stroke-linecap:round}.pad{fill:#fff;stroke:#b8c5cc;stroke-width:2}</style></defs>
+<rect width="1120" height="1160" rx="20" fill="#f1f5f7"/>
+<rect width="1120" height="12" fill="#f47721"/>
+<text x="32" y="53" font-size="31" font-weight="700">ZeroFlasher360</text>
+<text x="32" y="82" class="sub">GPIO · SOFTWARE TIMING · Choose “GPIO” when prompted · Use printed pin numbers. Rows group signals.</text>
+<rect x="24" y="108" width="1072" height="506" rx="16" fill="#fff"/>
+<text x="48" y="146" class="h">01  NAND / 4 GB eMMC — seven wires</text>
+<text x="48" y="174" class="sub">Xbox OFF, own PSU in standby during operation. Both media types use the same SPI debug pads.</text>
+<rect x="48" y="196" width="268" height="360" rx="12" fill="#fff2e8" stroke="#f47721" stroke-width="2"/>
+<text x="68" y="225" class="label">FLIPPER GPIO</text>
+<text x="770" y="225" class="label">XBOX HEADER / PAD</text>
+<g class="mono">
+<text x="70" y="264">15 · PC1 · input</text><text x="70" y="308">6  · PB2</text><text x="70" y="352">7  · PC3</text><text x="70" y="396">16 · PC0 · output</text><text x="70" y="440">4  · PA4</text><text x="70" y="484">5  · PB3</text><text x="70" y="528">8  · GND</text>
+</g>
+<g class="wire">
+<path d="M316 258H756" stroke="#dc7918"/><path d="M316 302H756" stroke="#85502c"/><path d="M316 346H756" stroke="#cf333c"/><path d="M316 390H756" stroke="#26313a"/><path d="M316 434H756" stroke="#2671cf"/><path d="M316 478H756" stroke="#228750"/><path d="M316 522H756" stroke="#a58b00"/>
+</g>
+<g class="small" text-anchor="middle"><text x="535" y="247">SPI_MISO · Xbox → Flipper</text><text x="535" y="291">SPI_SS_N</text><text x="535" y="335">SPI_CLK</text><text x="535" y="379">SPI_MOSI · Flipper → Xbox</text><text x="535" y="423">SMC_DBG_EN</text><text x="535" y="467">SMC_RST_XDK_N · open-drain reset</text><text x="535" y="511">COMMON GROUND</text></g>
+<g class="pad"><rect x="756" y="240" width="290" height="34" rx="7"/><rect x="756" y="284" width="290" height="34" rx="7"/><rect x="756" y="328" width="290" height="34" rx="7"/><rect x="756" y="372" width="290" height="34" rx="7"/><rect x="756" y="416" width="290" height="34" rx="7"/><rect x="756" y="460" width="290" height="34" rx="7"/><rect x="756" y="504" width="290" height="34" rx="7"/></g>
+<g class="mono"><text x="774" y="264">9-pin  · pad 4</text><text x="774" y="308">9-pin  · pad 2</text><text x="774" y="352">9-pin  · pad 3</text><text x="774" y="396">9-pin  · pad 1 ●</text><text x="774" y="440">13-pin · pad 6</text><text x="774" y="484">13-pin · pad 5</text><text x="774" y="528">9-pin  · pad 6</text></g>
+<text x="48" y="587" class="small">Trinity / Corona: flash J2C1, debug J2C3. Phat debug: J2B1. Match the board photos and its pin-1 marking.</text>
+<rect x="24" y="636" width="524" height="300" rx="16" fill="#fff"/>
+<text x="48" y="674" class="h">02  Both UARTs</text>
+<text x="48" y="701" class="sub">Unplug the SPI harness before using this mode.</text>
+<text x="48" y="740" class="label">Flipper</text><text x="268" y="740" class="label">Xbox 13-pin header</text>
+<g class="small"><text x="48" y="775">13 · PB6 · Kernel TX</text><text x="268" y="775">→ pad 1 · KER_DBG_RXD</text><text x="48" y="804">14 · PB7 · Kernel RX</text><text x="268" y="804">← pad 2 · KER_DBG_TXD</text><text x="48" y="833">15 · PC1 · SMC TX</text><text x="268" y="833">→ pad 3 · SMC_DBG_RXD</text><text x="48" y="862">16 · PC0 · SMC RX</text><text x="268" y="862">← pad 4 · SMC_DBG_TXD</text><text x="48" y="891">8 · GND</text><text x="268" y="891">↔ pad 12 · GND</text><text x="48" y="919">Monitor only: connect GND + RX; leave unavailable Xbox RX open.</text></g>
+<rect x="572" y="636" width="524" height="300" rx="16" fill="#fff"/>
+<text x="596" y="674" class="h">03  Optional SMBus</text>
+<text x="596" y="701" class="sub">USB programmer mode · open-drain · ≤100 kHz</text>
+<text x="596" y="740" class="label">Flipper</text><text x="800" y="740" class="label">Xbox 13-pin header</text>
+<g class="small"><text x="596" y="775">2 · PA7 · SDA</text><text x="800" y="775">↔ pad 9 · SMB_DATA</text><text x="596" y="804">3 · PA6 · SCL</text><text x="800" y="804">↔ pad 10 · SMB_CLK</text><text x="596" y="833">8 · GND</text><text x="800" y="833">↔ pad 12 · GND</text><text x="596" y="869">Use compatible target pull-ups / level translation.</text><text x="596" y="894">These pins can coexist with the SPI harness.</text><text x="596" y="919">SMBus commands can change console state.</text></g>
+<rect x="24" y="956" width="1072" height="132" rx="12" fill="#fff1d9" stroke="#d58a24"/>
+<text x="48" y="986" class="label">Disconnect all power before soldering or changing wires.</text>
+<text x="48" y="1014" class="small">Never wire Flipper pin 1 (5 V), pin 9 (3.3 V), or any Xbox power pad. Use a common ground.</text>
+<text x="48" y="1039" class="small">Measure signal levels; Flipper I/O is 3.3 V. Use suitable level translation when required. Header orientation varies.</text>
+<text x="48" y="1064" class="small">Single UART modes use Flipper 13/TX + 14/RX for either channel. SPI and dual UART share pins 15/16.</text>
+<text x="32" y="1121" class="small">Connections follow the ZeroFlasher360 GPIO code and PicoFlasher v5-rc2 header drawings.</text>
+<text x="32" y="1144" class="small">Bench validation pending. See README.md for board references, setup, host timeouts and recovery instructions.</text>
+</svg>

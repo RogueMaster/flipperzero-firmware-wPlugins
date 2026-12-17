@@ -66,11 +66,11 @@ DnieCaResult dnie_ca_run(
     DnieCaStatus* st) {
     memset(st, 0, sizeof(*st));
 
-    // 1. Elegir protocolo (ECDH + 3DES o AES-128) y la clave correspondiente
+    // 1. Elegir protocolo (ECDH + 3DES, AES-128 o AES-256) y la clave correspondiente
     const DnieCaInfo* info = NULL;
     for(uint8_t i = 0; i < dg14->info_count && !info; i++) {
         const DnieCaInfo* ci = &dg14->infos[i];
-        if(ci->ka == 2 && (ci->cipher == 1 || ci->cipher == 2)) info = ci;
+        if(ci->ka == 2 && (ci->cipher == 1 || ci->cipher == 2 || ci->cipher == 4)) info = ci;
     }
     const DnieCaKey* key = NULL;
     for(uint8_t i = 0; i < dg14->key_count && !key; i++) {
@@ -140,12 +140,16 @@ DnieCaResult dnie_ca_run(
         }
 
         // 4. Claves nuevas: el chip ya ha cambiado; nosotros tambien (SSC = 0)
-        uint8_t ks_enc[16], ks_mac[16];
+        uint8_t ks_enc[32], ks_mac[32];
         bool ok;
         if(info->cipher == 1) {
             ok = dnie_kdf_3des(c->k, DNIE_EC_COORD_LEN, DNIE_KDF_ENC, ks_enc) &&
                  dnie_kdf_3des(c->k, DNIE_EC_COORD_LEN, DNIE_KDF_MAC, ks_mac);
             if(ok) dnie_sm_init_3des(sm, ks_enc, ks_mac, NULL);
+        } else if(info->cipher == 4) {
+            ok = dnie_kdf_aes256(c->k, DNIE_EC_COORD_LEN, DNIE_KDF_ENC, ks_enc) &&
+                 dnie_kdf_aes256(c->k, DNIE_EC_COORD_LEN, DNIE_KDF_MAC, ks_mac);
+            if(ok) dnie_sm_init_aes256(sm, ks_enc, ks_mac);
         } else {
             ok = dnie_kdf_aes128(c->k, DNIE_EC_COORD_LEN, DNIE_KDF_ENC, ks_enc) &&
                  dnie_kdf_aes128(c->k, DNIE_EC_COORD_LEN, DNIE_KDF_MAC, ks_mac);

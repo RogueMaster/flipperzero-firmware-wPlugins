@@ -22,6 +22,11 @@ static void fmps_cxt_open_operate_page(void* context) {
     view_dispatcher_send_custom_event(app->view_dispatcher, OperateOpenMenu);
 }
 
+static void fmps_cxt_open_saved_menu(void* context) {
+    Proxmark5App* app = context;
+    view_dispatcher_send_custom_event(app->view_dispatcher, OperateOpenSaved);
+}
+
 static void fmps_cxt_menu_selected(void* context, uint32_t action) {
     Proxmark5App* app = context;
     view_dispatcher_send_custom_event(app->view_dispatcher, action);
@@ -84,9 +89,15 @@ static bool fmps_cxt_custom_event_callback(void* context, uint32_t event) {
     case OperateOpenSaved:
         view_dispatcher_switch_to_view(app->view_dispatcher, SavedMenuViewId);
         return true;
-    case OperateBrowseEm4100:
-        saved_em4100_browse();
+    case OperateBrowseEm4100: {
+        // Pick a saved EM4100 key, then offer to write it onto a T5577 blank.
+        uint8_t em_id[5];
+        if(saved_em4100_pick(em_id)) {
+            write_tag_page_set_em4100(app->write_tag_page, em_id);
+            view_dispatcher_switch_to_view(app->view_dispatcher, WriteTagPageViewId);
+        }
         return true;
+    }
     case OperateBrowseTagReads:
         if(saved_tag_read_browse(app->saved_tag_text)) {
             text_box_reset(app->saved_tag_view);
@@ -157,6 +168,7 @@ static void fmps_cxt_tick(void* context) {
     status_report_tick(app->status_report);
     simple_reader_page_tick(app->simple_reader_page);
     bwm_power_page_tick(app->bwm_power);
+    write_tag_page_tick(app->write_tag_page);
 }
 
 static uint32_t status_page_previous_callback(void* context) {
@@ -177,6 +189,12 @@ static uint32_t live_voltage_previous_callback(void* context) {
 
 static uint32_t saved_record_previous_callback(void* context) {
     UNUSED(context);
+    return SavedMenuViewId;
+}
+
+static uint32_t write_tag_page_previous_callback(void* context) {
+    WriteTagPage* write_tag_page = context;
+    write_tag_page_stop(write_tag_page);
     return SavedMenuViewId;
 }
 
@@ -231,6 +249,13 @@ Proxmark5App* proxmark5_app_alloc() {
     View* waveform_page_view = waveform_page_get_view(app->waveform_page);
     view_set_previous_callback(waveform_page_view, waveform_page_previous);
     view_dispatcher_add_view(app->view_dispatcher, WaveformViewId, waveform_page_view);
+
+    // Write-to-blank page: reached by picking a saved EM4100 key. Back returns
+    // to the Saved menu.
+    app->write_tag_page = write_tag_page_create(fmps_cxt_open_saved_menu, app);
+    View* write_tag_view = write_tag_page_get_view(app->write_tag_page);
+    view_set_previous_callback(write_tag_view, write_tag_page_previous_callback);
+    view_dispatcher_add_view(app->view_dispatcher, WriteTagPageViewId, write_tag_view);
 
     // Create and add ReadHitag2 page to the view dispatcher
     // The left "Back" button returns to the functions menu, same destination as the
@@ -309,7 +334,10 @@ void proxmark5_app_free(Proxmark5App* app) {
     waveform_page_wait(app->waveform_page);
     simple_reader_page_stop_worker(app->simple_reader_page);
     bwm_power_page_stop_worker(app->bwm_power);
+    write_tag_page_stop_worker(app->write_tag_page);
 
+    view_dispatcher_remove_view(app->view_dispatcher, WriteTagPageViewId);
+    write_tag_page_free(app->write_tag_page);
     view_dispatcher_remove_view(app->view_dispatcher, WaveformViewId);
     waveform_page_free(app->waveform_page);
     view_dispatcher_remove_view(app->view_dispatcher, SimpleReaderPageViewId);

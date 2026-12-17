@@ -1,0 +1,11 @@
+ZeroFlasher360 distribution note (RaggedBlade, 2026-12-15)
+The license text called gpl-2.0.txt below is included as ../LICENSE.
+The following notice is reproduced from PicoFlasher.
+
+PicoFlasher is licensed under the GNU General Public License, version 2 only,
+see gpl-2.0.txt. Source files carry an SPDX-License-Identifier in place of a
+full copyright notice. The copyright holders are:
+
+Copyright (c) 2022, 2025 Balázs Triszka (balika011) <balika011@gmail.com>
+Copyright (c) 2024 15432 <15432@mail.ru>
+Copyright (c) 2025-2026 Mate Kukri <km@mkukri.xyz>
