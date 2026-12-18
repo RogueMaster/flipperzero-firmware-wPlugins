@@ -200,6 +200,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [UHF RFID v2.0 (By frux-c)](https://github.com/frux-c/uhf_rfid) `Req: M100 or QM100`
 - Added: [Underclock v0.9 (By lazerduck)](https://github.com/flipperdevices/flipper-application-catalog/pull/1499)
 - Menu Styles: [Add App Grid Compact (9×4 icons) and App Grid Shelf (five apps per shelf) to the Main and Game menus. (By Kookiejarz)](https://github.com/Kookiejarz/flipper-app-grid/blob/8ae62fc23d473cfb12720a93aea733e1e33c6bd5/app/grid.c)
+- Sub-GHz: [Smol CameTWEE Tweaks (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/19c4be28b9d89a65b0b73cd851b91d2dee7ea3b1)
 
 <a name="release"></a>
 
