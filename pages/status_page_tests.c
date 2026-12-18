@@ -173,7 +173,7 @@ int status_test_wifi_fetch(
             state = "Unavailable";
         } else if(resp.status != PM3_SUCCESS) {
             state = "BWM no reply";
-        } else if(resp.length != 5) {
+        } else if(resp.length != 6) {
             state = "Invalid reply";
             result = PM3_ESOFT;
         } else {
@@ -199,6 +199,7 @@ int status_test_wifi_fetch(
                 } else {
                     snprintf(rows[1], STATUS_PAGE_LINE_LEN, "IP unavailable");
                 }
+                snprintf(rows[2], STATUS_PAGE_LINE_LEN, "Protocol: %s", data[5] ? "UDP" : "TCP");
                 break;
             case BWM_WIFI_STATE_RECONNECT:
                 state = "Reconnecting";
