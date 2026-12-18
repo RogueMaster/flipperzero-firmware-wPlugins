@@ -12,6 +12,6 @@ App(
     fap_file_assets="assets",
     fap_category="NFC",
     fap_author="mishamyte",
-    fap_version="1.5",
+    fap_version="1.6",
     fap_description="Emulates a key from a .nfc dump and shows which anti-clone filters the reader runs, then the tags that pass them. Vizit (Ultralight EV1) and Iron Logic (MIFARE Classic) readers. Test tag runs a Vizit or Iron Logic reader's filters on a tag.",
 )

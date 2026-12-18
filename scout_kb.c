@@ -75,65 +75,63 @@ const ScoutFilterInfo scout_kb_filters[ScoutFilterCount] = {
                          "the tag is caught. If it changed, or may have, the app writes the old "
                          "value back and checks it, for up to about 5 s.",
         },
-    [ScoutFilterIlEmu] =
-        {
-            .chip = "EMU",
-            .name = "Emulator",
-            .text = "Right after the select the reader sends 50 in 7 bits: the first byte of "
-                    "HALT, cut short. A genuine card ignores a frame that short.\n"
-                    "An emulator that answers what it does not know with a NAK gives itself "
-                    "away, and the reader never authenticates. Flipper's Classic emulation did, "
-                    "before Unleashed unlshd-096.",
-            .test_text = "The app selects the tag and sends 50 in 7 bits, as the reader does. A "
-                         "genuine card stays silent. Any answer, like a NAK, and the reader "
-                         "never authenticates.",
-        },
     [ScoutFilterIlGen1] =
         {
             .chip = "Gen1",
             .name = "Gen1",
-            .text = "Right after 50 the reader sends 40 in 7 bits, the wake-up of the Gen1 "
-                    "backdoor. A genuine card stays silent.\n"
-                    "A Gen1 magic tag, like Zero, answers with an ACK, and the reader never "
-                    "authenticates.",
-            .test_text = "The app selects the tag and sends 50, then 40 in 7 bits, as the "
-                         "reader does. A genuine card stays silent. A Gen1 tag, like Zero, "
-                         "answers the 40 with an ACK, and the reader never authenticates.",
+            .text = "Right after the select the reader sends 50, then 40, each in 7 bits: "
+                    "HALT's first byte cut short, then the wake-up of the Gen1 backdoor. A "
+                    "genuine tag ignores both.\n"
+                    "A Gen1 magic tag, like Zero, answers the 40 with an ACK. An emulator "
+                    "that NAKs what it does not know answers the 50, as Flipper's Classic "
+                    "emulation did before Unleashed unlshd-096. Either way the reader never "
+                    "authenticates.\n"
+                    "The reader sends both or neither, so they count as one check.",
+            .test_text = "The app selects the tag and sends 50, then 40, in 7 bits, as the "
+                         "reader does. A genuine tag stays silent. Any answer, like Zero's "
+                         "ACK to the 40 or an emulator's NAK to the 50, and the reader never "
+                         "authenticates. A tag that answers the 50 gets no 40.",
         },
     [ScoutFilterIlOtp1] =
         {
             .chip = "OTP1",
             .name = "OTP 1",
-            .text = "The reader sends REQA to the selected card, then one RF pause with no frame "
+            .text = "The reader sends REQA to the selected tag, then one RF pause with no frame "
                     "around it, then a SELECT with no anticollision before it.\n"
-                    "The pause puts a genuine card back to idle, so it ignores the SELECT. Iron "
+                    "The pause puts a genuine tag back to idle, so it ignores the SELECT. Iron "
                     "Logic aims this filter at OTP (FUID) blanks, whose UID is written once. "
                     "MF-8 (CUID) fails it too.\n"
-                    "A card that answers gets a fake AUTH and is never accepted.\n"
-                    "The pause never reaches the emulation: the app spots it by the time it adds "
-                    "before the SELECT. Without it the REQA shows under Other commands, as 26(7).",
-            .test_text = "The app runs the reader's flow: select, 50 and 40 in 7 bits, REQA, one "
-                         "RF pause, then a SELECT with no anticollision. A genuine card goes "
-                         "back to idle at the pause and ignores that SELECT, then answers the "
-                         "reader's next REQA and SELECT. OTP (FUID) and MF-8 (CUID) answer the "
-                         "SELECT.\n"
+                    "A tag that answers gets a fake AUTH and is never accepted.\n"
+                    "The pause never reaches the emulation: the app watches the field for it. "
+                    "Pause or not, the emulation then ignores the SELECT, so the reader polls "
+                    "again. After a SELECT with no pause, the REQA shows under Other "
+                    "commands, as 26(7).",
+            .test_text = "The app runs the reader's flow with OTP 1 alone: select, REQA, REQA "
+                         "again, one RF pause, then a SELECT with no anticollision. A genuine "
+                         "tag ignores the first REQA, answers the second, goes back to idle at "
+                         "the pause and ignores that SELECT, then answers the reader's next "
+                         "REQA and SELECT. OTP (FUID) and MF-8 (CUID) answer the SELECT.\n"
+                         "With Gen1 on, the reader sends 50 and 40 in place of the first REQA: "
+                         "a tag that goes quiet after the 50 gets through there, but not here.\n"
                          "Pause alone: REQA, the pause and the SELECT on a fresh field, with no "
-                         "select, 50 or 40 first. For information: a tag that passes OTP 1 but "
-                         "answers here keys on what comes before the pause, likely the 50.",
+                         "select first. For information: a tag that passes OTP 1 but answers "
+                         "here keys on what comes before the pause.",
         },
     [ScoutFilterIlOtp2] =
         {
             .chip = "OTP2",
             .name = "OTP 2",
-            .text = "A card answers the reader's first AUTH with its nonce in one of a set of "
-                    "time slots. The reader rejects a nonce in the earliest slot: a genuine card "
+            .text = "A tag answers the reader's first AUTH with its nonce in one of a set of "
+                    "time slots. The reader rejects a nonce in the earliest slot: a genuine tag "
                     "is never that quick, an OTP 2.0 blank is.\n"
-                    "The reader still reads the card, then authenticates to sector 2 and writes "
-                    "a new value to block 8 before it rejects the card. It never touches sector 2 "
-                    "on a card it accepts.\n"
-                    "The app answers in the earliest slot and spots the AUTH to sector 2. \"no\" "
-                    "takes a whole pass on the dump's keys: use Advanced scan with your card's "
-                    "dump.",
+                    "OTP 2 alone spoils that AUTH on purpose, then tries block 1 the same way, "
+                    "and never reads the tag. Readers usually have OTP 2+ on with it: then the "
+                    "reader reads the tag, authenticates to sector 2 and writes a new value to "
+                    "block 8 before it rejects the tag. It never touches sector 2 on a tag it "
+                    "accepts.\n"
+                    "The app answers in the earliest slot and spots the AUTH to sector 2, so it "
+                    "sees OTP 2 only with OTP 2+. \"no\" takes a whole pass on the dump's keys: "
+                    "use Advanced scan with your tag's dump.",
             .test_text = "A tag answers AUTH with its nonce, nT, in one of a set of time slots, "
                          "9.4 us apart. The reader rejects an nT in the earliest one ISO "
                          "14443-A allows, +0, or sooner.\n"
@@ -148,10 +146,10 @@ const ScoutFilterInfo scout_kb_filters[ScoutFilterCount] = {
         {
             .chip = "MF3",
             .name = "MF3",
-            .text = "To a card with SAK 08, right after the first SAK, the reader sends RATS, "
-                    "then selects the card again. Later it times the card's answers: it rejects "
-                    "a card whose nT comes in slot +6 and whose READ data comes in slot +1, if "
-                    "the card also NAKed the RATS. MF-3 (CUID) and some OTP (FUID) blanks "
+            .text = "To a tag with SAK 08, right after the first SAK, the reader sends RATS, "
+                    "then selects the tag again. Later it times the tag's answers: it rejects "
+                    "a tag whose nT comes in slot +6 and whose READ data comes in slot +1, if "
+                    "the tag also NAKed the RATS. MF-3 (CUID) and some OTP (FUID) blanks "
                     "answer so; the others differ in at least one.\n"
                     "The app spots the RATS. Its emulation sends the nT at +0, so MF3 lets it by.",
             .test_text = "The app takes the nT's slot from OTP 2, sends RATS 3 times, then READ "
@@ -162,17 +160,34 @@ const ScoutFilterInfo scout_kb_filters[ScoutFilterCount] = {
                          "From Proxmark3 timings of 14 tags; a tag with its NAK and READ data "
                          "in different slots is misjudged.",
         },
+    [ScoutFilterIlTp] =
+        {
+            .chip = "TP",
+            .name = "TP",
+            .text = "Beta: worked out from one reader's traces.\n"
+                    "The reader keeps a counter for each tag. Each time it lets the tag in, it "
+                    "writes a new value to the tag, encrypted, and next time reads it back: a "
+                    "tag with an old value is rejected.\n"
+                    "With TP on, the reader runs no other filter and sends the tag nothing "
+                    "between the select and its first AUTH, where every other setting sends a "
+                    "REQA at least. The app spots TP by that, with a SAK 08 dump.\n"
+                    "Once it sees TP, the app lets none of the reader's AUTHs through until "
+                    "the scan ends: the reader can't write to the emulation, so Advanced scan "
+                    "on your tag's dump leaves the tag as it was. With a dump of another SAK "
+                    "the app can't hold the reader off.\n"
+                    "No tag fails TP: a copy of the tag's current dump passes. But only the "
+                    "tag used last keeps working: the reader rejects the other one.",
+        },
 };
 
 // No Vizit blank has the Gen1 backdoor: the later filters target blanks that got past it
 #define SCOUT_PASSES_GEN1 SCOUT_FILTER_BIT(ScoutFilterGen1)
 
-#define SCOUT_IL_PASSES_EMU_GEN1_OTP1                                           \
-    (SCOUT_FILTER_BIT(ScoutFilterIlEmu) | SCOUT_FILTER_BIT(ScoutFilterIlGen1) | \
-     SCOUT_FILTER_BIT(ScoutFilterIlOtp1))
-#define SCOUT_IL_PASSES_ALL                                                \
-    (SCOUT_IL_PASSES_EMU_GEN1_OTP1 | SCOUT_FILTER_BIT(ScoutFilterIlOtp2) | \
-     SCOUT_FILTER_BIT(ScoutFilterIlMf3))
+#define SCOUT_IL_PASSES_GEN1_OTP1 \
+    (SCOUT_FILTER_BIT(ScoutFilterIlGen1) | SCOUT_FILTER_BIT(ScoutFilterIlOtp1))
+#define SCOUT_IL_PASSES_ALL                                            \
+    (SCOUT_IL_PASSES_GEN1_OTP1 | SCOUT_FILTER_BIT(ScoutFilterIlOtp2) | \
+     SCOUT_FILTER_BIT(ScoutFilterIlMf3) | SCOUT_FILTERS_DATA)
 
 // Each blank's filters are named one by one: a filter added later must not count as passed
 const ScoutBlank scout_kb_blanks[] = {
@@ -186,36 +201,38 @@ const ScoutBlank scout_kb_blanks[] = {
      .reader = ScoutReaderVizit,
      .passes = SCOUT_PASSES_GEN1 | SCOUT_FILTER_BIT(ScoutFilterVersion) |
                SCOUT_FILTER_BIT(ScoutFilterOtp)},
-    // Magic tags used to get past Iron Logic readers: none fails EMU, only OTP 2.0 fails OTP2.
+    // Magic tags used to get past Iron Logic readers: only OTP 2.0 fails OTP2.
     // MF3 from Proxmark3 timings and reader taps; an older FUID failed it, so OTP is starred
     {.name = "Zero",
      .alias = "Gen1",
      .origin = "",
      .reader = ScoutReaderIronLogic,
-     .passes = SCOUT_FILTER_BIT(ScoutFilterIlEmu) | SCOUT_FILTER_BIT(ScoutFilterIlOtp1) |
-               SCOUT_FILTER_BIT(ScoutFilterIlOtp2) | SCOUT_FILTER_BIT(ScoutFilterIlMf3)},
+     .passes = SCOUT_FILTER_BIT(ScoutFilterIlOtp1) | SCOUT_FILTER_BIT(ScoutFilterIlOtp2) |
+               SCOUT_FILTER_BIT(ScoutFilterIlMf3) | SCOUT_FILTERS_DATA},
     {.name = "OTP",
      .alias = "FUID",
      .origin = "",
      .reader = ScoutReaderIronLogic,
-     .passes = SCOUT_FILTER_BIT(ScoutFilterIlEmu) | SCOUT_FILTER_BIT(ScoutFilterIlGen1) |
-               SCOUT_FILTER_BIT(ScoutFilterIlOtp2) | SCOUT_FILTER_BIT(ScoutFilterIlMf3),
+     .passes = SCOUT_FILTER_BIT(ScoutFilterIlGen1) | SCOUT_FILTER_BIT(ScoutFilterIlOtp2) |
+               SCOUT_FILTER_BIT(ScoutFilterIlMf3) | SCOUT_FILTERS_DATA,
      .unsure = true},
     {.name = "MF-8",
      .alias = "CUID",
      .origin = "",
      .reader = ScoutReaderIronLogic,
-     .passes = SCOUT_FILTER_BIT(ScoutFilterIlEmu) | SCOUT_FILTER_BIT(ScoutFilterIlGen1) |
-               SCOUT_FILTER_BIT(ScoutFilterIlOtp2) | SCOUT_FILTER_BIT(ScoutFilterIlMf3)},
+     .passes = SCOUT_FILTER_BIT(ScoutFilterIlGen1) | SCOUT_FILTER_BIT(ScoutFilterIlOtp2) |
+               SCOUT_FILTER_BIT(ScoutFilterIlMf3) | SCOUT_FILTERS_DATA},
     {.name = "OTP 2.0",
      .origin = "",
      .reader = ScoutReaderIronLogic,
-     .passes = SCOUT_IL_PASSES_EMU_GEN1_OTP1 | SCOUT_FILTER_BIT(ScoutFilterIlMf3)},
+     .passes = SCOUT_IL_PASSES_GEN1_OTP1 | SCOUT_FILTER_BIT(ScoutFilterIlMf3) |
+               SCOUT_FILTERS_DATA},
     {.name = "MF-3",
      .alias = "CUID",
      .origin = "",
      .reader = ScoutReaderIronLogic,
-     .passes = SCOUT_IL_PASSES_EMU_GEN1_OTP1 | SCOUT_FILTER_BIT(ScoutFilterIlOtp2)},
+     .passes = SCOUT_IL_PASSES_GEN1_OTP1 | SCOUT_FILTER_BIT(ScoutFilterIlOtp2) |
+               SCOUT_FILTERS_DATA},
     {.name = "MF-3.2",
      .alias = "CUID static nonce",
      .origin = "",

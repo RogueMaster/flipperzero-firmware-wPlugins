@@ -12,7 +12,8 @@ typedef struct {
     const char* chip; /**< Short name for the scan screen chips. */
     const char* name;
     const char* text; /**< What the reader does and who fails it. */
-    const char* test_text; /**< What Test tag sends for it. Every filter has one. */
+    /** What Test tag sends for it; NULL for SCOUT_FILTERS_DATA, which it can't run. */
+    const char* test_text;
 } ScoutFilterInfo;
 
 typedef struct {
@@ -52,7 +53,8 @@ extern const char* const scout_kb_about_text;
 bool scout_kb_blank_fits(const ScoutBlank* blank, ScoutReader reader, uint32_t found);
 
 /** Appends the chips of filters to out, a space apart, each one in marked with "?". Spaces, as
- *  a "+" is 3 times as wide: Iron Logic's five chips take 112 of 128 px. */
+ *  a "+" is 3 times as wide: Iron Logic's four chips take 89 of 128 px, and TP never joins
+ *  them. */
 void scout_kb_chips_cat(char* out, size_t size, uint32_t filters, uint32_t marked);
 
 /** @return the index in scout_kb_blanks of the nth blank (from 0) that fits, as Tags lists

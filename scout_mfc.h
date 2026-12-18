@@ -33,6 +33,14 @@ const MfClassicNt* scout_mfc_peek_nt(const ScoutMfc* mfc);
  *  NfcCommandSleep (idle) or NfcCommandContinue. */
 NfcCommand scout_mfc_take(ScoutMfc* mfc, const ScoutXtxResult* res);
 
+/** NFC worker, after scout_mfc_run: whether it just answered the reader's probe REQA or WUPA,
+ *  once per ATQA. The SELECT comes next, after Iron Logic's OTP 1 pause if that is on. */
+bool scout_mfc_take_probe_atqa(ScoutMfc* mfc);
+
+/** NFC worker, after scout_mfc_run or scout_mfc_take: whether Iron Logic's TP just showed, once a
+ *  scan. From then on no AUTH goes through, so the reader can't write to the emulation. */
+bool scout_mfc_take_tp(ScoutMfc* mfc);
+
 #ifdef __cplusplus
 }
 #endif
