@@ -19,3 +19,20 @@ Physical validation remains separate: check firmware/API compatibility, transpor
 load and interruption behavior, SD errors and power-loss recovery on a supported
 device. Successful host tests do not establish RF behavior, lossless capture or
 filesystem durability. See the architecture and protocol documentation for limits.
+
+## Windows USB CDC packet boundaries
+
+Start Companion with the Wi-Fi board disconnected. Open its COM port with DTR
+asserted, drain the welcome text, and keep the port open. Use a one-second read
+timeout and wait for each complete reply before writing again.
+
+1. Send `sd status\r` and verify the 62-byte idle reply.
+2. Send `sd capture 0\r`. Zero seconds is invalid, so this cannot start a
+   recording. With no board prompt the reply must arrive on its own, including
+   the final space, as these 64 bytes with escaped line endings.
+
+   `\r\nerror: wait for board prompt or stop its current job first\r\n> `
+
+3. Send `sd capture 0\rsd capture 0\r` in one write. Verify two copies of the
+   reply (128 bytes) and then repeat the idle check. A reply that only appears
+   after the next command indicates a missing USB transfer terminator.

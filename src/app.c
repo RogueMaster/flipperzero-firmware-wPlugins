@@ -37,6 +37,7 @@ typedef struct {
     FuriMutex* screen_lock;
     atomic_bool uart_lost, usb_ready, usb_busy, usb_reset;
     uint8_t usb_packet[CDC_DATA_SZ];
+    bool usb_zlp_pending;
     bool usb_lost, board_ready, exit_requested, last_cr, input_invalid, reset_after_abort;
     bool elapsed_only;
     FwClockSource capture_clock;
@@ -590,6 +591,7 @@ static void usb_poll(App* a) {
     if(atomic_exchange(&a->usb_reset, false)) {
         a->input_used = 0;
         a->input_invalid = a->last_cr = false;
+        a->usb_zlp_pending = false;
         furi_stream_buffer_reset(a->usb_tx);
         if(atomic_load(&a->usb_ready)) {
             output(a, "\r\nFZ WiFi Companion " FW_VERSION " - use sd help or help\r\n");
@@ -623,7 +625,10 @@ static void usb_poll(App* a) {
     if(!atomic_load(&a->usb_busy) && atomic_load(&a->usb_ready)) {
         size_t size =
             furi_stream_buffer_receive(a->usb_tx, a->usb_packet, sizeof(a->usb_packet), 0);
-        if(size) {
+        /* A full packet leaves the host read open. Once it completes, send queued
+         * data if available, otherwise terminate the transfer with one ZLP. */
+        if(size || a->usb_zlp_pending) {
+            a->usb_zlp_pending = size == sizeof(a->usb_packet);
             atomic_store(&a->usb_busy, true);
             furi_hal_cdc_send(0, a->usb_packet, (uint16_t)size);
         } else if(a->usb_lost) {
