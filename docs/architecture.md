@@ -236,7 +236,7 @@ The writer checks free space and existing final/partial/metadata files, opens ne
 - [Marauder companion UART](https://github.com/0xchocolate/flipperzero-wifi-marauder/blob/feature_wifi_marauder_app/wifi_marauder_uart.c): an existing example of routing capture data separately from console text. This app implements the fz-wifi read/ACK protocol, not Marauder's marker protocol.
 
 - [hostap/wpa_supplicant EAPOL-Key definitions](https://w1.fi/wpa_supplicant/devel/wpa__common_8h_source.html): key flags, replay counter, nonce and MIC layout.
-- The sibling [wifi-cap2hashcat](https://github.com/securecodelabs/wifi-cap2hashcat-public) parser/matcher defines the supported RSN-PSK profiles and five-second pairing rules. The C validator additionally isolates attempts; it does not generate Hashcat records. An independently parsed joined fixture is accepted by that Rust converter.
+- The sibling [wifi-cap2hashcat](https://github.com/securecodelabs/wifi-cap2hashcat) parser/matcher defines the supported RSN-PSK profiles and five-second pairing rules. The C validator additionally isolates attempts; it does not generate Hashcat records. An independently parsed joined fixture is accepted by that Rust converter.
 
 ## PCAPNG storage (0.19)
 
@@ -259,5 +259,5 @@ The metadata includes original wire-byte counts, attempts and validation; select
 SSID bytes are recorded separately as `selected_ssid_hex` with `menu_scan`
 provenance (or null provenance when unknown). They never replace captured SSID
 evidence. Timestamp origin and retry alignment keep their previous semantics.
-The shared contract is in `fz-wifi-public/docs/pcapng.md`. The final metadata is limited
+The shared contract is in `fz-wifi/docs/pcapng.md`. The final metadata is limited
 to 16 KiB. Explicit `.pcap` names retain classic output and the JSON sidecar.

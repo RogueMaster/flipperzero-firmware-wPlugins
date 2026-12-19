@@ -4,13 +4,13 @@ Flipper Zero application for the official ESP32-S2 Wi-Fi Developer Board.
 It provides AP/client menus, board information, a terminal bridge and SD recording.
 Menu recordings use PCAPNG. Explicit `.pcap` filenames select classic PCAP.
 
-Download a packaged app from [GitHub Releases](https://github.com/securecodelabs/fz-wifi-companion-public/releases/latest)
+Download a packaged app from [GitHub Releases](https://github.com/securecodelabs/fz-wifi-companion/releases/latest)
 or [build from source](#build-on-windows) to test changes on `main`.
 
 ## Hardware and compatibility
 
 Use the official Wi-Fi Developer Board V1 with the matching
-[board firmware](https://github.com/securecodelabs/fz-wifi-public).
+[board firmware](https://github.com/securecodelabs/fz-wifi).
 The pinned build uses official Flipper firmware 1.5.1, hardware f7 and API 88.2.
 Build against the SDK matching the firmware on your device. The application
 manifest and version header identify this source version.
@@ -75,7 +75,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build.ps1
 `-FirmwareVersion <version>` selects a different official SDK. Rebuild after a
 firmware/API change. Building does not install the application or operate the radio.
 
-The build can reuse tools from a sibling `fz-wifi-public` checkout. See
+The build can reuse tools from a sibling `fz-wifi` checkout. See
 [testing](docs/testing.md) for standalone checks and optional board integration.
 
 ## Documentation and scope
@@ -84,8 +84,8 @@ The build can reuse tools from a sibling `fz-wifi-public` checkout. See
 - [Testing](docs/testing.md) covers host tests and device checks.
 - [Hardware bench testing](docs/acceptance.md) documents optional ISO 29119
   and hardware-in-the-loop (HIL) validation outside the release workflow.
-- [Capture format](https://github.com/securecodelabs/fz-wifi-public/blob/main/docs/pcapng.md) defines PCAPNG metadata and the classic wire format.
-- [putty-log2pcap-public](https://github.com/securecodelabs/putty-log2pcap-public) exports terminal logs offline.
+- [Capture format](https://github.com/securecodelabs/fz-wifi/blob/main/docs/pcapng.md) defines PCAPNG metadata and the classic wire format.
+- [putty-log2pcap](https://github.com/securecodelabs/putty-log2pcap) exports terminal logs offline.
 
 Use only authorized networks. Board capabilities and capture completeness are
 distinct from file-format validation. Message indicators and structural checks
