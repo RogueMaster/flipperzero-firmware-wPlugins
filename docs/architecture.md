@@ -30,9 +30,27 @@ flowchart TB
 
 [Open architecture diagram as SVG](diagrams/architecture.svg).
 
-`app.c` integrates Flipper USB/UART, the terminal command dispatcher and on-device menus. UART callbacks only enqueue bytes and mark overrun errors. The application loop owns command scheduling, parsing, recording and all file operations. It uses bounded RX/TX queues; USB output is asynchronous and never waits for a terminal to consume capture data. GUI callbacks use a mutex-protected text snapshot, and button events enter a bounded queue.
+[`app.c`](../src/app.c) integrates Flipper USB/UART, the terminal command
+dispatcher and on-device menus. UART callbacks enqueue bytes and flag overruns.
+The application loop schedules commands, parses replies and owns recording and
+file operations. GUI callbacks read a mutex-protected text snapshot. Button
+events enter a bounded queue.
 
-`line_reader.c`, `protocol.c`, `recorder.c`, `discovery.c`, `menu.c`, `traffic.c`, `traffic_view.c` and `eapol.c` use only C library facilities and are compiled unchanged in Windows tests. `sd_store.c` uses Flipper Storage APIs, with the same source compiled against failure-injecting storage fakes in tests.
+Host tests compile the same parser, recorder and menu code as the device.
+They run `sd_store.c` against storage fakes that simulate I/O failures.
+
+## USB terminal
+
+Companion suspends the Flipper CLI and uses a single USB CDC interface while
+running. DTR signals that the host has opened the terminal. The application
+loop drains a bounded transmit queue asynchronously, so a slow terminal can
+lose output without blocking SD writes.
+
+After a full 64-byte packet completes, `usb_poll` sends the next queued bytes.
+If the queue is empty, it sends one zero-length packet to end the transfer.
+This lets Windows return a reply whose length is an exact multiple of 64
+without waiting for another command. A session reset clears the pending
+terminator and queued text. See the [USB boundary test](testing.md#windows-usb-cdc-packet-boundaries).
 
 ## Menu actions
 
@@ -147,8 +165,8 @@ sequenceDiagram
     participant W as Wi-Fi board
     participant S as SD card
     T->>F: sd capture 60 example.pcap
-    F->>S: Create example.pcap.partial exclusively
     F->>W: status / target show
+    F->>S: Create example.pcap.partial exclusively
     F->>W: capture start 60 EPOCH
     W-->>F: OK capture id=N ...
     loop Each sequence, starting at zero
