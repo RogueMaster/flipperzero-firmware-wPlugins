@@ -27,6 +27,7 @@ typedef struct {
 } FwStore;
 
 void fw_store_init(FwStore*, Storage*, FwSaveScratch*);
+bool fw_store_create(File* file, const char* path);
 bool fw_store_open(FwStore*, const char* name);
 bool fw_store_open_budget(FwStore*, const char* name, unsigned attempts);
 bool fw_store_open_capture(FwStore*, const char* name, unsigned attempts, const char* ssid,

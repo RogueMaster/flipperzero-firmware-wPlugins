@@ -66,6 +66,8 @@ below use `v0.29.0`. Use a new version for each release.
 1. Once publication is authorized, confirm the commit, tag and annotation.
    The tag must be `v` followed by the exact version in `release.json`. Create
    the annotated tag with the generated file, validate it and push only that tag.
+   Git can also sign the annotation with SSH or OpenPGP. Acceptance checks
+   the message. Signature trust is a separate check.
 
    ```powershell
    git tag -a $tag $mergeSha -F $annotation
@@ -76,7 +78,8 @@ below use `v0.29.0`. Use a new version for each release.
    ```
 
 2. Follow the [Release workflow](../.github/workflows/release.yaml) in GitHub
-   Actions. It rejects missing or invalid acceptance evidence, freezes the tag
+   Actions. It checks that the commit is on `origin/main`, rejects missing
+   or invalid acceptance evidence, freezes the tag
    object and commit, reruns [CI](../.github/workflows/ci.yaml)
    on that commit, builds with the pinned Flipper SDK and
    [packages the app](../scripts/package-device.py). It rechecks the tag before

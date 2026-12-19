@@ -24,16 +24,18 @@ minimums apply once per candidate.
 | ID | Procedure | Pass criteria |
 | --- | --- | --- |
 | HOST-01 | Run [host CI](../.github/workflows/ci.yaml) on the candidate. Exercise menu state transitions, parser boundaries, storage failures, file formats, release checks and sanitizers. | All host checks, security checks and the pinned SDK build pass. |
-| UART-01 | Launch the app through the Flipper loader. Check the welcome text, version, board status and prompt. | Expected app commit and version, consistent board firmware, idle radio, no startup error or manual CR. |
+| UART-01 | Launch the app through the Flipper loader. Check the welcome text, version, board status and prompt. | Expected app commit and version, consistent board firmware version, revision, profile and source state, idle radio, no startup error or manual CR. |
 | USB-01 | Read fixed-length probes and health packets, edit a command, split CRLF, and send 63, 64, 65, 127 and 128 byte input lines. | Complete 63, 64, 65 and 128 byte replies without another write. Accept through 127 bytes, reject 128 and produce one prompt per command. |
 | REC-01 | Drop DTR mid-command, reconnect and read status. | A fresh prompt, idle SD and idle radio, with no stale input. |
-| SD-01 | Check SD space. Log a different number of idle replies per round. Close the log, exit, then read the file through the normal CLI. | Exact independent size and byte comparison, including the final line. Record SHA-256 for each distinct file. |
+| SD-01 | Check SD space. Log a different number of idle replies per round. Close the log, send health and exit in one write, then read the file through the normal CLI. | Require the full health packet and Back acknowledgement before the CLI returns. Compare size and every byte including the final line. Record SHA-256 for each distinct file. |
 | ROUND-01 | Run UART-01, USB-01, REC-01 and SD-01 on a fresh launch each time. | **Three consecutive** complete hardware rounds on the same setup. |
 | STRESS-01 | Alternate idle and health queries on one uninterrupted USB connection. | **10,000 consecutive** correct replies, each within one second. Record duration and worst latency. |
 | LIFE-01 | Launch, check app identity and idle state, request Back and check the returned CLI and loader. | **100 complete launch/exit cycles**, separate from the three rounds. |
 | SOAK-01 | During the final cycle poll SD and device tick/heap about once per second and periodically query board status. | **One continuous hour** (3,600 seconds) with no reconnect, invalid reply, tick discontinuity or heartbeat gap above five seconds. Record elapsed time, sample count, largest gap and heap range. |
 
-The five-second gap bound detects a paused host or stalled link. The bench
+Log creation and final sync each allow five seconds for SD access. The
+one-second stress limit still applies to every status and health reply.
+The five-second heartbeat bound detects a paused host or stalled link. The bench
 uses monotonic time and checks for device tick wrap. It never stitches short
 sessions together. Review latency, throughput and heap measurements against
 the previous release and investigate unexplained changes.
@@ -92,7 +94,7 @@ Keep real operational data, log contents and evidence files private.
 | UART-02 | Run [startup and rejected requests](testing.md#startup-and-rejected-sd-requests) on a board with no selected target. | One prompt, no premature recording, no leaked guidance and no output files. Record the observed order. |
 | FAULT-01 | Use a spare test setup. Exercise board absence and app recovery after reconnect. Exercise interrupted writes and unavailable storage using the host storage fault fixtures. | Bounded failure, responsive Back, successful fresh launch, no false success or silent overwrite. Keep the observations and host test reference. |
 | DATA-01 | Compare the three independent log checksums and verify the host PCAP and PCAPNG fixtures, timestamps, lengths and final metadata. Review the soak and stress measurements. | Three distinct matching readbacks and consistent fixture data. Record the comparison and any investigation. |
-| COMPAT-01 | Check the supported device, firmware, SDK/API and board version against the [compatibility list](../README.md#hardware-and-compatibility). Repeat the suite on each additional supported configuration. | Record the tested matrix and corresponding results. Any missing supported configuration blocks approval. |
+| COMPAT-01 | Check the supported device, firmware, SDK/API and board build against the [compatibility list](../README.md#hardware-and-compatibility). Repeat the suite on each additional supported configuration. | Record the tested matrix and corresponding results. Review any dirty or unknown board build explicitly. Any missing supported configuration blocks approval. |
 | REG-01 | Review the defect register below and changes since the previous tag. Map every fixed bug to a permanent test and its passing result. | No missing regression or open critical defect. Include the reviewed IDs and evidence references. |
 
 ## Defect register
@@ -107,6 +109,9 @@ state transitions and fault injection to reproduce the original failure.
 | `6870721` launch and preflight output | UART-01, UART-02, [startup and preflight tests](../tests/test_core.c) |
 | `8d45969` stale controls and clipped notices | MENU-01, [menu tests](../tests/test_menu.c), [footer tests](../tests/test_footer.c) |
 | `f48a538` truncated directory entries | SD-02, [directory name tests](../tests/test_core.c) |
+| Queued HIL exit lost its acknowledgement | SD-01, [USB transport tests](../tests/ci/test_acceptance.py) |
+| Failed log creation retained an open handle | FAULT-01, [storage tests](../tests/test_store.c) |
+| Signed tag message parsing and board identity checks | HOST-01, [acceptance tests](../tests/ci/test_acceptance.py) |
 
 ## Incident handling and release decision
 

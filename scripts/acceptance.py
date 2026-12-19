@@ -113,6 +113,13 @@ def validate(summary, expected):
     require(len({r['log_sha256'] for r in rounds}) == ROUNDS, 'Repeated SD evidence')
 
 
+def validate_board(device):
+    require(re.fullmatch(r'[A-Za-z0-9._+-]+', device['board']) and
+            re.fullmatch(r'unknown|[0-9a-f]{12,40}', device['board_git']) and
+            device['board_profile'] in ('wifi', 'wifi_legacy') and
+            device['board_state'] in ('clean', 'dirty', 'unknown'), 'Invalid board build identity')
+
+
 def attest(report, expected):
     """Only allowlisted fields leave the private bench report."""
     require(report['mode'] == 'release' and 'interruption' not in report,
@@ -120,19 +127,25 @@ def attest(report, expected):
     for key, value in expected.items():
         require(report[key] == value, 'Report does not match the release checkout')
     device = report['device']
+    check_keys(device, ('source', 'git', 'target', 'flipper', 'api', 'board', 'board_git',
+                        'board_state', 'board_profile'), 'device fields')
+    require(all(isinstance(value, str) for value in device.values()), 'Invalid device field type')
+    validate_board(device)
     require(device['source'] == 'clean' and device['git'] == expected['commit'][:12] and
             device['flipper'] == expected['firmware'] and device['target'] == '7' and
-            re.fullmatch(r'\d+\.\d+', device['api']) and device['board'].strip(),
+            re.fullmatch(r'\d+\.\d+', device['api']),
             'Missing or mismatched device build')
     start = datetime.fromisoformat(report['started_utc'])
     finish = datetime.fromisoformat(report['finished_utc'])
     require(start.tzinfo and finish.tzinfo and (finish - start).total_seconds() >= SOAK_SECONDS,
             'Execution interval cannot cover the required soak')
-    require(report['approved_by'].strip(), 'Missing test completion approval')
+    require(isinstance(report['approved_by'], str) and report['approved_by'].strip(),
+            'Missing test completion approval')
     check_keys(report['review'], REVIEW, 'review records')
     for case, record in report['review'].items():
-        require(record['status'] == 'passed' and record['actual'].strip() and
-                record['evidence'].strip(), f'{case} requires a pass, observation and evidence')
+        check_keys(record, ('status', 'actual', 'evidence'), f'{case} fields')
+        require(all(isinstance(v, str) and v.strip() for v in record.values()) and
+                record['status'] == 'passed', f'{case} requires a pass, observation and evidence')
     summary = {
         **expected, 'mode': report['mode'], 'hardware': report['hardware'],
         'review': {key: item['status'] for key, item in report['review'].items()},
@@ -156,6 +169,14 @@ def verify_tag(tag, expected):
     header, _, body = raw.partition('\n\n')
     require(header.splitlines()[:3] == ['object ' + expected['commit'], 'type commit', 'tag ' + tag],
             'Tag does not directly identify this candidate')
+    # Git separates a tag's optional signature from its annotated message.
+    # The acceptance check covers the message, independently of signer policy.
+    signature = git(ROOT, 'for-each-ref', '--format=%(contents:signature)', 'refs/tags/' + tag)
+    if signature:
+        require(body.endswith('\n' + signature) and re.fullmatch(
+            r'-----BEGIN (PGP|SSH) SIGNATURE-----\n.+\n-----END \1 SIGNATURE-----',
+            signature, re.DOTALL), 'Unexpected tag signature format')
+        body = body.removesuffix('\n' + signature).rstrip()
     payload = body.partition('\n\n')[2]
     require(payload, 'Missing release acceptance summary')
     summary = json.loads(payload)

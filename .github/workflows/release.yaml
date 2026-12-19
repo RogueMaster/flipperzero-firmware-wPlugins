@@ -30,6 +30,7 @@ jobs:
           [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           sha=$(git rev-parse HEAD)
           test "$(git rev-parse "refs/tags/$RELEASE_TAG^{commit}")" = "$sha"
+          git merge-base --is-ancestor "$sha" refs/remotes/origin/main
           python3 scripts/acceptance.py --verify-tag "$RELEASE_TAG"
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
           echo "tag_object=$(git rev-parse "refs/tags/$RELEASE_TAG")" >> "$GITHUB_OUTPUT"

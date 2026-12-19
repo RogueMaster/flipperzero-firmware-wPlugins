@@ -485,6 +485,25 @@ static void pcapng_every_storage_operation(void) {
     printf("PCAPNG storage: %u individual I/O failure points checked\n", operations);
 }
 
+static void failed_log_open_retry(void) {
+    FwStore s;
+    init(&s);
+    File* log = storage_file_alloc(&storage);
+    const char* path = FW_LOGS "/session_000001.log";
+    fail_open = true;
+    CHECK(!fw_store_create(log, path));
+    CHECK(!storage_file_is_open(log) && !open_files);
+    fail_open = false;
+    CHECK(fw_store_create(log, path));
+    CHECK(!fw_store_create(log, path));
+    CHECK(storage_file_is_open(log) && open_files == 1);
+    CHECK(storage_file_close(log));
+    CHECK(!fw_store_create(log, path));
+    CHECK(!storage_file_is_open(log) && !open_files);
+    storage_file_free(log);
+    cleanup(&s);
+}
+
 static void failed_capture_open_retry(void) {
     for(unsigned mode = 0; mode < 3; ++mode) {
         FwStore s;
@@ -600,6 +619,7 @@ static void repeated_automation_storage(void) {
 }
 
 int main(void) {
+    failed_log_open_retry();
     failed_capture_open_retry();
     repeated_automation_storage();
     pcapng_every_storage_operation();

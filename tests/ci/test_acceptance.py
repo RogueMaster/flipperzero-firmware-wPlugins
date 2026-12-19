@@ -2,6 +2,7 @@
 import contextlib
 import io
 import json
+import ntpath
 import re
 import subprocess
 import sys
@@ -9,6 +10,7 @@ import tempfile
 import unittest
 from copy import deepcopy
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -32,9 +34,14 @@ class Fixture:
         self.banner = b'\r\nFZ WiFi Companion 1.2 - use sd help or help\r\n> '
         self.commands = []
         self.drop_health = False
+        self.drop_ack = False
+        self.board = b'profile=wifi state=clean'
         self.corrupt_log = False
 
     def monotonic(self):
+        return self.now
+
+    def perf_counter(self):
         return self.now
 
     def sleep(self, duration):
@@ -71,9 +78,13 @@ class Fixture:
         elif command.startswith(b'loader open ') and command.endswith(b' --hil'):
             self.launches += 1
             self.buffer += self.banner
-        elif command == b'sd hil exit':
+        elif command in (b'sd hil exit', b'sd hil\rsd hil exit'):
+            if command.startswith(b'sd hil\r'):
+                self.write(b'sd hil\r')
             self.exits += 1
-            self.buffer += b'\r\nHIL Back\r\n> Hello\r\n>: '
+            if not self.drop_ack:
+                self.buffer += b'\r\nHIL Back\r\n> '
+            self.buffer += b'Hello\r\n>: '
         elif command in (b'sd hil 63', b'sd hil 65'):
             self.buffer += b'\r\n' + b'X' * (57 if command.endswith(b'63') else 59) + b'\r\n> '
         elif command in (b'sd hil', b'sd hil\rsd hil'):
@@ -89,7 +100,7 @@ class Fixture:
         elif command == b'status':
             self.buffer += b'\r\nSTATUS radio=idle aps=0\r\n> '
         elif command == b'version':
-            self.buffer += b'\r\nVERSION schema=1 app=fz-wifi version=1.2 git=unknown\r\n> '
+            self.buffer += b'\r\nVERSION schema=1 app=fz-wifi version=1.2 git=unknown ' + self.board + b'\r\n> '
         elif command == b'sd info':
             self.buffer += b'\r\nSD total=2048 free=1024 bytes\r\n> '
         elif command == b'sd log on':
@@ -117,6 +128,36 @@ def simulate(port, report):
 
 
 class HardwareTests(unittest.TestCase):
+    def test_device_selection_and_versioned_fap_paths(self):
+        port = SimpleNamespace(device='COM5', vid=0x0483, pid=0x5740, serial_number='FLIP_mock')
+        with patch.object(hil.os, 'path', ntpath):
+            self.assertEqual(hil.flipper_port('com5', [port]), 'COM5')
+            port.vid = 0
+            with self.assertRaises(ValueError):
+                hil.flipper_port('COM5', [port])
+        self.assertTrue(hil.APP_PATH.fullmatch('/ext/test.1/companion-1.0.0.fap'))
+        for path in ('/ext/../other.fap', '/ext/app.fap\r', '/ext/foo" --hil.fap'):
+            self.assertFalse(hil.APP_PATH.fullmatch(path))
+
+    def test_missing_exit_ack_fails_even_if_cli_returns(self):
+        port = Fixture()
+        port.drop_ack = True
+        with self.assertRaisesRegex(ValueError, 'acknowledgement'):
+            simulate(port, gate.new_report(IDENTITY, False))
+        self.assertIn(b'sd hil\rsd hil exit\r', port.commands)
+        self.assertEqual(port.exits, 1)
+
+    def test_board_identity_changes_and_ambiguous_fields_fail(self):
+        port = Fixture()
+        port.buffer = b''
+        bench = hil.Bench(port, gate.new_report(IDENTITY, False), hil.APP)
+        bench.board_version()
+        for value in (b'profile=wifi_legacy state=clean', b'profile=wifi state=dirty',
+                      b'profile=wifi state=clean state=clean', b'profile=wifi'):
+            port.board = value
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                bench.board_version()
+
     def test_smoke_is_always_ineligible(self):
         port = Fixture()
         report = gate.new_report(IDENTITY, True)
@@ -167,7 +208,6 @@ class HardwareTests(unittest.TestCase):
             bench.soak(5)
 
     def test_missing_flipper_leaves_a_blocked_report(self):
-        from types import SimpleNamespace
         serial_tools = SimpleNamespace(list_ports=SimpleNamespace(comports=list))
         modules = {'serial': SimpleNamespace(), 'serial.tools': serial_tools}
         with tempfile.TemporaryDirectory() as temp, patch.dict(sys.modules, modules), \
@@ -249,13 +289,20 @@ class ReleaseGateTests(unittest.TestCase):
                     report = deepcopy(self.report)
                     report['review'][case][key] = value
                     gate.attest(report, IDENTITY)
-        for field in ('source', 'git', 'board', 'api', 'flipper', 'target'):
+        for field in self.report['device']:
             with self.subTest(field=field), self.assertRaises(ValueError):
                 report = deepcopy(self.report)
                 report['device'][field] = ''
                 gate.attest(report, IDENTITY)
         with self.assertRaises(ValueError):
             gate.attest(dict(self.report, approved_by=''), IDENTITY)
+        for changes in ({'unexpected': 'extra'}, {'actual': 1}, {'evidence': []}):
+            with self.assertRaises(ValueError):
+                report = deepcopy(self.report)
+                report['review']['REG-01'].update(changes)
+                gate.attest(report, IDENTITY)
+        with self.assertRaises(ValueError):
+            gate.attest(dict(self.report, device=dict(self.report['device'], extra='x')), IDENTITY)
         for field, value in (('mode', 'smoke'), ('interruption', 'disconnect'),
                              ('finished_utc', '2026-01-01T10:59:59+00:00')):
             with self.subTest(field=field), self.assertRaises(ValueError):
@@ -293,6 +340,15 @@ class ReleaseGateTests(unittest.TestCase):
                 gate.main()
             git('tag', '-fa', tag, '-F', str(private.with_suffix('.tag.txt')))
             gate.verify_tag(tag, expected)
+            annotation = private.with_suffix('.tag.txt').read_text()
+            for kind in ('SSH', 'PGP'):
+                # Exercise Git's signature boundary, independent of key availability.
+                block = f'-----BEGIN {kind} SIGNATURE-----\nfixture\n-----END {kind} SIGNATURE-----'
+                git('tag', '-fa', tag, '-m', annotation + block)
+                gate.verify_tag(tag, expected)
+                git('tag', '-fa', tag, '-m', annotation + block + '\nextra text')
+                with self.assertRaises(ValueError):
+                    gate.verify_tag(tag, expected)
             with self.assertRaises(ValueError):
                 gate.verify_tag(tag, IDENTITY)
             (gate.ROOT / 'docs/acceptance.md').write_text('Changed')

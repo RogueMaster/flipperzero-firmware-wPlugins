@@ -40,7 +40,7 @@ typedef struct {
     uint8_t usb_packet[CDC_DATA_SZ];
     bool usb_zlp_pending;
     bool usb_lost, board_ready, exit_requested, last_cr, input_invalid, reset_after_abort;
-    bool elapsed_only, hil;
+    bool elapsed_only, hil, hil_exit_queued;
     FwClockSource capture_clock;
     uint32_t exit_at, epoch, epoch_set_at, text_started_at;
     char input_line[128];
@@ -360,7 +360,7 @@ static void log_enable(App* a) {
         snprintf(path, sizeof(path), FW_LOGS "/session_%06u.log", i);
         if(storage_common_exists(a->store.storage, path))
             continue;
-        if(storage_file_open(a->log, path, FSAM_WRITE, FSOM_CREATE_NEW))
+        if(fw_store_create(a->log, path))
             say(a, path);
         else
             say(a, "error: cannot create session log");
@@ -406,6 +406,7 @@ static void hil_command(App* a, const char* option) {
         say(a, "error: HIL exit requires idle Home");
         return;
     }
+    a->hil_exit_queued = true;
     say(a, "HIL Back");
 }
 
@@ -600,7 +601,7 @@ static void terminal_command(App* a, char* command) {
 }
 
 static void usb_input(App* a, const uint8_t* bytes, size_t size) {
-    for(size_t i = 0; i < size; ++i) {
+    for(size_t i = 0; i < size && !a->hil_exit_queued; ++i) {
         uint8_t c = bytes[i];
         if(c == '\n' && a->last_cr) {
             a->last_cr = false;
@@ -675,26 +676,36 @@ static void usb_session_reset(App* a) {
     }
 }
 
+/* True while the host still has bytes or a transfer terminator outstanding. */
+static bool usb_transmit(App* a) {
+    if(!atomic_load(&a->usb_ready))
+        return false;
+    if(atomic_load(&a->usb_busy))
+        return true;
+    size_t size = furi_stream_buffer_receive(a->usb_tx, a->usb_packet, sizeof(a->usb_packet), 0);
+    /* A full packet leaves the host read open. Once it completes, send queued
+     * data if available, otherwise terminate the transfer with one ZLP. */
+    if(size || a->usb_zlp_pending) {
+        a->usb_zlp_pending = size == sizeof(a->usb_packet);
+        atomic_store(&a->usb_busy, true);
+        furi_hal_cdc_send(0, a->usb_packet, (uint16_t)size);
+        return true;
+    }
+    if(a->usb_lost) {
+        a->usb_lost = false;
+        say(a, "Terminal output overflowed; SD recording status is independent");
+        return true;
+    }
+    return false;
+}
+
 static void usb_poll(App* a) {
     usb_session_reset(a);
     uint8_t bytes[64];
     int32_t count = furi_hal_cdc_receive(0, bytes, sizeof(bytes));
     if(count > 0 && atomic_load(&a->usb_ready))
         usb_input(a, bytes, (size_t)count);
-    if(!atomic_load(&a->usb_busy) && atomic_load(&a->usb_ready)) {
-        size_t size =
-            furi_stream_buffer_receive(a->usb_tx, a->usb_packet, sizeof(a->usb_packet), 0);
-        /* A full packet leaves the host read open. Once it completes, send queued
-         * data if available, otherwise terminate the transfer with one ZLP. */
-        if(size || a->usb_zlp_pending) {
-            a->usb_zlp_pending = size == sizeof(a->usb_packet);
-            atomic_store(&a->usb_busy, true);
-            furi_hal_cdc_send(0, a->usb_packet, (uint16_t)size);
-        } else if(a->usb_lost) {
-            a->usb_lost = false;
-            say(a, "Terminal output overflowed; SD recording status is independent");
-        }
-    }
+    usb_transmit(a);
 }
 
 /* Fit unexpected long status/error strings to the physical display. */
@@ -1147,6 +1158,14 @@ int32_t fz_wifi_companion_app(void* context) {
                 screen_at = now;
             }
             furi_delay_ms(2);
+        }
+        /* Back may be processed before an earlier packet or our acknowledgement
+         * completes. Drain TX only, while callbacks are still installed. */
+        if(a->hil_exit_queued) {
+            uint32_t started = furi_get_tick();
+            while(furi_get_tick() - started < 500 && !atomic_load(&a->usb_reset) &&
+                  usb_transmit(a))
+                furi_delay_ms(1);
         }
         /* Release UART-owned jobs on exit, including manually started board jobs. */
         board_send(a, "stop");
