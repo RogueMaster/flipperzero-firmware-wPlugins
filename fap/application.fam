@@ -7,12 +7,90 @@ App(
     entry_point="ghost5_app",
     stack_size=3 * 1024,
     fap_category="GPIO",
-    fap_version="2.9.0",
+    fap_version="3.0.0",
     fap_icon="ghost_icon.png",  # 5Ghost brand icon (task17)
     fap_description="Companion app for the 5Ghost BW16 dual-band Wi-Fi module",
     fap_author="PINGEQUA",
     fap_weburl="https://github.com/pingequalab/5ghost-wifi-lab",
     fap_icon_assets="images",  # Image assets to compile for this application
     fap_file_assets="files",  # bundle example portals (files/portals/*.html) -> /ext/apps_assets/<appid>/
+    sources=[
+        "*.c*",
+        "!plugins",
+        "!capture_quality.c",
+        "!pmkid_report.c",
+        "!evidence_pack.c",
+        "!evil_funnel.c",
+        "!reveal_feedback.c",
+        "!oui_lookup.c",
+    ],  # Keep .fal plugins and offloaded portal/wifi/audit engines out of host .fap RAM image
     fap_libs=["assets", "hwdrivers"],
+)
+
+App(
+    appid="5ghost_plugin_ble",
+    name="5Ghost BLE Plugin",
+    apptype=FlipperAppType.PLUGIN,
+    entry_point="g5_ble_plugin_ep",
+    requires=["5ghost_wifi_lab"],
+    sources=["plugins/ble/*.c"],
+    fal_embedded=True,
+    fap_version="3.0.0",
+)
+
+App(
+    appid="5ghost_plugin_rgb",
+    name="5Ghost RGB Plugin",
+    apptype=FlipperAppType.PLUGIN,
+    entry_point="g5_rgb_plugin_ep",
+    requires=["5ghost_wifi_lab"],
+    sources=["plugins/rgb/*.c"],
+    fal_embedded=True,
+    fap_version="3.0.0",
+)
+
+App(
+    appid="5ghost_plugin_audit",
+    name="5Ghost Audit Plugin",
+    apptype=FlipperAppType.PLUGIN,
+    entry_point="g5_audit_plugin_ep",
+    requires=["5ghost_wifi_lab"],
+    sources=[
+        "plugins/audit/*.c",
+        "capture_quality.c",
+        "pmkid_report.c",
+        "evidence_pack.c",
+    ],
+    cdefines=["G5_AUDIT_PLUGIN_ONLY"],
+    fal_embedded=True,
+    fap_version="3.0.0",
+)
+
+App(
+    appid="5ghost_plugin_portal",
+    name="5Ghost Portal Plugin",
+    apptype=FlipperAppType.PLUGIN,
+    entry_point="g5_portal_plugin_ep",
+    requires=["5ghost_wifi_lab"],
+    sources=[
+        "plugins/portal/*.c",
+        "evil_funnel.c",
+    ],
+    fal_embedded=True,
+    fap_version="3.0.0",
+)
+
+App(
+    appid="5ghost_plugin_wifi",
+    name="5Ghost WiFi Plugin",
+    apptype=FlipperAppType.PLUGIN,
+    entry_point="g5_wifi_plugin_ep",
+    requires=["5ghost_wifi_lab"],
+    sources=[
+        "plugins/wifi/*.c",
+        "reveal_feedback.c",
+        "oui_lookup.c",
+    ],
+    fal_embedded=True,
+    fap_version="3.0.0",
 )

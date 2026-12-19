@@ -12,8 +12,9 @@
  * The size of the ring buffer.  This is the maximum number of bytes that can be stored in the
  * buffer.  If the buffer is full, the oldest data will be overwritten.
 */
-// Longest BW16 protocol line is HSFRAME (~700B); 1536B keeps >2x headroom while saving 2.5KB heap.
-static const uint32_t ring_buffer_size = 1536;
+// Longest BW16 V3 protocol line is a 512B HSBEACON (~1035B); 3072B holds nearly
+// 3 full-size 512B frames back-to-back during CAPSTOP flush bursts.
+static const uint32_t ring_buffer_size = 3072;
 
 /**
  * A ring buffer.  This is used to store data received from the UART.  The data is stored in a
@@ -85,11 +86,11 @@ size_t ring_buffer_available(RingBuffer* rb) {
             // Empty buffer has size - 1 available bytes
             available = ring_buffer_size - 1;
         } else if(rb->ring_buffer_read > rb->ring_buffer_write) {
-            // Write can go up to read - 1
-            available = rb->ring_buffer_read - rb->ring_buffer_write;
+            // Write can go up to read - 1 (leave 1 sentinel byte to distinguish full from empty)
+            available = (rb->ring_buffer_read - rb->ring_buffer_write) - 1;
         } else {
             // Write can go up to end of buffer, then from start to read - 1
-            available = (ring_buffer_size - rb->ring_buffer_write) + rb->ring_buffer_read;
+            available = (ring_buffer_size - rb->ring_buffer_write) + rb->ring_buffer_read - 1;
         }
 
         furi_mutex_release(rb->mutex);

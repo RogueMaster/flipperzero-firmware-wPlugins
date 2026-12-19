@@ -5,6 +5,7 @@
 #include <stdint.h>
 
 #define G5_CQ_MAX_RECORDS 16
+#define G5_CQ_MAX_FRAME_BYTES 512u
 
 typedef enum {
     G5CqIngestAccepted = 0,
@@ -59,7 +60,7 @@ typedef struct {
     bool beacon_valid;
     G5CqRecord records[G5_CQ_MAX_RECORDS];
     uint8_t record_count;
-    uint8_t wire_count;
+    uint16_t wire_count;
     uint8_t duplicate_count;
     uint8_t wrong_target_count;
     uint8_t malformed_count;
@@ -84,9 +85,14 @@ bool g5_cq_hex_decode_exact(
 G5CqIngestResult
     g5_cq_ingest_frame(G5CaptureQuality* quality, const uint8_t* frame, size_t length);
 
+/* Record a decoded HSFRAME that arrived over UART but could not fit into the PCAP buffer.
+ * Keeps wire_count aligned with firmware HSDONE:<N> without creating an unsaved pair. */
+void g5_cq_note_wire_overflow(G5CaptureQuality* quality);
+
 bool g5_cq_ingest_beacon(G5CaptureQuality* quality, const uint8_t* frame, size_t length);
 
 bool g5_cq_has_pair(const G5CaptureQuality* quality);
+bool g5_cq_ready_to_autostop(const G5CaptureQuality* quality);
 uint8_t g5_cq_message_mask(const G5CaptureQuality* quality);
 G5CqResult g5_cq_finish(G5CaptureQuality* quality, int reported_count);
 const char* g5_cq_result_name(G5CqResult result);

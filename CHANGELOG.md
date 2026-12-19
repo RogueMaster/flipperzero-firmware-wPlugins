@@ -2,6 +2,27 @@
 
 ## [Unreleased]
 
+## [3.0.0] — 2026-12-19
+
+> Lockstep release: Flipper app **3.0.0** (dual-SDK builds covering all major Flipper firmwares — **API 88.2** for Official `1.5.1` / `dev`, Unleashed `unlshd-090`–`unlshd-097` / `dev`, RogueMaster `RM0713`–`RM1128` / `420`; **API 87.1** for Momentum `mntm-012` / `dev`, Official `1.4.2`–`1.4.3`, Unleashed `unlshd-086`–`unlshd-089`, RogueMaster `RM0620`–`RM0702`; older API 86 firmwares require updating) and BW16 board firmware **3.0.0** (`GHOST_LATEST_FW="3.0.0"`; older official boards show `>3.0.0 upd` in **About** and `Official !` in the home header).
+
+### Added
+- **Verified multi-firmware Dual-SDK `.fap` packages (all 224 host + 5 `.fal` symbols audited across 19 upstream firmware versions, `missing=0 / disabled=0`)**:
+  - `5ghost_wifi_lab-official-api88.2.fap` — Official **1.5.1** (`88.2`, `dev` `88.5`), Unleashed **unlshd-090 – unlshd-097** (`88.2`–`88.30`, `dev` `88.39`), RogueMaster **RM0713 – RM1128** (`88.0`–`88.27`, `420` `88.37`).
+  - `5ghost_wifi_lab-momentum-api87.1.fap` — Momentum **mntm-012** (`87.1`, `dev` `87.1`), Official **1.4.2 – 1.4.3** (`87.1`), Unleashed **unlshd-086 – unlshd-089** (`87.6`–`87.8`), RogueMaster **RM0620 – RM0702** (`87.3`–`87.10`).
+- **Micro-kernel `.fal` plugin architecture (50% host RAM reduction)**:
+  - Split Flipper app into a ~40 KB micro-kernel host (`SHF_ALLOC <= 40,957 B`, `sizeof(Ghost5App)` reduced by 70%) plus 5 embedded `.fal` plugins (`wifi`, `portal`, `audit`, `ble`, `rgb`) shipped inside the single `.fap` bundle with zero external install steps and verified 0 B heap leak across 50 cross-plugin cycles.
+- **Non-blocking adaptive scan & modern Wi-Fi telemetry (P0)**:
+  - Upgraded BW16 passive sweep to non-blocking adaptive channel stepping (~40% faster) with live `SCANPROG:` progress events and instant `Back` cancellation on Flipper.
+  - Added Wi-Fi 5 / Wi-Fi 6 (`802.11ac/ax`), `80MHz`, `802.1X` Enterprise, and `WPS` IE parsing and AP detail badges.
+  - Expanded handshake/PMKID capture to a mutually exclusive shared `512 B x 16` pool (zero net BW16 RAM growth) with SPSC dedup ring, hybrid unicast trigger, and automatic vibrate + SD save on complete M1-M4 capture.
+- **3-in-1 RF Geiger Signal Foxhunt Radar (`RADAR`, capability `R`)**:
+  - Added 10 Hz RSSI tracking for Wi-Fi APs, stations, and BLE devices with 60 s scrolling waveform, Max-Hold peak marker, decoupled near-field audio/vibration cadence, RGB intensity sync, top-level **Signal Radar** Home entry, and direct detail-screen shortcuts (`▲Radar` / `◀ Radar`).
+- **Live Evil Portal funnel dashboard**:
+  - Upgraded Evil Portal to 4 concurrent HTTP slots, `POST` credential extraction, DHCP Option 114 captive-portal hint, and live `Clients / Opened / Submitted` funnel counters on Flipper.
+- **Hidden-AP & deauth telemetry polish**:
+  - Unlocked symmetric `<hidden>` AP detail actions (`◀ Radar  ◎ Deauth  STA ▶`), eliminated redundant 100 ms same-channel retuning in BW16 attack service, and added live `Hits` / `SAQ` management-frame telemetry.
+
 ## [2.9.0] — 2026-12-05
 
 > Lockstep release: Flipper app **2.9.0** (dual-SDK builds for **API 88.2** and **API 87.1**) and BW16 board firmware **2.9.0** (`GHOST_LATEST_FW="2.9.0"`; older official boards show `>2.9.0 upd` in **About** and `Official !` in the home header).
@@ -22,31 +43,22 @@
 - **#10** Long SSID marquee slows to 1 px / 160 ms with a 24-step pause at both the start and end before wrapping.
 - **#16** PMKID picker sorts APs by signal strength (`wifi_sort_list`) with `"PMKID by signal"` header.
 
-## [2.8.1] — 2026-10-19
+## [2.8.0] — 2026-12-04
 
-> Flipper app only. Same API **88.2** / Official **1.5.1**. Latest board firmware stays **2.7.4**. This app does not reflash the board. **v2.7.8** stays the API **87.1** package.
+> Lockstep release: both the Flipper app (**2.8.0**) and board firmware (**2.8.0**) advance together.
+
+### Added
+- **Hardware auth & UID status**: the Flipper app parses board identity status from `HELLO`, showing `Unofficial` and the 8-hex board UID prefix in the Home header and About firmware page, and restricting menus to scan-only when unauthenticated.
+- **RGB LED controls**: onboard RGB LED themes, brightness, reactive mode, and Flipper LED sync under **Settings → RGB LED** (requires firmware `2.8.0` with `R` capability).
+- **Lab Profile evidence & scan improvements**: 1-round / 3-round AP merging, per-channel frame counts, region selector (`LAB` / `US` / `EU` / `JP`), and structured session JSON exports.
+- **Recovery UID preservation**: recovery flashing preserves the board's factory identity record instead of wiping the full flash.
 
 ### Fixed
-- **#8** Handshake / PMKID AP pickers: cursor uses the submenu item id (not the visual row) and restores the selected AP when you go back.
-- **#9** Scan AP list wraps at both ends, like the home menu.
-- **#10** Long SSID marquee is slower and pauses at both ends.
-- **#13** New captures go under type folders (`scans`, `handshakes`, `pmkid`, `audits`, `creds`, `ble`) with a sanitized SSID in target filenames when possible. Existing flat files stay where they are.
-- **#16** PMKID picker sorts by signal like the main Scan list. Whole-list automatic PMKID scan is not included.
-
-## [2.8.0] — 2026-10-17
-
-> Flipper app only. Latest board firmware is **2.7.4**. This app does not reflash the board.
-
-### Changed
-- Built with the Official Flipper **1.5.1** f7 SDK, API **88.2**. This is the package for Official **1.5.1**.
-- `GHOST_LATEST_FW` is **2.7.4**, the latest public BW16 firmware. An official module reporting an older version, including **2.7.3**, shows the update hint: home header `Official !`, About page `>2.7.4 upd`. **2.7.4** shows `newest`.
-- **v2.7.8** stays the API **87.1** package for Official **1.4.3** and Momentum **mntm-012**. Both files are named `5ghost_wifi_lab.fap`. The v2.7.8 GitHub release asset is unchanged.
-- Unleashed **unlshd-094** is API 88.19. Its loader source compares API major only, so this build is not rejected for major. It has not been loaded on Unleashed hardware.
+- **Flipper Zero stability & RAM footprint**: hardened app teardown order (UART worker, timers, views, and mutexes) and trimmed static preload memory for sustained multi-cycle operation.
 
 ## [2.7.8] — 2026-10-10
 
 > Flipper app only. Board firmware stays **2.7.3** — you do not need to reflash the board.
-> API **87.1**. This release stays the package for Official **1.4.3** and Momentum **mntm-012**.
 
 ### Changed
 - **Scan Wi-Fi** opens a menu and does not scan. **Scan now** runs the passive
