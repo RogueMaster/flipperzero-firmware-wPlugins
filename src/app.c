@@ -4,6 +4,7 @@
 #include "about.h"
 #include "about_info.h"
 #include "version.h"
+#include "fw_build_info.h"
 #include "menu_status.h"
 #include "traffic_view.h"
 #include "auto_view.h"
@@ -39,7 +40,7 @@ typedef struct {
     uint8_t usb_packet[CDC_DATA_SZ];
     bool usb_zlp_pending;
     bool usb_lost, board_ready, exit_requested, last_cr, input_invalid, reset_after_abort;
-    bool elapsed_only;
+    bool elapsed_only, hil, hil_exit_queued;
     FwClockSource capture_clock;
     uint32_t exit_at, epoch, epoch_set_at, text_started_at;
     char input_line[128];
@@ -354,18 +355,57 @@ static void log_enable(App* a) {
         say(a, "error: SD unavailable");
         return;
     }
-    char path[100];
-    for(unsigned i = 1; i <= 999999; ++i) {
-        snprintf(path, sizeof(path), FW_LOGS "/session_%06u.log", i);
-        if(storage_common_exists(a->store.storage, path))
-            continue;
-        if(storage_file_open(a->log, path, FSAM_WRITE, FSOM_CREATE_NEW))
-            say(a, path);
-        else
-            say(a, "error: cannot create session log");
+    char path[FW_LOG_PATH_SIZE];
+    if(!fw_store_log_path(a->store.storage, path))
+        say(a, "error: no unused log filename");
+    else if(fw_store_create(a->log, path))
+        say(a, path);
+    else
+        say(a, "error: cannot create session log");
+}
+
+static bool board_idle(App* a, uint32_t now) {
+    return a->board_ready && !a->board_info.pending &&
+           !fw_discovery_active(&a->discovery) && !fw_traffic_active(&a->traffic) &&
+           !fw_auto_active(&a->automation) && !fw_batch_active(&a->batch) &&
+           fw_menu_status_operation(&a->menu_status, &a->recorder, now) == FwMenuIdle;
+}
+
+/* Only an explicit loader launch enables these controls. All require idle Home. */
+static void hil_command(App* a, const char* option) {
+    if(a->menu.page != FwMenuHome || a->exit_requested || storage_file_is_open(a->log) ||
+       !board_idle(a, furi_get_tick()) || furi_message_queue_get_count(a->input)) {
+        say(a, "error: HIL requires idle Home");
         return;
     }
-    say(a, "error: no unused log filename");
+    if(!option) {
+        char text[FW_HIL_BODY_SIZE + 1];
+        fw_hil_health(text, FW_BUILD_GIT, FW_BUILD_STATE, furi_get_tick(), memmgr_get_free_heap());
+        say(a, text);
+        return;
+    }
+    if(!strcmp(option, "63") || !strcmp(option, "65")) {
+        /* The two CRLFs and prompt account for six bytes of the reply. */
+        char payload[65 - 6 + 1];
+        memset(payload, 'X', sizeof(payload));
+        payload[(!strcmp(option, "63") ? 63 : 65) - 6] = 0;
+        say(a, payload);
+        return;
+    }
+    if(strcmp(option, "exit")) {
+        sd_help(a);
+        return;
+    }
+
+    /* Exercise the same Home -> Back path and normal shutdown as the user.
+     * Never turn a bench exit into cancellation of a job. */
+    InputEvent back = {.type = InputTypeShort, .key = InputKeyBack};
+    if(furi_message_queue_put(a->input, &back, 0) != FuriStatusOk) {
+        say(a, "error: HIL exit requires idle Home");
+        return;
+    }
+    a->hil_exit_queued = true;
+    say(a, "HIL Back");
 }
 
 static void sd_command(App* a, char* command) {
@@ -385,7 +425,9 @@ static void sd_command(App* a, char* command) {
         say(a, "error: too many arguments");
         return;
     }
-    if(argc == 1 || (argc == 2 && (!strcmp(words[1], "help") || !strcmp(words[1], "--help")))) {
+    if(a->hil && (argc == 2 || argc == 3) && !strcmp(words[1], "hil")) {
+        hil_command(a, argc == 3 ? words[2] : NULL);
+    } else if(argc == 1 || (argc == 2 && (!strcmp(words[1], "help") || !strcmp(words[1], "--help")))) {
         sd_help(a);
     } else if(argc == 2 && !strcmp(words[1], "status"))
         sd_status(a);
@@ -557,7 +599,7 @@ static void terminal_command(App* a, char* command) {
 }
 
 static void usb_input(App* a, const uint8_t* bytes, size_t size) {
-    for(size_t i = 0; i < size; ++i) {
+    for(size_t i = 0; i < size && !a->hil_exit_queued; ++i) {
         uint8_t c = bytes[i];
         if(c == '\n' && a->last_cr) {
             a->last_cr = false;
@@ -632,26 +674,36 @@ static void usb_session_reset(App* a) {
     }
 }
 
+/* True while the host still has bytes or a transfer terminator outstanding. */
+static bool usb_transmit(App* a) {
+    if(!atomic_load(&a->usb_ready))
+        return false;
+    if(atomic_load(&a->usb_busy))
+        return true;
+    size_t size = furi_stream_buffer_receive(a->usb_tx, a->usb_packet, sizeof(a->usb_packet), 0);
+    /* A full packet leaves the host read open. Once it completes, send queued
+     * data if available, otherwise terminate the transfer with one ZLP. */
+    if(size || a->usb_zlp_pending) {
+        a->usb_zlp_pending = size == sizeof(a->usb_packet);
+        atomic_store(&a->usb_busy, true);
+        furi_hal_cdc_send(0, a->usb_packet, (uint16_t)size);
+        return true;
+    }
+    if(a->usb_lost) {
+        a->usb_lost = false;
+        say(a, "Terminal output overflowed; SD recording status is independent");
+        return true;
+    }
+    return false;
+}
+
 static void usb_poll(App* a) {
     usb_session_reset(a);
     uint8_t bytes[64];
     int32_t count = furi_hal_cdc_receive(0, bytes, sizeof(bytes));
     if(count > 0 && atomic_load(&a->usb_ready))
         usb_input(a, bytes, (size_t)count);
-    if(!atomic_load(&a->usb_busy) && atomic_load(&a->usb_ready)) {
-        size_t size =
-            furi_stream_buffer_receive(a->usb_tx, a->usb_packet, sizeof(a->usb_packet), 0);
-        /* A full packet leaves the host read open. Once it completes, send queued
-         * data if available, otherwise terminate the transfer with one ZLP. */
-        if(size || a->usb_zlp_pending) {
-            a->usb_zlp_pending = size == sizeof(a->usb_packet);
-            atomic_store(&a->usb_busy, true);
-            furi_hal_cdc_send(0, a->usb_packet, (uint16_t)size);
-        } else if(a->usb_lost) {
-            a->usb_lost = false;
-            say(a, "Terminal output overflowed; SD recording status is independent");
-        }
-    }
+    usb_transmit(a);
 }
 
 /* Fit unexpected long status/error strings to the physical display. */
@@ -786,11 +838,7 @@ static void menu_input(App* a, const InputEvent* event, uint32_t now) {
     if(action == FwMenuNone)
         return;
     if(action == FwMenuBoardInfo) {
-        bool idle = a->board_ready && !a->input_used && !a->input_invalid &&
-            !fw_recorder_active(&a->recorder) && !fw_discovery_active(&a->discovery) &&
-            !fw_traffic_active(&a->traffic) && !fw_auto_active(&a->automation) &&
-            !fw_batch_active(&a->batch) &&
-            fw_menu_status_operation(&a->menu_status, &a->recorder, now) == FwMenuIdle;
+        bool idle = !a->input_used && !a->input_invalid && board_idle(a, now);
         fw_board_info_request(&a->board_info, now, idle, board_send, a);
         return;
     }
@@ -966,8 +1014,8 @@ static void board_sync(App* a) {
 }
 
 int32_t fz_wifi_companion_app(void* context) {
-    UNUSED(context);
     App* a = calloc(1, sizeof(App));
+    a->hil = context && !strcmp(context, "--hil");
     a->uart_rx = furi_stream_buffer_alloc(UartRxCapacity, 1);
     /* Terminal output is best effort; SD capture retains the full UART queue. */
     a->usb_tx = furi_stream_buffer_alloc(UsbTxCapacity, 1);
@@ -998,15 +1046,10 @@ int32_t fz_wifi_companion_app(void* context) {
     Expansion* expansion = furi_record_open(RECORD_EXPANSION);
     expansion_disable(expansion);
     CliVcp* cli = furi_record_open(RECORD_CLI_VCP);
-    FuriHalUsbInterface* saved_usb = furi_hal_usb_get_config();
-    bool usb_configured = false, cli_disabled = false;
+    FuriHalUsbInterface* saved_usb = NULL;
     a->serial = furi_hal_serial_control_acquire(FuriHalSerialIdUsart);
-    if(a->serial && !furi_hal_usb_is_locked()) {
-        cli_vcp_disable(cli);
-        cli_disabled = true;
-        usb_configured = furi_hal_usb_set_config(&usb_cdc_single, NULL);
-    }
-    if(!a->serial || !usb_configured) {
+    bool usb_configured = a->serial && fw_usb_acquire(cli, &saved_usb);
+    if(!usb_configured) {
         furi_mutex_acquire(a->screen_lock, FuriWaitForever);
         a->menu.page = FwMenuStartupError;
         fw_menu_view(&a->menu, &a->discovery, 0, &a->screen);
@@ -1105,6 +1148,14 @@ int32_t fz_wifi_companion_app(void* context) {
             }
             furi_delay_ms(2);
         }
+        /* Back may be processed before an earlier packet or our acknowledgement
+         * completes. Drain TX only, while callbacks are still installed. */
+        if(a->hil_exit_queued) {
+            uint32_t started = furi_get_tick();
+            while(furi_get_tick() - started < 500 && !atomic_load(&a->usb_reset) &&
+                  usb_transmit(a))
+                furi_delay_ms(1);
+        }
         /* Release UART-owned jobs on exit, including manually started board jobs. */
         board_send(a, "stop");
         board_send(a, "capture discard");
@@ -1116,9 +1167,7 @@ int32_t fz_wifi_companion_app(void* context) {
     if(a->serial)
         furi_hal_serial_control_release(a->serial);
     if(usb_configured)
-        furi_hal_usb_set_config(saved_usb, NULL);
-    if(cli_disabled)
-        cli_vcp_enable(cli);
+        fw_usb_release(cli, saved_usb);
     expansion_enable(expansion);
     furi_record_close(RECORD_EXPANSION);
     furi_record_close(RECORD_CLI_VCP);

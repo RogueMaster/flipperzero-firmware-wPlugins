@@ -15,13 +15,14 @@ jobs:
     timeout-minutes: 5
     outputs:
       sha: ${{ steps.source.outputs.sha }}
+      tag_object: ${{ steps.source.outputs.tag_object }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
-      - name: Verify and freeze the tag's commit
+      - name: Require ISO 29119 and hardware acceptance for the tagged commit
         id: source
         env:
           RELEASE_TAG: ${{ github.ref_name }}
@@ -29,7 +30,10 @@ jobs:
           [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           sha=$(git rev-parse HEAD)
           test "$(git rev-parse "refs/tags/$RELEASE_TAG^{commit}")" = "$sha"
+          git merge-base --is-ancestor "$sha" refs/remotes/origin/main
+          python3 scripts/acceptance.py --verify-tag "$RELEASE_TAG"
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "tag_object=$(git rev-parse "refs/tags/$RELEASE_TAG")" >> "$GITHUB_OUTPUT"
   checks:
     name: Checks
     needs: source
@@ -78,10 +82,13 @@ jobs:
           ref: ${{ needs.source.outputs.sha }}
           fetch-depth: 0
           persist-credentials: false
-      - name: Verify the release tag still identifies the tested source
+      - name: Verify the release tag and acceptance annotation have not changed
         env:
           RELEASE_TAG: ${{ github.ref_name }}
-        run: test "$(git rev-parse "refs/tags/$RELEASE_TAG^{commit}")" = "$(git rev-parse HEAD)"
+          TAG_OBJECT: ${{ needs.source.outputs.tag_object }}
+        run: |
+          test "$(git rev-parse "refs/tags/$RELEASE_TAG")" = "$TAG_OBJECT"
+          test "$(git rev-parse "refs/tags/$RELEASE_TAG^{commit}")" = "$(git rev-parse HEAD)"
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: device-release
@@ -95,7 +102,7 @@ jobs:
           if gh release view "$RELEASE_TAG" --json isDraft > state.json 2>/dev/null; then
             python3 -c 'import json; assert json.load(open("state.json"))["isDraft"], "Published releases are immutable"'
           else
-            gh release create "$RELEASE_TAG" --draft --verify-tag --title "$RELEASE_TAG" --notes 'Host tests, sanitizer checks, security audits and pinned SDK builds passed. Includes install instructions, source commit and checksums. No live radio/hardware test is performed in CI.'
+            gh release create "$RELEASE_TAG" --draft --verify-tag --title "$RELEASE_TAG" --notes 'Host tests, sanitizers, security checks and pinned SDK builds passed. The release tag includes the required ISO 29119 test review and hardware acceptance summary. Physical tests run separately from CI.'
           fi
           gh release upload "$RELEASE_TAG" release-dist/* --clobber
           gh release edit "$RELEASE_TAG" --draft=false --latest

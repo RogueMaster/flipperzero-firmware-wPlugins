@@ -25,6 +25,54 @@ void fw_store_close(FwStore* s) {
         storage_file_close(s->file);
 }
 
+bool fw_store_create(File* file, const char* path) {
+    if(storage_file_is_open(file))
+        return false;
+    if(storage_file_open(file, path, FSAM_WRITE, FSOM_CREATE_NEW))
+        return true;
+    /* On SDK 1.5.1 even a failed open can retain a backend handle. */
+    if(storage_file_is_open(file))
+        storage_file_close(file);
+    return false;
+}
+
+static void log_path(char path[FW_LOG_PATH_SIZE], unsigned index) {
+    snprintf(path, FW_LOG_PATH_SIZE, FW_LOGS "/session_%06u.log", index);
+}
+
+bool fw_store_log_path(Storage* storage, char path[FW_LOG_PATH_SIZE]) {
+    /* Most cards have a dense sequence starting at one. Find a free upper
+     * bound by doubling, then narrow it without probing every existing log.
+     * Gaps may be skipped. The caller still opens with FSOM_CREATE_NEW. */
+    enum { Last = 999999 };
+    unsigned low = 0, high = 1;
+    for(;;) {
+        log_path(path, high);
+        if(!storage_common_exists(storage, path)) break;
+        if(high == Last) {
+            /* A stray high number must not force a scan of the dense prefix.
+             * Walk back over the occupied tail to find a free upper bound. */
+            while(--high) {
+                log_path(path, high);
+                if(!storage_common_exists(storage, path)) break;
+            }
+            if(!high) return false;
+            low = 0;
+            break;
+        }
+        low = high;
+        high = high > Last / 2 ? Last : high * 2;
+    }
+    while(high - low > 1) {
+        unsigned mid = low + (high - low) / 2;
+        log_path(path, mid);
+        if(storage_common_exists(storage, path)) low = mid;
+        else high = mid;
+    }
+    log_path(path, high);
+    return true;
+}
+
 static void paths(FwStore* s, const char* name) {
     snprintf(s->name, sizeof(s->name), "%s", name);
     snprintf(s->path, sizeof(s->path), FW_CAPTURES "/%s", name);
@@ -78,13 +126,7 @@ bool fw_store_open_budget(FwStore* s, const char* name, unsigned attempts) {
         if(!found)
             return false;
     }
-    if(!storage_file_open(s->file, s->partial, FSAM_WRITE, FSOM_CREATE_NEW)) {
-        /* The SDK marks failed opens as open too. Callers only take ownership
-         * on success, so release the failed attempt before allowing a retry. */
-        fw_store_close(s);
-        return false;
-    }
-    return true;
+    return fw_store_create(s->file, s->partial);
 }
 
 static bool automatic_paths(FwStore* s, const char* ssid, const char* bssid, uint32_t epoch, bool pcapng) {

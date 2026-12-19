@@ -17,6 +17,72 @@ static void* installed_context;
 static unsigned irq_depth, inject_at, delivered, synchronous;
 static bool pending;
 
+/* The 1.5.1 CLI restores the interface that was active before it started. */
+struct FuriHalUsbInterface { unsigned id; };
+struct CliVcp { bool enabled; FuriHalUsbInterface* previous; };
+FuriHalUsbInterface usb_cdc_single;
+static FuriHalUsbInterface* current;
+static bool locked, refuse;
+static unsigned changes, locks;
+
+FuriHalUsbInterface* furi_hal_usb_get_config(void) { return current; }
+bool furi_hal_usb_is_locked(void) { return locked; }
+void furi_hal_usb_lock(void) {
+    CHECK(!locked && !irq_depth);
+    locked = true;
+    ++locks;
+}
+void furi_hal_usb_unlock(void) {
+    CHECK(locked && !irq_depth);
+    locked = false;
+}
+bool furi_hal_usb_set_config(FuriHalUsbInterface* mode, void* context) {
+    CHECK(!context && !irq_depth);
+    if(locked || refuse) return false;
+    if(current != mode) ++changes;
+    current = mode;
+    return true;
+}
+void cli_vcp_disable(CliVcp* cli) {
+    CHECK(cli->enabled && !irq_depth);
+    cli->enabled = false;
+    furi_hal_usb_set_config(cli->previous, NULL);
+}
+void cli_vcp_enable(CliVcp* cli) {
+    CHECK(!cli->enabled && !locked && !irq_depth);
+    cli->enabled = true;
+    cli->previous = current;
+    furi_hal_usb_set_config(&usb_cdc_single, NULL);
+}
+static void usb_handoff(void) {
+    CliVcp cli = {.enabled = true};
+    FuriHalUsbInterface other = {1};
+    FuriHalUsbInterface* saved = NULL;
+    current = &usb_cdc_single;
+    locked = true;
+    CHECK(!fw_usb_acquire(&cli, &saved));
+    CHECK(locked && cli.enabled && locks == 0);
+    locked = false;
+    for(unsigned i = 0; i < 3; ++i) {
+        CHECK(fw_usb_acquire(&cli, &saved));
+        CHECK(!locked && !cli.enabled && saved == &usb_cdc_single && current == saved);
+        fw_usb_release(&cli, saved);
+        CHECK(cli.enabled && !locked && !changes && current == &usb_cdc_single);
+    }
+    CHECK(locks == 3);
+    current = cli.previous = &other;
+    CHECK(fw_usb_acquire(&cli, &saved));
+    CHECK(saved == &other && current == &usb_cdc_single && !cli.enabled);
+    fw_usb_release(&cli, saved);
+    CHECK(cli.enabled && cli.previous == &other && locks == 3);
+    current = &other;
+    refuse = true;
+    CHECK(!fw_usb_acquire(&cli, &saved));
+    CHECK(cli.enabled && !locked && current == &other && locks == 3);
+    refuse = false;
+    puts("PASS: cold and warm CDC handoff, locked mode and failed setup recovery");
+}
+
 static void check_context(void* context, unsigned identity) {
     CHECK(context && ((Context*)context)->identity == identity);
 }
@@ -62,6 +128,7 @@ void furi_hal_cdc_set_callbacks(uint8_t interface, CdcCallbacks* callbacks, void
     interrupt(3);
 }
 int main(void) {
+    usb_handoff();
     for(unsigned cycle = 0; cycle < 10000; ++cycle) {
         Context* a = malloc(sizeof(*a));
         Context* b = malloc(sizeof(*b));

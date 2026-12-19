@@ -26,7 +26,8 @@ typedef enum {
     FwDiscoverSet,
     FwDiscoverVerify,
     FwDiscoverWatching,
-    FwDiscoverCancel
+    FwDiscoverCancel, /* Wait for the acknowledgement of an explicit stop. */
+    FwDiscoverDrain   /* Cancel a short request without sending another command. */
 } FwDiscoverPhase;
 typedef enum {
     FwDiscoverNone,
@@ -63,6 +64,7 @@ bool fw_ap_parse(const char* text, unsigned index, FwAp* ap);
 bool fw_client_parse(const char* text, unsigned index, FwClient* client);
 void fw_discovery_init(FwDiscovery* d, FwDiscoverIo io);
 bool fw_discovery_active(const FwDiscovery* d);
+bool fw_discovery_cancelling(const FwDiscovery* d);
 /* Caller grants exclusive UART ownership only when the board is at a prompt. */
 bool fw_discovery_start(FwDiscovery* d, FwDiscoverAction action, unsigned index, uint32_t now);
 bool fw_discovery_scan(FwDiscovery* d, bool active, uint32_t now);

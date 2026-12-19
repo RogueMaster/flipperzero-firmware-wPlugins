@@ -7,7 +7,7 @@ FwMenuOperation fw_auto_menu_operation(const FwAuto* a) {
     if(a->phase == FwAutoIdle) return FwMenuIdle;
     if(!fw_auto_active(a)) return FwMenuComplete;
     if(a->phase == FwAutoStopping || a->cancelled || a->failed ||
-       (a->phase == FwAutoWatch && a->discovery->phase == FwDiscoverCancel) ||
+       (a->phase == FwAutoWatch && fw_discovery_cancelling(a->discovery)) ||
        (a->phase == FwAutoCapture && fw_traffic_menu_operation(a->traffic) == FwMenuStopping))
         return FwMenuStopping;
     return FwMenuActive;

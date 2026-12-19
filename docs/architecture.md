@@ -46,11 +46,26 @@ running. DTR signals that the host has opened the terminal. The application
 loop drains a bounded transmit queue asynchronously, so a slow terminal can
 lose output without blocking SD writes.
 
+On the first launch after boot, the [Flipper 1.5.1 CLI](https://github.com/flipperdevices/flipperzero-firmware/blob/1.5.1/applications/services/cli/cli_vcp.c#L153-L171)
+can restore an empty USB configuration when it gives up the port. A
+[USB mode change](https://github.com/flipperdevices/flipperzero-firmware/blob/1.5.1/targets/f7/furi_hal/furi_hal_usb.c#L324-L358)
+disconnects the host. When single CDC is already active, Companion briefly
+locks mode changes while the CLI detaches its callbacks. It releases that
+lock before installing the app callbacks. An existing USB mode lock prevents
+startup and stays with its owner.
+
 After a full 64-byte packet completes, `usb_poll` sends the next queued bytes.
 If the queue is empty, it sends one zero-length packet to end the transfer.
 This lets Windows return a reply whose length is an exact multiple of 64
 without waiting for another command. A session reset clears the pending
 terminator and queued text. See the [USB boundary test](testing.md#windows-usb-cdc-packet-boundaries).
+
+Session logs use six-digit filenames and exclusive creation. For a contiguous
+sequence, the app doubles the candidate number until it finds a free name,
+then searches between the last two probes. This takes at most 40 existence
+checks when the next number is available. If the last slot is occupied, the
+app can walk back over that occupied tail. Gaps may be skipped. The HIL runner
+allows five seconds each for log creation and sync.
 
 ## Menu actions
 
@@ -63,6 +78,13 @@ The app refreshes runtime state immediately before input and before display snap
 `menu_status.c` observes accepted board job replies/status and their known durations, so Terminal/SD status offers Stop only for a recording or an observed active board job. It does not poll the radio or issue commands. The recorder takes precedence over radio activity while draining PCAP; its `user_stopping` UI latch prevents Stop reappearing after the protocol consumes the stop request. That latch resets at the next recorder start. Board activity is cleared by completion/stop/reset replies or the acknowledged job duration. A job first learned from `STATUS` without a duration remains observed until a later status/completion/reset. The terminal keeps its existing stop commands.
 
 ## On-device discovery
+
+Back or Cancel during a short board request immediately hides Cancel and
+shows `Cancelling...`. The app holds the UART until the existing prompt or
+deadline, ignoring the cancelled reply. No further command is sent. A missing
+prompt produces one `Cancelled. No board reply.` notice. Transport faults
+still report an error. Operations already running on the board retain their
+separate stop acknowledgement and timeout checks.
 
 `menu.c` owns navigation and produces a bounded, mutex-protected display snapshot. It has no Flipper dependencies, so tests exercise navigation unchanged on Windows. The GUI callback only draws the snapshot; it does not send commands, parse UART data or access storage. All model mutations happen on the application loop. The display refreshes every 250 ms, including when USB is disconnected. AP rows retain full SSIDs in 33-byte fields. The GUI uses Flipper’s scrollable-text element for an 80-pixel name region and draws channel/RSSI separately. After a one-second pause, only the highlighted name advances; button input and new discovery results restart that pause. Scrolling uses the same snapshots and performs no UART work.
 

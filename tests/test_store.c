@@ -28,6 +28,7 @@ typedef struct {
 } Entry;
 static Entry entries[16];
 static unsigned count, renames, fail_rename;
+static unsigned log_prefix, log_probes;
 static unsigned operation, fault_operation;
 static unsigned live_files, open_files;
 static bool operation_fails(void) { return ++operation == fault_operation; }
@@ -61,6 +62,11 @@ static Entry* find(const char* path) {
 }
 bool storage_common_exists(Storage* s, const char* path) {
     (void)s;
+    if(!strncmp(path, FW_LOGS "/session_", sizeof(FW_LOGS "/session_") - 1)) {
+        ++log_probes;
+        if(strtoul(path + sizeof(FW_LOGS "/session_") - 1, NULL, 10) <= log_prefix)
+            return true;
+    }
     return find(path) != NULL;
 }
 bool storage_file_open(File* f, const char* path, FS_AccessMode access, FS_OpenMode mode) {
@@ -163,6 +169,7 @@ static void init(FwStore* s) {
     CHECK(!live_files && !open_files);
     memset(entries, 0, sizeof(entries));
     count = renames = fail_rename = operation = fault_operation = 0;
+    log_prefix = log_probes = 0;
     fail_mkdir = fail_info = fail_open = fail_write = fail_sync = fail_close = false;
     fail_read = fail_remove = fail_ng_append = false;
     available = 4000000;
@@ -485,6 +492,52 @@ static void pcapng_every_storage_operation(void) {
     printf("PCAPNG storage: %u individual I/O failure points checked\n", operations);
 }
 
+static void log_names(void) {
+    FwStore s;
+    init(&s);
+    char path[FW_LOG_PATH_SIZE], expected[FW_LOG_PATH_SIZE];
+    const unsigned prefixes[] = {0, 1, 2, 3, 6, 1023, 1024, 50000, 999998};
+    for(size_t i = 0; i < sizeof(prefixes) / sizeof(prefixes[0]); ++i) {
+        log_prefix = prefixes[i];
+        log_probes = 0;
+        CHECK(fw_store_log_path(&storage, path));
+        snprintf(expected, sizeof(expected), FW_LOGS "/session_%06u.log", log_prefix + 1);
+        CHECK(!strcmp(path, expected) && log_probes <= 40);
+    }
+    /* A sparse card may have an occupied last slot. Never overwrite it. */
+    log_prefix = 524288;
+    CHECK(fw_store_create(s.file, FW_LOGS "/session_999999.log"));
+    fw_store_close(&s);
+    log_probes = 0;
+    CHECK(fw_store_log_path(&storage, path));
+    CHECK(!strcmp(path, FW_LOGS "/session_524289.log") && log_probes <= 42);
+    CHECK(fw_store_create(s.file, path));
+    fw_store_close(&s);
+    CHECK(!fw_store_create(s.file, path));
+    log_prefix = 999999;
+    CHECK(!fw_store_log_path(&storage, path));
+    cleanup(&s);
+}
+
+static void failed_log_open_retry(void) {
+    FwStore s;
+    init(&s);
+    File* log = storage_file_alloc(&storage);
+    const char* path = FW_LOGS "/session_000001.log";
+    fail_open = true;
+    CHECK(!fw_store_create(log, path));
+    CHECK(!storage_file_is_open(log) && !open_files);
+    fail_open = false;
+    CHECK(fw_store_create(log, path));
+    CHECK(!fw_store_create(log, path));
+    CHECK(storage_file_is_open(log) && open_files == 1);
+    CHECK(storage_file_close(log));
+    CHECK(!fw_store_create(log, path));
+    CHECK(!storage_file_is_open(log) && !open_files);
+    storage_file_free(log);
+    cleanup(&s);
+}
+
 static void failed_capture_open_retry(void) {
     for(unsigned mode = 0; mode < 3; ++mode) {
         FwStore s;
@@ -600,6 +653,8 @@ static void repeated_automation_storage(void) {
 }
 
 int main(void) {
+    log_names();
+    failed_log_open_retry();
     failed_capture_open_retry();
     repeated_automation_storage();
     pcapng_every_storage_operation();
