@@ -272,6 +272,8 @@ static void runtime(void) {
     }
     a.phase = FwAutoWatch; d.phase = FwDiscoverCancel; fw_auto_view(&a, 0, &v);
     CHECK(!v.left[0] && !v.center[0]);
+    d.phase = FwDiscoverDrain; fw_auto_view(&a, 0, &v);
+    CHECK(!v.left[0] && !v.center[0] && !v.right[0] && !strcmp(v.lines[0], "Cancelling..."));
     a.phase = FwAutoCapture; t.phase = FwTrafficRunning; t.finishing = true;
     fw_auto_view(&a, 0, &v); CHECK(!v.left[0] && !v.center[0]);
     d.phase = FwDiscoverIdle;

@@ -592,6 +592,53 @@ static void client_picker_details(void) {
     CHECK(!sent);
 }
 
+static void cancel_board_check(void) {
+    for(unsigned prompt = 0; prompt < 2; ++prompt) {
+        init();
+        FwMenu m = {0};
+        FwMenuView v;
+        uint32_t start = UINT32_MAX - 1000;
+        CHECK(fw_menu_key(&m, &d, FwKeyOk) == FwMenuNone && m.page == FwMenuScanSetup);
+        CHECK(fw_discovery_start(&d, FwDiscoverScan, 0, start));
+        fw_menu_started(&m);
+        CHECK(fw_menu_key(&m, &d, FwKeyBack) == FwMenuCancel);
+        fw_discovery_cancel(&d, start + 200);
+        fw_menu_view(&m, &d, start + 201, &v);
+        CHECK(!strcmp(v.lines[0], "Cancelling...") && !v.left[0] && !v.center[0] && !v.right[0]);
+        CHECK(fw_menu_key(&m, &d, FwKeyLeft) == FwMenuNone);
+        CHECK(fw_menu_key(&m, &d, FwKeyBack) == FwMenuNone);
+        fw_discovery_cancel(&d, start + 2500);
+        fw_discovery_line(&d, "STATUS radio=idle");
+        fw_discovery_tick(&d, start + 2999);
+        CHECK(fw_discovery_active(&d) && d.result == FwDiscoverNone);
+        if(prompt) fw_discovery_prompt(&d);
+        fw_discovery_tick(&d, start + (prompt ? 2999 : 3000));
+        CHECK(!fw_discovery_active(&d) && d.result == FwDiscoverCancelled);
+        CHECK(sent == 1 && !strcmp(command, "status"));
+        fw_menu_result(&m, &d);
+        CHECK(m.page == FwMenuMessage && !strcmp(m.message, prompt ?
+              "Cancelled. No new results saved." : "Cancelled. No board reply."));
+        fw_discovery_prompt(&d);
+        fw_discovery_tick(&d, start + 3100);
+        CHECK(d.result == FwDiscoverNone && sent == 1);
+        CHECK(fw_menu_key(&m, &d, FwKeyOk) == FwMenuNone && m.page == FwMenuScanSetup);
+    }
+
+    init();
+    CHECK(fw_discovery_start(&d, FwDiscoverScan, 0, now));
+    fw_discovery_prompt(&d);
+    fw_discovery_cancel(&d, now);
+    fw_discovery_tick(&d, now);
+    CHECK(d.result == FwDiscoverCancelled && sent == 1);
+
+    init();
+    CHECK(fw_discovery_start(&d, FwDiscoverScan, 0, now));
+    fw_discovery_cancel(&d, now);
+    fw_discovery_fault(&d, "UART data lost", now);
+    fw_discovery_tick(&d, now + 3000);
+    CHECK(d.result == FwDiscoverError && !strcmp(d.error, "UART data lost") && sent == 1);
+}
+
 static void scan_progress_and_cancel_keys(void) {
     init();
     FwMenu m = {0};
@@ -834,6 +881,7 @@ int main(void) {
     traffic_menu_navigation();
     full_ap_names();
     client_picker_details();
+    cancel_board_check();
     scan_progress_and_cancel_keys();
     printf("Discovery/parser/menu: %u checks passed\n", checks);
     return 0;

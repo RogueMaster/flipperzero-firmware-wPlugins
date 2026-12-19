@@ -8,6 +8,7 @@
 #define FW_FOLDER "/ext/apps_data/fz_wifi"
 #define FW_CAPTURES FW_FOLDER "/captures"
 #define FW_LOGS FW_FOLDER "/logs"
+#define FW_LOG_PATH_SIZE sizeof(FW_LOGS "/session_000000.log")
 
 typedef struct {
     Storage* storage;
@@ -28,6 +29,7 @@ typedef struct {
 
 void fw_store_init(FwStore*, Storage*, FwSaveScratch*);
 bool fw_store_create(File* file, const char* path);
+bool fw_store_log_path(Storage* storage, char path[FW_LOG_PATH_SIZE]);
 bool fw_store_open(FwStore*, const char* name);
 bool fw_store_open_budget(FwStore*, const char* name, unsigned attempts);
 bool fw_store_open_capture(FwStore*, const char* name, unsigned attempts, const char* ssid,

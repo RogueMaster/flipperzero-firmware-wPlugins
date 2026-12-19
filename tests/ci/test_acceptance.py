@@ -28,6 +28,7 @@ class Fixture:
         self.now = 0.0
         self.buffer = b'>: '
         self.log = b''
+        self.logging = False
         self.logs = 0
         self.launches = 0
         self.exits = 0
@@ -37,6 +38,9 @@ class Fixture:
         self.drop_ack = False
         self.board = b'profile=wifi state=clean'
         self.corrupt_log = False
+        self.log_delay = 0
+        self.reply_at = 0
+        self.allow_busy_probe = False
 
     def monotonic(self):
         return self.now
@@ -52,6 +56,9 @@ class Fixture:
         return min(17, len(self.buffer))
 
     def read(self, size):
+        if self.now < self.reply_at:
+            self.sleep(.025)
+            return b''
         self.sleep(.0005 if self.buffer else .025)
         data, self.buffer = self.buffer[:size], self.buffer[size:]
         return data
@@ -78,6 +85,9 @@ class Fixture:
         elif command.startswith(b'loader open ') and command.endswith(b' --hil'):
             self.launches += 1
             self.buffer += self.banner
+        elif self.logging and command.startswith(b'sd hil') and not self.allow_busy_probe:
+            self.buffer += b'\r\nerror: HIL requires idle Home\r\n> '
+            self.log += b'> ' + command + b'\r\nerror: HIL requires idle Home\r\n'
         elif command in (b'sd hil exit', b'sd hil\rsd hil exit'):
             if command.startswith(b'sd hil\r'):
                 self.write(b'sd hil\r')
@@ -95,7 +105,7 @@ class Fixture:
                 self.buffer += packet * command.count(b'sd hil')
         elif command in (b'sd status', b'\nsd status\n', b'sd stax\x08tus'):
             self.buffer += hil.IDLE
-            if self.log:
+            if self.logging:
                 self.log += b'> sd status\r\nSD state=idle file=none id=0 packets=0 bytes=0 dropped=0\r\n'
         elif command == b'status':
             self.buffer += b'\r\nSTATUS radio=idle aps=0\r\n> '
@@ -104,10 +114,14 @@ class Fixture:
         elif command == b'sd info':
             self.buffer += b'\r\nSD total=2048 free=1024 bytes\r\n> '
         elif command == b'sd log on':
+            self.reply_at = self.now + self.log_delay
+            self.logging = True
             self.logs += 1
             self.log = b'/ext/apps_data/fz_wifi/logs/session_%06d.log\r\n' % self.logs
             self.buffer += b'\r\n' + self.log + b'> '
         elif command == b'sd log off':
+            self.reply_at = self.now + self.log_delay
+            self.logging = False
             self.log += b'> sd log off\r\n'
             self.buffer += b'\r\nSession logging disabled\r\n> '
         elif command.startswith(b'storage read '):
@@ -166,6 +180,44 @@ class HardwareTests(unittest.TestCase):
         self.assertEqual(report['hardware']['commands'], 100)
         self.assertEqual(report['mode'], 'smoke')
 
+    def test_log_open_and_sync_have_separate_bounded_timeouts(self):
+        port = Fixture()
+        port.log_delay = 2
+        simulate(port, gate.new_report(IDENTITY, True))
+        self.assertIn(b'sd hil 63\r', port.commands)
+        port = Fixture()
+        port.log_delay = 6
+        with self.assertRaisesRegex(ValueError, 'Incomplete'):
+            simulate(port, gate.new_report(IDENTITY, True))
+        self.assertEqual(port.commands[-1], b'sd log on\r')
+
+    def test_accepted_busy_probe_fails_and_closes_log(self):
+        port = Fixture()
+        port.allow_busy_probe = True
+        with self.assertRaisesRegex(ValueError, 'open log'):
+            simulate(port, gate.new_report(IDENTITY, True))
+        self.assertEqual(port.commands[-2:], [b'sd hil\r', b'sd log off\r'])
+        self.assertEqual(port.exits, 0)
+
+    def test_unavailable_health_fails_without_a_followup_write(self):
+        port = Fixture()
+        port.drop_health = True
+        port.buffer = b'\r\n' + b'error: HIL health unavailable'.ljust(58) + hil.PROMPT
+        with self.assertRaisesRegex(ValueError, 'health unavailable'):
+            hil.Bench(port, gate.new_report(IDENTITY, True), hil.APP).health()
+        self.assertEqual(port.commands, [b'sd hil\r'])
+
+    def test_dirty_image_change_with_same_git_and_profile(self):
+        port = Fixture()
+        port.buffer = b''
+        port.board = b'profile=wifi state=dirty elf=0123456789abcdef'
+        bench = hil.Bench(port, gate.new_report(IDENTITY, False), hil.APP)
+        bench.board_version()
+        self.assertEqual(bench.device['board_state'], 'dirty')
+        port.board = b'profile=wifi state=dirty elf=fedcba9876543210'
+        with self.assertRaisesRegex(ValueError, 'image changed'):
+            bench.board_version()
+
     def test_missing_terminator_does_not_send_a_followup(self):
         port = Fixture()
         port.drop_health = True
@@ -206,6 +258,16 @@ class HardwareTests(unittest.TestCase):
         with patch.object(hil, 'time', port), patch.object(bench, 'health'), \
                 self.assertRaisesRegex(ValueError, 'frozen device tick'):
             bench.soak(5)
+
+    def test_stress_records_sub_tick_replies(self):
+        port = Fixture()
+        port.buffer = b''
+        bench = hil.Bench(port, gate.new_report(IDENTITY, True), hil.APP)
+        with patch.object(hil, 'time', port), \
+                patch.object(port, 'monotonic', lambda: int(port.now * 64) / 64):
+            bench.stress(2)
+        self.assertGreater(bench.hw['max_reply_us'], 0)
+        self.assertLess(bench.hw['max_reply_us'], 15625)
 
     def test_missing_flipper_leaves_a_blocked_report(self):
         serial_tools = SimpleNamespace(list_ports=SimpleNamespace(comports=list))
@@ -303,6 +365,14 @@ class ReleaseGateTests(unittest.TestCase):
                 gate.attest(report, IDENTITY)
         with self.assertRaises(ValueError):
             gate.attest(dict(self.report, device=dict(self.report['device'], extra='x')), IDENTITY)
+        for invalid in (None, [], 'invalid', {}):
+            with self.subTest(invalid=invalid):
+                with self.assertRaisesRegex(ValueError, 'device fields'):
+                    gate.attest(dict(self.report, device=invalid), IDENTITY)
+                report = deepcopy(self.report)
+                report['review']['MENU-01'] = invalid
+                with self.assertRaisesRegex(ValueError, 'MENU-01 fields'):
+                    gate.attest(report, IDENTITY)
         for field, value in (('mode', 'smoke'), ('interruption', 'disconnect'),
                              ('finished_utc', '2026-01-01T10:59:59+00:00')):
             with self.subTest(field=field), self.assertRaises(ValueError):

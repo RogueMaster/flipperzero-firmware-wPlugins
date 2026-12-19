@@ -109,6 +109,9 @@ void fw_discovery_init(FwDiscovery* d, FwDiscoverIo io) {
     d->io = io;
 }
 bool fw_discovery_active(const FwDiscovery* d) { return d->phase != FwDiscoverIdle; }
+bool fw_discovery_cancelling(const FwDiscovery* d) {
+    return d->phase == FwDiscoverCancel || d->phase == FwDiscoverDrain;
+}
 void fw_discovery_invalidate(FwDiscovery* d) {
     ++d->aps_generation;
     d->aps_valid = d->target_valid = d->clients_valid = false;
@@ -183,16 +186,15 @@ static void watch_progress(FwDiscovery* d, uint32_t now) {
     d->watch_elapsed_ms = elapsed < FW_CLIENT_WATCH_MS ? elapsed : FW_CLIENT_WATCH_MS;
 }
 void fw_discovery_cancel(FwDiscovery* d, uint32_t now) {
-    if(!fw_discovery_active(d) || d->phase == FwDiscoverCancel)
+    if(!fw_discovery_active(d) || fw_discovery_cancelling(d))
         return;
     watch_progress(d, now);
     /* Only these phases have started a radio operation owned by the menu. */
     if(d->phase == FwDiscoverScanning || d->phase == FwDiscoverWatching) {
         send(d, FwDiscoverCancel, "stop", now, 5000);
     } else {
-        /* Read/select transactions are short. Consume their prompt before releasing UART. */
-        d->cancelling_error = false;
-        error(d, "Cancelled");
+        /* Retain the original deadline and any prompt already received. */
+        d->phase = FwDiscoverDrain;
     }
 }
 void fw_discovery_fault(FwDiscovery* d, const char* text, uint32_t now) {
@@ -212,7 +214,7 @@ static bool identity(const char* text, const FwAp* ap) {
            !strcmp(address, ap->mac) && channel == ap->channel;
 }
 void fw_discovery_line(FwDiscovery* d, const char* text) {
-    if(!fw_discovery_active(d))
+    if(!fw_discovery_active(d) || d->phase == FwDiscoverDrain)
         return;
     if(!strncmp(text, "error:", 6)) {
         error(d, text);
@@ -343,6 +345,12 @@ void fw_discovery_prompt(FwDiscovery* d) {
 void fw_discovery_tick(FwDiscovery* d, uint32_t now) {
     if(!fw_discovery_active(d))
         return;
+    if(d->phase == FwDiscoverDrain) {
+        /* A cancelled request cannot advance. Transport faults still take priority. */
+        if(d->prompt || now - d->started >= d->timeout)
+            finish(d, d->bad ? FwDiscoverError : FwDiscoverCancelled);
+        return;
+    }
     watch_progress(d, now);
     if(now - d->started >= d->timeout) {
         if(d->phase == FwDiscoverScanning || d->phase == FwDiscoverWatching) {
@@ -367,7 +375,7 @@ void fw_discovery_tick(FwDiscovery* d, uint32_t now) {
             d->cancelling_error = true;
             return;
         }
-        finish(d, !strcmp(d->error, "Cancelled") ? FwDiscoverCancelled : FwDiscoverError);
+        finish(d, FwDiscoverError);
         return;
     }
     switch(d->phase) {

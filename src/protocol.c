@@ -2,6 +2,20 @@
 #include <stdio.h>
 #include <string.h>
 
+void fw_hil_health(char text[FW_HIL_BODY_SIZE + 1], const char* revision, const char* state,
+                   uint32_t tick, size_t heap) {
+    size_t length = strlen(revision);
+    if(length >= 12 && length <= 40 && strspn(revision, "0123456789abcdef") == length &&
+       (!strcmp(state, "clean") || !strcmp(state, "dirty")) && heap <= 999999) {
+        int written = snprintf(text, FW_HIL_BODY_SIZE + 1,
+                               "HIL git=%.12s src=%s tick=%010lu heap=%06lu",
+                               revision, state, (unsigned long)tick, (unsigned long)heap);
+        if(written == FW_HIL_BODY_SIZE) return;
+    }
+    /* Archive builds can have unknown metadata. Fail explicitly in one packet. */
+    snprintf(text, FW_HIL_BODY_SIZE + 1, "%-*s", FW_HIL_BODY_SIZE, "error: HIL health unavailable");
+}
+
 bool fw_number(const char* text, uint32_t max, uint32_t* value) {
     uint32_t n = 0;
     if(!text || !*text)

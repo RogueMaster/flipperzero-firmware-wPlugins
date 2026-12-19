@@ -28,6 +28,8 @@ APP = '/ext/apps/GPIO/fz_wifi_companion.fap'
 CLI = b'>: '
 PROMPT = b'\r\n> '
 IDLE = b'\r\nSD state=idle file=none id=0 packets=0 bytes=0 dropped=0' + PROMPT
+BUSY = b'\r\nerror: HIL requires idle Home' + PROMPT
+BENCH_COMMANDS = (b'sd hil', b'sd hil 63', b'sd hil 65', b'sd hil exit')
 HEALTH = re.compile(rb'\r\nHIL git=([a-f0-9]{12}) src=(clean|dirty) tick=(\d{10}) heap=(\d{6})\r\n> ')
 APP_PATH = re.compile(r'/ext/(?:[\w-][\w.-]*/)*[\w-][\w.-]*\.fap', re.ASCII)
 
@@ -55,6 +57,7 @@ class Bench:
         version = report['version'].rsplit('.', 1)[0]
         self.banner = f'\r\nFZ WiFi Companion {version} - use sd help or help\r\n'.encode()
         self.last_tick = None
+        self.board_image = None
 
     def send(self, data):
         require(self.port.write(data) == len(data), 'Short USB write')
@@ -138,6 +141,11 @@ class Bench:
             ('board', 'version'), ('board_git', 'git'), ('board_state', 'state'),
             ('board_profile', 'profile'))}
         validate_board(board)
+        # Two locally modified images can report the same Git revision and state.
+        image = tuple(fields.get(key) for key in ('idf', 'built', 'elf'))
+        if self.board_image is None:
+            self.board_image = image
+        require(image == self.board_image, 'Board image changed')
         for key, value in board.items():
             require(self.device.setdefault(key, value) == value, 'Board build changed')
 
@@ -148,7 +156,10 @@ class Bench:
     def check_health(self, data, count=1):
         require(len(data) == 64 * count, 'Wrong CDC packet length')
         for offset in range(0, len(data), 64):
-            sample = HEALTH.fullmatch(data[offset:offset + 64])
+            packet = data[offset:offset + 64]
+            require(not packet.startswith(b'\r\nerror: HIL health unavailable'),
+                    'HIL health unavailable. Check build identity and heap.')
+            sample = HEALTH.fullmatch(packet)
             require(sample, 'Malformed HIL packet')
             git, source, tick, heap = sample.groups()
             require(git.decode() == self.report['commit'][:12], 'Wrong app commit')
@@ -199,6 +210,8 @@ class Bench:
         require(re.fullmatch(rb'/ext/apps_data/fz_wifi/logs/session_\d{6}\.log', path),
                 'Could not create an exclusive session log')
         try:
+            for command in BENCH_COMMANDS:
+                require(self.terminal(command) == BUSY, 'HIL control accepted with an open log')
             for _ in range(index):
                 require(self.terminal(b'sd status') == IDLE, 'Recorder changed while logging')
         finally:
@@ -207,7 +220,8 @@ class Bench:
         return path
 
     def readback(self, path, index):
-        expected = path + b'\r\n' + (b'> sd status' + IDLE[:-2]) * index + b'> sd log off\r\n'
+        refusals = b''.join(b'> ' + command + BUSY[:-2] for command in BENCH_COMMANDS)
+        expected = path + b'\r\n' + refusals + (b'> sd status' + IDLE[:-2]) * index + b'> sd log off\r\n'
         data = self.cli(b'storage read "' + path + b'"')
         header = f'Size: {len(expected)}\r\n'.encode()
         require(data == header + expected + b'\r\n\r\n', 'SD readback size or contents differ')

@@ -24,10 +24,10 @@ minimums apply once per candidate.
 | ID | Procedure | Pass criteria |
 | --- | --- | --- |
 | HOST-01 | Run [host CI](../.github/workflows/ci.yaml) on the candidate. Exercise menu state transitions, parser boundaries, storage failures, file formats, release checks and sanitizers. | All host checks, security checks and the pinned SDK build pass. |
-| UART-01 | Launch the app through the Flipper loader. Check the welcome text, version, board status and prompt. | Expected app commit and version, consistent board firmware version, revision, profile and source state, idle radio, no startup error or manual CR. |
+| UART-01 | Launch the app through the Flipper loader. Check the welcome text, version, board status and prompt. | Expected app commit and version, consistent board firmware version, revision, profile, source state and reported build identifiers, idle radio, no startup error or manual CR. |
 | USB-01 | Read fixed-length probes and health packets, edit a command, split CRLF, and send 63, 64, 65, 127 and 128 byte input lines. | Complete 63, 64, 65 and 128 byte replies without another write. Accept through 127 bytes, reject 128 and produce one prompt per command. |
 | REC-01 | Drop DTR mid-command, reconnect and read status. | A fresh prompt, idle SD and idle radio, with no stale input. |
-| SD-01 | Check SD space. Log a different number of idle replies per round. Close the log, send health and exit in one write, then read the file through the normal CLI. | Require the full health packet and Back acknowledgement before the CLI returns. Compare size and every byte including the final line. Record SHA-256 for each distinct file. |
+| SD-01 | Check SD space. While logging, try all four HIL commands and log a different number of idle replies per round. Close the log, send health and exit in one write, then read the file through the normal CLI. | Reject all four commands while logging. Require the full health packet and Back acknowledgement after close. Compare size and every byte including the final line. Record SHA-256 for each distinct file. |
 | ROUND-01 | Run UART-01, USB-01, REC-01 and SD-01 on a fresh launch each time. | **Three consecutive** complete hardware rounds on the same setup. |
 | STRESS-01 | Alternate idle and health queries on one uninterrupted USB connection. | **10,000 consecutive** correct replies, each within one second. Record duration and worst latency. |
 | LIFE-01 | Launch, check app identity and idle state, request Back and check the returned CLI and loader. | **100 complete launch/exit cycles**, separate from the three rounds. |
@@ -74,8 +74,10 @@ board jobs. Disable host sleep and leave the device undisturbed.
    `/ext/apps/GPIO/fz_wifi_companion.fap`) with the explicit `--hil` loader
    argument. Only that launch enables `sd hil` (64-byte health reply),
    `sd hil 63` and `sd hil 65` (fixed-length probes) and `sd hil exit`
-   (a short Back at idle Home). An open log, active job or missing board
-   prompt blocks the exit. Normal launches retain the original terminal.
+   (a short Back at idle Home). All four commands require idle Home with a
+   board prompt and no open log or pending button input. Missing build metadata
+   produces a 64-byte error reply and fails the health check. Normal launches
+   retain the original terminal.
 4. The runner creates one small synthetic session log per round on the SD
    card. It leaves them for inspection. It never installs or removes files,
    starts a radio job or reads existing recordings. Radio status alone cannot
@@ -110,7 +112,12 @@ state transitions and fault injection to reproduce the original failure.
 | `8d45969` stale controls and clipped notices | MENU-01, [menu tests](../tests/test_menu.c), [footer tests](../tests/test_footer.c) |
 | `f48a538` truncated directory entries | SD-02, [directory name tests](../tests/test_core.c) |
 | Queued HIL exit lost its acknowledgement | SD-01, [USB transport tests](../tests/ci/test_acceptance.py) |
+| First launch after boot dropped the Windows serial handle | UART-01, [first USB launch](testing.md#first-usb-launch-after-reboot), [USB handoff tests](../tests/test_usb_callback_guard.c) |
+| Cancellation during a silent board check lost its result | MENU-01, [cancellation tests](../tests/test_discovery.c) |
 | Failed log creation retained an open handle | FAULT-01, [storage tests](../tests/test_store.c) |
+| Slow log allocation on reused media | SD-01, [log name tests](../tests/test_store.c), [SD timeout tests](../tests/ci/test_acceptance.py) |
+| Invalid build metadata changed the health packet length | USB-01, [packet tests](../tests/test_core.c) |
+| HIL probes remained available while busy | SD-01, [busy control and readback tests](../tests/ci/test_acceptance.py) |
 | Signed tag message parsing and board identity checks | HOST-01, [acceptance tests](../tests/ci/test_acceptance.py) |
 
 ## Incident handling and release decision

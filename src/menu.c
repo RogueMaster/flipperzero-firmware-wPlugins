@@ -79,7 +79,8 @@ void fw_menu_result(FwMenu* m, FwDiscovery* d) {
         break;
     case FwDiscoverCancelled:
         m->auto_after_select = false;
-        fw_menu_message(m, "Cancelled. No new results saved.");
+        fw_menu_message(m, d->prompt ? "Cancelled. No new results saved." :
+                                      "Cancelled. No board reply.");
         break;
     case FwDiscoverError:
         m->auto_after_select = false;
@@ -183,7 +184,7 @@ static Controls controls(const FwMenu* m, const FwDiscovery* d) {
     }
     if(m->page == FwMenuBusy || fw_discovery_active(d)) {
         c.back = None;
-        if(d->phase != FwDiscoverCancel) {
+        if(!fw_discovery_cancelling(d)) {
             c.left = BUTTON("Cancel", Cancel); c.back = Cancel;
         }
         return c;
@@ -558,7 +559,8 @@ void fw_menu_view(const FwMenu* m, const FwDiscovery* d, uint32_t now, FwMenuVie
                 strcpy(v->lines[1], "Progress unavailable");
             }
         } else {
-            strcpy(v->lines[0], d->phase == FwDiscoverCancel ? "Stopping..."
+            strcpy(v->lines[0], d->phase == FwDiscoverDrain ? "Cancelling..."
+                                 : d->phase == FwDiscoverCancel ? "Stopping..."
                                  : d->phase == FwDiscoverAps ? "Loading AP list..."
                                  : d->phase == FwDiscoverCheck ? "Checking board..."
                                                               : "Waiting for board...");

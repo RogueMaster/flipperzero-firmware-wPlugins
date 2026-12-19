@@ -355,28 +355,32 @@ static void log_enable(App* a) {
         say(a, "error: SD unavailable");
         return;
     }
-    char path[100];
-    for(unsigned i = 1; i <= 999999; ++i) {
-        snprintf(path, sizeof(path), FW_LOGS "/session_%06u.log", i);
-        if(storage_common_exists(a->store.storage, path))
-            continue;
-        if(fw_store_create(a->log, path))
-            say(a, path);
-        else
-            say(a, "error: cannot create session log");
-        return;
-    }
-    say(a, "error: no unused log filename");
+    char path[FW_LOG_PATH_SIZE];
+    if(!fw_store_log_path(a->store.storage, path))
+        say(a, "error: no unused log filename");
+    else if(fw_store_create(a->log, path))
+        say(a, path);
+    else
+        say(a, "error: cannot create session log");
 }
 
-/* Only an explicit loader launch enables the bench controls. Keep the health
- * reply exactly one CDC packet including CRLFs and the terminal prompt. */
+static bool board_idle(App* a, uint32_t now) {
+    return a->board_ready && !a->board_info.pending &&
+           !fw_discovery_active(&a->discovery) && !fw_traffic_active(&a->traffic) &&
+           !fw_auto_active(&a->automation) && !fw_batch_active(&a->batch) &&
+           fw_menu_status_operation(&a->menu_status, &a->recorder, now) == FwMenuIdle;
+}
+
+/* Only an explicit loader launch enables these controls. All require idle Home. */
 static void hil_command(App* a, const char* option) {
+    if(a->menu.page != FwMenuHome || a->exit_requested || storage_file_is_open(a->log) ||
+       !board_idle(a, furi_get_tick()) || furi_message_queue_get_count(a->input)) {
+        say(a, "error: HIL requires idle Home");
+        return;
+    }
     if(!option) {
-        char text[80];
-        snprintf(text, sizeof(text), "HIL git=%.12s src=%s tick=%010lu heap=%06lu",
-                 FW_BUILD_GIT, FW_BUILD_STATE, (unsigned long)furi_get_tick(),
-                 (unsigned long)memmgr_get_free_heap());
+        char text[FW_HIL_BODY_SIZE + 1];
+        fw_hil_health(text, FW_BUILD_GIT, FW_BUILD_STATE, furi_get_tick(), memmgr_get_free_heap());
         say(a, text);
         return;
     }
@@ -396,13 +400,7 @@ static void hil_command(App* a, const char* option) {
     /* Exercise the same Home -> Back path and normal shutdown as the user.
      * Never turn a bench exit into cancellation of a job. */
     InputEvent back = {.type = InputTypeShort, .key = InputKeyBack};
-    if(a->menu.page != FwMenuHome || a->exit_requested || !a->board_ready ||
-       a->board_info.pending || storage_file_is_open(a->log) ||
-       fw_batch_active(&a->batch) || fw_auto_active(&a->automation) ||
-       fw_traffic_active(&a->traffic) || fw_discovery_active(&a->discovery) ||
-       fw_menu_status_operation(&a->menu_status, &a->recorder, furi_get_tick()) != FwMenuIdle ||
-       furi_message_queue_get_count(a->input) ||
-       furi_message_queue_put(a->input, &back, 0) != FuriStatusOk) {
+    if(furi_message_queue_put(a->input, &back, 0) != FuriStatusOk) {
         say(a, "error: HIL exit requires idle Home");
         return;
     }
@@ -840,11 +838,7 @@ static void menu_input(App* a, const InputEvent* event, uint32_t now) {
     if(action == FwMenuNone)
         return;
     if(action == FwMenuBoardInfo) {
-        bool idle = a->board_ready && !a->input_used && !a->input_invalid &&
-            !fw_recorder_active(&a->recorder) && !fw_discovery_active(&a->discovery) &&
-            !fw_traffic_active(&a->traffic) && !fw_auto_active(&a->automation) &&
-            !fw_batch_active(&a->batch) &&
-            fw_menu_status_operation(&a->menu_status, &a->recorder, now) == FwMenuIdle;
+        bool idle = !a->input_used && !a->input_invalid && board_idle(a, now);
         fw_board_info_request(&a->board_info, now, idle, board_send, a);
         return;
     }
@@ -1052,15 +1046,10 @@ int32_t fz_wifi_companion_app(void* context) {
     Expansion* expansion = furi_record_open(RECORD_EXPANSION);
     expansion_disable(expansion);
     CliVcp* cli = furi_record_open(RECORD_CLI_VCP);
-    FuriHalUsbInterface* saved_usb = furi_hal_usb_get_config();
-    bool usb_configured = false, cli_disabled = false;
+    FuriHalUsbInterface* saved_usb = NULL;
     a->serial = furi_hal_serial_control_acquire(FuriHalSerialIdUsart);
-    if(a->serial && !furi_hal_usb_is_locked()) {
-        cli_vcp_disable(cli);
-        cli_disabled = true;
-        usb_configured = furi_hal_usb_set_config(&usb_cdc_single, NULL);
-    }
-    if(!a->serial || !usb_configured) {
+    bool usb_configured = a->serial && fw_usb_acquire(cli, &saved_usb);
+    if(!usb_configured) {
         furi_mutex_acquire(a->screen_lock, FuriWaitForever);
         a->menu.page = FwMenuStartupError;
         fw_menu_view(&a->menu, &a->discovery, 0, &a->screen);
@@ -1178,9 +1167,7 @@ int32_t fz_wifi_companion_app(void* context) {
     if(a->serial)
         furi_hal_serial_control_release(a->serial);
     if(usb_configured)
-        furi_hal_usb_set_config(saved_usb, NULL);
-    if(cli_disabled)
-        cli_vcp_enable(cli);
+        fw_usb_release(cli, saved_usb);
     expansion_enable(expansion);
     furi_record_close(RECORD_EXPANSION);
     furi_record_close(RECORD_CLI_VCP);

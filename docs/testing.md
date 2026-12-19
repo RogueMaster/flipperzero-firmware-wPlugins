@@ -52,6 +52,22 @@ behavior or SD durability under interruption and power loss.
 4. With the board disconnected, check that a request requiring a board prompt
    opens a readable notice. Dismiss it with OK or Back and verify that the
    previous screen and selection are restored.
+5. On a fresh launch with an idle board, open the first Home item and leave
+   Passive selected. Hold the board in reset throughout this check to keep
+   the radio inactive. Press OK and immediately Back during `Checking board...`.
+   Expect `Cancelling...` and a blank footer. Press Back again while waiting.
+   At the original three-second deadline expect one `Cancelled. No board reply.`
+   notice. Release RESET, dismiss the notice and verify the selection returns.
+
+### First USB launch after reboot
+
+Reboot the Flipper with the idle board attached. Once the regular CLI is
+available, use one open Windows COM handle with DTR asserted to launch the
+candidate and read the welcome and automatic prompt. Confirm `sd status`
+returns idle. Exit with Back and check that the CLI returns on the same
+handle. Repeat without rebooting. A port error, a reopen or a second launch
+to obtain the first prompt fails the check. The HIL runner also exercises
+this handoff if it is the first application launched after reboot.
 
 ### Windows USB CDC packet boundaries
 

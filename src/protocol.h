@@ -10,6 +10,11 @@
 #define FW_FILENAME_MAX 64
 /* Keep one excess byte plus the terminator so fw_filename rejects truncated directory entries. */
 #define FW_DIR_NAME_SIZE (FW_FILENAME_MAX + 2)
+/* Two CRLFs and the terminal prompt complete the 64-byte HIL response. */
+#define FW_HIL_BODY_SIZE (64 - 6)
+
+void fw_hil_health(char text[FW_HIL_BODY_SIZE + 1], const char* revision, const char* state,
+                   uint32_t tick, size_t heap);
 
 bool fw_number(const char* text, uint32_t max, uint32_t* value);
 bool fw_mac(const char* text);

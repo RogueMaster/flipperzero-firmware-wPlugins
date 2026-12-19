@@ -499,7 +499,27 @@ static void test_terminal_preflight(void) {
     CHECK(f.sends == 2 && !f.r.possible_start && !f.writes);
     CHECK(fw_recorder_start(&f.r, 1, 0, ++f.now) && !f.r.prepare);
 }
+static void test_hil_health(void) {
+    char text[FW_HIL_BODY_SIZE + 1];
+    fw_hil_health(text, "123456789abc", "clean", 0, 1);
+    CHECK(!strcmp(text, "HIL git=123456789abc src=clean tick=0000000000 heap=000001"));
+    CHECK(strlen(text) + 6 == 64);
+    fw_hil_health(text, "0123456789abcdef", "dirty", UINT32_MAX, 999999);
+    CHECK(!strcmp(text, "HIL git=0123456789ab src=dirty tick=4294967295 heap=999999"));
+    CHECK(strlen(text) + 6 == 64);
+    static const struct { const char* revision; const char* state; size_t heap; } bad[] = {
+        {"unknown", "unknown", 1}, {"123456789abc", "unknown", 1},
+        {"123456789ab", "clean", 1}, {"123456789abz", "clean", 1},
+        {"123456789abc", "dirty", 1000000},
+    };
+    for(size_t i = 0; i < sizeof(bad) / sizeof(bad[0]); ++i) {
+        fw_hil_health(text, bad[i].revision, bad[i].state, 42, bad[i].heap);
+        CHECK(strlen(text) + 6 == 64 && !strncmp(text, "error: HIL ", 11));
+    }
+}
+
 int main(void) {
+    test_hil_health();
     test_success();
     test_retries();
     test_lost_prompt();
@@ -513,6 +533,6 @@ int main(void) {
     test_lines();
     test_startup_probe();
     test_terminal_preflight();
-    printf("PASS: %u checks across 13 protocol/recorder suites\n", checks);
+    printf("PASS: %u checks across 14 protocol/recorder suites\n", checks);
     return 0;
 }
