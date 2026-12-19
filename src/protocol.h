@@ -8,6 +8,8 @@
 #define FW_CHUNK_MAX 256
 #define FW_BYTE_LIMIT (1024u * 1024u)
 #define FW_FILENAME_MAX 64
+/* Keep one excess byte plus the terminator so fw_filename rejects truncated directory entries. */
+#define FW_DIR_NAME_SIZE (FW_FILENAME_MAX + 2)
 
 bool fw_number(const char* text, uint32_t max, uint32_t* value);
 bool fw_mac(const char* text);

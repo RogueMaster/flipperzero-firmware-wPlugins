@@ -328,7 +328,7 @@ static void sd_list(App* a) {
     File* dir = storage_file_alloc(a->store.storage);
     if(storage_dir_open(dir, FW_CAPTURES)) {
         FileInfo info;
-        char name[FW_FILENAME_MAX + 1], text[100];
+        char name[FW_DIR_NAME_SIZE], text[100];
         unsigned count = 0;
         while(count < 100 && storage_dir_read(dir, &info, name, sizeof(name))) {
             /* Only our restricted filenames are echoed to the terminal. */
