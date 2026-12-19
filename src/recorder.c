@@ -9,22 +9,36 @@ void fw_recorder_init(FwRecorder* r, FwRecorderIo io) {
 
 bool fw_recorder_active(const FwRecorder* r) { return r->phase > FwIdle && r->phase < FwDone; }
 
+bool fw_recorder_pending(const FwRecorder* r) {
+    return r->phase == FwPreflight || r->phase == FwTarget || r->phase == FwStart ||
+           r->phase == FwReject;
+}
+
 static void message(FwRecorder* r, const char* text) {
     if(r->io.message)
         r->io.message(r->io.context, text);
 }
 
 void fw_recorder_abort(FwRecorder* r, const char* reason) {
-    if(!fw_recorder_active(r) || r->phase == FwAbort)
+    if(!fw_recorder_active(r) || r->phase == FwAbort || r->phase == FwReject)
         return;
     snprintf(r->error, sizeof(r->error), "%s", reason);
-    r->io.abandon(r->io.context, r->error);
-    r->phase = r->possible_start ? FwAbort : FwFailed;
+    bool unopened = r->prepare && (r->phase == FwPreflight || r->phase == FwTarget);
+    if(unopened) {
+        char* suffix = strstr(r->error, "; partial retained");
+        if(suffix) *suffix = 0;
+    } else {
+        r->io.abandon(r->io.context, r->error);
+    }
+    /* A rejected command can still have guidance and a prompt in flight. */
+    bool drain = r->prepare && r->sent && !r->prompt && !r->possible_start;
+    r->phase = r->possible_start ? FwAbort : drain ? FwReject : FwFailed;
     r->reply = r->sent = r->prompt = false;
     r->attempts = 0;
     r->delay_until = 0;
     r->queued[0] = 0;
-    message(r, r->error);
+    /* The terminal reports the error once, with the final SD status. */
+    if(!r->prepare) message(r, r->error);
 }
 
 bool fw_recorder_start(FwRecorder* r, uint32_t seconds, uint32_t epoch, uint32_t now) {
@@ -107,10 +121,20 @@ static void advance(FwRecorder* r) {
 void fw_recorder_tick(FwRecorder* r, uint32_t now) {
     if(!fw_recorder_active(r))
         return;
+    if(r->phase == FwReject) {
+        if(r->prompt || now - r->sent_at >= 3000) r->phase = FwFailed;
+        return;
+    }
     if(r->phase != FwAbort && now - r->started_at > (r->info.seconds + 60) * 1000u) {
         fw_recorder_abort(r, "error: capture deadline exceeded; partial retained");
+        if(r->phase != FwAbort) return;
     }
     if(r->reply && r->prompt) {
+        if(r->phase == FwTarget && r->next == FwStart && r->prepare &&
+           !r->prepare(r->io.context)) {
+            fw_recorder_abort(r, "error: SD unavailable/full, invalid name, or output already exists");
+            return;
+        }
         if(r->phase == FwClose) {
             r->possible_start = false;
             if(!r->io.finish(r->io.context, &r->info)) {
@@ -161,6 +185,7 @@ void fw_recorder_tick(FwRecorder* r, uint32_t now) {
     r->sent_at = now;
     r->prompt = false;
     if(!r->io.send(r->io.context, r->command)) {
+        r->sent = false;
         if(r->phase == FwAbort)
             r->phase = FwFailed;
         else
@@ -336,7 +361,7 @@ invalid:
 }
 
 void fw_recorder_prompt(FwRecorder* r) {
-    if(!r->sent)
+    if(!r->sent && r->phase != FwReject)
         return;
     r->prompt = true;
     if(r->phase == FwUser)
@@ -344,7 +369,7 @@ void fw_recorder_prompt(FwRecorder* r) {
 }
 
 void fw_recorder_stop(FwRecorder* r, bool global) {
-    if(!fw_recorder_active(r) || r->phase == FwAbort)
+    if(!fw_recorder_active(r) || r->phase == FwAbort || r->phase == FwReject)
         return;
     if(!r->possible_start) {
         fw_recorder_abort(r, "Recording cancelled before capture started");
@@ -360,7 +385,7 @@ void fw_recorder_stop(FwRecorder* r, bool global) {
 }
 
 bool fw_recorder_command(FwRecorder* r, const char* command) {
-    if(!fw_recorder_active(r) || r->phase == FwAbort || r->phase == FwStatus ||
+    if(!fw_recorder_active(r) || r->phase == FwAbort || r->phase == FwReject || r->phase == FwStatus ||
        r->phase == FwClose || !fw_command(command))
         return false;
     if(!strcmp(command, "stop") || !strcmp(command, "capture stop")) {

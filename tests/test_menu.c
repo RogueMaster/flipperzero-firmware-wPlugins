@@ -312,6 +312,8 @@ static void terminal_status(void) {
     fw_menu_status_line(&s, "STATUS radio=discovering aps=1", 2);
     fw_menu_status_line(&s, "ready: show reset", 3);
     CHECK(fw_menu_status_operation(&s, &r, 3) == FwMenuIdle);
+    r.phase = FwReject;
+    CHECK(fw_menu_status_operation(&s, &r, 4) == FwMenuStopping);
     r.phase = FwRead; r.possible_start = true;
     CHECK(fw_menu_status_operation(&s, &r, 4) == FwMenuActive);
     fw_recorder_stop(&r, false);

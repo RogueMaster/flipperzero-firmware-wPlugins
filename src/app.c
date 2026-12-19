@@ -43,6 +43,7 @@ typedef struct {
     FwClockSource capture_clock;
     uint32_t exit_at, epoch, epoch_set_at, text_started_at;
     char input_line[128];
+    char requested_name[FW_FILENAME_MAX + 1];
     size_t input_used;
     FwLines lines;
     FwRecorder recorder;
@@ -104,6 +105,15 @@ static bool sink_write(void* context, const uint8_t* data, size_t size) {
     App* a = context;
     return fw_traffic_active(&a->traffic) ? fw_traffic_write(&a->traffic, data, size)
                                           : fw_store_write(&a->store, data, size);
+}
+static bool terminal_prepare(void* context) {
+    App* a = context;
+    const FwAp* ap = a->discovery.target_valid ? &a->discovery.selected : NULL;
+    if(fw_store_open_capture(&a->store, a->requested_name, 1, ap ? ap->ssid : NULL,
+                             ap ? ap->mac : NULL, a->recorder.info.epoch, a->capture_clock))
+        return true;
+    a->store.name[0] = 0;
+    return false;
 }
 static bool sink_finish(void* context, const FwCaptureInfo* info) {
     App* a = context;
@@ -300,10 +310,11 @@ static void sd_status(App* a) {
         say(a, text);
         return;
     }
-    const char* state = fw_recorder_active(r)  ? "recording"
-                        : r->phase == FwDone   ? "complete"
-                        : r->phase == FwFailed ? "failed"
-                                               : "idle";
+    const char* state = fw_recorder_pending(r) ? "checking"
+                        : fw_recorder_active(r) ? "recording"
+                        : r->phase == FwDone    ? "complete"
+                        : r->phase == FwFailed  ? "failed"
+                                                : "idle";
     snprintf(text, sizeof(text), "SD state=%s file=%s id=%lu packets=%lu bytes=%lu dropped=%lu",
              state, a->store.name[0] ? a->store.name : "none", (unsigned long)r->info.id,
              (unsigned long)r->pcap.records, (unsigned long)r->pcap.bytes,
@@ -447,19 +458,19 @@ static void sd_command(App* a, char* command) {
             return;
         }
         const FwAp* ap = a->discovery.target_valid ? &a->discovery.selected : NULL;
-        if(!fw_store_open_capture(&a->store, argc == 4 ? words[3] : NULL, 1,
-                                  ap ? ap->ssid : NULL, ap ? ap->mac : NULL,
-                                  epoch, a->capture_clock)) {
-            say(a, "error: SD unavailable/full, invalid name, or output already exists");
+        if(!fw_recorder_start(&a->recorder, seconds, epoch, now)) {
+            say(a, "error: recorder unavailable");
             return;
         }
         a->traffic.phase = FwTrafficIdle;
-        fw_recorder_start(&a->recorder, seconds, epoch, now);
-        if(ap)
-            fw_recorder_expect_target(&a->recorder, ap->mac, ap->channel, false);
-        say(a, a->store.path);
-        say(a, epoch ? "Recording with UTC timestamps"
-                     : "Recording with elapsed-only timestamps (sd epoch sets UTC)");
+        a->store.name[0] = 0;
+        /* The next terminal command can reuse input_line during preflight. */
+        strcpy(a->requested_name, argc == 4 ? words[3] : "");
+        a->recorder.prepare = terminal_prepare;
+        if(ap && !fw_recorder_expect_target(&a->recorder, ap->mac, ap->channel, false)) {
+            fw_recorder_init(&a->recorder, a->recorder.io);
+            say(a, "error: invalid cached target");
+        }
     } else
         sd_help(a);
 }
@@ -497,8 +508,9 @@ static void terminal_command(App* a, char* command) {
         return;
     }
     if(!strcmp(command, "sd") || !strncmp(command, "sd ", 3)) {
+        bool active = fw_recorder_active(&a->recorder);
         sd_command(a, command);
-        output(a, "> ");
+        if(active || !fw_recorder_pending(&a->recorder)) output(a, "> ");
         return;
     }
     if(fw_traffic_active(&a->traffic)) {
@@ -587,7 +599,7 @@ static void usb_input(App* a, const uint8_t* bytes, size_t size) {
     }
 }
 
-static void usb_poll(App* a) {
+static void usb_session_reset(App* a) {
     if(atomic_exchange(&a->usb_reset, false)) {
         a->input_used = 0;
         a->input_invalid = a->last_cr = false;
@@ -618,6 +630,10 @@ static void usb_poll(App* a) {
             }
         }
     }
+}
+
+static void usb_poll(App* a) {
+    usb_session_reset(a);
     uint8_t bytes[64];
     int32_t count = furi_hal_cdc_receive(0, bytes, sizeof(bytes));
     if(count > 0 && atomic_load(&a->usb_ready))
@@ -897,6 +913,7 @@ static void screen_update(App* a, uint32_t now) {
         screen.text_scroll = 1 + (elapsed - 1000) / 250;
     if(a->menu.page == FwMenuStatus) {
         snprintf(screen.lines[0], sizeof(screen.lines[0]), "%s | USB %s",
+                 fw_recorder_pending(&a->recorder) ? "Checking" :
                  fw_recorder_active(&a->recorder) ? "Recording" : "Terminal",
                  atomic_load(&a->usb_ready) ? "on" : "off");
         snprintf(screen.lines[1], sizeof(screen.lines[1]), "%.21s", a->store.name);
@@ -905,7 +922,9 @@ static void screen_update(App* a, uint32_t now) {
                                                                    : a->recorder.pcap.records),
                  (unsigned long)(a->traffic.phase != FwTrafficIdle ? a->traffic.join.bytes
                                                                    : a->recorder.pcap.bytes));
-        if(a->menu.operation == FwMenuStopping)
+        if(a->recorder.phase == FwReject)
+            strcpy(screen.lines[3], "Waiting for prompt");
+        else if(a->menu.operation == FwMenuStopping)
             strcpy(screen.lines[3], "Stopping / saving...");
         else if(a->recorder.phase == FwFailed)
             strcpy(screen.lines[3], "Recording failed");
@@ -913,6 +932,35 @@ static void screen_update(App* a, uint32_t now) {
     furi_mutex_acquire(a->screen_lock, FuriWaitForever);
     a->screen = screen;
     furi_mutex_release(a->screen_lock);
+}
+
+static void board_receive(App* a, const uint8_t* bytes, size_t size) {
+    if(!fw_recorder_active(&a->recorder)) {
+        output_bytes(a, bytes, size);
+        log_bytes(a, bytes, size);
+    }
+    fw_lines_feed(&a->lines, bytes, size, a, board_line, board_prompt, board_overflow);
+}
+
+static void board_sync(App* a) {
+    /* Bound the initial CR exchange before processing any terminal commands. */
+    uint8_t bytes[64];
+    size_t used = 0;
+    uint32_t started = furi_get_tick();
+    board_send(a, "");
+    while(used < sizeof(bytes)) {
+        uint32_t elapsed = furi_get_tick() - started;
+        if(elapsed >= 50) break;
+        size_t n = furi_stream_buffer_receive(a->uart_rx, bytes + used, sizeof(bytes) - used,
+                                              50 - elapsed);
+        if(!n) break;
+        used += n;
+        if(used >= 2 && bytes[used - 2] == '>' && bytes[used - 1] == ' ') break;
+    }
+    if(used) {
+        size_t skip = fw_startup_skip(bytes, used);
+        board_receive(a, bytes + skip, used - skip);
+    }
 }
 
 int32_t fz_wifi_companion_app(void* context) {
@@ -974,7 +1022,8 @@ int32_t fz_wifi_companion_app(void* context) {
         fw_usb_callbacks_set(&usb_callbacks, a);
         atomic_store(&a->usb_ready, (furi_hal_cdc_get_ctrl_line_state(0) & CdcCtrlLineDTR) != 0);
         atomic_store(&a->usb_reset, true);
-        board_send(a, "");
+        usb_session_reset(a);
+        board_sync(a);
         uint32_t screen_at = 0, progress_at = furi_get_tick();
         FwPhase previous = FwIdle;
         while(true) {
@@ -1006,11 +1055,7 @@ int32_t fz_wifi_companion_app(void* context) {
             while(budget &&
                   (size = furi_stream_buffer_receive(
                        a->uart_rx, buffer, budget < sizeof(buffer) ? budget : sizeof(buffer), 0))) {
-                if(!fw_recorder_active(&a->recorder)) {
-                    output_bytes(a, buffer, size);
-                    log_bytes(a, buffer, size);
-                }
-                fw_lines_feed(&a->lines, buffer, size, a, board_line, board_prompt, board_overflow);
+                board_receive(a, buffer, size);
                 budget -= size;
             }
             usb_poll(a);
@@ -1032,13 +1077,22 @@ int32_t fz_wifi_companion_app(void* context) {
                 board_send(a, "reset");
             }
             if(a->recorder.phase != previous) {
-                if(a->recorder.phase == FwDone || a->recorder.phase == FwFailed) {
+                if(previous == FwStart && a->recorder.prepare && a->recorder.info.id &&
+                   (a->recorder.phase == FwRead || a->recorder.phase == FwUser ||
+                    a->recorder.phase == FwStop)) {
+                    say(a, a->store.path);
+                    say(a, a->recorder.info.epoch ? "Recording with UTC timestamps" :
+                           "Recording with elapsed-only timestamps (sd epoch sets UTC)");
+                    output(a, "> ");
+                    progress_at = now;
+                } else if(a->recorder.phase == FwDone || a->recorder.phase == FwFailed) {
                     sd_status(a);
                     output(a, "> ");
                 }
                 previous = a->recorder.phase;
             }
-            if(fw_recorder_active(&a->recorder) && now - progress_at >= 5000) {
+            if(fw_recorder_active(&a->recorder) && !fw_recorder_pending(&a->recorder) &&
+               now - progress_at >= 5000) {
                 sd_status(a);
                 progress_at = now;
             }
