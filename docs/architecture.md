@@ -36,7 +36,9 @@ flowchart TB
 
 ## Menu actions
 
-`menu.c` defines each visible label and action together. Both `fw_menu_buttons` and `fw_menu_key` resolve this same definition, including empty/stale selections. Unlabelled Left/OK/Right inputs do nothing; physical Back is a separate explicit navigation/cancel/dismiss binding. Up/Down only navigate lists or select scan mode. Startup failure and exit cleanup use the same menu model.
+`menu.c` defines each visible label and action together. Both `fw_menu_buttons` and `fw_menu_key` resolve this same definition, including empty or stale selections. Unlabelled Left/OK/Right inputs do nothing. The physical Back key handles navigation, cancellation and dismissal without using a footer slot. Up/Down navigate lists or select scan mode. Startup failure and exit cleanup use the same menu model.
+
+`FwMenu` keeps a bounded history of page IDs. Opening a submenu saves its caller. A discovery result replaces the busy screen, and refreshing a list preserves its original caller. Cancelling a replacement picker restores the previous review and row. Selecting a replacement drops the obsolete review and details from history. About steps back through its detail pages to the artwork before returning to Home.
 
 The app refreshes runtime state immediately before input and before display snapshots. `fw_traffic_menu_operation` and `fw_auto_menu_operation` are shared by rendering and dispatch: active jobs offer left Stop, draining/stopping has no actions, completed jobs offer OK Done. Discovery retains left Cancel. Stop routes to the owning controller and suppresses repeat requests; Done only changes pages. Manual results return to review, whose saved caller leads back through the original client/details/list path. Auto review similarly preserves its caller.
 

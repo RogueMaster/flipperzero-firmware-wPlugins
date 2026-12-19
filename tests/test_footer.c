@@ -72,6 +72,7 @@ static void render(const char* name, const FwMenuView* v, bool full_labels) {
     unsigned n = 0;
     for(unsigned i = 0; i < 3; ++i) {
         if(!labels[i][0]) continue;
+        CHECK(strcmp(labels[i], "Back") != 0); /* Dedicated hardware key. */
         CHECK(c.icon[n].w == (i == 1 ? 7 : 4));
         if(full_labels) CHECK(!strcmp(labels[i], c.label[n].text));
         if(n) CHECK(c.body[n - 1].x + (int)c.body[n - 1].w < c.body[n].x);

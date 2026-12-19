@@ -22,6 +22,16 @@ Finish recording and exit the app before copying files with qFlipper.
 Completed PCAPNG/PCAP files are already binary captures; readable session logs
 are separate. Device disconnects and loss of power can leave incomplete files.
 
+## Menu controls
+
+Use the Flipper's **Back** key to return one screen at a time. On Home, Back
+exits the app. **Left**, **OK** and **Right** only perform the actions shown
+along the bottom of the screen. A blank position does nothing.
+
+On a running menu task, Back requests the displayed **Cancel** or **Stop**.
+Wait for cleanup to finish. Back also dismisses notices and completed results.
+On Terminal/SD status, Back returns to Home and leaves the task running.
+
 ## Build on Windows
 
 Python 3.10+ with venv and PowerShell are required. Setup installs uFBT 0.2.6
