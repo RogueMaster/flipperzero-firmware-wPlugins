@@ -1,8 +1,8 @@
 # Testing and validation
 
-For every release follow the [mandatory ISO 29119 and hardware-in-the-loop
-test plan](acceptance.md). It defines the critical cases, private results,
-incident handling and approval required before tagging.
+For optional physical hardware-in-the-loop (HIL) and ISO 29119 bench testing,
+see [docs/acceptance.md](acceptance.md). Hardware bench runs are separate from
+the automated CI and release workflows.
 
 ## Standalone host tests
 
@@ -18,8 +18,8 @@ python -m unittest discover -s tests/ci -v
 
 The PowerShell runner builds and runs the C tests with synthetic fixtures and
 checks the generated reports. The Python tests check release packaging,
-the HIL runner with simulated inputs and the release acceptance rules. Neither
-suite opens a serial port or requires a Flipper.
+the optional HIL runner with simulated inputs and bench report validation.
+Neither suite opens a serial port or requires a Flipper.
 
 For optional board integration, replace `-SkipFirmwareIntegration` with
 `-FirmwareRoot ..\fz-wifi-public` or the path to a reviewed public firmware
