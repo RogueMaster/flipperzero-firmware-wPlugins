@@ -900,9 +900,10 @@ static void screen_update(App* a, uint32_t now) {
                                                                    : a->recorder.pcap.records),
                  (unsigned long)(a->traffic.phase != FwTrafficIdle ? a->traffic.join.bytes
                                                                    : a->recorder.pcap.bytes));
-        strcpy(screen.lines[3],
-               a->menu.operation == FwMenuStopping ? "Stopping / saving..."
-                 : a->recorder.phase == FwFailed ? "Recording failed" : "Back: main menu");
+        if(a->menu.operation == FwMenuStopping)
+            strcpy(screen.lines[3], "Stopping / saving...");
+        else if(a->recorder.phase == FwFailed)
+            strcpy(screen.lines[3], "Recording failed");
     }
     furi_mutex_acquire(a->screen_lock, FuriWaitForever);
     a->screen = screen;

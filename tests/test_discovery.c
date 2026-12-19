@@ -264,7 +264,7 @@ static void menus(void) {
     fw_menu_started(&m);
     d.result = FwDiscoverClientResult;
     fw_menu_result(&m, &d);
-    CHECK(m.page == FwMenuClients && m.clients_parent == FwMenuSelected);
+    CHECK(m.page == FwMenuClients);
     fw_menu_key(&m, &d, FwKeyOk);
     CHECK(m.page == FwMenuClient);
     fw_menu_view(&m, &d, now, &view);
@@ -334,7 +334,7 @@ static void client_menu_navigation(void) {
     fw_menu_started(&m);
     d.result = FwDiscoverClientResult;
     fw_menu_result(&m, &d);
-    CHECK(m.page == FwMenuClients && m.clients_parent == FwMenuWatchClients);
+    CHECK(m.page == FwMenuClients);
     fw_menu_key(&m, &d, FwKeyBack);
     CHECK(m.page == FwMenuWatchClients);
     fw_menu_key(&m, &d, FwKeyBack);
@@ -343,14 +343,14 @@ static void client_menu_navigation(void) {
     CHECK(view.scroll_position == 4 && view.highlight == 3 &&
           !strcmp(view.lines[3], "List clients"));
     CHECK(fw_menu_key(&m, &d, FwKeyOk) == FwMenuNone && m.page == FwMenuClients);
-    CHECK(m.clients_parent == FwMenuHome && !sent);
+    CHECK(!sent);
     fw_menu_view(&m, &d, now, &view);
     CHECK(!strcmp(view.lines[0], "Observe clients first") && !view.right[0]);
     CHECK(!strcmp(view.center, "Watch clients"));
     fw_menu_started(&m);
     d.result = FwDiscoverClientResult;
     fw_menu_result(&m, &d);
-    CHECK(m.clients_parent == FwMenuHome); /* Refresh does not create a Back loop. */
+    CHECK(m.page == FwMenuClients); /* Back below must still go straight to Home. */
     d.clients_valid = true;
     d.client_count = 1;
     strcpy(d.clients[0].mac, "02:00:00:00:00:02");
@@ -519,7 +519,8 @@ static void client_picker_details(void) {
     d.clients[4].tx = d.clients[4].rx = UINT32_MAX;
     d.clients[4].age_ms = UINT64_MAX;
     FwMenu list = {.page = FwMenuClients},
-           picker = {.page = FwMenuTrafficClients, .traffic_deauth = true, .duration = 2};
+           picker = {.page = FwMenuTraffic, .traffic_option = 2, .traffic_deauth = true, .duration = 2};
+    CHECK(fw_menu_key(&picker, &d, FwKeyOk) == FwMenuNone && picker.page == FwMenuTrafficClients);
     FwMenuView normal, choice, detail;
     /* Identical rows, including unknown RSSI and a partial second page. */
     fw_menu_view(&list, &d, now, &normal);
@@ -670,7 +671,8 @@ static void scan_modes_and_progress(void) {
     CHECK(m.page == FwMenuAps);
     CHECK(fw_menu_key(&m, &d, FwKeyOk) == FwMenuNone && m.page == FwMenuScanSetup);
     CHECK(m.scan_active); /* Remember mode for the next scan in this app session. */
-    CHECK(fw_menu_key(&m, &d, FwKeyLeft) == FwMenuNone && m.page == FwMenuAps);
+    CHECK(fw_menu_key(&m, &d, FwKeyLeft) == FwMenuNone && m.page == FwMenuScanSetup);
+    CHECK(fw_menu_key(&m, &d, FwKeyBack) == FwMenuNone && m.page == FwMenuAps);
     fw_menu_key(&m, &d, FwKeyOk);
     fw_menu_key(&m, &d, FwKeyUp);
     CHECK(!m.scan_active);
