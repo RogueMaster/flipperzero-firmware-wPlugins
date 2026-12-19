@@ -4,6 +4,7 @@
 #include "about.h"
 #include "about_info.h"
 #include "version.h"
+#include "fw_build_info.h"
 #include "menu_status.h"
 #include "traffic_view.h"
 #include "auto_view.h"
@@ -39,7 +40,7 @@ typedef struct {
     uint8_t usb_packet[CDC_DATA_SZ];
     bool usb_zlp_pending;
     bool usb_lost, board_ready, exit_requested, last_cr, input_invalid, reset_after_abort;
-    bool elapsed_only;
+    bool elapsed_only, hil;
     FwClockSource capture_clock;
     uint32_t exit_at, epoch, epoch_set_at, text_started_at;
     char input_line[128];
@@ -368,6 +369,46 @@ static void log_enable(App* a) {
     say(a, "error: no unused log filename");
 }
 
+/* Only an explicit loader launch enables the bench controls. Keep the health
+ * reply exactly one CDC packet including CRLFs and the terminal prompt. */
+static void hil_command(App* a, const char* option) {
+    if(!option) {
+        char text[80];
+        snprintf(text, sizeof(text), "HIL git=%.12s src=%s tick=%010lu heap=%06lu",
+                 FW_BUILD_GIT, FW_BUILD_STATE, (unsigned long)furi_get_tick(),
+                 (unsigned long)memmgr_get_free_heap());
+        say(a, text);
+        return;
+    }
+    if(!strcmp(option, "63") || !strcmp(option, "65")) {
+        /* The two CRLFs and prompt account for six bytes of the reply. */
+        char payload[65 - 6 + 1];
+        memset(payload, 'X', sizeof(payload));
+        payload[(!strcmp(option, "63") ? 63 : 65) - 6] = 0;
+        say(a, payload);
+        return;
+    }
+    if(strcmp(option, "exit")) {
+        sd_help(a);
+        return;
+    }
+
+    /* Exercise the same Home -> Back path and normal shutdown as the user.
+     * Never turn a bench exit into cancellation of a job. */
+    InputEvent back = {.type = InputTypeShort, .key = InputKeyBack};
+    if(a->menu.page != FwMenuHome || a->exit_requested || !a->board_ready ||
+       a->board_info.pending || storage_file_is_open(a->log) ||
+       fw_batch_active(&a->batch) || fw_auto_active(&a->automation) ||
+       fw_traffic_active(&a->traffic) || fw_discovery_active(&a->discovery) ||
+       fw_menu_status_operation(&a->menu_status, &a->recorder, furi_get_tick()) != FwMenuIdle ||
+       furi_message_queue_get_count(a->input) ||
+       furi_message_queue_put(a->input, &back, 0) != FuriStatusOk) {
+        say(a, "error: HIL exit requires idle Home");
+        return;
+    }
+    say(a, "HIL Back");
+}
+
 static void sd_command(App* a, char* command) {
     char* words[5];
     unsigned argc = 0;
@@ -385,7 +426,9 @@ static void sd_command(App* a, char* command) {
         say(a, "error: too many arguments");
         return;
     }
-    if(argc == 1 || (argc == 2 && (!strcmp(words[1], "help") || !strcmp(words[1], "--help")))) {
+    if(a->hil && (argc == 2 || argc == 3) && !strcmp(words[1], "hil")) {
+        hil_command(a, argc == 3 ? words[2] : NULL);
+    } else if(argc == 1 || (argc == 2 && (!strcmp(words[1], "help") || !strcmp(words[1], "--help")))) {
         sd_help(a);
     } else if(argc == 2 && !strcmp(words[1], "status"))
         sd_status(a);
@@ -966,8 +1009,8 @@ static void board_sync(App* a) {
 }
 
 int32_t fz_wifi_companion_app(void* context) {
-    UNUSED(context);
     App* a = calloc(1, sizeof(App));
+    a->hil = context && !strcmp(context, "--hil");
     a->uart_rx = furi_stream_buffer_alloc(UartRxCapacity, 1);
     /* Terminal output is best effort; SD capture retains the full UART queue. */
     a->usb_tx = furi_stream_buffer_alloc(UsbTxCapacity, 1);

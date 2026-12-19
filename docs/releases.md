@@ -1,7 +1,8 @@
 # Release checklist
 
-A release takes two steps. The pull request updates the version on `main`.
-Pushing a new tag starts publication. The examples below use `v0.29.0`.
+A release requires a version PR, [ISO 29119 and physical HIL acceptance](acceptance.md)
+on the merge commit, and an authorized annotated tag. The version examples
+below use `v0.29.0`. Use a new version for each release.
 
 ## 1. Prepare and merge the version bump
 
@@ -19,15 +20,15 @@ Pushing a new tag starts publication. The examples below use `v0.29.0`.
    require `release.json` to match those numbers with a patch number of zero.
    For example, `0.28.1` would fail this check.
 3. Review the diff, commit the version bump and open a PR targeting `main`.
-   Summarize the changes since the previous release and record any
-   [device testing](testing.md) separately. CI runs without physical hardware.
+   Summarize the changes since the previous release and link the relevant
+   regression IDs. CI runs without physical hardware.
 4. Keep the branch up to date with `main`. Once the application build, Linux
    and Windows host tests, and security audit pass, merge the PR. Record the
    merge commit SHA from the merged PR.
 
-## 2. Tag and verify the release
+## 2. Qualify the exact merge commit
 
-1. Once publication is authorized, fetch `main` and inspect the merge commit
+1. In a clean checkout, fetch `main` and inspect the merge commit
    from the PR. Use its full SHA even if `main` has advanced. In PowerShell,
    run the following from the repository root.
 
@@ -41,24 +42,46 @@ Pushing a new tag starts publication. The examples below use `v0.29.0`.
    $version = (git show "${mergeSha}:release.json" | ConvertFrom-Json).version
    if ($version -notmatch '^\d+\.\d+\.0$') { throw "Invalid release version" }
    $tag = "v$version"
+   git switch --detach $mergeSha
+   if ($LASTEXITCODE -ne 0) { throw "Cannot check out the candidate" }
    Write-Output $tag
    ```
 
-2. Confirm that the commit and tag match the intended release. The tag must be
-   `v` followed by the exact version in `release.json`. In the same session,
-   create the new tag and push only that tag.
+2. Follow the [mandatory test plan](acceptance.md#running-the-physical-tests).
+   Install the candidate, run the full hardware suite and complete the private
+   review. Keep `$report` from that procedure. Validate it in the same session.
 
    ```powershell
-   git tag -a $tag $mergeSha -m "Release $tag"
-   if ($LASTEXITCODE -eq 0) { git push origin "refs/tags/$tag" }
+   python scripts/acceptance.py --report $report
+   if ($LASTEXITCODE -ne 0) { throw "Release blocked" }
+   $annotation = [IO.Path]::ChangeExtension($report, 'tag.txt')
+   Get-Content -LiteralPath $annotation
    ```
 
-3. Follow the [Release workflow](../.github/workflows/release.yaml) in GitHub
-   Actions. It resolves the tag to a commit, reruns [CI](../.github/workflows/ci.yaml)
+   Review the generated public summary. Keep the private JSON, operator notes,
+   device files and logs out of Git and Actions.
+
+## 3. Tag and verify the release
+
+1. Once publication is authorized, confirm the commit, tag and annotation.
+   The tag must be `v` followed by the exact version in `release.json`. Create
+   the annotated tag with the generated file, validate it and push only that tag.
+
+   ```powershell
+   git tag -a $tag $mergeSha -F $annotation
+   if ($LASTEXITCODE -ne 0) { throw "Tag creation failed" }
+   python scripts/acceptance.py --verify-tag $tag
+   if ($LASTEXITCODE -ne 0) { throw "Tag did not pass acceptance" }
+   git push origin "refs/tags/$tag"
+   ```
+
+2. Follow the [Release workflow](../.github/workflows/release.yaml) in GitHub
+   Actions. It rejects missing or invalid acceptance evidence, freezes the tag
+   object and commit, reruns [CI](../.github/workflows/ci.yaml)
    on that commit, builds with the pinned Flipper SDK and
    [packages the app](../scripts/package-device.py). It rechecks the tag before
    uploading the assets and publishing the release as **Latest**.
-4. Check the GitHub release for the ZIP and its matching `.sha256` file.
+3. Check the GitHub release for the ZIP and its matching `.sha256` file.
    Verify the archive checksum and confirm that `component.json` inside the ZIP
    lists the expected tag and merge commit. The ZIP also includes the FAP,
    `INSTALL.txt`, license notices and `SHA256SUMS`.
