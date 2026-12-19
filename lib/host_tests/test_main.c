@@ -23,6 +23,7 @@ extern MunitSuite test_hf_bridge_policy_suite;
 extern MunitSuite test_runtime_policy_suite;
 extern MunitSuite test_wiegand_plugin_suite;
 extern MunitSuite test_ui_memory_policy_suite;
+extern MunitSuite test_hardware_exerciser_protocol_suite;
 extern MunitSuite test_hf_14a_session_suite;
 extern MunitSuite test_hf_sam_response_view_suite;
 
@@ -67,6 +68,7 @@ int main(int argc, char* argv[]) {
          1,
          MUNIT_SUITE_OPTION_NONE},
         {"/runtime-policy", test_runtime_policy_suite.tests, NULL, 1, MUNIT_SUITE_OPTION_NONE},
+        {"/hardware-exerciser", test_hardware_exerciser_protocol_suite.tests, NULL, 1, MUNIT_SUITE_OPTION_NONE},
         {"/wiegand-plugin", test_wiegand_plugin_suite.tests, NULL, 1, MUNIT_SUITE_OPTION_NONE},
         {"/ui-memory-policy",
          test_ui_memory_policy_suite.tests,

@@ -41,9 +41,11 @@ test-host:
 			lib/host_tests/test_hf_sam_response_view.c \
 			lib/host_tests/test_wiegand_plugin.c \
 			lib/host_tests/test_runtime_policy.c \
+			lib/host_tests/test_hardware_exerciser_protocol.c \
 			lib/host_tests/test_ui_memory_policy.c \
 		lib/host_tests/t1_test_stubs.c \
 		lib/host_tests/bit_buffer_mock.c \
+		hardware_exerciser/protocol.c \
 			lrc.c \
 			board_identity.c \
 			board_power_lifecycle.c \
