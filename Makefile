@@ -9,7 +9,7 @@ asn1:
 build:
 	ufbt
 
-HOST_TEST_CFLAGS = -std=c11 -Wall -Wextra -Werror -DSEADER_HOST_TEST -Ilib/host_tests/vendor/munit -Ilib/host_tests -Ilib/asn1 -I.
+HOST_TEST_CFLAGS = -std=c11 -Wall -Wextra -Werror -DSEADER_HOST_TEST -DTC_USER_CONFIG=\"tc_user_config.h\" -DTC_EXPECTED_CONFIG_FINGERPRINT=0xd2617a47dbfd84d7ULL -Ilib/host_tests/vendor/munit -Ilib/host_tests -Ilib/asn1 -Ilib/tiny-crypto-c/src -I.
 ASN1_TEST_CFLAGS = -std=c11 -Wall -Wextra -Werror -Wno-error=unused-function -Wno-error=unused-parameter -DASN_DISABLE_PER_SUPPORT -DASN_DISABLE_OER_SUPPORT -DASN_DISABLE_XER_SUPPORT -DASN_DISABLE_RANDOM_FILL -Ilib/host_tests/vendor/munit -Ilib/host_tests -Ilib/asn1 -Ilib/asn1_skeletons -I.
 
 test-host:
@@ -25,6 +25,9 @@ test-host:
 			lib/host_tests/test_sam_startup_ui.c \
 			lib/host_tests/test_sam_key_label.c \
 		lib/host_tests/test_ccid_logic.c \
+		lib/host_tests/test_usb_sam_reader_logic.c \
+		lib/host_tests/test_iclass_crypto.c \
+		lib/host_tests/test_plugin_settings.c \
 		lib/host_tests/test_uart_tx_logic.c \
 		lib/host_tests/test_uart_rx_logic.c \
 		lib/host_tests/test_t1_existing.c \
@@ -53,11 +56,13 @@ test-host:
 			board_power_lifecycle.c \
 			sam_startup_ui.c \
 			ccid_logic.c \
+			usb_sam_reader_logic.c \
 			hf_buffer_pool.c \
 			uart_tx_logic.c \
 			uart_rx_logic.c \
 			allocation_policy.c \
 			worker_loop_policy.c \
+		plugin_settings.c \
 		credential_sio_label.c \
 		t_1_logic.c \
 		t_1.c \
@@ -81,6 +86,17 @@ test-host:
 		resource_metrics.c \
 		uhf_release_sequence.c \
 		ui_memory_policy.c \
+		lib/loclass/optimized_cipher.c \
+		lib/loclass/optimized_cipherutils.c \
+		lib/loclass/optimized_elite.c \
+		lib/loclass/optimized_ikeys.c \
+		lib/loclass/seader_iclass_crypto.c \
+		lib/tiny-crypto-c/src/common.c \
+		lib/tiny-crypto-c/src/des_modes.c \
+		lib/tiny-crypto-c/src/des_mac.c \
+		lib/tiny-crypto-c/src/des_bindings.c \
+		lib/tiny-crypto-c/src/des.c \
+		lib/tiny-crypto-c/src/block_modes.c \
 		-o build/host_tests/seader_tests
 	./build/host_tests/seader_tests
 

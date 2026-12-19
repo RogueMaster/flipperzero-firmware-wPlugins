@@ -1,6 +1,20 @@
 #include "uhf_interface.h"
 
 #include <flipper_application/flipper_application.h>
+#include <stdio.h>
+
+static bool plugin_uhf_probe(char* reason, size_t reason_size) {
+    SeaderUhf* uhf = seader_uhf_alloc();
+    bool accepted = uhf && seader_uhf_begin(uhf) && seader_uhf_is_available(uhf);
+    if(uhf) {
+        seader_uhf_end(uhf);
+        seader_uhf_free(uhf);
+    }
+    if(reason && reason_size > 0U) {
+        snprintf(reason, reason_size, "%s", accepted ? "Ready" : "UHF module did not respond");
+    }
+    return accepted;
+}
 
 static void* plugin_uhf_alloc(void) {
     return seader_uhf_alloc();
@@ -67,6 +81,7 @@ static bool plugin_uhf_read_private_data(void* plugin_ctx, SeaderUhfReadResult* 
 
 static const PluginUhf plugin_uhf = {
     .name = "Plugin UHF",
+    .probe = plugin_uhf_probe,
     .alloc = plugin_uhf_alloc,
     .free = plugin_uhf_free,
     .begin = plugin_uhf_begin,

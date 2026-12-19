@@ -7,6 +7,7 @@
 #include "ui_memory_policy.h"
 #include "resource_instrumentation.h"
 #include "uhf_release_sequence.h"
+#include "plugin_loader.h"
 
 #define TAG                                       "Seader"
 #define SEADER_PLUGIN_DIR                         APP_ASSETS_PATH("plugins")
@@ -1178,6 +1179,7 @@ Seader* seader_alloc() {
         seader_board_refresh_class(seader);
     }
     seader->is_debug_enabled = furi_hal_rtc_is_flag_set(FuriHalRtcFlagDebug);
+    seader_plugin_settings_load(&seader->plugin_settings);
     seader->samCommand = SamCommand_PR_NOTHING;
     seader->sam_state = SeaderSamStateIdle;
     seader->sam_intent = SeaderSamIntentNone;
@@ -1423,41 +1425,21 @@ void seader_show_loading_popup(void* context, bool show) {
 bool seader_wiegand_plugin_acquire(Seader* seader) {
     furi_assert(seader);
 
+    if(!seader_plugin_settings_is_enabled(&seader->plugin_settings, SeaderPluginWiegand)) {
+        return false;
+    }
+
     if(seader->plugin_wiegand) {
         return true;
     }
-
-    if(!seader->plugin_manager) {
-        seader->plugin_manager =
-            plugin_manager_alloc(PLUGIN_APP_ID, PLUGIN_API_VERSION, firmware_api_interface);
-        if(!seader->plugin_manager) {
-            SEADER_LOG_E(TAG, "Failed to allocate plugin manager");
-            return false;
-        }
-    }
+    if(seader->plugin_manager) seader_plugin_unload(&seader->plugin_manager);
 
     SEADER_LOG_I(TAG, "Loading Wiegand plugin from %s", SEADER_WIEGAND_PLUGIN_PATH);
-    if(plugin_manager_load_single(seader->plugin_manager, SEADER_WIEGAND_PLUGIN_PATH) !=
-       PluginManagerErrorNone) {
-        SEADER_LOG_E(TAG, "Failed to load Wiegand plugin");
-        plugin_manager_free(seader->plugin_manager);
-        seader->plugin_manager = NULL;
-        return false;
-    }
-
-    if(plugin_manager_get_count(seader->plugin_manager) == 0) {
-        SEADER_LOG_E(TAG, "Wiegand plugin manager is empty after load");
-        plugin_manager_free(seader->plugin_manager);
-        seader->plugin_manager = NULL;
-        return false;
-    }
-
-    seader->plugin_wiegand = (PluginWiegand*)plugin_manager_get_ep(seader->plugin_manager, 0);
-
+    const SeaderPluginSpec spec = {
+        PLUGIN_APP_ID, PLUGIN_API_VERSION, SEADER_WIEGAND_PLUGIN_PATH};
+    seader->plugin_wiegand = (PluginWiegand*)seader_plugin_load(&spec, &seader->plugin_manager);
     if(!seader->plugin_wiegand) {
-        SEADER_LOG_E(TAG, "Failed to resolve Wiegand plugin entry point");
-        plugin_manager_free(seader->plugin_manager);
-        seader->plugin_manager = NULL;
+        SEADER_LOG_E(TAG, "Failed to load Wiegand plugin");
         return false;
     }
 
@@ -1475,8 +1457,7 @@ void seader_wiegand_plugin_release(Seader* seader) {
 
     SEADER_LOG_I(TAG, "Unloading Wiegand plugin");
     seader->plugin_wiegand = NULL;
-    plugin_manager_free(seader->plugin_manager);
-    seader->plugin_manager = NULL;
+    seader_plugin_unload(&seader->plugin_manager);
 }
 
 bool seader_hf_plugin_acquire(Seader* seader) {
@@ -1522,31 +1503,12 @@ bool seader_hf_plugin_acquire(Seader* seader) {
         return false;
     }
 
-    if(!seader->hf_plugin_manager) {
-        seader->hf_plugin_manager =
-            plugin_manager_alloc(HF_PLUGIN_APP_ID, HF_PLUGIN_API_VERSION, firmware_api_interface);
-        if(!seader->hf_plugin_manager) {
-            SEADER_LOG_E(TAG, "Failed to allocate HF plugin manager");
-            seader_hf_host_nfc_release(seader);
-            return false;
-        }
-    }
-
     SEADER_LOG_I(TAG, "Loading HF plugin from %s", SEADER_HF_PLUGIN_PATH);
-    if(plugin_manager_load_single(seader->hf_plugin_manager, SEADER_HF_PLUGIN_PATH) !=
-       PluginManagerErrorNone) {
-        SEADER_LOG_E(TAG, "Failed to load HF plugin");
-        plugin_manager_free(seader->hf_plugin_manager);
-        seader_hf_session_force_unloaded(seader);
-        seader_hf_host_nfc_release(seader);
-        return false;
-    }
-
-    seader->plugin_hf = (PluginHf*)plugin_manager_get_ep(seader->hf_plugin_manager, 0);
-
+    const SeaderPluginSpec spec = {
+        HF_PLUGIN_APP_ID, HF_PLUGIN_API_VERSION, SEADER_HF_PLUGIN_PATH};
+    seader->plugin_hf = (PluginHf*)seader_plugin_load(&spec, &seader->hf_plugin_manager);
     if(!seader->plugin_hf) {
-        SEADER_LOG_E(TAG, "Failed to resolve HF plugin entry point");
-        plugin_manager_free(seader->hf_plugin_manager);
+        SEADER_LOG_E(TAG, "Failed to load HF plugin");
         seader_hf_session_force_unloaded(seader);
         seader_hf_host_nfc_release(seader);
         return false;
@@ -1555,7 +1517,7 @@ bool seader_hf_plugin_acquire(Seader* seader) {
     seader->hf_plugin_ctx = seader->plugin_hf->alloc(&seader_hf_plugin_host_api, seader);
     if(!seader->hf_plugin_ctx) {
         SEADER_LOG_E(TAG, "Failed to allocate HF plugin context");
-        plugin_manager_free(seader->hf_plugin_manager);
+        seader_plugin_unload(&seader->hf_plugin_manager);
         seader_hf_session_force_unloaded(seader);
         seader_hf_host_nfc_release(seader);
         return false;
@@ -1719,6 +1681,7 @@ static void seader_uhf_release_manager(void* context) {
 
 bool seader_uhf_session_begin(Seader* seader) {
     furi_assert(seader);
+    if(!seader_plugin_settings_is_enabled(&seader->plugin_settings, SeaderPluginUhf)) return false;
     if(seader->mode_runtime == SeaderModeRuntimeHF) return false;
 
     if(seader->plugin_uhf && seader->uhf_plugin_ctx) {
@@ -1731,19 +1694,11 @@ bool seader_uhf_session_begin(Seader* seader) {
     }
 
     seader_resource_instrumentation_checkpoint(SeaderResourceCheckpointUhfLoad);
-    seader->uhf_plugin_manager =
-        plugin_manager_alloc(UHF_PLUGIN_APP_ID, UHF_PLUGIN_API_VERSION, firmware_api_interface);
-    if(!seader->uhf_plugin_manager ||
-       plugin_manager_load_single(seader->uhf_plugin_manager, SEADER_UHF_PLUGIN_PATH) !=
-           PluginManagerErrorNone) {
-        SEADER_LOG_E(TAG, "Failed to load UHF plugin");
-        seader_uhf_session_end(seader);
-        return false;
-    }
-
-    seader->plugin_uhf = plugin_manager_get_ep(seader->uhf_plugin_manager, 0);
+    const SeaderPluginSpec spec = {
+        UHF_PLUGIN_APP_ID, UHF_PLUGIN_API_VERSION, SEADER_UHF_PLUGIN_PATH};
+    seader->plugin_uhf = seader_plugin_load(&spec, &seader->uhf_plugin_manager);
     if(!seader->plugin_uhf) {
-        SEADER_LOG_E(TAG, "Failed to resolve UHF plugin entry point");
+        SEADER_LOG_E(TAG, "Failed to load UHF plugin");
         seader_uhf_session_end(seader);
         return false;
     }

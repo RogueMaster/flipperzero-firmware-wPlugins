@@ -71,6 +71,9 @@
 #include "uhf_module.h"
 #include "hf_buffer_pool.h"
 #include "sam_reader.h"
+#include "plugin_settings.h"
+#include "plugin_settings_storage.h"
+#include "plugin_probe.h"
 
 #define WORKER_ALL_RX_EVENTS                                                      \
     (WorkerEvtStop | WorkerEvtRxDone | WorkerEvtCfgChange | WorkerEvtLineCfgSet | \
@@ -158,6 +161,7 @@ struct Seader {
     uint8_t board_power_monitor_tick_divider;
     uint32_t board_power_loss_started_at;
     bool is_debug_enabled;
+    SeaderPluginSettings plugin_settings;
     Power* power;
     Expansion* expansion;
     SeaderWorker* worker;

@@ -3,10 +3,11 @@
 #include "../uhf_module.h"
 
 #define UHF_PLUGIN_APP_ID      "plugin_uhf"
-#define UHF_PLUGIN_API_VERSION 1
+#define UHF_PLUGIN_API_VERSION 2
 
 typedef struct {
     const char* name;
+    bool (*probe)(char* reason, size_t reason_size);
     void* (*alloc)(void);
     void (*free)(void* plugin_ctx);
     bool (*begin)(void* plugin_ctx);

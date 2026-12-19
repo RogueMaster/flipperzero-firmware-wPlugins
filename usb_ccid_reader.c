@@ -454,7 +454,7 @@ static void ccid_on_suspend(usbd_device* dev) {
 
 /* -------------------------------------------------------------------------- */
 
-void seader_usb_ccid_reader_start(const SeaderCcidReaderConfig* cfg) {
+bool seader_usb_ccid_reader_start(const SeaderCcidReaderConfig* cfg) {
     furi_check(cfg);
     if(g_ccid) seader_usb_ccid_reader_stop();
 
@@ -505,8 +505,11 @@ void seader_usb_ccid_reader_start(const SeaderCcidReaderConfig* cfg) {
     furi_hal_usb_unlock();
     if(!furi_hal_usb_set_config(&g_ccid->iface, NULL)) {
         SEADER_LOG_E(TAG, "furi_hal_usb_set_config failed");
+        seader_usb_ccid_reader_stop();
+        return false;
     }
     SEADER_LOG_I(TAG, "CCID reader up: '%s' %04x:%04x", g_ccid->str_prod + 2, cfg->vid, cfg->pid);
+    return true;
 }
 
 void seader_usb_ccid_reader_stop(void) {

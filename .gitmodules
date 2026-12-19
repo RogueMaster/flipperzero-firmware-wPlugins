@@ -1,3 +1,7 @@
 [submodule "lib/host_tests/vendor/munit"]
 	path = lib/host_tests/vendor/munit
 	url = https://github.com/nemequ/munit.git
+[submodule "lib/tiny-crypto-c"]
+	path = lib/tiny-crypto-c
+	url = git@github.com:mistial-dev/tiny-crypto-c.git
+	branch = flipper

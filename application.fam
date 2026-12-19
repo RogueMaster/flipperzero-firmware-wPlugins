@@ -1,4 +1,11 @@
 # qv. https://github.com/flipperdevices/flipperzero-firmware/blob/dev/documentation/AppManifests.md
+from pathlib import Path
+
+app_root = Path(app_manifest_path).parent
+tc_helper = app_root / "lib/tiny-crypto-c/ports/flipper/tc_flipper.fam"
+tc_scope = {"Lib": Lib}
+exec(tc_helper.read_text(encoding="utf-8"), tc_scope)
+tc_defines, tc_library = tc_scope["tiny_crypto"](app_root)
 
 App(
     appid="seader",
@@ -15,7 +22,7 @@ App(
         "SEADER_ENABLE_TRACE_LOG",
         # Diagnostic branch: remove this define for a zero-overhead production build.
         "SEADER_ENABLE_RESOURCE_INSTRUMENTATION",
-    ],
+    ] + tc_defines,
     requires=[
         "gui", "storage", "nfc",
     ],
@@ -24,13 +31,16 @@ App(
     sources=[
       "*.c",
       "aeabi_uldivmod.sx",
-      "!hf_interface_fal/*.c",
-      "!uhf_interface_fal/*.c",
+      "!hf_interface_fal",
+      "!uhf_interface_fal",
+      "!usb_sam_reader_fal",
+      "!usb_sam_reader_logic.c",
+      "!usb_ccid_reader.c",
       "!uhf_module.c",
       "!uhf_uart.c",
       "!uhf_frame.c",
       "!runtime_policy.c",
-      "!wiegand_interface_fal/*.c",
+      "!wiegand_interface_fal",
     ],
     fap_icon="icons/logo.png",
     fap_category="NFC",
@@ -42,7 +52,6 @@ App(
 #            command="asn1c -D ${FAP_SRC_DIR}/lib/asn1 -no-gen-example -pdu=all ${FAP_SRC_DIR}/seader.asn1"
 #        ),
 #    ),
-    fap_libs=["mbedtls"],
     fap_private_libs=[
         Lib(
             name="asn1",
@@ -60,10 +69,26 @@ App(
         Lib(
             name="loclass",
             cflags=["-Os"],
+            fap_include_paths=[".", "../tiny-crypto-c/src"],
+            cincludes=["."],
         ),
+        tc_library,
     ],
     fap_weburl="https://seader.ericbetts.dev",
     fap_icon_assets="icons",
+)
+
+App(
+    appid="plugin_usb_sam_reader",
+    apptype=FlipperAppType.PLUGIN,
+    entry_point="plugin_usb_sam_reader_ep",
+    requires=["seader"],
+    sources=[
+        "usb_sam_reader_fal/usb_sam_reader.c",
+        "usb_sam_reader_logic.c",
+        "usb_ccid_reader.c",
+    ],
+    fal_embedded=True,
 )
 
 App(

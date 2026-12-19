@@ -11,7 +11,6 @@
 
 #define TAG "SeaderRes"
 #define SEADER_RESOURCE_CONTEXT_MAGIC 0x53445252U
-#define SEADER_RESOURCE_RTC_REGISTER  ((FuriHalRtcRegister)3U)
 #define SEADER_VECTOR_COUNT           128U
 #define SEADER_VECTOR_HARD_FAULT      3U
 #define SEADER_VECTOR_MEM_MANAGE      4U
@@ -23,38 +22,34 @@ static SeaderResourceMetrics seader_resource_metrics;
 static uint32_t seader_resource_original_vtor;
 static uint32_t seader_resource_vector_table[SEADER_VECTOR_COUNT] __attribute__((aligned(512)));
 
-typedef void (*SeaderFaultHandler)(void);
-
-static void seader_resource_fault_capture(uint8_t fault, uint32_t vector_index) {
+static void seader_resource_fault_capture(uint8_t fault) {
     const SeaderResourceFaultRecord record = {
         .fault = fault,
         .checkpoint = (uint8_t)seader_resource_crash_context.checkpoint,
         .heap_min_free = seader_resource_crash_context.heap_min_free,
         .stack_min_free = seader_resource_crash_context.stack_min_free,
     };
-    furi_hal_rtc_set_register(
-        SEADER_RESOURCE_RTC_REGISTER, seader_resource_fault_record_pack(&record));
-
-    const uint32_t original =
-        ((const uint32_t*)(uintptr_t)seader_resource_original_vtor)[vector_index];
-    ((SeaderFaultHandler)(uintptr_t)original)();
+    /* BKP19 is outside the firmware-owned backup-register range (BKP0..BKP7). */
+    RTC->BKP19R = seader_resource_fault_record_pack(&record);
+    __DSB();
+    NVIC_SystemReset();
     __builtin_unreachable();
 }
 
 static void seader_resource_hard_fault(void) {
-    seader_resource_fault_capture(1U, SEADER_VECTOR_HARD_FAULT);
+    seader_resource_fault_capture(1U);
 }
 
 static void seader_resource_mem_manage(void) {
-    seader_resource_fault_capture(2U, SEADER_VECTOR_MEM_MANAGE);
+    seader_resource_fault_capture(2U);
 }
 
 static void seader_resource_bus_fault(void) {
-    seader_resource_fault_capture(3U, SEADER_VECTOR_BUS_FAULT);
+    seader_resource_fault_capture(3U);
 }
 
 static void seader_resource_usage_fault(void) {
-    seader_resource_fault_capture(4U, SEADER_VECTOR_USAGE_FAULT);
+    seader_resource_fault_capture(4U);
 }
 
 static void seader_resource_fault_hooks_install(void) {
@@ -101,7 +96,7 @@ static void seader_resource_fault_hooks_uninstall(void) {
 
 void seader_resource_instrumentation_init(void) {
     SeaderResourceFaultRecord previous_fault = {0};
-    const uint32_t previous_packed = furi_hal_rtc_get_register(SEADER_RESOURCE_RTC_REGISTER);
+    const uint32_t previous_packed = RTC->BKP19R;
     if(seader_resource_fault_record_unpack(previous_packed, &previous_fault)) {
         FURI_LOG_E(
             TAG,
@@ -110,7 +105,7 @@ void seader_resource_instrumentation_init(void) {
             previous_fault.checkpoint,
             previous_fault.heap_min_free,
             previous_fault.stack_min_free);
-        furi_hal_rtc_set_register(SEADER_RESOURCE_RTC_REGISTER, 0U);
+        RTC->BKP19R = 0U;
     }
 
     const uint32_t heap_free = memmgr_get_free_heap();
@@ -138,7 +133,6 @@ void seader_resource_instrumentation_checkpoint(SeaderResourceCheckpoint checkpo
     seader_resource_crash_context.heap_free = heap_free;
     seader_resource_crash_context.heap_min_free = heap_min_free;
     seader_resource_crash_context.stack_min_free = stack_free;
-
 }
 
 void seader_resource_instrumentation_report(void) {

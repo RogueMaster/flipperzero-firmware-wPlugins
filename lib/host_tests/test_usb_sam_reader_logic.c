@@ -1,0 +1,108 @@
+#include "munit.h"
+
+#include "usb_sam_reader_logic.h"
+
+#include <stdlib.h>
+#include <string.h>
+
+typedef struct {
+    uint8_t commands[3][SEADER_USB_SAM_MAX_APDU];
+    uint16_t command_lengths[3];
+    size_t calls;
+} ExchangeFixture;
+
+static bool fake_transceive(
+    void* context,
+    const uint8_t* command,
+    uint16_t command_length,
+    uint8_t* response,
+    uint16_t response_capacity,
+    uint16_t* response_length) {
+    ExchangeFixture* fixture = context;
+    munit_assert_size(fixture->calls, <, 3);
+    memcpy(fixture->commands[fixture->calls], command, command_length);
+    fixture->command_lengths[fixture->calls] = command_length;
+
+    static const uint8_t first[] = {0xAA, 0x61, 0x02};
+    static const uint8_t second[] = {0xBB, 0xCC, 0x90, 0x00};
+    const uint8_t* selected = fixture->calls == 0 ? first : second;
+    uint16_t selected_length = fixture->calls == 0 ? sizeof(first) : sizeof(second);
+    munit_assert_uint16(selected_length, <=, response_capacity);
+    memcpy(response, selected, selected_length);
+    *response_length = selected_length;
+    fixture->calls++;
+    return true;
+}
+
+static MunitResult test_normalizes_wudf_grace_command(
+    const MunitParameter params[],
+    void* fixture) {
+    (void)params;
+    (void)fixture;
+    const uint8_t input[] = {0x00, 0xDA, 0x02, 0x63, 0x02, 0x11, 0x22, 0x00};
+    const uint8_t expected[] = {
+        0xA0, 0xDA, 0x02, 0x63, 0x00, 0x00, 0x02, 0x11, 0x22, 0x00, 0x00};
+    uint8_t output[32] = {0};
+    uint16_t length =
+        seader_usb_sam_normalize_command(output, sizeof(output), input, sizeof(input));
+    munit_assert_uint16(length, ==, sizeof(expected));
+    munit_assert_memory_equal(sizeof(expected), output, expected);
+    return MUNIT_OK;
+}
+
+static MunitResult test_chains_get_response(
+    const MunitParameter params[],
+    void* context) {
+    (void)params;
+    ExchangeFixture* fixture = context;
+    const uint8_t command[] = {0x00, 0xCA, 0x00, 0x00, 0x00};
+    const uint8_t expected_response[] = {0xAA, 0xBB, 0xCC, 0x90, 0x00};
+    const uint8_t expected_get_response[] = {0x00, 0xC0, 0x00, 0x00, 0x02};
+    uint8_t response[32] = {0};
+    uint8_t scratch[SEADER_USB_SAM_MAX_APDU] = {0};
+    uint16_t response_length = 0;
+    const SeaderUsbSamApduService service = {
+        .context = fixture,
+        .transceive = fake_transceive,
+    };
+
+    munit_assert_true(seader_usb_sam_exchange(
+        &service,
+        command,
+        sizeof(command),
+        response,
+        sizeof(response),
+        &response_length,
+        scratch,
+        sizeof(scratch)));
+    munit_assert_size(fixture->calls, ==, 2);
+    munit_assert_memory_equal(
+        sizeof(expected_get_response), fixture->commands[1], expected_get_response);
+    munit_assert_uint16(response_length, ==, sizeof(expected_response));
+    munit_assert_memory_equal(sizeof(expected_response), response, expected_response);
+    return MUNIT_OK;
+}
+
+static void* setup(const MunitParameter params[], void* user_data) {
+    (void)params;
+    (void)user_data;
+    return calloc(1, sizeof(ExchangeFixture));
+}
+
+static void tear_down(void* fixture) {
+    free(fixture);
+}
+
+static MunitTest tests[] = {
+    {"/normalize-wudf",
+     test_normalizes_wudf_grace_command,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
+    {"/get-response", test_chains_get_response, setup, tear_down, MUNIT_TEST_OPTION_NONE, NULL},
+    {NULL, NULL, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+};
+
+MunitSuite test_usb_sam_reader_logic_suite = {
+    "/usb-sam-reader", tests, NULL, 1, MUNIT_SUITE_OPTION_NONE};

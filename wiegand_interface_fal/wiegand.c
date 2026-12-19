@@ -6,6 +6,7 @@
 
 #include <lib/bit_lib/bit_lib.h>
 #include <flipper_application/flipper_application.h>
+#include <stdio.h>
 
 /*
  * Huge thanks to the proxmark codebase:
@@ -235,9 +236,18 @@ void seader_test_wiegand_format_description(
 }
 #endif
 
+static bool wiegand_probe(char* reason, size_t reason_size) {
+    const bool accepted = wiegand_format_count(37U, 0x00100003ULL) == 2;
+    if(reason && reason_size > 0U) {
+        snprintf(reason, reason_size, "%s", accepted ? "Ready" : "Format self-test failed");
+    }
+    return accepted;
+}
+
 /* Actual implementation of app<>plugin interface */
 static const PluginWiegand plugin_wiegand = {
     .name = "Plugin Wiegand",
+    .probe = wiegand_probe,
     .count = &wiegand_format_count,
     .description = &wiegand_format_description,
 };

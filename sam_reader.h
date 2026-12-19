@@ -80,6 +80,6 @@ uint32_t seader_reader_apdu_count(Seader* seader);
 const char* seader_reader_active_name(Seader* seader);
 
 // Diagnostics for the UI: total CCID commands seen + last command name.
-uint32_t seader_reader_ccid_count(void);
-const char* seader_reader_ccid_last_name(void);
-void seader_reader_ccid_debug(uint16_t* atr_len, int32_t* tx_last);
+uint32_t seader_reader_ccid_count(Seader* seader);
+const char* seader_reader_ccid_last_name(Seader* seader);
+void seader_reader_ccid_debug(Seader* seader, uint16_t* atr_len, int32_t* tx_last);
