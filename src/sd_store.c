@@ -81,6 +81,10 @@ static void paths(FwStore* s, const char* name) {
     snprintf(s->metadata_partial, sizeof(s->metadata_partial), "%s.partial", s->metadata);
 }
 
+static void clear_paths(FwStore* s) {
+    s->name[0] = s->path[0] = s->partial[0] = s->metadata[0] = s->metadata_partial[0] = 0;
+}
+
 static bool unused(FwStore* s) {
     const char* names[] = {s->path, s->partial, s->metadata, s->metadata_partial};
     for(unsigned i = 0; i < 4; ++i)
@@ -93,7 +97,10 @@ bool fw_store_open(FwStore* s, const char* name) { return fw_store_open_budget(s
 bool fw_store_open_budget(FwStore* s, const char* name, unsigned attempts) {
     if(!attempts || attempts > 3)
         return false;
-    if(storage_file_is_open(s->file) || !fw_store_directories(s->storage))
+    if(storage_file_is_open(s->file))
+        return false;
+    clear_paths(s);
+    if(!fw_store_directories(s->storage))
         return false;
     s->named_capture = s->automatic = false;
     s->pcapng = !name || !*name || (strlen(name) >= 7 && !strcmp(name + strlen(name) - 7, ".pcapng"));
@@ -110,8 +117,10 @@ bool fw_store_open_budget(FwStore* s, const char* name, unsigned attempts) {
         if(!fw_filename(name))
             return false;
         paths(s, name);
-        if(!unused(s))
+        if(!unused(s)) {
+            clear_paths(s);
             return false;
+        }
     } else {
         bool found = false;
         for(unsigned i = 1; i <= 999999; ++i) {
@@ -123,10 +132,16 @@ bool fw_store_open_budget(FwStore* s, const char* name, unsigned attempts) {
                 break;
             }
         }
-        if(!found)
+        if(!found) {
+            clear_paths(s);
             return false;
+        }
     }
-    return fw_store_create(s->file, s->partial);
+    if(!fw_store_create(s->file, s->partial)) {
+        clear_paths(s);
+        return false;
+    }
+    return true;
 }
 
 static bool automatic_paths(FwStore* s, const char* ssid, const char* bssid, uint32_t epoch, bool pcapng) {
@@ -155,13 +170,17 @@ bool fw_store_open_capture(FwStore* s, const char* name, unsigned attempts, cons
     bool automatic = !name || !*name;
     char generated[FW_FILENAME_MAX + 1];
     if(automatic) {
-        if(!automatic_paths(s, ssid, bssid, epoch, true))
+        if(!automatic_paths(s, ssid, bssid, epoch, true)) {
+            clear_paths(s);
             return false;
+        }
         strcpy(generated, s->name);
         name = generated;
     }
-    if(!fw_store_open_budget(s, name, attempts))
+    if(!fw_store_open_budget(s, name, attempts)) {
+        clear_paths(s);
         return false;
+    }
     s->named_capture = true;
     s->automatic = automatic;
     s->epoch = epoch;

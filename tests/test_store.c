@@ -777,6 +777,35 @@ int main(void) {
     init(&s);
     CHECK(!fw_store_open_budget(&s, NULL, 0));
     CHECK(!fw_store_open_budget(&s, NULL, 4));
+    /* Failed opens must clear stale capture/report path buffers without clobbering active opens. */
+    available = 0;
+    CHECK(!fw_store_open_capture(&s, NULL, 1, "LabAP", "02:00:00:00:00:01", 0, FwClockElapsed));
+    CHECK(!s.name[0] && !s.path[0] && !s.partial[0]);
+    available = 8u * FW_BYTE_LIMIT;
+    CHECK(fw_store_open_capture(&s, NULL, 1, "LabAP", "02:00:00:00:00:01", 0, FwClockElapsed));
+    CHECK(s.name[0] != 0);
+    CHECK(!fw_store_open_budget(&s, "other.pcapng", 1));
+    CHECK(s.name[0] != 0);
+    cleanup(&s);
+    init(&s);
+    {
+        FwAutoReport ar; FwAuto a = {0};
+        strcpy(a.ap.ssid, "LabAP"); strcpy(a.ap.mac, "02:00:00:00:00:01");
+        fw_auto_report_init(&ar, NULL, &scratch);
+        fail_open = true;
+        CHECK(!fw_auto_report_open(&ar, &a));
+        CHECK(!ar.path[0] && !ar.json_path[0] && !ar.partial[0] && !ar.json_partial[0]);
+        fw_auto_report_close(&ar); storage_file_free(ar.text); storage_file_free(ar.json);
+        FwBatchReport br; FwBatch b = {0};
+        fw_batch_report_init(&br, NULL, &scratch);
+        fail_open = true;
+        CHECK(!fw_batch_report_open(&br, &b));
+        CHECK(!br.path[0] && !br.json_path[0] && !br.partial[0] && !br.json_partial[0]);
+        fw_batch_report_close(&br); storage_file_free(br.text); storage_file_free(br.json);
+        fail_open = false;
+    }
+    cleanup(&s);
+    init(&s);
     available = 6u * FW_BYTE_LIMIT + 16383;
     CHECK(!fw_store_open_budget(&s, NULL, 3));
     ++available;

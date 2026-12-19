@@ -309,6 +309,8 @@ FwMenuAction fw_menu_key(FwMenu* m, const FwDiscovery* d, FwMenuKey key) {
         if(m->home >= HomeCount) break;
         open_page(m, home_items[m->home].page);
         if(m->page == FwMenuAbout) m->about_page = 0;
+        if(m->page == FwMenuClients && m->client >= d->client_count) m->client = 0;
+        if(m->page == FwMenuAps && m->ap >= d->ap_count) m->ap = 0;
         if(home_items[m->home].traffic_mode >= 0) {
             m->traffic_deauth = home_items[m->home].traffic_mode != 0; m->traffic_option = 0;
         }
@@ -370,9 +372,11 @@ FwMenuAction fw_menu_key(FwMenu* m, const FwDiscovery* d, FwMenuKey key) {
     case Done:
         if(m->page == FwMenuBatchRun) {
             m->ap = 0;
+            m->client = 0;
             m->batch_selection = 0;
             show_aps(m);
         } else {
+            if(m->page == FwMenuAutoRun && m->client >= d->client_count) m->client = 0;
             m->page = m->page == FwMenuAutoRun ? FwMenuAutoConfirm : FwMenuTrafficConfirm;
         }
         break;
