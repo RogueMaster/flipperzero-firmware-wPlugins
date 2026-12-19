@@ -1,15 +1,10 @@
 #include "uhf_module.h"
 
-#include "seader_i.h"
 #include "trace_log.h"
 #include "uhf_frame.h"
 #include "uhf_logic.h"
 #include "uhf_uart.h"
 
-#include <I2CCommand.h>
-#include <I2CClockSpeed.h>
-#include <Response.h>
-#include <UHFModuleResponse.h>
 
 #define TAG                         "SeaderUHF"
 #define SEADER_UHF_UART_ID          FuriHalSerialIdUsart
@@ -18,7 +13,6 @@
 #define SEADER_UHF_PROBE_TIMEOUT_MS 220U
 #define SEADER_UHF_PROBE_STEP_MS    5U
 #define SEADER_UHF_CLOSE_SETTLE_MS  20U
-#define SEADER_UHF_BUS_ADDRESS      0x2EU
 #define SEADER_UHF_TID_HEADER_LEN   4U
 /* A Monza 4QT in its public profile has a 2 word TID (E2801105, no serial) and answers a
    longer read with a memory overrun error. The 6 word read is for the private profile,
@@ -734,6 +728,11 @@ const char* seader_uhf_get_sw_version(const SeaderUhf* uhf) {
     return uhf ? uhf->sw_version : "";
 }
 
+const uint8_t* seader_uhf_get_version_raw(const SeaderUhf* uhf, size_t* version_len) {
+    if(version_len) *version_len = uhf ? uhf->version_raw_len : 0U;
+    return uhf ? uhf->version_raw : NULL;
+}
+
 bool seader_uhf_inventory_tag(SeaderUhf* uhf, SeaderUhfReadResult* result) {
     uint8_t payload[SEADER_UHF_RX_MAX] = {0};
     size_t payload_len = 0U;
@@ -974,90 +973,3 @@ bool seader_uhf_read_private_data(SeaderUhf* uhf, SeaderUhfReadResult* result) {
     return ok;
 }
 
-static bool seader_uhf_send_response_payload(
-    Seader* seader,
-    Response_t* response,
-    const OCTET_STRING_t* request_header) {
-    const uint8_t* header = request_header->buf;
-    seader_send_response(seader, response, header[1], header[0], 0x00U);
-    return true;
-}
-
-bool seader_uhf_handle_i2c_command(Seader* seader, SeaderUhf* uhf, const I2CCommand_t* i2c_command) {
-    if(!seader || !uhf || !i2c_command || !i2c_command->header.buf ||
-       i2c_command->header.size != 6U) {
-        return false;
-    }
-    if(i2c_command->busAddress != SEADER_UHF_BUS_ADDRESS) return false;
-
-    Response_t response = {0};
-    response.present = Response_PR_uhfModuleResponse;
-    UHFModuleResponse_t* uhf_response = &response.choice.uhfModuleResponse;
-    memset(uhf_response, 0, sizeof(*uhf_response));
-
-    switch(i2c_command->uhfModuleCommand.present) {
-    case UHFModuleCommand_PR_uhfModuleCommandGetVersion:
-        uhf_response->present = UHFModuleResponse_PR_uhfModuleResponseVersion;
-        OCTET_STRING_fromBuf(
-            &uhf_response->choice.uhfModuleResponseVersion,
-            (const char*)uhf->version_raw,
-            uhf->version_raw_len);
-        break;
-    case UHFModuleCommand_PR_uhfModuleCommandGetProperties:
-        uhf_response->present = UHFModuleResponse_PR_uhfModuleResponseGetProperties;
-        uhf_response->choice.uhfModuleResponseGetProperties.i2cMaxClockSpeedInKHz =
-            calloc(1, sizeof(I2CClockSpeed_t));
-        *uhf_response->choice.uhfModuleResponseGetProperties.i2cMaxClockSpeedInKHz =
-            I2CClockSpeed_i2c100KHz;
-        break;
-    case UHFModuleCommand_PR_uhfModuleCommandSetAccessPassword:
-        uhf_response->present = UHFModuleResponse_PR_uhfModuleResponseSetAccessPassword;
-        (void)seader_uhf_set_access_password(
-            uhf,
-            i2c_command->uhfModuleCommand.choice.uhfModuleCommandSetAccessPassword.buf,
-            i2c_command->uhfModuleCommand.choice.uhfModuleCommandSetAccessPassword.size);
-        break;
-    case UHFModuleCommand_PR_uhfModuleCommandGetPrivateData: {
-        SeaderUhfReadResult result = {0};
-        uint8_t sam_tid[SEADER_UHF_TRACE_TID_LEN] = {0};
-        uint8_t sam_user_data[SEADER_UHF_SAM_USER_DATA_LEN] = {0};
-        size_t sam_tid_len = 0U;
-        size_t sam_user_data_len = 0U;
-        if(!seader_uhf_read_private_data(uhf, &result)) {
-            ASN_STRUCT_FREE_CONTENTS_ONLY(asn_DEF_Response, &response);
-            return false;
-        }
-        if(!seader_uhf_normalize_private_data_for_sam(
-               result.tag.private_tid,
-               result.tag.private_tid_len,
-               result.tag.user_data,
-               result.tag.user_data_len,
-               sam_tid,
-               sizeof(sam_tid),
-               &sam_tid_len,
-               sam_user_data,
-               sizeof(sam_user_data),
-               &sam_user_data_len)) {
-            ASN_STRUCT_FREE_CONTENTS_ONLY(asn_DEF_Response, &response);
-            return false;
-        }
-        uhf_response->present = UHFModuleResponse_PR_uhfModuleResponseGetPrivateData;
-        OCTET_STRING_fromBuf(
-            &uhf_response->choice.uhfModuleResponseGetPrivateData.tid,
-            (const char*)sam_tid,
-            sam_tid_len);
-        OCTET_STRING_fromBuf(
-            &uhf_response->choice.uhfModuleResponseGetPrivateData.userData,
-            (const char*)sam_user_data,
-            sam_user_data_len);
-        break;
-    }
-    default:
-        ASN_STRUCT_FREE_CONTENTS_ONLY(asn_DEF_Response, &response);
-        return false;
-    }
-
-    bool ok = seader_uhf_send_response_payload(seader, &response, &i2c_command->header);
-    ASN_STRUCT_FREE_CONTENTS_ONLY(asn_DEF_Response, &response);
-    return ok;
-}

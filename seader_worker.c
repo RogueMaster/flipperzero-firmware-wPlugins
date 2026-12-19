@@ -4,6 +4,7 @@
 #include "hf_bridge_policy.h"
 #include "worker_loop_policy.h"
 #include "trace_log.h"
+#include "resource_instrumentation.h"
 
 #include <flipper_format/flipper_format.h>
 #include <lib/bit_lib/bit_lib.h>
@@ -555,10 +556,11 @@ static void seader_worker_uhf_reading(Seader* seader) {
     bool finished = false;
 
     SEADER_LOG_I(TAG, "UHF reading loop started mode=%d", seader->uhf_read_mode);
-    seader_uhf_request_stop(seader->uhf, false);
+    if(!seader->plugin_uhf || !seader->uhf_plugin_ctx) return;
+    seader->plugin_uhf->request_stop(seader->uhf_plugin_ctx, false);
     while(seader_worker->state == SeaderWorkerStateUhfReading && !finished) {
         SeaderUhfReadResult result = {0};
-        if(!seader->uhf || !seader_uhf_inventory_tag(seader->uhf, &result)) {
+        if(!seader->plugin_uhf->inventory_tag(seader->uhf_plugin_ctx, &result)) {
             furi_delay_ms(100);
             continue;
         }
@@ -644,7 +646,7 @@ static void seader_worker_uhf_reading(Seader* seader) {
         if(seader_worker->stage == SeaderPollerEventTypeComplete) {
             event = SeaderWorkerEventSuccess;
         }
-        if(seader_uhf_relock_pending(seader->uhf)) {
+        if(seader->plugin_uhf->relock_pending(seader->uhf_plugin_ctx)) {
             /* The tag is still in its private map. That outranks the credential: show
                the failure, so the user retries with the tag in place and the next read
                restores it. */
@@ -669,6 +671,7 @@ static void seader_worker_uhf_reading(Seader* seader) {
 }
 
 int32_t seader_worker_task(void* context) {
+    seader_resource_instrumentation_checkpoint(SeaderResourceCheckpointWorkerStart);
     SeaderWorker* seader_worker = context;
     Seader* seader = seader_worker->context;
     SeaderUartBridge* seader_uart = seader_worker->uart;
@@ -682,6 +685,7 @@ int32_t seader_worker_task(void* context) {
     } else if(seader_worker->state == SeaderWorkerStateAPDURunner) {
         SEADER_VERBOSE_D(TAG, "APDU Runner");
         seader_apdu_runner_init(seader);
+        seader_resource_instrumentation_checkpoint(SeaderResourceCheckpointWorkerStop);
         return 0;
     } else if(seader_worker->state == SeaderWorkerStateHfTeardown) {
         SEADER_VERBOSE_I(TAG, "HF teardown started");
@@ -700,6 +704,7 @@ int32_t seader_worker_task(void* context) {
     }
     seader_worker_change_state(seader_worker, SeaderWorkerStateReady);
 
+    seader_resource_instrumentation_checkpoint(SeaderResourceCheckpointWorkerStop);
     return 0;
 }
 

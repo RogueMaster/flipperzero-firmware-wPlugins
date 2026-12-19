@@ -82,9 +82,9 @@ const SeaderUhfModuleProfile* seader_uhf_get_profile(const SeaderUhf* uhf);
 const SeaderUhfTagSnapshot* seader_uhf_get_snapshot(const SeaderUhf* uhf);
 const char* seader_uhf_get_hw_version(const SeaderUhf* uhf);
 const char* seader_uhf_get_sw_version(const SeaderUhf* uhf);
+const uint8_t* seader_uhf_get_version_raw(const SeaderUhf* uhf, size_t* version_len);
 
 bool seader_uhf_inventory_tag(SeaderUhf* uhf, SeaderUhfReadResult* result);
 bool seader_uhf_set_access_password(SeaderUhf* uhf, const uint8_t* key, size_t key_len);
 bool seader_uhf_read_private_data(SeaderUhf* uhf, SeaderUhfReadResult* result);
 
-bool seader_uhf_handle_i2c_command(Seader* seader, SeaderUhf* uhf, const I2CCommand_t* i2c_command);

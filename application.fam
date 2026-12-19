@@ -13,6 +13,8 @@ App(
         "ASN_DISABLE_RANDOM_FILL",
         "ASN_DISABLE_PRINT_SUPPORT",
         "SEADER_ENABLE_TRACE_LOG",
+        # Diagnostic branch: remove this define for a zero-overhead production build.
+        "SEADER_ENABLE_RESOURCE_INSTRUMENTATION",
     ],
     requires=[
         "gui", "storage", "nfc",
@@ -23,6 +25,10 @@ App(
       "*.c",
       "aeabi_uldivmod.sx",
       "!hf_interface_fal/*.c",
+      "!uhf_interface_fal/*.c",
+      "!uhf_module.c",
+      "!uhf_uart.c",
+      "!uhf_frame.c",
       "!runtime_policy.c",
       "!wiegand_interface_fal/*.c",
     ],
@@ -75,6 +81,21 @@ App(
     entry_point="plugin_hf_ep",
     requires=["seader"],
     sources=["hf_interface_fal/hf.c", "hf_bridge_policy.c", "hf_buffer_pool.c", "hf_14a_session.c"],
+    fal_embedded=True,
+)
+
+App(
+    appid="plugin_uhf",
+    apptype=FlipperAppType.PLUGIN,
+    entry_point="plugin_uhf_ep",
+    requires=["seader"],
+    sources=[
+        "uhf_interface_fal/uhf.c",
+        "uhf_module.c",
+        "uhf_uart.c",
+        "uhf_frame.c",
+        "uhf_logic.c",
+    ],
     fal_embedded=True,
 )
 

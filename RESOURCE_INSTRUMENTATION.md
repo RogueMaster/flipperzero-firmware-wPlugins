@@ -1,0 +1,29 @@
+# Resource and crash instrumentation
+
+`SEADER_ENABLE_RESOURCE_INSTRUMENTATION` enables the development-only instrumentation in
+`application.fam`. Remove that define for a production build. The disabled form is inline and
+empty, so it adds no calls, storage, vector-table changes, or runtime cost.
+
+The development build samples only at app, worker, and UHF plugin lifecycle boundaries. It
+reports peak heap use, the firmware's minimum-ever free heap, and minimum free stack. The latest
+sample also remains in the global `seader_resource_crash_context` for a connected debugger.
+
+While Seader runs, the development build copies the interrupt vector table to aligned RAM and
+temporarily hooks HardFault, MemManage, BusFault, and UsageFault. A hook writes one compact record
+to RTC backup register 3, then chains to the original firmware handler. Seader restores the
+original vector table before unloading.
+
+Register 3 is the firmware's deprecated LFS fingerprint slot. It is not an application-owned API.
+Using it is an intentional development-build tradeoff; the production build must keep the
+instrumentation define disabled.
+
+On the next Seader launch, `SeaderRes` logs the previous record and clears it:
+
+- fault: 1 HardFault, 2 MemManage, 3 BusFault, 4 UsageFault
+- checkpoint: 1 app start, 2 app ready, 3 worker start, 4 worker stop, 5 UHF load,
+  6 UHF ready, 7 UHF unload, 8 app stop
+- `heap_min` is retained in 256-byte units
+- `stack_min` is retained in 16-byte units
+
+The live final report uses byte precision. Retained values are deliberately quantized so fault
+type, checkpoint, heap, and stack fit in one 32-bit backup register.

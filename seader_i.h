@@ -43,6 +43,7 @@
 
 #include "wiegand_interface_fal/interface.h"
 #include "hf_interface_fal/hf_interface.h"
+#include "uhf_interface_fal/uhf_interface.h"
 #include <flipper_application/flipper_application.h>
 #include <flipper_application/plugins/plugin_manager.h>
 #include <loader/firmware_api/firmware_api.h>
@@ -178,8 +179,10 @@ struct Seader {
     char sam_key_label[SEADER_SAM_KEY_LABEL_MAX_LEN];
     char uhf_status_label[SEADER_UHF_STATUS_LABEL_MAX_LEN];
     SeaderUhfSnmpProbe snmp_probe;
-    // M100 module session, NULL outside the Read UHF scenes
-    SeaderUhf* uhf;
+    // M100 module plugin, loaded only while a UHF scene owns the runtime
+    PluginManager* uhf_plugin_manager;
+    const PluginUhf* plugin_uhf;
+    void* uhf_plugin_ctx;
     SeaderUhfReadMode uhf_read_mode;
     uint8_t uhf_result_data[SEADER_UHF_TID_MAX_LEN];
     size_t uhf_result_len;

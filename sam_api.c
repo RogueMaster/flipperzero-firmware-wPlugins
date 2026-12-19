@@ -2,6 +2,7 @@
 #include "hf_read_lifecycle.h"
 #include "hf_sam_response_view.h"
 #include "seader_i.h"
+#include "uhf_sam_bridge.h"
 #include "protocol/rfal_picopass.h"
 #include "sam_key_label.h"
 #include "trace_log.h"
@@ -755,7 +756,7 @@ bool seader_send_uhf_card_detected(Seader* seader, const uint8_t* csn, size_t cs
 }
 
 static bool seader_uhf_sio_read_active(const Seader* seader) {
-    return seader->uhf && seader->uhf_read_mode == SeaderUhfReadModeSio;
+    return seader->uhf_plugin_ctx && seader->uhf_read_mode == SeaderUhfReadModeSio;
 }
 
 /* The same module command can arrive as a raw routed APDU that the Payload decoder does
@@ -801,7 +802,7 @@ static bool
 
         if(i2c_command.uhfModuleCommand.present != UHFModuleCommand_PR_NOTHING) {
             SEADER_LOG_I(TAG, "UHF routed command %d", routed.command);
-            *processed = seader_uhf_handle_i2c_command(seader, seader->uhf, &i2c_command);
+            *processed = seader_uhf_plugin_handle_i2c_command(seader, &i2c_command);
             handled = true;
         }
     } while(false);
@@ -1442,8 +1443,8 @@ bool seader_worker_state_machine(
         if(seader_uhf_sio_read_active(seader)) {
             SEADER_LOG_I(
                 TAG, "UHF i2cCommand %d", payload->choice.i2cCommand.uhfModuleCommand.present);
-            processed =
-                seader_uhf_handle_i2c_command(seader, seader->uhf, &payload->choice.i2cCommand);
+            processed = seader_uhf_plugin_handle_i2c_command(
+                seader, &payload->choice.i2cCommand);
             if(!processed) {
                 seader_abort_active_read(seader);
                 processed = true;

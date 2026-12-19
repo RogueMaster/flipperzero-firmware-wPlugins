@@ -155,7 +155,7 @@ bool seader_scene_read_card_success_on_event(void* context, SceneManagerEvent ev
     bool consumed = false;
 
     if(event.type == SceneManagerEventTypeCustom) {
-        if(event.event == GuiButtonTypeLeft && seader->uhf) {
+        if(event.event == GuiButtonTypeLeft && seader->uhf_plugin_ctx) {
             if(!seader->uart->ccid.has_sam || seader_sam_is_starting_up(seader)) {
                 /* on_enter restarted the SAM after a timeout: a read now would talk over
                    its start-up. Back to the main menu, which waits for it. */

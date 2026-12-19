@@ -26,7 +26,7 @@ bool seader_scene_read_uhf_on_event(void* context, SceneManagerEvent event) {
         if(event.event == SeaderCustomEventBeginRead) {
             seader_scene_read_prepare(seader);
             seader_credential_clear(seader->credential);
-            if(seader->worker && seader->uhf) {
+            if(seader->worker && seader->uhf_plugin_ctx) {
                 seader_worker_start(
                     seader->worker,
                     SeaderWorkerStateUhfReading,
@@ -46,7 +46,9 @@ bool seader_scene_read_uhf_on_event(void* context, SceneManagerEvent event) {
         }
     } else if(event.type == SceneManagerEventTypeBack) {
         // on_exit joins the worker: cut the tag search short so that is not a long wait
-        seader_uhf_request_stop(seader->uhf, true);
+        if(seader->plugin_uhf && seader->uhf_plugin_ctx) {
+            seader->plugin_uhf->request_stop(seader->uhf_plugin_ctx, true);
+        }
         seader_scene_read_abort_cleanup(seader);
         consumed = scene_manager_previous_scene(seader->scene_manager);
     }

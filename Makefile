@@ -41,6 +41,8 @@ test-host:
 			lib/host_tests/test_hf_sam_response_view.c \
 			lib/host_tests/test_wiegand_plugin.c \
 			lib/host_tests/test_runtime_policy.c \
+			lib/host_tests/test_resource_metrics.c \
+			lib/host_tests/test_uhf_release_sequence.c \
 			lib/host_tests/test_hardware_exerciser_protocol.c \
 			lib/host_tests/test_ui_memory_policy.c \
 		lib/host_tests/t1_test_stubs.c \
@@ -76,6 +78,8 @@ test-host:
 			seader_hf_read_plan.c \
 			wiegand_interface_fal/wiegand.c \
 		runtime_policy.c \
+		resource_metrics.c \
+		uhf_release_sequence.c \
 		ui_memory_policy.c \
 		-o build/host_tests/seader_tests
 	./build/host_tests/seader_tests

@@ -1,0 +1,95 @@
+#include "uhf_interface.h"
+
+#include <flipper_application/flipper_application.h>
+
+static void* plugin_uhf_alloc(void) {
+    return seader_uhf_alloc();
+}
+
+static void plugin_uhf_free(void* plugin_ctx) {
+    seader_uhf_free(plugin_ctx);
+}
+
+static bool plugin_uhf_begin(void* plugin_ctx) {
+    return seader_uhf_begin(plugin_ctx);
+}
+
+static void plugin_uhf_end(void* plugin_ctx) {
+    seader_uhf_end(plugin_ctx);
+}
+
+static void plugin_uhf_request_stop(void* plugin_ctx, bool stop) {
+    seader_uhf_request_stop(plugin_ctx, stop);
+}
+
+static bool plugin_uhf_relock_pending(const void* plugin_ctx) {
+    return seader_uhf_relock_pending(plugin_ctx);
+}
+
+static bool plugin_uhf_is_available(const void* plugin_ctx) {
+    return seader_uhf_is_available(plugin_ctx);
+}
+
+static const SeaderUhfModuleProfile* plugin_uhf_get_profile(const void* plugin_ctx) {
+    return seader_uhf_get_profile(plugin_ctx);
+}
+
+static const SeaderUhfTagSnapshot* plugin_uhf_get_snapshot(const void* plugin_ctx) {
+    return seader_uhf_get_snapshot(plugin_ctx);
+}
+
+static const char* plugin_uhf_get_hw_version(const void* plugin_ctx) {
+    return seader_uhf_get_hw_version(plugin_ctx);
+}
+
+static const char* plugin_uhf_get_sw_version(const void* plugin_ctx) {
+    return seader_uhf_get_sw_version(plugin_ctx);
+}
+
+static const uint8_t* plugin_uhf_get_version_raw(const void* plugin_ctx, size_t* version_len) {
+    return seader_uhf_get_version_raw(plugin_ctx, version_len);
+}
+
+static bool plugin_uhf_inventory_tag(void* plugin_ctx, SeaderUhfReadResult* result) {
+    return seader_uhf_inventory_tag(plugin_ctx, result);
+}
+
+static bool plugin_uhf_set_access_password(
+    void* plugin_ctx,
+    const uint8_t* key,
+    size_t key_len) {
+    return seader_uhf_set_access_password(plugin_ctx, key, key_len);
+}
+
+static bool plugin_uhf_read_private_data(void* plugin_ctx, SeaderUhfReadResult* result) {
+    return seader_uhf_read_private_data(plugin_ctx, result);
+}
+
+static const PluginUhf plugin_uhf = {
+    .name = "Plugin UHF",
+    .alloc = plugin_uhf_alloc,
+    .free = plugin_uhf_free,
+    .begin = plugin_uhf_begin,
+    .end = plugin_uhf_end,
+    .request_stop = plugin_uhf_request_stop,
+    .relock_pending = plugin_uhf_relock_pending,
+    .is_available = plugin_uhf_is_available,
+    .get_profile = plugin_uhf_get_profile,
+    .get_snapshot = plugin_uhf_get_snapshot,
+    .get_hw_version = plugin_uhf_get_hw_version,
+    .get_sw_version = plugin_uhf_get_sw_version,
+    .get_version_raw = plugin_uhf_get_version_raw,
+    .inventory_tag = plugin_uhf_inventory_tag,
+    .set_access_password = plugin_uhf_set_access_password,
+    .read_private_data = plugin_uhf_read_private_data,
+};
+
+static const FlipperAppPluginDescriptor plugin_uhf_descriptor = {
+    .appid = UHF_PLUGIN_APP_ID,
+    .ep_api_version = UHF_PLUGIN_API_VERSION,
+    .entry_point = &plugin_uhf,
+};
+
+const FlipperAppPluginDescriptor* plugin_uhf_ep(void) {
+    return &plugin_uhf_descriptor;
+}
