@@ -70,8 +70,8 @@ void fw_batch_stop(FwBatch* b, uint32_t now) {
     if(!fw_batch_active(b) || b->stop) return;
     b->stop = true;
     if(!b->failed) strcpy(b->reason, "Stopped by user");
-    /* An in-flight idle query must be consumed, never interleaved with a new query. */
-    if(b->phase != FwBatchIdleCheck) drain(b, FwBatchCancelled, now);
+    /* Preserve an already-decided drain outcome and never interleave an idle query. */
+    if(b->phase != FwBatchIdleCheck && b->phase != FwBatchDrain) drain(b, FwBatchCancelled, now);
 }
 void fw_batch_fault(FwBatch* b, const char* reason, uint32_t now) {
     if(!fw_batch_active(b) || b->failed) return;
@@ -178,13 +178,17 @@ void fw_batch_tick(FwBatch* b, uint32_t now, bool board_ready) {
     /* Only Batch ticks Auto while it owns the controllers. */
     fw_auto_tick(a, now, board_ready);
     if(b->phase == FwBatchDrain) {
-        if(busy(b)) return; /* Existing controllers have bounded stop/abort transactions. */
+        if(busy(b)) {
+            b->waiting_at = now;
+            return; /* Existing controllers have bounded stop/abort transactions. */
+        }
         bool capture_failed = false;
         if(b->auto_started)
             for(unsigned i = 0; i < a->count; ++i) capture_failed |= a->clients[i].outcome == FwAutoFailed;
-        if((b->auto_started && (!a->report_ok || a->failed ||
-             (capture_failed && !(b->pending == FwBatchPmf &&
-                                    a->traffic->failure == FwTrafficPmfRequired)))) ||
+        bool pmf_skip = a->traffic->failure == FwTrafficPmfRequired &&
+                        (b->pending == FwBatchPmf || b->pending == FwBatchApLimit);
+        if((b->auto_started && (!a->report_ok || (a->failed && !pmf_skip) ||
+             (capture_failed && !pmf_skip))) ||
            d->result == FwDiscoverError) fw_batch_fault(b, "Operation failed during cleanup", now);
         d->result = FwDiscoverNone;
         if(!board_ready) {

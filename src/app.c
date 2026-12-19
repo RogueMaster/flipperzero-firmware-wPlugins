@@ -306,8 +306,9 @@ static void sd_status(App* a) {
         const char* state = fw_traffic_active(t) ? "recording" : t->saved ? "complete" : "partial";
         snprintf(text, sizeof(text),
                  "SD state=%s file=%s attempts=%u/%u packets=%lu bytes=%lu validation=%s", state,
-                 a->store.name, t->attempt, t->deauth ? 3 : 1, (unsigned long)t->join.records,
-                 (unsigned long)t->join.bytes, fw_validation_name(t->result.state));
+                 a->store.name[0] ? a->store.name : "none", t->attempt, t->deauth ? 3 : 1,
+                 (unsigned long)t->join.records, (unsigned long)t->join.bytes,
+                 fw_validation_name(t->result.state));
         say(a, text);
         return;
     }
@@ -629,7 +630,7 @@ static void usb_input(App* a, const uint8_t* bytes, size_t size) {
                 fw_recorder_stop(&a->recorder, true);
             else if(fw_discovery_active(&a->discovery))
                 fw_discovery_cancel(&a->discovery, furi_get_tick());
-            else
+            else if(!a->board_info.pending)
                 board_send(a, "stop");
         } else if(c == 8 || c == 127) {
             if(a->input_used && !a->input_invalid)
@@ -646,6 +647,7 @@ static void usb_session_reset(App* a) {
         a->input_used = 0;
         a->input_invalid = a->last_cr = false;
         a->usb_zlp_pending = false;
+        a->usb_lost = false;
         furi_stream_buffer_reset(a->usb_tx);
         if(atomic_load(&a->usb_ready)) {
             output(a, "\r\nFZ WiFi Companion " FW_VERSION " - use sd help or help\r\n");
@@ -684,8 +686,16 @@ static bool usb_transmit(App* a) {
     /* A full packet leaves the host read open. Once it completes, send queued
      * data if available, otherwise terminate the transfer with one ZLP. */
     if(size || a->usb_zlp_pending) {
+        bool send = false;
+        FURI_CRITICAL_ENTER();
+        if(atomic_load(&a->usb_ready) && !atomic_load(&a->usb_busy)) {
+            atomic_store(&a->usb_busy, true);
+            send = true;
+        }
+        FURI_CRITICAL_EXIT();
+        if(!send)
+            return false;
         a->usb_zlp_pending = size == sizeof(a->usb_packet);
-        atomic_store(&a->usb_busy, true);
         furi_hal_cdc_send(0, a->usb_packet, (uint16_t)size);
         return true;
     }
@@ -699,10 +709,12 @@ static bool usb_transmit(App* a) {
 
 static void usb_poll(App* a) {
     usb_session_reset(a);
-    uint8_t bytes[64];
-    int32_t count = furi_hal_cdc_receive(0, bytes, sizeof(bytes));
-    if(count > 0 && atomic_load(&a->usb_ready))
-        usb_input(a, bytes, (size_t)count);
+    if(!a->exit_requested) {
+        uint8_t bytes[64];
+        int32_t count = furi_hal_cdc_receive(0, bytes, sizeof(bytes));
+        if(count > 0 && atomic_load(&a->usb_ready))
+            usb_input(a, bytes, (size_t)count);
+    }
     usb_transmit(a);
 }
 
@@ -1015,6 +1027,7 @@ static void board_sync(App* a) {
 
 int32_t fz_wifi_companion_app(void* context) {
     App* a = calloc(1, sizeof(App));
+    if(!a) return -1;
     a->hil = context && !strcmp(context, "--hil");
     a->uart_rx = furi_stream_buffer_alloc(UartRxCapacity, 1);
     /* Terminal output is best effort; SD capture retains the full UART queue. */
@@ -1064,8 +1077,10 @@ int32_t fz_wifi_companion_app(void* context) {
     } else {
         furi_hal_serial_init(a->serial, 115200);
         furi_hal_serial_async_rx_start(a->serial, uart_callback, a, true);
+        FURI_CRITICAL_ENTER();
         fw_usb_callbacks_set(&usb_callbacks, a);
         atomic_store(&a->usb_ready, (furi_hal_cdc_get_ctrl_line_state(0) & CdcCtrlLineDTR) != 0);
+        FURI_CRITICAL_EXIT();
         atomic_store(&a->usb_reset, true);
         usb_session_reset(a);
         board_sync(a);
@@ -1086,12 +1101,19 @@ int32_t fz_wifi_companion_app(void* context) {
             if(a->exit_requested && now - a->exit_at > 10000)
                 fw_recorder_abort(&a->recorder, "error: exit drain timed out; partial retained");
             if(atomic_exchange(&a->uart_lost, false)) {
+                a->board_info = (FwBoardInfo){.state = FwInfoInvalid};
                 fw_batch_fault(&a->batch, "UART bytes lost", now);
                 fw_auto_fault(&a->automation, "UART bytes lost", now);
                 fw_recorder_abort(&a->recorder, "error: UART bytes lost; partial retained");
                 fw_traffic_fault(&a->traffic, "UART bytes lost; retries cancelled");
                 fw_discovery_fault(&a->discovery, "UART data lost; retry scan", now);
                 fw_discovery_invalidate(&a->discovery);
+                uint8_t discard[256];
+                size_t drop = UartRxCapacity, drained;
+                while(drop &&
+                      (drained = furi_stream_buffer_receive(
+                           a->uart_rx, discard, drop < sizeof(discard) ? drop : sizeof(discard), 0)))
+                    drop -= drained;
                 a->lines.overflow = true;
                 a->lines.used = 0;
             }

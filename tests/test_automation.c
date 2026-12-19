@@ -178,6 +178,19 @@ static void errors_and_stop(void) {
     CHECK(run.phase == FwAutoStopping);
     discovery.phase = FwDiscoverIdle; discovery.result = FwDiscoverCancelled;
     fw_auto_tick(&run, ++now, true); CHECK(run.phase == FwAutoCancelled && !opened);
+    /* Discovery or traffic errors arriving while stopping must fault rather than cancel cleanly. */
+    init_at(0); start(); fw_auto_stop(&run, now);
+    CHECK(run.phase == FwAutoStopping);
+    discovery.phase = FwDiscoverIdle; discovery.result = FwDiscoverError;
+    strcpy(discovery.error, "Stop timed out");
+    fw_auto_tick(&run, ++now, true);
+    CHECK(run.phase == FwAutoError && run.failed && !strcmp(run.reason, "Stop timed out"));
+    init_at(0); start(); found(2); capture(); fw_auto_stop(&run, now);
+    CHECK(run.phase == FwAutoStopping);
+    traffic.phase = FwTrafficError; strcpy(traffic.reason, "SD finalize failed");
+    fw_auto_tick(&run, ++now, true);
+    CHECK(run.phase == FwAutoError && run.failed && run.clients[0].outcome == FwAutoFailed);
+    CHECK(!strcmp(run.reason, "SD finalize failed"));
 
     init_at(0); start(); found(2); capture(); outcome(0, FwValidationNoPair, 1);
     traffic.phase = FwTrafficError; strcpy(traffic.reason, "Deauth rejected");

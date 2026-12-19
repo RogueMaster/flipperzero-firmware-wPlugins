@@ -229,13 +229,15 @@ static bool final_status(FwRecorder* r, const char* line) {
 }
 
 void fw_recorder_line(FwRecorder* r, const char* line) {
-    if(!fw_recorder_active(r) || !r->sent || !*line || !strncmp(line, "Next: ", 6))
+    if(!fw_recorder_active(r) || !*line || !strncmp(line, "Next: ", 6))
         return;
-    if(!strncmp(line, "ready: ", 7) || !strcmp(line, "restarting")) {
+    if(!strncmp(line, "ready:", 6) || !strcmp(line, "restarting")) {
         r->possible_start = false;
         fw_recorder_abort(r, "error: board restarted; partial retained");
         return;
     }
+    if(!r->sent)
+        return;
     if(r->phase == FwUser) {
         message(r, line);
         return;

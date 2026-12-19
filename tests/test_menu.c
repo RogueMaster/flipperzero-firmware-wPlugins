@@ -83,6 +83,12 @@ static void recovery(void) {
         CHECK(fw_menu_key(&m, &d, FwKeyOk) == FwMenuNone && m.page == FwMenuScanSetup);
         CHECK(fw_menu_key(&m, &d, FwKeyBack) == FwMenuNone && m.page == parent);
     }
+    /* Stale client index after a smaller discovery list is clamped when reopening List clients. */
+    init(); m = menu(FwMenuHome); m.home = 4; m.client = 5; d.client_count = 1;
+    CHECK(fw_menu_key(&m, &d, FwKeyOk) == FwMenuNone && m.page == FwMenuClients && m.client == 0);
+    labels(&m, "", "View", "Watch clients");
+    m = menu(FwMenuAutoRun); m.operation = FwMenuComplete; m.client = 5; d.client_count = 1;
+    CHECK(fw_menu_key(&m, &d, FwKeyOk) == FwMenuNone && m.page == FwMenuAutoConfirm && m.client == 0);
     init(); m = menu(FwMenuTrafficConfirm);
     d.clients_valid = false; labels(&m, "", "Choose client", "");
     CHECK(fw_menu_key(&m, &d, FwKeyOk) == FwMenuNone && m.page == FwMenuTrafficClients);

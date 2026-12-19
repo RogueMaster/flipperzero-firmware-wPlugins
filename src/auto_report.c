@@ -33,10 +33,14 @@ bool fw_auto_report_open(FwAutoReport* r, const FwAuto* a) {
            !storage_common_exists(r->storage, r->partial) &&
            !storage_common_exists(r->storage, r->json_partial)) { found = true; break; }
     }
-    if(!found) return false;
+    if(!found) {
+        r->path[0] = r->json_path[0] = r->partial[0] = r->json_partial[0] = 0;
+        return false;
+    }
     if(!storage_file_open(r->text, r->partial, FSAM_WRITE, FSOM_CREATE_NEW) ||
        !storage_file_open(r->json, r->json_partial, FSAM_WRITE, FSOM_CREATE_NEW)) {
         fw_auto_report_close(r);
+        r->path[0] = r->json_path[0] = r->partial[0] = r->json_partial[0] = 0;
         return false;
     }
     return true;

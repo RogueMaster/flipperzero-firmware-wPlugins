@@ -203,6 +203,17 @@ static void test_failures(void) {
     started(&f);
     reply(&f, "ready: show, reset");
     CHECK(f.r.phase == FwFailed);
+    /* Board restarts during a WAIT backoff pause (!r->sent) must abort immediately. */
+    const char* restarts[] = {"ready: boot", "ready:boot", "restarting"};
+    for(unsigned i = 0; i < sizeof(restarts) / sizeof(restarts[0]); ++i) {
+        started(&f);
+        header(&f);
+        reply(&f, "WAIT 7 1");
+        CHECK(fw_recorder_active(&f.r) && !f.r.sent);
+        fw_recorder_line(&f.r, restarts[i]);
+        CHECK(f.r.phase == FwFailed && !f.r.possible_start && f.abandons == 1);
+        CHECK(!strcmp(f.r.error, "error: board restarted; partial retained"));
+    }
     started(&f);
     for(unsigned i = 0; i < 5; ++i)
         fw_recorder_tick(&f.r, f.now += 3000);

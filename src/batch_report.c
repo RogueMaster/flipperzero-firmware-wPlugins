@@ -24,10 +24,15 @@ bool fw_batch_report_open(FwBatchReport* r, const FwBatch* b) {
             found = true; break;
         }
     }
-    if(!found) return false;
+    if(!found) {
+        r->path[0] = r->json_path[0] = r->partial[0] = r->json_partial[0] = 0;
+        return false;
+    }
     if(!storage_file_open(r->text, r->partial, FSAM_WRITE, FSOM_CREATE_NEW) ||
        !storage_file_open(r->json, r->json_partial, FSAM_WRITE, FSOM_CREATE_NEW)) {
-        fw_batch_report_close(r); return false;
+        fw_batch_report_close(r);
+        r->path[0] = r->json_path[0] = r->partial[0] = r->json_partial[0] = 0;
+        return false;
     }
     return true;
 }

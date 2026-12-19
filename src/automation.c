@@ -154,8 +154,19 @@ void fw_auto_tick(FwAuto* a, uint32_t now, bool board_ready) {
     if(a->elapsed_ms >= FW_AUTO_DEADLINE_MS) fw_auto_fault(a, "Run time limit reached", now);
     if(a->phase == FwAutoStopping) {
         if(fw_discovery_active(d) || fw_traffic_active(t) || fw_recorder_active(t->recorder)) return;
+        if(d->result == FwDiscoverError && !a->failed) {
+            a->failed = true;
+            snprintf(a->reason, sizeof(a->reason), "%.63s",
+                     d->error[0] ? d->error : "Stop failed");
+        }
         d->result = FwDiscoverNone;
+        bool trying = a->current < a->count && a->clients[a->current].outcome == FwAutoTrying;
         collect(a);
+        if(trying && a->clients[a->current].outcome == FwAutoFailed && !a->failed) {
+            a->failed = true;
+            snprintf(a->reason, sizeof(a->reason), "%.63s",
+                     t->reason[0] ? t->reason : "Capture failed during stop");
+        }
         finish(a, a->failed ? FwAutoError : FwAutoCancelled,
                a->failed ? FwAutoEndFault : FwAutoEndCancelled, a->reason);
         return;

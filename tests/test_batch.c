@@ -175,6 +175,44 @@ static void stop_and_limits(void) {
     advance(); CHECK(b.phase == FwBatchStopped && b.entries[1].outcome == FwBatchNotRun);
     init(1); now = UINT32_MAX - 1000; start(1); now += 2000;
     tick(); CHECK(!b.stop && b.elapsed_ms < 3000);
+    /* Stop during FwBatchDrain preserves already-decided AP outcomes including valid/PMF. */
+    init(2); start(3); refreshed(2, 1); selected(); result(FwAutoSuccess);
+    CHECK(b.phase == FwBatchDrain && b.pending == FwBatchValid);
+    fw_batch_stop(&b, now);
+    CHECK(b.phase == FwBatchDrain && b.pending == FwBatchValid);
+    advance(); CHECK(b.phase == FwBatchStopped && b.entries[0].outcome == FwBatchValid && !b.failed);
+    init(2); start(3); refreshed(2, 1); selected();
+    d.phase = FwDiscoverIdle; d.result = FwDiscoverNone; ready = true;
+    t.phase = FwTrafficError; t.failure = FwTrafficPmfRequired;
+    a.count = a.completed = 1; a.current = 0; a.clients[0].outcome = FwAutoFailed;
+    a.phase = FwAutoError; a.report_ok = true; a.report_open = false;
+    tick(); CHECK(b.phase == FwBatchDrain && b.pending == FwBatchPmf);
+    fw_batch_stop(&b, now);
+    CHECK(b.phase == FwBatchDrain && b.pending == FwBatchPmf);
+    advance(); CHECK(b.phase == FwBatchStopped && b.entries[0].outcome == FwBatchPmf && !b.failed);
+    /* Per-AP time limit expiring during a PMF rejection skips the AP instead of faulting batch. */
+    init(2); start(3); refreshed(2, 1); selected();
+    d.phase = FwDiscoverIdle; d.result = FwDiscoverNone; ready = true;
+    a.phase = FwAutoCapture; a.count = 1; a.current = 0; a.clients[0].outcome = FwAutoTrying;
+    t.phase = FwTrafficRunning; t.failure = FwTrafficPmfRequired;
+    r.phase = FwRead; r.possible_start = true;
+    now = b.ap_started + b.ap_limit_ms; tick();
+    CHECK(b.phase == FwBatchDrain && b.pending == FwBatchApLimit);
+    r.phase = FwDone; t.phase = FwTrafficError; t.failed = true;
+    tick(); advance();
+    CHECK(b.phase == FwBatchNext && b.entries[0].outcome == FwBatchApLimit && !b.failed);
+    /* Long controller drain (>10 s) still gets a 10 s prompt grace period after busy clears. */
+    init(2); start(3); refreshed(2, 1); selected();
+    now = b.ap_started + b.ap_limit_ms; tick();
+    CHECK(b.phase == FwBatchDrain);
+    now += 15000; ready = false; tick();
+    CHECK(b.phase == FwBatchDrain && !b.failed);
+    d.phase = FwDiscoverIdle; d.result = FwDiscoverCancelled;
+    tick(); CHECK(b.phase == FwBatchDrain && !b.failed);
+    now += 5000; tick(); CHECK(b.phase == FwBatchDrain && !b.failed);
+    ready = true; tick(); CHECK(b.phase == FwBatchIdleCheck && !b.failed);
+    idle_reply("STATUS radio=idle");
+    CHECK(b.phase == FwBatchNext && b.entries[0].outcome == FwBatchApLimit);
 }
 static void failures(void) {
     init(1); start(1); refreshed(1, 1); selected();
