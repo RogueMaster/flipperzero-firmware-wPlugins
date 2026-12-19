@@ -20,6 +20,8 @@ int main(void) {
     FwBoardInfo i={0}; FwMenuView v={0};
     CHECK(!fw_board_info_request(&i,0,false,send,NULL) && !sent && i.state==FwInfoBusy);
     CHECK(fw_board_info_request(&i,10,true,send,NULL));
+    fw_about_info_view(1,&i,&v);
+    CHECK(!strcmp(v.lines[0],"Reading board version...") && !v.lines[1][0]);
     CHECK(!fw_board_info_request(&i,11,true,send,NULL) && sent==1);
     fw_board_info_line(&i,"Next: help"); CHECK(i.pending && !i.valid);
     fw_board_info_line(&i,response); CHECK(i.pending && i.valid && i.state==FwInfoReady);
@@ -48,6 +50,8 @@ int main(void) {
     CHECK(fw_board_info_request(&i,UINT32_MAX-1000,true,send,NULL));
     fw_board_info_tick(&i,998); CHECK(i.pending);
     fw_board_info_tick(&i,999); CHECK(!i.pending && !i.valid && i.state==FwInfoTimeout);
+    fw_about_info_view(2,&i,&v);
+    CHECK(!strcmp(v.lines[0],"Board did not respond") && !strcmp(v.lines[1],"OK: refresh when idle"));
     reject("schema=1","schema=2"); reject("app=fz-wifi","app=other");
     reject("git=0123456789ab","git=0123456789az"); reject("state=dirty","state=bad");
     reject("profile=wifi","profile=other"); reject("built=20261027T123456Z","built=20261027T123456");

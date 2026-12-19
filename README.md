@@ -50,6 +50,11 @@ On a running menu task, Back requests the displayed **Cancel** or **Stop**.
 Wait for cleanup to finish. Back also dismisses notices and completed results.
 On Terminal/SD status, Back returns to Home and leaves the task running.
 
+On About, press **Right** for Details and again to step through the four
+pages. **Back** retraces the pages to the artwork. The first two pages show
+board information. **Refresh** returns when the pending query finishes or
+times out.
+
 ## Build on Windows
 
 From the repository root, use PowerShell and Python 3.10+ with venv. First run

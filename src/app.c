@@ -746,6 +746,7 @@ static void input(InputEvent* event, void* context) {
 }
 static void menu_runtime(App* a, uint32_t now) {
     if(a->exit_requested) a->menu.page = FwMenuExiting;
+    a->menu.board_info_pending = a->board_info.pending;
     if(a->menu.page == FwMenuBatchRun) {
         a->menu.operation = fw_batch_menu_operation(&a->batch);
         a->menu.batch_count = a->batch.count;
@@ -834,7 +835,8 @@ static void menu_input(App* a, const InputEvent* event, uint32_t now) {
         return;
     }
     if(!a->board_ready || a->input_used || a->input_invalid) {
-        fw_menu_message(&a->menu, "Wait for board / finish terminal input.");
+        fw_menu_message(&a->menu, a->input_used || a->input_invalid ?
+                        "Finish terminal input first." : "Wait for the board prompt.");
         return;
     }
     if(action == FwMenuAutoStart) {
@@ -895,10 +897,10 @@ static void menu_input(App* a, const InputEvent* event, uint32_t now) {
         fw_menu_message(&a->menu, "Selection expired. Scan and select again.");
 }
 static void screen_update(App* a, uint32_t now) {
+    fw_board_info_tick(&a->board_info, now);
     menu_runtime(a, now);
     FwMenuView screen;
     fw_menu_view(&a->menu, &a->discovery, now, &screen);
-    fw_board_info_tick(&a->board_info, now);
     if(a->menu.page == FwMenuAbout && a->menu.about_page)
         fw_about_info_view(a->menu.about_page, &a->board_info, &screen);
     uint32_t elapsed = now - a->text_started_at;
