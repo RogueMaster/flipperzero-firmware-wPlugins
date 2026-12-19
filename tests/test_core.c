@@ -16,7 +16,7 @@ static unsigned checks;
 typedef struct {
     FwRecorder r;
     char last[64];
-    unsigned sends, writes, finishes, abandons, messages;
+    unsigned sends, writes, finishes, abandons, messages, prepares;
     bool write_fail, finish_fail, send_fail;
     uint8_t data[4096];
     size_t size;
@@ -413,6 +413,77 @@ static void test_lines(void) {
                   got_overflow);
     CHECK(f.overflows == 1 && !strcmp(f.last, "OK"));
 }
+
+static void test_startup_probe(void) {
+    const char* response = "\r\nerror: invalid or too long command\r\n> ";
+    for(unsigned offset = 0; offset <= 2; offset += 2) {
+        const uint8_t* data = (const uint8_t*)response + offset;
+        size_t length = strlen(response) - offset;
+        for(size_t n = 0; n < length; ++n) CHECK(!fw_startup_skip(data, n));
+        size_t skip = fw_startup_skip(data, length);
+        CHECK(skip == length - 2 && !memcmp(data + skip, "> ", 2));
+    }
+    const char* keep[] = {"\r\n> ", "error: other\r\n> ", "ready: boot\r\n> ",
+                          "error: invalid or too long command\r\nmore\r\n> "};
+    for(unsigned i = 0; i < sizeof(keep) / sizeof(keep[0]); ++i)
+        CHECK(!fw_startup_skip((const uint8_t*)keep[i], strlen(keep[i])));
+}
+
+static bool refuse_open(void* ctx) {
+    Fake* f = ctx;
+    ++f->prepares;
+    CHECK(f->r.phase == FwTarget && f->r.reply && f->r.prompt);
+    CHECK(!f->r.possible_start);
+    return false;
+}
+static void pending_line(void* ctx, const char* line) {
+    fw_recorder_line(&((Fake*)ctx)->r, line);
+}
+static void pending_prompt(void* ctx) { fw_recorder_prompt(&((Fake*)ctx)->r); }
+static void unexpected_overflow(void* ctx) { (void)ctx; CHECK(false); }
+
+static void test_terminal_preflight(void) {
+    Fake f;
+    const char* rejection = "TARGET none\r\nNext: help - list command syntax\r\n> ";
+    size_t n = strlen(rejection);
+    for(size_t split = 0; split < n; ++split) {
+        init(&f);
+        f.r.prepare = refuse_open;
+        reply(&f, "STATUS radio=idle");
+        CHECK(fw_recorder_pending(&f.r) && !strcmp(f.last, "target show"));
+        FwLines lines = {0};
+        fw_lines_feed(&lines, (const uint8_t*)rejection, split, &f, pending_line,
+                      pending_prompt, unexpected_overflow);
+        fw_recorder_tick(&f.r, ++f.now);
+        /* Even the final space of the board prompt belongs to this reply. */
+        CHECK(fw_recorder_active(&f.r) && !f.messages);
+        fw_lines_feed(&lines, (const uint8_t*)rejection + split, n - split, &f, pending_line,
+                      pending_prompt, unexpected_overflow);
+        fw_recorder_tick(&f.r, ++f.now);
+        CHECK(f.r.phase == FwFailed && !fw_recorder_pending(&f.r));
+        CHECK(!strcmp(f.r.error, "error: select an AP before sd capture"));
+        CHECK(f.sends == 2 && !f.prepares && !f.writes && !f.abandons && !f.messages);
+    }
+    init(&f);
+    f.r.prepare = refuse_open;
+    fw_recorder_line(&f.r, "STATUS radio=busy");
+    fw_recorder_tick(&f.r, 2999);
+    CHECK(f.r.phase == FwReject && !f.prepares && !f.abandons);
+    fw_recorder_tick(&f.r, 3000);
+    CHECK(f.r.phase == FwFailed && f.sends == 1);
+
+    init(&f);
+    f.r.prepare = refuse_open;
+    reply(&f, "STATUS radio=idle");
+    fw_recorder_line(&f.r, "TARGET bssid=02:00:00:00:00:01 channel=1");
+    fw_recorder_tick(&f.r, ++f.now);
+    CHECK(!f.prepares && f.sends == 2);
+    fw_recorder_prompt(&f.r);
+    fw_recorder_tick(&f.r, ++f.now);
+    CHECK(f.prepares == 1 && !f.abandons && f.r.phase == FwFailed);
+    CHECK(f.sends == 2 && !f.r.possible_start && !f.writes);
+    CHECK(fw_recorder_start(&f.r, 1, 0, ++f.now) && !f.r.prepare);
+}
 int main(void) {
     test_success();
     test_retries();
@@ -424,6 +495,8 @@ int main(void) {
     test_chunk_boundaries();
     test_pcap();
     test_lines();
-    printf("PASS: %u checks across 10 protocol/recorder suites\n", checks);
+    test_startup_probe();
+    test_terminal_preflight();
+    printf("PASS: %u checks across 12 protocol/recorder suites\n", checks);
     return 0;
 }

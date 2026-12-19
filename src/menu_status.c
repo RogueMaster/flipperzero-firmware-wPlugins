@@ -37,7 +37,7 @@ void fw_menu_status_stop(FwMenuActivity* s) { s->stopping = true; }
 FwMenuOperation fw_menu_status_operation(FwMenuActivity* s, const FwRecorder* r, uint32_t now) {
     if(s->timed && (int32_t)(now - s->until) >= 0) *s = (FwMenuActivity){0};
     if(fw_recorder_active(r))
-        return r->user_stopping || r->phase == FwAbort || r->phase == FwClose
+        return r->user_stopping || r->phase == FwAbort || r->phase == FwReject || r->phase == FwClose
                    ? FwMenuStopping : FwMenuActive;
     return s->radio == FwRadioIdle ? FwMenuIdle : s->stopping ? FwMenuStopping : FwMenuActive;
 }

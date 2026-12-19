@@ -43,12 +43,15 @@ typedef enum {
     FwStop,
     FwUser,
     FwAbort,
+    FwReject, /* Discard the remainder of a rejected reply through its prompt. */
     FwDone,
     FwFailed
 } FwPhase;
 
 typedef struct {
     FwRecorderIo io;
+    /* Optional per-request sink. Open only after both preflight prompts. */
+    bool (*prepare)(void*);
     FwCaptureInfo info;
     FwPcap pcap;
     FwPhase phase, next;
@@ -67,6 +70,7 @@ typedef struct {
 
 void fw_recorder_init(FwRecorder*, FwRecorderIo);
 bool fw_recorder_active(const FwRecorder*);
+bool fw_recorder_pending(const FwRecorder*);
 bool fw_recorder_start(FwRecorder*, uint32_t seconds, uint32_t epoch, uint32_t now);
 void fw_recorder_tick(FwRecorder*, uint32_t now);
 void fw_recorder_line(FwRecorder*, const char* line);
