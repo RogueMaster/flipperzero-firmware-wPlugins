@@ -17,14 +17,14 @@ $minor = $Matches[1]
 if ($manifest -notmatch "fap_version=\($major, $minor\)") { throw 'Manifest and app version disagree.' }
 if (-not $Python) {
     $local = Join-Path $project '.tools\python\Scripts\python.exe'
-    $shared = Join-Path $project '..\fz-wifi-public\.tools\flipper-python\Scripts\python.exe'
+    $shared = Join-Path $project '..\fz-wifi\.tools\flipper-python\Scripts\python.exe'
     $Python = if (Test-Path -LiteralPath $local) { $local } else { $shared }
 }
 if (-not (Test-Path -LiteralPath $Python)) { throw 'Run scripts/setup.ps1 or pass -Python pointing to a Python environment with ufbt installed.' }
 if (-not $SdkHome) {
     $local = Join-Path $project ".tools\sdk-$FirmwareVersion"
-    $shared = Join-Path $project "..\fz-wifi-public\.tools\flipper-sdk-$FirmwareVersion"
-    $cached = Join-Path $project '..\fz-wifi-public\.tools\flipper-sdk'
+    $shared = Join-Path $project "..\fz-wifi\.tools\flipper-sdk-$FirmwareVersion"
+    $cached = Join-Path $project '..\fz-wifi\.tools\flipper-sdk'
     $cachedState = Join-Path $cached 'current\ufbt_state.json'
     $SdkHome = if (Test-Path -LiteralPath $local) { $local }
               elseif (Test-Path -LiteralPath $shared) { $shared }
@@ -37,7 +37,7 @@ $savedHome = $env:UFBT_HOME
 $savedToolchain = $env:FBT_TOOLCHAIN_PATH
 $env:UFBT_HOME = [IO.Path]::GetFullPath($SdkHome)
 # Reuse this installation's toolchain when available; standalone builds download their own.
-$sharedTools = Join-Path $project '..\fz-wifi-public\.tools\flipper-sdk'
+$sharedTools = Join-Path $project '..\fz-wifi\.tools\flipper-sdk'
 if (-not $env:FBT_TOOLCHAIN_PATH -and (Test-Path -LiteralPath (Join-Path $sharedTools 'toolchain\current'))) {
     $env:FBT_TOOLCHAIN_PATH = (Resolve-Path -LiteralPath $sharedTools).Path
 }

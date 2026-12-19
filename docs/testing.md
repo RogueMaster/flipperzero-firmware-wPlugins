@@ -22,7 +22,7 @@ the optional HIL runner with simulated inputs and bench report validation.
 Neither suite opens a serial port or requires a Flipper.
 
 For optional board integration, replace `-SkipFirmwareIntegration` with
-`-FirmwareRoot ..\fz-wifi-public` or the path to a reviewed public firmware
+`-FirmwareRoot ..\fz-wifi` or the path to a reviewed firmware
 checkout. These tests use a simulated radio. Keep real logs, captures and
 private fixtures outside Git.
 

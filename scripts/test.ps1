@@ -13,7 +13,7 @@ $major = $Matches[1]
 if ($versionHeader -notmatch '#define FW_VERSION_MINOR (\d+)') { throw 'Missing app minor version.' }
 $minor = $Matches[1]
 if ($manifest -notmatch "fap_version=\($major, $minor\)") { throw 'Manifest and app version disagree.' }
-if (-not $FirmwareRoot) { $FirmwareRoot = Join-Path $project '..\fz-wifi-public' }
+if (-not $FirmwareRoot) { $FirmwareRoot = Join-Path $project '..\fz-wifi' }
 if (-not $Compiler) { $Compiler = Join-Path $FirmwareRoot '.tools\zig-x86_64-windows-0.14.1\zig.exe' }
 if (-not (Test-Path -LiteralPath $Compiler)) { throw 'Pass -Compiler with Zig 0.14.1 zig.exe, or run fz-wifi/scripts/setup-tests.ps1.' }
 $Compiler = (Resolve-Path -LiteralPath $Compiler).Path
