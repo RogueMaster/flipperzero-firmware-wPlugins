@@ -5,6 +5,7 @@ Works with the SS6400zb bring-up firmware (custom_fw/ss6400zb), and with any
 Telink BLE firmware that exposes the standard OTA service.
 
     python3 tools/ble_ota.py scan                      # list Telink OTA devices
+    python3 tools/ble_ota.py port [1|2 on|off]
     python3 tools/ble_ota.py info [name|address]       # read the firmware revision
     python3 tools/ble_ota.py flash custom_fw/ss6400zb/bin/SS6400ZB.bin [name|address]
 
@@ -25,6 +26,8 @@ import asyncio
 import struct
 import sys
 import time
+import zlib
+from pathlib import Path
 
 from bleak import BleakClient, BleakScanner
 
@@ -32,6 +35,23 @@ OTA_SERVICE = "00010203-0405-0607-0809-0a0b0c0d1912"
 OTA_CHAR = "00010203-0405-0607-0809-0a0b0c0d2b12"
 FW_REV_CHAR = "00002a26-0000-1000-8000-00805f9b34fb"
 DEFAULT_PREFIX = "SS6400_"
+CHALLENGE = "00010203-0405-0607-0809-0a0b0c0d2c12"
+PROOF = "00010203-0405-0607-0809-0a0b0c0d2d12"
+PASSWORD = Path(__file__).resolve().parents[1] / "dumps/private/zhz38-password"
+
+
+async def unlock(c, key):
+    from cryptography.hazmat.primitives import cmac
+    from cryptography.hazmat.primitives.ciphers.algorithms import AES
+
+    challenge = bytes(await c.read_gatt_char(CHALLENGE))
+    if len(challenge) != 17 or challenge[16]:
+        sys.exit("invalid OTA challenge")
+    mac = cmac.CMAC(AES(key))
+    mac.update(challenge[:16])
+    await c.write_gatt_char(PROOF, mac.finalize(), response=True)
+    if await c.read_gatt_char(CHALLENGE) != challenge[:16] + b"\x01":
+        sys.exit("OTA authentication failed")
 
 # read the characteristic back every N packets, so the writes without
 # response can't run ahead of the link
@@ -92,10 +112,19 @@ async def info(sel):
 
 async def flash(path, sel):
     image = open(path, "rb").read()
+    zhz38 = image[0x12:0x16] == b"\x41\x11\x32\x02"
+    if zhz38:
+        if len(image) > 0x34000 or zlib.crc32(image) != 0xffffffff:
+            sys.exit("invalid ZH-Z38 image size or CRC")
+        sel = sel or "ZHZ38_"
     pkts = ota_packets(image)
     print(f"{path}: {len(image)} bytes, {len(pkts)} packets")
     dev = await find_device(sel)
     async with BleakClient(dev) as c:
+        if zhz38:
+            await unlock(c, bytes.fromhex(PASSWORD.read_text().strip()))
+        elif c.services.get_characteristic(CHALLENGE):
+            sys.exit("expected a ZH-Z38 image")
         try:
             rev = await c.read_gatt_char(FW_REV_CHAR)
             print("running:", rev.decode(errors="replace"))
@@ -119,12 +148,33 @@ async def flash(path, sel):
     print("reconnect with `info` to check the new revision / slot")
 
 
+PORT_CMD = "00010203-0405-0607-0809-0a0b0c0d2e12"
+PORT_STATUS = "00010203-0405-0607-0809-0a0b0c0d2f12"
+MODES = ("off", "on", "blink")
+
+
+async def port(args):
+    if args and (len(args) not in (2, 3) or args[0] not in ("1", "2") or args[1] not in ("on", "off")):
+        sys.exit("usage: ble_ota.py port [1|2 on|off [device]]")
+    dev = await find_device(args[2] if len(args) == 3 else "ZHZ38_")
+    async with BleakClient(dev) as c:
+        if args:
+            index, mode = int(args[0]) - 1, MODES.index(args[1])
+            await c.write_gatt_char(PORT_CMD, bytes([index, mode]), response=True)
+        states = await c.read_gatt_char(PORT_STATUS)
+        if args and states[index] != mode:
+            sys.exit("port command rejected")
+        print("  ".join(f"{i}: {MODES[m]}" for i, m in enumerate(states, 1)))
+
+
 def main():
     if len(sys.argv) < 2:
         sys.exit(__doc__)
     cmd, args = sys.argv[1], sys.argv[2:]
     if cmd == "scan":
         asyncio.run(scan())
+    elif cmd == "port":
+        asyncio.run(port(args))
     elif cmd == "info":
         asyncio.run(info(args[0] if args else None))
     elif cmd == "flash" and args:
