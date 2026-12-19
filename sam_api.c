@@ -1433,7 +1433,13 @@ bool seader_worker_state_machine(
         }
         break;
     case Payload_PR_i2cCommand:
-        if(!online && seader_uhf_sio_read_active(seader)) {
+        /* Module commands are slow and stack hungry. Offline means the UART thread, which
+           has almost no stack to spare: leave the APDU unprocessed there so it is queued
+           and handled again, online, on the UHF worker thread. */
+        if(!online) {
+            break;
+        }
+        if(seader_uhf_sio_read_active(seader)) {
             SEADER_LOG_I(
                 TAG, "UHF i2cCommand %d", payload->choice.i2cCommand.uhfModuleCommand.present);
             processed =
@@ -1553,7 +1559,7 @@ bool seader_process_success_response_i(
         return false;
     }
 
-    if(!online && seader_uhf_sio_read_active(seader)) {
+    if(online && seader_uhf_sio_read_active(seader)) {
         bool routed_processed = false;
         if(seader_uhf_try_routed_apdu(seader, apdu, len, &routed_processed)) {
             if(!routed_processed) {

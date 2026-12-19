@@ -4,10 +4,14 @@ static void
     seader_uhf_uart_rx_cb(FuriHalSerialHandle* handle, FuriHalSerialRxEvent event, void* context) {
     if((event & FuriHalSerialRxEventData) == 0) return;
 
+    /* Always take the byte: reading it is what clears the receive flag. Returning without
+       the read leaves the interrupt asserted, it fires again at once, and the whole
+       Flipper locks up with no crash and no reboot. */
+    uint8_t byte = furi_hal_serial_async_rx(handle);
+
     SeaderUhfUart* uart = context;
     if(!uart || !uart->rx_active) return;
 
-    uint8_t byte = furi_hal_serial_async_rx(handle);
     if(uart->rx.stream_len < sizeof(uart->rx.stream)) {
         uart->rx.stream[uart->rx.stream_len++] = byte;
     } else {
@@ -48,8 +52,9 @@ bool seader_uhf_uart_open(SeaderUhfUart* uart, FuriHalSerialId serial_id, uint32
 void seader_uhf_uart_close(SeaderUhfUart* uart) {
     if(!uart || !uart->handle) return;
 
-    uart->rx_active = false;
+    // stop the interrupt first; rx_active only then, so no byte is left unread
     furi_hal_serial_async_rx_stop(uart->handle);
+    uart->rx_active = false;
     if(uart->initialized_by_app) {
         furi_hal_serial_deinit(uart->handle);
     }

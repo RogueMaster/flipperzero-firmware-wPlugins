@@ -112,7 +112,31 @@ static MunitResult test_normalize_private_data_for_sam(const MunitParameter para
     return MUNIT_OK;
 }
 
+/* Monza 4QT as read on hardware: 2 word public TID, serial only in the public EPC */
+static MunitResult test_build_sam_csn_from_short_tid_and_epc(const MunitParameter params[], void* fixture) {
+    (void)params;
+    (void)fixture;
+
+    const uint8_t public_tid[4] = {0xE2, 0x80, 0x11, 0x05};
+    const uint8_t epc[12] =
+        {0x00, 0x00, 0x72, 0x38, 0x00, 0x00, 0x76, 0xDA, 0x10, 0x5F, 0x0B, 0x2D};
+    const uint8_t expected[16] =
+        {0xE2, 0x80, 0x11, 0x05, 0x00, 0x00, 0x72, 0x38, 0x00, 0x00, 0x76, 0xDA, 0x10, 0x5F, 0x0B, 0x2D};
+    uint8_t actual[SEADER_UHF_NORMALIZED_CSN_LEN] = {0};
+    size_t actual_len = 0U;
+
+    munit_assert_true(seader_uhf_build_sam_csn(
+        public_tid, sizeof(public_tid), epc, sizeof(epc), actual, sizeof(actual), &actual_len));
+    munit_assert_size(actual_len, ==, sizeof(expected));
+    munit_assert_memory_equal(sizeof(expected), actual, expected);
+
+    munit_assert_false(seader_uhf_build_sam_csn(
+        public_tid, sizeof(public_tid), epc, 8U, actual, sizeof(actual), &actual_len));
+    return MUNIT_OK;
+}
+
 static MunitTest test_uhf_logic_cases[] = {
+    {(char*)"/build-sam-csn-short-tid", test_build_sam_csn_from_short_tid_and_epc, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/build-sam-csn", test_build_sam_csn_from_public_tid, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/classify-public", test_classify_public_tid, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/classify-private", test_classify_private_tid, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},

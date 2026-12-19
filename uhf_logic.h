@@ -33,6 +33,17 @@ bool seader_uhf_build_sam_csn_from_public_tid(
     size_t csn_out_cap,
     size_t* csn_out_len);
 
+/* CSN for the SAM from what a tag shows before it is unlocked: the 12 byte TID when the
+   tag gives one, otherwise the 4 byte public TID followed by the 12 byte public EPC. */
+bool seader_uhf_build_sam_csn(
+    const uint8_t* public_tid,
+    size_t public_tid_len,
+    const uint8_t* epc,
+    size_t epc_len,
+    uint8_t* csn_out,
+    size_t csn_out_cap,
+    size_t* csn_out_len);
+
 SeaderUhfTidView seader_uhf_classify_tid_view(const uint8_t* tid, size_t tid_len);
 
 SeaderUhfPrivateReadPlan

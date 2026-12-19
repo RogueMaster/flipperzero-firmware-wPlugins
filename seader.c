@@ -1090,6 +1090,40 @@ static void seader_hf_release_worker_reset(void* context) {
     }
 }
 
+#ifdef SEADER_TEST_WATCHDOG
+#include <stm32wbxx_ll_iwdg.h>
+
+/* Hardware test builds only. If the Flipper locks up (interrupt storm, a thread spinning)
+   the low-priority timer thread stops running, the watchdog is no longer fed and the
+   Flipper reboots by itself after about 30 s, instead of needing Left+Back.
+   The watchdog cannot be stopped once started: the Flipper also reboots about 30 s after
+   the app exits. Never define this in a release build. */
+static FuriTimer* seader_test_watchdog_timer = NULL;
+
+static void seader_test_watchdog_feed(void* context) {
+    UNUSED(context);
+    /* Log before feeding, on purpose: one lock-up seen on hardware left the timer thread
+       running while everything that logs was blocked. If the log call cannot return, the
+       watchdog is not fed either. */
+    FURI_LOG_I("SeaderWd", ".");
+    LL_IWDG_ReloadCounter(IWDG);
+}
+
+static void seader_test_watchdog_start(void) {
+    LL_IWDG_Enable(IWDG);
+    LL_IWDG_EnableWriteAccess(IWDG);
+    LL_IWDG_SetPrescaler(IWDG, LL_IWDG_PRESCALER_256);
+    LL_IWDG_SetReloadCounter(IWDG, 0x0FFFU);
+    while(!LL_IWDG_IsReady(IWDG)) {
+    }
+    LL_IWDG_ReloadCounter(IWDG);
+    seader_test_watchdog_timer =
+        furi_timer_alloc(seader_test_watchdog_feed, FuriTimerTypePeriodic, NULL);
+    furi_timer_start(seader_test_watchdog_timer, furi_ms_to_ticks(1000));
+    FURI_LOG_W(TAG, "TEST WATCHDOG ON: Flipper reboots 30 s after a lockup or app exit");
+}
+#endif
+
 bool seader_custom_event_callback(void* context, uint32_t event) {
     furi_assert(context);
     Seader* seader = context;
@@ -1228,6 +1262,9 @@ Seader* seader_alloc() {
     seader->hf_plugin_manager = NULL;
     seader->plugin_hf = NULL;
     seader->hf_plugin_ctx = NULL;
+#ifdef SEADER_TEST_WATCHDOG
+    seader_test_watchdog_start();
+#endif
     seader->mode_runtime = SeaderModeRuntimeNone;
     seader->uhf = NULL;
     seader->uhf_read_mode = SeaderUhfReadModeNone;

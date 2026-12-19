@@ -26,6 +26,29 @@ bool seader_uhf_build_sam_csn_from_public_tid(
     return true;
 }
 
+bool seader_uhf_build_sam_csn(
+    const uint8_t* public_tid,
+    size_t public_tid_len,
+    const uint8_t* epc,
+    size_t epc_len,
+    uint8_t* csn_out,
+    size_t csn_out_cap,
+    size_t* csn_out_len) {
+    if(public_tid_len >= SEADER_UHF_TRACE_TID_LEN) {
+        return seader_uhf_build_sam_csn_from_public_tid(
+            public_tid, public_tid_len, csn_out, csn_out_cap, csn_out_len);
+    }
+
+    if(!public_tid || !epc || !csn_out || !csn_out_len) return false;
+    if(public_tid_len != 4U || epc_len != 12U) return false;
+    if(csn_out_cap < SEADER_UHF_NORMALIZED_CSN_LEN) return false;
+
+    memcpy(csn_out, public_tid, 4U);
+    memcpy(csn_out + 4U, epc, 12U);
+    *csn_out_len = SEADER_UHF_NORMALIZED_CSN_LEN;
+    return true;
+}
+
 SeaderUhfTidView seader_uhf_classify_tid_view(const uint8_t* tid, size_t tid_len) {
     if(!tid || tid_len < SEADER_UHF_TRACE_TID_LEN) return SeaderUhfTidViewUnknown;
 

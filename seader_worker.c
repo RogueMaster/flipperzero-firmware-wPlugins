@@ -568,6 +568,11 @@ static void seader_worker_uhf_reading(Seader* seader) {
             finished = true;
             break;
         }
+        if(result.tag.public_tid_len == 0U) {
+            // TID and SIO reads both start from the public TID: poll again
+            furi_delay_ms(100);
+            continue;
+        }
         if(seader->uhf_read_mode == SeaderUhfReadModeTid) {
             seader_worker_uhf_store_result(
                 seader, "TID", result.tag.public_tid, result.tag.public_tid_len);
@@ -615,7 +620,23 @@ static void seader_worker_uhf_reading(Seader* seader) {
                     sizeof(seader->read_error));
                 break;
             }
-            furi_delay_ms(10);
+
+            /* SAM APDUs the UART thread did not process are queued for this thread:
+               the module commands (i2cCommand) run here, on the worker's stack. */
+            uint8_t slot_index = 0U;
+            if(furi_message_queue_get(seader_worker->messages, &slot_index, 10) != FuriStatusOk) {
+                continue;
+            }
+            furi_assert(slot_index < SEADER_WORKER_APDU_SLOT_COUNT);
+            SeaderAPDU* queued = &seader_worker->apdu_slots[slot_index];
+            const bool handled =
+                seader_process_success_response_i(seader, queued->buf, queued->len, true, NULL);
+            seader_worker_release_apdu_slot(seader_worker, slot_index);
+            if(!handled) {
+                SEADER_LOG_W(TAG, "UHF SAM message not handled len=%u", (unsigned)queued->len);
+                strlcpy(seader->read_error, "Unexpected SAM message", sizeof(seader->read_error));
+                break;
+            }
         }
 
         if(seader_worker->stage == SeaderPollerEventTypeComplete) {
