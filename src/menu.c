@@ -20,38 +20,61 @@ static const struct {
 };
 enum { HomeCount = sizeof(home_items) / sizeof(home_items[0]) };
 
+static FwMenuPage parent(const FwMenu* m) {
+    return m->depth ? (FwMenuPage)m->history[m->depth - 1] : FwMenuHome;
+}
+static void back(FwMenu* m) {
+    m->page = parent(m);
+    if(m->depth) --m->depth;
+}
+static void open_page(FwMenu* m, FwMenuPage page) {
+    if(m->page == page) return;
+    if(m->page == FwMenuHome) m->depth = 0;
+    if(m->depth == sizeof(m->history)) {
+        /* Keep the most recent callers even if a future route nests too deeply. */
+        --m->depth;
+        memmove(m->history, m->history + 1, m->depth);
+    }
+    m->history[m->depth++] = (uint8_t)m->page;
+    m->page = page;
+}
+/* A refresh replaces the list and invalidates any details above it. */
+static void show_aps(FwMenu* m) {
+    for(unsigned i = 0; i < m->depth; ++i) {
+        if(m->history[i] == FwMenuAps) {
+            m->depth = i;
+            m->page = FwMenuAps;
+            return;
+        }
+    }
+    if(m->page == FwMenuBatchRun) m->page = FwMenuAps;
+    else open_page(m, FwMenuAps);
+}
 void fw_menu_message(FwMenu* m, const char* text) {
-    if(m->page != FwMenuBusy && m->page != FwMenuMessage)
-        m->origin = m->page;
-    m->page = FwMenuMessage;
+    if(m->page == FwMenuBusy) back(m);
+    open_page(m, FwMenuMessage);
     snprintf(m->message, sizeof(m->message), "%.63s", text);
 }
 void fw_menu_started(FwMenu* m) {
-    m->origin = m->page;
-    m->page = FwMenuBusy;
+    open_page(m, FwMenuBusy);
 }
 void fw_menu_result(FwMenu* m, FwDiscovery* d) {
+    if(d->result == FwDiscoverNone) return;
+    if(m->page == FwMenuBusy) back(m);
     switch(d->result) {
     case FwDiscoverApResult:
         m->batch_selection = 0;
         m->batch_generation = d->aps_generation;
-        m->page = FwMenuAps;
+        show_aps(m);
         m->ap = 0;
         break;
     case FwDiscoverTargetResult:
-        m->page = m->auto_after_select ? FwMenuAutoConfirm : FwMenuSelected;
+        open_page(m, m->auto_after_select ? FwMenuAutoConfirm : FwMenuSelected);
         m->auto_after_select = false;
         m->traffic_client[0] = 0;
         break;
     case FwDiscoverClientResult:
-        if(m->origin == FwMenuTrafficClients) {
-            m->page = FwMenuTrafficClients;
-            m->client = 0;
-            break;
-        }
-        if(m->origin != FwMenuClients)
-            m->clients_parent = m->origin;
-        m->page = FwMenuClients;
+        if(m->page != FwMenuTrafficClients) open_page(m, FwMenuClients);
         m->client = 0;
         break;
     case FwDiscoverCancelled:
@@ -111,23 +134,25 @@ bool fw_menu_traffic_client_valid(const FwMenu* m, const FwDiscovery* d) {
     return false;
 }
 static void open_client(FwMenu* m, const FwDiscovery* d) {
-    m->client_parent = m->page;
+    if(m->page == FwMenuTrafficClients) {
+        /* Choosing a replacement retires the stale review and its details.
+         * Cancelling the picker instead must leave that path intact. */
+        while(parent(m) == FwMenuTrafficConfirm || parent(m) == FwMenuClient ||
+              parent(m) == FwMenuTrafficClients)
+            --m->depth;
+        strcpy(m->traffic_client, d->clients[m->client].mac);
+    }
     strcpy(m->detail_client, d->clients[m->client].mac);
     strcpy(m->detail_bssid, d->selected.mac);
-    m->page = FwMenuClient;
+    open_page(m, FwMenuClient);
 }
 static bool detail_valid(const FwMenu* m, const FwDiscovery* d) {
     return d->target_valid && d->clients_valid && m->client < d->client_count &&
            !strcmp(m->detail_client, d->clients[m->client].mac) &&
            !strcmp(m->detail_bssid, d->selected.mac);
 }
-static FwMenuAction scan_setup(FwMenu* m) {
-    m->scan_parent = m->page;
-    m->page = FwMenuScanSetup;
-    return FwMenuNone;
-}
-/* One definition drives both footer labels and input. Unlabelled directional
- * keys do nothing; physical Back is the explicit navigation/cancel shortcut. */
+/* Only labelled footer actions bind Left/OK/Right. Navigation uses the
+ * dedicated Back key, which can also cancel or dismiss the current job. */
 typedef enum {
     None, Back, Open, AboutDetails, BoardInfo, ScanSetup, Scan, Details, Select, AutoSelect, AutoReview,
     Watch, ViewClient, CaptureReview, ChangeMode, ChangeTime, ChooseClient,
@@ -165,8 +190,7 @@ static Controls controls(const FwMenu* m, const FwDiscovery* d) {
     }
     switch(m->page) {
     case FwMenuHome: c.center = BUTTON("Open", Open); c.back = Exit; break;
-    case FwMenuScanSetup:
-        c.left = BUTTON("Back", Back); c.center = BUTTON("Start", Scan); break;
+    case FwMenuScanSetup: c.center = BUTTON("Start", Scan); break;
     case FwMenuAps:
         if(d->aps_valid && d->ap_count) {
             c.left = BUTTON("Batch", BatchOpen);
@@ -180,7 +204,6 @@ static Controls controls(const FwMenu* m, const FwDiscovery* d) {
         }
         break;
     case FwMenuBatchReview:
-        c.left = BUTTON("Back", Back);
         if(fw_menu_batch_count(m, d)) {
             if(m->batch_option == 1 || m->batch_option == 2) c.center = BUTTON("Change", BatchChange);
             else if(m->batch_option == 3) c.center = BUTTON("Start", StartBatch);
@@ -197,7 +220,6 @@ static Controls controls(const FwMenu* m, const FwDiscovery* d) {
         break;
     case FwMenuSelected:
     case FwMenuWatchClients:
-        if(m->page == FwMenuWatchClients) c.left = BUTTON("Back", Back);
         c.center = d->target_valid ? BUTTON("Watch clients", Watch) : BUTTON("Scan APs", ScanSetup);
         if(m->page == FwMenuSelected && d->target_valid) c.right = BUTTON("Auto", AutoReview);
         break;
@@ -212,7 +234,6 @@ static Controls controls(const FwMenu* m, const FwDiscovery* d) {
         if(detail_valid(m, d)) c.center = BUTTON("Capture + deauth", CaptureReview);
         break;
     case FwMenuTraffic:
-        c.left = BUTTON("Back", Back);
         if(m->traffic_option == 0) c.center = BUTTON("Change", ChangeMode);
         else if(m->traffic_option == 1) c.center = BUTTON("Change", ChangeTime);
         else if(m->traffic_option == 2 && m->traffic_deauth)
@@ -225,18 +246,15 @@ static Controls controls(const FwMenu* m, const FwDiscovery* d) {
         }
         break;
     case FwMenuTrafficConfirm:
-        c.left = BUTTON("Back", Back);
         if(!d->target_valid) c.center = BUTTON("Scan APs", ScanSetup);
         else if(m->traffic_deauth && !fw_menu_traffic_client_valid(m, d))
             c.center = BUTTON("Choose client", ChooseClient);
         else c.center = BUTTON("Start", StartTraffic);
         break;
     case FwMenuAutoConfirm:
-        c.left = BUTTON("Back", Back);
         c.center = d->target_valid ? BUTTON("Start", StartAuto) : BUTTON("Scan APs", ScanSetup);
         break;
     case FwMenuAbout:
-        c.left = BUTTON("Back", Back);
         c.right = BUTTON(m->about_page == 4 ? "Artwork" : m->about_page ? "Next" : "Details", AboutDetails);
         if(m->about_page == 1 || m->about_page == 2) c.center = BUTTON("Refresh", BoardInfo);
         break;
@@ -277,47 +295,34 @@ FwMenuAction fw_menu_key(FwMenu* m, const FwDiscovery* d, FwMenuKey key) {
     switch(action) {
     case None: break;
     case Back:
-        switch(m->page) {
-        case FwMenuMessage: m->page = m->origin; break;
-        case FwMenuScanSetup: m->page = m->scan_parent; break;
-        case FwMenuAp: m->page = FwMenuAps; break;
-        case FwMenuBatchSelect: m->page = FwMenuAps; break;
-        case FwMenuBatchReview: m->page = FwMenuBatchSelect; break;
-        case FwMenuBatchResults: m->page = FwMenuBatchRun; break;
-        case FwMenuBatchDetail: m->page = FwMenuBatchResults; break;
-        case FwMenuSelected: m->page = m->selected_parent; break;
-        case FwMenuClient: m->page = m->client_parent; break;
-        case FwMenuTrafficConfirm:
-        case FwMenuAutoConfirm: m->page = m->confirm_parent; break;
-        case FwMenuTrafficClients: m->page = FwMenuTraffic; break;
-        case FwMenuClients: m->page = m->clients_parent; break;
-        default: m->page = FwMenuHome; break;
+        if(m->page == FwMenuAbout && m->about_page) {
+            --m->about_page;
+        } else {
+            if(m->page == FwMenuTrafficClients && parent(m) == FwMenuTrafficConfirm)
+                m->client = m->previous_client < d->client_count ? m->previous_client : 0;
+            back(m);
         }
         break;
     case Open:
         if(m->home >= HomeCount) break;
-        if(home_items[m->home].page == FwMenuScanSetup) return scan_setup(m);
-        m->page = home_items[m->home].page;
+        open_page(m, home_items[m->home].page);
         if(m->page == FwMenuAbout) m->about_page = 0;
         if(home_items[m->home].traffic_mode >= 0) {
             m->traffic_deauth = home_items[m->home].traffic_mode != 0; m->traffic_option = 0;
         }
-        if(m->page == FwMenuSelected) m->selected_parent = FwMenuHome;
-        if(m->page == FwMenuClients) m->clients_parent = FwMenuHome;
-        if(m->page == FwMenuAutoConfirm) m->confirm_parent = FwMenuHome;
         break;
     case AboutDetails:
         m->about_page = (m->about_page + 1) % 5;
         return m->about_page == 1 ? FwMenuBoardInfo : FwMenuNone;
     case BoardInfo: return FwMenuBoardInfo;
-    case ScanSetup: return scan_setup(m);
+    case ScanSetup: open_page(m, FwMenuScanSetup); break;
     case Scan: return FwMenuScan;
-    case Details: m->page = FwMenuAp; break;
+    case Details: open_page(m, FwMenuAp); break;
     case BatchOpen:
         if(m->batch_generation != d->aps_generation) m->batch_selection = 0;
         m->batch_generation = d->aps_generation;
         m->batch_row = m->ap;
-        m->page = FwMenuBatchSelect;
+        open_page(m, FwMenuBatchSelect);
         break;
     case BatchToggle:
         if(m->batch_row < d->ap_count) m->batch_selection ^= 1u << m->batch_row;
@@ -325,32 +330,32 @@ FwMenuAction fw_menu_key(FwMenu* m, const FwDiscovery* d, FwMenuKey key) {
             m->batch_selection = d->ap_count == 32 ? UINT32_MAX : (1u << d->ap_count) - 1u;
         else m->batch_selection = 0;
         break;
-    case BatchReview: m->page = FwMenuBatchReview; m->batch_option = 3; break;
+    case BatchReview: open_page(m, FwMenuBatchReview); m->batch_option = 3; break;
     case BatchChange:
         if(m->batch_option == 1) m->batch_ap_limit = (m->batch_ap_limit + 1) % 3;
         else m->batch_limit = (m->batch_limit + 1) % 3;
         break;
     case StartBatch: return FwMenuBatchStart;
-    case BatchResults: m->page = FwMenuBatchResults; break;
-    case BatchDetail: m->page = FwMenuBatchDetail; break;
+    case BatchResults: open_page(m, FwMenuBatchResults); break;
+    case BatchDetail: open_page(m, FwMenuBatchDetail); break;
     case Select:
     case AutoSelect:
         m->auto_after_select = action == AutoSelect;
-        if(m->auto_after_select) m->confirm_parent = FwMenuAp;
-        else m->selected_parent = FwMenuAp;
         return FwMenuSelect;
-    case AutoReview: m->confirm_parent = m->page; m->page = FwMenuAutoConfirm; break;
+    case AutoReview: open_page(m, FwMenuAutoConfirm); break;
     case Watch: return FwMenuWatch;
-    case ViewClient:
-        if(m->page == FwMenuTrafficClients) strcpy(m->traffic_client, d->clients[m->client].mac);
-        open_client(m, d); break;
+    case ViewClient: open_client(m, d); break;
     case CaptureReview:
         strcpy(m->traffic_client, m->detail_client); m->traffic_deauth = true;
-        m->confirm_parent = m->page; m->page = FwMenuTrafficConfirm; break;
+        open_page(m, FwMenuTrafficConfirm); break;
     case ChangeMode: m->traffic_deauth = !m->traffic_deauth; break;
     case ChangeTime: m->duration = (m->duration + 1) % 3; break;
-    case ChooseClient: m->page = FwMenuTrafficClients; m->client = 0; break;
-    case Review: m->confirm_parent = m->page; m->page = FwMenuTrafficConfirm; break;
+    case ChooseClient:
+        m->previous_client = m->client;
+        m->client = 0;
+        open_page(m, FwMenuTrafficClients);
+        break;
+    case Review: open_page(m, FwMenuTrafficConfirm); break;
     case StartTraffic: return FwMenuTrafficStart;
     case StartAuto: return FwMenuAutoStart;
     case Cancel: return FwMenuCancel;
@@ -361,9 +366,13 @@ FwMenuAction fw_menu_key(FwMenu* m, const FwDiscovery* d, FwMenuKey key) {
              : m->page == FwMenuBatchRun ? FwMenuBatchStop
              : m->page == FwMenuTrafficRun ? FwMenuTrafficStop : FwMenuStop;
     case Done:
-        if(m->page == FwMenuBatchRun) { m->ap = 0; m->batch_selection = 0; }
-        m->page = m->page == FwMenuBatchRun ? FwMenuAps
-                : m->page == FwMenuAutoRun ? FwMenuAutoConfirm : FwMenuTrafficConfirm;
+        if(m->page == FwMenuBatchRun) {
+            m->ap = 0;
+            m->batch_selection = 0;
+            show_aps(m);
+        } else {
+            m->page = m->page == FwMenuAutoRun ? FwMenuAutoConfirm : FwMenuTrafficConfirm;
+        }
         break;
     case Exit: return FwMenuExit;
     }

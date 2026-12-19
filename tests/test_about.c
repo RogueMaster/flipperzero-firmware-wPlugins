@@ -75,8 +75,9 @@ int main(void) {
         if(f && f < 4) CHECK(memcmp(previous, c.pixels, sizeof(previous)));
         memcpy(previous, c.pixels, sizeof(previous));
         c.footer = true;
-        fw_footer_draw(&c, "Back", "", "Details");
-        CHECK(!c.bounds_error && c.label_count == 6 && c.color == ColorBlack);
+        fw_footer_draw(&c, "", "", "Details");
+        CHECK(!c.bounds_error && c.label_count == 5 && c.color == ColorBlack);
+        CHECK(!strcmp(c.labels[4].text, "Details"));
         CHECK(!memcmp(previous, c.pixels, 52 * 128));
         fprintf(preview, "{\"frame\":%u,\"pixels\":\"", frames[f]);
         for(unsigned y = 0; y < 64; ++y) for(unsigned x = 0; x < 128; ++x) fputc(c.pixels[y][x] ? '1' : '0', preview);

@@ -242,61 +242,61 @@ static void progress_and_menu(void) {
     m.page = FwMenuAutoRun;
     CHECK(fw_menu_key(&m, &discovery, FwKeyOk) == FwMenuNone);
 }
-static void review_back_buttons(void) {
-    init_at(0);
+static void check_review_back(FwMenu* m, FwMenuPage parent, const char* action) {
     FwMenuView v;
-    const FwMenuKey back_keys[] = {FwKeyLeft, FwKeyBack};
-    for(unsigned k = 0; k < 2; ++k) {
-        for(unsigned entry = 0; entry < 3; ++entry) {
-            FwMenu m = {0};
-            FwMenuPage parent;
-            if(entry == 0) {
-                m.page = parent = FwMenuHome;
-                m.home = 8;
-                m.confirm_parent = FwMenuClient; /* Old manual review must not leak. */
-                CHECK(fw_menu_key(&m, &discovery, FwKeyOk) == FwMenuNone);
-            } else if(entry == 1) {
-                m.page = parent = FwMenuSelected;
-                CHECK(fw_menu_key(&m, &discovery, FwKeyRight) == FwMenuNone);
-            } else {
-                m.page = parent = FwMenuAp;
-                discovery.aps_valid = true;
-                discovery.ap_count = 1;
-                CHECK(fw_menu_key(&m, &discovery, FwKeyRight) == FwMenuSelect);
-                fw_menu_started(&m);
-                discovery.result = FwDiscoverTargetResult;
-                fw_menu_result(&m, &discovery);
-            }
-            CHECK(m.page == FwMenuAutoConfirm && m.confirm_parent == parent);
-            fw_menu_view(&m, &discovery, now, &v);
-            CHECK(!strcmp(v.left, "Back") && !strcmp(v.center, "Start"));
-            CHECK(fw_menu_key(&m, &discovery, FwKeyRight) == FwMenuNone);
-            CHECK(m.page == FwMenuAutoConfirm);
-            CHECK(fw_menu_key(&m, &discovery, back_keys[k]) == FwMenuNone);
-            CHECK(m.page == parent && discovery.target_valid);
+    fw_menu_view(m, &discovery, now, &v);
+    CHECK(!v.left[0] && !strcmp(v.center, action) && !v.right[0]);
+    FwMenuPage review = m->page;
+    CHECK(fw_menu_key(m, &discovery, FwKeyLeft) == FwMenuNone && m->page == review);
+    CHECK(fw_menu_key(m, &discovery, FwKeyRight) == FwMenuNone && m->page == review);
+    CHECK(fw_menu_key(m, &discovery, FwKeyBack) == FwMenuNone && m->page == parent);
+}
+static void review_navigation(void) {
+    init_at(0);
+    const FwMenuPage entries[] = {FwMenuHome, FwMenuSelected, FwMenuAp};
+    for(unsigned i = 0; i < 3; ++i) {
+        FwMenu m = {.page = entries[i], .home = 8};
+        if(m.page == FwMenuAp) {
+            discovery.aps_valid = true;
+            discovery.ap_count = 1;
+            CHECK(fw_menu_key(&m, &discovery, FwKeyRight) == FwMenuSelect);
+            fw_menu_started(&m);
+            discovery.result = FwDiscoverTargetResult;
+            fw_menu_result(&m, &discovery);
+        } else {
+            FwMenuKey key = m.page == FwMenuHome ? FwKeyOk : FwKeyRight;
+            CHECK(fw_menu_key(&m, &discovery, key) == FwMenuNone);
         }
-        /* Manual passive/deauth reviews share the same visible Back behavior. */
-        for(unsigned mode = 0; mode < 2; ++mode) {
-            FwMenu m = {.page = FwMenuTrafficConfirm, .traffic_deauth = mode != 0,
-                        .confirm_parent = mode ? FwMenuClient : FwMenuTraffic};
-            fw_menu_view(&m, &discovery, now, &v);
-            CHECK(!strcmp(v.left, "Back") && !strcmp(v.center, mode ? "Choose client" : "Start"));
-            CHECK(fw_menu_key(&m, &discovery, back_keys[k]) == FwMenuNone);
-            CHECK(m.page == m.confirm_parent);
-        }
+        CHECK(m.page == FwMenuAutoConfirm);
+        check_review_back(&m, entries[i], "Start");
+        CHECK(discovery.target_valid);
     }
-    FwMenu m = {.page = FwMenuAutoConfirm, .confirm_parent = FwMenuHome};
+    FwMenu m = {.page = FwMenuTraffic, .traffic_option = 3};
+    CHECK(fw_menu_key(&m, &discovery, FwKeyOk) == FwMenuNone && m.page == FwMenuTrafficConfirm);
+    check_review_back(&m, FwMenuTraffic, "Start");
+
+    discovery.clients_valid = true;
+    discovery.client_count = 1;
+    discovery.clients[0] = client(1, 0, -40);
+    m = (FwMenu){.page = FwMenuClients};
+    CHECK(fw_menu_key(&m, &discovery, FwKeyOk) == FwMenuNone && m.page == FwMenuClient);
+    CHECK(fw_menu_key(&m, &discovery, FwKeyOk) == FwMenuNone && m.page == FwMenuTrafficConfirm);
+    discovery.clients_valid = false;
+    check_review_back(&m, FwMenuClient, "Choose client");
+    CHECK(fw_menu_key(&m, &discovery, FwKeyBack) == FwMenuNone && m.page == FwMenuClients);
+    CHECK(fw_menu_key(&m, &discovery, FwKeyBack) == FwMenuNone && m.page == FwMenuHome);
+
+    m.home = 8;
     discovery.target_valid = false;
-    fw_menu_view(&m, &discovery, now, &v);
-    CHECK(!strcmp(v.left, "Back") && !strcmp(v.center, "Scan APs"));
+    CHECK(fw_menu_key(&m, &discovery, FwKeyOk) == FwMenuNone && m.page == FwMenuAutoConfirm);
     CHECK(fw_menu_key(&m, &discovery, FwKeyOk) == FwMenuNone && m.page == FwMenuScanSetup);
-    CHECK(fw_menu_key(&m, &discovery, FwKeyLeft) == FwMenuNone && m.page == FwMenuAutoConfirm);
-    CHECK(fw_menu_key(&m, &discovery, FwKeyLeft) == FwMenuNone && m.page == FwMenuHome);
+    CHECK(fw_menu_key(&m, &discovery, FwKeyBack) == FwMenuNone && m.page == FwMenuAutoConfirm);
+    check_review_back(&m, FwMenuHome, "Scan APs");
     CHECK(!starts && !opened); /* Navigation alone starts no board operation. */
 }
 int main(void) {
     happy_paths(); ordering_and_empty(); errors_and_stop(); progress_and_menu();
-    review_back_buttons();
+    review_navigation();
     printf("Automation controller/menu: %u checks passed\n", checks);
     return 0;
 }

@@ -48,7 +48,9 @@ typedef enum {
 typedef enum { FwMenuIdle, FwMenuActive, FwMenuStopping, FwMenuComplete } FwMenuOperation;
 
 typedef struct {
-    FwMenuPage page, origin, clients_parent, client_parent, confirm_parent, scan_parent, selected_parent;
+    FwMenuPage page;
+    /* Only page IDs are stacked. Lists and selections stay in the model. */
+    uint8_t history[FwMenuExiting + 1], depth, previous_client;
     FwMenuOperation operation;
     unsigned home, ap, client, traffic_option, duration;
     unsigned batch_row, batch_option, batch_ap_limit, batch_limit, batch_result, batch_count;
