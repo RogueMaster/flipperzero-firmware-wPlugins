@@ -299,6 +299,21 @@ static void test_protocol(void) {
     strcat(line, " extra");
     CHECK(!fw_chunk(line, 7, 0, data, &size));
 }
+static void test_directory_names(void) {
+    const char* extensions[] = {".pcap", ".pcapng"};
+    const char* suffixes[] = {"", ".partial", ".json"};
+    for(unsigned i = 0; i < sizeof(extensions) / sizeof(*extensions); ++i) {
+        char base[FW_FILENAME_MAX + 1];
+        memset(base, 'a', sizeof(base));
+        strcpy(base + FW_FILENAME_MAX - strlen(extensions[i]), extensions[i]);
+        for(unsigned j = 0; j < sizeof(suffixes) / sizeof(*suffixes); ++j) {
+            /* Model storage_dir_read truncating a long entry to fit its buffer. */
+            char entry[FW_DIR_NAME_SIZE];
+            snprintf(entry, sizeof(entry), "%s%s", base, suffixes[j]);
+            CHECK(fw_filename(entry) == (suffixes[j][0] == '\0'));
+        }
+    }
+}
 static void test_chunk_boundaries(void) {
     uint8_t bytes[FW_CHUNK_MAX], decoded[FW_CHUNK_MAX];
     char line[FW_LINE_MAX + 1], original[FW_LINE_MAX + 1];
@@ -492,11 +507,12 @@ int main(void) {
     test_stop_and_commands();
     test_queued_stop_and_numeric_shortcut();
     test_protocol();
+    test_directory_names();
     test_chunk_boundaries();
     test_pcap();
     test_lines();
     test_startup_probe();
     test_terminal_preflight();
-    printf("PASS: %u checks across 12 protocol/recorder suites\n", checks);
+    printf("PASS: %u checks across 13 protocol/recorder suites\n", checks);
     return 0;
 }

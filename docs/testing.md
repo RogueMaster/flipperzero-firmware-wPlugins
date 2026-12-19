@@ -65,6 +65,18 @@ timeout and wait for each complete reply before writing again.
    reply (128 bytes) and then repeat the idle check. A reply that only appears
    after the next command indicates a missing USB transfer terminator.
 
+### SD directory listing at the filename limit
+
+Use synthetic files in an isolated test directory with the recorder idle.
+Create a 64-byte filename from 57 copies of `n` followed by `.pcapng`. Create
+a second name from 59 copies of `p` followed by `.pcap`. For each name, add
+the file itself and two longer files with `.partial` and `.json` appended.
+Give each file a different size.
+
+Run `sd ls` and check that each original name appears once with its own size.
+Remove only the two original test files and list again. Neither name should
+appear while only the longer files remain.
+
 ### Startup and rejected SD requests
 
 Use an idle test board with no selected AP and a valid Flipper clock.
