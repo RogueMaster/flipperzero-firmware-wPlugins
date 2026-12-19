@@ -11,6 +11,8 @@ void seader_scene_sam_missing_widget_callback(GuiButtonType result, InputType ty
 
 void seader_scene_sam_missing_on_enter(void* context) {
     Seader* seader = context;
+    // a UHF session left open would make the next SAM start-up skip its key probe
+    seader_uhf_session_end(seader);
     Widget* widget = seader_get_widget(seader);
     if(!widget) {
         SEADER_LOG_E("SeaderSceneSamMissing", "Widget view unavailable");

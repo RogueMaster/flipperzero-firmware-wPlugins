@@ -47,13 +47,19 @@ bool seader_uhf_try_parse_frame(
 
         size_t frame_payload_len = ((size_t)stream[offset + 3U] << 8U) | stream[offset + 4U];
         size_t frame_len = frame_payload_len + 7U;
-        if(offset + frame_len > stream_len) break;
+        /* a 0xBB that is not a frame start can claim any length: keep looking */
+        if(offset + frame_len > stream_len) continue;
         if(stream[offset + frame_len - 1U] != 0x7EU) continue;
         if(seader_uhf_frame_checksum(stream + offset + 1U, frame_len - 3U) !=
            stream[offset + frame_len - 2U]) {
             continue;
         }
-        if(stream[offset + 1U] != expected_type || stream[offset + 2U] != expected_cmd) continue;
+        if(stream[offset + 1U] != expected_type || stream[offset + 2U] != expected_cmd) {
+            /* a whole valid frame, just not the wanted one: step over all of it, so a
+               0xBB inside its payload is not taken for a frame start */
+            offset += frame_len - 1U;
+            continue;
+        }
 
         if(frame_payload_len > payload_cap) frame_payload_len = payload_cap;
         memcpy(payload, stream + offset + 5U, frame_payload_len);

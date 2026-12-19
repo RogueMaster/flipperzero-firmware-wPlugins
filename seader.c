@@ -1296,6 +1296,14 @@ void seader_free(Seader* seader) {
     seader_hf_mode_deactivate(seader);
     seader_worker_release(seader);
     seader_uhf_session_end(seader);
+#ifdef SEADER_TEST_WATCHDOG
+    // the feed callback is app code: it must not be called after the app is unloaded
+    if(seader_test_watchdog_timer) {
+        furi_timer_stop(seader_test_watchdog_timer);
+        furi_timer_free(seader_test_watchdog_timer);
+        seader_test_watchdog_timer = NULL;
+    }
+#endif
     if(seader->worker) {
         seader_worker_free(seader->worker);
         seader->worker = NULL;

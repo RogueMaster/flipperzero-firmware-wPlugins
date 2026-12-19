@@ -71,7 +71,59 @@ static MunitResult test_reject_bad_checksum_probe_response(
     return MUNIT_OK;
 }
 
+/* a wanted reply behind another whole frame whose payload contains a 0xBB */
+static MunitResult test_parse_skips_whole_unwanted_frame(const MunitParameter params[], void* fixture) {
+    (void)params;
+    (void)fixture;
+
+    const uint8_t other_payload[] = {0xBB, 0x00, 0x39, 0x00, 0x30};
+    const uint8_t wanted_payload[] = {0x01, 0x02};
+    uint8_t stream[32] = {0};
+    size_t first_len = 0U;
+    size_t second_len = 0U;
+    uint8_t payload[8] = {0};
+    size_t payload_len = 0U;
+
+    munit_assert_true(seader_uhf_build_frame(
+        0x22U, other_payload, sizeof(other_payload), stream, sizeof(stream), &first_len));
+    munit_assert_true(seader_uhf_build_frame(
+        0x39U,
+        wanted_payload,
+        sizeof(wanted_payload),
+        stream + first_len,
+        sizeof(stream) - first_len,
+        &second_len));
+
+    munit_assert_true(seader_uhf_try_parse_frame(
+        stream, first_len + second_len, 0x00U, 0x39U, payload, sizeof(payload), &payload_len));
+    munit_assert_size(payload_len, ==, sizeof(wanted_payload));
+    munit_assert_memory_equal(sizeof(wanted_payload), payload, wanted_payload);
+    return MUNIT_OK;
+}
+
+/* a stray 0xBB claiming a length past the end must not hide the frame after it */
+static MunitResult test_parse_skips_stray_header(const MunitParameter params[], void* fixture) {
+    (void)params;
+    (void)fixture;
+
+    const uint8_t wanted_payload[] = {0x01, 0x02};
+    uint8_t stream[32] = {0xBB, 0x00, 0x00, 0xFF, 0xFF};
+    size_t frame_len = 0U;
+    uint8_t payload[8] = {0};
+    size_t payload_len = 0U;
+
+    munit_assert_true(seader_uhf_build_frame(
+        0x39U, wanted_payload, sizeof(wanted_payload), stream + 5U, sizeof(stream) - 5U, &frame_len));
+
+    munit_assert_true(seader_uhf_try_parse_frame(
+        stream, 5U + frame_len, 0x00U, 0x39U, payload, sizeof(payload), &payload_len));
+    munit_assert_size(payload_len, ==, sizeof(wanted_payload));
+    return MUNIT_OK;
+}
+
 static MunitTest test_uhf_frame_cases[] = {
+    {(char*)"/parse-skips-unwanted-frame", test_parse_skips_whole_unwanted_frame, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {(char*)"/parse-skips-stray-header", test_parse_skips_stray_header, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/build-hw-version", test_build_hw_version_probe_frame, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/parse-present", test_parse_module_present_probe_response, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/parse-missing", test_parse_module_missing_probe_response, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},

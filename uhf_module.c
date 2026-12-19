@@ -36,6 +36,11 @@ struct SeaderUhf {
     char hw_version[24];
     char sw_version[24];
     SeaderUhfTagSnapshot snapshot;
+    /* A stored QT write changed the tag and it has not been confirmed back yet. Kept for
+       the whole session so the next read gets another go at restoring it. */
+    bool relock_pending;
+    uint16_t relock_control;
+    volatile bool stop_requested;
 };
 
 static const uint8_t seader_uhf_cmd_hw_version[] = {0xBB, 0x00, 0x03, 0x00, 0x01, 0x00, 0x04, 0x7E};
@@ -70,6 +75,16 @@ static void seader_uhf_reset_runtime_state(SeaderUhf* uhf) {
     memset(&uhf->snapshot, 0, sizeof(uhf->snapshot));
 }
 
+static bool seader_uhf_send_expect_once(
+    SeaderUhf* uhf,
+    const uint8_t* tx,
+    size_t tx_len,
+    uint8_t expected_type,
+    uint8_t expected_cmd,
+    uint8_t* payload,
+    size_t payload_cap,
+    size_t* payload_len);
+
 static bool seader_uhf_send_expect(
     SeaderUhf* uhf,
     const uint8_t* tx,
@@ -81,6 +96,28 @@ static bool seader_uhf_send_expect(
     size_t* payload_len) {
     if(!uhf || !tx || tx_len == 0U || !payload || !payload_len) return false;
 
+    /* The module now and then swallows a command whole, most often the first one after
+       a pause. Total silence gets one resend; every command sent here has the same effect
+       when sent twice. A reply of any kind, an error included, is never resent. */
+    for(uint8_t send = 0U; send < 2U; send++) {
+        if(seader_uhf_send_expect_once(
+               uhf, tx, tx_len, expected_type, expected_cmd, payload, payload_cap, payload_len)) {
+            return true;
+        }
+        if(uhf->uart.rx.stream_len != 0U) break;
+    }
+    return false;
+}
+
+static bool seader_uhf_send_expect_once(
+    SeaderUhf* uhf,
+    const uint8_t* tx,
+    size_t tx_len,
+    uint8_t expected_type,
+    uint8_t expected_cmd,
+    uint8_t* payload,
+    size_t payload_cap,
+    size_t* payload_len) {
     seader_uhf_uart_rx_reset(&uhf->uart);
     if(!seader_uhf_uart_tx(&uhf->uart, tx, tx_len)) return false;
 
@@ -95,6 +132,20 @@ static bool seader_uhf_send_expect(
                payload_cap,
                payload_len)) {
             return true;
+        }
+        /* the module answered, with an error (command 0xFF): no point waiting longer.
+           The frame stays in the rx stream for a caller that wants the code. */
+        uint8_t error_payload[4] = {0};
+        size_t error_len = 0U;
+        if(expected_cmd != 0xFFU && seader_uhf_try_parse_frame(
+                                        uhf->uart.rx.stream,
+                                        uhf->uart.rx.stream_len,
+                                        0x01U,
+                                        0xFFU,
+                                        error_payload,
+                                        sizeof(error_payload),
+                                        &error_len)) {
+            return false;
         }
         furi_delay_ms(SEADER_UHF_PROBE_STEP_MS);
         waited += SEADER_UHF_PROBE_STEP_MS;
@@ -139,7 +190,10 @@ static void seader_uhf_apply_profile_from_versions(SeaderUhf* uhf) {
     uhf->profile.hardware_class = SeaderUhfHardwareClassUnknown;
     uhf->profile.baudrate = SEADER_UHF_UART_BAUDRATE;
     uhf->profile.query_word = 0x1020U;
-    uhf->profile.inventory_mode = 0x00U;
+    /* Select mode 0x02: the module sends Select before read, write and QT, but not
+       before a poll. With 0x00 the mask left by the previous tag is applied to every
+       poll, so a different tag never answers. */
+    uhf->profile.inventory_mode = 0x02U;
 
     if(strstr(uhf->hw_version, "QM100")) {
         uhf->profile.family = SeaderUhfModuleFamilyQM100;
@@ -174,15 +228,20 @@ static void seader_uhf_rf_idle(SeaderUhf* uhf) {
 
     if(!uhf) return;
     if(uhf->uart.handle) {
-        (void)seader_uhf_send_expect(
-            uhf,
-            seader_uhf_cmd_rf_off,
-            sizeof(seader_uhf_cmd_rf_off),
-            0x01U,
-            0xB0U,
-            payload,
-            sizeof(payload),
-            &payload_len);
+        /* a missed command here would leave the carrier on */
+        for(uint8_t attempt = 0U; attempt < 3U; attempt++) {
+            if(seader_uhf_send_expect(
+                   uhf,
+                   seader_uhf_cmd_rf_off,
+                   sizeof(seader_uhf_cmd_rf_off),
+                   0x01U,
+                   0xB0U,
+                   payload,
+                   sizeof(payload),
+                   &payload_len)) {
+                break;
+            }
+        }
         furi_delay_ms(SEADER_UHF_CLOSE_SETTLE_MS);
     }
 }
@@ -207,8 +266,7 @@ static bool seader_uhf_apply_ops_profile(SeaderUhf* uhf) {
            sizeof(payload),
            &payload_len) ||
        payload_len < 1U || payload[0] != 0x00U) {
-        SEADER_LOG_W(
-            TAG, "apply_ops_profile: rf_off failed payload_len=%u", (unsigned)payload_len);
+        seader_uhf_log_last_rx(uhf, "apply_ops_profile: rf_off failed");
         return false;
     }
     furi_delay_ms(50);
@@ -517,20 +575,31 @@ static bool seader_uhf_qt_write(
 }
 
 static bool
-    seader_uhf_try_relock_public(SeaderUhf* uhf, uint32_t access_password, const uint8_t* tid) {
-    uint16_t lock_control = seader_uhf_qt_public_mask;
-    uint16_t current_control = 0U;
+    seader_uhf_restore_qt_control(SeaderUhf* uhf, uint32_t access_password, const uint8_t* tid) {
+    /* QT_SR and QT_MEM, the two bits the tag implements */
+    const uint16_t qt_bits = 0xC000U;
 
     if(!uhf || !tid) return false;
-    if(!seader_uhf_select_mask(uhf, 0x02U, 0x00000000U, tid, SEADER_UHF_TID_HEADER_LEN))
-        return false;
-    furi_delay_ms(20);
 
-    if(seader_uhf_qt_read(uhf, access_password, &current_control)) {
-        lock_control = (uint16_t)(current_control | seader_uhf_qt_public_mask);
+    /* Write back the control word the tag had before the unlock (never a value rebuilt
+       from a later read, which could drop the short-range bit), and only believe it once
+       the tag reads it back. Known limit: the select is on the TID header, so a second
+       Monza 4QT in range could take the write instead. */
+    for(uint8_t attempt = 0U; attempt < 4U; attempt++) {
+        uint16_t control_now = 0U;
+        if(attempt > 0U) furi_delay_ms(30);
+        if(!seader_uhf_select_mask(uhf, 0x02U, 0x00000000U, tid, SEADER_UHF_TID_HEADER_LEN)) {
+            continue;
+        }
+        furi_delay_ms(20);
+        if(!seader_uhf_qt_write(uhf, access_password, uhf->relock_control, true)) continue;
+        if(seader_uhf_qt_read(uhf, access_password, &control_now) &&
+           (control_now & qt_bits) == (uhf->relock_control & qt_bits)) {
+            return true;
+        }
     }
 
-    return seader_uhf_qt_write(uhf, access_password, lock_control, true);
+    return false;
 }
 
 static bool seader_uhf_parse_single_poll(
@@ -552,6 +621,7 @@ SeaderUhf* seader_uhf_alloc(void) {
     if(!uhf) return NULL;
     uhf->profile.baudrate = SEADER_UHF_UART_BAUDRATE;
     uhf->profile.query_word = 0x1020U;
+    uhf->profile.inventory_mode = 0x02U;
     return uhf;
 }
 
@@ -567,7 +637,7 @@ bool seader_uhf_begin(SeaderUhf* uhf) {
     seader_uhf_reset_runtime_state(uhf);
     /* the module now and then misses a command; one unanswered version query should not
        hide Read UHF for the whole visit */
-    for(uint8_t attempt = 0U; attempt < 3U; attempt++) {
+    for(uint8_t attempt = 0U; attempt < 2U; attempt++) {
         if(seader_uhf_refresh_presence(uhf)) return true;
         furi_delay_ms(100);
     }
@@ -636,6 +706,14 @@ bool seader_uhf_refresh_presence(SeaderUhf* uhf) {
     return true;
 }
 
+bool seader_uhf_relock_pending(const SeaderUhf* uhf) {
+    return uhf && uhf->relock_pending;
+}
+
+void seader_uhf_request_stop(SeaderUhf* uhf, bool stop) {
+    if(uhf) uhf->stop_requested = stop;
+}
+
 bool seader_uhf_is_available(const SeaderUhf* uhf) {
     return uhf && uhf->presence == SeaderUhfModulePresencePresent;
 }
@@ -675,7 +753,7 @@ bool seader_uhf_inventory_tag(SeaderUhf* uhf, SeaderUhfReadResult* result) {
             break;
         }
 
-        for(uint8_t i = 0U; i < 6U; i++) {
+        for(uint8_t i = 0U; i < 6U && !uhf->stop_requested; i++) {
             if(seader_uhf_send_expect(
                    uhf,
                    seader_uhf_cmd_single_poll,
@@ -767,7 +845,6 @@ bool seader_uhf_read_private_data(SeaderUhf* uhf, SeaderUhfReadResult* result) {
     uint32_t access_password = 0U;
     uint16_t qt_control = 0U;
     bool qt_known = false;
-    bool relock_needed = false;
     if(!uhf || !result || uhf->snapshot.epc_len == 0U) return false;
     if(uhf->snapshot.access_password_len == 4U) {
         access_password = ((uint32_t)uhf->snapshot.access_password[0] << 24U) |
@@ -779,7 +856,14 @@ bool seader_uhf_read_private_data(SeaderUhf* uhf, SeaderUhfReadResult* result) {
     if(!seader_uhf_open_session(uhf)) return false;
     bool ok = false;
     do {
-        if(!seader_uhf_apply_ops_profile(uhf)) break;
+        /* The SAM asks for this once and gives up on a failure, so a module that sits
+           out a command or two (seen for close to half a second) gets more than one go. */
+        bool profile_ok = false;
+        for(uint8_t attempt = 0U; attempt < 3U && !profile_ok; attempt++) {
+            if(attempt > 0U) furi_delay_ms(50);
+            profile_ok = seader_uhf_apply_ops_profile(uhf);
+        }
+        if(!profile_ok) break;
         if(uhf->snapshot.public_tid_len == SEADER_UHF_TRACE_TID_LEN) {
             if(!seader_uhf_select_mask(
                    uhf,
@@ -818,8 +902,11 @@ bool seader_uhf_read_private_data(SeaderUhf* uhf, SeaderUhfReadResult* result) {
             const uint16_t private_control = (uint16_t)(qt_control & ~seader_uhf_qt_public_mask);
             uint16_t control_now = 0xFFFFU;
 
+            /* before the write, not after: a write whose reply is missed may still
+               have reached the tag */
+            uhf->relock_pending = true;
+            uhf->relock_control = qt_control;
             if(!seader_uhf_qt_write(uhf, access_password, private_control, true)) break;
-            relock_needed = true;
             furi_delay_ms(20);
             /* the EPC is different in the private map: select on the TID header, which is
                the same in both */
@@ -869,11 +956,13 @@ bool seader_uhf_read_private_data(SeaderUhf* uhf, SeaderUhfReadResult* result) {
         ok = true;
     } while(false);
 
-    /* always put the tag back, whether or not the read worked */
-    if(relock_needed) {
-        const bool relocked =
-            seader_uhf_try_relock_public(uhf, access_password, uhf->snapshot.public_tid);
-        SEADER_LOG_I(TAG, "private read: ok=%d relocked=%d", ok, relocked);
+    /* always put the tag back, whether or not the read worked; also when an earlier
+       read in this session did not manage to */
+    if(uhf->relock_pending && access_password != 0U) {
+        const bool restored =
+            seader_uhf_restore_qt_control(uhf, access_password, uhf->snapshot.public_tid);
+        if(restored) uhf->relock_pending = false;
+        SEADER_LOG_I(TAG, "private read: ok=%d restored=%d", ok, restored);
     }
     seader_uhf_rf_idle(uhf);
 

@@ -555,6 +555,7 @@ static void seader_worker_uhf_reading(Seader* seader) {
     bool finished = false;
 
     SEADER_LOG_I(TAG, "UHF reading loop started mode=%d", seader->uhf_read_mode);
+    seader_uhf_request_stop(seader->uhf, false);
     while(seader_worker->state == SeaderWorkerStateUhfReading && !finished) {
         SeaderUhfReadResult result = {0};
         if(!seader->uhf || !seader_uhf_inventory_tag(seader->uhf, &result)) {
@@ -629,11 +630,12 @@ static void seader_worker_uhf_reading(Seader* seader) {
             }
             furi_assert(slot_index < SEADER_WORKER_APDU_SLOT_COUNT);
             SeaderAPDU* queued = &seader_worker->apdu_slots[slot_index];
+            const size_t queued_len = queued->len;
             const bool handled =
-                seader_process_success_response_i(seader, queued->buf, queued->len, true, NULL);
+                seader_process_success_response_i(seader, queued->buf, queued_len, true, NULL);
             seader_worker_release_apdu_slot(seader_worker, slot_index);
             if(!handled) {
-                SEADER_LOG_W(TAG, "UHF SAM message not handled len=%u", (unsigned)queued->len);
+                SEADER_LOG_W(TAG, "UHF SAM message not handled len=%u", (unsigned)queued_len);
                 strlcpy(seader->read_error, "Unexpected SAM message", sizeof(seader->read_error));
                 break;
             }
@@ -641,6 +643,18 @@ static void seader_worker_uhf_reading(Seader* seader) {
 
         if(seader_worker->stage == SeaderPollerEventTypeComplete) {
             event = SeaderWorkerEventSuccess;
+        }
+        if(seader_uhf_relock_pending(seader->uhf)) {
+            /* The tag is still in its private map. That outranks the credential: show
+               the failure, so the user retries with the tag in place and the next read
+               restores it. */
+            SEADER_LOG_W(TAG, "UHF tag left unlocked");
+            event = SeaderWorkerEventFail;
+            credential->bit_length = 0;
+            strlcpy(
+                seader->read_error,
+                "Tag left unlocked\nRetry to relock",
+                sizeof(seader->read_error));
         }
         SEADER_LOG_I(TAG, "UHF SIO read ended stage=%d", seader_worker->stage);
         seader_worker_clear_active_card(

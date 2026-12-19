@@ -74,6 +74,10 @@ bool seader_uhf_begin(SeaderUhf* uhf);
 void seader_uhf_end(SeaderUhf* uhf);
 bool seader_uhf_refresh_presence(SeaderUhf* uhf);
 bool seader_uhf_is_available(const SeaderUhf* uhf);
+// The tag was switched to its private memory map and has not been confirmed back
+bool seader_uhf_relock_pending(const SeaderUhf* uhf);
+// Ends the tag search early; never interrupts an unlock, read, relock sequence
+void seader_uhf_request_stop(SeaderUhf* uhf, bool stop);
 const SeaderUhfModuleProfile* seader_uhf_get_profile(const SeaderUhf* uhf);
 const SeaderUhfTagSnapshot* seader_uhf_get_snapshot(const SeaderUhf* uhf);
 const char* seader_uhf_get_hw_version(const SeaderUhf* uhf);

@@ -45,6 +45,8 @@ bool seader_scene_read_uhf_on_event(void* context, SceneManagerEvent event) {
             consumed = true;
         }
     } else if(event.type == SceneManagerEventTypeBack) {
+        // on_exit joins the worker: cut the tag search short so that is not a long wait
+        seader_uhf_request_stop(seader->uhf, true);
         seader_scene_read_abort_cleanup(seader);
         consumed = scene_manager_previous_scene(seader->scene_manager);
     }
