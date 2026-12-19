@@ -2,11 +2,10 @@
 
 Flipper Zero application for the official ESP32-S2 Wi-Fi Developer Board.
 It provides AP/client menus, board information, a terminal bridge and SD recording.
-New menu recordings use PCAPNG; explicit classic PCAP output remains available.
+Menu recordings use PCAPNG. Explicit `.pcap` filenames select classic PCAP.
 
-This is a source snapshot prepared for public review. Private history, device
-recordings, SDK caches and prebuilt FAP files are excluded. Intended repository
-links do not mean this preparation has published a repository or release.
+Download a packaged app from [GitHub Releases](https://github.com/securecodelabs/fz-wifi-companion-public/releases/latest)
+or [build from source](#build-on-windows) to test changes on `main`.
 
 ## Hardware and compatibility
 
@@ -16,11 +15,30 @@ The pinned build uses official Flipper firmware 1.5.1, hardware f7 and API 88.2.
 Build against the SDK matching the firmware on your device. The application
 manifest and version header identify this source version.
 
-The app owns the board UART while running. Exit the USB-UART Bridge before
-opening it. Recordings are stored under `/ext/apps_data/fz_wifi/captures/`.
-Finish recording and exit the app before copying files with qFlipper.
-Completed PCAPNG/PCAP files are already binary captures; readable session logs
-are separate. Device disconnects and loss of power can leave incomplete files.
+### Install a release
+
+1. Download the ZIP ending in `-flipper-<firmware>.zip` for your firmware and
+   its matching `.zip.sha256` file. In the download folder, run
+   `Get-FileHash .\fz-wifi-companion-*.zip -Algorithm SHA256` in PowerShell.
+   Compare the hash for your ZIP with the one in the checksum file.
+2. Extract the ZIP and use qFlipper to copy `fz_wifi_companion.fap` to
+   `/ext/apps/GPIO/` on the Flipper. The archive includes `INSTALL.txt` and
+   `component.json` with the build version, SDK, tag and source commit.
+3. Close qFlipper and exit the USB-UART Bridge. On the Flipper, open
+   **Apps → GPIO → FZ WiFi Companion**.
+
+### USB terminal and files
+
+Companion takes over the USB serial port and board UART while running. Open
+the app's serial port with DTR enabled. The welcome line shows the app version.
+`sd help` lists local commands and `sd status` reports the recorder state.
+The board prompt is separate from the USB connection.
+
+Finish recording, return to Home and press **Back** to exit before reconnecting
+qFlipper. The normal Flipper CLI becomes available again on exit. Under
+`/ext/apps_data/fz_wifi/`, `captures/` holds binary recordings and `logs/`
+holds optional text session logs. A `.partial` file indicates unfinished
+output. Keep recordings and logs out of public issues and commits.
 
 ## Menu controls
 
@@ -34,30 +52,33 @@ On Terminal/SD status, Back returns to Home and leaves the task running.
 
 ## Build on Windows
 
-Python 3.10+ with venv and PowerShell are required. Setup installs uFBT 0.2.6
-and downloads the pinned SDK into the local tools directory:
+From the repository root, use PowerShell and Python 3.10+ with venv. First run
+setup to install uFBT 0.2.6, download the pinned SDK and build the app.
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\setup.ps1 -Python python
+```
+
+For subsequent builds, use the existing tools. The output is
+`dist\fz_wifi_companion.fap`. Copy it to the same folder as a release build.
+
+```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build.ps1
 ```
 
 `build.ps1 -Python <python.exe> -SdkHome <directory>` selects explicit tools.
 `-FirmwareVersion <version>` selects a different official SDK. Rebuild after a
-firmware/API change; changing the application version alone does not make an old
-FAP compatible. Building does not install the application or operate the radio.
+firmware/API change. Building does not install the application or operate the radio.
 
-Keep `fz-wifi-public` as a sibling for shared tool detection. Host checks can
-select other locations with `scripts/test.ps1 -Compiler <zig.exe>
--FirmwareRoot <directory>`. See [testing](docs/testing.md) for standalone checks
-and limitations.
+The build can reuse tools from a sibling `fz-wifi-public` checkout. See
+[testing](docs/testing.md) for standalone checks and optional board integration.
 
 ## Documentation and scope
 
-- [Architecture](docs/architecture.md): worker, UI, transport and storage ownership.
-- [Testing](docs/testing.md): offline coverage and remaining hardware validation.
-- [Capture format](https://github.com/securecodelabs/fz-wifi-public/blob/main/docs/pcapng.md): PCAPNG metadata and classic wire format.
-- [putty-log2pcap-public](https://github.com/securecodelabs/putty-log2pcap-public): offline exporter for terminal logs.
+- [Architecture](docs/architecture.md) describes the UI, transport and storage.
+- [Testing](docs/testing.md) covers host tests and device checks.
+- [Capture format](https://github.com/securecodelabs/fz-wifi-public/blob/main/docs/pcapng.md) defines PCAPNG metadata and the classic wire format.
+- [putty-log2pcap-public](https://github.com/securecodelabs/putty-log2pcap-public) exports terminal logs offline.
 
 Use only authorized networks. Board capabilities and capture completeness are
 distinct from file-format validation. Message indicators and structural checks
@@ -67,14 +88,18 @@ durability on a physical device.
 
 ## Continuous integration
 
-The workflows in `.github/workflows/` run host checks and security audits on
-GitHub-hosted Linux and Windows runners. Device builds use the pinned SDKs.
-No private suite checkout or personal runner is required. Optional cross-project
-host tests require the related public sources explicitly; see the testing guide.
-CI does not validate physical hardware. Actions logs and artifacts may be public.
+[CI](.github/workflows/ci.yaml) runs on pull requests and pushes to `main`.
+GitHub-hosted runners run Linux and Windows host tests, audit dependencies
+and build the app with the pinned SDK. Hardware validation is separate.
+Actions logs and artifacts may be public. See [Contributing](CONTRIBUTING.md)
+and the [security policy](SECURITY.md).
 
-For an authorized release, push a new `vX.Y.Z` tag. GitHub Actions runs CI and publishes the release. See [SECURITY.md](SECURITY.md) and
-[CONTRIBUTING.md](CONTRIBUTING.md).
+## Releases
+
+Merge a version bump into `main` through a pull request. Publication starts
+when an authorized maintainer pushes a new version tag on the merge commit.
+See the [release checklist](docs/releases.md) for version rules, CI checks
+and release assets.
 
 ## License
 

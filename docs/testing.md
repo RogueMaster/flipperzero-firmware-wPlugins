@@ -1,26 +1,40 @@
 # Testing and validation
 
-This public snapshot includes source and synthetic host fixtures. Private device
-logs, captures and historical installation reports are intentionally excluded.
-No historical test count is presented as validation of this prepared snapshot.
+## Standalone host tests
 
-The portable test definitions are in `.github/host-tests.json`; the CI workflow
-shows pinned tooling and commands. `scripts/ci_host.py` runs those definitions.
-The PowerShell test runner is `scripts/test.ps1`. Tests are separate from builds.
+Run these commands from the repository root in PowerShell. The first command
+downloads Zig 0.14.1 for Windows and checks its SHA-256 digest before extraction.
+Skip it if you already have the compiler and adjust `-Compiler` accordingly.
 
-On Windows, install the documented test toolchain and use native host tooling.
-For Linux development on Windows, prefer WSL Containers (`wslc.exe`) when available.
-Host simulations do not open serial ports or operate physical hardware.
+```powershell
+python scripts/ci_zig.py
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\test.ps1 -Compiler .tools\zig-x86_64-windows-0.14.1\zig.exe -SkipFirmwareIntegration
+python -m unittest discover -s tests/ci -v
+```
 
-Optional cross-project checks require the reviewed sibling public source tree
-explicitly. Do not copy private fixtures or tool caches into the repository.
+The PowerShell runner builds and runs the C tests with synthetic fixtures and
+checks the generated reports. The Python tests check release packaging using
+temporary files. Neither suite opens a serial port or requires a Flipper.
 
-Physical validation remains separate: check firmware/API compatibility, transport
-load and interruption behavior, SD errors and power-loss recovery on a supported
-device. Successful host tests do not establish RF behavior, lossless capture or
-filesystem durability. See the architecture and protocol documentation for limits.
+For optional board integration, replace `-SkipFirmwareIntegration` with
+`-FirmwareRoot ..\fz-wifi-public` or the path to a reviewed public firmware
+checkout. These tests use a simulated radio. Keep real logs, captures and
+private fixtures outside Git.
 
-## Windows USB CDC packet boundaries
+The [CI workflow](../.github/workflows/ci.yaml) runs the
+[portable test definitions](../.github/host-tests.json) through
+[ci_host.py](../scripts/ci_host.py). It also checks all three version files
+and runs the Linux suite under AddressSanitizer and UndefinedBehaviorSanitizer.
+On Windows, prefer WSL Containers (`wslc.exe`) for local Linux testing.
+
+## Device checks
+
+Use the [build under test](../README.md#build-on-windows) and record its
+commit, the Flipper firmware and the board firmware. A published binary may
+predate fixes on `main`. Host checks cannot establish USB timing, radio
+behavior or SD durability under interruption and power loss.
+
+### Windows USB CDC packet boundaries
 
 Start Companion with the Wi-Fi board disconnected. Open its COM port with DTR
 asserted, drain the welcome text, and keep the port open. Use a one-second read
@@ -36,3 +50,24 @@ timeout and wait for each complete reply before writing again.
 3. Send `sd capture 0\rsd capture 0\r` in one write. Verify two copies of the
    reply (128 bytes) and then repeat the idle check. A reply that only appears
    after the next command indicates a missing USB transfer terminator.
+
+### Startup and rejected SD requests
+
+Use an idle test board with no selected AP and a valid Flipper clock.
+Start Companion and connect to its USB serial port with DTR enabled.
+
+1. Check that the board prompt appears without a manual carriage return.
+   A stale `error: invalid or too long command` immediately followed by the
+   initial prompt should be suppressed. Later errors should remain visible.
+2. Confirm `target show` returns `TARGET none` and wait for its prompt.
+   Stop this test if a target is selected.
+3. Send `sd capture 2 no_target_test.pcapng` once. Expect one
+   `SD state=failed file=none` status line, then
+   `error: select an AP before sd capture` and a single `> ` prompt.
+   There should be no recording announcement or fragments of `Next: help`.
+4. Exit the app and check that neither the named file nor a new `.partial`
+   file appeared in the captures directory.
+
+[test_core.c](../tests/test_core.c) covers the startup filter, split UART
+replies, missing prompts and the order of the SD open callback. See the
+[recording sequence](architecture.md#recording-protocol) for the expected order.
