@@ -21,9 +21,7 @@ typedef enum {
     /** Iron Logic: what the app saw on the pins after the emulation's ATQA to a REQA on the
      *  selected card, which the chip never reports. data: a ScoutWatchResult. */
     ScoutFrameTypeWatch,
-    /** Iron Logic: the scan's first AUTH came with nothing before it, TP's tell. The emulation
-     *  lets no AUTH through from then on, so the reader can't write to it. data: a uint32_t,
-     *  the frames lost before it. */
+    /** Iron Logic: the emulation's TP, sent whenever it changes. data: a ScoutTpResult. */
     ScoutFrameTypeTp,
 } ScoutFrameType;
 
@@ -47,6 +45,32 @@ typedef struct {
 } ScoutWatchResult;
 
 _Static_assert(sizeof(ScoutWatchResult) <= SCOUT_FRAME_DATA_MAX, "a watch fits one frame");
+
+/** TP as the emulation judges it by each select's first frame, until Off or Seen. Only Off lets
+ *  an AUTH through: before it, the reader can't write to the emulation. */
+typedef enum {
+    ScoutTpOpen, /**< Nothing decided yet. */
+    /** A probe came first, after a held AUTH only one off the pins, or the dump's SAK is not
+     *  08. */
+    ScoutTpOff,
+    /** An AUTH came first, but not to sector 14 in TP's time: TP all the same, or a reader with
+     *  no filters. A later select decides again. */
+    ScoutTpHeld,
+    ScoutTpSeen, /**< TP's AUTH came first. */
+} ScoutTp;
+
+/** A frame not timed: it came after the pins' wait, through the chip. */
+#define SCOUT_TP_UNTIMED (UINT16_MAX)
+
+/** A ScoutFrameTypeTp's data. */
+typedef struct {
+    uint32_t dropped; /**< Frames lost before it. */
+    uint16_t auth_us; /**< Held, Seen: from the SAK to the AUTH's start, or SCOUT_TP_UNTIMED. */
+    uint8_t state; /**< ScoutTp. */
+    uint8_t block; /**< Held, Seen: the AUTH's block. */
+} ScoutTpResult;
+
+_Static_assert(sizeof(ScoutTpResult) <= SCOUT_FRAME_DATA_MAX, "a TP state fits one frame");
 
 /** One frame as the NFC thread hands it over: fixed size, no pointers. */
 typedef struct {
@@ -90,8 +114,8 @@ typedef enum {
      *  and rejects MF-3 (CUID) clones by their nT, READ and RATS answers together. */
     ScoutFilterIlMf3,
     /** Beta. A counter the reader writes to the card each pass it accepts, and rejects when old.
-     *  With it on no other filter runs: nothing reaches the selected card before its first
-     *  AUTH. */
+     *  With it on no other filter runs: the selected card gets nothing before the first AUTH,
+     *  to sector 14 about 3.9 ms after the SAK. */
     ScoutFilterIlTp,
     ScoutFilterCount,
 } ScoutFilter;
@@ -176,12 +200,15 @@ typedef struct {
     bool otp1_reqa;
     ScoutWatchResult otp1_last; /**< The last watch with a pause alone; seen None if none yet. */
     bool otp1_unread; /**< The last watch could not read the pin: why OTP1 is unknown. */
-    /** Iron Logic: the reader sent the selected card something before the scan's first AUTH, so
-     *  TP is off. Unset, TP stays unknown unless the emulation saw it. */
+    /** Iron Logic: the reader sent the selected card something while TP wasn't off. */
     bool pre_auth;
-    /** Iron Logic: no frame came lost, garbled or as a probe before TP's guard started. Any
-     *  such may have been another filter's, and the guard a mistake. */
+    /** Iron Logic: no frame came lost or garbled, nor a probe, before TP showed. Any such may
+     *  have been another filter's, and TP a mistake. */
     bool tp_sure;
+    /** Iron Logic: the emulation's TP, its last word. It alone tells TP: only it judges, and
+     *  times, the first frame after a select. */
+    ScoutTpResult tp;
+    uint16_t tp_held_polls; /**< Polls that ended with TP held. */
     /** Filters whose settling frame went unseen, unknown until one is seen: Iron Logic's OTP1
      *  when the watch after its REQA saw neither OTP 1's pause nor a SELECT with none before it,
      *  or never came; MF3 after a broken or unanswered RATS. OTP2, unknown until a clean pass,
@@ -209,16 +236,30 @@ bool scout_rules_vendor_ok(uint8_t uid0, uint8_t vendor);
  *  another SAK neither can show. */
 bool scout_rules_sak08(const ScoutRules* rules);
 
-/** What a frame that decoded clean says of TP, before the scan's first AUTH. */
+/** What the first frame after a select that decoded clean says of TP. */
 typedef enum {
-    ScoutTpTellNone, /**< Maybe noise: it decides nothing. */
-    ScoutTpTellProbe, /**< Another setting's probe: TP is off. */
-    ScoutTpTellAuth, /**< The AUTH came first: TP. */
+    ScoutTpTellNone, /**< Maybe noise: through the chip, the next frame decides; off the pins,
+                      *   none in this select. */
+    ScoutTpTellProbe, /**< Another setting's probe. */
+    ScoutTpTellAuth, /**< An AUTH came first: TP's, or a reader's with no filters. */
 } ScoutTpTell;
 
 /** For the emulation, which decides TP before the reader's {nR}{aR}. @param bits 7, or a
  *  CRC-checked frame's. */
 ScoutTpTell scout_rules_tp_tell(size_t bits, uint8_t cmd);
+
+/** The emulation's TP after a select's first frame that told something.
+ *  @param block an AUTH's
+ *  @param us the frame's start after the SAK, SCOUT_TP_UNTIMED if not timed
+ *  @return tp unchanged if the frame decides nothing, or TP is off or seen already */
+/** TP's state as a scan starts: its guard runs on SAK 08 dumps alone, the only ones traced. */
+ScoutTp scout_rules_tp_start(uint8_t sak);
+
+ScoutTp scout_rules_tp_next(ScoutTp tp, ScoutTpTell tell, uint8_t block, uint16_t us);
+
+/** Iron Logic: the emulation let no AUTH through all scan, TP held or seen, so the reader wrote
+ *  nothing to it. */
+bool scout_rules_tp_guarded(const ScoutRules* rules);
 
 /** @return the filter at index n among filters (SCOUT_FILTER_BIT flags), ScoutFilterCount past
  *  the last: maps a menu row to its filter. */

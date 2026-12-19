@@ -25,7 +25,7 @@ typedef struct {
     uint32_t filters; // the reader's: one chip each
     ScoutScanStatus status;
     uint8_t waves;
-    bool tp_note; // covers the screen until OK or Back
+    const char* tp_note; // its header: covers the screen until OK or Back
 } ScoutScanModel;
 
 // A ")" of radius r centred on cx, cy: about a quarter of a circle
@@ -138,8 +138,8 @@ static void scout_scan_draw_chip(
 }
 
 // Laid out like the DONE screen: the reader's wave stops at a lock where its check goes
-static void scout_scan_draw_tp_note(Canvas* canvas) {
-    scout_draw_header(canvas, "TP seen", NULL, NULL);
+static void scout_scan_draw_tp_note(Canvas* canvas, const char* header) {
+    scout_draw_header(canvas, header, NULL, NULL);
     scout_scan_draw_reader(canvas, 1);
     scout_scan_draw_badge(canvas, ScoutGlyphLock);
     canvas_draw_line(canvas, SCOUT_DIVIDER_X, 17, SCOUT_DIVIDER_X, 48);
@@ -156,7 +156,7 @@ static void scout_scan_draw(Canvas* canvas, void* data) {
     const ScoutScanStatus* status = &model->status;
     canvas_clear(canvas);
     if(model->tp_note) {
-        scout_scan_draw_tp_note(canvas);
+        scout_scan_draw_tp_note(canvas, model->tp_note);
         return;
     }
 
@@ -243,8 +243,8 @@ static bool scout_scan_input(InputEvent* event, void* context) {
         scan->view,
         ScoutScanModel * model,
         {
-            note = model->tp_note;
-            if(note && closes) model->tp_note = false;
+            note = model->tp_note != NULL;
+            if(note && closes) model->tp_note = NULL;
         },
         note && closes);
     // Every key, so Back can't leave the scan unseen behind it
@@ -328,9 +328,13 @@ static bool scout_scan_status_equal(const ScoutScanStatus* a, const ScoutScanSta
            memcmp(a->hits, b->hits, sizeof(a->hits)) == 0;
 }
 
-void scout_scan_show_tp_note(ScoutScan* scan) {
+void scout_scan_show_tp_note(ScoutScan* scan, bool seen) {
     furi_check(scan);
-    with_view_model(scan->view, ScoutScanModel * model, { model->tp_note = true; }, true);
+    with_view_model(
+        scan->view,
+        ScoutScanModel * model,
+        { model->tp_note = seen ? "TP seen" : "AUTH held"; },
+        true);
 }
 
 void scout_scan_update(ScoutScan* scan, const ScoutScanStatus* status, uint8_t phase) {

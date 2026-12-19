@@ -34,8 +34,15 @@ _Static_assert(
 // Without unanswered frames this proves nothing unseen: Vizit's Gen1 may come after a HALT
 #define SCOUT_FILTERS_UNANSWERED SCOUT_FILTER_BIT(ScoutFilterGen1)
 
-// A lost frame can't hide them: TP's "no" rests on a probe seen
+// A lost frame can't hide them: TP's "no" rests on the emulation's word
 #define SCOUT_FILTERS_FIRST_AUTH SCOUT_FILTER_BIT(ScoutFilterIlTp)
+// TP's first AUTH: sector 14, 3.89-3.90 ms after the SAK (3 traces of one reader). Iron Logic
+// with no filters AUTHs to sector 14 at 3.46-3.50 ms (60 traces, 2026-12-19; 3.41 on older
+// firmware), but after a REQA: first only if that is lost. Up to the pins' wait: a later AUTH
+// comes untimed
+#define SCOUT_IL_TP_SECTOR       (14U)
+#define SCOUT_IL_TP_AUTH_MIN_US  (3600U)
+#define SCOUT_IL_TP_AUTH_MAX_US  (4000U)
 
 // MIFARE Classic, after the plain AUTH: the reader's {nR}{aR}, the card's aT
 #define SCOUT_IL_NR_AR_BITS     (64U)
@@ -252,10 +259,10 @@ static uint32_t scout_rules_il_watch(ScoutRules* rules, const ScoutFrame* frame)
     return 0;
 }
 
-// A frame the reader sent before the scan's first answered AUTH: a probe, which TP never sends.
-// TP itself comes from the emulation, so it shows only where the guard ran
+// A frame the reader sent the card while TP wasn't off: a probe, which TP never sends. TP itself
+// comes from the emulation: a probe here only makes it less sure
 static void scout_rules_il_probed(ScoutRules* rules) {
-    if(!rules->checks) rules->pre_auth = true;
+    if(rules->tp.state != ScoutTpOff) rules->pre_auth = true;
 }
 
 // MIFARE Classic: MF3's RATS, Gen1 and OTP1 come before the first AUTH, ciphertext after it.
@@ -351,6 +358,7 @@ static void scout_rules_il_poll(ScoutRules* rules) {
     if(rules->otp1_reqa) rules->unresolved |= SCOUT_FILTER_BIT(ScoutFilterIlOtp1);
     rules->otp1_reqa = false;
     rules->poll_gen1 = false;
+    if(rules->tp.state == ScoutTpHeld) scout_inc16(&rules->tp_held_polls);
 }
 
 static const char* scout_rules_mfc_command_name(uint8_t cmd) {
@@ -412,12 +420,23 @@ bool scout_rules_il_pass_clean(const ScoutRules* rules) {
     return rules->pass_over && !rules->pass_unsure;
 }
 
+// TP just went off: the AUTHs before it were held and ran no pass, so the reader's starts now
+static void scout_rules_il_pass_restart(ScoutRules* rules) {
+    rules->checks = 0;
+    rules->auth_gap = false;
+    rules->quiet_polls = 0;
+    rules->pass_over = false;
+    rules->pass_unsure = false;
+}
+
 // Iron Logic selects the card again for each sector it reads, each time with an AUTH: stopping
 // at the second would cut its pass short, and the reader rejects the card. Its pass is over, or
 // its next poll without an AUTH comes after OTP 2 settled or can't be. TP's guard fails every
-// AUTH, so no pass runs, and with TP on nothing else comes
+// AUTH, so no pass runs: with TP on nothing else comes, and a reader held a second poll went
+// round again
 static bool scout_rules_il_finished(const ScoutRules* rules) {
     return rules->pass_over || rules->hits[ScoutFilterIlTp] ||
+           (rules->tp.state == ScoutTpHeld && rules->tp_held_polls >= 2U) ||
            (rules->auth_gap && (rules->pass_unsure || rules->hits[ScoutFilterIlOtp2]));
 }
 
@@ -426,8 +445,8 @@ static uint32_t scout_rules_il_unknown(const ScoutRules* rules) {
     if(!scout_rules_sak08(rules)) {
         unknown |= SCOUT_FILTER_BIT(ScoutFilterIlMf3) | SCOUT_FILTER_BIT(ScoutFilterIlTp);
     }
-    // Only a probe rules TP out
-    if(!rules->pre_auth) unknown |= SCOUT_FILTER_BIT(ScoutFilterIlTp);
+    // Only the emulation's probe rules TP out. An AUTH held may be a reader's with no filters
+    if(rules->tp.state != ScoutTpOff) unknown |= SCOUT_FILTER_BIT(ScoutFilterIlTp);
     return unknown;
 }
 
@@ -482,6 +501,9 @@ void scout_rules_reset(
     rules->version_ok = version_ok;
     rules->sak = sak;
     rules->sees_unanswered = sees_unanswered;
+    // As the emulation starts
+    rules->tp.state =
+        (uint8_t)(reader == ScoutReaderIronLogic ? scout_rules_tp_start(sak) : ScoutTpOff);
 }
 
 bool scout_rules_sak08(const ScoutRules* rules) {
@@ -502,7 +524,34 @@ ScoutTpTell scout_rules_tp_tell(size_t bits, uint8_t cmd) {
         }
     }
     if(bits < 8U) return ScoutTpTellNone;
-    return scout_is_auth_cmd(cmd) ? ScoutTpTellAuth : ScoutTpTellProbe;
+    if(!scout_is_auth_cmd(cmd)) return ScoutTpTellProbe;
+    // An AUTH cut short of its block can't be placed
+    return bits >= 16U ? ScoutTpTellAuth : ScoutTpTellNone;
+}
+
+ScoutTp scout_rules_tp_start(uint8_t sak) {
+    return sak == SCOUT_SAK_MFC_1K ? ScoutTpOpen : ScoutTpOff;
+}
+
+ScoutTp scout_rules_tp_next(ScoutTp tp, ScoutTpTell tell, uint8_t block, uint16_t us) {
+    if(tp != ScoutTpOpen && tp != ScoutTpHeld) return tp;
+    switch(tell) {
+    case ScoutTpTellProbe:
+        // A reader held went straight to AUTH: only a probe off the pins, right after the SAK,
+        // shows another setting. A later one may be it polling again after its AUTH failed
+        return tp == ScoutTpHeld && us == SCOUT_TP_UNTIMED ? tp : ScoutTpOff;
+    case ScoutTpTellAuth:
+        return block / SCOUT_IL_SECTOR_BLOCKS == SCOUT_IL_TP_SECTOR &&
+                       us >= SCOUT_IL_TP_AUTH_MIN_US && us <= SCOUT_IL_TP_AUTH_MAX_US ?
+                   ScoutTpSeen :
+                   ScoutTpHeld;
+    default:
+        return tp;
+    }
+}
+
+bool scout_rules_tp_guarded(const ScoutRules* rules) {
+    return rules->tp.state == ScoutTpHeld || rules->tp.state == ScoutTpSeen;
 }
 
 bool scout_rules_vendor_ok(uint8_t uid0, uint8_t vendor) {
@@ -557,10 +606,13 @@ uint32_t scout_rules_feed(ScoutRules* rules, const ScoutFrame* frame) {
         break;
     case ScoutFrameTypeTp:
         if(reader->filters & SCOUT_FILTER_BIT(ScoutFilterIlTp)) {
-            uint32_t dropped;
-            memcpy(&dropped, frame->data, sizeof(dropped));
-            rules->tp_sure = !dropped && !rules->garbled && !rules->pre_auth;
-            found = scout_rules_hit(rules, ScoutFilterIlTp);
+            const bool was_off = rules->tp.state == ScoutTpOff;
+            memcpy(&rules->tp, frame->data, sizeof(rules->tp));
+            if(rules->tp.state == ScoutTpOff && !was_off) scout_rules_il_pass_restart(rules);
+            if(rules->tp.state == ScoutTpSeen) {
+                rules->tp_sure = !rules->tp.dropped && !rules->garbled && !rules->pre_auth;
+                found = scout_rules_hit(rules, ScoutFilterIlTp);
+            }
         }
         break;
     case ScoutFrameTypeActivated:

@@ -83,18 +83,25 @@ at `?`.
 of them, so no `AUTH` goes through. Use **Advanced scan** with your tag's dump.
 
 TP is in beta: it is worked out from one reader's Proxmark3 traces, all of tags whose SAK is
-`08`. With TP on, the reader sends the selected tag nothing before its first `AUTH`. Every other
-setting probes there first, a `REQA` at least. So the emulation counts TP at the scan's first
-`AUTH` if no frame reached the tag before it, and calls it off at the first probe that did. A
-broken frame or noise decides nothing: it may have been TP's `AUTH`, which the reader sends
-again.
+`08`. With TP on, the reader sends the selected tag nothing before its first `AUTH`, to sector
+14, 3.9 ms after the SAK. Every other setting probes there first, a `REQA` at least. Readers of
+other makes with no filters go straight to `AUTH` too, but to another sector or later: block 1,
+7-8 ms after the SAK, or block 12, 4.9 ms after it, in the traces at hand. So until TP is off or
+shows, the emulation judges the first frame after each select, timed from the SAK: a probe
+turns TP off, an `AUTH` to sector 14, 3.6-4.0 ms after the SAK, shows TP, and any other `AUTH`
+leaves TP at `?`. A broken frame or noise decides nothing: it may have been TP's `AUTH`, which
+the reader sends again. Once a select went straight to `AUTH`, only a probe in the first 4 ms
+turns TP off: a later one may be the reader polling again after TP's `AUTH` failed.
 
-Once it sees TP, the emulation lets none of the reader's `AUTH`s through until the scan ends, as a
-tag without the reader's keys would. The reader never reads the tag's value, nor writes a new
-one, so **Advanced scan** on your tag's dump leaves the tag as it was. With TP on the reader runs
-no other filter, so the scan ends right there, unless a frame was lost before the `AUTH`: that
-one may have been a probe, so scan again. After **Advanced scan** a screen says your tag is
-safe; **Scan reader**'s dump has none of the reader's keys, so it never could write.
+Until a select starts with a probe, the emulation lets none of the reader's `AUTH`s through, as
+a tag without the reader's keys would, and once TP shows, none until the scan ends. The reader
+never reads the tag's value, nor writes a new one, so **Advanced scan** on your tag's dump
+leaves the tag as it was. With TP on the reader runs no other filter, so the scan ends right
+there, unless a frame was lost before the `AUTH`: that one may have been a probe, so scan
+again. A reader still held a poll later ends the scan too, TP at `?`. After **Advanced scan** a
+screen says your tag is safe; **Scan reader**'s dump has none of the reader's keys, so it never
+could write. TP's page shows the `AUTH` the reader went straight to: its block, and how long
+after the SAK it came.
 
 With a dump of another SAK, TP stays `?` and nothing holds the reader off: if it has TP on, an
 **Advanced scan** may let it write a new value to the emulation, and your tag is then rejected.
@@ -160,10 +167,11 @@ reader skips that filter, so its page says `Fails: OTP1 (not run here)`.
 2. Hold the Flipper to the reader. The chips at the bottom fill as the reader runs each filter;
    a dotted one is unknown so far.
 3. Wait for **DONE**: the scan stops by itself once the reader is done (a second full check, the
-   end of an Iron Logic reader's pass, TP seen, a second rejection of the dump, or a second of
-   quiet after the first), shows a check mark and vibrates twice. **OK** or Back stops it
-   sooner. Back before the reader sent anything goes back to the menu instead of the results.
-   After **Advanced scan**, TP seen shows a note first: **OK** closes it.
+   end of an Iron Logic reader's pass, TP seen, a reader still held a poll later, a second
+   rejection of the dump, or a second of quiet after the first), shows a check mark and vibrates
+   twice. **OK** or Back stops it sooner. Back before the reader sent anything goes back to the
+   menu instead of the results.
+   After **Advanced scan**, TP seen or held shows a note first: **OK** closes it.
 4. **OK** opens the results, then **Right** the tags that fit. OK on a result opens what this
    reader did, then the article on that filter; OK on a tag opens its page.
 5. **Left**, on the scan or on the results, scans again with the same dump, counts cleared.

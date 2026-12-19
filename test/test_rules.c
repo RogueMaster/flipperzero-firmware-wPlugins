@@ -780,6 +780,25 @@ static void il_reset(ScoutRules* rules) {
     scout_rules_reset(rules, ScoutReaderIronLogic, false, SCOUT_SAK_MFC_1K, true);
 }
 
+// The emulation's word on TP
+static ScoutFrame tp_frame(ScoutTp state, uint8_t block, uint16_t auth_us, uint32_t dropped) {
+    const ScoutTpResult tp = {
+        .dropped = dropped, .auth_us = auth_us, .state = state, .block = block};
+    return frame(ScoutFrameTypeTp, 0, (const uint8_t*)&tp, sizeof(tp));
+}
+
+// A select's first frame was a probe, taken off the pins right after the SAK
+#define IL_TP_OFF tp_frame(ScoutTpOff, 0, 607, 0)
+
+// From reset: a select whose AUTH the emulation held, and the reader's {nR}{aR} to it
+static void il_held(ScoutRules* rules, uint8_t block, uint16_t auth_us) {
+    il_reset(rules);
+    feed(rules, activated);
+    feed(rules, RX_CRC(0x60, block));
+    feed(rules, tp_frame(ScoutTpHeld, block, auth_us, 0));
+    feed(rules, IL_NR_AR);
+}
+
 // The REQA the emulation answers, and its ATQA: the watch is next
 static void il_arm(ScoutRules* rules) {
     feed(rules, RX_SHORT(0x26));
@@ -860,13 +879,14 @@ static void test_il_no_checks(void) {
     il_reset(&rules);
     feed(&rules, activated);
     il_watch(&rules, IL_NO_PAUSE);
+    feed(&rules, IL_TP_OFF);
     feed(&rules, activated);
     feed(&rules, IL_AUTH);
     feed(&rules, IL_NT);
     feed(&rules, IL_NR_AR);
     CHECK(scout_rules_found(&rules) == 0);
     CHECK(scout_rules_verdict(&rules) == ScoutVerdictOk);
-    // The REQA was a probe: TP is off
+    // The REQA was a probe, the emulation's first frame: TP is off
     CHECK(!(scout_rules_may_check(&rules) & SCOUT_FILTER_BIT(ScoutFilterIlTp)));
 
     const char* names[NAMES_MAX];
@@ -1333,6 +1353,7 @@ static void test_il_otp1_unresolved(void) {
     il_reset(&rules);
     feed(&rules, activated);
     il_watch(&rules, IL_NO_PAUSE);
+    feed(&rules, IL_TP_OFF);
     feed(&rules, RX_SHORT(0x26));
     feed(&rules, activated);
     CHECK(il_otp1_unknown(&rules) && rules.other_count == 1);
@@ -1362,6 +1383,7 @@ static void test_tags_count_unseen_checks(void) {
     scout_rules_reset(&rules, ScoutReaderIronLogic, false, SCOUT_SAK_MFC_1K, false);
     feed(&rules, activated);
     feed(&rules, RX_SHORT(0x50));
+    feed(&rules, IL_TP_OFF);
     feed(&rules, RX_SHORT(0x40));
     il_arm(&rules);
     feed(&rules, activated);
@@ -1378,6 +1400,7 @@ static void test_tags_count_unseen_checks(void) {
     il_reset(&rules);
     feed(&rules, activated);
     feed(&rules, RX_SHORT(0x50));
+    feed(&rules, IL_TP_OFF);
     feed(&rules, RX_SHORT(0x40));
     feed(&rules, activated);
     feed(&rules, IL_AUTH);
@@ -1410,6 +1433,7 @@ static void il_pass(ScoutRules* rules) {
     // MF3's RATS at first contact, then a new select
     feed(rules, activated);
     feed(rules, IL_RATS);
+    feed(rules, IL_TP_OFF);
     feed(rules, activated);
     feed(rules, RX_SHORT(0x50));
     feed(rules, RX_SHORT(0x40));
@@ -1621,6 +1645,7 @@ static void test_il_otp2_unknown_on_wrong_keys(void) {
     il_reset(&rules);
     feed(&rules, activated);
     feed(&rules, RX_SHORT(0x50));
+    feed(&rules, IL_TP_OFF);
     feed(&rules, RX_SHORT(0x40));
     il_watch(&rules, IL_PAUSE);
     il_auth_poll(&rules, 56, false);
@@ -1675,13 +1700,12 @@ static void test_il_auth_steps(void) {
     CHECK(!rules.pass_unsure);
 }
 
-// TP sends the card nothing between the select and its first AUTH, where every other setting
-// probes: a REQA at least (Proxmark3 traces of a reader, 7.18 to 7.28, 2026-12-18). The emulation,
-// which guards against it, says when it saw TP; a probe settles "no"
+// TP sends the card nothing between the select and its first AUTH, to sector 14, where every
+// other setting probes: a REQA at least (Proxmark3 traces of a reader, 7.18 to 7.28,
+// 2026-12-18). The emulation, which guards against it, alone tells TP: what each select's first
+// frame made of it
 static ScoutFrame tp_after(uint32_t dropped) {
-    ScoutFrame f = {.type = ScoutFrameTypeTp, .len = sizeof(dropped)};
-    memcpy(f.data, &dropped, sizeof(dropped));
-    return f;
+    return tp_frame(ScoutTpSeen, 56, 3900, dropped);
 }
 
 static void test_il_tp(void) {
@@ -1719,8 +1743,8 @@ static void test_il_tp(void) {
     CHECK(
         scout_rules_tag_filters(ScoutReaderVizit) == scout_rules_reader_filters(ScoutReaderVizit));
 
-    // Any frame to the card before the first AUTH is a probe: TP is off. Polling an idle card is
-    // none
+    // Any frame to the card before the first AUTH is a probe, which TP never sends: TP is less
+    // sure. Polling an idle card is none
     const struct {
         ScoutFrame frame;
         bool probe;
@@ -1742,9 +1766,11 @@ static void test_il_tp(void) {
         feed(&rules, before[i].frame);
         feed(&rules, activated);
         feed(&rules, IL_AUTH);
-        const bool off = scout_rules_watched(&rules) & IL_TP;
-        if(off != before[i].probe) printf("  case %zu\n", i);
-        CHECK(off == before[i].probe);
+        // Only the emulation's word tells TP
+        CHECK(!(scout_rules_watched(&rules) & IL_TP));
+        feed(&rules, tp);
+        if(rules.tp_sure == before[i].probe) printf("  case %zu\n", i);
+        CHECK(rules.tp_sure != before[i].probe);
     }
     // A probe in an earlier poll counts: OTP 1's REQA, after which the reader polls again
     il_reset(&rules);
@@ -1752,7 +1778,15 @@ static void test_il_tp(void) {
     il_watch(&rules, IL_NO_PAUSE);
     feed(&rules, activated);
     feed(&rules, IL_AUTH);
+    feed(&rules, tp);
+    CHECK(!rules.tp_sure);
+    // The emulation's probe rules TP out
+    il_reset(&rules);
+    feed(&rules, activated);
+    feed(&rules, RX_SHORT(0x26));
+    CHECK(feed(&rules, tp_frame(ScoutTpOff, 0, 600, 0)) == 0);
     CHECK(scout_rules_watched(&rules) & IL_TP);
+    CHECK(!scout_rules_tp_guarded(&rules));
     // A broken frame may have been TP's AUTH: no probe, so unknown
     il_reset(&rules);
     feed(&rules, activated);
@@ -1761,7 +1795,10 @@ static void test_il_tp(void) {
     feed(&rules, IL_AUTH);
     CHECK(!(scout_rules_watched(&rules) & IL_TP));
     CHECK(scout_rules_may_check(&rules) & IL_TP);
-    // After the first AUTH a probe says nothing of TP
+    // After an AUTH that went through, TP off, a probe says nothing of TP
+    feed(&rules, activated);
+    feed(&rules, IL_TP_OFF);
+    feed(&rules, IL_AUTH);
     feed(&rules, IL_NT);
     feed(&rules, IL_NR_AR);
     feed(&rules, activated);
@@ -1797,6 +1834,9 @@ static void test_il_tp(void) {
     CHECK(rules.pre_auth);
     CHECK(scout_rules_found(&rules) == IL_TP);
     CHECK(scout_rules_verdict(&rules) == ScoutVerdictOk);
+    // But it was a probe: TP less sure, so the other filters stay as seen
+    CHECK(!rules.tp_sure);
+    CHECK(scout_rules_watched(&rules) != scout_rules_reader_filters(ScoutReaderIronLogic));
 
     // TP's tell is known only on SAK 08 cards: with another SAK a probe settles nothing
     scout_rules_reset(&rules, ScoutReaderIronLogic, false, 0x18, true);
@@ -1804,11 +1844,17 @@ static void test_il_tp(void) {
     feed(&rules, RX_SHORT(0x26));
     feed(&rules, activated);
     feed(&rules, IL_AUTH);
-    CHECK(rules.pre_auth);
+    CHECK(scout_rules_may_check(&rules) & IL_TP);
+    // The emulation starts off there, as the rules do, and its Off settles nothing nor restarts
+    CHECK(rules.tp.state == ScoutTpOff);
+    CHECK(!scout_rules_tp_guarded(&rules));
+    feed(&rules, IL_TP_OFF);
+    CHECK(rules.checks == 1);
     CHECK(scout_rules_may_check(&rules) & IL_TP);
 
     // Vizit has no TP
     vizit_reset(&rules);
+    CHECK(rules.tp.state == ScoutTpOff);
     CHECK(feed(&rules, tp) == 0);
     CHECK(!rules.hits[ScoutFilterIlTp]);
 }
@@ -1827,6 +1873,7 @@ static void test_il_tp_tell(void) {
         {7, 0x60, ScoutTpTellNone},
         {7, 0x7F, ScoutTpTellNone},
         {4, 0x26, ScoutTpTellNone},
+        {8, 0x60, ScoutTpTellNone}, // cut short of its block
         {16, 0x60, ScoutTpTellAuth},
         {16, 0x61, ScoutTpTellAuth},
         {36, 0x60, ScoutTpTellAuth}, // the pins' frame, parity in
@@ -1839,6 +1886,183 @@ static void test_il_tp_tell(void) {
         const ScoutTpTell tell = scout_rules_tp_tell(cases[i].bits, cases[i].cmd);
         if(tell != cases[i].tell) printf("  case %zu\n", i);
         CHECK(tell == cases[i].tell);
+    }
+}
+
+// Readers of other makes with no filters go straight to AUTH too, but elsewhere or later: block 1
+// at 7.1-8.1 ms, block 12 at 4.9 ms (Chameleon Ultra logs, 2026-12-18). Held, not TP's: TP stays
+// unknown until a select that starts with a probe settles it
+static void test_il_tp_held(void) {
+    ScoutRules rules;
+    il_reset(&rules);
+    CHECK(rules.tp.state == ScoutTpOpen);
+    CHECK(!scout_rules_tp_guarded(&rules));
+    feed(&rules, activated);
+    feed(&rules, RX_CRC(0x60, 0x01));
+    CHECK(feed(&rules, tp_frame(ScoutTpHeld, 1, SCOUT_TP_UNTIMED, 0)) == 0);
+    CHECK(!rules.hits[ScoutFilterIlTp]);
+    CHECK(rules.tp.block == 1);
+    CHECK(rules.tp.auth_us == SCOUT_TP_UNTIMED);
+    CHECK(scout_rules_tp_guarded(&rules));
+    CHECK(scout_rules_may_check(&rules) & IL_TP);
+    // Not done yet: a later select may still settle it
+    CHECK(!scout_rules_done(&rules, false));
+    feed(&rules, IL_NR_AR);
+    CHECK(!scout_rules_done(&rules, false));
+    // The AUTH held fails, and the reader polls with none: done, TP unknown
+    feed(&rules, activated);
+    feed(&rules, activated);
+    CHECK(scout_rules_verdict(&rules) == ScoutVerdictOk);
+    CHECK(scout_rules_done(&rules, false));
+    CHECK(scout_rules_may_check(&rules) & IL_TP);
+    // A select that starts with a probe: TP off, and AUTHs go through
+    CHECK(feed(&rules, tp_frame(ScoutTpOff, 0, 600, 0)) == 0);
+    CHECK(!scout_rules_tp_guarded(&rules));
+    CHECK(scout_rules_watched(&rules) & IL_TP);
+    CHECK(!(scout_rules_may_check(&rules) & IL_TP));
+
+    // A reader that goes straight to AUTH on every select never goes quiet: held through a
+    // second poll, it went round again, and the scan is done
+    il_held(&rules, 1, SCOUT_TP_UNTIMED);
+    feed(&rules, activated);
+    feed(&rules, RX_CRC(0x60, 0x01));
+    feed(&rules, IL_NR_AR);
+    CHECK(!scout_rules_done(&rules, false));
+    feed(&rules, activated);
+    CHECK(scout_rules_done(&rules, false));
+    CHECK(scout_rules_may_check(&rules) & IL_TP);
+
+    // A probe the emulation never judged, such as one to an idle card, can't settle a held AUTH
+    il_reset(&rules);
+    feed(&rules, activated);
+    feed(&rules, unanswered(RX_SHORT(0x40)));
+    feed(&rules, activated);
+    feed(&rules, IL_AUTH);
+    feed(&rules, tp_frame(ScoutTpHeld, 0, 300, 0));
+    CHECK(rules.pre_auth);
+    CHECK(scout_rules_may_check(&rules) & IL_TP);
+    // Nor one with no word from the emulation at all, such as a TP frame lost
+    il_reset(&rules);
+    feed(&rules, activated);
+    feed(&rules, RX_SHORT(0x26));
+    feed(&rules, activated);
+    feed(&rules, IL_AUTH);
+    CHECK(rules.pre_auth);
+    CHECK(scout_rules_may_check(&rules) & IL_TP);
+
+    // Iron Logic with no filters, its REQA after the first SAK lost: held at the blind select's
+    // AUTH, then off at the next select's REQA. The AUTH held ran no pass, so the scan goes on
+    il_held(&rules, 56, 3470);
+    feed(&rules, activated);
+    il_watch(&rules, IL_NO_PAUSE);
+    feed(&rules, IL_TP_OFF);
+    CHECK(rules.checks == 0 && !rules.pass_unsure);
+    CHECK(!scout_rules_done(&rules, false));
+    il_auth_poll(&rules, 56, true);
+    CHECK(!scout_rules_done(&rules, false));
+    il_auth_poll(&rules, 0, true);
+    il_auth_poll(&rules, 4, true);
+    il_presence(&rules);
+    CHECK(scout_rules_il_pass_clean(&rules));
+    CHECK(scout_rules_watched(&rules) & IL_TP);
+    CHECK(scout_rules_done(&rules, false));
+    // Off again restarts nothing
+    feed(&rules, IL_TP_OFF);
+    CHECK(scout_rules_il_pass_clean(&rules));
+
+    // Presence polls after AUTHs held, drained with the Off after them: they ended no pass
+    il_held(&rules, 1, SCOUT_TP_UNTIMED);
+    il_presence(&rules);
+    CHECK(rules.pass_over && rules.auth_gap);
+    feed(&rules, IL_TP_OFF);
+    CHECK(!rules.pass_over && !rules.auth_gap && !rules.quiet_polls);
+    CHECK(!scout_rules_il_pass_clean(&rules));
+    CHECK(!(scout_rules_watched(&rules) & SCOUT_FILTER_BIT(ScoutFilterIlOtp2)));
+    // Nor does an AUTH-less poll before the Off end the reader's pass at its first unsure AUTH
+    il_held(&rules, 56, 3470);
+    feed(&rules, activated);
+    feed(&rules, activated);
+    feed(&rules, IL_TP_OFF);
+    il_auth_poll(&rules, 56, false);
+    feed(&rules, activated);
+    CHECK(rules.pass_unsure);
+    CHECK(!scout_rules_done(&rules, false));
+
+    // A probe while held: TP's AUTH after it is less sure
+    il_held(&rules, 56, 3470);
+    feed(&rules, activated);
+    feed(&rules, RX_SHORT(0x26));
+    feed(&rules, activated);
+    feed(&rules, RX_CRC(0x60, 56));
+    CHECK(feed(&rules, tp_after(0)) == IL_TP);
+    CHECK(!rules.tp_sure);
+    // Or after an AUTH whose Held the queue had yet to bring
+    il_reset(&rules);
+    feed(&rules, activated);
+    feed(&rules, IL_AUTH);
+    feed(&rules, activated);
+    feed(&rules, RX_SHORT(0x26));
+    feed(&rules, activated);
+    feed(&rules, RX_CRC(0x60, 56));
+    CHECK(feed(&rules, tp_after(0)) == IL_TP);
+    CHECK(!rules.tp_sure);
+
+    // Held, then TP's AUTH on a later select: seen, and the scan is done
+    il_held(&rules, 56, 3470);
+    feed(&rules, activated);
+    CHECK(!scout_rules_done(&rules, false));
+    feed(&rules, RX_CRC(0x61, 57));
+    CHECK(feed(&rules, tp_frame(ScoutTpSeen, 57, 3900, 0)) == IL_TP);
+    CHECK(rules.tp.block == 57);
+    CHECK(rules.tp.auth_us == 3900);
+    CHECK(scout_rules_tp_guarded(&rules));
+    CHECK(rules.tp_sure);
+    CHECK(scout_rules_watched(&rules) == scout_rules_reader_filters(ScoutReaderIronLogic));
+    CHECK(scout_rules_verdict(&rules) == ScoutVerdictOk);
+    CHECK(scout_rules_done(&rules, false));
+}
+
+// The emulation's side, per select: TP's AUTH by its sector and time. TP's at 3.89-3.90 ms (3
+// traces of one reader); Iron Logic's with no filters, if the REQA before it went missing, at
+// 3.46-3.50 ms (60 traces, 2026-12-19; 3.41 on older firmware)
+static void test_il_tp_next(void) {
+    const ScoutTpTell auth = ScoutTpTellAuth, probe = ScoutTpTellProbe, none = ScoutTpTellNone;
+    const uint16_t untimed = SCOUT_TP_UNTIMED;
+    const struct {
+        ScoutTp tp;
+        ScoutTpTell tell;
+        uint8_t block;
+        uint16_t us;
+        ScoutTp next;
+    } cases[] = {
+        {ScoutTpOpen, auth, 56, 3900, ScoutTpSeen},
+        {ScoutTpOpen, auth, 59, 3600, ScoutTpSeen},
+        {ScoutTpOpen, auth, 56, 4000, ScoutTpSeen},
+        {ScoutTpOpen, auth, 56, 3599, ScoutTpHeld},
+        {ScoutTpOpen, auth, 56, 4001, ScoutTpHeld},
+        {ScoutTpOpen, auth, 56, 3495, ScoutTpHeld}, // Iron Logic with no filters
+        {ScoutTpOpen, auth, 56, untimed, ScoutTpHeld},
+        {ScoutTpOpen, auth, 55, 3900, ScoutTpHeld},
+        {ScoutTpOpen, auth, 60, 3900, ScoutTpHeld},
+        {ScoutTpOpen, auth, 1, untimed, ScoutTpHeld}, // other makes with no filters
+        {ScoutTpOpen, auth, 12, untimed, ScoutTpHeld},
+        {ScoutTpOpen, probe, 0, 607, ScoutTpOff}, // Iron Logic's REQA after the SAK
+        {ScoutTpOpen, probe, 0, untimed, ScoutTpOff},
+        {ScoutTpOpen, none, 0, 300, ScoutTpOpen},
+        {ScoutTpHeld, probe, 0, 607, ScoutTpOff},
+        // Through the chip, after the pins' wait: maybe TP's reader polling again
+        {ScoutTpHeld, probe, 0, untimed, ScoutTpHeld},
+        {ScoutTpHeld, auth, 56, 3900, ScoutTpSeen},
+        {ScoutTpHeld, auth, 1, untimed, ScoutTpHeld},
+        {ScoutTpHeld, none, 0, 300, ScoutTpHeld},
+        {ScoutTpOff, auth, 56, 3900, ScoutTpOff},
+        {ScoutTpSeen, probe, 0, 607, ScoutTpSeen},
+    };
+    for(size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); i++) {
+        const ScoutTp next =
+            scout_rules_tp_next(cases[i].tp, cases[i].tell, cases[i].block, cases[i].us);
+        if(next != cases[i].next) printf("  case %zu\n", i);
+        CHECK(next == cases[i].next);
     }
 }
 
@@ -1908,6 +2132,8 @@ int main(void) {
     test_il_auth_steps();
     test_il_tp();
     test_il_tp_tell();
+    test_il_tp_held();
+    test_il_tp_next();
 
     if(failures) {
         printf("%d check(s) failed\n", failures);

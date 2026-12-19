@@ -24,6 +24,9 @@ typedef struct {
     /** The field went off during the frame wait: the chip in transparent mode misses that. */
     bool field_lost;
     bool lost; /**< A frame came, with the field on, but decoded to none: noise, or a bad take. */
+    /** A frame came: its first pause's start after scout_xtx_run's since, in us. Capped at
+     *  UINT16_MAX, which the frame wait never reaches. */
+    uint16_t start_us;
 } ScoutXtxResult;
 
 /** nt as for scout_xtx_prepare. */
@@ -36,8 +39,9 @@ void scout_xtx_prepare(ScoutXtx* xtx, const uint8_t* nt);
 
 /** NFC worker, right after the select: waits up to 4 ms for the frame, 4.4 ms in all with
  *  interrupts off. The chip never sees the frame, so the caller hands it to whatever needs it.
+ *  @param since DWT cycles the frame's start is timed from: the SAK's
  *  @return valid until the next run. */
-const ScoutXtxResult* scout_xtx_run(ScoutXtx* xtx);
+const ScoutXtxResult* scout_xtx_run(ScoutXtx* xtx, uint32_t since);
 
 /** NFC worker, right after the emulation sent an ATQA: waits up to 1.2 ms for a pause or a
  *  frame and decodes the frame. The chip never sees either. Interrupts off for at most 2.3 ms.

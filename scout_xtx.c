@@ -8,7 +8,7 @@
 #include <drivers/st25r3916.h>
 #include <nfc/protocols/mf_classic/mf_classic.h>
 
-// Iron Logic's first AUTH of a pass comes 3.3 ms after its select, the others ~0.3 ms
+// Iron Logic's first AUTH of a pass comes ~3.5 ms after the SAK, TP's ~3.9 ms, others ~0.3 ms
 #define SCOUT_XTX_WAIT_CYCLES       (4000U * SCOUT_XTX_CYCLES_PER_US)
 #define SCOUT_XTX_AUTH_PAUSES       (48U) // a 36-bit frame has up to 38
 #define SCOUT_XTX_WATCH_PAUSES      (96U) // a 9-byte SELECT has up to 83
@@ -131,17 +131,16 @@ static inline __attribute__((always_inline)) size_t scout_xtx_burst(
     return n;
 }
 
-// @return the pauses of the first frame, their ends in rise, or 0: none came in time, or
-// *broken when they made no frame
-static size_t scout_xtx_listen(uint32_t* rise, uint32_t start, bool* broken) {
-    uint32_t fall;
+// @return the pauses of the first frame, their ends in rise and the first's start in *fall, or
+// 0: none came in time, or *broken when they made no frame
+static size_t scout_xtx_listen(uint32_t* rise, uint32_t* fall, uint32_t start, bool* broken) {
     size_t n;
     // A lone pause is no frame (entering transparent mode makes one): wait for the next. A
     // 36-bit frame's last pause ends it: waiting for quiet would spend an AUTH's slack
     do {
         n = scout_xtx_burst(
             rise,
-            &fall,
+            fall,
             start,
             SCOUT_XTX_WAIT_CYCLES,
             SCOUT_XTX_LAST_HALF_BIT,
@@ -204,7 +203,7 @@ void scout_xtx_prepare(ScoutXtx* xtx, const uint8_t* nt) {
     scout_xtx_encode(xtx);
 }
 
-const ScoutXtxResult* scout_xtx_run(ScoutXtx* xtx) {
+const ScoutXtxResult* scout_xtx_run(ScoutXtx* xtx, uint32_t since) {
     furi_check(xtx);
     ScoutXtxResult* res = &xtx->result;
     memset(res, 0, sizeof(*res));
@@ -223,8 +222,9 @@ const ScoutXtxResult* scout_xtx_run(ScoutXtx* xtx) {
     __disable_irq();
 
     uint32_t rise[SCOUT_XTX_AUTH_PAUSES];
+    uint32_t fall = since;
     bool broken = false;
-    const size_t n = scout_xtx_listen(rise, DWT->CYCCNT, &broken);
+    const size_t n = scout_xtx_listen(rise, &fall, DWT->CYCCNT, &broken);
     do {
         if(!n) break;
         const uint32_t sof_end = scout_xtx_decode(res, rise, n);
@@ -256,6 +256,8 @@ const ScoutXtxResult* scout_xtx_run(ScoutXtx* xtx) {
     furi_hal_spi_bus_handle_init(handle);
     st25r3916_direct_cmd(handle, ST25R3916_CMD_UNMASK_RECEIVE_DATA);
     res->field_lost = !furi_hal_nfc_field_is_present();
+    // Here, not before the nT: the division would eat the AUTH's slack
+    res->start_us = (uint16_t)MIN((fall - since) / SCOUT_XTX_CYCLES_PER_US, (uint32_t)UINT16_MAX);
     // With the field gone, MISO no longer shows pauses
     res->lost = broken && !res->field_lost;
     return res;

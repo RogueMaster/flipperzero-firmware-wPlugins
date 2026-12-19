@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7
+
+- Iron Logic's TP no longer shows on readers that just go straight to `AUTH`. 1.6 counted TP at any first `AUTH` with nothing before it, and readers of other makes with no filters do that too: 13 in the traces at hand, to block 1, 7-8 ms after the SAK, or block 12, 4.9 ms after it. TP's goes to sector 14, 3.9 ms after the SAK. Now the emulation judges the first frame after each select, timed from the SAK: TP shows for an `AUTH` to sector 14, 3.6-4.0 ms after it, on any select. Any other `AUTH` with nothing before it leaves TP at `?` and is held all the same, as are the reader's next ones, until a select starts with a probe in its first 4 ms: TP is off then, and they go through. As in 1.6, no `AUTH` goes through before a probe. A reader still held a poll later ends the scan
+- TP's page shows the `AUTH` the reader went straight to: its block, and how long after the SAK it came. After Advanced scan, the note that your tag is safe shows for a reader held too, under `AUTH held`. OTP 2's page says when the app held every `AUTH` for TP
+- TP's state is sent again when the app's queue had no room for it, so the results can't show TP held while the emulation let `AUTH`s through
+
 ## 1.6
 
 - Iron Logic's TP filter, in beta, worked out from one reader's traces. The reader keeps a counter for each tag: each time it lets the tag in, it writes the tag a new value, encrypted, and it rejects a tag with an old one. With TP on, the reader runs no other filter and sends the tag nothing before its first `AUTH`, where every other setting sends a `REQA` at least: the app counts TP at the scan's first `AUTH` if nothing reached the tag before it, with a SAK 08 dump. No tag fails TP, so it rules no tag out in Tags, whose footer names TP only once seen; Test tag doesn't run it. Once it sees TP, the emulation lets no `AUTH` through until the scan ends, so the reader can't write it a new value and Advanced scan on a tag's dump leaves the tag as it was; the scan ends there, and after Advanced scan a screen says so. With a dump of another SAK, TP stays `?` and nothing holds the reader off
