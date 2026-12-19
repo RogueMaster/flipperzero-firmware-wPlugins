@@ -58,6 +58,7 @@ typedef struct {
     bool traffic_deauth;
     bool auto_after_select;
     bool scan_active;
+    bool board_info_pending;
     uint8_t about_page; /* 0: artwork; 1..4: version/build/hardware pages. */
     char traffic_client[18];
     /* Bind the details screen to the identities the user actually opened. */

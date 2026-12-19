@@ -330,6 +330,35 @@ static void terminal_status(void) {
     CHECK(fw_menu_key(&m, &d, FwKeyLeft) == FwMenuNone);
     CHECK(fw_menu_key(&m, &d, FwKeyBack) == FwMenuNone && m.page == FwMenuHome);
 }
+static void notices(void) {
+    init();
+    FwMenu m = menu(FwMenuHome);
+    FwMenuView v;
+    fw_menu_message(&m, "Wait for the board prompt.");
+    fw_menu_view(&m, &d, 0, &v);
+    CHECK(!strcmp(v.lines[0], "Wait for the board"));
+    CHECK(!strcmp(v.lines[1], "prompt.") && !v.lines[2][0] && v.scroll_rows == 3);
+    fw_menu_message(&m, "Finish terminal input first.");
+    fw_menu_view(&m, &d, 0, &v);
+    CHECK(!strcmp(v.lines[0], "Finish terminal input") && !strcmp(v.lines[1], "first."));
+    /* A short initial word must not push the end of a long notice off screen. */
+    char text[sizeof(m.message)];
+    memset(text, 'W', sizeof(text) - 1);
+    text[sizeof(text) - 1] = 0;
+    for(unsigned split = 0; split < sizeof(text) - 1; ++split) {
+        text[split] = ' ';
+        fw_menu_message(&m, text);
+        fw_menu_view(&m, &d, 0, &v);
+        unsigned kept = 0;
+        for(unsigned row = 0; row < 4; ++row) {
+            CHECK(strlen(v.lines[row]) <= 21);
+            for(const char* p = v.lines[row]; *p; ++p) kept += *p == 'W';
+        }
+        CHECK(kept == sizeof(text) - 2);
+        text[split] = 'W';
+    }
+    CHECK(fw_menu_key(&m, &d, FwKeyOk) == FwMenuNone && m.page == FwMenuHome && !m.depth);
+}
 static void about(void) {
     memset(&d, 0, sizeof(d)); FwDiscovery before = d;
     FwMenu m = {0}; FwMenuView v;
@@ -338,6 +367,17 @@ static void about(void) {
     CHECK(m.home == 9 && v.scroll_total == 10 && !strcmp(v.lines[3], "About"));
     CHECK(fw_menu_key(&m, &d, FwKeyOk) == FwMenuNone && m.page == FwMenuAbout);
     labels(&m, "", "", "Details");
+    m.board_info_pending = true;
+    for(unsigned page = 1; page <= 2; ++page) {
+        CHECK(fw_menu_key(&m, &d, FwKeyRight) == FwMenuNone && m.about_page == page);
+        labels(&m, "", "", "Next");
+        CHECK(fw_menu_key(&m, &d, FwKeyOk) == FwMenuNone && m.about_page == page);
+    }
+    m.board_info_pending = false;
+    labels(&m, "", "Refresh", "Next");
+    CHECK(fw_menu_key(&m, &d, FwKeyOk) == FwMenuBoardInfo);
+    CHECK(fw_menu_key(&m, &d, FwKeyBack) == FwMenuNone && m.about_page == 1);
+    CHECK(fw_menu_key(&m, &d, FwKeyBack) == FwMenuNone && m.about_page == 0);
     for(unsigned i = 0; i < 8; ++i) {
         fw_menu_view(&m, &d, i * 500, &v); CHECK(v.about_visible && v.about_frame == i % 4);
     }
@@ -364,7 +404,7 @@ static void about(void) {
     CHECK(!memcmp(&before, &d, sizeof(d)));
 }
 int main(void) {
-    about(); all_pages(); recovery(); return_paths(); runtime(); terminal_status();
+    notices(); about(); all_pages(); recovery(); return_paths(); runtime(); terminal_status();
     scan_return_paths(); picker_return_paths(); batch_return_paths();
     printf("Menu actions: %u assertions passed\n", checks);
     return 0;

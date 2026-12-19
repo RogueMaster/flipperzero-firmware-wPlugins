@@ -256,7 +256,8 @@ static Controls controls(const FwMenu* m, const FwDiscovery* d) {
         break;
     case FwMenuAbout:
         c.right = BUTTON(m->about_page == 4 ? "Artwork" : m->about_page ? "Next" : "Details", AboutDetails);
-        if(m->about_page == 1 || m->about_page == 2) c.center = BUTTON("Refresh", BoardInfo);
+        if(!m->board_info_pending && (m->about_page == 1 || m->about_page == 2))
+            c.center = BUTTON("Refresh", BoardInfo);
         break;
     case FwMenuMessage: c.center = BUTTON("OK", Back); break;
     case FwMenuStatus:
@@ -313,7 +314,7 @@ FwMenuAction fw_menu_key(FwMenu* m, const FwDiscovery* d, FwMenuKey key) {
         break;
     case AboutDetails:
         m->about_page = (m->about_page + 1) % 5;
-        return m->about_page == 1 ? FwMenuBoardInfo : FwMenuNone;
+        return m->about_page == 1 && !m->board_info_pending ? FwMenuBoardInfo : FwMenuNone;
     case BoardInfo: return FwMenuBoardInfo;
     case ScanSetup: open_page(m, FwMenuScanSetup); break;
     case Scan: return FwMenuScan;
@@ -396,6 +397,24 @@ static void ap_view(const FwAp* ap, FwMenuView* v) {
         snprintf(v->lines[1], sizeof(v->lines[1]), "%.16s", ssid + 16);
     snprintf(v->lines[2], sizeof(v->lines[2]), "%s", ap->mac);
     snprintf(v->lines[3], sizeof(v->lines[3]), "ch%u %d %.10s", ap->channel, ap->rssi, ap->auth);
+}
+static void notice_rows(const char* text, FwMenuView* v) {
+    enum { Columns = 21, Rows = 4 };
+    for(unsigned row = 0; row < Rows && *text; ++row) {
+        size_t left = strlen(text);
+        size_t take = left;
+        if(left > Columns) {
+            take = Columns;
+            while(take && text[take] != ' ') --take;
+            /* Hard wrap long tokens and keep room for the entire message. */
+            if(!take || left - take - 1 > (Rows - row - 1) * Columns) take = Columns;
+        }
+        memcpy(v->lines[row], text, take);
+        v->lines[row][take] = 0;
+        v->scroll_rows |= 1u << row;
+        text += take;
+        while(*text == ' ') ++text;
+    }
 }
 void fw_menu_view(const FwMenu* m, const FwDiscovery* d, uint32_t now, FwMenuView* v) {
     memset(v, 0, sizeof(*v));
@@ -548,8 +567,7 @@ void fw_menu_view(const FwMenu* m, const FwDiscovery* d, uint32_t now, FwMenuVie
     }
     case FwMenuMessage:
         strcpy(v->title, "Notice");
-        for(unsigned i = 0; i < 3 && i * 21 < strlen(m->message); ++i)
-            snprintf(v->lines[i], sizeof(v->lines[i]), "%.21s", m->message + i * 21);
+        notice_rows(m->message, v);
         break;
     case FwMenuTraffic:
         strcpy(v->title, "Traffic scan / deauth");

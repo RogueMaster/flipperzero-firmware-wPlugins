@@ -34,6 +34,20 @@ commit, the Flipper firmware and the board firmware. A published binary may
 predate fixes on `main`. Host checks cannot establish USB timing, radio
 behavior or SD durability under interruption and power loss.
 
+### Menu navigation
+
+1. At Home, move to About. Check that the selection stops at the last item.
+   Open About and press **Right** for Details. While the version request is
+   pending, both the Refresh button and the OK hint should be absent. Check
+   that Refresh returns on either board page after a reply or timeout.
+2. Visit all four pages, then press **Back** one page at a time. Verify that
+   the artwork reappears and the next Back returns to Home with About selected.
+3. Open Terminal/SD status while idle. The footer should be blank. Check that
+   Left, OK and Right leave the screen unchanged, then go Back to Home.
+4. With the board disconnected, check that a request requiring a board prompt
+   opens a readable notice. Dismiss it with OK or Back and verify that the
+   previous screen and selection are restored.
+
 ### Windows USB CDC packet boundaries
 
 Start Companion with the Wi-Fi board disconnected. Open its COM port with DTR

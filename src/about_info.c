@@ -27,8 +27,9 @@ void fw_about_info_view(unsigned page, const FwBoardInfo* info, FwMenuView* v) {
                 info->state == FwInfoTimeout ? "Board did not respond" :
                 info->state == FwInfoInvalid ? "Invalid version response" : "Version unavailable";
             snprintf(v->lines[0], sizeof(v->lines[0]), "%s", state);
-            snprintf(v->lines[1], sizeof(v->lines[1]), "%s", info->state == FwInfoUnsupported ?
-                     "Update Wi-Fi firmware" : "OK: refresh when idle");
+            if(!info->pending)
+                strcpy(v->lines[1], info->state == FwInfoUnsupported ?
+                       "Update Wi-Fi firmware" : "OK: refresh when idle");
             return;
         }
         if(page == 1) {
