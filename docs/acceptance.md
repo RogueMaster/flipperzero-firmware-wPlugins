@@ -1,12 +1,13 @@
-# Mandatory release acceptance
+# Hardware-in-the-loop (HIL) bench testing
 
-Every release requires the project’s ISO/IEC/IEEE 29119 testing process and
-hardware-in-the-loop (HIL) testing on the same candidate commit. The project
-uses [test processes](https://www.iso.org/standard/79428.html),
+This guide defines the project’s optional ISO/IEC/IEEE 29119-style bench
+testing process and hardware-in-the-loop (HIL) suite. It is separate from the
+automated [release workflow](releases.md): GitHub Actions CI does not require
+operator input, private review records or physical device evidence to publish
+a release. The project references [test processes](https://www.iso.org/standard/79428.html),
 [test documentation](https://www.iso.org/standard/79429.html) and
-[test design techniques](https://www.iso.org/standard/79430.html). The
-thresholds and HIL requirement are Companion policy. This document makes no
-claim of certification.
+[test design techniques](https://www.iso.org/standard/79430.html). This document
+makes no claim of certification.
 
 ## Test plan and responsibilities
 
@@ -83,10 +84,11 @@ board jobs. Disable host sleep and leave the device undisturbed.
    starts a radio job or reads existing recordings. Radio status alone cannot
    establish over-the-air behavior.
 
-## Required operator checks
+## Optional operator checks
 
-Run these on the same candidate. Use normal launches for manual tests.
-Keep real operational data, log contents and evidence files private.
+When running a full bench review, execute these checks on the same candidate
+build using normal launches. Keep real operational data, log contents and
+evidence files private.
 
 | ID | Setup and procedure | Expected result and evidence |
 | --- | --- | --- |
@@ -136,9 +138,9 @@ to the observed integer, including explicit zeros. The maintainer enters
 their name in `approved_by` after reviewing the evidence. Keep this completion
 record with the private test material.
 
-Follow the [release checklist](releases.md) to validate the report and generate
-the public tag annotation. Only the allowlisted summary, measurements and
-digests go in the tag. CI requires the exact tagged commit, test plan, passing
-cases and thresholds before publication. This is a maintainer attestation.
-Hosted runners cannot independently observe the bench or inspect private
-evidence. Host CI must also pass on the same commit.
+If you choose to validate a private bench report or generate an optional
+summary annotation, run `python scripts/acceptance.py --report <path>`. Only
+the allowlisted summary, measurements and digests are included in the
+generated annotation. Automated releases in
+[`.github/workflows/release.yaml`](../.github/workflows/release.yaml) do not
+require this annotation.

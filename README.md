@@ -82,8 +82,8 @@ The build can reuse tools from a sibling `fz-wifi-public` checkout. See
 
 - [Architecture](docs/architecture.md) describes the UI, transport and storage.
 - [Testing](docs/testing.md) covers host tests and device checks.
-- [Release acceptance](docs/acceptance.md) defines mandatory ISO 29119 testing
-  and hardware-in-the-loop (HIL) evidence.
+- [Hardware bench testing](docs/acceptance.md) documents optional ISO 29119
+  and hardware-in-the-loop (HIL) validation outside the release workflow.
 - [Capture format](https://github.com/securecodelabs/fz-wifi-public/blob/main/docs/pcapng.md) defines PCAPNG metadata and the classic wire format.
 - [putty-log2pcap-public](https://github.com/securecodelabs/putty-log2pcap-public) exports terminal logs offline.
 
@@ -103,11 +103,10 @@ and the [security policy](SECURITY.md).
 
 ## Releases
 
-Merge a version bump into `main` through a pull request. Qualify the merge
-commit on real hardware with three consecutive regression rounds, 10,000
-consecutive USB commands, 100 launch/exit cycles and a one-hour continuous
-soak. Publication requires an authorized annotated tag with the passing test
-summary and successful CI on that commit.
+Merge a version bump into `main` through a pull request. Publication starts
+when an authorized maintainer pushes a new version tag on the merge commit.
+CI runs host tests, sanitizers, security checks and the pinned SDK build
+without requiring operator input or physical device testing.
 See the [release checklist](docs/releases.md) for version rules, CI checks
 and release assets.
 

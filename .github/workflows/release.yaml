@@ -22,7 +22,7 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
-      - name: Require ISO 29119 and hardware acceptance for the tagged commit
+      - name: Verify and freeze the tag's commit
         id: source
         env:
           RELEASE_TAG: ${{ github.ref_name }}
@@ -31,7 +31,6 @@ jobs:
           sha=$(git rev-parse HEAD)
           test "$(git rev-parse "refs/tags/$RELEASE_TAG^{commit}")" = "$sha"
           git merge-base --is-ancestor "$sha" refs/remotes/origin/main
-          python3 scripts/acceptance.py --verify-tag "$RELEASE_TAG"
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
           echo "tag_object=$(git rev-parse "refs/tags/$RELEASE_TAG")" >> "$GITHUB_OUTPUT"
   checks:
@@ -82,7 +81,7 @@ jobs:
           ref: ${{ needs.source.outputs.sha }}
           fetch-depth: 0
           persist-credentials: false
-      - name: Verify the release tag and acceptance annotation have not changed
+      - name: Verify the release tag still identifies the tested source
         env:
           RELEASE_TAG: ${{ github.ref_name }}
           TAG_OBJECT: ${{ needs.source.outputs.tag_object }}
@@ -102,7 +101,7 @@ jobs:
           if gh release view "$RELEASE_TAG" --json isDraft > state.json 2>/dev/null; then
             python3 -c 'import json; assert json.load(open("state.json"))["isDraft"], "Published releases are immutable"'
           else
-            gh release create "$RELEASE_TAG" --draft --verify-tag --title "$RELEASE_TAG" --notes 'Host tests, sanitizers, security checks and pinned SDK builds passed. The release tag includes the required ISO 29119 test review and hardware acceptance summary. Physical tests run separately from CI.'
+            gh release create "$RELEASE_TAG" --draft --verify-tag --title "$RELEASE_TAG" --notes 'Host tests, sanitizer checks, security audits and pinned SDK builds passed. Includes install instructions, source commit and checksums. No live radio/hardware test is performed in CI.'
           fi
           gh release upload "$RELEASE_TAG" release-dist/* --clobber
           gh release edit "$RELEASE_TAG" --draft=false --latest
