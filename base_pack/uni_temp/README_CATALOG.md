@@ -56,7 +56,7 @@ Join the discussion, ask a question, or just send a photo of the flipper with se
 You can write a driver for your favorite sensor and submit it in pull requests. This is encouraged.
 
 # Gratitudes
-- Special thanks [xMasterX](https://github.com/xMasterX), [vladin79](https://github.com/vladin79), [divinebird](https://github.com/divinebird), [jamisonderek](https://github.com/jamisonderek), [kaklik](https://github.com/kaklik)
+- Special thanks [xMasterX](https://github.com/xMasterX), [Leptopt1los](https://github.com/Leptopt1los), [vladin79](https://github.com/vladin79), [divinebird](https://github.com/divinebird), [jamisonderek](https://github.com/jamisonderek), [kaklik](https://github.com/kaklik)
 - [Svaarich](https://github.com/Svaarich) for the UI design 
 - Unleashed firmware community for sensors testing and feedbacks
 - ...and everyone who helped with development and testing
@@ -89,6 +89,7 @@ You can write a driver for your favorite sensor and submit it in pull requests. 
 |MAX31725              |-40...105°C(±0.5°C, 0.004°C) |                      |                             |[I²C](README.md#ic)|
 |MAX31855              |-200...1800°C(±2.0°C, 0.25°C)|                      |                             |[SPI](README.md#1-wire-ds18b20-and-etc)|
 |MAX6675               |0...1024°C(±9.0°C, 0.25°C)   |                      |                             |[SPI](README.md#1-wire-ds18b20-and-etc)|
+|MLX90614              |-70...380°C(±0.5°C, 0.02°C)  |                      |                             |[I²C](README.md#ic)|
 |SCD30                 |0...50°C(±0.4°C, 0.01°C)     |0...100%(±3%, 0.004%) |0...40000 ppm CO₂(±30 ppm, 1.0 ppm) |[I²C](README.md#ic)|
 |SCD40                 |-10...60°C(±0.8°C, 0.003°C)  |0...100%(±6%, 0.002%) |400...2000 ppm CO₂(±50 ppm, 1.0 ppm)|[I²C](README.md#ic)|
 |SCD41                 |-10...60°C(±0.8°C, 0.003°C)  |0...100%(±6%, 0.00%2) |400...5000 ppm CO₂(±40 ppm, 1.0 ppm)|[I²C](README.md#ic)|

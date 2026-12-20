@@ -26,6 +26,7 @@
 #include "./sensors/SCD4x.h"
 #include "./sensors/TMP102.h"
 #include "./sensors/SHTC3.h"
+#include "./sensors/MLX90614.h"
 
 #define DISPLAY_UPDATE_PERIOD_MS 250UL
 #define APP_SENSORS_FILENAME     "sensors.list"
@@ -56,6 +57,7 @@ static const SensorModel* sensor_model_list[] = {
     &MAX6675, //tested
     &MAX31725,
     &MAX31855, //tested
+    &MLX90614,
     &SCD30, //tested
     &SCD4x, //tested
     &SHT2x, //tested

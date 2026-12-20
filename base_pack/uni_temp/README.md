@@ -36,11 +36,18 @@ To connect, you will need a supported sensor and [Dupont male-female](https://ww
 |Data         |any free digital port|
 
 ### 1-Wire (DS18B20 and etc)
+Classic connection:
 |Sensor pin   | Flipper Zero pin    |
 |:-----------:|:-------------------:|
 |VCC          |9 (3V3)              |
 |GND          |any GND (8,11 or 18) |
 |Data         |any free digital port|
+
+Connection with parasitic power supply:
+|Sensor pin   | Flipper Zero pin    |
+|:-----------:|:-------------------:|
+|VCC, Data    |any free digital port|
+|GND          |any GND (8,11 or 18) |  
 
 Pin 17 (1W) is preferred. You can also connect multiple sensors in parallel using the same circuit.
 
@@ -70,7 +77,7 @@ Join the discussion, ask a question, or just send a photo of the flipper with se
 You can write a driver for your favorite sensor and submit it in pull requests. This is encouraged.
 
 ## Gratitudes
-- Special thanks [xMasterX](https://github.com/xMasterX), [vladin79](https://github.com/vladin79), [divinebird](https://github.com/divinebird), [jamisonderek](https://github.com/jamisonderek), [kaklik](https://github.com/kaklik)
+- Special thanks [xMasterX](https://github.com/xMasterX), [Leptopt1los](https://github.com/Leptopt1los), [vladin79](https://github.com/vladin79), [divinebird](https://github.com/divinebird), [jamisonderek](https://github.com/jamisonderek), [kaklik](https://github.com/kaklik)
 - [Svaarich](https://github.com/Svaarich) for the UI design 
 - [Unleashed firmware](https://github.com/DarkFlippers/unleashed-firmware) community for sensors testing and feedbacks
 - ...and everyone who helped with development and testing
@@ -103,6 +110,7 @@ You can write a driver for your favorite sensor and submit it in pull requests. 
 |MAX31725              |-40...105°C<br>(±0.5°C, 0.004°C) |                          |                             |[I²C](README.md#ic)|[<img src=".github\images\sensors\MAX31725\general.png" height="150"/>](https://www.mlab.cz/module/LTS01/)|
 |MAX31855              |-200...1800°C<br>(±2.0°C, 0.25°C)|                          |                             |[SPI](README.md#1-wire-ds18b20-and-etc)|[<img src=".github\images\sensors\MAX31855\general.png" height="150"/>](https://www.aliexpress.com/w/wholesale-MAX31855-module.html)|
 |MAX6675               |0...1024°C<br>(±9.0°C, 0.25°C)   |                          |                             |[SPI](README.md#1-wire-ds18b20-and-etc)|[<img src=".github\images\sensors\MAX6675\general.png" height="150"/>](https://www.aliexpress.com/w/wholesale-MAX6675-module.html)|
+|MLX90614              |-70...380°C<br>(±0.5°C, 0.02°C)  |                          |                             |[I²C](README.md#ic)|[<img src=".github\images\sensors\MLX90614\general.png" height="150"/>](https://www.aliexpress.com/w/wholesale-MLX90614-module.html)|
 |SCD30                 |0...50°C<br>(±0.4°C, 0.01°C)     |0...100%<br>(±3%, 0.004%) |0...40000 ppm CO₂<br>(±30 ppm, 1.0 ppm) |[I²C](README.md#ic)|[<img src=".github\images\sensors\SCD30\general.png" height="150"/>](https://www.aliexpress.com/w/wholesale-SCD30-module.html)|
 |SCD40                 |-10...60°C<br>(±0.8°C, 0.003°C)  |0...100%<br>(±6%, 0.002%) |400...2000 ppm CO₂<br>(±50 ppm, 1.0 ppm)|[I²C](README.md#ic)|[<img src=".github\images\sensors\SCD4x\SCD40.png" height="150"/>](https://www.aliexpress.com/w/wholesale-SCD40-module.html)|
 |SCD41                 |-10...60°C<br>(±0.8°C, 0.003°C)  |0...100%<br>(±6%, 0.00%2) |400...5000 ppm CO₂<br>(±40 ppm, 1.0 ppm)|[I²C](README.md#ic)|[<img src=".github\images\sensors\SCD4x\SCD41.png" height="150"/>](https://www.aliexpress.com/w/wholesale-SCD41-module.html)|
