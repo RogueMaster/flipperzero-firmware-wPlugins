@@ -56,7 +56,7 @@ Join the discussion, ask a question, or just send a photo of the flipper with se
 You can write a driver for your favorite sensor and submit it in pull requests. This is encouraged.
 
 # Gratitudes
-- Special thanks [xMasterX](https://github.com/xMasterX), [vladin79](https://github.com/vladin79), [divinebird](https://github.com/divinebird), [jamisonderek](https://github.com/jamisonderek), [kaklik](https://github.com/kaklik)
+- Special thanks [xMasterX](https://github.com/xMasterX), [Leptopt1los](https://github.com/Leptopt1los), [vladin79](https://github.com/vladin79), [divinebird](https://github.com/divinebird), [jamisonderek](https://github.com/jamisonderek), [kaklik](https://github.com/kaklik)
 - [Svaarich](https://github.com/Svaarich) for the UI design 
 - Unleashed firmware community for sensors testing and feedbacks
 - ...and everyone who helped with development and testing

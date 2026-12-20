@@ -36,11 +36,18 @@ To connect, you will need a supported sensor and [Dupont male-female](https://ww
 |Data         |any free digital port|
 
 ### 1-Wire (DS18B20 and etc)
+Classic connection:
 |Sensor pin   | Flipper Zero pin    |
 |:-----------:|:-------------------:|
 |VCC          |9 (3V3)              |
 |GND          |any GND (8,11 or 18) |
 |Data         |any free digital port|
+
+Connection with parasitic power supply:
+|Sensor pin   | Flipper Zero pin    |
+|:-----------:|:-------------------:|
+|VCC, Data    |any free digital port|
+|GND          |any GND (8,11 or 18) |  
 
 Pin 17 (1W) is preferred. You can also connect multiple sensors in parallel using the same circuit.
 
@@ -70,7 +77,7 @@ Join the discussion, ask a question, or just send a photo of the flipper with se
 You can write a driver for your favorite sensor and submit it in pull requests. This is encouraged.
 
 ## Gratitudes
-- Special thanks [xMasterX](https://github.com/xMasterX), [vladin79](https://github.com/vladin79), [divinebird](https://github.com/divinebird), [jamisonderek](https://github.com/jamisonderek), [kaklik](https://github.com/kaklik)
+- Special thanks [xMasterX](https://github.com/xMasterX), [Leptopt1los](https://github.com/Leptopt1los), [vladin79](https://github.com/vladin79), [divinebird](https://github.com/divinebird), [jamisonderek](https://github.com/jamisonderek), [kaklik](https://github.com/kaklik)
 - [Svaarich](https://github.com/Svaarich) for the UI design 
 - [Unleashed firmware](https://github.com/DarkFlippers/unleashed-firmware) community for sensors testing and feedbacks
 - ...and everyone who helped with development and testing
