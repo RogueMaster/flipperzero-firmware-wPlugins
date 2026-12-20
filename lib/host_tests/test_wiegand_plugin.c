@@ -76,6 +76,21 @@ static MunitResult test_c1k35s_vector(const MunitParameter params[], void* fixtu
     return MUNIT_OK;
 }
 
+static MunitResult test_corrupt_parity_is_not_reported(
+    const MunitParameter params[], void* fixture) {
+    (void)params;
+    (void)fixture;
+    const uint64_t valid_26 = 0x00020003ULL;
+    const uint64_t valid_35 = 0x0000000400200003ULL;
+    munit_assert_size(seader_wiegand_match_count(26U, valid_26 ^ (1ULL << 25U)), ==, 0U);
+    munit_assert_size(seader_wiegand_match_count(26U, valid_26 ^ 1ULL), ==, 0U);
+    munit_assert_size(seader_wiegand_match_count(35U, valid_35 ^ (1ULL << 34U)), ==, 0U);
+    munit_assert_size(seader_wiegand_match_count(35U, valid_35 ^ (1ULL << 33U)), ==, 0U);
+    munit_assert_size(seader_wiegand_match_count(35U, valid_35 ^ 1ULL), ==, 0U);
+    munit_assert_size(seader_wiegand_match_count(0U, 0U), ==, 0U);
+    return MUNIT_OK;
+}
+
 static MunitResult test_reused_description_buffer_stays_per_index(
     const MunitParameter params[],
     void* fixture) {
@@ -104,6 +119,7 @@ static MunitTest test_wiegand_plugin_cases[] = {
     {(char*)"/multi-match", test_multi_match_count_and_descriptions, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/h10301-vector", test_h10301_vector_and_bounded_description, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/c1k35s-vector", test_c1k35s_vector, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {(char*)"/corrupt-parity", test_corrupt_parity_is_not_reported, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/out-of-range", test_out_of_range_index_returns_empty_string, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/reused-buffer", test_reused_description_buffer_stays_per_index, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {NULL, NULL, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},

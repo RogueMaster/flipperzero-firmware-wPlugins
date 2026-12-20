@@ -5,7 +5,7 @@
 The host model (`tools/test_monza_recovery_model.py`) exercises 16 states,
 including lost replies, three failed public writes, removal, cancellation,
 private-start recovery, and relock-only retry. The live bench capture in
-`lib/host_tests/vectors/uhf_current_test_credential_private_map.json` proves
+`tools/fixtures/uhf_current_test_credential_private_map.json` proves
 that private TID bank words 6–11 hold the public EPC and are readable with an
 all-zero access-password field. The capture ends with authenticated public QT
 readback and RF off. The plugin now uses persistent QT writes, exact EPC

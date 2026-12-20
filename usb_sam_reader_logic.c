@@ -81,10 +81,7 @@ bool seader_usb_sam_exchange(
            &total,
            command_scratch,
            command_scratch_capacity)) {
-        response[0] = 0x6F;
-        response[1] = 0x00;
-        *response_length = 2;
-        return true;
+        goto transport_failure;
     }
     if(total > response_capacity) return false;
 
@@ -106,12 +103,18 @@ bool seader_usb_sam_exchange(
                &received,
                command_scratch,
                command_scratch_capacity)) {
-            break;
+            goto transport_failure;
         }
         if(received > remaining) return false;
         total += received;
     }
 
     *response_length = total;
+    return true;
+
+transport_failure:
+    response[0] = 0x6FU;
+    response[1] = 0x00U;
+    *response_length = 2U;
     return true;
 }

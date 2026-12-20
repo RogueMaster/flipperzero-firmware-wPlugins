@@ -14,8 +14,16 @@ jobs:
         with:
           sdk-channel: release
           task: setup
-      - name: Run host tests
-        run: make test-host
+      - name: Install host coverage tools
+        run: sudo apt-get update && sudo apt-get install -y clang llvm
+      - name: Run host tests and coverage gate
+        run: make test-host-coverage
+      - name: Run host sanitizer tests
+        run: make test-host-sanitize
+      - name: Run Python replay and recovery tests
+        run: make test-python
+      - name: Run integration tests
+        run: make test-asn1-integration test-runtime-integration
       - name: Build with ufbt
         uses: flipperdevices/flipperzero-ufbt-action@v0.1.2
         id: build-app

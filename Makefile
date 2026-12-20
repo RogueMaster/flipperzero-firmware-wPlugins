@@ -12,9 +12,15 @@ build:
 HOST_TEST_CFLAGS = -std=c11 -Wall -Wextra -Werror -DSEADER_HOST_TEST -DTC_USER_CONFIG=\"tc_user_config.h\" -DTC_EXPECTED_CONFIG_FINGERPRINT=0xd2617a47dbfd84d7ULL -Ilib/host_tests/vendor/munit -Ilib/host_tests -Ilib/asn1 -Ilib/tiny-crypto-c/src -I.
 ASN1_TEST_CFLAGS = -std=c11 -Wall -Wextra -Werror -Wno-error=unused-function -Wno-error=unused-parameter -DASN_DISABLE_PER_SUPPORT -DASN_DISABLE_OER_SUPPORT -DASN_DISABLE_XER_SUPPORT -DASN_DISABLE_RANDOM_FILL -Ilib/host_tests/vendor/munit -Ilib/host_tests -Ilib/asn1 -Ilib/asn1_skeletons -I.
 
-test-host:
+test-vectors:
+	python3 tools/check_test_vectors.py
+
+test-python:
+	PYTHONPATH=tools:. python3 -m unittest tools/test_seader_usb_test.py tools/test_hardware_exerciser_capture.py tools/test_monza_recovery_model.py
+
+test-host: test-vectors
 	mkdir -p build/host_tests
-	cc $(HOST_TEST_CFLAGS) \
+	$(CC) $(HOST_TEST_CFLAGS) \
 		lib/host_tests/vendor/munit/munit.c \
 		lib/host_tests/test_main.c \
 			lib/host_tests/test_board_identity.c \
@@ -111,21 +117,34 @@ test-host:
 		lib/tiny-crypto-c/src/des.c \
 		lib/tiny-crypto-c/src/block_modes.c \
 		-o build/host_tests/seader_tests
-	./build/host_tests/seader_tests
+	python3 tools/run_munit_gate.py build/host_tests/seader_tests
 
 test-host-sanitize:
 	ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=halt_on_error=1 $(MAKE) test-host \
 		HOST_TEST_CFLAGS='$(HOST_TEST_CFLAGS) -fsanitize=address,undefined -fno-omit-frame-pointer'
 
+COVERAGE_SOURCES = allocation_policy.c board_identity.c board_power_lifecycle.c \
+	ccid_logic.c credential_sio_label.c hf_14a_session.c hf_bridge_policy.c \
+	hf_buffer_pool.c hf_read_lifecycle.c hf_sam_response_view.c lrc.c \
+	pacs_bits.c picopass_sio.c plugin_settings.c reader_identity.c \
+	resource_metrics.c runtime_policy.c sam_key_label.c sam_response_policy.c \
+	sam_startup_ui.c seader_hf_read_plan.c snmp_ber_view.c snmp_codec.c \
+	snmp_response_view.c t_1.c t_1_logic.c uart_rx_logic.c uart_tx_logic.c \
+	ui_memory_policy.c \
+	uhf_frame.c uhf_logic.c uhf_release_sequence.c uhf_routed.c \
+	uhf_snmp_probe.c uhf_status_label.c uhf_tag_config_view.c \
+	usb_ccid_command_logic.c usb_sam_reader_logic.c usb_test_protocol.c \
+	wiegand_logic.c worker_loop_policy.c
+
 test-host-coverage:
 	LLVM_PROFILE_FILE=build/host_tests/seader.profraw $(MAKE) test-host \
-		HOST_TEST_CFLAGS='$(HOST_TEST_CFLAGS) -fprofile-instr-generate -fcoverage-mapping'
+		CC=clang HOST_TEST_CFLAGS='$(HOST_TEST_CFLAGS) -fprofile-instr-generate -fcoverage-mapping'
 	llvm-profdata merge -sparse build/host_tests/seader.profraw -o build/host_tests/seader.profdata
 	llvm-cov report build/host_tests/seader_tests \
 		-instr-profile=build/host_tests/seader.profdata \
-		hf_sam_response_view.c pacs_bits.c picopass_sio.c \
-		uhf_logic.c uhf_routed.c uhf_snmp_probe.c \
-		sam_response_policy.c
+		$(COVERAGE_SOURCES)
+	python3 tools/check_host_coverage.py build/host_tests/seader_tests \
+		build/host_tests/seader.profdata $(COVERAGE_SOURCES)
 
 test-asn1-integration:
 	mkdir -p build/host_tests
@@ -156,7 +175,7 @@ test-asn1-integration:
 		lib/asn1_skeletons/constraints.c \
 		lib/asn1_skeletons/asn_internal.c \
 		-o build/host_tests/seader_card_details_tests
-	./build/host_tests/seader_card_details_tests
+	python3 tools/run_munit_gate.py build/host_tests/seader_card_details_tests
 
 test-runtime-integration:
 	mkdir -p build/host_tests
@@ -166,7 +185,7 @@ test-runtime-integration:
 		lib/host_tests/test_hf_release_sequence.c \
 		hf_release_sequence.c \
 		-o build/host_tests/seader_runtime_integration_tests
-	./build/host_tests/seader_runtime_integration_tests
+	python3 tools/run_munit_gate.py build/host_tests/seader_runtime_integration_tests
 
 launch:
 	ufbt launch

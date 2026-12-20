@@ -2,6 +2,7 @@
 
 - Start with captured hardware vectors. Record the complete SAM and UHF exchange and the tag's starting and final public/private state. Use the test credential for raw captures; do not add another credential's diversified password without authorization.
 - Turn each observed success or failure into a munit regression before changing the business logic. Include both public-start and private-start Monza QT reads, relock failure, and recovery.
+- Keep only vectors consumed by tests. Run the host coverage and vector inventory gates in CI; never skip a vector to make a gate pass.
 - Use `HardwareExerciser` and its host scripts to automate direct SAM and UHF experiments. Use `SEADER_USB_TEST_MODE=1 ufbt` and `tools/seader_usb_test.py` to automate Seader on the device with the PC between its virtual serial ports and the physical SAM and UHF UARTs. Replay vectors through Seader without forwarding them to hardware.
 - The USB test bridge is a development build feature. Keep its source and behavior out of normal builds. Check both build modes.
 - Treat RAM, stack, and FAP size as design constraints. Reuse bounded buffers where ownership and lifetimes make it safe. Pass buffers with explicit offsets and lengths, as in Java Card code, instead of copying whole objects through each layer.
