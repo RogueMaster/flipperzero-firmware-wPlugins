@@ -104,22 +104,28 @@ void seader_scene_read_card_success_on_enter(void* context) {
 
     widget_add_string_element(
         widget, 64, 5, AlignCenter, AlignCenter, FontPrimary, furi_string_get_cstr(type_str));
-    widget_add_string_element(
-        widget,
-        64,
-        24,
-        AlignCenter,
-        AlignCenter,
-        FontSecondary,
-        furi_string_get_cstr(bitlength_str));
-    widget_add_string_element(
-        widget,
-        64,
-        36,
-        AlignCenter,
-        AlignCenter,
-        FontSecondary,
-        furi_string_get_cstr(credential_str));
+    if(credential->bit_length > 0) {
+        widget_add_string_element(
+            widget,
+            64,
+            24,
+            AlignCenter,
+            AlignCenter,
+            FontSecondary,
+            furi_string_get_cstr(bitlength_str));
+        widget_add_string_element(
+            widget,
+            64,
+            36,
+            AlignCenter,
+            AlignCenter,
+            FontSecondary,
+            furi_string_get_cstr(credential_str));
+    } else {
+        // The error may be multiline or longer than the display; Up/Down reveal all of it.
+        widget_add_text_scroll_element(
+            widget, 4, 17, 120, 29, furi_string_get_cstr(bitlength_str));
+    }
     if(credential->type == SeaderCredentialTypeUhf && credential->bit_length > 0) {
         furi_string_set(
             sio_str, seader->uhf_relock_warning ? seader_label_keep_tag : seader_label_relocked);
