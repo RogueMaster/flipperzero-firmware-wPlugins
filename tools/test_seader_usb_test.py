@@ -28,6 +28,23 @@ class FakePort:
 
 
 class ProtocolTests(unittest.TestCase):
+    def test_captured_sio_restores_saved_power(self):
+        trace = Path(__file__).parent / "fixtures/uhf_settings_21dbm_sio.jsonl"
+        entries = [json.loads(line) for line in trace.read_text().splitlines()]
+        self.assertEqual(entries[0], {"format": "seader-usb-test", "version": 1})
+        self.assertEqual(sut.replay_board_class(trace), 3)
+        uhf_commands = [entry["payload"] for entry in entries[1:]
+                        if entry["side"] == "app" and entry["kind"] == sut.VIRTUAL_TX
+                        and entry["port"] == 2]
+        power_writes = [int(command[10:14], 16) for command in uhf_commands
+                        if command.startswith("bb00b60002")]
+        self.assertEqual(power_writes, [2100, 2100, 2000, 2100, 2000, 2100])
+        self.assertEqual(sum(command.startswith("bb00b70000") for command in uhf_commands), 6)
+        results = [entry["payload"] for entry in entries[1:]
+                   if entry["side"] == "app" and entry["kind"] == 6
+                   and entry["payload"].startswith("03")]
+        self.assertEqual(results, ["0301010000"])
+
     def test_split_frame_and_embedded_magic(self):
         wire = sut.encode(sut.VIRTUAL_TX, 2, 7, b"\x7eST\x00")
         parser = sut.Parser()

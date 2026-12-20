@@ -253,7 +253,7 @@ def run_live(app, hardware, trace, command, ready_timeout, probe, memory_interva
                         time.sleep(0.2)
                         app.write(encode(CONTROL, 3, sequence[0], b"\x05"))
                         sequence[0] = (sequence[0] + 1) & 0xFFFF
-                        status_deadline = time.monotonic() + 5.0
+                        status_deadline = time.monotonic() + 15.0
                         while time.monotonic() < status_deadline:
                             status_frames = parsers[app].feed(app.read(app.in_waiting or 1))
                             status = next((item["payload"] for item in status_frames
@@ -272,10 +272,15 @@ def run_live(app, hardware, trace, command, ready_timeout, probe, memory_interva
                                     print(f"Result scene={status[1]} mode={status[4]} "
                                           f"free={memory[0]} max_block={memory[1]}")
                                 if status[4] != 0:
-                                    raise RuntimeError("Reader plugin remained loaded on result screen")
+                                    # The scene id changes before its previous scene finishes
+                                    # restoring the radio and unloading the reader plugin.
+                                    time.sleep(0.1)
+                                    app.write(encode(CONTROL, 3, sequence[0], b"\x05"))
+                                    sequence[0] = (sequence[0] + 1) & 0xFFFF
+                                    continue
                                 break
                         else:
-                            raise TimeoutError("No status after result scene transition")
+                            raise TimeoutError("Reader plugin did not unload after result transition")
                         if code != 2:
                             app.write(encode(CONTROL, 3, sequence[0], b"\x06"))
                             time.sleep(0.2)

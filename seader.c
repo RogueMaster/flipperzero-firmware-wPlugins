@@ -82,6 +82,10 @@ static void seader_uhf_settings_load(Seader* seader) {
 }
 
 #ifdef SEADER_USB_TEST_MODE
+_Static_assert(SeaderSceneReadUhf == 7, "USB replay expects the original UHF scene ID");
+_Static_assert(SeaderSceneReadUhfResult == 8, "USB replay expects the original result scene ID");
+_Static_assert(SeaderSceneReadCardSuccess == 10, "USB replay expects the original card result ID");
+
 static void seader_usb_test_control(void* context, uint8_t command) {
     Seader* seader = context;
     if(!seader || !seader->view_dispatcher) return;
@@ -1983,14 +1987,8 @@ int32_t seader_app(void* p) {
     Seader* seader = seader_alloc();
     if(seader_board_class_supports_uhf(seader->board_class) &&
        seader_plugin_settings_is_enabled(&seader->plugin_settings, SeaderPluginUhf)) {
-#ifdef SEADER_USB_TEST_MODE
-        if(!seader_test_bridge_replay_mode()) {
-#endif
-            seader_uhf_session_begin(seader);
-            seader_uhf_session_end(seader);
-#ifdef SEADER_USB_TEST_MODE
-        }
-#endif
+        seader_uhf_session_begin(seader);
+        seader_uhf_session_end(seader);
     }
 #ifdef SEADER_USB_TEST_MODE
     seader_test_bridge_bind_app(seader, seader_usb_test_control);

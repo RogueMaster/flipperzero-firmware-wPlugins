@@ -28,3 +28,10 @@ radio command sequence. A fresh diagnostic USB trace is needed after changing
 settings because replay checks the exact outgoing UART frames. Only a physical
 read can confirm the target module accepts the selected settings and that a
 private tag is returned to a confirmed public state.
+
+`tools/fixtures/uhf_settings_21dbm_sio.jsonl` is a complete physical test-tag
+capture. Its saved profile starts at 21 dBm, both SIO operations temporarily
+use 20 dBm, and both restore 21 dBm. The tag ended in confirmed public state;
+the reader plugin was unloaded on the result screen. A device replay of this
+capture matched every transmitted frame and the result event. The Python test
+checks that this fixture retains the power transitions and terminal result.
