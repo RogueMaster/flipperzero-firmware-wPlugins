@@ -18,6 +18,39 @@ static MunitResult test_build_hw_version_probe_frame(const MunitParameter params
     return MUNIT_OK;
 }
 
+static MunitResult test_build_awake_policy_frames(const MunitParameter params[], void* fixture) {
+    (void)params;
+    (void)fixture;
+
+    uint8_t frame[16] = {0};
+    size_t frame_len = 0U;
+    const uint8_t no_sleep[] = {0xBB, 0x00, 0x1D, 0x00, 0x01, 0x00, 0x1E, 0x7E};
+    const uint8_t exit_idle[] = {0xBB, 0x00, 0x04, 0x00, 0x03, 0x00, 0x01, 0x00, 0x08, 0x7E};
+    const uint8_t no_sleep_reply[] = {0xBB, 0x01, 0x1D, 0x00, 0x01, 0x00, 0x1F, 0x7E};
+    const uint8_t exit_idle_reply[] = {0xBB, 0x01, 0x04, 0x00, 0x01, 0x00, 0x06, 0x7E};
+    uint8_t reply[1] = {0xFF};
+    size_t reply_len = 0U;
+
+    munit_assert_true(seader_uhf_build_frame(
+        0x1DU, (const uint8_t[]){0U}, 1U, frame, sizeof(frame), &frame_len));
+    munit_assert_size(frame_len, ==, sizeof(no_sleep));
+    munit_assert_memory_equal(sizeof(no_sleep), frame, no_sleep);
+    munit_assert_true(seader_uhf_try_parse_frame(
+        no_sleep_reply, sizeof(no_sleep_reply), 0x01U, 0x1DU, reply, sizeof(reply), &reply_len));
+    munit_assert_size(reply_len, ==, 1U);
+    munit_assert_uint8(reply[0], ==, 0U);
+
+    munit_assert_true(seader_uhf_build_frame(
+        0x04U, (const uint8_t[]){0U, 1U, 0U}, 3U, frame, sizeof(frame), &frame_len));
+    munit_assert_size(frame_len, ==, sizeof(exit_idle));
+    munit_assert_memory_equal(sizeof(exit_idle), frame, exit_idle);
+    munit_assert_true(seader_uhf_try_parse_frame(
+        exit_idle_reply, sizeof(exit_idle_reply), 0x01U, 0x04U, reply, sizeof(reply), &reply_len));
+    munit_assert_size(reply_len, ==, 1U);
+    munit_assert_uint8(reply[0], ==, 0U);
+    return MUNIT_OK;
+}
+
 static MunitResult test_parse_module_present_probe_response(
     const MunitParameter params[],
     void* fixture) {
@@ -125,6 +158,7 @@ static MunitTest test_uhf_frame_cases[] = {
     {(char*)"/parse-skips-unwanted-frame", test_parse_skips_whole_unwanted_frame, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/parse-skips-stray-header", test_parse_skips_stray_header, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/build-hw-version", test_build_hw_version_probe_frame, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {(char*)"/build-awake-policy", test_build_awake_policy_frames, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/parse-present", test_parse_module_present_probe_response, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/parse-missing", test_parse_module_missing_probe_response, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/reject-bad-checksum", test_reject_bad_checksum_probe_response, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},

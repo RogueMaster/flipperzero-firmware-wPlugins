@@ -239,6 +239,25 @@ static void seader_uhf_close_session(SeaderUhf* uhf) {
     seader_uhf_uart_close(&uhf->uart);
 }
 
+static bool seader_uhf_disable_idle_modes(SeaderUhf* uhf) {
+    uint8_t reply[1] = {0};
+    size_t reply_len = 0U;
+    const uint8_t no_auto_sleep = 0U;
+    const uint8_t exit_idle[] = {0U, 1U, 0U};
+
+    /* Keep the module awake throughout a Read UHF visit. Both commands and
+       acknowledgments were verified on the attached M100 V2.3.5. */
+    if(!seader_uhf_send_custom_expect(
+           uhf, 0x1DU, &no_auto_sleep, sizeof(no_auto_sleep), 0x01U, 0x1DU,
+           reply, sizeof(reply), &reply_len) ||
+       reply_len != 1U || reply[0] != 0U) return false;
+    if(!seader_uhf_send_custom_expect(
+           uhf, 0x04U, exit_idle, sizeof(exit_idle), 0x01U, 0x04U,
+           reply, sizeof(reply), &reply_len) ||
+       reply_len != 1U || reply[0] != 0U) return false;
+    return true;
+}
+
 static bool seader_uhf_config_command(
     SeaderUhf* uhf,
     uint8_t command,
@@ -645,7 +664,7 @@ bool seader_uhf_begin(SeaderUhf* uhf) {
     /* the module now and then misses a command; one unanswered version query should not
        hide Read UHF for the whole visit */
     for(uint8_t attempt = 0U; attempt < 2U; attempt++) {
-        if(seader_uhf_refresh_presence(uhf)) return true;
+        if(seader_uhf_refresh_presence(uhf) && seader_uhf_disable_idle_modes(uhf)) return true;
         furi_delay_ms(100);
     }
     return false;

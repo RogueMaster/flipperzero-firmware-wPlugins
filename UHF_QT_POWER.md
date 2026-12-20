@@ -12,6 +12,22 @@ same result occurred with public-EPC selection, TID selection, with and without 
 intermediate select, and with and without the module's `B0 FF` continuous carrier command.
 Each experiment finished with an acknowledged RF-off command.
 
+The attached M100 V2.3.5 acknowledged `1D 00` (disable automatic sleep) and
+`04 00 01 00` (exit IDLE, disable the IDLE timer). After those commands and US radio
+configuration, the same bench credential still read back `0x4000` after a volatile QT
+write, and private reads still returned `A3`. Seader now sends both commands at the
+start of each UHF visit and requires both acknowledgments. This prevents the module's
+timed sleep and IDLE transitions during a visit, but does not keep a tag powered
+between operations.
+
+At 26 dBm with US hopping still enabled, power readback was `0x0A28`. The reported
+channel changed from `0x2E` to `0x25` to `0x1C` during the QT sequence. The volatile
+write again acknowledged, but its immediate readback was `0x4000` and private reads
+returned `A3`. The session ended with RF off and the power restored to 20 dBm. The
+exact replies are in the bench vector. Channel changes are observed, but these
+measurements do not prove that a hop, rather than the M100's per-command RF cycle,
+caused the loss of tag state.
+
 The Monza 4QT datasheet places TID in private-map words 0–5 and public EPC in EPC-bank
 words 6–11. The earlier 12-word TID read crossed that boundary; Seader now uses the
 correct ranges and checks the public EPC before returning data to the SAM.
@@ -23,3 +39,9 @@ credential's volatile QT state across those commands. The vendor demo asks opera
 to stop continuous inventory before other commands. A reader path that keeps the tag
 powered through QT and Read is still needed. Do not substitute a persistent QT write
 for a customer credential.
+
+The supplied *MagicRF M100/QM100 Communication Protocol V2.1*, section 4.2, says the
+power amplifier opens at the start of a single inventory and closes afterward. Its
+section 4.27 defines `1D 00` as no automatic sleep. The later *Unit RFID-UHF Protocol
+EN*, sections 2.30 and 2.31, also defines the separate IDLE command. These controls
+keep the reader awake; neither promises continuous RF across QT and Read commands.
