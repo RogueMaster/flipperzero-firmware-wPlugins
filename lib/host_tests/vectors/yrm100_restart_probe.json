@@ -1,0 +1,52 @@
+[
+  {
+    "name": "rf_off_start",
+    "request": "bb00b0000100b17e",
+    "raw": "bb01b0000100b27e"
+  },
+  {
+    "name": "restart",
+    "request": "bb00190000197e",
+    "raw": "bb01ff0001191a7e"
+  },
+  {
+    "name": "version_after_0",
+    "request": "bb0003000101057e",
+    "raw": "bb010300070156322e332e35587e"
+  },
+  {
+    "name": "region_after",
+    "request": "bb00080000087e",
+    "raw": "bb01080001020c7e"
+  },
+  {
+    "name": "power_after",
+    "request": "bb00b70000b77e",
+    "raw": "bb01b7000207d0917e"
+  },
+  {
+    "name": "channel_after",
+    "request": "bb00aa0000aa7e",
+    "raw": "bb01aa00010ab67e"
+  },
+  {
+    "name": "query_after",
+    "request": "bb000d00000d7e",
+    "raw": "bb010d00021020407e"
+  },
+  {
+    "name": "select_after",
+    "request": "bb000b00000b7e",
+    "raw": "bb010b001702000000008000e280110500007238000078c6f76308d83f7e"
+  },
+  {
+    "name": "demod_after",
+    "request": "bb00f10000f17e",
+    "raw": "bb01f10004020600b0ae7e"
+  },
+  {
+    "name": "rf_off_final",
+    "request": "bb00b0000100b17e",
+    "raw": "bb01b0000100b27e"
+  }
+]

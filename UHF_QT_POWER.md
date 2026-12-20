@@ -60,6 +60,26 @@ not establish a zero-payload read form. These results are in
 `SetReaderMode` power control uses a separate VANCH packet format, not the
 module's `BB ... 7E` UART protocol.
 
+The desktop SDK additionally defines `19` restart, `09` save/erase NV
+configuration, `0A` load NV configuration, and `F5` receiver environment
+mode. On this M100 V2.3.5, an empty `19` returned `FF/19`; the module kept
+answering immediately and retained its Select mask, so a restart was not
+confirmed. With a neutral Select mask and RF off, `09 01` acknowledged and
+`0A` replayed region and power commands before acknowledging. Region remained
+US and power remained 20 dBm. The SDK says `09 00` erases saved configuration;
+it was not sent. The raw tests are in `yrm100_restart_probe.json` and
+`yrm100_config_probe.json` in the host vector directory.
+
+`F5 00` (high sensitivity) acknowledged and changed the receiver readback
+from `02 06 00 B0` to `02 06 00 A0`; `F5 01` (dense reader) changed it to
+`01 02 00 42`. `0A` did not restore the original receiver readback. An
+explicit `F0 02 06 00 B0` did, and US region, 20 dBm, and RF-off were
+rechecked. In bounded QT trials with each `F5` mode, the authenticated QT
+precondition returned `FF/2E`, so no QT write was sent. A subsequent normal
+poll still saw both bench tags. The trial is in
+`lib/host_tests/vectors/yrm100_f5_qt_precondition.json`. These observations
+do not support adding `F5` to Seader's current read profile.
+
 At 26 dBm with US hopping still enabled, power readback was `0x0A28`. The reported
 channel changed from `0x2E` to `0x25` to `0x1C` during the QT sequence. The volatile
 write again acknowledged, but its immediate readback was `0x4000` and private reads

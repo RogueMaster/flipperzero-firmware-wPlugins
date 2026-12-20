@@ -1,0 +1,72 @@
+[
+  {
+    "name": "rf_off_start",
+    "request": "bb00b0000100b17e",
+    "raw": "bb01b0000100b27e"
+  },
+  {
+    "name": "region_before",
+    "request": "bb00080000087e",
+    "raw": "bb01080001020c7e"
+  },
+  {
+    "name": "power_before",
+    "request": "bb00b70000b77e",
+    "raw": "bb01b7000207d0917e"
+  },
+  {
+    "name": "select_before",
+    "request": "bb000b00000b7e",
+    "raw": "bb010b000701000000200000347e"
+  },
+  {
+    "name": "query_before",
+    "request": "bb000d00000d7e",
+    "raw": "bb010d00021020407e"
+  },
+  {
+    "name": "demod_before",
+    "request": "bb00f10000f17e",
+    "raw": "bb01f10004020600b0ae7e"
+  },
+  {
+    "name": "save_nv_enable_01",
+    "request": "bb00090001010b7e",
+    "raw": "bb01090001000b7e"
+  },
+  {
+    "name": "load_nv",
+    "request": "bb000a00000a7e",
+    "raw": "bb0107000100097ebb01b6000100b87ebb010a0001000c7e"
+  },
+  {
+    "name": "region_after",
+    "request": "bb00080000087e",
+    "raw": "bb01080001020c7e"
+  },
+  {
+    "name": "power_after",
+    "request": "bb00b70000b77e",
+    "raw": "bb01b7000207d0917e"
+  },
+  {
+    "name": "select_after",
+    "request": "bb000b00000b7e",
+    "raw": "bb010b000701000000200000347e"
+  },
+  {
+    "name": "query_after",
+    "request": "bb000d00000d7e",
+    "raw": "bb010d00021020407e"
+  },
+  {
+    "name": "demod_after",
+    "request": "bb00f10000f17e",
+    "raw": "bb01f10004020600b0ae7e"
+  },
+  {
+    "name": "rf_off_final",
+    "request": "bb00b0000100b17e",
+    "raw": "bb01b0000100b27e"
+  }
+]
