@@ -233,6 +233,34 @@ def run_live(app, hardware, trace, command, ready_timeout, probe, memory_interva
                             frame["payload"][:1] == b"\x03" and len(frame["payload"]) >= 5:
                         code, message = classify_result(frame["payload"], command)
                         print(message)
+                        # The result event precedes the scene change. Check that the
+                        # reader overlay has been released once the result is visible.
+                        time.sleep(0.2)
+                        app.write(encode(CONTROL, 3, sequence[0], b"\x05"))
+                        sequence[0] = (sequence[0] + 1) & 0xFFFF
+                        status_deadline = time.monotonic() + 5.0
+                        while time.monotonic() < status_deadline:
+                            status_frames = parsers[app].feed(app.read(app.in_waiting or 1))
+                            status = next((item["payload"] for item in status_frames
+                                           if item["kind"] == 6 and len(item["payload"]) >= 5
+                                           and item["payload"][:1] == b"\x02"), None)
+                            if status is not None:
+                                if status[1] == 7:
+                                    time.sleep(0.1)
+                                    app.write(encode(CONTROL, 3, sequence[0], b"\x05"))
+                                    sequence[0] = (sequence[0] + 1) & 0xFFFF
+                                    continue
+                                if status[1] not in (8, 10):
+                                    raise RuntimeError("Seader did not enter a result scene")
+                                memory = status_memory(status)
+                                if memory:
+                                    print(f"Result scene={status[1]} mode={status[4]} "
+                                          f"free={memory[0]} max_block={memory[1]}")
+                                if status[4] != 0:
+                                    raise RuntimeError("Reader plugin remained loaded on result screen")
+                                break
+                        else:
+                            raise TimeoutError("No status after result scene transition")
                         if code != 2:
                             app.write(encode(CONTROL, 3, sequence[0], b"\x06"))
                             time.sleep(0.2)

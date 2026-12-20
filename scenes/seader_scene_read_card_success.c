@@ -46,8 +46,12 @@ void seader_scene_read_card_success_on_enter(void* context) {
 
     dolphin_deed(DolphinDeedNfcReadSuccess);
 
-    // Send notification
-    notification_message(seader->notifications, &sequence_success);
+    notification_message(
+        seader->notifications,
+        credential->bit_length > 0 &&
+                !(credential->type == SeaderCredentialTypeUhf && seader->uhf_relock_warning) ?
+            &sequence_success :
+            &sequence_error);
 
     furi_string_set(credential_str, "");
     furi_string_set(bitlength_str, "");

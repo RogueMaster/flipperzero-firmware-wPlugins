@@ -54,6 +54,12 @@ HF, UHF, USB CCID, and loclass; the save transition unloads UHF before Picopass 
 A final normal-build launch reported 40,024 free heap bytes and a 23,544-byte largest block;
 the previous normal build had 36,240 and 23,544 respectively.
 
+Read completion now unloads HF or UHF before entering the result scene. A diagnostic live EPC
+attempt with two tags correctly reported "Multiple UHF tags". The USB broker measured 26,000
+free heap bytes while still in the UHF read scene and 34,744 in a later result-scene run, where the
+mode was None. The largest free block remained 23,544 bytes. This verifies the failure-path
+handoff; a successful single-tag replay and an HF read still need device validation.
+
 ## Decision gates
 
 1. Record a successful baseline with reliable SAM initialization and at least 20 complete mode

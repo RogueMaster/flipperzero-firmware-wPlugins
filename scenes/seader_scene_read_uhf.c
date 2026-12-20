@@ -85,7 +85,15 @@ bool seader_scene_read_uhf_on_event(void* context, SceneManagerEvent event) {
             seader->plugin_uhf->request_stop(seader->uhf_plugin_ctx, true);
         }
         seader_scene_read_abort_cleanup(seader);
-        consumed = scene_manager_previous_scene(seader->scene_manager);
+        seader_worker_release(seader);
+        if(seader->uhf_relock_warning) {
+            scene_manager_next_scene(
+                seader->scene_manager,
+                raw_result ? SeaderSceneReadUhfResult : SeaderSceneReadCardSuccess);
+            consumed = true;
+        } else {
+            consumed = scene_manager_previous_scene(seader->scene_manager);
+        }
     }
 
     return consumed;
@@ -96,5 +104,8 @@ void seader_scene_read_uhf_on_exit(void* context) {
     // stops the worker first, so no module read is left running behind the next scene
     seader_worker_release(seader);
     seader_scene_read_finish_cleanup(seader);
+    const SeaderUhfReadMode read_mode = seader->uhf_read_mode;
+    seader_uhf_session_end(seader);
+    seader->uhf_read_mode = read_mode;
     seader_resource_instrumentation_transition(SeaderResourceCheckpointReadEnd);
 }

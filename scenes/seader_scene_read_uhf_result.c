@@ -55,8 +55,11 @@ void seader_scene_read_uhf_result_on_enter(void* context) {
             furi_string_set(line3, "Retry relock");
         else
             notification_message(seader->notifications, &sequence_success);
+        if(!seader->uhf_relock_success)
+            notification_message(seader->notifications, &sequence_error);
     } else if(seader->uhf_result_len == 0U) {
         furi_string_set(line2, "Read failed");
+        notification_message(seader->notifications, &sequence_error);
     } else {
         notification_message(seader->notifications, &sequence_success);
     }
