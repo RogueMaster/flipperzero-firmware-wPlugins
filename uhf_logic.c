@@ -212,7 +212,7 @@ bool seader_uhf_run_private_transaction(
             /* The write may change the tag even if its E6 reply is lost. */
             ops->write_private(context, (uint16_t)(control & ~0x4000U));
         }
-        if(initially_private || read_data) {
+        if(read_data) {
             if(read_data && ops->progress) ops->progress(context, SeaderUhfProgressReading);
             if(ops->verify_private(context) && read_data &&
                ops->read_tid(context, tid, tid_cap, tid_len) &&
@@ -244,6 +244,26 @@ bool seader_uhf_run_private_transaction(
         return false;
     }
     return true;
+}
+
+bool seader_uhf_restore_public_target(
+    void* context,
+    const SeaderUhfRelockTargetOps* ops,
+    const uint8_t* selected_epc,
+    size_t selected_epc_len,
+    const uint8_t* public_epc,
+    size_t public_epc_len,
+    uint16_t public_control) {
+    if(!context || !ops || !ops->find_private_target || !ops->write_public_once || !selected_epc ||
+       !public_epc || selected_epc_len == 0U || public_epc_len == 0U)
+        return false;
+    /* QT switches EPC maps immediately, even when its reply or the next poll is missed. */
+    if(selected_epc_len == public_epc_len &&
+       memcmp(selected_epc, public_epc, selected_epc_len) == 0 &&
+       !ops->find_private_target(context))
+        return false;
+    if(ops->write_public_once(context, public_control)) return true;
+    return ops->find_private_target(context) && ops->write_public_once(context, public_control);
 }
 
 bool seader_uhf_normalize_private_data_for_sam(

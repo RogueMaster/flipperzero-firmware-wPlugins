@@ -12,7 +12,7 @@ from pathlib import Path
 import unittest
 
 
-VECTOR = Path(__file__).resolve().parents[1] / "lib/host_tests/vectors/uhf_current_test_credential_private_map.json"
+VECTOR = Path(__file__).resolve().parent / "fixtures/uhf_current_test_credential_private_map.json"
 PUBLIC = bytes.fromhex("00007238000078c6f76308d8")
 PRIVATE = bytes.fromhex("31313130323139323938382d")
 BASE_TID = bytes.fromhex("e2801105")

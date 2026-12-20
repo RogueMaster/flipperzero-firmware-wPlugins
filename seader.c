@@ -1259,7 +1259,9 @@ Seader* seader_alloc() {
     seader->expansion = furi_record_open(RECORD_EXPANSION);
     seader->power = furi_record_open(RECORD_POWER);
 #ifdef SEADER_USB_TEST_MODE
-    if(!seader_test_bridge_replay_mode()) {
+    if(seader_test_bridge_replay_mode()) {
+        seader->board_class = (SeaderBoardClass)seader_test_bridge_replay_board_class();
+    } else {
 #endif
         if(!seader_board_power_on(seader)) {
             SEADER_LOG_W(TAG, "Shared board power enable failed");
@@ -1994,6 +1996,8 @@ int32_t seader_app(void* p) {
     Seader* seader = seader_alloc();
 #ifdef SEADER_USB_TEST_MODE
     seader_test_bridge_bind_app(seader, seader_usb_test_control);
+    const uint8_t replay_board_class = (uint8_t)seader->board_class;
+    seader_test_bridge_event(7U, &replay_board_class, sizeof(replay_board_class));
 #endif
 
     seader_resource_instrumentation_checkpoint(SeaderResourceCheckpointAppReady);

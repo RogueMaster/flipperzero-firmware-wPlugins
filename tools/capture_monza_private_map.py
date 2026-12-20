@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Capture the authorized bench Monza's two memory maps and restore public mode."""
 
+import argparse
 import json
 from pathlib import Path
 import serial
@@ -8,8 +9,7 @@ import serial
 from uhf_module_capture import exchange, payload
 
 
-PORT = "/dev/cu.usbmodemflip_Oshawotb3"
-VECTOR = Path("lib/host_tests/vectors/uhf_current_test_credential_sam.json")
+VECTOR = Path("tools/fixtures/uhf_current_test_credential_sam.json")
 OUTPUT = Path("build/uhf_vectors/current_monza_private_map.json")
 PUBLIC_EPC = bytes.fromhex("00007238000078c6f76308d8")
 PRIVATE_EPC = bytes.fromhex("31313130323139323938382d")
@@ -46,12 +46,15 @@ def read_words(port, record, password, bank, start, count, name):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--port", required=True, help="UHF module CDC serial port")
+    args = parser.parse_args()
     password = bytes.fromhex(json.loads(VECTOR.read_text())["diversified_access_password"])
     record = []
     changed = False
     restored = False
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    with serial.Serial(PORT, 115200, timeout=0.05) as port:
+    with serial.Serial(args.port, 115200, timeout=0.05) as port:
         try:
             if command(port, record, "region", 0x08) != b"\x02":
                 raise RuntimeError("US region not configured")
@@ -97,7 +100,7 @@ def main():
                 command(port, record, "rf_off", 0xB0, b"\x00")
             finally:
                 OUTPUT.write_text(json.dumps({"events": record, "restored_public": restored}, indent=2) + "\n")
-    if not restored:
+    if changed and not restored:
         raise RuntimeError("BENCH TAG PUBLIC RESTORATION IS UNCONFIRMED: " + str(OUTPUT))
     print(OUTPUT)
 

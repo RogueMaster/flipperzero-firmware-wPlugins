@@ -2,6 +2,7 @@
 #include "uhf_logic.h"
 #include "uhf_routed.h"
 #include "sam_response_policy.h"
+#include "pacs_bits.h"
 #include "uhf_snmp_probe.h"
 #include "vector_hex.h"
 
@@ -115,6 +116,9 @@ static MunitResult test_sam_uhf_access_conversation(
     size_t request_count = 0U;
     size_t response_count = 0U;
     uint32_t access_password = 0U;
+    SeaderPacsBits pacs = {0};
+    bool saw_password = false;
+    bool saw_pacs = false;
     while(fgets(line, sizeof(line), vector)) {
         char* delimiter = strchr(line, ' ');
         munit_assert_not_null(delimiter);
@@ -124,7 +128,17 @@ static MunitResult test_sam_uhf_access_conversation(
             unsigned expected = 0U;
             munit_assert_int(sscanf(delimiter, "%x", &expected), ==, 1);
             munit_assert_uint32(access_password, ==, expected);
-            break;
+            saw_password = true;
+            continue;
+        }
+        if(strcmp(line, "EXPECT_PACS") == 0) {
+            unsigned bits = 0U;
+            unsigned long long value = 0ULL;
+            munit_assert_int(sscanf(delimiter, "%u %llx", &bits, &value), ==, 2);
+            munit_assert_uint8(pacs.bit_length, ==, bits);
+            munit_assert_uint64(pacs.value, ==, value);
+            saw_pacs = true;
+            continue;
         }
         if(strcmp(line, "RX") == 0) {
             char* sw = strchr(delimiter, ' ');
@@ -154,26 +168,42 @@ static MunitResult test_sam_uhf_access_conversation(
                 munit_assert_size(csn_len, ==, 16U);
                 munit_assert_memory_equal(csn_len, apdu + apdu_len - csn_len, calculated_csn);
             }
-            munit_assert_uint8(apdu[0], ==, request_count == 2U ? 0x2EU : 0x44U);
+            munit_assert_uint8(apdu[0], ==, request_count >= 2U && request_count <= 4U ? 0x2EU : 0x44U);
             ++request_count;
         } else if(strcmp(line, "RX") == 0) {
             if(response_count == 0U) {
                 static const uint8_t detected_ack[] = {0xBD, 0x02, 0x8A, 0x00};
                 munit_assert_memory_equal(sizeof(detected_ack), apdu + 6U, detected_ack);
-            } else {
+            } else if(response_count <= 3U) {
                 SeaderUhfRoutedFrame command = {0};
                 munit_assert_true(seader_uhf_routed_try_parse_apdu(apdu, apdu_len, &command));
                 munit_assert_uint32(command.bus_address, ==, 0x2EU);
                 if(response_count == 1U) {
                     munit_assert_int(command.command, ==, SeaderUhfRoutedCommandGetProperties);
-                } else {
+                } else if(response_count == 2U) {
                     munit_assert_int(command.command, ==, SeaderUhfRoutedCommandSetAccessPassword);
                     munit_assert_size(command.command_value_len, ==, 4U);
                     access_password = ((uint32_t)command.command_value[0] << 24U) |
                                       ((uint32_t)command.command_value[1] << 16U) |
                                       ((uint32_t)command.command_value[2] << 8U) |
                                       command.command_value[3];
+                } else {
+                    munit_assert_int(command.command, ==, SeaderUhfRoutedCommandGetPrivateData);
                 }
+            } else if(response_count == 4U) {
+                static const uint8_t deactivate[] = {0x0AU, 0x14U, 0x0AU, 0x00U, 0x00U, 0x00U};
+                munit_assert_memory_equal(sizeof(deactivate), apdu, deactivate);
+            } else {
+                static const uint8_t pacs_marker[] = {0x80U, 0x05U};
+                const uint8_t* packed = NULL;
+                for(size_t i = 0U; i + 7U <= apdu_len; ++i) {
+                    if(memcmp(apdu + i, pacs_marker, sizeof(pacs_marker)) == 0) {
+                        packed = apdu + i + sizeof(pacs_marker);
+                        break;
+                    }
+                }
+                munit_assert_not_null(packed);
+                munit_assert_true(seader_pacs_bits_unpack(packed, 5U, &pacs));
             }
             ++response_count;
         } else {
@@ -181,8 +211,10 @@ static MunitResult test_sam_uhf_access_conversation(
         }
     }
     fclose(vector);
-    munit_assert_size(request_count, ==, 3U);
-    munit_assert_size(response_count, ==, 3U);
+    munit_assert_size(request_count, ==, 6U);
+    munit_assert_size(response_count, ==, 6U);
+    munit_assert_true(saw_password);
+    munit_assert_true(saw_pacs);
     uint8_t qt_command[SEADER_UHF_QT_COMMAND_LEN] = {0};
     static const uint8_t expected_password[] = {0xAF, 0x73, 0xDB, 0xB2};
     munit_assert_true(seader_uhf_build_qt_write_command(

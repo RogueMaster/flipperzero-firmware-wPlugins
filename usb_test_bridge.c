@@ -60,6 +60,7 @@ typedef struct {
     volatile bool stopping;
     volatile bool mode_set;
     volatile bool live_mode;
+    uint8_t replay_board_class;
     void* app;
     void (*control)(void*, uint8_t);
 } TestBridge;
@@ -234,11 +235,17 @@ static void test_dispatch(const SeaderTestFrame* frame) {
         furi_mutex_release(bridge.serial_tx_mutex[index]);
     } else if(
         frame->kind == SeaderTestKindControl && frame->port == SeaderTestPortControl &&
-        frame->length == 1U) {
-        if(!bridge.mode_set && (frame->payload[0] == 0x10U || frame->payload[0] == 0x11U)) {
-            bridge.live_mode = frame->payload[0] == 0x10U;
+        frame->length >= 1U) {
+        if(!bridge.mode_set && frame->payload[0] == 0x10U && frame->length == 1U) {
+            bridge.live_mode = true;
             bridge.mode_set = true;
-        } else {
+        } else if(
+            !bridge.mode_set && frame->payload[0] == 0x11U && frame->length == 2U &&
+            (frame->payload[1] == 2U || frame->payload[1] == 3U)) {
+            bridge.live_mode = frame->payload[0] == 0x10U;
+            bridge.replay_board_class = frame->payload[1];
+            bridge.mode_set = true;
+        } else if(frame->length == 1U) {
             if(furi_mutex_acquire(bridge.binding_mutex, 100U) != FuriStatusOk) {
                 test_fail();
                 return;
@@ -477,6 +484,10 @@ bool seader_test_bridge_ready(void) {
 
 bool seader_test_bridge_replay_mode(void) {
     return bridge.mode_set && !bridge.live_mode;
+}
+
+uint8_t seader_test_bridge_replay_board_class(void) {
+    return bridge.replay_board_class;
 }
 
 bool seader_test_bridge_open_live_serial(void) {

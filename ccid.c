@@ -66,6 +66,7 @@ void seader_ccid_IccPowerOn(SeaderUartBridge* seader_uart, uint8_t slot) {
     frame[2 + 0] = CCID_MESSAGE_TYPE_PC_TO_RDR_ICC_POWER_ON;
 
     frame[2 + 5] = slot;
+    frame[2 + 6] = seader_ccid_next_sequence(seader_uart, slot);
     frame[2 + 7] = CCID_POWER_SELECT_3V; //power
 
     seader_uart->tx_len =
@@ -142,7 +143,6 @@ void seader_ccid_SetParameters(Seader* seader, uint8_t slot) {
     frame[2 + 0] = CCID_MESSAGE_TYPE_PC_TO_RDR_SET_PARAMETERS;
     frame[2 + 1] = payloadLen;
     frame[2 + 5] = slot;
-    frame[2 + 6] = seader_ccid_next_sequence(seader_uart, slot);
     frame[2 + 7] = seader_uart->T;
     frame[2 + 8] = 0;
     frame[2 + 9] = 0;

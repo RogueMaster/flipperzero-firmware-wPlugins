@@ -58,9 +58,6 @@ void seader_scene_read_card_success_on_enter(void* context) {
         furi_string_cat_printf(bitlength_str, "%d bit", credential->bit_length);
         furi_string_cat_printf(credential_str, "0x%llX", credential->credential);
         furi_string_set(type_str, seader_credential_get_type_label(credential));
-        if(credential->type == SeaderCredentialTypeUhf && seader->uhf_relock_warning) {
-            furi_string_set(bitlength_str, "Tag may be private");
-        }
     } else {
         if(seader->hf_read_failure_reason == SeaderHfReadFailureReasonSamKeysMissing &&
            credential->has_pacs_media_type) {

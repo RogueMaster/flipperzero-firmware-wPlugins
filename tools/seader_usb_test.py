@@ -131,6 +131,19 @@ def open_trace(path):
     return os.fdopen(descriptor, "w", buffering=1)
 
 
+def replay_board_class(trace):
+    inferred = 2
+    with open(trace, encoding="utf-8") as stream:
+        for line in stream:
+            entry = json.loads(line)
+            if entry.get("side") == "app" and entry.get("kind") == 6 and \
+                    entry.get("payload") in ("0702", "0703"):
+                return int(entry["payload"][-2:], 16)
+            if entry.get("port") == 2 and entry.get("side") == "app":
+                inferred = 3
+    return inferred
+
+
 def record(file, side, frame):
     if file:
         file.write(json.dumps(dict(t_ns=time.monotonic_ns(), side=side,
@@ -173,11 +186,13 @@ def run_live(app, hardware, trace, command, ready_timeout, probe, memory_interva
     sequence = [0, 0]
     with open_trace(trace) as output:
         output.write(json.dumps(dict(format="seader-usb-test", version=1)) + "\n")
+        app.write(encode(CONTROL, 3, 0, b"\x10"))
+        hardware.write(encode(CONTROL, 3, 0, b"\x12"))
         started = time.monotonic()
         last_status = 0.0
         command_sent = False
         saw_frame = False
-        last_handshake = 0.0
+        last_handshake = time.monotonic()
         last_scene = None
         resume_after_result = False
         while True:
@@ -387,12 +402,13 @@ def main():
     if args.memory_interval and args.memory_interval < 1.0:
         parser.error("--memory-interval must be at least 1 second")
     with SerialPort(args.app_port) as app, SerialPort(args.hardware_port) as hardware:
-        app.write(encode(CONTROL, 3, 0, bytes((0x10 if args.mode == "live" else 0x11,))))
-        hardware.write(encode(CONTROL, 3, 0, b"\x12"))
         if args.mode == "live":
             return run_live(app, hardware, args.trace, args.command, args.ready_timeout,
                             args.probe, args.memory_interval)
         else:
+            mode = bytes((0x11, replay_board_class(args.trace)))
+            app.write(encode(CONTROL, 3, 0, mode))
+            hardware.write(encode(CONTROL, 3, 0, b"\x12"))
             try:
                 run_replay(app, args.trace, args.speed, args.verbose)
             finally:

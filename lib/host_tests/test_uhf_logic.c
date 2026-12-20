@@ -272,6 +272,8 @@ typedef struct {
     uint8_t public_write_failures;
     uint8_t public_write_count;
     uint8_t private_write_count;
+    uint8_t private_verify_count;
+    uint8_t private_verify_misses;
     uint16_t sr;
     SeaderUhfProgress phases[8];
     size_t phase_count;
@@ -301,6 +303,11 @@ static bool transaction_private_write(void* context, uint16_t control) {
 
 static bool transaction_private_verify(void* context) {
     QtTransactionFake* fake = context;
+    fake->private_verify_count++;
+    if(fake->private_verify_misses) {
+        fake->private_verify_misses--;
+        return false;
+    }
     return fake->present && fake->private_map;
 }
 
@@ -369,6 +376,16 @@ static MunitResult test_persistent_transaction_recovery(const MunitParameter par
     munit_assert_int(fake.phases[2], ==, SeaderUhfProgressRelocking);
     munit_assert_int(fake.phases[3], ==, SeaderUhfProgressConfirmed);
 
+    fake = (QtTransactionFake){.present = true, .private_verify_misses = 1U};
+    munit_assert_false(seader_uhf_run_private_transaction(
+        &fake, &ops, false, true, tid, sizeof(tid), &tid_len,
+        user, sizeof(user), &user_len, &confirmed));
+    munit_assert_true(confirmed);
+    munit_assert_false(fake.private_map);
+    munit_assert_uint8(fake.public_write_count, ==, 1U);
+    munit_assert_size(tid_len, ==, 0U);
+    munit_assert_size(user_len, ==, 0U);
+
     fake = (QtTransactionFake){.present = true, .private_map = true,
                                .public_write_failures = 3U};
     munit_assert_true(seader_uhf_run_private_transaction(
@@ -388,6 +405,7 @@ static MunitResult test_persistent_transaction_recovery(const MunitParameter par
     munit_assert_true(confirmed);
     munit_assert_false(fake.private_map);
     munit_assert_uint8(fake.private_write_count, ==, 0U);
+    munit_assert_uint8(fake.private_verify_count, ==, 1U);
     munit_assert_size(fake.phase_count, ==, 4U);
     munit_assert_int(fake.phases[2], ==, SeaderUhfProgressRelocking);
     munit_assert_int(fake.phases[3], ==, SeaderUhfProgressConfirmed);
@@ -439,6 +457,73 @@ static MunitResult test_normalize_private_data_for_sam(const MunitParameter para
     return MUNIT_OK;
 }
 
+typedef struct {
+    uint8_t selected_epc[12];
+    uint8_t public_epc[12];
+    uint8_t private_epc[12];
+    bool tag_private;
+    uint8_t find_count;
+    uint8_t write_count;
+    uint8_t write_misses;
+} RelockTargetFake;
+
+static bool relock_find_private(void* context) {
+    RelockTargetFake* fake = context;
+    fake->find_count++;
+    if(!fake->tag_private) return false;
+    memcpy(fake->selected_epc, fake->private_epc, sizeof(fake->selected_epc));
+    return true;
+}
+
+static bool relock_write_once(void* context, uint16_t control) {
+    RelockTargetFake* fake = context;
+    fake->write_count++;
+    munit_assert_uint16(control, ==, 0x4000U);
+    if(fake->write_misses) {
+        fake->write_misses--;
+        return false;
+    }
+    if(!fake->tag_private ||
+       memcmp(fake->selected_epc, fake->private_epc, sizeof(fake->selected_epc)) != 0)
+        return false;
+    fake->tag_private = false;
+    memcpy(fake->selected_epc, fake->public_epc, sizeof(fake->selected_epc));
+    return true;
+}
+
+static MunitResult test_relock_rediscovers_changed_epc(const MunitParameter params[], void* fixture) {
+    (void)params;
+    (void)fixture;
+    static const uint8_t public_epc[12] =
+        {0x00, 0x00, 0x72, 0x38, 0x00, 0x00, 0x78, 0xC6, 0xF7, 0x63, 0x08, 0xD8};
+    static const uint8_t private_epc[12] =
+        {0x31, 0x31, 0x31, 0x30, 0x32, 0x31, 0x39, 0x32, 0x39, 0x38, 0x38, 0x2D};
+    const SeaderUhfRelockTargetOps ops = {relock_find_private, relock_write_once};
+    RelockTargetFake fake = {.tag_private = true};
+    memcpy(fake.public_epc, public_epc, sizeof(public_epc));
+    memcpy(fake.private_epc, private_epc, sizeof(private_epc));
+    memcpy(fake.selected_epc, public_epc, sizeof(public_epc));
+
+    munit_assert_true(seader_uhf_restore_public_target(
+        &fake, &ops, fake.selected_epc, sizeof(fake.selected_epc), fake.public_epc,
+        sizeof(fake.public_epc), 0x4000U));
+    munit_assert_false(fake.tag_private);
+    munit_assert_uint8(fake.find_count, ==, 1U);
+    munit_assert_uint8(fake.write_count, ==, 1U);
+
+    fake = (RelockTargetFake){.tag_private = true, .write_misses = 1U};
+    memcpy(fake.public_epc, public_epc, sizeof(public_epc));
+    memcpy(fake.private_epc, private_epc, sizeof(private_epc));
+    memcpy(fake.selected_epc, private_epc, sizeof(private_epc));
+    munit_assert_true(seader_uhf_restore_public_target(
+        &fake, &ops, fake.selected_epc, sizeof(fake.selected_epc), fake.public_epc,
+        sizeof(fake.public_epc), 0x4000U));
+    munit_assert_false(fake.tag_private);
+    munit_assert_uint8(fake.find_count, ==, 1U);
+    munit_assert_uint8(fake.write_count, ==, 2U);
+    return MUNIT_OK;
+}
+
 /* Monza 4QT as read on hardware: 2 word public TID, serial only in the public EPC */
 static MunitResult test_build_sam_csn_from_short_tid_and_epc(const MunitParameter params[], void* fixture) {
     (void)params;
@@ -480,6 +565,7 @@ static MunitTest test_uhf_logic_cases[] = {
     {(char*)"/poll-buffer-view", test_live_poll_shape_as_buffer_view, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/version-subtype", test_module_version_subtypes, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/persistent-transaction-recovery", test_persistent_transaction_recovery, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {(char*)"/relock-rediscovers-epc", test_relock_rediscovers_changed_epc, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/normalize-private-data", test_normalize_private_data_for_sam, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {NULL, NULL, NULL, NULL, 0, NULL},
 };

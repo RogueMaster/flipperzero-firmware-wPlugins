@@ -97,6 +97,16 @@ class HardwareExerciserCaptureCliTests(unittest.TestCase):
             capture.build_body(no5v_args), (capture.OPCODE_UHF_NO5V_TEST, b"")
         )
 
+    def test_oversized_response_is_rejected_before_payload_read(self) -> None:
+        class HeaderOnlyPort:
+            def read(self, count):
+                if count == 12:
+                    return b"\x03\x06\x83" + (4097).to_bytes(4, "little") + bytes(5)
+                raise AssertionError("payload read was attempted")
+
+        with self.assertRaisesRegex(ValueError, "exceeds capture limit"):
+            capture.read_frame(HeaderOnlyPort())
+
 
 if __name__ == "__main__":
     unittest.main()

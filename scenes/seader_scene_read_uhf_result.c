@@ -4,6 +4,19 @@
 
 #define TAG "SeaderSceneReadUhfResult"
 
+static void
+    seader_uhf_result_error_lines(const char* error, FuriString* first, FuriString* second) {
+    if(!error || !error[0]) return;
+    char first_line[32];
+    size_t first_len = strcspn(error, "\n");
+    if(first_len >= sizeof(first_line)) first_len = sizeof(first_line) - 1U;
+    memcpy(first_line, error, first_len);
+    first_line[first_len] = '\0';
+    furi_string_set(first, first_line);
+    const char* next = strchr(error, '\n');
+    if(next && next[1]) furi_string_set(second, next + 1U);
+}
+
 static void seader_scene_read_uhf_result_widget_callback(
     GuiButtonType result,
     InputType type,
@@ -51,14 +64,21 @@ void seader_scene_read_uhf_result_on_enter(void* context) {
     if(relock) {
         furi_string_set(
             line2, seader->uhf_relock_success ? "Public mode confirmed" : "Keep tag in field");
-        if(!seader->uhf_relock_success)
-            furi_string_set(line3, "Retry relock");
-        else
+        if(!seader->uhf_relock_success) {
+            if(seader->read_error[0]) {
+                seader_uhf_result_error_lines(seader->read_error, line2, line3);
+                furi_string_set(line3, "Keep tag in field");
+            } else {
+                furi_string_set(line3, "Retry relock");
+            }
+        } else {
             notification_message(seader->notifications, &sequence_success);
+        }
         if(!seader->uhf_relock_success)
             notification_message(seader->notifications, &sequence_error);
     } else if(seader->uhf_result_len == 0U) {
         furi_string_set(line2, "Read failed");
+        seader_uhf_result_error_lines(seader->read_error, line2, line3);
         notification_message(seader->notifications, &sequence_error);
     } else {
         notification_message(seader->notifications, &sequence_success);

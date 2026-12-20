@@ -60,6 +60,17 @@ class ProtocolTests(unittest.TestCase):
         self.assertEqual(sut.status_poll_interval("sio", False, True, 1.0, 6), 0)
         self.assertEqual(sut.status_poll_interval(None, False, False, 1.0, 6), 1.0)
 
+    def test_replay_board_class_follows_captured_uart(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "trace.jsonl"
+            path.write_text(json.dumps({"side": "app", "port": 1}) + "\n")
+            self.assertEqual(sut.replay_board_class(path), 2)
+            path.write_text(json.dumps({"side": "app", "port": 2}) + "\n")
+            self.assertEqual(sut.replay_board_class(path), 3)
+            path.write_text(json.dumps({"side": "app", "port": 2}) + "\n" +
+                            json.dumps({"side": "app", "kind": 6, "payload": "0702"}) + "\n")
+            self.assertEqual(sut.replay_board_class(path), 2)
+
     def test_replay_rejects_wrong_app_command(self):
         entries = [
             {"format": "seader-usb-test", "version": 1},

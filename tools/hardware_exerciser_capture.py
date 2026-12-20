@@ -4,11 +4,13 @@
 import argparse
 import struct
 import sys
+import time
 
 try:
     import serial
 except ImportError:
     serial = None
+    from tools.seader_usb_test import SerialPort
 
 
 SYNC = 0x03
@@ -95,16 +97,24 @@ def build_escape_frame(seq: int, opcode: int, body: bytes = b"", slot: int = 0) 
     return frame + bytes([lrc(frame)])
 
 
-def read_frame(port: serial.Serial) -> bytes:
+def read_exact(port, count: int) -> bytes:
+    result = bytearray()
+    deadline = time.monotonic() + 2.0
+    while len(result) < count and time.monotonic() < deadline:
+        result.extend(port.read(count - len(result)))
+    if len(result) != count:
+        raise TimeoutError("timed out waiting for response bytes")
+    return bytes(result)
+
+
+def read_frame(port) -> bytes:
     """Read a complete response frame using the CCID payload length from the 12-byte wire header."""
-    header = port.read(12)
-    if len(header) < 12:
-        raise TimeoutError("timed out waiting for response header")
+    header = read_exact(port, 12)
     payload_len = struct.unpack("<I", header[3:7])[0]
+    if payload_len > 4096:
+        raise ValueError("response payload exceeds capture limit")
     # One extra byte is read for the trailing LRC appended after the payload.
-    payload = port.read(payload_len + 1)
-    if len(payload) < payload_len + 1:
-        raise TimeoutError("timed out waiting for response payload")
+    payload = read_exact(port, payload_len + 1)
     return header + payload
 
 
@@ -244,14 +254,11 @@ def main() -> int:
     parser = create_parser()
     args = parser.parse_args()
 
-    if serial is None:
-        print("pyserial is required", file=sys.stderr)
-        return 2
-
     opcode, body = build_body(args)
     frame = build_escape_frame(args.seq, opcode, body)
 
-    with serial.Serial(args.port, 115200, timeout=1.0) as port:
+    connection = serial.Serial(args.port, 115200, timeout=1.0) if serial else SerialPort(args.port)
+    with connection as port:
         # The helper is intentionally single-shot so it can be used in shell loops or manual probing.
         port.write(frame)
         response = read_frame(port)

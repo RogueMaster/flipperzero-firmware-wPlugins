@@ -556,6 +556,7 @@ static void seader_worker_uhf_reading(Seader* seader) {
     bool finished = false;
     seader->uhf_relock_success = false;
     seader->uhf_relock_warning = false;
+    seader->read_error[0] = '\0';
 
     SEADER_LOG_I(TAG, "UHF reading loop started mode=%d", seader->uhf_read_mode);
     if(!seader->plugin_uhf || !seader->uhf_plugin_ctx) return;

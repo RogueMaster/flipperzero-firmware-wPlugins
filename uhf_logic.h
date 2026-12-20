@@ -141,6 +141,20 @@ bool seader_uhf_run_private_transaction(
     size_t* user_len,
     bool* public_confirmed);
 
+typedef struct {
+    bool (*find_private_target)(void* context);
+    bool (*write_public_once)(void* context, uint16_t control);
+} SeaderUhfRelockTargetOps;
+
+bool seader_uhf_restore_public_target(
+    void* context,
+    const SeaderUhfRelockTargetOps* ops,
+    const uint8_t* selected_epc,
+    size_t selected_epc_len,
+    const uint8_t* public_epc,
+    size_t public_epc_len,
+    uint16_t public_control);
+
 bool seader_uhf_normalize_private_data_for_sam(
     const uint8_t* tid,
     size_t tid_len,

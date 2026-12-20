@@ -16,6 +16,7 @@ void seader_test_bridge_bind_uhf(void* context, void (*rx)(void*, const uint8_t*
 void seader_test_bridge_unbind_uhf(void* context);
 bool seader_test_bridge_ready(void);
 bool seader_test_bridge_replay_mode(void);
+uint8_t seader_test_bridge_replay_board_class(void);
 bool seader_test_bridge_open_live_serial(void);
 bool seader_test_bridge_faulted(void);
 void seader_test_bridge_dump_startup(void);

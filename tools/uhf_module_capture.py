@@ -88,7 +88,7 @@ def main() -> None:
             "power": exchange(port, 0xB7),
         }
         if args.poll or args.read_public or args.classify_poll:
-            if payload(captured["region"][0], 0x08) != b"\x02":
+            if len(captured["region"]) != 1 or payload(captured["region"][0], 0x08) != b"\x02":
                 raise RuntimeError("refusing to poll outside the configured US region")
             try:
                 if require_reply(port, 0xB0, b"\xff") != b"\x00":
@@ -121,7 +121,8 @@ def main() -> None:
                     epc = notifications[0][3:-2]
                     select = bytes((1, 0, 0, 0, 0x20, len(epc) * 8, 0)) + epc
                     captured["select_public_epc"] = exchange(port, 0x0C, select)
-                    if payload(captured["select_public_epc"][0], 0x0C) != b"\x00":
+                    if len(captured["select_public_epc"]) != 1 or \
+                            payload(captured["select_public_epc"][0], 0x0C) != b"\x00":
                         raise RuntimeError("select public EPC failed")
                     read_tid = bytes((0, 0, 0, 0, 2, 0, 0, 0, 2))
                     captured["public_tid"] = exchange(port, 0x39, read_tid)
