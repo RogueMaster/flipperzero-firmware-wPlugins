@@ -29,6 +29,9 @@ extern MunitSuite test_hardware_exerciser_protocol_suite;
 extern MunitSuite test_hf_14a_session_suite;
 extern MunitSuite test_hf_sam_response_view_suite;
 extern MunitSuite test_pacs_bits_suite;
+extern MunitSuite test_hf_session_vectors_suite;
+extern MunitSuite test_uhf_session_vectors_suite;
+extern MunitSuite test_sam_session_vectors_suite;
 extern MunitSuite test_iclass_crypto_suite;
 extern MunitSuite test_usb_sam_reader_logic_suite;
 extern MunitSuite test_plugin_settings_suite;
@@ -88,6 +91,9 @@ int main(int argc, char* argv[]) {
          1,
          MUNIT_SUITE_OPTION_NONE},
         {"/pacs-bits", test_pacs_bits_suite.tests, NULL, 1, MUNIT_SUITE_OPTION_NONE},
+        {"/hf-session-vectors", test_hf_session_vectors_suite.tests, NULL, 1, MUNIT_SUITE_OPTION_NONE},
+        {"/uhf-session-vectors", test_uhf_session_vectors_suite.tests, NULL, 1, MUNIT_SUITE_OPTION_NONE},
+        {"/sam-session-vectors", test_sam_session_vectors_suite.tests, NULL, 1, MUNIT_SUITE_OPTION_NONE},
         {"/runtime-policy", test_runtime_policy_suite.tests, NULL, 1, MUNIT_SUITE_OPTION_NONE},
         {"/resource-metrics", test_resource_metrics_suite.tests, NULL, 1, MUNIT_SUITE_OPTION_NONE},
         {"/uhf-release-sequence", test_uhf_release_sequence_suite.tests, NULL, 1, MUNIT_SUITE_OPTION_NONE},

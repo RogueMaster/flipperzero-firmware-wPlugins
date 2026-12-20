@@ -46,6 +46,9 @@ test-host:
 			lib/host_tests/test_hf_14a_session.c \
 			lib/host_tests/test_hf_sam_response_view.c \
 			lib/host_tests/test_pacs_bits.c \
+			lib/host_tests/test_hf_session_vectors.c \
+			lib/host_tests/test_uhf_session_vectors.c \
+			lib/host_tests/test_sam_session_vectors.c \
 			lib/host_tests/test_wiegand_plugin.c \
 			lib/host_tests/test_runtime_policy.c \
 			lib/host_tests/test_resource_metrics.c \
@@ -113,6 +116,16 @@ test-host:
 test-host-sanitize:
 	ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=halt_on_error=1 $(MAKE) test-host \
 		HOST_TEST_CFLAGS='$(HOST_TEST_CFLAGS) -fsanitize=address,undefined -fno-omit-frame-pointer'
+
+test-host-coverage:
+	LLVM_PROFILE_FILE=build/host_tests/seader.profraw $(MAKE) test-host \
+		HOST_TEST_CFLAGS='$(HOST_TEST_CFLAGS) -fprofile-instr-generate -fcoverage-mapping'
+	llvm-profdata merge -sparse build/host_tests/seader.profraw -o build/host_tests/seader.profdata
+	llvm-cov report build/host_tests/seader_tests \
+		-instr-profile=build/host_tests/seader.profdata \
+		hf_sam_response_view.c pacs_bits.c picopass_sio.c \
+		uhf_logic.c uhf_routed.c uhf_snmp_probe.c \
+		sam_response_policy.c
 
 test-asn1-integration:
 	mkdir -p build/host_tests
