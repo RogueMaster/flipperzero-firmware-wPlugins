@@ -1,5 +1,6 @@
 #pragma once
 #include "discovery.h"
+#include "protocol.h"
 
 typedef enum {
     FwMenuHome,
@@ -65,8 +66,13 @@ typedef struct {
     char detail_client[18], detail_bssid[18];
     char message[64];
 } FwMenu;
+/* Keep the actions of the last drawn footer with each queued key press. */
 typedef struct {
-    char title[24], lines[4][33], left[24], center[24], right[24];
+    uint8_t page, left, center, right;
+} FwMenuBindings;
+typedef struct {
+    char title[24], lines[4][FW_FILENAME_MAX + 1], left[24], center[24], right[24];
+    FwMenuBindings bindings;
     int highlight;
     unsigned scroll_position, scroll_total;
     /* AP rows retain all 32 SSID bytes; numbers are drawn in separate columns. */
@@ -86,6 +92,9 @@ typedef struct {
     uint8_t progress_percent;
 } FwMenuView;
 FwMenuAction fw_menu_key(FwMenu* m, const FwDiscovery* d, FwMenuKey key);
+FwMenuAction fw_menu_key_shown(FwMenu*, const FwDiscovery*, FwMenuKey, const FwMenuBindings*);
+void fw_menu_scroll(FwMenuView*, const FwMenuView* previous, uint32_t now, uint32_t* started_at);
+void fw_menu_filename(FwMenuView*, unsigned row, const char* name);
 void fw_menu_message(FwMenu* m, const char* text);
 void fw_menu_started(FwMenu* m);
 void fw_menu_result(FwMenu* m, FwDiscovery* d);

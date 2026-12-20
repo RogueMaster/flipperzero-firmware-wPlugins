@@ -299,6 +299,13 @@ static void menus(void) {
     strcpy(d.aps[0].ssid, "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW");
     fw_menu_view(&m, &d, now, &view);
     CHECK(strlen(view.lines[0]) == 16 && strlen(view.lines[1]) == 16);
+    /* Each half is 127 pixels wide in FontSecondary. Both must be scrollable. */
+    CHECK(view.scroll_rows == 3);
+    d.selected = d.aps[0];
+    d.target_valid = true;
+    m.page = FwMenuSelected;
+    fw_menu_view(&m, &d, now, &view);
+    CHECK(view.scroll_rows == 3 && !strcmp(view.lines[1], d.selected.ssid + 16));
 }
 /* Independent entry points, scroll bounds and caller-aware Back navigation. */
 static void client_menu_navigation(void) {

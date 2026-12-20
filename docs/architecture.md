@@ -69,11 +69,22 @@ allows five seconds each for log creation and sync.
 
 ## Menu actions
 
-`menu.c` defines each visible label and action together. Both `fw_menu_buttons` and `fw_menu_key` resolve this same definition, including empty or stale selections. Unlabelled Left/OK/Right inputs do nothing. The physical Back key handles navigation, cancellation and dismissal without using a footer slot. Up/Down navigate lists or select scan mode. Startup failure and exit cleanup use the same menu model.
+`menu.c` defines each visible label and action together. The GUI records the
+page and footer actions after drawing them. Each queued key carries a copy.
+`fw_menu_key_shown` accepts Left, OK or Right only when the page and the
+action for that button still match. This keeps blank keys inactive even if a
+new action becomes available between redraws. Back always uses the current
+navigation, cancellation or dismissal rule. Up and Down move the selection.
 
 `FwMenu` keeps a bounded history of page IDs. Opening a submenu saves its caller. A discovery result replaces the busy screen, and refreshing a list preserves its original caller. Cancelling a replacement picker restores the previous review and row. Selecting a replacement drops the obsolete review and details from history. About steps back through its detail pages to the artwork before returning to Home.
 
-The app refreshes runtime state immediately before input and before display snapshots. `fw_traffic_menu_operation` and `fw_auto_menu_operation` are shared by rendering and dispatch: active jobs offer left Stop, draining/stopping has no actions, completed jobs offer OK Done. Discovery retains left Cancel. Stop routes to the owning controller and suppresses repeat requests; Done only changes pages. Manual results return to review, whose saved caller leads back through the original client/details/list path. Auto review similarly preserves its caller.
+The app refreshes runtime state before input and before display snapshots.
+Rendering and dispatch share `fw_traffic_menu_operation` and
+`fw_auto_menu_operation`. Active jobs offer Stop, discovery offers Cancel,
+and cleanup has no actions. Stop suppresses repeat requests. Done or Back
+returns from a completed result to its review and preserves the caller.
+If a terminal request clears a result while it is on screen, the page
+shows “Result cleared” and remains dismissible.
 
 `menu_status.c` observes accepted board job replies/status and their known durations, so Terminal/SD status offers Stop only for a recording or an observed active board job. It does not poll the radio or issue commands. The recorder takes precedence over radio activity while draining PCAP; its `user_stopping` UI latch prevents Stop reappearing after the protocol consumes the stop request. That latch resets at the next recorder start. Board activity is cleared by completion/stop/reset replies or the acknowledged job duration. A job first learned from `STATUS` without a duration remains observed until a later status/completion/reset. The terminal keeps its existing stop commands.
 
@@ -86,7 +97,16 @@ prompt produces one `Cancelled. No board reply.` notice. Transport faults
 still report an error. Operations already running on the board retain their
 separate stop acknowledgement and timeout checks.
 
-`menu.c` owns navigation and produces a bounded, mutex-protected display snapshot. It has no Flipper dependencies, so tests exercise navigation unchanged on Windows. The GUI callback only draws the snapshot; it does not send commands, parse UART data or access storage. All model mutations happen on the application loop. The display refreshes every 250 ms, including when USB is disconnected. AP rows retain full SSIDs in 33-byte fields. The GUI uses Flipper’s scrollable-text element for an 80-pixel name region and draws channel/RSSI separately. After a one-second pause, only the highlighted name advances; button input and new discovery results restart that pause. Scrolling uses the same snapshots and performs no UART work.
+`menu.c` owns navigation and produces a bounded display snapshot. Host tests
+exercise the same code without Flipper dependencies. The GUI copies the
+snapshot under the screen mutex and releases the lock before drawing.
+The application loop handles UART, storage and model changes. The display
+refreshes every 250 ms even without USB.
+Rows hold up to 64 bytes plus a terminator. The AP list scrolls only the
+highlighted name and keeps the channel and RSSI fixed. Wide detail rows,
+build identifiers and filenames scroll when needed. Changing focus,
+replacing scrolling text or receiving new discovery results restarts the
+one-second pause. Ignored keys and unrelated counters leave it alone.
 
 `discovery.c` owns one asynchronous UART transaction at a time. Every job first queries `status` and requires an idle radio. The AP flow is `wifi scan passive` followed by `wifi aps`; completion requires the scan report, complete bounded list and final prompt. Selection uses `target set BSSID CHANNEL`, then `target show` to confirm identity. Client observation verifies the target again, runs `clients watch 30`, and consumes the automatically emitted final list and prompt. It never waits synchronously for scan completion in the application loop.
 

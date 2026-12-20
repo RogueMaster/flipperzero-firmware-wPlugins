@@ -158,7 +158,8 @@ typedef enum {
     None, Back, Open, AboutDetails, BoardInfo, ScanSetup, Scan, Details, Select, AutoSelect, AutoReview,
     Watch, ViewClient, CaptureReview, ChangeMode, ChangeTime, ChooseClient,
     Review, StartTraffic, StartAuto, Cancel, Stop, Done, Exit,
-    BatchOpen, BatchToggle, BatchReview, BatchChange, StartBatch, BatchResults, BatchDetail
+    BatchOpen, BatchToggle, BatchSelectAll, BatchClear, BatchReview, BatchChange, StartBatch,
+    BatchResults, BatchDetail
 } Control;
 typedef struct { const char* label; Control action; } Button;
 typedef struct { Button left, center, right; Control back; } Controls;
@@ -200,7 +201,8 @@ static Controls controls(const FwMenu* m, const FwDiscovery* d) {
         break;
     case FwMenuBatchSelect:
         if(batch_list_valid(m, d)) {
-            c.center = BUTTON(m->batch_row < d->ap_count ? "Toggle" : "Apply", BatchToggle);
+            c.center = m->batch_row < d->ap_count ? BUTTON("Toggle", BatchToggle) :
+                       BUTTON("Apply", m->batch_row == d->ap_count ? BatchSelectAll : BatchClear);
             if(fw_menu_batch_count(m, d)) c.right = BUTTON("Review", BatchReview);
         }
         break;
@@ -270,11 +272,16 @@ static Controls controls(const FwMenu* m, const FwDiscovery* d) {
 }
 void fw_menu_buttons(const FwMenu* m, const FwDiscovery* d, FwMenuView* v) {
     Controls c = controls(m, d);
+    v->bindings = (FwMenuBindings){m->page, c.left.action, c.center.action, c.right.action};
     snprintf(v->left, sizeof(v->left), "%s", c.left.label ? c.left.label : "");
     snprintf(v->center, sizeof(v->center), "%s", c.center.label ? c.center.label : "");
     snprintf(v->right, sizeof(v->right), "%s", c.right.label ? c.right.label : "");
 }
 FwMenuAction fw_menu_key(FwMenu* m, const FwDiscovery* d, FwMenuKey key) {
+    return fw_menu_key_shown(m, d, key, NULL);
+}
+FwMenuAction fw_menu_key_shown(FwMenu* m, const FwDiscovery* d, FwMenuKey key,
+                               const FwMenuBindings* shown) {
     Controls c = controls(m, d);
     if(key == FwKeyUp || key == FwKeyDown) {
         if(m->page == FwMenuBusy || fw_discovery_active(d)) return FwMenuNone;
@@ -294,13 +301,18 @@ FwMenuAction fw_menu_key(FwMenu* m, const FwDiscovery* d, FwMenuKey key) {
     }
     Control action = key == FwKeyBack ? c.back : key == FwKeyLeft ? c.left.action
                          : key == FwKeyOk ? c.center.action : key == FwKeyRight ? c.right.action : None;
+    if(shown && key != FwKeyBack) {
+        unsigned visible = key == FwKeyLeft ? shown->left :
+                           key == FwKeyOk ? shown->center : shown->right;
+        if(shown->page != m->page || visible != (unsigned)action) return FwMenuNone;
+    }
     switch(action) {
     case None: break;
     case Back:
         if(m->page == FwMenuAbout && m->about_page) {
             --m->about_page;
         } else {
-            if(m->page == FwMenuTrafficClients && parent(m) == FwMenuTrafficConfirm)
+            if(m->page == FwMenuTrafficClients)
                 m->client = m->previous_client < d->client_count ? m->previous_client : 0;
             back(m);
         }
@@ -329,11 +341,12 @@ FwMenuAction fw_menu_key(FwMenu* m, const FwDiscovery* d, FwMenuKey key) {
         open_page(m, FwMenuBatchSelect);
         break;
     case BatchToggle:
-        if(m->batch_row < d->ap_count) m->batch_selection ^= 1u << m->batch_row;
-        else if(m->batch_row == d->ap_count)
-            m->batch_selection = d->ap_count == 32 ? UINT32_MAX : (1u << d->ap_count) - 1u;
-        else m->batch_selection = 0;
+        m->batch_selection ^= 1u << m->batch_row;
         break;
+    case BatchSelectAll:
+        m->batch_selection = d->ap_count == 32 ? UINT32_MAX : (1u << d->ap_count) - 1u;
+        break;
+    case BatchClear: m->batch_selection = 0; break;
     case BatchReview: open_page(m, FwMenuBatchReview); m->batch_option = 3; break;
     case BatchChange:
         if(m->batch_option == 1) m->batch_ap_limit = (m->batch_ap_limit + 1) % 3;
@@ -384,6 +397,26 @@ FwMenuAction fw_menu_key(FwMenu* m, const FwDiscovery* d, FwMenuKey key) {
     }
     return FwMenuNone;
 }
+void fw_menu_filename(FwMenuView* v, unsigned row, const char* name) {
+    if(row >= 4) return;
+    snprintf(v->lines[row], sizeof(v->lines[row]), "%s", name);
+    if(name[0]) v->scroll_rows |= 1u << row;
+}
+void fw_menu_scroll(FwMenuView* v, const FwMenuView* previous, uint32_t now, uint32_t* started_at) {
+    /* Only a change of focus or scrolling content restarts the reading pause. */
+    if(!v->ap_list && !v->scroll_rows) return;
+    if(v->bindings.page != previous->bindings.page || v->highlight != previous->highlight ||
+       v->scroll_position != previous->scroll_position || v->scroll_rows != previous->scroll_rows ||
+       v->ap_rows != previous->ap_rows)
+        *started_at = now;
+    for(unsigned i = 0; i < 4; ++i) {
+        if(((v->scroll_rows | v->ap_rows) & (1u << i)) &&
+           strcmp(v->lines[i], previous->lines[i]))
+            *started_at = now;
+    }
+    uint32_t elapsed = now - *started_at;
+    v->text_scroll = elapsed < 1000 ? 0 : 1 + (elapsed - 1000) / 250;
+}
 static void client_rows(const FwMenu* m, const FwDiscovery* d, FwMenuView* v) {
     unsigned first = (m->client / 4) * 4;
     for(unsigned i = 0; i < 4 && first + i < d->client_count; ++i) {
@@ -397,6 +430,8 @@ static void client_rows(const FwMenu* m, const FwDiscovery* d, FwMenuView* v) {
 }
 static void ap_view(const FwAp* ap, FwMenuView* v) {
     const char* ssid = ap->ssid[0] ? ap->ssid : "(hidden SSID)";
+    /* Even 16 wide glyphs can exceed the row. The renderer leaves short rows still. */
+    v->scroll_rows = 3;
     snprintf(v->lines[0], sizeof(v->lines[0]), "%.16s", ssid);
     if(strlen(ssid) > 16)
         snprintf(v->lines[1], sizeof(v->lines[1]), "%.16s", ssid + 16);

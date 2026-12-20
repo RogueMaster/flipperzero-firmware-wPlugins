@@ -31,6 +31,11 @@
 enum { UartRxCapacity = 8192, UsbTxCapacity = 2048 };
 
 typedef struct {
+    InputKey key;
+    FwMenuBindings shown;
+} MenuInput;
+
+typedef struct {
     FuriHalSerialHandle* serial;
     FuriStreamBuffer* uart_rx;
     FuriStreamBuffer* usb_tx;
@@ -59,6 +64,7 @@ typedef struct {
     FwBoardInfo board_info;
     FwMenuActivity menu_status;
     FwMenuView screen;
+    FwMenuBindings shown;
     FwStore store;
     File* log;
 } App;
@@ -400,7 +406,7 @@ static void hil_command(App* a, const char* option) {
 
     /* Exercise the same Home -> Back path and normal shutdown as the user.
      * Never turn a bench exit into cancellation of a job. */
-    InputEvent back = {.type = InputTypeShort, .key = InputKeyBack};
+    MenuInput back = {.key = InputKeyBack};
     if(furi_message_queue_put(a->input, &back, 0) != FuriStatusOk) {
         say(a, "error: HIL exit requires idle Home");
         return;
@@ -740,8 +746,7 @@ static void draw(Canvas* canvas, void* context) {
     canvas_clear(canvas);
     if(screen.about_visible) {
         fw_about_draw(canvas, screen.about_frame);
-        fw_footer_draw(canvas, screen.left, screen.center, screen.right);
-        return;
+        goto footer;
     }
     canvas_set_font(canvas, FontPrimary);
     draw_text(canvas, 10, screen.title);
@@ -762,7 +767,7 @@ static void draw(Canvas* canvas, void* context) {
                     if(screen.checked_rows & (1u << i)) canvas_draw_box(canvas, 4, y - 5, 3, 3);
                 }
                 fw_scroll_text_draw(canvas, checkbox ? 12 : 2, y, checkbox ? 70 : 80, screen.lines[i],
-                                    screen.highlight == (int)i ? screen.text_scroll : 0);
+                                    sizeof(screen.lines[i]), screen.highlight == (int)i ? screen.text_scroll : 0);
                 char number[8];
                 snprintf(number, sizeof(number), "%u", screen.ap_channels[i]);
                 canvas_draw_str_aligned(canvas, 96, y, AlignRight, AlignBottom, number);
@@ -771,7 +776,7 @@ static void draw(Canvas* canvas, void* context) {
             }
         } else if(screen.scroll_rows & (1u << i)) {
             fw_scroll_text_draw(canvas, 2, y, screen.scroll_total ? 120 : 124,
-                                screen.lines[i], screen.text_scroll);
+                                screen.lines[i], sizeof(screen.lines[i]), screen.text_scroll);
         } else {
             draw_text(canvas, (int)y, screen.lines[i]);
         }
@@ -800,13 +805,21 @@ static void draw(Canvas* canvas, void* context) {
         canvas_draw_frame(canvas, 2, 45, 124, 5);
         canvas_draw_box(canvas, 4 + screen.activity_position, 46, 24, 3);
     }
+footer:
     fw_footer_draw(canvas, screen.left, screen.center, screen.right);
+    furi_mutex_acquire(a->screen_lock, FuriWaitForever);
+    a->shown = screen.bindings;
+    furi_mutex_release(a->screen_lock);
 }
 static void input(InputEvent* event, void* context) {
     App* a = context;
     if(event->type == InputTypeShort ||
-       (event->type == InputTypeRepeat && (event->key == InputKeyUp || event->key == InputKeyDown)))
-        furi_message_queue_put(a->input, event, 0);
+       (event->type == InputTypeRepeat && (event->key == InputKeyUp || event->key == InputKeyDown))) {
+        furi_mutex_acquire(a->screen_lock, FuriWaitForever);
+        MenuInput press = {.key = event->key, .shown = a->shown};
+        furi_mutex_release(a->screen_lock);
+        furi_message_queue_put(a->input, &press, 0);
+    }
 }
 static void menu_runtime(App* a, uint32_t now) {
     if(a->exit_requested) a->menu.page = FwMenuExiting;
@@ -821,7 +834,7 @@ static void menu_runtime(App* a, uint32_t now) {
     else if(a->menu.page == FwMenuStatus)
         a->menu.operation = fw_menu_status_operation(&a->menu_status, &a->recorder, now);
 }
-static void menu_input(App* a, const InputEvent* event, uint32_t now) {
+static void menu_input(App* a, const MenuInput* event, uint32_t now) {
     menu_runtime(a, now);
     FwMenuKey key;
     switch(event->key) {
@@ -846,7 +859,7 @@ static void menu_input(App* a, const InputEvent* event, uint32_t now) {
     default:
         return;
     }
-    FwMenuAction action = fw_menu_key(&a->menu, &a->discovery, key);
+    FwMenuAction action = fw_menu_key_shown(&a->menu, &a->discovery, key, &event->shown);
     if(action == FwMenuNone)
         return;
     if(action == FwMenuBoardInfo) {
@@ -963,7 +976,6 @@ static void screen_update(App* a, uint32_t now) {
     fw_menu_view(&a->menu, &a->discovery, now, &screen);
     if(a->menu.page == FwMenuAbout && a->menu.about_page)
         fw_about_info_view(a->menu.about_page, &a->board_info, &screen);
-    uint32_t elapsed = now - a->text_started_at;
     if(a->menu.page == FwMenuTrafficRun)
         fw_traffic_view(&a->traffic, a->store.name, now, &screen);
     if(a->menu.page == FwMenuAutoRun)
@@ -971,14 +983,12 @@ static void screen_update(App* a, uint32_t now) {
     if(a->menu.page == FwMenuBatchRun || a->menu.page == FwMenuBatchResults ||
        a->menu.page == FwMenuBatchDetail)
         fw_batch_view(&a->batch, &a->menu, now, &screen);
-    if((screen.ap_list || screen.scroll_rows) && elapsed >= 1000)
-        screen.text_scroll = 1 + (elapsed - 1000) / 250;
     if(a->menu.page == FwMenuStatus) {
         snprintf(screen.lines[0], sizeof(screen.lines[0]), "%s | USB %s",
                  fw_recorder_pending(&a->recorder) ? "Checking" :
                  fw_recorder_active(&a->recorder) ? "Recording" : "Terminal",
                  atomic_load(&a->usb_ready) ? "on" : "off");
-        snprintf(screen.lines[1], sizeof(screen.lines[1]), "%.21s", a->store.name);
+        fw_menu_filename(&screen, 1, a->store.name);
         snprintf(screen.lines[2], sizeof(screen.lines[2]), "%lu packets %lu B",
                  (unsigned long)(a->traffic.phase != FwTrafficIdle ? a->traffic.join.records
                                                                    : a->recorder.pcap.records),
@@ -991,6 +1001,7 @@ static void screen_update(App* a, uint32_t now) {
         else if(a->recorder.phase == FwFailed)
             strcpy(screen.lines[3], "Recording failed");
     }
+    fw_menu_scroll(&screen, &a->screen, now, &a->text_started_at);
     furi_mutex_acquire(a->screen_lock, FuriWaitForever);
     a->screen = screen;
     furi_mutex_release(a->screen_lock);
@@ -1032,7 +1043,7 @@ int32_t fz_wifi_companion_app(void* context) {
     a->uart_rx = furi_stream_buffer_alloc(UartRxCapacity, 1);
     /* Terminal output is best effort; SD capture retains the full UART queue. */
     a->usb_tx = furi_stream_buffer_alloc(UsbTxCapacity, 1);
-    a->input = furi_message_queue_alloc(8, sizeof(InputEvent));
+    a->input = furi_message_queue_alloc(8, sizeof(MenuInput));
     a->screen_lock = furi_mutex_alloc(FuriMutexTypeNormal);
     Storage* storage = furi_record_open(RECORD_STORAGE);
     fw_store_init(&a->store, storage, &a->save_scratch);
@@ -1068,12 +1079,13 @@ int32_t fz_wifi_companion_app(void* context) {
         fw_menu_view(&a->menu, &a->discovery, 0, &a->screen);
         furi_mutex_release(a->screen_lock);
         view_port_update(view);
-        InputEvent event;
+        MenuInput event;
         do {
             furi_message_queue_get(a->input, &event, FuriWaitForever);
-        } while(fw_menu_key(&a->menu, &a->discovery,
-                           event.key == InputKeyBack ? FwKeyBack :
-                           event.key == InputKeyOk ? FwKeyOk : FwKeyUp) != FwMenuExit);
+        } while(fw_menu_key_shown(&a->menu, &a->discovery,
+                                 event.key == InputKeyBack ? FwKeyBack :
+                                 event.key == InputKeyOk ? FwKeyOk : FwKeyUp,
+                                 &event.shown) != FwMenuExit);
     } else {
         furi_hal_serial_init(a->serial, 115200);
         furi_hal_serial_async_rx_start(a->serial, uart_callback, a, true);
@@ -1089,9 +1101,8 @@ int32_t fz_wifi_companion_app(void* context) {
         while(true) {
             uint32_t now = furi_get_tick();
             fw_board_info_tick(&a->board_info, now);
-            InputEvent event;
+            MenuInput event;
             while(furi_message_queue_get(a->input, &event, 0) == FuriStatusOk) {
-                a->text_started_at = now;
                 if(!a->exit_requested)
                     menu_input(a, &event, now);
                 screen_at = now - 250;

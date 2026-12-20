@@ -23,18 +23,24 @@ static const char* validation_label(FwValidationState state) {
     }
 }
 FwMenuOperation fw_traffic_menu_operation(const FwTraffic* t) {
-    if(t->phase == FwTrafficIdle) return FwMenuIdle;
+    /* A terminal request can clear the controller while its result page is still
+     * open. Any inactive result remains dismissible with Done or Back. */
     if(!fw_traffic_active(t)) return FwMenuComplete;
     return t->cancelled || t->failed || t->finishing ? FwMenuStopping : FwMenuActive;
 }
 void fw_traffic_view(const FwTraffic* t, const char* filename, uint32_t now, FwMenuView* v) {
     memset(v, 0, sizeof(*v));
     v->highlight = -1;
-    v->eapol_visible = true;
-    v->eapol_mask = (uint8_t)fw_traffic_mask(t);
-    snprintf(v->lines[0], sizeof(v->lines[0]), "%.21s", filename);
     FwMenu menu = {.page = FwMenuTrafficRun, .operation = fw_traffic_menu_operation(t)};
     fw_menu_buttons(&menu, NULL, v);
+    if(t->phase == FwTrafficIdle) {
+        strcpy(v->title, "Result cleared");
+        strcpy(v->lines[0], "See Terminal/SD status");
+        return;
+    }
+    v->eapol_visible = true;
+    v->eapol_mask = (uint8_t)fw_traffic_mask(t);
+    if(t->phase != FwTrafficError) fw_menu_filename(v, 0, filename);
     if(t->phase == FwTrafficRunning) {
         snprintf(v->title, sizeof(v->title), "%s %u/%u", t->deauth ? "Deauth" : "Passive",
                  t->attempt, t->deauth ? 3 : 1);

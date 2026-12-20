@@ -4,6 +4,9 @@
 static void start(FwMenuActivity* s, FwMenuRadio radio, uint32_t seconds, uint32_t now) {
     *s = (FwMenuActivity){.radio = radio, .timed = true, .until = now + seconds * 1000u};
 }
+static void expire_activity(FwMenuActivity* s, uint32_t now) {
+    if(s->timed && (int32_t)(now - s->until) >= 0) *s = (FwMenuActivity){0};
+}
 void fw_menu_status_line(FwMenuActivity* s, const char* line, uint32_t now) {
     uint32_t seconds, active;
     char radio[24];
@@ -18,6 +21,8 @@ void fw_menu_status_line(FwMenuActivity* s, const char* line, uint32_t now) {
               fw_uint_field(line, "seconds", &seconds) && seconds && seconds <= 600) {
         start(s, FwRadioCapture, seconds, now);
     } else if(!strncmp(line, "STATUS ", 7) && fw_field(line, "radio", radio, sizeof(radio))) {
+        /* The status page may not have been open to expire the previous job. */
+        expire_activity(s, now);
         FwMenuRadio kind = !strcmp(radio, "scanning") ? FwRadioScan
                           : !strcmp(radio, "discovering") ? FwRadioClients
                           : !strcmp(radio, "capturing") ? FwRadioCapture : FwRadioIdle;
@@ -35,7 +40,7 @@ void fw_menu_status_line(FwMenuActivity* s, const char* line, uint32_t now) {
 }
 void fw_menu_status_stop(FwMenuActivity* s) { s->stopping = true; }
 FwMenuOperation fw_menu_status_operation(FwMenuActivity* s, const FwRecorder* r, uint32_t now) {
-    if(s->timed && (int32_t)(now - s->until) >= 0) *s = (FwMenuActivity){0};
+    expire_activity(s, now);
     if(fw_recorder_active(r))
         return r->user_stopping || r->phase == FwAbort || r->phase == FwReject || r->phase == FwClose
                    ? FwMenuStopping : FwMenuActive;

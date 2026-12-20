@@ -199,10 +199,20 @@ static void scan_return_paths(void) {
 }
 static void picker_return_paths(void) {
     init();
-    FwMenu m = {.home = 6};
+    FwMenu m = {.home = 6, .client = 2};
     navigate(&m, FwKeyOk, FwMenuTraffic);
     navigate(&m, FwKeyDown, FwMenuTraffic);
     navigate(&m, FwKeyDown, FwMenuTraffic);
+    /* Browsing the settings picker must not move the ordinary list's cursor. */
+    navigate(&m, FwKeyOk, FwMenuTrafficClients);
+    navigate(&m, FwKeyDown, FwMenuTrafficClients);
+    navigate(&m, FwKeyBack, FwMenuTraffic);
+    CHECK(m.client == 2 && m.traffic_option == 2);
+    navigate(&m, FwKeyOk, FwMenuTrafficClients);
+    d.client_count = 1;
+    navigate(&m, FwKeyBack, FwMenuTraffic);
+    CHECK(m.client == 0);
+    init();
     navigate(&m, FwKeyOk, FwMenuTrafficClients);
     navigate(&m, FwKeyDown, FwMenuTrafficClients);
     navigate(&m, FwKeyOk, FwMenuClient);
@@ -302,8 +312,16 @@ static void terminal_status(void) {
     fw_menu_status_line(&s, "OK stop requested", 102);
     CHECK(fw_menu_status_operation(&s, &r, 102) == FwMenuIdle);
     fw_menu_status_line(&s, "OK clients started seconds=30", 1000);
+    fw_menu_status_line(&s, "STATUS radio=discovering aps=1", 30999);
     CHECK(fw_menu_status_operation(&s, &r, 30999) == FwMenuActive);
     CHECK(fw_menu_status_operation(&s, &r, 31000) == FwMenuIdle);
+    /* A fresh status can arrive after expiry while the status page is closed. */
+    fw_menu_status_line(&s, "OK scan started", UINT32_MAX - 29999);
+    fw_menu_status_stop(&s);
+    fw_menu_status_line(&s, "STATUS radio=scanning aps=1", 0);
+    CHECK(fw_menu_status_operation(&s, &r, 1) == FwMenuActive);
+    fw_menu_status_line(&s, "STATUS radio=idle aps=1", 2);
+    CHECK(fw_menu_status_operation(&s, &r, 2) == FwMenuIdle);
     const char* starts[] = {"OK scan started", "OK clients started seconds=30",
                            "OK capture id=3 seconds=60 epoch=0"};
     const char* ends[] = {"SCAN done count=1 total=1", "CLIENTS active=0 count=1", "CAPTURE id=3 active=0"};
@@ -337,6 +355,107 @@ static void terminal_status(void) {
     CHECK(fw_menu_key(&m, &d, FwKeyLeft) == FwMenuStop);
     CHECK(fw_menu_key(&m, &d, FwKeyLeft) == FwMenuNone);
     CHECK(fw_menu_key(&m, &d, FwKeyBack) == FwMenuNone && m.page == FwMenuHome);
+}
+static void shown_controls(void) {
+    init();
+    FwMenu m = {.home = 7};
+    FwMenuView home, idle, active;
+    fw_menu_view(&m, &d, 0, &home);
+    CHECK(fw_menu_key_shown(&m, &d, FwKeyOk, &home.bindings) == FwMenuNone);
+    CHECK(m.page == FwMenuStatus);
+    fw_menu_view(&m, &d, 10, &idle);
+    CHECK(!idle.left[0]);
+    /* A status update between redraws must not give an old Left press a new action. */
+    m.operation = FwMenuActive;
+    fw_menu_view(&m, &d, 40, &active);
+    CHECK(!strcmp(active.left, "Stop"));
+    CHECK(fw_menu_key_shown(&m, &d, FwKeyLeft, &idle.bindings) == FwMenuNone);
+    CHECK(m.operation == FwMenuActive);
+    m.operation = FwMenuIdle;
+    CHECK(fw_menu_key_shown(&m, &d, FwKeyLeft, &active.bindings) == FwMenuNone);
+    m.operation = FwMenuActive;
+    CHECK(fw_menu_key_shown(&m, &d, FwKeyLeft, &active.bindings) == FwMenuStop);
+    CHECK(fw_menu_key_shown(&m, &d, FwKeyLeft, &active.bindings) == FwMenuNone);
+    CHECK(fw_menu_key_shown(&m, &d, FwKeyBack, &active.bindings) == FwMenuNone);
+    CHECK(m.page == FwMenuHome && m.home == 7);
+    /* Two OK events from Home cannot activate an unseen page. Back stays available. */
+    m.home = 0;
+    CHECK(fw_menu_key_shown(&m, &d, FwKeyOk, &home.bindings) == FwMenuNone);
+    CHECK(m.page == FwMenuScanSetup);
+    CHECK(fw_menu_key_shown(&m, &d, FwKeyOk, &home.bindings) == FwMenuNone);
+    CHECK(fw_menu_key_shown(&m, &d, FwKeyBack, &home.bindings) == FwMenuNone);
+    CHECK(m.page == FwMenuHome);
+    m.page = FwMenuStartupError;
+    fw_menu_view(&m, &d, 0, &active);
+    CHECK(fw_menu_key_shown(&m, &d, FwKeyOk, &home.bindings) == FwMenuNone);
+    CHECK(fw_menu_key_shown(&m, &d, FwKeyOk, &active.bindings) == FwMenuExit);
+    m.page = FwMenuBatchSelect;
+    m.batch_row = d.ap_count - 1;
+    m.batch_selection = 1;
+    fw_menu_view(&m, &d, 0, &active);
+    navigate(&m, FwKeyDown, FwMenuBatchSelect);
+    CHECK(fw_menu_key_shown(&m, &d, FwKeyOk, &active.bindings) == FwMenuNone);
+    CHECK(m.batch_selection == 1);
+    fw_menu_view(&m, &d, 0, &active);
+    navigate(&m, FwKeyDown, FwMenuBatchSelect);
+    CHECK(fw_menu_key_shown(&m, &d, FwKeyOk, &active.bindings) == FwMenuNone);
+    CHECK(m.batch_selection == 1);
+}
+static void cleared_result(void) {
+    init();
+    for(unsigned phase = FwTrafficDone; phase <= FwTrafficError; ++phase) {
+        FwTraffic t = {.phase = (FwTrafficPhase)phase};
+        FwMenuView result, cleared;
+        fw_traffic_view(&t, "old.pcapng", 0, &result);
+        CHECK(!strcmp(result.center, "Done"));
+        /* A new terminal request reuses the recorder while the old result is open. */
+        t.phase = FwTrafficIdle;
+        CHECK(fw_traffic_menu_operation(&t) == FwMenuComplete);
+        fw_traffic_view(&t, "new.pcapng", 1, &cleared);
+        CHECK(!cleared.left[0] && !strcmp(cleared.center, "Done") && !cleared.right[0]);
+        CHECK(!cleared.eapol_visible && !strstr(cleared.lines[0], "new.pcapng"));
+        for(unsigned k = 0; k < 2; ++k) {
+            FwMenu m = {.page = FwMenuTrafficRun, .operation = fw_traffic_menu_operation(&t),
+                        .depth = 2, .history = {FwMenuHome, FwMenuTraffic}};
+            CHECK(fw_menu_key_shown(&m, &d, k ? FwKeyOk : FwKeyBack,
+                                    k ? &cleared.bindings : &result.bindings) == FwMenuNone);
+            CHECK(m.page == FwMenuTrafficConfirm && m.depth == 2);
+            navigate(&m, FwKeyBack, FwMenuTraffic);
+            navigate(&m, FwKeyBack, FwMenuHome);
+        }
+    }
+}
+static void scroll_timing(void) {
+    init();
+    FwMenu m = {.page = FwMenuStatus};
+    FwMenuView before, after;
+    char name[FW_FILENAME_MAX + 1];
+    memset(name, 'n', FW_FILENAME_MAX - 7);
+    strcpy(name + FW_FILENAME_MAX - 7, ".pcapng");
+    fw_menu_view(&m, &d, 0, &before);
+    fw_menu_filename(&before, 1, name);
+    CHECK(!strcmp(before.lines[1], name) && before.scroll_rows == 2);
+    uint32_t started = UINT32_MAX - 500;
+    const FwMenuKey ignored[] = {FwKeyLeft, FwKeyOk, FwKeyRight, FwKeyDown};
+    for(unsigned i = 0; i < sizeof(ignored) / sizeof(ignored[0]); ++i) {
+        CHECK(fw_menu_key_shown(&m, &d, ignored[i], &before.bindings) == FwMenuNone);
+        fw_menu_view(&m, &d, 0, &after);
+        fw_menu_filename(&after, 1, name);
+        strcpy(after.lines[2], "Updated count");
+        fw_menu_scroll(&after, &before, 499 + i * 250, &started);
+        CHECK(after.text_scroll == i + 1 && started == UINT32_MAX - 500);
+        before = after;
+    }
+    name[FW_FILENAME_MAX - 8] = 'x';
+    fw_menu_filename(&after, 1, name);
+    fw_menu_scroll(&after, &before, 2000, &started);
+    CHECK(strcmp(before.lines[1], after.lines[1]) && after.text_scroll == 0 && started == 2000);
+    m.page = FwMenuAps;
+    fw_menu_view(&m, &d, 3000, &before);
+    navigate(&m, FwKeyDown, FwMenuAps);
+    fw_menu_view(&m, &d, 3000, &after);
+    fw_menu_scroll(&after, &before, 3000, &started);
+    CHECK(started == 3000 && after.text_scroll == 0);
 }
 static void notices(void) {
     init();
@@ -414,6 +533,7 @@ static void about(void) {
 int main(void) {
     notices(); about(); all_pages(); recovery(); return_paths(); runtime(); terminal_status();
     scan_return_paths(); picker_return_paths(); batch_return_paths();
+    shown_controls(); cleared_result(); scroll_timing();
     printf("Menu actions: %u assertions passed\n", checks);
     return 0;
 }

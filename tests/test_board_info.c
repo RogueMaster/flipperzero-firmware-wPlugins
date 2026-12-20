@@ -29,6 +29,7 @@ int main(void) {
     fw_about_info_view(1,&i,&v); CHECK(!strcmp(v.lines[2],"Source: uncommitted"));
     CHECK(!strcmp(v.lines[3],"Profile: wifi"));
     fw_about_info_view(2,&i,&v); CHECK(!strcmp(v.lines[1],"UTC: 2026-10-27"));
+    CHECK(!strcmp(v.title,"Wi-Fi build 2/4") && !strcmp(v.lines[0],"IDF: v5.4.1"));
     CHECK(!strcmp(v.lines[2],"Time: 12:34:56Z") && strstr(v.lines[3],i.elf));
     fw_about_info_view(3,&i,&v); CHECK(!strcmp(v.lines[1],"Git: 123456789abc"));
     CHECK(!strcmp(v.lines[3],"UTC: 20261027T123456Z"));
@@ -40,6 +41,14 @@ int main(void) {
         for(unsigned n=0;n<4;++n) CHECK(!strstr(v.lines[n],"github") && strlen(v.lines[n])<33);
     }
     CHECK(!fclose(preview));
+    fw_board_info_line(&i,"VERSION schema=1 app=fz-wifi version=build-123 git=0123456789ab "
+                          "state=dirty profile=wifi idf=v5.4.1-abcdefghijklmnopqrstuvwx "
+                          "built=20261027T123456Z elf=0123456789abcdef");
+    CHECK(i.valid && strlen(i.idf) == 31);
+    fw_about_info_view(2,&i,&v);
+    CHECK(!strncmp(v.lines[0],"IDF: ",5) && !strcmp(v.lines[0]+5,i.idf) && (v.scroll_rows & 1));
+    CHECK(!strcmp(v.lines[1],"UTC: 2026-10-27") && !strcmp(v.lines[2],"Time: 12:34:56Z"));
+    CHECK(strstr(v.lines[3],i.elf));
     fw_board_info_line(&i,"ready: show, version"); CHECK(!i.valid && !i.pending);
     CHECK(fw_board_info_request(&i,0,true,send,NULL));
     fw_board_info_line(&i,"error: unknown command; use help");

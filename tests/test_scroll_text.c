@@ -1,4 +1,5 @@
 #include "scroll_text.h"
+#include "protocol.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -11,7 +12,7 @@
     } \
 } while(0)
 
-struct Canvas { char text[36]; size_t width; unsigned draws; };
+struct Canvas { char text[FW_FILENAME_MAX + 4]; size_t width; unsigned draws; };
 uint16_t canvas_string_width(Canvas* canvas, const char* text) {
     (void)canvas;
     uint16_t width = 0;
@@ -27,27 +28,35 @@ void canvas_draw_str(Canvas* canvas, int32_t x, int32_t y, const char* text) {
 }
 int main(void) {
     Canvas canvas = {.width = 70};
-    fw_scroll_text_draw(&canvas, 12, 19, canvas.width, "short", UINT32_MAX);
+    fw_scroll_text_draw(&canvas, 12, 19, canvas.width, "short", sizeof("short"), UINT32_MAX);
     CHECK(!strcmp(canvas.text, "short"));
-    const char* full = "0123456789abcdefghijklmnopqrstuv";
+    const char full[] = "0123456789abcdefghijklmnopqrstuv";
     for(unsigned frame = 0; frame < 20000; ++frame) {
         canvas.width = frame % 125;
         unsigned before = canvas.draws;
-        fw_scroll_text_draw(&canvas, 12, 19, canvas.width, full, UINT32_MAX - frame);
+        fw_scroll_text_draw(&canvas, 12, 19, canvas.width, full, sizeof(full), UINT32_MAX - frame);
         CHECK(canvas.draws == before + (canvas.width != 0));
     }
     canvas.width = 70;
-    fw_scroll_text_draw(&canvas, 12, 19, canvas.width, full, 0);
+    fw_scroll_text_draw(&canvas, 12, 19, canvas.width, full, sizeof(full), 0);
     CHECK(!strcmp(canvas.text, "0123456789..."));
-    fw_scroll_text_draw(&canvas, 12, 19, canvas.width, full, 31);
+    fw_scroll_text_draw(&canvas, 12, 19, canvas.width, full, sizeof(full), 31);
     CHECK(!strcmp(canvas.text, "v..."));
-    fw_scroll_text_draw(&canvas, 12, 19, canvas.width, full, 35);
+    fw_scroll_text_draw(&canvas, 12, 19, canvas.width, full, sizeof(full), 35);
     CHECK(!strcmp(canvas.text, "0123456789..."));
-    fw_scroll_text_draw(&canvas, 12, 19, canvas.width, "", 0);
+    fw_scroll_text_draw(&canvas, 12, 19, canvas.width, "", 1, 0);
     CHECK(!canvas.text[0]);
     char unterminated[32]; memset(unterminated, 'X', sizeof(unterminated));
-    fw_scroll_text_draw(&canvas, 12, 19, canvas.width, unterminated, 0);
+    fw_scroll_text_draw(&canvas, 12, 19, canvas.width, unterminated, sizeof(unterminated), 0);
     CHECK(!strcmp(canvas.text, "XXXXXXXXXX..."));
+    char name[FW_FILENAME_MAX + 1];
+    memset(name, 'n', FW_FILENAME_MAX - 7);
+    strcpy(name + FW_FILENAME_MAX - 7, ".pcapng");
+    for(unsigned i = 0; i < FW_FILENAME_MAX; ++i) {
+        fw_scroll_text_draw(&canvas, 12, 19, canvas.width, name, sizeof(name), i);
+        CHECK(canvas.text[0] == name[i]);
+        if(i == FW_FILENAME_MAX - 7) CHECK(!strcmp(canvas.text, ".pcapng..."));
+    }
     puts("PASS: 20,000 bounded scrolling redraws and row boundaries");
     return 0;
 }

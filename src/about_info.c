@@ -38,7 +38,7 @@ void fw_about_info_view(unsigned page, const FwBoardInfo* info, FwMenuView* v) {
             snprintf(v->lines[2], sizeof(v->lines[2]), "%s", source(info->source));
             snprintf(v->lines[3], sizeof(v->lines[3]), "Profile: %s", info->profile);
         } else {
-            snprintf(v->lines[0], sizeof(v->lines[0]), "IDF: %.27s", info->idf);
+            snprintf(v->lines[0], sizeof(v->lines[0]), "IDF: %s", info->idf);
             if(!strcmp(info->built, "unknown")) strcpy(v->lines[1], "Build UTC: unknown");
             else {
                 snprintf(v->lines[1], sizeof(v->lines[1]), "UTC: %.4s-%.2s-%.2s", info->built, info->built + 4, info->built + 6);
