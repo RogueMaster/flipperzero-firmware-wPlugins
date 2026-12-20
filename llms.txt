@@ -1,0 +1,46 @@
+# 5Ghost WiFi Lab
+
+> Dual-band 2.4 & 5 GHz Wi-Fi, 10 Hz RF Signal Radar, and Bluetooth LE security research toolkit for the Flipper Zero, powered by the Realtek RTL8720DN (BW16) radio. Designed for the PINGEQUA 5Ghost GPIO module (V2 External Antenna Edition and Gen-1 V1).
+
+## What this project is
+
+5Ghost WiFi Lab v3.0.0 pairs a ~40 KB micro-kernel native Flipper Zero application (MIT license, 5 embedded `.fal` plugins inside a single `.fap`) with a preloaded PINGEQUA 5Ghost RTL8720DN (BW16) GPIO companion board. Unlike classic ESP32 Flipper boards (ESP32 / S2 / S3 / C3 / C6) that lack a 5 GHz radio on silicon, 5Ghost provides native 2.4 GHz and 5 GHz Wi-Fi scanning, Wi-Fi 5/6 (`802.11ac/ax`) and 80/160 MHz telemetry, PMF/WPA3 detection, 3-in-1 10 Hz RF Geiger Signal Radar (Wi-Fi AP / Station / BLE), Guided Audit (auto-selecting 5 GHz WPA2 handshake or clientless PMKID *beta*), Evil Portal with live `Cli > Open > Sub` conversion funnel and DHCP Option 114, BLE tracker/Flipper Zero detection (AirTag, Tile, Samsung SmartTag, Google Find My), GATT recon, iBeacon spoofing, BadBLE HID, and RGB Pro optical telemetry.
+
+## Current release
+
+- **Version:** v3.0.0 (lockstep Flipper app `3.0.0` + BW16 board firmware `3.0.0`, released 2026-12-19)
+- **GitHub Repository:** https://github.com/pingequalab/5ghost-wifi-lab
+- **Releases:** https://github.com/pingequalab/5ghost-wifi-lab/releases
+- **Browser Web Flasher (BW16 firmware):** https://flash.pingequa.com/devices/bw16-5ghost
+- **Browser Flipper App Installer:** https://flash.pingequa.com/devices/flipper-pingequa
+
+## Flipper Zero firmware compatibility (19 builds audited, 224/224 symbols verified)
+
+- **`5ghost_wifi_lab-official-api88.2.fap` (API 88.2):** Official `1.5.0-rc`–`1.5.1` / `dev` (`88.2`–`88.5`), Unleashed `unlshd-090`–`unlshd-097` / `dev` (`88.2`–`88.39`), RogueMaster `RM0713`–`RM1128` (2026-07-14+) / `420` (`88.0`–`88.37`).
+- **`5ghost_wifi_lab-momentum-api87.1.fap` (API 87.1):** Momentum `mntm-012` / `dev` (`87.1`), Official `1.4.2`–`1.4.3` (`87.1`), Unleashed `unlshd-086`–`unlshd-089` (`87.6`–`87.8`), RogueMaster `RM0620`–`RM0702` (`87.3`–`87.10`).
+- **Unsupported:** Legacy API `86.0` firmwares (Momentum `mntm-011` or earlier, Official `1.3.x`, Unleashed `<= unlshd-085`).
+
+## Hardware
+
+- **PINGEQUA 5Ghost V2 (Now Shipping · External Antenna Edition):** Single-board matte-black OSP PCB on Realtek RTL8720DN (BW16), USBLC6 ESD protection, dual SS34 anti-backfeed diodes, native USB-C C-to-C CH340C buttonless auto-flash, 12.24 mm two-tone PETG enclosure with RGB Pro light-pipe, 5-screw reinforced SMA mount. Product page: https://www.pingequa.com/products/flipper-zero-5ghost-bw16-external-antenna
+- **PINGEQUA 5Ghost Gen-1 (V1 · Legacy):** Fully supported on v3.0.0 firmware and app updates.
+- **Third-party BW16 boards:** Not supported.
+
+## Honest technical boundaries
+
+- WPA3-SAE cannot be cracked offline by any tool; 5Ghost detects and flags WPA3/PMF up front.
+- 802.11w PMF-required APs are immune to deauthentication frames by standard.
+- 5 GHz DFS channels (`52–64`, `100–144`) are strictly passive receive-only; all TX tools block transmission on DFS.
+- Clientless PMKID capture is marked beta; roughly 10–20% of WPA2 APs omit PMKID from EAPOL M1.
+- Authorized security testing, research, and education only.
+
+## Key files
+
+- [README.md](README.md): Full overview, v3.0.0 highlights, on-device screenshots, compatibility matrix, comparison table, quick guides, and FAQ
+- [CHANGELOG.md](CHANGELOG.md): Complete version history
+- [LICENSE](LICENSE): MIT License for the Flipper Zero companion application
+- [NOTICE.md](NOTICE.md): Third-party attributions
+
+## Brand
+
+PINGEQUA — Precision RF & wireless security hardware for Flipper Zero, M5Stack Cardputer, and embedded security research. Store: https://www.pingequa.com
