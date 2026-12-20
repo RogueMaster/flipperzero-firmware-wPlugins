@@ -1,3 +1,4 @@
+#include "plugin_loader.h"
 #include "sam_api.h"
 #include "hf_read_lifecycle.h"
 #include "hf_sam_response_view.h"
@@ -59,10 +60,6 @@ static const char* seader_snmp_probe_stage_name(SeaderUhfSnmpProbeStage stage) {
         return "read_std_sig_key";
     case SeaderUhfSnmpProbeStageReadTagConfig:
         return "read_tag_config";
-    case SeaderUhfSnmpProbeStageReadMonza4QtKey:
-        return "read_monza4qt_key";
-    case SeaderUhfSnmpProbeStageReadHiggs3Key:
-        return "read_higgs3_key";
     case SeaderUhfSnmpProbeStageDone:
         return "done";
     case SeaderUhfSnmpProbeStageFailed:
@@ -129,6 +126,7 @@ static void seader_finish_failed_snmp_probe(Seader* seader) {
         return;
     }
 
+    seader->snmp_probe.stage = SeaderUhfSnmpProbeStageFailed;
     seader->uhf_probe_status = SeaderUhfProbeStatusFailed;
     seader_update_uhf_status_label(seader);
     seader_set_sam_key_probe_status_from_snmp(seader, false);
@@ -158,10 +156,11 @@ static void seader_reset_cached_sam_metadata(Seader* seader) {
     seader->uhf_probe_status = seader_board_class_supports_uhf(seader->board_class) ?
                                    SeaderUhfProbeStatusUnknown :
                                    SeaderUhfProbeStatusHidden;
-    seader->sam_version[0] = 0U;
-    seader->sam_version[1] = 0U;
-    seader->uhf_status_label[0] = '\0';
-    seader_uhf_snmp_probe_init(&seader->snmp_probe);
+    seader_runtime_reset_cached_sam_metadata(
+        seader->sam_version,
+        seader->uhf_status_label,
+        sizeof(seader->uhf_status_label),
+        &seader->snmp_probe);
     seader->snmp_probe.supports_uhf = seader_board_class_supports_uhf(seader->board_class);
 }
 
@@ -171,13 +170,13 @@ static bool seader_snmp_probe_send_next_request(Seader* seader) {
     uint8_t message[SEADER_SNMP_MAX_REQUEST_SIZE] = {0};
     size_t message_len = 0U;
 
-    if(!seader_uhf_snmp_probe_build_next_request(
-           &seader->snmp_probe,
-           scratch,
-           SEADER_UART_RX_BUF_SIZE - MAX_FRAME_HEADERS,
-           message,
-           sizeof(message),
-           &message_len)) {
+    if(!seader->snmp_plugin || !seader->snmp_plugin->build(
+                                   &seader->snmp_probe,
+                                   scratch,
+                                   SEADER_UART_RX_BUF_SIZE - MAX_FRAME_HEADERS,
+                                   message,
+                                   sizeof(message),
+                                   &message_len)) {
         return false;
     }
 
@@ -191,9 +190,7 @@ static void seader_snmp_probe_finish(Seader* seader) {
         return;
     }
 
-    if(seader->mode_runtime == SeaderModeRuntimeUHF) {
-        seader->mode_runtime = SeaderModeRuntimeNone;
-    }
+    seader_runtime_finish_uhf_probe(&seader->mode_runtime);
     seader_sam_set_state(seader, SeaderSamStateIdle, SeaderSamIntentNone, SamCommand_PR_NOTHING);
 }
 
@@ -204,13 +201,15 @@ static void seader_start_snmp_probe(Seader* seader) {
         return;
     }
 
-    if(seader->hf_session_state != SeaderHfSessionStateUnloaded ||
-       seader->mode_runtime != SeaderModeRuntimeNone) {
-        seader_snmp_probe_finish(seader);
+    if(!seader_runtime_begin_uhf_probe(
+           seader->sam_present,
+           &seader->mode_runtime,
+           seader->hf_session_state,
+           &seader->snmp_probe)) {
+        seader_sam_set_state(
+            seader, SeaderSamStateIdle, SeaderSamIntentNone, SamCommand_PR_NOTHING);
         return;
     }
-    seader->mode_runtime = SeaderModeRuntimeUHF;
-    seader_uhf_snmp_probe_init(&seader->snmp_probe);
     seader->snmp_probe.supports_uhf = seader_board_class_supports_uhf(seader->board_class);
     if(seader->sam_key_probe_status != SeaderSamKeyProbeStatusVerifiedStandard &&
        seader->sam_key_probe_status != SeaderSamKeyProbeStatusVerifiedValue) {
@@ -227,12 +226,64 @@ static void seader_start_snmp_probe(Seader* seader) {
         SeaderSamStateCapabilityPending,
         SeaderSamIntentMaintenance,
         SamCommand_PR_processSNMPMessage);
+}
 
-    if(!seader_snmp_probe_send_next_request(seader)) {
-        seader->uhf_probe_status = seader->snmp_probe.supports_uhf ? SeaderUhfProbeStatusFailed :
-                                                                     SeaderUhfProbeStatusHidden;
+static void seader_continue_snmp_probe(Seader* seader) {
+    if(seader->snmp_probe.ice_value_len > 0U) {
+        seader_set_sam_key_probe_status_from_snmp(seader, true);
+    }
+
+    if(seader->snmp_probe.stage >= SeaderUhfSnmpProbeStageReadStandardEncryptionKey) {
+        seader_update_sam_key_label(
+            seader, seader->snmp_probe.ice_value_storage, seader->snmp_probe.ice_value_len);
+    }
+    if(seader->snmp_probe.stage == SeaderUhfSnmpProbeStageDone) {
+        if(seader->snmp_probe.supports_uhf) {
+            seader->uhf_probe_status = SeaderUhfProbeStatusSuccess;
+        }
         seader_update_uhf_status_label(seader);
         seader_snmp_probe_finish(seader);
+    } else if(
+        seader->snmp_probe.stage == SeaderUhfSnmpProbeStageFailed ||
+        !seader_snmp_probe_send_next_request(seader)) {
+        seader_finish_failed_snmp_probe(seader);
+    }
+}
+
+// Only the UART worker loads or unloads this plugin. Do it outside the nested DER decoder.
+void seader_sam_release_probe(Seader* seader) {
+    seader->snmp_plugin = NULL;
+    seader_plugin_unload(&seader->snmp_manager);
+}
+
+void seader_sam_poll_startup(Seader* seader) {
+    if(seader_sam_state_is_starting_up(true, seader->sam_state) &&
+       (!seader->uart->ccid.has_sam ||
+        furi_get_tick() - seader->sam_startup_tick >= furi_ms_to_ticks(30000U))) {
+        if(seader->sam_state == SeaderSamStateCapabilityPending) {
+            seader_finish_failed_snmp_probe(seader);
+        } else {
+            seader_sam_force_idle_for_recovery(seader);
+        }
+        seader_publish_sam_status(seader);
+    }
+    if(seader->sam_state != SeaderSamStateCapabilityPending) {
+        if(seader->snmp_manager) seader_sam_release_probe(seader);
+        return;
+    }
+    if(seader->snmp_plugin) return;
+    const SeaderPluginSpec spec = {
+        SEADER_SNMP_PLUGIN_ID,
+        SEADER_SNMP_PLUGIN_VERSION,
+        APP_ASSETS_PATH("plugins/plugin_snmp.fal")};
+    seader->snmp_plugin = seader_plugin_load(&spec, &seader->snmp_manager);
+    if(seader->sam_state != SeaderSamStateCapabilityPending) {
+        seader_sam_release_probe(seader);
+        return;
+    }
+    if(!seader_snmp_probe_send_next_request(seader)) {
+        seader_finish_failed_snmp_probe(seader);
+        seader_sam_release_probe(seader);
     }
 }
 
@@ -261,6 +312,7 @@ static void seader_sam_set_state(
     SeaderSamState state,
     SeaderSamIntent intent,
     SamCommand_PR command) {
+    if(seader_sam_state_is_starting_up(true, state)) seader->sam_startup_tick = furi_get_tick();
     seader->sam_state = state;
     seader->sam_intent = intent;
     seader->samCommand = command;
@@ -295,6 +347,8 @@ void seader_sam_force_idle_for_recovery(Seader* seader) {
     }
 
     SEADER_LOG_W(TAG, "Force SAM idle state=%d intent=%d", seader->sam_state, seader->sam_intent);
+    if(seader->sam_state == SeaderSamStateCapabilityPending)
+        seader_runtime_finish_uhf_probe(&seader->mode_runtime);
     seader_sam_set_state(seader, SeaderSamStateIdle, SeaderSamIntentNone, SamCommand_PR_NOTHING);
     if(seader->worker) {
         seader_worker_reset_poller_session(seader->worker);
@@ -1128,35 +1182,13 @@ bool seader_parse_sam_response(Seader* seader, SamResponse_t* samResponse) {
         break;
     case SeaderSamResponseActionConsumeCapability:
         SEADER_VERBOSE_I(TAG, "samResponse processSNMPMessage");
-        if(!seader_uhf_snmp_probe_consume_response(
-               &seader->snmp_probe, samResponse->buf, samResponse->size)) {
+        if(!seader->snmp_plugin || !seader->snmp_plugin->response(
+                                       &seader->snmp_probe, samResponse->buf, samResponse->size)) {
             seader_finish_failed_snmp_probe(seader);
             break;
         }
 
-        if(seader->snmp_probe.ice_value_len > 0U) {
-            seader_set_sam_key_probe_status_from_snmp(seader, true);
-        }
-
-        if(seader->snmp_probe.stage >= SeaderUhfSnmpProbeStageReadStandardEncryptionKey ||
-           seader->snmp_probe.stage == SeaderUhfSnmpProbeStageDone) {
-            seader_update_sam_key_label(
-                seader, seader->snmp_probe.ice_value_storage, seader->snmp_probe.ice_value_len);
-        }
-        if(seader->snmp_probe.stage == SeaderUhfSnmpProbeStageDone) {
-            if(seader->snmp_probe.supports_uhf) {
-                seader->uhf_probe_status = SeaderUhfProbeStatusSuccess;
-            }
-            seader_update_uhf_status_label(seader);
-        }
-
-        if(seader->snmp_probe.stage == SeaderUhfSnmpProbeStageDone) {
-            seader_snmp_probe_finish(seader);
-        } else if(
-            seader->snmp_probe.stage == SeaderUhfSnmpProbeStageFailed ||
-            !seader_snmp_probe_send_next_request(seader)) {
-            seader_finish_failed_snmp_probe(seader);
-        }
+        seader_continue_snmp_probe(seader);
         break;
     case SeaderSamResponseActionProcessConfigCard:
         SEADER_VERBOSE_I(TAG, "samResponse cardDetected");
@@ -1390,7 +1422,8 @@ bool seader_worker_state_machine(
         if(seader->sam_state == SeaderSamStateCapabilityPending) {
             ErrorResponse_t* err = &payload->choice.errorResponse;
             SeaderUhfSnmpProbeStage previous_stage = seader->snmp_probe.stage;
-            if(seader_uhf_snmp_probe_consume_error(
+            if(seader->snmp_plugin &&
+               seader->snmp_plugin->error(
                    &seader->snmp_probe, err->errorCode, err->data.buf, err->data.size)) {
                 SEADER_VERBOSE_I(
                     TAG,
@@ -1400,27 +1433,7 @@ bool seader_worker_state_machine(
                     err->data.size > 0U ? err->data.buf[0] : 0U,
                     err->data.size > 1U ? err->data.buf[1] : 0U,
                     err->data.size);
-                if(seader->snmp_probe.ice_value_len > 0U) {
-                    seader_set_sam_key_probe_status_from_snmp(seader, true);
-                }
-                if(seader->snmp_probe.stage >= SeaderUhfSnmpProbeStageReadStandardEncryptionKey ||
-                   seader->snmp_probe.stage == SeaderUhfSnmpProbeStageDone) {
-                    seader_update_sam_key_label(
-                        seader,
-                        seader->snmp_probe.ice_value_storage,
-                        seader->snmp_probe.ice_value_len);
-                }
-                if(seader->snmp_probe.stage == SeaderUhfSnmpProbeStageDone) {
-                    if(seader->snmp_probe.supports_uhf) {
-                        seader->uhf_probe_status = SeaderUhfProbeStatusSuccess;
-                    }
-                    seader_update_uhf_status_label(seader);
-                }
-                if(seader->snmp_probe.stage == SeaderUhfSnmpProbeStageDone) {
-                    seader_snmp_probe_finish(seader);
-                } else if(!seader_snmp_probe_send_next_request(seader)) {
-                    seader_finish_failed_snmp_probe(seader);
-                }
+                seader_continue_snmp_probe(seader);
             } else {
                 SEADER_LOG_W(
                     TAG,

@@ -633,12 +633,6 @@ static MunitResult test_probe_builds_every_key_request(
         {SeaderUhfSnmpProbeStageReadTagConfig,
          oid_uhf_tags_config,
          sizeof(oid_uhf_tags_config)},
-        {SeaderUhfSnmpProbeStageReadMonza4QtKey,
-         oid_monza4qt_access_key,
-         sizeof(oid_monza4qt_access_key)},
-        {SeaderUhfSnmpProbeStageReadHiggs3Key,
-         oid_higgs3_access_key,
-         sizeof(oid_higgs3_access_key)},
     };
     SeaderUhfSnmpProbe probe = {0};
     uint8_t scratch[240] = {0};
@@ -679,22 +673,15 @@ static MunitResult test_probe_key_error_transitions(
     SeaderUhfSnmpProbe probe = {0};
 
     seader_uhf_snmp_probe_init(&probe);
-    probe.stage = SeaderUhfSnmpProbeStageReadMonza4QtKey;
-    probe.has_higgs3 = true;
+    probe.supports_uhf = false;
+    probe.stage = SeaderUhfSnmpProbeStageReadStandardEncryptionKey;
     munit_assert_true(
         seader_uhf_snmp_probe_consume_error(&probe, 0x11U, missing_key, sizeof(missing_key)));
-    munit_assert_false(probe.monza4qt_key_present);
-    munit_assert_int(probe.stage, ==, SeaderUhfSnmpProbeStageReadHiggs3Key);
-    munit_assert_true(
-        seader_uhf_snmp_probe_consume_error(&probe, 0x11U, missing_key, sizeof(missing_key)));
-    munit_assert_false(probe.higgs3_key_present);
-    munit_assert_int(probe.stage, ==, SeaderUhfSnmpProbeStageDone);
-
-    probe.stage = SeaderUhfSnmpProbeStageReadMonza4QtKey;
-    probe.has_higgs3 = false;
+    munit_assert_false(probe.standard_encryption_key_present);
+    munit_assert_int(probe.stage, ==, SeaderUhfSnmpProbeStageReadStandardSignatureKey);
     munit_assert_true(seader_uhf_snmp_probe_consume_error(
         &probe, 0x06U, access_denied, sizeof(access_denied)));
-    munit_assert_true(probe.monza4qt_key_present);
+    munit_assert_true(probe.standard_signature_key_present);
     munit_assert_int(probe.stage, ==, SeaderUhfSnmpProbeStageDone);
 
     probe.stage = SeaderUhfSnmpProbeStageReadTagConfig;
@@ -790,7 +777,7 @@ static MunitResult test_sio_requires_completed_supported_config(const MunitParam
     (void)fixture;
     SeaderUhfSnmpProbe probe = {0};
     probe.has_monza4qt = true;
-    probe.stage = SeaderUhfSnmpProbeStageReadHiggs3Key;
+    probe.stage = SeaderUhfSnmpProbeStageReadTagConfig;
     munit_assert_false(seader_uhf_snmp_probe_can_attempt_sio(&probe));
     probe.stage = SeaderUhfSnmpProbeStageFailed;
     munit_assert_false(seader_uhf_snmp_probe_can_attempt_sio(&probe));

@@ -1090,10 +1090,7 @@ static void seader_hf_session_force_unloaded(Seader* seader) {
     seader->hf_plugin_manager = NULL;
     seader->poller = NULL;
     seader->picopass_poller = NULL;
-    seader->hf_session_state = SeaderHfSessionStateUnloaded;
-    if(seader->mode_runtime == SeaderModeRuntimeHF) {
-        seader->mode_runtime = SeaderModeRuntimeNone;
-    }
+    seader_runtime_finalize_hf_release(&seader->hf_session_state, &seader->mode_runtime);
 }
 
 static void seader_hf_release_plugin_stop(void* context) {
@@ -1300,6 +1297,9 @@ Seader* seader_alloc() {
         false,
         seader->uhf_status_label,
         sizeof(seader->uhf_status_label));
+    seader->snmp_plugin = NULL;
+    seader->snmp_manager = NULL;
+    seader->sam_startup_tick = 0U;
     seader_uhf_snmp_probe_init(&seader->snmp_probe);
     seader->nfc = NULL;
     seader->nfc_device = NULL;
@@ -1638,7 +1638,7 @@ static void seader_hf_teardown_blocking(Seader* seader) {
         return;
     }
 
-    seader->hf_session_state = SeaderHfSessionStateTearingDown;
+    seader_runtime_begin_hf_teardown(&seader->hf_session_state);
     if(!seader_worker_acquire(seader) || !seader->worker || !seader->uart) {
         SEADER_LOG_W(TAG, "HF blocking teardown fallback");
         seader_hf_plugin_release(seader);
@@ -1757,7 +1757,7 @@ bool seader_hf_request_teardown(Seader* seader, SeaderHfTeardownAction action) {
         return true;
     }
 
-    seader->hf_session_state = SeaderHfSessionStateTearingDown;
+    seader_runtime_begin_hf_teardown(&seader->hf_session_state);
     seader_worker_stop(seader->worker);
     seader_worker_start(
         seader->worker,

@@ -66,7 +66,8 @@
 #include "board_identity.h"
 #include "sam_startup_ui.h"
 #include "sam_key_label.h"
-#include "uhf_snmp_probe.h"
+#include "snmp_fal/interface.h"
+#include "runtime_policy.h"
 #include "uhf_status_label.h"
 #include "uhf_module.h"
 #include "hf_buffer_pool.h"
@@ -179,6 +180,9 @@ struct Seader {
     char sam_key_label[SEADER_SAM_KEY_LABEL_MAX_LEN];
     char uhf_status_label[SEADER_UHF_STATUS_LABEL_MAX_LEN];
     SeaderUhfSnmpProbe snmp_probe;
+    PluginManager* snmp_manager;
+    const SeaderSnmpPlugin* snmp_plugin;
+    uint32_t sam_startup_tick;
     // M100 module plugin, loaded only while a UHF scene owns the runtime
     PluginManager* uhf_plugin_manager;
     const PluginUhf* plugin_uhf;
@@ -295,3 +299,6 @@ void seader_hf_mode_set_detected_types(
 size_t seader_hf_mode_get_detected_type_count(const Seader* seader);
 const SeaderCredentialType* seader_hf_mode_get_detected_types(const Seader* seader);
 void seader_hf_mode_clear_detected_types(Seader* seader);
+
+void seader_sam_poll_startup(Seader* seader);
+void seader_sam_release_probe(Seader* seader);

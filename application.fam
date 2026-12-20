@@ -53,7 +53,11 @@ App(
       "!uhf_module.c",
       "!uhf_uart.c",
       "!uhf_frame.c",
-      "!runtime_policy.c",
+      "!snmp_fal",
+      "!snmp_codec.c",
+      "!snmp_response_view.c",
+      "!uhf_snmp_probe.c",
+      "!uhf_tag_config_view.c",
       "!wiegand_interface_fal",
       "!wiegand_logic.c",
     ] + ([] if usb_test_mode else ["!usb_test_bridge.c", "!usb_test_protocol.c"]),
@@ -85,6 +89,22 @@ App(
     ],
     fap_weburl="https://seader.ericbetts.dev",
     fap_icon_assets="icons",
+)
+
+App(
+    appid="plugin_snmp",
+    apptype=FlipperAppType.PLUGIN,
+    entry_point="plugin_snmp_ep",
+    requires=["seader"],
+    sources=[
+        "snmp_fal/probe.c",
+        "snmp_codec.c",
+        "snmp_ber_view.c",
+        "snmp_response_view.c",
+        "uhf_snmp_probe.c",
+        "uhf_tag_config_view.c",
+    ],
+    fal_embedded=True,
 )
 
 App(

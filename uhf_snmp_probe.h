@@ -14,9 +14,8 @@ typedef enum {
     SeaderUhfSnmpProbeStageReadStandardEncryptionKey,
     SeaderUhfSnmpProbeStageReadStandardSignatureKey,
     SeaderUhfSnmpProbeStageReadTagConfig,
-    SeaderUhfSnmpProbeStageReadMonza4QtKey,
-    SeaderUhfSnmpProbeStageReadHiggs3Key,
-    SeaderUhfSnmpProbeStageDone,
+    // Keep the status byte stable for USB replay of older captures.
+    SeaderUhfSnmpProbeStageDone = 8,
     SeaderUhfSnmpProbeStageFailed,
 } SeaderUhfSnmpProbeStage;
 

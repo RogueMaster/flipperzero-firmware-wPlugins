@@ -107,6 +107,7 @@ int32_t seader_uart_worker(void* context) {
     size_t cmd_len = 0;
 
     while(1) {
+        seader_sam_poll_startup(seader);
         seader_ccid_poll_timeouts(seader, seader_uart);
         uint32_t events =
             furi_thread_flags_wait(WORKER_ALL_RX_EVENTS, FuriFlagWaitAny, furi_ms_to_ticks(1000U));
@@ -172,6 +173,10 @@ int32_t seader_uart_worker(void* context) {
             }
         }
     }
+    furi_thread_flags_set(furi_thread_get_id(seader_uart->tx_thread), WorkerEvtTxStop);
+    furi_thread_join(seader_uart->tx_thread);
+    furi_thread_free(seader_uart->tx_thread);
+
     // the last frame leaves the line before the port is closed
 #ifdef SEADER_USB_TEST_MODE
     seader_test_bridge_unbind_sam();
@@ -180,10 +185,7 @@ int32_t seader_uart_worker(void* context) {
     seader_uart_serial_deinit(seader_uart);
 #endif
 
-    furi_thread_flags_set(furi_thread_get_id(seader_uart->tx_thread), WorkerEvtTxStop);
-    furi_thread_join(seader_uart->tx_thread);
-    furi_thread_free(seader_uart->tx_thread);
-
+    seader_sam_release_probe(seader);
     furi_stream_buffer_free(seader_uart->rx_stream);
     furi_message_queue_free(seader_uart->tx_queue);
     return 0;
@@ -244,8 +246,7 @@ int32_t seader_uart_tx_thread(void* context) {
                 (void*)seader_uart->serial_handle);
             break;
         }
-        if(events & WorkerEvtTxStop) break;
-        if(events & WorkerEvtSamRx) {
+        if(events & (WorkerEvtSamRx | WorkerEvtTxStop)) {
             SeaderUartTxFrame frame = {0};
             while(seader_uart->tx_queue &&
                   furi_message_queue_get(seader_uart->tx_queue, &frame, 0) == FuriStatusOk) {
@@ -259,6 +260,7 @@ int32_t seader_uart_tx_thread(void* context) {
 #endif
             }
         }
+        if(events & WorkerEvtTxStop) break;
     }
     return 0;
 }

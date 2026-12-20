@@ -91,7 +91,7 @@ test-host: test-vectors
 		snmp_response_view.c \
 			uhf_status_label.c \
 			uhf_tag_config_view.c \
-			uhf_snmp_probe.c \
+			snmp_probe_state.c uhf_snmp_probe.c \
 			uhf_frame.c \
 			uhf_logic.c \
 			uhf_routed.c \
@@ -132,7 +132,7 @@ COVERAGE_SOURCES = allocation_policy.c board_identity.c board_power_lifecycle.c 
 	snmp_response_view.c t_1.c t_1_logic.c uart_rx_logic.c uart_tx_logic.c \
 	ui_memory_policy.c \
 	uhf_frame.c uhf_logic.c uhf_release_sequence.c uhf_routed.c \
-	uhf_snmp_probe.c uhf_status_label.c uhf_tag_config_view.c \
+	snmp_probe_state.c uhf_snmp_probe.c uhf_status_label.c uhf_tag_config_view.c \
 	usb_ccid_command_logic.c usb_sam_reader_logic.c usb_test_protocol.c \
 	wiegand_logic.c worker_loop_policy.c
 

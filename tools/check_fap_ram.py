@@ -30,6 +30,7 @@ LIMITS = {
         "seader": 80 * 1024,
         "plugin_loclass": 6 * 1024,
         "plugin_hf": 8 * 1024,
+        "plugin_snmp": 5 * 1024,
         "plugin_uhf": 10 * 1024,
         "plugin_usb_sam_reader": 5 * 1024,
         "plugin_wiegand": 2 * 1024,
@@ -95,6 +96,10 @@ def main():
 
     nm_tool = resolve_tool(args.nm_tool)
     symbols = defined_symbols(args.elf_dir / "seader_d.elf", nm_tool)
+    probe = defined_symbols(args.elf_dir / "plugin_snmp_d.elf", nm_tool)
+    for name in ("seader_snmp_parse_response_view", "seader_uhf_snmp_probe_build_next_request"):
+        if name in symbols or name not in probe:
+            raise SystemExit(f"{name} must reside only in the probe plugin")
     if "seader_trace" in symbols:
         raise SystemExit("Trace logging must be explicitly enabled outside CI builds")
     if "loclass_iclass_calc_div_key" in symbols or "tc_des_cipher_block" in symbols:
