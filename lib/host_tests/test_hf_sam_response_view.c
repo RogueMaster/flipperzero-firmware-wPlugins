@@ -179,6 +179,67 @@ static MunitResult test_ignores_unknown_optional_tags(const MunitParameter param
     return MUNIT_OK;
 }
 
+static MunitResult test_accepts_long_form_ber_lengths(
+    const MunitParameter params[],
+    void* fixture) {
+    (void)params;
+    (void)fixture;
+    assert_nfc_send_vector(
+        "0A140A000000A1810DA1810A800160810102820203E8",
+        "60",
+        0x0002U,
+        1000U,
+        "");
+    return MUNIT_OK;
+}
+
+static MunitResult test_rejects_invalid_arguments_and_ber_lengths(
+    const MunitParameter params[],
+    void* fixture) {
+    (void)params;
+    (void)fixture;
+    SeaderHfSamNfcSendView view = {0};
+    static const uint8_t valid[] = {
+        0, 0, 0, 0, 0, 0, 0xA1, 0x0C, 0xA1, 0x0A, 0x80, 0x00,
+        0x81, 0x01, 0x02, 0x82, 0x03, 0x01, 0x02, 0x03};
+    static const uint8_t indefinite[] = {0, 0, 0, 0, 0, 0, 0xA1, 0x80};
+    static const uint8_t truncated_len[] = {0, 0, 0, 0, 0, 0, 0xA1, 0x82, 0x01};
+    static const uint8_t oversized_len[] = {0, 0, 0, 0, 0, 0, 0xA1, 0x89};
+
+    munit_assert_false(seader_hf_sam_response_view_parse_nfc_send(NULL, 0U, &view));
+    munit_assert_false(
+        seader_hf_sam_response_view_parse_nfc_send(valid, sizeof(valid), NULL));
+    munit_assert_false(seader_hf_sam_response_view_parse_nfc_send(
+        indefinite, sizeof(indefinite), &view));
+    munit_assert_false(seader_hf_sam_response_view_parse_nfc_send(
+        truncated_len, sizeof(truncated_len), &view));
+    munit_assert_false(seader_hf_sam_response_view_parse_nfc_send(
+        oversized_len, sizeof(oversized_len), &view));
+    return MUNIT_OK;
+}
+
+static MunitResult test_rejects_invalid_integer_widths(
+    const MunitParameter params[],
+    void* fixture) {
+    (void)params;
+    (void)fixture;
+    static const char* cases[] = {
+        "0A140A000000A10BA1098001608100820203E8",
+        "0A140A000000A10EA10C8001608103000002820203E8",
+        "0A140A000000A10AA1088001608101028200",
+        "0A140A000000A10FA10D80016081010282050000000001",
+    };
+    uint8_t response[64] = {0};
+    SeaderHfSamNfcSendView view = {0};
+
+    for(size_t i = 0U; i < sizeof(cases) / sizeof(cases[0]); i++) {
+        size_t response_len = test_hex_to_bytes(cases[i], response, sizeof(response));
+        munit_assert_false(
+            seader_hf_sam_response_view_parse_nfc_send(response, response_len, &view));
+    }
+    return MUNIT_OK;
+}
+
 static MunitTest tests[] = {
     {(char*)"/live-seos-vector", test_parses_live_seos_nfc_send_vector, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/older-seos-vector", test_parses_older_seos_nfc_send_vector, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
@@ -189,6 +250,9 @@ static MunitTest tests[] = {
     {(char*)"/reject-missing-timeout", test_rejects_missing_timeout, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/reject-malformed-nested-length", test_rejects_malformed_nested_length, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/ignore-unknown-optional-tags", test_ignores_unknown_optional_tags, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {(char*)"/long-form-lengths", test_accepts_long_form_ber_lengths, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {(char*)"/reject-invalid-ber-lengths", test_rejects_invalid_arguments_and_ber_lengths, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {(char*)"/reject-invalid-integer-widths", test_rejects_invalid_integer_widths, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {NULL, NULL, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
 };
 

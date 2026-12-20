@@ -28,6 +28,9 @@ test-host:
 		lib/host_tests/test_usb_sam_reader_logic.c \
 		lib/host_tests/test_iclass_crypto.c \
 		lib/host_tests/test_plugin_settings.c \
+		lib/host_tests/test_usb_ccid_command_logic.c \
+		lib/host_tests/test_reader_identity.c \
+		lib/host_tests/test_sam_response_policy.c \
 		lib/host_tests/test_uart_tx_logic.c \
 		lib/host_tests/test_uart_rx_logic.c \
 		lib/host_tests/test_t1_existing.c \
@@ -63,6 +66,9 @@ test-host:
 			allocation_policy.c \
 			worker_loop_policy.c \
 		plugin_settings.c \
+		usb_ccid_command_logic.c \
+		reader_identity.c \
+		sam_response_policy.c \
 		credential_sio_label.c \
 		t_1_logic.c \
 		t_1.c \
@@ -98,6 +104,10 @@ test-host:
 		lib/tiny-crypto-c/src/block_modes.c \
 		-o build/host_tests/seader_tests
 	./build/host_tests/seader_tests
+
+test-host-sanitize:
+	ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=halt_on_error=1 $(MAKE) test-host \
+		HOST_TEST_CFLAGS='$(HOST_TEST_CFLAGS) -fsanitize=address,undefined -fno-omit-frame-pointer'
 
 test-asn1-integration:
 	mkdir -p build/host_tests

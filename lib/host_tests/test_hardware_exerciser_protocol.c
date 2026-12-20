@@ -514,6 +514,119 @@ static MunitResult test_uhf_request_parsers(const MunitParameter params[], void*
     return MUNIT_OK;
 }
 
+static MunitResult test_protocol_rejects_invalid_inputs(
+    const MunitParameter params[],
+    void* fixture) {
+    (void)params;
+    (void)fixture;
+    uint8_t out[16] = {0};
+    size_t out_len = 99U;
+    size_t frame_len = 99U;
+    HxRequest request = {0};
+    const uint8_t short_frame[] = {HX_SYNC};
+    const uint8_t non_escape[13] = {HX_SYNC, HX_CTRL, 0x6FU};
+    const uint8_t bad_magic[] = {'N', 'O', HX_PROTOCOL_VERSION, HxOpcodePing};
+
+    munit_assert_false(hx_validate_lrc(out, 0U));
+    munit_assert_int(
+        hx_ccid_frame_state(short_frame, sizeof(short_frame), sizeof(out), &frame_len),
+        ==,
+        HxFrameStateNeedMore);
+    munit_assert_false(hx_ccid_is_escape_frame(non_escape, sizeof(non_escape)));
+    munit_assert_false(hx_parse_request_payload(NULL, 0U, &request));
+    munit_assert_false(hx_parse_request_payload(bad_magic, sizeof(bad_magic), &request));
+    munit_assert_true(hx_copy_response_body((const uint8_t*)"OK", 2U, out, sizeof(out), &out_len));
+    munit_assert_size(out_len, ==, 2U);
+    munit_assert_memory_equal(2U, out, "OK");
+    munit_assert_true(hx_copy_response_body(NULL, 0U, NULL, 0U, &out_len));
+    munit_assert_size(out_len, ==, 0U);
+    munit_assert_size(
+        hx_build_response_payload(HxOpcodePing, HxStatusOk, NULL, 1U, out, sizeof(out)), ==, 0U);
+    return MUNIT_OK;
+}
+
+static MunitResult test_gpio_scalar_and_vector_guards(
+    const MunitParameter params[],
+    void* fixture) {
+    (void)params;
+    (void)fixture;
+    const uint8_t write_body[] = {7U, 1U};
+    const uint8_t pin_body[] = {21U};
+    const uint8_t invalid_vector[] = {4U, 1U, 1U, 2U, 1U, 0U};
+    HxGpioWriteRequest write = {0};
+    uint8_t pin = 0U;
+    HxGpioVectorRequest vector = {0};
+    HxGpioVectorSample sample = {0};
+    munit_assert_true(hx_parse_gpio_write_request(write_body, sizeof(write_body), &write));
+    munit_assert_uint8(write.pin_number, ==, 7U);
+    munit_assert_uint8(write.level, ==, 1U);
+    munit_assert_false(hx_parse_gpio_write_request(write_body, 1U, &write));
+    munit_assert_true(hx_parse_gpio_pin_request(pin_body, sizeof(pin_body), &pin));
+    munit_assert_uint8(pin, ==, 21U);
+    munit_assert_false(hx_parse_gpio_pin_request(pin_body, 0U, &pin));
+    munit_assert_false(hx_parse_gpio_vector_request(invalid_vector, sizeof(invalid_vector), &vector));
+    munit_assert_false(hx_gpio_vector_write_at(NULL, 0U, &write));
+    munit_assert_false(hx_gpio_vector_sample_at(NULL, 0U, &sample));
+    return MUNIT_OK;
+}
+
+static MunitResult test_uhf_frame_guards_and_profiles(
+    const MunitParameter params[],
+    void* fixture) {
+    (void)params;
+    (void)fixture;
+    uint8_t frame[16] = {0};
+    uint8_t payload[2] = {0};
+    size_t length = 0U;
+    munit_assert_uint8(hx_uhf_frame_checksum(NULL, 4U), ==, 0U);
+    munit_assert_false(hx_uhf_build_frame(1U, NULL, 1U, frame, sizeof(frame), &length));
+    munit_assert_false(hx_uhf_build_frame(1U, payload, 1U, frame, 7U, &length));
+    munit_assert_false(hx_uhf_try_parse_frame(NULL, 0U, 0U, 0U, payload, sizeof(payload), &length));
+
+    const uint8_t bad_frames[][8] = {
+        {0xBBU, 0U, 3U, 0U, 1U, 0U, 4U, 0U},
+        {0xBBU, 0U, 3U, 0U, 1U, 0U, 5U, 0x7EU},
+        {0xBBU, 1U, 3U, 0U, 1U, 0U, 5U, 0x7EU},
+    };
+    for(size_t i = 0U; i < sizeof(bad_frames) / sizeof(bad_frames[0]); i++) {
+        munit_assert_false(hx_uhf_try_parse_frame(
+            bad_frames[i], sizeof(bad_frames[i]), 0U, 3U, payload, sizeof(payload), &length));
+    }
+
+    HxUhfProfile profile = hx_uhf_profile_from_versions(NULL, NULL);
+    munit_assert_uint8(profile.family, ==, HxUhfModuleFamilyUnknown);
+    profile = hx_uhf_profile_from_versions("M100 20dBm", "v3");
+    munit_assert_uint8(profile.hardware_class, ==, HxUhfHardwareClass20dBm);
+    return MUNIT_OK;
+}
+
+static MunitResult test_snapshot_power_and_bridge_payloads(
+    const MunitParameter params[],
+    void* fixture) {
+    (void)params;
+    (void)fixture;
+    uint8_t out[16] = {0};
+    const uint8_t snapshot[] = {2U, 1U, 0U, 1U, 1U, 1U, 0U, 0U, 0x34U, 0x12U};
+    munit_assert_size(
+        hx_build_board_snapshot_payload(2U, 1U, 0U, 1U, 1U, 1U, 0U, 0x1234U, out, sizeof(out)),
+        ==,
+        sizeof(snapshot));
+    munit_assert_memory_equal(sizeof(snapshot), out, snapshot);
+    const uint8_t power[] = {1U, 1U, 0U, 0U, 0x78U, 0x56U};
+    munit_assert_size(
+        hx_build_uhf_power_payload(1U, 1U, 0U, 0x5678U, out, sizeof(out)), ==, sizeof(power));
+    munit_assert_memory_equal(sizeof(power), out, power);
+    const uint8_t bridge[] = {1U, 0U, 1U};
+    munit_assert_size(
+        hx_build_uhf_bridge_payload(1U, 0U, 1U, out, sizeof(out)), ==, sizeof(bridge));
+    munit_assert_memory_equal(sizeof(bridge), out, bridge);
+    munit_assert_size(
+        hx_build_board_snapshot_payload(0U, 0U, 0U, 0U, 0U, 0U, 0U, 0U, out, 9U), ==, 0U);
+    munit_assert_size(hx_build_uhf_power_payload(0U, 0U, 0U, 0U, out, 5U), ==, 0U);
+    munit_assert_size(hx_build_uhf_bridge_payload(0U, 0U, 0U, out, 2U), ==, 0U);
+    return MUNIT_OK;
+}
+
 static MunitTest test_hardware_exerciser_protocol_cases[] = {
     {(char*)"/parse-complete-escape-frame",
      test_parse_complete_escape_frame,
@@ -649,6 +762,10 @@ static MunitTest test_hardware_exerciser_protocol_cases[] = {
      NULL,
      MUNIT_TEST_OPTION_NONE,
      NULL},
+    {(char*)"/invalid-inputs", test_protocol_rejects_invalid_inputs, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {(char*)"/gpio-guards", test_gpio_scalar_and_vector_guards, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {(char*)"/uhf-frame-guards", test_uhf_frame_guards_and_profiles, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {(char*)"/status-payloads", test_snapshot_power_and_bridge_payloads, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {NULL, NULL, NULL, NULL, 0, NULL},
 };
 

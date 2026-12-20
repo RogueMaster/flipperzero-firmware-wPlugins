@@ -31,6 +31,9 @@ extern MunitSuite test_hf_sam_response_view_suite;
 extern MunitSuite test_iclass_crypto_suite;
 extern MunitSuite test_usb_sam_reader_logic_suite;
 extern MunitSuite test_plugin_settings_suite;
+extern MunitSuite test_usb_ccid_command_logic_suite;
+extern MunitSuite test_reader_identity_suite;
+extern MunitSuite test_sam_response_policy_suite;
 
 int main(int argc, char* argv[]) {
     MunitSuite child_suites[] = {
@@ -63,6 +66,9 @@ int main(int argc, char* argv[]) {
          MUNIT_SUITE_OPTION_NONE},
         {"/iclass-crypto", test_iclass_crypto_suite.tests, NULL, 1, MUNIT_SUITE_OPTION_NONE},
         {"/plugin-settings", test_plugin_settings_suite.tests, NULL, 1, MUNIT_SUITE_OPTION_NONE},
+        {"/usb-ccid-command", test_usb_ccid_command_logic_suite.tests, NULL, 1, MUNIT_SUITE_OPTION_NONE},
+        {"/reader-identity", test_reader_identity_suite.tests, NULL, 1, MUNIT_SUITE_OPTION_NONE},
+        {"/sam-response-policy", test_sam_response_policy_suite.tests, NULL, 1, MUNIT_SUITE_OPTION_NONE},
         {"/uart-tx", test_uart_tx_logic_suite.tests, NULL, 1, MUNIT_SUITE_OPTION_NONE},
         {"/uart-rx", test_uart_rx_logic_suite.tests, NULL, 1, MUNIT_SUITE_OPTION_NONE},
         {"/snmp", test_snmp_suite.tests, NULL, 1, MUNIT_SUITE_OPTION_NONE},

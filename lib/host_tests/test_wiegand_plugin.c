@@ -64,6 +64,18 @@ static MunitResult test_h10301_vector_and_bounded_description(
     return MUNIT_OK;
 }
 
+static MunitResult test_c1k35s_vector(const MunitParameter params[], void* fixture) {
+    (void)params;
+    (void)fixture;
+    char description[64];
+    const uint64_t bits = 0x0000000400200003ULL;
+    munit_assert_size(seader_wiegand_match_count(35U, bits), ==, 1U);
+    munit_assert_true(
+        seader_wiegand_describe_match(35U, bits, 0U, description, sizeof(description)));
+    munit_assert_string_equal(description, "C1k35s\nFC: 1 CN: 1\n");
+    return MUNIT_OK;
+}
+
 static MunitResult test_reused_description_buffer_stays_per_index(
     const MunitParameter params[],
     void* fixture) {
@@ -91,6 +103,7 @@ static MunitResult test_reused_description_buffer_stays_per_index(
 static MunitTest test_wiegand_plugin_cases[] = {
     {(char*)"/multi-match", test_multi_match_count_and_descriptions, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/h10301-vector", test_h10301_vector_and_bounded_description, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {(char*)"/c1k35s-vector", test_c1k35s_vector, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/out-of-range", test_out_of_range_index_returns_empty_string, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/reused-buffer", test_reused_description_buffer_stays_per_index, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {NULL, NULL, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},

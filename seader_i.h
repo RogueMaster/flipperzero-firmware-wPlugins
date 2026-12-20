@@ -74,6 +74,7 @@
 #include "plugin_settings.h"
 #include "plugin_settings_storage.h"
 #include "plugin_probe.h"
+#include "sam_response_policy.h"
 
 #define WORKER_ALL_RX_EVENTS                                                      \
     (WorkerEvtStop | WorkerEvtRxDone | WorkerEvtCfgChange | WorkerEvtLineCfgSet | \
@@ -127,24 +128,6 @@ typedef struct {
     size_t detected_card_type_count;
     SeaderCredentialType selected_read_type;
 } SeaderHfModeContext;
-
-typedef enum {
-    SeaderSamStateIdle,
-    SeaderSamStateDetectPending,
-    SeaderSamStateConversation,
-    SeaderSamStateFinishing,
-    SeaderSamStateClearPending,
-    SeaderSamStateVersionPending,
-    SeaderSamStateSerialPending,
-    SeaderSamStateCapabilityPending,
-} SeaderSamState;
-
-typedef enum {
-    SeaderSamIntentNone,
-    SeaderSamIntentReadPacs2,
-    SeaderSamIntentConfig,
-    SeaderSamIntentMaintenance,
-} SeaderSamIntent;
 
 struct Seader {
     bool board_power_enabled;

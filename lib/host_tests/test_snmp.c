@@ -636,6 +636,120 @@ static MunitResult test_probe_carrier_no_module(const MunitParameter params[], v
     return MUNIT_OK;
 }
 
+static MunitResult test_probe_builds_every_key_request(
+    const MunitParameter params[],
+    void* fixture) {
+    (void)params;
+    (void)fixture;
+    static const struct {
+        SeaderUhfSnmpProbeStage stage;
+        const uint8_t* oid;
+        size_t oid_len;
+    } cases[] = {
+        {SeaderUhfSnmpProbeStageReadIce, oid_elite_ice, sizeof(oid_elite_ice)},
+        {SeaderUhfSnmpProbeStageReadStandardEncryptionKey,
+         oid_standard_encryption_key,
+         sizeof(oid_standard_encryption_key)},
+        {SeaderUhfSnmpProbeStageReadStandardSignatureKey,
+         oid_standard_signature_key,
+         sizeof(oid_standard_signature_key)},
+        {SeaderUhfSnmpProbeStageReadTagConfig,
+         oid_uhf_tags_config,
+         sizeof(oid_uhf_tags_config)},
+        {SeaderUhfSnmpProbeStageReadMonza4QtKey,
+         oid_monza4qt_access_key,
+         sizeof(oid_monza4qt_access_key)},
+        {SeaderUhfSnmpProbeStageReadHiggs3Key,
+         oid_higgs3_access_key,
+         sizeof(oid_higgs3_access_key)},
+    };
+    SeaderUhfSnmpProbe probe = {0};
+    uint8_t scratch[240] = {0};
+    uint8_t message[176] = {0};
+    size_t message_len = 0U;
+
+    seader_uhf_snmp_probe_init(&probe);
+    memcpy(probe.usm_engine_id_storage, live_engine_id, sizeof(live_engine_id));
+    probe.usm_engine_id_len = sizeof(live_engine_id);
+    memcpy(probe.usm_username_storage, live_username, sizeof(live_username));
+    probe.usm_username_len = sizeof(live_username);
+    probe.usm_engine_boots = 5U;
+    probe.usm_engine_time = 1U;
+
+    for(size_t i = 0U; i < sizeof(cases) / sizeof(cases[0]); i++) {
+        probe.stage = cases[i].stage;
+        munit_assert_true(seader_uhf_snmp_probe_build_next_request(
+            &probe, scratch, sizeof(scratch), message, sizeof(message), &message_len));
+        munit_assert_true(
+            test_bytes_contain(message, message_len, cases[i].oid, cases[i].oid_len));
+    }
+
+    probe.stage = SeaderUhfSnmpProbeStageDone;
+    munit_assert_false(seader_uhf_snmp_probe_build_next_request(
+        &probe, scratch, sizeof(scratch), message, sizeof(message), &message_len));
+    munit_assert_false(seader_uhf_snmp_probe_build_next_request(
+        NULL, scratch, sizeof(scratch), message, sizeof(message), &message_len));
+    return MUNIT_OK;
+}
+
+static MunitResult test_probe_key_error_transitions(
+    const MunitParameter params[],
+    void* fixture) {
+    (void)params;
+    (void)fixture;
+    static const uint8_t missing_key[] = {0x2E, 0x00};
+    static const uint8_t access_denied[] = {0x69, 0x82};
+    SeaderUhfSnmpProbe probe = {0};
+
+    seader_uhf_snmp_probe_init(&probe);
+    probe.stage = SeaderUhfSnmpProbeStageReadMonza4QtKey;
+    probe.has_higgs3 = true;
+    munit_assert_true(
+        seader_uhf_snmp_probe_consume_error(&probe, 0x11U, missing_key, sizeof(missing_key)));
+    munit_assert_false(probe.monza4qt_key_present);
+    munit_assert_int(probe.stage, ==, SeaderUhfSnmpProbeStageReadHiggs3Key);
+    munit_assert_true(
+        seader_uhf_snmp_probe_consume_error(&probe, 0x11U, missing_key, sizeof(missing_key)));
+    munit_assert_false(probe.higgs3_key_present);
+    munit_assert_int(probe.stage, ==, SeaderUhfSnmpProbeStageDone);
+
+    probe.stage = SeaderUhfSnmpProbeStageReadMonza4QtKey;
+    probe.has_higgs3 = false;
+    munit_assert_true(seader_uhf_snmp_probe_consume_error(
+        &probe, 0x06U, access_denied, sizeof(access_denied)));
+    munit_assert_true(probe.monza4qt_key_present);
+    munit_assert_int(probe.stage, ==, SeaderUhfSnmpProbeStageDone);
+
+    probe.stage = SeaderUhfSnmpProbeStageReadTagConfig;
+    munit_assert_true(seader_uhf_snmp_probe_consume_error(&probe, 0xFFU, NULL, 0U));
+    munit_assert_int(probe.stage, ==, SeaderUhfSnmpProbeStageFailed);
+
+    probe.stage = SeaderUhfSnmpProbeStageIdle;
+    munit_assert_false(seader_uhf_snmp_probe_consume_error(&probe, 0xFFU, NULL, 0U));
+    munit_assert_int(probe.stage, ==, SeaderUhfSnmpProbeStageFailed);
+    munit_assert_false(seader_uhf_snmp_probe_consume_error(NULL, 0U, NULL, 0U));
+    munit_assert_false(seader_uhf_snmp_probe_standard_pacs_keys_present(NULL));
+    seader_uhf_snmp_probe_init(NULL);
+    return MUNIT_OK;
+}
+
+static MunitResult test_probe_rejects_invalid_responses(
+    const MunitParameter params[],
+    void* fixture) {
+    (void)params;
+    (void)fixture;
+    static const uint8_t malformed[] = {0x30, 0x82, 0x01};
+    SeaderUhfSnmpProbe probe = {0};
+
+    seader_uhf_snmp_probe_init(&probe);
+    munit_assert_false(
+        seader_uhf_snmp_probe_consume_response(&probe, malformed, sizeof(malformed)));
+    munit_assert_int(probe.stage, ==, SeaderUhfSnmpProbeStageFailed);
+    munit_assert_false(
+        seader_uhf_snmp_probe_consume_response(NULL, malformed, sizeof(malformed)));
+    return MUNIT_OK;
+}
+
 static MunitResult test_parse_new_sam_uhf_config_value(const MunitParameter params[], void* fixture) {
     (void)params;
     (void)fixture;
@@ -671,6 +785,9 @@ static MunitTest test_snmp_cases[] = {
     {(char*)"/probe-pdu-error-standard-pacs", test_probe_pdu_error_marks_standard_pacs_keys_missing, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/probe-no-uhf", test_probe_no_uhf, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/probe-carrier-no-module", test_probe_carrier_no_module, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {(char*)"/probe-build-key-requests", test_probe_builds_every_key_request, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {(char*)"/probe-key-error-transitions", test_probe_key_error_transitions, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {(char*)"/probe-invalid-responses", test_probe_rejects_invalid_responses, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/probe-runtime-buffers", test_probe_full_sequence_succeeds_with_runtime_sized_buffers, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/bounded-get-data", test_get_data_request_fits_bounded_transport_buffer, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/tag-config", test_tag_config_view_extracts_known_entries, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},

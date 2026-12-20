@@ -83,6 +83,46 @@ static MunitResult test_recv_malformed_wtx_rejected(const MunitParameter params[
     return MUNIT_OK;
 }
 
+static MunitResult test_recv_resynch_request_resets_and_responds(
+    const MunitParameter params[],
+    void* fixture) {
+    (void)params;
+    (void)fixture;
+    SeaderUartBridge uart = {0};
+    SeaderWorker worker = {0};
+    Seader seader = make_test_seader(&uart, &worker);
+    t1_host_test_reset();
+    uart.t1.send_pcb = 0x40U;
+    uart.t1.recv_pcb = 0x40U;
+    uint8_t request[] = {0x00U, 0xC0U, 0x00U, 0x00U};
+    seader_add_lrc(request, 3U);
+    CCID_Message message = {.payload = request, .dwLength = sizeof(request)};
+    munit_assert_false(seader_recv_t1(&seader, &message));
+    munit_assert_uint8(uart.t1.send_pcb, ==, SEADER_T1_PCB_SEQUENCE_BIT);
+    munit_assert_uint8(uart.t1.recv_pcb, ==, 0U);
+    munit_assert_size(g_t1_host_test_state.xfrblock_call_count, ==, 1U);
+    munit_assert_uint8(g_t1_host_test_state.last_frame[1], ==, 0xE0U);
+    munit_assert_uint8(g_t1_host_test_state.last_frame[2], ==, 0U);
+    return MUNIT_OK;
+}
+
+static MunitResult test_recv_unsolicited_s_block_response_is_ignored(
+    const MunitParameter params[],
+    void* fixture) {
+    (void)params;
+    (void)fixture;
+    SeaderUartBridge uart = {0};
+    SeaderWorker worker = {0};
+    Seader seader = make_test_seader(&uart, &worker);
+    t1_host_test_reset();
+    uint8_t response[] = {0x00U, 0xE3U, 0x01U, 0x02U, 0x00U};
+    seader_add_lrc(response, 4U);
+    CCID_Message message = {.payload = response, .dwLength = sizeof(response)};
+    munit_assert_true(seader_recv_t1(&seader, &message));
+    munit_assert_size(g_t1_host_test_state.xfrblock_call_count, ==, 0U);
+    return MUNIT_OK;
+}
+
 static MunitResult test_recv_malformed_ifs_rejected(const MunitParameter params[], void* fixture) {
     (void)params;
     (void)fixture;
@@ -392,6 +432,8 @@ static MunitTest test_t1_regression_cases[] = {
      NULL,
      MUNIT_TEST_OPTION_NONE,
      NULL},
+    {(char*)"/recv/resynch-request", test_recv_resynch_request_resets_and_responds, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {(char*)"/recv/unsolicited-s-response", test_recv_unsolicited_s_block_response_is_ignored, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/recv/malformed-ifs-len-zero-rejected",
      test_recv_malformed_ifs_rejected,
      NULL,

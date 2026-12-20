@@ -449,7 +449,7 @@ size_t hx_build_response_payload(
     size_t out_cap) {
     const size_t total_len = 5U + body_len;
 
-    if(!out || out_cap < total_len) {
+    if(!out || out_cap < total_len || (body_len > 0U && !body)) {
         return 0U;
     }
 

@@ -36,6 +36,7 @@ App(
       "!usb_sam_reader_fal",
       "!usb_sam_reader_logic.c",
       "!usb_ccid_reader.c",
+      "!usb_ccid_command_logic.c",
       "!uhf_module.c",
       "!uhf_uart.c",
       "!uhf_frame.c",
@@ -88,6 +89,7 @@ App(
         "usb_sam_reader_fal/usb_sam_reader.c",
         "usb_sam_reader_logic.c",
         "usb_ccid_reader.c",
+        "usb_ccid_command_logic.c",
     ],
     fal_embedded=True,
 )

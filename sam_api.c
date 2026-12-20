@@ -274,21 +274,17 @@ static SeaderSamIntent seader_sam_card_intent(const Seader* seader) {
 }
 
 bool seader_sam_can_accept_card(const Seader* seader) {
-    return seader->sam_state == SeaderSamStateIdle;
+    return seader_sam_state_can_accept_card(seader->sam_state);
 }
 
 bool seader_sam_has_active_card(const Seader* seader) {
-    return seader->sam_state == SeaderSamStateDetectPending ||
-           seader->sam_state == SeaderSamStateConversation ||
-           seader->sam_state == SeaderSamStateFinishing;
+    return seader_sam_state_has_active_card(seader->sam_state);
 }
 
 // version, serial number and key probe that follow every ATR, SAM not reported taken out
 bool seader_sam_is_starting_up(const Seader* seader) {
-    return seader->uart && seader->uart->ccid.has_sam &&
-           (seader->sam_state == SeaderSamStateVersionPending ||
-            seader->sam_state == SeaderSamStateSerialPending ||
-            seader->sam_state == SeaderSamStateCapabilityPending);
+    return seader_sam_state_is_starting_up(
+        seader->uart && seader->uart->ccid.has_sam, seader->sam_state);
 }
 
 void seader_sam_force_idle_for_recovery(Seader* seader) {
@@ -1091,20 +1087,23 @@ static void seader_abort_active_read(Seader* seader) {
 }
 
 bool seader_parse_sam_response2(Seader* seader, SamResponse2_t* samResponse) {
+    if(!seader_sam_pacs_response_allowed(
+           seader->sam_state,
+           seader->sam_intent,
+           samResponse->present == SamResponse2_PR_pacs)) {
+        SEADER_LOG_W(
+            TAG,
+            "Unexpected pacs2 response in state=%d intent=%d present=%d",
+            seader->sam_state,
+            seader->sam_intent,
+            samResponse->present);
+        seader_abort_active_read(seader);
+        return false;
+    }
+
     switch(samResponse->present) {
     case SamResponse2_PR_pacs:
         SEADER_VERBOSE_I(TAG, "samResponse2 SamResponse2_PR_pacs");
-        if((seader->sam_state != SeaderSamStateConversation &&
-            seader->sam_state != SeaderSamStateFinishing) ||
-           seader->sam_intent != SeaderSamIntentReadPacs2) {
-            SEADER_LOG_W(
-                TAG,
-                "Unexpected pacs2 response in state=%d intent=%d",
-                seader->sam_state,
-                seader->sam_intent);
-            seader_abort_active_read(seader);
-            break;
-        }
         Pacs2_t pacs2 = samResponse->choice.pacs;
         OCTET_STRING_t* pacs = pacs2.bits;
 
@@ -1148,13 +1147,7 @@ bool seader_parse_sam_response2(Seader* seader, SamResponse2_t* samResponse) {
                 seader, SeaderHfReadFailureReasonProtocolError, NULL);
         }
         break;
-    case SamResponse2_PR_NOTHING:
-        SEADER_VERBOSE_I(TAG, "samResponse2 SamResponse2_PR_NOTHING");
-        seader_abort_active_read(seader);
-        break;
     default:
-        SEADER_VERBOSE_I(TAG, "Unknown samResponse2 %d", samResponse->present);
-        seader_abort_active_read(seader);
         break;
     }
 
@@ -1164,32 +1157,26 @@ bool seader_parse_sam_response2(Seader* seader, SamResponse2_t* samResponse) {
 bool seader_parse_sam_response(Seader* seader, SamResponse_t* samResponse) {
     SeaderWorker* seader_worker = seader_get_active_worker(seader);
 
-    switch(seader->sam_state) {
-    case SeaderSamStateConversation:
-    case SeaderSamStateFinishing:
-        if(seader->sam_intent == SeaderSamIntentConfig) {
-            SEADER_LOG_I(TAG, "samResponse config");
-            if(seader_worker) {
-                seader_worker->stage = SeaderPollerEventTypeFail;
-            }
-            seader_sam_set_state(
-                seader, SeaderSamStateIdle, SeaderSamIntentNone, SamCommand_PR_NOTHING);
-        } else {
-            SEADER_LOG_W(TAG, "Unexpected samResponse intent=%d", seader->sam_intent);
-            seader_abort_active_read(seader);
+    switch(seader_sam_response_action(seader->sam_state, seader->sam_intent)) {
+    case SeaderSamResponseActionFinishConfig:
+        SEADER_LOG_I(TAG, "samResponse config");
+        if(seader_worker) {
+            seader_worker->stage = SeaderPollerEventTypeFail;
         }
+        seader_sam_set_state(
+            seader, SeaderSamStateIdle, SeaderSamIntentNone, SamCommand_PR_NOTHING);
         break;
-    case SeaderSamStateVersionPending:
+    case SeaderSamResponseActionParseVersion:
         SEADER_LOG_I(TAG, "samResponse version");
         seader_parse_version(seader, samResponse->buf, samResponse->size);
         seader_worker_send_serial_number(seader);
         break;
-    case SeaderSamStateSerialPending:
+    case SeaderSamResponseActionParseSerial:
         SEADER_LOG_I(TAG, "samResponse serial");
         seader_parse_serial_number(seader, samResponse->buf, samResponse->size);
         seader_start_snmp_probe(seader);
         break;
-    case SeaderSamStateCapabilityPending:
+    case SeaderSamResponseActionConsumeCapability:
         SEADER_VERBOSE_I(TAG, "samResponse processSNMPMessage");
         if(!seader_uhf_snmp_probe_consume_response(
                &seader->snmp_probe, samResponse->buf, samResponse->size)) {
@@ -1222,18 +1209,15 @@ bool seader_parse_sam_response(Seader* seader, SamResponse_t* samResponse) {
             seader_finish_failed_snmp_probe(seader);
         }
         break;
-    case SeaderSamStateDetectPending:
+    case SeaderSamResponseActionProcessConfigCard:
         SEADER_VERBOSE_I(TAG, "samResponse cardDetected");
-        if(seader->sam_intent == SeaderSamIntentConfig) {
-            seader_send_process_config_card(seader);
-        } else if(seader->sam_intent == SeaderSamIntentReadPacs2) {
-            seader_send_request_pacs2(seader);
-        } else {
-            SEADER_LOG_W(TAG, "Unexpected detect intent=%d", seader->sam_intent);
-            seader_abort_active_read(seader);
-        }
+        seader_send_process_config_card(seader);
         break;
-    case SeaderSamStateClearPending:
+    case SeaderSamResponseActionRequestPacs:
+        SEADER_VERBOSE_I(TAG, "samResponse cardDetected");
+        seader_send_request_pacs2(seader);
+        break;
+    case SeaderSamResponseActionClearCard:
         SEADER_VERBOSE_I(TAG, "samResponse clear-detected-card ack");
         seader_trace(
             TAG,
@@ -1242,12 +1226,12 @@ bool seader_parse_sam_response(Seader* seader, SamResponse_t* samResponse) {
         seader_sam_set_state(
             seader, SeaderSamStateIdle, SeaderSamIntentNone, SamCommand_PR_NOTHING);
         break;
-    case SeaderSamStateIdle:
+    case SeaderSamResponseActionIgnore:
         SEADER_LOG_W(TAG, "Unexpected samResponse while idle");
         SEADER_VERBOSE_HEX(
             FuriLogLevelDebug, TAG, "Unexpected samResponse", samResponse->buf, samResponse->size);
         break;
-    default:
+    case SeaderSamResponseActionAbort:
         SEADER_LOG_W(TAG, "Unhandled sam state %d", seader->sam_state);
         seader_abort_active_read(seader);
         break;

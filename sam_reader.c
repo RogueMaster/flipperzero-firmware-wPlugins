@@ -45,23 +45,12 @@ struct SeaderReader {
     void* plugin_context;
 };
 
-void seader_reader_config_default(SeaderReaderConfig* cfg) {
-    furi_check(cfg);
-    memset(cfg, 0, sizeof(*cfg));
-    cfg->vid = SEADER_READER_DEFAULT_VID;
-    cfg->pid = SEADER_READER_DEFAULT_PID;
-    strncpy(cfg->manufacturer, SEADER_READER_DEFAULT_MANUF, SEADER_READER_NAME_MAX - 1);
-    strncpy(cfg->product, SEADER_READER_DEFAULT_PRODUCT, SEADER_READER_NAME_MAX - 1);
-}
-
 /* -------------------- Persisted identity (name + PID) -------------------- */
 
 void seader_reader_settings_load(Seader* seader) {
     furi_check(seader);
-    /* Defaults first. */
-    strlcpy(seader->reader_manufacturer, SEADER_READER_DEFAULT_MANUF, SEADER_READER_NAME_MAX);
-    strlcpy(seader->reader_product, SEADER_READER_DEFAULT_PRODUCT, SEADER_READER_NAME_MAX);
-    seader->reader_pid = SEADER_READER_DEFAULT_PID;
+    SeaderReaderConfig identity;
+    seader_reader_config_default(&identity);
 
     Storage* storage = furi_record_open(RECORD_STORAGE);
     FlipperFormat* file = flipper_format_file_alloc(storage);
@@ -74,17 +63,18 @@ void seader_reader_settings_load(Seader* seader) {
            version != seader_reader_cfg_version)
             break;
         if(flipper_format_read_string(file, "Manufacturer", tmp)) {
-            strlcpy(
-                seader->reader_manufacturer, furi_string_get_cstr(tmp), SEADER_READER_NAME_MAX);
+            seader_reader_identity_apply(&identity, furi_string_get_cstr(tmp), NULL, 0U, false);
         }
         if(flipper_format_read_string(file, "Product", tmp)) {
-            strlcpy(seader->reader_product, furi_string_get_cstr(tmp), SEADER_READER_NAME_MAX);
+            seader_reader_identity_apply(&identity, NULL, furi_string_get_cstr(tmp), 0U, false);
         }
         uint32_t pid = 0;
-        if(flipper_format_read_uint32(file, "PID", &pid, 1) && pid != 0 && pid <= 0xFFFF) {
-            seader->reader_pid = (uint16_t)pid;
-        }
+        const bool has_pid = flipper_format_read_uint32(file, "PID", &pid, 1);
+        seader_reader_identity_apply(&identity, NULL, NULL, pid, has_pid);
     } while(false);
+    strlcpy(seader->reader_manufacturer, identity.manufacturer, SEADER_READER_NAME_MAX);
+    strlcpy(seader->reader_product, identity.product, SEADER_READER_NAME_MAX);
+    seader->reader_pid = identity.pid;
     furi_string_free(tmp);
     flipper_format_free(file);
     furi_record_close(RECORD_STORAGE);
