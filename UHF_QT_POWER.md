@@ -45,6 +45,22 @@ are arriving, but the immediate QT read still returned `0x4000`. These tests nar
 the problem without proving whether the firmware cycles RF between commands or
 handles volatile QT incorrectly.
 
+The YRM100 SDK's C# source has an `INTERNAL_DEV` block with `FD` (read SFR),
+`FB` (read memory), `FE` (write SFR), `EC` (initialize SFR), and `55` (test reset).
+The distributed V2.2 GUI DLL omits the diagnostic builders; the SDK's debug DLL
+includes them. With RF off, the attached M100 V2.3.5 returned `FF/17` (unknown
+command) for reads of SFR `0x81`, SFR `0x90`, and 16 bytes at `0x0000`, `0x0100`,
+and `0x1000`. Version queries succeeded before and after. Thus the documented
+UART application on this module does not provide program/data memory readback
+through those diagnostic opcodes. The raw frames are in
+`lib/host_tests/vectors/yrm100_diagnostic_reads_rejected.json`.
+
+Sending the QT write and subsequent QT read or private TID read in one UART burst
+did not produce reliable paired responses. Each trial returned only one frame,
+sometimes the write response and sometimes the later command response. This is
+not a valid way to preserve tag state across operations. The raw trials are in
+`lib/host_tests/vectors/uhf_current_test_credential_pipelined_qt.json`.
+
 A safe control wrote the already active public QT control `0x4000` with Persistence
 `1` on this bench tag. The M100 returned `E6/00`, and QT Read remained `0x4000`
 before and after. This confirms that the same tag, password, selection, and M100 QT

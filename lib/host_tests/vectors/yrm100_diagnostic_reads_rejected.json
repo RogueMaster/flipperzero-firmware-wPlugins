@@ -1,0 +1,42 @@
+{
+  "module_software_version": "V2.3.5",
+  "rf_state": "off",
+  "operations": {
+    "rf_off": {
+      "request": "bb00b0000100b17e",
+      "response": "bb01b0000100b27e"
+    },
+    "version_before": {
+      "request": "bb0003000101057e",
+      "response": "bb010300070156322e332e35587e"
+    },
+    "read_sfr_81": {
+      "request": "bb00fd0001817f7e",
+      "response": "bb01ff000117187e"
+    },
+    "read_sfr_90": {
+      "request": "bb00fd0001908e7e",
+      "response": "bb01ff000117187e"
+    },
+    "read_mem_0000_16": {
+      "request": "bb00fb00030000100e7e",
+      "response": "bb01ff000117187e"
+    },
+    "read_mem_0100_16": {
+      "request": "bb00fb00030100100f7e",
+      "response": "bb01ff000117187e"
+    },
+    "read_mem_1000_16": {
+      "request": "bb00fb00031000101e7e",
+      "response": "bb01ff000117187e"
+    },
+    "version_after": {
+      "request": "bb0003000101057e",
+      "response": "bb010300070156322e332e35587e"
+    },
+    "rf_off_final": {
+      "request": "bb00b0000100b17e",
+      "response": "bb01b0000100b27e"
+    }
+  }
+}
