@@ -104,11 +104,13 @@ void seader_scene_read_card_success_on_enter(void* context) {
 
     widget_add_string_element(
         widget, 64, 5, AlignCenter, AlignCenter, FontPrimary, furi_string_get_cstr(type_str));
+    const bool uhf_result = credential->type == SeaderCredentialTypeUhf &&
+                            credential->bit_length > 0;
     if(credential->bit_length > 0) {
         widget_add_string_element(
             widget,
             64,
-            24,
+            uhf_result ? 22 : 24,
             AlignCenter,
             AlignCenter,
             FontSecondary,
@@ -116,7 +118,7 @@ void seader_scene_read_card_success_on_enter(void* context) {
         widget_add_string_element(
             widget,
             64,
-            36,
+            uhf_result ? 33 : 36,
             AlignCenter,
             AlignCenter,
             FontSecondary,
@@ -126,17 +128,11 @@ void seader_scene_read_card_success_on_enter(void* context) {
         widget_add_text_scroll_element(
             widget, 4, 17, 120, 29, furi_string_get_cstr(bitlength_str));
     }
-    if(credential->type == SeaderCredentialTypeUhf && credential->bit_length > 0) {
+    if(uhf_result) {
         furi_string_set(
             sio_str, seader->uhf_relock_warning ? seader_label_keep_tag : seader_label_relocked);
         widget_add_string_element(
-            widget,
-            64,
-            seader->uhf_relock_warning ? 48 : 47,
-            AlignCenter,
-            AlignCenter,
-            FontSecondary,
-            furi_string_get_cstr(sio_str));
+            widget, 64, 44, AlignCenter, AlignCenter, FontSecondary, furi_string_get_cstr(sio_str));
     } else if(seader_sio_label_format(
                   credential->sio[0] == 0x30,
                   seader_credential_is_picopass_sio_context(credential),
