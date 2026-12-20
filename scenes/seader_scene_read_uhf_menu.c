@@ -1,17 +1,15 @@
 #include "../seader_i.h"
-#include "../trace_log.h"
-
-#define TAG "SeaderSceneReadUhfMenu"
 
 enum SubmenuIndex {
     SubmenuIndexSio,
     SubmenuIndexEpc,
     SubmenuIndexTid,
+    SubmenuIndexRelock,
     SubmenuIndexNoModule,
 };
 
 static bool seader_scene_read_uhf_menu_sam_has_keys(const Seader* seader) {
-    return seader->snmp_probe.monza4qt_key_present || seader->snmp_probe.higgs3_key_present;
+    return seader_uhf_snmp_probe_can_attempt_sio(&seader->snmp_probe);
 }
 
 static void seader_scene_read_uhf_menu_submenu_callback(void* context, uint32_t index) {
@@ -22,18 +20,18 @@ static void seader_scene_read_uhf_menu_submenu_callback(void* context, uint32_t 
 void seader_scene_read_uhf_menu_on_enter(void* context) {
     Seader* seader = context;
     Submenu* submenu = seader_get_submenu(seader);
-    if(!submenu) {
-        return;
-    }
 
     seader->uhf_read_mode = SeaderUhfReadModeNone;
     const bool module_present = seader_uhf_session_begin(seader);
+    // The menu only probes availability. Reacquire when a read actually starts.
+    if(module_present) seader_uhf_session_end(seader);
 
     submenu_reset(submenu);
     if(module_present) {
         submenu_add_item(
             submenu,
-            seader_scene_read_uhf_menu_sam_has_keys(seader) ? "Read SIO" : "SAM lacks UHF keys",
+            seader_scene_read_uhf_menu_sam_has_keys(seader) ? "Read SIO" :
+                                                              seader_label_no_uhf_config,
             SubmenuIndexSio,
             seader_scene_read_uhf_menu_submenu_callback,
             seader);
@@ -49,12 +47,23 @@ void seader_scene_read_uhf_menu_on_enter(void* context) {
             SubmenuIndexTid,
             seader_scene_read_uhf_menu_submenu_callback,
             seader);
+        if(seader_scene_read_uhf_menu_sam_has_keys(seader)) {
+            submenu_add_item(
+                submenu,
+                seader_label_retry_relock,
+                SubmenuIndexRelock,
+                seader_scene_read_uhf_menu_submenu_callback,
+                seader);
+        }
         submenu_set_selected_item(
-            submenu, scene_manager_get_scene_state(seader->scene_manager, SeaderSceneReadUhfMenu));
+            submenu,
+            seader->uhf_relock_warning && seader->uhf_relock_target_len ?
+                SubmenuIndexRelock :
+                scene_manager_get_scene_state(seader->scene_manager, SeaderSceneReadUhfMenu));
     } else {
         submenu_add_item(
             submenu,
-            "UHF module not found",
+            "UHF unavailable",
             SubmenuIndexNoModule,
             seader_scene_read_uhf_menu_submenu_callback,
             seader);
@@ -78,6 +87,9 @@ bool seader_scene_read_uhf_menu_on_event(void* context, SceneManagerEvent event)
             consumed = true;
         } else if(event.event == SubmenuIndexTid) {
             mode = SeaderUhfReadModeTid;
+            consumed = true;
+        } else if(event.event == SubmenuIndexRelock) {
+            if(seader_scene_read_uhf_menu_sam_has_keys(seader)) mode = SeaderUhfReadModeRelock;
             consumed = true;
         } else if(event.event == SubmenuIndexNoModule) {
             consumed = true;

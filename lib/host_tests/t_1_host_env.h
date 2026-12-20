@@ -67,6 +67,7 @@ typedef struct CCID_Message {
 void seader_ccid_XfrBlock(SeaderUartBridge* seader_uart, uint8_t* data, size_t len);
 bool seader_worker_process_sam_message(Seader* seader, uint8_t* apdu, uint32_t len);
 void seader_worker_send_version(Seader* seader);
+bool seader_apdu_runner_fail(Seader* seader);
 void seader_abort_active_read_with_reason(
     Seader* seader,
     SeaderHfReadFailureReason reason,
@@ -92,8 +93,10 @@ typedef struct {
 extern T1HostTestState g_t1_host_test_state;
 
 void t1_host_test_reset(void);
+void seader_send_t1_chunk(SeaderUartBridge* seader_uart, uint8_t pcb, uint8_t* chunk, size_t len);
 
-void seader_send_t1(SeaderUartBridge* seader_uart, uint8_t* apdu, size_t len);
+bool seader_send_get_response(SeaderUartBridge* uart, uint8_t le);
+bool seader_send_t1(SeaderUartBridge* seader_uart, uint8_t* apdu, size_t len);
 bool seader_recv_t1(Seader* seader, CCID_Message* message);
 void seader_t_1_set_IFSD(Seader* seader);
 void seader_t_1_reset(SeaderUartBridge* seader_uart);

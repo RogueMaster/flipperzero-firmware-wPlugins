@@ -1,7 +1,18 @@
 #include "../seader_i.h"
-#include "../trace_log.h"
+#include "../resource_instrumentation.h"
 
-#define TAG "SeaderSceneReadUhfResult"
+static void
+    seader_uhf_result_error_lines(const char* error, FuriString* first, FuriString* second) {
+    if(!error || !error[0]) return;
+    char first_line[32];
+    size_t first_len = strcspn(error, "\n");
+    if(first_len >= sizeof(first_line)) first_len = sizeof(first_line) - 1U;
+    memcpy(first_line, error, first_len);
+    first_line[first_len] = '\0';
+    furi_string_set(first, first_line);
+    const char* next = strchr(error, '\n');
+    if(next && next[1]) furi_string_set(second, next + 1U);
+}
 
 static void seader_scene_read_uhf_result_widget_callback(
     GuiButtonType result,
@@ -15,40 +26,67 @@ static void seader_scene_read_uhf_result_widget_callback(
 
 void seader_scene_read_uhf_result_on_enter(void* context) {
     Seader* seader = context;
+    if(seader->uhf_read_mode == SeaderUhfReadModeRelock) {
+        seader_resource_instrumentation_transition(SeaderResourceCheckpointRelockDone);
+    }
     Widget* widget = seader_get_widget(seader);
-    if(!widget) {
-        SEADER_LOG_E(TAG, "Widget view unavailable");
-        return;
-    }
-    if(!seader_temp_strings_ensure(seader, 3U)) {
-        SEADER_LOG_E(TAG, "Temp string allocation failed");
-        return;
-    }
-    FuriString* line1 = seader->temp_string1;
-    FuriString* line2 = seader->temp_string2;
-    FuriString* line3 = seader->temp_string3;
+    seader_temp_strings_ensure(seader, 3U);
+    FuriString* line1 = seader->temp_strings[0];
+    FuriString* line2 = seader->temp_strings[1];
+    FuriString* line3 = seader->temp_strings[2];
 
     widget_reset(widget);
-    furi_string_printf(
-        line1, "UHF %s", seader->uhf_result_label[0] ? seader->uhf_result_label : "Data");
+    const bool relock = seader->uhf_read_mode == SeaderUhfReadModeRelock;
+    if(relock) {
+        furi_string_set(
+            line1, seader->uhf_relock_success ? seader_label_relocked : "Relock unconfirmed");
+    } else {
+        furi_string_printf(
+            line1, "UHF %s", seader->uhf_result_label[0] ? seader->uhf_result_label : "Data");
+    }
     furi_string_reset(line2);
     furi_string_reset(line3);
 
     // 12 bytes a line: a 96-bit EPC or TID fits on one
-    for(size_t i = 0; i < seader->uhf_result_len; i++) {
+    for(size_t i = 0; !relock && i < seader->uhf_result_len; i++) {
         FuriString* target = i < 12U ? line2 : line3;
         furi_string_cat_printf(target, "%02X", seader->uhf_result_data[i]);
     }
-    if(seader->uhf_result_len == 0U) {
-        furi_string_set(line2, "Read failed");
+    if(relock) {
+        furi_string_set(
+            line2, seader->uhf_relock_success ? "Public mode confirmed" : seader_label_keep_tag);
+        if(!seader->uhf_relock_success) {
+            if(seader->read_error[0]) {
+                seader_uhf_result_error_lines(seader->read_error, line2, line3);
+                furi_string_set(line3, seader_label_keep_tag);
+            } else {
+                furi_string_set(line3, seader_label_retry_relock);
+            }
+        } else {
+            notification_message(seader->notifications, &sequence_success);
+        }
+        if(!seader->uhf_relock_success)
+            notification_message(seader->notifications, &sequence_error);
+    } else if(seader->uhf_result_len == 0U) {
+        furi_string_set(line2, seader_label_read_failed);
+        seader_uhf_result_error_lines(seader->read_error, line2, line3);
+        notification_message(seader->notifications, &sequence_error);
     } else {
         notification_message(seader->notifications, &sequence_success);
     }
 
     widget_add_button_element(
-        widget, GuiButtonTypeLeft, "Retry", seader_scene_read_uhf_result_widget_callback, seader);
+        widget,
+        GuiButtonTypeLeft,
+        relock ? "Relock" : seader_label_retry,
+        seader_scene_read_uhf_result_widget_callback,
+        seader);
     widget_add_button_element(
-        widget, GuiButtonTypeRight, "Back", seader_scene_read_uhf_result_widget_callback, seader);
+        widget,
+        GuiButtonTypeRight,
+        seader_label_back,
+        seader_scene_read_uhf_result_widget_callback,
+        seader);
     widget_add_string_element(
         widget, 64, 10, AlignCenter, AlignCenter, FontPrimary, furi_string_get_cstr(line1));
     widget_add_string_element(

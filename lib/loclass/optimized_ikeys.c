@@ -58,8 +58,9 @@ From "Dismantling iclass":
 #include <stdint.h>
 #include <stdbool.h>
 #include <inttypes.h>
-#include <mbedtls/des.h>
+#include <string.h>
 #include "optimized_cipherutils.h"
+#include "seader_iclass_crypto.h"
 
 static const uint8_t loclass_pi[35] = {0x0F, 0x17, 0x1B, 0x1D, 0x1E, 0x27, 0x2B, 0x2D, 0x2E,
                                        0x33, 0x35, 0x39, 0x36, 0x3A, 0x3C, 0x47, 0x4B, 0x4D,
@@ -303,15 +304,13 @@ void loclass_hash0(uint64_t c, uint8_t k[8]) {
  * @param div_key
  */
 void loclass_diversifyKey(const uint8_t* csn, const uint8_t* key, uint8_t* div_key) {
-    mbedtls_des_context loclass_ctx_enc;
-
-    // Prepare the DES key
-    mbedtls_des_setkey_enc(&loclass_ctx_enc, key);
-
     uint8_t crypted_csn[8] = {0};
 
     // Calculate DES(CSN, KEY)
-    mbedtls_des_crypt_ecb(&loclass_ctx_enc, csn, crypted_csn);
+    if(!seader_iclass_des_encrypt_block(key, csn, crypted_csn)) {
+        memset(div_key, 0, 8);
+        return;
+    }
 
     //Calculate HASH0(DES))
     uint64_t c_csn = loclass_x_bytes_to_num(crypted_csn, sizeof(crypted_csn));

@@ -1,6 +1,10 @@
 #include "seader_i.h"
 #include "trace_log.h"
 #include "uart_rx_logic.h"
+#ifdef SEADER_USB_TEST_MODE
+#include "usb_test_bridge.h"
+#include "usb_test_protocol.h"
+#endif
 
 #define TAG                              "SeaderUART"
 #define BAUDRATE_DEFAULT                 115200
@@ -21,7 +25,13 @@ static void seader_uart_on_irq_rx_dma_cb(
                 handle,
                 data,
                 (size > FURI_HAL_SERIAL_DMA_BUFFER_SIZE) ? FURI_HAL_SERIAL_DMA_BUFFER_SIZE : size);
-            furi_stream_buffer_send(seader_uart->rx_stream, data, ret, 0);
+            if(ret == 0U) {
+                seader_uart->rx_overflow = true;
+                break;
+            }
+            if(furi_stream_buffer_send(seader_uart->rx_stream, data, ret, 0) != ret) {
+                seader_uart->rx_overflow = true;
+            }
             size -= ret;
         };
         furi_thread_flags_set(furi_thread_get_id(seader_uart->thread), WorkerEvtRxDone);
@@ -33,6 +43,8 @@ void seader_uart_disable(SeaderUartBridge* seader_uart) {
     furi_thread_flags_set(furi_thread_get_id(seader_uart->thread), WorkerEvtStop);
     furi_thread_join(seader_uart->thread);
     furi_thread_free(seader_uart->thread);
+    // No worker can still be using a pending retry or partial reply.
+    seader_t_1_reset(seader_uart);
     free(seader_uart);
 }
 
@@ -71,8 +83,8 @@ size_t seader_uart_process_buffer(Seader* seader, uint8_t* cmd, size_t cmd_len) 
 }
 
 int32_t seader_uart_worker(void* context) {
-    Seader* seader = (Seader*)context;
-    SeaderUartBridge* seader_uart = seader->uart;
+    SeaderUartBridge* seader_uart = (SeaderUartBridge*)context;
+    Seader* seader = seader_uart->owner;
     furi_thread_set_current_priority(FuriThreadPriorityHighest);
 
     memcpy(&seader_uart->cfg, &seader_uart->cfg_new, sizeof(SeaderUartConfig));
@@ -82,10 +94,14 @@ int32_t seader_uart_worker(void* context) {
         furi_message_queue_alloc(SEADER_UART_TX_QUEUE_DEPTH, sizeof(SeaderUartTxFrame));
 
     seader_uart->tx_thread = furi_thread_alloc_ex(
-        "SeaderUartTxWorker", SEADER_UART_TX_WORKER_STACK_SIZE, seader_uart_tx_thread, seader);
+        "SeaderUartTxWorker", SEADER_UART_TX_WORKER_STACK_SIZE, seader_uart_tx_thread, seader_uart);
 
+#ifdef SEADER_USB_TEST_MODE
+    seader_test_bridge_bind_sam(seader_uart->rx_stream, seader_uart->thread);
+#else
     seader_uart_serial_init(seader_uart, seader_uart->cfg.uart_ch);
     furi_hal_serial_set_br(seader_uart->serial_handle, seader_uart->cfg.baudrate);
+#endif
 
     furi_thread_start(seader_uart->tx_thread);
 
@@ -93,8 +109,14 @@ int32_t seader_uart_worker(void* context) {
     size_t cmd_len = 0;
 
     while(1) {
+        seader_sam_poll_startup(seader);
+        seader_ccid_poll_timeouts(seader, seader_uart);
         uint32_t events =
-            furi_thread_flags_wait(WORKER_ALL_RX_EVENTS, FuriFlagWaitAny, FuriWaitForever);
+            furi_thread_flags_wait(WORKER_ALL_RX_EVENTS, FuriFlagWaitAny, furi_ms_to_ticks(1000U));
+        if(events == FuriFlagErrorTimeout) {
+            seader_ccid_poll_timeouts(seader, seader_uart);
+            continue;
+        }
         if(events & FuriFlagError) {
             SEADER_LOG_E(
                 TAG,
@@ -110,6 +132,13 @@ int32_t seader_uart_worker(void* context) {
             break;
         }
         if(events & (WorkerEvtRxDone | WorkerEvtSamTxComplete)) {
+            if(seader_uart->rx_overflow) {
+                SEADER_LOG_W(TAG, "RX overflow; discarding partial CCID frame");
+                seader_uart->rx_overflow = false;
+                cmd_len = 0;
+                furi_stream_buffer_reset(seader_uart->rx_stream);
+                continue;
+            }
             if(cmd_len >= sizeof(cmd)) {
                 SEADER_LOG_I(TAG, "RX buffer full, resetting");
                 memset(cmd, 0, sizeof(cmd));
@@ -119,6 +148,19 @@ int32_t seader_uart_worker(void* context) {
             size_t len = furi_stream_buffer_receive(
                 seader_uart->rx_stream, cmd + cmd_len, sizeof(cmd) - cmd_len, 0);
             if(len > 0) {
+#ifdef SEADER_USB_TEST_TRACE_UART
+                const uint16_t rx_crc = seader_test_crc16(cmd + cmd_len, len);
+                const uint8_t rx_note[] = {
+                    (uint8_t)len,
+                    (uint8_t)(len >> 8),
+                    (uint8_t)cmd_len,
+                    cmd[cmd_len],
+                    len > 1U ? cmd[cmd_len + 1U] : 0U,
+                    (uint8_t)rx_crc,
+                    (uint8_t)(rx_crc >> 8),
+                };
+                seader_test_bridge_event(4U, rx_note, sizeof(rx_note));
+#endif
                 uint32_t delay_ms = seader_uart_rx_inter_chunk_delay_ms(len);
                 if(delay_ms > 0U) {
                     furi_delay_ms(delay_ms);
@@ -126,17 +168,26 @@ int32_t seader_uart_worker(void* context) {
 
                 cmd_len += len;
                 cmd_len = seader_uart_process_buffer(seader, cmd, cmd_len);
+#ifdef SEADER_USB_TEST_TRACE_UART
+                const uint8_t parsed_note[] = {(uint8_t)cmd_len, (uint8_t)(cmd_len >> 8)};
+                seader_test_bridge_event(5U, parsed_note, sizeof(parsed_note));
+#endif
             }
         }
     }
-    // the last frame leaves the line before the port is closed
-    furi_hal_serial_tx_wait_complete(seader_uart->serial_handle);
-    seader_uart_serial_deinit(seader_uart);
-
     furi_thread_flags_set(furi_thread_get_id(seader_uart->tx_thread), WorkerEvtTxStop);
     furi_thread_join(seader_uart->tx_thread);
     furi_thread_free(seader_uart->tx_thread);
 
+    // the last frame leaves the line before the port is closed
+#ifdef SEADER_USB_TEST_MODE
+    seader_test_bridge_unbind_sam();
+#else
+    furi_hal_serial_tx_wait_complete(seader_uart->serial_handle);
+    seader_uart_serial_deinit(seader_uart);
+#endif
+
+    seader_sam_release_probe(seader);
     furi_stream_buffer_free(seader_uart->rx_stream);
     furi_message_queue_free(seader_uart->tx_queue);
     return 0;
@@ -162,6 +213,7 @@ bool seader_uart_tx_enqueue(SeaderUartBridge* seader_uart, const uint8_t* data, 
 
 SeaderUartBridge* seader_uart_enable(SeaderUartConfig* cfg, Seader* seader) {
     SeaderUartBridge* seader_uart = calloc(1, sizeof(SeaderUartBridge));
+    seader_uart->owner = seader;
 
     seader_uart->T = 1;
     seader_t_1_reset(seader_uart);
@@ -170,15 +222,19 @@ SeaderUartBridge* seader_uart_enable(SeaderUartConfig* cfg, Seader* seader) {
     memcpy(&(seader_uart->cfg_new), cfg, sizeof(SeaderUartConfig));
 
     seader_uart->thread = furi_thread_alloc_ex(
-        "SeaderUartWorker", SEADER_UART_WORKER_STACK_SIZE, seader_uart_worker, seader);
+        "SeaderUartWorker", SEADER_UART_WORKER_STACK_SIZE, seader_uart_worker, seader_uart);
 
+    seader->uart = seader_uart;
+    seader->worker->uart = seader_uart;
     furi_thread_start(seader_uart->thread);
     return seader_uart;
 }
 
 int32_t seader_uart_tx_thread(void* context) {
-    Seader* seader = (Seader*)context;
-    SeaderUartBridge* seader_uart = seader->uart;
+    SeaderUartBridge* seader_uart = (SeaderUartBridge*)context;
+#ifdef SEADER_USB_TEST_MODE
+    Seader* seader = seader_uart->owner;
+#endif
 
     furi_thread_set_current_priority(FuriThreadPriorityHighest);
     while(1) {
@@ -192,14 +248,21 @@ int32_t seader_uart_tx_thread(void* context) {
                 (void*)seader_uart->serial_handle);
             break;
         }
-        if(events & WorkerEvtTxStop) break;
-        if(events & WorkerEvtSamRx) {
+        if(events & (WorkerEvtSamRx | WorkerEvtTxStop)) {
             SeaderUartTxFrame frame = {0};
             while(seader_uart->tx_queue &&
                   furi_message_queue_get(seader_uart->tx_queue, &frame, 0) == FuriStatusOk) {
+#ifdef SEADER_USB_TEST_MODE
+                if(!seader_test_bridge_virtual_tx(SeaderTestPortSam, frame.data, frame.len)) {
+                    SEADER_LOG_E(TAG, "USB test SAM transport failed");
+                    seader->usb_test_transport_failed = true;
+                }
+#else
                 furi_hal_serial_tx(seader_uart->serial_handle, frame.data, frame.len);
+#endif
             }
         }
+        if(events & WorkerEvtTxStop) break;
     }
     return 0;
 }

@@ -14,8 +14,16 @@ static const ber_tlv_tag_t asn_DEF_BOOLEAN_tags[] = {
 };
 asn_TYPE_operation_t asn_OP_BOOLEAN = {
 	BOOLEAN_free,
+#ifdef ASN_DISABLE_PRINT_SUPPORT
+	0,
+#else
 	BOOLEAN_print,
+#endif
+#ifdef ASN_DISABLE_COMPARE_SUPPORT
+	0,
+#else
 	BOOLEAN_compare,
+#endif
 	BOOLEAN_decode_ber,
 	BOOLEAN_encode_der,
 #ifndef ASN_DISABLE_XER_SUPPORT
@@ -46,14 +54,14 @@ asn_TYPE_operation_t asn_OP_BOOLEAN = {
 	0	/* Use generic outmost tag fetcher */
 };
 asn_TYPE_descriptor_t asn_DEF_BOOLEAN = {
-	"BOOLEAN",
-	"BOOLEAN",
+	SEADER_ASN_NAME("BOOLEAN"),
+	SEADER_ASN_NAME("BOOLEAN"),
 	&asn_OP_BOOLEAN,
 	asn_DEF_BOOLEAN_tags,
 	sizeof(asn_DEF_BOOLEAN_tags) / sizeof(asn_DEF_BOOLEAN_tags[0]),
 	asn_DEF_BOOLEAN_tags,	/* Same as above */
 	sizeof(asn_DEF_BOOLEAN_tags) / sizeof(asn_DEF_BOOLEAN_tags[0]),
-	{ 0, 0, asn_generic_no_constraint },
+	SEADER_ASN_CHECK(asn_generic_no_constraint),
 	0, 0,	/* No members */
 	0	/* No specifics */
 };

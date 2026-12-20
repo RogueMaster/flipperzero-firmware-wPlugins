@@ -47,7 +47,7 @@ static MunitResult test_formats_supported_key_states(const MunitParameter params
     char label[SEADER_UHF_STATUS_LABEL_MAX_LEN] = {0};
     seader_uhf_status_label_format(
         SeaderUhfProbeStatusSuccess, true, false, true, true, label, sizeof(label));
-    munit_assert_string_equal(label, "UHF: Monza 4QT [no key]/Higgs 3");
+    munit_assert_string_equal(label, "UHF: Monza 4QT/Higgs 3");
     return MUNIT_OK;
 }
 
@@ -60,7 +60,7 @@ static MunitResult test_longest_supported_label_fits_buffer(
     char label[SEADER_UHF_STATUS_LABEL_MAX_LEN] = {0};
     seader_uhf_status_label_format(
         SeaderUhfProbeStatusSuccess, true, false, true, false, label, sizeof(label));
-    munit_assert_string_equal(label, "UHF: Monza 4QT [no key]/Higgs 3 [no key]");
+    munit_assert_string_equal(label, "UHF: Monza 4QT/Higgs 3");
     munit_assert_size(strlen(label), <, sizeof(label));
     return MUNIT_OK;
 }

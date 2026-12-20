@@ -1,8 +1,5 @@
 #include "../seader_i.h"
-#include "../trace_log.h"
 #include <dolphin/dolphin.h>
-
-#define TAG "SeaderSamInfoScene"
 
 void seader_scene_sam_info_widget_callback(GuiButtonType result, InputType type, void* context) {
     Seader* seader = context;
@@ -14,18 +11,11 @@ void seader_scene_sam_info_widget_callback(GuiButtonType result, InputType type,
 void seader_scene_sam_info_on_enter(void* context) {
     Seader* seader = context;
     Widget* widget = seader_get_widget(seader);
-    if(!widget) {
-        SEADER_LOG_E(TAG, "Widget view unavailable");
-        return;
-    }
 
-    if(!seader_temp_strings_ensure(seader, 3U)) {
-        SEADER_LOG_E(TAG, "Temp string allocation failed");
-        return;
-    }
-    FuriString* fw_str = seader->temp_string1;
-    FuriString* info_str = seader->temp_string2;
-    FuriString* status_str = seader->temp_string3;
+    seader_temp_strings_ensure(seader, 3U);
+    FuriString* fw_str = seader->temp_strings[0];
+    FuriString* info_str = seader->temp_strings[1];
+    FuriString* status_str = seader->temp_strings[2];
 
     furi_string_reset(fw_str);
     furi_string_reset(info_str);
@@ -44,7 +34,11 @@ void seader_scene_sam_info_on_enter(void* context) {
     }
 
     widget_add_button_element(
-        seader->widget, GuiButtonTypeLeft, "Back", seader_scene_sam_info_widget_callback, seader);
+        seader->widget,
+        GuiButtonTypeLeft,
+        seader_label_back,
+        seader_scene_sam_info_widget_callback,
+        seader);
 
     widget_add_string_element(
         widget, 64, 14, AlignCenter, AlignCenter, FontPrimary, furi_string_get_cstr(info_str));

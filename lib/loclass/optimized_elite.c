@@ -36,8 +36,8 @@
 #include <stdint.h>
 #include <stdbool.h>
 #include <string.h>
-#include <mbedtls/des.h>
 #include "optimized_ikeys.h"
+#include "seader_iclass_crypto.h"
 
 /**
  * @brief Permutes a key from standard NIST format to Iclass specific format
@@ -165,17 +165,17 @@ static void loclass_rk(const uint8_t* key, uint8_t n, uint8_t* outp_key) {
 static void loclass_desdecrypt_iclass(uint8_t* iclass_key, uint8_t* input, uint8_t* output) {
     uint8_t key_std_format[8] = {0};
     loclass_permutekey_rev(iclass_key, key_std_format);
-    mbedtls_des_context ctx;
-    mbedtls_des_setkey_dec(&ctx, key_std_format);
-    mbedtls_des_crypt_ecb(&ctx, input, output);
+    if(!seader_iclass_des_decrypt_block(key_std_format, input, output)) {
+        memset(output, 0, 8);
+    }
 }
 
 static void loclass_desencrypt_iclass(const uint8_t* iclass_key, uint8_t* input, uint8_t* output) {
     uint8_t key_std_format[8] = {0};
     loclass_permutekey_rev(iclass_key, key_std_format);
-    mbedtls_des_context ctx;
-    mbedtls_des_setkey_enc(&ctx, key_std_format);
-    mbedtls_des_crypt_ecb(&ctx, input, output);
+    if(!seader_iclass_des_encrypt_block(key_std_format, input, output)) {
+        memset(output, 0, 8);
+    }
 }
 
 /**

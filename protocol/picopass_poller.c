@@ -139,9 +139,8 @@ PicopassPoller* picopass_poller_alloc(Nfc* nfc) {
 
     instance->event.data = &instance->event_data;
 
-    instance->tx_buffer = bit_buffer_alloc(PICOPASS_POLLER_BUFFER_SIZE);
+    instance->tx_buffer = bit_buffer_alloc(PICOPASS_POLLER_TX_SIZE);
     instance->rx_buffer = bit_buffer_alloc(PICOPASS_POLLER_BUFFER_SIZE);
-    instance->tmp_buffer = bit_buffer_alloc(PICOPASS_POLLER_BUFFER_SIZE);
 
     return instance;
 }
@@ -151,7 +150,6 @@ void picopass_poller_free(PicopassPoller* instance) {
 
     bit_buffer_free(instance->tx_buffer);
     bit_buffer_free(instance->rx_buffer);
-    bit_buffer_free(instance->tmp_buffer);
     free(instance);
 }
 

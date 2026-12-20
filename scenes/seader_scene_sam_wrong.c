@@ -1,5 +1,4 @@
 #include "../seader_i.h"
-#include "../trace_log.h"
 #include <gui/elements.h>
 
 void seader_scene_sam_wrong_widget_callback(GuiButtonType result, InputType type, void* context) {
@@ -12,26 +11,31 @@ void seader_scene_sam_wrong_widget_callback(GuiButtonType result, InputType type
 void seader_scene_sam_wrong_on_enter(void* context) {
     Seader* seader = context;
     Widget* widget = seader_get_widget(seader);
-    if(!widget) {
-        SEADER_LOG_E("SeaderSceneSamWrong", "Widget view unavailable");
-        return;
-    }
     char atr_summary[48];
 
-    if(!seader_temp_strings_ensure(seader, 1U)) {
-        SEADER_LOG_E("SeaderSceneSamWrong", "Temp string allocation failed");
-        return;
-    }
+    seader_temp_strings_ensure(seader, 1U);
     seader_format_atr_summary(seader->ATR, seader->ATR_len, atr_summary, sizeof(atr_summary));
-    furi_string_reset(seader->temp_string1);
-    furi_string_printf(seader->temp_string1, "%s\nUse supported SAM", atr_summary);
+    furi_string_reset(seader->temp_strings[0]);
+    furi_string_printf(seader->temp_strings[0], "%s\nUse supported SAM", atr_summary);
 
     widget_add_button_element(
-        widget, GuiButtonTypeLeft, "Back", seader_scene_sam_wrong_widget_callback, seader);
+        widget,
+        GuiButtonTypeLeft,
+        seader_label_back,
+        seader_scene_sam_wrong_widget_callback,
+        seader);
     widget_add_button_element(
-        widget, GuiButtonTypeCenter, "Saved", seader_scene_sam_wrong_widget_callback, seader);
+        widget,
+        GuiButtonTypeCenter,
+        seader_label_saved,
+        seader_scene_sam_wrong_widget_callback,
+        seader);
     widget_add_button_element(
-        widget, GuiButtonTypeRight, "Retry", seader_scene_sam_wrong_widget_callback, seader);
+        widget,
+        GuiButtonTypeRight,
+        seader_label_retry,
+        seader_scene_sam_wrong_widget_callback,
+        seader);
 
     widget_add_string_element(
         widget, 64, 12, AlignCenter, AlignCenter, FontPrimary, "Unsupported SAM");
@@ -43,7 +47,7 @@ void seader_scene_sam_wrong_on_enter(void* context) {
         20,
         AlignCenter,
         AlignTop,
-        furi_string_get_cstr(seader->temp_string1),
+        furi_string_get_cstr(seader->temp_strings[0]),
         false);
 
     view_dispatcher_switch_to_view(seader->view_dispatcher, SeaderViewWidget);

@@ -1,12 +1,7 @@
 #include "../seader_i.h"
 
-#define TAG "Seader:Scene:Reader"
-
 static void seader_scene_reader_render(Seader* seader) {
     Widget* widget = seader_get_widget(seader);
-    if(!widget) {
-        return;
-    }
     widget_reset(widget);
 
     widget_add_string_element(widget, 0, 0, AlignLeft, AlignTop, FontPrimary, "USB SAM Reader");
@@ -18,14 +13,14 @@ static void seader_scene_reader_render(Seader* seader) {
         line,
         sizeof(line),
         "CCID: %s (%lu)",
-        seader_reader_ccid_last_name(),
-        (unsigned long)seader_reader_ccid_count());
+        seader_reader_ccid_last_name(seader),
+        (unsigned long)seader_reader_ccid_count(seader));
     widget_add_string_element(widget, 0, 14, AlignLeft, AlignTop, FontSecondary, line);
 
     /* PowerOn diagnostics: ATR length + last bulk-IN write result. */
     uint16_t atr_len = 0;
     int32_t tx_last = 0;
-    seader_reader_ccid_debug(&atr_len, &tx_last);
+    seader_reader_ccid_debug(seader, &atr_len, &tx_last);
     snprintf(line, sizeof(line), "atr=%u  tx=%ld", (unsigned)atr_len, (long)tx_last);
     widget_add_string_element(widget, 0, 26, AlignLeft, AlignTop, FontSecondary, line);
 

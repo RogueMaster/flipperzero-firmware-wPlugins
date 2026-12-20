@@ -40,6 +40,9 @@ typedef struct {
 typedef struct {
     uint8_t epc[SEADER_UHF_EPC_MAX_LEN];
     size_t epc_len;
+    uint8_t public_epc[12];
+    size_t public_epc_len;
+    bool starting_private;
     uint8_t public_tid[SEADER_UHF_TID_MAX_LEN];
     size_t public_tid_len;
     uint8_t private_tid[SEADER_UHF_TID_MAX_LEN];
@@ -53,38 +56,47 @@ typedef struct {
 } SeaderUhfTagSnapshot;
 
 typedef enum {
-    SeaderUhfReadModeNone,
-    SeaderUhfReadModeSio,
-    SeaderUhfReadModeEpc,
-    SeaderUhfReadModeTid,
-} SeaderUhfReadMode;
-
-typedef struct {
-    bool module_ok;
-    bool private_data_ok;
-    SeaderUhfTagSnapshot tag;
-} SeaderUhfReadResult;
+    SeaderUhfErrorNone,
+    SeaderUhfErrorOpen,
+    SeaderUhfErrorRadio,
+    SeaderUhfErrorSelect,
+    SeaderUhfErrorQtRead,
+    SeaderUhfErrorQtPeek,
+    SeaderUhfErrorPrivateSelect,
+    SeaderUhfErrorPrivateTid,
+    SeaderUhfErrorPrivateUser,
+    SeaderUhfErrorRestore,
+    SeaderUhfErrorRfOff,
+    SeaderUhfErrorQtControl,
+} SeaderUhfError;
 
 typedef struct SeaderUhf SeaderUhf;
+typedef void (*SeaderUhfProgressCallback)(void* context, SeaderUhfProgress phase);
 
 SeaderUhf* seader_uhf_alloc(void);
 void seader_uhf_free(SeaderUhf* uhf);
 
 bool seader_uhf_begin(SeaderUhf* uhf);
 void seader_uhf_end(SeaderUhf* uhf);
+void seader_uhf_set_progress_callback(
+    SeaderUhf* uhf,
+    SeaderUhfProgressCallback callback,
+    void* context);
 bool seader_uhf_refresh_presence(SeaderUhf* uhf);
 bool seader_uhf_is_available(const SeaderUhf* uhf);
 // The tag was switched to its private memory map and has not been confirmed back
 bool seader_uhf_relock_pending(const SeaderUhf* uhf);
+SeaderUhfError seader_uhf_get_last_error(const SeaderUhf* uhf);
+uint16_t seader_uhf_get_last_qt_control(const SeaderUhf* uhf);
 // Ends the tag search early; never interrupts an unlock, read, relock sequence
 void seader_uhf_request_stop(SeaderUhf* uhf, bool stop);
 const SeaderUhfModuleProfile* seader_uhf_get_profile(const SeaderUhf* uhf);
 const SeaderUhfTagSnapshot* seader_uhf_get_snapshot(const SeaderUhf* uhf);
 const char* seader_uhf_get_hw_version(const SeaderUhf* uhf);
 const char* seader_uhf_get_sw_version(const SeaderUhf* uhf);
+const uint8_t* seader_uhf_get_version_raw(const SeaderUhf* uhf, size_t* version_len);
 
-bool seader_uhf_inventory_tag(SeaderUhf* uhf, SeaderUhfReadResult* result);
+SeaderUhfScanResult seader_uhf_inventory_tag(SeaderUhf* uhf, uint8_t supported_families);
 bool seader_uhf_set_access_password(SeaderUhf* uhf, const uint8_t* key, size_t key_len);
-bool seader_uhf_read_private_data(SeaderUhf* uhf, SeaderUhfReadResult* result);
-
-bool seader_uhf_handle_i2c_command(Seader* seader, SeaderUhf* uhf, const I2CCommand_t* i2c_command);
+bool seader_uhf_read_private_data(SeaderUhf* uhf);
+bool seader_uhf_relock_only(SeaderUhf* uhf);

@@ -77,6 +77,7 @@ static MunitResult test_send_single_block(const MunitParameter params[], void* f
     munit_assert_true(last_frame_prefix_matches((const uint8_t*)"\x00\x00\x03", 3));
     munit_assert_memory_equal(sizeof(apdu_short), g_t1_host_test_state.last_frame + 3, apdu_short);
     munit_assert_uint8(uart.t1.send_pcb, ==, 0x00);
+    seader_t_1_reset(&uart);
     return MUNIT_OK;
 }
 
@@ -125,7 +126,7 @@ static MunitResult test_send_chained_block(const MunitParameter params[], void* 
     munit_assert_not_null(uart.t1.tx_buffer);
     munit_assert_size(uart.t1.tx_buffer_offset, ==, 2);
 
-    bit_buffer_free(uart.t1.tx_buffer);
+    seader_t_1_reset(&uart);
     return MUNIT_OK;
 }
 
@@ -254,7 +255,7 @@ static MunitResult test_recv_r_block_resends_buffer(const MunitParameter params[
     /* ISO 7816-3 says "R(N(R)) requests transmission of the next chained I-block". */
     munit_assert_size(g_t1_host_test_state.xfrblock_call_count, ==, 1);
     munit_assert_not_null(uart.t1.tx_buffer);
-    bit_buffer_free(uart.t1.tx_buffer);
+    seader_t_1_reset(&uart);
     return MUNIT_OK;
 }
 
@@ -281,7 +282,36 @@ static MunitResult test_reset_clears_state(const MunitParameter params[], void* 
     return MUNIT_OK;
 }
 
+static MunitResult test_close_in_flight(const MunitParameter params[], void* fixture) {
+    (void)params;
+    (void)fixture;
+    SeaderUartBridge uart;
+    SeaderWorker worker;
+    Seader seader = make_test_seader(&uart, &worker);
+    uint8_t request[] = {0x11, 0x22, 0x33};
+    uint8_t partial[] = {0, SEADER_T1_PCB_I_BLOCK_MORE, 1, 0x44, 0};
+    seader_add_lrc(partial, sizeof(partial) - 1);
+    CCID_Message message = {.payload = partial, .dwLength = sizeof(partial)};
+
+    for(size_t i = 0; i < 32; ++i) {
+        t1_host_test_reset();
+        munit_assert_true(seader_send_t1(&uart, request, sizeof(request)));
+        munit_assert_not_null(uart.t1.tx_buffer);
+        if(i % 2) {
+            munit_assert_false(seader_recv_t1(&seader, &message));
+            munit_assert_not_null(uart.t1.rx_buffer);
+        }
+        seader_t_1_reset(&uart);
+        munit_assert_null(uart.t1.tx_buffer);
+        munit_assert_null(uart.t1.rx_buffer);
+        munit_assert_size(uart.t1.tx_buffer_offset, ==, 0);
+        munit_assert_size(uart.t1.last_tx_len, ==, 0);
+    }
+    return MUNIT_OK;
+}
+
 static MunitTest test_t1_cases[] = {
+    {(char*)"/reset/in-flight", test_close_in_flight, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/send/ifs-request", test_send_ifs_request, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/send/single-block", test_send_single_block, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/send/scratchpad-block",

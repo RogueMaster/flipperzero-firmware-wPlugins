@@ -5,8 +5,6 @@
 #endif
 
 #include <nfc/helpers/iso13239_crc.h>
-#include <optimized_ikeys.h>
-#include <optimized_cipher.h>
 #include <lib/nfc/nfc.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -43,6 +41,13 @@ bool seader_send_uhf_card_detected(Seader* seader, const uint8_t* csn, size_t cs
 void seader_send_response(
     Seader* seader,
     Response_t* response,
+    uint8_t from,
+    uint8_t to,
+    uint8_t replyTo);
+bool seader_send_der_payload(
+    Seader* seader,
+    const uint8_t* der,
+    size_t der_len,
     uint8_t from,
     uint8_t to,
     uint8_t replyTo);

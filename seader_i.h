@@ -31,18 +31,13 @@
 #include <lib/nfc/protocols/mf_classic/mf_classic_poller.h>
 #include <nfc/helpers/nfc_data_generator.h>
 
-// ASN1
-#include <asn_system.h>
-#include <asn_internal.h>
-#include <asn_codecs_prim.h>
-#include <asn_codecs.h>
-#include <asn_application.h>
-
+// Generated wire-layout declarations. No asn1c runtime is linked.
 #include <Payload.h>
 #include <FrameProtocol.h>
 
 #include "wiegand_interface_fal/interface.h"
 #include "hf_interface_fal/hf_interface.h"
+#include "uhf_interface_fal/uhf_interface.h"
 #include <flipper_application/flipper_application.h>
 #include <flipper_application/plugins/plugin_manager.h>
 #include <loader/firmware_api/firmware_api.h>
@@ -65,11 +60,17 @@
 #include "board_identity.h"
 #include "sam_startup_ui.h"
 #include "sam_key_label.h"
-#include "uhf_snmp_probe.h"
+#include "snmp_fal/interface.h"
+#include "runtime_policy.h"
 #include "uhf_status_label.h"
 #include "uhf_module.h"
 #include "hf_buffer_pool.h"
 #include "sam_reader.h"
+#include "plugin_settings.h"
+#include "plugin_settings_storage.h"
+#include "plugin_probe.h"
+#include "loclass_plugin.h"
+#include "sam_response_policy.h"
 
 #define WORKER_ALL_RX_EVENTS                                                      \
     (WorkerEvtStop | WorkerEvtRxDone | WorkerEvtCfgChange | WorkerEvtLineCfgSet | \
@@ -97,6 +98,14 @@ enum SeaderCustomEvent {
     SeaderCustomEventBoardPowerLost,
     SeaderCustomEventStartDetect,
     SeaderCustomEventBeginRead,
+#ifdef SEADER_USB_TEST_MODE
+    SeaderCustomEventTestReadSio,
+    SeaderCustomEventTestReadEpc,
+    SeaderCustomEventTestReadTid,
+    SeaderCustomEventTestRelock,
+    SeaderCustomEventTestExit,
+#endif
+    SeaderCustomEventUhfProgressBase = 200,
 };
 
 typedef enum {
@@ -116,6 +125,7 @@ typedef enum {
 typedef struct {
     uint16_t total_lines;
     uint16_t current_line;
+    char header[24];
 } SeaderAPDURunnerContext;
 
 typedef struct {
@@ -124,25 +134,10 @@ typedef struct {
     SeaderCredentialType selected_read_type;
 } SeaderHfModeContext;
 
-typedef enum {
-    SeaderSamStateIdle,
-    SeaderSamStateDetectPending,
-    SeaderSamStateConversation,
-    SeaderSamStateFinishing,
-    SeaderSamStateClearPending,
-    SeaderSamStateVersionPending,
-    SeaderSamStateSerialPending,
-    SeaderSamStateCapabilityPending,
-} SeaderSamState;
-
-typedef enum {
-    SeaderSamIntentNone,
-    SeaderSamIntentReadPacs2,
-    SeaderSamIntentConfig,
-    SeaderSamIntentMaintenance,
-} SeaderSamIntent;
-
 struct Seader {
+#ifdef SEADER_USB_TEST_MODE
+    volatile bool usb_test_transport_failed;
+#endif
     bool board_power_enabled;
     bool board_power_owned;
     bool expansion_disabled;
@@ -157,6 +152,7 @@ struct Seader {
     uint8_t board_power_monitor_tick_divider;
     uint32_t board_power_loss_started_at;
     bool is_debug_enabled;
+    SeaderPluginSettings plugin_settings;
     Power* power;
     Expansion* expansion;
     SeaderWorker* worker;
@@ -178,9 +174,18 @@ struct Seader {
     char sam_key_label[SEADER_SAM_KEY_LABEL_MAX_LEN];
     char uhf_status_label[SEADER_UHF_STATUS_LABEL_MAX_LEN];
     SeaderUhfSnmpProbe snmp_probe;
-    // M100 module session, NULL outside the Read UHF scenes
-    SeaderUhf* uhf;
+    PluginManager* snmp_manager;
+    const SeaderSnmpPlugin* snmp_plugin;
+    uint32_t sam_startup_tick;
+    // M100 module plugin, loaded only while a UHF scene owns the runtime
+    PluginManager* uhf_plugin_manager;
+    const PluginUhf* plugin_uhf;
+    void* uhf_plugin_ctx;
     SeaderUhfReadMode uhf_read_mode;
+    bool uhf_relock_success;
+    bool uhf_relock_warning;
+    uint8_t uhf_relock_target_epc[12];
+    size_t uhf_relock_target_len;
     uint8_t uhf_result_data[SEADER_UHF_TID_MAX_LEN];
     size_t uhf_result_len;
     char uhf_result_label[8];
@@ -192,10 +197,7 @@ struct Seader {
     FuriString* text_box_store;
 
     // Reusable strings to optimize scene string allocations
-    FuriString* temp_string1;
-    FuriString* temp_string2;
-    FuriString* temp_string3;
-    FuriString* temp_string4;
+    FuriString* temp_strings[4];
 
     // Common Views
     Submenu* submenu;
@@ -208,7 +210,6 @@ struct Seader {
     Nfc* nfc;
     NfcPoller* poller;
     PicopassPoller* picopass_poller;
-    SeaderHfBufferPair picopass_host_buffers;
 
     NfcDevice* nfc_device;
 
@@ -217,6 +218,7 @@ struct Seader {
     PluginManager* hf_plugin_manager;
     PluginHf* plugin_hf;
     void* hf_plugin_ctx;
+    SeaderLoclassPlugin loclass;
     SeaderModeRuntime mode_runtime;
     SeaderHfSessionState hf_session_state;
     SeaderHfTeardownAction hf_teardown_action;
@@ -287,3 +289,15 @@ void seader_hf_mode_set_detected_types(
 size_t seader_hf_mode_get_detected_type_count(const Seader* seader);
 const SeaderCredentialType* seader_hf_mode_get_detected_types(const Seader* seader);
 void seader_hf_mode_clear_detected_types(Seader* seader);
+
+void seader_sam_poll_startup(Seader* seader);
+void seader_sam_release_probe(Seader* seader);
+
+extern const char seader_label_back[];
+extern const char seader_label_retry[];
+extern const char seader_label_saved[];
+extern const char seader_label_keep_tag[];
+extern const char seader_label_relocked[];
+extern const char seader_label_retry_relock[];
+extern const char seader_label_no_uhf_config[];
+extern const char seader_label_read_failed[];

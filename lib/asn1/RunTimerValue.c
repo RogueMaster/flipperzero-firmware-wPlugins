@@ -36,8 +36,8 @@ static const ber_tlv_tag_t asn_DEF_RunTimerValue_tags_1[] = {
 	(ASN_TAG_CLASS_UNIVERSAL | (2 << 2))
 };
 asn_TYPE_descriptor_t asn_DEF_RunTimerValue = {
-	"RunTimerValue",
-	"RunTimerValue",
+	SEADER_ASN_NAME("RunTimerValue"),
+	SEADER_ASN_NAME("RunTimerValue"),
 	&asn_OP_NativeInteger,
 	asn_DEF_RunTimerValue_tags_1,
 	sizeof(asn_DEF_RunTimerValue_tags_1)
@@ -45,7 +45,7 @@ asn_TYPE_descriptor_t asn_DEF_RunTimerValue = {
 	asn_DEF_RunTimerValue_tags_1,	/* Same as above */
 	sizeof(asn_DEF_RunTimerValue_tags_1)
 		/sizeof(asn_DEF_RunTimerValue_tags_1[0]), /* 1 */
-	{ 0, 0, RunTimerValue_constraint },
+	SEADER_ASN_CHECK(RunTimerValue_constraint),
 	0, 0,	/* No members */
 	&asn_SPC_RunTimerValue_specs_1	/* Additional specs */
 };

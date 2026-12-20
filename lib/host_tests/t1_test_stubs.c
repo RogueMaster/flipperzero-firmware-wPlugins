@@ -30,6 +30,11 @@ void seader_worker_send_version(Seader* seader) {
     g_t1_host_test_state.send_version_call_count++;
 }
 
+bool seader_apdu_runner_fail(Seader* seader) {
+    (void)seader;
+    return false;
+}
+
 void seader_abort_active_read_with_reason(
     Seader* seader,
     SeaderHfReadFailureReason reason,

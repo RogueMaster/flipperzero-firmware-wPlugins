@@ -27,6 +27,8 @@ typedef enum {
     SeaderHfTeardownActionSamPresent,
     SeaderHfTeardownActionBoardMissing,
     SeaderHfTeardownActionAutoRecover,
+    SeaderHfTeardownActionShowResult,
+    SeaderHfTeardownActionShowConfigResult,
     SeaderHfTeardownActionPrepareSave,
     SeaderHfTeardownActionRestartRead,
     SeaderHfTeardownActionStopApp,
@@ -34,7 +36,7 @@ typedef enum {
 
 bool seader_worker_acquire(Seader* seader);
 void seader_worker_release(Seader* seader);
-bool seader_temp_strings_ensure(Seader* seader, size_t count);
+void seader_temp_strings_ensure(Seader* seader, size_t count);
 void seader_temp_strings_release(Seader* seader, size_t count);
 bool seader_board_retry_power_cycle(Seader* seader);
 void seader_start_popup_set_stage(Seader* seader, SeaderStartupStage stage);

@@ -25,13 +25,14 @@ static MunitResult test_parse_set_access_password_trace(const MunitParameter par
     const uint8_t apdu[] = {
         0x0a, 0x54, 0x0a, 0x00, 0x00, 0x00, 0xaa, 0x82, 0x00, 0x14, 0x04, 0x06, 0x0a,
         0x2e, 0x0a, 0x00, 0x00, 0x00, 0x02, 0x02, 0x00, 0x2e, 0xb6, 0x02, 0x86, 0x04,
-        0x1e, 0xe7, 0xdc, 0x68};
-    const uint8_t expected_password[] = {0x1e, 0xe7, 0xdc, 0x68};
+        0xaf, 0x73, 0xdb, 0xb2};
+    const uint8_t expected_password[] = {0xaf, 0x73, 0xdb, 0xb2};
     SeaderUhfRoutedFrame frame = {0};
 
     munit_assert_true(seader_uhf_routed_try_parse_apdu(apdu, sizeof(apdu), &frame));
     munit_assert_int(frame.command, ==, SeaderUhfRoutedCommandSetAccessPassword);
     munit_assert_size(frame.command_value_len, ==, sizeof(expected_password));
+    munit_assert_ptr_equal(frame.command_value, apdu + sizeof(apdu) - sizeof(expected_password));
     munit_assert_memory_equal(sizeof(expected_password), frame.command_value, expected_password);
     return MUNIT_OK;
 }

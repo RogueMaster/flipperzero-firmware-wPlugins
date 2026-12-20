@@ -13,18 +13,18 @@ asn_TYPE_member_t asn_MBR_Key_1[] = {
 		-1,	/* IMPLICIT tag at current level */
 		&asn_DEF_OCTET_STRING,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"referenceId"
+		SEADER_ASN_NAME("referenceId")
 		},
 	{ ATF_NOFLAGS, 0, offsetof(struct Key, crypto),
 		(ASN_TAG_CLASS_UNIVERSAL | (4 << 2)),
 		0,
 		&asn_DEF_OCTET_STRING,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"crypto"
+		SEADER_ASN_NAME("crypto")
 		},
 };
 static const ber_tlv_tag_t asn_DEF_Key_tags_1[] = {
@@ -43,8 +43,8 @@ asn_SEQUENCE_specifics_t asn_SPC_Key_specs_1 = {
 	-1,	/* First extension addition */
 };
 asn_TYPE_descriptor_t asn_DEF_Key = {
-	"Key",
-	"Key",
+	SEADER_ASN_NAME("Key"),
+	SEADER_ASN_NAME("Key"),
 	&asn_OP_SEQUENCE,
 	asn_DEF_Key_tags_1,
 	sizeof(asn_DEF_Key_tags_1)
@@ -52,7 +52,7 @@ asn_TYPE_descriptor_t asn_DEF_Key = {
 	asn_DEF_Key_tags_1,	/* Same as above */
 	sizeof(asn_DEF_Key_tags_1)
 		/sizeof(asn_DEF_Key_tags_1[0]), /* 1 */
-	{ 0, 0, SEQUENCE_constraint },
+	SEADER_ASN_CHECK(SEQUENCE_constraint),
 	asn_MBR_Key_1,
 	2,	/* Elements count */
 	&asn_SPC_Key_specs_1	/* Additional specs */

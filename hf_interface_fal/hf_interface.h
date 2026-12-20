@@ -11,7 +11,7 @@
 #include <nfc/nfc_device.h>
 
 #define HF_PLUGIN_APP_ID      "plugin_hf"
-#define HF_PLUGIN_API_VERSION 2
+#define HF_PLUGIN_API_VERSION 3
 
 typedef enum {
     PluginHfStageCardDetect = 0,
@@ -70,11 +70,8 @@ typedef struct {
     uint8_t* (*picopass_get_csn)(void* host_ctx);
     bool (*picopass_transmit)(
         void* host_ctx,
-        const uint8_t* tx_data,
-        size_t tx_len,
-        uint8_t* rx_data,
-        size_t rx_capacity,
-        size_t* rx_len,
+        BitBuffer* tx_buffer,
+        BitBuffer* rx_buffer,
         uint32_t fwt_fc,
         SeaderHfBridgeRfStatus* status);
 

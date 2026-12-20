@@ -14,8 +14,16 @@ static const ber_tlv_tag_t asn_DEF_NULL_tags[] = {
 };
 asn_TYPE_operation_t asn_OP_NULL = {
 	NULL_free,
+#ifdef ASN_DISABLE_PRINT_SUPPORT
+	0,
+#else
 	NULL_print,
+#endif
+#ifdef ASN_DISABLE_COMPARE_SUPPORT
+	0,
+#else
 	NULL_compare,
+#endif
 	NULL_decode_ber,
 	NULL_encode_der,	/* Special handling of DER encoding */
 #ifndef ASN_DISABLE_XER_SUPPORT
@@ -46,14 +54,14 @@ asn_TYPE_operation_t asn_OP_NULL = {
 	0	/* Use generic outmost tag fetcher */
 };
 asn_TYPE_descriptor_t asn_DEF_NULL = {
-	"NULL",
-	"NULL",
+	SEADER_ASN_NAME("NULL"),
+	SEADER_ASN_NAME("NULL"),
 	&asn_OP_NULL,
 	asn_DEF_NULL_tags,
 	sizeof(asn_DEF_NULL_tags) / sizeof(asn_DEF_NULL_tags[0]),
 	asn_DEF_NULL_tags,	/* Same as above */
 	sizeof(asn_DEF_NULL_tags) / sizeof(asn_DEF_NULL_tags[0]),
-	{ 0, 0, asn_generic_no_constraint },
+	SEADER_ASN_CHECK(asn_generic_no_constraint),
 	0, 0,	/* No members */
 	0	/* No specifics */
 };

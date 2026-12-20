@@ -1,4 +1,5 @@
 #include "../seader_i.h"
+#include "../resource_instrumentation.h"
 enum SubmenuIndex {
     SubmenuIndexRead,
     SubmenuIndexSaved,
@@ -8,6 +9,7 @@ enum SubmenuIndex {
     SubmenuIndexReadConfigCard,
     SubmenuIndexSamInfo,
     SubmenuIndexReadUhf,
+    SubmenuIndexPluginSettings,
 };
 
 static uint8_t fwChecks = 3;
@@ -16,14 +18,12 @@ void seader_scene_sam_present_submenu_callback(void* context, uint32_t index);
 
 static void seader_scene_sam_present_rebuild_menu(Seader* seader, uint32_t selected_item) {
     Submenu* submenu = seader_get_submenu(seader);
-    if(!submenu) {
-        return;
-    }
     submenu_reset(submenu);
 
     submenu_add_item(
         submenu, "Read HF", SubmenuIndexRead, seader_scene_sam_present_submenu_callback, seader);
-    if(seader_board_class_supports_uhf(seader->board_class)) {
+    if(seader_board_class_supports_uhf(seader->board_class) &&
+       seader_plugin_settings_is_enabled(&seader->plugin_settings, SeaderPluginUhf)) {
         submenu_add_item(
             submenu,
             "Read UHF",
@@ -32,18 +32,31 @@ static void seader_scene_sam_present_rebuild_menu(Seader* seader, uint32_t selec
             seader);
     }
     submenu_add_item(
-        submenu, "Saved", SubmenuIndexSaved, seader_scene_sam_present_submenu_callback, seader);
+        submenu,
+        seader_label_saved,
+        SubmenuIndexSaved,
+        seader_scene_sam_present_submenu_callback,
+        seader);
+
+    if(seader_plugin_settings_is_enabled(&seader->plugin_settings, SeaderPluginUsbCcid)) {
+        submenu_add_item(
+            submenu,
+            "USB SAM Reader",
+            SubmenuIndexReaderEmulation,
+            seader_scene_sam_present_submenu_callback,
+            seader);
+        submenu_add_item(
+            submenu,
+            "USB Reader Name",
+            SubmenuIndexReaderName,
+            seader_scene_sam_present_submenu_callback,
+            seader);
+    }
 
     submenu_add_item(
         submenu,
-        "USB SAM Reader",
-        SubmenuIndexReaderEmulation,
-        seader_scene_sam_present_submenu_callback,
-        seader);
-    submenu_add_item(
-        submenu,
-        "USB Reader Name",
-        SubmenuIndexReaderName,
+        "Plugins",
+        SubmenuIndexPluginSettings,
         seader_scene_sam_present_submenu_callback,
         seader);
 
@@ -91,9 +104,19 @@ void seader_scene_sam_present_on_update(void* context) {
 }
 
 void seader_scene_sam_present_on_enter(void* context) {
+    Seader* seader = context;
     // a UHF read can end here without passing back through its menu
-    seader_uhf_session_end(context);
-    seader_scene_sam_present_on_update(context);
+    seader_uhf_session_end(seader);
+    seader_resource_instrumentation_transition(SeaderResourceCheckpointSamReady);
+#ifndef SEADER_USB_TEST_MODE
+    if(seader_plugin_settings_is_enabled(&seader->plugin_settings, SeaderPluginUhf) &&
+       !seader_board_class_supports_uhf(seader->board_class)) {
+        seader_plugin_settings_set(&seader->plugin_settings, SeaderPluginUhf, false);
+        seader_plugin_settings_save(&seader->plugin_settings);
+        notification_message(seader->notifications, &sequence_error);
+    }
+#endif
+    seader_scene_sam_present_on_update(seader);
 }
 
 bool seader_scene_sam_present_on_event(void* context, SceneManagerEvent event) {
@@ -105,7 +128,8 @@ bool seader_scene_sam_present_on_event(void* context, SceneManagerEvent event) {
            (event.event == SubmenuIndexRead || event.event == SubmenuIndexSaved ||
             event.event == SubmenuIndexReaderEmulation || event.event == SubmenuIndexReaderName ||
             event.event == SubmenuIndexAPDURunner || event.event == SubmenuIndexReadConfigCard ||
-            event.event == SubmenuIndexSamInfo || event.event == SubmenuIndexReadUhf)) {
+            event.event == SubmenuIndexSamInfo || event.event == SubmenuIndexReadUhf ||
+            event.event == SubmenuIndexPluginSettings)) {
             seader->sam_present_menu_guard_active = false;
             consumed = true;
         } else if(event.event == SubmenuIndexRead) {
@@ -142,6 +166,11 @@ bool seader_scene_sam_present_on_event(void* context, SceneManagerEvent event) {
             scene_manager_set_scene_state(
                 seader->scene_manager, SeaderSceneSamPresent, event.event);
             scene_manager_next_scene(seader->scene_manager, SeaderSceneReaderManuf);
+            consumed = true;
+        } else if(event.event == SubmenuIndexPluginSettings) {
+            scene_manager_set_scene_state(
+                seader->scene_manager, SeaderSceneSamPresent, event.event);
+            scene_manager_next_scene(seader->scene_manager, SeaderScenePluginSettings);
             consumed = true;
         } else if(event.event == SeaderWorkerEventSamMissing) {
             seader->board_status = seader_board_status_on_sam_missing(seader->board_status);

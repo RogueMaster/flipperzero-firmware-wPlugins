@@ -26,28 +26,23 @@ void seader_scene_read_card_success_widget_callback(
 void seader_scene_read_card_success_on_enter(void* context) {
     Seader* seader = context;
     SeaderCredential* credential = seader->credential;
-    PluginWiegand* plugin = seader_wiegand_plugin_acquire(seader) ? seader->plugin_wiegand : NULL;
     Widget* widget = seader_get_widget(seader);
-    if(!widget) {
-        SEADER_LOG_E(TAG, "Widget view unavailable");
-        return;
-    }
 
-    if(!seader_temp_strings_ensure(seader, 4U)) {
-        SEADER_LOG_E(TAG, "Temp string allocation failed");
-        seader_wiegand_plugin_release(seader);
-        return;
-    }
-    FuriString* type_str = seader->temp_string1;
-    FuriString* bitlength_str = seader->temp_string2;
-    FuriString* credential_str = seader->temp_string3;
-    FuriString* sio_str = seader->temp_string4;
+    seader_temp_strings_ensure(seader, 4U);
+    FuriString* type_str = seader->temp_strings[0];
+    FuriString* bitlength_str = seader->temp_strings[1];
+    FuriString* credential_str = seader->temp_strings[2];
+    FuriString* sio_str = seader->temp_strings[3];
     char sio_label[SEADER_TEXT_STORE_SIZE + 1] = {0};
 
     dolphin_deed(DolphinDeedNfcReadSuccess);
 
-    // Send notification
-    notification_message(seader->notifications, &sequence_success);
+    notification_message(
+        seader->notifications,
+        credential->bit_length > 0 &&
+                !(credential->type == SeaderCredentialTypeUhf && seader->uhf_relock_warning) ?
+            &sequence_success :
+            &sequence_error);
 
     furi_string_set(credential_str, "");
     furi_string_set(bitlength_str, "");
@@ -63,7 +58,8 @@ void seader_scene_read_card_success_on_enter(void* context) {
         } else {
             furi_string_set(type_str, "Read error");
         }
-        furi_string_set(bitlength_str, seader->read_error[0] ? seader->read_error : "Read failed");
+        furi_string_set(
+            bitlength_str, seader->read_error[0] ? seader->read_error : seader_label_read_failed);
 
         if(seader->hf_read_failure_reason == SeaderHfReadFailureReasonSamTimeout ||
            seader->hf_read_failure_reason == SeaderHfReadFailureReasonProtocolError) {
@@ -73,7 +69,13 @@ void seader_scene_read_card_success_on_enter(void* context) {
     }
 
     widget_add_button_element(
-        widget, GuiButtonTypeLeft, "Retry", seader_scene_read_card_success_widget_callback, seader);
+        widget,
+        GuiButtonTypeLeft,
+        credential->type == SeaderCredentialTypeUhf && seader->uhf_relock_warning ?
+            "Relock" :
+            seader_label_retry,
+        seader_scene_read_card_success_widget_callback,
+        seader);
 
     if(credential->bit_length > 0) {
         widget_add_button_element(
@@ -86,31 +88,18 @@ void seader_scene_read_card_success_on_enter(void* context) {
         widget_add_button_element(
             widget,
             GuiButtonTypeRight,
-            "Back",
+            seader_label_back,
             seader_scene_read_card_success_widget_callback,
             seader);
     }
 
     if(credential->bit_length > 0) {
-        if(plugin) {
-            size_t format_count = plugin->count(credential->bit_length, credential->credential);
-            SEADER_LOG_D(
-                TAG,
-                "Plugin present, bit_length=%d, format_count=%zu",
-                credential->bit_length,
-                format_count);
-        } else {
-            SEADER_LOG_D(
-                TAG, "Parse available without plugin bit_length=%d", credential->bit_length);
-        }
         widget_add_button_element(
             seader->widget,
             GuiButtonTypeCenter,
             "Parse",
             seader_scene_read_card_success_widget_callback,
             seader);
-    } else if(!plugin) {
-        SEADER_LOG_D(TAG, "Plugin=%p, bit_length=%d", plugin, credential->bit_length);
     }
 
     widget_add_string_element(
@@ -131,12 +120,17 @@ void seader_scene_read_card_success_on_enter(void* context) {
         AlignCenter,
         FontSecondary,
         furi_string_get_cstr(credential_str));
-    if(seader_sio_label_format(
-           credential->sio[0] == 0x30,
-           seader_credential_is_picopass_sio_context(credential),
-           credential->sio_start_block,
-           sio_label,
-           sizeof(sio_label))) {
+    if(credential->type == SeaderCredentialTypeUhf && credential->bit_length > 0) {
+        furi_string_set(
+            sio_str, seader->uhf_relock_warning ? seader_label_keep_tag : seader_label_relocked);
+        widget_add_string_element(
+            widget, 64, 48, AlignCenter, AlignCenter, FontSecondary, furi_string_get_cstr(sio_str));
+    } else if(seader_sio_label_format(
+                  credential->sio[0] == 0x30,
+                  seader_credential_is_picopass_sio_context(credential),
+                  credential->sio_start_block,
+                  sio_label,
+                  sizeof(sio_label))) {
         if(strcmp(sio_label, "+SIO(?)") == 0) {
             SEADER_LOG_E(TAG, "Unknown SIO start block: %d", credential->sio_start_block);
         }
@@ -155,13 +149,14 @@ bool seader_scene_read_card_success_on_event(void* context, SceneManagerEvent ev
     bool consumed = false;
 
     if(event.type == SceneManagerEventTypeCustom) {
-        if(event.event == GuiButtonTypeLeft && seader->uhf) {
+        if(event.event == GuiButtonTypeLeft && seader->uhf_read_mode != SeaderUhfReadModeNone) {
             if(!seader->uart->ccid.has_sam || seader_sam_is_starting_up(seader)) {
                 /* on_enter restarted the SAM after a timeout: a read now would talk over
                    its start-up. Back to the main menu, which waits for it. */
                 consumed = seader_hf_request_teardown(seader, SeaderHfTeardownActionSamPresent);
             } else {
                 // UHF read: back to its read scene, which starts the read again
+                if(seader->uhf_relock_warning) seader->uhf_read_mode = SeaderUhfReadModeRelock;
                 consumed = scene_manager_search_and_switch_to_previous_scene(
                     seader->scene_manager, SeaderSceneReadUhf);
             }
@@ -196,5 +191,4 @@ void seader_scene_read_card_success_on_exit(void* context) {
         widget_reset(seader->widget);
     }
     seader_temp_strings_release(seader, 4U);
-    seader_wiegand_plugin_release(seader);
 }

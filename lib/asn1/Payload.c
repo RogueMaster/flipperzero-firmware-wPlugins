@@ -13,45 +13,45 @@ static asn_TYPE_member_t asn_MBR_Payload_1[] = {
 		+1,	/* EXPLICIT tag at current level */
 		&asn_DEF_SamCommand,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"samCommand"
+		SEADER_ASN_NAME("samCommand")
 		},
 	{ ATF_NOFLAGS, 0, offsetof(struct Payload, choice.nfcCommand),
 		(ASN_TAG_CLASS_CONTEXT | (1 << 2)),
 		+1,	/* EXPLICIT tag at current level */
 		&asn_DEF_NFCCommand,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"nfcCommand"
+		SEADER_ASN_NAME("nfcCommand")
 		},
 	{ ATF_NOFLAGS, 0, offsetof(struct Payload, choice.i2cCommand),
 		(ASN_TAG_CLASS_CONTEXT | (10 << 2)),
 		-1,	/* IMPLICIT tag at current level */
 		&asn_DEF_I2CCommand,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"i2cCommand"
+		SEADER_ASN_NAME("i2cCommand")
 		},
 	{ ATF_NOFLAGS, 0, offsetof(struct Payload, choice.response),
 		(ASN_TAG_CLASS_CONTEXT | (29 << 2)),
 		+1,	/* EXPLICIT tag at current level */
 		&asn_DEF_Response,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"response"
+		SEADER_ASN_NAME("response")
 		},
 	{ ATF_NOFLAGS, 0, offsetof(struct Payload, choice.errorResponse),
 		(ASN_TAG_CLASS_CONTEXT | (30 << 2)),
 		-1,	/* IMPLICIT tag at current level */
 		&asn_DEF_ErrorResponse,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"errorResponse"
+		SEADER_ASN_NAME("errorResponse")
 		},
 };
 static const asn_TYPE_tag2member_t asn_MAP_Payload_tag2el_1[] = {
@@ -72,14 +72,14 @@ static asn_CHOICE_specifics_t asn_SPC_Payload_specs_1 = {
 	-1	/* Extensions start */
 };
 asn_TYPE_descriptor_t asn_DEF_Payload = {
-	"Payload",
-	"Payload",
+	SEADER_ASN_NAME("Payload"),
+	SEADER_ASN_NAME("Payload"),
 	&asn_OP_CHOICE,
 	0,	/* No effective tags (pointer) */
 	0,	/* No effective tags (count) */
 	0,	/* No tags (pointer) */
 	0,	/* No tags (count) */
-	{ 0, 0, CHOICE_constraint },
+	SEADER_ASN_CHECK(CHOICE_constraint),
 	asn_MBR_Payload_1,
 	5,	/* Elements count */
 	&asn_SPC_Payload_specs_1	/* Additional specs */

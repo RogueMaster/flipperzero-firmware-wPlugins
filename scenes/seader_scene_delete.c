@@ -1,5 +1,4 @@
 #include "../seader_i.h"
-#include "../trace_log.h"
 
 void seader_scene_delete_widget_callback(GuiButtonType result, InputType type, void* context) {
     Seader* seader = context;
@@ -11,17 +10,13 @@ void seader_scene_delete_widget_callback(GuiButtonType result, InputType type, v
 void seader_scene_delete_on_enter(void* context) {
     Seader* seader = context;
     Widget* widget = seader_get_widget(seader);
-    if(!widget) {
-        SEADER_LOG_E("SeaderSceneDelete", "Widget view unavailable");
-        return;
-    }
 
     // Setup Custom Widget view
     char temp_str[64];
     snprintf(temp_str, sizeof(temp_str), "\e#Delete %s?\e#", seader->credential->name);
     widget_add_text_box_element(widget, 0, 0, 128, 23, AlignCenter, AlignCenter, temp_str, false);
     widget_add_button_element(
-        widget, GuiButtonTypeLeft, "Back", seader_scene_delete_widget_callback, seader);
+        widget, GuiButtonTypeLeft, seader_label_back, seader_scene_delete_widget_callback, seader);
     widget_add_button_element(
         widget, GuiButtonTypeRight, "Delete", seader_scene_delete_widget_callback, seader);
 

@@ -16,13 +16,13 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "reader_identity.h"
+
 typedef struct Seader Seader;
 
 // Buffers sized to Seader's existing SAM frame ceiling.
 #define SEADER_READER_MAX_APDU   272
 #define SEADER_READER_TIMEOUT_MS 4000U
-#define SEADER_READER_NAME_MAX   32
-
 // Default identity presented on the USB bus. Edit these to change how the
 // Flipper advertises itself. The product string is what surfaces (with a slot
 // suffix) as the PC/SC reader name that host tools match against.
@@ -39,23 +39,7 @@ typedef struct Seader Seader;
 // The manufacturer + product strings are chosen so the PC/SC reader name
 // matches a genuine ACR39U ("ACS ACR39U ICC Reader 0"). If your host tool
 // matches a different exact name, edit the product string to suit.
-#define SEADER_READER_DEFAULT_VID     0x1209U // pid.codes generic
-#define SEADER_READER_DEFAULT_PID     0x5346U
-#define SEADER_READER_DEFAULT_MANUF   "ACS"
-#define SEADER_READER_DEFAULT_PRODUCT "ACR39U ICC Reader"
-
 typedef struct SeaderReader SeaderReader;
-
-// Runtime-configurable identity.
-typedef struct {
-    uint16_t vid;
-    uint16_t pid;
-    char manufacturer[SEADER_READER_NAME_MAX];
-    char product[SEADER_READER_NAME_MAX];
-} SeaderReaderConfig;
-
-// Fill cfg with the compiled-in defaults.
-void seader_reader_config_default(SeaderReaderConfig* cfg);
 
 // Load/save the persisted, user-editable reader identity (product name + PID)
 // into seader->reader_product / seader->reader_pid. Load applies compiled-in
@@ -80,6 +64,6 @@ uint32_t seader_reader_apdu_count(Seader* seader);
 const char* seader_reader_active_name(Seader* seader);
 
 // Diagnostics for the UI: total CCID commands seen + last command name.
-uint32_t seader_reader_ccid_count(void);
-const char* seader_reader_ccid_last_name(void);
-void seader_reader_ccid_debug(uint16_t* atr_len, int32_t* tx_last);
+uint32_t seader_reader_ccid_count(Seader* seader);
+const char* seader_reader_ccid_last_name(Seader* seader);
+void seader_reader_ccid_debug(Seader* seader, uint16_t* atr_len, int32_t* tx_last);
