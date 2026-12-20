@@ -18,11 +18,11 @@ static uint8_t seader_wiegand_parity(uint32_t value) {
 }
 
 static uint8_t seader_wiegand_even_parity(uint32_t value) {
-    return !seader_wiegand_parity(value);
+    return seader_wiegand_parity(value);
 }
 
 static uint8_t seader_wiegand_odd_parity(uint32_t value) {
-    return seader_wiegand_parity(value);
+    return !seader_wiegand_parity(value);
 }
 
 static uint8_t seader_wiegand_get_bit(const SeaderWiegandMessage* data, uint8_t position) {

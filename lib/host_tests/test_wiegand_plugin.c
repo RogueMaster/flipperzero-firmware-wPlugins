@@ -6,7 +6,7 @@
 #include <string.h>
 
 static const uint8_t multi_match_bit_length = 37U;
-static const uint64_t multi_match_bits = 0x00100003ULL;
+static const uint64_t multi_match_bits = 0x1000100002ULL;
 
 static MunitResult test_multi_match_count_and_descriptions(
     const MunitParameter params[],
@@ -48,7 +48,7 @@ static MunitResult test_h10301_vector_and_bounded_description(
     (void)fixture;
 
     /* Facility 1, card 1, with valid leading-even and trailing-odd parity. */
-    const uint64_t bits = 0x00020003ULL;
+    const uint64_t bits = 0x02020002ULL;
     char description[64];
     char short_description[8];
 
@@ -68,7 +68,7 @@ static MunitResult test_c1k35s_vector(const MunitParameter params[], void* fixtu
     (void)params;
     (void)fixture;
     char description[64];
-    const uint64_t bits = 0x0000000400200003ULL;
+    const uint64_t bits = 0x0000000600200003ULL;
     munit_assert_size(seader_wiegand_match_count(35U, bits), ==, 1U);
     munit_assert_true(
         seader_wiegand_describe_match(35U, bits, 0U, description, sizeof(description)));
@@ -80,13 +80,16 @@ static MunitResult test_corrupt_parity_is_not_reported(
     const MunitParameter params[], void* fixture) {
     (void)params;
     (void)fixture;
-    const uint64_t valid_26 = 0x00020003ULL;
-    const uint64_t valid_35 = 0x0000000400200003ULL;
+    const uint64_t valid_26 = 0x02020002ULL;
+    const uint64_t valid_35 = 0x0000000600200003ULL;
+    const uint64_t valid_37 = 0x1000100002ULL;
     munit_assert_size(seader_wiegand_match_count(26U, valid_26 ^ (1ULL << 25U)), ==, 0U);
     munit_assert_size(seader_wiegand_match_count(26U, valid_26 ^ 1ULL), ==, 0U);
     munit_assert_size(seader_wiegand_match_count(35U, valid_35 ^ (1ULL << 34U)), ==, 0U);
     munit_assert_size(seader_wiegand_match_count(35U, valid_35 ^ (1ULL << 33U)), ==, 0U);
     munit_assert_size(seader_wiegand_match_count(35U, valid_35 ^ 1ULL), ==, 0U);
+    munit_assert_size(seader_wiegand_match_count(37U, valid_37 ^ (1ULL << 36U)), ==, 0U);
+    munit_assert_size(seader_wiegand_match_count(37U, valid_37 ^ 1ULL), ==, 0U);
     munit_assert_size(seader_wiegand_match_count(0U, 0U), ==, 0U);
     return MUNIT_OK;
 }

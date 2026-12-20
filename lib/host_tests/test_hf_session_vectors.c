@@ -4,6 +4,7 @@
 #include "pacs_bits.h"
 #include "picopass_sio.h"
 #include "vector_hex.h"
+#include "wiegand_logic.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -172,6 +173,12 @@ static MunitResult test_seos_ordered_vector(const MunitParameter params[], void*
     munit_assert_size(result.card_exchange_count, ==, 9U);
     munit_assert_uint8(result.pacs.bit_length, ==, 35U);
     munit_assert_uint64(result.pacs.value, ==, 0x1897468D2ULL);
+    char description[64];
+    munit_assert_size(
+        seader_wiegand_match_count(result.pacs.bit_length, result.pacs.value), ==, 1U);
+    munit_assert_true(seader_wiegand_describe_match(
+        result.pacs.bit_length, result.pacs.value, 0U, description, sizeof(description)));
+    munit_assert_string_equal(description, "C1k35s\nFC: 3147 CN: 668777\n");
     return MUNIT_OK;
 }
 
