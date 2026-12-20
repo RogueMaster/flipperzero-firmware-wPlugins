@@ -79,12 +79,17 @@ typedef enum {
 } SeaderUhfError;
 
 typedef struct SeaderUhf SeaderUhf;
+typedef void (*SeaderUhfProgressCallback)(void* context, SeaderUhfProgress phase);
 
 SeaderUhf* seader_uhf_alloc(void);
 void seader_uhf_free(SeaderUhf* uhf);
 
 bool seader_uhf_begin(SeaderUhf* uhf);
 void seader_uhf_end(SeaderUhf* uhf);
+void seader_uhf_set_progress_callback(
+    SeaderUhf* uhf,
+    SeaderUhfProgressCallback callback,
+    void* context);
 bool seader_uhf_refresh_presence(SeaderUhf* uhf);
 bool seader_uhf_is_available(const SeaderUhf* uhf);
 // The tag was switched to its private memory map and has not been confirmed back

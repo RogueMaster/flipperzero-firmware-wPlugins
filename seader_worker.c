@@ -648,6 +648,9 @@ static void seader_worker_uhf_reading(Seader* seader) {
 
         const bool use_tid_csn = tag->sam_csn_len > 0U;
         seader_worker->stage = SeaderPollerEventTypeConversation;
+        view_dispatcher_send_custom_event(
+            seader->view_dispatcher,
+            SeaderCustomEventUhfProgressBase + SeaderUhfProgressCheckingSam);
         if(!seader_send_uhf_card_detected(
                seader,
                use_tid_csn ? tag->sam_csn : tag->epc,

@@ -20,7 +20,7 @@ void seader_scene_read_uhf_on_enter(void* context) {
     if(seader->uhf_read_mode == SeaderUhfReadModeSio ||
        seader->uhf_read_mode == SeaderUhfReadModeRelock) {
         popup_set_header(popup, "Keep tag in field", 64, 23, AlignCenter, AlignCenter);
-        popup_set_text(popup, "Until relocked", 64, 38, AlignCenter, AlignCenter);
+        popup_set_text(popup, "Scanning for tag", 64, 38, AlignCenter, AlignCenter);
     } else {
         popup_set_header(popup, "Scanning UHF...", 64, 30, AlignCenter, AlignCenter);
     }
@@ -56,6 +56,22 @@ bool seader_scene_read_uhf_on_event(void* context, SceneManagerEvent event) {
                     seader->uart,
                     seader_sam_check_worker_callback,
                     seader);
+            }
+            consumed = true;
+        } else if(
+            event.event >= SeaderCustomEventUhfProgressBase &&
+            event.event < SeaderCustomEventUhfProgressBase + SeaderUhfProgressCount) {
+            if(seader->uhf_read_mode == SeaderUhfReadModeSio ||
+               seader->uhf_read_mode == SeaderUhfReadModeRelock) {
+                static const char* const labels[SeaderUhfProgressCount] = {
+                    [SeaderUhfProgressCheckingSam] = "Checking with SAM",
+                    [SeaderUhfProgressOpening] = "Opening private data",
+                    [SeaderUhfProgressReading] = "Reading credential",
+                    [SeaderUhfProgressRelocking] = "Restoring public",
+                    [SeaderUhfProgressConfirmed] = "Public confirmed",
+                };
+                const unsigned phase = event.event - SeaderCustomEventUhfProgressBase;
+                popup_set_text(seader->popup, labels[phase], 64, 38, AlignCenter, AlignCenter);
             }
             consumed = true;
         } else if(event.event == SeaderWorkerEventSuccess || event.event == SeaderWorkerEventFail) {

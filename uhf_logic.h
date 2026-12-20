@@ -23,6 +23,15 @@ typedef enum {
     SeaderUhfScanError,
 } SeaderUhfScanResult;
 
+typedef enum {
+    SeaderUhfProgressCheckingSam,
+    SeaderUhfProgressOpening,
+    SeaderUhfProgressReading,
+    SeaderUhfProgressRelocking,
+    SeaderUhfProgressConfirmed,
+    SeaderUhfProgressCount,
+} SeaderUhfProgress;
+
 typedef struct {
     uint8_t epc[2][SEADER_UHF_SCAN_EPC_MAX];
     size_t epc_len[2];
@@ -114,6 +123,7 @@ typedef struct {
     bool (*verify_public)(void* context, uint16_t expected_control);
     bool (*write_public)(void* context, uint16_t control);
     bool (*rf_idle)(void* context);
+    void (*progress)(void* context, SeaderUhfProgress phase);
 } SeaderUhfTransactionOps;
 
 /* A false write result is ambiguous. Verify the actual map before deciding whether to retry.

@@ -273,7 +273,15 @@ typedef struct {
     uint8_t public_write_count;
     uint8_t private_write_count;
     uint16_t sr;
+    SeaderUhfProgress phases[8];
+    size_t phase_count;
 } QtTransactionFake;
+
+static void transaction_progress(void* context, SeaderUhfProgress phase) {
+    QtTransactionFake* fake = context;
+    munit_assert_size(fake->phase_count, <, 8U);
+    fake->phases[fake->phase_count++] = phase;
+}
 
 static bool transaction_control(void* context, uint16_t* control) {
     QtTransactionFake* fake = context;
@@ -341,7 +349,7 @@ static MunitResult test_persistent_transaction_recovery(const MunitParameter par
     const SeaderUhfTransactionOps ops = {
         transaction_control, transaction_private_write, transaction_private_verify,
         transaction_tid, transaction_user, transaction_public_verify,
-        transaction_public_write, transaction_idle};
+        transaction_public_write, transaction_idle, transaction_progress};
     uint8_t tid[2] = {0}, user[2] = {0};
     size_t tid_len = 0U, user_len = 0U;
     bool confirmed = false;
@@ -355,6 +363,11 @@ static MunitResult test_persistent_transaction_recovery(const MunitParameter par
     munit_assert_true(confirmed);
     munit_assert_false(fake.private_map);
     munit_assert_uint8(fake.public_write_count, ==, 1U);
+    munit_assert_size(fake.phase_count, ==, 4U);
+    munit_assert_int(fake.phases[0], ==, SeaderUhfProgressOpening);
+    munit_assert_int(fake.phases[1], ==, SeaderUhfProgressReading);
+    munit_assert_int(fake.phases[2], ==, SeaderUhfProgressRelocking);
+    munit_assert_int(fake.phases[3], ==, SeaderUhfProgressConfirmed);
 
     fake = (QtTransactionFake){.present = true, .private_map = true,
                                .public_write_failures = 3U};
@@ -366,12 +379,18 @@ static MunitResult test_persistent_transaction_recovery(const MunitParameter par
     munit_assert_uint8(fake.public_write_count, ==, 3U);
     munit_assert_size(tid_len, ==, 1U);
     munit_assert_size(user_len, ==, 1U);
+    munit_assert_size(fake.phase_count, ==, 2U);
+    munit_assert_int(fake.phases[0], ==, SeaderUhfProgressReading);
+    munit_assert_int(fake.phases[1], ==, SeaderUhfProgressRelocking);
     munit_assert_true(seader_uhf_run_private_transaction(
         &fake, &ops, true, false, tid, sizeof(tid), &tid_len,
         user, sizeof(user), &user_len, &confirmed));
     munit_assert_true(confirmed);
     munit_assert_false(fake.private_map);
     munit_assert_uint8(fake.private_write_count, ==, 0U);
+    munit_assert_size(fake.phase_count, ==, 4U);
+    munit_assert_int(fake.phases[2], ==, SeaderUhfProgressRelocking);
+    munit_assert_int(fake.phases[3], ==, SeaderUhfProgressConfirmed);
 
     fake = (QtTransactionFake){.present = true, .read_fails = true};
     munit_assert_false(seader_uhf_run_private_transaction(

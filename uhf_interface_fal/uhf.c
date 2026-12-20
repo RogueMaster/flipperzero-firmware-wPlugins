@@ -36,6 +36,13 @@ static void plugin_uhf_request_stop(void* plugin_ctx, bool stop) {
     seader_uhf_request_stop(plugin_ctx, stop);
 }
 
+static void plugin_uhf_set_progress_callback(
+    void* plugin_ctx,
+    SeaderUhfProgressCallback callback,
+    void* context) {
+    seader_uhf_set_progress_callback(plugin_ctx, callback, context);
+}
+
 static bool plugin_uhf_relock_pending(const void* plugin_ctx) {
     return seader_uhf_relock_pending(plugin_ctx);
 }
@@ -99,6 +106,7 @@ static const PluginUhf plugin_uhf = {
     .begin = plugin_uhf_begin,
     .end = plugin_uhf_end,
     .request_stop = plugin_uhf_request_stop,
+    .set_progress_callback = plugin_uhf_set_progress_callback,
     .relock_pending = plugin_uhf_relock_pending,
     .get_last_error = plugin_uhf_get_last_error,
     .get_last_qt_control = plugin_uhf_get_last_qt_control,

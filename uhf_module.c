@@ -35,7 +35,18 @@ struct SeaderUhf {
     SeaderUhfError last_error;
     uint16_t last_qt_control;
     volatile bool stop_requested;
+    SeaderUhfProgressCallback progress_callback;
+    void* progress_context;
 };
+
+void seader_uhf_set_progress_callback(
+    SeaderUhf* uhf,
+    SeaderUhfProgressCallback callback,
+    void* context) {
+    if(!uhf) return;
+    uhf->progress_callback = callback;
+    uhf->progress_context = context;
+}
 
 static const uint8_t seader_uhf_cmd_hw_version[] = {0xBB, 0x00, 0x03, 0x00, 0x01, 0x00, 0x04, 0x7E};
 static const uint8_t seader_uhf_cmd_sw_version[] = {0xBB, 0x00, 0x03, 0x00, 0x01, 0x01, 0x05, 0x7E};
@@ -1165,6 +1176,11 @@ static bool seader_uhf_peek_idle(void* context) {
     return idle;
 }
 
+static void seader_uhf_peek_progress(void* context, SeaderUhfProgress phase) {
+    SeaderUhf* uhf = ((SeaderUhfPeekContext*)context)->uhf;
+    if(uhf->progress_callback) uhf->progress_callback(uhf->progress_context, phase);
+}
+
 static bool seader_uhf_transact(SeaderUhf* uhf, bool read_data) {
     if(uhf) {
         uhf->last_error = SeaderUhfErrorNone;
@@ -1212,6 +1228,7 @@ static bool seader_uhf_transact(SeaderUhf* uhf, bool read_data) {
         seader_uhf_verify_public,
         seader_uhf_write_public,
         seader_uhf_peek_idle,
+        seader_uhf_peek_progress,
     };
     bool public_confirmed = false;
     const bool ok = seader_uhf_run_private_transaction(

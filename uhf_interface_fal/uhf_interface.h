@@ -6,7 +6,7 @@
 #endif
 
 #define UHF_PLUGIN_APP_ID      "plugin_uhf"
-#define UHF_PLUGIN_API_VERSION 8
+#define UHF_PLUGIN_API_VERSION 9
 
 typedef struct {
     const char* name;
@@ -19,6 +19,10 @@ typedef struct {
     bool (*begin)(void* plugin_ctx);
     void (*end)(void* plugin_ctx);
     void (*request_stop)(void* plugin_ctx, bool stop);
+    void (*set_progress_callback)(
+        void* plugin_ctx,
+        SeaderUhfProgressCallback callback,
+        void* context);
     bool (*relock_pending)(const void* plugin_ctx);
     SeaderUhfError (*get_last_error)(const void* plugin_ctx);
     uint16_t (*get_last_qt_control)(const void* plugin_ctx);

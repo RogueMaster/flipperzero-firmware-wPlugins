@@ -208,16 +208,19 @@ bool seader_uhf_run_private_transaction(
     if(ops->read_control(context, &control) && ((control & 0x4000U) == 0U) == initially_private) {
         const uint16_t public_control = (uint16_t)(control | 0x4000U);
         if(!initially_private && read_data) {
+            if(ops->progress) ops->progress(context, SeaderUhfProgressOpening);
             /* The write may change the tag even if its E6 reply is lost. */
             ops->write_private(context, (uint16_t)(control & ~0x4000U));
         }
         if(initially_private || read_data) {
+            if(read_data && ops->progress) ops->progress(context, SeaderUhfProgressReading);
             if(ops->verify_private(context) && read_data &&
                ops->read_tid(context, tid, tid_cap, tid_len) &&
                ops->read_user(context, user, user_cap, user_len)) {
                 data_ok = true;
             }
         }
+        if(ops->progress) ops->progress(context, SeaderUhfProgressRelocking);
         for(uint8_t attempt = 0U; attempt < 3U; attempt++) {
             if(ops->verify_public(context, public_control)) {
                 *public_confirmed = true;
@@ -228,6 +231,9 @@ bool seader_uhf_run_private_transaction(
                 *public_confirmed = true;
                 break;
             }
+        }
+        if(*public_confirmed && ops->progress) {
+            ops->progress(context, SeaderUhfProgressConfirmed);
         }
     }
     const bool idle = ops->rf_idle(context);

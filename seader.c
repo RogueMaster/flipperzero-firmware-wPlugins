@@ -1777,6 +1777,12 @@ static void seader_uhf_release_manager(void* context) {
     plugin_manager_free(seader->uhf_plugin_manager);
 }
 
+static void seader_uhf_progress_event(void* context, SeaderUhfProgress phase) {
+    Seader* seader = context;
+    view_dispatcher_send_custom_event(
+        seader->view_dispatcher, SeaderCustomEventUhfProgressBase + phase);
+}
+
 bool seader_uhf_session_begin(Seader* seader) {
     furi_assert(seader);
 #ifndef SEADER_USB_TEST_MODE
@@ -1815,6 +1821,10 @@ bool seader_uhf_session_begin(Seader* seader) {
     seader->plugin_uhf->set_test_transport(&test_transport);
 #endif
     seader->uhf_plugin_ctx = seader->plugin_uhf->alloc();
+    if(seader->uhf_plugin_ctx) {
+        seader->plugin_uhf->set_progress_callback(
+            seader->uhf_plugin_ctx, seader_uhf_progress_event, seader);
+    }
     if(!seader->uhf_plugin_ctx || !seader->plugin_uhf->begin(seader->uhf_plugin_ctx)) {
         SEADER_LOG_E(TAG, "Failed to start UHF plugin");
         seader_uhf_session_end(seader);
