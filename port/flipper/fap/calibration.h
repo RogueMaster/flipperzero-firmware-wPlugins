@@ -21,3 +21,23 @@ bool calibration_run(GrayDisplay* display, uint8_t* frame, GrayConfig* config, F
 
 // Draw the test pattern: level bars (top) and a tone gradient (bottom).
 void calibration_pattern(uint8_t* frame, const GrayConfig* config, bool full_gradient);
+
+// The RAM build's calibration plugin (calib_plugin.c): calibration_run in a
+// plugin of the app, loaded only for it. The display stays the app's: the
+// plugin calls it through these.
+typedef struct
+{
+	void (*set_config)(GrayDisplay* display, GrayConfig config);
+	void (*set_overlay)(GrayDisplay* display, GrayOverlay overlay, void* context);
+	uint16_t (*actual_rate)(GrayDisplay* display);
+} CalibrationHost;
+
+typedef struct
+{
+	bool (*run)(const CalibrationHost* host, GrayDisplay* display, uint8_t* frame, GrayConfig* config,
+	            FuriMessageQueue* input, Storage* storage);
+} CalibrationPluginApi;
+
+#define CALIB_PLUGIN_APPID "doom_ram_calib"
+#define CALIB_PLUGIN_API   1
+#define CALIB_PLUGIN_PATH  APP_ASSETS_PATH("plugins/doom_ram_calib.fal")

@@ -139,8 +139,10 @@ measurements: [docs/ramonly.md](docs/ramonly.md).
    session takes the memory the game needs); it comes back on when you quit.
 
 Close qFlipper and the CLI before starting it (an open USB session takes
-~8 KB). Hold Back to quit. The screen calibration and the volumes are the
-DOOM app's (`display.conf`, `sound.conf`); without them, the defaults.
+~8 KB). Hold Back to quit. The first start asks to tune the screen (as the
+DOOM app does, `display.conf`, shared with it); later, press Left while it
+says "Left: screen setup" at the start. The volumes are the DOOM app's
+(`sound.conf`).
 
 ## Build
 

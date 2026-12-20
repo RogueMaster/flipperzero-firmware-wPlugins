@@ -36,11 +36,11 @@ firmware out of memory.
 
 | | saved |
 |---|---|
-| sound (`fap/sound_none.c`) | 3 KB heap, 2 KB code |
+| music (`FZ_NO_MUSIC`; the effects stay, see below) | its code and mixing buffer |
 | Doom-style screens and the game's messages (`fap/ui_none.c`) | 2.9 KB code, 1 KB heap |
 | raw SD sector reads (the file API instead) | 3.4 KB |
-| the WAD converter (`fap/wadconv_check.c`: FZDOOM.WAD must be there) | 2.7 KB + the plugin |
-| calibration screen (display.conf from the flash build, or defaults) | 1.6 KB |
+| the WAD converter: a plugin with its screen (`fap/wadconv_plugin.c`), loaded only to make FZDOOM.WAD | 2.7 KB + the converter |
+| the screen calibration: a plugin (`fap/calib_plugin.c`), loaded on the first start or with Left at the start | 1.6 KB |
 | engine menu, intermission, finale, cheats (`FZ_LITE`, `engine/fz_lite.c`) | 9.7 KB code, 3 KB RAM |
 | 2 static pager pages instead of 16 (the zone gives the rest) | 7 KB |
 | renderer limits drawsegs 40, openings 480, vissprites 16 | 2.4 KB |

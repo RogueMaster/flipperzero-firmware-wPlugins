@@ -20,7 +20,22 @@
 #define CONFIG_DIR  EXT_PATH("apps_data/flipper_doom")
 #define CONFIG_FILE EXT_PATH("apps_data/flipper_doom/display.conf")
 
+#if defined CALIB_IN_PLUGIN
+// CALIB_IN_PLUGIN: this file built into the RAM build's calibration plugin
+// (calib_plugin.c), so the app holds none of it in play. The display is the
+// app's: its calls come through the host the app passes in.
+static const CalibrationHost* host;
+#define gray_display_set_config(display, config)            host->set_config(display, config)
+#define gray_display_set_overlay(display, overlay, context) host->set_overlay(display, overlay, context)
+#define gray_display_actual_rate(display)                   host->actual_rate(display)
+#endif
+
+// the levels offered (a 4-bit frame, FZ_FRAME4, holds up to 15)
+#if FZ_GRAY_MAX_PERIOD >= 64
 static const uint8_t periods[] = {3, 4, 6, 8, 16, 32, 64};
+#else
+static const uint8_t periods[] = {3, 4, 6, 8};
+#endif
 static const uint8_t bayer4[4][4] = {{0, 8, 2, 10}, {12, 4, 14, 6}, {3, 11, 1, 9}, {15, 7, 13, 5}};
 
 
@@ -65,9 +80,9 @@ void gray_config_save(Storage* storage, const GrayConfig* config)
 }
 
 
-// The RAM build (fap_ram) has no calibration screen, for the memory: it
-// takes the settings made in the flash build's, or the defaults.
-#if !defined FZ_RAM_BUILD
+// The RAM build (fap_ram) has the calibration screen in a plugin of its own
+// (CALIB_IN_PLUGIN), loaded only for it: not in the app itself.
+#if !defined FZ_RAM_BUILD || defined CALIB_IN_PLUGIN
 void calibration_pattern(uint8_t* frame, const GrayConfig* config, bool full_gradient)
 {
 	uint8_t lut[64];
@@ -90,7 +105,7 @@ void calibration_pattern(uint8_t* frame, const GrayConfig* config, bool full_gra
 				level = fz_level(lut[63 - x * 63 / 127], scale, bayer4[y & 3][x & 3]);
 				if(level > config->period) level = config->period;
 			}
-			gray_frame_put(frame, x, y, level);
+			fz_frame_put(frame, x, y, level);
 		}
 	}
 }
@@ -192,4 +207,13 @@ bool calibration_run(GrayDisplay* display, uint8_t* frame, GrayConfig* config, F
 	gray_display_set_config(display, *config);
 	return done;
 }
-#endif // !FZ_RAM_BUILD
+#endif // !FZ_RAM_BUILD || CALIB_IN_PLUGIN
+
+#if defined CALIB_IN_PLUGIN
+static bool calibration_run_hosted(const CalibrationHost* display_host, GrayDisplay* display, uint8_t* frame,
+                                   GrayConfig* config, FuriMessageQueue* input, Storage* storage)
+{
+	host = display_host;
+	return calibration_run(display, frame, config, input, storage);
+}
+#endif

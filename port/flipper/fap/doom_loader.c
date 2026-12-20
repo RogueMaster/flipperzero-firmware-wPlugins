@@ -20,6 +20,8 @@
 #if defined FZ_RAM_BUILD
 #include <bt/bt_service/bt.h>
 #include <dialogs/dialogs.h>
+#include <flipper_application/plugins/plugin_manager.h>
+#include <loader/firmware_api/firmware_api.h>
 #endif
 
 #include "../../platform/fz_graymap.h"
@@ -299,6 +301,37 @@ static bool bluetooth_off_for_game(bool* was_on)
 static void bluetooth_back_on(bool was_on)
 {
 	if(was_on) furi_hal_bt_start_advertising();
+}
+
+// The RAM build's screen calibration, a plugin (calib_plugin.c) loaded only
+// for it, before the game takes the memory: on the first start (no
+// display.conf), or when Left is pressed in the second the start offers it.
+static void screen_setup(DoomApp* a, bool calibrated)
+{
+	bool wanted = !calibrated;
+	if(!wanted) {
+		show_text(a, "DOOM RAM", "", "Left: screen setup", "");
+		furi_message_queue_reset(a->input);
+		const uint32_t until = furi_get_tick() + furi_ms_to_ticks(1000);
+		InputEvent e;
+		for(int32_t left; !wanted && (left = (int32_t)(until - furi_get_tick())) > 0;)
+			if(furi_message_queue_get(a->input, &e, left) == FuriStatusOk && e.key == InputKeyLeft &&
+			   e.type == InputTypePress)
+				wanted = true;
+	}
+	if(!wanted) return;
+	PluginManager* plugins = plugin_manager_alloc(CALIB_PLUGIN_APPID, CALIB_PLUGIN_API, firmware_api_interface);
+	if(plugin_manager_load_single(plugins, CALIB_PLUGIN_PATH) == PluginManagerErrorNone) {
+		static const CalibrationHost host = {
+			.set_config = gray_display_set_config,
+			.set_overlay = gray_display_set_overlay,
+			.actual_rate = gray_display_actual_rate,
+		};
+		const CalibrationPluginApi* api = plugin_manager_get_ep(plugins, 0);
+		furi_message_queue_reset(a->input);
+		api->run(&host, a->display, a->frame, &a->gray, a->input, a->storage);
+	}
+	plugin_manager_free(plugins);
 }
 #endif
 
@@ -922,6 +955,9 @@ int32_t doom_app(void* p)
 	if(!calibrated) app->gray = GRAY_CONFIG_DEFAULT;
 	app->display = gray_display_start(app->gui, app->frame, app->gray);
 	LOG_HEAP("after the display");
+#if defined FZ_RAM_BUILD
+	screen_setup(app, calibrated);
+#endif
 	app->wad_lock = furi_mutex_alloc(FuriMutexTypeNormal);
 	app->sound = sound_start(app->storage, sound_config_load(app->storage));
 	LOG_HEAP("after the sound");
