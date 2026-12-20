@@ -31,6 +31,7 @@ LIMITS = {
         "plugin_loclass": 6 * 1024,
         "plugin_hf": 8 * 1024,
         "plugin_snmp": 5 * 1024,
+        "plugin_save": 4 * 1024,
         "plugin_uhf": 10 * 1024,
         "plugin_usb_sam_reader": 5 * 1024,
         "plugin_wiegand": 2 * 1024,
@@ -100,6 +101,9 @@ def main():
     for name in ("seader_snmp_parse_response_view", "seader_uhf_snmp_probe_build_next_request"):
         if name in symbols or name not in probe:
             raise SystemExit(f"{name} must reside only in the probe plugin")
+    save_symbols = defined_symbols(args.elf_dir / "plugin_save_d.elf", nm_tool)
+    if "plugin_save_ep" in symbols or "plugin_save_ep" not in save_symbols:
+        raise SystemExit("Save writer must reside only in the save plugin")
     if "seader_trace" in symbols:
         raise SystemExit("Trace logging must be explicitly enabled outside CI builds")
     if "loclass_iclass_calc_div_key" in symbols or "tc_des_cipher_block" in symbols:

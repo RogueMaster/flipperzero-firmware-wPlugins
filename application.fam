@@ -54,6 +54,7 @@ App(
       "!uhf_uart.c",
       "!uhf_frame.c",
       "!snmp_fal",
+      "!save_fal",
       "!snmp_codec.c",
       "!snmp_response_view.c",
       "!uhf_snmp_probe.c",
@@ -104,6 +105,15 @@ App(
         "uhf_snmp_probe.c",
         "uhf_tag_config_view.c",
     ],
+    fal_embedded=True,
+)
+
+App(
+    appid="plugin_save",
+    apptype=FlipperAppType.PLUGIN,
+    entry_point="plugin_save_ep",
+    requires=["seader"],
+    sources=["save_fal/save.c"],
     fal_embedded=True,
 )
 
