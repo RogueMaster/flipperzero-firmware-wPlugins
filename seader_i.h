@@ -216,7 +216,6 @@ struct Seader {
     Nfc* nfc;
     NfcPoller* poller;
     PicopassPoller* picopass_poller;
-    SeaderHfBufferPair picopass_host_buffers;
 
     NfcDevice* nfc_device;
 

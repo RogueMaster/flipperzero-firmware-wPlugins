@@ -865,35 +865,21 @@ static uint8_t* seader_hf_plugin_picopass_get_csn(void* host_ctx) {
 
 static bool seader_hf_plugin_picopass_transmit(
     void* host_ctx,
-    const uint8_t* tx_data,
-    size_t tx_len,
-    uint8_t* rx_data,
-    size_t rx_capacity,
-    size_t* rx_len,
+    BitBuffer* tx_buffer,
+    BitBuffer* rx_buffer,
     uint32_t fwt_fc,
     SeaderHfBridgeRfStatus* status) {
     Seader* seader = host_ctx;
-    if(!seader->picopass_poller || !tx_data || !rx_data || !rx_len) {
+    if(!seader->picopass_poller || !tx_buffer || !rx_buffer) {
         if(status) {
             *status = SeaderHfBridgeRfStatusProtocol;
         }
         return false;
     }
 
-    if(!seader_hf_buffer_pair_prepare(
-           &seader->picopass_host_buffers, tx_len, rx_capacity, tx_len)) {
-        SEADER_LOG_E(TAG, "Failed to allocate picopass host tx/rx buffers");
-        if(status) {
-            *status = SeaderHfBridgeRfStatusProtocol;
-        }
-        return false;
-    }
-
-    BitBuffer* tx_buffer = seader->picopass_host_buffers.tx;
-    BitBuffer* rx_buffer = seader->picopass_host_buffers.rx;
     bool success = false;
-    bit_buffer_append_bytes(tx_buffer, tx_data, tx_len);
-    seader_trace_hex(TAG, "Picopass TX", tx_data, tx_len);
+    seader_trace_hex(
+        TAG, "Picopass TX", bit_buffer_get_data(tx_buffer), bit_buffer_get_size_bytes(tx_buffer));
     PicopassError error =
         picopass_poller_send_frame(seader->picopass_poller, tx_buffer, rx_buffer, fwt_fc);
     if(status) {
@@ -918,9 +904,11 @@ static bool seader_hf_plugin_picopass_transmit(
     }
 
     if(error == PicopassErrorNone) {
-        *rx_len = bit_buffer_get_size_bytes(rx_buffer);
-        memcpy(rx_data, bit_buffer_get_data(rx_buffer), *rx_len);
-        seader_trace_hex(TAG, "Picopass RX", rx_data, *rx_len);
+        seader_trace_hex(
+            TAG,
+            "Picopass RX",
+            bit_buffer_get_data(rx_buffer),
+            bit_buffer_get_size_bytes(rx_buffer));
         success = true;
     } else {
         seader_trace(TAG, "Picopass status=%u", error);
@@ -1075,7 +1063,6 @@ static void seader_hf_release_host_picopass(void* context) {
         seader->picopass_poller = NULL;
     }
     if(seader) {
-        seader_hf_buffer_pair_free(&seader->picopass_host_buffers);
     }
 }
 
@@ -1259,13 +1246,13 @@ Seader* seader_alloc() {
     seader_uhf_snmp_probe_init(&seader->snmp_probe);
     seader->nfc = NULL;
     seader->nfc_device = NULL;
-    seader->picopass_host_buffers = (SeaderHfBufferPair){0};
     memset(&seader->hf_mode_ctx, 0, sizeof(seader->hf_mode_ctx));
     seader->hf_mode_active = false;
 
     seader->reader = NULL;
     seader_reader_settings_load(seader);
 
+    seader->apdu_log = NULL;
     seader->worker = seader_worker_alloc();
     seader->view_dispatcher = view_dispatcher_alloc();
     seader->scene_manager = scene_manager_alloc(&seader_scene_handlers, seader);
@@ -1364,11 +1351,11 @@ void seader_free(Seader* seader) {
     seader_wiegand_plugin_release(seader);
 
     seader_hf_host_nfc_release(seader);
-    seader_hf_buffer_pair_free(&seader->picopass_host_buffers);
 
     // 5 V from USB outlives the app: the SAM is not left on
     seader_ccid_power_off(seader->uart);
     seader_uart_free(seader->uart);
+    seader_apdu_runner_cancel(seader);
     seader->uart = NULL;
     if(seader->worker) {
         seader_worker_free(seader->worker);

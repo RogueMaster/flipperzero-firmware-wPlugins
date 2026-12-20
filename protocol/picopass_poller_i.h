@@ -7,6 +7,7 @@
 #include <nfc/helpers/iso13239_crc.h>
 
 #define PICOPASS_POLLER_BUFFER_SIZE (255)
+#define PICOPASS_POLLER_TX_SIZE     (1 + sizeof(PicopassColResSerialNum))
 #define PICOPASS_CRC_SIZE           (2)
 
 typedef enum {
@@ -37,7 +38,6 @@ struct PicopassPoller {
 
     BitBuffer* tx_buffer;
     BitBuffer* rx_buffer;
-    BitBuffer* tmp_buffer;
 
     PicopassPollerEvent event;
     PicopassPollerEventData event_data;
