@@ -36,7 +36,7 @@ static void assert_nfc_send_vector(
     uint32_t expected_timeout_us,
     const char* expected_format_hex) {
     uint8_t response[128] = {0};
-    uint8_t expected_data[32] = {0};
+    uint8_t expected_data[64] = {0};
     uint8_t expected_format[8] = {0};
     SeaderHfSamNfcSendView view = {0};
     size_t response_len = test_hex_to_bytes(response_hex, response, sizeof(response));
@@ -70,6 +70,25 @@ static MunitResult test_parses_live_seos_nfc_send_vector(
         0x0002U,
         96661U,
         "06C000");
+    return MUNIT_OK;
+}
+
+static MunitResult test_parses_dual_credential_seos_commands(
+    const MunitParameter params[], void* fixture) {
+    (void)params;
+    (void)fixture;
+    /* SAM commands from iclass_seos_session_trace.log. Challenge bytes come
+       from the recorded SAM responses, not an app-side random generator. */
+    assert_nfc_send_vector(
+        "0a140a000000a11da11b800c00a4040007d27600008501008102020282020179850306c000",
+        "00a4040007d2760000850100", 0x0202U, 377U, "06c000");
+    assert_nfc_send_vector(
+        "0a140a000000a121a11f801000a404000aa0000004400001010001008102020282020179850306c000",
+        "00a404000aa000000440000101000100", 0x0202U, 377U, "06c000");
+    assert_nfc_send_vector(
+        "0a140a000000a143a1418032008700012c7c2a8228d5188f85b3e62aa445184aedf3dd2792433ea288608f985a1890cb59a6d98ecb0227bff33666642f008102020282020179850306c000",
+        "008700012c7c2a8228d5188f85b3e62aa445184aedf3dd2792433ea288608f985a1890cb59a6d98ecb0227bff33666642f00",
+        0x0202U, 377U, "06c000");
     return MUNIT_OK;
 }
 
@@ -242,6 +261,7 @@ static MunitResult test_rejects_invalid_integer_widths(
 
 static MunitTest tests[] = {
     {(char*)"/live-seos-vector", test_parses_live_seos_nfc_send_vector, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {(char*)"/dual-credential-seos-commands", test_parses_dual_credential_seos_commands, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/older-seos-vector", test_parses_older_seos_nfc_send_vector, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/live-mfc-vector", test_parses_live_mfc_nfc_send_vector, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/live-picopass-vector", test_parses_live_picopass_nfc_send_vector, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},

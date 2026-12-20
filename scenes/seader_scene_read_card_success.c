@@ -26,7 +26,6 @@ void seader_scene_read_card_success_widget_callback(
 void seader_scene_read_card_success_on_enter(void* context) {
     Seader* seader = context;
     SeaderCredential* credential = seader->credential;
-    PluginWiegand* plugin = seader_wiegand_plugin_acquire(seader) ? seader->plugin_wiegand : NULL;
     Widget* widget = seader_get_widget(seader);
     if(!widget) {
         SEADER_LOG_E(TAG, "Widget view unavailable");
@@ -35,7 +34,6 @@ void seader_scene_read_card_success_on_enter(void* context) {
 
     if(!seader_temp_strings_ensure(seader, 4U)) {
         SEADER_LOG_E(TAG, "Temp string allocation failed");
-        seader_wiegand_plugin_release(seader);
         return;
     }
     FuriString* type_str = seader->temp_string1;
@@ -104,25 +102,12 @@ void seader_scene_read_card_success_on_enter(void* context) {
     }
 
     if(credential->bit_length > 0) {
-        if(plugin) {
-            size_t format_count = plugin->count(credential->bit_length, credential->credential);
-            SEADER_LOG_D(
-                TAG,
-                "Plugin present, bit_length=%d, format_count=%zu",
-                credential->bit_length,
-                format_count);
-        } else {
-            SEADER_LOG_D(
-                TAG, "Parse available without plugin bit_length=%d", credential->bit_length);
-        }
         widget_add_button_element(
             seader->widget,
             GuiButtonTypeCenter,
             "Parse",
             seader_scene_read_card_success_widget_callback,
             seader);
-    } else if(!plugin) {
-        SEADER_LOG_D(TAG, "Plugin=%p, bit_length=%d", plugin, credential->bit_length);
     }
 
     widget_add_string_element(
@@ -214,5 +199,4 @@ void seader_scene_read_card_success_on_exit(void* context) {
         widget_reset(seader->widget);
     }
     seader_temp_strings_release(seader, 4U);
-    seader_wiegand_plugin_release(seader);
 }

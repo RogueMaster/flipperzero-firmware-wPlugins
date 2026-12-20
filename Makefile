@@ -45,6 +45,7 @@ test-host:
 			lib/host_tests/test_hf_bridge_policy.c \
 			lib/host_tests/test_hf_14a_session.c \
 			lib/host_tests/test_hf_sam_response_view.c \
+			lib/host_tests/test_pacs_bits.c \
 			lib/host_tests/test_wiegand_plugin.c \
 			lib/host_tests/test_runtime_policy.c \
 			lib/host_tests/test_resource_metrics.c \
@@ -72,6 +73,7 @@ test-host:
 		reader_identity.c \
 		sam_response_policy.c \
 		credential_sio_label.c \
+		picopass_sio.c \
 		t_1_logic.c \
 		t_1.c \
 		sam_key_label.c \
@@ -88,6 +90,7 @@ test-host:
 			hf_bridge_policy.c \
 			hf_14a_session.c \
 			hf_sam_response_view.c \
+			pacs_bits.c \
 			seader_hf_read_plan.c \
 			wiegand_logic.c \
 		runtime_policy.c \

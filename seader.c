@@ -2,6 +2,7 @@
 #include "board_power_lifecycle.h"
 #include "hf_release_sequence.h"
 #include "hf_read_lifecycle.h"
+#include "picopass_sio.h"
 #include "sam_startup_ui.h"
 #include "trace_log.h"
 #include "ui_memory_policy.h"
@@ -807,18 +808,17 @@ static void seader_hf_plugin_append_picopass_sio(
         return;
     }
 
-    if(credential->sio_len == 0U && data[0] == 0x30U) {
-        credential->sio_start_block = block_num;
+    size_t sio_len = credential->sio_len;
+    if(seader_picopass_sio_append(
+           credential->sio,
+           sizeof(credential->sio),
+           &sio_len,
+           &credential->sio_start_block,
+           block_num,
+           data,
+           len)) {
+        credential->sio_len = (uint8_t)sio_len;
     }
-
-    const size_t offset = (size_t)(block_num - credential->sio_start_block) * PICOPASS_BLOCK_LEN;
-    if(offset >= sizeof(credential->sio)) {
-        return;
-    }
-
-    const size_t copy_len = MIN(len, sizeof(credential->sio) - offset);
-    memcpy(credential->sio + offset, data, copy_len);
-    credential->sio_len = MAX(credential->sio_len, offset + copy_len);
 }
 
 static void seader_hf_plugin_set_14a_sio(void* host_ctx, const uint8_t* data, size_t len) {
@@ -937,6 +937,7 @@ static bool seader_hf_plugin_picopass_transmit(
     BitBuffer* rx_buffer = seader->picopass_host_buffers.rx;
     bool success = false;
     bit_buffer_append_bytes(tx_buffer, tx_data, tx_len);
+    seader_trace_hex(TAG, "Picopass TX", tx_data, tx_len);
     PicopassError error =
         picopass_poller_send_frame(seader->picopass_poller, tx_buffer, rx_buffer, fwt_fc);
     if(status) {
@@ -963,7 +964,10 @@ static bool seader_hf_plugin_picopass_transmit(
     if(error == PicopassErrorNone) {
         *rx_len = bit_buffer_get_size_bytes(rx_buffer);
         memcpy(rx_data, bit_buffer_get_data(rx_buffer), *rx_len);
+        seader_trace_hex(TAG, "Picopass RX", rx_data, *rx_len);
         success = true;
+    } else {
+        seader_trace(TAG, "Picopass status=%u", error);
     }
 
     return success;

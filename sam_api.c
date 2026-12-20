@@ -1,6 +1,7 @@
 #include "sam_api.h"
 #include "hf_read_lifecycle.h"
 #include "hf_sam_response_view.h"
+#include "pacs_bits.h"
 #include "seader_i.h"
 #include "uhf_sam_bridge.h"
 #include "protocol/rfal_picopass.h"
@@ -28,6 +29,7 @@ const uint8_t seader_oid[] =
     {0x2B, 0x06, 0x01, 0x04, 0x01, 0x81, 0xE4, 0x38, 0x01, 0x01, 0x02, 0x04};
 
 static void log_hex(const char* prefix, const uint8_t* data, size_t len) {
+    seader_trace_hex(TAG, prefix, data, len);
     if(FuriLogLevelWarn > SEADER_LOG_LEVEL) return;
     char hex[256];
     size_t i;
@@ -799,30 +801,6 @@ void seader_send_no_card_detected(Seader* seader) {
     ASN_STRUCT_FREE_CONTENTS_ONLY(asn_DEF_CardDetails, &cardDetails);
 }
 
-static bool seader_store_pacs_bits(
-    SeaderCredential* credential,
-    const uint8_t* payload,
-    size_t payload_size,
-    uint8_t unused_bits) {
-    if(!credential || !payload || payload_size == 0 ||
-       payload_size > sizeof(credential->credential) || unused_bits > 7) {
-        return false;
-    }
-
-    const uint8_t bit_length = payload_size * 8 - unused_bits;
-    if(bit_length == 0) {
-        return false;
-    }
-
-    uint64_t credential_val = 0;
-    memcpy(&credential_val, payload, payload_size);
-    credential_val = __builtin_bswap64(credential_val);
-
-    credential->bit_length = bit_length;
-    credential->credential = credential_val >> (64 - bit_length);
-    return true;
-}
-
 static bool seader_unpack_pacs2_bits(Seader* seader, const OCTET_STRING_t* pacs_bits) {
     SeaderCredential* seader_credential = seader->credential;
     if(!pacs_bits || !pacs_bits->buf || pacs_bits->size < 2) {
@@ -871,15 +849,13 @@ static bool seader_unpack_pacs2_bits(Seader* seader, const OCTET_STRING_t* pacs_
 #endif
     }
 
-    const uint8_t unused_bits = pacs_bits->buf[0];
-    const uint8_t* payload = pacs_bits->buf + 1;
-    const size_t payload_size = pacs_bits->size - 1;
-    SEADER_VERBOSE_D(TAG, "PACS2 unused_bits=%u payload_size=%zu", unused_bits, payload_size);
-
-    if(!seader_store_pacs_bits(seader_credential, payload, payload_size, unused_bits)) {
+    SeaderPacsBits unpacked = {0};
+    if(!seader_pacs_bits_unpack(pacs_bits->buf, pacs_bits->size, &unpacked)) {
         SEADER_LOG_W(TAG, "Failed to store PACS2 bits");
         return false;
     }
+    seader_credential->bit_length = unpacked.bit_length;
+    seader_credential->credential = unpacked.value;
 
     SEADER_VERBOSE_D(
         TAG,
