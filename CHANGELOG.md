@@ -1,4 +1,6 @@
 # Unitemp changelog
+## Unitemp 2.2
+- Added MLX90614 sensor (Thanks to Leptopt1los)
 ## Unitemp 2.1
 - Fixed AHT10 initialization
 ## Unitemp 2.0
