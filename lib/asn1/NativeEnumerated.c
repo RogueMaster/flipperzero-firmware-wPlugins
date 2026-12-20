@@ -20,8 +20,16 @@ static const ber_tlv_tag_t asn_DEF_NativeEnumerated_tags[] = {
 };
 asn_TYPE_operation_t asn_OP_NativeEnumerated = {
 	NativeInteger_free,
+#ifdef ASN_DISABLE_PRINT_SUPPORT
+	0,
+#else
 	NativeInteger_print,
+#endif
+#ifdef ASN_DISABLE_COMPARE_SUPPORT
+	0,
+#else
 	NativeInteger_compare,
+#endif
 	NativeInteger_decode_ber,
 	NativeInteger_encode_der,
 #ifndef ASN_DISABLE_XER_SUPPORT

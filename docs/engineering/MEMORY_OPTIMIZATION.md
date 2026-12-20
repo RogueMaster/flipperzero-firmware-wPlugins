@@ -8,19 +8,30 @@ sections, not peak heap or the size of the packaged FAP. For the diagnostic buil
 run `SEADER_USB_TEST_MODE=1 SEADER_RESOURCE_TRANSITION_LOG=1 ufbt` followed by
 `python3 tools/check_fap_ram.py diagnostic`. CI runs both gates.
 
-On the local release SDK after the SEC1210 reliability changes, the normal core is
-**81,337 / 81,920 bytes**. The diagnostic core is **88,900 / 92,160 bytes**.
-Individually loadable plugin sections are loclass **4,712**, HF **6,780**, UHF **about 8,500**, USB SAM reader **3,480**,
-and Wiegand **1,160** bytes. These numbers depend on the SDK and build options;
-rerun the commands after changing code or dependencies. The normal core has only
-583 bytes of margin under its current gate.
+On the local release SDK, the normal core uses about **78 KiB** of loaded
+sections and the diagnostic core about **85 KiB** after compiling out unused
+ASN.1 print and compare callbacks. Their largest sections require roughly
+**57 KiB** and **62 KiB** contiguous free blocks, respectively, including the
+loader's 1 KiB headroom. CI caps both total sections and the largest core
+section. Individually loadable plugins use about **5 KiB** for loclass,
+**6 KiB** for HF, **8 KiB** for UHF, **3 KiB** for USB SAM reader, and **1 KiB**
+for Wiegand. These numbers depend on the SDK and build options;
+rerun the commands after changing code or dependencies. The gate reports the
+largest section as well as the loaded-section sum. It does not measure runtime
+heap, stack, or ELF relocation tables used while loading.
 
 ## Runtime evidence and limits
 
-An earlier normal device build measured 40,024 free heap bytes after the loclass
-split. The largest free block stayed at 23,544 bytes. A 64-byte occupied gap
-separated that block from a lower free region, and the gap remained after Seader
-exited. Those are historical measurements, not a current peak-heap result.
+In a December 2026 retail-build HF detection run, the menu had about **39 KiB
+free** and a **38 KiB largest block**. During detection, free heap settled near
+**21 KiB**, the largest block near **14 KiB**, and the firmware's minimum
+free-heap counter reached about **6 KiB**. Three repeated detection and exit
+cycles recovered to about **39 KiB free** at the menu. An earlier
+attempt on the same device rebooted with **out of memory** during HF detection.
+The new smaller build entered HF detection without crashing in a subsequent
+trial, but a successful card read and a low-memory soak are still needed before
+calling the failure fixed. The NFC poller allocates through firmware `malloc`,
+which aborts on exhaustion rather than returning an error to the app.
 
 Read completion unloads HF or UHF before the result scene. A prior diagnostic
 failure-path run measured 26,000 free bytes in the UHF read scene and 34,744 in
@@ -34,7 +45,8 @@ The worker owns four 258-byte APDU payload slots plus their lengths, and has a
 272-byte TX queue frames, a 272-byte bridge TX buffer, and a 272-byte RX frame
 buffer on its 3 KiB worker stack. T=1 chained transmit and receive paths allocate
 `BitBuffer` objects and copy APDUs. The receive buffer has a tested 512-byte
-capacity check, and allocation failure is returned to callers. These are candidates
+capacity check. Host tests can inject an allocation failure, but device `malloc`
+aborts instead of returning one. These are candidates
 for bounded, mode-owned storage after measuring maximum simultaneous APDU use and
 chained response size.
 The SEC1210 silicon's 261-byte smart-card FIFO is not a documented limit for the

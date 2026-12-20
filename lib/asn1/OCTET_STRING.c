@@ -15,8 +15,16 @@ static const ber_tlv_tag_t asn_DEF_OCTET_STRING_tags[] = {
 };
 asn_TYPE_operation_t asn_OP_OCTET_STRING = {
 	OCTET_STRING_free,
+#ifdef ASN_DISABLE_PRINT_SUPPORT
+	0,
+#else
 	OCTET_STRING_print,	/* OCTET STRING generally means a non-ascii sequence */
+#endif
+#ifdef ASN_DISABLE_COMPARE_SUPPORT
+	0,
+#else
 	OCTET_STRING_compare,
+#endif
 	OCTET_STRING_decode_ber,
 	OCTET_STRING_encode_der,
 #ifdef  ASN_DISABLE_XER_SUPPORT

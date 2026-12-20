@@ -33,6 +33,7 @@ App(
         "ASN_DISABLE_XER_SUPPORT",
         "ASN_DISABLE_RANDOM_FILL",
         "ASN_DISABLE_PRINT_SUPPORT",
+        "ASN_DISABLE_COMPARE_SUPPORT",
     ] + usb_test_defines + diagnostic_defines,
     requires=[
         "gui", "storage", "nfc",
@@ -77,6 +78,7 @@ App(
                 "-DASN_DISABLE_XER_SUPPORT",
                 "-DASN_DISABLE_RANDOM_FILL",
                 "-DASN_DISABLE_PRINT_SUPPORT",
+                "-DASN_DISABLE_COMPARE_SUPPORT",
                 "-Os",
             ],
         ),

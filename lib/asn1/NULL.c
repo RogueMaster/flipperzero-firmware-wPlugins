@@ -14,8 +14,16 @@ static const ber_tlv_tag_t asn_DEF_NULL_tags[] = {
 };
 asn_TYPE_operation_t asn_OP_NULL = {
 	NULL_free,
+#ifdef ASN_DISABLE_PRINT_SUPPORT
+	0,
+#else
 	NULL_print,
+#endif
+#ifdef ASN_DISABLE_COMPARE_SUPPORT
+	0,
+#else
 	NULL_compare,
+#endif
 	NULL_decode_ber,
 	NULL_encode_der,	/* Special handling of DER encoding */
 #ifndef ASN_DISABLE_XER_SUPPORT

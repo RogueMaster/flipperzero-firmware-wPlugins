@@ -14,8 +14,16 @@ static const ber_tlv_tag_t asn_DEF_BOOLEAN_tags[] = {
 };
 asn_TYPE_operation_t asn_OP_BOOLEAN = {
 	BOOLEAN_free,
+#ifdef ASN_DISABLE_PRINT_SUPPORT
+	0,
+#else
 	BOOLEAN_print,
+#endif
+#ifdef ASN_DISABLE_COMPARE_SUPPORT
+	0,
+#else
 	BOOLEAN_compare,
+#endif
 	BOOLEAN_decode_ber,
 	BOOLEAN_encode_der,
 #ifndef ASN_DISABLE_XER_SUPPORT

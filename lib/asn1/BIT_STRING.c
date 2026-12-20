@@ -19,8 +19,16 @@ asn_OCTET_STRING_specifics_t asn_SPC_BIT_STRING_specs = {
 };
 asn_TYPE_operation_t asn_OP_BIT_STRING = {
 	OCTET_STRING_free,         /* Implemented in terms of OCTET STRING */
+#ifdef ASN_DISABLE_PRINT_SUPPORT
+	0,
+#else
 	BIT_STRING_print,
+#endif
+#ifdef ASN_DISABLE_COMPARE_SUPPORT
+	0,
+#else
 	BIT_STRING_compare,
+#endif
 	OCTET_STRING_decode_ber,   /* Implemented in terms of OCTET STRING */
 	OCTET_STRING_encode_der,   /* Implemented in terms of OCTET STRING */
 #ifndef ASN_DISABLE_XER_SUPPORT

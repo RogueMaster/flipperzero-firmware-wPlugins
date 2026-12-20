@@ -16,8 +16,16 @@ static const ber_tlv_tag_t asn_DEF_INTEGER_tags[] = {
 };
 asn_TYPE_operation_t asn_OP_INTEGER = {
 	INTEGER_free,
+#ifdef ASN_DISABLE_PRINT_SUPPORT
+	0,
+#else
 	INTEGER_print,
+#endif
+#ifdef ASN_DISABLE_COMPARE_SUPPORT
+	0,
+#else
 	INTEGER_compare,
+#endif
 	ber_decode_primitive,
 	INTEGER_encode_der,
 #ifndef ASN_DISABLE_XER_SUPPORT

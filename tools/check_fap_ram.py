@@ -10,6 +10,7 @@ import sys
 
 
 SECTIONS = (".text", ".rodata", ".data", ".bss")
+LOADER_SECTION_HEADROOM = 1024
 
 
 def resolve_tool(name):
@@ -35,6 +36,8 @@ LIMITS = {
     },
     "diagnostic": {"seader": 90 * 1024},
 }
+# One KiB of growth from the measured normal and diagnostic core .text baselines.
+MAX_CORE_SECTION = {"normal": 58332, "diagnostic": 63596}
 
 
 def loaded_bytes(path, size_tool):
@@ -73,8 +76,20 @@ def main():
         path = args.elf_dir / f"{app}_d.elf"
         sizes = loaded_bytes(path, size_tool)
         total = sum(sizes.values())
-        print(f"{args.variant} {app}: {total} / {limit} bytes {sizes}")
+        largest_name, largest_size = max(sizes.items(), key=lambda item: item[1])
+        print(
+            f"{args.variant} {app}: {total} / {limit} bytes {sizes}; "
+            f"largest {largest_name} {largest_size}, loader needs >="
+            f"{largest_size + LOADER_SECTION_HEADROOM} contiguous bytes"
+        )
         failed |= total > limit
+        if app == "seader" and largest_size > MAX_CORE_SECTION[args.variant]:
+            print(
+                f"{args.variant} core largest section exceeds "
+                f"{MAX_CORE_SECTION[args.variant]} bytes",
+                file=sys.stderr,
+            )
+            failed = True
     if failed:
         raise SystemExit("Loaded-section budget exceeded")
 
