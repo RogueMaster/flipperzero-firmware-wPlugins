@@ -727,8 +727,9 @@ bool seader_send_uhf_card_detected(Seader* seader, const uint8_t* csn, size_t cs
     return ok;
 }
 
-static bool seader_uhf_sio_read_active(const Seader* seader) {
-    return seader->uhf_plugin_ctx && seader->uhf_read_mode == SeaderUhfReadModeSio;
+static bool seader_uhf_sam_command_active(const Seader* seader) {
+    return seader_uhf_mode_routes_sam_command(
+        seader->uhf_read_mode, seader->uhf_plugin_ctx != NULL);
 }
 
 /* The same module command can arrive as a raw routed APDU that the Payload decoder does
@@ -984,8 +985,9 @@ bool seader_sam_save_serial_QR(Seader* seader, char* serial) {
 }
 
 bool seader_parse_serial_number(Seader* seader, uint8_t* buf, size_t size) {
-    // Create hex string for QR code (needs to be persistent)
-    char hex_string[size * 2 + 1];
+    // Bound the untrusted SAM response before formatting it on the UART worker stack.
+    if(!buf || size == 0U || size > 32U) return false;
+    char hex_string[65];
     for(size_t i = 0; i < size; i++) {
         snprintf(hex_string + (i * 2), sizeof(hex_string) - (i * 2), "%02x", buf[i]);
     }
@@ -1371,7 +1373,7 @@ bool seader_worker_state_machine(
         if(!online) {
             break;
         }
-        if(seader_uhf_sio_read_active(seader)) {
+        if(seader_uhf_sam_command_active(seader)) {
             SEADER_LOG_I(
                 TAG, "UHF i2cCommand %d", payload->choice.i2cCommand.uhfModuleCommand.present);
             processed = seader_uhf_plugin_handle_i2c_command(seader, &payload->choice.i2cCommand);
@@ -1489,7 +1491,7 @@ bool seader_process_success_response_i(
         return false;
     }
 
-    if(online && seader_uhf_sio_read_active(seader)) {
+    if(online && seader_uhf_sam_command_active(seader)) {
         bool routed_processed = false;
         if(seader_uhf_try_routed_apdu(seader, apdu, len, &routed_processed)) {
             if(!routed_processed) {

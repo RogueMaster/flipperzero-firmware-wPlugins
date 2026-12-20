@@ -547,7 +547,33 @@ static MunitResult test_build_sam_csn_from_short_tid_and_epc(const MunitParamete
     return MUNIT_OK;
 }
 
+static MunitResult test_sam_module_dispatch_mode(const MunitParameter params[], void* fixture) {
+    (void)params;
+    (void)fixture;
+    munit_assert_false(seader_uhf_mode_routes_sam_command(SeaderUhfReadModeNone, true));
+    munit_assert_true(seader_uhf_mode_routes_sam_command(SeaderUhfReadModeSio, true));
+    munit_assert_true(seader_uhf_mode_routes_sam_command(SeaderUhfReadModeRelock, true));
+    munit_assert_false(seader_uhf_mode_routes_sam_command(SeaderUhfReadModeEpc, true));
+    munit_assert_false(seader_uhf_mode_routes_sam_command(SeaderUhfReadModeTid, true));
+    munit_assert_false(seader_uhf_mode_routes_sam_command(SeaderUhfReadModeRelock, false));
+    return MUNIT_OK;
+}
+
+static MunitResult test_relock_target_binding(const MunitParameter params[], void* fixture) {
+    (void)params;
+    (void)fixture;
+    const uint8_t original[12] = {0xe2, 0x80, 0x11, 0x05, 0x01};
+    const uint8_t other[12] = {0xe2, 0x80, 0x11, 0x05, 0x02};
+    munit_assert_true(seader_uhf_relock_target_matches(NULL, 0U, other, sizeof(other)));
+    munit_assert_true(seader_uhf_relock_target_matches(original, sizeof(original), original, sizeof(original)));
+    munit_assert_false(seader_uhf_relock_target_matches(original, sizeof(original), other, sizeof(other)));
+    munit_assert_false(seader_uhf_relock_target_matches(original, sizeof(original), original, 0U));
+    return MUNIT_OK;
+}
+
 static MunitTest test_uhf_logic_cases[] = {
+    {(char*)"/sam-module-dispatch-mode", test_sam_module_dispatch_mode, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {(char*)"/relock-target-binding", test_relock_target_binding, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/poll-distinct-tags", test_poll_batch_counts_distinct_tags, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/family-filter", test_supported_family_filter, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/supported-selection", test_scan_supported_selection, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},

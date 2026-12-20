@@ -1804,7 +1804,9 @@ bool seader_uhf_session_begin(Seader* seader) {
 
     if(seader->plugin_uhf && seader->uhf_plugin_ctx) {
         seader->mode_runtime = SeaderModeRuntimeUHF;
-        return seader->plugin_uhf->begin(seader->uhf_plugin_ctx);
+        if(seader->plugin_uhf->begin(seader->uhf_plugin_ctx)) return true;
+        seader_uhf_session_end(seader);
+        return false;
     }
 
     if(seader->uhf_plugin_manager || seader->plugin_uhf || seader->uhf_plugin_ctx) {

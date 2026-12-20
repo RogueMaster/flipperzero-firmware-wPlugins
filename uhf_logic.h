@@ -17,6 +17,21 @@
 #define SEADER_UHF_SCAN_EPC_MAX       32U
 
 typedef enum {
+    SeaderUhfReadModeNone,
+    SeaderUhfReadModeSio,
+    SeaderUhfReadModeEpc,
+    SeaderUhfReadModeTid,
+    SeaderUhfReadModeRelock,
+} SeaderUhfReadMode;
+
+bool seader_uhf_mode_routes_sam_command(SeaderUhfReadMode mode, bool plugin_loaded);
+bool seader_uhf_relock_target_matches(
+    const uint8_t* expected_epc,
+    size_t expected_len,
+    const uint8_t* observed_epc,
+    size_t observed_len);
+
+typedef enum {
     SeaderUhfScanNone,
     SeaderUhfScanOne,
     SeaderUhfScanMultiple,

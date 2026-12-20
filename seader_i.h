@@ -186,6 +186,8 @@ struct Seader {
     SeaderUhfReadMode uhf_read_mode;
     bool uhf_relock_success;
     bool uhf_relock_warning;
+    uint8_t uhf_relock_target_epc[12];
+    size_t uhf_relock_target_len;
     uint8_t uhf_result_data[SEADER_UHF_TID_MAX_LEN];
     size_t uhf_result_len;
     char uhf_result_label[8];

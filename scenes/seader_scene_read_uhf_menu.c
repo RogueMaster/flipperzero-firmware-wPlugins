@@ -29,14 +29,6 @@ void seader_scene_read_uhf_menu_on_enter(void* context) {
 
     seader->uhf_read_mode = SeaderUhfReadModeNone;
     const bool module_present = seader_uhf_session_begin(seader);
-#ifndef SEADER_USB_TEST_MODE
-    if(!module_present &&
-       seader_plugin_settings_is_enabled(&seader->plugin_settings, SeaderPluginUhf)) {
-        seader_plugin_settings_set(&seader->plugin_settings, SeaderPluginUhf, false);
-        seader_plugin_settings_save(&seader->plugin_settings);
-        notification_message(seader->notifications, &sequence_error);
-    }
-#endif
 
     submenu_reset(submenu);
     if(module_present) {
@@ -104,6 +96,7 @@ bool seader_scene_read_uhf_menu_on_event(void* context, SceneManagerEvent event)
         }
 
         if(mode != SeaderUhfReadModeNone) {
+            seader->uhf_relock_target_len = 0U;
             scene_manager_set_scene_state(
                 seader->scene_manager, SeaderSceneReadUhfMenu, event.event);
             seader->uhf_read_mode = mode;

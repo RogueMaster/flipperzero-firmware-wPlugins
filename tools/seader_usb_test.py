@@ -399,6 +399,8 @@ def main():
                         help="request memory status every N seconds, including manual mode")
     parser.add_argument("--verbose", action="store_true")
     args = parser.parse_args()
+    if args.probe and args.mode != "live":
+        parser.error("--probe is only supported in live mode")
     if args.memory_interval and args.memory_interval < 1.0:
         parser.error("--memory-interval must be at least 1 second")
     with SerialPort(args.app_port) as app, SerialPort(args.hardware_port) as hardware:

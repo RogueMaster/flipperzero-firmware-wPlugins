@@ -3,6 +3,20 @@
 
 #include <string.h>
 
+bool seader_uhf_mode_routes_sam_command(SeaderUhfReadMode mode, bool plugin_loaded) {
+    return plugin_loaded && (mode == SeaderUhfReadModeSio || mode == SeaderUhfReadModeRelock);
+}
+
+bool seader_uhf_relock_target_matches(
+    const uint8_t* expected_epc,
+    size_t expected_len,
+    const uint8_t* observed_epc,
+    size_t observed_len) {
+    if(!expected_len) return true; /* Manual Relock has no prior target. */
+    return expected_epc && observed_epc && expected_len == observed_len &&
+           memcmp(expected_epc, observed_epc, expected_len) == 0;
+}
+
 uint8_t seader_uhf_tid_family(const uint8_t* tid, size_t tid_len) {
     if(!tid || tid_len < 4U) return 0U;
     if(memcmp(tid, (const uint8_t[]){0xE2, 0x80, 0x11, 0x05}, 4U) == 0)

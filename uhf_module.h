@@ -56,14 +56,6 @@ typedef struct {
 } SeaderUhfTagSnapshot;
 
 typedef enum {
-    SeaderUhfReadModeNone,
-    SeaderUhfReadModeSio,
-    SeaderUhfReadModeEpc,
-    SeaderUhfReadModeTid,
-    SeaderUhfReadModeRelock,
-} SeaderUhfReadMode;
-
-typedef enum {
     SeaderUhfErrorNone,
     SeaderUhfErrorOpen,
     SeaderUhfErrorRadio,

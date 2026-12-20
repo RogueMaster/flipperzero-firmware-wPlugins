@@ -555,7 +555,9 @@ static void seader_worker_uhf_reading(Seader* seader) {
     SeaderWorkerEvent event = SeaderWorkerEventFail;
     bool finished = false;
     seader->uhf_relock_success = false;
-    seader->uhf_relock_warning = false;
+    seader->uhf_relock_warning = seader->uhf_read_mode == SeaderUhfReadModeRelock &&
+                                 seader->uhf_relock_target_len > 0U;
+    if(seader->uhf_read_mode != SeaderUhfReadModeRelock) seader->uhf_relock_target_len = 0U;
     seader->read_error[0] = '\0';
 
     SEADER_LOG_I(TAG, "UHF reading loop started mode=%d", seader->uhf_read_mode);
@@ -612,6 +614,18 @@ static void seader_worker_uhf_reading(Seader* seader) {
         }
         const SeaderUhfTagSnapshot* tag = seader->plugin_uhf->get_snapshot(seader->uhf_plugin_ctx);
         if(!tag) continue;
+        if(seader->uhf_read_mode == SeaderUhfReadModeRelock && !seader_uhf_relock_target_matches(
+                                                                   seader->uhf_relock_target_epc,
+                                                                   seader->uhf_relock_target_len,
+                                                                   tag->public_epc,
+                                                                   tag->public_epc_len)) {
+            strlcpy(
+                seader->read_error,
+                "Different UHF tag\nPresent original tag",
+                sizeof(seader->read_error));
+            finished = true;
+            break;
+        }
 
         if(seader->uhf_read_mode == SeaderUhfReadModeEpc) {
             seader_worker_uhf_store_result(seader, "EPC", tag->epc, tag->epc_len);
@@ -710,18 +724,30 @@ static void seader_worker_uhf_reading(Seader* seader) {
         if(seader->uhf_read_mode == SeaderUhfReadModeRelock && seader->uhf_relock_success) {
             event = SeaderWorkerEventSuccess;
         }
-        if(seader->plugin_uhf->relock_pending(seader->uhf_plugin_ctx)) {
-            SEADER_LOG_W(TAG, "UHF public profile not confirmed");
-            seader->uhf_relock_warning = true;
-            strlcpy(
-                seader->read_error,
-                "Tag may be private\nKeep in field; Relock",
-                sizeof(seader->read_error));
+        if(seader->uhf_read_mode == SeaderUhfReadModeRelock && seader->uhf_relock_success) {
+            seader->uhf_relock_target_len = 0U;
+            seader->uhf_relock_warning = false;
         }
         SEADER_LOG_I(TAG, "UHF SIO read ended stage=%d", seader_worker->stage);
         seader_worker_clear_active_card(
             seader, event == SeaderWorkerEventSuccess ? "uhf-complete" : "uhf-abort");
         finished = true;
+    }
+
+    /* A failed scan or SAM exchange can still leave a private tag in the field. */
+    if(seader->plugin_uhf->relock_pending(seader->uhf_plugin_ctx)) {
+        const SeaderUhfTagSnapshot* pending =
+            seader->plugin_uhf->get_snapshot(seader->uhf_plugin_ctx);
+        seader->uhf_relock_warning = true;
+        if(seader->uhf_relock_target_len == 0U && pending &&
+           pending->public_epc_len == sizeof(seader->uhf_relock_target_epc)) {
+            memcpy(seader->uhf_relock_target_epc, pending->public_epc, pending->public_epc_len);
+            seader->uhf_relock_target_len = pending->public_epc_len;
+        }
+        strlcpy(
+            seader->read_error,
+            "Tag may be private\nKeep in field; Relock",
+            sizeof(seader->read_error));
     }
 
     if(finished && seader_worker->callback) {
