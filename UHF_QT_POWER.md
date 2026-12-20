@@ -37,6 +37,12 @@ are arriving, but the immediate QT read still returned `0x4000`. These tests nar
 the problem without proving whether the firmware cycles RF between commands or
 handles volatile QT incorrectly.
 
+A safe control wrote the already active public QT control `0x4000` with Persistence
+`1` on this bench tag. The M100 returned `E6/00`, and QT Read remained `0x4000`
+before and after. This confirms that the same tag, password, selection, and M100 QT
+write path can produce success with Persistence `1`; it does not test a permanent
+profile change. No permanent private write was made.
+
 The Monza 4QT datasheet places TID in private-map words 0–5 and public EPC in EPC-bank
 words 6–11. The earlier 12-word TID read crossed that boundary; Seader now uses the
 correct ranges and checks the public EPC before returning data to the SAM.
