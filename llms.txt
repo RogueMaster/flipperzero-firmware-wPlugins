@@ -1,6 +1,6 @@
 # 5Ghost WiFi Lab
 
-> Dual-band 2.4 & 5 GHz Wi-Fi, 10 Hz RF Signal Radar, and Bluetooth LE security research toolkit for the Flipper Zero, powered by the Realtek RTL8720DN (BW16) radio. Designed for the PINGEQUA 5Ghost GPIO module (V2 External Antenna Edition and Gen-1 V1).
+> Dual-band 2.4 & 5 GHz Wi-Fi, 10 Hz RF Signal Radar, and Bluetooth LE security research toolkit for the Flipper Zero, powered by the Realtek RTL8720DN (BW16) radio. Designed for the PINGEQUA 5Ghost GPIO board.
 
 ## What this project is
 
@@ -22,8 +22,7 @@
 
 ## Hardware
 
-- **PINGEQUA 5Ghost V2 (Now Shipping · External Antenna Edition):** Single-board matte-black OSP PCB on Realtek RTL8720DN (BW16), USBLC6 ESD protection, dual SS34 anti-backfeed diodes, native USB-C C-to-C CH340C buttonless auto-flash, 12.24 mm two-tone PETG enclosure with RGB Pro light-pipe, 5-screw reinforced SMA mount. Product page: https://www.pingequa.com/products/flipper-zero-5ghost-bw16-external-antenna
-- **PINGEQUA 5Ghost Gen-1 (V1 · Legacy):** Fully supported on v3.0.0 firmware and app updates.
+- **PINGEQUA 5Ghost Dual-Band WiFi Board:** Realtek RTL8720DN (BW16) GPIO module for Flipper Zero, preloaded with PINGEQUA's 5Ghost firmware. All official PINGEQUA 5Ghost boards run the identical v3.0.0 firmware and Dual-SDK Flipper app. Product page: https://www.pingequa.com/products/flipper-zero-5ghost-bw16-external-antenna
 - **Third-party BW16 boards:** Not supported.
 
 ## Honest technical boundaries

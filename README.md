@@ -2,8 +2,8 @@
 
 <p align="center">
   <strong>Dual-Band 2.4 &amp; 5 GHz Wi-Fi, Signal Radar &amp; BLE Research Toolkit for Flipper Zero.</strong><br>
-  Powered by Realtek <strong>RTL8720DN (BW16)</strong> — native 5 GHz, PMF / WPA3-aware, 10 Hz RF Geiger Radar, and BLE recon.<br>
-  Preloaded on the <strong>PINGEQUA 5Ghost V2</strong> GPIO board. Dock and go — no wiring, no initial flashing.
+  Powered by Realtek <strong>RTL8720DN (BW16)</strong> — ~40 KB micro-kernel <code>.fap</code>, native 5 GHz, 10 Hz RF Geiger Radar, PMF/WPA3 detection &amp; BLE recon.<br>
+  Preloaded on the <strong>PINGEQUA 5Ghost</strong> GPIO board. Dock and go — no wiring, no initial flashing.
 </p>
 
 <p align="center">
@@ -18,15 +18,11 @@
   <a href="#whats-new-in-v300">What's New in v3.0</a> ·
   <a href="#core-capabilities">Capabilities</a> ·
   <a href="#on-device-screenshots">Screenshots</a> ·
-  <a href="#get-the-hardware">Hardware</a> ·
   <a href="#compatibility--install">Install</a> ·
   <a href="#how-5ghost-compares">Comparison</a> ·
   <a href="#quick-guides">Guides</a> ·
+  <a href="#hardware">Hardware</a> ·
   <a href="#faq">FAQ</a>
-</p>
-
-<p align="center">
-  <img src="assets/hero-v2.png" width="440" alt="PINGEQUA 5Ghost V2 Flipper Zero dual-band 2.4 and 5 GHz Wi-Fi and BLE GPIO module built on Realtek RTL8720DN (BW16) with detachable external SMA antenna and two-tone PETG enclosure">
 </p>
 
 ---
@@ -104,20 +100,6 @@ Captured directly from Flipper Zero hardware running **5Ghost WiFi Lab v3.0.0**:
 
 ---
 
-## Get the Hardware
-
-The **[PINGEQUA 5Ghost V2 Dual-Band WiFi & BLE Module →](https://www.pingequa.com/products/flipper-zero-5ghost-bw16-external-antenna?utm_source=github&utm_medium=referral&utm_campaign=fz-bw16&utm_content=5ghost-wifi-lab-readme)** (External Antenna Edition) is a single-board Realtek RTL8720DN (BW16) module **preloaded with PINGEQUA's 5Ghost firmware**. Dock it on the Flipper Zero GPIO header — no wiring, no initial flashing.
-
-| Hardware Generation | Key Highlights |
-|---|---|
-| **5Ghost V2 (Now Shipping · External Antenna Edition)** | Single-board matte-black OSP PCB, USBLC6 ESD protection, dual SS34 anti-backfeed diodes, native USB-C C-to-C CH340C buttonless auto-flash, 12.24 mm two-tone PETG shell with RGB Pro light-pipe, and a 5-screw reinforced SMA mount. |
-| **5Ghost Gen-1 (V1 · Legacy)** | Fully supported on ongoing **v3.0.0** board firmware and Dual-SDK Flipper app updates via GitHub Releases and [flash.pingequa.com](https://flash.pingequa.com/devices/bw16-5ghost). |
-
-> [!IMPORTANT]
-> **Designed exclusively for PINGEQUA 5Ghost hardware.** Generic third-party BW16 / RTL8720DN boards use different pinouts, antennas, and firmware — they are **not supported**.
-
----
-
 ## Compatibility & Install
 
 ### 1. Pick the Matching v3.0.0 `.fap`
@@ -137,6 +119,17 @@ All 5 `.fal` plugins are embedded inside each single `.fap` binary. Audited acro
 1. **Install the Flipper app** — download the matching `v3.0.0` `.fap` from [**GitHub Releases**](../../releases) and copy it to `/ext/apps/GPIO/5ghost_wifi_lab.fap` (or one-click browser install with firmware auto-detection at **[flash.pingequa.com/devices/flipper-pingequa](https://flash.pingequa.com/devices/flipper-pingequa)**).
 2. **Update board firmware to `3.0.0` (recommended)** — boards ship preloaded; update or recover any 5Ghost board in Chrome/Edge/Firefox over USB at **[flash.pingequa.com/devices/bw16-5ghost](https://flash.pingequa.com/devices/bw16-5ghost)** (picker **`3.0.0`**). Boards on `2.9.0` or older still connect safely and show `>3.0.0 upd` in **About** while gracefully hiding `3.0.0`-only features (Signal Radar, adaptive scan progress, Wi-Fi 5/6 badges, live Evil Portal funnel).
 3. **Launch** — dock your 5Ghost board and open **Apps → GPIO → 5Ghost WiFi Lab**.
+
+---
+
+## Hardware
+
+The **[PINGEQUA 5Ghost Dual-Band WiFi Board →](https://www.pingequa.com/products/flipper-zero-5ghost-bw16-external-antenna?utm_source=github&utm_medium=referral&utm_campaign=fz-bw16&utm_content=5ghost-wifi-lab-readme)** is built on the Realtek **RTL8720DN (BW16)** dual-band radio and ships **preloaded with PINGEQUA's 5Ghost firmware** — dock it on the Flipper Zero GPIO header with no wiring or initial flashing.
+
+All official PINGEQUA 5Ghost boards run the **identical `v3.0.0` BW16 board firmware and Dual-SDK Flipper app** with full ongoing updates via GitHub Releases and [flash.pingequa.com](https://flash.pingequa.com/devices/bw16-5ghost).
+
+> [!IMPORTANT]
+> **Designed exclusively for PINGEQUA 5Ghost hardware.** Generic third-party BW16 / RTL8720DN boards use different pinouts, antennas, and firmware — they are **not supported**.
 
 ---
 
@@ -283,10 +276,10 @@ No — neither 5Ghost nor any other tool can crack WPA3-SAE offline or deauthent
 No. Flipper's firmware does not expose a general BLE scanner API to third-party apps ([issue #2906](https://github.com/flipperdevices/flipperzero-firmware/issues/2906)). 5Ghost uses the BW16's BLE radio to scan nearby advertisers, resolve Bluetooth SIG vendors, flag trackers across Apple AirTag, Tile, Samsung SmartTag, and Google Find My, detect nearby Flipper Zeros, enumerate GATT services, spoof iBeacons, and act as a BadBLE HID keyboard.
 
 ### Does 5Ghost work on generic third-party BW16 / RTL8720DN boards?
-No. 5Ghost is built for PINGEQUA 5Ghost hardware (both V2 and legacy V1), which ships preloaded with matched firmware, pinout, and hardware identity. Third-party BW16 modules are unsupported.
+No. 5Ghost is built for official PINGEQUA 5Ghost hardware, which ships preloaded with matched firmware, pinout, and hardware identity. Third-party BW16 modules are unsupported.
 
 ### How do I update or recover the BW16 board firmware?
-Connect the 5Ghost board to a desktop computer over USB-C and open **[flash.pingequa.com/devices/bw16-5ghost](https://flash.pingequa.com/devices/bw16-5ghost)** in Chrome, Edge, or Firefox — no drivers or CLI toolchain required. 5Ghost V2 flashes automatically without holding any boot buttons.
+Connect your 5Ghost board to a desktop computer over USB and open **[flash.pingequa.com/devices/bw16-5ghost](https://flash.pingequa.com/devices/bw16-5ghost)** in Chrome, Edge, or Firefox — no drivers or CLI toolchain required.
 
 ---
 
