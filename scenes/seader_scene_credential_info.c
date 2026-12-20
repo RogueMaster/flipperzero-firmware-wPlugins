@@ -24,7 +24,6 @@ void seader_scene_credential_info_widget_callback(
 void seader_scene_credential_info_on_enter(void* context) {
     Seader* seader = context;
     SeaderCredential* credential = seader->credential;
-    seader_wiegand_plugin_acquire(seader);
     Widget* widget = seader_get_widget(seader);
     if(!widget) {
         SEADER_LOG_E(TAG, "Widget view unavailable");
@@ -33,7 +32,6 @@ void seader_scene_credential_info_on_enter(void* context) {
 
     if(!seader_temp_strings_ensure(seader, 4U)) {
         SEADER_LOG_E(TAG, "Temp string allocation failed");
-        seader_wiegand_plugin_release(seader);
         return;
     }
     FuriString* type_str = seader->temp_string1;
@@ -131,5 +129,4 @@ void seader_scene_credential_info_on_exit(void* context) {
         widget_reset(seader->widget);
     }
     seader_temp_strings_release(seader, 4U);
-    seader_wiegand_plugin_release(seader);
 }

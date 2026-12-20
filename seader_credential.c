@@ -477,7 +477,7 @@ bool seader_credential_save_picopass(SeaderCredential* cred, const char* name) {
                 break;
             }
         }
-        saved = true;
+        saved = block_saved;
     } while(false);
 
     if(!saved) {

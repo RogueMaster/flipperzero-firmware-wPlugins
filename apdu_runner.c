@@ -40,8 +40,9 @@ bool seader_apdu_runner_send_next_line(Seader* seader) {
     apdu_log_get_next_log_str(seader->apdu_log, line);
 
     size_t len = furi_string_size(line) / 2; // String is in HEX, divide by 2 for bytes
-    if(len > SEADER_UART_RX_BUF_SIZE || len > SEADER_APDU_MAX_LEN) {
-        SEADER_LOG_E(TAG, "APDU length is too long");
+    if(len == 0U || (furi_string_size(line) & 1U) != 0U || len > SEADER_UART_RX_BUF_SIZE ||
+       len > SEADER_APDU_MAX_LEN) {
+        SEADER_LOG_E(TAG, "Invalid APDU length");
         seader_apdu_runner_cleanup(seader, SeaderWorkerEventAPDURunnerError);
         furi_string_free(line);
         return false;

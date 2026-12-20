@@ -1702,6 +1702,9 @@ bool seader_hf_finish_teardown_action(Seader* seader) {
     case SeaderHfTeardownActionShowResult:
         scene_manager_next_scene(seader->scene_manager, SeaderSceneReadCardSuccess);
         return true;
+    case SeaderHfTeardownActionShowConfigResult:
+        scene_manager_next_scene(seader->scene_manager, SeaderSceneReadConfigCardSuccess);
+        return true;
     case SeaderHfTeardownActionPrepareSave:
         scene_manager_next_scene(seader->scene_manager, SeaderSceneSaveName);
         return true;

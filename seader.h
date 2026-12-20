@@ -28,6 +28,7 @@ typedef enum {
     SeaderHfTeardownActionBoardMissing,
     SeaderHfTeardownActionAutoRecover,
     SeaderHfTeardownActionShowResult,
+    SeaderHfTeardownActionShowConfigResult,
     SeaderHfTeardownActionPrepareSave,
     SeaderHfTeardownActionRestartRead,
     SeaderHfTeardownActionStopApp,

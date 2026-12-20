@@ -130,6 +130,7 @@ typedef enum {
 typedef struct {
     uint16_t total_lines;
     uint16_t current_line;
+    char header[24];
 } SeaderAPDURunnerContext;
 
 typedef struct {
