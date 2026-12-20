@@ -226,10 +226,17 @@ static MunitResult test_pending_timeout_helper(const MunitParameter params[], vo
     munit_assert_true(seader_ccid_pending_timed_out(true, 100, 151, 50));
     munit_assert_false(seader_ccid_pending_timed_out(true, 100, 200, 0));
     uint32_t started = UINT32_MAX - 15U;
-    munit_assert_true(seader_ccid_extend_deadline(&started, 9, 30));
+    const uint32_t first = started;
+    munit_assert_true(seader_ccid_extend_deadline(&started, first, 9, 30, 90));
     munit_assert_uint32(started, ==, 9);
-    munit_assert_false(seader_ccid_extend_deadline(&started, 40, 30));
+    munit_assert_false(seader_ccid_extend_deadline(&started, first, 40, 30, 90));
     munit_assert_uint32(started, ==, 9);
+    started = 100U;
+    munit_assert_true(seader_ccid_extend_deadline(&started, 100U, 125U, 30U, 90U));
+    munit_assert_true(seader_ccid_extend_deadline(&started, 100U, 150U, 30U, 90U));
+    munit_assert_true(seader_ccid_extend_deadline(&started, 100U, 176U, 30U, 90U));
+    munit_assert_false(seader_ccid_extend_deadline(&started, 100U, 191U, 30U, 90U));
+    munit_assert_uint32(started, ==, 176U);
     return MUNIT_OK;
 }
 

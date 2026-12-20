@@ -127,8 +127,15 @@ bool seader_ccid_take_retry(uint8_t* retries) {
     return true;
 }
 
-bool seader_ccid_extend_deadline(uint32_t* started, uint32_t now, uint32_t timeout) {
-    if(seader_ccid_pending_timed_out(true, *started, now, timeout)) return false;
+bool seader_ccid_extend_deadline(
+    uint32_t* started,
+    uint32_t first,
+    uint32_t now,
+    uint32_t timeout,
+    uint32_t total_timeout) {
+    if(!started || !first || seader_ccid_pending_timed_out(true, *started, now, timeout) ||
+       seader_ccid_pending_timed_out(true, first, now, total_timeout))
+        return false;
     *started = now ? now : 1U;
     return true;
 }

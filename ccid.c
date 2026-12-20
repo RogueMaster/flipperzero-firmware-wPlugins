@@ -2,8 +2,11 @@
 #include "ccid_logic.h"
 #include "trace_log.h"
 
-#define TAG                  "SeaderCCID"
-#define CCID_POWER_SELECT_3V 2
+#define TAG                      "SeaderCCID"
+#define CCID_POWER_SELECT_3V     2
+#define CCID_RESPONSE_TIMEOUT_MS 30000U
+/* Allow four response windows for slow commands, with a hard end to extensions. */
+#define CCID_TOTAL_TIMEOUT_MS    120000U
 const uint8_t SAM_ATR[] =
     {0x3b, 0x95, 0x96, 0x80, 0xb1, 0xfe, 0x55, 0x1f, 0xc7, 0x47, 0x72, 0x61, 0x63, 0x65, 0x13};
 const uint8_t SAM_ATR2[] = {0x3b, 0x90, 0x96, 0x91, 0x81, 0xb1, 0xfe, 0x55, 0x1f, 0xc7, 0xd4};
@@ -60,6 +63,7 @@ static void
     }
     slot->pending_since_tick = furi_get_tick();
     if(slot->pending_since_tick == 0U) slot->pending_since_tick = 1U;
+    slot->pending_first_tick = slot->pending_since_tick;
 
     if(!seader_uart_tx_enqueue(seader_uart, frame, len)) {
         SEADER_LOG_E(TAG, "Failed to queue CCID frame len=%u", (unsigned)len);
@@ -308,7 +312,15 @@ void seader_ccid_poll_timeouts(Seader* seader, SeaderUartBridge* uart) {
     for(uint8_t i = 0U; i < SEADER_CCID_SLOT_COUNT; ++i) {
         SeaderCcidSlotState* slot = &uart->ccid.slots[i];
         if(seader_ccid_pending_timed_out(
-               slot->pending, slot->pending_since_tick, now, furi_ms_to_ticks(30000U))) {
+               slot->pending,
+               slot->pending_since_tick,
+               now,
+               furi_ms_to_ticks(CCID_RESPONSE_TIMEOUT_MS)) ||
+           seader_ccid_pending_timed_out(
+               slot->pending,
+               slot->pending_first_tick,
+               now,
+               furi_ms_to_ticks(CCID_TOTAL_TIMEOUT_MS))) {
             seader_ccid_fail_pending(seader, slot);
         }
     }
@@ -468,7 +480,11 @@ size_t seader_ccid_process(Seader* seader, uint8_t* cmd, size_t cmd_len) {
         if(reply == SeaderCcidReplyWait) {
             uint32_t now = furi_get_tick();
             if(!seader_ccid_extend_deadline(
-                   &slot->pending_since_tick, now, furi_ms_to_ticks(30000U))) {
+                   &slot->pending_since_tick,
+                   slot->pending_first_tick,
+                   now,
+                   furi_ms_to_ticks(CCID_RESPONSE_TIMEOUT_MS),
+                   furi_ms_to_ticks(CCID_TOTAL_TIMEOUT_MS))) {
                 seader_ccid_fail_pending(seader, slot);
             } else if(message.bSlot == ccid_state->sam_slot && seader_sam_is_starting_up(seader)) {
                 seader->sam_startup_tick = now;
