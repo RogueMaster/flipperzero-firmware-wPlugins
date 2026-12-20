@@ -49,6 +49,15 @@ class CatalogDocsTests(unittest.TestCase):
         width, height = struct.unpack('>II', data[16:24])
         self.assertEqual((width, height), (10, 10))
 
+    def test_catalog_screenshots_are_valid_flipper_pngs(self):
+        shots = sorted((ROOT / 'docs/catalog/screenshots').glob('*.png'))
+        self.assertGreaterEqual(len(shots), 1, 'At least one catalog screenshot is required')
+        for shot in shots:
+            data = shot.read_bytes()
+            self.assertEqual(data[:8], b'\x89PNG\r\n\x1a\n', f'{shot.name} is not a PNG')
+            width, height = struct.unpack('>II', data[16:24])
+            self.assertIn((width, height), {(512, 256), (1024, 512)}, f'{shot.name} has unsupported size {width}x{height}')
+
 
 if __name__ == '__main__':
     unittest.main()

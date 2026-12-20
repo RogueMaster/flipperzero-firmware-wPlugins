@@ -45,7 +45,7 @@ typedef struct {
     uint8_t usb_packet[CDC_DATA_SZ];
     bool usb_zlp_pending;
     bool usb_lost, board_ready, exit_requested, last_cr, input_invalid, reset_after_abort;
-    bool elapsed_only, hil, hil_exit_queued;
+    bool elapsed_only, hil, hil_exit_queued, no_usb;
     FwClockSource capture_clock;
     uint32_t exit_at, epoch, epoch_set_at, text_started_at;
     char input_line[128];
@@ -1040,6 +1040,7 @@ int32_t fz_wifi_companion_app(void* context) {
     App* a = calloc(1, sizeof(App));
     if(!a) return -1;
     a->hil = context && !strcmp(context, "--hil");
+    a->no_usb = context && !strcmp(context, "--no-usb");
     a->uart_rx = furi_stream_buffer_alloc(UartRxCapacity, 1);
     /* Terminal output is best effort; SD capture retains the full UART queue. */
     a->usb_tx = furi_stream_buffer_alloc(UsbTxCapacity, 1);
@@ -1072,8 +1073,9 @@ int32_t fz_wifi_companion_app(void* context) {
     CliVcp* cli = furi_record_open(RECORD_CLI_VCP);
     FuriHalUsbInterface* saved_usb = NULL;
     a->serial = furi_hal_serial_control_acquire(FuriHalSerialIdUsart);
-    bool usb_configured = a->serial && fw_usb_acquire(cli, &saved_usb);
-    if(!usb_configured) {
+    bool usb_configured = a->serial && !a->no_usb && fw_usb_acquire(cli, &saved_usb);
+    bool app_ready = a->serial && (a->no_usb || usb_configured);
+    if(!app_ready) {
         furi_mutex_acquire(a->screen_lock, FuriWaitForever);
         a->menu.page = FwMenuStartupError;
         fw_menu_view(&a->menu, &a->discovery, 0, &a->screen);
@@ -1089,12 +1091,14 @@ int32_t fz_wifi_companion_app(void* context) {
     } else {
         furi_hal_serial_init(a->serial, 115200);
         furi_hal_serial_async_rx_start(a->serial, uart_callback, a, true);
-        FURI_CRITICAL_ENTER();
-        fw_usb_callbacks_set(&usb_callbacks, a);
-        atomic_store(&a->usb_ready, (furi_hal_cdc_get_ctrl_line_state(0) & CdcCtrlLineDTR) != 0);
-        FURI_CRITICAL_EXIT();
-        atomic_store(&a->usb_reset, true);
-        usb_session_reset(a);
+        if(usb_configured) {
+            FURI_CRITICAL_ENTER();
+            fw_usb_callbacks_set(&usb_callbacks, a);
+            atomic_store(&a->usb_ready, (furi_hal_cdc_get_ctrl_line_state(0) & CdcCtrlLineDTR) != 0);
+            FURI_CRITICAL_EXIT();
+            atomic_store(&a->usb_reset, true);
+            usb_session_reset(a);
+        }
         board_sync(a);
         uint32_t screen_at = 0, progress_at = furi_get_tick();
         FwPhase previous = FwIdle;
@@ -1136,7 +1140,8 @@ int32_t fz_wifi_companion_app(void* context) {
                 board_receive(a, buffer, size);
                 budget -= size;
             }
-            usb_poll(a);
+            if(usb_configured)
+                usb_poll(a);
             /* Input/fault callbacks may have started a deadline since this loop began. */
             now = furi_get_tick();
             bool batch_owns = fw_batch_active(&a->batch);
@@ -1193,7 +1198,8 @@ int32_t fz_wifi_companion_app(void* context) {
         board_send(a, "stop");
         board_send(a, "capture discard");
         furi_hal_serial_tx_wait_complete(a->serial);
-        fw_usb_callbacks_set(NULL, NULL);
+        if(usb_configured)
+            fw_usb_callbacks_set(NULL, NULL);
         furi_hal_serial_async_rx_stop(a->serial);
         furi_hal_serial_deinit(a->serial);
     }

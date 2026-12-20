@@ -6,13 +6,13 @@ This repository keeps its Flipper Apps Catalog assets on `main` under `docs/cata
 - [docs/catalog/changelog.md](catalog/changelog.md) — strict-Markdown release history using the same formatting rules.
 - `docs/catalog/screenshots/` — unmodified landscape PNG screenshots captured with **qFlipper** (`512x256` at 4× or `1024x512` at 8×).
 
-## Before submitting to `flipperdevices/flipper-application-catalog`
+## Submitting to `flipperdevices/flipper-application-catalog`
 
-1. Capture 3–5 unmodified landscape screenshots in **qFlipper** (do not resize or re-encode) and commit them under `docs/catalog/screenshots/`:
-   - `01-home.png` (store preview — Home menu or AP scan list)
-   - `02-aps.png` (AP details / client discovery)
-   - `03-capture.png` (Auto / traffic capture view or Terminal/SD status)
-   - `04-about.png` (About screen or build details)
+1. Screenshots live under `docs/catalog/screenshots/` (`512x256` landscape PNGs captured from Flipper Zero hardware; launching with `--no-usb` keeps Flipper USB RPC active for screen capture without affecting normal launches):
+   - `01-home.png` (store preview — Home menu)
+   - `02-scan-setup.png` (Scan APs setup)
+   - `03-status.png` (Terminal/SD status)
+   - `04-about.png` (About screen)
 2. Verify that `ufbt faps` builds cleanly from a gitless export (without `.git/`, matching Flipper Application Archivarius).
 3. Fork `flipperdevices/flipper-application-catalog` and create `applications/GPIO/fz_wifi_companion/manifest.yml`:
 
@@ -26,8 +26,9 @@ description: "@docs/catalog/README.md"
 changelog: "@docs/catalog/changelog.md"
 screenshots:
   - docs/catalog/screenshots/01-home.png
-  - docs/catalog/screenshots/02-aps.png
-  - docs/catalog/screenshots/03-capture.png
+  - docs/catalog/screenshots/02-scan-setup.png
+  - docs/catalog/screenshots/03-status.png
+  - docs/catalog/screenshots/04-about.png
 ```
 
 All other required fields (`id`, `name`, `category`, `version`, `short_description`, `author`, `icon`) are imported automatically from [application.fam](../application.fam).
