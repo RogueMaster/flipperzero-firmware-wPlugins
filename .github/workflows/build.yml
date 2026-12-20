@@ -1,12 +1,23 @@
-# Builds flipper_doom.fap on every push and pull request. The app holds none
-# of id Software's data: it makes FZDOOM.WAD from the player's own doom1.wad
-# (port/conv), so the build needs no WAD at all.
+# Builds flipper_doom.fap and doom_ram.fap on every push and pull request, and
+# for a release (release.yml calls it with the release branch's commit). The
+# apps hold none of id Software's data: they make FZDOOM.WAD from the
+# player's own doom1.wad on the Flipper (port/conv), so the build needs no WAD.
 name: build
 
 on:
   push:
   pull_request:
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        description: "The commit to build (empty: the one the run is for)"
+        type: string
+        default: ""
+      name_suffix:
+        description: "The artifacts' names end with it (empty: the commit's SHA)"
+        type: string
+        default: ""
 
 env:
   # the firmware the engine's flash address is checked against (README, Install)
@@ -17,6 +28,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
 
       - uses: actions/setup-python@v5
         with:
@@ -42,7 +55,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: flipper_doom-${{ github.sha }}
+          name: flipper_doom-${{ inputs.name_suffix || github.sha }}
           path: port/flipper/fap/dist/flipper_doom.fap
 
   # DOOM RAM (docs/ramonly.md): the engine image read into RAM by the app, its
@@ -51,6 +64,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
 
       - uses: actions/setup-python@v5
         with:
@@ -75,5 +90,5 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: doom_ram-${{ github.sha }}
+          name: doom_ram-${{ inputs.name_suffix || github.sha }}
           path: port/flipper/fap_ram/dist/doom_ram.fap

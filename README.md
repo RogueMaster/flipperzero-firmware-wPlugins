@@ -156,6 +156,12 @@ DOOM RAM: `bash port/flipper/build_blob_ram.sh` (the engine image,
 `fap_ram/files/engine_ram.bin`), `python port/flipper/fap_ram/gen.py`, then
 `ufbt` in `port/flipper/fap_ram`; CI builds it too, as its own artifact.
 
+Releases: Actions > release > Run workflow, with a version such as `1.2.0`
+(`.github/workflows/release.yml`). It cuts the branch `release/1.2.0` from
+`main`, builds both apps from it and makes the GitHub release `v1.2.0` at that
+commit with `flipper_doom-v1.2.0.fap` and `doom_ram-v1.2.0.fap` (no WAD: the
+player brings `doom1.wad`). It refuses a version whose branch or tag exists.
+
 The converter runs on a PC too (`port/conv/host`), and `port/tools/convcmp.py`
 compares its output with the older Python tools (`fztex.py` on jWadUtil's WAD)
 lump by lump; `host/track.h` measures its heap, which the Flipper limits to
