@@ -435,15 +435,14 @@ void seader_virtual_picopass_state_machine(Seader* seader, uint8_t* buffer, size
     bit_buffer_free(rx_buffer);
 }
 
-bool seader_send_apdu(
+static bool seader_send_apdu(
     Seader* seader,
     uint8_t CLA,
     uint8_t INS,
     uint8_t P1,
     uint8_t P2,
     uint8_t* payload,
-    uint8_t payloadLen,
-    bool in_scratchpad) {
+    uint8_t payloadLen) {
     SeaderUartBridge* seader_uart = seader_require_uart(seader);
 
     bool extended = seader_uart->T == 1;
@@ -457,24 +456,15 @@ bool seader_send_apdu(
 
     uint8_t length = header_len + payloadLen;
     uint8_t* apdu;
-    uint8_t local_apdu_buf[262];
     uintptr_t tx_start = (uintptr_t)seader_uart->tx_buf;
     uintptr_t tx_end = tx_start + SEADER_UART_RX_BUF_SIZE;
     uintptr_t payload_addr = (uintptr_t)payload;
-    bool scratchpad_payload = false;
-
-    // in_scratchpad is only valid when the full payload range is inside tx_buf.
-    if(in_scratchpad && payload_addr >= tx_start + header_len && payload_addr <= tx_end) {
-        size_t available = (size_t)(tx_end - payload_addr);
-        scratchpad_payload = payloadLen <= available;
+    if(payload_addr < tx_start + header_len || payload_addr > tx_end ||
+       payloadLen > (size_t)(tx_end - payload_addr)) {
+        SEADER_LOG_E(TAG, "APDU payload is outside TX buffer");
+        return false;
     }
-
-    if(scratchpad_payload) {
-        apdu = (uint8_t*)(payload_addr - header_len);
-    } else {
-        apdu = local_apdu_buf;
-        memcpy(apdu + header_len, payload, payloadLen);
-    }
+    apdu = payload - header_len;
 
     apdu[0] = CLA;
     apdu[1] = INS;
@@ -524,21 +514,9 @@ void seader_send_payload(
 
     uint8_t* scratchpad = seader_uart->tx_buf + MAX_FRAME_HEADERS;
     size_t scratchpad_size = SEADER_UART_RX_BUF_SIZE - MAX_FRAME_HEADERS;
-    size_t max_der_len = UINT8_MAX - ASN1_PREFIX;
-    uint8_t* payload_buf = scratchpad;
-    bool payload_in_scratchpad = true;
-    uint8_t fallback_buf[255];
-
+    /* The APDU length limit is tighter than this DER buffer for T=0 and T=1. */
     asn_enc_rval_t er = der_encode_to_buffer(
         &asn_DEF_Payload, payload, scratchpad + ASN1_PREFIX, scratchpad_size - ASN1_PREFIX);
-
-    if(er.encoded < 0 || ((size_t)er.encoded + ASN1_PREFIX) > UINT8_MAX) {
-        payload_buf = fallback_buf;
-        payload_in_scratchpad = false;
-
-        er = der_encode_to_buffer(
-            &asn_DEF_Payload, payload, payload_buf + ASN1_PREFIX, max_der_len);
-    }
 
     if(er.encoded < 0) {
         SEADER_LOG_E(TAG, "Failed to encode payload");
@@ -567,22 +545,14 @@ void seader_send_payload(
 #endif
     //0xa0, 0xda, 0x02, 0x63, 0x00, 0x00, 0x0a,
     //0x44, 0x0a, 0x44, 0x00, 0x00, 0x00, 0xa0, 0x02, 0x96, 0x00
-    payload_buf[0] = from;
-    payload_buf[1] = to;
-    payload_buf[2] = replyTo;
-    payload_buf[3] = 0x00;
-    payload_buf[4] = 0x00;
-    payload_buf[5] = 0x00;
+    scratchpad[0] = from;
+    scratchpad[1] = to;
+    scratchpad[2] = replyTo;
+    scratchpad[3] = 0x00;
+    scratchpad[4] = 0x00;
+    scratchpad[5] = 0x00;
 
-    seader_send_apdu(
-        seader,
-        0xA0,
-        0xDA,
-        0x02,
-        0x63,
-        payload_buf,
-        (uint8_t)apdu_payload_len,
-        payload_in_scratchpad);
+    seader_send_apdu(seader, 0xA0, 0xDA, 0x02, 0x63, scratchpad, (uint8_t)apdu_payload_len);
 }
 
 void seader_send_process_config_card(Seader* seader) {
