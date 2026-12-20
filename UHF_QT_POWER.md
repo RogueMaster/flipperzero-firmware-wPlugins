@@ -28,6 +28,15 @@ exact replies are in the bench vector. Channel changes are observed, but these
 measurements do not prove that a hop, rather than the M100's per-command RF cycle,
 caused the loss of tag state.
 
+The original bench capture helper waited 400 ms after each response. A follow-up sent
+the next command as soon as the `E6` write response arrived. Directly reading the
+private TID first returned `A3`; repeating the volatile write and reading QT with
+the read command's Persistence byte set to `0` still returned `0x4000`. A multi-poll
+(`27`) overlap test showed that the M100 does accept QT commands while poll notices
+are arriving, but the immediate QT read still returned `0x4000`. These tests narrow
+the problem without proving whether the firmware cycles RF between commands or
+handles volatile QT incorrectly.
+
 The Monza 4QT datasheet places TID in private-map words 0–5 and public EPC in EPC-bank
 words 6–11. The earlier 12-word TID read crossed that boundary; Seader now uses the
 correct ranges and checks the public EPC before returning data to the SAM.
