@@ -1,0 +1,26 @@
+{
+  "module_software_version": "V2.3.5",
+  "rf_state": "off",
+  "operations": {
+    "rf_off": {
+      "request": "bb00b0000100b17e",
+      "response": "bb01b0000100b27e"
+    },
+    "version_before": {
+      "request": "bb0003000101057e",
+      "response": "bb010300070156322e332e35587e"
+    },
+    "disable_power_on_inventory": {
+      "request": "bb0098000100997e",
+      "response": "bb01ff000117187e"
+    },
+    "version_after": {
+      "request": "bb0003000101057e",
+      "response": "bb010300070156322e332e35587e"
+    },
+    "rf_off_final": {
+      "request": "bb00b0000100b17e",
+      "response": "bb01b0000100b27e"
+    }
+  }
+}

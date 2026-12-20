@@ -37,6 +37,12 @@ ended with RF off and Select mode restored to `0x02`. The complete exchange is
 in `lib/host_tests/vectors/uhf_current_test_credential_select_mode_01.json`.
 Suppressing automatic Select alone did not preserve the temporary QT state.
 
+The YRM100 Android Bluetooth/Wi-Fi SDK also contains an OEM `98` setting for
+power-on inventory. Its disable frame (`98 00`) returned `FF/17` (unknown
+command) on the attached M100 V2.3.5 with RF off. The enable frame was not sent;
+this extension is unavailable through this module's current UART firmware.
+The exchange is in `lib/host_tests/vectors/yrm100_power_on_inventory_rejected.json`.
+
 At 26 dBm with US hopping still enabled, power readback was `0x0A28`. The reported
 channel changed from `0x2E` to `0x25` to `0x1C` during the QT sequence. The volatile
 write again acknowledged, but its immediate readback was `0x4000` and private reads
