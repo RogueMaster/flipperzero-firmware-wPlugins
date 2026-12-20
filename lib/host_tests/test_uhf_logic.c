@@ -3,6 +3,7 @@
 #include "munit.h"
 #include "uhf_frame.h"
 #include "uhf_logic.h"
+#include "vector_hex.h"
 
 static size_t test_poll_notification(uint8_t* out, uint8_t epc_byte) {
     out[0] = 0xBBU;
@@ -34,9 +35,80 @@ static MunitResult test_poll_batch_counts_distinct_tags(const MunitParameter par
     test_poll_notification(stream + 48U, 0x22U);
     munit_assert_true(seader_uhf_collect_poll_batch(stream, sizeof(stream), &batch));
     munit_assert_size(batch.count, ==, 2U);
-    munit_assert_uint8(batch.epc[1][0], ==, 0x22U);
+    size_t pos = 0;
+    SeaderUhfCandidate candidate;
+    munit_assert_true(seader_uhf_poll_next(&batch, &pos, &candidate));
+    munit_assert_true(seader_uhf_poll_next(&batch, &pos, &candidate));
+    munit_assert_uint8(candidate.epc[0], ==, 0x22U);
+    munit_assert_false(seader_uhf_poll_next(&batch, &pos, &candidate));
     stream[46] ^= 1U;
     munit_assert_false(seader_uhf_collect_poll_batch(stream, sizeof(stream), &batch));
+    return MUNIT_OK;
+}
+
+static MunitResult test_inventory_counts_supported_tags_only(
+    const MunitParameter params[], void* fixture) {
+    (void)params;
+    (void)fixture;
+    /* Extend the captured two-tag case with two more unsupported tags. */
+    uint8_t stream[4 * 24];
+    for(size_t i = 0; i < 4; ++i) test_poll_notification(stream + i * 24, (uint8_t)(i + 1));
+    SeaderUhfPollBatch batch;
+    munit_assert_true(seader_uhf_collect_poll_batch(stream, sizeof(stream), &batch));
+    munit_assert_size(batch.count, ==, 4U);
+    const uint8_t supported[] = {0xe2, 0x80, 0x11, 0x05};
+    const uint8_t other[] = {0xe2, 0x80, 0x11, 0x60};
+    // Exercise every ordering, including an eligible tag after three ineligible ones.
+    for(unsigned mask = 0; mask < 16; ++mask) {
+        size_t pos = 0, selected_len = 0, matches = 0;
+        const uint8_t* selected = NULL;
+        SeaderUhfCandidate candidate;
+        SeaderUhfScanResult result = SeaderUhfScanNone;
+        for(unsigned i = 0; i < 4; ++i) {
+            munit_assert_true(seader_uhf_poll_next(&batch, &pos, &candidate));
+            bool eligible = (mask & (1U << i)) != 0;
+            matches += eligible;
+            result = seader_uhf_scan_observe_tag(
+                selected, selected_len, candidate.epc, candidate.len,
+                eligible ? supported : other, 4U, SEADER_UHF_FAMILY_MONZA4QT);
+            munit_assert_int(result, ==, matches > 1 ? SeaderUhfScanMultiple :
+                matches ? SeaderUhfScanOne : SeaderUhfScanNone);
+            if(result == SeaderUhfScanMultiple) break;
+            if(eligible) {
+                selected = candidate.epc;
+                selected_len = candidate.len;
+            }
+        }
+    }
+    return MUNIT_OK;
+}
+
+static MunitResult test_captured_inventory_order(const MunitParameter params[], void* fixture) {
+    (void)params;
+    (void)fixture;
+    FILE* file = seader_test_vector_open("lib/host_tests/vectors/mixed_inventory.uhfvec");
+    munit_assert_not_null(file);
+    uint8_t first[12];
+    for(size_t round = 0; round < 2; ++round) {
+        char hex[100];
+        uint8_t stream[48];
+        size_t length, pos = 0;
+        munit_assert_not_null(fgets(hex, sizeof(hex), file));
+        munit_assert_true(seader_test_vector_hex_bytes(
+            hex, strcspn(hex, "\r\n"), stream, sizeof(stream), &length));
+        SeaderUhfPollBatch batch;
+        munit_assert_true(seader_uhf_collect_poll_batch(stream, length, &batch));
+        munit_assert_size(batch.count, ==, 2U);
+        SeaderUhfCandidate candidate;
+        for(size_t i = 0; i < 2; ++i) {
+            munit_assert_true(seader_uhf_poll_next(&batch, &pos, &candidate));
+            munit_assert_size(candidate.len, ==, sizeof(first));
+            if(!round && !i) memcpy(first, candidate.epc, sizeof(first));
+            munit_assert_int(memcmp(first, candidate.epc, sizeof(first)) == 0, ==, i == round);
+        }
+    }
+    munit_assert_int(fgetc(file), ==, EOF);
+    fclose(file);
     return MUNIT_OK;
 }
 
@@ -115,14 +187,17 @@ static MunitResult test_live_two_tag_shape_selects_only_supported_family(
     };
     uint8_t selected[12] = {0};
     size_t selected_len = 0U;
+    size_t pos = 0;
+    SeaderUhfCandidate candidate;
     for(size_t i = 0U; i < batch.count; i++) {
+        munit_assert_true(seader_uhf_poll_next(&batch, &pos, &candidate));
         const SeaderUhfScanResult result = seader_uhf_scan_observe_tag(
-            selected, selected_len, batch.epc[i], batch.epc_len[i], tids[i], sizeof(tids[i]),
+            selected, selected_len, candidate.epc, candidate.len, tids[i], sizeof(tids[i]),
             SEADER_UHF_FAMILY_MONZA4QT | SEADER_UHF_FAMILY_HIGGS3);
         munit_assert_int(result, ==, SeaderUhfScanOne);
         if(!selected_len && seader_uhf_tid_family(tids[i], sizeof(tids[i]))) {
-            memcpy(selected, batch.epc[i], batch.epc_len[i]);
-            selected_len = batch.epc_len[i];
+            memcpy(selected, candidate.epc, candidate.len);
+            selected_len = candidate.len;
         }
     }
     munit_assert_size(selected_len, ==, 12U);
@@ -572,6 +647,8 @@ static MunitResult test_relock_target_binding(const MunitParameter params[], voi
 }
 
 static MunitTest test_uhf_logic_cases[] = {
+    {(char*)"/captured-inventory-order", test_captured_inventory_order, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {(char*)"/inventory-supported-count", test_inventory_counts_supported_tags_only, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/sam-module-dispatch-mode", test_sam_module_dispatch_mode, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/relock-target-binding", test_relock_target_binding, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/poll-distinct-tags", test_poll_batch_counts_distinct_tags, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},

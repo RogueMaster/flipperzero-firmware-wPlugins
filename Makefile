@@ -120,7 +120,7 @@ test-host: test-vectors
 	python3 tools/run_munit_gate.py build/host_tests/seader_tests
 
 test-host-sanitize:
-	ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=halt_on_error=1 $(MAKE) test-host \
+	ASAN_OPTIONS=detect_leaks=$(if $(filter Darwin,$(shell uname -s)),0,1) UBSAN_OPTIONS=halt_on_error=1 $(MAKE) test-host \
 		HOST_TEST_CFLAGS='$(HOST_TEST_CFLAGS) -fsanitize=address,undefined -fno-omit-frame-pointer'
 
 COVERAGE_SOURCES = allocation_policy.c board_identity.c board_power_lifecycle.c \

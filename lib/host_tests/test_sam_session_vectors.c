@@ -46,7 +46,7 @@ static MunitResult test_sam_startup_capability_conversation(
     const MunitParameter params[], void* fixture) {
     (void)params;
     (void)fixture;
-    FILE* vector = fopen("lib/host_tests/vectors/sam_startup.samvec", "r");
+    FILE* vector = seader_test_vector_open("lib/host_tests/vectors/sam_startup.samvec");
     munit_assert_not_null(vector);
     char header[80];
     munit_assert_not_null(fgets(header, sizeof(header), vector));
@@ -107,7 +107,7 @@ static MunitResult test_sam_uhf_access_conversation(
     const MunitParameter params[], void* fixture) {
     (void)params;
     (void)fixture;
-    FILE* vector = fopen("lib/host_tests/vectors/uhf_sam_access.samvec", "r");
+    FILE* vector = seader_test_vector_open("lib/host_tests/vectors/uhf_sam_access.samvec");
     munit_assert_not_null(vector);
     char line[512];
     munit_assert_not_null(fgets(line, sizeof(line), vector));

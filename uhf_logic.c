@@ -55,12 +55,27 @@ SeaderUhfScanResult seader_uhf_scan_observe_tag(
     return SeaderUhfScanMultiple;
 }
 
+bool seader_uhf_poll_next(
+    const SeaderUhfPollBatch* batch,
+    size_t* offset,
+    SeaderUhfCandidate* candidate) {
+    if(*offset >= batch->used || batch->used > sizeof(batch->data)) return false;
+    const size_t len = batch->data[(*offset)++];
+    if(len == 0U || len > batch->used - *offset) return false;
+    candidate->epc = batch->data + *offset;
+    candidate->len = len;
+    *offset += len;
+    return true;
+}
+
 bool seader_uhf_collect_poll_batch(
     const uint8_t* stream,
     size_t stream_len,
     SeaderUhfPollBatch* batch) {
     if(!batch || (!stream && stream_len)) return false;
-    memset(batch, 0, sizeof(*batch));
+    batch->used = 0U;
+    batch->count = 0U;
+    batch->duplicate = false;
     size_t offset = 0U;
     while(offset < stream_len) {
         if(stream[offset] != 0xBBU) return false;
@@ -79,10 +94,13 @@ bool seader_uhf_collect_poll_batch(
             size_t epc_len = 0U;
             if(!seader_uhf_poll_epc_view(payload, payload_len, &epc_offset, &epc_len))
                 return false;
+            // A select resets UART RX. Keep just the distinct EPCs until classification.
+            const uint8_t* epc = payload + epc_offset;
+            size_t pos = 0U;
+            SeaderUhfCandidate previous;
             bool duplicate = false;
-            for(size_t i = 0U; i < batch->count; i++) {
-                if(batch->epc_len[i] == epc_len &&
-                   memcmp(batch->epc[i], payload + epc_offset, epc_len) == 0) {
+            while(seader_uhf_poll_next(batch, &pos, &previous)) {
+                if(previous.len == epc_len && memcmp(previous.epc, epc, epc_len) == 0) {
                     duplicate = true;
                     break;
                 }
@@ -90,13 +108,11 @@ bool seader_uhf_collect_poll_batch(
             if(duplicate) {
                 batch->duplicate = true;
             } else {
-                if(batch->count == 2U) {
-                    batch->overflow = true;
-                } else {
-                    memcpy(batch->epc[batch->count], payload + epc_offset, epc_len);
-                    batch->epc_len[batch->count] = epc_len;
-                    batch->count++;
-                }
+                if(epc_len + 1U > sizeof(batch->data) - batch->used) return false;
+                batch->data[batch->used++] = (uint8_t)epc_len;
+                memcpy(batch->data + batch->used, epc, epc_len);
+                batch->used += epc_len;
+                batch->count++;
             }
         } else if(stream[offset + 1U] == 0x01U && stream[offset + 2U] == 0xFFU) {
             if(payload_len != 1U || payload[0] != 0x15U) return false;

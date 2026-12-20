@@ -3,7 +3,7 @@
 #include <furi.h>
 #include <furi_hal.h>
 
-#define SEADER_UHF_UART_RX_STREAM_MAX 384U
+#include "uhf_logic.h"
 
 typedef struct {
     uint8_t stream[SEADER_UHF_UART_RX_STREAM_MAX];

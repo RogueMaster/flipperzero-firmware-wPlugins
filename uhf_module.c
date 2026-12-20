@@ -827,33 +827,36 @@ SeaderUhfScanResult seader_uhf_inventory_tag(SeaderUhf* uhf, uint8_t supported_f
                sending a select command, which resets the shared receive buffer. */
             furi_delay_ms(SEADER_UHF_PROBE_TIMEOUT_MS);
             seader_uhf_uart_rx_pause(&uhf->uart);
-            SeaderUhfPollBatch batch = {0};
+            SeaderUhfPollBatch batch;
             if(uhf->uart.rx.overflow ||
                !seader_uhf_collect_poll_batch(
                    uhf->uart.rx.stream, uhf->uart.rx.stream_len, &batch)) {
                 result = SeaderUhfScanError;
                 break;
             }
-            if(batch.overflow || batch.duplicate) {
+            if(batch.duplicate && (supported_families &
+                                   (SEADER_UHF_SCAN_GENERIC_EPC | SEADER_UHF_SCAN_GENERIC_TID))) {
                 result = SeaderUhfScanMultiple;
                 break;
             }
-            for(size_t i = 0U; i < batch.count; i++) {
+            size_t pos = 0U;
+            SeaderUhfCandidate candidate;
+            while(seader_uhf_poll_next(&batch, &pos, &candidate)) {
                 if(supported_families &
                    (SEADER_UHF_SCAN_GENERIC_EPC | SEADER_UHF_SCAN_GENERIC_TID)) {
                     if(uhf->snapshot.epc_len) {
-                        if(uhf->snapshot.epc_len != batch.epc_len[i] ||
-                           memcmp(uhf->snapshot.epc, batch.epc[i], batch.epc_len[i]) != 0) {
+                        if(uhf->snapshot.epc_len != candidate.len ||
+                           memcmp(uhf->snapshot.epc, candidate.epc, candidate.len) != 0) {
                             result = SeaderUhfScanMultiple;
                             break;
                         }
                         continue;
                     }
-                    memcpy(uhf->snapshot.epc, batch.epc[i], batch.epc_len[i]);
-                    uhf->snapshot.epc_len = batch.epc_len[i];
+                    memcpy(uhf->snapshot.epc, candidate.epc, candidate.len);
+                    uhf->snapshot.epc_len = candidate.len;
                     if(supported_families & SEADER_UHF_SCAN_GENERIC_TID) {
                         size_t tid_len = 0U;
-                        if(!seader_uhf_select_epc(uhf, batch.epc[i], batch.epc_len[i]) ||
+                        if(!seader_uhf_select_epc(uhf, candidate.epc, candidate.len) ||
                            (!seader_uhf_read_memory_n(
                                 uhf,
                                 0U,
@@ -883,7 +886,7 @@ SeaderUhfScanResult seader_uhf_inventory_tag(SeaderUhf* uhf, uint8_t supported_f
                 }
                 uint8_t tid[4] = {0};
                 size_t tid_len = 0U;
-                if(!seader_uhf_select_epc(uhf, batch.epc[i], batch.epc_len[i]) ||
+                if(!seader_uhf_select_epc(uhf, candidate.epc, candidate.len) ||
                    !seader_uhf_read_memory(
                        uhf, 0U, 0x02U, 0U, SEADER_UHF_WORDS_TID_PUBLIC, tid, sizeof(tid), &tid_len)) {
                     result = SeaderUhfScanError;
@@ -896,8 +899,8 @@ SeaderUhfScanResult seader_uhf_inventory_tag(SeaderUhf* uhf, uint8_t supported_f
                 const SeaderUhfScanResult observed = seader_uhf_scan_observe_tag(
                     uhf->snapshot.epc,
                     uhf->snapshot.epc_len,
-                    batch.epc[i],
-                    batch.epc_len[i],
+                    candidate.epc,
+                    candidate.len,
                     tid,
                     tid_len,
                     supported_families);
@@ -906,8 +909,8 @@ SeaderUhfScanResult seader_uhf_inventory_tag(SeaderUhf* uhf, uint8_t supported_f
                     break;
                 }
                 if(observed == SeaderUhfScanNone || uhf->snapshot.epc_len) continue;
-                memcpy(uhf->snapshot.epc, batch.epc[i], batch.epc_len[i]);
-                uhf->snapshot.epc_len = batch.epc_len[i];
+                memcpy(uhf->snapshot.epc, candidate.epc, candidate.len);
+                uhf->snapshot.epc_len = candidate.len;
                 memcpy(uhf->snapshot.public_tid, tid, tid_len);
                 uhf->snapshot.public_tid_len = tid_len;
                 if(seader_uhf_tid_family(tid, tid_len) == SEADER_UHF_FAMILY_MONZA4QT) {
@@ -1013,16 +1016,18 @@ static bool seader_uhf_find_private_target(SeaderUhf* uhf, uint32_t password) {
             return false;
         furi_delay_ms(SEADER_UHF_PROBE_TIMEOUT_MS);
         seader_uhf_uart_rx_pause(&uhf->uart);
-        SeaderUhfPollBatch batch = {0};
+        SeaderUhfPollBatch batch;
         if(!seader_uhf_collect_poll_batch(uhf->uart.rx.stream, uhf->uart.rx.stream_len, &batch) ||
-           batch.overflow || uhf->uart.rx.overflow)
+           uhf->uart.rx.overflow)
             return false;
-        for(size_t i = 0U; i < batch.count; i++) {
+        size_t pos = 0U;
+        SeaderUhfCandidate candidate;
+        while(seader_uhf_poll_next(&batch, &pos, &candidate)) {
             uint8_t tid[12] = {0};
             uint8_t public_epc[12] = {0};
             size_t tid_len = 0U;
             size_t epc_len = 0U;
-            if(!seader_uhf_select_epc(uhf, batch.epc[i], batch.epc_len[i]) ||
+            if(!seader_uhf_select_epc(uhf, candidate.epc, candidate.len) ||
                !seader_uhf_read_memory_n(uhf, 0U, 0x02U, 0U, 6U, tid, sizeof(tid), &tid_len, 2U) ||
                tid_len != sizeof(tid) ||
                memcmp(tid, uhf->snapshot.public_tid, SEADER_UHF_TID_HEADER_LEN) != 0 ||
@@ -1033,11 +1038,11 @@ static bool seader_uhf_find_private_target(SeaderUhf* uhf, uint32_t password) {
                    public_epc, epc_len, uhf->snapshot.public_epc, uhf->snapshot.public_epc_len))
                 continue;
             uint16_t control = 0U;
-            if(!seader_uhf_qt_read(uhf, password, batch.epc[i], batch.epc_len[i], &control) ||
+            if(!seader_uhf_qt_read(uhf, password, candidate.epc, candidate.len, &control) ||
                (control & 0x4000U))
                 continue;
-            memcpy(uhf->snapshot.epc, batch.epc[i], batch.epc_len[i]);
-            uhf->snapshot.epc_len = batch.epc_len[i];
+            memcpy(uhf->snapshot.epc, candidate.epc, candidate.len);
+            uhf->snapshot.epc_len = candidate.len;
             memcpy(uhf->snapshot.private_tid, tid, tid_len);
             uhf->snapshot.private_tid_len = tid_len;
             return true;

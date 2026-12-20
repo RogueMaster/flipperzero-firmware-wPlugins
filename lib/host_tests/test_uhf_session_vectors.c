@@ -119,7 +119,7 @@ static bool replay_rf_idle(void* context) {
 }
 
 static bool run_vector(const char* path, bool* confirmed_out) {
-    FILE* stream = fopen(path, "r");
+    FILE* stream = seader_test_vector_open(path);
     if(!stream) return false;
     char header[80];
     if(!fgets(header, sizeof(header), stream) || strncmp(header, "UHFV1 ", 6U) != 0) {

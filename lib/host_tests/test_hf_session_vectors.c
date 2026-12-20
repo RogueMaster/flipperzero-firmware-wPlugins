@@ -51,7 +51,7 @@ static bool pacs_from_sam_response(const uint8_t* apdu, size_t length, SeaderPac
 
 static bool replay_vector(
     const char* path, const char* kind, HfReplayMutation mutation, HfReplayResult* result) {
-    FILE* stream = fopen(path, "r");
+    FILE* stream = seader_test_vector_open(path);
     if(!stream) return false;
     char line[1024];
     uint8_t frame[384] = {0};
@@ -155,6 +155,10 @@ static MunitResult test_picopass_ordered_vector(const MunitParameter params[], v
     munit_assert_uint8(result.sio_start_block, ==, 10U);
     munit_assert_uint8(result.pacs.bit_length, ==, 26U);
     munit_assert_uint64(result.pacs.value, ==, 0xC82AC7ULL);
+    char description[64];
+    munit_assert_true(seader_wiegand_describe_match(
+        result.pacs.bit_length, result.pacs.value, 0U, description, sizeof(description)));
+    munit_assert_string_equal(description, "H10301\nFC: 100 CN: 5475\n");
     char label[16] = {0};
     munit_assert_true(seader_sio_label_format(
         result.sio[0] == 0x30U, true, result.sio_start_block, label, sizeof(label)));

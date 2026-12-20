@@ -47,13 +47,25 @@ typedef enum {
     SeaderUhfProgressCount,
 } SeaderUhfProgress;
 
+// Each notification has 12 framing bytes and at most 32 EPC bytes.
+// Length-prefixed EPCs therefore need at most 33/44 of the receive space.
+#define SEADER_UHF_UART_RX_STREAM_MAX 384U
 typedef struct {
-    uint8_t epc[2][SEADER_UHF_SCAN_EPC_MAX];
-    size_t epc_len[2];
-    size_t count;
+    uint8_t data[SEADER_UHF_UART_RX_STREAM_MAX * 3U / 4U];
+    uint16_t used;
+    uint8_t count;
     bool duplicate;
-    bool overflow;
 } SeaderUhfPollBatch;
+
+typedef struct {
+    const uint8_t* epc;
+    size_t len;
+} SeaderUhfCandidate;
+
+bool seader_uhf_poll_next(
+    const SeaderUhfPollBatch* batch,
+    size_t* offset,
+    SeaderUhfCandidate* candidate);
 
 bool seader_uhf_collect_poll_batch(
     const uint8_t* stream,
