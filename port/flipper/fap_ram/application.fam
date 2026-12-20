@@ -1,37 +1,36 @@
-# The game all in RAM: the engine linked into the app, no flash written.
-# The sources are wrappers made by gen.py (ufbt compiles only this folder).
+# The game all in RAM, no flash written: the loader as in fap/ (wrappers made
+# by gen.py, ufbt compiles only this folder), the engine an image of its own
+# (files/engine_ram.bin, port/flipper/build_blob_ram.sh) that the loader reads
+# into heap blocks and relocates itself: the firmware's ELF loader would need
+# its relocation table in one 21 KB block on top of the engine.
+#
+# For the memory it is the game alone: sound effects but no music
+# (FZ_NO_MUSIC, and none at all when the heap is short), no Doom-style
+# screens or game messages (ui_none.c), no calibration screen, no sector
+# reads, and an engine without menu, intermission and finale (FZ_LITE).
+# E1M1 at once. FZDOOM.WAD is made from the player's doom1.wad on the
+# Flipper by a plugin (below) that is let go before the game.
 App(
     appid="doom_ram",
     name="DOOM RAM",
     apptype=FlipperAppType.EXTERNAL,
     entry_point="doom_app",
-    stack_size=5 * 1024,
+    stack_size=4608,  # 4.5 KB: the deepest seen is 3.6 KB (the benchmark, with the menu this build has not)
     fap_category="Games",
     fap_icon="icon.png",
-    sources=["doom_loader.c", "gray_display.c", "calibration.c", "sound.c", "ui.c", "rawsd.c", "fzwad.c", "wadconv.c"],
-    cdefines=["FZ_RAM_BUILD", "FZ_LCD_DMA", "FZ_GRAY_THRESHOLDS"],
-    fap_private_libs=[
-        Lib(
-            name="engine",
-            cflags=["-w", "-Wno-error", "-mno-long-calls"],
-            cincludes=["../../engine", "../../platform", "../../platform/compat", ".."],
-            cdefines=[
-                "FZ_RAM_BUILD", "FZ_LUM_RAM", "FLAT_SPAN", "C_ONLY", "FLIPPER_DOOM",
-                "VIEWWINDOWWIDTH=120", "VIEWWINDOWHEIGHT=64", "MAPWIDTH=120",
-                "MAX_CACHE_ENTRIES=16", "PG_SLOTS=16", "MAXOPENINGS=840",
-                "MAXDRAWSEGS=72", "MAXVISSPRITES=40", "SIGHT_MEMO_TICS=4", "SIGHT_MEMO_IDLE_TICS=20",
-                "stricmp=strcasecmp",
-            ],
-        ),
-    ],
+    fap_file_assets="files",
+    sources=["doom_loader.c", "gray_display.c", "calibration.c", "sound.c", "ui_none.c", "fzwad.c", "wadconv_check.c"],
+    # ZONE_MIN: the simulator's least for E1M1 with the image's caches (FZ_ZONE_BYTES)
+    cdefines=["FZ_RAM_BUILD", "FZ_FRAME4", "FZ_NO_MUSIC", "FZ_LCD_DMA", "FZ_GRAY_THRESHOLDS", "HEAP_RESERVE=4096", "ZONE_MIN=27904", "ZONE_PIECE_MIN=1024"],
 )
 
-# the WAD converter (port/conv), loaded only to make FZDOOM.WAD from doom1.wad
+# FZDOOM.WAD from the player's doom1.wad (port/conv) with its own screen,
+# loaded only when it is missing or out of date (wadconv_check.c)
 App(
     appid="doom_ram_conv",
     apptype=FlipperAppType.PLUGIN,
-    entry_point="doom_conv_ep",
+    entry_point="doom_ram_conv_ep",
     requires=["doom_ram"],
-    sources=["conv_plugin.c"],
+    sources=["wadconv_plugin.c"],
     fal_embedded=True,
 )

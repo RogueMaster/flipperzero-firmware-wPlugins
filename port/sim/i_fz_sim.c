@@ -6,6 +6,7 @@
  * No window: it plays demos and optionally dumps frames so the 1-bit pipeline
  * and memory limits can be checked before touching the device.
  *   FZ_ZONE_KB=n        zone (heap) size, default 256
+ *   FZ_ZONE_BYTES=n     the same in bytes
  *   FZ_FRAMES=n         quit after n presented frames
  *   FZ_FAST=1           virtual clock that ticks on every poll, no waiting
  *   FZ_INPUT="U:60 R:20 B:5 ..."  held key (U D L R A B S=strafe .=none)
@@ -220,7 +221,8 @@ int16_t fz_zone_regions(fz_zone_region_t* regions)
 	if (!split)
 	{
 		const char* kb = getenv("FZ_ZONE_KB");
-		regions[0].size = (kb ? atol(kb) : 256) * 1024L;
+		const char* bytes = getenv("FZ_ZONE_BYTES"); // (finer, for the least that works)
+		regions[0].size = bytes ? atol(bytes) & ~15L : (kb ? atol(kb) : 256) * 1024L;
 		// 256 bytes past the zone: Doom's column drawers can read past a post
 		// (a sprite far away: up to ~100 bytes), harmless in RAM but reported by
 		// AddressSanitizer when the patch is the last block of the zone
@@ -373,9 +375,13 @@ void fz_present(const uint8_t* screen, int8_t palette)
 		{
 			// up to 15 levels the dump keeps the old 4-bit format (mkbg.py,
 			// lcdvideo.py): two pixels a byte, even x in the low nibble
+			// (fz_frame_get: the same dump from an FZ_FRAME4 build)
 			static uint8_t packed[FZ_SCREEN_W * FZ_SCREEN_H / 2];
 			for (int i = 0; i < (int)sizeof(packed); i++)
-				packed[i] = lcd[2 * i] | lcd[2 * i + 1] << 4;
+			{
+				const int x = 2 * i % FZ_SCREEN_W, y = 2 * i / FZ_SCREEN_W;
+				packed[i] = fz_frame_get(lcd, x, y) | fz_frame_get(lcd, x + 1, y) << 4;
+			}
 			fwrite(packed, 1, sizeof(packed), dump1);
 		}
 		else
@@ -481,6 +487,12 @@ int32_t I_GetTime(void)
 	clock_gettime(CLOCK_MONOTONIC, &now);
 	int64_t us = (now.tv_sec - start.tv_sec) * 1000000LL + (now.tv_nsec - start.tv_nsec) / 1000;
 	return (int32_t)(us * TICRATE / 1000000);
+}
+
+
+// a PC can spin: the simulator's timing stays as it was
+void I_WaitTic(void)
+{
 }
 
 

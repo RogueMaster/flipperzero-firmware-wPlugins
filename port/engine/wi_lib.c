@@ -93,7 +93,8 @@ static const char* const par = "WIPAR";
  */
 static void WI_levelNameLump(int16_t map, char* buf)
 {
-	sprintf(buf, "WILV0%d", map);
+	// flipper-doom: snprintf, not sprintf (the RAM build links without libc)
+	snprintf(buf, 9, "WILV0%d", map);
 }
 
 
@@ -195,7 +196,7 @@ int16_t WI_drawNum(int16_t x, int16_t y, int16_t n, int16_t digits)
 	while (digits--)
 	{
 		x -= fontwidth;
-		sprintf(name, "WINUM%d", n % 10);
+		snprintf(name, sizeof(name), "WINUM%d", n % 10); // flipper-doom: see above
 		V_DrawNamePatchScaled(x, y, name);
 		n /= 10;
 	}

@@ -473,7 +473,9 @@ typedef char assertLineSize[sizeof(packed_line_t) == 15 ? 1 : -1];
 // read through the page cache; a small direct-mapped cache of decoded lines
 // in front of it, because the play code asks for the same few lines over and
 // over (P_PointOnLineSide alone reads v1, dx and dy several times).
+#ifndef LINE_CACHE // (the RAM build takes fewer)
 #define LINE_CACHE 64 // power of 2
+#endif
 
 static uint32_t _g_linespos;
 
@@ -922,7 +924,9 @@ void P_SetupLevel(int16_t map)
     _g_totallive = 0;
 
     // find map name
-    sprintf(lumpname, "E1M%d", map);   // killough 1/24/98: simplify
+    // flipper-doom: snprintf, not sprintf: the RAM build links without libc
+    // and the firmware exports __wrap_snprintf but not __wrap_sprintf
+    snprintf(lumpname, sizeof(lumpname), "E1M%d", map);   // killough 1/24/98: simplify
 
     lumpnum = W_GetNumForName(lumpname);
 

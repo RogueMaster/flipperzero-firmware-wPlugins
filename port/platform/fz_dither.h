@@ -6,13 +6,15 @@
 
 #include <stdint.h>
 #include "doomtype.h"
+#include "fz_graymap.h"
 
 #define FZ_SCREEN_W 128
 #define FZ_SCREEN_H 64
 
-// Gray frame: 128x64 darkness levels 0..period (up to 64), a byte a pixel.
+// Gray frame: 128x64 darkness levels 0..period (up to 64), a byte a pixel,
+// or with FZ_FRAME4 up to 15, 4 bits a pixel (fz_graymap.h's fz_frame_put).
 // The loader flashes it onto the 1-bit LCD as subframes.
-#define FZ_GRAY_FRAME_SIZE (FZ_SCREEN_W * FZ_SCREEN_H)
+#define FZ_GRAY_FRAME_SIZE FZ_GRAY_BYTES
 
 typedef struct
 {

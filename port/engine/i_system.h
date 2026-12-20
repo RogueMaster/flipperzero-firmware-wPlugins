@@ -40,6 +40,7 @@
 
 void I_InitTimer(void);
 int32_t I_GetTime(void);
+void I_WaitTic(void); // flipper-doom: a moment's wait for the next tic (no spin)
 
 _Noreturn void I_Quit(void);
 _Noreturn void I_Error(const char *error, ...);

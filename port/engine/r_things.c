@@ -164,7 +164,9 @@ typedef char assertFzsprFrameSize[sizeof(fzspr_frame_t) == 18 ? 1 : -1];
 
 // The frames drawn recently, so the frame table's pages do not push the
 // level's pages out of the page cache.
+#ifndef FRAME_CACHE // (the RAM build takes fewer)
 #define FRAME_CACHE 32 // power of 2
+#endif
 
 static struct
 {

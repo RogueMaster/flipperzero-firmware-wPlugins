@@ -36,10 +36,12 @@ bool gray_config_load(Storage* storage, GrayConfig* config)
 		if(sscanf(text, "rate100=%d period=%d gamma=%d", &rate100, &period, &gamma100) != 3 &&
 		   sscanf(text, "rate10=%d period=%d gamma=%d", &rate100, &period, &gamma100) == 3)
 			rate100 *= 10;
-		if(rate100 >= 1000 && rate100 <= 30000 && period >= 2 && period <= FZ_GRAY_MAX_PERIOD && gamma100 >= 20 &&
+		if(rate100 >= 1000 && rate100 <= 30000 && period >= 2 && period <= FZ_GRAY_CALIBRATED_MAX && gamma100 >= 20 &&
 		   gamma100 <= 400) {
 			config->rate100 = rate100;
-			config->period = period;
+			// a 4-bit frame (FZ_FRAME4) holds up to 15 levels: 8 then, the
+			// calibrated rate and gamma kept
+			config->period = period <= FZ_GRAY_MAX_PERIOD ? period : 8;
 			config->gamma = gamma100 / 100.0f;
 			ok = true;
 		}
@@ -63,6 +65,9 @@ void gray_config_save(Storage* storage, const GrayConfig* config)
 }
 
 
+// The RAM build (fap_ram) has no calibration screen, for the memory: it
+// takes the settings made in the flash build's, or the defaults.
+#if !defined FZ_RAM_BUILD
 void calibration_pattern(uint8_t* frame, const GrayConfig* config, bool full_gradient)
 {
 	uint8_t lut[64];
@@ -187,3 +192,4 @@ bool calibration_run(GrayDisplay* display, uint8_t* frame, GrayConfig* config, F
 	gray_display_set_config(display, *config);
 	return done;
 }
+#endif // !FZ_RAM_BUILD

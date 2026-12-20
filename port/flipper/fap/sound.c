@@ -57,11 +57,17 @@ enum
 	FlagAll    = FlagEffect | FlagMusic | FlagHalf | FlagFull | FlagExit,
 };
 
+#if !defined FZ_NO_MUSIC
+// FZ_NO_MUSIC (the RAM build): the effects alone. The music streams from the
+// SD card, which that build waits on already, and its code and mixing buffer
+// do not fit beside the engine.
+
 // musicenum_t order
 static const char* const tracks[] = {
 	NULL, "D_E1M1", "D_E1M2", "D_E1M3", "D_E1M4", "D_E1M5", "D_E1M6", "D_E1M7",
 	"D_E1M8", "D_E1M9", "D_INTER", "D_INTRO", "D_VICTOR", "D_INTROA",
 };
+#endif
 
 struct Sound
 {
@@ -83,11 +89,15 @@ struct Sound
 	// player thread only
 	uint32_t pos, end; // WAD file positions of the effect samples left
 	int16_t volume;    // of the effect, 0..256
+#if !defined FZ_NO_MUSIC
 	File* track_file;  // NULL: no music
 	bool looping;
+#endif
 	bool running;
 	uint8_t silent_halves;
+#if !defined FZ_NO_MUSIC
 	uint8_t mix[HALF];
+#endif
 	uint8_t buffer[2 * HALF];
 };
 
@@ -183,6 +193,30 @@ static bool wad_read(Sound* s, uint32_t pos, void* dest, size_t length)
 }
 
 
+#if defined FZ_NO_MUSIC
+#define close_track(s) \
+	do {               \
+	} while(0)
+
+// The next HALF samples: the effect's, read into out and made as loud as it
+// is (no music to mix with), silence after it; how many there were.
+static size_t fill_effect(Sound* s, uint8_t* out)
+{
+	size_t n = 0;
+	if(s->effects && s->pos < s->end) {
+		n = s->end - s->pos < HALF ? s->end - s->pos : HALF;
+		if(wad_read(s, s->pos, out, n)) {
+			s->pos += n;
+			for(size_t i = 0; i < n; i++) out[i] = SILENCE + (((int16_t)out[i] - SILENCE) * s->volume >> 8);
+		} else {
+			s->pos = s->end;
+			n = 0;
+		}
+	}
+	memset(out + n, SILENCE, HALF - n);
+	return n;
+}
+#else
 static void close_track(Sound* s)
 {
 	if(s->track_file) {
@@ -245,11 +279,18 @@ static size_t mix_effect(Sound* s, uint8_t* out)
 }
 
 
+#endif // FZ_NO_MUSIC
+
+
 static void fill(Sound* s, int half)
 {
 	uint8_t* out = s->buffer + half * HALF;
+#if defined FZ_NO_MUSIC
+	size_t n = fill_effect(s, out);
+#else
 	size_t n = fill_music(s, out);
 	n += mix_effect(s, out);
+#endif
 	s->silent_halves = n ? 0 : s->silent_halves + 1;
 }
 
@@ -283,7 +324,11 @@ static void start_effect(Sound* s)
 
 	if(!s->running)
 		start(s);
+#if defined FZ_NO_MUSIC
+	else {
+#else
 	else if(!s->track_file) {
+#endif
 		// no music to keep in step: the half the DMA is not reading gets the
 		// effect at once (with music it waits for the next half, <= 46 ms)
 		const int reading = LL_DMA_GetDataLength(DMA) > HALF ? 0 : 1;
@@ -306,10 +351,12 @@ static int32_t sound_thread(void* context)
 	while(true) {
 		const uint32_t flags = furi_thread_flags_wait(FlagAll, FuriFlagWaitAny, FuriWaitForever);
 		if(flags & FlagExit) break;
+#if !defined FZ_NO_MUSIC
 		if(flags & FlagMusic) {
 			open_track(s);
 			start(s);
 		}
+#endif
 		if(flags & FlagEffect) start_effect(s);
 		if(flags & FlagHalf) fill(s, 0);
 		if(flags & FlagFull) fill(s, 1);
@@ -332,8 +379,13 @@ static bool stealth(void)
 
 Sound* sound_start(Storage* storage, SoundConfig config)
 {
+#if defined FZ_NO_MUSIC
+	const bool on = config.effects;
+	const size_t size = on ? sizeof(Sound) : offsetof(Sound, buffer);
+#else
 	const bool on = config.effects || config.music;
 	const size_t size = on ? sizeof(Sound) : offsetof(Sound, mix);
+#endif
 	Sound* s = malloc(size);
 	memset(s, 0, size);
 	s->storage = storage;
@@ -374,7 +426,11 @@ void sound_set_config(Sound* s, SoundConfig config)
 	s->effects_volume = config.effects > SOUND_VOLUME_MAX ? SOUND_VOLUME_MAX : config.effects;
 	s->music_volume = config.music > SOUND_VOLUME_MAX ? SOUND_VOLUME_MAX : config.music;
 	s->effects = s->effects_volume && !stealth();
+#if defined FZ_NO_MUSIC
+	s->music = false;
+#else
 	s->music = s->music_volume && !stealth();
+#endif
 }
 
 
@@ -409,6 +465,12 @@ void sound_play(Sound* s, uint32_t pos, uint16_t length, uint8_t volume)
 
 void sound_music(Sound* s, uint8_t song, bool looping)
 {
+#if defined FZ_NO_MUSIC
+	UNUSED(s);
+	UNUSED(song);
+	UNUSED(looping);
+	return;
+#endif
 	if(!s->allocated) return;
 	s->track = song;
 	s->track_loops = looping;

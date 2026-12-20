@@ -47,7 +47,7 @@ static const uint8_t bayer4[4][4] =
 
 void fz_gray_put(uint8_t* out, int16_t x, int16_t y, uint8_t level)
 {
-	out[y * FZ_SCREEN_W + x] = level;
+	fz_frame_put(out, x, y, level);
 }
 
 
@@ -72,7 +72,7 @@ void fz_dither_frame(const uint8_t* src, uint8_t* out, const uint8_t* lut, const
 		const uint8_t* up   = y > 0 ? row - FZ_W : none_row;
 		const uint8_t* down = y < FZ_H - 1 ? row + FZ_W : none_row;
 		const uint8_t* bay  = bayer4[y & 3];
-		uint8_t* o = out + y * FZ_SCREEN_W;
+		uint8_t* o = out + y * FZ_GRAY_ROW;
 
 		if (y > 0)
 		{
@@ -134,8 +134,16 @@ void fz_dither_frame(const uint8_t* src, uint8_t* out, const uint8_t* lut, const
 			}
 
 		store:
+#if defined FZ_FRAME4
+			// two pixels a byte (fz_graymap.h); no menu marks in this frame
+			{
+				uint8_t* b = o + ((x >> 3) << 2) + (x & 3);
+				*b = (x & 4) ? (uint8_t)((*b & 0x0f) | level << 4) : (uint8_t)((*b & 0xf0) | level);
+			}
+#else
 			if (!(keep && (o[x] & FZ_GRAY_OVERLAY)))
 				o[x] = level;
+#endif
 		}
 	}
 }
@@ -149,7 +157,8 @@ void fz_dither(const uint8_t* src, uint8_t* out, const fz_gray_t* g, boolean in_
 	// the more the faster Doom ran. Every pixel is overwritten in place.
 	if (!in_game) // no HUD then: blank its columns
 		for (int16_t y = 0; y < FZ_SCREEN_H; y++)
-			memset(out + y * FZ_SCREEN_W + FZ_W, 0, FZ_SCREEN_W - FZ_W);
+			for (int16_t x = FZ_W; x < FZ_SCREEN_W; x++)
+				fz_frame_put(out, x, y, 0);
 
 	const uint8_t scale = fz_lut_scale(g->period);
 	if (scale == 16)

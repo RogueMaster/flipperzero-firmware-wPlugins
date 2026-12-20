@@ -17,6 +17,10 @@
 #include <gui/gui.h>
 #include <input/input.h>
 #include <storage/storage.h>
+#if defined FZ_RAM_BUILD
+#include <bt/bt_service/bt.h>
+#include <dialogs/dialogs.h>
+#endif
 
 #include "../../platform/fz_graymap.h"
 #include "../fz_api.h"
@@ -31,9 +35,24 @@
 #include "ui_res.h"
 #include "menu_draw.h"
 
+#if defined FZ_RAM_BUILD
+// no sector reads in the RAM build (rawsd.c's code and buffers do not fit
+// beside the engine): the WAD through the file API
+#define rawsd_open(path, file, why, why_size) (snprintf((why), (why_size), "RAM build"), false)
+#define rawsd_read(pos, dest, length)         false
+#define rawsd_close()                         \
+	do {                                      \
+	} while(0)
+#endif
+
 #define TAG "Doom"
 
+#if defined FZ_RAM_BUILD
+// the RAM build (fap_ram): the engine image read into heap blocks each game
+#define ENGINE_FILE APP_ASSETS_PATH("engine_ram.bin")
+#else
 #define ENGINE_FILE APP_ASSETS_PATH("engine.bin")
+#endif
 // exists while the engine is being written to flash: if the Flipper is reset
 // meanwhile, the next start rewrites it without reading the flash first
 #define INSTALL_MARKER EXT_PATH("apps_data/flipper_doom/installing")
@@ -46,11 +65,17 @@
 // up to ZONE_MAX but HEAP_RESERVE. The simulator needs ~55 KB walking around
 // E1M1/E1M8 (E1M4 ~81, E1M9 ~83, ~10% more when in pieces); short of that the
 // engine stops with a Z_Malloc error instead of crashing the firmware.
+#ifndef ZONE_MIN // (a build may set it, to try the engine with less)
 #define ZONE_MIN        (56 * 1024)
+#endif
 #define ZONE_MAX        (128 * 1024)
+#ifndef ZONE_PIECE_MIN
 #define ZONE_PIECE_MIN  (2 * 1024) // smaller free blocks are left to the firmware
+#endif
 #define ZONE_PIECES     16 // FZ_ZONE_MAX_REGIONS
+#ifndef HEAP_RESERVE
 #define HEAP_RESERVE    (6 * 1024) // stays free for the firmware while the engine runs
+#endif
 #define RUN_LOG      EXT_PATH("apps_data/flipper_doom/last_run.txt")
 // while this file exists, New Game runs Doom's demo3 as a benchmark (-timedemo)
 #define BENCHMARK    EXT_PATH("apps_data/flipper_doom/benchmark")
@@ -90,6 +115,10 @@ typedef struct
 
 	uint8_t* engine_mem; // engine RAM block
 	size_t engine_ram;
+#if defined FZ_RAM_BUILD
+	uint8_t* engine_code; // the RAM build: the engine's code segment
+	fz_ram_image_header_t ram_hdr;
+#endif
 	void* zone_base[ZONE_PIECES];
 	uint32_t zone_bytes[ZONE_PIECES];
 	uint8_t zone_pieces;
@@ -240,6 +269,55 @@ static void wait_back(DoomApp* a)
 	}
 }
 
+#if defined FZ_RAM_BUILD
+// The RAM build and Bluetooth: a phone app's session takes ~8 KB of the heap,
+// and more as the phone asks for things, which runs the firmware out of
+// memory in play. On, it is turned off for the game when the player says OK
+// (the phone is let go, no advertising), and back on at the end; false: the
+// player would rather leave.
+static bool bluetooth_off_for_game(bool* was_on)
+{
+	*was_on = false;
+	if(!furi_hal_bt_is_active()) return true; // off in the settings
+	DialogsApp* dialogs = furi_record_open(RECORD_DIALOGS);
+	DialogMessage* message = dialog_message_alloc();
+	dialog_message_set_header(message, "Bluetooth is on", 64, 2, AlignCenter, AlignTop);
+	dialog_message_set_text(message, "Doom needs its memory:\nOK turns it off\nuntil you quit", 64, 32, AlignCenter,
+	                        AlignCenter);
+	dialog_message_set_buttons(message, "Exit", "OK", NULL);
+	const DialogMessageButton button = dialog_message_show(dialogs, message);
+	dialog_message_free(message);
+	furi_record_close(RECORD_DIALOGS);
+	if(button != DialogMessageButtonCenter) return false;
+	Bt* bt = furi_record_open(RECORD_BT);
+	bt_disconnect(bt); // the phone's session closed, no advertising
+	furi_record_close(RECORD_BT);
+	*was_on = true;
+	return true;
+}
+
+static void bluetooth_back_on(bool was_on)
+{
+	if(was_on) furi_hal_bt_start_advertising();
+}
+#endif
+
+// The engine's blocks did not fit: the heap is too full or in too many
+// pieces after other apps, and a restart of the Flipper is what frees it.
+// OK restarts, Back leaves the app (the numbers are in last_run.txt).
+static void not_enough_memory(DoomApp* a)
+{
+	show_text(a, "Not enough memory", "A restart frees it", "OK: restart Flipper", "Back: exit");
+	for(;;) {
+		const InputKey key = wait_key(a);
+		if(key == InputKeyBack) return;
+		if(key == InputKeyOk) {
+			trace("not enough memory: restarting the Flipper");
+			furi_hal_power_reset();
+		}
+	}
+}
+
 
 // ---- fz_api_t for the engine -------------------------------------------
 
@@ -332,9 +410,20 @@ static uint16_t api_buttons(void)
 			}
 		}
 	}
-	// Back held: told once (the engine leaves a game for the menu, or quits)
-	const bool quit = app->quit;
-	app->quit = false;
+	// Back held 500 ms (the firmware's long press): told once a hold (the
+	// engine leaves a game for the menu, or quits). Timed here, from the
+	// pins, not by the input service's long press: that comes from a timer
+	// thread of the firmware's, which a busy game can keep waiting.
+	static uint32_t back_since;
+	static bool back_told;
+	bool quit = false;
+	if(buttons & FZ_BTN_BACK) {
+		const uint32_t now = furi_get_tick();
+		if(!back_since) back_since = now ? now : 1;
+		if(!back_told && now - back_since >= furi_ms_to_ticks(500)) quit = back_told = true;
+	} else
+		back_since = 0, back_told = false;
+	app->quit = false; // (the input service's long press, for the loader's screens)
 	return buttons | (quit ? FZ_QUIT_REQUESTED : 0);
 }
 
@@ -442,9 +531,6 @@ static void api_log(const char* message)
 // ---- running the engine -------------------------------------------------
 
 // Call fz_engine_main(api) with r9 = the engine's GOT; r9 is saved around it.
-#if defined FZ_RAM_BUILD
-int fz_engine_main(const fz_api_t* api); // port/flipper/i_fz_flipper.c, linked in
-#else
 __attribute__((naked, noinline)) static int call_engine(const fz_api_t* api, uint32_t entry, void* got)
 {
 	UNUSED(api);
@@ -459,6 +545,68 @@ __attribute__((naked, noinline)) static int call_engine(const fz_api_t* api, uin
 }
 
 
+#if defined FZ_RAM_BUILD
+// The RAM build's engine image (fz_ram_image_header_t): its header, if the
+// file is there and is for this app.
+static bool ram_image_header(Storage* storage, fz_ram_image_header_t* hdr)
+{
+	File* f = storage_file_alloc(storage);
+	bool ok = storage_file_open(f, ENGINE_FILE, FSAM_READ, FSOM_OPEN_EXISTING) &&
+	          storage_file_read(f, hdr, sizeof(*hdr)) == sizeof(*hdr) && hdr->magic == FZ_RAM_IMAGE_MAGIC &&
+	          hdr->api_version == FZ_API_VERSION && storage_file_size(f) == hdr->file_size &&
+	          hdr->file_size == sizeof(*hdr) + hdr->code_size + hdr->ram_init + 4 * hdr->reloc_count &&
+	          hdr->ram_init <= hdr->ram_size && hdr->got_offset < hdr->ram_size && (hdr->entry & ~1U) < hdr->code_size;
+	storage_file_free(f);
+	return ok;
+}
+
+// Read the image into the code and RAM blocks (zeroed .bss) and move the
+// addresses in them to where the blocks are, the relocation list a few words
+// at a time. Each game: .data and .bss start over, and the words are moved
+// from the file's link addresses, never twice.
+static bool ram_image_load(DoomApp* a)
+{
+	const fz_ram_image_header_t* hdr = &a->ram_hdr;
+	File* f = storage_file_alloc(a->storage);
+	bool ok = storage_file_open(f, ENGINE_FILE, FSAM_READ, FSOM_OPEN_EXISTING) &&
+	          storage_file_seek(f, sizeof(*hdr), true) &&
+	          storage_file_read(f, a->engine_code, hdr->code_size) == hdr->code_size &&
+	          storage_file_read(f, a->engine_mem, hdr->ram_init) == hdr->ram_init;
+	if(ok) {
+		memset(a->engine_mem + hdr->ram_init, 0, hdr->ram_size - hdr->ram_init);
+		const uint32_t code_delta = (uint32_t)a->engine_code - FZ_RAM_IMAGE_CODE_LINK;
+		const uint32_t ram_delta = (uint32_t)a->engine_mem - FZ_IMAGE_RAM_LINK;
+		uint32_t words[64];
+		for(uint32_t done = 0; ok && done < hdr->reloc_count;) {
+			uint32_t n = hdr->reloc_count - done;
+			if(n > COUNT_OF(words)) n = COUNT_OF(words);
+			if(storage_file_read(f, words, 4 * n) != 4 * n) {
+				ok = false;
+				break;
+			}
+			for(uint32_t i = 0; i < n; i++) {
+				const uint32_t r = words[i], at = r & FZ_RAM_RELOC_OFFSET;
+				const bool in_ram = r & FZ_RAM_RELOC_IN_RAM;
+				if(at + 4 > (in_ram ? hdr->ram_init : hdr->code_size)) {
+					ok = false;
+					break;
+				}
+				uint8_t* place = (in_ram ? a->engine_mem : a->engine_code) + at;
+				uint32_t w;
+				memcpy(&w, place, 4);
+				w += (r & FZ_RAM_RELOC_TO_RAM) ? ram_delta : code_delta;
+				memcpy(place, &w, 4);
+			}
+			done += n;
+		}
+	}
+	storage_file_free(f);
+	// the code was written as data: let the core fetch it fresh
+	__DSB();
+	__ISB();
+	return ok;
+}
+#else
 static void install_progress(void* context, uint32_t done, uint32_t total)
 {
 	show_splash(context, "INSTALLING ENGINE", total ? done * 1000 / total : 0);
@@ -544,18 +692,24 @@ static int run_engine(DoomApp* a, const fz_image_header_t* hdr, uint8_t map, uin
 {
 	write_run_log(a, a->reserve_log);
 #if defined FZ_RAM_BUILD
-	// the engine is linked into the app: its globals are the app's
+	// the engine image into its blocks, from the SD card, each game
 	UNUSED(hdr);
-	uint8_t* ram = NULL;
-	if(!a->zone_pieces) {
-		show_text(a, "Not enough memory", a->reserve_log, "Restart the app", "Back: back");
+	if(!a->engine_code || !a->engine_mem || (!a->zone_pieces && ZONE_MIN)) {
+		not_enough_memory(a);
+		return 0;
+	}
+	const uint32_t load_start = furi_get_tick();
+	if(!ram_image_load(a)) {
+		show_text(a, "Doom", "engine_ram.bin is damaged", "Reinstall the app", "Back: exit");
 		wait_back(a);
 		return 0;
 	}
+	uint8_t* ram = a->engine_mem;
+	trace("engine image: code at %p (%lu B), RAM %lu B, %lu relocations, %lu ms", a->engine_code,
+	      a->ram_hdr.code_size, a->ram_hdr.ram_size, a->ram_hdr.reloc_count, furi_get_tick() - load_start);
 #else
 	if(!a->engine_mem || ((hdr->ram_size + 15) & ~15U) != a->engine_ram) {
-		show_text(a, "Not enough memory", a->reserve_log, "Restart the app", "Back: back");
-		wait_back(a);
+		not_enough_memory(a);
 		return 0;
 	}
 
@@ -618,7 +772,7 @@ static int run_engine(DoomApp* a, const fz_image_header_t* hdr, uint8_t map, uin
 	gray_display_lateness_reset(a->display);
 	const uint32_t started = furi_get_tick();
 #if defined FZ_RAM_BUILD
-	int result = fz_engine_main(&api);
+	int result = call_engine(&api, (uint32_t)a->engine_code + a->ram_hdr.entry, ram + a->ram_hdr.got_offset);
 #else
 	int result = call_engine(&api, hdr->entry, ram + hdr->got_offset);
 #endif
@@ -652,6 +806,10 @@ static void release_engine_memory(DoomApp* a)
 	a->zone_size = 0;
 	free(a->engine_mem);
 	a->engine_mem = NULL;
+#if defined FZ_RAM_BUILD
+	free(a->engine_code);
+	a->engine_code = NULL;
+#endif
 }
 
 // Reserve the engine's RAM block and the zone pieces before the firmware
@@ -668,12 +826,27 @@ static void reserve_engine_memory(DoomApp* a)
 
 	const size_t free_heap = memmgr_get_free_heap(), block = memmgr_heap_get_max_free_block();
 #if defined FZ_RAM_BUILD
-	const size_t ram = 0; // the engine's globals are the app's
+	// the code segment first, into the largest block; then the RAM segment
+	if(!ram_image_header(a->storage, &a->ram_hdr)) {
+		memset(&a->ram_hdr, 0, sizeof(a->ram_hdr)); // (doom_app says the image is missing)
+		snprintf(a->reserve_log, sizeof(a->reserve_log), "engine_ram.bin missing or for another version");
+		return;
+	}
+	const size_t code = (a->ram_hdr.code_size + 15) & ~15U, ram = (a->ram_hdr.ram_size + 15) & ~15U;
+	int len = snprintf(a->reserve_log, sizeof(a->reserve_log), "free %u, block %u: code %u, RAM %u, zone", free_heap,
+	                   block, code, ram);
+	if(code + 64 > block || code + ram + HEAP_RESERVE > free_heap) return;
+	a->engine_code = malloc(code);
+	if(ram + 64 > memmgr_heap_get_max_free_block()) {
+		free(a->engine_code);
+		a->engine_code = NULL;
+		return;
+	}
 #else
 	const size_t ram = (hdr.ram_size + 15) & ~15U;
-#endif
 	int len = snprintf(a->reserve_log, sizeof(a->reserve_log), "free %u, block %u: RAM %u, zone", free_heap, block, ram);
 	if(ram + 64 > block || ram + HEAP_RESERVE > free_heap) return;
+#endif
 	a->engine_mem = ram ? malloc(ram) : NULL;
 	a->engine_ram = ram;
 
@@ -695,13 +868,21 @@ static void reserve_engine_memory(DoomApp* a)
 	}
 	if(len < (int)sizeof(a->reserve_log))
 		snprintf(a->reserve_log + len, sizeof(a->reserve_log) - len, " = %u", a->zone_size);
+#if ZONE_MIN > 0
 	if(a->zone_size < ZONE_MIN) release_engine_memory(a);
+#endif
 }
 
+
+// the heap at each step of the start, in the firmware's log: what the app's
+// parts take before the engine's blocks are reserved
+#define LOG_HEAP(step) \
+	FURI_LOG_I(TAG, "heap %s: free %u, block %u", step, memmgr_get_free_heap(), memmgr_heap_get_max_free_block())
 
 int32_t doom_app(void* p)
 {
 	UNUSED(p);
+	LOG_HEAP("at start");
 	app = malloc(sizeof(DoomApp));
 	memset(app, 0, sizeof(DoomApp));
 	app->storage = furi_record_open(RECORD_STORAGE);
@@ -711,9 +892,19 @@ int32_t doom_app(void* p)
 	app->input_sub = furi_pubsub_subscribe(app->input_events, input_callback, app);
 	app->gui = furi_record_open(RECORD_GUI);
 
+#if defined FZ_RAM_BUILD
+	bool bt_was_on = false;
+	const bool bt_ok = bluetooth_off_for_game(&bt_was_on);
+#else
+	const bool bt_ok = true;
+#endif
+
 	// FZDOOM.WAD from the player's doom1.wad, the first time: before the
 	// gray screen and the sound take their memory
-	if(!wadconv_ensure(app->storage, app->gui)) {
+	if(!bt_ok || !wadconv_ensure(app->storage, app->gui)) {
+#if defined FZ_RAM_BUILD
+		bluetooth_back_on(bt_was_on);
+#endif
 		furi_record_close(RECORD_STORAGE);
 		furi_record_close(RECORD_GUI);
 		furi_pubsub_unsubscribe(app->input_events, app->input_sub);
@@ -724,25 +915,45 @@ int32_t doom_app(void* p)
 		return 0;
 	}
 
+	LOG_HEAP("after the WAD check");
 	app->frame = malloc(GRAY_FRAME_SIZE); // after the conversion, which needs the memory
 	memset(app->frame, 0, GRAY_FRAME_SIZE);
 	bool calibrated = gray_config_load(app->storage, &app->gray);
 	if(!calibrated) app->gray = GRAY_CONFIG_DEFAULT;
 	app->display = gray_display_start(app->gui, app->frame, app->gray);
+	LOG_HEAP("after the display");
 	app->wad_lock = furi_mutex_alloc(FuriMutexTypeNormal);
 	app->sound = sound_start(app->storage, sound_config_load(app->storage));
+	LOG_HEAP("after the sound");
 	reserve_engine_memory(app); // after the small allocations, before anything else
+#if defined FZ_RAM_BUILD
+	// the RAM build: the sound player's thread and buffers (~2.5 KB) only
+	// when the engine's blocks and the least zone fit beside them; else the
+	// game without sound (a cable in, an app before)
+	if(!app->engine_code && app->ram_hdr.magic == FZ_RAM_IMAGE_MAGIC && sound_config(app->sound).effects) {
+		sound_stop(app->sound);
+		app->sound = sound_start(app->storage, (SoundConfig){.effects = 0, .music = 0});
+		reserve_engine_memory(app);
+		strlcat(app->reserve_log, "; no sound, no room", sizeof(app->reserve_log));
+	}
+#endif
+	LOG_HEAP("after the reserve");
 
 	ui_res_load(app->storage, FZWAD_PATH); // the Doom graphics, if FZDOOM.WAD has them
 	show_splash(app, "LOADING...", -1);
 	fz_image_header_t hdr;
 #if defined FZ_RAM_BUILD
 	memset(&hdr, 0, sizeof(hdr));
-	if(true) { // the engine is in the app
+	if(app->ram_hdr.magic != FZ_RAM_IMAGE_MAGIC) {
+		show_text(app, "Doom", "engine_ram.bin is missing", "or for another version", "Back: exit");
+		wait_back(app);
+	} else {
 #else
 	if(ensure_engine(app, &hdr)) {
 #endif
+#if !defined FZ_RAM_BUILD
 		if(!calibrated) calibration_run(app->display, app->frame, &app->gray, app->input, app->storage);
+#endif
 
 		trace("engine ready");
 		app->wad = storage_file_alloc(app->storage);
@@ -765,7 +976,12 @@ int32_t doom_app(void* p)
 			int errors = 0;
 			for(;;) {
 				show_splash(app, benchmark ? "BENCHMARK" : "LOADING...", -1);
+#if defined FZ_RAM_BUILD
+				// the RAM build's engine has no menu (FZ_LITE): E1M1 at once
+				const int result = run_engine(app, &hdr, benchmark ? 0 : 1, 3, 0);
+#else
 				const int result = run_engine(app, &hdr, benchmark ? 0 : FZ_START_MENU, 3, 0);
+#endif
 				const char* fps = strstr(app->engine_message, "= ");
 				if(benchmark && strncmp(app->engine_message, "Timed ", 6) == 0 && fps) {
 					// "Timed 2134 gametics in 1234 realtics = 60.512 frames per second"
@@ -773,8 +989,10 @@ int32_t doom_app(void* p)
 					snprintf(line, sizeof(line), "demo3: %.*s fps", (int)strcspn(fps + 2, " "), fps + 2);
 					show_text(app, "Benchmark", line, "details: last_run.txt", "Back: menu");
 					wait_back(app);
+#if !defined FZ_RAM_BUILD
 				} else if(result == FZ_EXIT_CALIBRATE) {
 					calibration_run(app->display, app->frame, &app->gray, app->input, app->storage);
+#endif
 				} else if(result == 0 && !benchmark) {
 					break; // the player quit
 				} else if(result) {
@@ -816,6 +1034,9 @@ int32_t doom_app(void* p)
 	furi_mutex_free(app->wad_lock);
 	free(app->frame);
 	release_engine_memory(app);
+#if defined FZ_RAM_BUILD
+	bluetooth_back_on(bt_was_on);
+#endif
 	free(app);
 	return 0;
 }

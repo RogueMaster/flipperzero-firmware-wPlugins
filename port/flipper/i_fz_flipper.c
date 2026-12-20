@@ -292,6 +292,14 @@ int32_t I_GetTime(void)
 }
 
 
+// the next tic is up to 28 ms away: a millisecond's sleep lets the firmware's
+// lower-priority threads (its timers, Bluetooth, storage) run meanwhile
+void I_WaitTic(void)
+{
+	api->delay_ms(1);
+}
+
+
 // Flipper buttons -> Doom keys. OK fires, BACK uses (doors, switches).
 static const struct { uint16_t button; int16_t key; } keymap[] =
 {

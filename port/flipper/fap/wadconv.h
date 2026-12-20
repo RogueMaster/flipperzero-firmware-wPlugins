@@ -8,3 +8,20 @@
 // FZDOOM.WAD is there and made by this converter, or it is made now from the
 // player's doom1.wad (with a screen of its own); false if it cannot be
 bool wadconv_ensure(Storage* storage, Gui* gui);
+
+// the parts: whether FZDOOM.WAD is there and current (its FZVER lump), and
+// making it (the screen, the converter)
+bool wadconv_current(Storage* storage);
+bool wadconv_make(Storage* storage, Gui* gui);
+
+// The RAM build's converter plugin (wadconv_plugin.c): wadconv_make, its
+// screen and the converter in a plugin of the app, loaded only to make
+// FZDOOM.WAD (wadconv_check.c), so none of it takes memory in play.
+#define WADCONV_PLUGIN_APPID "doom_ram_conv"
+#define WADCONV_PLUGIN_API   1
+#define WADCONV_PLUGIN_PATH  APP_ASSETS_PATH("plugins/doom_ram_conv.fal")
+
+typedef struct
+{
+	bool (*make)(Storage* storage, Gui* gui);
+} WadconvPluginApi;

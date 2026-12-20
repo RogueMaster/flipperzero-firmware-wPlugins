@@ -119,6 +119,36 @@ typedef struct
 
 typedef char assertImageHeaderSize[sizeof(fz_image_header_t) == 64 ? 1 : -1];
 
+// The engine image for the RAM build (fap_ram), written by tools/mkblob_ram.py:
+// the loader reads it from the SD card into two heap blocks, code and RAM,
+// and moves the addresses in them. The file: this header, the code segment
+// (.text and .rodata), the RAM segment's initial part (.got and .data), then
+// the relocation list, a word each: bit 31 the place's segment, bit 30 the
+// segment the word points into (0 code, 1 RAM), bits 0-29 the place's offset
+// in its segment. The words are read a few at a time: no list in RAM.
+#define FZ_RAM_IMAGE_MAGIC 0x524d4f44 // "DOMR"
+#define FZ_RAM_IMAGE_CODE_LINK 0x00100000 // where the code segment is linked
+#define FZ_RAM_RELOC_IN_RAM 0x80000000u // the word is in the RAM segment
+#define FZ_RAM_RELOC_TO_RAM 0x40000000u // it holds a RAM segment address
+#define FZ_RAM_RELOC_OFFSET 0x3fffffffu
+
+typedef struct
+{
+	uint32_t magic;
+	uint32_t api_version;
+	uint32_t file_size;   // the whole file, header included
+	uint32_t crc32;       // of the file after this header
+	uint32_t entry;       // fz_engine_main's offset in the code segment (thumb bit set)
+	uint32_t code_size;   // bytes of .text + .rodata
+	uint32_t ram_init;    // bytes of .got + .data in the file
+	uint32_t ram_size;    // bytes of .got + .data + .bss
+	uint32_t got_offset;  // r9 = RAM segment + got_offset
+	uint32_t reloc_count; // words of the relocation list
+	uint32_t reserved[6];
+} fz_ram_image_header_t;
+
+typedef char assertRamImageHeaderSize[sizeof(fz_ram_image_header_t) == 64 ? 1 : -1];
+
 // Engine entry: runs the game until the player quits; returns 0 or an error.
 typedef int (*fz_engine_main_t)(const fz_api_t* api);
 

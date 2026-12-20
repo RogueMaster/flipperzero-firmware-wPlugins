@@ -65,6 +65,9 @@
 #include "am_map.h"
 #include "m_cheat.h"
 #include "globdata.h"
+#if defined FZ_RAM_BUILD
+#include "fz_pager.h"
+#endif
 
 static void D_DoAdvanceDemo(void);
 static void D_PageDrawer(void);
@@ -250,6 +253,12 @@ static void TryRunTics (void)
                 M_Ticker();
                 return;
             }
+#if defined FLIPPER_DOOM
+            // flipper-doom: no tic yet: a millisecond's sleep, not a spin, so
+            // the firmware's lower threads run (its timers: no long Back
+            // press came while the game ran ahead of the clock)
+            I_WaitTic();
+#endif
         }
         else
             break;
@@ -479,6 +488,13 @@ static void D_Init(void)
 #endif
 
 
+#if defined FZ_RAM_BUILD
+// flipper-doom: the RAM build's start-up runs once, from code in RAM: it goes
+// to the end of the code segment (port/flipper/blob_ram.ld), and when done
+// that memory becomes pages of the page cache (D_DoomMain). Not inlined, and
+// what it inlines is only its own.
+__attribute__((section(".fzonce"), noinline))
+#endif
 static void D_DoomMainSetup(void)
 {
     // init subsystems
@@ -561,6 +577,13 @@ void D_DoomMain(int argc, const char * const * argv)
     myargv = argv;
 
     D_DoomMainSetup();
+
+#if defined FZ_RAM_BUILD
+    {
+        extern uint8_t __fzonce_start[], __fzonce_end[];
+        PG_AddFixedPages(__fzonce_start, __fzonce_end - __fzonce_start);
+    }
+#endif
 
     D_DoomLoop ();  // never returns
 }

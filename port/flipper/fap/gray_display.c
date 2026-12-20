@@ -50,7 +50,7 @@ struct GrayDisplay
 
 void gray_frame_put(uint8_t* frame, int x, int y, uint8_t level)
 {
-	frame[y * 128 + x] = level;
+	fz_frame_put(frame, x, y, level);
 }
 
 
@@ -158,6 +158,18 @@ static bool detect_layout(Canvas* canvas)
 // row r uses the tables of row phase r & 3.
 __attribute__((optimize("O2"))) static void render_subframe(GrayDisplay* d, SubframeTable on)
 {
+#if defined FZ_FRAME4
+	// (the 4-bit frame by thresholds: gray_render.h; this a pixel at a time)
+	if(d->fast_layout) {
+		uint8_t* buf = canvas_get_buffer(d->canvas);
+		for(int page = 0; page < 8; page++)
+			for(int x = 0; x < 128; x++) {
+				uint8_t bits = 0;
+				for(int b = 0; b < 8; b++) bits |= on[b & 3][x & 3][fz_frame_get(d->frame, x, page * 8 + b)] << b;
+				buf[page * 128 + x] = bits;
+			}
+	} else
+#else
 	if(d->fast_layout) {
 		uint8_t* buf = canvas_get_buffer(d->canvas);
 		for(int page = 0; page < 8; page++) {
@@ -175,12 +187,14 @@ __attribute__((optimize("O2"))) static void render_subframe(GrayDisplay* d, Subf
 				         t2[col[6 * 128] & 0x7f] << 6 | t3[col[7 * 128] & 0x7f] << 7;
 			}
 		}
-	} else {
+	} else
+#endif
+	{
 		canvas_clear(d->canvas);
 		canvas_set_color(d->canvas, ColorBlack);
 		for(int y = 0; y < 64; y++)
 			for(int x = 0; x < 128; x++)
-				if(on[y & 3][x & 3][d->frame[y * 128 + x] & 0x7f]) canvas_draw_dot(d->canvas, x, y);
+				if(on[y & 3][x & 3][fz_frame_get(d->frame, x, y)]) canvas_draw_dot(d->canvas, x, y);
 	}
 }
 
@@ -188,28 +202,14 @@ __attribute__((optimize("O2"))) static void render_subframe(GrayDisplay* d, Subf
 #if defined FZ_GRAY_THRESHOLDS
 #include <arm_acle.h>
 
-// The fast layout by Cortex-M4 SIMD (second's dither_subframe_pages): USUB8
-// compares four pixels of a row with their thresholds at once (a GE flag a
-// byte where level >= threshold), SEL turns the flags into that row's bit in
-// four bytes of the page: a page's 4 columns are made in a register and
-// stored as a word. The frame and the canvas buffer are word aligned (malloc).
+#include "gray_render.h"
+
+// The fast layout by Cortex-M4 SIMD (gray_render.h, after second's
+// dither_subframe_pages). The frame and the canvas buffer are word aligned
+// (malloc).
 __attribute__((optimize("O2"))) static void render_thresholds(GrayDisplay* d, const SubframeThresholds thr)
 {
-	uint32_t tw[4];
-	for(int r = 0; r < 4; r++) tw[r] = thr[r][0] | thr[r][1] << 8 | thr[r][2] << 16 | (uint32_t)thr[r][3] << 24;
-	uint32_t* out = (uint32_t*)canvas_get_buffer(d->canvas);
-	for(int page = 0; page < 8; page++) {
-		const uint32_t* rows = (const uint32_t*)(d->frame + page * 8 * 128);
-		for(int x = 0; x < 32; x++, out++) {
-			uint32_t dark = 0;
-			for(int b = 0; b < 8; b++) {
-				// & 0x7f: the menu's pixels carry a mark (FZ_MENU_OVERLAY)
-				__usub8(rows[b * 32 + x] & 0x7f7f7f7fu, tw[b & 3]);
-				dark |= __sel(0x01010101u << b, 0);
-			}
-			*out = dark;
-		}
-	}
+	gray_render_thresholds(d->frame, (uint32_t*)canvas_get_buffer(d->canvas), thr);
 }
 #endif
 
@@ -289,7 +289,9 @@ static int32_t display_thread(void* context)
 			// deadline is over a tick away, then spin (high priority: the spin
 			// is time taken from the game, 0.1..1.1 ms; sleeping whole
 			// milliseconds from mid-tick left 1..3)
-			next += (uint32_t)((uint64_t)cpu_us * 100000000U / config.rate100);
+			// cpu_us * 10^8 / rate100 cycles, exactly, in 32 bits (no 64-bit
+			// division from libgcc: 0.9 KB of the app's memory)
+			next += cpu_us * (100000000U / config.rate100) + cpu_us * (100000000U % config.rate100) / config.rate100;
 			if((int32_t)(next - DWT->CYCCNT) / (int32_t)cpu_us < -50000)
 				next = DWT->CYCCNT; // fell far behind: resync
 			while((int32_t)(next - DWT->CYCCNT) / (int32_t)cpu_us > 1100)
@@ -317,7 +319,7 @@ static int32_t display_thread(void* context)
 
 			uint32_t elapsed = (DWT->CYCCNT - window) / cpu_us;
 			if(elapsed >= 1000000) {
-				d->actual_rate = shown * 1000000ULL / elapsed;
+				d->actual_rate = shown * 1000000U / elapsed; // (shown: under 100)
 				d->build_us = build / shown / cpu_us;
 				d->commit_us = commit / shown / cpu_us;
 				d->spin_us = spin / shown / cpu_us;

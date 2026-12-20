@@ -6,7 +6,10 @@
 #include <gui/gui.h>
 #include <stdint.h>
 
-#define GRAY_FRAME_SIZE (128 * 64) // a byte a pixel: darkness level 0..period
+#include "../../platform/fz_graymap.h"
+
+// a darkness level 0..period a pixel: a byte, or 4 bits with FZ_FRAME4
+#define GRAY_FRAME_SIZE FZ_GRAY_BYTES
 
 typedef struct
 {

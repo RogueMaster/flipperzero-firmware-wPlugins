@@ -2391,7 +2391,7 @@ static boolean R_CheckOpenings(const int16_t start)
     int16_t pos = lastopening - openings;
     int16_t need = (rw_stopx - start)*sizeof(int16_t) + pos;
 
-#ifdef RANGECHECK
+#if defined RANGECHECK && !defined FLIPPER_DOOM // (flipper-doom: the seg is drawn anyway)
     if(need > MAXOPENINGS)
         I_Error("Openings overflow. Need = %ld", need);
 #endif
@@ -2447,6 +2447,18 @@ static int16_t line_flags;
 
 static void R_StoreWallRange(const int16_t start, const int16_t stop)
 {
+#if defined FLIPPER_DOOM
+    // flipper-doom: when the drawsegs or the openings run out, the seg is
+    // still drawn (its wall, and its floor and ceiling marks: Doom left a hole
+    // there, the floor gone), only not kept for clipping sprites, and its
+    // masked middle texture is left out. Builds with small limits (the RAM
+    // build) run out in busy views.
+    static drawseg_t spare;
+    drawseg_t* const kept_ds = ds_p;
+    boolean keep = ds_p != &_s_drawsegs[MAXDRAWSEGS];
+    if (!keep)
+        ds_p = &spare;
+#else
     // don't overflow and crash
     if (ds_p == &_s_drawsegs[MAXDRAWSEGS])
     {
@@ -2455,6 +2467,7 @@ static void R_StoreWallRange(const int16_t start, const int16_t stop)
 #endif
         return;
     }
+#endif
 
 
     sidedef = &_g_sides[curline->sidenum];
@@ -2487,9 +2500,14 @@ static void R_StoreWallRange(const int16_t start, const int16_t stop)
     ds_p->curlinenum = curlinenum;
     rw_stopx = stop+1;
 
+#if defined FLIPPER_DOOM
+    if(!R_CheckOpenings(start))
+        keep = false; // drawn, not kept (above)
+#else
     //Openings overflow. Nevermind.
     if(!R_CheckOpenings(start))
         return;
+#endif
 
     // calculate scale at both ends and step
     ds_p->scale1 = rw_scale = R_ScaleFromGlobalAngle(start);
@@ -2631,7 +2649,11 @@ static void R_StoreWallRange(const int16_t start, const int16_t stop)
         }
 
         // allocate space for masked texture tables
+#if defined FLIPPER_DOOM
+        if (sidedef->midtexture && keep)    // masked midtexture
+#else
         if (sidedef->midtexture)    // masked midtexture
+#endif
         {
             maskedtexture = true;
             ds_p->maskedtexturecol = maskedtexturecol = lastopening - rw_x;
@@ -2720,6 +2742,14 @@ static void R_StoreWallRange(const int16_t start, const int16_t stop)
 
     didsolidcol = false;
     R_RenderSegLoop(rw_x, segtextured, markfloor, markceiling);
+
+#if defined FLIPPER_DOOM
+    if (!keep)
+    {
+        ds_p = kept_ds; // its slot, if it had one, is the next seg's
+        return;
+    }
+#endif
 
     /* cph - if a column was made solid by this wall, we _must_ save full clipping info */
     if (backsector && didsolidcol)

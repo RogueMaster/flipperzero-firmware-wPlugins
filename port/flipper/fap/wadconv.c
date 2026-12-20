@@ -8,13 +8,18 @@
  * holds little memory: the plugin's code and the converter's buffers are
  * freed when it is done.
  */
+// WADCONV_IN_PLUGIN: this file built into the RAM build's converter plugin
+// (wadconv_plugin.c), screen and converter together, so the app holds none of
+// it while the game runs; the converter is called directly then.
 #include "wadconv.h"
 
-#include <flipper_application/plugins/plugin_manager.h>
 #include <furi.h>
 #include <gui/elements.h>
 #include <gui/gui.h>
+#if !defined WADCONV_IN_PLUGIN
+#include <flipper_application/plugins/plugin_manager.h>
 #include <loader/firmware_api/firmware_api.h>
+#endif
 
 #include "conv_plugin.h"
 #include "fzwad.h"
@@ -150,13 +155,10 @@ static void log_line(Storage* storage, const char* text)
 	storage_file_free(f);
 }
 
-bool wadconv_ensure(Storage* storage, Gui* gui)
+// FZDOOM.WAD from doom1.wad (or doom.wad), with a screen of its own; false
+// if it could not be made (the reason shown)
+bool wadconv_make(Storage* storage, Gui* gui)
 {
-	uint8_t version[4];
-	if(fzwad_read_lump(storage, "FZVER", version, 4) &&
-	   (version[0] | version[1] << 8 | version[2] << 16 | (uint32_t)version[3] << 24) == FZCONV_VERSION)
-		return true;
-
 	Screen s = {.mutex = furi_mutex_alloc(FuriMutexTypeNormal), .percent = -1, .keys = furi_message_queue_alloc(4, sizeof(InputKey))};
 	ViewPort* vp = view_port_alloc();
 	view_port_draw_callback_set(vp, draw, &s);
@@ -177,6 +179,11 @@ bool wadconv_ensure(Storage* storage, Gui* gui)
 		storage_simply_mkdir(storage, DIR);
 		const size_t heap_before = memmgr_get_free_heap(), block_before = memmgr_heap_get_max_free_block();
 		storage_common_remove(storage, LOG_PATH);
+#if defined WADCONV_IN_PLUGIN
+		{
+			static const ConvPluginApi converter = {.run = fzconv_run};
+			const ConvPluginApi* api = &converter;
+#else
 		log_line(storage, "loading the converter");
 		PluginManager* plugins = plugin_manager_alloc(CONV_PLUGIN_APPID, CONV_PLUGIN_API, firmware_api_interface);
 		const PluginManagerError loaded = plugin_manager_load_single(plugins, CONV_PLUGIN_PATH);
@@ -184,6 +191,7 @@ bool wadconv_ensure(Storage* storage, Gui* gui)
 			snprintf(error, sizeof(error), "converter not loaded (%d)", loaded);
 		} else {
 			const ConvPluginApi* api = plugin_manager_get_ep(plugins, 0);
+#endif
 			log_line(storage, "converter loaded");
 			Io io = {.storage = storage, .in = storage_file_alloc(storage), .out = storage_file_alloc(storage),
 			         .dir = storage_file_alloc(storage), .screen = &s, .vp = vp};
@@ -208,7 +216,9 @@ bool wadconv_ensure(Storage* storage, Gui* gui)
 			storage_file_free(io.dir);
 			storage_common_remove(storage, DIR_PATH);
 		}
+#if !defined WADCONV_IN_PLUGIN
 		plugin_manager_free(plugins);
+#endif
 
 		if(ok) {
 			storage_common_remove(storage, FZWAD_PATH);
@@ -228,3 +238,18 @@ bool wadconv_ensure(Storage* storage, Gui* gui)
 	furi_mutex_free(s.mutex);
 	return ok;
 }
+
+// the FZVER lump says FZDOOM.WAD is there and made by this converter
+bool wadconv_current(Storage* storage)
+{
+	uint8_t version[4];
+	return fzwad_read_lump(storage, "FZVER", version, 4) &&
+	       (version[0] | version[1] << 8 | version[2] << 16 | (uint32_t)version[3] << 24) == FZCONV_VERSION;
+}
+
+#if !defined WADCONV_IN_PLUGIN
+bool wadconv_ensure(Storage* storage, Gui* gui)
+{
+	return wadconv_current(storage) || wadconv_make(storage, gui);
+}
+#endif

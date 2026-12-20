@@ -17,7 +17,44 @@
 
 #include <stdint.h>
 
-#define FZ_GRAY_MAX_PERIOD 64
+// The gray frame: 128x64 darkness levels.
+#define FZ_GRAY_CALIBRATED_MAX 64 // the most levels the calibration offers
+#if defined FZ_FRAME4
+// FZ_FRAME4 (the RAM build, for the memory): 4 bits a pixel, so 4 KB, and
+// levels 0..15. In each run of 8 pixels byte j holds pixel j in its low
+// nibble and pixel j + 4 in its high one: a 32-bit word gives 4 neighbours by
+// a mask and the next 4 by a shift (the display's SIMD subframes).
+#define FZ_GRAY_MAX_PERIOD 15
+#define FZ_GRAY_BYTES (128 * 64 / 2)
+#define FZ_GRAY_ROW   64 // bytes a row
+
+static inline void fz_frame_put(uint8_t* frame, int x, int y, uint8_t level)
+{
+	uint8_t* b = frame + y * FZ_GRAY_ROW + ((x >> 3) << 2) + (x & 3);
+	*b = (x & 4) ? (uint8_t)((*b & 0x0f) | level << 4) : (uint8_t)((*b & 0xf0) | level);
+}
+
+static inline uint8_t fz_frame_get(const uint8_t* frame, int x, int y)
+{
+	const uint8_t b = frame[y * FZ_GRAY_ROW + ((x >> 3) << 2) + (x & 3)];
+	return (x & 4) ? b >> 4 : b & 0x0f;
+}
+#else
+// a byte a pixel, levels up to 64 (the top bit marks the menu's pixels)
+#define FZ_GRAY_MAX_PERIOD FZ_GRAY_CALIBRATED_MAX
+#define FZ_GRAY_BYTES (128 * 64)
+#define FZ_GRAY_ROW   128
+
+static inline void fz_frame_put(uint8_t* frame, int x, int y, uint8_t level)
+{
+	frame[y * FZ_GRAY_ROW + x] = level;
+}
+
+static inline uint8_t fz_frame_get(const uint8_t* frame, int x, int y)
+{
+	return frame[y * FZ_GRAY_ROW + x] & 0x7f;
+}
+#endif
 
 // x^y for x in (0, 1], to about 0.5%: plenty for a table quantized to 1/16
 // of a level, and it keeps libm's powf (2 KB) out of the RAM-loaded app.

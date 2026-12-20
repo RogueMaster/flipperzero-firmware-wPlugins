@@ -39,6 +39,10 @@ void PG_Flush(void);
 void PG_AddPages(void* memory, uint32_t bytes);
 void PG_RemovePages(void);
 
+// More slots for good in memory never given back (the RAM build's start-up
+// code when done, see D_DoomMain): once, before any PG_AddPages.
+void PG_AddFixedPages(void* memory, uint32_t bytes);
+
 // When the zone runs out: give the last chunk added back (Z_Free its
 // block); false if there are none.
 boolean PG_ReleasePages(void);

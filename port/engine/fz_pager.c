@@ -9,6 +9,7 @@
  */
 
 #include <stdint.h>
+#include <stdio.h>
 #include <string.h>
 
 #include "compiler.h"
@@ -27,7 +28,9 @@ typedef struct
 	uint16_t stamp; // last use, for LRU
 } pgslot_t;
 
+#ifndef MAX_SLOTS // (the RAM build, with a small zone, takes fewer)
 #define MAX_SLOTS  127 // slot numbers fit hint[]
+#endif
 #define MAX_CHUNKS 4
 
 static pgslot_t slots[MAX_SLOTS];
@@ -42,6 +45,11 @@ static uint8_t* chunks[MAX_CHUNKS];
 static int16_t  chunk_end[MAX_CHUNKS]; // slot after the chunk's last
 static int16_t  numchunks;
 static int16_t  numslots = PG_SLOTS;
+
+// More pages for good (PG_AddFixedPages), after the static ones: slot
+// PG_SLOTS + n of them is page n of fixed; the chunks' slots come after.
+static uint8_t* fixed;
+static int16_t  numfixed = PG_SLOTS; // slot after the last fixed one
 
 static uint16_t clock;
 static int16_t  last;         // slot of the previous hit, checked first
@@ -72,7 +80,9 @@ static uint8_t* PG_Slot(int16_t i)
 {
 	if (i < PG_SLOTS)
 		return static_pages[i];
-	int16_t c = 0, first = PG_SLOTS;
+	if (i < numfixed)
+		return fixed + (uint32_t)(i - PG_SLOTS) * PG_PAGE_SIZE;
+	int16_t c = 0, first = numfixed;
 	while (i >= chunk_end[c])
 		first = chunk_end[c++];
 	return chunks[c] + (uint32_t)(i - first) * PG_PAGE_SIZE;
@@ -112,6 +122,23 @@ void PG_AddPages(void* memory, uint32_t bytes)
 }
 
 
+// Memory that is never given back, as more static pages: once, before any
+// chunk (the RAM build's start-up code, done with, see D_DoomMain).
+void PG_AddFixedPages(void* memory, uint32_t bytes)
+{
+	int16_t n = bytes / PG_PAGE_SIZE;
+	if (n > MAX_SLOTS - numslots)
+		n = MAX_SLOTS - numslots;
+	if (n <= 0 || fixed || numchunks)
+		return;
+	fixed = memory;
+	for (int16_t i = numslots; i < numslots + n; i++)
+		slots[i].page = NO_PAGE;
+	numfixed = numslots = PG_SLOTS + n;
+	printf("page cache: %d + %d fixed pages\n", PG_SLOTS, n);
+}
+
+
 // The last chunk back to the zone (the level lends a small one last, see
 // P_SetupLevel), its pages forgotten: the zone ran out.
 boolean PG_ReleasePages(void)
@@ -119,7 +146,7 @@ boolean PG_ReleasePages(void)
 	if (!numchunks)
 		return false;
 	numchunks--;
-	numslots = numchunks ? chunk_end[numchunks - 1] : PG_SLOTS;
+	numslots = numchunks ? chunk_end[numchunks - 1] : numfixed;
 	if (last >= numslots)
 		last = 0;
 	Z_Free(chunks[numchunks]);
@@ -136,8 +163,8 @@ boolean PG_ReleasePages(void)
 void PG_RemovePages(void)
 {
 	numchunks = 0;
-	numslots = PG_SLOTS;
-	if (last >= PG_SLOTS)
+	numslots = numfixed;
+	if (last >= numfixed)
 		last = 0;
 	memset(hint, 0, sizeof(hint));
 #if defined FZ_POSTRACE
