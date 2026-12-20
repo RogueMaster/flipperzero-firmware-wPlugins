@@ -4,6 +4,14 @@ The current bench credential is `E280110500007238000078C6F76308D8`. Its SAM exch
 module replies are in `lib/host_tests/vectors/uhf_current_test_credential_sam.json`. That is
 the only diversified access password added as a test vector.
 
+The previous persistent private/public round trip in
+`~/Projects/CinderSocket/uhf_live_vectors.json` used a different bench credential,
+ending `7AD491520AD1`, and its own SAM-derived password. For the current
+credential, the SAM returned `AF73DBB2`. A live QT Read with an all-zero password
+returned `FF/2E` for the current EPC, while the SAM password returned `E5` with
+the same EPC and control `0x4000`. The current password is therefore accepted by
+this tag for QT access; the historical persistent write does not test this key.
+
 The SAM accepted card detection and returned a password. The M100 accepted QT Read with
 control `0x4000` and acknowledged a QT Write with persistence `0` and control `0x0000`.
 The next QT Read reported `0x4000` again. Reads of the six-word private TID, public EPC
