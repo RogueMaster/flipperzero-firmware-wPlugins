@@ -29,6 +29,14 @@ void seader_scene_read_uhf_menu_on_enter(void* context) {
 
     seader->uhf_read_mode = SeaderUhfReadModeNone;
     const bool module_present = seader_uhf_session_begin(seader);
+#ifndef SEADER_USB_TEST_MODE
+    if(!module_present &&
+       seader_plugin_settings_is_enabled(&seader->plugin_settings, SeaderPluginUhf)) {
+        seader_plugin_settings_set(&seader->plugin_settings, SeaderPluginUhf, false);
+        seader_plugin_settings_save(&seader->plugin_settings);
+        notification_message(seader->notifications, &sequence_error);
+    }
+#endif
 
     submenu_reset(submenu);
     if(module_present) {
@@ -52,15 +60,18 @@ void seader_scene_read_uhf_menu_on_enter(void* context) {
             seader);
         if(seader_scene_read_uhf_menu_sam_has_keys(seader)) {
             submenu_add_item(
-                submenu, "Retry relock", SubmenuIndexRelock,
-                seader_scene_read_uhf_menu_submenu_callback, seader);
+                submenu,
+                "Retry relock",
+                SubmenuIndexRelock,
+                seader_scene_read_uhf_menu_submenu_callback,
+                seader);
         }
         submenu_set_selected_item(
             submenu, scene_manager_get_scene_state(seader->scene_manager, SeaderSceneReadUhfMenu));
     } else {
         submenu_add_item(
             submenu,
-            "UHF module not found",
+            "UHF unavailable",
             SubmenuIndexNoModule,
             seader_scene_read_uhf_menu_submenu_callback,
             seader);
