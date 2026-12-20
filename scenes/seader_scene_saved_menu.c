@@ -16,9 +16,6 @@ void seader_scene_saved_menu_on_enter(void* context) {
     Seader* seader = context;
     SeaderCredential* credential = seader->credential;
     Submenu* submenu = seader_get_submenu(seader);
-    if(!submenu) {
-        return;
-    }
 
     submenu_add_item(
         submenu, "Info", SubmenuIndexInfo, seader_scene_saved_menu_submenu_callback, seader);

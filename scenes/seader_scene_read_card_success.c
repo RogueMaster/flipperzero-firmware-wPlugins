@@ -27,19 +27,12 @@ void seader_scene_read_card_success_on_enter(void* context) {
     Seader* seader = context;
     SeaderCredential* credential = seader->credential;
     Widget* widget = seader_get_widget(seader);
-    if(!widget) {
-        SEADER_LOG_E(TAG, "Widget view unavailable");
-        return;
-    }
 
-    if(!seader_temp_strings_ensure(seader, 4U)) {
-        SEADER_LOG_E(TAG, "Temp string allocation failed");
-        return;
-    }
-    FuriString* type_str = seader->temp_string1;
-    FuriString* bitlength_str = seader->temp_string2;
-    FuriString* credential_str = seader->temp_string3;
-    FuriString* sio_str = seader->temp_string4;
+    seader_temp_strings_ensure(seader, 4U);
+    FuriString* type_str = seader->temp_strings[0];
+    FuriString* bitlength_str = seader->temp_strings[1];
+    FuriString* credential_str = seader->temp_strings[2];
+    FuriString* sio_str = seader->temp_strings[3];
     char sio_label[SEADER_TEXT_STORE_SIZE + 1] = {0};
 
     dolphin_deed(DolphinDeedNfcReadSuccess);
@@ -65,7 +58,8 @@ void seader_scene_read_card_success_on_enter(void* context) {
         } else {
             furi_string_set(type_str, "Read error");
         }
-        furi_string_set(bitlength_str, seader->read_error[0] ? seader->read_error : "Read failed");
+        furi_string_set(
+            bitlength_str, seader->read_error[0] ? seader->read_error : seader_label_read_failed);
 
         if(seader->hf_read_failure_reason == SeaderHfReadFailureReasonSamTimeout ||
            seader->hf_read_failure_reason == SeaderHfReadFailureReasonProtocolError) {
@@ -77,8 +71,9 @@ void seader_scene_read_card_success_on_enter(void* context) {
     widget_add_button_element(
         widget,
         GuiButtonTypeLeft,
-        credential->type == SeaderCredentialTypeUhf && seader->uhf_relock_warning ? "Relock" :
-                                                                                    "Retry",
+        credential->type == SeaderCredentialTypeUhf && seader->uhf_relock_warning ?
+            "Relock" :
+            seader_label_retry,
         seader_scene_read_card_success_widget_callback,
         seader);
 
@@ -93,7 +88,7 @@ void seader_scene_read_card_success_on_enter(void* context) {
         widget_add_button_element(
             widget,
             GuiButtonTypeRight,
-            "Back",
+            seader_label_back,
             seader_scene_read_card_success_widget_callback,
             seader);
     }
@@ -127,7 +122,7 @@ void seader_scene_read_card_success_on_enter(void* context) {
         furi_string_get_cstr(credential_str));
     if(credential->type == SeaderCredentialTypeUhf && credential->bit_length > 0) {
         furi_string_set(
-            sio_str, seader->uhf_relock_warning ? "Keep tag in field" : "Tag relocked");
+            sio_str, seader->uhf_relock_warning ? seader_label_keep_tag : seader_label_relocked);
         widget_add_string_element(
             widget, 64, 48, AlignCenter, AlignCenter, FontSecondary, furi_string_get_cstr(sio_str));
     } else if(seader_sio_label_format(

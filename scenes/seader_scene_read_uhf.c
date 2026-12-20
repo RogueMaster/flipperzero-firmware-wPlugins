@@ -19,7 +19,7 @@ void seader_scene_read_uhf_on_enter(void* context) {
     popup_reset(popup);
     if(seader->uhf_read_mode == SeaderUhfReadModeSio ||
        seader->uhf_read_mode == SeaderUhfReadModeRelock) {
-        popup_set_header(popup, "Keep tag in field", 64, 23, AlignCenter, AlignCenter);
+        popup_set_header(popup, seader_label_keep_tag, 64, 23, AlignCenter, AlignCenter);
         popup_set_text(popup, "Scanning for tag", 64, 38, AlignCenter, AlignCenter);
     } else {
         popup_set_header(popup, "Scanning UHF...", 64, 30, AlignCenter, AlignCenter);

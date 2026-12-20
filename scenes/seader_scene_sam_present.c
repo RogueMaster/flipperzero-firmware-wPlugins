@@ -18,9 +18,6 @@ void seader_scene_sam_present_submenu_callback(void* context, uint32_t index);
 
 static void seader_scene_sam_present_rebuild_menu(Seader* seader, uint32_t selected_item) {
     Submenu* submenu = seader_get_submenu(seader);
-    if(!submenu) {
-        return;
-    }
     submenu_reset(submenu);
 
     submenu_add_item(
@@ -35,7 +32,11 @@ static void seader_scene_sam_present_rebuild_menu(Seader* seader, uint32_t selec
             seader);
     }
     submenu_add_item(
-        submenu, "Saved", SubmenuIndexSaved, seader_scene_sam_present_submenu_callback, seader);
+        submenu,
+        seader_label_saved,
+        SubmenuIndexSaved,
+        seader_scene_sam_present_submenu_callback,
+        seader);
 
     if(seader_plugin_settings_is_enabled(&seader->plugin_settings, SeaderPluginUsbCcid)) {
         submenu_add_item(

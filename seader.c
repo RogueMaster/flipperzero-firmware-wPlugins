@@ -17,11 +17,18 @@
 #include "uhf_uart.h"
 #endif
 
-#define TAG                                       "Seader"
+#define TAG "Seader"
+const char seader_label_back[] = "Back";
+const char seader_label_retry[] = "Retry";
+const char seader_label_saved[] = "Saved";
+const char seader_label_keep_tag[] = "Keep tag in field";
+const char seader_label_relocked[] = "Tag relocked";
+const char seader_label_retry_relock[] = "Retry relock";
+const char seader_label_no_uhf_config[] = "SAM lacks UHF config";
+const char seader_label_read_failed[] = "Read failed";
+
 #define SEADER_PLUGIN_DIR                         APP_ASSETS_PATH("plugins")
-#define SEADER_WIEGAND_PLUGIN_PATH                APP_ASSETS_PATH("plugins/plugin_wiegand.fal")
 #define SEADER_HF_PLUGIN_PATH                     APP_ASSETS_PATH("plugins/plugin_hf.fal")
-#define SEADER_UHF_PLUGIN_PATH                    APP_ASSETS_PATH("plugins/plugin_uhf.fal")
 #define SEADER_BOARD_POWER_SETTLE_MS              250U
 #define SEADER_BOARD_ENABLE_SETTLE_MS             150U
 #define SEADER_BOARD_RETRY_COOLDOWN_MS            100U
@@ -87,62 +94,29 @@ static void seader_usb_test_control(void* context, uint8_t command) {
 }
 #endif
 
-bool seader_temp_strings_ensure(Seader* seader, size_t count) {
-    if(!seader || count > 4U) {
-        return false;
-    }
-
-    FuriString** slots[] = {
-        &seader->temp_string1,
-        &seader->temp_string2,
-        &seader->temp_string3,
-        &seader->temp_string4,
-    };
-
+// Firmware allocators stop on OOM. Keep these lazy so inactive scenes cost no heap.
+void seader_temp_strings_ensure(Seader* seader, size_t count) {
+    furi_check(seader && count <= COUNT_OF(seader->temp_strings));
     for(size_t i = 0; i < count; i++) {
-        if(!*slots[i]) {
-            *slots[i] = furi_string_alloc();
-            if(!*slots[i]) {
-                seader_temp_strings_release(seader, i);
-                return false;
-            }
-        }
+        if(!seader->temp_strings[i]) seader->temp_strings[i] = furi_string_alloc();
     }
-
-    return true;
 }
 
 void seader_temp_strings_release(Seader* seader, size_t count) {
-    if(!seader || count > 4U) {
-        return;
-    }
-
-    FuriString** slots[] = {
-        &seader->temp_string1,
-        &seader->temp_string2,
-        &seader->temp_string3,
-        &seader->temp_string4,
-    };
-
+    if(!seader || count > COUNT_OF(seader->temp_strings)) return;
     for(size_t i = 0; i < count; i++) {
-        if(*slots[i]) {
-            furi_string_free(*slots[i]);
-            *slots[i] = NULL;
+        if(seader->temp_strings[i]) {
+            furi_string_free(seader->temp_strings[i]);
+            seader->temp_strings[i] = NULL;
         }
     }
 }
 
 Submenu* seader_get_submenu(Seader* seader) {
-    if(!seader) {
-        return NULL;
-    }
+    furi_check(seader);
 
     if(!seader->submenu) {
         seader->submenu = submenu_alloc();
-        if(!seader->submenu) {
-            SEADER_LOG_E(TAG, "Failed to allocate submenu view");
-            return NULL;
-        }
 
         view_dispatcher_add_view(
             seader->view_dispatcher, SeaderViewMenu, submenu_get_view(seader->submenu));
@@ -193,16 +167,10 @@ void seader_release_inactive_lazy_views(Seader* seader) {
 }
 
 TextInput* seader_get_text_input(Seader* seader) {
-    if(!seader) {
-        return NULL;
-    }
+    furi_check(seader);
 
     if(!seader->text_input) {
         seader->text_input = text_input_alloc();
-        if(!seader->text_input) {
-            SEADER_LOG_E(TAG, "Failed to allocate text input view");
-            return NULL;
-        }
 
         view_dispatcher_add_view(
             seader->view_dispatcher, SeaderViewTextInput, text_input_get_view(seader->text_input));
@@ -212,16 +180,10 @@ TextInput* seader_get_text_input(Seader* seader) {
 }
 
 TextBox* seader_get_text_box(Seader* seader) {
-    if(!seader) {
-        return NULL;
-    }
+    furi_check(seader);
 
     if(!seader->text_box) {
         seader->text_box = text_box_alloc();
-        if(!seader->text_box) {
-            SEADER_LOG_E(TAG, "Failed to allocate text box view");
-            return NULL;
-        }
 
         view_dispatcher_add_view(
             seader->view_dispatcher, SeaderViewTextBox, text_box_get_view(seader->text_box));
@@ -231,16 +193,10 @@ TextBox* seader_get_text_box(Seader* seader) {
 }
 
 Widget* seader_get_widget(Seader* seader) {
-    if(!seader) {
-        return NULL;
-    }
+    furi_check(seader);
 
     if(!seader->widget) {
         seader->widget = widget_alloc();
-        if(!seader->widget) {
-            SEADER_LOG_E(TAG, "Failed to allocate widget view");
-            return NULL;
-        }
 
         view_dispatcher_add_view(
             seader->view_dispatcher, SeaderViewWidget, widget_get_view(seader->widget));
@@ -1353,10 +1309,7 @@ Seader* seader_alloc() {
     seader->widget = NULL;
 
     // Scene strings are allocated lazily by the scenes that need them.
-    seader->temp_string1 = NULL;
-    seader->temp_string2 = NULL;
-    seader->temp_string3 = NULL;
-    seader->temp_string4 = NULL;
+    memset(seader->temp_strings, 0, sizeof(seader->temp_strings));
 
     seader->plugin_manager = NULL;
     seader->plugin_wiegand = NULL;
@@ -1451,10 +1404,7 @@ void seader_free(Seader* seader) {
     seader_release_inactive_lazy_views(seader);
 
     // Free reusable strings
-    if(seader->temp_string1) furi_string_free(seader->temp_string1);
-    if(seader->temp_string2) furi_string_free(seader->temp_string2);
-    if(seader->temp_string3) furi_string_free(seader->temp_string3);
-    if(seader->temp_string4) furi_string_free(seader->temp_string4);
+    seader_temp_strings_release(seader, COUNT_OF(seader->temp_strings));
 
     // View Dispatcher
     view_dispatcher_free(seader->view_dispatcher);
@@ -1530,9 +1480,9 @@ bool seader_wiegand_plugin_acquire(Seader* seader) {
     }
     if(seader->plugin_manager) seader_plugin_unload(&seader->plugin_manager);
 
-    SEADER_LOG_I(TAG, "Loading Wiegand plugin from %s", SEADER_WIEGAND_PLUGIN_PATH);
-    const SeaderPluginSpec spec = {PLUGIN_APP_ID, PLUGIN_API_VERSION, SEADER_WIEGAND_PLUGIN_PATH};
-    seader->plugin_wiegand = (PluginWiegand*)seader_plugin_load(&spec, &seader->plugin_manager);
+    SEADER_LOG_I(TAG, "Loading Wiegand plugin from %s", seader_wiegand_spec.path);
+    seader->plugin_wiegand =
+        (PluginWiegand*)seader_plugin_load(&seader_wiegand_spec, &seader->plugin_manager);
     if(!seader->plugin_wiegand) {
         SEADER_LOG_E(TAG, "Failed to load Wiegand plugin");
         return false;
@@ -1814,9 +1764,7 @@ bool seader_uhf_session_begin(Seader* seader) {
     }
 
     seader_resource_instrumentation_checkpoint(SeaderResourceCheckpointUhfLoad);
-    const SeaderPluginSpec spec = {
-        UHF_PLUGIN_APP_ID, UHF_PLUGIN_API_VERSION, SEADER_UHF_PLUGIN_PATH};
-    seader->plugin_uhf = seader_plugin_load(&spec, &seader->uhf_plugin_manager);
+    seader->plugin_uhf = seader_plugin_load(&seader_uhf_spec, &seader->uhf_plugin_manager);
     if(!seader->plugin_uhf) {
         SEADER_LOG_E(TAG, "Failed to load UHF plugin");
         seader_uhf_session_end(seader);

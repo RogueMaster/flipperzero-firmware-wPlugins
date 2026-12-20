@@ -21,8 +21,7 @@ static bool seader_reader_relay_once(
     uint16_t* out_len,
     uint32_t timeout_ms);
 
-#define TAG                        "SeaderReader"
-#define SEADER_USB_SAM_PLUGIN_PATH APP_ASSETS_PATH("plugins/plugin_usb_sam_reader.fal")
+#define TAG "SeaderReader"
 
 #define SEADER_READER_CFG_PATH STORAGE_APP_DATA_PATH_PREFIX "/usb_reader.conf"
 static const char* seader_reader_cfg_header = "Seader USB Reader";
@@ -334,11 +333,7 @@ static void seader_reader_plugin_release(SeaderReader* reader) {
 }
 
 static bool seader_reader_plugin_acquire(Seader* seader, SeaderReader* reader) {
-    const SeaderPluginSpec spec = {
-        USB_SAM_READER_PLUGIN_APP_ID,
-        USB_SAM_READER_PLUGIN_API_VERSION,
-        SEADER_USB_SAM_PLUGIN_PATH};
-    reader->plugin = seader_plugin_load(&spec, &reader->plugin_manager);
+    reader->plugin = seader_plugin_load(&seader_usb_reader_spec, &reader->plugin_manager);
     if(!reader->plugin) {
         SEADER_LOG_E(TAG, "Failed to load USB SAM Reader plugin");
         seader_reader_plugin_release(reader);

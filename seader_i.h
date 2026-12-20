@@ -203,10 +203,7 @@ struct Seader {
     FuriString* text_box_store;
 
     // Reusable strings to optimize scene string allocations
-    FuriString* temp_string1;
-    FuriString* temp_string2;
-    FuriString* temp_string3;
-    FuriString* temp_string4;
+    FuriString* temp_strings[4];
 
     // Common Views
     Submenu* submenu;
@@ -302,3 +299,12 @@ void seader_hf_mode_clear_detected_types(Seader* seader);
 
 void seader_sam_poll_startup(Seader* seader);
 void seader_sam_release_probe(Seader* seader);
+
+extern const char seader_label_back[];
+extern const char seader_label_retry[];
+extern const char seader_label_saved[];
+extern const char seader_label_keep_tag[];
+extern const char seader_label_relocked[];
+extern const char seader_label_retry_relock[];
+extern const char seader_label_no_uhf_config[];
+extern const char seader_label_read_failed[];

@@ -1,12 +1,7 @@
 #include "../seader_i.h"
 
-#define TAG "Seader:Scene:Reader"
-
 static void seader_scene_reader_render(Seader* seader) {
     Widget* widget = seader_get_widget(seader);
-    if(!widget) {
-        return;
-    }
     widget_reset(widget);
 
     widget_add_string_element(widget, 0, 0, AlignLeft, AlignTop, FontPrimary, "USB SAM Reader");

@@ -25,7 +25,6 @@ static const char* seader_scene_plugin_settings_label(SeaderPluginId plugin, boo
 
 static void seader_scene_plugin_settings_show_menu(Seader* seader, uint32_t selected) {
     Submenu* submenu = seader_get_submenu(seader);
-    if(!submenu) return;
     submenu_reset(submenu);
     submenu_set_header(submenu, "Plugins");
     for(SeaderPluginId plugin = SeaderPluginUhf; plugin < SeaderPluginCount; plugin++) {

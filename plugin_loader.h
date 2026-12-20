@@ -11,3 +11,7 @@ typedef struct {
 
 const void* seader_plugin_load(const SeaderPluginSpec* spec, PluginManager** manager_out);
 void seader_plugin_unload(PluginManager** manager);
+
+extern const SeaderPluginSpec seader_wiegand_spec;
+extern const SeaderPluginSpec seader_uhf_spec;
+extern const SeaderPluginSpec seader_usb_reader_spec;

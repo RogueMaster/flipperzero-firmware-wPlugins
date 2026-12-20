@@ -1,7 +1,4 @@
 #include "../seader_i.h"
-#include "../trace_log.h"
-
-#define TAG "SeaderSceneReadUhfMenu"
 
 enum SubmenuIndex {
     SubmenuIndexSio,
@@ -23,9 +20,6 @@ static void seader_scene_read_uhf_menu_submenu_callback(void* context, uint32_t 
 void seader_scene_read_uhf_menu_on_enter(void* context) {
     Seader* seader = context;
     Submenu* submenu = seader_get_submenu(seader);
-    if(!submenu) {
-        return;
-    }
 
     seader->uhf_read_mode = SeaderUhfReadModeNone;
     const bool module_present = seader_uhf_session_begin(seader);
@@ -34,7 +28,8 @@ void seader_scene_read_uhf_menu_on_enter(void* context) {
     if(module_present) {
         submenu_add_item(
             submenu,
-            seader_scene_read_uhf_menu_sam_has_keys(seader) ? "Read SIO" : "SAM lacks UHF config",
+            seader_scene_read_uhf_menu_sam_has_keys(seader) ? "Read SIO" :
+                                                              seader_label_no_uhf_config,
             SubmenuIndexSio,
             seader_scene_read_uhf_menu_submenu_callback,
             seader);
@@ -53,7 +48,7 @@ void seader_scene_read_uhf_menu_on_enter(void* context) {
         if(seader_scene_read_uhf_menu_sam_has_keys(seader)) {
             submenu_add_item(
                 submenu,
-                "Retry relock",
+                seader_label_retry_relock,
                 SubmenuIndexRelock,
                 seader_scene_read_uhf_menu_submenu_callback,
                 seader);

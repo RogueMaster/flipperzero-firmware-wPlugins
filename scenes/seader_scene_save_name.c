@@ -17,10 +17,6 @@ void seader_scene_save_name_on_enter(void* context) {
 
     // Setup view
     TextInput* text_input = seader_get_text_input(seader);
-    if(!text_input) {
-        SEADER_LOG_E(TAG, "Text input view unavailable");
-        return;
-    }
     bool cred_name_empty = false;
     if(!strcmp(seader->credential->name, "")) {
         name_generator_make_random(seader->save_name_buf, sizeof(seader->save_name_buf));

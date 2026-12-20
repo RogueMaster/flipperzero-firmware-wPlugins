@@ -568,7 +568,7 @@ static void seader_worker_uhf_reading(Seader* seader) {
     if((seader->uhf_read_mode == SeaderUhfReadModeSio ||
         seader->uhf_read_mode == SeaderUhfReadModeRelock) &&
        (seader->snmp_probe.stage != SeaderUhfSnmpProbeStageDone || !supported_families)) {
-        strlcpy(seader->read_error, "SAM lacks UHF config", sizeof(seader->read_error));
+        strlcpy(seader->read_error, seader_label_no_uhf_config, sizeof(seader->read_error));
         if(seader_worker->callback) seader_worker->callback(event, seader_worker->context);
         return;
     }
