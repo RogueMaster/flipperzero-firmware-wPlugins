@@ -1,4 +1,4 @@
-# Builds flipper_doom.fap and doom_ram.fap on every push and pull request, and
+# Builds real_doom_full.fap and real_doom.fap on every push and pull request, and
 # for a release (release.yml calls it with the release branch's commit). The
 # apps hold none of id Software's data: they make FZDOOM.WAD from the
 # player's own doom1.wad on the Flipper (port/conv), so the build needs no WAD.
@@ -55,11 +55,12 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: flipper_doom-${{ inputs.name_suffix || github.sha }}
-          path: port/flipper/fap/dist/flipper_doom.fap
+          name: real_doom_full-${{ inputs.name_suffix || github.sha }}
+          path: port/flipper/fap/dist/real_doom_full.fap
 
-  # DOOM RAM (docs/ramonly.md): the engine image read into RAM by the app, its
-  # WAD converter a plugin; no WAD here either
+  # DOOM RAM (docs/ramonly.md): application.fam at the root, built by a plain
+  # `ufbt` there as the Flipper Apps Catalog builds it (the engine image is the
+  # manifest's fap_extbuild); no WAD here either
   fap_ram:
     runs-on: ubuntu-latest
     steps:
@@ -72,23 +73,15 @@ jobs:
           python-version: "3.12"
 
       - name: Tools
-        run: pip install ufbt pyelftools
+        run: pip install ufbt
 
-      - name: Flipper SDK 1.5.1 and the ARM toolchain
-        run: |
-          ufbt update --hw-target f7 --url "$SDK_URL"
-          ufbt -s env > /dev/null
-
-      - name: Engine image
-        run: bash port/flipper/build_blob_ram.sh
+      - name: Flipper SDK 1.5.1
+        run: ufbt update --hw-target f7 --url "$SDK_URL"
 
       - name: App
-        working-directory: port/flipper/fap_ram
-        run: |
-          python gen.py
-          ufbt
+        run: ufbt
 
       - uses: actions/upload-artifact@v4
         with:
-          name: doom_ram-${{ inputs.name_suffix || github.sha }}
-          path: port/flipper/fap_ram/dist/doom_ram.fap
+          name: real_doom-${{ inputs.name_suffix || github.sha }}
+          path: dist/real_doom.fap

@@ -36,8 +36,13 @@ typedef struct
 {
 	bool (*run)(const CalibrationHost* host, GrayDisplay* display, uint8_t* frame, GrayConfig* config,
 	            FuriMessageQueue* input, Storage* storage);
+	// The start screen: the controls, OK plays (true), Left tunes the screen
+	// (calibration_run, then the start screen again), Back leaves (false).
+	// Without a saved calibration (calibrated false) the calibration first.
+	bool (*start)(const CalibrationHost* host, GrayDisplay* display, uint8_t* frame, GrayConfig* config,
+	              FuriMessageQueue* input, Storage* storage, bool calibrated);
 } CalibrationPluginApi;
 
-#define CALIB_PLUGIN_APPID "doom_ram_calib"
-#define CALIB_PLUGIN_API   1
-#define CALIB_PLUGIN_PATH  APP_ASSETS_PATH("plugins/doom_ram_calib.fal")
+#define CALIB_PLUGIN_APPID "real_doom_calib"
+#define CALIB_PLUGIN_API   2
+#define CALIB_PLUGIN_PATH  APP_ASSETS_PATH("plugins/real_doom_calib.fal")

@@ -41,6 +41,9 @@ struct GrayDisplay
 	GrayOverlay overlay;
 	void* overlay_context;
 	volatile bool stop;
+#if defined FZ_RAM_BUILD
+	volatile bool still; // screenshot mode (gray_display_toggle_still)
+#endif
 	volatile uint16_t actual_rate;
 	volatile uint32_t build_us, commit_us, spin_us; // averages over the last second
 	volatile uint32_t late_worst_us, late_count;
@@ -265,14 +268,25 @@ static int32_t display_thread(void* context)
 		GrayConfig config = d->config;
 		furi_mutex_release(d->mutex);
 
-		for(uint8_t sf = 0; sf < config.period && !d->stop; sf++) {
+		// screenshot mode: subframe 0 every time, and with the thresholds a
+		// still Bayer dither (no phase turning through the period)
+#if defined FZ_RAM_BUILD
+		const bool still = d->still;
+#else
+		const bool still = false;
+#endif
+		for(uint8_t sf = 0; sf < config.period && !d->stop; sf += still ? config.period : 1) {
 			// build first, then send at the exact moment: the build time varies,
 			// the moment the LCD gets the subframe must not
 			uint32_t t0 = DWT->CYCCNT;
 #if defined FZ_GRAY_THRESHOLDS
 			if(d->fast_layout) {
 				SubframeThresholds thr;
-				subframe_thresholds(thr, config.period, sf);
+				if(still)
+					for(int k = 0; k < 16; k++)
+						thr[k >> 2][k & 3] = 1 + bayer4[k] * config.period / 16; // dark from this level
+				else
+					subframe_thresholds(thr, config.period, sf);
 				render_thresholds(d, thr);
 			} else
 #endif
@@ -369,6 +383,13 @@ void gray_display_set_config(GrayDisplay* d, GrayConfig config)
 	furi_mutex_release(d->mutex);
 }
 
+
+#if defined FZ_RAM_BUILD
+void gray_display_toggle_still(GrayDisplay* d)
+{
+	d->still = !d->still;
+}
+#endif
 
 void gray_display_set_overlay(GrayDisplay* d, GrayOverlay overlay, void* context)
 {

@@ -1,4 +1,4 @@
-# RAM-only build (DOOM RAM, port/flipper/fap_ram)
+# RAM-only build (Real DOOM, `application.fam` at the repository's root)
 
 The game with nothing written to flash: a regular FAP on stock firmware 1.5.1.
 Status (21.12.2026): **E1M1 starts and plays** in FlipperEmu (QEMU, official
@@ -16,7 +16,9 @@ offers to restart the Flipper (OK) or to leave (Back).
   the gray display): 12.7 KB of sections.
 - The engine is an image of its own, `fap_ram/files/engine_ram.bin` (in the
   FAP's assets, unpacked to the SD card by the firmware):
-  `port/flipper/build_blob_ram.sh` → `blob_ram.ld` → `port/tools/mkblob_ram.py`.
+  `port/tools/build_engine_ram.py` (the manifest's `fap_extbuild`, so a plain
+  `ufbt` at the root builds it all, as the Flipper Apps Catalog does) →
+  `blob_ram.ld` → `port/tools/mkblob_ram.py`.
   Code reaches globals and constants through the GOT in r9, as the flash
   image does. The image is linked twice at two pairs of placeholder
   addresses; the words that differ by the code or the RAM delta are the
@@ -40,7 +42,7 @@ firmware out of memory.
 | Doom-style screens and the game's messages (`fap/ui_none.c`) | 2.9 KB code, 1 KB heap |
 | raw SD sector reads (the file API instead) | 3.4 KB |
 | the WAD converter: a plugin with its screen (`fap/wadconv_plugin.c`), loaded only to make FZDOOM.WAD | 2.7 KB + the converter |
-| the screen calibration: a plugin (`fap/calib_plugin.c`), loaded on the first start or with Left at the start | 1.6 KB |
+| the start screen (the controls) and the screen calibration: a plugin (`fap/calib_plugin.c`), loaded before the game | 1.6 KB + the start screen |
 | engine menu, intermission, finale, cheats (`FZ_LITE`, `engine/fz_lite.c`) | 9.7 KB code, 3 KB RAM |
 | 2 static pager pages instead of 16 (the zone gives the rest) | 7 KB |
 | renderer limits drawsegs 40, openings 480, vissprites 16 | 2.4 KB |
@@ -79,8 +81,8 @@ not), as with the flash build.
   start from Apps → Games. The loader logs the heap at each step of its start
   (`heap ...` lines in the firmware log), `last_run.txt` has the reserve.
 - `FZ_ZONE_BYTES=n` in the simulator: the least zone to the byte.
-- `EXTRA_DEFS`/`EXTRA_CFLAGS` for `build_blob_ram.sh`; `ZONE_MIN`,
-  `HEAP_RESERVE`, `ZONE_PIECE_MIN` can be set in `fap_ram/application.fam`.
+- `EXTRA_DEFS`/`EXTRA_CFLAGS` for `build_engine_ram.py`; `ZONE_MIN`,
+  `HEAP_RESERVE`, `ZONE_PIECE_MIN` can be set in `application.fam`.
 - LTO in the FAP saves only ~2 KB; compiler flags (-fno-jump-tables etc.)
   under 100 B.
 

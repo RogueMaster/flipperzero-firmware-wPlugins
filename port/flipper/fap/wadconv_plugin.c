@@ -23,7 +23,7 @@ static const FlipperAppPluginDescriptor descriptor = {
 	.entry_point = &api,
 };
 
-const FlipperAppPluginDescriptor* doom_ram_conv_ep(void)
+const FlipperAppPluginDescriptor* real_doom_conv_ep(void)
 {
 	return &descriptor;
 }

@@ -1,7 +1,7 @@
 # A release, started by hand (Actions > release > Run workflow) with a
 # version such as 1.2.0: the branch release/1.2.0 is cut from main, both apps
 # are built from it (build.yml), and the GitHub release v1.2.0 is made at that
-# commit with flipper_doom-v1.2.0.fap and doom_ram-v1.2.0.fap. No WAD is built
+# commit with real_doom_full-v1.2.0.fap and real_doom-v1.2.0.fap. No WAD is built
 # or attached: the apps make FZDOOM.WAD from the player's doom1.wad.
 name: release
 
@@ -71,13 +71,13 @@ jobs:
           SHA: ${{ needs.branch.outputs.sha }}
         run: |
           mkdir -p out
-          cp "artifacts/flipper_doom-v$VERSION/flipper_doom.fap" "out/flipper_doom-v$VERSION.fap"
-          cp "artifacts/doom_ram-v$VERSION/doom_ram.fap" "out/doom_ram-v$VERSION.fap"
+          cp "artifacts/real_doom_full-v$VERSION/real_doom_full.fap" "out/real_doom_full-v$VERSION.fap"
+          cp "artifacts/real_doom-v$VERSION/real_doom.fap" "out/real_doom-v$VERSION.fap"
           cat > notes.md <<EOF
           Two builds of the app, for the official firmware 1.5.1:
 
-          - **flipper_doom-v$VERSION.fap** (DOOM): the engine is installed into the free internal flash once; the full game (E1, menu, saves, music).
-          - **doom_ram-v$VERSION.fap** (DOOM RAM): nothing written to flash, the engine runs from RAM; E1M1, sound effects only (docs/ramonly.md).
+          - **real_doom_full-v$VERSION.fap** (Real DOOM (full)): the engine is installed into the free internal flash once; the full game (E1, menu, saves, music).
+          - **real_doom-v$VERSION.fap** (Real DOOM): nothing written to flash, the engine runs from RAM; E1M1, sound effects only (docs/ramonly.md).
 
           Copy the .fap to \`apps/Games/\` on the SD card and **your own** \`doom1.wad\` (the shareware one works) to \`apps_data/flipper_doom/\`. The first start makes \`FZDOOM.WAD\` from it on the Flipper; no id Software data comes with the release. See the README for the rest.
           EOF

@@ -1,6 +1,6 @@
 App(
-    appid="flipper_doom",
-    name="DOOM",
+    appid="real_doom_full",
+    name="Real DOOM (full)",
     apptype=FlipperAppType.EXTERNAL,
     entry_point="doom_app",
     stack_size=5 * 1024, # 4.5 KB hung when sliding along walls (long ago: the benchmark's deepest is 3.6 KB now, the log says)
@@ -13,10 +13,10 @@ App(
 
 # the WAD converter (port/conv), loaded only to make FZDOOM.WAD from doom1.wad
 App(
-    appid="doom_conv",
+    appid="real_doom_full_conv",
     apptype=FlipperAppType.PLUGIN,
-    entry_point="doom_conv_ep",
-    requires=["flipper_doom"],
+    entry_point="real_doom_full_conv_ep",
+    requires=["real_doom_full"],
     sources=["conv_plugin.c"],
     fal_embedded=True,
 )

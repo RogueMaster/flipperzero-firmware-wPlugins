@@ -306,20 +306,9 @@ static void bluetooth_back_on(bool was_on)
 // The RAM build's screen calibration, a plugin (calib_plugin.c) loaded only
 // for it, before the game takes the memory: on the first start (no
 // display.conf), or when Left is pressed in the second the start offers it.
-static void screen_setup(DoomApp* a, bool calibrated)
+static bool start_screen(DoomApp* a, bool calibrated)
 {
-	bool wanted = !calibrated;
-	if(!wanted) {
-		show_text(a, "DOOM RAM", "", "Left: screen setup", "");
-		furi_message_queue_reset(a->input);
-		const uint32_t until = furi_get_tick() + furi_ms_to_ticks(1000);
-		InputEvent e;
-		for(int32_t left; !wanted && (left = (int32_t)(until - furi_get_tick())) > 0;)
-			if(furi_message_queue_get(a->input, &e, left) == FuriStatusOk && e.key == InputKeyLeft &&
-			   e.type == InputTypePress)
-				wanted = true;
-	}
-	if(!wanted) return;
+	bool play = true; // (no plugin: straight to the game, as before it had a screen)
 	PluginManager* plugins = plugin_manager_alloc(CALIB_PLUGIN_APPID, CALIB_PLUGIN_API, firmware_api_interface);
 	if(plugin_manager_load_single(plugins, CALIB_PLUGIN_PATH) == PluginManagerErrorNone) {
 		static const CalibrationHost host = {
@@ -329,9 +318,10 @@ static void screen_setup(DoomApp* a, bool calibrated)
 		};
 		const CalibrationPluginApi* api = plugin_manager_get_ep(plugins, 0);
 		furi_message_queue_reset(a->input);
-		api->run(&host, a->display, a->frame, &a->gray, a->input, a->storage);
+		play = api->start(&host, a->display, a->frame, &a->gray, a->input, a->storage, calibrated);
 	}
 	plugin_manager_free(plugins);
+	return play;
 }
 #endif
 
@@ -450,9 +440,23 @@ static uint16_t api_buttons(void)
 	static uint32_t back_since;
 	static bool back_told;
 	bool quit = false;
+#if defined FZ_RAM_BUILD
+	// Back pressed twice within 400 ms: the screenshot mode on or off
+	// (gray_display_toggle_still); the presses still reach the game.
+	static uint32_t back_last_down;
+#endif
 	if(buttons & FZ_BTN_BACK) {
 		const uint32_t now = furi_get_tick();
-		if(!back_since) back_since = now ? now : 1;
+		if(!back_since) {
+			back_since = now ? now : 1;
+#if defined FZ_RAM_BUILD
+			if(back_last_down && now - back_last_down < furi_ms_to_ticks(400)) {
+				gray_display_toggle_still(app->display);
+				back_last_down = 0;
+			} else
+				back_last_down = back_since;
+#endif
+		}
 		if(!back_told && now - back_since >= furi_ms_to_ticks(500)) quit = back_told = true;
 	} else
 		back_since = 0, back_told = false;
@@ -956,7 +960,19 @@ int32_t doom_app(void* p)
 	app->display = gray_display_start(app->gui, app->frame, app->gray);
 	LOG_HEAP("after the display");
 #if defined FZ_RAM_BUILD
-	screen_setup(app, calibrated);
+	if(!start_screen(app, calibrated)) { // Back on the start screen: leave
+		gray_display_stop(app->display);
+		furi_record_close(RECORD_STORAGE);
+		furi_record_close(RECORD_GUI);
+		furi_pubsub_unsubscribe(app->input_events, app->input_sub);
+		furi_record_close(RECORD_INPUT_EVENTS);
+		furi_message_queue_free(app->input);
+		furi_mutex_free(app->text_mutex);
+		free(app->frame);
+		bluetooth_back_on(bt_was_on);
+		free(app);
+		return 0;
+	}
 #endif
 	app->wad_lock = furi_mutex_alloc(FuriMutexTypeNormal);
 	app->sound = sound_start(app->storage, sound_config_load(app->storage));

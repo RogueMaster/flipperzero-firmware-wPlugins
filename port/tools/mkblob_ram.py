@@ -2,9 +2,10 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 """Pack the engine image for the RAM build (fap_ram), see fz_ram_image_header_t.
 
-    mkblob_ram.py a.elf a.bin b.bin CODE_DELTA RAM_DELTA engine_ram.bin
+    mkblob_ram.py a.elf a.bin b.bin CODE_DELTA RAM_DELTA engine_ram.bin [arm-none-eabi-nm]
 
-a.bin and b.bin are `objcopy -O binary` of the same engine linked at two
+The ELF's symbols come from the toolchain's nm: no Python packages needed
+(the app's build runs this wherever ufbt runs). a.bin and b.bin are `objcopy -O binary` of the same engine linked at two
 pairs of placeholder addresses (build_blob_ram.sh): the code segment
 (.text, .rodata) then the RAM segment's initial part (.got, .data). A word
 that differs by CODE_DELTA holds a code address, one that differs by
@@ -15,10 +16,9 @@ time and is an error.
 import os
 import re
 import struct
+import subprocess
 import sys
 import zlib
-
-from elftools.elf.elffile import ELFFile
 
 MAGIC = 0x524D4F44  # "DOMR"
 CODE_LINK = 0x00100000  # FZ_RAM_IMAGE_CODE_LINK
@@ -27,10 +27,20 @@ API_VERSION = int(re.search(r"#define FZ_API_VERSION (\d+)", open(
     os.path.join(os.path.dirname(__file__), "..", "flipper", "fz_api.h")).read()).group(1))
 
 
-def main(elf_path, a_path, b_path, code_delta, ram_delta, out_path):
+def symbols(elf_path, nm):
+    """name -> value of the ELF's symbols, by nm ("value type name" lines)"""
+    out = subprocess.run([nm, elf_path], capture_output=True, text=True, check=True).stdout
+    sym = {}
+    for line in out.splitlines():
+        parts = line.split()
+        if len(parts) == 3:
+            sym.setdefault(parts[2], int(parts[0], 16))
+    return sym
+
+
+def main(elf_path, a_path, b_path, code_delta, ram_delta, out_path, nm="arm-none-eabi-nm"):
     code_delta, ram_delta = int(code_delta, 0), int(ram_delta, 0)
-    elf = ELFFile(open(elf_path, "rb"))
-    sym = {s.name: s["st_value"] for s in elf.get_section_by_name(".symtab").iter_symbols() if s.name}
+    sym = symbols(elf_path, nm)
     code_size = sym["__code_end"] - CODE_LINK
     ram_start = sym["__ram_start"]
     ram_init = sym["__data_end"] - ram_start
@@ -77,4 +87,4 @@ def main(elf_path, a_path, b_path, code_delta, ram_delta, out_path):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:7])
+    main(*sys.argv[1:8])

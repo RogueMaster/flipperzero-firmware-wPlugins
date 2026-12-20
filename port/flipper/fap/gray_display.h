@@ -29,6 +29,11 @@ void gray_display_stop(GrayDisplay* display);
 
 void gray_display_set_config(GrayDisplay* display, GrayConfig config);
 void gray_display_set_overlay(GrayDisplay* display, GrayOverlay overlay, void* context);
+#if defined FZ_RAM_BUILD
+// Screenshot mode (DOOM RAM): the frame as a still ordered dither in black and
+// white, no flashing grays, so a screen capture (qFlipper) shows the picture whole.
+void gray_display_toggle_still(GrayDisplay* display);
+#endif
 
 // Subframes actually shown per second, measured.
 uint16_t gray_display_actual_rate(GrayDisplay* display);

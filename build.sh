@@ -11,7 +11,7 @@
 # on the Flipper. The music (port/tools/mkmusic.py, libADLMIDI) is separate.
 #
 # Output:
-#   port/flipper/fap/dist/flipper_doom.fap  -> /ext/apps/Games/
+#   port/flipper/fap/dist/real_doom_full.fap  -> /ext/apps/Games/
 #   wad/FZDOOM.WAD                          -> /ext/apps_data/flipper_doom/
 set -e
 cd "$(dirname "$0")"
@@ -23,7 +23,7 @@ cp port/flipper/out/engine.bin port/flipper/fap/files/engine.bin
 
 echo "== the app"
 (cd port/flipper/fap && python -m ufbt)
-ls -l port/flipper/fap/dist/flipper_doom.fap
+ls -l port/flipper/fap/dist/real_doom_full.fap
 
 if [ -f wad/doom1.wad ]; then
     echo "== FZDOOM.WAD from wad/doom1.wad"

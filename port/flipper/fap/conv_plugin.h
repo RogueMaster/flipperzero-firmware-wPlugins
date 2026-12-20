@@ -6,9 +6,9 @@
 
 #include "../../conv/fzconv.h"
 
-#define CONV_PLUGIN_APPID "doom_conv"
+#define CONV_PLUGIN_APPID "real_doom_full_conv"
 #define CONV_PLUGIN_API   1
-#define CONV_PLUGIN_PATH  APP_ASSETS_PATH("plugins/doom_conv.fal")
+#define CONV_PLUGIN_PATH  APP_ASSETS_PATH("plugins/real_doom_full_conv.fal")
 
 typedef struct
 {

@@ -108,7 +108,7 @@ risk. Better ways to find a free area (or a list of safe firmware versions)
 are welcome as contributions.
 
 1. Build (below) or take a release, then copy to the SD card:
-   - `flipper_doom.fap` to `apps/Games/`
+   - `real_doom_full.fap` to `apps/Games/`
    - your `doom1.wad` (or `doom.wad`) to `apps_data/flipper_doom/`
    - optionally the music `D_*.PCM` to `apps_data/flipper_doom/music/`
 2. Turn Bluetooth off, start Games > DOOM. The first start makes
@@ -125,13 +125,13 @@ memory and the extra load can crash the Flipper.
 
 ### DOOM RAM: nothing written to flash
 
-A second app, `doom_ram.fap`, runs the game from RAM alone, on any firmware
+A second app, `real_doom.fap`, runs the game from RAM alone, on any firmware
 that runs the app (built for 1.5.1): the engine is read from the SD card into the
 heap at every start. To fit, it is the game alone: E1M1 at once, no menu,
 intermission or music, sound effects only if the memory allows. Details and
 measurements: [docs/ramonly.md](docs/ramonly.md).
 
-1. Copy `doom_ram.fap` to `apps/Games/` and your `doom1.wad` (or `doom.wad`) to
+1. Copy `real_doom.fap` to `apps/Games/` and your `doom1.wad` (or `doom.wad`) to
    `apps_data/flipper_doom/`.
 2. Start Games > DOOM RAM. The first start makes `FZDOOM.WAD` from your WAD on
    the Flipper (a plugin with a progress bar, let go before the game).
@@ -139,10 +139,12 @@ measurements: [docs/ramonly.md](docs/ramonly.md).
    session takes the memory the game needs); it comes back on when you quit.
 
 Close qFlipper and the CLI before starting it (an open USB session takes
-~8 KB). Hold Back to quit. The first start asks to tune the screen (as the
-DOOM app does, `display.conf`, shared with it); later, press Left while it
-says "Left: screen setup" at the start. The volumes are the DOOM app's
-(`sound.conf`).
+~8 KB). Hold Back to quit; press Back twice for the screenshot mode (a still
+black-and-white dither instead of the flashing grays, for qFlipper's
+screenshots). The first start asks to tune the screen (as the full app does,
+`display.conf`, shared with it); then the start screen shows the controls: OK
+plays, Left tunes the screen again, Back leaves. The volumes are the full
+app's (`sound.conf`).
 
 ## Build
 
@@ -151,7 +153,7 @@ pip install ufbt pyelftools
 ./build.sh   # with wad/doom1.wad there, it also makes wad/FZDOOM.WAD on the PC
 ```
 
-The build needs no WAD. GitHub Actions builds `flipper_doom.fap` on every push
+The build needs no WAD. GitHub Actions builds `real_doom_full.fap` on every push
 (`.github/workflows/build.yml`, the build's artifact).
 
 DOOM RAM: `bash port/flipper/build_blob_ram.sh` (the engine image,
@@ -161,7 +163,7 @@ DOOM RAM: `bash port/flipper/build_blob_ram.sh` (the engine image,
 Releases: Actions > release > Run workflow, with a version such as `1.2.0`
 (`.github/workflows/release.yml`). It cuts the branch `release/1.2.0` from
 `main`, builds both apps from it and makes the GitHub release `v1.2.0` at that
-commit with `flipper_doom-v1.2.0.fap` and `doom_ram-v1.2.0.fap` (no WAD: the
+commit with `real_doom_full-v1.2.0.fap` and `real_doom-v1.2.0.fap` (no WAD: the
 player brings `doom1.wad`). It refuses a version whose branch or tag exists.
 
 The converter runs on a PC too (`port/conv/host`), and `port/tools/convcmp.py`

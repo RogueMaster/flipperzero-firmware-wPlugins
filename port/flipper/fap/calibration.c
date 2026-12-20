@@ -30,6 +30,7 @@ static const CalibrationHost* host;
 #define gray_display_actual_rate(display)                   host->actual_rate(display)
 #endif
 
+#if !defined FZ_RAM_BUILD || defined CALIB_IN_PLUGIN // (the screen's own, below)
 // the levels offered (a 4-bit frame, FZ_FRAME4, holds up to 15)
 #if FZ_GRAY_MAX_PERIOD >= 64
 static const uint8_t periods[] = {3, 4, 6, 8, 16, 32, 64};
@@ -37,6 +38,7 @@ static const uint8_t periods[] = {3, 4, 6, 8, 16, 32, 64};
 static const uint8_t periods[] = {3, 4, 6, 8};
 #endif
 static const uint8_t bayer4[4][4] = {{0, 8, 2, 10}, {12, 4, 14, 6}, {3, 11, 1, 9}, {15, 7, 13, 5}};
+#endif
 
 
 bool gray_config_load(Storage* storage, GrayConfig* config)
@@ -215,5 +217,90 @@ static bool calibration_run_hosted(const CalibrationHost* display_host, GrayDisp
 {
 	host = display_host;
 	return calibration_run(display, frame, config, input, storage);
+}
+
+
+// The start screen (DOOM RAM): what each button does, drawn over a blank frame.
+#include <gui/elements.h>
+
+// an arrow 7 wide, 4 deep, its tip at (x, y): dir 0 up, 1 down, 2 left, 3 right
+static void arrow(Canvas* canvas, int x, int y, int dir)
+{
+	for(int i = 0; i < 4; i++) {
+		if(dir == 0) canvas_draw_line(canvas, x - i, y + i, x + i, y + i);
+		if(dir == 1) canvas_draw_line(canvas, x - i, y - i, x + i, y - i);
+		if(dir == 2) canvas_draw_line(canvas, x + i, y - i, x + i, y + i);
+		if(dir == 3) canvas_draw_line(canvas, x - i, y - i, x - i, y + i);
+	}
+}
+
+// a label at the right, a line to it from (x, y) on the pad
+#define LABEL_X 54
+static void label(Canvas* canvas, int x, int y, int row_y, const char* text)
+{
+	canvas_draw_line(canvas, x, y, LABEL_X - 3, row_y);
+	canvas_draw_dot(canvas, x, y);
+	canvas_draw_str(canvas, LABEL_X, row_y + 3, text);
+}
+
+// The Flipper's buttons as they are: the pad with OK in the middle, Back
+// below at its right; a line from each to what it does in the game.
+static void start_overlay(Canvas* canvas, void* context)
+{
+	UNUSED(context);
+	enum { CX = 18, CY = 24, R = 17, BX = 41, BY = 45 };
+	canvas_set_color(canvas, ColorBlack);
+	canvas_set_font(canvas, FontSecondary);
+
+	canvas_draw_circle(canvas, CX, CY, R); // the pad
+	canvas_draw_circle(canvas, CX, CY, 7); // OK
+	canvas_draw_str_aligned(canvas, CX + 1, CY, AlignCenter, AlignCenter, "OK");
+	arrow(canvas, CX, CY - R + 3, 0);
+	arrow(canvas, CX, CY + R - 3, 1);
+	arrow(canvas, CX - R + 3, CY, 2);
+	arrow(canvas, CX + R - 3, CY, 3);
+
+	canvas_draw_circle(canvas, BX, BY, 6); // Back: a return arrow
+	canvas_draw_line(canvas, BX - 2, BY, BX - 2, BY + 2);
+	canvas_draw_dot(canvas, BX - 3, BY + 1);
+	canvas_draw_line(canvas, BX - 2, BY + 1, BX + 2, BY + 1);
+	canvas_draw_line(canvas, BX + 2, BY + 1, BX + 2, BY - 2);
+	canvas_draw_line(canvas, BX + 2, BY - 2, BX - 1, BY - 2);
+
+	label(canvas, CX + 4, CY - R + 4, 6, "forward");
+	label(canvas, CX + 5, CY - 6, 14, "fire");
+	label(canvas, CX + R - 2, CY, 22, "turn");
+	label(canvas, CX + 4, CY + R - 4, 30, "backward");
+	label(canvas, BX + 6, BY - 3, 38, "use, hold: quit");
+	label(canvas, BX + 6, BY + 1, 46, "x2: screenshot");
+
+	elements_button_left(canvas, "Screen");
+	elements_button_center(canvas, "Play");
+}
+
+static bool start_screen_hosted(const CalibrationHost* display_host, GrayDisplay* display, uint8_t* frame,
+                                GrayConfig* config, FuriMessageQueue* input, Storage* storage, bool calibrated)
+{
+	host = display_host;
+	if(!calibrated) calibration_run(display, frame, config, input, storage);
+	while(true) {
+		memset(frame, 0, FZ_GRAY_BYTES);
+		gray_display_set_overlay(display, start_overlay, NULL);
+		furi_message_queue_reset(input);
+		// a press begun here only: the release of the Back that left the
+		// calibration (it acts on the press) must not leave the app
+		InputEvent e;
+		InputKey pressed = InputKeyMAX;
+		while(true) {
+			furi_check(furi_message_queue_get(input, &e, FuriWaitForever) == FuriStatusOk);
+			if(e.type == InputTypePress) pressed = e.key;
+			if(e.type == InputTypeShort && e.key == pressed &&
+			   (e.key == InputKeyOk || e.key == InputKeyLeft || e.key == InputKeyBack))
+				break;
+		}
+		gray_display_set_overlay(display, NULL, NULL);
+		if(e.key != InputKeyLeft) return e.key == InputKeyOk;
+		calibration_run(display, frame, config, input, storage);
+	}
 }
 #endif

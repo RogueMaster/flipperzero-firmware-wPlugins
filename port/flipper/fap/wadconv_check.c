@@ -34,7 +34,7 @@ bool wadconv_ensure(Storage* storage, Gui* gui)
 		DialogsApp* dialogs = furi_record_open(RECORD_DIALOGS);
 		DialogMessage* message = dialog_message_alloc();
 		dialog_message_set_header(message, "Converter missing", 64, 2, AlignCenter, AlignTop);
-		dialog_message_set_text(message, "Reinstall the app\n(plugins/doom_ram_conv.fal)", 64, 32, AlignCenter,
+		dialog_message_set_text(message, "Reinstall the app\n(plugins/real_doom_conv.fal)", 64, 32, AlignCenter,
 		                        AlignCenter);
 		dialog_message_set_buttons(message, "Exit", NULL, NULL);
 		dialog_message_show(dialogs, message);
