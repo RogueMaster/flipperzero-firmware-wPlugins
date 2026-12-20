@@ -58,7 +58,7 @@ void seader_scene_read_uhf_result_on_enter(void* context) {
         if(!seader->uhf_relock_success) {
             if(seader->read_error[0]) {
                 seader_uhf_result_error_lines(seader->read_error, line2, line3);
-                furi_string_set(line3, seader_label_keep_tag);
+                if(furi_string_empty(line3)) furi_string_set(line3, seader_label_keep_tag);
             } else {
                 furi_string_set(line3, seader_label_retry_relock);
             }
