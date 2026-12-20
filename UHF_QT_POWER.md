@@ -28,6 +28,15 @@ start of each UHF visit and requires both acknowledgments. This prevents the mod
 timed sleep and IDLE transitions during a visit, but does not keep a tag powered
 between operations.
 
+Select mode `0x01` was also tested to suppress Select before each tag operation.
+The module first accepted an exact 128-bit TID mask, then acknowledged `12 01`.
+An authenticated QT Read confirmed this bench tag was public (`0x4000`). The
+volatile private write returned `E6/00` for the expected EPC, but an immediate
+QT Read returned `0x4000` and a private TID read returned `FF/A3`. The session
+ended with RF off and Select mode restored to `0x02`. The complete exchange is
+in `lib/host_tests/vectors/uhf_current_test_credential_select_mode_01.json`.
+Suppressing automatic Select alone did not preserve the temporary QT state.
+
 At 26 dBm with US hopping still enabled, power readback was `0x0A28`. The reported
 channel changed from `0x2E` to `0x25` to `0x1C` during the QT sequence. The volatile
 write again acknowledged, but its immediate readback was `0x4000` and private reads
