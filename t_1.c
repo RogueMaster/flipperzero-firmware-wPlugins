@@ -179,7 +179,7 @@ void seader_send_t1_scratchpad(
     seader_ccid_XfrBlock(seader_uart, frame, frame_len);
 }
 
-void seader_send_t1(SeaderUartBridge* seader_uart, uint8_t* apdu, size_t len) {
+bool seader_send_t1(SeaderUartBridge* seader_uart, uint8_t* apdu, size_t len) {
     SeaderT1State* t1 = seader_t1_state(seader_uart);
     uint8_t ifsc = t1->ifsc;
 
@@ -195,10 +195,16 @@ void seader_send_t1(SeaderUartBridge* seader_uart, uint8_t* apdu, size_t len) {
         if(in_scratchpad && len <= ifsc) {
             seader_send_t1_scratchpad(seader_uart, seader_next_dpcb(seader_uart), apdu, len);
             t1->last_tx_len = len;
-            return;
+            return true;
         }
 
         t1->tx_buffer = bit_buffer_alloc(len);
+        if(t1->tx_buffer == NULL) {
+#ifndef SEADER_HOST_TEST
+            SEADER_LOG_E(TAG, "T=1 transmit buffer unavailable");
+#endif
+            return false;
+        }
         bit_buffer_copy_bytes(t1->tx_buffer, apdu, len);
         t1->tx_buffer_offset = 0;
     }
@@ -218,6 +224,7 @@ void seader_send_t1(SeaderUartBridge* seader_uart, uint8_t* apdu, size_t len) {
     seader_send_t1_chunk(seader_uart, pcb, chunk, copy_length);
     t1->last_tx_len = copy_length;
     t1->tx_buffer_offset += copy_length;
+    return true;
 }
 
 bool seader_recv_t1(Seader* seader, CCID_Message* message) {
@@ -285,14 +292,20 @@ bool seader_recv_t1(Seader* seader, CCID_Message* message) {
         return false;
 
     case SeaderT1ActionSendMoreData:
-        seader_send_t1(
-            seader_uart,
-            (uint8_t*)bit_buffer_get_data(t1->tx_buffer),
-            bit_buffer_get_size_bytes(t1->tx_buffer));
+        if(!seader_send_t1(
+               seader_uart,
+               (uint8_t*)bit_buffer_get_data(t1->tx_buffer),
+               bit_buffer_get_size_bytes(t1->tx_buffer))) {
+            seader_abort_active_read_with_reason(
+                seader, SeaderHfReadFailureReasonResourceExhausted, NULL);
+        }
         return false;
 
     case SeaderT1ActionRetransmit:
-        seader_send_t1(seader_uart, NULL, 0);
+        if(!seader_send_t1(seader_uart, NULL, 0)) {
+            seader_abort_active_read_with_reason(
+                seader, SeaderHfReadFailureReasonResourceExhausted, NULL);
+        }
         return false;
 
     case SeaderT1ActionResourceExhausted:

@@ -1408,11 +1408,6 @@ void seader_free(Seader* seader) {
         seader_test_watchdog_timer = NULL;
     }
 #endif
-    if(seader->worker) {
-        seader_worker_free(seader->worker);
-        seader->worker = NULL;
-    }
-
     seader_wiegand_plugin_release(seader);
 
     seader_hf_host_nfc_release(seader);
@@ -1422,6 +1417,10 @@ void seader_free(Seader* seader) {
     seader_ccid_power_off(seader->uart);
     seader_uart_free(seader->uart);
     seader->uart = NULL;
+    if(seader->worker) {
+        seader_worker_free(seader->worker);
+        seader->worker = NULL;
+    }
     seader_board_power_off(seader);
     seader_board_restore_external_bus(seader);
 

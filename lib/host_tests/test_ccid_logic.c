@@ -83,9 +83,41 @@ static MunitResult test_response_seq_match(const MunitParameter params[], void* 
     (void)fixture;
 
     /* CCID says responses use "the exact same sequence number contained in the command". */
-    munit_assert_true(seader_ccid_response_matches_pending(false, 0x00, 0xff));
+    munit_assert_false(seader_ccid_response_matches_pending(false, 0x00, 0xff));
     munit_assert_true(seader_ccid_response_matches_pending(true, 0x12, 0x12));
     munit_assert_false(seader_ccid_response_matches_pending(true, 0x12, 0x13));
+    return MUNIT_OK;
+}
+
+static MunitResult test_sec1210_rx_bounds_and_nak(const MunitParameter params[], void* fixture) {
+    (void)params;
+    (void)fixture;
+    munit_assert_true(seader_ccid_rx_length_valid(259U, 272U));
+    munit_assert_false(seader_ccid_rx_length_valid(260U, 272U));
+    munit_assert_false(seader_ccid_rx_length_valid(UINT32_MAX, 272U));
+    const uint8_t nak[] = {0x03U, 0x15U, 0x16U};
+    const uint8_t bad_nak[] = {0x03U, 0x15U, 0xE8U};
+    munit_assert_true(seader_ccid_nak_valid(nak));
+    munit_assert_false(seader_ccid_nak_valid(bad_nak));
+    return MUNIT_OK;
+}
+
+static MunitResult test_reply_policy_keeps_only_current_extension(
+    const MunitParameter params[], void* fixture) {
+    (void)params;
+    (void)fixture;
+    munit_assert_int(
+        seader_ccid_reply_decide(false, 4U, 4U, 0U, 0U), ==, SeaderCcidReplyStale);
+    munit_assert_int(
+        seader_ccid_reply_decide(true, 4U, 3U, 0U, 0U), ==, SeaderCcidReplyStale);
+    munit_assert_int(
+        seader_ccid_reply_decide(true, 4U, 4U, 0x80U, 2U), ==, SeaderCcidReplyWait);
+    munit_assert_int(
+        seader_ccid_reply_decide(true, 4U, 4U, 0x41U, 0U), ==, SeaderCcidReplyFailed);
+    munit_assert_int(
+        seader_ccid_reply_decide(true, 4U, 4U, 0x41U, 0xFEU), ==, SeaderCcidReplyFailed);
+    munit_assert_int(
+        seader_ccid_reply_decide(true, 4U, 4U, 0U, 0U), ==, SeaderCcidReplySuccess);
     return MUNIT_OK;
 }
 
@@ -243,6 +275,8 @@ static MunitResult test_control_frame_size_includes_transport_header(
 }
 
 static MunitTest test_ccid_cases[] = {
+    {(char*)"/response/current-extension-policy", test_reply_policy_keeps_only_current_extension, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {(char*)"/frame/rx-bounds-and-nak", test_sec1210_rx_bounds_and_nak, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/atr/sec1210-t1-parameters",
      test_sec1210_atr_t1_parameters,
      NULL,

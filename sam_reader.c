@@ -181,7 +181,12 @@ static bool seader_reader_relay_once(
 
     SeaderUartBridge* uart = seader->uart;
     if(uart->T == 1) {
-        seader_send_t1(uart, (uint8_t*)apdu, apdu_len);
+        if(!seader_send_t1(uart, (uint8_t*)apdu, apdu_len)) {
+            furi_mutex_acquire(reader->lock, FuriWaitForever);
+            reader->waiting = false;
+            furi_mutex_release(reader->lock);
+            return false;
+        }
     } else {
         seader_ccid_XfrBlock(uart, (uint8_t*)apdu, apdu_len);
     }

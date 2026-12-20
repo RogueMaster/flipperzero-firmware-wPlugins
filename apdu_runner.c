@@ -68,7 +68,11 @@ bool seader_apdu_runner_send_next_line(Seader* seader) {
 
     apdu_runner_ctx->current_line++;
     if(seader_uart->T == 1) {
-        seader_send_t1(seader_uart, apdu, len);
+        if(!seader_send_t1(seader_uart, apdu, len)) {
+            furi_string_free(line);
+            seader_apdu_runner_cleanup(seader, SeaderWorkerEventAPDURunnerError);
+            return false;
+        }
     } else {
         seader_ccid_XfrBlock(seader_uart, apdu, len);
     }

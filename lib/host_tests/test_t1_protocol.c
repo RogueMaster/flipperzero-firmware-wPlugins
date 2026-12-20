@@ -265,6 +265,45 @@ static MunitResult test_recv_chained_i_block_oom_returns_error(
     return MUNIT_OK;
 }
 
+static MunitResult test_recv_chain_capacity_preserves_sequence(
+    const MunitParameter params[], void* fixture) {
+    (void)params;
+    (void)fixture;
+    munit_assert_true(seader_t1_chain_fits(510U, 2U));
+    munit_assert_false(seader_t1_chain_fits(510U, 3U));
+
+    SeaderT1State t1 = {.ifsd = SEADER_T1_IFS_DEFAULT, .recv_pcb = 0U};
+    uint8_t previous[510] = {0};
+    t1.rx_buffer = bit_buffer_alloc(SEADER_T1_CHAIN_CAPACITY);
+    munit_assert_not_null(t1.rx_buffer);
+    bit_buffer_copy_bytes(t1.rx_buffer, previous, sizeof(previous));
+    uint8_t final[] = {0x00U, 0x00U, 0x03U, 0xAAU, 0xBBU, 0xCCU, 0x00U};
+    seader_add_lrc(final, sizeof(final) - 1U);
+    uint8_t* apdu = NULL;
+    size_t apdu_len = 0U;
+    munit_assert_int(
+        seader_t1_handle_block(&t1, final, sizeof(final), &apdu, &apdu_len),
+        ==, SeaderT1ActionResourceExhausted);
+    munit_assert_uint8(t1.recv_pcb, ==, 0U);
+    munit_assert_size(bit_buffer_get_size_bytes(t1.rx_buffer), ==, sizeof(previous));
+    bit_buffer_free(t1.rx_buffer);
+    return MUNIT_OK;
+}
+
+static MunitResult test_send_allocation_failure_is_reported(
+    const MunitParameter params[], void* fixture) {
+    (void)params;
+    (void)fixture;
+    SeaderUartBridge uart = {0};
+    uint8_t apdu[] = {0x00U, 0xA4U, 0x04U, 0x00U};
+    t1_host_test_reset();
+    bit_buffer_test_fail_next_alloc(true);
+    munit_assert_false(seader_send_t1(&uart, apdu, sizeof(apdu)));
+    munit_assert_null(uart.t1.tx_buffer);
+    munit_assert_size(g_t1_host_test_state.xfrblock_call_count, ==, 0U);
+    return MUNIT_OK;
+}
+
 static MunitResult test_recv_r_block_nack_retransmits(const MunitParameter params[], void* fixture) {
     (void)params;
     (void)fixture;
@@ -420,6 +459,8 @@ static MunitResult test_recv_live_sam_card_detected(
 }
 
 static MunitTest test_t1_regression_cases[] = {
+    {(char*)"/send/allocation-failure", test_send_allocation_failure_is_reported, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {(char*)"/receive/chain-capacity", test_recv_chain_capacity_preserves_sequence, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/recv/wtx-request-responds",
      test_recv_wtx_request_responds,
      NULL,

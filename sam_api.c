@@ -484,7 +484,7 @@ static bool seader_send_apdu(
     log_hex("RAW TX APDU", apdu, length);
 
     if(seader_uart->T == 1) {
-        seader_send_t1(seader_uart, apdu, length);
+        if(!seader_send_t1(seader_uart, apdu, length)) return false;
     } else {
         seader_ccid_XfrBlock(seader_uart, apdu, length);
     }

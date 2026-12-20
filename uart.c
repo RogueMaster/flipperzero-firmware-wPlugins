@@ -25,7 +25,13 @@ static void seader_uart_on_irq_rx_dma_cb(
                 handle,
                 data,
                 (size > FURI_HAL_SERIAL_DMA_BUFFER_SIZE) ? FURI_HAL_SERIAL_DMA_BUFFER_SIZE : size);
-            furi_stream_buffer_send(seader_uart->rx_stream, data, ret, 0);
+            if(ret == 0U) {
+                seader_uart->rx_overflow = true;
+                break;
+            }
+            if(furi_stream_buffer_send(seader_uart->rx_stream, data, ret, 0) != ret) {
+                seader_uart->rx_overflow = true;
+            }
             size -= ret;
         };
         furi_thread_flags_set(furi_thread_get_id(seader_uart->thread), WorkerEvtRxDone);
@@ -75,8 +81,8 @@ size_t seader_uart_process_buffer(Seader* seader, uint8_t* cmd, size_t cmd_len) 
 }
 
 int32_t seader_uart_worker(void* context) {
-    Seader* seader = (Seader*)context;
-    SeaderUartBridge* seader_uart = seader->uart;
+    SeaderUartBridge* seader_uart = (SeaderUartBridge*)context;
+    Seader* seader = seader_uart->owner;
     furi_thread_set_current_priority(FuriThreadPriorityHighest);
 
     memcpy(&seader_uart->cfg, &seader_uart->cfg_new, sizeof(SeaderUartConfig));
@@ -86,7 +92,7 @@ int32_t seader_uart_worker(void* context) {
         furi_message_queue_alloc(SEADER_UART_TX_QUEUE_DEPTH, sizeof(SeaderUartTxFrame));
 
     seader_uart->tx_thread = furi_thread_alloc_ex(
-        "SeaderUartTxWorker", SEADER_UART_TX_WORKER_STACK_SIZE, seader_uart_tx_thread, seader);
+        "SeaderUartTxWorker", SEADER_UART_TX_WORKER_STACK_SIZE, seader_uart_tx_thread, seader_uart);
 
 #ifdef SEADER_USB_TEST_MODE
     seader_test_bridge_bind_sam(seader_uart->rx_stream, seader_uart->thread);
@@ -101,8 +107,13 @@ int32_t seader_uart_worker(void* context) {
     size_t cmd_len = 0;
 
     while(1) {
+        seader_ccid_poll_timeouts(seader, seader_uart);
         uint32_t events =
-            furi_thread_flags_wait(WORKER_ALL_RX_EVENTS, FuriFlagWaitAny, FuriWaitForever);
+            furi_thread_flags_wait(WORKER_ALL_RX_EVENTS, FuriFlagWaitAny, furi_ms_to_ticks(1000U));
+        if(events == FuriFlagErrorTimeout) {
+            seader_ccid_poll_timeouts(seader, seader_uart);
+            continue;
+        }
         if(events & FuriFlagError) {
             SEADER_LOG_E(
                 TAG,
@@ -118,6 +129,13 @@ int32_t seader_uart_worker(void* context) {
             break;
         }
         if(events & (WorkerEvtRxDone | WorkerEvtSamTxComplete)) {
+            if(seader_uart->rx_overflow) {
+                SEADER_LOG_W(TAG, "RX overflow; discarding partial CCID frame");
+                seader_uart->rx_overflow = false;
+                cmd_len = 0;
+                furi_stream_buffer_reset(seader_uart->rx_stream);
+                continue;
+            }
             if(cmd_len >= sizeof(cmd)) {
                 SEADER_LOG_I(TAG, "RX buffer full, resetting");
                 memset(cmd, 0, sizeof(cmd));
@@ -191,6 +209,7 @@ bool seader_uart_tx_enqueue(SeaderUartBridge* seader_uart, const uint8_t* data, 
 
 SeaderUartBridge* seader_uart_enable(SeaderUartConfig* cfg, Seader* seader) {
     SeaderUartBridge* seader_uart = calloc(1, sizeof(SeaderUartBridge));
+    seader_uart->owner = seader;
 
     seader_uart->T = 1;
     seader_t_1_reset(seader_uart);
@@ -199,15 +218,19 @@ SeaderUartBridge* seader_uart_enable(SeaderUartConfig* cfg, Seader* seader) {
     memcpy(&(seader_uart->cfg_new), cfg, sizeof(SeaderUartConfig));
 
     seader_uart->thread = furi_thread_alloc_ex(
-        "SeaderUartWorker", SEADER_UART_WORKER_STACK_SIZE, seader_uart_worker, seader);
+        "SeaderUartWorker", SEADER_UART_WORKER_STACK_SIZE, seader_uart_worker, seader_uart);
 
+    seader->uart = seader_uart;
+    seader->worker->uart = seader_uart;
     furi_thread_start(seader_uart->thread);
     return seader_uart;
 }
 
 int32_t seader_uart_tx_thread(void* context) {
-    Seader* seader = (Seader*)context;
-    SeaderUartBridge* seader_uart = seader->uart;
+    SeaderUartBridge* seader_uart = (SeaderUartBridge*)context;
+#ifdef SEADER_USB_TEST_MODE
+    Seader* seader = seader_uart->owner;
+#endif
 
     furi_thread_set_current_priority(FuriThreadPriorityHighest);
     while(1) {

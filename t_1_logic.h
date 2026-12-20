@@ -58,7 +58,10 @@ typedef struct {
 enum {
     SEADER_T1_IFS_DEFAULT = 32,
     SEADER_T1_IFS_MAX = 254,
+    SEADER_T1_CHAIN_CAPACITY = 512,
 };
+
+bool seader_t1_chain_fits(size_t used, size_t incoming);
 
 uint8_t seader_t1_next_pcb(uint8_t current_pcb);
 bool seader_t1_apdu_in_scratchpad(const uint8_t* tx_buf, size_t tx_buf_size, const uint8_t* apdu);

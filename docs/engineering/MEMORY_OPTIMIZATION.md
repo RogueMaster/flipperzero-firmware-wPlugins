@@ -8,12 +8,12 @@ sections, not peak heap or the size of the packaged FAP. For the diagnostic buil
 run `SEADER_USB_TEST_MODE=1 SEADER_RESOURCE_TRANSITION_LOG=1 ufbt` followed by
 `python3 tools/check_fap_ram.py diagnostic`. CI runs both gates.
 
-On the local release SDK at `3823ebd`, the normal core is **80,345 / 81,920 bytes**.
-The diagnostic core is **87,924 / 92,160 bytes**. Individually loadable plugin
-sections are loclass **4,712**, HF **6,780**, UHF **8,501**, USB SAM reader **3,480**,
+On the local release SDK after the SEC1210 reliability changes, the normal core is
+**81,337 / 81,920 bytes**. The diagnostic core is **88,900 / 92,160 bytes**.
+Individually loadable plugin sections are loclass **4,712**, HF **6,780**, UHF **about 8,500**, USB SAM reader **3,480**,
 and Wiegand **1,160** bytes. These numbers depend on the SDK and build options;
 rerun the commands after changing code or dependencies. The normal core has only
-1,575 bytes of margin under its current gate.
+583 bytes of margin under its current gate.
 
 ## Runtime evidence and limits
 
@@ -33,9 +33,8 @@ The worker owns four 258-byte APDU payload slots plus their lengths, and has a
 4 KiB stack. The SEC1210 UART path also retains a 272-byte RX stream, two
 272-byte TX queue frames, a 272-byte bridge TX buffer, and a 272-byte RX frame
 buffer on its 3 KiB worker stack. T=1 chained transmit and receive paths allocate
-`BitBuffer` objects and copy APDUs. The receive buffer starts at 512 bytes, and
-the append path does not check remaining capacity before calling an API that
-requires it. Add a tested bound before changing that storage. These are candidates
+`BitBuffer` objects and copy APDUs. The receive buffer has a tested 512-byte
+capacity check, and allocation failure is returned to callers. These are candidates
 for bounded, mode-owned storage after measuring maximum simultaneous APDU use and
 chained response size.
 The SEC1210 silicon's 261-byte smart-card FIFO is not a documented limit for the

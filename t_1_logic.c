@@ -25,6 +25,10 @@ size_t seader_t1_chunk_length(size_t total_length, size_t offset, uint8_t ifsc) 
     return remaining > ifsc ? ifsc : remaining;
 }
 
+bool seader_t1_chain_fits(size_t used, size_t incoming) {
+    return used <= SEADER_T1_CHAIN_CAPACITY && incoming <= SEADER_T1_CHAIN_CAPACITY - used;
+}
+
 bool seader_t1_validate_block(const uint8_t* block, size_t dw_length) {
     if(!block || dw_length < 4) {
         return false;
@@ -133,8 +137,6 @@ SeaderT1Action seader_t1_handle_block(
         if(LEN > t1->ifsd) {
             return SeaderT1ActionSendNak;
         }
-        t1->recv_pcb = seader_t1_next_pcb(t1->recv_pcb);
-
         if(t1->tx_buffer != NULL) {
             bit_buffer_free(t1->tx_buffer);
             t1->tx_buffer = NULL;
@@ -143,16 +145,22 @@ SeaderT1Action seader_t1_handle_block(
         }
 
         if(t1->rx_buffer != NULL) {
+            if(!seader_t1_chain_fits(bit_buffer_get_size_bytes(t1->rx_buffer), LEN)) {
+                return SeaderT1ActionResourceExhausted;
+            }
             bit_buffer_append_bytes(t1->rx_buffer, payload + 3, LEN);
+            t1->recv_pcb = seader_t1_next_pcb(t1->recv_pcb);
             *apdu_out = (uint8_t*)bit_buffer_get_data(t1->rx_buffer);
             *apdu_len_out = bit_buffer_get_size_bytes(t1->rx_buffer);
             return SeaderT1ActionDeliverAPDU;
         }
 
         if(LEN == 0) {
+            t1->recv_pcb = seader_t1_next_pcb(t1->recv_pcb);
             return SeaderT1ActionNone;
         }
 
+        t1->recv_pcb = seader_t1_next_pcb(t1->recv_pcb);
         *apdu_out = (uint8_t*)payload + 3;
         *apdu_len_out = LEN;
         return SeaderT1ActionDeliverAPDU;
@@ -161,14 +169,18 @@ SeaderT1Action seader_t1_handle_block(
         if(LEN > t1->ifsd) {
             return SeaderT1ActionSendNak;
         }
-        t1->recv_pcb = seader_t1_next_pcb(t1->recv_pcb);
+        if(!seader_t1_chain_fits(
+               t1->rx_buffer ? bit_buffer_get_size_bytes(t1->rx_buffer) : 0U, LEN)) {
+            return SeaderT1ActionResourceExhausted;
+        }
         if(t1->rx_buffer == NULL) {
-            t1->rx_buffer = bit_buffer_alloc(512);
+            t1->rx_buffer = bit_buffer_alloc(SEADER_T1_CHAIN_CAPACITY);
             if(t1->rx_buffer == NULL) {
                 return SeaderT1ActionResourceExhausted;
             }
         }
         bit_buffer_append_bytes(t1->rx_buffer, payload + 3, LEN);
+        t1->recv_pcb = seader_t1_next_pcb(t1->recv_pcb);
         return SeaderT1ActionSendAck;
 
     } else if((rPCB & SEADER_T1_PCB_R_BLOCK) == SEADER_T1_PCB_R_BLOCK) {

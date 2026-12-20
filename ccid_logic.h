@@ -15,6 +15,13 @@ typedef struct {
     SeaderCcidDecodedCommandStatus command_status;
 } SeaderCcidStatus;
 
+typedef enum {
+    SeaderCcidReplyStale,
+    SeaderCcidReplyWait,
+    SeaderCcidReplyFailed,
+    SeaderCcidReplySuccess,
+} SeaderCcidReplyDecision;
+
 typedef struct {
     uint8_t fi_di;
     uint8_t guard_time;
@@ -44,7 +51,15 @@ bool seader_ccid_data_in_scratchpad(
     const uint8_t* data,
     size_t payload_len);
 SeaderCcidStatus seader_ccid_decode_status(uint8_t status);
+SeaderCcidReplyDecision seader_ccid_reply_decide(
+    bool pending,
+    uint8_t expected_seq,
+    uint8_t response_seq,
+    uint8_t status,
+    uint8_t error);
 uint32_t seader_ccid_decode_le32(const uint8_t bytes[4]);
+bool seader_ccid_rx_length_valid(uint32_t payload_len, size_t capacity);
+bool seader_ccid_nak_valid(const uint8_t bytes[3]);
 bool seader_ccid_response_matches_pending(bool pending, uint8_t expected_seq, uint8_t response_seq);
 size_t seader_ccid_find_frame_start(
     const uint8_t* data,

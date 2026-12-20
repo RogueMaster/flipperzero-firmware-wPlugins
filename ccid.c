@@ -26,7 +26,9 @@ static uint8_t seader_ccid_current_slot(SeaderUartBridge* seader_uart) {
 }
 
 static void seader_ccid_reset_slot_sequence(SeaderUartBridge* seader_uart, uint8_t slot) {
-    seader_ccid_slot_state(seader_uart, slot)->sequence = 0;
+    SeaderCcidSlotState* state = seader_ccid_slot_state(seader_uart, slot);
+    state->sequence = 0;
+    state->pending = false;
 }
 
 static uint8_t seader_ccid_next_sequence(SeaderUartBridge* seader_uart, uint8_t slot) {
@@ -38,7 +40,33 @@ static void
     seader_ccid_publish_tx_frame(SeaderUartBridge* seader_uart, const uint8_t* frame, size_t len) {
     if(!seader_uart_tx_enqueue(seader_uart, frame, len)) {
         SEADER_LOG_E(TAG, "Failed to queue CCID frame len=%u", (unsigned)len);
+        if(frame[7] < SEADER_CCID_SLOT_COUNT &&
+           frame[2] == CCID_MESSAGE_TYPE_PC_TO_RDR_ICC_POWER_ON) {
+            seader_ccid_slot_state(seader_uart, frame[7])->powered = false;
+        }
+        return;
     }
+    if(frame != seader_uart->tx_buf) memcpy(seader_uart->tx_buf, frame, len);
+    seader_uart->tx_len = len;
+    seader_uart->ccid.nak_retries = 0;
+    SeaderCcidSlotState* slot = seader_ccid_slot_state(seader_uart, frame[7]);
+    slot->pending = true;
+    slot->pending_sequence = frame[8];
+    switch(frame[2]) {
+    case CCID_MESSAGE_TYPE_PC_TO_RDR_ICC_POWER_ON:
+    case CCID_MESSAGE_TYPE_PC_TO_RDR_XFR_BLOCK:
+        slot->pending_response_type = CCID_MESSAGE_TYPE_RDR_TO_PC_DATA_BLOCK;
+        break;
+    case CCID_MESSAGE_TYPE_PC_TO_RDR_SET_PARAMETERS:
+    case CCID_MESSAGE_TYPE_PC_TO_RDR_GET_PARAMETERS:
+        slot->pending_response_type = CCID_MESSAGE_TYPE_RDR_TO_PC_PARAMETERS;
+        break;
+    default:
+        slot->pending_response_type = CCID_MESSAGE_TYPE_RDR_TO_PC_SLOT_STATUS;
+        break;
+    }
+    slot->pending_since_tick = furi_get_tick();
+    if(slot->pending_since_tick == 0U) slot->pending_since_tick = 1U;
 }
 
 static size_t seader_ccid_build_control_frame_lrc(uint8_t* frame, size_t frame_len) {
@@ -99,8 +127,10 @@ void seader_ccid_check_for_sam(SeaderUartBridge* seader_uart) {
     ccid_state->t1_unanswered = false;
     ccid_state->ta1_fidi = false;
     ccid_state->cold_reset = false;
+    ccid_state->nak_retries = 0;
     for(size_t slot = 0; slot < SEADER_CCID_SLOT_COUNT; slot++) {
         ccid_state->slots[slot].powered = false;
+        ccid_state->slots[slot].pending = false;
     }
     seader_ccid_GetSlotStatus(seader_uart, 0);
 }
@@ -253,6 +283,20 @@ void seader_ccid_XfrBlockToSlot(
     seader_ccid_publish_tx_frame(seader_uart, frame, seader_uart->tx_len);
 }
 
+void seader_ccid_poll_timeouts(Seader* seader, SeaderUartBridge* uart) {
+    const uint32_t now = furi_get_tick();
+    for(uint8_t i = 0U; i < SEADER_CCID_SLOT_COUNT; ++i) {
+        SeaderCcidSlotState* slot = &uart->ccid.slots[i];
+        if(seader_ccid_pending_timed_out(
+               slot->pending, slot->pending_since_tick, now, furi_ms_to_ticks(30000U))) {
+            slot->pending = false;
+            if(seader->worker->callback) {
+                seader->worker->callback(SeaderWorkerEventSamMissing, seader->worker->context);
+            }
+        }
+    }
+}
+
 size_t seader_ccid_process(Seader* seader, uint8_t* cmd, size_t cmd_len) {
     SeaderUartBridge* seader_uart = seader_ccid_active_uart(seader);
     SeaderWorker* seader_worker = seader->worker;
@@ -281,6 +325,7 @@ size_t seader_ccid_process(Seader* seader, uint8_t* cmd, size_t cmd_len) {
                 SEADER_VERBOSE_D(TAG, "Card Removed (0)");
                 // SAM or not: the next card gets its power on
                 ccid_state->slots[0].powered = false;
+                ccid_state->slots[0].pending = false;
                 if(ccid_state->has_sam && ccid_state->sam_slot == 0) {
                     ccid_state->has_sam = false;
                     ccid_state->retries = 3;
@@ -309,6 +354,7 @@ size_t seader_ccid_process(Seader* seader, uint8_t* cmd, size_t cmd_len) {
                 SEADER_VERBOSE_D(TAG, "Card Removed (1)");
                 // SAM or not: the next card gets its power on
                 ccid_state->slots[1].powered = false;
+                ccid_state->slots[1].pending = false;
                 if(ccid_state->has_sam && ccid_state->sam_slot == 1) {
                     ccid_state->has_sam = false;
                     ccid_state->retries = 3;
@@ -325,8 +371,18 @@ size_t seader_ccid_process(Seader* seader, uint8_t* cmd, size_t cmd_len) {
     }
 
     while(cmd_len >= 3 && cmd[0] == SYNC && cmd[1] == NAK) {
-        // 031516
-        SEADER_LOG_W(TAG, "NAK");
+        uint8_t last_slot = seader_uart->tx_buf[7];
+        if(seader_ccid_nak_valid(cmd) && ccid_state->nak_retries < 2U &&
+           seader_uart->tx_len >= 13U && last_slot < SEADER_CCID_SLOT_COUNT &&
+           ccid_state->slots[last_slot].pending &&
+           ccid_state->slots[last_slot].pending_sequence == seader_uart->tx_buf[8]) {
+            ccid_state->nak_retries++;
+            if(!seader_uart_tx_enqueue(seader_uart, seader_uart->tx_buf, seader_uart->tx_len)) {
+                SEADER_LOG_W(TAG, "NAK retransmit queue full");
+            }
+        } else {
+            SEADER_LOG_W(TAG, "Invalid or repeated NAK");
+        }
         cmd += 3;
         cmd_len -= 3;
         message.consumed += 3;
@@ -349,11 +405,17 @@ size_t seader_ccid_process(Seader* seader, uint8_t* cmd, size_t cmd_len) {
         message.bError = ccid[8];
         message.payload = ccid + 10;
 
-        if(cmd_len < 2 + 10 + message.dwLength + 1) {
+        if(!seader_ccid_rx_length_valid(message.dwLength, SEADER_UART_RX_BUF_SIZE) ||
+           message.bSlot >= SEADER_CCID_SLOT_COUNT) {
+            SEADER_LOG_W(TAG, "Invalid CCID length or slot");
+            return message.consumed + 1U;
+        }
+        const size_t frame_len = 13U + (size_t)message.dwLength;
+        if(cmd_len < frame_len) {
             // Incomplete
             return message.consumed;
         }
-        message.consumed += 2 + 10 + message.dwLength + 1;
+        message.consumed += frame_len;
 
         if(seader_validate_lrc(cmd, 2 + 10 + message.dwLength + 1) == false) {
             SEADER_LOG_W(
@@ -365,26 +427,35 @@ size_t seader_ccid_process(Seader* seader, uint8_t* cmd, size_t cmd_len) {
             return message.consumed;
         }
 
-        //0306 81 00000000 0000 0200 01 87
-        //0306 81 00000000 0000 0100 01 84
-        if(message.bMessageType == CCID_MESSAGE_TYPE_RDR_TO_PC_SLOT_STATUS) {
-            uint8_t status = (message.bStatus & BMICCSTATUS_MASK);
-            if(status == 0 || status == 1) {
-                seader_ccid_IccPowerOn(seader_uart, message.bSlot);
-                return message.consumed;
-            } else if(status == CCID_ICC_STATUS_NOT_PRESENT) {
-                SEADER_LOG_W(TAG, "No ICC is present [retries %d]", ccid_state->retries);
-                if(ccid_state->retries-- > 1 && ccid_state->has_sam == false) {
-                    furi_delay_ms(100);
-                    seader_ccid_GetSlotStatus(seader_uart, ccid_state->retries % 2);
-                } else {
-                    if(seader_worker->callback) {
-                        seader_worker->callback(
-                            SeaderWorkerEventSamMissing, seader_worker->context);
-                    }
+        SeaderCcidSlotState* slot = seader_ccid_slot_state(seader_uart, message.bSlot);
+        SeaderCcidReplyDecision reply = seader_ccid_reply_decide(
+            slot->pending, slot->pending_sequence, message.bSeq, message.bStatus, message.bError);
+        if(reply == SeaderCcidReplyStale) {
+            SEADER_LOG_W(TAG, "Stale CCID response");
+            return message.consumed;
+        }
+        if(message.bMessageType != slot->pending_response_type) {
+            SEADER_LOG_W(TAG, "Unexpected CCID response type");
+            return message.consumed;
+        }
+        SeaderCcidStatus status = seader_ccid_decode_status(message.bStatus);
+        if(reply == SeaderCcidReplyWait) {
+            if(seader_ccid_pending_timed_out(
+                   true, slot->pending_since_tick, furi_get_tick(), furi_ms_to_ticks(30000U))) {
+                slot->pending = false;
+                if(seader_worker->callback) {
+                    seader_worker->callback(SeaderWorkerEventSamMissing, seader_worker->context);
                 }
-                return message.consumed;
             }
+            return message.consumed;
+        }
+        slot->pending = false;
+        if(reply == SeaderCcidReplyFailed && message.bError == 0U) {
+            SEADER_LOG_W(TAG, "CCID command failed without error code");
+            if(seader_worker->callback) {
+                seader_worker->callback(SeaderWorkerEventSamMissing, seader_worker->context);
+            }
+            return message.consumed;
         }
 
         //0306 80 00000000 0001 42fe 00 38
@@ -411,7 +482,7 @@ size_t seader_ccid_process(Seader* seader, uint8_t* cmd, size_t cmd_len) {
                 ccid_state->ta1_fidi = true;
                 ccid_state->has_sam = false;
                 seader_ccid_IccPowerOff(seader_uart, message.bSlot);
-                return cmd_len;
+                return message.consumed;
             }
             // no ATR: one cold reset, a reader can keep the slot active after a failed power on
             if(message.bError == CCID_ERROR_ICC_MUTE && !ccid_state->has_sam &&
@@ -419,7 +490,7 @@ size_t seader_ccid_process(Seader* seader, uint8_t* cmd, size_t cmd_len) {
                !ccid_state->cold_reset) {
                 ccid_state->cold_reset = true;
                 seader_ccid_IccPowerOff(seader_uart, message.bSlot);
-                return cmd_len;
+                return message.consumed;
             }
             switch(message.bError) {
             case CCID_ERROR_ICC_MUTE:
@@ -432,9 +503,24 @@ size_t seader_ccid_process(Seader* seader, uint8_t* cmd, size_t cmd_len) {
                 SEADER_LOG_W(TAG, "Unhandled CCID error %02x", message.bError);
                 break;
             }
-            message.consumed = cmd_len;
             if(seader_worker->callback) {
                 seader_worker->callback(SeaderWorkerEventSamMissing, seader_worker->context);
+            }
+            return message.consumed;
+        }
+
+        if(message.bMessageType == CCID_MESSAGE_TYPE_RDR_TO_PC_SLOT_STATUS) {
+            uint8_t icc_status = status.icc_status;
+            if(icc_status == 0U || icc_status == 1U) {
+                seader_ccid_IccPowerOn(seader_uart, message.bSlot);
+            } else if(icc_status == CCID_ICC_STATUS_NOT_PRESENT) {
+                SEADER_LOG_W(TAG, "No ICC is present [retries %d]", ccid_state->retries);
+                if(ccid_state->retries-- > 1 && !ccid_state->has_sam) {
+                    furi_delay_ms(100);
+                    seader_ccid_GetSlotStatus(seader_uart, ccid_state->retries % 2);
+                } else if(seader_worker->callback) {
+                    seader_worker->callback(SeaderWorkerEventSamMissing, seader_worker->context);
+                }
             }
             return message.consumed;
         }

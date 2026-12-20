@@ -91,13 +91,40 @@ SeaderCcidStatus seader_ccid_decode_status(uint8_t status) {
     return decoded;
 }
 
+SeaderCcidReplyDecision seader_ccid_reply_decide(
+    bool pending,
+    uint8_t expected_seq,
+    uint8_t response_seq,
+    uint8_t status,
+    uint8_t error) {
+    if(!seader_ccid_response_matches_pending(pending, expected_seq, response_seq)) {
+        return SeaderCcidReplyStale;
+    }
+    SeaderCcidStatus decoded = seader_ccid_decode_status(status);
+    if(decoded.command_status == SeaderCcidDecodedCommandStatusTimeExtension) {
+        return SeaderCcidReplyWait;
+    }
+    if(decoded.command_status != SeaderCcidDecodedCommandStatusProcessed || error != 0U) {
+        return SeaderCcidReplyFailed;
+    }
+    return SeaderCcidReplySuccess;
+}
+
 uint32_t seader_ccid_decode_le32(const uint8_t bytes[4]) {
     return ((uint32_t)bytes[0]) | ((uint32_t)bytes[1] << 8U) | ((uint32_t)bytes[2] << 16U) |
            ((uint32_t)bytes[3] << 24U);
 }
 
+bool seader_ccid_rx_length_valid(uint32_t payload_len, size_t capacity) {
+    return capacity >= 13U && payload_len <= capacity - 13U;
+}
+
+bool seader_ccid_nak_valid(const uint8_t bytes[3]) {
+    return bytes && (uint8_t)(bytes[0] ^ bytes[1] ^ bytes[2]) == 0U;
+}
+
 bool seader_ccid_response_matches_pending(bool pending, uint8_t expected_seq, uint8_t response_seq) {
-    return !pending || (expected_seq == response_seq);
+    return pending && expected_seq == response_seq;
 }
 
 size_t seader_ccid_find_frame_start(
