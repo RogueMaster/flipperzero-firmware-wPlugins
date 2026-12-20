@@ -10,12 +10,12 @@ sample also remains in the global `seader_resource_crash_context` for a connecte
 
 While Seader runs, the development build copies the interrupt vector table to aligned RAM and
 temporarily hooks HardFault, MemManage, BusFault, and UsageFault. A hook writes one compact record
-to RTC backup register 3, then chains to the original firmware handler. Seader restores the
-original vector table before unloading.
+to `RTC->BKP19R`, then resets through `NVIC_SystemReset()`. Seader restores the original vector
+table before a normal unload.
 
-Register 3 is the firmware's deprecated LFS fingerprint slot. It is not an application-owned API.
-Using it is an intentional development-build tradeoff; the production build must keep the
-instrumentation define disabled.
+`BKP19R` is outside the firmware-owned `BKP0R` through `BKP7R` range, but it is still not an
+application-owned API. Using it is an intentional development-build tradeoff; the production
+build must keep the instrumentation define disabled.
 
 On the next Seader launch, `SeaderRes` logs the previous record and clears it:
 

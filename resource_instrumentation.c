@@ -132,7 +132,7 @@ void seader_resource_instrumentation_checkpoint(SeaderResourceCheckpoint checkpo
     seader_resource_metrics_observe(&seader_resource_metrics, heap_free, stack_free);
     seader_resource_crash_context.heap_free = heap_free;
     seader_resource_crash_context.heap_min_free = heap_min_free;
-    seader_resource_crash_context.stack_min_free = stack_free;
+    seader_resource_crash_context.stack_min_free = seader_resource_metrics.stack_min_free;
 }
 
 void seader_resource_instrumentation_report(void) {
