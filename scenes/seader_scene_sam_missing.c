@@ -22,7 +22,9 @@ void seader_scene_sam_missing_on_enter(void* context) {
         seader_board_status_detail_body(seader->board_status, retry_exhausted));
     furi_string_reset(seader->temp_strings[1]);
     furi_string_set_str(
-        seader->temp_strings[1], seader_board_status_detail_hint(seader->board_status));
+        seader->temp_strings[1],
+        seader->uhf_relock_warning ? "Retry board, then relock" :
+                                     seader_board_status_detail_hint(seader->board_status));
 
     widget_add_button_element(
         widget,
@@ -50,7 +52,8 @@ void seader_scene_sam_missing_on_enter(void* context) {
         AlignCenter,
         AlignCenter,
         FontPrimary,
-        seader_board_status_detail_title(seader->board_status));
+        seader->uhf_relock_warning ? seader_label_keep_tag :
+                                     seader_board_status_detail_title(seader->board_status));
     widget_add_text_box_element(
         widget,
         8,

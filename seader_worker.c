@@ -513,9 +513,7 @@ static void seader_worker_uhf_reading(Seader* seader) {
     SeaderWorkerEvent event = SeaderWorkerEventFail;
     bool finished = false;
     seader->uhf_relock_success = false;
-    seader->uhf_relock_warning = seader->uhf_read_mode == SeaderUhfReadModeRelock &&
-                                 seader->uhf_relock_target_len > 0U;
-    if(seader->uhf_read_mode != SeaderUhfReadModeRelock) seader->uhf_relock_target_len = 0U;
+    if(seader->uhf_relock_target_len > 0U) seader->uhf_relock_warning = true;
     seader->read_error[0] = '\0';
 
     SEADER_LOG_I(TAG, "UHF reading loop started mode=%d", seader->uhf_read_mode);

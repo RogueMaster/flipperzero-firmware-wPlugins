@@ -23,6 +23,8 @@ void seader_scene_read_uhf_menu_on_enter(void* context) {
 
     seader->uhf_read_mode = SeaderUhfReadModeNone;
     const bool module_present = seader_uhf_session_begin(seader);
+    // The menu only probes availability. Reacquire when a read actually starts.
+    if(module_present) seader_uhf_session_end(seader);
 
     submenu_reset(submenu);
     if(module_present) {
@@ -54,7 +56,10 @@ void seader_scene_read_uhf_menu_on_enter(void* context) {
                 seader);
         }
         submenu_set_selected_item(
-            submenu, scene_manager_get_scene_state(seader->scene_manager, SeaderSceneReadUhfMenu));
+            submenu,
+            seader->uhf_relock_warning && seader->uhf_relock_target_len ?
+                SubmenuIndexRelock :
+                scene_manager_get_scene_state(seader->scene_manager, SeaderSceneReadUhfMenu));
     } else {
         submenu_add_item(
             submenu,
@@ -91,7 +96,6 @@ bool seader_scene_read_uhf_menu_on_event(void* context, SceneManagerEvent event)
         }
 
         if(mode != SeaderUhfReadModeNone) {
-            seader->uhf_relock_target_len = 0U;
             scene_manager_set_scene_state(
                 seader->scene_manager, SeaderSceneReadUhfMenu, event.event);
             seader->uhf_read_mode = mode;
