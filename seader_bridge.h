@@ -38,6 +38,7 @@ typedef struct {
     bool pending;
     uint8_t pending_sequence;
     uint8_t pending_response_type;
+    uint8_t lrc_retries;
     uint32_t pending_since_tick;
 } SeaderCcidSlotState;
 

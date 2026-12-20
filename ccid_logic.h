@@ -4,6 +4,13 @@
 #include <stddef.h>
 #include <stdint.h>
 
+enum {
+    SEADER_CCID_HEADER_LEN = 12U
+};
+
+bool seader_ccid_take_retry(uint8_t* retries);
+bool seader_ccid_extend_deadline(uint32_t* started, uint32_t now, uint32_t timeout);
+
 typedef enum {
     SeaderCcidDecodedCommandStatusProcessed = 0,
     SeaderCcidDecodedCommandStatusFailed = 1,

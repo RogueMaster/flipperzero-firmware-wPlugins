@@ -31,6 +31,7 @@ typedef enum {
     SeaderT1ActionSendNak,
     SeaderT1ActionResourceExhausted,
     SeaderT1ActionError,
+    SeaderT1ActionWrongSequence,
 } SeaderT1Action;
 
 typedef struct BitBuffer BitBuffer;
@@ -48,6 +49,8 @@ typedef struct {
     uint8_t send_pcb;
     /* Last receive I-block sequence bit. */
     uint8_t recv_pcb;
+    uint8_t retries;
+    bool resynch_pending;
     BitBuffer* tx_buffer;
     size_t tx_buffer_offset;
     /* Length of the last transmitted chunk, used to roll back on NACK. */

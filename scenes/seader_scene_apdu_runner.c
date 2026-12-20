@@ -40,13 +40,14 @@ bool seader_scene_apdu_runner_on_event(void* context, SceneManagerEvent event) {
                 seader->scene_manager, SeaderSceneSamPresent);
             consumed = true;
         } else if(event.event == SeaderWorkerEventAPDURunnerUpdate) {
-            SeaderAPDURunnerContext apdu_runner_ctx = seader->apdu_runner_ctx;
+            furi_mutex_acquire(seader->worker->apdu_lock, FuriWaitForever);
             snprintf(
                 seader->apdu_runner_ctx.header,
                 sizeof(seader->apdu_runner_ctx.header),
                 "APDU Runner\n%d/%d",
-                apdu_runner_ctx.current_line + 1,
-                apdu_runner_ctx.total_lines);
+                seader->apdu_runner_ctx.current_line,
+                seader->apdu_runner_ctx.total_lines);
+            furi_mutex_release(seader->worker->apdu_lock);
             popup_set_header(popup, seader->apdu_runner_ctx.header, 68, 30, AlignLeft, AlignTop);
             consumed = true;
         } else if(event.event == SeaderWorkerEventAPDURunnerSuccess) {
@@ -72,4 +73,5 @@ void seader_scene_apdu_runner_on_exit(void* context) {
     // Clear view
     popup_reset(seader->popup);
     seader_worker_release(seader);
+    seader_apdu_runner_cancel(seader);
 }

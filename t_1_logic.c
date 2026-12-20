@@ -14,7 +14,7 @@ uint8_t seader_t1_next_pcb(uint8_t current_pcb) {
 }
 
 bool seader_t1_apdu_in_scratchpad(const uint8_t* tx_buf, size_t tx_buf_size, const uint8_t* apdu) {
-    return apdu >= tx_buf + 3 && apdu < tx_buf + tx_buf_size;
+    return (uintptr_t)apdu - (uintptr_t)tx_buf < tx_buf_size;
 }
 
 size_t seader_t1_chunk_length(size_t total_length, size_t offset, uint8_t ifsc) {
@@ -47,6 +47,8 @@ void seader_t1_reset_link_state(SeaderT1State* t1) {
         return;
     }
 
+    t1->retries = 0;
+    t1->resynch_pending = false;
     t1->send_pcb = SEADER_T1_PCB_SEQUENCE_BIT;
     t1->recv_pcb = 0x00;
 
@@ -133,17 +135,19 @@ SeaderT1Action seader_t1_handle_block(
         return SeaderT1ActionNone;
     }
 
-    if(rPCB == t1->recv_pcb) {
+    if(rPCB == t1->recv_pcb || rPCB == (t1->recv_pcb | SEADER_T1_PCB_I_BLOCK_MORE)) {
         if(LEN > t1->ifsd) {
             return SeaderT1ActionSendNak;
         }
         if(t1->tx_buffer != NULL) {
             bit_buffer_free(t1->tx_buffer);
             t1->tx_buffer = NULL;
-            t1->tx_buffer_offset = 0;
-            t1->last_tx_len = 0;
         }
+        t1->tx_buffer_offset = 0;
+        t1->last_tx_len = 0;
+    }
 
+    if(rPCB == t1->recv_pcb) {
         if(t1->rx_buffer != NULL) {
             if(!seader_t1_chain_fits(bit_buffer_get_size_bytes(t1->rx_buffer), LEN)) {
                 return SeaderT1ActionResourceExhausted;
@@ -166,9 +170,6 @@ SeaderT1Action seader_t1_handle_block(
         return SeaderT1ActionDeliverAPDU;
 
     } else if(rPCB == (t1->recv_pcb | SEADER_T1_PCB_I_BLOCK_MORE)) {
-        if(LEN > t1->ifsd) {
-            return SeaderT1ActionSendNak;
-        }
         if(!seader_t1_chain_fits(
                t1->rx_buffer ? bit_buffer_get_size_bytes(t1->rx_buffer) : 0U, LEN)) {
             return SeaderT1ActionResourceExhausted;
@@ -184,6 +185,7 @@ SeaderT1Action seader_t1_handle_block(
         return SeaderT1ActionSendAck;
 
     } else if((rPCB & SEADER_T1_PCB_R_BLOCK) == SEADER_T1_PCB_R_BLOCK) {
+        if(LEN != 0) return SeaderT1ActionSendNak;
         uint8_t r_seq = (rPCB & SEADER_T1_R_BLOCK_SEQUENCE_MASK) >> 4;
         uint8_t next_i_seq = (t1->send_pcb ^ SEADER_T1_PCB_SEQUENCE_BIT) >> 6;
         uint8_t err = rPCB & 0x0F;
@@ -197,19 +199,15 @@ SeaderT1Action seader_t1_handle_block(
                 return SeaderT1ActionNone;
             }
             return SeaderT1ActionNone;
-        } else {
-            if(t1->tx_buffer != NULL) {
-                /* NACK retransmits the previous chunk by rewinding exactly last_tx_len bytes. */
-                if(t1->last_tx_len == 0 || t1->last_tx_len > t1->tx_buffer_offset) {
-                    return SeaderT1ActionError;
-                }
-                t1->tx_buffer_offset -= t1->last_tx_len;
-                t1->send_pcb ^= SEADER_T1_PCB_SEQUENCE_BIT;
-                return SeaderT1ActionRetransmit;
-            }
-            return SeaderT1ActionError;
         }
+
+        if(t1->last_tx_len && (!t1->tx_buffer || t1->last_tx_len <= t1->tx_buffer_offset)) {
+            return SeaderT1ActionRetransmit;
+        }
+        return SeaderT1ActionError;
     }
 
-    return SeaderT1ActionError;
+    /* The sender repeated the previous I-block. Request the expected sequence
+       without appending the duplicate to the receive chain. */
+    return SeaderT1ActionWrongSequence;
 }

@@ -61,7 +61,10 @@ static MunitResult test_payload_fits_buffer(const MunitParameter params[], void*
     /* CCID says XfrBlock "should never exceed the dwMaxCCIDMessageLength-10" because the header is 10 bytes. */
     munit_assert_true(seader_ccid_payload_fits_frame(10, 300, 12));
     munit_assert_false(seader_ccid_payload_fits_frame(289, 300, 12));
-    munit_assert_true(seader_ccid_payload_fits_frame(288, 300, 12));
+    /* The serial bridge also appends a one-byte LRC. */
+    munit_assert_false(seader_ccid_payload_fits_frame(288, 300, 12));
+    munit_assert_true(seader_ccid_payload_fits_frame(287, 300, 12));
+    munit_assert_false(seader_ccid_payload_fits_frame(0, 12, 12));
     return MUNIT_OK;
 }
 
@@ -99,6 +102,11 @@ static MunitResult test_sec1210_rx_bounds_and_nak(const MunitParameter params[],
     const uint8_t bad_nak[] = {0x03U, 0x15U, 0xE8U};
     munit_assert_true(seader_ccid_nak_valid(nak));
     munit_assert_false(seader_ccid_nak_valid(bad_nak));
+    uint8_t retries = 0;
+    munit_assert_true(seader_ccid_take_retry(&retries));
+    munit_assert_true(seader_ccid_take_retry(&retries));
+    munit_assert_false(seader_ccid_take_retry(&retries));
+    munit_assert_uint8(retries, ==, 2);
     return MUNIT_OK;
 }
 
@@ -217,6 +225,11 @@ static MunitResult test_pending_timeout_helper(const MunitParameter params[], vo
     munit_assert_false(seader_ccid_pending_timed_out(true, 100, 150, 50));
     munit_assert_true(seader_ccid_pending_timed_out(true, 100, 151, 50));
     munit_assert_false(seader_ccid_pending_timed_out(true, 100, 200, 0));
+    uint32_t started = UINT32_MAX - 15U;
+    munit_assert_true(seader_ccid_extend_deadline(&started, 9, 30));
+    munit_assert_uint32(started, ==, 9);
+    munit_assert_false(seader_ccid_extend_deadline(&started, 40, 30));
+    munit_assert_uint32(started, ==, 9);
     return MUNIT_OK;
 }
 

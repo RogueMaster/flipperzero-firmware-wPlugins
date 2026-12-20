@@ -69,10 +69,10 @@ bool seader_ccid_retry_slot_status(uint8_t* retries, bool has_sam) {
 }
 
 bool seader_ccid_payload_fits_frame(size_t payload_len, size_t uart_buf_size, size_t header_len) {
-    if(header_len > uart_buf_size) {
+    if(header_len >= uart_buf_size) {
         return false;
     }
-    return payload_len <= (uart_buf_size - header_len);
+    return payload_len < uart_buf_size - header_len;
 }
 
 bool seader_ccid_data_in_scratchpad(
@@ -81,12 +81,8 @@ bool seader_ccid_data_in_scratchpad(
     size_t header_len,
     const uint8_t* data,
     size_t payload_len) {
-    if(data < tx_buf + header_len || data > tx_buf + tx_buf_size) {
-        return false;
-    }
-
-    size_t available = (size_t)((tx_buf + tx_buf_size) - data);
-    return payload_len <= available;
+    uintptr_t offset = (uintptr_t)data - (uintptr_t)tx_buf;
+    return offset >= header_len && offset <= tx_buf_size && payload_len <= tx_buf_size - offset;
 }
 
 SeaderCcidStatus seader_ccid_decode_status(uint8_t status) {
@@ -123,6 +119,18 @@ uint32_t seader_ccid_decode_le32(const uint8_t bytes[4]) {
 
 bool seader_ccid_rx_length_valid(uint32_t payload_len, size_t capacity) {
     return capacity >= 13U && payload_len <= capacity - 13U;
+}
+
+bool seader_ccid_take_retry(uint8_t* retries) {
+    if(*retries >= 2U) return false;
+    ++*retries;
+    return true;
+}
+
+bool seader_ccid_extend_deadline(uint32_t* started, uint32_t now, uint32_t timeout) {
+    if(seader_ccid_pending_timed_out(true, *started, now, timeout)) return false;
+    *started = now ? now : 1U;
+    return true;
 }
 
 bool seader_ccid_nak_valid(const uint8_t bytes[3]) {

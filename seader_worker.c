@@ -63,40 +63,47 @@ typedef struct {
     volatile bool detected;
 } SeaderPicopassDetectContext;
 
-static void seader_worker_reset_apdu_slots(SeaderWorker* seader_worker) {
-    furi_assert(seader_worker);
-    memset(seader_worker->apdu_slot_in_use, 0, sizeof(seader_worker->apdu_slot_in_use));
-    memset(seader_worker->apdu_slots, 0, sizeof(seader_worker->apdu_slots));
+// A dequeued slot belongs to its consumer until processing returns, even across a reset.
+static void seader_worker_clear_slot_locked(SeaderWorker* worker, uint8_t index) {
+    furi_assert(index < SEADER_WORKER_APDU_SLOT_COUNT);
+    furi_assert(worker->apdu_slot_in_use[index]);
+    memset(&worker->apdu_slots[index], 0, sizeof(SeaderAPDU));
+    worker->apdu_slot_in_use[index] = false;
 }
 
-static bool seader_worker_claim_apdu_slot(SeaderWorker* seader_worker, uint8_t* slot_index) {
-    furi_assert(seader_worker);
-    furi_assert(slot_index);
+static void seader_worker_release_apdu_slot(SeaderWorker* worker, uint8_t index) {
+    furi_mutex_acquire(worker->apdu_lock, FuriWaitForever);
+    seader_worker_clear_slot_locked(worker, index);
+    furi_mutex_release(worker->apdu_lock);
+}
 
-    for(uint8_t i = 0; i < SEADER_WORKER_APDU_SLOT_COUNT; i++) {
-        if(!seader_worker->apdu_slot_in_use[i]) {
-            seader_worker->apdu_slot_in_use[i] = true;
-            *slot_index = i;
-            return true;
+static SeaderHfBridgeApduDecision
+    seader_worker_queue_apdu(SeaderWorker* worker, const uint8_t* apdu, size_t len) {
+    // Serialize publication with reset. Never wait on the queue while holding the lock.
+    furi_mutex_acquire(worker->apdu_lock, FuriWaitForever);
+    uint8_t index = 0U;
+    while(index < SEADER_WORKER_APDU_SLOT_COUNT && worker->apdu_slot_in_use[index]) {
+        index++;
+    }
+    SeaderHfBridgeApduDecision decision = seader_hf_bridge_apdu_decision(
+        worker->state == SeaderWorkerStateVirtualCredential,
+        worker->stage == SeaderPollerEventTypeConversation,
+        len,
+        SEADER_POLLER_MAX_BUFFER_SIZE,
+        index < SEADER_WORKER_APDU_SLOT_COUNT);
+
+    if(decision == SeaderHfBridgeApduDecisionQueue) {
+        SeaderAPDU* slot = &worker->apdu_slots[index];
+        worker->apdu_slot_in_use[index] = true;
+        slot->len = len;
+        memcpy(slot->buf, apdu, len);
+        if(furi_message_queue_put(worker->messages, &index, 0) != FuriStatusOk) {
+            seader_worker_clear_slot_locked(worker, index);
+            decision = SeaderHfBridgeApduDecisionFailProtocol;
         }
     }
-
-    return false;
-}
-
-static void seader_worker_release_apdu_slot(SeaderWorker* seader_worker, uint8_t slot_index) {
-    furi_assert(seader_worker);
-    furi_assert(slot_index < SEADER_WORKER_APDU_SLOT_COUNT);
-
-    seader_worker->apdu_slot_in_use[slot_index] = false;
-    seader_worker->apdu_slots[slot_index].len = 0U;
-}
-
-static bool
-    seader_worker_dequeue_apdu(SeaderWorker* seader_worker, uint8_t* slot_index, FuriWait timeout) {
-    furi_assert(seader_worker);
-    furi_assert(slot_index);
-    return furi_message_queue_get(seader_worker->messages, slot_index, timeout) == FuriStatusOk;
+    furi_mutex_release(worker->apdu_lock);
+    return decision;
 }
 
 static void seader_worker_fail_protocol(Seader* seader, const char* detail) {
@@ -219,27 +226,13 @@ SeaderWorker* seader_worker_alloc() {
         return NULL;
     }
 
-    // Worker thread attributes
-    seader_worker->thread = furi_thread_alloc_ex(
-        "SeaderWorker", SEADER_WORKER_STACK_SIZE, seader_worker_task, seader_worker);
+    // UART callbacks use the queue and session even when there is no worker thread.
     seader_worker->messages =
         furi_message_queue_alloc(SEADER_WORKER_APDU_SLOT_COUNT, sizeof(uint8_t));
 
-    if(!seader_worker->thread || !seader_worker->messages) {
-        if(seader_worker->thread) {
-            furi_thread_free(seader_worker->thread);
-        }
-        if(seader_worker->messages) {
-            furi_message_queue_free(seader_worker->messages);
-        }
-        free(seader_worker);
-        return NULL;
-    }
-
     seader_worker->callback = NULL;
     seader_worker->context = NULL;
-    seader_worker->storage = furi_record_open(RECORD_STORAGE);
-    seader_worker_reset_apdu_slots(seader_worker);
+    seader_worker->apdu_lock = furi_mutex_alloc(FuriMutexTypeNormal);
 
     seader_worker_change_state(seader_worker, SeaderWorkerStateReady);
 
@@ -249,10 +242,9 @@ SeaderWorker* seader_worker_alloc() {
 void seader_worker_free(SeaderWorker* seader_worker) {
     furi_assert(seader_worker);
 
-    furi_thread_free(seader_worker->thread);
+    seader_worker_stop(seader_worker);
     furi_message_queue_free(seader_worker->messages);
-
-    furi_record_close(RECORD_STORAGE);
+    furi_mutex_free(seader_worker->apdu_lock);
 
     free(seader_worker);
 }
@@ -270,9 +262,9 @@ void seader_worker_start(
     furi_assert(seader_worker);
     furi_assert(uart);
 
-    if(furi_thread_get_state(seader_worker->thread) != FuriThreadStateStopped) {
-        seader_worker_stop(seader_worker);
-    }
+    seader_worker_stop(seader_worker);
+    seader_worker->thread = furi_thread_alloc_ex(
+        "SeaderWorker", SEADER_WORKER_STACK_SIZE, seader_worker_task, seader_worker);
 
     /* Worker startup owns queue/stage reset. Scene code must not pre-reset the live
        poller session because the worker is the runtime owner for those objects. */
@@ -286,21 +278,21 @@ void seader_worker_start(
 
 void seader_worker_stop(SeaderWorker* seader_worker) {
     furi_assert(seader_worker);
-    if(furi_thread_get_state(seader_worker->thread) == FuriThreadStateStopped) {
-        return;
+    if(seader_worker->thread &&
+       furi_thread_get_state(seader_worker->thread) != FuriThreadStateStopped) {
+        seader_worker->state = SeaderWorkerStateStop;
     }
-
-    seader_worker->state = SeaderWorkerStateStop;
-    furi_thread_join(seader_worker->thread);
+    seader_worker_join(seader_worker);
 }
 
 void seader_worker_join(SeaderWorker* seader_worker) {
     furi_assert(seader_worker);
-    if(furi_thread_get_state(seader_worker->thread) == FuriThreadStateStopped) {
-        return;
-    }
+    if(!seader_worker->thread) return;
 
+    // A task that returned on its own still owns its stack until furi_thread_free.
     furi_thread_join(seader_worker->thread);
+    furi_thread_free(seader_worker->thread);
+    seader_worker->thread = NULL;
 }
 
 void seader_worker_change_state(SeaderWorker* seader_worker, SeaderWorkerState state) {
@@ -335,9 +327,13 @@ void seader_worker_reset_poller_session(SeaderWorker* seader_worker) {
         seader_worker->stage,
         furi_message_queue_get_count(seader_worker->messages));
 
-    furi_message_queue_reset(seader_worker->messages);
-    seader_worker_reset_apdu_slots(seader_worker);
+    furi_mutex_acquire(seader_worker->apdu_lock, FuriWaitForever);
     seader_worker->stage = SeaderPollerEventTypeCardDetect;
+    uint8_t index;
+    while(furi_message_queue_get(seader_worker->messages, &index, 0) == FuriStatusOk) {
+        seader_worker_clear_slot_locked(seader_worker, index);
+    }
+    furi_mutex_release(seader_worker->apdu_lock);
 }
 
 /***************************** Seader Worker Thread *******************************/
@@ -348,13 +344,8 @@ bool seader_process_success_response(Seader* seader, uint8_t* apdu, size_t len) 
     if(seader_process_success_response_i(seader, apdu, len, false, NULL)) {
         // no-op, message was processed
     } else {
-        const uint32_t space = furi_message_queue_get_space(seader_worker->messages);
-        const SeaderHfBridgeApduDecision apdu_decision = seader_hf_bridge_apdu_decision(
-            seader_worker->state == SeaderWorkerStateVirtualCredential,
-            seader_worker->stage == SeaderPollerEventTypeConversation,
-            len,
-            SEADER_POLLER_MAX_BUFFER_SIZE,
-            space > 0U);
+        const SeaderHfBridgeApduDecision apdu_decision =
+            seader_worker_queue_apdu(seader_worker, apdu, len);
 
         if(apdu_decision == SeaderHfBridgeApduDecisionDiscardStale) {
             SEADER_VERBOSE_I(
@@ -374,31 +365,13 @@ bool seader_process_success_response(Seader* seader, uint8_t* apdu, size_t len) 
             return true;
         }
 
-        SEADER_VERBOSE_I(
-            TAG,
-            "Enqueue SAM message, %d bytes, stage=%d, sam=%d",
-            len,
-            seader_worker->stage,
-            seader->samCommand);
-        seader_trace(
-            TAG, "enqueue len=%d stage=%d sam=%d", len, seader_worker->stage, seader->samCommand);
         if(apdu_decision == SeaderHfBridgeApduDecisionQueue) {
-            uint8_t slot_index = 0U;
-            if(!seader_worker_claim_apdu_slot(seader_worker, &slot_index)) {
-                SEADER_LOG_W(TAG, "No free APDU slot for len=%u", (unsigned)len);
-                seader_worker_fail_protocol(seader, "No free APDU slot");
-                return true;
-            }
-
-            seader_worker->apdu_slots[slot_index].len = len;
-            memcpy(seader_worker->apdu_slots[slot_index].buf, apdu, len);
-
-            if(furi_message_queue_put(seader_worker->messages, &slot_index, FuriWaitForever) !=
-               FuriStatusOk) {
-                SEADER_LOG_W(TAG, "Failed to queue APDU slot=%u", slot_index);
-                seader_worker_release_apdu_slot(seader_worker, slot_index);
-                seader_worker_fail_protocol(seader, "Failed to queue SAM APDU");
-            }
+            seader_trace(
+                TAG,
+                "enqueue len=%d stage=%d sam=%d",
+                len,
+                seader_worker->stage,
+                seader->samCommand);
         } else if(len > SEADER_POLLER_MAX_BUFFER_SIZE) {
             SEADER_LOG_W(TAG, "Oversized SAM message len=%u", (unsigned)len);
             seader_worker_fail_protocol(seader, "Oversized SAM APDU");
@@ -442,15 +415,9 @@ bool seader_worker_process_sam_message(Seader* seader, uint8_t* apdu, uint32_t l
 
     uint8_t SW1 = apdu[len - 2];
     uint8_t SW2 = apdu[len - 1];
-    uint8_t GET_RESPONSE[] = {0x00, 0xc0, 0x00, 0x00, 0xff};
-
     switch(SW1) {
     case 0x61:
-        // SEADER_LOG_I(TAG, "Request %d bytes", SW2);
-        GET_RESPONSE[4] = SW2;
-        seader_ccid_XfrBlock(seader_uart, GET_RESPONSE, sizeof(GET_RESPONSE));
-        return true;
-        break;
+        return seader_send_get_response(seader_uart, SW2);
     case 0x90:
         if(SW2 == 0x00) {
             if(len > 2) {
@@ -479,17 +446,8 @@ void seader_worker_virtual_credential(Seader* seader) {
     uint8_t dead_loops = 20;
 
     while(running) {
-        uint32_t count = furi_message_queue_get_count(seader_worker->messages);
-        if(count > 0) {
-            SEADER_VERBOSE_I(TAG, "Dequeue SAM message [%ld messages]", count);
-
-            uint8_t slot_index = 0U;
-            if(!seader_worker_dequeue_apdu(seader_worker, &slot_index, FuriWaitForever)) {
-                SEADER_LOG_W(TAG, "furi_message_queue_get fail");
-                view_dispatcher_send_custom_event(
-                    seader->view_dispatcher, SeaderCustomEventWorkerExit);
-                continue;
-            }
+        uint8_t slot_index;
+        if(furi_message_queue_get(seader_worker->messages, &slot_index, 0) == FuriStatusOk) {
             furi_assert(slot_index < SEADER_WORKER_APDU_SLOT_COUNT);
             SeaderAPDU* seaderApdu = &seader_worker->apdu_slots[slot_index];
             if(seader_process_success_response_i(

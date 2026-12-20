@@ -50,6 +50,7 @@ static void
     seader_uart->tx_len = len;
     seader_uart->ccid.nak_retries = 0;
     SeaderCcidSlotState* slot = seader_ccid_slot_state(seader_uart, frame[7]);
+    slot->lrc_retries = 0;
     slot->pending = true;
     slot->pending_sequence = frame[8];
     switch(frame[2]) {
@@ -238,7 +239,7 @@ void seader_ccid_XfrBlockToSlot(
     uint8_t slot,
     uint8_t* data,
     size_t len) {
-    uint8_t header_len = 2 + 10;
+    const size_t header_len = SEADER_CCID_HEADER_LEN;
     if(!seader_ccid_payload_fits_frame(len, SEADER_UART_RX_BUF_SIZE, header_len)) {
         SEADER_LOG_E(TAG, "CCID frame too long: %d", (int)(header_len + len));
         return;
@@ -283,16 +284,23 @@ void seader_ccid_XfrBlockToSlot(
     seader_ccid_publish_tx_frame(seader_uart, frame, seader_uart->tx_len);
 }
 
+static void seader_ccid_fail_pending(Seader* seader, SeaderCcidSlotState* slot) {
+    slot->pending = false;
+    SeaderUartBridge* uart = seader_ccid_active_uart(seader);
+    if(slot == &uart->ccid.slots[uart->ccid.sam_slot] && uart->T == 1)
+        seader_t1_reset_link_state(&uart->t1);
+    if(!seader_apdu_runner_fail(seader) && seader->worker->callback) {
+        seader->worker->callback(SeaderWorkerEventSamMissing, seader->worker->context);
+    }
+}
+
 void seader_ccid_poll_timeouts(Seader* seader, SeaderUartBridge* uart) {
     const uint32_t now = furi_get_tick();
     for(uint8_t i = 0U; i < SEADER_CCID_SLOT_COUNT; ++i) {
         SeaderCcidSlotState* slot = &uart->ccid.slots[i];
         if(seader_ccid_pending_timed_out(
                slot->pending, slot->pending_since_tick, now, furi_ms_to_ticks(30000U))) {
-            slot->pending = false;
-            if(seader->worker->callback) {
-                seader->worker->callback(SeaderWorkerEventSamMissing, seader->worker->context);
-            }
+            seader_ccid_fail_pending(seader, slot);
         }
     }
 }
@@ -372,11 +380,10 @@ size_t seader_ccid_process(Seader* seader, uint8_t* cmd, size_t cmd_len) {
 
     while(cmd_len >= 3 && cmd[0] == SYNC && cmd[1] == NAK) {
         uint8_t last_slot = seader_uart->tx_buf[7];
-        if(seader_ccid_nak_valid(cmd) && ccid_state->nak_retries < 2U &&
-           seader_uart->tx_len >= 13U && last_slot < SEADER_CCID_SLOT_COUNT &&
-           ccid_state->slots[last_slot].pending &&
-           ccid_state->slots[last_slot].pending_sequence == seader_uart->tx_buf[8]) {
-            ccid_state->nak_retries++;
+        if(seader_ccid_nak_valid(cmd) && seader_uart->tx_len >= 13U &&
+           last_slot < SEADER_CCID_SLOT_COUNT && ccid_state->slots[last_slot].pending &&
+           ccid_state->slots[last_slot].pending_sequence == seader_uart->tx_buf[8] &&
+           seader_ccid_take_retry(&ccid_state->nak_retries)) {
             if(!seader_uart_tx_enqueue(seader_uart, seader_uart->tx_buf, seader_uart->tx_len)) {
                 SEADER_LOG_W(TAG, "NAK retransmit queue full");
             }
@@ -417,17 +424,27 @@ size_t seader_ccid_process(Seader* seader, uint8_t* cmd, size_t cmd_len) {
         }
         message.consumed += frame_len;
 
-        if(seader_validate_lrc(cmd, 2 + 10 + message.dwLength + 1) == false) {
+        SeaderCcidSlotState* slot = seader_ccid_slot_state(seader_uart, message.bSlot);
+        if(!seader_validate_lrc(cmd, frame_len)) {
             SEADER_LOG_W(
                 TAG,
                 "Invalid LRC.  Recv: %02x vs Calc: %02x",
                 cmd[2 + 10 + message.dwLength],
                 seader_calc_lrc(cmd, 2 + 10 + message.dwLength));
-            // TODO: Should I respond with an error?
+            /* Ask the serial bridge for the reply again. Never repeat the
+               application command on the strength of a corrupt response. */
+            if(message.bMessageType == slot->pending_response_type &&
+               seader_ccid_response_matches_pending(
+                   slot->pending, slot->pending_sequence, message.bSeq)) {
+                const uint8_t nak[] = {SYNC, NAK, SYNC ^ NAK};
+                if(!seader_ccid_take_retry(&slot->lrc_retries) ||
+                   !seader_uart_tx_enqueue(seader_uart, nak, sizeof(nak))) {
+                    seader_ccid_fail_pending(seader, slot);
+                }
+            }
             return message.consumed;
         }
 
-        SeaderCcidSlotState* slot = seader_ccid_slot_state(seader_uart, message.bSlot);
         SeaderCcidReplyDecision reply = seader_ccid_reply_decide(
             slot->pending, slot->pending_sequence, message.bSeq, message.bStatus, message.bError);
         if(reply == SeaderCcidReplyStale) {
@@ -440,12 +457,12 @@ size_t seader_ccid_process(Seader* seader, uint8_t* cmd, size_t cmd_len) {
         }
         SeaderCcidStatus status = seader_ccid_decode_status(message.bStatus);
         if(reply == SeaderCcidReplyWait) {
-            if(seader_ccid_pending_timed_out(
-                   true, slot->pending_since_tick, furi_get_tick(), furi_ms_to_ticks(30000U))) {
-                slot->pending = false;
-                if(seader_worker->callback) {
-                    seader_worker->callback(SeaderWorkerEventSamMissing, seader_worker->context);
-                }
+            uint32_t now = furi_get_tick();
+            if(!seader_ccid_extend_deadline(
+                   &slot->pending_since_tick, now, furi_ms_to_ticks(30000U))) {
+                seader_ccid_fail_pending(seader, slot);
+            } else if(message.bSlot == ccid_state->sam_slot && seader_sam_is_starting_up(seader)) {
+                seader->sam_startup_tick = now;
             }
             return message.consumed;
         }

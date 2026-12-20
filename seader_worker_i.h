@@ -31,7 +31,7 @@ struct SeaderAPDU {
 
 struct SeaderWorker {
     FuriThread* thread;
-    Storage* storage;
+    FuriMutex* apdu_lock;
     FuriMessageQueue* messages;
     SeaderUartBridge* uart;
     SeaderWorkerCallback callback;
