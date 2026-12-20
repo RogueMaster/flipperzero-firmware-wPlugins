@@ -43,6 +43,7 @@ typedef enum {
 } SeaderCcidDataRoute;
 
 uint8_t seader_ccid_sequence_advance(uint8_t* sequence);
+bool seader_ccid_retry_slot_status(uint8_t* retries, bool has_sam);
 bool seader_ccid_payload_fits_frame(size_t payload_len, size_t uart_buf_size, size_t header_len);
 bool seader_ccid_data_in_scratchpad(
     const uint8_t* tx_buf,

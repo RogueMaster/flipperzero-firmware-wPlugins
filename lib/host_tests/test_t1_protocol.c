@@ -458,7 +458,28 @@ static MunitResult test_recv_live_sam_card_detected(
     return MUNIT_OK;
 }
 
+static MunitResult test_send_full_chunk_lengths(const MunitParameter params[], void* fixture) {
+    (void)params;
+    (void)fixture;
+    SeaderUartBridge uart = {0};
+    uint8_t chunk[SEADER_T1_IFS_MAX];
+    memset(chunk, 0xA5, sizeof(chunk));
+    const size_t lengths[] = {251U, 252U, 254U};
+    for(size_t i = 0U; i < sizeof(lengths) / sizeof(lengths[0]); i++) {
+        t1_host_test_reset();
+        seader_send_t1_chunk(&uart, 0x20U, chunk, lengths[i]);
+        munit_assert_size(g_t1_host_test_state.xfrblock_call_count, ==, 1U);
+        munit_assert_size(g_t1_host_test_state.last_frame_len, ==, lengths[i] + 4U);
+        munit_assert_uint8(g_t1_host_test_state.last_frame[2], ==, lengths[i]);
+        munit_assert_memory_equal(lengths[i], g_t1_host_test_state.last_frame + 3U, chunk);
+        munit_assert_true(seader_validate_lrc(
+            g_t1_host_test_state.last_frame, g_t1_host_test_state.last_frame_len));
+    }
+    return MUNIT_OK;
+}
+
 static MunitTest test_t1_regression_cases[] = {
+    {(char*)"/send/full-chunk-lengths", test_send_full_chunk_lengths, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/send/allocation-failure", test_send_allocation_failure_is_reported, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/receive/chain-capacity", test_recv_chain_capacity_preserves_sequence, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/recv/wtx-request-responds",

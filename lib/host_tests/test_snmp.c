@@ -3,6 +3,7 @@
 
 #include "munit.h"
 #include "snmp_codec.h"
+#include "snmp_ber_view.h"
 #include "uhf_snmp_probe.h"
 #include "snmp_response_view.h"
 #include "uhf_tag_config_view.h"
@@ -802,7 +803,20 @@ static MunitResult test_sio_requires_completed_supported_config(const MunitParam
     return MUNIT_OK;
 }
 
+static MunitResult test_ber_rejects_oversized_four_byte_length(
+    const MunitParameter params[], void* fixture) {
+    (void)params;
+    (void)fixture;
+    const uint8_t encoded[] = {0x04U, 0x84U, 0xFFU, 0xFFU, 0xFFU, 0xFFU};
+    SeaderBerCursor cursor;
+    SeaderBerTlvView tlv;
+    seader_ber_cursor_init(&cursor, encoded, sizeof(encoded));
+    munit_assert_false(seader_ber_next_tlv(&cursor, &tlv));
+    return MUNIT_OK;
+}
+
 static MunitTest test_snmp_cases[] = {
+    {(char*)"/ber/oversized-four-byte-length", test_ber_rejects_oversized_four_byte_length, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/build-discovery", test_build_discovery_request_matches_live_vector, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/build-get-data", test_build_get_data_requests_match_live_vectors, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/build-standard-pacs-keys", test_build_standard_pacs_key_requests_include_mandatory_oids, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},

@@ -274,7 +274,26 @@ static MunitResult test_control_frame_size_includes_transport_header(
     return MUNIT_OK;
 }
 
+static MunitResult test_slot_status_retry_does_not_underflow(
+    const MunitParameter params[], void* fixture) {
+    (void)params;
+    (void)fixture;
+    uint8_t retries = 2U;
+    munit_assert_true(seader_ccid_retry_slot_status(&retries, false));
+    munit_assert_uint8(retries, ==, 1U);
+    munit_assert_false(seader_ccid_retry_slot_status(&retries, false));
+    munit_assert_uint8(retries, ==, 1U);
+    retries = 0U;
+    munit_assert_false(seader_ccid_retry_slot_status(&retries, false));
+    munit_assert_uint8(retries, ==, 0U);
+    retries = 2U;
+    munit_assert_false(seader_ccid_retry_slot_status(&retries, true));
+    munit_assert_uint8(retries, ==, 2U);
+    return MUNIT_OK;
+}
+
 static MunitTest test_ccid_cases[] = {
+    {(char*)"/slot-status/no-retry-underflow", test_slot_status_retry_does_not_underflow, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/response/current-extension-policy", test_reply_policy_keeps_only_current_extension, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/frame/rx-bounds-and-nak", test_sec1210_rx_bounds_and_nak, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/atr/sec1210-t1-parameters",

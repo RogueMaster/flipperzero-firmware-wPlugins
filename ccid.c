@@ -515,7 +515,7 @@ size_t seader_ccid_process(Seader* seader, uint8_t* cmd, size_t cmd_len) {
                 seader_ccid_IccPowerOn(seader_uart, message.bSlot);
             } else if(icc_status == CCID_ICC_STATUS_NOT_PRESENT) {
                 SEADER_LOG_W(TAG, "No ICC is present [retries %d]", ccid_state->retries);
-                if(ccid_state->retries-- > 1 && !ccid_state->has_sam) {
+                if(seader_ccid_retry_slot_status(&ccid_state->retries, ccid_state->has_sam)) {
                     furi_delay_ms(100);
                     seader_ccid_GetSlotStatus(seader_uart, ccid_state->retries % 2);
                 } else if(seader_worker->callback) {

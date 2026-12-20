@@ -143,7 +143,7 @@ static void seader_t_1_send_nak(Seader* seader) {
 void seader_send_t1_chunk(SeaderUartBridge* seader_uart, uint8_t pcb, uint8_t* chunk, size_t len) {
     SeaderT1State* t1 = seader_t1_state(seader_uart);
     uint8_t frame[SEADER_T1_MAX_FRAME_LEN];
-    uint8_t frame_len = 0;
+    size_t frame_len = 0;
 
     if(len > SEADER_T1_IFS_MAX) {
         return;

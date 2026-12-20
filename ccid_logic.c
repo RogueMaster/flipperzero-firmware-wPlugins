@@ -62,6 +62,12 @@ uint8_t seader_ccid_sequence_advance(uint8_t* sequence) {
     return (*sequence)++;
 }
 
+bool seader_ccid_retry_slot_status(uint8_t* retries, bool has_sam) {
+    if(!retries || has_sam || *retries <= 1U) return false;
+    --*retries;
+    return true;
+}
+
 bool seader_ccid_payload_fits_frame(size_t payload_len, size_t uart_buf_size, size_t header_len) {
     if(header_len > uart_buf_size) {
         return false;
