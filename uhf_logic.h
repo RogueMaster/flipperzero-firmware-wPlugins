@@ -117,7 +117,7 @@ typedef struct {
 } SeaderUhfTransactionOps;
 
 /* A false write result is ambiguous. Verify the actual map before deciding whether to retry.
-   Public confirmation is returned separately so callers can warn even if the data read failed. */
+   Completed private data remains usable when public restoration is unconfirmed. */
 bool seader_uhf_run_private_transaction(
     void* context,
     const SeaderUhfTransactionOps* ops,

@@ -229,6 +229,7 @@ bool seader_uhf_run_private_transaction(
         }
     }
     const bool idle = ops->rf_idle(context);
+    if(read_data && data_ok) return true;
     if(!*public_confirmed || !idle || (read_data && !data_ok)) {
         *tid_len = 0U;
         *user_len = 0U;

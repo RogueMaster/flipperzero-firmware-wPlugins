@@ -358,14 +358,14 @@ static MunitResult test_persistent_transaction_recovery(const MunitParameter par
 
     fake = (QtTransactionFake){.present = true, .private_map = true,
                                .public_write_failures = 3U};
-    munit_assert_false(seader_uhf_run_private_transaction(
+    munit_assert_true(seader_uhf_run_private_transaction(
         &fake, &ops, true, true, tid, sizeof(tid), &tid_len,
         user, sizeof(user), &user_len, &confirmed));
     munit_assert_false(confirmed);
     munit_assert_true(fake.private_map);
     munit_assert_uint8(fake.public_write_count, ==, 3U);
-    munit_assert_size(tid_len, ==, 0U);
-    munit_assert_size(user_len, ==, 0U);
+    munit_assert_size(tid_len, ==, 1U);
+    munit_assert_size(user_len, ==, 1U);
     munit_assert_true(seader_uhf_run_private_transaction(
         &fake, &ops, true, false, tid, sizeof(tid), &tid_len,
         user, sizeof(user), &user_len, &confirmed));

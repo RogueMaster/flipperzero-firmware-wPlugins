@@ -21,8 +21,9 @@ M100 stops powering the tag between operations. Seader reads and restores the
 public profile immediately. A power loss, app crash, or removed tag can leave
 the tag private. If restoration is unconfirmed, Seader says so plainly and
 offers **Retry relock**; another Read UHF visit detects the private starting
-state and can restore it. Seader never reports a successful read or releases
-private data to the SAM as complete until public restoration is verified.
+state and can restore it. A completed private read still goes to the SAM if
+relocking fails. Seader shows the credential and warns that the tag may remain
+private; the user chooses whether to retry relocking.
 
 The manufacturer [MonzaQT example](https://github.com/m5stack/M5Unit-RFID/blob/main/examples/UnitUnified/UHF/MonzaQT/main/MonzaQT.cpp)
 uses persistent QT writes for this reader because RF stops between operations.
@@ -60,8 +61,8 @@ credential handling remains a separate path.
    select the sole private candidate, and confirm its TID and QT control
    before reading.
 6. **Read the private data.** Read only the TID and User bytes required by
-   the SAM, into preallocated buffers. Keep the private interval short. Do
-   not send a second SAM operation or show a success result yet.
+   the SAM, into preallocated buffers. Keep the private interval short. Finish
+   the bounded relock attempt before showing the credential result.
 7. **Restore in a `finally` path.** Send QT Write with Persistence `1`,
    QT_MEM `1`, and the original QT_SR bit. Verify by inventory, authenticated
    QT Read, expected public EPC, and public TID view. An `E6/00` alone is not
@@ -80,9 +81,10 @@ and bytes before the product path uses it.
 
 - **Confirmed public:** show the read result and “Tag relocked.” Clear the
   recovery flag only after all identity and QT checks pass.
-- **Unconfirmed public:** show “Tag may still be private. Keep it in the field
-  and choose Retry relock.” If the tag was removed, tell the user to return
-  that same tag and read again. Do not say “Remove tag from field.”
+- **Unconfirmed public:** if private data was read, deliver it to the SAM and
+  show the processed credential with “Tag may be private. Keep it in the field.”
+  Offer Relock, but leave the choice to the user. If the tag was removed, the
+  user can return that same tag and retry. Do not say “Remove tag from field.”
 - **Private at the next visit:** derive the same CSN, get a fresh password from
   the SAM, read if requested, and restore public. Offer a relock-only action
   so recovery does not require another private-data read. Confirm how to end
@@ -110,7 +112,7 @@ its result API.
    cancellation, and a second visit after interruption.
    Add Munit cases for the reader configuration save decision and readback.
 3. Update the plugin and SAM bridge so all exits attempt restoration and
-   private data is released only after verified public state. Replace the
+   completed private data is released even if restoration fails. Replace the
    current volatile `seader_uhf_build_qt_peek_command` and RF-off-only restore.
 4. Add the warning, recovery, and relock-only UI states. The current
    `seader_worker.c` text “Remove tag from field” must change, and a failed

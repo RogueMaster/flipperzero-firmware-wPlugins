@@ -56,6 +56,9 @@ void seader_scene_read_card_success_on_enter(void* context) {
         furi_string_cat_printf(bitlength_str, "%d bit", credential->bit_length);
         furi_string_cat_printf(credential_str, "0x%llX", credential->credential);
         furi_string_set(type_str, seader_credential_get_type_label(credential));
+        if(credential->type == SeaderCredentialTypeUhf && seader->uhf_relock_warning) {
+            furi_string_set(bitlength_str, "Tag may be private");
+        }
     } else {
         if(seader->hf_read_failure_reason == SeaderHfReadFailureReasonSamKeysMissing &&
            credential->has_pacs_media_type) {
@@ -73,7 +76,10 @@ void seader_scene_read_card_success_on_enter(void* context) {
     }
 
     widget_add_button_element(
-        widget, GuiButtonTypeLeft, "Retry", seader_scene_read_card_success_widget_callback, seader);
+        widget, GuiButtonTypeLeft,
+        credential->type == SeaderCredentialTypeUhf && seader->uhf_relock_warning ?
+            "Relock" : "Retry",
+        seader_scene_read_card_success_widget_callback, seader);
 
     if(credential->bit_length > 0) {
         widget_add_button_element(
@@ -132,7 +138,8 @@ void seader_scene_read_card_success_on_enter(void* context) {
         FontSecondary,
         furi_string_get_cstr(credential_str));
     if(credential->type == SeaderCredentialTypeUhf && credential->bit_length > 0) {
-        furi_string_set(sio_str, "Tag relocked");
+        furi_string_set(sio_str, seader->uhf_relock_warning ?
+                                     "Keep tag in field" : "Tag relocked");
         widget_add_string_element(
             widget, 64, 48, AlignCenter, AlignCenter, FontSecondary,
             furi_string_get_cstr(sio_str));
@@ -167,6 +174,7 @@ bool seader_scene_read_card_success_on_event(void* context, SceneManagerEvent ev
                 consumed = seader_hf_request_teardown(seader, SeaderHfTeardownActionSamPresent);
             } else {
                 // UHF read: back to its read scene, which starts the read again
+                if(seader->uhf_relock_warning) seader->uhf_read_mode = SeaderUhfReadModeRelock;
                 consumed = scene_manager_search_and_switch_to_previous_scene(
                     seader->scene_manager, SeaderSceneReadUhf);
             }

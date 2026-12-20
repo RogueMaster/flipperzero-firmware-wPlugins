@@ -555,6 +555,7 @@ static void seader_worker_uhf_reading(Seader* seader) {
     SeaderWorkerEvent event = SeaderWorkerEventFail;
     bool finished = false;
     seader->uhf_relock_success = false;
+    seader->uhf_relock_warning = false;
 
     SEADER_LOG_I(TAG, "UHF reading loop started mode=%d", seader->uhf_read_mode);
     if(!seader->plugin_uhf || !seader->uhf_plugin_ctx) return;
@@ -692,11 +693,10 @@ static void seader_worker_uhf_reading(Seader* seader) {
         }
         if(seader->plugin_uhf->relock_pending(seader->uhf_plugin_ctx)) {
             SEADER_LOG_W(TAG, "UHF public profile not confirmed");
-            event = SeaderWorkerEventFail;
-            credential->bit_length = 0;
+            seader->uhf_relock_warning = true;
             strlcpy(
                 seader->read_error,
-                "Tag may be private\nKeep in field; Retry",
+                "Tag may be private\nKeep in field; Relock",
                 sizeof(seader->read_error));
         }
         SEADER_LOG_I(TAG, "UHF SIO read ended stage=%d", seader_worker->stage);

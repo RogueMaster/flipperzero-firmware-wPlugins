@@ -33,6 +33,7 @@ class Outcome(Enum):
     MAY_BE_PRIVATE = 4
     NO_AUTHORIZATION = 5
     MULTIPLE_TAGS = 6
+    READ_RELOCK_UNCONFIRMED = 7
 
 
 def frame_payload(raw_hex, opcode):
@@ -194,12 +195,10 @@ def run(tag, *, read_data=True):
             public_confirmed = tag.verify_public(password, candidate_id)
     finally:
         idle = tag.rf_off()
-    if not public_confirmed:
-        return Outcome.MAY_BE_PRIVATE
-    if not idle:
-        return Outcome.MAY_BE_PRIVATE
     if read_data and data_ok:
-        return Outcome.READ_AND_RELOCKED
+        return Outcome.READ_AND_RELOCKED if public_confirmed else Outcome.READ_RELOCK_UNCONFIRMED
+    if not public_confirmed or not idle:
+        return Outcome.MAY_BE_PRIVATE
     if initial == Profile.PRIVATE:
         return Outcome.RELOCKED
     return Outcome.CONFIRMED_PUBLIC_NO_READ
@@ -255,7 +254,7 @@ class RecoveryTests(unittest.TestCase):
 
     def test_locking_failure_warns_and_second_visit_recovers(self):
         tag = FakeTag(Profile.PUBLIC, public_write_failures=3)
-        self.assertEqual(run(tag), Outcome.MAY_BE_PRIVATE)
+        self.assertEqual(run(tag), Outcome.READ_RELOCK_UNCONFIRMED)
         self.assertEqual(tag.profile, Profile.PRIVATE)
         self.assertEqual(tag.events.count("write_public"), 3)
         tag.events.clear()
@@ -273,9 +272,9 @@ class RecoveryTests(unittest.TestCase):
         self.assertEqual(run(tag), Outcome.MAY_BE_PRIVATE)
         self.assertNotIn("write_private", tag.events)
 
-    def test_rf_off_failure_withholds_success(self):
+    def test_rf_off_failure_does_not_hide_a_completed_read(self):
         tag = FakeTag(Profile.PUBLIC, rf_off_fails=True)
-        self.assertEqual(run(tag), Outcome.MAY_BE_PRIVATE)
+        self.assertEqual(run(tag), Outcome.READ_AND_RELOCKED)
         self.assertEqual(tag.profile, Profile.PUBLIC)
 
     def test_removal_after_unlock_warns_and_returned_tag_relocks(self):
