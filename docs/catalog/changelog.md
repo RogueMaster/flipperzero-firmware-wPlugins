@@ -1,3 +1,8 @@
+## v0.35
+
+- Add Flipper Apps Catalog screenshots captured from Flipper Zero hardware.
+- Add an optional --no-usb launch argument to keep Flipper USB RPC available for screen capture while normal launches retain the USB terminal bridge.
+
 ## v0.34
 
 - Prepare repository metadata and documentation for the Flipper Apps Catalog.
