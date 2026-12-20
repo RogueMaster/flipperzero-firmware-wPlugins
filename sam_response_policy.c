@@ -1,7 +1,6 @@
 #include "sam_response_policy.h"
 
-SeaderSamResponseAction
-    seader_sam_response_action(SeaderSamState state, SeaderSamIntent intent) {
+SeaderSamResponseAction seader_sam_response_action(SeaderSamState state, SeaderSamIntent intent) {
     switch(state) {
     case SeaderSamStateConversation:
     case SeaderSamStateFinishing:

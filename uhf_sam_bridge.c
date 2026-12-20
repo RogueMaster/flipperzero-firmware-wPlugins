@@ -41,9 +41,7 @@ bool seader_uhf_plugin_handle_i2c_command(Seader* seader, const I2CCommand_t* i2
         const uint8_t* version = plugin->get_version_raw(plugin_ctx, &version_len);
         uhf_response->present = UHFModuleResponse_PR_uhfModuleResponseVersion;
         OCTET_STRING_fromBuf(
-            &uhf_response->choice.uhfModuleResponseVersion,
-            (const char*)version,
-            version_len);
+            &uhf_response->choice.uhfModuleResponseVersion, (const char*)version, version_len);
         break;
     }
     case UHFModuleCommand_PR_uhfModuleCommandGetProperties:
@@ -56,9 +54,9 @@ bool seader_uhf_plugin_handle_i2c_command(Seader* seader, const I2CCommand_t* i2
     case UHFModuleCommand_PR_uhfModuleCommandSetAccessPassword:
         uhf_response->present = UHFModuleResponse_PR_uhfModuleResponseSetAccessPassword;
         if(!plugin->set_access_password(
-            plugin_ctx,
-            i2c_command->uhfModuleCommand.choice.uhfModuleCommandSetAccessPassword.buf,
-            i2c_command->uhfModuleCommand.choice.uhfModuleCommandSetAccessPassword.size)) {
+               plugin_ctx,
+               i2c_command->uhfModuleCommand.choice.uhfModuleCommandSetAccessPassword.buf,
+               i2c_command->uhfModuleCommand.choice.uhfModuleCommandSetAccessPassword.size)) {
             seader_trace("UHFBridge", "set access password rejected");
             ASN_STRUCT_FREE_CONTENTS_ONLY(asn_DEF_Response, &response);
             return false;
@@ -76,7 +74,8 @@ bool seader_uhf_plugin_handle_i2c_command(Seader* seader, const I2CCommand_t* i2
         size_t sam_user_data_len = 0U;
         if(!plugin->read_private_data(plugin_ctx)) {
             seader_trace(
-                "UHFBridge", "private read failed step=%u qt=%04x pending=%u",
+                "UHFBridge",
+                "private read failed step=%u qt=%04x pending=%u",
                 plugin->get_last_error(plugin_ctx),
                 plugin->get_last_qt_control(plugin_ctx),
                 plugin->relock_pending(plugin_ctx));
@@ -84,18 +83,17 @@ bool seader_uhf_plugin_handle_i2c_command(Seader* seader, const I2CCommand_t* i2
             return false;
         }
         const SeaderUhfTagSnapshot* tag = plugin->get_snapshot(plugin_ctx);
-        if(!tag ||
-           !seader_uhf_normalize_private_data_for_sam(
-               tag->private_tid,
-               tag->private_tid_len,
-               tag->user_data,
-               tag->user_data_len,
-               sam_tid,
-               sizeof(sam_tid),
-               &sam_tid_len,
-               sam_user_data,
-               sizeof(sam_user_data),
-               &sam_user_data_len)) {
+        if(!tag || !seader_uhf_normalize_private_data_for_sam(
+                       tag->private_tid,
+                       tag->private_tid_len,
+                       tag->user_data,
+                       tag->user_data_len,
+                       sam_tid,
+                       sizeof(sam_tid),
+                       &sam_tid_len,
+                       sam_user_data,
+                       sizeof(sam_user_data),
+                       &sam_user_data_len)) {
             seader_trace("UHFBridge", "private response normalization failed");
             ASN_STRUCT_FREE_CONTENTS_ONLY(asn_DEF_Response, &response);
             return false;

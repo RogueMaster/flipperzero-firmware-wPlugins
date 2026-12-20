@@ -26,4 +26,3 @@ const void* seader_plugin_load(const SeaderPluginSpec* spec, PluginManager** man
     *manager_out = manager;
     return entry;
 }
-

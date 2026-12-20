@@ -290,13 +290,12 @@ static void ccid_process_message(const uint8_t* msg, uint16_t total) {
         break;
     case SeaderUsbCcidActionTransfer: {
         uint16_t resp_len = 0;
-        if(g_ccid->cfg.xfr &&
-           g_ccid->cfg.xfr(
-               g_ccid->cfg.ctx,
-               command.payload,
-               command.payload_length,
-               g_ccid->xfr_resp,
-               &resp_len)) {
+        if(g_ccid->cfg.xfr && g_ccid->cfg.xfr(
+                                  g_ccid->cfg.ctx,
+                                  command.payload,
+                                  command.payload_length,
+                                  g_ccid->xfr_resp,
+                                  &resp_len)) {
             ccid_send_data_block(command.sequence, g_ccid->xfr_resp, resp_len);
         } else {
             uint8_t sw[2] = {0x6F, 0x00};
@@ -306,10 +305,7 @@ static void ccid_process_message(const uint8_t* msg, uint16_t total) {
     }
     case SeaderUsbCcidActionSetParameters:
         ccid_send_parameters(
-            command.sequence,
-            command.parameter,
-            command.payload,
-            (uint8_t)command.payload_length);
+            command.sequence, command.parameter, command.payload, (uint8_t)command.payload_length);
         break;
     case SeaderUsbCcidActionDefaultParameters:
         ccid_send_parameters(command.sequence, 0x01, NULL, 0);

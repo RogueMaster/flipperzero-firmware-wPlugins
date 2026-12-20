@@ -148,10 +148,7 @@ bool hx_parse_gpio_configure_request(
     return true;
 }
 
-bool hx_parse_gpio_write_request(
-    const uint8_t* body,
-    size_t body_len,
-    HxGpioWriteRequest* request) {
+bool hx_parse_gpio_write_request(const uint8_t* body, size_t body_len, HxGpioWriteRequest* request) {
     if(!body || !request || body_len != 2U) {
         return false;
     }
@@ -230,10 +227,7 @@ bool hx_gpio_vector_sample_at(
     return true;
 }
 
-bool hx_parse_uhf_power_request(
-    const uint8_t* body,
-    size_t body_len,
-    HxUhfPowerRequest* request) {
+bool hx_parse_uhf_power_request(const uint8_t* body, size_t body_len, HxUhfPowerRequest* request) {
     if(!body || !request || body_len != 1U) {
         return false;
     }
@@ -311,8 +305,7 @@ bool hx_uhf_build_frame(
     if(payload_len > 0U) {
         memcpy(frame_out + 5U, payload, payload_len);
     }
-    frame_out[5U + payload_len] =
-        hx_uhf_frame_checksum(frame_out + 1U, 4U + payload_len);
+    frame_out[5U + payload_len] = hx_uhf_frame_checksum(frame_out + 1U, 4U + payload_len);
     frame_out[6U + payload_len] = 0x7eU;
     *frame_out_len = 7U + payload_len;
     return true;
@@ -335,8 +328,7 @@ bool hx_uhf_try_parse_frame(
             continue;
         }
 
-        const size_t frame_payload_len =
-            ((size_t)stream[offset + 3U] << 8U) | stream[offset + 4U];
+        const size_t frame_payload_len = ((size_t)stream[offset + 3U] << 8U) | stream[offset + 4U];
         const size_t frame_len = frame_payload_len + 7U;
         if(offset + frame_len > stream_len) {
             continue;
@@ -514,13 +506,15 @@ size_t hx_build_uhf_probe_payload(
     out[2] = hardware_class;
     size_t used = 3U;
 
-    const size_t hw_len = hx_copy_string_field(hw_version ? hw_version : "", out + used, out_cap - used);
+    const size_t hw_len =
+        hx_copy_string_field(hw_version ? hw_version : "", out + used, out_cap - used);
     if(hw_len == 0U) {
         return 0U;
     }
     used += hw_len;
 
-    const size_t sw_len = hx_copy_string_field(sw_version ? sw_version : "", out + used, out_cap - used);
+    const size_t sw_len =
+        hx_copy_string_field(sw_version ? sw_version : "", out + used, out_cap - used);
     if(sw_len == 0U) {
         return 0U;
     }

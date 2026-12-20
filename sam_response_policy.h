@@ -32,8 +32,7 @@ typedef enum {
     SeaderSamResponseActionClearCard,
 } SeaderSamResponseAction;
 
-SeaderSamResponseAction
-    seader_sam_response_action(SeaderSamState state, SeaderSamIntent intent);
+SeaderSamResponseAction seader_sam_response_action(SeaderSamState state, SeaderSamIntent intent);
 bool seader_sam_pacs_response_allowed(
     SeaderSamState state,
     SeaderSamIntent intent,

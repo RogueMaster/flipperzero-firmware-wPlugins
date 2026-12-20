@@ -30,12 +30,14 @@ SeaderUhfScanResult seader_uhf_scan_observe_tag(
     size_t candidate_tid_len,
     uint8_t supported_families) {
     if(!candidate_epc || !candidate_epc_len || candidate_epc_len > SEADER_UHF_SCAN_EPC_MAX ||
-       (selected_epc_len && !selected_epc)) return SeaderUhfScanError;
+       (selected_epc_len && !selected_epc))
+        return SeaderUhfScanError;
     if(!(seader_uhf_tid_family(candidate_tid, candidate_tid_len) & supported_families))
         return selected_epc_len ? SeaderUhfScanOne : SeaderUhfScanNone;
     if(!selected_epc_len) return SeaderUhfScanOne;
     if(selected_epc_len == candidate_epc_len &&
-       memcmp(selected_epc, candidate_epc, candidate_epc_len) == 0) return SeaderUhfScanOne;
+       memcmp(selected_epc, candidate_epc, candidate_epc_len) == 0)
+        return SeaderUhfScanOne;
     return SeaderUhfScanMultiple;
 }
 
@@ -54,13 +56,15 @@ bool seader_uhf_collect_poll_batch(
         const size_t frame_len = payload_len + 7U;
         if(stream[offset + frame_len - 1U] != 0x7EU ||
            seader_uhf_frame_checksum(stream + offset + 1U, frame_len - 3U) !=
-               stream[offset + frame_len - 2U]) return false;
+               stream[offset + frame_len - 2U])
+            return false;
 
         const uint8_t* payload = stream + offset + 5U;
         if(stream[offset + 1U] == 0x02U && stream[offset + 2U] == 0x22U) {
             size_t epc_offset = 0U;
             size_t epc_len = 0U;
-            if(!seader_uhf_poll_epc_view(payload, payload_len, &epc_offset, &epc_len)) return false;
+            if(!seader_uhf_poll_epc_view(payload, payload_len, &epc_offset, &epc_len))
+                return false;
             bool duplicate = false;
             for(size_t i = 0U; i < batch->count; i++) {
                 if(batch->epc_len[i] == epc_len &&
@@ -120,8 +124,7 @@ bool seader_uhf_version_response_valid(const uint8_t* payload, size_t len, uint8
         return (len >= 5U && memcmp(payload + 1U, "M100", 4U) == 0) ||
                (len >= 6U && memcmp(payload + 1U, "QM100", 5U) == 0);
     }
-    return subtype == 1U && payload[1] == 'V' &&
-           payload[2] >= '0' && payload[2] <= '9';
+    return subtype == 1U && payload[1] == 'V' && payload[2] >= '0' && payload[2] <= '9';
 }
 
 bool seader_uhf_build_sam_csn(
@@ -202,8 +205,7 @@ bool seader_uhf_run_private_transaction(
     *public_confirmed = false;
     uint16_t control = 0U;
     bool data_ok = false;
-    if(ops->read_control(context, &control) &&
-       ((control & 0x4000U) == 0U) == initially_private) {
+    if(ops->read_control(context, &control) && ((control & 0x4000U) == 0U) == initially_private) {
         const uint16_t public_control = (uint16_t)(control | 0x4000U);
         if(!initially_private && read_data) {
             /* The write may change the tag even if its E6 reply is lost. */

@@ -62,4 +62,3 @@ bool seader_plugin_settings_save(const SeaderPluginSettings* settings) {
     furi_record_close(RECORD_STORAGE);
     return saved;
 }
-

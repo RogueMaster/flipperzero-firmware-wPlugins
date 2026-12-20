@@ -56,8 +56,7 @@ static void seader_scene_plugin_settings_reject(Seader* seader) {
 void seader_scene_plugin_settings_on_enter(void* context) {
     Seader* seader = context;
     seader_scene_plugin_settings_show_menu(
-        seader,
-        scene_manager_get_scene_state(seader->scene_manager, SeaderScenePluginSettings));
+        seader, scene_manager_get_scene_state(seader->scene_manager, SeaderScenePluginSettings));
 }
 
 bool seader_scene_plugin_settings_on_event(void* context, SceneManagerEvent event) {
@@ -100,4 +99,3 @@ void seader_scene_plugin_settings_on_exit(void* context) {
     popup_reset(seader->popup);
     if(seader->submenu) submenu_reset(seader->submenu);
 }
-

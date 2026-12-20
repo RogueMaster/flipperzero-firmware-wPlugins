@@ -5,7 +5,6 @@
 #include "uhf_logic.h"
 #include "uhf_uart.h"
 
-
 #define TAG                         "SeaderUHF"
 #define SEADER_UHF_UART_ID          FuriHalSerialIdUsart
 #define SEADER_UHF_UART_BAUDRATE    115200U
@@ -223,7 +222,8 @@ static bool seader_uhf_rf_idle(SeaderUhf* uhf) {
                    0xB0U,
                    payload,
                    sizeof(payload),
-                   &payload_len) && payload_len >= 1U && payload[0] == 0x00U) {
+                   &payload_len) &&
+               payload_len >= 1U && payload[0] == 0x00U) {
                 furi_delay_ms(SEADER_UHF_CLOSE_SETTLE_MS);
                 return true;
             }
@@ -248,13 +248,21 @@ static bool seader_uhf_disable_idle_modes(SeaderUhf* uhf) {
     /* Keep the module awake throughout a Read UHF visit. Both commands and
        acknowledgments were verified on the attached M100 V2.3.5. */
     if(!seader_uhf_send_custom_expect(
-           uhf, 0x1DU, &no_auto_sleep, sizeof(no_auto_sleep), 0x01U, 0x1DU,
-           reply, sizeof(reply), &reply_len) ||
-       reply_len != 1U || reply[0] != 0U) return false;
+           uhf,
+           0x1DU,
+           &no_auto_sleep,
+           sizeof(no_auto_sleep),
+           0x01U,
+           0x1DU,
+           reply,
+           sizeof(reply),
+           &reply_len) ||
+       reply_len != 1U || reply[0] != 0U)
+        return false;
     if(!seader_uhf_send_custom_expect(
-           uhf, 0x04U, exit_idle, sizeof(exit_idle), 0x01U, 0x04U,
-           reply, sizeof(reply), &reply_len) ||
-       reply_len != 1U || reply[0] != 0U) return false;
+           uhf, 0x04U, exit_idle, sizeof(exit_idle), 0x01U, 0x04U, reply, sizeof(reply), &reply_len) ||
+       reply_len != 1U || reply[0] != 0U)
+        return false;
     return true;
 }
 
@@ -283,36 +291,37 @@ static bool seader_uhf_apply_us_radio(SeaderUhf* uhf) {
     const SeaderUhfRadioPlan plan = seader_uhf_plan_us_radio(region, power);
     if(plan.set_region) {
         const uint8_t us_region = SEADER_UHF_US_REGION;
-        if(!seader_uhf_config_command(
-               uhf, 0x07U, &us_region, 1U, payload, sizeof(payload), 1U) || payload[0] != 0U)
+        if(!seader_uhf_config_command(uhf, 0x07U, &us_region, 1U, payload, sizeof(payload), 1U) ||
+           payload[0] != 0U)
             return false;
     }
     /* The M100 uses its region's built-in channel list when hopping is enabled. */
     const uint8_t auto_hop = 0xFFU;
-    if(!seader_uhf_config_command(
-           uhf, 0xADU, &auto_hop, 1U, payload, sizeof(payload), 1U) || payload[0] != 0U)
+    if(!seader_uhf_config_command(uhf, 0xADU, &auto_hop, 1U, payload, sizeof(payload), 1U) ||
+       payload[0] != 0U)
         return false;
     if(plan.set_power) {
         const uint8_t near_power[2] = {
-            (uint8_t)(SEADER_UHF_NEAR_POWER_CDBM >> 8U),
-            (uint8_t)SEADER_UHF_NEAR_POWER_CDBM};
+            (uint8_t)(SEADER_UHF_NEAR_POWER_CDBM >> 8U), (uint8_t)SEADER_UHF_NEAR_POWER_CDBM};
         if(!seader_uhf_config_command(
                uhf, 0xB6U, near_power, sizeof(near_power), payload, sizeof(payload), 1U) ||
-           payload[0] != 0U) return false;
+           payload[0] != 0U)
+            return false;
     }
     if(plan.save_nv) {
         /* The saved Select must not target whichever credential was read last. */
         const uint8_t neutral_select[7] = {0x01U, 0U, 0U, 0U, 0x20U, 0U, 0U};
         const uint8_t save = 1U;
         if(!seader_uhf_config_command(
-               uhf, 0x0CU, neutral_select, sizeof(neutral_select),
-               payload, sizeof(payload), 1U) || payload[0] != 0U ||
-           !seader_uhf_config_command(
-               uhf, 0x09U, &save, 1U, payload, sizeof(payload), 1U) ||
-           payload[0] != 0U) return false;
+               uhf, 0x0CU, neutral_select, sizeof(neutral_select), payload, sizeof(payload), 1U) ||
+           payload[0] != 0U ||
+           !seader_uhf_config_command(uhf, 0x09U, &save, 1U, payload, sizeof(payload), 1U) ||
+           payload[0] != 0U)
+            return false;
     }
     if(!seader_uhf_config_command(uhf, 0x08U, NULL, 0U, payload, sizeof(payload), 1U) ||
-       payload[0] != SEADER_UHF_US_REGION) return false;
+       payload[0] != SEADER_UHF_US_REGION)
+        return false;
     if(!seader_uhf_config_command(uhf, 0xB7U, NULL, 0U, payload, sizeof(payload), 2U))
         return false;
     return (((uint16_t)payload[0] << 8U) | payload[1]) == SEADER_UHF_NEAR_POWER_CDBM;
@@ -341,8 +350,7 @@ static bool seader_uhf_apply_ops_profile(SeaderUhf* uhf) {
         return false;
     }
     const uint8_t demod[4] = {0x02U, 0x06U, 0x00U, 0xB0U};
-    if(!seader_uhf_config_command(
-           uhf, 0xF0U, demod, sizeof(demod), payload, sizeof(payload), 1U) ||
+    if(!seader_uhf_config_command(uhf, 0xF0U, demod, sizeof(demod), payload, sizeof(payload), 1U) ||
        payload[0] != 0U ||
        !seader_uhf_config_command(uhf, 0xF1U, NULL, 0U, payload, sizeof(payload), 4U) ||
        memcmp(payload, demod, sizeof(demod)) != 0) {
@@ -382,7 +390,8 @@ static bool seader_uhf_apply_ops_profile(SeaderUhf* uhf) {
         return false;
     }
     if(!seader_uhf_config_command(uhf, 0x0DU, NULL, 0U, payload, sizeof(payload), 2U) ||
-       payload[0] != query_payload[0] || payload[1] != query_payload[1]) return false;
+       payload[0] != query_payload[0] || payload[1] != query_payload[1])
+        return false;
 
     if(!seader_uhf_send_custom_expect(
            uhf,
@@ -614,8 +623,11 @@ static bool seader_uhf_qt_read(
 }
 
 static bool seader_uhf_qt_write(
-    SeaderUhf* uhf, uint32_t access_password, uint16_t control_word,
-    const uint8_t* expected_epc, size_t expected_epc_len) {
+    SeaderUhf* uhf,
+    uint32_t access_password,
+    uint16_t control_word,
+    const uint8_t* expected_epc,
+    size_t expected_epc_len) {
     uint8_t command_payload[8] = {0};
     uint8_t payload[SEADER_UHF_RX_MAX] = {0};
     size_t payload_len = 0U;
@@ -640,15 +652,13 @@ static bool seader_uhf_qt_write(
     /* Reply (firmware manual 2.36.2): length byte, that many bytes of PC + EPC, then one
        status byte, 0x00 for success. */
     const size_t pc_epc_len = payload[0];
-    if(payload_len < 2U || pc_epc_len + 2U > payload_len ||
-       pc_epc_len != expected_epc_len + 2U ||
+    if(payload_len < 2U || pc_epc_len + 2U > payload_len || pc_epc_len != expected_epc_len + 2U ||
        memcmp(payload + 3U, expected_epc, expected_epc_len) != 0) {
         seader_uhf_log_last_rx(uhf, "qt_write: bad reply");
         return false;
     }
     const uint8_t status = payload[pc_epc_len + 1U];
-    SEADER_LOG_I(
-        TAG, "qt_write: 0x%04x status=0x%02x", control_word, status);
+    SEADER_LOG_I(TAG, "qt_write: 0x%04x status=0x%02x", control_word, status);
     return status == 0x00U;
 }
 
@@ -703,25 +713,25 @@ bool seader_uhf_refresh_presence(SeaderUhf* uhf) {
 
     if(!seader_uhf_open_session(uhf)) return false;
     bool hw_ok = seader_uhf_send_expect(
-        uhf,
-        seader_uhf_cmd_hw_version,
-        sizeof(seader_uhf_cmd_hw_version),
-        0x01U,
-        0x03U,
-        hw_payload,
-        sizeof(hw_payload),
-        &hw_payload_len) &&
+                     uhf,
+                     seader_uhf_cmd_hw_version,
+                     sizeof(seader_uhf_cmd_hw_version),
+                     0x01U,
+                     0x03U,
+                     hw_payload,
+                     sizeof(hw_payload),
+                     &hw_payload_len) &&
                  seader_uhf_version_response_valid(hw_payload, hw_payload_len, 0U);
     furi_delay_ms(10);
     bool sw_ok = seader_uhf_send_expect(
-        uhf,
-        seader_uhf_cmd_sw_version,
-        sizeof(seader_uhf_cmd_sw_version),
-        0x01U,
-        0x03U,
-        sw_payload,
-        sizeof(sw_payload),
-        &sw_payload_len) &&
+                     uhf,
+                     seader_uhf_cmd_sw_version,
+                     sizeof(seader_uhf_cmd_sw_version),
+                     0x01U,
+                     0x03U,
+                     sw_payload,
+                     sizeof(sw_payload),
+                     &sw_payload_len) &&
                  seader_uhf_version_response_valid(sw_payload, sw_payload_len, 1U);
     const bool detected = hw_ok || sw_ok;
     seader_uhf_rf_idle(uhf);
@@ -787,14 +797,20 @@ const uint8_t* seader_uhf_get_version_raw(const SeaderUhf* uhf, size_t* version_
     return uhf ? uhf->version_raw : NULL;
 }
 
-static bool seader_uhf_public_tid_overrun(const SeaderUhf* uhf, const uint8_t* epc, size_t epc_len) {
+static bool
+    seader_uhf_public_tid_overrun(const SeaderUhf* uhf, const uint8_t* epc, size_t epc_len) {
     uint8_t error[32] = {0};
     size_t error_len = 0U;
     return seader_uhf_try_parse_frame(
-               uhf->uart.rx.stream, uhf->uart.rx.stream_len, 0x01U, 0xFFU,
-               error, sizeof(error), &error_len) &&
-           error_len == epc_len + 4U && error[0] == 0xA3U &&
-           error[1] == epc_len + 2U && memcmp(error + 4U, epc, epc_len) == 0;
+               uhf->uart.rx.stream,
+               uhf->uart.rx.stream_len,
+               0x01U,
+               0xFFU,
+               error,
+               sizeof(error),
+               &error_len) &&
+           error_len == epc_len + 4U && error[0] == 0xA3U && error[1] == epc_len + 2U &&
+           memcmp(error + 4U, epc, epc_len) == 0;
 }
 
 SeaderUhfScanResult seader_uhf_inventory_tag(SeaderUhf* uhf, uint8_t supported_families) {
@@ -837,7 +853,8 @@ SeaderUhfScanResult seader_uhf_inventory_tag(SeaderUhf* uhf, uint8_t supported_f
                 break;
             }
             for(size_t i = 0U; i < batch.count; i++) {
-                if(supported_families & (SEADER_UHF_SCAN_GENERIC_EPC | SEADER_UHF_SCAN_GENERIC_TID)) {
+                if(supported_families &
+                   (SEADER_UHF_SCAN_GENERIC_EPC | SEADER_UHF_SCAN_GENERIC_TID)) {
                     if(uhf->snapshot.epc_len) {
                         if(uhf->snapshot.epc_len != batch.epc_len[i] ||
                            memcmp(uhf->snapshot.epc, batch.epc[i], batch.epc_len[i]) != 0) {
@@ -852,11 +869,25 @@ SeaderUhfScanResult seader_uhf_inventory_tag(SeaderUhf* uhf, uint8_t supported_f
                         size_t tid_len = 0U;
                         if(!seader_uhf_select_epc(uhf, batch.epc[i], batch.epc_len[i]) ||
                            (!seader_uhf_read_memory_n(
-                                uhf, 0U, 0x02U, 0U, 6U, uhf->snapshot.public_tid,
-                                sizeof(uhf->snapshot.public_tid), &tid_len, 1U) &&
+                                uhf,
+                                0U,
+                                0x02U,
+                                0U,
+                                6U,
+                                uhf->snapshot.public_tid,
+                                sizeof(uhf->snapshot.public_tid),
+                                &tid_len,
+                                1U) &&
                             !seader_uhf_read_memory_n(
-                                uhf, 0U, 0x02U, 0U, 2U, uhf->snapshot.public_tid,
-                                sizeof(uhf->snapshot.public_tid), &tid_len, 2U))) {
+                                uhf,
+                                0U,
+                                0x02U,
+                                0U,
+                                2U,
+                                uhf->snapshot.public_tid,
+                                sizeof(uhf->snapshot.public_tid),
+                                &tid_len,
+                                2U))) {
                             result = SeaderUhfScanError;
                             break;
                         }
@@ -868,14 +899,7 @@ SeaderUhfScanResult seader_uhf_inventory_tag(SeaderUhf* uhf, uint8_t supported_f
                 size_t tid_len = 0U;
                 if(!seader_uhf_select_epc(uhf, batch.epc[i], batch.epc_len[i]) ||
                    !seader_uhf_read_memory(
-                       uhf,
-                       0U,
-                       0x02U,
-                       0U,
-                       SEADER_UHF_WORDS_TID_PUBLIC,
-                       tid,
-                       sizeof(tid),
-                       &tid_len)) {
+                       uhf, 0U, 0x02U, 0U, SEADER_UHF_WORDS_TID_PUBLIC, tid, sizeof(tid), &tid_len)) {
                     result = SeaderUhfScanError;
                     break;
                 }
@@ -907,8 +931,15 @@ SeaderUhfScanResult seader_uhf_inventory_tag(SeaderUhf* uhf, uint8_t supported_f
                     uint8_t public_overruns = 0U;
                     for(uint8_t probe = 0U; probe < 2U; probe++) {
                         if(seader_uhf_read_memory_n(
-                               uhf, 0U, 0x02U, 0U, 6U, extended_tid, sizeof(extended_tid),
-                               &extended_len, 1U)) {
+                               uhf,
+                               0U,
+                               0x02U,
+                               0U,
+                               6U,
+                               extended_tid,
+                               sizeof(extended_tid),
+                               &extended_len,
+                               1U)) {
                             private_view = true;
                             break;
                         }
@@ -924,8 +955,14 @@ SeaderUhfScanResult seader_uhf_inventory_tag(SeaderUhf* uhf, uint8_t supported_f
                            seader_uhf_classify_tid_view(extended_tid, extended_len) !=
                                SeaderUhfTidViewPrivate ||
                            !seader_uhf_read_memory(
-                               uhf, 0U, 0x02U, 6U, 6U, uhf->snapshot.public_epc,
-                               sizeof(uhf->snapshot.public_epc), &uhf->snapshot.public_epc_len) ||
+                               uhf,
+                               0U,
+                               0x02U,
+                               6U,
+                               6U,
+                               uhf->snapshot.public_epc,
+                               sizeof(uhf->snapshot.public_epc),
+                               &uhf->snapshot.public_epc_len) ||
                            uhf->snapshot.public_epc_len != 12U) {
                             result = SeaderUhfScanError;
                             break;
@@ -991,8 +1028,8 @@ static bool seader_uhf_find_private_target(SeaderUhf* uhf, uint32_t password) {
         furi_delay_ms(SEADER_UHF_PROBE_TIMEOUT_MS);
         seader_uhf_uart_rx_pause(&uhf->uart);
         SeaderUhfPollBatch batch = {0};
-        if(!seader_uhf_collect_poll_batch(
-               uhf->uart.rx.stream, uhf->uart.rx.stream_len, &batch) || batch.overflow)
+        if(!seader_uhf_collect_poll_batch(uhf->uart.rx.stream, uhf->uart.rx.stream_len, &batch) ||
+           batch.overflow)
             return false;
         for(size_t i = 0U; i < batch.count; i++) {
             uint8_t tid[12] = {0};
@@ -1000,20 +1037,17 @@ static bool seader_uhf_find_private_target(SeaderUhf* uhf, uint32_t password) {
             size_t tid_len = 0U;
             size_t epc_len = 0U;
             if(!seader_uhf_select_epc(uhf, batch.epc[i], batch.epc_len[i]) ||
-               !seader_uhf_read_memory_n(
-                   uhf, 0U, 0x02U, 0U, 6U, tid, sizeof(tid), &tid_len, 2U) ||
+               !seader_uhf_read_memory_n(uhf, 0U, 0x02U, 0U, 6U, tid, sizeof(tid), &tid_len, 2U) ||
                tid_len != sizeof(tid) ||
                memcmp(tid, uhf->snapshot.public_tid, SEADER_UHF_TID_HEADER_LEN) != 0 ||
                seader_uhf_classify_tid_view(tid, tid_len) != SeaderUhfTidViewPrivate ||
                !seader_uhf_read_memory_n(
                    uhf, 0U, 0x02U, 6U, 6U, public_epc, sizeof(public_epc), &epc_len, 2U) ||
                !seader_uhf_private_map_public_epc_matches(
-                   public_epc, epc_len, uhf->snapshot.public_epc,
-                   uhf->snapshot.public_epc_len))
+                   public_epc, epc_len, uhf->snapshot.public_epc, uhf->snapshot.public_epc_len))
                 continue;
             uint16_t control = 0U;
-            if(!seader_uhf_qt_read(
-                   uhf, password, batch.epc[i], batch.epc_len[i], &control) ||
+            if(!seader_uhf_qt_read(uhf, password, batch.epc[i], batch.epc_len[i], &control) ||
                (control & 0x4000U))
                 continue;
             memcpy(uhf->snapshot.epc, batch.epc[i], batch.epc_len[i]);
@@ -1029,8 +1063,7 @@ static bool seader_uhf_find_private_target(SeaderUhf* uhf, uint32_t password) {
 
 static bool seader_uhf_peek_read_control(void* context, uint16_t* control) {
     SeaderUhfPeekContext* peek = context;
-    if(!seader_uhf_select_epc(
-           peek->uhf, peek->uhf->snapshot.epc, peek->uhf->snapshot.epc_len) ||
+    if(!seader_uhf_select_epc(peek->uhf, peek->uhf->snapshot.epc, peek->uhf->snapshot.epc_len) ||
        !seader_uhf_qt_read(
            peek->uhf,
            peek->password,
@@ -1070,10 +1103,11 @@ static bool seader_uhf_peek_read_tid(void* context, uint8_t* out, size_t cap, si
 
 static bool seader_uhf_peek_read_user(void* context, uint8_t* out, size_t cap, size_t* len) {
     SeaderUhfPeekContext* peek = context;
-    const bool read = seader_uhf_read_memory(
-               peek->uhf, 0U, 0x03U, 0U, SEADER_UHF_WORDS_USER_READ, out, cap, len) ||
-           seader_uhf_read_memory(
-               peek->uhf, peek->password, 0x03U, 0U, SEADER_UHF_WORDS_USER_READ, out, cap, len);
+    const bool read =
+        seader_uhf_read_memory(
+            peek->uhf, 0U, 0x03U, 0U, SEADER_UHF_WORDS_USER_READ, out, cap, len) ||
+        seader_uhf_read_memory(
+            peek->uhf, peek->password, 0x03U, 0U, SEADER_UHF_WORDS_USER_READ, out, cap, len);
     if(!read) peek->uhf->last_error = SeaderUhfErrorPrivateUser;
     return read;
 }
@@ -1091,16 +1125,17 @@ static bool seader_uhf_verify_public(void* context, uint16_t expected_control) {
     uint16_t control = 0U;
     uint8_t tid[4] = {0};
     size_t tid_len = 0U;
-    const bool verified = seader_uhf_select_epc(
-                              uhf, uhf->snapshot.public_epc, uhf->snapshot.public_epc_len) &&
-                          seader_uhf_qt_read(
-                              uhf, peek->password, uhf->snapshot.public_epc,
-                              uhf->snapshot.public_epc_len, &control) &&
-                          control == expected_control &&
-                          seader_uhf_read_memory_n(
-                              uhf, 0U, 0x02U, 0U, 2U, tid, sizeof(tid), &tid_len, 2U) &&
-                          tid_len == sizeof(tid) &&
-                          memcmp(tid, uhf->snapshot.public_tid, sizeof(tid)) == 0;
+    const bool verified =
+        seader_uhf_select_epc(uhf, uhf->snapshot.public_epc, uhf->snapshot.public_epc_len) &&
+        seader_uhf_qt_read(
+            uhf,
+            peek->password,
+            uhf->snapshot.public_epc,
+            uhf->snapshot.public_epc_len,
+            &control) &&
+        control == expected_control &&
+        seader_uhf_read_memory_n(uhf, 0U, 0x02U, 0U, 2U, tid, sizeof(tid), &tid_len, 2U) &&
+        tid_len == sizeof(tid) && memcmp(tid, uhf->snapshot.public_tid, sizeof(tid)) == 0;
     if(verified) {
         peek->public_confirmed = true;
         uhf->relock_pending = false;
@@ -1155,9 +1190,8 @@ static bool seader_uhf_transact(SeaderUhf* uhf, bool read_data) {
         if(attempt > 0U) furi_delay_ms(50);
         profile_ok = seader_uhf_apply_ops_profile(uhf);
     }
-    if(!profile_ok ||
-       !seader_uhf_select_mask(
-           uhf, 0x02U, 0U, uhf->snapshot.public_tid, SEADER_UHF_TID_HEADER_LEN)) {
+    if(!profile_ok || !seader_uhf_select_mask(
+                          uhf, 0x02U, 0U, uhf->snapshot.public_tid, SEADER_UHF_TID_HEADER_LEN)) {
         uhf->last_error = profile_ok ? SeaderUhfErrorSelect : SeaderUhfErrorRadio;
         seader_uhf_rf_idle(uhf);
         return false;
@@ -1181,8 +1215,17 @@ static bool seader_uhf_transact(SeaderUhf* uhf, bool read_data) {
     };
     bool public_confirmed = false;
     const bool ok = seader_uhf_run_private_transaction(
-        &context, &ops, uhf->snapshot.starting_private, read_data,
-        tid, sizeof(tid), &tid_len, user, sizeof(user), &user_len, &public_confirmed);
+        &context,
+        &ops,
+        uhf->snapshot.starting_private,
+        read_data,
+        tid,
+        sizeof(tid),
+        &tid_len,
+        user,
+        sizeof(user),
+        &user_len,
+        &public_confirmed);
     SEADER_LOG_I(TAG, "private read: ok=%d rf_pending=%d", ok, uhf->relock_pending);
     if(!ok) {
         if(uhf->last_error == SeaderUhfErrorNone) uhf->last_error = SeaderUhfErrorQtControl;
@@ -1204,4 +1247,3 @@ bool seader_uhf_read_private_data(SeaderUhf* uhf) {
 bool seader_uhf_relock_only(SeaderUhf* uhf) {
     return seader_uhf_transact(uhf, false);
 }
-

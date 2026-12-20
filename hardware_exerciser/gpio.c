@@ -70,9 +70,8 @@ static HxStatus he_gpio_get_analog_handle(HeGpioState* state) {
     return HxStatusOk;
 }
 
-static HxStatus he_gpio_validate_configure_request(
-    HeGpioPinState* pin,
-    const HxGpioConfigureRequest* request) {
+static HxStatus
+    he_gpio_validate_configure_request(HeGpioPinState* pin, const HxGpioConfigureRequest* request) {
     if(!pin || !request || !he_gpio_is_valid_mode(request->mode) ||
        !he_gpio_is_valid_pull(request->pull) || request->initial_level > 1U) {
         return HxStatusInvalidRequest;
@@ -142,7 +141,8 @@ bool he_gpio_init(HeGpioState* state) {
     }
 
     memset(state, 0, sizeof(*state));
-    he_log_tag("HEGPIO", "initializing gpio state from %u firmware pins", (unsigned)gpio_pins_count);
+    he_log_tag(
+        "HEGPIO", "initializing gpio state from %u firmware pins", (unsigned)gpio_pins_count);
     for(size_t i = 0U; i < gpio_pins_count; i++) {
         if(gpio_pins[i].debug || gpio_pins[i].number == 0U) {
             continue;
@@ -273,7 +273,8 @@ HxStatus he_gpio_write(
     UNUSED(out_cap);
 
     if(!state || !request || !out_len ||
-       !hx_parse_gpio_write_request(request->body, request->body_len, &write) || write.level > 1U) {
+       !hx_parse_gpio_write_request(request->body, request->body_len, &write) ||
+       write.level > 1U) {
         return HxStatusInvalidRequest;
     }
 
@@ -350,8 +351,7 @@ HxStatus he_gpio_read_analog(
     }
 
     *out_len = payload_len;
-    he_log_tag(
-        "HEGPIO", "analog pin=%u raw=%u mv=%u", pin_number, raw_value, millivolts);
+    he_log_tag("HEGPIO", "analog pin=%u raw=%u mv=%u", pin_number, raw_value, millivolts);
     return HxStatusOk;
 }
 

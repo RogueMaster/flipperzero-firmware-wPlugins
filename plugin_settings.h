@@ -15,9 +15,7 @@ typedef struct {
 } SeaderPluginSettings;
 
 void seader_plugin_settings_default(SeaderPluginSettings* settings);
-bool seader_plugin_settings_is_enabled(
-    const SeaderPluginSettings* settings,
-    SeaderPluginId plugin);
+bool seader_plugin_settings_is_enabled(const SeaderPluginSettings* settings, SeaderPluginId plugin);
 void seader_plugin_settings_set(
     SeaderPluginSettings* settings,
     SeaderPluginId plugin,
@@ -27,4 +25,3 @@ bool seader_plugin_settings_apply_enable(
     SeaderPluginId plugin,
     bool requested_enabled,
     bool permitted);
-

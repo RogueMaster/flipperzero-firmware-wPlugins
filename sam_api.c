@@ -1088,9 +1088,7 @@ static void seader_abort_active_read(Seader* seader) {
 
 bool seader_parse_sam_response2(Seader* seader, SamResponse2_t* samResponse) {
     if(!seader_sam_pacs_response_allowed(
-           seader->sam_state,
-           seader->sam_intent,
-           samResponse->present == SamResponse2_PR_pacs)) {
+           seader->sam_state, seader->sam_intent, samResponse->present == SamResponse2_PR_pacs)) {
         SEADER_LOG_W(
             TAG,
             "Unexpected pacs2 response in state=%d intent=%d present=%d",
@@ -1426,8 +1424,7 @@ bool seader_worker_state_machine(
         if(seader_uhf_sio_read_active(seader)) {
             SEADER_LOG_I(
                 TAG, "UHF i2cCommand %d", payload->choice.i2cCommand.uhfModuleCommand.present);
-            processed = seader_uhf_plugin_handle_i2c_command(
-                seader, &payload->choice.i2cCommand);
+            processed = seader_uhf_plugin_handle_i2c_command(seader, &payload->choice.i2cCommand);
             if(!processed) {
                 seader_abort_active_read(seader);
                 processed = true;

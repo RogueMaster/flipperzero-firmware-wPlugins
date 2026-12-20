@@ -40,37 +40,37 @@
  */
 #define TAG "HardwareExerciser"
 
-#define HE_BAUDRATE 115200U
-#define HE_UART_RX_BUF_SIZE (CDC_DATA_SZ * 64U)
-#define HE_CDC_ACC_BUF_SIZE 1024U
-#define HE_ESCAPE_BODY_MAX 512U
-#define HE_WAIT_TIMEOUT_MS 1000U
-#define HE_14A_ATS_MAX 64U
-#define HE_BRIDGE_INIT_TIMEOUT_MS 2000U
-#define HE_BRIDGE_STOP_TIMEOUT_MS 1000U
-#define HE_BRIDGE_STOP_POLL_MS 10U
-#define HE_CDC_TX_BUF_SIZE (HE_ESCAPE_BODY_MAX + 32U)
-#define HE_ESCAPE_PAYLOAD_BUF_SIZE (HE_ESCAPE_BODY_MAX + 8U)
-#define HE_ESCAPE_FRAME_BUF_SIZE (HE_ESCAPE_BODY_MAX + 32U)
+#define HE_BAUDRATE                     115200U
+#define HE_UART_RX_BUF_SIZE             (CDC_DATA_SZ * 64U)
+#define HE_CDC_ACC_BUF_SIZE             1024U
+#define HE_ESCAPE_BODY_MAX              512U
+#define HE_WAIT_TIMEOUT_MS              1000U
+#define HE_14A_ATS_MAX                  64U
+#define HE_BRIDGE_INIT_TIMEOUT_MS       2000U
+#define HE_BRIDGE_STOP_TIMEOUT_MS       1000U
+#define HE_BRIDGE_STOP_POLL_MS          10U
+#define HE_CDC_TX_BUF_SIZE              (HE_ESCAPE_BODY_MAX + 32U)
+#define HE_ESCAPE_PAYLOAD_BUF_SIZE      (HE_ESCAPE_BODY_MAX + 8U)
+#define HE_ESCAPE_FRAME_BUF_SIZE        (HE_ESCAPE_BODY_MAX + 32U)
 #define HE_SAM_BRIDGE_WORKER_STACK_SIZE (6U * 1024U)
 #define HE_UHF_BRIDGE_WORKER_STACK_SIZE (2U * 1024U)
-#define HE_UHF_UART_BAUDRATE 115200U
-#define HE_UHF_RX_STREAM_MAX 384U
-#define HE_UHF_RX_MAX 96U
-#define HE_UHF_PROBE_TIMEOUT_MS 500U
-#define HE_UHF_PROBE_STEP_MS 5U
-#define HE_UHF_POWER_SETTLE_MS 1000U
-#define HE_UHF_ENABLE_SETTLE_MS 500U
-#define HE_UHF_ALT_SETTLE_MS 2000U
-#define HE_UHF_CLOSE_SETTLE_MS 20U
-#define HE_UHF_DETECT_ATTEMPTS 3U
-#define HE_UHF_DETECT_RETRY_MS 150U
-#define HE_UHF_POWER_AVAILABLE_MV 4500U
-#define HE_NO5V_REPORT_FILE APP_DATA_PATH("uhf_no5v_last.txt")
-#define HE_NO5V_RESPONSE_HEX_MAX 64U
-#define HE_UHF_RX_EVIDENCE_MAX 32U
-#define HE_UHF_RESET_DEFAULT_OFF_MS 1000U
-#define HE_UHF_RESET_PIN_LOW_MS 50U
+#define HE_UHF_UART_BAUDRATE            115200U
+#define HE_UHF_RX_STREAM_MAX            384U
+#define HE_UHF_RX_MAX                   96U
+#define HE_UHF_PROBE_TIMEOUT_MS         500U
+#define HE_UHF_PROBE_STEP_MS            5U
+#define HE_UHF_POWER_SETTLE_MS          1000U
+#define HE_UHF_ENABLE_SETTLE_MS         500U
+#define HE_UHF_ALT_SETTLE_MS            2000U
+#define HE_UHF_CLOSE_SETTLE_MS          20U
+#define HE_UHF_DETECT_ATTEMPTS          3U
+#define HE_UHF_DETECT_RETRY_MS          150U
+#define HE_UHF_POWER_AVAILABLE_MV       4500U
+#define HE_NO5V_REPORT_FILE             APP_DATA_PATH("uhf_no5v_last.txt")
+#define HE_NO5V_RESPONSE_HEX_MAX        64U
+#define HE_UHF_RX_EVIDENCE_MAX          32U
+#define HE_UHF_RESET_DEFAULT_OFF_MS     1000U
+#define HE_UHF_RESET_PIN_LOW_MS         50U
 #if HE_DEBUG_TRACE
 #define HE_DIAG_CAPACITY 128U
 #endif
@@ -84,7 +84,7 @@ typedef enum {
     HeWorkerEvtSessionReset = (1 << 4),
 } HeWorkerEvt;
 
-#define HE_WORKER_RX_EVENTS \
+#define HE_WORKER_RX_EVENTS                                                              \
     (HeWorkerEvtStop | HeWorkerEvtRxDone | HeWorkerEvtCdcRx | HeWorkerEvtCdcTxComplete | \
      HeWorkerEvtSessionReset)
 
@@ -400,24 +400,17 @@ typedef struct {
 /* Capability mask advertised by GetCaps. Keep this aligned with the dispatch table below. */
 static const uint32_t he_caps =
     HX_CAP_PING | HX_CAP_GET_CAPS | HX_CAP_GET_STATUS | HX_CAP_HF14A_SCAN | HX_CAP_HF14A_TXRX |
-    HX_CAP_HF15693_SCAN | HX_CAP_HF15693_TXRX | HX_CAP_LF_READ_DECODED |
-    HX_CAP_GPIO_LIST_PINS | HX_CAP_GPIO_CONFIGURE | HX_CAP_GPIO_WRITE | HX_CAP_GPIO_READ |
-    HX_CAP_GPIO_READ_ANALOG | HX_CAP_GPIO_VECTOR | HX_CAP_GPIO_RESET | HX_CAP_QUIT |
-    HX_CAP_BOARD_SNAPSHOT | HX_CAP_UHF_POWER | HX_CAP_UHF_PROBE | HX_CAP_UHF_BRIDGE |
-    HX_CAP_UHF_NO5V_TEST;
+    HX_CAP_HF15693_SCAN | HX_CAP_HF15693_TXRX | HX_CAP_LF_READ_DECODED | HX_CAP_GPIO_LIST_PINS |
+    HX_CAP_GPIO_CONFIGURE | HX_CAP_GPIO_WRITE | HX_CAP_GPIO_READ | HX_CAP_GPIO_READ_ANALOG |
+    HX_CAP_GPIO_VECTOR | HX_CAP_GPIO_RESET | HX_CAP_QUIT | HX_CAP_BOARD_SNAPSHOT |
+    HX_CAP_UHF_POWER | HX_CAP_UHF_PROBE | HX_CAP_UHF_BRIDGE | HX_CAP_UHF_NO5V_TEST;
 
-static const uint8_t he_uhf_cmd_hw_version[] =
-    {0xBB, 0x00, 0x03, 0x00, 0x01, 0x00, 0x04, 0x7E};
-static const uint8_t he_uhf_cmd_sw_version[] =
-    {0xBB, 0x00, 0x03, 0x00, 0x01, 0x01, 0x05, 0x7E};
-static const uint8_t he_uhf_cmd_hibernate[] =
-    {0xBB, 0x00, 0x17, 0x00, 0x00, 0x17, 0x7E};
-static const uint8_t he_uhf_cmd_rf_off[] =
-    {0xBB, 0x00, 0xB0, 0x00, 0x01, 0x00, 0xB1, 0x7E};
-static const uint8_t he_uhf_cmd_rf_on[] =
-    {0xBB, 0x00, 0xB0, 0x00, 0x01, 0xFF, 0xB0, 0x7E};
-static const uint8_t he_uhf_cmd_single_poll[] =
-    {0xBB, 0x00, 0x22, 0x00, 0x00, 0x22, 0x7E};
+static const uint8_t he_uhf_cmd_hw_version[] = {0xBB, 0x00, 0x03, 0x00, 0x01, 0x00, 0x04, 0x7E};
+static const uint8_t he_uhf_cmd_sw_version[] = {0xBB, 0x00, 0x03, 0x00, 0x01, 0x01, 0x05, 0x7E};
+static const uint8_t he_uhf_cmd_hibernate[] = {0xBB, 0x00, 0x17, 0x00, 0x00, 0x17, 0x7E};
+static const uint8_t he_uhf_cmd_rf_off[] = {0xBB, 0x00, 0xB0, 0x00, 0x01, 0x00, 0xB1, 0x7E};
+static const uint8_t he_uhf_cmd_rf_on[] = {0xBB, 0x00, 0xB0, 0x00, 0x01, 0xFF, 0xB0, 0x7E};
+static const uint8_t he_uhf_cmd_single_poll[] = {0xBB, 0x00, 0x22, 0x00, 0x00, 0x22, 0x7E};
 
 #define HE_BRIDGE_INIT_READY_FLAG (1U << 0)
 
@@ -554,7 +547,8 @@ static const char* he_diag_code_label(HeDiagCode code) {
     }
 }
 
-static void he_diag_record(HardwareExerciserApp* app, uint8_t vcp, HeDiagCode code, int32_t a, int32_t b) {
+static void
+    he_diag_record(HardwareExerciserApp* app, uint8_t vcp, HeDiagCode code, int32_t a, int32_t b) {
     if(!app) {
         return;
     }
@@ -632,9 +626,8 @@ static bool he_bridge_is_running(const HeBridge* bridge) {
 }
 
 static bool he_bridge_is_active(const HeBridge* bridge) {
-    return bridge &&
-           (bridge->lifecycle == HeBridgeLifecycleStarting ||
-            bridge->lifecycle == HeBridgeLifecycleRunning);
+    return bridge && (bridge->lifecycle == HeBridgeLifecycleStarting ||
+                      bridge->lifecycle == HeBridgeLifecycleRunning);
 }
 
 static HeSamProtocolContext* he_bridge_sam_protocol(HeBridge* bridge) {
@@ -655,10 +648,7 @@ static void he_log_thread_stack_space(const char* role, const HeBridge* bridge) 
     const FuriThreadId thread_id = furi_thread_get_current_id();
     if(!thread_id) {
         he_log_tag(
-            "HEStack",
-            "%s vcp=%u stack_space=unavailable",
-            role,
-            bridge ? bridge->vcp_ch : 0xffU);
+            "HEStack", "%s vcp=%u stack_space=unavailable", role, bridge ? bridge->vcp_ch : 0xffU);
         return;
     }
 
@@ -678,13 +668,19 @@ static void he_log_thread_stack_space(const char* role, const HeBridge* bridge) 
 
 static bool he_usb_lock(HeBridge* bridge) {
     if(!bridge || !bridge->usb_mutex) {
-        he_diag_record(bridge ? bridge->app : NULL, bridge ? bridge->vcp_ch : 0xffU, HeDiagUsbLockFailed, -99, 0);
+        he_diag_record(
+            bridge ? bridge->app : NULL,
+            bridge ? bridge->vcp_ch : 0xffU,
+            HeDiagUsbLockFailed,
+            -99,
+            0);
         return false;
     }
 
     const FuriStatus status = furi_mutex_acquire(bridge->usb_mutex, HE_WAIT_TIMEOUT_MS);
     if(status != FuriStatusOk) {
-        he_diag_record(bridge->app, bridge->vcp_ch, HeDiagUsbLockFailed, status, bridge->lifecycle);
+        he_diag_record(
+            bridge->app, bridge->vcp_ch, HeDiagUsbLockFailed, status, bridge->lifecycle);
         return false;
     }
 
@@ -693,20 +689,27 @@ static bool he_usb_lock(HeBridge* bridge) {
 
 static bool he_usb_unlock(HeBridge* bridge) {
     if(!bridge || !bridge->usb_mutex) {
-        he_diag_record(bridge ? bridge->app : NULL, bridge ? bridge->vcp_ch : 0xffU, HeDiagUsbUnlockFailed, -99, 0);
+        he_diag_record(
+            bridge ? bridge->app : NULL,
+            bridge ? bridge->vcp_ch : 0xffU,
+            HeDiagUsbUnlockFailed,
+            -99,
+            0);
         return false;
     }
 
     const FuriStatus status = furi_mutex_release(bridge->usb_mutex);
     if(status != FuriStatusOk) {
-        he_diag_record(bridge->app, bridge->vcp_ch, HeDiagUsbUnlockFailed, status, bridge->lifecycle);
+        he_diag_record(
+            bridge->app, bridge->vcp_ch, HeDiagUsbUnlockFailed, status, bridge->lifecycle);
         return false;
     }
 
     return true;
 }
 
-static void he_bridge_thread_state_callback(FuriThread* thread, FuriThreadState state, void* context) {
+static void
+    he_bridge_thread_state_callback(FuriThread* thread, FuriThreadState state, void* context) {
     const HeBridge* bridge = context;
     he_log_tag(
         "HEBridge",
@@ -728,11 +731,13 @@ static void he_view_draw_callback(Canvas* canvas, void* context) {
         canvas_draw_str(canvas, 2, 24, "Startup failed");
         if(app->sam_bridge.init_status != HeBridgeInitStatusOk) {
             canvas_draw_str(canvas, 2, 38, "SAM:");
-            canvas_draw_str(canvas, 30, 38, he_bridge_init_status_label(app->sam_bridge.init_status));
+            canvas_draw_str(
+                canvas, 30, 38, he_bridge_init_status_label(app->sam_bridge.init_status));
         }
         if(app->uhf_bridge.init_status != HeBridgeInitStatusOk) {
             canvas_draw_str(canvas, 2, 50, "UHF:");
-            canvas_draw_str(canvas, 30, 50, he_bridge_init_status_label(app->uhf_bridge.init_status));
+            canvas_draw_str(
+                canvas, 30, 50, he_bridge_init_status_label(app->uhf_bridge.init_status));
         }
         canvas_draw_str(canvas, 2, 63, "Back to exit");
         return;
@@ -741,7 +746,12 @@ static void he_view_draw_callback(Canvas* canvas, void* context) {
         char line[32];
         canvas_set_font(canvas, FontSecondary);
         canvas_draw_str(canvas, 2, 24, "Shutdown failed");
-        snprintf(line, sizeof(line), "CDC%u: %s", app->shutdown_failed_vcp, he_bridge_stop_status_label(app->shutdown_failed_status));
+        snprintf(
+            line,
+            sizeof(line),
+            "CDC%u: %s",
+            app->shutdown_failed_vcp,
+            he_bridge_stop_status_label(app->shutdown_failed_status));
         canvas_draw_str(canvas, 2, 38, line);
         canvas_draw_str(canvas, 2, 50, "App kept alive safely");
         canvas_draw_str(canvas, 2, 63, "Back to retry exit");
@@ -779,7 +789,11 @@ static void he_view_draw_callback(Canvas* canvas, void* context) {
     canvas_draw_str(canvas, 2, 24, "CDC0: SAM + Escape");
     char line[40];
     if(app->uhf_presence == HxUhfModulePresencePresent) {
-        snprintf(line, sizeof(line), "UHF: %s", app->uhf_hw_version[0] ? app->uhf_hw_version : "present");
+        snprintf(
+            line,
+            sizeof(line),
+            "UHF: %s",
+            app->uhf_hw_version[0] ? app->uhf_hw_version : "present");
     } else if(app->uhf_presence == HxUhfModulePresenceAbsent) {
         snprintf(line, sizeof(line), "UHF: not detected");
     } else {
@@ -787,7 +801,8 @@ static void he_view_draw_callback(Canvas* canvas, void* context) {
     }
     canvas_draw_str(canvas, 2, 34, line);
     canvas_draw_str(canvas, 2, 44, app->uhf_bridge_enabled ? "CDC1: UHF Raw" : "CDC1: disabled");
-    canvas_draw_str(canvas, 2, 54, app->sam_bridge.cdc_connected ? "SAM host: connected" : "SAM host: idle");
+    canvas_draw_str(
+        canvas, 2, 54, app->sam_bridge.cdc_connected ? "SAM host: connected" : "SAM host: idle");
     canvas_draw_str(canvas, 2, 63, "OK no5V  Back exit");
 }
 
@@ -902,8 +917,7 @@ static void he_uhf_release_enable_pin(void) {
     furi_hal_gpio_init(&gpio_ext_pc3, GpioModeAnalog, GpioPullNo, GpioSpeedLow);
 }
 
-static size_t
-    he_copy_ascii(char* dst, size_t dst_cap, const uint8_t* src, size_t src_len) {
+static size_t he_copy_ascii(char* dst, size_t dst_cap, const uint8_t* src, size_t src_len) {
     if(!dst || dst_cap == 0U || !src) {
         return 0U;
     }
@@ -918,10 +932,8 @@ static size_t
     return out;
 }
 
-static void he_uhf_probe_rx_cb(
-    FuriHalSerialHandle* handle,
-    FuriHalSerialRxEvent event,
-    void* context) {
+static void
+    he_uhf_probe_rx_cb(FuriHalSerialHandle* handle, FuriHalSerialRxEvent event, void* context) {
     HeUhfProbeSession* session = context;
     if(!session || !session->rx_active || !(event & FuriHalSerialRxEventData)) {
         return;
@@ -996,7 +1008,8 @@ static void he_uhf_capture_rx_evidence(
 
     memset(evidence, 0, sizeof(*evidence));
     evidence->status = HeUhfExchangeTimeout;
-    evidence->rx_bytes = session->stream_len > UINT16_MAX ? UINT16_MAX : (uint16_t)session->stream_len;
+    evidence->rx_bytes = session->stream_len > UINT16_MAX ? UINT16_MAX :
+                                                            (uint16_t)session->stream_len;
     evidence->first_rx_len = session->stream_len < sizeof(evidence->first_rx) ?
                                  (uint8_t)session->stream_len :
                                  (uint8_t)sizeof(evidence->first_rx);
@@ -1015,8 +1028,8 @@ static void he_uhf_capture_rx_evidence(
             continue;
         }
 
-        const size_t payload_len =
-            ((size_t)session->stream[offset + 3U] << 8U) | session->stream[offset + 4U];
+        const size_t payload_len = ((size_t)session->stream[offset + 3U] << 8U) |
+                                   session->stream[offset + 4U];
         const size_t frame_len = payload_len + 7U;
         if(offset + frame_len > session->stream_len) {
             evidence->bad_frames++;
@@ -1166,8 +1179,8 @@ static bool he_uhf_power_on_sequence_timed(
             (void)furi_hal_power_enable_otg();
         }
         furi_delay_ms(otg_settle_ms);
-        app->uhf_power_owned =
-            !otg_already_enabled && !external_vbus_present && furi_hal_power_is_otg_enabled();
+        app->uhf_power_owned = !otg_already_enabled && !external_vbus_present &&
+                               furi_hal_power_is_otg_enabled();
         he_uhf_set_enable_pin(true);
         furi_delay_ms(pc3_settle_ms);
     } else {
@@ -1177,8 +1190,8 @@ static bool he_uhf_power_on_sequence_timed(
             (void)furi_hal_power_enable_otg();
         }
         furi_delay_ms(otg_settle_ms);
-        app->uhf_power_owned =
-            !otg_already_enabled && !external_vbus_present && furi_hal_power_is_otg_enabled();
+        app->uhf_power_owned = !otg_already_enabled && !external_vbus_present &&
+                               furi_hal_power_is_otg_enabled();
     }
 
     const bool otg_enabled = furi_hal_power_is_otg_enabled();
@@ -1222,8 +1235,9 @@ static bool he_uhf_power_on_sequence_timed(
 static bool he_uhf_power_on_sequence(HardwareExerciserApp* app, HeUhfPowerSequence sequence) {
     const uint16_t pc3_settle =
         sequence == HeUhfPowerSequenceOtgThenEnable ? HE_UHF_ENABLE_SETTLE_MS : 50U;
-    const uint16_t otg_settle =
-        sequence == HeUhfPowerSequenceOtgThenEnable ? HE_UHF_POWER_SETTLE_MS : HE_UHF_ALT_SETTLE_MS;
+    const uint16_t otg_settle = sequence == HeUhfPowerSequenceOtgThenEnable ?
+                                    HE_UHF_POWER_SETTLE_MS :
+                                    HE_UHF_ALT_SETTLE_MS;
     return he_uhf_power_on_sequence_timed(app, sequence, otg_settle, pc3_settle);
 }
 
@@ -1492,10 +1506,8 @@ static bool he_uhf_refresh_presence(HardwareExerciserApp* app) {
         return false;
     }
 
-    he_copy_ascii(
-        app->uhf_hw_version, sizeof(app->uhf_hw_version), hw_payload, hw_payload_len);
-    he_copy_ascii(
-    app->uhf_sw_version, sizeof(app->uhf_sw_version), sw_payload, sw_payload_len);
+    he_copy_ascii(app->uhf_hw_version, sizeof(app->uhf_hw_version), hw_payload, hw_payload_len);
+    he_copy_ascii(app->uhf_sw_version, sizeof(app->uhf_sw_version), sw_payload, sw_payload_len);
     app->uhf_profile = hx_uhf_profile_from_versions(app->uhf_hw_version, app->uhf_sw_version);
     app->uhf_presence = HxUhfModulePresencePresent;
     he_log_tag(
@@ -1534,11 +1546,7 @@ static HeBoardSnapshot he_capture_board_snapshot(void) {
     return snapshot;
 }
 
-static void he_no5v_copy_hex(
-    const uint8_t* data,
-    size_t data_len,
-    char* out,
-    size_t out_cap) {
+static void he_no5v_copy_hex(const uint8_t* data, size_t data_len, char* out, size_t out_cap) {
     static const char hex[] = "0123456789abcdef";
     if(!out || out_cap == 0U) {
         return;
@@ -1579,15 +1587,9 @@ static bool he_no5v_save_result(const HeNo5vResult* result) {
     char first_rx_hex[(HE_UHF_RX_EVIDENCE_MAX * 2U) + 1U] = {0};
 
     he_no5v_copy_hex(
-        result->version_payload,
-        result->version_payload_len,
-        version_hex,
-        sizeof(version_hex));
+        result->version_payload, result->version_payload_len, version_hex, sizeof(version_hex));
     he_no5v_copy_hex(
-        result->single_poll_payload,
-        result->single_poll_payload_len,
-        poll_hex,
-        sizeof(poll_hex));
+        result->single_poll_payload, result->single_poll_payload_len, poll_hex, sizeof(poll_hex));
     he_no5v_copy_hex(
         result->version_exchange.first_rx,
         result->version_exchange.first_rx_len,
@@ -1600,8 +1602,11 @@ static bool he_no5v_save_result(const HeNo5vResult* result) {
         if(!flipper_format_write_header_cstr(file, "Hardware Exerciser UHF No5V", 1U)) break;
         if(!he_no5v_write_uint32(file, "Overall", result->overall)) break;
         if(!he_no5v_write_uint32(file, "Power Sequence", result->power_sequence)) break;
-        if(!he_no5v_write_uint32(file, "External VBUS Present", result->external_vbus_present ? 1U : 0U)) break;
-        if(!he_no5v_write_uint32(file, "Power Available", result->power_available ? 1U : 0U)) break;
+        if(!he_no5v_write_uint32(
+               file, "External VBUS Present", result->external_vbus_present ? 1U : 0U))
+            break;
+        if(!he_no5v_write_uint32(file, "Power Available", result->power_available ? 1U : 0U))
+            break;
         if(!he_no5v_write_uint32(file, "Power Owned", result->power_owned ? 1U : 0U)) break;
         if(!he_no5v_write_uint32(file, "Board Class", result->pre.board_class)) break;
         if(!he_no5v_write_uint32(file, "PA4 High", result->pre.pa4_high)) break;
@@ -1626,11 +1631,19 @@ static bool he_no5v_save_result(const HeNo5vResult* result) {
         if(!flipper_format_write_string_cstr(file, "SW Version", result->sw_version)) break;
         if(!he_no5v_write_uint32(file, "Version Step", result->version_status)) break;
         if(!he_no5v_write_uint32(file, "Version Exchange", result->version_exchange.status)) break;
-        if(!he_no5v_write_uint32(file, "Version RX Bytes", result->version_exchange.rx_bytes)) break;
-        if(!he_no5v_write_uint32(file, "Version Valid Frames", result->version_exchange.valid_frames)) break;
-        if(!he_no5v_write_uint32(file, "Version Wrong Frames", result->version_exchange.wrong_frames)) break;
-        if(!he_no5v_write_uint32(file, "Version Checksum Failures", result->version_exchange.checksum_failures)) break;
-        if(!he_no5v_write_uint32(file, "Version Bad Frames", result->version_exchange.bad_frames)) break;
+        if(!he_no5v_write_uint32(file, "Version RX Bytes", result->version_exchange.rx_bytes))
+            break;
+        if(!he_no5v_write_uint32(
+               file, "Version Valid Frames", result->version_exchange.valid_frames))
+            break;
+        if(!he_no5v_write_uint32(
+               file, "Version Wrong Frames", result->version_exchange.wrong_frames))
+            break;
+        if(!he_no5v_write_uint32(
+               file, "Version Checksum Failures", result->version_exchange.checksum_failures))
+            break;
+        if(!he_no5v_write_uint32(file, "Version Bad Frames", result->version_exchange.bad_frames))
+            break;
         if(!he_no5v_write_uint32(file, "RF Off 1 Step", result->rf_off_1_status)) break;
         if(!he_no5v_write_uint32(file, "RF On Step", result->rf_on_status)) break;
         if(!he_no5v_write_uint32(file, "Single Poll Step", result->single_poll_status)) break;
@@ -1675,10 +1688,7 @@ static HeNo5vStepStatus he_no5v_send_step(
                HeNo5vStepTimeout;
 }
 
-static size_t he_build_no5v_payload(
-    const HeNo5vResult* result,
-    uint8_t* out,
-    size_t out_cap) {
+static size_t he_build_no5v_payload(const HeNo5vResult* result, uint8_t* out, size_t out_cap) {
     if(!result || !out || out_cap < 20U) {
         return 0U;
     }
@@ -1765,8 +1775,8 @@ static HeNo5vResult he_run_no5v_test(HardwareExerciserApp* app, bool update_ui) 
     }
     result.power_owned = app->uhf_power_owned;
     result.post_enable = he_capture_board_snapshot();
-    result.power_available =
-        result.post_enable.otg_enabled || result.post_enable.vbus_mv >= HE_UHF_POWER_AVAILABLE_MV;
+    result.power_available = result.post_enable.otg_enabled ||
+                             result.post_enable.vbus_mv >= HE_UHF_POWER_AVAILABLE_MV;
     if(!result.power_available) {
         result.overall = HeNo5vOverallNoPower;
         goto cleanup;
@@ -1795,9 +1805,8 @@ static HeNo5vResult he_run_no5v_test(HardwareExerciserApp* app, bool update_ui) 
         if(he_uhf_power_on_sequence(app, result.power_sequence)) {
             result.power_owned = app->uhf_power_owned;
             result.post_enable = he_capture_board_snapshot();
-            result.power_available =
-                result.post_enable.otg_enabled ||
-                result.post_enable.vbus_mv >= HE_UHF_POWER_AVAILABLE_MV;
+            result.power_available = result.post_enable.otg_enabled ||
+                                     result.post_enable.vbus_mv >= HE_UHF_POWER_AVAILABLE_MV;
             if(he_uhf_probe_session_open(&session)) {
                 if(update_ui) he_no5v_set_phase(app, "alt version");
                 result.version_status = he_no5v_send_step(
@@ -1922,17 +1931,28 @@ cleanup:
 
 static void he_bridge_signal_worker(HeBridge* bridge, uint32_t flags) {
     if(!bridge || !bridge->thread) {
-        he_diag_record(bridge ? bridge->app : NULL, bridge ? bridge->vcp_ch : 0xffU, HeDiagSignalThreadFailed, (int32_t)flags, -1);
+        he_diag_record(
+            bridge ? bridge->app : NULL,
+            bridge ? bridge->vcp_ch : 0xffU,
+            HeDiagSignalThreadFailed,
+            (int32_t)flags,
+            -1);
         return;
     }
 
     const FuriThreadId thread_id = furi_thread_get_id(bridge->thread);
     if(!thread_id) {
-        he_diag_record(bridge->app, bridge->vcp_ch, HeDiagSignalThreadFailed, (int32_t)flags, bridge->lifecycle);
+        he_diag_record(
+            bridge->app,
+            bridge->vcp_ch,
+            HeDiagSignalThreadFailed,
+            (int32_t)flags,
+            bridge->lifecycle);
         return;
     }
 
-    he_diag_record(bridge->app, bridge->vcp_ch, HeDiagSignalThread, (int32_t)flags, bridge->lifecycle);
+    he_diag_record(
+        bridge->app, bridge->vcp_ch, HeDiagSignalThread, (int32_t)flags, bridge->lifecycle);
     furi_thread_flags_set(thread_id, flags);
 }
 
@@ -1992,8 +2012,7 @@ static void he_bridge_vcp_tx_complete(void* context) {
 
     he_bridge_release_tx_slot(bridge);
     if(!he_bridge_is_running(bridge)) {
-        he_diag_record(
-            bridge->app, bridge->vcp_ch, HeDiagCallbackIgnored, 1, bridge->lifecycle);
+        he_diag_record(bridge->app, bridge->vcp_ch, HeDiagCallbackIgnored, 1, bridge->lifecycle);
         return;
     }
 
@@ -2004,7 +2023,12 @@ static void he_bridge_vcp_rx(void* context) {
     HeBridge* bridge = context;
     const HeSamProtocolContext* sam_protocol = he_bridge_sam_protocol_const(bridge);
     if(!he_bridge_is_running(bridge)) {
-        he_diag_record(bridge ? bridge->app : NULL, bridge ? bridge->vcp_ch : 0xffU, HeDiagCallbackIgnored, 2, bridge ? bridge->lifecycle : 0);
+        he_diag_record(
+            bridge ? bridge->app : NULL,
+            bridge ? bridge->vcp_ch : 0xffU,
+            HeDiagCallbackIgnored,
+            2,
+            bridge ? bridge->lifecycle : 0);
         return;
     }
     /*
@@ -2564,8 +2588,11 @@ static HxStatus he_handle_uhf_no5v_test(
     return result.overall == HeNo5vOverallPass ? HxStatusOk : HxStatusIoError;
 }
 
-static HxStatus
-    he_handle_gpio_list_pins(HardwareExerciserApp* app, uint8_t* out, size_t out_cap, size_t* out_len) {
+static HxStatus he_handle_gpio_list_pins(
+    HardwareExerciserApp* app,
+    uint8_t* out,
+    size_t out_cap,
+    size_t* out_len) {
     if(out_len) {
         *out_len = 0U;
     }
@@ -2685,7 +2712,8 @@ static HxStatus
         scan.event = event;
         scan.poller = poller;
         nfc_poller_start(poller, he_14a_ats_callback, &scan);
-        const uint32_t flags = furi_event_flag_wait(event, 1U, FuriFlagWaitAny, HE_WAIT_TIMEOUT_MS);
+        const uint32_t flags =
+            furi_event_flag_wait(event, 1U, FuriFlagWaitAny, HE_WAIT_TIMEOUT_MS);
         nfc_poller_stop(poller);
         if(flags == FuriFlagErrorTimeout) {
             /* ATS is optional for scan success; timeout falls back to UID/ATQA/SAK only. */
@@ -2709,13 +2737,12 @@ cleanup:
     return status;
 }
 
-static HxStatus
-    he_handle_hf14a_txrx(
-        HardwareExerciserApp* app,
-        const HxRequest* request,
-        uint8_t* out,
-        size_t out_cap,
-        size_t* out_len) {
+static HxStatus he_handle_hf14a_txrx(
+    HardwareExerciserApp* app,
+    const HxRequest* request,
+    uint8_t* out,
+    size_t out_cap,
+    size_t* out_len) {
     Nfc* nfc = NULL;
     NfcPoller* poller = NULL;
     FuriEventFlag* event = NULL;
@@ -2768,8 +2795,11 @@ cleanup:
     return status;
 }
 
-static HxStatus
-    he_handle_hf15693_scan(HardwareExerciserApp* app, uint8_t* out, size_t out_cap, size_t* out_len) {
+static HxStatus he_handle_hf15693_scan(
+    HardwareExerciserApp* app,
+    uint8_t* out,
+    size_t out_cap,
+    size_t* out_len) {
     Nfc* nfc = NULL;
     NfcPoller* poller = NULL;
     FuriEventFlag* event = NULL;
@@ -2825,13 +2855,12 @@ cleanup:
     return status;
 }
 
-static HxStatus
-    he_handle_hf15693_txrx(
-        HardwareExerciserApp* app,
-        const HxRequest* request,
-        uint8_t* out,
-        size_t out_cap,
-        size_t* out_len) {
+static HxStatus he_handle_hf15693_txrx(
+    HardwareExerciserApp* app,
+    const HxRequest* request,
+    uint8_t* out,
+    size_t out_cap,
+    size_t* out_len) {
     Nfc* nfc = NULL;
     NfcPoller* poller = NULL;
     FuriEventFlag* event = NULL;
@@ -2885,8 +2914,11 @@ cleanup:
     return status;
 }
 
-static HxStatus
-    he_handle_lf_read_decoded(HardwareExerciserApp* app, uint8_t* out, size_t out_cap, size_t* out_len) {
+static HxStatus he_handle_lf_read_decoded(
+    HardwareExerciserApp* app,
+    uint8_t* out,
+    size_t out_cap,
+    size_t* out_len) {
     ProtocolDict* dict = NULL;
     LFRFIDWorker* worker = NULL;
     FuriEventFlag* event = NULL;
@@ -2908,8 +2940,8 @@ static HxStatus
     lfrfid_worker_start_thread(worker);
     /* LF decode runs asynchronously and returns the matched protocol plus rendered protocol data. */
     lfrfid_worker_read_start(worker, LFRFIDWorkerReadTypeAuto, he_lf_read_callback, &context);
-    const uint32_t flags =
-        furi_event_flag_wait(event, 1U << LFRFIDWorkerReadDone, FuriFlagWaitAny, HE_WAIT_TIMEOUT_MS);
+    const uint32_t flags = furi_event_flag_wait(
+        event, 1U << LFRFIDWorkerReadDone, FuriFlagWaitAny, HE_WAIT_TIMEOUT_MS);
     lfrfid_worker_stop(worker);
     lfrfid_worker_stop_thread(worker);
     if(flags == FuriFlagErrorTimeout) {
@@ -3034,10 +3066,11 @@ static HxStatus he_dispatch_request(
     return status;
 }
 
-static bool he_bridge_handle_escape_frame(HeBridge* bridge, const uint8_t* frame, size_t frame_len) {
+static bool
+    he_bridge_handle_escape_frame(HeBridge* bridge, const uint8_t* frame, size_t frame_len) {
     HeSamProtocolContext* sam_protocol = he_bridge_sam_protocol(bridge);
-    const size_t payload_len =
-        ((size_t)frame[3]) | ((size_t)frame[4] << 8) | ((size_t)frame[5] << 16) | ((size_t)frame[6] << 24);
+    const size_t payload_len = ((size_t)frame[3]) | ((size_t)frame[4] << 8) |
+                               ((size_t)frame[5] << 16) | ((size_t)frame[6] << 24);
     const uint8_t* payload = frame + 12U;
     HxRequest request = {0};
     size_t response_body_len = 0U;
@@ -3048,13 +3081,18 @@ static bool he_bridge_handle_escape_frame(HeBridge* bridge, const uint8_t* frame
         opcode = payload[3];
     }
     he_log_tag(
-        "HEBridge", "escape frame vcp=%u frame_len=%u opcode=0x%02x", bridge->vcp_ch, (unsigned)frame_len, opcode);
+        "HEBridge",
+        "escape frame vcp=%u frame_len=%u opcode=0x%02x",
+        bridge->vcp_ch,
+        (unsigned)frame_len,
+        opcode);
     if(!sam_protocol) {
         return false;
     }
 
     /* Malformed frames still get a structured response when the opcode byte can be recovered. */
-    if(!hx_validate_lrc(frame, frame_len) || !hx_parse_request_payload(payload, payload_len, &request)) {
+    if(!hx_validate_lrc(frame, frame_len) ||
+       !hx_parse_request_payload(payload, payload_len, &request)) {
         status = HxStatusInvalidRequest;
     } else {
         opcode = request.opcode;
@@ -3106,12 +3144,11 @@ static void he_bridge_parse_sam_cdc_accum(HeBridge* bridge) {
 
     while(sam_protocol->cdc_accum_len > 0U) {
         size_t frame_len = 0U;
-        const HxFrameState state =
-            hx_ccid_frame_state(
-                sam_protocol->cdc_accum,
-                sam_protocol->cdc_accum_len,
-                sizeof(sam_protocol->cdc_accum),
-                &frame_len);
+        const HxFrameState state = hx_ccid_frame_state(
+            sam_protocol->cdc_accum,
+            sam_protocol->cdc_accum_len,
+            sizeof(sam_protocol->cdc_accum),
+            &frame_len);
         he_diag_record(bridge->app, bridge->vcp_ch, HeDiagFrameState, state, frame_len);
 
         if(state == HxFrameStateDesync || state == HxFrameStateInvalidLength) {
@@ -3155,13 +3192,10 @@ static void he_bridge_parse_sam_cdc_accum(HeBridge* bridge) {
     }
 }
 
-static void he_bridge_maybe_resignal_cdc_rx(
-    HeBridge* bridge,
-    size_t received,
-    size_t request_size) {
-    const bool should_resignal =
-        (received == CDC_DATA_SZ) && (request_size == CDC_DATA_SZ) && bridge->cdc_connected &&
-        he_bridge_is_running(bridge);
+static void
+    he_bridge_maybe_resignal_cdc_rx(HeBridge* bridge, size_t received, size_t request_size) {
+    const bool should_resignal = (received == CDC_DATA_SZ) && (request_size == CDC_DATA_SZ) &&
+                                 bridge->cdc_connected && he_bridge_is_running(bridge);
     he_diag_record(
         bridge ? bridge->app : NULL,
         bridge ? bridge->vcp_ch : 0xffU,
@@ -3176,7 +3210,12 @@ static void he_bridge_maybe_resignal_cdc_rx(
 static void he_bridge_handle_cdc_rx(HeBridge* bridge) {
     HeSamProtocolContext* sam_protocol = he_bridge_sam_protocol(bridge);
     if(!he_bridge_is_running(bridge)) {
-        he_diag_record(bridge ? bridge->app : NULL, bridge ? bridge->vcp_ch : 0xffU, HeDiagCallbackIgnored, 3, bridge ? bridge->lifecycle : 0);
+        he_diag_record(
+            bridge ? bridge->app : NULL,
+            bridge ? bridge->vcp_ch : 0xffU,
+            HeDiagCallbackIgnored,
+            3,
+            bridge ? bridge->lifecycle : 0);
         return;
     }
 
@@ -3225,21 +3264,13 @@ static void he_bridge_handle_cdc_rx(HeBridge* bridge) {
     he_usb_unlock(bridge);
     if(len <= 0) {
         he_diag_record(
-            bridge->app,
-            bridge->vcp_ch,
-            HeDiagCdcReceiveError,
-            len,
-            sam_protocol->cdc_accum_len);
+            bridge->app, bridge->vcp_ch, HeDiagCdcReceiveError, len, sam_protocol->cdc_accum_len);
         he_diag_record(bridge->app, bridge->vcp_ch, HeDiagCdcRxBatch, 0, 0);
         return;
     }
 
     he_diag_record(
-        bridge->app,
-        bridge->vcp_ch,
-        HeDiagCdcReceive,
-        len,
-        sam_protocol->cdc_accum_len);
+        bridge->app, bridge->vcp_ch, HeDiagCdcReceive, len, sam_protocol->cdc_accum_len);
     sam_protocol->cdc_accum_len += (size_t)len;
     he_bridge_parse_sam_cdc_accum(bridge);
     he_bridge_maybe_resignal_cdc_rx(bridge, (size_t)len, request_size);
@@ -3248,7 +3279,12 @@ static void he_bridge_handle_cdc_rx(HeBridge* bridge) {
 static int32_t he_bridge_worker(void* context) {
     HeBridge* bridge = context;
 
-    he_log_tag("HEBridge", "worker start mode=%u vcp=%u uart=%u", bridge->mode, bridge->vcp_ch, bridge->uart_ch);
+    he_log_tag(
+        "HEBridge",
+        "worker start mode=%u vcp=%u uart=%u",
+        bridge->mode,
+        bridge->vcp_ch,
+        bridge->uart_ch);
     bridge->lifecycle = HeBridgeLifecycleStarting;
     bridge->init_status = HeBridgeInitStatusAllocFailed;
     bridge->stop_status = HeBridgeStopStatusIdle;
@@ -3271,18 +3307,21 @@ static int32_t he_bridge_worker(void* context) {
     }
 
     /* The UART side must be live before CDC callbacks are installed and allowed to enqueue work. */
-    he_log_tag("HEBridge", "serial init ch=%u baud=%lu", bridge->uart_ch, (unsigned long)HE_BAUDRATE);
+    he_log_tag(
+        "HEBridge", "serial init ch=%u baud=%lu", bridge->uart_ch, (unsigned long)HE_BAUDRATE);
     furi_hal_serial_init(bridge->serial_handle, HE_BAUDRATE);
     if(bridge->uart_ch == FuriHalSerialIdUsart) {
         he_diag_record(bridge->app, bridge->vcp_ch, HeDiagSerialRxStartBegin, bridge->uart_ch, 0);
-        furi_hal_serial_async_rx_start(bridge->serial_handle, he_bridge_on_uart_rx_async, bridge, false);
+        furi_hal_serial_async_rx_start(
+            bridge->serial_handle, he_bridge_on_uart_rx_async, bridge, false);
         bridge->serial_rx_started = true;
         bridge->serial_rx_dma = false;
         he_diag_record(bridge->app, bridge->vcp_ch, HeDiagSerialRxStartEnd, bridge->uart_ch, 0);
         he_log_tag("HEBridge", "async rx started uart=%u", bridge->uart_ch);
     } else {
         he_diag_record(bridge->app, bridge->vcp_ch, HeDiagSerialRxStartBegin, bridge->uart_ch, 1);
-        furi_hal_serial_dma_rx_start(bridge->serial_handle, he_bridge_on_uart_rx_dma, bridge, false);
+        furi_hal_serial_dma_rx_start(
+            bridge->serial_handle, he_bridge_on_uart_rx_dma, bridge, false);
         bridge->serial_rx_started = true;
         bridge->serial_rx_dma = true;
         he_diag_record(bridge->app, bridge->vcp_ch, HeDiagSerialRxStartEnd, bridge->uart_ch, 1);
@@ -3339,15 +3378,19 @@ static int32_t he_bridge_worker(void* context) {
     if(bridge->serial_handle) {
         if(bridge->serial_rx_started) {
             if(bridge->serial_rx_dma) {
-                he_diag_record(bridge->app, bridge->vcp_ch, HeDiagSerialRxStopBegin, bridge->uart_ch, 1);
+                he_diag_record(
+                    bridge->app, bridge->vcp_ch, HeDiagSerialRxStopBegin, bridge->uart_ch, 1);
                 he_log_tag("HEBridge", "stopping dma rx uart=%u", bridge->uart_ch);
                 furi_hal_serial_dma_rx_stop(bridge->serial_handle);
-                he_diag_record(bridge->app, bridge->vcp_ch, HeDiagSerialRxStopEnd, bridge->uart_ch, 1);
+                he_diag_record(
+                    bridge->app, bridge->vcp_ch, HeDiagSerialRxStopEnd, bridge->uart_ch, 1);
             } else {
-                he_diag_record(bridge->app, bridge->vcp_ch, HeDiagSerialRxStopBegin, bridge->uart_ch, 0);
+                he_diag_record(
+                    bridge->app, bridge->vcp_ch, HeDiagSerialRxStopBegin, bridge->uart_ch, 0);
                 he_log_tag("HEBridge", "stopping async rx uart=%u", bridge->uart_ch);
                 furi_hal_serial_async_rx_stop(bridge->serial_handle);
-                he_diag_record(bridge->app, bridge->vcp_ch, HeDiagSerialRxStopEnd, bridge->uart_ch, 0);
+                he_diag_record(
+                    bridge->app, bridge->vcp_ch, HeDiagSerialRxStopEnd, bridge->uart_ch, 0);
             }
             bridge->serial_rx_started = false;
         }
@@ -3371,7 +3414,8 @@ static int32_t he_bridge_worker(void* context) {
     return 0;
 
 init_failed:
-    he_log_tag("HEBridge", "worker init failed vcp=%u status=%u", bridge->vcp_ch, bridge->init_status);
+    he_log_tag(
+        "HEBridge", "worker init failed vcp=%u status=%u", bridge->vcp_ch, bridge->init_status);
     /* Mirror the normal cleanup path so partial startup cannot leak callbacks or UART ownership. */
     bridge->lifecycle = HeBridgeLifecycleStopping;
     if(bridge->cdc_callbacks_registered) {
@@ -3405,8 +3449,8 @@ static bool he_bridge_start(HeBridge* bridge) {
     bridge->lifecycle = HeBridgeLifecycleStarting;
     bridge->stop_status = HeBridgeStopStatusIdle;
     bridge->init_event = furi_event_flag_alloc();
-    bridge->thread =
-        furi_thread_alloc_ex("HeBridge", he_bridge_worker_stack_size(bridge), he_bridge_worker, bridge);
+    bridge->thread = furi_thread_alloc_ex(
+        "HeBridge", he_bridge_worker_stack_size(bridge), he_bridge_worker, bridge);
     he_log_tag(
         "HEBridge",
         "bridge start alloc vcp=%u init_event=%u thread=%u",
@@ -3461,7 +3505,11 @@ static bool he_bridge_start(HeBridge* bridge) {
         return false;
     }
     if(bridge->init_status != HeBridgeInitStatusOk) {
-        he_log_tag("HEBridge", "bridge start failed vcp=%u status=%u", bridge->vcp_ch, bridge->init_status);
+        he_log_tag(
+            "HEBridge",
+            "bridge start failed vcp=%u status=%u",
+            bridge->vcp_ch,
+            bridge->init_status);
         furi_thread_join(bridge->thread);
         furi_thread_free(bridge->thread);
         bridge->thread = NULL;
@@ -3516,35 +3564,55 @@ static bool he_bridge_stop(HeBridge* bridge) {
     if(!he_bridge_wait_for_tx_idle(bridge, HE_BRIDGE_STOP_TIMEOUT_MS)) {
         bridge->stop_status = HeBridgeStopStatusTxBusy;
         he_diag_record(
-            bridge->app, bridge->vcp_ch, HeDiagBridgeStopTimeout, bridge->stop_status, bridge->lifecycle);
+            bridge->app,
+            bridge->vcp_ch,
+            HeDiagBridgeStopTimeout,
+            bridge->stop_status,
+            bridge->lifecycle);
         he_log_tag("HEBridge", "bridge tx drain timeout vcp=%u", bridge->vcp_ch);
         return false;
     }
 
     bridge->lifecycle = HeBridgeLifecycleStopping;
     bridge->stop_status = HeBridgeStopStatusIdle;
-    he_diag_record(bridge->app, bridge->vcp_ch, HeDiagBridgeStopBegin, bridge->mode, bridge->uart_ch);
+    he_diag_record(
+        bridge->app, bridge->vcp_ch, HeDiagBridgeStopBegin, bridge->mode, bridge->uart_ch);
     he_log_tag("HEBridge", "bridge stop requested vcp=%u", bridge->vcp_ch);
     he_bridge_signal_worker(bridge, HeWorkerEvtStop);
     if(furi_thread_get_state(bridge->thread) != FuriThreadStateStopped &&
        furi_thread_get_id(bridge->thread) == NULL) {
         bridge->stop_status = HeBridgeStopStatusSignalFailed;
-        he_diag_record(bridge->app, bridge->vcp_ch, HeDiagBridgeStopEnd, bridge->stop_status, bridge->lifecycle);
+        he_diag_record(
+            bridge->app,
+            bridge->vcp_ch,
+            HeDiagBridgeStopEnd,
+            bridge->stop_status,
+            bridge->lifecycle);
         he_log_tag("HEBridge", "bridge stop signal failed vcp=%u", bridge->vcp_ch);
         return false;
     }
     he_log_tag("HEBridge", "waiting for worker join vcp=%u", bridge->vcp_ch);
     if(!he_bridge_wait_for_stop(bridge, HE_BRIDGE_STOP_TIMEOUT_MS)) {
         bridge->stop_status = HeBridgeStopStatusTimeout;
-        he_diag_record(bridge->app, bridge->vcp_ch, HeDiagBridgeStopTimeout, bridge->stop_status, bridge->lifecycle);
-        he_log_tag("HEBridge", "bridge stop timeout vcp=%u state=%s", bridge->vcp_ch, he_thread_state_label(furi_thread_get_state(bridge->thread)));
+        he_diag_record(
+            bridge->app,
+            bridge->vcp_ch,
+            HeDiagBridgeStopTimeout,
+            bridge->stop_status,
+            bridge->lifecycle);
+        he_log_tag(
+            "HEBridge",
+            "bridge stop timeout vcp=%u state=%s",
+            bridge->vcp_ch,
+            he_thread_state_label(furi_thread_get_state(bridge->thread)));
         return false;
     }
     furi_thread_join(bridge->thread);
     furi_thread_free(bridge->thread);
     bridge->thread = NULL;
     bridge->stop_status = HeBridgeStopStatusOk;
-    he_diag_record(bridge->app, bridge->vcp_ch, HeDiagBridgeStopEnd, bridge->stop_status, bridge->lifecycle);
+    he_diag_record(
+        bridge->app, bridge->vcp_ch, HeDiagBridgeStopEnd, bridge->stop_status, bridge->lifecycle);
     he_log_tag("HEBridge", "bridge stop complete vcp=%u", bridge->vcp_ch);
     return true;
 }

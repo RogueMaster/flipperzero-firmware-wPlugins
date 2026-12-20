@@ -76,10 +76,12 @@ void seader_scene_read_card_success_on_enter(void* context) {
     }
 
     widget_add_button_element(
-        widget, GuiButtonTypeLeft,
-        credential->type == SeaderCredentialTypeUhf && seader->uhf_relock_warning ?
-            "Relock" : "Retry",
-        seader_scene_read_card_success_widget_callback, seader);
+        widget,
+        GuiButtonTypeLeft,
+        credential->type == SeaderCredentialTypeUhf && seader->uhf_relock_warning ? "Relock" :
+                                                                                    "Retry",
+        seader_scene_read_card_success_widget_callback,
+        seader);
 
     if(credential->bit_length > 0) {
         widget_add_button_element(
@@ -138,17 +140,16 @@ void seader_scene_read_card_success_on_enter(void* context) {
         FontSecondary,
         furi_string_get_cstr(credential_str));
     if(credential->type == SeaderCredentialTypeUhf && credential->bit_length > 0) {
-        furi_string_set(sio_str, seader->uhf_relock_warning ?
-                                     "Keep tag in field" : "Tag relocked");
+        furi_string_set(
+            sio_str, seader->uhf_relock_warning ? "Keep tag in field" : "Tag relocked");
         widget_add_string_element(
-            widget, 64, 48, AlignCenter, AlignCenter, FontSecondary,
-            furi_string_get_cstr(sio_str));
+            widget, 64, 48, AlignCenter, AlignCenter, FontSecondary, furi_string_get_cstr(sio_str));
     } else if(seader_sio_label_format(
-           credential->sio[0] == 0x30,
-           seader_credential_is_picopass_sio_context(credential),
-           credential->sio_start_block,
-           sio_label,
-           sizeof(sio_label))) {
+                  credential->sio[0] == 0x30,
+                  seader_credential_is_picopass_sio_context(credential),
+                  credential->sio_start_block,
+                  sio_label,
+                  sizeof(sio_label))) {
         if(strcmp(sio_label, "+SIO(?)") == 0) {
             SEADER_LOG_E(TAG, "Unknown SIO start block: %d", credential->sio_start_block);
         }

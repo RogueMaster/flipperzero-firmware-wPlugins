@@ -7,9 +7,7 @@ void seader_plugin_settings_default(SeaderPluginSettings* settings) {
     }
 }
 
-bool seader_plugin_settings_is_enabled(
-    const SeaderPluginSettings* settings,
-    SeaderPluginId plugin) {
+bool seader_plugin_settings_is_enabled(const SeaderPluginSettings* settings, SeaderPluginId plugin) {
     return settings && plugin < SeaderPluginCount && settings->enabled[plugin];
 }
 
@@ -30,4 +28,3 @@ bool seader_plugin_settings_apply_enable(
     seader_plugin_settings_set(settings, plugin, enabled);
     return enabled;
 }
-

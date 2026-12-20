@@ -19,27 +19,27 @@
 #define HX_REQUEST_MAGIC_1  'X'
 
 /* Capability bits returned by GetCaps as a little-endian 32-bit mask. */
-#define HX_CAP_PING            (1UL << 0)
-#define HX_CAP_GET_CAPS        (1UL << 1)
-#define HX_CAP_GET_STATUS      (1UL << 2)
-#define HX_CAP_HF14A_SCAN      (1UL << 3)
-#define HX_CAP_HF14A_TXRX      (1UL << 4)
-#define HX_CAP_HF15693_SCAN    (1UL << 5)
-#define HX_CAP_HF15693_TXRX    (1UL << 6)
-#define HX_CAP_LF_READ_DECODED (1UL << 7)
-#define HX_CAP_GPIO_LIST_PINS  (1UL << 8)
-#define HX_CAP_GPIO_CONFIGURE  (1UL << 9)
-#define HX_CAP_GPIO_WRITE      (1UL << 10)
-#define HX_CAP_GPIO_READ       (1UL << 11)
+#define HX_CAP_PING             (1UL << 0)
+#define HX_CAP_GET_CAPS         (1UL << 1)
+#define HX_CAP_GET_STATUS       (1UL << 2)
+#define HX_CAP_HF14A_SCAN       (1UL << 3)
+#define HX_CAP_HF14A_TXRX       (1UL << 4)
+#define HX_CAP_HF15693_SCAN     (1UL << 5)
+#define HX_CAP_HF15693_TXRX     (1UL << 6)
+#define HX_CAP_LF_READ_DECODED  (1UL << 7)
+#define HX_CAP_GPIO_LIST_PINS   (1UL << 8)
+#define HX_CAP_GPIO_CONFIGURE   (1UL << 9)
+#define HX_CAP_GPIO_WRITE       (1UL << 10)
+#define HX_CAP_GPIO_READ        (1UL << 11)
 #define HX_CAP_GPIO_READ_ANALOG (1UL << 12)
-#define HX_CAP_GPIO_VECTOR     (1UL << 13)
-#define HX_CAP_GPIO_RESET      (1UL << 14)
-#define HX_CAP_QUIT            (1UL << 15)
-#define HX_CAP_BOARD_SNAPSHOT  (1UL << 16)
-#define HX_CAP_UHF_POWER       (1UL << 17)
-#define HX_CAP_UHF_PROBE       (1UL << 18)
-#define HX_CAP_UHF_BRIDGE      (1UL << 19)
-#define HX_CAP_UHF_NO5V_TEST   (1UL << 20)
+#define HX_CAP_GPIO_VECTOR      (1UL << 13)
+#define HX_CAP_GPIO_RESET       (1UL << 14)
+#define HX_CAP_QUIT             (1UL << 15)
+#define HX_CAP_BOARD_SNAPSHOT   (1UL << 16)
+#define HX_CAP_UHF_POWER        (1UL << 17)
+#define HX_CAP_UHF_PROBE        (1UL << 18)
+#define HX_CAP_UHF_BRIDGE       (1UL << 19)
+#define HX_CAP_UHF_NO5V_TEST    (1UL << 20)
 
 /* Opcodes carried in byte 3 of the HX payload header. */
 typedef enum {
@@ -204,11 +204,8 @@ size_t hx_add_lrc(uint8_t* data, size_t len);
  * ready, or the buffer is desynchronized/invalid. When provided, frame_len is populated with the
  * full frame length implied by the header.
  */
-HxFrameState hx_ccid_frame_state(
-    const uint8_t* data,
-    size_t len,
-    size_t max_frame_len,
-    size_t* frame_len);
+HxFrameState
+    hx_ccid_frame_state(const uint8_t* data, size_t len, size_t max_frame_len, size_t* frame_len);
 
 /* Return true only for complete, well-formed PC_TO_RDR_ESCAPE CCID frames. */
 bool hx_ccid_is_escape_frame(const uint8_t* frame, size_t frame_len);
@@ -231,10 +228,7 @@ bool hx_parse_gpio_configure_request(
     const uint8_t* body,
     size_t body_len,
     HxGpioConfigureRequest* request);
-bool hx_parse_gpio_write_request(
-    const uint8_t* body,
-    size_t body_len,
-    HxGpioWriteRequest* request);
+bool hx_parse_gpio_write_request(const uint8_t* body, size_t body_len, HxGpioWriteRequest* request);
 bool hx_parse_gpio_pin_request(const uint8_t* body, size_t body_len, uint8_t* pin_number);
 bool hx_parse_gpio_vector_request(
     const uint8_t* body,
@@ -248,10 +242,7 @@ bool hx_gpio_vector_sample_at(
     const HxGpioVectorRequest* request,
     size_t index,
     HxGpioVectorSample* sample);
-bool hx_parse_uhf_power_request(
-    const uint8_t* body,
-    size_t body_len,
-    HxUhfPowerRequest* request);
+bool hx_parse_uhf_power_request(const uint8_t* body, size_t body_len, HxUhfPowerRequest* request);
 bool hx_parse_uhf_bridge_control_request(
     const uint8_t* body,
     size_t body_len,

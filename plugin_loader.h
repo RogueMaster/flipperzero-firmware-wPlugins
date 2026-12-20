@@ -11,4 +11,3 @@ typedef struct {
 
 const void* seader_plugin_load(const SeaderPluginSpec* spec, PluginManager** manager_out);
 void seader_plugin_unload(PluginManager** manager);
-

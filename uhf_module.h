@@ -103,4 +103,3 @@ SeaderUhfScanResult seader_uhf_inventory_tag(SeaderUhf* uhf, uint8_t supported_f
 bool seader_uhf_set_access_password(SeaderUhf* uhf, const uint8_t* key, size_t key_len);
 bool seader_uhf_read_private_data(SeaderUhf* uhf);
 bool seader_uhf_relock_only(SeaderUhf* uhf);
-

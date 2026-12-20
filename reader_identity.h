@@ -3,7 +3,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#define SEADER_READER_NAME_MAX       32
+#define SEADER_READER_NAME_MAX        32
 #define SEADER_READER_DEFAULT_VID     0x1209U
 #define SEADER_READER_DEFAULT_PID     0x5346U
 #define SEADER_READER_DEFAULT_MANUF   "ACS"

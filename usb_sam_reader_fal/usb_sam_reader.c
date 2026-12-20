@@ -21,7 +21,8 @@ static bool plugin_usb_sam_probe(char* reason, size_t reason_size) {
     uint8_t output[sizeof(expected)] = {0};
     uint16_t output_length =
         seader_usb_sam_normalize_command(output, sizeof(output), input, sizeof(input));
-    bool accepted = output_length == sizeof(expected) && !memcmp(output, expected, sizeof(expected));
+    bool accepted = output_length == sizeof(expected) &&
+                    !memcmp(output, expected, sizeof(expected));
     if(reason && reason_size > 0U) {
         snprintf(reason, reason_size, "%s", accepted ? "Ready" : "APDU self-test failed");
     }
@@ -61,9 +62,8 @@ static bool plugin_usb_sam_transceive(
     return result;
 }
 
-static void* plugin_usb_sam_alloc(
-    const UsbSamReaderIdentity* identity,
-    const UsbSamReaderHost* host) {
+static void*
+    plugin_usb_sam_alloc(const UsbSamReaderIdentity* identity, const UsbSamReaderHost* host) {
     if(!identity || !host || !host->transceive) return NULL;
     UsbSamReaderPluginContext* plugin = malloc(sizeof(UsbSamReaderPluginContext));
     if(!plugin) return NULL;

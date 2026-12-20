@@ -18,8 +18,7 @@ static void wiegand_format_description(
     FuriString* description) {
     furi_string_reset(description);
     char text[SEADER_WIEGAND_DESCRIPTION_MAX];
-    if(seader_wiegand_describe_match(
-           bit_length, bits, index, text, sizeof(text))) {
+    if(seader_wiegand_describe_match(bit_length, bits, index, text, sizeof(text))) {
         furi_string_set_str(description, text);
     }
 }

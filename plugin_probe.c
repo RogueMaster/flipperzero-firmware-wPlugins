@@ -4,19 +4,15 @@
 #include "plugin_loader.h"
 #include "usb_sam_reader_fal/usb_sam_reader_interface.h"
 
-#define SEADER_UHF_PLUGIN_PROBE_PATH APP_ASSETS_PATH("plugins/plugin_uhf.fal")
-#define SEADER_WIEGAND_PLUGIN_PROBE_PATH APP_ASSETS_PATH("plugins/plugin_wiegand.fal")
+#define SEADER_UHF_PLUGIN_PROBE_PATH      APP_ASSETS_PATH("plugins/plugin_uhf.fal")
+#define SEADER_WIEGAND_PLUGIN_PROBE_PATH  APP_ASSETS_PATH("plugins/plugin_wiegand.fal")
 #define SEADER_USB_CCID_PLUGIN_PROBE_PATH APP_ASSETS_PATH("plugins/plugin_usb_sam_reader.fal")
 
 static void seader_plugin_probe_reason(char* reason, size_t reason_size, const char* text) {
     if(reason && reason_size > 0U) snprintf(reason, reason_size, "%s", text);
 }
 
-bool seader_plugin_probe(
-    Seader* seader,
-    SeaderPluginId plugin,
-    char* reason,
-    size_t reason_size) {
+bool seader_plugin_probe(Seader* seader, SeaderPluginId plugin, char* reason, size_t reason_size) {
     furi_check(seader);
     PluginManager* manager = NULL;
     bool accepted = false;
@@ -36,9 +32,10 @@ bool seader_plugin_probe(
         const PluginWiegand* entry = seader_plugin_load(&spec, &manager);
         if(entry && entry->probe) accepted = entry->probe(reason, reason_size);
     } else if(plugin == SeaderPluginUsbCcid) {
-        const SeaderPluginSpec spec = {USB_SAM_READER_PLUGIN_APP_ID,
-                                       USB_SAM_READER_PLUGIN_API_VERSION,
-                                       SEADER_USB_CCID_PLUGIN_PROBE_PATH};
+        const SeaderPluginSpec spec = {
+            USB_SAM_READER_PLUGIN_APP_ID,
+            USB_SAM_READER_PLUGIN_API_VERSION,
+            SEADER_USB_CCID_PLUGIN_PROBE_PATH};
         const PluginUsbSamReader* entry = seader_plugin_load(&spec, &manager);
         if(entry && entry->probe) accepted = entry->probe(reason, reason_size);
     }
@@ -49,4 +46,3 @@ bool seader_plugin_probe(
     }
     return accepted;
 }
-

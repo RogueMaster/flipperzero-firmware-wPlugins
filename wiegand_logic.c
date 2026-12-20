@@ -34,10 +34,8 @@ static uint8_t seader_wiegand_get_bit(const SeaderWiegandMessage* data, uint8_t 
     return (data->bot >> position) & 1U;
 }
 
-static uint64_t seader_wiegand_get_field(
-    const SeaderWiegandMessage* data,
-    uint8_t first_bit,
-    uint8_t length) {
+static uint64_t
+    seader_wiegand_get_field(const SeaderWiegandMessage* data, uint8_t first_bit, uint8_t length) {
     uint64_t result = 0U;
     for(uint8_t i = 0U; i < length; i++) {
         result = (result << 1U) | seader_wiegand_get_bit(data, first_bit + i);
@@ -76,11 +74,7 @@ static bool seader_wiegand_h10301(
     const uint16_t facility_code = (uint16_t)((bits & 0x1FE0000U) >> 17U);
     if(description && description_size > 0U) {
         snprintf(
-            description,
-            description_size,
-            "H10301\nFC: %u CN: %u\n",
-            facility_code,
-            card_number);
+            description, description_size, "H10301\nFC: %u CN: %u\n", facility_code, card_number);
     }
     return true;
 }
@@ -99,8 +93,7 @@ static bool seader_wiegand_c1k35s(
          ((value.mid >> 1U) & 1U)) &&
         (seader_wiegand_odd_parity((value.mid & 3U) ^ (value.bot & 0x6DB6DB6CU)) ==
          (value.bot & 1U)) &&
-        (seader_wiegand_odd_parity((value.mid & 3U) ^ value.bot) ==
-         ((value.mid >> 2U) & 1U));
+        (seader_wiegand_odd_parity((value.mid & 3U) ^ value.bot) == ((value.mid >> 2U) & 1U));
     if(!valid) return false;
     if(description && description_size > 0U) {
         snprintf(
@@ -168,7 +161,8 @@ static const SeaderWiegandParser seader_wiegand_parsers[] = {
 
 size_t seader_wiegand_match_count(uint8_t bit_length, uint64_t bits) {
     size_t count = 0U;
-    for(size_t i = 0U; i < sizeof(seader_wiegand_parsers) / sizeof(seader_wiegand_parsers[0]); i++) {
+    for(size_t i = 0U; i < sizeof(seader_wiegand_parsers) / sizeof(seader_wiegand_parsers[0]);
+        i++) {
         if(seader_wiegand_parsers[i](bit_length, bits, NULL, 0U)) count++;
     }
     return count;
@@ -182,11 +176,11 @@ bool seader_wiegand_describe_match(
     size_t description_size) {
     if(description && description_size > 0U) description[0] = '\0';
     size_t match_index = 0U;
-    for(size_t i = 0U; i < sizeof(seader_wiegand_parsers) / sizeof(seader_wiegand_parsers[0]); i++) {
+    for(size_t i = 0U; i < sizeof(seader_wiegand_parsers) / sizeof(seader_wiegand_parsers[0]);
+        i++) {
         if(!seader_wiegand_parsers[i](bit_length, bits, NULL, 0U)) continue;
         if(match_index++ != index) continue;
-        return seader_wiegand_parsers[i](
-            bit_length, bits, description, description_size);
+        return seader_wiegand_parsers[i](bit_length, bits, description, description_size);
     }
     return false;
 }
