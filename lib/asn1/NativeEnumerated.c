@@ -60,14 +60,14 @@ asn_TYPE_operation_t asn_OP_NativeEnumerated = {
 	0	/* Use generic outmost tag fetcher */
 };
 asn_TYPE_descriptor_t asn_DEF_NativeEnumerated = {
-	"ENUMERATED",			/* The ASN.1 type is still ENUMERATED */
-	"ENUMERATED",
+	SEADER_ASN_NAME("ENUMERATED"),			/* The ASN.1 type is still ENUMERATED */
+	SEADER_ASN_NAME("ENUMERATED"),
 	&asn_OP_NativeEnumerated,
 	asn_DEF_NativeEnumerated_tags,
 	sizeof(asn_DEF_NativeEnumerated_tags) / sizeof(asn_DEF_NativeEnumerated_tags[0]),
 	asn_DEF_NativeEnumerated_tags,	/* Same as above */
 	sizeof(asn_DEF_NativeEnumerated_tags) / sizeof(asn_DEF_NativeEnumerated_tags[0]),
-	{ 0, 0, asn_generic_no_constraint },
+	SEADER_ASN_CHECK(asn_generic_no_constraint),
 	0, 0,	/* No members */
 	0	/* No specifics */
 };

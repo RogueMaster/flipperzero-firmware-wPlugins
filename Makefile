@@ -5,6 +5,7 @@ gitsub:
 
 asn1:
 	asn1c -S ./lib/asn1_skeletons -D ./lib/asn1 -no-gen-example -no-gen-OER -no-gen-PER -pdu=all seader.asn1
+	python3 tools/compact_asn1.py
 
 build:
 	ufbt
@@ -158,36 +159,41 @@ test-host-coverage:
 	python3 tools/check_host_coverage.py build/host_tests/seader_tests \
 		build/host_tests/seader.profdata $(COVERAGE_SOURCES)
 
+ASN1_TEST_SOURCES = \
+	lib/host_tests/vendor/munit/munit.c \
+	lib/host_tests/test_card_details_main.c \
+	lib/host_tests/test_card_details_builder.c \
+	card_details_builder.c \
+	lib/asn1/CardDetails.c \
+	lib/asn1/Protocol.c \
+	lib/asn1/FrameProtocol.c \
+	lib/asn1/RunTimerValue.c \
+	lib/asn1_skeletons/OCTET_STRING.c \
+	lib/asn1_skeletons/BOOLEAN.c \
+	lib/asn1_skeletons/NativeInteger.c \
+	lib/asn1_skeletons/NativeEnumerated.c \
+	lib/asn1_skeletons/INTEGER.c \
+	lib/asn1_skeletons/OPEN_TYPE.c \
+	lib/asn1_skeletons/constr_CHOICE.c \
+	lib/asn1_skeletons/constr_SEQUENCE.c \
+	lib/asn1_skeletons/constr_TYPE.c \
+	lib/asn1_skeletons/asn_application.c \
+	lib/asn1_skeletons/asn_codecs_prim.c \
+	lib/asn1_skeletons/ber_tlv_tag.c \
+	lib/asn1_skeletons/ber_tlv_length.c \
+	lib/asn1_skeletons/ber_decoder.c \
+	lib/asn1_skeletons/der_encoder.c \
+	lib/asn1_skeletons/constraints.c \
+	lib/asn1_skeletons/asn_internal.c
+ASN1_COMPACT_FLAGS = -DSEADER_COMPACT_ASN1 -DASN_DISABLE_PRINT_SUPPORT -DASN_DISABLE_COMPARE_SUPPORT
+
 test-asn1-integration:
 	mkdir -p build/host_tests
-	cc $(ASN1_TEST_CFLAGS) \
-		lib/host_tests/vendor/munit/munit.c \
-		lib/host_tests/test_card_details_main.c \
-		lib/host_tests/test_card_details_builder.c \
-		card_details_builder.c \
-		lib/asn1/CardDetails.c \
-		lib/asn1/Protocol.c \
-		lib/asn1/FrameProtocol.c \
-		lib/asn1/RunTimerValue.c \
-		lib/asn1_skeletons/OCTET_STRING.c \
-		lib/asn1_skeletons/BOOLEAN.c \
-		lib/asn1_skeletons/NativeInteger.c \
-		lib/asn1_skeletons/NativeEnumerated.c \
-		lib/asn1_skeletons/INTEGER.c \
-		lib/asn1_skeletons/OPEN_TYPE.c \
-		lib/asn1_skeletons/constr_CHOICE.c \
-		lib/asn1_skeletons/constr_SEQUENCE.c \
-		lib/asn1_skeletons/constr_TYPE.c \
-		lib/asn1_skeletons/asn_application.c \
-		lib/asn1_skeletons/asn_codecs_prim.c \
-		lib/asn1_skeletons/ber_tlv_tag.c \
-		lib/asn1_skeletons/ber_tlv_length.c \
-		lib/asn1_skeletons/ber_decoder.c \
-		lib/asn1_skeletons/der_encoder.c \
-		lib/asn1_skeletons/constraints.c \
-		lib/asn1_skeletons/asn_internal.c \
-		-o build/host_tests/seader_card_details_tests
+	cc $(ASN1_TEST_CFLAGS) $(ASN1_TEST_SOURCES) -o build/host_tests/seader_card_details_tests
 	python3 tools/run_munit_gate.py build/host_tests/seader_card_details_tests
+	cc $(ASN1_TEST_CFLAGS) $(ASN1_COMPACT_FLAGS) $(subst asn1_skeletons,asn1,$(ASN1_TEST_SOURCES)) \
+		-o build/host_tests/seader_compact_tests
+	python3 tools/run_munit_gate.py build/host_tests/seader_compact_tests
 
 test-runtime-integration:
 	mkdir -p build/host_tests

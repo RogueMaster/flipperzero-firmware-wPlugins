@@ -54,14 +54,14 @@ asn_TYPE_operation_t asn_OP_BOOLEAN = {
 	0	/* Use generic outmost tag fetcher */
 };
 asn_TYPE_descriptor_t asn_DEF_BOOLEAN = {
-	"BOOLEAN",
-	"BOOLEAN",
+	SEADER_ASN_NAME("BOOLEAN"),
+	SEADER_ASN_NAME("BOOLEAN"),
 	&asn_OP_BOOLEAN,
 	asn_DEF_BOOLEAN_tags,
 	sizeof(asn_DEF_BOOLEAN_tags) / sizeof(asn_DEF_BOOLEAN_tags[0]),
 	asn_DEF_BOOLEAN_tags,	/* Same as above */
 	sizeof(asn_DEF_BOOLEAN_tags) / sizeof(asn_DEF_BOOLEAN_tags[0]),
-	{ 0, 0, asn_generic_no_constraint },
+	SEADER_ASN_CHECK(asn_generic_no_constraint),
 	0, 0,	/* No members */
 	0	/* No specifics */
 };

@@ -13,18 +13,18 @@ asn_TYPE_member_t asn_MBR_RequestPacs_1[] = {
 		-1,	/* IMPLICIT tag at current level */
 		&asn_DEF_ContentElementTag,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"contentElementTag"
+		SEADER_ASN_NAME("contentElementTag")
 		},
 	{ ATF_POINTER, 1, offsetof(struct RequestPacs, oid),
 		(ASN_TAG_CLASS_CONTEXT | (4 << 2)),
 		-1,	/* IMPLICIT tag at current level */
 		&asn_DEF_OCTET_STRING,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"oid"
+		SEADER_ASN_NAME("oid")
 		},
 };
 static const ber_tlv_tag_t asn_DEF_RequestPacs_tags_1[] = {
@@ -43,8 +43,8 @@ asn_SEQUENCE_specifics_t asn_SPC_RequestPacs_specs_1 = {
 	-1,	/* First extension addition */
 };
 asn_TYPE_descriptor_t asn_DEF_RequestPacs = {
-	"RequestPacs",
-	"RequestPacs",
+	SEADER_ASN_NAME("RequestPacs"),
+	SEADER_ASN_NAME("RequestPacs"),
 	&asn_OP_SEQUENCE,
 	asn_DEF_RequestPacs_tags_1,
 	sizeof(asn_DEF_RequestPacs_tags_1)
@@ -52,7 +52,7 @@ asn_TYPE_descriptor_t asn_DEF_RequestPacs = {
 	asn_DEF_RequestPacs_tags_1,	/* Same as above */
 	sizeof(asn_DEF_RequestPacs_tags_1)
 		/sizeof(asn_DEF_RequestPacs_tags_1[0]), /* 1 */
-	{ 0, 0, SEQUENCE_constraint },
+	SEADER_ASN_CHECK(SEQUENCE_constraint),
 	asn_MBR_RequestPacs_1,
 	2,	/* Elements count */
 	&asn_SPC_RequestPacs_specs_1	/* Additional specs */

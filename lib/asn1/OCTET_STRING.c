@@ -56,8 +56,8 @@ asn_TYPE_operation_t asn_OP_OCTET_STRING = {
 	0	/* Use generic outmost tag fetcher */
 };
 asn_TYPE_descriptor_t asn_DEF_OCTET_STRING = {
-	"OCTET STRING",		/* Canonical name */
-	"OCTET_STRING",		/* XML tag name */
+	SEADER_ASN_NAME("OCTET STRING"),		/* Canonical name */
+	SEADER_ASN_NAME("OCTET_STRING"),		/* XML tag name */
 	&asn_OP_OCTET_STRING,
 	asn_DEF_OCTET_STRING_tags,
 	sizeof(asn_DEF_OCTET_STRING_tags)
@@ -65,7 +65,7 @@ asn_TYPE_descriptor_t asn_DEF_OCTET_STRING = {
 	asn_DEF_OCTET_STRING_tags,	/* Same as above */
 	sizeof(asn_DEF_OCTET_STRING_tags)
 		/ sizeof(asn_DEF_OCTET_STRING_tags[0]),
-	{ 0, 0, asn_generic_no_constraint },
+	SEADER_ASN_CHECK(asn_generic_no_constraint),
 	0, 0,	/* No members */
 	0	/* No specifics */
 };

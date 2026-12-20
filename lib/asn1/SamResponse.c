@@ -15,8 +15,8 @@ static const ber_tlv_tag_t asn_DEF_SamResponse_tags_1[] = {
 	(ASN_TAG_CLASS_UNIVERSAL | (4 << 2))
 };
 asn_TYPE_descriptor_t asn_DEF_SamResponse = {
-	"SamResponse",
-	"SamResponse",
+	SEADER_ASN_NAME("SamResponse"),
+	SEADER_ASN_NAME("SamResponse"),
 	&asn_OP_OCTET_STRING,
 	asn_DEF_SamResponse_tags_1,
 	sizeof(asn_DEF_SamResponse_tags_1)
@@ -24,7 +24,7 @@ asn_TYPE_descriptor_t asn_DEF_SamResponse = {
 	asn_DEF_SamResponse_tags_1,	/* Same as above */
 	sizeof(asn_DEF_SamResponse_tags_1)
 		/sizeof(asn_DEF_SamResponse_tags_1[0]), /* 1 */
-	{ 0, 0, OCTET_STRING_constraint },
+	SEADER_ASN_CHECK(OCTET_STRING_constraint),
 	0, 0,	/* No members */
 	&asn_SPC_OCTET_STRING_specs	/* Additional specs */
 };

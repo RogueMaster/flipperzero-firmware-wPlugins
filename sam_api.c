@@ -16,7 +16,9 @@
 #include <toolbox/path.h>
 #include <toolbox/version.h>
 
-// #define ASN1_DEBUG true
+#if defined(ASN1_DEBUG) && defined(SEADER_COMPACT_ASN1)
+#error "ASN1_DEBUG needs the full ASN.1 descriptor profile"
+#endif
 
 #define TAG "SAMAPI"
 

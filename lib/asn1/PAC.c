@@ -15,8 +15,8 @@ static const ber_tlv_tag_t asn_DEF_PAC_tags_1[] = {
 	(ASN_TAG_CLASS_UNIVERSAL | (3 << 2))
 };
 asn_TYPE_descriptor_t asn_DEF_PAC = {
-	"PAC",
-	"PAC",
+	SEADER_ASN_NAME("PAC"),
+	SEADER_ASN_NAME("PAC"),
 	&asn_OP_BIT_STRING,
 	asn_DEF_PAC_tags_1,
 	sizeof(asn_DEF_PAC_tags_1)
@@ -24,7 +24,7 @@ asn_TYPE_descriptor_t asn_DEF_PAC = {
 	asn_DEF_PAC_tags_1,	/* Same as above */
 	sizeof(asn_DEF_PAC_tags_1)
 		/sizeof(asn_DEF_PAC_tags_1[0]), /* 1 */
-	{ 0, 0, BIT_STRING_constraint },
+	SEADER_ASN_CHECK(BIT_STRING_constraint),
 	0, 0,	/* No members */
 	&asn_SPC_BIT_STRING_specs	/* Additional specs */
 };

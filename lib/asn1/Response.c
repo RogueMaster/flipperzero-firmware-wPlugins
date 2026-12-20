@@ -13,36 +13,36 @@ asn_TYPE_member_t asn_MBR_Response_1[] = {
 		+1,	/* EXPLICIT tag at current level */
 		&asn_DEF_NFCResponse,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"nfcResponse"
+		SEADER_ASN_NAME("nfcResponse")
 		},
 	{ ATF_NOFLAGS, 0, offsetof(struct Response, choice.samResponse),
 		(ASN_TAG_CLASS_CONTEXT | (10 << 2)),
 		-1,	/* IMPLICIT tag at current level */
 		&asn_DEF_SamResponse,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"samResponse"
+		SEADER_ASN_NAME("samResponse")
 		},
 	{ ATF_NOFLAGS, 0, offsetof(struct Response, choice.uhfModuleResponse),
 		(ASN_TAG_CLASS_CONTEXT | (23 << 2)),
 		+1,	/* EXPLICIT tag at current level */
 		&asn_DEF_UHFModuleResponse,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"uhfModuleResponse"
+		SEADER_ASN_NAME("uhfModuleResponse")
 		},
 	{ ATF_NOFLAGS, 0, offsetof(struct Response, choice.samResponse2),
 		(ASN_TAG_CLASS_CONTEXT | (19 << 2)),
 		+1,	/* EXPLICIT tag at current level */
 		&asn_DEF_SamResponse2,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"samResponse2"
+		SEADER_ASN_NAME("samResponse2")
 		},
 };
 static const asn_TYPE_tag2member_t asn_MAP_Response_tag2el_1[] = {
@@ -62,14 +62,14 @@ asn_CHOICE_specifics_t asn_SPC_Response_specs_1 = {
 	-1	/* Extensions start */
 };
 asn_TYPE_descriptor_t asn_DEF_Response = {
-	"Response",
-	"Response",
+	SEADER_ASN_NAME("Response"),
+	SEADER_ASN_NAME("Response"),
 	&asn_OP_CHOICE,
 	0,	/* No effective tags (pointer) */
 	0,	/* No effective tags (count) */
 	0,	/* No tags (pointer) */
 	0,	/* No tags (count) */
-	{ 0, 0, CHOICE_constraint },
+	SEADER_ASN_CHECK(CHOICE_constraint),
 	asn_MBR_Response_1,
 	4,	/* Elements count */
 	&asn_SPC_Response_specs_1	/* Additional specs */

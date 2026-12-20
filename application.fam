@@ -28,6 +28,7 @@ App(
     entry_point="seader_app",
     cdefines=[
         "APP_SEADER",
+        "SEADER_COMPACT_ASN1",
         "ASN_DISABLE_PER_SUPPORT",
         "ASN_DISABLE_OER_SUPPORT",
         "ASN_DISABLE_XER_SUPPORT",
@@ -77,6 +78,8 @@ App(
             name="asn1",
             cflags=[
                 "-Wno-error",
+                "-Werror=overflow",
+                "-DSEADER_COMPACT_ASN1",
                 "-DASN_EMIT_DEBUG=0",
                 "-DASN_DISABLE_PER_SUPPORT",
                 "-DASN_DISABLE_OER_SUPPORT",

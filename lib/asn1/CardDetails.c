@@ -91,81 +91,81 @@ asn_TYPE_member_t asn_MBR_CardDetails_1[] = {
 		-1,	/* IMPLICIT tag at current level */
 		&asn_DEF_Protocol,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"protocol"
+		SEADER_ASN_NAME("protocol")
 		},
 	{ ATF_NOFLAGS, 0, offsetof(struct CardDetails, csn),
 		(ASN_TAG_CLASS_CONTEXT | (1 << 2)),
 		-1,	/* IMPLICIT tag at current level */
 		&asn_DEF_OCTET_STRING,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"csn"
+		SEADER_ASN_NAME("csn")
 		},
 	{ ATF_POINTER, 7, offsetof(struct CardDetails, atsOrAtqbOrAtr),
 		(ASN_TAG_CLASS_CONTEXT | (2 << 2)),
 		-1,	/* IMPLICIT tag at current level */
 		&asn_DEF_OCTET_STRING,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"atsOrAtqbOrAtr"
+		SEADER_ASN_NAME("atsOrAtqbOrAtr")
 		},
 	{ ATF_POINTER, 6, offsetof(struct CardDetails, sak),
 		(ASN_TAG_CLASS_CONTEXT | (3 << 2)),
 		-1,	/* IMPLICIT tag at current level */
 		&asn_DEF_OCTET_STRING,
 		0,
-		{ 0, 0,  memb_sak_constraint_1 },
+		SEADER_ASN_CHECK(memb_sak_constraint_1),
 		0, 0, /* No default value */
-		"sak"
+		SEADER_ASN_NAME("sak")
 		},
 	{ ATF_POINTER, 5, offsetof(struct CardDetails, cid),
 		(ASN_TAG_CLASS_CONTEXT | (4 << 2)),
 		-1,	/* IMPLICIT tag at current level */
 		&asn_DEF_OCTET_STRING,
 		0,
-		{ 0, 0,  memb_cid_constraint_1 },
+		SEADER_ASN_CHECK(memb_cid_constraint_1),
 		0, 0, /* No default value */
-		"cid"
+		SEADER_ASN_NAME("cid")
 		},
 	{ ATF_POINTER, 4, offsetof(struct CardDetails, fwi),
 		(ASN_TAG_CLASS_CONTEXT | (5 << 2)),
 		-1,	/* IMPLICIT tag at current level */
 		&asn_DEF_OCTET_STRING,
 		0,
-		{ 0, 0,  memb_fwi_constraint_1 },
+		SEADER_ASN_CHECK(memb_fwi_constraint_1),
 		0, 0, /* No default value */
-		"fwi"
+		SEADER_ASN_NAME("fwi")
 		},
 	{ ATF_POINTER, 3, offsetof(struct CardDetails, runTimer),
 		(ASN_TAG_CLASS_CONTEXT | (6 << 2)),
 		-1,	/* IMPLICIT tag at current level */
 		&asn_DEF_RunTimerValue,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"runTimer"
+		SEADER_ASN_NAME("runTimer")
 		},
 	{ ATF_POINTER, 2, offsetof(struct CardDetails, doTcl),
 		(ASN_TAG_CLASS_CONTEXT | (7 << 2)),
 		-1,	/* IMPLICIT tag at current level */
 		&asn_DEF_BOOLEAN,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"doTcl"
+		SEADER_ASN_NAME("doTcl")
 		},
 	{ ATF_POINTER, 1, offsetof(struct CardDetails, fsd),
 		(ASN_TAG_CLASS_CONTEXT | (8 << 2)),
 		-1,	/* IMPLICIT tag at current level */
 		&asn_DEF_NativeInteger,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"fsd"
+		SEADER_ASN_NAME("fsd")
 		},
 };
 static const ber_tlv_tag_t asn_DEF_CardDetails_tags_1[] = {
@@ -191,8 +191,8 @@ asn_SEQUENCE_specifics_t asn_SPC_CardDetails_specs_1 = {
 	-1,	/* First extension addition */
 };
 asn_TYPE_descriptor_t asn_DEF_CardDetails = {
-	"CardDetails",
-	"CardDetails",
+	SEADER_ASN_NAME("CardDetails"),
+	SEADER_ASN_NAME("CardDetails"),
 	&asn_OP_SEQUENCE,
 	asn_DEF_CardDetails_tags_1,
 	sizeof(asn_DEF_CardDetails_tags_1)
@@ -200,7 +200,7 @@ asn_TYPE_descriptor_t asn_DEF_CardDetails = {
 	asn_DEF_CardDetails_tags_1,	/* Same as above */
 	sizeof(asn_DEF_CardDetails_tags_1)
 		/sizeof(asn_DEF_CardDetails_tags_1[0]), /* 1 */
-	{ 0, 0, SEQUENCE_constraint },
+	SEADER_ASN_CHECK(SEQUENCE_constraint),
 	asn_MBR_CardDetails_1,
 	9,	/* Elements count */
 	&asn_SPC_CardDetails_specs_1	/* Additional specs */
