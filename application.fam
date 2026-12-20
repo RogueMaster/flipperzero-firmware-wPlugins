@@ -7,7 +7,7 @@ App(
     stack_size=4096,
     fap_category="GPIO",
     fap_icon="assets/wifi.png",
-    fap_version=(0, 32),
+    fap_version=(0, 33),
     fap_description="AP/client menus, USB terminal and Wi-Fi capture to SD",
     fap_author="securecodelabs",
     sources=["src/*.c"],
