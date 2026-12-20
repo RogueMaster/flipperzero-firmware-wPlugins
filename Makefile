@@ -81,7 +81,7 @@ test-host:
 			hf_14a_session.c \
 			hf_sam_response_view.c \
 			seader_hf_read_plan.c \
-			wiegand_interface_fal/wiegand.c \
+			wiegand_logic.c \
 		runtime_policy.c \
 		resource_metrics.c \
 		uhf_release_sequence.c \
@@ -90,7 +90,6 @@ test-host:
 		lib/loclass/optimized_cipherutils.c \
 		lib/loclass/optimized_elite.c \
 		lib/loclass/optimized_ikeys.c \
-		lib/loclass/seader_iclass_crypto.c \
 		lib/tiny-crypto-c/src/common.c \
 		lib/tiny-crypto-c/src/des_modes.c \
 		lib/tiny-crypto-c/src/des_mac.c \

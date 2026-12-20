@@ -1,13 +1,9 @@
 #include "munit.h"
 
-#include <furi.h>
+#include "wiegand_logic.h"
 
-int seader_test_wiegand_format_count(uint8_t bit_length, uint64_t bits);
-void seader_test_wiegand_format_description(
-    uint8_t bit_length,
-    uint64_t bits,
-    size_t index,
-    FuriString* description);
+#include <stdio.h>
+#include <string.h>
 
 static const uint8_t multi_match_bit_length = 37U;
 static const uint64_t multi_match_bits = 0x00100003ULL;
@@ -18,18 +14,17 @@ static MunitResult test_multi_match_count_and_descriptions(
     (void)params;
     (void)fixture;
 
-    FuriString* description = furi_string_alloc();
-    munit_assert_int(seader_test_wiegand_format_count(multi_match_bit_length, multi_match_bits), ==, 2);
+    char description[64];
+    munit_assert_size(seader_wiegand_match_count(multi_match_bit_length, multi_match_bits), ==, 2U);
 
-    seader_test_wiegand_format_description(
-        multi_match_bit_length, multi_match_bits, 0U, description);
-    munit_assert_string_equal(furi_string_get_cstr(description), "H10302\nCN: 524289\n");
+    munit_assert_true(seader_wiegand_describe_match(
+        multi_match_bit_length, multi_match_bits, 0U, description, sizeof(description)));
+    munit_assert_string_equal(description, "H10302\nCN: 524289\n");
 
-    seader_test_wiegand_format_description(
-        multi_match_bit_length, multi_match_bits, 1U, description);
-    munit_assert_string_equal(furi_string_get_cstr(description), "H10304\nFC: 1 CN: 1\n");
+    munit_assert_true(seader_wiegand_describe_match(
+        multi_match_bit_length, multi_match_bits, 1U, description, sizeof(description)));
+    munit_assert_string_equal(description, "H10304\nFC: 1 CN: 1\n");
 
-    furi_string_free(description);
     return MUNIT_OK;
 }
 
@@ -39,14 +34,33 @@ static MunitResult test_out_of_range_index_returns_empty_string(
     (void)params;
     (void)fixture;
 
-    FuriString* description = furi_string_alloc();
-    furi_string_set_str(description, "stale");
+    char description[64] = "stale";
+    munit_assert_false(seader_wiegand_describe_match(
+        multi_match_bit_length, multi_match_bits, 2U, description, sizeof(description)));
+    munit_assert_string_equal(description, "");
+    return MUNIT_OK;
+}
 
-    seader_test_wiegand_format_description(
-        multi_match_bit_length, multi_match_bits, 2U, description);
+static MunitResult test_h10301_vector_and_bounded_description(
+    const MunitParameter params[],
+    void* fixture) {
+    (void)params;
+    (void)fixture;
 
-    munit_assert_size(furi_string_size(description), ==, 0U);
-    furi_string_free(description);
+    /* Facility 1, card 1, with valid leading-even and trailing-odd parity. */
+    const uint64_t bits = 0x00020003ULL;
+    char description[64];
+    char short_description[8];
+
+    munit_assert_size(seader_wiegand_match_count(26U, bits), ==, 1U);
+    munit_assert_true(
+        seader_wiegand_describe_match(26U, bits, 0U, description, sizeof(description)));
+    munit_assert_string_equal(description, "H10301\nFC: 1 CN: 1\n");
+
+    munit_assert_true(seader_wiegand_describe_match(
+        26U, bits, 0U, short_description, sizeof(short_description)));
+    munit_assert_string_equal(short_description, "H10301\n");
+
     return MUNIT_OK;
 }
 
@@ -56,30 +70,27 @@ static MunitResult test_reused_description_buffer_stays_per_index(
     (void)params;
     (void)fixture;
 
-    FuriString* description = furi_string_alloc();
-    FuriString* combined = furi_string_alloc();
-    const size_t count = (size_t)seader_test_wiegand_format_count(multi_match_bit_length, multi_match_bits);
+    char description[64];
+    char combined[128] = {0};
+    const size_t count = seader_wiegand_match_count(multi_match_bit_length, multi_match_bits);
 
     for(size_t i = 0; i < count; i++) {
-        furi_string_reset(description);
-        seader_test_wiegand_format_description(
-            multi_match_bit_length, multi_match_bits, i, description);
-        if(furi_string_size(description) > 0U) {
-            furi_string_cat_printf(combined, "%s\n", furi_string_get_cstr(description));
+        if(seader_wiegand_describe_match(
+               multi_match_bit_length, multi_match_bits, i, description, sizeof(description))) {
+            size_t used = strlen(combined);
+            snprintf(combined + used, sizeof(combined) - used, "%s\n", description);
         }
     }
 
     munit_assert_string_equal(
-        furi_string_get_cstr(combined),
+        combined,
         "H10302\nCN: 524289\n\nH10304\nFC: 1 CN: 1\n\n");
-
-    furi_string_free(combined);
-    furi_string_free(description);
     return MUNIT_OK;
 }
 
 static MunitTest test_wiegand_plugin_cases[] = {
     {(char*)"/multi-match", test_multi_match_count_and_descriptions, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {(char*)"/h10301-vector", test_h10301_vector_and_bounded_description, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/out-of-range", test_out_of_range_index_returns_empty_string, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/reused-buffer", test_reused_description_buffer_stays_per_index, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {NULL, NULL, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
