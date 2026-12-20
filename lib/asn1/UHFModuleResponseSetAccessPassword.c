@@ -15,8 +15,8 @@ static const ber_tlv_tag_t asn_DEF_UHFModuleResponseSetAccessPassword_tags_1[] =
 	(ASN_TAG_CLASS_UNIVERSAL | (5 << 2))
 };
 asn_TYPE_descriptor_t asn_DEF_UHFModuleResponseSetAccessPassword = {
-	"UHFModuleResponseSetAccessPassword",
-	"UHFModuleResponseSetAccessPassword",
+	SEADER_ASN_NAME("UHFModuleResponseSetAccessPassword"),
+	SEADER_ASN_NAME("UHFModuleResponseSetAccessPassword"),
 	&asn_OP_NULL,
 	asn_DEF_UHFModuleResponseSetAccessPassword_tags_1,
 	sizeof(asn_DEF_UHFModuleResponseSetAccessPassword_tags_1)
@@ -24,7 +24,7 @@ asn_TYPE_descriptor_t asn_DEF_UHFModuleResponseSetAccessPassword = {
 	asn_DEF_UHFModuleResponseSetAccessPassword_tags_1,	/* Same as above */
 	sizeof(asn_DEF_UHFModuleResponseSetAccessPassword_tags_1)
 		/sizeof(asn_DEF_UHFModuleResponseSetAccessPassword_tags_1[0]), /* 1 */
-	{ 0, 0, NULL_constraint },
+	SEADER_ASN_CHECK(NULL_constraint),
 	0, 0,	/* No members */
 	0	/* No specifics */
 };

@@ -13,72 +13,72 @@ asn_TYPE_member_t asn_MBR_UHFModuleCommand_1[] = {
 		-1,	/* IMPLICIT tag at current level */
 		&asn_DEF_UHFModuleCommandGetVersion,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"uhfModuleCommandGetVersion"
+		SEADER_ASN_NAME("uhfModuleCommandGetVersion")
 		},
 	{ ATF_NOFLAGS, 0, offsetof(struct UHFModuleCommand, choice.uhfModuleCommandGetStatus),
 		(ASN_TAG_CLASS_CONTEXT | (1 << 2)),
 		-1,	/* IMPLICIT tag at current level */
 		&asn_DEF_UHFModuleCommandGetStatus,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"uhfModuleCommandGetStatus"
+		SEADER_ASN_NAME("uhfModuleCommandGetStatus")
 		},
 	{ ATF_NOFLAGS, 0, offsetof(struct UHFModuleCommand, choice.uhfModuleCommandTransceive),
 		(ASN_TAG_CLASS_CONTEXT | (2 << 2)),
 		-1,	/* IMPLICIT tag at current level */
 		&asn_DEF_UHFModuleCommandTransceive,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"uhfModuleCommandTransceive"
+		SEADER_ASN_NAME("uhfModuleCommandTransceive")
 		},
 	{ ATF_NOFLAGS, 0, offsetof(struct UHFModuleCommand, choice.uhfModuleCommandDeactivateMedia),
 		(ASN_TAG_CLASS_CONTEXT | (3 << 2)),
 		-1,	/* IMPLICIT tag at current level */
 		&asn_DEF_UHFModuleCommandDeactivateMedia,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"uhfModuleCommandDeactivateMedia"
+		SEADER_ASN_NAME("uhfModuleCommandDeactivateMedia")
 		},
 	{ ATF_NOFLAGS, 0, offsetof(struct UHFModuleCommand, choice.uhfModuleCommandGetProperties),
 		(ASN_TAG_CLASS_CONTEXT | (4 << 2)),
 		-1,	/* IMPLICIT tag at current level */
 		&asn_DEF_UHFModuleCommandGetProperties,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"uhfModuleCommandGetProperties"
+		SEADER_ASN_NAME("uhfModuleCommandGetProperties")
 		},
 	{ ATF_NOFLAGS, 0, offsetof(struct UHFModuleCommand, choice.uhfModuleCommandSetConfiguration),
 		(ASN_TAG_CLASS_CONTEXT | (5 << 2)),
 		-1,	/* IMPLICIT tag at current level */
 		&asn_DEF_UHFModuleCommandSetConfiguration,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"uhfModuleCommandSetConfiguration"
+		SEADER_ASN_NAME("uhfModuleCommandSetConfiguration")
 		},
 	{ ATF_NOFLAGS, 0, offsetof(struct UHFModuleCommand, choice.uhfModuleCommandSetAccessPassword),
 		(ASN_TAG_CLASS_CONTEXT | (6 << 2)),
 		-1,	/* IMPLICIT tag at current level */
 		&asn_DEF_UHFModuleCommandSetAccessPassword,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"uhfModuleCommandSetAccessPassword"
+		SEADER_ASN_NAME("uhfModuleCommandSetAccessPassword")
 		},
 	{ ATF_NOFLAGS, 0, offsetof(struct UHFModuleCommand, choice.uhfModuleCommandGetPrivateData),
 		(ASN_TAG_CLASS_CONTEXT | (7 << 2)),
 		-1,	/* IMPLICIT tag at current level */
 		&asn_DEF_UHFModuleCommandGetPrivateData,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"uhfModuleCommandGetPrivateData"
+		SEADER_ASN_NAME("uhfModuleCommandGetPrivateData")
 		},
 };
 static const asn_TYPE_tag2member_t asn_MAP_UHFModuleCommand_tag2el_1[] = {
@@ -102,14 +102,14 @@ asn_CHOICE_specifics_t asn_SPC_UHFModuleCommand_specs_1 = {
 	-1	/* Extensions start */
 };
 asn_TYPE_descriptor_t asn_DEF_UHFModuleCommand = {
-	"UHFModuleCommand",
-	"UHFModuleCommand",
+	SEADER_ASN_NAME("UHFModuleCommand"),
+	SEADER_ASN_NAME("UHFModuleCommand"),
 	&asn_OP_CHOICE,
 	0,	/* No effective tags (pointer) */
 	0,	/* No effective tags (count) */
 	0,	/* No tags (pointer) */
 	0,	/* No tags (count) */
-	{ 0, 0, CHOICE_constraint },
+	SEADER_ASN_CHECK(CHOICE_constraint),
 	asn_MBR_UHFModuleCommand_1,
 	8,	/* Elements count */
 	&asn_SPC_UHFModuleCommand_specs_1	/* Additional specs */

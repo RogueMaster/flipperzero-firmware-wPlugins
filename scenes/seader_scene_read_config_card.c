@@ -44,17 +44,14 @@ bool seader_scene_read_config_card_on_event(void* context, SceneManagerEvent eve
 
     if(event.type == SceneManagerEventTypeCustom) {
         if(event.event == SeaderCustomEventWorkerExit || event.event == SeaderWorkerEventSuccess) {
-            scene_manager_next_scene(seader->scene_manager, SeaderSceneReadConfigCardSuccess);
-            consumed = true;
+            consumed = seader_hf_request_teardown(seader, SeaderHfTeardownActionShowConfigResult);
         } else if(event.event == SeaderWorkerEventFail) {
-            scene_manager_search_and_switch_to_previous_scene(
-                seader->scene_manager, SeaderSceneSamPresent);
-            consumed = true;
+            consumed = seader_hf_request_teardown(seader, SeaderHfTeardownActionSamPresent);
+        } else if(event.event == SeaderWorkerEventHfTeardownComplete) {
+            consumed = seader_hf_finish_teardown_action(seader);
         }
     } else if(event.type == SceneManagerEventTypeBack) {
-        scene_manager_search_and_switch_to_previous_scene(
-            seader->scene_manager, SeaderSceneSamPresent);
-        consumed = true;
+        consumed = seader_hf_request_teardown(seader, SeaderHfTeardownActionSamPresent);
     }
 
     return consumed;

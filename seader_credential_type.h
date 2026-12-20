@@ -7,4 +7,6 @@ typedef enum {
     SeaderCredentialTypeMifareClassic,
     SeaderCredentialTypeVirtual,
     SeaderCredentialTypeConfig,
+    // appended: the values above are shared with the HF plugin
+    SeaderCredentialTypeUhf,
 } SeaderCredentialType;

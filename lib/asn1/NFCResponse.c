@@ -13,18 +13,18 @@ asn_TYPE_member_t asn_MBR_NFCResponse_1[] = {
 		-1,	/* IMPLICIT tag at current level */
 		&asn_DEF_NFCRx,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"nfcRx"
+		SEADER_ASN_NAME("nfcRx")
 		},
 	{ ATF_NOFLAGS, 0, offsetof(struct NFCResponse, choice.nfcAck),
 		(ASN_TAG_CLASS_CONTEXT | (2 << 2)),
 		-1,	/* IMPLICIT tag at current level */
 		&asn_DEF_NULL,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"nfcAck"
+		SEADER_ASN_NAME("nfcAck")
 		},
 };
 static const asn_TYPE_tag2member_t asn_MAP_NFCResponse_tag2el_1[] = {
@@ -42,14 +42,14 @@ asn_CHOICE_specifics_t asn_SPC_NFCResponse_specs_1 = {
 	-1	/* Extensions start */
 };
 asn_TYPE_descriptor_t asn_DEF_NFCResponse = {
-	"NFCResponse",
-	"NFCResponse",
+	SEADER_ASN_NAME("NFCResponse"),
+	SEADER_ASN_NAME("NFCResponse"),
 	&asn_OP_CHOICE,
 	0,	/* No effective tags (pointer) */
 	0,	/* No effective tags (count) */
 	0,	/* No tags (pointer) */
 	0,	/* No tags (count) */
-	{ 0, 0, CHOICE_constraint },
+	SEADER_ASN_CHECK(CHOICE_constraint),
 	asn_MBR_NFCResponse_1,
 	2,	/* Elements count */
 	&asn_SPC_NFCResponse_specs_1	/* Additional specs */

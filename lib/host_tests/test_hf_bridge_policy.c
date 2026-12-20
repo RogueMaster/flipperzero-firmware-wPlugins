@@ -149,6 +149,11 @@ static MunitResult test_timeout_us_to_fwt_fc(const MunitParameter params[], void
     munit_assert_uint32(seader_hf_bridge_timeout_us_to_fwt_fc(0U), ==, 0U);
     munit_assert_uint32(seader_hf_bridge_timeout_us_to_fwt_fc(1000U), ==, 13560U);
     munit_assert_uint32(seader_hf_bridge_timeout_us_to_fwt_fc(20000U), ==, 271200U);
+    munit_assert_uint32(seader_hf_bridge_timeout_us_to_fwt_fc(1U), ==, 14U);
+    munit_assert_uint32(seader_hf_bridge_timeout_us_to_fwt_fc(24U), ==, 326U);
+    munit_assert_uint32(seader_hf_bridge_timeout_us_to_fwt_fc(25U), ==, 339U);
+    munit_assert_uint32(seader_hf_bridge_timeout_us_to_fwt_fc(316737999U), ==, 4294967267U);
+    munit_assert_uint32(seader_hf_bridge_timeout_us_to_fwt_fc(UINT32_MAX), ==, UINT32_MAX);
     return MUNIT_OK;
 }
 

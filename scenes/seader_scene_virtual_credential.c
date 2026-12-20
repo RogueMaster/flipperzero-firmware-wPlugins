@@ -8,6 +8,19 @@ void seader_virtual_credential_worker_callback(uint32_t event, void* context) {
 
 void seader_scene_virtual_credential_on_enter(void* context) {
     Seader* seader = context;
+    if(seader->mode_runtime != SeaderModeRuntimeNone || seader->plugin_hf || seader->plugin_uhf ||
+       seader->reader) {
+        popup_set_header(
+            seader->popup, "Close active\nreader first", 64, 16, AlignCenter, AlignTop);
+        view_dispatcher_switch_to_view(seader->view_dispatcher, SeaderViewPopup);
+        return;
+    }
+    if(!seader_loclass_plugin_open(&seader->loclass)) {
+        popup_set_header(
+            seader->popup, "Picopass plugin\nunavailable", 64, 16, AlignCenter, AlignTop);
+        view_dispatcher_switch_to_view(seader->view_dispatcher, SeaderViewPopup);
+        return;
+    }
     seader_worker_acquire(seader);
 
     // Setup view
@@ -54,4 +67,5 @@ void seader_scene_virtual_credential_on_exit(void* context) {
     // Clear view
     popup_reset(seader->popup);
     seader_worker_release(seader);
+    seader_loclass_plugin_close(&seader->loclass);
 }

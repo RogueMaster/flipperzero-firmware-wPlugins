@@ -16,8 +16,16 @@ static const ber_tlv_tag_t asn_DEF_INTEGER_tags[] = {
 };
 asn_TYPE_operation_t asn_OP_INTEGER = {
 	INTEGER_free,
+#ifdef ASN_DISABLE_PRINT_SUPPORT
+	0,
+#else
 	INTEGER_print,
+#endif
+#ifdef ASN_DISABLE_COMPARE_SUPPORT
+	0,
+#else
 	INTEGER_compare,
+#endif
 	ber_decode_primitive,
 	INTEGER_encode_der,
 #ifndef ASN_DISABLE_XER_SUPPORT
@@ -48,14 +56,14 @@ asn_TYPE_operation_t asn_OP_INTEGER = {
 	0	/* Use generic outmost tag fetcher */
 };
 asn_TYPE_descriptor_t asn_DEF_INTEGER = {
-	"INTEGER",
-	"INTEGER",
+	SEADER_ASN_NAME("INTEGER"),
+	SEADER_ASN_NAME("INTEGER"),
 	&asn_OP_INTEGER,
 	asn_DEF_INTEGER_tags,
 	sizeof(asn_DEF_INTEGER_tags) / sizeof(asn_DEF_INTEGER_tags[0]),
 	asn_DEF_INTEGER_tags,	/* Same as above */
 	sizeof(asn_DEF_INTEGER_tags) / sizeof(asn_DEF_INTEGER_tags[0]),
-	{ 0, 0, asn_generic_no_constraint },
+	SEADER_ASN_CHECK(asn_generic_no_constraint),
 	0, 0,	/* No members */
 	0	/* No specifics */
 };

@@ -38,7 +38,7 @@ typedef struct {
 
 // Bring the USB CCID reader up (saves + replaces the current USB config) and
 // tear it down (restores the previous USB config). Not re-entrant; one at a time.
-void seader_usb_ccid_reader_start(const SeaderCcidReaderConfig* cfg);
+bool seader_usb_ccid_reader_start(const SeaderCcidReaderConfig* cfg);
 void seader_usb_ccid_reader_stop(void);
 
 // Diagnostics: last CCID command type received + total command count.

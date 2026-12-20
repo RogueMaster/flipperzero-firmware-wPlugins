@@ -13,18 +13,18 @@ asn_TYPE_member_t asn_MBR_UHFModuleCommandDeactivateMedia_1[] = {
 		-1,	/* IMPLICIT tag at current level */
 		&asn_DEF_OCTET_STRING,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"mediaEPC"
+		SEADER_ASN_NAME("mediaEPC")
 		},
 	{ ATF_NOFLAGS, 0, offsetof(struct UHFModuleCommandDeactivateMedia, transactionStatus),
 		(ASN_TAG_CLASS_CONTEXT | (1 << 2)),
 		-1,	/* IMPLICIT tag at current level */
 		&asn_DEF_UHFModuleTransactionStatus,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"transactionStatus"
+		SEADER_ASN_NAME("transactionStatus")
 		},
 };
 static const ber_tlv_tag_t asn_DEF_UHFModuleCommandDeactivateMedia_tags_1[] = {
@@ -43,8 +43,8 @@ asn_SEQUENCE_specifics_t asn_SPC_UHFModuleCommandDeactivateMedia_specs_1 = {
 	-1,	/* First extension addition */
 };
 asn_TYPE_descriptor_t asn_DEF_UHFModuleCommandDeactivateMedia = {
-	"UHFModuleCommandDeactivateMedia",
-	"UHFModuleCommandDeactivateMedia",
+	SEADER_ASN_NAME("UHFModuleCommandDeactivateMedia"),
+	SEADER_ASN_NAME("UHFModuleCommandDeactivateMedia"),
 	&asn_OP_SEQUENCE,
 	asn_DEF_UHFModuleCommandDeactivateMedia_tags_1,
 	sizeof(asn_DEF_UHFModuleCommandDeactivateMedia_tags_1)
@@ -52,7 +52,7 @@ asn_TYPE_descriptor_t asn_DEF_UHFModuleCommandDeactivateMedia = {
 	asn_DEF_UHFModuleCommandDeactivateMedia_tags_1,	/* Same as above */
 	sizeof(asn_DEF_UHFModuleCommandDeactivateMedia_tags_1)
 		/sizeof(asn_DEF_UHFModuleCommandDeactivateMedia_tags_1[0]), /* 1 */
-	{ 0, 0, SEQUENCE_constraint },
+	SEADER_ASN_CHECK(SEQUENCE_constraint),
 	asn_MBR_UHFModuleCommandDeactivateMedia_1,
 	2,	/* Elements count */
 	&asn_SPC_UHFModuleCommandDeactivateMedia_specs_1	/* Additional specs */

@@ -9,43 +9,6 @@ static const uint8_t oid_standard_encryption_key[] =
 static const uint8_t oid_standard_signature_key[] =
     {0x2B, 0x06, 0x01, 0x04, 0x01, 0x81, 0xE4, 0x38, 0x01, 0x01, 0x02, 0x01, 0x0C, 0x02, 0x01};
 static const uint8_t oid_uhf_tags_config[] = {0x03, 0x01, 0x07, 0x03, 0x0B, 0x00};
-static const uint8_t oid_monza4qt_access_key[] = {
-    0x2B,
-    0x06,
-    0x01,
-    0x04,
-    0x01,
-    0x81,
-    0xE4,
-    0x38,
-    0x01,
-    0x01,
-    0x02,
-    0x01,
-    0x1E,
-    0x01,
-    0x01,
-    0x01,
-    0x01};
-static const uint8_t oid_higgs3_access_key[] = {
-    0x2B,
-    0x06,
-    0x01,
-    0x04,
-    0x01,
-    0x81,
-    0xE4,
-    0x38,
-    0x01,
-    0x01,
-    0x02,
-    0x01,
-    0x22,
-    0x01,
-    0x01,
-    0x01,
-    0x01};
-
 static void seader_uhf_snmp_probe_advance_after_standard_signature(SeaderUhfSnmpProbe* probe) {
     probe->standard_pacs_keys_probed = true;
     if(probe->supports_uhf) {
@@ -75,7 +38,7 @@ static bool seader_uhf_snmp_probe_key_missing_error(
     uint32_t error_code,
     const uint8_t* data,
     size_t data_len) {
-    return error_code == 0x11U && data_len >= 2U &&
+    return error_code == 0x11U && data && data_len >= 2U &&
            ((data[0] == 0x2EU && data[1] == 0x00U) || (data[0] == 0x37U && data[1] == 0x00U) ||
             (data[0] == 0x39U && data[1] == 0x00U));
 }
@@ -84,32 +47,7 @@ static bool seader_uhf_snmp_probe_key_present_error(
     uint32_t error_code,
     const uint8_t* data,
     size_t data_len) {
-    return error_code == 0x06U && data_len >= 2U && data[0] == 0x69U && data[1] == 0x82U;
-}
-
-static void seader_uhf_snmp_probe_advance_after_tag_config(SeaderUhfSnmpProbe* probe) {
-    if(probe->has_monza4qt) {
-        probe->stage = SeaderUhfSnmpProbeStageReadMonza4QtKey;
-    } else if(probe->has_higgs3) {
-        probe->stage = SeaderUhfSnmpProbeStageReadHiggs3Key;
-    } else {
-        probe->stage = SeaderUhfSnmpProbeStageDone;
-    }
-}
-
-static void seader_uhf_snmp_probe_advance_after_monza(SeaderUhfSnmpProbe* probe) {
-    if(probe->has_higgs3) {
-        probe->stage = SeaderUhfSnmpProbeStageReadHiggs3Key;
-    } else {
-        probe->stage = SeaderUhfSnmpProbeStageDone;
-    }
-}
-
-void seader_uhf_snmp_probe_init(SeaderUhfSnmpProbe* probe) {
-    if(!probe) return;
-    memset(probe, 0, sizeof(*probe));
-    probe->stage = SeaderUhfSnmpProbeStageDiscovery;
-    probe->supports_uhf = true;
+    return error_code == 0x06U && data && data_len >= 2U && data[0] == 0x69U && data[1] == 0x82U;
 }
 
 bool seader_uhf_snmp_probe_build_next_request(
@@ -180,36 +118,6 @@ bool seader_uhf_snmp_probe_build_next_request(
             probe->usm_engine_time,
             oid_uhf_tags_config,
             sizeof(oid_uhf_tags_config),
-            scratch,
-            scratch_capacity,
-            message,
-            message_capacity,
-            message_len);
-    case SeaderUhfSnmpProbeStageReadMonza4QtKey:
-        return seader_snmp_build_get_data_request(
-            probe->usm_engine_id_storage,
-            probe->usm_engine_id_len,
-            probe->usm_username_storage,
-            probe->usm_username_len,
-            probe->usm_engine_boots,
-            probe->usm_engine_time,
-            oid_monza4qt_access_key,
-            sizeof(oid_monza4qt_access_key),
-            scratch,
-            scratch_capacity,
-            message,
-            message_capacity,
-            message_len);
-    case SeaderUhfSnmpProbeStageReadHiggs3Key:
-        return seader_snmp_build_get_data_request(
-            probe->usm_engine_id_storage,
-            probe->usm_engine_id_len,
-            probe->usm_username_storage,
-            probe->usm_username_len,
-            probe->usm_engine_boots,
-            probe->usm_engine_time,
-            oid_higgs3_access_key,
-            sizeof(oid_higgs3_access_key),
             scratch,
             scratch_capacity,
             message,
@@ -309,24 +217,6 @@ bool seader_uhf_snmp_probe_consume_response(
             probe->has_monza4qt = tag_config.has_monza4qt;
             probe->has_higgs3 = tag_config.has_higgs3;
         }
-        seader_uhf_snmp_probe_advance_after_tag_config(probe);
-        return true;
-    case SeaderUhfSnmpProbeStageReadMonza4QtKey:
-        probe->monza4qt_key_present =
-            seader_snmp_find_varbind_octet_value(
-                view.varbind_sequence,
-                (SeaderBytesView){oid_monza4qt_access_key, sizeof(oid_monza4qt_access_key)},
-                &value) &&
-            value.len > 0U;
-        seader_uhf_snmp_probe_advance_after_monza(probe);
-        return true;
-    case SeaderUhfSnmpProbeStageReadHiggs3Key:
-        probe->higgs3_key_present =
-            seader_snmp_find_varbind_octet_value(
-                view.varbind_sequence,
-                (SeaderBytesView){oid_higgs3_access_key, sizeof(oid_higgs3_access_key)},
-                &value) &&
-            value.len > 0U;
         probe->stage = SeaderUhfSnmpProbeStageDone;
         return true;
     default:
@@ -358,36 +248,15 @@ bool seader_uhf_snmp_probe_consume_error(
             probe->standard_signature_key_present = true;
             seader_uhf_snmp_probe_advance_after_standard_signature(probe);
             return true;
-        } else if(probe->stage == SeaderUhfSnmpProbeStageReadMonza4QtKey) {
-            probe->monza4qt_key_present = true;
-            seader_uhf_snmp_probe_advance_after_monza(probe);
-            return true;
-        } else if(probe->stage == SeaderUhfSnmpProbeStageReadHiggs3Key) {
-            probe->higgs3_key_present = true;
-            probe->stage = SeaderUhfSnmpProbeStageDone;
-            return true;
         }
     }
 
     if(seader_uhf_snmp_probe_key_missing_error(error_code, data, data_len)) {
         if(seader_uhf_snmp_probe_mark_standard_key_missing(probe)) {
             return true;
-        } else if(probe->stage == SeaderUhfSnmpProbeStageReadMonza4QtKey) {
-            probe->monza4qt_key_present = false;
-            seader_uhf_snmp_probe_advance_after_monza(probe);
-            return true;
-        } else if(probe->stage == SeaderUhfSnmpProbeStageReadHiggs3Key) {
-            probe->higgs3_key_present = false;
-            probe->stage = SeaderUhfSnmpProbeStageDone;
-            return true;
         }
     }
 
     probe->stage = SeaderUhfSnmpProbeStageFailed;
     return false;
-}
-
-bool seader_uhf_snmp_probe_standard_pacs_keys_present(const SeaderUhfSnmpProbe* probe) {
-    return probe && probe->standard_encryption_key_present &&
-           probe->standard_signature_key_present;
 }

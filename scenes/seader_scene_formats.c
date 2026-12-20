@@ -1,5 +1,4 @@
 #include "../seader_i.h"
-#include "../trace_log.h"
 #include <dolphin/dolphin.h>
 
 static void seader_scene_formats_alloc_strings(Seader* seader) {
@@ -8,7 +7,7 @@ static void seader_scene_formats_alloc_strings(Seader* seader) {
         seader->text_box_store = furi_string_alloc();
         furi_check(seader->text_box_store);
     }
-    furi_check(seader_temp_strings_ensure(seader, 1U));
+    seader_temp_strings_ensure(seader, 1U);
 }
 
 void seader_scene_formats_on_enter(void* context) {
@@ -16,10 +15,6 @@ void seader_scene_formats_on_enter(void* context) {
     PluginWiegand* plugin = seader_wiegand_plugin_acquire(seader) ? seader->plugin_wiegand : NULL;
     SeaderCredential* credential = seader->credential;
     TextBox* text_box = seader_get_text_box(seader);
-    if(!text_box) {
-        SEADER_LOG_E("SeaderSceneFormats", "Text box view unavailable");
-        return;
-    }
 
     seader_scene_formats_alloc_strings(seader);
     FuriString* str = seader->text_box_store;
@@ -27,7 +22,7 @@ void seader_scene_formats_on_enter(void* context) {
 
     if(plugin) {
         // Use reusable string instead of allocating new one
-        FuriString* description = seader->temp_string1;
+        FuriString* description = seader->temp_strings[0];
         size_t format_count = plugin->count(credential->bit_length, credential->credential);
         for(size_t i = 0; i < format_count; i++) {
             furi_string_reset(description);

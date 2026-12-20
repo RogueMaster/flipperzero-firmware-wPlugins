@@ -11,9 +11,6 @@
 
 #include <stdlib.h>
 
-#include <PAC.h>
-#include <SamVersion.h>
-
 #define SEADER_POLLER_MAX_FWT         (200000U)
 // Maximum basic rAPDU size is 256 bytes of data + 2 byte SW
 #define SEADER_POLLER_MAX_BUFFER_SIZE (258U)
@@ -31,7 +28,7 @@ struct SeaderAPDU {
 
 struct SeaderWorker {
     FuriThread* thread;
-    Storage* storage;
+    FuriMutex* apdu_lock;
     FuriMessageQueue* messages;
     SeaderUartBridge* uart;
     SeaderWorkerCallback callback;

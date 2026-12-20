@@ -346,8 +346,6 @@ static void plugin_hf_iso15693_transmit(
     }
     BitBuffer* tx_buffer = ctx->buffers.tx;
     BitBuffer* rx_buffer = ctx->buffers.rx;
-    uint8_t rx_data[HF_PLUGIN_POLLER_MAX_BUFFER_SIZE];
-    size_t rx_len = 0U;
     SeaderHfBridgeRfStatus rx_status = SeaderHfBridgeRfStatusTimeout;
 
     do {
@@ -361,17 +359,13 @@ static void plugin_hf_iso15693_transmit(
         } else {
             if(!ctx->api->picopass_transmit || !ctx->api->picopass_transmit(
                                                    ctx->host_ctx,
-                                                   buffer,
-                                                   len,
-                                                   rx_data,
-                                                   sizeof(rx_data),
-                                                   &rx_len,
+                                                   tx_buffer,
+                                                   rx_buffer,
                                                    plugin_hf_sam_timeout_fwt(timeout),
                                                    &rx_status)) {
                 plugin_hf_send_error_status(ctx, rx_status);
                 break;
             }
-            bit_buffer_append_bytes(rx_buffer, rx_data, rx_len);
         }
 
         plugin_hf_capture_sio(ctx, tx_buffer, rx_buffer);

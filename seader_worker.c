@@ -4,6 +4,7 @@
 #include "hf_bridge_policy.h"
 #include "worker_loop_policy.h"
 #include "trace_log.h"
+#include "resource_instrumentation.h"
 
 #include <flipper_format/flipper_format.h>
 #include <lib/bit_lib/bit_lib.h>
@@ -62,40 +63,47 @@ typedef struct {
     volatile bool detected;
 } SeaderPicopassDetectContext;
 
-static void seader_worker_reset_apdu_slots(SeaderWorker* seader_worker) {
-    furi_assert(seader_worker);
-    memset(seader_worker->apdu_slot_in_use, 0, sizeof(seader_worker->apdu_slot_in_use));
-    memset(seader_worker->apdu_slots, 0, sizeof(seader_worker->apdu_slots));
+// A dequeued slot belongs to its consumer until processing returns, even across a reset.
+static void seader_worker_clear_slot_locked(SeaderWorker* worker, uint8_t index) {
+    furi_assert(index < SEADER_WORKER_APDU_SLOT_COUNT);
+    furi_assert(worker->apdu_slot_in_use[index]);
+    memset(&worker->apdu_slots[index], 0, sizeof(SeaderAPDU));
+    worker->apdu_slot_in_use[index] = false;
 }
 
-static bool seader_worker_claim_apdu_slot(SeaderWorker* seader_worker, uint8_t* slot_index) {
-    furi_assert(seader_worker);
-    furi_assert(slot_index);
+static void seader_worker_release_apdu_slot(SeaderWorker* worker, uint8_t index) {
+    furi_mutex_acquire(worker->apdu_lock, FuriWaitForever);
+    seader_worker_clear_slot_locked(worker, index);
+    furi_mutex_release(worker->apdu_lock);
+}
 
-    for(uint8_t i = 0; i < SEADER_WORKER_APDU_SLOT_COUNT; i++) {
-        if(!seader_worker->apdu_slot_in_use[i]) {
-            seader_worker->apdu_slot_in_use[i] = true;
-            *slot_index = i;
-            return true;
+static SeaderHfBridgeApduDecision
+    seader_worker_queue_apdu(SeaderWorker* worker, const uint8_t* apdu, size_t len) {
+    // Serialize publication with reset. Never wait on the queue while holding the lock.
+    furi_mutex_acquire(worker->apdu_lock, FuriWaitForever);
+    uint8_t index = 0U;
+    while(index < SEADER_WORKER_APDU_SLOT_COUNT && worker->apdu_slot_in_use[index]) {
+        index++;
+    }
+    SeaderHfBridgeApduDecision decision = seader_hf_bridge_apdu_decision(
+        worker->state == SeaderWorkerStateVirtualCredential,
+        worker->stage == SeaderPollerEventTypeConversation,
+        len,
+        SEADER_POLLER_MAX_BUFFER_SIZE,
+        index < SEADER_WORKER_APDU_SLOT_COUNT);
+
+    if(decision == SeaderHfBridgeApduDecisionQueue) {
+        SeaderAPDU* slot = &worker->apdu_slots[index];
+        worker->apdu_slot_in_use[index] = true;
+        slot->len = len;
+        memcpy(slot->buf, apdu, len);
+        if(furi_message_queue_put(worker->messages, &index, 0) != FuriStatusOk) {
+            seader_worker_clear_slot_locked(worker, index);
+            decision = SeaderHfBridgeApduDecisionFailProtocol;
         }
     }
-
-    return false;
-}
-
-static void seader_worker_release_apdu_slot(SeaderWorker* seader_worker, uint8_t slot_index) {
-    furi_assert(seader_worker);
-    furi_assert(slot_index < SEADER_WORKER_APDU_SLOT_COUNT);
-
-    seader_worker->apdu_slot_in_use[slot_index] = false;
-    seader_worker->apdu_slots[slot_index].len = 0U;
-}
-
-static bool
-    seader_worker_dequeue_apdu(SeaderWorker* seader_worker, uint8_t* slot_index, FuriWait timeout) {
-    furi_assert(seader_worker);
-    furi_assert(slot_index);
-    return furi_message_queue_get(seader_worker->messages, slot_index, timeout) == FuriStatusOk;
+    furi_mutex_release(worker->apdu_lock);
+    return decision;
 }
 
 static void seader_worker_fail_protocol(Seader* seader, const char* detail) {
@@ -218,27 +226,13 @@ SeaderWorker* seader_worker_alloc() {
         return NULL;
     }
 
-    // Worker thread attributes
-    seader_worker->thread = furi_thread_alloc_ex(
-        "SeaderWorker", SEADER_WORKER_STACK_SIZE, seader_worker_task, seader_worker);
+    // UART callbacks use the queue and session even when there is no worker thread.
     seader_worker->messages =
         furi_message_queue_alloc(SEADER_WORKER_APDU_SLOT_COUNT, sizeof(uint8_t));
 
-    if(!seader_worker->thread || !seader_worker->messages) {
-        if(seader_worker->thread) {
-            furi_thread_free(seader_worker->thread);
-        }
-        if(seader_worker->messages) {
-            furi_message_queue_free(seader_worker->messages);
-        }
-        free(seader_worker);
-        return NULL;
-    }
-
     seader_worker->callback = NULL;
     seader_worker->context = NULL;
-    seader_worker->storage = furi_record_open(RECORD_STORAGE);
-    seader_worker_reset_apdu_slots(seader_worker);
+    seader_worker->apdu_lock = furi_mutex_alloc(FuriMutexTypeNormal);
 
     seader_worker_change_state(seader_worker, SeaderWorkerStateReady);
 
@@ -248,10 +242,9 @@ SeaderWorker* seader_worker_alloc() {
 void seader_worker_free(SeaderWorker* seader_worker) {
     furi_assert(seader_worker);
 
-    furi_thread_free(seader_worker->thread);
+    seader_worker_stop(seader_worker);
     furi_message_queue_free(seader_worker->messages);
-
-    furi_record_close(RECORD_STORAGE);
+    furi_mutex_free(seader_worker->apdu_lock);
 
     free(seader_worker);
 }
@@ -269,9 +262,9 @@ void seader_worker_start(
     furi_assert(seader_worker);
     furi_assert(uart);
 
-    if(furi_thread_get_state(seader_worker->thread) != FuriThreadStateStopped) {
-        seader_worker_stop(seader_worker);
-    }
+    seader_worker_stop(seader_worker);
+    seader_worker->thread = furi_thread_alloc_ex(
+        "SeaderWorker", SEADER_WORKER_STACK_SIZE, seader_worker_task, seader_worker);
 
     /* Worker startup owns queue/stage reset. Scene code must not pre-reset the live
        poller session because the worker is the runtime owner for those objects. */
@@ -285,21 +278,21 @@ void seader_worker_start(
 
 void seader_worker_stop(SeaderWorker* seader_worker) {
     furi_assert(seader_worker);
-    if(furi_thread_get_state(seader_worker->thread) == FuriThreadStateStopped) {
-        return;
+    if(seader_worker->thread &&
+       furi_thread_get_state(seader_worker->thread) != FuriThreadStateStopped) {
+        seader_worker->state = SeaderWorkerStateStop;
     }
-
-    seader_worker->state = SeaderWorkerStateStop;
-    furi_thread_join(seader_worker->thread);
+    seader_worker_join(seader_worker);
 }
 
 void seader_worker_join(SeaderWorker* seader_worker) {
     furi_assert(seader_worker);
-    if(furi_thread_get_state(seader_worker->thread) == FuriThreadStateStopped) {
-        return;
-    }
+    if(!seader_worker->thread) return;
 
+    // A task that returned on its own still owns its stack until furi_thread_free.
     furi_thread_join(seader_worker->thread);
+    furi_thread_free(seader_worker->thread);
+    seader_worker->thread = NULL;
 }
 
 void seader_worker_change_state(SeaderWorker* seader_worker, SeaderWorkerState state) {
@@ -334,9 +327,13 @@ void seader_worker_reset_poller_session(SeaderWorker* seader_worker) {
         seader_worker->stage,
         furi_message_queue_get_count(seader_worker->messages));
 
-    furi_message_queue_reset(seader_worker->messages);
-    seader_worker_reset_apdu_slots(seader_worker);
+    furi_mutex_acquire(seader_worker->apdu_lock, FuriWaitForever);
     seader_worker->stage = SeaderPollerEventTypeCardDetect;
+    uint8_t index;
+    while(furi_message_queue_get(seader_worker->messages, &index, 0) == FuriStatusOk) {
+        seader_worker_clear_slot_locked(seader_worker, index);
+    }
+    furi_mutex_release(seader_worker->apdu_lock);
 }
 
 /***************************** Seader Worker Thread *******************************/
@@ -347,13 +344,8 @@ bool seader_process_success_response(Seader* seader, uint8_t* apdu, size_t len) 
     if(seader_process_success_response_i(seader, apdu, len, false, NULL)) {
         // no-op, message was processed
     } else {
-        const uint32_t space = furi_message_queue_get_space(seader_worker->messages);
-        const SeaderHfBridgeApduDecision apdu_decision = seader_hf_bridge_apdu_decision(
-            seader_worker->state == SeaderWorkerStateVirtualCredential,
-            seader_worker->stage == SeaderPollerEventTypeConversation,
-            len,
-            SEADER_POLLER_MAX_BUFFER_SIZE,
-            space > 0U);
+        const SeaderHfBridgeApduDecision apdu_decision =
+            seader_worker_queue_apdu(seader_worker, apdu, len);
 
         if(apdu_decision == SeaderHfBridgeApduDecisionDiscardStale) {
             SEADER_VERBOSE_I(
@@ -373,31 +365,13 @@ bool seader_process_success_response(Seader* seader, uint8_t* apdu, size_t len) 
             return true;
         }
 
-        SEADER_VERBOSE_I(
-            TAG,
-            "Enqueue SAM message, %d bytes, stage=%d, sam=%d",
-            len,
-            seader_worker->stage,
-            seader->samCommand);
-        seader_trace(
-            TAG, "enqueue len=%d stage=%d sam=%d", len, seader_worker->stage, seader->samCommand);
         if(apdu_decision == SeaderHfBridgeApduDecisionQueue) {
-            uint8_t slot_index = 0U;
-            if(!seader_worker_claim_apdu_slot(seader_worker, &slot_index)) {
-                SEADER_LOG_W(TAG, "No free APDU slot for len=%u", (unsigned)len);
-                seader_worker_fail_protocol(seader, "No free APDU slot");
-                return true;
-            }
-
-            seader_worker->apdu_slots[slot_index].len = len;
-            memcpy(seader_worker->apdu_slots[slot_index].buf, apdu, len);
-
-            if(furi_message_queue_put(seader_worker->messages, &slot_index, FuriWaitForever) !=
-               FuriStatusOk) {
-                SEADER_LOG_W(TAG, "Failed to queue APDU slot=%u", slot_index);
-                seader_worker_release_apdu_slot(seader_worker, slot_index);
-                seader_worker_fail_protocol(seader, "Failed to queue SAM APDU");
-            }
+            seader_trace(
+                TAG,
+                "enqueue len=%d stage=%d sam=%d",
+                len,
+                seader_worker->stage,
+                seader->samCommand);
         } else if(len > SEADER_POLLER_MAX_BUFFER_SIZE) {
             SEADER_LOG_W(TAG, "Oversized SAM message len=%u", (unsigned)len);
             seader_worker_fail_protocol(seader, "Oversized SAM APDU");
@@ -441,15 +415,9 @@ bool seader_worker_process_sam_message(Seader* seader, uint8_t* apdu, uint32_t l
 
     uint8_t SW1 = apdu[len - 2];
     uint8_t SW2 = apdu[len - 1];
-    uint8_t GET_RESPONSE[] = {0x00, 0xc0, 0x00, 0x00, 0xff};
-
     switch(SW1) {
     case 0x61:
-        // SEADER_LOG_I(TAG, "Request %d bytes", SW2);
-        GET_RESPONSE[4] = SW2;
-        seader_ccid_XfrBlock(seader_uart, GET_RESPONSE, sizeof(GET_RESPONSE));
-        return true;
-        break;
+        return seader_send_get_response(seader_uart, SW2);
     case 0x90:
         if(SW2 == 0x00) {
             if(len > 2) {
@@ -478,17 +446,8 @@ void seader_worker_virtual_credential(Seader* seader) {
     uint8_t dead_loops = 20;
 
     while(running) {
-        uint32_t count = furi_message_queue_get_count(seader_worker->messages);
-        if(count > 0) {
-            SEADER_VERBOSE_I(TAG, "Dequeue SAM message [%ld messages]", count);
-
-            uint8_t slot_index = 0U;
-            if(!seader_worker_dequeue_apdu(seader_worker, &slot_index, FuriWaitForever)) {
-                SEADER_LOG_W(TAG, "furi_message_queue_get fail");
-                view_dispatcher_send_custom_event(
-                    seader->view_dispatcher, SeaderCustomEventWorkerExit);
-                continue;
-            }
+        uint8_t slot_index;
+        if(furi_message_queue_get(seader_worker->messages, &slot_index, 0) == FuriStatusOk) {
             furi_assert(slot_index < SEADER_WORKER_APDU_SLOT_COUNT);
             SeaderAPDU* seaderApdu = &seader_worker->apdu_slots[slot_index];
             if(seader_process_success_response_i(
@@ -532,7 +491,245 @@ void seader_worker_virtual_credential(Seader* seader) {
     }
 }
 
+#define SEADER_UHF_SAM_TIMEOUT_MS 10000U
+
+static void seader_worker_uhf_store_result(
+    Seader* seader,
+    const char* label,
+    const uint8_t* data,
+    size_t len) {
+    if(len > sizeof(seader->uhf_result_data)) len = sizeof(seader->uhf_result_data);
+    memset(seader->uhf_result_data, 0, sizeof(seader->uhf_result_data));
+    memcpy(seader->uhf_result_data, data, len);
+    seader->uhf_result_len = len;
+    strlcpy(seader->uhf_result_label, label, sizeof(seader->uhf_result_label));
+}
+
+/* UHF reads use the M100 module instead of the NFC poller. EPC and TID reads end at the
+   module. A SIO read announces the tag to the SAM, which then drives the module through
+   i2cCommand payloads handled on the UART thread, and ends with the PACS response. */
+static void seader_worker_uhf_reading(Seader* seader) {
+    SeaderWorker* seader_worker = seader->worker;
+    SeaderWorkerEvent event = SeaderWorkerEventFail;
+    bool finished = false;
+    seader->uhf_relock_success = false;
+    if(seader->uhf_relock_target_len > 0U) seader->uhf_relock_warning = true;
+    seader->read_error[0] = '\0';
+
+    SEADER_LOG_I(TAG, "UHF reading loop started mode=%d", seader->uhf_read_mode);
+    if(!seader->plugin_uhf || !seader->uhf_plugin_ctx) return;
+    const uint8_t supported_families =
+        (seader->snmp_probe.has_monza4qt ? SEADER_UHF_FAMILY_MONZA4QT : 0U) |
+        (seader->snmp_probe.has_higgs3 ? SEADER_UHF_FAMILY_HIGGS3 : 0U);
+    if((seader->uhf_read_mode == SeaderUhfReadModeSio ||
+        seader->uhf_read_mode == SeaderUhfReadModeRelock) &&
+       (seader->snmp_probe.stage != SeaderUhfSnmpProbeStageDone || !supported_families)) {
+        strlcpy(seader->read_error, seader_label_no_uhf_config, sizeof(seader->read_error));
+        if(seader_worker->callback) seader_worker->callback(event, seader_worker->context);
+        return;
+    }
+    seader->plugin_uhf->request_stop(seader->uhf_plugin_ctx, false);
+    const uint8_t scan_families = (seader->uhf_read_mode == SeaderUhfReadModeSio ||
+                                   seader->uhf_read_mode == SeaderUhfReadModeRelock) ?
+                                      supported_families :
+                                      (seader->uhf_read_mode == SeaderUhfReadModeEpc ?
+                                           SEADER_UHF_SCAN_GENERIC_EPC :
+                                           SEADER_UHF_SCAN_GENERIC_TID);
+    uint8_t scan_errors = 0U;
+    while(seader_worker->state == SeaderWorkerStateUhfReading && !finished) {
+#ifdef SEADER_USB_TEST_MODE
+        if(seader->usb_test_transport_failed) {
+            strlcpy(seader->read_error, "SAM USB transport failed", sizeof(seader->read_error));
+            finished = true;
+            break;
+        }
+#endif
+        const SeaderUhfScanResult scan =
+            seader->plugin_uhf->inventory_tag(seader->uhf_plugin_ctx, scan_families);
+        if(scan != SeaderUhfScanNone) seader_trace(TAG, "uhf scan result=%u", scan);
+        if(scan == SeaderUhfScanMultiple) {
+            strlcpy(
+                seader->read_error,
+                "Multiple UHF tags\nRemove extras",
+                sizeof(seader->read_error));
+            finished = true;
+            break;
+        }
+        if(scan == SeaderUhfScanError) {
+            if(++scan_errors >= 3U) {
+                strlcpy(seader->read_error, "UHF module error", sizeof(seader->read_error));
+                finished = true;
+                break;
+            }
+        } else {
+            scan_errors = 0U;
+        }
+        if(scan != SeaderUhfScanOne) {
+            furi_delay_ms(100);
+            continue;
+        }
+        const SeaderUhfTagSnapshot* tag = seader->plugin_uhf->get_snapshot(seader->uhf_plugin_ctx);
+        if(!tag) continue;
+        if(seader->uhf_read_mode == SeaderUhfReadModeRelock && !seader_uhf_relock_target_matches(
+                                                                   seader->uhf_relock_target_epc,
+                                                                   seader->uhf_relock_target_len,
+                                                                   tag->public_epc,
+                                                                   tag->public_epc_len)) {
+            strlcpy(
+                seader->read_error,
+                "Different UHF tag\nPresent original tag",
+                sizeof(seader->read_error));
+            finished = true;
+            break;
+        }
+
+        if(seader->uhf_read_mode == SeaderUhfReadModeEpc) {
+            seader_worker_uhf_store_result(seader, "EPC", tag->epc, tag->epc_len);
+            event = SeaderWorkerEventSuccess;
+            finished = true;
+            break;
+        }
+        if(tag->public_tid_len == 0U) {
+            // TID and SIO reads both start from the public TID: poll again
+            furi_delay_ms(100);
+            continue;
+        }
+        if(seader->uhf_read_mode == SeaderUhfReadModeTid) {
+            seader_worker_uhf_store_result(seader, "TID", tag->public_tid, tag->public_tid_len);
+            event = SeaderWorkerEventSuccess;
+            finished = true;
+            break;
+        }
+
+        if(!seader_sam_can_accept_card(seader)) {
+            SEADER_LOG_W(TAG, "UHF read with SAM busy state=%d", seader->sam_state);
+            seader_sam_force_idle_for_recovery(seader);
+        }
+
+        SeaderCredential* credential = seader->credential;
+        credential->type = SeaderCredentialTypeUhf;
+        size_t diversifier_len = tag->public_epc_len;
+        const uint8_t* diversifier = tag->public_epc;
+        if(diversifier_len > sizeof(credential->diversifier)) {
+            diversifier += diversifier_len - sizeof(credential->diversifier);
+            diversifier_len = sizeof(credential->diversifier);
+        }
+        memcpy(credential->diversifier, diversifier, diversifier_len);
+        credential->diversifier_len = diversifier_len;
+
+        const bool use_tid_csn = tag->sam_csn_len > 0U;
+        seader_worker->stage = SeaderPollerEventTypeConversation;
+        view_dispatcher_send_custom_event(
+            seader->view_dispatcher,
+            SeaderCustomEventUhfProgressBase + SeaderUhfProgressCheckingSam);
+        if(!seader_send_uhf_card_detected(
+               seader,
+               use_tid_csn ? tag->sam_csn : tag->epc,
+               use_tid_csn ? tag->sam_csn_len : tag->epc_len)) {
+            strlcpy(seader->read_error, "UHF card detect failed", sizeof(seader->read_error));
+            finished = true;
+            break;
+        }
+
+        uint32_t started_at = furi_get_tick();
+        while(seader_worker->stage == SeaderPollerEventTypeConversation &&
+              seader_worker->state == SeaderWorkerStateUhfReading) {
+#ifdef SEADER_USB_TEST_MODE
+            if(seader->usb_test_transport_failed) {
+                strlcpy(
+                    seader->read_error, "SAM USB transport failed", sizeof(seader->read_error));
+                break;
+            }
+#endif
+            if(furi_get_tick() - started_at > SEADER_UHF_SAM_TIMEOUT_MS) {
+                SEADER_LOG_W(TAG, "UHF SAM conversation timeout");
+                seader->hf_read_failure_reason = SeaderHfReadFailureReasonSamTimeout;
+                strlcpy(
+                    seader->read_error,
+                    seader_hf_read_failure_reason_text(SeaderHfReadFailureReasonSamTimeout),
+                    sizeof(seader->read_error));
+                break;
+            }
+
+            /* SAM APDUs the UART thread did not process are queued for this thread:
+               the module commands (i2cCommand) run here, on the worker's stack. */
+            uint8_t slot_index = 0U;
+            if(furi_message_queue_get(seader_worker->messages, &slot_index, 10) != FuriStatusOk) {
+                continue;
+            }
+            furi_assert(slot_index < SEADER_WORKER_APDU_SLOT_COUNT);
+            SeaderAPDU* queued = &seader_worker->apdu_slots[slot_index];
+            const size_t queued_len = queued->len;
+            const bool handled =
+                seader_process_success_response_i(seader, queued->buf, queued_len, true, NULL);
+            seader_worker_release_apdu_slot(seader_worker, slot_index);
+            /* a module transaction (unlock, read, relock) can take seconds by itself: the
+               timeout is for a SAM that stops answering, so it restarts on each message */
+            started_at = furi_get_tick();
+            if(!handled) {
+                if(seader->uhf_read_mode == SeaderUhfReadModeRelock &&
+                   seader->uhf_relock_success) {
+                    break;
+                }
+                SEADER_LOG_W(TAG, "UHF SAM message not handled len=%u", (unsigned)queued_len);
+                strlcpy(seader->read_error, "Unexpected SAM message", sizeof(seader->read_error));
+                break;
+            }
+        }
+
+        if(seader_worker->stage == SeaderPollerEventTypeComplete) {
+            event = SeaderWorkerEventSuccess;
+        }
+        if(seader->uhf_read_mode == SeaderUhfReadModeRelock && seader->uhf_relock_success) {
+            event = SeaderWorkerEventSuccess;
+        }
+        if(seader->uhf_read_mode == SeaderUhfReadModeRelock && seader->uhf_relock_success) {
+            seader->uhf_relock_target_len = 0U;
+            seader->uhf_relock_warning = false;
+        }
+        SEADER_LOG_I(TAG, "UHF SIO read ended stage=%d", seader_worker->stage);
+        seader_worker_clear_active_card(
+            seader, event == SeaderWorkerEventSuccess ? "uhf-complete" : "uhf-abort");
+        finished = true;
+    }
+
+    /* A failed scan or SAM exchange can still leave a private tag in the field. */
+    if(seader->plugin_uhf->relock_pending(seader->uhf_plugin_ctx)) {
+        const SeaderUhfTagSnapshot* pending =
+            seader->plugin_uhf->get_snapshot(seader->uhf_plugin_ctx);
+        seader->uhf_relock_warning = true;
+        if(seader->uhf_relock_target_len == 0U && pending &&
+           pending->public_epc_len == sizeof(seader->uhf_relock_target_epc)) {
+            memcpy(seader->uhf_relock_target_epc, pending->public_epc, pending->public_epc_len);
+            seader->uhf_relock_target_len = pending->public_epc_len;
+        }
+        strlcpy(
+            seader->read_error,
+            "Tag may be private\nKeep in field; Relock",
+            sizeof(seader->read_error));
+    } else if(
+        seader->uhf_relock_warning && seader->uhf_read_mode == SeaderUhfReadModeSio &&
+        event == SeaderWorkerEventSuccess) {
+        /* a normal read that ended with the tag confirmed public also settles the warning,
+           when it was the warned tag (or no target was recorded) */
+        const SeaderUhfTagSnapshot* done =
+            seader->plugin_uhf->get_snapshot(seader->uhf_plugin_ctx);
+        if(seader->uhf_relock_target_len == 0U ||
+           (done && done->public_epc_len == seader->uhf_relock_target_len &&
+            memcmp(done->public_epc, seader->uhf_relock_target_epc, done->public_epc_len) == 0)) {
+            seader->uhf_relock_target_len = 0U;
+            seader->uhf_relock_warning = false;
+        }
+    }
+
+    if(finished && seader_worker->callback) {
+        seader_worker->callback(event, seader_worker->context);
+    }
+    SEADER_LOG_I(TAG, "UHF reading loop stopped");
+}
+
 int32_t seader_worker_task(void* context) {
+    seader_resource_instrumentation_checkpoint(SeaderResourceCheckpointWorkerStart);
     SeaderWorker* seader_worker = context;
     Seader* seader = seader_worker->context;
     SeaderUartBridge* seader_uart = seader_worker->uart;
@@ -546,6 +743,7 @@ int32_t seader_worker_task(void* context) {
     } else if(seader_worker->state == SeaderWorkerStateAPDURunner) {
         SEADER_VERBOSE_D(TAG, "APDU Runner");
         seader_apdu_runner_init(seader);
+        seader_resource_instrumentation_checkpoint(SeaderResourceCheckpointWorkerStop);
         return 0;
     } else if(seader_worker->state == SeaderWorkerStateHfTeardown) {
         SEADER_VERBOSE_I(TAG, "HF teardown started");
@@ -556,12 +754,15 @@ int32_t seader_worker_task(void* context) {
     } else if(seader_worker->state == SeaderWorkerStateReading) {
         SEADER_VERBOSE_D(TAG, "Reading mode started");
         seader_worker_reading(seader);
+    } else if(seader_worker->state == SeaderWorkerStateUhfReading) {
+        seader_worker_uhf_reading(seader);
     } else if(seader_worker->state == SeaderWorkerStateReaderEmulation) {
         SEADER_VERBOSE_I(TAG, "USB reader emulation started");
         seader_reader_run(seader);
     }
     seader_worker_change_state(seader_worker, SeaderWorkerStateReady);
 
+    seader_resource_instrumentation_checkpoint(SeaderResourceCheckpointWorkerStop);
     return 0;
 }
 

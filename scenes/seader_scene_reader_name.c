@@ -1,7 +1,4 @@
 #include "../seader_i.h"
-#include "../trace_log.h"
-
-#define TAG "Seader:Scene:ReaderName"
 
 void seader_scene_reader_name_text_input_callback(void* context) {
     Seader* seader = context;
@@ -12,10 +9,6 @@ void seader_scene_reader_name_on_enter(void* context) {
     Seader* seader = context;
 
     TextInput* text_input = seader_get_text_input(seader);
-    if(!text_input) {
-        SEADER_LOG_E(TAG, "Text input view unavailable");
-        return;
-    }
 
     strlcpy(seader->reader_name_edit, seader->reader_product, SEADER_READER_NAME_MAX);
 

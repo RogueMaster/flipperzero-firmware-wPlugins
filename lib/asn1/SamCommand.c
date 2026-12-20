@@ -13,63 +13,63 @@ asn_TYPE_member_t asn_MBR_SamCommand_1[] = {
 		-1,	/* IMPLICIT tag at current level */
 		&asn_DEF_NULL,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"version"
+		SEADER_ASN_NAME("version")
 		},
 	{ ATF_NOFLAGS, 0, offsetof(struct SamCommand, choice.cardDetected),
 		(ASN_TAG_CLASS_CONTEXT | (13 << 2)),
 		-1,	/* IMPLICIT tag at current level */
 		&asn_DEF_CardDetected,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"cardDetected"
+		SEADER_ASN_NAME("cardDetected")
 		},
 	{ ATF_NOFLAGS, 0, offsetof(struct SamCommand, choice.processSNMPMessage),
 		(ASN_TAG_CLASS_CONTEXT | (20 << 2)),
 		-1,	/* IMPLICIT tag at current level */
 		&asn_DEF_OCTET_STRING,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"processSNMPMessage"
+		SEADER_ASN_NAME("processSNMPMessage")
 		},
 	{ ATF_NOFLAGS, 0, offsetof(struct SamCommand, choice.serialNumber),
 		(ASN_TAG_CLASS_CONTEXT | (22 << 2)),
 		-1,	/* IMPLICIT tag at current level */
 		&asn_DEF_NoArguments,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"serialNumber"
+		SEADER_ASN_NAME("serialNumber")
 		},
 	{ ATF_NOFLAGS, 0, offsetof(struct SamCommand, choice.getItemKCV),
 		(ASN_TAG_CLASS_CONTEXT | (43 << 2)),
 		-1,	/* IMPLICIT tag at current level */
 		&asn_DEF_OCTET_STRING,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"getItemKCV"
+		SEADER_ASN_NAME("getItemKCV")
 		},
 	{ ATF_NOFLAGS, 0, offsetof(struct SamCommand, choice.requestPacs2),
 		(ASN_TAG_CLASS_CONTEXT | (30 << 2)),
 		-1,	/* IMPLICIT tag at current level */
 		&asn_DEF_RequestPacs,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"requestPacs2"
+		SEADER_ASN_NAME("requestPacs2")
 		},
 	{ ATF_NOFLAGS, 0, offsetof(struct SamCommand, choice.processConfigCard),
 		(ASN_TAG_CLASS_CONTEXT | (26 << 2)),
 		-1,	/* IMPLICIT tag at current level */
 		&asn_DEF_NoArguments,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"processConfigCard"
+		SEADER_ASN_NAME("processConfigCard")
 		},
 };
 static const asn_TYPE_tag2member_t asn_MAP_SamCommand_tag2el_1[] = {
@@ -92,14 +92,14 @@ asn_CHOICE_specifics_t asn_SPC_SamCommand_specs_1 = {
 	-1	/* Extensions start */
 };
 asn_TYPE_descriptor_t asn_DEF_SamCommand = {
-	"SamCommand",
-	"SamCommand",
+	SEADER_ASN_NAME("SamCommand"),
+	SEADER_ASN_NAME("SamCommand"),
 	&asn_OP_CHOICE,
 	0,	/* No effective tags (pointer) */
 	0,	/* No effective tags (count) */
 	0,	/* No tags (pointer) */
 	0,	/* No tags (count) */
-	{ 0, 0, CHOICE_constraint },
+	SEADER_ASN_CHECK(CHOICE_constraint),
 	asn_MBR_SamCommand_1,
 	7,	/* Elements count */
 	&asn_SPC_SamCommand_specs_1	/* Additional specs */

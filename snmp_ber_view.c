@@ -18,7 +18,7 @@ static bool seader_ber_read_length(SeaderBerCursor* cursor, size_t* value_len) {
 
     size_t length_len = descriptor & 0x7FU;
     if(length_len == 0U || length_len > sizeof(size_t)) return false;
-    if(cursor->offset + length_len > cursor->len) return false;
+    if(length_len > cursor->len - cursor->offset) return false;
 
     size_t parsed = 0U;
     for(size_t i = 0U; i < length_len; i++) {
@@ -31,13 +31,13 @@ static bool seader_ber_read_length(SeaderBerCursor* cursor, size_t* value_len) {
 
 bool seader_ber_next_tlv(SeaderBerCursor* cursor, SeaderBerTlvView* tlv) {
     if(!cursor || !tlv || !cursor->buffer) return false;
-    if(cursor->offset + 2U > cursor->len) return false;
+    if(cursor->offset > cursor->len || cursor->len - cursor->offset < 2U) return false;
 
     tlv->tag = cursor->buffer[cursor->offset++];
 
     size_t value_len = 0U;
     if(!seader_ber_read_length(cursor, &value_len)) return false;
-    if(cursor->offset + value_len > cursor->len) return false;
+    if(value_len > cursor->len - cursor->offset) return false;
 
     tlv->value.ptr = cursor->buffer + cursor->offset;
     tlv->value.len = value_len;

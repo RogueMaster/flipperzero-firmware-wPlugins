@@ -22,6 +22,7 @@ typedef enum {
     SeaderWorkerStateReading,
     SeaderWorkerStateHfTeardown,
     SeaderWorkerStateReaderEmulation,
+    SeaderWorkerStateUhfReading,
     // Transition
     SeaderWorkerStateStop,
 } SeaderWorkerState;

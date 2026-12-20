@@ -63,10 +63,12 @@ uint32_t seader_hf_bridge_timeout_us_to_fwt_fc(uint32_t timeout_us) {
         return 0U;
     }
 
-    const uint64_t fwt_fc = ((uint64_t)timeout_us * 1356U + 99U) / 100U;
-    if(fwt_fc > UINT32_MAX) {
+    // 13.56 carrier cycles per microsecond, rounded up without 64-bit division.
+    const uint32_t whole = timeout_us / 25U;
+    const uint32_t fractional = (timeout_us % 25U * 339U + 24U) / 25U;
+    if(whole > (UINT32_MAX - fractional) / 339U) {
         return UINT32_MAX;
     }
 
-    return (uint32_t)fwt_fc;
+    return whole * 339U + fractional;
 }

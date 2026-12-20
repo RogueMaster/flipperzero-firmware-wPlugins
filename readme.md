@@ -68,7 +68,7 @@ ufbt --extra-define=SEADER_LOG_LEVEL=FuriLogLevelDebug
 
 #### A different level for each part
 
-`application.fam` has three `App()`: `seader` (the app), `plugin_wiegand` (Wiegand formats) and `plugin_hf` (HF reads). Add the lines marked `# added`, with the level you want, then build with `ufbt`:
+`application.fam` defines Seader, five loadable plugins, and HardwareExerciser. Set a log level in each `App()` that needs one, then build with `ufbt`:
 
 ```python
 App(
@@ -77,8 +77,7 @@ App(
     cdefines=[
         "APP_SEADER",
         ...
-        "SEADER_ENABLE_TRACE_LOG",
-        "SEADER_LOG_LEVEL=FuriLogLevelDebug",  # added
+        "SEADER_LOG_LEVEL=FuriLogLevelDebug",
     ],
     ...
 )
@@ -87,7 +86,7 @@ App(
     appid="plugin_wiegand",
     apptype=FlipperAppType.PLUGIN,
     entry_point="plugin_wiegand_ep",
-    cdefines=["SEADER_LOG_LEVEL=FuriLogLevelWarn"],  # added
+    cdefines=["SEADER_LOG_LEVEL=FuriLogLevelWarn"],
     ...
 )
 
@@ -95,12 +94,14 @@ App(
     appid="plugin_hf",
     apptype=FlipperAppType.PLUGIN,
     entry_point="plugin_hf_ep",
-    cdefines=["SEADER_LOG_LEVEL=FuriLogLevelTrace"],  # added
+    cdefines=["SEADER_LOG_LEVEL=FuriLogLevelTrace"],
     ...
 )
 ```
 
 `...` stands for the lines already there, unchanged. An `App()` without the line keeps the `ufbt` default, errors only.
+
+Build with `SEADER_TRACE_LOG=1 ufbt` only when packet trace capture is needed. Trace logging is off in normal builds.
 
 #### Read the logs
 

@@ -13,18 +13,18 @@ asn_TYPE_member_t asn_MBR_UHFModuleResponseGetPrivateData_1[] = {
 		-1,	/* IMPLICIT tag at current level */
 		&asn_DEF_OCTET_STRING,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"tid"
+		SEADER_ASN_NAME("tid")
 		},
 	{ ATF_NOFLAGS, 0, offsetof(struct UHFModuleResponseGetPrivateData, userData),
 		(ASN_TAG_CLASS_CONTEXT | (1 << 2)),
 		-1,	/* IMPLICIT tag at current level */
 		&asn_DEF_OCTET_STRING,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"userData"
+		SEADER_ASN_NAME("userData")
 		},
 };
 static const ber_tlv_tag_t asn_DEF_UHFModuleResponseGetPrivateData_tags_1[] = {
@@ -43,8 +43,8 @@ asn_SEQUENCE_specifics_t asn_SPC_UHFModuleResponseGetPrivateData_specs_1 = {
 	-1,	/* First extension addition */
 };
 asn_TYPE_descriptor_t asn_DEF_UHFModuleResponseGetPrivateData = {
-	"UHFModuleResponseGetPrivateData",
-	"UHFModuleResponseGetPrivateData",
+	SEADER_ASN_NAME("UHFModuleResponseGetPrivateData"),
+	SEADER_ASN_NAME("UHFModuleResponseGetPrivateData"),
 	&asn_OP_SEQUENCE,
 	asn_DEF_UHFModuleResponseGetPrivateData_tags_1,
 	sizeof(asn_DEF_UHFModuleResponseGetPrivateData_tags_1)
@@ -52,7 +52,7 @@ asn_TYPE_descriptor_t asn_DEF_UHFModuleResponseGetPrivateData = {
 	asn_DEF_UHFModuleResponseGetPrivateData_tags_1,	/* Same as above */
 	sizeof(asn_DEF_UHFModuleResponseGetPrivateData_tags_1)
 		/sizeof(asn_DEF_UHFModuleResponseGetPrivateData_tags_1[0]), /* 1 */
-	{ 0, 0, SEQUENCE_constraint },
+	SEADER_ASN_CHECK(SEQUENCE_constraint),
 	asn_MBR_UHFModuleResponseGetPrivateData_1,
 	2,	/* Elements count */
 	&asn_SPC_UHFModuleResponseGetPrivateData_specs_1	/* Additional specs */

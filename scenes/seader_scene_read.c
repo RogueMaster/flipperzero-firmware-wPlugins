@@ -47,11 +47,9 @@ bool seader_scene_read_on_event(void* context, SceneManagerEvent event) {
                 seader);
             consumed = true;
         } else if(event.event == SeaderCustomEventWorkerExit) {
-            scene_manager_next_scene(seader->scene_manager, SeaderSceneReadCardSuccess);
-            consumed = true;
+            consumed = seader_hf_request_teardown(seader, SeaderHfTeardownActionShowResult);
         } else if(event.event == SeaderWorkerEventFail) {
-            scene_manager_next_scene(seader->scene_manager, SeaderSceneReadCardSuccess);
-            consumed = true;
+            consumed = seader_hf_request_teardown(seader, SeaderHfTeardownActionShowResult);
         } else if(event.event == SeaderWorkerEventHfTeardownComplete) {
             consumed = seader_hf_finish_teardown_action(seader);
         } else if(event.event == SeaderCustomEventPollerDetect) {
@@ -59,8 +57,7 @@ bool seader_scene_read_on_event(void* context, SceneManagerEvent event) {
             popup_set_header(popup, "DON'T\nMOVE", 68, 30, AlignLeft, AlignTop);
             consumed = true;
         } else if(event.event == SeaderWorkerEventSuccess) {
-            scene_manager_next_scene(seader->scene_manager, SeaderSceneReadCardSuccess);
-            consumed = true;
+            consumed = seader_hf_request_teardown(seader, SeaderHfTeardownActionShowResult);
         } else if(event.event == SeaderWorkerEventSelectCardType) {
             scene_manager_next_scene(seader->scene_manager, SeaderSceneReadCardType);
             consumed = true;

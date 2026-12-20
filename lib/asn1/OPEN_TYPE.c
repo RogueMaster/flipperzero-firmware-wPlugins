@@ -10,8 +10,16 @@
 
 asn_TYPE_operation_t asn_OP_OPEN_TYPE = {
 	OPEN_TYPE_free,
+#ifdef ASN_DISABLE_PRINT_SUPPORT
+	0,
+#else
 	OPEN_TYPE_print,
+#endif
+#ifdef ASN_DISABLE_COMPARE_SUPPORT
+	0,
+#else
 	OPEN_TYPE_compare,
+#endif
 	OPEN_TYPE_decode_ber,
 	OPEN_TYPE_encode_der,
 #ifndef ASN_DISABLE_XER_SUPPORT
