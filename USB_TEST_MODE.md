@@ -22,6 +22,16 @@ Replay checks each Seader TX frame against the capture, supplies recorded RX and
 
 `SEADER_USB_TEST_TRACE_UART=1 SEADER_USB_TEST_MODE=1 ufbt` adds UART and T=1 checkpoints to the diagnostic build. Leave this option off for live credential reads because its extra events share the bounded USB transmit queue.
 
+Status events include free heap and largest contiguous block as two little-endian 32-bit values
+after the original 11 status bytes. `--probe` prints these measurements when the SAM setup
+completes. `--memory-interval 1` also samples during manual navigation and prints the values;
+use the captured status events to compare before and after feature exit.
+Memory fields are present only in a `SEADER_RESOURCE_TRANSITION_LOG=1` diagnostic build.
+The interval must be at least one second. The broker pauses status requests while Read UHF is
+active and resumes after its result event; use manual mode to observe memory after leaving the
+result screen. If a read is aborted before a result event, restart the broker after leaving the
+read scene to collect the post-exit sample.
+
 In live mode, a USB disconnect or bridge error switches routing directly between Seader and the bridge-owned physical UARTs. This is a best effort relock recovery path: an exchange already in flight can time out, and a stalled host may not be detected. An incomplete capture must not be treated as a passing test. If relock cannot be confirmed, Seader must notify the user and allow a later relock attempt.
 
 Run `make test-host` and `python3 -m unittest discover -s tools -p test_seader_usb_test.py` for protocol and replay checks. Validate the diagnostic FAP on-device before relying on a physical credential result. A build and host tests alone do not establish that USB timing, SAM initialization, and relocking work on hardware.

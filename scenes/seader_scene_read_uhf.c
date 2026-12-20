@@ -1,4 +1,5 @@
 #include "../seader_i.h"
+#include "../resource_instrumentation.h"
 #include "seader_scene_read_common.h"
 #include <dolphin/dolphin.h>
 #ifdef SEADER_USB_TEST_MODE
@@ -8,6 +9,7 @@
 void seader_scene_read_uhf_on_enter(void* context) {
     Seader* seader = context;
     seader_worker_acquire(seader);
+    seader_resource_instrumentation_transition(SeaderResourceCheckpointReadBegin);
     dolphin_deed(DolphinDeedNfcRead);
 
     Popup* popup = seader->popup;
@@ -85,4 +87,5 @@ void seader_scene_read_uhf_on_exit(void* context) {
     // stops the worker first, so no module read is left running behind the next scene
     seader_worker_release(seader);
     seader_scene_read_finish_cleanup(seader);
+    seader_resource_instrumentation_transition(SeaderResourceCheckpointReadEnd);
 }

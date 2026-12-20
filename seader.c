@@ -9,6 +9,9 @@
 #include "uhf_release_sequence.h"
 #include "plugin_loader.h"
 #ifdef SEADER_USB_TEST_MODE
+#ifdef SEADER_ENABLE_RESOURCE_TRANSITION_LOG
+#include <furi/core/memmgr_heap.h>
+#endif
 #include "usb_test_bridge.h"
 #include "uhf_uart.h"
 #endif
@@ -53,7 +56,7 @@ static void seader_usb_test_control(void* context, uint8_t command) {
     if(command >= 1U && command <= 4U) {
         view_dispatcher_send_custom_event(seader->view_dispatcher, events[command]);
     } else if(command == 5U) {
-        const uint8_t status[] = {
+        uint8_t status[19] = {
             (uint8_t)scene_manager_get_current_scene(seader->scene_manager),
             (uint8_t)seader->sam_state,
             (uint8_t)seader->snmp_probe.stage,
@@ -66,7 +69,17 @@ static void seader_usb_test_control(void* context, uint8_t command) {
             seader->sam_present ? 1U : 0U,
             (uint8_t)seader->board_status,
         };
-        seader_test_bridge_event(2U, status, sizeof(status));
+        size_t status_len = 11U;
+#ifdef SEADER_ENABLE_RESOURCE_TRANSITION_LOG
+        const uint32_t free_heap = memmgr_get_free_heap();
+        const uint32_t max_free_block = memmgr_heap_get_max_free_block();
+        for(size_t i = 0; i < 4U; ++i) {
+            status[11U + i] = (uint8_t)(free_heap >> (8U * i));
+            status[15U + i] = (uint8_t)(max_free_block >> (8U * i));
+        }
+        status_len = sizeof(status);
+#endif
+        seader_test_bridge_event(2U, status, status_len);
     } else if(command == 6U) {
         view_dispatcher_send_custom_event(seader->view_dispatcher, SeaderCustomEventTestExit);
     }
@@ -1600,6 +1613,7 @@ bool seader_hf_plugin_acquire(Seader* seader) {
 
     seader->hf_session_state = SeaderHfSessionStateLoaded;
     seader->mode_runtime = SeaderModeRuntimeHF;
+    seader_resource_instrumentation_transition(SeaderResourceCheckpointHfLoad);
     SEADER_LOG_I(TAG, "HF plugin loaded: %s", seader->plugin_hf->name);
     return true;
 }
@@ -1634,6 +1648,7 @@ static void seader_hf_teardown_blocking(Seader* seader) {
    order cannot silently diverge between code paths. */
 void seader_hf_plugin_release(Seader* seader) {
     furi_assert(seader);
+    const bool had_runtime = seader_hf_has_runtime(seader);
     SeaderHfReleaseSequence release_sequence = {
         .context = seader,
         .hf_session_state = &seader->hf_session_state,
@@ -1647,6 +1662,9 @@ void seader_hf_plugin_release(Seader* seader) {
         .worker_reset = seader_hf_release_worker_reset,
     };
     seader_hf_release_sequence_run(&release_sequence);
+    if(had_runtime) {
+        seader_resource_instrumentation_transition(SeaderResourceCheckpointHfUnload);
+    }
 }
 
 /* Teardown completion is the single place that collapses HF UI/runtime mode back into

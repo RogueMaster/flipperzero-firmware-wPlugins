@@ -1,4 +1,5 @@
 #include "../seader_i.h"
+#include "../resource_instrumentation.h"
 enum SubmenuIndex {
     SubmenuIndexRead,
     SubmenuIndexSaved,
@@ -105,6 +106,7 @@ void seader_scene_sam_present_on_enter(void* context) {
     Seader* seader = context;
     // a UHF read can end here without passing back through its menu
     seader_uhf_session_end(seader);
+    seader_resource_instrumentation_transition(SeaderResourceCheckpointSamReady);
 #ifndef SEADER_USB_TEST_MODE
     if(seader_plugin_settings_is_enabled(&seader->plugin_settings, SeaderPluginUhf) &&
        !seader_board_class_supports_uhf(seader->board_class)) {

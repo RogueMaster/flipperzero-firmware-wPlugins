@@ -6,17 +6,20 @@
 
 #include <furi.h>
 #include <furi/core/memmgr.h>
+#ifdef SEADER_ENABLE_RESOURCE_TRANSITION_LOG
+#include <furi/core/memmgr_heap.h>
+#endif
 #include <furi_hal.h>
 #include <string.h>
 
-#define TAG "SeaderRes"
+#define TAG                           "SeaderRes"
 #define SEADER_RESOURCE_CONTEXT_MAGIC 0x53445252U
 #ifdef SEADER_ENABLE_RESOURCE_CRASH_HOOK
-#define SEADER_VECTOR_COUNT           128U
-#define SEADER_VECTOR_HARD_FAULT      3U
-#define SEADER_VECTOR_MEM_MANAGE      4U
-#define SEADER_VECTOR_BUS_FAULT       5U
-#define SEADER_VECTOR_USAGE_FAULT     6U
+#define SEADER_VECTOR_COUNT       128U
+#define SEADER_VECTOR_HARD_FAULT  3U
+#define SEADER_VECTOR_MEM_MANAGE  4U
+#define SEADER_VECTOR_BUS_FAULT   5U
+#define SEADER_VECTOR_USAGE_FAULT 6U
 #endif
 
 volatile SeaderResourceCrashContext seader_resource_crash_context;
@@ -61,8 +64,8 @@ static void seader_resource_fault_hooks_install(void) {
 
     seader_resource_original_vtor = SCB->VTOR;
     const size_t interrupt_count = 16U + 32U * ((SCnSCB->ICTR & 0x0FU) + 1U);
-    const size_t vector_count =
-        interrupt_count < SEADER_VECTOR_COUNT ? interrupt_count : SEADER_VECTOR_COUNT;
+    const size_t vector_count = interrupt_count < SEADER_VECTOR_COUNT ? interrupt_count :
+                                                                        SEADER_VECTOR_COUNT;
     memcpy(
         seader_resource_vector_table,
         (const void*)(uintptr_t)seader_resource_original_vtor,
@@ -138,6 +141,19 @@ void seader_resource_instrumentation_checkpoint(SeaderResourceCheckpoint checkpo
     const uint32_t stack_free = furi_thread_get_stack_space(furi_thread_get_current_id());
 
     seader_resource_metrics_observe(&seader_resource_metrics, heap_free, stack_free);
+#ifdef SEADER_ENABLE_RESOURCE_TRANSITION_LOG
+    const size_t max_free_block = memmgr_heap_get_max_free_block();
+    seader_resource_metrics_observe_max_block(&seader_resource_metrics, max_free_block);
+    FURI_LOG_I(
+        TAG,
+        "cp=%u free=%lu max_block=%lu max_block_min=%lu heap_min=%lu stack_min=%lu",
+        (unsigned)checkpoint,
+        (unsigned long)heap_free,
+        (unsigned long)max_free_block,
+        (unsigned long)seader_resource_metrics.max_free_block_min,
+        (unsigned long)heap_min_free,
+        (unsigned long)seader_resource_metrics.stack_min_free);
+#endif
     seader_resource_crash_context.heap_free = heap_free;
     seader_resource_crash_context.heap_min_free = heap_min_free;
     seader_resource_crash_context.stack_min_free = seader_resource_metrics.stack_min_free;

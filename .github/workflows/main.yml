@@ -16,16 +16,22 @@ jobs:
           task: setup
       - name: Run host tests
         run: make test-host
-      - name: Lint sources
-        run: ufbt lint
       - name: Build with ufbt
         uses: flipperdevices/flipperzero-ufbt-action@v0.1.2
         id: build-app
         with:
           skip-setup: true
           sdk-channel: release
+      - name: Check normal app RAM sections
+        run: python3 tools/check_fap_ram.py normal
       - name: Upload app artifacts
         uses: actions/upload-artifact@v4
         with:
           name: ${{ github.event.repository.name }}-${{ steps.build-app.outputs.suffix }}
           path: ${{ steps.build-app.outputs.fap-artifacts }}
+      - name: Build diagnostic app and check RAM sections
+        run: |
+          SEADER_USB_TEST_MODE=1 SEADER_RESOURCE_TRANSITION_LOG=1 ufbt
+          python3 tools/check_fap_ram.py diagnostic
+      - name: Lint sources
+        run: ufbt lint

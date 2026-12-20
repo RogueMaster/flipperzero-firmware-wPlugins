@@ -153,7 +153,22 @@ def classify_result(payload, command):
                else "Read succeeded")
 
 
-def run_live(app, hardware, trace, command, ready_timeout, probe):
+def status_memory(payload):
+    if payload[:1] != b"\x02" or len(payload) < 20:
+        return None
+    return (int.from_bytes(payload[12:16], "little"),
+            int.from_bytes(payload[16:20], "little"))
+
+
+def status_poll_interval(
+        command, probe, command_sent, memory_interval, last_scene, resume_after_result=False):
+    # Scene 7 is ReadUhf. Keep status traffic out of the credential exchange.
+    if command_sent or (last_scene == 7 and not resume_after_result):
+        return 0.0
+    return 0.5 if command or probe else memory_interval
+
+
+def run_live(app, hardware, trace, command, ready_timeout, probe, memory_interval=0.0):
     parsers = {app: Parser(), hardware: Parser()}
     sequence = [0, 0]
     with open_trace(trace) as output:
@@ -163,6 +178,8 @@ def run_live(app, hardware, trace, command, ready_timeout, probe):
         command_sent = False
         saw_frame = False
         last_handshake = 0.0
+        last_scene = None
+        resume_after_result = False
         while True:
             if not saw_frame and time.monotonic() - started < 10.0 and \
                     time.monotonic() - last_handshake >= 0.5:
@@ -172,7 +189,9 @@ def run_live(app, hardware, trace, command, ready_timeout, probe):
             if (command or probe) and not command_sent and time.monotonic() - started > ready_timeout:
                 app.write(encode(CONTROL, 3, sequence[0], b"\x06"))
                 raise TimeoutError("Seader did not finish SAM setup before the read command")
-            if (command or probe) and not command_sent and time.monotonic() - last_status >= 0.5:
+            status_interval = status_poll_interval(
+                command, probe, command_sent, memory_interval, last_scene, resume_after_result)
+            if status_interval and time.monotonic() - last_status >= status_interval:
                 payload = b"\x05"
                 app.write(encode(CONTROL, 3, sequence[0], payload))
                 record(output, "host", dict(kind=CONTROL, port=3,
@@ -185,10 +204,28 @@ def run_live(app, hardware, trace, command, ready_timeout, probe):
                     saw_frame = True
                     side = "app" if source is app else "hardware"
                     record(output, side, frame)
+                    if source is app and frame["kind"] == 6 and \
+                            frame["payload"][:1] == b"\x02" and len(frame["payload"]) >= 2:
+                        last_scene = frame["payload"][1]
+                        if last_scene != 7:
+                            resume_after_result = False
+                    if source is app and frame["kind"] == 6 and \
+                            frame["payload"][:1] == b"\x03":
+                        resume_after_result = True
+                        last_status = time.monotonic()
+                    if memory_interval and source is app and frame["kind"] == 6:
+                        memory = status_memory(frame["payload"])
+                        if memory:
+                            print(f"Memory scene={frame['payload'][1]} "
+                                  f"mode={frame['payload'][4]} free={memory[0]} "
+                                  f"max_block={memory[1]}")
                     if probe and source is app and frame["kind"] == 6 and \
                             frame["payload"][:1] == b"\x02" and \
                             len(frame["payload"]) >= 4 and frame["payload"][3] in (8, 9):
+                        memory = status_memory(frame["payload"])
                         print(f"Seader status: {frame['payload'][1:].hex()}")
+                        if memory:
+                            print(f"Memory: free={memory[0]} max_block={memory[1]}")
                         app.write(encode(CONTROL, 3, sequence[0], b"\x06"))
                         time.sleep(0.2)
                         return 0
@@ -315,13 +352,18 @@ def main():
     parser.add_argument("--command", choices=tuple(COMMANDS))
     parser.add_argument("--probe", action="store_true", help="report app status without reading a tag")
     parser.add_argument("--ready-timeout", type=float, default=30.0)
+    parser.add_argument("--memory-interval", type=float, default=0.0,
+                        help="request memory status every N seconds, including manual mode")
     parser.add_argument("--verbose", action="store_true")
     args = parser.parse_args()
+    if args.memory_interval and args.memory_interval < 1.0:
+        parser.error("--memory-interval must be at least 1 second")
     with SerialPort(args.app_port) as app, SerialPort(args.hardware_port) as hardware:
         app.write(encode(CONTROL, 3, 0, bytes((0x10 if args.mode == "live" else 0x11,))))
         hardware.write(encode(CONTROL, 3, 0, b"\x12"))
         if args.mode == "live":
-            return run_live(app, hardware, args.trace, args.command, args.ready_timeout, args.probe)
+            return run_live(app, hardware, args.trace, args.command, args.ready_timeout,
+                            args.probe, args.memory_interval)
         else:
             try:
                 run_replay(app, args.trace, args.speed, args.verbose)

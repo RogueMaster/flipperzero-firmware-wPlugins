@@ -26,6 +26,19 @@ void seader_resource_metrics_observe(
     if(stack_free < metrics->stack_min_free) metrics->stack_min_free = stack_free;
 }
 
+#if defined(SEADER_HOST_TEST) || defined(SEADER_ENABLE_RESOURCE_TRANSITION_LOG)
+void seader_resource_metrics_observe_max_block(
+    SeaderResourceMetrics* metrics,
+    size_t max_free_block) {
+    if(!metrics) return;
+    if(!metrics->max_free_block_initialized || max_free_block < metrics->max_free_block_min) {
+        metrics->max_free_block_min = max_free_block;
+    }
+    metrics->max_free_block_last = max_free_block;
+    metrics->max_free_block_initialized = true;
+}
+#endif
+
 size_t seader_resource_metrics_peak_heap_used(const SeaderResourceMetrics* metrics) {
     if(!metrics || !metrics->initialized ||
        metrics->heap_min_free >= metrics->heap_baseline_free) {
@@ -43,8 +56,8 @@ uint32_t seader_resource_fault_record_pack(const SeaderResourceFaultRecord* reco
     if(stack_units > 0xFFU) stack_units = 0xFFU;
 
     return SEADER_RESOURCE_FAULT_MAGIC | ((uint32_t)(record->fault & 0x0FU) << 20U) |
-           ((uint32_t)(record->checkpoint & 0x0FU) << 16U) |
-           ((uint32_t)heap_units << 8U) | (uint32_t)stack_units;
+           ((uint32_t)(record->checkpoint & 0x0FU) << 16U) | ((uint32_t)heap_units << 8U) |
+           (uint32_t)stack_units;
 }
 
 bool seader_resource_fault_record_unpack(uint32_t packed, SeaderResourceFaultRecord* record) {

@@ -11,6 +11,13 @@ typedef enum {
     SeaderResourceCheckpointUhfReady,
     SeaderResourceCheckpointUhfUnload,
     SeaderResourceCheckpointAppStop,
+    SeaderResourceCheckpointSamReady,
+    SeaderResourceCheckpointHfLoad,
+    SeaderResourceCheckpointHfUnload,
+    SeaderResourceCheckpointReadBegin,
+    SeaderResourceCheckpointReadEnd,
+    SeaderResourceCheckpointRelockDone,
+    SeaderResourceCheckpointReaderTransition,
 } SeaderResourceCheckpoint;
 
 #ifdef SEADER_ENABLE_RESOURCE_INSTRUMENTATION
@@ -30,6 +37,18 @@ void seader_resource_instrumentation_deinit(void);
 void seader_resource_instrumentation_checkpoint(SeaderResourceCheckpoint checkpoint);
 void seader_resource_instrumentation_report(void);
 
+#ifdef SEADER_ENABLE_RESOURCE_TRANSITION_LOG
+static inline void
+    seader_resource_instrumentation_transition(SeaderResourceCheckpoint checkpoint) {
+    seader_resource_instrumentation_checkpoint(checkpoint);
+}
+#else
+static inline void
+    seader_resource_instrumentation_transition(SeaderResourceCheckpoint checkpoint) {
+    (void)checkpoint;
+}
+#endif
+
 #else
 
 static inline void seader_resource_instrumentation_init(void) {
@@ -38,12 +57,17 @@ static inline void seader_resource_instrumentation_init(void) {
 static inline void seader_resource_instrumentation_deinit(void) {
 }
 
-static inline void seader_resource_instrumentation_checkpoint(
-    SeaderResourceCheckpoint checkpoint) {
+static inline void
+    seader_resource_instrumentation_checkpoint(SeaderResourceCheckpoint checkpoint) {
     (void)checkpoint;
 }
 
 static inline void seader_resource_instrumentation_report(void) {
+}
+
+static inline void
+    seader_resource_instrumentation_transition(SeaderResourceCheckpoint checkpoint) {
+    (void)checkpoint;
 }
 
 #endif

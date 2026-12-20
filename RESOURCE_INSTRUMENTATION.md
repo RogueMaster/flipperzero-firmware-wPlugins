@@ -4,9 +4,14 @@
 `application.fam`. Remove that define for a production build. The disabled form is inline and
 empty, so it adds no calls, storage, vector-table changes, or runtime cost.
 
-The development build samples only at app, worker, and UHF plugin lifecycle boundaries. It
+The development build samples at app, worker, plugin, and read lifecycle boundaries. It
 reports peak heap use, the firmware's minimum-ever free heap, and minimum free stack. The latest
 sample also remains in the global `seader_resource_crash_context` for a connected debugger.
+
+`SEADER_RESOURCE_TRANSITION_LOG=1 ufbt` also logs free heap, largest contiguous free block,
+minimum observed largest block, and stack margin at each boundary. This additional measurement
+and logging are compiled out when the option is absent. Compare values before feature entry and
+after exit; a large total free heap cannot compensate for a small contiguous block.
 
 The crash hook requires a separate `SEADER_ENABLE_RESOURCE_CRASH_HOOK` define. It is disabled:
 installing the RAM vector table caused an immediate launch HardFault on the attached Flipper.
@@ -23,7 +28,8 @@ On the next Seader launch, `SeaderRes` logs the previous record and clears it:
 
 - fault: 1 HardFault, 2 MemManage, 3 BusFault, 4 UsageFault
 - checkpoint: 1 app start, 2 app ready, 3 worker start, 4 worker stop, 5 UHF load,
-  6 UHF ready, 7 UHF unload, 8 app stop
+  6 UHF ready, 7 UHF unload, 8 app stop, 9 SAM screen, 10 HF load, 11 HF unload,
+  12 read begin, 13 read end, 14 relock result, 15 USB reader transition
 - `heap_min` is retained in 256-byte units
 - `stack_min` is retained in 16-byte units
 

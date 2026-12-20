@@ -48,6 +48,18 @@ class ProtocolTests(unittest.TestCase):
         self.assertEqual(sut.classify_result(b"\x03\x00\x01\x00\x00Read failed", "sio")[0], 1)
         self.assertEqual(sut.classify_result(b"\x03\x01\x01\x01\x00", "sio")[0], 0)
 
+    def test_status_decodes_heap_and_largest_block(self):
+        payload = b"\x02" + bytes(11) + (40000).to_bytes(4, "little") + \
+            (24000).to_bytes(4, "little")
+        self.assertEqual(sut.status_memory(payload), (40000, 24000))
+        self.assertIsNone(sut.status_memory(payload[:12]))
+
+    def test_status_polling_pauses_during_uhf_read(self):
+        self.assertEqual(sut.status_poll_interval(None, False, False, 1.0, 7), 0)
+        self.assertEqual(sut.status_poll_interval(None, False, False, 1.0, 7, True), 1.0)
+        self.assertEqual(sut.status_poll_interval("sio", False, True, 1.0, 6), 0)
+        self.assertEqual(sut.status_poll_interval(None, False, False, 1.0, 6), 1.0)
+
     def test_replay_rejects_wrong_app_command(self):
         entries = [
             {"format": "seader-usb-test", "version": 1},

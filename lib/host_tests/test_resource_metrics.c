@@ -52,6 +52,25 @@ static MunitResult test_observe_can_initialize_empty_metrics(
     return MUNIT_OK;
 }
 
+static MunitResult test_largest_block_tracks_fragmentation_and_recovery(
+    const MunitParameter params[],
+    void* fixture) {
+    (void)params;
+    (void)fixture;
+
+    SeaderResourceMetrics metrics = {0};
+    seader_resource_metrics_observe_max_block(&metrics, 6000U);
+    seader_resource_metrics_observe_max_block(&metrics, 4200U);
+    seader_resource_metrics_observe_max_block(&metrics, 5500U);
+
+    munit_assert_size(metrics.max_free_block_last, ==, 5500U);
+    munit_assert_size(metrics.max_free_block_min, ==, 4200U);
+    seader_resource_metrics_observe_max_block(&metrics, 0U);
+    seader_resource_metrics_observe_max_block(&metrics, 3000U);
+    munit_assert_size(metrics.max_free_block_min, ==, 0U);
+    return MUNIT_OK;
+}
+
 static MunitResult test_fault_record_round_trip(const MunitParameter params[], void* fixture) {
     (void)params;
     (void)fixture;
@@ -88,6 +107,7 @@ static MunitTest tests[] = {
     {"/initial-sample", test_initial_sample_sets_baselines, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/high-water", test_observe_tracks_high_water_marks, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/implicit-init", test_observe_can_initialize_empty_metrics, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/largest-block", test_largest_block_tracks_fragmentation_and_recovery, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/fault-record-round-trip", test_fault_record_round_trip, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/fault-record-magic", test_fault_record_rejects_other_rtc_data, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {NULL, NULL, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},

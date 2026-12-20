@@ -5,6 +5,7 @@
 #include "t_1.h"
 #include "trace_log.h"
 #include "plugin_loader.h"
+#include "resource_instrumentation.h"
 #include "usb_sam_reader_fal/usb_sam_reader_interface.h"
 
 #include <storage/storage.h>
@@ -20,7 +21,7 @@ static bool seader_reader_relay_once(
     uint16_t* out_len,
     uint32_t timeout_ms);
 
-#define TAG "SeaderReader"
+#define TAG                        "SeaderReader"
 #define SEADER_USB_SAM_PLUGIN_PATH APP_ASSETS_PATH("plugins/plugin_usb_sam_reader.fal")
 
 #define SEADER_READER_CFG_PATH STORAGE_APP_DATA_PATH_PREFIX "/usb_reader.conf"
@@ -222,14 +223,7 @@ static bool seader_reader_transceive(
     }
 
     return seader_reader_relay_once(
-        seader,
-        reader,
-        apdu,
-        apdu_len,
-        resp,
-        resp_capacity,
-        resp_len,
-        SEADER_READER_TIMEOUT_MS);
+        seader, reader, apdu, apdu_len, resp, resp_capacity, resp_len, SEADER_READER_TIMEOUT_MS);
 }
 
 /* -------------------- SAM response (UART-RX thread context) --------------- */
@@ -259,8 +253,7 @@ bool seader_reader_sam_response(Seader* seader, uint8_t* apdu, uint32_t len) {
 
 uint32_t seader_reader_apdu_count(Seader* seader) {
     UsbSamReaderStats stats;
-    if(!seader || !seader->reader || !seader->reader->plugin ||
-       !seader->reader->plugin_context)
+    if(!seader || !seader->reader || !seader->reader->plugin || !seader->reader->plugin_context)
         return 0;
     seader->reader->plugin->get_stats(seader->reader->plugin_context, &stats);
     return stats.apdu_count;
@@ -275,8 +268,7 @@ const char* seader_reader_active_name(Seader* seader) {
 
 uint32_t seader_reader_ccid_count(Seader* seader) {
     UsbSamReaderStats stats;
-    if(!seader || !seader->reader || !seader->reader->plugin ||
-       !seader->reader->plugin_context)
+    if(!seader || !seader->reader || !seader->reader->plugin || !seader->reader->plugin_context)
         return 0;
     seader->reader->plugin->get_stats(seader->reader->plugin_context, &stats);
     return stats.ccid_count;
@@ -284,8 +276,7 @@ uint32_t seader_reader_ccid_count(Seader* seader) {
 
 const char* seader_reader_ccid_last_name(Seader* seader) {
     UsbSamReaderStats stats;
-    if(!seader || !seader->reader || !seader->reader->plugin ||
-       !seader->reader->plugin_context)
+    if(!seader || !seader->reader || !seader->reader->plugin || !seader->reader->plugin_context)
         return "-";
     seader->reader->plugin->get_stats(seader->reader->plugin_context, &stats);
     return stats.last_command ? stats.last_command : "-";
@@ -322,6 +313,7 @@ static void seader_reader_free(SeaderReader* reader) {
 
 static void seader_reader_plugin_release(SeaderReader* reader) {
     if(!reader) return;
+    const bool had_plugin = reader->plugin_manager != NULL;
     if(reader->plugin && reader->plugin_context) {
         reader->plugin->stop(reader->plugin_context);
         reader->plugin->free(reader->plugin_context);
@@ -331,12 +323,16 @@ static void seader_reader_plugin_release(SeaderReader* reader) {
     if(reader->plugin_manager) {
         seader_plugin_unload(&reader->plugin_manager);
     }
+    if(had_plugin) {
+        seader_resource_instrumentation_transition(SeaderResourceCheckpointReaderTransition);
+    }
 }
 
 static bool seader_reader_plugin_acquire(Seader* seader, SeaderReader* reader) {
-    const SeaderPluginSpec spec = {USB_SAM_READER_PLUGIN_APP_ID,
-                                   USB_SAM_READER_PLUGIN_API_VERSION,
-                                   SEADER_USB_SAM_PLUGIN_PATH};
+    const SeaderPluginSpec spec = {
+        USB_SAM_READER_PLUGIN_APP_ID,
+        USB_SAM_READER_PLUGIN_API_VERSION,
+        SEADER_USB_SAM_PLUGIN_PATH};
     reader->plugin = seader_plugin_load(&spec, &reader->plugin_manager);
     if(!reader->plugin) {
         SEADER_LOG_E(TAG, "Failed to load USB SAM Reader plugin");
@@ -361,6 +357,7 @@ static bool seader_reader_plugin_acquire(Seader* seader, SeaderReader* reader) {
         seader_reader_plugin_release(reader);
         return false;
     }
+    seader_resource_instrumentation_transition(SeaderResourceCheckpointReaderTransition);
     return true;
 }
 

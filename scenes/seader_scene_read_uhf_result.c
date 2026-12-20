@@ -1,4 +1,5 @@
 #include "../seader_i.h"
+#include "../resource_instrumentation.h"
 #include "../trace_log.h"
 
 #define TAG "SeaderSceneReadUhfResult"
@@ -15,6 +16,9 @@ static void seader_scene_read_uhf_result_widget_callback(
 
 void seader_scene_read_uhf_result_on_enter(void* context) {
     Seader* seader = context;
+    if(seader->uhf_read_mode == SeaderUhfReadModeRelock) {
+        seader_resource_instrumentation_transition(SeaderResourceCheckpointRelockDone);
+    }
     Widget* widget = seader_get_widget(seader);
     if(!widget) {
         SEADER_LOG_E(TAG, "Widget view unavailable");
@@ -45,10 +49,12 @@ void seader_scene_read_uhf_result_on_enter(void* context) {
         furi_string_cat_printf(target, "%02X", seader->uhf_result_data[i]);
     }
     if(relock) {
-        furi_string_set(line2, seader->uhf_relock_success ?
-                                   "Public mode confirmed" : "Keep tag in field");
-        if(!seader->uhf_relock_success) furi_string_set(line3, "Retry relock");
-        else notification_message(seader->notifications, &sequence_success);
+        furi_string_set(
+            line2, seader->uhf_relock_success ? "Public mode confirmed" : "Keep tag in field");
+        if(!seader->uhf_relock_success)
+            furi_string_set(line3, "Retry relock");
+        else
+            notification_message(seader->notifications, &sequence_success);
     } else if(seader->uhf_result_len == 0U) {
         furi_string_set(line2, "Read failed");
     } else {
@@ -56,8 +62,11 @@ void seader_scene_read_uhf_result_on_enter(void* context) {
     }
 
     widget_add_button_element(
-        widget, GuiButtonTypeLeft, relock ? "Relock" : "Retry",
-        seader_scene_read_uhf_result_widget_callback, seader);
+        widget,
+        GuiButtonTypeLeft,
+        relock ? "Relock" : "Retry",
+        seader_scene_read_uhf_result_widget_callback,
+        seader);
     widget_add_button_element(
         widget, GuiButtonTypeRight, "Back", seader_scene_read_uhf_result_widget_callback, seader);
     widget_add_string_element(
