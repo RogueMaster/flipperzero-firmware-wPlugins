@@ -43,6 +43,12 @@ command) on the attached M100 V2.3.5 with RF off. The enable frame was not sent;
 this extension is unavailable through this module's current UART firmware.
 The exchange is in `lib/host_tests/vectors/yrm100_power_on_inventory_rejected.json`.
 
+The JRD-100 SDK's active-mode note defines `05 00` as stop and `05 01` as start
+autonomous inventory, with the setting retained across power loss. With RF off,
+`05 00` returned `FF/17` (unknown command) on this same M100 V2.3.5. The start
+frame was not sent because this firmware rejected the stop frame. The raw
+exchange is in `lib/host_tests/vectors/yrm100_autonomous_inventory_rejected.json`.
+
 At 26 dBm with US hopping still enabled, power readback was `0x0A28`. The reported
 channel changed from `0x2E` to `0x25` to `0x1C` during the QT sequence. The volatile
 write again acknowledged, but its immediate readback was `0x4000` and private reads
