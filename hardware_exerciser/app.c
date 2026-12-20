@@ -1280,7 +1280,8 @@ static void he_uhf_transport_reset(HardwareExerciserApp* app, uint16_t off_ms) {
     app->uhf_power_enabled = false;
     app->uhf_power_owned = false;
     he_uhf_release_enable_pin();
-    he_gpio_reset_all(&app->gpio);
+    /* PC0/PC1 belong to the active SAM UART. Resetting all GPIO here
+       disconnects that bridge before the host can receive a reply. */
     he_uhf_clear_cached_state(app);
     furi_delay_ms(off_ms);
     he_log_tag(
@@ -2114,6 +2115,8 @@ static bool he_bridge_forward_frame_to_uart(HeBridge* bridge, const uint8_t* dat
     }
 
     furi_hal_serial_tx(bridge->serial_handle, data, len);
+    /* The caller reuses its CDC buffer immediately after this returns. */
+    furi_hal_serial_tx_wait_complete(bridge->serial_handle);
     he_log_tag("HEBridge", "forward uart ch=%u len=%u", bridge->uart_ch, (unsigned)len);
     return true;
 }

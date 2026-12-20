@@ -557,28 +557,56 @@ static void seader_worker_uhf_reading(Seader* seader) {
 
     SEADER_LOG_I(TAG, "UHF reading loop started mode=%d", seader->uhf_read_mode);
     if(!seader->plugin_uhf || !seader->uhf_plugin_ctx) return;
+    const uint8_t supported_families =
+        (seader->snmp_probe.has_monza4qt ? SEADER_UHF_FAMILY_MONZA4QT : 0U) |
+        (seader->snmp_probe.has_higgs3 ? SEADER_UHF_FAMILY_HIGGS3 : 0U);
+    if(seader->snmp_probe.stage != SeaderUhfSnmpProbeStageDone || !supported_families) {
+        strlcpy(seader->read_error, "SAM lacks UHF config", sizeof(seader->read_error));
+        if(seader_worker->callback) seader_worker->callback(event, seader_worker->context);
+        return;
+    }
     seader->plugin_uhf->request_stop(seader->uhf_plugin_ctx, false);
+    uint8_t scan_errors = 0U;
     while(seader_worker->state == SeaderWorkerStateUhfReading && !finished) {
-        SeaderUhfReadResult result = {0};
-        if(!seader->plugin_uhf->inventory_tag(seader->uhf_plugin_ctx, &result)) {
+        const SeaderUhfScanResult scan =
+            seader->plugin_uhf->inventory_tag(seader->uhf_plugin_ctx, supported_families);
+        if(scan != SeaderUhfScanNone) seader_trace(TAG, "uhf scan result=%u", scan);
+        if(scan == SeaderUhfScanMultiple) {
+            strlcpy(seader->read_error, "Multiple UHF tags\nRemove extras", sizeof(seader->read_error));
+            finished = true;
+            break;
+        }
+        if(scan == SeaderUhfScanError) {
+            if(++scan_errors >= 3U) {
+                strlcpy(seader->read_error, "UHF module error", sizeof(seader->read_error));
+                finished = true;
+                break;
+            }
+        } else {
+            scan_errors = 0U;
+        }
+        if(scan != SeaderUhfScanOne) {
             furi_delay_ms(100);
             continue;
         }
+        const SeaderUhfTagSnapshot* tag =
+            seader->plugin_uhf->get_snapshot(seader->uhf_plugin_ctx);
+        if(!tag) continue;
 
         if(seader->uhf_read_mode == SeaderUhfReadModeEpc) {
-            seader_worker_uhf_store_result(seader, "EPC", result.tag.epc, result.tag.epc_len);
+            seader_worker_uhf_store_result(seader, "EPC", tag->epc, tag->epc_len);
             event = SeaderWorkerEventSuccess;
             finished = true;
             break;
         }
-        if(result.tag.public_tid_len == 0U) {
+        if(tag->public_tid_len == 0U) {
             // TID and SIO reads both start from the public TID: poll again
             furi_delay_ms(100);
             continue;
         }
         if(seader->uhf_read_mode == SeaderUhfReadModeTid) {
             seader_worker_uhf_store_result(
-                seader, "TID", result.tag.public_tid, result.tag.public_tid_len);
+                seader, "TID", tag->public_tid, tag->public_tid_len);
             event = SeaderWorkerEventSuccess;
             finished = true;
             break;
@@ -591,8 +619,8 @@ static void seader_worker_uhf_reading(Seader* seader) {
 
         SeaderCredential* credential = seader->credential;
         credential->type = SeaderCredentialTypeUhf;
-        size_t diversifier_len = result.tag.epc_len;
-        const uint8_t* diversifier = result.tag.epc;
+        size_t diversifier_len = tag->epc_len;
+        const uint8_t* diversifier = tag->epc;
         if(diversifier_len > sizeof(credential->diversifier)) {
             diversifier += diversifier_len - sizeof(credential->diversifier);
             diversifier_len = sizeof(credential->diversifier);
@@ -600,12 +628,12 @@ static void seader_worker_uhf_reading(Seader* seader) {
         memcpy(credential->diversifier, diversifier, diversifier_len);
         credential->diversifier_len = diversifier_len;
 
-        const bool use_tid_csn = result.tag.sam_csn_len > 0U;
+        const bool use_tid_csn = tag->sam_csn_len > 0U;
         seader_worker->stage = SeaderPollerEventTypeConversation;
         if(!seader_send_uhf_card_detected(
                seader,
-               use_tid_csn ? result.tag.sam_csn : result.tag.epc,
-               use_tid_csn ? result.tag.sam_csn_len : result.tag.epc_len)) {
+               use_tid_csn ? tag->sam_csn : tag->epc,
+               use_tid_csn ? tag->sam_csn_len : tag->epc_len)) {
             strlcpy(seader->read_error, "UHF card detect failed", sizeof(seader->read_error));
             finished = true;
             break;
@@ -647,15 +675,12 @@ static void seader_worker_uhf_reading(Seader* seader) {
             event = SeaderWorkerEventSuccess;
         }
         if(seader->plugin_uhf->relock_pending(seader->uhf_plugin_ctx)) {
-            /* The tag is still in its private map. That outranks the credential: show
-               the failure, so the user retries with the tag in place and the next read
-               restores it. */
-            SEADER_LOG_W(TAG, "UHF tag left unlocked");
+            SEADER_LOG_W(TAG, "UHF public profile not confirmed");
             event = SeaderWorkerEventFail;
             credential->bit_length = 0;
             strlcpy(
                 seader->read_error,
-                "Tag left unlocked\nRetry to relock",
+                "Public state unclear\nRemove tag from field",
                 sizeof(seader->read_error));
         }
         SEADER_LOG_I(TAG, "UHF SIO read ended stage=%d", seader_worker->stage);

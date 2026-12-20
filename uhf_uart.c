@@ -15,6 +15,7 @@ static void
     if(uart->rx.stream_len < sizeof(uart->rx.stream)) {
         uart->rx.stream[uart->rx.stream_len++] = byte;
     } else {
+        uart->rx.overflow = true;
         memmove(uart->rx.stream, uart->rx.stream + 1U, sizeof(uart->rx.stream) - 1U);
         uart->rx.stream[sizeof(uart->rx.stream) - 1U] = byte;
         uart->rx.stream_len = sizeof(uart->rx.stream);
@@ -77,5 +78,17 @@ bool seader_uhf_uart_tx(SeaderUhfUart* uart, const uint8_t* data, size_t len) {
 
 void seader_uhf_uart_rx_reset(SeaderUhfUart* uart) {
     if(!uart) return;
+    const uint32_t primask = __get_PRIMASK();
+    __disable_irq();
     memset(&uart->rx, 0, sizeof(uart->rx));
+    uart->rx_active = true;
+    if(!primask) __enable_irq();
+}
+
+void seader_uhf_uart_rx_pause(SeaderUhfUart* uart) {
+    if(!uart) return;
+    const uint32_t primask = __get_PRIMASK();
+    __disable_irq();
+    uart->rx_active = false;
+    if(!primask) __enable_irq();
 }

@@ -102,9 +102,16 @@ void seader_scene_sam_present_on_update(void* context) {
 }
 
 void seader_scene_sam_present_on_enter(void* context) {
+    Seader* seader = context;
     // a UHF read can end here without passing back through its menu
-    seader_uhf_session_end(context);
-    seader_scene_sam_present_on_update(context);
+    seader_uhf_session_end(seader);
+    if(seader_plugin_settings_is_enabled(&seader->plugin_settings, SeaderPluginUhf) &&
+       !seader_plugin_probe(seader, SeaderPluginUhf, seader->read_error, sizeof(seader->read_error))) {
+        seader_plugin_settings_set(&seader->plugin_settings, SeaderPluginUhf, false);
+        seader_plugin_settings_save(&seader->plugin_settings);
+        notification_message(seader->notifications, &sequence_error);
+    }
+    seader_scene_sam_present_on_update(seader);
 }
 
 bool seader_scene_sam_present_on_event(void* context, SceneManagerEvent event) {

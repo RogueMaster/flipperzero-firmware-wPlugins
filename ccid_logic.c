@@ -2,6 +2,59 @@
 
 #include <string.h>
 
+bool seader_ccid_t1_parameters_from_atr(
+    const uint8_t* atr,
+    size_t atr_len,
+    SeaderCcidT1Parameters* out) {
+    if(!atr || !out || atr_len < 2U) return false;
+    SeaderCcidT1Parameters result = {
+        .fi_di = 0x11U,
+        .guard_time = 0U,
+        .wait_ints = 0x4DU,
+        .ifsc = 0x20U,
+        .crc = false,
+    };
+    size_t offset = 2U;
+    uint8_t presence = atr[1] >> 4U;
+    uint8_t protocol = 0U;
+    uint8_t group = 1U;
+    bool t1_seen = false;
+    bool edc_seen = false;
+    do {
+        if(presence & 1U) {
+            if(offset >= atr_len) return false;
+            const uint8_t ta = atr[offset++];
+            if(group == 1U) result.fi_di = ta;
+            else if(protocol == 1U) result.ifsc = ta;
+        }
+        if(presence & 2U) {
+            if(offset >= atr_len) return false;
+            const uint8_t tb = atr[offset++];
+            if(protocol == 1U) result.wait_ints = tb;
+        }
+        if(presence & 4U) {
+            if(offset >= atr_len) return false;
+            const uint8_t tc = atr[offset++];
+            if(group == 1U) result.guard_time = tc == 0xFFU ? 0U : tc;
+            else if(group > 2U && protocol == 1U && !edc_seen) {
+                if(tc > 1U) return false;
+                result.crc = tc == 1U;
+                edc_seen = true;
+            }
+        }
+        if(!(presence & 8U)) break;
+        if(offset >= atr_len) return false;
+        const uint8_t td = atr[offset++];
+        protocol = td & 0x0FU;
+        if(protocol == 1U) t1_seen = true;
+        presence = td >> 4U;
+        group++;
+    } while(group < 8U);
+    if(!t1_seen || result.ifsc == 0U) return false;
+    *out = result;
+    return true;
+}
+
 uint8_t seader_ccid_sequence_advance(uint8_t* sequence) {
     return (*sequence)++;
 }

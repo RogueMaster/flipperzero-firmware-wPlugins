@@ -3,6 +3,28 @@
 #include "ccid_logic.h"
 #include "munit.h"
 
+static MunitResult test_sec1210_atr_t1_parameters(
+    const MunitParameter params[], void* fixture) {
+    (void)params;
+    (void)fixture;
+    const uint8_t atr[] = {
+        0x3B, 0x95, 0x96, 0x80, 0xB1, 0xFE, 0x55, 0x1F,
+        0xC7, 0x47, 0x72, 0x61, 0x63, 0x65, 0x13,
+    };
+    SeaderCcidT1Parameters t1 = {0};
+    munit_assert_true(seader_ccid_t1_parameters_from_atr(atr, sizeof(atr), &t1));
+    munit_assert_uint8(t1.fi_di, ==, 0x96);
+    munit_assert_uint8(t1.ifsc, ==, 0xFE);
+    munit_assert_uint8(t1.wait_ints, ==, 0x55);
+    munit_assert_uint8(t1.guard_time, ==, 0x00);
+    munit_assert_false(t1.crc);
+    const uint8_t shifted[] = {0x3B, 0xB0, 0x96, 0x44, 0x80, 0xB1, 0xFE, 0x55, 0x1F, 0xC7};
+    munit_assert_true(seader_ccid_t1_parameters_from_atr(shifted, sizeof(shifted), &t1));
+    munit_assert_uint8(t1.ifsc, ==, 0xFE);
+    munit_assert_false(seader_ccid_t1_parameters_from_atr(atr, 5U, &t1));
+    return MUNIT_OK;
+}
+
 static MunitResult test_sequence_advance_wraps(const MunitParameter params[], void* fixture) {
     (void)params;
     (void)fixture;
@@ -211,6 +233,12 @@ static MunitResult test_control_frame_size_includes_transport_header(
 }
 
 static MunitTest test_ccid_cases[] = {
+    {(char*)"/atr/sec1210-t1-parameters",
+     test_sec1210_atr_t1_parameters,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
     {(char*)"/sequence/advance-wraps-through-ff",
      test_sequence_advance_wraps,
      NULL,

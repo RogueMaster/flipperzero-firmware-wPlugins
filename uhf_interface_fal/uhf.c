@@ -40,6 +40,14 @@ static bool plugin_uhf_relock_pending(const void* plugin_ctx) {
     return seader_uhf_relock_pending(plugin_ctx);
 }
 
+static SeaderUhfError plugin_uhf_get_last_error(const void* plugin_ctx) {
+    return seader_uhf_get_last_error(plugin_ctx);
+}
+
+static uint16_t plugin_uhf_get_last_qt_control(const void* plugin_ctx) {
+    return seader_uhf_get_last_qt_control(plugin_ctx);
+}
+
 static bool plugin_uhf_is_available(const void* plugin_ctx) {
     return seader_uhf_is_available(plugin_ctx);
 }
@@ -64,8 +72,8 @@ static const uint8_t* plugin_uhf_get_version_raw(const void* plugin_ctx, size_t*
     return seader_uhf_get_version_raw(plugin_ctx, version_len);
 }
 
-static bool plugin_uhf_inventory_tag(void* plugin_ctx, SeaderUhfReadResult* result) {
-    return seader_uhf_inventory_tag(plugin_ctx, result);
+static SeaderUhfScanResult plugin_uhf_inventory_tag(void* plugin_ctx, uint8_t supported_families) {
+    return seader_uhf_inventory_tag(plugin_ctx, supported_families);
 }
 
 static bool plugin_uhf_set_access_password(
@@ -75,8 +83,8 @@ static bool plugin_uhf_set_access_password(
     return seader_uhf_set_access_password(plugin_ctx, key, key_len);
 }
 
-static bool plugin_uhf_read_private_data(void* plugin_ctx, SeaderUhfReadResult* result) {
-    return seader_uhf_read_private_data(plugin_ctx, result);
+static bool plugin_uhf_read_private_data(void* plugin_ctx) {
+    return seader_uhf_read_private_data(plugin_ctx);
 }
 
 static const PluginUhf plugin_uhf = {
@@ -88,6 +96,8 @@ static const PluginUhf plugin_uhf = {
     .end = plugin_uhf_end,
     .request_stop = plugin_uhf_request_stop,
     .relock_pending = plugin_uhf_relock_pending,
+    .get_last_error = plugin_uhf_get_last_error,
+    .get_last_qt_control = plugin_uhf_get_last_qt_control,
     .is_available = plugin_uhf_is_available,
     .get_profile = plugin_uhf_get_profile,
     .get_snapshot = plugin_uhf_get_snapshot,

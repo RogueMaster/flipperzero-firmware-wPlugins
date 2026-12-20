@@ -149,7 +149,15 @@ void seader_ccid_SetParameters(Seader* seader, uint8_t slot) {
     frame[2 + 9] = 0;
 
     uint8_t* atr = seader->ATR;
-    seader_uart->t1.ifsc = atr[5];
+    SeaderCcidT1Parameters t1_params = {0};
+    if(seader_uart->T == 1U) {
+        if(!seader_ccid_t1_parameters_from_atr(atr, seader->ATR_len, &t1_params) ||
+           t1_params.crc) {
+            SEADER_LOG_E(TAG, "Unsupported or invalid T=1 ATR");
+            return;
+        }
+        seader_uart->t1.ifsc = t1_params.ifsc;
+    }
 
     if(seader_uart->T == 0) {
         // I'm leaving this here for completeness, but it was actually causing ICC_MUTE on the first apdu.
@@ -158,22 +166,14 @@ void seader_ccid_SetParameters(Seader* seader, uint8_t slot) {
         frame[2 + 12] = 0x00; //bGuardTimeT0
         frame[2 + 13] = 0x0a; //bWaitingIntegerT0
         frame[2 + 14] = 0x00; //bClockStop
-    } else if(atr[4] == 0xB1 && seader_uart->T == 1) {
-        frame[2 + 10] = atr[2]; //bmFindexDindex
-        frame[2 + 11] = 0x10; //bmTCCKST1
-        frame[2 + 12] = 0xfe; //bGuardTimeT1
-        frame[2 + 13] = atr[6]; //bWaitingIntegerT1
-        frame[2 + 14] = atr[8]; //bClockStop
-        frame[2 + 15] = seader_uart->t1.ifsc; //bIFSC
-        frame[2 + 16] = 0x00; //bNadValue
-    } else if(seader_uart->T == 1) {
-        frame[2 + 10] = seader_ccid_state(seader_uart)->ta1_fidi ? atr[2] : 0x11; //bmFindexDindex
-        frame[2 + 11] = 0x10; //bmTCCKST1
-        frame[2 + 12] = 0x00; //bGuardTimeT1
-        frame[2 + 13] = 0x4d; //atr[6]; //bWaitingIntegerT1
-        frame[2 + 14] = 0x00; //atr[8]; //bClockStop
-        frame[2 + 15] = seader_uart->t1.ifsc; //bIFSC
-        frame[2 + 16] = 0x00; //bNadValue
+    } else if(seader_uart->T == 1U) {
+        frame[2 + 10] = t1_params.fi_di;
+        frame[2 + 11] = 0x10U; // T=1, LRC
+        frame[2 + 12] = t1_params.guard_time;
+        frame[2 + 13] = t1_params.wait_ints;
+        frame[2 + 14] = 0U; // Clock stop is not requested
+        frame[2 + 15] = t1_params.ifsc;
+        frame[2 + 16] = 0U; // NAD
     }
 
     seader_uart->tx_len =

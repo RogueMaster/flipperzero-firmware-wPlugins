@@ -3,7 +3,7 @@
 #include "../uhf_module.h"
 
 #define UHF_PLUGIN_APP_ID      "plugin_uhf"
-#define UHF_PLUGIN_API_VERSION 2
+#define UHF_PLUGIN_API_VERSION 6
 
 typedef struct {
     const char* name;
@@ -14,13 +14,15 @@ typedef struct {
     void (*end)(void* plugin_ctx);
     void (*request_stop)(void* plugin_ctx, bool stop);
     bool (*relock_pending)(const void* plugin_ctx);
+    SeaderUhfError (*get_last_error)(const void* plugin_ctx);
+    uint16_t (*get_last_qt_control)(const void* plugin_ctx);
     bool (*is_available)(const void* plugin_ctx);
     const SeaderUhfModuleProfile* (*get_profile)(const void* plugin_ctx);
     const SeaderUhfTagSnapshot* (*get_snapshot)(const void* plugin_ctx);
     const char* (*get_hw_version)(const void* plugin_ctx);
     const char* (*get_sw_version)(const void* plugin_ctx);
     const uint8_t* (*get_version_raw)(const void* plugin_ctx, size_t* version_len);
-    bool (*inventory_tag)(void* plugin_ctx, SeaderUhfReadResult* result);
+    SeaderUhfScanResult (*inventory_tag)(void* plugin_ctx, uint8_t supported_families);
     bool (*set_access_password)(void* plugin_ctx, const uint8_t* key, size_t key_len);
-    bool (*read_private_data)(void* plugin_ctx, SeaderUhfReadResult* result);
+    bool (*read_private_data)(void* plugin_ctx);
 } PluginUhf;

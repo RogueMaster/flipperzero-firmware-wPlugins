@@ -11,14 +11,17 @@
 
 #define TAG "SeaderRes"
 #define SEADER_RESOURCE_CONTEXT_MAGIC 0x53445252U
+#ifdef SEADER_ENABLE_RESOURCE_CRASH_HOOK
 #define SEADER_VECTOR_COUNT           128U
 #define SEADER_VECTOR_HARD_FAULT      3U
 #define SEADER_VECTOR_MEM_MANAGE      4U
 #define SEADER_VECTOR_BUS_FAULT       5U
 #define SEADER_VECTOR_USAGE_FAULT     6U
+#endif
 
 volatile SeaderResourceCrashContext seader_resource_crash_context;
 static SeaderResourceMetrics seader_resource_metrics;
+#ifdef SEADER_ENABLE_RESOURCE_CRASH_HOOK
 static uint32_t seader_resource_original_vtor;
 static uint32_t seader_resource_vector_table[SEADER_VECTOR_COUNT] __attribute__((aligned(512)));
 
@@ -93,6 +96,7 @@ static void seader_resource_fault_hooks_uninstall(void) {
     if(!primask) __enable_irq();
     seader_resource_original_vtor = 0U;
 }
+#endif
 
 void seader_resource_instrumentation_init(void) {
     SeaderResourceFaultRecord previous_fault = {0};
@@ -114,11 +118,15 @@ void seader_resource_instrumentation_init(void) {
     seader_resource_metrics_init(&seader_resource_metrics, heap_free, stack_free);
     seader_resource_crash_context.magic = SEADER_RESOURCE_CONTEXT_MAGIC;
     seader_resource_instrumentation_checkpoint(SeaderResourceCheckpointAppStart);
+#ifdef SEADER_ENABLE_RESOURCE_CRASH_HOOK
     seader_resource_fault_hooks_install();
+#endif
 }
 
 void seader_resource_instrumentation_deinit(void) {
+#ifdef SEADER_ENABLE_RESOURCE_CRASH_HOOK
     seader_resource_fault_hooks_uninstall();
+#endif
 }
 
 void seader_resource_instrumentation_checkpoint(SeaderResourceCheckpoint checkpoint) {

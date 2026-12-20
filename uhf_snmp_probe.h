@@ -62,3 +62,4 @@ bool seader_uhf_snmp_probe_consume_error(
     size_t data_len);
 
 bool seader_uhf_snmp_probe_standard_pacs_keys_present(const SeaderUhfSnmpProbe* probe);
+bool seader_uhf_snmp_probe_can_attempt_sio(const SeaderUhfSnmpProbe* probe);

@@ -15,6 +15,19 @@ typedef struct {
     SeaderCcidDecodedCommandStatus command_status;
 } SeaderCcidStatus;
 
+typedef struct {
+    uint8_t fi_di;
+    uint8_t guard_time;
+    uint8_t wait_ints;
+    uint8_t ifsc;
+    bool crc;
+} SeaderCcidT1Parameters;
+
+bool seader_ccid_t1_parameters_from_atr(
+    const uint8_t* atr,
+    size_t atr_len,
+    SeaderCcidT1Parameters* out);
+
 typedef enum {
     SeaderCcidDataRouteSamT0 = 0,
     SeaderCcidDataRouteSamT1 = 1,

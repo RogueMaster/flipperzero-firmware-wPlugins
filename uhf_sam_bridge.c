@@ -3,6 +3,7 @@
 #include "seader_i.h"
 #include "uhf_interface_fal/uhf_interface.h"
 #include "uhf_logic.h"
+#include "trace_log.h"
 
 #include <I2CClockSpeed.h>
 #include <I2CCommand.h>
@@ -54,29 +55,43 @@ bool seader_uhf_plugin_handle_i2c_command(Seader* seader, const I2CCommand_t* i2
         break;
     case UHFModuleCommand_PR_uhfModuleCommandSetAccessPassword:
         uhf_response->present = UHFModuleResponse_PR_uhfModuleResponseSetAccessPassword;
-        (void)plugin->set_access_password(
+        if(!plugin->set_access_password(
             plugin_ctx,
             i2c_command->uhfModuleCommand.choice.uhfModuleCommandSetAccessPassword.buf,
-            i2c_command->uhfModuleCommand.choice.uhfModuleCommandSetAccessPassword.size);
+            i2c_command->uhfModuleCommand.choice.uhfModuleCommandSetAccessPassword.size)) {
+            seader_trace("UHFBridge", "set access password rejected");
+            ASN_STRUCT_FREE_CONTENTS_ONLY(asn_DEF_Response, &response);
+            return false;
+        }
         break;
     case UHFModuleCommand_PR_uhfModuleCommandGetPrivateData: {
-        SeaderUhfReadResult result = {0};
         uint8_t sam_tid[SEADER_UHF_TRACE_TID_LEN] = {0};
         uint8_t sam_user_data[SEADER_UHF_SAM_USER_DATA_LEN] = {0};
         size_t sam_tid_len = 0U;
         size_t sam_user_data_len = 0U;
-        if(!plugin->read_private_data(plugin_ctx, &result) ||
+        if(!plugin->read_private_data(plugin_ctx)) {
+            seader_trace(
+                "UHFBridge", "private read failed step=%u qt=%04x pending=%u",
+                plugin->get_last_error(plugin_ctx),
+                plugin->get_last_qt_control(plugin_ctx),
+                plugin->relock_pending(plugin_ctx));
+            ASN_STRUCT_FREE_CONTENTS_ONLY(asn_DEF_Response, &response);
+            return false;
+        }
+        const SeaderUhfTagSnapshot* tag = plugin->get_snapshot(plugin_ctx);
+        if(!tag ||
            !seader_uhf_normalize_private_data_for_sam(
-               result.tag.private_tid,
-               result.tag.private_tid_len,
-               result.tag.user_data,
-               result.tag.user_data_len,
+               tag->private_tid,
+               tag->private_tid_len,
+               tag->user_data,
+               tag->user_data_len,
                sam_tid,
                sizeof(sam_tid),
                &sam_tid_len,
                sam_user_data,
                sizeof(sam_user_data),
                &sam_user_data_len)) {
+            seader_trace("UHFBridge", "private response normalization failed");
             ASN_STRUCT_FREE_CONTENTS_ONLY(asn_DEF_Response, &response);
             return false;
         }

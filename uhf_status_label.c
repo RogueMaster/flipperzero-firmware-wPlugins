@@ -8,8 +8,7 @@ static size_t seader_uhf_append_family(
     size_t out_size,
     size_t pos,
     bool* wrote_any,
-    const char* name,
-    bool key_present) {
+    const char* name) {
     int written = 0;
 
     if(pos >= out_size) {
@@ -33,13 +32,6 @@ static size_t seader_uhf_append_family(
         return out_size - 1U;
     }
 
-    if(!key_present) {
-        written = snprintf(out + pos, out_size - pos, " [no key]");
-        pos += (size_t)written;
-        if(pos >= out_size) {
-            return out_size - 1U;
-        }
-    }
     return pos;
 }
 
@@ -53,6 +45,8 @@ void seader_uhf_status_label_format(
     size_t out_size) {
     bool wrote_any = false;
     size_t pos = 0U;
+    (void)monza4qt_key_present;
+    (void)higgs3_key_present;
 
     if(!out || out_size == 0U) {
         return;
@@ -75,12 +69,10 @@ void seader_uhf_status_label_format(
     }
 
     if(has_monza4qt) {
-        pos = seader_uhf_append_family(
-            out, out_size, pos, &wrote_any, "Monza 4QT", monza4qt_key_present);
+        pos = seader_uhf_append_family(out, out_size, pos, &wrote_any, "Monza 4QT");
     }
     if(has_higgs3) {
-        pos = seader_uhf_append_family(
-            out, out_size, pos, &wrote_any, "Higgs 3", higgs3_key_present);
+        pos = seader_uhf_append_family(out, out_size, pos, &wrote_any, "Higgs 3");
     }
 
     if(!wrote_any) {

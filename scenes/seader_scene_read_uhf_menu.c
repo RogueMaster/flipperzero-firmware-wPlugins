@@ -11,7 +11,7 @@ enum SubmenuIndex {
 };
 
 static bool seader_scene_read_uhf_menu_sam_has_keys(const Seader* seader) {
-    return seader->snmp_probe.monza4qt_key_present || seader->snmp_probe.higgs3_key_present;
+    return seader_uhf_snmp_probe_can_attempt_sio(&seader->snmp_probe);
 }
 
 static void seader_scene_read_uhf_menu_submenu_callback(void* context, uint32_t index) {
@@ -33,7 +33,7 @@ void seader_scene_read_uhf_menu_on_enter(void* context) {
     if(module_present) {
         submenu_add_item(
             submenu,
-            seader_scene_read_uhf_menu_sam_has_keys(seader) ? "Read SIO" : "SAM lacks UHF keys",
+            seader_scene_read_uhf_menu_sam_has_keys(seader) ? "Read SIO" : "SAM lacks UHF config",
             SubmenuIndexSio,
             seader_scene_read_uhf_menu_submenu_callback,
             seader);

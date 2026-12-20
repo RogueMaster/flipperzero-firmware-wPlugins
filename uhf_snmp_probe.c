@@ -88,13 +88,7 @@ static bool seader_uhf_snmp_probe_key_present_error(
 }
 
 static void seader_uhf_snmp_probe_advance_after_tag_config(SeaderUhfSnmpProbe* probe) {
-    if(probe->has_monza4qt) {
-        probe->stage = SeaderUhfSnmpProbeStageReadMonza4QtKey;
-    } else if(probe->has_higgs3) {
-        probe->stage = SeaderUhfSnmpProbeStageReadHiggs3Key;
-    } else {
-        probe->stage = SeaderUhfSnmpProbeStageDone;
-    }
+    probe->stage = SeaderUhfSnmpProbeStageDone;
 }
 
 static void seader_uhf_snmp_probe_advance_after_monza(SeaderUhfSnmpProbe* probe) {
@@ -390,4 +384,9 @@ bool seader_uhf_snmp_probe_consume_error(
 bool seader_uhf_snmp_probe_standard_pacs_keys_present(const SeaderUhfSnmpProbe* probe) {
     return probe && probe->standard_encryption_key_present &&
            probe->standard_signature_key_present;
+}
+
+bool seader_uhf_snmp_probe_can_attempt_sio(const SeaderUhfSnmpProbe* probe) {
+    return probe && probe->stage == SeaderUhfSnmpProbeStageDone &&
+           (probe->has_monza4qt || probe->has_higgs3);
 }

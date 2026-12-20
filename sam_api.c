@@ -1193,8 +1193,7 @@ bool seader_parse_sam_response(Seader* seader, SamResponse_t* samResponse) {
             seader_update_sam_key_label(
                 seader, seader->snmp_probe.ice_value_storage, seader->snmp_probe.ice_value_len);
         }
-        if(seader->snmp_probe.stage >= SeaderUhfSnmpProbeStageReadTagConfig ||
-           seader->snmp_probe.stage == SeaderUhfSnmpProbeStageDone) {
+        if(seader->snmp_probe.stage == SeaderUhfSnmpProbeStageDone) {
             if(seader->snmp_probe.supports_uhf) {
                 seader->uhf_probe_status = SeaderUhfProbeStatusSuccess;
             }
@@ -1462,8 +1461,7 @@ bool seader_worker_state_machine(
                         seader->snmp_probe.ice_value_storage,
                         seader->snmp_probe.ice_value_len);
                 }
-                if(seader->snmp_probe.stage >= SeaderUhfSnmpProbeStageReadTagConfig ||
-                   seader->snmp_probe.stage == SeaderUhfSnmpProbeStageDone) {
+                if(seader->snmp_probe.stage == SeaderUhfSnmpProbeStageDone) {
                     if(seader->snmp_probe.supports_uhf) {
                         seader->uhf_probe_status = SeaderUhfProbeStatusSuccess;
                     }

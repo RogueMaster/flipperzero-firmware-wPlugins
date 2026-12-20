@@ -8,10 +8,12 @@ The development build samples only at app, worker, and UHF plugin lifecycle boun
 reports peak heap use, the firmware's minimum-ever free heap, and minimum free stack. The latest
 sample also remains in the global `seader_resource_crash_context` for a connected debugger.
 
-While Seader runs, the development build copies the interrupt vector table to aligned RAM and
-temporarily hooks HardFault, MemManage, BusFault, and UsageFault. A hook writes one compact record
-to `RTC->BKP19R`, then resets through `NVIC_SystemReset()`. Seader restores the original vector
-table before a normal unload.
+The crash hook requires a separate `SEADER_ENABLE_RESOURCE_CRASH_HOOK` define. It is disabled:
+installing the RAM vector table caused an immediate launch HardFault on the attached Flipper.
+This keeps the 512-byte vector copy and the hook code out of the current build. Sampling still
+works, but a fault follows the firmware handler and leaves no Seader crash record. Once the hook
+is repaired, it can write one compact record to `RTC->BKP19R` and reset through
+`NVIC_SystemReset()`.
 
 `BKP19R` is outside the firmware-owned `BKP0R` through `BKP7R` range, but it is still not an
 application-owned API. Using it is an intentional development-build tradeoff; the production

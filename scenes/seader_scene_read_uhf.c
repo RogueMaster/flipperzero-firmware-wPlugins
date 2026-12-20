@@ -8,8 +8,8 @@ void seader_scene_read_uhf_on_enter(void* context) {
     dolphin_deed(DolphinDeedNfcRead);
 
     Popup* popup = seader->popup;
-    popup_set_header(popup, "Detecting\nUHF tag...", 68, 30, AlignLeft, AlignTop);
-    popup_set_icon(popup, 0, 3, &I_RFIDDolphinReceiveUHF_97x61);
+    popup_reset(popup);
+    popup_set_header(popup, "Scanning UHF...", 64, 30, AlignCenter, AlignCenter);
 
     view_dispatcher_switch_to_view(seader->view_dispatcher, SeaderViewPopup);
     view_dispatcher_send_custom_event(seader->view_dispatcher, SeaderCustomEventBeginRead);

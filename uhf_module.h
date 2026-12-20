@@ -59,11 +59,20 @@ typedef enum {
     SeaderUhfReadModeTid,
 } SeaderUhfReadMode;
 
-typedef struct {
-    bool module_ok;
-    bool private_data_ok;
-    SeaderUhfTagSnapshot tag;
-} SeaderUhfReadResult;
+typedef enum {
+    SeaderUhfErrorNone,
+    SeaderUhfErrorOpen,
+    SeaderUhfErrorRadio,
+    SeaderUhfErrorSelect,
+    SeaderUhfErrorQtRead,
+    SeaderUhfErrorQtPeek,
+    SeaderUhfErrorPrivateSelect,
+    SeaderUhfErrorPrivateTid,
+    SeaderUhfErrorPrivateUser,
+    SeaderUhfErrorRestore,
+    SeaderUhfErrorRfOff,
+    SeaderUhfErrorQtControl,
+} SeaderUhfError;
 
 typedef struct SeaderUhf SeaderUhf;
 
@@ -76,6 +85,8 @@ bool seader_uhf_refresh_presence(SeaderUhf* uhf);
 bool seader_uhf_is_available(const SeaderUhf* uhf);
 // The tag was switched to its private memory map and has not been confirmed back
 bool seader_uhf_relock_pending(const SeaderUhf* uhf);
+SeaderUhfError seader_uhf_get_last_error(const SeaderUhf* uhf);
+uint16_t seader_uhf_get_last_qt_control(const SeaderUhf* uhf);
 // Ends the tag search early; never interrupts an unlock, read, relock sequence
 void seader_uhf_request_stop(SeaderUhf* uhf, bool stop);
 const SeaderUhfModuleProfile* seader_uhf_get_profile(const SeaderUhf* uhf);
@@ -84,7 +95,7 @@ const char* seader_uhf_get_hw_version(const SeaderUhf* uhf);
 const char* seader_uhf_get_sw_version(const SeaderUhf* uhf);
 const uint8_t* seader_uhf_get_version_raw(const SeaderUhf* uhf, size_t* version_len);
 
-bool seader_uhf_inventory_tag(SeaderUhf* uhf, SeaderUhfReadResult* result);
+SeaderUhfScanResult seader_uhf_inventory_tag(SeaderUhf* uhf, uint8_t supported_families);
 bool seader_uhf_set_access_password(SeaderUhf* uhf, const uint8_t* key, size_t key_len);
-bool seader_uhf_read_private_data(SeaderUhf* uhf, SeaderUhfReadResult* result);
+bool seader_uhf_read_private_data(SeaderUhf* uhf);
 
