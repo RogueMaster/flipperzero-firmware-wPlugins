@@ -291,21 +291,6 @@ static MunitResult test_qt_write_command_is_persistent(const MunitParameter para
     return MUNIT_OK;
 }
 
-static MunitResult test_us_radio_plan_from_live_module(const MunitParameter params[], void* fixture) {
-    (void)params;
-    (void)fixture;
-    /* M100 V2.3.5 initially answered region 01, power 0A28 (26 dBm). */
-    SeaderUhfRadioPlan plan = seader_uhf_plan_us_radio(0x01U, 0x0A28U);
-    munit_assert_true(plan.set_region);
-    munit_assert_true(plan.set_power);
-    munit_assert_true(plan.save_nv);
-    plan = seader_uhf_plan_us_radio(0x02U, 0x07D0U);
-    munit_assert_false(plan.set_region);
-    munit_assert_false(plan.set_power);
-    munit_assert_false(plan.save_nv);
-    return MUNIT_OK;
-}
-
 static MunitResult test_live_poll_shape_as_buffer_view(const MunitParameter params[], void* fixture) {
     (void)params;
     (void)fixture;
@@ -664,7 +649,6 @@ static MunitTest test_uhf_logic_cases[] = {
     {(char*)"/plan-locked", test_private_read_plan_public_locked, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/plan-no-password", test_private_read_plan_without_password, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/qt-write-persistent", test_qt_write_command_is_persistent, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
-    {(char*)"/us-radio-plan", test_us_radio_plan_from_live_module, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/poll-buffer-view", test_live_poll_shape_as_buffer_view, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/version-subtype", test_module_version_subtypes, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/persistent-transaction-recovery", test_persistent_transaction_recovery, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},

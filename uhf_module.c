@@ -291,51 +291,15 @@ static bool seader_uhf_config_command(
            output_len == expected_len;
 }
 
-static bool seader_uhf_apply_us_radio(SeaderUhf* uhf) {
+/* Region and transmit power are the module owner's settings: they are left as the module
+   has them and nothing is written to its non-volatile memory. Hopping is switched on for
+   the visit only. */
+static bool seader_uhf_enable_hopping(SeaderUhf* uhf) {
     uint8_t payload[2] = {0};
-    if(!seader_uhf_config_command(uhf, 0x08U, NULL, 0U, payload, sizeof(payload), 1U))
-        return false;
-    const uint8_t region = payload[0];
-    if(!seader_uhf_config_command(uhf, 0xB7U, NULL, 0U, payload, sizeof(payload), 2U))
-        return false;
-    const uint16_t power = ((uint16_t)payload[0] << 8U) | payload[1];
-    const SeaderUhfRadioPlan plan = seader_uhf_plan_us_radio(region, power);
-    if(plan.set_region) {
-        const uint8_t us_region = SEADER_UHF_US_REGION;
-        if(!seader_uhf_config_command(uhf, 0x07U, &us_region, 1U, payload, sizeof(payload), 1U) ||
-           payload[0] != 0U)
-            return false;
-    }
     /* The M100 uses its region's built-in channel list when hopping is enabled. */
     const uint8_t auto_hop = 0xFFU;
-    if(!seader_uhf_config_command(uhf, 0xADU, &auto_hop, 1U, payload, sizeof(payload), 1U) ||
-       payload[0] != 0U)
-        return false;
-    if(plan.set_power) {
-        const uint8_t near_power[2] = {
-            (uint8_t)(SEADER_UHF_NEAR_POWER_CDBM >> 8U), (uint8_t)SEADER_UHF_NEAR_POWER_CDBM};
-        if(!seader_uhf_config_command(
-               uhf, 0xB6U, near_power, sizeof(near_power), payload, sizeof(payload), 1U) ||
-           payload[0] != 0U)
-            return false;
-    }
-    if(plan.save_nv) {
-        /* The saved Select must not target whichever credential was read last. */
-        const uint8_t neutral_select[7] = {0x01U, 0U, 0U, 0U, 0x20U, 0U, 0U};
-        const uint8_t save = 1U;
-        if(!seader_uhf_config_command(
-               uhf, 0x0CU, neutral_select, sizeof(neutral_select), payload, sizeof(payload), 1U) ||
-           payload[0] != 0U ||
-           !seader_uhf_config_command(uhf, 0x09U, &save, 1U, payload, sizeof(payload), 1U) ||
-           payload[0] != 0U)
-            return false;
-    }
-    if(!seader_uhf_config_command(uhf, 0x08U, NULL, 0U, payload, sizeof(payload), 1U) ||
-       payload[0] != SEADER_UHF_US_REGION)
-        return false;
-    if(!seader_uhf_config_command(uhf, 0xB7U, NULL, 0U, payload, sizeof(payload), 2U))
-        return false;
-    return (((uint16_t)payload[0] << 8U) | payload[1]) == SEADER_UHF_NEAR_POWER_CDBM;
+    return seader_uhf_config_command(uhf, 0xADU, &auto_hop, 1U, payload, sizeof(payload), 1U) &&
+           payload[0] == 0U;
 }
 
 static bool seader_uhf_apply_ops_profile(SeaderUhf* uhf) {
@@ -356,8 +320,8 @@ static bool seader_uhf_apply_ops_profile(SeaderUhf* uhf) {
         return false;
     }
     furi_delay_ms(50);
-    if(!seader_uhf_apply_us_radio(uhf)) {
-        SEADER_LOG_W(TAG, "US region or power setup failed");
+    if(!seader_uhf_enable_hopping(uhf)) {
+        SEADER_LOG_W(TAG, "hopping setup failed");
         return false;
     }
     const uint8_t demod[4] = {0x02U, 0x06U, 0x00U, 0xB0U};

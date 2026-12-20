@@ -9,6 +9,11 @@
 void seader_scene_read_uhf_on_enter(void* context) {
     Seader* seader = context;
     const SeaderUhfReadMode read_mode = seader->uhf_read_mode;
+    /* nothing from an earlier read may be shown as this one's result, also when this one
+       ends before the worker starts */
+    seader->uhf_relock_success = false;
+    seader->uhf_result_len = 0U;
+    seader->uhf_result_label[0] = '\0';
     const bool module_ready = seader->uhf_plugin_ctx || seader_uhf_session_begin(seader);
     seader->uhf_read_mode = read_mode;
     seader_worker_acquire(seader);

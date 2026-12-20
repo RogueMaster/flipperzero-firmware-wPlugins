@@ -47,9 +47,9 @@ void seader_scene_read_uhf_result_on_enter(void* context) {
     furi_string_reset(line2);
     furi_string_reset(line3);
 
-    // 12 bytes a line: a 96-bit EPC or TID fits on one
+    // 8 bytes a line: 12 (a whole 96-bit EPC) is wider than the screen
     for(size_t i = 0; !relock && i < seader->uhf_result_len; i++) {
-        FuriString* target = i < 12U ? line2 : line3;
+        FuriString* target = i < 8U ? line2 : line3;
         furi_string_cat_printf(target, "%02X", seader->uhf_result_data[i]);
     }
     if(relock) {

@@ -124,15 +124,6 @@ bool seader_uhf_collect_poll_batch(
     return true;
 }
 
-SeaderUhfRadioPlan seader_uhf_plan_us_radio(uint8_t region, uint16_t power_cdbm) {
-    SeaderUhfRadioPlan plan = {
-        .set_region = region != SEADER_UHF_US_REGION,
-        .set_power = power_cdbm != SEADER_UHF_NEAR_POWER_CDBM,
-    };
-    plan.save_nv = plan.set_region || plan.set_power;
-    return plan;
-}
-
 bool seader_uhf_poll_epc_view(
     const uint8_t* payload,
     size_t payload_len,

@@ -8,8 +8,6 @@
 #define SEADER_UHF_TRACE_TID_LEN      12U
 #define SEADER_UHF_SAM_USER_DATA_LEN  64U
 #define SEADER_UHF_QT_COMMAND_LEN     8U
-#define SEADER_UHF_US_REGION          0x02U
-#define SEADER_UHF_NEAR_POWER_CDBM    2000U
 #define SEADER_UHF_FAMILY_MONZA4QT    0x01U
 #define SEADER_UHF_FAMILY_HIGGS3      0x02U
 #define SEADER_UHF_SCAN_GENERIC_TID   0x40U
@@ -85,14 +83,6 @@ SeaderUhfScanResult seader_uhf_scan_observe_tag(
     const uint8_t* candidate_tid,
     size_t candidate_tid_len,
     uint8_t supported_families);
-
-typedef struct {
-    bool set_region;
-    bool set_power;
-    bool save_nv;
-} SeaderUhfRadioPlan;
-
-SeaderUhfRadioPlan seader_uhf_plan_us_radio(uint8_t region, uint16_t power_cdbm);
 
 bool seader_uhf_poll_epc_view(
     const uint8_t* payload,

@@ -24,7 +24,8 @@ static void wiegand_format_description(
 }
 
 static bool wiegand_probe(char* reason, size_t reason_size) {
-    const bool accepted = seader_wiegand_match_count(37U, 0x00100003ULL) == 2U;
+    // 37 bit value with valid parity for two formats; test_wiegand_plugin.c uses the same
+    const bool accepted = seader_wiegand_match_count(37U, 0x1000100002ULL) == 2U;
     if(reason && reason_size > 0U) {
         snprintf(reason, reason_size, "%s", accepted ? "Ready" : "Format self-test failed");
     }

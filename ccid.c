@@ -38,18 +38,10 @@ static uint8_t seader_ccid_next_sequence(SeaderUartBridge* seader_uart, uint8_t 
 
 static void
     seader_ccid_publish_tx_frame(SeaderUartBridge* seader_uart, const uint8_t* frame, size_t len) {
-    if(!seader_uart_tx_enqueue(seader_uart, frame, len)) {
-        SEADER_LOG_E(TAG, "Failed to queue CCID frame len=%u", (unsigned)len);
-        if(frame[7] < SEADER_CCID_SLOT_COUNT &&
-           frame[2] == CCID_MESSAGE_TYPE_PC_TO_RDR_ICC_POWER_ON) {
-            seader_ccid_slot_state(seader_uart, frame[7])->powered = false;
-        }
-        return;
-    }
-    if(frame != seader_uart->tx_buf) memcpy(seader_uart->tx_buf, frame, len);
-    seader_uart->tx_len = len;
-    seader_uart->ccid.nak_retries = 0;
+    /* Record what is awaited before the frame is queued: the reply can arrive before this
+       thread runs again, and would be dropped as stale. */
     SeaderCcidSlotState* slot = seader_ccid_slot_state(seader_uart, frame[7]);
+    const SeaderCcidSlotState previous = *slot;
     slot->lrc_retries = 0;
     slot->pending = true;
     slot->pending_sequence = frame[8];
@@ -68,6 +60,19 @@ static void
     }
     slot->pending_since_tick = furi_get_tick();
     if(slot->pending_since_tick == 0U) slot->pending_since_tick = 1U;
+
+    if(!seader_uart_tx_enqueue(seader_uart, frame, len)) {
+        SEADER_LOG_E(TAG, "Failed to queue CCID frame len=%u", (unsigned)len);
+        *slot = previous;
+        if(frame[7] < SEADER_CCID_SLOT_COUNT &&
+           frame[2] == CCID_MESSAGE_TYPE_PC_TO_RDR_ICC_POWER_ON) {
+            slot->powered = false;
+        }
+        return;
+    }
+    if(frame != seader_uart->tx_buf) memcpy(seader_uart->tx_buf, frame, len);
+    seader_uart->tx_len = len;
+    seader_uart->ccid.nak_retries = 0;
 }
 
 static size_t seader_ccid_build_control_frame_lrc(uint8_t* frame, size_t frame_len) {
@@ -198,7 +203,11 @@ void seader_ccid_SetParameters(Seader* seader, uint8_t slot) {
         frame[2 + 13] = 0x0a; //bWaitingIntegerT0
         frame[2 + 14] = 0x00; //bClockStop
     } else if(seader_uart->T == 1U) {
-        frame[2 + 10] = t1_params.fi_di;
+        /* An ATR that announces its rate with B1 gets that rate. Any other SAM is tried at
+           the default rate first and at the ATR's rate on the retry after a mute SAM. */
+        const bool atr_rate = (seader->ATR_len > 4U && atr[4] == 0xB1U) ||
+                              seader_uart->ccid.ta1_fidi;
+        frame[2 + 10] = atr_rate ? t1_params.fi_di : 0x11U;
         frame[2 + 11] = 0x10U; // T=1, LRC
         frame[2 + 12] = t1_params.guard_time;
         frame[2 + 13] = t1_params.wait_ints;
@@ -469,9 +478,7 @@ size_t seader_ccid_process(Seader* seader, uint8_t* cmd, size_t cmd_len) {
         slot->pending = false;
         if(reply == SeaderCcidReplyFailed && message.bError == 0U) {
             SEADER_LOG_W(TAG, "CCID command failed without error code");
-            if(seader_worker->callback) {
-                seader_worker->callback(SeaderWorkerEventSamMissing, seader_worker->context);
-            }
+            seader_ccid_fail_pending(seader, slot);
             return message.consumed;
         }
 
@@ -479,16 +486,12 @@ size_t seader_ccid_process(Seader* seader, uint8_t* cmd, size_t cmd_len) {
         if(message.bStatus == 0x41 && message.bError == 0xfe) {
             SEADER_LOG_W(TAG, "card probably upside down");
             ccid_state->has_sam = false;
-            if(seader_worker->callback) {
-                seader_worker->callback(SeaderWorkerEventSamMissing, seader_worker->context);
-            }
+            seader_ccid_fail_pending(seader, slot);
             return message.consumed;
         }
         if(message.bStatus == 0x42 && message.bError == 0xfe) {
             SEADER_LOG_W(TAG, "No card");
-            if(seader_worker->callback) {
-                seader_worker->callback(SeaderWorkerEventSamMissing, seader_worker->context);
-            }
+            seader_ccid_fail_pending(seader, slot);
             return message.consumed;
         }
         if(message.bError != 0) {
@@ -520,9 +523,7 @@ size_t seader_ccid_process(Seader* seader, uint8_t* cmd, size_t cmd_len) {
                 SEADER_LOG_W(TAG, "Unhandled CCID error %02x", message.bError);
                 break;
             }
-            if(seader_worker->callback) {
-                seader_worker->callback(SeaderWorkerEventSamMissing, seader_worker->context);
-            }
+            seader_ccid_fail_pending(seader, slot);
             return message.consumed;
         }
 

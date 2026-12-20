@@ -161,10 +161,11 @@ static bool seader_credential_save_agnostic(SeaderCredential* cred, const char* 
             path, "%s/%s%s", STORAGE_APP_DATA_PATH_PREFIX, name, SEADER_APP_EXTENSION);
     }
     const char* destination = furi_string_get_cstr(path);
+    // same file as the one loaded: saved in place, with no original to remove afterwards
     const bool overwrite = *original &&
                            storage_common_equivalent_path(cred->storage, original, destination);
-    const bool opened = overwrite ? flipper_format_file_open_always(file, destination) :
-                                    flipper_format_file_open_new(file, destination);
+    // an existing file of this name is replaced, as it always was
+    const bool opened = flipper_format_file_open_always(file, destination);
 
     bool saved = false;
     do {

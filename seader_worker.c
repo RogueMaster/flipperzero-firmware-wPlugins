@@ -631,7 +631,7 @@ static void seader_worker_uhf_reading(Seader* seader) {
             break;
         }
 
-        const uint32_t started_at = furi_get_tick();
+        uint32_t started_at = furi_get_tick();
         while(seader_worker->stage == SeaderPollerEventTypeConversation &&
               seader_worker->state == SeaderWorkerStateUhfReading) {
 #ifdef SEADER_USB_TEST_MODE
@@ -663,6 +663,9 @@ static void seader_worker_uhf_reading(Seader* seader) {
             const bool handled =
                 seader_process_success_response_i(seader, queued->buf, queued_len, true, NULL);
             seader_worker_release_apdu_slot(seader_worker, slot_index);
+            /* a module transaction (unlock, read, relock) can take seconds by itself: the
+               timeout is for a SAM that stops answering, so it restarts on each message */
+            started_at = furi_get_tick();
             if(!handled) {
                 if(seader->uhf_read_mode == SeaderUhfReadModeRelock &&
                    seader->uhf_relock_success) {
@@ -704,6 +707,19 @@ static void seader_worker_uhf_reading(Seader* seader) {
             seader->read_error,
             "Tag may be private\nKeep in field; Relock",
             sizeof(seader->read_error));
+    } else if(
+        seader->uhf_relock_warning && seader->uhf_read_mode == SeaderUhfReadModeSio &&
+        event == SeaderWorkerEventSuccess) {
+        /* a normal read that ended with the tag confirmed public also settles the warning,
+           when it was the warned tag (or no target was recorded) */
+        const SeaderUhfTagSnapshot* done =
+            seader->plugin_uhf->get_snapshot(seader->uhf_plugin_ctx);
+        if(seader->uhf_relock_target_len == 0U ||
+           (done && done->public_epc_len == seader->uhf_relock_target_len &&
+            memcmp(done->public_epc, seader->uhf_relock_target_epc, done->public_epc_len) == 0)) {
+            seader->uhf_relock_target_len = 0U;
+            seader->uhf_relock_warning = false;
+        }
     }
 
     if(finished && seader_worker->callback) {
