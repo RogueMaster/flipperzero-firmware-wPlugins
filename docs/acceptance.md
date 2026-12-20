@@ -121,6 +121,14 @@ state transitions and fault injection to reproduce the original failure.
 | Invalid build metadata changed the health packet length | USB-01, [packet tests](../tests/test_core.c) |
 | HIL probes remained available while busy | SD-01, [busy control and readback tests](../tests/ci/test_acceptance.py) |
 | Signed tag message parsing and board identity checks | HOST-01, [acceptance tests](../tests/ci/test_acceptance.py) |
+| A terminal request trapped the user on a cleared result | MENU-01, [cleared_result](../tests/test_menu.c) |
+| A queued key could trigger a footer action before it appeared | MENU-01, [shown_controls](../tests/test_menu.c) |
+| An expired timer hid a fresh activity report | MENU-01, [terminal_status](../tests/test_menu.c) |
+| Cancelling the settings picker lost the previous list row | MENU-01, [picker_return_paths](../tests/test_menu.c) |
+| Wide names lost characters on detail pages | MENU-01, [menus](../tests/test_discovery.c) |
+| Terminal/SD hid the end of long filenames | MENU-01, [scroll_timing](../tests/test_menu.c), [64-byte filename](../tests/test_scroll_text.c) |
+| About shortened valid build identifiers | MENU-01, [board information tests](../tests/test_board_info.c) |
+| Ignored keys restarted scrolling | MENU-01, [scroll_timing](../tests/test_menu.c) |
 
 ## Incident handling and release decision
 
