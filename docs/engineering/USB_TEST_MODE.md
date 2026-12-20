@@ -34,6 +34,13 @@ read scene to collect the post-exit sample.
 
 In live mode, a USB disconnect or bridge error switches routing directly between Seader and the bridge-owned physical UARTs. This is a best effort relock recovery path: an exchange already in flight can time out, and a stalled host may not be detected. An incomplete capture must not be treated as a passing test. If relock cannot be confirmed, Seader must notify the user and allow a later relock attempt.
 
-Run `make test-host` and `python3 -m unittest discover -s tools -p test_seader_usb_test.py` for protocol and replay checks. Validate the diagnostic FAP on-device before relying on a physical credential result. A build and host tests alone do not establish that USB timing, SAM initialization, and relocking work on hardware.
+Run `make test-host-coverage` and `make test-python` for protocol and replay
+checks. Validate the diagnostic FAP on-device before relying on a physical
+credential result. A build and host tests alone do not establish that USB
+timing, SAM initialization, and relocking work on hardware.
 
-Current device validation: a live automated EPC read reached Seader's multiple-tag decision with two bench tags in the field. Full replay of that capture is still unresolved: Seader receives the same SAM response bytes but does not issue the next CCID request at recorded sequence 23. Do not treat replay as a passing regression yet.
+Current device validation: a live automated UHF SIO read completed with public
+state confirmed. Full replay of that capture matched Seader's transmitted
+frames and final result without forwarding to hardware. An earlier two-tag EPC
+read reached the multiple-tag decision. These observations do not replace a
+repeated physical read and relock trial.

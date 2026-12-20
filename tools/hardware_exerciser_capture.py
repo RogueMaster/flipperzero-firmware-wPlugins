@@ -10,7 +10,10 @@ try:
     import serial
 except ImportError:
     serial = None
-    from tools.seader_usb_test import SerialPort
+    if __package__:
+        from .seader_usb_test import SerialPort
+    else:
+        from seader_usb_test import SerialPort
 
 
 SYNC = 0x03

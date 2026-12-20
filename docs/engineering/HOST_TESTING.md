@@ -4,7 +4,7 @@ Seader keeps decision-making in small standard-C modules and leaves Flipper serv
 
 ## Current boundary
 
-The host suite compiles and exercises 39 app-owned production modules, plus the production loclass and tiny-crypto-c implementation files. Every production function linked into the host suite is exercised. These cover:
+The host suite compiles and exercises app-owned production modules, plus the production loclass and tiny-crypto-c implementation files. These cover:
 
 - plugin settings and runtime permission policy;
 - UHF framing, routing, status, tag configuration, SNMP parsing, and release ordering;
@@ -28,7 +28,14 @@ The remaining unhosted code owns device lifecycle, concurrency, storage serializ
 
 ## Coverage snapshot
 
-The host suite currently runs 246 munit cases. For app-owned modules and loclass, LLVM coverage reports 100% of linked production functions exercised, 90.29% line coverage, and 70.48% branch coverage. This measurement excludes the test harness and vendored tiny-crypto-c sources.
+At `3823ebd`, the host suite runs 278 munit cases with no skips. The CI coverage
+gate includes 41 host-testable app-owned files and measures 90.3% of lines and
+70.3% of branches. It requires at least 85% lines and 65% branches overall,
+and at least 75% lines and 50% branches in each file that has branches. The
+gate also checks that every tracked HF, UHF, and SAM conversation vector is
+referenced by a linked munit test. These figures exclude the test harness,
+vendored crypto code, and device-only plugin entrypoints. Normal and diagnostic
+`ufbt` builds check those entrypoints compile and meet section budgets.
 
 ## Dependency rule
 
@@ -39,6 +46,8 @@ Run the boundary with:
 ```sh
 make test-host
 make test-host-sanitize
+make test-host-coverage
+make test-python
 make test-asn1-integration
 make test-runtime-integration
 ```

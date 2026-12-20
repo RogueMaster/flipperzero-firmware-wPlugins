@@ -8,6 +8,12 @@ Seader confirms that it is relocked.** If confirmation fails, Retry relock uses
 a new SAM authorization. The live private-map capture is
 `tools/fixtures/uhf_current_test_credential_private_map.json`.
 
+A private-start read derives the same SAM identifier and can restore the tag
+without first writing private. If private data was read but public restoration
+is unconfirmed, Seader still processes and displays the credential, warns that
+the tag may remain private, and offers a later relock visit. A confirmed public
+state requires readback; the QT write acknowledgment alone is insufficient.
+
 The current bench credential is `E280110500007238000078C6F76308D8`. Its SAM exchange and
 module replies are in `tools/fixtures/uhf_current_test_credential_sam.json`. That is
 the only diversified access password added as a test vector.

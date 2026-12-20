@@ -1,4 +1,7 @@
 import unittest
+from pathlib import Path
+import subprocess
+import sys
 
 from tools import hardware_exerciser_capture as capture
 
@@ -6,6 +9,15 @@ from tools import hardware_exerciser_capture as capture
 class HardwareExerciserCaptureCliTests(unittest.TestCase):
     def setUp(self) -> None:
         self.parser = capture.create_parser()
+
+    def test_direct_cli_starts_without_pyserial(self) -> None:
+        script = Path(capture.__file__)
+        result = subprocess.run(
+            [sys.executable, "-S", str(script), "--help"],
+            capture_output=True, text=True, check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("usage:", result.stdout)
 
     def test_legacy_raw_invocation_is_preserved(self) -> None:
         args = self.parser.parse_args(
