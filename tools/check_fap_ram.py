@@ -3,10 +3,27 @@
 
 import argparse
 from pathlib import Path
+import platform
+import shutil
 import subprocess
+import sys
 
 
 SECTIONS = (".text", ".rodata", ".data", ".bss")
+
+
+def resolve_tool(name):
+    found = shutil.which(name)
+    if found:
+        return found
+    toolchains = Path.home() / ".ufbt" / "toolchain"
+    for directory in (toolchains / "current", toolchains / f"{platform.machine()}-{sys.platform}"):
+        bundled = directory / "bin" / name
+        if bundled.is_file():
+            return str(bundled)
+    raise FileNotFoundError(f"{name} is missing from PATH and ufbt's toolchain")
+
+
 LIMITS = {
     "normal": {
         "seader": 80 * 1024,
@@ -51,21 +68,23 @@ def main():
     args = parser.parse_args()
 
     failed = False
+    size_tool = resolve_tool(args.size_tool)
     for app, limit in LIMITS[args.variant].items():
         path = args.elf_dir / f"{app}_d.elf"
-        sizes = loaded_bytes(path, args.size_tool)
+        sizes = loaded_bytes(path, size_tool)
         total = sum(sizes.values())
         print(f"{args.variant} {app}: {total} / {limit} bytes {sizes}")
         failed |= total > limit
     if failed:
         raise SystemExit("Loaded-section budget exceeded")
 
-    symbols = defined_symbols(args.elf_dir / "seader_d.elf", args.nm_tool)
+    nm_tool = resolve_tool(args.nm_tool)
+    symbols = defined_symbols(args.elf_dir / "seader_d.elf", nm_tool)
     if "seader_trace" in symbols:
         raise SystemExit("Trace logging must be explicitly enabled outside CI builds")
     if "loclass_iclass_calc_div_key" in symbols or "tc_des_cipher_block" in symbols:
         raise SystemExit("Picopass crypto must reside in the loclass plugin")
-    plugin_symbols = defined_symbols(args.elf_dir / "plugin_loclass_d.elf", args.nm_tool)
+    plugin_symbols = defined_symbols(args.elf_dir / "plugin_loclass_d.elf", nm_tool)
     if "loclass_iclass_calc_div_key" not in plugin_symbols:
         raise SystemExit("Loclass plugin is missing Picopass diversification")
     resource_enabled = "seader_resource_instrumentation_checkpoint" in symbols
