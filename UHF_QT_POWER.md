@@ -48,8 +48,20 @@ handles volatile QT incorrectly.
 A safe control wrote the already active public QT control `0x4000` with Persistence
 `1` on this bench tag. The M100 returned `E6/00`, and QT Read remained `0x4000`
 before and after. This confirms that the same tag, password, selection, and M100 QT
-write path can produce success with Persistence `1`; it does not test a permanent
-profile change. No permanent private write was made.
+write path can produce success with Persistence `1`; by itself it does not test a
+permanent profile change.
+
+With explicit bench authorization, a persistent private write (`Persistence=1`,
+`control=0x0000`) was then tested on this current credential. The module replied
+`E6/00`; QT Read returned `0x0000` with private EPC `31313130323139323938382D`.
+Private TID and 62 User bytes were read successfully. The first persistent public
+restore write (`0x4000`) succeeded. QT Read returned the original public EPC and
+`0x4000`, both before and after an acknowledged RF-off boundary. The complete
+exchange is in `lib/host_tests/vectors/uhf_current_test_credential_persistent_roundtrip.json`.
+The test confirms tag compatibility, the password, and M100 support for persistent
+profile changes on this credential. It does not resolve why Persistence `0` loses
+its state before the next command. Production reads must still use temporary QT;
+the persistent round trip is a bench diagnostic, not a safe customer fallback.
 
 The Monza 4QT datasheet places TID in private-map words 0–5 and public EPC in EPC-bank
 words 6–11. The earlier 12-word TID read crossed that boundary; Seader now uses the
