@@ -1,0 +1,106 @@
+[
+  {
+    "name": "rf_off_start",
+    "request": "bb00b0000100b17e",
+    "raw": "bb01b0000100b27e",
+    "frames": [
+      "bb01b0000100b27e"
+    ]
+  },
+  {
+    "name": "region_us",
+    "request": "bb00080000087e",
+    "raw": "bb01080001020c7e",
+    "frames": [
+      "bb01080001020c7e"
+    ]
+  },
+  {
+    "name": "power_20_dbm",
+    "request": "bb00b70000b77e",
+    "raw": "bb01b7000207d0917e",
+    "frames": [
+      "bb01b7000207d0917e"
+    ]
+  },
+  {
+    "name": "hopping_on",
+    "request": "bb00ad0001ffad7e",
+    "raw": "bb01ad000100af7e",
+    "frames": [
+      "bb01ad000100af7e"
+    ]
+  },
+  {
+    "name": "combined_epc_tid_one_round",
+    "request": "bb009a0003220001c07e",
+    "raw": "bb01ff000117187e",
+    "frames": [
+      "bb01ff000117187e"
+    ]
+  },
+  {
+    "name": "stop_inventory",
+    "request": "bb00280000287e",
+    "raw": "bb01280001002a7e",
+    "frames": [
+      "bb01280001002a7e"
+    ]
+  },
+  {
+    "name": "combined_epc_tid_sdk_frame",
+    "request": "bb009a000322ffffbd7e",
+    "raw": "bb01ff000117187e",
+    "frames": [
+      "bb01ff000117187e"
+    ]
+  },
+  {
+    "name": "stop_inventory_after_sdk_frame",
+    "request": "bb00280000287e",
+    "raw": "bb01280001002a7e",
+    "frames": [
+      "bb01280001002a7e"
+    ]
+  },
+  {
+    "name": "buffered_tag_count",
+    "request": "bb00ce0000ce7e",
+    "raw": "bb01ff000117187e",
+    "frames": [
+      "bb01ff000117187e"
+    ]
+  },
+  {
+    "name": "buffered_first_record_without_count",
+    "request": "bb00cc0003000001d07e",
+    "raw": "bb01ff000117187e",
+    "frames": [
+      "bb01ff000117187e"
+    ]
+  },
+  {
+    "name": "buzzer_zero_payload_query",
+    "request": "bb00990000997e",
+    "raw": "bb01ff000117187e",
+    "frames": [
+      "bb01ff000117187e"
+    ]
+  },
+  {
+    "name": "stop_inventory_final",
+    "request": "bb00280000287e",
+    "raw": "bb01280001002a7e",
+    "frames": [
+      "bb01280001002a7e"
+    ]
+  },
+  {
+    "name": "rf_off_final",
+    "request": "bb00b0000100b17e",
+    "raw": "bb01b0000100b27e",
+    "frames": [
+      "bb01b0000100b27e"
+    ]
+  }
+]

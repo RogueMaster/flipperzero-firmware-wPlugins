@@ -49,6 +49,17 @@ autonomous inventory, with the setting retained across power loss. With RF off,
 frame was not sent because this firmware rejected the stop frame. The raw
 exchange is in `lib/host_tests/vectors/yrm100_autonomous_inventory_rejected.json`.
 
+The YRM100 handheld SDK also has OEM MagicRF-style commands: `9A` combined
+EPC+TID inventory, `CE` buffered-tag count, `CC` indexed buffered-tag retrieval,
+and `99` buzzer control. The SDK supplies a `9A 22 FF FF` request and a `28`
+stop; the inferred one-round form is `9A 22 00 01`. On the attached M100 V2.3.5,
+both `9A` forms, `CE`, `CC 00 00 01`, and a zero-payload `99` query all returned
+`FF/17`. `28` still acknowledged. The SDK evidences `99` write forms; it does
+not establish a zero-payload read form. These results are in
+`lib/host_tests/vectors/yrm100_handheld_extensions_rejected.json`. The handheld's
+`SetReaderMode` power control uses a separate VANCH packet format, not the
+module's `BB ... 7E` UART protocol.
+
 At 26 dBm with US hopping still enabled, power readback was `0x0A28`. The reported
 channel changed from `0x2E` to `0x25` to `0x1C` during the QT sequence. The volatile
 write again acknowledged, but its immediate readback was `0x4000` and private reads
