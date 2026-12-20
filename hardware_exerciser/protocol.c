@@ -57,10 +57,12 @@ HxFrameState
 
     /* The CCID payload length does not include the wire preamble or final LRC byte. */
     const uint32_t payload_len = hx_read_le32(&data[3]);
+#if SIZE_MAX < UINT64_MAX
     if((size_t)payload_len > SIZE_MAX - (HX_WIRE_HEADER_LEN + 1U)) {
         /* Guard against size_t overflow before building the full frame length. */
         return HxFrameStateInvalidLength;
     }
+#endif
 
     const size_t total_len = HX_WIRE_HEADER_LEN + (size_t)payload_len + 1U;
     if(total_len > max_frame_len) {

@@ -1,45 +1,89 @@
 name: "FAP: Build, test, and lint"
 on: [push, pull_request]
+
 jobs:
-  ufbt-build-action:
+  host-coverage:
+    name: Host tests and coverage
     runs-on: ubuntu-latest
-    name: 'ufbt: Build for release branch'
     steps:
-      - name: Checkout
-        uses: actions/checkout@v3
+      - uses: actions/checkout@v3
         with:
           submodules: 'true'
-      - name: Setup ufbt
-        uses: flipperdevices/flipperzero-ufbt-action@v0.1.2
+      - run: sudo apt-get update && sudo apt-get install -y clang llvm
+      - run: make test-host-coverage
+
+  host-sanitizer:
+    name: Host sanitizer tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+        with:
+          submodules: 'true'
+      - run: make test-host-sanitize
+
+  python-tests:
+    name: Python replay and recovery tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+        with:
+          submodules: 'true'
+      - run: make test-python
+
+  integrations:
+    name: ASN.1 and runtime integrations
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+        with:
+          submodules: 'true'
+      - run: make test-asn1-integration test-runtime-integration
+
+  normal-build:
+    name: Normal FAP and RAM budget
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+        with:
+          submodules: 'true'
+      - uses: flipperdevices/flipperzero-ufbt-action@v0.1.2
         with:
           sdk-channel: release
           task: setup
-      - name: Install host coverage tools
-        run: sudo apt-get update && sudo apt-get install -y clang llvm
-      - name: Run host tests and coverage gate
-        run: make test-host-coverage
-      - name: Run host sanitizer tests
-        run: make test-host-sanitize
-      - name: Run Python replay and recovery tests
-        run: make test-python
-      - name: Run integration tests
-        run: make test-asn1-integration test-runtime-integration
-      - name: Build with ufbt
-        uses: flipperdevices/flipperzero-ufbt-action@v0.1.2
+      - uses: flipperdevices/flipperzero-ufbt-action@v0.1.2
         id: build-app
         with:
           skip-setup: true
           sdk-channel: release
-      - name: Check normal app RAM sections
-        run: python3 tools/check_fap_ram.py normal
-      - name: Upload app artifacts
-        uses: actions/upload-artifact@v4
+      - run: python3 tools/check_fap_ram.py normal
+      - uses: actions/upload-artifact@v4
         with:
           name: ${{ github.event.repository.name }}-${{ steps.build-app.outputs.suffix }}
           path: ${{ steps.build-app.outputs.fap-artifacts }}
-      - name: Build diagnostic app and check RAM sections
-        run: |
-          SEADER_USB_TEST_MODE=1 SEADER_RESOURCE_TRANSITION_LOG=1 ufbt
-          python3 tools/check_fap_ram.py diagnostic
-      - name: Lint sources
-        run: ufbt lint
+
+  diagnostic-build:
+    name: Diagnostic FAP and RAM budget
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+        with:
+          submodules: 'true'
+      - uses: flipperdevices/flipperzero-ufbt-action@v0.1.2
+        with:
+          sdk-channel: release
+          task: setup
+      - run: SEADER_USB_TEST_MODE=1 SEADER_RESOURCE_TRANSITION_LOG=1 ufbt
+      - run: python3 tools/check_fap_ram.py diagnostic
+
+  lint:
+    name: Source lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+        with:
+          submodules: 'true'
+      - uses: flipperdevices/flipperzero-ufbt-action@v0.1.2
+        with:
+          sdk-channel: release
+          task: setup
+      - run: ufbt lint
