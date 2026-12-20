@@ -65,6 +65,11 @@ bool seader_uhf_plugin_handle_i2c_command(Seader* seader, const I2CCommand_t* i2
         }
         break;
     case UHFModuleCommand_PR_uhfModuleCommandGetPrivateData: {
+        if(seader->uhf_read_mode == SeaderUhfReadModeRelock) {
+            seader->uhf_relock_success = plugin->relock_only(plugin_ctx);
+            ASN_STRUCT_FREE_CONTENTS_ONLY(asn_DEF_Response, &response);
+            return false; /* The SAM conversation ends without releasing private data. */
+        }
         uint8_t sam_tid[SEADER_UHF_TRACE_TID_LEN] = {0};
         uint8_t sam_user_data[SEADER_UHF_SAM_USER_DATA_LEN] = {0};
         size_t sam_tid_len = 0U;

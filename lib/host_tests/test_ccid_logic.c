@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include <string.h>
 
 #include "ccid_logic.h"
 #include "munit.h"
@@ -22,6 +23,15 @@ static MunitResult test_sec1210_atr_t1_parameters(
     munit_assert_true(seader_ccid_t1_parameters_from_atr(shifted, sizeof(shifted), &t1));
     munit_assert_uint8(t1.ifsc, ==, 0xFE);
     munit_assert_false(seader_ccid_t1_parameters_from_atr(atr, 5U, &t1));
+    const uint8_t with_global_ta2_tb2[] = {0x3B, 0x80, 0xB1, 0x10, 0x77, 0x31, 0x40, 0x33, 0x00};
+    munit_assert_true(seader_ccid_t1_parameters_from_atr(
+        with_global_ta2_tb2, sizeof(with_global_ta2_tb2), &t1));
+    munit_assert_uint8(t1.ifsc, ==, 0x40);
+    munit_assert_uint8(t1.wait_ints, ==, 0x33);
+    uint8_t invalid_ifsc[sizeof(with_global_ta2_tb2)];
+    memcpy(invalid_ifsc, with_global_ta2_tb2, sizeof(invalid_ifsc));
+    invalid_ifsc[6] = 0xFFU;
+    munit_assert_false(seader_ccid_t1_parameters_from_atr(invalid_ifsc, sizeof(invalid_ifsc), &t1));
     return MUNIT_OK;
 }
 

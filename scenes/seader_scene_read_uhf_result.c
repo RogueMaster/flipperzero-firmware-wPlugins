@@ -29,24 +29,35 @@ void seader_scene_read_uhf_result_on_enter(void* context) {
     FuriString* line3 = seader->temp_string3;
 
     widget_reset(widget);
-    furi_string_printf(
-        line1, "UHF %s", seader->uhf_result_label[0] ? seader->uhf_result_label : "Data");
+    const bool relock = seader->uhf_read_mode == SeaderUhfReadModeRelock;
+    if(relock) {
+        furi_string_set(line1, seader->uhf_relock_success ? "Tag relocked" : "Relock unconfirmed");
+    } else {
+        furi_string_printf(
+            line1, "UHF %s", seader->uhf_result_label[0] ? seader->uhf_result_label : "Data");
+    }
     furi_string_reset(line2);
     furi_string_reset(line3);
 
     // 12 bytes a line: a 96-bit EPC or TID fits on one
-    for(size_t i = 0; i < seader->uhf_result_len; i++) {
+    for(size_t i = 0; !relock && i < seader->uhf_result_len; i++) {
         FuriString* target = i < 12U ? line2 : line3;
         furi_string_cat_printf(target, "%02X", seader->uhf_result_data[i]);
     }
-    if(seader->uhf_result_len == 0U) {
+    if(relock) {
+        furi_string_set(line2, seader->uhf_relock_success ?
+                                   "Public mode confirmed" : "Keep tag in field");
+        if(!seader->uhf_relock_success) furi_string_set(line3, "Retry relock");
+        else notification_message(seader->notifications, &sequence_success);
+    } else if(seader->uhf_result_len == 0U) {
         furi_string_set(line2, "Read failed");
     } else {
         notification_message(seader->notifications, &sequence_success);
     }
 
     widget_add_button_element(
-        widget, GuiButtonTypeLeft, "Retry", seader_scene_read_uhf_result_widget_callback, seader);
+        widget, GuiButtonTypeLeft, relock ? "Relock" : "Retry",
+        seader_scene_read_uhf_result_widget_callback, seader);
     widget_add_button_element(
         widget, GuiButtonTypeRight, "Back", seader_scene_read_uhf_result_widget_callback, seader);
     widget_add_string_element(

@@ -3,7 +3,7 @@
 #include "../uhf_module.h"
 
 #define UHF_PLUGIN_APP_ID      "plugin_uhf"
-#define UHF_PLUGIN_API_VERSION 6
+#define UHF_PLUGIN_API_VERSION 7
 
 typedef struct {
     const char* name;
@@ -25,4 +25,5 @@ typedef struct {
     SeaderUhfScanResult (*inventory_tag)(void* plugin_ctx, uint8_t supported_families);
     bool (*set_access_password)(void* plugin_ctx, const uint8_t* key, size_t key_len);
     bool (*read_private_data)(void* plugin_ctx);
+    bool (*relock_only)(void* plugin_ctx);
 } PluginUhf;

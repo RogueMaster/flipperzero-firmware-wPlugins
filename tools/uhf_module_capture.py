@@ -130,7 +130,9 @@ def main() -> None:
     output_path = args.output or (
         "build/uhf_vectors/capture-" +
         datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S.%fZ") + ".json")
-    os.makedirs(os.path.dirname(output_path), exist_ok=True)
+    output_dir = os.path.dirname(output_path)
+    if output_dir:
+        os.makedirs(output_dir, exist_ok=True)
     fd = os.open(output_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     with os.fdopen(fd, "w") as output:
         json.dump(captured, output, indent=2)

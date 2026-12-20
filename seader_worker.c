@@ -554,22 +554,31 @@ static void seader_worker_uhf_reading(Seader* seader) {
     SeaderWorker* seader_worker = seader->worker;
     SeaderWorkerEvent event = SeaderWorkerEventFail;
     bool finished = false;
+    seader->uhf_relock_success = false;
 
     SEADER_LOG_I(TAG, "UHF reading loop started mode=%d", seader->uhf_read_mode);
     if(!seader->plugin_uhf || !seader->uhf_plugin_ctx) return;
     const uint8_t supported_families =
         (seader->snmp_probe.has_monza4qt ? SEADER_UHF_FAMILY_MONZA4QT : 0U) |
         (seader->snmp_probe.has_higgs3 ? SEADER_UHF_FAMILY_HIGGS3 : 0U);
-    if(seader->snmp_probe.stage != SeaderUhfSnmpProbeStageDone || !supported_families) {
+    if((seader->uhf_read_mode == SeaderUhfReadModeSio ||
+        seader->uhf_read_mode == SeaderUhfReadModeRelock) &&
+       (seader->snmp_probe.stage != SeaderUhfSnmpProbeStageDone || !supported_families)) {
         strlcpy(seader->read_error, "SAM lacks UHF config", sizeof(seader->read_error));
         if(seader_worker->callback) seader_worker->callback(event, seader_worker->context);
         return;
     }
     seader->plugin_uhf->request_stop(seader->uhf_plugin_ctx, false);
+    const uint8_t scan_families = (seader->uhf_read_mode == SeaderUhfReadModeSio ||
+                                   seader->uhf_read_mode == SeaderUhfReadModeRelock) ?
+                                      supported_families :
+                                      (seader->uhf_read_mode == SeaderUhfReadModeEpc ?
+                                           SEADER_UHF_SCAN_GENERIC_EPC :
+                                           SEADER_UHF_SCAN_GENERIC_TID);
     uint8_t scan_errors = 0U;
     while(seader_worker->state == SeaderWorkerStateUhfReading && !finished) {
         const SeaderUhfScanResult scan =
-            seader->plugin_uhf->inventory_tag(seader->uhf_plugin_ctx, supported_families);
+            seader->plugin_uhf->inventory_tag(seader->uhf_plugin_ctx, scan_families);
         if(scan != SeaderUhfScanNone) seader_trace(TAG, "uhf scan result=%u", scan);
         if(scan == SeaderUhfScanMultiple) {
             strlcpy(seader->read_error, "Multiple UHF tags\nRemove extras", sizeof(seader->read_error));
@@ -619,8 +628,8 @@ static void seader_worker_uhf_reading(Seader* seader) {
 
         SeaderCredential* credential = seader->credential;
         credential->type = SeaderCredentialTypeUhf;
-        size_t diversifier_len = tag->epc_len;
-        const uint8_t* diversifier = tag->epc;
+        size_t diversifier_len = tag->public_epc_len;
+        const uint8_t* diversifier = tag->public_epc;
         if(diversifier_len > sizeof(credential->diversifier)) {
             diversifier += diversifier_len - sizeof(credential->diversifier);
             diversifier_len = sizeof(credential->diversifier);
@@ -665,6 +674,10 @@ static void seader_worker_uhf_reading(Seader* seader) {
                 seader_process_success_response_i(seader, queued->buf, queued_len, true, NULL);
             seader_worker_release_apdu_slot(seader_worker, slot_index);
             if(!handled) {
+                if(seader->uhf_read_mode == SeaderUhfReadModeRelock &&
+                   seader->uhf_relock_success) {
+                    break;
+                }
                 SEADER_LOG_W(TAG, "UHF SAM message not handled len=%u", (unsigned)queued_len);
                 strlcpy(seader->read_error, "Unexpected SAM message", sizeof(seader->read_error));
                 break;
@@ -674,13 +687,16 @@ static void seader_worker_uhf_reading(Seader* seader) {
         if(seader_worker->stage == SeaderPollerEventTypeComplete) {
             event = SeaderWorkerEventSuccess;
         }
+        if(seader->uhf_read_mode == SeaderUhfReadModeRelock && seader->uhf_relock_success) {
+            event = SeaderWorkerEventSuccess;
+        }
         if(seader->plugin_uhf->relock_pending(seader->uhf_plugin_ctx)) {
             SEADER_LOG_W(TAG, "UHF public profile not confirmed");
             event = SeaderWorkerEventFail;
             credential->bit_length = 0;
             strlcpy(
                 seader->read_error,
-                "Public state unclear\nRemove tag from field",
+                "Tag may be private\nKeep in field; Retry",
                 sizeof(seader->read_error));
         }
         SEADER_LOG_I(TAG, "UHF SIO read ended stage=%d", seader_worker->stage);

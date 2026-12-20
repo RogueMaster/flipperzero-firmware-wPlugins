@@ -25,12 +25,12 @@ bool seader_ccid_t1_parameters_from_atr(
             if(offset >= atr_len) return false;
             const uint8_t ta = atr[offset++];
             if(group == 1U) result.fi_di = ta;
-            else if(protocol == 1U) result.ifsc = ta;
+            else if(group > 2U && protocol == 1U) result.ifsc = ta;
         }
         if(presence & 2U) {
             if(offset >= atr_len) return false;
             const uint8_t tb = atr[offset++];
-            if(protocol == 1U) result.wait_ints = tb;
+            if(group > 2U && protocol == 1U) result.wait_ints = tb;
         }
         if(presence & 4U) {
             if(offset >= atr_len) return false;
@@ -50,7 +50,7 @@ bool seader_ccid_t1_parameters_from_atr(
         presence = td >> 4U;
         group++;
     } while(group < 8U);
-    if(!t1_seen || result.ifsc == 0U) return false;
+    if(!t1_seen || result.ifsc == 0U || result.ifsc == 0xFFU) return false;
     *out = result;
     return true;
 }

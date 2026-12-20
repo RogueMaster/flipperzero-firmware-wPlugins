@@ -95,6 +95,7 @@ SeaderUhfRadioPlan seader_uhf_plan_us_radio(uint8_t region, uint16_t power_cdbm)
         .set_region = region != SEADER_UHF_US_REGION,
         .set_power = power_cdbm != SEADER_UHF_NEAR_POWER_CDBM,
     };
+    plan.save_nv = plan.set_region || plan.set_power;
     return plan;
 }
 
@@ -123,30 +124,6 @@ bool seader_uhf_version_response_valid(const uint8_t* payload, size_t len, uint8
            payload[2] >= '0' && payload[2] <= '9';
 }
 
-bool seader_uhf_build_sam_csn_from_public_tid(
-    const uint8_t* public_tid,
-    size_t public_tid_len,
-    uint8_t* csn_out,
-    size_t csn_out_cap,
-    size_t* csn_out_len) {
-    static const uint8_t prefix[10] = {
-        0xE2U, 0x80U, 0x11U, 0x05U, 0x00U, 0x00U, 0x72U, 0x38U, 0x00U, 0x00U};
-
-    if(!public_tid || !csn_out || !csn_out_len || csn_out_cap < SEADER_UHF_NORMALIZED_CSN_LEN) {
-        return false;
-    }
-    if(public_tid_len < SEADER_UHF_TRACE_TID_LEN) return false;
-
-    for(size_t i = 0; i < sizeof(prefix); i++) {
-        csn_out[i] = prefix[i];
-    }
-    for(size_t i = 0; i < 6U; i++) {
-        csn_out[sizeof(prefix) + i] = public_tid[6U + i];
-    }
-    *csn_out_len = SEADER_UHF_NORMALIZED_CSN_LEN;
-    return true;
-}
-
 bool seader_uhf_build_sam_csn(
     const uint8_t* public_tid,
     size_t public_tid_len,
@@ -155,13 +132,8 @@ bool seader_uhf_build_sam_csn(
     uint8_t* csn_out,
     size_t csn_out_cap,
     size_t* csn_out_len) {
-    if(public_tid_len >= SEADER_UHF_TRACE_TID_LEN) {
-        return seader_uhf_build_sam_csn_from_public_tid(
-            public_tid, public_tid_len, csn_out, csn_out_cap, csn_out_len);
-    }
-
     if(!public_tid || !epc || !csn_out || !csn_out_len) return false;
-    if(public_tid_len != 4U || epc_len != 12U) return false;
+    if(public_tid_len < 4U || epc_len != 12U) return false;
     if(csn_out_cap < SEADER_UHF_NORMALIZED_CSN_LEN) return false;
 
     memcpy(csn_out, public_tid, 4U);
@@ -182,62 +154,82 @@ SeaderUhfPrivateReadPlan
     seader_uhf_plan_private_read(bool have_access_password, bool qt_known, uint16_t qt_control) {
     SeaderUhfPrivateReadPlan plan = {0};
 
-    if(have_access_password && qt_known && (qt_control & 0x4000U) != 0U) {
+    if(have_access_password && qt_known) {
         plan.can_read = true;
-        plan.should_unlock = true;
+        plan.should_unlock = (qt_control & 0x4000U) != 0U;
         plan.should_relock = true;
-        plan.mode = SeaderUhfPrivateReadModeUnlockThenRead;
+        plan.mode = plan.should_unlock ? SeaderUhfPrivateReadModeUnlockThenRead :
+                                         SeaderUhfPrivateReadModeDirect;
     }
 
     return plan;
 }
 
-bool seader_uhf_build_qt_peek_command(
+bool seader_uhf_build_qt_write_command(
     uint32_t access_password,
     uint16_t private_control,
     uint8_t out[SEADER_UHF_QT_COMMAND_LEN]) {
-    if(!out || access_password == 0U || (private_control & 0x4000U)) return false;
+    if(!out || access_password == 0U) return false;
     out[0] = (uint8_t)(access_password >> 24U);
     out[1] = (uint8_t)(access_password >> 16U);
     out[2] = (uint8_t)(access_password >> 8U);
     out[3] = (uint8_t)access_password;
     out[4] = 1U;
-    out[5] = 0U; /* Monza 4QT persistence bit: volatile */
+    out[5] = 1U; /* M100 drops RF between commands. */
     out[6] = (uint8_t)(private_control >> 8U);
     out[7] = (uint8_t)private_control;
     return true;
 }
 
-bool seader_uhf_run_peek_read(
+bool seader_uhf_run_private_transaction(
     void* context,
-    const SeaderUhfPeekOps* ops,
+    const SeaderUhfTransactionOps* ops,
+    bool initially_private,
+    bool read_data,
     uint8_t* tid,
     size_t tid_cap,
     size_t* tid_len,
     uint8_t* user,
     size_t user_cap,
-    size_t* user_len) {
-    if(!ops || !ops->read_control || !ops->peek_private || !ops->read_tid || !ops->read_user ||
-       !ops->restore_public || !ops->rf_idle || !tid || !tid_len || !user || !user_len) {
+    size_t* user_len,
+    bool* public_confirmed) {
+    if(!ops || !ops->read_control || !ops->write_private || !ops->verify_private ||
+       !ops->read_tid || !ops->read_user || !ops->verify_public || !ops->write_public ||
+       !ops->rf_idle || !tid || !tid_len || !user || !user_len || !public_confirmed)
         return false;
-    }
     *tid_len = 0U;
     *user_len = 0U;
+    *public_confirmed = false;
     uint16_t control = 0U;
-    bool attempted_peek = false;
-    bool read_ok = false;
-    if(ops->read_control(context, &control) && (control & 0x4000U)) {
-        attempted_peek = true; /* a lost reply can still mean the write took effect */
-        const uint16_t private_control = (uint16_t)(control & ~0x4000U);
-        if(ops->peek_private(context, private_control) &&
-           ops->read_tid(context, tid, tid_cap, tid_len) &&
-           ops->read_user(context, user, user_cap, user_len)) {
-            read_ok = true;
+    bool data_ok = false;
+    if(ops->read_control(context, &control) &&
+       ((control & 0x4000U) == 0U) == initially_private) {
+        const uint16_t public_control = (uint16_t)(control | 0x4000U);
+        if(!initially_private && read_data) {
+            /* The write may change the tag even if its E6 reply is lost. */
+            ops->write_private(context, (uint16_t)(control & ~0x4000U));
+        }
+        if(initially_private || read_data) {
+            if(ops->verify_private(context) && read_data &&
+               ops->read_tid(context, tid, tid_cap, tid_len) &&
+               ops->read_user(context, user, user_cap, user_len)) {
+                data_ok = true;
+            }
+        }
+        for(uint8_t attempt = 0U; attempt < 3U; attempt++) {
+            if(ops->verify_public(context, public_control)) {
+                *public_confirmed = true;
+                break;
+            }
+            if(initially_private || read_data) ops->write_public(context, public_control);
+            if(ops->verify_public(context, public_control)) {
+                *public_confirmed = true;
+                break;
+            }
         }
     }
-    bool restored = !attempted_peek || ops->restore_public(context);
     const bool idle = ops->rf_idle(context);
-    if(!read_ok || !restored || !idle) {
+    if(!*public_confirmed || !idle || (read_data && !data_ok)) {
         *tid_len = 0U;
         *user_len = 0U;
         return false;

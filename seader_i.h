@@ -171,6 +171,7 @@ struct Seader {
     const PluginUhf* plugin_uhf;
     void* uhf_plugin_ctx;
     SeaderUhfReadMode uhf_read_mode;
+    bool uhf_relock_success;
     uint8_t uhf_result_data[SEADER_UHF_TID_MAX_LEN];
     size_t uhf_result_len;
     char uhf_result_label[8];

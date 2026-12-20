@@ -130,19 +130,22 @@ static MunitResult test_live_two_tag_shape_selects_only_supported_family(
     return MUNIT_OK;
 }
 
-static MunitResult test_build_sam_csn_from_public_tid(const MunitParameter params[], void* fixture) {
+static MunitResult test_build_sam_csn_from_private_tid_and_public_epc(const MunitParameter params[], void* fixture) {
     (void)params;
     (void)fixture;
 
-    const uint8_t public_tid[12] =
-        {0xE2, 0x80, 0x11, 0x05, 0x00, 0x00, 0x7A, 0x9C, 0xF7, 0x50, 0x08, 0xD8};
+    const uint8_t private_tid[12] =
+        {0xE2, 0x80, 0x11, 0x05, 0x20, 0x00, 0x7A, 0x9C, 0xF7, 0x50, 0x08, 0xD8};
+    const uint8_t public_epc[12] =
+        {0x00, 0x00, 0x72, 0x38, 0x00, 0x00, 0x7A, 0x9C, 0xF7, 0x50, 0x08, 0xD8};
     const uint8_t expected[16] =
         {0xE2, 0x80, 0x11, 0x05, 0x00, 0x00, 0x72, 0x38, 0x00, 0x00, 0x7A, 0x9C, 0xF7, 0x50, 0x08, 0xD8};
     uint8_t actual[SEADER_UHF_NORMALIZED_CSN_LEN] = {0};
     size_t actual_len = 0U;
 
-    munit_assert_true(seader_uhf_build_sam_csn_from_public_tid(
-        public_tid, sizeof(public_tid), actual, sizeof(actual), &actual_len));
+    munit_assert_true(seader_uhf_build_sam_csn(
+        private_tid, sizeof(private_tid), public_epc, sizeof(public_epc), actual,
+        sizeof(actual), &actual_len));
     munit_assert_size(actual_len, ==, sizeof(expected));
     munit_assert_memory_equal(sizeof(expected), actual, expected);
     return MUNIT_OK;
@@ -173,9 +176,9 @@ static MunitResult test_private_read_plan_already_unlocked(const MunitParameter 
     (void)fixture;
 
     SeaderUhfPrivateReadPlan plan = seader_uhf_plan_private_read(true, true, 0x0000U);
-    munit_assert_false(plan.can_read);
+    munit_assert_true(plan.can_read);
     munit_assert_false(plan.should_unlock);
-    munit_assert_false(plan.should_relock);
+    munit_assert_true(plan.should_relock);
     return MUNIT_OK;
 }
 
@@ -200,15 +203,16 @@ static MunitResult test_private_read_plan_without_password(const MunitParameter 
     return MUNIT_OK;
 }
 
-static MunitResult test_qt_peek_command_is_volatile(const MunitParameter params[], void* fixture) {
+static MunitResult test_qt_write_command_is_persistent(const MunitParameter params[], void* fixture) {
     (void)params;
     (void)fixture;
     uint8_t payload[SEADER_UHF_QT_COMMAND_LEN] = {0};
-    munit_assert_true(seader_uhf_build_qt_peek_command(0x12345678U, 0x8000U, payload));
-    const uint8_t expected[] = {0x12U, 0x34U, 0x56U, 0x78U, 0x01U, 0x00U, 0x80U, 0x00U};
+    munit_assert_true(seader_uhf_build_qt_write_command(0x12345678U, 0x8000U, payload));
+    const uint8_t expected[] = {0x12U, 0x34U, 0x56U, 0x78U, 0x01U, 0x01U, 0x80U, 0x00U};
     munit_assert_memory_equal(sizeof(expected), payload, expected);
-    munit_assert_false(seader_uhf_build_qt_peek_command(0U, 0U, payload));
-    munit_assert_false(seader_uhf_build_qt_peek_command(0x12345678U, 0x4000U, payload));
+    munit_assert_true(seader_uhf_build_qt_write_command(0x12345678U, 0xC000U, payload));
+    munit_assert_uint8(payload[5], ==, 1U);
+    munit_assert_false(seader_uhf_build_qt_write_command(0U, 0U, payload));
     return MUNIT_OK;
 }
 
@@ -219,9 +223,11 @@ static MunitResult test_us_radio_plan_from_live_module(const MunitParameter para
     SeaderUhfRadioPlan plan = seader_uhf_plan_us_radio(0x01U, 0x0A28U);
     munit_assert_true(plan.set_region);
     munit_assert_true(plan.set_power);
+    munit_assert_true(plan.save_nv);
     plan = seader_uhf_plan_us_radio(0x02U, 0x07D0U);
     munit_assert_false(plan.set_region);
     munit_assert_false(plan.set_power);
+    munit_assert_false(plan.save_nv);
     return MUNIT_OK;
 }
 
@@ -257,119 +263,122 @@ static MunitResult test_module_version_subtypes(const MunitParameter params[], v
 }
 
 typedef struct {
-    uint8_t events[8];
-    size_t count;
-    bool peek_ok;
-    bool tid_ok;
-    bool user_ok;
-    bool restore_ok;
-    bool idle_ok;
-    bool first_control_ok;
-    uint16_t second_control;
-} PeekTrace;
+    bool private_map;
+    bool private_write_fails;
+    bool private_reply_lost;
+    bool public_reply_lost;
+    bool read_fails;
+    bool present;
+    uint8_t public_write_failures;
+    uint8_t public_write_count;
+    uint8_t private_write_count;
+    uint16_t sr;
+} QtTransactionFake;
 
-static bool peek_read_control(void* context, uint16_t* control) {
-    PeekTrace* trace = context;
-    trace->events[trace->count++] = 1U;
-    if(trace->count == 1U && !trace->first_control_ok) return false;
-    *control = trace->count == 1U ? 0xC000U : trace->second_control;
+static bool transaction_control(void* context, uint16_t* control) {
+    QtTransactionFake* fake = context;
+    if(!fake->present) return false;
+    *control = fake->sr | (fake->private_map ? 0U : 0x4000U);
     return true;
 }
 
-static bool peek_write(void* context, uint16_t control) {
-    PeekTrace* trace = context;
-    trace->events[trace->count++] = 2U;
-    munit_assert_uint16(control, ==, 0x8000U);
-    return trace->peek_ok;
+static bool transaction_private_write(void* context, uint16_t control) {
+    QtTransactionFake* fake = context;
+    fake->private_write_count++;
+    munit_assert_uint16(control, ==, fake->sr);
+    if(fake->private_write_fails || !fake->present) return false;
+    fake->private_map = true;
+    return !fake->private_reply_lost;
 }
 
-static bool peek_tid(void* context, uint8_t* out, size_t cap, size_t* len) {
-    PeekTrace* trace = context;
-    trace->events[trace->count++] = 3U;
-    munit_assert_size(cap, >=, 1U);
+static bool transaction_private_verify(void* context) {
+    QtTransactionFake* fake = context;
+    return fake->present && fake->private_map;
+}
+
+static bool transaction_tid(void* context, uint8_t* out, size_t cap, size_t* len) {
+    QtTransactionFake* fake = context;
+    if(!fake->present || fake->read_fails || cap < 1U) return false;
     out[0] = 0xE2U;
     *len = 1U;
-    return trace->tid_ok;
+    return true;
 }
 
-static bool peek_user(void* context, uint8_t* out, size_t cap, size_t* len) {
-    PeekTrace* trace = context;
-    trace->events[trace->count++] = 4U;
-    munit_assert_size(cap, >=, 1U);
+static bool transaction_user(void* context, uint8_t* out, size_t cap, size_t* len) {
+    QtTransactionFake* fake = context;
+    if(!fake->present || fake->read_fails || cap < 1U) return false;
     out[0] = 0x30U;
     *len = 1U;
-    return trace->user_ok;
+    return true;
 }
 
-static bool peek_restore(void* context) {
-    PeekTrace* trace = context;
-    trace->events[trace->count++] = 5U;
-    return trace->restore_ok;
+static bool transaction_public_verify(void* context, uint16_t control) {
+    QtTransactionFake* fake = context;
+    munit_assert_uint16(control, ==, fake->sr | 0x4000U);
+    return fake->present && !fake->private_map;
 }
 
-static bool peek_idle(void* context) {
-    PeekTrace* trace = context;
-    trace->events[trace->count++] = 6U;
-    return trace->idle_ok;
-}
-
-static MunitResult test_peek_failure_cleanup(const MunitParameter params[], void* fixture) {
-    (void)params;
-    (void)fixture;
-    const SeaderUhfPeekOps ops = {
-        peek_read_control, peek_write, peek_tid, peek_user, peek_restore, peek_idle};
-    for(size_t fail_stage = 0U; fail_stage < 5U; fail_stage++) {
-        PeekTrace trace = {
-            .peek_ok = true, .tid_ok = true, .user_ok = true, .restore_ok = true,
-            .idle_ok = true, .first_control_ok = true, .second_control = 0x8000U};
-        if(fail_stage == 0U) trace.peek_ok = false;
-        if(fail_stage == 1U) trace.tid_ok = false;
-        if(fail_stage == 2U) trace.user_ok = false;
-        if(fail_stage == 3U) trace.restore_ok = false;
-        if(fail_stage == 4U) trace.idle_ok = false;
-        uint8_t tid[2] = {0}, user[2] = {0};
-        size_t tid_len = 9U, user_len = 9U;
-        munit_assert_false(seader_uhf_run_peek_read(
-            &trace, &ops, tid, sizeof(tid), &tid_len, user, sizeof(user), &user_len));
-        munit_assert_size(tid_len, ==, 0U);
-        munit_assert_size(user_len, ==, 0U);
-        munit_assert_uint8(trace.events[trace.count - 2U], ==, 5U);
-        munit_assert_uint8(trace.events[trace.count - 1U], ==, 6U);
+static bool transaction_public_write(void* context, uint16_t control) {
+    QtTransactionFake* fake = context;
+    fake->public_write_count++;
+    munit_assert_uint16(control, ==, fake->sr | 0x4000U);
+    if(!fake->present) return false;
+    if(fake->public_write_failures) {
+        fake->public_write_failures--;
+        return false;
     }
-    return MUNIT_OK;
+    fake->private_map = false;
+    return !fake->public_reply_lost;
 }
 
-static MunitResult test_peek_success_and_control_failures(const MunitParameter params[], void* fixture) {
+static bool transaction_idle(void* context) {
+    return ((QtTransactionFake*)context)->present;
+}
+
+static MunitResult test_persistent_transaction_recovery(const MunitParameter params[], void* fixture) {
     (void)params;
     (void)fixture;
-    const SeaderUhfPeekOps ops = {
-        peek_read_control, peek_write, peek_tid, peek_user, peek_restore, peek_idle};
-    PeekTrace trace = {
-        .peek_ok = true, .tid_ok = true, .user_ok = true, .restore_ok = true,
-        .idle_ok = true, .first_control_ok = true, .second_control = 0x8000U};
+    const SeaderUhfTransactionOps ops = {
+        transaction_control, transaction_private_write, transaction_private_verify,
+        transaction_tid, transaction_user, transaction_public_verify,
+        transaction_public_write, transaction_idle};
     uint8_t tid[2] = {0}, user[2] = {0};
     size_t tid_len = 0U, user_len = 0U;
-    munit_assert_true(seader_uhf_run_peek_read(
-        &trace, &ops, tid, sizeof(tid), &tid_len, user, sizeof(user), &user_len));
-    const uint8_t expected[] = {1U, 2U, 3U, 4U, 5U, 6U};
-    munit_assert_size(trace.count, ==, sizeof(expected));
-    munit_assert_memory_equal(sizeof(expected), trace.events, expected);
-    munit_assert_size(tid_len, ==, 1U);
-    munit_assert_size(user_len, ==, 1U);
+    bool confirmed = false;
 
-    trace = (PeekTrace){.first_control_ok = false, .idle_ok = true};
-    munit_assert_false(seader_uhf_run_peek_read(
-        &trace, &ops, tid, sizeof(tid), &tid_len, user, sizeof(user), &user_len));
-    munit_assert_size(trace.count, ==, 2U);
-    munit_assert_uint8(trace.events[1], ==, 6U);
+    QtTransactionFake fake = {
+        .present = true, .sr = 0x8000U, .private_reply_lost = true,
+        .public_reply_lost = true};
+    munit_assert_true(seader_uhf_run_private_transaction(
+        &fake, &ops, false, true, tid, sizeof(tid), &tid_len,
+        user, sizeof(user), &user_len, &confirmed));
+    munit_assert_true(confirmed);
+    munit_assert_false(fake.private_map);
+    munit_assert_uint8(fake.public_write_count, ==, 1U);
 
-    trace = (PeekTrace){
-        .peek_ok = true, .first_control_ok = true, .tid_ok = false,
-        .restore_ok = true, .idle_ok = true};
-    munit_assert_false(seader_uhf_run_peek_read(
-        &trace, &ops, tid, sizeof(tid), &tid_len, user, sizeof(user), &user_len));
-    munit_assert_uint8(trace.events[trace.count - 2U], ==, 5U);
-    munit_assert_uint8(trace.events[trace.count - 1U], ==, 6U);
+    fake = (QtTransactionFake){.present = true, .private_map = true,
+                               .public_write_failures = 3U};
+    munit_assert_false(seader_uhf_run_private_transaction(
+        &fake, &ops, true, true, tid, sizeof(tid), &tid_len,
+        user, sizeof(user), &user_len, &confirmed));
+    munit_assert_false(confirmed);
+    munit_assert_true(fake.private_map);
+    munit_assert_uint8(fake.public_write_count, ==, 3U);
+    munit_assert_size(tid_len, ==, 0U);
+    munit_assert_size(user_len, ==, 0U);
+    munit_assert_true(seader_uhf_run_private_transaction(
+        &fake, &ops, true, false, tid, sizeof(tid), &tid_len,
+        user, sizeof(user), &user_len, &confirmed));
+    munit_assert_true(confirmed);
+    munit_assert_false(fake.private_map);
+    munit_assert_uint8(fake.private_write_count, ==, 0U);
+
+    fake = (QtTransactionFake){.present = true, .read_fails = true};
+    munit_assert_false(seader_uhf_run_private_transaction(
+        &fake, &ops, false, true, tid, sizeof(tid), &tid_len,
+        user, sizeof(user), &user_len, &confirmed));
+    munit_assert_true(confirmed);
+    munit_assert_false(fake.private_map);
     return MUNIT_OK;
 }
 
@@ -441,18 +450,17 @@ static MunitTest test_uhf_logic_cases[] = {
     {(char*)"/private-map-epc-binding", test_private_map_public_epc_binds_tag, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/live-two-tag-shape", test_live_two_tag_shape_selects_only_supported_family, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/build-sam-csn-short-tid", test_build_sam_csn_from_short_tid_and_epc, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
-    {(char*)"/build-sam-csn", test_build_sam_csn_from_public_tid, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {(char*)"/build-sam-csn", test_build_sam_csn_from_private_tid_and_public_epc, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/classify-public", test_classify_public_tid, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/classify-private", test_classify_private_tid, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/plan-unlocked", test_private_read_plan_already_unlocked, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/plan-locked", test_private_read_plan_public_locked, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/plan-no-password", test_private_read_plan_without_password, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
-    {(char*)"/qt-peek-volatile", test_qt_peek_command_is_volatile, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {(char*)"/qt-write-persistent", test_qt_write_command_is_persistent, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/us-radio-plan", test_us_radio_plan_from_live_module, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/poll-buffer-view", test_live_poll_shape_as_buffer_view, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/version-subtype", test_module_version_subtypes, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
-    {(char*)"/peek-failure-cleanup", test_peek_failure_cleanup, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
-    {(char*)"/peek-success-control", test_peek_success_and_control_failures, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {(char*)"/persistent-transaction-recovery", test_persistent_transaction_recovery, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/normalize-private-data", test_normalize_private_data_for_sam, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {NULL, NULL, NULL, NULL, 0, NULL},
 };

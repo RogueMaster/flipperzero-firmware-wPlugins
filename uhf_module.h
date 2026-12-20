@@ -40,6 +40,9 @@ typedef struct {
 typedef struct {
     uint8_t epc[SEADER_UHF_EPC_MAX_LEN];
     size_t epc_len;
+    uint8_t public_epc[12];
+    size_t public_epc_len;
+    bool starting_private;
     uint8_t public_tid[SEADER_UHF_TID_MAX_LEN];
     size_t public_tid_len;
     uint8_t private_tid[SEADER_UHF_TID_MAX_LEN];
@@ -57,6 +60,7 @@ typedef enum {
     SeaderUhfReadModeSio,
     SeaderUhfReadModeEpc,
     SeaderUhfReadModeTid,
+    SeaderUhfReadModeRelock,
 } SeaderUhfReadMode;
 
 typedef enum {
@@ -98,4 +102,5 @@ const uint8_t* seader_uhf_get_version_raw(const SeaderUhf* uhf, size_t* version_
 SeaderUhfScanResult seader_uhf_inventory_tag(SeaderUhf* uhf, uint8_t supported_families);
 bool seader_uhf_set_access_password(SeaderUhf* uhf, const uint8_t* key, size_t key_len);
 bool seader_uhf_read_private_data(SeaderUhf* uhf);
+bool seader_uhf_relock_only(SeaderUhf* uhf);
 

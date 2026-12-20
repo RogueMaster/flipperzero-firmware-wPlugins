@@ -12,6 +12,8 @@
 #define SEADER_UHF_NEAR_POWER_CDBM   2000U
 #define SEADER_UHF_FAMILY_MONZA4QT   0x01U
 #define SEADER_UHF_FAMILY_HIGGS3     0x02U
+#define SEADER_UHF_SCAN_GENERIC_TID  0x40U
+#define SEADER_UHF_SCAN_GENERIC_EPC  0x80U
 #define SEADER_UHF_SCAN_EPC_MAX      32U
 
 typedef enum {
@@ -51,6 +53,7 @@ SeaderUhfScanResult seader_uhf_scan_observe_tag(
 typedef struct {
     bool set_region;
     bool set_power;
+    bool save_nv;
 } SeaderUhfRadioPlan;
 
 SeaderUhfRadioPlan seader_uhf_plan_us_radio(uint8_t region, uint16_t power_cdbm);
@@ -81,15 +84,7 @@ typedef struct {
     SeaderUhfPrivateReadMode mode;
 } SeaderUhfPrivateReadPlan;
 
-bool seader_uhf_build_sam_csn_from_public_tid(
-    const uint8_t* public_tid,
-    size_t public_tid_len,
-    uint8_t* csn_out,
-    size_t csn_out_cap,
-    size_t* csn_out_len);
-
-/* CSN for the SAM from what a tag shows before it is unlocked: the 12 byte TID when the
-   tag gives one, otherwise the 4 byte public TID followed by the 12 byte public EPC. */
+/* The SAM ID is base TID (4 bytes) + public EPC (12 bytes) in either QT map. */
 bool seader_uhf_build_sam_csn(
     const uint8_t* public_tid,
     size_t public_tid_len,
@@ -104,31 +99,37 @@ SeaderUhfTidView seader_uhf_classify_tid_view(const uint8_t* tid, size_t tid_len
 SeaderUhfPrivateReadPlan
     seader_uhf_plan_private_read(bool have_access_password, bool qt_known, uint16_t qt_control);
 
-/* QT Peek writes cache only. There is deliberately no persistent-write option. */
-bool seader_uhf_build_qt_peek_command(
+/* The M100 drops tag power between operations, so QT writes must persist. */
+bool seader_uhf_build_qt_write_command(
     uint32_t access_password,
     uint16_t private_control,
     uint8_t out[SEADER_UHF_QT_COMMAND_LEN]);
 
 typedef struct {
     bool (*read_control)(void* context, uint16_t* control);
-    bool (*peek_private)(void* context, uint16_t control);
+    bool (*write_private)(void* context, uint16_t control);
+    bool (*verify_private)(void* context);
     bool (*read_tid)(void* context, uint8_t* out, size_t cap, size_t* len);
     bool (*read_user)(void* context, uint8_t* out, size_t cap, size_t* len);
-    bool (*restore_public)(void* context);
+    bool (*verify_public)(void* context, uint16_t expected_control);
+    bool (*write_public)(void* context, uint16_t control);
     bool (*rf_idle)(void* context);
-} SeaderUhfPeekOps;
+} SeaderUhfTransactionOps;
 
-/* Never returns private data as usable until the public profile is confirmed. */
-bool seader_uhf_run_peek_read(
+/* A false write result is ambiguous. Verify the actual map before deciding whether to retry.
+   Public confirmation is returned separately so callers can warn even if the data read failed. */
+bool seader_uhf_run_private_transaction(
     void* context,
-    const SeaderUhfPeekOps* ops,
+    const SeaderUhfTransactionOps* ops,
+    bool initially_private,
+    bool read_data,
     uint8_t* tid,
     size_t tid_cap,
     size_t* tid_len,
     uint8_t* user,
     size_t user_cap,
-    size_t* user_len);
+    size_t* user_len,
+    bool* public_confirmed);
 
 bool seader_uhf_normalize_private_data_for_sam(
     const uint8_t* tid,

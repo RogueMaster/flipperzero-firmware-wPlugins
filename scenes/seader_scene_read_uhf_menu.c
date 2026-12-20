@@ -7,6 +7,7 @@ enum SubmenuIndex {
     SubmenuIndexSio,
     SubmenuIndexEpc,
     SubmenuIndexTid,
+    SubmenuIndexRelock,
     SubmenuIndexNoModule,
 };
 
@@ -49,6 +50,11 @@ void seader_scene_read_uhf_menu_on_enter(void* context) {
             SubmenuIndexTid,
             seader_scene_read_uhf_menu_submenu_callback,
             seader);
+        if(seader_scene_read_uhf_menu_sam_has_keys(seader)) {
+            submenu_add_item(
+                submenu, "Retry relock", SubmenuIndexRelock,
+                seader_scene_read_uhf_menu_submenu_callback, seader);
+        }
         submenu_set_selected_item(
             submenu, scene_manager_get_scene_state(seader->scene_manager, SeaderSceneReadUhfMenu));
     } else {
@@ -78,6 +84,9 @@ bool seader_scene_read_uhf_menu_on_event(void* context, SceneManagerEvent event)
             consumed = true;
         } else if(event.event == SubmenuIndexTid) {
             mode = SeaderUhfReadModeTid;
+            consumed = true;
+        } else if(event.event == SubmenuIndexRelock) {
+            if(seader_scene_read_uhf_menu_sam_has_keys(seader)) mode = SeaderUhfReadModeRelock;
             consumed = true;
         } else if(event.event == SubmenuIndexNoModule) {
             consumed = true;

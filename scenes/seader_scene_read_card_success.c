@@ -131,7 +131,12 @@ void seader_scene_read_card_success_on_enter(void* context) {
         AlignCenter,
         FontSecondary,
         furi_string_get_cstr(credential_str));
-    if(seader_sio_label_format(
+    if(credential->type == SeaderCredentialTypeUhf && credential->bit_length > 0) {
+        furi_string_set(sio_str, "Tag relocked");
+        widget_add_string_element(
+            widget, 64, 48, AlignCenter, AlignCenter, FontSecondary,
+            furi_string_get_cstr(sio_str));
+    } else if(seader_sio_label_format(
            credential->sio[0] == 0x30,
            seader_credential_is_picopass_sio_context(credential),
            credential->sio_start_block,

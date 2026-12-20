@@ -1,4 +1,12 @@
-# Temporary QT access on the M100
+# Monza 4QT access on the M100
+
+The product path now uses a persistent private write followed immediately by a
+persistent public write, with readback verification and bounded recovery. The
+manufacturer's M100 example and our bench measurements show that volatile QT
+state is lost between commands. **The user must keep the tag in the field until
+Seader confirms that it is relocked.** If confirmation fails, Retry relock uses
+a new SAM authorization. The live private-map capture is
+`lib/host_tests/vectors/uhf_current_test_credential_private_map.json`.
 
 The current bench credential is `E280110500007238000078C6F76308D8`. Its SAM exchange and
 module replies are in `lib/host_tests/vectors/uhf_current_test_credential_sam.json`. That is
@@ -128,20 +136,18 @@ restore write (`0x4000`) succeeded. QT Read returned the original public EPC and
 exchange is in `lib/host_tests/vectors/uhf_current_test_credential_persistent_roundtrip.json`.
 The test confirms tag compatibility, the password, and M100 support for persistent
 profile changes on this credential. It does not resolve why Persistence `0` loses
-its state before the next command. Production reads must still use temporary QT;
-the persistent round trip is a bench diagnostic, not a safe customer fallback.
+its state before the next command.
 
-The Monza 4QT datasheet places TID in private-map words 0–5 and public EPC in EPC-bank
-words 6–11. The earlier 12-word TID read crossed that boundary; Seader now uses the
-correct ranges and checks the public EPC before returning data to the SAM.
+The live vector confirms private TID in TID-bank words 0–5 and public EPC in
+TID-bank words 6–11. Both reads worked with an all-zero access-password field
+while private. The earlier EPC-bank address was wrong. Seader checks the stored
+public EPC against the scanned tag before returning data to the SAM.
 
 The supplied *Unit RFID-UHF Protocol EN*, sections 2.8, 2.23, and 2.36, defines separate
 Read, continuous carrier, and QT commands. `B0 FF` enables a continuous carrier test
-mode, but the live readback shows it does not preserve this
-credential's volatile QT state across those commands. The vendor demo asks operators
-to stop continuous inventory before other commands. A reader path that keeps the tag
-powered through QT and Read is still needed. Do not substitute a persistent QT write
-for a customer credential.
+mode, but the live readback shows it does not preserve this credential's volatile
+QT state across those commands. Persistent switching creates a real interval in
+which the tag is private, so the app must warn and verify restoration.
 
 The supplied *MagicRF M100/QM100 Communication Protocol V2.1*, section 4.2, says the
 power amplifier opens at the start of a single inventory and closes afterward. Its

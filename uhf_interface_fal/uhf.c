@@ -87,6 +87,10 @@ static bool plugin_uhf_read_private_data(void* plugin_ctx) {
     return seader_uhf_read_private_data(plugin_ctx);
 }
 
+static bool plugin_uhf_relock_only(void* plugin_ctx) {
+    return seader_uhf_relock_only(plugin_ctx);
+}
+
 static const PluginUhf plugin_uhf = {
     .name = "Plugin UHF",
     .probe = plugin_uhf_probe,
@@ -107,6 +111,7 @@ static const PluginUhf plugin_uhf = {
     .inventory_tag = plugin_uhf_inventory_tag,
     .set_access_password = plugin_uhf_set_access_password,
     .read_private_data = plugin_uhf_read_private_data,
+    .relock_only = plugin_uhf_relock_only,
 };
 
 static const FlipperAppPluginDescriptor plugin_uhf_descriptor = {
