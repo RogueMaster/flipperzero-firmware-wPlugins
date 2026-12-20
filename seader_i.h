@@ -31,13 +31,7 @@
 #include <lib/nfc/protocols/mf_classic/mf_classic_poller.h>
 #include <nfc/helpers/nfc_data_generator.h>
 
-// ASN1
-#include <asn_system.h>
-#include <asn_internal.h>
-#include <asn_codecs_prim.h>
-#include <asn_codecs.h>
-#include <asn_application.h>
-
+// Generated wire-layout declarations. No asn1c runtime is linked.
 #include <Payload.h>
 #include <FrameProtocol.h>
 

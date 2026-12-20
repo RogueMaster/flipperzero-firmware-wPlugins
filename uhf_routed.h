@@ -13,11 +13,12 @@ typedef enum {
 } SeaderUhfRoutedCommand;
 
 typedef struct {
-    uint8_t route_header[6];
-    uint8_t i2c_header[6];
+    // All spans borrow the input APDU until the synchronous handler returns.
+    const uint8_t* route_header;
+    const uint8_t* i2c_header;
     uint32_t bus_address;
     SeaderUhfRoutedCommand command;
-    uint8_t command_value[32];
+    const uint8_t* command_value;
     size_t command_value_len;
 } SeaderUhfRoutedFrame;
 

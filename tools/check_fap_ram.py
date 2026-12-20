@@ -97,6 +97,10 @@ def main():
 
     nm_tool = resolve_tool(args.nm_tool)
     symbols = defined_symbols(args.elf_dir / "seader_d.elf", nm_tool)
+    if any(name.startswith("asn_DEF_") for name in symbols) or any(
+        name in symbols for name in ("asn_decode", "der_encode_to_buffer", "OCTET_STRING_fromBuf")
+    ):
+        raise SystemExit("asn1c runtime or descriptors linked into the core")
     probe = defined_symbols(args.elf_dir / "plugin_snmp_d.elf", nm_tool)
     for name in ("seader_snmp_parse_response_view", "seader_uhf_snmp_probe_build_next_request"):
         if name in symbols or name not in probe:
@@ -104,6 +108,10 @@ def main():
     save_symbols = defined_symbols(args.elf_dir / "plugin_save_d.elf", nm_tool)
     if "plugin_save_ep" in symbols or "plugin_save_ep" not in save_symbols:
         raise SystemExit("Save writer must reside only in the save plugin")
+    uhf_symbols = defined_symbols(args.elf_dir / "plugin_uhf_d.elf", nm_tool)
+    for name in ("seader_uhf_plugin_try_routed_apdu", "seader_uhf_encode_response"):
+        if name in symbols or name not in uhf_symbols:
+            raise SystemExit(f"{name} must reside only in the UHF plugin")
     if "seader_trace" in symbols:
         raise SystemExit("Trace logging must be explicitly enabled outside CI builds")
     if "loclass_iclass_calc_div_key" in symbols or "tc_des_cipher_block" in symbols:

@@ -32,6 +32,7 @@ static MunitResult test_parse_set_access_password_trace(const MunitParameter par
     munit_assert_true(seader_uhf_routed_try_parse_apdu(apdu, sizeof(apdu), &frame));
     munit_assert_int(frame.command, ==, SeaderUhfRoutedCommandSetAccessPassword);
     munit_assert_size(frame.command_value_len, ==, sizeof(expected_password));
+    munit_assert_ptr_equal(frame.command_value, apdu + sizeof(apdu) - sizeof(expected_password));
     munit_assert_memory_equal(sizeof(expected_password), frame.command_value, expected_password);
     return MUNIT_OK;
 }

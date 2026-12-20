@@ -160,18 +160,14 @@ bool seader_uhf_routed_try_parse_apdu(
     if(!command_tlv_ok) return false;
 
     memset(frame_out, 0, sizeof(*frame_out));
-    for(size_t i = 0U; i < 6U; i++) {
-        frame_out->route_header[i] = apdu[i];
-        frame_out->i2c_header[i] = i2c_header_tlv.value[i];
-    }
+    frame_out->route_header = apdu;
+    frame_out->i2c_header = i2c_header_tlv.value;
     frame_out->bus_address = bus_addr;
     frame_out->command = seader_uhf_routed_map_command_tag(command_tag);
     if(frame_out->command == SeaderUhfRoutedCommandNone) return false;
 
-    if(command_len > sizeof(frame_out->command_value)) return false;
-    if(command_len > 0U && command_value) {
-        memcpy(frame_out->command_value, command_value, command_len);
-    }
+    if(command_len > 32U) return false;
+    frame_out->command_value = command_value;
     frame_out->command_value_len = command_len;
     return true;
 }

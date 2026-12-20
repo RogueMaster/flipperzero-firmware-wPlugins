@@ -6,7 +6,14 @@
 #endif
 
 #define UHF_PLUGIN_APP_ID      "plugin_uhf"
-#define UHF_PLUGIN_API_VERSION 9
+#define UHF_PLUGIN_API_VERSION 10
+
+typedef bool (*SeaderUhfSendDer)(
+    void* context,
+    const uint8_t* bytes,
+    size_t length,
+    uint8_t from,
+    uint8_t to);
 
 typedef struct {
     const char* name;
@@ -36,4 +43,13 @@ typedef struct {
     bool (*set_access_password)(void* plugin_ctx, const uint8_t* key, size_t key_len);
     bool (*read_private_data)(void* plugin_ctx);
     bool (*relock_only)(void* plugin_ctx);
+    bool (*try_routed_apdu)(
+        void* plugin_ctx,
+        bool relock_only,
+        bool* relock_success,
+        const uint8_t* apdu,
+        size_t length,
+        SeaderUhfSendDer send,
+        void* send_context,
+        bool* processed);
 } PluginUhf;

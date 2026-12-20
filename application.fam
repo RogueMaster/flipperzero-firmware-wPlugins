@@ -67,6 +67,9 @@ App(
       "!snmp_response_view.c",
       "!uhf_snmp_probe.c",
       "!uhf_tag_config_view.c",
+      "!uhf_sam_bridge.c",
+      "!uhf_routed.c",
+      "!uhf_response_codec.c",
       "!wiegand_interface_fal",
       "!wiegand_logic.c",
     ] + ([] if usb_test_mode else ["!usb_test_bridge.c", "!usb_test_protocol.c"]),
@@ -74,28 +77,12 @@ App(
     fap_category="NFC",
     fap_version="4.3",
     fap_author="bettse",
-#    fap_extbuild=(
-#        ExtFile(
-#            path="${FAP_SRC_DIR}/lib/asn1/asn_system.h",
-#            command="asn1c -D ${FAP_SRC_DIR}/lib/asn1 -no-gen-example -pdu=all ${FAP_SRC_DIR}/seader.asn1"
-#        ),
-#    ),
+    # Keep the generated wire-layout declarations on the include path. Only
+    # this empty source is built; no asn1c codec or descriptor reaches the FAP.
     fap_private_libs=[
         Lib(
             name="asn1",
-            cflags=[
-                "-Wno-error",
-                "-Werror=overflow",
-                "-DSEADER_COMPACT_ASN1",
-                "-DASN_EMIT_DEBUG=0",
-                "-DASN_DISABLE_PER_SUPPORT",
-                "-DASN_DISABLE_OER_SUPPORT",
-                "-DASN_DISABLE_XER_SUPPORT",
-                "-DASN_DISABLE_RANDOM_FILL",
-                "-DASN_DISABLE_PRINT_SUPPORT",
-                "-DASN_DISABLE_COMPARE_SUPPORT",
-                "-Os",
-            ],
+            sources=["seader_types.c"],
         ),
     ],
     fap_weburl="https://seader.ericbetts.dev",
@@ -195,6 +182,10 @@ App(
         "uhf_uart.c",
         "uhf_frame.c",
         "uhf_logic.c",
+        "uhf_routed.c",
+        "uhf_sam_bridge.c",
+        "uhf_response_codec.c",
+        "der_writer.c",
     ],
     fal_embedded=True,
 )

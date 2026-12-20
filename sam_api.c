@@ -1,24 +1,19 @@
 #include "plugin_loader.h"
 #include "sam_api.h"
+#include "sam_codec.h"
 #include "hf_read_lifecycle.h"
 #include "hf_sam_response_view.h"
 #include "pacs_bits.h"
 #include "seader_i.h"
-#include "uhf_sam_bridge.h"
 #include "protocol/rfal_picopass.h"
 #include "sam_key_label.h"
 #include "trace_log.h"
 #include "uhf_snmp_probe.h"
 #include "card_details_builder.h"
 #include "uhf_status_label.h"
-#include "uhf_routed.h"
 #include "allocation_policy.h"
 #include <toolbox/path.h>
 #include <toolbox/version.h>
-
-#if defined(ASN1_DEBUG) && defined(SEADER_COMPACT_ASN1)
-#error "ASN1_DEBUG needs the full ASN.1 descriptor profile"
-#endif
 
 #define TAG "SAMAPI"
 
@@ -512,7 +507,7 @@ static bool seader_send_apdu(
         return false;
     }
 
-    uint8_t length = header_len + payloadLen;
+    size_t length = (size_t)header_len + payloadLen;
     uint8_t* apdu;
     uintptr_t tx_start = (uintptr_t)seader_uart->tx_buf;
     uintptr_t tx_end = tx_start + SEADER_UART_RX_BUF_SIZE;
@@ -548,59 +543,23 @@ static bool seader_send_apdu(
     return true;
 }
 
-#ifdef ASN1_DEBUG
-static int seader_print_struct_callback(const void* buffer, size_t size, void* app_key) {
-    if(app_key) {
-        char* str = (char*)app_key;
-        size_t next = strlen(str);
-        strncpy(str + next, buffer, size);
-    } else {
-        uint8_t next = strlen(asn1_log);
-        strncpy(asn1_log + next, buffer, size);
-    }
-    return 0;
-}
-#endif
-
-void seader_send_payload(
+bool seader_send_der_payload(
     Seader* seader,
-    Payload_t* payload,
+    const uint8_t* der,
+    size_t der_len,
     uint8_t from,
     uint8_t to,
     uint8_t replyTo) {
     SeaderUartBridge* seader_uart = seader_require_uart(seader);
-
     uint8_t* scratchpad = seader_uart->tx_buf + MAX_FRAME_HEADERS;
-    size_t scratchpad_size = SEADER_UART_RX_BUF_SIZE - MAX_FRAME_HEADERS;
-    /* The APDU length limit is tighter than this DER buffer for T=0 and T=1. */
-    asn_enc_rval_t er = der_encode_to_buffer(
-        &asn_DEF_Payload, payload, scratchpad + ASN1_PREFIX, scratchpad_size - ASN1_PREFIX);
-
-    if(er.encoded < 0) {
-        SEADER_LOG_E(TAG, "Failed to encode payload");
-        return;
-    }
-
-    size_t apdu_payload_len = ASN1_PREFIX + (size_t)er.encoded;
+    if(!der || der_len > SEADER_UART_RX_BUF_SIZE - MAX_FRAME_HEADERS - ASN1_PREFIX) return false;
+    size_t apdu_payload_len = ASN1_PREFIX + der_len;
     if(apdu_payload_len > UINT8_MAX) {
         SEADER_LOG_E(TAG, "Encoded payload too large for APDU: %d", (int)apdu_payload_len);
-        return;
+        return false;
     }
+    memmove(scratchpad + ASN1_PREFIX, der, der_len);
 
-#ifdef ASN1_DEBUG
-    if(er.encoded > -1) {
-        char payloadDebug[384] = {0};
-        memset(payloadDebug, 0, sizeof(payloadDebug));
-        (&asn_DEF_Payload)
-            ->op->print_struct(
-                &asn_DEF_Payload, payload, 1, seader_print_struct_callback, payloadDebug);
-        if(strlen(payloadDebug) > 0) {
-            SEADER_LOG_D(TAG, "Sending payload[%d %d %d]: %s", to, from, replyTo, payloadDebug);
-        }
-    } else {
-        SEADER_LOG_W(TAG, "Failed to print_struct payload");
-    }
-#endif
     //0xa0, 0xda, 0x02, 0x63, 0x00, 0x00, 0x0a,
     //0x44, 0x0a, 0x44, 0x00, 0x00, 0x00, 0xa0, 0x02, 0x96, 0x00
     scratchpad[0] = from;
@@ -610,7 +569,29 @@ void seader_send_payload(
     scratchpad[4] = 0x00;
     scratchpad[5] = 0x00;
 
-    seader_send_apdu(seader, 0xA0, 0xDA, 0x02, 0x63, scratchpad, (uint8_t)apdu_payload_len);
+    return seader_send_apdu(seader, 0xA0, 0xDA, 0x02, 0x63, scratchpad, (uint8_t)apdu_payload_len);
+}
+
+bool seader_send_payload(
+    Seader* seader,
+    Payload_t* payload,
+    uint8_t from,
+    uint8_t to,
+    uint8_t replyTo) {
+    SeaderUartBridge* seader_uart = seader_require_uart(seader);
+    uint8_t* workspace = seader_uart->tx_buf + MAX_FRAME_HEADERS + ASN1_PREFIX;
+    size_t der_offset = 0U;
+    size_t der_len = 0U;
+    if(!seader_sam_encode_payload(
+           payload,
+           workspace,
+           SEADER_UART_RX_BUF_SIZE - MAX_FRAME_HEADERS - ASN1_PREFIX,
+           &der_offset,
+           &der_len)) {
+        SEADER_LOG_E(TAG, "Failed to encode payload");
+        return false;
+    }
+    return seader_send_der_payload(seader, workspace + der_offset, der_len, from, to, replyTo);
 }
 
 void seader_send_process_config_card(Seader* seader) {
@@ -716,12 +697,11 @@ bool seader_worker_send_process_snmp_message(
     payload.present = Payload_PR_samCommand;
     payload.choice.samCommand = samCommand;
 
-    seader_send_payload(
+    return seader_send_payload(
         seader, &payload, ExternalApplicationA, SAMInterface, ExternalApplicationA);
-    return true;
 }
 
-void seader_send_card_detected(Seader* seader, CardDetails_t* cardDetails) {
+bool seader_send_card_detected(Seader* seader, CardDetails_t* cardDetails) {
     furi_check(seader);
     furi_check(cardDetails);
     furi_check(cardDetails->csn.buf);
@@ -746,7 +726,7 @@ void seader_send_card_detected(Seader* seader, CardDetails_t* cardDetails) {
         cardDetails->atsOrAtqbOrAtr != NULL,
         cardDetails->protocol.size);
 
-    seader_send_payload(
+    return seader_send_payload(
         seader, &payload, ExternalApplicationA, SAMInterface, ExternalApplicationA);
 }
 
@@ -757,30 +737,12 @@ bool seader_send_uhf_card_detected(Seader* seader, const uint8_t* csn, size_t cs
 
     CardDetails_t card_details = {0};
     const uint8_t protocol_bytes[] = {0x00U, 0x14U};
-    bool ok = false;
-
-    do {
-        if(OCTET_STRING_fromBuf(
-               &card_details.protocol, (const char*)protocol_bytes, sizeof(protocol_bytes)) != 0) {
-            SEADER_LOG_W(TAG, "UHF cardDetected: protocol alloc failed");
-            break;
-        }
-        if(OCTET_STRING_fromBuf(&card_details.csn, (const char*)csn, csn_len) != 0) {
-            SEADER_LOG_W(TAG, "UHF cardDetected: csn alloc failed len=%u", (unsigned)csn_len);
-            break;
-        }
-
-        seader_sam_set_state(
-            seader,
-            SeaderSamStateDetectPending,
-            SeaderSamIntentReadPacs2,
-            SamCommand_PR_cardDetected);
-        seader_send_card_detected(seader, &card_details);
-        ok = true;
-    } while(false);
-
-    ASN_STRUCT_FREE_CONTENTS_ONLY(asn_DEF_CardDetails, &card_details);
-    return ok;
+    card_details.protocol =
+        (OCTET_STRING_t){.buf = (uint8_t*)protocol_bytes, .size = sizeof(protocol_bytes)};
+    card_details.csn = (OCTET_STRING_t){.buf = (uint8_t*)csn, .size = csn_len};
+    seader_sam_set_state(
+        seader, SeaderSamStateDetectPending, SeaderSamIntentReadPacs2, SamCommand_PR_cardDetected);
+    return seader_send_card_detected(seader, &card_details);
 }
 
 static bool seader_uhf_sam_command_active(const Seader* seader) {
@@ -788,56 +750,13 @@ static bool seader_uhf_sam_command_active(const Seader* seader) {
         seader->uhf_read_mode, seader->uhf_plugin_ctx != NULL);
 }
 
-/* The same module command can arrive as a raw routed APDU that the Payload decoder does
-   not accept. Returns true when the APDU was one of those, with the outcome in processed. */
-static bool
-    seader_uhf_try_routed_apdu(Seader* seader, const uint8_t* apdu, size_t len, bool* processed) {
-    SeaderUhfRoutedFrame routed = {0};
-    if(!seader_uhf_routed_try_parse_apdu(apdu, len, &routed)) return false;
-
-    I2CCommand_t i2c_command = {0};
-    bool handled = false;
-
-    do {
-        if(OCTET_STRING_fromBuf(
-               &i2c_command.header, (const char*)routed.i2c_header, sizeof(routed.i2c_header)) !=
-           0) {
-            break;
-        }
-        i2c_command.busAddress = (long)routed.bus_address;
-        switch(routed.command) {
-        case SeaderUhfRoutedCommandGetVersion:
-            i2c_command.uhfModuleCommand.present = UHFModuleCommand_PR_uhfModuleCommandGetVersion;
-            break;
-        case SeaderUhfRoutedCommandGetProperties:
-            i2c_command.uhfModuleCommand.present =
-                UHFModuleCommand_PR_uhfModuleCommandGetProperties;
-            break;
-        case SeaderUhfRoutedCommandSetAccessPassword:
-            i2c_command.uhfModuleCommand.present =
-                UHFModuleCommand_PR_uhfModuleCommandSetAccessPassword;
-            (void)OCTET_STRING_fromBuf(
-                &i2c_command.uhfModuleCommand.choice.uhfModuleCommandSetAccessPassword,
-                (const char*)routed.command_value,
-                routed.command_value_len);
-            break;
-        case SeaderUhfRoutedCommandGetPrivateData:
-            i2c_command.uhfModuleCommand.present =
-                UHFModuleCommand_PR_uhfModuleCommandGetPrivateData;
-            break;
-        default:
-            break;
-        }
-
-        if(i2c_command.uhfModuleCommand.present != UHFModuleCommand_PR_NOTHING) {
-            SEADER_LOG_I(TAG, "UHF routed command %d", routed.command);
-            *processed = seader_uhf_plugin_handle_i2c_command(seader, &i2c_command);
-            handled = true;
-        }
-    } while(false);
-
-    ASN_STRUCT_FREE_CONTENTS_ONLY(asn_DEF_I2CCommand, &i2c_command);
-    return handled;
+static bool seader_uhf_send_der_response(
+    void* context,
+    const uint8_t* bytes,
+    size_t length,
+    uint8_t from,
+    uint8_t to) {
+    return seader_send_der_payload(context, bytes, length, from, to, 0);
 }
 
 void seader_send_no_card_detected(Seader* seader) {
@@ -846,16 +765,14 @@ void seader_send_no_card_detected(Seader* seader) {
     CardDetails_t cardDetails = {0};
     uint8_t protocol_bytes[] = {0x00, FrameProtocol_none};
 
-    OCTET_STRING_fromBuf(
-        &cardDetails.protocol, (const char*)protocol_bytes, sizeof(protocol_bytes));
-    OCTET_STRING_fromBuf(&cardDetails.csn, "", 0);
+    uint8_t empty = 0;
+    cardDetails.protocol = (OCTET_STRING_t){.buf = protocol_bytes, .size = sizeof(protocol_bytes)};
+    cardDetails.csn = (OCTET_STRING_t){.buf = &empty, .size = 0};
 
     seader_sam_set_state(
         seader, SeaderSamStateClearPending, SeaderSamIntentNone, SamCommand_PR_cardDetected);
     seader_trace(TAG, "send no-card cardDetected");
     seader_send_card_detected(seader, &cardDetails);
-
-    ASN_STRUCT_FREE_CONTENTS_ONLY(asn_DEF_CardDetails, &cardDetails);
 }
 
 static bool seader_unpack_pacs2_bits(Seader* seader, const OCTET_STRING_t* pacs_bits) {
@@ -878,32 +795,6 @@ static bool seader_unpack_pacs2_bits(Seader* seader, const OCTET_STRING_t* pacs_
     if(seader_credential->sio[0] == 0x30) {
         SEADER_VERBOSE_HEX(
             FuriLogLevelDebug, TAG, "SIO", seader_credential->sio, seader_credential->sio_len);
-#ifdef ASN1_DEBUG
-        asn_dec_rval_t rval;
-        SIO_t sio = {0};
-        SIO_t* sio_p = &sio;
-        rval = asn_decode(
-            0,
-            ATS_DER,
-            &asn_DEF_SIO,
-            (void**)&sio_p,
-            seader_credential->sio,
-            seader_credential->sio_len);
-
-        if(rval.code == RC_OK) {
-            SEADER_VERBOSE_D(TAG, "Decoded SIO");
-            char sioDebug[384] = {0};
-            (&asn_DEF_SIO)
-                ->op->print_struct(&asn_DEF_SIO, &sio, 1, seader_print_struct_callback, sioDebug);
-            if(strlen(sioDebug) > 0) {
-                SEADER_VERBOSE_D(TAG, "SIO: %s", sioDebug);
-            }
-        } else {
-            SEADER_LOG_W(TAG, "Failed to decode SIO %d consumed", rval.consumed);
-        }
-
-        ASN_STRUCT_FREE_CONTENTS_ONLY(asn_DEF_SIO, &sio);
-#endif
     }
 
     SeaderPacsBits unpacked = {0};
@@ -923,52 +814,13 @@ static bool seader_unpack_pacs2_bits(Seader* seader, const OCTET_STRING_t* pacs_
     return true;
 }
 
-//    800201298106683d052026b6820101
-//300F800201298106683D052026B6820101
-// ATR3:
-//    800207358106793D81F9F385820104A51E8004000000018106053000000000820B323330353139313232395A830152
-#define MAX_VERSION_SIZE 60
 bool seader_parse_version(Seader* seader, uint8_t* buf, size_t size) {
-    bool rtn = false;
-    if(size > MAX_VERSION_SIZE) {
-        // Too large to handle now
-        SEADER_LOG_W(TAG, "Version of %d is too long to parse", size);
+    if(!seader_sam_decode_version(buf, size, seader->sam_version)) {
+        SEADER_LOG_W(TAG, "Failed to decode SamVersion, size %d", (int)size);
         return false;
     }
-    SamVersion_t version = {0};
-    SamVersion_t* version_p = &version;
-
-    // Add sequence prefix
-    uint8_t seq[MAX_VERSION_SIZE + 2] = {0x30};
-    seq[1] = (uint8_t)size;
-    memcpy(seq + 2, buf, size);
-
-    asn_dec_rval_t rval =
-        asn_decode(0, ATS_DER, &asn_DEF_SamVersion, (void**)&version_p, seq, size + 2);
-
-    if(rval.code == RC_OK) {
-#ifdef ASN1_DEBUG
-        char versionDebug[128] = {0};
-        (&asn_DEF_SamVersion)
-            ->op->print_struct(
-                &asn_DEF_SamVersion, &version, 1, seader_print_struct_callback, versionDebug);
-        if(strlen(versionDebug) > 0) {
-            SEADER_VERBOSE_D(TAG, "Received version: %s", versionDebug);
-        }
-#endif
-        if(version.version.size == 2) {
-            memcpy(seader->sam_version, version.version.buf, version.version.size);
-            SEADER_VERBOSE_I(
-                TAG, "SAM Version: %d.%d", seader->sam_version[0], seader->sam_version[1]);
-        }
-
-        rtn = true;
-    } else {
-        SEADER_LOG_W(TAG, "Failed to decode SamVersion %d consumed, size %d", rval.consumed, size);
-    }
-
-    ASN_STRUCT_FREE_CONTENTS_ONLY(asn_DEF_SamVersion, &version);
-    return rtn;
+    SEADER_VERBOSE_I(TAG, "SAM Version: %d.%d", seader->sam_version[0], seader->sam_version[1]);
+    return true;
 }
 
 bool seader_sam_save_serial(Seader* seader, uint8_t* buf, size_t size) {
@@ -1400,25 +1252,6 @@ bool seader_worker_state_machine(
                 seader->sam_intent);
         }
         break;
-    case Payload_PR_i2cCommand:
-        /* Module commands are slow and stack hungry. Offline means the UART thread, which
-           has almost no stack to spare: leave the APDU unprocessed there so it is queued
-           and handled again, online, on the UHF worker thread. */
-        if(!online) {
-            break;
-        }
-        if(seader_uhf_sam_command_active(seader)) {
-            SEADER_LOG_I(
-                TAG, "UHF i2cCommand %d", payload->choice.i2cCommand.uhfModuleCommand.present);
-            processed = seader_uhf_plugin_handle_i2c_command(seader, &payload->choice.i2cCommand);
-            if(!processed) {
-                seader_abort_active_read(seader);
-                processed = true;
-            }
-        } else {
-            SEADER_LOG_W(TAG, "i2cCommand outside a UHF read");
-        }
-        break;
     case Payload_PR_errorResponse:
         processed = true;
         if(seader->sam_state == SeaderSamStateCapabilityPending) {
@@ -1479,8 +1312,7 @@ bool seader_process_success_response_i(
     bool online,
     SeaderPollerContainer* spc) {
     log_hex("RAW RX APDU", apdu, len);
-    Payload_t payload = {0};
-    Payload_t* payload_p = &payload;
+    SeaderDecodedPayload decoded = {0};
     bool processed = false;
     SeaderHfSamNfcSendView nfc_send_view = {0};
 
@@ -1508,7 +1340,16 @@ bool seader_process_success_response_i(
 
     if(online && seader_uhf_sam_command_active(seader)) {
         bool routed_processed = false;
-        if(seader_uhf_try_routed_apdu(seader, apdu, len, &routed_processed)) {
+        if(seader->plugin_uhf && seader->plugin_uhf->try_routed_apdu &&
+           seader->plugin_uhf->try_routed_apdu(
+               seader->uhf_plugin_ctx,
+               seader->uhf_read_mode == SeaderUhfReadModeRelock,
+               &seader->uhf_relock_success,
+               apdu,
+               len,
+               seader_uhf_send_der_response,
+               seader,
+               &routed_processed)) {
             if(!routed_processed) {
                 seader_abort_active_read(seader);
             }
@@ -1516,36 +1357,14 @@ bool seader_process_success_response_i(
         }
     }
 
-    /* Seader wraps each ASN.1 payload with a 6-byte application header
-       {from, to, replyTo, 0x00, 0x00, 0x00}. Skip that prefix before decoding. */
-    asn_dec_rval_t rval =
-        asn_decode(0, ATS_DER, &asn_DEF_Payload, (void**)&payload_p, apdu + 6, len - 6);
-    if(rval.code == RC_OK) {
-#ifdef ASN1_DEBUG
-        if(online == false) {
-            SEADER_VERBOSE_HEX(FuriLogLevelDebug, TAG, "incoming APDU", apdu + 6, len - 6);
-
-            char payloadDebug[384] = {0};
-            memset(payloadDebug, 0, sizeof(payloadDebug));
-            (&asn_DEF_Payload)
-                ->op->print_struct(
-                    &asn_DEF_Payload, &payload, 1, seader_print_struct_callback, payloadDebug);
-            if(strlen(payloadDebug) > 0) {
-                SEADER_VERBOSE_D(TAG, "Received Payload: %s", payloadDebug);
-            } else {
-                SEADER_VERBOSE_D(TAG, "Received empty Payload");
-            }
-        } else {
-            SEADER_VERBOSE_D(TAG, "Online mode");
-        }
-#endif
-
-        processed = seader_worker_state_machine(seader, &payload, online, spc);
+    /* The first six bytes are Seader's routing header. The decoded values borrow
+       the APDU buffer until dispatch returns. */
+    if(seader_sam_decode_payload(&decoded, apdu + ASN1_PREFIX, len - ASN1_PREFIX)) {
+        processed = seader_worker_state_machine(seader, &decoded.payload, online, spc);
     } else {
         SEADER_VERBOSE_HEX(FuriLogLevelDebug, TAG, "Failed to decode APDU payload", apdu, len);
     }
 
-    ASN_STRUCT_FREE_CONTENTS_ONLY(asn_DEF_Payload, &payload);
     return processed;
 }
 
@@ -1564,7 +1383,7 @@ NfcCommand seader_worker_card_detect(
     furi_check(uid_len > 0U);
     SeaderCredential* credential = seader->credential;
 
-    CardDetails_t cardDetails = {0};
+    SeaderCardDetailsView card_view = {0};
     SEADER_VERBOSE_D(
         TAG, "Build card_detect sak=%02x uid_len=%u ats_len=%u", sak, uid_len, ats_len);
 
@@ -1580,7 +1399,7 @@ NfcCommand seader_worker_card_detect(
     memcpy(credential->diversifier, uid, diversifier_len);
     credential->diversifier_len = diversifier_len;
 
-    if(!seader_card_details_build(&cardDetails, sak, uid, uid_len, ats, ats_len)) {
+    if(!seader_card_details_view(&card_view, sak, uid, uid_len, ats, ats_len)) {
         SEADER_LOG_E(TAG, "Failed to build card details");
         return NfcCommandStop;
     }
@@ -1590,9 +1409,10 @@ NfcCommand seader_worker_card_detect(
         SeaderSamStateDetectPending,
         seader_sam_card_intent(seader),
         SamCommand_PR_cardDetected);
-    /* cardDetails must remain valid until the SAM payload is encoded, then it can be released
-       through the ASN.1-owned reset helper. */
-    seader_send_card_detected(seader, &cardDetails);
+    if(!seader_send_card_detected(seader, &card_view.details)) {
+        seader_abort_active_read(seader);
+        return NfcCommandStop;
+    }
     SEADER_VERBOSE_D(TAG, "cardDetected sent");
     // Print version information for app and firmware for later review in log
     SEADER_VERBOSE_I(
@@ -1602,6 +1422,5 @@ NfcCommand seader_worker_card_detect(
         version_get_version(version_get()),
         FAP_VERSION);
 
-    seader_card_details_reset(&cardDetails);
     return NfcCommandContinue;
 }

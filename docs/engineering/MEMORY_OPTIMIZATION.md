@@ -8,14 +8,15 @@ sections, not peak heap or the size of the packaged FAP. For the diagnostic buil
 run `SEADER_USB_TEST_MODE=1 SEADER_RESOURCE_TRANSITION_LOG=1 ufbt` followed by
 `python3 tools/check_fap_ram.py diagnostic`. CI runs both gates.
 
-On the local release SDK, the normal core uses about **78 KiB** of loaded
-sections and the diagnostic core about **85 KiB** after compiling out unused
-ASN.1 print and compare callbacks. Their largest sections require roughly
-**57 KiB** and **62 KiB** contiguous free blocks, respectively, including the
-loader's 1 KiB headroom. CI caps both total sections and the largest core
-section. Individually loadable plugins use about **5 KiB** for loclass,
-**6 KiB** for HF, **8 KiB** for UHF, **3 KiB** for USB SAM reader, and **1 KiB**
-for Wiegand. These numbers depend on the SDK and build options;
+On the local release SDK after replacing the shipped asn1c runtime, the normal
+core uses **50,875 B** and the diagnostic core **60,194 B** of loaded sections.
+Their largest sections require **45,160 B** and **51,012 B** contiguous free
+blocks, including the loader's 1 KiB headroom.
+The UHF parser and four response encoders reside in the transient UHF plugin,
+which uses **9,948 B** while loaded. The SNMP startup probe and credential
+save formats have separate transient plugins. CI caps total sections and the
+largest core section, and rejects any linked asn1c runtime or descriptor.
+These numbers depend on the SDK and build options;
 rerun the commands after changing code or dependencies. The gate reports the
 largest section as well as the loaded-section sum. It does not measure runtime
 heap, stack, or ELF relocation tables used while loading.
@@ -33,15 +34,14 @@ trial, but a successful card read and a low-memory soak are still needed before
 calling the failure fixed. The NFC poller allocates through firmware `malloc`,
 which aborts on exhaustion rather than returning an error to the app.
 
-Read completion unloads HF or UHF before the result scene. A prior diagnostic
-failure-path run measured 26,000 free bytes in the UHF read scene and 34,744 in
-the result scene. A later physical UHF SIO read completed with public state
-confirmed, and its full USB trace replayed through Seader. That read did not
-record comparable heap high-water measurements, so a successful-mode heap
-recovery claim remains open.
+Read completion unloads HF or UHF before the result scene. With the hand codec
+and UHF split, a physical SIO read completed with public tag state confirmed,
+and its complete USB trace replayed. The diagnostic result scene showed
+**66,040 free bytes** and a **64,432-byte largest block**. This is a single
+successful read, not a repeated heap or stack soak.
 
-The worker owns four 258-byte APDU payload slots plus their lengths, and has a
-4 KiB stack. The SEC1210 UART path also retains a 272-byte RX stream, two
+The worker owns four 258-byte APDU payload slots plus their lengths. Its 4 KiB
+stack is allocated only while a worker runs. The SEC1210 UART path retains a 272-byte RX stream, two
 272-byte TX queue frames, a 272-byte bridge TX buffer, and a 272-byte RX frame
 buffer on its 3 KiB worker stack. T=1 chained transmit and receive paths allocate
 `BitBuffer` objects and copy APDUs. The receive buffer has a tested 512-byte
@@ -61,9 +61,9 @@ CCID-over-UART firmware framing, so do not shrink host buffers from that figure.
 2. Measure peak APDU slot occupancy and T=1 chained payload lengths during full
    vector replay and physical reads. Change queue or T=1 buffer capacity only
    when the observed maxima and explicit error paths support it.
-3. Try moving UHF-specific ASN.1 descriptors out of the resident core in
-   isolation. Keep the split only if total peak residency improves and host,
-   device replay, and physical UHF reads still pass.
+3. Repeat HF and UHF physical reads after firmware or plugin API changes.
+   Compare free heap and largest block at the same transitions; the one UHF
+   read above proves the path works but cannot establish long-run stability.
 4. Keep feature work in separate loadable plugins when lifetimes do not overlap.
    Preserve the unlock, read, relock order and unload readers before loading
    result parsing such as Wiegand.

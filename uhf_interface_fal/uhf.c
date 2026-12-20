@@ -1,4 +1,5 @@
 #include "uhf_interface.h"
+#include "../uhf_sam_bridge.h"
 
 #include <flipper_application/flipper_application.h>
 #include <stdio.h>
@@ -120,6 +121,7 @@ static const PluginUhf plugin_uhf = {
     .set_access_password = plugin_uhf_set_access_password,
     .read_private_data = plugin_uhf_read_private_data,
     .relock_only = plugin_uhf_relock_only,
+    .try_routed_apdu = seader_uhf_plugin_try_routed_apdu,
 };
 
 static const FlipperAppPluginDescriptor plugin_uhf_descriptor = {

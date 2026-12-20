@@ -20,7 +20,7 @@ The host suite compiles and exercises app-owned production modules, plus the pro
 ## Completed seams
 
 1. `usb_ccid_command_logic.c` owns message length validation and command classification. Endpoints, worker threads, synchronization, callbacks, and USB writes remain in the plugin.
-2. `sam_response_policy.c` owns state and intent decisions. UART exchange, ASN.1 object handling, scene changes, and notifications remain in the app adapter.
+2. `sam_response_policy.c` owns state and intent decisions. `sam_codec.c` and `sam_decode.c` own bounded SAM wire encoding and parsing. UART exchange, scene changes, and notifications remain in the app adapter. The UHF plugin owns its routed parser and four response encodings.
 3. `reader_identity.c` owns defaults, bounded names, and PID validation. Flipper Format and storage records remain in `sam_reader.c`.
 4. `wiegand_logic.c` owns format validation and field extraction. The plugin only translates results to UI types.
 
@@ -28,14 +28,18 @@ The remaining unhosted code owns device lifecycle, concurrency, storage serializ
 
 ## Coverage snapshot
 
-At `3823ebd`, the host suite runs 278 munit cases with no skips. The CI coverage
-gate includes 41 host-testable app-owned files and measures 90.3% of lines and
-70.3% of branches. It requires at least 85% lines and 65% branches overall,
+The host suite runs 296 munit cases with no skips. The local coverage gate
+measured 91.55% of lines and 71.78% of branches in its allowlisted C modules.
+It requires at least 85% lines and 65% branches overall,
 and at least 75% lines and 50% branches in each file that has branches. The
 gate also checks that every tracked HF, UHF, and SAM conversation vector is
 referenced by a linked munit test. These figures exclude the test harness,
 vendored crypto code, and device-only plugin entrypoints. Normal and diagnostic
-`ufbt` builds check those entrypoints compile and meet section budgets.
+`ufbt` builds check those entrypoints compile and meet section budgets. The
+separate SAM codec test compares outgoing bytes and captured incoming HF, UHF,
+and startup payloads against the legacy asn1c reference. Sanitizer tests
+exercise the hand codecs and borrowed views with leak detection enabled where
+the toolchain supports it.
 
 ## Dependency rule
 

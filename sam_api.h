@@ -44,6 +44,13 @@ void seader_send_response(
     uint8_t from,
     uint8_t to,
     uint8_t replyTo);
+bool seader_send_der_payload(
+    Seader* seader,
+    const uint8_t* der,
+    size_t der_len,
+    uint8_t from,
+    uint8_t to,
+    uint8_t replyTo);
 bool seader_sam_can_accept_card(const Seader* seader);
 bool seader_sam_has_active_card(const Seader* seader);
 bool seader_sam_is_starting_up(const Seader* seader);

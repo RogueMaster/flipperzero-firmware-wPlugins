@@ -1,88 +1,67 @@
 #include "uhf_sam_bridge.h"
 
-#include "seader_i.h"
-#include "uhf_interface_fal/uhf_interface.h"
+#include "uhf_module.h"
 #include "uhf_logic.h"
+#include "uhf_response_codec.h"
+#include "uhf_routed.h"
 #include "trace_log.h"
-
-#include <I2CClockSpeed.h>
-#include <I2CCommand.h>
-#include <Response.h>
-#include <UHFModuleResponse.h>
 
 #define SEADER_UHF_BUS_ADDRESS 0x2EU
 
-static bool seader_uhf_send_response_payload(
-    Seader* seader,
-    Response_t* response,
-    const OCTET_STRING_t* request_header) {
-    const uint8_t* header = request_header->buf;
-    seader_send_response(seader, response, header[1], header[0], 0x00U);
-    return true;
-}
+bool seader_uhf_plugin_try_routed_apdu(
+    void* plugin_ctx,
+    bool relock_only,
+    bool* relock_success,
+    const uint8_t* apdu,
+    size_t length,
+    SeaderUhfSendDer send,
+    void* send_context,
+    bool* processed) {
+    if(!processed) return false;
+    SeaderUhfRoutedFrame routed = {0};
+    if(!seader_uhf_routed_try_parse_apdu(apdu, length, &routed)) return false;
+    *processed = false;
+    if(!plugin_ctx || !send || routed.bus_address != SEADER_UHF_BUS_ADDRESS) return true;
 
-bool seader_uhf_plugin_handle_i2c_command(Seader* seader, const I2CCommand_t* i2c_command) {
-    if(!seader || !seader->plugin_uhf || !seader->uhf_plugin_ctx || !i2c_command ||
-       !i2c_command->header.buf || i2c_command->header.size != 6U) {
-        return false;
-    }
-    if(i2c_command->busAddress != SEADER_UHF_BUS_ADDRESS) return false;
+    SeaderUhf* uhf = plugin_ctx;
+    SeaderUhfResponseKind kind;
+    const uint8_t* first = NULL;
+    const uint8_t* second = NULL;
+    size_t first_len = 0;
+    size_t second_len = 0;
+    uint8_t sam_tid[SEADER_UHF_TRACE_TID_LEN] = {0};
+    uint8_t sam_user_data[SEADER_UHF_SAM_USER_DATA_LEN] = {0};
 
-    const PluginUhf* plugin = seader->plugin_uhf;
-    void* plugin_ctx = seader->uhf_plugin_ctx;
-    Response_t response = {0};
-    response.present = Response_PR_uhfModuleResponse;
-    UHFModuleResponse_t* uhf_response = &response.choice.uhfModuleResponse;
-    memset(uhf_response, 0, sizeof(*uhf_response));
-
-    switch(i2c_command->uhfModuleCommand.present) {
-    case UHFModuleCommand_PR_uhfModuleCommandGetVersion: {
-        size_t version_len = 0U;
-        const uint8_t* version = plugin->get_version_raw(plugin_ctx, &version_len);
-        uhf_response->present = UHFModuleResponse_PR_uhfModuleResponseVersion;
-        OCTET_STRING_fromBuf(
-            &uhf_response->choice.uhfModuleResponseVersion, (const char*)version, version_len);
+    switch(routed.command) {
+    case SeaderUhfRoutedCommandGetVersion:
+        kind = SeaderUhfResponseVersion;
+        first = seader_uhf_get_version_raw(uhf, &first_len);
         break;
-    }
-    case UHFModuleCommand_PR_uhfModuleCommandGetProperties:
-        uhf_response->present = UHFModuleResponse_PR_uhfModuleResponseGetProperties;
-        uhf_response->choice.uhfModuleResponseGetProperties.i2cMaxClockSpeedInKHz =
-            calloc(1, sizeof(I2CClockSpeed_t));
-        *uhf_response->choice.uhfModuleResponseGetProperties.i2cMaxClockSpeedInKHz =
-            I2CClockSpeed_i2c100KHz;
+    case SeaderUhfRoutedCommandGetProperties:
+        kind = SeaderUhfResponseProperties;
         break;
-    case UHFModuleCommand_PR_uhfModuleCommandSetAccessPassword:
-        uhf_response->present = UHFModuleResponse_PR_uhfModuleResponseSetAccessPassword;
-        if(!plugin->set_access_password(
-               plugin_ctx,
-               i2c_command->uhfModuleCommand.choice.uhfModuleCommandSetAccessPassword.buf,
-               i2c_command->uhfModuleCommand.choice.uhfModuleCommandSetAccessPassword.size)) {
+    case SeaderUhfRoutedCommandSetAccessPassword:
+        kind = SeaderUhfResponsePasswordSet;
+        if(!seader_uhf_set_access_password(uhf, routed.command_value, routed.command_value_len)) {
             seader_trace("UHFBridge", "set access password rejected");
-            ASN_STRUCT_FREE_CONTENTS_ONLY(asn_DEF_Response, &response);
-            return false;
+            return true;
         }
         break;
-    case UHFModuleCommand_PR_uhfModuleCommandGetPrivateData: {
-        if(seader->uhf_read_mode == SeaderUhfReadModeRelock) {
-            seader->uhf_relock_success = plugin->relock_only(plugin_ctx);
-            ASN_STRUCT_FREE_CONTENTS_ONLY(asn_DEF_Response, &response);
-            return false; /* The SAM conversation ends without releasing private data. */
+    case SeaderUhfRoutedCommandGetPrivateData: {
+        if(relock_only) {
+            if(relock_success) *relock_success = seader_uhf_relock_only(uhf);
+            return true;
         }
-        uint8_t sam_tid[SEADER_UHF_TRACE_TID_LEN] = {0};
-        uint8_t sam_user_data[SEADER_UHF_SAM_USER_DATA_LEN] = {0};
-        size_t sam_tid_len = 0U;
-        size_t sam_user_data_len = 0U;
-        if(!plugin->read_private_data(plugin_ctx)) {
+        if(!seader_uhf_read_private_data(uhf)) {
             seader_trace(
                 "UHFBridge",
                 "private read failed step=%u qt=%04x pending=%u",
-                plugin->get_last_error(plugin_ctx),
-                plugin->get_last_qt_control(plugin_ctx),
-                plugin->relock_pending(plugin_ctx));
-            ASN_STRUCT_FREE_CONTENTS_ONLY(asn_DEF_Response, &response);
-            return false;
+                seader_uhf_get_last_error(uhf),
+                seader_uhf_get_last_qt_control(uhf),
+                seader_uhf_relock_pending(uhf));
+            return true;
         }
-        const SeaderUhfTagSnapshot* tag = plugin->get_snapshot(plugin_ctx);
+        const SeaderUhfTagSnapshot* tag = seader_uhf_get_snapshot(uhf);
         if(!tag || !seader_uhf_normalize_private_data_for_sam(
                        tag->private_tid,
                        tag->private_tid_len,
@@ -90,31 +69,37 @@ bool seader_uhf_plugin_handle_i2c_command(Seader* seader, const I2CCommand_t* i2
                        tag->user_data_len,
                        sam_tid,
                        sizeof(sam_tid),
-                       &sam_tid_len,
+                       &first_len,
                        sam_user_data,
                        sizeof(sam_user_data),
-                       &sam_user_data_len)) {
+                       &second_len)) {
             seader_trace("UHFBridge", "private response normalization failed");
-            ASN_STRUCT_FREE_CONTENTS_ONLY(asn_DEF_Response, &response);
-            return false;
+            return true;
         }
-        uhf_response->present = UHFModuleResponse_PR_uhfModuleResponseGetPrivateData;
-        OCTET_STRING_fromBuf(
-            &uhf_response->choice.uhfModuleResponseGetPrivateData.tid,
-            (const char*)sam_tid,
-            sam_tid_len);
-        OCTET_STRING_fromBuf(
-            &uhf_response->choice.uhfModuleResponseGetPrivateData.userData,
-            (const char*)sam_user_data,
-            sam_user_data_len);
+        kind = SeaderUhfResponsePrivateData;
+        first = sam_tid;
+        second = sam_user_data;
         break;
     }
     default:
-        ASN_STRUCT_FREE_CONTENTS_ONLY(asn_DEF_Response, &response);
-        return false;
+        return true;
     }
 
-    const bool ok = seader_uhf_send_response_payload(seader, &response, &i2c_command->header);
-    ASN_STRUCT_FREE_CONTENTS_ONLY(asn_DEF_Response, &response);
-    return ok;
+    uint8_t response[160];
+    size_t offset = 0;
+    size_t encoded_len = 0;
+    if(!seader_uhf_encode_response(
+           kind,
+           first,
+           first_len,
+           second,
+           second_len,
+           response,
+           sizeof(response),
+           &offset,
+           &encoded_len))
+        return true;
+    *processed = send(
+        send_context, response + offset, encoded_len, routed.i2c_header[1], routed.i2c_header[0]);
+    return true;
 }

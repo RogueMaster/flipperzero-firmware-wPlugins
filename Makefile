@@ -1,4 +1,4 @@
-all: gitsub asn1 build
+all: gitsub build
 
 gitsub:
 	git submodule update --init --recursive
@@ -17,7 +17,7 @@ test-vectors:
 	python3 tools/check_test_vectors.py
 
 test-python:
-	PYTHONPATH=tools:. python3 -m unittest tools/test_seader_usb_test.py tools/test_hardware_exerciser_capture.py tools/test_monza_recovery_model.py
+	PYTHONPATH=tools:. python3 -m unittest tools/test_seader_usb_test.py tools/test_hardware_exerciser_capture.py tools/test_monza_recovery_model.py tools/test_check_test_vectors.py
 
 test-host: test-vectors
 	mkdir -p build/host_tests
@@ -132,7 +132,7 @@ SANITIZER_LEAKS = 0
 endif
 endif
 
-test-host-sanitize:
+test-host-sanitize: test-sam-codec-sanitize
 	ASAN_OPTIONS=detect_leaks=$(SANITIZER_LEAKS) UBSAN_OPTIONS=halt_on_error=1 $(MAKE) test-host CC='$(SANITIZER_CC)' \
 		HOST_TEST_CFLAGS='$(HOST_TEST_CFLAGS) -g -fsanitize=address,undefined -fno-omit-frame-pointer'
 
@@ -187,13 +187,29 @@ ASN1_TEST_SOURCES = \
 	lib/asn1_skeletons/asn_internal.c
 ASN1_COMPACT_FLAGS = -DSEADER_COMPACT_ASN1 -DASN_DISABLE_PRINT_SUPPORT -DASN_DISABLE_COMPARE_SUPPORT
 
-test-asn1-integration:
+test-asn1-integration: test-sam-codec
 	mkdir -p build/host_tests
 	cc $(ASN1_TEST_CFLAGS) $(ASN1_TEST_SOURCES) -o build/host_tests/seader_card_details_tests
 	python3 tools/run_munit_gate.py build/host_tests/seader_card_details_tests
 	cc $(ASN1_TEST_CFLAGS) $(ASN1_COMPACT_FLAGS) $(subst asn1_skeletons,asn1,$(ASN1_TEST_SOURCES)) \
 		-o build/host_tests/seader_compact_tests
 	python3 tools/run_munit_gate.py build/host_tests/seader_compact_tests
+
+test-sam-codec:
+	mkdir -p build/host_tests
+	cc -w $(ASN1_TEST_CFLAGS) sam_codec.c sam_decode.c der_writer.c snmp_ber_view.c uhf_response_codec.c \
+		lib/host_tests/test_sam_codec.c lib/asn1/*.c \
+		-o build/host_tests/seader_sam_codec_tests
+	build/host_tests/seader_sam_codec_tests
+
+test-sam-codec-sanitize:
+	mkdir -p build/host_tests
+	$(SANITIZER_CC) -w $(ASN1_TEST_CFLAGS) -DSEADER_CODEC_SANITIZE -g -fsanitize=address,undefined \
+		-fno-omit-frame-pointer sam_codec.c sam_decode.c der_writer.c snmp_ber_view.c \
+		uhf_response_codec.c lib/host_tests/test_sam_codec.c lib/asn1/*.c \
+		-o build/host_tests/seader_sam_codec_sanitize
+	ASAN_OPTIONS=detect_leaks=$(SANITIZER_LEAKS) UBSAN_OPTIONS=halt_on_error=1 \
+		build/host_tests/seader_sam_codec_sanitize
 
 test-runtime-integration:
 	mkdir -p build/host_tests
