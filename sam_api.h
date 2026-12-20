@@ -5,8 +5,6 @@
 #endif
 
 #include <nfc/helpers/iso13239_crc.h>
-#include <optimized_ikeys.h>
-#include <optimized_cipher.h>
 #include <lib/nfc/nfc.h>
 #include <stddef.h>
 #include <stdint.h>

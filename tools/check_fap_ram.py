@@ -9,13 +9,14 @@ import subprocess
 SECTIONS = (".text", ".rodata", ".data", ".bss")
 LIMITS = {
     "normal": {
-        "seader": 84 * 1024,
+        "seader": 80 * 1024,
+        "plugin_loclass": 6 * 1024,
         "plugin_hf": 8 * 1024,
         "plugin_uhf": 10 * 1024,
         "plugin_usb_sam_reader": 5 * 1024,
         "plugin_wiegand": 2 * 1024,
     },
-    "diagnostic": {"seader": 94 * 1024},
+    "diagnostic": {"seader": 90 * 1024},
 }
 
 
@@ -31,6 +32,14 @@ def loaded_bytes(path, size_tool):
     for section in SECTIONS:
         sizes.setdefault(section, 0)
     return sizes
+
+
+def defined_symbols(path, nm_tool):
+    return {
+        fields[-1]
+        for line in subprocess.check_output([nm_tool, str(path)], text=True).splitlines()
+        if len(fields := line.split()) >= 3 and fields[-2] != "U"
+    }
 
 
 def main():
@@ -51,14 +60,14 @@ def main():
     if failed:
         raise SystemExit("Loaded-section budget exceeded")
 
-    symbols = {
-        fields[-1]
-        for line in subprocess.check_output(
-            [args.nm_tool, str(args.elf_dir / "seader_d.elf")], text=True).splitlines()
-        if len(fields := line.split()) >= 3 and fields[-2] != "U"
-    }
+    symbols = defined_symbols(args.elf_dir / "seader_d.elf", args.nm_tool)
     if "seader_trace" in symbols:
         raise SystemExit("Trace logging must be explicitly enabled outside CI builds")
+    if "loclass_iclass_calc_div_key" in symbols or "tc_des_cipher_block" in symbols:
+        raise SystemExit("Picopass crypto must reside in the loclass plugin")
+    plugin_symbols = defined_symbols(args.elf_dir / "plugin_loclass_d.elf", args.nm_tool)
+    if "loclass_iclass_calc_div_key" not in plugin_symbols:
+        raise SystemExit("Loclass plugin is missing Picopass diversification")
     resource_enabled = "seader_resource_instrumentation_checkpoint" in symbols
     if resource_enabled != (args.variant == "diagnostic"):
         raise SystemExit("Resource instrumentation does not match the build variant")

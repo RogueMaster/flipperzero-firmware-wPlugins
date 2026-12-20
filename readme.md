@@ -68,7 +68,7 @@ ufbt --extra-define=SEADER_LOG_LEVEL=FuriLogLevelDebug
 
 #### A different level for each part
 
-`application.fam` defines Seader, four loadable plugins, and HardwareExerciser. Set a log level in each `App()` that needs one, then build with `ufbt`:
+`application.fam` defines Seader, five loadable plugins, and HardwareExerciser. Set a log level in each `App()` that needs one, then build with `ufbt`:
 
 ```python
 App(

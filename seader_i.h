@@ -74,6 +74,7 @@
 #include "plugin_settings.h"
 #include "plugin_settings_storage.h"
 #include "plugin_probe.h"
+#include "loclass_plugin.h"
 #include "sam_response_policy.h"
 
 #define WORKER_ALL_RX_EVENTS                                                      \
@@ -219,6 +220,7 @@ struct Seader {
     PluginManager* hf_plugin_manager;
     PluginHf* plugin_hf;
     void* hf_plugin_ctx;
+    SeaderLoclassPlugin loclass;
     SeaderModeRuntime mode_runtime;
     SeaderHfSessionState hf_session_state;
     SeaderHfTeardownAction hf_teardown_action;

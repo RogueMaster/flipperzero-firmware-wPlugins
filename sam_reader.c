@@ -364,6 +364,11 @@ static bool seader_reader_plugin_acquire(Seader* seader, SeaderReader* reader) {
 void seader_reader_run(Seader* seader) {
     furi_check(seader);
     if(!seader_plugin_settings_is_enabled(&seader->plugin_settings, SeaderPluginUsbCcid)) return;
+    if(seader->mode_runtime != SeaderModeRuntimeNone || seader->plugin_hf || seader->plugin_uhf ||
+       seader->loclass.manager) {
+        SEADER_LOG_E(TAG, "Reject USB SAM reader while another feature is loaded");
+        return;
+    }
     SeaderWorker* worker = seader->worker;
     furi_check(worker);
 

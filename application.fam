@@ -33,7 +33,7 @@ App(
         "ASN_DISABLE_XER_SUPPORT",
         "ASN_DISABLE_RANDOM_FILL",
         "ASN_DISABLE_PRINT_SUPPORT",
-    ] + tc_defines + usb_test_defines + diagnostic_defines,
+    ] + usb_test_defines + diagnostic_defines,
     requires=[
         "gui", "storage", "nfc",
     ],
@@ -43,6 +43,7 @@ App(
       "*.c",
       "aeabi_uldivmod.sx",
       "!hf_interface_fal",
+      "!loclass_fal",
       "!uhf_interface_fal",
       "!usb_sam_reader_fal",
       "!usb_sam_reader_logic.c",
@@ -79,6 +80,19 @@ App(
                 "-Os",
             ],
         ),
+    ],
+    fap_weburl="https://seader.ericbetts.dev",
+    fap_icon_assets="icons",
+)
+
+App(
+    appid="plugin_loclass",
+    apptype=FlipperAppType.PLUGIN,
+    entry_point="plugin_loclass_ep",
+    cdefines=tc_defines,
+    requires=["seader"],
+    sources=["loclass_fal/loclass.c"],
+    fap_private_libs=[
         Lib(
             name="loclass",
             cflags=["-Os"],
@@ -87,8 +101,7 @@ App(
         ),
         tc_library,
     ],
-    fap_weburl="https://seader.ericbetts.dev",
-    fap_icon_assets="icons",
+    fal_embedded=True,
 )
 
 App(

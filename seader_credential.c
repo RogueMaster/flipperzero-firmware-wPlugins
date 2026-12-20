@@ -1,5 +1,6 @@
 #include "seader_credential.h"
 #include "trace_log.h"
+#include "loclass_plugin.h"
 
 #include <toolbox/path.h>
 #include <flipper_format/flipper_format.h>
@@ -338,6 +339,12 @@ bool seader_credential_save_agnostic(SeaderCredential* cred, const char* name) {
 }
 
 bool seader_credential_save_picopass(SeaderCredential* cred, const char* name) {
+    SeaderLoclassPlugin loclass = {0};
+    if(!seader_loclass_plugin_open(&loclass)) {
+        dialog_message_show_storage_error(cred->dialogs, "Picopass plugin\nunavailable");
+        return false;
+    }
+
     uint8_t debit_key[PICOPASS_BLOCK_LEN];
     uint8_t pacs_cfg[PICOPASS_BLOCK_LEN] = {0x03, 0x03, 0x03, 0x03, 0x00, 0x03, 0xe0, 0x14};
 
@@ -351,7 +358,7 @@ bool seader_credential_save_picopass(SeaderCredential* cred, const char* name) {
     }
 
     // Kd is diversified from the csn that gets written to block 0
-    loclass_iclass_calc_div_key(csn, picopass_iclass_key, debit_key, false);
+    loclass.api->diversify_standard(csn, picopass_iclass_key, debit_key);
 
     FlipperFormat* file = flipper_format_file_alloc(cred->storage);
     FuriString* temp_str = furi_string_alloc();
@@ -479,6 +486,7 @@ bool seader_credential_save_picopass(SeaderCredential* cred, const char* name) {
 
     furi_string_free(temp_str);
     flipper_format_free(file);
+    seader_loclass_plugin_close(&loclass);
     return saved;
 }
 

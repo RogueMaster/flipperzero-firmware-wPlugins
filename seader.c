@@ -1392,6 +1392,7 @@ void seader_free(Seader* seader) {
     seader_hf_teardown_blocking(seader);
     seader_hf_mode_deactivate(seader);
     seader_worker_release(seader);
+    seader_loclass_plugin_close(&seader->loclass);
     seader_uhf_session_end(seader);
 #ifdef SEADER_TEST_WATCHDOG
     // the feed callback is app code: it must not be called after the app is unloaded
@@ -1553,8 +1554,9 @@ bool seader_hf_plugin_acquire(Seader* seader) {
     furi_assert(seader);
 
     /* UHF maintenance and HF runtime are mutually exclusive mode owners. */
-    if(seader->mode_runtime == SeaderModeRuntimeUHF) {
-        SEADER_LOG_W(TAG, "Reject HF plugin acquire while UHF runtime is active");
+    if(seader->mode_runtime == SeaderModeRuntimeUHF || seader->uhf_plugin_manager ||
+       seader->plugin_uhf || seader->loclass.manager || seader->reader) {
+        SEADER_LOG_W(TAG, "Reject HF plugin acquire while another feature is loaded");
         return false;
     }
 
@@ -1777,7 +1779,11 @@ bool seader_uhf_session_begin(Seader* seader) {
 #ifndef SEADER_USB_TEST_MODE
     if(!seader_plugin_settings_is_enabled(&seader->plugin_settings, SeaderPluginUhf)) return false;
 #endif
-    if(seader->mode_runtime == SeaderModeRuntimeHF) return false;
+    if(seader->mode_runtime == SeaderModeRuntimeHF || seader->hf_plugin_manager ||
+       seader->plugin_hf || seader->loclass.manager || seader->reader) {
+        SEADER_LOG_W(TAG, "Reject UHF plugin acquire while another feature is loaded");
+        return false;
+    }
 
     if(seader->plugin_uhf && seader->uhf_plugin_ctx) {
         seader->mode_runtime = SeaderModeRuntimeUHF;

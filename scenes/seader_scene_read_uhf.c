@@ -8,6 +8,9 @@
 
 void seader_scene_read_uhf_on_enter(void* context) {
     Seader* seader = context;
+    const SeaderUhfReadMode read_mode = seader->uhf_read_mode;
+    const bool module_ready = seader->uhf_plugin_ctx || seader_uhf_session_begin(seader);
+    seader->uhf_read_mode = read_mode;
     seader_worker_acquire(seader);
     seader_resource_instrumentation_transition(SeaderResourceCheckpointReadBegin);
     dolphin_deed(DolphinDeedNfcRead);
@@ -23,6 +26,12 @@ void seader_scene_read_uhf_on_enter(void* context) {
     }
 
     view_dispatcher_switch_to_view(seader->view_dispatcher, SeaderViewPopup);
+    if(!module_ready) {
+        if(read_mode == SeaderUhfReadModeSio) seader_credential_clear(seader->credential);
+        strlcpy(seader->read_error, "UHF module unavailable", sizeof(seader->read_error));
+        view_dispatcher_send_custom_event(seader->view_dispatcher, SeaderWorkerEventFail);
+        return;
+    }
     view_dispatcher_send_custom_event(seader->view_dispatcher, SeaderCustomEventBeginRead);
 
     seader_blink_start(seader);

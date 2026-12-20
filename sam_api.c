@@ -388,11 +388,15 @@ void seader_virtual_picopass_state_machine(Seader* seader, uint8_t* buffer, size
             }
             break;
         case RFAL_PICOPASS_CMD_CHECK:
-            loclass_iclass_calc_div_key(
-                seader->credential->diversifier, picopass_iclass_key, div_key, false);
+            if(!seader->loclass.api) {
+                SEADER_LOG_E(TAG, "Virtual Picopass plugin unavailable");
+                break;
+            }
+            seader->loclass.api->diversify_standard(
+                seader->credential->diversifier, picopass_iclass_key, div_key);
             memcpy(cc_p, epurse, PICOPASS_BLOCK_LEN);
             memcpy(cc_p + 8, buffer + 1, PICOPASS_MAC_LEN);
-            loclass_opt_doTagMAC(cc_p, div_key, tmac);
+            seader->loclass.api->tag_mac(cc_p, div_key, tmac);
             bit_buffer_append_bytes(rx_buffer, tmac, sizeof(tmac));
             break;
         case RFAL_PICOPASS_CMD_READ4:
