@@ -33,6 +33,10 @@ static void plugin_uhf_end(void* plugin_ctx) {
     seader_uhf_end(plugin_ctx);
 }
 
+static bool plugin_uhf_set_radio_settings(void* plugin_ctx, const SeaderUhfSettings* settings) {
+    return seader_uhf_set_radio_settings(plugin_ctx, settings);
+}
+
 static void plugin_uhf_request_stop(void* plugin_ctx, bool stop) {
     seader_uhf_request_stop(plugin_ctx, stop);
 }
@@ -106,6 +110,7 @@ static const PluginUhf plugin_uhf = {
     .free = plugin_uhf_free,
     .begin = plugin_uhf_begin,
     .end = plugin_uhf_end,
+    .set_radio_settings = plugin_uhf_set_radio_settings,
     .request_stop = plugin_uhf_request_stop,
     .set_progress_callback = plugin_uhf_set_progress_callback,
     .relock_pending = plugin_uhf_relock_pending,

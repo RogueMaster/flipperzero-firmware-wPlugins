@@ -46,6 +46,8 @@ test-host: test-vectors
 			lib/host_tests/test_uhf_status_label.c \
 			lib/host_tests/test_uhf_frame.c \
 			lib/host_tests/test_uhf_logic.c \
+			lib/host_tests/test_uhf_settings.c \
+			lib/host_tests/test_uhf_radio_profile.c \
 			lib/host_tests/test_uhf_routed.c \
 			lib/host_tests/test_credential_sio_label.c \
 			lib/host_tests/test_hf_read_plan.c \
@@ -72,6 +74,8 @@ test-host: test-vectors
 			board_power_lifecycle.c \
 			sam_startup_ui.c \
 			ccid_logic.c \
+			uhf_settings_fal/policy.c \
+			uhf_radio_profile.c \
 			usb_sam_reader_logic.c \
 			hf_buffer_pool.c \
 			uart_tx_logic.c \
@@ -145,6 +149,8 @@ COVERAGE_SOURCES = allocation_policy.c board_identity.c board_power_lifecycle.c 
 	snmp_response_view.c t_1.c t_1_logic.c uart_rx_logic.c uart_tx_logic.c \
 	ui_memory_policy.c \
 	uhf_frame.c uhf_logic.c uhf_release_sequence.c uhf_routed.c \
+	uhf_settings_fal/policy.c \
+	uhf_radio_profile.c \
 	snmp_probe_state.c uhf_snmp_probe.c uhf_status_label.c uhf_tag_config_view.c \
 	usb_ccid_command_logic.c usb_sam_reader_logic.c usb_test_protocol.c \
 	wiegand_logic.c worker_loop_policy.c

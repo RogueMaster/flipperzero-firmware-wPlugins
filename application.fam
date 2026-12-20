@@ -54,6 +54,7 @@ App(
       "!hf_interface_fal",
       "!loclass_fal",
       "!uhf_interface_fal",
+      "!uhf_settings_fal",
       "!usb_sam_reader_fal",
       "!usb_sam_reader_logic.c",
       "!usb_ccid_reader.c",
@@ -61,6 +62,7 @@ App(
       "!uhf_module.c",
       "!uhf_uart.c",
       "!uhf_frame.c",
+      "!uhf_radio_profile.c",
       "!snmp_fal",
       "!save_fal",
       "!snmp_codec.c",
@@ -171,6 +173,15 @@ App(
 )
 
 App(
+    appid="plugin_uhf_settings",
+    apptype=FlipperAppType.PLUGIN,
+    entry_point="plugin_uhf_settings_ep",
+    requires=["seader"],
+    sources=["uhf_settings_fal/settings.c", "uhf_settings_fal/policy.c"],
+    fal_embedded=True,
+)
+
+App(
     appid="plugin_uhf",
     apptype=FlipperAppType.PLUGIN,
     entry_point="plugin_uhf_ep",
@@ -181,6 +192,7 @@ App(
         "uhf_module.c",
         "uhf_uart.c",
         "uhf_frame.c",
+        "uhf_radio_profile.c",
         "uhf_logic.c",
         "uhf_routed.c",
         "uhf_sam_bridge.c",

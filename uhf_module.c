@@ -3,6 +3,7 @@
 #include "trace_log.h"
 #include "uhf_frame.h"
 #include "uhf_logic.h"
+#include "uhf_radio_profile.h"
 #include "uhf_uart.h"
 
 #define TAG                         "SeaderUHF"
@@ -37,6 +38,8 @@ struct SeaderUhf {
     volatile bool stop_requested;
     SeaderUhfProgressCallback progress_callback;
     void* progress_context;
+    SeaderUhfSettings radio_settings;
+    bool sio_override_active;
 };
 
 void seader_uhf_set_progress_callback(
@@ -291,18 +294,24 @@ static bool seader_uhf_config_command(
            output_len == expected_len;
 }
 
-/* Region and transmit power are the module owner's settings: they are left as the module
-   has them and nothing is written to its non-volatile memory. Hopping is switched on for
-   the visit only. */
-static bool seader_uhf_enable_hopping(SeaderUhf* uhf) {
-    uint8_t payload[2] = {0};
-    /* The M100 uses its region's built-in channel list when hopping is enabled. */
-    const uint8_t auto_hop = 0xFFU;
-    return seader_uhf_config_command(uhf, 0xADU, &auto_hop, 1U, payload, sizeof(payload), 1U) &&
-           payload[0] == 0U;
+static bool seader_uhf_radio_exchange(
+    void* context,
+    uint8_t command,
+    const uint8_t* request,
+    size_t request_len,
+    uint8_t* response,
+    size_t response_cap,
+    size_t expected_len) {
+    return seader_uhf_config_command(
+        context, command, request, request_len, response, response_cap, expected_len);
 }
 
-static bool seader_uhf_apply_ops_profile(SeaderUhf* uhf) {
+/* Apply only volatile module settings, then verify the region and power readbacks. */
+static bool seader_uhf_configure_radio(SeaderUhf* uhf, const SeaderUhfSettings* settings) {
+    return seader_uhf_radio_configure(settings, seader_uhf_radio_exchange, uhf);
+}
+
+static bool seader_uhf_apply_ops_profile(SeaderUhf* uhf, bool sio) {
     uint8_t payload[SEADER_UHF_RX_MAX] = {0};
     size_t payload_len = 0U;
     SEADER_LOG_I(TAG, "apply_ops_profile: start");
@@ -320,8 +329,14 @@ static bool seader_uhf_apply_ops_profile(SeaderUhf* uhf) {
         return false;
     }
     furi_delay_ms(50);
-    if(!seader_uhf_enable_hopping(uhf)) {
-        SEADER_LOG_W(TAG, "hopping setup failed");
+    const SeaderUhfSettings sio_settings = {
+        .region = SeaderUhfRegionUs,
+        .power_cdbm = 2000U,
+        .channel = SeaderUhfChannelAuto,
+    };
+    if(sio) uhf->sio_override_active = true;
+    if(!seader_uhf_configure_radio(uhf, sio ? &sio_settings : &uhf->radio_settings)) {
+        SEADER_LOG_W(TAG, "radio profile setup failed");
         return false;
     }
     const uint8_t demod[4] = {0x02U, 0x06U, 0x00U, 0xB0U};
@@ -617,6 +632,9 @@ SeaderUhf* seader_uhf_alloc(void) {
     uhf->profile.baudrate = SEADER_UHF_UART_BAUDRATE;
     uhf->profile.query_word = 0x1020U;
     uhf->profile.inventory_mode = 0x02U;
+    uhf->radio_settings.region = SeaderUhfRegionUs;
+    uhf->radio_settings.power_cdbm = 2000U;
+    uhf->radio_settings.channel = SeaderUhfChannelAuto;
     return uhf;
 }
 
@@ -628,6 +646,8 @@ void seader_uhf_free(SeaderUhf* uhf) {
 
 bool seader_uhf_begin(SeaderUhf* uhf) {
     if(!uhf) return false;
+
+    if(uhf->sio_override_active) seader_uhf_end(uhf);
 
     seader_uhf_reset_runtime_state(uhf);
     /* the module now and then misses a command; one unanswered version query should not
@@ -641,10 +661,44 @@ bool seader_uhf_begin(SeaderUhf* uhf) {
     return false;
 }
 
+static bool seader_uhf_restore_radio_profile(SeaderUhf* uhf) {
+    if(!uhf->sio_override_active) return true;
+    if(!seader_uhf_uart_is_open(&uhf->uart)) return false;
+    for(uint8_t attempt = 0U; attempt < 3U; attempt++) {
+        if(seader_uhf_rf_idle(uhf) && seader_uhf_configure_radio(uhf, &uhf->radio_settings)) {
+            uhf->sio_override_active = false;
+            return true;
+        }
+    }
+    SEADER_LOG_E(TAG, "UHF radio profile restore failed");
+    return false;
+}
+
 void seader_uhf_end(SeaderUhf* uhf) {
     if(!uhf) return;
+    seader_uhf_restore_radio_profile(uhf);
     seader_uhf_close_session(uhf);
     seader_uhf_reset_runtime_state(uhf);
+}
+
+bool seader_uhf_set_radio_settings(SeaderUhf* uhf, const SeaderUhfSettings* settings) {
+    if(!uhf || !settings) return false;
+    const uint16_t max_power = uhf->profile.hardware_class == SeaderUhfHardwareClass20dBm ||
+                                       uhf->profile.hardware_class ==
+                                           SeaderUhfHardwareClassUnknown ?
+                                   2000U :
+                                   2600U;
+    if(settings->power_cdbm > max_power || !seader_uhf_open_session(uhf) ||
+       !seader_uhf_rf_idle(uhf))
+        return false;
+    if(!seader_uhf_configure_radio(uhf, settings)) {
+        if(!seader_uhf_configure_radio(uhf, &uhf->radio_settings))
+            SEADER_LOG_E(TAG, "UHF radio profile rollback failed");
+        return false;
+    }
+    uhf->radio_settings = *settings;
+    uhf->sio_override_active = false;
+    return true;
 }
 
 bool seader_uhf_refresh_presence(SeaderUhf* uhf) {
@@ -774,7 +828,10 @@ SeaderUhfScanResult seader_uhf_inventory_tag(SeaderUhf* uhf, uint8_t supported_f
     SeaderUhfScanResult result = SeaderUhfScanNone;
     memset(&uhf->snapshot, 0, sizeof(uhf->snapshot));
     do {
-        if(!seader_uhf_apply_ops_profile(uhf)) {
+        if(!seader_uhf_apply_ops_profile(
+               uhf,
+               (supported_families &
+                (SEADER_UHF_SCAN_GENERIC_EPC | SEADER_UHF_SCAN_GENERIC_TID)) == 0U)) {
             SEADER_LOG_W(TAG, "inventory: apply ops profile failed");
             result = SeaderUhfScanError;
             break;
@@ -954,6 +1011,7 @@ SeaderUhfScanResult seader_uhf_inventory_tag(SeaderUhf* uhf, uint8_t supported_f
     } while(false);
     if(result == SeaderUhfScanNone && uhf->snapshot.epc_len) result = SeaderUhfScanOne;
     if(!seader_uhf_rf_idle(uhf)) result = SeaderUhfScanError;
+    if(!seader_uhf_restore_radio_profile(uhf)) result = SeaderUhfScanError;
     if(result != SeaderUhfScanOne) memset(&uhf->snapshot, 0, sizeof(uhf->snapshot));
     SEADER_LOG_I(TAG, "inventory: result=%u", result);
     return result;
@@ -1166,11 +1224,11 @@ static bool seader_uhf_transact(SeaderUhf* uhf, bool read_data) {
     bool profile_ok = false;
     for(uint8_t attempt = 0U; attempt < 3U && !profile_ok; attempt++) {
         if(attempt > 0U) furi_delay_ms(50);
-        profile_ok = seader_uhf_apply_ops_profile(uhf);
+        profile_ok = seader_uhf_apply_ops_profile(uhf, true);
     }
     if(!profile_ok) {
         uhf->last_error = SeaderUhfErrorRadio;
-        seader_uhf_rf_idle(uhf);
+        seader_uhf_restore_radio_profile(uhf);
         return false;
     }
     furi_delay_ms(20);
@@ -1205,6 +1263,9 @@ static bool seader_uhf_transact(SeaderUhf* uhf, bool read_data) {
         &user_len,
         &public_confirmed);
     SEADER_LOG_I(TAG, "private read: ok=%d rf_pending=%d", ok, uhf->relock_pending);
+    const bool radio_restored = seader_uhf_restore_radio_profile(uhf);
+    if(!radio_restored && uhf->last_error == SeaderUhfErrorNone)
+        uhf->last_error = SeaderUhfErrorRadio;
     if(!ok) {
         if(uhf->last_error == SeaderUhfErrorNone) uhf->last_error = SeaderUhfErrorQtControl;
         return false;
@@ -1215,7 +1276,7 @@ static bool seader_uhf_transact(SeaderUhf* uhf, bool read_data) {
         memcpy(uhf->snapshot.user_data, user, user_len);
         uhf->snapshot.user_data_len = user_len;
     }
-    return true;
+    return radio_restored;
 }
 
 bool seader_uhf_read_private_data(SeaderUhf* uhf) {

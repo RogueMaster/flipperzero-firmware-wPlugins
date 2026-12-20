@@ -2,6 +2,7 @@
 
 #include "seader_bridge.h"
 #include "uhf_logic.h"
+#include "uhf_settings_fal/interface.h"
 
 typedef struct Seader Seader;
 typedef struct I2CCommand I2CCommand_t;
@@ -78,6 +79,7 @@ void seader_uhf_free(SeaderUhf* uhf);
 
 bool seader_uhf_begin(SeaderUhf* uhf);
 void seader_uhf_end(SeaderUhf* uhf);
+bool seader_uhf_set_radio_settings(SeaderUhf* uhf, const SeaderUhfSettings* settings);
 void seader_uhf_set_progress_callback(
     SeaderUhf* uhf,
     SeaderUhfProgressCallback callback,
