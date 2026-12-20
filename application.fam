@@ -15,6 +15,13 @@ if os.getenv("SEADER_RESOURCE_INSTRUMENTATION") == "1" or resource_transition_lo
 if resource_transition_log:
     diagnostic_defines.append("SEADER_ENABLE_RESOURCE_TRANSITION_LOG")
 
+# Retail can omit CLI error strings. A diagnostic build or an explicit override
+# retains all normal error messages for bench work.
+retail_log_defines = (
+    [] if usb_test_mode or resource_transition_log or os.getenv("SEADER_RETAIL_ERROR_LOGS") == "1"
+    else ["SEADER_LOG_LEVEL=FuriLogLevelNone"]
+)
+
 app_root = Path(app_manifest_path).parent
 tc_helper = app_root / "lib/tiny-crypto-c/ports/flipper/tc_flipper.fam"
 tc_scope = {"Lib": Lib}
@@ -35,7 +42,7 @@ App(
         "ASN_DISABLE_RANDOM_FILL",
         "ASN_DISABLE_PRINT_SUPPORT",
         "ASN_DISABLE_COMPARE_SUPPORT",
-    ] + usb_test_defines + diagnostic_defines,
+    ] + usb_test_defines + diagnostic_defines + retail_log_defines,
     requires=[
         "gui", "storage", "nfc",
     ],
@@ -97,6 +104,7 @@ App(
 
 App(
     appid="plugin_snmp",
+    cdefines=retail_log_defines,
     apptype=FlipperAppType.PLUGIN,
     entry_point="plugin_snmp_ep",
     requires=["seader"],
@@ -113,6 +121,7 @@ App(
 
 App(
     appid="plugin_save",
+    cdefines=retail_log_defines,
     apptype=FlipperAppType.PLUGIN,
     entry_point="plugin_save_ep",
     requires=["seader"],
@@ -124,7 +133,7 @@ App(
     appid="plugin_loclass",
     apptype=FlipperAppType.PLUGIN,
     entry_point="plugin_loclass_ep",
-    cdefines=tc_defines,
+    cdefines=tc_defines + retail_log_defines,
     requires=["seader"],
     sources=["loclass_fal/loclass.c"],
     fap_private_libs=[
@@ -141,6 +150,7 @@ App(
 
 App(
     appid="plugin_usb_sam_reader",
+    cdefines=retail_log_defines,
     apptype=FlipperAppType.PLUGIN,
     entry_point="plugin_usb_sam_reader_ep",
     requires=["seader"],
@@ -155,6 +165,7 @@ App(
 
 App(
     appid="plugin_wiegand",
+    cdefines=retail_log_defines,
     apptype=FlipperAppType.PLUGIN,
     entry_point="plugin_wiegand_ep",
     requires=["seader"],
@@ -164,6 +175,7 @@ App(
 
 App(
     appid="plugin_hf",
+    cdefines=retail_log_defines,
     apptype=FlipperAppType.PLUGIN,
     entry_point="plugin_hf_ep",
     requires=["seader"],
@@ -175,7 +187,7 @@ App(
     appid="plugin_uhf",
     apptype=FlipperAppType.PLUGIN,
     entry_point="plugin_uhf_ep",
-    cdefines=usb_test_defines,
+    cdefines=usb_test_defines + retail_log_defines,
     requires=["seader"],
     sources=[
         "uhf_interface_fal/uhf.c",
