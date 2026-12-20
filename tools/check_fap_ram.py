@@ -9,13 +9,13 @@ import subprocess
 SECTIONS = (".text", ".rodata", ".data", ".bss")
 LIMITS = {
     "normal": {
-        "seader": 92 * 1024,
+        "seader": 84 * 1024,
         "plugin_hf": 8 * 1024,
         "plugin_uhf": 10 * 1024,
         "plugin_usb_sam_reader": 5 * 1024,
         "plugin_wiegand": 2 * 1024,
     },
-    "diagnostic": {"seader": 98 * 1024},
+    "diagnostic": {"seader": 94 * 1024},
 }
 
 
@@ -38,6 +38,7 @@ def main():
     parser.add_argument("variant", choices=tuple(LIMITS))
     parser.add_argument("--elf-dir", type=Path, default=Path("dist/debug"))
     parser.add_argument("--size-tool", default="arm-none-eabi-size")
+    parser.add_argument("--nm-tool", default="arm-none-eabi-nm")
     args = parser.parse_args()
 
     failed = False
@@ -49,6 +50,18 @@ def main():
         failed |= total > limit
     if failed:
         raise SystemExit("Loaded-section budget exceeded")
+
+    symbols = {
+        fields[-1]
+        for line in subprocess.check_output(
+            [args.nm_tool, str(args.elf_dir / "seader_d.elf")], text=True).splitlines()
+        if len(fields := line.split()) >= 3 and fields[-2] != "U"
+    }
+    if "seader_trace" in symbols:
+        raise SystemExit("Trace logging must be explicitly enabled outside CI builds")
+    resource_enabled = "seader_resource_instrumentation_checkpoint" in symbols
+    if resource_enabled != (args.variant == "diagnostic"):
+        raise SystemExit("Resource instrumentation does not match the build variant")
 
 
 if __name__ == "__main__":

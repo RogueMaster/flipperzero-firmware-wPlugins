@@ -1,14 +1,17 @@
 # Resource and crash instrumentation
 
-`SEADER_ENABLE_RESOURCE_INSTRUMENTATION` enables the development-only instrumentation in
-`application.fam`. Remove that define for a production build. The disabled form is inline and
-empty, so it adds no calls, storage, vector-table changes, or runtime cost.
+`SEADER_RESOURCE_INSTRUMENTATION=1 ufbt` enables development-only sampling. Normal builds omit
+it. The disabled form is inline and empty, so it adds no calls, storage, vector-table changes,
+or runtime cost.
+
+`SEADER_TRACE_LOG=1 ufbt` independently enables detailed trace logging. It is also omitted from
+normal builds. Both switches must be requested explicitly when needed for diagnosis.
 
 The development build samples at app, worker, plugin, and read lifecycle boundaries. It
 reports peak heap use, the firmware's minimum-ever free heap, and minimum free stack. The latest
 sample also remains in the global `seader_resource_crash_context` for a connected debugger.
 
-`SEADER_RESOURCE_TRANSITION_LOG=1 ufbt` also logs free heap, largest contiguous free block,
+`SEADER_RESOURCE_TRANSITION_LOG=1 ufbt` enables sampling and also logs free heap, largest contiguous free block,
 minimum observed largest block, and stack margin at each boundary. This additional measurement
 and logging are compiled out when the option is absent. Compare values before feature entry and
 after exit; a large total free heap cannot compensate for a small contiguous block.

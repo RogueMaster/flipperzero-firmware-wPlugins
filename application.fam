@@ -6,11 +6,14 @@ usb_test_mode = os.getenv("SEADER_USB_TEST_MODE") == "1"
 usb_test_defines = ["SEADER_USB_TEST_MODE"] if usb_test_mode else []
 if usb_test_mode and os.getenv("SEADER_USB_TEST_TRACE_UART") == "1":
     usb_test_defines.append("SEADER_USB_TEST_TRACE_UART")
-resource_transition_defines = (
-    ["SEADER_ENABLE_RESOURCE_TRANSITION_LOG"]
-    if os.getenv("SEADER_RESOURCE_TRANSITION_LOG") == "1"
-    else []
-)
+resource_transition_log = os.getenv("SEADER_RESOURCE_TRANSITION_LOG") == "1"
+diagnostic_defines = []
+if os.getenv("SEADER_TRACE_LOG") == "1":
+    diagnostic_defines.append("SEADER_ENABLE_TRACE_LOG")
+if os.getenv("SEADER_RESOURCE_INSTRUMENTATION") == "1" or resource_transition_log:
+    diagnostic_defines.append("SEADER_ENABLE_RESOURCE_INSTRUMENTATION")
+if resource_transition_log:
+    diagnostic_defines.append("SEADER_ENABLE_RESOURCE_TRANSITION_LOG")
 
 app_root = Path(app_manifest_path).parent
 tc_helper = app_root / "lib/tiny-crypto-c/ports/flipper/tc_flipper.fam"
@@ -30,10 +33,7 @@ App(
         "ASN_DISABLE_XER_SUPPORT",
         "ASN_DISABLE_RANDOM_FILL",
         "ASN_DISABLE_PRINT_SUPPORT",
-        "SEADER_ENABLE_TRACE_LOG",
-        # Diagnostic branch: remove this define for a zero-overhead production build.
-        "SEADER_ENABLE_RESOURCE_INSTRUMENTATION",
-    ] + tc_defines + usb_test_defines + resource_transition_defines,
+    ] + tc_defines + usb_test_defines + diagnostic_defines,
     requires=[
         "gui", "storage", "nfc",
     ],
