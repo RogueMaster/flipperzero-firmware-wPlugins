@@ -23,6 +23,8 @@ static void seader_scene_read_uhf_result_render(Seader* seader, bool notify) {
     if(relock) {
         furi_string_set(
             line1, seader->uhf_relock_success ? seader_label_relocked : "Relock failed");
+    } else if(seader->uhf_result_len == 0U) {
+        furi_string_set(line1, "UHF read failed");
     } else {
         furi_string_printf(
             line1, "UHF %s", seader->uhf_result_label[0] ? seader->uhf_result_label : "Data");
@@ -54,7 +56,7 @@ static void seader_scene_read_uhf_result_render(Seader* seader, bool notify) {
         if(!seader->uhf_relock_success && notify)
             notification_message(seader->notifications, &sequence_error);
     } else if(seader->uhf_result_len == 0U) {
-        furi_string_set(line2, seader_label_read_failed);
+        if(!seader->read_error[0]) furi_string_set(line2, seader_label_read_failed);
         if(notify) notification_message(seader->notifications, &sequence_error);
     } else if(notify) {
         notification_message(seader->notifications, &sequence_success);
@@ -82,12 +84,15 @@ static void seader_scene_read_uhf_result_render(Seader* seader, bool notify) {
     }
     widget_add_string_element(
         widget, 64, 10, AlignCenter, AlignCenter, FontPrimary, furi_string_get_cstr(line1));
-    widget_add_string_element(
-        widget, 64, 26, AlignCenter, AlignCenter, FontSecondary, furi_string_get_cstr(line2));
+    if(!furi_string_empty(line2)) {
+        widget_add_string_element(
+            widget, 64, 26, AlignCenter, AlignCenter, FontSecondary, furi_string_get_cstr(line2));
+    }
     if(seader->read_error[0] &&
        (relock ? !seader->uhf_relock_success : seader->uhf_result_len == 0U)) {
         // Preserve the safety cue above while Up/Down reveals the complete error.
-        widget_add_text_scroll_element(widget, 4, 34, 120, 15, seader->read_error);
+        widget_add_text_scroll_element(
+            widget, 4, relock ? 34 : 18, 120, relock ? 15 : 31, seader->read_error);
     } else if(!furi_string_empty(line3)) {
         widget_add_string_element(
             widget, 64, 38, AlignCenter, AlignCenter, FontSecondary, furi_string_get_cstr(line3));
