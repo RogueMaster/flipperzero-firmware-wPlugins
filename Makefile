@@ -119,9 +119,21 @@ test-host: test-vectors
 		-o build/host_tests/seader_tests
 	python3 tools/run_munit_gate.py build/host_tests/seader_tests
 
+# Apple Clang lacks LeakSanitizer. Prefer upstream LLVM when installed on macOS.
+SANITIZER_CC = $(CC)
+SANITIZER_LEAKS = 1
+ifeq ($(shell uname -s),Darwin)
+LLVM_CLANG := $(firstword $(wildcard /opt/homebrew/opt/llvm/bin/clang /usr/local/opt/llvm/bin/clang))
+ifneq ($(LLVM_CLANG),)
+SANITIZER_CC = $(LLVM_CLANG) -isysroot "$(shell xcrun --show-sdk-path)"
+else ifneq ($(findstring Apple,$(shell $(CC) --version)),)
+SANITIZER_LEAKS = 0
+endif
+endif
+
 test-host-sanitize:
-	ASAN_OPTIONS=detect_leaks=$(if $(filter Darwin,$(shell uname -s)),0,1) UBSAN_OPTIONS=halt_on_error=1 $(MAKE) test-host \
-		HOST_TEST_CFLAGS='$(HOST_TEST_CFLAGS) -fsanitize=address,undefined -fno-omit-frame-pointer'
+	ASAN_OPTIONS=detect_leaks=$(SANITIZER_LEAKS) UBSAN_OPTIONS=halt_on_error=1 $(MAKE) test-host CC='$(SANITIZER_CC)' \
+		HOST_TEST_CFLAGS='$(HOST_TEST_CFLAGS) -g -fsanitize=address,undefined -fno-omit-frame-pointer'
 
 COVERAGE_SOURCES = allocation_policy.c board_identity.c board_power_lifecycle.c \
 	ccid_logic.c credential_sio_label.c hf_14a_session.c hf_bridge_policy.c \

@@ -43,6 +43,8 @@ void seader_uart_disable(SeaderUartBridge* seader_uart) {
     furi_thread_flags_set(furi_thread_get_id(seader_uart->thread), WorkerEvtStop);
     furi_thread_join(seader_uart->thread);
     furi_thread_free(seader_uart->thread);
+    // No worker can still be using a pending retry or partial reply.
+    seader_t_1_reset(seader_uart);
     free(seader_uart);
 }
 
