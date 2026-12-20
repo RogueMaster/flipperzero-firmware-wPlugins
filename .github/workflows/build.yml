@@ -44,3 +44,36 @@ jobs:
         with:
           name: flipper_doom-${{ github.sha }}
           path: port/flipper/fap/dist/flipper_doom.fap
+
+  # DOOM RAM (docs/ramonly.md): the engine image read into RAM by the app, its
+  # WAD converter a plugin; no WAD here either
+  fap_ram:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Tools
+        run: pip install ufbt pyelftools
+
+      - name: Flipper SDK 1.5.1 and the ARM toolchain
+        run: |
+          ufbt update --hw-target f7 --url "$SDK_URL"
+          ufbt -s env > /dev/null
+
+      - name: Engine image
+        run: bash port/flipper/build_blob_ram.sh
+
+      - name: App
+        working-directory: port/flipper/fap_ram
+        run: |
+          python gen.py
+          ufbt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: doom_ram-${{ github.sha }}
+          path: port/flipper/fap_ram/dist/doom_ram.fap

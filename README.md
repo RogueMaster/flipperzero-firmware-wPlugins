@@ -123,6 +123,25 @@ menu, to quit). In the menus OK picks and Back goes back.
 Do not connect qFlipper or the CLI while playing: the game uses nearly all the
 memory and the extra load can crash the Flipper.
 
+### DOOM RAM: nothing written to flash
+
+A second app, `doom_ram.fap`, runs the game from RAM alone, on any firmware
+that runs the app (built for 1.5.1): the engine is read from the SD card into the
+heap at every start. To fit, it is the game alone: E1M1 at once, no menu,
+intermission or music, sound effects only if the memory allows. Details and
+measurements: [docs/ramonly.md](docs/ramonly.md).
+
+1. Copy `doom_ram.fap` to `apps/Games/` and your `doom1.wad` (or `doom.wad`) to
+   `apps_data/flipper_doom/`.
+2. Start Games > DOOM RAM. The first start makes `FZDOOM.WAD` from your WAD on
+   the Flipper (a plugin with a progress bar, let go before the game).
+3. With Bluetooth on, it asks to turn it off for the game (a phone app's
+   session takes the memory the game needs); it comes back on when you quit.
+
+Close qFlipper and the CLI before starting it (an open USB session takes
+~8 KB). Hold Back to quit. The screen calibration and the volumes are the
+DOOM app's (`display.conf`, `sound.conf`); without them, the defaults.
+
 ## Build
 
 ```sh
@@ -132,6 +151,10 @@ pip install ufbt pyelftools
 
 The build needs no WAD. GitHub Actions builds `flipper_doom.fap` on every push
 (`.github/workflows/build.yml`, the build's artifact).
+
+DOOM RAM: `bash port/flipper/build_blob_ram.sh` (the engine image,
+`fap_ram/files/engine_ram.bin`), `python port/flipper/fap_ram/gen.py`, then
+`ufbt` in `port/flipper/fap_ram`; CI builds it too, as its own artifact.
 
 The converter runs on a PC too (`port/conv/host`), and `port/tools/convcmp.py`
 compares its output with the older Python tools (`fztex.py` on jWadUtil's WAD)
@@ -157,7 +180,7 @@ of the problems before they reached the Flipper.
 |---|---|
 | `port/engine` | Doom8088 with the Flipper changes (marked `flipper-doom`) |
 | `port/platform` | video back end, dithering, HUD |
-| `port/flipper` | the engine image (linker script, API) and the app (`fap/`) |
+| `port/flipper` | the engine image (linker script, API) and the app (`fap/`); the RAM build (`fap_ram/`, `build_blob_ram.sh`) |
 | `port/sim` | the PC simulator |
 | `port/conv` | the WAD converter, run on the Flipper and on a PC |
 | `port/tools` | the older Python WAD tools (the converter's reference), music, analysis |
