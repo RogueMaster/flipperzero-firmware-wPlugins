@@ -8,6 +8,10 @@
 #include "resource_instrumentation.h"
 #include "uhf_release_sequence.h"
 #include "plugin_loader.h"
+#ifdef SEADER_USB_TEST_MODE
+#include "usb_test_bridge.h"
+#include "uhf_uart.h"
+#endif
 
 #define TAG                                       "Seader"
 #define SEADER_PLUGIN_DIR                         APP_ASSETS_PATH("plugins")
@@ -34,6 +38,40 @@ static void seader_hf_read_note_progress(Seader* seader);
 static void seader_hf_read_fail(Seader* seader, SeaderHfReadFailureReason reason);
 static bool seader_board_auto_recover_begin(Seader* seader);
 static void seader_hf_mode_reset(Seader* seader);
+
+#ifdef SEADER_USB_TEST_MODE
+static void seader_usb_test_control(void* context, uint8_t command) {
+    Seader* seader = context;
+    if(!seader || !seader->view_dispatcher) return;
+    const uint32_t events[] = {
+        0U,
+        SeaderCustomEventTestReadSio,
+        SeaderCustomEventTestReadEpc,
+        SeaderCustomEventTestReadTid,
+        SeaderCustomEventTestRelock,
+    };
+    if(command >= 1U && command <= 4U) {
+        view_dispatcher_send_custom_event(seader->view_dispatcher, events[command]);
+    } else if(command == 5U) {
+        const uint8_t status[] = {
+            (uint8_t)scene_manager_get_current_scene(seader->scene_manager),
+            (uint8_t)seader->sam_state,
+            (uint8_t)seader->snmp_probe.stage,
+            (uint8_t)seader->mode_runtime,
+            seader_test_bridge_faulted() ? 1U : 0U,
+            seader->uart ? seader->uart->ccid.slots[0].sequence : 0U,
+            seader->uart ? seader->uart->ccid.slots[1].sequence : 0U,
+            seader->uart ? seader->uart->ccid.retries : 0U,
+            seader->uart && seader->uart->ccid.t1_unanswered ? 1U : 0U,
+            seader->sam_present ? 1U : 0U,
+            (uint8_t)seader->board_status,
+        };
+        seader_test_bridge_event(2U, status, sizeof(status));
+    } else if(command == 6U) {
+        view_dispatcher_send_custom_event(seader->view_dispatcher, SeaderCustomEventTestExit);
+    }
+}
+#endif
 
 bool seader_temp_strings_ensure(Seader* seader, size_t count) {
     if(!seader || count > 4U) {
@@ -563,6 +601,10 @@ bool seader_board_retry_power_cycle(Seader* seader) {
     if(!seader) {
         return false;
     }
+
+#ifdef SEADER_USB_TEST_MODE
+    if(seader_test_bridge_replay_mode()) return true;
+#endif
 
     seader_board_power_off(seader);
     furi_delay_ms(SEADER_BOARD_RETRY_COOLDOWN_MS);
@@ -1131,6 +1173,33 @@ static void seader_test_watchdog_start(void) {
 bool seader_custom_event_callback(void* context, uint32_t event) {
     furi_assert(context);
     Seader* seader = context;
+#ifdef SEADER_USB_TEST_MODE
+    if(event == SeaderCustomEventTestExit) {
+        if(scene_manager_get_current_scene(seader->scene_manager) == SeaderSceneReadUhf)
+            return true;
+        scene_manager_stop(seader->scene_manager);
+        view_dispatcher_stop(seader->view_dispatcher);
+        return true;
+    }
+    if(event >= SeaderCustomEventTestReadSio && event <= SeaderCustomEventTestRelock) {
+        const uint32_t current = scene_manager_get_current_scene(seader->scene_manager);
+        const uint8_t command = (uint8_t)(event - SeaderCustomEventTestReadSio + 1U);
+        if(current == SeaderSceneReadUhf) {
+            const uint8_t status[] = {command, 0U};
+            seader_test_bridge_event(1U, status, sizeof(status));
+            return true;
+        }
+        seader->uhf_read_mode = event == SeaderCustomEventTestReadSio ? SeaderUhfReadModeSio :
+                                event == SeaderCustomEventTestReadEpc ? SeaderUhfReadModeEpc :
+                                event == SeaderCustomEventTestReadTid ? SeaderUhfReadModeTid :
+                                                                        SeaderUhfReadModeRelock;
+        const bool ready = seader_uhf_session_begin(seader);
+        const uint8_t status[] = {command, ready ? 1U : 0U};
+        seader_test_bridge_event(1U, status, sizeof(status));
+        if(ready) scene_manager_next_scene(seader->scene_manager, SeaderSceneReadUhf);
+        return true;
+    }
+#endif
     if(event == SeaderCustomEventBoardAutoRecover) {
         return seader_board_auto_recover_begin(seader);
     }
@@ -1172,12 +1241,20 @@ Seader* seader_alloc() {
     seader->board_power_loss_started_at = 0U;
     seader->expansion = furi_record_open(RECORD_EXPANSION);
     seader->power = furi_record_open(RECORD_POWER);
-    if(!seader_board_power_on(seader)) {
-        SEADER_LOG_W(TAG, "Shared board power enable failed");
-    } else {
-        // once, before the UART takes PC1/PC0: the probe leaves them analog
-        seader_board_refresh_class(seader);
+#ifdef SEADER_USB_TEST_MODE
+    if(!seader_test_bridge_replay_mode()) {
+#endif
+        if(!seader_board_power_on(seader)) {
+            SEADER_LOG_W(TAG, "Shared board power enable failed");
+        } else {
+            // once, before the UART takes PC1/PC0: the probe leaves them analog
+            seader_board_refresh_class(seader);
+        }
+#ifdef SEADER_USB_TEST_MODE
     }
+    if(!seader_test_bridge_open_live_serial())
+        SEADER_LOG_E(TAG, "TEST physical serial setup failed");
+#endif
     seader->is_debug_enabled = furi_hal_rtc_is_flag_set(FuriHalRtcFlagDebug);
     seader_plugin_settings_load(&seader->plugin_settings);
     seader->samCommand = SamCommand_PR_NOTHING;
@@ -1435,8 +1512,7 @@ bool seader_wiegand_plugin_acquire(Seader* seader) {
     if(seader->plugin_manager) seader_plugin_unload(&seader->plugin_manager);
 
     SEADER_LOG_I(TAG, "Loading Wiegand plugin from %s", SEADER_WIEGAND_PLUGIN_PATH);
-    const SeaderPluginSpec spec = {
-        PLUGIN_APP_ID, PLUGIN_API_VERSION, SEADER_WIEGAND_PLUGIN_PATH};
+    const SeaderPluginSpec spec = {PLUGIN_APP_ID, PLUGIN_API_VERSION, SEADER_WIEGAND_PLUGIN_PATH};
     seader->plugin_wiegand = (PluginWiegand*)seader_plugin_load(&spec, &seader->plugin_manager);
     if(!seader->plugin_wiegand) {
         SEADER_LOG_E(TAG, "Failed to load Wiegand plugin");
@@ -1504,8 +1580,7 @@ bool seader_hf_plugin_acquire(Seader* seader) {
     }
 
     SEADER_LOG_I(TAG, "Loading HF plugin from %s", SEADER_HF_PLUGIN_PATH);
-    const SeaderPluginSpec spec = {
-        HF_PLUGIN_APP_ID, HF_PLUGIN_API_VERSION, SEADER_HF_PLUGIN_PATH};
+    const SeaderPluginSpec spec = {HF_PLUGIN_APP_ID, HF_PLUGIN_API_VERSION, SEADER_HF_PLUGIN_PATH};
     seader->plugin_hf = (PluginHf*)seader_plugin_load(&spec, &seader->hf_plugin_manager);
     if(!seader->plugin_hf) {
         SEADER_LOG_E(TAG, "Failed to load HF plugin");
@@ -1681,7 +1756,9 @@ static void seader_uhf_release_manager(void* context) {
 
 bool seader_uhf_session_begin(Seader* seader) {
     furi_assert(seader);
+#ifndef SEADER_USB_TEST_MODE
     if(!seader_plugin_settings_is_enabled(&seader->plugin_settings, SeaderPluginUhf)) return false;
+#endif
     if(seader->mode_runtime == SeaderModeRuntimeHF) return false;
 
     if(seader->plugin_uhf && seader->uhf_plugin_ctx) {
@@ -1702,6 +1779,14 @@ bool seader_uhf_session_begin(Seader* seader) {
         seader_uhf_session_end(seader);
         return false;
     }
+#ifdef SEADER_USB_TEST_MODE
+    static const SeaderUhfTestTransport test_transport = {
+        .send = seader_test_bridge_virtual_tx,
+        .bind = seader_test_bridge_bind_uhf,
+        .unbind = seader_test_bridge_unbind_uhf,
+    };
+    seader->plugin_uhf->set_test_transport(&test_transport);
+#endif
     seader->uhf_plugin_ctx = seader->plugin_uhf->alloc();
     if(!seader->uhf_plugin_ctx || !seader->plugin_uhf->begin(seader->uhf_plugin_ctx)) {
         SEADER_LOG_E(TAG, "Failed to start UHF plugin");
@@ -1848,8 +1933,27 @@ void seader_hf_mode_clear_detected_types(Seader* seader) {
 
 int32_t seader_app(void* p) {
     UNUSED(p);
+#ifdef SEADER_USB_TEST_MODE
+    if(!seader_test_bridge_start()) {
+        seader_test_bridge_stop();
+        return 255;
+    }
+    uint32_t wait_ms = 0U;
+    while(!seader_test_bridge_ready() && wait_ms < 60000U) {
+        furi_delay_ms(50U);
+        wait_ms += 50U;
+    }
+    if(!seader_test_bridge_ready()) {
+        seader_test_bridge_dump_startup();
+        seader_test_bridge_stop();
+        return 254;
+    }
+#endif
     seader_resource_instrumentation_init();
     Seader* seader = seader_alloc();
+#ifdef SEADER_USB_TEST_MODE
+    seader_test_bridge_bind_app(seader, seader_usb_test_control);
+#endif
 
     seader_resource_instrumentation_checkpoint(SeaderResourceCheckpointAppReady);
 
@@ -1857,7 +1961,13 @@ int32_t seader_app(void* p) {
 
     view_dispatcher_run(seader->view_dispatcher);
 
+#ifdef SEADER_USB_TEST_MODE
+    seader_test_bridge_bind_app(NULL, NULL);
+#endif
     seader_free(seader);
+#ifdef SEADER_USB_TEST_MODE
+    seader_test_bridge_stop();
+#endif
     seader_resource_instrumentation_checkpoint(SeaderResourceCheckpointAppStop);
     seader_resource_instrumentation_report();
     seader_resource_instrumentation_deinit();

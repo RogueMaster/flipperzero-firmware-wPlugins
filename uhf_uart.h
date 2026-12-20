@@ -13,10 +13,29 @@ typedef struct {
 
 typedef struct {
     FuriHalSerialHandle* handle;
+#ifdef SEADER_USB_TEST_MODE
+    bool virtual_open;
+#endif
     bool initialized_by_app;
     volatile bool rx_active;
     SeaderUhfUartRx rx;
 } SeaderUhfUart;
+
+#ifdef SEADER_USB_TEST_MODE
+typedef struct {
+    bool (*send)(uint8_t port, const uint8_t* data, size_t length);
+    void (*bind)(void* context, void (*rx)(void*, const uint8_t*, size_t));
+    void (*unbind)(void* context);
+} SeaderUhfTestTransport;
+void seader_uhf_uart_set_test_transport(const SeaderUhfTestTransport* transport);
+#endif
+#ifdef SEADER_USB_TEST_MODE
+bool seader_uhf_uart_is_open(const SeaderUhfUart* uart);
+#else
+static inline bool seader_uhf_uart_is_open(const SeaderUhfUart* uart) {
+    return uart && uart->handle;
+}
+#endif
 
 bool seader_uhf_uart_open(SeaderUhfUart* uart, FuriHalSerialId serial_id, uint32_t baudrate);
 void seader_uhf_uart_close(SeaderUhfUart* uart);

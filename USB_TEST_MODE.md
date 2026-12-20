@@ -1,0 +1,29 @@
+# Seader USB test mode
+
+`SEADER_USB_TEST_MODE=1 ufbt` builds a diagnostic Seader FAP and UHF plugin. A normal `ufbt` build omits the bridge and uses the physical UARTs directly. Do not mix a diagnostic Seader FAP with a normal UHF plugin; both are produced by the same build.
+
+The diagnostic app switches the Flipper to dual USB CDC and waits up to 60 seconds for the host to open both ports and send a mode handshake. It restores the previous USB mode when it exits. CDC0 carries Seader's virtual SAM and UHF traffic and control events. CDC1 carries requests and responses for the attached physical SAM and UHF UARTs. Both use the length-delimited, CRC-16 framed protocol in `usb_test_protocol.h`.
+
+After launching the diagnostic app, identify its two CDC ports, then run the standard-library-only host broker:
+
+```sh
+python3 tools/seader_usb_test.py live --app-port /dev/cu.usbmodem...1 --hardware-port /dev/cu.usbmodem...2 --trace /private/tmp/uhf-read.jsonl --command sio
+```
+
+The broker polls Seader's status until the SAM UHF configuration probe finishes, then starts the existing Read SIO scene. `--command` also accepts `epc`, `tid`, and `relock`. `--probe` completes SAM startup without starting a read. Omit both options to drive the on-device menu manually. The trace includes every raw SAM and UHF byte, USB direction, device tick, host monotonic timestamp, and result event. The trace file is created with mode `0600` and is never overwritten implicitly. With `--command`, the broker exits with code `0` for success, `1` for read failure, or `2` when the public state is unconfirmed. Code `2` leaves Seader open for an immediate relock retry. Without `--command`, stop the broker with Ctrl-C after using the on-device menu.
+
+To replay the same trace through Seader without sending any command to the physical UARTs:
+
+```sh
+python3 tools/seader_usb_test.py replay --app-port /dev/cu.usbmodem...1 --hardware-port /dev/cu.usbmodem...2 --trace /private/tmp/uhf-read.jsonl
+```
+
+Replay checks each Seader TX frame against the capture, supplies recorded RX and control frames, and compares the final result event. `--speed 0` removes recorded waits; the default preserves them. A mismatch or timeout fails the run. The second CDC port still needs to be open for startup. Replay mode leaves the physical UARTs closed and does not power the external board.
+
+`SEADER_USB_TEST_TRACE_UART=1 SEADER_USB_TEST_MODE=1 ufbt` adds UART and T=1 checkpoints to the diagnostic build. Leave this option off for live credential reads because its extra events share the bounded USB transmit queue.
+
+In live mode, a USB disconnect or bridge error switches routing directly between Seader and the bridge-owned physical UARTs. This is a best effort relock recovery path: an exchange already in flight can time out, and a stalled host may not be detected. An incomplete capture must not be treated as a passing test. If relock cannot be confirmed, Seader must notify the user and allow a later relock attempt.
+
+Run `make test-host` and `python3 -m unittest discover -s tools -p test_seader_usb_test.py` for protocol and replay checks. Validate the diagnostic FAP on-device before relying on a physical credential result. A build and host tests alone do not establish that USB timing, SAM initialization, and relocking work on hardware.
+
+Current device validation: a live automated EPC read reached Seader's multiple-tag decision with two bench tags in the field. Full replay of that capture is still unresolved: Seader receives the same SAM response bytes but does not issue the next CCID request at recorded sequence 23. Do not treat replay as a passing regression yet.

@@ -578,11 +578,21 @@ static void seader_worker_uhf_reading(Seader* seader) {
                                            SEADER_UHF_SCAN_GENERIC_TID);
     uint8_t scan_errors = 0U;
     while(seader_worker->state == SeaderWorkerStateUhfReading && !finished) {
+#ifdef SEADER_USB_TEST_MODE
+        if(seader->usb_test_transport_failed) {
+            strlcpy(seader->read_error, "SAM USB transport failed", sizeof(seader->read_error));
+            finished = true;
+            break;
+        }
+#endif
         const SeaderUhfScanResult scan =
             seader->plugin_uhf->inventory_tag(seader->uhf_plugin_ctx, scan_families);
         if(scan != SeaderUhfScanNone) seader_trace(TAG, "uhf scan result=%u", scan);
         if(scan == SeaderUhfScanMultiple) {
-            strlcpy(seader->read_error, "Multiple UHF tags\nRemove extras", sizeof(seader->read_error));
+            strlcpy(
+                seader->read_error,
+                "Multiple UHF tags\nRemove extras",
+                sizeof(seader->read_error));
             finished = true;
             break;
         }
@@ -599,8 +609,7 @@ static void seader_worker_uhf_reading(Seader* seader) {
             furi_delay_ms(100);
             continue;
         }
-        const SeaderUhfTagSnapshot* tag =
-            seader->plugin_uhf->get_snapshot(seader->uhf_plugin_ctx);
+        const SeaderUhfTagSnapshot* tag = seader->plugin_uhf->get_snapshot(seader->uhf_plugin_ctx);
         if(!tag) continue;
 
         if(seader->uhf_read_mode == SeaderUhfReadModeEpc) {
@@ -615,8 +624,7 @@ static void seader_worker_uhf_reading(Seader* seader) {
             continue;
         }
         if(seader->uhf_read_mode == SeaderUhfReadModeTid) {
-            seader_worker_uhf_store_result(
-                seader, "TID", tag->public_tid, tag->public_tid_len);
+            seader_worker_uhf_store_result(seader, "TID", tag->public_tid, tag->public_tid_len);
             event = SeaderWorkerEventSuccess;
             finished = true;
             break;
@@ -652,6 +660,13 @@ static void seader_worker_uhf_reading(Seader* seader) {
         const uint32_t started_at = furi_get_tick();
         while(seader_worker->stage == SeaderPollerEventTypeConversation &&
               seader_worker->state == SeaderWorkerStateUhfReading) {
+#ifdef SEADER_USB_TEST_MODE
+            if(seader->usb_test_transport_failed) {
+                strlcpy(
+                    seader->read_error, "SAM USB transport failed", sizeof(seader->read_error));
+                break;
+            }
+#endif
             if(furi_get_tick() - started_at > SEADER_UHF_SAM_TIMEOUT_MS) {
                 SEADER_LOG_W(TAG, "UHF SAM conversation timeout");
                 seader->hf_read_failure_reason = SeaderHfReadFailureReasonSamTimeout;

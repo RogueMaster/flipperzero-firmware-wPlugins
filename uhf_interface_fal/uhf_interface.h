@@ -1,12 +1,18 @@
 #pragma once
 
 #include "../uhf_module.h"
+#ifdef SEADER_USB_TEST_MODE
+#include "../uhf_uart.h"
+#endif
 
 #define UHF_PLUGIN_APP_ID      "plugin_uhf"
-#define UHF_PLUGIN_API_VERSION 7
+#define UHF_PLUGIN_API_VERSION 8
 
 typedef struct {
     const char* name;
+#ifdef SEADER_USB_TEST_MODE
+    void (*set_test_transport)(const SeaderUhfTestTransport* transport);
+#endif
     bool (*probe)(char* reason, size_t reason_size);
     void* (*alloc)(void);
     void (*free)(void* plugin_ctx);

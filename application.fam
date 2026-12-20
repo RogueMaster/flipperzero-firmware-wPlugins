@@ -1,5 +1,11 @@
 # qv. https://github.com/flipperdevices/flipperzero-firmware/blob/dev/documentation/AppManifests.md
 from pathlib import Path
+import os
+
+usb_test_mode = os.getenv("SEADER_USB_TEST_MODE") == "1"
+usb_test_defines = ["SEADER_USB_TEST_MODE"] if usb_test_mode else []
+if usb_test_mode and os.getenv("SEADER_USB_TEST_TRACE_UART") == "1":
+    usb_test_defines.append("SEADER_USB_TEST_TRACE_UART")
 
 app_root = Path(app_manifest_path).parent
 tc_helper = app_root / "lib/tiny-crypto-c/ports/flipper/tc_flipper.fam"
@@ -22,7 +28,7 @@ App(
         "SEADER_ENABLE_TRACE_LOG",
         # Diagnostic branch: remove this define for a zero-overhead production build.
         "SEADER_ENABLE_RESOURCE_INSTRUMENTATION",
-    ] + tc_defines,
+    ] + tc_defines + usb_test_defines,
     requires=[
         "gui", "storage", "nfc",
     ],
@@ -43,7 +49,7 @@ App(
       "!runtime_policy.c",
       "!wiegand_interface_fal",
       "!wiegand_logic.c",
-    ],
+    ] + ([] if usb_test_mode else ["!usb_test_bridge.c", "!usb_test_protocol.c"]),
     fap_icon="icons/logo.png",
     fap_category="NFC",
     fap_version="4.3",
@@ -116,6 +122,7 @@ App(
     appid="plugin_uhf",
     apptype=FlipperAppType.PLUGIN,
     entry_point="plugin_uhf_ep",
+    cdefines=usb_test_defines,
     requires=["seader"],
     sources=[
         "uhf_interface_fal/uhf.c",

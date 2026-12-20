@@ -7,6 +7,9 @@
 #endif
 
 #include "t_1_logic.h"
+#if defined(SEADER_USB_TEST_TRACE_UART) && !defined(SEADER_HOST_TEST)
+#include "usb_test_bridge.h"
+#endif
 
 #define TAG                     "Seader:T=1"
 #define SEADER_T1_MAX_FRAME_LEN (3U + SEADER_T1_IFS_MAX + 1U)
@@ -226,6 +229,17 @@ bool seader_recv_t1(Seader* seader, CCID_Message* message) {
 
     SeaderT1Action action =
         seader_t1_handle_block(t1, message->payload, message->dwLength, &apdu, &apdu_len);
+#if defined(SEADER_USB_TEST_TRACE_UART) && !defined(SEADER_HOST_TEST)
+    const uint8_t t1_note[] = {
+        (uint8_t)action,
+        (uint8_t)message->dwLength,
+        t1->send_pcb,
+        t1->recv_pcb,
+        t1->rx_buffer ? 1U : 0U,
+        t1->tx_buffer ? 1U : 0U,
+    };
+    seader_test_bridge_event(6U, t1_note, sizeof(t1_note));
+#endif
 
     /* Keep transport decisions here so host tests exercise the same action-to-wire mapping. */
     switch(action) {

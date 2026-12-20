@@ -76,10 +76,7 @@ static SeaderUhfScanResult plugin_uhf_inventory_tag(void* plugin_ctx, uint8_t su
     return seader_uhf_inventory_tag(plugin_ctx, supported_families);
 }
 
-static bool plugin_uhf_set_access_password(
-    void* plugin_ctx,
-    const uint8_t* key,
-    size_t key_len) {
+static bool plugin_uhf_set_access_password(void* plugin_ctx, const uint8_t* key, size_t key_len) {
     return seader_uhf_set_access_password(plugin_ctx, key, key_len);
 }
 
@@ -93,6 +90,9 @@ static bool plugin_uhf_relock_only(void* plugin_ctx) {
 
 static const PluginUhf plugin_uhf = {
     .name = "Plugin UHF",
+#ifdef SEADER_USB_TEST_MODE
+    .set_test_transport = seader_uhf_uart_set_test_transport,
+#endif
     .probe = plugin_uhf_probe,
     .alloc = plugin_uhf_alloc,
     .free = plugin_uhf_free,

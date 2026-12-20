@@ -1,6 +1,10 @@
 #include "seader_i.h"
 #include "trace_log.h"
 #include "uart_rx_logic.h"
+#ifdef SEADER_USB_TEST_MODE
+#include "usb_test_bridge.h"
+#include "usb_test_protocol.h"
+#endif
 
 #define TAG                              "SeaderUART"
 #define BAUDRATE_DEFAULT                 115200
@@ -84,8 +88,12 @@ int32_t seader_uart_worker(void* context) {
     seader_uart->tx_thread = furi_thread_alloc_ex(
         "SeaderUartTxWorker", SEADER_UART_TX_WORKER_STACK_SIZE, seader_uart_tx_thread, seader);
 
+#ifdef SEADER_USB_TEST_MODE
+    seader_test_bridge_bind_sam(seader_uart->rx_stream, seader_uart->thread);
+#else
     seader_uart_serial_init(seader_uart, seader_uart->cfg.uart_ch);
     furi_hal_serial_set_br(seader_uart->serial_handle, seader_uart->cfg.baudrate);
+#endif
 
     furi_thread_start(seader_uart->tx_thread);
 
@@ -119,6 +127,19 @@ int32_t seader_uart_worker(void* context) {
             size_t len = furi_stream_buffer_receive(
                 seader_uart->rx_stream, cmd + cmd_len, sizeof(cmd) - cmd_len, 0);
             if(len > 0) {
+#ifdef SEADER_USB_TEST_TRACE_UART
+                const uint16_t rx_crc = seader_test_crc16(cmd + cmd_len, len);
+                const uint8_t rx_note[] = {
+                    (uint8_t)len,
+                    (uint8_t)(len >> 8),
+                    (uint8_t)cmd_len,
+                    cmd[cmd_len],
+                    len > 1U ? cmd[cmd_len + 1U] : 0U,
+                    (uint8_t)rx_crc,
+                    (uint8_t)(rx_crc >> 8),
+                };
+                seader_test_bridge_event(4U, rx_note, sizeof(rx_note));
+#endif
                 uint32_t delay_ms = seader_uart_rx_inter_chunk_delay_ms(len);
                 if(delay_ms > 0U) {
                     furi_delay_ms(delay_ms);
@@ -126,12 +147,20 @@ int32_t seader_uart_worker(void* context) {
 
                 cmd_len += len;
                 cmd_len = seader_uart_process_buffer(seader, cmd, cmd_len);
+#ifdef SEADER_USB_TEST_TRACE_UART
+                const uint8_t parsed_note[] = {(uint8_t)cmd_len, (uint8_t)(cmd_len >> 8)};
+                seader_test_bridge_event(5U, parsed_note, sizeof(parsed_note));
+#endif
             }
         }
     }
     // the last frame leaves the line before the port is closed
+#ifdef SEADER_USB_TEST_MODE
+    seader_test_bridge_unbind_sam();
+#else
     furi_hal_serial_tx_wait_complete(seader_uart->serial_handle);
     seader_uart_serial_deinit(seader_uart);
+#endif
 
     furi_thread_flags_set(furi_thread_get_id(seader_uart->tx_thread), WorkerEvtTxStop);
     furi_thread_join(seader_uart->tx_thread);
@@ -197,7 +226,14 @@ int32_t seader_uart_tx_thread(void* context) {
             SeaderUartTxFrame frame = {0};
             while(seader_uart->tx_queue &&
                   furi_message_queue_get(seader_uart->tx_queue, &frame, 0) == FuriStatusOk) {
+#ifdef SEADER_USB_TEST_MODE
+                if(!seader_test_bridge_virtual_tx(SeaderTestPortSam, frame.data, frame.len)) {
+                    SEADER_LOG_E(TAG, "USB test SAM transport failed");
+                    seader->usb_test_transport_failed = true;
+                }
+#else
                 furi_hal_serial_tx(seader_uart->serial_handle, frame.data, frame.len);
+#endif
             }
         }
     }

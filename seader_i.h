@@ -102,6 +102,13 @@ enum SeaderCustomEvent {
     SeaderCustomEventBoardPowerLost,
     SeaderCustomEventStartDetect,
     SeaderCustomEventBeginRead,
+#ifdef SEADER_USB_TEST_MODE
+    SeaderCustomEventTestReadSio,
+    SeaderCustomEventTestReadEpc,
+    SeaderCustomEventTestReadTid,
+    SeaderCustomEventTestRelock,
+    SeaderCustomEventTestExit,
+#endif
 };
 
 typedef enum {
@@ -130,6 +137,9 @@ typedef struct {
 } SeaderHfModeContext;
 
 struct Seader {
+#ifdef SEADER_USB_TEST_MODE
+    volatile bool usb_test_transport_failed;
+#endif
     bool board_power_enabled;
     bool board_power_owned;
     bool expansion_disabled;

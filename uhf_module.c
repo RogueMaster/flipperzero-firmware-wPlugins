@@ -198,7 +198,7 @@ static void seader_uhf_apply_profile_from_versions(SeaderUhf* uhf) {
 /* The UART stays open from the first use until seader_uhf_end: one init and one deinit
    for the whole Read UHF visit instead of a pair around every module command. */
 static bool seader_uhf_open_session(SeaderUhf* uhf) {
-    if(uhf->uart.handle) return true;
+    if(seader_uhf_uart_is_open(&uhf->uart)) return true;
     SEADER_LOG_I(TAG, "open_session: uart=%d baud=%lu", SEADER_UHF_UART_ID, uhf->profile.baudrate);
     bool ok = seader_uhf_uart_open(&uhf->uart, SEADER_UHF_UART_ID, uhf->profile.baudrate);
     SEADER_LOG_I(TAG, "open_session: %s", ok ? "ok" : "fail");
@@ -212,7 +212,7 @@ static bool seader_uhf_rf_idle(SeaderUhf* uhf) {
     size_t payload_len = 0U;
 
     if(!uhf) return false;
-    if(uhf->uart.handle) {
+    if(seader_uhf_uart_is_open(&uhf->uart)) {
         /* a missed command here would leave the carrier on */
         for(uint8_t attempt = 0U; attempt < 3U; attempt++) {
             if(seader_uhf_send_expect(

@@ -1,6 +1,9 @@
 #include "../seader_i.h"
 #include "seader_scene_read_common.h"
 #include <dolphin/dolphin.h>
+#ifdef SEADER_USB_TEST_MODE
+#include "../usb_test_bridge.h"
+#endif
 
 void seader_scene_read_uhf_on_enter(void* context) {
     Seader* seader = context;
@@ -31,6 +34,9 @@ bool seader_scene_read_uhf_on_event(void* context, SceneManagerEvent event) {
     if(event.type == SceneManagerEventTypeCustom) {
         if(event.event == SeaderCustomEventBeginRead) {
             seader_scene_read_prepare(seader);
+#ifdef SEADER_USB_TEST_MODE
+            seader->usb_test_transport_failed = false;
+#endif
             seader_credential_clear(seader->credential);
             if(seader->worker && seader->uhf_plugin_ctx) {
                 seader_worker_start(
@@ -42,6 +48,18 @@ bool seader_scene_read_uhf_on_event(void* context, SceneManagerEvent event) {
             }
             consumed = true;
         } else if(event.event == SeaderWorkerEventSuccess || event.event == SeaderWorkerEventFail) {
+#ifdef SEADER_USB_TEST_MODE
+            uint8_t result[4U + sizeof(seader->read_error)] = {0};
+            result[0] = event.event == SeaderWorkerEventSuccess ? 1U : 0U;
+            result[1] = (uint8_t)seader->uhf_read_mode;
+            result[2] = seader->uhf_relock_success ? 1U : 0U;
+            result[3] = seader->uhf_relock_warning ? 1U : 0U;
+            size_t error_len = 0U;
+            while(error_len < sizeof(seader->read_error) && seader->read_error[error_len])
+                ++error_len;
+            memcpy(result + 4U, seader->read_error, error_len);
+            seader_test_bridge_event(3U, result, 4U + error_len);
+#endif
             scene_manager_next_scene(
                 seader->scene_manager,
                 raw_result ? SeaderSceneReadUhfResult : SeaderSceneReadCardSuccess);

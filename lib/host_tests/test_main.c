@@ -34,6 +34,7 @@ extern MunitSuite test_plugin_settings_suite;
 extern MunitSuite test_usb_ccid_command_logic_suite;
 extern MunitSuite test_reader_identity_suite;
 extern MunitSuite test_sam_response_policy_suite;
+extern MunitSuite test_usb_test_protocol_suite;
 
 int main(int argc, char* argv[]) {
     MunitSuite child_suites[] = {
@@ -89,6 +90,7 @@ int main(int argc, char* argv[]) {
         {"/resource-metrics", test_resource_metrics_suite.tests, NULL, 1, MUNIT_SUITE_OPTION_NONE},
         {"/uhf-release-sequence", test_uhf_release_sequence_suite.tests, NULL, 1, MUNIT_SUITE_OPTION_NONE},
         {"/hardware-exerciser", test_hardware_exerciser_protocol_suite.tests, NULL, 1, MUNIT_SUITE_OPTION_NONE},
+        {"/usb-test-protocol", test_usb_test_protocol_suite.tests, NULL, 1, MUNIT_SUITE_OPTION_NONE},
         {"/wiegand-plugin", test_wiegand_plugin_suite.tests, NULL, 1, MUNIT_SUITE_OPTION_NONE},
         {"/ui-memory-policy",
          test_ui_memory_policy_suite.tests,

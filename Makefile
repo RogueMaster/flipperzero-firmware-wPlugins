@@ -50,10 +50,12 @@ test-host:
 			lib/host_tests/test_resource_metrics.c \
 			lib/host_tests/test_uhf_release_sequence.c \
 			lib/host_tests/test_hardware_exerciser_protocol.c \
+			lib/host_tests/test_usb_test_protocol.c \
 			lib/host_tests/test_ui_memory_policy.c \
 		lib/host_tests/t1_test_stubs.c \
 		lib/host_tests/bit_buffer_mock.c \
 		hardware_exerciser/protocol.c \
+		usb_test_protocol.c \
 			lrc.c \
 			board_identity.c \
 			board_power_lifecycle.c \
