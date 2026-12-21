@@ -41,6 +41,8 @@ extern MunitSuite test_sam_response_policy_suite;
 extern MunitSuite test_usb_test_protocol_suite;
 extern MunitSuite test_uhf_settings_suite;
 extern MunitSuite test_uhf_radio_profile_suite;
+extern MunitSuite test_uhf_scan_protocol_suite;
+extern MunitSuite test_uhf_scan_store_suite;
 
 int main(int argc, char* argv[]) {
     MunitSuite child_suites[] = {
@@ -84,6 +86,8 @@ int main(int argc, char* argv[]) {
         {"/uhf-logic", test_uhf_logic_suite.tests, NULL, 1, MUNIT_SUITE_OPTION_NONE},
         {"/uhf-settings", test_uhf_settings_suite.tests, NULL, 1, MUNIT_SUITE_OPTION_NONE},
         {"/uhf-radio-profile", test_uhf_radio_profile_suite.tests, NULL, 1, MUNIT_SUITE_OPTION_NONE},
+        {"/uhf-scan-protocol", test_uhf_scan_protocol_suite.tests, NULL, 1, MUNIT_SUITE_OPTION_NONE},
+        {"/uhf-scan-store", test_uhf_scan_store_suite.tests, NULL, 1, MUNIT_SUITE_OPTION_NONE},
         {"/uhf-routed", test_uhf_routed_suite.tests, NULL, 1, MUNIT_SUITE_OPTION_NONE},
         {"/credential-sio-label", test_credential_sio_label_suite.tests, NULL, 1, MUNIT_SUITE_OPTION_NONE},
         {"/hf-read-plan", test_hf_read_plan_suite.tests, NULL, 1, MUNIT_SUITE_OPTION_NONE},

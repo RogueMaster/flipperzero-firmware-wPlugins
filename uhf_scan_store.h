@@ -1,0 +1,99 @@
+#pragma once
+
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+
+#define SEADER_UHF_SCAN_TABLE_CAP        128u
+#define SEADER_UHF_SCAN_EPC_MAX          32u
+#define SEADER_UHF_SCAN_ENTRY_BYTES      42u
+#define SEADER_UHF_SCAN_HLL_REGISTERS    512u
+#define SEADER_UHF_SCAN_RUN_HEADER_BYTES 16u
+#define SEADER_UHF_SCAN_RECORD_MAX       42u
+
+typedef struct {
+    uint8_t entry[SEADER_UHF_SCAN_TABLE_CAP][SEADER_UHF_SCAN_ENTRY_BYTES];
+    uint8_t hll[SEADER_UHF_SCAN_HLL_REGISTERS];
+    uint8_t used;
+    uint8_t oldest;
+    uint8_t newest;
+    uint64_t reads;
+    uint32_t exact_before_spill;
+    bool spilled;
+} SeaderUhfScanTable;
+
+typedef struct {
+    uint8_t epc[SEADER_UHF_SCAN_EPC_MAX];
+    uint8_t epc_len;
+    uint32_t count;
+    int8_t last_rssi;
+    int8_t min_rssi;
+    int8_t max_rssi;
+} SeaderUhfScanRecord;
+
+typedef struct {
+    uint32_t offset;
+    uint32_t count;
+    uint32_t payload_bytes;
+    uint32_t payload_crc;
+    uint32_t next_offset;
+    uint64_t reads;
+} SeaderUhfScanRun;
+
+typedef struct {
+    void* context;
+    bool (*read_at)(void* context, uint32_t offset, uint8_t* out, size_t len);
+    bool (*append)(void* context, const uint8_t* data, size_t len);
+    bool (*write_at)(void* context, uint32_t offset, const uint8_t* data, size_t len);
+    bool (*sync)(void* context);
+} SeaderUhfScanIo;
+
+typedef struct {
+    uint8_t input_page[4][512];
+    uint32_t input_page_start[4];
+    uint16_t input_page_valid[4];
+    uint8_t output_page[512];
+    uint16_t output_used;
+} SeaderUhfScanMergeWorkspace;
+
+typedef enum {
+    SeaderUhfScanOk,
+    SeaderUhfScanInvalid,
+    SeaderUhfScanFull,
+    SeaderUhfScanNoSpace,
+    SeaderUhfScanCountOverflow,
+    SeaderUhfScanIoError,
+    SeaderUhfScanCorrupt,
+    SeaderUhfScanCancelled,
+} SeaderUhfScanStatus;
+
+void seader_uhf_scan_table_init(SeaderUhfScanTable* table);
+SeaderUhfScanStatus seader_uhf_scan_observe(
+    SeaderUhfScanTable* table,
+    const uint8_t* epc,
+    size_t epc_len,
+    int8_t rssi,
+    bool* new_in_window);
+bool seader_uhf_scan_recent(const SeaderUhfScanTable* table, size_t rank, SeaderUhfScanRecord* out);
+uint32_t seader_uhf_scan_unique_estimate(const SeaderUhfScanTable* table);
+SeaderUhfScanStatus seader_uhf_scan_flush(
+    SeaderUhfScanTable* table,
+    uint8_t keep_recent,
+    const SeaderUhfScanIo* io,
+    uint32_t output_offset,
+    SeaderUhfScanRun* run);
+SeaderUhfScanStatus
+    seader_uhf_scan_run_scan(const SeaderUhfScanIo* io, uint32_t offset, SeaderUhfScanRun* run);
+SeaderUhfScanStatus seader_uhf_scan_record_at(
+    const SeaderUhfScanIo* io,
+    uint32_t offset,
+    SeaderUhfScanRecord* record,
+    uint32_t* next_offset);
+SeaderUhfScanStatus seader_uhf_scan_merge_group(
+    const SeaderUhfScanIo* input,
+    const SeaderUhfScanRun* runs,
+    size_t run_count,
+    const SeaderUhfScanIo* output,
+    uint32_t output_offset,
+    SeaderUhfScanMergeWorkspace* workspace,
+    SeaderUhfScanRun* merged);

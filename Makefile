@@ -48,6 +48,8 @@ test-host: test-vectors
 			lib/host_tests/test_uhf_logic.c \
 			lib/host_tests/test_uhf_settings.c \
 			lib/host_tests/test_uhf_radio_profile.c \
+			lib/host_tests/test_uhf_scan_protocol.c \
+			lib/host_tests/test_uhf_scan_store.c \
 			lib/host_tests/test_uhf_routed.c \
 			lib/host_tests/test_credential_sio_label.c \
 			lib/host_tests/test_hf_read_plan.c \
@@ -98,6 +100,8 @@ test-host: test-vectors
 			uhf_tag_config_view.c \
 			snmp_probe_state.c uhf_snmp_probe.c \
 			uhf_frame.c \
+			uhf_scan_protocol.c \
+			uhf_scan_store.c \
 			uhf_logic.c \
 			uhf_routed.c \
 			hf_read_lifecycle.c \
@@ -124,6 +128,14 @@ test-host: test-vectors
 		-o build/host_tests/seader_tests
 	python3 tools/run_munit_gate.py build/host_tests/seader_tests
 
+SCAN_FILE_TEST_CFLAGS = -std=c11 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -Ilib/host_tests/scan_file_mock -I.
+SCAN_FILE_TEST_SOURCES = uhf_scan_store.c uhf_scan_file.c lib/host_tests/test_uhf_scan_file.c
+
+test-uhf-scan-file:
+	mkdir -p build/host_tests
+	$(CC) $(SCAN_FILE_TEST_CFLAGS) $(SCAN_FILE_TEST_SOURCES) -o build/host_tests/uhf_scan_file_test
+	build/host_tests/uhf_scan_file_test
+
 # Apple Clang lacks LeakSanitizer. Prefer upstream LLVM when installed on macOS.
 SANITIZER_CC = $(CC)
 SANITIZER_LEAKS = 1
@@ -136,7 +148,14 @@ SANITIZER_LEAKS = 0
 endif
 endif
 
-test-host-sanitize: test-sam-codec-sanitize
+test-uhf-scan-file-sanitize:
+	mkdir -p build/host_tests
+	$(SANITIZER_CC) $(SCAN_FILE_TEST_CFLAGS) -g -fsanitize=address,undefined \
+		-fno-omit-frame-pointer $(SCAN_FILE_TEST_SOURCES) -o build/host_tests/uhf_scan_file_sanitize
+	ASAN_OPTIONS=detect_leaks=$(SANITIZER_LEAKS) UBSAN_OPTIONS=halt_on_error=1 \
+		build/host_tests/uhf_scan_file_sanitize
+
+test-host-sanitize: test-sam-codec-sanitize test-uhf-scan-file-sanitize
 	ASAN_OPTIONS=detect_leaks=$(SANITIZER_LEAKS) UBSAN_OPTIONS=halt_on_error=1 $(MAKE) test-host CC='$(SANITIZER_CC)' \
 		HOST_TEST_CFLAGS='$(HOST_TEST_CFLAGS) -g -fsanitize=address,undefined -fno-omit-frame-pointer'
 
@@ -155,7 +174,7 @@ COVERAGE_SOURCES = allocation_policy.c board_identity.c board_power_lifecycle.c 
 	usb_ccid_command_logic.c usb_sam_reader_logic.c usb_test_protocol.c \
 	wiegand_logic.c worker_loop_policy.c
 
-test-host-coverage:
+test-host-coverage: test-uhf-scan-file
 	LLVM_PROFILE_FILE=build/host_tests/seader.profraw $(MAKE) test-host \
 		CC=clang HOST_TEST_CFLAGS='$(HOST_TEST_CFLAGS) -fprofile-instr-generate -fcoverage-mapping'
 	llvm-profdata merge -sparse build/host_tests/seader.profraw -o build/host_tests/seader.profdata

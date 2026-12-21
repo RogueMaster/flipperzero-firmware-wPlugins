@@ -1,0 +1,41 @@
+#pragma once
+
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+
+typedef struct Storage {
+    uint64_t free_bytes;
+    bool fail_index_writes;
+    bool fail_manifest_writes;
+} Storage;
+typedef struct File File;
+
+typedef enum { FSAM_READ = 1, FSAM_WRITE = 2, FSAM_READ_WRITE = 3 } FS_AccessMode;
+typedef enum {
+    FSOM_OPEN_EXISTING = 1,
+    FSOM_OPEN_ALWAYS = 2,
+    FSOM_CREATE_NEW = 8,
+    FSOM_CREATE_ALWAYS = 16,
+} FS_OpenMode;
+typedef enum { FSE_OK = 0, FSE_NOT_EXIST = 1 } FS_Error;
+
+File* storage_file_alloc(Storage* storage);
+void storage_file_free(File* file);
+bool storage_file_open(File* file, const char* path, FS_AccessMode access, FS_OpenMode mode);
+bool storage_file_close(File* file);
+bool storage_file_is_open(File* file);
+bool storage_file_seek(File* file, uint32_t offset, bool from_start);
+size_t storage_file_read(File* file, void* out, size_t length);
+size_t storage_file_write(File* file, const void* data, size_t length);
+bool storage_file_sync(File* file);
+uint64_t storage_file_size(File* file);
+uint64_t storage_file_tell(File* file);
+bool storage_file_truncate(File* file);
+bool storage_file_exists(Storage* storage, const char* path);
+FS_Error storage_common_remove(Storage* storage, const char* path);
+FS_Error storage_common_fs_info(
+    Storage* storage,
+    const char* path,
+    uint64_t* total,
+    uint64_t* free_bytes);
