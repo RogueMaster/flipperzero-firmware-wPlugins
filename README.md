@@ -69,7 +69,7 @@ RF read is usually 433.92 or 315 MHz, it does not matter for the protocols itsel
 
 | Protocol			| Confirmed by RF read	| Tested LF trigger/wakeup	| Comments 			|
 | :------			| :---:			| :---:				| :---				|
-| Renault			| yes			| yes (EL-50448)		|				|
+| Renault			| yes			| yes (EL-50448)		| Nissan as well		|
 | Pacific C210/Toyoto		| yes			|				|				|
 | Schrader 			| yes			|				| Opel				|
 | Schrader EG53MA4 		| yes			|				| Opel				|
