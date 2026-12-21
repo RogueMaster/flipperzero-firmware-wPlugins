@@ -191,7 +191,7 @@ static const SeaderUhfSettings settings = {
 static SeaderUhfScanRadio* open_radio(void) {
     SeaderUhfScanRadio* radio = seader_uhf_scan_radio_alloc();
     assert(radio);
-    assert(seader_uhf_scan_radio_open(radio, &settings, &settings));
+    assert(seader_uhf_scan_radio_open(radio, &settings, &settings, NULL));
     return radio;
 }
 
@@ -199,7 +199,7 @@ int main(void) {
     reset_mock();
     uart_busy = true;
     SeaderUhfScanRadio* radio = seader_uhf_scan_radio_alloc();
-    assert(!seader_uhf_scan_radio_open(radio, &settings, &settings));
+    assert(!seader_uhf_scan_radio_open(radio, &settings, &settings, NULL));
     assert(!strcmp(seader_uhf_scan_radio_last_error(radio), "UART busy"));
     assert(seader_uhf_scan_radio_is_off(radio));
     seader_uhf_scan_radio_free(radio);
@@ -207,14 +207,14 @@ int main(void) {
     reset_mock();
     failed_command = 0xB0U;
     radio = seader_uhf_scan_radio_alloc();
-    assert(!seader_uhf_scan_radio_open(radio, &settings, &settings));
+    assert(!seader_uhf_scan_radio_open(radio, &settings, &settings, NULL));
     assert(!seader_uhf_scan_radio_is_off(radio));
     seader_uhf_scan_radio_free(radio);
 
     reset_mock();
     failed_command = 0x1DU;
     radio = seader_uhf_scan_radio_alloc();
-    assert(!seader_uhf_scan_radio_open(radio, &settings, &settings));
+    assert(!seader_uhf_scan_radio_open(radio, &settings, &settings, NULL));
     assert(failure_count >= 2U);
     assert(seader_uhf_scan_radio_is_off(radio));
     seader_uhf_scan_radio_free(radio);
@@ -223,7 +223,7 @@ int main(void) {
     failed_command = 0x1DU;
     corrupt_reply = true;
     radio = seader_uhf_scan_radio_alloc();
-    assert(!seader_uhf_scan_radio_open(radio, &settings, &settings));
+    assert(!seader_uhf_scan_radio_open(radio, &settings, &settings, NULL));
     seader_uhf_scan_radio_free(radio);
 
     // Once an inventory has been sent the carrier is unknown until RF-off is acknowledged.
@@ -274,7 +274,23 @@ int main(void) {
     assert(seader_uhf_scan_radio_start(radio));
     for(size_t i = 0; i < 1200U; i++) inject(0x55U);
     assert(seader_uhf_scan_radio_overruns(radio) > 0U);
-    assert(!seader_uhf_scan_radio_stop(radio, NULL, NULL));
+    // An overrun loses sightings but not the link: Stop still succeeds, the count
+    // stays readable and survives the next inventory start.
+    assert(seader_uhf_scan_radio_stop(radio, NULL, NULL));
+    assert(seader_uhf_scan_radio_is_off(radio));
+    assert(seader_uhf_scan_radio_start(radio));
+    assert(seader_uhf_scan_radio_overruns(radio) > 0U);
+    assert(seader_uhf_scan_radio_stop(radio, NULL, NULL));
+    seader_uhf_scan_radio_free(radio);
+
+    // Back during setup abandons it between commands and still closes the UART cleanly.
+    reset_mock();
+    radio = seader_uhf_scan_radio_alloc();
+    failed_command = 0x1DU;
+    volatile bool cancel = true;
+    assert(!seader_uhf_scan_radio_open(radio, &settings, &settings, &cancel));
+    assert(failure_count == 0U && rx_callback == NULL);
+    assert(seader_uhf_scan_radio_is_off(radio));
     seader_uhf_scan_radio_free(radio);
 
     // Device trace, failed entry: the RF-on reply stalls after 4 bytes (BB 01 B0 00) and
@@ -301,7 +317,7 @@ int main(void) {
     stall_times = 1;
     stall_head = 2;
     radio = seader_uhf_scan_radio_alloc();
-    assert(seader_uhf_scan_radio_open(radio, &settings, &settings));
+    assert(seader_uhf_scan_radio_open(radio, &settings, &settings, NULL));
     assert(stall_times == 0U && tx_during_stall == 0U);
     seader_uhf_scan_radio_free(radio);
 
@@ -327,7 +343,7 @@ int main(void) {
     stall_times = 1;
     stall_head = 0;
     radio = seader_uhf_scan_radio_alloc();
-    assert(seader_uhf_scan_radio_open(radio, &settings, &settings));
+    assert(seader_uhf_scan_radio_open(radio, &settings, &settings, NULL));
     assert(seader_uhf_scan_radio_is_off(radio));
     seader_uhf_scan_radio_free(radio);
 

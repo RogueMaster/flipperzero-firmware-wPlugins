@@ -7,11 +7,13 @@ typedef struct SeaderUhfScanRadio SeaderUhfScanRadio;
 typedef void (*SeaderUhfScanRadioEvent)(void* context, const SeaderUhfScanEvent* event);
 
 SeaderUhfScanRadio* seader_uhf_scan_radio_alloc(void);
+// `cancel`, when not NULL and set, abandons setup between commands; the UART is then closed.
 void seader_uhf_scan_radio_free(SeaderUhfScanRadio* radio);
 bool seader_uhf_scan_radio_open(
     SeaderUhfScanRadio* radio,
     const SeaderUhfSettings* scan,
-    const SeaderUhfSettings* ordinary);
+    const SeaderUhfSettings* ordinary,
+    const volatile bool* cancel);
 bool seader_uhf_scan_radio_start(SeaderUhfScanRadio* radio);
 size_t seader_uhf_scan_radio_drain(
     SeaderUhfScanRadio* radio,

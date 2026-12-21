@@ -58,6 +58,7 @@ struct SeaderUhfScanRadio {
     bool scanning;
     bool stop_ack;
     uint32_t last_rx_tick;
+    const volatile bool* cancel;
     bool serial_acquired_ever;
     bool rf_off_confirmed;
     const char* last_error;
@@ -201,6 +202,10 @@ static bool scan_exchange(
     if(!radio || !response || response_cap < expected_len || radio->scanning) return false;
     radio->error_detail[0] = '\0';
     for(uint8_t send = 0; send < COMMAND_SENDS; send++) {
+        if(radio->cancel && *radio->cancel) {
+            snprintf(radio->error_detail, sizeof(radio->error_detail), "cancelled");
+            return false;
+        }
 #ifdef SEADER_SCAN_RADIO_TRACE
         uint32_t stale = (uint16_t)(radio->head - radio->tail);
         uint32_t first_ms = 0;
@@ -383,7 +388,8 @@ void seader_uhf_scan_radio_free(SeaderUhfScanRadio* radio) {
 bool seader_uhf_scan_radio_open(
     SeaderUhfScanRadio* radio,
     const SeaderUhfSettings* scan,
-    const SeaderUhfSettings* ordinary) {
+    const SeaderUhfSettings* ordinary,
+    const volatile bool* cancel) {
     if(!radio || !scan || !ordinary || radio->serial) return false;
     radio->last_error = "UART busy";
     if(furi_hal_serial_control_is_busy(FuriHalSerialIdUsart)) return false;
@@ -413,7 +419,9 @@ bool seader_uhf_scan_radio_open(
     const uint8_t no_select = 1;
     // No carrier-on here or before an inventory: the inventory raises the carrier itself,
     // and the first carrier-on after profile setup stalled the module in half of all entries.
-    for(uint8_t attempt = 0; attempt < 2U; attempt++) {
+    // Only setup can be cancelled: shutdown must always run to the end.
+    radio->cancel = cancel;
+    for(uint8_t attempt = 0; attempt < 2U && !(cancel && *cancel); attempt++) {
         SCAN_RADIO_TRACE("radio setup attempt");
         if(!scan_rf_off(radio)) {
             radio->last_error = "RF off";
@@ -432,10 +440,12 @@ bool seader_uhf_scan_radio_open(
         } else {
             radio->last_error = NULL;
             radio->profile_is_scan = true;
+            radio->cancel = NULL;
             return true;
         }
         furi_delay_ms(100U);
     }
+    radio->cancel = NULL;
     SCAN_RADIO_TRACE("radio setup failed; closing");
     char setup_failure[sizeof(radio->error_detail)];
     snprintf(setup_failure, sizeof(setup_failure), "%s", radio->last_error);
@@ -457,8 +467,10 @@ bool seader_uhf_scan_radio_start(SeaderUhfScanRadio* radio) {
     // The inventory transmits from here on, acknowledged or not.
     radio->rf_off_confirmed = false;
     scan_clear_rx(radio);
+    // Fault counts run for the whole session, across flush pauses.
+    uint32_t invalid_frames = radio->parser.invalid_frames;
     seader_uhf_scan_parser_reset(&radio->parser);
-    radio->overruns = 0;
+    radio->parser.invalid_frames = invalid_frames;
     radio->stop_ack = false;
     radio->last_rx_tick = furi_get_tick();
     radio->scanning = scan_tx(radio, 0x27, repeat, sizeof(repeat));
@@ -547,7 +559,8 @@ bool seader_uhf_scan_radio_stop(
     }
     radio->scanning = false;
     bool rf_off = scan_rf_off(radio);
-    return ack && tail_quiet && rf_off && radio->overruns == 0;
+    // A UART overrun costs sightings, not the stop: the caller reads the count.
+    return ack && tail_quiet && rf_off;
 }
 
 bool seader_uhf_scan_radio_is_off(const SeaderUhfScanRadio* radio) {
