@@ -531,6 +531,18 @@ def run(args):
             if args.group == "tid":
                 if "no tags" in listing["text"].lower():
                     raise RuntimeError("tid group requires a tag in the field")
+                # A tag seen once at the edge of the field cannot be asked for its TID:
+                # move down to a row that was read often.
+                for row in range(32):
+                    seen = re.search(r"^(\S+?)\s*reads\s*RSSI", listing["text"], re.MULTILINE)
+                    count = seen.group(1).replace("l", "1").replace("O", "0") if seen else ""
+                    if count.isdigit() and int(count) >= 10:
+                        break
+                    press(args.port, "down")
+                    time.sleep(0.3)
+                    listing = observe(args.port, directory, f"{index:03d}-row-{row}")
+                else:
+                    raise RuntimeError("tid group found no tag with ten reads")
                 press(args.port, "ok")
                 wait_screen(args.port, directory, f"{index:03d}-menu", "menu")
                 press(args.port, "down", "ok")
