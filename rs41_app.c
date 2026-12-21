@@ -5,7 +5,7 @@
  * Vaisala RS41 radiosondes on 400–406 MHz.
  *
  * Controls:
- *   UP / DOWN  : change receive frequency (±0.1 MHz)
+ *   UP / DOWN  : tune by 10 kHz (short) or 100 kHz (long)
  *   OK         : start / stop reception
  *   BACK       : exit
  *
@@ -93,13 +93,14 @@ static const uint8_t CC1101_RS41_PRESET[] = {
 
 /* ── Constants ───────────────────────────────────────────────────────────── */
 #define FRAME_FIFO_LEN   318   /* 6 remaining sync bytes + 312 payload */
-#define FREQ_STEP_MHZ    0.1f
-#define FREQ_MIN_MHZ   400.1f
-#define FREQ_MAX_MHZ   406.0f
-#define FREQ_DEFAULT   403.0f
+#define FREQ_STEP_HZ     10000
+#define FREQ_MIN_HZ  400000000
+#define FREQ_MAX_HZ  406000000
+#define FREQ_DEFAULT_HZ 403920000
 #define RX_TIMEOUT_MS  2500   /* restart if no new FIFO bytes for this long */
 
-#define SCAN_CHANNELS   61    /* 400.0 – 406.0 MHz in 0.1 MHz steps        */
+#define SCAN_STEP_HZ 100000
+#define SCAN_CHANNELS ((FREQ_MAX_HZ - FREQ_MIN_HZ) / SCAN_STEP_HZ + 1)
 #define SCAN_DWELL_MS   150   /* dwell time per channel during scan          */
 
 #define SIG_HIST_LEN    10   /* number of recent packet attempts to display */
@@ -125,7 +126,7 @@ typedef struct {
     volatile bool radio_running; /* set false to stop the radio thread */
 
     /* Radio config (written by main thread, read by radio thread) */
-    volatile float freq_mhz;
+    volatile int32_t freq_hz;
     bool           rx_active;   /* true = RX thread is started */
     volatile bool  scan_mode;   /* true = radio thread runs scanner */
     RadioSource    radio_source; /* RadioInternal or RadioExternal */
@@ -153,13 +154,16 @@ typedef struct {
 
 /* ── Radio thread ────────────────────────────────────────────────────────── */
 
-static void radio_start_rx(AppCtx* app) {
-    uint32_t freq_hz = (uint32_t)(app->freq_mhz * 1.0e6f);
+static int32_t scan_frequency(int channel) {
+    return FREQ_MIN_HZ + channel * SCAN_STEP_HZ;
+}
+
+static void radio_start_rx(AppCtx* app, int32_t freq_hz) {
     radio_hw_init(app->radio_source, CC1101_RS41_PRESET);
     radio_hw_set_frequency(app->radio_source, freq_hz);
-    FURI_LOG_I(TAG, "RX start [%s]: %.3f MHz",
+    FURI_LOG_I(TAG, "RX start [%s]: %ld Hz",
                app->radio_source == RadioInternal ? "INT" : "EXT",
-               (double)app->freq_mhz);
+               (long)freq_hz);
     radio_hw_rx(app->radio_source);
 }
 
@@ -178,11 +182,10 @@ static int32_t radio_thread_fn(void* ctx) {
                 for(int ch = 0; ch < SCAN_CHANNELS; ch++) {
                     if(!app->radio_running || !app->scan_mode) break;
 
-                    uint32_t freq_hz = (uint32_t)((400.0f + ch * 0.1f) * 1.0e6f);
                     /* Must go IDLE before tuning — firmware furi_check asserts
                      * state==IDLE in furi_hal_subghz_rx().                    */
                     radio_hw_idle(app->radio_source);
-                    radio_hw_set_frequency(app->radio_source, freq_hz);
+                    radio_hw_set_frequency(app->radio_source, scan_frequency(ch));
                     radio_hw_rx(app->radio_source);
                     furi_delay_ms(SCAN_DWELL_MS);
 
@@ -206,23 +209,22 @@ static int32_t radio_thread_fn(void* ctx) {
             uint16_t buf_idx      = 0;
             uint32_t last_byte_ms = 0;
             bool     collecting   = false;
-            float    last_freq    = 0.0f;
+            int32_t  last_freq    = app->freq_hz;
             uint32_t frames_rx    = 0;
             uint32_t frames_ok    = 0;
 
-            radio_start_rx(app);
-            last_freq = app->freq_mhz;
+            radio_start_rx(app, last_freq);
 
             while(app->radio_running && !app->scan_mode) {
                 /* Retune if frequency changed */
-                float cur_freq = app->freq_mhz;
+                int32_t cur_freq = app->freq_hz;
                 if(cur_freq != last_freq) {
-                    FURI_LOG_I(TAG, "Freq change: %.3f -> %.3f MHz",
-                               (double)last_freq, (double)cur_freq);
+                    FURI_LOG_I(TAG, "Freq change: %ld -> %ld Hz",
+                               (long)last_freq, (long)cur_freq);
                     last_freq  = cur_freq;
                     collecting = false;
                     buf_idx    = 0;
-                    radio_start_rx(app);
+                    radio_start_rx(app, last_freq);
                 }
 
                 uint8_t rxbytes_reg = radio_hw_rxbytes(app->radio_source);
@@ -232,7 +234,7 @@ static int32_t radio_thread_fn(void* ctx) {
                                (unsigned)buf_idx);
                     collecting = false;
                     buf_idx    = 0;
-                    radio_start_rx(app);
+                    radio_start_rx(app, last_freq);
                     furi_delay_ms(2);
                     continue;
                 }
@@ -246,7 +248,7 @@ static int32_t radio_thread_fn(void* ctx) {
                                        (unsigned)buf_idx);
                             collecting = false;
                             buf_idx    = 0;
-                            radio_start_rx(app);
+                            radio_start_rx(app, last_freq);
                         }
                     }
                     furi_delay_ms(2);
@@ -327,7 +329,7 @@ static int32_t radio_thread_fn(void* ctx) {
 
                     collecting = false;
                     buf_idx    = 0;
-                    radio_start_rx(app);
+                    radio_start_rx(app, last_freq);
                 }
             }
 
@@ -343,6 +345,11 @@ static int32_t radio_thread_fn(void* ctx) {
 }
 
 /* ── Display helpers ─────────────────────────────────────────────────────── */
+
+static void format_frequency(char* buf, size_t size, int32_t hz) {
+    long khz = hz / 1000;
+    snprintf(buf, size, "%ld.%03ld MHz", khz / 1000, khz % 1000);
+}
 
 /* Format a coordinate: "50.0745N" or "014.4189E" */
 static void fmt_coord(char* buf, size_t sz, float val, char pos, char neg);
@@ -428,15 +435,15 @@ static void draw_scanner_cb(Canvas* canvas, AppCtx* app) {
     }
 
     /* Separator below bar graph */
-    canvas_draw_line(canvas, 0, 49, 127, 49);
+    canvas_draw_line(canvas, 0, 48, 127, 48);
 
     /* Info row: selected channel frequency + RSSI */
     canvas_set_font(canvas, FontSecondary);
     char info[32];
-    float cursor_mhz = 400.0f + (float)cursor * 0.1f;
-    snprintf(info, sizeof(info), "%.1f MHz  %d dBm",
-             (double)cursor_mhz, (int)rssi_copy[cursor]);
-    canvas_draw_str(canvas, 0, 58, info);
+    char freq_str[16];
+    format_frequency(freq_str, sizeof(freq_str), scan_frequency(cursor));
+    snprintf(info, sizeof(info), "%s  %d dBm", freq_str, (int)rssi_copy[cursor]);
+    canvas_draw_str(canvas, 0, 56, info);
 
     /* Hint */
     canvas_draw_str(canvas, 0, 64, "LR:move  OK:tune+decode");
@@ -475,15 +482,15 @@ static void draw_cb(Canvas* canvas, void* ctx) {
     canvas_set_font(canvas, FontPrimary);
     canvas_draw_str(canvas, 0, 8, "RS41");
 
-    char freq_str[12];
-    snprintf(freq_str, sizeof(freq_str), "%.1f MHz", (double)app->freq_mhz);
-    canvas_draw_str(canvas, 38, 8, freq_str);
+    char freq_str[16];
+    format_frequency(freq_str, sizeof(freq_str), app->freq_hz);
+    canvas_draw_str(canvas, 30, 8, freq_str);
 
+    canvas_set_font(canvas, FontSecondary);
     if(app->rx_active)
-        canvas_draw_str(canvas, 97, 8, "[RX]");
+        canvas_draw_str(canvas, 96, 8, "[RX]");
 
     /* Radio source indicator: small "IN"/"EX" at top right */
-    canvas_set_font(canvas, FontSecondary);
     canvas_draw_str_aligned(canvas, 127, 8, AlignRight, AlignBottom,
                             app->radio_source == RadioInternal ? "IN" : "EX");
     canvas_set_font(canvas, FontPrimary);
@@ -496,7 +503,7 @@ static void draw_cb(Canvas* canvas, void* ctx) {
         canvas_draw_str_aligned(canvas, 64, 22, AlignCenter, AlignCenter,
                                 "OK: start RX");
         canvas_draw_str_aligned(canvas, 64, 31, AlignCenter, AlignCenter,
-                                "UP/DN: tune freq");
+                                "UP/DN:10  long:100 kHz");
         canvas_draw_str_aligned(canvas, 64, 40, AlignCenter, AlignCenter,
                                 "RIGHT: freq scan");
         canvas_draw_str_aligned(canvas, 64, 49, AlignCenter, AlignCenter,
@@ -609,12 +616,11 @@ int32_t rs41_app(void* p) {
     AppCtx* app = malloc(sizeof(AppCtx));
     memset(app, 0, sizeof(AppCtx));
 
-    app->freq_mhz         = FREQ_DEFAULT;
+    app->freq_hz          = FREQ_DEFAULT_HZ;
     app->rx_active        = false;
     app->has_data         = false;
     app->last_frame_tick  = 0;
     app->scan_mode        = false;
-    app->scan_cursor      = 31; /* start at ~403 MHz */
     app->view             = AppViewDecoder;
     app->radio_source     = RadioInternal;
     app->sig_any          = false;
@@ -667,7 +673,7 @@ int32_t rs41_app(void* p) {
 
             case InputKeyOk:
                 /* Tune to cursor frequency and switch to decoder */
-                app->freq_mhz = 400.0f + (float)app->scan_cursor * 0.1f;
+                app->freq_hz = scan_frequency(app->scan_cursor);
                 app->scan_mode = false;
                 app->view = AppViewDecoder;
                 view_port_update(app->viewport);
@@ -717,23 +723,17 @@ int32_t rs41_app(void* p) {
                 break;
 
             case InputKeyUp:
-                if(app->freq_mhz < FREQ_MAX_MHZ - 0.001f) {
-                    app->freq_mhz += FREQ_STEP_MHZ;
-                    if(app->freq_mhz > FREQ_MAX_MHZ) app->freq_mhz = FREQ_MAX_MHZ;
-                }
+            case InputKeyDown: {
+                int32_t step = event.type == InputTypeLong ? SCAN_STEP_HZ : FREQ_STEP_HZ;
+                int32_t next = app->freq_hz + (event.key == InputKeyUp ? step : -step);
+                app->freq_hz = CLAMP(next, FREQ_MAX_HZ, FREQ_MIN_HZ);
                 view_port_update(app->viewport);
                 break;
-
-            case InputKeyDown:
-                if(app->freq_mhz > FREQ_MIN_MHZ + 0.001f) {
-                    app->freq_mhz -= FREQ_STEP_MHZ;
-                    if(app->freq_mhz < FREQ_MIN_MHZ) app->freq_mhz = FREQ_MIN_MHZ;
-                }
-                view_port_update(app->viewport);
-                break;
+            }
 
             case InputKeyRight:
                 /* Switch to frequency scanner; start radio thread if needed */
+                app->scan_cursor = (app->freq_hz - FREQ_MIN_HZ + SCAN_STEP_HZ / 2) / SCAN_STEP_HZ;
                 for(int i = 0; i < SCAN_CHANNELS; i++) app->scan_rssi[i] = -120;
                 app->scan_mode = true;
                 app->view      = AppViewScanner;

@@ -17,7 +17,7 @@ Developed by OK1CHP, inspired by [twatch-rs41](https://github.com/yeckel/twatch-
 - RSSI display
 - **Signal quality history** — last 10 packets shown as filled (✓) / outline (✗) boxes
 - **Frequency scanner** — sweeps 400–406 MHz in 0.1 MHz steps, bar-graph RSSI display
-- Frequency tunable from 400.1 to 406.0 MHz in 0.1 MHz steps
+- Manual tuning from 400.000 to 406.000 MHz in 10 kHz steps, starting at 403.920 MHz
 - **External CC1101 support** — plug in a cheap CC1101 module on the GPIO SPI header
 
 
@@ -28,8 +28,8 @@ Developed by OK1CHP, inspired by [twatch-rs41](https://github.com/yeckel/twatch-
 | Button | Action |
 |--------|--------|
 | **OK** | Start / stop reception |
-| **UP** | Increase frequency +0.1 MHz |
-| **DOWN** | Decrease frequency −0.1 MHz |
+| **UP** | Increase by 10 kHz (short press) or 100 kHz (long press) |
+| **DOWN** | Decrease by 10 kHz (short press) or 100 kHz (long press) |
 | **RIGHT** | Switch to frequency scanner |
 | **LEFT** | Toggle radio source: built-in ↔ external CC1101 (only when stopped) |
 | **BACK** | Exit app |
@@ -50,15 +50,15 @@ Scan 400-406 MHz
 ────────────────────
  ▌  ▌▌    ▌▌▌  ▌▌  ▌     (61-bar RSSI graph)
 ────────────────────
-403.0 MHz  -84 dBm
+403.900 MHz  -84 dBm
 OK:decode  BACK:exit
 
-Move the cursor with UP/DOWN.  Press OK to tune the decoder to that frequency.
+The cursor starts on the nearest 100 kHz channel. Press OK to tune the decoder, then use UP/DOWN for fine adjustment. For example, from 403.900 MHz press UP twice to reach 403.920 MHz.
 
 
 ## Display (decoder)
 
-RS41  405.1 MHz (RX) IN
+RS41  403.920 MHz (RX) IN
 ────────────────────────
 ID:N1320638  -84dBm
 14.6685N  037.0377W
@@ -100,7 +100,7 @@ external (EX) CC1101.  The setting takes effect at the next **OK** (start).
 | Frequency deviation | ≈ 2.4 kHz |
 | Channel filter BW | ≈ 58 kHz |
 | Sync word | 0x086D (bit-reversed RS41 preamble) |
-| Frequency range | 400.1 – 406.0 MHz |
+| Frequency range | 400.000 – 406.000 MHz |
 | Packet mode | Infinite length (manual FIFO drain via SPI) |
 
 The CC1101 outputs bits MSB-first; RS41 transmits LSB-first.
