@@ -4,19 +4,25 @@ Hold your Flipper Zero against a Bambu Lab filament spool and it shows the filam
 
 Unofficial community app, not affiliated with or endorsed by Bambu Lab.
 
-| Summary | Details (press Right) |
-| --- | --- |
-| ![PLA Basic Bambu Green summary](screenshots/ss0.png) | ![Details page](screenshots/ss1.png) |
+## Screenshots
 
-More spools:
-
-| PETG Translucent | PLA Silk+ |
-| --- | --- |
-| ![PETG Translucent Teal](screenshots/ss2.png) | ![PLA Silk+ Gold](screenshots/ss3.png) |
-
-Start screen:
+**Start screen**, waiting for a spool:
 
 ![Start screen](screenshots/ss4.png)
+
+**Summary** after scanning a PLA Basic Bambu Green spool:
+
+![PLA Basic Bambu Green summary](screenshots/ss0.png)
+
+**Details page** for the same spool (press Right):
+
+![Details page](screenshots/ss1.png)
+
+**Summaries for other spools**, PETG Translucent Teal and PLA Silk+ Gold:
+
+![PETG Translucent Teal summary](screenshots/ss2.png)
+
+![PLA Silk+ Gold summary](screenshots/ss3.png)
 
 ## Using it
 
