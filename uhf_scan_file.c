@@ -27,6 +27,7 @@ struct SeaderUhfScanFile {
     bool incomplete;
     bool processing;
     bool saved;
+    bool requires_recovery;
 };
 
 typedef struct {
@@ -215,6 +216,7 @@ static bool manifest_write(SeaderUhfScanFile* session) {
         storage_file_close(file);
     }
     storage_file_free(file);
+    if(!ok) session->requires_recovery = true;
     return ok;
 }
 
@@ -426,7 +428,7 @@ void seader_uhf_scan_file_close(SeaderUhfScanFile* s) {
 }
 
 bool seader_uhf_scan_file_can_resume(const SeaderUhfScanFile* s) {
-    if(!s || s->complete || s->processing ||
+    if(!s || s->complete || s->processing || s->requires_recovery ||
        s->end > SEADER_UHF_SCAN_LOG_LIMIT - SEADER_UHF_SCAN_FLUSH_RESERVE)
         return false;
     uint64_t total = 0, free_bytes = 0;
@@ -437,6 +439,7 @@ bool seader_uhf_scan_file_can_resume(const SeaderUhfScanFile* s) {
 bool seader_uhf_scan_file_mark_incomplete(SeaderUhfScanFile* s) {
     if(!s) return false;
     s->incomplete = true;
+    if(s->requires_recovery) return false;
     return manifest_write(s);
 }
 
@@ -452,6 +455,7 @@ SeaderUhfScanStatus seader_uhf_scan_file_append_table(
     uint8_t keep_recent) {
     if(!s || !table || s->complete || s->processing || !table->used || keep_recent >= table->used)
         return SeaderUhfScanInvalid;
+    if(s->requires_recovery) return SeaderUhfScanIoError;
     uint32_t pending = 16u + (uint32_t)(table->used - keep_recent) * 42u;
     if(s->end > SEADER_UHF_SCAN_LOG_LIMIT - pending) {
         s->incomplete = true;
@@ -467,7 +471,8 @@ SeaderUhfScanStatus seader_uhf_scan_file_append_table(
     FileIo context = {.file = s->active, .position = s->end};
     SeaderUhfScanIo io = make_io(&context);
     SeaderUhfScanRun run;
-    SeaderUhfScanStatus status = seader_uhf_scan_flush(table, keep_recent, &io, s->end, &run);
+    SeaderUhfScanStatus status =
+        seader_uhf_scan_stage_flush(table, keep_recent, &io, s->end, &run);
     if(status != SeaderUhfScanOk) {
         s->incomplete = true;
         storage_file_seek(s->active, s->end, true);
@@ -484,6 +489,7 @@ SeaderUhfScanStatus seader_uhf_scan_file_append_table(
         s->incomplete = true;
         return SeaderUhfScanIoError;
     }
+    seader_uhf_scan_commit_flush(table, run.count);
     return SeaderUhfScanOk;
 }
 
@@ -549,6 +555,7 @@ SeaderUhfScanStatus seader_uhf_scan_file_finish(
     SeaderUhfScanProgress progress,
     void* progress_context) {
     if(!s || !table) return SeaderUhfScanInvalid;
+    if(s->requires_recovery) return SeaderUhfScanIoError;
     if(s->complete) return SeaderUhfScanOk;
     if(!s->processing && table->used) {
         SeaderUhfScanStatus status = seader_uhf_scan_file_append_table(s, table, 0);
@@ -769,7 +776,7 @@ static bool copy_verify(File* source, File* target, uint64_t size) {
 }
 
 bool seader_uhf_scan_file_save(SeaderUhfScanFile* s, const char* destination) {
-    if(!s || !s->complete || s->saved || !destination) return false;
+    if(!s || !s->complete || s->saved || s->requires_recovery || !destination) return false;
     char index_destination[PATH_BYTES], marker_destination[PATH_BYTES];
     char tid_destination[PATH_BYTES];
     if(!path_make(index_destination, sizeof(index_destination), destination, ".idx") ||

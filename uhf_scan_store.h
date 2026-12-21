@@ -82,6 +82,14 @@ SeaderUhfScanStatus seader_uhf_scan_flush(
     const SeaderUhfScanIo* io,
     uint32_t output_offset,
     SeaderUhfScanRun* run);
+// Keep rows in RAM until the caller has durably committed the new run metadata.
+SeaderUhfScanStatus seader_uhf_scan_stage_flush(
+    SeaderUhfScanTable* table,
+    uint8_t keep_recent,
+    const SeaderUhfScanIo* io,
+    uint32_t output_offset,
+    SeaderUhfScanRun* run);
+void seader_uhf_scan_commit_flush(SeaderUhfScanTable* table, uint8_t count);
 SeaderUhfScanStatus
     seader_uhf_scan_run_scan(const SeaderUhfScanIo* io, uint32_t offset, SeaderUhfScanRun* run);
 SeaderUhfScanStatus seader_uhf_scan_record_at(

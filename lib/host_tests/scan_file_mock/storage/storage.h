@@ -8,6 +8,10 @@ typedef struct Storage {
     uint64_t free_bytes;
     bool fail_index_writes;
     bool fail_manifest_writes;
+    bool fail_data_writes;
+    bool short_data_writes;
+    bool fail_data_sync;
+    bool fail_manifest_sync;
 } Storage;
 typedef struct File File;
 

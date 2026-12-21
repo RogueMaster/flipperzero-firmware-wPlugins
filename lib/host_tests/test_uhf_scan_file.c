@@ -17,6 +17,7 @@ struct File {
     Storage* storage;
     bool index;
     bool manifest;
+    bool data;
 };
 
 File* storage_file_alloc(Storage* storage) {
@@ -33,6 +34,8 @@ bool storage_file_open(File* file, const char* path, FS_AccessMode access_mode, 
     size_t length = strlen(path);
     file->index = length >= 4 && strcmp(path + length - 4, ".idx") == 0;
     file->manifest = length >= 9 && strcmp(path + length - 9, ".manifest") == 0;
+    file->data = length >= 2 && path[length - 2] == '.' &&
+                 (path[length - 1] == '0' || path[length - 1] == '1');
     if(mode == FSOM_CREATE_NEW && access(path, F_OK) == 0) return false;
     if(mode == FSOM_CREATE_ALWAYS || mode == FSOM_CREATE_NEW)
         file->stream = fopen(path, "w+b");
@@ -65,13 +68,18 @@ size_t storage_file_read(File* file, void* out, size_t length) {
 
 size_t storage_file_write(File* file, const void* data, size_t length) {
     if((file->index && file->storage->fail_index_writes) ||
-       (file->manifest && file->storage->fail_manifest_writes))
+       (file->manifest && file->storage->fail_manifest_writes) ||
+       (file->data && file->storage->fail_data_writes))
         return 0;
+    if(file->data && file->storage->short_data_writes && length)
+        return fwrite(data, 1, length - 1, file->stream);
     return fwrite(data, 1, length, file->stream);
 }
 
 bool storage_file_sync(File* file) {
-    return fflush(file->stream) == 0 && fsync(fileno(file->stream)) == 0;
+    bool ok = fflush(file->stream) == 0 && fsync(fileno(file->stream)) == 0;
+    return ok && !(file->data && file->storage->fail_data_sync) &&
+           !(file->manifest && file->storage->fail_manifest_sync);
 }
 
 uint64_t storage_file_size(File* file) {
@@ -284,6 +292,75 @@ static void test_no_space_retains_table(Storage* storage, const char* directory)
     seader_uhf_scan_file_close(file);
 }
 
+static void test_write_failures_retain_uncommitted_rows(Storage* storage, const char* directory) {
+    for(unsigned failure = 0; failure < 4; failure++) {
+        char base[128], name[32];
+        assert(snprintf(name, sizeof(name), "write-failure-%u", failure) > 0);
+        make_path(base, directory, name);
+        SeaderUhfScanFile* file = seader_uhf_scan_file_begin(storage, base);
+        assert(file);
+        SeaderUhfScanTable table;
+        seader_uhf_scan_table_init(&table);
+        add_range(&table, 0, 80, -45);
+        storage->fail_data_writes = failure == 0;
+        storage->short_data_writes = failure == 1;
+        storage->fail_data_sync = failure == 2;
+        storage->fail_manifest_writes = failure == 3;
+        assert(seader_uhf_scan_file_append_table(file, &table, 0) == SeaderUhfScanIoError);
+        assert(table.used == 80 && table.reads == 80);
+        if(failure == 3) {
+            assert(!seader_uhf_scan_file_can_resume(file));
+            assert(!seader_uhf_scan_file_mark_incomplete(file));
+            assert(seader_uhf_scan_file_append_table(file, &table, 0) == SeaderUhfScanIoError);
+            assert(seader_uhf_scan_file_finish(file, &table, NULL, NULL) == SeaderUhfScanIoError);
+            assert(table.used == 80);
+        }
+        storage->fail_data_writes = false;
+        storage->short_data_writes = false;
+        storage->fail_data_sync = false;
+        storage->fail_manifest_writes = false;
+        seader_uhf_scan_file_close(file);
+        file = seader_uhf_scan_file_recover(storage, base);
+        assert(file);
+        uint64_t reads = 999;
+        seader_uhf_scan_file_totals(file, &reads, NULL, NULL, NULL, NULL);
+        assert(reads == 0 || reads == 80);
+        if(reads == 0) {
+            assert(seader_uhf_scan_file_append_table(file, &table, 0) == SeaderUhfScanOk);
+            assert(table.used == 0);
+            seader_uhf_scan_file_totals(file, &reads, NULL, NULL, NULL, NULL);
+            assert(reads == 80);
+        }
+        seader_uhf_scan_file_close(file);
+    }
+}
+
+static void test_ambiguous_manifest_sync_retains_rows(Storage* storage, const char* directory) {
+    char base[128];
+    make_path(base, directory, "manifest-sync");
+    SeaderUhfScanFile* file = seader_uhf_scan_file_begin(storage, base);
+    assert(file);
+    SeaderUhfScanTable table;
+    seader_uhf_scan_table_init(&table);
+    add_range(&table, 0, 80, -45);
+    storage->fail_manifest_sync = true;
+    assert(seader_uhf_scan_file_append_table(file, &table, 0) == SeaderUhfScanIoError);
+    assert(table.used == 80 && table.reads == 80);
+    assert(!seader_uhf_scan_file_can_resume(file));
+    assert(!seader_uhf_scan_file_mark_incomplete(file));
+    assert(seader_uhf_scan_file_append_table(file, &table, 0) == SeaderUhfScanIoError);
+    assert(seader_uhf_scan_file_finish(file, &table, NULL, NULL) == SeaderUhfScanIoError);
+    storage->fail_manifest_sync = false;
+    seader_uhf_scan_file_close(file);
+    file = seader_uhf_scan_file_recover(storage, base);
+    assert(file);
+    uint64_t reads = 0;
+    seader_uhf_scan_file_totals(file, &reads, NULL, NULL, NULL, NULL);
+    // A failed sync is ambiguous: recovery may accept the new manifest or its predecessor.
+    assert(reads == 0 || reads == 80);
+    seader_uhf_scan_file_close(file);
+}
+
 static void test_rebuild_completed_index(Storage* storage, const char* directory) {
     char base[128], index[128];
     make_path(base, directory, "reindex");
@@ -368,6 +445,8 @@ int main(void) {
     test_cancel_and_recover(&storage, directory);
     test_torn_tail_and_manifest_fallback(&storage, directory);
     test_no_space_retains_table(&storage, directory);
+    test_write_failures_retain_uncommitted_rows(&storage, directory);
+    test_ambiguous_manifest_sync_retains_rows(&storage, directory);
     test_rebuild_completed_index(&storage, directory);
     test_large_list(&storage, directory);
     remove_directory_contents(directory);

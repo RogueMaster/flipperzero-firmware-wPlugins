@@ -223,12 +223,21 @@ static void drop_oldest(SeaderUhfScanTable* table) {
     }
 }
 
-SeaderUhfScanStatus seader_uhf_scan_flush(
+void seader_uhf_scan_commit_flush(SeaderUhfScanTable* table, uint8_t count) {
+    if(!table || count > table->used) return;
+    if(!table->spilled) table->exact_before_spill = table->used;
+    table->spilled = true;
+    for(uint8_t j = 0; j < count; j++)
+        drop_oldest(table);
+}
+
+static SeaderUhfScanStatus scan_flush_impl(
     SeaderUhfScanTable* table,
     uint8_t keep_recent,
     const SeaderUhfScanIo* io,
     uint32_t output_offset,
-    SeaderUhfScanRun* run) {
+    SeaderUhfScanRun* run,
+    bool commit_table) {
     if(!table || !io || !io->append || !io->sync || !run || keep_recent >= table->used)
         return SeaderUhfScanInvalid;
     uint8_t n = table->used - keep_recent;
@@ -275,11 +284,26 @@ SeaderUhfScanStatus seader_uhf_scan_flush(
         .payload_crc = ~crc,
         .next_offset = output_offset + 16 + bytes,
         .reads = reads};
-    if(!table->spilled) table->exact_before_spill = table->used;
-    table->spilled = true;
-    for(uint8_t j = 0; j < n; j++)
-        drop_oldest(table);
+    if(commit_table) seader_uhf_scan_commit_flush(table, n);
     return SeaderUhfScanOk;
+}
+
+SeaderUhfScanStatus seader_uhf_scan_flush(
+    SeaderUhfScanTable* table,
+    uint8_t keep_recent,
+    const SeaderUhfScanIo* io,
+    uint32_t output_offset,
+    SeaderUhfScanRun* run) {
+    return scan_flush_impl(table, keep_recent, io, output_offset, run, true);
+}
+
+SeaderUhfScanStatus seader_uhf_scan_stage_flush(
+    SeaderUhfScanTable* table,
+    uint8_t keep_recent,
+    const SeaderUhfScanIo* io,
+    uint32_t output_offset,
+    SeaderUhfScanRun* run) {
+    return scan_flush_impl(table, keep_recent, io, output_offset, run, false);
 }
 
 static SeaderUhfScanStatus read_record(
