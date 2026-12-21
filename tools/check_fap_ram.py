@@ -34,6 +34,7 @@ LIMITS = {
         "plugin_save": 4 * 1024,
         "plugin_uhf": 10 * 1024,
         "plugin_uhf_settings": 2 * 1024,
+        "plugin_uhf_scan": 24 * 1024,
         "plugin_usb_sam_reader": 5 * 1024,
         "plugin_wiegand": 2 * 1024,
     },
@@ -116,6 +117,10 @@ def main():
     settings_symbols = defined_symbols(args.elf_dir / "plugin_uhf_settings_d.elf", nm_tool)
     if "plugin_uhf_settings_ep" in symbols or "plugin_uhf_settings_ep" not in settings_symbols:
         raise SystemExit("UHF settings must reside only in its transient plugin")
+    scan_symbols = defined_symbols(args.elf_dir / "plugin_uhf_scan_d.elf", nm_tool)
+    for name in ("plugin_uhf_scan_ep", "seader_uhf_scan_radio_start", "seader_uhf_scan_file_finish"):
+        if name in symbols or name not in scan_symbols:
+            raise SystemExit(f"{name} must reside only in the UHF scan plugin")
     if "seader_trace" in symbols:
         raise SystemExit("Trace logging must be explicitly enabled outside CI builds")
     if "loclass_iclass_calc_div_key" in symbols or "tc_des_cipher_block" in symbols:

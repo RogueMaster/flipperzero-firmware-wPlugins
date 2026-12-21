@@ -38,6 +38,7 @@
 #include "wiegand_interface_fal/interface.h"
 #include "hf_interface_fal/hf_interface.h"
 #include "uhf_interface_fal/uhf_interface.h"
+#include "uhf_scan_fal/interface.h"
 #include "uhf_settings_fal/interface.h"
 #include <flipper_application/flipper_application.h>
 #include <flipper_application/plugins/plugin_manager.h>
@@ -107,6 +108,7 @@ enum SeaderCustomEvent {
     SeaderCustomEventTestExit,
 #endif
     SeaderCustomEventUhfProgressBase = 200,
+    SeaderCustomEventUhfScanExit = 300,
 };
 
 typedef enum {
@@ -186,6 +188,9 @@ struct Seader {
     PluginManager* uhf_plugin_manager;
     const PluginUhf* plugin_uhf;
     void* uhf_plugin_ctx;
+    PluginManager* uhf_scan_plugin_manager;
+    const PluginUhfScan* plugin_uhf_scan;
+    void* uhf_scan_plugin_ctx;
     SeaderUhfReadMode uhf_read_mode;
     bool uhf_relock_success;
     bool uhf_relock_warning;
@@ -263,6 +268,7 @@ typedef enum {
     SeaderViewTextBox,
     SeaderViewWidget,
     SeaderViewUart,
+    SeaderViewUhfScan,
 } SeaderView;
 
 void seader_blink_start(Seader* seader);
