@@ -135,6 +135,18 @@ static MunitResult test_parse_skips_whole_unwanted_frame(const MunitParameter pa
 }
 
 /* a stray 0xBB claiming a length past the end must not hide the frame after it */
+/* Bridge capture, select-mode reply: BB 01 arrived at 3 ms and the tail 590 ms after the
+   command. Both radio paths take their wait from this rule. */
+static MunitResult test_started_reply_outlasts_stall(const MunitParameter params[], void* fixture) {
+    (void)params;
+    (void)fixture;
+    munit_assert_uint32(seader_uhf_reply_timeout_ms(0U, 220U), ==, 220U);
+    munit_assert_uint32(seader_uhf_reply_timeout_ms(0U, 250U), ==, 250U);
+    munit_assert_uint32(seader_uhf_reply_timeout_ms(2U, 220U), >, 590U + 100U);
+    munit_assert_uint32(seader_uhf_reply_timeout_ms(7U, 250U), >, 590U + 100U);
+    return MUNIT_OK;
+}
+
 static MunitResult test_parse_skips_stray_header(const MunitParameter params[], void* fixture) {
     (void)params;
     (void)fixture;
@@ -162,6 +174,7 @@ static MunitTest test_uhf_frame_cases[] = {
     {(char*)"/parse-present", test_parse_module_present_probe_response, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/parse-missing", test_parse_module_missing_probe_response, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/reject-bad-checksum", test_reject_bad_checksum_probe_response, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {(char*)"/started-reply-outlasts-stall", test_started_reply_outlasts_stall, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {NULL, NULL, NULL, NULL, 0, NULL},
 };
 

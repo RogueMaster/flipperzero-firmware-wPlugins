@@ -120,7 +120,9 @@ static bool seader_uhf_send_expect_once(
     if(!seader_uhf_uart_tx(&uhf->uart, tx, tx_len)) return false;
 
     uint32_t waited = 0U;
-    while(waited <= SEADER_UHF_PROBE_TIMEOUT_MS) {
+    /* A reply that has started is waited out; it is still never resent. */
+    while(waited <=
+          seader_uhf_reply_timeout_ms(uhf->uart.rx.stream_len, SEADER_UHF_PROBE_TIMEOUT_MS)) {
         if(seader_uhf_try_parse_frame(
                uhf->uart.rx.stream,
                uhf->uart.rx.stream_len,

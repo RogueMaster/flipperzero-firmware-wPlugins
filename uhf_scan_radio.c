@@ -14,7 +14,7 @@
 #define COMMAND_TIMEOUT_MS 250U
 // The M100 now and then pauses in the middle of a reply and finishes it about 590 ms
 // after the command, ignoring whatever it is sent meanwhile. Measured on every command.
-#define STALL_TIMEOUT_MS   800U
+#define STALL_TIMEOUT_MS   SEADER_UHF_REPLY_STALL_MS
 #define COMMAND_SENDS      4U
 #define SILENCE_RESTART_MS 1000U
 
@@ -277,7 +277,7 @@ static bool scan_exchange(
             }
             furi_delay_ms(2);
             // A reply that has started is waited out: sending into a stall loses the command.
-        } while(furi_get_tick() - begin < (used ? STALL_TIMEOUT_MS : COMMAND_TIMEOUT_MS));
+        } while(furi_get_tick() - begin < seader_uhf_reply_timeout_ms(used, COMMAND_TIMEOUT_MS));
 #ifdef SEADER_SCAN_RADIO_TRACE
         scan_trace_add(radio, command, arg, send, stale, bytes, used, first_ms, last_ms, 0);
 #endif
@@ -636,8 +636,8 @@ bool seader_uhf_scan_radio_read_tid(
         size_t used = 0;
         uint32_t begin = furi_get_tick();
         bool replied = false;
-        while(furi_get_tick() - begin < (used ? STALL_TIMEOUT_MS : COMMAND_TIMEOUT_MS) && !ok &&
-              !replied) {
+        while(furi_get_tick() - begin < seader_uhf_reply_timeout_ms(used, COMMAND_TIMEOUT_MS) &&
+              !ok && !replied) {
             uint8_t byte;
             while(scan_pop(radio, &byte)) {
                 if(used >= sizeof(bytes)) break;
