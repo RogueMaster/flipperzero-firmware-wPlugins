@@ -16,8 +16,11 @@ def main():
     ])
     report = json.loads(raw)["data"][0]
     files = {Path(row["filename"]).name: row["summary"] for row in report["files"]}
-    if set(files) != set(sources):
-        raise SystemExit(f"Coverage sources missing: {sorted(set(sources)-set(files))}")
+    expected = {Path(source).name for source in sources}
+    if len(expected) != len(sources):
+        raise SystemExit("Coverage sources have duplicate basenames")
+    if set(files) != expected:
+        raise SystemExit(f"Coverage sources missing: {sorted(expected - set(files))}")
     for name, summary in sorted(files.items()):
         lines = summary["lines"]
         branches = summary["branches"]

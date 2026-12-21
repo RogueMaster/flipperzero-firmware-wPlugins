@@ -386,6 +386,7 @@ static MunitResult test_recv_live_uhf_config_chained_blocks(
     const size_t final_inf_len = 0x1AU;
 
     t1_host_test_reset();
+    g_t1_host_test_state.reset_link_on_process = true;
     uart.t1.ifsd = 0xFE;
     uart.t1.recv_pcb = 0x00;
 
@@ -420,6 +421,7 @@ static MunitResult test_recv_live_uhf_config_chained_blocks(
     munit_assert_size(g_t1_host_test_state.last_apdu_len, ==, expected_apdu_len);
     munit_assert_memory_equal(
         expected_apdu_len, g_t1_host_test_state.last_apdu, expected_apdu);
+    munit_assert_null(uart.t1.rx_buffer);
     return MUNIT_OK;
 }
 

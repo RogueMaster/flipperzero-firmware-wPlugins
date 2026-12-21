@@ -17,9 +17,10 @@ void seader_ccid_XfrBlock(SeaderUartBridge* seader_uart, uint8_t* data, size_t l
 }
 
 bool seader_worker_process_sam_message(Seader* seader, uint8_t* apdu, uint32_t len) {
-    (void)seader;
     /* Capture the final APDU bytes that would be handed to the worker layer. */
     g_t1_host_test_state.process_call_count++;
+    if(g_t1_host_test_state.reset_link_on_process)
+        seader_t1_reset_link_state(&seader->worker->uart->t1);
     g_t1_host_test_state.last_apdu_len = len;
     memcpy(g_t1_host_test_state.last_apdu, apdu, len);
     return g_t1_host_test_state.process_return_value;

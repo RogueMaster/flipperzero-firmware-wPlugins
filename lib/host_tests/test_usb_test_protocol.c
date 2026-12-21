@@ -54,9 +54,39 @@ static MunitResult test_bad_crc(const MunitParameter params[], void* data) {
     return MUNIT_OK;
 }
 
+static MunitResult test_repeated_first_magic_byte(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    const uint8_t payload = 0x5aU;
+    const SeaderTestFrame input = {
+        .kind = SeaderTestKindVirtualRx,
+        .port = SeaderTestPortUhf,
+        .payload = &payload,
+        .length = 1U,
+    };
+    uint8_t wire[SEADER_TEST_MAX_FRAME];
+    const size_t length = seader_test_encode(wire, sizeof(wire), &input);
+    SeaderTestParser parser = {0};
+    SeaderTestFrame output = {0};
+    munit_assert_int(seader_test_parse_byte(&parser, wire[0], &output), ==,
+                     SeaderTestParseMore);
+    munit_assert_int(seader_test_parse_byte(&parser, wire[0], &output), ==,
+                     SeaderTestParseMore);
+    for(size_t i = 1U; i + 1U < length; ++i)
+        munit_assert_int(seader_test_parse_byte(&parser, wire[i], &output), ==,
+                         SeaderTestParseMore);
+    munit_assert_int(seader_test_parse_byte(&parser, wire[length - 1U], &output), ==,
+                     SeaderTestParseFrame);
+    munit_assert_uint(output.length, ==, 1U);
+    munit_assert_uint(output.payload[0], ==, payload);
+    return MUNIT_OK;
+}
+
 static MunitTest tests[] = {
     {"/round-trip", test_round_trip, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/bad-crc", test_bad_crc, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/repeated-first-magic-byte", test_repeated_first_magic_byte, NULL, NULL,
+     MUNIT_TEST_OPTION_NONE, NULL},
     {NULL, NULL, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
 };
 

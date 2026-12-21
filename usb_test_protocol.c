@@ -44,7 +44,8 @@ SeaderTestParseResult
     if(!parser || !frame) return SeaderTestParseInvalid;
     if(parser->length == 0U && byte != SEADER_TEST_MAGIC_0) return SeaderTestParseInvalid;
     if(parser->length == 1U && byte != SEADER_TEST_MAGIC_1) {
-        parser->length = 0U;
+        parser->length = byte == SEADER_TEST_MAGIC_0 ? 1U : 0U;
+        if(parser->length == 1U) return SeaderTestParseMore;
         return SeaderTestParseInvalid;
     }
     if(parser->length >= sizeof(parser->bytes)) parser->length = 0U;

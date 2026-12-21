@@ -9,7 +9,12 @@ enum {
 };
 
 bool seader_ccid_take_retry(uint8_t* retries);
-bool seader_ccid_extend_deadline(uint32_t* started, uint32_t now, uint32_t timeout);
+bool seader_ccid_extend_deadline(
+    uint32_t* started,
+    uint32_t first,
+    uint32_t now,
+    uint32_t timeout,
+    uint32_t total_timeout);
 
 typedef enum {
     SeaderCcidDecodedCommandStatusProcessed = 0,

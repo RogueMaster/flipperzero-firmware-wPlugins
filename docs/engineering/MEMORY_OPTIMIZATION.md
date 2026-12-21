@@ -8,13 +8,15 @@ sections, not peak heap or the size of the packaged FAP. For the diagnostic buil
 run `SEADER_USB_TEST_MODE=1 SEADER_RESOURCE_TRANSITION_LOG=1 ufbt` followed by
 `python3 tools/check_fap_ram.py diagnostic`. CI runs both gates.
 
-On the local release SDK after replacing the shipped asn1c runtime, the normal
-core uses **50,875 B** and the diagnostic core **60,194 B** of loaded sections.
-Their largest sections require **45,160 B** and **51,012 B** contiguous free
-blocks, including the loader's 1 KiB headroom.
+On the local release SDK with the transient UHF settings menu, the normal
+core uses about **52 KiB** and the diagnostic core about **62 KiB** of loaded
+sections. Their largest sections require about **46 KiB** and **52 KiB**
+contiguous free blocks, including the loader's 1 KiB headroom.
 The UHF parser and four response encoders reside in the transient UHF plugin,
-which uses **9,948 B** while loaded. The SNMP startup probe and credential
-save formats have separate transient plugins. CI caps total sections and the
+which uses about **10 KiB** while loaded. The UHF settings menu and persistence
+live in a separate plugin of about **1.6 KiB**. They are never loaded together.
+The SNMP startup probe and credential save formats have separate transient
+plugins. CI caps total sections and the
 largest core section, and rejects any linked asn1c runtime or descriptor.
 These numbers depend on the SDK and build options;
 rerun the commands after changing code or dependencies. The gate reports the

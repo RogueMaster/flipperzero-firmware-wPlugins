@@ -83,6 +83,7 @@ typedef struct {
     uint8_t last_apdu[SEADER_UART_RX_BUF_SIZE];
     size_t last_apdu_len;
     bool process_return_value;
+    bool reset_link_on_process;
     /* Side effects used by the IFS response path. */
     size_t send_version_call_count;
     size_t callback_call_count;

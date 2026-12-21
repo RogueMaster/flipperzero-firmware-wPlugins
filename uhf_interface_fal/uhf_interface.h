@@ -6,7 +6,7 @@
 #endif
 
 #define UHF_PLUGIN_APP_ID      "plugin_uhf"
-#define UHF_PLUGIN_API_VERSION 10
+#define UHF_PLUGIN_API_VERSION 11
 
 typedef bool (*SeaderUhfSendDer)(
     void* context,
@@ -25,6 +25,7 @@ typedef struct {
     void (*free)(void* plugin_ctx);
     bool (*begin)(void* plugin_ctx);
     void (*end)(void* plugin_ctx);
+    bool (*set_radio_settings)(void* plugin_ctx, const SeaderUhfSettings* settings);
     void (*request_stop)(void* plugin_ctx, bool stop);
     void (*set_progress_callback)(
         void* plugin_ctx,

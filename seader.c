@@ -9,6 +9,7 @@
 #include "resource_instrumentation.h"
 #include "uhf_release_sequence.h"
 #include "plugin_loader.h"
+#include <furi_hal_region.h>
 #ifdef SEADER_USB_TEST_MODE
 #ifdef SEADER_ENABLE_RESOURCE_TRANSITION_LOG
 #include <furi/core/memmgr_heap.h>
@@ -29,6 +30,8 @@ const char seader_label_read_failed[] = "Read failed";
 
 #define SEADER_PLUGIN_DIR                         APP_ASSETS_PATH("plugins")
 #define SEADER_HF_PLUGIN_PATH                     APP_ASSETS_PATH("plugins/plugin_hf.fal")
+#define SEADER_UHF_SETTINGS_PLUGIN_PATH           APP_ASSETS_PATH("plugins/plugin_uhf_settings.fal")
+#define SEADER_UHF_SCAN_PLUGIN_PATH               APP_ASSETS_PATH("plugins/plugin_uhf_scan.fal")
 #define SEADER_BOARD_POWER_SETTLE_MS              250U
 #define SEADER_BOARD_ENABLE_SETTLE_MS             150U
 #define SEADER_BOARD_RETRY_COOLDOWN_MS            100U
@@ -50,7 +53,46 @@ static void seader_hf_read_fail(Seader* seader, SeaderHfReadFailureReason reason
 static bool seader_board_auto_recover_begin(Seader* seader);
 static void seader_hf_mode_reset(Seader* seader);
 
+static const SeaderPluginSpec seader_uhf_settings_spec = {
+    UHF_SETTINGS_PLUGIN_APP_ID,
+    UHF_SETTINGS_PLUGIN_API_VERSION,
+    SEADER_UHF_SETTINGS_PLUGIN_PATH};
+
+static const SeaderPluginSpec seader_uhf_scan_spec = {
+    UHF_SCAN_PLUGIN_APP_ID,
+    UHF_SCAN_PLUGIN_API_VERSION,
+    SEADER_UHF_SCAN_PLUGIN_PATH};
+
+bool seader_uhf_settings_plugin_open(Seader* seader) {
+    if(seader->uhf_settings_plugin) return true;
+    seader->uhf_settings_plugin =
+        seader_plugin_load(&seader_uhf_settings_spec, &seader->uhf_settings_manager);
+    return seader->uhf_settings_plugin != NULL;
+}
+
+void seader_uhf_settings_plugin_close(Seader* seader) {
+    seader_plugin_unload(&seader->uhf_settings_manager);
+    seader->uhf_settings_plugin = NULL;
+}
+
+static void seader_uhf_settings_load(Seader* seader) {
+    seader->uhf_settings = (SeaderUhfSettings){
+        .region = SeaderUhfRegionUs,
+        .power_cdbm = 2000U,
+        .scan_power_cdbm = 2000U,
+        .channel = SeaderUhfChannelAuto,
+    };
+    if(seader_uhf_settings_plugin_open(seader)) {
+        seader->uhf_settings_plugin->load(&seader->uhf_settings, furi_hal_region_get_name());
+        seader_uhf_settings_plugin_close(seader);
+    }
+}
+
 #ifdef SEADER_USB_TEST_MODE
+_Static_assert(SeaderSceneReadUhf == 7, "USB replay expects the original UHF scene ID");
+_Static_assert(SeaderSceneReadUhfResult == 8, "USB replay expects the original result scene ID");
+_Static_assert(SeaderSceneReadCardSuccess == 10, "USB replay expects the original card result ID");
+
 static void seader_usb_test_control(void* context, uint8_t command) {
     Seader* seader = context;
     if(!seader || !seader->view_dispatcher) return;
@@ -1216,6 +1258,10 @@ Seader* seader_alloc() {
 #endif
     seader->is_debug_enabled = furi_hal_rtc_is_flag_set(FuriHalRtcFlagDebug);
     seader_plugin_settings_load(&seader->plugin_settings);
+    seader->uhf_settings_manager = NULL;
+    seader->uhf_settings_plugin = NULL;
+    seader->uhf_max_power_cdbm = 2000U;
+    seader_uhf_settings_load(seader);
     seader->samCommand = SamCommand_PR_NOTHING;
     seader->sam_state = SeaderSamStateIdle;
     seader->sam_intent = SeaderSamIntentNone;
@@ -1310,6 +1356,9 @@ Seader* seader_alloc() {
     seader->uhf_plugin_manager = NULL;
     seader->plugin_uhf = NULL;
     seader->uhf_plugin_ctx = NULL;
+    seader->uhf_scan_plugin_manager = NULL;
+    seader->plugin_uhf_scan = NULL;
+    seader->uhf_scan_plugin_ctx = NULL;
     seader->uhf_read_mode = SeaderUhfReadModeNone;
     seader->uhf_result_len = 0U;
     seader->hf_session_state = SeaderHfSessionStateUnloaded;
@@ -1339,7 +1388,9 @@ void seader_free(Seader* seader) {
     seader_hf_mode_deactivate(seader);
     seader_worker_release(seader);
     seader_loclass_plugin_close(&seader->loclass);
+    seader_uhf_scan_session_end(seader);
     seader_uhf_session_end(seader);
+    seader_uhf_settings_plugin_close(seader);
 #ifdef SEADER_TEST_WATCHDOG
     // the feed callback is app code: it must not be called after the app is unloaded
     if(seader_test_watchdog_timer) {
@@ -1496,8 +1547,10 @@ bool seader_hf_plugin_acquire(Seader* seader) {
     furi_assert(seader);
 
     /* UHF maintenance and HF runtime are mutually exclusive mode owners. */
-    if(seader->mode_runtime == SeaderModeRuntimeUHF || seader->uhf_plugin_manager ||
-       seader->plugin_uhf || seader->loclass.manager || seader->reader) {
+    if(seader->mode_runtime == SeaderModeRuntimeUHF ||
+       seader->mode_runtime == SeaderModeRuntimeUHFScan || seader->uhf_plugin_manager ||
+       seader->plugin_uhf || seader->uhf_scan_plugin_manager || seader->plugin_uhf_scan ||
+       seader->loclass.manager || seader->reader) {
         SEADER_LOG_W(TAG, "Reject HF plugin acquire while another feature is loaded");
         return false;
     }
@@ -1728,20 +1781,34 @@ static void seader_uhf_progress_event(void* context, SeaderUhfProgress phase) {
         seader->view_dispatcher, SeaderCustomEventUhfProgressBase + phase);
 }
 
+static bool seader_uhf_begin_with_settings(Seader* seader) {
+    if(!seader->plugin_uhf->begin(seader->uhf_plugin_ctx)) return false;
+    const SeaderUhfModuleProfile* profile =
+        seader->plugin_uhf->get_profile(seader->uhf_plugin_ctx);
+    seader->uhf_max_power_cdbm = profile &&
+                                         (profile->hardware_class == SeaderUhfHardwareClass26dBm ||
+                                          profile->hardware_class == SeaderUhfHardwareClass30dBm) ?
+                                     2600U :
+                                     2000U;
+    return seader->plugin_uhf->set_radio_settings(seader->uhf_plugin_ctx, &seader->uhf_settings);
+}
+
 bool seader_uhf_session_begin(Seader* seader) {
     furi_assert(seader);
 #ifndef SEADER_USB_TEST_MODE
     if(!seader_plugin_settings_is_enabled(&seader->plugin_settings, SeaderPluginUhf)) return false;
 #endif
-    if(seader->mode_runtime == SeaderModeRuntimeHF || seader->hf_plugin_manager ||
-       seader->plugin_hf || seader->loclass.manager || seader->reader) {
+    if(seader->mode_runtime == SeaderModeRuntimeHF ||
+       seader->mode_runtime == SeaderModeRuntimeUHFScan || seader->hf_plugin_manager ||
+       seader->plugin_hf || seader->uhf_scan_plugin_manager || seader->plugin_uhf_scan ||
+       seader->loclass.manager || seader->reader) {
         SEADER_LOG_W(TAG, "Reject UHF plugin acquire while another feature is loaded");
         return false;
     }
 
     if(seader->plugin_uhf && seader->uhf_plugin_ctx) {
         seader->mode_runtime = SeaderModeRuntimeUHF;
-        if(seader->plugin_uhf->begin(seader->uhf_plugin_ctx)) return true;
+        if(seader_uhf_begin_with_settings(seader)) return true;
         seader_uhf_session_end(seader);
         return false;
     }
@@ -1770,7 +1837,7 @@ bool seader_uhf_session_begin(Seader* seader) {
         seader->plugin_uhf->set_progress_callback(
             seader->uhf_plugin_ctx, seader_uhf_progress_event, seader);
     }
-    if(!seader->uhf_plugin_ctx || !seader->plugin_uhf->begin(seader->uhf_plugin_ctx)) {
+    if(!seader->uhf_plugin_ctx || !seader_uhf_begin_with_settings(seader)) {
         SEADER_LOG_E(TAG, "Failed to start UHF plugin");
         seader_uhf_session_end(seader);
         return false;
@@ -1801,6 +1868,88 @@ void seader_uhf_session_end(Seader* seader) {
         seader->mode_runtime = SeaderModeRuntimeNone;
     }
     seader_resource_instrumentation_checkpoint(SeaderResourceCheckpointUhfUnload);
+}
+
+static void seader_uhf_scan_exit(void* context) {
+    Seader* seader = context;
+    view_dispatcher_send_custom_event(seader->view_dispatcher, SeaderCustomEventUhfScanExit);
+}
+
+static void seader_uhf_scan_rf_fault(void* context) {
+    Seader* seader = context;
+    // Called on the scan worker; the power pins are driven from the GUI thread.
+    view_dispatcher_send_custom_event(seader->view_dispatcher, SeaderCustomEventUhfScanRfFault);
+}
+
+void seader_uhf_scan_power_cut(Seader* seader) {
+    furi_assert(seader);
+    seader_board_power_off(seader);
+}
+
+bool seader_uhf_scan_session_begin(Seader* seader) {
+    furi_assert(seader);
+    seader->read_error[0] = '\0';
+    if(!seader_board_class_supports_uhf(seader->board_class) ||
+       !seader_plugin_settings_is_enabled(&seader->plugin_settings, SeaderPluginUhf) ||
+       seader->mode_runtime != SeaderModeRuntimeNone || seader->hf_plugin_manager ||
+       seader->uhf_plugin_manager || seader->uhf_settings_manager || seader->reader) {
+        strlcpy(seader->read_error, "UHF busy or unavailable", sizeof(seader->read_error));
+        return false;
+    }
+
+    seader->plugin_uhf_scan =
+        seader_plugin_load(&seader_uhf_scan_spec, &seader->uhf_scan_plugin_manager);
+    if(!seader->plugin_uhf_scan) {
+        strlcpy(seader->read_error, "Scan plugin unavailable", sizeof(seader->read_error));
+        return false;
+    }
+    seader->uhf_scan_plugin_ctx = seader->plugin_uhf_scan->alloc(
+        &seader->uhf_settings, seader_uhf_scan_exit, seader_uhf_scan_rf_fault, seader);
+    if(!seader->uhf_scan_plugin_ctx ||
+       !seader->plugin_uhf_scan->begin(seader->uhf_scan_plugin_ctx)) {
+        if(seader->uhf_scan_plugin_ctx && seader->plugin_uhf_scan->last_error) {
+            strlcpy(
+                seader->read_error,
+                seader->plugin_uhf_scan->last_error(seader->uhf_scan_plugin_ctx),
+                sizeof(seader->read_error));
+        }
+        if(!seader->read_error[0])
+            strlcpy(seader->read_error, "Scan startup failed", sizeof(seader->read_error));
+        seader_uhf_scan_session_end(seader);
+        return false;
+    }
+
+    View* view = seader->plugin_uhf_scan->get_view(seader->uhf_scan_plugin_ctx);
+    if(!view) {
+        strlcpy(seader->read_error, "Scan view unavailable", sizeof(seader->read_error));
+        seader_uhf_scan_session_end(seader);
+        return false;
+    }
+    view_dispatcher_add_view(seader->view_dispatcher, SeaderViewUhfScan, view);
+    seader->mode_runtime = SeaderModeRuntimeUHFScan;
+    return true;
+}
+
+void seader_uhf_scan_session_end(Seader* seader) {
+    furi_assert(seader);
+    // check_id reports that an ID is free; remove the view only while registered.
+    if(!view_dispatcher_check_id(seader->view_dispatcher, SeaderViewUhfScan)) {
+        view_dispatcher_remove_view(seader->view_dispatcher, SeaderViewUhfScan);
+    }
+    if(seader->plugin_uhf_scan && seader->uhf_scan_plugin_ctx) {
+        seader->plugin_uhf_scan->request_stop(seader->uhf_scan_plugin_ctx);
+        if(!seader->plugin_uhf_scan->free(seader->uhf_scan_plugin_ctx)) {
+            // An unacknowledged RF-off requires a board reset before any further read.
+            seader_board_power_off(seader);
+            view_dispatcher_send_custom_event(
+                seader->view_dispatcher, SeaderCustomEventBoardPowerLost);
+        }
+    }
+    seader->uhf_scan_plugin_ctx = NULL;
+    seader->plugin_uhf_scan = NULL;
+    seader_plugin_unload(&seader->uhf_scan_plugin_manager);
+    if(seader->mode_runtime == SeaderModeRuntimeUHFScan)
+        seader->mode_runtime = SeaderModeRuntimeNone;
 }
 
 bool seader_worker_acquire(Seader* seader) {
@@ -1933,6 +2082,11 @@ int32_t seader_app(void* p) {
 #endif
     seader_resource_instrumentation_init();
     Seader* seader = seader_alloc();
+    if(seader_board_class_supports_uhf(seader->board_class) &&
+       seader_plugin_settings_is_enabled(&seader->plugin_settings, SeaderPluginUhf)) {
+        seader_uhf_session_begin(seader);
+        seader_uhf_session_end(seader);
+    }
 #ifdef SEADER_USB_TEST_MODE
     seader_test_bridge_bind_app(seader, seader_usb_test_control);
     const uint8_t replay_board_class = (uint8_t)seader->board_class;

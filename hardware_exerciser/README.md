@@ -136,6 +136,22 @@ Response payload body layout is:
 - `HX_CAP_UHF_PROBE`
 - `HX_CAP_UHF_BRIDGE`
 - `HX_CAP_UHF_NO5V_TEST`
+- `HX_CAP_SD_BENCHMARK`
+
+## SD Benchmark
+
+`SdBenchmark` (`0x60`, empty request body) times two writes on the Flipper itself:
+32 MiB of 4 KiB append-and-sync operations, then reads that file into a second
+32 MiB file in 128 KiB groups with one sync per group. It requires at least
+72 MiB free, caps each
+phase at ten minutes, and removes its two `/ext/.seader_sd_bench_*.tmp` files
+on success or error. Run it through CDC0 with
+`python3 tools/uhf_scan_sd_bench.py PORT --output /private/tmp/sd-bench.json`.
+The helper waits up to 21 minutes and reports bytes written, elapsed time,
+throughput, exact maximum operation latency, and p50/p99 upper bounds rounded
+to 4 ms buckets. A nonzero HX status means the benchmark did not finish;
+the returned byte counts identify which phase stopped. This measures the SD
+card path directly, without USB transfer time.
 
 ## UHF Characterization
 

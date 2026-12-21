@@ -9,7 +9,9 @@ enum SubmenuIndex {
     SubmenuIndexReadConfigCard,
     SubmenuIndexSamInfo,
     SubmenuIndexReadUhf,
+    SubmenuIndexUhfSettings,
     SubmenuIndexPluginSettings,
+    SubmenuIndexScanUhf,
 };
 
 static uint8_t fwChecks = 3;
@@ -28,6 +30,18 @@ static void seader_scene_sam_present_rebuild_menu(Seader* seader, uint32_t selec
             submenu,
             "Read UHF",
             SubmenuIndexReadUhf,
+            seader_scene_sam_present_submenu_callback,
+            seader);
+        submenu_add_item(
+            submenu,
+            "UHF Settings",
+            SubmenuIndexUhfSettings,
+            seader_scene_sam_present_submenu_callback,
+            seader);
+        submenu_add_item(
+            submenu,
+            "Scan UHF",
+            SubmenuIndexScanUhf,
             seader_scene_sam_present_submenu_callback,
             seader);
     }
@@ -129,6 +143,7 @@ bool seader_scene_sam_present_on_event(void* context, SceneManagerEvent event) {
             event.event == SubmenuIndexReaderEmulation || event.event == SubmenuIndexReaderName ||
             event.event == SubmenuIndexAPDURunner || event.event == SubmenuIndexReadConfigCard ||
             event.event == SubmenuIndexSamInfo || event.event == SubmenuIndexReadUhf ||
+            event.event == SubmenuIndexUhfSettings || event.event == SubmenuIndexScanUhf ||
             event.event == SubmenuIndexPluginSettings)) {
             seader->sam_present_menu_guard_active = false;
             consumed = true;
@@ -141,6 +156,16 @@ bool seader_scene_sam_present_on_event(void* context, SceneManagerEvent event) {
             scene_manager_set_scene_state(
                 seader->scene_manager, SeaderSceneSamPresent, event.event);
             scene_manager_next_scene(seader->scene_manager, SeaderSceneReadUhfMenu);
+            consumed = true;
+        } else if(event.event == SubmenuIndexUhfSettings) {
+            scene_manager_set_scene_state(
+                seader->scene_manager, SeaderSceneSamPresent, event.event);
+            scene_manager_next_scene(seader->scene_manager, SeaderSceneUhfSettings);
+            consumed = true;
+        } else if(event.event == SubmenuIndexScanUhf) {
+            scene_manager_set_scene_state(
+                seader->scene_manager, SeaderSceneSamPresent, event.event);
+            scene_manager_next_scene(seader->scene_manager, SeaderSceneUhfScan);
             consumed = true;
         } else if(event.event == SubmenuIndexReadConfigCard) {
             scene_manager_set_scene_state(

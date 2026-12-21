@@ -287,9 +287,10 @@ bool seader_recv_t1(Seader* seader, CCID_Message* message) {
     switch(action) {
     case SeaderT1ActionDeliverAPDU:
         if(t1->rx_buffer != NULL) {
-            seader_worker_process_sam_message(seader, apdu, apdu_len);
-            bit_buffer_free(t1->rx_buffer);
+            BitBuffer* completed = t1->rx_buffer;
             t1->rx_buffer = NULL;
+            seader_worker_process_sam_message(seader, apdu, apdu_len);
+            bit_buffer_free(completed);
             return true;
         }
         return seader_worker_process_sam_message(seader, apdu, apdu_len);
