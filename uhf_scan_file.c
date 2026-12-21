@@ -867,17 +867,20 @@ bool seader_uhf_scan_file_save(SeaderUhfScanFile* s, const char* destination) {
         return false;
     }
     storage_file_close(s->active);
-    bool moved_data = storage_common_rename(s->storage, s->data_path[s->active_id], destination) ==
-                      FSE_OK;
-    bool moved_index = moved_data &&
+    /* The data file moves last and is the commit. A power cut before it leaves the working
+       scan recoverable (its index is rebuilt; TIDs already moved are read again). A cut
+       after it leaves a whole saved list. */
+    bool moved_tid = have_tid &&
+                     storage_common_rename(s->storage, s->tid_path, tid_destination) == FSE_OK;
+    bool moved_index = moved_tid == have_tid &&
                        storage_common_rename(s->storage, s->index_path, index_destination) ==
                            FSE_OK;
     ok = moved_index &&
-         (!have_tid || storage_common_rename(s->storage, s->tid_path, tid_destination) == FSE_OK);
+         storage_common_rename(s->storage, s->data_path[s->active_id], destination) == FSE_OK;
     if(!ok) {
         /* Put back what moved so the working scan is whole again. */
         if(moved_index) storage_common_rename(s->storage, index_destination, s->index_path);
-        if(moved_data) storage_common_rename(s->storage, destination, s->data_path[s->active_id]);
+        if(moved_tid) storage_common_rename(s->storage, tid_destination, s->tid_path);
         storage_common_remove(s->storage, marker_destination);
         if(!open_file(s->active, s->data_path[s->active_id], FSAM_READ_WRITE, FSOM_OPEN_EXISTING))
             s->requires_recovery = true;

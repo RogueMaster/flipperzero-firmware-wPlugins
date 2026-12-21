@@ -382,6 +382,49 @@ static void test_save_moves_files_and_survives_failure(Storage* storage, const c
     }
 }
 
+/* A power cut at any change during Save leaves the working scan or the saved list whole. */
+static void test_save_survives_power_cut(Storage* storage, const char* directory) {
+    for(unsigned cut = 1;; cut++) {
+        char base[128], saved[128], name[32];
+        assert(snprintf(name, sizeof(name), "cut-%u", cut) > 0);
+        make_path(base, directory, name);
+        assert(snprintf(name, sizeof(name), "cut-saved-%u", cut) > 0);
+        make_path(saved, directory, name);
+        SeaderUhfScanFile* file = seader_uhf_scan_file_begin(storage, base);
+        assert(file);
+        SeaderUhfScanTable table;
+        seader_uhf_scan_table_init(&table);
+        add_range(&table, 0, 50, -45);
+        assert(seader_uhf_scan_file_finish(file, &table, NULL, NULL) == SeaderUhfScanOk);
+        uint8_t tid[4] = {9, 8, 7, 6};
+        assert(seader_uhf_scan_file_set_tid(file, 3, tid, sizeof(tid)));
+        storage->changes = 0;
+        storage->changes_before_cut = cut;
+        bool saved_ok = seader_uhf_scan_file_save(file, saved);
+        bool was_cut = storage->cut;
+        seader_uhf_scan_file_close(file);
+        storage->changes_before_cut = 0;
+        storage->cut = false;
+        SeaderUhfScanRecord row;
+        SeaderUhfScanFile* list = seader_uhf_scan_file_open_saved(storage, saved);
+        if(!list) {
+            assert(!saved_ok || was_cut);
+            list = seader_uhf_scan_file_recover(storage, base);
+            assert(list);
+            assert(seader_uhf_scan_file_finish(list, &table, NULL, NULL) == SeaderUhfScanOk);
+        }
+        uint32_t unique = 0;
+        seader_uhf_scan_file_totals(list, NULL, &unique, NULL, NULL, NULL);
+        assert(unique == 50);
+        assert(seader_uhf_scan_file_get_row(list, 49, &row) == SeaderUhfScanOk);
+        seader_uhf_scan_file_close(list);
+        if(!was_cut) {
+            assert(saved_ok && cut > 4);
+            break;
+        }
+    }
+}
+
 static void test_rebuild_completed_index(Storage* storage, const char* directory) {
     char base[128], index[128];
     make_path(base, directory, "reindex");
@@ -471,6 +514,7 @@ int main(void) {
     test_compaction_bounds_long_scan(&storage, directory);
     test_cancelled_compaction_keeps_log(&storage, directory);
     test_save_moves_files_and_survives_failure(&storage, directory);
+    test_save_survives_power_cut(&storage, directory);
     test_rebuild_completed_index(&storage, directory);
     test_large_list(&storage, directory);
     remove_directory_contents(directory);
