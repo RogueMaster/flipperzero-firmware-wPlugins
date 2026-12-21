@@ -49,8 +49,10 @@ firmware out of memory.
 | line cache 32, frame cache 16, pager slots 64 | 1 KB |
 | game thread stack 4.5 KB | 0.5 KB |
 
-The game starts on E1M1 at once; a level's end goes on to the next map;
-E1M8's end and Back held return to the loader.
+The game starts on E1M1 at once. A level's end returns to the loader
+(`FZ_EXIT_LEVEL_DONE`), which shows an end screen: the whole episode, music
+and saves are the full app's (the other maps mostly do not fit in the memory
+left). Back held returns to the loader too.
 
 The renderer limits are below the full E1M1 walk's peaks (drawsegs 55,
 openings 558, vissprites 13). Doom skipped a seg past the limits altogether,

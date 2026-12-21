@@ -36,6 +36,9 @@
 #include "ui.h"
 #include "ui_res.h"
 #include "menu_draw.h"
+#if defined FZ_RAM_BUILD
+#include <gui/elements.h>
+#endif
 
 #if defined FZ_RAM_BUILD
 // no sector reads in the RAM build (rawsd.c's code and buffers do not fit
@@ -254,6 +257,40 @@ static void show_splash(DoomApp* a, const char* status, int permille)
 	ui_end(a, ui);
 }
 
+
+#if defined FZ_RAM_BUILD
+// The end of the level (FZ_EXIT_LEVEL_DONE): where the whole game is.
+static void level_done_overlay(Canvas* canvas, void* context)
+{
+	UNUSED(context);
+	canvas_set_color(canvas, ColorBlack);
+	canvas_set_font(canvas, FontPrimary);
+	canvas_draw_str_aligned(canvas, 64, 1, AlignCenter, AlignTop, "Level complete!");
+	canvas_set_font(canvas, FontSecondary);
+	canvas_draw_str_aligned(canvas, 64, 14, AlignCenter, AlignTop, "The whole episode, music");
+	canvas_draw_str_aligned(canvas, 64, 23, AlignCenter, AlignTop, "and saves: Real DOOM (full)");
+	canvas_draw_str_aligned(canvas, 64, 32, AlignCenter, AlignTop, "github.com/HedgDifuse/");
+	canvas_draw_str_aligned(canvas, 64, 41, AlignCenter, AlignTop, "flipper-doom");
+	elements_button_center(canvas, "OK");
+}
+
+static void level_done(DoomApp* a)
+{
+	memset(a->frame, 0, GRAY_FRAME_SIZE);
+	gray_display_set_overlay(a->display, level_done_overlay, NULL);
+	furi_message_queue_reset(a->input);
+	// a press begun here only: the exit switch is pressed with Back (use),
+	// its release must not close the screen at once
+	InputEvent e;
+	InputKey pressed = InputKeyMAX;
+	while(true) {
+		furi_check(furi_message_queue_get(a->input, &e, FuriWaitForever) == FuriStatusOk);
+		if(e.type == InputTypePress) pressed = e.key;
+		if(e.type == InputTypeShort && e.key == pressed && (e.key == InputKeyOk || e.key == InputKeyBack)) break;
+	}
+	gray_display_set_overlay(a->display, NULL, NULL);
+}
+#endif
 
 static InputKey wait_key(DoomApp* a)
 {
@@ -1044,6 +1081,11 @@ int32_t doom_app(void* p)
 #if !defined FZ_RAM_BUILD
 				} else if(result == FZ_EXIT_CALIBRATE) {
 					calibration_run(app->display, app->frame, &app->gray, app->input, app->storage);
+#endif
+#if defined FZ_RAM_BUILD
+				} else if(result == FZ_EXIT_LEVEL_DONE) {
+					level_done(app);
+					break;
 #endif
 				} else if(result == 0 && !benchmark) {
 					break; // the player quit

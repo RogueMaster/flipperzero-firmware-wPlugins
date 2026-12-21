@@ -374,6 +374,13 @@ static void I_PostButtons(uint16_t now)
 void I_StartTic(void)
 {
 	const uint16_t buttons = api->buttons();
+#if defined FZ_TEST_LEVEL_DONE
+	// a test build's level ends by itself after this many polls, as at an
+	// exit switch (the loader's end screen without playing the map through)
+	static uint16_t polls;
+	if (_g_gamestate == GS_LEVEL && ++polls == FZ_TEST_LEVEL_DONE)
+		G_ExitLevel();
+#endif
 	if (buttons & FZ_QUIT_REQUESTED)
 	{
 		// Back held: from a game to the menu, from the menu out
@@ -401,6 +408,13 @@ void I_Quit(void)
 {
 	printf("wall columns drawn without texture (zone full): %u", (unsigned)fz_missing_columns);
 	longjmp(quit_jmp, 1);
+}
+
+
+// FZ_LITE (the RAM build): the loader shows its end screen
+void I_LevelDone(void)
+{
+	longjmp(quit_jmp, FZ_EXIT_LEVEL_DONE);
 }
 
 

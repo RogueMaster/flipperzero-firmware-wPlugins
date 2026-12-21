@@ -7,8 +7,9 @@
  * m_menu.c, wi_stuff.c, wi_lib.c, f_finale.c, f_lib.c and m_cheat.c; these
  * are their functions and globals, doing the least:
  * - the game starts on the map the loader names (no menu);
- * - a level's end goes on to the next map at once (no tally);
- * - E1M8's end, and Back held, return to the loader.
+ * - a level's end returns to the loader, which shows its end screen (the
+ *   other maps mostly do not fit in the memory left: the full app has them);
+ * - Back held returns to the loader.
  */
 
 #if defined FZ_LITE
@@ -62,13 +63,13 @@ void M_Init(void)
 {
 }
 
-// wi_stuff.c: no tally, the next map at once
+// wi_stuff.c: no tally, the loader's end screen
 boolean _g_acceleratestage;
 
 void WI_Start(wbstartstruct_t* wbstartstruct)
 {
 	UNUSED(wbstartstruct);
-	G_WorldDone();
+	I_LevelDone();
 }
 
 void WI_End(void)

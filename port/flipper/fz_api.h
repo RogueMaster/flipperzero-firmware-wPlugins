@@ -90,6 +90,8 @@ typedef struct
 // fz_engine_main's results: 0 the player quit, 2 an error (in the log),
 // 3 another API version, and this: Calibrate Screen picked in the menu
 #define FZ_EXIT_CALIBRATE 4
+// the RAM build (FZ_LITE): the level is finished (no next map there, I_LevelDone)
+#define FZ_EXIT_LEVEL_DONE 5
 
 #define FZ_QUIT_REQUESTED 0x8000
 

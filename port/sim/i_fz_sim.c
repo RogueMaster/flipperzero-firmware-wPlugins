@@ -496,6 +496,14 @@ void I_WaitTic(void)
 }
 
 
+void I_LevelDone(void)
+{
+	printf("I_LevelDone
+");
+	I_Quit();
+}
+
+
 void I_Quit(void)
 {
 	if (dump)
