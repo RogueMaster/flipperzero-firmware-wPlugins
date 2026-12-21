@@ -320,6 +320,33 @@ static void test_rebuild_completed_index(Storage* storage, const char* directory
     seader_uhf_scan_file_close(file);
 }
 
+static void test_large_list(Storage* storage, const char* directory) {
+    char base[128];
+    make_path(base, directory, "large");
+    SeaderUhfScanFile* file = seader_uhf_scan_file_begin(storage, base);
+    assert(file);
+    SeaderUhfScanTable table;
+    seader_uhf_scan_table_init(&table);
+    for(uint32_t start = 0; start < 100000; start += 80) {
+        add_range(&table, start, start + 80, -45);
+        assert(seader_uhf_scan_file_append_table(file, &table, 0) == SeaderUhfScanOk);
+    }
+    assert(seader_uhf_scan_file_finish(file, &table, NULL, NULL) == SeaderUhfScanOk);
+    uint64_t reads;
+    uint32_t unique;
+    bool complete, incomplete;
+    seader_uhf_scan_file_totals(file, &reads, &unique, NULL, &complete, &incomplete);
+    assert(reads == 100000 && unique == 100000 && complete && !incomplete);
+    SeaderUhfScanRecord row;
+    assert(seader_uhf_scan_file_get_row(file, 99999, &row) == SeaderUhfScanOk);
+    assert(row.count == 1 && row.epc[9] == 1 && row.epc[10] == 0x86 && row.epc[11] == 0x9F);
+    seader_uhf_scan_file_close(file);
+    file = seader_uhf_scan_file_recover(storage, base);
+    assert(file);
+    assert(seader_uhf_scan_file_get_row(file, 99999, &row) == SeaderUhfScanOk);
+    seader_uhf_scan_file_close(file);
+}
+
 static void remove_directory_contents(const char* directory) {
     DIR* dir = opendir(directory);
     assert(dir);
@@ -342,6 +369,7 @@ int main(void) {
     test_torn_tail_and_manifest_fallback(&storage, directory);
     test_no_space_retains_table(&storage, directory);
     test_rebuild_completed_index(&storage, directory);
+    test_large_list(&storage, directory);
     remove_directory_contents(directory);
     puts("UHF scan file storage gate passed");
     return 0;

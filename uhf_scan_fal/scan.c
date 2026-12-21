@@ -20,6 +20,19 @@
 #define SCAN_HIGH_WATER  80U
 #define SCAN_STACK_BYTES 3072U
 
+#ifdef SEADER_ENABLE_RESOURCE_TRANSITION_LOG
+static void scan_trace_heap(const char* stage) {
+    FURI_LOG_I(
+        "SeaderScan",
+        "%s heap=%lu stack=%lu",
+        stage,
+        (unsigned long)memmgr_get_free_heap(),
+        (unsigned long)furi_thread_get_stack_space(furi_thread_get_current_id()));
+}
+#else
+#define scan_trace_heap(stage) ((void)0)
+#endif
+
 typedef enum {
     ScanUiStarting,
     ScanUiLive,
@@ -551,7 +564,9 @@ static bool scan_start_radio(Scan* scan) {
         snprintf(scan->error, sizeof(scan->error), "SD reserve unavailable");
         return false;
     }
+    scan_trace_heap("before radio alloc");
     scan->radio = seader_uhf_scan_radio_alloc();
+    scan_trace_heap("after radio alloc");
     if(!scan->radio) {
         snprintf(scan->error, sizeof(scan->error), "Radio memory unavailable");
         return false;
@@ -583,6 +598,7 @@ static void scan_start_failed(Scan* scan) {
 }
 
 static bool scan_discard_old(Scan* scan) {
+    scan_trace_heap("before discard");
     seader_uhf_scan_file_close(scan->file);
     scan->file = NULL;
     static const char* const suffixes[] = {".0", ".1", ".idx", ".tid", ".manifest"};
@@ -593,6 +609,7 @@ static bool scan_discard_old(Scan* scan) {
         if(result != FSE_OK && result != FSE_NOT_EXIST) return false;
     }
     scan->file = seader_uhf_scan_file_begin(scan->storage, scan->base_path);
+    scan_trace_heap("after discard");
     return scan->file != NULL;
 }
 
@@ -643,7 +660,9 @@ static void scan_live(Scan* scan) {
             scan->stop_requested = true;
         }
     }
+    scan_trace_heap("before scan radio end");
     bool rf_off = scan_radio_end(scan);
+    scan_trace_heap("after scan radio end");
     if(!rf_off) {
         scan_set_error(scan, "RF off unconfirmed");
         return;
@@ -654,8 +673,11 @@ static void scan_live(Scan* scan) {
             seader_uhf_scan_file_mark_incomplete(scan->file);
         } else if(scan->failed)
             seader_uhf_scan_file_mark_incomplete(scan->file);
-        else
+        else {
+            scan_trace_heap("before scan finish");
             scan_finish(scan);
+            scan_trace_heap("after scan finish");
+        }
     }
 }
 
@@ -849,7 +871,9 @@ static void scan_list_actions(Scan* scan) {
 
 static int32_t scan_worker(void* context) {
     Scan* scan = context;
+    scan_trace_heap("worker start");
     scan->table = malloc(sizeof(SeaderUhfScanTable));
+    scan_trace_heap("after table alloc");
     seader_uhf_scan_table_init(scan->table);
     scan->notifications = furi_record_open(RECORD_NOTIFICATION);
     if(!scan_begin_storage(scan)) {
@@ -864,8 +888,11 @@ static int32_t scan_worker(void* context) {
         }
         if(!scan->shutting_down) {
             if(action == ScanActionOk) {
-                seader_uhf_scan_file_mark_incomplete(scan->file);
-                scan->incomplete = true;
+                bool complete = false;
+                bool incomplete = false;
+                seader_uhf_scan_file_totals(scan->file, NULL, NULL, NULL, &complete, &incomplete);
+                scan->incomplete = incomplete || !complete;
+                if(!complete) seader_uhf_scan_file_mark_incomplete(scan->file);
                 scan_finish(scan);
             } else if(!scan_discard_old(scan)) {
                 scan_set_error(scan, "Could not discard scan");

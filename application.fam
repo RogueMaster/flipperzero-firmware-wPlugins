@@ -212,7 +212,7 @@ App(
     apptype=FlipperAppType.PLUGIN,
     entry_point="plugin_uhf_scan_ep",
     requires=["seader"],
-    cdefines=retail_log_defines,
+    cdefines=diagnostic_defines + retail_log_defines,
     sources=[
         "uhf_scan_fal/scan.c",
         "uhf_scan_protocol.c",

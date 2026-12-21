@@ -5,11 +5,18 @@
 
 #include <furi.h>
 #include <furi_hal.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 #define RING_SIZE          1024U
 #define COMMAND_TIMEOUT_MS 250U
+
+#ifdef SEADER_ENABLE_RESOURCE_TRANSITION_LOG
+#define SCAN_RADIO_TRACE(stage) FURI_LOG_I("SeaderScan", "%s", stage)
+#else
+#define SCAN_RADIO_TRACE(stage) ((void)0)
+#endif
 
 struct SeaderUhfScanRadio {
     FuriHalSerialHandle* serial;
@@ -28,6 +35,7 @@ struct SeaderUhfScanRadio {
     bool stop_ack;
     bool rf_off_confirmed;
     const char* last_error;
+    char error_detail[32];
 };
 
 static void scan_rx_cb(FuriHalSerialHandle* serial, FuriHalSerialRxEvent event, void* context) {
@@ -149,16 +157,46 @@ static bool scan_apply_profile(SeaderUhfScanRadio* radio) {
     return true;
 }
 
-static bool scan_setup_inventory(SeaderUhfScanRadio* radio) {
+static bool scan_setup_demod(SeaderUhfScanRadio* radio) {
     uint8_t reply[4] = {0};
     const uint8_t demod[] = {0x02, 0x06, 0x00, 0xB0};
+    if(!scan_command_ok(radio, 0xF0, demod, sizeof(demod))) {
+        radio->last_error = "demod write";
+        return false;
+    }
+    if(!scan_exchange(radio, 0xF1, NULL, 0, reply, sizeof(reply), 4)) {
+        radio->last_error = "demod no reply";
+        return false;
+    }
+    if(memcmp(reply, demod, sizeof(demod)) != 0) {
+        snprintf(
+            radio->error_detail,
+            sizeof(radio->error_detail),
+            "demod %02X%02X%02X%02X",
+            reply[0],
+            reply[1],
+            reply[2],
+            reply[3]);
+        radio->last_error = radio->error_detail;
+        return false;
+    }
+    return true;
+}
+
+static bool scan_setup_query(SeaderUhfScanRadio* radio) {
+    uint8_t reply[4] = {0};
     const uint8_t query[] = {0x10, 0x20};
-    return scan_command_ok(radio, 0xF0, demod, sizeof(demod)) &&
-           scan_exchange(radio, 0xF1, NULL, 0, reply, sizeof(reply), 4) &&
-           memcmp(reply, demod, sizeof(demod)) == 0 &&
-           scan_command_ok(radio, 0x0E, query, sizeof(query)) &&
-           scan_exchange(radio, 0x0D, NULL, 0, reply, sizeof(reply), 2) &&
-           memcmp(reply, query, sizeof(query)) == 0;
+    furi_delay_ms(50U);
+    if(!scan_command_ok(radio, 0x0E, query, sizeof(query))) {
+        radio->last_error = "query write";
+        return false;
+    }
+    if(!scan_exchange(radio, 0x0D, NULL, 0, reply, sizeof(reply), 2) ||
+       memcmp(reply, query, sizeof(query)) != 0) {
+        radio->last_error = "query verify";
+        return false;
+    }
+    return true;
 }
 
 SeaderUhfScanRadio* seader_uhf_scan_radio_alloc(void) {
@@ -178,8 +216,10 @@ bool seader_uhf_scan_radio_open(
     if(!radio || !scan || !ordinary || radio->serial) return false;
     radio->last_error = "UART busy";
     if(furi_hal_serial_control_is_busy(FuriHalSerialIdUsart)) return false;
+    SCAN_RADIO_TRACE("before serial acquire");
     FuriHalSerialHandle* serial = furi_hal_serial_control_acquire(FuriHalSerialIdUsart);
     if(!serial) return false;
+    SCAN_RADIO_TRACE("after serial acquire");
     radio->initialized_by_app = !furi_hal_bus_is_enabled(FuriHalBusUSART1);
     if(radio->initialized_by_app)
         furi_hal_serial_init(serial, 115200U);
@@ -190,12 +230,16 @@ bool seader_uhf_scan_radio_open(
     radio->ordinary = *ordinary;
     radio->ordinary_valid = true;
     radio->rx_active = true;
+    SCAN_RADIO_TRACE("before UART RX start");
     furi_hal_serial_async_rx_start(serial, scan_rx_cb, radio, false);
+    SCAN_RADIO_TRACE("after UART RX start");
     const uint8_t no_sleep = 0;
     const uint8_t exit_idle[] = {0, 1, 0};
     const uint8_t no_select = 1;
     const uint8_t on = 0xFF;
+    // The normal UHF read path programs demodulation before enabling RF.
     for(uint8_t attempt = 0; attempt < 2U; attempt++) {
+        SCAN_RADIO_TRACE("radio setup attempt");
         if(!scan_rf_off(radio)) {
             radio->last_error = "RF off";
         } else if(!scan_command_ok(radio, 0x1D, &no_sleep, 1)) {
@@ -204,10 +248,10 @@ bool seader_uhf_scan_radio_open(
             radio->last_error = "idle exit";
         } else if(!seader_uhf_radio_configure(scan, scan_exchange, radio)) {
             radio->last_error = "profile";
+        } else if(!scan_setup_demod(radio)) {
         } else if(!scan_command_ok(radio, 0xB0, &on, 1)) {
             radio->last_error = "RF on";
-        } else if(!scan_setup_inventory(radio)) {
-            radio->last_error = "inventory setup";
+        } else if(!scan_setup_query(radio)) {
         } else if(!scan_command_ok(radio, 0x12, &no_select, 1)) {
             radio->last_error = "select clear";
         } else if(!scan_rf_off(radio)) {
@@ -219,7 +263,9 @@ bool seader_uhf_scan_radio_open(
         }
         furi_delay_ms(100U);
     }
+    SCAN_RADIO_TRACE("radio setup failed; closing");
     seader_uhf_scan_radio_close(radio);
+    SCAN_RADIO_TRACE("radio setup closed");
     return false;
 }
 
@@ -299,7 +345,7 @@ bool seader_uhf_scan_radio_is_off(const SeaderUhfScanRadio* radio) {
 
 bool seader_uhf_scan_radio_restore(SeaderUhfScanRadio* radio) {
     if(!radio || !radio->serial || !radio->ordinary_valid || radio->scanning) return false;
-    bool ok = scan_rf_off(radio) &&
+    bool ok = (radio->rf_off_confirmed || scan_rf_off(radio)) &&
               seader_uhf_radio_configure(&radio->ordinary, scan_exchange, radio);
     if(ok) radio->profile_is_scan = false;
     return ok;
@@ -308,7 +354,9 @@ bool seader_uhf_scan_radio_restore(SeaderUhfScanRadio* radio) {
 bool seader_uhf_scan_radio_clear_select(SeaderUhfScanRadio* radio) {
     if(!radio || radio->scanning) return false;
     const uint8_t no_select = 1;
-    return scan_command_ok(radio, 0x12, &no_select, 1);
+    bool ok = scan_command_ok(radio, 0x12, &no_select, 1);
+    if(!ok) radio->last_error = "select clear";
+    return ok;
 }
 
 bool seader_uhf_scan_radio_hunt(SeaderUhfScanRadio* radio, const uint8_t* epc, size_t epc_len) {
@@ -402,9 +450,15 @@ uint32_t seader_uhf_scan_radio_invalid_frames(const SeaderUhfScanRadio* radio) {
 
 bool seader_uhf_scan_radio_close(SeaderUhfScanRadio* radio) {
     if(!radio || !radio->serial) return true;
-    bool ok = seader_uhf_scan_radio_stop(radio, NULL, NULL);
-    if(!seader_uhf_scan_radio_clear_select(radio)) ok = false;
-    if(!seader_uhf_scan_radio_restore(radio)) ok = false;
+    bool ok = true;
+    if(radio->scanning || radio->profile_is_scan || !radio->rf_off_confirmed ||
+       radio->last_error) {
+        if((radio->scanning || !radio->rf_off_confirmed) &&
+           !seader_uhf_scan_radio_stop(radio, NULL, NULL))
+            ok = false;
+        if(!seader_uhf_scan_radio_clear_select(radio)) ok = false;
+        if(!seader_uhf_scan_radio_restore(radio)) ok = false;
+    }
     furi_hal_serial_async_rx_stop(radio->serial);
     radio->rx_active = false;
     if(radio->initialized_by_app) furi_hal_serial_deinit(radio->serial);
