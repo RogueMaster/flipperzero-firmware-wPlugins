@@ -12,6 +12,15 @@ static bool seader_scene_uhf_settings_apply(Seader* seader) {
     return applied;
 }
 
+static bool seader_scene_uhf_settings_try_scan_power(Seader* seader, bool* restored) {
+    const uint16_t read_power = seader->uhf_settings.power_cdbm;
+    seader->uhf_settings.power_cdbm = seader->uhf_settings.scan_power_cdbm;
+    const bool accepted = seader_scene_uhf_settings_apply(seader);
+    seader->uhf_settings.power_cdbm = read_power;
+    *restored = seader_scene_uhf_settings_apply(seader);
+    return accepted && *restored;
+}
+
 static void
     seader_scene_uhf_settings_render(Seader* seader, uint32_t selected, const char* status) {
     Submenu* submenu = seader_get_submenu(seader);
@@ -67,11 +76,15 @@ bool seader_scene_uhf_settings_on_event(void* context, SceneManagerEvent event) 
     furi_delay_ms(20U);
     /* The settings and UHF plugins have separate lifetimes and never overlap. */
     seader_uhf_settings_plugin_close(seader);
-    const bool applied = seader_scene_uhf_settings_apply(seader);
+    bool restored = true;
+    const bool applied = selected == SeaderUhfSettingsItemScanPower ?
+                             seader_scene_uhf_settings_try_scan_power(seader, &restored) :
+                             seader_scene_uhf_settings_apply(seader);
     const char* status = NULL;
     if(!applied) {
         seader->uhf_settings = previous;
-        status = "UHF apply failed";
+        const bool rolled_back = seader_scene_uhf_settings_apply(seader);
+        status = restored && rolled_back ? "UHF apply failed" : "UHF restore failed";
         notification_message(seader->notifications, &sequence_error);
     } else if(
         !seader_uhf_settings_plugin_open(seader) ||

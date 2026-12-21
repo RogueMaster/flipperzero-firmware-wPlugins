@@ -8,6 +8,7 @@ void seader_uhf_settings_default_from_flipper_region(
     if(!settings) return;
     settings->region = SeaderUhfRegionUs;
     settings->power_cdbm = 2000U;
+    settings->scan_power_cdbm = 2000U;
     settings->channel = SeaderUhfChannelAuto;
     if(!flipper_region) return;
     /* Flipper may report a country code instead of the generic EU region. */
@@ -36,6 +37,11 @@ void seader_uhf_settings_sio_profile(SeaderUhfSettings* settings) {
     settings->channel = SeaderUhfChannelAuto;
 }
 
+void seader_uhf_settings_scan_profile(SeaderUhfSettings* settings) {
+    if(!settings) return;
+    settings->power_cdbm = settings->scan_power_cdbm;
+}
+
 uint8_t seader_uhf_settings_max_channel(uint8_t region) {
     switch(region) {
     case SeaderUhfRegionCn900:
@@ -55,6 +61,9 @@ uint8_t seader_uhf_settings_max_channel(uint8_t region) {
 bool seader_uhf_settings_valid(const SeaderUhfSettings* settings) {
     if(!settings || settings->power_cdbm < SeaderUhfPowerMinCdbm ||
        settings->power_cdbm > SeaderUhfPowerMaxCdbm || settings->power_cdbm % 100U != 0U)
+        return false;
+    if(settings->scan_power_cdbm < SeaderUhfPowerMinCdbm ||
+       settings->scan_power_cdbm > SeaderUhfPowerMaxCdbm || settings->scan_power_cdbm % 100U != 0U)
         return false;
     switch(settings->region) {
     case SeaderUhfRegionCn900:
@@ -102,6 +111,13 @@ bool seader_uhf_settings_select(
         settings->power_cdbm = settings->power_cdbm >= max_power_cdbm ?
                                    SeaderUhfPowerMinCdbm :
                                    settings->power_cdbm + 100U;
+        return true;
+    case SeaderUhfSettingsItemScanPower:
+        if(max_power_cdbm < SeaderUhfPowerMinCdbm || max_power_cdbm > SeaderUhfPowerMaxCdbm)
+            return false;
+        settings->scan_power_cdbm = settings->scan_power_cdbm >= max_power_cdbm ?
+                                        SeaderUhfPowerMinCdbm :
+                                        settings->scan_power_cdbm + 100U;
         return true;
     case SeaderUhfSettingsItemChannel:
         settings->channel = settings->channel == SeaderUhfChannelAuto ? 0U :

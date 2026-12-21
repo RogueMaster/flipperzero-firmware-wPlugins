@@ -332,6 +332,7 @@ static bool seader_uhf_apply_ops_profile(SeaderUhf* uhf, bool sio) {
     const SeaderUhfSettings sio_settings = {
         .region = SeaderUhfRegionUs,
         .power_cdbm = 2000U,
+        .scan_power_cdbm = 2000U,
         .channel = SeaderUhfChannelAuto,
     };
     if(sio) uhf->sio_override_active = true;
@@ -634,6 +635,7 @@ SeaderUhf* seader_uhf_alloc(void) {
     uhf->profile.inventory_mode = 0x02U;
     uhf->radio_settings.region = SeaderUhfRegionUs;
     uhf->radio_settings.power_cdbm = 2000U;
+    uhf->radio_settings.scan_power_cdbm = 2000U;
     uhf->radio_settings.channel = SeaderUhfChannelAuto;
     return uhf;
 }
