@@ -135,10 +135,10 @@ static G5CqIngestResult parse_frame(const uint8_t* frame, size_t length, G5CqPar
 }
 
 static void find_pair(G5CaptureQuality* quality) {
-    quality->pair = G5CqPairNone;
-    quality->pair_first_index = UINT8_MAX;
-    quality->pair_second_index = UINT8_MAX;
-    memset(quality->pair_sta, 0, sizeof(quality->pair_sta));
+    G5CqPair found_pair = G5CqPairNone;
+    uint8_t found_first = UINT8_MAX;
+    uint8_t found_second = UINT8_MAX;
+    uint8_t found_sta[6] = {0};
 
     // Prefer the challenge pair. The nearest preceding M1 prevents an older
     // replay value from a prior reconnect being paired across exchanges.
@@ -154,43 +154,53 @@ static void find_pair(G5CaptureQuality* quality) {
             }
         }
         if(nearest_m1 && replay_equal(nearest_m1->replay, m2->replay)) {
-            quality->pair = G5CqPairM1M2;
-            quality->pair_first_index = (uint8_t)(nearest_m1 - quality->records);
-            quality->pair_second_index = (uint8_t)m2i;
-            memcpy(quality->pair_sta, m2->sta, sizeof(quality->pair_sta));
-            return;
+            found_pair = G5CqPairM1M2;
+            found_first = (uint8_t)(nearest_m1 - quality->records);
+            found_second = (uint8_t)m2i;
+            memcpy(found_sta, m2->sta, sizeof(found_sta));
+            break;
         }
     }
 
     // Authorized M2+M3 is the conservative fallback when M1 was missed.
-    for(size_t m2i = 0; m2i < quality->record_count; ++m2i) {
-        const G5CqRecord* m2 = &quality->records[m2i];
-        if(m2->message != 2) continue;
-        for(size_t m3i = m2i + 1; m3i < quality->record_count; ++m3i) {
-            const G5CqRecord* m3 = &quality->records[m3i];
-            if(m3->message != 3 || memcmp(m3->sta, m2->sta, 6) != 0) continue;
-            if(!replay_is_next(m2->replay, m3->replay)) break;
+    if(found_pair == G5CqPairNone) {
+        for(size_t m2i = 0; m2i < quality->record_count; ++m2i) {
+            const G5CqRecord* m2 = &quality->records[m2i];
+            if(m2->message != 2) continue;
+            for(size_t m3i = m2i + 1; m3i < quality->record_count; ++m3i) {
+                const G5CqRecord* m3 = &quality->records[m3i];
+                if(m3->message != 3 || memcmp(m3->sta, m2->sta, 6) != 0) continue;
+                if(!replay_is_next(m2->replay, m3->replay)) break;
 
-            // When M1 for this exchange is present, M3 must repeat its ANonce.
-            const G5CqRecord* nearest_m1 = NULL;
-            for(size_t back = m2i; back > 0; --back) {
-                const G5CqRecord* candidate = &quality->records[back - 1];
-                if(candidate->message == 1 && memcmp(candidate->sta, m2->sta, 6) == 0) {
-                    nearest_m1 = candidate;
-                    break;
+                // When M1 for this exchange is present, M3 must repeat its ANonce.
+                const G5CqRecord* nearest_m1 = NULL;
+                for(size_t back = m2i; back > 0; --back) {
+                    const G5CqRecord* candidate = &quality->records[back - 1];
+                    if(candidate->message == 1 && memcmp(candidate->sta, m2->sta, 6) == 0) {
+                        nearest_m1 = candidate;
+                        break;
+                    }
                 }
-            }
-            if(nearest_m1 && replay_equal(nearest_m1->replay, m2->replay) &&
-               memcmp(nearest_m1->nonce, m3->nonce, 32) != 0)
-                break;
+                if(nearest_m1 && replay_equal(nearest_m1->replay, m2->replay) &&
+                   memcmp(nearest_m1->nonce, m3->nonce, 32) != 0)
+                    break;
 
-            quality->pair = G5CqPairM2M3;
-            quality->pair_first_index = (uint8_t)m2i;
-            quality->pair_second_index = (uint8_t)m3i;
-            memcpy(quality->pair_sta, m2->sta, sizeof(quality->pair_sta));
-            return;
+                found_pair = G5CqPairM2M3;
+                found_first = (uint8_t)m2i;
+                found_second = (uint8_t)m3i;
+                memcpy(found_sta, m2->sta, sizeof(found_sta));
+                break;
+            }
+            if(found_pair != G5CqPairNone) break;
         }
     }
+
+    // Keep pair metadata consistent before updating pair (single-writer update;
+    // final validation and PCAP flush run after HSDONE on the main thread).
+    quality->pair_first_index = found_first;
+    quality->pair_second_index = found_second;
+    memcpy(quality->pair_sta, found_sta, sizeof(quality->pair_sta));
+    quality->pair = found_pair;
 }
 
 void g5_cq_reset(G5CaptureQuality* quality, const uint8_t target_bssid[6]) {
@@ -236,36 +246,43 @@ bool g5_cq_hex_decode_exact(
 G5CqIngestResult
     g5_cq_ingest_frame(G5CaptureQuality* quality, const uint8_t* frame, size_t length) {
     if(!quality) return G5CqIngestTruncated;
-    if(quality->wire_count != UINT8_MAX) quality->wire_count++;
+    if(quality->wire_count != UINT16_MAX) quality->wire_count++;
 
     G5CqParsed parsed;
     G5CqIngestResult result = parse_frame(frame, length, &parsed);
     if(result != G5CqIngestAccepted) {
-        if(result == G5CqIngestBadNonce || result == G5CqIngestBadMic)
-            quality->invalid_crypto_count++;
-        else if(result == G5CqIngestWrongBssid)
-            quality->wrong_target_count++;
-        else if(result != G5CqIngestNotEapol)
-            quality->malformed_count++;
+        if(result == G5CqIngestBadNonce || result == G5CqIngestBadMic) {
+            if(quality->invalid_crypto_count != UINT8_MAX) quality->invalid_crypto_count++;
+        } else if(result == G5CqIngestWrongBssid) {
+            if(quality->wrong_target_count != UINT8_MAX) quality->wrong_target_count++;
+        } else if(result != G5CqIngestNotEapol) {
+            if(quality->malformed_count != UINT8_MAX) quality->malformed_count++;
+        }
         return result;
     }
     if(!quality->target_set || memcmp(parsed.bssid, quality->target_bssid, 6) != 0) {
-        quality->wrong_target_count++;
+        if(quality->wrong_target_count != UINT8_MAX) quality->wrong_target_count++;
         return G5CqIngestWrongBssid;
     }
     for(size_t i = 0; i < quality->record_count; ++i) {
         if(record_equal(&quality->records[i], &parsed.record)) {
-            quality->duplicate_count++;
+            if(quality->duplicate_count != UINT8_MAX) quality->duplicate_count++;
             return G5CqIngestDuplicate;
         }
     }
     if(quality->record_count >= G5_CQ_MAX_RECORDS) {
-        quality->capacity_drop_count++;
+        if(quality->capacity_drop_count != UINT8_MAX) quality->capacity_drop_count++;
         return G5CqIngestCapacity;
     }
     quality->records[quality->record_count++] = parsed.record;
     find_pair(quality);
     return G5CqIngestAccepted;
+}
+
+void g5_cq_note_wire_overflow(G5CaptureQuality* quality) {
+    if(!quality) return;
+    if(quality->wire_count != UINT16_MAX) quality->wire_count++;
+    if(quality->capacity_drop_count != UINT8_MAX) quality->capacity_drop_count++;
 }
 
 bool g5_cq_ingest_beacon(G5CaptureQuality* quality, const uint8_t* frame, size_t length) {
@@ -275,7 +292,7 @@ bool g5_cq_ingest_beacon(G5CaptureQuality* quality, const uint8_t* frame, size_t
     if((frame[0] & 0x03u) != 0 || type != G5_CQ_FTYPE_MGMT || subtype != G5_CQ_BEACON_SUBTYPE)
         return false;
     if(memcmp(frame + 16, quality->target_bssid, 6) != 0) {
-        quality->wrong_target_count++;
+        if(quality->wrong_target_count != UINT8_MAX) quality->wrong_target_count++;
         return false;
     }
     quality->beacon_valid = true;
@@ -284,6 +301,10 @@ bool g5_cq_ingest_beacon(G5CaptureQuality* quality, const uint8_t* frame, size_t
 
 bool g5_cq_has_pair(const G5CaptureQuality* quality) {
     return quality && quality->pair != G5CqPairNone;
+}
+
+bool g5_cq_ready_to_autostop(const G5CaptureQuality* quality) {
+    return quality && g5_cq_has_pair(quality) && quality->beacon_valid;
 }
 
 uint8_t g5_cq_message_mask(const G5CaptureQuality* quality) {
@@ -326,16 +347,16 @@ static G5CqResult incomplete_reason(const G5CaptureQuality* quality) {
 G5CqResult g5_cq_finish(G5CaptureQuality* quality, int reported_count) {
     if(!quality) return G5CqResultMalformed;
     quality->reported_count = reported_count;
-    if(reported_count < 0 || reported_count != quality->wire_count)
+    if(reported_count < 0 || reported_count != (int)quality->wire_count)
         quality->result = G5CqResultCountMismatch;
-    else if(quality->capacity_drop_count)
-        quality->result = G5CqResultCapacity;
     else if(!quality->beacon_valid)
         quality->result = G5CqResultNoBeacon;
     else if(quality->pair == G5CqPairM1M2)
         quality->result = G5CqResultValidM1M2;
     else if(quality->pair == G5CqPairM2M3)
         quality->result = G5CqResultValidM2M3;
+    else if(quality->capacity_drop_count)
+        quality->result = G5CqResultCapacity;
     else if(quality->record_count == 0) {
         if(quality->invalid_crypto_count)
             quality->result = G5CqResultInvalidCrypto;

@@ -1,18 +1,34 @@
 #include "oui_lookup.h"
 
 #include <stdbool.h>
+#include <stdlib.h>
 #include <string.h>
 
 typedef struct {
-    uint32_t key;
+    uint8_t oui[3];
     char name[G5_OUI_NAME];
 } G5OuiEnt;
 
-static G5OuiEnt g5_oui_tab[G5_OUI_MAX];
+// Lazily allocated on heap so preload .bss stays minimal (~12B vs 7.7KB static).
+static G5OuiEnt* g5_oui_tab;
 static uint16_t g5_oui_n;
+static uint16_t g5_oui_cap;
+
+static inline uint32_t g5_ent_key(const G5OuiEnt* e) {
+    return ((uint32_t)e->oui[0] << 16) | ((uint32_t)e->oui[1] << 8) | (uint32_t)e->oui[2];
+}
+
+static inline void g5_ent_set_key(G5OuiEnt* e, uint32_t key) {
+    e->oui[0] = (uint8_t)((key >> 16) & 0xFFu);
+    e->oui[1] = (uint8_t)((key >> 8) & 0xFFu);
+    e->oui[2] = (uint8_t)(key & 0xFFu);
+}
 
 void g5_oui_reset(void) {
+    free(g5_oui_tab);
+    g5_oui_tab = NULL;
     g5_oui_n = 0;
+    g5_oui_cap = 0;
 }
 
 uint16_t g5_oui_count(void) {
@@ -90,29 +106,37 @@ G5OuiAddResult g5_oui_add_line(const char* line) {
     uint16_t hi = g5_oui_n;
     while(lo < hi) {
         uint16_t mid = (uint16_t)(lo + ((hi - lo) / 2));
-        if(g5_oui_tab[mid].key < key)
+        if(g5_ent_key(&g5_oui_tab[mid]) < key)
             lo = (uint16_t)(mid + 1);
         else
             hi = mid;
     }
-    if(lo < g5_oui_n && g5_oui_tab[lo].key == key) {
+    if(lo < g5_oui_n && g5_ent_key(&g5_oui_tab[lo]) == key) {
         memcpy(g5_oui_tab[lo].name, name, G5_OUI_NAME);
         return G5OuiAdded;
     }
     if(g5_oui_n >= G5_OUI_MAX) return G5OuiFull;
+    if(g5_oui_n >= g5_oui_cap) {
+        uint16_t next_cap = (uint16_t)(g5_oui_cap + 64u);
+        if(next_cap > G5_OUI_MAX) next_cap = G5_OUI_MAX;
+        G5OuiEnt* grown = realloc(g5_oui_tab, (size_t)next_cap * sizeof(G5OuiEnt));
+        if(!grown) return G5OuiFull;
+        g5_oui_tab = grown;
+        g5_oui_cap = next_cap;
+    }
 
     if(lo < g5_oui_n) {
         memmove(
             &g5_oui_tab[lo + 1], &g5_oui_tab[lo], (size_t)(g5_oui_n - lo) * sizeof(g5_oui_tab[0]));
     }
-    g5_oui_tab[lo].key = key;
+    g5_ent_set_key(&g5_oui_tab[lo], key);
     memcpy(g5_oui_tab[lo].name, name, G5_OUI_NAME);
     g5_oui_n++;
     return G5OuiAdded;
 }
 
 const char* g5_oui_lookup(const char* mac) {
-    if(!mac || g5_oui_n == 0) return NULL;
+    if(!mac || g5_oui_n == 0 || !g5_oui_tab) return NULL;
     uint32_t key = 0;
     int nibbles = 0;
     for(const char* p = mac; *p && nibbles < 6; p++) {
@@ -128,9 +152,10 @@ const char* g5_oui_lookup(const char* mac) {
     uint16_t hi = g5_oui_n;
     while(lo < hi) {
         uint16_t mid = (uint16_t)(lo + ((hi - lo) / 2));
-        if(g5_oui_tab[mid].key < key)
+        uint32_t mk = g5_ent_key(&g5_oui_tab[mid]);
+        if(mk < key)
             lo = (uint16_t)(mid + 1);
-        else if(g5_oui_tab[mid].key > key)
+        else if(mk > key)
             hi = mid;
         else
             return g5_oui_tab[mid].name;

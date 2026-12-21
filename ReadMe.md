@@ -74,7 +74,6 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [Avocado Zero v0.1.3 (By Endika)](https://github.com/Endika/flipper-avocado-zero)
 - Added: [Signal School v1.0 (By Baris Mert)](https://github.com/barismert98/signal-school)
 - OFW: NFC: [MIFARE Classic emulation passes IronLogic CP-Z-2 readers (HALT, short frames, probe) #4545 (By mishamyte)](https://github.com/flipperdevices/flipperzero-firmware/pull/4545)
-- Updated: [5Ghost Wifi Lab v2.9 (By pingequalab)](https://github.com/pingequalab/5ghost-wifi-lab)
 - Added: [Simu Remote Reader v1.0 (By aojald)](https://github.com/aojald/simu-remote-reader)
 - OFW: Storage: [Fix SD-card modification timestamps by packing seconds in two-second units](https://github.com/flipperdevices/flipperzero-firmware/pull/4540)
 - OFW: RTC: [Keep the running second across reboots](https://github.com/flipperdevices/flipperzero-firmware/pull/4541)
@@ -194,7 +193,6 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [Weather Station v2.3: Add Xmart SWS-S003 temperature and humidity sensor support. (By divomen)](https://github.com/flipperdevices/flipperzero-good-faps/pull/316)
 - Added: [Claude & the Dolphin v1.0 (By SnowDiablo)](https://github.com/flipperdevices/flipper-application-catalog/pull/1497)
 - Added: [App Grid v1.4 (By Kookiejarz)](https://github.com/flipperdevices/flipper-application-catalog/pull/1498)
-- Updated: [App Grid v1.6: Add letter and digit icons for apps without artwork and use PNGs for built-in icons. (By Kookiejarz)](https://github.com/Kookiejarz/flipper-app-grid/commit/72ba17fd64a6051cf38fd861f0bba2e0bcbddc46)
 - Updated: [UHF RFID v2.0 (By frux-c)](https://github.com/frux-c/uhf_rfid) `Req: M100 or QM100`
 - Added: [Underclock v0.9 (By lazerduck)](https://github.com/flipperdevices/flipper-application-catalog/pull/1499)
 - Menu Styles: [Add App Grid Compact (9×4 icons) and App Grid Shelf (five apps per shelf) to the Main and Game menus. (By Kookiejarz)](https://github.com/Kookiejarz/flipper-app-grid/blob/8ae62fc23d473cfb12720a93aea733e1e33c6bd5/app/grid.c)
@@ -215,7 +213,6 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [Codex Quotas v1.5: Show shared ChatGPT and Codex quota over USB or a self-hosted Wi-Fi relay. (By MrOlim7)](https://github.com/MrOlim7/codex-quotas-flipper/commit/ed4f98ecf)
 - Updated: [Pomodoro 2 v2.6.6: Use a dedicated settings file with fallback for existing settings and fix hint text. (By Th3Un1q3)](https://github.com/Th3Un1q3/flipp_pomodoro/releases/tag/v2.6.6) [Settings fix (By mishamyte)](https://github.com/xMasterX/all-the-plugins/pull/310)
 - Updated: [Temp Sensors Reader v2.2: Add MLX90614 infrared temperature sensor support. (By quen0n & Leptopt1los)](https://github.com/quen0n/unitemp-flipperzero/commit/982eb9e8ea13d3f192a8b26cec040f599e5ebf2a)
-- Updated: [App Grid v2.0: Add Flow layout, selection markers and scrolling labels to the standalone app. (By Kookiejarz)](https://github.com/Kookiejarz/flipper-app-grid/commit/3d0c3d1ae9cbafb78da78ffa17a66bfda654cdef)
 - Added: [Egg Catcher v1.0: Catch rolling eggs with a raccoon. (By maciej)](https://github.com/maciej/flipper-egg-catcher)
 - Updated: [Loteria Zero v1.1: Display gameplay and card art horizontally. (By databrainsco)](https://github.com/databrainsco/Loteria_Zero/commit/36509b704)
 - Added: [Daily Quests v1.0: Roll three daily quests from a customizable list and track XP. (By komorowskiadam)](https://github.com/komorowskiadam/Flipper-Daily-Quests)
@@ -229,6 +226,8 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [Filter Scout v1.8 (By mishamyte)](https://github.com/DarkFlippers/filter-scout)
 - Updated: [RS41 Tracker v1.2 (By yeckel)](https://github.com/yeckel/RS41flipper) [Add Auto Hunt for RS41 sondes and 10 kHz manual tuning (By s1lviu)](https://github.com/yeckel/RS41flipper/pull/1)
 - Updated: [NFC Seader v5.0 (By bettse)](https://github.com/bettse/seader)
+- Updated: [5Ghost Wifi Lab v3.0 (By pingequalab)](https://github.com/pingequalab/5ghost-wifi-lab)
+- Updated: [App Grid v2.0: Add Flow layout, selection markers and scrolling labels to the standalone app. (By Kookiejarz)](https://github.com/Kookiejarz/flipper-app-grid/commit/3d0c3d1ae9cbafb78da78ffa17a66bfda654cdef)
 
 <a name="release"></a>
 
@@ -575,7 +574,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | App / Plugin | Folder |
 | --- | --- |
 | [24Cxx Programmer v2.1 (By kamylwnb)](https://github.com/kamylwnb/24cxxprog) | `GPIO` |
-| [5Ghost Wifi Lab v2.9 (By pingequalab)](https://github.com/pingequalab/5ghost-wifi-lab) `Req: BW15` | `GPIO` |
+| [5Ghost Wifi Lab v3.0 (By pingequalab)](https://github.com/pingequalab/5ghost-wifi-lab) `Req: BW15` | `GPIO` |
 | [A/C Master v0.3 (By Enlighten Tech)](https://github.com/gbhobbytech/flipper-ac-multi-remote) | `Infrared` |
 | [AC Detector v1.1 (By xMasterX)](https://github.com/xMasterX/all-the-plugins) | `Infrared` |
 | [AC Fujitsu General Remote v1.0 (By j-stud-res)](https://github.com/j-stud-res/flipper-ac-fujitsu-general-remote) | `Infrared` |

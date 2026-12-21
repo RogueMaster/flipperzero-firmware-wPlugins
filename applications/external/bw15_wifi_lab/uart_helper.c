@@ -160,8 +160,9 @@ static int32_t uart_helper_worker(void* context) {
 }
 
 UartHelper* uart_helper_alloc() {
-    // 1024B stream buffer is ample at 115200 bps (~11.5 B/ms) while saving 1KB heap.
-    const size_t rx_buffer_size = 1024;
+    // 2048B stream buffer (~177ms at 115200 bps) absorbs back-to-back 512B HSFRAME/HSBEACON
+    // hex lines (~1035B each) without ISR drops during CAPSTOP flush bursts.
+    const size_t rx_buffer_size = 2048;
 
     // worker_stack_size should be large enough stack for the worker thread (including functions it calls).
     const size_t worker_stack_size = 1024;

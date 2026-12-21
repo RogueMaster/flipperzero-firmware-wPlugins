@@ -62,7 +62,6 @@ static const struct {
     {"Settings/input_settings.fap", &I_input_settings},
     {"Settings/notification_settings.fap", &I_notification_settings},
     {"Settings/passport.fap", &I_passport},
-    {"GPIO/uwb_bu04.fap", &I_uwb_bu04},
 };
 
 /* 5 x 7 digits and capitals for the monograms: a byte per column, top row in bit 0 */

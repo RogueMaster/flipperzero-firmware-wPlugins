@@ -383,6 +383,10 @@ typedef struct {
 
 void g5_fled_pool_init(G5FledPoolState* pool, uint32_t now_tick);
 
+/* Scale an arbitrary thermal/live RGB color through Flipper brightness tier,
+ * Tactical low-glare cap, Stealth/BW16-only gating, and Ambient FX override. */
+bool g5_rgb_flipper_scale_raw(const G5RgbUserConfig* cfg, G5RgbColor raw, G5RgbColor* out);
+
 void g5_fled_pool_note_delay(G5FledPoolState* pool, uint32_t now_tick, uint32_t dur_ticks);
 
 bool g5_fled_pool_acquire(

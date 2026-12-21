@@ -7,6 +7,8 @@
 #ifndef G5_SESSION_JSON_H
 #define G5_SESSION_JSON_H
 
+#include "guided_audit.h"
+
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -45,6 +47,12 @@ typedef struct {
  * both false even when the caller sets `tx_attempted`.
  */
 size_t g5_session_build_json(const G5SessionJsonIn* in, char* out, size_t cap);
+size_t g5_session_build_json_ex(
+    const G5SessionJsonIn* in,
+    G5ChCap ch_cap,
+    bool tx_allowed,
+    char* out,
+    size_t cap);
 
 #ifdef __cplusplus
 }

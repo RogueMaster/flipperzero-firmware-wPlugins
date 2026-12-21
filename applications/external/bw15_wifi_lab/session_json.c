@@ -69,7 +69,12 @@ static const char* class_name(G5ChCap cap) {
     }
 }
 
-size_t g5_session_build_json(const G5SessionJsonIn* in, char* out, size_t cap) {
+size_t g5_session_build_json_ex(
+    const G5SessionJsonIn* in,
+    G5ChCap ch_cap,
+    bool tx_allowed,
+    char* out,
+    size_t cap) {
     const char* region;
     const char* antenna;
     const char* klass;
@@ -96,63 +101,63 @@ size_t g5_session_build_json(const G5SessionJsonIn* in, char* out, size_t cap) {
         }
     }
 
-    klass = class_name(g5_ch_cap(in->channel));
-    allowed = g5_audit_valid_tx_ch_for(in->channel, in->region);
+    klass = class_name(ch_cap);
+    allowed = tx_allowed;
     attempted = allowed && in->tx_attempted;
 
+    char ev_tail[144];
     if(in->heard_deauth_frames == 0) {
-        n = snprintf(
-            out,
-            cap,
-            "{\n"
-            "  \"version\":\"%s\",\n"
-            "  \"region\":\"%s\",\n"
-            "  \"antenna\":\"%s\",\n"
-            "  \"rounds\":%d,\n"
-            "  \"target\":{\"bssid\":\"%s\",\"channel\":%d,\"class\":\"%s\"},\n"
-            "  \"tx_allowed\":%s,\n"
-            "  \"tx_attempted\":%s\n"
-            "}\n",
-            G5_SESSION_JSON_VERSION,
-            region,
-            antenna,
-            in->rounds,
-            in->bssid,
-            in->channel,
-            klass,
-            allowed ? "true" : "false",
-            attempted ? "true" : "false");
+        ev_tail[0] = '\0';
     } else {
-        n = snprintf(
-            out,
-            cap,
-            "{\n"
-            "  \"version\":\"%s\",\n"
-            "  \"region\":\"%s\",\n"
-            "  \"antenna\":\"%s\",\n"
-            "  \"rounds\":%d,\n"
-            "  \"target\":{\"bssid\":\"%s\",\"channel\":%d,\"class\":\"%s\"},\n"
-            "  \"tx_allowed\":%s,\n"
-            "  \"tx_attempted\":%s,\n"
-            "  \"events\":[{\"type\":\"deauth_heard\",\"source\":\"chf_x\",\"frames\":%lu,"
-            "\"channels\":%u,\"peak_channel\":%u}]\n"
-            "}\n",
-            G5_SESSION_JSON_VERSION,
-            region,
-            antenna,
-            in->rounds,
-            in->bssid,
-            in->channel,
-            klass,
-            allowed ? "true" : "false",
-            attempted ? "true" : "false",
+        int en = snprintf(
+            ev_tail,
+            sizeof(ev_tail),
+            ",\n  \"events\":[{\"type\":\"deauth_heard\",\"source\":\"chf_x\",\"frames\":%lu,"
+            "\"channels\":%u,\"peak_channel\":%u}]",
             (unsigned long)in->heard_deauth_frames,
             (unsigned)in->heard_deauth_channels,
             (unsigned)in->heard_deauth_peak_channel);
+        if(en < 0 || (size_t)en >= sizeof(ev_tail)) {
+            out[0] = '\0';
+            return 0;
+        }
     }
+    n = snprintf(
+        out,
+        cap,
+        "{\n"
+        "  \"version\":\"%s\",\n"
+        "  \"region\":\"%s\",\n"
+        "  \"antenna\":\"%s\",\n"
+        "  \"rounds\":%d,\n"
+        "  \"target\":{\"bssid\":\"%s\",\"channel\":%d,\"class\":\"%s\"},\n"
+        "  \"tx_allowed\":%s,\n"
+        "  \"tx_attempted\":%s%s\n"
+        "}\n",
+        G5_SESSION_JSON_VERSION,
+        region,
+        antenna,
+        in->rounds,
+        in->bssid,
+        in->channel,
+        klass,
+        allowed ? "true" : "false",
+        attempted ? "true" : "false",
+        ev_tail);
     if(n < 0 || (size_t)n >= cap) {
         out[0] = '\0';
         return 0;
     }
     return (size_t)n;
 }
+
+#ifndef G5_WIFI_PLUGIN_ONLY
+size_t g5_session_build_json(const G5SessionJsonIn* in, char* out, size_t cap) {
+    if(!in) {
+        if(out && cap > 0) out[0] = '\0';
+        return 0;
+    }
+    return g5_session_build_json_ex(
+        in, g5_ch_cap(in->channel), g5_audit_valid_tx_ch_for(in->channel, in->region), out, cap);
+}
+#endif
