@@ -5,6 +5,8 @@ built-in CC1101 sub-GHz radio — or an **external CC1101 module** on the GPIO h
 
 Developed by OK1CHP, inspired by [twatch-rs41](https://github.com/yeckel/twatch-rs41).
 
+YO6SAY contributed 10 kHz tuning and Auto Hunt.
+
 
 ## Features
 
@@ -17,7 +19,8 @@ Developed by OK1CHP, inspired by [twatch-rs41](https://github.com/yeckel/twatch-
 - RSSI display
 - **Signal quality history** — last 10 packets shown as filled (✓) / outline (✗) boxes
 - **Frequency scanner** — sweeps 400–406 MHz in 0.1 MHz steps, bar-graph RSSI display
-- Frequency tunable from 400.1 to 406.0 MHz in 0.1 MHz steps
+- **Auto Hunt** searches for RS41 frames, alerts once on lock and resumes searching after signal loss
+- Manual tuning from 400.000 to 406.000 MHz in 10 kHz steps, starting at 403.920 MHz
 - **External CC1101 support** — plug in a cheap CC1101 module on the GPIO SPI header
 
 
@@ -27,12 +30,22 @@ Developed by OK1CHP, inspired by [twatch-rs41](https://github.com/yeckel/twatch-
 
 | Button | Action |
 |--------|--------|
-| **OK** | Start / stop reception |
-| **UP** | Increase frequency +0.1 MHz |
-| **DOWN** | Decrease frequency −0.1 MHz |
+| **OK** | Short press to start manual reception or stop any reception. Hold to start Auto Hunt. |
+| **UP** | Increase by 10 kHz (short press) or 100 kHz (long press) |
+| **DOWN** | Decrease by 10 kHz (short press) or 100 kHz (long press) |
 | **RIGHT** | Switch to frequency scanner |
 | **LEFT** | Toggle radio source: built-in ↔ external CC1101 (only when stopped) |
 | **BACK** | Exit app |
+
+## Auto Hunt
+
+Hold **OK** in the decoder view. The receiver checks the selected frequency first. It then tries 403.920 and 403.700 MHz, skipping duplicates. To prioritise a local launch site, tune to its frequency before starting.
+
+The receiver sweeps 400.000–406.000 MHz in 10 kHz steps, measuring signal strength at 601 frequencies. It checks the strongest peaks at least 8 dB above the sweep average, allowing 2.2 seconds per candidate. A short transmission can fall between samples. If no sonde is decoded, the search repeats.
+
+On a valid RS41 STATUS block with a matching CRC and an eight-character serial, **Hunt locked** appears. The Flipper signals acquisition with a green LED, vibration and a chime according to your notification settings. The receiver stays on that frequency until eight seconds pass without another valid frame from the same sonde.
+
+Press **OK** to stop. If locked, the decoder keeps the last reading and tuned frequency. Press **RIGHT** for the manual spectrum scanner or **BACK** to exit.
 
 ## Scanner view (RIGHT from decoder)
 
@@ -50,15 +63,15 @@ Scan 400-406 MHz
 ────────────────────
  ▌  ▌▌    ▌▌▌  ▌▌  ▌     (61-bar RSSI graph)
 ────────────────────
-403.0 MHz  -84 dBm
+403.900 MHz  -84 dBm
 OK:decode  BACK:exit
 
-Move the cursor with UP/DOWN.  Press OK to tune the decoder to that frequency.
+The cursor starts on the nearest 100 kHz channel. Press OK to tune the decoder, then use UP/DOWN for fine adjustment. For example, from 403.900 MHz press UP twice to reach 403.920 MHz.
 
 
 ## Display (decoder)
 
-RS41  405.1 MHz (RX) IN
+RS41  403.920 MHz (RX) IN
 ────────────────────────
 ID:N1320638  -84dBm
 14.6685N  037.0377W
@@ -100,7 +113,7 @@ external (EX) CC1101.  The setting takes effect at the next **OK** (start).
 | Frequency deviation | ≈ 2.4 kHz |
 | Channel filter BW | ≈ 58 kHz |
 | Sync word | 0x086D (bit-reversed RS41 preamble) |
-| Frequency range | 400.1 – 406.0 MHz |
+| Frequency range | 400.000 – 406.000 MHz |
 | Packet mode | Infinite length (manual FIFO drain via SPI) |
 
 The CC1101 outputs bits MSB-first; RS41 transmits LSB-first.
@@ -159,7 +172,7 @@ ufbt launch               # compile + install via USB
 ufbt cli                  # open serial console
 log                       # (inside ufbt cli) stream debug log
 
-Tested on firmware **1.4.3 (release)**, API 87.1, Target 7, device on /dev/ttyACM1.
+The original receiver was tested on firmware 1.4.3 (API 87.1). Version 1.2 builds with the official 1.5.1 SDK (API 88.2) and the Unleashed 098 SDK (API 88.39). Auto Hunt was exercised on an F7 running Unleashed 098e, including a recorded-frame test of lock and signal loss. Live RS41 reception and an external CC1101 still need field testing.
 
 
 ## Finding RS41 frequencies

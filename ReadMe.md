@@ -228,6 +228,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - Added: [Signalmon v1.3: Collect creatures from compatible NFC, RFID, infrared and receive-only Sub-GHz signals. (By jono270)](https://github.com/jono270/Signalmon)
 - UL: Menu Styles: [Add the Snowfall style to the Main and Game menus (By ANTONiO-eagle)](https://github.com/DarkFlippers/unleashed-firmware/pull/1315)
 - Updated: [Filter Scout v1.8 (By mishamyte)](https://github.com/DarkFlippers/filter-scout)
+- Updated: [RS41 Tracker v1.2 (By yeckel)](https://github.com/yeckel/RS41flipper) [Add Auto Hunt for RS41 sondes and 10 kHz manual tuning (By s1lviu)](https://github.com/yeckel/RS41flipper/pull/1)
 
 <a name="release"></a>
 
@@ -1185,7 +1186,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Roman Decoder v0.2 (By evillero)](https://github.com/evillero/roman_decoder) | `Tools` |
 | [Rosetta v1.0 (By at0m-b0mb)](https://github.com/at0m-b0mb/Rosetta-FlipperZero) - Interactive protocol tutorials | `Tools` |
 | [ROT13 v0.1 (By nothingbutlucas)](https://codeberg.org/nothingbutlucas/flipperzero_rot13) | `Tools` |
-| [RS41 Tracker v1.1 (By yeckel)](https://github.com/yeckel/RS41flipper) | `Sub-GHz` |
+| [RS41 Tracker v1.2 (By yeckel)](https://github.com/yeckel/RS41flipper) | `Sub-GHz` |
 | [Rubiks Cube Timer v0.0.2 (By KHOPAN)](https://github.com/KHOPAN/Cuber-Zero) | `Tools` |
 | [SaFlip v0.1 (By aaronjamt)](https://github.com/aaronjamt/saflip) - Saflok credential tools | `NFC` |
 | [SAM (By Unknown)](https://github.com/ctoth/SAM) - Retro speech synthesizer | `Media` |
