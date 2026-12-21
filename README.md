@@ -4,6 +4,13 @@ Hold your Flipper Zero against a Bambu Lab filament spool and it shows the filam
 
 Unofficial community app, not affiliated with or endorsed by Bambu Lab.
 
+| Summary | Details (press Right) |
+| --- | --- |
+| ![PLA Basic Bambu Green summary](screenshots/ss0.png) | ![Details page](screenshots/ss1.png) |
+| ![PETG Translucent Teal](screenshots/ss2.png) | ![PLA Silk+ Gold](screenshots/ss3.png) |
+
+![Start screen](screenshots/ss4.png)
+
 ## Using it
 
 Open **Apps > NFC > Spool Reader for Bambu**, hold the back of the Flipper against the tag on the side of the spool (near the hub), and the result appears in about a second.
