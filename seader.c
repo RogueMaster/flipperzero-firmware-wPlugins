@@ -1927,7 +1927,12 @@ void seader_uhf_scan_session_end(Seader* seader) {
     }
     if(seader->plugin_uhf_scan && seader->uhf_scan_plugin_ctx) {
         seader->plugin_uhf_scan->request_stop(seader->uhf_scan_plugin_ctx);
-        seader->plugin_uhf_scan->free(seader->uhf_scan_plugin_ctx);
+        if(!seader->plugin_uhf_scan->free(seader->uhf_scan_plugin_ctx)) {
+            // An unacknowledged RF-off requires a board reset before any further read.
+            seader_board_power_off(seader);
+            view_dispatcher_send_custom_event(
+                seader->view_dispatcher, SeaderCustomEventBoardPowerLost);
+        }
     }
     seader->uhf_scan_plugin_ctx = NULL;
     seader->plugin_uhf_scan = NULL;

@@ -15,10 +15,11 @@
 #include <stdio.h>
 #include <string.h>
 
-#define SCAN_DIR         "/ext/apps_data/seader/uhf_scans"
-#define SCAN_CURRENT     "/ext/apps_data/seader/uhf_scan_current"
-#define SCAN_HIGH_WATER  80U
-#define SCAN_STACK_BYTES 3072U
+#define SCAN_DIR          "/ext/apps_data/seader/uhf_scans"
+#define SCAN_CURRENT      "/ext/apps_data/seader/uhf_scan_current"
+#define SCAN_HIGH_WATER   80U
+#define SCAN_STACK_BYTES  3072U
+#define SCAN_RF_MAY_BE_ON "RF may be on: press Back"
 
 #ifdef SEADER_ENABLE_RESOURCE_TRANSITION_LOG
 static void scan_trace_heap(const char* stage) {
@@ -59,6 +60,7 @@ typedef enum {
 typedef struct {
     ScanUiState state;
     uint64_t reads;
+    uint64_t reads_at_risk;
     uint32_t unique;
     uint32_t row;
     uint32_t rows;
@@ -116,6 +118,9 @@ typedef struct {
     bool recovered;
     bool recovery_corrupt;
     bool rf_active;
+    bool radio_ready;
+    bool radio_restore_failed;
+    bool rf_off_unconfirmed;
     volatile bool shutting_down;
     volatile bool finalizing;
     volatile bool cancel_processing;
@@ -136,6 +141,13 @@ static const NotificationSequence scan_hunt_far =
     {&message_note_c4, &message_delay_25, &message_sound_off, NULL};
 
 static void scan_model_state(Scan* scan, ScanUiState state, const char* message) {
+    uint64_t reads_at_risk = 0;
+    if(scan->failed && scan->table) {
+        SeaderUhfScanRecord record;
+        for(size_t i = 0; i < scan->table->used; i++) {
+            if(seader_uhf_scan_recent(scan->table, i, &record)) reads_at_risk += record.count;
+        }
+    }
     with_view_model(
         scan->view,
         ScanModel * model,
@@ -144,6 +156,7 @@ static void scan_model_state(Scan* scan, ScanUiState state, const char* message)
             model->incomplete = scan->incomplete;
             model->recovery_corrupt = scan->recovery_corrupt;
             model->error = scan->failed;
+            model->reads_at_risk = reads_at_risk;
             if(message) snprintf(model->message, sizeof(model->message), "%s", message);
         },
         true);
@@ -151,6 +164,7 @@ static void scan_model_state(Scan* scan, ScanUiState state, const char* message)
 
 static void scan_set_error(Scan* scan, const char* message) {
     scan->failed = true;
+    if(scan->table && scan->table->reads) scan->incomplete = true;
     snprintf(scan->error, sizeof(scan->error), "%s", message);
     scan_model_state(scan, ScanUiWarning, message);
 }
@@ -275,6 +289,18 @@ static void scan_draw(Canvas* canvas, void* context) {
         canvas_draw_str(canvas, 2, 12, model->incomplete ? "Incomplete scan" : "Scan stopped");
         canvas_set_font(canvas, FontSecondary);
         canvas_draw_str(canvas, 2, 34, model->message);
+        if(model->reads_at_risk) {
+            if(model->reads_at_risk > 999999U)
+                canvas_draw_str(canvas, 2, 47, "Many reads at risk");
+            else {
+                snprintf(
+                    line,
+                    sizeof(line),
+                    "%llu reads at risk",
+                    (unsigned long long)model->reads_at_risk);
+                canvas_draw_str(canvas, 2, 47, line);
+            }
+        }
         canvas_draw_str(canvas, 2, 63, model->error ? "Back Exit" : "OK Continue   Back Exit");
         break;
     case ScanUiRecovery:
@@ -413,11 +439,14 @@ static bool scan_radio_end(Scan* scan) {
     bool stopped = !scan->rf_active || seader_uhf_scan_radio_stop(scan->radio, scan_observe, scan);
     scan->rf_active = false;
     if(!stopped || scan_radio_lost(scan)) scan->incomplete = true;
-    bool restored = seader_uhf_scan_radio_restore(scan->radio);
+    bool restored = !scan->radio_ready || seader_uhf_scan_radio_restore(scan->radio);
     bool closed = seader_uhf_scan_radio_close(scan->radio);
     bool rf_off = seader_uhf_scan_radio_is_off(scan->radio);
+    if(!rf_off) scan->rf_off_unconfirmed = true;
     seader_uhf_scan_radio_free(scan->radio);
     scan->radio = NULL;
+    scan->radio_ready = false;
+    scan->radio_restore_failed = !restored || !closed;
     if(!stopped || !restored || !closed) scan->incomplete = true;
     return rf_off;
 }
@@ -579,6 +608,7 @@ static bool scan_start_radio(Scan* scan) {
             seader_uhf_scan_radio_last_error(scan->radio));
         return false;
     }
+    scan->radio_ready = true;
     scan->rf_active = seader_uhf_scan_radio_start(scan->radio);
     if(!scan->rf_active)
         snprintf(
@@ -589,16 +619,7 @@ static bool scan_start_radio(Scan* scan) {
     return scan->rf_active;
 }
 
-static void scan_start_failed(Scan* scan) {
-    char message[40];
-    snprintf(
-        message, sizeof(message), "%s", scan->error[0] ? scan->error : "UHF radio unavailable");
-    scan_radio_end(scan);
-    scan_set_error(scan, message);
-}
-
-static bool scan_discard_old(Scan* scan) {
-    scan_trace_heap("before discard");
+static bool scan_remove_current(Scan* scan) {
     seader_uhf_scan_file_close(scan->file);
     scan->file = NULL;
     static const char* const suffixes[] = {".0", ".1", ".idx", ".tid", ".manifest"};
@@ -608,12 +629,34 @@ static bool scan_discard_old(Scan* scan) {
         FS_Error result = storage_common_remove(scan->storage, path);
         if(result != FSE_OK && result != FSE_NOT_EXIST) return false;
     }
+    return true;
+}
+
+static bool scan_discard_old(Scan* scan) {
+    scan_trace_heap("before discard");
+    if(!scan_remove_current(scan)) return false;
     scan->file = seader_uhf_scan_file_begin(scan->storage, scan->base_path);
     scan_trace_heap("after discard");
     return scan->file != NULL;
 }
 
+static void scan_start_failed(Scan* scan) {
+    char message[40];
+    snprintf(
+        message, sizeof(message), "%s", scan->error[0] ? scan->error : "UHF radio unavailable");
+    bool rf_off = scan_radio_end(scan);
+    // Nothing was read, so an empty log must not come back as a previous scan.
+    if(scan->file) scan_remove_current(scan);
+    scan_set_error(
+        scan,
+        !rf_off                    ? SCAN_RF_MAY_BE_ON :
+        scan->radio_restore_failed ? "UHF restore failed" :
+                                     message);
+}
+
 static void scan_live(Scan* scan) {
+    // Keys pressed on an earlier screen must not stop the scan as it starts.
+    if(!scan->stop_requested) furi_message_queue_reset(scan->actions);
     scan_model_state(scan, ScanUiLive, NULL);
     while(!scan->stop_requested && !scan->failed) {
         seader_uhf_scan_radio_drain(scan->radio, scan_observe, scan, 512U);
@@ -663,12 +706,9 @@ static void scan_live(Scan* scan) {
     scan_trace_heap("before scan radio end");
     bool rf_off = scan_radio_end(scan);
     scan_trace_heap("after scan radio end");
-    if(!rf_off) {
-        scan_set_error(scan, "RF off unconfirmed");
-        return;
-    }
     if(scan->file) {
-        if(scan->shutting_down) {
+        if(scan->shutting_down || !rf_off) {
+            // The table is final once the radio is closed, so its rows are still kept.
             if(scan->table->used) seader_uhf_scan_file_append_table(scan->file, scan->table, 0U);
             seader_uhf_scan_file_mark_incomplete(scan->file);
         } else if(scan->failed)
@@ -677,8 +717,11 @@ static void scan_live(Scan* scan) {
             scan_trace_heap("before scan finish");
             scan_finish(scan);
             scan_trace_heap("after scan finish");
+            if(scan->radio_restore_failed && !scan->failed && !scan->processing_paused)
+                scan_model_state(scan, ScanUiWarning, "UHF restore failed");
         }
     }
+    if(!rf_off) scan_set_error(scan, SCAN_RF_MAY_BE_ON);
 }
 
 static void scan_hunt_event(void* context, const SeaderUhfScanEvent* event) {
@@ -717,19 +760,29 @@ static void scan_hunt(Scan* scan) {
     if(!scan->radio ||
        !seader_uhf_scan_radio_open(scan->radio, &scan->scan_settings, &scan->ordinary) ||
        !seader_uhf_scan_radio_hunt(scan->radio, record.epc, record.epc_len)) {
+        bool closed = true;
+        bool rf_off = true;
         if(scan->radio) {
-            seader_uhf_scan_radio_close(scan->radio);
+            closed = seader_uhf_scan_radio_close(scan->radio);
+            rf_off = seader_uhf_scan_radio_is_off(scan->radio);
+            if(!rf_off) scan->rf_off_unconfirmed = true;
             seader_uhf_scan_radio_free(scan->radio);
             scan->radio = NULL;
         }
-        scan_set_error(scan, "Hunt unavailable");
+        scan_set_error(
+            scan,
+            !rf_off ? SCAN_RF_MAY_BE_ON :
+            !closed ? "UHF restore failed" :
+                      "Hunt unavailable");
         return;
     }
     scan_model_state(scan, ScanUiHunt, NULL);
     bool done = false;
-    while(!done) {
+    bool link_lost = false;
+    while(!done && !scan->shutting_down) {
         seader_uhf_scan_radio_drain(scan->radio, scan_hunt_event, scan, 512U);
         if(scan_radio_lost(scan)) {
+            link_lost = true;
             break;
         }
         ScanAction action;
@@ -737,15 +790,25 @@ static void scan_hunt(Scan* scan) {
            (action == ScanActionBack || action == ScanActionStop || action == ScanActionOk))
             done = true;
     }
-    seader_uhf_scan_radio_stop(scan->radio, NULL, NULL);
-    seader_uhf_scan_radio_clear_select(scan->radio);
-    seader_uhf_scan_radio_restore(scan->radio);
-    seader_uhf_scan_radio_close(scan->radio);
+    bool stopped = seader_uhf_scan_radio_stop(scan->radio, NULL, NULL);
+    bool select_cleared = seader_uhf_scan_radio_clear_select(scan->radio);
+    bool restored = seader_uhf_scan_radio_restore(scan->radio);
+    bool closed = seader_uhf_scan_radio_close(scan->radio);
     bool rf_off = seader_uhf_scan_radio_is_off(scan->radio);
+    if(!rf_off) scan->rf_off_unconfirmed = true;
     seader_uhf_scan_radio_free(scan->radio);
     scan->radio = NULL;
+    if(scan->shutting_down) return;
     if(!rf_off) {
-        scan_set_error(scan, "RF off unconfirmed");
+        scan_set_error(scan, SCAN_RF_MAY_BE_ON);
+        return;
+    }
+    if(!stopped || link_lost) {
+        scan_set_error(scan, "Hunt link stopped");
+        return;
+    }
+    if(!select_cleared || !restored || !closed) {
+        scan_set_error(scan, "UHF restore failed");
         return;
     }
     scan_load_row(scan);
@@ -758,20 +821,28 @@ static void scan_read_tid(Scan* scan) {
         return;
     scan->radio = seader_uhf_scan_radio_alloc();
     size_t tid_len = 0;
-    bool ok = scan->radio &&
-              seader_uhf_scan_radio_open(scan->radio, &scan->scan_settings, &scan->ordinary) &&
+    bool opened = scan->radio &&
+                  seader_uhf_scan_radio_open(scan->radio, &scan->scan_settings, &scan->ordinary);
+    bool ok = opened &&
               seader_uhf_scan_radio_read_tid(
                   scan->radio, record.epc, record.epc_len, scan->tid, sizeof(scan->tid), &tid_len);
     bool rf_off = true;
+    bool restored = true;
+    bool closed = true;
     if(scan->radio) {
-        seader_uhf_scan_radio_restore(scan->radio);
-        seader_uhf_scan_radio_close(scan->radio);
+        if(opened) restored = seader_uhf_scan_radio_restore(scan->radio);
+        closed = seader_uhf_scan_radio_close(scan->radio);
         rf_off = seader_uhf_scan_radio_is_off(scan->radio);
+        if(!rf_off) scan->rf_off_unconfirmed = true;
         seader_uhf_scan_radio_free(scan->radio);
         scan->radio = NULL;
     }
     if(!rf_off) {
-        scan_set_error(scan, "RF off unconfirmed");
+        scan_set_error(scan, SCAN_RF_MAY_BE_ON);
+        return;
+    }
+    if(!restored || !closed) {
+        scan_set_error(scan, "UHF restore failed");
         return;
     }
     scan->tid_valid = ok && tid_len <= sizeof(scan->tid);
@@ -879,6 +950,8 @@ static int32_t scan_worker(void* context) {
     if(!scan_begin_storage(scan)) {
         scan_set_error(scan, "SD card unavailable");
     } else if(scan->recovered) {
+        // A key pressed before the prompt appeared must not answer it.
+        furi_message_queue_reset(scan->actions);
         scan_model_state(scan, ScanUiRecovery, NULL);
         ScanAction action;
         while(!scan->shutting_down) {
@@ -950,9 +1023,9 @@ static void scan_request_stop(void* context) {
     furi_message_queue_put(scan->actions, &action, 0);
 }
 
-static void scan_free(void* context) {
+static bool scan_free(void* context) {
     Scan* scan = context;
-    if(!scan) return;
+    if(!scan) return true;
     scan_request_stop(scan);
     scan->shutting_down = true;
     if(scan->thread) {
@@ -960,13 +1033,19 @@ static void scan_free(void* context) {
         furi_thread_free(scan->thread);
     }
     if(scan->radio) scan_radio_end(scan);
+    bool rf_off_confirmed = !scan->rf_off_unconfirmed;
     if(scan->file) seader_uhf_scan_file_close(scan->file);
     if(scan->storage) furi_record_close(RECORD_STORAGE);
-    if(scan->notifications) furi_record_close(RECORD_NOTIFICATION);
+    if(scan->notifications) {
+        // The beep sequences live in this plugin: wait for any still queued.
+        notification_message_block(scan->notifications, &sequence_empty);
+        furi_record_close(RECORD_NOTIFICATION);
+    }
     free(scan->table);
     view_free(scan->view);
     furi_message_queue_free(scan->actions);
     free(scan);
+    return rf_off_confirmed;
 }
 
 static View* scan_get_view(void* context) {
