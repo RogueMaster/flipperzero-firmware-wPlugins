@@ -87,4 +87,4 @@ RF read is usually 433.92 or 315 MHz, it does not matter for the protocols itsel
 | VDO TG1C/Abarth		| yes			|				|				|
 | Schenzen Q85			|			|				|				|
 | Mercedes Sprinter		|			|				|				|
-| Nissan PMV-C811		|			|				| Inifiniti, Leaf		|
+| Nissan PMV-C811		| yes		|				| Inifiniti, Leaf		|
