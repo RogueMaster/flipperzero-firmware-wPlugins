@@ -21,24 +21,60 @@ static void put32(uint8_t* p, uint32_t value) {
         p[i] = (uint8_t)(value >> (i * 8));
 }
 
-static uint16_t crc16(const uint8_t* data, size_t len) {
+uint16_t seader_uhf_scan_crc16(const uint8_t* data, size_t len) {
+    static const uint16_t nibble[16] = {
+        0x0000,
+        0x1021,
+        0x2042,
+        0x3063,
+        0x4084,
+        0x50a5,
+        0x60c6,
+        0x70e7,
+        0x8108,
+        0x9129,
+        0xa14a,
+        0xb16b,
+        0xc18c,
+        0xd1ad,
+        0xe1ce,
+        0xf1ef};
     uint16_t crc = 0xffff;
     for(size_t i = 0; i < len; i++) {
-        crc ^= (uint16_t)data[i] << 8;
-        for(unsigned bit = 0; bit < 8; bit++)
-            crc = (uint16_t)((crc << 1) ^ ((crc & 0x8000u) ? 0x1021u : 0u));
+        crc = (uint16_t)((crc << 4) ^ nibble[(crc >> 12) ^ (data[i] >> 4)]);
+        crc = (uint16_t)((crc << 4) ^ nibble[(crc >> 12) ^ (data[i] & 15u)]);
     }
     return crc;
 }
 
-static uint32_t crc32_update(uint32_t crc, const uint8_t* data, size_t len) {
+uint32_t seader_uhf_scan_crc32_update(uint32_t crc, const uint8_t* data, size_t len) {
+    static const uint32_t nibble[16] = {
+        0x00000000,
+        0x1db71064,
+        0x3b6e20c8,
+        0x26d930ac,
+        0x76dc4190,
+        0x6b6b51f4,
+        0x4db26158,
+        0x5005713c,
+        0xedb88320,
+        0xf00f9344,
+        0xd6d6a3e8,
+        0xcb61b38c,
+        0x9b64c2b0,
+        0x86d3d2d4,
+        0xa00ae278,
+        0xbdbdf21c};
     for(size_t i = 0; i < len; i++) {
         crc ^= data[i];
-        for(unsigned bit = 0; bit < 8; bit++)
-            crc = (crc >> 1) ^ ((crc & 1u) ? 0xedb88320u : 0u);
+        crc = (crc >> 4) ^ nibble[crc & 15u];
+        crc = (crc >> 4) ^ nibble[crc & 15u];
     }
     return crc;
 }
+
+#define crc16        seader_uhf_scan_crc16
+#define crc32_update seader_uhf_scan_crc32_update
 
 static int epc_cmp(const uint8_t* a, size_t alen, const uint8_t* b, size_t blen) {
     size_t shared = alen < blen ? alen : blen;
@@ -377,15 +413,38 @@ static bool scan_cache_read(void* context, uint32_t offset, uint8_t* out, size_t
 }
 
 SeaderUhfScanStatus
-    seader_uhf_scan_run_scan(const SeaderUhfScanIo* io, uint32_t offset, SeaderUhfScanRun* run) {
+    seader_uhf_scan_run_header(const SeaderUhfScanIo* io, uint32_t offset, SeaderUhfScanRun* run) {
     if(!io || !io->read_at || !run) return SeaderUhfScanInvalid;
     uint8_t h[16];
     if(!io->read_at(io->context, offset, h, 16)) return SeaderUhfScanIoError;
     if(memcmp(h, "SRN1", 4)) return SeaderUhfScanCorrupt;
-    uint32_t count = get32(h + 4), bytes = get32(h + 8), expected = get32(h + 12);
+    uint32_t count = get32(h + 4), bytes = get32(h + 8);
     if(!count || count > 1000000 || bytes < count * 11u || bytes > count * 42u ||
        offset > UINT32_MAX - 16u - bytes)
         return SeaderUhfScanCorrupt;
+    *run = (SeaderUhfScanRun){
+        .offset = offset,
+        .count = count,
+        .payload_bytes = bytes,
+        .payload_crc = get32(h + 12),
+        .next_offset = offset + 16u + bytes};
+    return SeaderUhfScanOk;
+}
+
+SeaderUhfScanStatus
+    seader_uhf_scan_run_scan(const SeaderUhfScanIo* io, uint32_t offset, SeaderUhfScanRun* run) {
+    return seader_uhf_scan_run_visit(io, offset, run, NULL, NULL);
+}
+
+SeaderUhfScanStatus seader_uhf_scan_run_visit(
+    const SeaderUhfScanIo* io,
+    uint32_t offset,
+    SeaderUhfScanRun* run,
+    SeaderUhfScanRowVisit visit,
+    void* context) {
+    SeaderUhfScanStatus header = seader_uhf_scan_run_header(io, offset, run);
+    if(header != SeaderUhfScanOk) return header;
+    uint32_t count = run->count, bytes = run->payload_bytes, expected = run->payload_crc;
     ScanCache cache = {.source = io, .base = UINT32_MAX, .end = offset + 16u + bytes};
     SeaderUhfScanIo cached_io = {.context = &cache, .read_at = scan_cache_read};
     uint32_t cursor = offset + 16u, crc = 0xffffffffu;
@@ -394,6 +453,7 @@ SeaderUhfScanStatus
     SeaderUhfScanRecord previous = {0}, current;
     for(uint32_t i = 0; i < count; i++) {
         size_t len = 0;
+        if(visit && !visit(context, i, cursor)) return SeaderUhfScanIoError;
         SeaderUhfScanStatus status = read_record(&cached_io, &cursor, &current, buf, &len);
         if(status != SeaderUhfScanOk) return status;
         if(i && epc_cmp(previous.epc, previous.epc_len, current.epc, current.epc_len) >= 0)
@@ -413,13 +473,7 @@ SeaderUhfScanStatus
     return SeaderUhfScanOk;
 }
 
-typedef struct {
-    uint32_t cursor;
-    uint32_t end;
-    uint32_t remaining;
-    SeaderUhfScanRecord current;
-    bool active;
-} MergeCursor;
+typedef SeaderUhfScanMergeCursor MergeCursor;
 
 static bool cache_read(
     const SeaderUhfScanIo* input,
@@ -430,10 +484,10 @@ static bool cache_read(
     uint8_t* out,
     size_t len) {
     while(len) {
-        uint32_t base = offset & ~511u;
+        uint32_t base = offset & ~(SEADER_UHF_SCAN_MERGE_PAGE - 1u);
         if(workspace->input_page_start[slot] != base) {
             uint32_t valid = cursor->end - base;
-            if(valid > 512) valid = 512;
+            if(valid > SEADER_UHF_SCAN_MERGE_PAGE) valid = SEADER_UHF_SCAN_MERGE_PAGE;
             if(!valid || !input->read_at(input->context, base, workspace->input_page[slot], valid))
                 return false;
             workspace->input_page_start[slot] = base;
@@ -512,13 +566,14 @@ SeaderUhfScanStatus seader_uhf_scan_merge_group(
     uint32_t output_offset,
     SeaderUhfScanMergeWorkspace* workspace,
     SeaderUhfScanRun* merged) {
-    if(!input || !input->read_at || !runs || !run_count || run_count > 4 || !output ||
-       !output->append || !output->write_at || !output->sync || !workspace || !merged)
+    if(!input || !input->read_at || !runs || !run_count ||
+       run_count > SEADER_UHF_SCAN_MERGE_FANIN || !output || !output->append ||
+       !output->write_at || !output->sync || !workspace || !merged)
         return SeaderUhfScanInvalid;
     memset(workspace, 0, sizeof(*workspace));
-    for(size_t i = 0; i < 4; i++)
+    for(size_t i = 0; i < SEADER_UHF_SCAN_MERGE_FANIN; i++)
         workspace->input_page_start[i] = UINT32_MAX;
-    MergeCursor cursors[4] = {0};
+    MergeCursor* cursors = workspace->cursors;
     for(size_t i = 0; i < run_count; i++) {
         cursors[i].cursor = runs[i].offset + 16;
         cursors[i].end = runs[i].next_offset;

@@ -19,7 +19,7 @@ test-vectors:
 test-python:
 	PYTHONPATH=tools:. python3 -m unittest tools/test_seader_usb_test.py tools/test_hardware_exerciser_capture.py tools/test_monza_recovery_model.py tools/test_check_test_vectors.py tools/test_uhf_scan_sd.py
 
-test-host: test-vectors test-uhf-scan-radio
+test-host: test-vectors test-uhf-scan-radio test-uhf-scan-plugin
 	mkdir -p build/host_tests
 	$(CC) $(HOST_TEST_CFLAGS) \
 		lib/host_tests/vendor/munit/munit.c \
@@ -129,7 +129,7 @@ test-host: test-vectors test-uhf-scan-radio
 	python3 tools/run_munit_gate.py build/host_tests/seader_tests
 
 SCAN_FILE_TEST_CFLAGS = -std=c11 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -Ilib/host_tests/scan_file_mock -I.
-SCAN_FILE_TEST_SOURCES = uhf_scan_store.c uhf_scan_file.c lib/host_tests/test_uhf_scan_file.c
+SCAN_FILE_TEST_SOURCES = uhf_scan_store.c uhf_scan_file.c lib/host_tests/scan_file_mock/storage_posix.c lib/host_tests/test_uhf_scan_file.c
 SCAN_RADIO_TEST_CFLAGS = -std=c11 -Wall -Wextra -Werror -Ilib/host_tests/scan_radio_mock -I.
 SCAN_RADIO_TEST_SOURCES = uhf_scan_radio.c uhf_scan_protocol.c uhf_frame.c lib/host_tests/test_uhf_scan_radio_mock.c
 
@@ -137,6 +137,24 @@ test-uhf-scan-radio:
 	mkdir -p build/host_tests
 	$(CC) $(SCAN_RADIO_TEST_CFLAGS) $(SCAN_RADIO_TEST_SOURCES) -o build/host_tests/uhf_scan_radio_test
 	build/host_tests/uhf_scan_radio_test
+
+SCAN_PLUGIN_TEST_CFLAGS = -std=c11 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror \
+	-Ilib/host_tests/scan_plugin_mock -Ilib/host_tests -I.
+SCAN_PLUGIN_TEST_SOURCES = uhf_scan_radio.c uhf_scan_protocol.c uhf_frame.c uhf_scan_store.c \
+	uhf_scan_file.c uhf_settings_fal/policy.c lib/host_tests/scan_file_mock/storage_posix.c \
+	lib/host_tests/test_uhf_scan_plugin.c
+
+test-uhf-scan-plugin:
+	mkdir -p build/host_tests
+	$(CC) $(SCAN_PLUGIN_TEST_CFLAGS) $(SCAN_PLUGIN_TEST_SOURCES) -o build/host_tests/uhf_scan_plugin_test
+	build/host_tests/uhf_scan_plugin_test
+
+test-uhf-scan-plugin-sanitize:
+	mkdir -p build/host_tests
+	$(SANITIZER_CC) $(SCAN_PLUGIN_TEST_CFLAGS) -g -fsanitize=address,undefined \
+		-fno-omit-frame-pointer $(SCAN_PLUGIN_TEST_SOURCES) -o build/host_tests/uhf_scan_plugin_sanitize
+	ASAN_OPTIONS=detect_leaks=$(SANITIZER_LEAKS) UBSAN_OPTIONS=halt_on_error=1 \
+		build/host_tests/uhf_scan_plugin_sanitize
 
 test-uhf-scan-file:
 	mkdir -p build/host_tests
@@ -169,7 +187,7 @@ test-uhf-scan-radio-sanitize:
 	ASAN_OPTIONS=detect_leaks=$(SANITIZER_LEAKS) UBSAN_OPTIONS=halt_on_error=1 \
 		build/host_tests/uhf_scan_radio_sanitize
 
-test-host-sanitize: test-sam-codec-sanitize test-uhf-scan-file-sanitize test-uhf-scan-radio-sanitize
+test-host-sanitize: test-sam-codec-sanitize test-uhf-scan-file-sanitize test-uhf-scan-radio-sanitize test-uhf-scan-plugin-sanitize
 	ASAN_OPTIONS=detect_leaks=$(SANITIZER_LEAKS) UBSAN_OPTIONS=halt_on_error=1 $(MAKE) test-host CC='$(SANITIZER_CC)' \
 		HOST_TEST_CFLAGS='$(HOST_TEST_CFLAGS) -g -fsanitize=address,undefined -fno-omit-frame-pointer'
 

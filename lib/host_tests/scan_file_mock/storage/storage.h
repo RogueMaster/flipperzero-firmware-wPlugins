@@ -12,6 +12,8 @@ typedef struct Storage {
     bool short_data_writes;
     bool fail_data_sync;
     bool fail_manifest_sync;
+    unsigned renames_before_failure; /* 0 never fails; n fails the nth rename from now. */
+    unsigned data_bytes_written;
 } Storage;
 typedef struct File File;
 
@@ -22,7 +24,13 @@ typedef enum {
     FSOM_CREATE_NEW = 8,
     FSOM_CREATE_ALWAYS = 16,
 } FS_OpenMode;
-typedef enum { FSE_OK = 0, FSE_NOT_EXIST = 1 } FS_Error;
+typedef enum { FSE_OK = 0, FSE_NOT_EXIST = 1, FSE_EXIST = 2 } FS_Error;
+typedef struct {
+    uint64_t size;
+} FileInfo;
+
+/* When set, paths under /ext map into this host directory. */
+extern const char* storage_mock_root;
 
 File* storage_file_alloc(Storage* storage);
 void storage_file_free(File* file);
@@ -38,6 +46,9 @@ uint64_t storage_file_tell(File* file);
 bool storage_file_truncate(File* file);
 bool storage_file_exists(Storage* storage, const char* path);
 FS_Error storage_common_remove(Storage* storage, const char* path);
+FS_Error storage_common_stat(Storage* storage, const char* path, FileInfo* info);
+FS_Error storage_common_mkdir(Storage* storage, const char* path);
+FS_Error storage_common_rename(Storage* storage, const char* old_path, const char* new_path);
 FS_Error storage_common_fs_info(
     Storage* storage,
     const char* path,

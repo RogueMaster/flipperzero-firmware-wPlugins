@@ -12,115 +12,6 @@
 
 #include "uhf_scan_file.h"
 
-struct File {
-    FILE* stream;
-    Storage* storage;
-    bool index;
-    bool manifest;
-    bool data;
-};
-
-File* storage_file_alloc(Storage* storage) {
-    File* file = calloc(1, sizeof(File));
-    if(file) file->storage = storage;
-    return file;
-}
-
-void storage_file_free(File* file) {
-    free(file);
-}
-
-bool storage_file_open(File* file, const char* path, FS_AccessMode access_mode, FS_OpenMode mode) {
-    size_t length = strlen(path);
-    file->index = length >= 4 && strcmp(path + length - 4, ".idx") == 0;
-    file->manifest = length >= 9 && strcmp(path + length - 9, ".manifest") == 0;
-    file->data = length >= 2 && path[length - 2] == '.' &&
-                 (path[length - 1] == '0' || path[length - 1] == '1');
-    if(mode == FSOM_CREATE_NEW && access(path, F_OK) == 0) return false;
-    if(mode == FSOM_CREATE_ALWAYS || mode == FSOM_CREATE_NEW)
-        file->stream = fopen(path, "w+b");
-    else if(mode == FSOM_OPEN_ALWAYS) {
-        file->stream = fopen(path, "r+b");
-        if(!file->stream) file->stream = fopen(path, "w+b");
-    } else
-        file->stream = fopen(path, access_mode == FSAM_READ ? "rb" : "r+b");
-    return file->stream != NULL;
-}
-
-bool storage_file_close(File* file) {
-    if(!file->stream) return false;
-    bool ok = fclose(file->stream) == 0;
-    file->stream = NULL;
-    return ok;
-}
-
-bool storage_file_is_open(File* file) {
-    return file->stream != NULL;
-}
-
-bool storage_file_seek(File* file, uint32_t offset, bool from_start) {
-    return fseek(file->stream, offset, from_start ? SEEK_SET : SEEK_CUR) == 0;
-}
-
-size_t storage_file_read(File* file, void* out, size_t length) {
-    return fread(out, 1, length, file->stream);
-}
-
-size_t storage_file_write(File* file, const void* data, size_t length) {
-    if((file->index && file->storage->fail_index_writes) ||
-       (file->manifest && file->storage->fail_manifest_writes) ||
-       (file->data && file->storage->fail_data_writes))
-        return 0;
-    if(file->data && file->storage->short_data_writes && length)
-        return fwrite(data, 1, length - 1, file->stream);
-    return fwrite(data, 1, length, file->stream);
-}
-
-bool storage_file_sync(File* file) {
-    bool ok = fflush(file->stream) == 0 && fsync(fileno(file->stream)) == 0;
-    return ok && !(file->data && file->storage->fail_data_sync) &&
-           !(file->manifest && file->storage->fail_manifest_sync);
-}
-
-uint64_t storage_file_size(File* file) {
-    long position = ftell(file->stream);
-    assert(position >= 0 && fseek(file->stream, 0, SEEK_END) == 0);
-    long size = ftell(file->stream);
-    assert(size >= 0 && fseek(file->stream, position, SEEK_SET) == 0);
-    return (uint64_t)size;
-}
-
-uint64_t storage_file_tell(File* file) {
-    long position = ftell(file->stream);
-    assert(position >= 0);
-    return (uint64_t)position;
-}
-
-bool storage_file_truncate(File* file) {
-    return ftruncate(fileno(file->stream), ftell(file->stream)) == 0;
-}
-
-bool storage_file_exists(Storage* storage, const char* path) {
-    (void)storage;
-    return access(path, F_OK) == 0;
-}
-
-FS_Error storage_common_remove(Storage* storage, const char* path) {
-    (void)storage;
-    return remove(path) == 0 ? FSE_OK : FSE_NOT_EXIST;
-}
-
-FS_Error storage_common_fs_info(
-    Storage* storage,
-    const char* path,
-    uint64_t* total,
-    uint64_t* free_bytes) {
-    (void)path;
-    *total = 100000000;
-    *free_bytes = storage->free_bytes;
-    return FSE_OK;
-}
-
 static void make_path(char out[128], const char* directory, const char* name) {
     int length = snprintf(out, 128, "%s/%s", directory, name);
     assert(length > 0 && length < 128);
@@ -142,12 +33,17 @@ static void add_range(SeaderUhfScanTable* table, uint32_t begin, uint32_t end, i
     }
 }
 
-static bool cancel_merge(void* context, uint32_t pass, uint32_t processed, uint32_t total) {
+static bool cancel_merge(void* context, uint16_t permille) {
     (void)context;
-    (void)pass;
-    (void)processed;
-    (void)total;
+    (void)permille;
     return false;
+}
+
+static bool record_progress(void* context, uint16_t permille) {
+    uint16_t* last = context;
+    assert(permille <= 1000 && permille >= *last);
+    *last = permille;
+    return true;
 }
 
 static void test_merge_save_and_index_crc(Storage* storage, const char* directory) {
@@ -361,6 +257,131 @@ static void test_ambiguous_manifest_sync_retains_rows(Storage* storage, const ch
     seader_uhf_scan_file_close(file);
 }
 
+/* A long scan of a fixed tag population: the log must stay near one run of the unique tags,
+   and the work left at Stop must be a single bounded pass. */
+static void test_compaction_bounds_long_scan(Storage* storage, const char* directory) {
+    char base[128];
+    make_path(base, directory, "compact");
+    SeaderUhfScanFile* file = seader_uhf_scan_file_begin(storage, base);
+    assert(file);
+    SeaderUhfScanTable table;
+    seader_uhf_scan_table_init(&table);
+    const uint32_t population = 1000;
+    uint64_t expected_reads = 0;
+    uint32_t largest = 0, compactions = 0;
+    for(uint32_t batch = 0; batch < 600; batch++) {
+        uint32_t begin = (batch * 64u) % population;
+        for(uint32_t i = 0; i < 64; i++) {
+            uint8_t epc[12];
+            make_epc((begin + i) % population, epc);
+            assert(seader_uhf_scan_observe(&table, epc, 12, -50, NULL) == SeaderUhfScanOk);
+            expected_reads++;
+        }
+        assert(seader_uhf_scan_file_append_table(file, &table, 0) == SeaderUhfScanOk);
+        if(seader_uhf_scan_file_needs_compaction(file)) {
+            assert(table.used == 0);
+            uint64_t table_reads = table.reads;
+            assert(seader_uhf_scan_file_compact(file, &table, NULL, NULL) == SeaderUhfScanOk);
+            assert(table.used == 0 && table.reads == table_reads);
+            assert(!seader_uhf_scan_file_needs_compaction(file));
+            compactions++;
+        }
+        uint32_t bytes = 0;
+        seader_uhf_scan_file_base(file, NULL, &bytes);
+        if(bytes > largest) largest = bytes;
+    }
+    uint32_t tags = 0, bytes = 0;
+    seader_uhf_scan_file_base(file, &tags, &bytes);
+    assert(compactions > 40 && tags == population && bytes == 16u + population * 22u);
+    assert(largest == bytes);
+    storage->data_bytes_written = 0;
+    uint16_t progress = 0;
+    assert(seader_uhf_scan_file_finish(file, &table, record_progress, &progress) ==
+           SeaderUhfScanOk);
+    assert(progress >= 700);
+    /* One pass: no more than the unique set plus the few runs since the last compaction. */
+    assert(storage->data_bytes_written <= bytes + 64u);
+    uint64_t reads;
+    uint32_t unique;
+    bool complete, incomplete;
+    seader_uhf_scan_file_totals(file, &reads, &unique, NULL, &complete, &incomplete);
+    assert(reads == expected_reads && unique == population && complete && !incomplete);
+    SeaderUhfScanRecord row;
+    uint64_t total = 0;
+    for(uint32_t i = 0; i < unique; i++) {
+        assert(seader_uhf_scan_file_get_row(file, i, &row) == SeaderUhfScanOk);
+        total += row.count;
+    }
+    assert(total == expected_reads);
+    seader_uhf_scan_file_close(file);
+    /* A crash right after a compaction recovers the compacted log. */
+    file = seader_uhf_scan_file_recover(storage, base);
+    assert(file);
+    seader_uhf_scan_file_totals(file, &reads, &unique, NULL, &complete, NULL);
+    assert(reads == expected_reads && unique == population && complete);
+    seader_uhf_scan_file_close(file);
+}
+
+static void test_cancelled_compaction_keeps_log(Storage* storage, const char* directory) {
+    char base[128];
+    make_path(base, directory, "compact-cancel");
+    SeaderUhfScanFile* file = seader_uhf_scan_file_begin(storage, base);
+    assert(file);
+    SeaderUhfScanTable table;
+    seader_uhf_scan_table_init(&table);
+    for(uint32_t batch = 0; batch < SEADER_UHF_SCAN_MERGE_FANIN; batch++) {
+        add_range(&table, batch * 40u, batch * 40u + 64u, -40);
+        assert(seader_uhf_scan_file_append_table(file, &table, 0) == SeaderUhfScanOk);
+    }
+    assert(seader_uhf_scan_file_needs_compaction(file));
+    assert(seader_uhf_scan_file_compact(file, &table, cancel_merge, NULL) ==
+           SeaderUhfScanCancelled);
+    assert(seader_uhf_scan_file_needs_compaction(file));
+    assert(seader_uhf_scan_file_finish(file, &table, NULL, NULL) == SeaderUhfScanOk);
+    uint64_t reads;
+    uint32_t unique;
+    seader_uhf_scan_file_totals(file, &reads, &unique, NULL, NULL, NULL);
+    assert(reads == SEADER_UHF_SCAN_MERGE_FANIN * 64u);
+    assert(unique == (SEADER_UHF_SCAN_MERGE_FANIN - 1u) * 40u + 64u);
+    seader_uhf_scan_file_close(file);
+}
+
+/* Saving moves the files. A rename that fails part-way must leave the working scan whole. */
+static void test_save_moves_files_and_survives_failure(Storage* storage, const char* directory) {
+    for(unsigned failure = 1; failure <= 3; failure++) {
+        char base[128], saved[128], name[32];
+        assert(snprintf(name, sizeof(name), "move-%u", failure) > 0);
+        make_path(base, directory, name);
+        assert(snprintf(name, sizeof(name), "moved-%u", failure) > 0);
+        make_path(saved, directory, name);
+        SeaderUhfScanFile* file = seader_uhf_scan_file_begin(storage, base);
+        assert(file);
+        SeaderUhfScanTable table;
+        seader_uhf_scan_table_init(&table);
+        add_range(&table, 0, 50, -45);
+        assert(seader_uhf_scan_file_finish(file, &table, NULL, NULL) == SeaderUhfScanOk);
+        uint8_t tid[4] = {9, 8, 7, 6}, actual[32], length;
+        assert(seader_uhf_scan_file_set_tid(file, 3, tid, sizeof(tid)));
+        storage->renames_before_failure = failure;
+        assert(!seader_uhf_scan_file_save(file, saved));
+        storage->renames_before_failure = 0;
+        assert(access(saved, F_OK) != 0);
+        SeaderUhfScanRecord row;
+        assert(seader_uhf_scan_file_get_row(file, 49, &row) == SeaderUhfScanOk);
+        storage->data_bytes_written = 0;
+        assert(seader_uhf_scan_file_save(file, saved));
+        assert(storage->data_bytes_written == 0);
+        assert(seader_uhf_scan_file_get_row(file, 49, &row) == SeaderUhfScanOk);
+        assert(seader_uhf_scan_file_get_tid(file, 3, actual, &length) && length == 4);
+        seader_uhf_scan_file_close(file);
+        assert(seader_uhf_scan_file_recover(storage, base) == NULL);
+        file = seader_uhf_scan_file_open_saved(storage, saved);
+        assert(file);
+        assert(seader_uhf_scan_file_get_tid(file, 3, actual, &length) && length == 4);
+        seader_uhf_scan_file_close(file);
+    }
+}
+
 static void test_rebuild_completed_index(Storage* storage, const char* directory) {
     char base[128], index[128];
     make_path(base, directory, "reindex");
@@ -447,6 +468,9 @@ int main(void) {
     test_no_space_retains_table(&storage, directory);
     test_write_failures_retain_uncommitted_rows(&storage, directory);
     test_ambiguous_manifest_sync_retains_rows(&storage, directory);
+    test_compaction_bounds_long_scan(&storage, directory);
+    test_cancelled_compaction_keeps_log(&storage, directory);
+    test_save_moves_files_and_survives_failure(&storage, directory);
     test_rebuild_completed_index(&storage, directory);
     test_large_list(&storage, directory);
     remove_directory_contents(directory);

@@ -48,13 +48,31 @@ typedef struct {
     bool (*sync)(void* context);
 } SeaderUhfScanIo;
 
+#define SEADER_UHF_SCAN_MERGE_FANIN 12u
+#define SEADER_UHF_SCAN_MERGE_PAGE  256u
+
 typedef struct {
-    uint8_t input_page[4][512];
-    uint32_t input_page_start[4];
-    uint16_t input_page_valid[4];
+    uint32_t cursor;
+    uint32_t end;
+    uint32_t remaining;
+    SeaderUhfScanRecord current;
+    bool active;
+} SeaderUhfScanMergeCursor;
+
+// Sized to fit inside the table's entry area, so a merge borrows that memory
+// and leaves the table's counters and estimator untouched.
+typedef struct {
+    uint8_t input_page[SEADER_UHF_SCAN_MERGE_FANIN][SEADER_UHF_SCAN_MERGE_PAGE];
+    uint32_t input_page_start[SEADER_UHF_SCAN_MERGE_FANIN];
+    uint16_t input_page_valid[SEADER_UHF_SCAN_MERGE_FANIN];
+    SeaderUhfScanMergeCursor cursors[SEADER_UHF_SCAN_MERGE_FANIN];
     uint8_t output_page[512];
     uint16_t output_used;
 } SeaderUhfScanMergeWorkspace;
+
+_Static_assert(
+    sizeof(SeaderUhfScanMergeWorkspace) <= SEADER_UHF_SCAN_TABLE_CAP * SEADER_UHF_SCAN_ENTRY_BYTES,
+    "merge workspace must fit in the table entries");
 
 typedef enum {
     SeaderUhfScanOk,
@@ -66,6 +84,9 @@ typedef enum {
     SeaderUhfScanCorrupt,
     SeaderUhfScanCancelled,
 } SeaderUhfScanStatus;
+
+uint16_t seader_uhf_scan_crc16(const uint8_t* data, size_t len);
+uint32_t seader_uhf_scan_crc32_update(uint32_t crc, const uint8_t* data, size_t len);
 
 void seader_uhf_scan_table_init(SeaderUhfScanTable* table);
 SeaderUhfScanStatus seader_uhf_scan_observe(
@@ -92,6 +113,17 @@ SeaderUhfScanStatus seader_uhf_scan_stage_flush(
 void seader_uhf_scan_commit_flush(SeaderUhfScanTable* table, uint8_t count);
 SeaderUhfScanStatus
     seader_uhf_scan_run_scan(const SeaderUhfScanIo* io, uint32_t offset, SeaderUhfScanRun* run);
+// Reads and bounds-checks a run header only; `reads` is left at zero.
+SeaderUhfScanStatus
+    seader_uhf_scan_run_header(const SeaderUhfScanIo* io, uint32_t offset, SeaderUhfScanRun* run);
+// Verifies a run like run_scan and reports each record's offset. A false return stops the walk.
+typedef bool (*SeaderUhfScanRowVisit)(void* context, uint32_t row, uint32_t offset);
+SeaderUhfScanStatus seader_uhf_scan_run_visit(
+    const SeaderUhfScanIo* io,
+    uint32_t offset,
+    SeaderUhfScanRun* run,
+    SeaderUhfScanRowVisit visit,
+    void* context);
 SeaderUhfScanStatus seader_uhf_scan_record_at(
     const SeaderUhfScanIo* io,
     uint32_t offset,

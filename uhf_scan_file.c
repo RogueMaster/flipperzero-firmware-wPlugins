@@ -28,11 +28,20 @@ struct SeaderUhfScanFile {
     bool processing;
     bool saved;
     bool requires_recovery;
+    uint32_t base_bytes;
+    uint32_t base_count;
 };
 
 typedef struct {
     File* file;
     uint32_t position;
+    // Set on a merge source: reads report progress and may cancel the merge.
+    SeaderUhfScanProgress progress;
+    void* progress_context;
+    uint32_t total;
+    uint32_t done;
+    uint16_t scale;
+    bool cancelled;
 } FileIo;
 
 typedef struct {
@@ -59,13 +68,7 @@ static void put32(uint8_t* p, uint32_t v) {
 }
 
 static uint32_t crc32(const uint8_t* data, size_t len) {
-    uint32_t crc = 0xffffffffu;
-    for(size_t i = 0; i < len; i++) {
-        crc ^= data[i];
-        for(unsigned b = 0; b < 8; b++)
-            crc = (crc >> 1) ^ ((crc & 1u) ? 0xedb88320u : 0u);
-    }
-    return ~crc;
+    return ~seader_uhf_scan_crc32_update(0xffffffffu, data, len);
 }
 
 static bool file_crc32(File* file, uint32_t* result) {
@@ -77,26 +80,14 @@ static bool file_crc32(File* file, uint32_t* result) {
         size_t n = size - offset;
         if(n > sizeof(bytes)) n = sizeof(bytes);
         if(storage_file_read(file, bytes, n) != n) return false;
-        for(size_t i = 0; i < n; i++) {
-            crc ^= bytes[i];
-            for(unsigned b = 0; b < 8; b++)
-                crc = (crc >> 1) ^ ((crc & 1u) ? 0xedb88320u : 0u);
-        }
+        crc = seader_uhf_scan_crc32_update(crc, bytes, n);
         offset += n;
     }
     *result = ~crc;
     return true;
 }
 
-static uint16_t crc16(const uint8_t* data, size_t len) {
-    uint16_t crc = 0xffff;
-    for(size_t i = 0; i < len; i++) {
-        crc ^= (uint16_t)data[i] << 8;
-        for(unsigned bit = 0; bit < 8; bit++)
-            crc = (uint16_t)((crc << 1) ^ ((crc & 0x8000u) ? 0x1021u : 0u));
-    }
-    return crc;
-}
+#define crc16 seader_uhf_scan_crc16
 
 static bool path_make(char* out, size_t cap, const char* base, const char* suffix) {
     int n = snprintf(out, cap, "%s%s", base, suffix);
@@ -109,6 +100,16 @@ static bool file_read_at(void* context, uint32_t offset, uint8_t* out, size_t le
     io->position = offset;
     if(storage_file_read(io->file, out, len) != len) return false;
     io->position += len;
+    if(io->progress) {
+        io->done += len;
+        uint32_t done = io->done < io->total ? io->done : io->total;
+        /* Kilobytes keep this in 32 bits; the log is at most 8 MiB. */
+        uint16_t permille = (uint16_t)((done >> 10) * io->scale / ((io->total >> 10) + 1u));
+        if(!io->progress(io->progress_context, permille)) {
+            io->cancelled = true;
+            return false;
+        }
+    }
     return true;
 }
 
@@ -199,8 +200,13 @@ static bool manifest_matches(const SeaderUhfScanFile* session, const ManifestSta
            session->unique == state->unique && session->committed_reads == state->committed_reads;
 }
 
-static bool index_build(SeaderUhfScanFile* session);
-static bool index_valid(SeaderUhfScanFile* session);
+static SeaderUhfScanStatus index_walk(
+    SeaderUhfScanFile* session,
+    bool verify,
+    SeaderUhfScanProgress progress,
+    void* progress_context);
+#define index_build(session) (index_walk(session, false, NULL, NULL) == SeaderUhfScanOk)
+#define index_valid(session) (index_walk(session, true, NULL, NULL) == SeaderUhfScanOk)
 
 static bool manifest_write(SeaderUhfScanFile* session) {
     File* file = storage_file_alloc(session->storage);
@@ -295,6 +301,7 @@ static bool scan_prefix(SeaderUhfScanFile* s) {
     s->log_bytes = offset;
     s->run_count = count;
     s->committed_reads = reads;
+    s->base_bytes = count == 1 ? offset : 0;
     if(s->complete && count != 1 && count != 0) s->complete = false;
     if(s->complete && count == 1) {
         SeaderUhfScanRun run;
@@ -370,7 +377,7 @@ SeaderUhfScanFile* seader_uhf_scan_file_open_saved(Storage* storage, const char*
               path_make(s->index_path, sizeof(s->index_path), saved_path, ".idx") &&
               path_make(s->tid_path, sizeof(s->tid_path), saved_path, ".tid") &&
               path_make(s->data_path[0], sizeof(s->data_path[0]), saved_path, "");
-    uint8_t marker[MANIFEST_BYTES];
+    uint8_t marker[40];
     File* file = storage_file_alloc(storage);
     if(ok) ok = open_file(file, marker_path, FSAM_READ, FSOM_OPEN_EXISTING);
     if(ok) {
@@ -493,80 +500,104 @@ SeaderUhfScanStatus seader_uhf_scan_file_append_table(
     return SeaderUhfScanOk;
 }
 
-static bool index_build(SeaderUhfScanFile* s) {
-    File* index = storage_file_alloc(s->storage);
-    bool ok = open_file(index, s->index_path, FSAM_WRITE, FSOM_CREATE_ALWAYS);
-    if(ok && s->run_count) {
-        FileIo ctx = {.file = s->active, .position = (uint32_t)storage_file_tell(s->active)};
-        SeaderUhfScanIo io = make_io(&ctx);
-        uint32_t offset = 16;
-        for(uint32_t row = 0; row < s->unique && ok; row++) {
-            if(row % 16u == 0) {
-                uint8_t encoded[4];
-                put32(encoded, offset);
-                ok = storage_file_write(index, encoded, 4) == 4;
-            }
-            SeaderUhfScanRecord record;
-            uint32_t next = offset;
-            if(ok) ok = seader_uhf_scan_record_at(&io, offset, &record, &next) == SeaderUhfScanOk;
-            offset = next;
+typedef struct {
+    File* index;
+    SeaderUhfScanProgress progress;
+    void* progress_context;
+    uint32_t rows;
+    uint8_t pending[64];
+    uint8_t pending_used;
+    bool verify;
+    bool failed;
+    bool cancelled;
+} IndexWalk;
+
+static bool index_visit(void* context, uint32_t row, uint32_t offset) {
+    IndexWalk* walk = context;
+    if(row % 16u) return true;
+    if(walk->verify) {
+        uint8_t checkpoint[4];
+        walk->failed = storage_file_read(walk->index, checkpoint, 4) != 4 ||
+                       get32(checkpoint) != offset;
+    } else {
+        put32(walk->pending + walk->pending_used, offset);
+        walk->pending_used += 4;
+        if(walk->pending_used == sizeof(walk->pending)) {
+            walk->failed = storage_file_write(walk->index, walk->pending, walk->pending_used) !=
+                           walk->pending_used;
+            walk->pending_used = 0;
         }
     }
-    if(ok) ok = storage_file_sync(index);
-    if(storage_file_is_open(index)) storage_file_close(index);
-    storage_file_free(index);
-    return ok;
+    if(!walk->failed && walk->progress && row % 256u == 0 &&
+       !walk->progress(walk->progress_context, (uint16_t)(700u + row * 300u / walk->rows)))
+        walk->cancelled = true;
+    return !walk->failed && !walk->cancelled;
 }
 
-static bool index_valid(SeaderUhfScanFile* s) {
-    File* index = storage_file_alloc(s->storage);
-    bool ok = open_file(index, s->index_path, FSAM_READ, FSOM_OPEN_EXISTING);
-    if(ok) {
-        uint64_t expected_size = ((uint64_t)s->unique + 15u) / 16u * 4u;
-        ok = storage_file_size(index) == expected_size;
-        if(ok && s->run_count) {
-            FileIo ctx = {.file = s->active, .position = (uint32_t)storage_file_tell(s->active)};
-            SeaderUhfScanIo io = make_io(&ctx);
-            uint32_t offset = 16;
-            for(uint32_t row = 0; row < s->unique && ok; row++) {
-                if(row % 16u == 0) {
-                    uint8_t checkpoint[4];
-                    ok = storage_file_read(index, checkpoint, sizeof(checkpoint)) ==
-                             sizeof(checkpoint) &&
-                         get32(checkpoint) == offset;
-                }
-                SeaderUhfScanRecord record;
-                uint32_t next = offset;
-                if(ok)
-                    ok = seader_uhf_scan_record_at(&io, offset, &record, &next) == SeaderUhfScanOk;
-                offset = next;
-            }
-            if(ok) ok = offset == s->end;
-        }
-        storage_file_close(index);
-    }
-    storage_file_free(index);
-    return ok;
-}
-
-SeaderUhfScanStatus seader_uhf_scan_file_finish(
+/* One cached pass over the single final run: verifies it and writes or checks the index. */
+static SeaderUhfScanStatus index_walk(
     SeaderUhfScanFile* s,
-    SeaderUhfScanTable* table,
+    bool verify,
     SeaderUhfScanProgress progress,
     void* progress_context) {
-    if(!s || !table) return SeaderUhfScanInvalid;
-    if(s->requires_recovery) return SeaderUhfScanIoError;
-    if(s->complete) return SeaderUhfScanOk;
-    if(!s->processing && table->used) {
-        SeaderUhfScanStatus status = seader_uhf_scan_file_append_table(s, table, 0);
-        if(status != SeaderUhfScanOk) return status;
+    IndexWalk* walk = malloc(sizeof(IndexWalk));
+    if(!walk) return SeaderUhfScanIoError;
+    memset(walk, 0, sizeof(*walk));
+    walk->index = storage_file_alloc(s->storage);
+    walk->progress = progress;
+    walk->progress_context = progress_context;
+    walk->verify = verify;
+    SeaderUhfScanStatus status = open_file(
+                                     walk->index,
+                                     s->index_path,
+                                     verify ? FSAM_READ : FSAM_WRITE,
+                                     verify ? FSOM_OPEN_EXISTING : FSOM_CREATE_ALWAYS) ?
+                                     SeaderUhfScanOk :
+                                     SeaderUhfScanIoError;
+    uint32_t unique = 0;
+    if(status == SeaderUhfScanOk && s->run_count) {
+        FileIo ctx = {.file = s->active, .position = (uint32_t)storage_file_tell(s->active)};
+        SeaderUhfScanIo io = make_io(&ctx);
+        SeaderUhfScanRun run;
+        status = seader_uhf_scan_run_header(&io, 0, &run);
+        if(status == SeaderUhfScanOk) {
+            walk->rows = run.count;
+            status = seader_uhf_scan_run_visit(&io, 0, &run, index_visit, walk);
+        }
+        if(walk->cancelled)
+            status = SeaderUhfScanCancelled;
+        else if(walk->failed)
+            status = verify ? SeaderUhfScanCorrupt : SeaderUhfScanIoError;
+        if(status == SeaderUhfScanOk &&
+           (run.next_offset != s->end || run.reads != s->committed_reads))
+            status = SeaderUhfScanCorrupt;
+        unique = run.count;
     }
-    if(!s->processing) {
-        s->processing = true;
-        if(!manifest_write(s)) return SeaderUhfScanIoError;
+    if(status == SeaderUhfScanOk && !verify) {
+        if((walk->pending_used &&
+            storage_file_write(walk->index, walk->pending, walk->pending_used) !=
+                walk->pending_used) ||
+           !storage_file_sync(walk->index))
+            status = SeaderUhfScanIoError;
     }
-    SeaderUhfScanMergeWorkspace* workspace = (SeaderUhfScanMergeWorkspace*)table;
-    uint32_t pass = 0;
+    if(status == SeaderUhfScanOk && verify &&
+       storage_file_size(walk->index) != ((uint64_t)unique + 15u) / 16u * 4u)
+        status = SeaderUhfScanCorrupt;
+    if(status == SeaderUhfScanOk) s->unique = unique;
+    if(storage_file_is_open(walk->index)) storage_file_close(walk->index);
+    storage_file_free(walk->index);
+    free(walk);
+    return status;
+}
+
+/* Merges until one run is left, at most SEADER_UHF_SCAN_MERGE_FANIN runs a group. Each pass
+   writes the other data file and commits it through the manifest. */
+static SeaderUhfScanStatus merge_runs(
+    SeaderUhfScanFile* s,
+    SeaderUhfScanMergeWorkspace* workspace,
+    SeaderUhfScanProgress progress,
+    void* progress_context,
+    uint16_t scale) {
     while(s->run_count > 1) {
         if(!has_scratch_space(s, 0)) return SeaderUhfScanNoSpace;
         uint8_t destination = s->active_id ^ 1u;
@@ -576,17 +607,23 @@ SeaderUhfScanStatus seader_uhf_scan_file_finish(
             return SeaderUhfScanIoError;
         }
         FileIo source_ctx = {
-            .file = s->active, .position = (uint32_t)storage_file_tell(s->active)};
+            .file = s->active,
+            .position = (uint32_t)storage_file_tell(s->active),
+            .progress = progress,
+            .progress_context = progress_context,
+            .total = s->end,
+            .scale = scale};
         FileIo target_ctx = {.file = target, .position = 0};
         SeaderUhfScanIo source_io = make_io(&source_ctx), target_io = make_io(&target_ctx);
-        uint32_t source_offset = 0, output_offset = 0, output_runs = 0;
+        uint32_t source_offset = 0, output_offset = 0, output_runs = 0, output_count = 0;
         uint64_t output_reads = 0;
         SeaderUhfScanStatus status = SeaderUhfScanOk;
         while(source_offset < s->end) {
-            SeaderUhfScanRun runs[4];
+            SeaderUhfScanRun runs[SEADER_UHF_SCAN_MERGE_FANIN];
             size_t n = 0;
-            for(; n < 4 && source_offset < s->end; n++) {
-                status = seader_uhf_scan_run_scan(&source_io, source_offset, &runs[n]);
+            for(; n < SEADER_UHF_SCAN_MERGE_FANIN && source_offset < s->end; n++) {
+                /* Records carry their own CRC and the finished run is verified whole. */
+                status = seader_uhf_scan_run_header(&source_io, source_offset, &runs[n]);
                 if(status != SeaderUhfScanOk) break;
                 source_offset = runs[n].next_offset;
             }
@@ -602,12 +639,10 @@ SeaderUhfScanStatus seader_uhf_scan_file_finish(
             if(status != SeaderUhfScanOk) break;
             output_offset = merged.next_offset;
             output_runs++;
+            output_count = merged.count;
             output_reads += merged.reads;
-            if(progress && !progress(progress_context, pass, source_offset, s->end)) {
-                status = SeaderUhfScanCancelled;
-                break;
-            }
         }
+        if(source_ctx.cancelled) status = SeaderUhfScanCancelled;
         if(status == SeaderUhfScanOk && output_reads != s->committed_reads)
             status = SeaderUhfScanCorrupt;
         if(status == SeaderUhfScanOk && !storage_file_sync(target)) status = SeaderUhfScanIoError;
@@ -630,25 +665,63 @@ SeaderUhfScanStatus seader_uhf_scan_file_finish(
         }
         storage_file_close(s->active);
         storage_common_remove(s->storage, s->data_path[destination ^ 1u]);
-        if(!open_file(s->active, s->data_path[destination], FSAM_READ_WRITE, FSOM_OPEN_EXISTING))
+        if(!open_file(s->active, s->data_path[destination], FSAM_READ_WRITE, FSOM_OPEN_EXISTING)) {
+            s->requires_recovery = true;
             return SeaderUhfScanIoError;
-        pass++;
+        }
+        if(output_runs == 1) {
+            s->base_bytes = output_offset;
+            s->base_count = output_count;
+        }
     }
-    if(s->run_count) {
-        FileIo ctx = {.file = s->active, .position = (uint32_t)storage_file_tell(s->active)};
-        SeaderUhfScanIo io = make_io(&ctx);
-        SeaderUhfScanRun final;
-        if(seader_uhf_scan_run_scan(&io, 0, &final) != SeaderUhfScanOk ||
-           final.reads != s->committed_reads)
-            return SeaderUhfScanCorrupt;
-        s->unique = final.count;
+    return SeaderUhfScanOk;
+}
+
+bool seader_uhf_scan_file_needs_compaction(const SeaderUhfScanFile* s) {
+    return s && s->run_count >= SEADER_UHF_SCAN_MERGE_FANIN;
+}
+
+SeaderUhfScanStatus seader_uhf_scan_file_compact(
+    SeaderUhfScanFile* s,
+    SeaderUhfScanTable* table,
+    SeaderUhfScanProgress progress,
+    void* progress_context) {
+    if(!s || !table || table->used || s->complete || s->processing) return SeaderUhfScanInvalid;
+    if(s->requires_recovery) return SeaderUhfScanIoError;
+    return merge_runs(s, (SeaderUhfScanMergeWorkspace*)table, progress, progress_context, 1000);
+}
+
+void seader_uhf_scan_file_base(const SeaderUhfScanFile* s, uint32_t* tags, uint32_t* bytes) {
+    if(tags) *tags = s ? s->base_count : 0;
+    if(bytes) *bytes = s ? s->base_bytes : 0;
+}
+
+SeaderUhfScanStatus seader_uhf_scan_file_finish(
+    SeaderUhfScanFile* s,
+    SeaderUhfScanTable* table,
+    SeaderUhfScanProgress progress,
+    void* progress_context) {
+    if(!s || !table) return SeaderUhfScanInvalid;
+    if(s->requires_recovery) return SeaderUhfScanIoError;
+    if(s->complete) return SeaderUhfScanOk;
+    if(!s->processing && table->used) {
+        SeaderUhfScanStatus status = seader_uhf_scan_file_append_table(s, table, 0);
+        if(status != SeaderUhfScanOk) return status;
     }
-    if(!index_build(s)) return SeaderUhfScanIoError;
+    if(!s->processing) {
+        s->processing = true;
+        if(!manifest_write(s)) return SeaderUhfScanIoError;
+    }
+    SeaderUhfScanStatus status =
+        merge_runs(s, (SeaderUhfScanMergeWorkspace*)table, progress, progress_context, 700);
+    if(status == SeaderUhfScanOk) status = index_walk(s, false, progress, progress_context);
+    if(status != SeaderUhfScanOk) return status;
     s->complete = true;
     if(!manifest_write(s)) {
         s->complete = false;
         return SeaderUhfScanIoError;
     }
+    if(progress) progress(progress_context, 1000);
     return SeaderUhfScanOk;
 }
 
@@ -747,34 +820,6 @@ bool seader_uhf_scan_file_set_tid(
     return ok;
 }
 
-static bool copy_verify(File* source, File* target, uint64_t size) {
-    if(size > UINT32_MAX) return false;
-    uint8_t* scratch = malloc(1024);
-    if(!scratch) return false;
-    uint8_t* check = scratch + 512;
-    bool ok = true;
-    for(uint32_t position = 0; position < size && ok;) {
-        size_t n = size - position;
-        if(n > 512) n = 512;
-        ok = storage_file_seek(source, position, true) &&
-             storage_file_read(source, scratch, n) == n &&
-             storage_file_write(target, scratch, n) == n;
-        position += n;
-    }
-    if(ok) ok = storage_file_sync(target);
-    for(uint32_t position = 0; position < size && ok;) {
-        size_t n = size - position;
-        if(n > 512) n = 512;
-        ok = storage_file_seek(source, position, true) &&
-             storage_file_seek(target, position, true) &&
-             storage_file_read(source, scratch, n) == n &&
-             storage_file_read(target, check, n) == n && memcmp(scratch, check, n) == 0;
-        position += n;
-    }
-    free(scratch);
-    return ok;
-}
-
 bool seader_uhf_scan_file_save(SeaderUhfScanFile* s, const char* destination) {
     if(!s || !s->complete || s->saved || s->requires_recovery || !destination) return false;
     char index_destination[PATH_BYTES], marker_destination[PATH_BYTES];
@@ -788,64 +833,21 @@ bool seader_uhf_scan_file_save(SeaderUhfScanFile* s, const char* destination) {
        storage_file_exists(s->storage, marker_destination) ||
        storage_file_exists(s->storage, tid_destination))
         return false;
-    uint64_t total, free_bytes;
-    File* source_index = storage_file_alloc(s->storage);
-    if(!open_file(source_index, s->index_path, FSAM_READ, FSOM_OPEN_EXISTING)) {
-        storage_file_free(source_index);
-        return false;
+    uint32_t index_crc = 0;
+    File* file = storage_file_alloc(s->storage);
+    bool ok = open_file(file, s->index_path, FSAM_READ, FSOM_OPEN_EXISTING);
+    if(ok) {
+        ok = file_crc32(file, &index_crc);
+        storage_file_close(file);
     }
     bool have_tid = storage_file_exists(s->storage, s->tid_path);
-    File* source_tid = have_tid ? storage_file_alloc(s->storage) : NULL;
-    if(have_tid && !open_file(source_tid, s->tid_path, FSAM_READ, FSOM_OPEN_EXISTING)) {
-        storage_file_close(source_index);
-        storage_file_free(source_index);
-        storage_file_free(source_tid);
-        return false;
-    }
-    uint64_t needed = storage_file_size(s->active) + storage_file_size(source_index) +
-                      (have_tid ? storage_file_size(source_tid) : 0) + 4096u;
-    bool ok = storage_common_fs_info(s->storage, "/ext", &total, &free_bytes) == FSE_OK &&
-              free_bytes >= needed && storage_file_sync(s->active);
+    if(ok) ok = storage_file_sync(s->active);
+    /* The marker goes first: a saved list is the marker plus the files it names. The files are
+       then moved, not copied, so saving costs the same for any list size. */
     if(ok) {
-        File* target = storage_file_alloc(s->storage);
-        ok = open_file(target, destination, FSAM_READ_WRITE, FSOM_CREATE_NEW);
+        ok = open_file(file, marker_destination, FSAM_WRITE, FSOM_CREATE_NEW);
         if(ok) {
-            ok = copy_verify(s->active, target, s->end);
-            storage_file_close(target);
-        }
-        storage_file_free(target);
-    }
-    if(ok) {
-        File* target_index = storage_file_alloc(s->storage);
-        ok = open_file(target_index, index_destination, FSAM_READ_WRITE, FSOM_CREATE_NEW);
-        if(ok) {
-            ok = copy_verify(source_index, target_index, storage_file_size(source_index));
-            storage_file_close(target_index);
-        }
-        storage_file_free(target_index);
-    }
-    uint32_t index_crc = 0;
-    if(ok) ok = file_crc32(source_index, &index_crc);
-    storage_file_close(source_index);
-    storage_file_free(source_index);
-    if(ok && have_tid) {
-        File* target_tid = storage_file_alloc(s->storage);
-        ok = open_file(target_tid, tid_destination, FSAM_READ_WRITE, FSOM_CREATE_NEW);
-        if(ok) {
-            ok = copy_verify(source_tid, target_tid, storage_file_size(source_tid));
-            storage_file_close(target_tid);
-        }
-        storage_file_free(target_tid);
-    }
-    if(source_tid) {
-        storage_file_close(source_tid);
-        storage_file_free(source_tid);
-    }
-    if(ok) {
-        File* marker = storage_file_alloc(s->storage);
-        ok = open_file(marker, marker_destination, FSAM_WRITE, FSOM_CREATE_NEW);
-        if(ok) {
-            uint8_t data[MANIFEST_BYTES] = {0};
+            uint8_t data[40] = {0};
             memcpy(data, "SSV2", 4);
             put32(data + 4, s->unique);
             put32(data + 8, (uint32_t)s->committed_reads);
@@ -854,35 +856,39 @@ bool seader_uhf_scan_file_save(SeaderUhfScanFile* s, const char* destination) {
             data[20] = have_tid ? 1 : 0;
             put32(data + 24, index_crc);
             put32(data + 28, crc32(data, 28));
-            ok = storage_file_write(marker, data, sizeof(data)) == sizeof(data) &&
-                 storage_file_sync(marker);
-            storage_file_close(marker);
+            ok = storage_file_write(file, data, sizeof(data)) == sizeof(data) &&
+                 storage_file_sync(file);
+            storage_file_close(file);
         }
-        storage_file_free(marker);
     }
+    storage_file_free(file);
     if(!ok) {
-        storage_common_remove(s->storage, destination);
-        storage_common_remove(s->storage, index_destination);
         storage_common_remove(s->storage, marker_destination);
-        storage_common_remove(s->storage, tid_destination);
         return false;
     }
-    File* saved = storage_file_alloc(s->storage);
-    if(!open_file(saved, destination, FSAM_READ_WRITE, FSOM_OPEN_EXISTING)) {
-        storage_file_free(saved);
-        s->saved = true;
-        return true; /* The committed saved copy exists, even if reopening fails. */
-    }
     storage_file_close(s->active);
-    storage_common_remove(s->storage, s->data_path[s->active_id]);
-    storage_common_remove(s->storage, s->index_path);
-    storage_common_remove(s->storage, s->tid_path);
+    bool moved_data = storage_common_rename(s->storage, s->data_path[s->active_id], destination) ==
+                      FSE_OK;
+    bool moved_index = moved_data &&
+                       storage_common_rename(s->storage, s->index_path, index_destination) ==
+                           FSE_OK;
+    ok = moved_index &&
+         (!have_tid || storage_common_rename(s->storage, s->tid_path, tid_destination) == FSE_OK);
+    if(!ok) {
+        /* Put back what moved so the working scan is whole again. */
+        if(moved_index) storage_common_rename(s->storage, index_destination, s->index_path);
+        if(moved_data) storage_common_rename(s->storage, destination, s->data_path[s->active_id]);
+        storage_common_remove(s->storage, marker_destination);
+        if(!open_file(s->active, s->data_path[s->active_id], FSAM_READ_WRITE, FSOM_OPEN_EXISTING))
+            s->requires_recovery = true;
+        return false;
+    }
     storage_common_remove(s->storage, s->manifest_path);
-    storage_file_free(s->active);
-    s->active = saved;
     snprintf(s->data_path[s->active_id], PATH_BYTES, "%s", destination);
     snprintf(s->index_path, PATH_BYTES, "%s", index_destination);
     snprintf(s->tid_path, PATH_BYTES, "%s", tid_destination);
     s->saved = true;
+    /* The saved copy is committed even if reopening it for browsing fails. */
+    open_file(s->active, destination, FSAM_READ_WRITE, FSOM_OPEN_EXISTING);
     return true;
 }
