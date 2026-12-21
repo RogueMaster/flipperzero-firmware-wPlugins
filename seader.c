@@ -1921,7 +1921,8 @@ bool seader_uhf_scan_session_begin(Seader* seader) {
 
 void seader_uhf_scan_session_end(Seader* seader) {
     furi_assert(seader);
-    if(view_dispatcher_check_id(seader->view_dispatcher, SeaderViewUhfScan)) {
+    // check_id reports that an ID is free; remove the view only while registered.
+    if(!view_dispatcher_check_id(seader->view_dispatcher, SeaderViewUhfScan)) {
         view_dispatcher_remove_view(seader->view_dispatcher, SeaderViewUhfScan);
     }
     if(seader->plugin_uhf_scan && seader->uhf_scan_plugin_ctx) {
