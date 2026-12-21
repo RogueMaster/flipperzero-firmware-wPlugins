@@ -38,5 +38,10 @@ bool seader_uhf_scan_radio_read_tid(
 uint32_t seader_uhf_scan_radio_overruns(const SeaderUhfScanRadio* radio);
 uint32_t seader_uhf_scan_radio_invalid_frames(const SeaderUhfScanRadio* radio);
 bool seader_uhf_scan_radio_close(SeaderUhfScanRadio* radio);
+/* Seconds of an inventory the module has not answered at all. A live module reports every
+   round, tag or not. */
+uint8_t seader_uhf_scan_radio_silent_restarts(const SeaderUhfScanRadio* radio);
+/* True when the module can be left powered: RF-off is acknowledged and no select mask of
+   ours is left on it. */
 bool seader_uhf_scan_radio_is_off(const SeaderUhfScanRadio* radio);
 const char* seader_uhf_scan_radio_last_error(const SeaderUhfScanRadio* radio);

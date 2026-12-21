@@ -57,6 +57,11 @@ struct SeaderUhfScanRadio {
     bool profile_is_scan;
     bool scanning;
     bool stop_ack;
+    /* A select mask may be set on the module. It outlives the scan, and ordinary Read UHF
+       never clears it, so the module is not fit to leave powered until this is false. */
+    bool select_set;
+    /* Inventory restarts in a row that no byte answered. */
+    uint8_t silent_restarts;
     uint32_t last_rx_tick;
     const volatile bool* cancel;
     bool serial_acquired_ever;
@@ -500,8 +505,10 @@ size_t seader_uhf_scan_radio_drain(
         uint32_t now = furi_get_tick();
         if(processed) {
             radio->last_rx_tick = now;
+            radio->silent_restarts = 0;
         } else if(now - radio->last_rx_tick >= SILENCE_RESTART_MS) {
             const uint8_t repeat[] = {0x22, 0x27, 0x10};
+            if(radio->silent_restarts < 255U) radio->silent_restarts++;
             scan_tx(radio, 0x27, repeat, sizeof(repeat));
             radio->last_rx_tick = now;
         }
@@ -564,7 +571,8 @@ bool seader_uhf_scan_radio_stop(
 }
 
 bool seader_uhf_scan_radio_is_off(const SeaderUhfScanRadio* radio) {
-    return radio && (!radio->serial_acquired_ever || radio->rf_off_confirmed);
+    return radio &&
+           (!radio->serial_acquired_ever || (radio->rf_off_confirmed && !radio->select_set));
 }
 
 bool seader_uhf_scan_radio_restore(SeaderUhfScanRadio* radio) {
@@ -579,7 +587,10 @@ bool seader_uhf_scan_radio_clear_select(SeaderUhfScanRadio* radio) {
     if(!radio || radio->scanning) return false;
     const uint8_t no_select = 1;
     bool ok = scan_command_ok(radio, 0x12, &no_select, 1);
-    if(!ok) radio->last_error = "select clear";
+    if(ok)
+        radio->select_set = false;
+    else
+        radio->last_error = "select clear";
     return ok;
 }
 
@@ -592,6 +603,7 @@ bool seader_uhf_scan_radio_hunt(SeaderUhfScanRadio* radio, const uint8_t* epc, s
     uint8_t mask[38] = {1, 0, 0, 0, 0x20, (uint8_t)(select_len * 8U), 0};
     memcpy(mask + 7, epc, select_len);
     const uint8_t select = 0;
+    radio->select_set = true;
     if(!scan_command_ok(radio, 0x0C, mask, select_len + 7U) ||
        !scan_command_ok(radio, 0x12, &select, 1))
         goto failed;
@@ -622,6 +634,7 @@ bool seader_uhf_scan_radio_read_tid(
         seader_uhf_scan_radio_restore(radio);
         return false;
     }
+    radio->select_set = true;
     if(!scan_command_ok(radio, 0x0C, mask, epc_len + 7U) ||
        !scan_command_ok(radio, 0x12, &select, 1))
         goto cleanup;
@@ -671,6 +684,9 @@ uint32_t seader_uhf_scan_radio_overruns(const SeaderUhfScanRadio* radio) {
     return radio ? radio->overruns : 0;
 }
 
+uint8_t seader_uhf_scan_radio_silent_restarts(const SeaderUhfScanRadio* radio) {
+    return radio ? radio->silent_restarts : 0;
+}
 uint32_t seader_uhf_scan_radio_invalid_frames(const SeaderUhfScanRadio* radio) {
     return radio ? radio->parser.invalid_frames : 0;
 }
@@ -679,7 +695,7 @@ bool seader_uhf_scan_radio_close(SeaderUhfScanRadio* radio) {
     if(!radio || !radio->serial) return true;
     bool ok = true;
     if(radio->scanning || radio->profile_is_scan || !radio->rf_off_confirmed ||
-       radio->last_error) {
+       radio->select_set || radio->last_error) {
         if((radio->scanning || !radio->rf_off_confirmed) &&
            !seader_uhf_scan_radio_stop(radio, NULL, NULL))
             ok = false;

@@ -430,6 +430,8 @@ static bool step_seen;
 static bool exited;
 static unsigned rf_faults;
 static bool rf_confirmed;
+static bool model_incomplete_at_end;
+static bool early_exit_expected; /* the plugin leaves by itself before the script ends */
 static char sd_root[96];
 
 static void leave(void) {
@@ -514,7 +516,12 @@ static void run(const Step* steps, size_t count) {
     if(before_begin) before_begin();
     before_begin = NULL;
     assert(plugin->begin(scan));
-    assert(script_at == script_steps || exited);
+    /* An early exit must not pass for a finished script. */
+    if(script_at != script_steps && !(early_exit_expected && exited)) {
+        fprintf(stderr, "script stopped at step %zu of %zu\n", script_at, script_steps);
+        abort();
+    }
+    model_incomplete_at_end = ((ScanModel*)the_view->model)->incomplete;
     rf_confirmed = plugin->free(scan);
     scan = NULL;
     assert(!rx_callback);
@@ -595,7 +602,7 @@ static void test_scan_stop_list_save(void) {
 
 static void press_ok_early(void) {
     press(InputKeyOk);
-    press(InputKeyBack);
+    press(InputKeyDown);
 }
 
 static void check_still_live(void) {
@@ -641,7 +648,9 @@ static void test_back_cancels_starting(void) {
     wipe_sd();
     module.silent_command = 0x1D;
     delay_hook = back_while_starting;
+    early_exit_expected = true;
     RUN(((Step[]){{NULL, 0, KEY_NONE, NULL}}));
+    early_exit_expected = false;
     /* Without the cancel, eight silent sends would hold this screen for over two seconds. */
     assert(exited && tick < 11200U && rf_confirmed && rf_faults == 0U);
     assert(!sd_has("apps_data/seader/uhf_scan_current.manifest"));
@@ -894,6 +903,124 @@ static void test_list_tid_and_hunt(void) {
     assert(rf_confirmed && rf_faults == 0U);
 }
 
+static void add_hunt_noise(void) {
+    module.corrupt_every = 5;
+}
+
+static void check_hunt_held(void) {
+    assert(model()->state == ScanUiHunt && module.hunt_frames > 300U);
+    module.corrupt_every = 0;
+}
+
+/* Bad frames between good ones must not end a hunt, however long it lasts. */
+static void test_hunt_holds_through_noise(void) {
+    reset_world();
+    wipe_sd();
+    static const Step steps[] = {
+        {"Recent sightings", 1000, InputKeyDown, NULL},
+        {"OK Hunt this tag", 0, InputKeyOk, NULL},
+        {"Hunt selected tag", 0, KEY_NONE, add_hunt_noise},
+        {"Hunt selected tag", 20000, InputKeyBack, check_hunt_held},
+        /* The footer now shows the bad frames as lost, so the title is the marker. */
+        {"Recent sightings", 1000, InputKeyOk, check_still_live},
+        {"1/20 tags", 0, KEY_NONE, NULL},
+    };
+    RUN(steps);
+    assert(rf_confirmed && rf_faults == 0U && !model_incomplete_at_end);
+}
+
+static void ignore_select_commands(void) {
+    module.silent_command = 0x12;
+}
+
+static void leave_with_select_stuck(void) {
+    ignore_select_commands();
+    leave();
+}
+
+/* A select mask left on the module would make the next Read UHF see one tag only, and that
+   path never clears it. The host must be told so it cuts power. */
+static void test_stuck_select_cuts_power(void) {
+    reset_world();
+    wipe_sd();
+    static const Step from_live[] = {
+        {"Recent sightings", 1000, InputKeyDown, NULL},
+        {"OK Hunt this tag", 0, InputKeyOk, NULL},
+        {"Hunt selected tag", 500, InputKeyBack, ignore_select_commands},
+        {"UHF power cut", 0, InputKeyBack, NULL},
+    };
+    RUN(from_live);
+    assert(exited && rf_faults == 1U && !rf_confirmed && module.select_on);
+    uint64_t reads = 0;
+    committed(&reads, NULL);
+    assert(reads == module.frames && reads > 100U);
+
+    reset_world();
+    wipe_sd();
+    static const Step from_list[] = {
+        {"Recent sightings", 1000, InputKeyOk, NULL},
+        {"1/20 tags", 0, InputKeyOk, NULL},
+        {"> Hunt", 0, InputKeyOk, NULL},
+        {"Hunt selected tag", 500, KEY_NONE, leave_with_select_stuck},
+    };
+    RUN(from_list);
+    assert(rf_faults == 1U && !rf_confirmed && module.select_on);
+}
+
+static uint32_t died_at;
+static void lose_inventory_command(void) {
+    /* The module is alive but no longer running a round: one restart recovers it. */
+    module.running = false;
+    frames_at_check = module.frames;
+}
+
+static void kill_module(void) {
+    assert(model()->state == ScanUiLive && module.frames > frames_at_check + 100U);
+    module.dead = true;
+    died_at = tick;
+    frames_at_check = module.frames;
+}
+
+static void check_death_noticed(void) {
+    assert(tick - died_at < 30000U);
+}
+
+/* A module that stops answering ends the scan by itself, with the rows kept. */
+static void test_dead_module_mid_scan_is_noticed(void) {
+    reset_world();
+    wipe_sd();
+    static const Step steps[] = {
+        {"Recent sightings", 1000, KEY_NONE, lose_inventory_command},
+        {"Recent sightings", 3000, KEY_NONE, kill_module},
+        {"UHF power cut", 0, InputKeyBack, check_death_noticed},
+    };
+    RUN(steps);
+    assert(exited && rf_faults == 1U && !rf_confirmed);
+    uint64_t reads = 0;
+    committed(&reads, NULL);
+    assert(reads == frames_at_check);
+}
+
+static void press_back_early(void) {
+    press(InputKeyBack);
+}
+
+/* Back pressed before the recovery prompt must not cancel the scan started from it. */
+static void test_stale_back_does_not_cancel_after_prompt(void) {
+    reset_world();
+    wipe_sd();
+    static const Step interrupted[] = {{"Recent sightings", 1500, KEY_NONE, NULL}};
+    RUN(interrupted);
+    before_begin = press_back_early;
+    static const Step discard[] = {
+        {"Previous scan found", 0, InputKeyDown, NULL},
+        {"Recent sightings", 1000, InputKeyOk, check_still_live},
+        {"1/20 tags", 0, KEY_NONE, NULL},
+    };
+    RUN(discard);
+    assert(rf_confirmed && !exited);
+}
+
 int main(void) {
     snprintf(sd_root, sizeof(sd_root), "/tmp/seader-scan-plugin-%ld", (long)getpid());
     storage_mock_root = sd_root;
@@ -910,6 +1037,10 @@ int main(void) {
     test_interrupted_scan_is_offered_again();
     test_orphan_manifest_is_not_offered();
     test_list_tid_and_hunt();
+    test_hunt_holds_through_noise();
+    test_stuck_select_cuts_power();
+    test_dead_module_mid_scan_is_noticed();
+    test_stale_back_does_not_cancel_after_prompt();
     char command[160];
     snprintf(command, sizeof(command), "rm -rf '%s'", sd_root);
     assert(system(command) == 0);

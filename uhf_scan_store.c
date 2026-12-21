@@ -199,7 +199,15 @@ uint32_t seader_uhf_scan_unique_estimate(const SeaderUhfScanTable* table) {
     for(unsigned i = 0; i < SEADER_UHF_SCAN_HLL_REGISTERS; i++) {
         uint8_t rank = table->hll[i];
         if(!rank) empty++;
-        harmonic += rank >= 63 ? 0.0f : 1.0f / (float)(1ull << rank);
+        if(rank < 63) {
+            /* 2^-rank, built from its bits: converting a 64-bit integer to float would
+               pull the library's whole soft-float add and convert unit into the plugin. */
+            union {
+                uint32_t bits;
+                float value;
+            } power = {.bits = (uint32_t)(127U - rank) << 23U};
+            harmonic += power.value;
+        }
     }
     float estimate = (0.7213f / (1.0f + 1.079f / 512.0f)) * 512.0f * 512.0f / harmonic;
     if(estimate <= 1280.0f && empty) {

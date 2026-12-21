@@ -22,6 +22,7 @@
 #define SCAN_STACK_BYTES  3072U
 #define SCAN_RECENT       8U
 #define SCAN_LINK_LOST    32U
+#define SCAN_SILENT_LOST  4U
 #define SCAN_RF_MAY_BE_ON "UHF power cut: press Back"
 
 #ifdef SEADER_ENABLE_RESOURCE_TRANSITION_LOG
@@ -517,10 +518,12 @@ static void scan_observe(void* context, const SeaderUhfScanEvent* event) {
 }
 
 // Bad frames and overruns are counted and the parser resyncs. The link is given up only
-// when nothing valid arrives between many bad frames in a row.
+// when nothing valid arrives between many bad frames in a row, or the module stays
+// silent through several restarts of the inventory.
 static bool scan_link_lost(Scan* scan) {
     return seader_uhf_scan_radio_invalid_frames(scan->radio) - scan->invalid_base >=
-           SCAN_LINK_LOST;
+               SCAN_LINK_LOST ||
+           seader_uhf_scan_radio_silent_restarts(scan->radio) >= SCAN_SILENT_LOST;
 }
 
 static void scan_rf_unconfirmed(Scan* scan) {
@@ -785,6 +788,7 @@ static void scan_start_failed(Scan* scan) {
 static void scan_hunt_event(void* context, const SeaderUhfScanEvent* event) {
     Scan* scan = context;
     if(event->type != SeaderUhfScanEventTag) return;
+    scan->invalid_base = seader_uhf_scan_radio_invalid_frames(scan->radio);
     if(event->epc_len != scan->hunt_epc_len ||
        memcmp(event->epc, scan->hunt_epc, scan->hunt_epc_len))
         return;
@@ -850,6 +854,7 @@ static bool scan_live_hunt(Scan* scan) {
     if(ok && !scan->stop_requested) {
         ok = seader_uhf_scan_radio_start(scan->radio);
         scan->rf_active = ok;
+        scan->invalid_base = seader_uhf_scan_radio_invalid_frames(scan->radio);
     }
     if(!ok) scan->incomplete = true;
     return ok;
@@ -859,7 +864,7 @@ static void scan_live(Scan* scan) {
     // Keys pressed on an earlier screen must not stop the scan as it starts.
     if(!scan->stop_requested) furi_message_queue_reset(scan->actions);
     scan_model_state(scan, ScanUiLive, NULL);
-    while(!scan->stop_requested && !scan->failed) {
+    while(!scan->stop_requested && !scan->shutting_down && !scan->failed) {
         seader_uhf_scan_radio_drain(scan->radio, scan_observe, scan, 512U);
         if(scan->incomplete || scan_link_lost(scan)) {
             scan->incomplete = true;
@@ -944,6 +949,8 @@ static void scan_live(Scan* scan) {
         }
     }
     scan->pick = false;
+    // Closing a radio that has stopped answering takes many seconds of retries.
+    if(scan->incomplete) scan_processing(scan, "Stopping radio");
     scan_trace_heap("before scan radio end");
     bool rf_off = scan_radio_end(scan);
     scan_trace_heap("after scan radio end");
@@ -1155,8 +1162,10 @@ static int32_t scan_worker(void* context) {
     if(!scan_begin_storage(scan)) {
         scan_set_error(scan, "SD card unavailable");
     } else if(scan->recovered) {
-        // A key pressed before the prompt appeared must not answer it.
+        // A key pressed before the prompt appeared must not answer it, nor cancel what
+        // the prompt goes on to start.
         furi_message_queue_reset(scan->actions);
+        scan->stop_requested = false;
         scan_model_state(scan, ScanUiRecovery, NULL);
         ScanAction action;
         while(!scan->shutting_down) {

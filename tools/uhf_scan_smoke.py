@@ -410,7 +410,8 @@ def soak(args, directory, index):
         (directory / "soak.json").write_text(json.dumps(samples, indent=2) + "\n")
         if "recent sightings" not in text.lower() and "saving batch" not in text.lower():
             raise RuntimeError(f"scan left the live screen during soak: {text!r}")
-        if reads is not None and (last_reads is None or reads > last_reads):
+        # Any change counts: OCR misreads a digit now and then, so "higher" is not reliable.
+        if reads is not None and reads != last_reads:
             last_reads, last_progress = reads, time.monotonic()
         elif time.monotonic() - last_progress > 120:
             raise RuntimeError(f"no new reads for two minutes; last OCR: {text!r}")
