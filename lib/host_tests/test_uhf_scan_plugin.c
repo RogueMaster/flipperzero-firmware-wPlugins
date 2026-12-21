@@ -621,7 +621,7 @@ static void test_dead_module_leaves_no_log(void) {
     reset_world();
     wipe_sd();
     module.dead = true;
-    static const Step steps[] = {{"UHF power cut", 0, InputKeyBack, NULL}};
+    static const Step steps[] = {{"RF may be on", 0, InputKeyBack, NULL}};
     RUN(steps);
     /* RF-off was never acknowledged: the host is told at once and again on free. */
     assert(exited && rf_faults == 1U && !rf_confirmed);
@@ -806,7 +806,7 @@ static void test_unconfirmed_rf_off_cuts_power_and_keeps_rows(void) {
     wipe_sd();
     static const Step steps[] = {
         {"Recent sightings", 1000, InputKeyOk, silence_rf_off},
-        {"UHF power cut", 0, InputKeyBack, NULL},
+        {"RF may be on", 0, InputKeyBack, NULL},
     };
     RUN(steps);
     assert(exited && rf_faults == 1U && !rf_confirmed);
@@ -947,7 +947,7 @@ static void test_stuck_select_cuts_power(void) {
         {"Recent sightings", 1000, InputKeyDown, NULL},
         {"OK Hunt this tag", 0, InputKeyOk, NULL},
         {"Hunt selected tag", 500, InputKeyBack, ignore_select_commands},
-        {"UHF power cut", 0, InputKeyBack, NULL},
+        {"RF may be on", 0, InputKeyBack, NULL},
     };
     RUN(from_live);
     assert(exited && rf_faults == 1U && !rf_confirmed && module.select_on);
@@ -992,7 +992,7 @@ static void test_dead_module_mid_scan_is_noticed(void) {
     static const Step steps[] = {
         {"Recent sightings", 1000, KEY_NONE, lose_inventory_command},
         {"Recent sightings", 3000, KEY_NONE, kill_module},
-        {"UHF power cut", 0, InputKeyBack, check_death_noticed},
+        {"RF may be on", 0, InputKeyBack, check_death_noticed},
     };
     RUN(steps);
     assert(exited && rf_faults == 1U && !rf_confirmed);

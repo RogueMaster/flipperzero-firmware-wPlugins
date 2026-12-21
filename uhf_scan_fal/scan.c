@@ -23,7 +23,9 @@
 #define SCAN_RECENT       8U
 #define SCAN_LINK_LOST    32U
 #define SCAN_SILENT_LOST  4U
-#define SCAN_RF_MAY_BE_ON "UHF power cut: press Back"
+// Board power is cut, but a USB cable keeps feeding the module: on the bench it still
+// answers with the enable pin low. So the text asks for the cable to be pulled.
+#define SCAN_RF_MAY_BE_ON "RF may be on: unplug USB"
 
 #ifdef SEADER_ENABLE_RESOURCE_TRANSITION_LOG
 static void scan_trace_heap(const char* stage) {
