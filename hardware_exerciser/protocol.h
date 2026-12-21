@@ -40,6 +40,7 @@
 #define HX_CAP_UHF_PROBE        (1UL << 18)
 #define HX_CAP_UHF_BRIDGE       (1UL << 19)
 #define HX_CAP_UHF_NO5V_TEST    (1UL << 20)
+#define HX_CAP_SD_BENCHMARK     (1UL << 21)
 
 /* Opcodes carried in byte 3 of the HX payload header. */
 typedef enum {
@@ -63,6 +64,7 @@ typedef enum {
     HxOpcodeUhfProbe = 0x51,
     HxOpcodeUhfBridgeControl = 0x52,
     HxOpcodeUhfNo5vTest = 0x53,
+    HxOpcodeSdBenchmark = 0x60,
     HxOpcodeQuit = 0x7e,
     HxOpcodeAbort = 0x7f,
 } HxOpcode;

@@ -1,6 +1,7 @@
 #include "gpio.h"
 #include "log.h"
 #include "protocol.h"
+#include "sd_bench.h"
 
 #include <cli/cli_vcp.h>
 #include <expansion/expansion.h>
@@ -403,7 +404,8 @@ static const uint32_t he_caps =
     HX_CAP_HF15693_SCAN | HX_CAP_HF15693_TXRX | HX_CAP_LF_READ_DECODED | HX_CAP_GPIO_LIST_PINS |
     HX_CAP_GPIO_CONFIGURE | HX_CAP_GPIO_WRITE | HX_CAP_GPIO_READ | HX_CAP_GPIO_READ_ANALOG |
     HX_CAP_GPIO_VECTOR | HX_CAP_GPIO_RESET | HX_CAP_QUIT | HX_CAP_BOARD_SNAPSHOT |
-    HX_CAP_UHF_POWER | HX_CAP_UHF_PROBE | HX_CAP_UHF_BRIDGE | HX_CAP_UHF_NO5V_TEST;
+    HX_CAP_UHF_POWER | HX_CAP_UHF_PROBE | HX_CAP_UHF_BRIDGE | HX_CAP_UHF_NO5V_TEST |
+    HX_CAP_SD_BENCHMARK;
 
 static const uint8_t he_uhf_cmd_hw_version[] = {0xBB, 0x00, 0x03, 0x00, 0x01, 0x00, 0x04, 0x7E};
 static const uint8_t he_uhf_cmd_sw_version[] = {0xBB, 0x00, 0x03, 0x00, 0x01, 0x01, 0x05, 0x7E};
@@ -3047,6 +3049,9 @@ static HxStatus he_dispatch_request(
         status = he_handle_uhf_bridge_control(app, request, out, out_cap, out_len);
     } else if(request->opcode == HxOpcodeUhfNo5vTest) {
         status = he_handle_uhf_no5v_test(app, request, out, out_cap, out_len);
+    } else if(request->opcode == HxOpcodeSdBenchmark) {
+        status = request->body_len == 0U ? he_sd_benchmark(out, out_cap, out_len) :
+                                           HxStatusInvalidRequest;
     } else if(request->opcode == HxOpcodeGpioConfigure) {
         status = he_handle_gpio_configure(app, request, out, out_cap, out_len);
     } else if(request->opcode == HxOpcodeGpioWrite) {
