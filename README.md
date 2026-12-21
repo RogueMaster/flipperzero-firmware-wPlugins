@@ -5,7 +5,7 @@ built-in CC1101 sub-GHz radio — or an **external CC1101 module** on the GPIO h
 
 Developed by OK1CHP, inspired by [twatch-rs41](https://github.com/yeckel/twatch-rs41).
 
-Silviu (YO6SAY) contributed 10 kHz tuning and Auto Hunt.
+YO6SAY contributed 10 kHz tuning and Auto Hunt.
 
 
 ## Features
