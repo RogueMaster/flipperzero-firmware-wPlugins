@@ -3,6 +3,7 @@
 #include "munit.h"
 #include "uhf_frame.h"
 #include "uhf_scan_protocol.h"
+#include "uhf_scan_rf_state.h"
 #include "vector_hex.h"
 
 static size_t make_notice(uint8_t* out, const uint8_t* epc, size_t epc_len, int8_t rssi) {
@@ -138,11 +139,47 @@ static MunitResult test_errors_and_unknown_frame(const MunitParameter params[], 
     return MUNIT_OK;
 }
 
+typedef struct {
+    const bool* replies;
+    size_t reply_count;
+    size_t calls;
+} RfOffReplies;
+
+static bool rf_off_reply(void* context) {
+    RfOffReplies* replies = context;
+    if(replies->calls >= replies->reply_count) return false;
+    return replies->replies[replies->calls++];
+}
+
+static MunitResult test_rf_off_ack_state(const MunitParameter params[], void* fixture) {
+    (void)params;
+    (void)fixture;
+    const bool missing[] = {false, false, false};
+    RfOffReplies replies = {missing, 3U, 0U};
+    bool confirmed = true;
+    munit_assert_false(seader_uhf_scan_confirm_rf_off(&confirmed, rf_off_reply, &replies));
+    munit_assert_false(confirmed);
+    munit_assert_size(replies.calls, ==, 3U);
+
+    const bool delayed[] = {false, false, true};
+    replies = (RfOffReplies){delayed, 3U, 0U};
+    munit_assert_true(seader_uhf_scan_confirm_rf_off(&confirmed, rf_off_reply, &replies));
+    munit_assert_true(confirmed);
+    munit_assert_size(replies.calls, ==, 3U);
+
+    const bool immediate[] = {true};
+    replies = (RfOffReplies){immediate, 1U, 0U};
+    munit_assert_true(seader_uhf_scan_confirm_rf_off(&confirmed, rf_off_reply, &replies));
+    munit_assert_size(replies.calls, ==, 1U);
+    return MUNIT_OK;
+}
+
 static MunitTest test_uhf_scan_protocol_cases[] = {
     {(char*)"/captured-tag-stop", test_captured_tag_and_stop, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/max-epc-noise", test_max_epc_and_noise, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/corrupt-recovery", test_corrupt_and_oversize_recovery, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/errors-unknown", test_errors_and_unknown_frame, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {(char*)"/rf-off-ack-state", test_rf_off_ack_state, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {NULL, NULL, NULL, NULL, 0, NULL},
 };
 

@@ -212,7 +212,9 @@ App(
     apptype=FlipperAppType.PLUGIN,
     entry_point="plugin_uhf_scan_ep",
     requires=["seader"],
-    cdefines=diagnostic_defines + retail_log_defines,
+    cdefines=diagnostic_defines
+    + retail_log_defines
+    + (["SEADER_SCAN_RADIO_TRACE"] if os.getenv("SEADER_SCAN_RADIO_TRACE") == "1" else []),
     sources=[
         "uhf_scan_fal/scan.c",
         "uhf_scan_protocol.c",
