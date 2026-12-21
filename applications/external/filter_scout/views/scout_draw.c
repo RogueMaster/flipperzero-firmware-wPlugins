@@ -117,6 +117,15 @@ void scout_draw_glyph(Canvas* canvas, ScoutGlyph glyph, int32_t x, int32_t y) {
         canvas_draw_line(canvas, x + 7, y + 1, x + 1, y + 7);
         canvas_draw_line(canvas, x + 8, y + 1, x + 2, y + 7);
         break;
+    case ScoutGlyphLock: // padlock, its keyhole left open
+        canvas_draw_line(canvas, x + 3, y, x + 5, y);
+        canvas_draw_line(canvas, x + 2, y + 1, x + 2, y + 3);
+        canvas_draw_line(canvas, x + 6, y + 1, x + 6, y + 3);
+        canvas_draw_box(canvas, x + 1, y + 4, 7, 2);
+        canvas_draw_box(canvas, x + 1, y + 6, 3, 2);
+        canvas_draw_box(canvas, x + 5, y + 6, 3, 2);
+        canvas_draw_line(canvas, x + 1, y + 8, x + 7, y + 8);
+        break;
     case ScoutGlyphNone:
     default:
         break;

@@ -72,7 +72,8 @@ static inline void app_grid_icon_normalize(
     // FAP icons already use App Grid's 10 x 10 packing.
     if(source && src_w == APP_GRID_ICON_SIDE && src_h == APP_GRID_ICON_SIDE) {
         memcpy(icon, source, APP_GRID_ICON_BYTES);
-        for(size_t row = 0; row < APP_GRID_ICON_SIDE; row++) icon[row * 2 + 1] &= 3U;
+        for(size_t row = 0; row < APP_GRID_ICON_SIDE; row++)
+            icon[row * 2 + 1] &= 3U;
         return;
     }
     memset(icon, 0, APP_GRID_ICON_BYTES);
@@ -136,7 +137,8 @@ static inline void app_grid_icon_draw(
     int32_t scale) {
     const uint32_t width = icon_animation_get_width(animation);
     const uint32_t height = icon_animation_get_height(animation);
-    if(!width || !height || app_grid_icon_frame_bytes(width, height) > APP_GRID_ICON_DECODE_BYTES) return;
+    if(!width || !height || app_grid_icon_frame_bytes(width, height) > APP_GRID_ICON_DECODE_BYTES)
+        return;
 
     uint8_t* source;
     const uint8_t* frame = icon_get_frame_data(animation->icon, animation->frame);
@@ -157,8 +159,8 @@ static inline void app_grid_icon_draw(
 #include <m-list.h>
 #include <string.h>
 
-#define SHELF_RM_REV "c164941f15c7398edb42737be626983362254900"
-#define SHELF_MAX_ITEMS 1025U
+#define SHELF_RM_REV         "c164941f15c7398edb42737be626983362254900"
+#define SHELF_MAX_ITEMS      1025U
 #define SHELF_MAX_CATEGORIES 48U
 
 typedef struct {
@@ -237,8 +239,9 @@ static ShelfCategory shelf_category_for_path(const char* path, bool game) {
        !shelf_category_compare((ShelfCategory){start, 5}, SHELF_CATEGORY("Games"))) {
         start = end + 1;
         end = strchr(start, '/');
-    } else if(game && end && end - start == 4 &&
-              !shelf_category_compare((ShelfCategory){start, 4}, SHELF_CATEGORY("GPIO"))) {
+    } else if(
+        game && end && end - start == 4 &&
+        !shelf_category_compare((ShelfCategory){start, 4}, SHELF_CATEGORY("GPIO"))) {
         const char* child_end = strchr(end + 1, '/');
         if(child_end && child_end != end + 1) {
             start = end + 1;
@@ -320,7 +323,8 @@ static bool shelf_catalog_update(const MenuModel* model) {
         // apps_list here: the Loader's paged appends update it separately.
         for(size_t i = shelf_catalog.item_count; i < model->count; i++) {
             const MenuItem* item = &model->items[i];
-            const char* path = item->callback_context == owner && item->index < context.game_path_count ?
+            const char* path = item->callback_context == owner &&
+                                       item->index < context.game_path_count ?
                                    context.game_paths[item->index] :
                                    NULL;
             shelf_catalog_append(i, shelf_category_for_path(path, true));
@@ -343,7 +347,8 @@ static bool shelf_catalog_update(const MenuModel* model) {
                     ShelfRmMenuApp app;
                     memcpy(&app, ShelfRmMenuAppList_cref(iterator), sizeof(app));
                     // Verify the exact label pointer borrowed by the stock Loader.
-                    if(app.name == item->label) category = shelf_category_for_path(app.path, false);
+                    if(app.name == item->label)
+                        category = shelf_category_for_path(app.path, false);
                 }
             }
             shelf_catalog.category[i] = shelf_category_id(category);
@@ -386,8 +391,8 @@ static AppGridShelfPage app_grid_shelf_page(const MenuModel* model) {
         page.current.first = page.index * SHELF_ITEMS;
         page.current.end = MIN(page.current.first + SHELF_ITEMS, model->count);
         if(page.index) {
-            page.previous = (AppGridShelfRow){
-                page.current.first - SHELF_ITEMS, page.current.first};
+            page.previous =
+                (AppGridShelfRow){page.current.first - SHELF_ITEMS, page.current.first};
         }
         if(page.current.end < model->count) {
             page.next = (AppGridShelfRow){
@@ -433,7 +438,8 @@ static size_t app_grid_shelf_position(const AppGridShelfPage* page, size_t index
 }
 
 static void app_grid_shelf_label(size_t position, char label[32]) {
-    const ShelfCategory category = shelf_catalog.names[shelf_catalog.category[shelf_catalog.order[position]]];
+    const ShelfCategory category =
+        shelf_catalog.names[shelf_catalog.category[shelf_catalog.order[position]]];
     size_t length = MIN(category.length, 31u);
     // Don't split a UTF-8 character at the edge of a long folder name.
     while(length < category.length && length &&

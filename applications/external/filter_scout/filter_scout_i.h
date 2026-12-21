@@ -88,9 +88,12 @@ void filter_scout_view_callback(void* context, uint32_t event);
  *  it, or say why not in a dialog. @return whether the scan scene can follow. */
 bool filter_scout_scan_start(FilterScoutApp* app, const char* path);
 
-/** A menu of the reader's filters, then one row for extra_page: the Detail page of a row.
- *  @return false past the last row. */
-bool filter_scout_row_page(ScoutReader reader, uint32_t row, uint32_t extra_page, uint32_t* page);
+/** Whether the last scan ran a dump the user picked, not Scan reader's built-in one. */
+bool filter_scout_scan_own_dump(const FilterScoutApp* app);
+
+/** A menu of filters (SCOUT_FILTER_BIT flags), then one row for extra_page: the Detail page of
+ *  a row. @return false past the last row. */
+bool filter_scout_row_page(uint32_t filters, uint32_t row, uint32_t extra_page, uint32_t* page);
 
 /** An OK-only dialog: why something can't start. */
 void filter_scout_error_dialog(FilterScoutApp* app, const char* header, const char* text);

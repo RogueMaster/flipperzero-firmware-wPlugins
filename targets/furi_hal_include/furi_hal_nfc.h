@@ -469,6 +469,17 @@ void furi_hal_nfc_iso14443a_listener_set_raw_rx_parity(bool enable);
 bool furi_hal_nfc_iso14443a_listener_is_raw_rx_parity(void);
 
 /**
+ * @brief Check whether a WUPA woke the ISO14443-3A listener from HALT (ACTIVE* state).
+ *
+ * A card woken from HALT goes back to HALT on an error, but GOTO_SENSE
+ * (furi_hal_nfc_listener_idle()) takes the chip from ACTIVE* to IDLE: use
+ * furi_hal_nfc_listener_sleep() then.
+ *
+ * @returns true if the chip is in ACTIVE*.
+ */
+bool furi_hal_nfc_iso14443a_listener_is_woken_from_halt(void);
+
+/**
  * @brief Report the reader frames the chip receives and leaves unanswered in listener mode.
  *
  * Outside ACTIVE the chip runs the anticollision by itself and drops any other frame without
@@ -483,6 +494,9 @@ void furi_hal_nfc_iso14443a_listener_set_unanswered_rx(bool enable);
 
 /**
  * @brief Transmit ISO14443 (Type A) frame with custom parity bits in listener mode.
+ *
+ * Transparent mode latches no field-off IRQ, so the next furi_hal_nfc_listener_wait_event() checks
+ * the field and reports FuriHalNfcEventFieldOff if it is gone.
  *
  * @param[in] tx_data pointer to a byte array containing the data to be transmitted.
  * @param[in] tx_parity pointer to a (bit-packed) byte array containing the parity to be transmitted.

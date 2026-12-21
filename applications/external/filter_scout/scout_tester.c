@@ -14,7 +14,7 @@
 #define SCOUT_TESTER_CASCADE_TAG   (0x88U)
 #define SCOUT_TESTER_SAK_CASCADE   (0x04U)
 #define SCOUT_TESTER_SELECT_TRIES  (2U) // a slow emulator may need a second field cycle
-#define SCOUT_TESTER_READER_REQAS  (2U) // the reader polls again when the ATQA is missing
+#define SCOUT_TESTER_READER_REQAS  (2U) // the selected tag ignores the first
 #define SCOUT_TESTER_PAUSE_REQAS   (3U)
 #define SCOUT_TESTER_OFF_MS        (50U)
 #define SCOUT_TESTER_SWEEP_OFF_MS  (10U)
@@ -183,14 +183,12 @@ static ScoutTagReply
 // What a run sends to the selected tag; it keeps the reply that scores it
 typedef void (*ScoutTesterSend)(ScoutTester* tester, ScoutTagRun* run);
 
-// Iron Logic, right after the select: HALT's first byte alone
-static void scout_tester_send_emu(ScoutTester* tester, ScoutTagRun* run) {
-    scout_tester_short_frame(tester, MF_CLASSIC_CMD_HALT_MSB, &run->reply);
-}
-
-// Then 40(7), as the reader sends it: Zero answers it only after the 50
+// Iron Logic, right after the select: HALT's first byte alone, then 40(7), as the reader sends
+// them: Zero answers the 40 only after the 50. Any reply to the 50 ends the run, as the reader
+// stops there
 static void scout_tester_send_il_gen1(ScoutTester* tester, ScoutTagRun* run) {
-    scout_tester_send_emu(tester, run);
+    scout_tester_short_frame(tester, MF_CLASSIC_CMD_HALT_MSB, &run->reply);
+    if(run->reply.reply != ScoutTagReplyNone) return;
     scout_tester_short_frame(tester, SCOUT_CMD_GEN1, &run->reply);
 }
 
@@ -334,15 +332,14 @@ static void scout_tester_probe(ScoutTester* tester, size_t reqas, ScoutTagPauseR
         tester->rx);
 }
 
-// The reader's flow: select, 50(7), 40(7), the probe, then its next poll
+// OTP 1 alone's flow: select, the probe, then its next poll. With Gen1 on, the reader's 50(7)
+// and 40(7) take the first REQA's place: a tag that keys on the 50 gets through there
 static void scout_tester_otp1(ScoutTester* tester, ScoutTagPauseRun* run) {
     for(size_t i = 0; i < SCOUT_TESTER_SELECT_TRIES; i++) {
         memset(run, 0, sizeof(ScoutTagPauseRun));
         if(scout_poller_field_on()) {
             run->selected = scout_tester_reselect(tester);
             if(run->selected) {
-                ScoutTagRun ignored;
-                scout_tester_send_il_gen1(tester, &ignored);
                 scout_tester_probe(tester, SCOUT_TESTER_READER_REQAS, run);
                 run->recover_atqa = scout_tester_reqa(tester);
                 scout_tester_keep(
@@ -579,7 +576,6 @@ static const char* scout_tester_sweep_state(const ScoutTagSweep* sweep, const ch
 }
 
 static void scout_tester_log_iron_logic(const ScoutTagTest* test) {
-    const ScoutTagScore emu = scout_tag_score(test, ScoutFilterIlEmu);
     const ScoutTagScore gen1 = scout_tag_score(test, ScoutFilterIlGen1);
     const ScoutTagScore otp1 = scout_tag_score(test, ScoutFilterIlOtp1);
     const ScoutTagScore pause = scout_tag_sees_pause(test);
@@ -599,10 +595,8 @@ static void scout_tester_log_iron_logic(const ScoutTagTest* test) {
         mf3.rats);
     FURI_LOG_I(
         TAG,
-        "EMU %u/%u, Gen1 %u/%u, OTP1 %u/%u, sees pause %u/%u, nT last step %u (%s), early %u "
-        "in %u, SAK %u (%s)",
-        emu.k,
-        emu.n,
+        "Gen1 %u/%u, OTP1 %u/%u, sees pause %u/%u, nT last step %u (%s), early %u in %u, SAK "
+        "%u (%s)",
         gen1.k,
         gen1.n,
         otp1.k,
@@ -641,8 +635,6 @@ static void scout_tester_run_vizit(ScoutTester* tester) {
 
 static void scout_tester_run_iron_logic(ScoutTester* tester) {
     ScoutTagTest* test = tester->test;
-    scout_tester_runs(tester, scout_tester_send_emu, test->emu);
-    scout_tester_tested(tester, ScoutFilterIlEmu);
     scout_tester_runs(tester, scout_tester_send_il_gen1, test->il_gen1);
     scout_tester_tested(tester, ScoutFilterIlGen1);
 

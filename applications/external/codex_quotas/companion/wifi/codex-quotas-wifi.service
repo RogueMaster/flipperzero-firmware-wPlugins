@@ -1,0 +1,16 @@
+[Unit]
+Description=Codex Quotas LAN Wi-Fi relay
+
+[Service]
+Type=simple
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+EnvironmentFile=%h/.config/codex-quotas-wifi/network.env
+WorkingDirectory=%h/codex-quotas-wifi
+ExecStart=/usr/bin/python3 %h/codex-quotas-wifi/relais_wifi.py --bind ${RELAY_BIND} --config %h/.config/codex-quotas-wifi
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+
+[Install]
+WantedBy=default.target

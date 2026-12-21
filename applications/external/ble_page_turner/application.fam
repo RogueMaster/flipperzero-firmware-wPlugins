@@ -1,0 +1,14 @@
+App(
+    appid="ble_page_turner",
+    name="BLE Page Turner",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="ble_page_turner_app",
+    stack_size=4 * 1024,
+    fap_icon="ble_page_turner.png",
+    sources=["ble_page_turner.c", "bpt_profile.c"],
+    fap_category="Bluetooth",
+    fap_author="guidovicino",
+    fap_weburl="https://github.com/guidovicino/flipper-ble-page-turner",
+    fap_version="0.1",
+    fap_description="BLE HID (HOGP) page-turner remote for e-readers and any Bluetooth-keyboard host",
+)

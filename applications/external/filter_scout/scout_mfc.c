@@ -2,6 +2,7 @@
 // blocks, which no Iron Logic reader seen uses, or listener events
 #include "scout_mfc.h"
 #include "scout_iso14443a.h"
+#include "scout_rules.h"
 
 #include <bit_lib/bit_lib.h>
 #include <furi.h>
@@ -21,7 +22,8 @@
 typedef enum {
     ScoutMfcStateIdle,
     ScoutMfcStateAuthComplete,
-    // After a 7-bit 0x50: ATQA the next REQA/WUPA, then go IDLE, not READY
+    // After a 7-bit 0x50, or a REQA right after the select: ATQA the next REQA/WUPA, then go
+    // IDLE, not READY
     ScoutMfcStateProbe,
 } ScoutMfcState;
 
@@ -50,6 +52,12 @@ struct ScoutMfc {
     bool encrypted;
     ScoutMfcPending pending;
     uint8_t write_block;
+    bool probe_atqa; // just sent, for scout_mfc_take_probe_atqa
+    // TP sends the selected card nothing before its first AUTH, where every other setting
+    // probes. Judged by each select's first frame until it is off or seen: a broken frame or
+    // noise decides nothing, as it may have been TP's AUTH
+    ScoutTpResult tp;
+    bool tp_first; // the frame that judges TP this select is yet to come
 
     Crypto1* crypto;
     MfClassicAuthContext auth_context;
@@ -119,6 +127,9 @@ static ScoutMfcReply scout_mfc_auth(ScoutMfc* mfc, MfClassicKeyType key_type, ui
 }
 
 static ScoutMfcReply scout_mfc_auth_answer(ScoutMfc* mfc, const BitBuffer* buff) {
+    // TP's guard: until TP is off, as if the reader lacked the key, so it never reads the card's
+    // value, nor writes a new one. Even after an AUTH with no CRC, which decided nothing
+    if(mfc->tp.state != ScoutTpOff) return ScoutMfcReplySleep;
     if(bit_buffer_get_size_bytes(buff) != (sizeof(MfClassicNr) + sizeof(MfClassicAr))) {
         return ScoutMfcReplySleep;
     }
@@ -262,6 +273,21 @@ static void scout_mfc_send_short_frame(ScoutMfc* mfc, uint8_t data) {
     iso14443_3a_listener_tx_with_custom_parity(mfc->iso3, tx_buffer);
 }
 
+// A frame that decoded clean: 7-bit, or with its CRC. us: its start after the SAK
+static void scout_mfc_tp_seen(ScoutMfc* mfc, size_t bits, const uint8_t* data, uint16_t us) {
+    if(!mfc->tp_first) return;
+    const ScoutTpTell tell = scout_rules_tp_tell(bits, data[0]);
+    if(tell == ScoutTpTellNone) return;
+    mfc->tp_first = false;
+    const uint8_t block = tell == ScoutTpTellAuth ? data[1] : 0;
+    const ScoutTp tp = scout_rules_tp_next(mfc->tp.state, tell, block, us);
+    // Held again: a timed AUTH tells more than one through the chip
+    const bool retimed = tp == ScoutTpHeld && mfc->tp.auth_us == SCOUT_TP_UNTIMED &&
+                         us != SCOUT_TP_UNTIMED;
+    if(tp == mfc->tp.state && !retimed) return;
+    mfc->tp = (ScoutTpResult){.state = tp, .block = block, .auth_us = us};
+}
+
 static void scout_mfc_probe_seen(ScoutMfc* mfc) {
     scout_mfc_reset_state(mfc);
     mfc->state = ScoutMfcStateProbe;
@@ -280,10 +306,12 @@ static NfcCommand scout_mfc_short_frame(ScoutMfc* mfc, const BitBuffer* buff) {
     if(mfc->state == ScoutMfcStateProbe) {
         if(is_req) {
             bit_buffer_copy_bytes(mfc->tx_plain, mfc->data->iso14443_3a_data->atqa, 2);
-            // RF pause after the ATQA resets a real chip, so it misses the probe SELECT: go IDLE.
-            // On a TX error stay in the probe, so the reader's retried REQA gets the ATQA
+            // The watch takes the probe SELECT off the pins, so the chip never sees it: IDLE, as
+            // a real card after the pause. On a TX error stay in the probe, so the reader's
+            // retried REQA gets the ATQA
             if(iso14443_3a_listener_tx(mfc->iso3, mfc->tx_plain) == Iso14443_3aErrorNone) {
                 scout_mfc_reset_state(mfc);
+                mfc->probe_atqa = true;
                 return NfcCommandSleep;
             }
         }
@@ -327,6 +355,8 @@ NfcCommand scout_mfc_run(NfcGenericEvent event, void* context) {
         return NfcCommandSleep;
     }
     if(iso3_event->type == Iso14443_3aListenerEventTypeHalted) {
+        static const uint8_t halt[] = {MF_CLASSIC_CMD_HALT_MSB, MF_CLASSIC_CMD_HALT_LSB};
+        scout_mfc_tp_seen(mfc, SCOUT_MFC_CMD_BITS, halt, SCOUT_TP_UNTIMED);
         // Authed, mid-command or mid-probe a real chip rejects a plain HLTA: IDLE, not HALT
         const bool busy = mfc->state != ScoutMfcStateIdle || mfc->pending != ScoutMfcPendingNone ||
                           mfc->encrypted;
@@ -337,9 +367,14 @@ NfcCommand scout_mfc_run(NfcGenericEvent event, void* context) {
        iso3_event->type != Iso14443_3aListenerEventTypeReceivedStandardFrame) {
         return NfcCommandContinue;
     }
-
     const BitBuffer* rx = iso3_event->data->buffer;
-    if(bit_buffer_get_size(rx) <= SCOUT_MFC_SHORT_FRAME_MAX_BITS) {
+    const size_t bits = bit_buffer_get_size(rx);
+    // Untimed: after the pins' wait. Never TP's AUTH, nor, once held, a probe that turns TP off
+    if(mfc->tp_first &&
+       (bits == 7U || iso3_event->type == Iso14443_3aListenerEventTypeReceivedStandardFrame)) {
+        scout_mfc_tp_seen(mfc, bits, bit_buffer_get_data(rx), SCOUT_TP_UNTIMED);
+    }
+    if(bits <= SCOUT_MFC_SHORT_FRAME_MAX_BITS) {
         return scout_mfc_short_frame(mfc, rx);
     }
     if(mfc->state == ScoutMfcStateProbe) {
@@ -370,6 +405,14 @@ NfcCommand scout_mfc_take(ScoutMfc* mfc, const ScoutXtxResult* res) {
     furi_check(res);
     // A select starts a new session, whatever the last one left
     scout_mfc_reset_state(mfc);
+    mfc->tp_first = mfc->tp.state == ScoutTpOpen || mfc->tp.state == ScoutTpHeld;
+    // CRC and parity outlast a field loss, noise does not: a 7-bit frame then decides nothing
+    if(res->crc_ok || (res->bits == 7U && !res->field_lost)) {
+        scout_mfc_tp_seen(mfc, res->bits, res->data, res->start_us);
+    }
+    // The pins took the select's first frame: no later one is, though the chip stays awake for
+    // the probe's REQA after a 7-bit frame taken as the field dropped
+    if(res->bits || res->lost) mfc->tp_first = false;
     if(res->sent) {
         const uint8_t block_num = res->data[1];
         // No such block: the reader's {nR}{aR} finds no AUTH pending and gets a NAK. A new nT
@@ -382,7 +425,9 @@ NfcCommand scout_mfc_take(ScoutMfc* mfc, const ScoutXtxResult* res) {
         }
         return NfcCommandContinue;
     }
-    if(res->bits == 7U && res->data[0] == MF_CLASSIC_CMD_HALT_MSB) {
+    // Gen1's 50(7), or OTP 1's REQA: the probe REQA follows, then the SELECT
+    if(res->bits == 7U &&
+       (res->data[0] == MF_CLASSIC_CMD_HALT_MSB || res->data[0] == SCOUT_CMD_REQA)) {
         scout_mfc_probe_seen(mfc);
         return NfcCommandContinue;
     }
@@ -392,6 +437,18 @@ NfcCommand scout_mfc_take(ScoutMfc* mfc, const ScoutXtxResult* res) {
     const bool halt = !res->field_lost && res->crc_ok && res->data[0] == MF_CLASSIC_CMD_HALT_MSB &&
                       res->data[1] == MF_CLASSIC_CMD_HALT_LSB;
     return halt ? NfcCommandHalt : NfcCommandSleep;
+}
+
+bool scout_mfc_take_probe_atqa(ScoutMfc* mfc) {
+    furi_check(mfc);
+    const bool sent = mfc->probe_atqa;
+    mfc->probe_atqa = false;
+    return sent;
+}
+
+ScoutTpResult scout_mfc_get_tp(const ScoutMfc* mfc) {
+    furi_check(mfc);
+    return mfc->tp;
 }
 
 ScoutMfc* scout_mfc_alloc(const MfClassicData* data) {
@@ -406,6 +463,8 @@ ScoutMfc* scout_mfc_alloc(const MfClassicData* data) {
     mfc->tx_encrypted = bit_buffer_alloc(SCOUT_MFC_BUFF_SIZE);
     mfc->rx_plain = bit_buffer_alloc(SCOUT_MFC_BUFF_SIZE);
     furi_hal_random_fill_buf(mfc->nt_next.data, sizeof(MfClassicNt));
+    mfc->tp.state =
+        (uint8_t)scout_rules_tp_start(iso14443_3a_get_sak(mfc->data->iso14443_3a_data));
     scout_mfc_reset_state(mfc);
     return mfc;
 }

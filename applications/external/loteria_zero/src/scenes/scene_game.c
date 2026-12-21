@@ -124,7 +124,7 @@ void loteria_scene_game_on_enter(void* context) {
 
     with_view_model(app->game_view, GameViewModel * model, { model->app = app; }, false);
 
-    view_set_orientation(app->game_view, ViewOrientationVertical);
+    view_set_orientation(app->game_view, ViewOrientationHorizontal);
     view_dispatcher_switch_to_view(app->view_dispatcher, LoteriaViewGame);
     loteria_notify_card(app);
     loteria_auto_timer_apply(app);

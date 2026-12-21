@@ -1,0 +1,14 @@
+App(
+    appid="atomic_oracle",
+    name="Atomic Oracle",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="atomic_oracle_app",
+    sources=["atomic_oracle.c", "oracle_core.c", "art.c"],
+    stack_size=4 * 1024,
+    fap_icon="atomic_oracle.png",
+    fap_category="GPIO",
+    fap_author="jfoboss",
+    fap_weburl="https://github.com/jfoboss/flipper-atomic-oracle",
+    fap_version="1.0",
+    fap_description="Radiation monitor + true random yes/no oracle and dice from radioactive decay. Retro terminal UI, analog gauge, self-test.",
+)

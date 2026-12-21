@@ -1,0 +1,15 @@
+App(
+    appid="ultra_entropy",
+    name="Ultra Entropy",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="ultra_entropy_app",
+    sources=["app/*.c", "core/*.c", "sources/*.c", "outputs/*.c"],
+    stack_size=4 * 1024,
+    fap_icon="ultra_entropy.png",
+    fap_file_assets="files",
+    fap_category="Tools",
+    fap_author="jfoboss",
+    fap_weburl="https://github.com/jfoboss/Flipper-ultra-entropy",
+    fap_version="0.6",
+    fap_description="Generate random data from onboard and optional external sources, with USB, SD and screen output.",
+)

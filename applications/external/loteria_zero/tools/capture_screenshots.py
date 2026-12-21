@@ -195,9 +195,11 @@ def main() -> None:
     port = ports[0]
     OUT.mkdir(exist_ok=True)
 
-    # Remove prior catalog captures only (keep README)
-    for p in OUT.glob("*.png"):
-        p.unlink()
+    # Replace only catalog captures ss0..ss4 (keep README.md)
+    for i in range(5):
+        p = OUT / f"ss{i}.png"
+        if p.exists():
+            p.unlink()
 
     cli_relaunch(port)
 
@@ -210,7 +212,7 @@ def main() -> None:
         save_png(menu, OUT / "ss0.png")
         prev = menu
 
-        # New game -> vertical card view
+        # New game -> horizontal card view
         rpc.tap(OK, 0.9)
         game = grab(rpc, prev, 3.0)
         if game:
@@ -222,18 +224,10 @@ def main() -> None:
                 save_png(game2, OUT / "ss2.png")
                 prev = game2
 
-        # Back to menu
+        # Back to menu -> History
         rpc.tap(BACK, 0.8)
-        menu2 = grab(rpc, prev, 3.0) or prev
-        if menu2:
-            save_png(menu2, OUT / "ss_menu_return.png")
-            prev = menu2
-
-        # Menu order with save present:
-        # New game, Continue, All cards, History, Statistics, Our story, Settings, About
-        # Without Continue: New game, All cards, History, ...
-        # From top: Down x2 -> History if Continue exists, else Down x1
-        # Probe: go to History (prefer Continue path: Down x3)
+        prev = grab(rpc, prev, 3.0) or prev
+        # New game, Continue, All cards, History, ...
         for _ in range(3):
             rpc.tap(DOWN, 0.28)
         rpc.tap(OK, 0.8)
@@ -242,22 +236,14 @@ def main() -> None:
             save_png(hist, OUT / "ss3.png")
             prev = hist
 
+        # About (last menu item)
         rpc.tap(BACK, 0.6)
-        # From History selection, Down to Statistics, Our story, Settings
-        for _ in range(3):
+        for _ in range(5):
             rpc.tap(DOWN, 0.28)
-        rpc.tap(OK, 0.8)
-        settings = grab(rpc, prev, 3.0)
-        if settings:
-            save_png(settings, OUT / "ss4.png")
-            prev = settings
-
-        rpc.tap(BACK, 0.6)
-        rpc.tap(DOWN, 0.28)
         rpc.tap(OK, 0.8)
         about = grab(rpc, prev, 3.0)
         if about:
-            save_png(about, OUT / "ss5.png")
+            save_png(about, OUT / "ss4.png")
     finally:
         rpc.close()
 

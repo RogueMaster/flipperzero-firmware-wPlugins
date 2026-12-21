@@ -1,0 +1,14 @@
+# Flipper Ultra Entropy: stable name and raw mode for the random stream.
+#
+# The app switches the Flipper to the dual CDC configuration: the first
+# port (interface 00) stays the Flipper CLI, the second (interface 02)
+# carries the random bytes.
+#
+# Install:
+#   sudo cp 99-flipper-ultra-entropy.rules /etc/udev/rules.d/
+#   sudo udevadm control --reload-rules && sudo udevadm trigger
+#
+# 0483:5740 is the Flipper Zero's USB ID.
+SUBSYSTEM=="tty", ATTRS{idVendor}=="0483", ATTRS{idProduct}=="5740", ENV{ID_USB_INTERFACE_NUM}=="02", \
+  SYMLINK+="flipper-ultra-entropy", MODE="0660", GROUP="dialout", \
+  RUN+="/bin/stty -F /dev/%k raw -echo"

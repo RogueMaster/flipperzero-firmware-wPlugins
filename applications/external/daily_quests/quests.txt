@@ -1,0 +1,55 @@
+# Daily Quests for Flipper Zero (Momentum Firmware)
+# Format: XP|Quest Title (or just Quest Title for default 25 XP)
+# Lines starting with # and blank lines are ignored.
+# Copy this file to: /ext/apps_data/daily_quests/quests.txt
+
+45|Complete a 45-minute deep work session
+35|Plan tomorrow's top 3 priorities
+40|Finish a task you've been procrastinating
+30|Inbox and notifications cleanup
+35|Work without checking your phone for 1 hour
+45|Complete one Pomodoro cycle (50/10)
+30|Break a big task into smaller steps
+40|Review and organize current projects
+35|Spend 20 minutes on a personal project
+50|Complete your most important task first
+35|Read 20 pages of a non-fiction book
+40|Study a new topic for 30 minutes
+35|Learn 10 new words in a foreign language
+45|Complete one lesson of an online course
+30|Write a summary of something you learned
+40|Solve a challenging problem or puzzle
+35|Watch an educational video and take notes
+50|Practice a skill for 45 minutes
+30|Review previously learned material
+45|Explore a topic outside your comfort zone
+40|Walk 5000 steps
+45|Complete a 30-minute workout
+35|Do 15 minutes of mobility exercises
+30|Take the stairs instead of the elevator
+40|Spend 30 minutes outdoors
+35|Prepare a meal with vegetables and protein
+30|Avoid screens during one meal
+45|Complete a full morning routine
+35|Take a proper break every hour
+50|Complete a challenging physical activity
+45|Avoid social media for the first hour of the day
+40|Keep your phone away during focused work
+35|Journal about your thoughts for 15 minutes
+30|Write down 3 things you're grateful for
+45|Complete a task despite having no motivation
+35|Spend 20 minutes without digital distractions
+40|Practice mindful breathing for 10 minutes
+30|Identify one bad habit and resist it
+50|Stick to your planned schedule for the day
+35|Reflect on your progress and mistakes
+30|Organize one messy area of your home
+35|Do laundry and put everything away
+40|Prepare tomorrow's clothes and essentials
+30|Review today's spending
+35|Complete an annoying household chore
+40|Contact a friend or family member
+30|Do something helpful for another person
+45|Spend 30 minutes on a creative hobby
+35|Prepare your environment for productive work
+50|Complete a personal milestone or mini-goal

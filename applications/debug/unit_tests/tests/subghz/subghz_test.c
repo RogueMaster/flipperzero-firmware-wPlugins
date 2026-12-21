@@ -6,6 +6,7 @@
 #include <lib/subghz/subghz_keystore.h>
 #include <lib/subghz/subghz_keystore_i.h>
 #include <lib/subghz/subghz_file_encoder_worker.h>
+#include <lib/subghz/blocks/generic_i.h>
 #include <lib/subghz/protocols/protocol_items.h>
 #include <flipper_format/flipper_format_i.h>
 #include <toolbox/stream/stream.h>
@@ -427,6 +428,48 @@ MU_TEST(subghz_hal_async_tx_test) {
     mu_assert(
         subghz_hal_async_tx_test_run(SubGhzHalAsyncTxTestTypeResetEnd),
         "Test furi_hal_async_tx reset end");
+}
+
+// Pins the .sub byte order of 64-bit fields: every saved file depends on it
+MU_TEST(subghz_generic_hex_u64_test) {
+    const uint64_t key = 0x0123456789ABCDEFULL;
+    const uint8_t key_bytes[] = {0x01, 0x23, 0x45, 0x67, 0x89, 0xAB, 0xCD, 0xEF};
+    SubGhzRadioPreset preset = {.name = furi_string_alloc_set("AM650"), .frequency = 433920000};
+    SubGhzBlockGeneric generic = {.protocol_name = "Princeton", .data = key, .data_count_bit = 24};
+    FlipperFormat* ff = flipper_format_string_alloc();
+
+    mu_assert_int_eq(
+        SubGhzProtocolStatusOk, subghz_block_generic_serialize(&generic, ff, &preset));
+    uint8_t written[sizeof(key_bytes)] = {0};
+    mu_assert(flipper_format_rewind(ff), "Rewind failed");
+    mu_assert(flipper_format_read_hex(ff, "Key", written, sizeof(written)), "Key missing");
+    mu_assert_mem_eq(key_bytes, written, sizeof(key_bytes));
+
+    SubGhzBlockGeneric loaded = {0};
+    mu_assert_int_eq(SubGhzProtocolStatusOk, subghz_block_generic_deserialize(&loaded, ff));
+    mu_assert(loaded.data == key, "Key read back differs");
+
+    const uint64_t other = 0xFEDCBA9876543210ULL;
+    const uint8_t other_bytes[] = {0xFE, 0xDC, 0xBA, 0x98, 0x76, 0x54, 0x32, 0x10};
+    mu_assert(flipper_format_rewind(ff), "Rewind failed");
+    mu_assert(subghz_block_generic_update_hex_u64(ff, "Key", other), "Update failed");
+    mu_assert(flipper_format_rewind(ff), "Rewind failed");
+    mu_assert(flipper_format_read_hex(ff, "Key", written, sizeof(written)), "Key missing");
+    mu_assert_mem_eq(other_bytes, written, sizeof(other_bytes));
+
+    mu_assert(flipper_format_rewind(ff), "Rewind failed");
+    mu_assert(subghz_block_generic_insert_or_update_hex_u64(ff, "Data", key), "Insert failed");
+    mu_assert(flipper_format_rewind(ff), "Rewind failed");
+    mu_assert(flipper_format_read_hex(ff, "Data", written, sizeof(written)), "Data missing");
+    mu_assert_mem_eq(key_bytes, written, sizeof(key_bytes));
+
+    uint64_t value = other;
+    mu_assert(flipper_format_rewind(ff), "Rewind failed");
+    mu_assert(!subghz_block_generic_read_hex_u64(ff, "Missing", &value), "Missing key read");
+    mu_assert(value == other, "Failed read changed the value");
+
+    flipper_format_free(ff);
+    furi_string_free(preset.name);
 }
 
 //test decoders
@@ -1156,6 +1199,70 @@ MU_TEST(subghz_keeloq_manufacture_name_lifetime_test) {
         "KeeLoq: keystore keeps the manufacture name of a freed transmitter\r\n");
 }
 
+static bool subghz_bin_raw_deserialize_check(const char* body, bool expect_ok) {
+    FlipperFormat* flipper_format = flipper_format_string_alloc();
+    Stream* stream = flipper_format_get_raw_stream(flipper_format);
+    stream_write_cstring(
+        stream,
+        "Filetype: Flipper SubGhz Key File\n"
+        "Version: 1\n"
+        "Frequency: 433920000\n"
+        "Preset: FuriHalSubGhzPresetOok650Async\n"
+        "Protocol: " SUBGHZ_PROTOCOL_BIN_RAW_NAME "\n");
+    stream_write_cstring(stream, body);
+
+    SubGhzTransmitter* transmitter =
+        subghz_transmitter_alloc_init(environment_handler, SUBGHZ_PROTOCOL_BIN_RAW_NAME);
+    flipper_format_rewind(flipper_format);
+    bool encoder_ok = subghz_transmitter_deserialize(transmitter, flipper_format) ==
+                      SubGhzProtocolStatusOk;
+    subghz_transmitter_free(transmitter);
+
+    SubGhzProtocolDecoderBase* decoder = subghz_receiver_search_decoder_base_by_name(
+        receiver_handler, SUBGHZ_PROTOCOL_BIN_RAW_NAME);
+    flipper_format_rewind(flipper_format);
+    bool decoder_ok = subghz_protocol_decoder_base_deserialize(decoder, flipper_format) ==
+                      SubGhzProtocolStatusOk;
+
+    flipper_format_free(flipper_format);
+    return (encoder_ok == expect_ok) && (decoder_ok == expect_ok);
+}
+
+MU_TEST(subghz_bin_raw_deserialize_test) {
+    mu_assert(
+        subghz_bin_raw_deserialize_check(
+            "Bit: 16\nTE: 400\nBit_RAW: 8\nData_RAW: AA\nBit_RAW: 8\nData_RAW: CC\n", true),
+        "BinRAW: valid file rejected\r\n");
+
+    FuriString* body = furi_string_alloc_set("Bit: 168\nTE: 400\n");
+    for(size_t i = 0; i < 21; i++) {
+        furi_string_cat_printf(body, "Bit_RAW: 8\nData_RAW: %02X\n", (unsigned int)(0xA0 + i));
+    }
+    bool too_many_segments_rejected =
+        subghz_bin_raw_deserialize_check(furi_string_get_cstr(body), false);
+
+    furi_string_set(body, "Bit: 4800\nTE: 400\n");
+    for(size_t segment = 0; segment < 2; segment++) {
+        furi_string_cat_str(body, "Bit_RAW: 2400\nData_RAW:");
+        for(size_t i = 0; i < 300; i++) {
+            furi_string_cat_str(body, " 55");
+        }
+        furi_string_cat_str(body, "\n");
+    }
+    bool too_much_data_rejected =
+        subghz_bin_raw_deserialize_check(furi_string_get_cstr(body), false);
+    furi_string_free(body);
+
+    mu_assert(too_many_segments_rejected, "BinRAW: file with too many segments accepted\r\n");
+    mu_assert(too_much_data_rejected, "BinRAW: file larger than the data buffer accepted\r\n");
+
+    mu_assert(
+        subghz_bin_raw_deserialize_check(
+            "Bit: 24\nTE: 400\nBit_RAW: 8\nData_RAW: AA\nBit_RAW: 8\nData_RAW: BB\nBit_RAW: 8\n",
+            false),
+        "BinRAW: file with Bit_RAW but no Data_RAW accepted\r\n");
+}
+
 MU_TEST(subghz_random_test) {
     mu_assert(subghz_decode_random_test(TEST_RANDOM_DIR_NAME), "Random test error\r\n");
 }
@@ -1182,6 +1289,7 @@ MU_TEST_SUITE(subghz) {
     MU_RUN_TEST(subghz_device_registry_test);
     MU_RUN_TEST(subghz_device_begin_internal_test);
     MU_RUN_TEST(subghz_keystore_test);
+    MU_RUN_TEST(subghz_generic_hex_u64_test);
 
     MU_RUN_TEST(subghz_hal_async_tx_test);
     MU_RUN_TEST(subghz_encoder_bin_raw_upload_size_test);
@@ -1280,6 +1388,7 @@ MU_TEST_SUITE(subghz) {
     MU_RUN_TEST(subghz_encoder_elplast_test);
 
     MU_RUN_TEST(subghz_keeloq_manufacture_name_lifetime_test);
+    MU_RUN_TEST(subghz_bin_raw_deserialize_test);
     MU_RUN_TEST(subghz_random_test);
     subghz_test_deinit();
 }

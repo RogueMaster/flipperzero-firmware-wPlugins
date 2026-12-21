@@ -1,5 +1,5 @@
 entry,status,name,type,params
-Version,+,88.37,,
+Version,+,88.38,,
 Header,+,applications/drivers/subghz/cc1101_ext/cc1101_ext_interconnect.h,,
 Header,+,applications/main/archive/helpers/archive_helpers_ext.h,,
 Header,+,applications/services/applications.h,,
@@ -501,6 +501,7 @@ Function,+,__floatundidf,double,unsigned long long
 Function,+,__floatunsidf,double,unsigned int
 Function,-,__fpclassifyd,int,double
 Function,-,__fpclassifyf,int,float
+Function,+,__furi_check_failed,void,
 Function,+,__furi_crash_implementation,void,
 Function,+,__furi_critical_enter,__FuriCriticalInfo,
 Function,+,__furi_critical_exit,void,__FuriCriticalInfo
@@ -1666,6 +1667,7 @@ Function,-,furi_hal_nfc_get_irq_timestamp,uint32_t,
 Function,+,furi_hal_nfc_init,FuriHalNfcError,
 Function,+,furi_hal_nfc_is_hal_ready,FuriHalNfcError,
 Function,-,furi_hal_nfc_iso14443a_listener_is_raw_rx_parity,_Bool,
+Function,-,furi_hal_nfc_iso14443a_listener_is_woken_from_halt,_Bool,
 Function,+,furi_hal_nfc_iso14443a_listener_set_col_res_data,FuriHalNfcError,"uint8_t*, uint8_t, uint8_t*, uint8_t"
 Function,-,furi_hal_nfc_iso14443a_listener_set_raw_rx_parity,void,_Bool
 Function,-,furi_hal_nfc_iso14443a_listener_set_unanswered_rx,void,_Bool
@@ -1963,8 +1965,11 @@ Function,+,furi_log_get_level,FuriLogLevel,
 Function,-,furi_log_init,void,
 Function,+,furi_log_level_from_string,_Bool,"const char*, FuriLogLevel*"
 Function,+,furi_log_level_to_string,_Bool,"FuriLogLevel, const char**"
+Function,+,furi_log_print_error,void,"const char*, const char*, ..."
 Function,+,furi_log_print_format,void,"FuriLogLevel, const char*, const char*, ..."
+Function,+,furi_log_print_info,void,"const char*, const char*, ..."
 Function,+,furi_log_print_raw_format,void,"FuriLogLevel, const char*, ..."
+Function,+,furi_log_print_warn,void,"const char*, const char*, ..."
 Function,+,furi_log_puts,void,const char*
 Function,+,furi_log_remove_handler,_Bool,FuriLogHandler
 Function,+,furi_log_set_level,void,FuriLogLevel
@@ -2239,7 +2244,7 @@ Function,+,ibutton_worker_write_copy_start,void,"iButtonWorker*, iButtonKey*"
 Function,+,ibutton_worker_write_id_start,void,"iButtonWorker*, iButtonKey*"
 Function,+,ibutton_worker_write_set_callback,void,"iButtonWorker*, iButtonWorkerWriteCallback, void*"
 Function,+,ibutton_write_target_name,const char*,iButtonWriteTarget
-Function,-,ibutton_write_target_write,_Bool,"OneWireHost*, iButtonWriteTarget, const uint8_t*, size_t"
+Function,-,ibutton_write_target_write,_Bool,"OneWireHost*, iButtonWriteTarget, const uint8_t*, size_t, const iButtonWriteTargetContext*"
 Function,-,ibutton_write_targets_default,iButtonWriteTargetMask,
 Function,+,icon_animation_alloc,IconAnimation*,const Icon*
 Function,+,icon_animation_free,void,IconAnimation*
@@ -3169,6 +3174,7 @@ Function,+,nfc_felica_listener_set_sensf_res_data,NfcError,"Nfc*, const uint8_t*
 Function,+,nfc_felica_listener_timer_anticol_start,void,"Nfc*, uint8_t"
 Function,+,nfc_felica_listener_timer_anticol_stop,void,Nfc*
 Function,+,nfc_free,void,Nfc*
+Function,-,nfc_iso14443a_listener_is_woken_from_halt,_Bool,Nfc*
 Function,+,nfc_iso14443a_listener_set_col_res_data,NfcError,"Nfc*, uint8_t*, uint8_t, uint8_t*, uint8_t"
 Function,+,nfc_iso14443a_listener_tx_custom_parity,NfcError,"Nfc*, const BitBuffer*"
 Function,+,nfc_iso14443a_poller_trx_custom_parity,NfcError,"Nfc*, const BitBuffer*, BitBuffer*, uint32_t"
@@ -3246,10 +3252,12 @@ Function,+,onewire_host_reset_search,void,OneWireHost*
 Function,+,onewire_host_search,_Bool,"OneWireHost*, uint8_t*, OneWireHostSearchMode"
 Function,+,onewire_host_set_overdrive,void,"OneWireHost*, _Bool"
 Function,+,onewire_host_set_timings_default,void,OneWireHost*
+Function,-,onewire_host_set_timings_short_write_0,void,OneWireHost*
 Function,+,onewire_host_set_timings_tm01x,void,OneWireHost*
 Function,+,onewire_host_start,void,OneWireHost*
 Function,+,onewire_host_stop,void,OneWireHost*
 Function,+,onewire_host_target_search,void,"OneWireHost*, uint8_t"
+Function,-,onewire_host_wait_for_low,_Bool,"OneWireHost*, uint32_t"
 Function,+,onewire_host_write,void,"OneWireHost*, uint8_t"
 Function,+,onewire_host_write_bit,void,"OneWireHost*, _Bool"
 Function,+,onewire_host_write_bytes,void,"OneWireHost*, const uint8_t*, uint16_t"

@@ -1,3 +1,11 @@
+## v2.0
+
+- Up to twice as fast: on Official and Unleashed, icons are written straight into the screen. Compact draws a screen in half the time.
+- New layout: **Flow**, with the selected app facing you over its reflection.
+- Hold **Back** for settings: choose the layout and how the selected app is marked (Filled, Outline, Dots, Corners or Lift).
+- A long name scrolls when its app is selected.
+- Pins, recent apps and your layout are kept.
+
 ## v1.6
 
 - Apps that ship without an icon now show the first letter or digit of their name instead of a blank square, so they can be told apart.

@@ -51,7 +51,7 @@ static ScoutGlyph filter_scout_scene_tag_results_glyph(const ScoutTagScore* scor
 }
 
 // "Caught: Gen1 OTP2", or how many it passed. caught: in any run. A page 3 not restored comes
-// first: the tag needs it back. Four chips fit, so all five are counted instead
+// first: the tag needs it back. Caught by all is a count, as passing all is
 static void filter_scout_scene_tag_results_footer(
     const ScoutTagTest* test,
     uint32_t filters,
@@ -136,7 +136,8 @@ bool filter_scout_scene_tag_results_on_event(void* context, SceneManagerEvent ev
     }
 
     uint32_t page;
-    if(!filter_scout_row_page(app->tag.reader, event.event, FilterScoutPageOther, &page)) {
+    if(!filter_scout_row_page(
+           scout_tag_filters(&app->tag), event.event, FilterScoutPageOther, &page)) {
         return false;
     }
     scene_manager_set_scene_state(

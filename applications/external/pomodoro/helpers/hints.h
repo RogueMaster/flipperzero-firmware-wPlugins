@@ -45,9 +45,9 @@ static char* break_hints[] = {
     "Ever tried juggling? Now's your chance!",
     "Do a quick self high-five, you're doing great!",
     "Close your eyes for 30 seconds and just breathe.",
-    "Step away from the screen — literally 10 steps back.",
+    "Step away from the screen - literally 10 steps back.",
     "Name 3 things you can hear right now. Ground yourself.",
-    "Imagine finishing this task and how it’ll feel.",
+    "Imagine finishing this task and how it'll feel.",
     "Stand up and shake your hands like you're drying them."};
 
 #define WORK_HINTS_COUNT  (sizeof(work_hints) / sizeof(work_hints[0]))

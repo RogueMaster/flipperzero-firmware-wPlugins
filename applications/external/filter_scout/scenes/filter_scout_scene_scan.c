@@ -42,6 +42,11 @@ static void filter_scout_scene_scan_done(FilterScoutApp* app) {
     app->scan_done = true;
     notification_message(app->notifications, &sequence_blink_stop);
     notification_message(app->notifications, &sequence_double_vibro);
+    // TP's guard kept the reader from writing, so the scan left the tag it copies as it was.
+    // Scan reader's dump has none of the reader's keys: it never could write, so no note
+    if(scout_rules_tp_guarded(&app->rules) && filter_scout_scan_own_dump(app)) {
+        scout_scan_show_tp_note(app->scan, app->rules.tp.state == ScoutTpSeen);
+    }
 }
 
 static void filter_scout_scene_scan_tick(FilterScoutApp* app) {

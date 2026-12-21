@@ -39,6 +39,7 @@ typedef enum {
     MenuStyleEurocorp,
     MenuStyleCompactAppGrid,
     MenuStyleAppGridShelf,
+    MenuStyleSnowfall,
     MenuStyleCount,
 } MenuStyle;
 
@@ -75,6 +76,8 @@ static inline const char* cfw_menu_style_get_plugin_name(MenuStyle style) {
         return "menu_style_compact_app_grid.fal";
     case MenuStyleAppGridShelf:
         return "menu_style_app_grid_shelf.fal";
+    case MenuStyleSnowfall:
+        return "menu_style_snowfall.fal";
     default:
         return NULL;
     }

@@ -2,6 +2,27 @@
 
 #define FILTER_SCOUT_INCOMPLETE "but the scan was incomplete"
 
+// The AUTH the reader went straight to, TP's or one the app held all the same, and what the
+// guard kept. Scan reader's dump has none of the reader's keys: it never could write
+static void filter_scout_scene_detail_tp_auth(FilterScoutApp* app) {
+    const ScoutTpResult* tp = &app->rules.tp;
+    if(!scout_rules_tp_guarded(&app->rules)) return;
+    furi_string_cat_printf(app->text, "Straight to AUTH: block %u, ", tp->block);
+    if(tp->auth_us == SCOUT_TP_UNTIMED) {
+        furi_string_cat_str(app->text, "over 4 ms after the SAK.\n");
+    } else {
+        furi_string_cat_printf(
+            app->text,
+            "%u.%02u ms after the SAK.\n",
+            tp->auth_us / 1000U,
+            tp->auth_us % 1000U / 10U);
+    }
+    if(filter_scout_scan_own_dump(app)) {
+        furi_string_cat_str(
+            app->text, "The reader wrote nothing: this scan left your tag as it was.\n");
+    }
+}
+
 // From the results, what this scan found comes first and the article follows it
 static void filter_scout_scene_detail_filter_scan(FilterScoutApp* app, ScoutFilter filter) {
     const ScoutRules* rules = &app->rules;
@@ -15,11 +36,28 @@ static void filter_scout_scene_detail_filter_scan(FilterScoutApp* app, ScoutFilt
         const char* why = "The frame that settles it was not seen: scan again.";
         // Only a pass the reader finished on the dump's keys settles it
         if(filter == ScoutFilterIlOtp2) {
-            why = rules->pass_unsure ? "An AUTH did not go through at +0, or a frame was lost: "
-                                       "scan again with your card's dump." :
-                                       "The reader's pass did not finish: scan again.";
-        } else if(filter == ScoutFilterIlMf3 && !scout_rules_mf3_visible(rules)) {
-            why = "MF3 is seen only with a SAK 08 dump, and yours is not: scan with one.";
+            if(rules->checks && rules->tp.state != ScoutTpOff) {
+                why = "The app held every AUTH, for TP, so the reader's pass never ran.";
+            } else if(rules->pass_unsure) {
+                why = "An AUTH did not go through at +0, or a frame was lost: scan again with "
+                      "your tag's dump.";
+            } else {
+                why = "The reader's pass did not finish: scan again.";
+            }
+        } else if(filter == ScoutFilterIlOtp1) {
+            why = rules->otp1_unread ?
+                      "The app could not read the field after the ATQA: scan again." :
+                      "Neither OTP 1's pause nor a SELECT without one came after the ATQA: scan "
+                      "again.";
+        } else if(filter == ScoutFilterIlMf3 && !scout_rules_sak08(rules)) {
+            why = "It shows only with a SAK 08 dump, and yours is not: scan with one.";
+        } else if(filter == ScoutFilterIlTp && !scout_rules_sak08(rules)) {
+            why = "It shows only with a SAK 08 dump, and yours is not. With TP on, the "
+                  "reader may have written to the emulation: check that your tag still "
+                  "opens it.";
+        } else if(filter == ScoutFilterIlTp && rules->tp.state == ScoutTpHeld) {
+            why = "The reader went straight to AUTH, as TP does, but TP's goes to sector 14, "
+                  "3.6-4.0 ms after the SAK: it may have no filters.";
         }
         furi_string_printf(app->text, "This reader: unknown. %s\n", why);
     } else if(scout_rules_verdict(rules) == ScoutVerdictOk) {
@@ -28,6 +66,21 @@ static void filter_scout_scene_detail_filter_scan(FilterScoutApp* app, ScoutFilt
         furi_string_set_str(app->text, "This reader: not seen, " FILTER_SCOUT_INCOMPLETE ".\n");
     }
 
+    if(filter == ScoutFilterIlTp) filter_scout_scene_detail_tp_auth(app);
+    const ScoutWatchResult* pause = &rules->otp1_last;
+    if(filter == ScoutFilterIlOtp1 && pause->seen != ScoutWatchNone) {
+        furi_string_cat_printf(
+            app->text,
+            "Last pause alone: %u.%u us wide%s",
+            pause->width_x10 / 10U,
+            pause->width_x10 % 10U,
+            pause->seen == ScoutWatchStray ? ", not OTP 1's 0.5-8 us" : "");
+        if(pause->before_us) {
+            furi_string_cat_printf(
+                app->text, ", %u us before the reader's next frame", pause->before_us);
+        }
+        furi_string_cat_str(app->text, ".\n");
+    }
     if(filter == ScoutFilterVersion) {
         const ScoutDump* dump = scout_engine_get_dump(app->engine);
         if(!dump->has_version) {
@@ -75,7 +128,7 @@ static void filter_scout_scene_detail_other(FilterScoutApp* app) {
     furi_string_cat_printf(app->text, "\n%s", scout_kb_other_text);
 }
 
-// "\nPasses: EMU, Gen1": chip names keep it to one line. Nothing when there are none
+// "\nPasses: Gen1, OTP1": chip names keep it to one line. Nothing when there are none
 static void
     filter_scout_scene_detail_names(FuriString* text, const char* label, uint32_t filters) {
     if(!filters) return;
@@ -287,7 +340,7 @@ static void filter_scout_scene_detail_tag_otp1(FilterScoutApp* app, const ScoutT
         const ScoutTagPauseRun* run = &test->otp1[score->first_fail];
         char why[40];
         if(!run->atqa) {
-            strlcpy(why, "no ATQA to the REQA", sizeof(why));
+            strlcpy(why, "no ATQA to either REQA", sizeof(why));
         } else if(run->sak.reply == ScoutTagReplyError) {
             strlcpy(why, "a broken frame after the pause", sizeof(why));
         } else if(scout_tag_frame_answered(&run->sak)) {
@@ -450,9 +503,6 @@ static void filter_scout_scene_detail_tag_filter(FilterScoutApp* app, ScoutFilte
         break;
     case ScoutFilterOtp:
         filter_scout_scene_detail_tag_otp(app);
-        break;
-    case ScoutFilterIlEmu:
-        filter_scout_scene_detail_tag_short(app, app->tag.emu, &score);
         break;
     case ScoutFilterIlGen1:
         filter_scout_scene_detail_tag_short(app, app->tag.il_gen1, &score);

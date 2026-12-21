@@ -70,7 +70,8 @@ static inline void app_grid_icon_normalize(
     // FAP icons already use App Grid's 10 x 10 packing.
     if(source && src_w == APP_GRID_ICON_SIDE && src_h == APP_GRID_ICON_SIDE) {
         memcpy(icon, source, APP_GRID_ICON_BYTES);
-        for(size_t row = 0; row < APP_GRID_ICON_SIDE; row++) icon[row * 2 + 1] &= 3U;
+        for(size_t row = 0; row < APP_GRID_ICON_SIDE; row++)
+            icon[row * 2 + 1] &= 3U;
         return;
     }
     memset(icon, 0, APP_GRID_ICON_BYTES);
@@ -134,7 +135,8 @@ static inline void app_grid_icon_draw(
     int32_t scale) {
     const uint32_t width = icon_animation_get_width(animation);
     const uint32_t height = icon_animation_get_height(animation);
-    if(!width || !height || app_grid_icon_frame_bytes(width, height) > APP_GRID_ICON_DECODE_BYTES) return;
+    if(!width || !height || app_grid_icon_frame_bytes(width, height) > APP_GRID_ICON_DECODE_BYTES)
+        return;
 
     uint8_t* source;
     const uint8_t* frame = icon_get_frame_data(animation->icon, animation->frame);
@@ -217,8 +219,10 @@ static void compact_grid_draw(Canvas* canvas, MenuModel* model) {
     for(size_t cell = 0; cell < visible; cell++) {
         const size_t item = first + cell;
         const int32_t x = (int32_t)(cell % COMPACT_GRID_COLS) * COMPACT_GRID_STEP;
-        const int32_t y = COMPACT_GRID_TOP + (int32_t)(cell / COMPACT_GRID_COLS) * COMPACT_GRID_CELL;
-        compact_grid_draw_cell(canvas, decoder, &model->items[item], x, y, item == model->position);
+        const int32_t y =
+            COMPACT_GRID_TOP + (int32_t)(cell / COMPACT_GRID_COLS) * COMPACT_GRID_CELL;
+        compact_grid_draw_cell(
+            canvas, decoder, &model->items[item], x, y, item == model->position);
     }
 
     compress_icon_free(decoder);
@@ -241,8 +245,7 @@ static size_t compact_grid_navigate(MenuModel* model, InputKey key) {
     const size_t rows = compact_grid_rows(model->count);
     const size_t row = model->position / COMPACT_GRID_COLS;
     const size_t col = model->position % COMPACT_GRID_COLS;
-    const size_t target_row =
-        key == InputKeyUp ? (row ? row - 1 : rows - 1) : (row + 1) % rows;
+    const size_t target_row = key == InputKeyUp ? (row ? row - 1 : rows - 1) : (row + 1) % rows;
     const size_t first = target_row * COMPACT_GRID_COLS;
     const size_t width = MIN(model->count - first, (size_t)COMPACT_GRID_COLS);
     return first + MIN(col, width - 1);

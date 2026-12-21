@@ -36,6 +36,9 @@ struct ScoutEngine {
     ScoutXtx* xtx;
     FuriMessageQueue* queue;
     volatile uint32_t dropped; // written by the NFC worker only
+    ScoutTpResult tp_sent; // the rules' TP; the NFC worker's while emulating
+    ScoutTpResult tp_last; // the emulation's at the stop, for scout_engine_drain; app thread
+    bool tp_unsent; // tp_last never reached the queue; app thread
     ScoutDump dump;
 };
 
@@ -44,11 +47,34 @@ static void scout_engine_queue(ScoutEngine* engine, const ScoutFrame* frame) {
     if(furi_message_queue_put(engine->queue, frame, 0) != FuriStatusOk) engine->dropped++;
 }
 
+// Compares all but dropped, which the emulation never sets
+_Static_assert(sizeof(ScoutTpResult) == 8U, "scout_engine_tp_same: compare the new field");
+static bool scout_engine_tp_same(const ScoutTpResult* a, const ScoutTpResult* b) {
+    return a->state == b->state && a->block == b->block && a->auth_us == b->auth_us;
+}
+
+static ScoutFrame scout_engine_tp_frame(const ScoutTpResult* tp) {
+    ScoutFrame frame = {.type = ScoutFrameTypeTp, .end = DWT->CYCCNT, .len = sizeof(*tp)};
+    memcpy(frame.data, tp, sizeof(*tp));
+    return frame;
+}
+
+// The rules learn TP from this alone. A change the queue had no room for goes with the next
+// call, or from scout_engine_drain after the stop: lost, the rules would lag the emulation,
+// showing TP held while AUTHs went through
+static void scout_engine_tp(ScoutEngine* engine) {
+    ScoutTpResult tp = scout_mfc_get_tp(engine->mfc);
+    if(scout_engine_tp_same(&tp, &engine->tp_sent)) return;
+    tp.dropped = engine->dropped;
+    const ScoutFrame frame = scout_engine_tp_frame(&tp);
+    if(furi_message_queue_put(engine->queue, &frame, 0) == FuriStatusOk) engine->tp_sent = tp;
+}
+
 // Iron Logic's OTP 2 rejects a card whose nT comes at +0, about 8 slots before the chip's own
 // path can send it: to test for it, the frame after the select is taken, and an AUTH answered,
-// outside the chip
-static void scout_engine_xtx(ScoutEngine* engine) {
-    const ScoutXtxResult* res = scout_xtx_run(engine->xtx);
+// outside the chip. activated: the SAK's stamp, which the frame is timed from
+static void scout_engine_xtx(ScoutEngine* engine, uint32_t activated) {
+    const ScoutXtxResult* res = scout_xtx_run(engine->xtx, activated);
     // What nfc.c does with the listener's command, which the chip's own path would have returned
     switch(scout_mfc_take(engine->mfc, res)) {
     case NfcCommandHalt:
@@ -76,6 +102,7 @@ static void scout_engine_xtx(ScoutEngine* engine) {
         memcpy(frame.data, res->data, frame.len);
         scout_engine_queue(engine, &frame);
     }
+    scout_engine_tp(engine);
 }
 
 // NFC worker thread: copy and queue, never allocate or log; after a Classic select, also take the
@@ -109,15 +136,35 @@ static void scout_engine_trace_callback(const NfcTraceEvent* event, void* contex
         memcpy(frame.data, bit_buffer_get_data(event->frame), bytes);
     }
 
+    // A TP change the queue had no room for, before the poll it belongs to ends
+    if(frame.type == ScoutFrameTypeActivated && engine->mfc) scout_engine_tp(engine);
     scout_engine_queue(engine, &frame);
-    if(frame.type == ScoutFrameTypeActivated && engine->xtx) scout_engine_xtx(engine);
+    if(frame.type == ScoutFrameTypeActivated && engine->xtx) scout_engine_xtx(engine, frame.end);
 }
 
-// The chip's own path answers a plain AUTH, too late for +0, when the frame came after the wait:
-// its next nonce is encoded here, not in the short gap between the next select and its AUTH
+// Iron Logic's OTP 1 pause never reaches the chip, and the watch takes the SELECT after it: one
+// frame with all it saw, so OTP1 settles on the watch alone
+static void scout_engine_watch(ScoutEngine* engine) {
+    const ScoutWatchResult watch = scout_xtx_watch();
+    ScoutFrame frame = {
+        .type = ScoutFrameTypeWatch,
+        .len = sizeof(watch),
+        .bits = watch.bits,
+        .end = DWT->CYCCNT,
+    };
+    memcpy(frame.data, &watch, sizeof(watch));
+    scout_engine_queue(engine, &frame);
+}
+
 static NfcCommand scout_engine_mfc_callback(NfcGenericEvent event, void* context) {
     ScoutEngine* engine = context;
     const NfcCommand command = scout_mfc_run(event, engine->mfc);
+    // Right after the probe ATQA: OTP 1's pause comes ~70 us later
+    if(scout_mfc_take_probe_atqa(engine->mfc)) scout_engine_watch(engine);
+    scout_engine_tp(engine);
+    // The chip's own path answers a plain AUTH, too late for +0, when the frame came after the
+    // wait: its next nonce is encoded here, not in the short gap between the next select and its
+    // AUTH
     scout_xtx_prepare(engine->xtx, scout_mfc_peek_nt(engine->mfc)->data);
     return command;
 }
@@ -233,6 +280,7 @@ ScoutStartResult scout_engine_start(ScoutEngine* engine, const char* path) {
         scout_dump_fill(&engine->dump, path, device, reader);
         furi_message_queue_reset(engine->queue);
         engine->dropped = 0;
+        engine->tp_unsent = false;
 
         // Held only while emulating, so the guide and the results never keep the chip
         engine->nfc = nfc_alloc();
@@ -245,6 +293,8 @@ ScoutStartResult scout_engine_start(ScoutEngine* engine, const char* path) {
             engine->listener = nfc_listener_alloc(
                 engine->nfc, NfcProtocolIso14443_3a, mf_classic_get_base_data(data));
             engine->mfc = scout_mfc_alloc(data);
+            // As the rules start, so nothing is sent before the reader speaks
+            engine->tp_sent = scout_mfc_get_tp(engine->mfc);
             engine->xtx = scout_xtx_alloc(scout_mfc_peek_nt(engine->mfc)->data);
             nfc_listener_start(engine->listener, scout_engine_mfc_callback, engine);
         } else {
@@ -269,6 +319,9 @@ void scout_engine_stop(ScoutEngine* engine) {
     nfc_listener_free(engine->listener);
     engine->listener = NULL;
     if(engine->mfc) {
+        engine->tp_last = scout_mfc_get_tp(engine->mfc);
+        engine->tp_last.dropped = engine->dropped;
+        engine->tp_unsent = !scout_engine_tp_same(&engine->tp_last, &engine->tp_sent);
         scout_mfc_free(engine->mfc);
         engine->mfc = NULL;
         scout_xtx_free(engine->xtx);
@@ -290,6 +343,12 @@ void scout_engine_drain(ScoutEngine* engine, ScoutRules* rules, uint32_t* new_hi
           furi_message_queue_get(engine->queue, &frame, 0) == FuriStatusOk) {
         *new_hits |= scout_rules_feed(rules, &frame);
         count++;
+    }
+    // After every frame queued before it: what the results say of TP's guard rests on it
+    if(engine->tp_unsent && !furi_message_queue_get_count(engine->queue)) {
+        frame = scout_engine_tp_frame(&engine->tp_last);
+        *new_hits |= scout_rules_feed(rules, &frame);
+        engine->tp_unsent = false;
     }
     rules->dropped = engine->dropped;
 }

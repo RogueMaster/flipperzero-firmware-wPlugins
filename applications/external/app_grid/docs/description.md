@@ -4,13 +4,16 @@ Pin up to 10 favorites. **Recent** keeps the last 5 apps you launched from App G
 
 ## Pick a layout
 
-Hold **Back** to switch layouts. App Grid remembers your choice.
+Hold **Back** for settings: the layout, and how the selected app is marked. App Grid remembers both.
 
 - **Icons** shows two rows of five large icons.
 - **Compact** fits up to 36 icons on screen.
 - **List** shows four names at a time.
 - **Cover** puts one large icon in the center.
 - **Shelf** gives each section a row and enlarges the active one.
+- **Flow** turns the neighbors away from the selected app, which faces you over its reflection.
+
+Set App Grid as a desktop shortcut in **Settings → Desktop** to open it with one press.
 
 ## Controls
 

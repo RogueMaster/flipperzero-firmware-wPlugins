@@ -1,0 +1,7 @@
+# UART0 (GPIO 43/44) is the link to the Flipper: no console or logs on it
+CONFIG_ESP_CONSOLE_NONE=y
+CONFIG_BOOTLOADER_LOG_LEVEL_NONE=y
+CONFIG_LOG_DEFAULT_LEVEL_NONE=y
+# Receive only: no Wi-Fi power save, so the radio stays on
+CONFIG_ESP_WIFI_STA_DISCONNECTED_PM_ENABLE=n
+CONFIG_ESP_WIFI_NVS_ENABLED=n

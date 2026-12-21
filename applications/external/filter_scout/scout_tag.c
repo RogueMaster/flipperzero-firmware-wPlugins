@@ -5,7 +5,7 @@
 #include <string.h>
 
 uint32_t scout_tag_filters(const ScoutTagTest* test) {
-    return scout_rules_reader_filters(test->reader);
+    return scout_rules_tag_filters(test->reader);
 }
 
 bool scout_tag_frame_answered(const ScoutTagFrame* frame) {
@@ -243,8 +243,6 @@ ScoutTagScore scout_tag_score(const ScoutTagTest* test, ScoutFilter filter) {
         return scout_tag_runs(test, test->version, scout_tag_vizit_vendor);
     case ScoutFilterOtp:
         return scout_tag_otp(&test->otp);
-    case ScoutFilterIlEmu:
-        return scout_tag_runs(test, test->emu, scout_tag_unanswered);
     case ScoutFilterIlGen1:
         return scout_tag_runs(test, test->il_gen1, scout_tag_unanswered);
     case ScoutFilterIlOtp1:

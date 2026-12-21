@@ -1,0 +1,13 @@
+App(
+    appid="daily_quests",
+    name="Daily Quests",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="daily_quests_app",
+    stack_size=4 * 1024,
+    fap_icon="daily_quests.png",
+    fap_category="Tools",
+    fap_author="komorowskiadam",
+    fap_weburl="https://github.com/komorowskiadam/Flipper-Daily-Quests",
+    fap_version="1.0",
+    fap_description="3 daily quests with XP and leveling",
+)

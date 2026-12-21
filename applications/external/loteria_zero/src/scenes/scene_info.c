@@ -52,17 +52,17 @@ void loteria_scene_about_on_enter(void* context) {
         128,
         64,
         "\e#LOTERIA ZERO\n"
+        "For APA\n"
         "Tradition in your hands.\n\n"
         "Digital Mexican Loteria caller for Flipper Zero.\n\n"
         "54 cards - original rhymes\n"
         "Version 1.1\n\n"
-        "Controls (hold Flipper vertical):\n"
+        "Controls:\n"
         "OK / RIGHT: next\n"
         "LEFT: history back\n"
         "RIGHT in hist: forward\n"
         "UP / DOWN: rhyme\n"
-        "BACK: menu\n\n"
-        "For APA");
+        "BACK: menu");
     view_dispatcher_switch_to_view(app->view_dispatcher, LoteriaViewWidget);
 }
 

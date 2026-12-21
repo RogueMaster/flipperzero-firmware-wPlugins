@@ -1,0 +1,15 @@
+App(
+    appid="minka_aire_remote",
+    name="Minka-Aire Remote",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="minka_aire_app",
+    sources=["*.c"],
+    stack_size=2 * 1024,
+    targets=["f7"],
+    fap_icon="icon.png",
+    fap_category="Sub-GHz",
+    fap_author="Jon-Eric",
+    fap_weburl="https://github.com/jon-eric/flipperzero-minka-aire",
+    fap_version="1.0",
+    fap_description="Remote control for Minka-Aire ceiling fans and lights.",
+)

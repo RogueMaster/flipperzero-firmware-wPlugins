@@ -251,6 +251,7 @@ SubGhzProtocolStatus
     subghz_protocol_encoder_bin_raw_deserialize(void* context, FlipperFormat* flipper_format) {
     furi_assert(context);
     SubGhzProtocolEncoderBinRAW* instance = context;
+    instance->encoder.is_running = false;
 
     SubGhzProtocolStatus res = SubGhzProtocolStatusError;
     uint32_t temp_data = 0;
@@ -278,36 +279,29 @@ SubGhzProtocolStatus
         temp_data = 0;
         uint16_t ind = 0;
         uint16_t byte_bias = 0;
-        uint16_t byte_count = 0;
         memset(instance->data_markup, 0x00, BIN_RAW_MAX_MARKUP_COUNT * sizeof(BinRAW_Markup));
-        while(flipper_format_read_uint32(flipper_format, "Bit_RAW", (uint32_t*)&temp_data, 1)) {
+        while(flipper_format_read_uint32(flipper_format, "Bit_RAW", &temp_data, 1)) {
             if(ind >= BIN_RAW_MAX_MARKUP_COUNT) {
                 FURI_LOG_E(TAG, "Markup overflow");
-                res = SubGhzProtocolStatusErrorParserOthers;
-                break;
+                return SubGhzProtocolStatusErrorParserOthers;
             }
-            byte_count += subghz_protocol_bin_raw_get_full_byte(temp_data);
-            if(byte_count > BIN_RAW_BUF_DATA_SIZE) {
-                FURI_LOG_E(TAG, "Receive buffer overflow");
-                res = SubGhzProtocolStatusErrorParserOthers;
-                break;
+            if(temp_data == 0 || temp_data > (BIN_RAW_BUF_DATA_SIZE - byte_bias) * 8U) {
+                FURI_LOG_E(TAG, "Invalid markup size");
+                return SubGhzProtocolStatusErrorParserOthers;
             }
-
+            const uint16_t segment_bytes = subghz_protocol_bin_raw_get_full_byte(temp_data);
+            if(!flipper_format_read_hex(
+                   flipper_format, "Data_RAW", instance->data + byte_bias, segment_bytes)) {
+                FURI_LOG_E(TAG, "Missing Data_RAW");
+                return SubGhzProtocolStatusErrorParserOthers;
+            }
             instance->data_markup[ind].bit_count = temp_data;
             instance->data_markup[ind].byte_bias = byte_bias;
-            byte_bias += subghz_protocol_bin_raw_get_full_byte(temp_data);
-
-            if(!flipper_format_read_hex(
-                   flipper_format,
-                   "Data_RAW",
-                   instance->data + instance->data_markup[ind].byte_bias,
-                   subghz_protocol_bin_raw_get_full_byte(temp_data))) {
-                instance->data_markup[ind].bit_count = 0;
-                FURI_LOG_E(TAG, "Missing Data_RAW");
-                res = SubGhzProtocolStatusErrorParserOthers;
-                break;
-            }
+            byte_bias += segment_bytes;
             ind++;
+        }
+        if(ind == 0) {
+            return SubGhzProtocolStatusErrorParserOthers;
         }
 
 #ifdef BIN_RAW_DEBUG
@@ -1025,8 +1019,7 @@ SubGhzProtocolStatus subghz_protocol_decoder_bin_raw_serialize(
             temp = instance->data_markup[i].bit_count;
             if(!flipper_format_write_uint32(flipper_format, "Bit_RAW", &temp, 1)) {
                 FURI_LOG_E(TAG, "Bit_RAW");
-                res = SubGhzProtocolStatusErrorParserOthers;
-                break;
+                return SubGhzProtocolStatusErrorParserOthers;
             }
             if(!flipper_format_write_hex(
                    flipper_format,
@@ -1034,8 +1027,7 @@ SubGhzProtocolStatus subghz_protocol_decoder_bin_raw_serialize(
                    instance->data + instance->data_markup[i].byte_bias,
                    subghz_protocol_bin_raw_get_full_byte(instance->data_markup[i].bit_count))) {
                 FURI_LOG_E(TAG, "Unable to add Data_RAW");
-                res = SubGhzProtocolStatusErrorParserOthers;
-                break;
+                return SubGhzProtocolStatusErrorParserOthers;
             }
             i++;
         }

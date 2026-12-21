@@ -1,0 +1,14 @@
+App(
+    appid="shqipe_calendar",
+    name="SHQIPE Calendar",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="shqipe_calendar_app",
+    stack_size=4 * 1024,
+    fap_icon="images/calendar_10px.png",
+    fap_icon_assets="images",
+    fap_category="Tools",
+    fap_author="ardittirana",
+    fap_weburl="https://github.com/ardittirana/shqipe",
+    fap_version="1.0",
+    fap_description="Month calendar with the national days of Albania and Kosova.",
+)

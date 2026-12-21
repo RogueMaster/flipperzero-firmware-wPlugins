@@ -29,7 +29,8 @@ bool filter_scout_scene_guide_reader_on_event(void* context, SceneManagerEvent e
 
     const ScoutReader reader = filter_scout_scene_guide_reader_get(app);
     uint32_t page;
-    if(!filter_scout_row_page(reader, event.event, FilterScoutPageTags + reader, &page)) {
+    if(!filter_scout_row_page(
+           scout_rules_reader_filters(reader), event.event, FilterScoutPageTags + reader, &page)) {
         return false;
     }
 

@@ -12,17 +12,17 @@ Main menu:
 
 ![Main menu](screenshots/ss0.png)
 
-Card view - El Gallo (1) and El Bandolon (17), upright for reading:
+Card view (horizontal):
 
-![Card view](screenshots/ss1_upright.png)
+![Card view](screenshots/ss1.png)
 
-![Next card](screenshots/ss2_upright.png)
+![Next card](screenshots/ss2.png)
 
-Menu navigation:
+History and About:
 
-![Continue game](screenshots/ss3.png)
+![History](screenshots/ss3.png)
 
-![All cards and History](screenshots/ss4.png)
+![About](screenshots/ss4.png)
 
 ---
 
@@ -42,7 +42,7 @@ Because the best creations are born from what we love most.
 - Original Spanish **rhymes** (ASCII-folded on device)
 - Original **1-bit** illustrations for 128x64
 - Fisher-Yates shuffle with no repeats in a game
-- Vertical card view (rotate the Flipper)
+- Horizontal card view (native Flipper orientation)
 - History of called / pending cards
 - Persistent statistics
 - Auto-call mode (5 / 10 / 15 s or manual)
@@ -58,7 +58,7 @@ Because the best creations are born from what we love most.
 | `cards.json` + `tools/gen_cards.py` | Catalog and validation |
 | `tools/gen_card_art.py` | 1-bit illustrations |
 | `src/game.c` | Engine / shuffle / progress |
-| `src/renderer.c` | Vertical card drawing |
+| `src/renderer.c` | Horizontal card drawing |
 | `src/storage.c` | Persistence (`saved_struct` via `APP_DATA_PATH`) |
 | `src/scenes/*` | SceneManager navigation |
 | `src/loteria_zero.c` | FAP entry point |
@@ -67,8 +67,7 @@ Because the best creations are born from what we love most.
 
 Hybrid layout:
 
-- Menus stay in native landscape (128x64)
-- Gameplay uses `ViewOrientationVertical` (logical canvas 64x128)
+- Menus and gameplay use native landscape (128x64)
 
 The physical panel does not resize: hold the Flipper with the D-pad at the bottom. Firmware remaps buttons.
 
@@ -146,7 +145,7 @@ If the API/SDK mismatches: `ufbt flash_usb` (updates firmware to the SDK channel
 | OK | Select |
 | BACK | Back / exit |
 
-### Game (Flipper held vertically)
+### Game
 
 | Button | Action |
 |--------|--------|
@@ -197,9 +196,8 @@ One app per pull request. Update `commit_sha` to the release commit before openi
 
 ## Technical limits
 
-1. Vertical orientation only works on the fullscreen view layer (firmware GUI limit).
-2. Flipper fonts may not draw accented glyphs; display strings are ASCII-folded. Canonical text stays in `cards.json` and **Our story**.
-3. No voice audio: calling is visual (name + rhyme) with vibration on reveal.
+1. Flipper fonts may not draw accented glyphs; display strings are ASCII-folded. Canonical text stays in `cards.json` and **Our story**.
+2. No voice audio: calling is visual (name + rhyme) with vibration on reveal.
 
 ## License
 

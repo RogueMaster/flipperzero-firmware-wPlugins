@@ -47,6 +47,10 @@ void scout_scan_set_dump(ScoutScan* scan, const ScoutDump* dump);
 /** Test tag instead: a tag in place of the reader, the reader's chips, uid at the top right. */
 void scout_scan_set_tag(ScoutScan* scan, ScoutReader reader, const char* uid);
 
+/** After a scan of the user's dump in which TP's guard held every AUTH: a note that the tag is
+ *  safe covers the screen until OK or Back. seen: TP showed, else the reader was only held. */
+void scout_scan_show_tp_note(ScoutScan* scan, bool seen);
+
 /** Show status; phase is the animation step, one per tick. Redraws only on a visible change. */
 void scout_scan_update(ScoutScan* scan, const ScoutScanStatus* status, uint8_t phase);
 

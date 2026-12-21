@@ -1,0 +1,17 @@
+v0.6:
+CryptoPro CSP external gamma. New output: CryptoPro gamma writes a gamma set for CryptoPro's "Source data" RNG (cpsd) to apps_data/ultra_entropy/gamma_<set>/: kpim with the set number, db1/kis_1 and db2/kis_1 with 36-byte records (32 TRNG bytes and their CRC-32), the same format as CryptoPro's genkpim, for 10 to 1000 keys. An unfinished set is removed. host/kpim_check.py checks a set and prints the install commands. Not a certified RNG: for test benches and labs.
+
+v0.5:
+Fifth milestone (M5): results on the screen. New outputs: Key (256-bit hex, 128-bit hex, 256-bit Base32 or Base64), Password (12 to 32 printable ASCII characters), Diceware (4 to 8 words from the EFF large word list, or your own list at apps_data/ultra_entropy/wordlist.txt), Dice (D2 to D100) and Yes / No. Press OK for a new result, Back to clear it from the screen and memory. All picks use TRNG blocks from the pool and rejection sampling from Atomic Oracle, so no value is favoured; the screen shows how many bits of entropy the result holds. Prepared for the Flipper Apps Catalog.
+
+v0.4:
+Fourth milestone (M4): optional ESP32-S2 Wi-Fi board (the official Flipper Wi-Fi Developer Board) with its own firmware, built in esp32/ and attached to the release. The board streams its hardware RNG output tagged with the noise source that feeds it (Wi-Fi receive or ADC noise) and a frame counter, plus RSSI and noise floor of received Wi-Fi frames; it only receives. A frame is creditable only if noise was on for it and the previous frame with no frame lost in between; the credit itself stays 0 until a real board is checked. The board is found automatically over USART1 (HELLO at 230400, then 115200), marked lost when quiet, and re-found after a reboot. New settings: Wi-Fi board (Auto / On / Off) and Board noise (Wi-Fi / ADC). The protocol parser is tested on corrupted and truncated input. The screen shows nine sources in a 3x3 grid, with the pool on the top line.
+
+v0.3:
+Third milestone (M3): optional Geiger counter board. Pulses on A7 are timestamped by TIM17 input capture at 64 MHz, so the Geiger works together with Sub-GHz. The board is found automatically: 5 V is turned on, the app listens for up to 30 s, and with no pulses it shows "no board" and turns 5 V back off. A quiet board is marked lost and picked up again on the next pulse. Hold OK on the Geiger row to search again. New settings: Geiger (Auto / On / Off) and Clicks. Geiger intervals are mixed in without credit until a raw dump from a real board is assessed. The source grid now shows seven sources.
+
+v0.2:
+Second milestone (M2): the built-in radio and sensors join the pool, mixed in without credit. Sub-GHz noise (CC1101 demodulator edges on TIM2, and RSSI), ADC noise on the internal reference, IR receiver timings in manual mode. TIM2 is handed over between Sub-GHz and IR safely. New settings: radio band (Off / 315 / 433.92 / 868.35 MHz) and IR mode, changeable while running. Raw dump: 1,000,000 samples of any source to the SD card for NIST ea_non_iid. Screen shows all six sources.
+
+v0.1:
+First milestone (M1): works on a bare Flipper. Sources: STM32 hardware RNG (credited) and CPU cycle jitter (mixed, uncredited). SP 800-90B health tests with startup test, retry and disable. SHA-256 entropy pool with full-entropy 256-bit blocks, TRNG and HMAC_DRBG modes. Output to USB (second virtual COM port, the CLI keeps working) or to a file on the SD card. Known-answer self-tests at start.

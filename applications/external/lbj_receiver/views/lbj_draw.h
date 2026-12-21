@@ -1,0 +1,56 @@
+/**
+ * What the two screens look like. Only the canvas is used here, so the same
+ * code draws on the Flipper and in the host renderer (test/render).
+ */
+#pragma once
+
+#include <gui/canvas.h>
+
+#include "../lbj_store.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/** Route names are drawn with 12x12 glyphs, 2 bytes per row, XBM bit order */
+#define LBJ_GLYPH_SIZE  12
+#define LBJ_GLYPH_BYTES 24
+#define LBJ_ROUTE_CELLS LBJ_ROUTE_BYTES
+
+#define LBJ_MAIN_ROWS 4
+
+typedef struct {
+    uint32_t now; /**< ms tick */
+    int16_t rssi; /**< dBm */
+    bool external; /**< receiving with an external CC1101 module */
+    const char* error; /**< why the radio is not receiving, NULL when it is */
+    uint32_t sync_count;
+    uint32_t codewords;
+    bool have_time; /**< a time broadcast was received */
+    uint8_t hour;
+    uint8_t minute;
+} LbjStatus;
+
+typedef struct {
+    LbjTrain trains[LBJ_STORE_CAPACITY];
+    uint8_t count;
+    uint8_t selected;
+    uint8_t top; /**< first row on screen */
+    LbjStatus status;
+} LbjMainModel;
+
+typedef struct {
+    LbjTrain train;
+    uint8_t position; /**< place in the list, 1 = newest; 0 when it has dropped out */
+    uint8_t total;
+    uint8_t route_cells;
+    uint8_t route_glyphs[LBJ_ROUTE_CELLS][LBJ_GLYPH_BYTES];
+    uint32_t now;
+} LbjDetailModel;
+
+void lbj_draw_main(Canvas* canvas, const LbjMainModel* model);
+void lbj_draw_detail(Canvas* canvas, const LbjDetailModel* model);
+
+#ifdef __cplusplus
+}
+#endif

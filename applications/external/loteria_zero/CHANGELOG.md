@@ -12,11 +12,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [1.1.0] - 2026-11-08
 
+### Changed
+- Gameplay uses horizontal orientation (native 128x64) instead of vertical
+
 ### Fixed
 - LEFT now walks back through every called card, not only the last one
 - History screen lists the full called and pending sets
 - OK/Right while browsing history returns to the live card without advancing (avoids “re-calling” a past card like El Gallo)
 - Shuffle uniqueness guard so a card cannot appear twice in one game
+- About places “For APA” under the title
 
 ## [1.0.0] - 2026-11-06
 

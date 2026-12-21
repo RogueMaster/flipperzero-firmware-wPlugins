@@ -6,13 +6,14 @@ Requirements:
 
 - PNG, exactly **512 x 256**, landscape
 - Only orange `(254, 138, 44)` and black `(0, 0, 0)`
-- No editing, cropping, recoloring, or AI images
+- Captured with **qFlipper → SAVE SCREENSHOT**, unedited
 
-Current set (`ss0.png` … `ss4.png`) was captured from a live device via USB screen stream (same palette/scale as qFlipper).
+Current set:
 
-Suggested views:
-
-1. Main menu
-2. Vertical card view (name + art + rhyme)
-3. Another called card
-4. Menu with Continue / deeper items visible
+| File | View |
+|------|------|
+| `ss0.png` | Main menu |
+| `ss1.png` | Card — El Mundo |
+| `ss2.png` | Card — La Estrella |
+| `ss3.png` | History |
+| `ss4.png` | About |

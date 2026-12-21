@@ -1,0 +1,15 @@
+App(
+    appid="lbj_receiver",
+    name="LBJ Receiver",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="lbj_receiver_app",
+    targets=["f7"],
+    stack_size=8 * 1024,
+    fap_icon="lbj_10px.png",
+    fap_file_assets="files",
+    fap_category="Sub-GHz",
+    fap_author="shauntsung",
+    fap_weburl="https://github.com/shauntsung/lbj_receiver",
+    fap_version="0.1",
+    fap_description="Receiver for China Railway LBJ train approach warnings (821.2375 MHz, POCSAG 1200). Receive only.",
+)

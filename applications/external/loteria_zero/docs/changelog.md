@@ -1,8 +1,10 @@
 v1.1:
+- Gameplay is horizontal (native 128x64); easier catalog screenshots
 - LEFT steps back through all called cards (not only the last)
 - History menu lists every called and pending card
 - OK/Right while browsing history returns to the live card without re-calling
 - Shuffle uniqueness check so no card can appear twice in a game
+- About shows For APA under the title
 
 v1.0:
 - First public Flipper Zero release

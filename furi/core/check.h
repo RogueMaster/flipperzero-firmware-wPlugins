@@ -25,7 +25,7 @@ extern "C" {
 // #define __FURI_TRACE
 #endif
 
-// Flags instead of pointers will save ~4 bytes on furi_assert and furi_check calls.
+// Immediate flags avoid a literal-pool load in message-less assertions and checks.
 #ifndef __FURI_TRACE
 #define __FURI_ASSERT_MESSAGE_FLAG (0x01)
 #define __FURI_CHECK_MESSAGE_FLAG  (0x02)
@@ -68,6 +68,9 @@ FURI_NORETURN void __furi_halt_implementation(void);
  */
 #define furi_halt(...) M_APPLY(__furi_halt, M_IF_EMPTY(__VA_ARGS__)((NULL), (__VA_ARGS__)))
 
+/** Target of furi_check() without a message: sets r12 itself, saving 4 bytes per call site */
+FURI_NORETURN void __furi_check_failed(void);
+
 /** Check condition and crash if check failed */
 #define __furi_check(__e, __m) \
     do {                       \
@@ -76,12 +79,27 @@ FURI_NORETURN void __furi_halt_implementation(void);
         }                      \
     } while(0)
 
+#if defined(FAP_VERSION) || defined(__FURI_TRACE)
+// Keep the existing FAP import and pass the caller's file name when tracing is enabled.
+#define __furi_check_no_message(__e) __furi_check(__e, __FURI_CHECK_MESSAGE_FLAG)
+#else
+// Kept from __furi_crash: dropping this empty asm label grew the release build by 188 B
+#define __furi_check_no_message(__e)     \
+    do {                                 \
+        if(!(__e)) {                     \
+            asm volatile("sukima%=:" :); \
+            __furi_check_failed();       \
+        }                                \
+    } while(0)
+#endif
+
 /** Check condition and crash if failed
  *
  * @param      ... condition to check and optional  message (const char*)
  */
-#define furi_check(...) \
-    M_APPLY(__furi_check, M_DEFAULT_ARGS(2, (__FURI_CHECK_MESSAGE_FLAG), __VA_ARGS__))
+#define furi_check(...)         \
+    M_IF_NARGS_EQ1(__VA_ARGS__) \
+    (__furi_check_no_message(__VA_ARGS__), __furi_check(__VA_ARGS__))
 
 /** Only in debug build: Assert condition and crash if assert failed  */
 #ifdef FURI_DEBUG

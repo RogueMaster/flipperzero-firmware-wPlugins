@@ -1,0 +1,15 @@
+App(
+    appid="acres_guardian",
+    name="ACRES Guardian",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="acres_guardian_app",
+    targets=["f7"],
+    stack_size=4 * 1024,
+    fap_icon="icon.png",
+    fap_icon_assets="images",
+    fap_category="Tools",
+    fap_author="H.E. Alex Judah",
+    fap_weburl="https://github.com/thelandboss/acres_guardian",
+    fap_version="1.7",
+    fap_description="Free defensive scanner. Finds nearby radio transmitters, possible jamming, NFC and 125 kHz card readers, IR remotes, and (with an ESP32 Marauder board) trackers, smart glasses, card skimmers, drones and Wi-Fi attacks. Supports read-only NFC card checks.",
+)

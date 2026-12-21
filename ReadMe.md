@@ -174,7 +174,6 @@ This software is for experimental purposes only and is not meant for any illegal
 - UL: Sub-GHz: [Use a compact slash between the serial and button in the Read list (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/16c9e123b8d049072a42c25ebd53324c3c19d2cd)
 - UL: Bad USB: [Report invalid keyboard layouts as script errors (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/d29bf13a6d157ab26aaedddbbb052851ace2352d)
 - BadUSB: [`DUCKY_LANG` now supports case-insensitive short layout aliases (`us`, `uk`, `de`, `fr`, `es`, `it`, `jp`, etc.), errors on invalid/missing layouts instead of falling back to `en-US`, and no longer rejects non-ASCII `STRING` lines (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/d29bf13a6d157ab26aaedddbbb052851ace2352d)
-- Updated: [Filter Scout v1.5 (By mishamyte)](https://github.com/DarkFlippers/filter-scout)
 - Added: [Push/Fold v1.3 (By xnl-h4ck3r)](https://github.com/xnl-h4ck3r/flipper)
 - UL: Bad USB: [Add keyboard layout aliases and a built-in en-US fallback (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/d29bf13a6d157ab26aaedddbbb052851ace2352d)
 - OFW: LFRFID: [Add PyramidExt for Pyramid cards that aren't 26 bit (By bettse)](https://github.com/flipperdevices/flipperzero-firmware/pull/4553)
@@ -201,6 +200,34 @@ This software is for experimental purposes only and is not meant for any illegal
 - Added: [Underclock v0.9 (By lazerduck)](https://github.com/flipperdevices/flipper-application-catalog/pull/1499)
 - Menu Styles: [Add App Grid Compact (9×4 icons) and App Grid Shelf (five apps per shelf) to the Main and Game menus. (By Kookiejarz)](https://github.com/Kookiejarz/flipper-app-grid/blob/8ae62fc23d473cfb12720a93aea733e1e33c6bd5/app/grid.c)
 - Sub-GHz: [Smol CameTWEE Tweaks (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/19c4be28b9d89a65b0b73cd851b91d2dee7ea3b1)
+- UL: Furi/Sub-GHz: [Reduce flash use with shorter check and log calls and shared 64-bit Sub-GHz file fields. (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1294)
+- UL: NFC: [Keep MIFARE Ultralight emulation halted after HLTA until WUPA. (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1299)
+- UL: NFC: [Fix ISO14443-4A HALT handling, reject failed Ultralight authentication, prevent AUTHENTICATE crashes, recover lost field-off events and discard stale frames after receive errors. (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1304)
+- UL: NFC: [Keep plain ISO14443-3A emulation halted after HLTA until WUPA in the NFC app and CLI. (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1309)
+- UL: NFC: [Select the MIFARE Ultralight AES authentication key by its key number. (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1310)
+- UL: NFC: [Handle long ISO14443-A emulation replies and prevent 64-page FAST_READ crashes on NTAG emulation. (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1313)
+- UL: iButton: [Retry RW1990.1 blank writes after a mid-write reset and allow the retry to be canceled. (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1314)
+- OFW: Sub-GHz: [Reject malformed BinRAW segments during load and report failed segment writes. (By marco8154)](https://github.com/flipperdevices/flipperzero-firmware/pull/4554)
+- Added: [ACRES Guardian v1.7: Passive RF sweeps and read-only NFC card checks. (By H.E. Alex Judah)](https://github.com/thelandboss/acres_guardian)
+- Added: [LBJ Receiver v0.1: Receive China Railway LBJ train approach warnings. (By shauntsung)](https://github.com/shauntsung/lbj_receiver)
+- Added: [Atomic Oracle v1.0: Display Geiger counter readings and use pulse timing for dice rolls. (By jfoboss)](https://github.com/jfoboss/flipper-atomic-oracle)
+- Added: [BLE Page Turner v0.1: Turn pages on e-readers over Bluetooth. (By guidovicino)](https://github.com/guidovicino/flipper-ble-page-turner)
+- Added: [Toccata v3.8: Play Bach’s Toccata and Fugue in D minor. (By X-Manu)](https://github.com/x-manu/flipper/tree/4fa09b59c419db206f6aec39ce867fdec178d65a/toccata)
+- Updated: [Codex Quotas v1.5: Show shared ChatGPT and Codex quota over USB or a self-hosted Wi-Fi relay. (By MrOlim7)](https://github.com/MrOlim7/codex-quotas-flipper/commit/ed4f98ecf)
+- Updated: [Pomodoro 2 v2.6.6: Use a dedicated settings file with fallback for existing settings and fix hint text. (By Th3Un1q3)](https://github.com/Th3Un1q3/flipp_pomodoro/releases/tag/v2.6.6) [Settings fix (By mishamyte)](https://github.com/xMasterX/all-the-plugins/pull/310)
+- Updated: [Temp Sensors Reader v2.2: Add MLX90614 infrared temperature sensor support. (By quen0n & Leptopt1los)](https://github.com/quen0n/unitemp-flipperzero/commit/982eb9e8ea13d3f192a8b26cec040f599e5ebf2a)
+- Updated: [App Grid v2.0: Add Flow layout, selection markers and scrolling labels to the standalone app. (By Kookiejarz)](https://github.com/Kookiejarz/flipper-app-grid/commit/3d0c3d1ae9cbafb78da78ffa17a66bfda654cdef)
+- Added: [Egg Catcher v1.0: Catch rolling eggs with a raccoon. (By maciej)](https://github.com/maciej/flipper-egg-catcher)
+- Updated: [Loteria Zero v1.1: Display gameplay and card art horizontally. (By databrainsco)](https://github.com/databrainsco/Loteria_Zero/commit/36509b704)
+- Added: [Daily Quests v1.0: Roll three daily quests from a customizable list and track XP. (By komorowskiadam)](https://github.com/komorowskiadam/Flipper-Daily-Quests)
+- Added: [Device Check v1.1: Test buttons, display, alerts, battery and SD storage. (By ardittirana)](https://github.com/ardittirana/shqipe/tree/main/applications_user/shqipe_check)
+- Added: [Minka-Aire Remote v1.0: Learn and control Minka-Aire ceiling fan and light remotes. (By Jon-Eric)](https://github.com/jon-eric/flipperzero-minka-aire)
+- Added: [SHQIPE Calendar v1.0: Browse dates and national days for Albania and Kosovo. (By ardittirana)](https://github.com/ardittirana/shqipe/tree/main/applications_user/shqipe_calendar)
+- Added: [Smart IR Remote v0.11: Identify, scan and save TV, audio, projector and set-top box remotes. (By bcanata)](https://github.com/bcanata/flipper-smart-ir-remote)
+- Added: [Ultra Entropy v0.6: Collect hardware noise and export random data to USB or SD. (By jfoboss)](https://github.com/jfoboss/Flipper-ultra-entropy)
+- Added: [Signalmon v1.3: Collect creatures from compatible NFC, RFID, infrared and receive-only Sub-GHz signals. (By jono270)](https://github.com/jono270/Signalmon)
+- UL: Menu Styles: [Add the Snowfall style to the Main and Game menus (By ANTONiO-eagle)](https://github.com/DarkFlippers/unleashed-firmware/pull/1315)
+- Updated: [Filter Scout v1.8 (By mishamyte)](https://github.com/DarkFlippers/filter-scout)
 
 <a name="release"></a>
 
@@ -381,6 +408,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Drifter v0.2 (By jean-edouard)](https://github.com/jean-edouard/drifter) | `Games` |
 | [DVD Bounce (By schaene)](https://github.com/schaene/Flipper-DVD-Bounce) | `Games` |
 | [DVD Screensaver v1.1 (By shantih19)](https://github.com/shantih19/flipper_dvd_screensaver) | `Media` |
+| [Egg Catcher v1.0 (By maciej)](https://github.com/maciej/flipper-egg-catcher) - Catch rolling eggs with a raccoon | `Games` |
 | [Elementis Zeta v1.0 (By jahziel1)](https://github.com/jahziel1/Elementis-Zeta) | `Games` |
 | [Etch-A-Sketch (By SimplyMinimal)](https://github.com/SimplyMinimal/FlipperZero-Etch-A-Sketch) | `Games` |
 | [Executor Keychain v0.1 (By EstebanFuentealba)](https://github.com/EstebanFuentealba/Flipper-Keyller) | `Games` |
@@ -434,7 +462,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Lettercade v1.0 (By andreimagic)](https://github.com/andreimagic/flipper-lettercade) | `Games` |
 | [Lifecounter v1.0 (By antsy)](https://github.com/antsy/Lifecounter) (Multi Counter remake) | `Games` |
 | [Lights Out Flipper Zero v1.1 (By DigiMancer3D)](https://github.com/DigiMancer3D) | `Games` |
-| [Loteria Zero v1.1 (By databrainsco)](https://github.com/databrainsco/Loteria_Zero) | `Games` |
+| [Loteria Zero v1.1 (By databrainsco)](https://github.com/databrainsco/Loteria_Zero) - Mexican Loteria caller with 54 cards and original rhymes | `Games` |
 | [Magic 8-ball v0.1 (By stevenquinn)](https://github.com/stevenquinn/flipper-8-ball) | `Games` |
 | [Mancala v0.1 (By fgreil)](https://github.com/fgreil/mitzi-mancala) | `Games` |
 | [Mandelbrot Set v1.4 (By Possibly-Matt)](https://github.com/Possibly-Matt/flipperzero-firmware-wPlugins) | `Games` |
@@ -492,6 +520,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Rush Hour v0.1.9 (By Endika)](https://github.com/Endika/flipper-tutu) | `Games` |
 | [Scorched Tanks v1.4 (By jasniec)](https://github.com/jasniec/flipper-scorched-tanks-game) | `Games` |
 | [Secret Toggle (By nostrumuva)](https://github.com/nostrumuva/secret_toggle) | `Games` |
+| [Signalmon v1.3 (By jono270)](https://github.com/jono270/Signalmon) - Collect creatures from compatible NFC, RFID, infrared and receive-only Sub-GHz signals | `Games` |
 | [Simon Says v0.2 (By SimplyMinimal)](https://github.com/SimplyMinimal/FlipperZero-SimonSays) | `Games` |
 | [Slot Machine v1.4 (By Daniel-dev-s)](https://github.com/Daniel-dev-s/flipperzero-slots) | `Games` |
 | [Slots v1.0 (By vh8t)](https://github.com/vh8t/flipper-slots) | `Games` |
@@ -549,6 +578,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [A/C Master v0.3 (By Enlighten Tech)](https://github.com/gbhobbytech/flipper-ac-multi-remote) | `Infrared` |
 | [AC Detector v1.1 (By xMasterX)](https://github.com/xMasterX/all-the-plugins) | `Infrared` |
 | [AC Fujitsu General Remote v1.0 (By j-stud-res)](https://github.com/j-stud-res/flipper-ac-fujitsu-general-remote) | `Infrared` |
+| [ACRES Guardian v1.7 (By H.E. Alex Judah)](https://github.com/thelandboss/acres_guardian) - Passive RF sweeps and read-only NFC card checks | `Tools` |
 | [Access Audit v1.13 (By matthewkayne)](https://github.com/matthewkayne/flipper-access-audit) | `Tools` |
 | [Agentic Remote USB/BT v0.28 (By Wet-wr-Labs)](https://github.com/Wet-wr-Labs/claupper) | `Bluetooth`, `USB` |
 | [AI Composer v1.0 (By TheProductAgency)](https://github.com/TheProductAgency/flipper-ai-composer) | `Media` |
@@ -568,7 +598,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Anki Remote v1.3 (By Blue5GD)](https://github.com/Blue5GD/Anki-Remote) | `Bluetooth` |
 | [Answer Book v0.1 (By redbson)](https://github.com/redbson/The-Book-of-Answers) | `Tools/Educational` |
 | [API Caller v0.1.4 (By todotge)](https://github.com/todotge/Flipper-api-caller) | `Tools` |
-| [App Grid v1.6 (By Kookiejarz)](https://github.com/Kookiejarz/flipper-app-grid) - SD card app launcher | `Tools` |
+| [App Grid v2.0 (By Kookiejarz)](https://github.com/Kookiejarz/flipper-app-grid) - SD card app launcher | `Tools` |
 | [App Search v0.2 (By tbelbek)](https://github.com/tbelbek/flipper-app-search) | `Tools` |
 | [APRS TX v1.3.24 (By yo3gnd)](https://github.com/yo3gnd/flipper-zero-aprs-tx) | `Sub-GHz` |
 | [Argus v1.0 (By at0m-b0mb)](https://github.com/at0m-b0mb/Argus-FlipperZero) - Wi-Fi attack detection `Req: ESP32` | `GPIO/ESP32` |
@@ -576,6 +606,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Atari SIO Emulator v0.5 (By cepetr)](https://github.com/cepetr/sio2flip) | `GPIO` |
 | [ATM Player v1.0.8 (By apfxtech)](https://github.com/apfxtech/FlipperATM) - Four-channel tracker music player | `Media` |
 | [Atomic Dice Roller v1.1 (By nmrr)](https://github.com/nmrr/flipperzero-atomicdiceroller) | `GPIO/Sensors` |
+| [Atomic Oracle v1.0 (By jfoboss)](https://github.com/jfoboss/flipper-atomic-oracle) - Geiger counter display and dice roller `Req: J305 Geiger Counter Module` | `GPIO` |
 | [Aura v0.9 (By haito)](https://github.com/alainszerdahelyi/haito-aura) `Req: ESP32/NRF24` | `GPIO/ESP32` |
 | [Authenticator/TOTP v5.19.0 (By akopachov)](https://github.com/akopachov/flipper-zero_authenticator) | `Tools` |
 | [AVR Flasher v1.5 (By Skorpionm)](https://github.com/flipperdevices/flipperzero-firmware/pull/2475) | `GPIO/Debug` |
@@ -602,6 +633,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [BLE Clicker v1.0 (By random1st)](https://github.com/random1st/flipper-ble-clicker) | `Bluetooth` |
 | [BLE Clipboard v0.5.4 (By otcan)](https://github.com/otcan/ble-clipboard) | `Bluetooth` |
 | [BLE Killer v1.1 (By H4lo)](https://github.com/H4lo/flipper_zero_ble_killer) `Req: ESP32` | `GPIO/ESP32` |
+| [BLE Page Turner v0.1 (By guidovicino)](https://github.com/guidovicino/flipper-ble-page-turner) - E-reader page-turner remote | `Bluetooth` |
 | [BLE Scanner v1.0 (By barkandbite)](https://github.com/barkandbite/flipper_suite) `Req: ESP32` | `GPIO/ESP32` |
 | [BLE Spam v6.6 (By WillyJL & ECTO-1A & Spooks4576 with research from xMasterX; OFW API thanks to noproto)](https://github.com/Next-Flip/Momentum-Apps/tree/dev/ble_spam) | `Bluetooth` |
 | [Bleepsentry v1.1 (By hdyrawan)](https://github.com/hdyrawan/bleepsentry) - Passive RF activity monitor | `Sub-GHz` |
@@ -662,7 +694,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Coach Watch v1.0 (By alaviation)](https://github.com/alaviation/flipper-coach-watch) | `Tools` |
 | [Cocktail Book v0.4 (By resu95)](https://github.com/resu95/flipper_cocktail_book) | `Tools/Educational` |
 | [Codex Monitor v1.4 (By Dr. Mosfet)](https://github.com/kamylwnb/codex-monitor) - Codex quota and reset timers over Bluetooth or USB | `Bluetooth` |
-| [Codex Quotas v1.4 (By MrOlim7)](https://github.com/MrOlim7/codex-quotas-flipper) - Work and Codex quotas over USB; requires a Linux PC relay | `Tools` |
+| [Codex Quotas v1.5 (By MrOlim7)](https://github.com/MrOlim7/codex-quotas-flipper) - Shared ChatGPT and Codex quota over USB or Wi-Fi; requires a Linux relay `Wi-Fi Req: ESP32-S2 Wi-Fi Devboard` | `Tools` |
 | [Coffee-EEPROM (By wh00hw)](https://github.com/wh00hw/Coffee-EEPROM-FAP) For ethical pentest only. | `GPIO` |
 | [COGS MyKey v1.1 (By lupettohf)](https://github.com/lupettohf/mykey) - COGES vending key editor | `NFC` |
 | [Combo Cracker v0.5 (By CharlesTheGreat77)](https://github.com/CharlesTheGreat77/ComboCracker-FZ) | `Tools` |
@@ -678,6 +710,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Cyborg Detector v1.1 (By RocketGod-Git)](https://github.com/RocketGod-Git/Flipper-Zero-Cyborg-Detector) - Activates NFC implant LEDs | `NFC` |
 | [D-STAR Hotspot v0.2 (By jdmills-edu)](https://github.com/jdmills-edu/flipper-dstar-hotspot) | `Sub-GHz` |
 | [Dab Timer v2.5 (By RogueMaster)](https://github.com/RogueMaster/flipperzero-dabtimer) | `Main` |
+| [Daily Quests v1.0 (By komorowskiadam)](https://github.com/komorowskiadam/Flipper-Daily-Quests) - Daily quests with XP and leveling | `Tools` |
 | [Daikin AC v1.0 (By xMasterX)](https://github.com/xMasterX/flipper_ac) | `Infrared` |
 | [Daikin64 AC Remote v0.1 (By mrcalifornium)](https://github.com/mrcalifornium/flipperzero-daikin64-ac-remote) | `Infrared` |
 | [Dallas Tester v0.1 (By mishamyte)](https://github.com/DarkFlippers/flipper-dallas-tester) | `iButton` |
@@ -688,6 +721,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Debug Mode v0.5 (By Alex Dean)](https://github.com/deanmachinedev/debug_mode) | `Tools` |
 | [DelfiRTL v0.1 (By gorebrau)](https://github.com/gorebrau/delfyRTL) - Dual-band Wi-Fi testing tool `Req: RTL8720DN` | `GPIO` |
 | [Delonghi AC v1.0 (By xMasterX)](https://github.com/xMasterX/flipper_ac) | `Infrared` |
+| [Device Check v1.1 (By ardittirana)](https://github.com/ardittirana/shqipe/tree/main/applications_user/shqipe_check) - Guided device and SD card tests | `Tools` |
 | [Device Info (By hedger)](https://github.com/hedger/flipperdevinfo) | `Tools` |
 | [DFC v1.1.1 (By cindersocket)](https://github.com/cindersocket/dfc-flipper) - DESFire card reader/emulator | `NFC` |
 | [Digimon F-Com v1.5 (By TylerWilley)](https://github.com/TylerWilley/flipper-f-com) - Digimon virtual pet interface | `GPIO` |
@@ -739,7 +773,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [FCC ID Lookup v0.1 (By lrehmann)](https://github.com/lrehmann/fcc-id-lookup-flipper) | `Tools` |
 | [FDX-B Maker v1.0 (By snowsign)](https://github.com/snowsign/fdxb-maker) | `RFID` |
 | [Fencing Test Box v0.1 (By aarjaneiro)](https://www.github.com/aarjaneiro/fencing_testbox) | `GPIO` |
-| [Filter Scout v1.5 (By mishamyte)](https://github.com/DarkFlippers/filter-scout) | `NFC` |
+| [Filter Scout v1.8 (By mishamyte)](https://github.com/DarkFlippers/filter-scout) | `NFC` |
 | [Financial Calculator v1.0 (By schaene)](https://github.com/schaene/Flipper-Financial-Calculator) | `Tools` |
 | [FindMy Flipper v3.5.2 (By MatthewKuKanich)](https://github.com/MatthewKuKanich/FindMyFlipper) | `Bluetooth` |
 | [Finscope v0.1 (By Finscope contributors)](https://github.com/Re11oy/finscope) - USB logic analyzer and oscilloscope | `GPIO` |
@@ -932,6 +966,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [LaserCat v1.1 (By DroWez)](https://github.com/DroWez/LaserCat) - External laser pointer control | `GPIO` |
 | [Lasko 2519 Timer v1.0 (By LN4CY)](https://github.com/LN4CY/lasko-2519-timer) | `Infrared` |
 | [LD2410 Human Detector v1.0 (By sistemasorp)](https://github.com/sistemasorp/flipper-ld2410_human_detector) | `GPIO` |
+| [LBJ Receiver v0.1 (By shauntsung)](https://github.com/shauntsung/lbj_receiver) - Receive-only China Railway LBJ train approach warnings | `Sub-GHz` |
 | [LED Blinker v1.0 (By Cupprum)](https://github.com/Cupprum/Blinker) | `Tools` |
 | [LED Pulsator (By leedave)](https://github.com/leedave/Leeds-Flipper-Zero-Applications) | `Tools` |
 | [LED Remote v1.0 (By AugustinKrb)](https://github.com/AugustinKrb/flipper-led-remote) | `Infrared` |
@@ -986,6 +1021,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [MIDI RX v0.1 (By crackerjacques)](https://github.com/crackerjacques/flipper_zero_midi_rx) | `Media` |
 | [Miele Scout RX2 v1.0 (By kallevaravas)](https://github.com/kallevaravas/flipper-miele-scout) - Robot vacuum infrared remote | `Infrared` |
 | [Mifare Fuzzer v1.5 (By spheeere98)](https://github.com/spheeere98/mifare_fuzzer) | `NFC` |
+| [Minka-Aire Remote v1.0 (By Jon-Eric)](https://github.com/jon-eric/flipperzero-minka-aire) - Ceiling fan and light remote | `Sub-GHz` |
 | [Mitsubishi AC (Full) v1.0 (By xMasterX)](https://github.com/xMasterX/all-the-plugins) | `Infrared` |
 | [Mitsubishi AC (New) v1.0 (By Str4ch)](https://github.com/Str4ch/flipperzero-mitsubishi-ac-remote-new-protocol) | `Infrared` |
 | [MitsuHeavy AC v1.0 (By xMasterX)](https://github.com/xMasterX/flipper_ac) | `Infrared` |
@@ -1104,7 +1140,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Pokemon Battle [GBC] v0.1 (By cycalo)](https://github.com/cycalo/Flipper-Zero-Game-Boy-Pokemon-Battle) `Req: Link Cable/Adaptor` | `GPIO` |
 | [Pokemon Trading v2.3 (By EstebanFuentealba & kbembedded)](https://github.com/EstebanFuentealba/Flipper-Zero-Game-Boy-Trading-Pokemons) `Req: Link Cable/Adaptor` | `GPIO` |
 | [Polk MagnifiMini Remote v1.0 (By varunyellina)](https://github.com/varunyellina/flipper-ir-remote-polkmagnifi) | `Infrared` |
-| [Pomodoro 2 v2.4.1 (By Th3Un1q3)](https://github.com/Th3Un1q3/flipp_pomodoro) | `Tools` |
+| [Pomodoro 2 v2.6.6 (By Th3Un1q3)](https://github.com/Th3Un1q3/flipp_pomodoro) | `Tools` |
 | [Pomodoro Timer v1.5 (By sbrin)](https://github.com/sbrin/flipperzero_pomodoro) | `Tools` |
 | [Portal of Flipper v1.3 (By bettse & sanjay900)](https://github.com/sanjay900/portal_of_flipper) - Skylanders USB portal emulator | `USB` |
 | [Postman v0.1 (By MassivDash)](https://github.com/MassivDash/flipper-postman) - HTTP requests and downloads `Req: ESP32` with [Postman Firmware](https://github.com/MassivDash/flipper-postman-esp32s2) | `GPIO/ESP32` |
@@ -1171,6 +1207,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Servotester v1.2 (By spin7ion)](https://github.com/spin7ion/flipper-servotester) | `GPIO` |
 | [SH1106 Test v0.5 (By gbhobbytech & martinbogo)](https://github.com/gbhobbytech/ssd1306_test) `Req: SH1106 OLED` | `GPIO` |
 | [ShapShup v1.2 (By derskythe)](https://github.com/derskythe/flipperzero-shapshup) - Sub-GHz RAW signal viewer | `Sub-GHz` |
+| [SHQIPE Calendar v1.0 (By ardittirana)](https://github.com/ardittirana/shqipe/tree/main/applications_user/shqipe_calendar) - Month calendar with national days for Albania and Kosovo | `Tools` |
 | [SI4713 Tuner v0.1 (By rullinoiz)](https://github.com/rullinoiz/flipper-si4713) `Req: SI4713` | `GPIO` |
 | [Sig Diary WIP v0.1 (By C0d3-5t3w)](https://github.com/C0d3-5t3w/flipper-sigdiary) - RF/NFC/IR signal logger | `Tools` |
 | [Signal Generator v1.2 (By nminaylov)-OFW](https://github.com/flipperdevices/flipperzero-firmware/pull/1793) | `GPIO` |
@@ -1184,6 +1221,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Sleep Counter v2.0 (By silverwolf2r)](https://github.com/silverwolf2r/flipper-sleep-counter) `Req: RCWL-0516` | `GPIO/Sensors` |
 | [SLI Writer v1.4 (By Julienbxl)](https://github.com/Julienbxl/SLI-Writer) | `NFC` |
 | [Smack My Dolphin Up! v1.0 (By siberianbot)](https://github.com/siberianbot/smack-my-dolphin-up) | `Tools` |
+| [Smart IR Remote v0.11 (By bcanata)](https://github.com/bcanata/flipper-smart-ir-remote) - Universal TV, audio, projector and set-top box remote | `Infrared` |
 | [Smart Meter Monitor v1.11 (By UberGuidoZ)](https://github.com/UberGuidoZ/Flipper/tree/main/Applications/UberGuidoZ/smart_meter_monitor) | `Sub-GHz` |
 | [SmartHome v2.0 (By biotechnicallc)](https://github.com/biotechnicallc/SmartHome) `Req: ESP32` | `GPIO/ESP32` |
 | [Smartra VIN2PIN v2.0 (By evillero)](https://github.com/evillero/smartra_vin2pin) | `Tools` |
@@ -1240,7 +1278,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Telecrane Control v1.1 (By nmatt0 & xMasterX)](https://github.com/nmatt0/telecrane-contol) | `Sub-GHz` |
 | [Telemeter v1.1 (By alaviation)](https://github.com/alaviation/flipper-telemeter) - Light-to-sound distance calculator | `Tools` |
 | [Telink SWS v0.1 (By ngxson)](https://github.com/ngxson/flipper-telink) `Req: Telink device` | `GPIO` |
-| [Temp Sensors Reader 2.1 (By quen0n)](https://github.com/quen0n/Unitemp-Flipper-Zero-Plugin) Req: [See App Readme For Supported Modules](https://github.com/RogueMaster/flipperzero-firmware-wPlugins/blob/420/applications/external/unitemp/README.md) | `GPIO/Sensors` |
+| [Temp Sensors Reader 2.2 (By quen0n)](https://github.com/quen0n/unitemp-flipperzero) Req: [See App Readme For Supported Modules](https://github.com/RogueMaster/flipperzero-firmware-wPlugins/blob/420/applications/external/unitemp/README.md) | `GPIO/Sensors` |
 | [Tesla Mod v2.17.0b7 (By hypery11)](https://github.com/hypery11/flipper-tesla-fsd) | `GPIO` |
 | [Text To SAM v1.5 (By RoundPi)](https://github.com/Round-Pi/flipperzero-text2sam) | `Media` |
 | [Text Viewer v1.7 (By WillyJL)](https://github.com/RogueMaster/flipperzero-firmware-wPlugins/commit/ae4fc4a54febccb44b010c4025a99c2edef9a7f0) | `Tools` |
@@ -1254,6 +1292,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Timed Remote v0.1 (By anders-dc)](https://github.com/anders-dc/timed-remote) | `Infrared` |
 | [Timer v0.1 (By nagamine-git)](https://github.com/nagamine-git/flipperzero_timer_app) | `Tools` |
 | [TommyBox Capture v1.0 (By mitchsurp)](https://github.com/mitchsurp/Tonies-Capture-Flipper) | `NFC` |
+| [Toccata v3.8 (By X-Manu)](https://github.com/x-manu/flipper/tree/4fa09b59c419db206f6aec39ce867fdec178d65a/toccata) - Plays Bach’s Toccata and Fugue in D minor | `Media` |
 | [Tone Generator v1.0 (By GEMISIS)](https://github.com/GEMISIS/tone_gen) | `Tools` |
 | [Tone TX v1.1 (By Marcopiiit)](https://github.com/skylovervibecoder/Flipper-Zero-Tone-TX) | `Sub-GHz` |
 | [TonUINO Writer v2.0 (By Bastelsaal)](https://github.com/Bastelsaal/tonuino-flipper-zero) | `NFC` |
@@ -1283,6 +1322,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [ULCFKey Recovery v2.3 (By rohanday3; based on ULCFKey By noproto)](https://github.com/rohanday3/ulcfkey-recovery) | `NFC` |
 | [ULCFKey Next v1.0 (By noproto)](https://github.com/zc-public/breakme-resources/tree/main/flipper_apps) | `NFC` |
 | [ULCFKey v1.0 (By noproto)](https://github.com/zc-public/breakme-resources/tree/main/flipper_apps) | `NFC` |
+| [Ultra Entropy v0.6 (By jfoboss)](https://github.com/jfoboss/Flipper-ultra-entropy) - Hardware noise collection with USB, SD and screen output | `Tools` |
 | [Unbank BTCLN QR Generator v1.0 (By shanzy39)](https://github.com/shanzy39/Unbank-BTCLN-QR-Generator) | `Tools` |
 | [Universal TPMS Dashboard v0.3 (By Marcopiiit)](https://github.com/skylovervibecoder/Flipper-Zero-Universal-TPMS-Dashboard) | `Sub-GHz` |
 | [uPython v1.8 (By ofabel)](https://github.com/ofabel/mp-flipper) | `Tools` |

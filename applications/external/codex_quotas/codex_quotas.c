@@ -1,15 +1,22 @@
 #include "quota_protocol.h"
 
 #include <cli/cli_vcp.h>
+#include <expansion/expansion.h>
 #include <furi.h>
+#include <furi_hal_serial.h>
+#include <furi_hal_serial_control.h>
 #include <furi_hal_usb.h>
 #include <furi_hal_usb_cdc.h>
 #include <gui/gui.h>
 #include <gui/view_port.h>
 #include <stdio.h>
+#include <string.h>
 
-#define USB_DATA_PORT 1
-#define STALE_SECONDS 45
+#define USB_DATA_PORT      1
+#define STALE_SECONDS      45
+#define WIFI_POLL_SECONDS  30
+#define WIFI_RETRY_SECONDS 5
+#define WIFI_LINK_SECONDS  65
 
 enum {
     QuotaEventExit = 1U << 0,
@@ -18,6 +25,9 @@ enum {
     QuotaEventUsbDown = 1U << 3,
     QuotaEventPercent = 1U << 4,
     QuotaEventLanguage = 1U << 5,
+    QuotaEventTransport = 1U << 6,
+    QuotaEventUartRx = 1U << 7,
+    QuotaEventRefresh = 1U << 8,
 };
 
 typedef struct {
@@ -26,7 +36,8 @@ typedef struct {
     bool details;
     bool show_used;
     bool french;
-    bool usb_enabled;
+    bool transport_enabled;
+    bool wifi;
     bool linked;
     bool has_data;
     bool demo;
@@ -36,6 +47,7 @@ typedef struct {
 typedef struct {
     FuriThreadId thread;
     FuriMutex* screen_mutex;
+    FuriStreamBuffer* uart_stream;
     QuotaScreen screen;
 } QuotaApp;
 
@@ -99,10 +111,27 @@ static void draw_quota(
     }
 }
 
-static const char* link_status(const QuotaScreen* screen) {
+static const char* link_status(const QuotaScreen* screen, char* age_label, size_t size) {
     const bool french = screen->french;
     const char* last_reading = localized(french, "Last reading", "Derniere lecture");
-    if(!screen->usb_enabled) return localized(french, "Waiting for USB", "Attente USB");
+    if(screen->has_data &&
+       (screen->source_error || screen->age_seconds > STALE_SECONDS || !screen->linked) &&
+       !screen->demo) {
+        const unsigned minutes = screen->age_seconds / 60;
+        const unsigned hours = minutes / 60;
+        if(hours) {
+            snprintf(age_label, size, french ? "Lu il y a %uh" : "Read %uh ago", hours);
+        } else if(minutes) {
+            snprintf(age_label, size, french ? "Lu il y a %um" : "Read %um ago", minutes);
+        } else {
+            snprintf(age_label, size, "%s", last_reading);
+        }
+        return age_label;
+    }
+    if(!screen->transport_enabled) {
+        return screen->wifi ? localized(french, "UART busy", "UART occupe") :
+                              localized(french, "Waiting for USB", "Attente USB");
+    }
     if(screen->has_data && screen->demo) {
         if(screen->linked && screen->age_seconds <= STALE_SECONDS) {
             return localized(french, "Demo mode", "Mode demo");
@@ -110,17 +139,22 @@ static const char* link_status(const QuotaScreen* screen) {
         return localized(french, "Demo offline", "Demo hors ligne");
     }
     if(!screen->linked) {
+        if(screen->wifi) return localized(french, "Waiting for Wi-Fi", "Attente Wi-Fi");
         return screen->has_data ? localized(french, "Offline", "Hors ligne") :
                                   localized(french, "Connect to PC", "Branche le PC");
     }
-    if(screen->source_error)
-        return screen->has_data ? last_reading : localized(french, "Check PC", "Voir le PC");
+    if(screen->source_error) {
+        if(screen->has_data) return last_reading;
+        return screen->wifi ? localized(french, "Check relay", "Voir relais") :
+                              localized(french, "Check PC", "Voir le PC");
+    }
     if(!screen->has_data) return localized(french, "Waiting for relay", "Attente du relais");
     if(screen->age_seconds > STALE_SECONDS) return last_reading;
     if(screen->windows[0].used_percent < 0 && screen->windows[1].used_percent < 0) {
         return localized(french, "Quotas unavailable", "Quotas absents");
     }
-    return localized(french, "Live", "En direct");
+    return screen->wifi ? localized(french, "Live via Wi-Fi", "Direct Wi-Fi") :
+                          localized(french, "Live", "En direct");
 }
 
 static void draw_screen(Canvas* canvas, void* context) {
@@ -132,13 +166,13 @@ static void draw_screen(Canvas* canvas, void* context) {
     canvas_clear(canvas);
     canvas_draw_box(canvas, 0, 0, 128, 13);
     canvas_set_color(canvas, ColorWhite);
-    canvas_set_font(canvas, FontPrimary);
+    canvas_set_font(canvas, screen.details ? FontPrimary : FontSecondary);
     canvas_draw_str(
         canvas,
         4,
         10,
         screen.details ? localized(screen.french, "Time to reset", "Avant le reset") :
-                         "Codex / Work");
+                         "ChatGPT+Codex");
     if(!screen.details) {
         canvas_set_font(canvas, FontSecondary);
         canvas_draw_str_aligned(
@@ -163,7 +197,8 @@ static void draw_screen(Canvas* canvas, void* context) {
         43);
 
     canvas_draw_line(canvas, 0, 53, 127, 53);
-    canvas_draw_str(canvas, 4, 63, link_status(&screen));
+    char age[24];
+    canvas_draw_str(canvas, 4, 63, link_status(&screen, age, sizeof(age)));
     canvas_draw_str_aligned(
         canvas, 124, 63, AlignRight, AlignBottom, screen.details ? "OK Quotas" : "OK Reset");
 }
@@ -174,6 +209,10 @@ static void input_callback(InputEvent* event, void* context) {
         furi_thread_flags_set(app->thread, QuotaEventToggle);
     } else if(event->type == InputTypeLong && event->key == InputKeyOk) {
         furi_thread_flags_set(app->thread, QuotaEventLanguage);
+    } else if(event->type == InputTypeShort && event->key == InputKeyDown) {
+        furi_thread_flags_set(app->thread, QuotaEventRefresh);
+    } else if(event->type == InputTypeShort && event->key == InputKeyUp) {
+        furi_thread_flags_set(app->thread, QuotaEventTransport);
     } else if(
         event->type == InputTypeShort &&
         (event->key == InputKeyLeft || event->key == InputKeyRight)) {
@@ -203,6 +242,29 @@ static CdcCallbacks usb_callbacks = {
     .ctrl_line_callback = usb_control,
 };
 
+static void uart_rx(FuriHalSerialHandle* serial, FuriHalSerialRxEvent event, void* context) {
+    if(event & FuriHalSerialRxEventData) {
+        const uint8_t byte = furi_hal_serial_async_rx(serial);
+        QuotaApp* app = context;
+        furi_stream_buffer_send(app->uart_stream, &byte, 1, 0);
+        if(byte == '\n') furi_thread_flags_set(app->thread, QuotaEventUartRx);
+    }
+}
+
+static void stop_usb(CliVcp* cli, bool callbacks_registered) {
+    if(callbacks_registered) furi_hal_cdc_set_callbacks(USB_DATA_PORT, NULL, NULL);
+    furi_hal_usb_set_config(&usb_cdc_single, NULL);
+    cli_vcp_enable(cli);
+}
+
+static void stop_uart(FuriHalSerialHandle* serial, Expansion* expansion) {
+    if(!serial) return;
+    furi_hal_serial_async_rx_stop(serial);
+    furi_hal_serial_deinit(serial);
+    furi_hal_serial_control_release(serial);
+    expansion_enable(expansion);
+}
+
 int32_t codex_quotas_app(void* context) {
     UNUSED(context);
     QuotaApp app = {
@@ -211,6 +273,9 @@ int32_t codex_quotas_app(void* context) {
     };
     QuotaScreen screen = {.windows = {{-1, -1}, {-1, -1}}};
     CliVcp* cli = furi_record_open(RECORD_CLI_VCP);
+    Expansion* expansion = furi_record_open(RECORD_EXPANSION);
+    app.uart_stream = furi_stream_buffer_alloc(128, 1);
+    FuriHalSerialHandle* uart = NULL;
     app.screen = screen;
 
     Gui* gui = furi_record_open(RECORD_GUI);
@@ -223,15 +288,21 @@ int32_t codex_quotas_app(void* context) {
 
     QuotaParser parser = {0};
     uint32_t received_at = 0;
-    uint32_t last_paint = furi_get_tick();
+    const uint32_t started = furi_get_tick();
     const uint32_t second = furi_kernel_get_tick_frequency();
-    uint32_t last_usb_attempt = last_paint - second;
+    uint32_t last_attempt = started - second;
+    uint32_t last_wifi_frame = 0;
+    bool has_wifi_frame = false;
+    bool attempted_wifi = false;
     const uint32_t events = QuotaEventExit | QuotaEventToggle | QuotaEventUsbRx |
-                            QuotaEventUsbDown | QuotaEventPercent | QuotaEventLanguage;
+                            QuotaEventUsbDown | QuotaEventPercent | QuotaEventLanguage |
+                            QuotaEventTransport | QuotaEventUartRx | QuotaEventRefresh;
 
+    bool initial = true;
     while(true) {
-        const uint32_t result =
-            furi_thread_flags_wait(events, FuriFlagWaitAny, furi_ms_to_ticks(200));
+        const uint32_t result = initial ? 0 :
+                                          furi_thread_flags_wait(events, FuriFlagWaitAny, second);
+        initial = false;
         const uint32_t flags = (result & FuriFlagError) ? 0 : result;
         if(flags & QuotaEventExit) break;
         if(flags & QuotaEventToggle) screen.details = !screen.details;
@@ -243,30 +314,87 @@ int32_t codex_quotas_app(void* context) {
 
         bool repaint = (flags & (QuotaEventToggle | QuotaEventPercent | QuotaEventLanguage)) != 0;
         const uint32_t tick = furi_get_tick();
-        if(!screen.usb_enabled && tick - last_usb_attempt >= second) {
-            last_usb_attempt = tick;
+        if(flags & QuotaEventTransport) {
+            if(screen.wifi) {
+                stop_uart(uart, expansion);
+                uart = NULL;
+                cli_vcp_disable(cli);
+            } else {
+                stop_usb(cli, screen.transport_enabled);
+            }
+            screen.wifi = !screen.wifi;
+            screen.transport_enabled = false;
+            screen.linked = false;
+            screen.has_data = false;
+            screen.source_error = false;
+            screen.windows[0] = (QuotaWindow){-1, -1};
+            screen.windows[1] = (QuotaWindow){-1, -1};
+            has_wifi_frame = false;
+            attempted_wifi = false;
+            parser = (QuotaParser){0};
+            furi_stream_buffer_reset(app.uart_stream);
+            last_attempt = tick - WIFI_POLL_SECONDS * second;
+            repaint = true;
+        }
+
+        if(screen.wifi && !uart && tick - last_attempt >= second) {
+            expansion_disable(expansion);
+            uart = furi_hal_serial_control_acquire(FuriHalSerialIdUsart);
+            if(uart) {
+                furi_hal_serial_init(uart, 115200);
+                furi_hal_serial_async_rx_start(uart, uart_rx, &app, false);
+                last_attempt = tick - WIFI_POLL_SECONDS * second;
+                screen.transport_enabled = true;
+                repaint = true;
+            } else {
+                expansion_enable(expansion);
+                last_attempt = tick;
+            }
+        }
+        const bool wifi_fresh = screen.has_data && !screen.source_error &&
+                                screen.age_seconds <= STALE_SECONDS;
+        const uint32_t wifi_interval =
+            wifi_fresh && !(flags & QuotaEventRefresh) ? WIFI_POLL_SECONDS : WIFI_RETRY_SECONDS;
+        if(uart && (!attempted_wifi || tick - last_attempt >= wifi_interval * second)) {
+            const uint8_t request[] = "CQ1?\n";
+            furi_hal_serial_tx(uart, request, sizeof(request) - 1);
+            last_attempt = tick;
+            attempted_wifi = true;
+        }
+        if(!screen.wifi && !screen.transport_enabled && tick - last_attempt >= second) {
+            last_attempt = tick;
             if(furi_hal_usb_set_config(&usb_cdc_dual, NULL)) {
                 furi_hal_cdc_set_callbacks(USB_DATA_PORT, &usb_callbacks, &app);
-                screen.usb_enabled = true;
+                screen.transport_enabled = true;
                 repaint = true;
             }
         }
 
-        const bool linked = screen.usb_enabled &&
-                            (furi_hal_cdc_get_ctrl_line_state(USB_DATA_PORT) & CdcCtrlLineDTR);
+        const bool linked =
+            screen.wifi ? (has_wifi_frame && tick - last_wifi_frame < WIFI_LINK_SECONDS * second) :
+                          (screen.transport_enabled &&
+                           (furi_hal_cdc_get_ctrl_line_state(USB_DATA_PORT) & CdcCtrlLineDTR));
         repaint = repaint || screen.linked != linked;
-        if((flags & QuotaEventUsbDown) || (screen.linked && !linked)) {
+        if((!screen.wifi && (flags & QuotaEventUsbDown)) || (screen.linked && !linked)) {
             parser = (QuotaParser){0};
             screen.source_error = screen.has_data;
         }
         screen.linked = linked;
 
-        if(screen.usb_enabled && (flags & QuotaEventUsbRx)) {
-            uint8_t data[CDC_DATA_SZ];
-            const size_t count = furi_hal_cdc_receive(USB_DATA_PORT, data, sizeof(data));
-            for(size_t i = 0; i < count && linked; i++) {
+        if(uart || (!screen.wifi && screen.transport_enabled && (flags & QuotaEventUsbRx))) {
+            uint8_t data[128];
+            const size_t count =
+                uart ? furi_stream_buffer_receive(app.uart_stream, data, sizeof(data), 0) :
+                       (size_t)furi_hal_cdc_receive(USB_DATA_PORT, data, CDC_DATA_SZ);
+            for(size_t i = 0; i < count && (uart || linked); i++) {
                 const QuotaMessage message = quota_parse_byte(&parser, data[i], screen.windows);
-                if(message == QuotaMessageProbe) {
+                if(uart && (message == QuotaMessageError || message == QuotaMessageRead ||
+                            message == QuotaMessageDemo)) {
+                    has_wifi_frame = true;
+                    last_wifi_frame = furi_get_tick();
+                    screen.linked = true;
+                }
+                if(!uart && message == QuotaMessageProbe) {
                     uint8_t reply[] = "CQ1 READY\n";
                     furi_hal_cdc_send(USB_DATA_PORT, reply, sizeof(reply) - 1);
                 } else if(message == QuotaMessageError) {
@@ -288,23 +416,37 @@ int32_t codex_quotas_app(void* context) {
             const uint32_t age = (now - received_at) / second;
             if(age > screen.age_seconds) screen.age_seconds = age;
         }
-        if(repaint || now - last_paint >= second) {
+        // The LCD needs an update only when its visible text or bars change.
+        if(!repaint) {
+            char before[24], after[24];
+            const char* old_status = link_status(&app.screen, before, sizeof(before));
+            const char* new_status = link_status(&screen, after, sizeof(after));
+            repaint = strcmp(old_status, new_status) != 0;
+            if(screen.details && screen.has_data) {
+                for(size_t i = 0; i < 2 && !repaint; ++i) {
+                    format_reset(before, sizeof(before), app.screen.windows[i], &app.screen);
+                    format_reset(after, sizeof(after), screen.windows[i], &screen);
+                    repaint = strcmp(before, after) != 0;
+                }
+            }
+        }
+        if(repaint) {
             furi_mutex_acquire(app.screen_mutex, FuriWaitForever);
             app.screen = screen;
             furi_mutex_release(app.screen_mutex);
             view_port_update(view);
-            last_paint = now;
         }
     }
 
     gui_remove_view_port(gui, view);
     view_port_free(view);
     furi_record_close(RECORD_GUI);
-    if(screen.usb_enabled) {
-        furi_hal_cdc_set_callbacks(USB_DATA_PORT, NULL, NULL);
-    }
-    furi_hal_usb_set_config(&usb_cdc_single, NULL);
-    cli_vcp_enable(cli);
+    if(screen.wifi)
+        stop_uart(uart, expansion);
+    else
+        stop_usb(cli, screen.transport_enabled);
+    furi_stream_buffer_free(app.uart_stream);
+    furi_record_close(RECORD_EXPANSION);
     furi_record_close(RECORD_CLI_VCP);
     furi_mutex_free(app.screen_mutex);
     return 0;

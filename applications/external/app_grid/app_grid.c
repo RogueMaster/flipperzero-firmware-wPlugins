@@ -8,7 +8,7 @@
  * A chosen app is queued with the loader together with the grid itself, so that
  * leaving the app comes back here, to the same place.
  *
- * Holding Back goes through the layouts; the one in use is kept with the pins.
+ * Holding Back opens the settings: the layout and the highlight, kept with the pins.
  */
 
 #include <furi.h>
@@ -23,10 +23,12 @@
 #include "grid.h"
 #include "app_grid_icons.h"
 
-#define APPS        EXT_PATH("apps")
-#define INDEX_PATH  APP_DATA_PATH("index.bin")
-#define STATE_PATH  APP_DATA_PATH("state.bin")
-#define INDEX_MAGIC 0x33445247u /* "GRD3"; change it when the items or built-in icons do */
+#define APPS         EXT_PATH("apps")
+#define INDEX_PATH   APP_DATA_PATH("index.bin")
+#define STATE_PATH   APP_DATA_PATH("state.bin")
+#define STYLE_SAVED  0x31595453u /* "STY1": the style fields of State are filled in */
+#define NAME_STEP_MS 300 /* how often a long name moves on a letter */
+#define INDEX_MAGIC  0x33445247u /* "GRD3"; change it when the items or built-in icons do */
 
 typedef struct {
     Grid grid;
@@ -39,13 +41,14 @@ typedef struct {
     volatile bool stop;
     uint32_t fingerprint; /* of the listing the grid was made from */
     GridPlace start; /* where to put the highlight, coming back from an app */
+    bool name_moves; /* the last frame showed part of a long name */
 } App;
 
 /* what an app that ships without an icon reads back as */
 static const uint8_t no_icon[20] = {0};
 
 /* Apps that ship without an icon of their own get one of these, drawn as
- * icons/<name>.png (see the README there) and built into the app as I_<name>.
+ * app/icons/<name>.png (see the README there) and built into the app as I_<name>.
  * Name the PNG after the .fap file and add a line here. */
 static const struct {
     const char* file;
@@ -123,6 +126,9 @@ typedef struct {
     char pins[GRID_PINS][GRID_FILE];
     char recent[GRID_RECENTS][GRID_FILE];
     uint32_t layout; /* missing from files written before 1.4 */
+    /* missing from files written before 1.7, where style_saved is then not STYLE_SAVED */
+    uint32_t style_saved;
+    uint8_t mark;
 } State;
 
 typedef struct {
@@ -425,6 +431,8 @@ static void state_load(App* app) {
     storage_file_free(file);
     g->recent_count = 0;
     g->layout = ok && state->layout < GridLayoutCount ? (uint8_t)state->layout : GridLayoutIcons;
+    bool styled = ok && state->style_saved == STYLE_SAVED;
+    g->mark = styled && state->mark < GridMarkCount ? state->mark : GridMarkFill;
     for(uint16_t i = 0; i < g->count; i++) {
         g->items[i].pinned = 0;
         for(int p = 0; ok && p < GRID_PINS; p++) {
@@ -451,6 +459,8 @@ static void state_save(App* app) {
     for(int r = 0; r < g->recent_count; r++)
         memcpy(state->recent[r], g->items[g->recent[r]].file, GRID_FILE);
     state->layout = g->layout;
+    state->style_saved = STYLE_SAVED;
+    state->mark = g->mark;
     file_write(app, STATE_PATH, state, sizeof(State), NULL, 0, NULL, 0);
     free(state);
 }
@@ -487,11 +497,15 @@ static int32_t check_card(void* ctx) {
 
         furi_mutex_acquire(app->lock, FuriWaitForever);
         if(!app->indexing) grid_remember(g, &place);
+        bool settings = g->settings; /* the settings page may be open over the old list */
+        uint8_t setting = g->setting;
         grid_make_room(g, 0);
         *g = *fresh;
         fresh->items = NULL;
         fresh->cells = NULL;
         state_load(app);
+        g->settings = settings;
+        g->setting = setting;
         grid_layout(g);
         grid_return(g, &place);
         app->indexing = false;
@@ -560,8 +574,85 @@ static bool coming_back(const char* args, GridPlace* place) {
 
 /* ---- screen and keys ----------------------------------------------------- */
 
+/* Momentum's API does not export canvas_get_buffer: there, icons are always drawn box by box */
+#ifdef FW_ORIGIN_Momentum
+#define DIRECT_DRAW 0
+#else
+#define DIRECT_DRAW 1
+#endif
+
+#if DIRECT_DRAW
+/* Whether this frame may write icons straight into the screen buffer. Drawing an
+ * icon box by box costs a call per lit pixel, which is most of a frame in the
+ * busier layouts. The buffer holds 8 rows to a byte, top row in bit 0, a byte per
+ * column. A probe at the start of each frame finds where three dots land: as is,
+ * or turned half round for the left-handed setting. Anything else (an offset,
+ * another layout) keeps the boxes. */
+typedef enum {
+    DirectOff,
+    DirectUpright,
+    DirectTurned
+} Direct;
+static Direct direct;
+
+static void probe(Canvas* canvas) {
+    canvas_clear(canvas);
+    canvas_set_color(canvas, ColorBlack);
+    canvas_draw_dot(canvas, 0, 0);
+    canvas_draw_dot(canvas, 0, 1);
+    canvas_draw_dot(canvas, 1, 0);
+    const uint8_t* buf = canvas_get_buffer(canvas);
+    const uint8_t* end = buf + 7 * 128; /* the bottom row of bytes */
+    direct = DirectOff;
+    if(canvas_width(canvas) == 128 && canvas_height(canvas) == 64 &&
+       canvas_get_buffer_size(canvas) >= 128 * 8) {
+        if(buf[0] == 0x03 && buf[1] == 0x01 && buf[2] == 0 && buf[128] == 0 && end[127] == 0) {
+            direct = DirectUpright;
+        } else if(end[127] == 0xC0 && end[126] == 0x80 && end[125] == 0 && buf[0] == 0) {
+            direct = DirectTurned;
+        }
+    }
+    canvas_clear(canvas);
+}
+
+static bool blit(Canvas* canvas, const uint8_t* icon, int x, int y, int scale, bool white) {
+    int height = 10 * scale;
+    if(!direct || scale < 1 || scale > 4 || y < 0 || y + height > 64) return false;
+    uint8_t* buf = canvas_get_buffer(canvas);
+    bool turned = direct == DirectTurned;
+    int top = turned ? 64 - y - height : y; /* in the buffer */
+    uint64_t fill = (1u << scale) - 1;
+    for(int col = 0; col < 10; col++) {
+        uint64_t column = 0; /* this column of the icon as it lies in the buffer, enlarged */
+        for(int row = 0; row < 10; row++) {
+            if(!(icon[row * 2 + col / 8] >> (col % 8) & 1)) continue;
+            column |= fill << ((turned ? 9 - row : row) * scale);
+        }
+        if(!column) continue;
+        column <<= top % 8;
+        for(int dx = 0; dx < scale; dx++) {
+            int px = x + col * scale + dx;
+            if(px < 0 || px >= 128) continue;
+            if(turned) px = 127 - px;
+            uint64_t bits = column;
+            for(int page = top / 8; bits && page < 8; page++, bits >>= 8) {
+                uint8_t byte = (uint8_t)bits;
+                if(white)
+                    buf[page * 128 + px] &= (uint8_t)~byte;
+                else
+                    buf[page * 128 + px] |= byte;
+            }
+        }
+    }
+    return true;
+}
+#endif
+
 static void draw(Canvas* canvas, void* ctx) {
     App* app = ctx;
+#if DIRECT_DRAW
+    probe(canvas);
+#endif
     furi_mutex_acquire(app->lock, FuriWaitForever);
     if(app->indexing) {
         canvas_set_font(canvas, FontPrimary);
@@ -569,7 +660,7 @@ static void draw(Canvas* canvas, void* ctx) {
         canvas_draw_rframe(canvas, 14, 36, 100, 9, 2);
         if(app->found) canvas_draw_box(canvas, 16, 38, (size_t)(96 * app->read / app->found), 5);
     } else {
-        grid_draw(&app->grid, canvas);
+        app->name_moves = grid_draw(&app->grid, canvas);
     }
     furi_mutex_release(app->lock);
 }
@@ -592,9 +683,12 @@ int32_t app_grid_app(void* p) {
     view_port_draw_callback_set(app->view, draw, app);
     view_port_input_callback_set(app->view, on_input, app);
 
+#if DIRECT_DRAW
+    grid_set_blit(blit);
+#endif
     app->indexing = !index_load(app);
+    state_load(app); /* with no index yet, the settings all the same */
     if(!app->indexing) {
-        state_load(app);
         grid_layout(&app->grid);
         grid_return(&app->grid, &app->start);
     }
@@ -611,8 +705,19 @@ int32_t app_grid_app(void* p) {
         [InputKeyOk] = GridOk,
         [InputKeyBack] = GridBack,
     };
-    for(InputEvent event;
-        furi_message_queue_get(app->input, &event, FuriWaitForever) == FuriStatusOk;) {
+    for(;;) {
+        InputEvent event;
+        FuriStatus got =
+            furi_message_queue_get(app->input, &event, furi_ms_to_ticks(NAME_STEP_MS));
+        if(got == FuriStatusErrorTimeout) { /* no key: move a long name on */
+            furi_mutex_acquire(app->lock, FuriWaitForever);
+            bool moves = app->name_moves && !app->indexing;
+            if(moves) app->grid.scroll++;
+            furi_mutex_release(app->lock);
+            if(moves) view_port_update(app->view);
+            continue;
+        }
+        if(got != FuriStatusOk) break;
         if(event.key >= COUNT_OF(keys)) continue;
         if(event.type != InputTypeShort && event.type != InputTypeLong &&
            event.type != InputTypeRepeat)
@@ -622,6 +727,7 @@ int32_t app_grid_app(void* p) {
                                                          GridRepeat;
 
         furi_mutex_acquire(app->lock, FuriWaitForever);
+        app->grid.scroll = 0; /* a long name starts again from its beginning */
         GridResult result = grid_key(&app->grid, keys[event.key], press);
         FuriString* path = NULL;
         GridPlace place;

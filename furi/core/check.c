@@ -187,6 +187,20 @@ FURI_NORETURN void __furi_crash_implementation(void) {
     __builtin_unreachable();
 }
 
+#ifdef __FURI_TRACE
+FURI_NORETURN void __furi_check_failed(void) {
+    furi_crash("furi_check failed");
+}
+#else
+_Static_assert(__FURI_CHECK_MESSAGE_FLAG == 2, "update the r12 immediate below");
+
+// b, not bl: only r12 changes, so LR and the saved r0-r10 are the furi_check site's
+FURI_NAKED FURI_NORETURN void __furi_check_failed(void) {
+    asm("mov r12, #2\n"
+        "b __furi_crash_implementation\n");
+}
+#endif
+
 FURI_NORETURN void __furi_halt_implementation(void) {
     __disable_irq();
     GET_MESSAGE_AND_STORE_REGISTERS();

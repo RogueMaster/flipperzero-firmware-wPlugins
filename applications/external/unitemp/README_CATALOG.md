@@ -88,6 +88,7 @@ You can write a driver for your favorite sensor and submit it in pull requests. 
 |LM75                  |-55...125°C(±2.0°C, 0.1°C)   |                      |                             |[I²C](README.md#ic)|
 |MAX31725              |-40...105°C(±0.5°C, 0.004°C) |                      |                             |[I²C](README.md#ic)|
 |MAX31855              |-200...1800°C(±2.0°C, 0.25°C)|                      |                             |[SPI](README.md#1-wire-ds18b20-and-etc)|
+|MLX90614              |Infrared object temperature|                       |                             |I2C|
 |MAX6675               |0...1024°C(±9.0°C, 0.25°C)   |                      |                             |[SPI](README.md#1-wire-ds18b20-and-etc)|
 |SCD30                 |0...50°C(±0.4°C, 0.01°C)     |0...100%(±3%, 0.004%) |0...40000 ppm CO₂(±30 ppm, 1.0 ppm) |[I²C](README.md#ic)|
 |SCD40                 |-10...60°C(±0.8°C, 0.003°C)  |0...100%(±6%, 0.002%) |400...2000 ppm CO₂(±50 ppm, 1.0 ppm)|[I²C](README.md#ic)|

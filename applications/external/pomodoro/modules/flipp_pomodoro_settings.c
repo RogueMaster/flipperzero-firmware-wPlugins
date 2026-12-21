@@ -3,8 +3,8 @@
 #include <storage/storage.h>
 #include <string.h>
 
-#define SETTINGS_DIR  "/ext/apps_data/pomodoro_timer"
-#define SETTINGS_PATH SETTINGS_DIR "/pomodoro_timer.conf"
+#define SETTINGS_PATH        APP_DATA_PATH("flipp_pomodoro.conf")
+#define LEGACY_SETTINGS_PATH EXT_PATH("apps_data/pomodoro_timer/pomodoro_timer.conf")
 
 typedef struct {
     uint8_t focus_minutes;
@@ -49,6 +49,9 @@ bool flipp_pomodoro_settings_load(FlippPomodoroSettings* settings) {
     File* file = storage_file_alloc(storage);
 
     bool ok = flipp_pomodoro_settings_try_load_from(file, SETTINGS_PATH, settings);
+    if(!ok) {
+        ok = flipp_pomodoro_settings_try_load_from(file, LEGACY_SETTINGS_PATH, settings);
+    }
 
     storage_file_free(file);
     furi_record_close(RECORD_STORAGE);
@@ -63,8 +66,7 @@ bool flipp_pomodoro_settings_save(const FlippPomodoroSettings* settings) {
     Storage* storage = furi_record_open(RECORD_STORAGE);
     File* file = storage_file_alloc(storage);
 
-    // ensure the dir exist
-    storage_common_mkdir(storage, SETTINGS_DIR);
+    storage_common_mkdir(storage, APP_DATA_PATH(""));
 
     bool ok = false;
     if(storage_file_open(file, SETTINGS_PATH, FSAM_WRITE, FSOM_CREATE_ALWAYS)) {

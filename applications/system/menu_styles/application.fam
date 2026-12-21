@@ -136,3 +136,12 @@ App(
     requires=["loader"],
     sources=["app_grid_shelf.c"],
 )
+
+App(
+    appid="menu_style_snowfall",
+    name="Snowfall",
+    apptype=FlipperAppType.PLUGIN,
+    entry_point="menu_style_snowfall_ep",
+    requires=["loader"],
+    sources=["snowfall.c"],
+)

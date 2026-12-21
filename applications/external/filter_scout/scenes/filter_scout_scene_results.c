@@ -99,7 +99,11 @@ bool filter_scout_scene_results_on_event(void* context, SceneManagerEvent event)
     }
 
     uint32_t page;
-    if(!filter_scout_row_page(app->rules.reader, event.event, FilterScoutPageOther, &page)) {
+    if(!filter_scout_row_page(
+           scout_rules_reader_filters(app->rules.reader),
+           event.event,
+           FilterScoutPageOther,
+           &page)) {
         return false;
     }
     scene_manager_set_scene_state(
