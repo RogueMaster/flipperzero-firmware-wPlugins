@@ -328,7 +328,7 @@ static void scan_draw(Canvas* canvas, void* context) {
         canvas_draw_str(canvas, 2, 63, "Back stops hunt");
         break;
     case ScanUiWarning:
-        canvas_draw_str(canvas, 2, 12, model->incomplete ? "Incomplete scan" : "Scan stopped");
+        canvas_draw_str(canvas, 2, 12, model->incomplete ? "Incomplete scan" : "UHF scan");
         canvas_set_font(canvas, FontSecondary);
         canvas_draw_str(canvas, 2, 34, model->message);
         if(model->reads_at_risk) {

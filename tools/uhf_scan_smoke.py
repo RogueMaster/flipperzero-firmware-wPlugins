@@ -32,6 +32,9 @@ STATE_TEXT = {
     "list": ("tags", "reads"),
     "hunt": ("Hunt selected tag",),
     "menu": ("Hunt", "Read TID", "Save list"),
+    "pick": ("OK Hunt this tag",),
+    "tid": ("TID:",),
+    "saved": ("List sa",),
 }
 
 
@@ -370,6 +373,50 @@ def wait_scan_entry(port_name, directory, label, seconds=30):
     raise RuntimeError(f"timed out waiting for scan entry; last OCR: {last['text']!r}")
 
 
+def reads_shown(observation):
+    """Reads count from the live screen. The line is read alone: full-screen OCR garbles it."""
+    from PIL import Image
+
+    buffer = io.BytesIO()
+    Image.open(observation["screen"]).crop((0, 13 * 8, 1024, 26 * 8)).save(buffer, format="PNG")
+    result = subprocess.run(
+        ["tesseract", "stdin", "stdout", "--psm", "7"],
+        input=buffer.getvalue(),
+        capture_output=True,
+        check=True,
+    )
+    match = re.search(r"Reads\s*(\d+)", result.stdout.decode("utf-8", "replace"))
+    return int(match.group(1)) if match else None
+
+
+def soak(args, directory, index):
+    """Holds the live scan for --live-seconds and checks that reads keep arriving."""
+    samples = []
+    deadline = time.monotonic() + args.live_seconds
+    last_reads, last_progress = None, time.monotonic()
+    while time.monotonic() < deadline:
+        time.sleep(args.soak_interval)
+        sample = observe(args.port, directory, f"{index:03d}-soak")
+        text = sample["text"]
+        reads = reads_shown(sample)
+        samples.append(
+            {
+                "at": round(args.live_seconds - (deadline - time.monotonic()), 1),
+                "reads": reads,
+                "text": text,
+                "metrics": sample["metrics"],
+            }
+        )
+        (directory / "soak.json").write_text(json.dumps(samples, indent=2) + "\n")
+        if "recent sightings" not in text.lower() and "saving batch" not in text.lower():
+            raise RuntimeError(f"scan left the live screen during soak: {text!r}")
+        if reads is not None and (last_reads is None or reads > last_reads):
+            last_reads, last_progress = reads, time.monotonic()
+        elif time.monotonic() - last_progress > 120:
+            raise RuntimeError(f"no new reads for two minutes; last OCR: {text!r}")
+    return samples
+
+
 def enter_scan(port_name):
     with Rpc(port_name) as rpc:
         for _ in range(16):
@@ -439,7 +486,33 @@ def run(args):
                     raise RuntimeError("old scan present; pass --allow-discard-current after backing it up")
                 press(args.port, "down")
             wait_screen(args.port, directory, f"{index:03d}-live", "live")
-            time.sleep(args.live_seconds)
+            if args.group == "soak":
+                cycle["samples"] = soak(args, directory, index)
+            else:
+                time.sleep(args.live_seconds)
+            if args.group == "pick":
+                # Choose the second recent tag, home in on it, then return to the scan.
+                press(args.port, "down")
+                wait_screen(args.port, directory, f"{index:03d}-pick", "pick")
+                press(args.port, "down")
+                press(args.port, "ok")
+                cycle["hunt"] = wait_screen(args.port, directory, f"{index:03d}-pick-hunt", "hunt")
+                time.sleep(1)
+                press(args.port, "back")
+                # OCR misreads a count now and then, so look until two readings rise.
+                counts = []
+                for sample in range(8):
+                    count = reads_shown(
+                        wait_screen(args.port, directory, f"{index:03d}-resumed-{sample}", "live")
+                    )
+                    if count is not None:
+                        counts.append(count)
+                    if len(counts) >= 2 and counts[-1] > counts[0]:
+                        break
+                    time.sleep(1)
+                else:
+                    raise RuntimeError(f"scan did not resume after hunt: reads {counts}")
+                cycle["resumed_reads"] = counts
             stop_started = time.monotonic()
             press(args.port, "ok")
             listing = wait_screen(args.port, directory, f"{index:03d}-list", "list", args.stop_timeout)
@@ -454,6 +527,24 @@ def run(args):
                 wait_screen(args.port, directory, f"{index:03d}-hunt", "hunt")
                 press(args.port, "back")
                 wait_screen(args.port, directory, f"{index:03d}-after-hunt", "list")
+            if args.group == "tid":
+                if "no tags" in listing["text"].lower():
+                    raise RuntimeError("tid group requires a tag in the field")
+                press(args.port, "ok")
+                wait_screen(args.port, directory, f"{index:03d}-menu", "menu")
+                press(args.port, "down", "ok")
+                # A tag that has left the field shows "TID read failed"; that fails the cycle.
+                cycle["tid"] = wait_screen(args.port, directory, f"{index:03d}-tid", "tid")
+                press(args.port, "back")
+                wait_screen(args.port, directory, f"{index:03d}-after-tid", "list")
+                press(args.port, "ok")
+                wait_screen(args.port, directory, f"{index:03d}-menu-2", "menu")
+                save_started = time.monotonic()
+                press(args.port, "down", "down", "ok")
+                wait_screen(args.port, directory, f"{index:03d}-saved", "saved")
+                cycle["save_seconds"] = time.monotonic() - save_started
+                press(args.port, "ok")
+                wait_screen(args.port, directory, f"{index:03d}-after-save", "list")
             press(args.port, "back")
         cycle["exit_seconds"] = time.monotonic() - started
         cycle["after_exit"] = wait_screen(
@@ -474,7 +565,10 @@ def run(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", required=True)
-    parser.add_argument("--group", choices=("recovery", "live", "hunt"))
+    parser.add_argument(
+        "--group", choices=("recovery", "live", "hunt", "pick", "tid", "soak")
+    )
+    parser.add_argument("--soak-interval", type=float, default=30)
     parser.add_argument("--cycles", type=int, default=20)
     parser.add_argument("--live-seconds", type=float, default=2)
     parser.add_argument("--stop-timeout", type=float, default=30)
