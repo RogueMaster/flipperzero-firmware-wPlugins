@@ -1,8 +1,8 @@
 #pragma once
 
 /*
- * Binary battle log (.pbl), written to the SD card by the device and read by
- * host tools (tools/gen/decode_log.py, later pkb_harness replay).
+ * Binary battle log (.pbl), written by the host harness (host/harness/flipper.c)
+ * and read by host tools (tools/gen/decode_log.py, replay_log, pkb_harness replay).
  *
  * Layout (little endian):
  *   header  "PBL1", u8 version, u8 flags, u16 reserved, u32 unix time

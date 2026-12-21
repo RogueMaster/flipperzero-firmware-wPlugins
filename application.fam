@@ -21,6 +21,7 @@ App(
         "app/pkb_app.c",
         "app/gblink_clock_stub.c",
         "app/storage_glue.c",
+        "app/pinconf.c",
         "app/link_glue.c",
         "app/engine_glue.c",
         "app/views/battle_view.c",

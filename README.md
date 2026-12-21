@@ -25,7 +25,6 @@ Oak) and fight it in the real game, with a battle AI choosing the Flipper's move
   theme and his own sprite), or can be set by hand
 - **View Team** with sprites, levels, held items and moves
 - Pinout picker for common link-cable adapters
-- A log of every battle on the SD card, replayable on a PC
 
 ## What you need
 
@@ -100,7 +99,6 @@ It appears as **Apps → GPIO → [GBC] Pokemon Battle**.
 - The Game Boy's team may use any move and item. The Flipper's teams never use Beat Up.
 - A few Crystal bugs can desync even two real Game Boys. When one comes up the Flipper shows
   "Desync risk: game bug"; see [docs/PORTING.md](docs/PORTING.md).
-- Battle logs are written to `SD/apps_data/pkmn_battle/logs/*.pbl`.
 
 ## How it works
 
@@ -162,7 +160,7 @@ thousands of self-play battles that must mirror every turn, AI checks, a party-b
 against an independent Python decoder, and a check that regenerating the data tables from
 pokecrystal produces no diff.
 
-Decode an SD log with `python tools/gen/decode_log.py <file.pbl>`, and re-run it through the
+Decode a battle log (written by `pkb_harness`) with `python tools/gen/decode_log.py <file.pbl>`, and re-run it through the
 engine with `build-host/host/replay_log <file.pbl>` (every exchange and its state CRC must match).
 
 ### Emulator harness
@@ -178,7 +176,7 @@ git submodule update --init host/third_party/SameBoy
 H=build-host/host/harness/pkb_harness
 $H fixture --rom local/crystal.gbc --sav local/crystal.srm --out local/colosseum.state
 $H run    --rom local/crystal.gbc --state local/colosseum.state --battles 3 --out local/runs
-$H replay SD_LOG.pbl --rom local/crystal.gbc --state local/colosseum.state
+$H replay LOG.pbl --rom local/crystal.gbc --state local/colosseum.state
 $H golden --rom local/crystal.gbc --state local/colosseum.state --seed 1
 ```
 
@@ -186,7 +184,7 @@ $H golden --rom local/crystal.gbc --state local/colosseum.state --seed 1
 | --- | --- |
 | `fixture` | Turns the save into a state standing at the Colosseum desk |
 | `run` | GB vs the Flipper's battle logic; writes device-style battle logs |
-| `replay` | Re-runs a hardware log; every exchange must match |
+| `replay` | Re-runs a battle log; every exchange must match |
 | `golden` | Same battle against our session and against a second GB; byte streams must agree |
 | `shadow` | Two GBs with random parties; engine WRAM must match the real game every exchange |
 | `engine` | Device-like setup with mirror checks; logs must reproduce under `replay_log` |

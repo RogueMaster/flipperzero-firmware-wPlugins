@@ -7,7 +7,6 @@
 #include <pkb/engine.h>
 #include <pkb/session.h>
 
-#define PKB_ENGINE_CRC_CAP 512
 #define PKB_ENGINE_STACK (6 * 1024)
 
 /* The battle engine on its own thread: blocks in exchange() until the link
@@ -21,10 +20,7 @@ typedef struct {
     atomic_bool abort;
     atomic_bool done;
     PkbBattleResult result;
-    uint32_t stack_free; /* engine thread's stack high-water mark, bytes left */
     uint32_t posted;
-    uint32_t crc[PKB_ENGINE_CRC_CAP]; /* state CRC at each exchange, for the log */
-    atomic_uint ncrc;
     PkbLinkPartyData ours, theirs;
     uint8_t rns[PKB_RNS_LEN];
 } PkbEngineGlue;
@@ -41,5 +37,4 @@ bool pkb_engine_glue_start(
 void pkb_engine_glue_stop(PkbEngineGlue* g);
 /* stop, then free the engine state */
 void pkb_engine_glue_free(PkbEngineGlue* g);
-bool pkb_engine_glue_running(const PkbEngineGlue* g);
 bool pkb_engine_glue_finished(const PkbEngineGlue* g);

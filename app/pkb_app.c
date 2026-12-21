@@ -4,12 +4,12 @@
 #include <pkb/music_test.h>
 #include <pkb/picture.h>
 #include "scenes/pkb_scene.h"
+#include "pinconf.h"
 #include "storage_glue.h"
 
 #include <furi_hal_random.h>
 
 #include <gblink.h>
-#include <gblink/include/gblink_pinconf.h>
 
 static bool pkb_custom_event_callback(void* context, uint32_t event) {
     furi_assert(context);
@@ -171,7 +171,7 @@ static PkbApp* pkb_app_alloc(void) {
     view_dispatcher_add_view(app->view_dispatcher, PkbViewTeam, pkb_team_view_get_view(app->team_view));
 
     app->gblink = gblink_alloc();
-    gblink_pinconf_load(app->gblink);
+    pkb_pinconf_load(app->storage, app->gblink);
 
     pkb_settings_load(app);
     app->scene_manager = scene_manager_alloc(&pkb_scene_handlers, app);

@@ -3,6 +3,7 @@
  * Adapted from Flipper-Zero-Game-Boy-Pokemon-Trading src/scenes/pokemon_pins.c
  * (MIT, Copyright (c) 2023 Esteban Fuentealba, Copyright (c) 2023-2024 KBEmbedded).
  */
+#include "../pinconf.h"
 #include "../pkb_app.h"
 #include "pkb_scene.h"
 
@@ -97,6 +98,6 @@ bool pkb_scene_pins_on_event(void* context, SceneManagerEvent event) {
 
 void pkb_scene_pins_on_exit(void* context) {
     PkbApp* app = context;
-    gblink_pinconf_save(app->gblink);
+    pkb_pinconf_save(app->storage, app->gblink);
     variable_item_list_reset(app->variable_item_list);
 }

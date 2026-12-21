@@ -13,7 +13,6 @@ opponent, and fight in the real game while the Flipper's battle AI chooses moves
 - Battle music and trainer picture follow the opponent, or can be set manually
 - View Team with sprites, levels, items, and moves
 - Pinout picker for common link-cable adapters
-- Battle logs on the SD card for PC replay
 
 ## Hardware
 

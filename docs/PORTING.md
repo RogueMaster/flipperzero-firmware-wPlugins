@@ -137,7 +137,7 @@ Anything else sets `PKB_ENGINE_UNSUPPORTED` (the app shows "Desync risk (unporte
 Some Crystal bugs make the two Game Boys of a link battle compute a turn differently. The engine
 reproduces them, because it must match the Game Boy it stands in for, and sets
 `PKB_ENGINE_GAME_DESYNC` with `PkbEngine.game_desync` naming the first one. The app shows
-"Desync risk (game bug)" and logs `game desync N`; `replay_log`, `test_selfplay` and the harness
+"Desync risk: game bug"; `replay_log`, `test_selfplay` and the harness
 count these battles apart from divergences.
 
 | `PKB_DESYNC_*` | Bug | Flagged when |
