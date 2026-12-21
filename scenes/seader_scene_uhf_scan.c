@@ -37,5 +37,10 @@ bool seader_scene_uhf_scan_on_event(void* context, SceneManagerEvent event) {
 }
 
 void seader_scene_uhf_scan_on_exit(void* context) {
-    seader_uhf_scan_session_end(context);
+    Seader* seader = context;
+    // Removing the active view stops the dispatcher; hand control to the retained menu first.
+    if(!view_dispatcher_check_id(seader->view_dispatcher, SeaderViewUhfScan)) {
+        view_dispatcher_switch_to_view(seader->view_dispatcher, SeaderViewMenu);
+    }
+    seader_uhf_scan_session_end(seader);
 }
