@@ -164,8 +164,9 @@ typedef struct {
 
     uint16_t hits[ScoutFilterCount];
     uint16_t polls;
-    /** Polls the reader finished checking. Vizit: a PACK, then a HALT or a NAK. Iron Logic: an
-     *  AUTH, as Gen1 and OTP 1 come before the first. */
+    /** Polls the reader finished checking. Vizit: a PACK, then a HALT or a NAK; with no password,
+     *  READs or FAST_READs of pages 0-15, then a HALT or a NAK to a command other than those.
+     *  Iron Logic: an AUTH, as Gen1 and OTP 1 come before the first. */
     uint16_t checks;
     uint32_t frames;
     uint32_t
@@ -182,6 +183,9 @@ typedef struct {
 
     uint8_t last_cmd; /**< The previous reader command with a good CRC, 0 after anything else. */
     bool poll_authed; /**< This poll got a PACK (Vizit) or sent its AUTH (Iron Logic). */
+    /** Vizit: pages 0-15 this poll read, bit n = page n. PWD_AUTH clears them, as does a NAK to a
+     *  read or to a frame not read as a command. */
+    uint16_t poll_pages;
     bool poll_heard; /**< This poll had a reader frame, polling a sleeping tag aside. */
     bool poll_gen1; /**< Iron Logic: this poll had Gen1's 50(7) or 40(7). */
     bool encrypted; /**< Iron Logic: past the AUTH, so the frames are ciphertext. */

@@ -37,6 +37,9 @@ catch it (see [Test tag](#test-tag)).
 | **Version check** | Asks for the tag's version (`GET_VERSION`, `60`) and compares the vendor byte of the answer with the first UID byte; the reader also takes `34` from a UID that starts with `04` (NXP). Vizit keys are `34` (Mikron) in both | A stock UL21 with a key's UID: it answers `04` (NXP) |
 | **OTP write test** | Writes `00 00 00 00` to page 3 (OTP) and reads it back. A genuine EV1 never clears OTP bits: it ORs the write in, or sends a NAK once page 3 is locked; if the page changed, the reader writes the old value back and rejects the tag | ULtra, whose OTP page is rewritable |
 
+Older Vizit readers send no password: they read pages 0-15 and halt the tag. Of two sniffed, one
+ran Gen1 alone, the other no filter at all.
+
 ### Iron Logic (Classic dumps)
 
 MF3's `RATS` comes first, right after the first SAK, and the reader selects the tag again. The
@@ -290,7 +293,10 @@ app counts a poll as a **full check** (Results: `Polls: N (M full)`) when:
 
 - Vizit: the reader's password was accepted and the poll then ended: the reader sent `HALT`, or
   the tag refused a command with a NAK, which puts it to sleep for the rest of the poll (the OTP
-  write test ends that way);
+  write test ends that way). With no password, the poll must read pages 0-15, as both such
+  readers sniffed do, then end with a `HALT`, or a NAK to a command other than a read, such as a
+  `WRITE`. A poll that reads less is not full: Gen1's `HALT` right after the select, or a newer
+  reader's `READ` of page 3 cut short before its password;
 - Iron Logic: the reader sent its first `AUTH`, as every filter but OTP 2 comes before it.
   Everything after the tag's nonce is encrypted: the app reads only frame lengths, to tell
   whether each `AUTH` went through on the dump's keys (OTP 2 needs a pass where all did).
@@ -356,6 +362,7 @@ clang -std=c11 -Wall -Wextra -Werror -fstrict-flex-arrays=3 -fsanitize=array-bou
 ./test_xtx
 ```
 
-test_rules' Vizit frames are byte-for-byte copies of Proxmark3 sniffs of a Vizit reader; its Iron
-Logic ones are made up, in the order an Iron Logic reader (firmware 7.28) sends them. test_tag's
-runs are made up, and test_xtx encodes its frames itself.
+test_rules' named Vizit frames are byte-for-byte copies of Proxmark3 sniffs of Vizit readers, except
+the tag's `READ` data; the frames it builds inline or with `RX_CRC` are made up, as are its Iron
+Logic ones, in the order an Iron Logic reader (firmware 7.28) sends them. test_tag's runs are made
+up, and test_xtx encodes its frames itself.

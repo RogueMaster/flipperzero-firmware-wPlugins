@@ -4,6 +4,8 @@
 #include <string.h>
 
 #define SCOUT_CMD_PWD_AUTH    (0x1B)
+#define SCOUT_CMD_READ        (0x30)
+#define SCOUT_CMD_FAST_READ   (0x3A)
 #define SCOUT_CMD_HALT        (0x50)
 #define SCOUT_CMD_GET_VERSION (0x60)
 #define SCOUT_CMD_COMP_WRITE  (0xA0)
@@ -56,6 +58,11 @@ _Static_assert(
 // Tag replies to PWD_AUTH: PACK + CRC, or a 4-bit NAK
 #define SCOUT_PACK_BITS (32U)
 
+// With no password, a poll is full only once it read pages 0-15: the RD-5F reads page 3 before
+// its password, and a poll of it cut short there must not count
+#define SCOUT_UL_PAGES      (16U)
+#define SCOUT_UL_PAGES_READ ((uint16_t)((1UL << SCOUT_UL_PAGES) - 1U))
+
 static bool scout_is_auth_cmd(uint8_t cmd) {
     return cmd == SCOUT_CMD_AUTH_A || cmd == SCOUT_CMD_AUTH_B;
 }
@@ -69,10 +76,28 @@ static bool scout_is_nak(const ScoutFrame* frame) {
     return frame->bits == SCOUT_ACK_BITS && frame->len && (frame->data[0] & 0x0FU) != SCOUT_ACK;
 }
 
-// The poll got past the password and the tag left it: whatever the reader checks was checked
+static bool scout_is_read_cmd(uint8_t cmd) {
+    return cmd == SCOUT_CMD_READ || cmd == SCOUT_CMD_FAST_READ;
+}
+
+// The pages a READ (4 from its first) or a FAST_READ (first to last) asks for, as poll_pages bits
+static uint16_t scout_read_pages(const uint8_t* cmd, size_t payload) {
+    const bool read = cmd[0] == SCOUT_CMD_READ;
+    if(payload < (read ? 2U : 3U)) return 0;
+    const size_t last = read ? cmd[1] + 3U : cmd[2];
+    uint16_t pages = 0;
+    for(size_t page = cmd[1]; page <= last && page < SCOUT_UL_PAGES; page++) {
+        pages |= (uint16_t)(1U << page);
+    }
+    return pages;
+}
+
+// The tag left the poll: past the password, the reader checked all it checks; with none, once it
+// read pages 0-15
 static void scout_rules_poll_end(ScoutRules* rules) {
-    if(rules->poll_authed) scout_inc16(&rules->checks);
+    if(rules->poll_authed || rules->poll_pages == SCOUT_UL_PAGES_READ) scout_inc16(&rules->checks);
     rules->poll_authed = false;
+    rules->poll_pages = 0;
 }
 
 // Payload length of a whole frame of at most SCOUT_FRAME_DATA_MAX bytes with a good CRC_A; else 0
@@ -188,9 +213,14 @@ static uint32_t scout_rules_rx(ScoutRules* rules, const ScoutFrame* frame, bool 
             scout_other_add(rules, cmd[0], false);
         }
         break;
+    case SCOUT_CMD_READ:
+    case SCOUT_CMD_FAST_READ:
+        // Unanswered, the tag sent no page
+        if(!unanswered) rules->poll_pages |= scout_read_pages(cmd, payload);
+        break;
     case SCOUT_CMD_PWD_AUTH: // its reply is judged in scout_rules_tx
-    case 0x30: // READ
-    case 0x3A: // FAST_READ
+        // Pages read before it never finish the poll, even if its PACK goes unseen
+        rules->poll_pages = 0;
         break;
     default:
         scout_other_add(rules, cmd[0], false);
@@ -202,9 +232,13 @@ static uint32_t scout_rules_rx(ScoutRules* rules, const ScoutFrame* frame, bool 
 static void scout_rules_tx(ScoutRules* rules, const ScoutFrame* frame) {
     if(rules->last_cmd != SCOUT_CMD_PWD_AUTH) {
         // A NAK sends the emulated tag to IDLE, so the poll's HALT shows only on firmware that
-        // traces unanswered frames. Other replies leave last_cmd alone: a COMP_WRITE's ACK
-        // comes before its data half
-        if(scout_is_nak(frame)) scout_rules_poll_end(rules);
+        // traces unanswered frames. One to a READ, or to a frame not read as a command (garbled,
+        // too long, a COMP_WRITE's data half), drops the poll's pages. Other replies leave
+        // last_cmd alone: a COMP_WRITE's ACK comes before its data half
+        if(scout_is_nak(frame)) {
+            if(!rules->last_cmd || scout_is_read_cmd(rules->last_cmd)) rules->poll_pages = 0;
+            scout_rules_poll_end(rules);
+        }
         return;
     }
     rules->last_cmd = 0;
@@ -363,7 +397,7 @@ static void scout_rules_il_poll(ScoutRules* rules) {
 
 static const char* scout_rules_mfc_command_name(uint8_t cmd) {
     switch(cmd) {
-    case 0x30:
+    case SCOUT_CMD_READ:
         return "READ";
     case 0x64:
     case 0x65:
@@ -621,6 +655,7 @@ uint32_t scout_rules_feed(ScoutRules* rules, const ScoutFrame* frame) {
         scout_inc16(&rules->polls);
         rules->last_cmd = 0;
         rules->poll_authed = false;
+        rules->poll_pages = 0;
         rules->poll_heard = false;
         break;
     default:
