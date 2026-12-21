@@ -7,7 +7,14 @@ Unofficial community app, not affiliated with or endorsed by Bambu Lab.
 | Summary | Details (press Right) |
 | --- | --- |
 | ![PLA Basic Bambu Green summary](screenshots/ss0.png) | ![Details page](screenshots/ss1.png) |
+
+More spools:
+
+| PETG Translucent | PLA Silk+ |
+| --- | --- |
 | ![PETG Translucent Teal](screenshots/ss2.png) | ![PLA Silk+ Gold](screenshots/ss3.png) |
+
+Start screen:
 
 ![Start screen](screenshots/ss4.png)
 
