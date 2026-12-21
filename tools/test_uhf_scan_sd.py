@@ -5,7 +5,7 @@ import unittest
 
 from hardware_exerciser_capture import lrc
 from uhf_scan_sd_bench import parse_response
-from uhf_scan_sd_sim import MIXES, simulate
+from uhf_scan_sd_sim import BASE_LIMIT, MIXES, simulate
 
 
 class SdBenchTests(unittest.TestCase):
@@ -33,12 +33,25 @@ class SdBenchTests(unittest.TestCase):
                     self.assertTrue(result["append_count_oracle_ok"])
                     self.assertLessEqual(result["uart_ring_peak_bytes"], 1024)
 
-    def test_log_cap_reports_uncommitted_batch(self):
+    def test_tag_limit_ends_scan_with_everything_kept(self):
         result = simulate("dense_unique", 900, 1, 20, 1, seed=4)
-        self.assertTrue(result["full"])
+        self.assertTrue(result["tag_limit_reached"])
         self.assertTrue(result["append_count_oracle_ok"])
-        self.assertGreater(result["uncommitted_reads_at_stop"], 0)
-        self.assertLessEqual(result["log_bytes"], 8 * 1024 * 1024)
+        self.assertLess(result["scan_s"], 900)
+        self.assertLessEqual(result["log_bytes"], BASE_LIMIT + 12 * (16 + 64 * 22))
+
+    def test_long_scan_of_few_tags_stays_small(self):
+        result = simulate("house", 3600, 20, 1096, 1, seed=4)
+        self.assertFalse(result["tag_limit_reached"])
+        self.assertTrue(result["append_count_oracle_ok"])
+        self.assertLess(result["log_bytes"], 12 * (16 + 64 * 22))
+
+    def test_stop_stays_near_ten_seconds_at_measured_card_speed(self):
+        # 32 ms and 1096 ms are the median device benchmark figures for the bench card.
+        for mix in MIXES:
+            with self.subTest(mix=mix):
+                result = simulate(mix, 900, 32, 1096, 1, seed=4)
+                self.assertLessEqual(result["organize_s_estimate"], 11)
 
 
 if __name__ == "__main__":

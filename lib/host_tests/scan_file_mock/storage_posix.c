@@ -30,6 +30,14 @@ struct File {
     bool data;
 };
 
+/* Counts one change to the card. False once the modelled power cut has happened. */
+static bool storage_change(Storage* storage) {
+    storage->changes++;
+    if(storage->changes_before_cut && storage->changes >= storage->changes_before_cut)
+        storage->cut = true;
+    return !storage->cut;
+}
+
 File* storage_file_alloc(Storage* storage) {
     File* file = calloc(1, sizeof(File));
     if(file) file->storage = storage;
@@ -49,6 +57,10 @@ bool storage_file_open(File* file, const char* path, FS_AccessMode access_mode, 
     file->data = length >= 2 && path[length - 2] == '.' &&
                  (path[length - 1] == '0' || path[length - 1] == '1');
     if(mode == FSOM_CREATE_NEW && access(path, F_OK) == 0) return false;
+    if((mode == FSOM_CREATE_ALWAYS || mode == FSOM_CREATE_NEW ||
+        (mode == FSOM_OPEN_ALWAYS && access(path, F_OK) != 0)) &&
+       !storage_change(file->storage))
+        return false;
     if(mode == FSOM_CREATE_ALWAYS || mode == FSOM_CREATE_NEW)
         file->stream = fopen(path, "w+b");
     else if(mode == FSOM_OPEN_ALWAYS) {
@@ -79,6 +91,7 @@ size_t storage_file_read(File* file, void* out, size_t length) {
 }
 
 size_t storage_file_write(File* file, const void* data, size_t length) {
+    if(!storage_change(file->storage)) return 0;
     if((file->index && file->storage->fail_index_writes) ||
        (file->manifest && file->storage->fail_manifest_writes) ||
        (file->data && file->storage->fail_data_writes))
@@ -90,7 +103,9 @@ size_t storage_file_write(File* file, const void* data, size_t length) {
 }
 
 bool storage_file_sync(File* file) {
-    bool ok = fflush(file->stream) == 0 && fsync(fileno(file->stream)) == 0;
+    if(!storage_change(file->storage)) return false;
+    bool ok = fflush(file->stream) == 0 &&
+              (file->storage->skip_fsync || fsync(fileno(file->stream)) == 0);
     return ok && !(file->data && file->storage->fail_data_sync) &&
            !(file->manifest && file->storage->fail_manifest_sync);
 }
@@ -110,6 +125,7 @@ uint64_t storage_file_tell(File* file) {
 }
 
 bool storage_file_truncate(File* file) {
+    if(!storage_change(file->storage)) return false;
     return ftruncate(fileno(file->stream), ftell(file->stream)) == 0;
 }
 
@@ -121,7 +137,7 @@ bool storage_file_exists(Storage* storage, const char* path) {
 }
 
 FS_Error storage_common_remove(Storage* storage, const char* path) {
-    (void)storage;
+    if(!storage_change(storage)) return FSE_NOT_EXIST;
     char mapped[256];
     path = storage_mock_path(path, mapped);
     return remove(path) == 0 ? FSE_OK : FSE_NOT_EXIST;
@@ -130,6 +146,7 @@ FS_Error storage_common_remove(Storage* storage, const char* path) {
 FS_Error storage_common_rename(Storage* storage, const char* old_path, const char* new_path) {
     if(storage->renames_before_failure && --storage->renames_before_failure == 0)
         return FSE_NOT_EXIST;
+    if(!storage_change(storage)) return FSE_NOT_EXIST;
     char mapped_old[256], mapped_new[256];
     old_path = storage_mock_path(old_path, mapped_old);
     new_path = storage_mock_path(new_path, mapped_new);

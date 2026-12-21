@@ -14,6 +14,12 @@ typedef struct Storage {
     bool fail_manifest_sync;
     unsigned renames_before_failure; /* 0 never fails; n fails the nth rename from now. */
     unsigned data_bytes_written;
+    /* Power-cut model: the nth change to the card from now, and every one after it, fails
+       and leaves the card untouched. 0 never cuts. */
+    unsigned changes_before_cut;
+    unsigned changes;
+    bool cut;
+    bool skip_fsync;
 } Storage;
 typedef struct File File;
 

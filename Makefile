@@ -19,7 +19,7 @@ test-vectors:
 test-python:
 	PYTHONPATH=tools:. python3 -m unittest tools/test_seader_usb_test.py tools/test_hardware_exerciser_capture.py tools/test_monza_recovery_model.py tools/test_check_test_vectors.py tools/test_uhf_scan_sd.py
 
-test-host: test-vectors test-uhf-scan-radio test-uhf-scan-plugin
+test-host: test-vectors test-uhf-scan-radio test-uhf-scan-plugin test-uhf-scan-model
 	mkdir -p build/host_tests
 	$(CC) $(HOST_TEST_CFLAGS) \
 		lib/host_tests/vendor/munit/munit.c \
@@ -161,6 +161,13 @@ test-uhf-scan-file:
 	$(CC) $(SCAN_FILE_TEST_CFLAGS) $(SCAN_FILE_TEST_SOURCES) -o build/host_tests/uhf_scan_file_test
 	build/host_tests/uhf_scan_file_test
 
+SCAN_MODEL_TEST_SOURCES = uhf_scan_store.c uhf_scan_file.c lib/host_tests/scan_file_mock/storage_posix.c lib/host_tests/test_uhf_scan_model.c
+
+test-uhf-scan-model:
+	mkdir -p build/host_tests
+	$(CC) $(SCAN_FILE_TEST_CFLAGS) -O1 $(SCAN_MODEL_TEST_SOURCES) -o build/host_tests/uhf_scan_model_test
+	build/host_tests/uhf_scan_model_test
+
 # Apple Clang lacks LeakSanitizer. Prefer upstream LLVM when installed on macOS.
 SANITIZER_CC = $(CC)
 SANITIZER_LEAKS = 1
@@ -180,6 +187,13 @@ test-uhf-scan-file-sanitize:
 	ASAN_OPTIONS=detect_leaks=$(SANITIZER_LEAKS) UBSAN_OPTIONS=halt_on_error=1 \
 		build/host_tests/uhf_scan_file_sanitize
 
+test-uhf-scan-model-sanitize:
+	mkdir -p build/host_tests
+	$(SANITIZER_CC) $(SCAN_FILE_TEST_CFLAGS) -O1 -g -fsanitize=address,undefined \
+		-fno-omit-frame-pointer $(SCAN_MODEL_TEST_SOURCES) -o build/host_tests/uhf_scan_model_sanitize
+	ASAN_OPTIONS=detect_leaks=$(SANITIZER_LEAKS) UBSAN_OPTIONS=halt_on_error=1 \
+		build/host_tests/uhf_scan_model_sanitize
+
 test-uhf-scan-radio-sanitize:
 	mkdir -p build/host_tests
 	$(SANITIZER_CC) $(SCAN_RADIO_TEST_CFLAGS) -g -fsanitize=address,undefined \
@@ -187,7 +201,7 @@ test-uhf-scan-radio-sanitize:
 	ASAN_OPTIONS=detect_leaks=$(SANITIZER_LEAKS) UBSAN_OPTIONS=halt_on_error=1 \
 		build/host_tests/uhf_scan_radio_sanitize
 
-test-host-sanitize: test-sam-codec-sanitize test-uhf-scan-file-sanitize test-uhf-scan-radio-sanitize test-uhf-scan-plugin-sanitize
+test-host-sanitize: test-sam-codec-sanitize test-uhf-scan-file-sanitize test-uhf-scan-radio-sanitize test-uhf-scan-plugin-sanitize test-uhf-scan-model-sanitize
 	ASAN_OPTIONS=detect_leaks=$(SANITIZER_LEAKS) UBSAN_OPTIONS=halt_on_error=1 $(MAKE) test-host CC='$(SANITIZER_CC)' \
 		HOST_TEST_CFLAGS='$(HOST_TEST_CFLAGS) -g -fsanitize=address,undefined -fno-omit-frame-pointer'
 
