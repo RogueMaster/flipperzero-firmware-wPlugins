@@ -13,27 +13,27 @@ asn_TYPE_member_t asn_MBR_I2CCommand_1[] = {
 		-1,	/* IMPLICIT tag at current level */
 		&asn_DEF_OCTET_STRING,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"header"
+		SEADER_ASN_NAME("header")
 		},
 	{ ATF_NOFLAGS, 0, offsetof(struct I2CCommand, busAddress),
 		(ASN_TAG_CLASS_CONTEXT | (1 << 2)),
 		-1,	/* IMPLICIT tag at current level */
 		&asn_DEF_NativeInteger,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"busAddress"
+		SEADER_ASN_NAME("busAddress")
 		},
 	{ ATF_NOFLAGS, 0, offsetof(struct I2CCommand, uhfModuleCommand),
 		(ASN_TAG_CLASS_CONTEXT | (22 << 2)),
 		+1,	/* EXPLICIT tag at current level */
 		&asn_DEF_UHFModuleCommand,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"uhfModuleCommand"
+		SEADER_ASN_NAME("uhfModuleCommand")
 		},
 };
 static const ber_tlv_tag_t asn_DEF_I2CCommand_tags_1[] = {
@@ -53,8 +53,8 @@ asn_SEQUENCE_specifics_t asn_SPC_I2CCommand_specs_1 = {
 	-1,	/* First extension addition */
 };
 asn_TYPE_descriptor_t asn_DEF_I2CCommand = {
-	"I2CCommand",
-	"I2CCommand",
+	SEADER_ASN_NAME("I2CCommand"),
+	SEADER_ASN_NAME("I2CCommand"),
 	&asn_OP_SEQUENCE,
 	asn_DEF_I2CCommand_tags_1,
 	sizeof(asn_DEF_I2CCommand_tags_1)
@@ -62,7 +62,7 @@ asn_TYPE_descriptor_t asn_DEF_I2CCommand = {
 	asn_DEF_I2CCommand_tags_1,	/* Same as above */
 	sizeof(asn_DEF_I2CCommand_tags_1)
 		/sizeof(asn_DEF_I2CCommand_tags_1[0]), /* 1 */
-	{ 0, 0, SEQUENCE_constraint },
+	SEADER_ASN_CHECK(SEQUENCE_constraint),
 	asn_MBR_I2CCommand_1,
 	3,	/* Elements count */
 	&asn_SPC_I2CCommand_specs_1	/* Additional specs */

@@ -1,9 +1,6 @@
 #include "../seader_i.h"
-#include "../trace_log.h"
 #include "../credential_sio_label.h"
 #include <dolphin/dolphin.h>
-
-#define TAG "SeaderCredentialInfoScene"
 
 static bool seader_credential_is_picopass_sio_context(const SeaderCredential* credential) {
     return credential && (credential->type == SeaderCredentialTypePicopass ||
@@ -24,22 +21,13 @@ void seader_scene_credential_info_widget_callback(
 void seader_scene_credential_info_on_enter(void* context) {
     Seader* seader = context;
     SeaderCredential* credential = seader->credential;
-    seader_wiegand_plugin_acquire(seader);
     Widget* widget = seader_get_widget(seader);
-    if(!widget) {
-        SEADER_LOG_E(TAG, "Widget view unavailable");
-        return;
-    }
 
-    if(!seader_temp_strings_ensure(seader, 4U)) {
-        SEADER_LOG_E(TAG, "Temp string allocation failed");
-        seader_wiegand_plugin_release(seader);
-        return;
-    }
-    FuriString* type_str = seader->temp_string1;
-    FuriString* bitlength_str = seader->temp_string2;
-    FuriString* credential_str = seader->temp_string3;
-    FuriString* sio_str = seader->temp_string4;
+    seader_temp_strings_ensure(seader, 4U);
+    FuriString* type_str = seader->temp_strings[0];
+    FuriString* bitlength_str = seader->temp_strings[1];
+    FuriString* credential_str = seader->temp_strings[2];
+    FuriString* sio_str = seader->temp_strings[3];
     char sio_label[SEADER_TEXT_STORE_SIZE + 1] = {0};
 
     furi_string_set(credential_str, "");
@@ -54,7 +42,7 @@ void seader_scene_credential_info_on_enter(void* context) {
     widget_add_button_element(
         seader->widget,
         GuiButtonTypeLeft,
-        "Back",
+        seader_label_back,
         seader_scene_credential_info_widget_callback,
         seader);
 
@@ -131,5 +119,4 @@ void seader_scene_credential_info_on_exit(void* context) {
         widget_reset(seader->widget);
     }
     seader_temp_strings_release(seader, 4U);
-    seader_wiegand_plugin_release(seader);
 }

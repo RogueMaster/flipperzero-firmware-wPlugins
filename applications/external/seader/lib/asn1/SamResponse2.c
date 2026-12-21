@@ -13,9 +13,9 @@ asn_TYPE_member_t asn_MBR_SamResponse2_1[] = {
 		-1,	/* IMPLICIT tag at current level */
 		&asn_DEF_Pacs2,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"pacs"
+		SEADER_ASN_NAME("pacs")
 		},
 };
 static const asn_TYPE_tag2member_t asn_MAP_SamResponse2_tag2el_1[] = {
@@ -32,14 +32,14 @@ asn_CHOICE_specifics_t asn_SPC_SamResponse2_specs_1 = {
 	-1	/* Extensions start */
 };
 asn_TYPE_descriptor_t asn_DEF_SamResponse2 = {
-	"SamResponse2",
-	"SamResponse2",
+	SEADER_ASN_NAME("SamResponse2"),
+	SEADER_ASN_NAME("SamResponse2"),
 	&asn_OP_CHOICE,
 	0,	/* No effective tags (pointer) */
 	0,	/* No effective tags (count) */
 	0,	/* No tags (pointer) */
 	0,	/* No tags (count) */
-	{ 0, 0, CHOICE_constraint },
+	SEADER_ASN_CHECK(CHOICE_constraint),
 	asn_MBR_SamResponse2_1,
 	1,	/* Elements count */
 	&asn_SPC_SamResponse2_specs_1	/* Additional specs */

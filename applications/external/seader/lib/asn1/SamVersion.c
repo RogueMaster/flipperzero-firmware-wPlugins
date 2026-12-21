@@ -13,36 +13,36 @@ static asn_TYPE_member_t asn_MBR_SamVersion_1[] = {
 		-1,	/* IMPLICIT tag at current level */
 		&asn_DEF_OCTET_STRING,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"version"
+		SEADER_ASN_NAME("version")
 		},
 	{ ATF_NOFLAGS, 0, offsetof(struct SamVersion, firmware),
 		(ASN_TAG_CLASS_CONTEXT | (1 << 2)),
 		-1,	/* IMPLICIT tag at current level */
 		&asn_DEF_OCTET_STRING,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"firmware"
+		SEADER_ASN_NAME("firmware")
 		},
 	{ ATF_NOFLAGS, 0, offsetof(struct SamVersion, type),
 		(ASN_TAG_CLASS_CONTEXT | (2 << 2)),
 		-1,	/* IMPLICIT tag at current level */
 		&asn_DEF_OCTET_STRING,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"type"
+		SEADER_ASN_NAME("type")
 		},
 	{ ATF_POINTER, 1, offsetof(struct SamVersion, extra),
 		(ASN_TAG_CLASS_CONTEXT | (5 << 2)),
 		-1,	/* IMPLICIT tag at current level */
 		&asn_DEF_SamVerionDetails,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"extra"
+		SEADER_ASN_NAME("extra")
 		},
 };
 static const ber_tlv_tag_t asn_DEF_SamVersion_tags_1[] = {
@@ -63,8 +63,8 @@ static asn_SEQUENCE_specifics_t asn_SPC_SamVersion_specs_1 = {
 	-1,	/* First extension addition */
 };
 asn_TYPE_descriptor_t asn_DEF_SamVersion = {
-	"SamVersion",
-	"SamVersion",
+	SEADER_ASN_NAME("SamVersion"),
+	SEADER_ASN_NAME("SamVersion"),
 	&asn_OP_SEQUENCE,
 	asn_DEF_SamVersion_tags_1,
 	sizeof(asn_DEF_SamVersion_tags_1)
@@ -72,7 +72,7 @@ asn_TYPE_descriptor_t asn_DEF_SamVersion = {
 	asn_DEF_SamVersion_tags_1,	/* Same as above */
 	sizeof(asn_DEF_SamVersion_tags_1)
 		/sizeof(asn_DEF_SamVersion_tags_1[0]), /* 1 */
-	{ 0, 0, SEQUENCE_constraint },
+	SEADER_ASN_CHECK(SEQUENCE_constraint),
 	asn_MBR_SamVersion_1,
 	4,	/* Elements count */
 	&asn_SPC_SamVersion_specs_1	/* Additional specs */

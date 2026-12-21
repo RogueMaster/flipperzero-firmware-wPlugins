@@ -36,7 +36,8 @@ int main(void) {
     assert(rs41_hunt_expire(&h, 16800) && h.phase == Rs41HuntPriority);
 
     start_sweep(&h);
-    for(int i = 0; i <= 600; i++) rs41_hunt_sample(&h, -97, 4400 + i * 6);
+    for(int i = 0; i <= 600; i++)
+        rs41_hunt_sample(&h, -97, 4400 + i * 6);
     assert(h.phase == Rs41HuntPriority && h.frequency_hz == 403920000);
 
     /* Expiration must also work across a 32-bit tick wrap. */

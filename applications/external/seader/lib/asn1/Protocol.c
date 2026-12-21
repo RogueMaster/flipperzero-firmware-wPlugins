@@ -15,8 +15,8 @@ static const ber_tlv_tag_t asn_DEF_Protocol_tags_1[] = {
 	(ASN_TAG_CLASS_UNIVERSAL | (4 << 2))
 };
 asn_TYPE_descriptor_t asn_DEF_Protocol = {
-	"Protocol",
-	"Protocol",
+	SEADER_ASN_NAME("Protocol"),
+	SEADER_ASN_NAME("Protocol"),
 	&asn_OP_OCTET_STRING,
 	asn_DEF_Protocol_tags_1,
 	sizeof(asn_DEF_Protocol_tags_1)
@@ -24,7 +24,7 @@ asn_TYPE_descriptor_t asn_DEF_Protocol = {
 	asn_DEF_Protocol_tags_1,	/* Same as above */
 	sizeof(asn_DEF_Protocol_tags_1)
 		/sizeof(asn_DEF_Protocol_tags_1[0]), /* 1 */
-	{ 0, 0, OCTET_STRING_constraint },
+	SEADER_ASN_CHECK(OCTET_STRING_constraint),
 	0, 0,	/* No members */
 	&asn_SPC_OCTET_STRING_specs	/* Additional specs */
 };

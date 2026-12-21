@@ -1,74 +1,177 @@
+# qv. https://github.com/flipperdevices/flipperzero-firmware/blob/dev/documentation/AppManifests.md
+from pathlib import Path
+import os
+
+usb_test_mode = os.getenv("SEADER_USB_TEST_MODE") == "1"
+usb_test_defines = ["SEADER_USB_TEST_MODE"] if usb_test_mode else []
+if usb_test_mode and os.getenv("SEADER_USB_TEST_TRACE_UART") == "1":
+    usb_test_defines.append("SEADER_USB_TEST_TRACE_UART")
+resource_transition_log = os.getenv("SEADER_RESOURCE_TRANSITION_LOG") == "1"
+diagnostic_defines = []
+if os.getenv("SEADER_TRACE_LOG") == "1":
+    diagnostic_defines.append("SEADER_ENABLE_TRACE_LOG")
+if os.getenv("SEADER_RESOURCE_INSTRUMENTATION") == "1" or resource_transition_log:
+    diagnostic_defines.append("SEADER_ENABLE_RESOURCE_INSTRUMENTATION")
+if resource_transition_log:
+    diagnostic_defines.append("SEADER_ENABLE_RESOURCE_TRANSITION_LOG")
+
+# Retail can omit CLI error strings. A diagnostic build or an explicit override
+# retains all normal error messages for bench work.
+retail_log_defines = (
+    []
+    if usb_test_mode
+    or resource_transition_log
+    or os.getenv("SEADER_RETAIL_ERROR_LOGS") == "1"
+    else ["SEADER_LOG_LEVEL=FuriLogLevelNone"]
+)
+
+app_root = Path(app_manifest_path).parent
+tc_helper = app_root / "lib/tiny-crypto-c/ports/flipper/tc_flipper.fam"
+tc_scope = {"Lib": Lib}
+exec(tc_helper.read_text(encoding="utf-8"), tc_scope)
+tc_defines, tc_library = tc_scope["tiny_crypto"](app_root)
+
 App(
     appid="seader",
     name="Seader",
     apptype=FlipperAppType.EXTERNAL,
     targets=["f7"],
     entry_point="seader_app",
-    stack_size=3 * 1024,
     cdefines=[
         "APP_SEADER",
+        "SEADER_COMPACT_ASN1",
         "ASN_DISABLE_PER_SUPPORT",
         "ASN_DISABLE_OER_SUPPORT",
         "ASN_DISABLE_XER_SUPPORT",
         "ASN_DISABLE_RANDOM_FILL",
         "ASN_DISABLE_PRINT_SUPPORT",
-        "SEADER_ENABLE_TRACE_LOG",
-    ],
+        "ASN_DISABLE_COMPARE_SUPPORT",
+    ]
+    + usb_test_defines
+    + diagnostic_defines
+    + retail_log_defines,
+    stack_size=3 * 1024,
     sources=[
         "*.c",
         "aeabi_uldivmod.sx",
-        "!hf_interface_fal/*.c",
-        "!runtime_policy.c",
-        "!wiegand_interface_fal/*.c",
-    ],
+        "!hf_interface_fal",
+        "!loclass_fal",
+        "!uhf_interface_fal",
+        "!uhf_settings_fal",
+        "!usb_sam_reader_fal",
+        "!usb_sam_reader_logic.c",
+        "!usb_ccid_reader.c",
+        "!usb_ccid_command_logic.c",
+        "!uhf_module.c",
+        "!uhf_uart.c",
+        "!uhf_frame.c",
+        "!uhf_radio_profile.c",
+        "!uhf_scan_fal",
+        "!uhf_scan_protocol.c",
+        "!uhf_scan_store.c",
+        "!uhf_scan_file.c",
+        "!uhf_scan_radio.c",
+        "!snmp_fal",
+        "!save_fal",
+        "!snmp_codec.c",
+        "!snmp_response_view.c",
+        "!uhf_snmp_probe.c",
+        "!uhf_tag_config_view.c",
+        "!uhf_sam_bridge.c",
+        "!uhf_routed.c",
+        "!uhf_response_codec.c",
+        "!wiegand_interface_fal",
+        "!wiegand_logic.c",
+    ]
+    + ([] if usb_test_mode else ["!usb_test_bridge.c", "!usb_test_protocol.c"]),
     fap_icon="icons/logo.png",
-    fap_category="NFC",
-    #    fap_extbuild=(
-    #        ExtFile(
-    #            path="${FAP_SRC_DIR}/lib/asn1/asn_system.h",
-    #            command="asn1c -D ${FAP_SRC_DIR}/lib/asn1 -no-gen-example -pdu=all ${FAP_SRC_DIR}/seader.asn1"
-    #        ),
-    #    ),
-    fap_libs=["mbedtls"],
     fap_private_libs=[
         Lib(
             name="asn1",
-            cflags=[
-                "-Wno-error",
-                "-DASN_EMIT_DEBUG=0",
-                "-DASN_DISABLE_PER_SUPPORT",
-                "-DASN_DISABLE_OER_SUPPORT",
-                "-DASN_DISABLE_XER_SUPPORT",
-                "-DASN_DISABLE_RANDOM_FILL",
-                "-DASN_DISABLE_PRINT_SUPPORT",
-                "-Os",
-            ],
-        ),
-        Lib(
-            name="loclass",
-            cflags=["-Os"],
+            sources=["seader_types.c"],
         ),
     ],
     fap_icon_assets="icons",
-    fap_icon_assets_symbol="seader",
+    fap_category="NFC",
     fap_author="bettse",
-    # fap_weburl="https://seader.ericbetts.dev",
-    fap_weburl="https://github.com/bettse/seader/",
-    fap_version="4.3",
-    fap_description="Interface with a SAM from the Flipper Zero over UART",
+    fap_weburl="https://seader.ericbetts.dev",
+    fap_version="5.0",
 )
 
 App(
-    appid="seader_plugin_wiegand",
+    appid="plugin_snmp",
+    cdefines=retail_log_defines,
     apptype=FlipperAppType.PLUGIN,
-    entry_point="plugin_wiegand_ep",
+    entry_point="plugin_snmp_ep",
     requires=["seader"],
-    sources=["wiegand_interface_fal/wiegand.c"],
+    sources=[
+        "snmp_fal/probe.c",
+        "snmp_codec.c",
+        "snmp_ber_view.c",
+        "snmp_response_view.c",
+        "uhf_snmp_probe.c",
+        "uhf_tag_config_view.c",
+    ],
     fal_embedded=True,
 )
 
 App(
-    appid="seader_plugin_hf",
+    appid="plugin_save",
+    cdefines=retail_log_defines,
+    apptype=FlipperAppType.PLUGIN,
+    entry_point="plugin_save_ep",
+    requires=["seader"],
+    sources=["save_fal/save.c"],
+    fal_embedded=True,
+)
+
+App(
+    appid="plugin_loclass",
+    apptype=FlipperAppType.PLUGIN,
+    entry_point="plugin_loclass_ep",
+    cdefines=tc_defines + retail_log_defines,
+    requires=["seader"],
+    sources=["loclass_fal/loclass.c"],
+    fap_private_libs=[
+        Lib(
+            name="loclass",
+            cflags=["-Os"],
+            fap_include_paths=[".", "../tiny-crypto-c/src"],
+            cincludes=["."],
+        ),
+        tc_library,
+    ],
+    fal_embedded=True,
+)
+
+App(
+    appid="plugin_usb_sam_reader",
+    cdefines=retail_log_defines,
+    apptype=FlipperAppType.PLUGIN,
+    entry_point="plugin_usb_sam_reader_ep",
+    requires=["seader"],
+    sources=[
+        "usb_sam_reader_fal/usb_sam_reader.c",
+        "usb_sam_reader_logic.c",
+        "usb_ccid_reader.c",
+        "usb_ccid_command_logic.c",
+    ],
+    fal_embedded=True,
+)
+
+App(
+    appid="plugin_wiegand",
+    cdefines=retail_log_defines,
+    apptype=FlipperAppType.PLUGIN,
+    entry_point="plugin_wiegand_ep",
+    requires=["seader"],
+    sources=["wiegand_interface_fal/wiegand.c", "wiegand_logic.c"],
+    fal_embedded=True,
+)
+
+App(
+    appid="plugin_hf",
+    cdefines=retail_log_defines,
     apptype=FlipperAppType.PLUGIN,
     entry_point="plugin_hf_ep",
     requires=["seader"],
@@ -79,4 +182,80 @@ App(
         "hf_14a_session.c",
     ],
     fal_embedded=True,
+)
+
+App(
+    appid="plugin_uhf_settings",
+    apptype=FlipperAppType.PLUGIN,
+    entry_point="plugin_uhf_settings_ep",
+    requires=["seader"],
+    sources=["uhf_settings_fal/settings.c", "uhf_settings_fal/policy.c"],
+    fal_embedded=True,
+)
+
+App(
+    appid="plugin_uhf",
+    apptype=FlipperAppType.PLUGIN,
+    entry_point="plugin_uhf_ep",
+    cdefines=usb_test_defines + retail_log_defines,
+    requires=["seader"],
+    sources=[
+        "uhf_interface_fal/uhf.c",
+        "uhf_module.c",
+        "uhf_uart.c",
+        "uhf_frame.c",
+        "uhf_radio_profile.c",
+        "uhf_logic.c",
+        "uhf_routed.c",
+        "uhf_sam_bridge.c",
+        "uhf_response_codec.c",
+        "der_writer.c",
+    ],
+    fal_embedded=True,
+)
+
+App(
+    appid="plugin_uhf_scan",
+    apptype=FlipperAppType.PLUGIN,
+    entry_point="plugin_uhf_scan_ep",
+    requires=["seader"],
+    cdefines=diagnostic_defines
+    + retail_log_defines
+    + (
+        ["SEADER_SCAN_RADIO_TRACE"]
+        if os.getenv("SEADER_SCAN_RADIO_TRACE") == "1"
+        else []
+    ),
+    sources=[
+        "uhf_scan_fal/scan.c",
+        "uhf_scan_protocol.c",
+        "uhf_scan_store.c",
+        "uhf_scan_file.c",
+        "uhf_scan_radio.c",
+        "uhf_frame.c",
+        "uhf_radio_profile.c",
+        "uhf_settings_fal/policy.c",
+    ],
+    fal_embedded=True,
+)
+
+App(
+    appid="hardware_exerciser",
+    name="HardwareExerciser",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="hardware_exerciser_app",
+    requires=[
+        "gui",
+        "nfc",
+        "storage",
+    ],
+    stack_size=6 * 1024,
+    order=21,
+    sources=[
+        "hardware_exerciser/*.c",
+    ],
+    fap_icon="icons/logo.png",
+    fap_category="Tools",
+    fap_version="1.0",
+    fap_author="bettse",
 )

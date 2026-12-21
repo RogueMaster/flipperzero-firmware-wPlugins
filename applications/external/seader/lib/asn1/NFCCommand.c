@@ -13,18 +13,18 @@ asn_TYPE_member_t asn_MBR_NFCCommand_1[] = {
 		-1,	/* IMPLICIT tag at current level */
 		&asn_DEF_NFCSend,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"nfcSend"
+		SEADER_ASN_NAME("nfcSend")
 		},
 	{ ATF_NOFLAGS, 0, offsetof(struct NFCCommand, choice.nfcOff),
 		(ASN_TAG_CLASS_CONTEXT | (2 << 2)),
 		-1,	/* IMPLICIT tag at current level */
 		&asn_DEF_NULL,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"nfcOff"
+		SEADER_ASN_NAME("nfcOff")
 		},
 };
 static const asn_TYPE_tag2member_t asn_MAP_NFCCommand_tag2el_1[] = {
@@ -42,14 +42,14 @@ asn_CHOICE_specifics_t asn_SPC_NFCCommand_specs_1 = {
 	-1	/* Extensions start */
 };
 asn_TYPE_descriptor_t asn_DEF_NFCCommand = {
-	"NFCCommand",
-	"NFCCommand",
+	SEADER_ASN_NAME("NFCCommand"),
+	SEADER_ASN_NAME("NFCCommand"),
 	&asn_OP_CHOICE,
 	0,	/* No effective tags (pointer) */
 	0,	/* No effective tags (count) */
 	0,	/* No tags (pointer) */
 	0,	/* No tags (count) */
-	{ 0, 0, CHOICE_constraint },
+	SEADER_ASN_CHECK(CHOICE_constraint),
 	asn_MBR_NFCCommand_1,
 	2,	/* Elements count */
 	&asn_SPC_NFCCommand_specs_1	/* Additional specs */

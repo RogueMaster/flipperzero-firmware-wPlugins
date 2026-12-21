@@ -80,6 +80,8 @@ void seader_scene_start_submenu_callback(void* context, uint32_t index) {
 
 void seader_scene_start_on_enter(void* context) {
     Seader* seader = context;
+    // a UHF session left open would make this SAM start-up skip its key probe
+    seader_uhf_session_end(seader);
     seader_worker_acquire(seader);
     seader->start_scene_active = true;
     seader->board_retry_remaining = 1U;

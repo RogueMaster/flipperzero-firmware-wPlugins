@@ -1,175 +1,146 @@
 #include "apdu_runner.h"
+#include "apdu_runner_logic.h"
+#include "ccid_logic.h"
 #include "seader_i.h"
 #include "trace_log.h"
 
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-
 #define TAG "APDU_Runner"
 
-// Max length of firmware upgrade: 731 bytes
-#define SEADER_APDU_MAX_LEN 732
-
-void seader_apdu_runner_cleanup(Seader* seader, SeaderWorkerEvent event) {
-    furi_check(seader);
-
-    SeaderWorker* seader_worker = seader->worker;
-    if(!seader_worker) {
+/* The worker starts the script, UART advances it, and Back may cancel either.
+   Serialize ownership with the existing worker APDU lock. */
+static void seader_apdu_close_locked(Seader* seader) {
+    if(seader->apdu_log) {
         apdu_log_free(seader->apdu_log);
         seader->apdu_log = NULL;
-        return;
-    }
-    seader_worker_change_state(seader_worker, SeaderWorkerStateReady);
-    apdu_log_free(seader->apdu_log);
-    seader->apdu_log = NULL;
-    if(seader_worker->callback) {
-        seader_worker->callback(event, seader_worker->context);
     }
 }
 
-bool seader_apdu_runner_send_next_line(Seader* seader) {
-    furi_check(seader);
-    SeaderWorker* seader_worker = seader->worker;
-    furi_check(seader_worker);
-    furi_check(seader_worker->uart);
-    SeaderUartBridge* seader_uart = seader_worker->uart;
-    SeaderAPDURunnerContext* apdu_runner_ctx = &(seader->apdu_runner_ctx);
+void seader_apdu_runner_cancel(Seader* seader) {
+    SeaderWorker* worker = seader->worker;
+    if(!worker) return;
+    furi_mutex_acquire(worker->apdu_lock, FuriWaitForever);
+    seader_apdu_close_locked(seader);
+    furi_mutex_release(worker->apdu_lock);
+}
 
+static void seader_apdu_publish_unlock(Seader* seader, SeaderWorkerEvent event) {
+    SeaderWorker* worker = seader->worker;
+    SeaderWorkerCallback callback = worker->callback;
+    void* context = worker->context;
+    if(worker->state != SeaderWorkerStateAPDURunner) {
+        callback = NULL;
+        seader_apdu_close_locked(seader);
+    } else if(event != SeaderWorkerEventAPDURunnerUpdate) {
+        seader_apdu_close_locked(seader);
+        seader_worker_change_state(worker, SeaderWorkerStateReady);
+    }
+    furi_mutex_release(worker->apdu_lock);
+    if(callback) callback(event, context);
+}
+
+static bool seader_apdu_read_line(
+    Seader* seader,
+    uint8_t* dst,
+    size_t capacity,
+    bool status_only,
+    size_t* len) {
     FuriString* line = furi_string_alloc();
-    apdu_log_get_next_log_str(seader->apdu_log, line);
-
-    size_t len = furi_string_size(line) / 2; // String is in HEX, divide by 2 for bytes
-    if(len > SEADER_UART_RX_BUF_SIZE || len > SEADER_APDU_MAX_LEN) {
-        SEADER_LOG_E(TAG, "APDU length is too long");
-        seader_apdu_runner_cleanup(seader, SeaderWorkerEventAPDURunnerError);
-        furi_string_free(line);
-        return false;
-    }
-
-    uint8_t apdu[SEADER_APDU_MAX_LEN];
-
-    if(!hex_chars_to_uint8(furi_string_get_cstr(line), apdu)) {
-        SEADER_LOG_E(TAG, "Failed to convert line to number");
-        seader_apdu_runner_cleanup(seader, SeaderWorkerEventAPDURunnerError);
-        furi_string_free(line);
-        return false;
-    }
-    SEADER_VERBOSE_I(
-        TAG,
-        "APDU Runner => (%d/%d): %s",
-        apdu_runner_ctx->current_line + 1,
-        apdu_runner_ctx->total_lines,
-        furi_string_get_cstr(line));
-
-    if(seader_worker->callback) {
-        seader_worker->callback(SeaderWorkerEventAPDURunnerUpdate, seader_worker->context);
-    }
-
-    apdu_runner_ctx->current_line++;
-    if(seader_uart->T == 1) {
-        seader_send_t1(seader_uart, apdu, len);
+    bool ok = apdu_log_get_next_log_str(seader->apdu_log, line) && seader_apdu_decode_line(
+                                                                       furi_string_get_cstr(line),
+                                                                       furi_string_size(line),
+                                                                       hex_char_to_uint8,
+                                                                       dst,
+                                                                       capacity,
+                                                                       status_only);
+    if(ok) {
+        *len = furi_string_size(line) / 2U;
+        seader->apdu_runner_ctx.current_line++;
+        SEADER_VERBOSE_I(
+            TAG,
+            "APDU log line %u: %s",
+            seader->apdu_runner_ctx.current_line,
+            furi_string_get_cstr(line));
     } else {
-        seader_ccid_XfrBlock(seader_uart, apdu, len);
+        SEADER_LOG_E(TAG, "Invalid APDU log line");
     }
     furi_string_free(line);
+    return ok;
+}
 
+static bool seader_apdu_next_locked(Seader* seader) {
+    SeaderUartBridge* uart = seader->worker->uart;
+    /* T=1 chains from the entire workspace. T=0 leaves space for the CCID envelope. */
+    size_t offset = uart->T == 1 ? 0 : SEADER_CCID_HEADER_LEN;
+    size_t capacity = sizeof(uart->tx_buf) - offset - (uart->T == 1 ? 0 : 1);
+    uint8_t* apdu = uart->tx_buf + offset;
+    size_t len;
+    if(!seader_apdu_read_line(seader, apdu, capacity, false, &len)) return false;
+    if(uart->T == 1) return seader_send_t1(uart, apdu, len);
+    seader_ccid_XfrBlock(uart, apdu, len);
     return true;
 }
 
 void seader_apdu_runner_init(Seader* seader) {
-    SeaderAPDURunnerContext* apdu_runner_ctx = &(seader->apdu_runner_ctx);
-
-    if(apdu_log_check_presence(SEADER_APDU_RUNNER_FILE_NAME)) {
-        SEADER_VERBOSE_I(TAG, "APDU log file exists");
-    } else {
-        SEADER_LOG_W(TAG, "APDU log file does not exist");
+    SeaderWorker* worker = seader->worker;
+    furi_mutex_acquire(worker->apdu_lock, FuriWaitForever);
+    seader_apdu_close_locked(seader);
+    seader->apdu_log = apdu_log_alloc(SEADER_APDU_RUNNER_FILE_NAME, APDULogModeOpenExisting);
+    size_t lines = seader->apdu_log ? apdu_log_get_total_lines(seader->apdu_log) : 0;
+    if(!lines || lines > UINT16_MAX || (lines & 1U)) {
+        SEADER_LOG_E(TAG, "APDU log requires command/response pairs");
+        seader_apdu_publish_unlock(seader, SeaderWorkerEventAPDURunnerError);
         return;
     }
-
-    seader->apdu_log = apdu_log_alloc(SEADER_APDU_RUNNER_FILE_NAME, APDULogModeOpenExisting);
-    apdu_runner_ctx->current_line = 0;
-    apdu_runner_ctx->total_lines = apdu_log_get_total_lines(seader->apdu_log);
-    SEADER_VERBOSE_I(TAG, "APDU log lines: %d", apdu_runner_ctx->total_lines);
-
-    seader_apdu_runner_send_next_line(seader);
+    seader->apdu_runner_ctx.current_line = 0;
+    seader->apdu_runner_ctx.total_lines = lines;
+    bool ok = worker->state == SeaderWorkerStateAPDURunner && seader_apdu_next_locked(seader);
+    seader_apdu_publish_unlock(
+        seader, ok ? SeaderWorkerEventAPDURunnerUpdate : SeaderWorkerEventAPDURunnerError);
 }
 
-bool seader_apdu_runner_response(Seader* seader, uint8_t* r_apdu, size_t r_len) {
-    furi_check(seader);
-    furi_check(seader->worker);
-    furi_check(seader->worker->uart);
-    SeaderUartBridge* seader_uart = seader->worker->uart;
-    SeaderAPDURunnerContext* apdu_runner_ctx = &(seader->apdu_runner_ctx);
-    uint8_t GET_RESPONSE[] = {0x00, 0xc0, 0x00, 0x00, 0xff};
+bool seader_apdu_runner_fail(Seader* seader) {
+    if(seader->worker->state != SeaderWorkerStateAPDURunner) return false;
+    seader_apdu_runner_response(seader, NULL, 0);
+    return true;
+}
 
-    uint8_t SW1 = r_apdu[r_len - 2];
-    uint8_t SW2 = r_apdu[r_len - 1];
+bool seader_apdu_runner_response(Seader* seader, uint8_t* response, size_t len) {
+    SeaderWorker* worker = seader->worker;
+    furi_mutex_acquire(worker->apdu_lock, FuriWaitForever);
+    if(!seader->apdu_log || worker->state != SeaderWorkerStateAPDURunner) {
+        furi_mutex_release(worker->apdu_lock);
+        return false;
+    }
+    if(!response || len < 2) {
+        seader_apdu_publish_unlock(seader, SeaderWorkerEventAPDURunnerError);
+        return false;
+    }
 
-    switch(SW1) {
-    case 0x61:
-        //SEADER_LOG_D(TAG, "Request %d bytes", SW2);
-        GET_RESPONSE[4] = SW2;
-        seader_ccid_XfrBlock(seader_uart, GET_RESPONSE, sizeof(GET_RESPONSE));
+    const uint8_t* sw = response + len - 2;
+    if(sw[0] == 0x61) {
+        if(!seader_send_get_response(worker->uart, sw[1])) {
+            seader_apdu_publish_unlock(seader, SeaderWorkerEventAPDURunnerError);
+            return false;
+        }
+        furi_mutex_release(worker->apdu_lock);
         return true;
     }
 
-    if(r_len < SEADER_UART_RX_BUF_SIZE) {
-        SEADER_VERBOSE_HEX(FuriLogLevelInfo, TAG, "APDU Runner <=", r_apdu, r_len);
-    } else {
-        SEADER_VERBOSE_I(TAG, "APDU Runner <=: Response too long to display");
-    }
-
-    /** Compare last two bytes to expected line **/
-
-    FuriString* line = furi_string_alloc();
-    apdu_log_get_next_log_str(seader->apdu_log, line);
-    if(furi_string_size(line) % 2 == 1) {
-        SEADER_LOG_E(TAG, "APDU log file has odd number of characters");
-        seader_apdu_runner_cleanup(seader, SeaderWorkerEventAPDURunnerError);
-        furi_string_free(line);
+    SEADER_VERBOSE_HEX(FuriLogLevelInfo, TAG, "APDU Runner <=", response, len);
+    uint8_t expected[2];
+    size_t line_len;
+    if(!seader_apdu_read_line(seader, expected, sizeof(expected), true, &line_len) ||
+       memcmp(sw, expected, sizeof(expected)) != 0) {
+        SEADER_LOG_W(TAG, "APDU runner response mismatch");
+        seader_apdu_publish_unlock(seader, SeaderWorkerEventAPDURunnerError);
         return false;
     }
-
-    size_t len = furi_string_size(line) / 2; // String is in HEX, divide by 2 for bytes
-    if(len > SEADER_APDU_MAX_LEN) {
-        SEADER_LOG_E(TAG, "Expected APDU length is too long");
-        seader_apdu_runner_cleanup(seader, SeaderWorkerEventAPDURunnerError);
-        furi_string_free(line);
+    if(seader->apdu_runner_ctx.current_line >= seader->apdu_runner_ctx.total_lines) {
+        seader_apdu_publish_unlock(seader, SeaderWorkerEventAPDURunnerSuccess);
         return false;
     }
-    uint8_t apdu[SEADER_APDU_MAX_LEN];
-
-    if(!hex_chars_to_uint8(furi_string_get_cstr(line), apdu)) {
-        SEADER_LOG_E(TAG, "Failed to convert line to byte array");
-        seader_apdu_runner_cleanup(seader, SeaderWorkerEventAPDURunnerError);
-        // TODO: Send failed event
-        furi_string_free(line);
-        return false;
-    }
-
-    apdu_runner_ctx->current_line++;
-    furi_string_free(line);
-
-    if(memcmp(r_apdu + r_len - 2, apdu + len - 2, 2) != 0) {
-        SEADER_LOG_W(
-            TAG,
-            "APDU runner response does not match.  Response %02x%02x != expected %02x%02x",
-            r_apdu[r_len - 2],
-            r_apdu[r_len - 1],
-            apdu[len - 2],
-            apdu[len - 1]);
-        seader_apdu_runner_cleanup(seader, SeaderWorkerEventAPDURunnerError);
-        return false;
-    }
-
-    // Check if we are at the end of the log
-    if(apdu_runner_ctx->current_line >= apdu_runner_ctx->total_lines) {
-        SEADER_VERBOSE_I(TAG, "APDU runner finished");
-        seader_apdu_runner_cleanup(seader, SeaderWorkerEventAPDURunnerSuccess);
-        return false;
-    }
-
-    // Send next line
-    return seader_apdu_runner_send_next_line(seader);
+    bool ok = seader_apdu_next_locked(seader);
+    seader_apdu_publish_unlock(
+        seader, ok ? SeaderWorkerEventAPDURunnerUpdate : SeaderWorkerEventAPDURunnerError);
+    return ok;
 }

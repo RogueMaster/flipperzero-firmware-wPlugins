@@ -2,8 +2,8 @@
 #include <string.h>
 
 /* A 1 Hz sonde takes about 530 ms to send one frame. Allow for joining mid-frame. */
-#define PROBE_MS 2200U
-#define LOST_MS 8000U
+#define PROBE_MS       2200U
+#define LOST_MS        8000U
 #define PEAK_MARGIN_DB 8
 
 void rs41_hunt_start(Rs41Hunt* h, int32_t selected_hz, uint32_t now) {
@@ -29,8 +29,10 @@ static void next_peak(Rs41Hunt* h, uint32_t now) {
      * Aim at its centre, then skip the same peak for the rest of this sweep. */
     int left = peak, right = peak;
     int top = h->rssi[peak] - 3;
-    while(left > 0 && peak - left < 5 && h->rssi[left - 1] >= top) left--;
-    while(right + 1 < RS41_HUNT_BINS && right - peak < 5 && h->rssi[right + 1] >= top) right++;
+    while(left > 0 && peak - left < 5 && h->rssi[left - 1] >= top)
+        left--;
+    while(right + 1 < RS41_HUNT_BINS && right - peak < 5 && h->rssi[right + 1] >= top)
+        right++;
     int center = (left + right) / 2;
     for(int i = center - 5; i <= center + 5; i++) {
         if(i >= 0 && i < RS41_HUNT_BINS) h->rssi[i] = INT8_MIN;
@@ -49,7 +51,8 @@ void rs41_hunt_sample(Rs41Hunt* h, int8_t rssi, uint32_t now) {
     }
 
     int sum = 0;
-    for(int i = 0; i < RS41_HUNT_BINS; i++) sum += h->rssi[i];
+    for(int i = 0; i < RS41_HUNT_BINS; i++)
+        sum += h->rssi[i];
     h->threshold = sum / RS41_HUNT_BINS + PEAK_MARGIN_DB;
     next_peak(h, now);
 }

@@ -13,54 +13,54 @@ static asn_TYPE_member_t asn_MBR_SIO_1[] = {
 		-1,	/* IMPLICIT tag at current level */
 		&asn_DEF_OCTET_STRING,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"rid"
+		SEADER_ASN_NAME("rid")
 		},
 	{ ATF_POINTER, 1, offsetof(struct SIO, unknown3),
 		(ASN_TAG_CLASS_CONTEXT | (3 << 2)),
 		-1,	/* IMPLICIT tag at current level */
 		&asn_DEF_OCTET_STRING,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"unknown3"
+		SEADER_ASN_NAME("unknown3")
 		},
 	{ ATF_NOFLAGS, 0, offsetof(struct SIO, unknown5),
 		(ASN_TAG_CLASS_CONTEXT | (5 << 2)),
 		-1,	/* IMPLICIT tag at current level */
 		&asn_DEF_NULL,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"unknown5"
+		SEADER_ASN_NAME("unknown5")
 		},
 	{ ATF_NOFLAGS, 0, offsetof(struct SIO, key),
 		(ASN_TAG_CLASS_CONTEXT | (6 << 2)),
 		-1,	/* IMPLICIT tag at current level */
 		&asn_DEF_Key,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"key"
+		SEADER_ASN_NAME("key")
 		},
 	{ ATF_NOFLAGS, 0, offsetof(struct SIO, pacs),
 		(ASN_TAG_CLASS_CONTEXT | (7 << 2)),
 		-1,	/* IMPLICIT tag at current level */
 		&asn_DEF_PACS,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"pacs"
+		SEADER_ASN_NAME("pacs")
 		},
 	{ ATF_NOFLAGS, 0, offsetof(struct SIO, unknown9),
 		(ASN_TAG_CLASS_CONTEXT | (9 << 2)),
 		-1,	/* IMPLICIT tag at current level */
 		&asn_DEF_NULL,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"unknown9"
+		SEADER_ASN_NAME("unknown9")
 		},
 };
 static const ber_tlv_tag_t asn_DEF_SIO_tags_1[] = {
@@ -83,8 +83,8 @@ static asn_SEQUENCE_specifics_t asn_SPC_SIO_specs_1 = {
 	-1,	/* First extension addition */
 };
 asn_TYPE_descriptor_t asn_DEF_SIO = {
-	"SIO",
-	"SIO",
+	SEADER_ASN_NAME("SIO"),
+	SEADER_ASN_NAME("SIO"),
 	&asn_OP_SEQUENCE,
 	asn_DEF_SIO_tags_1,
 	sizeof(asn_DEF_SIO_tags_1)
@@ -92,7 +92,7 @@ asn_TYPE_descriptor_t asn_DEF_SIO = {
 	asn_DEF_SIO_tags_1,	/* Same as above */
 	sizeof(asn_DEF_SIO_tags_1)
 		/sizeof(asn_DEF_SIO_tags_1[0]), /* 1 */
-	{ 0, 0, SEQUENCE_constraint },
+	SEADER_ASN_CHECK(SEQUENCE_constraint),
 	asn_MBR_SIO_1,
 	6,	/* Elements count */
 	&asn_SPC_SIO_specs_1	/* Additional specs */

@@ -3,8 +3,10 @@
 #include "seader_i.h"
 #include "seader_worker_i.h"
 #include "t_1.h"
-#include "usb_ccid_reader.h"
 #include "trace_log.h"
+#include "plugin_loader.h"
+#include "resource_instrumentation.h"
+#include "usb_sam_reader_fal/usb_sam_reader_interface.h"
 
 #include <storage/storage.h>
 #include <flipper_format/flipper_format.h>
@@ -38,28 +40,17 @@ struct SeaderReader {
     bool waiting;
     uint32_t resp_len;
     uint8_t resp_buf[SEADER_READER_MAX_APDU];
-    uint8_t tx_buf[SEADER_READER_MAX_APDU];
-
-    uint32_t apdu_count;
+    PluginManager* plugin_manager;
+    const PluginUsbSamReader* plugin;
+    void* plugin_context;
 };
-
-void seader_reader_config_default(SeaderReaderConfig* cfg) {
-    furi_check(cfg);
-    memset(cfg, 0, sizeof(*cfg));
-    cfg->vid = SEADER_READER_DEFAULT_VID;
-    cfg->pid = SEADER_READER_DEFAULT_PID;
-    strncpy(cfg->manufacturer, SEADER_READER_DEFAULT_MANUF, SEADER_READER_NAME_MAX - 1);
-    strncpy(cfg->product, SEADER_READER_DEFAULT_PRODUCT, SEADER_READER_NAME_MAX - 1);
-}
 
 /* -------------------- Persisted identity (name + PID) -------------------- */
 
 void seader_reader_settings_load(Seader* seader) {
     furi_check(seader);
-    /* Defaults first. */
-    strlcpy(seader->reader_manufacturer, SEADER_READER_DEFAULT_MANUF, SEADER_READER_NAME_MAX);
-    strlcpy(seader->reader_product, SEADER_READER_DEFAULT_PRODUCT, SEADER_READER_NAME_MAX);
-    seader->reader_pid = SEADER_READER_DEFAULT_PID;
+    SeaderReaderConfig identity;
+    seader_reader_config_default(&identity);
 
     Storage* storage = furi_record_open(RECORD_STORAGE);
     FlipperFormat* file = flipper_format_file_alloc(storage);
@@ -72,17 +63,18 @@ void seader_reader_settings_load(Seader* seader) {
            version != seader_reader_cfg_version)
             break;
         if(flipper_format_read_string(file, "Manufacturer", tmp)) {
-            strlcpy(
-                seader->reader_manufacturer, furi_string_get_cstr(tmp), SEADER_READER_NAME_MAX);
+            seader_reader_identity_apply(&identity, furi_string_get_cstr(tmp), NULL, 0U, false);
         }
         if(flipper_format_read_string(file, "Product", tmp)) {
-            strlcpy(seader->reader_product, furi_string_get_cstr(tmp), SEADER_READER_NAME_MAX);
+            seader_reader_identity_apply(&identity, NULL, furi_string_get_cstr(tmp), 0U, false);
         }
         uint32_t pid = 0;
-        if(flipper_format_read_uint32(file, "PID", &pid, 1) && pid != 0 && pid <= 0xFFFF) {
-            seader->reader_pid = (uint16_t)pid;
-        }
+        const bool has_pid = flipper_format_read_uint32(file, "PID", &pid, 1);
+        seader_reader_identity_apply(&identity, NULL, NULL, pid, has_pid);
     } while(false);
+    strlcpy(seader->reader_manufacturer, identity.manufacturer, SEADER_READER_NAME_MAX);
+    strlcpy(seader->reader_product, identity.product, SEADER_READER_NAME_MAX);
+    seader->reader_pid = identity.pid;
     furi_string_free(tmp);
     flipper_format_free(file);
     furi_record_close(RECORD_STORAGE);
@@ -164,44 +156,6 @@ static void seader_reader_get_atr(void* ctx, uint8_t* atr, uint16_t* atr_len) {
     SEADER_LOG_I(TAG, "ICC power on, ATR len=%u", (unsigned)*atr_len);
 }
 
-/* Undo WUDF's corruption of the extended Grace single-shot: on some Windows
-   builds WUDF changes the class byte (A0->00) and re-encodes the extended
-   length as short, so the SAM's Grace PUT DATA (INS=DA, P1P2=0263) fails (6E00
-   for the class byte, 6700 for the short length). We restore CLA=A0 and rebuild
-   the extended encoding the SAM expects, writing the result into dst and
-   returning its new length. Everything else is copied verbatim: non-DA
-   commands, already-extended commands, and the SnmpLoader forms (P1=80 /
-   P1P2=0000) whose short encoding the SAM accepts. */
-static uint16_t seader_reader_fix_command(uint8_t* dst, const uint8_t* apdu, uint16_t apdu_len) {
-    memcpy(dst, apdu, apdu_len);
-    if(apdu_len < 5 || dst[1] != 0xDA) return apdu_len;
-
-    if(dst[0] == 0x00) dst[0] = 0xA0; /* restore class byte */
-
-    if(dst[4] == 0x00) return apdu_len; /* already extended */
-    /* Only the Grace single-shot (P1P2=0263) needs the extended encoding
-       rebuilt. SnmpLoader (P1=80 / P1P2=0000) works in its short form, and
-       reconstructing it would desync SamKeyScan's chunked read fallback. */
-    if(!(dst[2] == 0x02 && dst[3] == 0x63)) return apdu_len;
-
-    uint8_t lc = dst[4];
-    if((uint16_t)(5 + lc) > apdu_len) return apdu_len; /* malformed short APDU */
-    bool case4 = apdu_len > (uint16_t)(5 + lc);
-    uint16_t new_len = (uint16_t)(7 + lc + (case4 ? 2 : 0));
-    if(new_len > SEADER_READER_MAX_APDU) return apdu_len; /* no room */
-
-    /* CLA INS P1 P2 | 00 <Lc hi> <Lc lo> | data | 00 00 (extended Le, case 4). */
-    memmove(dst + 7, dst + 5, lc);
-    dst[4] = 0x00;
-    dst[5] = 0x00;
-    dst[6] = lc;
-    if(case4) {
-        dst[7 + lc] = 0x00;
-        dst[7 + lc + 1] = 0x00;
-    }
-    return new_len;
-}
-
 /* Relay one APDU to the SAM and block for its response. Copies up to out_cap
    bytes into out and sets *out_len. Runs on the ccid worker thread; the UART-RX
    thread wakes us via seader_reader_sam_response. Returns true on success. */
@@ -220,16 +174,20 @@ static bool seader_reader_relay_once(
     furi_mutex_acquire(reader->lock, FuriWaitForever);
     reader->resp_len = 0;
     reader->waiting = true;
-    uint16_t tx_len = seader_reader_fix_command(reader->tx_buf, apdu, apdu_len);
     furi_mutex_release(reader->lock);
 
-    seader_trace_hex("Reader", "SAM TX", reader->tx_buf, tx_len);
+    seader_trace_hex("Reader", "SAM TX", apdu, apdu_len);
 
     SeaderUartBridge* uart = seader->uart;
     if(uart->T == 1) {
-        seader_send_t1(uart, reader->tx_buf, tx_len);
+        if(!seader_send_t1(uart, (uint8_t*)apdu, apdu_len)) {
+            furi_mutex_acquire(reader->lock, FuriWaitForever);
+            reader->waiting = false;
+            furi_mutex_release(reader->lock);
+            return false;
+        }
     } else {
-        seader_ccid_XfrBlock(uart, reader->tx_buf, tx_len);
+        seader_ccid_XfrBlock(uart, (uint8_t*)apdu, apdu_len);
     }
 
     FuriStatus st = furi_semaphore_acquire(reader->resp_ready, furi_ms_to_ticks(timeout_ms));
@@ -252,14 +210,14 @@ static bool seader_reader_relay_once(
     return ok;
 }
 
-/* Called from the CCID worker thread for each host APDU. Relays to the SAM and,
-   like a real ACR39U at short-APDU level, handles T=0 GET RESPONSE (SW1=0x61)
-   reader-side so the host sees one complete response. Always fills resp. */
-static bool seader_reader_xfr(
+/* The plugin owns host-facing normalization and chaining. This callback is the
+   one canonical, single-command SAM transport. */
+static bool seader_reader_transceive(
     void* ctx,
     const uint8_t* apdu,
     uint16_t apdu_len,
     uint8_t* resp,
+    uint16_t resp_capacity,
     uint16_t* resp_len) {
     Seader* seader = ctx;
     SeaderReader* reader = seader->reader;
@@ -268,52 +226,8 @@ static bool seader_reader_xfr(
         return false;
     }
 
-    if(apdu_len == 0 || apdu_len > SEADER_READER_MAX_APDU) {
-        SEADER_LOG_W(TAG, "Rejecting APDU len=%u", (unsigned)apdu_len);
-        resp[0] = 0x6F;
-        resp[1] = 0x00;
-        *resp_len = 2;
-        return true;
-    }
-
-    uint16_t total = 0;
-    if(!seader_reader_relay_once(
-           seader,
-           reader,
-           apdu,
-           apdu_len,
-           resp,
-           SEADER_CCID_MAX_RESP,
-           &total,
-           SEADER_READER_TIMEOUT_MS)) {
-        SEADER_LOG_W(TAG, "SAM relay timeout/short");
-        resp[0] = 0x6F;
-        resp[1] = 0x00;
-        *resp_len = 2;
-        reader->apdu_count++;
-        return true;
-    }
-
-    /* Reader-side GET RESPONSE loop for SW1=0x61. */
-    uint8_t guard = 0;
-    while(total >= 2 && resp[total - 2] == 0x61 && guard++ < 16) {
-        uint8_t le = resp[total - 1];
-        total -= 2; /* strip the 61xx SW; keep any leading data */
-        uint16_t cap = (total < SEADER_CCID_MAX_RESP) ? (uint16_t)(SEADER_CCID_MAX_RESP - total) :
-                                                        0;
-        if(cap < 2) break;
-        uint8_t get_response[5] = {0x00, 0xC0, 0x00, 0x00, le};
-        uint16_t got = 0;
-        if(!seader_reader_relay_once(
-               seader, reader, get_response, 5, resp + total, cap, &got, SEADER_READER_TIMEOUT_MS)) {
-            break;
-        }
-        total += got;
-    }
-
-    *resp_len = total;
-    reader->apdu_count++;
-    return true;
+    return seader_reader_relay_once(
+        seader, reader, apdu, apdu_len, resp, resp_capacity, resp_len, SEADER_READER_TIMEOUT_MS);
 }
 
 /* -------------------- SAM response (UART-RX thread context) --------------- */
@@ -342,10 +256,11 @@ bool seader_reader_sam_response(Seader* seader, uint8_t* apdu, uint32_t len) {
 }
 
 uint32_t seader_reader_apdu_count(Seader* seader) {
-    if(!seader || !seader->reader) {
+    UsbSamReaderStats stats;
+    if(!seader || !seader->reader || !seader->reader->plugin || !seader->reader->plugin_context)
         return 0;
-    }
-    return seader->reader->apdu_count;
+    seader->reader->plugin->get_stats(seader->reader->plugin_context, &stats);
+    return stats.apdu_count;
 }
 
 const char* seader_reader_active_name(Seader* seader) {
@@ -355,20 +270,29 @@ const char* seader_reader_active_name(Seader* seader) {
     return seader->reader->cfg.product;
 }
 
-uint32_t seader_reader_ccid_count(void) {
-    uint32_t count = 0;
-    seader_usb_ccid_reader_stats(NULL, &count);
-    return count;
+uint32_t seader_reader_ccid_count(Seader* seader) {
+    UsbSamReaderStats stats;
+    if(!seader || !seader->reader || !seader->reader->plugin || !seader->reader->plugin_context)
+        return 0;
+    seader->reader->plugin->get_stats(seader->reader->plugin_context, &stats);
+    return stats.ccid_count;
 }
 
-const char* seader_reader_ccid_last_name(void) {
-    uint8_t last = 0;
-    seader_usb_ccid_reader_stats(&last, NULL);
-    return seader_usb_ccid_cmd_name(last);
+const char* seader_reader_ccid_last_name(Seader* seader) {
+    UsbSamReaderStats stats;
+    if(!seader || !seader->reader || !seader->reader->plugin || !seader->reader->plugin_context)
+        return "-";
+    seader->reader->plugin->get_stats(seader->reader->plugin_context, &stats);
+    return stats.last_command ? stats.last_command : "-";
 }
 
-void seader_reader_ccid_debug(uint16_t* atr_len, int32_t* tx_last) {
-    seader_usb_ccid_reader_debug(atr_len, tx_last);
+void seader_reader_ccid_debug(Seader* seader, uint16_t* atr_len, int32_t* tx_last) {
+    UsbSamReaderStats stats = {0};
+    if(seader && seader->reader && seader->reader->plugin && seader->reader->plugin_context) {
+        seader->reader->plugin->get_stats(seader->reader->plugin_context, &stats);
+    }
+    if(atr_len) *atr_len = stats.atr_length;
+    if(tx_last) *tx_last = stats.last_usb_write;
 }
 
 /* -------------------- Lifecycle (worker thread) --------------------------- */
@@ -391,8 +315,60 @@ static void seader_reader_free(SeaderReader* reader) {
     free(reader);
 }
 
+static void seader_reader_plugin_release(SeaderReader* reader) {
+    if(!reader) return;
+    const bool had_plugin = reader->plugin_manager != NULL;
+    if(reader->plugin && reader->plugin_context) {
+        reader->plugin->stop(reader->plugin_context);
+        reader->plugin->free(reader->plugin_context);
+        reader->plugin_context = NULL;
+    }
+    reader->plugin = NULL;
+    if(reader->plugin_manager) {
+        seader_plugin_unload(&reader->plugin_manager);
+    }
+    if(had_plugin) {
+        seader_resource_instrumentation_transition(SeaderResourceCheckpointReaderTransition);
+    }
+}
+
+static bool seader_reader_plugin_acquire(Seader* seader, SeaderReader* reader) {
+    reader->plugin = seader_plugin_load(&seader_usb_reader_spec, &reader->plugin_manager);
+    if(!reader->plugin) {
+        SEADER_LOG_E(TAG, "Failed to load USB SAM Reader plugin");
+        seader_reader_plugin_release(reader);
+        return false;
+    }
+
+    UsbSamReaderIdentity identity = {
+        .vid = reader->cfg.vid,
+        .pid = reader->cfg.pid,
+    };
+    strlcpy(identity.manufacturer, reader->cfg.manufacturer, sizeof(identity.manufacturer));
+    strlcpy(identity.product, reader->cfg.product, sizeof(identity.product));
+    const UsbSamReaderHost host = {
+        .context = seader,
+        .get_atr = seader_reader_get_atr,
+        .transceive = seader_reader_transceive,
+    };
+    reader->plugin_context = reader->plugin->alloc(&identity, &host);
+    if(!reader->plugin_context || !reader->plugin->start(reader->plugin_context)) {
+        SEADER_LOG_E(TAG, "Failed to start USB SAM Reader plugin");
+        seader_reader_plugin_release(reader);
+        return false;
+    }
+    seader_resource_instrumentation_transition(SeaderResourceCheckpointReaderTransition);
+    return true;
+}
+
 void seader_reader_run(Seader* seader) {
     furi_check(seader);
+    if(!seader_plugin_settings_is_enabled(&seader->plugin_settings, SeaderPluginUsbCcid)) return;
+    if(seader->mode_runtime != SeaderModeRuntimeNone || seader->plugin_hf || seader->plugin_uhf ||
+       seader->loclass.manager) {
+        SEADER_LOG_E(TAG, "Reject USB SAM reader while another feature is loaded");
+        return;
+    }
     SeaderWorker* worker = seader->worker;
     furi_check(worker);
 
@@ -408,23 +384,18 @@ void seader_reader_run(Seader* seader) {
         reader->cfg.pid = seader->reader_pid;
     }
 
-    SeaderCcidReaderConfig ccfg = {
-        .vid = reader->cfg.vid,
-        .pid = reader->cfg.pid,
-        .manuf = reader->cfg.manufacturer,
-        .product = reader->cfg.product,
-        .get_atr = seader_reader_get_atr,
-        .xfr = seader_reader_xfr,
-        .ctx = seader,
-    };
-    seader_usb_ccid_reader_start(&ccfg);
+    if(!seader_reader_plugin_acquire(seader, reader)) {
+        seader->reader = NULL;
+        seader_reader_free(reader);
+        return;
+    }
 
     uint32_t last_ccid = UINT32_MAX;
     while(seader_worker_get_state(worker) == SeaderWorkerStateReaderEmulation) {
         furi_delay_ms(50);
         /* Refresh the UI on any CCID activity (PowerOn/SlotStatus/XfrBlock/...),
            not just relayed APDUs, so the on-screen command indicator is live. */
-        uint32_t ccid = seader_reader_ccid_count();
+        uint32_t ccid = seader_reader_ccid_count(seader);
         if(ccid != last_ccid) {
             last_ccid = ccid;
             if(worker->callback) {
@@ -433,7 +404,7 @@ void seader_reader_run(Seader* seader) {
         }
     }
 
-    seader_usb_ccid_reader_stop();
+    seader_reader_plugin_release(reader);
     seader->reader = NULL;
     seader_reader_free(reader);
 }

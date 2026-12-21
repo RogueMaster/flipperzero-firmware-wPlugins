@@ -1,5 +1,4 @@
 #include "../seader_i.h"
-#include "../trace_log.h"
 #include <gui/elements.h>
 
 void seader_scene_sam_missing_widget_callback(GuiButtonType result, InputType type, void* context) {
@@ -11,31 +10,40 @@ void seader_scene_sam_missing_widget_callback(GuiButtonType result, InputType ty
 
 void seader_scene_sam_missing_on_enter(void* context) {
     Seader* seader = context;
+    // a UHF session left open would make the next SAM start-up skip its key probe
+    seader_uhf_session_end(seader);
     Widget* widget = seader_get_widget(seader);
-    if(!widget) {
-        SEADER_LOG_E("SeaderSceneSamMissing", "Widget view unavailable");
-        return;
-    }
     const bool retry_exhausted = (seader->board_retry_remaining == 0U);
 
-    if(!seader_temp_strings_ensure(seader, 2U)) {
-        SEADER_LOG_E("SeaderSceneSamMissing", "Temp string allocation failed");
-        return;
-    }
-    furi_string_reset(seader->temp_string1);
+    seader_temp_strings_ensure(seader, 2U);
+    furi_string_reset(seader->temp_strings[0]);
     furi_string_set_str(
-        seader->temp_string1,
+        seader->temp_strings[0],
         seader_board_status_detail_body(seader->board_status, retry_exhausted));
-    furi_string_reset(seader->temp_string2);
+    furi_string_reset(seader->temp_strings[1]);
     furi_string_set_str(
-        seader->temp_string2, seader_board_status_detail_hint(seader->board_status));
+        seader->temp_strings[1],
+        seader->uhf_relock_warning ? "Retry board, then relock" :
+                                     seader_board_status_detail_hint(seader->board_status));
 
     widget_add_button_element(
-        widget, GuiButtonTypeLeft, "Back", seader_scene_sam_missing_widget_callback, seader);
+        widget,
+        GuiButtonTypeLeft,
+        seader_label_back,
+        seader_scene_sam_missing_widget_callback,
+        seader);
     widget_add_button_element(
-        widget, GuiButtonTypeCenter, "Saved", seader_scene_sam_missing_widget_callback, seader);
+        widget,
+        GuiButtonTypeCenter,
+        seader_label_saved,
+        seader_scene_sam_missing_widget_callback,
+        seader);
     widget_add_button_element(
-        widget, GuiButtonTypeRight, "Retry", seader_scene_sam_missing_widget_callback, seader);
+        widget,
+        GuiButtonTypeRight,
+        seader_label_retry,
+        seader_scene_sam_missing_widget_callback,
+        seader);
 
     widget_add_string_element(
         widget,
@@ -44,7 +52,8 @@ void seader_scene_sam_missing_on_enter(void* context) {
         AlignCenter,
         AlignCenter,
         FontPrimary,
-        seader_board_status_detail_title(seader->board_status));
+        seader->uhf_relock_warning ? seader_label_keep_tag :
+                                     seader_board_status_detail_title(seader->board_status));
     widget_add_text_box_element(
         widget,
         8,
@@ -53,7 +62,7 @@ void seader_scene_sam_missing_on_enter(void* context) {
         16,
         AlignCenter,
         AlignTop,
-        furi_string_get_cstr(seader->temp_string1),
+        furi_string_get_cstr(seader->temp_strings[0]),
         false);
     widget_add_string_element(
         widget,
@@ -62,7 +71,7 @@ void seader_scene_sam_missing_on_enter(void* context) {
         AlignCenter,
         AlignCenter,
         FontSecondary,
-        furi_string_get_cstr(seader->temp_string2));
+        furi_string_get_cstr(seader->temp_strings[1]));
 
     view_dispatcher_switch_to_view(seader->view_dispatcher, SeaderViewWidget);
 }

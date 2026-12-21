@@ -113,10 +113,11 @@ void seader_trace_hex(const char* tag, const char* prefix, const uint8_t* data, 
     }
 
     char hex[(32U * 2U) + 1U];
-    if(seader_hex_format_truncated(hex, sizeof(hex), data, len, 32U)) {
-        seader_trace(tag, "%s len=%u data=%s...", prefix, (unsigned)len, hex);
-    } else {
-        seader_trace(tag, "%s len=%u data=%s", prefix, (unsigned)len, hex);
+    for(size_t offset = 0U; offset < len; offset += 32U) {
+        const size_t chunk_len = len - offset > 32U ? 32U : len - offset;
+        seader_hex_format_truncated(hex, sizeof(hex), data + offset, chunk_len, 32U);
+        seader_trace(
+            tag, "%s len=%u offset=%u data=%s", prefix, (unsigned)len, (unsigned)offset, hex);
     }
 }
 

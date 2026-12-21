@@ -160,9 +160,26 @@ typedef struct asn_TYPE_operation_s {
 /*
  * A constraints tuple specifying both the OER and PER constraints.
  */
+#ifdef SEADER_COMPACT_ASN1
+/* The device only uses BER and DER. Keep the full host descriptors available
+ * for diagnostics and explicit constraint checking. */
+#if !defined(ASN_DISABLE_OER_SUPPORT) || !defined(ASN_DISABLE_PER_SUPPORT) || \
+    !defined(ASN_DISABLE_XER_SUPPORT) || !defined(ASN_DISABLE_PRINT_SUPPORT) || \
+    !defined(ASN_DISABLE_RANDOM_FILL) || ASN_EMIT_DEBUG
+#error "Compact descriptors require the BER/DER-only configuration"
+#endif
+#define SEADER_ASN_NAME(value) ""
+#define SEADER_ASN_CHECK(fn) { 0 }
+#else
+#define SEADER_ASN_NAME(value) value
+#define SEADER_ASN_CHECK(fn) { 0, 0, fn }
+#endif
+
 typedef struct asn_encoding_constraints_s {
+#ifndef SEADER_COMPACT_ASN1
     const struct asn_oer_constraints_s *oer_constraints;
     const struct asn_per_constraints_s *per_constraints;
+#endif
     asn_constr_check_f *general_constraints;
 } asn_encoding_constraints_t;
 
@@ -218,9 +235,15 @@ typedef struct asn_TYPE_descriptor_s {
     ATF_ANY_TYPE = 0x04   /* ANY type (deprecated!) */
   };
 typedef struct asn_TYPE_member_s {
+#ifdef SEADER_COMPACT_ASN1
+    uint8_t flags;
+    uint8_t optional;
+    uint16_t memb_offset;
+#else
     enum asn_TYPE_flags_e flags; /* Element's presentation flags */
     unsigned optional;      /* Following optional members, including current */
     unsigned memb_offset;   /* Offset of the element */
+#endif
     ber_tlv_tag_t tag;      /* Outmost (most immediate) tag */
     int tag_mode;           /* IMPLICIT/no/EXPLICIT tag at current level */
     asn_TYPE_descriptor_t *type;            /* Member type descriptor */
@@ -236,9 +259,15 @@ typedef struct asn_TYPE_member_s {
  */
 typedef struct asn_TYPE_tag2member_s {
     ber_tlv_tag_t el_tag;   /* Outmost tag of the member */
+#ifdef SEADER_COMPACT_ASN1
+    uint16_t el_no;
+    int8_t toff_first;
+    int8_t toff_last;
+#else
     unsigned el_no;         /* Index of the associated member, base 0 */
     int toff_first;         /* First occurence of the el_tag, relative */
     int toff_last;          /* Last occurence of the el_tag, relative */
+#endif
 } asn_TYPE_tag2member_t;
 
 /*

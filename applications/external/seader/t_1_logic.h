@@ -31,6 +31,7 @@ typedef enum {
     SeaderT1ActionSendNak,
     SeaderT1ActionResourceExhausted,
     SeaderT1ActionError,
+    SeaderT1ActionWrongSequence,
 } SeaderT1Action;
 
 typedef struct BitBuffer BitBuffer;
@@ -48,6 +49,8 @@ typedef struct {
     uint8_t send_pcb;
     /* Last receive I-block sequence bit. */
     uint8_t recv_pcb;
+    uint8_t retries;
+    bool resynch_pending;
     BitBuffer* tx_buffer;
     size_t tx_buffer_offset;
     /* Length of the last transmitted chunk, used to roll back on NACK. */
@@ -58,7 +61,10 @@ typedef struct {
 enum {
     SEADER_T1_IFS_DEFAULT = 32,
     SEADER_T1_IFS_MAX = 254,
+    SEADER_T1_CHAIN_CAPACITY = 512,
 };
+
+bool seader_t1_chain_fits(size_t used, size_t incoming);
 
 uint8_t seader_t1_next_pcb(uint8_t current_pcb);
 bool seader_t1_apdu_in_scratchpad(const uint8_t* tx_buf, size_t tx_buf_size, const uint8_t* apdu);

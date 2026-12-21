@@ -13,9 +13,9 @@ asn_TYPE_member_t asn_MBR_UHFModuleResponseStatus_1[] = {
 		-1,	/* IMPLICIT tag at current level */
 		&asn_DEF_CardDetails,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"mediaInfo"
+		SEADER_ASN_NAME("mediaInfo")
 		},
 };
 static const ber_tlv_tag_t asn_DEF_UHFModuleResponseStatus_tags_1[] = {
@@ -33,8 +33,8 @@ asn_SEQUENCE_specifics_t asn_SPC_UHFModuleResponseStatus_specs_1 = {
 	-1,	/* First extension addition */
 };
 asn_TYPE_descriptor_t asn_DEF_UHFModuleResponseStatus = {
-	"UHFModuleResponseStatus",
-	"UHFModuleResponseStatus",
+	SEADER_ASN_NAME("UHFModuleResponseStatus"),
+	SEADER_ASN_NAME("UHFModuleResponseStatus"),
 	&asn_OP_SEQUENCE,
 	asn_DEF_UHFModuleResponseStatus_tags_1,
 	sizeof(asn_DEF_UHFModuleResponseStatus_tags_1)
@@ -42,7 +42,7 @@ asn_TYPE_descriptor_t asn_DEF_UHFModuleResponseStatus = {
 	asn_DEF_UHFModuleResponseStatus_tags_1,	/* Same as above */
 	sizeof(asn_DEF_UHFModuleResponseStatus_tags_1)
 		/sizeof(asn_DEF_UHFModuleResponseStatus_tags_1[0]), /* 1 */
-	{ 0, 0, SEQUENCE_constraint },
+	SEADER_ASN_CHECK(SEQUENCE_constraint),
 	asn_MBR_UHFModuleResponseStatus_1,
 	1,	/* Elements count */
 	&asn_SPC_UHFModuleResponseStatus_specs_1	/* Additional specs */

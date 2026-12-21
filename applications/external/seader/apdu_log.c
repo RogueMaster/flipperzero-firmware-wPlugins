@@ -78,11 +78,10 @@ APDULog* apdu_log_alloc(const char* path, APDULogMode mode) {
         buffered_file_stream_open(instance->stream, path, FSAM_READ_WRITE, open_mode);
 
     if(!file_exists) {
-        buffered_file_stream_close(instance->stream);
-    } else {
-        // Eventually add new line character in the last line to avoid skipping lines
-        apdu_log_add_ending_new_line(instance);
+        apdu_log_free(instance);
+        return NULL;
     }
+    apdu_log_add_ending_new_line(instance);
 
     FuriString* line = furi_string_alloc();
 
@@ -90,7 +89,7 @@ APDULog* apdu_log_alloc(const char* path, APDULogMode mode) {
 
     // In this loop we only count the entries in the file
     // We prefer not to load the whole file in memory for space reasons
-    while(file_exists && !is_endfile) {
+    while(!is_endfile) {
         bool read_log = apdu_log_read_log_line(instance, line, &is_endfile);
         if(read_log) {
             instance->total_lines++;

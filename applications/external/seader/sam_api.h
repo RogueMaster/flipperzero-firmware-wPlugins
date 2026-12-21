@@ -5,8 +5,6 @@
 #endif
 
 #include <nfc/helpers/iso13239_crc.h>
-#include <optimized_ikeys.h>
-#include <optimized_cipher.h>
 #include <lib/nfc/nfc.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -39,6 +37,20 @@ void seader_send_nfc_rx_status(
     size_t len,
     SeaderHfBridgeRfStatus status);
 void seader_send_no_card_detected(Seader* seader);
+bool seader_send_uhf_card_detected(Seader* seader, const uint8_t* csn, size_t csn_len);
+void seader_send_response(
+    Seader* seader,
+    Response_t* response,
+    uint8_t from,
+    uint8_t to,
+    uint8_t replyTo);
+bool seader_send_der_payload(
+    Seader* seader,
+    const uint8_t* der,
+    size_t der_len,
+    uint8_t from,
+    uint8_t to,
+    uint8_t replyTo);
 bool seader_sam_can_accept_card(const Seader* seader);
 bool seader_sam_has_active_card(const Seader* seader);
 bool seader_sam_is_starting_up(const Seader* seader);

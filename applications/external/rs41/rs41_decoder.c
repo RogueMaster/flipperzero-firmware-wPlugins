@@ -64,7 +64,7 @@
  *   Rc = meas_P / g - Rb
  *   P  = Cp[0] + Cp[1]*Rc + Cp[2]*Rc²           (hPa)
  */
-static char    s_cal_id[8];
+static char s_cal_id[8];
 static uint8_t s_cal_raw[5][16]; /* calframes 3–7, 16 bytes each         */
 static uint8_t s_cal_ok; /* bitmask: bit i = calframe i+3 seen   */
 static bool s_cal_valid; /* true once calframes 3–6 collected    */

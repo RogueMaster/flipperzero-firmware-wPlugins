@@ -13,36 +13,36 @@ asn_TYPE_member_t asn_MBR_NFCSend_1[] = {
 		-1,	/* IMPLICIT tag at current level */
 		&asn_DEF_OCTET_STRING,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"data"
+		SEADER_ASN_NAME("data")
 		},
 	{ ATF_NOFLAGS, 0, offsetof(struct NFCSend, protocol),
 		(ASN_TAG_CLASS_CONTEXT | (1 << 2)),
 		-1,	/* IMPLICIT tag at current level */
 		&asn_DEF_Protocol,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"protocol"
+		SEADER_ASN_NAME("protocol")
 		},
 	{ ATF_NOFLAGS, 0, offsetof(struct NFCSend, timeOut),
 		(ASN_TAG_CLASS_CONTEXT | (2 << 2)),
 		-1,	/* IMPLICIT tag at current level */
 		&asn_DEF_NativeInteger,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"timeOut"
+		SEADER_ASN_NAME("timeOut")
 		},
 	{ ATF_POINTER, 1, offsetof(struct NFCSend, format),
 		(ASN_TAG_CLASS_CONTEXT | (5 << 2)),
 		-1,	/* IMPLICIT tag at current level */
 		&asn_DEF_OCTET_STRING,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"format"
+		SEADER_ASN_NAME("format")
 		},
 };
 static const ber_tlv_tag_t asn_DEF_NFCSend_tags_1[] = {
@@ -63,8 +63,8 @@ asn_SEQUENCE_specifics_t asn_SPC_NFCSend_specs_1 = {
 	-1,	/* First extension addition */
 };
 asn_TYPE_descriptor_t asn_DEF_NFCSend = {
-	"NFCSend",
-	"NFCSend",
+	SEADER_ASN_NAME("NFCSend"),
+	SEADER_ASN_NAME("NFCSend"),
 	&asn_OP_SEQUENCE,
 	asn_DEF_NFCSend_tags_1,
 	sizeof(asn_DEF_NFCSend_tags_1)
@@ -72,7 +72,7 @@ asn_TYPE_descriptor_t asn_DEF_NFCSend = {
 	asn_DEF_NFCSend_tags_1,	/* Same as above */
 	sizeof(asn_DEF_NFCSend_tags_1)
 		/sizeof(asn_DEF_NFCSend_tags_1[0]), /* 1 */
-	{ 0, 0, SEQUENCE_constraint },
+	SEADER_ASN_CHECK(SEQUENCE_constraint),
 	asn_MBR_NFCSend_1,
 	4,	/* Elements count */
 	&asn_SPC_NFCSend_specs_1	/* Additional specs */

@@ -18,9 +18,6 @@ void seader_scene_card_menu_on_enter(void* context) {
     Seader* seader = context;
     SeaderCredential* credential = seader->credential;
     Submenu* submenu = seader_get_submenu(seader);
-    if(!submenu) {
-        return;
-    }
 
     submenu_add_item(
         submenu, "Save", SubmenuIndexSave, seader_scene_card_menu_submenu_callback, seader);
@@ -58,32 +55,26 @@ bool seader_scene_card_menu_on_event(void* context, SceneManagerEvent event) {
     bool consumed = false;
 
     if(event.type == SceneManagerEventTypeCustom) {
+        SeaderCredentialSaveFormat save_format;
         if(event.event == SubmenuIndexSave) {
-            scene_manager_set_scene_state(
-                seader->scene_manager, SeaderSceneCardMenu, SubmenuIndexSave);
-            seader->credential->save_format = SeaderCredentialSaveFormatAgnostic;
-            consumed = seader_hf_request_teardown(seader, SeaderHfTeardownActionPrepareSave);
+            save_format = SeaderCredentialSaveFormatAgnostic;
         } else if(event.event == SubmenuIndexSavePicopass) {
-            scene_manager_set_scene_state(
-                seader->scene_manager, SeaderSceneCardMenu, SubmenuIndexSavePicopass);
-            seader->credential->save_format = SeaderCredentialSaveFormatPicopass;
-            consumed = seader_hf_request_teardown(seader, SeaderHfTeardownActionPrepareSave);
+            save_format = SeaderCredentialSaveFormatPicopass;
         } else if(event.event == SubmenuIndexSaveRFID) {
-            scene_manager_set_scene_state(
-                seader->scene_manager, SeaderSceneCardMenu, SubmenuIndexSaveRFID);
-            seader->credential->save_format = SeaderCredentialSaveFormatRFID;
-            consumed = seader_hf_request_teardown(seader, SeaderHfTeardownActionPrepareSave);
+            save_format = SeaderCredentialSaveFormatRFID;
         } else if(event.event == SubmenuIndexSaveSR) {
-            scene_manager_set_scene_state(
-                seader->scene_manager, SeaderSceneCardMenu, SubmenuIndexSaveSR);
-            seader->credential->save_format = SeaderCredentialSaveFormatSR;
-            consumed = seader_hf_request_teardown(seader, SeaderHfTeardownActionPrepareSave);
+            save_format = SeaderCredentialSaveFormatSR;
         } else if(event.event == SubmenuIndexSaveMFC) {
-            scene_manager_set_scene_state(
-                seader->scene_manager, SeaderSceneCardMenu, SubmenuIndexSaveMFC);
-            seader->credential->save_format = SeaderCredentialSaveFormatMFC;
-            consumed = seader_hf_request_teardown(seader, SeaderHfTeardownActionPrepareSave);
+            save_format = SeaderCredentialSaveFormatMFC;
+        } else {
+            return false;
         }
+        scene_manager_set_scene_state(seader->scene_manager, SeaderSceneCardMenu, event.event);
+        seader->credential->save_format = save_format;
+        const SeaderUhfReadMode uhf_read_mode = seader->uhf_read_mode;
+        seader_uhf_session_end(seader);
+        seader->uhf_read_mode = uhf_read_mode;
+        consumed = seader_hf_request_teardown(seader, SeaderHfTeardownActionPrepareSave);
     } else if(event.type == SceneManagerEventTypeBack) {
         consumed = scene_manager_previous_scene(seader->scene_manager);
     }

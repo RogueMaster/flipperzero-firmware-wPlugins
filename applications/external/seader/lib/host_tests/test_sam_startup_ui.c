@@ -6,18 +6,28 @@ static MunitResult test_startup_stage_strings(const MunitParameter params[], voi
     (void)params;
     (void)fixture;
 
-    munit_assert_string_equal(
-        seader_startup_stage_header(SeaderStartupStageCheckingSam), "Checking SAM");
-    munit_assert_string_equal(
-        seader_startup_stage_text(SeaderStartupStageRetryingBoard), "Power cycle\nand retry");
-    munit_assert_string_equal(
-        seader_startup_stage_header(SeaderStartupStageSamKeys), "Checking SAM");
-    munit_assert_string_equal(
-        seader_startup_stage_text(SeaderStartupStageSamVersion), "Reading SAM\nversion");
-    munit_assert_string_equal(
-        seader_startup_stage_text(SeaderStartupStageSamSerial), "Reading SAM\nserial number");
-    munit_assert_string_equal(
-        seader_startup_stage_text(SeaderStartupStageSamKeys), "Reading SAM\nkeys");
+    static const struct {
+        SeaderStartupStage stage;
+        const char* header;
+        const char* text;
+    } cases[] = {
+        {SeaderStartupStageNone, "Starting", NULL},
+        {SeaderStartupStageCheckingSam, "Checking SAM", "Waiting for\nCCID/SAM"},
+        {SeaderStartupStageRetryingBoard, "Retrying Board", "Power cycle\nand retry"},
+        {SeaderStartupStageSamVersion, "Checking SAM", "Reading SAM\nversion"},
+        {SeaderStartupStageSamSerial, "Checking SAM", "Reading SAM\nserial number"},
+        {SeaderStartupStageSamKeys, "Checking SAM", "Reading SAM\nkeys"},
+        {(SeaderStartupStage)99, "Starting", NULL},
+    };
+
+    for(size_t i = 0U; i < sizeof(cases) / sizeof(cases[0]); i++) {
+        munit_assert_string_equal(seader_startup_stage_header(cases[i].stage), cases[i].header);
+        if(cases[i].text) {
+            munit_assert_string_equal(seader_startup_stage_text(cases[i].stage), cases[i].text);
+        } else {
+            munit_assert_null(seader_startup_stage_text(cases[i].stage));
+        }
+    }
     return MUNIT_OK;
 }
 
@@ -25,18 +35,31 @@ static MunitResult test_board_detail_strings(const MunitParameter params[], void
     (void)params;
     (void)fixture;
 
-    munit_assert_string_equal(
-        seader_board_status_detail_title(SeaderBoardStatusFaultPostEnable), "Board Fault");
+    static const struct {
+        SeaderBoardStatus status;
+        const char* title;
+        const char* body;
+        const char* hint;
+    } cases[] = {
+        {SeaderBoardStatusUnknown, "No SAM Found", "No SAM detected\non the board", "Insert supported SAM"},
+        {SeaderBoardStatusPowerReadyPendingValidation, "Checking SAM", "Board powered,\nchecking SAM", "Wait for SAM"},
+        {SeaderBoardStatusReady, "No SAM Found", "No SAM detected\non the board", "Insert supported SAM"},
+        {SeaderBoardStatusFaultPreEnable, "Board Fault", "5V fault before\nenable", "Check board/cable"},
+        {SeaderBoardStatusFaultPostEnable, "Board Fault", "5V fault after\nenable", "Check board/cable"},
+        {SeaderBoardStatusNoResponse, "No Response", "Board powered,\nno CCID/SAM reply", "Reseat board/SAM"},
+        {SeaderBoardStatusPowerLost, "Power Lost", "USB/5V removed\nboard unpowered", "Reconnect power"},
+        {SeaderBoardStatusRetryRequested, "Retry Board", "Power cycle the\nboard and retry", "Retry bus check"},
+        {(SeaderBoardStatus)99, "No SAM Found", "No SAM detected\non the board", "Insert supported SAM"},
+    };
+
+    for(size_t i = 0U; i < sizeof(cases) / sizeof(cases[0]); i++) {
+        munit_assert_string_equal(seader_board_status_detail_title(cases[i].status), cases[i].title);
+        munit_assert_string_equal(seader_board_status_detail_body(cases[i].status, false), cases[i].body);
+        munit_assert_string_equal(seader_board_status_detail_hint(cases[i].status), cases[i].hint);
+    }
     munit_assert_string_equal(
         seader_board_status_detail_body(SeaderBoardStatusNoResponse, true),
         "Board powered,\nno SAM after retry");
-    munit_assert_string_equal(
-        seader_board_status_detail_body(SeaderBoardStatusPowerLost, false),
-        "USB/5V removed\nboard unpowered");
-    munit_assert_string_equal(
-        seader_board_status_detail_hint(SeaderBoardStatusUnknown), "Insert supported SAM");
-    munit_assert_string_equal(
-        seader_board_status_detail_hint(SeaderBoardStatusPowerLost), "Reconnect power");
     return MUNIT_OK;
 }
 
@@ -54,6 +77,11 @@ static MunitResult test_atr_summary_formats_and_truncates(
 
     seader_format_atr_summary(NULL, 0U, summary, sizeof(summary));
     munit_assert_string_equal(summary, "ATR: unavailable");
+    munit_assert_size(seader_format_atr_summary(atr, sizeof(atr), NULL, 0U), ==, 0U);
+
+    char short_summary[9] = {0};
+    munit_assert_size(seader_format_atr_summary(atr, 2U, short_summary, sizeof(short_summary)), >, 0U);
+    munit_assert_string_equal(short_summary, "ATR: 3B");
     return MUNIT_OK;
 }
 

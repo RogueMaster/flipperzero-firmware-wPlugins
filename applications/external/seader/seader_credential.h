@@ -6,13 +6,13 @@
 #include <dialogs/dialogs.h>
 #include "protocol/picopass_protocol.h"
 #include "seader_credential_type.h"
-#include <optimized_ikeys.h>
-#include <optimized_cipher.h>
 
-#define SEADER_CRED_NAME_MAX_LEN 22
-#define SEADER_APP_EXTENSION     ".credential"
-#define SEADER_APP_MFC_EXTENSION ".nfc"
-#define SEADER_APP_MFC_FOLDER    EXT_PATH("nfc")
+#define SEADER_CREDENTIAL_HEADER  "Flipper Seader Credential"
+#define SEADER_CREDENTIAL_VERSION 1U
+#define SEADER_CRED_NAME_MAX_LEN  22
+#define SEADER_APP_EXTENSION      ".credential"
+#define SEADER_APP_MFC_EXTENSION  ".nfc"
+#define SEADER_APP_MFC_FOLDER     EXT_PATH("nfc")
 
 typedef void (*SeaderLoadingCallback)(void* context, bool state);
 
@@ -23,6 +23,7 @@ typedef enum {
     SeaderPacsMediaTypePicopass = 3,
     SeaderPacsMediaTypeMifarePlus = 6,
     SeaderPacsMediaTypeSeos = 7,
+    SeaderPacsMediaTypeUhf = 10,
 } SeaderPacsMediaType;
 
 typedef enum {

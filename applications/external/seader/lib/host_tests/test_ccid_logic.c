@@ -1,7 +1,39 @@
 #include <stdint.h>
+#include <string.h>
 
 #include "ccid_logic.h"
 #include "munit.h"
+
+static MunitResult test_sec1210_atr_t1_parameters(
+    const MunitParameter params[], void* fixture) {
+    (void)params;
+    (void)fixture;
+    const uint8_t atr[] = {
+        0x3B, 0x95, 0x96, 0x80, 0xB1, 0xFE, 0x55, 0x1F,
+        0xC7, 0x47, 0x72, 0x61, 0x63, 0x65, 0x13,
+    };
+    SeaderCcidT1Parameters t1 = {0};
+    munit_assert_true(seader_ccid_t1_parameters_from_atr(atr, sizeof(atr), &t1));
+    munit_assert_uint8(t1.fi_di, ==, 0x96);
+    munit_assert_uint8(t1.ifsc, ==, 0xFE);
+    munit_assert_uint8(t1.wait_ints, ==, 0x55);
+    munit_assert_uint8(t1.guard_time, ==, 0x00);
+    munit_assert_false(t1.crc);
+    const uint8_t shifted[] = {0x3B, 0xB0, 0x96, 0x44, 0x80, 0xB1, 0xFE, 0x55, 0x1F, 0xC7};
+    munit_assert_true(seader_ccid_t1_parameters_from_atr(shifted, sizeof(shifted), &t1));
+    munit_assert_uint8(t1.ifsc, ==, 0xFE);
+    munit_assert_false(seader_ccid_t1_parameters_from_atr(atr, 5U, &t1));
+    const uint8_t with_global_ta2_tb2[] = {0x3B, 0x80, 0xB1, 0x10, 0x77, 0x31, 0x40, 0x33, 0x00};
+    munit_assert_true(seader_ccid_t1_parameters_from_atr(
+        with_global_ta2_tb2, sizeof(with_global_ta2_tb2), &t1));
+    munit_assert_uint8(t1.ifsc, ==, 0x40);
+    munit_assert_uint8(t1.wait_ints, ==, 0x33);
+    uint8_t invalid_ifsc[sizeof(with_global_ta2_tb2)];
+    memcpy(invalid_ifsc, with_global_ta2_tb2, sizeof(invalid_ifsc));
+    invalid_ifsc[6] = 0xFFU;
+    munit_assert_false(seader_ccid_t1_parameters_from_atr(invalid_ifsc, sizeof(invalid_ifsc), &t1));
+    return MUNIT_OK;
+}
 
 static MunitResult test_sequence_advance_wraps(const MunitParameter params[], void* fixture) {
     (void)params;
@@ -29,7 +61,10 @@ static MunitResult test_payload_fits_buffer(const MunitParameter params[], void*
     /* CCID says XfrBlock "should never exceed the dwMaxCCIDMessageLength-10" because the header is 10 bytes. */
     munit_assert_true(seader_ccid_payload_fits_frame(10, 300, 12));
     munit_assert_false(seader_ccid_payload_fits_frame(289, 300, 12));
-    munit_assert_true(seader_ccid_payload_fits_frame(288, 300, 12));
+    /* The serial bridge also appends a one-byte LRC. */
+    munit_assert_false(seader_ccid_payload_fits_frame(288, 300, 12));
+    munit_assert_true(seader_ccid_payload_fits_frame(287, 300, 12));
+    munit_assert_false(seader_ccid_payload_fits_frame(0, 12, 12));
     return MUNIT_OK;
 }
 
@@ -51,9 +86,46 @@ static MunitResult test_response_seq_match(const MunitParameter params[], void* 
     (void)fixture;
 
     /* CCID says responses use "the exact same sequence number contained in the command". */
-    munit_assert_true(seader_ccid_response_matches_pending(false, 0x00, 0xff));
+    munit_assert_false(seader_ccid_response_matches_pending(false, 0x00, 0xff));
     munit_assert_true(seader_ccid_response_matches_pending(true, 0x12, 0x12));
     munit_assert_false(seader_ccid_response_matches_pending(true, 0x12, 0x13));
+    return MUNIT_OK;
+}
+
+static MunitResult test_sec1210_rx_bounds_and_nak(const MunitParameter params[], void* fixture) {
+    (void)params;
+    (void)fixture;
+    munit_assert_true(seader_ccid_rx_length_valid(259U, 272U));
+    munit_assert_false(seader_ccid_rx_length_valid(260U, 272U));
+    munit_assert_false(seader_ccid_rx_length_valid(UINT32_MAX, 272U));
+    const uint8_t nak[] = {0x03U, 0x15U, 0x16U};
+    const uint8_t bad_nak[] = {0x03U, 0x15U, 0xE8U};
+    munit_assert_true(seader_ccid_nak_valid(nak));
+    munit_assert_false(seader_ccid_nak_valid(bad_nak));
+    uint8_t retries = 0;
+    munit_assert_true(seader_ccid_take_retry(&retries));
+    munit_assert_true(seader_ccid_take_retry(&retries));
+    munit_assert_false(seader_ccid_take_retry(&retries));
+    munit_assert_uint8(retries, ==, 2);
+    return MUNIT_OK;
+}
+
+static MunitResult test_reply_policy_keeps_only_current_extension(
+    const MunitParameter params[], void* fixture) {
+    (void)params;
+    (void)fixture;
+    munit_assert_int(
+        seader_ccid_reply_decide(false, 4U, 4U, 0U, 0U), ==, SeaderCcidReplyStale);
+    munit_assert_int(
+        seader_ccid_reply_decide(true, 4U, 3U, 0U, 0U), ==, SeaderCcidReplyStale);
+    munit_assert_int(
+        seader_ccid_reply_decide(true, 4U, 4U, 0x80U, 2U), ==, SeaderCcidReplyWait);
+    munit_assert_int(
+        seader_ccid_reply_decide(true, 4U, 4U, 0x41U, 0U), ==, SeaderCcidReplyFailed);
+    munit_assert_int(
+        seader_ccid_reply_decide(true, 4U, 4U, 0x41U, 0xFEU), ==, SeaderCcidReplyFailed);
+    munit_assert_int(
+        seader_ccid_reply_decide(true, 4U, 4U, 0U, 0U), ==, SeaderCcidReplySuccess);
     return MUNIT_OK;
 }
 
@@ -153,6 +225,18 @@ static MunitResult test_pending_timeout_helper(const MunitParameter params[], vo
     munit_assert_false(seader_ccid_pending_timed_out(true, 100, 150, 50));
     munit_assert_true(seader_ccid_pending_timed_out(true, 100, 151, 50));
     munit_assert_false(seader_ccid_pending_timed_out(true, 100, 200, 0));
+    uint32_t started = UINT32_MAX - 15U;
+    const uint32_t first = started;
+    munit_assert_true(seader_ccid_extend_deadline(&started, first, 9, 30, 90));
+    munit_assert_uint32(started, ==, 9);
+    munit_assert_false(seader_ccid_extend_deadline(&started, first, 40, 30, 90));
+    munit_assert_uint32(started, ==, 9);
+    started = 100U;
+    munit_assert_true(seader_ccid_extend_deadline(&started, 100U, 125U, 30U, 90U));
+    munit_assert_true(seader_ccid_extend_deadline(&started, 100U, 150U, 30U, 90U));
+    munit_assert_true(seader_ccid_extend_deadline(&started, 100U, 176U, 30U, 90U));
+    munit_assert_false(seader_ccid_extend_deadline(&started, 100U, 191U, 30U, 90U));
+    munit_assert_uint32(started, ==, 176U);
     return MUNIT_OK;
 }
 
@@ -210,7 +294,34 @@ static MunitResult test_control_frame_size_includes_transport_header(
     return MUNIT_OK;
 }
 
+static MunitResult test_slot_status_retry_does_not_underflow(
+    const MunitParameter params[], void* fixture) {
+    (void)params;
+    (void)fixture;
+    uint8_t retries = 2U;
+    munit_assert_true(seader_ccid_retry_slot_status(&retries, false));
+    munit_assert_uint8(retries, ==, 1U);
+    munit_assert_false(seader_ccid_retry_slot_status(&retries, false));
+    munit_assert_uint8(retries, ==, 1U);
+    retries = 0U;
+    munit_assert_false(seader_ccid_retry_slot_status(&retries, false));
+    munit_assert_uint8(retries, ==, 0U);
+    retries = 2U;
+    munit_assert_false(seader_ccid_retry_slot_status(&retries, true));
+    munit_assert_uint8(retries, ==, 2U);
+    return MUNIT_OK;
+}
+
 static MunitTest test_ccid_cases[] = {
+    {(char*)"/slot-status/no-retry-underflow", test_slot_status_retry_does_not_underflow, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {(char*)"/response/current-extension-policy", test_reply_policy_keeps_only_current_extension, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {(char*)"/frame/rx-bounds-and-nak", test_sec1210_rx_bounds_and_nak, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {(char*)"/atr/sec1210-t1-parameters",
+     test_sec1210_atr_t1_parameters,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
     {(char*)"/sequence/advance-wraps-through-ff",
      test_sequence_advance_wraps,
      NULL,

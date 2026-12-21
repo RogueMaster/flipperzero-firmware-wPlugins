@@ -2,15 +2,36 @@
 #include "board_power_lifecycle.h"
 #include "hf_release_sequence.h"
 #include "hf_read_lifecycle.h"
+#include "picopass_sio.h"
 #include "sam_startup_ui.h"
 #include "trace_log.h"
-#include <expansion/expansion.h>
 #include "ui_memory_policy.h"
+#include "resource_instrumentation.h"
+#include "uhf_release_sequence.h"
+#include "plugin_loader.h"
+#include <furi_hal_region.h>
+#ifdef SEADER_USB_TEST_MODE
+#ifdef SEADER_ENABLE_RESOURCE_TRANSITION_LOG
+#include <furi/core/memmgr_heap.h>
+#endif
+#include "usb_test_bridge.h"
+#include "uhf_uart.h"
+#endif
 
-#define TAG                                       "Seader"
+#define TAG "Seader"
+const char seader_label_back[] = "Back";
+const char seader_label_retry[] = "Retry";
+const char seader_label_saved[] = "Saved";
+const char seader_label_keep_tag[] = "Keep tag in field";
+const char seader_label_relocked[] = "Tag relocked";
+const char seader_label_retry_relock[] = "Retry relock";
+const char seader_label_no_uhf_config[] = "SAM lacks UHF config";
+const char seader_label_read_failed[] = "Read failed";
+
 #define SEADER_PLUGIN_DIR                         APP_ASSETS_PATH("plugins")
-#define SEADER_WIEGAND_PLUGIN_PATH                APP_ASSETS_PATH("plugins/seader_plugin_wiegand.fal")
-#define SEADER_HF_PLUGIN_PATH                     APP_ASSETS_PATH("plugins/seader_plugin_hf.fal")
+#define SEADER_HF_PLUGIN_PATH                     APP_ASSETS_PATH("plugins/plugin_hf.fal")
+#define SEADER_UHF_SETTINGS_PLUGIN_PATH           APP_ASSETS_PATH("plugins/plugin_uhf_settings.fal")
+#define SEADER_UHF_SCAN_PLUGIN_PATH               APP_ASSETS_PATH("plugins/plugin_uhf_scan.fal")
 #define SEADER_BOARD_POWER_SETTLE_MS              250U
 #define SEADER_BOARD_ENABLE_SETTLE_MS             150U
 #define SEADER_BOARD_RETRY_COOLDOWN_MS            100U
@@ -32,62 +53,112 @@ static void seader_hf_read_fail(Seader* seader, SeaderHfReadFailureReason reason
 static bool seader_board_auto_recover_begin(Seader* seader);
 static void seader_hf_mode_reset(Seader* seader);
 
-bool seader_temp_strings_ensure(Seader* seader, size_t count) {
-    if(!seader || count > 4U) {
-        return false;
-    }
+static const SeaderPluginSpec seader_uhf_settings_spec = {
+    UHF_SETTINGS_PLUGIN_APP_ID,
+    UHF_SETTINGS_PLUGIN_API_VERSION,
+    SEADER_UHF_SETTINGS_PLUGIN_PATH};
 
-    FuriString** slots[] = {
-        &seader->temp_string1,
-        &seader->temp_string2,
-        &seader->temp_string3,
-        &seader->temp_string4,
+static const SeaderPluginSpec seader_uhf_scan_spec = {
+    UHF_SCAN_PLUGIN_APP_ID,
+    UHF_SCAN_PLUGIN_API_VERSION,
+    SEADER_UHF_SCAN_PLUGIN_PATH};
+
+bool seader_uhf_settings_plugin_open(Seader* seader) {
+    if(seader->uhf_settings_plugin) return true;
+    seader->uhf_settings_plugin =
+        seader_plugin_load(&seader_uhf_settings_spec, &seader->uhf_settings_manager);
+    return seader->uhf_settings_plugin != NULL;
+}
+
+void seader_uhf_settings_plugin_close(Seader* seader) {
+    seader_plugin_unload(&seader->uhf_settings_manager);
+    seader->uhf_settings_plugin = NULL;
+}
+
+static void seader_uhf_settings_load(Seader* seader) {
+    seader->uhf_settings = (SeaderUhfSettings){
+        .region = SeaderUhfRegionUs,
+        .power_cdbm = 2000U,
+        .scan_power_cdbm = 2000U,
+        .channel = SeaderUhfChannelAuto,
     };
-
-    for(size_t i = 0; i < count; i++) {
-        if(!*slots[i]) {
-            *slots[i] = furi_string_alloc();
-            if(!*slots[i]) {
-                seader_temp_strings_release(seader, i);
-                return false;
-            }
-        }
+    if(seader_uhf_settings_plugin_open(seader)) {
+        seader->uhf_settings_plugin->load(&seader->uhf_settings, furi_hal_region_get_name());
+        seader_uhf_settings_plugin_close(seader);
     }
+}
 
-    return true;
+#ifdef SEADER_USB_TEST_MODE
+_Static_assert(SeaderSceneReadUhf == 7, "USB replay expects the original UHF scene ID");
+_Static_assert(SeaderSceneReadUhfResult == 8, "USB replay expects the original result scene ID");
+_Static_assert(SeaderSceneReadCardSuccess == 10, "USB replay expects the original card result ID");
+
+static void seader_usb_test_control(void* context, uint8_t command) {
+    Seader* seader = context;
+    if(!seader || !seader->view_dispatcher) return;
+    const uint32_t events[] = {
+        0U,
+        SeaderCustomEventTestReadSio,
+        SeaderCustomEventTestReadEpc,
+        SeaderCustomEventTestReadTid,
+        SeaderCustomEventTestRelock,
+    };
+    if(command >= 1U && command <= 4U) {
+        view_dispatcher_send_custom_event(seader->view_dispatcher, events[command]);
+    } else if(command == 5U) {
+        uint8_t status[19] = {
+            (uint8_t)scene_manager_get_current_scene(seader->scene_manager),
+            (uint8_t)seader->sam_state,
+            (uint8_t)seader->snmp_probe.stage,
+            (uint8_t)seader->mode_runtime,
+            seader_test_bridge_faulted() ? 1U : 0U,
+            seader->uart ? seader->uart->ccid.slots[0].sequence : 0U,
+            seader->uart ? seader->uart->ccid.slots[1].sequence : 0U,
+            seader->uart ? seader->uart->ccid.retries : 0U,
+            seader->uart && seader->uart->ccid.t1_unanswered ? 1U : 0U,
+            seader->sam_present ? 1U : 0U,
+            (uint8_t)seader->board_status,
+        };
+        size_t status_len = 11U;
+#ifdef SEADER_ENABLE_RESOURCE_TRANSITION_LOG
+        const uint32_t free_heap = memmgr_get_free_heap();
+        const uint32_t max_free_block = memmgr_heap_get_max_free_block();
+        for(size_t i = 0; i < 4U; ++i) {
+            status[11U + i] = (uint8_t)(free_heap >> (8U * i));
+            status[15U + i] = (uint8_t)(max_free_block >> (8U * i));
+        }
+        status_len = sizeof(status);
+#endif
+        seader_test_bridge_event(2U, status, status_len);
+    } else if(command == 6U) {
+        view_dispatcher_send_custom_event(seader->view_dispatcher, SeaderCustomEventTestExit);
+    }
+}
+#endif
+
+// Firmware allocators stop on OOM. Keep these lazy so inactive scenes cost no heap.
+void seader_temp_strings_ensure(Seader* seader, size_t count) {
+    furi_check(seader && count <= COUNT_OF(seader->temp_strings));
+    for(size_t i = 0; i < count; i++) {
+        if(!seader->temp_strings[i]) seader->temp_strings[i] = furi_string_alloc();
+    }
 }
 
 void seader_temp_strings_release(Seader* seader, size_t count) {
-    if(!seader || count > 4U) {
-        return;
-    }
-
-    FuriString** slots[] = {
-        &seader->temp_string1,
-        &seader->temp_string2,
-        &seader->temp_string3,
-        &seader->temp_string4,
-    };
-
+    if(!seader || count > COUNT_OF(seader->temp_strings)) return;
     for(size_t i = 0; i < count; i++) {
-        if(*slots[i]) {
-            furi_string_free(*slots[i]);
-            *slots[i] = NULL;
+        if(seader->temp_strings[i]) {
+            furi_string_free(seader->temp_strings[i]);
+            seader->temp_strings[i] = NULL;
         }
     }
 }
 
 Submenu* seader_get_submenu(Seader* seader) {
-    if(!seader) {
-        return NULL;
-    }
+    furi_check(seader);
 
     if(!seader->submenu) {
         seader->submenu = submenu_alloc();
-        if(!seader->submenu) {
-            SEADER_LOG_E(TAG, "Failed to allocate submenu view");
-            return NULL;
-        }
 
         view_dispatcher_add_view(
             seader->view_dispatcher, SeaderViewMenu, submenu_get_view(seader->submenu));
@@ -138,16 +209,10 @@ void seader_release_inactive_lazy_views(Seader* seader) {
 }
 
 TextInput* seader_get_text_input(Seader* seader) {
-    if(!seader) {
-        return NULL;
-    }
+    furi_check(seader);
 
     if(!seader->text_input) {
         seader->text_input = text_input_alloc();
-        if(!seader->text_input) {
-            SEADER_LOG_E(TAG, "Failed to allocate text input view");
-            return NULL;
-        }
 
         view_dispatcher_add_view(
             seader->view_dispatcher, SeaderViewTextInput, text_input_get_view(seader->text_input));
@@ -157,16 +222,10 @@ TextInput* seader_get_text_input(Seader* seader) {
 }
 
 TextBox* seader_get_text_box(Seader* seader) {
-    if(!seader) {
-        return NULL;
-    }
+    furi_check(seader);
 
     if(!seader->text_box) {
         seader->text_box = text_box_alloc();
-        if(!seader->text_box) {
-            SEADER_LOG_E(TAG, "Failed to allocate text box view");
-            return NULL;
-        }
 
         view_dispatcher_add_view(
             seader->view_dispatcher, SeaderViewTextBox, text_box_get_view(seader->text_box));
@@ -176,16 +235,10 @@ TextBox* seader_get_text_box(Seader* seader) {
 }
 
 Widget* seader_get_widget(Seader* seader) {
-    if(!seader) {
-        return NULL;
-    }
+    furi_check(seader);
 
     if(!seader->widget) {
         seader->widget = widget_alloc();
-        if(!seader->widget) {
-            SEADER_LOG_E(TAG, "Failed to allocate widget view");
-            return NULL;
-        }
 
         view_dispatcher_add_view(
             seader->view_dispatcher, SeaderViewWidget, widget_get_view(seader->widget));
@@ -362,7 +415,7 @@ static void seader_board_runtime_monitor_tick(Seader* seader) {
     power_get_info(seader->power, &info);
     const uint16_t vbus_mv = seader_board_vbus_mv_from_volts(info.voltage_vbus);
 
-    const bool otg_requested = furi_hal_power_is_otg_enabled();
+    const bool otg_requested = power_is_otg_enabled(seader->power);
     const uint32_t now = furi_get_tick();
     const uint32_t elapsed =
         seader->board_power_loss_pending ? (now - seader->board_power_loss_started_at) : 0U;
@@ -370,7 +423,7 @@ static void seader_board_runtime_monitor_tick(Seader* seader) {
 
     const SeaderBoardRuntimePowerState runtime_state = seader_board_runtime_power_state(
         otg_requested,
-        furi_hal_power_is_otg_enabled(),
+        info.is_otg_enabled,
         vbus_mv,
         otg_fault,
         seader->board_power_loss_pending,
@@ -474,7 +527,7 @@ static void seader_board_power_fail(Seader* seader, SeaderBoardStatus status) {
     seader_board_set_enable_pin(false);
     if(seader->power && seader_board_should_disable_owned_otg(
                             seader->board_power_owned, furi_hal_power_is_otg_enabled())) {
-        furi_hal_power_disable_otg();
+        power_enable_otg(seader->power, false);
     }
     seader->board_power_enabled = false;
     seader->board_power_owned = false;
@@ -502,7 +555,7 @@ static bool seader_board_power_on(Seader* seader) {
             seader->board_status = SeaderBoardStatusFaultPreEnable;
             return false;
         }
-        furi_hal_power_enable_otg();
+        power_enable_otg(seader->power, true);
     }
 
     furi_delay_ms(SEADER_BOARD_POWER_SETTLE_MS);
@@ -550,7 +603,7 @@ static void seader_board_power_off(Seader* seader) {
     seader_board_set_enable_pin(false);
     if(seader->power && seader_board_should_disable_owned_otg(
                             seader->board_power_owned, furi_hal_power_is_otg_enabled())) {
-        furi_hal_power_disable_otg();
+        power_enable_otg(seader->power, false);
     }
     seader->board_power_enabled = false;
     seader->board_power_owned = false;
@@ -560,6 +613,10 @@ bool seader_board_retry_power_cycle(Seader* seader) {
     if(!seader) {
         return false;
     }
+
+#ifdef SEADER_USB_TEST_MODE
+    if(seader_test_bridge_replay_mode()) return true;
+#endif
 
     seader_board_power_off(seader);
     furi_delay_ms(SEADER_BOARD_RETRY_COOLDOWN_MS);
@@ -749,18 +806,17 @@ static void seader_hf_plugin_append_picopass_sio(
         return;
     }
 
-    if(credential->sio_len == 0U && data[0] == 0x30U) {
-        credential->sio_start_block = block_num;
+    size_t sio_len = credential->sio_len;
+    if(seader_picopass_sio_append(
+           credential->sio,
+           sizeof(credential->sio),
+           &sio_len,
+           &credential->sio_start_block,
+           block_num,
+           data,
+           len)) {
+        credential->sio_len = (uint8_t)sio_len;
     }
-
-    const size_t offset = (size_t)(block_num - credential->sio_start_block) * PICOPASS_BLOCK_LEN;
-    if(offset >= sizeof(credential->sio)) {
-        return;
-    }
-
-    const size_t copy_len = MIN(len, sizeof(credential->sio) - offset);
-    memcpy(credential->sio + offset, data, copy_len);
-    credential->sio_len = MAX(credential->sio_len, offset + copy_len);
 }
 
 static void seader_hf_plugin_set_14a_sio(void* host_ctx, const uint8_t* data, size_t len) {
@@ -851,34 +907,21 @@ static uint8_t* seader_hf_plugin_picopass_get_csn(void* host_ctx) {
 
 static bool seader_hf_plugin_picopass_transmit(
     void* host_ctx,
-    const uint8_t* tx_data,
-    size_t tx_len,
-    uint8_t* rx_data,
-    size_t rx_capacity,
-    size_t* rx_len,
+    BitBuffer* tx_buffer,
+    BitBuffer* rx_buffer,
     uint32_t fwt_fc,
     SeaderHfBridgeRfStatus* status) {
     Seader* seader = host_ctx;
-    if(!seader->picopass_poller || !tx_data || !rx_data || !rx_len) {
+    if(!seader->picopass_poller || !tx_buffer || !rx_buffer) {
         if(status) {
             *status = SeaderHfBridgeRfStatusProtocol;
         }
         return false;
     }
 
-    if(!seader_hf_buffer_pair_prepare(
-           &seader->picopass_host_buffers, tx_len, rx_capacity, tx_len)) {
-        SEADER_LOG_E(TAG, "Failed to allocate picopass host tx/rx buffers");
-        if(status) {
-            *status = SeaderHfBridgeRfStatusProtocol;
-        }
-        return false;
-    }
-
-    BitBuffer* tx_buffer = seader->picopass_host_buffers.tx;
-    BitBuffer* rx_buffer = seader->picopass_host_buffers.rx;
     bool success = false;
-    bit_buffer_append_bytes(tx_buffer, tx_data, tx_len);
+    seader_trace_hex(
+        TAG, "Picopass TX", bit_buffer_get_data(tx_buffer), bit_buffer_get_size_bytes(tx_buffer));
     PicopassError error =
         picopass_poller_send_frame(seader->picopass_poller, tx_buffer, rx_buffer, fwt_fc);
     if(status) {
@@ -903,9 +946,14 @@ static bool seader_hf_plugin_picopass_transmit(
     }
 
     if(error == PicopassErrorNone) {
-        *rx_len = bit_buffer_get_size_bytes(rx_buffer);
-        memcpy(rx_data, bit_buffer_get_data(rx_buffer), *rx_len);
+        seader_trace_hex(
+            TAG,
+            "Picopass RX",
+            bit_buffer_get_data(rx_buffer),
+            bit_buffer_get_size_bytes(rx_buffer));
         success = true;
+    } else {
+        seader_trace(TAG, "Picopass status=%u", error);
     }
 
     return success;
@@ -1028,10 +1076,7 @@ static void seader_hf_session_force_unloaded(Seader* seader) {
     seader->hf_plugin_manager = NULL;
     seader->poller = NULL;
     seader->picopass_poller = NULL;
-    seader->hf_session_state = SeaderHfSessionStateUnloaded;
-    if(seader->mode_runtime == SeaderModeRuntimeHF) {
-        seader->mode_runtime = SeaderModeRuntimeNone;
-    }
+    seader_runtime_finalize_hf_release(&seader->hf_session_state, &seader->mode_runtime);
 }
 
 static void seader_hf_release_plugin_stop(void* context) {
@@ -1060,7 +1105,6 @@ static void seader_hf_release_host_picopass(void* context) {
         seader->picopass_poller = NULL;
     }
     if(seader) {
-        seader_hf_buffer_pair_free(&seader->picopass_host_buffers);
     }
 }
 
@@ -1091,9 +1135,70 @@ static void seader_hf_release_worker_reset(void* context) {
     }
 }
 
+#ifdef SEADER_TEST_WATCHDOG
+#include <stm32wbxx_ll_iwdg.h>
+
+/* Hardware test builds only. If the Flipper locks up (interrupt storm, a thread spinning)
+   the low-priority timer thread stops running, the watchdog is no longer fed and the
+   Flipper reboots by itself after about 30 s, instead of needing Left+Back.
+   The watchdog cannot be stopped once started: the Flipper also reboots about 30 s after
+   the app exits. Never define this in a release build. */
+static FuriTimer* seader_test_watchdog_timer = NULL;
+
+static void seader_test_watchdog_feed(void* context) {
+    UNUSED(context);
+    /* Log before feeding, on purpose: one lock-up seen on hardware left the timer thread
+       running while everything that logs was blocked. If the log call cannot return, the
+       watchdog is not fed either. */
+    FURI_LOG_I("SeaderWd", ".");
+    LL_IWDG_ReloadCounter(IWDG);
+}
+
+static void seader_test_watchdog_start(void) {
+    LL_IWDG_Enable(IWDG);
+    LL_IWDG_EnableWriteAccess(IWDG);
+    LL_IWDG_SetPrescaler(IWDG, LL_IWDG_PRESCALER_256);
+    LL_IWDG_SetReloadCounter(IWDG, 0x0FFFU);
+    while(!LL_IWDG_IsReady(IWDG)) {
+    }
+    LL_IWDG_ReloadCounter(IWDG);
+    seader_test_watchdog_timer =
+        furi_timer_alloc(seader_test_watchdog_feed, FuriTimerTypePeriodic, NULL);
+    furi_timer_start(seader_test_watchdog_timer, furi_ms_to_ticks(1000));
+    FURI_LOG_W(TAG, "TEST WATCHDOG ON: Flipper reboots 30 s after a lockup or app exit");
+}
+#endif
+
 bool seader_custom_event_callback(void* context, uint32_t event) {
     furi_assert(context);
     Seader* seader = context;
+#ifdef SEADER_USB_TEST_MODE
+    if(event == SeaderCustomEventTestExit) {
+        if(scene_manager_get_current_scene(seader->scene_manager) == SeaderSceneReadUhf)
+            return true;
+        scene_manager_stop(seader->scene_manager);
+        view_dispatcher_stop(seader->view_dispatcher);
+        return true;
+    }
+    if(event >= SeaderCustomEventTestReadSio && event <= SeaderCustomEventTestRelock) {
+        const uint32_t current = scene_manager_get_current_scene(seader->scene_manager);
+        const uint8_t command = (uint8_t)(event - SeaderCustomEventTestReadSio + 1U);
+        if(current == SeaderSceneReadUhf) {
+            const uint8_t status[] = {command, 0U};
+            seader_test_bridge_event(1U, status, sizeof(status));
+            return true;
+        }
+        seader->uhf_read_mode = event == SeaderCustomEventTestReadSio ? SeaderUhfReadModeSio :
+                                event == SeaderCustomEventTestReadEpc ? SeaderUhfReadModeEpc :
+                                event == SeaderCustomEventTestReadTid ? SeaderUhfReadModeTid :
+                                                                        SeaderUhfReadModeRelock;
+        const bool ready = seader_uhf_session_begin(seader);
+        const uint8_t status[] = {command, ready ? 1U : 0U};
+        seader_test_bridge_event(1U, status, sizeof(status));
+        if(ready) scene_manager_next_scene(seader->scene_manager, SeaderSceneReadUhf);
+        return true;
+    }
+#endif
     if(event == SeaderCustomEventBoardAutoRecover) {
         return seader_board_auto_recover_begin(seader);
     }
@@ -1135,13 +1240,28 @@ Seader* seader_alloc() {
     seader->board_power_loss_started_at = 0U;
     seader->expansion = furi_record_open(RECORD_EXPANSION);
     seader->power = furi_record_open(RECORD_POWER);
-    if(!seader_board_power_on(seader)) {
-        SEADER_LOG_W(TAG, "Shared board power enable failed");
+#ifdef SEADER_USB_TEST_MODE
+    if(seader_test_bridge_replay_mode()) {
+        seader->board_class = (SeaderBoardClass)seader_test_bridge_replay_board_class();
     } else {
-        // once, before the UART takes PC1/PC0: the probe leaves them analog
-        seader_board_refresh_class(seader);
+#endif
+        if(!seader_board_power_on(seader)) {
+            SEADER_LOG_W(TAG, "Shared board power enable failed");
+        } else {
+            // once, before the UART takes PC1/PC0: the probe leaves them analog
+            seader_board_refresh_class(seader);
+        }
+#ifdef SEADER_USB_TEST_MODE
     }
+    if(!seader_test_bridge_open_live_serial())
+        SEADER_LOG_E(TAG, "TEST physical serial setup failed");
+#endif
     seader->is_debug_enabled = furi_hal_rtc_is_flag_set(FuriHalRtcFlagDebug);
+    seader_plugin_settings_load(&seader->plugin_settings);
+    seader->uhf_settings_manager = NULL;
+    seader->uhf_settings_plugin = NULL;
+    seader->uhf_max_power_cdbm = 2000U;
+    seader_uhf_settings_load(seader);
     seader->samCommand = SamCommand_PR_NOTHING;
     seader->sam_state = SeaderSamStateIdle;
     seader->sam_intent = SeaderSamIntentNone;
@@ -1166,16 +1286,19 @@ Seader* seader_alloc() {
         false,
         seader->uhf_status_label,
         sizeof(seader->uhf_status_label));
+    seader->snmp_plugin = NULL;
+    seader->snmp_manager = NULL;
+    seader->sam_startup_tick = 0U;
     seader_uhf_snmp_probe_init(&seader->snmp_probe);
     seader->nfc = NULL;
     seader->nfc_device = NULL;
-    seader->picopass_host_buffers = (SeaderHfBufferPair){0};
     memset(&seader->hf_mode_ctx, 0, sizeof(seader->hf_mode_ctx));
     seader->hf_mode_active = false;
 
     seader->reader = NULL;
     seader_reader_settings_load(seader);
 
+    seader->apdu_log = NULL;
     seader->worker = seader_worker_alloc();
     seader->view_dispatcher = view_dispatcher_alloc();
     seader->scene_manager = scene_manager_alloc(&seader_scene_handlers, seader);
@@ -1219,17 +1342,25 @@ Seader* seader_alloc() {
     seader->widget = NULL;
 
     // Scene strings are allocated lazily by the scenes that need them.
-    seader->temp_string1 = NULL;
-    seader->temp_string2 = NULL;
-    seader->temp_string3 = NULL;
-    seader->temp_string4 = NULL;
+    memset(seader->temp_strings, 0, sizeof(seader->temp_strings));
 
     seader->plugin_manager = NULL;
     seader->plugin_wiegand = NULL;
     seader->hf_plugin_manager = NULL;
     seader->plugin_hf = NULL;
     seader->hf_plugin_ctx = NULL;
+#ifdef SEADER_TEST_WATCHDOG
+    seader_test_watchdog_start();
+#endif
     seader->mode_runtime = SeaderModeRuntimeNone;
+    seader->uhf_plugin_manager = NULL;
+    seader->plugin_uhf = NULL;
+    seader->uhf_plugin_ctx = NULL;
+    seader->uhf_scan_plugin_manager = NULL;
+    seader->plugin_uhf_scan = NULL;
+    seader->uhf_scan_plugin_ctx = NULL;
+    seader->uhf_read_mode = SeaderUhfReadModeNone;
+    seader->uhf_result_len = 0U;
     seader->hf_session_state = SeaderHfSessionStateUnloaded;
     seader->hf_teardown_action = SeaderHfTeardownActionNone;
     seader_hf_read_reset(seader);
@@ -1256,20 +1387,31 @@ void seader_free(Seader* seader) {
     seader_hf_teardown_blocking(seader);
     seader_hf_mode_deactivate(seader);
     seader_worker_release(seader);
-    if(seader->worker) {
-        seader_worker_free(seader->worker);
-        seader->worker = NULL;
+    seader_loclass_plugin_close(&seader->loclass);
+    seader_uhf_scan_session_end(seader);
+    seader_uhf_session_end(seader);
+    seader_uhf_settings_plugin_close(seader);
+#ifdef SEADER_TEST_WATCHDOG
+    // the feed callback is app code: it must not be called after the app is unloaded
+    if(seader_test_watchdog_timer) {
+        furi_timer_stop(seader_test_watchdog_timer);
+        furi_timer_free(seader_test_watchdog_timer);
+        seader_test_watchdog_timer = NULL;
     }
-
+#endif
     seader_wiegand_plugin_release(seader);
 
     seader_hf_host_nfc_release(seader);
-    seader_hf_buffer_pair_free(&seader->picopass_host_buffers);
 
     // 5 V from USB outlives the app: the SAM is not left on
     seader_ccid_power_off(seader->uart);
     seader_uart_free(seader->uart);
+    seader_apdu_runner_cancel(seader);
     seader->uart = NULL;
+    if(seader->worker) {
+        seader_worker_free(seader->worker);
+        seader->worker = NULL;
+    }
     seader_board_power_off(seader);
     seader_board_restore_external_bus(seader);
 
@@ -1300,10 +1442,7 @@ void seader_free(Seader* seader) {
     seader_release_inactive_lazy_views(seader);
 
     // Free reusable strings
-    if(seader->temp_string1) furi_string_free(seader->temp_string1);
-    if(seader->temp_string2) furi_string_free(seader->temp_string2);
-    if(seader->temp_string3) furi_string_free(seader->temp_string3);
-    if(seader->temp_string4) furi_string_free(seader->temp_string4);
+    seader_temp_strings_release(seader, COUNT_OF(seader->temp_strings));
 
     // View Dispatcher
     view_dispatcher_free(seader->view_dispatcher);
@@ -1370,41 +1509,20 @@ void seader_show_loading_popup(void* context, bool show) {
 bool seader_wiegand_plugin_acquire(Seader* seader) {
     furi_assert(seader);
 
+    if(!seader_plugin_settings_is_enabled(&seader->plugin_settings, SeaderPluginWiegand)) {
+        return false;
+    }
+
     if(seader->plugin_wiegand) {
         return true;
     }
+    if(seader->plugin_manager) seader_plugin_unload(&seader->plugin_manager);
 
-    if(!seader->plugin_manager) {
-        seader->plugin_manager =
-            plugin_manager_alloc(PLUGIN_APP_ID, PLUGIN_API_VERSION, firmware_api_interface);
-        if(!seader->plugin_manager) {
-            SEADER_LOG_E(TAG, "Failed to allocate plugin manager");
-            return false;
-        }
-    }
-
-    SEADER_LOG_I(TAG, "Loading Wiegand plugin from %s", SEADER_WIEGAND_PLUGIN_PATH);
-    if(plugin_manager_load_single(seader->plugin_manager, SEADER_WIEGAND_PLUGIN_PATH) !=
-       PluginManagerErrorNone) {
-        SEADER_LOG_E(TAG, "Failed to load Wiegand plugin");
-        plugin_manager_free(seader->plugin_manager);
-        seader->plugin_manager = NULL;
-        return false;
-    }
-
-    if(plugin_manager_get_count(seader->plugin_manager) == 0) {
-        SEADER_LOG_E(TAG, "Wiegand plugin manager is empty after load");
-        plugin_manager_free(seader->plugin_manager);
-        seader->plugin_manager = NULL;
-        return false;
-    }
-
-    seader->plugin_wiegand = (PluginWiegand*)plugin_manager_get_ep(seader->plugin_manager, 0);
-
+    SEADER_LOG_I(TAG, "Loading Wiegand plugin from %s", seader_wiegand_spec.path);
+    seader->plugin_wiegand =
+        (PluginWiegand*)seader_plugin_load(&seader_wiegand_spec, &seader->plugin_manager);
     if(!seader->plugin_wiegand) {
-        SEADER_LOG_E(TAG, "Failed to resolve Wiegand plugin entry point");
-        plugin_manager_free(seader->plugin_manager);
-        seader->plugin_manager = NULL;
+        SEADER_LOG_E(TAG, "Failed to load Wiegand plugin");
         return false;
     }
 
@@ -1422,16 +1540,18 @@ void seader_wiegand_plugin_release(Seader* seader) {
 
     SEADER_LOG_I(TAG, "Unloading Wiegand plugin");
     seader->plugin_wiegand = NULL;
-    plugin_manager_free(seader->plugin_manager);
-    seader->plugin_manager = NULL;
+    seader_plugin_unload(&seader->plugin_manager);
 }
 
 bool seader_hf_plugin_acquire(Seader* seader) {
     furi_assert(seader);
 
     /* UHF maintenance and HF runtime are mutually exclusive mode owners. */
-    if(seader->mode_runtime == SeaderModeRuntimeUHF) {
-        SEADER_LOG_W(TAG, "Reject HF plugin acquire while UHF runtime is active");
+    if(seader->mode_runtime == SeaderModeRuntimeUHF ||
+       seader->mode_runtime == SeaderModeRuntimeUHFScan || seader->uhf_plugin_manager ||
+       seader->plugin_uhf || seader->uhf_scan_plugin_manager || seader->plugin_uhf_scan ||
+       seader->loclass.manager || seader->reader) {
+        SEADER_LOG_W(TAG, "Reject HF plugin acquire while another feature is loaded");
         return false;
     }
 
@@ -1469,31 +1589,11 @@ bool seader_hf_plugin_acquire(Seader* seader) {
         return false;
     }
 
-    if(!seader->hf_plugin_manager) {
-        seader->hf_plugin_manager =
-            plugin_manager_alloc(HF_PLUGIN_APP_ID, HF_PLUGIN_API_VERSION, firmware_api_interface);
-        if(!seader->hf_plugin_manager) {
-            SEADER_LOG_E(TAG, "Failed to allocate HF plugin manager");
-            seader_hf_host_nfc_release(seader);
-            return false;
-        }
-    }
-
     SEADER_LOG_I(TAG, "Loading HF plugin from %s", SEADER_HF_PLUGIN_PATH);
-    if(plugin_manager_load_single(seader->hf_plugin_manager, SEADER_HF_PLUGIN_PATH) !=
-       PluginManagerErrorNone) {
-        SEADER_LOG_E(TAG, "Failed to load HF plugin");
-        plugin_manager_free(seader->hf_plugin_manager);
-        seader_hf_session_force_unloaded(seader);
-        seader_hf_host_nfc_release(seader);
-        return false;
-    }
-
-    seader->plugin_hf = (PluginHf*)plugin_manager_get_ep(seader->hf_plugin_manager, 0);
-
+    const SeaderPluginSpec spec = {HF_PLUGIN_APP_ID, HF_PLUGIN_API_VERSION, SEADER_HF_PLUGIN_PATH};
+    seader->plugin_hf = (PluginHf*)seader_plugin_load(&spec, &seader->hf_plugin_manager);
     if(!seader->plugin_hf) {
-        SEADER_LOG_E(TAG, "Failed to resolve HF plugin entry point");
-        plugin_manager_free(seader->hf_plugin_manager);
+        SEADER_LOG_E(TAG, "Failed to load HF plugin");
         seader_hf_session_force_unloaded(seader);
         seader_hf_host_nfc_release(seader);
         return false;
@@ -1502,7 +1602,7 @@ bool seader_hf_plugin_acquire(Seader* seader) {
     seader->hf_plugin_ctx = seader->plugin_hf->alloc(&seader_hf_plugin_host_api, seader);
     if(!seader->hf_plugin_ctx) {
         SEADER_LOG_E(TAG, "Failed to allocate HF plugin context");
-        plugin_manager_free(seader->hf_plugin_manager);
+        seader_plugin_unload(&seader->hf_plugin_manager);
         seader_hf_session_force_unloaded(seader);
         seader_hf_host_nfc_release(seader);
         return false;
@@ -1510,6 +1610,7 @@ bool seader_hf_plugin_acquire(Seader* seader) {
 
     seader->hf_session_state = SeaderHfSessionStateLoaded;
     seader->mode_runtime = SeaderModeRuntimeHF;
+    seader_resource_instrumentation_transition(SeaderResourceCheckpointHfLoad);
     SEADER_LOG_I(TAG, "HF plugin loaded: %s", seader->plugin_hf->name);
     return true;
 }
@@ -1527,7 +1628,7 @@ static void seader_hf_teardown_blocking(Seader* seader) {
         return;
     }
 
-    seader->hf_session_state = SeaderHfSessionStateTearingDown;
+    seader_runtime_begin_hf_teardown(&seader->hf_session_state);
     if(!seader_worker_acquire(seader) || !seader->worker || !seader->uart) {
         SEADER_LOG_W(TAG, "HF blocking teardown fallback");
         seader_hf_plugin_release(seader);
@@ -1544,6 +1645,7 @@ static void seader_hf_teardown_blocking(Seader* seader) {
    order cannot silently diverge between code paths. */
 void seader_hf_plugin_release(Seader* seader) {
     furi_assert(seader);
+    const bool had_runtime = seader_hf_has_runtime(seader);
     SeaderHfReleaseSequence release_sequence = {
         .context = seader,
         .hf_session_state = &seader->hf_session_state,
@@ -1557,6 +1659,9 @@ void seader_hf_plugin_release(Seader* seader) {
         .worker_reset = seader_hf_release_worker_reset,
     };
     seader_hf_release_sequence_run(&release_sequence);
+    if(had_runtime) {
+        seader_resource_instrumentation_transition(SeaderResourceCheckpointHfUnload);
+    }
 }
 
 /* Teardown completion is the single place that collapses HF UI/runtime mode back into
@@ -1583,6 +1688,12 @@ bool seader_hf_finish_teardown_action(Seader* seader) {
     case SeaderHfTeardownActionAutoRecover:
         seader->board_status = SeaderBoardStatusRetryRequested;
         scene_manager_next_scene(seader->scene_manager, SeaderSceneStart);
+        return true;
+    case SeaderHfTeardownActionShowResult:
+        scene_manager_next_scene(seader->scene_manager, SeaderSceneReadCardSuccess);
+        return true;
+    case SeaderHfTeardownActionShowConfigResult:
+        scene_manager_next_scene(seader->scene_manager, SeaderSceneReadConfigCardSuccess);
         return true;
     case SeaderHfTeardownActionPrepareSave:
         scene_manager_next_scene(seader->scene_manager, SeaderSceneSaveName);
@@ -1636,7 +1747,7 @@ bool seader_hf_request_teardown(Seader* seader, SeaderHfTeardownAction action) {
         return true;
     }
 
-    seader->hf_session_state = SeaderHfSessionStateTearingDown;
+    seader_runtime_begin_hf_teardown(&seader->hf_session_state);
     seader_worker_stop(seader->worker);
     seader_worker_start(
         seader->worker,
@@ -1645,6 +1756,200 @@ bool seader_hf_request_teardown(Seader* seader, SeaderHfTeardownAction action) {
         seader_hf_worker_event_callback,
         seader);
     return true;
+}
+
+/* The module shares the board's 5V rail and enable pin, which the board power code
+   already holds on, and talks over USART while the SAM reader uses LPUART. */
+static void seader_uhf_release_plugin_end(void* context) {
+    Seader* seader = context;
+    seader->plugin_uhf->end(seader->uhf_plugin_ctx);
+}
+
+static void seader_uhf_release_plugin_free(void* context) {
+    Seader* seader = context;
+    seader->plugin_uhf->free(seader->uhf_plugin_ctx);
+}
+
+static void seader_uhf_release_manager(void* context) {
+    Seader* seader = context;
+    plugin_manager_free(seader->uhf_plugin_manager);
+}
+
+static void seader_uhf_progress_event(void* context, SeaderUhfProgress phase) {
+    Seader* seader = context;
+    view_dispatcher_send_custom_event(
+        seader->view_dispatcher, SeaderCustomEventUhfProgressBase + phase);
+}
+
+static bool seader_uhf_begin_with_settings(Seader* seader) {
+    if(!seader->plugin_uhf->begin(seader->uhf_plugin_ctx)) return false;
+    const SeaderUhfModuleProfile* profile =
+        seader->plugin_uhf->get_profile(seader->uhf_plugin_ctx);
+    seader->uhf_max_power_cdbm = profile &&
+                                         (profile->hardware_class == SeaderUhfHardwareClass26dBm ||
+                                          profile->hardware_class == SeaderUhfHardwareClass30dBm) ?
+                                     2600U :
+                                     2000U;
+    return seader->plugin_uhf->set_radio_settings(seader->uhf_plugin_ctx, &seader->uhf_settings);
+}
+
+bool seader_uhf_session_begin(Seader* seader) {
+    furi_assert(seader);
+#ifndef SEADER_USB_TEST_MODE
+    if(!seader_plugin_settings_is_enabled(&seader->plugin_settings, SeaderPluginUhf)) return false;
+#endif
+    if(seader->mode_runtime == SeaderModeRuntimeHF ||
+       seader->mode_runtime == SeaderModeRuntimeUHFScan || seader->hf_plugin_manager ||
+       seader->plugin_hf || seader->uhf_scan_plugin_manager || seader->plugin_uhf_scan ||
+       seader->loclass.manager || seader->reader) {
+        SEADER_LOG_W(TAG, "Reject UHF plugin acquire while another feature is loaded");
+        return false;
+    }
+
+    if(seader->plugin_uhf && seader->uhf_plugin_ctx) {
+        seader->mode_runtime = SeaderModeRuntimeUHF;
+        if(seader_uhf_begin_with_settings(seader)) return true;
+        seader_uhf_session_end(seader);
+        return false;
+    }
+
+    if(seader->uhf_plugin_manager || seader->plugin_uhf || seader->uhf_plugin_ctx) {
+        seader_uhf_session_end(seader);
+    }
+
+    seader_resource_instrumentation_checkpoint(SeaderResourceCheckpointUhfLoad);
+    seader->plugin_uhf = seader_plugin_load(&seader_uhf_spec, &seader->uhf_plugin_manager);
+    if(!seader->plugin_uhf) {
+        SEADER_LOG_E(TAG, "Failed to load UHF plugin");
+        seader_uhf_session_end(seader);
+        return false;
+    }
+#ifdef SEADER_USB_TEST_MODE
+    static const SeaderUhfTestTransport test_transport = {
+        .send = seader_test_bridge_virtual_tx,
+        .bind = seader_test_bridge_bind_uhf,
+        .unbind = seader_test_bridge_unbind_uhf,
+    };
+    seader->plugin_uhf->set_test_transport(&test_transport);
+#endif
+    seader->uhf_plugin_ctx = seader->plugin_uhf->alloc();
+    if(seader->uhf_plugin_ctx) {
+        seader->plugin_uhf->set_progress_callback(
+            seader->uhf_plugin_ctx, seader_uhf_progress_event, seader);
+    }
+    if(!seader->uhf_plugin_ctx || !seader_uhf_begin_with_settings(seader)) {
+        SEADER_LOG_E(TAG, "Failed to start UHF plugin");
+        seader_uhf_session_end(seader);
+        return false;
+    }
+
+    seader->mode_runtime = SeaderModeRuntimeUHF;
+    seader_resource_instrumentation_checkpoint(SeaderResourceCheckpointUhfReady);
+    SEADER_LOG_I(TAG, "UHF plugin loaded: %s", seader->plugin_uhf->name);
+    return true;
+}
+
+void seader_uhf_session_end(Seader* seader) {
+    furi_assert(seader);
+    seader->uhf_read_mode = SeaderUhfReadModeNone;
+    const SeaderUhfReleaseSequence sequence = {
+        .context = seader,
+        .plugin_active = seader->plugin_uhf && seader->uhf_plugin_ctx,
+        .manager_active = seader->uhf_plugin_manager != NULL,
+        .plugin_end = seader_uhf_release_plugin_end,
+        .plugin_free = seader_uhf_release_plugin_free,
+        .manager_unload = seader_uhf_release_manager,
+    };
+    seader_uhf_release_sequence_run(&sequence);
+    seader->uhf_plugin_ctx = NULL;
+    seader->plugin_uhf = NULL;
+    seader->uhf_plugin_manager = NULL;
+    if(seader->mode_runtime == SeaderModeRuntimeUHF) {
+        seader->mode_runtime = SeaderModeRuntimeNone;
+    }
+    seader_resource_instrumentation_checkpoint(SeaderResourceCheckpointUhfUnload);
+}
+
+static void seader_uhf_scan_exit(void* context) {
+    Seader* seader = context;
+    view_dispatcher_send_custom_event(seader->view_dispatcher, SeaderCustomEventUhfScanExit);
+}
+
+static void seader_uhf_scan_rf_fault(void* context) {
+    Seader* seader = context;
+    // Called on the scan worker; the power pins are driven from the GUI thread.
+    view_dispatcher_send_custom_event(seader->view_dispatcher, SeaderCustomEventUhfScanRfFault);
+}
+
+void seader_uhf_scan_power_cut(Seader* seader) {
+    furi_assert(seader);
+    seader_board_power_off(seader);
+}
+
+bool seader_uhf_scan_session_begin(Seader* seader) {
+    furi_assert(seader);
+    seader->read_error[0] = '\0';
+    if(!seader_board_class_supports_uhf(seader->board_class) ||
+       !seader_plugin_settings_is_enabled(&seader->plugin_settings, SeaderPluginUhf) ||
+       seader->mode_runtime != SeaderModeRuntimeNone || seader->hf_plugin_manager ||
+       seader->uhf_plugin_manager || seader->uhf_settings_manager || seader->reader) {
+        strlcpy(seader->read_error, "UHF busy or unavailable", sizeof(seader->read_error));
+        return false;
+    }
+
+    seader->plugin_uhf_scan =
+        seader_plugin_load(&seader_uhf_scan_spec, &seader->uhf_scan_plugin_manager);
+    if(!seader->plugin_uhf_scan) {
+        strlcpy(seader->read_error, "Scan plugin unavailable", sizeof(seader->read_error));
+        return false;
+    }
+    seader->uhf_scan_plugin_ctx = seader->plugin_uhf_scan->alloc(
+        &seader->uhf_settings, seader_uhf_scan_exit, seader_uhf_scan_rf_fault, seader);
+    if(!seader->uhf_scan_plugin_ctx ||
+       !seader->plugin_uhf_scan->begin(seader->uhf_scan_plugin_ctx)) {
+        if(seader->uhf_scan_plugin_ctx && seader->plugin_uhf_scan->last_error) {
+            strlcpy(
+                seader->read_error,
+                seader->plugin_uhf_scan->last_error(seader->uhf_scan_plugin_ctx),
+                sizeof(seader->read_error));
+        }
+        if(!seader->read_error[0])
+            strlcpy(seader->read_error, "Scan startup failed", sizeof(seader->read_error));
+        seader_uhf_scan_session_end(seader);
+        return false;
+    }
+
+    View* view = seader->plugin_uhf_scan->get_view(seader->uhf_scan_plugin_ctx);
+    if(!view) {
+        strlcpy(seader->read_error, "Scan view unavailable", sizeof(seader->read_error));
+        seader_uhf_scan_session_end(seader);
+        return false;
+    }
+    view_dispatcher_add_view(seader->view_dispatcher, SeaderViewUhfScan, view);
+    seader->mode_runtime = SeaderModeRuntimeUHFScan;
+    return true;
+}
+
+void seader_uhf_scan_session_end(Seader* seader) {
+    furi_assert(seader);
+    // check_id reports that an ID is free; remove the view only while registered.
+    if(!view_dispatcher_check_id(seader->view_dispatcher, SeaderViewUhfScan)) {
+        view_dispatcher_remove_view(seader->view_dispatcher, SeaderViewUhfScan);
+    }
+    if(seader->plugin_uhf_scan && seader->uhf_scan_plugin_ctx) {
+        seader->plugin_uhf_scan->request_stop(seader->uhf_scan_plugin_ctx);
+        if(!seader->plugin_uhf_scan->free(seader->uhf_scan_plugin_ctx)) {
+            // An unacknowledged RF-off requires a board reset before any further read.
+            seader_board_power_off(seader);
+            view_dispatcher_send_custom_event(
+                seader->view_dispatcher, SeaderCustomEventBoardPowerLost);
+        }
+    }
+    seader->uhf_scan_plugin_ctx = NULL;
+    seader->plugin_uhf_scan = NULL;
+    seader_plugin_unload(&seader->uhf_scan_plugin_manager);
+    if(seader->mode_runtime == SeaderModeRuntimeUHFScan)
+        seader->mode_runtime = SeaderModeRuntimeNone;
 }
 
 bool seader_worker_acquire(Seader* seader) {
@@ -1759,22 +2064,51 @@ void seader_hf_mode_clear_detected_types(Seader* seader) {
 
 int32_t seader_app(void* p) {
     UNUSED(p);
-
-    // Disable expansion protocol to avoid interference with UART Handle
-    Expansion* expansion = furi_record_open(RECORD_EXPANSION);
-    expansion_disable(expansion);
-
+#ifdef SEADER_USB_TEST_MODE
+    if(!seader_test_bridge_start()) {
+        seader_test_bridge_stop();
+        return 255;
+    }
+    uint32_t wait_ms = 0U;
+    while(!seader_test_bridge_ready() && wait_ms < 60000U) {
+        furi_delay_ms(50U);
+        wait_ms += 50U;
+    }
+    if(!seader_test_bridge_ready()) {
+        seader_test_bridge_dump_startup();
+        seader_test_bridge_stop();
+        return 254;
+    }
+#endif
+    seader_resource_instrumentation_init();
     Seader* seader = seader_alloc();
+    if(seader_board_class_supports_uhf(seader->board_class) &&
+       seader_plugin_settings_is_enabled(&seader->plugin_settings, SeaderPluginUhf)) {
+        seader_uhf_session_begin(seader);
+        seader_uhf_session_end(seader);
+    }
+#ifdef SEADER_USB_TEST_MODE
+    seader_test_bridge_bind_app(seader, seader_usb_test_control);
+    const uint8_t replay_board_class = (uint8_t)seader->board_class;
+    seader_test_bridge_event(7U, &replay_board_class, sizeof(replay_board_class));
+#endif
+
+    seader_resource_instrumentation_checkpoint(SeaderResourceCheckpointAppReady);
 
     scene_manager_next_scene(seader->scene_manager, SeaderSceneStart);
 
     view_dispatcher_run(seader->view_dispatcher);
 
+#ifdef SEADER_USB_TEST_MODE
+    seader_test_bridge_bind_app(NULL, NULL);
+#endif
     seader_free(seader);
-
-    // Return previous state of expansion
-    expansion_enable(expansion);
-    furi_record_close(RECORD_EXPANSION);
+#ifdef SEADER_USB_TEST_MODE
+    seader_test_bridge_stop();
+#endif
+    seader_resource_instrumentation_checkpoint(SeaderResourceCheckpointAppStop);
+    seader_resource_instrumentation_report();
+    seader_resource_instrumentation_deinit();
 
     return 0;
 }

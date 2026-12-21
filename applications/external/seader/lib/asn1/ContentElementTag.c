@@ -30,8 +30,8 @@ static const ber_tlv_tag_t asn_DEF_ContentElementTag_tags_1[] = {
 	(ASN_TAG_CLASS_UNIVERSAL | (10 << 2))
 };
 asn_TYPE_descriptor_t asn_DEF_ContentElementTag = {
-	"ContentElementTag",
-	"ContentElementTag",
+	SEADER_ASN_NAME("ContentElementTag"),
+	SEADER_ASN_NAME("ContentElementTag"),
 	&asn_OP_NativeEnumerated,
 	asn_DEF_ContentElementTag_tags_1,
 	sizeof(asn_DEF_ContentElementTag_tags_1)
@@ -39,7 +39,7 @@ asn_TYPE_descriptor_t asn_DEF_ContentElementTag = {
 	asn_DEF_ContentElementTag_tags_1,	/* Same as above */
 	sizeof(asn_DEF_ContentElementTag_tags_1)
 		/sizeof(asn_DEF_ContentElementTag_tags_1[0]), /* 1 */
-	{ 0, 0, NativeEnumerated_constraint },
+	SEADER_ASN_CHECK(NativeEnumerated_constraint),
 	0, 0,	/* Defined elsewhere */
 	&asn_SPC_ContentElementTag_specs_1	/* Additional specs */
 };

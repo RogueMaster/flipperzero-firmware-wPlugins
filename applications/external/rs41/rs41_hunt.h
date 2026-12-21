@@ -5,9 +5,9 @@
 
 #define RS41_MIN_HZ     400000000
 #define RS41_MAX_HZ     406000000
-#define RS41_STEP_HZ        10000
+#define RS41_STEP_HZ    10000
 #define RS41_DEFAULT_HZ 403920000
-#define RS41_HUNT_BINS ((RS41_MAX_HZ - RS41_MIN_HZ) / RS41_STEP_HZ + 1)
+#define RS41_HUNT_BINS  ((RS41_MAX_HZ - RS41_MIN_HZ) / RS41_STEP_HZ + 1)
 
 typedef enum {
     Rs41HuntPriority,

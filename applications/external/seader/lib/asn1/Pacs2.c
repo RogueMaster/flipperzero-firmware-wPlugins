@@ -13,27 +13,27 @@ asn_TYPE_member_t asn_MBR_Pacs2_1[] = {
 		-1,	/* IMPLICIT tag at current level */
 		&asn_DEF_OCTET_STRING,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"bits"
+		SEADER_ASN_NAME("bits")
 		},
 	{ ATF_POINTER, 2, offsetof(struct Pacs2, oid),
 		(ASN_TAG_CLASS_CONTEXT | (1 << 2)),
 		-1,	/* IMPLICIT tag at current level */
 		&asn_DEF_OCTET_STRING,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"oid"
+		SEADER_ASN_NAME("oid")
 		},
 	{ ATF_POINTER, 1, offsetof(struct Pacs2, type),
 		(ASN_TAG_CLASS_CONTEXT | (2 << 2)),
 		-1,	/* IMPLICIT tag at current level */
 		&asn_DEF_SoMediaEdgeType,
 		0,
-		{ 0, 0, 0 },
+		SEADER_ASN_CHECK(0),
 		0, 0, /* No default value */
-		"type"
+		SEADER_ASN_NAME("type")
 		},
 };
 static const ber_tlv_tag_t asn_DEF_Pacs2_tags_1[] = {
@@ -53,8 +53,8 @@ asn_SEQUENCE_specifics_t asn_SPC_Pacs2_specs_1 = {
 	-1,	/* First extension addition */
 };
 asn_TYPE_descriptor_t asn_DEF_Pacs2 = {
-	"Pacs2",
-	"Pacs2",
+	SEADER_ASN_NAME("Pacs2"),
+	SEADER_ASN_NAME("Pacs2"),
 	&asn_OP_SEQUENCE,
 	asn_DEF_Pacs2_tags_1,
 	sizeof(asn_DEF_Pacs2_tags_1)
@@ -62,7 +62,7 @@ asn_TYPE_descriptor_t asn_DEF_Pacs2 = {
 	asn_DEF_Pacs2_tags_1,	/* Same as above */
 	sizeof(asn_DEF_Pacs2_tags_1)
 		/sizeof(asn_DEF_Pacs2_tags_1[0]), /* 1 */
-	{ 0, 0, SEQUENCE_constraint },
+	SEADER_ASN_CHECK(SEQUENCE_constraint),
 	asn_MBR_Pacs2_1,
 	3,	/* Elements count */
 	&asn_SPC_Pacs2_specs_1	/* Additional specs */

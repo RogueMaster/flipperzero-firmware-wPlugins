@@ -1,4 +1,5 @@
 #include "usb_ccid_reader.h"
+#include "usb_ccid_command_logic.h"
 #include "trace_log.h"
 
 #include <furi_hal_usb.h>
@@ -268,51 +269,46 @@ static void
 /* -------- Process one complete CCID message (worker thread) -------- */
 
 static void ccid_process_message(const uint8_t* msg, uint16_t total) {
-    uint8_t type = msg[0];
-    uint32_t dwLength = (uint32_t)msg[1] | ((uint32_t)msg[2] << 8) | ((uint32_t)msg[3] << 16) |
-                        ((uint32_t)msg[4] << 24);
-    uint8_t seq = msg[6];
-    UNUSED(total);
+    SeaderUsbCcidCommand command;
+    if(!seader_usb_ccid_decode(msg, total, &command)) return;
 
-    g_ccid->last_cmd = type;
+    g_ccid->last_cmd = command.type;
     g_ccid->cmd_count++;
 
-    switch(type) {
-    case PC_TO_RDR_ICCPOWERON: {
+    switch(command.action) {
+    case SeaderUsbCcidActionGetAtr: {
         uint16_t atr_len = 0;
         /* Reuse tx_buf tail as scratch for the ATR, then send. */
         uint8_t* atr = g_ccid->xfr_resp;
         if(g_ccid->cfg.get_atr) g_ccid->cfg.get_atr(g_ccid->cfg.ctx, atr, &atr_len);
         g_ccid->dbg_atr_len = atr_len;
-        ccid_send_data_block(seq, atr, atr_len);
+        ccid_send_data_block(command.sequence, atr, atr_len);
         break;
     }
-    case PC_TO_RDR_ICCPOWEROFF:
-    case PC_TO_RDR_GETSLOTSTATUS:
-        ccid_send_slot_status(seq);
+    case SeaderUsbCcidActionSlotStatus:
+        ccid_send_slot_status(command.sequence);
         break;
-    case PC_TO_RDR_XFRBLOCK: {
-        const uint8_t* apdu = msg + 10;
-        uint16_t apdu_len = (uint16_t)dwLength;
+    case SeaderUsbCcidActionTransfer: {
         uint16_t resp_len = 0;
-        if(g_ccid->cfg.xfr &&
-           g_ccid->cfg.xfr(g_ccid->cfg.ctx, apdu, apdu_len, g_ccid->xfr_resp, &resp_len)) {
-            ccid_send_data_block(seq, g_ccid->xfr_resp, resp_len);
+        if(g_ccid->cfg.xfr && g_ccid->cfg.xfr(
+                                  g_ccid->cfg.ctx,
+                                  command.payload,
+                                  command.payload_length,
+                                  g_ccid->xfr_resp,
+                                  &resp_len)) {
+            ccid_send_data_block(command.sequence, g_ccid->xfr_resp, resp_len);
         } else {
             uint8_t sw[2] = {0x6F, 0x00};
-            ccid_send_data_block(seq, sw, 2);
+            ccid_send_data_block(command.sequence, sw, 2);
         }
         break;
     }
-    case PC_TO_RDR_SETPARAMETERS:
-        ccid_send_parameters(seq, msg[7], msg + 10, (uint8_t)dwLength);
+    case SeaderUsbCcidActionSetParameters:
+        ccid_send_parameters(
+            command.sequence, command.parameter, command.payload, (uint8_t)command.payload_length);
         break;
-    case PC_TO_RDR_GETPARAMETERS:
-    case PC_TO_RDR_RESETPARAMETERS:
-        ccid_send_parameters(seq, 0x01, NULL, 0);
-        break;
-    default:
-        ccid_send_slot_status(seq);
+    case SeaderUsbCcidActionDefaultParameters:
+        ccid_send_parameters(command.sequence, 0x01, NULL, 0);
         break;
     }
 }
@@ -329,15 +325,14 @@ static void ccid_drain_and_process(void) {
 
         bool progressed = false;
         while(g_ccid->rx_msg_len >= 10) {
-            uint32_t dwLength = (uint32_t)g_ccid->rx_msg[1] | ((uint32_t)g_ccid->rx_msg[2] << 8) |
-                                ((uint32_t)g_ccid->rx_msg[3] << 16) |
-                                ((uint32_t)g_ccid->rx_msg[4] << 24);
-            uint32_t expected = 10u + dwLength;
-            if(expected > sizeof(g_ccid->rx_msg)) {
+            size_t expected = 0U;
+            const SeaderUsbCcidFrameState state = seader_usb_ccid_frame_state(
+                g_ccid->rx_msg, g_ccid->rx_msg_len, sizeof(g_ccid->rx_msg), &expected);
+            if(state == SeaderUsbCcidFrameInvalidLength) {
                 g_ccid->rx_msg_len = 0; /* oversized/garbage: resync */
                 break;
             }
-            if(g_ccid->rx_msg_len < expected) break;
+            if(state == SeaderUsbCcidFrameNeedMore) break;
 
             ccid_process_message(g_ccid->rx_msg, (uint16_t)expected);
             uint16_t remain = g_ccid->rx_msg_len - (uint16_t)expected;
@@ -454,7 +449,7 @@ static void ccid_on_suspend(usbd_device* dev) {
 
 /* -------------------------------------------------------------------------- */
 
-void seader_usb_ccid_reader_start(const SeaderCcidReaderConfig* cfg) {
+bool seader_usb_ccid_reader_start(const SeaderCcidReaderConfig* cfg) {
     furi_check(cfg);
     if(g_ccid) seader_usb_ccid_reader_stop();
 
@@ -505,8 +500,11 @@ void seader_usb_ccid_reader_start(const SeaderCcidReaderConfig* cfg) {
     furi_hal_usb_unlock();
     if(!furi_hal_usb_set_config(&g_ccid->iface, NULL)) {
         SEADER_LOG_E(TAG, "furi_hal_usb_set_config failed");
+        seader_usb_ccid_reader_stop();
+        return false;
     }
     SEADER_LOG_I(TAG, "CCID reader up: '%s' %04x:%04x", g_ccid->str_prod + 2, cfg->vid, cfg->pid);
+    return true;
 }
 
 void seader_usb_ccid_reader_stop(void) {

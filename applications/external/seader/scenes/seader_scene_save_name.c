@@ -1,10 +1,7 @@
 #include "../seader_i.h"
-#include "../trace_log.h"
 #include <lib/toolbox/name_generator.h>
 #include <gui/modules/validators.h>
 #include <toolbox/path.h>
-
-#define TAG "SeaderSceneSaveName"
 
 void seader_scene_save_name_text_input_callback(void* context) {
     Seader* seader = context;
@@ -17,10 +14,6 @@ void seader_scene_save_name_on_enter(void* context) {
 
     // Setup view
     TextInput* text_input = seader_get_text_input(seader);
-    if(!text_input) {
-        SEADER_LOG_E(TAG, "Text input view unavailable");
-        return;
-    }
     bool cred_name_empty = false;
     if(!strcmp(seader->credential->name, "")) {
         name_generator_make_random(seader->save_name_buf, sizeof(seader->save_name_buf));
@@ -59,15 +52,11 @@ bool seader_scene_save_name_on_event(void* context, SceneManagerEvent event) {
 
     if(event.type == SceneManagerEventTypeCustom) {
         if(event.event == SeaderCustomEventTextInputDone) {
-            if(seader->credential->save_format == SeaderCredentialSaveFormatAgnostic &&
-               strcmp(seader->credential->name, "") != 0) {
-                SEADER_LOG_D(
-                    TAG, "Delete existing named credential [%s]", seader->credential->name);
-                seader_credential_delete(seader->credential, true);
-            }
-            strlcpy(
-                seader->credential->name, seader->save_name_buf, sizeof(seader->credential->name));
             if(seader_credential_save(seader->credential, seader->save_name_buf)) {
+                strlcpy(
+                    seader->credential->name,
+                    seader->save_name_buf,
+                    sizeof(seader->credential->name));
                 scene_manager_next_scene(seader->scene_manager, SeaderSceneSaveSuccess);
                 consumed = true;
             } else {
