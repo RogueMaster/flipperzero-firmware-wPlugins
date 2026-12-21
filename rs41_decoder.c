@@ -64,6 +64,7 @@
  *   Rc = meas_P / g - Rb
  *   P  = Cp[0] + Cp[1]*Rc + Cp[2]*Rc²           (hPa)
  */
+static char    s_cal_id[8];
 static uint8_t s_cal_raw[5][16]; /* calframes 3–7, 16 bytes each         */
 static uint8_t s_cal_ok;         /* bitmask: bit i = calframe i+3 seen   */
 static bool    s_cal_valid;      /* true once calframes 3–6 collected    */
@@ -218,9 +219,15 @@ static int parse_block(const uint8_t* buf, int offset, int total, Rs41Frame* out
     case RS41_BLOCK_STATUS:
         /* data[0..1]: frame counter; data[2..9]: sonde ID (8 ASCII bytes)
          * data[23]: calframe index (0x00–0x32); data[24..39]: 16 cal bytes */
-        if(block_len >= 10) {
-            memcpy(out->id, data + 2, 8);
-            out->id[8] = '\0';
+        if(block_len < 10) break;
+        memcpy(out->id, data + 2, 8);
+        out->id[8] = '\0';
+        /* Auto Hunt can switch sondes without restarting the decoder. */
+        if(memcmp(s_cal_id, out->id, sizeof(s_cal_id)) != 0) {
+            memcpy(s_cal_id, out->id, sizeof(s_cal_id));
+            s_cal_ok = 0;
+            s_cal_valid = false;
+            s_pres_cal_valid = false;
         }
         if(block_len >= 40) {
             uint8_t calfr = data[23];
