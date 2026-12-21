@@ -109,6 +109,7 @@ enum SeaderCustomEvent {
 #endif
     SeaderCustomEventUhfProgressBase = 200,
     SeaderCustomEventUhfScanExit = 300,
+    SeaderCustomEventUhfScanRfFault,
 };
 
 typedef enum {

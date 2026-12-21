@@ -25,6 +25,11 @@ bool seader_scene_uhf_scan_on_event(void* context, SceneManagerEvent event) {
         scene_manager_previous_scene(seader->scene_manager);
         return true;
     }
+    if(event.type == SceneManagerEventTypeCustom &&
+       event.event == SeaderCustomEventUhfScanRfFault) {
+        seader_uhf_scan_power_cut(seader);
+        return true;
+    }
     if(event.type == SceneManagerEventTypeBack) {
         if(seader->plugin_uhf_scan && seader->uhf_scan_plugin_ctx) {
             seader->plugin_uhf_scan->request_stop(seader->uhf_scan_plugin_ctx);

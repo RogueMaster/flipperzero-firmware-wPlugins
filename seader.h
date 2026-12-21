@@ -50,5 +50,7 @@ bool seader_uhf_session_begin(Seader* seader);
 void seader_uhf_session_end(Seader* seader);
 bool seader_uhf_scan_session_begin(Seader* seader);
 void seader_uhf_scan_session_end(Seader* seader);
+// RF-off was not confirmed: remove board power without waiting for the scan to be left.
+void seader_uhf_scan_power_cut(Seader* seader);
 bool seader_hf_request_teardown(Seader* seader, SeaderHfTeardownAction action);
 bool seader_hf_finish_teardown_action(Seader* seader);

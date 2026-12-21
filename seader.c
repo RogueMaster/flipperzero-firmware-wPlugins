@@ -1875,6 +1875,17 @@ static void seader_uhf_scan_exit(void* context) {
     view_dispatcher_send_custom_event(seader->view_dispatcher, SeaderCustomEventUhfScanExit);
 }
 
+static void seader_uhf_scan_rf_fault(void* context) {
+    Seader* seader = context;
+    // Called on the scan worker; the power pins are driven from the GUI thread.
+    view_dispatcher_send_custom_event(seader->view_dispatcher, SeaderCustomEventUhfScanRfFault);
+}
+
+void seader_uhf_scan_power_cut(Seader* seader) {
+    furi_assert(seader);
+    seader_board_power_off(seader);
+}
+
 bool seader_uhf_scan_session_begin(Seader* seader) {
     furi_assert(seader);
     seader->read_error[0] = '\0';
@@ -1892,8 +1903,8 @@ bool seader_uhf_scan_session_begin(Seader* seader) {
         strlcpy(seader->read_error, "Scan plugin unavailable", sizeof(seader->read_error));
         return false;
     }
-    seader->uhf_scan_plugin_ctx =
-        seader->plugin_uhf_scan->alloc(&seader->uhf_settings, seader_uhf_scan_exit, seader);
+    seader->uhf_scan_plugin_ctx = seader->plugin_uhf_scan->alloc(
+        &seader->uhf_settings, seader_uhf_scan_exit, seader_uhf_scan_rf_fault, seader);
     if(!seader->uhf_scan_plugin_ctx ||
        !seader->plugin_uhf_scan->begin(seader->uhf_scan_plugin_ctx)) {
         if(seader->uhf_scan_plugin_ctx && seader->plugin_uhf_scan->last_error) {

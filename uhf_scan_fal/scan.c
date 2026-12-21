@@ -17,9 +17,12 @@
 
 #define SCAN_DIR          "/ext/apps_data/seader/uhf_scans"
 #define SCAN_CURRENT      "/ext/apps_data/seader/uhf_scan_current"
-#define SCAN_HIGH_WATER   80U
+// Flush with half the table free: sightings still arrive while the inventory stops.
+#define SCAN_HIGH_WATER   64U
 #define SCAN_STACK_BYTES  3072U
-#define SCAN_RF_MAY_BE_ON "RF may be on: press Back"
+#define SCAN_RECENT       8U
+#define SCAN_LINK_LOST    32U
+#define SCAN_RF_MAY_BE_ON "UHF power cut: press Back"
 
 #ifdef SEADER_ENABLE_RESOURCE_TRANSITION_LOG
 static void scan_trace_heap(const char* stage) {
@@ -71,6 +74,14 @@ typedef struct {
     uint8_t tid_len;
     uint8_t recent[3][4];
     uint8_t recent_len[3];
+    int8_t recent_rssi[3];
+    uint8_t pick_row;
+    uint8_t fill;
+    uint16_t permille;
+    uint16_t seconds;
+    uint32_t lost;
+    bool pick;
+    bool tid_failed;
     int8_t rssi;
     bool show_tid;
     bool unique_estimated;
@@ -87,6 +98,7 @@ typedef struct {
     FuriThread* thread;
     FuriMessageQueue* actions;
     SeaderUhfScanExitCallback exit_callback;
+    SeaderUhfScanExitCallback rf_fault_callback;
     void* exit_context;
     SeaderUhfSettings ordinary;
     SeaderUhfSettings scan_settings;
@@ -99,8 +111,17 @@ typedef struct {
     uint32_t rows;
     uint32_t recent_new;
     uint32_t recent_total;
-    uint8_t recent_epc[3][SEADER_UHF_SCAN_EPC_MAX];
-    uint8_t recent_epc_len[3];
+    uint8_t recent_epc[SCAN_RECENT][SEADER_UHF_SCAN_EPC_MAX];
+    uint8_t recent_epc_len[SCAN_RECENT];
+    int8_t recent_rssi[SCAN_RECENT];
+    uint8_t recent_count;
+    uint8_t pick_cursor;
+    volatile bool pick;
+    uint32_t dropped;
+    uint32_t invalid_base;
+    uint32_t progress_begin;
+    bool tag_limit;
+    bool tid_failed;
     uint32_t last_beep;
     uint32_t last_redraw;
     int16_t hunt_rssi;
@@ -206,17 +227,37 @@ static void scan_draw(Canvas* canvas, void* context) {
         canvas_draw_str(canvas, 2, 23, line);
         for(size_t i = 0; i < 3U; i++) {
             if(model->recent_len[i]) {
-                scan_format_hex(value, sizeof(value), model->recent[i], model->recent_len[i]);
-                snprintf(line, sizeof(line), "%s%s", i ? "  " : "", value);
-                canvas_draw_str(canvas, 2, 34U + 9U * i, line);
+                scan_format_hex(value, 9U, model->recent[i], model->recent_len[i]);
+                snprintf(
+                    line,
+                    sizeof(line),
+                    "%c %.8s  %d",
+                    model->pick && i == model->pick_row ? '>' : ' ',
+                    value,
+                    model->recent_rssi[i]);
+                canvas_draw_str(canvas, 2, 33U + 9U * i, line);
             }
         }
-        canvas_draw_str(canvas, 85, 63, "OK Stop");
+        if(model->pick) {
+            canvas_draw_str(canvas, 2, 63, "OK Hunt this tag   Back");
+        } else {
+            if(model->lost)
+                snprintf(
+                    line, sizeof(line), "%u%% lost %lu", model->fill, (unsigned long)model->lost);
+            else
+                snprintf(line, sizeof(line), "v Pick  %u%%", model->fill);
+            canvas_draw_str(canvas, 2, 63, line);
+            canvas_draw_str(canvas, 90, 63, "OK Stop");
+        }
         break;
     case ScanUiProcessing:
-        canvas_draw_str(canvas, 2, 12, "Organizing tags");
+        canvas_draw_str(canvas, 2, 12, model->message);
         canvas_set_font(canvas, FontSecondary);
-        canvas_draw_str(canvas, 2, 31, model->message);
+        canvas_draw_frame(canvas, 2, 22, 124, 11);
+        canvas_draw_box(canvas, 4, 24, (uint32_t)model->permille * 120U / 1000U, 7);
+        snprintf(
+            line, sizeof(line), "%u%%   %u s", model->permille / 10U, (unsigned)model->seconds);
+        canvas_draw_str(canvas, 2, 46, line);
         canvas_draw_str(canvas, 2, 62, "Back stop / cancel");
         break;
     case ScanUiList:
@@ -256,7 +297,8 @@ static void scan_draw(Canvas* canvas, void* context) {
                     canvas_draw_str(canvas, 2, 54, value);
                 }
             } else {
-                canvas_draw_str(canvas, 2, 34, "TID unavailable for this tag");
+                canvas_draw_str(
+                    canvas, 2, 34, model->tid_failed ? "TID read failed" : "TID not read yet");
             }
         } else if(model->epc_len) {
             size_t n = model->epc_len < 8U ? model->epc_len : 8U;
@@ -351,8 +393,8 @@ static bool scan_input(InputEvent* event, void* context) {
             scan->exit_callback(scan->exit_context);
             return true;
         }
-        if(state == ScanUiLive && (action == ScanActionBack || action == ScanActionOk))
-            scan->stop_requested = true;
+        // The worker decides what a key means on the live screen: it may be picking a tag.
+        if(state == ScanUiStarting && action == ScanActionBack) scan->stop_requested = true;
         if(state == ScanUiProcessing && action == ScanActionBack) {
             if(scan->finalizing)
                 scan->cancel_processing = true;
@@ -364,57 +406,102 @@ static bool scan_input(InputEvent* event, void* context) {
     return action != ScanActionNone;
 }
 
-static void scan_update_live(Scan* scan, const SeaderUhfScanEvent* event) {
-    size_t position = 3U;
-    for(size_t i = 0; i < 3U; i++) {
-        if(scan->recent_epc_len[i] == event->epc_len &&
-           memcmp(scan->recent_epc[i], event->epc, event->epc_len) == 0) {
-            position = i;
-            break;
-        }
+static uint32_t scan_lost(const Scan* scan) {
+    uint32_t lost = scan->dropped;
+    if(scan->radio)
+        lost += seader_uhf_scan_radio_overruns(scan->radio) +
+                seader_uhf_scan_radio_invalid_frames(scan->radio);
+    return lost;
+}
+
+static void scan_live_model(Scan* scan) {
+    uint32_t base_tags = 0, base_bytes = 0;
+    seader_uhf_scan_file_base(scan->file, &base_tags, &base_bytes);
+    uint32_t unique = seader_uhf_scan_unique_estimate(scan->table);
+    // The last compaction counted exactly; the estimate only adds to it.
+    if(unique < base_tags) unique = base_tags;
+    size_t first = 0;
+    if(scan->pick && scan->pick_cursor > 1U) {
+        first = scan->pick_cursor - 1U;
+        if(first + 3U > scan->recent_count) first = scan->recent_count - 3U;
     }
-    if(position != 0U) {
-        size_t last = position < 3U ? position : 2U;
-        for(size_t i = last; i > 0U; i--) {
-            memcpy(scan->recent_epc[i], scan->recent_epc[i - 1U], SEADER_UHF_SCAN_EPC_MAX);
-            scan->recent_epc_len[i] = scan->recent_epc_len[i - 1U];
-        }
-        memcpy(scan->recent_epc[0], event->epc, event->epc_len);
-        scan->recent_epc_len[0] = event->epc_len;
-    }
-    uint32_t tick = furi_get_tick();
-    if(tick - scan->last_redraw < 250U) return;
-    scan->last_redraw = tick;
+    uint32_t lost = scan_lost(scan);
     with_view_model(
         scan->view,
         ScanModel * model,
         {
             model->reads = scan->table->reads;
-            model->unique = seader_uhf_scan_unique_estimate(scan->table);
+            model->unique = unique;
             model->unique_estimated = scan->table->spilled;
+            model->fill = (uint8_t)(base_bytes / (SEADER_UHF_SCAN_BASE_LIMIT / 100U));
+            model->lost = lost;
+            model->pick = scan->pick;
+            model->pick_row = (uint8_t)(scan->pick_cursor - first);
             for(size_t i = 0; i < 3U; i++) {
-                model->recent_len[i] = scan->recent_epc_len[i] < 4U ? scan->recent_epc_len[i] : 4U;
-                if(model->recent_len[i]) {
+                size_t from = first + i;
+                uint8_t len = from < scan->recent_count ? scan->recent_epc_len[from] : 0U;
+                model->recent_len[i] = len < 4U ? len : 4U;
+                if(len) {
                     memcpy(
                         model->recent[i],
-                        scan->recent_epc[i] + scan->recent_epc_len[i] - model->recent_len[i],
+                        scan->recent_epc[from] + len - model->recent_len[i],
                         model->recent_len[i]);
+                    model->recent_rssi[i] = scan->recent_rssi[from];
                 }
             }
         },
         true);
 }
 
+static void scan_update_live(Scan* scan, const SeaderUhfScanEvent* event) {
+    size_t position = SCAN_RECENT;
+    for(size_t i = 0; i < scan->recent_count; i++) {
+        if(scan->recent_epc_len[i] == event->epc_len &&
+           memcmp(scan->recent_epc[i], event->epc, event->epc_len) == 0) {
+            position = i;
+            break;
+        }
+    }
+    if(scan->pick) {
+        // The list holds still while the user is choosing from it.
+        if(position < SCAN_RECENT) scan->recent_rssi[position] = event->rssi;
+    } else {
+        if(position == SCAN_RECENT) {
+            if(scan->recent_count < SCAN_RECENT) scan->recent_count++;
+            position = scan->recent_count - 1U;
+        }
+        for(size_t i = position; i > 0U; i--) {
+            memcpy(scan->recent_epc[i], scan->recent_epc[i - 1U], SEADER_UHF_SCAN_EPC_MAX);
+            scan->recent_epc_len[i] = scan->recent_epc_len[i - 1U];
+            scan->recent_rssi[i] = scan->recent_rssi[i - 1U];
+        }
+        memcpy(scan->recent_epc[0], event->epc, event->epc_len);
+        scan->recent_epc_len[0] = event->epc_len;
+        scan->recent_rssi[0] = event->rssi;
+    }
+    uint32_t tick = furi_get_tick();
+    if(tick - scan->last_redraw < 250U) return;
+    scan->last_redraw = tick;
+    scan_live_model(scan);
+}
+
 static void scan_observe(void* context, const SeaderUhfScanEvent* event) {
     Scan* scan = context;
     if(event->type == SeaderUhfScanEventError) {
-        scan->incomplete = true;
+        // A module error report costs at most the sightings of one round.
+        scan->dropped++;
         return;
     }
     if(event->type != SeaderUhfScanEventTag) return;
+    scan->invalid_base = seader_uhf_scan_radio_invalid_frames(scan->radio);
     bool fresh = false;
     SeaderUhfScanStatus status =
         seader_uhf_scan_observe(scan->table, event->epc, event->epc_len, event->rssi, &fresh);
+    if(status == SeaderUhfScanFull) {
+        // No room for a new tag until the next flush: one sighting is lost and counted.
+        scan->dropped++;
+        return;
+    }
     if(status != SeaderUhfScanOk) {
         scan->incomplete = true;
         return;
@@ -429,20 +516,30 @@ static void scan_observe(void* context, const SeaderUhfScanEvent* event) {
     }
 }
 
-static bool scan_radio_lost(Scan* scan) {
-    return seader_uhf_scan_radio_overruns(scan->radio) != 0U ||
-           seader_uhf_scan_radio_invalid_frames(scan->radio) != 0U;
+// Bad frames and overruns are counted and the parser resyncs. The link is given up only
+// when nothing valid arrives between many bad frames in a row.
+static bool scan_link_lost(Scan* scan) {
+    return seader_uhf_scan_radio_invalid_frames(scan->radio) - scan->invalid_base >=
+           SCAN_LINK_LOST;
+}
+
+static void scan_rf_unconfirmed(Scan* scan) {
+    if(scan->rf_off_unconfirmed) return;
+    scan->rf_off_unconfirmed = true;
+    // The host cuts board power now instead of waiting for the user to leave.
+    if(scan->rf_fault_callback) scan->rf_fault_callback(scan->exit_context);
 }
 
 static bool scan_radio_end(Scan* scan) {
     if(!scan->radio) return true;
     bool stopped = !scan->rf_active || seader_uhf_scan_radio_stop(scan->radio, scan_observe, scan);
     scan->rf_active = false;
-    if(!stopped || scan_radio_lost(scan)) scan->incomplete = true;
+    scan->dropped = scan_lost(scan);
+    if(!stopped) scan->incomplete = true;
     bool restored = !scan->radio_ready || seader_uhf_scan_radio_restore(scan->radio);
     bool closed = seader_uhf_scan_radio_close(scan->radio);
     bool rf_off = seader_uhf_scan_radio_is_off(scan->radio);
-    if(!rf_off) scan->rf_off_unconfirmed = true;
+    if(!rf_off) scan_rf_unconfirmed(scan);
     seader_uhf_scan_radio_free(scan->radio);
     scan->radio = NULL;
     scan->radio_ready = false;
@@ -479,6 +576,7 @@ static void scan_load_row(Scan* scan) {
             model->rssi = record.last_rssi;
             model->show_tid = scan->show_tid;
             model->tid_len = scan->tid_valid && scan->tid_row == scan->row ? scan->tid_len : 0U;
+            model->tid_failed = scan->tid_failed && scan->tid_row == scan->row;
             if(model->tid_len) memcpy(model->tid, scan->tid, model->tid_len);
             model->incomplete = scan->incomplete;
             model->saved = scan->saved;
@@ -486,18 +584,35 @@ static void scan_load_row(Scan* scan) {
         true);
 }
 
-static bool scan_progress(void* context, uint32_t pass, uint32_t processed, uint32_t total) {
+static bool scan_progress(void* context, uint16_t permille) {
     Scan* scan = context;
-    char line[30];
-    snprintf(
-        line,
-        sizeof(line),
-        "Pass %lu  %lu/%lu KB",
-        (unsigned long)pass,
-        (unsigned long)(processed / 1024U),
-        (unsigned long)(total / 1024U));
-    scan_model_state(scan, ScanUiProcessing, line);
+    uint32_t tick = furi_get_tick();
+    if(tick - scan->last_redraw >= 100U || permille >= 1000U) {
+        scan->last_redraw = tick;
+        uint16_t seconds = (uint16_t)((tick - scan->progress_begin) / 1000U);
+        with_view_model(
+            scan->view,
+            ScanModel * model,
+            {
+                model->permille = permille;
+                model->seconds = seconds;
+            },
+            true);
+    }
     return !scan->shutting_down && !scan->cancel_processing;
+}
+
+static void scan_processing(Scan* scan, const char* title) {
+    scan->progress_begin = furi_get_tick();
+    with_view_model(
+        scan->view,
+        ScanModel * model,
+        {
+            model->permille = 0;
+            model->seconds = 0;
+        },
+        false);
+    scan_model_state(scan, ScanUiProcessing, title);
 }
 
 static void scan_drop_uncommitted_at_limit(Scan* scan) {
@@ -513,7 +628,7 @@ static void scan_drop_uncommitted_at_limit(Scan* scan) {
 static void scan_finish(Scan* scan) {
     scan->finalizing = true;
     scan->cancel_processing = false;
-    scan_model_state(scan, ScanUiProcessing, "Counting and sorting");
+    scan_processing(scan, "Organizing tags");
     if(scan->incomplete) seader_uhf_scan_file_mark_incomplete(scan->file);
     SeaderUhfScanStatus status =
         seader_uhf_scan_file_finish(scan->file, scan->table, scan_progress, scan);
@@ -549,7 +664,9 @@ static void scan_finish(Scan* scan) {
     scan->row = 0;
     with_view_model(scan->view, ScanModel * model, { model->reads = reads; }, true);
     scan_load_row(scan);
-    if(scan->limit_reached) {
+    if(scan->tag_limit) {
+        scan_model_state(scan, ScanUiWarning, "Tag limit reached");
+    } else if(scan->limit_reached) {
         char message[30];
         snprintf(
             message,
@@ -560,6 +677,19 @@ static void scan_finish(Scan* scan) {
     } else if(scan->incomplete) {
         scan_model_state(scan, ScanUiWarning, "Saved prefix only");
     }
+}
+
+static bool scan_remove_current(Scan* scan) {
+    seader_uhf_scan_file_close(scan->file);
+    scan->file = NULL;
+    static const char* const suffixes[] = {".0", ".1", ".idx", ".tid", ".manifest"};
+    for(size_t i = 0; i < sizeof(suffixes) / sizeof(suffixes[0]); i++) {
+        char path[110];
+        snprintf(path, sizeof(path), "%s%s", scan->base_path, suffixes[i]);
+        FS_Error result = storage_common_remove(scan->storage, path);
+        if(result != FSE_OK && result != FSE_NOT_EXIST) return false;
+    }
+    return true;
 }
 
 static bool scan_begin_storage(Scan* scan) {
@@ -580,9 +710,19 @@ static bool scan_begin_storage(Scan* scan) {
         return true;
     }
     if(has_manifest) {
-        scan->recovered = true;
-        scan->recovery_corrupt = true;
-        return true;
+        char data_path[110];
+        bool has_data = false;
+        for(char id = '0'; id <= '1'; id++) {
+            snprintf(data_path, sizeof(data_path), "%s.%c", scan->base_path, id);
+            has_data |= storage_common_stat(scan->storage, data_path, &info) == FSE_OK;
+        }
+        if(has_data) {
+            scan->recovered = true;
+            scan->recovery_corrupt = true;
+            return true;
+        }
+        // Only a manifest is left, as after a save cut short: there is nothing to offer.
+        if(!scan_remove_current(scan)) return false;
     }
     scan->file = seader_uhf_scan_file_begin(scan->storage, scan->base_path);
     return scan->file != NULL;
@@ -600,7 +740,8 @@ static bool scan_start_radio(Scan* scan) {
         snprintf(scan->error, sizeof(scan->error), "Radio memory unavailable");
         return false;
     }
-    if(!seader_uhf_scan_radio_open(scan->radio, &scan->scan_settings, &scan->ordinary)) {
+    if(!seader_uhf_scan_radio_open(
+           scan->radio, &scan->scan_settings, &scan->ordinary, &scan->stop_requested)) {
         snprintf(
             scan->error,
             sizeof(scan->error),
@@ -617,19 +758,6 @@ static bool scan_start_radio(Scan* scan) {
             "UHF %s",
             seader_uhf_scan_radio_last_error(scan->radio));
     return scan->rf_active;
-}
-
-static bool scan_remove_current(Scan* scan) {
-    seader_uhf_scan_file_close(scan->file);
-    scan->file = NULL;
-    static const char* const suffixes[] = {".0", ".1", ".idx", ".tid", ".manifest"};
-    for(size_t i = 0; i < sizeof(suffixes) / sizeof(suffixes[0]); i++) {
-        char path[110];
-        snprintf(path, sizeof(path), "%s%s", scan->base_path, suffixes[i]);
-        FS_Error result = storage_common_remove(scan->storage, path);
-        if(result != FSE_OK && result != FSE_NOT_EXIST) return false;
-    }
-    return true;
 }
 
 static bool scan_discard_old(Scan* scan) {
@@ -652,76 +780,6 @@ static void scan_start_failed(Scan* scan) {
         !rf_off                    ? SCAN_RF_MAY_BE_ON :
         scan->radio_restore_failed ? "UHF restore failed" :
                                      message);
-}
-
-static void scan_live(Scan* scan) {
-    // Keys pressed on an earlier screen must not stop the scan as it starts.
-    if(!scan->stop_requested) furi_message_queue_reset(scan->actions);
-    scan_model_state(scan, ScanUiLive, NULL);
-    while(!scan->stop_requested && !scan->failed) {
-        seader_uhf_scan_radio_drain(scan->radio, scan_observe, scan, 512U);
-        if(scan->incomplete || scan_radio_lost(scan)) {
-            scan->incomplete = true;
-            break;
-        }
-        if(scan->table->used >= SCAN_HIGH_WATER) {
-            if(!seader_uhf_scan_radio_stop(scan->radio, scan_observe, scan))
-                scan->incomplete = true;
-            scan->rf_active = false;
-            if(scan_radio_lost(scan)) scan->incomplete = true;
-            if(scan->incomplete) break;
-            scan_model_state(scan, ScanUiProcessing, "Saving batch / RF paused");
-            SeaderUhfScanStatus status =
-                seader_uhf_scan_file_append_table(scan->file, scan->table, 0U);
-            if(status != SeaderUhfScanOk) {
-                if(status == SeaderUhfScanFull) {
-                    scan_drop_uncommitted_at_limit(scan);
-                } else if(status == SeaderUhfScanNoSpace) {
-                    scan->incomplete = true;
-                } else {
-                    scan_set_error(scan, "Storage write failed");
-                }
-                break;
-            }
-            scan->recent_new = 0;
-            scan->recent_total = 0;
-            if(!seader_uhf_scan_file_can_resume(scan->file)) {
-                scan->incomplete = true;
-                break;
-            }
-            if(scan->stop_requested) break;
-            if(!seader_uhf_scan_radio_start(scan->radio)) {
-                scan->incomplete = true;
-                break;
-            }
-            scan->rf_active = true;
-            scan_model_state(scan, ScanUiLive, NULL);
-        }
-        ScanAction action;
-        if(furi_message_queue_get(scan->actions, &action, 10U) == FuriStatusOk &&
-           (action == ScanActionStop || action == ScanActionOk || action == ScanActionBack)) {
-            scan->stop_requested = true;
-        }
-    }
-    scan_trace_heap("before scan radio end");
-    bool rf_off = scan_radio_end(scan);
-    scan_trace_heap("after scan radio end");
-    if(scan->file) {
-        if(scan->shutting_down || !rf_off) {
-            // The table is final once the radio is closed, so its rows are still kept.
-            if(scan->table->used) seader_uhf_scan_file_append_table(scan->file, scan->table, 0U);
-            seader_uhf_scan_file_mark_incomplete(scan->file);
-        } else if(scan->failed)
-            seader_uhf_scan_file_mark_incomplete(scan->file);
-        else {
-            scan_trace_heap("before scan finish");
-            scan_finish(scan);
-            scan_trace_heap("after scan finish");
-            if(scan->radio_restore_failed && !scan->failed && !scan->processing_paused)
-                scan_model_state(scan, ScanUiWarning, "UHF restore failed");
-        }
-    }
-    if(!rf_off) scan_set_error(scan, SCAN_RF_MAY_BE_ON);
 }
 
 static void scan_hunt_event(void* context, const SeaderUhfScanEvent* event) {
@@ -748,6 +806,165 @@ static void scan_hunt_event(void* context, const SeaderUhfScanEvent* event) {
     }
 }
 
+// Runs the hunt screen until a key ends it. False means the link was lost.
+static bool scan_hunt_loop(Scan* scan) {
+    scan->hunt_rssi = -127;
+    scan->invalid_base = seader_uhf_scan_radio_invalid_frames(scan->radio);
+    with_view_model(
+        scan->view,
+        ScanModel * model,
+        {
+            model->state = ScanUiHunt;
+            model->rssi = -127;
+            model->epc_len = scan->hunt_epc_len;
+            memcpy(model->epc, scan->hunt_epc, scan->hunt_epc_len);
+        },
+        true);
+    while(!scan->shutting_down) {
+        seader_uhf_scan_radio_drain(scan->radio, scan_hunt_event, scan, 512U);
+        if(scan_link_lost(scan)) return false;
+        ScanAction action;
+        if(furi_message_queue_get(scan->actions, &action, 10U) == FuriStatusOk &&
+           (action == ScanActionBack || action == ScanActionStop || action == ScanActionOk))
+            break;
+    }
+    return true;
+}
+
+// Homes in on one of the recent tags without ending the scan. False ends the scan.
+static bool scan_live_hunt(Scan* scan) {
+    scan->hunt_epc_len = scan->recent_epc_len[scan->pick_cursor];
+    memcpy(scan->hunt_epc, scan->recent_epc[scan->pick_cursor], scan->hunt_epc_len);
+    bool ok = seader_uhf_scan_radio_stop(scan->radio, scan_observe, scan);
+    scan->rf_active = false;
+    if(ok && seader_uhf_scan_radio_hunt(scan->radio, scan->hunt_epc, scan->hunt_epc_len)) {
+        scan->rf_active = true;
+        ok = scan_hunt_loop(scan);
+        if(!seader_uhf_scan_radio_stop(scan->radio, NULL, NULL)) ok = false;
+        scan->rf_active = false;
+    } else {
+        ok = false;
+    }
+    // An inventory resumed with the select still set would see one tag only.
+    if(!seader_uhf_scan_radio_clear_select(scan->radio)) ok = false;
+    if(ok && !scan->stop_requested) {
+        ok = seader_uhf_scan_radio_start(scan->radio);
+        scan->rf_active = ok;
+    }
+    if(!ok) scan->incomplete = true;
+    return ok;
+}
+
+static void scan_live(Scan* scan) {
+    // Keys pressed on an earlier screen must not stop the scan as it starts.
+    if(!scan->stop_requested) furi_message_queue_reset(scan->actions);
+    scan_model_state(scan, ScanUiLive, NULL);
+    while(!scan->stop_requested && !scan->failed) {
+        seader_uhf_scan_radio_drain(scan->radio, scan_observe, scan, 512U);
+        if(scan->incomplete || scan_link_lost(scan)) {
+            scan->incomplete = true;
+            break;
+        }
+        if(scan->table->used >= SCAN_HIGH_WATER) {
+            if(!seader_uhf_scan_radio_stop(scan->radio, scan_observe, scan))
+                scan->incomplete = true;
+            scan->rf_active = false;
+            if(scan->incomplete) break;
+            scan_processing(scan, "Saving batch");
+            SeaderUhfScanStatus status =
+                seader_uhf_scan_file_append_table(scan->file, scan->table, 0U);
+            if(status != SeaderUhfScanOk) {
+                if(status == SeaderUhfScanFull) {
+                    scan_drop_uncommitted_at_limit(scan);
+                } else if(status == SeaderUhfScanNoSpace) {
+                    scan->incomplete = true;
+                } else {
+                    scan_set_error(scan, "Storage write failed");
+                }
+                break;
+            }
+            scan->recent_new = 0;
+            scan->recent_total = 0;
+            if(seader_uhf_scan_file_needs_compaction(scan->file)) {
+                // Folding the runs together now keeps the work left at Stop to one pass.
+                status =
+                    seader_uhf_scan_file_compact(scan->file, scan->table, scan_progress, scan);
+                if(status == SeaderUhfScanCancelled) break;
+                if(status == SeaderUhfScanNoSpace) {
+                    scan->incomplete = true;
+                    break;
+                }
+                if(status != SeaderUhfScanOk) {
+                    scan_set_error(scan, "Storage write failed");
+                    break;
+                }
+                uint32_t base_bytes = 0;
+                seader_uhf_scan_file_base(scan->file, NULL, &base_bytes);
+                if(base_bytes > SEADER_UHF_SCAN_BASE_LIMIT) {
+                    scan->tag_limit = true;
+                    break;
+                }
+            }
+            if(!seader_uhf_scan_file_can_resume(scan->file)) {
+                scan->incomplete = true;
+                break;
+            }
+            if(scan->stop_requested) break;
+            if(!seader_uhf_scan_radio_start(scan->radio)) {
+                scan->incomplete = true;
+                break;
+            }
+            scan->rf_active = true;
+            scan_model_state(scan, ScanUiLive, NULL);
+        }
+        ScanAction action;
+        if(furi_message_queue_get(scan->actions, &action, 10U) != FuriStatusOk) continue;
+        if(action == ScanActionStop) {
+            scan->stop_requested = true;
+        } else if(!scan->pick) {
+            if(action == ScanActionOk || action == ScanActionBack) {
+                scan->stop_requested = true;
+            } else if((action == ScanActionUp || action == ScanActionDown) && scan->recent_count) {
+                scan->pick_cursor = 0;
+                scan->pick = true;
+                scan_live_model(scan);
+            }
+        } else if(action == ScanActionOk) {
+            bool resumed = scan_live_hunt(scan);
+            scan->pick = false;
+            if(!resumed) break;
+            scan_model_state(scan, ScanUiLive, NULL);
+            scan_live_model(scan);
+        } else {
+            if(action == ScanActionBack) scan->pick = false;
+            if(action == ScanActionUp && scan->pick_cursor) scan->pick_cursor--;
+            if(action == ScanActionDown && scan->pick_cursor + 1U < scan->recent_count)
+                scan->pick_cursor++;
+            scan_live_model(scan);
+        }
+    }
+    scan->pick = false;
+    scan_trace_heap("before scan radio end");
+    bool rf_off = scan_radio_end(scan);
+    scan_trace_heap("after scan radio end");
+    if(scan->file) {
+        if(scan->shutting_down || !rf_off) {
+            // The table is final once the radio is closed, so its rows are still kept.
+            if(scan->table->used) seader_uhf_scan_file_append_table(scan->file, scan->table, 0U);
+            seader_uhf_scan_file_mark_incomplete(scan->file);
+        } else if(scan->failed)
+            seader_uhf_scan_file_mark_incomplete(scan->file);
+        else {
+            scan_trace_heap("before scan finish");
+            scan_finish(scan);
+            scan_trace_heap("after scan finish");
+            if(scan->radio_restore_failed && !scan->failed && !scan->processing_paused)
+                scan_model_state(scan, ScanUiWarning, "UHF restore failed");
+        }
+    }
+    if(!rf_off) scan_set_error(scan, SCAN_RF_MAY_BE_ON);
+}
+
 static void scan_hunt(Scan* scan) {
     SeaderUhfScanRecord record = {0};
     if(!scan->rows ||
@@ -755,17 +972,16 @@ static void scan_hunt(Scan* scan) {
         return;
     scan->hunt_epc_len = record.epc_len;
     memcpy(scan->hunt_epc, record.epc, record.epc_len);
-    scan->hunt_rssi = -127;
     scan->radio = seader_uhf_scan_radio_alloc();
     if(!scan->radio ||
-       !seader_uhf_scan_radio_open(scan->radio, &scan->scan_settings, &scan->ordinary) ||
+       !seader_uhf_scan_radio_open(scan->radio, &scan->scan_settings, &scan->ordinary, NULL) ||
        !seader_uhf_scan_radio_hunt(scan->radio, record.epc, record.epc_len)) {
         bool closed = true;
         bool rf_off = true;
         if(scan->radio) {
             closed = seader_uhf_scan_radio_close(scan->radio);
             rf_off = seader_uhf_scan_radio_is_off(scan->radio);
-            if(!rf_off) scan->rf_off_unconfirmed = true;
+            if(!rf_off) scan_rf_unconfirmed(scan);
             seader_uhf_scan_radio_free(scan->radio);
             scan->radio = NULL;
         }
@@ -776,26 +992,13 @@ static void scan_hunt(Scan* scan) {
                       "Hunt unavailable");
         return;
     }
-    scan_model_state(scan, ScanUiHunt, NULL);
-    bool done = false;
-    bool link_lost = false;
-    while(!done && !scan->shutting_down) {
-        seader_uhf_scan_radio_drain(scan->radio, scan_hunt_event, scan, 512U);
-        if(scan_radio_lost(scan)) {
-            link_lost = true;
-            break;
-        }
-        ScanAction action;
-        if(furi_message_queue_get(scan->actions, &action, 10U) == FuriStatusOk &&
-           (action == ScanActionBack || action == ScanActionStop || action == ScanActionOk))
-            done = true;
-    }
+    bool link_lost = !scan_hunt_loop(scan);
     bool stopped = seader_uhf_scan_radio_stop(scan->radio, NULL, NULL);
     bool select_cleared = seader_uhf_scan_radio_clear_select(scan->radio);
     bool restored = seader_uhf_scan_radio_restore(scan->radio);
     bool closed = seader_uhf_scan_radio_close(scan->radio);
     bool rf_off = seader_uhf_scan_radio_is_off(scan->radio);
-    if(!rf_off) scan->rf_off_unconfirmed = true;
+    if(!rf_off) scan_rf_unconfirmed(scan);
     seader_uhf_scan_radio_free(scan->radio);
     scan->radio = NULL;
     if(scan->shutting_down) return;
@@ -821,8 +1024,8 @@ static void scan_read_tid(Scan* scan) {
         return;
     scan->radio = seader_uhf_scan_radio_alloc();
     size_t tid_len = 0;
-    bool opened = scan->radio &&
-                  seader_uhf_scan_radio_open(scan->radio, &scan->scan_settings, &scan->ordinary);
+    bool opened = scan->radio && seader_uhf_scan_radio_open(
+                                     scan->radio, &scan->scan_settings, &scan->ordinary, NULL);
     bool ok = opened &&
               seader_uhf_scan_radio_read_tid(
                   scan->radio, record.epc, record.epc_len, scan->tid, sizeof(scan->tid), &tid_len);
@@ -833,7 +1036,7 @@ static void scan_read_tid(Scan* scan) {
         if(opened) restored = seader_uhf_scan_radio_restore(scan->radio);
         closed = seader_uhf_scan_radio_close(scan->radio);
         rf_off = seader_uhf_scan_radio_is_off(scan->radio);
-        if(!rf_off) scan->rf_off_unconfirmed = true;
+        if(!rf_off) scan_rf_unconfirmed(scan);
         seader_uhf_scan_radio_free(scan->radio);
         scan->radio = NULL;
     }
@@ -846,6 +1049,7 @@ static void scan_read_tid(Scan* scan) {
         return;
     }
     scan->tid_valid = ok && tid_len <= sizeof(scan->tid);
+    scan->tid_failed = !scan->tid_valid;
     scan->tid_row = scan->row;
     scan->tid_len = scan->tid_valid ? (uint8_t)tid_len : 0U;
     if(scan->tid_valid && !scan->saved &&
@@ -933,6 +1137,7 @@ static void scan_list_actions(Scan* scan) {
         if(action == ScanActionLeft || action == ScanActionRight) scan->show_tid = !scan->show_tid;
         if(action == ScanActionOk) {
             scan->menu = 0;
+            with_view_model(scan->view, ScanModel * model, { model->menu = 0; }, false);
             scan_model_state(scan, ScanUiMenu, NULL);
         } else {
             scan_load_row(scan);
@@ -976,7 +1181,11 @@ static int32_t scan_worker(void* context) {
             }
         }
     } else if(!scan_start_radio(scan)) {
+        bool cancelled = scan->stop_requested;
         scan_start_failed(scan);
+        // Back while starting leaves the scan; there is nothing to show.
+        if(cancelled && !scan->shutting_down && !scan->rf_off_unconfirmed)
+            scan->exit_callback(scan->exit_context);
     } else {
         scan_live(scan);
     }
@@ -987,6 +1196,7 @@ static int32_t scan_worker(void* context) {
 static void* scan_alloc(
     const SeaderUhfSettings* settings,
     SeaderUhfScanExitCallback callback,
+    SeaderUhfScanExitCallback rf_fault_callback,
     void* context) {
     if(!settings || !callback) return NULL;
     Scan* scan = malloc(sizeof(Scan));
@@ -995,6 +1205,7 @@ static void* scan_alloc(
     scan->scan_settings = *settings;
     seader_uhf_settings_scan_profile(&scan->scan_settings);
     scan->exit_callback = callback;
+    scan->rf_fault_callback = rf_fault_callback;
     scan->exit_context = context;
     scan->actions = furi_message_queue_alloc(12U, sizeof(ScanAction));
     scan->view = view_alloc();
@@ -1026,8 +1237,9 @@ static void scan_request_stop(void* context) {
 static bool scan_free(void* context) {
     Scan* scan = context;
     if(!scan) return true;
-    scan_request_stop(scan);
+    // Set first: the worker reads this to tell an exit from a user Stop.
     scan->shutting_down = true;
+    scan_request_stop(scan);
     if(scan->thread) {
         furi_thread_join(scan->thread);
         furi_thread_free(scan->thread);
