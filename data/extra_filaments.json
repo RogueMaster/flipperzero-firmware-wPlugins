@@ -1,0 +1,50 @@
+[
+  {
+    "id": "GFG00",
+    "code": "B0",
+    "rgba": "0069B1FF",
+    "colors": 1,
+    "type": "PETG Basic",
+    "name": "Blue"
+  },
+  {
+    "id": "GFG00",
+    "code": "C1",
+    "rgba": "00000000",
+    "colors": 1,
+    "type": "PETG Basic",
+    "name": "Clear"
+  },
+  {
+    "id": "GFG00",
+    "code": "Y4",
+    "rgba": "B28B33FF",
+    "colors": 1,
+    "type": "PETG Basic",
+    "name": "Gold"
+  },
+  {
+    "id": "GFG00",
+    "code": "G8",
+    "rgba": "7CD82BFF",
+    "colors": 1,
+    "type": "PETG Basic",
+    "name": "Lime Green"
+  },
+  {
+    "id": "GFA00",
+    "code": "G0",
+    "rgba": "005F61FF",
+    "colors": 1,
+    "type": "PLA Basic",
+    "name": "Green"
+  },
+  {
+    "id": "GFS00",
+    "code": "W0",
+    "rgba": "FFFFFFFF",
+    "colors": 1,
+    "type": "Support for PLA-PETG",
+    "name": "White"
+  }
+]

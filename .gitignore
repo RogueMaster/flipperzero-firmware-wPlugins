@@ -1,0 +1,4 @@
+dist/
+.vscode/
+*.pyc
+__pycache__/
