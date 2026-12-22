@@ -67,7 +67,7 @@ ufbt
 
 Схема переходов между экранами:
 
-![Схема](assets/workflow_diagram.jpg)
+![Схема](assets/workflow_diagram.png)
 
 ---
 
