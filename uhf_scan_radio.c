@@ -621,11 +621,13 @@ bool seader_uhf_scan_radio_read_tid(
     uint8_t* tid,
     size_t tid_cap,
     size_t* tid_len) {
-    if(!radio || !epc || epc_len == 0 || epc_len > 31 || !tid || !tid_len || radio->scanning)
+    if(!radio || !epc || epc_len == 0 || epc_len > 32 || !tid || !tid_len || radio->scanning)
         return false;
     *tid_len = 0;
-    uint8_t mask[38] = {1, 0, 0, 0, 0x20, (uint8_t)(epc_len * 8U), 0};
-    memcpy(mask + 7, epc, epc_len);
+    // As in hunt: a 32-byte EPC is selected by its 31-byte prefix and matched in full below.
+    size_t select_len = epc_len > 31U ? 31U : epc_len;
+    uint8_t mask[38] = {1, 0, 0, 0, 0x20, (uint8_t)(select_len * 8U), 0};
+    memcpy(mask + 7, epc, select_len);
     const uint8_t select = 2;
     const uint8_t on = 0xFF;
     bool ok = false;
@@ -635,7 +637,7 @@ bool seader_uhf_scan_radio_read_tid(
         return false;
     }
     radio->select_set = true;
-    if(!scan_command_ok(radio, 0x0C, mask, epc_len + 7U) ||
+    if(!scan_command_ok(radio, 0x0C, mask, select_len + 7U) ||
        !scan_command_ok(radio, 0x12, &select, 1))
         goto cleanup;
     uint8_t command[] = {0, 0, 0, 0, 2, 0, 0, 0, 6};
@@ -653,9 +655,18 @@ bool seader_uhf_scan_radio_read_tid(
               !ok && !replied) {
             uint8_t byte;
             while(scan_pop(radio, &byte)) {
-                if(used >= sizeof(bytes)) break;
-                bytes[used++] = byte;
+                if(used < sizeof(bytes)) {
+                    bytes[used++] = byte;
+                } else {
+                    memmove(bytes, bytes + 1, sizeof(bytes) - 1U);
+                    bytes[sizeof(bytes) - 1U] = byte;
+                }
                 size_t got = 0;
+                // The module answers a failed read with an error frame: stop waiting for it.
+                if(seader_uhf_try_parse_frame(bytes, used, 1, 0xFF, reply, sizeof(reply), &got)) {
+                    replied = true;
+                    break;
+                }
                 if(seader_uhf_try_parse_frame(bytes, used, 1, 0x39, reply, sizeof(reply), &got)) {
                     size_t identity = got ? reply[0] : 0;
                     size_t length = got >= identity + 1U ? got - identity - 1U : 0;

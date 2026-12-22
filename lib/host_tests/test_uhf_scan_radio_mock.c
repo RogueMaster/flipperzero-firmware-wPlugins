@@ -39,6 +39,13 @@ static struct {
     uint8_t byte;
 } pending[64];
 static size_t pending_count;
+// Read-memory (0x39) answers: 0 plain ack, 1 module error frame, 2 the tag's TID,
+// 3 a burst of line noise longer than the receive buffer and then the TID.
+static uint8_t tid_mode;
+static uint8_t tid_epc[32];
+static size_t tid_epc_len;
+static uint8_t select_mask_bits;
+static const uint8_t tag_tid[12] = {0xE2, 0x80, 0x11, 0x05, 0x20, 0x00, 1, 2, 3, 4, 5, 6};
 
 static void reset_mock(void) {
     rx_callback = NULL;
@@ -58,6 +65,9 @@ static void reset_mock(void) {
     stall_until = 0;
     tx_during_stall = 0;
     pending_count = 0;
+    tid_mode = 0;
+    tid_epc_len = 0;
+    select_mask_bits = 0;
 }
 
 static void inject(uint8_t byte);
@@ -118,7 +128,8 @@ static void inject(uint8_t byte) {
     rx_callback(&serial_handle, FuriHalSerialRxEventData, rx_context);
 }
 static void reply(uint8_t command, const uint8_t* payload, size_t len, bool corrupt) {
-    uint8_t frame[32] = {0xBB, 0x01, command, 0, (uint8_t)len};
+    uint8_t frame[96] = {0xBB, 0x01, command, 0, (uint8_t)len};
+    assert(len + 7U <= sizeof(frame));
     memcpy(frame + 5U, payload, len);
     frame[5U + len] = seader_uhf_frame_checksum(frame + 1U, 4U + len) ^ (corrupt ? 1U : 0U);
     frame[6U + len] = 0x7E;
@@ -158,6 +169,21 @@ void furi_hal_serial_tx(FuriHalSerialHandle* serial, const uint8_t* frame, size_
             const uint8_t zero = 0;
             reply(command, &zero, 1U, true);
         }
+        return;
+    }
+    if(command == 0x0CU) select_mask_bits = frame[10];
+    if(command == 0x39U && tid_mode == 1U) {
+        const uint8_t no_tag = 0x09;
+        reply(0xFFU, &no_tag, 1U, false);
+        return;
+    }
+    if(command == 0x39U && tid_mode) {
+        uint8_t memory[1 + 2 + 32 + sizeof(tag_tid)] = {(uint8_t)(tid_epc_len + 2U), 0x30, 0x00};
+        memcpy(memory + 3U, tid_epc, tid_epc_len);
+        memcpy(memory + 3U + tid_epc_len, tag_tid, sizeof(tag_tid));
+        if(tid_mode == 3U)
+            for(size_t i = 0; i < 120U; i++) inject(0x55U);
+        reply(command, memory, 3U + tid_epc_len + sizeof(tag_tid), false);
         return;
     }
     const uint8_t demod[] = {0x02, 0x06, 0x00, 0xB0};
@@ -354,6 +380,47 @@ int main(void) {
     stall_until = tick + STALL_MS;
     assert(seader_uhf_scan_radio_stop(radio, NULL, NULL));
     assert(seader_uhf_scan_radio_is_off(radio));
+    seader_uhf_scan_radio_free(radio);
+
+    // The module answers a read of an absent tag with an error frame. Each attempt must
+    // end on it instead of running out the reply timeout.
+    reset_mock();
+    radio = open_radio();
+    tid_mode = 1;
+    uint32_t tid_begin = tick;
+    assert(!seader_uhf_scan_radio_read_tid(radio, epc, sizeof(epc), tid, sizeof(tid), &tid_len));
+    assert(tid_len == 0U && tick - tid_begin < 100U);
+    assert(seader_uhf_scan_radio_is_off(radio));
+    seader_uhf_scan_radio_free(radio);
+
+    // Noise longer than the receive buffer ahead of the reply must not hide it.
+    reset_mock();
+    radio = open_radio();
+    tid_mode = 3;
+    tid_epc_len = sizeof(epc);
+    memcpy(tid_epc, epc, sizeof(epc));
+    assert(seader_uhf_scan_radio_read_tid(radio, epc, sizeof(epc), tid, sizeof(tid), &tid_len));
+    assert(tid_len == sizeof(tag_tid) && !memcmp(tid, tag_tid, sizeof(tag_tid)));
+    seader_uhf_scan_radio_free(radio);
+
+    // A 32-byte EPC is selected by its 31-byte prefix and matched in full in the reply.
+    reset_mock();
+    radio = open_radio();
+    tid_mode = 2;
+    tid_epc_len = sizeof(tid_epc);
+    for(size_t i = 0; i < sizeof(tid_epc); i++) tid_epc[i] = (uint8_t)(0xA0U + i);
+    uint8_t long_tid[32];
+    assert(seader_uhf_scan_radio_read_tid(
+        radio, tid_epc, sizeof(tid_epc), long_tid, sizeof(long_tid), &tid_len));
+    assert(select_mask_bits == 31U * 8U);
+    assert(tid_len == sizeof(tag_tid) && !memcmp(long_tid, tag_tid, sizeof(tag_tid)));
+    // The same prefix with a different last byte is another tag.
+    tid_epc[31] ^= 1U;
+    uint8_t wanted[32];
+    memcpy(wanted, tid_epc, sizeof(wanted));
+    wanted[31] ^= 1U;
+    assert(!seader_uhf_scan_radio_read_tid(
+        radio, wanted, sizeof(wanted), long_tid, sizeof(long_tid), &tid_len));
     seader_uhf_scan_radio_free(radio);
 
     puts("UHF scan radio fault gate passed");

@@ -79,7 +79,28 @@ static void test_merge_save_and_index_crc(Storage* storage, const char* director
     assert(seader_uhf_scan_file_get_row(file, 99, &row) == SeaderUhfScanOk);
     assert(row.epc[11] == 99);
     assert(seader_uhf_scan_file_get_tid(file, 40, actual, &length));
+    // A complete list, like every list saved before the flag was stored, opens as complete.
+    seader_uhf_scan_file_totals(file, NULL, NULL, NULL, &complete, &incomplete);
+    assert(complete && !incomplete);
     seader_uhf_scan_file_close(file);
+
+    // A list that lost sightings must still say so after it is saved and opened again.
+    char partial[128], partial_saved[128];
+    make_path(partial, directory, "partial");
+    make_path(partial_saved, directory, "partial-saved");
+    file = seader_uhf_scan_file_begin(storage, partial);
+    assert(file);
+    add_range(&table, 0, 20, -50);
+    assert(seader_uhf_scan_file_finish(file, &table, NULL, NULL) == SeaderUhfScanOk);
+    assert(seader_uhf_scan_file_mark_incomplete(file));
+    assert(seader_uhf_scan_file_save(file, partial_saved));
+    seader_uhf_scan_file_close(file);
+    file = seader_uhf_scan_file_open_saved(storage, partial_saved);
+    assert(file);
+    seader_uhf_scan_file_totals(file, NULL, &unique, NULL, &complete, &incomplete);
+    assert(unique == 20 && complete && incomplete);
+    seader_uhf_scan_file_close(file);
+
     FILE* stream = fopen(index, "r+b");
     assert(stream);
     int first = fgetc(stream);
