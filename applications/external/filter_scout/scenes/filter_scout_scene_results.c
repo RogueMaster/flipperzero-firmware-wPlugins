@@ -1,7 +1,8 @@
 #include "../filter_scout_i.h"
 
-// The reader's filter rows, then Other: OK on a row sends its index
-_Static_assert(ScoutFilterCount + 1 <= SCOUT_MENU_ROWS_MAX, "every result row fits the menu");
+// For a reader stopped at the UID its page, then the reader's filter rows, then Other: OK on a
+// row sends its index
+_Static_assert(ScoutFilterCount + 2 <= SCOUT_MENU_ROWS_MAX, "every result row fits the menu");
 
 static void filter_scout_scene_results_footer(
     const ScoutRules* rules,
@@ -21,6 +22,9 @@ static void filter_scout_scene_results_footer(
     case ScoutVerdictIncomplete:
         strlcpy(footer, "Reader did not finish", size);
         return;
+    case ScoutVerdictStoppedAtUid:
+        strlcpy(footer, "Reader stopped at the UID", size);
+        return;
     case ScoutVerdictMissedFrames:
         break;
     case ScoutVerdictOk:
@@ -39,11 +43,14 @@ void filter_scout_scene_results_on_enter(void* context) {
     const ScoutRules* rules = &app->rules;
     const ScoutVerdict verdict = scout_rules_verdict(rules);
     // Only a conclusive scan says "no"; otherwise a command not seen may just not have come yet
-    const bool conclusive = verdict == ScoutVerdictOk;
+    const bool conclusive = scout_rules_conclusive(rules);
     const uint32_t watched = scout_rules_watched(rules);
     const uint32_t filters = scout_rules_reader_filters(rules->reader);
 
     scout_menu_reset(app->menu, "Results", "Again", "Tags");
+    // Only the door tells whether the UID was enough
+    if(verdict == ScoutVerdictStoppedAtUid)
+        scout_menu_add(app->menu, ScoutGlyphInfo, "Door opened?", "");
     char value[SCOUT_MENU_VALUE_MAX];
     for(size_t i = 0; i < ScoutFilterCount; i++) {
         if(!(filters & SCOUT_FILTER_BIT(i))) continue;
@@ -98,12 +105,16 @@ bool filter_scout_scene_results_on_event(void* context, SceneManagerEvent event)
         return true;
     }
 
+    // "Door opened?" comes first, if shown
+    const bool stopped = scout_rules_verdict(&app->rules) == ScoutVerdictStoppedAtUid;
     uint32_t page;
-    if(!filter_scout_row_page(
-           scout_rules_reader_filters(app->rules.reader),
-           event.event,
-           FilterScoutPageOther,
-           &page)) {
+    if(stopped && event.event == 0) {
+        page = FilterScoutPageUid;
+    } else if(!filter_scout_row_page(
+                  scout_rules_reader_filters(app->rules.reader),
+                  event.event - stopped,
+                  FilterScoutPageOther,
+                  &page)) {
         return false;
     }
     scene_manager_set_scene_state(

@@ -42,6 +42,7 @@ typedef struct {
     /** The frame after it, or the first: whole bytes, parity stripped; 0 if none decoded. */
     uint8_t bits;
     uint8_t data[2]; /**< Its first bytes: a SELECT's code and NVB. */
+    bool lost; /**< With the field on, a frame came and did not decode, or may have. */
 } ScoutWatchResult;
 
 _Static_assert(sizeof(ScoutWatchResult) <= SCOUT_FRAME_DATA_MAX, "a watch fits one frame");
@@ -128,6 +129,11 @@ _Static_assert(ScoutFilterCount < 32, "filters are bits of a uint32_t");
  *  card, and Test tag can't run them. */
 #define SCOUT_FILTERS_DATA       SCOUT_FILTER_BIT(ScoutFilterIlTp)
 
+/** From the first select, how long a reader must ask for nothing more to count as stopped at the
+ *  UID. Readers that read sectors also send bare selects once they accepted a tag: up to 6.5 s
+ *  of them in the traces at hand (97, 2026-12-22). */
+#define SCOUT_UID_WAIT_MS (10000U)
+
 /** Distinct unknown commands remembered; more are only counted. */
 #define SCOUT_OTHER_MAX (8U)
 
@@ -142,7 +148,12 @@ typedef enum {
     ScoutVerdictAuthFailed, /**< PWD_AUTH got a NAK, never a PACK. */
     ScoutVerdictDumpFailsVersion, /**< The reader checks the version and the dump fails it. */
     ScoutVerdictIncomplete, /**< No poll finished its filters: the reader may not have finished. */
-    ScoutVerdictMissedFrames, /**< Frames were lost while a watched filter was unseen. */
+    /** The reader selected the tag and asked for nothing more: the UID is all it wants, or it
+     *  doesn't want this tag. The frames can't tell which: whether the door opened does. */
+    ScoutVerdictStoppedAtUid,
+    /** Frames were lost while a watched filter was unseen, or they alone keep a reader that only
+     *  selected the tag from StoppedAtUid. */
+    ScoutVerdictMissedFrames,
     ScoutVerdictOk, /**< The reader finished, nothing was lost: a watched filter not seen was not run. */
 } ScoutVerdict;
 
@@ -187,6 +198,11 @@ typedef struct {
      *  read or to a frame not read as a command. */
     uint16_t poll_pages;
     bool poll_heard; /**< This poll had a reader frame, polling a sleeping tag aside. */
+    /** The reader sent something besides polling, selects and HALTs, or may have: after a select,
+     *  a broken frame, one the watch lost, or a HALT where Gen1 could follow unseen. It doesn't
+     *  count as stopped at the UID. */
+    bool past_uid;
+    bool uid_waited; /**< scout_rules_uid_wait_over() was called. */
     bool poll_gen1; /**< Iron Logic: this poll had Gen1's 50(7) or 40(7). */
     bool encrypted; /**< Iron Logic: past the AUTH, so the frames are ciphertext. */
     /** Iron Logic: a poll after a check had no AUTH: the pass ended, broke off or starts over. */
@@ -272,6 +288,13 @@ ScoutFilter scout_rules_nth_filter(uint32_t filters, size_t n);
 /** Feed one frame, in the order they happened. @return filters seen for the first time. */
 uint32_t scout_rules_feed(ScoutRules* rules, const ScoutFrame* frame);
 
+/** @return whether the reader selected the tag and, so far, asked for nothing more. */
+bool scout_rules_only_uid(const ScoutRules* rules);
+
+/** SCOUT_UID_WAIT_MS passed since the first select: the verdict may be StoppedAtUid, until the
+ *  reader asks for more. The rules have no clock. */
+void scout_rules_uid_wait_over(ScoutRules* rules);
+
 /** @return every filter seen so far, as SCOUT_FILTER_BIT flags. */
 uint32_t scout_rules_found(const ScoutRules* rules);
 
@@ -279,25 +302,32 @@ uint32_t scout_rules_found(const ScoutRules* rules);
  *  tag. */
 uint32_t scout_rules_unseeable(const ScoutRules* rules);
 
-/** @return the reader's filters this scan can see, so "not seen" can mean "not run". */
+/** @return the reader's filters this scan can see, so "not seen" can mean "not run". None for a
+ *  reader stopped at the UID: it may run them on a tag it wants. */
 uint32_t scout_rules_watched(const ScoutRules* rules);
 
 /** @return whether Iron Logic's pass ended with every AUTH on the dump's keys: only then can
  *  OTP 2, which shows at the pass's end, be "no". */
 bool scout_rules_il_pass_clean(const ScoutRules* rules);
 
-/** @return the filters seen, and those the reader may have run unseen: what a blank must pass. */
+/** @return the filters seen, and those the reader may have run unseen: what a blank must pass.
+ *  None for a reader stopped at the UID: if that let the tag in, it ran none. */
 uint32_t scout_rules_may_check(const ScoutRules* rules);
 
-/** @return distinct commands outside the known flow, kept or not. */
+/** @return distinct commands outside the known flow, kept or not. None for a reader stopped at
+ *  the UID: its REQAs to the selected tag are polling. */
 uint32_t scout_rules_others(const ScoutRules* rules);
+
+/** @return whether the scan settled: a command not seen was not sent. scout_rules_watched()
+ *  tells which filters that says "no" for. */
+bool scout_rules_conclusive(const ScoutRules* rules);
 
 /** ScoutVerdictOk means the filters found are the whole story, so tags can be advised. */
 ScoutVerdict scout_rules_verdict(const ScoutRules* rules);
 
-/** @return whether scanning on adds nothing: the reader reached an outcome it can't leave (a
- *  finished check, or a stop at the dump), then repeated it or went quiet. Iron Logic: once its
- *  pass is over, or TP is seen. */
+/** @return whether to end the scan: the reader reached an outcome it can't leave (a finished
+ *  check, or a stop at the dump), then repeated it or went quiet. Iron Logic: once its pass is
+ *  over, or TP is seen. Stopped at the UID: at once, as the wait is behind it. */
 bool scout_rules_done(const ScoutRules* rules, bool quiet);
 
 /** @return the name of a command byte in the reader's protocol, NULL when unknown. */

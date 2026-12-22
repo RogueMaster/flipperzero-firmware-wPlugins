@@ -29,6 +29,9 @@ static void filter_scout_scene_detail_filter_scan(FilterScoutApp* app, ScoutFilt
     if(rules->hits[filter]) {
         furi_string_printf(
             app->text, "This reader: x%u in %u polls.\n", rules->hits[filter], rules->polls);
+    } else if(scout_rules_verdict(rules) == ScoutVerdictStoppedAtUid) {
+        furi_string_set_str(
+            app->text, "This reader: unknown. It stopped at the UID, before any filter.\n");
     } else if(scout_rules_unseeable(rules) & SCOUT_FILTER_BIT(filter)) {
         furi_string_set_str(
             app->text, "This reader: unknown. Your firmware can't see this check: update it.\n");
@@ -100,24 +103,24 @@ static void filter_scout_scene_detail_filter_scan(FilterScoutApp* app, ScoutFilt
 static void filter_scout_scene_detail_other(FilterScoutApp* app) {
     const ScoutRules* rules = &app->rules;
     furi_string_reset(app->text);
-    if(!rules->other_count) {
-        const bool conclusive = scout_rules_verdict(rules) == ScoutVerdictOk;
+    if(!scout_rules_others(rules)) {
         furi_string_set_str(
             app->text,
-            conclusive ? "None seen in this scan.\n" :
-                         "None seen, " FILTER_SCOUT_INCOMPLETE ".\n");
-    }
-    for(size_t i = 0; i < rules->other_count; i++) {
-        const ScoutOther* other = &rules->other[i];
-        const char* name =
-            other->short_frame ? NULL : scout_rules_command_name(rules->reader, other->cmd);
-        furi_string_cat_printf(
-            app->text,
-            "%02X%s%s  x%u\n",
-            other->cmd,
-            other->short_frame ? "(7)" : (name ? " " : ""),
-            name ? name : "",
-            other->count);
+            scout_rules_conclusive(rules) ? "None seen in this scan.\n" :
+                                            "None seen, " FILTER_SCOUT_INCOMPLETE ".\n");
+    } else {
+        for(size_t i = 0; i < rules->other_count; i++) {
+            const ScoutOther* other = &rules->other[i];
+            const char* name =
+                other->short_frame ? NULL : scout_rules_command_name(rules->reader, other->cmd);
+            furi_string_cat_printf(
+                app->text,
+                "%02X%s%s  x%u\n",
+                other->cmd,
+                other->short_frame ? "(7)" : (name ? " " : ""),
+                name ? name : "",
+                other->count);
+        }
     }
     if(rules->other_dropped) {
         furi_string_cat_printf(app->text, "+%u more\n", rules->other_dropped);
@@ -126,6 +129,21 @@ static void filter_scout_scene_detail_other(FilterScoutApp* app) {
         furi_string_cat_printf(app->text, "Broken frames: %u\n", rules->garbled);
     }
     furi_string_cat_printf(app->text, "\n%s", scout_kb_other_text);
+}
+
+static void filter_scout_scene_detail_uid(FilterScoutApp* app, bool with_scan) {
+    furi_string_reset(app->text);
+    if(with_scan) {
+        furi_string_printf(
+            app->text,
+            "This reader: %u poll%s, nothing asked past the UID.\n%s\n",
+            app->rules.polls,
+            app->rules.polls == 1U ? "" : "s",
+            filter_scout_scan_own_dump(app) ? "" :
+                                              "This scan used the app's sample: scan again with "
+                                              "your tag's dump.\n");
+    }
+    furi_string_cat_str(app->text, scout_kb_uid_text);
 }
 
 // "\nPasses: Gen1, OTP1": chip names keep it to one line. Nothing when there are none
@@ -156,9 +174,13 @@ static void filter_scout_scene_detail_blank(FilterScoutApp* app, const ScoutBlan
         furi_string_cat_str(app->text, "\nPasses every filter");
         return;
     }
-    // Tags lists a tag only when the scan saw the reader skip every filter it fails
+    // Tags lists a tag only when the scan saw the reader skip every filter it fails, or when the
+    // reader stopped at the UID: then no filter is known
     filter_scout_scene_detail_names(app->text, "\nFails: ", fails);
-    furi_string_cat_str(app->text, " (not run here)");
+    furi_string_cat_str(
+        app->text,
+        scout_rules_verdict(&app->rules) == ScoutVerdictStoppedAtUid ? " (not known here)" :
+                                                                       " (not run here)");
     filter_scout_scene_detail_names(app->text, "\nPasses: ", filters & blank->passes);
 }
 
@@ -587,6 +609,9 @@ void filter_scout_scene_detail_on_enter(void* context) {
     } else if(page == FilterScoutPageOther) {
         title = "Other commands";
         filter_scout_scene_detail_other(app);
+    } else if(page == FilterScoutPageUid) {
+        title = "UID only";
+        filter_scout_scene_detail_uid(app, with_scan);
     } else if(page < FilterScoutPageAbout) {
         title = "Which tag?";
         furi_string_set_str(app->text, scout_kb_readers[page - FilterScoutPageTags].tags_text);

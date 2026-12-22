@@ -152,6 +152,10 @@ static bool scout_is_long(const ScoutFrame* frame) {
     return frame->bits % 8U == 0 && frame->bits > SCOUT_FRAME_DATA_MAX * 8U;
 }
 
+static bool scout_is_select_cmd(uint8_t cmd) {
+    return cmd == SCOUT_CMD_SEL_CL1 || cmd == SCOUT_CMD_SEL_CL2 || cmd == SCOUT_CMD_SEL_CL3;
+}
+
 static bool scout_is_poll_cmd(uint8_t cmd) {
     return cmd == SCOUT_CMD_REQA || cmd == SCOUT_CMD_WUPA;
 }
@@ -319,7 +323,7 @@ static uint32_t scout_rules_il_rx(ScoutRules* rules, const ScoutFrame* frame, bo
 
     // Anticollision has no CRC. Unanswered, it is polling or a blind SELECT the watch missed
     const uint8_t cmd = frame->data[0];
-    if(cmd == SCOUT_CMD_SEL_CL1 || cmd == SCOUT_CMD_SEL_CL2 || cmd == SCOUT_CMD_SEL_CL3) return 0;
+    if(scout_is_select_cmd(cmd)) return 0;
 
     if(!scout_rules_payload(rules, frame)) {
         // A broken frame may have been an AUTH or MF3's RATS; one too long to check was not
@@ -614,6 +618,37 @@ static bool scout_is_polling(const ScoutFrame* frame) {
            frame->len && scout_is_poll_cmd(frame->data[0]);
 }
 
+// A whole anticollision or SELECT frame. Anticollision has no CRC: its NVB counts the bytes and
+// bits sent
+static bool scout_is_select_frame(const ScoutFrame* frame) {
+    if(frame->len < 2U || !scout_is_select_cmd(frame->data[0])) return false;
+    const uint8_t nvb = frame->data[1];
+    if(nvb == SCOUT_NVB_SELECT) return scout_standard_payload(frame) == 7U;
+    return nvb >> 4U == frame->bits / 8U && (nvb & 0x0FU) == frame->bits % 8U;
+}
+
+// Whether a reader frame asks for more than the UID. A broken one may have. A REQA to the
+// selected tag doesn't: a reader that keeps its field on polls again that way. Iron Logic sends
+// one too, but its AUTH follows
+static bool scout_is_past_uid(const ScoutRules* rules, const ScoutFrame* frame) {
+    if(!frame->len) return false;
+    const uint8_t cmd = frame->data[0];
+    if(scout_is_short(frame, frame->type == ScoutFrameTypeRxUnanswered)) {
+        return !scout_is_poll_cmd(cmd);
+    }
+    if(scout_is_select_frame(frame)) return false;
+    // Vizit's Gen1 follows a HALT, where older firmware can't see it
+    return cmd != SCOUT_CMD_HALT || !scout_standard_payload(frame) || scout_rules_unseeable(rules);
+}
+
+// The watch takes the frame after the emulation's ATQA: the chip never reports it
+static bool scout_is_watch_past_uid(const ScoutFrame* frame) {
+    ScoutWatchResult watch;
+    memcpy(&watch, frame->data, sizeof(watch));
+    return watch.lost || watch.seen == ScoutWatchPause || watch.seen == ScoutWatchStray ||
+           (watch.bits && !scout_is_select_cmd(watch.data[0]));
+}
+
 uint32_t scout_rules_feed(ScoutRules* rules, const ScoutFrame* frame) {
     const bool polling = scout_is_polling(frame);
     if(rules->frames < UINT32_MAX) rules->frames++;
@@ -630,12 +665,19 @@ uint32_t scout_rules_feed(ScoutRules* rules, const ScoutFrame* frame) {
     case ScoutFrameTypeRx:
     case ScoutFrameTypeRxUnanswered:
         if(!polling) rules->poll_heard = true;
+        // Before a select a broken frame is noise: the Flipper is still on its way there. A whole
+        // command isn't: the scan started mid-cycle
+        const bool whole = scout_standard_payload(frame) || scout_is_long(frame);
+        if((rules->polls || whole) && scout_is_past_uid(rules, frame)) {
+            rules->past_uid = true;
+        }
         found = reader->rx(rules, frame, frame->type == ScoutFrameTypeRxUnanswered);
         break;
     case ScoutFrameTypeTx:
         if(reader->tx) reader->tx(rules, frame);
         break;
     case ScoutFrameTypeWatch:
+        if(scout_is_watch_past_uid(frame)) rules->past_uid = true;
         if(reader->watch) found = reader->watch(rules, frame);
         break;
     case ScoutFrameTypeTp:
@@ -664,6 +706,19 @@ uint32_t scout_rules_feed(ScoutRules* rules, const ScoutFrame* frame) {
     return found;
 }
 
+bool scout_rules_only_uid(const ScoutRules* rules) {
+    // Gen1's 40(7) before a select has no CRC to tell it from noise, but it is a filter found
+    return rules->polls && !rules->past_uid && !rules->dropped && !scout_rules_found(rules);
+}
+
+void scout_rules_uid_wait_over(ScoutRules* rules) {
+    rules->uid_waited = true;
+}
+
+static bool scout_rules_stopped_at_uid(const ScoutRules* rules) {
+    return rules->uid_waited && scout_rules_only_uid(rules);
+}
+
 uint32_t scout_rules_found(const ScoutRules* rules) {
     uint32_t found = 0;
     for(size_t i = 0; i < ScoutFilterCount; i++) {
@@ -678,6 +733,7 @@ uint32_t scout_rules_unseeable(const ScoutRules* rules) {
 }
 
 uint32_t scout_rules_watched(const ScoutRules* rules) {
+    if(scout_rules_stopped_at_uid(rules)) return 0;
     const ScoutReaderRules* reader = &scout_reader_rules[rules->reader];
     uint32_t unresolved = rules->unresolved;
     if(reader->unknown) unresolved |= reader->unknown(rules);
@@ -689,27 +745,40 @@ uint32_t scout_rules_watched(const ScoutRules* rules) {
 }
 
 uint32_t scout_rules_may_check(const ScoutRules* rules) {
+    if(scout_rules_stopped_at_uid(rules)) return 0;
     return scout_rules_found(rules) |
            (scout_rules_reader_filters(rules->reader) & ~scout_rules_watched(rules));
 }
 
 uint32_t scout_rules_others(const ScoutRules* rules) {
+    if(scout_rules_stopped_at_uid(rules)) return 0;
     return (uint32_t)rules->other_count + rules->other_dropped;
 }
 
 ScoutVerdict scout_rules_verdict(const ScoutRules* rules) {
     if(!rules->polls) return ScoutVerdictNoReader;
+    if(scout_rules_stopped_at_uid(rules)) return ScoutVerdictStoppedAtUid;
     if(rules->auth_failed && !rules->auth_ok) return ScoutVerdictAuthFailed;
     // The reader stops at a failed check, so the filters after it were never run
     if(rules->hits[ScoutFilterVersion] && !rules->version_ok) return ScoutVerdictDumpFailsVersion;
     // A tag taken away mid-poll leaves later filters unseen, which must not read as "none"
-    if(!rules->checks) return ScoutVerdictIncomplete;
+    if(!rules->checks) {
+        // All that keeps the reader from having stopped at the UID, so say it
+        return rules->dropped && !rules->past_uid && !scout_rules_found(rules) ?
+                   ScoutVerdictMissedFrames :
+                   ScoutVerdictIncomplete;
+    }
     // A lost frame may have been the probe of a filter not seen
     if(rules->dropped && !scout_rules_tp_alone(rules) &&
        (scout_rules_watched(rules) & ~scout_rules_found(rules) & ~SCOUT_FILTERS_FIRST_AUTH)) {
         return ScoutVerdictMissedFrames;
     }
     return ScoutVerdictOk;
+}
+
+bool scout_rules_conclusive(const ScoutRules* rules) {
+    const ScoutVerdict verdict = scout_rules_verdict(rules);
+    return verdict == ScoutVerdictOk || verdict == ScoutVerdictStoppedAtUid;
 }
 
 bool scout_rules_done(const ScoutRules* rules, bool quiet) {
@@ -721,6 +790,8 @@ bool scout_rules_done(const ScoutRules* rules, bool quiet) {
         return quiet || rules->auth_failed >= 2U;
     case ScoutVerdictDumpFailsVersion:
         return quiet || rules->hits[ScoutFilterVersion] >= 2U;
+    case ScoutVerdictStoppedAtUid:
+        return true;
     default:
         // No reader yet, a poll cut short or frames lost: the next polls may still settle it
         return false;

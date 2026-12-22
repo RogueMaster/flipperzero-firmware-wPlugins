@@ -223,7 +223,6 @@ This software is for experimental purposes only and is not meant for any illegal
 - Added: [Ultra Entropy v0.6: Collect hardware noise and export random data to USB or SD. (By jfoboss)](https://github.com/jfoboss/Flipper-ultra-entropy)
 - Added: [Signalmon v1.3: Collect creatures from compatible NFC, RFID, infrared and receive-only Sub-GHz signals. (By jono270)](https://github.com/jono270/Signalmon)
 - UL: Menu Styles: [Add the Snowfall style to the Main and Game menus (By ANTONiO-eagle)](https://github.com/DarkFlippers/unleashed-firmware/pull/1315)
-- Updated: [Filter Scout v1.8 (By mishamyte)](https://github.com/DarkFlippers/filter-scout)
 - Updated: [RS41 Tracker v1.2 (By yeckel)](https://github.com/yeckel/RS41flipper) [Add Auto Hunt for RS41 sondes and 10 kHz manual tuning (By s1lviu)](https://github.com/yeckel/RS41flipper/pull/1)
 - Updated: [5Ghost Wifi Lab v3.0 (By pingequalab)](https://github.com/pingequalab/5ghost-wifi-lab)
 - Updated: [App Grid v2.0: Add Flow layout, selection markers and scrolling labels to the standalone app. (By Kookiejarz)](https://github.com/Kookiejarz/flipper-app-grid/commit/3d0c3d1ae9cbafb78da78ffa17a66bfda654cdef)
@@ -257,6 +256,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - Added: [Part 107 Flashcards v1.5 (By LordMoldy)](https://github.com/LordMoldy/part107-flashcards) - FAA Part 107 drone exam study
 - Updated: [NFC Seader v5.0 (By bettse)](https://github.com/bettse/seader)
 - Updated: [ACRES Guardian v1.7 (By H.E. Alex Judah)](https://github.com/thelandboss/acres_guardian)
+- Updated: [Filter Scout v1.9 (By mishamyte)](https://github.com/DarkFlippers/filter-scout)
 
 <a name="release"></a>
 
@@ -805,7 +805,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [FCC ID Lookup v0.1 (By lrehmann)](https://github.com/lrehmann/fcc-id-lookup-flipper) | `Tools` |
 | [FDX-B Maker v1.0 (By snowsign)](https://github.com/snowsign/fdxb-maker) | `RFID` |
 | [Fencing Test Box v0.1 (By aarjaneiro)](https://www.github.com/aarjaneiro/fencing_testbox) | `GPIO` |
-| [Filter Scout v1.8 (By mishamyte)](https://github.com/DarkFlippers/filter-scout) | `NFC` |
+| [Filter Scout v1.9 (By mishamyte)](https://github.com/DarkFlippers/filter-scout) | `NFC` |
 | [Financial Calculator v1.0 (By schaene)](https://github.com/schaene/Flipper-Financial-Calculator) | `Tools` |
 | [FindMy Flipper v3.5.2 (By MatthewKuKanich)](https://github.com/MatthewKuKanich/FindMyFlipper) | `Bluetooth` |
 | [Finscope v0.1 (By Finscope contributors)](https://github.com/Re11oy/finscope) - USB logic analyzer and oscilloscope | `GPIO` |

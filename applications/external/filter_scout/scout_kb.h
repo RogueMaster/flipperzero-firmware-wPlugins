@@ -47,6 +47,7 @@ extern const size_t scout_kb_blanks_count;
 
 extern const char* const scout_kb_other_text;
 extern const char* const scout_kb_like_text;
+extern const char* const scout_kb_uid_text;
 extern const char* const scout_kb_about_text;
 
 /** @return whether the blank is for this reader and passes every filter in found. */

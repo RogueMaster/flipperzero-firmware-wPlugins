@@ -309,9 +309,6 @@ ScoutWatchResult scout_xtx_watch(void) {
     if(!broken) {
         if(lone) scout_xtx_lone(&watch, lone_fall, lone_rise);
         scout_xtx_watch_frame(&watch, rise, n, lone_rise);
-        // A decoded frame proves the field was on; without one, the field dropping may have made
-        // the pause
-        broken = !watch.bits && !furi_hal_nfc_field_is_present();
     }
-    return broken ? (ScoutWatchResult){.seen = ScoutWatchBroken} : watch;
+    return scout_xtx_watch_end(watch, broken, n, furi_hal_nfc_field_is_present());
 }

@@ -202,12 +202,42 @@ static void test_watch_frame(void) {
     CHECK(watch.seen == ScoutWatchNone && watch.bits == 0U);
 }
 
+// Lost only with the field on: a field drop looks as broken, but hides no frame
+static void test_watch_end(void) {
+    const struct {
+        ScoutWatchResult watch;
+        bool broken;
+        size_t n;
+        bool field;
+        uint8_t seen;
+        bool lost;
+    } cases[] = {
+        {{.seen = ScoutWatchNone}, false, 0, true, ScoutWatchNone, false},
+        {{.seen = ScoutWatchNone}, false, 0, false, ScoutWatchBroken, false},
+        {{.seen = ScoutWatchNone}, false, 5, true, ScoutWatchNone, true},
+        {{.seen = ScoutWatchNone}, false, 5, false, ScoutWatchBroken, false},
+        {{.seen = ScoutWatchNone}, true, 0, true, ScoutWatchBroken, true},
+        {{.seen = ScoutWatchNone}, true, 0, false, ScoutWatchBroken, false},
+        {{.seen = ScoutWatchPause}, false, 0, true, ScoutWatchPause, false},
+        {{.seen = ScoutWatchPause}, false, 0, false, ScoutWatchBroken, false},
+        {{.seen = ScoutWatchNone, .bits = 72}, false, 40, true, ScoutWatchNone, false},
+        {{.seen = ScoutWatchPause, .bits = 72}, false, 40, false, ScoutWatchPause, false},
+    };
+    for(size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); i++) {
+        const ScoutWatchResult end =
+            scout_xtx_watch_end(cases[i].watch, cases[i].broken, cases[i].n, cases[i].field);
+        if(end.seen != cases[i].seen || end.lost != cases[i].lost) printf("  case %zu\n", i);
+        CHECK(end.seen == cases[i].seen && end.lost == cases[i].lost);
+    }
+}
+
 int main(void) {
     test_select_decodes();
     test_auth_frames();
     test_bad_frames();
     test_lone();
     test_watch_frame();
+    test_watch_end();
     if(failures) {
         printf("%d failures\n", failures);
         return 1;

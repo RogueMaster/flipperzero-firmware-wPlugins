@@ -256,6 +256,18 @@ const char* const scout_kb_like_text =
     "Tags that pass and fail the same filters as this one. Only the filters it passed or "
     "failed in every run count: a ? or a 2/3 leaves the filter out.";
 
+const char* const scout_kb_uid_text =
+    "Beta: worked out from two traces.\n"
+    "The reader took the tag's UID and asked for nothing more in 10 s: no password, no key, no "
+    "filter.\n"
+    "Door opened? The UID is enough: any blank of the same card type that "
+    "takes it should work.\n"
+    "Didn't open? The UID isn't enrolled, or the reader wants another card type. It may still run "
+    "filters on a tag it wants.\n"
+    "Scan reader's sample is enrolled nowhere, so it opens nothing: use Advanced scan with your "
+    "tag's dump.\n"
+    "A Flipper taken away right after the select looks the same: hold it there until DONE.";
+
 const char* const scout_kb_about_text =
     "Emulates a key from a .nfc dump and shows which anti-clone filters the reader runs on it, "
     "then the tags that pass them.\n\n"

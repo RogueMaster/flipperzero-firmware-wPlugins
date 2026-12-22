@@ -136,3 +136,14 @@ static inline void scout_xtx_watch_frame(
         watch->before_us = (uint16_t)((rise[0] - pause_end) / SCOUT_XTX_CYCLES_PER_US);
     }
 }
+
+// How the watch ended. broken: MISO could not be read; n: the pauses in the burst after those
+// alone. A decoded frame proves the field was on; without one, the field dropping may have made
+// a pause, and with the field on, a frame may have been missed
+static inline ScoutWatchResult
+    scout_xtx_watch_end(ScoutWatchResult watch, bool broken, size_t n, bool field) {
+    const bool lost = field && !watch.bits && (broken || n);
+    if(broken || (!watch.bits && !field)) watch = (ScoutWatchResult){.seen = ScoutWatchBroken};
+    watch.lost = lost;
+    return watch;
+}
