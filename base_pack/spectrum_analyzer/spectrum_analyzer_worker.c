@@ -274,6 +274,11 @@ static void spectrum_analyzer_dwell_us(uint32_t us) {
     }
 }
 
+static uint32_t spectrum_analyzer_synthesized_frequency(uint32_t frequency) {
+    uint64_t reg = ((uint64_t)frequency * CC1101_FDIV) / CC1101_QUARTZ;
+    return (uint32_t)((reg * CC1101_QUARTZ) / CC1101_FDIV);
+}
+
 static bool spectrum_analyzer_params_changed(SpectrumAnalyzerWorker* instance, uint32_t gen) {
     return (instance->params_generation != gen) || !instance->should_work;
 }
@@ -329,8 +334,12 @@ static int32_t spectrum_analyzer_worker_thread(void* context) {
             uint32_t frequency = p.channel0_frequency + ((uint32_t)ch * p.spacing);
             instance->channel_frequency[ch] = frequency;
 
-            if(!subghz_devices_is_frequency_valid(device, frequency)) {
-                /* outside the tunable bands: no data instead of a stale reading */
+            if(!subghz_devices_is_frequency_valid(device, frequency) ||
+               !subghz_devices_is_frequency_valid(
+                   device, spectrum_analyzer_synthesized_frequency(frequency))) {
+                /* outside the tunable bands (including after CC1101 PLL quantization):
+                 * furi_hal_subghz_set_frequency_and_path() validates the synthesized
+                 * frequency and crashes if truncation drops it below a band edge */
                 instance->sweep.channel_ss[ch] = RSSI_DEC_NO_DATA;
                 continue;
             }

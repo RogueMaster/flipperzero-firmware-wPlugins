@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7
+
+- Fix crash (`SubGhz: Incorrect frequency during set.`) when scrolling across lower band edges (281 / 378 / 749 MHz): CC1101 PLL quantization truncates those exact frequencies slightly below the band floor, so validate the synthesized frequency before tuning
+
 ## 1.6
 
 - Accuracy, resolution, speed and robustness rework by @LittleHelper00 (#296):
