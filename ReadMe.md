@@ -257,6 +257,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [NFC Seader v5.0 (By bettse)](https://github.com/bettse/seader)
 - Updated: [ACRES Guardian v1.7 (By H.E. Alex Judah)](https://github.com/thelandboss/acres_guardian)
 - Updated: [Filter Scout v1.9 (By mishamyte)](https://github.com/DarkFlippers/filter-scout)
+- UL: iButton: [Cyfral keys onto RW057C+ and RW23 blanks (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1331)
 
 <a name="release"></a>
 
