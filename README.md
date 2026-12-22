@@ -30,7 +30,7 @@
 
 Нужна прошивка [Unleashed](https://github.com/DarkFlippers/unleashed-firmware) с API 88.x (проверено сборкой для unlshd-098).
 
-1. Скачайте [`dist/text_editor.fap`](dist/text_editor.fap).
+1. Скачайте [`text_editor.fap`](https://github.com/Rodov/FlipperZero-Text_Editor/releases/latest/download/text_editor.fap) последней версии. Все версии и список изменений - в [Releases](https://github.com/Rodov/FlipperZero-Text_Editor/releases).
 2. Скопируйте его на SD-карту в папку `apps/Tools`.
 3. На Flipper откройте **Apps → Tools → TXT editor**.
 
@@ -78,7 +78,9 @@ ufbt update --index-url=https://up.unleashedflip.com/directory.json
 ufbt
 ```
 
-Готовый файл появится в `dist/text_editor.fap`.
+Собранный файл появится в `dist/text_editor.fap`, в репозитории он не хранится.
+
+Выпуски собирает GitHub: метка `vX.Y` запускает `.github/workflows/release.yml`, описание берётся из `.github/release-notes/vX.Y.md`.
 
 | Файл | Что внутри |
 |---|---|
@@ -98,7 +100,7 @@ ufbt
 
 Create, view and edit files right on the Flipper Zero, as text or as HEX. Files are read in parts, so size is not limited by memory (up to 2 GB).
 
-**Install:** copy [`dist/text_editor.fap`](dist/text_editor.fap) to `apps/Tools` on the SD card. Requires [Unleashed](https://github.com/DarkFlippers/unleashed-firmware) firmware with API 88.x (built against unlshd-098).
+**Install:** download [`text_editor.fap`](https://github.com/Rodov/FlipperZero-Text_Editor/releases/latest/download/text_editor.fap) (all versions are in [Releases](https://github.com/Rodov/FlipperZero-Text_Editor/releases)) and copy it to `apps/Tools` on the SD card. Requires [Unleashed](https://github.com/DarkFlippers/unleashed-firmware) firmware with API 88.x (built against unlshd-098).
 
 **Controls**
 
