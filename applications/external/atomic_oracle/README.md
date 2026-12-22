@@ -1,10 +1,12 @@
 # ☢ Atomic Oracle
 
-**English** | [Русский](https://github.com/jfoboss/flipper-atomic-oracle/blob/99746df896cf366f4cacc4b86725a4f381dbdbde/README.ru.md)
+**English** | [Русский](README.ru.md)
 
 [![CI](https://github.com/jfoboss/flipper-atomic-oracle/actions/workflows/ci.yml/badge.svg)](https://github.com/jfoboss/flipper-atomic-oracle/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/jfoboss/flipper-atomic-oracle)](https://github.com/jfoboss/flipper-atomic-oracle/releases/latest)
 
 Flipper Zero app for the GPIO Geiger counter module: a radiation monitor and an "atomic oracle" with true randomness from radioactive decay, in a retro wasteland-terminal style.
+
+<p align="center"><img src="docs/photo.jpg" width="640" alt="Atomic Oracle running on a Flipper Zero with the @Kasiin Geiger counter board (J305 tube)"></p>
 
 A radiation monitor and a true random number generator in one app:
 
@@ -134,7 +136,7 @@ make test
 
 ## Development and releases
 
-- Changes go through pull requests to `main`. Every PR runs the tests and builds against the release and rc SDKs (`.github/workflows/ci.yml`); the built `.fap` is in the run artifacts.
+- Changes go through pull requests to `main`. Every PR runs the tests and builds against the release and rc SDKs (`.github/workflows/ci.yml`); the built `.fap` is in the run artifacts. The same CI also runs every Monday against the newest SDKs, so a firmware update that breaks the app shows up as a failed run.
 - **Release** (`.github/workflows/release.yml`) runs after a PR is merged into `main` and from the **Run workflow** button in the Actions tab. It publishes only if `fap_version` from `application.fam` has no tag yet: bump the version and add a `vX.Y:` entry at the top of `docs/changelog.md`. That entry becomes the release notes, and the `.fap` is attached.
 
 ## Publishing to the Flipper Apps Catalog

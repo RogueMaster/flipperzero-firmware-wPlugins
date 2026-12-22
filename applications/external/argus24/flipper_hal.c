@@ -60,10 +60,10 @@ void flipper_hal_init(flipper_nrf24_ctx_t* ctx, ghost_nrf24_hal_t* out_hal) {
     furi_hal_gpio_write(&gpio_ext_pb2, false);
 
     out_hal->spi_xfer = flipper_spi_xfer;
-    out_hal->set_ce   = flipper_set_ce;
+    out_hal->set_ce = flipper_set_ce;
     out_hal->delay_us = flipper_delay_us;
-    out_hal->millis   = flipper_millis;
-    out_hal->ctx      = ctx;
+    out_hal->millis = flipper_millis;
+    out_hal->ctx = ctx;
 }
 
 void flipper_hal_deinit(flipper_nrf24_ctx_t* ctx) {

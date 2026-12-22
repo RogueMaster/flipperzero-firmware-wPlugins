@@ -1,6 +1,7 @@
 # Flipper Smart IR Remote (Akıllı IR Kumanda)
 
 [![Build](https://github.com/bcanata/flipper-smart-ir-remote/actions/workflows/build.yml/badge.svg)](https://github.com/bcanata/flipper-smart-ir-remote/actions/workflows/build.yml)
+[![App Store](https://img.shields.io/badge/App_Store-iPhone-0D96F6?logo=apple&logoColor=white)](https://apps.apple.com/app/id6849606680)
 
 A universal IR remote for Flipper Zero — **TV, audio, projector and set-top box** — that works on
 **code families** (protocol + address) instead of blindly firing a list of Power codes. Once one
@@ -77,7 +78,10 @@ signing team and run on a device (the simulator has no Bluetooth; it uses a buil
 `swift test` runs the database tests and `swift run smartir all` exercises every protocol command
 from a Mac against a Flipper in Phone link mode.
 
-The app is not on the App Store. Note that the bundled databases include GPL-3.0 data (see below).
+**[Download on the App Store](https://apps.apple.com/app/id6849606680)** (free). The App Store build
+bundles only the public-domain (CC0) Flipper-IRDB databases; if the Flipper app carries the larger
+databases, the iPhone app copies them from the Flipper over Bluetooth. Website:
+[smartir.canata.dev](https://smartir.canata.dev).
 
 ## Databases (`files/*.uir`)
 
@@ -150,7 +154,7 @@ kullanılabilen bir `.ir` dosyası olarak kaydeder.
 - **Cihaz:** TV, ses sistemi, projeksiyon, uydu/kablo.
 - **Favoriler:** "★ Favorilere ekle" kumandayı `.ir` olarak kaydedip Flipper'ın favorilerine
   (Arşiv → Favoriler ile ortak) ekler; uygulamadaki *Favoriler* menüsü bunları kumanda olarak açar.
-- **Telefon bağlantısı:** iPhone uygulaması Bluetooth ile bağlanır; veritabanı ve mantık telefonda,
+- **Telefon bağlantısı:** iPhone uygulaması ([App Store](https://apps.apple.com/app/id6849606680)) Bluetooth ile bağlanır; veritabanı ve mantık telefonda,
   Flipper yalnız gönderir/dinler/kaydeder. iPhone uygulamasında favoriler, gerçek kumanda düzeni,
   marka listesi, tarama ve tanı vardır (`apple/`).
 - **Marka listesi:** Alfabetik; Sol/Sağ ile harf atlanır, OK ile yalnız o markanın kodları taranır.

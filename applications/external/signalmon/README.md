@@ -3,6 +3,8 @@
 Signalmon is an offline pixel-art creature-collecting game for Flipper Zero. Explore using compatible NFC, 125 kHz RFID, infrared and Sub-GHz signals to discover creatures, grow your collection, and unlock cosmetic forms.
 
 ![Signalmon screen previews](screens_preview_v3_240_opt.png)
+<img width="1648" height="927" alt="image" src="https://github.com/user-attachments/assets/c5338f7d-62ed-4c6b-8d8e-ce3de8f92781" />
+
 
 ## Gameplay
 

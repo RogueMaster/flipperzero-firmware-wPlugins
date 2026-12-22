@@ -8,9 +8,9 @@ extern "C" {
 #endif
 
 typedef struct {
-    uint8_t enc_key[32];                /* ChaCha20 encryption key */
-    uint8_t mac_key[16];                /* SipHash-2-4 authentication key */
-    uint8_t rf_addr[5];                 /* 5-byte sanitized nRF24 Enhanced ShockBurst pipe address */
+    uint8_t enc_key[32]; /* ChaCha20 encryption key */
+    uint8_t mac_key[16]; /* SipHash-2-4 authentication key */
+    uint8_t rf_addr[5]; /* 5-byte sanitized nRF24 Enhanced ShockBurst pipe address */
     uint8_t hop_table[GHOST_HOP_COUNT]; /* 16 passphrase-derived ISM channels (2..80) */
 } ghost_room_profile_t;
 

@@ -24,9 +24,9 @@ typedef struct {
 /* Beacon payload (fits inside 19-byte frame payload) */
 typedef struct {
     uint8_t device_kind;
-    uint8_t tx_power;     /* 0..3 (-18, -12, -6, 0 dBm) for proximity/foxhunt */
+    uint8_t tx_power; /* 0..3 (-18, -12, -6, 0 dBm) for proximity/foxhunt */
     uint16_t caps_mask;
-    char callsign[12];    /* Up to 11 chars + null terminator */
+    char callsign[12]; /* Up to 11 chars + null terminator */
     uint32_t uptime_s;
 } ghost_beacon_t;
 
@@ -40,17 +40,17 @@ typedef struct {
 
 /* AirBridge command payload (Phase 2 remote hardware triggers) */
 typedef struct {
-    uint8_t subsys;       /* ghost_airbridge_subsys_t */
+    uint8_t subsys; /* ghost_airbridge_subsys_t */
     uint8_t action_id;
-    uint8_t arg_len;      /* 0..16 */
+    uint8_t arg_len; /* 0..16 */
     uint8_t args[16];
 } ghost_airbridge_cmd_t;
 
 /* AirBridge response payload */
 typedef struct {
     uint32_t cmd_seq;
-    uint8_t status;       /* ghost_airbridge_status_t */
-    uint8_t detail_len;   /* 0..13 */
+    uint8_t status; /* ghost_airbridge_status_t */
+    uint8_t detail_len; /* 0..13 */
     uint8_t detail[13];
 } ghost_airbridge_resp_t;
 
@@ -106,16 +106,23 @@ bool ghost_beacon_decode(const uint8_t* in, uint8_t len, ghost_beacon_t* out);
 uint8_t ghost_ack_encode(const ghost_ack_t* a, uint8_t out[GHOST_FRAG_DATA_MAX]);
 bool ghost_ack_decode(const uint8_t* in, uint8_t len, ghost_ack_t* out);
 
-uint8_t ghost_airbridge_cmd_encode(const ghost_airbridge_cmd_t* cmd, uint8_t out[GHOST_FRAG_DATA_MAX]);
+uint8_t
+    ghost_airbridge_cmd_encode(const ghost_airbridge_cmd_t* cmd, uint8_t out[GHOST_FRAG_DATA_MAX]);
 bool ghost_airbridge_cmd_decode(const uint8_t* in, uint8_t len, ghost_airbridge_cmd_t* out);
 
-uint8_t ghost_airbridge_resp_encode(const ghost_airbridge_resp_t* resp, uint8_t out[GHOST_FRAG_DATA_MAX]);
+uint8_t ghost_airbridge_resp_encode(
+    const ghost_airbridge_resp_t* resp,
+    uint8_t out[GHOST_FRAG_DATA_MAX]);
 bool ghost_airbridge_resp_decode(const uint8_t* in, uint8_t len, ghost_airbridge_resp_t* out);
 
 /* Replay cache */
 void ghost_replay_init(ghost_replay_cache_t* cache);
 /* Returns true if frame is NEW (and inserts it); false if duplicate/replay */
-bool ghost_replay_check_and_add(ghost_replay_cache_t* cache, uint8_t src_id, uint32_t seq_nonce, uint8_t frag_idx);
+bool ghost_replay_check_and_add(
+    ghost_replay_cache_t* cache,
+    uint8_t src_id,
+    uint32_t seq_nonce,
+    uint8_t frag_idx);
 
 /* Reassembler */
 void ghost_reasm_init(ghost_reassembler_t* reasm);

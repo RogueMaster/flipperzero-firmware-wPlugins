@@ -39,23 +39,26 @@ void ghost_xn297_build_packet(
 typedef struct {
     uint8_t tx_id[4];
     uint16_t throttle; /* 0..1023 */
-    uint16_t yaw;      /* 0..1023 */
-    uint16_t pitch;    /* 0..1023 */
-    uint16_t roll;     /* 0..1023 */
+    uint16_t yaw; /* 0..1023 */
+    uint16_t pitch; /* 0..1023 */
+    uint16_t roll; /* 0..1023 */
     bool bind;
     bool flip;
     bool headless;
 } ghost_bayang_ctrl_t;
 
-bool ghost_phantom_send_bayang(ghost_nrf24_t* dev, const ghost_bayang_ctrl_t* ctrl, uint8_t hop_step);
+bool ghost_phantom_send_bayang(
+    ghost_nrf24_t* dev,
+    const ghost_bayang_ctrl_t* ctrl,
+    uint8_t hop_step);
 
 /* MiLight / MiBoxer RGBW 2.4 GHz smart bulb commands */
 typedef enum {
-    GHOST_MILIGHT_ALL_ON    = 0x01,
-    GHOST_MILIGHT_ALL_OFF   = 0x02,
-    GHOST_MILIGHT_COLOR     = 0x0F,
-    GHOST_MILIGHT_BRIGHT    = 0x0E,
-    GHOST_MILIGHT_DISCO     = 0x0D,
+    GHOST_MILIGHT_ALL_ON = 0x01,
+    GHOST_MILIGHT_ALL_OFF = 0x02,
+    GHOST_MILIGHT_COLOR = 0x0F,
+    GHOST_MILIGHT_BRIGHT = 0x0E,
+    GHOST_MILIGHT_DISCO = 0x0D,
     GHOST_MILIGHT_WHITE_ALL = 0x11,
 } ghost_milight_cmd_t;
 
@@ -68,7 +71,11 @@ bool ghost_phantom_send_milight(
     uint8_t seq);
 
 /* Travis Goodspeed pseudo-promiscuous 2.4 GHz raw packet sniffer (2-byte 0x00AA/0x0055 sync) */
-void ghost_phantom_sniffer_enter(ghost_nrf24_t* dev, uint8_t channel, ghost_data_rate_t rate, bool sync_55);
+void ghost_phantom_sniffer_enter(
+    ghost_nrf24_t* dev,
+    uint8_t channel,
+    ghost_data_rate_t rate,
+    bool sync_55);
 bool ghost_phantom_sniffer_poll(ghost_nrf24_t* dev, uint8_t out_raw[32]);
 
 #ifdef __cplusplus

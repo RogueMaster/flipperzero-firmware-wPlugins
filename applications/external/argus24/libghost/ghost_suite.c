@@ -4,25 +4,20 @@
 
 /* ==================== 1. IMA-ADPCM 4-bit Voice Codec ==================== */
 
-static const int8_t k_ima_index_table[16] = {
-    -1, -1, -1, -1, 2, 4, 6, 8,
-    -1, -1, -1, -1, 2, 4, 6, 8
-};
+static const int8_t k_ima_index_table[16] =
+    {-1, -1, -1, -1, 2, 4, 6, 8, -1, -1, -1, -1, 2, 4, 6, 8};
 
 static const uint16_t k_ima_step_table[89] = {
-    7, 8, 9, 10, 11, 12, 13, 14, 16, 17,
-    19, 21, 23, 25, 28, 31, 34, 37, 41, 45,
-    50, 55, 60, 66, 73, 80, 88, 97, 107, 118,
-    130, 143, 157, 173, 190, 209, 230, 253, 279, 307,
-    337, 371, 408, 449, 494, 544, 598, 658, 724, 796,
-    876, 963, 1060, 1166, 1282, 1411, 1552, 1707, 1878, 2066,
-    2272, 2499, 2749, 3024, 3327, 3660, 4026, 4428, 4871, 5358,
-    5894, 6484, 7132, 7845, 8630, 9493, 10442, 11487, 12635, 13899,
-    15289, 16818, 18500, 20350, 22385, 24623, 27086, 29794, 32767
-};
+    7,     8,     9,     10,    11,    12,    13,    14,    16,    17,    19,   21,    23,
+    25,    28,    31,    34,    37,    41,    45,    50,    55,    60,    66,   73,    80,
+    88,    97,    107,   118,   130,   143,   157,   173,   190,   209,   230,  253,   279,
+    307,   337,   371,   408,   449,   494,   544,   598,   658,   724,   796,  876,   963,
+    1060,  1166,  1282,  1411,  1552,  1707,  1878,  2066,  2272,  2499,  2749, 3024,  3327,
+    3660,  4026,  4428,  4871,  5358,  5894,  6484,  7132,  7845,  8630,  9493, 10442, 11487,
+    12635, 13899, 15289, 16818, 18500, 20350, 22385, 24623, 27086, 29794, 32767};
 
 void ghost_adpcm_init(ghost_adpcm_state_t* st) {
-    st->predictor  = 0;
+    st->predictor = 0;
     st->step_index = 0;
 }
 
@@ -107,14 +102,14 @@ bool ghost_adpcm_decode_frame(
     if(!payload || !out_pcm || len < GHOST_FRAG_DATA_MAX) return false;
 
     ghost_adpcm_state_t st;
-    st.predictor  = (int16_t)((uint16_t)payload[0] | ((uint16_t)payload[1] << 8));
+    st.predictor = (int16_t)((uint16_t)payload[0] | ((uint16_t)payload[1] << 8));
     st.step_index = (int8_t)payload[2];
     if(st.step_index < 0) st.step_index = 0;
     if(st.step_index > 88) st.step_index = 88;
 
     for(size_t i = 0; i < GHOST_ADPCM_SAMPLES_PER_FRAME; i += 2u) {
         uint8_t byte = payload[3u + (i >> 1)];
-        out_pcm[i]      = ima_decode_sample(&st, (uint8_t)(byte & 0x0Fu));
+        out_pcm[i] = ima_decode_sample(&st, (uint8_t)(byte & 0x0Fu));
         out_pcm[i + 1u] = ima_decode_sample(&st, (uint8_t)((byte >> 4) & 0x0Fu));
     }
     return true;
@@ -133,9 +128,9 @@ uint8_t ghost_fax_encode_chunk(const ghost_fax_chunk_t* c, uint8_t out[GHOST_FRA
 bool ghost_fax_decode_chunk(const uint8_t* in, uint8_t len, ghost_fax_chunk_t* out) {
     if(!in || !out || len < GHOST_FRAG_DATA_MAX) return false;
     if(in[1] >= GHOST_FAX_TOTAL_CHUNKS) return false;
-    out->fax_id    = in[0];
+    out->fax_id = in[0];
     out->chunk_idx = in[1];
-    out->flags     = in[2];
+    out->flags = in[2];
     memcpy(out->data, in + 3, GHOST_FAX_CHUNK_DATA);
     return true;
 }
@@ -148,8 +143,10 @@ void ghost_fax_set_pixel(uint8_t fb[GHOST_FAX_BYTES], uint8_t x, uint8_t y, bool
     if(x >= GHOST_FAX_WIDTH || y >= GHOST_FAX_HEIGHT) return;
     size_t idx = (size_t)y * (GHOST_FAX_WIDTH / 8u) + (x >> 3);
     uint8_t mask = (uint8_t)(0x80u >> (x & 7u));
-    if(on) fb[idx] |= mask;
-    else   fb[idx] &= (uint8_t)(~mask);
+    if(on)
+        fb[idx] |= mask;
+    else
+        fb[idx] &= (uint8_t)(~mask);
 }
 
 bool ghost_fax_get_pixel(const uint8_t fb[GHOST_FAX_BYTES], uint8_t x, uint8_t y) {
@@ -178,10 +175,13 @@ void ghost_fax_dither_gray(uint8_t* gray_128x64, uint8_t out_fb[GHOST_FAX_BYTES]
                 gray_128x64[pos + 1] = clamp_u8((int)gray_128x64[pos + 1] + (err * 7) / 16);
             if(y + 1 < (int)GHOST_FAX_HEIGHT) {
                 if(x > 0)
-                    gray_128x64[pos + (int)GHOST_FAX_WIDTH - 1] = clamp_u8((int)gray_128x64[pos + (int)GHOST_FAX_WIDTH - 1] + (err * 3) / 16);
-                gray_128x64[pos + (int)GHOST_FAX_WIDTH] = clamp_u8((int)gray_128x64[pos + (int)GHOST_FAX_WIDTH] + (err * 5) / 16);
+                    gray_128x64[pos + (int)GHOST_FAX_WIDTH - 1] = clamp_u8(
+                        (int)gray_128x64[pos + (int)GHOST_FAX_WIDTH - 1] + (err * 3) / 16);
+                gray_128x64[pos + (int)GHOST_FAX_WIDTH] =
+                    clamp_u8((int)gray_128x64[pos + (int)GHOST_FAX_WIDTH] + (err * 5) / 16);
                 if(x + 1 < (int)GHOST_FAX_WIDTH)
-                    gray_128x64[pos + (int)GHOST_FAX_WIDTH + 1] = clamp_u8((int)gray_128x64[pos + (int)GHOST_FAX_WIDTH + 1] + err / 16);
+                    gray_128x64[pos + (int)GHOST_FAX_WIDTH + 1] =
+                        clamp_u8((int)gray_128x64[pos + (int)GHOST_FAX_WIDTH + 1] + err / 16);
             }
         }
     }
@@ -200,8 +200,7 @@ void ghost_fax_draw_ghost_stamp(uint8_t fb[GHOST_FAX_BYTES]) {
         ".############.",
         ".###..##..###.",
         ".##...##...##.",
-        ".#..........#."
-    };
+        ".#..........#."};
     ghost_fax_clear(fb);
     /* Border frame */
     for(uint8_t x = 2; x < 126; x++) {
@@ -218,7 +217,8 @@ void ghost_fax_draw_ghost_stamp(uint8_t fb[GHOST_FAX_BYTES]) {
             if(k_art[r][c] == '#') {
                 for(int dy = 0; dy < 3; dy++) {
                     for(int dx = 0; dx < 3; dx++) {
-                        ghost_fax_set_pixel(fb, (uint8_t)(43 + c * 3 + dx), (uint8_t)(14 + r * 3 + dy), true);
+                        ghost_fax_set_pixel(
+                            fb, (uint8_t)(43 + c * 3 + dx), (uint8_t)(14 + r * 3 + dy), true);
                     }
                 }
             }
@@ -228,7 +228,8 @@ void ghost_fax_draw_ghost_stamp(uint8_t fb[GHOST_FAX_BYTES]) {
 
 static size_t suite_strnlen(const char* s, size_t max_len) {
     size_t n = 0u;
-    while(n < max_len && s[n] != '\0') n++;
+    while(n < max_len && s[n] != '\0')
+        n++;
     return n;
 }
 
@@ -248,7 +249,7 @@ bool ghost_streetpass_decode(const uint8_t* in, uint8_t len, ghost_streetpass_t*
     if(!in || !out || len < 15u) return false;
     memset(out, 0, sizeof(*out));
     out->badge_id = (uint16_t)in[0] | ((uint16_t)in[1] << 8);
-    out->icon_id  = in[2];
+    out->icon_id = in[2];
     memcpy(out->callsign, in + 3, 11u);
     out->callsign[11] = '\0';
     size_t tlen = (len > 15u) ? (size_t)(len - 15u) : 0u;
@@ -289,7 +290,7 @@ void ghost_geiger_sweep(ghost_nrf24_t* radio, ghost_geiger_reading_t* out) {
     ghost_nrf24_set_channel(radio, saved_ch);
     ghost_nrf24_start_rx(radio);
 
-    out->busy_count   = total_hits;
+    out->busy_count = total_hits;
     out->peak_channel = peak_ch;
     /* Scale 0..30 hits nicely into 0..100% energy */
     uint32_t pct = ((uint32_t)total_hits * 100u) / 30u;
@@ -304,8 +305,13 @@ void ghost_foxhunt_init(ghost_foxhunt_tracker_t* tr, uint8_t target_id) {
     tr->target_id = target_id;
 }
 
-void ghost_foxhunt_record(ghost_foxhunt_tracker_t* tr, uint8_t src_id, uint8_t tx_power, uint32_t now_ms) {
-    if(tr->target_id != 0u && tr->target_id != GHOST_ADDR_BROADCAST && tr->target_id != src_id) return;
+void ghost_foxhunt_record(
+    ghost_foxhunt_tracker_t* tr,
+    uint8_t src_id,
+    uint8_t tx_power,
+    uint32_t now_ms) {
+    if(tr->target_id != 0u && tr->target_id != GHOST_ADDR_BROADCAST && tr->target_id != src_id)
+        return;
     if(tx_power > 3u) tx_power = 3u;
     tr->last_seen_ms[tx_power] = (now_ms == 0u) ? 1u : now_ms;
     if(tr->hit_counts[tx_power] < 255u) tr->hit_counts[tx_power]++;
@@ -321,7 +327,7 @@ uint8_t ghost_foxhunt_score(ghost_foxhunt_tracker_t* tr, uint32_t now_ms) {
      *   Hearing   0 dBm (pwr 3) -> far         (+14)
      * Entries decay after 6 seconds without a hit.
      */
-    static const uint8_t weights[4] = { 40u, 28u, 18u, 14u };
+    static const uint8_t weights[4] = {40u, 28u, 18u, 14u};
     uint16_t score = 0u;
     for(int p = 0; p < 4; p++) {
         if(tr->last_seen_ms[p] == 0u) continue;
@@ -350,23 +356,20 @@ uint8_t ghost_synth_encode(const ghost_synth_event_t* ev, uint8_t out[GHOST_FRAG
 
 bool ghost_synth_decode(const uint8_t* in, uint8_t len, ghost_synth_event_t* out) {
     if(!in || !out || len < 6u) return false;
-    out->op       = in[0];
-    out->channel  = in[1];
-    out->note     = in[2];
+    out->op = in[0];
+    out->channel = in[1];
+    out->note = in[2];
     out->velocity = in[3];
-    out->dur_ms   = (uint16_t)in[4] | ((uint16_t)in[5] << 8);
+    out->dur_ms = (uint16_t)in[4] | ((uint16_t)in[5] << 8);
     return true;
 }
 
 /* Exact equal-temperament frequencies for MIDI notes 36 (C2) .. 96 (C7) */
 static const uint16_t k_midi_hz[61] = {
-    65, 69, 73, 78, 82, 87, 92, 98, 104, 110, 117, 123,
-    131, 139, 147, 156, 165, 175, 185, 196, 208, 220, 233, 247,
-    262, 277, 294, 311, 330, 349, 370, 392, 415, 440, 466, 494,
-    523, 554, 587, 622, 659, 698, 740, 784, 831, 880, 932, 988,
-    1047, 1109, 1175, 1245, 1319, 1397, 1480, 1568, 1661, 1760, 1865, 1976,
-    2093
-};
+    65,   69,   73,   78,   82,   87,   92,   98,   104,  110,  117,  123,  131, 139, 147, 156,
+    165,  175,  185,  196,  208,  220,  233,  247,  262,  277,  294,  311,  330, 349, 370, 392,
+    415,  440,  466,  494,  523,  554,  587,  622,  659,  698,  740,  784,  831, 880, 932, 988,
+    1047, 1109, 1175, 1245, 1319, 1397, 1480, 1568, 1661, 1760, 1865, 1976, 2093};
 
 uint16_t ghost_midi_to_hz(uint8_t midi_note) {
     if(midi_note < 36u) midi_note = 36u;
@@ -386,8 +389,8 @@ uint8_t ghost_deaddrop_encode(const ghost_deaddrop_pkt_t* p, uint8_t out[GHOST_F
 
 bool ghost_deaddrop_decode(const uint8_t* in, uint8_t len, ghost_deaddrop_pkt_t* out) {
     if(!in || !out || len < 7u) return false;
-    out->op            = in[0];
-    out->last_seen_id  = ghost_load32_le(in + 1);
+    out->op = in[0];
+    out->last_seen_id = ghost_load32_le(in + 1);
     out->pending_count = (uint16_t)in[5] | ((uint16_t)in[6] << 8);
     return true;
 }

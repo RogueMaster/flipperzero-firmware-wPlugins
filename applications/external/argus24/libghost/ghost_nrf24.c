@@ -7,15 +7,15 @@ static void nrf_cmd_only(ghost_nrf24_t* dev, uint8_t cmd) {
 }
 
 uint8_t ghost_nrf24_read_reg(ghost_nrf24_t* dev, uint8_t reg) {
-    uint8_t tx[2] = { (uint8_t)(NRF24_CMD_R_REGISTER | (reg & 0x1Fu)), NRF24_CMD_NOP };
-    uint8_t rx[2] = { 0, 0 };
+    uint8_t tx[2] = {(uint8_t)(NRF24_CMD_R_REGISTER | (reg & 0x1Fu)), NRF24_CMD_NOP};
+    uint8_t rx[2] = {0, 0};
     dev->hal.spi_xfer(dev->hal.ctx, tx, rx, 2u);
     return rx[1];
 }
 
 void ghost_nrf24_write_reg(ghost_nrf24_t* dev, uint8_t reg, uint8_t val) {
-    uint8_t tx[2] = { (uint8_t)(NRF24_CMD_W_REGISTER | (reg & 0x1Fu)), val };
-    uint8_t rx[2] = { 0, 0 };
+    uint8_t tx[2] = {(uint8_t)(NRF24_CMD_W_REGISTER | (reg & 0x1Fu)), val};
+    uint8_t rx[2] = {0, 0};
     dev->hal.spi_xfer(dev->hal.ctx, tx, rx, 2u);
 }
 
@@ -68,31 +68,35 @@ bool ghost_nrf24_init(
         return false;
     }
 
-    dev->channel   = channel;
+    dev->channel = channel;
     dev->data_rate = rate;
-    dev->tx_power  = pwr;
-    dev->auto_ack  = true;
+    dev->tx_power = pwr;
+    dev->auto_ack = true;
     memcpy(dev->addr, addr, 5u);
 
     /* 2-byte CRC, PWR_UP, Standby-I */
-    ghost_nrf24_write_reg(dev, NRF24_REG_CONFIG, NRF24_CFG_EN_CRC | NRF24_CFG_CRCO_2B | NRF24_CFG_PWR_UP);
+    ghost_nrf24_write_reg(
+        dev, NRF24_REG_CONFIG, NRF24_CFG_EN_CRC | NRF24_CFG_CRCO_2B | NRF24_CFG_PWR_UP);
     dev->hal.delay_us(dev->hal.ctx, 2000u); /* Tpd2stby (1.5 ms) */
 
-    ghost_nrf24_write_reg(dev, NRF24_REG_EN_AA, 0x01u);      /* Auto-ACK on pipe 0 */
-    ghost_nrf24_write_reg(dev, NRF24_REG_EN_RXADDR, 0x01u);  /* Enable pipe 0 */
-    ghost_nrf24_write_reg(dev, NRF24_REG_SETUP_AW, 0x03u);   /* 5-byte address width */
-    ghost_nrf24_write_reg(dev, NRF24_REG_SETUP_RETR, 0x02u); /* 250us ARD, 2 retries (fast FHSS sweep) */
+    ghost_nrf24_write_reg(dev, NRF24_REG_EN_AA, 0x01u); /* Auto-ACK on pipe 0 */
+    ghost_nrf24_write_reg(dev, NRF24_REG_EN_RXADDR, 0x01u); /* Enable pipe 0 */
+    ghost_nrf24_write_reg(dev, NRF24_REG_SETUP_AW, 0x03u); /* 5-byte address width */
+    ghost_nrf24_write_reg(
+        dev, NRF24_REG_SETUP_RETR, 0x02u); /* 250us ARD, 2 retries (fast FHSS sweep) */
     ghost_nrf24_write_reg(dev, NRF24_REG_RF_CH, (uint8_t)(channel & 0x7Fu));
     ghost_nrf24_write_reg(dev, NRF24_REG_RF_SETUP, encode_rf_setup(rate, pwr));
     ghost_nrf24_write_reg(dev, NRF24_REG_DYNPD, 0x00u);
-    ghost_nrf24_write_reg(dev, NRF24_REG_FEATURE, 0x01u);    /* Enable EN_DYN_ACK for W_TX_PAYLOAD_NOACK */
+    ghost_nrf24_write_reg(
+        dev, NRF24_REG_FEATURE, 0x01u); /* Enable EN_DYN_ACK for W_TX_PAYLOAD_NOACK */
     ghost_nrf24_write_reg(dev, NRF24_REG_RX_PW_P0, GHOST_FRAME_SIZE);
 
     ghost_nrf24_write_reg_buf(dev, NRF24_REG_RX_ADDR_P0, addr, 5u);
     ghost_nrf24_write_reg_buf(dev, NRF24_REG_TX_ADDR, addr, 5u);
 
     /* Clear flags and FIFOs */
-    ghost_nrf24_write_reg(dev, NRF24_REG_STATUS, NRF24_STATUS_RX_DR | NRF24_STATUS_TX_DS | NRF24_STATUS_MAX_RT);
+    ghost_nrf24_write_reg(
+        dev, NRF24_REG_STATUS, NRF24_STATUS_RX_DR | NRF24_STATUS_TX_DS | NRF24_STATUS_MAX_RT);
     ghost_nrf24_flush_tx(dev);
     ghost_nrf24_flush_rx(dev);
 
@@ -139,7 +143,9 @@ void ghost_nrf24_flush_tx(ghost_nrf24_t* dev) {
 }
 
 void ghost_nrf24_start_rx(ghost_nrf24_t* dev) {
-    ghost_nrf24_write_reg(dev, NRF24_REG_CONFIG,
+    ghost_nrf24_write_reg(
+        dev,
+        NRF24_REG_CONFIG,
         NRF24_CFG_EN_CRC | NRF24_CFG_CRCO_2B | NRF24_CFG_PWR_UP | NRF24_CFG_PRIM_RX);
     dev->hal.set_ce(dev->hal.ctx, true);
     dev->hal.delay_us(dev->hal.ctx, 135u); /* Tstby2a */
@@ -151,8 +157,8 @@ void ghost_nrf24_stop_rx(ghost_nrf24_t* dev) {
 
 bool ghost_nrf24_tx_packet(ghost_nrf24_t* dev, const uint8_t data[GHOST_FRAME_SIZE], bool wait_ack) {
     dev->hal.set_ce(dev->hal.ctx, false);
-    ghost_nrf24_write_reg(dev, NRF24_REG_CONFIG,
-        NRF24_CFG_EN_CRC | NRF24_CFG_CRCO_2B | NRF24_CFG_PWR_UP);
+    ghost_nrf24_write_reg(
+        dev, NRF24_REG_CONFIG, NRF24_CFG_EN_CRC | NRF24_CFG_CRCO_2B | NRF24_CFG_PWR_UP);
     ghost_nrf24_write_reg(dev, NRF24_REG_STATUS, NRF24_STATUS_TX_DS | NRF24_STATUS_MAX_RT);
     ghost_nrf24_flush_tx(dev);
 
@@ -258,14 +264,15 @@ bool ghost_nrf24_self_test(ghost_nrf24_t* dev, ghost_hw_selftest_t* out_report) 
     out_report->reg_rw_ok = (r1 && r2);
 
     /* Test 5-byte TX_ADDR write/readback */
-    const uint8_t probe[5] = { 'G', 'H', 'O', 'S', 'T' };
-    uint8_t readback[5] = { 0 };
+    const uint8_t probe[5] = {'G', 'H', 'O', 'S', 'T'};
+    uint8_t readback[5] = {0};
     ghost_nrf24_write_reg_buf(dev, NRF24_REG_TX_ADDR, probe, 5u);
     ghost_nrf24_read_reg_buf(dev, NRF24_REG_TX_ADDR, readback, 5u);
     out_report->addr_rw_ok = (memcmp(probe, readback, 5u) == 0);
 
     /* Test PWR_UP bit */
-    ghost_nrf24_write_reg(dev, NRF24_REG_CONFIG, NRF24_CFG_EN_CRC | NRF24_CFG_CRCO_2B | NRF24_CFG_PWR_UP);
+    ghost_nrf24_write_reg(
+        dev, NRF24_REG_CONFIG, NRF24_CFG_EN_CRC | NRF24_CFG_CRCO_2B | NRF24_CFG_PWR_UP);
     dev->hal.delay_us(dev->hal.ctx, 2000u);
     uint8_t cfg = ghost_nrf24_read_reg(dev, NRF24_REG_CONFIG);
     out_report->config_byte = cfg;
@@ -285,5 +292,6 @@ bool ghost_nrf24_self_test(ghost_nrf24_t* dev, ghost_hw_selftest_t* out_report) 
         ghost_nrf24_start_rx(dev);
     }
 
-    return out_report->spi_alive && out_report->reg_rw_ok && out_report->addr_rw_ok && out_report->pwr_up_ok;
+    return out_report->spi_alive && out_report->reg_rw_ok && out_report->addr_rw_ok &&
+           out_report->pwr_up_ok;
 }

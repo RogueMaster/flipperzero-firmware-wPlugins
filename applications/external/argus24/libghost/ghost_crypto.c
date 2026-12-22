@@ -2,9 +2,7 @@
 #include <string.h>
 
 uint32_t ghost_load32_le(const uint8_t* p) {
-    return ((uint32_t)p[0]) |
-           ((uint32_t)p[1] << 8) |
-           ((uint32_t)p[2] << 16) |
+    return ((uint32_t)p[0]) | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) |
            ((uint32_t)p[3] << 24);
 }
 
@@ -16,8 +14,7 @@ void ghost_store32_le(uint8_t* p, uint32_t v) {
 }
 
 uint64_t ghost_load64_le(const uint8_t* p) {
-    return ((uint64_t)ghost_load32_le(p)) |
-           ((uint64_t)ghost_load32_le(p + 4) << 32);
+    return ((uint64_t)ghost_load32_le(p)) | ((uint64_t)ghost_load32_le(p + 4) << 32);
 }
 
 void ghost_store64_le(uint8_t* p, uint64_t v) {
@@ -40,10 +37,18 @@ static inline uint32_t rotl32(uint32_t v, int n) {
 }
 
 static inline void chacha_qr(uint32_t* s, int a, int b, int c, int d) {
-    s[a] += s[b]; s[d] ^= s[a]; s[d] = rotl32(s[d], 16);
-    s[c] += s[d]; s[b] ^= s[c]; s[b] = rotl32(s[b], 12);
-    s[a] += s[b]; s[d] ^= s[a]; s[d] = rotl32(s[d], 8);
-    s[c] += s[d]; s[b] ^= s[c]; s[b] = rotl32(s[b], 7);
+    s[a] += s[b];
+    s[d] ^= s[a];
+    s[d] = rotl32(s[d], 16);
+    s[c] += s[d];
+    s[b] ^= s[c];
+    s[b] = rotl32(s[b], 12);
+    s[a] += s[b];
+    s[d] ^= s[a];
+    s[d] = rotl32(s[d], 8);
+    s[c] += s[d];
+    s[b] ^= s[c];
+    s[b] = rotl32(s[b], 7);
 }
 
 static void chacha20_block(
@@ -54,10 +59,10 @@ static void chacha20_block(
     uint32_t state[16];
     uint32_t working[16];
 
-    state[0]  = 0x61707865u; /* "expa" */
-    state[1]  = 0x3320646eu; /* "nd 3" */
-    state[2]  = 0x79622d32u; /* "2-by" */
-    state[3]  = 0x6b206574u; /* "te k" */
+    state[0] = 0x61707865u; /* "expa" */
+    state[1] = 0x3320646eu; /* "nd 3" */
+    state[2] = 0x79622d32u; /* "2-by" */
+    state[3] = 0x6b206574u; /* "te k" */
     for(int i = 0; i < 8; i++) {
         state[4 + i] = ghost_load32_le(key + (size_t)i * 4u);
     }
@@ -69,15 +74,15 @@ static void chacha20_block(
     memcpy(working, state, sizeof(state));
     for(int i = 0; i < 10; i++) {
         /* Column rounds */
-        chacha_qr(working, 0, 4,  8, 12);
-        chacha_qr(working, 1, 5,  9, 13);
+        chacha_qr(working, 0, 4, 8, 12);
+        chacha_qr(working, 1, 5, 9, 13);
         chacha_qr(working, 2, 6, 10, 14);
         chacha_qr(working, 3, 7, 11, 15);
         /* Diagonal rounds */
         chacha_qr(working, 0, 5, 10, 15);
         chacha_qr(working, 1, 6, 11, 12);
-        chacha_qr(working, 2, 7,  8, 13);
-        chacha_qr(working, 3, 4,  9, 14);
+        chacha_qr(working, 2, 7, 8, 13);
+        chacha_qr(working, 3, 4, 9, 14);
     }
 
     for(int i = 0; i < 16; i++) {
@@ -110,16 +115,22 @@ static inline uint64_t rotl64(uint64_t v, int n) {
     return (v << n) | (v >> (64 - n));
 }
 
-#define SIPROUND()                          \
-    do {                                    \
-        v0 += v1; v1 = rotl64(v1, 13);      \
-        v1 ^= v0; v0 = rotl64(v0, 32);      \
-        v2 += v3; v3 = rotl64(v3, 16);      \
-        v3 ^= v2;                           \
-        v0 += v3; v3 = rotl64(v3, 21);      \
-        v3 ^= v0;                           \
-        v2 += v1; v1 = rotl64(v1, 17);      \
-        v1 ^= v2; v2 = rotl64(v2, 32);      \
+#define SIPROUND()           \
+    do {                     \
+        v0 += v1;            \
+        v1 = rotl64(v1, 13); \
+        v1 ^= v0;            \
+        v0 = rotl64(v0, 32); \
+        v2 += v3;            \
+        v3 = rotl64(v3, 16); \
+        v3 ^= v2;            \
+        v0 += v3;            \
+        v3 = rotl64(v3, 21); \
+        v3 ^= v0;            \
+        v2 += v1;            \
+        v1 = rotl64(v1, 17); \
+        v1 ^= v2;            \
+        v2 = rotl64(v2, 32); \
     } while(0)
 
 uint64_t ghost_siphash24(const uint8_t key[16], const uint8_t* data, size_t len) {
@@ -142,14 +153,22 @@ uint64_t ghost_siphash24(const uint8_t key[16], const uint8_t* data, size_t len)
     uint64_t b = ((uint64_t)(len & 0xFFu)) << 56;
     const uint8_t* rem = data + full_blocks * 8u;
     switch(len & 7u) {
-        case 7: b |= ((uint64_t)rem[6]) << 48; /* fallthrough */
-        case 6: b |= ((uint64_t)rem[5]) << 40; /* fallthrough */
-        case 5: b |= ((uint64_t)rem[4]) << 32; /* fallthrough */
-        case 4: b |= ((uint64_t)rem[3]) << 24; /* fallthrough */
-        case 3: b |= ((uint64_t)rem[2]) << 16; /* fallthrough */
-        case 2: b |= ((uint64_t)rem[1]) << 8;  /* fallthrough */
-        case 1: b |= ((uint64_t)rem[0]);       /* fallthrough */
-        default: break;
+    case 7:
+        b |= ((uint64_t)rem[6]) << 48; /* fallthrough */
+    case 6:
+        b |= ((uint64_t)rem[5]) << 40; /* fallthrough */
+    case 5:
+        b |= ((uint64_t)rem[4]) << 32; /* fallthrough */
+    case 4:
+        b |= ((uint64_t)rem[3]) << 24; /* fallthrough */
+    case 3:
+        b |= ((uint64_t)rem[2]) << 16; /* fallthrough */
+    case 2:
+        b |= ((uint64_t)rem[1]) << 8; /* fallthrough */
+    case 1:
+        b |= ((uint64_t)rem[0]); /* fallthrough */
+    default:
+        break;
     }
 
     v3 ^= b;
@@ -177,13 +196,11 @@ static uint8_t sanitize_rf_addr_byte(uint8_t b) {
 }
 
 void ghost_kdf_room(const char* passphrase, ghost_room_profile_t* out_profile) {
-    static const uint8_t init_seed[32] = {
-        'G','H','O','S','T','P','A','G','E','R','-','V','1','-','R','O',
-        'O','M','-','K','D','F','-','S','E','E','D','-','2','0','2','6'
-    };
+    static const uint8_t init_seed[32] = {'G', 'H', 'O', 'S', 'T', 'P', 'A', 'G', 'E', 'R', '-',
+                                          'V', '1', '-', 'R', 'O', 'O', 'M', '-', 'K', 'D', 'F',
+                                          '-', 'S', 'E', 'E', 'D', '-', '2', '0', '2', '6'};
     static const uint8_t derive_nonce[12] = {
-        'G','H','O','S','T','-','D','E','R','I','V','E'
-    };
+        'G', 'H', 'O', 'S', 'T', '-', 'D', 'E', 'R', 'I', 'V', 'E'};
 
     uint8_t seed[32];
     uint8_t block[64];

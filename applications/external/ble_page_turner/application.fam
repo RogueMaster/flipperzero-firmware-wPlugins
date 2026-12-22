@@ -5,7 +5,11 @@ App(
     entry_point="ble_page_turner_app",
     stack_size=4 * 1024,
     fap_icon="ble_page_turner.png",
-    sources=["ble_page_turner.c", "bpt_profile.c"],
+    sources=[
+        "*.c*",
+        "!materials",
+        "!refs",
+    ],
     fap_category="Bluetooth",
     fap_author="guidovicino",
     fap_weburl="https://github.com/guidovicino/flipper-ble-page-turner",

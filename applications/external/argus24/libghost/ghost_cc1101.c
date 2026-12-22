@@ -8,15 +8,15 @@ static uint8_t cc_strobe(ghost_cc1101_t* dev, uint8_t cmd) {
 }
 
 static uint8_t cc_read_reg(ghost_cc1101_t* dev, uint8_t addr, bool status_reg) {
-    uint8_t tx[2] = { (uint8_t)(addr | (status_reg ? 0xC0u : 0x80u)), 0x00u };
-    uint8_t rx[2] = { 0, 0 };
+    uint8_t tx[2] = {(uint8_t)(addr | (status_reg ? 0xC0u : 0x80u)), 0x00u};
+    uint8_t rx[2] = {0, 0};
     dev->hal.spi_xfer(dev->hal.ctx, tx, rx, 2u);
     return rx[1];
 }
 
 static void cc_write_reg(ghost_cc1101_t* dev, uint8_t addr, uint8_t val) {
-    uint8_t tx[2] = { (uint8_t)(addr & 0x3Fu), val };
-    uint8_t rx[2] = { 0, 0 };
+    uint8_t tx[2] = {(uint8_t)(addr & 0x3Fu), val};
+    uint8_t rx[2] = {0, 0};
     dev->hal.spi_xfer(dev->hal.ctx, tx, rx, 2u);
 }
 
@@ -41,21 +41,31 @@ static void cc_read_burst(ghost_cc1101_t* dev, uint8_t addr, uint8_t* data, size
 
 uint32_t ghost_cc1101_band_center_hz(ghost_subghz_band_t band) {
     switch(band) {
-        case GHOST_SUB_315: return 315000000u;
-        case GHOST_SUB_433: return 433920000u;
-        case GHOST_SUB_868: return 868350000u;
-        case GHOST_SUB_915: return 915000000u;
-        default:            return 433920000u;
+    case GHOST_SUB_315:
+        return 315000000u;
+    case GHOST_SUB_433:
+        return 433920000u;
+    case GHOST_SUB_868:
+        return 868350000u;
+    case GHOST_SUB_915:
+        return 915000000u;
+    default:
+        return 433920000u;
     }
 }
 
 const char* ghost_cc1101_band_name(ghost_subghz_band_t band) {
     switch(band) {
-        case GHOST_SUB_315: return "315 MHz";
-        case GHOST_SUB_433: return "433.92M";
-        case GHOST_SUB_868: return "868.35M";
-        case GHOST_SUB_915: return "915 MHz";
-        default:            return "433.92M";
+    case GHOST_SUB_315:
+        return "315 MHz";
+    case GHOST_SUB_433:
+        return "433.92M";
+    case GHOST_SUB_868:
+        return "868.35M";
+    case GHOST_SUB_915:
+        return "915 MHz";
+    default:
+        return "433.92M";
     }
 }
 
@@ -80,8 +90,8 @@ void ghost_cc1101_set_freq_hz(ghost_cc1101_t* dev, uint32_t freq_hz) {
     dev->freq_hz = freq_hz;
     cc_strobe(dev, CC1101_CMD_SIDLE);
     cc_write_reg(dev, 0x0Du, (uint8_t)((fword >> 16) & 0xFFu)); /* FREQ2 */
-    cc_write_reg(dev, 0x0Eu, (uint8_t)((fword >> 8) & 0xFFu));  /* FREQ1 */
-    cc_write_reg(dev, 0x0Fu, (uint8_t)(fword & 0xFFu));         /* FREQ0 */
+    cc_write_reg(dev, 0x0Eu, (uint8_t)((fword >> 8) & 0xFFu)); /* FREQ1 */
+    cc_write_reg(dev, 0x0Fu, (uint8_t)(fword & 0xFFu)); /* FREQ0 */
     cc_strobe(dev, CC1101_CMD_SCAL);
     dev->hal.delay_us(dev->hal.ctx, 900u);
 }
@@ -94,22 +104,22 @@ bool ghost_cc1101_init(ghost_cc1101_t* dev, ghost_subghz_band_t band, uint16_t s
 
     /* 38.4 kbps 2-GFSK, fixed 32-byte packet length, hardware whitening + CRC-16 */
     cc_write_reg(dev, 0x04u, (uint8_t)((sync_word >> 8) & 0xFFu)); /* SYNC1 */
-    cc_write_reg(dev, 0x05u, (uint8_t)(sync_word & 0xFFu));        /* SYNC0 */
-    cc_write_reg(dev, 0x06u, GHOST_FRAME_SIZE);                    /* PKTLEN = 32 */
-    cc_write_reg(dev, 0x07u, 0x04u);                               /* PKTCTRL1: append status */
-    cc_write_reg(dev, 0x08u, 0x44u);                               /* PKTCTRL0: whitening + CRC + fixed len */
-    cc_write_reg(dev, 0x0Bu, 0x06u);                               /* FSCTRL1 */
-    cc_write_reg(dev, 0x10u, 0xCAu);                               /* MDMCFG4: ~100 kHz RX BW, 38.4 kbps */
-    cc_write_reg(dev, 0x11u, 0x83u);                               /* MDMCFG3 */
-    cc_write_reg(dev, 0x12u, 0x13u);                               /* MDMCFG2: 2-GFSK, 30/32 sync */
-    cc_write_reg(dev, 0x13u, 0x22u);                               /* MDMCFG1 */
-    cc_write_reg(dev, 0x15u, 0x35u);                               /* DEVIATN */
-    cc_write_reg(dev, 0x18u, 0x18u);                               /* MCSM0: auto-cal IDLE->RX/TX */
-    cc_write_reg(dev, 0x19u, 0x16u);                               /* FOCCFG */
-    cc_write_reg(dev, 0x1Bu, 0x43u);                               /* AGCCTRL2 */
-    cc_write_reg(dev, 0x21u, 0x56u);                               /* FREND1 */
-    cc_write_reg(dev, 0x22u, 0x10u);                               /* FREND0 */
-    cc_write_reg(dev, 0x3Eu, 0xC0u);                               /* PATABLE[0] = +10 dBm max */
+    cc_write_reg(dev, 0x05u, (uint8_t)(sync_word & 0xFFu)); /* SYNC0 */
+    cc_write_reg(dev, 0x06u, GHOST_FRAME_SIZE); /* PKTLEN = 32 */
+    cc_write_reg(dev, 0x07u, 0x04u); /* PKTCTRL1: append status */
+    cc_write_reg(dev, 0x08u, 0x44u); /* PKTCTRL0: whitening + CRC + fixed len */
+    cc_write_reg(dev, 0x0Bu, 0x06u); /* FSCTRL1 */
+    cc_write_reg(dev, 0x10u, 0xCAu); /* MDMCFG4: ~100 kHz RX BW, 38.4 kbps */
+    cc_write_reg(dev, 0x11u, 0x83u); /* MDMCFG3 */
+    cc_write_reg(dev, 0x12u, 0x13u); /* MDMCFG2: 2-GFSK, 30/32 sync */
+    cc_write_reg(dev, 0x13u, 0x22u); /* MDMCFG1 */
+    cc_write_reg(dev, 0x15u, 0x35u); /* DEVIATN */
+    cc_write_reg(dev, 0x18u, 0x18u); /* MCSM0: auto-cal IDLE->RX/TX */
+    cc_write_reg(dev, 0x19u, 0x16u); /* FOCCFG */
+    cc_write_reg(dev, 0x1Bu, 0x43u); /* AGCCTRL2 */
+    cc_write_reg(dev, 0x21u, 0x56u); /* FREND1 */
+    cc_write_reg(dev, 0x22u, 0x10u); /* FREND0 */
+    cc_write_reg(dev, 0x3Eu, 0xC0u); /* PATABLE[0] = +10 dBm max */
 
     ghost_cc1101_set_freq_hz(dev, ghost_cc1101_band_center_hz(band));
     ghost_cc1101_start_rx(dev);
@@ -127,13 +137,16 @@ int16_t ghost_cc1101_read_rssi_dbm(ghost_cc1101_t* dev) {
     return raw_rssi_to_dbm(raw);
 }
 
-void ghost_cc1101_scan_band(ghost_cc1101_t* dev, ghost_subghz_band_t band, ghost_subghz_scan_t* out) {
+void ghost_cc1101_scan_band(
+    ghost_cc1101_t* dev,
+    ghost_subghz_band_t band,
+    ghost_subghz_scan_t* out) {
     memset(out, 0, sizeof(*out));
     uint32_t saved_freq = dev->freq_hz ? dev->freq_hz : ghost_cc1101_band_center_hz(band);
     uint32_t center = ghost_cc1101_band_center_hz(band);
     out->center_hz = center;
-    out->peak_hz   = center;
-    out->peak_dbm  = -128;
+    out->peak_hz = center;
+    out->peak_dbm = -128;
 
     /* 16 channels across center - 750 kHz .. center + 750 kHz (100 kHz steps) */
     uint32_t start_hz = center - 750000u;
@@ -146,7 +159,7 @@ void ghost_cc1101_scan_band(ghost_cc1101_t* dev, ghost_subghz_band_t band, ghost
         out->bin_dbm[i] = dbm;
         if(dbm > out->peak_dbm) {
             out->peak_dbm = dbm;
-            out->peak_hz  = f;
+            out->peak_hz = f;
         }
     }
 
@@ -181,7 +194,10 @@ bool ghost_cc1101_tx_frame(ghost_cc1101_t* dev, const uint8_t wire[GHOST_FRAME_S
     return done;
 }
 
-bool ghost_cc1101_rx_frame(ghost_cc1101_t* dev, uint8_t out_wire[GHOST_FRAME_SIZE], int16_t* out_rssi_dbm) {
+bool ghost_cc1101_rx_frame(
+    ghost_cc1101_t* dev,
+    uint8_t out_wire[GHOST_FRAME_SIZE],
+    int16_t* out_rssi_dbm) {
     if(!dev->present) return false;
     uint8_t rxbytes = cc_read_reg(dev, CC1101_STAT_RXBYTES, true);
     if(rxbytes & 0x80u) {

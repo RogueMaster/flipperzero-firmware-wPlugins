@@ -18,27 +18,27 @@ extern "C" {
 #endif
 
 /* CC1101 SPI command strobes */
-#define CC1101_CMD_SRES      0x30u
-#define CC1101_CMD_SFSTXON   0x31u
-#define CC1101_CMD_SXOFF     0x32u
-#define CC1101_CMD_SCAL      0x33u
-#define CC1101_CMD_SRX       0x34u
-#define CC1101_CMD_STX       0x35u
-#define CC1101_CMD_SIDLE     0x36u
-#define CC1101_CMD_SFRX      0x3Au
-#define CC1101_CMD_SFTX      0x3Bu
-#define CC1101_CMD_SNOP      0x3Du
+#define CC1101_CMD_SRES    0x30u
+#define CC1101_CMD_SFSTXON 0x31u
+#define CC1101_CMD_SXOFF   0x32u
+#define CC1101_CMD_SCAL    0x33u
+#define CC1101_CMD_SRX     0x34u
+#define CC1101_CMD_STX     0x35u
+#define CC1101_CMD_SIDLE   0x36u
+#define CC1101_CMD_SFRX    0x3Au
+#define CC1101_CMD_SFTX    0x3Bu
+#define CC1101_CMD_SNOP    0x3Du
 
 /* CC1101 status registers (must be read with burst bit 0xC0) */
-#define CC1101_STAT_PARTNUM  0x30u
-#define CC1101_STAT_VERSION  0x31u
-#define CC1101_STAT_RSSI     0x34u
+#define CC1101_STAT_PARTNUM   0x30u
+#define CC1101_STAT_VERSION   0x31u
+#define CC1101_STAT_RSSI      0x34u
 #define CC1101_STAT_MARCSTATE 0x35u
-#define CC1101_STAT_TXBYTES  0x3Au
-#define CC1101_STAT_RXBYTES  0x3Bu
+#define CC1101_STAT_TXBYTES   0x3Au
+#define CC1101_STAT_RXBYTES   0x3Bu
 
 /* CC1101 FIFO */
-#define CC1101_REG_FIFO      0x3Fu
+#define CC1101_REG_FIFO 0x3Fu
 
 /* Sub-GHz worldwide ISM bands */
 typedef enum {
@@ -81,12 +81,18 @@ const char* ghost_cc1101_band_name(ghost_subghz_band_t band);
 
 void ghost_cc1101_set_freq_hz(ghost_cc1101_t* dev, uint32_t freq_hz);
 int16_t ghost_cc1101_read_rssi_dbm(ghost_cc1101_t* dev);
-void ghost_cc1101_scan_band(ghost_cc1101_t* dev, ghost_subghz_band_t band, ghost_subghz_scan_t* out);
+void ghost_cc1101_scan_band(
+    ghost_cc1101_t* dev,
+    ghost_subghz_band_t band,
+    ghost_subghz_scan_t* out);
 
 /* Long-range 32-byte Argus frame TX/RX over Sub-GHz GFSK (38.4 kbps) */
 void ghost_cc1101_start_rx(ghost_cc1101_t* dev);
 bool ghost_cc1101_tx_frame(ghost_cc1101_t* dev, const uint8_t wire[GHOST_FRAME_SIZE]);
-bool ghost_cc1101_rx_frame(ghost_cc1101_t* dev, uint8_t out_wire[GHOST_FRAME_SIZE], int16_t* out_rssi_dbm);
+bool ghost_cc1101_rx_frame(
+    ghost_cc1101_t* dev,
+    uint8_t out_wire[GHOST_FRAME_SIZE],
+    int16_t* out_rssi_dbm);
 
 #ifdef __cplusplus
 }
