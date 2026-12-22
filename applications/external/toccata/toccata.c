@@ -33,7 +33,7 @@ typedef struct {
     uint8_t tone[4];
 } Ev;
 
-#include "toccata_score.c"
+#include "toccata_score.inc"
 
 #define SCORE_LEN  (sizeof(score) / sizeof(score[0]))
 #define BPM_MIN    50
