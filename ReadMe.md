@@ -239,6 +239,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - UL: Main Menu: [Skip scroll redraws for short labels in List view (By xMasterX & mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1296)
 - Main Menu: Confirm item removal, detect duplicate shortcuts when adding items and support editing lists with more than 255 items
 - Added: [ATS-Mini Remote v1.0 (By speculatrix)](https://github.com/speculatrix/flipper_mini_ats) `Req: ESP32 + SI4732`
+- Desktop: [Added configurable Quick Access Selector for Game Mode or Stealth Mode in the UP menu, restoring the original Stealth Mode fighter jet icon (Fixes accidental Game Mode activation reported in #1220) (By RogueMaster)](https://github.com/RogueMaster/flipperzero-firmware-wPlugins/issues/1220)
 
 <a name="release"></a>
 

@@ -15,6 +15,19 @@ static const NotificationSequence sequence_note_c = {
     NULL,
 };
 
+// Original CC_Stealth_16x16.png from RM 797243547, compiled as a desktop-private icon.
+static const uint8_t stealth_icon_bitmap[] = {
+    0x01, 0x00, 0x1a, 0x00, 0x00, 0x1e, 0x02, 0x01, 0xc0, 0x80, 0xf8, 0x20, 0x7f, 0x08, 0x38,
+    0x04, 0x7f, 0x10, 0xff, 0xe4, 0x7f, 0xed, 0x37, 0xf9, 0xd9, 0xf4, 0x34, 0x20, 0xdb, 0x80,
+};
+static const uint8_t* const stealth_icon_frames[] = {stealth_icon_bitmap};
+static const Icon stealth_icon = {
+    .width = 15,
+    .height = 16,
+    .frame_count = 1,
+    .frames = stealth_icon_frames,
+};
+
 typedef enum {
     DesktopLockMenuIndexLefthandedMode,
     DesktopLockMenuIndexGameMode,
@@ -69,7 +82,7 @@ static void desktop_lock_menu_draw_list(Canvas* canvas, DesktopLockMenuViewModel
             canvas_draw_rbox(canvas, 0, y, 123, 16, 3);
             canvas_set_color(canvas, ColorWhite);
         }
-        canvas_draw_str(canvas, 4, y + 12, labels[i]);
+        const char* label = labels[i];
         const char* state = NULL;
         char percent[8];
         switch(i) {
@@ -77,7 +90,13 @@ static void desktop_lock_menu_draw_list(Canvas* canvas, DesktopLockMenuViewModel
             state = furi_hal_rtc_is_flag_set(FuriHalRtcFlagHandOrient) ? "ON" : "OFF";
             break;
         case DesktopLockMenuIndexGameMode:
-            state = cfw_settings.game_mode ? "ON" : "OFF";
+            if(cfw_settings.quick_access_selector) {
+                label = "Stealth Mode";
+                state = m->stealth_mode ? "ON" : "OFF";
+                canvas_draw_icon(canvas, 80, y, &stealth_icon);
+            } else {
+                state = cfw_settings.game_mode ? "ON" : "OFF";
+            }
             break;
         case DesktopLockMenuIndexDarkMode:
             state = cfw_settings.dark_mode ? "ON" : "OFF";
@@ -101,6 +120,7 @@ static void desktop_lock_menu_draw_list(Canvas* canvas, DesktopLockMenuViewModel
         default:
             break;
         }
+        canvas_draw_str(canvas, 4, y + 12, label);
         if(state) canvas_draw_str_aligned(canvas, 119, y + 12, AlignRight, AlignBottom, state);
         canvas_set_color(canvas, ColorBlack);
     }
@@ -182,8 +202,13 @@ void desktop_lock_menu_draw_callback(Canvas* canvas, void* model) {
                 enabled = furi_hal_rtc_is_flag_set(FuriHalRtcFlagHandOrient);
                 break;
             case DesktopLockMenuIndexGameMode:
-                icon = &I_CC_GameMode_16x16;
-                enabled = cfw_settings.game_mode;
+                if(cfw_settings.quick_access_selector) {
+                    icon = &stealth_icon;
+                    enabled = m->stealth_mode;
+                } else {
+                    icon = &I_CC_GameMode_16x16;
+                    enabled = cfw_settings.game_mode;
+                }
                 break;
             case DesktopLockMenuIndexDarkMode:
                 icon = &I_CC_DarkMode_16x16;
@@ -376,6 +401,8 @@ bool desktop_lock_menu_input_callback(InputEvent* event, void* context) {
         if(event->key == InputKeyBack) {
             consumed = false;
         } else if(event->key == InputKeyOk && event->type == InputTypeShort) {
+            const DesktopEvent toggle_stealth = stealth_mode ? DesktopLockMenuEventStealthModeOff :
+                                                               DesktopLockMenuEventStealthModeOn;
             switch(idx) {
             case DesktopLockMenuIndexLefthandedMode:
                 if(furi_hal_rtc_is_flag_set(FuriHalRtcFlagHandOrient)) {
@@ -385,7 +412,9 @@ bool desktop_lock_menu_input_callback(InputEvent* event, void* context) {
                 }
                 break;
             case DesktopLockMenuIndexGameMode:
-                if(!cfw_settings.game_mode) {
+                if(cfw_settings.quick_access_selector) {
+                    desktop_event = toggle_stealth;
+                } else if(!cfw_settings.game_mode) {
                     dolphin_deed(getRandomDeed());
                     cfw_settings.game_mode = true;
                     lock_menu->save_cfw = true;
@@ -411,8 +440,7 @@ bool desktop_lock_menu_input_callback(InputEvent* event, void* context) {
                 desktop_event = DesktopLockMenuEventScreenSettings;
                 break;
             case DesktopLockMenuIndexVolume:
-                desktop_event = stealth_mode ? DesktopLockMenuEventStealthModeOff :
-                                               DesktopLockMenuEventStealthModeOn;
+                desktop_event = toggle_stealth;
                 break;
             default:
                 break;

@@ -160,6 +160,7 @@ typedef struct {
     uint32_t game_start_point;
     uint32_t start_point;
     bool lock_menu_type;
+    bool quick_access_selector; // false: Game Mode, true: Stealth Mode
 } CFWSettings;
 
 void cfw_settings_save(void);

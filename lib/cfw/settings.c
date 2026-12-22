@@ -52,6 +52,7 @@ CFWSettings cfw_settings = {
     .game_start_point = 0,
     .start_point = 0, // Apps Menu
     .lock_menu_type = true, // Grid
+    .quick_access_selector = false,
 };
 
 typedef enum {
@@ -131,9 +132,11 @@ static const struct {
     {setting_enum(spoof_color, FuriHalVersionColorCount)},
     {setting_uint(rpc_color_fg, 0x000000, 0xFFFFFF)},
     {setting_uint(rpc_color_bg, 0x000000, 0xFFFFFF)},
+    {setting_bool(quick_access_selector)},
 };
 
 void cfw_settings_load(void) {
+    cfw_settings.quick_access_selector = false;
     Storage* storage = furi_record_open(RECORD_STORAGE);
     FlipperFormat* file = flipper_format_file_alloc(storage);
     if(flipper_format_file_open_existing(file, CFW_SETTINGS_PATH)) {
