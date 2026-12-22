@@ -2,15 +2,25 @@
 
 [English version below](#text-editor-for-flipper-zero)
 
-Просмотр и правка файлов прямо на Flipper Zero, без компьютера и телефона: как текст и как HEX.
+Создание, просмотр и правка файлов прямо на Flipper Zero, без компьютера и телефона: как текст и как HEX.
 
-| Просмотр | Правка текста | HEX |
-|:---:|:---:|:---:|
-| ![Просмотр](assets/screen_view.png) | ![Правка текста](assets/screen_edit.png) | ![HEX](assets/screen_hex.png) |
+<table>
+<tr><th>Старт</th><th>Просмотр</th></tr>
+<tr>
+<td><img src="assets/screen_start.png" width="300" alt="Стартовый экран"></td>
+<td><img src="assets/screen_view.png" width="300" alt="Просмотр"></td>
+</tr>
+<tr><th>Правка текста</th><th>HEX</th></tr>
+<tr>
+<td><img src="assets/screen_edit.png" width="300" alt="Правка текста"></td>
+<td><img src="assets/screen_hex.png" width="300" alt="HEX"></td>
+</tr>
+</table>
 
 ## Возможности
 
 - Открывает файлы любого типа с SD-карты, размером до 2 ГБ: файл читается частями, а не целиком.
+- Создаёт новые файлы.
 - Показывает текст (латиница и кириллица в UTF-8) или байты в HEX с адресом и символами.
 - Правит и текст, и байты. Клавиатура своя, со всеми знаками препинания.
 - Перед выходом предлагает сохранить изменения или отказаться от них.
@@ -26,10 +36,10 @@
 
 ## Управление
 
-При запуске программа сразу предлагает выбрать файл. Если отказаться, откроется стартовый экран.
-
 | Режим | Стрелки | OK | Удержание OK | Назад |
 |---|---|---|---|---|
+| Стартовый экран | Влево - инструкция, Вправо - новый файл | Выбор файла | - | Выход |
+| Имя нового файла | Выбор клавиши | Как при вводе текста, `OK` на клавиатуре - создать | Заглавная буква, `DEL` - удалять символы перед курсором | Стартовый экран |
 | Просмотр | Вверх/Вниз - строка, Влево/Вправо - страница | Правка | Текст / HEX | Выбор файла |
 | Правка | Перемещение курсора | Ввод | Текст / HEX | Просмотр (спросит о сохранении) |
 | Ввод текста | Выбор клавиши | Напечатать, `DEL` - удалить символ после курсора | Заглавная буква, `DEL` - удалять символы перед курсором | Правка |
@@ -39,6 +49,14 @@
 - **Удержание «Назад»** в любом режиме закрывает программу. Если есть изменения, она спросит о сохранении.
 - При удержании Влево/Вправо в просмотре шаг постепенно растёт, чтобы быстро пролистать большой файл.
 - В HEX новый байт добавляется в конце файла, на месте `++`.
+
+### Новый файл
+
+1. На стартовом экране нажмите Вправо.
+2. Наберите имя. Расширение `.txt` уже стоит после курсора; чтобы задать другое, сотрите его коротким нажатием `DEL`.
+3. Нажмите `OK` на экранной клавиатуре - файл откроется, можно сразу печатать.
+
+Файл создаётся в папке, из которой вы последним открывали файл, а если ещё ничего не открывали - в корне SD-карты. Папка показана над именем. Если на вопрос о сохранении ответить `Discard`, новый файл удаляется.
 
 ## Ограничения
 
@@ -73,12 +91,13 @@ ufbt
 
 # Text Editor for Flipper Zero
 
-View and edit files right on the Flipper Zero, as text or as HEX. Files are read in parts, so size is not limited by memory (up to 2 GB).
+Create, view and edit files right on the Flipper Zero, as text or as HEX. Files are read in parts, so size is not limited by memory (up to 2 GB).
 
 **Install:** copy [`dist/text_editor.fap`](dist/text_editor.fap) to `apps/Tools` on the SD card. Requires [Unleashed](https://github.com/DarkFlippers/unleashed-firmware) firmware with API 88.x (built against unlshd-098).
 
 **Controls**
 
+- **Start screen:** Left - help, OK - open a file, Right - new file. A new file is created in the folder of the last opened file (SD card root by default).
 - **View:** Up/Down - line, Left/Right - page (hold to speed up), OK - edit, Back - choose another file.
 - **Edit:** arrows move the cursor, OK - type, Back - return to view; asks to save if there are changes.
 - **Typing text:** arrows and OK press the on-screen keys, hold OK - capital letter. `DEL` deletes the character after the cursor, hold it to delete characters before the cursor. `123` / `abc` switches between letters and digits with symbols.

@@ -13,6 +13,7 @@
 #define TEXT_ROWS 6u // Строк на экране при просмотре и перемещении курсора
 #define TEXT_ROWS_TYPING 3u // Столько же, когда снизу открыта клавиатура
 #define HEX_COLUMNS 4u // Байт в строке HEX
+#define FILE_NAME_SIZE 64u // Имя нового файла вместе с нулём в конце
 #define NAME_LENGTH 11u
 
 typedef enum {
@@ -21,8 +22,8 @@ typedef enum {
     EDITING, // Перемещение курсора по тексту или байтам
     TYPING, // Ввод: клавиатура в тексте, изменение байта в HEX
     SAVING, // Идёт запись, кнопки не действуют
-    ABOUT,
     INSTRUCTION,
+    NAMING, // Ввод имени нового файла
 } DrawMode;
 
 // Всё, что нужно для отрисовки. Рисует поток GUI, а файл читает поток программы,
@@ -62,6 +63,10 @@ typedef struct {
     Storage* storage;
     DialogsApp* dialogs;
     FuriString* path;
+    FuriString* folder; // Где создавать новый файл: папка последнего открытого
+    char file_name[FILE_NAME_SIZE];
+    uint8_t name_cursor;
+    bool created; // Файл только что создан и ещё ни разу не сохранён
     Document* document;
 
     DrawMode mode;
