@@ -1,0 +1,164 @@
+[
+  {
+    "name": "Volgograd, 2026-06-21, 09:00",
+    "localTime": "2026-06-21T09:00:00",
+    "utcOffset": 3,
+    "latitude": 48.7,
+    "longitude": 44.5,
+    "noaaAzimuth": 108.2005,
+    "noaaElevation": 46.0622
+  },
+  {
+    "name": "Volgograd, 2026-06-21, 12:00",
+    "localTime": "2026-06-21T12:00:00",
+    "utcOffset": 3,
+    "latitude": 48.7,
+    "longitude": 44.5,
+    "noaaAzimuth": 177.9596,
+    "noaaElevation": 64.7346
+  },
+  {
+    "name": "Volgograd, 2026-06-21, 15:00",
+    "localTime": "2026-06-21T15:00:00",
+    "utcOffset": 3,
+    "latitude": 48.7,
+    "longitude": 44.5,
+    "noaaAzimuth": 249.9382,
+    "noaaElevation": 47.2454
+  },
+  {
+    "name": "Volgograd, 2026-12-21, 09:00",
+    "localTime": "2026-12-21T09:00:00",
+    "utcOffset": 3,
+    "latitude": 48.7,
+    "longitude": 44.5,
+    "noaaAzimuth": 139.1451,
+    "noaaElevation": 7.5549
+  },
+  {
+    "name": "Volgograd, 2026-12-21, 12:00",
+    "localTime": "2026-12-21T12:00:00",
+    "utcOffset": 3,
+    "latitude": 48.7,
+    "longitude": 44.5,
+    "noaaAzimuth": 179.9964,
+    "noaaElevation": 17.9126
+  },
+  {
+    "name": "Volgograd, 2026-12-21, 15:00",
+    "localTime": "2026-12-21T15:00:00",
+    "utcOffset": 3,
+    "latitude": 48.7,
+    "longitude": 44.5,
+    "noaaAzimuth": 220.8483,
+    "noaaElevation": 7.5573
+  },
+  {
+    "name": "Equator, 2026-06-21, 09:00",
+    "localTime": "2026-06-21T09:00:00",
+    "utcOffset": 0,
+    "latitude": 0,
+    "longitude": 0,
+    "noaaAzimuth": 58.6857,
+    "noaaElevation": 40.0842
+  },
+  {
+    "name": "Equator, 2026-06-21, 12:00",
+    "localTime": "2026-06-21T12:00:00",
+    "utcOffset": 0,
+    "latitude": 0,
+    "longitude": 0,
+    "noaaAzimuth": 1.0519,
+    "noaaElevation": 66.5648
+  },
+  {
+    "name": "Equator, 2026-06-21, 15:00",
+    "localTime": "2026-06-21T15:00:00",
+    "utcOffset": 0,
+    "latitude": 0,
+    "longitude": 0,
+    "noaaAzimuth": 301.7206,
+    "noaaElevation": 40.8613
+  },
+  {
+    "name": "Equator, 2026-12-21, 09:00",
+    "localTime": "2026-12-21T09:00:00",
+    "utcOffset": 0,
+    "latitude": 0,
+    "longitude": 0,
+    "noaaAzimuth": 121.7345,
+    "noaaElevation": 40.8901
+  },
+  {
+    "name": "Equator, 2026-12-21, 12:00",
+    "localTime": "2026-12-21T12:00:00",
+    "utcOffset": 0,
+    "latitude": 0,
+    "longitude": 0,
+    "noaaAzimuth": 181.1088,
+    "noaaElevation": 66.565
+  },
+  {
+    "name": "Equator, 2026-12-21, 15:00",
+    "localTime": "2026-12-21T15:00:00",
+    "utcOffset": 0,
+    "latitude": 0,
+    "longitude": 0,
+    "noaaAzimuth": 238.6933,
+    "noaaElevation": 40.0707
+  },
+  {
+    "name": "Sydney latitude, 2026-06-21, 09:00",
+    "localTime": "2026-06-21T09:00:00",
+    "utcOffset": 10,
+    "latitude": -33,
+    "longitude": 151.2,
+    "noaaAzimuth": 42.7761,
+    "noaaElevation": 19.6033
+  },
+  {
+    "name": "Sydney latitude, 2026-06-21, 12:00",
+    "localTime": "2026-06-21T12:00:00",
+    "utcOffset": 10,
+    "latitude": -33,
+    "longitude": 151.2,
+    "noaaAzimuth": 359.156,
+    "noaaElevation": 33.5816
+  },
+  {
+    "name": "Sydney latitude, 2026-06-21, 15:00",
+    "localTime": "2026-06-21T15:00:00",
+    "utcOffset": 10,
+    "latitude": -33,
+    "longitude": 151.2,
+    "noaaAzimuth": 316.0651,
+    "noaaElevation": 18.7224
+  },
+  {
+    "name": "Sydney latitude, 2026-12-21, 09:00",
+    "localTime": "2026-12-21T09:00:00",
+    "utcOffset": 10,
+    "latitude": -33,
+    "longitude": 151.2,
+    "noaaAzimuth": 87.2295,
+    "noaaElevation": 51.0052
+  },
+  {
+    "name": "Sydney latitude, 2026-12-21, 12:00",
+    "localTime": "2026-12-21T12:00:00",
+    "utcOffset": 10,
+    "latitude": -33,
+    "longitude": 151.2,
+    "noaaAzimuth": 350.5103,
+    "noaaElevation": 80.3177
+  },
+  {
+    "name": "Sydney latitude, 2026-12-21, 15:00",
+    "localTime": "2026-12-21T15:00:00",
+    "utcOffset": 10,
+    "latitude": -33,
+    "longitude": 151.2,
+    "noaaAzimuth": 270.7755,
+    "noaaElevation": 48.1031
+  }
+]
