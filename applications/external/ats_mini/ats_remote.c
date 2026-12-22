@@ -23,13 +23,13 @@
 
 #define TAG "AtsRemote"
 
-#define UART_BAUD 115200
-#define LINE_MAX 160
-#define STATUS_FIELDS 15
+#define UART_BAUD        115200
+#define LINE_MAX         160
+#define STATUS_FIELDS    15
 // The receiver prints a status line every 500 ms while its monitor log is on.
-#define STATUS_STALE_MS 2500
+#define STATUS_STALE_MS  2500
 #define MONITOR_RETRY_MS 3000
-#define MESSAGE_SHOW_MS 3000
+#define MESSAGE_SHOW_MS  3000
 
 typedef enum {
     ViewIdMenu,
@@ -299,7 +299,7 @@ static void remote_draw_callback(Canvas* canvas, void* model) {
     canvas_clear(canvas);
 
     bool show_message = m->message[0] && furi_get_tick() - m->message_tick < MESSAGE_SHOW_MS;
-    const char* footer = show_message ? m->message :
+    const char* footer = show_message    ? m->message :
                          m->link_text[0] ? m->link_text :
                                            "Waiting for Wi-Fi board";
 
@@ -504,21 +504,20 @@ static uint32_t nav_exit(void* ctx) {
     return VIEW_NONE;
 }
 
-static const char help_text[] =
-    "Plug in the Wi-Fi devboard\n"
-    "running the ATS bridge.\n\n"
-    "On the ATS-Mini set:\n"
-    "Settings > Wi-Fi > AP Only\n"
-    "Settings > TCP Port > Ad hoc\n\n"
-    "Remote screen:\n"
-    "Up/Down: volume\n"
-    "Left/Right: tune\n"
-    "Hold Left/Right: band\n"
-    "Hold Up/Down: mode (not FM)\n"
-    "OK: click, hold OK: press\n"
-    "Back: menu\n\n"
-    "Set Frequency must be in\n"
-    "the current band.";
+static const char help_text[] = "Plug in the Wi-Fi devboard\n"
+                                "running the ATS bridge.\n\n"
+                                "On the ATS-Mini set:\n"
+                                "Settings > Wi-Fi > AP Only\n"
+                                "Settings > TCP Port > Ad hoc\n\n"
+                                "Remote screen:\n"
+                                "Up/Down: volume\n"
+                                "Left/Right: tune\n"
+                                "Hold Left/Right: band\n"
+                                "Hold Up/Down: mode (not FM)\n"
+                                "OK: click, hold OK: press\n"
+                                "Back: menu\n\n"
+                                "Set Frequency must be in\n"
+                                "the current band.";
 
 // ---------------------------------------------------------- lifecycle ----
 
@@ -612,8 +611,7 @@ static void app_free(AtsRemoteApp* app) {
         furi_thread_join(app->worker);
 
         // Leave the receiver's monitor log off if we were receiving it.
-        if(app->last_status_tick &&
-           furi_get_tick() - app->last_status_tick < STATUS_STALE_MS) {
+        if(app->last_status_tick && furi_get_tick() - app->last_status_tick < STATUS_STALE_MS) {
             uart_send_char(app, 't');
         }
         furi_hal_serial_async_rx_stop(app->serial);

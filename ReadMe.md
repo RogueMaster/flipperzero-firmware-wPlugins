@@ -238,6 +238,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - UL: Main Menu: [Validate menu saves and recover interrupted writes from a backup (By xMasterX & mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1296)
 - UL: Main Menu: [Skip scroll redraws for short labels in List view (By xMasterX & mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1296)
 - Main Menu: Confirm item removal, detect duplicate shortcuts when adding items and support editing lists with more than 255 items
+- Added: [ATS-Mini Remote v1.0 (By speculatrix)](https://github.com/speculatrix/flipper_mini_ats) `Req: ESP32 + SI4732`
 
 <a name="release"></a>
 
@@ -619,6 +620,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [ATM Player v1.0.8 (By apfxtech)](https://github.com/apfxtech/FlipperATM) - Four-channel tracker music player | `Media` |
 | [Atomic Dice Roller v1.1 (By nmrr)](https://github.com/nmrr/flipperzero-atomicdiceroller) | `GPIO/Sensors` |
 | [Atomic Oracle v1.0 (By jfoboss)](https://github.com/jfoboss/flipper-atomic-oracle) - Geiger counter display and dice roller `Req: J305 Geiger Counter Module` | `GPIO` |
+| [ATS-Mini Remote v1.0 (By speculatrix)](https://github.com/speculatrix/flipper_mini_ats) `Req: ESP32 + SI4732` | `GPIO/ESP32` |
 | [Aura v0.9 (By haito)](https://github.com/alainszerdahelyi/haito-aura) `Req: ESP32/NRF24` | `GPIO/ESP32` |
 | [Authenticator/TOTP v5.19.0 (By akopachov)](https://github.com/akopachov/flipper-zero_authenticator) | `Tools` |
 | [AVR Flasher v1.5 (By Skorpionm)](https://github.com/flipperdevices/flipperzero-firmware/pull/2475) | `GPIO/Debug` |

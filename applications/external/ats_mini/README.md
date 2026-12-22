@@ -1,86 +1,34 @@
-# ATS-Mini Remote for Flipper Zero
+# ATS-Mini Remote
 
-Control an [ATS-Mini](https://esp32-si4732.github.io/ats-mini/) receiver from a Flipper Zero
-using the receiver's [ad hoc remote protocol](https://esp32-si4732.github.io/ats-mini/remote.html).
+Control an [ATS-Mini](https://esp32-si4732.github.io/ats-mini/) SI4732 receiver from your Flipper Zero. The app uses the receiver's [ad hoc remote protocol](https://esp32-si4732.github.io/ats-mini/remote.html) over Wi-Fi.
 
-## Why Wi-Fi rather than USB?
+## Hardware needed
 
-The Flipper's USB-C port and the ATS-Mini's USB-C port are both USB *devices*;
-neither can be a USB host, so they can't talk over a cable. The ATS-Mini serves
-the same protocol on TCP port 60000, so the Flipper Wi-Fi devboard bridges it:
+- An ATS-Mini receiver
+- The Flipper Zero **Wi-Fi devboard**, flashed with the UART-to-TCP bridge firmware from the [project repository](https://github.com/speculatrix/flipper_mini_ats) (the wifi_bridge folder)
 
-```
-Flipper app ──UART (GPIO 13/14, 115200)──▶ Wi-Fi devboard ──TCP :60000──▶ ATS-Mini
-```
+The Flipper and the ATS-Mini both have USB device ports only, so they can't talk over a cable. The devboard joins the receiver's Wi-Fi network and passes data between the Flipper's GPIO UART (pins 13/14, 115200 baud) and the receiver's TCP port 60000. The app powers the devboard from the 5 V pin while it runs.
 
-## Parts
+## Setup
 
-| Directory      | What                                                              |
-|----------------|-------------------------------------------------------------------|
-| `flipper_app/` | Flipper Zero app (`.fap`), built with [ufbt](https://github.com/flipperdevices/flipperzero-ufbt) |
-| `wifi_bridge/` | UART↔TCP bridge firmware for the Wi-Fi devboard (PlatformIO)      |
+- On the ATS-Mini, set **Settings > Wi-Fi > AP Only** and **Settings > TCP Port > Ad hoc**
+- Plug the flashed Wi-Fi devboard onto the Flipper's GPIO header
+- Open **Apps > GPIO > ATS-Mini Remote**
 
-## 1. Set up the ATS-Mini
+## Remote screen
 
-* `Settings → Wi-Fi → AP Only`. The receiver creates the open network `ATS-Mini` at 10.1.1.1.
-* `Settings → TCP Port → Ad hoc`
+The screen shows the band, mode, frequency, step, bandwidth, AGC, volume, RSSI, SNR, battery voltage and an RSSI bar.
 
-To use your home network instead, put the receiver in `Connect` mode, then set
-`BRIDGE_WIFI_SSID`, `BRIDGE_WIFI_PASSWORD` and `BRIDGE_ATS_HOST` (e.g. `atsmini.local`)
-in `wifi_bridge/include/config.h`.
+- **Up / Down:** volume up / down. In FM, hold to repeat.
+- **Hold Up / Down:** next / previous mode (AM, LSB, USB only)
+- **Right / Left:** tune up / down one step. Also scrolls the receiver's menus after an OK click.
+- **Hold Right / Left:** next / previous band
+- **OK:** encoder click
+- **Hold OK:** encoder press
+- **Back:** main menu
 
-## 2. Flash the Wi-Fi devboard
+## Other screens
 
-Flashing replaces whatever is on the devboard (e.g. Marauder or the Black Magic
-debugger). You can flash those back later.
-
-1. Hold **BOOT**, plug the devboard into your PC by its own USB-C port, then release BOOT.
-2. ```sh
-   cd wifi_bridge
-   pio run -t upload
-   ```
-3. Unplug it from the PC and plug it onto the Flipper's GPIO header.
-
-## 3. Build and install the Flipper app
-
-```sh
-pip install ufbt
-cd flipper_app
-ufbt            # build
-ufbt launch     # install and run on a USB-connected Flipper
-```
-
-The app is under **Apps → GPIO → ATS-Mini Remote**. The app powers the devboard
-from the 5 V pin while it runs.
-
-## Using it
-
-**Remote** screen:
-
-| Button        | Action                      | Protocol |
-|---------------|-----------------------------|----------|
-| Up / Down     | Volume up / down (hold to repeat in FM) | `V` / `v` |
-| Hold Up / Down | Next / previous mode (AM/LSB/USB only) | `M` / `m` |
-| Right / Left  | Tune up / down one step           | `R` / `r` |
-| Hold Right / Left | Next / previous band          | `B` / `b` |
-| OK            | Encoder click               | `e` |
-| Hold OK       | Encoder short press         | `E` |
-| Back          | Main menu                   |          |
-
-Left/Right also scroll the receiver's menus after an OK click.
-
-The screen shows the band, mode, frequency, step, bandwidth, AGC, volume, RSSI,
-SNR, battery voltage and an RSSI bar. These come from the receiver's monitor log
-(`t`). The app turns the log on and keeps it running.
-
-**Set Frequency** sends `F<Hz>`. Enter the frequency in kHz (e.g. `107900` for 107.9 MHz).
-It has to be inside the receiver's current band.
-
-**Commands** has band, mode, step, bandwidth, AGC/attenuator, backlight,
-calibration and sleep, each up/down.
-
-## Bridge status messages
-
-The bridge sends its own lines starting with `~` (`~WIFI:CONNECTING`,
-`~TCP:CONNECTED`, `~TCP:LOST`, …). The app shows them on the Remote screen when
-it is not connected.
+- **Set Frequency:** enter a frequency in kHz, for example 107900 for 107.9 MHz. It has to be inside the receiver's current band.
+- **Commands:** band, mode, step, bandwidth, AGC/attenuator, backlight, calibration and sleep, each up and down
+- **Help:** setup and control summary
