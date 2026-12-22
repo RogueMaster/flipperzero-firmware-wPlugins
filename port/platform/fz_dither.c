@@ -115,14 +115,17 @@ static inline __attribute__((always_inline, optimize("O2")))
 void fz_dither_frame4(const uint8_t* src, uint8_t* out, const uint8_t* lut, const uint32_t period, boolean in_game)
 {
 	// a pixel, its class included, to its tone
-	static uint8_t tone[256];
+	// (on the stack, here and below: nothing deep is under the present, and
+	// the engine's RAM is the page cache's loss)
+	uint8_t tone[256];
 	for (int16_t i = 0; i < 256; i++)
 	{
 		const int16_t lum = LUM(i) + (in_game && CLS(i) == FZ_CLASS_FLAT ? FLAT_LIFT : 0);
 		tone[i] = lut[lum > 63 ? 63 : lum];
 	}
 
-	static uint32_t copy[2][FZ_W / 4 + 1]; // this row and the one above; 0 at the end
+	uint32_t copy[2][FZ_W / 4 + 1]; // this row and the one above; 0 at the end
+	copy[0][FZ_W / 4] = copy[1][FZ_W / 4] = 0;
 	const uint8_t* tones = tone;
 	__asm__("" : "+r"(tones)); // (or each look-up adds the table's place anew)
 	uint32_t* o = (uint32_t*)out;

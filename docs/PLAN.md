@@ -112,6 +112,8 @@ Pitfalls:
 
 ## Grayscale on a 1-bit LCD (11.10.2026)
 
+(How the grays were done at first; since December 2026 they are in step with the LCD's scan: [grayscale.md](grayscale.md).)
+
 The Flipper's panel is slow: a fast-blinking pixel looks gray. The `gray_display` thread in the loader cycles subframes: level L out of P = the pixel is on in L of P subframes. Following the zephray.me technique, pulses are spread over the period (50% = on/off every other subframe), and each pixel in a 4×4 block has its own phase, so flicker turns into fine grain. Test: `tools/lcdgray` (modes naive/spread 3/4/6/8).
 
 Key finding: the ST7567 has its own frame rate from an internal oscillator, 70-80 Hz (typically 75); it cannot be set by command and there is nothing to sync to. If the subframe rate does not match it, rows get some subframes twice and miss others, and the grays slowly "drift" (especially visible on a static wall). Solution: calibrate the rate in 0.1 Hz steps until the picture is still, plus pacing held by the cycle counter (sleep until ~1 ms before the deadline, spin for the rest); the subframe is built in advance and sent exactly on time. On the test device the picture is steady at exactly 75.0 Hz for any number of levels (saved: rate10=750 period=8 gamma=130). Measurement: over 31 s of play one subframe was more than 1 ms late (worst 1.15 ms); the SPI bus shared with SD does not interfere; Doom 10.7 fps, subframe build 2.55 ms, send 2.57 ms.

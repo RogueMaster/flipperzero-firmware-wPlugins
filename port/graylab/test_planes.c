@@ -11,15 +11,17 @@ int main(void)
 	GrayLevel pal[MAX_LEVELS];
 	const PixelResponse r = {69, 52};
 	const int count = palette_make(pal, 5, &r, 13.28f);
+	TileLevel lev[MAX_LEVELS];
+	for(int i = 0; i < count; i++) lev[i] = (TileLevel){pal[i].k, pal[i].n};
 	for(int i = 0; i < 8192; i++) fz_frame_put(f, i % 128, i / 128, rand() % count);
 	for(int n = 0; n < 120; n++) {
-		TileSets sets;
-		tile_sets_make(sets, pal, count, n);
-		planes_render(out, f, sets);
+		Tiles tiles;
+		tiles_by_phase(tiles, lev, count, n);
+		planes_render(out, f, tiles, lev, count);
 		for(int y = 0; y < 64; y++)
 			for(int x = 0; x < 128; x++) {
 				const GrayLevel* g = &pal[fz_frame_get(f, x, y)];
-				const int want = level_on(g->k, g->n, tile_step(g, n) + tile_phase(g->n, x, y));
+				const int want = level_on(g->k, g->n, tile_step(&lev[g - pal], n) + tile_phase(g->n, x, y));
 				if((((uint8_t*)out)[y / 8 * 128 + x] >> (y & 7) & 1) != want) return printf("%d %d %d\n", n, x, y), 1;
 			}
 	}
@@ -29,9 +31,9 @@ int main(void)
 		int dark = 0;
 		const int n = pal[l].n;
 		for(int s = 0; s < n; s++) {
-			TileSets sets;
-			tile_sets_make(sets, pal, count, s);
-			planes_render(out, f, sets);
+			Tiles tiles;
+			tiles_by_phase(tiles, lev, count, s);
+			planes_render(out, f, tiles, lev, count);
 			int lo = 128, hi = 0;
 			for(int y = 0; y < 64; y++) {
 				int row = 0;
@@ -51,9 +53,9 @@ int main(void)
 			for(int i = 0; i < 8192; i++) fz_frame_put(f, i % 128, i / 128, l + (part > core_bayer[i / 128 & 3][i & 3]));
 			int lo = 8192, hi = 0;
 			for(int s = 0; s < 60; s++) {
-				TileSets sets;
-				tile_sets_make(sets, pal, count, s);
-				planes_render(out, f, sets);
+				Tiles tiles;
+				tiles_by_phase(tiles, lev, count, s);
+				planes_render(out, f, tiles, lev, count);
 				int dark = 0;
 				for(int i = 0; i < 256; i++) dark += __builtin_popcount(out[i]);
 				if(dark < lo) lo = dark;

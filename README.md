@@ -18,13 +18,13 @@ unit, so on yours the grays can look lighter, darker or less even than here.*
 - **The actual engine.** [Doom8088](https://github.com/FrenkelS/Doom8088) (a
   16-bit DOS port of GBADoom/PrBoom), not a raycaster look-alike: BSP renderer,
   monsters, doors and lifts, all of E1's maps and secrets, five skill levels.
-- **Gray on a 1-bit LCD.** The screen flashes up to 64 subframes per gray cycle
-  (3 to 64 levels, your pick) in step with the LCD controller's own frame rate
-  (75 Hz); a calibration screen finds that rate and the gamma for your unit. The
-  subframes are built with the Cortex-M4's SIMD compares and sent by DMA, so the
-  display leaves the CPU to the game. The image is dithered with outlines
-  taken from the renderer, so walls and monsters stay readable at 128x64. How
-  it works: [docs/grayscale.md](docs/grayscale.md), free for anyone to reuse.
+- **Gray on a 1-bit LCD.** 11 levels, made by blinking pixels in step with the
+  LCD controller's own scan (about 75 Hz): each part of the picture is written
+  while the scan is elsewhere on the screen, so there is no tear line. A
+  calibration in four steps finds the scan and the pixels' speed for your unit.
+  The image is dithered with outlines taken from the renderer, so walls and
+  monsters stay readable at 128x64. How it works:
+  [docs/grayscale.md](docs/grayscale.md), free for anyone to reuse.
 - **Sound and music.** Doom's digitized effects through 8-bit PWM + DMA on the
   speaker; the music is Bobby Prince's MUS tracks rendered with the DMX OPL
   instrument bank and streamed from the SD card.
@@ -84,7 +84,7 @@ On Ultra-Violence and Nightmare E1M6 does not fit in memory (more monsters).
 - [x] Level transitions and deaths without losing speed
 - [x] Short button presses never lost on slow frames
 - [ ] Faster big maps (E1M3, E1M6, E1M9): precomputed line-of-sight data instead of reading the map from the SD card
-- [x] A cheaper gray display (SIMD subframe building, LCD transfer by DMA)
+- [x] A gray display in step with the LCD's scan, cheap for the CPU
 - [x] Saved games (level, skill and inventory, as in the GBA port)
 - [ ] E1M6 on Ultra-Violence and Nightmare (does not fit in memory yet)
 - [ ] Other firmware versions: find a free flash area instead of a fixed address
@@ -111,7 +111,7 @@ are welcome as contributions.
    - `real_doom_full.fap` to `apps/Games/`
    - your `doom1.wad` (or `doom.wad`) to `apps_data/flipper_doom/`
    - optionally the music `D_*.PCM` to `apps_data/flipper_doom/music/`
-2. Turn Bluetooth off, start Games > DOOM. The first start makes
+2. Turn Bluetooth off, start Games > Real DOOM (full). The first start makes
    `FZDOOM.WAD` from your WAD (a progress bar; `convert.txt` says how long it
    took), then installs the engine into flash. Bluetooth can go back on after.
 3. Calibrate the screen when asked (it remembers).
@@ -123,7 +123,7 @@ menu, to quit). In the menus OK picks and Back goes back.
 Do not connect qFlipper or the CLI while playing: the game uses nearly all the
 memory and the extra load can crash the Flipper.
 
-### DOOM RAM: nothing written to flash
+### Real DOOM: nothing written to flash
 
 A second app, `real_doom.fap`, runs the game from RAM alone, on any firmware
 that runs the app (built for 1.5.1): the engine is read from the SD card into the
@@ -133,7 +133,7 @@ measurements: [docs/ramonly.md](docs/ramonly.md).
 
 1. Copy `real_doom.fap` to `apps/Games/` and your `doom1.wad` (or `doom.wad`) to
    `apps_data/flipper_doom/`.
-2. Start Games > DOOM RAM. The first start makes `FZDOOM.WAD` from your WAD on
+2. Start Games > Real DOOM. The first start makes `FZDOOM.WAD` from your WAD on
    the Flipper (a plugin with a progress bar, let go before the game).
 3. With Bluetooth on, it asks to turn it off for the game (a phone app's
    session takes the memory the game needs); it comes back on when you quit.
@@ -142,7 +142,7 @@ Close qFlipper and the CLI before starting it (an open USB session takes
 ~8 KB). Hold Back to quit; press Back twice for the screenshot mode (a still
 black-and-white dither instead of the flashing grays, for qFlipper's
 screenshots). The first start asks to tune the screen (as the full app does,
-`display.conf`, shared with it); then the start screen shows the controls: OK
+`lcd.conf`, shared with it); then the start screen shows the controls: OK
 plays, Left tunes the screen again, Back leaves. The volumes are the full
 app's (`sound.conf`).
 
@@ -156,9 +156,8 @@ pip install ufbt pyelftools
 The build needs no WAD. GitHub Actions builds `real_doom_full.fap` on every push
 (`.github/workflows/build.yml`, the build's artifact).
 
-DOOM RAM: `bash port/flipper/build_blob_ram.sh` (the engine image,
-`fap_ram/files/engine_ram.bin`), `python port/flipper/fap_ram/gen.py`, then
-`ufbt` in `port/flipper/fap_ram`; CI builds it too, as its own artifact.
+Real DOOM (the RAM app): `ufbt` at the root of the repository; it builds the
+engine image too. CI builds it as its own artifact.
 
 Releases: Actions > release > Run workflow, with a version such as `1.2.0`
 (`.github/workflows/release.yml`). It cuts the branch `release/1.2.0` from
@@ -191,6 +190,7 @@ of the problems before they reached the Flipper.
 | `port/engine` | Doom8088 with the Flipper changes (marked `flipper-doom`) |
 | `port/platform` | video back end, dithering, HUD |
 | `port/flipper` | the engine image (linker script, API) and the app (`fap/`); the RAM build (`fap_ram/`, `build_blob_ram.sh`) |
+| `port/graylab` | Gray Lab, the app the gray levels were worked out in, and their tests for a PC |
 | `port/sim` | the PC simulator |
 | `port/conv` | the WAD converter, run on the Flipper and on a PC |
 | `port/tools` | the older Python WAD tools (the converter's reference), music, analysis |

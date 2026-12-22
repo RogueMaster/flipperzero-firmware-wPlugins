@@ -216,6 +216,7 @@ void PT_Record(uint8_t type, uint32_t pos, uint16_t length)
 // Pages in the Flipper's internal flash (written with the engine: the ones all
 // the levels read most, sprites and textures), by page number: never read from
 // the SD card and no slot taken.
+#if !defined FZ_RAM_BUILD
 static const uint16_t* pins;
 static const uint8_t*  pin_data;
 static int16_t numpins;
@@ -243,6 +244,7 @@ static const uint8_t* PG_Pinned(uint16_t page)
 	}
 	return NULL;
 }
+#endif
 
 
 static const uint8_t* PG_Page(uint16_t page)
@@ -267,9 +269,11 @@ static const uint8_t* PG_Page(uint16_t page)
 			return PG_Slot(i);
 		}
 
+#if !defined FZ_RAM_BUILD
 	const uint8_t* pinned = PG_Pinned(page);
 	if (pinned)
 		return pinned;
+#endif
 
 	// the victim: an empty slot if there is one (its stamp is stale), else
 	// the least recently used

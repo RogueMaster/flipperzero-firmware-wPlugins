@@ -32,7 +32,7 @@ static inline float core_exp_neg(float x)
 }
 
 // A level: dark in k of every n frames, evenly spread.
-typedef struct
+typedef struct GrayLevel
 {
 	uint8_t k, n;
 	float mean, ripple; // on the panel, 0..1

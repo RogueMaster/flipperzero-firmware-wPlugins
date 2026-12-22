@@ -1,15 +1,14 @@
 // Copyright (C) 2026 HedgDifuse
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
- * flipper-doom: the full version's screen calibration (FZ_GRAY_SYNC), a part
- * of calibration.c. Four steps, each by Left/Right and OK, saved to lcd.conf:
+ * flipper-doom: the screen calibration's steps, a part of calibration.c. Four steps, each by Left/Right and OK, saved to lcd.conf:
  *   1. the stripe the LCD's scan draws (gray_sync.c) is stopped: the rate
  *   2. it is put on the marks: the phase, counted from the LCD's restart
  *   3. a gray box is hidden on a checkerboard (a true half): the ratio of the
  *      pixel's times to darken and to lighten
  *   4. the brightness, on the Doom logo
  */
-void gray_config_save(Storage* storage, const GrayConfig* config)
+static void gray_config_save(Storage* storage, const GrayConfig* config)
 {
 	storage_simply_mkdir(storage, CONFIG_DIR);
 	File* f = storage_file_alloc(storage);
@@ -71,7 +70,7 @@ static void step_overlay(Canvas* c, void* context)
 static void step_picture(uint8_t* frame, const GrayConfig* config, int step, Storage* storage)
 {
 	if(step == StepBright) {
-		calibration_picture(frame, config, 0, storage);
+		calibration_picture(frame, config, storage);
 		return;
 	}
 	memset(frame, 0, GRAY_FRAME_SIZE);

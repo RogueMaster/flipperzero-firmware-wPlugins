@@ -7,8 +7,8 @@ App(
     fap_category="Games",
     fap_icon="icon.png", # 10x10, the D of the logo
     fap_file_assets="files",
-    sources=["doom_loader.c", "gray_sync.c", "lcd_conf.c", "sound.c", "ui.c", "rawsd.c", "fzwad.c", "wadconv_check.c"],
-    cdefines=["FZ_GRAY_SYNC", "FZ_FRAME4"], # the grays in step with the LCD's scan (gray_sync.c); two frames of 4 bits a pixel
+    sources=["doom_loader.c", "gray_sync.c", "sound.c", "ui.c", "rawsd.c", "fzwad.c", "wadconv_check.c"],
+    cdefines=["FZ_FRAME4"], # the grays in step with the LCD's scan (gray_sync.c); two frames of 4 bits a pixel
 )
 
 # the WAD converter (port/conv) and its screen, loaded only to make FZDOOM.WAD from doom1.wad
@@ -18,7 +18,6 @@ App(
     entry_point="real_doom_conv_ep",
     requires=["real_doom_full"],
     sources=["wadconv_plugin.c"],
-    cdefines=["FZ_GRAY_SYNC"],
     fal_embedded=True,
 )
 
@@ -27,9 +26,9 @@ App(
 App(
     appid="real_doom_full_setup",
     apptype=FlipperAppType.PLUGIN,
-    entry_point="real_doom_full_setup_ep",
+    entry_point="doom_setup_ep",
     requires=["real_doom_full"],
     sources=["setup_plugin.c"],
-    cdefines=["FZ_GRAY_SYNC", "FZ_FRAME4"],
+    cdefines=["FZ_FRAME4"],
     fal_embedded=True,
 )

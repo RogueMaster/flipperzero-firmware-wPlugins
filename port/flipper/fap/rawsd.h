@@ -8,7 +8,11 @@
 
 #include <storage/storage.h>
 
+#if defined FZ_RAM_BUILD
+#define RAWSD_RUNS 12 // (a card in more pieces: the file API)
+#else
 #define RAWSD_RUNS 32
+#endif
 
 // where the file lies on the card
 typedef struct
@@ -32,6 +36,6 @@ bool rawsd_find(const char* path, File* file, RawMap* map, char* why, size_t why
 
 // The app's: read by this map from now on; NULL: no more.
 void rawsd_use(const RawMap* map);
-// length bytes at pos of the file; false on an SD error (read it again through
-// the file API)
+// length bytes at pos of the file; false on an SD error, and in the RAM
+// version if not whole sectors (no buffer): read it through the file API
 bool rawsd_read(uint32_t pos, void* dest, uint16_t length);

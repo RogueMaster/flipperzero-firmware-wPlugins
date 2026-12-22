@@ -2,8 +2,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
  * flipper-doom: gray levels on the 1-bit LCD in step with its scan
- * (FZ_GRAY_SYNC, the full version; tried out in port/graylab). The other way
- * to the same gray_display.h is gray_display.c.
+ * (tried out in port/graylab).
  *
  * The ST7567 shows its RAM line by line, 65 lines a frame, by an oscillator of
  * its own. Its rate and its phase are known here (the calibration: rate1000,
@@ -15,7 +14,7 @@
  *
  * A level is dark in k of n subframes, n up to 5: the slowest blink is 15 Hz.
  * How dark that looks is computed from the pixel's two times, to darken and to
- * lighten (the calibration too).
+ * lighten (the calibration too), by the setup plugin (gray_tone.c).
  *
  * The time is TIM17's (a microsecond a tick, the crystal's; the firmware uses
  * it only for RFID and iButton): the cycle counter stands when the CPU sleeps.
@@ -41,15 +40,17 @@ struct GrayDisplay
 	FuriThreadId thread_id;
 	FuriMutex* mutex; // guards what follows
 	GrayConfig config;
-	GrayLevel levels[MAX_LEVELS];
+	TileLevel levels[MAX_LEVELS];
 	int32_t shift;
 	GrayOverlay overlay;
 	void* overlay_context;
 
 	const uint8_t* frame;
-	TileSets sets;
 	uint8_t x0; // the first column (4 when turned for left hands)
 	volatile bool stop, stripe, restart;
+#if defined FZ_RAM_BUILD
+	volatile bool still; // screenshot mode
+#endif
 	volatile uint16_t actual_rate;
 	volatile uint32_t build_us, commit_us, spin_us; // a subframe's, over the last second
 	volatile uint32_t late_worst_us, late_count;
@@ -64,23 +65,6 @@ struct GrayDisplay
 void gray_frame_put(uint8_t* frame, int x, int y, uint8_t level)
 {
 	fz_frame_put(frame, x, y, level);
-}
-
-
-void gray_build_lut(uint8_t lut[64], const GrayConfig* config)
-{
-	const PixelResponse r = {config->rise, config->fall};
-	GrayLevel* pal = malloc(sizeof(GrayLevel) * MAX_LEVELS);
-	const int count = palette_make(pal, GRAY_SYNC_PERIOD, &r, 1000000.0f / config->rate1000);
-	furi_check(count == GRAY_SYNC_LEVELS + 1);
-	for(int lum = 0; lum < 64; lum++) {
-		const float dark = fz_powf(1.0f - lum / 63.0f, config->gamma);
-		int l = 0;
-		while(l < count - 2 && dark >= pal[l + 1].mean) l++;
-		int part = (int)((dark - pal[l].mean) / (pal[l + 1].mean - pal[l].mean) * 16 + 0.5f);
-		lut[lum] = l * 16 + CLAMP(part, 16, 0);
-	}
-	free(pal);
 }
 
 
@@ -206,10 +190,18 @@ static int32_t display_thread(void* context)
 	FURI_LOG_I(TAG, "time: %s", d->timer ? "TIM17" : "ticks");
 	uint32_t start = time_us(d), rest = 0; // the scan at its first line, and a part of a microsecond
 	uint32_t window = start, shown = 0, build = 0, commit = 0;
+	Tiles tiles;
+	TileLevel levels[MAX_LEVELS];
 	for(uint32_t n = 0; !d->stop; n++) {
 		furi_mutex_acquire(d->mutex, FuriWaitForever);
+		memcpy(levels, d->levels, sizeof(levels));
 		const uint32_t rate = d->config.rate1000, restart_us = MAX(d->config.restart_us, 0);
-		tile_sets_make(d->sets, d->levels, GRAY_SYNC_LEVELS + 1, n);
+#if defined FZ_RAM_BUILD
+		if(d->still)
+			tiles_still(tiles, GRAY_SYNC_LEVELS);
+		else
+#endif
+			tiles_by_phase(tiles, levels, GRAY_SYNC_LEVELS + 1, n);
 		start += d->shift;
 		d->shift = 0;
 		furi_mutex_release(d->mutex);
@@ -237,7 +229,7 @@ static int32_t display_thread(void* context)
 
 		const uint32_t t0 = time_us(d);
 		// (this thread goes before the game's: no swap comes in the middle)
-		planes_render((uint32_t*)canvas_get_buffer(d->canvas), d->frame, d->sets);
+		planes_render((uint32_t*)canvas_get_buffer(d->canvas), d->frame, tiles, levels, GRAY_SYNC_LEVELS + 1);
 		furi_mutex_acquire(d->mutex, FuriWaitForever);
 		if(d->overlay) d->overlay(d->canvas, d->overlay_context);
 		furi_mutex_release(d->mutex);
@@ -289,8 +281,8 @@ GrayDisplay* gray_display_start(Gui* gui, uint8_t* frame, GrayConfig config)
 	d->x0 = furi_hal_rtc_is_flag_set(FuriHalRtcFlagHandOrient) ? 4 : 0;
 	d->mutex = furi_mutex_alloc(FuriMutexTypeNormal);
 	d->canvas = gui_direct_draw_acquire(gui);
-	gray_display_set_config(d, config);
-	d->restart = true;
+	d->config = config;
+	for(int i = 0; i < MAX_LEVELS; i++) d->levels[i].n = 1; // white, until set_config
 	furi_hal_power_insomnia_enter(); // (the deep sleep would stop the timer)
 	d->thread = furi_thread_alloc_ex("GrayDisplay", 1536, display_thread, d);
 	furi_thread_set_priority(d->thread, FuriThreadPriorityHigh);
@@ -311,16 +303,12 @@ void gray_display_stop(GrayDisplay* d)
 }
 
 
-void gray_display_set_config(GrayDisplay* d, GrayConfig config)
+void gray_display_set_config(GrayDisplay* d, GrayConfig config, const struct GrayLevel* levels)
 {
-	const PixelResponse r = {config.rise, config.fall};
-	GrayLevel* pal = malloc(sizeof(d->levels));
-	palette_make(pal, GRAY_SYNC_PERIOD, &r, 1000000.0f / config.rate1000);
 	furi_mutex_acquire(d->mutex, FuriWaitForever);
 	d->config = config;
-	memcpy(d->levels, pal, sizeof(d->levels));
+	for(int i = 0; i < MAX_LEVELS; i++) d->levels[i] = (TileLevel){levels[i].k, levels[i].n};
 	furi_mutex_release(d->mutex);
-	free(pal);
 }
 
 
@@ -351,6 +339,14 @@ void gray_display_shift(GrayDisplay* d, int32_t us)
 	d->shift += us;
 	furi_mutex_release(d->mutex);
 }
+
+
+#if defined FZ_RAM_BUILD
+void gray_display_toggle_still(GrayDisplay* d)
+{
+	d->still = !d->still;
+}
+#endif
 
 
 uint16_t gray_display_actual_rate(GrayDisplay* d)

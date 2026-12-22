@@ -1,6 +1,6 @@
 // Copyright (C) 2026 HedgDifuse
 // SPDX-License-Identifier: GPL-2.0-or-later
-// flipper-doom: the full version's setup plugin, see setup_plugin.h.
+// flipper-doom: the setup plugin, see setup_plugin.h.
 #include <flipper_application/flipper_application.h>
 #include <furi_hal.h>
 
@@ -9,23 +9,32 @@
 static Setup* setup;
 
 // the app's display and log, for the parts below
-#define gray_display_set_config(display, config)            setup->set_config(display, config)
+#define gray_display_set_config(display, config)            set_config(config)
 #define gray_display_set_overlay(display, overlay, context) setup->set_overlay(display, overlay, context)
 #define gray_display_set_stripe(display, on)                setup->set_stripe(display, on)
 #define gray_display_shift(display, us)                     setup->shift(display, us)
 #define gray_display_restart(display)                       setup->restart(display)
-#define gray_build_lut(lut, config)                         setup->build_lut(lut, config)
 #define trace(...)                                          setup->trace(__VA_ARGS__)
 
 #define UI_SCREENS
 #define RAWSD_FIND
 #include "fzwad.c"
+#include "gray_tone.c"
+
+static void set_config(GrayConfig config)
+{
+	GrayLevel* levels = malloc(sizeof(GrayLevel) * MAX_LEVELS);
+	levels_make(levels, &config);
+	setup->set_config(setup->display, config, levels);
+	free(levels);
+}
+
 #include "ui.c"
 #undef SOLID
 #include "calibration.c"
-#undef TAG
+#if !defined FZ_RAM_BUILD
 #include "flash_install.c"
-#undef PAGE_SIZE
+#endif
 #include "rawsd.c"
 
 // exists while the engine is being written to flash: if the Flipper is reset
@@ -54,6 +63,21 @@ static void show_text(const char* l0, const char* l1, const char* l2, const char
 	gray_display_set_overlay(setup->display, text_overlay, NULL);
 }
 
+// One of the keys, pressed and let go here: the release of a press begun
+// before the screen came up (it may have brought it) does not count.
+static InputKey wait_press(uint32_t keys)
+{
+	InputEvent e;
+	InputKey pressed = InputKeyMAX;
+	furi_message_queue_reset(setup->input);
+	while(true) {
+		furi_check(furi_message_queue_get(setup->input, &e, FuriWaitForever) == FuriStatusOk);
+		if(e.type == InputTypePress) pressed = e.key;
+		if(e.type == InputTypeShort && e.key == pressed && (keys >> e.key & 1)) return e.key;
+	}
+}
+
+#if !defined FZ_RAM_BUILD
 static bool back_within(uint32_t ms)
 {
 	InputEvent e;
@@ -65,11 +89,10 @@ static bool back_within(uint32_t ms)
 static bool fail(const char* l0, const char* l1, const char* l2)
 {
 	show_text(l0, l1, l2, "Back: exit");
-	furi_message_queue_reset(setup->input);
-	while(!back_within(FuriWaitForever)) {
-	}
+	wait_press(1 << InputKeyBack);
 	return false;
 }
+#endif
 
 // The Doom logo on white, a status line and, with permille >= 0, a progress bar.
 static void show_splash(const char* status, int permille)
@@ -95,6 +118,27 @@ static void show_splash(const char* status, int permille)
 	free(scratch);
 }
 
+static void find_sectors(File* wad)
+{
+	setup->raw.size = 0;
+	if(!setup->raw_reads) return;
+	char why[48];
+	const bool ok = rawsd_find("/apps_data/flipper_doom/FZDOOM.WAD", wad, &setup->raw, why, sizeof(why));
+	trace("WAD sector reads: %s (%s)", ok ? "on" : "off", why);
+}
+
+#if defined FZ_RAM_BUILD
+#include "ram_screens.c"
+
+static bool first_start(Setup* s, bool calibrated)
+{
+	if(!bluetooth_off(s) || !start_screen(s, calibrated)) return false;
+	File* wad = storage_file_alloc(s->storage);
+	if(storage_file_open(wad, FZWAD_PATH, FSAM_READ, FSOM_OPEN_EXISTING)) find_sectors(wad);
+	storage_file_free(wad);
+	return true;
+}
+#else
 // ---- the engine ----
 
 static void install_progress(void* context, uint32_t done, uint32_t total)
@@ -140,38 +184,45 @@ static bool ensure_engine(File* file, FlashWad* w)
 	if(state == FlashImageMissing && !install(file, w)) return false;
 	trace("engine ready");
 
-	setup->raw.size = 0;
-	if(setup->raw_reads) {
-		char why[48];
-		const bool raw_ok = rawsd_find("/apps_data/flipper_doom/FZDOOM.WAD", w->wad, &setup->raw, why, sizeof(why));
-		trace("WAD sector reads: %s (%s)", raw_ok ? "on" : "off", why);
-	}
+	find_sectors(w->wad);
 	return true;
 }
+
+static bool first_start(Setup* s, bool calibrated)
+{
+	show_splash("LOADING...", -1);
+	File* file = storage_file_alloc(s->storage);
+	FlashWad* w = malloc(sizeof(FlashWad));
+	w->wad = storage_file_alloc(s->storage);
+	const bool ok = ensure_engine(file, w);
+	ui_res_use_file(NULL, NULL);
+	storage_file_free(file);
+	storage_file_free(w->wad);
+	free(w);
+	if(ok && !calibrated) calibration_run(s->display, s->frame, &s->gray, s->input, s->storage);
+	return ok;
+}
+#endif
 
 static bool run(Setup* s)
 {
 	setup = s;
-	ui_res_load(s->storage, FZWAD_PATH);
-	if(s->engine) {
-		show_splash("LOADING...", -1);
-		File* file = storage_file_alloc(s->storage);
-		FlashWad* w = malloc(sizeof(FlashWad));
-		w->wad = storage_file_alloc(s->storage);
-		const bool ok = ensure_engine(file, w);
-		ui_res_use_file(NULL, NULL);
-		storage_file_free(file);
-		storage_file_free(w->wad);
-		free(w);
-		if(!ok) {
-			gray_display_set_overlay(s->display, NULL, NULL); // (this code goes away)
-			return false;
-		}
+	const bool calibrated = !s->first || gray_config_load(s->storage, &s->gray);
+	if(s->first) {
+		set_config(s->gray);
+		gray_display_restart(s->display);
 	}
-	if(s->calibrate) calibration_run(s->display, s->frame, &s->gray, s->input, s->storage);
-	show_splash(s->splash, -1);
-	if(!ui_res_loaded()) gray_display_set_overlay(s->display, NULL, NULL);
-	return true;
+	ui_res_load(s->storage, FZWAD_PATH);
+	bool ok = true;
+	if(s->first) ok = first_start(s, calibrated);
+	if(ok && s->calibrate) calibration_run(s->display, s->frame, &s->gray, s->input, s->storage);
+#if defined FZ_RAM_BUILD
+	if(s->level_done) level_done(s);
+#endif
+	if(ok && s->splash) show_splash(s->splash, -1);
+	gray_build_lut(s->lum_to_level, &s->gray);
+	if(!ok || !ui_res_loaded()) gray_display_set_overlay(s->display, NULL, NULL); // (this code goes away)
+	return ok;
 }
 
 static const SetupPluginApi api = {.run = run};
@@ -182,7 +233,7 @@ static const FlipperAppPluginDescriptor descriptor = {
 	.entry_point = &api,
 };
 
-const FlipperAppPluginDescriptor* real_doom_full_setup_ep(void)
+const FlipperAppPluginDescriptor* doom_setup_ep(void)
 {
 	return &descriptor;
 }

@@ -27,7 +27,9 @@
 #define CMD17_READ_SINGLE_BLOCK 17
 
 static RawMap raw;
+#if defined RAWSD_FIND || !defined FZ_RAM_BUILD
 static uint8_t sector_buf[SECTOR]; // for reads that do not cover a whole sector
+#endif
 
 
 // ---- the card ---------------------------------------------------------------
@@ -402,8 +404,12 @@ bool rawsd_read(uint32_t pos, void* dest, uint16_t length)
 		if(n == SECTOR) {
 			if(!card_read(lba, d)) return false;
 		} else {
+#if defined FZ_RAM_BUILD
+			return false;
+#else
 			if(!card_read(lba, sector_buf)) return false;
 			memcpy(d, sector_buf + within, n);
+#endif
 		}
 		d += n;
 		pos += n;

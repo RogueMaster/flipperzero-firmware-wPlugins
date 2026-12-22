@@ -43,10 +43,16 @@ static inline int tile_phase(int n, int x, int y)
 	return n == 2 ? (x >> 1) + y : n == 3 ? x + y : n == 4 ? quarters[y & 3][x & 3] : x + 2 * y;
 }
 
+// A level as the display keeps it (GrayLevel without its tones).
+typedef struct
+{
+	uint8_t k, n;
+} TileLevel;
+
 // The subframe's place in a level's period. One dark (or one light) pixel in
 // n: any order will do for the pixel, and this one goes to and fro, so the
 // pattern does not crawl across the screen.
-static inline int tile_step(const GrayLevel* g, unsigned frame)
+static inline int tile_step(const TileLevel* g, unsigned frame)
 {
 	static const uint8_t order4[4] = {0, 2, 1, 3}, order5[5] = {0, 2, 1, 4, 3};
 	const int f = frame % g->n;
@@ -56,47 +62,62 @@ static inline int tile_step(const GrayLevel* g, unsigned frame)
 
 // A tile is 4 columns x 8 rows, so thirds and fifths differ from tile to tile:
 // 15 sets of them, the one for column i, page p is (4i + 11p) % 15 (4i + 8p
-// both by 3 and, with x + 2y, 4i + 16p by 5).
-#define TILE_SETS 15
-typedef uint32_t TileSets[TILE_SETS][16];
+// both by 3 and, with x + 2y, 4i + 16p by 5). Kept by phase: set j has a
+// level's phase j % n (halves and quarters: every tile the same).
+typedef uint32_t Tiles[16][5];
 
-static inline void tile_sets_make(TileSets sets, const GrayLevel* pal, int count, unsigned frame)
+static inline void tiles_by_phase(Tiles tiles, const TileLevel* pal, int count, unsigned frame)
 {
 	for(int l = 0; l < 16; l++) {
-		const GrayLevel* g = &pal[l < count ? l : count - 1];
-		uint32_t by_phase[5];
-		const int step = tile_step(g, frame);
-		for(int j = 0; j < g->n; j++) {
+		const TileLevel* g = &pal[l < count ? l : count - 1];
+		const int step = tile_step(g, frame), turns = g->n == 3 || g->n == 5;
+		for(int j = 0; j < 5; j++) {
 			uint32_t w = 0;
 			for(int x = 0; x < 4; x++)
 				for(int y = 0; y < 8; y++)
-					if(level_on(g->k, g->n, step + j + tile_phase(g->n, x, y))) w |= 1u << (x * 8 + y);
-			by_phase[j] = w;
+					if(level_on(g->k, g->n, step + (turns ? j % g->n : 0) + tile_phase(g->n, x, y))) w |= 1u << (x * 8 + y);
+			tiles[l][j] = w;
+			if(!turns) {
+				for(j = 1; j < 5; j++) tiles[l][j] = w;
+				break;
+			}
 		}
-		const int turns = g->n == 3 || g->n == 5; // (2 and 4: every tile the same)
-		for(int j = 0; j < TILE_SETS; j++) sets[j][l] = by_phase[turns ? j % g->n : 0];
 	}
 }
 
-// The whole subframe, `out` the canvas buffer.
-__attribute__((optimize("O2"))) static void planes_render(uint32_t* out, const uint8_t* frame, TileSets sets)
+// The same for a still picture: a level by an ordered dither, black and white.
+static inline void tiles_still(Tiles tiles, int darkest)
 {
-	for(int page = 0; page < 8; page++) {
-		const uint32_t* rows = (const uint32_t*)(frame + page * 8 * 64);
-		int set = 11 * page % TILE_SETS;
-		for(int i = 0; i < 32; i++) {
-			uint32_t p[4];
-			const uint32_t* t = sets[set];
-			if((set += 4) >= TILE_SETS) set -= TILE_SETS;
-			if(i & 1)
-				planes_get(p, rows + i / 2, 1);
-			else
-				planes_get(p, rows + i / 2, 0);
-			const uint32_t a = p[0], b = p[1], c = p[2], d = p[3];
-			const uint32_t q0 = SEL(b, SEL(a, t[0], t[1]), SEL(a, t[2], t[3]));
-			const uint32_t q1 = SEL(b, SEL(a, t[4], t[5]), SEL(a, t[6], t[7]));
-			const uint32_t q2 = SEL(b, SEL(a, t[8], t[9]), SEL(a, t[10], t[11])); // (15: never, as 11)
-			*out++ = SEL(d, SEL(c, q0, q1), q2);
+	for(int l = 0; l < 16; l++) {
+		uint32_t w = 0;
+		for(int x = 0; x < 4; x++)
+			for(int y = 0; y < 8; y++)
+				if(l > core_bayer[y & 3][x] * darkest / 16) w |= 1u << (x * 8 + y);
+		for(int j = 0; j < 5; j++) tiles[l][j] = w;
+	}
+}
+
+// The whole subframe, `out` the canvas buffer: set by set, each made and used
+// before the next (all 15 took 1 KB).
+__attribute__((optimize("O2"))) static void planes_render(uint32_t* out, const uint8_t* frame, const Tiles tiles, const TileLevel* pal, int count)
+{
+	for(int set = 0; set < 15; set++) {
+		uint32_t t[16];
+		for(int l = 0; l < 16; l++) t[l] = tiles[l][pal[l < count ? l : count - 1].n == 3 ? set % 3 : set % 5];
+		for(int page = 0; page < 8; page++) {
+			const uint32_t* rows = (const uint32_t*)(frame + page * 8 * 64);
+			for(int i = 4 * (set + 4 * page) % 15; i < 32; i += 15) { // (4 * 4 is 1 by 15)
+				uint32_t p[4];
+				if(i & 1)
+					planes_get(p, rows + i / 2, 1);
+				else
+					planes_get(p, rows + i / 2, 0);
+				const uint32_t a = p[0], b = p[1], c = p[2], d = p[3];
+				const uint32_t q0 = SEL(b, SEL(a, t[0], t[1]), SEL(a, t[2], t[3]));
+				const uint32_t q1 = SEL(b, SEL(a, t[4], t[5]), SEL(a, t[6], t[7]));
+				const uint32_t q2 = SEL(b, SEL(a, t[8], t[9]), SEL(a, t[10], t[11])); // (15: never, as 11)
+				out[page * 32 + i] = SEL(d, SEL(c, q0, q1), q2);
+			}
 		}
 	}
 }

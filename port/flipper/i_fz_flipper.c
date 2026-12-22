@@ -139,7 +139,9 @@ void fz_wad_read(uint32_t pos, void* dest, uint16_t length)
 
 void fz_init_pins(void)
 {
+#if !defined FZ_RAM_BUILD
 	PG_SetPins(api->pin_pages, api->pin_data, api->pin_count);
+#endif
 }
 
 
