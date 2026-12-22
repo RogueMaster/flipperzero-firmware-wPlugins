@@ -100,6 +100,9 @@ typedef struct {
 // ---------------------------------------------------------------- UART ----
 
 static void uart_send(AtsRemoteApp* app, const char* data) {
+    // NULL when another app holds the UART; the firmware crashes on a NULL handle.
+    if(!app->serial) return;
+
     furi_mutex_acquire(app->tx_mutex, FuriWaitForever);
     furi_hal_serial_tx(app->serial, (const uint8_t*)data, strlen(data));
     furi_hal_serial_tx_wait_complete(app->serial);
