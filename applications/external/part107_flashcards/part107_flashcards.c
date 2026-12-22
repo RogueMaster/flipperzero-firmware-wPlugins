@@ -98,21 +98,21 @@
 // Animation timing: one frame every 70 ms is about 14 frames per
 // second - smooth enough for a tiny screen, gentle on the battery.
 // The timer only runs while something is actually animating.
-#define FRAME_MS         70
-#define SPLASH_FRAMES    60 // auto-continue after ~4.2 seconds
-#define FLIP_FRAMES      4 // card flip wipe length
-#define FEEDBACK_FRAMES  7 // Study Know/Miss flash length (~0.5 s)
+#define FRAME_MS            70
+#define SPLASH_FRAMES       60 // auto-continue after ~4.2 seconds
+#define FLIP_FRAMES         4 // card flip wipe length
+#define FEEDBACK_FRAMES     7 // Study Know/Miss flash length (~0.5 s)
 // Quiz verdict animation lengths, in 70 ms frames (v1.5).
 #define CORRECT_ANIM_FRAMES 14 // ~1.0 s celebration
 #define WRONG_ANIM_FRAMES   20 // ~1.4 s, time to read the correct answer
 // Wrong animation: OK may advance to the next question only
 // after this many frames, so the correct answer is always
 // seen at least briefly (~0.35 s) before it can be skipped.
-#define WRONG_MIN_FRAMES 5
-#define QUIZ_QUESTIONS     10 // questions per quick quiz session
-#define PRACTICE_QUESTIONS 60 // questions per practice test (like the real exam)
-#define QUIZ_PASS_PCT      70 // real Part 107 pass mark is 70%
-#define AREA_COUNT         5 // ACS areas used for weighting/breakdown
+#define WRONG_MIN_FRAMES    5
+#define QUIZ_QUESTIONS      10 // questions per quick quiz session
+#define PRACTICE_QUESTIONS  60 // questions per practice test (like the real exam)
+#define QUIZ_PASS_PCT       70 // real Part 107 pass mark is 70%
+#define AREA_COUNT          5 // ACS areas used for weighting/breakdown
 
 // ------------------------------------------------------------------
 // App state: everything the screen needs to draw itself.
@@ -246,17 +246,17 @@ static void progress_load(AppState* app) {
             app->missed[i] = (buf[i] == '1');
         }
         // Best quiz score, if this save file has the v1.2 tail.
-        if(read >= CARD_COUNT + 3 && buf[CARD_COUNT] == '\n' &&
-           buf[CARD_COUNT + 1] >= '0' && buf[CARD_COUNT + 1] <= '9' &&
-           buf[CARD_COUNT + 2] >= '0' && buf[CARD_COUNT + 2] <= '9') {
+        if(read >= CARD_COUNT + 3 && buf[CARD_COUNT] == '\n' && buf[CARD_COUNT + 1] >= '0' &&
+           buf[CARD_COUNT + 1] <= '9' && buf[CARD_COUNT + 2] >= '0' &&
+           buf[CARD_COUNT + 2] <= '9') {
             app->quiz_best =
                 (uint8_t)((buf[CARD_COUNT + 1] - '0') * 10 + (buf[CARD_COUNT + 2] - '0'));
             if(app->quiz_best > QUIZ_QUESTIONS) app->quiz_best = QUIZ_QUESTIONS;
         }
         // Best practice-test score, if this save file has the v1.3 tail.
-        if(read >= CARD_COUNT + 6 && buf[CARD_COUNT + 3] == '\n' &&
-           buf[CARD_COUNT + 4] >= '0' && buf[CARD_COUNT + 4] <= '9' &&
-           buf[CARD_COUNT + 5] >= '0' && buf[CARD_COUNT + 5] <= '9') {
+        if(read >= CARD_COUNT + 6 && buf[CARD_COUNT + 3] == '\n' && buf[CARD_COUNT + 4] >= '0' &&
+           buf[CARD_COUNT + 4] <= '9' && buf[CARD_COUNT + 5] >= '0' &&
+           buf[CARD_COUNT + 5] <= '9') {
             app->practice_best =
                 (uint8_t)((buf[CARD_COUNT + 4] - '0') * 10 + (buf[CARD_COUNT + 5] - '0'));
             if(app->practice_best > PRACTICE_QUESTIONS) {
@@ -316,9 +316,8 @@ static uint8_t card_area(const Card* card) {
     if(strcmp(t, "Airspace") == 0) return 1;
     if(strcmp(t, "Weather") == 0) return 2;
     if(strcmp(t, "Performance") == 0) return 3;
-    if(strcmp(t, "Regulations") == 0 || strcmp(t, "Night") == 0 ||
-       strcmp(t, "Over People") == 0 || strcmp(t, "Remote ID") == 0 ||
-       strcmp(t, "Waivers") == 0) {
+    if(strcmp(t, "Regulations") == 0 || strcmp(t, "Night") == 0 || strcmp(t, "Over People") == 0 ||
+       strcmp(t, "Remote ID") == 0 || strcmp(t, "Waivers") == 0) {
         return 0;
     }
     return 4; // everything else is Operations
@@ -344,8 +343,8 @@ static uint8_t split_words(const char* text, char words[][16], uint8_t max_words
         }
         if(!*p) break;
         uint8_t len = 0;
-        while(*p && ((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z') ||
-                     (*p >= '0' && *p <= '9'))) {
+        while(*p &&
+              ((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z') || (*p >= '0' && *p <= '9'))) {
             if(len < 15) {
                 char c = *p;
                 if(c >= 'A' && c <= 'Z') c = (char)(c - 'A' + 'a');
@@ -436,8 +435,7 @@ static void quiz_pick_distractors(uint16_t question_card, uint16_t distractors[2
             if(i == distractors[0] || i == distractors[1]) continue;
             const Card* cand = &cards[i];
             if(answers_too_similar(card->answer, cand->answer)) continue;
-            if(pick == 1 &&
-               answers_too_similar(cards[distractors[0]].answer, cand->answer)) {
+            if(pick == 1 && answers_too_similar(cards[distractors[0]].answer, cand->answer)) {
                 continue;
             }
             int score = rand() % 16; // a little variety between quizzes
@@ -715,12 +713,8 @@ static void quiz_next(AppState* app) {
 // and the last line ends with "..." so a cut-off answer never
 // looks like the whole answer.
 // ------------------------------------------------------------------
-static void wrap_text(
-    Canvas* canvas,
-    const char* text,
-    uint8_t max_width,
-    uint8_t max_lines,
-    Wrapped* out) {
+static void
+    wrap_text(Canvas* canvas, const char* text, uint8_t max_width, uint8_t max_lines, Wrapped* out) {
     if(max_lines > WRAP_MAX_LINES) max_lines = WRAP_MAX_LINES;
     out->count = 0;
     out->truncated = false;
@@ -735,7 +729,8 @@ static void wrap_text(
     while(*p) {
         // Find the next word.
         const char* word_start = p;
-        while(*p && *p != ' ') p++;
+        while(*p && *p != ' ')
+            p++;
         size_t word_len = (size_t)(p - word_start);
         if(*p == ' ') p++;
 
@@ -843,7 +838,8 @@ static void draw_scrollbar(
 // props behind them. "frame" spins the propellers; "large" picks
 // the splash-screen size or the small menu-icon size.
 // ------------------------------------------------------------------
-static void draw_propeller(Canvas* canvas, int32_t cx, int32_t cy, int32_t radius, uint32_t frame) {
+static void
+    draw_propeller(Canvas* canvas, int32_t cx, int32_t cy, int32_t radius, uint32_t frame) {
     // 8 blade angles, as (dx, dy) in eighths so we need no trig.
     static const int8_t blade[8][2] = {
         {8, 0}, {6, 3}, {0, 4}, {-6, 3}, {-8, 0}, {-6, -3}, {0, -4}, {6, -3}};
@@ -954,7 +950,8 @@ static void draw_splash(Canvas* canvas, AppState* app) {
     draw_drone(canvas, 64, cy, frame, true);
 
     // Ground: dashed line plus a shadow that shrinks as it rises.
-    for(int32_t x = 6; x < 122; x += 8) canvas_draw_line(canvas, x, 55, x + 4, 55);
+    for(int32_t x = 6; x < 122; x += 8)
+        canvas_draw_line(canvas, x, 55, x + 4, 55);
     int32_t shadow_half = 16 + bob[frame % 8] * 2;
     canvas_draw_line(canvas, 64 - shadow_half, 53, 64 + shadow_half, 53);
 
@@ -1132,8 +1129,7 @@ static void __attribute__((noinline)) draw_card(Canvas* canvas, AppState* app) {
     } else {
         first_baseline = 20; // scrolling: lines at 20/30/40/50
     }
-    draw_wrapped_window(
-        canvas, wrapped, scroll, CARD_VISIBLE_LINES, 7, first_baseline, 10, false);
+    draw_wrapped_window(canvas, wrapped, scroll, CARD_VISIBLE_LINES, 7, first_baseline, 10, false);
     draw_scrollbar(canvas, 124, 13, 42, wrapped->count, CARD_VISIBLE_LINES, scroll);
 
     // Footer hints, two compact lines. When the text scrolls,
@@ -1141,9 +1137,9 @@ static void __attribute__((noinline)) draw_card(Canvas* canvas, AppState* app) {
     // grade reminder; otherwise the classic Know/Miss hint.
     canvas_set_font(canvas, FontSecondary);
     if(wrapped->count > CARD_VISIBLE_LINES) {
-        const char* cue = scroll == 0                         ? "v more" :
+        const char* cue = scroll == 0                                   ? "v more" :
                           scroll + CARD_VISIBLE_LINES >= wrapped->count ? "^ more" :
-                                                                            "^v more";
+                                                                          "^v more";
         canvas_draw_str(canvas, 3, 57, cue);
         canvas_draw_str_aligned(canvas, 125, 57, AlignRight, AlignBottom, "hold ^Know vMiss");
     } else {
@@ -1209,8 +1205,7 @@ static void format_clock(char* buf, size_t size, uint32_t elapsed_sec) {
     if(elapsed_sec >= 3600) {
         unsigned long hours = elapsed_sec / 3600;
         if(hours > 99) hours = 99; // keep the label width-bounded
-        snprintf(
-            buf, size, "%luh%02lu", hours, (unsigned long)((elapsed_sec / 60) % 60));
+        snprintf(buf, size, "%luh%02lu", hours, (unsigned long)((elapsed_sec / 60) % 60));
     } else {
         snprintf(
             buf,
@@ -1480,7 +1475,12 @@ static void __attribute__((noinline)) draw_quiz_answers(Canvas* canvas, AppState
     canvas_set_font(canvas, FontSecondary);
     canvas_draw_str(canvas, 3, 63, "Back: question");
     canvas_draw_str_aligned(
-        canvas, 125, 63, AlignRight, AlignBottom, app->quiz_answered ? "OK: next >" : "OK: lock in");
+        canvas,
+        125,
+        63,
+        AlignRight,
+        AlignBottom,
+        app->quiz_answered ? "OK: next >" : "OK: lock in");
 }
 
 // One sparkle star: plus shape with diagonal ticks.
@@ -1498,7 +1498,8 @@ static void draw_sparkle(Canvas* canvas, int32_t cx, int32_t cy, int32_t r) {
 // CORRECT animation (~1 s): the drone flies a happy loop-the-
 // loop with fast props and sparkle bursts, CORRECT! up top,
 // streak (from x2) and score along the bottom.
-static void __attribute__((noinline)) draw_quiz_correct_anim(Canvas* canvas, AppState* app, uint8_t frame) {
+static void __attribute__((noinline))
+draw_quiz_correct_anim(Canvas* canvas, AppState* app, uint8_t frame) {
     canvas_set_font(canvas, FontPrimary);
     canvas_draw_str_aligned(canvas, 63, 10, AlignCenter, AlignBottom, "CORRECT!");
     canvas_draw_str_aligned(canvas, 64, 10, AlignCenter, AlignBottom, "CORRECT!");
@@ -1539,7 +1540,8 @@ static void __attribute__((noinline)) draw_quiz_correct_anim(Canvas* canvas, App
 // wobble under a rain cloud, props turning slowly, and the
 // correct answer written out big underneath so it can be read
 // before moving on.
-static void __attribute__((noinline)) draw_quiz_wrong_anim(Canvas* canvas, AppState* app, uint8_t frame) {
+static void __attribute__((noinline))
+draw_quiz_wrong_anim(Canvas* canvas, AppState* app, uint8_t frame) {
     // Header bar: WRONG + progress.
     canvas_draw_box(canvas, 0, 0, 128, 11);
     canvas_set_color(canvas, ColorWhite);
@@ -1583,8 +1585,7 @@ static void __attribute__((noinline)) draw_quiz_wrong_anim(Canvas* canvas, AppSt
     int32_t first_baseline = 32 + (32 - text_h) / 2 + font_h - 1;
     draw_wrapped_window(canvas, wrapped, 0, wrapped->count, 3, first_baseline, leading, false);
     if(leading != 11) { // double strike = bold small text
-        draw_wrapped_window(
-            canvas, wrapped, 0, wrapped->count, 4, first_baseline, leading, false);
+        draw_wrapped_window(canvas, wrapped, 0, wrapped->count, 4, first_baseline, leading, false);
     }
 }
 
@@ -1634,8 +1635,10 @@ static void draw_quiz_end(Canvas* canvas, AppState* app) {
         (unsigned long)pct,
         passed ? "PASS" : "FAIL");
     // Drawn twice, 1 px apart, for a bold look.
-    canvas_draw_str_aligned(canvas, 63, app->quiz_is_practice ? 24 : 40, AlignCenter, AlignBottom, line);
-    canvas_draw_str_aligned(canvas, 64, app->quiz_is_practice ? 24 : 40, AlignCenter, AlignBottom, line);
+    canvas_draw_str_aligned(
+        canvas, 63, app->quiz_is_practice ? 24 : 40, AlignCenter, AlignBottom, line);
+    canvas_draw_str_aligned(
+        canvas, 64, app->quiz_is_practice ? 24 : 40, AlignCenter, AlignBottom, line);
 
     canvas_set_font(canvas, FontSecondary);
     if(app->quiz_is_practice) {
@@ -1765,21 +1768,30 @@ static void menu_scroll_follow(AppState* app) {
 // Start the deck chosen in the menu. Returns false if deck is empty.
 static bool menu_start(AppState* app) {
     switch(app->menu_sel) {
-    case 0: deck_build(app, app->difficulty_sel, false, false); break; // Study
-    case 1: deck_build(app, app->difficulty_sel, false, true); break; // Shuffle
-    case 2: return quiz_start(app); // Quiz (sets its own screen)
-    case 3: return practice_start(app); // Practice Test (60 questions)
+    case 0:
+        deck_build(app, app->difficulty_sel, false, false);
+        break; // Study
+    case 1:
+        deck_build(app, app->difficulty_sel, false, true);
+        break; // Shuffle
+    case 2:
+        return quiz_start(app); // Quiz (sets its own screen)
+    case 3:
+        return practice_start(app); // Practice Test (60 questions)
     case 4: // Difficulty row: OK cycles the level
         app->difficulty_sel = (app->difficulty_sel + 1) % 4;
         return false;
-    case 5: deck_build(app, 0, true, false); break; // Review Missed
+    case 5:
+        deck_build(app, 0, true, false);
+        break; // Review Missed
     case 6: // Reset Progress (missed marks and best scores)
         memset(app->missed, 0, sizeof(app->missed));
         app->quiz_best = 0;
         app->practice_best = 0;
         progress_save(app);
         return false;
-    default: return false;
+    default:
+        return false;
     }
     if(app->deck_len == 0) return false;
     app->screen = ScreenCard;
@@ -1918,8 +1930,7 @@ int32_t part107_flashcards_app(void* p) {
                 } else if(event.key == InputKeyUp && event.type == InputTypeShort) {
                     if(app->quiz_q_scroll > 0) app->quiz_q_scroll--;
                 } else if(event.key == InputKeyDown && event.type == InputTypeShort) {
-                    if(app->quiz_q_lines > 4 &&
-                       app->quiz_q_scroll < app->quiz_q_lines - 4) {
+                    if(app->quiz_q_lines > 4 && app->quiz_q_scroll < app->quiz_q_lines - 4) {
                         app->quiz_q_scroll++;
                     }
                 } else if(event.key == InputKeyBack) {

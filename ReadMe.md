@@ -255,6 +255,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [Atomic Oracle v1.0 (By jfoboss)](https://github.com/jfoboss/flipper-atomic-oracle)
 - Added: [Text Editor v2.3 (By Rodov)](https://github.com/Rodov/FlipperZero-Text_Editor)
 - Updated: [MIDI Player v0.2 (By Aspenini)](https://github.com/Aspenini/Flipper-Zero-MIDI-Player)
+- Added: [Part 107 Flashcards v1.5 (By LordMoldy)](https://github.com/LordMoldy/part107-flashcards) - FAA Part 107 drone exam study
 
 <a name="release"></a>
 
@@ -1142,6 +1143,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Pack Track v1.0 (By thecoolguy2001)](https://github.com/thecoolguy2001/flipper-pack-track) - Parcel shipment tracker `Req: ESP32 / WiFi DevBoard` | `GPIO/ESP32` |
 | [Panasonic AC v1.0 (By xMasterX)](https://github.com/xMasterX/flipper_ac) | `Infrared` |
 | [Paranoia WIP v0.2 (By C0d3-5t3w)](https://github.com/C0d3-5t3w/flipper-paranoia) - RF/NFC/IR activity scanner | `Tools` |
+| [Part 107 Flashcards v1.5 (By LordMoldy)](https://github.com/LordMoldy/part107-flashcards) - FAA Part 107 drone exam study | `Tools/Educational` |
 | [Password Generator v1.4 (By anakod)](https://github.com/anakod/flipper_passgen) | `Tools` |
 | [Password Keyboard v0.1 (By evgeniyraev)](https://github.com/evgeniyraev/password_keyboard) | `Bluetooth` |
 | [Password Manager v1.2 (By Rrycbarm)](https://github.com/Rrycbarm/flipperZeroPasswordManager) | `Tools` |
