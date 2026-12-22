@@ -1,0 +1,325 @@
+{
+  "project": "fz-wifi-companion",
+  "targets": [
+    {
+      "name": "automation-tests",
+      "sources": [
+        "src/batch.c",
+        "src/batch_view.c",
+        "src/automation.c",
+        "src/auto_view.c",
+        "src/discovery.c",
+        "src/menu.c",
+        "src/menu_status.c",
+        "src/traffic.c",
+        "src/traffic_view.c",
+        "src/recorder.c",
+        "src/eapol.c",
+        "src/validation.c",
+        "src/pcap_join.c",
+        "src/protocol.c",
+        "tests/test_automation.c"
+      ],
+      "includes": [
+        "src"
+      ]
+    },
+    {
+      "name": "batch-tests",
+      "sources": [
+        "src/batch.c",
+        "src/batch_view.c",
+        "src/automation.c",
+        "src/auto_view.c",
+        "src/discovery.c",
+        "src/menu.c",
+        "src/menu_status.c",
+        "src/traffic.c",
+        "src/traffic_view.c",
+        "src/recorder.c",
+        "src/eapol.c",
+        "src/validation.c",
+        "src/pcap_join.c",
+        "src/protocol.c",
+        "tests/test_batch.c"
+      ],
+      "includes": [
+        "src"
+      ]
+    },
+    {
+      "name": "menu-tests",
+      "sources": [
+        "src/batch.c",
+        "src/batch_view.c",
+        "src/automation.c",
+        "src/auto_view.c",
+        "src/discovery.c",
+        "src/menu.c",
+        "src/menu_status.c",
+        "src/traffic.c",
+        "src/traffic_view.c",
+        "src/recorder.c",
+        "src/eapol.c",
+        "src/validation.c",
+        "src/pcap_join.c",
+        "src/protocol.c",
+        "tests/test_menu.c"
+      ],
+      "includes": [
+        "src"
+      ]
+    },
+    {
+      "name": "about-tests",
+      "sources": [
+        "src/about.c",
+        "src/footer.c",
+        "tests/test_about.c"
+      ],
+      "includes": [
+        "src",
+        "tests/include"
+      ]
+    },
+    {
+      "name": "scroll-text-tests",
+      "sources": [
+        "src/scroll_text.c",
+        "tests/test_scroll_text.c"
+      ],
+      "includes": [
+        "src",
+        "tests/include"
+      ]
+    },
+    {
+      "name": "usb-callback-tests",
+      "sources": [
+        "src/usb_callback_guard.c",
+        "tests/test_usb_callback_guard.c"
+      ],
+      "includes": [
+        "src",
+        "tests/usb_include"
+      ]
+    },
+    {
+      "name": "board-info-tests",
+      "sources": [
+        "src/board_info.c",
+        "src/about_info.c",
+        "src/protocol.c",
+        "tests/test_board_info.c"
+      ],
+      "includes": [
+        "src",
+        "tests/include"
+      ],
+      "defines": [
+        "FW_BUILD_METADATA"
+      ]
+    },
+    {
+      "name": "footer-tests",
+      "sources": [
+        "src/batch.c",
+        "src/batch_view.c",
+        "src/automation.c",
+        "src/auto_view.c",
+        "src/discovery.c",
+        "src/menu.c",
+        "src/menu_status.c",
+        "src/traffic.c",
+        "src/traffic_view.c",
+        "src/recorder.c",
+        "src/eapol.c",
+        "src/validation.c",
+        "src/pcap_join.c",
+        "src/protocol.c",
+        "src/footer.c",
+        "tests/test_footer.c"
+      ],
+      "includes": [
+        "src",
+        "tests/include"
+      ]
+    },
+    {
+      "name": "capture-name-tests",
+      "sources": [
+        "src/protocol.c",
+        "src/capture_name.c",
+        "tests/test_capture_name.c"
+      ],
+      "includes": [
+        "src"
+      ]
+    },
+    {
+      "name": "validation-tests",
+      "sources": [
+        "src/protocol.c",
+        "src/validation.c",
+        "src/pcap_join.c",
+        "tests/test_validation.c"
+      ],
+      "includes": [
+        "src"
+      ]
+    },
+    {
+      "name": "eapol-tests",
+      "sources": [
+        "src/protocol.c",
+        "src/recorder.c",
+        "src/eapol.c",
+        "src/validation.c",
+        "src/pcap_join.c",
+        "src/traffic.c",
+        "src/traffic_view.c",
+        "src/menu.c",
+        "src/discovery.c",
+        "tests/test_eapol.c"
+      ],
+      "includes": [
+        "src"
+      ]
+    },
+    {
+      "name": "discovery-tests",
+      "sources": [
+        "src/protocol.c",
+        "src/discovery.c",
+        "src/menu.c",
+        "src/line_reader.c",
+        "tests/test_discovery.c"
+      ],
+      "includes": [
+        "src"
+      ]
+    },
+    {
+      "name": "core-tests",
+      "sources": [
+        "src/protocol.c",
+        "src/recorder.c",
+        "src/line_reader.c",
+        "tests/test_core.c"
+      ],
+      "includes": [
+        "src"
+      ]
+    },
+    {
+      "name": "pcapng-tests",
+      "sources": [
+        "src/pcapng.c",
+        "tests/test_pcapng.c"
+      ],
+      "includes": [
+        "src"
+      ]
+    },
+    {
+      "name": "store-tests",
+      "sources": [
+        "src/batch.c",
+        "src/batch_view.c",
+        "src/automation.c",
+        "src/auto_view.c",
+        "src/discovery.c",
+        "src/menu.c",
+        "src/menu_status.c",
+        "src/traffic.c",
+        "src/traffic_view.c",
+        "src/recorder.c",
+        "src/eapol.c",
+        "src/validation.c",
+        "src/pcap_join.c",
+        "src/protocol.c",
+        "src/capture_name.c",
+        "src/pcapng.c",
+        "src/sd_store.c",
+        "src/auto_report.c",
+        "src/batch_report.c",
+        "tests/test_store.c"
+      ],
+      "includes": [
+        "src",
+        "tests/include"
+      ]
+    },
+    {
+      "name": "board-version-integration",
+      "sources": [
+        "src/board_info.c",
+        "src/protocol.c",
+        "src/line_reader.c",
+        "tests/test_board_info_board.c"
+      ],
+      "includes": [
+        "src"
+      ],
+      "firmware": true
+    },
+    {
+      "name": "traffic-tests",
+      "sources": [
+        "src/protocol.c",
+        "src/recorder.c",
+        "src/line_reader.c",
+        "src/eapol.c",
+        "src/validation.c",
+        "src/pcap_join.c",
+        "src/traffic.c",
+        "src/discovery.c",
+        "src/automation.c",
+        "src/batch.c",
+        "tests/test_traffic.c"
+      ],
+      "includes": [
+        "src"
+      ],
+      "firmware": true
+    },
+    {
+      "name": "discovery-board-tests",
+      "sources": [
+        "src/protocol.c",
+        "src/discovery.c",
+        "src/line_reader.c",
+        "tests/test_discovery_board.c"
+      ],
+      "includes": [
+        "src"
+      ],
+      "firmware": true
+    },
+    {
+      "name": "board-tests",
+      "sources": [
+        "src/protocol.c",
+        "src/recorder.c",
+        "src/line_reader.c",
+        "tests/test_board.c"
+      ],
+      "includes": [
+        "src"
+      ],
+      "args": [
+        ".tools/tests/board-fixture.pcap"
+      ],
+      "firmware": true
+    }
+  ],
+  "firmware_sources": [
+    "main/commands.c",
+    "main/wifi_service.c",
+    "main/wifi_frames.c",
+    "main/wifi_clients.c",
+    "main/capture.c",
+    "main/deauth.c",
+    "tests/host/fake_radio.c"
+  ]
+}

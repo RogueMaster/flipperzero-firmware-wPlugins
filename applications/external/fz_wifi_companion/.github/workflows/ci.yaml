@@ -1,0 +1,76 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        default: ''
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}-${{ inputs.ref }}
+  cancel-in-progress: true
+jobs:
+  security:
+    name: Security
+    uses: ./.github/workflows/security.yaml # zizmor: ignore[self-repository] -- Same-commit reusable workflow; actionlint 1.7.12 does not support $/ yet.
+    with:
+      ref: ${{ inputs.ref || github.sha }}
+  host:
+    name: Host
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-26.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests/ci -v
+      - run: python -m pip install pyserial==3.5
+      - name: Linux host tests with ASan and UBSan
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang libclang-rt-dev cmake
+          python scripts/ci_host.py --sanitize
+      - name: Windows host compiler
+        if: runner.os == 'Windows'
+        run: python scripts/ci_zig.py
+      - name: Windows host tests
+        if: runner.os == 'Windows'
+        run: python scripts/ci_host.py --cc '.tools/zig-x86_64-windows-0.14.1/zig.exe cc'
+  application:
+    name: Application
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-build.txt
+      - name: Build FAP for the pinned Flipper firmware SDK
+        run: |
+          python -m ufbt update --branch 1.5.1
+          python -m ufbt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: success()
+        with:
+          name: flipper-1.5.1-fap
+          path: dist/*.fap
+          retention-days: 7
+          if-no-files-found: ignore

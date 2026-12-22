@@ -1,0 +1,21 @@
+App(
+    appid="fz_wifi_companion",
+    name="FZ WiFi Companion",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="fz_wifi_companion_app",
+    requires=["gui", "storage"],
+    stack_size=4096,
+    fap_category="GPIO",
+    fap_icon="assets/wifi.png",
+    fap_version=(0, 35),
+    fap_description="AP/client menus, USB terminal and Wi-Fi capture to SD",
+    fap_author="securecodelabs",
+    sources=["src/*.c"],
+    cdefines=["FW_BUILD_METADATA"],
+    fap_extbuild=[
+        ExtFile(
+            path="${FAP_WORK_DIR}/fw_build_info.h",
+            command='"${PYTHON3}" "${FAP_SRC_DIR}/scripts/build_info.py" --project "${FAP_SRC_DIR}" --sdk-symbols "${SDK_DEFINITION}" --output "${TARGET}"',
+        ),
+    ],
+)
