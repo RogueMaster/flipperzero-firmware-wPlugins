@@ -27,17 +27,50 @@
 // heap-allocated AppState (or static storage where a function is
 // provably single-threaded and non-reentrant), and several others
 // were shrunk. No behavior or card text changed.
+// v1.5 splits every quiz / practice-test question across two
+// full screens: first the question alone in the biggest font that
+// fits, then the three answers alone, also as big as they fit.
+// Question + answers crammed on one 128x64 screen was hard to
+// read on hardware; each half now gets the whole screen. Back on
+// the answers page returns to the question (selection kept);
+// Back on the question page quits the quiz, as before. The main
+// menu also gets bigger text: FontPrimary rows, 4 visible at a
+// time, scrolling with Up/Down. Answering plays a short verdict
+// animation (celebrating drone loop for correct, drooping drone
+// under a rain cloud plus the correct answer written out for
+// wrong; any button skips) with vibration feedback - two short
+// pulses for correct, one steady buzz for wrong, through the
+// notification service so the system vibration setting is
+// respected. Every text screen is fully readable end to end:
+// flashcards and the quiz question page scroll with Up/Down
+// when the text is taller than the screen (big font kept,
+// never shrunk or cut off with "..."), and the answers page
+// is a scrolling list that always keeps the highlighted
+// choice fully visible. In Study, short Up/Down scrolls (or
+// grades Know/Miss when the card fits one screen); holding
+// Up/Down always grades. Scoring, quotas, distractors, and
+// card text are unchanged, and the draw code keeps the v1.4
+// heap-buffer pattern (no large stack locals in draw
+// callbacks). Footer/status labels are compact and measured
+// against the real font widths at worst-case values, after a
+// hardware screenshot showed the question-page footer
+// overlapping ("OK: answers" + "Score 0  Streak 0" was wider
+// than the 128 px screen).
 //
 // Controls:
 //   Splash: OK (or any button except Back) = continue, Back = exit
-//   Menu:   Up/Down = choose, OK = start, Back = exit app
+//   Menu:   Up/Down = choose (list scrolls), OK = start, Back = exit
 //   Card:   Left = previous, Right = next, OK = flip question/answer
-//           Up = "I know this" (clears missed mark, next card)
-//           Down = "I missed this" (marks card for review, next card)
-//           Back = back to menu
-//   Quiz:   Up/Down = pick an answer, OK = answer / next question
-//           Back = quit quiz to menu (Practice Test works the same,
-//           with 60 questions and an elapsed timer)
+//           Up/Down = scroll long text (grades Know/Miss instead
+//           when the card fits one screen); hold Up = Know,
+//           hold Down = Miss, always. Back = back to menu
+//   Quiz:   question page first (OK/Right = see answers,
+//           Back = quit quiz to menu), then answers page
+//           (Up/Down = pick, OK = answer / next question,
+//           Back = re-read the question). Practice Test works
+//           the same, with 60 questions and an elapsed timer.
+//   Menu:   big rows, 4 visible at a time, list scrolls with
+//           Up/Down (v1.5).
 //   Quiz end: OK = play again, Back = menu
 //
 // This app only draws on the screen. It does not use radio, NFC,
@@ -50,6 +83,8 @@
 #include <furi.h>
 #include <gui/gui.h>
 #include <input/input.h>
+#include <notification/notification.h>
+#include <notification/notification_messages.h>
 #include <storage/storage.h>
 #include <stdlib.h>
 #include <string.h>
@@ -66,7 +101,14 @@
 #define FRAME_MS         70
 #define SPLASH_FRAMES    60 // auto-continue after ~4.2 seconds
 #define FLIP_FRAMES      4 // card flip wipe length
-#define FEEDBACK_FRAMES  7 // Know/Miss flash length (~0.5 s)
+#define FEEDBACK_FRAMES  7 // Study Know/Miss flash length (~0.5 s)
+// Quiz verdict animation lengths, in 70 ms frames (v1.5).
+#define CORRECT_ANIM_FRAMES 14 // ~1.0 s celebration
+#define WRONG_ANIM_FRAMES   20 // ~1.4 s, time to read the correct answer
+// Wrong animation: OK may advance to the next question only
+// after this many frames, so the correct answer is always
+// seen at least briefly (~0.35 s) before it can be skipped.
+#define WRONG_MIN_FRAMES 5
 #define QUIZ_QUESTIONS     10 // questions per quick quiz session
 #define PRACTICE_QUESTIONS 60 // questions per practice test (like the real exam)
 #define QUIZ_PASS_PCT      70 // real Part 107 pass mark is 70%
@@ -75,10 +117,12 @@
 // ------------------------------------------------------------------
 // App state: everything the screen needs to draw itself.
 // ------------------------------------------------------------------
-// Wrapped text: up to 6 lines of up to 63 chars. One of these is
-// ~390 bytes, so they must never be stack locals in draw code
+// Wrapped text: up to 12 lines of up to 63 chars - enough for
+// the longest card in the deck at the big font, so no text is
+// ever truncated (v1.5 full-text scrolling). One of these is
+// ~770 bytes, so they must never be stack locals in draw code
 // (see the v1.4 note at the top) - AppState owns them on the heap.
-#define WRAP_MAX_LINES 6
+#define WRAP_MAX_LINES 12
 
 typedef struct {
     char lines[WRAP_MAX_LINES][64];
@@ -97,11 +141,14 @@ typedef enum {
 typedef struct {
     Screen screen;
     uint8_t menu_sel; // highlighted menu row
+    uint8_t menu_scroll; // first visible menu row (v1.5 big menu)
     uint8_t difficulty_sel; // 0=All 1=Easy 2=Medium 3=Hard
     uint16_t order[CARD_COUNT]; // card indexes in current deck order
     uint16_t deck_len; // how many cards in this deck
     uint16_t pos; // position inside the deck (0-based)
     bool show_answer;
+    uint8_t card_scroll; // first visible line of the card text (v1.5)
+    uint8_t card_lines; // wrapped line count from the last draw (0 = unknown)
     bool missed[CARD_COUNT]; // true = marked "don't know"
     // Quiz / Practice Test state (v1.2, expanded v1.3).
     uint16_t quiz_q[PRACTICE_QUESTIONS]; // card indexes for this session
@@ -122,6 +169,10 @@ typedef struct {
     uint8_t quiz_correct_pos; // which choice (0-2) is the real answer
     uint8_t quiz_sel; // highlighted choice (0-2)
     bool quiz_answered; // true once OK has locked in an answer
+    bool quiz_show_answers; // v1.5: false = question page, true = answers page
+    uint8_t quiz_q_scroll; // first visible line of the quiz question
+    uint8_t quiz_q_lines; // wrapped question lines from the last draw
+    uint8_t quiz_picked_pos; // choice locked in (review focus may move after)
     bool quiz_last_correct; // was the locked-in answer right?
     // Animation state (v1.1).
     uint32_t anim_frame; // counts up while animating (drives props/bob)
@@ -137,6 +188,7 @@ typedef struct {
     Wrapped quiz_c_wrap[3]; // quiz choice texts
     bool practice_used[CARD_COUNT]; // practice-test draw scratch
     char progress_buf[CARD_COUNT + 12]; // save/load scratch
+    NotificationApp* notifications; // for answer vibration (v1.5)
     FuriMutex* mutex;
 } AppState;
 
@@ -247,6 +299,8 @@ static void deck_build(AppState* app, uint8_t difficulty, bool missed_only, bool
     }
     app->pos = 0;
     app->show_answer = false;
+    app->card_scroll = 0;
+    app->card_lines = 0;
 }
 
 // ------------------------------------------------------------------
@@ -406,7 +460,7 @@ static void quiz_pick_distractors(uint16_t question_card, uint16_t distractors[2
             int len_diff = (int)strlen(card->answer) - (int)strlen(cand->answer);
             if(len_diff < 0) len_diff = -len_diff;
             score -= len_diff > 40 ? 40 : len_diff;
-            if(strlen(cand->answer) > 58) score -= 60; // would truncate on screen
+            if(strlen(cand->answer) > 58) score -= 60; // very long choices scroll more
             if(strlen(cand->answer) > 72) score -= 60;
             if(score > best_score) {
                 best_score = score;
@@ -436,6 +490,9 @@ static void quiz_setup_question(AppState* app) {
     }
     app->quiz_sel = 0;
     app->quiz_answered = false;
+    app->quiz_show_answers = false; // every question starts on its question page
+    app->quiz_q_scroll = 0;
+    app->quiz_q_lines = 0;
     app->quiz_last_correct = false;
 }
 
@@ -571,11 +628,37 @@ static bool practice_start(AppState* app) {
     return true;
 }
 
-// Lock in the highlighted answer: score, streak, feedback flash,
-// and wrong answers go straight onto the Review Missed list.
+// Answer vibration (v1.5), through the notification service so
+// the user's system vibration setting is respected (no force
+// message). Correct = two short pulses; wrong = one steady
+// buzz. notification_message() only queues the sequence, so
+// nothing blocks the UI thread or the animation timer.
+static const NotificationSequence sequence_answer_correct = {
+    &message_vibro_on,
+    &message_delay_50,
+    &message_vibro_off,
+    &message_delay_50,
+    &message_delay_25,
+    &message_vibro_on,
+    &message_delay_50,
+    &message_vibro_off,
+    NULL,
+};
+static const NotificationSequence sequence_answer_wrong = {
+    &message_vibro_on,
+    &message_delay_250,
+    &message_delay_50,
+    &message_vibro_off,
+    NULL,
+};
+
+// Lock in the highlighted answer: score, streak, verdict
+// animation + vibration, and wrong answers go straight onto
+// the Review Missed list.
 static void quiz_answer(AppState* app) {
     if(app->quiz_answered) return;
     app->quiz_answered = true;
+    app->quiz_picked_pos = app->quiz_sel;
     app->quiz_last_correct = (app->quiz_sel == app->quiz_correct_pos);
     if(app->quiz_last_correct) {
         app->quiz_score++;
@@ -585,14 +668,21 @@ static void quiz_answer(AppState* app) {
             app->quiz_best_streak = app->quiz_streak;
         }
         app->feedback = 1;
+        app->feedback_frames = CORRECT_ANIM_FRAMES;
+        notification_message(app->notifications, &sequence_answer_correct);
     } else {
         app->quiz_streak = 0;
         app->quiz_wrong++;
         app->missed[app->quiz_q[app->quiz_idx]] = true;
         progress_save(app);
         app->feedback = 2;
+        app->feedback_frames = WRONG_ANIM_FRAMES;
+        notification_message(app->notifications, &sequence_answer_wrong);
     }
-    app->feedback_frames = FEEDBACK_FRAMES;
+    // Review focus starts on the correct choice so the answers
+    // list scrolls it fully into view; Up/Down can then move
+    // the focus to re-read the other choices in full.
+    app->quiz_sel = app->quiz_correct_pos;
 }
 
 // Move to the next question, or finish and save the best score.
@@ -706,25 +796,45 @@ static void wrap_text(
     }
 }
 
-// Draw already-wrapped lines. first_baseline is the y of the first
-// line's baseline; lines below it are line_height px apart. When
-// centered is true, x is the center of the screen area instead of
-// the left edge.
-static void draw_wrapped_lines(
+// Draw a window of wrapped lines (v1.5 scrolling text): lines
+// [start, start+count) of the wrapped text, first_baseline for
+// the first of them.
+static void draw_wrapped_window(
     Canvas* canvas,
     const Wrapped* wrapped,
+    uint8_t start,
+    uint8_t count,
     int32_t x,
     int32_t first_baseline,
     uint8_t line_height,
     bool centered) {
-    for(uint8_t i = 0; i < wrapped->count; i++) {
+    for(uint8_t i = 0; i < count && start + i < wrapped->count; i++) {
         int32_t y = first_baseline + i * line_height;
         if(centered) {
-            canvas_draw_str_aligned(canvas, x, y, AlignCenter, AlignBottom, wrapped->lines[i]);
+            canvas_draw_str_aligned(
+                canvas, x, y, AlignCenter, AlignBottom, wrapped->lines[start + i]);
         } else {
-            canvas_draw_str(canvas, x, y, wrapped->lines[i]);
+            canvas_draw_str(canvas, x, y, wrapped->lines[start + i]);
         }
     }
+}
+
+// Slim scrollbar for scrolling text: track plus a thumb sized
+// by the visible fraction. Drawn only when total > visible.
+static void draw_scrollbar(
+    Canvas* canvas,
+    int32_t x,
+    int32_t y,
+    int32_t height,
+    uint8_t total,
+    uint8_t visible,
+    uint8_t scroll) {
+    if(total <= visible) return;
+    canvas_draw_line(canvas, x + 1, y, x + 1, y + height - 1);
+    int32_t thumb_h = (visible * height) / total;
+    if(thumb_h < 6) thumb_h = 6;
+    int32_t thumb_y = y + (scroll * (height - thumb_h)) / (total - visible);
+    canvas_draw_rbox(canvas, x, thumb_y, 3, thumb_h, 1);
 }
 
 // ------------------------------------------------------------------
@@ -856,11 +966,19 @@ static void draw_splash(Canvas* canvas, AppState* app) {
 }
 
 // ------------------------------------------------------------------
-// Menu: slim title bar, rounded selection highlight. Seven rows
-// (Practice Test joined in v1.3), so no subtitle row - the missed
-// count and best scores live in the right-side badges instead.
+// Menu (v1.5 big-text pass): rows in the big bold FontPrimary,
+// stretched out to 13 px each, so only 4 of the 7 rows fit at
+// once and the list scrolls as Up/Down moves the selection
+// (menu_scroll tracks the first visible row; input handling
+// keeps the selection on screen). A slim scrollbar on the right
+// edge shows where you are in the list. Badges (session size /
+// best score / missed count) stay in FontSecondary on the right
+// so the big row labels never collide with them; the Difficulty
+// value itself is big, right-aligned, changed with Left/Right.
 // ------------------------------------------------------------------
-static void draw_menu(Canvas* canvas, AppState* app) {
+#define MENU_VISIBLE_ROWS 4
+
+static void __attribute__((noinline)) draw_menu(Canvas* canvas, AppState* app) {
     // Title bar with the card count on the right.
     canvas_draw_box(canvas, 0, 0, 128, 11);
     canvas_set_color(canvas, ColorWhite);
@@ -872,71 +990,82 @@ static void draw_menu(Canvas* canvas, AppState* app) {
     canvas_draw_str_aligned(canvas, 124, 8, AlignRight, AlignBottom, count);
     canvas_set_color(canvas, ColorBlack);
 
-    // Menu rows. Selected row = black rounded bar, white text, ">".
-    canvas_set_font(canvas, FontSecondary);
-    for(size_t i = 0; i < MENU_COUNT; i++) {
-        int32_t y = 12 + (int32_t)i * 7; // top of this row
+    // Clamp the scroll window defensively (input keeps it valid).
+    uint8_t scroll = app->menu_scroll;
+    if(scroll > MENU_COUNT - MENU_VISIBLE_ROWS) scroll = MENU_COUNT - MENU_VISIBLE_ROWS;
+    if(app->menu_sel < scroll) scroll = app->menu_sel;
+    if(app->menu_sel >= scroll + MENU_VISIBLE_ROWS) {
+        scroll = app->menu_sel - MENU_VISIBLE_ROWS + 1;
+    }
+
+    for(uint8_t visible = 0; visible < MENU_VISIBLE_ROWS; visible++) {
+        size_t i = scroll + visible;
+        int32_t y = 12 + (int32_t)visible * 13; // top of this row
         bool selected = (i == app->menu_sel);
         if(selected) {
-            canvas_draw_rbox(canvas, 3, y, 122, 7, 2);
+            canvas_draw_rbox(canvas, 2, y, 120, 12, 2);
             canvas_set_color(canvas, ColorWhite);
-            canvas_draw_str(canvas, 7, y + 6, ">");
         }
 
-        char row[32];
-        if(i == 4) { // Difficulty shows current choice, Left/Right changes it
-            snprintf(row, sizeof(row), "Difficulty: < %s >", difficulty_names[app->difficulty_sel]);
+        // Big row label.
+        canvas_set_font(canvas, FontPrimary);
+        canvas_draw_str(canvas, 5, y + 10, menu_items[i]);
+
+        if(i == 4) {
+            // Difficulty value, big and right-aligned: < All >.
+            char value[12];
+            snprintf(value, sizeof(value), "< %s >", difficulty_names[app->difficulty_sel]);
+            canvas_draw_str_aligned(canvas, 119, y + 10, AlignRight, AlignBottom, value);
         } else {
-            snprintf(row, sizeof(row), "%s", menu_items[i]);
-        }
-        canvas_draw_str(canvas, 15, y + 6, row);
-
-        // Right-side extras: session sizes / best scores, missed
-        // badge, difficulty dots.
-        char badge[16];
-        badge[0] = '\0';
-        if(i == 2) {
-            if(app->quiz_best > 0) {
-                snprintf(badge, sizeof(badge), "Best %u/%u", app->quiz_best, QUIZ_QUESTIONS);
-            } else {
-                snprintf(badge, sizeof(badge), "(%u Qs)", QUIZ_QUESTIONS);
-            }
-        } else if(i == 3) {
-            if(app->practice_best > 0) {
-                snprintf(
-                    badge, sizeof(badge), "Best %u/%u", app->practice_best, PRACTICE_QUESTIONS);
-            } else {
-                snprintf(badge, sizeof(badge), "(%u Qs)", PRACTICE_QUESTIONS);
-            }
-        } else if(i == 5) {
-            snprintf(badge, sizeof(badge), "(%u)", (unsigned)missed_count(app));
-        }
-        if(badge[0]) {
-            canvas_draw_str_aligned(canvas, 121, y + 6, AlignRight, AlignBottom, badge);
-        } else if(i == 4) {
-            for(uint8_t d = 0; d < 3; d++) {
-                int32_t cx = 108 + d * 6;
-                if(d < app->difficulty_sel) {
-                    canvas_draw_disc(canvas, cx, y + 3, 2);
+            // Right-side badge in the small font: session size or
+            // best score for Quiz/Practice, missed count for Review.
+            char badge[12];
+            badge[0] = '\0';
+            if(i == 2) {
+                if(app->quiz_best > 0) {
+                    snprintf(badge, sizeof(badge), "Best %u", app->quiz_best);
                 } else {
-                    canvas_draw_circle(canvas, cx, y + 3, 2);
+                    snprintf(badge, sizeof(badge), "(%u Qs)", QUIZ_QUESTIONS);
                 }
+            } else if(i == 3) {
+                if(app->practice_best > 0) {
+                    snprintf(badge, sizeof(badge), "Best %u", app->practice_best);
+                } else {
+                    snprintf(badge, sizeof(badge), "(%u Qs)", PRACTICE_QUESTIONS);
+                }
+            } else if(i == 5) {
+                snprintf(badge, sizeof(badge), "(%u)", (unsigned)missed_count(app));
+            }
+            if(badge[0]) {
+                canvas_set_font(canvas, FontSecondary);
+                canvas_draw_str_aligned(canvas, 119, y + 10, AlignRight, AlignBottom, badge);
             }
         }
         canvas_set_color(canvas, ColorBlack);
     }
+
+    // Scrollbar: thin track on the right edge, thumb sized by the
+    // visible fraction (4 of 7 rows) and positioned by scroll.
+    canvas_draw_line(canvas, 125, 12, 125, 63);
+    int32_t thumb_h = (MENU_VISIBLE_ROWS * 52) / (int32_t)MENU_COUNT; // 29 px
+    int32_t thumb_y = 12 + (scroll * (52 - thumb_h)) / (int32_t)(MENU_COUNT - MENU_VISIBLE_ROWS);
+    canvas_draw_rbox(canvas, 124, thumb_y, 3, thumb_h, 1);
 }
 
 // ------------------------------------------------------------------
-// Card screen (v1.3 readability pass): slim header, thin progress
-// line, and the question/answer as large as it fits, centered in
-// almost the whole screen. Short text gets the big bold
-// FontPrimary; only long answers fall back to FontSecondary (with
-// wider lines and more of them, so nothing is cut off). Question =
-// white header, Answer = black header, so the flip is obvious at
-// a glance. Difficulty dots sit in the header corner.
+// Card screen (v1.5 full-text scrolling): slim header, thin
+// progress line, and the question/answer in the big bold
+// FontPrimary, always - never shrunk, never cut off. Four
+// lines fit the body; longer text (the longest answer in the
+// deck wraps to 5 lines) scrolls one line per Up/Down press
+// with a scrollbar and a "more" cue. Short Up/Down grades
+// Know/Miss when the card fits one screen; holding Up/Down
+// grades always (see input handling). Question = white
+// header, Answer = black header, so the flip is obvious.
 // ------------------------------------------------------------------
-static void draw_card(Canvas* canvas, AppState* app) {
+#define CARD_VISIBLE_LINES 4
+
+static void __attribute__((noinline)) draw_card(Canvas* canvas, AppState* app) {
     if(app->deck_len == 0) {
         draw_drone(canvas, 64, 24, 1, false);
         canvas_set_font(canvas, FontPrimary);
@@ -949,7 +1078,7 @@ static void draw_card(Canvas* canvas, AppState* app) {
     const Card* card = &cards[app->order[app->pos]];
     const char* text = app->show_answer ? card->answer : card->question;
 
-    // Slim header bar (11 px, was 13).
+    // Slim header bar.
     if(app->show_answer) canvas_draw_box(canvas, 0, 0, 128, 11);
     canvas_set_color(canvas, app->show_answer ? ColorWhite : ColorBlack);
     canvas_set_font(canvas, FontSecondary);
@@ -959,8 +1088,7 @@ static void draw_card(Canvas* canvas, AppState* app) {
     } else {
         snprintf(header, sizeof(header), "%u/%u %s", app->pos + 1, app->deck_len, card->topic);
     }
-    // Drawn twice, 1 px apart, for a bold look at this small size -
-    // and so long topics ("206/206 Regulations") clear the dots.
+    // Drawn twice, 1 px apart, for a bold look at this small size.
     canvas_draw_str(canvas, 3, 8, header);
     canvas_draw_str(canvas, 4, 8, header);
 
@@ -975,38 +1103,52 @@ static void draw_card(Canvas* canvas, AppState* app) {
     }
     canvas_set_color(canvas, ColorBlack);
 
-    // Progress: one thin line under the header (was a boxed bar
-    // eating its own row). Filled part = how far through the deck.
+    // Progress line under the header.
     canvas_draw_line(canvas, 0, 12, 127, 12);
     uint32_t filled = ((uint32_t)(app->pos + 1) * 128) / app->deck_len;
     if(filled > 0) canvas_draw_box(canvas, 0, 11, filled, 2);
 
-    // Body: full width, no frame or badge competing for space -
-    // just a slim accent bar on the left edge. Try the big font
-    // first (up to 3 lines); long text falls back to the small
-    // font with up to 5 lines so the whole answer still shows.
-    canvas_draw_box(canvas, 0, 15, 3, 34);
-    // Heap buffer from AppState - a Wrapped local here would put
-    // ~390 bytes on the GUI thread's small stack (v1.4 fix).
-    Wrapped* wrapped = &app->card_wrap;
+    // Body: big font, full width (minus accent bar + scrollbar),
+    // wrapped with room for every line - no truncation. The
+    // wrapped count is stored so input handling knows whether
+    // short Up/Down should scroll or grade.
+    canvas_draw_box(canvas, 0, 13, 3, 42);
+    Wrapped* wrapped = &app->card_wrap; // heap buffer (v1.4)
     canvas_set_font(canvas, FontPrimary);
-    wrap_text(canvas, text, 118, 3, wrapped);
-    uint8_t line_height = 11;
-    uint8_t font_height = 8;
-    if(wrapped->truncated) {
-        canvas_set_font(canvas, FontSecondary);
-        wrap_text(canvas, text, 118, 5, wrapped);
-        line_height = wrapped->count > 4 ? 8 : 9;
-        font_height = 6;
+    wrap_text(canvas, text, 114, WRAP_MAX_LINES, wrapped);
+    app->card_lines = wrapped->count;
+    uint8_t scroll = app->card_scroll;
+    if(wrapped->count > CARD_VISIBLE_LINES) {
+        uint8_t max_scroll = wrapped->count - CARD_VISIBLE_LINES;
+        if(scroll > max_scroll) scroll = max_scroll;
+    } else {
+        scroll = 0;
     }
-    // Center the block of lines in the body area (y 14..50).
-    int32_t block_height = (wrapped->count - 1) * line_height + font_height;
-    int32_t first_baseline = 14 + (37 - block_height) / 2 + font_height - 1;
-    draw_wrapped_lines(canvas, wrapped, 66, first_baseline, line_height, true);
+    int32_t first_baseline;
+    if(wrapped->count <= CARD_VISIBLE_LINES) {
+        // Fits: center the block in the body area (y 13..54).
+        int32_t block_height = (wrapped->count - 1) * 10 + 8;
+        first_baseline = 13 + (42 - block_height) / 2 + 7;
+    } else {
+        first_baseline = 20; // scrolling: lines at 20/30/40/50
+    }
+    draw_wrapped_window(
+        canvas, wrapped, scroll, CARD_VISIBLE_LINES, 7, first_baseline, 10, false);
+    draw_scrollbar(canvas, 124, 13, 42, wrapped->count, CARD_VISIBLE_LINES, scroll);
 
-    // Footer hints, two compact lines.
+    // Footer hints, two compact lines. When the text scrolls,
+    // line 1 shows the more-above/below cue and the hold-to-
+    // grade reminder; otherwise the classic Know/Miss hint.
     canvas_set_font(canvas, FontSecondary);
-    canvas_draw_str_aligned(canvas, 64, 57, AlignCenter, AlignBottom, "^ Know    v Miss");
+    if(wrapped->count > CARD_VISIBLE_LINES) {
+        const char* cue = scroll == 0                         ? "v more" :
+                          scroll + CARD_VISIBLE_LINES >= wrapped->count ? "^ more" :
+                                                                            "^v more";
+        canvas_draw_str(canvas, 3, 57, cue);
+        canvas_draw_str_aligned(canvas, 125, 57, AlignRight, AlignBottom, "hold ^Know vMiss");
+    } else {
+        canvas_draw_str_aligned(canvas, 64, 57, AlignCenter, AlignBottom, "^ Know    v Miss");
+    }
     canvas_draw_str(canvas, 3, 63, "<Prev");
     canvas_draw_str_aligned(
         canvas, 64, 63, AlignCenter, AlignBottom, app->show_answer ? "OK: Back" : "OK: Flip");
@@ -1025,190 +1167,442 @@ static void draw_flip_wipe(Canvas* canvas, AppState* app) {
 }
 
 // ------------------------------------------------------------------
-// Quiz / Practice Test screen (v1.3 readability pass).
+// Quiz / Practice Test screens (v1.5 two-page flow).
 //
-// The 128x64 screen must hold a status bar, the question, and
-// three choices, so no single font size fits every question. The
-// layout is adaptive: it measures the actual text and picks the
-// biggest combination that fits, in this order -
-//   1. big question + big choices
-//   2. big question + roomy small choices
-//   3. bold small question + roomy small choices
-//   4. big question + tight small choices (full text, up to 3 lines)
-//   5. bold small question + tight small choices (full text)
-//   6. tight small everything (always fits; "..." if needed)
-// Choices get the full width with a clear A/B/C letter badge;
-// the selected choice is a solid black bar, and after answering
-// the correct choice turns black with a check while a wrong pick
-// gets a double frame and an X, so the right answer always shows.
-// Practice Test status bar also shows the elapsed timer.
+// Each question gets two full screens instead of one crammed
+// screen: first the QUESTION page (question alone, biggest font
+// that fits, OK/Right to continue, Back quits the quiz), then
+// the ANSWERS page (three choices alone, as big as they fit,
+// Up/Down + OK to lock in, Back re-reads the question with the
+// selection kept). Locking in plays a short verdict animation
+// (v1.5): a celebrating drone loop with sparkles for correct
+// (~1 s, streak shown from x2), a drooping drone under a rain
+// cloud for wrong (~1.4 s) with the correct answer written out
+// big underneath. Any button skips the animation; OK during it
+// moves straight to the next question (for wrong, only after
+// the correct answer has been on screen a few frames - an
+// earlier press just skips to the answers review page, where
+// the correct choice stays highlighted). After the animation
+// the answers page returns with the correct choice filled
+// black and a check, a wrong pick double-framed with an X.
+// Practice Test headers also show the elapsed timer.
+//
+// Layouts are measured before drawing (wrap first, then pick
+// the biggest font whose choices each fit the viewport), so
+// text never overlaps and nothing is ever cut off: long text
+// scrolls instead (v1.5).
+// All wrapped-text buffers are the heap ones in AppState -
+// draw callbacks run on the GUI thread's small stack (v1.4).
 // ------------------------------------------------------------------
-typedef struct {
-    Font q_font;
-    uint8_t q_leading;
-    Font c_font;
-    uint8_t c_leading;
-    uint8_t c_max_lines;
-    bool allow_truncate;
-} QuizLayout;
-
 static uint8_t font_height_of(Font font) {
     return font == FontPrimary ? 8 : 6;
 }
 
-static void draw_quiz(Canvas* canvas, AppState* app) {
+static uint8_t quiz_anim_total(AppState* app) {
+    return app->feedback == 1 ? CORRECT_ANIM_FRAMES : WRONG_ANIM_FRAMES;
+}
+
+// Elapsed clock for status lines, width-bounded so footers can
+// never collide however long a session runs: "59:59" under an
+// hour, "1h05" / "12h05" past it (same 5 characters).
+static void format_clock(char* buf, size_t size, uint32_t elapsed_sec) {
+    if(elapsed_sec >= 3600) {
+        unsigned long hours = elapsed_sec / 3600;
+        if(hours > 99) hours = 99; // keep the label width-bounded
+        snprintf(
+            buf, size, "%luh%02lu", hours, (unsigned long)((elapsed_sec / 60) % 60));
+    } else {
+        snprintf(
+            buf,
+            size,
+            "%02lu:%02lu",
+            (unsigned long)(elapsed_sec / 60),
+            (unsigned long)(elapsed_sec % 60));
+    }
+}
+
+// QUESTION page: header with progress + topic, the question
+// alone in the biggest font that fits, footer hint + score /
+// timer / verdict.
+static void __attribute__((noinline)) draw_quiz_question(Canvas* canvas, AppState* app) {
     const Card* card = &cards[app->quiz_q[app->quiz_idx]];
 
+    // Header bar: Q n/total on the left, topic on the right.
+    canvas_draw_box(canvas, 0, 0, 128, 11);
+    canvas_set_color(canvas, ColorWhite);
+    canvas_set_font(canvas, FontPrimary);
+    char header[16];
+    snprintf(header, sizeof(header), "Q %u/%u", app->quiz_idx + 1, app->quiz_total);
+    canvas_draw_str(canvas, 4, 8, header);
+    canvas_set_font(canvas, FontSecondary);
+    canvas_draw_str_aligned(canvas, 124, 8, AlignRight, AlignBottom, card->topic);
+    canvas_set_color(canvas, ColorBlack);
+
+    // Progress line under the header.
+    canvas_draw_line(canvas, 0, 12, 127, 12);
+    uint32_t filled = ((uint32_t)(app->quiz_idx + 1) * 128) / app->quiz_total;
+    if(filled > 0) canvas_draw_box(canvas, 0, 11, filled, 2);
+
+    // Question body: big font, full width, vertically centered
+    // in y 14..54 when it fits (every question in the deck
+    // wraps to at most 4 lines, which fits). Longer text is
+    // never shrunk or cut off: it scrolls with Up/Down, four
+    // lines at a time, with a scrollbar (v1.5).
+    canvas_draw_box(canvas, 0, 14, 3, 41);
+    Wrapped* wrapped = &app->quiz_q_wrap; // heap buffer (v1.4)
+    canvas_set_font(canvas, FontPrimary);
+    wrap_text(canvas, card->question, 114, WRAP_MAX_LINES, wrapped);
+    app->quiz_q_lines = wrapped->count;
+    uint8_t scroll = app->quiz_q_scroll;
+    if(wrapped->count > 4) {
+        if(scroll > wrapped->count - 4) scroll = wrapped->count - 4;
+    } else {
+        scroll = 0;
+    }
+    int32_t first_baseline;
+    if(wrapped->count <= 4) {
+        int32_t text_h = (wrapped->count - 1) * 11 + 8;
+        first_baseline = 14 + (41 - text_h) / 2 + 7;
+    } else {
+        first_baseline = 21; // scrolling: lines at 21/32/43/54
+    }
+    draw_wrapped_window(canvas, wrapped, scroll, 4, 7, first_baseline, 11, false);
+    draw_scrollbar(canvas, 124, 14, 41, wrapped->count, 4, scroll);
+
+    // Footer: how to continue, plus score / timer / verdict.
+    // Labels are compact on purpose, measured in FontSecondary
+    // against the real glyph widths: "OK: answers >" is 57 px
+    // and the widest right side ("60 pts  59:59") is 57 px, so
+    // at x=3 and right-aligned to 125 they always keep an 8 px
+    // gap. The old "Score 0  Streak 0" wording was 74 px and
+    // overlapped the left hint even at score 0 (hardware
+    // screenshot, Dec 22). Streak shows as "xN", matching the
+    // correct-animation wording; the answers page status bar
+    // spells Score/Streak out in full where there is room.
+    canvas_set_font(canvas, FontSecondary);
+    if(app->quiz_q_lines > 4) {
+        canvas_draw_str(canvas, 3, 63, "^v scroll  OK>");
+    } else {
+        canvas_draw_str(canvas, 3, 63, "OK: answers >");
+    }
+    char right[24];
+    if(app->quiz_answered) {
+        snprintf(right, sizeof(right), "%s", app->quiz_last_correct ? "Correct!" : "Wrong");
+    } else if(app->quiz_is_practice) {
+        char clock[8];
+        format_clock(clock, sizeof(clock), (furi_get_tick() - app->quiz_start_tick) / 1000);
+        snprintf(right, sizeof(right), "%u pts  %s", app->quiz_score, clock);
+    } else {
+        snprintf(right, sizeof(right), "%u pts  x%u", app->quiz_score, app->quiz_streak);
+    }
+    canvas_draw_str_aligned(canvas, 125, 63, AlignRight, AlignBottom, right);
+}
+
+// ANSWERS page: slim status bar (progress, score/streak or
+// timer, verdict after answering), the three choices alone at
+// the biggest size that fits, footer hints.
+typedef struct {
+    Font font;
+    uint8_t leading;
+} AnswerLayout;
+
+static void __attribute__((noinline)) draw_quiz_answers(Canvas* canvas, AppState* app) {
     // Status bar: question number, score, streak / timer - or verdict.
     canvas_draw_box(canvas, 0, 0, 128, 7);
     canvas_set_color(canvas, ColorWhite);
     canvas_set_font(canvas, FontSecondary);
-    char left[24], right[24];
-    uint32_t elapsed = (furi_get_tick() - app->quiz_start_tick) / 1000;
+    char left[24], right[24], clock[8];
+    format_clock(clock, sizeof(clock), (furi_get_tick() - app->quiz_start_tick) / 1000);
     if(app->quiz_answered) {
         snprintf(left, sizeof(left), "%s", app->quiz_last_correct ? "Correct!" : "Wrong");
         if(app->quiz_is_practice) {
-            snprintf(
-                right,
-                sizeof(right),
-                "OK> %02lu:%02lu",
-                (unsigned long)(elapsed / 60),
-                (unsigned long)(elapsed % 60));
+            snprintf(right, sizeof(right), "OK> %s", clock);
         } else {
             snprintf(right, sizeof(right), "OK: Next");
         }
     } else if(app->quiz_is_practice) {
-        snprintf(left, sizeof(left), "Test %u/%u", app->quiz_idx + 1, app->quiz_total);
-        snprintf(
-            right,
-            sizeof(right),
-            "Score %u  %02lu:%02lu",
-            app->quiz_score,
-            (unsigned long)(elapsed / 60),
-            (unsigned long)(elapsed % 60));
+        // Short "Q n/total" left side (40 px worst case) so the
+        // full Score + clock right side (69 px) keeps a clear
+        // gap; "Test 60/60" + "Score 60  59:59" used to touch.
+        snprintf(left, sizeof(left), "Q %u/%u", app->quiz_idx + 1, app->quiz_total);
+        snprintf(right, sizeof(right), "Score %u  %s", app->quiz_score, clock);
     } else {
-        snprintf(left, sizeof(left), "Quiz %u/%u", app->quiz_idx + 1, app->quiz_total);
+        // "Q 10/10" (34 px) + "Score 10  Streak 10" (80 px)
+        // fits with an 8 px gap; "Quiz 10/10" overlapped by 4.
+        snprintf(left, sizeof(left), "Q %u/%u", app->quiz_idx + 1, app->quiz_total);
         snprintf(right, sizeof(right), "Score %u  Streak %u", app->quiz_score, app->quiz_streak);
     }
     canvas_draw_str(canvas, 3, 5, left);
     canvas_draw_str_aligned(canvas, 125, 5, AlignRight, AlignBottom, right);
     canvas_set_color(canvas, ColorBlack);
 
-    // Pick the biggest layout that fits this question + choices.
-    static const QuizLayout layouts[] = {
-        {FontPrimary, 10, FontPrimary, 10, 2, false},
-        {FontPrimary, 10, FontSecondary, 7, 3, false},
-        {FontSecondary, 8, FontSecondary, 7, 3, false},
-        {FontPrimary, 9, FontSecondary, 6, 3, false},
-        {FontSecondary, 7, FontSecondary, 6, 3, false},
-        {FontSecondary, 7, FontSecondary, 6, 2, true},
+    // Pick the biggest layout in which every choice, wrapped in
+    // full (never truncated), fits inside the 48 px viewport on
+    // its own. The list as a whole may be taller than the
+    // viewport; it scrolls so the highlighted choice is always
+    // fully visible (v1.5). In this deck the big font works
+    // unless a choice is very long, in which case the small
+    // font still shows every word.
+    static const AnswerLayout layouts[] = {
+        {FontPrimary, 10},
+        {FontSecondary, 8},
+        {FontSecondary, 7},
+        {FontSecondary, 6},
     };
-    // Heap buffers from AppState. As stack locals these four
-    // Wrapped structs were ~1.5 KB on the GUI thread's stack and
-    // crashed v1.3 in the quiz (v1.4 fix).
-    Wrapped* q_wrap = &app->quiz_q_wrap;
-    Wrapped* c_wrap = app->quiz_c_wrap;
-    const QuizLayout* layout = &layouts[5];
-    int32_t q_top = 8, choices_top = 22;
-    int32_t block_h[3] = {13, 13, 13};
+    Wrapped* c_wrap = app->quiz_c_wrap; // heap buffers (v1.4)
+    const AnswerLayout* layout = &layouts[3];
+    int32_t block_h[3] = {9, 9, 9};
+    int32_t block_top[3] = {0, 0, 0};
+    int32_t total_h = 0;
     for(size_t li = 0; li < sizeof(layouts) / sizeof(layouts[0]); li++) {
-        const QuizLayout* cand = &layouts[li];
-        canvas_set_font(canvas, cand->q_font);
-        // Small question text is double-struck for boldness, so
-        // leave 1 px for the offset copy.
-        wrap_text(canvas, card->question, cand->q_font == FontPrimary ? 122 : 121, 2, q_wrap);
-        if(q_wrap->truncated && !cand->allow_truncate) continue;
-        canvas_set_font(canvas, cand->c_font);
+        const AnswerLayout* cand = &layouts[li];
+        canvas_set_font(canvas, cand->font);
         bool fits = true;
-        int32_t total = 0;
+        total_h = 2; // two 1 px gaps between blocks
         for(uint8_t pos = 0; pos < 3; pos++) {
+            // Wrap at 97 px: text starts at x=14, so lines end
+            // by x=111 and never touch the check/X mark at 114.
             wrap_text(
-                canvas, cards[app->quiz_choices[pos]].answer, 104, cand->c_max_lines, &c_wrap[pos]);
-            if(c_wrap[pos].truncated && !cand->allow_truncate) fits = false;
-            block_h[pos] =
-                (c_wrap[pos].count - 1) * cand->c_leading + font_height_of(cand->c_font) + 1;
-            total += block_h[pos] + 1; // block + 1 px gap
+                canvas, cards[app->quiz_choices[pos]].answer, 97, WRAP_MAX_LINES, &c_wrap[pos]);
+            int32_t text_h = (c_wrap[pos].count - 1) * cand->leading + font_height_of(cand->font);
+            block_h[pos] = text_h + 2;
+            if(block_h[pos] < 9) block_h[pos] = 9;
+            if(block_h[pos] > 48) fits = false; // one choice taller than the viewport
+            total_h += block_h[pos];
         }
-        int32_t q_block_h = (q_wrap->count - 1) * cand->q_leading + font_height_of(cand->q_font);
-        int32_t bottom = q_top + q_block_h + 1 + total - 1;
-        if(fits && bottom <= 63) {
-            layout = cand;
-            choices_top = q_top + q_block_h + 1;
-            break;
-        }
-        if(li == sizeof(layouts) / sizeof(layouts[0]) - 1) {
-            // Fallback layout: recompute its wraps (the loop above
-            // already measured them) and place choices below the
-            // question; this combination always fits by design.
-            layout = cand;
-            choices_top = q_top + q_block_h + 1;
-        }
+        layout = cand;
+        if(fits) break;
     }
+    block_top[0] = 0;
+    block_top[1] = block_h[0] + 1;
+    block_top[2] = block_top[1] + block_h[1] + 1;
 
-    // The question. Small font gets a double strike for boldness.
-    canvas_set_font(canvas, layout->q_font);
-    int32_t q_baseline = q_top + font_height_of(layout->q_font) - 1;
-    draw_wrapped_lines(canvas, q_wrap, 3, q_baseline, layout->q_leading, false);
-    if(layout->q_font == FontSecondary) {
-        draw_wrapped_lines(canvas, q_wrap, 4, q_baseline, layout->q_leading, false);
+    // Scroll offset: keep the highlighted choice fully inside
+    // the viewport (y 8..55). After answering, the focus starts
+    // on the correct choice, so it is the one scrolled into view.
+    int32_t offset = 0;
+    if(total_h > 48) {
+        int32_t sel_top = block_top[app->quiz_sel];
+        int32_t sel_bottom = sel_top + block_h[app->quiz_sel];
+        offset = sel_top;
+        if(offset > total_h - 48) offset = total_h - 48;
+        if(sel_bottom - offset > 48) offset = sel_bottom - 48;
+        if(offset < 0) offset = 0;
     }
 
     // The three choices, full width, letter badge on the left.
-    canvas_set_font(canvas, layout->c_font);
-    int32_t y = choices_top;
+    // Blocks are clipped to the viewport: only lines fully
+    // inside it are drawn, and bars/frames are cut at its edges.
+    canvas_set_font(canvas, layout->font);
     for(uint8_t pos = 0; pos < 3; pos++) {
+        int32_t y = 8 + block_top[pos] - offset; // block top on screen
+        if(y + block_h[pos] <= 8 || y >= 56) continue; // fully scrolled out
         bool selected = (pos == app->quiz_sel);
         bool is_correct = (pos == app->quiz_correct_pos);
-        // Highlight: selected before answering, correct after.
+        bool picked = (pos == app->quiz_picked_pos);
+        // Highlight: the focused choice before answering, the
+        // correct choice after. The focus frame shows where
+        // Up/Down review currently sits after answering.
         bool filled = app->quiz_answered ? is_correct : selected;
+        int32_t clip_top = y < 8 ? 8 : y;
+        int32_t clip_bottom = y + block_h[pos] > 56 ? 56 : y + block_h[pos];
         if(filled) {
-            canvas_draw_rbox(canvas, 1, y, 126, block_h[pos], 2);
+            if(clip_top == y && clip_bottom == y + block_h[pos]) {
+                canvas_draw_rbox(canvas, 1, y, 120, block_h[pos], 2);
+            } else {
+                canvas_draw_box(canvas, 1, clip_top, 120, clip_bottom - clip_top);
+            }
             canvas_set_color(canvas, ColorWhite);
-        } else if(app->quiz_answered && selected) {
-            canvas_draw_rframe(canvas, 1, y, 126, block_h[pos], 2); // wrong pick
-            canvas_draw_rframe(canvas, 2, y + 1, 124, block_h[pos] - 2, 2);
+        } else if(app->quiz_answered && picked && !is_correct) {
+            canvas_draw_rframe(canvas, 1, clip_top, 120, clip_bottom - clip_top, 2);
+            if(clip_bottom - clip_top > 4) {
+                canvas_draw_rframe(canvas, 2, clip_top + 1, 118, clip_bottom - clip_top - 2, 2);
+            }
+        } else if(app->quiz_answered && selected && !is_correct) {
+            canvas_draw_rframe(canvas, 1, clip_top, 120, clip_bottom - clip_top, 2);
         }
-        // Letter badge: inverted square so A/B/C pops either way.
-        int32_t badge = block_h[pos] - 2;
-        if(badge > 11) badge = 11;
-        int32_t badge_y = y + (block_h[pos] - badge) / 2;
-        if(filled) {
-            canvas_draw_rbox(canvas, 3, badge_y, badge, badge, 1);
-            canvas_set_color(canvas, ColorBlack);
-        } else {
-            canvas_set_color(canvas, ColorBlack);
-            canvas_draw_rbox(canvas, 3, badge_y, badge, badge, 1);
-            canvas_set_color(canvas, ColorWhite);
+        // Letter badge: inverted 9x9 square so A/B/C pops either
+        // way. Drawn only when fully inside the viewport.
+        int32_t badge_y = y + (block_h[pos] - 9) / 2;
+        if(badge_y >= 8 && badge_y + 9 <= 56) {
+            if(filled) {
+                canvas_draw_rbox(canvas, 2, badge_y, 9, 9, 1);
+                canvas_set_color(canvas, ColorBlack);
+            } else {
+                canvas_set_color(canvas, ColorBlack);
+                canvas_draw_rbox(canvas, 2, badge_y, 9, 9, 1);
+                canvas_set_color(canvas, ColorWhite);
+            }
+            char letter[2] = {(char)('A' + pos), '\0'};
+            canvas_set_font(canvas, FontPrimary);
+            canvas_draw_str_aligned(canvas, 6, badge_y + 4, AlignCenter, AlignCenter, letter);
+            canvas_set_color(canvas, filled ? ColorWhite : ColorBlack);
+            canvas_set_font(canvas, layout->font);
         }
-        char letter[2] = {(char)('A' + pos), '\0'};
-        canvas_set_font(canvas, FontPrimary);
-        canvas_draw_str_aligned(
-            canvas, 3 + badge / 2, badge_y + badge / 2, AlignCenter, AlignCenter, letter);
-        canvas_set_color(canvas, filled ? ColorWhite : ColorBlack);
-        canvas_set_font(canvas, layout->c_font);
-        int32_t first_baseline = y + font_height_of(layout->c_font);
-        draw_wrapped_lines(canvas, &c_wrap[pos], 15, first_baseline, layout->c_leading, false);
+        // Choice text, line by line, skipping lines outside the
+        // viewport so nothing draws over header or footer.
+        int32_t text_h = (c_wrap[pos].count - 1) * layout->leading + font_height_of(layout->font);
+        int32_t first_baseline =
+            y + (block_h[pos] - text_h + 1) / 2 + font_height_of(layout->font) - 1;
+        for(uint8_t line = 0; line < c_wrap[pos].count; line++) {
+            int32_t baseline = first_baseline + line * layout->leading;
+            if(baseline - font_height_of(layout->font) < 7 || baseline > 55) continue;
+            canvas_draw_str(canvas, 14, baseline, c_wrap[pos].lines[line]);
+        }
         // Check on the right answer, X on a wrong pick.
         int32_t mark_y = y + block_h[pos] / 2;
-        if(app->quiz_answered && is_correct) {
-            for(int32_t o = 0; o < 2; o++) {
-                canvas_draw_line(canvas, 119, mark_y + o, 122, mark_y + 3 + o);
-                canvas_draw_line(canvas, 122, mark_y + 3 + o, 126, mark_y - 3 + o);
-            }
-        } else if(app->quiz_answered && selected) {
-            for(int32_t o = 0; o < 2; o++) {
-                canvas_draw_line(canvas, 120 + o, mark_y - 3, 126 + o, mark_y + 3);
-                canvas_draw_line(canvas, 126 + o, mark_y - 3, 120 + o, mark_y + 3);
+        if(mark_y >= 11 && mark_y <= 52) {
+            if(app->quiz_answered && is_correct) {
+                for(int32_t o = 0; o < 2; o++) {
+                    canvas_draw_line(canvas, 114, mark_y + o, 117, mark_y + 3 + o);
+                    canvas_draw_line(canvas, 117, mark_y + 3 + o, 120, mark_y - 3 + o);
+                }
+            } else if(app->quiz_answered && picked && !is_correct) {
+                for(int32_t o = 0; o < 2; o++) {
+                    canvas_draw_line(canvas, 115 + o, mark_y - 3, 120 + o, mark_y + 3);
+                    canvas_draw_line(canvas, 120 + o, mark_y - 3, 115 + o, mark_y + 3);
+                }
             }
         }
         canvas_set_color(canvas, ColorBlack);
-        y += block_h[pos] + 1;
     }
 
-    // Progress line along the very bottom.
-    uint32_t done = app->quiz_idx + (app->quiz_answered ? 1 : 0);
-    uint32_t filled_px = (done * 128) / app->quiz_total;
-    if(filled_px > 0) canvas_draw_box(canvas, 0, 63, filled_px, 1);
+    // Scrollbar when the list is taller than the viewport.
+    if(total_h > 48) {
+        canvas_draw_line(canvas, 125, 8, 125, 55);
+        int32_t thumb_h = (48 * 48) / total_h;
+        if(thumb_h < 8) thumb_h = 8;
+        int32_t thumb_y = 8 + (offset * (48 - thumb_h)) / (total_h - 48);
+        canvas_draw_rbox(canvas, 124, thumb_y, 3, thumb_h, 1);
+    }
+
+    // Footer hints.
+    canvas_set_font(canvas, FontSecondary);
+    canvas_draw_str(canvas, 3, 63, "Back: question");
+    canvas_draw_str_aligned(
+        canvas, 125, 63, AlignRight, AlignBottom, app->quiz_answered ? "OK: next >" : "OK: lock in");
+}
+
+// One sparkle star: plus shape with diagonal ticks.
+static void draw_sparkle(Canvas* canvas, int32_t cx, int32_t cy, int32_t r) {
+    canvas_draw_line(canvas, cx - r, cy, cx + r, cy);
+    canvas_draw_line(canvas, cx, cy - r, cx, cy + r);
+    if(r > 2) {
+        canvas_draw_dot(canvas, cx - r + 1, cy - r + 1);
+        canvas_draw_dot(canvas, cx + r - 1, cy - r + 1);
+        canvas_draw_dot(canvas, cx - r + 1, cy + r - 1);
+        canvas_draw_dot(canvas, cx + r - 1, cy + r - 1);
+    }
+}
+
+// CORRECT animation (~1 s): the drone flies a happy loop-the-
+// loop with fast props and sparkle bursts, CORRECT! up top,
+// streak (from x2) and score along the bottom.
+static void __attribute__((noinline)) draw_quiz_correct_anim(Canvas* canvas, AppState* app, uint8_t frame) {
+    canvas_set_font(canvas, FontPrimary);
+    canvas_draw_str_aligned(canvas, 63, 10, AlignCenter, AlignBottom, "CORRECT!");
+    canvas_draw_str_aligned(canvas, 64, 10, AlignCenter, AlignBottom, "CORRECT!");
+
+    // Sparkles twinkle around the flight path.
+    static const int8_t sparkles[8][2] = {
+        {14, 22}, {34, 15}, {64, 16}, {94, 15}, {114, 22}, {20, 44}, {108, 44}, {64, 52}};
+    for(uint8_t i = 0; i < 8; i++) {
+        if((frame + i) % 3 == 0) continue; // twinkle: each star rests a frame
+        draw_sparkle(canvas, sparkles[i][0], sparkles[i][1], (frame + i) % 3 == 1 ? 3 : 2);
+    }
+
+    // Loop-the-loop: the drone circles its hover point.
+    static const int8_t loop_x[8] = {0, 11, 16, 11, 0, -11, -16, -11};
+    static const int8_t loop_y[8] = {0, -6, -9, -6, 0, 6, 9, 6};
+    uint8_t phase = frame % 8;
+    draw_drone(canvas, 64 + loop_x[phase], 33 + loop_y[phase], frame * 2, true);
+
+    // Footer: score, streak celebration, skip hint. Compact
+    // segments, measured in FontSecondary so the three can
+    // never collide at worst-case values: "60/60" ends at
+    // x=35, centered "Streak x60!" spans 39..89, "OK>" starts
+    // at 107. ("Score 60/60" + streak + "OK: next >" all
+    // overlapped each other.)
+    canvas_set_font(canvas, FontSecondary);
+    char left[16];
+    snprintf(left, sizeof(left), "%u/%u", app->quiz_score, app->quiz_total);
+    canvas_draw_str(canvas, 3, 63, left);
+    if(app->quiz_streak >= 2) {
+        char streak[16];
+        snprintf(streak, sizeof(streak), "Streak x%u!", app->quiz_streak);
+        canvas_draw_str_aligned(canvas, 64, 63, AlignCenter, AlignBottom, streak);
+    }
+    canvas_draw_str_aligned(canvas, 125, 63, AlignRight, AlignBottom, "OK>");
+}
+
+// WRONG animation (~1.4 s): the drone droops and sinks with a
+// wobble under a rain cloud, props turning slowly, and the
+// correct answer written out big underneath so it can be read
+// before moving on.
+static void __attribute__((noinline)) draw_quiz_wrong_anim(Canvas* canvas, AppState* app, uint8_t frame) {
+    // Header bar: WRONG + progress.
+    canvas_draw_box(canvas, 0, 0, 128, 11);
+    canvas_set_color(canvas, ColorWhite);
+    canvas_set_font(canvas, FontPrimary);
+    canvas_draw_str(canvas, 4, 8, "WRONG");
+    canvas_set_font(canvas, FontSecondary);
+    canvas_draw_str_aligned(canvas, 124, 8, AlignRight, AlignBottom, "correct answer:");
+    canvas_set_color(canvas, ColorBlack);
+
+    // Sad little drone: sinks a few px, wobbles side to side,
+    // props at a third of their usual speed.
+    int32_t sink = frame < 10 ? frame / 2 : 5;
+    int32_t wobble = (frame / 2) % 2 ? 1 : -1;
+    draw_drone(canvas, 34 + wobble, 21 + sink, frame / 3, false);
+
+    // Rain cloud over on the right, drops falling.
+    draw_cloud(canvas, 92, 17);
+    for(uint8_t i = 0; i < 4; i++) {
+        int32_t drop_x = 94 + i * 5;
+        int32_t drop_y = 23 + ((frame * 2 + i * 3) % 7);
+        canvas_draw_line(canvas, drop_x, drop_y, drop_x - 1, drop_y + 2);
+    }
+
+    // The correct answer in full, as big as it fits in
+    // y 32..63: big font up to 2 lines, else small font
+    // (double-struck) at the roomiest leading that shows
+    // every line. The longest answer in the deck wraps to
+    // 4 small-font lines here, which fits - nothing is cut.
+    const char* answer = cards[app->quiz_q[app->quiz_idx]].answer;
+    Wrapped* wrapped = &app->quiz_q_wrap; // heap buffer (v1.4)
+    canvas_set_font(canvas, FontPrimary);
+    wrap_text(canvas, answer, 122, WRAP_MAX_LINES, wrapped);
+    uint8_t leading = 11;
+    if(wrapped->count > 2) {
+        canvas_set_font(canvas, FontSecondary);
+        wrap_text(canvas, answer, 121, WRAP_MAX_LINES, wrapped);
+        leading = wrapped->count <= 4 ? 8 : 6;
+    }
+    uint8_t font_h = leading == 11 ? 8 : 6;
+    int32_t text_h = (wrapped->count - 1) * leading + font_h;
+    int32_t first_baseline = 32 + (32 - text_h) / 2 + font_h - 1;
+    draw_wrapped_window(canvas, wrapped, 0, wrapped->count, 3, first_baseline, leading, false);
+    if(leading != 11) { // double strike = bold small text
+        draw_wrapped_window(
+            canvas, wrapped, 0, wrapped->count, 4, first_baseline, leading, false);
+    }
+}
+
+// Quiz screen dispatcher: verdict animation while it plays,
+// otherwise the question or answers page.
+static void draw_quiz(Canvas* canvas, AppState* app) {
+    if(app->quiz_answered && app->feedback_frames > 0) {
+        uint8_t frame = quiz_anim_total(app) - app->feedback_frames;
+        if(app->feedback == 1) {
+            draw_quiz_correct_anim(canvas, app, frame);
+        } else {
+            draw_quiz_wrong_anim(canvas, app, frame);
+        }
+    } else if(app->quiz_show_answers) {
+        draw_quiz_answers(canvas, app);
+    } else {
+        draw_quiz_question(canvas, app);
+    }
 }
 
 // End screen: score, percent, pass/fail vs the real 70% mark.
@@ -1245,12 +1639,17 @@ static void draw_quiz_end(Canvas* canvas, AppState* app) {
 
     canvas_set_font(canvas, FontSecondary);
     if(app->quiz_is_practice) {
+        // Compact so the centered line fits: worst case
+        // "59:59  Best 60/60  Miss 60" is 119 px. The old
+        // "Time ... Missed ..." wording was 152 px and was
+        // clipped off both edges of the screen.
+        char clock[8];
+        format_clock(clock, sizeof(clock), app->quiz_elapsed_sec);
         snprintf(
             line,
             sizeof(line),
-            "Time %02lu:%02lu  Best %u/%u  Missed %u",
-            (unsigned long)(app->quiz_elapsed_sec / 60),
-            (unsigned long)(app->quiz_elapsed_sec % 60),
+            "%s  Best %u/%u  Miss %u",
+            clock,
             app->practice_best,
             PRACTICE_QUESTIONS,
             app->quiz_wrong);
@@ -1268,7 +1667,9 @@ static void draw_quiz_end(Canvas* canvas, AppState* app) {
                 app->area_total[area]);
             canvas_draw_str(canvas, x, row_y, line);
         }
-        snprintf(line, sizeof(line), "Missed -> Review");
+        // "Missed -> Review" at x=72 ran off the right edge
+        // (72 + 73 px); the missed count is in the line above.
+        snprintf(line, sizeof(line), "-> Review");
         canvas_draw_str(canvas, 72, 58, line);
     } else {
         draw_drone(canvas, 64, 24, 1, false); // parked mini drone
@@ -1332,8 +1733,7 @@ static void draw_callback(Canvas* canvas, void* ctx) {
     } else if(app->screen == ScreenMenu) {
         draw_menu(canvas, app);
     } else if(app->screen == ScreenQuiz) {
-        draw_quiz(canvas, app);
-        draw_feedback(canvas, app); // Correct!/Wrong flash over the choices
+        draw_quiz(canvas, app); // includes the verdict animation
     } else if(app->screen == ScreenQuizEnd) {
         draw_quiz_end(canvas, app);
     } else {
@@ -1350,6 +1750,16 @@ static void draw_callback(Canvas* canvas, void* ctx) {
 static void input_callback(InputEvent* event, void* ctx) {
     FuriMessageQueue* queue = ctx;
     furi_message_queue_put(queue, event, FuriWaitForever);
+}
+
+// Keep the highlighted menu row inside the 4-row scroll window
+// (v1.5 big menu), scrolling only as far as needed.
+static void menu_scroll_follow(AppState* app) {
+    if(app->menu_sel < app->menu_scroll) {
+        app->menu_scroll = app->menu_sel;
+    } else if(app->menu_sel >= app->menu_scroll + MENU_VISIBLE_ROWS) {
+        app->menu_scroll = app->menu_sel - MENU_VISIBLE_ROWS + 1;
+    }
 }
 
 // Start the deck chosen in the menu. Returns false if deck is empty.
@@ -1380,12 +1790,27 @@ static void card_next(AppState* app) {
     if(app->deck_len == 0) return;
     app->pos = (app->pos + 1) % app->deck_len; // wrap to first card
     app->show_answer = false;
+    app->card_scroll = 0;
+    app->card_lines = 0;
 }
 
 static void card_prev(AppState* app) {
     if(app->deck_len == 0) return;
     app->pos = (app->pos + app->deck_len - 1) % app->deck_len; // wrap to last
     app->show_answer = false;
+    app->card_scroll = 0;
+    app->card_lines = 0;
+}
+
+// Self-grade the current card and move on (v1.5: hold Up/Down
+// always, short Up/Down when the card fits one screen).
+static void card_grade(AppState* app, bool know) {
+    if(app->deck_len == 0) return;
+    app->missed[app->order[app->pos]] = !know;
+    progress_save(app);
+    card_next(app);
+    app->feedback = know ? 1 : 2;
+    app->feedback_frames = FEEDBACK_FRAMES;
 }
 
 // True while any animation needs the frame timer running.
@@ -1403,6 +1828,7 @@ int32_t part107_flashcards_app(void* p) {
     memset(app, 0, sizeof(AppState));
     app->screen = ScreenSplash;
     app->mutex = furi_mutex_alloc(FuriMutexTypeNormal);
+    app->notifications = furi_record_open(RECORD_NOTIFICATION);
     progress_load(app);
 
     FuriMessageQueue* queue = furi_message_queue_alloc(8, sizeof(InputEvent));
@@ -1439,7 +1865,9 @@ int32_t part107_flashcards_app(void* p) {
             view_port_update(view_port);
             continue;
         }
-        if(event.type != InputTypeShort && event.type != InputTypeRepeat) continue;
+        if(event.type != InputTypeShort && event.type != InputTypeRepeat &&
+           event.type != InputTypeLong)
+            continue;
 
         furi_mutex_acquire(app->mutex, FuriWaitForever);
         if(app->screen == ScreenSplash) {
@@ -1451,8 +1879,10 @@ int32_t part107_flashcards_app(void* p) {
         } else if(app->screen == ScreenMenu) {
             if(event.key == InputKeyUp) {
                 app->menu_sel = (app->menu_sel + MENU_COUNT - 1) % MENU_COUNT;
+                menu_scroll_follow(app);
             } else if(event.key == InputKeyDown) {
                 app->menu_sel = (app->menu_sel + 1) % MENU_COUNT;
+                menu_scroll_follow(app);
             } else if(event.key == InputKeyLeft && app->menu_sel == 4) {
                 app->difficulty_sel = (app->difficulty_sel + 3) % 4;
             } else if(event.key == InputKeyRight && app->menu_sel == 4) {
@@ -1463,19 +1893,57 @@ int32_t part107_flashcards_app(void* p) {
                 running = false; // exit app
             }
         } else if(app->screen == ScreenQuiz) {
-            if(event.key == InputKeyUp && !app->quiz_answered) {
-                app->quiz_sel = (app->quiz_sel + 2) % 3; // wrap to bottom choice
-            } else if(event.key == InputKeyDown && !app->quiz_answered) {
-                app->quiz_sel = (app->quiz_sel + 1) % 3; // wrap to top choice
-            } else if(event.key == InputKeyOk && event.type == InputTypeShort) {
-                if(!app->quiz_answered) {
-                    quiz_answer(app); // lock it in, flash Correct!/Wrong
-                } else if(app->feedback_frames == 0) {
-                    quiz_next(app); // flash done and right answer seen: move on
+            if(app->quiz_answered && app->feedback_frames > 0) {
+                // Verdict animation playing: any button skips it.
+                // OK moves straight to the next question - for a
+                // wrong answer only once the correct answer has
+                // been on screen a few frames; an earlier press
+                // (or any other button) skips to the answers
+                // review page, correct choice highlighted.
+                if(event.type == InputTypeShort) {
+                    uint8_t anim_frame = quiz_anim_total(app) - app->feedback_frames;
+                    app->feedback_frames = 0;
+                    if(event.key == InputKeyOk &&
+                       (app->feedback == 1 || anim_frame >= WRONG_MIN_FRAMES)) {
+                        quiz_next(app);
+                    }
                 }
-            } else if(event.key == InputKeyBack) {
-                app->screen = ScreenMenu; // quit quiz (best score only counts finished)
-                app->feedback_frames = 0;
+            } else if(!app->quiz_show_answers) {
+                // Question page: OK/Right to the answers page,
+                // Up/Down scrolls a long question, Back quits
+                // the quiz (as before v1.5).
+                if((event.key == InputKeyOk || event.key == InputKeyRight) &&
+                   event.type == InputTypeShort) {
+                    app->quiz_show_answers = true;
+                } else if(event.key == InputKeyUp && event.type == InputTypeShort) {
+                    if(app->quiz_q_scroll > 0) app->quiz_q_scroll--;
+                } else if(event.key == InputKeyDown && event.type == InputTypeShort) {
+                    if(app->quiz_q_lines > 4 &&
+                       app->quiz_q_scroll < app->quiz_q_lines - 4) {
+                        app->quiz_q_scroll++;
+                    }
+                } else if(event.key == InputKeyBack) {
+                    app->screen = ScreenMenu; // quit (best score only counts finished)
+                    app->feedback_frames = 0;
+                }
+            } else {
+                // Answers page: pick and lock in; Back re-reads
+                // the question, selection and verdict kept.
+                if(event.key == InputKeyUp) {
+                    // Pick a choice, or move the review focus
+                    // after answering (list scrolls it into view).
+                    app->quiz_sel = (app->quiz_sel + 2) % 3; // wrap to bottom choice
+                } else if(event.key == InputKeyDown) {
+                    app->quiz_sel = (app->quiz_sel + 1) % 3; // wrap to top choice
+                } else if(event.key == InputKeyOk && event.type == InputTypeShort) {
+                    if(!app->quiz_answered) {
+                        quiz_answer(app); // lock it in: animation + vibration
+                    } else {
+                        quiz_next(app); // verdict seen: move on
+                    }
+                } else if(event.key == InputKeyBack) {
+                    app->quiz_show_answers = false; // back to the question page
+                }
             }
         } else if(app->screen == ScreenQuizEnd) {
             if(event.key == InputKeyOk && event.type == InputTypeShort) {
@@ -1490,32 +1958,34 @@ int32_t part107_flashcards_app(void* p) {
                 app->screen = ScreenMenu;
             }
         } else { // ScreenCard
-            if(event.key == InputKeyLeft) {
+            if(event.key == InputKeyLeft && event.type != InputTypeLong) {
                 card_prev(app);
-            } else if(event.key == InputKeyRight) {
+            } else if(event.key == InputKeyRight && event.type != InputTypeLong) {
                 card_next(app);
-            } else if(event.key == InputKeyOk) {
+            } else if(event.key == InputKeyOk && event.type == InputTypeShort) {
                 app->show_answer = !app->show_answer; // flip card
+                app->card_scroll = 0;
+                app->card_lines = 0;
                 app->flip_frames = FLIP_FRAMES; // play the wipe
-            } else if(event.key == InputKeyUp) {
-                // "I know this": clear missed mark, flash check, move on.
-                if(app->deck_len > 0) {
-                    app->missed[app->order[app->pos]] = false;
-                    progress_save(app);
-                    card_next(app);
-                    app->feedback = 1;
-                    app->feedback_frames = FEEDBACK_FRAMES;
+            } else if(event.key == InputKeyUp && event.type == InputTypeLong) {
+                card_grade(app, true); // hold Up = Know, always
+            } else if(event.key == InputKeyDown && event.type == InputTypeLong) {
+                card_grade(app, false); // hold Down = Miss, always
+            } else if(event.key == InputKeyUp && event.type == InputTypeShort) {
+                if(app->card_lines > CARD_VISIBLE_LINES) {
+                    if(app->card_scroll > 0) app->card_scroll--; // scroll up
+                } else if(app->card_lines > 0) {
+                    card_grade(app, true); // fits one screen: short Up = Know
                 }
-            } else if(event.key == InputKeyDown) {
-                // "I missed this": mark for review, flash X, move on.
-                if(app->deck_len > 0) {
-                    app->missed[app->order[app->pos]] = true;
-                    progress_save(app);
-                    card_next(app);
-                    app->feedback = 2;
-                    app->feedback_frames = FEEDBACK_FRAMES;
+            } else if(event.key == InputKeyDown && event.type == InputTypeShort) {
+                if(app->card_lines > CARD_VISIBLE_LINES) {
+                    if(app->card_scroll < app->card_lines - CARD_VISIBLE_LINES) {
+                        app->card_scroll++; // scroll down
+                    }
+                } else if(app->card_lines > 0) {
+                    card_grade(app, false); // fits one screen: short Down = Miss
                 }
-            } else if(event.key == InputKeyBack) {
+            } else if(event.key == InputKeyBack && event.type == InputTypeShort) {
                 app->screen = ScreenMenu;
                 app->feedback_frames = 0;
                 app->flip_frames = 0;
@@ -1527,6 +1997,7 @@ int32_t part107_flashcards_app(void* p) {
 
     gui_remove_view_port(gui, view_port);
     furi_record_close(RECORD_GUI);
+    furi_record_close(RECORD_NOTIFICATION);
     view_port_free(view_port);
     furi_message_queue_free(queue);
     furi_mutex_free(app->mutex);
