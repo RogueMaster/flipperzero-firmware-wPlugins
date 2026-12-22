@@ -1,73 +1,76 @@
 # MIDI Player
 
-MIDI Player is a Flipper Zero external app that plays Standard MIDI files as retro buzzer music through the built-in speaker.
+A Flipper Zero app that plays Standard MIDI files as retro buzzer music through the built-in speaker.
 
-The Flipper speaker is a simple tone buzzer, so this is not a full General MIDI synth or soundfont player. MIDI Player converts MIDI notes into monophonic buzzer playback and uses lightweight playback rules to make normal MIDI files degrade as cleanly as possible.
+The speaker is a simple tone buzzer that plays one tone at a time, so this is not a General MIDI synth. The app picks out the notes that matter and plays those.
 
 ## Features
 
-- File picker for `.mid` files on the SD card.
-- Standard MIDI format 0 and format 1 parsing.
-- Best-effort format 2 playback.
-- PPQ timing and basic SMPTE timing support.
-- Tempo changes.
-- Running status.
-- Note on/off, including velocity-zero note-off.
-- Program change handling for simple buzzer styles.
-- Smart monophonic note selection, with drum channel ignored by default.
-- Pause/resume and master volume controls.
-- Parser coverage for malformed files and common MIDI edge cases.
+- Song browser, plus a bundled demo song.
+- Play, pause, replay and skip, with song time and a progress bar.
+- **Melody** mode scans the song for its lead channel and follows it. When the lead is silent, other channels fill in.
+- **Arpeggio** mode cycles quickly through all held notes for fuller chords.
+- Simple instrument styles: pianos and guitars fade, organs and strings sustain.
+- Volume and sound mode are remembered.
+- MIDI format 0 and 1, best-effort format 2, tempo changes, running status, PPQ and SMPTE timing.
 
-## SD Card Layout
+## Controls
 
-Copy MIDI files here:
+| Button | Action |
+| --- | --- |
+| OK | Pause, play or replay |
+| Hold OK | Switch between Melody and Arpeggio |
+| Left / Right | Skip 5 seconds |
+| Up / Down | Volume |
+| Back | Return to the song list |
+
+## Adding songs
+
+Copy `.mid` files to this folder on the SD card. It is created the first time you open the song browser.
 
 ```text
 /ext/apps_data/midi_player/songs/
 ```
 
-For example:
-
-```text
-/ext/apps_data/midi_player/songs/example.mid
-```
-
-The app creates the `midi_player` and `songs` folders when it opens the file picker, but it does not download or generate songs on the device.
-
-## Controls
-
-- `OK`: pause or resume playback.
-- `Up`: increase volume.
-- `Down`: decrease volume.
-- `Back`: stop playback and exit.
-
 ## Building
 
-From this directory:
+Install [uFBT](https://pypi.org/project/ufbt/), then from this directory:
 
 ```sh
-ufbt
+ufbt          # build dist/midi_player.fap
+ufbt launch   # build, install and start it on a connected Flipper
+ufbt lint     # check formatting
 ```
 
-The built app is written to:
+The parser and song logic do not depend on the firmware and have tests that run on a computer:
 
-```text
-dist/midi_player.fap
+```sh
+gcc -std=c11 -Wall -Wextra -Werror -Isrc src/midi_parser.c test/test_midi_parser.c -o test_parser
+./test_parser
+
+gcc -std=c11 -Wall -Wextra -Werror -Isrc src/midi_parser.c src/midi_cache_reader.c src/midi_song.c src/midi_voices.c test/test_midi_song.c -o test_song
+./test_song
 ```
 
-Copy it to the Flipper SD card under:
+## Code layout
 
-```text
-/ext/apps/Media/
-```
+| File | Purpose |
+| --- | --- |
+| `src/midi_player_app.c` | Menu, song browser, controls and settings |
+| `src/midi_player_view.c` | Player screen |
+| `src/midi_player.c` | Playback thread: timing, pause and seeking |
+| `src/midi_song.c` | Song clock, duration and lead channel selection |
+| `src/midi_voices.c` | Held notes and which one to play |
+| `src/midi_synth.c` | Speaker output |
+| `src/midi_parser.c` | MIDI file parser |
+| `src/midi_cache_reader.c` | Read cache for the SD card |
+| `tools/make_demo_song.py` | Generates the demo song |
 
 ## Limitations
 
-- Playback is intentionally monophonic because the built-in speaker can only produce one buzzer tone at a time.
-- Instruments are approximated with simple frequency, envelope, and volume changes.
-- Some dense MIDI files will sound simplified because only one note can be audible at once.
-- Full soundfont synthesis, external MIDI output, visualizers, and full General MIDI accuracy are out of scope for this release.
+- One note at a time. Drums are not played.
+- No soundfonts or external MIDI output.
 
 ## License
 
-MIT License. See `LICENSE`.
+MIT License. See `LICENSE`. The demo song is an original arrangement of Beethoven's "Ode to Joy", which is in the public domain.

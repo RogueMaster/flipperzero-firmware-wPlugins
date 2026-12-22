@@ -1,7 +1,5 @@
 #pragma once
 
-#include "midi_parser.h"
-
 #include <stdbool.h>
 #include <stdint.h>
 
@@ -13,42 +11,44 @@ extern "C" {
 #endif
 
 typedef enum {
-    MidiPlayerStatusIdle = 0,
+    MidiPlayerStatusStopped = 0,
+    MidiPlayerStatusLoading,
     MidiPlayerStatusPlaying,
     MidiPlayerStatusPaused,
-    MidiPlayerStatusStopped,
     MidiPlayerStatusDone,
     MidiPlayerStatusError,
 } MidiPlayerStatus;
 
 typedef enum {
-    MidiPlayerCommandStop = 0,
-    MidiPlayerCommandPause,
-    MidiPlayerCommandResume,
-    MidiPlayerCommandSetVolume,
-} MidiPlayerCommandType;
-
-typedef struct {
-    MidiPlayerCommandType type;
-    float volume;
-} MidiPlayerCommand;
+    MidiPlayerModeMelody = 0, /**< Follow the most melodic channel */
+    MidiPlayerModeArpeggio, /**< Cycle quickly through all held notes */
+} MidiPlayerMode;
 
 typedef struct {
     MidiPlayerStatus status;
-    MidiParserStatus parser_status;
-    uint32_t tick;
-    uint8_t current_note;
+    MidiPlayerMode mode;
+    uint32_t position_ms;
+    uint32_t duration_ms;
     uint8_t volume_percent;
-    bool has_current_note;
-    char message[64];
+    uint8_t note;
+    bool has_note;
+    const char* error; /**< Static string, set when status is MidiPlayerStatusError */
 } MidiPlayerState;
 
 MidiPlayer* midi_player_alloc(Storage* storage);
 void midi_player_free(MidiPlayer* player);
-bool midi_player_start_path(MidiPlayer* player, const char* path);
-bool midi_player_send_command(MidiPlayer* player, const MidiPlayerCommand* command);
+
+/** Start a song from the beginning, stopping the current one first. */
+void midi_player_start(MidiPlayer* player, const char* path);
+/** Stop playback and wait until the speaker and the file are released. */
+void midi_player_stop(MidiPlayer* player);
+
+void midi_player_toggle_pause(MidiPlayer* player);
+void midi_player_seek(MidiPlayer* player, int32_t offset_ms);
+void midi_player_set_volume(MidiPlayer* player, uint8_t volume_percent);
+void midi_player_set_mode(MidiPlayer* player, MidiPlayerMode mode);
+
 MidiPlayerState midi_player_get_state(MidiPlayer* player);
-const char* midi_player_status_string(MidiPlayerStatus status);
 
 #ifdef __cplusplus
 }

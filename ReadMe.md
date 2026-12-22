@@ -254,6 +254,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - UL: iButton: [Read Dallas keys that do not answer Search ROM (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1328)
 - Updated: [Atomic Oracle v1.0 (By jfoboss)](https://github.com/jfoboss/flipper-atomic-oracle)
 - Added: [Text Editor v2.3 (By Rodov)](https://github.com/Rodov/FlipperZero-Text_Editor)
+- Updated: [MIDI Player v0.2 (By Aspenini)](https://github.com/Aspenini/Flipper-Zero-MIDI-Player)
 
 <a name="release"></a>
 
@@ -1047,7 +1048,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Midea AC (Full) v1.0 (By xMasterX)](https://github.com/xMasterX/all-the-plugins) | `Infrared` |
 | [Midea AC Remote v1.0 (By xakep666)](https://github.com/xakep666/flipperzero-midea-ac-remote) | `Infrared` |
 | [MIDI Ocarina v0.1 (By crackerjacques)](https://github.com/crackerjacques/Flipper_Zero_MIDI_Ocarina) | `Media` |
-| [MIDI Player v0.1 (By Aspenini)](https://github.com/Aspenini/Flipper-Zero-MIDI-Player) | `Media` |
+| [MIDI Player v0.2 (By Aspenini)](https://github.com/Aspenini/Flipper-Zero-MIDI-Player) | `Media` |
 | [MIDI RX v0.1 (By crackerjacques)](https://github.com/crackerjacques/flipper_zero_midi_rx) | `Media` |
 | [Miele Scout RX2 v1.0 (By kallevaravas)](https://github.com/kallevaravas/flipper-miele-scout) - Robot vacuum infrared remote | `Infrared` |
 | [Mifare Fuzzer v1.5 (By spheeere98)](https://github.com/spheeere98/mifare_fuzzer) | `NFC` |

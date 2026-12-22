@@ -384,6 +384,50 @@ static void test_truncated_track(unsigned* failures) {
         failures);
 }
 
+static void test_all_notes_off_and_rewind(unsigned* failures) {
+    uint8_t midi[64];
+    size_t offset = put_header(midi, 0U, 1U, 96U);
+    offset = begin_track(midi, offset);
+    const size_t track_start = offset;
+    const uint8_t track[] = {
+        0x00,
+        0x92,
+        0x3C,
+        0x40,
+        0x60,
+        0xB2,
+        0x7B,
+        0x00,
+        0x00,
+        0xB2,
+        0x07,
+        0x64,
+        0x00,
+        0xFF,
+        0x2F,
+        0x00};
+    memcpy(midi + offset, track, sizeof(track));
+    offset += sizeof(track);
+    finish_track(midi, track_start, offset);
+
+    MidiParser parser;
+    expect_status(
+        "rewind header", parse_header(midi, offset, &parser), MidiParserStatusOk, failures);
+
+    // The second pass has to give the same events as the first
+    for(unsigned pass = 0U; pass < 2U; pass++) {
+        MidiEvent event;
+        midi_parser_next_event(&parser, &event);
+        expect_event("rewind note on", &event, MidiEventTypeNoteOn, 0U, 60U, failures);
+        midi_parser_next_event(&parser, &event);
+        expect_event("all notes off", &event, MidiEventTypeAllNotesOff, 96U, 0U, failures);
+        expect_u32("all notes off channel", event.channel, 2U, failures);
+        midi_parser_next_event(&parser, &event);
+        expect_event("other controller", &event, MidiEventTypeSkipped, 96U, 0U, failures);
+        expect_status("rewind", midi_parser_rewind(&parser), MidiParserStatusOk, failures);
+    }
+}
+
 int main(void) {
     unsigned failures = 0U;
 
@@ -396,6 +440,7 @@ int main(void) {
     test_unknown_meta_and_sysex_skip(&failures);
     test_missing_running_status(&failures);
     test_truncated_track(&failures);
+    test_all_notes_off_and_rewind(&failures);
 
     if(failures != 0U) {
         printf("%u parser test(s) failed\n", failures);
