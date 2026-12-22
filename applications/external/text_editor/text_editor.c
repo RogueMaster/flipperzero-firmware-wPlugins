@@ -7,9 +7,9 @@
 
 #include <toolbox/path.h>
 
-#define ROW_HEIGHT 9
-#define CHAR_WIDTH 6
-#define CHAR_OTHER 0x7F // Метка символа, которого нет в шрифте
+#define ROW_HEIGHT  9
+#define CHAR_WIDTH  6
+#define CHAR_OTHER  0x7F // Метка символа, которого нет в шрифте
 #define SCROLL_STEP 16u
 
 // Здесь между запусками хранится папка, где были последний раз
@@ -17,13 +17,13 @@
 #define FOLDER_PATH_SIZE 512u
 
 // Список папки. По первому знаку папки при сортировке встают раньше файлов
-#define ENTRY_FOLDER 'D'
-#define ENTRY_FILE 'F'
-#define ENTRY_NAME_SIZE 256u
-#define LIST_STEP 64u
+#define ENTRY_FOLDER      'D'
+#define ENTRY_FILE        'F'
+#define ENTRY_NAME_SIZE   256u
+#define LIST_STEP         64u
 #define LIST_HEAP_RESERVE (24u * 1024u)
 
-#define KEYBOARD_Y 37
+#define KEYBOARD_Y          37
 #define KEYBOARD_CELL_WIDTH 8
 
 #ifndef FAP_VERSION
@@ -442,7 +442,8 @@ static void decode_text(const char* text, uint16_t* out, uint8_t limit) {
                 if(font_cyrillic_has(code)) symbol = code;
             }
             // Остальные байты этого же символа
-            while((*text & 0xC0) == 0x80) text++;
+            while((*text & 0xC0) == 0x80)
+                text++;
         }
         out[length++] = symbol;
     }
@@ -514,7 +515,8 @@ static void fill_path(TextEditorApp* app, uint16_t* out) {
     } else {
         for(size_t skip = length - (LAYOUT_COLUMNS - 1); skip; skip--) {
             text++;
-            while((*text & 0xC0) == 0x80) text++;
+            while((*text & 0xC0) == 0x80)
+                text++;
         }
         out[0] = '~';
         decode_text(text, out + 1, LAYOUT_COLUMNS - 1);
@@ -541,8 +543,10 @@ static void fill_list(TextEditorApp* app, Frame* frame) {
         // У папок справа стрелка
         decode_text(entry + 1, out, LAYOUT_COLUMNS - 2);
         uint8_t length = 0;
-        while(out[length]) length++;
-        while(length < LAYOUT_COLUMNS - 1) out[length++] = ' ';
+        while(out[length])
+            length++;
+        while(length < LAYOUT_COLUMNS - 1)
+            out[length++] = ' ';
         out[length++] = '>';
         out[length] = 0;
     }

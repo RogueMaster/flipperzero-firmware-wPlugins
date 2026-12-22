@@ -10,13 +10,13 @@
 #include "document.h"
 #include "layout.h"
 
-#define TEXT_ROWS 6u // Строк на экране при просмотре и перемещении курсора
+#define TEXT_ROWS        6u // Строк на экране при просмотре и перемещении курсора
 #define TEXT_ROWS_TYPING 3u // Столько же, когда снизу открыта клавиатура
-#define HEX_COLUMNS 4u // Байт в строке HEX
-#define FILE_NAME_SIZE 64u // Имя нового файла вместе с нулём в конце
-#define LIST_ROWS 4u // Строк списка файлов на экране
-#define LIST_MAX 2000u // Файлов и папок в списке
-#define NAME_LENGTH 11u
+#define HEX_COLUMNS      4u // Байт в строке HEX
+#define FILE_NAME_SIZE   64u // Имя нового файла вместе с нулём в конце
+#define LIST_ROWS        4u // Строк списка файлов на экране
+#define LIST_MAX         2000u // Файлов и папок в списке
+#define NAME_LENGTH      11u
 
 typedef enum {
     START, // Стартовый экран

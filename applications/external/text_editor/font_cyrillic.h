@@ -91,15 +91,10 @@ static const uint8_t font_cyrillic[1261] = {
 
 // Есть ли символ в этом шрифте
 static inline bool font_cyrillic_has(uint16_t code) {
-    return (code >= 0x0401 && code <= 0x044F) ||
-           (code >= 0x0451 && code <= 0x045F) ||
-           (code >= 0x0490 && code <= 0x0493) ||
-           (code >= 0x0496 && code <= 0x0497) ||
-           (code >= 0x049A && code <= 0x049B) ||
-           (code >= 0x04AE && code <= 0x04B3) ||
-           (code >= 0x04BA && code <= 0x04BB) ||
-           (code >= 0x04D8 && code <= 0x04D9) ||
-           (code >= 0x04E2 && code <= 0x04E3) ||
-           (code >= 0x04E8 && code <= 0x04E9) ||
+    return (code >= 0x0401 && code <= 0x044F) || (code >= 0x0451 && code <= 0x045F) ||
+           (code >= 0x0490 && code <= 0x0493) || (code >= 0x0496 && code <= 0x0497) ||
+           (code >= 0x049A && code <= 0x049B) || (code >= 0x04AE && code <= 0x04B3) ||
+           (code >= 0x04BA && code <= 0x04BB) || (code >= 0x04D8 && code <= 0x04D9) ||
+           (code >= 0x04E2 && code <= 0x04E3) || (code >= 0x04E8 && code <= 0x04E9) ||
            (code >= 0x04EE && code <= 0x04EF);
 }

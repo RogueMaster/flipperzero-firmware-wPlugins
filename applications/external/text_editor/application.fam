@@ -1,19 +1,14 @@
 App(
     appid="text_editor",
-    name="TXT editor",
+    name="Text Editor",
     apptype=FlipperAppType.EXTERNAL,
     entry_point="text_editor_app",
     cdefines=["APP_TEXT_EDITOR"],
-    requires=[
-        "gui",
-        "dialogs",
-        "storage",
-    ],
     stack_size=3 * 1024,
-    order=90,
     fap_icon="icons/text_editor_10px.png",
     fap_category="Tools",
-    fap_author="@Fortunate",
+    fap_author="Fortunate",
+    fap_weburl="https://github.com/Rodov/FlipperZero-Text_Editor",
     fap_version="2.3",
     fap_description="View and edit text files, including HEX mode, without a computer or smartphone.",
 )

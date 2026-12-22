@@ -253,6 +253,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - UL: iButton: [Rework blank type handling, take only the memory a key needs, stop DS1996 reads and Write Copy from freezing the system, and never show the previous key as a new read (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1325)
 - UL: iButton: [Read Dallas keys that do not answer Search ROM (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1328)
 - Updated: [Atomic Oracle v1.0 (By jfoboss)](https://github.com/jfoboss/flipper-atomic-oracle)
+- Added: [Text Editor v2.3 (By Rodov)](https://github.com/Rodov/FlipperZero-Text_Editor)
 
 <a name="release"></a>
 
@@ -1311,6 +1312,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Telink SWS v0.1 (By ngxson)](https://github.com/ngxson/flipper-telink) `Req: Telink device` | `GPIO` |
 | [Temp Sensors Reader 2.2 (By quen0n)](https://github.com/quen0n/unitemp-flipperzero) Req: [See App Readme For Supported Modules](https://github.com/RogueMaster/flipperzero-firmware-wPlugins/blob/420/applications/external/unitemp/README.md) | `GPIO/Sensors` |
 | [Tesla Mod v2.17.0b7 (By hypery11)](https://github.com/hypery11/flipper-tesla-fsd) | `GPIO` |
+| [Text Editor v2.3 (By Rodov)](https://github.com/Rodov/FlipperZero-Text_Editor) | `Tools` |
 | [Text To SAM v1.5 (By RoundPi)](https://github.com/Round-Pi/flipperzero-text2sam) | `Media` |
 | [Text Viewer v1.7 (By WillyJL)](https://github.com/RogueMaster/flipperzero-firmware-wPlugins/commit/ae4fc4a54febccb44b010c4025a99c2edef9a7f0) | `Tools` |
 | [The C Prog. Language v0.2 (By armixz)](https://github.com/armixz/Flipper-Zero-The-C-Programming-Language) | `Tools/Educational` |

@@ -5,10 +5,10 @@
 // Экранная клавиатура. В стандартной клавиатуре прошивки нет знаков препинания,
 // а здесь есть все печатные символы ASCII
 
-#define KEYBOARD_ROWS 3u
-#define KEYBOARD_COLUMNS 13u // 12 символов и столбец служебных кнопок
+#define KEYBOARD_ROWS        3u
+#define KEYBOARD_COLUMNS     13u // 12 символов и столбец служебных кнопок
 #define KEYBOARD_COLUMN_FUNC (KEYBOARD_COLUMNS - 1u)
-#define KEYBOARD_PAGES 2u
+#define KEYBOARD_PAGES       2u
 
 typedef enum {
     KeyboardRowPage, // Буквы / цифры и знаки
