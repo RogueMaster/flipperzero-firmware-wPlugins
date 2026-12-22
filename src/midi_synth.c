@@ -3,6 +3,12 @@
 #include <furi.h>
 #include <furi_hal.h>
 
+#define MIDI_SYNTH_RETRIGGER_GAP_MS    (8U)
+#define MIDI_SYNTH_DECAY_LEVEL         (0.6f)
+#define MIDI_SYNTH_PIANO_DECAY_MS      (900U)
+#define MIDI_SYNTH_GUITAR_DECAY_MS     (600U)
+#define MIDI_SYNTH_VOLUME_UPDATE_DELTA (0.01f)
+
 static float midi_synth_note_frequency(uint8_t note) {
     static const float semitone_ratio[12] = {
         1.000000f,
@@ -62,8 +68,6 @@ static float midi_synth_style_level(MidiSynthStyle style) {
         return 0.88f;
     case MidiSynthStyleSynth:
         return 0.95f;
-    case MidiSynthStyleDrums:
-        return 0.90f;
     default:
         return 0.90f;
     }
@@ -82,10 +86,36 @@ static float midi_synth_style_frequency(MidiSynthStyle style, uint8_t note) {
     return midi_synth_clamp_frequency(midi_synth_note_frequency(played_note));
 }
 
-static float midi_synth_output_volume(MidiSynth* synth) {
+/** Struck and plucked instruments fade while held, the others sustain. */
+static float midi_synth_envelope(MidiSynthStyle style, uint32_t age_ms) {
+    uint32_t decay_ms;
+    if(style == MidiSynthStylePiano) {
+        decay_ms = MIDI_SYNTH_PIANO_DECAY_MS;
+    } else if(style == MidiSynthStyleGuitar) {
+        decay_ms = MIDI_SYNTH_GUITAR_DECAY_MS;
+    } else {
+        return 1.0f;
+    }
+
+    if(age_ms >= decay_ms) {
+        return MIDI_SYNTH_DECAY_LEVEL;
+    }
+    return 1.0f - (1.0f - MIDI_SYNTH_DECAY_LEVEL) * (float)age_ms / (float)decay_ms;
+}
+
+static float midi_synth_output_volume(const MidiSynth* synth) {
     const float velocity_scale = (float)synth->velocity / 127.0f;
+    const uint32_t age_ms = furi_get_tick() - synth->voice_start_ms;
     return midi_synth_clamp_volume(
-        synth->volume * velocity_scale * midi_synth_style_level(synth->style));
+        synth->volume * velocity_scale * midi_synth_style_level(synth->style) *
+        midi_synth_envelope(synth->style, age_ms));
+}
+
+static void midi_synth_silence(MidiSynth* synth) {
+    furi_hal_speaker_stop();
+    synth->active = false;
+    synth->release_pending = false;
+    synth->stop_time_ms = furi_get_tick();
 }
 
 void midi_synth_init(MidiSynth* synth) {
@@ -101,6 +131,7 @@ void midi_synth_init(MidiSynth* synth) {
     synth->output_volume = 0.0f;
     synth->release_pending = false;
     synth->release_time_ms = 0U;
+    synth->stop_time_ms = 0U;
     synth->style = MidiSynthStylePiano;
 }
 
@@ -116,42 +147,54 @@ bool midi_synth_acquire(MidiSynth* synth) {
     return synth->acquired;
 }
 
-void midi_synth_note_on(MidiSynth* synth, uint8_t note, uint8_t velocity, MidiSynthStyle style) {
+void midi_synth_note_on(
+    MidiSynth* synth,
+    uint8_t note,
+    uint8_t velocity,
+    MidiSynthStyle style,
+    bool retrigger) {
     if(!synth || !synth->acquired || velocity == 0U) {
         return;
     }
 
-    const bool changed = !synth->active || synth->release_pending || synth->note != note ||
-                         synth->velocity != velocity || synth->style != style;
-
-    if(changed) {
-        synth->active = true;
-        synth->note = note;
-        synth->velocity = velocity;
-        synth->style = style;
-        synth->voice_start_ms = furi_get_tick();
-        synth->release_pending = false;
-        synth->output_volume = midi_synth_output_volume(synth);
-        furi_hal_speaker_start(midi_synth_style_frequency(style, note), synth->output_volume);
-    } else {
-        synth->release_pending = false;
-        synth->output_volume = midi_synth_output_volume(synth);
-        furi_hal_speaker_set_volume(synth->output_volume);
+    if(synth->active && !synth->release_pending && !retrigger && synth->note == note &&
+       synth->style == style) {
+        return;
     }
+
+    if(retrigger && synth->note == note) {
+        if(synth->active) {
+            midi_synth_silence(synth);
+        }
+        if(furi_get_tick() - synth->stop_time_ms < MIDI_SYNTH_RETRIGGER_GAP_MS) {
+            furi_delay_ms(MIDI_SYNTH_RETRIGGER_GAP_MS);
+        }
+    }
+
+    synth->active = true;
+    synth->release_pending = false;
+    synth->note = note;
+    synth->velocity = velocity;
+    synth->style = style;
+    synth->voice_start_ms = furi_get_tick();
+    synth->output_volume = midi_synth_output_volume(synth);
+    furi_hal_speaker_start(midi_synth_style_frequency(style, note), synth->output_volume);
 }
 
 void midi_synth_render(MidiSynth* synth) {
-    if(synth && synth->acquired && synth->active && synth->style == MidiSynthStyleDrums &&
-       (furi_get_tick() - synth->voice_start_ms) > 45U) {
-        furi_hal_speaker_stop();
-        synth->active = false;
-        synth->release_pending = false;
-    } else if(synth && synth->acquired && synth->active && synth->release_pending) {
-        if((int32_t)(furi_get_tick() - synth->release_time_ms) >= 0) {
-            furi_hal_speaker_stop();
-            synth->active = false;
-            synth->release_pending = false;
-        }
+    if(!synth || !synth->acquired || !synth->active) {
+        return;
+    }
+
+    if(synth->release_pending && (int32_t)(furi_get_tick() - synth->release_time_ms) >= 0) {
+        midi_synth_silence(synth);
+        return;
+    }
+
+    const float output_volume = midi_synth_output_volume(synth);
+    if(synth->output_volume - output_volume >= MIDI_SYNTH_VOLUME_UPDATE_DELTA) {
+        synth->output_volume = output_volume;
+        furi_hal_speaker_set_volume(output_volume);
     }
 }
 
@@ -175,9 +218,7 @@ void midi_synth_release_note(MidiSynth* synth, uint32_t minimum_duration_ms) {
     const uint32_t now = furi_get_tick();
     const uint32_t age_ms = now - synth->voice_start_ms;
     if(age_ms >= minimum_duration_ms) {
-        synth->active = false;
-        synth->release_pending = false;
-        furi_hal_speaker_stop();
+        midi_synth_silence(synth);
     } else {
         synth->release_pending = true;
         synth->release_time_ms = synth->voice_start_ms + minimum_duration_ms;
@@ -186,9 +227,7 @@ void midi_synth_release_note(MidiSynth* synth, uint32_t minimum_duration_ms) {
 
 void midi_synth_stop(MidiSynth* synth) {
     if(synth && synth->acquired) {
-        synth->active = false;
-        synth->release_pending = false;
-        furi_hal_speaker_stop();
+        midi_synth_silence(synth);
     }
 }
 
@@ -197,11 +236,9 @@ void midi_synth_release(MidiSynth* synth) {
         return;
     }
 
-    furi_hal_speaker_stop();
+    midi_synth_silence(synth);
     furi_hal_speaker_release();
     synth->acquired = false;
-    synth->active = false;
-    synth->release_pending = false;
 }
 
 MidiSynthStyle midi_synth_style_from_program(uint8_t program) {

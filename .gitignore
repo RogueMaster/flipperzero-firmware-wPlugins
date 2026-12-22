@@ -3,3 +3,5 @@
 dist/
 *.elf
 *.fap
+test_parser*
+test_song*

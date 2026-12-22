@@ -32,6 +32,7 @@ typedef enum {
     MidiEventTypeNoteOff,
     MidiEventTypeTempo,
     MidiEventTypeProgramChange,
+    MidiEventTypeAllNotesOff,
     MidiEventTypeEndOfTrack,
     MidiEventTypeSkipped,
 } MidiEventType;
@@ -93,13 +94,13 @@ typedef struct {
     MidiTrackCursor tracks[MIDI_PARSER_MAX_TRACKS];
     uint8_t track_count;
     uint32_t last_output_tick;
-    bool primed;
     bool header_loaded;
 } MidiParser;
 
 void midi_parser_init(MidiParser* parser);
 MidiParserStatus midi_parser_open(MidiParser* parser, const MidiByteReader* reader);
 MidiParserStatus midi_parser_read_header(MidiParser* parser);
+MidiParserStatus midi_parser_rewind(MidiParser* parser);
 MidiParserStatus midi_parser_next_event(MidiParser* parser, MidiEvent* event);
 void midi_parser_close(MidiParser* parser);
 

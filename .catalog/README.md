@@ -1,39 +1,36 @@
 # MIDI Player
 
-MIDI Player is a Flipper Zero external app that plays Standard MIDI files as retro buzzer music through the built-in speaker.
+Play Standard MIDI files (.mid) as retro buzzer music through the built-in speaker. No extra hardware is needed.
 
-The Flipper speaker is a simple tone buzzer, so this is not a full General MIDI synth or soundfont player. MIDI Player converts MIDI notes into monophonic buzzer playback and uses lightweight playback rules to make normal MIDI files degrade as cleanly as possible.
+A demo song is included, so you can try the app right after installing it.
 
 ## Features
 
-- File picker for .mid files on the SD card.
-- Standard MIDI format 0 and format 1 parsing.
-- Best-effort format 2 playback.
-- PPQ timing and basic SMPTE timing support.
-- Tempo changes.
-- Running status.
-- Note on and note off events, including velocity-zero note-off.
-- Program change handling for simple buzzer styles.
-- Smart monophonic note selection, with drum channel ignored by default.
-- Pause, resume, and master volume controls.
-- Parser coverage for malformed files and common MIDI edge cases.
+- File browser for songs on the SD card
+- Play, pause, replay and skip forwards or backwards
+- Song progress, volume and a small piano that shows the current note
+- **Melody** mode finds the lead part of a song and follows it
+- **Arpeggio** mode cycles quickly through all held notes for fuller chords
+- Tempo changes and simple instrument styles
+- Volume and sound mode are remembered
 
-## SD Card Layout
+## Adding songs
 
-Copy MIDI files to /ext/apps_data/midi_player/songs/.
+Copy your .mid files to this folder on the SD card:
 
-The app creates the midi_player and songs folders when it opens the file picker, but it does not download or generate songs on the device.
+apps_data/midi_player/songs
+
+The folder is created the first time you open the song browser.
 
 ## Controls
 
-- OK pauses or resumes playback.
-- Up increases volume.
-- Down decreases volume.
-- Back stops playback and exits.
+- **OK**: pause, play or replay
+- **Hold OK**: switch between Melody and Arpeggio
+- **Left and Right**: skip 5 seconds
+- **Up and Down**: volume
+- **Back**: return to the song list
 
-## Limitations
+## Good to know
 
-- Playback is intentionally monophonic because the built-in speaker can only produce one buzzer tone at a time.
-- Instruments are approximated with simple frequency, envelope, and volume changes.
-- Some dense MIDI files will sound simplified because only one note can be audible at once.
-- Full soundfont synthesis, external MIDI output, visualizers, and full General MIDI accuracy are out of scope for this release.
+- The speaker can only play one tone at a time, so songs are simplified.
+- Drums are not played.

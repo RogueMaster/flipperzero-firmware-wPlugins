@@ -2,7 +2,8 @@
 
 #include <string.h>
 
-#define MIDI_DEFAULT_TEMPO_US_PER_QUARTER (500000UL)
+#define MIDI_CONTROLLER_ALL_SOUND_OFF (120U)
+#define MIDI_CONTROLLER_ALL_NOTES_OFF (123U)
 
 static MidiParserStatus midi_reader_read_exact(MidiParser* parser, uint8_t* data, size_t size) {
     if(!parser->reader.read) {
@@ -445,6 +446,12 @@ static MidiParserStatus
         event->velocity = data[1];
         event->type = (data[1] == 0U) ? MidiEventTypeNoteOff : MidiEventTypeNoteOn;
         break;
+    case 0xB0U:
+        event->type = (data[0] == MIDI_CONTROLLER_ALL_SOUND_OFF ||
+                       data[0] == MIDI_CONTROLLER_ALL_NOTES_OFF) ?
+                          MidiEventTypeAllNotesOff :
+                          MidiEventTypeSkipped;
+        break;
     case 0xC0U:
         event->type = MidiEventTypeProgramChange;
         event->program = data[0];
@@ -486,6 +493,19 @@ static MidiParserStatus midi_parser_fill_pending(MidiParser* parser, uint8_t tra
         track->has_pending = true;
     }
 
+    return MidiParserStatusOk;
+}
+
+MidiParserStatus midi_parser_rewind(MidiParser* parser) {
+    if(!parser || !parser->header_loaded) {
+        return MidiParserStatusInvalidArgument;
+    }
+
+    for(uint8_t i = 0U; i < parser->track_count; i++) {
+        MidiTrackCursor* track = &parser->tracks[i];
+        midi_parser_init_track(track, track->start, track->end - track->start);
+    }
+    parser->last_output_tick = 0U;
     return MidiParserStatusOk;
 }
 
@@ -560,7 +580,7 @@ const char* midi_parser_status_string(MidiParserStatus status) {
     case MidiParserStatusUnsupportedDivision:
         return "Unsupported SMPTE timing";
     case MidiParserStatusMalformedVarlen:
-        return "Malformed variable length value";
+        return "Damaged MIDI event";
     case MidiParserStatusMissingRunningStatus:
         return "Missing running status";
     case MidiParserStatusBadEvent:

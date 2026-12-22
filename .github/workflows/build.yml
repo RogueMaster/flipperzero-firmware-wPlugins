@@ -25,3 +25,20 @@ jobs:
           # skip SDK setup, we already did it in previous step
           skip-setup: true
           task: lint
+
+  host-tests:
+    runs-on: ubuntu-latest
+    name: 'Parser and song tests'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Test parser
+        run: |
+          gcc $CFLAGS -Isrc src/midi_parser.c test/test_midi_parser.c -o test_parser
+          ./test_parser
+      - name: Test song logic
+        run: |
+          gcc $CFLAGS -Isrc src/midi_parser.c src/midi_cache_reader.c src/midi_song.c src/midi_voices.c test/test_midi_song.c -o test_song
+          ./test_song
+    env:
+      CFLAGS: -std=c11 -Wall -Wextra -Werror -g -fsanitize=address,undefined
