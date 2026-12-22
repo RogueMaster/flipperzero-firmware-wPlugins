@@ -12,9 +12,8 @@ App(
     stack_size=3 * 1024,
     order=90,
     fap_icon="icons/text_editor_10px.png",
-    fap_icon_assets="icons",
     fap_category="Tools",
     fap_author="@Fortunate",
-    fap_version="2.2",
+    fap_version="2.3",
     fap_description="View and edit text files, including HEX mode, without a computer or smartphone.",
 )

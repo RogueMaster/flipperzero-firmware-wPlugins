@@ -6,18 +6,28 @@
 #include "font_cyrillic.h"
 
 #include <toolbox/path.h>
-#include <text_editor_icons.h>
 
 #define ROW_HEIGHT 9
 #define CHAR_WIDTH 6
 #define CHAR_OTHER 0x7F // Метка символа, которого нет в шрифте
 #define SCROLL_STEP 16u
 
+// Здесь между запусками хранится папка, где были последний раз
+#define LAST_FOLDER_PATH APP_DATA_PATH("last_folder.txt")
+#define FOLDER_PATH_SIZE 512u
+
+// Список папки. По первому знаку папки при сортировке встают раньше файлов
+#define ENTRY_FOLDER 'D'
+#define ENTRY_FILE 'F'
+#define ENTRY_NAME_SIZE 256u
+#define LIST_STEP 64u
+#define LIST_HEAP_RESERVE (24u * 1024u)
+
 #define KEYBOARD_Y 37
 #define KEYBOARD_CELL_WIDTH 8
 
 #ifndef FAP_VERSION
-#define FAP_VERSION "2.2"
+#define FAP_VERSION "2.3"
 #endif
 
 // *****************
@@ -33,6 +43,12 @@ static void draw_symbol(Canvas* canvas, int32_t x, int32_t y, uint16_t symbol) {
         canvas_set_font(canvas, FontKeyboard);
     } else if(symbol != ' ') {
         canvas_draw_glyph(canvas, x, y, symbol);
+    }
+}
+
+static void draw_symbols(Canvas* canvas, int32_t y, const uint16_t* symbols) {
+    for(uint8_t i = 0; symbols[i]; i++) {
+        draw_symbol(canvas, 1 + i * CHAR_WIDTH, y, symbols[i]);
     }
 }
 
@@ -84,6 +100,52 @@ static void draw_text(Canvas* canvas, const Frame* frame) {
         canvas_draw_line(canvas, MAX(x - 1, 0), y, x + 1, y);
         canvas_draw_line(canvas, MAX(x - 1, 0), y + 8, x + 1, y + 8);
     }
+}
+
+static void draw_list(Canvas* canvas, const Frame* frame) {
+    canvas_set_font(canvas, FontKeyboard);
+    canvas_draw_box(canvas, 0, 0, 128, ROW_HEIGHT);
+    canvas_set_color(canvas, ColorWhite);
+    draw_symbols(canvas, 7, frame->path);
+    canvas_set_color(canvas, ColorBlack);
+
+    const uint8_t selected_row = frame->entry_index % LIST_ROWS;
+    for(uint8_t row = 0; row < frame->row_count; row++) {
+        const int32_t y = ROW_HEIGHT * (row + 1) + 1;
+        if(row == selected_row) {
+            canvas_draw_box(canvas, 0, y, 123, ROW_HEIGHT);
+            canvas_set_color(canvas, ColorWhite);
+        }
+        draw_symbols(canvas, y + 7, frame->text[row]);
+        canvas_set_color(canvas, ColorBlack);
+    }
+
+    if(frame->entry_count) {
+        elements_scrollbar_pos(
+            canvas,
+            128,
+            ROW_HEIGHT + 1,
+            LIST_ROWS * ROW_HEIGHT,
+            frame->entry_index,
+            frame->entry_count);
+    } else {
+        canvas_set_font(canvas, FontSecondary);
+        canvas_draw_str_aligned(
+            canvas,
+            64,
+            28,
+            AlignCenter,
+            AlignCenter,
+            frame->creating ? "No folders inside" : "Empty folder");
+    }
+    canvas_set_font(canvas, FontSecondary);
+    if(!frame->is_root) elements_button_left(canvas, "Up");
+    if(frame->creating) {
+        elements_button_center(canvas, "Select");
+    } else if(frame->entry_count && !frame->is_folder) {
+        elements_button_center(canvas, "Open");
+    }
+    if(frame->is_folder) elements_button_right(canvas, "Enter");
 }
 
 static void draw_hex(Canvas* canvas, const Frame* frame) {
@@ -210,6 +272,15 @@ static void text_editor_app_draw_callback(Canvas* canvas, void* ctx) {
             "Hold DEL: before cursor\n"
             "Back: return, save changes\n"
             "Hold Back: exit");
+        break;
+
+    case LOADING:
+        canvas_set_font(canvas, FontPrimary);
+        canvas_draw_str_aligned(canvas, 64, 32, AlignCenter, AlignCenter, "Loading...");
+        break;
+
+    case BROWSING:
+        draw_list(canvas, frame);
         break;
 
     case NAMING:
@@ -418,10 +489,69 @@ static void fill_hex(TextEditorApp* app, Frame* frame) {
     frame->nibble = app->nibble;
 }
 
+static bool folder_is_root(const TextEditorApp* app) {
+    return strcmp(furi_string_get_cstr(app->folder), STORAGE_EXT_PATH_PREFIX) == 0;
+}
+
+// Выбрана ли в списке папка
+static bool entry_is_folder(const TextEditorApp* app) {
+    return app->entry_count && app->entries[app->entry_index][0] == ENTRY_FOLDER;
+}
+
+// Путь к папке. От длинного показываем конец: он важнее
+static void fill_path(TextEditorApp* app, uint16_t* out) {
+    FuriString* path = furi_string_alloc();
+    const char* inside = furi_string_get_cstr(app->folder) + strlen(STORAGE_EXT_PATH_PREFIX);
+    furi_string_printf(path, "SD:%s", inside[0] ? inside : "/");
+
+    const char* text = furi_string_get_cstr(path);
+    size_t length = 0;
+    for(const char* p = text; *p; p++) {
+        if((*p & 0xC0) != 0x80) length++;
+    }
+    if(length <= LAYOUT_COLUMNS) {
+        decode_text(text, out, LAYOUT_COLUMNS);
+    } else {
+        for(size_t skip = length - (LAYOUT_COLUMNS - 1); skip; skip--) {
+            text++;
+            while((*text & 0xC0) == 0x80) text++;
+        }
+        out[0] = '~';
+        decode_text(text, out + 1, LAYOUT_COLUMNS - 1);
+    }
+    furi_string_free(path);
+}
+
+static void fill_list(TextEditorApp* app, Frame* frame) {
+    fill_path(app, frame->path);
+    frame->entry_count = app->entry_count;
+    frame->entry_index = app->entry_index;
+    frame->creating = app->creating;
+    frame->is_root = folder_is_root(app);
+    frame->is_folder = entry_is_folder(app);
+    const uint16_t first = app->entry_index - app->entry_index % LIST_ROWS;
+    frame->row_count = MIN(app->entry_count - first, (int)LIST_ROWS);
+    for(uint8_t row = 0; row < frame->row_count; row++) {
+        const char* entry = app->entries[first + row];
+        uint16_t* out = frame->text[row];
+        if(entry[0] == ENTRY_FILE) {
+            decode_text(entry + 1, out, LAYOUT_COLUMNS);
+            continue;
+        }
+        // У папок справа стрелка
+        decode_text(entry + 1, out, LAYOUT_COLUMNS - 2);
+        uint8_t length = 0;
+        while(out[length]) length++;
+        while(length < LAYOUT_COLUMNS - 1) out[length++] = ' ';
+        out[length++] = '>';
+        out[length] = 0;
+    }
+}
+
 static void fill_naming(TextEditorApp* app, Frame* frame) {
     frame->hex = false;
     frame->row_count = 2;
-    decode_text(furi_string_get_cstr(app->folder), frame->text[0], LAYOUT_COLUMNS);
+    fill_path(app, frame->text[0]);
 
     // Длинное имя сдвигаем, чтобы курсор оставался на экране
     const uint8_t shift = app->name_cursor > LAYOUT_COLUMNS ? app->name_cursor - LAYOUT_COLUMNS :
@@ -438,6 +568,7 @@ static void update_screen(TextEditorApp* app) {
     frame->key_page = app->key_page;
     frame->key_row = app->key_row;
     frame->key_column = app->key_column;
+    if(app->mode == BROWSING) fill_list(app, frame);
     if(app->mode == NAMING) fill_naming(app, frame);
     if(app->mode == VIEWING || app->mode == EDITING || app->mode == TYPING) {
         const uint32_t size = document_size(app->document);
@@ -534,26 +665,176 @@ static bool open_file(TextEditorApp* app, const char* path) {
     app->created = false;
     app->crlf = detect_crlf(app->document);
     app->mode = VIEWING;
-    path_extract_dirname(path, app->folder);
     update_name(app);
     return true;
 }
 
-// Предложить выбрать файл. Отказ возвращает на стартовый экран
-static void choose_file(TextEditorApp* app) {
-    app->mode = START;
-    document_close(app->document);
-    update_screen(app);
-
-    DialogsFileBrowserOptions options;
-    dialog_file_browser_set_basic_options(&options, "*", &I_text_editor_10px);
-    options.base_path = STORAGE_EXT_PATH_PREFIX;
-    options.hide_ext = false;
-    options.skip_assets = false;
-
-    while(dialog_file_browser_show(app->dialogs, app->path, app->path, &options)) {
-        if(open_file(app, furi_string_get_cstr(app->path))) break;
+// ***********************
+// Список файлов и папок
+// ***********************
+static void free_list(TextEditorApp* app) {
+    for(uint16_t i = 0; i < app->entry_count; i++) {
+        free(app->entries[i]);
     }
+    free(app->entries);
+    app->entries = NULL;
+    app->entry_count = 0;
+    app->entry_capacity = 0;
+    app->entry_index = 0;
+}
+
+// Вставить запись по алфавиту. false - список полон или мало памяти
+static bool add_entry(TextEditorApp* app, const char* entry) {
+    const size_t size = strlen(entry) + 1;
+    if(app->entry_count == LIST_MAX) return false;
+    if(memmgr_heap_get_max_free_block() < size + LIST_HEAP_RESERVE) return false;
+
+    if(app->entry_count == app->entry_capacity) {
+        const size_t bytes = (app->entry_capacity + LIST_STEP) * sizeof(char*);
+        if(memmgr_heap_get_max_free_block() < bytes + LIST_HEAP_RESERVE) return false;
+        app->entries = realloc(app->entries, bytes); //-V701
+        app->entry_capacity += LIST_STEP;
+    }
+
+    // Двоичный поиск места: в папке могут быть сотни файлов
+    uint16_t low = 0, high = app->entry_count;
+    while(low < high) {
+        const uint16_t middle = (low + high) / 2;
+        if(strcasecmp(app->entries[middle], entry) <= 0) {
+            low = middle + 1;
+        } else {
+            high = middle;
+        }
+    }
+    memmove(&app->entries[low + 1], &app->entries[low], (app->entry_count - low) * sizeof(char*));
+    app->entries[low] = malloc(size);
+    memcpy(app->entries[low], entry, size);
+    app->entry_count++;
+    return true;
+}
+
+static void close_list(TextEditorApp* app) {
+    free_list(app);
+    app->mode = START;
+}
+
+// Прочитать app->folder; selected - имя, на которое поставить выбор
+static void open_list(TextEditorApp* app, const char* selected) {
+    free_list(app);
+
+    char* entry = malloc(ENTRY_NAME_SIZE + 1);
+    FileInfo info;
+    bool complete = true;
+    File* dir = storage_file_alloc(app->storage);
+    const bool opened = storage_dir_open(dir, furi_string_get_cstr(app->folder));
+    while(opened && complete && storage_dir_read(dir, &info, entry + 1, ENTRY_NAME_SIZE)) {
+        const bool folder = file_info_is_dir(&info);
+        // Скрытые не показываем, файлы нужны только при выборе файла
+        if(entry[1] == '.' || (!folder && app->creating)) continue;
+        entry[0] = folder ? ENTRY_FOLDER : ENTRY_FILE;
+        complete = add_entry(app, entry);
+        if(app->entry_count == LIST_STEP && app->mode != LOADING) {
+            app->mode = LOADING;
+            update_screen(app);
+        }
+    }
+    storage_dir_close(dir);
+    storage_file_free(dir);
+    free(entry);
+
+    for(uint16_t i = 0; selected && i < app->entry_count; i++) {
+        if(strcmp(app->entries[i] + 1, selected) == 0) app->entry_index = i;
+    }
+    app->mode = BROWSING;
+    if(!opened) {
+        furi_string_set(app->folder, STORAGE_EXT_PATH_PREFIX);
+        close_list(app);
+        show_message(app, "Error", "Can't read the folder.\nCheck the SD card");
+    } else if(!complete) {
+        show_message(app, "Too many files", "Only a part is shown");
+    }
+}
+
+// Полный путь к выбранной записи
+static void get_entry_path(TextEditorApp* app, FuriString* path) {
+    furi_string_printf(
+        path, "%s/%s", furi_string_get_cstr(app->folder), app->entries[app->entry_index] + 1);
+}
+
+static void enter_folder(TextEditorApp* app) {
+    FuriString* path = furi_string_alloc();
+    get_entry_path(app, path);
+    furi_string_set(app->folder, furi_string_get_cstr(path));
+    furi_string_free(path);
+    open_list(app, NULL);
+}
+
+static void leave_folder(TextEditorApp* app) {
+    FuriString* path = furi_string_alloc();
+    FuriString* name = furi_string_alloc();
+    path_extract_basename(furi_string_get_cstr(app->folder), name);
+    path_extract_dirname(furi_string_get_cstr(app->folder), path);
+    furi_string_set(app->folder, furi_string_get_cstr(path));
+    // Выбор остаётся на папке, из которой вышли
+    open_list(app, furi_string_get_cstr(name));
+    furi_string_free(name);
+    furi_string_free(path);
+}
+
+// Прочитать папку, запомненную при прошлом выходе. Файла может не быть
+static void read_last_folder(TextEditorApp* app, FuriString* folder) {
+    char* path = malloc(FOLDER_PATH_SIZE);
+    size_t size = 0;
+    File* file = storage_file_alloc(app->storage);
+    if(storage_file_open(file, LAST_FOLDER_PATH, FSAM_READ, FSOM_OPEN_EXISTING)) {
+        size = storage_file_read(file, path, FOLDER_PATH_SIZE - 1);
+    }
+    storage_file_close(file);
+    storage_file_free(file);
+    path[size] = '\0';
+    furi_string_set(folder, size ? path : STORAGE_EXT_PATH_PREFIX);
+    free(path);
+}
+
+// Запомнить папку для следующего запуска. Карту зря не пишем: только если папка другая
+static void save_last_folder(TextEditorApp* app) {
+    const char* folder = furi_string_get_cstr(app->folder);
+    const size_t size = strlen(folder);
+    FuriString* last = furi_string_alloc();
+    read_last_folder(app, last);
+    if(size < FOLDER_PATH_SIZE && strcmp(folder, furi_string_get_cstr(last)) != 0) {
+        File* file = storage_file_alloc(app->storage);
+        if(storage_file_open(file, LAST_FOLDER_PATH, FSAM_WRITE, FSOM_CREATE_ALWAYS)) {
+            storage_file_write(file, folder, size);
+        }
+        storage_file_close(file);
+        storage_file_free(file);
+    }
+    furi_string_free(last);
+}
+
+// Показать папку, где были последний раз. creating - выбираем папку для нового файла
+static void show_last_folder(TextEditorApp* app, bool creating) {
+    document_close(app->document);
+    app->creating = creating;
+
+    // Папку удалили или она не на SD-карте - начинаем с корня
+    const char* folder = furi_string_get_cstr(app->folder);
+    const size_t root = strlen(STORAGE_EXT_PATH_PREFIX);
+    if(strncmp(folder, STORAGE_EXT_PATH_PREFIX "/", root + 1) != 0 ||
+       !storage_dir_exists(app->storage, folder)) {
+        furi_string_set(app->folder, STORAGE_EXT_PATH_PREFIX);
+    }
+
+    // Последний файл этой папки сразу выбран
+    FuriString* path = furi_string_alloc();
+    FuriString* name = furi_string_alloc();
+    path_extract_dirname(furi_string_get_cstr(app->path), path);
+    path_extract_basename(furi_string_get_cstr(app->path), name);
+    const bool same = strcmp(furi_string_get_cstr(path), furi_string_get_cstr(app->folder)) == 0;
+    open_list(app, same ? furi_string_get_cstr(name) : NULL);
+    furi_string_free(name);
+    furi_string_free(path);
 }
 
 // Закончить правку. false - пользователь решил продолжить или запись не удалась
@@ -671,7 +952,7 @@ static void input_viewing(TextEditorApp* app, const InputEvent* event) {
         if(event->type == InputTypeLong) toggle_hex(app);
         break;
     case InputKeyBack:
-        if(event->type == InputTypeShort) choose_file(app);
+        if(event->type == InputTypeShort) show_last_folder(app, false);
         break;
     default:
         break;
@@ -753,7 +1034,52 @@ static void start_naming(TextEditorApp* app) {
     app->key_page = 0;
     app->key_row = 0;
     app->key_column = 0;
+    free_list(app);
     app->mode = NAMING;
+}
+
+// Чем дольше удерживают кнопку, тем быстрее идёт список
+static void move_selection(TextEditorApp* app, bool down) {
+    const uint16_t count = app->entry_count;
+    if(count == 0) return;
+    const uint16_t last = count - 1;
+    if(app->repeat_count == 0) {
+        // Нажатие на краю списка переходит на другой край
+        if(down) {
+            app->entry_index = app->entry_index == last ? 0 : app->entry_index + 1;
+        } else {
+            app->entry_index = app->entry_index == 0 ? last : app->entry_index - 1;
+        }
+        return;
+    }
+    const uint16_t step = app->repeat_count < 8 ? 1 : app->repeat_count < 20 ? 4 : 16;
+    if(down) {
+        app->entry_index = MIN(app->entry_index + step, (int)last);
+    } else {
+        app->entry_index = app->entry_index > step ? app->entry_index - step : 0;
+    }
+}
+
+static void input_browsing(TextEditorApp* app, const InputEvent* event) {
+    // Удержание повторяет только движение по списку
+    const bool press = event->type == InputTypePress;
+    const bool click = event->type == InputTypeShort;
+    if(event->key == InputKeyUp || event->key == InputKeyDown) {
+        move_selection(app, event->key == InputKeyDown);
+    } else if(event->key == InputKeyLeft && press) {
+        if(!folder_is_root(app)) leave_folder(app);
+    } else if(event->key == InputKeyRight && press) {
+        if(entry_is_folder(app)) enter_folder(app);
+    } else if(event->key == InputKeyBack && click) {
+        close_list(app);
+    } else if(event->key == InputKeyOk && click) {
+        if(app->creating) {
+            start_naming(app);
+        } else if(app->entry_count && !entry_is_folder(app)) {
+            get_entry_path(app, app->path);
+            if(open_file(app, furi_string_get_cstr(app->path))) free_list(app);
+        }
+    }
 }
 
 static void type_name(TextEditorApp* app, char symbol) {
@@ -969,14 +1295,19 @@ static void text_editor_app_input(TextEditorApp* app, const InputEvent* event) {
     switch(app->mode) {
     case START:
         if(event->type == InputTypeRepeat) break;
-        if(event->key == InputKeyOk) choose_file(app);
+        if(event->key == InputKeyOk) show_last_folder(app, false);
         if(event->key == InputKeyLeft) app->mode = INSTRUCTION;
-        if(event->key == InputKeyRight) start_naming(app);
+        if(event->key == InputKeyRight) {
+            show_last_folder(app, true);
+        }
         if(event->key == InputKeyBack) app->running = false;
+        break;
+    case BROWSING:
+        input_browsing(app, event);
         break;
     case NAMING:
         if(event->key == InputKeyBack) {
-            app->mode = START;
+            if(event->type == InputTypeShort) open_list(app, NULL);
         } else {
             input_keyboard(app, event);
         }
@@ -994,6 +1325,7 @@ static void text_editor_app_input(TextEditorApp* app, const InputEvent* event) {
         input_typing(app, event);
         break;
     case SAVING:
+    case LOADING:
         break;
     }
 }
@@ -1044,6 +1376,7 @@ static void text_editor_app_free(TextEditorApp* app) {
     document_free(app->document);
     furi_string_free(app->path);
     furi_string_free(app->folder);
+    free_list(app);
     furi_record_close(RECORD_DIALOGS);
     furi_record_close(RECORD_STORAGE);
 
@@ -1056,12 +1389,13 @@ static void text_editor_app_free(TextEditorApp* app) {
 int32_t text_editor_app(void* p) {
     // Выделяем ресурсы
     TextEditorApp* app = text_editor_app_alloc();
+    read_last_folder(app, app->folder);
 
     // Файл могли передать при запуске, иначе показываем стартовый экран
     const char* path = p;
     if(path && path[0]) {
         furi_string_set(app->path, path);
-        open_file(app, path);
+        if(open_file(app, path)) path_extract_dirname(path, app->folder);
     }
 
     InputEvent event;
@@ -1080,6 +1414,8 @@ int32_t text_editor_app(void* p) {
             text_editor_app_input(app, &event);
         }
     }
+
+    save_last_folder(app);
 
     // Освобождаем ресурсы
     text_editor_app_free(app);
