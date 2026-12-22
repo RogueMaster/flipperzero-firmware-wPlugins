@@ -18,7 +18,7 @@
 
 #include "../platform/fz_menu.h"
 
-#define FZ_API_VERSION 17
+#define FZ_API_VERSION 19
 
 // Buttons, as a bit mask in fz_api_t.buttons()
 enum
@@ -55,11 +55,10 @@ typedef struct
 	uint16_t (*buttons_pressed)(void);
 
 	// The LCD gray frame (FZ_GRAY_FRAME_SIZE bytes, see platform/fz_dither.h):
-	// 128x64 darkness levels 0..gray_period, 4 bits per pixel. The engine draws
-	// into the loader's buffer between lock and unlock; the loader's display
-	// thread flashes it onto the LCD as gray_period subframes.
-	uint8_t* (*frame_lock)(void);
-	void     (*frame_unlock)(void);
+	// 128x64 darkness levels 0..gray_period, 4 bits per pixel. The engine makes
+	// it in a buffer of its own; this copies it to the loader's, which the
+	// loader's display thread flashes onto the LCD.
+	void     (*frame_show)(const uint8_t* frame);
 	uint8_t        gray_period;
 	const uint8_t* lum_to_level; // 64 entries from fz_build_lum_to_level()
 
@@ -77,12 +76,17 @@ typedef struct
 	// bytes at offset; past its end a read gives zeros
 	void (*save_read)(uint32_t offset, void* dest, uint16_t length);
 	void (*save_write)(uint32_t offset, const void* src, uint16_t length);
-	// the game's menu (or a question), drawn over the frame between lock and
-	// unlock (fz_menu.h)
+	// the game's menu (or a question), drawn over the frame before it is shown
+	// (fz_menu.h)
 	void (*menu)(uint8_t* frame, const fz_menu_t* menu);
 	// the loader's volumes, 0..15 (sound.c): at start, and set from the menu
 	uint8_t volume_effects, volume_music;
 	void (*set_volumes)(uint8_t effects, uint8_t music);
+	// WAD pages in the internal flash (PG_SetPins): their numbers, ascending,
+	// and their data; 0 = none
+	const uint16_t* pin_pages;
+	const uint8_t*  pin_data;
+	uint16_t        pin_count;
 } fz_api_t;
 
 #define FZ_START_MENU 0xff
@@ -116,8 +120,16 @@ typedef struct
 	uint32_t reloc_count; // words in the RAM block that hold RAM addresses
 	uint32_t lum_offset;  // from the image start: fz_lum, zeros in the file; the
 	uint32_t lum_size;    // loader writes the WAD's FZLUM there (not in crc32)
-	uint32_t reserved[3];
+	uint32_t pin_list;    // from the image start: uint16 each, FZ_PIN_LUMPS' index
+	uint32_t pin_count;   // << 14 | page in the lump (tools/pins.txt)
+	uint32_t pins_offset; // where the loader writes them, past the image: the
+	                      // page numbers in the WAD, ascending, then the pages
 } fz_image_header_t;
+
+#define FZ_PIN_LUMPS {"FZSP", "FZTX", "FZSPR"} // (mkblob.py has the same)
+#define FZ_PIN_BYTES 512
+// the page numbers' room: whole flash words of 8 bytes
+#define FZ_PIN_TABLE(count) (((count) * 2 + 7) & ~7U)
 
 typedef char assertImageHeaderSize[sizeof(fz_image_header_t) == 64 ? 1 : -1];
 

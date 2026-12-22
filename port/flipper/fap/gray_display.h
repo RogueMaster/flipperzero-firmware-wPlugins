@@ -13,12 +13,35 @@
 
 typedef struct
 {
-	uint16_t rate100; // subframes per 100 seconds (0.01 Hz steps: must match the LCD's own frame rate)
+	uint32_t rate1000; // subframes per 1000 seconds (0.001 Hz steps: must match the LCD's own frame rate)
 	uint8_t  period; // subframes per cycle = darkest level
 	float    gamma;  // LCD response correction, see platform/fz_graymap.h
+#if defined FZ_GRAY_SYNC
+	int32_t  restart_us; // from the LCD's wake to its scan's first line; -1 not known
+	float    rise, fall; // ms a pixel takes to half dark, to half light
+#endif
 } GrayConfig;
 
 typedef struct GrayDisplay GrayDisplay;
+
+#if defined FZ_GRAY_SYNC
+// In step with the LCD's scan (gray_sync.c): 11 levels, dark in k of up to 5
+// subframes, so GrayConfig.period is always GRAY_SYNC_LEVELS.
+#define GRAY_SYNC_PERIOD 5
+#define GRAY_SYNC_LEVELS 10 // the darkest
+// The calibration's: a stripe where the scan is, moved by the phase; the
+// LCD's scan begun anew, the phase from restart_us.
+void gray_display_set_stripe(GrayDisplay* display, bool on);
+void gray_display_shift(GrayDisplay* display, int32_t us);
+void gray_display_restart(GrayDisplay* display);
+// luminance to level * 16 + fraction, by the levels' tones on this panel
+void gray_build_lut(uint8_t lut[64], const GrayConfig* config);
+#else
+static inline void gray_build_lut(uint8_t lut[64], const GrayConfig* config)
+{
+	fz_build_lum_to_level(lut, config->period, config->gamma);
+}
+#endif
 
 // Drawn with the canvas over every subframe (menus, calibration hints).
 typedef void (*GrayOverlay)(Canvas* canvas, void* context);

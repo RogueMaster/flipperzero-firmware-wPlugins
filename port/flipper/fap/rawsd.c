@@ -24,25 +24,10 @@
 #include <string.h>
 
 #define SECTOR 512
-#define MAX_RUNS 32
 #define CMD17_READ_SINGLE_BLOCK 17
 
-typedef struct
-{
-	uint32_t first; // the file's sector index where the run starts
-	uint32_t lba;
-	uint32_t count;
-} Run;
-
-static struct
-{
-	bool ok;
-	bool high_capacity; // block addressed (SDHC/SDXC)
-	uint32_t size;      // the file's bytes
-	Run runs[MAX_RUNS];
-	uint8_t run_count;
-	uint8_t sector[SECTOR]; // for reads that do not cover a whole sector
-} raw;
+static RawMap raw;
+static uint8_t sector_buf[SECTOR]; // for reads that do not cover a whole sector
 
 
 // ---- the card ---------------------------------------------------------------
@@ -97,6 +82,15 @@ done:
 }
 
 
+static uint32_t file_lba(uint32_t sector)
+{
+	for(int i = 0; i < raw.run_count; i++)
+		if(sector >= raw.runs[i].first && sector < raw.runs[i].first + raw.runs[i].count)
+			return raw.runs[i].lba + sector - raw.runs[i].first;
+	return UINT32_MAX;
+}
+
+#if defined RAWSD_FIND
 // ---- the file system ----------------------------------------------------------
 
 typedef struct
@@ -302,13 +296,13 @@ static bool map_file(const Fs* fs, uint8_t* buf, const Entry* file, char* why, s
 		}
 		const uint32_t lba = cluster_lba(fs, cluster);
 		const uint32_t n = sectors - done < per_cluster ? sectors - done : per_cluster;
-		Run* last = raw.run_count ? &raw.runs[raw.run_count - 1] : NULL;
+		typeof(raw.runs[0])* last = raw.run_count ? &raw.runs[raw.run_count - 1] : NULL;
 		if(last && last->lba + last->count == lba)
 			last->count += n;
-		else if(raw.run_count < MAX_RUNS)
-			raw.runs[raw.run_count++] = (Run){.first = done, .lba = lba, .count = n};
+		else if(raw.run_count < RAWSD_RUNS)
+			raw.runs[raw.run_count++] = (typeof(raw.runs[0])){.first = done, .lba = lba, .count = n};
 		else {
-			snprintf(why, why_size, "more than %d fragments", MAX_RUNS);
+			snprintf(why, why_size, "more than %d fragments", RAWSD_RUNS);
 			return false;
 		}
 		done += n;
@@ -317,15 +311,7 @@ static bool map_file(const Fs* fs, uint8_t* buf, const Entry* file, char* why, s
 	return true;
 }
 
-static uint32_t file_lba(uint32_t sector)
-{
-	for(int i = 0; i < raw.run_count; i++)
-		if(sector >= raw.runs[i].first && sector < raw.runs[i].first + raw.runs[i].count)
-			return raw.runs[i].lba + sector - raw.runs[i].first;
-	return UINT32_MAX;
-}
-
-bool rawsd_open(const char* path, File* file, char* why, size_t why_size)
+static bool find_file(const char* path, File* file, char* why, size_t why_size)
 {
 	memset(&raw, 0, sizeof(raw));
 	FuriHalSdInfo info;
@@ -336,7 +322,7 @@ bool rawsd_open(const char* path, File* file, char* why, size_t why_size)
 	// cards above 2 GB are SDHC/SDXC: addressed by block
 	raw.high_capacity = info.capacity > 2ULL * 1024 * 1024 * 1024;
 
-	uint8_t* buf = raw.sector;
+	uint8_t* buf = sector_buf;
 	Fs fs;
 	if(!mount(&fs, buf, why, why_size)) return false;
 
@@ -383,13 +369,30 @@ bool rawsd_open(const char* path, File* file, char* why, size_t why_size)
 	}
 	snprintf(why, why_size, "%s, %s, %u runs", fs.exfat ? "exFAT" : "FAT32", raw.high_capacity ? "SDHC" : "SDSC",
 	         raw.run_count);
-	raw.ok = true;
 	return true;
+}
+
+bool rawsd_find(const char* path, File* file, RawMap* map, char* why, size_t why_size)
+{
+	const bool ok = find_file(path, file, why, why_size);
+	if(ok)
+		*map = raw;
+	else
+		map->size = 0;
+	return ok;
+}
+#else
+void rawsd_use(const RawMap* map)
+{
+	if(map)
+		raw = *map;
+	else
+		raw.size = 0;
 }
 
 bool rawsd_read(uint32_t pos, void* dest, uint16_t length)
 {
-	if(!raw.ok || pos + length > raw.size) return false;
+	if(pos + length > raw.size) return false;
 	uint8_t* d = dest;
 	while(length) {
 		const uint32_t sector = pos / SECTOR, within = pos % SECTOR;
@@ -399,8 +402,8 @@ bool rawsd_read(uint32_t pos, void* dest, uint16_t length)
 		if(n == SECTOR) {
 			if(!card_read(lba, d)) return false;
 		} else {
-			if(!card_read(lba, raw.sector)) return false;
-			memcpy(d, raw.sector + within, n);
+			if(!card_read(lba, sector_buf)) return false;
+			memcpy(d, sector_buf + within, n);
 		}
 		d += n;
 		pos += n;
@@ -408,8 +411,4 @@ bool rawsd_read(uint32_t pos, void* dest, uint16_t length)
 	}
 	return true;
 }
-
-void rawsd_close(void)
-{
-	raw.ok = false;
-}
+#endif

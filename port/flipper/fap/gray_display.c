@@ -22,6 +22,7 @@
 #include <furi.h>
 #include <furi_hal.h>
 #include <stm32wbxx_ll_spi.h>
+#include <stm32wbxx_ll_tim.h>
 
 #include "../../platform/fz_graymap.h"
 #include "gray_display.h"
@@ -41,6 +42,8 @@ struct GrayDisplay
 	GrayOverlay overlay;
 	void* overlay_context;
 	volatile bool stop;
+	FuriThreadId thread_id; // the display thread, for the wake timer's interrupt
+	uint32_t wake_ticks_2ms; // the wake timer's ticks in 2 ms of the cycle counter
 #if defined FZ_RAM_BUILD
 	volatile bool still; // screenshot mode (gray_display_toggle_still)
 #endif
@@ -256,12 +259,71 @@ static void lcd_send_dma(uint8_t* buf)
 #endif
 
 
+// The wake timer: TIM17 (the firmware uses it only for RFID and iButton),
+// a microsecond a tick, wakes the display thread by its compare interrupt
+// WAKE_EARLY_US before a subframe's deadline: the thread sleeps through the
+// wait instead of spinning its last millisecond, and spins only the rest.
+// Not there (TIM17 taken, or its clock not the CPU's): the ticks and the spin.
+#define WAKE_TIMER    TIM17
+#define WAKE_FLAG     1
+#define WAKE_EARLY_US 30
+
+static void wake_isr(void* context)
+{
+	GrayDisplay* d = context;
+	if(LL_TIM_IsActiveFlag_CC1(WAKE_TIMER)) {
+		LL_TIM_ClearFlag_CC1(WAKE_TIMER);
+		LL_TIM_DisableIT_CC1(WAKE_TIMER);
+		furi_thread_flags_set(d->thread_id, WAKE_FLAG);
+	}
+}
+
+static bool wake_timer_start(GrayDisplay* d, uint32_t cpu_us)
+{
+	if(furi_hal_bus_is_enabled(FuriHalBusTIM17)) return false;
+	furi_hal_bus_enable(FuriHalBusTIM17);
+	LL_TIM_SetPrescaler(WAKE_TIMER, 64 - 1); // 64 MHz to 1 MHz
+	LL_TIM_SetAutoReload(WAKE_TIMER, 0xFFFF);
+	LL_TIM_GenerateEvent_UPDATE(WAKE_TIMER); // (the prescaler takes effect)
+	LL_TIM_ClearFlag_UPDATE(WAKE_TIMER);
+	LL_TIM_EnableCounter(WAKE_TIMER);
+	// its clock against the cycle counter's: 2 ms
+	const uint16_t c0 = LL_TIM_GetCounter(WAKE_TIMER);
+	const uint32_t t0 = DWT->CYCCNT;
+	while(DWT->CYCCNT - t0 < 2000 * cpu_us) {
+	}
+	const uint16_t ticks = LL_TIM_GetCounter(WAKE_TIMER) - c0;
+	// (the same crystal on a device: 2000; an emulator's clocks may differ a
+	// little, and the ticks are scaled by what was measured)
+	if(ticks < 1900 || ticks > 2100) {
+		FURI_LOG_W(TAG, "wake timer: %u ticks in 2 ms, not used", ticks);
+		LL_TIM_DisableCounter(WAKE_TIMER);
+		furi_hal_bus_disable(FuriHalBusTIM17);
+		return false;
+	}
+	d->wake_ticks_2ms = ticks;
+	furi_hal_interrupt_set_isr(FuriHalInterruptIdTim1TrgComTim17, wake_isr, d);
+	return true;
+}
+
+static void wake_timer_stop(void)
+{
+	LL_TIM_DisableIT_CC1(WAKE_TIMER);
+	furi_hal_interrupt_set_isr(FuriHalInterruptIdTim1TrgComTim17, NULL, NULL);
+	LL_TIM_DisableCounter(WAKE_TIMER);
+	furi_hal_bus_disable(FuriHalBusTIM17);
+}
+
+
 static int32_t display_thread(void* context)
 {
 	GrayDisplay* d = context;
 	const uint32_t cpu_us = furi_hal_cortex_instructions_per_microsecond();
 	uint32_t next = DWT->CYCCNT, window = DWT->CYCCNT, shown = 0, build = 0, commit = 0, spin = 0;
 	static SubframeTable on; // 1 KB
+	d->thread_id = furi_thread_get_current_id();
+	const bool wake = wake_timer_start(d, cpu_us);
+	FURI_LOG_I(TAG, "pacing: %s", wake ? "wake timer" : "ticks and spin");
 
 	while(!d->stop) {
 		furi_mutex_acquire(d->mutex, FuriWaitForever);
@@ -303,13 +365,23 @@ static int32_t display_thread(void* context)
 			// deadline is over a tick away, then spin (high priority: the spin
 			// is time taken from the game, 0.1..1.1 ms; sleeping whole
 			// milliseconds from mid-tick left 1..3)
-			// cpu_us * 10^8 / rate100 cycles, exactly, in 32 bits (no 64-bit
+			// cpu_us * 10^9 / rate1000 cycles, exactly, in 32 bits (no 64-bit
 			// division from libgcc: 0.9 KB of the app's memory)
-			next += cpu_us * (100000000U / config.rate100) + cpu_us * (100000000U % config.rate100) / config.rate100;
+			next += cpu_us * (1000000000U / config.rate1000) + cpu_us * (1000000000U % config.rate1000) / config.rate1000;
 			if((int32_t)(next - DWT->CYCCNT) / (int32_t)cpu_us < -50000)
 				next = DWT->CYCCNT; // fell far behind: resync
-			while((int32_t)(next - DWT->CYCCNT) / (int32_t)cpu_us > 1100)
-				furi_delay_tick(1);
+			const int32_t left_us = (int32_t)(next - DWT->CYCCNT) / (int32_t)cpu_us;
+			if(wake && left_us > WAKE_EARLY_US + 20) {
+				furi_thread_flags_clear(WAKE_FLAG); // (a wake that came after a timeout)
+				const uint32_t ticks = (uint32_t)(left_us - WAKE_EARLY_US) * d->wake_ticks_2ms / 2000;
+				LL_TIM_OC_SetCompareCH1(WAKE_TIMER, (uint16_t)(LL_TIM_GetCounter(WAKE_TIMER) + ticks));
+				LL_TIM_ClearFlag_CC1(WAKE_TIMER);
+				LL_TIM_EnableIT_CC1(WAKE_TIMER);
+				furi_thread_flags_wait(WAKE_FLAG, FuriFlagWaitAny, furi_ms_to_ticks(left_us / 1000 + 2));
+				LL_TIM_DisableIT_CC1(WAKE_TIMER);
+			} else
+				while((int32_t)(next - DWT->CYCCNT) / (int32_t)cpu_us > 1100)
+					furi_delay_tick(1);
 			const uint32_t spin_from = DWT->CYCCNT;
 			while((int32_t)(next - DWT->CYCCNT) > 0) {
 			}
@@ -342,6 +414,7 @@ static int32_t display_thread(void* context)
 			}
 		}
 	}
+	if(wake) wake_timer_stop();
 	return 0;
 }
 

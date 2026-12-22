@@ -17,6 +17,7 @@
 #include <stm32wbxx_ll_hsem.h>
 
 #include "flash_install.h"
+#include "fzwad.h"
 
 #define TAG "DoomFlash"
 
@@ -72,13 +73,61 @@ static uint32_t image_crc(const uint8_t* data, uint32_t size, uint32_t crc)
 }
 
 
-FlashImageState flash_image_check(File* file, fz_image_header_t* hdr, bool read_flash, const uint8_t* lum)
+// the flash used, the WAD's pages included
+static uint32_t flash_end_offset(const fz_image_header_t* hdr)
 {
+	return hdr->pins_offset + FZ_PIN_TABLE(hdr->pin_count) + hdr->pin_count * FZ_PIN_BYTES;
+}
+
+
+static bool wad_page(const FlashWad* w, uint16_t i, uint32_t offset, uint8_t* buf, uint32_t length)
+{
+	return storage_file_seek(w->wad, (uint32_t)w->pins[i] * FZ_PIN_BYTES + offset, true) &&
+	       storage_file_read(w->wad, buf, length) == length;
+}
+
+
+bool flash_wad_open(File* file, Storage* storage, FlashWad* w)
+{
+	static const char* const lumps[] = FZ_PIN_LUMPS;
+	uint32_t first[COUNT_OF(lumps)];
+	bool found = true;
+	for(size_t i = 0; i < COUNT_OF(lumps); i++) {
+		uint16_t size;
+		found = found && fzwad_find(storage, lumps[i], &first[i], &size);
+	}
+	w->pin_count = 0;
+	if(!storage_file_open(w->wad, FZWAD_PATH, FSAM_READ, FSOM_OPEN_EXISTING)) return false;
+
+	fz_image_header_t hdr;
+	storage_file_seek(file, 0, true);
+	if(!found || storage_file_read(file, &hdr, sizeof(hdr)) != sizeof(hdr) || hdr.pin_count > FLASH_PINS_MAX) return true;
+	uint16_t list[FLASH_PINS_MAX];
+	storage_file_seek(file, hdr.pin_list, true);
+	if(storage_file_read(file, list, 2 * hdr.pin_count) != 2 * hdr.pin_count) return true;
+	const uint32_t pages = storage_file_size(w->wad) / FZ_PIN_BYTES;
+	for(uint32_t i = 0; i < hdr.pin_count; i++) {
+		if(list[i] >> 14 >= COUNT_OF(lumps)) return true;
+		const uint32_t page = first[list[i] >> 14] / FZ_PIN_BYTES + (list[i] & 0x3fff);
+		if(page >= pages) return true;
+		uint32_t at = i;
+		for(; at && w->pins[at - 1] > page; at--) w->pins[at] = w->pins[at - 1];
+		w->pins[at] = page;
+	}
+	w->pin_count = hdr.pin_count;
+	return true;
+}
+
+
+FlashImageState flash_image_check(File* file, fz_image_header_t* hdr, bool read_flash, FlashWad* w)
+{
+	const uint8_t* lum = w->lum;
 	storage_file_seek(file, 0, true);
 	if(storage_file_read(file, hdr, sizeof(*hdr)) != sizeof(*hdr) || hdr->magic != FZ_IMAGE_MAGIC ||
 	   hdr->api_version != FZ_API_VERSION || hdr->image_size > GAP_END - FZ_IMAGE_ADDRESS ||
 	   storage_file_size(file) != hdr->image_size || hdr->lum_offset % 8 || hdr->lum_size != FZ_LUM_SIZE ||
-	   hdr->lum_offset < sizeof(*hdr) || hdr->lum_offset + hdr->lum_size > hdr->image_size)
+	   hdr->pin_count > FLASH_PINS_MAX || hdr->pins_offset % 8 || hdr->pins_offset < hdr->image_size ||
+	   flash_end_offset(hdr) > GAP_END - FZ_IMAGE_ADDRESS || hdr->lum_offset < sizeof(*hdr) || hdr->lum_offset + hdr->lum_size > hdr->image_size)
 		return FlashImageBadFile;
 
 	// a page left half-erased by a reset has broken ECC, and reading it raises
@@ -98,7 +147,17 @@ FlashImageState flash_image_check(File* file, fz_image_header_t* hdr, bool read_
 		crc = image_crc(zeros, hdr->lum_size - n < sizeof(zeros) ? hdr->lum_size - n : sizeof(zeros), crc);
 	const uint32_t after = hdr->lum_offset + hdr->lum_size;
 	crc = image_crc(flash + after, hdr->image_size - after, crc);
-	return crc == hdr->crc32 && memcmp(flash + hdr->lum_offset, lum, hdr->lum_size) == 0 ? FlashImageOk : FlashImageMissing;
+	if(crc != hdr->crc32 || memcmp(flash + hdr->lum_offset, lum, hdr->lum_size) != 0) return FlashImageMissing;
+
+	// the WAD's pages behind it
+	const uint8_t* pins = flash + hdr->pins_offset;
+	if(memcmp(pins, w->pins, 2 * w->pin_count) != 0) return FlashImageMissing;
+	pins += FZ_PIN_TABLE(hdr->pin_count);
+	uint8_t* buf = w->buf;
+	bool same = true;
+	for(uint16_t i = 0; i < w->pin_count && same; i++)
+		same = wad_page(w, i, 0, buf, FZ_PIN_BYTES) && memcmp(buf, pins + i * FZ_PIN_BYTES, FZ_PIN_BYTES) == 0;
+	return same ? FlashImageOk : FlashImageMissing;
 }
 
 
@@ -226,17 +285,43 @@ static bool program(uint32_t address, const uint8_t* data, uint32_t length)
 }
 
 
-void trace(const char* fmt, ...); // the loader's log on the SD card
+// trace: the loader's log on the SD card (setup_plugin.c)
 
-bool flash_image_install(File* file, const fz_image_header_t* hdr, const uint8_t* lum, FlashProgress progress, void* context, const char** error)
+// 512 bytes of the flash from pos on: the image, the light table over its
+// zeros, then the WAD's pages
+static bool flash_content(File* file, const fz_image_header_t* hdr, const FlashWad* w, uint32_t pos, uint8_t* buf)
+{
+	memset(buf, 0xff, 512);
+	if(pos < hdr->image_size) {
+		const uint32_t len = hdr->image_size - pos < 512 ? hdr->image_size - pos : 512;
+		storage_file_seek(file, pos, true);
+		if(storage_file_read(file, buf, len) != len) return false;
+	}
+	const uint32_t data = hdr->pins_offset + FZ_PIN_TABLE(hdr->pin_count);
+	for(uint32_t i = 0; i < 512; i++) {
+		const uint32_t at = pos + i;
+		if(at >= hdr->lum_offset && at < hdr->lum_offset + hdr->lum_size) buf[i] = w->lum[at - hdr->lum_offset];
+		if(at >= hdr->pins_offset && at < hdr->pins_offset + 2 * w->pin_count)
+			buf[i] = ((const uint8_t*)w->pins)[at - hdr->pins_offset];
+	}
+	for(uint32_t i = 0; i < w->pin_count; i++) {
+		const uint32_t start = data + i * FZ_PIN_BYTES, end = start + FZ_PIN_BYTES;
+		const uint32_t from = start > pos ? start : pos, to = end < pos + 512 ? end : pos + 512;
+		if(from < to && !wad_page(w, i, from - start, buf + (from - pos), to - from)) return false;
+	}
+	return true;
+}
+
+
+bool flash_image_install(File* file, const fz_image_header_t* hdr, FlashWad* w, FlashProgress progress, void* context, const char** error)
 {
 	if(furi_hal_bt_is_active()) {
 		*error = "Turn Bluetooth off";
 		return false;
 	}
 
-	const uint32_t pages = (hdr->image_size + PAGE_SIZE - 1) / PAGE_SIZE;
-	uint8_t* buf = malloc(512);
+	const uint32_t total = flash_end_offset(hdr), pages = (total + PAGE_SIZE - 1) / PAGE_SIZE;
+	uint8_t* buf = w->buf;
 
 	// The header goes last, so an interrupted install never looks valid.
 	bool ok = true;
@@ -247,19 +332,13 @@ bool flash_image_install(File* file, const fz_image_header_t* hdr, const uint8_t
 
 		for(uint32_t off = 0; off < PAGE_SIZE && ok; off += 512) {
 			uint32_t pos = p * PAGE_SIZE + off;
-			if(pos >= hdr->image_size) break;
-			uint32_t len = hdr->image_size - pos < 512 ? hdr->image_size - pos : 512;
-			memset(buf, 0xff, 512);
-			storage_file_seek(file, pos, true);
-			if(storage_file_read(file, buf, len) != len) {
+			if(pos >= total) break;
+			uint32_t len = total - pos < 512 ? total - pos : 512;
+			if(!flash_content(file, hdr, w, pos, buf)) {
 				ok = false;
 				*error = "SD read failed";
 				break;
 			}
-			// the light table where its zeros are
-			for(uint32_t i = 0; i < len; i++)
-				if(pos + i >= hdr->lum_offset && pos + i < hdr->lum_offset + hdr->lum_size)
-					buf[i] = lum[pos + i - hdr->lum_offset];
 			// skip the header now: an ECC-protected dword can be written only once
 			uint32_t skip = pos == 0 ? sizeof(fz_image_header_t) : 0;
 			ok = program(page + off + skip, buf + skip, ((len + 7) & ~7U) - skip);
@@ -275,11 +354,10 @@ bool flash_image_install(File* file, const fz_image_header_t* hdr, const uint8_t
 		if(!ok) *error = "Header write failed";
 		trace("header: %s", ok ? "ok" : *error);
 	}
-	free(buf);
 
 	fz_image_header_t check;
 	trace("verify");
-	if(ok && flash_image_check(file, &check, true, lum) != FlashImageOk) {
+	if(ok && flash_image_check(file, &check, true, w) != FlashImageOk) {
 		ok = false;
 		*error = "Verification failed";
 	}

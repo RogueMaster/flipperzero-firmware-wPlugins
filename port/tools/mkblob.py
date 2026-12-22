@@ -28,6 +28,7 @@ HEADER_SIZE = 64
 GAP_SIZE = 104 * 1024
 RAM_LINK, RAM_LINK_SIZE = 0x10000000, 128 * 1024
 MAGIC = 0x4D4F4F44
+PIN_LUMPS = ["FZSP", "FZTX", "FZSPR"]  # FZ_PIN_LUMPS in fz_api.h
 # the loader refuses an image for another API version: take it from fz_api.h
 API_VERSION = int(re.search(r"#define FZ_API_VERSION (\d+)", open(
     os.path.join(os.path.dirname(__file__), "..", "flipper", "fz_api.h")).read()).group(1))
@@ -92,6 +93,17 @@ def main(elf_path, flash_path, out_path):
         sys.exit(1)
 
     body = flash + b"".join(struct.pack("<I", r) for r in relocs)
+
+    # the WAD pages to go behind the image, as many as fit the gap: their list
+    # is in the image, the pages come from the player's WAD (flash_install.c)
+    pins = [l.split() for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "pins.txt")) if l[0] != "#"]
+    pins = [PIN_LUMPS.index(name) << 14 | int(page) for name, page in pins]
+    end = lambda n: (HEADER_SIZE + len(body) + 2 * n + 7 & ~7) + (2 * n + 7 & ~7) + 512 * n
+    while pins and end(len(pins)) > GAP_SIZE:
+        pins.pop()
+    pin_list = HEADER_SIZE + len(body)
+    body += b"".join(struct.pack("<H", p) for p in pins)
+    body += bytes(-len(body) % 8)
     image_size = HEADER_SIZE + len(body)
     if image_size > GAP_SIZE:
         sys.exit(f"image is {image_size} bytes, the flash gap has {GAP_SIZE}")
@@ -104,10 +116,11 @@ def main(elf_path, flash_path, out_path):
     header = struct.pack(
         "<16I", MAGIC, API_VERSION, image_size, zlib.crc32(body),
         sym["fz_engine_main"] | 1, ram_load, data_end - ram_start, bss_end - ram_start,
-        got - ram_start, base + len(flash), len(relocs), lum, lum_size, 0, 0, 0)
+        got - ram_start, base + len(flash), len(relocs), lum, lum_size, pin_list, len(pins), image_size)
     open(out_path, "wb").write(header + body)
 
     print(f"engine image {image_size} B ({image_size / 1024:.1f} of {GAP_SIZE // 1024} KB flash)")
+    print(f"{len(pins)} WAD pages behind it: {end(len(pins))} B of flash")
     print(f"RAM block {bss_end - ram_start} B (.got+.data {data_end - ram_start}, GOT at +{got - ram_start}), {len(relocs)} relocations")
 
 

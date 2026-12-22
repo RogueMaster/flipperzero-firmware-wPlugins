@@ -252,16 +252,16 @@ typedef struct line_s
 #endif
 
 
-line_ro_t P_LineRO(const line_t __far* l);
+const line_ro_t* P_LineRef(const line_t __far* l); // good until the next call
 
 // a line made up by the code (A_BossDeath), with only a tag
 extern const line_t __far* _g_fakeline;
 extern int16_t _g_fakeline_tag;
 
-#define LN_V1(l)         (P_LineRO(l).v1)
-#define LN_V2(l)         (P_LineRO(l).v2)
-#define LN_SIDENUM(l, s) (P_LineRO(l).sidenum[s])
-#define LN_TAG(l)        (P_LineRO(l).tag)
+static inline vertex16_t LN_V1(const line_t __far* l) { return P_LineRef(l)->v1; }
+static inline vertex16_t LN_V2(const line_t __far* l) { return P_LineRef(l)->v2; }
+static inline uint16_t LN_SIDENUM(const line_t __far* l, int16_t s) { return P_LineRef(l)->sidenum[s]; }
+static inline int16_t LN_TAG(const line_t __far* l) { return P_LineRef(l)->tag; }
 
 #define LN_FRONTSECTOR(l) (SD_SECTOR(&_g_sides[LN_SIDENUM(l, 0)]))
 #define LN_BACKSECTOR(l) (LN_SIDENUM(l, 1) != NO_INDEX ? SD_SECTOR(&_g_sides[LN_SIDENUM(l, 1)]) : NULL)

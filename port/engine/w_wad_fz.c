@@ -202,6 +202,7 @@ void W_Init(void)
 	for (int16_t i = 0; i < POS_CACHE; i++)
 		pos_cache[i].num = -1;
 	PG_Flush();
+	fz_init_pins();
 }
 
 

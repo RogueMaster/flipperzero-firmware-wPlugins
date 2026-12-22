@@ -7,6 +7,7 @@
 
 #define CALIB_IN_PLUGIN
 #include "calibration.c"
+#include "fzwad.c" // (the logo's lump)
 
 static const CalibrationPluginApi api = {.run = calibration_run_hosted, .start = start_screen_hosted};
 

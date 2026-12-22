@@ -13,7 +13,8 @@ mkdir -p $OUT/obj
 CPU="-mcpu=cortex-m4 -mthumb -mfloat-abi=hard -mfpu=fpv4-sp-d16"
 # globals through the GOT, GOT base in r9 (set by the loader)
 PIC="-fPIC -msingle-pic-base -mpic-register=r9 -mno-pic-data-is-text-relative"
-CFLAGS="$CPU $PIC -Os -flto -std=gnu11 -ffunction-sections -fdata-sections -fno-common -w -funsigned-char -ffreestanding -fno-builtin-printf -fno-builtin-malloc -fno-unwind-tables -fno-asynchronous-unwind-tables -fno-exceptions"
+# FZ_FRAME4: the gray frame 4 bits a pixel, as the loader's (application.fam)
+CFLAGS="-DFZ_FRAME4 $CPU $PIC -Os -flto -std=gnu11 -ffunction-sections -fdata-sections -fno-common -w -funsigned-char -ffreestanding -fno-builtin-printf -fno-builtin-malloc -fno-unwind-tables -fno-asynchronous-unwind-tables -fno-exceptions"
 SRC="$(ls ../engine/*.c) ../platform/i_fz_video.c ../platform/fz_dither.c ../platform/fz_hud.c i_fz_flipper.c"
 rm -f $OUT/obj/*.o
 for f in $SRC; do

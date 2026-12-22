@@ -29,6 +29,7 @@
 #include "fz_api.h"
 #include "fz_dither.h"
 #include "fz_hud.h"
+#include "fz_pager.h"
 #include "fz_platform.h"
 
 
@@ -136,6 +137,12 @@ void fz_wad_read(uint32_t pos, void* dest, uint16_t length)
 }
 
 
+void fz_init_pins(void)
+{
+	PG_SetPins(api->pin_pages, api->pin_data, api->pin_count);
+}
+
+
 void fz_save_read(uint32_t offset, void* dest, uint16_t length)
 {
 	api->save_read(offset, dest, length);
@@ -212,7 +219,7 @@ void fz_init_video(void)
 #define DWT_CYCCNT (*(volatile uint32_t*)0xE0001004)
 #define CPU_MHZ    64
 #define PERF_EVERY 64
-static uint32_t perf_frames, perf_dither, perf_rest, perf_last;
+static uint32_t perf_frames, perf_dither, perf_hud, perf_show, perf_rest, perf_last;
 
 void fz_present(const uint8_t* screen, int8_t palette)
 {
@@ -222,42 +229,32 @@ void fz_present(const uint8_t* screen, int8_t palette)
 		perf_rest += t0 - perf_last; // game logic + rendering since the last frame
 	const boolean in_game = _g_gamestate == GS_LEVEL;
 	const fz_gray_t gray = {api->gray_period, api->lum_to_level};
-	uint8_t* frame = api->frame_lock();
-	// the menu, if up, is redrawn only when it changed (its pixels stay
-	// over the new view: fz_dither)
-	static fz_menu_t last_menu;
-	static boolean menu_shown;
+	uint8_t* frame = (uint8_t*)screen; // in place: the next frame is drawn anew
 	static fz_menu_t hud;
 	const fz_menu_t* menu = M_MenuView();
 	if (!menu && in_game && (hud.hud = HU_MessageText()))
 		menu = &hud; // the game's message, in the menu's font
-	// (the message's text is the engine's buffer: its pointer stays, so
-	// that is compared too)
-	static char last_hud[64];
-	const boolean same = menu && menu_shown && !memcmp(menu, &last_menu, sizeof(last_menu)) &&
-	                     (!menu->hud || !strncmp(menu->hud, last_hud, sizeof(last_hud)));
-	fz_dither(screen, frame, &gray, in_game, same);
+	fz_dither(screen, frame, &gray, in_game, false);
+	const uint32_t t2 = DWT_CYCCNT;
 	if (in_game)
 		fz_hud_draw(frame, gray.period);
-	if (menu && !same)
-	{
+	const uint32_t t3 = DWT_CYCCNT;
+	if (menu)
 		api->menu(frame, menu);
-		last_menu = *menu;
-		if (menu->hud)
-			strncpy(last_hud, menu->hud, sizeof(last_hud));
-	}
-	menu_shown = menu != NULL;
+	api->frame_show(frame);
 	const uint32_t t1 = DWT_CYCCNT;
-	perf_dither += t1 - t0;
+	perf_dither += t2 - t0;
+	perf_hud += t3 - t2;
+	perf_show += t1 - t3;
 	perf_last = t1;
 	if (++perf_frames == PERF_EVERY)
 	{
-		printf("perf: game+render %u us, dither+hud %u us per frame",
-		       (unsigned)(perf_rest / PERF_EVERY / CPU_MHZ), (unsigned)(perf_dither / PERF_EVERY / CPU_MHZ));
-		perf_frames = perf_dither = perf_rest = 0;
+		printf("perf: game+render %u us, dither %u, hud %u, menu+show %u us",
+		       (unsigned)(perf_rest / PERF_EVERY / CPU_MHZ), (unsigned)(perf_dither / PERF_EVERY / CPU_MHZ),
+		       (unsigned)(perf_hud / PERF_EVERY / CPU_MHZ), (unsigned)(perf_show / PERF_EVERY / CPU_MHZ));
+		perf_frames = perf_dither = perf_hud = perf_show = perf_rest = 0;
 		perf_last = DWT_CYCCNT; // the log line itself takes time
 	}
-	api->frame_unlock();
 }
 
 

@@ -879,85 +879,23 @@ CONSTFUNC angle_t R_PointToAngle3(fixed_t x, fixed_t y)
 #define R_PointToAngle(x,y) R_PointToAngle16((x)>>FRACBITS,(y)>>FRACBITS)
 
 
-static angle16_t R_PointToAngle16(int16_t x, int16_t y)
+static angle16_t R_PointToAngle16(int16_t px, int16_t py)
 {
-    x = x - (viewx >> FRACBITS);
-    y = y - (viewy >> FRACBITS);
-
+    const int16_t x = px - (viewx >> FRACBITS);
+    const int16_t y = py - (viewy >> FRACBITS);
     if (!x && !y)
         return 0;
 
-    if (x >= 0)
-    {
-        // x >= 0
-        if (y >= 0)
-        {
-            // y >= 0
+    // the octants differ only in where the angle is counted from, and which
+    // way: one division and one arc tangent for them all
+    const uint32_t ax = x < 0 ? -x : x, ay = y < 0 ? -y : y;
+    const boolean flat = ax > ay;
+    const uint32_t t = tantoangle16(flat ? ay * SLOPERANGE / ax : ax * SLOPERANGE / ay);
 
-            if (x > y)
-            {
-                // octant 0
-                return tantoangle16(SlopeDiv16(y, x));
-            }
-            else
-            {
-                // octant 1
-                return ANG90_16 - 1 - tantoangle16(SlopeDiv16(x, y));
-            }
-        }
-        else
-        {
-            // y < 0
-            y = -y;
-
-            if (x > y)
-            {
-                // octant 8
-                return -tantoangle16(SlopeDiv16(y, x));
-            }
-            else
-            {
-                // octant 7
-                return ANG270_16 + tantoangle16(SlopeDiv16(x, y));
-            }
-        }
-    }
+    if (flat)
+        return x >= 0 ? (y >= 0 ? t : -t) : ANG180_16 + (y >= 0 ? ~t : t);
     else
-    {
-        // x < 0
-        x = -x;
-
-        if (y >= 0)
-        {
-            // y >= 0
-            if (x > y)
-            {
-                // octant 3
-                return ANG180_16 - 1 - tantoangle16(SlopeDiv16(y, x));
-            }
-            else
-            {
-                // octant 2
-                return ANG90_16 + tantoangle16(SlopeDiv16(x, y));
-            }
-        }
-        else
-        {
-            // y < 0
-            y = -y;
-
-            if (x > y)
-            {
-                // octant 4
-                return ANG180_16 + tantoangle16(SlopeDiv16(y, x));
-            }
-            else
-            {
-                // octant 5
-                return ANG270_16 - 1 - tantoangle16(SlopeDiv16(x, y));
-            }
-        }
-    }
+        return y >= 0 ? ANG90_16 + (x >= 0 ? ~t : t) : ANG270_16 + (x >= 0 ? t : ~t);
 }
 
 
@@ -2128,9 +2066,19 @@ static void R_DrawSegTextureColumn(const texture_t __far* tex, int16_t texture, 
     static uint8_t column[FZTX_COLUMN];
     const uint8_t* grays = fztx_grays;
 
-    uint32_t offset;
-    PG_Read(fztx + FZTX_HEADER + 4 * (uint32_t)texture, &offset, sizeof(offset));
-    PG_Read(fztx + offset + (uint32_t)((texcolumn & tex->widthmask) >> 2) * sizeof(column), column, sizeof(column));
+    // the column drawn last, again: near walls have several alike in a row
+    static int16_t last_texture = -1;
+    static uint16_t last_column;
+    static uint32_t offset;
+    const uint16_t c = (texcolumn & tex->widthmask) >> 2;
+    if (texture != last_texture)
+        PG_Read(fztx + FZTX_HEADER + 4 * (uint32_t)texture, &offset, sizeof(offset));
+    if (texture != last_texture || c != last_column)
+    {
+        last_texture = texture;
+        last_column = c;
+        PG_Read(fztx + offset + (uint32_t)c * sizeof(column), column, sizeof(column));
+    }
     dcvars->source = column;
     R_DrawColumnWallPacked(dcvars, grays);
 }
@@ -2179,6 +2127,7 @@ static void R_DrawSegTextureColumn(const texture_t __far* tex, int16_t texture, 
 // CALLED: CORE LOOPING ROUTINE.
 //
 
+__attribute__((optimize("O2"), noinline))
 static void R_RenderSegLoop(int16_t rw_x, boolean segtextured, boolean markfloor, boolean markceiling)
 {
     draw_column_vars_t dcvars;

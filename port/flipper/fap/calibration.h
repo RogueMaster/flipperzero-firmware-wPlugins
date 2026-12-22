@@ -8,7 +8,14 @@
 
 #include "gray_display.h"
 
-#define GRAY_CONFIG_DEFAULT ((GrayConfig){.rate100 = 7500, .period = 4, .gamma = 1.0f}) // ST7567 typical 75 Hz
+#if defined FZ_GRAY_SYNC
+#define GRAY_CONFIG_DEFAULT \
+	((GrayConfig){.rate1000 = 75000, .period = GRAY_SYNC_LEVELS, .gamma = 1.0f, .restart_us = -1, .rise = 60, .fall = 60})
+#else
+#define GRAY_CONFIG_DEFAULT ((GrayConfig){.rate1000 = 75000, .period = 4, .gamma = 1.0f}) // ST7567 typical 75 Hz
+#endif
+
+#define LCD_FILE EXT_PATH("apps_data/flipper_doom/lcd.conf") // the full version's
 
 // false if there is no saved calibration (config is left untouched)
 bool gray_config_load(Storage* storage, GrayConfig* config);
@@ -19,8 +26,9 @@ void gray_config_save(Storage* storage, const GrayConfig* config);
 // returns false (config restored) if the user backs out.
 bool calibration_run(GrayDisplay* display, uint8_t* frame, GrayConfig* config, FuriMessageQueue* input, Storage* storage);
 
-// Draw the test pattern: level bars (top) and a tone gradient (bottom).
-void calibration_pattern(uint8_t* frame, const GrayConfig* config, bool full_gradient);
+// The test screen of a step (0 rate, 1 levels, 2 gamma): the Doom logo, and
+// a gradient or the levels as bars.
+void calibration_picture(uint8_t* frame, const GrayConfig* config, int step, Storage* storage);
 
 // The RAM build's calibration plugin (calib_plugin.c): calibration_run in a
 // plugin of the app, loaded only for it. The display stays the app's: the
@@ -44,5 +52,5 @@ typedef struct
 } CalibrationPluginApi;
 
 #define CALIB_PLUGIN_APPID "real_doom_calib"
-#define CALIB_PLUGIN_API   2
+#define CALIB_PLUGIN_API   3
 #define CALIB_PLUGIN_PATH  APP_ASSETS_PATH("plugins/real_doom_calib.fal")

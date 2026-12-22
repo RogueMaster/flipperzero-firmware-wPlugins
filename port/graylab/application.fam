@@ -1,0 +1,12 @@
+# Gray levels on the Flipper's LCD from scratch: locked to the ST7567's own
+# scan, from the pixels' measured response. A lab, not the game.
+App(
+    appid="graylab",
+    name="Gray Lab",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="graylab_app",
+    stack_size=3 * 1024,
+    fap_category="Tools",
+    fap_file_assets="files",
+    sources=["graylab.c"],
+)

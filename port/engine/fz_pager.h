@@ -25,6 +25,10 @@
 // Forget every cached page.
 void PG_Flush(void);
 
+// Pages kept outside the cache (in the internal flash): count page numbers in
+// ascending order, and their data one after another.
+void PG_SetPins(const uint16_t* pages, const void* data, int16_t count);
+
 // zone kept free for play when the level setup lends the rest to the cache:
 // play takes a few hundred bytes (the simulator's maps and demo), the rest
 // is the cached sprites', and when it runs out a chunk of pages goes back

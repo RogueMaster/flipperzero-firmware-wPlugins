@@ -1,0 +1,46 @@
+# The WAD pages (512 bytes: a lump and the page in it) the installer copies to
+# the internal flash behind the engine, the most useful first: as many as fit.
+# Chosen by the SD reads they save over simulated play on E1M2-E1M9 (sprites
+# and textures only, which all the levels share).
+FZSP 21
+FZSPR 8
+FZSP 20
+FZSPR 4
+FZSPR 7
+FZTX 85
+FZTX 11
+FZTX 57
+FZSP 283
+FZSP 268
+FZTX 50
+FZSP 1
+FZSP 240
+FZTX 12
+FZTX 33
+FZSP 243
+FZSP 216
+FZSP 106
+FZSP 214
+FZSP 3
+FZSP 281
+FZTX 51
+FZSP 213
+FZSP 282
+FZSP 108
+FZSPR 3
+FZSPR 2
+FZSP 109
+FZSPR 1
+FZSP 269
+FZSPR 6
+FZSP 4
+FZSPR 5
+FZTX 26
+FZSP 241
+FZSP 242
+FZTX 3
+FZSP 215
+FZSP 270
+FZTX 2
+FZTX 52
+FZSP 111
