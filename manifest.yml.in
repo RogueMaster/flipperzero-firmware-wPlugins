@@ -1,0 +1,11 @@
+sourcecode:
+  type: git
+  location:
+    origin: https://github.com/dwbczd57kt-boop/ring-my-phone.git
+    commit_sha: @SHA@
+description: "@./docs/description.md"
+changelog: "@./docs/changelog.md"
+screenshots:
+  - screenshots/1_in_range.png
+  - screenshots/2_ringing.png
+  - screenshots/3_searching.png

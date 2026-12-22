@@ -1,0 +1,51 @@
+name: Build
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write # commits the built app to download/
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: build
+        uses: flipperdevices/flipperzero-ufbt-action@v0.1
+        with:
+          sdk-channel: release
+      - name: Commit the app to download/
+        env:
+          FAP: ${{ steps.build.outputs.fap-artifacts }}
+        run: |
+          mkdir -p download
+          cp $FAP download/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add download
+          git diff --cached --quiet || (git commit -m "Update built app" && git push)
+  catalog-check:
+    if: ${{ !github.event.repository.private }} # the catalog tools need a public repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: app
+      - uses: actions/checkout@v4
+        with:
+          repository: flipperdevices/flipper-application-catalog
+          path: catalog
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate with the catalog tools
+        working-directory: catalog
+        run: |
+          pip install -q -r tools/requirements.txt
+          ufbt update
+          D=applications/Bluetooth/ring_my_phone
+          mkdir -p $D
+          sed "s/@SHA@/$GITHUB_SHA/" ../app/manifest.yml.in > $D/manifest.yml
+          python tools/bundle.py --nolint $D/manifest.yml bundle.zip
