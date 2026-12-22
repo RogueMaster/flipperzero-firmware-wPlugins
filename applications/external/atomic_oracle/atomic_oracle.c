@@ -429,8 +429,13 @@ static void job_start(App* app, uint32_t range) {
     oracle_sampler_init(&app->job, range);
     app->job_decays = 0;
     app->job_started_ms = furi_get_tick();
-    /* Only decays that happen after the question count. */
+    /*
+     * Only decays that happen after the question count. Also forget the last
+     * pulse: the interval spanning the key press is on average twice as long
+     * as a normal one (inspection paradox) and would skew the first PURE bit.
+     */
     oracle_extractor_reset(&app->extractor);
+    app->have_last = false;
     app->spin_speed = 2.0f;
 }
 

@@ -63,7 +63,7 @@ Tube type, clicks, LED, vibro and entropy mode, saved to the SD card. SELF-TEST 
 
 ## Where the randomness comes from
 
-Every pulse on pin A7 gets a timestamp in the interrupt from the 32-bit hardware timer TIM2 (64 MHz). While the app is open, Flipper does not enter deep sleep, so the timer runs continuously and timestamps are real time. Only decays that happen **after** you press OK count.
+Every pulse on pin A7 gets a timestamp in the interrupt from the 32-bit hardware timer TIM2 (64 MHz). While the app is open, Flipper does not enter deep sleep, so the timer runs continuously and timestamps are real time. Only decays that happen **after** you press OK count. The first one only starts the clock: the interval that began before the press is not used.
 
 - **PURE** (default): von Neumann method. Take two adjacent, non-overlapping intervals between decays: t1 < t2 → 0, t1 > t2 → 1, equal ones are dropped. Independent of the interval distribution and source activity, no bias. 1 bit per 2 decays.
 - **TURBO**: 4 bits from the middle of the interval length in timer ticks (bits 2–5). Intervals spread over hundreds of millions of ticks, so these bits are uniform. 4 bits per decay.

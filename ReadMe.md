@@ -240,6 +240,19 @@ This software is for experimental purposes only and is not meant for any illegal
 - Main Menu: Confirm item removal, detect duplicate shortcuts when adding items and support editing lists with more than 255 items
 - Added: [ATS-Mini Remote v1.0 (By speculatrix)](https://github.com/speculatrix/flipper_mini_ats) `Req: ESP32 + SI4732`
 - Desktop: [Added configurable Quick Access Selector for Game Mode or Stealth Mode in the UP menu, restoring the original Stealth Mode fighter jet icon (Fixes accidental Game Mode activation reported in #1220) (By RogueMaster)](https://github.com/RogueMaster/flipperzero-firmware-wPlugins/issues/1220)
+- UL: NFC: [Fix ISO14443-3A emulation still answering REQA after a reader halts it; only WUPA wakes it (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1309)
+- UL: NFC: [MIFARE Ultralight AES emulation picks the AUTHENTICATE key by its key number instead of always using DataProtKey; OriginalityKey always fails, as no dump holds it (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1310)
+- UL: NFC: [Fix ISO14443-A emulation treating a reply over ~117 bytes as a failed TX, which left it out of Emu Trace (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1313)
+- UL: NFC: [Fix a 64-page FAST_READ crashing NTAG215/216 and NTAG I2C emulation (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1313)
+- UL: iButton: [Stop the active RPC session's worker before loading another key file, and clear the activity indicator when a file fails to load (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/commit/640d5c38b674e447ba484b9ba07f5879d8301b46#diff-5c154d4e6cc982ac34bf4ac0fdf8130d5c95ebda1ba3d1118f9ef4b9d5d8a96c)
+- UL: iButton: [Fix some RW1990.1 blanks never getting written: Write ID stayed on "Writing ID" when the blank reset mid-write (By mishamyte | PR #1314, #1325)](https://github.com/DarkFlippers/unleashed-firmware/pull/1325)
+- UL: iButton: [Erase TM01x blanks locked as Cyfral or Metakom (Extra Actions > Erase TM01x) (By mishamyte | PR #1316, #1318, #1319, #1320)](https://github.com/DarkFlippers/unleashed-firmware/pull/1320)
+- UL: iButton: [Write DS1990 keys onto Arctic Bear blanks (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1317)
+- UL: iButton: [Write Cyfral and Metakom keys onto RW057CM blanks (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1321)
+- UL: iButton: [Write generic Dallas keys (unknown family codes) onto TM01x blanks (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1322)
+- UL: iButton: [Rework blank type handling, take only the memory a key needs, stop DS1996 reads and Write Copy from freezing the system, and never show the previous key as a new read (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1325)
+- UL: iButton: [Read Dallas keys that do not answer Search ROM (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1328)
+- Updated: [Atomic Oracle v1.0 (By jfoboss)](https://github.com/jfoboss/flipper-atomic-oracle)
 
 <a name="release"></a>
 
