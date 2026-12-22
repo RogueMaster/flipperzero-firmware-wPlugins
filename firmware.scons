@@ -35,6 +35,7 @@ env = ENV.Clone(
         Dir("!applications/external/gs1_rfid_parser"),
         Dir("!applications/external/hotspot_arcade/assets/packs"),
         Dir("!applications/external/nfc_sniffer"),
+        Dir("!applications/external/pkmn_battle/host"),
         Dir("!applications/external/tile_scanner"),
         # Avoid merge conflicts
         # Dir("!applications/external"),
