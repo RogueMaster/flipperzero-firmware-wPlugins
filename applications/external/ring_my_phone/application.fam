@@ -1,0 +1,15 @@
+App(
+    appid="ring_my_phone",
+    name="Ring My Phone",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="ring_my_phone_app",
+    stack_size=2 * 1024,
+    sources=["ring_my_phone.c"],
+    fap_libs=["ble_profile"],
+    fap_description="Find your own paired phone by playing its music at full volume",
+    fap_author="dwbczd57kt-boop",
+    fap_weburl="https://github.com/dwbczd57kt-boop/ring-my-phone",
+    fap_version="1.0",
+    fap_category="Bluetooth",
+    fap_icon="icon.png",
+)
