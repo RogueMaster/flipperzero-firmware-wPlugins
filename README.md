@@ -22,7 +22,7 @@ Built for the official release firmware. If the Flipper says the app is outdated
 ## Notes
 
 - Written with the help of an AI assistant (Claude).
-- An earlier French-only version was tested on a Flipper Zero (firmware 1.5.1) with an iPhone. Android has not been tested.
+- Tested on a Flipper Zero (firmware 1.5.1) with an iPhone. Android has not been tested.
 - Screenshots are rendered from the app's drawing code with the Flipper fonts.
 
 ## Français
