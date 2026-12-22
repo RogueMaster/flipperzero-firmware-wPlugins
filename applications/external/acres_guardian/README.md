@@ -1,6 +1,6 @@
 # ACRES Guardian
 
-ACRES Guardian is an ACRES NYC app: a free defensive scanner for Flipper Zero. One clean menu checks your surroundings for radio gear that can track you, read your cards or interfere with your devices.
+ACRES Guardian is an ACRES NYC app: a free, listen-only defense scanner for Flipper Zero. One clean menu checks your surroundings for radio gear that can track you, read your cards or interfere with your devices.
 
 **Welcome all. World peace.**
 
@@ -33,7 +33,7 @@ Designed and developed solely by H.E. Alex Judah (Alex Ben Judah). With thanks t
 
 ## Defensive use only
 
-Radio sweeps passively listen for signals. The NFC card check polls the card and reports its type without writing to it. Use it on your own surroundings and your own gear, and follow your local laws.
+ACRES Guardian only listens. It never transmits, jams, spoofs, clones, emulates, brute forces or attacks anything. Use it on your own surroundings and your own gear, and follow your local laws.
 
 ## Build
 
@@ -52,7 +52,7 @@ The app is in `dist/acres_guardian.fap`. Copy it to `SD Card/apps/Tools/` with q
 `ag_config.h` holds two author settings, both on in this build:
 
 - `AG_CONTACT_EMAIL` adds the author's contact email to the About screen.
-- `AG_FACE_SPLASH` shows the author's photo on the splash screen. In the [upstream source checkout](https://github.com/thelandboss/acres_guardian), make the picture with `python3 tools/make_face_splash.py photo.jpg`, which writes `images/face_56x64.png` (1-bit, 56x64) and a preview in `images-preview/`.
+- `AG_FACE_SPLASH` shows the author's photo on the splash screen. Make the picture with `python3 tools/make_face_splash.py photo.jpg`, which writes `images/face_56x64.png` (1-bit, 56x64) and a preview in `images-preview/`.
 
 ## License
 

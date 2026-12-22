@@ -160,7 +160,9 @@ static void ag_run_sweep(AgApp* app) {
         }
         ag_log(app, "Quick Sweep", done_line);
         if(ag_alerts_mode == AgAlertsFull) {
-            notification_message(app->notif, worst >= 2 ? &sequence_error : &sequence_success);
+            // a clean sweep ends with a green blink only; sound is kept for something worth a look
+            notification_message(
+                app->notif, worst >= 2 ? &sequence_error : &sequence_blink_green_100);
         } else if(ag_alerts_mode == AgAlertsLight) {
             notification_message(
                 app->notif, worst >= 2 ? &sequence_blink_red_100 : &sequence_blink_green_100);

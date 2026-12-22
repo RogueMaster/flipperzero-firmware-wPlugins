@@ -11,5 +11,5 @@ App(
     fap_author="H.E. Alex Judah",
     fap_weburl="https://github.com/thelandboss/acres_guardian",
     fap_version="1.7",
-    fap_description="Free defensive scanner. Finds nearby radio transmitters, possible jamming, NFC and 125 kHz card readers, IR remotes, and (with an ESP32 Marauder board) trackers, smart glasses, card skimmers, drones and Wi-Fi attacks. Supports read-only NFC card checks.",
+    fap_description="Free defensive scanner. Finds nearby radio transmitters, possible jamming, NFC and 125 kHz card readers, IR remotes, and (with an ESP32 Marauder board) trackers, smart glasses, card skimmers, drones and Wi-Fi attacks. Listens only.",
 )

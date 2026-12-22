@@ -1,5 +1,5 @@
 v1.7:
-Settings & Language screen: menus, tool screens, help and About in English, Spanish, French or Portuguese; Region setting (Americas or Europe/UK) picks the Sub-GHz channels and band names for where you are, such as 868 MHz devices, PMR446 and TETRA in Europe; Alerts setting (buzz and light, light only, or silent) for quiet sweeps; findings are always saved with date and time
+Settings & Language screen: menus, tool screens, help and About in English, Spanish, French or Portuguese; Region setting (Americas or Europe/UK) picks the Sub-GHz channels and band names for where you are, such as 868 MHz devices, PMR446 and TETRA in Europe; Alerts setting (buzz and light, light only, or silent) for quiet sweeps; findings are always saved with date and time; a Quick Sweep that finds nothing now ends with a green blink instead of a sound
 
 v1.6:
 Sentry Mode learns a room and then alerts on any new always-on signal; Spectrum shows every band at once with peak marks; Car Check listens for cell bursts with every phone off, to find hidden GPS trackers; Sleeve Test shows whether a card sleeve or wallet really blocks; signals saved as your normal on the phone show as usual and don't alert

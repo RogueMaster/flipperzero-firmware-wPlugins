@@ -256,6 +256,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [MIDI Player v0.2 (By Aspenini)](https://github.com/Aspenini/Flipper-Zero-MIDI-Player)
 - Added: [Part 107 Flashcards v1.5 (By LordMoldy)](https://github.com/LordMoldy/part107-flashcards) - FAA Part 107 drone exam study
 - Updated: [NFC Seader v5.0 (By bettse)](https://github.com/bettse/seader)
+- Updated: [ACRES Guardian v1.7 (By H.E. Alex Judah)](https://github.com/thelandboss/acres_guardian)
 
 <a name="release"></a>
 
