@@ -5,6 +5,12 @@ App(
     entry_point="telink_sws_app",
     stack_size=4 * 1024,
     fap_icon="sws-icon.png",
+    sources=[
+        "*.c",
+        "!.custom_fw",
+        "!.dumps",
+        "!.tools",
+    ],
     fap_category="GPIO",
     fap_author="ngxson",
     fap_weburl="https://github.com/ngxson/flipper-telink",
