@@ -59,13 +59,15 @@ Solar Compass не заменяет профессиональный геоде�
 официальной прошивкой и microSD. Компьютерные инструменты разработчика, Python
 и ufbt не требуются.
 
-1. Скопируйте готовый файл `solar_compass.fap` на microSD Flipper в папку:
+1. Скачайте [последнюю версию solar_compass.fap](https://github.com/iliakvit/solar_compass/releases/latest/download/solar_compass.fap).
+
+2. Скопируйте готовый файл `solar_compass.fap` на microSD Flipper в папку:
 
    ```text
    /ext/apps/Tools/
    ```
 
-2. На Flipper откройте **Apps → Tools → Solar Compass**.
+3. На Flipper откройте **Apps → Tools → Solar Compass**.
 
 Папку для настроек приложение создаст самостоятельно при первом сохранении.
 
@@ -179,9 +181,10 @@ positioning, and visual aiming at the Sun.
 ### Installing the ready-to-use app
 
 You only need a Flipper Zero with a compatible official firmware and a microSD
-card. Copy the ready-made `solar_compass.fap` file to `/ext/apps/Tools/` on the
-Flipper, then open **Apps → Tools → Solar Compass**. No development tools,
-Python, or ufbt installation is required.
+card. Download the [latest solar_compass.fap](https://github.com/iliakvit/solar_compass/releases/latest/download/solar_compass.fap)
+and copy it to `/ext/apps/Tools/` on the Flipper, then open
+**Apps → Tools → Solar Compass**. No development tools, Python, or ufbt
+installation is required.
 
 ### Building from source
 
