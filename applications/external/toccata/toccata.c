@@ -3,13 +3,14 @@
 #include <furi_hal_speaker.h>
 #include <gui/gui.h>
 
+#include "toccata_synth.h"
+
 /* Bach, Toccata and Fugue in D minor, BWV 565.
  * The score keeps the written pitches. Playback moves a phrase by
  * octaves into C4-C7 and keeps the written intervals, so a step does
  * not jump an octave. A rest or a leap wider than a tenth may change
- * register. A stored chord is low to high: a short roll, then the top.
- * A4 is 440. Full volume is a 50% pulse, the fullest tone this speaker
- * can make. The status LED follows whichever pitch is sounding.
+ * register. Stored chords sound together on the PCM organ synth.
+ * A4 is 440. The status LED follows the top pitch.
  * Tempo is an absolute tick deadline. furi_delay_ms waits an extra tick,
  * so sleeping a step and then advancing the score by that step runs slow.
  * The number on screen is the opening Adagio quarter. 50 plays the
@@ -337,38 +338,90 @@ static void build_play(void) {
     }
 }
 
+static uint8_t pitch_gain(uint8_t semi);
+
 static uint8_t chord_semi(size_t index, uint8_t which) {
     const Ev* ev = &score[index];
     if(which >= ev->n) which = (uint8_t)(ev->n - 1);
     int shift = (int)play_tone[index] - (int)ev_top(ev);
-    return (uint8_t)fold_band((int)ev->tone[which] + shift);
+    int semi = fold_band((int)ev->tone[which] + shift);
+    /* Keep lower chord tones under the mapped top so the contour stays clear. */
+    while(semi > play_tone[index] && semi - 12 >= BAND_LO)
+        semi -= 12;
+    return (uint8_t)semi;
 }
 
-static bool chord_roll(size_t index, uint32_t heard_full, uint32_t* each, uint32_t* span) {
+static uint8_t pedal_hold = 0;
+
+static void pedal_update(size_t index) {
     const Ev* ev = &score[index];
-    if(ev->n < 2 || heard_full < 120) return false;
-    uint32_t step = 20;
-    uint32_t steps = (uint32_t)(ev->n - 1);
-    uint32_t length = step * steps;
-    uint32_t cap = heard_full * 35u / 100u;
-    if(length > cap) {
-        step = cap / steps;
-        if(step < 8) return false;
-        length = step * steps;
+    if(ev->n == 0) {
+        pedal_hold = 0;
+        return;
     }
-    *each = step;
-    *span = length;
-    return true;
+    if(ev->n == 1 && ev_top(ev) <= 4 && ev->ms >= 1500) {
+        pedal_hold = (uint8_t)fold_band((int)play_tone[index]);
+    }
 }
 
-/* Sustained chords speak as a short rising roll, then the top holds. */
-static uint8_t sounding_semi(size_t index, uint32_t heard_into, uint32_t heard_full) {
-    uint32_t each = 0;
-    uint32_t span = 0;
-    if(!chord_roll(index, heard_full, &each, &span) || heard_into >= span) return play_tone[index];
-    uint8_t which = (uint8_t)(heard_into / each);
-    if(which >= score[index].n - 1) return play_tone[index];
-    return chord_semi(index, which);
+static bool voice_has(const uint8_t* semi, uint8_t count, uint8_t value) {
+    for(uint8_t i = 0; i < count; i++) {
+        if(semi[i] == value) return true;
+    }
+    return false;
+}
+
+static uint8_t voice_level(uint8_t dyn, uint8_t semi, uint8_t weight) {
+    static const uint8_t sustain[3] = {170, 215, 255};
+    if(dyn > 2) dyn = 2;
+    uint32_t level = sustain[dyn];
+    level = level * pitch_gain(semi) / 255u;
+    level = level * weight / 255u;
+    if(level < 1) level = 1;
+    if(level > 255) level = 255;
+    return (uint8_t)level;
+}
+
+/* Build the sounding organ ranks: chord tones, optional pedal, opening octave. */
+static uint8_t build_voices(size_t index, uint8_t dyn, uint16_t* hz, uint8_t* amp) {
+    const Ev* ev = &score[index];
+    uint8_t semi[TOCCATA_SYNTH_VOICES];
+    uint8_t weight[TOCCATA_SYNTH_VOICES];
+    uint8_t count = 0;
+
+    for(uint8_t n = 0; n < ev->n && count < 4; n++) {
+        uint8_t tone = (ev->n == 1) ? play_tone[index] : chord_semi(index, n);
+        if(voice_has(semi, count, tone)) continue;
+        semi[count] = tone;
+        weight[count] = (n + 1u == ev->n) ? 255 : 150;
+        count++;
+    }
+
+    if(ev->n == 1 && opening_statement(index) && play_tone[index] >= BAND_LO + 12) {
+        uint8_t lower = (uint8_t)(play_tone[index] - 12);
+        if(!voice_has(semi, count, lower) && count < TOCCATA_SYNTH_VOICES) {
+            semi[count] = lower;
+            weight[count] = 120;
+            count++;
+        }
+    }
+
+    if(pedal_hold && !voice_has(semi, count, pedal_hold) && count < TOCCATA_SYNTH_VOICES) {
+        uint8_t pedal = pedal_hold;
+        while(pedal < 36 && pedal + 12 <= BAND_HI)
+            pedal = (uint8_t)(pedal + 12);
+        if(!voice_has(semi, count, pedal)) {
+            semi[count] = pedal;
+            weight[count] = 110;
+            count++;
+        }
+    }
+
+    for(uint8_t n = 0; n < count; n++) {
+        hz[n] = semi_hz(semi[n]);
+        amp[n] = voice_level(dyn, semi[n], weight[n]);
+    }
+    return count;
 }
 
 /* Distance is in played semitones. Repeated notes 9 ms, steps 7 ms,
@@ -450,41 +503,8 @@ static uint8_t pitch_gain(uint8_t semi) {
     return by_db[(db10 + 5) / 10];
 }
 
-#define TREMULANT      1
-#define TREM_MIN_MS    1000
-#define TREM_DELAY_MS  150
-#define TREM_FADE_MS   200
-#define TREM_PERIOD_MS 182
-#define TREM_DEPTH_PCT 10
-
-static float with_tremulant(float level, uint32_t heard_into, uint16_t note_ms, bool held) {
-    if(!TREMULANT || !held || note_ms < TREM_MIN_MS || heard_into < TREM_DELAY_MS) return level;
-    uint32_t age = heard_into - TREM_DELAY_MS;
-    uint32_t fade = age < TREM_FADE_MS ? age : TREM_FADE_MS;
-    uint32_t phase = heard_into % TREM_PERIOD_MS;
-    int32_t tri;
-    if(phase < TREM_PERIOD_MS / 2)
-        tri = (int32_t)phase * 2 - (int32_t)(TREM_PERIOD_MS / 2);
-    else
-        tri = (int32_t)(TREM_PERIOD_MS / 2) - ((int32_t)phase - (int32_t)(TREM_PERIOD_MS / 2)) * 2;
-    int32_t pct =
-        (tri * TREM_DEPTH_PCT * (int32_t)fade) / ((int32_t)(TREM_PERIOD_MS / 2) * TREM_FADE_MS);
-    level = level * (float)(100 + pct) / 100.0f;
-    if(level < 0.0f) level = 0.0f;
-    if(level > 1.0f) level = 1.0f;
-    return level;
-}
-
-static float
-    shaped_volume(float user, uint32_t heard_into, uint32_t heard_tone, uint8_t dyn, uint8_t semi) {
-    static const uint8_t sustain[3] = {170, 215, 255};
-    if(dyn > 2) dyn = 2;
-    uint32_t level = sustain[dyn];
-    if(heard_tone > 36 && heard_into + 12 >= heard_tone) level = level * 3u / 4u;
-    level = level * pitch_gain(semi) / 255u;
-    if(level < 1) level = 1;
-    return user * (float)level / 255.0f;
-}
+#define TREMULANT   1
+#define TREM_MIN_MS 1000
 
 /* C2 is deep red. C7, five octaves up, is blue. */
 static uint8_t pitch_pos(uint16_t hz) {
@@ -636,38 +656,60 @@ static uint32_t soon_u(uint32_t pos, uint8_t bpm, uint32_t heard_ms, uint32_t li
     return at;
 }
 
-static void speaker_silence(uint16_t* playing) {
-    if(*playing) {
-        furi_hal_speaker_stop();
-        *playing = 0;
+static void synth_halt(bool* live) {
+    if(!*live) return;
+    toccata_synth_silence();
+    furi_delay_ms(12);
+    toccata_synth_stop();
+    furi_hal_speaker_release();
+    *live = false;
+}
+
+static bool synth_wake(ToccataApp* app, bool* live, uint32_t timeout_ms) {
+    if(*live) return true;
+    if(!furi_hal_speaker_acquire(furi_ms_to_ticks(timeout_ms))) {
+        furi_mutex_acquire(app->mutex, FuriWaitForever);
+        app->speaker_ok = false;
+        furi_mutex_release(app->mutex);
+        return false;
     }
+    if(!toccata_synth_start()) {
+        furi_hal_speaker_release();
+        furi_mutex_acquire(app->mutex, FuriWaitForever);
+        app->speaker_ok = false;
+        furi_mutex_release(app->mutex);
+        return false;
+    }
+    furi_mutex_acquire(app->mutex, FuriWaitForever);
+    app->speaker_ok = true;
+    furi_mutex_release(app->mutex);
+    *live = true;
+    return true;
 }
 
 static int32_t toccata_player(void* context) {
     ToccataApp* app = context;
+    bool live = false;
 
-    if(!furi_hal_speaker_acquire(furi_ms_to_ticks(1000))) {
-        furi_mutex_acquire(app->mutex, FuriWaitForever);
-        app->speaker_ok = false;
-        furi_mutex_release(app->mutex);
+    if(!synth_wake(app, &live, 1000)) {
         return 0;
     }
 
     const uint32_t total = note_start(SCORE_LEN);
     PlayClock clock;
     clock_set(&clock, 0, BPM_MIN);
-    uint16_t playing = 0;
     /* While frozen, clock.pos_u is the position and wall time does not count.
      * Pause must snapshot clock_pos() once. Reading pos_u before that snapshot
      * would jump back to the last seek or tempo change. */
     bool frozen = false;
     build_play();
+    pedal_hold = 0;
 
     while(true) {
         furi_mutex_acquire(app->mutex, FuriWaitForever);
         bool stop = app->stop;
         bool paused = app->paused;
-        float volume = app->volume_step / 5.0f;
+        uint8_t volume_step = app->volume_step;
         uint8_t bpm = app->bpm;
         if(bpm < BPM_MIN) bpm = BPM_MIN;
         int32_t seek = app->seek_ms;
@@ -700,8 +742,14 @@ static int32_t toccata_player(void* context) {
             if((uint32_t)next > total) next = (int32_t)total;
             pos = (uint32_t)next;
             clock_set(&clock, pos, bpm);
-            furi_hal_speaker_stop();
-            playing = 0;
+            if(live) toccata_synth_silence();
+            pedal_hold = 0;
+            if(pos < total) {
+                uint32_t seek_into = 0;
+                size_t seek_i = note_at(pos, &seek_into);
+                for(size_t n = 0; n <= seek_i && n < SCORE_LEN; n++)
+                    pedal_update(n);
+            }
             if(pos >= total) {
                 app->finished = true;
                 app->paused = true;
@@ -733,7 +781,7 @@ static int32_t toccata_player(void* context) {
                 app->played_ms = 0;
                 app->part = PartCoda;
                 furi_mutex_release(app->mutex);
-                speaker_silence(&playing);
+                synth_halt(&live);
                 led_off();
                 furi_delay_tick(20);
                 continue;
@@ -741,8 +789,8 @@ static int32_t toccata_player(void* context) {
             pos = 0;
             clock_set(&clock, 0, bpm);
             app->finished = false;
-            playing = 0;
             frozen = false;
+            pedal_hold = 0;
         }
 
         uint32_t into = 0;
@@ -760,7 +808,7 @@ static int32_t toccata_player(void* context) {
             app->finished = false;
             clock_set(&clock, pos, bpm);
             furi_mutex_release(app->mutex);
-            speaker_silence(&playing);
+            synth_halt(&live);
             led_off();
             furi_delay_tick(20);
             continue;
@@ -768,12 +816,21 @@ static int32_t toccata_player(void* context) {
         app->finished = false;
         furi_mutex_release(app->mutex);
 
+        if(!synth_wake(app, &live, 200)) {
+            led_off();
+            furi_delay_tick(20);
+            continue;
+        }
+
+        toccata_synth_set_master((uint8_t)(volume_step * 51u));
+
         const Ev* ev = &score[i];
         uint32_t ev_start = pos - into;
         uint32_t ev_end = ev_start + ev->ms;
+        pedal_update(i);
 
         if(ev->n == Rest) {
-            speaker_silence(&playing);
+            toccata_synth_silence();
             if(pos >= ev_end) continue;
             if(!wait_until(app, &clock, soon_u(pos, bpm, 20, ev_end), 0, 0)) led_off();
             continue;
@@ -785,11 +842,11 @@ static int32_t toccata_player(void* context) {
         uint32_t tone_end = ev_end - gap_u;
 
         uint32_t heard_into = heard_of(into, bpm);
-        uint8_t semi = sounding_semi(i, heard_into, heard_full);
+        uint8_t semi = play_tone[i];
         uint16_t color_hz = semi_hz(semi);
 
         if(pos >= tone_end) {
-            speaker_silence(&playing);
+            toccata_synth_silence();
             if(pos >= ev_end) continue;
             if(!wait_until(app, &clock, soon_u(pos, bpm, 10, ev_end), color_hz, heard_into)) {
                 led_off();
@@ -797,41 +854,22 @@ static int32_t toccata_player(void* context) {
             continue;
         }
 
-        uint32_t heard_tone = heard_of(tone_end - ev_start, bpm);
-        if(heard_tone <= heard_into) heard_tone = heard_into + 1;
-        float level = shaped_volume(volume, heard_into, heard_tone, ev_dyn(ev->flags), semi);
-        bool held = ev->n == 1;
-        if(ev->n >= 2) {
-            uint32_t roll_each = 0;
-            uint32_t roll_span = 0;
-            held = !chord_roll(i, heard_full, &roll_each, &roll_span) || heard_into >= roll_span;
-        }
-        level = with_tremulant(level, heard_into, ev->ms, held);
-        if(color_hz != playing) {
-            furi_hal_speaker_start((float)color_hz, level);
-            playing = color_hz;
-        } else if(furi_hal_speaker_is_mine()) {
-            furi_hal_speaker_set_volume(level);
-        }
+        uint16_t hz[TOCCATA_SYNTH_VOICES];
+        uint8_t amp[TOCCATA_SYNTH_VOICES];
+        uint8_t voices = build_voices(i, ev_dyn(ev->flags), hz, amp);
+        bool held = ev->ms >= TREM_MIN_MS;
+        toccata_synth_set_tremulant(TREMULANT && held);
+        toccata_synth_play(hz, amp, voices);
 
-        uint32_t step_h = 15;
-        uint32_t each = 0;
-        uint32_t span = 0;
-        if(chord_roll(i, heard_full, &each, &span) && heard_into < span) {
-            uint32_t next = ((heard_into / each) + 1u) * each;
-            if(next > heard_into && next - heard_into < step_h) step_h = next - heard_into;
-        }
-        uint32_t target = soon_u(pos, bpm, step_h, tone_end);
+        uint32_t target = soon_u(pos, bpm, 15, tone_end);
         if(!wait_until(app, &clock, target, color_hz, heard_into)) {
-            furi_hal_speaker_stop();
-            playing = 0;
+            toccata_synth_silence();
             led_off();
         }
     }
 
-    furi_hal_speaker_stop();
+    synth_halt(&live);
     led_off();
-    furi_hal_speaker_release();
     return 0;
 }
 

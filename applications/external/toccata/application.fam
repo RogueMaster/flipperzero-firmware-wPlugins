@@ -3,11 +3,11 @@ App(
     name="Toccata",
     apptype=FlipperAppType.EXTERNAL,
     entry_point="toccata_app",
-    stack_size=2 * 1024,
+    stack_size=4 * 1024,
     fap_icon="toccata.png",
     fap_category="Media",
     fap_author="X-Manu",
     fap_weburl="https://github.com/x-manu/flipper",
-    fap_version="3.8",
+    fap_version="4.0",
     fap_description="Bach, Toccata and Fugue in D minor, BWV 565",
 )

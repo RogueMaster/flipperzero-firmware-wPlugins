@@ -1,10 +1,12 @@
 /* Bach, Toccata and Fugue in D minor, BWV 565.
  * Bach-Gesellschaft Ausgabe, 1867, via the public-domain
  * Mutopia typeset (2011, piece 1780). Octave doublings of a
- * single line are dropped. Tones are semitones above C2 and
- * are the written pitches. The player chooses the octave.
- * A chord is stored low to high. The diminished chord in bar 2
- * is the written arpeggio, spelled from C#3 up to E4.
+ * single line are stored as written only on the top pitch; the
+ * player may add the lower octave on the opening statements.
+ * Tones are semitones above C2 and are the written pitches.
+ * The player chooses the octave. A chord is stored low to high
+ * and is sounded together. The diminished chord in bar 2 is the
+ * written arpeggio, spelled from C#3 up to E4.
  * 50 on screen is the opening Adagio quarter and plays this
  * file as stored. Other sections are already faster or slower.
  * n == 0 rest. n >= 1 is the number of stored tones.

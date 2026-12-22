@@ -232,6 +232,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - Added: [Spool Reader for Bambu v1.0 (By alustig)](https://github.com/alustig/flipper-spool-reader-for-bambu)
 - Updated: [Pokemon Battle [GBC] v0.1 (By cycalo)](https://github.com/cycalo/Flipper-Zero-Game-Boy-Pokemon-Battle) `Req: Link Cable/Adaptor`
 - Added: [Real Doom v1.1 (By HedgDifuse)](https://github.com/HedgDifuse/flipper-doom)
+- Updated: [Toccata v4.0 (By X-Manu)](https://github.com/x-manu/flipper)
 
 <a name="release"></a>
 
@@ -1299,7 +1300,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Timed Remote v0.1 (By anders-dc)](https://github.com/anders-dc/timed-remote) | `Infrared` |
 | [Timer v0.1 (By nagamine-git)](https://github.com/nagamine-git/flipperzero_timer_app) | `Tools` |
 | [TommyBox Capture v1.0 (By mitchsurp)](https://github.com/mitchsurp/Tonies-Capture-Flipper) | `NFC` |
-| [Toccata v3.8 (By X-Manu)](https://github.com/x-manu/flipper/tree/4fa09b59c419db206f6aec39ce867fdec178d65a/toccata) - Plays Bach’s Toccata and Fugue in D minor | `Media` |
+| [Toccata v4.0 (By X-Manu)](https://github.com/x-manu/flipper) - Plays Bach’s Toccata and Fugue in D minor | `Media` |
 | [Tone Generator v1.0 (By GEMISIS)](https://github.com/GEMISIS/tone_gen) | `Tools` |
 | [Tone TX v1.1 (By Marcopiiit)](https://github.com/skylovervibecoder/Flipper-Zero-Tone-TX) | `Sub-GHz` |
 | [TonUINO Writer v2.0 (By Bastelsaal)](https://github.com/Bastelsaal/tonuino-flipper-zero) | `NFC` |

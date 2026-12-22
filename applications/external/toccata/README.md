@@ -2,11 +2,14 @@
 
 Johann Sebastian Bach's Toccata and Fugue in D minor, BWV 565, played on the Flipper Zero speaker.
 
-The app plays the whole work in one voice: the Toccata, the Fugue and the Coda. The screen shows the current section (Toccata, Fugue or Coda), the elapsed time, the tempo, the volume and a progress bar. The status LED changes color with the pitch being played, from warm red for low notes to blue for high notes.
+The app plays the whole work: the Toccata, the Fugue and the Coda. A polyphonic organ synth sounds stored chords together, doubles the opening statements at the lower octave, and holds the bar 2 D pedal. The screen shows the current section (Toccata, Fugue or Coda), the elapsed time, the tempo, the volume and a progress bar. The status LED changes color with the top pitch being played, from warm red for low notes to blue for high notes.
 
 ## Features
 
-- The full BWV 565, arranged for one voice from the public-domain Bach-Gesellschaft score
+- The full BWV 565 from the public-domain Bach-Gesellschaft score, with stacked chords
+- Polyphonic PCM organ synth with a principal-style multi-rank timbre
+- Soft attack and release envelopes, with no mid-note timer resets
+- Lower-octave doubling on the opening statements and a sustained bar 2 D pedal
 - Phrasing matched to an organ performance, with breaths at the main cadences
 - Per-pitch loudness compensation, so notes sound even across the speaker's range
 - Crisp articulation between repeated and stepwise notes
