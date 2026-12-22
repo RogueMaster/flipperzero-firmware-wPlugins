@@ -2230,6 +2230,195 @@ static void test_il_tp_next(void) {
     }
 }
 
+static void reader_reset(ScoutRules* rules, int reader) {
+    if(reader == ScoutReaderVizit) {
+        vizit_reset(rules);
+    } else {
+        il_reset(rules);
+    }
+}
+
+// Two traces (2026-12-21, 2026-12-22), likely of one reader model: a select, then only REQAs,
+// which the chip answers itself and never reports
+static void test_stopped_at_uid(void) {
+    for(int reader = 0; reader < ScoutReaderCount; reader++) {
+        ScoutRules rules;
+        reader_reset(&rules, reader);
+        // No reader: time alone settles nothing
+        scout_rules_uid_wait_over(&rules);
+        CHECK(!scout_rules_only_uid(&rules));
+        CHECK(scout_rules_verdict(&rules) == ScoutVerdictNoReader);
+
+        reader_reset(&rules, reader);
+        feed(&rules, activated);
+        CHECK(scout_rules_only_uid(&rules));
+        CHECK(scout_rules_verdict(&rules) == ScoutVerdictIncomplete);
+        CHECK(!scout_rules_done(&rules, true));
+        scout_rules_uid_wait_over(&rules);
+        CHECK(scout_rules_verdict(&rules) == ScoutVerdictStoppedAtUid);
+        CHECK(scout_rules_done(&rules, false));
+        // Every filter unknown, yet every blank listed: Tags says "only if the UID is enough"
+        CHECK(scout_rules_watched(&rules) == 0);
+        CHECK(scout_rules_may_check(&rules) == 0);
+        const char* names[NAMES_MAX];
+        CHECK(fitting(reader, 0, names) == (reader == ScoutReaderVizit ? 3 : 8));
+
+        CHECK(scout_rules_conclusive(&rules));
+        // Alone in the way, the lost frame is what the user gets told
+        rules.dropped = 1;
+        CHECK(scout_rules_verdict(&rules) == ScoutVerdictMissedFrames);
+        CHECK(!scout_rules_conclusive(&rules) && !scout_rules_done(&rules, true));
+        feed(&rules, RX_CRC(0xE0, 0x81));
+        CHECK(scout_rules_verdict(&rules) == ScoutVerdictIncomplete);
+    }
+}
+
+// What a reader that only wants the UID may send as well
+static void test_stopped_at_uid_with(void) {
+    const ScoutFrame harmless[] = {
+        activated,
+        HALT,
+        unanswered(HALT),
+        RX_SHORT(0x26),
+        RX_SHORT(0x52),
+        unanswered(RX_SHORT(0x26)),
+        frame(ScoutFrameTypeRxUnanswered, 8, (uint8_t[]){0x52}, 1),
+        RX(0x93, 0x20),
+        unanswered(RX(0x95, 0x20)),
+        unanswered(RX(0x97, 0x20)),
+        frame(ScoutFrameTypeRx, 27, (uint8_t[]){0x93, 0x33, 0xF3, 0x06}, 4),
+        unanswered(RX(0x93, 0x70, 0xF3, 0x56, 0xA7, 0x80, 0x82, 0x7E, 0x6D)),
+    };
+    const ScoutFrame past[] = {
+        GEN1,
+        RX_SHORT(0x50),
+        unanswered(RX_SHORT(0x20)),
+        IL_AUTH,
+        unanswered(IL_AUTH),
+        GET_VERSION,
+        READ_P0,
+        PWD_AUTH,
+        IL_RATS,
+        RX(0x26), // 8 bits, answered: no REQA
+        RX(0x93, 0x70, 0xF3, 0x56, 0xA7, 0x80, 0x82, 0x7E, 0x6C),
+        RX(0x93, 0x00, 0x00, 0x00),
+        RX(0x93, 0x21),
+        RX(0x50, 0x00, 0x57, 0xCC), // broken: may have been anything
+        RX(0xE0, 0x80, 0x00, 0x00),
+    };
+    for(int reader = 0; reader < ScoutReaderCount; reader++) {
+        ScoutRules rules;
+        reader_reset(&rules, reader);
+        feed(&rules, activated);
+        scout_rules_uid_wait_over(&rules);
+        for(size_t i = 0; i < sizeof(harmless) / sizeof(harmless[0]); i++) {
+            feed(&rules, harmless[i]);
+            if(scout_rules_verdict(&rules) != ScoutVerdictStoppedAtUid) printf("  %zu\n", i);
+            CHECK(scout_rules_verdict(&rules) == ScoutVerdictStoppedAtUid);
+        }
+        // Its REQAs to the selected tag are polling, not commands to report
+        CHECK(scout_rules_others(&rules) == 0);
+        for(size_t i = 0; i < sizeof(past) / sizeof(past[0]); i++) {
+            reader_reset(&rules, reader);
+            feed(&rules, activated);
+            feed(&rules, past[i]);
+            feed(&rules, activated);
+            scout_rules_uid_wait_over(&rules);
+            if(scout_rules_only_uid(&rules)) printf("  past %zu\n", i);
+            CHECK(!scout_rules_only_uid(&rules));
+            CHECK(scout_rules_verdict(&rules) != ScoutVerdictStoppedAtUid);
+        }
+    }
+}
+
+// On its way to the reader the Flipper hears clipped frames: with no UID taken, none is past it
+static void test_uid_noise_before_select(void) {
+    for(int reader = 0; reader < ScoutReaderCount; reader++) {
+        ScoutRules rules;
+        reader_reset(&rules, reader);
+        feed(&rules, frame(ScoutFrameTypeRxUnanswered, 5, (uint8_t[]){0x06}, 1));
+        feed(&rules, unanswered(RX(0xE0, 0x80, 0x00, 0x00))); // whole bytes, bad CRC
+        feed(&rules, activated);
+        scout_rules_uid_wait_over(&rules);
+        CHECK(scout_rules_verdict(&rules) == ScoutVerdictStoppedAtUid);
+        feed(&rules, frame(ScoutFrameTypeRxUnanswered, 5, (uint8_t[]){0x06}, 1));
+        CHECK(scout_rules_verdict(&rules) == ScoutVerdictIncomplete);
+    }
+}
+
+// A scan started mid-cycle hears a filter or another command before its first select
+static void test_uid_command_before_select(void) {
+    const ScoutFrame vizit[] = {GEN1, unanswered(GET_VERSION), unanswered(READ_P0)};
+    const ScoutFrame il[] = {unanswered(IL_RATS), unanswered(IL_AUTH), unanswered(IL_ENC_WRITE)};
+    for(size_t i = 0; i < 6U; i++) {
+        ScoutRules rules;
+        reader_reset(&rules, i < 3U ? ScoutReaderVizit : ScoutReaderIronLogic);
+        feed(&rules, i < 3U ? vizit[i] : il[i - 3U]);
+        feed(&rules, activated);
+        scout_rules_uid_wait_over(&rules);
+        if(scout_rules_only_uid(&rules)) printf("  case %zu\n", i);
+        CHECK(scout_rules_verdict(&rules) == ScoutVerdictIncomplete);
+        // A lost frame is then not all that is in the way
+        rules.dropped = 1;
+        CHECK(scout_rules_verdict(&rules) == ScoutVerdictIncomplete);
+    }
+}
+
+// Vizit's Gen1 goes to the halted tag: firmware that can't see it must not call the HALT the end.
+// Iron Logic sends nothing there
+static void test_uid_halt_on_old_firmware(void) {
+    ScoutRules rules;
+    scout_rules_reset(&rules, ScoutReaderVizit, true, 0, false);
+    feed(&rules, activated);
+    scout_rules_uid_wait_over(&rules);
+    CHECK(scout_rules_verdict(&rules) == ScoutVerdictStoppedAtUid);
+    feed(&rules, HALT);
+    CHECK(scout_rules_verdict(&rules) == ScoutVerdictIncomplete);
+
+    scout_rules_reset(&rules, ScoutReaderIronLogic, false, SCOUT_SAK_MFC_1K, false);
+    feed(&rules, activated);
+    feed(&rules, HALT);
+    scout_rules_uid_wait_over(&rules);
+    CHECK(scout_rules_verdict(&rules) == ScoutVerdictStoppedAtUid);
+}
+
+// A scan started as Iron Logic checks the card is still there: bare selects, then its pass
+static void test_uid_then_pass(void) {
+    ScoutRules rules;
+    il_reset(&rules);
+    for(int i = 0; i < 50; i++)
+        feed(&rules, activated);
+    CHECK(scout_rules_verdict(&rules) == ScoutVerdictIncomplete);
+    feed(&rules, IL_AUTH);
+    scout_rules_uid_wait_over(&rules);
+    CHECK(scout_rules_verdict(&rules) == ScoutVerdictOk);
+}
+
+// The frame after the emulation's ATQA comes from the watch alone
+static void test_uid_watch(void) {
+    const struct {
+        ScoutFrame watch;
+        bool only_uid;
+    } cases[] = {
+        {IL_WATCH(.seen = ScoutWatchNone), true},
+        {IL_WATCH(.seen = ScoutWatchBroken), true}, // the field went
+        {IL_WATCH(.bits = 16, .data = {0x93, 0x20}), true},
+        {IL_NO_PAUSE, true},
+        {IL_WATCH(.seen = ScoutWatchBroken, .lost = true), false},
+        {IL_WATCH(.lost = true), false}, // a frame that didn't decode
+        {IL_WATCH(.bits = 32, .data = {0x60, 0x00}), false},
+        {IL_PAUSE, false},
+        {IL_WATCH(.seen = ScoutWatchStray, .width_x10 = 92), false},
+    };
+    for(size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); i++) {
+        ScoutRules rules;
+        il_reqa(&rules);
+        feed(&rules, cases[i].watch);
+        if(scout_rules_only_uid(&rules) != cases[i].only_uid) printf("  case %zu\n", i);
+        CHECK(scout_rules_only_uid(&rules) == cases[i].only_uid);
+    }
+}
+
 int main(void) {
     test_genuine_flow();
     test_second_hit_is_not_new();
@@ -2303,6 +2492,13 @@ int main(void) {
     test_il_tp_tell();
     test_il_tp_held();
     test_il_tp_next();
+    test_stopped_at_uid();
+    test_stopped_at_uid_with();
+    test_uid_noise_before_select();
+    test_uid_command_before_select();
+    test_uid_halt_on_old_firmware();
+    test_uid_then_pass();
+    test_uid_watch();
 
     if(failures) {
         printf("%d check(s) failed\n", failures);

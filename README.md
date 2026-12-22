@@ -113,7 +113,8 @@ Anything else the reader sends the emulated tag outside the usual flow (read, pa
 version for Vizit; select, `HALT` and `AUTH` for Iron Logic) is listed under **Other commands**,
 which is where a filter this app does not know yet would show up. Results lists that row even at
 0 (the last row, scroll down), so "nothing else" is visible rather than assumed. When it is not 0,
-the Tags footer ends in a lone `?`: the list covers only the filters the app knows.
+the Tags footer ends in a lone `?`: the list covers only the filters the app knows. A reader
+stopped at the UID always shows 0: a `REQA` it sends the selected tag is polling.
 
 Vizit's Gen1 probe goes to a halted tag, which the emulation does not answer, so only firmware
 that traces unanswered frames (API 88.33) shows it. On older firmware the app still runs: that
@@ -122,7 +123,9 @@ filter shows `?` instead of `no`, and the others work as before.
 A filter at `?` may have run unseen, so **Tags** counts it: a blank that fails it is not listed,
 and the footer, which lists the checks counted, marks it, as in `Gen1 OTP1? OTP2? MF3`. TP
 rules out no tag, so the footer names it only once seen, never with a `?`. Iron Logic's filters
-show on any firmware the app runs on.
+show on any firmware the app runs on. A reader that stopped at the UID is the exception: its filters
+are all `?`, yet Tags lists every blank (see
+[Readers that stop at the UID](#readers-that-stop-at-the-uid)).
 
 ## Which tag
 
@@ -156,11 +159,12 @@ Magic tags used to get past Iron Logic readers. Tags shows the short name; a tag
 Every tag passes TP, with a copy of the tag's current dump, so it has no column: once the copy
 is used, the original is rejected, and the other way round.
 
-The MF3 column comes from Proxmark3 timings of 14 tags against a reader, and from tapping the
-tags on it. Some OTP (FUID) batches fail MF3 and some pass: Tags marks it with `*` and counts it
-as a pass. OK on a tag opens its page: its full name, what its `*` means, then the filters it
-fails and passes, or `Passes every filter`. Tags lists a tag that fails a filter only when the
-reader skips that filter, so its page says `Fails: OTP1 (not run here)`.
+The MF3 column comes from Proxmark3 timings of 14 tags against a reader, and from tapping the tags
+on it. Some OTP (FUID) batches fail MF3 and some pass: Tags marks it with `*` and counts it as a
+pass. OK on a tag opens its page: its full name, what its `*` means, then the filters it fails and
+passes, or `Passes every filter`. Tags lists a tag that fails a filter only when the reader skips
+that filter, so its page says `Fails: OTP1 (not run here)`, or when the reader stopped at the UID:
+then it says `(not known here)`.
 
 ## How to use
 
@@ -171,9 +175,9 @@ reader skips that filter, so its page says `Fails: OTP1 (not run here)`.
    a dotted one is unknown so far.
 3. Wait for **DONE**: the scan stops by itself once the reader is done (a second full check, the
    end of an Iron Logic reader's pass, TP seen, a reader still held a poll later, a second
-   rejection of the dump, or a second of quiet after the first), shows a check mark and vibrates
-   twice. **OK** or Back stops it sooner. Back before the reader sent anything goes back to the
-   menu instead of the results.
+   rejection of the dump, a second of quiet after the first, or 10 s of nothing past the UID),
+   shows a check mark and vibrates twice. **OK** or Back stops it sooner. Back before the reader
+   sent anything goes back to the menu instead of the results.
    After **Advanced scan**, TP seen or held shows a note first: **OK** closes it.
 4. **OK** opens the results, then **Right** the tags that fit. OK on a result opens what this
    reader did, then the article on that filter; OK on a tag opens its page.
@@ -186,7 +190,7 @@ The dump file is only read: the emulation works on a copy, so a reader writing t
 changes it.
 
 The **Filter guide** on the start screen has the same articles without scanning, one folder per
-reader family.
+reader family, and a page on readers that stop at the UID.
 
 ## Test tag
 
@@ -309,8 +313,33 @@ list, when:
 | No reader seen | Nothing polled the Flipper |
 | Dump password rejected | The reader sent a password the dump does not have, and stopped there |
 | Dump fails version check | The dump's version answer has a vendor byte its UID doesn't allow (see Version check), so the reader stopped before its next check |
-| Reader did not finish | No full check: the Flipper was taken away mid-check, or the reader never got that far |
-| Missed N frames | Frames were lost while a filter was still unseen, and one of them could have been its check |
+| Reader did not finish | No full check: the Flipper was taken away mid-check, the reader never got that far, or it only selected the tag, but a broken frame, or another command before the select, leaves that unsure: scan again |
+| Reader stopped at the UID | The reader selected the tag and asked for nothing more in 10 s: see below. Tags does show a list here |
+| Missed N frames | Frames were lost, and one of them could have been the check of a filter still unseen, or, from a reader that only selected the tag, a request for more than the UID |
+
+### Readers that stop at the UID
+
+In beta, from two Proxmark3 traces, likely of one reader model: the reader selects the tag, takes
+its UID and SAK, and then only polls to see whether the tag is still there. It isn't a filter of
+Vizit or Iron Logic, so any scan can end this way.
+
+The frames can't tell whether the UID is all the reader needs, or the reader doesn't want this
+tag: another card type, or a UID it doesn't know. The door can, so Results has a **Door opened?**
+row:
+
+- it opened: the UID is enough, and any blank of the same card type that takes it should work;
+- it didn't: the reader may still run filters on a tag it wants.
+
+**Scan reader**'s sample is enrolled nowhere, so it opens nothing: use **Advanced scan** with your
+tag's dump. Tags lists every blank for the card type scanned with, `Only if the UID is enough`.
+
+The app says so 10 s after the first select, if the reader sent nothing but polling, selects and
+`HALT`s in the whole scan, none of it broken since that select, and the app lost no frame. A broken
+frame before the select is taken for noise. Readers that read sectors also send bare selects for a
+while once they accepted a tag, up to 6.5 s in the traces at hand. A Flipper taken away right after
+the select looks the same, so hold it there until **DONE**. On firmware before API 88.33 a `HALT`
+rules it out too in a Vizit scan, as Gen1 may follow it unseen; nor does the app see there what
+else a reader sends a sleeping tag.
 
 ## How it works
 

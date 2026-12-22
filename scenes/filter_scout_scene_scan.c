@@ -4,8 +4,12 @@
 // reader does it for as long as the tag lies there
 #define FILTER_SCOUT_TALKING_MS (1000U)
 
+static bool filter_scout_scene_scan_passed(uint32_t since, uint32_t ms) {
+    return furi_get_tick() - since >= furi_ms_to_ticks(ms);
+}
+
 static bool filter_scout_scene_scan_quiet(const FilterScoutApp* app) {
-    return furi_get_tick() - app->last_command_tick >= furi_ms_to_ticks(FILTER_SCOUT_TALKING_MS);
+    return filter_scout_scene_scan_passed(app->last_command_tick, FILTER_SCOUT_TALKING_MS);
 }
 
 static void filter_scout_scene_scan_refresh(FilterScoutApp* app) {
@@ -17,6 +21,9 @@ static void filter_scout_scene_scan_refresh(FilterScoutApp* app) {
         .frames = rules->frames,
         .dropped = rules->dropped,
         .watched = scout_rules_watched(rules),
+        // A reader that asks for more does so within a second, most times
+        .hold = scout_rules_only_uid(rules) &&
+                filter_scout_scene_scan_passed(app->first_poll_tick, FILTER_SCOUT_TALKING_MS),
     };
     if(app->scan_done) {
         status.state = ScoutScanStateDone;
@@ -54,10 +61,15 @@ static void filter_scout_scene_scan_tick(FilterScoutApp* app) {
     if(app->scan_done) return;
 
     const uint32_t commands = app->rules.commands;
+    const bool polled = app->rules.polls;
     uint32_t new_hits = 0;
     scout_engine_drain(app->engine, &app->rules, &new_hits);
     if(app->rules.commands != commands) app->last_command_tick = furi_get_tick();
+    if(!polled) app->first_poll_tick = furi_get_tick();
     if(new_hits) notification_message(app->notifications, &sequence_single_vibro);
+    if(filter_scout_scene_scan_passed(app->first_poll_tick, SCOUT_UID_WAIT_MS)) {
+        scout_rules_uid_wait_over(&app->rules);
+    }
 
     if(scout_rules_done(&app->rules, filter_scout_scene_scan_quiet(app))) {
         filter_scout_scene_scan_done(app);

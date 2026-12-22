@@ -23,7 +23,8 @@ typedef struct {
     uint16_t polls;
     uint32_t frames;
     uint32_t dropped;
-    uint32_t watched; /**< Filters the firmware can see, or a tag's settled: others get a "?". */
+    bool hold; /**< A second after the first select, still nothing more: ask to keep holding. */
+    uint32_t watched; /**< Filters the scan can tell, or a tag's settled: others are dotted. */
     uint16_t hits[ScoutFilterCount]; /**< For a tag: non-zero = the filter caught it. */
 } ScoutScanStatus;
 

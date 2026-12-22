@@ -203,7 +203,7 @@ static void scout_scan_draw(Canvas* canvas, void* data) {
         snprintf(line, sizeof(line), "Polls: %u", status->polls);
         canvas_draw_str(canvas, SCOUT_TEXT_X, 37, line);
         snprintf(line, sizeof(line), "Frames: %lu", status->frames);
-        canvas_draw_str(canvas, SCOUT_TEXT_X, 46, line);
+        canvas_draw_str(canvas, SCOUT_TEXT_X, 46, status->hold ? "Keep holding" : line);
     }
 
     // The chips share the row: each gets its label's width and an even share of the rest, the
@@ -324,7 +324,7 @@ void scout_scan_set_tag(ScoutScan* scan, ScoutReader reader, const char* uid) {
 // Field by field: memcmp would also compare padding
 static bool scout_scan_status_equal(const ScoutScanStatus* a, const ScoutScanStatus* b) {
     return a->state == b->state && a->polls == b->polls && a->frames == b->frames &&
-           a->dropped == b->dropped && a->watched == b->watched &&
+           a->dropped == b->dropped && a->hold == b->hold && a->watched == b->watched &&
            memcmp(a->hits, b->hits, sizeof(a->hits)) == 0;
 }
 

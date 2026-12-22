@@ -30,11 +30,12 @@ typedef enum {
     FilterScoutPageOther = ScoutFilterCount,
     FilterScoutPageTags, /**< One page per ScoutReader, from here. */
     FilterScoutPageAbout = FilterScoutPageTags + ScoutReaderCount,
+    FilterScoutPageUid, /**< Readers that stop at the UID. */
 } FilterScoutPage;
 
 /** Detail scene state: the page, plus this flag to add what the last scan found. */
 #define FILTER_SCOUT_PAGE_WITH_SCAN (0x100U)
-_Static_assert(FilterScoutPageAbout < FILTER_SCOUT_PAGE_WITH_SCAN, "pages stay below the flag");
+_Static_assert(FilterScoutPageUid < FILTER_SCOUT_PAGE_WITH_SCAN, "pages stay below the flag");
 /** Detail scene state for a tag's page: this flag plus its index in scout_kb_blanks. */
 #define FILTER_SCOUT_PAGE_BLANK (0x200U)
 /** Detail scene state for Test tag's results: this flag plus a filter, or FilterScoutPageOther
@@ -77,6 +78,7 @@ typedef struct {
     // its reader; Again takes the Readers scene state
     ScoutTagTest tag;
     uint32_t last_command_tick;
+    uint32_t first_poll_tick; // the first select, or now until it comes
     bool scan_done; // the reader is done: emulation stopped, the screen waits for OK
     uint8_t phase;
 } FilterScoutApp;

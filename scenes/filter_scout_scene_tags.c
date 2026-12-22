@@ -21,6 +21,7 @@ static bool filter_scout_scene_tags_blocker(const ScoutRules* rules, char* text,
     case ScoutVerdictMissedFrames:
         snprintf(text, size, "Missed %lu frames.\nScan again for advice.", rules->dropped);
         return true;
+    case ScoutVerdictStoppedAtUid:
     case ScoutVerdictOk:
         break;
     }
@@ -36,6 +37,11 @@ static void filter_scout_scene_tags_footer(
     uint32_t checks,
     char* footer,
     size_t size) {
+    // No filter is known: if the UID isn't enough, the reader may run any on a tag it wants
+    if(scout_rules_verdict(rules) == ScoutVerdictStoppedAtUid) {
+        strlcpy(footer, "Only if the UID is enough", size);
+        return;
+    }
     const uint32_t found = scout_rules_found(rules);
     const uint32_t shown = checks & ~(SCOUT_FILTERS_DATA & ~found);
     footer[0] = '\0';
