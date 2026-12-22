@@ -58,7 +58,33 @@ In the **Simulation** mode you have to know a little bit more - like the name of
 
 ## Other information
 
-The list of supported protocols is in **Info**.
+The list of supported protocols is in **Info**, and also below.
 
-In the near future, the TPMS Editor will support showing signals that were not decoded, which should help catching sensor data in a car where this does not work yet. Most likely this will also need recompiling just for debugging purposes, as it then needs bigger memory buffers to store undecoded data. Also, some of this is just noise, like weather station info, so this will likely not be usable in an everyday scenario.
+Since version 4.5.4 TPMS Editor has a switch to "Debug Unknown", meaning it shows and saves datagrams it could not decode. This could be used for helping to get data for sensors in a car where this does not work yet. With two notes: one, this should be done in an area, where you don't expect much RF noise (weather station info, other cars), and two, TPMS Editor should be compiled with TPMS_RAWBITS_BUF 256 (or even 512), as usually 128 is not enough to save all the stream including preamble etc (in the saved file, the original length is shown as "PressureKPa", so you can judge if the raw buffer was big enough for the RawPayload to show all the stream).
 
+## Supported Protocols
+
+LF triggering may also be known as activating, relearning, wakeup (waking up) etc.
+RF read is usually 433.92 or 315 MHz, it does not matter for the protocols itself
+
+| Protocol			| Confirmed by RF read	| Tested LF trigger/wakeup	| Comments 			|
+| :------			| :---:			| :---:				| :---				|
+| Renault			| yes			| yes (EL-50448)		| Nissan as well		|
+| Pacific C210/Toyoto		| yes			|				|				|
+| Schrader 			| yes			|				| Opel				|
+| Schrader EG53MA4 		| yes			|				| Opel				|
+| VDO PSA/FCA			| yes			| yes (EL-50449)		| Citroën, Fiat, Jeep etc	|
+| Ford				| yes			| yes (EL-50449)		| Schrader, pre and post 2017	|
+| BMW Gen2/3			| yes			|				| a single catch as for now...	|
+| Elantra/Honda			|			|				|				|
+| Hyundai VDO			| yes			|				|				|
+| Truck Solar			|			|				|				|
+| Renault 0435R			| yes			| yes (EL-50448)		|				|
+| Honda TRW			|			|				|				|
+| Porsche			|			|				|				|
+| Kia				|			|				|				|
+| Pacific PMV-107J		|			|				|				|
+| VDO TG1C/Abarth		| yes			|				|				|
+| Schenzen Q85			|			|				|				|
+| Mercedes Sprinter		|			|				|				|
+| Nissan PMV-C811		| yes		|				| Inifiniti, Leaf		|
