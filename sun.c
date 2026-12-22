@@ -63,6 +63,7 @@ static double equation_of_time(double t) {
     return degrees(result) * 4.0L;
 }
 
+/* Convert local calendar time to Julian Day using the selected UTC offset. */
 static double julian_day(const SunDateTime* local_time, int utc_offset) {
     int year = local_time->year;
     int month = local_time->month;
@@ -85,6 +86,7 @@ double sun_normalize_angle(double angle) {
     return result < 0.0L ? result + 360.0L : result;
 }
 
+/* The arrow points at the Sun, so north is the opposite angular offset. */
 double sun_north_angle_on_screen(double sun_azimuth, double screen_angle) {
     return sun_normalize_angle(screen_angle - sun_azimuth);
 }
@@ -118,6 +120,7 @@ void sun_datetime_from_unix(int64_t timestamp, SunDateTime* date_time) {
     date_time->day = day;
 }
 
+/* Solar noon is south in the northern hemisphere and north in the southern one. */
 SunPosition sun_approximate_position(const SunDateTime* local_time, bool northern_hemisphere) {
     double hour = local_time->hour + local_time->minute / 60.0L +
                   local_time->second / 3600.0L;
@@ -132,6 +135,7 @@ SunPosition sun_approximate_position(const SunDateTime* local_time, bool norther
     return position;
 }
 
+/* NOAA solar position: declination and equation of time determine the hour angle. */
 SunPosition sun_calculate(
     const SunDateTime* local_time,
     int utc_offset,
