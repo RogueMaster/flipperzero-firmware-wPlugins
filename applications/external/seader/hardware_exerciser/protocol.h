@@ -48,6 +48,7 @@ typedef enum {
     HxOpcodeGetCaps = 0x02,
     HxOpcodeGetStatus = 0x03,
     HxOpcodeGetBoardSnapshot = 0x04,
+    HxOpcodeGetChargerSnapshot = 0x05,
     HxOpcodeHf14aScan = 0x10,
     HxOpcodeHf14aTxRx = 0x11,
     HxOpcodeHf15693Scan = 0x20,

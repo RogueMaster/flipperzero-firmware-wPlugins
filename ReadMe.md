@@ -225,7 +225,6 @@ This software is for experimental purposes only and is not meant for any illegal
 - UL: Menu Styles: [Add the Snowfall style to the Main and Game menus (By ANTONiO-eagle)](https://github.com/DarkFlippers/unleashed-firmware/pull/1315)
 - Updated: [Filter Scout v1.8 (By mishamyte)](https://github.com/DarkFlippers/filter-scout)
 - Updated: [RS41 Tracker v1.2 (By yeckel)](https://github.com/yeckel/RS41flipper) [Add Auto Hunt for RS41 sondes and 10 kHz manual tuning (By s1lviu)](https://github.com/yeckel/RS41flipper/pull/1)
-- Updated: [NFC Seader v5.0 (By bettse)](https://github.com/bettse/seader)
 - Updated: [5Ghost Wifi Lab v3.0 (By pingequalab)](https://github.com/pingequalab/5ghost-wifi-lab)
 - Updated: [App Grid v2.0: Add Flow layout, selection markers and scrolling labels to the standalone app. (By Kookiejarz)](https://github.com/Kookiejarz/flipper-app-grid/commit/3d0c3d1ae9cbafb78da78ffa17a66bfda654cdef)
 - Added: [FZ WiFi Companion v0.35 (By securecodelabs)](https://github.com/securecodelabs/fz-wifi-companion) `Req: ESP32-S2 Wi-Fi Developer Board V1`
@@ -256,6 +255,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - Added: [Text Editor v2.3 (By Rodov)](https://github.com/Rodov/FlipperZero-Text_Editor)
 - Updated: [MIDI Player v0.2 (By Aspenini)](https://github.com/Aspenini/Flipper-Zero-MIDI-Player)
 - Added: [Part 107 Flashcards v1.5 (By LordMoldy)](https://github.com/LordMoldy/part107-flashcards) - FAA Part 107 drone exam study
+- Updated: [NFC Seader v5.0 (By bettse)](https://github.com/bettse/seader)
 
 <a name="release"></a>
 

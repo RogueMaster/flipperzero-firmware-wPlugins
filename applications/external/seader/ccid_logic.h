@@ -55,7 +55,43 @@ typedef enum {
 } SeaderCcidDataRoute;
 
 uint8_t seader_ccid_sequence_advance(uint8_t* sequence);
-bool seader_ccid_retry_slot_status(uint8_t* retries, bool has_sam);
+
+/* What a slot turned out to hold while the reader was searched for a SAM. */
+typedef enum {
+    SeaderCcidSlotEmpty,
+    SeaderCcidSlotMute, /* a card that would not answer, or a reader error for the slot */
+    SeaderCcidSlotOtherCard, /* a card with an ATR that is not a SAM's */
+} SeaderCcidSlotOutcome;
+
+typedef enum {
+    SeaderCcidScanQuery, /* ask `slot` for its status, after a pause when `pause` is set */
+    SeaderCcidScanMissing,
+    SeaderCcidScanWrong,
+} SeaderCcidScanStep;
+
+typedef struct {
+    bool active;
+    uint8_t slot;
+    uint8_t passes_left;
+    bool card_seen;
+    bool other_card;
+    bool pause;
+    bool card_arrived;
+    uint8_t restarts_left;
+} SeaderCcidSlotScan;
+
+/* Every slot is asked in order, whatever the one before it held. Empty slots are asked
+   once more, because the reader can still be detecting a card just after power-up. */
+void seader_ccid_slot_scan_begin(SeaderCcidSlotScan* scan);
+/* The reader reported a card going in. During a search the notice belongs to the search,
+   which starts over once the reply it is waiting for has come: a reader just powered
+   reports its card late, and a second command sent while it works on one is lost.
+   Returns false when no search is running and the caller acts on the notice itself. */
+bool seader_ccid_slot_scan_card_in(SeaderCcidSlotScan* scan);
+SeaderCcidScanStep seader_ccid_slot_scan_next(
+    SeaderCcidSlotScan* scan,
+    SeaderCcidSlotOutcome outcome,
+    uint8_t slot_count);
 bool seader_ccid_payload_fits_frame(size_t payload_len, size_t uart_buf_size, size_t header_len);
 bool seader_ccid_data_in_scratchpad(
     const uint8_t* tx_buf,

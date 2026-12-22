@@ -2,42 +2,6 @@
 
 #include "board_power_lifecycle.h"
 
-static MunitResult test_acquire_plan_when_otg_is_off(
-    const MunitParameter params[],
-    void* fixture) {
-    (void)params;
-    (void)fixture;
-
-    SeaderBoardPowerAcquirePlan plan = seader_board_power_plan_acquire(false);
-    munit_assert_true(plan.should_enable_otg);
-    munit_assert_true(plan.owns_otg);
-    return MUNIT_OK;
-}
-
-static MunitResult test_acquire_plan_when_otg_is_already_on(
-    const MunitParameter params[],
-    void* fixture) {
-    (void)params;
-    (void)fixture;
-
-    SeaderBoardPowerAcquirePlan plan = seader_board_power_plan_acquire(true);
-    munit_assert_false(plan.should_enable_otg);
-    munit_assert_false(plan.owns_otg);
-    return MUNIT_OK;
-}
-
-static MunitResult test_disable_owned_otg_only_when_still_enabled(
-    const MunitParameter params[],
-    void* fixture) {
-    (void)params;
-    (void)fixture;
-
-    munit_assert_true(seader_board_should_disable_owned_otg(true, true));
-    munit_assert_false(seader_board_should_disable_owned_otg(true, false));
-    munit_assert_false(seader_board_should_disable_owned_otg(false, true));
-    return MUNIT_OK;
-}
-
 static MunitResult test_power_available_when_usb_vbus_is_already_present(
     const MunitParameter params[],
     void* fixture) {
@@ -174,24 +138,6 @@ static MunitResult test_status_labels(const MunitParameter params[], void* fixtu
 }
 
 static MunitTest test_board_power_lifecycle_cases[] = {
-    {(char*)"/acquire-otg-off",
-     test_acquire_plan_when_otg_is_off,
-     NULL,
-     NULL,
-     MUNIT_TEST_OPTION_NONE,
-     NULL},
-    {(char*)"/acquire-otg-on",
-     test_acquire_plan_when_otg_is_already_on,
-     NULL,
-     NULL,
-     MUNIT_TEST_OPTION_NONE,
-     NULL},
-    {(char*)"/disable-owned-otg",
-     test_disable_owned_otg_only_when_still_enabled,
-     NULL,
-     NULL,
-     MUNIT_TEST_OPTION_NONE,
-     NULL},
     {(char*)"/power-available-with-vbus",
      test_power_available_when_usb_vbus_is_already_present,
      NULL,

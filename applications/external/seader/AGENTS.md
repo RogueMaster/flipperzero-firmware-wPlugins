@@ -13,7 +13,8 @@
 - Engineering guides live in `docs/engineering/`. Start with `HOST_TESTING.md`
   for test boundaries, `MEMORY_OPTIMIZATION.md` for measured RAM budgets,
   `RESOURCE_INSTRUMENTATION.md` for crash and memory probes,
-  `USB_TEST_MODE.md` for replay, and `UHF_QT_POWER.md` for tag recovery.
+  `USB_TEST_MODE.md` for replay, `UHF_QT_POWER.md` for tag recovery, and
+  `BOARD_BRINGUP.md` for each board's power, straps, slots, and start-up states.
   Keep implemented plans out of the repository. Keep the root for the project
   overview and this development entry point.
 

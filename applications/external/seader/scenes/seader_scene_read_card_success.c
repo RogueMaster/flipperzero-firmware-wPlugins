@@ -64,7 +64,7 @@ void seader_scene_read_card_success_on_enter(void* context) {
         if(seader->hf_read_failure_reason == SeaderHfReadFailureReasonSamTimeout ||
            seader->hf_read_failure_reason == SeaderHfReadFailureReasonProtocolError) {
             seader_t_1_reset(seader->uart);
-            seader_ccid_check_for_sam(seader->uart);
+            furi_thread_flags_set(furi_thread_get_id(seader->uart->thread), WorkerEvtSamCheck);
         }
     }
 

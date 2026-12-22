@@ -40,6 +40,7 @@ LIMITS = {
         "plugin_uhf_scan": 24 * 1024,
         "plugin_usb_sam_reader": 5 * 1024,
         "plugin_wiegand": 2 * 1024,
+        "plugin_board_bringup": 2 * 1024,
     },
     "diagnostic": {"seader": 90 * 1024},
 }

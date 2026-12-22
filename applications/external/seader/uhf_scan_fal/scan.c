@@ -205,6 +205,26 @@ static void scan_format_hex(char* out, size_t cap, const uint8_t* bytes, size_t 
     out[length * 2U] = '\0';
 }
 
+// Eight bytes to a line, each line continuing where the last one stopped. A value of up
+// to 16 bytes keeps the roomy two-line layout; a longer one takes four tighter lines.
+static void scan_draw_value(Canvas* canvas, const uint8_t* bytes, size_t length, bool tid) {
+    char value[17];
+    bool tight = length > 16U;
+    uint8_t y = tight ? (tid ? 28U : 20U) : (tid ? 43U : 27U);
+    for(size_t offset = 0; offset < length && offset < 32U; offset += 8U) {
+        scan_format_hex(value, sizeof(value), bytes + offset, length - offset);
+        canvas_draw_str(canvas, 2, y, value);
+        y += tight ? 8U : (tid ? 11U : 12U);
+    }
+}
+
+// Flipper's malloc halts the device when the heap is exhausted, so ask before taking.
+static void* scan_try_alloc(size_t size) {
+    void* memory = memmgr_heap_get_max_free_block() < size ? NULL : malloc(size);
+    if(memory) memset(memory, 0, size);
+    return memory;
+}
+
 static void scan_draw(Canvas* canvas, void* context) {
     const ScanModel* model = context;
     char line[36];
@@ -291,29 +311,17 @@ static void scan_draw(Canvas* canvas, void* context) {
             }
         } else if(model->state == ScanUiTid || model->show_tid) {
             if(model->tid_len) {
-                canvas_draw_str(canvas, 2, 31, "TID:");
-                size_t n = model->tid_len < 8U ? model->tid_len : 8U;
-                scan_format_hex(value, sizeof(value), model->tid, n);
-                canvas_draw_str(canvas, 2, 43, value);
-                if(model->tid_len > 8U) {
-                    scan_format_hex(value, sizeof(value), model->tid + model->tid_len - 8U, 8U);
-                    canvas_draw_str(canvas, 2, 54, value);
-                }
+                canvas_draw_str(canvas, 2, model->tid_len > 16U ? 20 : 31, "TID:");
+                scan_draw_value(canvas, model->tid, model->tid_len, true);
             } else {
                 canvas_draw_str(
                     canvas, 2, 34, model->tid_failed ? "TID read failed" : "TID not read yet");
             }
         } else if(model->epc_len) {
-            size_t n = model->epc_len < 8U ? model->epc_len : 8U;
-            scan_format_hex(value, sizeof(value), model->epc, n);
-            canvas_draw_str(canvas, 2, 27, value);
-            if(model->epc_len > 8U) {
-                scan_format_hex(value, sizeof(value), model->epc + model->epc_len - 8U, 8U);
-                canvas_draw_str(canvas, 2, 39, value);
-            }
+            scan_draw_value(canvas, model->epc, model->epc_len, false);
             snprintf(
                 line, sizeof(line), "%lu reads  RSSI %d", (unsigned long)model->count, model->rssi);
-            canvas_draw_str(canvas, 2, 52, line);
+            canvas_draw_str(canvas, 2, model->epc_len > 16U ? 53 : 52, line);
         } else {
             canvas_draw_str(canvas, 2, 35, "No tags found");
         }
@@ -1157,11 +1165,13 @@ static void scan_list_actions(Scan* scan) {
 static int32_t scan_worker(void* context) {
     Scan* scan = context;
     scan_trace_heap("worker start");
-    scan->table = malloc(sizeof(SeaderUhfScanTable));
+    scan->table = scan_try_alloc(sizeof(SeaderUhfScanTable));
     scan_trace_heap("after table alloc");
-    seader_uhf_scan_table_init(scan->table);
+    if(scan->table) seader_uhf_scan_table_init(scan->table);
     scan->notifications = furi_record_open(RECORD_NOTIFICATION);
-    if(!scan_begin_storage(scan)) {
+    if(!scan->table) {
+        scan_set_error(scan, "Out of memory");
+    } else if(!scan_begin_storage(scan)) {
         scan_set_error(scan, "SD card unavailable");
     } else if(scan->recovered) {
         // A key pressed before the prompt appeared must not answer it, nor cancel what
@@ -1210,8 +1220,8 @@ static void* scan_alloc(
     SeaderUhfScanExitCallback rf_fault_callback,
     void* context) {
     if(!settings || !callback) return NULL;
-    Scan* scan = malloc(sizeof(Scan));
-    memset(scan, 0, sizeof(*scan));
+    Scan* scan = scan_try_alloc(sizeof(Scan));
+    if(!scan) return NULL;
     scan->ordinary = *settings;
     scan->scan_settings = *settings;
     seader_uhf_settings_scan_profile(&scan->scan_settings);

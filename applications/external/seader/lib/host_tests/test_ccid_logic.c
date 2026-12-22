@@ -294,26 +294,118 @@ static MunitResult test_control_frame_size_includes_transport_header(
     return MUNIT_OK;
 }
 
-static MunitResult test_slot_status_retry_does_not_underflow(
-    const MunitParameter params[], void* fixture) {
+static SeaderCcidScanStep scan_step(SeaderCcidSlotScan* scan, SeaderCcidSlotOutcome outcome) {
+    return seader_ccid_slot_scan_next(scan, outcome, 2U);
+}
+
+/* SAM in the second slot: the first slot's card, empty holder or mute card must not end the
+   search. Before this the search stopped at the first slot unless it was empty. */
+static MunitResult
+    test_slot_scan_reaches_second_slot(const MunitParameter params[], void* fixture) {
     (void)params;
     (void)fixture;
-    uint8_t retries = 2U;
-    munit_assert_true(seader_ccid_retry_slot_status(&retries, false));
-    munit_assert_uint8(retries, ==, 1U);
-    munit_assert_false(seader_ccid_retry_slot_status(&retries, false));
-    munit_assert_uint8(retries, ==, 1U);
-    retries = 0U;
-    munit_assert_false(seader_ccid_retry_slot_status(&retries, false));
-    munit_assert_uint8(retries, ==, 0U);
-    retries = 2U;
-    munit_assert_false(seader_ccid_retry_slot_status(&retries, true));
-    munit_assert_uint8(retries, ==, 2U);
+    static const SeaderCcidSlotOutcome first[] = {
+        SeaderCcidSlotEmpty, SeaderCcidSlotMute, SeaderCcidSlotOtherCard};
+    for(size_t i = 0; i < 3U; i++) {
+        SeaderCcidSlotScan scan;
+        seader_ccid_slot_scan_begin(&scan);
+        munit_assert_true(scan.active);
+        munit_assert_uint8(scan.slot, ==, 0U);
+        munit_assert_int(scan_step(&scan, first[i]), ==, SeaderCcidScanQuery);
+        munit_assert_uint8(scan.slot, ==, 1U);
+        munit_assert_false(scan.pause);
+    }
+    return MUNIT_OK;
+}
+
+static MunitResult test_slot_scan_empty_reader_is_asked_twice(
+    const MunitParameter params[],
+    void* fixture) {
+    (void)params;
+    (void)fixture;
+    SeaderCcidSlotScan scan;
+    seader_ccid_slot_scan_begin(&scan);
+    munit_assert_int(scan_step(&scan, SeaderCcidSlotEmpty), ==, SeaderCcidScanQuery);
+    // Both empty: one more pass after a pause, starting at the first slot again.
+    munit_assert_int(scan_step(&scan, SeaderCcidSlotEmpty), ==, SeaderCcidScanQuery);
+    munit_assert_true(scan.pause);
+    munit_assert_uint8(scan.slot, ==, 0U);
+    munit_assert_int(scan_step(&scan, SeaderCcidSlotEmpty), ==, SeaderCcidScanQuery);
+    munit_assert_false(scan.pause);
+    munit_assert_uint8(scan.slot, ==, 1U);
+    munit_assert_int(scan_step(&scan, SeaderCcidSlotEmpty), ==, SeaderCcidScanMissing);
+    munit_assert_false(scan.active);
+    return MUNIT_OK;
+}
+
+static MunitResult
+    test_slot_scan_reports_what_it_found(const MunitParameter params[], void* fixture) {
+    (void)params;
+    (void)fixture;
+    SeaderCcidSlotScan scan;
+    // A card that is not a SAM anywhere: "unsupported", with no second pass.
+    seader_ccid_slot_scan_begin(&scan);
+    munit_assert_int(scan_step(&scan, SeaderCcidSlotOtherCard), ==, SeaderCcidScanQuery);
+    munit_assert_int(scan_step(&scan, SeaderCcidSlotEmpty), ==, SeaderCcidScanWrong);
+    seader_ccid_slot_scan_begin(&scan);
+    munit_assert_int(scan_step(&scan, SeaderCcidSlotEmpty), ==, SeaderCcidScanQuery);
+    munit_assert_int(scan_step(&scan, SeaderCcidSlotOtherCard), ==, SeaderCcidScanWrong);
+    // A mute card has had its cold reset: it is not asked again, and it is not "unsupported".
+    seader_ccid_slot_scan_begin(&scan);
+    munit_assert_int(scan_step(&scan, SeaderCcidSlotMute), ==, SeaderCcidScanQuery);
+    munit_assert_int(scan_step(&scan, SeaderCcidSlotEmpty), ==, SeaderCcidScanMissing);
+    munit_assert_false(scan.active);
+    // A reader with one slot.
+    seader_ccid_slot_scan_begin(&scan);
+    munit_assert_int(
+        seader_ccid_slot_scan_next(&scan, SeaderCcidSlotEmpty, 1U), ==, SeaderCcidScanQuery);
+    munit_assert_true(scan.pause);
+    munit_assert_int(
+        seader_ccid_slot_scan_next(&scan, SeaderCcidSlotEmpty, 1U), ==, SeaderCcidScanMissing);
+    return MUNIT_OK;
+}
+
+/* Flippermeister on battery, bridge just powered: slot 1 reads empty, then the bridge
+   reports the card while slot 2 is being asked (rx 50 03), and slot 1 then reads present.
+   Powering the slot from the notice went unanswered and left the search stalled. */
+static MunitResult
+    test_slot_scan_card_reported_mid_search(const MunitParameter params[], void* fixture) {
+    (void)params;
+    (void)fixture;
+    SeaderCcidSlotScan scan;
+    seader_ccid_slot_scan_begin(&scan);
+    munit_assert_int(
+        seader_ccid_slot_scan_next(&scan, SeaderCcidSlotEmpty, 2U), ==, SeaderCcidScanQuery);
+    munit_assert_uint8(scan.slot, ==, 1U);
+    // the search keeps the notice for itself
+    munit_assert_true(seader_ccid_slot_scan_card_in(&scan));
+    munit_assert_int(
+        seader_ccid_slot_scan_next(&scan, SeaderCcidSlotEmpty, 2U), ==, SeaderCcidScanQuery);
+    munit_assert_uint8(scan.slot, ==, 0U);
+    munit_assert_true(scan.pause);
+    munit_assert_true(scan.active);
+
+    // a contact that keeps bouncing does not keep the search alive for ever
+    unsigned queries = 0U;
+    while(scan.active && queries < 100U) {
+        munit_assert_true(seader_ccid_slot_scan_card_in(&scan));
+        if(seader_ccid_slot_scan_next(&scan, SeaderCcidSlotEmpty, 2U) != SeaderCcidScanQuery)
+            break;
+        queries++;
+    }
+    munit_assert_false(scan.active);
+    munit_assert_uint(queries, <, 20U);
+
+    // with no search running the notice is the caller's to act on
+    munit_assert_false(seader_ccid_slot_scan_card_in(&scan));
     return MUNIT_OK;
 }
 
 static MunitTest test_ccid_cases[] = {
-    {(char*)"/slot-status/no-retry-underflow", test_slot_status_retry_does_not_underflow, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {(char*)"/slot-scan/card-reported-mid-search", test_slot_scan_card_reported_mid_search, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {(char*)"/slot-scan/reaches-second-slot", test_slot_scan_reaches_second_slot, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {(char*)"/slot-scan/empty-reader-asked-twice", test_slot_scan_empty_reader_is_asked_twice, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {(char*)"/slot-scan/reports-what-it-found", test_slot_scan_reports_what_it_found, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/response/current-extension-policy", test_reply_policy_keeps_only_current_extension, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/frame/rx-bounds-and-nak", test_sec1210_rx_bounds_and_nak, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {(char*)"/atr/sec1210-t1-parameters",

@@ -55,6 +55,8 @@ App(
         "*.c",
         "aeabi_uldivmod.sx",
         "!hf_interface_fal",
+        "!board_bringup_fal",
+        "!board_bringup_logic.c",
         "!loclass_fal",
         "!uhf_interface_fal",
         "!uhf_settings_fal",
@@ -111,6 +113,20 @@ App(
         "snmp_response_view.c",
         "uhf_snmp_probe.c",
         "uhf_tag_config_view.c",
+    ],
+    fal_embedded=True,
+)
+
+App(
+    appid="plugin_board_bringup",
+    cdefines=retail_log_defines,
+    apptype=FlipperAppType.PLUGIN,
+    entry_point="plugin_board_bringup_ep",
+    requires=["seader"],
+    sources=[
+        "board_bringup_fal/bringup.c",
+        "board_bringup_logic.c",
+        "board_identity.c",
     ],
     fal_embedded=True,
 )
