@@ -1,0 +1,14 @@
+App(
+    appid="bambu_spool",
+    name="Spool Reader for Bambu",
+    apptype=FlipperAppType.EXTERNAL,
+    targets=["f7"],
+    entry_point="bambu_spool_app",
+    stack_size=4 * 1024,
+    fap_icon="bambu_spool_10px.png",
+    fap_category="NFC",
+    fap_author="alustig",
+    fap_weburl="https://github.com/alustig/flipper-spool-reader-for-bambu",
+    fap_version="1.0",
+    fap_description="Shows a Bambu Lab spool's filament type and color from its RFID tag",
+)

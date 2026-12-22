@@ -10,7 +10,9 @@ def tiny_crypto(app_root):
     header = (app_root / "tc_user_config.h").read_text(encoding="utf-8")
     digest = hashlib.sha256(contents.encode("utf-8")).hexdigest()
     if f'#define TC_MANIFEST_SHA256 "{digest}"' not in header.splitlines():
-        raise ValueError("tiny_crypto_c manifest mismatch. Regenerate the manifest and headers together.")
+        raise ValueError(
+            "tiny_crypto_c manifest mismatch. Regenerate the manifest and headers together."
+        )
     config = json.loads(contents)
     # SCons accepts a tuple for each macro and its value.
     defines = [tuple(pair) for pair in config["cdefines"]]

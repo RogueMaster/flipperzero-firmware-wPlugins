@@ -230,6 +230,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [App Grid v2.0: Add Flow layout, selection markers and scrolling labels to the standalone app. (By Kookiejarz)](https://github.com/Kookiejarz/flipper-app-grid/commit/3d0c3d1ae9cbafb78da78ffa17a66bfda654cdef)
 - Added: [FZ WiFi Companion v0.35 (By securecodelabs)](https://github.com/securecodelabs/fz-wifi-companion) `Req: ESP32-S2 Wi-Fi Developer Board V1`
 - Added: [Real Doom v1.0 (By HedgDifuse)](https://github.com/HedgDifuse/flipper-doom)
+- Added: [Spool Reader for Bambu v1.0 (By alustig)](https://github.com/alustig/flipper-spool-reader-for-bambu)
 
 <a name="release"></a>
 
@@ -1242,6 +1243,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [SPI Mem Manager v1.5 (By drunkbatya)-OFW](https://github.com/flipperdevices/flipperzero-good-faps/tree/dev/spi_mem_manager) | `GPIO/Debug` |
 | [SPI Terminal v0.4 (By janwiesemann)](https://github.com/janwiesemann/flipper-spi-terminal) | `GPIO` |
 | [Spindle Calculator v1.0 (By Minto97)](https://github.com/Minto97/spindle-calc-flipper) | `Tools` |
+| [Spool Reader for Bambu v1.0 (By alustig)](https://github.com/alustig/flipper-spool-reader-for-bambu) | `NFC` |
 | [SSD1306 Test v1.1 (By martinbogo)](https://github.com/martinbogo/ssd1306_test) `Req: SSD1306` | `GPIO` |
 | [SSH Runner v0.3 (By SeanChangX)](https://github.com/SeanChangX/flipper-ssh-runner) `Req: ESP32-S3 + W5500 with SSH Runner firmware` - SSH keys stored on the Flipper SD card. | `GPIO/ESP32` |
 | [Staff Time Clock v2.16 (By vladpereverzyev)](https://github.com/vladpereverzyev/flipper-staff-time-clock) | `Tools` |
