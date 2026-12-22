@@ -61,7 +61,10 @@ bool fm_set_music(FlipperModel* fm, int mode);
 /* Rebuild the outgoing blocks with this trainer class picture (0 clears it). */
 bool fm_set_sprite(FlipperModel* fm, uint8_t trainer_class);
 /* Replay: use these blocks for the next battle (and keep using them). */
-void fm_set_blocks(FlipperModel* fm, const uint8_t rn[PKB_RN_BLOCK_LEN],
-                   const uint8_t party[PKB_PARTY_BLOCK_LEN], const uint8_t patch[PKB_PATCH_BLOCK_LEN]);
+void fm_set_blocks(
+    FlipperModel* fm,
+    const uint8_t rn[PKB_RN_BLOCK_LEN],
+    const uint8_t party[PKB_PARTY_BLOCK_LEN],
+    const uint8_t patch[PKB_PATCH_BLOCK_LEN]);
 /* Main-loop tick, as battle_tick() on the device. */
 void fm_tick(FlipperModel* fm, uint32_t now_ms);

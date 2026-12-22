@@ -38,7 +38,8 @@ static void on_exec(GB_gameboy_t* gb, uint16_t addr, uint8_t opcode) {
     if(!(h->hook_map[addr >> 3] & (1u << (addr & 7)))) return;
     uint8_t bank = addr < 0x4000 ? 0 : gbh_rom_bank(h);
     for(int i = 0; i < h->nhooks; i++) {
-        if(h->hooks[i].addr == addr && h->hooks[i].bank == bank) h->hooks[i].fn(h, h->hooks[i].ctx);
+        if(h->hooks[i].addr == addr && h->hooks[i].bank == bank)
+            h->hooks[i].fn(h, h->hooks[i].ctx);
     }
 }
 
@@ -92,7 +93,8 @@ bool gbh_load_battery(Gbh* h, const char* path) {
         rtc[16] &= 0x01;
         rtc[36] &= 0x01;
         uint64_t now = (uint64_t)time(NULL);
-        for(int i = 0; i < 8; i++) rtc[40 + i] = (uint8_t)(now >> (8 * i));
+        for(int i = 0; i < 8; i++)
+            rtc[40 + i] = (uint8_t)(now >> (8 * i));
     }
     if(ok) GB_load_battery_from_buffer(h->gb, buf, (size_t)len);
     free(buf);
@@ -133,11 +135,13 @@ unsigned gbh_step(Gbh* h) {
 
 void gbh_run_frame(Gbh* h) {
     uint64_t f = h->frames;
-    while(h->frames == f) gbh_step(h);
+    while(h->frames == f)
+        gbh_step(h);
 }
 
 void gbh_run_frames(Gbh* h, unsigned n) {
-    while(n--) gbh_run_frame(h);
+    while(n--)
+        gbh_run_frame(h);
 }
 
 void gbh_set_rendering(Gbh* h, bool on) {
@@ -153,7 +157,8 @@ static uint8_t* mem_ptr(Gbh* h, uint8_t bank, uint16_t addr) {
     size_t size;
     uint16_t cur;
     if(addr >= 0xC000 && addr < 0xD000) {
-        return (uint8_t*)GB_get_direct_access(h->gb, GB_DIRECT_ACCESS_RAM, &size, &cur) + (addr - 0xC000);
+        return (uint8_t*)GB_get_direct_access(h->gb, GB_DIRECT_ACCESS_RAM, &size, &cur) +
+               (addr - 0xC000);
     }
     if(addr >= 0xD000 && addr < 0xE000) {
         uint8_t* ram = GB_get_direct_access(h->gb, GB_DIRECT_ACCESS_RAM, &size, &cur);
@@ -161,7 +166,8 @@ static uint8_t* mem_ptr(Gbh* h, uint8_t bank, uint16_t addr) {
         return ram + bank * 0x1000 + (addr - 0xD000);
     }
     if(addr >= 0xFF80 && addr < 0xFFFF) {
-        return (uint8_t*)GB_get_direct_access(h->gb, GB_DIRECT_ACCESS_HRAM, &size, &cur) + (addr - 0xFF80);
+        return (uint8_t*)GB_get_direct_access(h->gb, GB_DIRECT_ACCESS_HRAM, &size, &cur) +
+               (addr - 0xFF80);
     }
     return NULL;
 }
@@ -244,7 +250,8 @@ bool gbh_write_ppm(Gbh* h, const char* path) {
     if(!f) return false;
     fprintf(f, "P6\n%d %d\n255\n", GBH_W, GBH_H);
     for(int i = 0; i < GBH_W * GBH_H; i++) {
-        uint8_t rgb[3] = {(uint8_t)(h->pixels[i] >> 16), (uint8_t)(h->pixels[i] >> 8), (uint8_t)h->pixels[i]};
+        uint8_t rgb[3] = {
+            (uint8_t)(h->pixels[i] >> 16), (uint8_t)(h->pixels[i] >> 8), (uint8_t)h->pixels[i]};
         fwrite(rgb, 1, 3, f);
     }
     fclose(f);

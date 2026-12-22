@@ -27,8 +27,10 @@ static void init_moves(void) {
         if(pkb_engine_move_filter(NULL, (uint8_t)m)) supported_moves[num_supported++] = (uint8_t)m;
     }
     for(unsigned i = 1; i < 0xFF; i++) {
-        if(pb_item_held_effect[i - 1][0]) effect_items[num_effect_items++] = (uint8_t)i;
-        else other_items[num_other_items++] = (uint8_t)i;
+        if(pb_item_held_effect[i - 1][0])
+            effect_items[num_effect_items++] = (uint8_t)i;
+        else
+            other_items[num_other_items++] = (uint8_t)i;
     }
 }
 
@@ -57,7 +59,8 @@ static void fuzz_mon(PkbPolicyRng* rng, uint8_t species, uint8_t mon[PKB_PARTY_S
         do {
             m = supported_moves[pkb_policy_rng_below(rng, num_supported)];
             dup = false;
-            for(unsigned j = 0; j < i; j++) dup |= mon[MON_MOVES + j] == m;
+            for(unsigned j = 0; j < i; j++)
+                dup |= mon[MON_MOVES + j] == m;
         } while(dup);
         mon[MON_MOVES + i] = m;
         uint8_t pp = pb_moves[m - 1].pp;
@@ -82,7 +85,8 @@ static void fuzz_mon(PkbPolicyRng* rng, uint8_t species, uint8_t mon[PKB_PARTY_S
     const uint8_t dv[6] = {hp_dv, atk, def, spd, spc, spc};
     const uint16_t sx[6] = {exp[0], exp[1], exp[2], exp[3], exp[4], exp[4]};
     uint16_t stats[6];
-    for(int i = 0; i < 6; i++) stats[i] = pkb_calc_stat(base->stats[i], dv[i], sx[i], true, level, i == 0);
+    for(int i = 0; i < 6; i++)
+        stats[i] = pkb_calc_stat(base->stats[i], dv[i], sx[i], true, level, i == 0);
     put16(&mon[MON_MAXHP], stats[0]);
     uint16_t hp = stats[0];
     if(pkb_policy_rng_below(rng, 4) == 0) hp = (uint16_t)(1 + pkb_policy_rng_below(rng, stats[0]));
@@ -90,14 +94,26 @@ static void fuzz_mon(PkbPolicyRng* rng, uint8_t species, uint8_t mon[PKB_PARTY_S
     /* now and then a status from before the battle (sleep, poison, burn,
      * freeze, paralysis), which link battles carry over from the party */
     switch(pkb_policy_rng_below(rng, 12)) {
-    case 0: mon[MON_STATUS] = (uint8_t)(1 + pkb_policy_rng_below(rng, 7)); break; /* SLP turns */
-    case 1: mon[MON_STATUS] = 1 << PSN; break;
-    case 2: mon[MON_STATUS] = 1 << BRN; break;
-    case 3: mon[MON_STATUS] = 1 << FRZ; break;
-    case 4: mon[MON_STATUS] = 1 << PAR; break;
-    default: break;
+    case 0:
+        mon[MON_STATUS] = (uint8_t)(1 + pkb_policy_rng_below(rng, 7));
+        break; /* SLP turns */
+    case 1:
+        mon[MON_STATUS] = 1 << PSN;
+        break;
+    case 2:
+        mon[MON_STATUS] = 1 << BRN;
+        break;
+    case 3:
+        mon[MON_STATUS] = 1 << FRZ;
+        break;
+    case 4:
+        mon[MON_STATUS] = 1 << PAR;
+        break;
+    default:
+        break;
     }
-    for(int i = 1; i < 6; i++) put16(&mon[MON_STATS + 2 * (i - 1)], stats[i]);
+    for(int i = 1; i < 6; i++)
+        put16(&mon[MON_STATS + 2 * (i - 1)], stats[i]);
 }
 
 static void put_name(uint8_t out[PKB_NAME_LEN], const uint8_t* name, size_t len) {

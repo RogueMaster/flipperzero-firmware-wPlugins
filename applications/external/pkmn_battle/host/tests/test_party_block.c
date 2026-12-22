@@ -19,7 +19,8 @@ static void make_team(PkbTeam* t) {
     };
     t->count = 6;
     t->trainer_id = 0xFE01; /* forces a patched byte in the region */
-    for(int i = 0; i < 6; i++) pkb_team_mon_init(&t->mon[i], species[i], 50, moves[i]);
+    for(int i = 0; i < 6; i++)
+        pkb_team_mon_init(&t->mon[i], species[i], 50, moves[i]);
     /* a boss-style mon: own level, item, DVs, no stat exp */
     t->mon[1].level = 63;
     t->mon[1].item = LEFTOVERS;
@@ -40,21 +41,22 @@ static void test_block_layout(void) {
     make_team(&t);
     CHECK(pkb_party_block_build(&t, "FLIPPER", block, patch));
 
-    for(int i = 0; i < 6; i++) CHECK_EQ(block[i], 0xFD);
-    CHECK_EQ(block[6], 0x85);           /* 'F' */
-    CHECK_EQ(block[6 + 7], 0x50);       /* name terminator */
-    CHECK_EQ(block[17], 6);             /* party count */
+    for(int i = 0; i < 6; i++)
+        CHECK_EQ(block[i], 0xFD);
+    CHECK_EQ(block[6], 0x85); /* 'F' */
+    CHECK_EQ(block[6 + 7], 0x50); /* name terminator */
+    CHECK_EQ(block[17], 6); /* party count */
     CHECK_EQ(block[18], PIKACHU);
     CHECK_EQ(block[23], PORYGON2);
-    CHECK_EQ(block[24], 0xFF);          /* species terminator */
-    CHECK_EQ(block[25], 0xFF);          /* trainer ID high byte $FE -> $FF (patched) */
+    CHECK_EQ(block[24], 0xFF); /* species terminator */
+    CHECK_EQ(block[25], 0xFF); /* trainer ID high byte $FE -> $FF (patched) */
     CHECK_EQ(block[26], 0x01);
 
     const uint8_t* mon0 = &block[27];
     CHECK_EQ(mon0[MON_SPECIES], PIKACHU);
     CHECK_EQ(mon0[MON_ITEM], 0);
     CHECK_EQ(mon0[MON_MOVES], THUNDERBOLT);
-    CHECK_EQ(mon0[MON_OT_ID], 0xFF);    /* patched */
+    CHECK_EQ(mon0[MON_OT_ID], 0xFF); /* patched */
     CHECK_EQ(mon0[MON_OT_ID + 1], 0x01);
     CHECK_EQ((mon0[MON_EXP] << 16) | (mon0[MON_EXP + 1] << 8) | mon0[MON_EXP + 2], 125000);
     CHECK_EQ(be16(&mon0[MON_HP_EXP]), 0xFFFF);
@@ -83,7 +85,7 @@ static void test_block_layout(void) {
     CHECK_EQ(ots[0], 0x85);
     CHECK_EQ(ots[11 * 5], 0x85);
     const uint8_t* nicks = ots + 66;
-    CHECK_EQ(nicks[0], 0x8F);           /* 'P'IKACHU */
+    CHECK_EQ(nicks[0], 0x8F); /* 'P'IKACHU */
     CHECK_EQ(nicks[7], 0x50);
     CHECK_EQ(nicks[10], 0x50);
     CHECK_EQ(block[447], 0);
@@ -168,7 +170,17 @@ static void test_music_overlay(void) {
     PkbTeam t;
     uint8_t block[PKB_PARTY_BLOCK_LEN], plain[PKB_PARTY_BLOCK_LEN], patch[PKB_PATCH_BLOCK_LEN];
     static const uint8_t boot[PKB_NAME_LEN] = {
-        0x4F, 0x15, 0x08, 0x05, 0xC9, 0x00, 0xCD, 0xA8, 0xD3, 0x50, 0x50,
+        0x4F,
+        0x15,
+        0x08,
+        0x05,
+        0xC9,
+        0x00,
+        0xCD,
+        0xA8,
+        0xD3,
+        0x50,
+        0x50,
     };
     make_team(&t);
     CHECK(pkb_party_block_build(&t, "FLIPPER", block, patch));
@@ -267,7 +279,17 @@ static void test_picture_apply(void) {
     PkbTeam t;
     uint8_t block[PKB_PARTY_BLOCK_LEN], plain[PKB_PARTY_BLOCK_LEN], patch[PKB_PATCH_BLOCK_LEN];
     static const uint8_t name[PKB_NAME_LEN] = {
-        0x4F, 0x15, 0x08, 0x05, 0xC9, 0x00, 0xCD, 0xA8, 0xD3, 0x50, 0x50,
+        0x4F,
+        0x15,
+        0x08,
+        0x05,
+        0xC9,
+        0x00,
+        0xCD,
+        0xA8,
+        0xD3,
+        0x50,
+        0x50,
     };
 
     make_team(&t);
@@ -345,12 +367,14 @@ static void test_rn_block(void) {
     uint8_t rns[10] = {0, 1, 0x7F, 0xFC, 0xFD, 0xFE, 0xFF, 9, 8, 7};
     uint8_t out[PKB_RN_BLOCK_LEN];
     pkb_rn_block_build(rns, out);
-    for(int i = 0; i < 7; i++) CHECK_EQ(out[i], 0xFD);
-    for(int i = 7; i < 17; i++) CHECK(out[i] < 0xFD);
+    for(int i = 0; i < 7; i++)
+        CHECK_EQ(out[i], 0xFD);
+    for(int i = 7; i < 17; i++)
+        CHECK(out[i] < 0xFD);
 
     /* Slave side copies the master's numbers, skipping $FD/$FE anywhere */
-    static const uint8_t rx[] = {0xFE, 0xFE, 0xFD, 0xFD, 0xFD, 0xFD, 0xFD, 0xFD, 0xFD,
-                                 0, 0x10, 0xFE, 0x20, 0x30, 0x40, 0x50, 0x60, 0x70, 0x80, 0x90};
+    static const uint8_t rx[] = {0xFE, 0xFE, 0xFD, 0xFD, 0xFD, 0xFD, 0xFD, 0xFD, 0xFD, 0,
+                                 0x10, 0xFE, 0x20, 0x30, 0x40, 0x50, 0x60, 0x70, 0x80, 0x90};
     uint8_t got[10];
     static const uint8_t want[10] = {0, 0x10, 0x20, 0x30, 0x40, 0x50, 0x60, 0x70, 0x80, 0x90};
     CHECK(pkb_rn_block_parse(rx, sizeof(rx), got));

@@ -47,7 +47,13 @@ void es_step(EngineSession* es) {
     gbh_run_frame(es->gb);
     fm_tick(es->fm, gbh_ms(es->gb));
     if(es->dump && es->frame % es->dump_every == 0) {
-        snprintf(path, sizeof(path), "%s/%s_%06llu.ppm", es->dump, es->gb->name, (unsigned long long)es->gb->frames);
+        snprintf(
+            path,
+            sizeof(path),
+            "%s/%s_%06llu.ppm",
+            es->dump,
+            es->gb->name,
+            (unsigned long long)es->gb->frames);
         gbh_write_ppm(es->gb, path);
     }
     es->frame++;
@@ -96,7 +102,9 @@ static void es_choose(void* ctx, const PkbEngine* E, PkbChoice* c) {
         c->slot = c->switch_mon ? (uint8_t)(n - 4) : (uint8_t)(n & 3);
     } else if(es->use_ai) {
         pkb_ai_choose_action(&es->ai, E, c);
-    } else if(es->switch_one_in && pkb_policy_rng_below(&es->rng, es->switch_one_in) == 0 && pkb_engine_can_switch(E)) {
+    } else if(
+        es->switch_one_in && pkb_policy_rng_below(&es->rng, es->switch_one_in) == 0 &&
+        pkb_engine_can_switch(E)) {
         pkb_engine_random_switch(E, &es->rng, c);
     } else {
         pkb_engine_random_move(E, &es->rng, c);
@@ -144,7 +152,8 @@ void es_poll(EngineSession* es) {
     PkbLinkPartyData ours, theirs;
     uint8_t rns[PKB_RNS_LEN];
     pkb_party_block_parse(fm->party, sizeof(fm->party), fm->patch, sizeof(fm->patch), &ours);
-    pkb_party_block_parse(s->party_rx, sizeof(s->party_rx), s->patch_rx, sizeof(s->patch_rx), &theirs);
+    pkb_party_block_parse(
+        s->party_rx, sizeof(s->party_rx), s->patch_rx, sizeof(s->patch_rx), &theirs);
     pbl_master_rns(s, rns);
     pkb_engine_init(&es->E, false, rns, &ours, &theirs);
     es->posted = 0;

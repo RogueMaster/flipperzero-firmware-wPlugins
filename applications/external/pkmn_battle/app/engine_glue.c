@@ -40,8 +40,10 @@ bool pkb_engine_glue_start(
     const uint8_t patch_tx[PKB_PATCH_BLOCK_LEN],
     uint64_t seed) {
     pkb_engine_glue_stop(g);
-    if(!pkb_party_block_parse(party_tx, PKB_PARTY_BLOCK_LEN, patch_tx, PKB_PATCH_BLOCK_LEN, &g->ours) ||
-       !pkb_party_block_parse(s->party_rx, PKB_PARTY_BLOCK_LEN, s->patch_rx, PKB_PATCH_BLOCK_LEN, &g->theirs) ||
+    if(!pkb_party_block_parse(
+           party_tx, PKB_PARTY_BLOCK_LEN, patch_tx, PKB_PATCH_BLOCK_LEN, &g->ours) ||
+       !pkb_party_block_parse(
+           s->party_rx, PKB_PARTY_BLOCK_LEN, s->patch_rx, PKB_PATCH_BLOCK_LEN, &g->theirs) ||
        !pbl_master_rns(s, g->rns)) {
         return false;
     }

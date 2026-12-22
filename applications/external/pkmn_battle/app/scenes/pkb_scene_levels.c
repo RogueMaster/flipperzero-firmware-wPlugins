@@ -6,9 +6,9 @@
 
 #define LEVEL_VALUES (PKB_LEVEL_MAX - PKB_RANDOM_LEVEL_MIN + 1)
 /* boss: "Original", then the ace at 50, 55, ... 100 */
-#define ACE_FIRST 50
-#define ACE_STEP 5
-#define ACE_VALUES (1 + (PKB_LEVEL_MAX - ACE_FIRST) / ACE_STEP + 1)
+#define ACE_FIRST    50
+#define ACE_STEP     5
+#define ACE_VALUES   (1 + (PKB_LEVEL_MAX - ACE_FIRST) / ACE_STEP + 1)
 
 #define LEVELS_EVENT_DONE 0x3000
 
@@ -49,8 +49,10 @@ static void hi_changed(VariableItem* item) {
 static void show_ace(VariableItem* item, const PkbApp* app) {
     char text[16];
     uint8_t ace = app->settings.boss_ace;
-    if(ace) snprintf(text, sizeof(text), "Lv%u", ace);
-    else snprintf(text, sizeof(text), "Game (Lv%u)", pkb_boss_ace_level(app->settings.boss));
+    if(ace)
+        snprintf(text, sizeof(text), "Lv%u", ace);
+    else
+        snprintf(text, sizeof(text), "Game (Lv%u)", pkb_boss_ace_level(app->settings.boss));
     variable_item_set_current_value_index(item, ace ? 1 + (ace - ACE_FIRST) / ACE_STEP : 0);
     variable_item_set_current_value_text(item, text);
 }

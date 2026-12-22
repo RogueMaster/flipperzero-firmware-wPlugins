@@ -60,7 +60,8 @@ struct Shadow {
     uint32_t total_exchanges;
     uint32_t diverged_battles;
     uint32_t unsupported_battles;
-    uint32_t game_desync_battles; /* PKB_ENGINE_GAME_DESYNC: the two ROMs disagree, the engine still follows the slave */
+    uint32_t
+        game_desync_battles; /* PKB_ENGINE_GAME_DESYNC: the two ROMs disagree, the engine still follows the slave */
     bool verbose;
     bool trace; /* print every exchange */
     bool use_init; /* seed the engine with pkb_engine_init() instead of the slave's WRAM */

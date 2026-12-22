@@ -133,15 +133,18 @@ static bool sp_exchange(void* ctx, uint8_t mine, uint8_t* theirs) {
     block(m, s->side, WaitExchange, k);
     bool ok = m->nsent[o] > k;
     if(ok) *theirs = m->sent[o][k];
-    if(ok && verbose) fprintf(stderr, "exchange %u side %d: sent $%02X got $%02X\n", k, s->side, mine, *theirs);
+    if(ok && verbose)
+        fprintf(stderr, "exchange %u side %d: sent $%02X got $%02X\n", k, s->side, mine, *theirs);
     pthread_mutex_unlock(&m->mu);
     return ok;
 }
 
 static void sp_choose(void* ctx, const PkbEngine* E, PkbChoice* c) {
     Side* s = ctx;
-    if(pkb_policy_rng_below(&s->rng, 6) == 0 && pkb_engine_can_switch(E)) pkb_engine_random_switch(E, &s->rng, c);
-    else pkb_engine_random_move(E, &s->rng, c);
+    if(pkb_policy_rng_below(&s->rng, 6) == 0 && pkb_engine_can_switch(E))
+        pkb_engine_random_switch(E, &s->rng, c);
+    else
+        pkb_engine_random_move(E, &s->rng, c);
 }
 
 static uint8_t sp_replace(void* ctx, const PkbEngine* E) {
@@ -168,23 +171,39 @@ static void sp_on_turn(void* ctx, const PkbEngine* E) {
     pthread_cond_broadcast(&m->cv);
     if(block(m, s->side, WaitTurn, t) && m->turns[o] >= t) {
         if(s->side == 0) {
-            unsigned n = mirror_compare(m->side[0].E.wram, m->side[1].E.wram, m->divergences ? NULL : m->report,
-                                        sizeof(m->report), 12);
+            unsigned n = mirror_compare(
+                m->side[0].E.wram,
+                m->side[1].E.wram,
+                m->divergences ? NULL : m->report,
+                sizeof(m->report),
+                12);
             m->divergences += n;
             m->compared = t;
             if(verbose) {
                 for(int i = 0; i < 2; i++) {
                     const PkbEngine* E = &m->side[i].E;
-                    printf("%sturn %u side %d: mon %3u hp %3u last %3u sub %02X %02X %02X %02X %02X | enemy %3u hp %3u "
-                           "last %3u sub %02X %02X %02X %02X %02X\n",
-                           E->game_desync ? "D " : "", t, i, E->wram[wBattleMonSpecies - 0xC000], rd16(E, wBattleMonHP),
-                           E->wram[wLastPlayerMove - 0xC000], E->wram[wPlayerSubStatus1 - 0xC000],
-                           E->wram[wPlayerSubStatus2 - 0xC000], E->wram[wPlayerSubStatus3 - 0xC000],
-                           E->wram[wPlayerSubStatus4 - 0xC000], E->wram[wPlayerSubStatus5 - 0xC000],
-                           E->wram[wEnemyMonSpecies - 0xC000], rd16(E, wEnemyMonHP), E->wram[wLastEnemyMove - 0xC000],
-                           E->wram[wEnemySubStatus1 - 0xC000], E->wram[wEnemySubStatus2 - 0xC000],
-                           E->wram[wEnemySubStatus3 - 0xC000], E->wram[wEnemySubStatus4 - 0xC000],
-                           E->wram[wEnemySubStatus5 - 0xC000]);
+                    printf(
+                        "%sturn %u side %d: mon %3u hp %3u last %3u sub %02X %02X %02X %02X %02X | enemy %3u hp %3u "
+                        "last %3u sub %02X %02X %02X %02X %02X\n",
+                        E->game_desync ? "D " : "",
+                        t,
+                        i,
+                        E->wram[wBattleMonSpecies - 0xC000],
+                        rd16(E, wBattleMonHP),
+                        E->wram[wLastPlayerMove - 0xC000],
+                        E->wram[wPlayerSubStatus1 - 0xC000],
+                        E->wram[wPlayerSubStatus2 - 0xC000],
+                        E->wram[wPlayerSubStatus3 - 0xC000],
+                        E->wram[wPlayerSubStatus4 - 0xC000],
+                        E->wram[wPlayerSubStatus5 - 0xC000],
+                        E->wram[wEnemyMonSpecies - 0xC000],
+                        rd16(E, wEnemyMonHP),
+                        E->wram[wLastEnemyMove - 0xC000],
+                        E->wram[wEnemySubStatus1 - 0xC000],
+                        E->wram[wEnemySubStatus2 - 0xC000],
+                        E->wram[wEnemySubStatus3 - 0xC000],
+                        E->wram[wEnemySubStatus4 - 0xC000],
+                        E->wram[wEnemySubStatus5 - 0xC000]);
                 }
                 if(n) {
                     char r[2048];
@@ -221,7 +240,8 @@ static const PkbBattleResult mirrored[] = {
 /* returns the number of exchanges, -1 if the sides diverged, or -2 if a game
  * bug made them disagree (PKB_ENGINE_GAME_DESYNC: two real Game Boys would
  * desync the same way) */
-static int play(Match* m, PkbPolicyRng* rng, uint32_t battle, unsigned* unsupported, unsigned* beat_up) {
+static int
+    play(Match* m, PkbPolicyRng* rng, uint32_t battle, unsigned* unsupported, unsigned* beat_up) {
     PkbLinkPartyData party[2];
     uint8_t rns[PKB_RNS_LEN];
     if(team_lo) {
@@ -229,7 +249,9 @@ static int play(Match* m, PkbPolicyRng* rng, uint32_t battle, unsigned* unsuppor
         for(int i = 0; i < 2; i++) {
             PkbTeam t;
             uint8_t block[PKB_PARTY_BLOCK_LEN], patch[PKB_PATCH_BLOCK_LEN];
-            CHECK_EQ(pkb_team_generate(&t, PKB_PARTY_LENGTH, team_lo, team_hi, &pools, NULL, NULL, rng), PkbTeamOk);
+            CHECK_EQ(
+                pkb_team_generate(&t, PKB_PARTY_LENGTH, team_lo, team_hi, &pools, NULL, NULL, rng),
+                PkbTeamOk);
             CHECK(pkb_party_block_build(&t, t.name, block, patch));
             CHECK(pkb_party_block_parse(block, sizeof(block), patch, sizeof(patch), &party[i]));
         }
@@ -237,9 +259,11 @@ static int play(Match* m, PkbPolicyRng* rng, uint32_t battle, unsigned* unsuppor
         fuzz_party(rng, &party[0]);
         fuzz_party(rng, &party[1]);
     }
-    for(int i = 0; i < PKB_RNS_LEN; i++) rns[i] = (uint8_t)pkb_policy_rng_below(rng, PKB_SERIAL_PREAMBLE_BYTE);
+    for(int i = 0; i < PKB_RNS_LEN; i++)
+        rns[i] = (uint8_t)pkb_policy_rng_below(rng, PKB_SERIAL_PREAMBLE_BYTE);
     if(battle < first) {
-        for(int i = 0; i < 2; i++) pkb_policy_rng_next(rng);
+        for(int i = 0; i < 2; i++)
+            pkb_policy_rng_next(rng);
         return 0;
     }
 
@@ -271,20 +295,27 @@ static int play(Match* m, PkbPolicyRng* rng, uint32_t battle, unsigned* unsuppor
             s->io.choose_replacement = sp_ai_replace;
         }
     }
-    for(int i = 0; i < 2; i++) pthread_create(&th[i], NULL, side_thread, &m->side[i]);
-    for(int i = 0; i < 2; i++) pthread_join(th[i], NULL);
+    for(int i = 0; i < 2; i++)
+        pthread_create(&th[i], NULL, side_thread, &m->side[i]);
+    for(int i = 0; i < 2; i++)
+        pthread_join(th[i], NULL);
 
     uint32_t flags = m->side[0].E.flags | m->side[1].E.flags;
     if(flags & PKB_ENGINE_UNSUPPORTED) {
         for(int i = 0; i < 2; i++) {
             const PkbEngine* E = &m->side[i].E;
             if(!(E->flags & PKB_ENGINE_UNSUPPORTED)) continue;
-            printf("battle %u: side %d hit an unported path (effect $%02X, command $%02X)\n", battle, i,
-                   E->unsupported_effect, E->unsupported_command);
+            printf(
+                "battle %u: side %d hit an unported path (effect $%02X, command $%02X)\n",
+                battle,
+                i,
+                E->unsupported_effect,
+                E->unsupported_command);
         }
         (*unsupported)++;
     }
-    if(m->side[0].E.game_desync >= PKB_DESYNC_BEAT_UP || m->side[1].E.game_desync >= PKB_DESYNC_BEAT_UP) {
+    if(m->side[0].E.game_desync >= PKB_DESYNC_BEAT_UP ||
+       m->side[1].E.game_desync >= PKB_DESYNC_BEAT_UP) {
         (*beat_up)++;
     }
     /* At the end the sides legitimately differ (the winner's NewEnemyMonStatus
@@ -294,23 +325,37 @@ static int play(Match* m, PkbPolicyRng* rng, uint32_t battle, unsigned* unsuppor
     if(rd16(&m->side[0].E, wBattleMonHP) != rd16(&m->side[1].E, wEnemyMonHP)) end++;
     if(rd16(&m->side[0].E, wEnemyMonHP) != rd16(&m->side[1].E, wBattleMonHP)) end++;
     bool same = !m->stuck && m->divergences == 0 && end == 0 && m->nsent[0] == m->nsent[1] &&
-                m->side[1].result == mirrored[m->side[0].result] && m->side[0].result != PkbBattleAborted;
+                m->side[1].result == mirrored[m->side[0].result] &&
+                m->side[0].result != PkbBattleAborted;
     if(flags & PKB_ENGINE_GAME_DESYNC) {
-        printf("battle %u: game desync %u/%u (%s%s)\n", battle, m->side[0].E.game_desync, m->side[1].E.game_desync,
-               same ? "no difference" : "diverged", m->stuck ? ", out of step" : "");
+        printf(
+            "battle %u: game desync %u/%u (%s%s)\n",
+            battle,
+            m->side[0].E.game_desync,
+            m->side[1].E.game_desync,
+            same ? "no difference" : "diverged",
+            m->stuck ? ", out of step" : "");
         return -2;
     }
     if(!same) {
-        fprintf(stderr, "battle %u: %u turn differences, %u at the end, exchanges %u/%u, results %d/%d%s\n%s", battle,
-                m->divergences, end, m->nsent[0], m->nsent[1], m->side[0].result, m->side[1].result,
-                m->stuck ? ", out of step" : "", m->report);
+        fprintf(
+            stderr,
+            "battle %u: %u turn differences, %u at the end, exchanges %u/%u, results %d/%d%s\n%s",
+            battle,
+            m->divergences,
+            end,
+            m->nsent[0],
+            m->nsent[1],
+            m->side[0].result,
+            m->side[1].result,
+            m->stuck ? ", out of step" : "",
+            m->report);
         return -1;
     }
     side0_battles++;
     side0_wins += m->side[0].result == PkbBattleWin;
     return (int)m->nsent[0];
 }
-
 
 static void test_selfplay_mirrors(void) {
     static Match m;
@@ -341,14 +386,24 @@ static void test_selfplay_mirrors(void) {
             exchanges += (uint64_t)n;
         }
     }
-    printf("%u battles, %llu exchanges, %u diverged, %u desynced by game bugs, %u hit unsupported paths, %u of the "
-           "desyncs by Beat Up\n",
-           battles, (unsigned long long)exchanges, diverged, game_desyncs, unsupported, beat_up);
+    printf(
+        "%u battles, %llu exchanges, %u diverged, %u desynced by game bugs, %u hit unsupported paths, %u of the "
+        "desyncs by Beat Up\n",
+        battles,
+        (unsigned long long)exchanges,
+        diverged,
+        game_desyncs,
+        unsupported,
+        beat_up);
     CHECK_EQ(diverged, 0);
     CHECK_EQ(unsupported, 0);
     if(side0_battles) {
-        printf("side 0 (%s) won %u of %u completed battles (%u%%)\n", ai_side0 ? "AI" : "random", side0_wins,
-               side0_battles, side0_wins * 100 / side0_battles);
+        printf(
+            "side 0 (%s) won %u of %u completed battles (%u%%)\n",
+            ai_side0 ? "AI" : "random",
+            side0_wins,
+            side0_battles,
+            side0_wins * 100 / side0_battles);
     }
     const char* min = getenv("PKB_SP_AI_MIN");
     if(min && side0_battles) CHECK(side0_wins * 100 / side0_battles >= (unsigned)atoi(min));

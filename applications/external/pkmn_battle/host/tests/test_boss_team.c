@@ -67,7 +67,8 @@ static void test_red(void) {
     for(int i = 0; i < 6; i++) {
         CHECK_EQ(t.mon[i].level, want[i][0]);
         CHECK_EQ(t.mon[i].species, want[i][1]);
-        for(int k = 0; k < 4; k++) CHECK_EQ(t.mon[i].moves[k], want[i][2 + k]);
+        for(int k = 0; k < 4; k++)
+            CHECK_EQ(t.mon[i].moves[k], want[i][2 + k]);
         CHECK_EQ(t.mon[i].dvs[0], 0xFD);
         CHECK_EQ(t.mon[i].dvs[1], 0xDE);
         CHECK_EQ(t.mon[i].stat_exp, 0);
@@ -130,7 +131,8 @@ static void test_rival_and_lance(void) {
 static void test_oak(void) {
     static const uint8_t want_species[] = {TAUROS, EXEGGUTOR, ARCANINE, GYARADOS, VENUSAUR, MEW};
     static const uint8_t want_level[] = {79, 80, 81, 82, 83, 85};
-    static const uint8_t want_item[] = {LEFTOVERS, MIRACLEBERRY, LEFTOVERS, MYSTIC_WATER, LEFTOVERS, LEFTOVERS};
+    static const uint8_t want_item[] = {
+        LEFTOVERS, MIRACLEBERRY, LEFTOVERS, MYSTIC_WATER, LEFTOVERS, LEFTOVERS};
     static const uint8_t want_moves[6][4] = {
         {DOUBLE_EDGE, EARTHQUAKE, REST, SLEEP_TALK},
         {SLEEP_POWDER, PSYCHIC_M, GIGA_DRAIN, EXPLOSION},
@@ -155,7 +157,8 @@ static void test_oak(void) {
         CHECK_EQ(t.mon[i].dvs[0], 0xFD);
         CHECK_EQ(t.mon[i].dvs[1], 0xDE);
         CHECK_EQ(t.mon[i].stat_exp, 0);
-        for(int k = 0; k < 4; k++) CHECK_EQ(t.mon[i].moves[k], want_moves[i][k]);
+        for(int k = 0; k < 4; k++)
+            CHECK_EQ(t.mon[i].moves[k], want_moves[i][k]);
     }
 }
 

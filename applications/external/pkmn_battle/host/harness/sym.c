@@ -32,7 +32,8 @@ bool sym_load(SymTable* t, const char* path) {
     t->text[len] = 0;
 
     unsigned cap = 1;
-    for(char* p = t->text; *p; p++) cap += *p == '\n';
+    for(char* p = t->text; *p; p++)
+        cap += *p == '\n';
     t->syms = calloc(cap, sizeof(Sym));
     for(char* line = strtok(t->text, "\r\n"); line; line = strtok(NULL, "\r\n")) {
         unsigned bank, addr;

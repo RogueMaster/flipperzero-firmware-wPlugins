@@ -15,7 +15,6 @@
 #include "../pkb_app.h"
 #include "pkb_scene.h"
 
-
 static uint8_t tx_rn[PKB_RN_BLOCK_LEN];
 static uint8_t tx_party[PKB_PARTY_BLOCK_LEN];
 static uint8_t tx_patch[PKB_PATCH_BLOCK_LEN];
@@ -43,7 +42,8 @@ static bool battle_prepare_team(PkbApp* app, bool fresh) {
         return false;
     }
     bool boss = app->settings.kind == PkbOpponentBoss;
-    uint8_t picture = pkb_picture_resolve(app->settings.picture, boss, app->settings.boss, &app->rng);
+    uint8_t picture =
+        pkb_picture_resolve(app->settings.picture, boss, app->settings.boss, &app->rng);
     uint8_t song = pkb_music_resolve(app->settings.music_test, boss, app->settings.boss);
     /* Default music follows the picture. A chosen song still wins. */
     if(app->settings.music_test == 0 && picture) song = pkb_music_for_class(picture);
@@ -92,8 +92,10 @@ static void waiting_text(const PkbApp* app, PblPhase phase, PkbBattleViewModel* 
 static void side_view(const PkbEngine* E, bool enemy, PkbBattleViewSide* out) {
     PkbSideView v;
     pkb_engine_side_view(E, enemy, &v);
-    if(v.species) pkb_species_name(v.species, out->name, sizeof(out->name));
-    else snprintf(out->name, sizeof(out->name), "-");
+    if(v.species)
+        pkb_species_name(v.species, out->name, sizeof(out->name));
+    else
+        snprintf(out->name, sizeof(out->name), "-");
     snprintf(out->status, sizeof(out->status), "%s", pkb_status_abbrev(v.status));
     out->hp = v.hp;
     out->max_hp = v.max_hp;
@@ -104,7 +106,8 @@ static void side_view(const PkbEngine* E, bool enemy, PkbBattleViewSide* out) {
 static void battle_finish(PkbApp* app, PkbBattleResult r) {
     PkbBattleState* b = &app->battle;
     PkbBattleViewModel* m = &b->model;
-    static const char* const text[] = {"Battle over", "Flipper won!", "Flipper lost", "Draw", "Aborted"};
+    static const char* const text[] = {
+        "Battle over", "Flipper won!", "Flipper lost", "Draw", "Aborted"};
 
     /* Snapshot the screen before freeing the engine. */
     if(b->engine.E) {
@@ -112,7 +115,7 @@ static void battle_finish(PkbApp* app, PkbBattleResult r) {
         side_view(b->engine.E, true, &m->gb);
         m->desync = (b->engine.E->flags & PKB_ENGINE_UNSUPPORTED) ? "unported" :
                     (b->engine.E->flags & PKB_ENGINE_GAME_DESYNC) ? "game bug" :
-                                                                   NULL;
+                                                                    NULL;
     }
     m->turns = pbl_battle_exchanges_done(&app->link.session);
     pkb_engine_glue_free(&b->engine);
@@ -143,7 +146,10 @@ static void battle_tick(PkbApp* app) {
         b->active = true;
         uint64_t seed = ((uint64_t)furi_hal_random_get() << 32) | furi_hal_random_get();
         if(!pkb_engine_glue_start(&b->engine, s, tx_party, tx_patch, seed)) {
-            battle_fail(app, "Link error", "The Game Boy's team did\nnot arrive intact.\nReset both and retry.");
+            battle_fail(
+                app,
+                "Link error",
+                "The Game Boy's team did\nnot arrive intact.\nReset both and retry.");
             return;
         }
     }
@@ -176,7 +182,7 @@ static void battle_tick(PkbApp* app) {
             }
             m->desync = (E->flags & PKB_ENGINE_UNSUPPORTED) ? "unported" :
                         (E->flags & PKB_ENGINE_GAME_DESYNC) ? "game bug" :
-                                                             NULL;
+                                                              NULL;
         } else {
             m->desync = NULL;
         }

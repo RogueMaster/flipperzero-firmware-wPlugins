@@ -3,14 +3,17 @@
 #include <pkb/policy_rng.h>
 
 static void check_list_shape(const uint8_t* patch) {
-    for(int i = 0; i < 3; i++) CHECK_EQ(patch[i], 0xFD);
-    for(int i = 3; i < 10; i++) CHECK_EQ(patch[i], 0);
+    for(int i = 0; i < 3; i++)
+        CHECK_EQ(patch[i], 0xFD);
+    for(int i = 3; i < 10; i++)
+        CHECK_EQ(patch[i], 0);
 }
 
 static void test_no_fe_bytes(void) {
     uint8_t region[PKB_PATCH_REGION_LEN];
     uint8_t patch[PKB_PATCH_BLOCK_LEN];
-    for(size_t i = 0; i < sizeof(region); i++) region[i] = (uint8_t)(i % 0xFE);
+    for(size_t i = 0; i < sizeof(region); i++)
+        region[i] = (uint8_t)(i % 0xFE);
     CHECK(pkb_patch_list_build(region, sizeof(region), patch));
     check_list_shape(patch);
     CHECK_EQ(patch[10], 0xFF);
@@ -21,7 +24,7 @@ static void test_no_fe_bytes(void) {
 static void test_known_positions(void) {
     uint8_t region[PKB_PATCH_REGION_LEN] = {0};
     uint8_t patch[PKB_PATCH_BLOCK_LEN];
-    region[0] = 0xFE;   /* part 1 index 1 */
+    region[0] = 0xFE; /* part 1 index 1 */
     region[251] = 0xFE; /* part 1 index 252 (last of SERIAL_PATCH_DATA_SIZE) */
     region[252] = 0xFE; /* part 2 index 1 */
     region[289] = 0xFE; /* part 2 index 38 */
@@ -48,7 +51,8 @@ static void test_round_trip_fe_heavy(void) {
         }
         memcpy(region, orig, sizeof(orig));
         CHECK(pkb_patch_list_build(region, sizeof(region), patch));
-        for(size_t i = 0; i < sizeof(region); i++) CHECK(region[i] != 0xFE);
+        for(size_t i = 0; i < sizeof(region); i++)
+            CHECK(region[i] != 0xFE);
         pkb_patch_list_apply(patch, sizeof(patch), region, sizeof(region));
         CHECK_MEM_EQ(region, orig, sizeof(orig));
     }

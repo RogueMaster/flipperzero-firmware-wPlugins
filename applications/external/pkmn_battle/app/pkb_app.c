@@ -34,7 +34,7 @@ void pkb_app_set_error(PkbApp* app, const char* title, const char* detail) {
     snprintf(app->text, sizeof(app->text), "%s", detail);
 }
 
-#define PKB_SETTINGS_PATH APP_DATA_PATH("settings.bin")
+#define PKB_SETTINGS_PATH    APP_DATA_PATH("settings.bin")
 #define PKB_SETTINGS_VERSION 3
 
 static void settings_defaults(PkbSettings* s) {
@@ -45,7 +45,8 @@ static void settings_defaults(PkbSettings* s) {
 
 static bool settings_valid(const PkbSettings* s) {
     return s->kind <= PkbOpponentBoss && s->level_lo >= PKB_RANDOM_LEVEL_MIN &&
-           s->level_lo <= s->level_hi && s->level_hi <= PKB_LEVEL_MAX && s->boss < pkb_boss_count() &&
+           s->level_lo <= s->level_hi && s->level_hi <= PKB_LEVEL_MAX &&
+           s->boss < pkb_boss_count() &&
            (!s->boss_ace || (s->boss_ace >= PKB_LEVEL_MIN && s->boss_ace <= PKB_LEVEL_MAX)) &&
            pkb_music_setting_ok(s->music_test) && pkb_picture_setting_ok(s->picture);
 }
@@ -54,13 +55,15 @@ void pkb_settings_load(PkbApp* app) {
     uint8_t buf[1 + sizeof(PkbSettings)];
     File* f = storage_file_alloc(app->storage);
     bool ok = storage_file_open(f, PKB_SETTINGS_PATH, FSAM_READ, FSOM_OPEN_EXISTING) &&
-              storage_file_read(f, buf, sizeof(buf)) == sizeof(buf) && buf[0] == PKB_SETTINGS_VERSION;
+              storage_file_read(f, buf, sizeof(buf)) == sizeof(buf) &&
+              buf[0] == PKB_SETTINGS_VERSION;
     storage_file_close(f);
     storage_file_free(f);
     if(ok) {
         memcpy(&app->settings, buf + 1, sizeof(PkbSettings));
         /* the first music build stored 3 for "Champion" */
-        if(app->settings.music_test == PKB_MUSIC_CHAMPION) app->settings.music_test = PKB_SONG_CHAMPION;
+        if(app->settings.music_test == PKB_MUSIC_CHAMPION)
+            app->settings.music_test = PKB_SONG_CHAMPION;
     }
     if(!ok || !settings_valid(&app->settings)) settings_defaults(&app->settings);
 }
@@ -86,14 +89,17 @@ void pkb_settings_save(PkbApp* app) {
 void pkb_app_opponent_label(const PkbApp* app, char* out, size_t size) {
     const PkbSettings* s = &app->settings;
     if(s->kind == PkbOpponentRandom) {
-        if(s->level_lo == s->level_hi) snprintf(out, size, "Random Lv%u", s->level_lo);
-        else snprintf(out, size, "Random %u-%u", s->level_lo, s->level_hi);
+        if(s->level_lo == s->level_hi)
+            snprintf(out, size, "Random Lv%u", s->level_lo);
+        else
+            snprintf(out, size, "Random %u-%u", s->level_lo, s->level_hi);
         return;
     }
     /* gym, Elite Four, rival, Red, champion. Labels are unique; the rival's
      * is his starter, and Lance's menu name is Champion Lance. */
     static const char* const prefix[PkbBossCategories] = {"", "", "Rival ", "", "Champion ", ""};
-    int n = snprintf(out, size, "%s%s", prefix[pkb_boss_category(s->boss)], pkb_boss_label(s->boss));
+    int n =
+        snprintf(out, size, "%s%s", prefix[pkb_boss_category(s->boss)], pkb_boss_label(s->boss));
     if(s->boss_ace && n > 0 && (size_t)n < size) snprintf(out + n, size - n, " Lv%u", s->boss_ace);
 }
 
@@ -103,12 +109,16 @@ bool pkb_app_new_team(PkbApp* app) {
 
     if(app->settings.kind == PkbOpponentBoss) {
         pkb_boss_team_build(
-            &app->team, app->settings.boss, app->settings.boss_ace, (uint16_t)pkb_policy_rng_next(&app->rng));
+            &app->team,
+            app->settings.boss,
+            app->settings.boss_ace,
+            (uint16_t)pkb_policy_rng_next(&app->rng));
         app->have_team = true;
         return true;
     }
     if(!pkb_sd_blob_open(&blob, app->storage, PKB_MOVEPOOLS_PATH, &pools)) {
-        pkb_app_set_error(app, "Missing data file", "movepools.bin was not found.\nReinstall the app.");
+        pkb_app_set_error(
+            app, "Missing data file", "movepools.bin was not found.\nReinstall the app.");
         return false;
     }
     PkbTeamResult res = PkbTeamErrIo;
@@ -168,7 +178,8 @@ static PkbApp* pkb_app_alloc(void) {
         app->view_dispatcher, PkbViewBattle, pkb_battle_view_get_view(app->battle_view));
 
     app->team_view = pkb_team_view_alloc(app->view_dispatcher);
-    view_dispatcher_add_view(app->view_dispatcher, PkbViewTeam, pkb_team_view_get_view(app->team_view));
+    view_dispatcher_add_view(
+        app->view_dispatcher, PkbViewTeam, pkb_team_view_get_view(app->team_view));
 
     app->gblink = gblink_alloc();
     pkb_pinconf_load(app->storage, app->gblink);

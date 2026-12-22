@@ -20,10 +20,10 @@ static void test_level50_team_formula(void) {
 
 static void test_square_root_quirks(void) {
     /* base 0, DV 0, level 100: stat = sqrt(statexp)/4 + 5 */
-    CHECK_EQ(pkb_calc_stat(0, 0, 0, true, 100, false), 5);     /* sqrt(0) -> 1 */
-    CHECK_EQ(pkb_calc_stat(0, 0, 16, true, 100, false), 6);    /* 4 */
-    CHECK_EQ(pkb_calc_stat(0, 0, 17, true, 100, false), 6);    /* 5 (ceil) */
-    CHECK_EQ(pkb_calc_stat(0, 0, 64, true, 100, false), 7);    /* 8 */
+    CHECK_EQ(pkb_calc_stat(0, 0, 0, true, 100, false), 5); /* sqrt(0) -> 1 */
+    CHECK_EQ(pkb_calc_stat(0, 0, 16, true, 100, false), 6); /* 4 */
+    CHECK_EQ(pkb_calc_stat(0, 0, 17, true, 100, false), 6); /* 5 (ceil) */
+    CHECK_EQ(pkb_calc_stat(0, 0, 64, true, 100, false), 7); /* 8 */
     CHECK_EQ(pkb_calc_stat(0, 0, 65025, true, 100, false), 68); /* 255 */
     CHECK_EQ(pkb_calc_stat(0, 0, 65024, true, 100, false), 68); /* 255 (cap) */
     CHECK_EQ(pkb_calc_stat(0, 0, 0xFFFF, false, 100, false), 5); /* stat exp ignored */
@@ -61,8 +61,13 @@ static void test_team_mon_init(void) {
 
 static void test_red_pikachu(void) {
     /* Red's Pikachu: L81, RED class DVs 15/13/13/14 (HP DV 14), no stat exp */
-    PkbTeamMon m = {.species = PIKACHU, .level = 81, .moves = {CHARM, QUICK_ATTACK, THUNDERBOLT, THUNDER},
-                    .dvs = {0xFD, 0xDE}, .stat_exp = 0, .happiness = 70};
+    PkbTeamMon m = {
+        .species = PIKACHU,
+        .level = 81,
+        .moves = {CHARM, QUICK_ATTACK, THUNDERBOLT, THUNDER},
+        .dvs = {0xFD, 0xDE},
+        .stat_exp = 0,
+        .happiness = 70};
     pkb_team_mon_calc(&m);
     CHECK_EQ(pkb_hp_dv(m.dvs), 14);
     CHECK_EQ(m.max_hp, 170);
@@ -87,7 +92,8 @@ static void test_exp_at_level(void) {
     };
     static const uint8_t levels[5] = {2, 5, 50, 81, 100};
     for(int g = 0; g < NUM_GROWTH_RATES; g++)
-        for(int i = 0; i < 5; i++) CHECK_EQ(pkb_exp_at_level((uint8_t)g, levels[i]), want[g][i]);
+        for(int i = 0; i < 5; i++)
+            CHECK_EQ(pkb_exp_at_level((uint8_t)g, levels[i]), want[g][i]);
 }
 
 static void test_generated_tables_spot_checks(void) {

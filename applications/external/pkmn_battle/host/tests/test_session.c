@@ -49,11 +49,17 @@ static void make_team(PkbTeam* t, const uint8_t species[6], uint16_t id) {
     static const uint8_t moves[4] = {TACKLE, POUND, SCRATCH, EMBER};
     t->count = 6;
     t->trainer_id = id;
-    for(int i = 0; i < 6; i++) pkb_team_mon_init(&t->mon[i], species[i], 50, moves);
+    for(int i = 0; i < 6; i++)
+        pkb_team_mon_init(&t->mon[i], species[i], 50, moves);
 }
 
-static void build_tx(const PkbTeam* t, const char* name, const uint8_t rns[10], uint8_t rn[17],
-                     uint8_t party[450], uint8_t patch[200]) {
+static void build_tx(
+    const PkbTeam* t,
+    const char* name,
+    const uint8_t rns[10],
+    uint8_t rn[17],
+    uint8_t party[450],
+    uint8_t patch[200]) {
     pkb_rn_block_build(rns, rn);
     CHECK(pkb_party_block_build(t, name, party, patch));
 }
@@ -65,7 +71,8 @@ static void make_nasty_master_team(PkbTeam* t) {
     for(int i = 0; i < 6; i++) {
         t->mon[i].exp = 0xFEFDFE;
         t->mon[i].max_hp = 0x00FE;
-        for(int s = 0; s < 5; s++) t->mon[i].stats[s] = (uint16_t)(s & 1 ? 0xFEFF : 0xFDFE);
+        for(int s = 0; s < 5; s++)
+            t->mon[i].stats[s] = (uint16_t)(s & 1 ? 0xFEFF : 0xFDFE);
         t->mon[i].pp[0] = 0xFE & 0x3F;
     }
 }
@@ -101,9 +108,14 @@ static void check_party_matches(const uint8_t* rx, const uint8_t* patch_rx, cons
 }
 
 /* One console round: blocks, then the given battle exchanges. */
-static void play_round(Rig* r, const PkbTeam* master_team, const PkbTeam* slave_team,
-                       const uint8_t master_rns[10], const uint8_t* gb_actions,
-                       const uint32_t* gb_gaps, uint32_t n) {
+static void play_round(
+    Rig* r,
+    const PkbTeam* master_team,
+    const PkbTeam* slave_team,
+    const uint8_t master_rns[10],
+    const uint8_t* gb_actions,
+    const uint32_t* gb_gaps,
+    uint32_t n) {
     uint8_t m_rn[17], m_party[450], m_patch[200];
     uint8_t rx_rn[17], rx_party[450], rx_patch[200];
 
@@ -151,8 +163,10 @@ static void play_round(Rig* r, const PkbTeam* master_team, const PkbTeam* slave_
 
 static void test_full_session_and_rematch(void) {
     static Rig r;
-    static const uint8_t slave_species[6] = {PIKACHU, BULBASAUR, CHARMANDER, SQUIRTLE, EEVEE, ONIX};
-    static const uint8_t master_rns[10] = {0x12, 0xFC, 0x00, 0x7F, 0x80, 0x85, 0xD2, 0x61, 0x01, 0x02};
+    static const uint8_t slave_species[6] = {
+        PIKACHU, BULBASAUR, CHARMANDER, SQUIRTLE, EEVEE, ONIX};
+    static const uint8_t master_rns[10] = {
+        0x12, 0xFC, 0x00, 0x7F, 0x80, 0x85, 0xD2, 0x61, 0x01, 0x02};
     PkbTeam slave, master;
 
     rig_init(&r);
@@ -226,7 +240,8 @@ static void test_fuzz_timings(void) {
         uint8_t gb_actions[24], rns[10];
         uint32_t gaps[24];
         uint32_t n = 1 + pkb_policy_rng_below(&rng, 24);
-        for(int i = 0; i < 10; i++) rns[i] = (uint8_t)pkb_policy_rng_below(&rng, 0xFD);
+        for(int i = 0; i < 10; i++)
+            rns[i] = (uint8_t)pkb_policy_rng_below(&rng, 0xFD);
         for(uint32_t i = 0; i < n; i++) {
             static const uint32_t gap_choices[] = {0, 0, 1, 2, 17, 60, 300, 900};
             static const uint32_t delay_choices[] = {0, 0, 1, 2, 9, 11, 25, 80, 700};

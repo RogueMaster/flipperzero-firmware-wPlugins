@@ -20,7 +20,8 @@ static WramSym* wsyms;
 static unsigned nwsyms;
 
 static int wsym_rank(const char* n) {
-    static const char* const pref[] = {"wBattle", "wPlayer", "wEnemy", "wParty", "wOT", "wCur", "wLink", "wLast"};
+    static const char* const pref[] = {
+        "wBattle", "wPlayer", "wEnemy", "wParty", "wOT", "wCur", "wLink", "wLast"};
     for(unsigned i = 0; i < sizeof(pref) / sizeof(pref[0]); i++) {
         if(!strncmp(n, pref[i], strlen(pref[i]))) return (int)i;
     }
@@ -60,9 +61,12 @@ static void wram_name(uint16_t addr, char* out, size_t size) {
         snprintf(out, size, "$%04X", addr);
         return;
     }
-    while(best > 0 && wsyms[best - 1].addr == wsyms[best].addr) best--; /* best-ranked alias */
-    if(wsyms[best].addr == addr) snprintf(out, size, "%s", wsyms[best].name);
-    else snprintf(out, size, "%s+%u", wsyms[best].name, addr - wsyms[best].addr);
+    while(best > 0 && wsyms[best - 1].addr == wsyms[best].addr)
+        best--; /* best-ranked alias */
+    if(wsyms[best].addr == addr)
+        snprintf(out, size, "%s", wsyms[best].name);
+    else
+        snprintf(out, size, "%s+%u", wsyms[best].name, addr - wsyms[best].addr);
 }
 
 /* ---- what is compared ---- */
@@ -81,8 +85,8 @@ static const Range compare_ranges[] = {
     {wBattleMode, wForcedSwitch + 1},
     {wCurDamage, wCurDamage + 2},
     {wBattleHasJustStarted, wBattleHasJustStarted + 1},
-    {wOTPartyCount, wOTPartyMonNicknames + PARTY_LENGTH * MON_NAME_LENGTH},
-    {wPartyCount, wPartyMonNicknames + PARTY_LENGTH * MON_NAME_LENGTH},
+    {wOTPartyCount, wOTPartyMonNicknames + PARTY_LENGTH* MON_NAME_LENGTH},
+    {wPartyCount, wPartyMonNicknames + PARTY_LENGTH* MON_NAME_LENGTH},
 };
 
 /* bytes the engine does not model, with the reason */
@@ -108,8 +112,15 @@ static unsigned compare(Shadow* sh, const ShadowSnap* gb, const char* when, uint
             if(ours == theirs || excluded(a)) continue;
             if(n < 24 && sh->diverged_battles == 0 && battle_reported_points < 1) {
                 wram_name(a, name, sizeof(name));
-                snprintf(line, sizeof(line), "  %s %u: %-36s engine $%02X  slave $%02X\n", when, index, name, ours,
-                         theirs);
+                snprintf(
+                    line,
+                    sizeof(line),
+                    "  %s %u: %-36s engine $%02X  slave $%02X\n",
+                    when,
+                    index,
+                    name,
+                    ours,
+                    theirs);
                 if(used + strlen(line) < sizeof(sh->first_divergence)) {
                     strcat(sh->first_divergence, line);
                     used += strlen(line);
@@ -121,7 +132,14 @@ static unsigned compare(Shadow* sh, const ShadowSnap* gb, const char* when, uint
     if(n) battle_reported_points++;
     uint8_t ours = sh->E.hram[hBattleTurn - 0xFF80], theirs = gb->hram[hBattleTurn - 0xFF80];
     if(ours != theirs) {
-        snprintf(line, sizeof(line), "  %s %u: hBattleTurn engine %u slave %u\n", when, index, ours, theirs);
+        snprintf(
+            line,
+            sizeof(line),
+            "  %s %u: hBattleTurn engine %u slave %u\n",
+            when,
+            index,
+            ours,
+            theirs);
         if(used + strlen(line) < sizeof(sh->first_divergence)) strcat(sh->first_divergence, line);
         n++;
     }
@@ -176,8 +194,11 @@ static void hook_battle_random(Gbh* h, void* ctx) {
     uint16_t sp = gbh_sp(h);
     uint16_t ret = (uint16_t)(gbh_peek(h, 0, sp) | gbh_peek(h, 0, (uint16_t)(sp + 1)) << 8);
     const Sym* s = sym_by_addr(sh->syms, ret < 0x4000 ? 0 : gbh_rom_bank(h), ret);
-    printf("      slave random from %s+%u (RNs used %u)\n", s ? s->name : "?", s ? (unsigned)(ret - s->addr) : 0u,
-           gbh_peek(h, 0, wLinkBattleRNCount));
+    printf(
+        "      slave random from %s+%u (RNs used %u)\n",
+        s ? s->name : "?",
+        s ? (unsigned)(ret - s->addr) : 0u,
+        gbh_peek(h, 0, wLinkBattleRNCount));
 }
 
 static void hook_exit_battle(Gbh* h, void* ctx) {
@@ -258,8 +279,14 @@ static void sh_choose_action(void* ctx, const PkbEngine* E, PkbChoice* c) {
     c->switch_mon = s->player_action == BATTLEPLAYERACTION_SWITCH;
     c->slot = c->switch_mon ? s->party_mon : s->move_num;
     if(sh->trace) {
-        printf("    choose %u: slave action %u move %u party %u -> %s %u\n", sh->engine_exchanges, s->player_action,
-               s->move_num, s->party_mon, c->switch_mon ? "switch" : "move", c->slot);
+        printf(
+            "    choose %u: slave action %u move %u party %u -> %s %u\n",
+            sh->engine_exchanges,
+            s->player_action,
+            s->move_num,
+            s->party_mon,
+            c->switch_mon ? "switch" : "move",
+            c->slot);
     }
 }
 
@@ -267,7 +294,8 @@ static uint8_t sh_choose_replacement(void* ctx, const PkbEngine* E) {
     (void)E;
     Shadow* sh = ctx;
     const ShadowSnap* s = entry_for(sh, sh->engine_exchanges);
-    if(sh->trace && s) printf("    replace %u: slave party %u\n", sh->engine_exchanges, s->party_mon);
+    if(sh->trace && s)
+        printf("    replace %u: slave party %u\n", sh->engine_exchanges, s->party_mon);
     return s ? s->party_mon : 0;
 }
 
@@ -283,11 +311,17 @@ static void sh_on_exchange(void* ctx, const PkbEngine* E, uint8_t mine) {
     Shadow* sh = ctx;
     uint32_t k = sh->engine_exchanges;
     if(sh->trace) {
-        printf("  battle %u before exchange %u: mon %u hp %u move %u | enemy %u hp %u move %u | RNs used %u\n",
-               sh->battles, k, pkb_engine_peek(E, wBattleMonSpecies), pkb_engine_peek16(E, wBattleMonHP),
-               pkb_engine_peek(E, wCurPlayerMove), pkb_engine_peek(E, wEnemyMonSpecies),
-               pkb_engine_peek16(E, wEnemyMonHP), pkb_engine_peek(E, wCurEnemyMove),
-               pkb_engine_peek(E, wLinkBattleRNCount));
+        printf(
+            "  battle %u before exchange %u: mon %u hp %u move %u | enemy %u hp %u move %u | RNs used %u\n",
+            sh->battles,
+            k,
+            pkb_engine_peek(E, wBattleMonSpecies),
+            pkb_engine_peek16(E, wBattleMonHP),
+            pkb_engine_peek(E, wCurPlayerMove),
+            pkb_engine_peek(E, wEnemyMonSpecies),
+            pkb_engine_peek16(E, wEnemyMonHP),
+            pkb_engine_peek(E, wCurEnemyMove),
+            pkb_engine_peek(E, wLinkBattleRNCount));
     }
     const ShadowSnap* s = entry_for(sh, k);
     if(!s) {
@@ -311,7 +345,9 @@ static bool sh_exchange(void* ctx, uint8_t mine, uint8_t* theirs) {
         battle_divergences++;
     }
     *theirs = sh->exit_action[k];
-    if(sh->trace) printf("  exchange %u: engine $%X slave $%X master $%X\n", k, mine, sh->exit_sent[k], *theirs);
+    if(sh->trace)
+        printf(
+            "  exchange %u: engine $%X slave $%X master $%X\n", k, mine, sh->exit_sent[k], *theirs);
     return true;
 }
 
@@ -361,11 +397,21 @@ void shadow_poll(Shadow* sh) {
     };
     PkbBattleResult res = pkb_engine_run(E, &sh->io);
     if(!wait_for(sh, have_end, 0)) {
-        diverge(sh, "  battle %u: the slave never reached ExitBattle (engine result %u) %u", sh->battles, res, 0);
+        diverge(
+            sh,
+            "  battle %u: the slave never reached ExitBattle (engine result %u) %u",
+            sh->battles,
+            res,
+            0);
         battle_divergences++;
     } else {
         if(sh->engine_exchanges != sh->exits) {
-            diverge(sh, "  battle end: engine made %u exchanges, slave %u%u", sh->engine_exchanges, sh->exits, 0);
+            diverge(
+                sh,
+                "  battle end: engine made %u exchanges, slave %u%u",
+                sh->engine_exchanges,
+                sh->exits,
+                0);
             battle_divergences++;
         }
         battle_divergences += compare(sh, &sh->end, "end", sh->battles);
@@ -376,7 +422,12 @@ void shadow_poll(Shadow* sh) {
     if(battle_divergences) {
         if(sh->diverged_battles == 0) {
             char head[96];
-            snprintf(head, sizeof(head), "battle %u diverged (%u differences):\n", sh->battles, battle_divergences);
+            snprintf(
+                head,
+                sizeof(head),
+                "battle %u diverged (%u differences):\n",
+                sh->battles,
+                battle_divergences);
             size_t len = strlen(sh->first_divergence), hl = strlen(head);
             if(len + hl >= sizeof(sh->first_divergence)) {
                 len = sizeof(sh->first_divergence) - hl - 1;

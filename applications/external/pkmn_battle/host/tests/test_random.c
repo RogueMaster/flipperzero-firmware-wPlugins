@@ -52,7 +52,8 @@ static void test_stream_matches_reference_model(void) {
         int idx = pull % 9;
         uint8_t want = model[idx];
         if(idx == 8) {
-            for(int k = 0; k < PKB_LINK_RN_COUNT; k++) model[k] = (uint8_t)(model[k] * 5 + 1);
+            for(int k = 0; k < PKB_LINK_RN_COUNT; k++)
+                model[k] = (uint8_t)(model[k] * 5 + 1);
         }
         CHECK_EQ(pkb_link_battle_random(rns, &count), want);
     }

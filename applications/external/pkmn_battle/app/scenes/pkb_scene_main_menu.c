@@ -15,7 +15,7 @@ typedef enum {
     MainMenuAbout,
 } MainMenuIndex;
 
-#define RESET_EVENT_NO 0x3100u
+#define RESET_EVENT_NO  0x3100u
 #define RESET_EVENT_YES 0x3101u
 
 static bool confirming;
@@ -35,7 +35,8 @@ static void reset_button(GuiButtonType result, InputType type, void* context) {
 static void show_reset_confirm(PkbApp* app) {
     confirming = true;
     widget_reset(app->widget);
-    widget_add_string_element(app->widget, 64, 2, AlignCenter, AlignTop, FontPrimary, "Reset to default?");
+    widget_add_string_element(
+        app->widget, 64, 2, AlignCenter, AlignTop, FontPrimary, "Reset to default?");
     widget_add_string_multiline_element(
         app->widget, 64, 16, AlignCenter, AlignTop, FontSecondary, "Opponent, music\nand picture");
     widget_add_button_element(app->widget, GuiButtonTypeLeft, "Cancel", reset_button, app);
@@ -58,7 +59,8 @@ void pkb_scene_main_menu_on_enter(void* context) {
     submenu_add_item(submenu, "View Team", MainMenuViewTeam, main_menu_callback, app);
     snprintf(label, sizeof(label), "Music: %s", pkb_music_setting_label(app->settings.music_test));
     submenu_add_item(submenu, label, MainMenuMusic, main_menu_callback, app);
-    snprintf(label, sizeof(label), "Picture: %s", pkb_picture_setting_label(app->settings.picture));
+    snprintf(
+        label, sizeof(label), "Picture: %s", pkb_picture_setting_label(app->settings.picture));
     submenu_add_item(submenu, label, MainMenuPicture, main_menu_callback, app);
     submenu_add_item(submenu, "Pinout", MainMenuPinout, main_menu_callback, app);
     submenu_add_item(submenu, "Reset to Default", MainMenuReset, main_menu_callback, app);

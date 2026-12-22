@@ -5,7 +5,8 @@
 
 static void test_encode_trainer_name(void) {
     uint8_t out[11];
-    static const uint8_t want[11] = {0x85, 0x8B, 0x88, 0x8F, 0x8F, 0x84, 0x91, 0x50, 0x50, 0x50, 0x50};
+    static const uint8_t want[11] = {
+        0x85, 0x8B, 0x88, 0x8F, 0x8F, 0x84, 0x91, 0x50, 0x50, 0x50, 0x50};
     pkb_gb_encode("FLIPPER", out, sizeof(out));
     CHECK_MEM_EQ(out, want, sizeof(want));
 }
@@ -45,7 +46,8 @@ static void test_species_names_never_contain_no_data_byte(void) {
         const uint8_t* gb;
         size_t len = pkb_species_name_gb((uint8_t)s, &gb);
         CHECK(len >= 1 && len <= 10);
-        for(size_t i = 0; i < len; i++) CHECK(gb[i] != 0xFE && gb[i] != 0xFD && gb[i] != 0x50);
+        for(size_t i = 0; i < len; i++)
+            CHECK(gb[i] != 0xFE && gb[i] != 0xFD && gb[i] != 0x50);
     }
 }
 

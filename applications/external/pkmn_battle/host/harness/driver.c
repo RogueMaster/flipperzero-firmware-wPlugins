@@ -3,15 +3,15 @@
 #include <string.h>
 
 #define MAP_GROUP_CABLE_CLUB 20
-#define MAP_POKECENTER_2F 1
-#define MAP_COLOSSEUM 3
+#define MAP_POKECENTER_2F    1
+#define MAP_COLOSSEUM        3
 /* Console seats (maps/Colosseum.asm): x 3 faces right, x 6 faces left. */
-#define SEAT_LEFT_X 3
-#define SEAT_RIGHT_X 6
-#define SEAT_Y 4
+#define SEAT_LEFT_X          3
+#define SEAT_RIGHT_X         6
+#define SEAT_Y               4
 #define USING_INTERNAL_CLOCK 2
-#define PARTY_MON_LEN 48
-#define MON_HP 34 /* MON_HP offset in party_struct */
+#define PARTY_MON_LEN        48
+#define MON_HP               34 /* MON_HP offset in party_struct */
 
 #define ACTION_SWITCH1 4
 #define ACTION_SWITCH6 9
@@ -27,7 +27,8 @@ static uint8_t random_move(GbDriver* d) {
     uint8_t disabled = gbh_rd(d->h, "wDisabledMove", 0);
     for(unsigned i = 0; i < 4; i++) {
         uint8_t move = gbh_rd(d->h, "wBattleMonMoves", i);
-        if(move && (gbh_rd(d->h, "wBattleMonPP", i) & 0x3F) && move != disabled) usable[n++] = (uint8_t)i;
+        if(move && (gbh_rd(d->h, "wBattleMonPP", i) & 0x3F) && move != disabled)
+            usable[n++] = (uint8_t)i;
     }
     return n ? usable[pkb_policy_rng_below(&d->rng, n)] : 0;
 }
@@ -60,7 +61,9 @@ static uint8_t plan(GbDriver* d) {
         d->planned_for = d->exchanges;
         if(d->battles == 0 && d->exchanges < d->p->script_len) {
             d->planned = d->p->script[d->exchanges];
-        } else if(d->switch_one_in && pkb_policy_rng_below(&d->rng, d->switch_one_in) == 0 && can_switch(d)) {
+        } else if(
+            d->switch_one_in && pkb_policy_rng_below(&d->rng, d->switch_one_in) == 0 &&
+            can_switch(d)) {
             d->planned = random_switch(d);
         } else {
             d->planned = random_move(d);
@@ -72,7 +75,13 @@ static uint8_t plan(GbDriver* d) {
 static void hook_battle_menu(Gbh* h, void* ctx) {
     GbDriver* d = ctx;
     uint8_t p = plan(d);
-    gbh_wr(h, "wBattleMenuCursorPosition", 0, p == ACTION_FORFEIT ? 4 : is_switch(p) ? 2 : 1); /* RUN, PKMN, FIGHT */
+    gbh_wr(
+        h,
+        "wBattleMenuCursorPosition",
+        0,
+        p == ACTION_FORFEIT ? 4 :
+        is_switch(p)        ? 2 :
+                              1); /* RUN, PKMN, FIGHT */
 }
 
 static void hook_move_select(Gbh* h, void* ctx) {
@@ -104,14 +113,18 @@ static void hook_prep_party(Gbh* h, void* ctx) {
     if(prof->make_party) prof->make_party(prof->make_party_ctx, &prof->party);
     if(!prof->inject_party) return;
     if(d->p->inject_trainer) {
-        for(unsigned i = 0; i < sizeof(p->player_name); i++) gbh_wr(h, "wPlayerName", i, p->player_name[i]);
+        for(unsigned i = 0; i < sizeof(p->player_name); i++)
+            gbh_wr(h, "wPlayerName", i, p->player_name[i]);
         gbh_wr(h, "wPlayerID", 0, p->player_id[0]);
         gbh_wr(h, "wPlayerID", 1, p->player_id[1]);
     }
     gbh_wr(h, "wPartyCount", 0, p->count);
-    for(unsigned i = 0; i < sizeof(p->species); i++) gbh_wr(h, "wPartySpecies", i, p->species[i]);
-    for(unsigned i = 0; i < sizeof(p->mons); i++) gbh_wr(h, "wPartyMons", i, ((const uint8_t*)p->mons)[i]);
-    for(unsigned i = 0; i < sizeof(p->ot_names); i++) gbh_wr(h, "wPartyMonOTs", i, ((const uint8_t*)p->ot_names)[i]);
+    for(unsigned i = 0; i < sizeof(p->species); i++)
+        gbh_wr(h, "wPartySpecies", i, p->species[i]);
+    for(unsigned i = 0; i < sizeof(p->mons); i++)
+        gbh_wr(h, "wPartyMons", i, ((const uint8_t*)p->mons)[i]);
+    for(unsigned i = 0; i < sizeof(p->ot_names); i++)
+        gbh_wr(h, "wPartyMonOTs", i, ((const uint8_t*)p->ot_names)[i]);
     for(unsigned i = 0; i < sizeof(p->nicknames); i++) {
         gbh_wr(h, "wPartyMonNicknames", i, ((const uint8_t*)p->nicknames)[i]);
     }
@@ -120,7 +133,8 @@ static void hook_prep_party(Gbh* h, void* ctx) {
 static void hook_rns(Gbh* h, void* ctx) {
     GbDriver* d = ctx;
     if(!d->p->inject_rns) return;
-    for(unsigned i = 0; i < PKB_RNS_LEN; i++) gbh_wr(h, "wLinkBattleRNs", i, d->p->rns[i]);
+    for(unsigned i = 0; i < PKB_RNS_LEN; i++)
+        gbh_wr(h, "wLinkBattleRNs", i, d->p->rns[i]);
 }
 
 /* Walk from the door (4, 7) to our seat and use the console. The clock
@@ -133,9 +147,12 @@ static uint8_t colosseum_keys(Gbh* h, uint32_t t) {
     uint8_t seat = master ? SEAT_LEFT_X : SEAT_RIGHT_X;
     uint32_t phase = t % 24;
     uint8_t dir;
-    if(y > SEAT_Y + 1) dir = GBH_KEY_UP;
-    else if(x != seat) dir = x < seat ? GBH_KEY_RIGHT : GBH_KEY_LEFT;
-    else if(y > SEAT_Y) dir = GBH_KEY_UP;
+    if(y > SEAT_Y + 1)
+        dir = GBH_KEY_UP;
+    else if(x != seat)
+        dir = x < seat ? GBH_KEY_RIGHT : GBH_KEY_LEFT;
+    else if(y > SEAT_Y)
+        dir = GBH_KEY_UP;
     else {
         /* seated: face the table, then A */
         if(phase < 2) return master ? GBH_KEY_RIGHT : GBH_KEY_LEFT;

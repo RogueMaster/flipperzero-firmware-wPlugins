@@ -115,43 +115,72 @@ static void parse(Args* a, int argc, char** argv) {
     a->drift = 0.001;
     a->repeat = 1;
     for(int i = 2; i < argc; i++) {
-        if(!strcmp(argv[i], "--rom")) a->rom = arg_val(&i, argc, argv);
-        else if(!strcmp(argv[i], "--sav")) a->sav = arg_val(&i, argc, argv);
-        else if(!strcmp(argv[i], "--state")) a->state = arg_val(&i, argc, argv);
-        else if(!strcmp(argv[i], "--out")) a->out = arg_val(&i, argc, argv);
-        else if(!strcmp(argv[i], "--dump")) a->dump = arg_val(&i, argc, argv);
-        else if(!strcmp(argv[i], "--dump-every")) a->dump_every = (unsigned)atoi(arg_val(&i, argc, argv));
-        else if(!strcmp(argv[i], "--keys")) a->keys = arg_val(&i, argc, argv);
-        else if(!strcmp(argv[i], "--sym")) a->sym = arg_val(&i, argc, argv);
-        else if(!strcmp(argv[i], "--trace")) a->trace = arg_val(&i, argc, argv);
-        else if(!strcmp(argv[i], "--gb")) a->gb = arg_val(&i, argc, argv);
-        else if(!strcmp(argv[i], "--frames")) a->frames = (unsigned)atoi(arg_val(&i, argc, argv));
-        else if(!strcmp(argv[i], "--max-frames")) a->max_frames = (unsigned)atoi(arg_val(&i, argc, argv));
-        else if(!strcmp(argv[i], "--battles")) a->battles = atoi(arg_val(&i, argc, argv));
-        else if(!strcmp(argv[i], "--seed")) a->seed = strtoull(arg_val(&i, argc, argv), NULL, 0);
-        else if(!strcmp(argv[i], "--drift")) a->drift = atof(arg_val(&i, argc, argv));
-        else if(!strcmp(argv[i], "--repeat")) a->repeat = (unsigned)atoi(arg_val(&i, argc, argv));
-        else if(!strcmp(argv[i], "--quiet")) a->quiet = true;
-        else if(!strcmp(argv[i], "--trace-ex")) a->trace_ex = true;
-        else if(!strcmp(argv[i], "--init")) a->init = true;
-        else if(!strcmp(argv[i], "--no-items")) fuzz_party_items = false;
-        else if(!strcmp(argv[i], "--beat-up")) fuzz_party_beat_up = true;
-        else if(!strcmp(argv[i], "--ai")) a->ai = true;
-        else if(!strcmp(argv[i], "--levels")) sscanf(arg_val(&i, argc, argv), "%u-%u", &a->level_lo, &a->level_hi);
-        else if(!strcmp(argv[i], "--boss")) a->boss = atoi(arg_val(&i, argc, argv));
-        else if(!strcmp(argv[i], "--boss-ace")) a->boss_ace = (unsigned)atoi(arg_val(&i, argc, argv));
-        else if(!strcmp(argv[i], "--sprite")) a->sprite = atoi(arg_val(&i, argc, argv));
+        if(!strcmp(argv[i], "--rom"))
+            a->rom = arg_val(&i, argc, argv);
+        else if(!strcmp(argv[i], "--sav"))
+            a->sav = arg_val(&i, argc, argv);
+        else if(!strcmp(argv[i], "--state"))
+            a->state = arg_val(&i, argc, argv);
+        else if(!strcmp(argv[i], "--out"))
+            a->out = arg_val(&i, argc, argv);
+        else if(!strcmp(argv[i], "--dump"))
+            a->dump = arg_val(&i, argc, argv);
+        else if(!strcmp(argv[i], "--dump-every"))
+            a->dump_every = (unsigned)atoi(arg_val(&i, argc, argv));
+        else if(!strcmp(argv[i], "--keys"))
+            a->keys = arg_val(&i, argc, argv);
+        else if(!strcmp(argv[i], "--sym"))
+            a->sym = arg_val(&i, argc, argv);
+        else if(!strcmp(argv[i], "--trace"))
+            a->trace = arg_val(&i, argc, argv);
+        else if(!strcmp(argv[i], "--gb"))
+            a->gb = arg_val(&i, argc, argv);
+        else if(!strcmp(argv[i], "--frames"))
+            a->frames = (unsigned)atoi(arg_val(&i, argc, argv));
+        else if(!strcmp(argv[i], "--max-frames"))
+            a->max_frames = (unsigned)atoi(arg_val(&i, argc, argv));
+        else if(!strcmp(argv[i], "--battles"))
+            a->battles = atoi(arg_val(&i, argc, argv));
+        else if(!strcmp(argv[i], "--seed"))
+            a->seed = strtoull(arg_val(&i, argc, argv), NULL, 0);
+        else if(!strcmp(argv[i], "--drift"))
+            a->drift = atof(arg_val(&i, argc, argv));
+        else if(!strcmp(argv[i], "--repeat"))
+            a->repeat = (unsigned)atoi(arg_val(&i, argc, argv));
+        else if(!strcmp(argv[i], "--quiet"))
+            a->quiet = true;
+        else if(!strcmp(argv[i], "--trace-ex"))
+            a->trace_ex = true;
+        else if(!strcmp(argv[i], "--init"))
+            a->init = true;
+        else if(!strcmp(argv[i], "--no-items"))
+            fuzz_party_items = false;
+        else if(!strcmp(argv[i], "--beat-up"))
+            fuzz_party_beat_up = true;
+        else if(!strcmp(argv[i], "--ai"))
+            a->ai = true;
+        else if(!strcmp(argv[i], "--levels"))
+            sscanf(arg_val(&i, argc, argv), "%u-%u", &a->level_lo, &a->level_hi);
+        else if(!strcmp(argv[i], "--boss"))
+            a->boss = atoi(arg_val(&i, argc, argv));
+        else if(!strcmp(argv[i], "--boss-ace"))
+            a->boss_ace = (unsigned)atoi(arg_val(&i, argc, argv));
+        else if(!strcmp(argv[i], "--sprite"))
+            a->sprite = atoi(arg_val(&i, argc, argv));
         else if(!strcmp(argv[i], "--music")) {
             const char* m = arg_val(&i, argc, argv);
-            if(!strcmp(m, "trace")) a->music = PKB_MUSIC_TRACE;
-            else if(!strcmp(m, "return")) a->music = PKB_MUSIC_RETURN;
-            else if(!strcmp(m, "champion")) a->music = PKB_MUSIC_CHAMPION;
+            if(!strcmp(m, "trace"))
+                a->music = PKB_MUSIC_TRACE;
+            else if(!strcmp(m, "return"))
+                a->music = PKB_MUSIC_RETURN;
+            else if(!strcmp(m, "champion"))
+                a->music = PKB_MUSIC_CHAMPION;
             else {
                 fprintf(stderr, "--music is trace, return or champion\n");
                 exit(2);
             }
-        }
-        else if(argv[i][0] != '-' && !a->log) a->log = argv[i];
+        } else if(argv[i][0] != '-' && !a->log)
+            a->log = argv[i];
         else {
             fprintf(stderr, "unknown option %s\n", argv[i]);
             exit(2);
@@ -161,10 +190,18 @@ static void parse(Args* a, int argc, char** argv) {
 
 static void where(Gbh* h) {
     const Sym* at = sym_by_addr(h->syms, gbh_rom_bank(h), gbh_pc(h));
-    printf("%s: frame %llu  pc %02X:%04X (%s)  map %u:%u  x %u y %u  battle %u\n", h->name,
-           (unsigned long long)h->frames, gbh_rom_bank(h), gbh_pc(h), at ? at->name : "?",
-           gbh_rd(h, "wMapGroup", 0), gbh_rd(h, "wMapNumber", 0), gbh_rd(h, "wXCoord", 0),
-           gbh_rd(h, "wYCoord", 0), gbh_rd(h, "wBattleMode", 0));
+    printf(
+        "%s: frame %llu  pc %02X:%04X (%s)  map %u:%u  x %u y %u  battle %u\n",
+        h->name,
+        (unsigned long long)h->frames,
+        gbh_rom_bank(h),
+        gbh_pc(h),
+        at ? at->name : "?",
+        gbh_rd(h, "wMapGroup", 0),
+        gbh_rd(h, "wMapNumber", 0),
+        gbh_rd(h, "wXCoord", 0),
+        gbh_rd(h, "wYCoord", 0),
+        gbh_rd(h, "wBattleMode", 0));
 }
 
 static void dump_frame(Gbh* h, const char* dir) {
@@ -180,15 +217,32 @@ static uint8_t key_mask(const char* k, size_t n) {
     uint8_t m = 0;
     for(size_t i = 0; i < n; i++) {
         switch(k[i]) {
-        case 'A': m |= GBH_KEY_A; break;
-        case 'B': m |= GBH_KEY_B; break;
-        case 'S': m |= GBH_KEY_SELECT; break;
-        case 'T': m |= GBH_KEY_START; break;
-        case 'U': m |= GBH_KEY_UP; break;
-        case 'D': m |= GBH_KEY_DOWN; break;
-        case 'L': m |= GBH_KEY_LEFT; break;
-        case 'R': m |= GBH_KEY_RIGHT; break;
-        default: break;
+        case 'A':
+            m |= GBH_KEY_A;
+            break;
+        case 'B':
+            m |= GBH_KEY_B;
+            break;
+        case 'S':
+            m |= GBH_KEY_SELECT;
+            break;
+        case 'T':
+            m |= GBH_KEY_START;
+            break;
+        case 'U':
+            m |= GBH_KEY_UP;
+            break;
+        case 'D':
+            m |= GBH_KEY_DOWN;
+            break;
+        case 'L':
+            m |= GBH_KEY_LEFT;
+            break;
+        case 'R':
+            m |= GBH_KEY_RIGHT;
+            break;
+        default:
+            break;
         }
     }
     return m;
@@ -257,7 +311,8 @@ static int cmd_fixture(Args* a, SymTable* syms) {
     where(&h);
     bool ok = gbh_rd(&h, "wMapGroup", 0) == 20 && gbh_rd(&h, "wMapNumber", 0) == 1;
     if(!ok) {
-        fprintf(stderr, "not in a Pokecenter 2F: save the game facing the Colosseum receptionist\n");
+        fprintf(
+            stderr, "not in a Pokecenter 2F: save the game facing the Colosseum receptionist\n");
     } else if(!gbh_save_state(&h, a->out)) {
         fprintf(stderr, "cannot write %s\n", a->out);
         ok = false;
@@ -279,9 +334,13 @@ static uint32_t parse_nibbles(const char* s, uint8_t* out, uint32_t cap) {
 }
 
 static void print_session(const FlipperModel* fm, const Trace* t) {
-    printf("flipper: battles %d, phase %s, link bytes %u, trace %zu bytes, hash %016llx\n", fm->battles,
-           pbl_phase_name(atomic_load(&fm->s.phase)), fm->s.bytes, t->n,
-           (unsigned long long)trace_hash(t));
+    printf(
+        "flipper: battles %d, phase %s, link bytes %u, trace %zu bytes, hash %016llx\n",
+        fm->battles,
+        pbl_phase_name(atomic_load(&fm->s.phase)),
+        fm->s.bytes,
+        t->n,
+        (unsigned long long)trace_hash(t));
 }
 
 static bool write_trace(const Args* a, const Trace* t) {
@@ -368,9 +427,11 @@ static size_t reduce(const Trace* t, int by, bool slave, uint8_t* out, size_t ca
     return n;
 }
 
-static bool reduced_equal(const char* what, const uint8_t* a, size_t na, const uint8_t* b, size_t nb) {
+static bool
+    reduced_equal(const char* what, const uint8_t* a, size_t na, const uint8_t* b, size_t nb) {
     size_t i = 0;
-    while(i < na && i < nb && a[i] == b[i]) i++;
+    while(i < na && i < nb && a[i] == b[i])
+        i++;
     if(i == na && i == nb) {
         printf("%s: %zu values, identical\n", what, na);
         return true;
@@ -380,17 +441,21 @@ static bool reduced_equal(const char* what, const uint8_t* a, size_t na, const u
         const uint8_t* v = k ? b : a;
         size_t n = k ? nb : na;
         printf("  %-7s", k ? "twin" : "session");
-        for(size_t j = i >= 4 ? i - 4 : 0; j < n && j < i + 8; j++) printf(" %s%02X", j == i ? ">" : "", v[j]);
+        for(size_t j = i >= 4 ? i - 4 : 0; j < n && j < i + 8; j++)
+            printf(" %s%02X", j == i ? ">" : "", v[j]);
         printf("\n");
     }
     return false;
 }
 
 static bool golden_compare(const Trace* session, const Trace* twin) {
-    enum { CAP = 1 << 16 };
+    enum {
+        CAP = 1 << 16
+    };
     static uint8_t a[CAP], b[CAP];
     uint64_t by[2] = {0, 0};
-    for(size_t i = 0; i < twin->n; i++) by[twin->e[i].by & 1]++;
+    for(size_t i = 0; i < twin->n; i++)
+        by[twin->e[i].by & 1]++;
     int master = by[1] > by[0]; /* the GB that clocked the session */
     size_t na = reduce(session, -1, false, a, CAP), nb = reduce(twin, master, false, b, CAP);
     bool ok = reduced_equal("master bytes", a, na, b, nb);
@@ -401,7 +466,8 @@ static bool golden_compare(const Trace* session, const Trace* twin) {
 
 /* Configure a driver for a golden run: as master it sends `gb_rns`; as
  * slave it plays the Flipper's part (its party, trainer, RNs, move 1). */
-static void golden_profiles(GbDriver* d, const uint8_t gb_rns[PKB_RNS_LEN], const FlipperModel* fm) {
+static void
+    golden_profiles(GbDriver* d, const uint8_t gb_rns[PKB_RNS_LEN], const FlipperModel* fm) {
     static const uint8_t move1[255] = {0};
     DrvProfile* m = &d->prof[DRV_AS_MASTER];
     DrvProfile* s = &d->prof[DRV_AS_SLAVE];
@@ -410,7 +476,8 @@ static void golden_profiles(GbDriver* d, const uint8_t gb_rns[PKB_RNS_LEN], cons
     s->script = move1;
     s->script_len = sizeof(move1);
     s->inject_rns = pkb_rn_block_parse(fm->rn, sizeof(fm->rn), s->rns);
-    s->inject_party = pkb_party_block_parse(fm->party, sizeof(fm->party), fm->patch, sizeof(fm->patch), &s->party);
+    s->inject_party = pkb_party_block_parse(
+        fm->party, sizeof(fm->party), fm->patch, sizeof(fm->patch), &s->party);
     s->inject_trainer = true;
 }
 
@@ -418,7 +485,8 @@ static bool run_twin(const Args* a, Gbh gb[2], GbDriver d[2], TwinBridge* br, Tr
     bridge_twin_attach(br, &gb[0], &gb[1], t);
     br->rate1 = 1.0 + a->drift;
     for(unsigned f = 0; f < a->max_frames && !(d[0].done && d[1].done); f++) {
-        for(int i = 0; i < 2; i++) drv_frame(&d[i]);
+        for(int i = 0; i < 2; i++)
+            drv_frame(&d[i]);
         bridge_twin_run_frame(br, 0);
         if(a->dump && f % a->dump_every == 0) {
             dump_frame(&gb[0], a->dump);
@@ -427,9 +495,13 @@ static bool run_twin(const Args* a, Gbh gb[2], GbDriver d[2], TwinBridge* br, Tr
     }
     where(&gb[0]);
     where(&gb[1]);
-    printf("twin: battles %d/%d, transfers clocked by gb1 %llu, gb2 %llu, hash %016llx\n", d[0].battles,
-           d[1].battles, (unsigned long long)br->bytes_by[0], (unsigned long long)br->bytes_by[1],
-           (unsigned long long)trace_hash(t));
+    printf(
+        "twin: battles %d/%d, transfers clocked by gb1 %llu, gb2 %llu, hash %016llx\n",
+        d[0].battles,
+        d[1].battles,
+        (unsigned long long)br->bytes_by[0],
+        (unsigned long long)br->bytes_by[1],
+        (unsigned long long)trace_hash(t));
     return d[0].done && d[1].done;
 }
 
@@ -440,7 +512,8 @@ static int cmd_golden(Args* a, SymTable* syms) {
     PkbPolicyRng r;
     char path[512];
     pkb_policy_rng_seed(&r, a->seed ^ 0x524E);
-    for(unsigned i = 0; i < PKB_RNS_LEN; i++) gb_rns[i] = (uint8_t)pkb_policy_rng_below(&r, PKB_SERIAL_PREAMBLE_BYTE);
+    for(unsigned i = 0; i < PKB_RNS_LEN; i++)
+        gb_rns[i] = (uint8_t)pkb_policy_rng_below(&r, PKB_SERIAL_PREAMBLE_BYTE);
     fm_init(&fm, a->seed, NULL);
 
     /* B first: the twin, while fm still holds the blocks it will send in A */
@@ -523,7 +596,8 @@ typedef struct {
 
 static void twin_step(void* ctx) {
     TwinCtx* t = ctx;
-    for(int i = 0; i < 2; i++) drv_frame(&t->d[i]);
+    for(int i = 0; i < 2; i++)
+        drv_frame(&t->d[i]);
     bridge_twin_run_frame(t->br, 0);
 }
 
@@ -556,16 +630,21 @@ static int cmd_shadow(Args* a, SymTable* syms) {
     sh.verbose = !a->quiet;
     sh.trace = a->trace_ex;
     sh.use_init = a->init;
-    unsigned limit = a->max_frames != DEFAULT_MAX_FRAMES ? a->max_frames : (unsigned)a->battles * 30000u + 20000u;
+    unsigned limit = a->max_frames != DEFAULT_MAX_FRAMES ? a->max_frames :
+                                                           (unsigned)a->battles * 30000u + 20000u;
     uint32_t reported = 0;
     for(unsigned f = 0; f < limit && !(d[0].done && d[1].done); f++) {
         twin_step(&tc);
         shadow_poll(&sh);
         if(sh.battles != reported && sh.battles % 10 == 0) {
             reported = sh.battles;
-            printf("%u battles, %u exchanges, %u diverged, %u game desyncs, %u hit unsupported paths\n",
-                   sh.battles, sh.total_exchanges, sh.diverged_battles, sh.game_desync_battles,
-                   sh.unsupported_battles);
+            printf(
+                "%u battles, %u exchanges, %u diverged, %u game desyncs, %u hit unsupported paths\n",
+                sh.battles,
+                sh.total_exchanges,
+                sh.diverged_battles,
+                sh.game_desync_battles,
+                sh.unsupported_battles);
             fflush(stdout);
         }
     }
@@ -576,11 +655,18 @@ static int cmd_shadow(Args* a, SymTable* syms) {
         dump_frame(&gb[1], a->dump);
     }
     if(br.lost_irqs[0] + br.lost_irqs[1]) {
-        printf("link: re-requested %u + %u serial interrupts the game's VBlank lost\n", br.lost_irqs[0],
-               br.lost_irqs[1]);
+        printf(
+            "link: re-requested %u + %u serial interrupts the game's VBlank lost\n",
+            br.lost_irqs[0],
+            br.lost_irqs[1]);
     }
-    printf("shadow: %u battles, %u exchanges, %u diverged, %u game desyncs, %u hit unsupported paths\n", sh.battles,
-           sh.total_exchanges, sh.diverged_battles, sh.game_desync_battles, sh.unsupported_battles);
+    printf(
+        "shadow: %u battles, %u exchanges, %u diverged, %u game desyncs, %u hit unsupported paths\n",
+        sh.battles,
+        sh.total_exchanges,
+        sh.diverged_battles,
+        sh.game_desync_battles,
+        sh.unsupported_battles);
     if(sh.first_divergence[0]) printf("first divergence:\n%s", sh.first_divergence);
     bool ok = sh.battles >= (uint32_t)a->battles && sh.diverged_battles == 0;
     shadow_free(&sh);
@@ -670,7 +756,8 @@ static void music_on_turn(Gbh* h, void* ctx) {
     if(w->turns == 0) {
         w->music_turn0 = id;
         w->enemy_nick_ok = music_eq(h, "wEnemyMonNickname", w->nicks, PKB_NAME_LEN);
-        if(!w->party_nicks_ok) w->party_nicks_ok = music_eq(h, "wOTPartyMonNicknames", w->nicks, sizeof(w->nicks));
+        if(!w->party_nicks_ok)
+            w->party_nicks_ok = music_eq(h, "wOTPartyMonNicknames", w->nicks, sizeof(w->nicks));
         if(!w->ots_ok) w->ots_ok = music_eq(h, "wOTPartyMonOTs", w->ots, sizeof(w->ots));
     } else if(w->turns == 1) {
         w->music_later = id;
@@ -704,24 +791,40 @@ static bool music_watch_ok(const MusicWatch* w) {
      * in a byte the nickname compare can see after the first visit. */
     bool names = w->prints >= 1 && w->first_de == 0xC616 && w->party_nicks_ok && w->enemy_nick_ok;
     if(w->mode == PKB_MUSIC_TRACE) {
-        return names && w->ots_ok && w->music_at_print == (uint8_t)w->song_at_battle && w->music_at_print != 0 &&
-               w->music_turn0 == w->music_at_print && music_from_wram(w, -1) == 0;
+        return names && w->ots_ok && w->music_at_print == (uint8_t)w->song_at_battle &&
+               w->music_at_print != 0 && w->music_turn0 == w->music_at_print &&
+               music_from_wram(w, -1) == 0;
     }
     if(w->mode == PKB_MUSIC_RETURN) {
-        return names && music_from_wram(w, -1) == 0 && w->music_turn0 == (uint8_t)w->song_at_battle;
+        return names && music_from_wram(w, -1) == 0 &&
+               w->music_turn0 == (uint8_t)w->song_at_battle;
     }
     return names && music_from_wram(w, -1) == 1 && music_from_wram(w, PKB_SONG_CHAMPION) == 1 &&
-           w->music_turn0 == PKB_SONG_CHAMPION && (w->turns < 2 || w->music_later == PKB_SONG_CHAMPION);
+           w->music_turn0 == PKB_SONG_CHAMPION &&
+           (w->turns < 2 || w->music_later == PKB_SONG_CHAMPION);
 }
 
 static void music_watch_report(const MusicWatch* w) {
-    printf("music: prints %d first-de $%04X ch1-at-print $%02X (high $%02X) bank %u "
-           "play-calls-in-battle %d flag-at-2nd %d turns %d ch1-turn0 $%02X ch1-later $%02X "
-           "song-before-print $%04X\n",
-           w->prints, w->first_de, w->music_at_print, w->music_high, w->bank_at_print, w->play_calls,
-           w->flag_at_second, w->turns, w->music_turn0, w->music_later, w->song_at_battle);
-    printf("music bytes: party-nicks %s enemy-nick %s ot-names %s\n", w->party_nicks_ok ? "ok" : "NO",
-           w->enemy_nick_ok ? "ok" : "NO", w->ots_ok ? "ok" : "NO");
+    printf(
+        "music: prints %d first-de $%04X ch1-at-print $%02X (high $%02X) bank %u "
+        "play-calls-in-battle %d flag-at-2nd %d turns %d ch1-turn0 $%02X ch1-later $%02X "
+        "song-before-print $%04X\n",
+        w->prints,
+        w->first_de,
+        w->music_at_print,
+        w->music_high,
+        w->bank_at_print,
+        w->play_calls,
+        w->flag_at_second,
+        w->turns,
+        w->music_turn0,
+        w->music_later,
+        w->song_at_battle);
+    printf(
+        "music bytes: party-nicks %s enemy-nick %s ot-names %s\n",
+        w->party_nicks_ok ? "ok" : "NO",
+        w->enemy_nick_ok ? "ok" : "NO",
+        w->ots_ok ? "ok" : "NO");
     for(int i = 0; i < w->play_n; i++) {
         printf("  PlayMusic de=$%04X ret=$%04X\n", w->play_song[i], w->play_ret[i]);
     }
@@ -764,7 +867,8 @@ static void sprite_on_music(Gbh* h, void* ctx) {
     w->saw_music = 1;
     w->unused_at_music = gbh_rd(h, "hUnusedByte", 0);
     w->bhp_at_music = gbh_rd(h, "wBattleMonHappiness", 0);
-    for(int i = 0; i < 6; i++) w->happy_at_music[i] = gbh_rd(h, "wPartyMon1Happiness", (unsigned)(i * 0x30));
+    for(int i = 0; i < 6; i++)
+        w->happy_at_music[i] = gbh_rd(h, "wPartyMon1Happiness", (unsigned)(i * 0x30));
 }
 
 static void sprite_on_pic(Gbh* h, void* ctx) {
@@ -790,7 +894,8 @@ static void sprite_on_battle(Gbh* h, void* ctx) {
     if(w->saw_battle) return;
     w->saw_battle = 1;
     w->bhp_at_battle = gbh_rd(h, "wBattleMonHappiness", 0);
-    for(int i = 0; i < 6; i++) w->happy_at_battle[i] = gbh_rd(h, "wPartyMon1Happiness", (unsigned)(i * 0x30));
+    for(int i = 0; i < 6; i++)
+        w->happy_at_battle[i] = gbh_rd(h, "wPartyMon1Happiness", (unsigned)(i * 0x30));
 }
 
 static void sprite_on_turn(Gbh* h, void* ctx) {
@@ -805,23 +910,33 @@ static const uint32_t k_cal_vram = 0x995EA1CAu;
 
 static bool sprite_watch_ok(const SpriteWatch* w) {
     bool happy = w->saw_battle;
-    for(int i = 0; i < 6 && happy; i++) happy = w->happy_at_battle[i] == w->happy_at_music[i];
+    for(int i = 0; i < 6 && happy; i++)
+        happy = w->happy_at_battle[i] == w->happy_at_music[i];
     /* InitBattleMon copies party happiness into wBattleMonHappiness after
      * DoBattle starts. The cave restores the party bytes before that. The
      * value at DoBattle's first instruction is still the gym-battle write;
      * the first turn is the one the CRC sees. */
-    bool tiles = w->vram != 0 && (w->want == PKB_TRAINER_CLASS_CAL ? w->vram == k_cal_vram : w->vram != k_cal_vram);
-    return w->saw_pic && !w->bad_class && w->tclass == w->want && w->de == 0x9000 && w->saw_graphic &&
-           tiles && happy && w->saw_turn && w->bhp_at_turn == w->happy_at_music[0];
+    bool tiles = w->vram != 0 && (w->want == PKB_TRAINER_CLASS_CAL ? w->vram == k_cal_vram :
+                                                                     w->vram != k_cal_vram);
+    return w->saw_pic && !w->bad_class && w->tclass == w->want && w->de == 0x9000 &&
+           w->saw_graphic && tiles && happy && w->saw_turn &&
+           w->bhp_at_turn == w->happy_at_music[0];
 }
 
 static void sprite_watch_report(const SpriteWatch* w) {
-    printf("sprite: unused $%02X class $%02X (want $%02X) de $%04X vram %08X\n", w->unused_at_music, w->tclass,
-           w->want, w->de, w->vram);
+    printf(
+        "sprite: unused $%02X class $%02X (want $%02X) de $%04X vram %08X\n",
+        w->unused_at_music,
+        w->tclass,
+        w->want,
+        w->de,
+        w->vram);
     printf("sprite happy music");
-    for(int i = 0; i < 6; i++) printf(" %02X", w->happy_at_music[i]);
+    for(int i = 0; i < 6; i++)
+        printf(" %02X", w->happy_at_music[i]);
     printf(" bhp %02X\nsprite happy battle", w->bhp_at_music);
-    for(int i = 0; i < 6; i++) printf(" %02X", w->happy_at_battle[i]);
+    for(int i = 0; i < 6; i++)
+        printf(" %02X", w->happy_at_battle[i]);
     printf(" bhp %02X turn-bhp %02X\n", w->bhp_at_battle, w->bhp_at_turn);
     printf("sprite items: not restored (the 66-byte cave has no room)\n");
 }
@@ -860,13 +975,18 @@ static int cmd_engine(Args* a, SymTable* syms) {
     if(a->sprite) {
         const Sym* pm = sym_find(syms, "PlayMusic");
         if(!pm || pm->bank != 0 || pm->addr != PKB_PLAY_MUSIC_ADDR) {
-            fprintf(stderr, "PlayMusic is %02X:%04X; this payload is built for 00:%04X (Crystal UE 1.0)\n",
-                    pm ? pm->bank : 0, pm ? pm->addr : 0, PKB_PLAY_MUSIC_ADDR);
+            fprintf(
+                stderr,
+                "PlayMusic is %02X:%04X; this payload is built for 00:%04X (Crystal UE 1.0)\n",
+                pm ? pm->bank : 0,
+                pm ? pm->addr : 0,
+                PKB_PLAY_MUSIC_ADDR);
             es_free(&es);
             gbh_close(&gb);
             return 1;
         }
-        if(a->sprite < 1 || a->sprite > (int)PKB_TRAINER_CLASS_MAX || !fm_set_sprite(&fm, (uint8_t)a->sprite)) {
+        if(a->sprite < 1 || a->sprite > (int)PKB_TRAINER_CLASS_MAX ||
+           !fm_set_sprite(&fm, (uint8_t)a->sprite)) {
             fprintf(stderr, "sprite class did not fit the party block\n");
             es_free(&es);
             gbh_close(&gb);
@@ -884,8 +1004,12 @@ static int cmd_engine(Args* a, SymTable* syms) {
     if(a->music) {
         const Sym* pm = sym_find(syms, "PlayMusic");
         if(!pm || pm->bank != 0 || pm->addr != PKB_PLAY_MUSIC_ADDR) {
-            fprintf(stderr, "PlayMusic is %02X:%04X; this payload is built for 00:%04X (Crystal UE 1.0)\n",
-                    pm ? pm->bank : 0, pm ? pm->addr : 0, PKB_PLAY_MUSIC_ADDR);
+            fprintf(
+                stderr,
+                "PlayMusic is %02X:%04X; this payload is built for 00:%04X (Crystal UE 1.0)\n",
+                pm ? pm->bank : 0,
+                pm ? pm->addr : 0,
+                PKB_PLAY_MUSIC_ADDR);
             es_free(&es);
             gbh_close(&gb);
             return 1;
@@ -904,7 +1028,8 @@ static int cmd_engine(Args* a, SymTable* syms) {
     }
     es.dump = a->dump;
     es.dump_every = a->dump_every;
-    unsigned limit = a->max_frames != DEFAULT_MAX_FRAMES ? a->max_frames : (unsigned)a->battles * 30000u + 20000u;
+    unsigned limit = a->max_frames != DEFAULT_MAX_FRAMES ? a->max_frames :
+                                                           (unsigned)a->battles * 30000u + 20000u;
     uint32_t reported = 0;
     for(unsigned f = 0; f < limit && !d.done && !fm.error; f++) {
         es_step(&es);
@@ -915,13 +1040,20 @@ static int cmd_engine(Args* a, SymTable* syms) {
         }
         if(es.battles != reported && es.battles % 10 == 0) {
             reported = es.battles;
-            printf("%u battles, %u exchanges, %u diverged\n", es.battles, es.exchanges, es.diverged);
+            printf(
+                "%u battles, %u exchanges, %u diverged\n", es.battles, es.exchanges, es.diverged);
             fflush(stdout);
         }
     }
     where(&gb);
-    printf("engine: %u battles, %u exchanges, %u diverged, %u game desyncs, %u hit unsupported paths, %d logged\n",
-           es.battles, es.exchanges, es.diverged, es.game_desyncs, es.unsupported, fm.battles);
+    printf(
+        "engine: %u battles, %u exchanges, %u diverged, %u game desyncs, %u hit unsupported paths, %d logged\n",
+        es.battles,
+        es.exchanges,
+        es.diverged,
+        es.game_desyncs,
+        es.unsupported,
+        fm.battles);
     if(es.first_divergence[0]) printf("first divergence:\n%s", es.first_divergence);
     bool music_ok = true;
     if(a->music) {
@@ -935,7 +1067,8 @@ static int cmd_engine(Args* a, SymTable* syms) {
         sprite_ok = sprite_watch_ok(&sprite);
         printf("sprite check: %s\n", sprite_ok ? "ok" : "FAILED");
     }
-    bool ok = d.done && !fm.error && es.battles >= (uint32_t)a->battles && es.diverged == 0 && music_ok && sprite_ok;
+    bool ok = d.done && !fm.error && es.battles >= (uint32_t)a->battles && es.diverged == 0 &&
+              music_ok && sprite_ok;
     es_free(&es);
     gbh_close(&gb);
     printf("%s\n", ok ? "ZERO DIVERGENCE" : "DIVERGED");
@@ -985,7 +1118,8 @@ static bool read_device_log(const char* path, DeviceLog* L) {
         } else if(type == PkbLogExchange && n == 8 && L->exchanges < sizeof(L->mine)) {
             L->mine[L->exchanges] = p[2];
             L->gb[L->exchanges] = p[3];
-            L->crc[L->exchanges] = (uint32_t)(p[4] | p[5] << 8 | p[6] << 16 | (uint32_t)p[7] << 24);
+            L->crc[L->exchanges] =
+                (uint32_t)(p[4] | p[5] << 8 | p[6] << 16 | (uint32_t)p[7] << 24);
             L->exchanges++;
         } else if(type == PkbLogNote && n == 6 && !memcmp(p, "engine", 6)) {
             L->engine = true;
@@ -1012,8 +1146,8 @@ static int cmd_replay(Args* a, SymTable* syms) {
     gp->script = L.gb;
     gp->script_len = L.exchanges;
     gp->inject_rns = pkb_rn_block_parse(L.rn_rx, sizeof(L.rn_rx), gp->rns);
-    gp->inject_party = pkb_party_block_parse(L.party_rx, sizeof(L.party_rx), L.patch_rx, sizeof(L.patch_rx),
-                                             &gp->party);
+    gp->inject_party = pkb_party_block_parse(
+        L.party_rx, sizeof(L.party_rx), L.patch_rx, sizeof(L.patch_rx), &gp->party);
     bool ok, engine_ok = true;
     if(L.engine) {
         /* the device's engine, with our choices from the log */
@@ -1032,10 +1166,15 @@ static int cmd_replay(Args* a, SymTable* syms) {
         where(&gb);
         ok = d.done && !fm.error && es.battles == 1;
         uint32_t crc_bad = 0;
-        for(uint32_t i = 0; i < L.exchanges && i < fm.ncrc; i++) crc_bad += L.crc[i] && L.crc[i] != fm.crc[i];
-        printf("engine: %u exchanges, %u CRCs differ from the device, mirror %s%s%s\n", es.exchanges, crc_bad,
-               es.diverged ? "DIVERGED" : "matches", es.unsupported ? ", hit unsupported paths" : "",
-               es.game_desyncs ? ", game desync" : "");
+        for(uint32_t i = 0; i < L.exchanges && i < fm.ncrc; i++)
+            crc_bad += L.crc[i] && L.crc[i] != fm.crc[i];
+        printf(
+            "engine: %u exchanges, %u CRCs differ from the device, mirror %s%s%s\n",
+            es.exchanges,
+            crc_bad,
+            es.diverged ? "DIVERGED" : "matches",
+            es.unsupported ? ", hit unsupported paths" : "",
+            es.game_desyncs ? ", game desync" : "");
         if(es.first_divergence[0]) printf("first divergence:\n%s", es.first_divergence);
         engine_ok = crc_bad == 0 && es.diverged == 0;
         es_free(&es);
@@ -1055,13 +1194,22 @@ static int cmd_replay(Args* a, SymTable* syms) {
         if(!pbl_battle_history(&fm.s, i, &mine, &theirs)) continue;
         bool eq = i < L.exchanges && mine == L.mine[i] && theirs == L.gb[i];
         same = same && eq;
-        printf("  %2u: flipper $%02X gb $%02X%s\n", i, 0x80 | mine, 0x80 | theirs,
-               eq ? "" : i < L.exchanges ? "  <- device differs" : "  <- extra");
+        printf(
+            "  %2u: flipper $%02X gb $%02X%s\n",
+            i,
+            0x80 | mine,
+            0x80 | theirs,
+            eq              ? "" :
+            i < L.exchanges ? "  <- device differs" :
+                              "  <- extra");
     }
     bool party_same = !memcmp(fm.s.party_rx, L.party_rx, sizeof(L.party_rx)) &&
                       !memcmp(fm.s.patch_rx, L.patch_rx, sizeof(L.patch_rx));
     bool rn_same = !memcmp(fm.s.rn_rx, L.rn_rx, sizeof(L.rn_rx));
-    printf("GB blocks as on the device: RNs %s, party %s\n", rn_same ? "yes" : "NO", party_same ? "yes" : "NO");
+    printf(
+        "GB blocks as on the device: RNs %s, party %s\n",
+        rn_same ? "yes" : "NO",
+        party_same ? "yes" : "NO");
     ok = ok && engine_ok && same && party_same && rn_same && write_trace(a, &t);
     trace_free(&t);
     gbh_close(&gb);
@@ -1073,22 +1221,33 @@ int main(int argc, char** argv) {
     Args a;
     SymTable syms;
     if(argc < 2) {
-        fprintf(stderr, "usage: pkb_harness boot|fixture|run|twin|replay ... (see harness_main.c)\n");
+        fprintf(
+            stderr, "usage: pkb_harness boot|fixture|run|twin|replay ... (see harness_main.c)\n");
         return 2;
     }
     parse(&a, argc, argv);
     if(!sym_load(&syms, a.sym)) return 1;
     int rc = 2;
-    if(!strcmp(argv[1], "boot")) rc = cmd_boot(&a, &syms);
-    else if(!strcmp(argv[1], "fixture")) rc = cmd_fixture(&a, &syms);
-    else if(!strcmp(argv[1], "run")) rc = cmd_run(&a, &syms);
-    else if(!strcmp(argv[1], "twin")) rc = cmd_twin(&a, &syms);
-    else if(!strcmp(argv[1], "replay")) rc = cmd_replay(&a, &syms);
-    else if(!strcmp(argv[1], "golden")) rc = cmd_golden(&a, &syms);
-    else if(!strcmp(argv[1], "compare")) rc = cmd_compare(&a);
-    else if(!strcmp(argv[1], "shadow")) rc = cmd_shadow(&a, &syms);
-    else if(!strcmp(argv[1], "engine")) rc = cmd_engine(&a, &syms);
-    else fprintf(stderr, "unknown command %s\n", argv[1]);
+    if(!strcmp(argv[1], "boot"))
+        rc = cmd_boot(&a, &syms);
+    else if(!strcmp(argv[1], "fixture"))
+        rc = cmd_fixture(&a, &syms);
+    else if(!strcmp(argv[1], "run"))
+        rc = cmd_run(&a, &syms);
+    else if(!strcmp(argv[1], "twin"))
+        rc = cmd_twin(&a, &syms);
+    else if(!strcmp(argv[1], "replay"))
+        rc = cmd_replay(&a, &syms);
+    else if(!strcmp(argv[1], "golden"))
+        rc = cmd_golden(&a, &syms);
+    else if(!strcmp(argv[1], "compare"))
+        rc = cmd_compare(&a);
+    else if(!strcmp(argv[1], "shadow"))
+        rc = cmd_shadow(&a, &syms);
+    else if(!strcmp(argv[1], "engine"))
+        rc = cmd_engine(&a, &syms);
+    else
+        fprintf(stderr, "unknown command %s\n", argv[1]);
     sym_free(&syms);
     return rc;
 }

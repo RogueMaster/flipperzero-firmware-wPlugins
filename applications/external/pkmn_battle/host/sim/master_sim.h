@@ -65,13 +65,14 @@ bool ms_receptionist(MasterSim* m, uint32_t save_prompt_frames);
 /* Colosseum console: LinkCommunications through the three byte blocks.
  * master_*_tx are the master's blocks; the received slave blocks are
  * written to *_rx (raw, as stored by Serial_ExchangeBytes). */
-bool ms_console(MasterSim* m,
-                const uint8_t rn_tx[PKB_RN_BLOCK_LEN],
-                const uint8_t party_tx[PKB_PARTY_BLOCK_LEN],
-                const uint8_t patch_tx[PKB_PATCH_BLOCK_LEN],
-                uint8_t rn_rx[PKB_RN_BLOCK_LEN],
-                uint8_t party_rx[PKB_PARTY_BLOCK_LEN],
-                uint8_t patch_rx[PKB_PATCH_BLOCK_LEN]);
+bool ms_console(
+    MasterSim* m,
+    const uint8_t rn_tx[PKB_RN_BLOCK_LEN],
+    const uint8_t party_tx[PKB_PARTY_BLOCK_LEN],
+    const uint8_t patch_tx[PKB_PATCH_BLOCK_LEN],
+    uint8_t rn_rx[PKB_RN_BLOCK_LEN],
+    uint8_t party_rx[PKB_PARTY_BLOCK_LEN],
+    uint8_t patch_rx[PKB_PATCH_BLOCK_LEN]);
 
 /* _LinkBattleSendReceiveAction: returns the slave's nibble (wBattleAction). */
 uint8_t ms_battle_exchange(MasterSim* m, uint8_t my_nibble);

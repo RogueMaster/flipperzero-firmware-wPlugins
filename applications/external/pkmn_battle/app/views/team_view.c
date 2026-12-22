@@ -48,8 +48,10 @@ static void team_view_draw(Canvas* canvas, void* model_ptr) {
         draw_right_str(canvas, 36 + 9 * k, m->moves[k]);
     }
 
-    if(m->can_reroll) snprintf(line, sizeof(line), "%u/%u OK:new", m->page + 1, m->count);
-    else snprintf(line, sizeof(line), "< %u/%u >", m->page + 1, m->count);
+    if(m->can_reroll)
+        snprintf(line, sizeof(line), "%u/%u OK:new", m->page + 1, m->count);
+    else
+        snprintf(line, sizeof(line), "< %u/%u >", m->page + 1, m->count);
     canvas_draw_str_aligned(canvas, 28, 64, AlignCenter, AlignBottom, line);
 }
 

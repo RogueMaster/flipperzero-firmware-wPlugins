@@ -27,7 +27,8 @@ static void test_movepool_file(void) {
     /* egg moves: Pikachu (via Pichu) may know Encore; not before hatching */
     int n = pkb_movepool_read(&r, PIKACHU, 50, pool, NULL);
     bool encore = false;
-    for(int i = 0; i < n; i++) encore |= pool[i] == ENCORE;
+    for(int i = 0; i < n; i++)
+        encore |= pool[i] == ENCORE;
     CHECK(encore);
     for(int s = 1; s <= NUM_POKEMON; s++) {
         int prev = 0;
@@ -49,7 +50,8 @@ static void test_movepool_file(void) {
 static int eligible_at(const PkbBlobReader* r, uint8_t level) {
     uint8_t pool[PKB_MOVEPOOL_MAX];
     int n = 0;
-    for(int s = 1; s <= NUM_POKEMON; s++) n += pkb_movepool_read(r, (uint8_t)s, level, pool, NULL) >= 4;
+    for(int s = 1; s <= NUM_POKEMON; s++)
+        n += pkb_movepool_read(r, (uint8_t)s, level, pool, NULL) >= 4;
     return n;
 }
 
@@ -59,8 +61,10 @@ static void test_eligible_species(void) {
     /* tools/gen/legality.py: 10 excluded at level 50 (EXPECTED_EXCLUDED), 8 at 100 */
     CHECK_EQ(eligible_at(&r, 50), NUM_POKEMON - 10);
     CHECK_EQ(eligible_at(&r, 100), NUM_POKEMON - 8);
-    static const uint8_t never[] = {CATERPIE, METAPOD, WEEDLE, KAKUNA, MAGIKARP, DITTO, UNOWN, SMEARGLE};
-    for(size_t i = 0; i < sizeof(never); i++) CHECK(pkb_movepool_read(&r, never[i], 100, pool, NULL) < 4);
+    static const uint8_t never[] = {
+        CATERPIE, METAPOD, WEEDLE, KAKUNA, MAGIKARP, DITTO, UNOWN, SMEARGLE};
+    for(size_t i = 0; i < sizeof(never); i++)
+        CHECK(pkb_movepool_read(&r, never[i], 100, pool, NULL) < 4);
     CHECK(pkb_movepool_read(&r, TYRANITAR, 100, pool, NULL) >= 4);
     CHECK(pkb_movepool_read(&r, MEW, 50, pool, NULL) >= 4);
     CHECK(pkb_movepool_read(&r, CELEBI, 50, pool, NULL) >= 4);
@@ -74,7 +78,8 @@ static bool legal_at(const PkbBlobReader* r, uint8_t species, uint8_t level, uin
     return false;
 }
 
-static void check_team(const PkbBlobReader* r, const PkbTeam* t, int count, uint8_t lo, uint8_t hi) {
+static void
+    check_team(const PkbBlobReader* r, const PkbTeam* t, int count, uint8_t lo, uint8_t hi) {
     CHECK_EQ(t->count, count);
     CHECK(strcmp(t->name, "FLIPPER") == 0);
     for(int i = 0; i < t->count; i++) {
@@ -87,11 +92,13 @@ static void check_team(const PkbBlobReader* r, const PkbTeam* t, int count, uint
         CHECK(m->level >= info.min_level);
         CHECK(!info.evolve_level || m->level <= info.evolve_level + PKB_NFE_LEVEL_SLACK);
         CHECK(m->item != 0);
-        for(int j = 0; j < i; j++) CHECK(t->mon[j].species != m->species);
+        for(int j = 0; j < i; j++)
+            CHECK(t->mon[j].species != m->species);
         for(int k = 0; k < 4; k++) {
             CHECK(legal_at(r, m->species, m->level, m->moves[k]));
             CHECK_EQ(m->pp[k], pb_moves[m->moves[k] - 1].pp);
-            for(int l = 0; l < k; l++) CHECK(m->moves[l] != m->moves[k]);
+            for(int l = 0; l < k; l++)
+                CHECK(m->moves[l] != m->moves[k]);
         }
         CHECK(m->max_hp > 0);
     }
@@ -106,7 +113,8 @@ static void test_random_teams(void) {
         pkb_policy_rng_seed(&rng, seed);
         CHECK_EQ(pkb_team_generate(&t, 6, 50, 50, &r, NULL, NULL, &rng), PkbTeamOk);
         check_team(&r, &t, 6, 50, 50);
-        for(int i = 0; i < t.count; i++) seen[t.mon[i].species]++;
+        for(int i = 0; i < t.count; i++)
+            seen[t.mon[i].species]++;
     }
     /* 12000 draws cover every species usable at 50: 4+ moves, not too far
      * past its evolution */
@@ -128,7 +136,9 @@ static void test_level_ranges(void) {
         for(uint64_t seed = 0; seed < 300; seed++) {
             PkbTeam t;
             pkb_policy_rng_seed(&rng, seed);
-            CHECK_EQ(pkb_team_generate(&t, 6, ranges[c][0], ranges[c][1], &r, NULL, NULL, &rng), PkbTeamOk);
+            CHECK_EQ(
+                pkb_team_generate(&t, 6, ranges[c][0], ranges[c][1], &r, NULL, NULL, &rng),
+                PkbTeamOk);
             check_team(&r, &t, 6, ranges[c][0], ranges[c][1]);
             for(int i = 0; i < 6; i++) {
                 hit_lo |= t.mon[i].level == ranges[c][0];
@@ -156,7 +166,8 @@ static void test_filtered_teams(void) {
         CHECK_EQ(pkb_team_generate(&t, 6, 50, 50, &r, normal_hit_only, NULL, &rng), PkbTeamOk);
         check_team(&r, &t, 6, 50, 50);
         for(int i = 0; i < 6; i++)
-            for(int k = 0; k < 4; k++) CHECK(normal_hit_only(NULL, t.mon[i].moves[k]));
+            for(int k = 0; k < 4; k++)
+                CHECK(normal_hit_only(NULL, t.mon[i].moves[k]));
     }
 }
 

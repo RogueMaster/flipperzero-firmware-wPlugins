@@ -19,10 +19,12 @@ void pkb_scene_boss_list_on_enter(void* context) {
     submenu_reset(submenu);
     submenu_set_header(submenu, headers[category]);
     for(uint8_t i = 0; i < pkb_boss_count(); i++) {
-        if(pkb_boss_category(i) == category) submenu_add_item(submenu, pkb_boss_label(i), i, boss_list_callback, app);
+        if(pkb_boss_category(i) == category)
+            submenu_add_item(submenu, pkb_boss_label(i), i, boss_list_callback, app);
     }
     /* the current boss if it is in this list */
-    if(app->settings.kind == PkbOpponentBoss && pkb_boss_category(app->settings.boss) == category) {
+    if(app->settings.kind == PkbOpponentBoss &&
+       pkb_boss_category(app->settings.boss) == category) {
         submenu_set_selected_item(submenu, app->settings.boss);
     }
     view_dispatcher_switch_to_view(app->view_dispatcher, PkbViewSubmenu);
@@ -31,7 +33,8 @@ void pkb_scene_boss_list_on_enter(void* context) {
 bool pkb_scene_boss_list_on_event(void* context, SceneManagerEvent event) {
     PkbApp* app = context;
     if(event.type != SceneManagerEventTypeCustom || event.event >= pkb_boss_count()) return false;
-    if(app->settings.kind != PkbOpponentBoss || app->settings.boss != event.event) app->have_team = false;
+    if(app->settings.kind != PkbOpponentBoss || app->settings.boss != event.event)
+        app->have_team = false;
     app->settings.kind = PkbOpponentBoss;
     app->settings.boss = (uint8_t)event.event;
     scene_manager_next_scene(app->scene_manager, PkbSceneLevels);

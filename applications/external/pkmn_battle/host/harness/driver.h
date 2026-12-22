@@ -34,7 +34,10 @@ typedef struct {
     void* make_party_ctx;
 } DrvProfile;
 
-enum { DRV_AS_MASTER, DRV_AS_SLAVE };
+enum {
+    DRV_AS_MASTER,
+    DRV_AS_SLAVE
+};
 
 typedef struct {
     Gbh* h;

@@ -31,7 +31,8 @@ void pkb_scene_opponent_on_enter(void* context) {
     submenu_add_item(submenu, "Rival", OpponentRival, opponent_callback, app);
     submenu_add_item(submenu, "Red", OpponentRed, opponent_callback, app);
     submenu_add_item(submenu, "Prof. Oak", OpponentOak, opponent_callback, app);
-    submenu_set_selected_item(submenu, scene_manager_get_scene_state(app->scene_manager, PkbSceneOpponent));
+    submenu_set_selected_item(
+        submenu, scene_manager_get_scene_state(app->scene_manager, PkbSceneOpponent));
     view_dispatcher_switch_to_view(app->view_dispatcher, PkbViewSubmenu);
 }
 
@@ -51,19 +52,21 @@ bool pkb_scene_opponent_on_event(void* context, SceneManagerEvent event) {
     case OpponentRival:
         /* the boss list shows this category */
         scene_manager_set_scene_state(
-            app->scene_manager, PkbSceneBossList, (uint32_t)(event.event - OpponentGym + PkbBossGym) << 8);
+            app->scene_manager,
+            PkbSceneBossList,
+            (uint32_t)(event.event - OpponentGym + PkbBossGym) << 8);
         scene_manager_next_scene(app->scene_manager, PkbSceneBossList);
         return true;
     case OpponentChampion:
     case OpponentRed:
-    case OpponentOak:
-        {
-            PkbBossCategory want = event.event == OpponentChampion ? PkbBossChampion :
-                                   event.event == OpponentRed ? PkbBossRed : PkbBossOak;
-            for(uint8_t i = 0; i < pkb_boss_count(); i++) {
-                if(pkb_boss_category(i) == want) app->settings.boss = i;
-            }
+    case OpponentOak: {
+        PkbBossCategory want = event.event == OpponentChampion ? PkbBossChampion :
+                               event.event == OpponentRed      ? PkbBossRed :
+                                                                 PkbBossOak;
+        for(uint8_t i = 0; i < pkb_boss_count(); i++) {
+            if(pkb_boss_category(i) == want) app->settings.boss = i;
         }
+    }
         app->settings.kind = PkbOpponentBoss;
         app->have_team = false;
         scene_manager_next_scene(app->scene_manager, PkbSceneLevels);

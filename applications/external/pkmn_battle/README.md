@@ -120,7 +120,7 @@ reads the engine's state, so nothing it decides can desync the link.
 | `application.fam`, `app/` | Flipper app: scenes, views, link/storage/engine glue |
 | `lib/pkb_core/` | Portable C11 core: battle engine, link session, team generator, AI |
 | `lib/pkb_core/gen/`, `files/` | Data tables generated from pokecrystal; sprites and movepools |
-| `lib/flipper-gblink/` | Game Boy link library (submodule, BSD-2) |
+| `lib/flipper_gblink/` | Game Boy link library (submodule, BSD-2) |
 | `host/` | PC build: unit tests, simulators, SameBoy emulator harness, log tools |
 | `tools/` | Table generators, log/party decoders, FAP size gate |
 
@@ -130,7 +130,7 @@ Requires Python 3 and [ufbt](https://github.com/flipperdevices/flipperzero-ufbt)
 project-local, so a globally installed one is left alone:
 
 ```bash
-git submodule update --init lib/flipper-gblink
+git submodule update --init lib/flipper_gblink
 python -m ufbt dotenv_create
 python -m ufbt update
 python -m ufbt
@@ -213,9 +213,9 @@ python tools/gen/gen_movepools.py
   by [KBEmbedded](https://github.com/kbembedded), with contributions from ProteanReverie, shaped
   the Flipper-side link approach and supplied the hand-made Pokémon sprites in
   `files/all_sprites.fxbm`. Thank you.
-- [flipper-gblink](https://github.com/kbembedded/flipper-gblink) by KBEmbedded (BSD-2), the Game
+- [flipper_gblink](https://github.com/kbembedded/flipper-gblink) by KBEmbedded (BSD-2), the Game
   Boy link library behind all of this app's link-cable I/O and pinout settings (included as a
-  submodule in `lib/flipper-gblink/`).
+  submodule in `lib/flipper_gblink/`).
 - KBEmbedded's [Game Link GPIO Module for Flipper Zero](https://www.tindie.com/products/kbembedded/game-link-gpio-module-for-flipper-zero-game-boy/),
   the hardware this project was developed and tested on.
 - [pret/pokecrystal](https://github.com/pret/pokecrystal), from which the battle engine and data

@@ -7,10 +7,12 @@ void pkb_scene_error_on_enter(void* context) {
     PkbApp* app = context;
 
     widget_reset(app->widget);
-    widget_add_string_element(app->widget, 64, 2, AlignCenter, AlignTop, FontPrimary, app->error_title);
+    widget_add_string_element(
+        app->widget, 64, 2, AlignCenter, AlignTop, FontPrimary, app->error_title);
     widget_add_string_multiline_element(
         app->widget, 64, 36, AlignCenter, AlignCenter, FontSecondary, app->text);
-    widget_add_string_element(app->widget, 64, 63, AlignCenter, AlignBottom, FontSecondary, "Back: main menu");
+    widget_add_string_element(
+        app->widget, 64, 63, AlignCenter, AlignBottom, FontSecondary, "Back: main menu");
 
     view_dispatcher_switch_to_view(app->view_dispatcher, PkbViewWidget);
 }

@@ -10,7 +10,7 @@
 #include "host_io.h"
 
 #define SMOKE_TEAM_SIZE 1
-#define SMOKE_ACTION 0 /* BATTLEACTION_MOVE1 */
+#define SMOKE_ACTION    0 /* BATTLEACTION_MOVE1 */
 
 static HostBlob pools_blob;
 
@@ -27,14 +27,24 @@ static bool fm_prepare_team(FlipperModel* fm) {
     uint8_t rns[PKB_RNS_LEN];
     PkbMoveFilter filter = fm->engine_mode ? pkb_engine_move_filter : NULL;
     if(fm->boss >= 0) {
-        if(!pkb_boss_team_build(&fm->team, (uint8_t)fm->boss, fm->boss_ace, (uint16_t)pkb_policy_rng_next(&fm->rng)))
+        if(!pkb_boss_team_build(
+               &fm->team, (uint8_t)fm->boss, fm->boss_ace, (uint16_t)pkb_policy_rng_next(&fm->rng)))
             return false;
-    } else if(pkb_team_generate(&fm->team, PKB_PARTY_LENGTH, fm->level_lo, fm->level_hi, &fm->pools, filter, NULL,
-                                &fm->rng) != PkbTeamOk) {
+    } else if(
+        pkb_team_generate(
+            &fm->team,
+            PKB_PARTY_LENGTH,
+            fm->level_lo,
+            fm->level_hi,
+            &fm->pools,
+            filter,
+            NULL,
+            &fm->rng) != PkbTeamOk) {
         return false;
     }
     if(fm->team_size < fm->team.count) fm->team.count = fm->team_size;
-    for(unsigned i = 0; i < PKB_RNS_LEN; i++) rns[i] = (uint8_t)pkb_policy_rng_next(&fm->rng);
+    for(unsigned i = 0; i < PKB_RNS_LEN; i++)
+        rns[i] = (uint8_t)pkb_policy_rng_next(&fm->rng);
     pkb_rn_block_build(rns, fm->rn);
     if(!pkb_party_block_build(&fm->team, fm->team.name, fm->party, fm->patch)) return false;
     if(fm->music_test == PKB_MUSIC_TRACE || fm->music_test == PKB_MUSIC_RETURN) {
@@ -88,8 +98,11 @@ void fm_init_engine(FlipperModel* fm, uint64_t seed, const char* out_dir) {
     fm->error = !fm_prepare_team(fm);
 }
 
-void fm_set_blocks(FlipperModel* fm, const uint8_t rn[PKB_RN_BLOCK_LEN],
-                   const uint8_t party[PKB_PARTY_BLOCK_LEN], const uint8_t patch[PKB_PATCH_BLOCK_LEN]) {
+void fm_set_blocks(
+    FlipperModel* fm,
+    const uint8_t rn[PKB_RN_BLOCK_LEN],
+    const uint8_t party[PKB_PARTY_BLOCK_LEN],
+    const uint8_t patch[PKB_PATCH_BLOCK_LEN]) {
     memcpy(fm->rn, rn, sizeof(fm->rn));
     memcpy(fm->party, party, sizeof(fm->party));
     memcpy(fm->patch, patch, sizeof(fm->patch));
@@ -121,7 +134,12 @@ static void fm_drain(FlipperModel* fm) {
 
 static void fm_log_write(FlipperModel* fm) {
     uint32_t bytes = fm->s.bytes - fm->s.round_start_bytes;
-    uint8_t end[5] = {fm->result, (uint8_t)bytes, (uint8_t)(bytes >> 8), (uint8_t)(bytes >> 16), (uint8_t)(bytes >> 24)};
+    uint8_t end[5] = {
+        fm->result,
+        (uint8_t)bytes,
+        (uint8_t)(bytes >> 8),
+        (uint8_t)(bytes >> 16),
+        (uint8_t)(bytes >> 24)};
     pkb_log_record(&fm->log, PkbLogBattleEnd, end, sizeof(end));
     fm->last_log[0] = 0;
     if(!fm->out_dir) return;

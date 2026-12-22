@@ -74,7 +74,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - name: Fetch gblink submodule
-        run: git submodule update --init --depth 1 lib/flipper-gblink
+        run: git submodule update --init --depth 1 lib/flipper_gblink
       - name: Build with ufbt (official)
         if: matrix.sdk-index-url == ''
         uses: flipperdevices/flipperzero-ufbt-action@v0.1
@@ -177,7 +177,7 @@ Replace the build section body so official is default. Final README section shou
 Requires Python 3 and [ufbt](https://github.com/flipperdevices/flipperzero-ufbt). The SDK is kept
 project-local, so a globally installed one is left alone:
 
-    git submodule update --init lib/flipper-gblink
+    git submodule update --init lib/flipper_gblink
     python -m ufbt dotenv_create
     python -m ufbt update
     python -m ufbt

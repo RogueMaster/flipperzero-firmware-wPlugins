@@ -25,7 +25,12 @@ static bool session_bit_end(GB_gameboy_t* gb) {
     return out;
 }
 
-void bridge_session_attach(SessionBridge* b, Gbh* gb, PblSession* s, Trace* trace, uint8_t first_tx) {
+void bridge_session_attach(
+    SessionBridge* b,
+    Gbh* gb,
+    PblSession* s,
+    Trace* trace,
+    uint8_t first_tx) {
     memset(b, 0, sizeof(*b));
     b->gb = gb;
     b->s = s;
@@ -56,7 +61,8 @@ static bool twin_bit_end(GB_gameboy_t* gb) {
     bool in = GB_serial_get_data_bit(other);
     bool armed = gbh_peek(b->gb[!me], 0, 0xFF02) & 0x80;
     GB_serial_set_data_bit(other, b->bit[me]);
-    if(armed && !(gbh_peek(b->gb[!me], 0, 0xFF02) & 0x80)) b->irq_pending[!me] = true; /* its byte completed */
+    if(armed && !(gbh_peek(b->gb[!me], 0, 0xFF02) & 0x80))
+        b->irq_pending[!me] = true; /* its byte completed */
     b->master_sr[me] = (uint8_t)(b->master_sr[me] << 1 | b->bit[me]);
     b->slave_sr[me] = (uint8_t)(b->slave_sr[me] << 1 | in);
     if(++b->bits[me] == 8) {
@@ -109,7 +115,8 @@ void bridge_twin_run_frame(TwinBridge* b, int lead) {
     uint64_t f = b->gb[lead]->frames;
     while(b->gb[lead]->frames == f) {
         /* gb[1] covers time1 ticks of its own in time1 * rate1 of ours */
-        Gbh* next = (double)b->gb[0]->time <= (double)b->gb[1]->time * b->rate1 ? b->gb[0] : b->gb[1];
+        Gbh* next = (double)b->gb[0]->time <= (double)b->gb[1]->time * b->rate1 ? b->gb[0] :
+                                                                                  b->gb[1];
         gbh_step(next);
     }
 }

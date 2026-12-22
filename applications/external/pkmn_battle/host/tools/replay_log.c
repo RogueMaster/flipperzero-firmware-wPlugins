@@ -51,11 +51,21 @@ static bool read_log(const char* path, Log* L) {
         uint8_t* dst = NULL;
         size_t size = 0;
         switch(type) {
-        case PkbLogRnRx: dst = L->rn_rx, size = sizeof(L->rn_rx); break;
-        case PkbLogPartyTx: dst = L->party_tx, size = sizeof(L->party_tx); break;
-        case PkbLogPartyRx: dst = L->party_rx, size = sizeof(L->party_rx); break;
-        case PkbLogPatchTx: dst = L->patch_tx, size = sizeof(L->patch_tx); break;
-        case PkbLogPatchRx: dst = L->patch_rx, size = sizeof(L->patch_rx); break;
+        case PkbLogRnRx:
+            dst = L->rn_rx, size = sizeof(L->rn_rx);
+            break;
+        case PkbLogPartyTx:
+            dst = L->party_tx, size = sizeof(L->party_tx);
+            break;
+        case PkbLogPartyRx:
+            dst = L->party_rx, size = sizeof(L->party_rx);
+            break;
+        case PkbLogPatchTx:
+            dst = L->patch_tx, size = sizeof(L->patch_tx);
+            break;
+        case PkbLogPatchRx:
+            dst = L->patch_rx, size = sizeof(L->patch_rx);
+            break;
         case PkbLogExchange:
             if(n == 8 && L->n < MAX_EX) {
                 L->mine[L->n] = p[2];
@@ -105,14 +115,26 @@ static void rp_on_exchange(void* ctx, const PkbEngine* E, uint8_t mine) {
         uint16_t hp, max, ehp, emax;
         uint8_t sp = pkb_engine_active_mon(E, false, &hp, &max);
         uint8_t esp = pkb_engine_active_mon(E, true, &ehp, &emax);
-        printf("exchange %3u: ours #%u %u/%u, theirs #%u %u/%u; sends $%X, gets $%X\n", r->k, sp, hp, max, esp,
-               ehp, emax, mine, r->L->gb[r->k]);
+        printf(
+            "exchange %3u: ours #%u %u/%u, theirs #%u %u/%u; sends $%X, gets $%X\n",
+            r->k,
+            sp,
+            hp,
+            max,
+            esp,
+            ehp,
+            emax,
+            mine,
+            r->L->gb[r->k]);
     }
     uint32_t crc = pkb_engine_state_crc(E);
-    if(!r->L->crc[r->k]) r->crc_missing++;
-    else if(crc == r->L->crc[r->k]) r->crc_ok++;
+    if(!r->L->crc[r->k])
+        r->crc_missing++;
+    else if(crc == r->L->crc[r->k])
+        r->crc_ok++;
     else {
-        if(!r->crc_bad) printf("exchange %u: state CRC %08X, the log has %08X\n", r->k, crc, r->L->crc[r->k]);
+        if(!r->crc_bad)
+            printf("exchange %u: state CRC %08X, the log has %08X\n", r->k, crc, r->L->crc[r->k]);
         r->crc_bad++;
     }
 }
@@ -136,8 +158,10 @@ int main(int argc, char** argv) {
     }
     PkbLinkPartyData ours, theirs;
     uint8_t rns[PKB_RNS_LEN];
-    if(!pkb_party_block_parse(L.party_tx, sizeof(L.party_tx), L.patch_tx, sizeof(L.patch_tx), &ours) ||
-       !pkb_party_block_parse(L.party_rx, sizeof(L.party_rx), L.patch_rx, sizeof(L.patch_rx), &theirs) ||
+    if(!pkb_party_block_parse(
+           L.party_tx, sizeof(L.party_tx), L.patch_tx, sizeof(L.patch_tx), &ours) ||
+       !pkb_party_block_parse(
+           L.party_rx, sizeof(L.party_rx), L.patch_rx, sizeof(L.patch_rx), &theirs) ||
        !pkb_rn_block_parse(L.rn_rx, sizeof(L.rn_rx), rns)) {
         fprintf(stderr, "%s: missing or bad blocks\n", argv[1]);
         return 2;
@@ -155,9 +179,17 @@ int main(int argc, char** argv) {
     static const int log_codes[] = {0, 1, 2, 3, 0};
     bool result_ok = L.result < 0 || L.result == 0 || log_codes[res] == L.result;
     bool ok = !r.mismatch && r.k == L.n && res != PkbBattleAborted && r.crc_bad == 0 && result_ok;
-    printf("%s: %u/%u exchanges, CRC %u matched, %u differ, %u not logged; result %d (log %d)%s", argv[1], r.k,
-           L.n, r.crc_ok, r.crc_bad, r.crc_missing, log_codes[res], L.result,
-           (E.flags & PKB_ENGINE_UNSUPPORTED) ? "; unsupported paths hit" : "");
+    printf(
+        "%s: %u/%u exchanges, CRC %u matched, %u differ, %u not logged; result %d (log %d)%s",
+        argv[1],
+        r.k,
+        L.n,
+        r.crc_ok,
+        r.crc_bad,
+        r.crc_missing,
+        log_codes[res],
+        L.result,
+        (E.flags & PKB_ENGINE_UNSUPPORTED) ? "; unsupported paths hit" : "");
     if(E.flags & PKB_ENGINE_GAME_DESYNC) printf("; game desync %u", E.game_desync);
     printf("\n");
     printf("%s\n", ok ? "REPLAY MATCHES" : "REPLAY DIFFERS");

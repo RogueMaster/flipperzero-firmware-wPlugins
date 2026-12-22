@@ -18,11 +18,11 @@ typedef struct Gbh Gbh;
 /* Called before the instruction at a hooked address executes. */
 typedef void (*GbhHookFn)(Gbh* h, void* ctx);
 
-#define GBH_MAX_HOOKS 32
-#define GBH_W 160
-#define GBH_H 144
+#define GBH_MAX_HOOKS       32
+#define GBH_W               160
+#define GBH_H               144
 /* SameBoy's time unit: 8 MiHz ticks (twice the single-speed CPU clock). */
-#define GBH_TICKS_PER_SEC 8388608ull
+#define GBH_TICKS_PER_SEC   8388608ull
 /* One frame: 70224 dots at single speed = 140448 ticks. */
 #define GBH_TICKS_PER_FRAME 140448ull
 

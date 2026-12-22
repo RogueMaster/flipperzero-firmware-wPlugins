@@ -25,8 +25,13 @@ bool trace_write(const Trace* t, const char* path) {
     FILE* f = fopen(path, "w");
     if(!f) return false;
     for(size_t i = 0; i < t->n; i++) {
-        fprintf(f, "%.3f %02X %02X %u\n", (double)t->e[i].ticks / TICKS_PER_FRAME, t->e[i].master, t->e[i].slave,
-                t->e[i].by);
+        fprintf(
+            f,
+            "%.3f %02X %02X %u\n",
+            (double)t->e[i].ticks / TICKS_PER_FRAME,
+            t->e[i].master,
+            t->e[i].slave,
+            t->e[i].by);
     }
     fclose(f);
     return true;

@@ -62,7 +62,7 @@ typedef struct {
     PkbBattleView* battle_view;
     PkbTeamView* team_view;
 
-    /* flipper-gblink handle; always external clock (the GB is the master) */
+    /* flipper_gblink handle; always external clock (the GB is the master) */
     void* gblink;
 
     /* Policy RNG for team generation and move choices (never the battle RNG) */

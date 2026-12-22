@@ -9,7 +9,7 @@
 typedef struct PkbTeamView PkbTeamView;
 
 /* 56x56 XBM, as stored in files/all_sprites.fxbm */
-#define PKB_SPRITE_SIZE 56
+#define PKB_SPRITE_SIZE  56
 #define PKB_SPRITE_BYTES (PKB_SPRITE_SIZE / 8 * PKB_SPRITE_SIZE)
 
 /* One team mon per page */
@@ -26,8 +26,8 @@ typedef struct {
 } PkbTeamViewModel;
 
 /* Custom events the view sends: Left, Right, OK */
-#define PKB_TEAM_VIEW_EVENT_PREV 0x1100
-#define PKB_TEAM_VIEW_EVENT_NEXT 0x1101
+#define PKB_TEAM_VIEW_EVENT_PREV   0x1100
+#define PKB_TEAM_VIEW_EVENT_NEXT   0x1101
 #define PKB_TEAM_VIEW_EVENT_REROLL 0x1102
 
 PkbTeamView* pkb_team_view_alloc(ViewDispatcher* dispatcher);

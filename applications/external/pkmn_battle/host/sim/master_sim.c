@@ -2,19 +2,19 @@
 
 #include <string.h>
 
-#define SERIAL_NO_DATA_BYTE 0xFE
-#define SERIAL_PREAMBLE_BYTE 0xFD
-#define USING_EXTERNAL_CLOCK 0x01
-#define USING_INTERNAL_CLOCK 0x02
+#define SERIAL_NO_DATA_BYTE        0xFE
+#define SERIAL_PREAMBLE_BYTE       0xFD
+#define USING_EXTERNAL_CLOCK       0x01
+#define USING_INTERNAL_CLOCK       0x02
 #define CONNECTION_NOT_ESTABLISHED 0xFF
-#define LINK_NULL 0
-#define LINK_TIMECAPSULE 1
-#define LINK_TRADECENTER 2
-#define LINK_COLOSSEUM 3
-#define SERIAL_TIMECAPSULE 0x60
-#define SERIAL_TRADECENTER 0x70
-#define SERIAL_BATTLE 0x80
-#define CABLECLUBROOM_COLOSSEUM 2
+#define LINK_NULL                  0
+#define LINK_TIMECAPSULE           1
+#define LINK_TRADECENTER           2
+#define LINK_COLOSSEUM             3
+#define SERIAL_TIMECAPSULE         0x60
+#define SERIAL_TRADECENTER         0x70
+#define SERIAL_BATTLE              0x80
+#define CABLECLUBROOM_COLOSSEUM    2
 
 void ms_init(MasterSim* m, PblSession* slave) {
     memset(m, 0, sizeof(*m));
@@ -310,13 +310,14 @@ static bool check_link_timeout_gen2(MasterSim* m) {
     return true;
 }
 
-bool ms_console(MasterSim* m,
-                const uint8_t rn_tx[PKB_RN_BLOCK_LEN],
-                const uint8_t party_tx[PKB_PARTY_BLOCK_LEN],
-                const uint8_t patch_tx[PKB_PATCH_BLOCK_LEN],
-                uint8_t rn_rx[PKB_RN_BLOCK_LEN],
-                uint8_t party_rx[PKB_PARTY_BLOCK_LEN],
-                uint8_t patch_rx[PKB_PATCH_BLOCK_LEN]) {
+bool ms_console(
+    MasterSim* m,
+    const uint8_t rn_tx[PKB_RN_BLOCK_LEN],
+    const uint8_t party_tx[PKB_PARTY_BLOCK_LEN],
+    const uint8_t patch_tx[PKB_PATCH_BLOCK_LEN],
+    uint8_t rn_rx[PKB_RN_BLOCK_LEN],
+    uint8_t party_rx[PKB_PARTY_BLOCK_LEN],
+    uint8_t patch_rx[PKB_PATCH_BLOCK_LEN]) {
     /* special Colosseum -> LinkCommunications */
     m->wLinkMode = LINK_COLOSSEUM;
     ms_delay_frames(m, 160);

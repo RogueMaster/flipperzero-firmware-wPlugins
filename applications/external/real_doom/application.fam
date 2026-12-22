@@ -14,8 +14,8 @@ App(
     apptype=FlipperAppType.EXTERNAL,
     entry_point="doom_app",
     stack_size=4608,  # 4.5 KB: the deepest seen is 3.6 KB (the benchmark, with the menu this build has not)
-    fap_icon="port/flipper/fap_ram/icon.png",
-    fap_file_assets="port/flipper/fap_ram/files",
+    fap_icon="icon.png",
+    # fap_file_assets="port/flipper/fap_ram/files",
     fap_extbuild=(
         ExtFile(
             path="${FAP_SRC_DIR}/port/flipper/fap_ram/files/engine_ram.bin",

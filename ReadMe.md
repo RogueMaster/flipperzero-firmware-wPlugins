@@ -231,6 +231,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - Added: [FZ WiFi Companion v0.35 (By securecodelabs)](https://github.com/securecodelabs/fz-wifi-companion) `Req: ESP32-S2 Wi-Fi Developer Board V1`
 - Added: [Real Doom v1.0 (By HedgDifuse)](https://github.com/HedgDifuse/flipper-doom)
 - Added: [Spool Reader for Bambu v1.0 (By alustig)](https://github.com/alustig/flipper-spool-reader-for-bambu)
+- Updated: [Pokemon Battle [GBC] v0.1 (By cycalo)](https://github.com/cycalo/Flipper-Zero-Game-Boy-Pokemon-Battle) `Req: Link Cable/Adaptor`
 
 <a name="release"></a>
 

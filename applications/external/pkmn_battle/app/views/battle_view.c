@@ -7,7 +7,7 @@
 
 #include "battle_view.h"
 
-#define BAR_W 70
+#define BAR_W   70
 #define BALLS_X 95 /* first party ball's centre; the sixth ends at x 127 */
 
 struct PkbBattleView {
@@ -25,8 +25,10 @@ static void draw_side(Canvas* canvas, uint8_t y, const char* who, const PkbBattl
     canvas_draw_str_aligned(canvas, BALLS_X - 4, y, AlignRight, AlignBottom, s->status);
     for(uint8_t i = 0; i < s->count; i++) {
         uint8_t x = BALLS_X + 6 * i;
-        if(s->alive & (1 << i)) canvas_draw_disc(canvas, x, y - 3, 2);
-        else canvas_draw_circle(canvas, x, y - 3, 2);
+        if(s->alive & (1 << i))
+            canvas_draw_disc(canvas, x, y - 3, 2);
+        else
+            canvas_draw_circle(canvas, x, y - 3, 2);
     }
 
     canvas_draw_frame(canvas, 0, y + 2, BAR_W, 5);
@@ -56,7 +58,12 @@ static void draw_confirm(Canvas* canvas, const PkbBattleViewModel* m) {
         AlignBottom,
         m->battle_running ? "The Game Boy will hang" : "Leave the room on the GB");
     canvas_draw_str_aligned(
-        canvas, 64, 45, AlignCenter, AlignBottom, m->battle_running ? "until it is reset." : "before you unplug.");
+        canvas,
+        64,
+        45,
+        AlignCenter,
+        AlignBottom,
+        m->battle_running ? "until it is reset." : "before you unplug.");
     elements_button_left(canvas, "Stay");
     elements_button_right(canvas, "Quit");
 }

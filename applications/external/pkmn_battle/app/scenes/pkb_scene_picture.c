@@ -26,7 +26,8 @@ void pkb_scene_picture_on_enter(void* context) {
 
 bool pkb_scene_picture_on_event(void* context, SceneManagerEvent event) {
     PkbApp* app = context;
-    if(event.type != SceneManagerEventTypeCustom || event.event >= pkb_picture_choice_count()) return false;
+    if(event.type != SceneManagerEventTypeCustom || event.event >= pkb_picture_choice_count())
+        return false;
     app->settings.picture = pkb_picture_choice_id((uint8_t)event.event);
     pkb_settings_save(app);
     scene_manager_previous_scene(app->scene_manager);

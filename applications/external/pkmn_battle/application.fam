@@ -1,22 +1,13 @@
 # Flipper Zero Pokemon Crystal battle trainer.
-#
-# Sources are listed explicitly (no glob magic): ufbt's GlobRecursive would
-# otherwise walk the whole project tree, including host/, the gitignored
-# reference clone and the .ufbt SDK junction.
 App(
     appid="pkmn_battle",
-    name="[GBC] Pokemon Battle",
+    name="Pokemon Battle [GBC]",
     apptype=FlipperAppType.EXTERNAL,
     entry_point="pkb_app_main",
     requires=["gui", "storage"],
     stack_size=4 * 1024,
-    fap_version=(0, 1),
-    fap_category="GPIO",
     fap_icon="icon_10px.png",
     fap_file_assets="files",
-    fap_author="cycalo",
-    fap_weburl="https://github.com/cycalo/Flipper-Zero-Game-Boy-Pokemon-Battle",
-    fap_description="Link-cable battle opponent for Pokemon Crystal (Cable Club Colosseum)",
     sources=[
         "app/pkb_app.c",
         "app/gblink_clock_stub.c",
@@ -43,7 +34,7 @@ App(
         # BSD-2. clock_timer.c (GPL-3.0, INT clock only) is deliberately left
         # out; app/gblink_clock_stub.c provides the symbols instead.
         Lib(
-            name="flipper-gblink",
+            name="flipper_gblink",
             fap_include_paths=["gblink/include", "./"],
             sources=[
                 "gblink/gblink.c",
@@ -60,4 +51,9 @@ App(
             cflags=["-Os"],
         ),
     ],
+    fap_category="GPIO",
+    fap_author="cycalo",
+    fap_weburl="https://github.com/cycalo/Flipper-Zero-Game-Boy-Pokemon-Battle",
+    fap_version=(0, 1),
+    fap_description="Link-cable battle opponent for Pokemon Crystal (Cable Club Colosseum)",
 )
