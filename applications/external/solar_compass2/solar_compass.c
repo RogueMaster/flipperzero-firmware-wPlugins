@@ -56,14 +56,11 @@ static void calculate_compass(SolarCompassApp* app) {
             app->ui.config.latitude_x10 / 10.0L,
             app->ui.config.longitude_x10 / 10.0L);
     } else if(app->ui.config.accuracy == SolarCompassAccuracyMedium) {
-        const SolarCompassCity* city = solar_compass_city(
-            app->ui.config.continent_index, app->ui.config.city_index);
+        const SolarCompassCity* city =
+            solar_compass_city(app->ui.config.continent_index, app->ui.config.city_index);
         furi_check(city);
         sun = sun_calculate(
-            &local_time,
-            city->utc_offset,
-            city->latitude_x10 / 10.0L,
-            city->longitude_x10 / 10.0L);
+            &local_time, city->utc_offset, city->latitude_x10 / 10.0L, city->longitude_x10 / 10.0L);
     } else {
         sun = sun_approximate_position(
             &local_time, app->ui.config.hemisphere == SolarCompassHemisphereNorthern);
@@ -148,8 +145,7 @@ static void handle_settings_input(SolarCompassApp* app, const InputEvent* event)
             break;
         }
         case SolarCompassSettingUtc:
-            app->ui.config.utc_offset =
-                clamp_int(app->ui.config.utc_offset + direction, -12, 14);
+            app->ui.config.utc_offset = clamp_int(app->ui.config.utc_offset + direction, -12, 14);
             break;
         case SolarCompassSettingContinent:
             app->ui.config.continent_index =
@@ -168,10 +164,9 @@ static void handle_settings_input(SolarCompassApp* app, const InputEvent* event)
             break;
         case SolarCompassSettingLanguage:
             if(event->type == InputTypePress) {
-                app->ui.config.language =
-                    app->ui.config.language == SolarCompassLanguageEnglish ?
-                        SolarCompassLanguageRussian :
-                        SolarCompassLanguageEnglish;
+                app->ui.config.language = app->ui.config.language == SolarCompassLanguageEnglish ?
+                                              SolarCompassLanguageRussian :
+                                              SolarCompassLanguageEnglish;
             }
             break;
         }
@@ -181,7 +176,8 @@ static void handle_settings_input(SolarCompassApp* app, const InputEvent* event)
     if(event->key == InputKeyBack && event->type == InputTypePress) {
         app->ui.config.configured = true;
         solar_compass_config_save(&app->ui.config);
-        app->ui.screen = app->ui.return_to_start ? SolarCompassScreenStart : SolarCompassScreenMenu;
+        app->ui.screen = app->ui.return_to_start ? SolarCompassScreenStart :
+                                                   SolarCompassScreenMenu;
         app->ui.return_to_start = false;
         app->ui.screen_angle = 0;
         app->ui.compass_visible = false;
@@ -219,8 +215,7 @@ static void handle_start_input(SolarCompassApp* app, const InputEvent* event) {
         return;
     }
 
-    if(!app->ui.compass_visible &&
-       (event->key == InputKeyLeft || event->key == InputKeyRight)) {
+    if(!app->ui.compass_visible && (event->key == InputKeyLeft || event->key == InputKeyRight)) {
         int step = event->type == InputTypeRepeat ? 15 : 5;
         if(event->key == InputKeyLeft) {
             app->ui.screen_angle = (app->ui.screen_angle + 360 - step) % 360;

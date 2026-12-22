@@ -8,8 +8,8 @@
 
 #include "cities.h"
 
-#define CONFIG_DIRECTORY EXT_PATH("apps_data/solar_compass")
-#define CONFIG_PATH CONFIG_DIRECTORY "/config.txt"
+#define CONFIG_DIRECTORY   EXT_PATH("apps_data/solar_compass")
+#define CONFIG_PATH        CONFIG_DIRECTORY "/config.txt"
 #define CONFIG_BUFFER_SIZE 256
 
 void solar_compass_config_defaults(SolarCompassConfig* config) {

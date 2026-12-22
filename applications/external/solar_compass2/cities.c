@@ -2,8 +2,7 @@
 
 #include <stddef.h>
 
-#define CITY(name, latitude, longitude, utc) \
-    {name, latitude, longitude, utc}
+#define CITY(name, latitude, longitude, utc) {name, latitude, longitude, utc}
 
 static const SolarCompassCity europe[] = {
     CITY("Volgograd", 487, 445, 3),

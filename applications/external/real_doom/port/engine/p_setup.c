@@ -264,11 +264,11 @@ void R_GetNode(uint16_t num, mapnode_t* node) {
     STEP(32)
     STEP(16)
     STEP(8)
-	STEP(4)
-	STEP(2)
-	STEP(1)
+    STEP(4)
+    STEP(2)
+    STEP(1)
 #undef STEP
-        if(p < top_nums + num_top && *p == num) {
+    if(p < top_nums + num_top && *p == num) {
         typedef struct {
             uint32_t w[4];
         } __attribute__((packed, may_alias)) words_t;

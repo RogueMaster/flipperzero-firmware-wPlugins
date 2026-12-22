@@ -64,7 +64,10 @@ class SunCTest(unittest.TestCase):
             ctypes.c_int64,
             ctypes.POINTER(SunDateTime),
         ]
-        cls.library.sun_north_angle_on_screen.argtypes = [ctypes.c_double, ctypes.c_double]
+        cls.library.sun_north_angle_on_screen.argtypes = [
+            ctypes.c_double,
+            ctypes.c_double,
+        ]
         cls.library.sun_north_angle_on_screen.restype = ctypes.c_double
 
     @classmethod
@@ -96,11 +99,15 @@ class SunCTest(unittest.TestCase):
                     (position.azimuth - case["noaaAzimuth"] + 180.0) % 360.0 - 180.0
                 )
                 self.assertLessEqual(azimuth_error, 0.5)
-                self.assertLessEqual(abs(position.elevation - case["noaaElevation"]), 0.6)
+                self.assertLessEqual(
+                    abs(position.elevation - case["noaaElevation"]), 0.6
+                )
 
     def test_north_angle_on_screen(self) -> None:
         self.assertAlmostEqual(self.library.sun_north_angle_on_screen(90.0, 90.0), 0.0)
-        self.assertAlmostEqual(self.library.sun_north_angle_on_screen(180.0, 0.0), 180.0)
+        self.assertAlmostEqual(
+            self.library.sun_north_angle_on_screen(180.0, 0.0), 180.0
+        )
         self.assertAlmostEqual(
             self.library.sun_north_angle_on_screen(208.16, 60.0),
             211.84,
@@ -126,7 +133,9 @@ class SunCTest(unittest.TestCase):
     def test_unix_datetime_conversion(self) -> None:
         expected = datetime(2026, 12, 21, 23, 59, 58, tzinfo=timezone.utc)
         date_time = SunDateTime()
-        self.library.sun_datetime_from_unix(int(expected.timestamp()), ctypes.byref(date_time))
+        self.library.sun_datetime_from_unix(
+            int(expected.timestamp()), ctypes.byref(date_time)
+        )
 
         self.assertEqual(
             (

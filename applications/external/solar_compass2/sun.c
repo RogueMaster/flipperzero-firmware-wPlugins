@@ -3,7 +3,7 @@
 #include <math.h>
 
 #define SECONDS_PER_DAY 86400
-#define SUN_PI 3.14159265358979323846L
+#define SUN_PI          3.14159265358979323846L
 
 static double radians(double degrees) {
     return degrees * SUN_PI / 180.0L;
@@ -74,10 +74,10 @@ static double julian_day(const SunDateTime* local_time, int utc_offset) {
 
     int a = year / 100;
     int b = 2 - a + a / 4;
-    double jd = floor(365.25L * (year + 4716)) + floor(30.6001L * (month + 1)) +
-                local_time->day + b - 1524.5L;
-    double local_minutes = local_time->hour * 60.0L + local_time->minute +
-                           local_time->second / 60.0L;
+    double jd = floor(365.25L * (year + 4716)) + floor(30.6001L * (month + 1)) + local_time->day +
+                b - 1524.5L;
+    double local_minutes =
+        local_time->hour * 60.0L + local_time->minute + local_time->second / 60.0L;
     return jd + (local_minutes - utc_offset * 60.0L) / 1440.0L;
 }
 
@@ -122,8 +122,7 @@ void sun_datetime_from_unix(int64_t timestamp, SunDateTime* date_time) {
 
 /* Solar noon is south in the northern hemisphere and north in the southern one. */
 SunPosition sun_approximate_position(const SunDateTime* local_time, bool northern_hemisphere) {
-    double hour = local_time->hour + local_time->minute / 60.0L +
-                  local_time->second / 3600.0L;
+    double hour = local_time->hour + local_time->minute / 60.0L + local_time->second / 3600.0L;
     double azimuth = northern_hemisphere ? 180.0L + 15.0L * (hour - 12.0L) :
                                            -15.0L * (hour - 12.0L);
     bool daylight = local_time->hour >= 6 && local_time->hour < 18;
@@ -145,8 +144,8 @@ SunPosition sun_calculate(
     double t = (jd - 2451545.0L) / 36525.0L;
     double declination = solar_declination(t);
     double eq_time = equation_of_time(t);
-    double local_minutes = local_time->hour * 60.0L + local_time->minute +
-                           local_time->second / 60.0L;
+    double local_minutes =
+        local_time->hour * 60.0L + local_time->minute + local_time->second / 60.0L;
     double true_solar_time =
         fmod(local_minutes + eq_time + 4.0L * longitude - 60.0L * utc_offset, 1440.0L);
     if(true_solar_time < 0.0L) {

@@ -75,7 +75,9 @@ def _equation_of_time(t: float) -> float:
     return math.degrees(result) * 4.0
 
 
-def solar_position(moment: datetime, latitude: float, longitude: float) -> SolarPosition:
+def solar_position(
+    moment: datetime, latitude: float, longitude: float
+) -> SolarPosition:
     if moment.tzinfo is None or moment.utcoffset() is None:
         raise ValueError("moment must include a UTC offset")
     if not -90.0 <= latitude <= 90.0:
@@ -97,17 +99,15 @@ def solar_position(moment: datetime, latitude: float, longitude: float) -> Solar
     hour_angle = math.radians(true_solar_time / 4.0 - 180.0)
     latitude_rad = math.radians(latitude)
 
-    cos_zenith = (
-        math.sin(latitude_rad) * math.sin(declination)
-        + math.cos(latitude_rad) * math.cos(declination) * math.cos(hour_angle)
-    )
+    cos_zenith = math.sin(latitude_rad) * math.sin(declination) + math.cos(
+        latitude_rad
+    ) * math.cos(declination) * math.cos(hour_angle)
     zenith = math.acos(max(-1.0, min(1.0, cos_zenith)))
 
     east = -math.cos(declination) * math.sin(hour_angle)
-    north = (
-        math.cos(latitude_rad) * math.sin(declination)
-        - math.sin(latitude_rad) * math.cos(declination) * math.cos(hour_angle)
-    )
+    north = math.cos(latitude_rad) * math.sin(declination) - math.sin(
+        latitude_rad
+    ) * math.cos(declination) * math.cos(hour_angle)
     azimuth = math.degrees(math.atan2(east, north)) % 360.0
 
     return SolarPosition(azimuth=azimuth, elevation=90.0 - math.degrees(zenith))

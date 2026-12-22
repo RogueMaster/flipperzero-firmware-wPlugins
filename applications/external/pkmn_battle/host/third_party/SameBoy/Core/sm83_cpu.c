@@ -899,8 +899,8 @@ LD_X_Y(a, h)
 LD_X_Y(a, l)
 LD_X_DHL(a)
 
-    // fire the debugger if software breakpoints are enabled
-    static void ld_b_b(GB_gameboy_t* gb, uint8_t opcode) {
+// fire the debugger if software breakpoints are enabled
+static void ld_b_b(GB_gameboy_t* gb, uint8_t opcode) {
 #ifndef GB_DISABLE_DEBUGGER
     if(gb->has_software_breakpoints) {
         GB_debugger_break(gb);

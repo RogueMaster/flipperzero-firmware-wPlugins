@@ -1,13 +1,14 @@
 App(
-    appid="solar_compass",
-    name="Solar Compass",
+    appid="solar_compass2",
+    name="Solar Compass 2",
     apptype=FlipperAppType.EXTERNAL,
     entry_point="solar_compass_app",
     sources=["*.c"],
     stack_size=2 * 1024,
-    fap_category="Tools",
     fap_icon="solar_compass.png",
+    fap_category="Tools",
+    fap_author="Ilya Kvit",
+    fap_weburl="https://github.com/iliakvit/solar_compass",
     fap_version="0.1.0",
     fap_description="Find cardinal directions using the Sun",
-    fap_author="Ilya Kvit",
 )

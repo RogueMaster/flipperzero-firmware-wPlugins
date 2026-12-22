@@ -233,6 +233,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [Pokemon Battle [GBC] v0.1 (By cycalo)](https://github.com/cycalo/Flipper-Zero-Game-Boy-Pokemon-Battle) `Req: Link Cable/Adaptor`
 - Added: [Real Doom v1.1 (By HedgDifuse)](https://github.com/HedgDifuse/flipper-doom)
 - Updated: [Toccata v4.0 (By X-Manu)](https://github.com/x-manu/flipper)
+- Added: [Solar Compass 2 v0.1 (By iliakvit)](https://github.com/iliakvit/solar_compass)
 
 <a name="release"></a>
 
@@ -1236,6 +1237,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Snowflake v0.1 (By fgreil)](https://github.com/fgreil/mitzi-snowflake) - Snowflake pattern generator | `Media` |
 | [Socket Remote v0.2 (By grafjan)](https://github.com/grafjan/socket_remote) | `Sub-GHz` |
 | [Solar Compass v1.0 (By Marcopiiit)](https://github.com/skylovervibecoder/Flipper-Zero-Solar-Compass) | `Tools` |
+| [Solar Compass 2 v0.1 (By iliakvit)](https://github.com/iliakvit/solar_compass) | `Tools` |
 | [Sonic Head ID v1.0 (By flipper_zero)](https://git.mbirth.uk/flipper_zero/sonicare) | `NFC` |
 | [Space PLayground v0.1 (By alanfortlink)](https://github.com/alanfortlink/fzspground) - Space simulation screensaver | `Media` |
 | [Space Travel Calculator v1.0 (By ejfox)](https://github.com/ejfox/flipper-space-calculators) | `Tools` |

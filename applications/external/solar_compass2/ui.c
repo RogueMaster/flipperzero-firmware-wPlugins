@@ -101,10 +101,8 @@ SolarCompassSetting solar_compass_setting_at(SolarCompassAccuracy accuracy, uint
 static void draw_globe(Canvas* canvas, const SolarCompassUi* ui, int center_x, int center_y) {
     const int radius = 9;
     canvas_draw_circle(canvas, center_x, center_y, radius);
-    canvas_draw_line(
-        canvas, center_x, center_y - radius, center_x, center_y + radius);
-    canvas_draw_line(
-        canvas, center_x - radius, center_y, center_x + radius, center_y);
+    canvas_draw_line(canvas, center_x, center_y - radius, center_x, center_y + radius);
+    canvas_draw_line(canvas, center_x - radius, center_y, center_x + radius, center_y);
 
     int previous_x = center_x;
     int previous_y = center_y - radius;
@@ -118,8 +116,7 @@ static void draw_globe(Canvas* canvas, const SolarCompassUi* ui, int center_x, i
     }
 
     int offset = ui->config.hemisphere == SolarCompassHemisphereNorthern ? -3 : 3;
-    canvas_draw_line(
-        canvas, center_x - 6, center_y + offset, center_x + 6, center_y + offset);
+    canvas_draw_line(canvas, center_x - 6, center_y + offset, center_x + 6, center_y + offset);
     canvas_draw_line(
         canvas, center_x - 6, center_y + offset + 1, center_x + 6, center_y + offset + 1);
 }
@@ -188,9 +185,7 @@ static void draw_settings(Canvas* canvas, const SolarCompassUi* ui) {
             break;
         }
 
-        uint8_t y = ui->config.accuracy == SolarCompassAccuracyLow && row == 2 ?
-                        45 :
-                        9 + row * 9;
+        uint8_t y = ui->config.accuracy == SolarCompassAccuracyLow && row == 2 ? 45 : 9 + row * 9;
         draw_setting_row(canvas, ui, row, y, label, value);
     }
 
@@ -278,10 +273,8 @@ static void draw_aiming(Canvas* canvas, const SolarCompassUi* ui) {
     canvas_draw_circle(canvas, sun_x, sun_y, 3);
     canvas_draw_disc(canvas, sun_x, sun_y, 1);
 
-    canvas_draw_str_aligned(
-        canvas, 2, 54, AlignLeft, AlignBottom, strings->aiming_rotate);
-    canvas_draw_str_aligned(
-        canvas, 126, 54, AlignRight, AlignBottom, strings->aiming_brightness);
+    canvas_draw_str_aligned(canvas, 2, 54, AlignLeft, AlignBottom, strings->aiming_rotate);
+    canvas_draw_str_aligned(canvas, 126, 54, AlignRight, AlignBottom, strings->aiming_brightness);
     canvas_draw_str_aligned(canvas, 64, 63, AlignCenter, AlignBottom, angle_text);
     draw_back_ok_hints(canvas, ui);
 }
@@ -315,8 +308,7 @@ static void draw_rose(Canvas* canvas, const SolarCompassUi* ui) {
 
     set_font(canvas, ui, FontPrimary);
     if(ui->config.accuracy == SolarCompassAccuracyLow) {
-        canvas_draw_str_aligned(
-            canvas, 64, 0, AlignCenter, AlignTop, strings->approximate);
+        canvas_draw_str_aligned(canvas, 64, 0, AlignCenter, AlignTop, strings->approximate);
     } else {
         canvas_draw_str_aligned(canvas, 2, 0, AlignLeft, AlignTop, heading_text);
     }
@@ -347,11 +339,7 @@ static void draw_rose(Canvas* canvas, const SolarCompassUi* ui) {
     }
 
     canvas_draw_line(
-        canvas,
-        64,
-        33,
-        polar_x(64, ui->north_angle, 18),
-        polar_y(33, ui->north_angle, 18));
+        canvas, 64, 33, polar_x(64, ui->north_angle, 18), polar_y(33, ui->north_angle, 18));
     canvas_draw_disc(canvas, 64, 33, 1);
 
     draw_brightness_hint(canvas);

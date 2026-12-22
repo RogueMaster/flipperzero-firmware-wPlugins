@@ -8,7 +8,7 @@
 #include "i18n.h"
 
 #define SOLAR_COMPASS_INFO_VISIBLE_LINES 5
-#define SOLAR_COMPASS_SETTINGS_MAX_ROWS 5
+#define SOLAR_COMPASS_SETTINGS_MAX_ROWS  5
 
 typedef enum {
     SolarCompassScreenMenu,

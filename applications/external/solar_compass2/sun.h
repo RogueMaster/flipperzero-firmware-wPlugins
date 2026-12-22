@@ -21,8 +21,5 @@ double sun_normalize_angle(double angle);
 double sun_north_angle_on_screen(double sun_azimuth, double screen_angle);
 void sun_datetime_from_unix(int64_t timestamp, SunDateTime* date_time);
 SunPosition sun_approximate_position(const SunDateTime* local_time, bool northern_hemisphere);
-SunPosition sun_calculate(
-    const SunDateTime* local_time,
-    int utc_offset,
-    double latitude,
-    double longitude);
+SunPosition
+    sun_calculate(const SunDateTime* local_time, int utc_offset, double latitude, double longitude);
