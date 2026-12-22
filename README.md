@@ -32,9 +32,10 @@
 |---|---|---|---|---|
 | Просмотр | Вверх/Вниз - строка, Влево/Вправо - страница | Правка | Текст / HEX | Выбор файла |
 | Правка | Перемещение курсора | Ввод | Текст / HEX | Просмотр (спросит о сохранении) |
-| Ввод текста | Выбор клавиши | Напечатать | Буква в другом регистре, повтор `DEL` | Правка |
+| Ввод текста | Выбор клавиши | Напечатать, `DEL` - удалить символ после курсора | Заглавная буква, `DEL` - удалять символы перед курсором | Правка |
 | Ввод в HEX | Вверх/Вниз - изменить цифру, Влево/Вправо - другая цифра | Готово | - | Правка |
 
+- Клавиша справа вверху переключает буквы и цифры со знаками (`123` / `abc`), `RET` - новая строка.
 - **Удержание «Назад»** в любом режиме закрывает программу. Если есть изменения, она спросит о сохранении.
 - При удержании Влево/Вправо в просмотре шаг постепенно растёт, чтобы быстро пролистать большой файл.
 - В HEX новый байт добавляется в конце файла, на месте `++`.
@@ -80,7 +81,7 @@ View and edit files right on the Flipper Zero, as text or as HEX. Files are read
 
 - **View:** Up/Down - line, Left/Right - page (hold to speed up), OK - edit, Back - choose another file.
 - **Edit:** arrows move the cursor, OK - type, Back - return to view; asks to save if there are changes.
-- **Typing text:** arrows and OK press the on-screen keys, hold OK - other letter case.
+- **Typing text:** arrows and OK press the on-screen keys, hold OK - capital letter. `DEL` deletes the character after the cursor, hold it to delete characters before the cursor. `123` / `abc` switches between letters and digits with symbols.
 - **Typing HEX:** Up/Down change a digit, Left/Right select it. `++` at the end of the file adds a byte.
 - **Hold OK** in View and Edit switches between text and HEX. **Hold Back** exits and asks to save changes.
 

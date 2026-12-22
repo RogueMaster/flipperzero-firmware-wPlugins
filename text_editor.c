@@ -17,7 +17,7 @@
 #define KEYBOARD_CELL_WIDTH 8
 
 #ifndef FAP_VERSION
-#define FAP_VERSION "2.0"
+#define FAP_VERSION "2.1"
 #endif
 
 // *****************
@@ -724,9 +724,15 @@ static void type_bytes(TextEditorApp* app, const char* data, uint8_t size) {
     }
 }
 
-static void delete_before_cursor(TextEditorApp* app) {
-    const uint32_t start = layout_char_before(app->document, app->cursor);
-    if(document_delete(app->document, start, app->cursor - start)) {
+static void delete_symbol(TextEditorApp* app, bool before) {
+    uint32_t start = app->cursor;
+    uint32_t end = start;
+    if(before) {
+        start = layout_char_before(app->document, end);
+    } else if(end < document_size(app->document)) {
+        end += layout_char_at(app->document, end).size;
+    }
+    if(document_delete(app->document, start, end - start)) {
         app->cursor = start;
         show_edited(app);
     } else {
@@ -738,7 +744,8 @@ static void press_key(TextEditorApp* app, InputType type) {
     if(app->key_column == KEYBOARD_COLUMN_FUNC) {
         // Удержание повторяет только удаление
         if(app->key_row == KeyboardRowDelete) {
-            delete_before_cursor(app);
+            // Нажатие удаляет символ после курсора, удержание - символы перед ним
+            delete_symbol(app, type != InputTypeShort);
         } else if(type == InputTypeRepeat) {
             return;
         } else if(app->key_row == KeyboardRowPage) {
@@ -753,9 +760,9 @@ static void press_key(TextEditorApp* app, InputType type) {
     if(type == InputTypeRepeat) return;
 
     char symbol = keyboard_pages[app->key_page][app->key_row][app->key_column];
-    const bool letter = (symbol >= 'a' && symbol <= 'z') || (symbol >= 'A' && symbol <= 'Z');
-    // Долгое нажатие - буква в другом регистре
-    if(type == InputTypeLong && letter) symbol ^= 0x20;
+    const bool letter = symbol >= 'a' && symbol <= 'z';
+    // Удержание - заглавная буква
+    if(type == InputTypeLong && letter) symbol -= 0x20;
     type_bytes(app, &symbol, 1);
 }
 
