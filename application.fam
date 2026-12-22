@@ -1,0 +1,12 @@
+App(
+    appid="part107_flashcards",
+    name="Part 107 Flashcards",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="part107_flashcards_app",
+    stack_size=8 * 1024,
+    fap_category="Tools",
+    fap_version="1.4",
+    fap_icon="images/part107_flashcards_10px.png",
+    fap_description="FAA Part 107 drone exam study: 206 verified flashcards, difficulty levels, shuffle, 10-question quiz, full 60-question practice test with timer and per-area score breakdown, missed-card review, animated drone splash, large readable text.",
+    fap_author="Humberto Balber Hernandez",
+)
