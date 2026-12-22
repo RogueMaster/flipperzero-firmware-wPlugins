@@ -262,7 +262,11 @@ void R_GetNode(uint16_t num, mapnode_t* node) {
 #define STEP(n) \
     if(p[(n) - 1] < num) p += (n);
     STEP(32)
-    STEP(16) STEP(8) STEP(4) STEP(2) STEP(1)
+    STEP(16)
+    STEP(8)
+	STEP(4)
+	STEP(2)
+	STEP(1)
 #undef STEP
         if(p < top_nums + num_top && *p == num) {
         typedef struct {
