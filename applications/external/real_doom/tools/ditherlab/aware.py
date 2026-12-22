@@ -17,7 +17,7 @@ def load_ids(i):
     global _ids
     if _ids is None:
         _ids = np.memmap(IDS, np.uint16, "r")
-    return np.array(_ids[i * 64000:(i + 1) * 64000]).reshape(200, 320)[np.ix_(YS, XS)]
+    return np.array(_ids[i * 64000 : (i + 1) * 64000]).reshape(200, 320)[np.ix_(YS, XS)]
 
 
 def edges(ids, mask):
@@ -37,12 +37,25 @@ def boxblur(l, r):
 
 def dilate(m):
     o = m.copy()
-    o[1:] |= m[:-1]; o[:-1] |= m[1:]; o[:, 1:] |= m[:, :-1]; o[:, :-1] |= m[:, 1:]
+    o[1:] |= m[:-1]
+    o[:-1] |= m[1:]
+    o[:, 1:] |= m[:, :-1]
+    o[:, :-1] |= m[:, 1:]
     return o
 
 
-def render(l, ids, tone_matrix, levels=None, sprite_local=True, halo=True, geo_edges=True,
-           lo=0.12, hi=0.92, plane_lift=0.0):
+def render(
+    l,
+    ids,
+    tone_matrix,
+    levels=None,
+    sprite_local=True,
+    halo=True,
+    geo_edges=True,
+    lo=0.12,
+    hi=0.92,
+    plane_lift=0.0,
+):
     cls = ids >> 12
     t = l.copy()
     t[cls == PLANE] = np.clip(t[cls == PLANE] + plane_lift, 0, 1)
@@ -61,7 +74,7 @@ def render(l, ids, tone_matrix, levels=None, sprite_local=True, halo=True, geo_e
         out[spr] = s[spr]
     if halo:
         ring = dilate(spr) & ~spr
-        out[ring] = True               # light gap around monsters
+        out[ring] = True  # light gap around monsters
         border = spr & ~(~dilate(~spr))  # outermost sprite pixels
         out[border & (cls == SPRITE)] = False
     return out

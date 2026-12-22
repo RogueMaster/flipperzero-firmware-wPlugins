@@ -8,15 +8,16 @@
 #define CALIB_IN_PLUGIN
 #include "calibration.c"
 
-static const CalibrationPluginApi api = {.run = calibration_run_hosted, .start = start_screen_hosted};
+static const CalibrationPluginApi api = {
+    .run = calibration_run_hosted,
+    .start = start_screen_hosted};
 
 static const FlipperAppPluginDescriptor descriptor = {
-	.appid = CALIB_PLUGIN_APPID,
-	.ep_api_version = CALIB_PLUGIN_API,
-	.entry_point = &api,
+    .appid = CALIB_PLUGIN_APPID,
+    .ep_api_version = CALIB_PLUGIN_API,
+    .entry_point = &api,
 };
 
-const FlipperAppPluginDescriptor* real_doom_calib_ep(void)
-{
-	return &descriptor;
+const FlipperAppPluginDescriptor* real_doom_calib_ep(void) {
+    return &descriptor;
 }

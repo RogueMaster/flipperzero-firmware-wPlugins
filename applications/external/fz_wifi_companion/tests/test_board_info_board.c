@@ -9,20 +9,23 @@
 static FwBoardInfo info;
 static char output[2048];
 static unsigned checks;
-#define CHECK(x)                                                                                   \
-    do {                                                                                           \
-        ++checks;                                                                                  \
-        if(!(x)) {                                                                                 \
-            fprintf(stderr, "%d: %s\n", __LINE__, #x);                                             \
-            exit(1);                                                                               \
-        }                                                                                          \
+#define CHECK(x)                                       \
+    do {                                               \
+        ++checks;                                      \
+        if(!(x)) {                                     \
+            fprintf(stderr, "%d: %s\n", __LINE__, #x); \
+            exit(1);                                   \
+        }                                              \
     } while(0)
-_Noreturn void esp_restart(void) { abort(); }
+_Noreturn void esp_restart(void) {
+    abort();
+}
 static void write_text(const char* s) {
     CHECK(strlen(output) + strlen(s) < sizeof(output));
     strcat(output, s);
 }
-static void flush(void) {}
+static void flush(void) {
+}
 static bool send_command(void* ctx, const char* command) {
     (void)ctx;
     const console_output_t sink = {write_text, flush};
@@ -31,8 +34,12 @@ static bool send_command(void* ctx, const char* command) {
     write_text("> ");
     return true;
 }
-static void line(void* ctx, const char* text) { fw_board_info_line(ctx, text); }
-static void prompt(void* ctx) { fw_board_info_prompt(ctx); }
+static void line(void* ctx, const char* text) {
+    fw_board_info_line(ctx, text);
+}
+static void prompt(void* ctx) {
+    fw_board_info_prompt(ctx);
+}
 static void overflow(void* ctx) {
     (void)ctx;
     CHECK(false);
@@ -49,8 +56,8 @@ int main(void) {
             CHECK(info.pending && !info.valid);
             for(size_t at = 0, n = strlen(output); at < n;) {
                 size_t len = n - at < chunk_sizes[split] ? n - at : chunk_sizes[split];
-                fw_lines_feed(&reader, (const uint8_t*)output + at, len, &info, line, prompt,
-                              overflow);
+                fw_lines_feed(
+                    &reader, (const uint8_t*)output + at, len, &info, line, prompt, overflow);
                 at += len;
             }
             CHECK(info.valid && !info.pending && info.state == FwInfoReady);

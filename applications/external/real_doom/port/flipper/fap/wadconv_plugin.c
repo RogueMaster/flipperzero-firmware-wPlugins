@@ -18,12 +18,11 @@
 static const WadconvPluginApi api = {.make = wadconv_make};
 
 static const FlipperAppPluginDescriptor descriptor = {
-	.appid = WADCONV_PLUGIN_APPID,
-	.ep_api_version = WADCONV_PLUGIN_API,
-	.entry_point = &api,
+    .appid = WADCONV_PLUGIN_APPID,
+    .ep_api_version = WADCONV_PLUGIN_API,
+    .entry_point = &api,
 };
 
-const FlipperAppPluginDescriptor* real_doom_conv_ep(void)
-{
-	return &descriptor;
+const FlipperAppPluginDescriptor* real_doom_conv_ep(void) {
+    return &descriptor;
 }

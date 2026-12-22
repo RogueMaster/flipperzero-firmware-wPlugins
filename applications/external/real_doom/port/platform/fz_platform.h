@@ -16,9 +16,14 @@
 // Each pixel is one byte: a 6-bit luminance (the colormap is a luminance table,
 // see tools/mklum.py) and, in the top 2 bits, what the renderer drew there.
 // The class drives the 1-bit conversion.
-enum { FZ_CLASS_NONE, FZ_CLASS_WALL, FZ_CLASS_FLAT, FZ_CLASS_SPRITE }; // NONE: sky, 2D
-#define FZ_CLASS_SHIFT 6
-#define FZ_LUM_MASK    0x3f
+enum {
+    FZ_CLASS_NONE,
+    FZ_CLASS_WALL,
+    FZ_CLASS_FLAT,
+    FZ_CLASS_SPRITE
+}; // NONE: sky, 2D
+#define FZ_CLASS_SHIFT     6
+#define FZ_LUM_MASK        0x3f
 #define FZ_PIXEL(lum, cls) ((uint8_t)((lum) | ((cls) << FZ_CLASS_SHIFT)))
 
 // WAD file on the SD card: open returns its size (0 = missing)
@@ -41,10 +46,9 @@ void fz_calibrate(void);
 // The zone: any number of separate pieces of memory, see Z_Init.
 #define FZ_ZONE_MAX_REGIONS 16
 
-typedef struct
-{
-	void*    base;
-	uint32_t size;
+typedef struct {
+    void* base;
+    uint32_t size;
 } fz_zone_region_t;
 
 // Fills regions (up to FZ_ZONE_MAX_REGIONS) and returns how many.

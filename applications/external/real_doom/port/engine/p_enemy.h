@@ -40,26 +40,23 @@
 
 #include "p_mobj.h"
 
-
 typedef enum {
-  DI_EAST,
-  DI_NORTHEAST,
-  DI_NORTH,
-  DI_NORTHWEST,
-  DI_WEST,
-  DI_SOUTHWEST,
-  DI_SOUTH,
-  DI_SOUTHEAST,
-  DI_NODIR,
-  NUMDIRS
+    DI_EAST,
+    DI_NORTHEAST,
+    DI_NORTH,
+    DI_NORTHWEST,
+    DI_WEST,
+    DI_SOUTHWEST,
+    DI_SOUTH,
+    DI_SOUTHEAST,
+    DI_NODIR,
+    NUMDIRS
 } dirtype_t;
-
 
 boolean P_TryWalk(mobj_t __far* actor);
 boolean P_CheckMeleeRange(mobj_t __far* actor);
 boolean P_CheckMissileRange(mobj_t __far* actor);
 void P_NewChaseDir(mobj_t __far* actor);
-
 
 // ********************************************************************
 // Function addresses or Code Pointers

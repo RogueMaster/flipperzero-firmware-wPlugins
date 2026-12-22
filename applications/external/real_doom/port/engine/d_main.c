@@ -73,12 +73,10 @@ static void D_DoAdvanceDemo(void);
 static void D_PageDrawer(void);
 static void D_UpdateFPS(void);
 
-
 // CPhipps - removed wadfiles[] stuff
 
-
 //jff 1/22/98 parms for disabling music and sound
-      boolean nosfxparm   = false;
+boolean nosfxparm = false;
 #if defined FLIPPER_DOOM
 const boolean nomusicparm = false; // flipper-doom: pre-rendered tracks, see fz_music_play
 #else
@@ -87,11 +85,9 @@ const boolean nomusicparm = true;
 
 const boolean nodrawers = false;
 
-
 static int32_t maketic;
 
-
-static int16_t  pagetic;
+static int16_t pagetic;
 
 static boolean singletics; // debug flag to cancel adaptiveness
 static boolean advancedemo;
@@ -100,9 +96,7 @@ boolean _g_fps_show;
 //fps counter stuff
 int16_t _g_fps_framerate;
 
-
 static int16_t titlepicnum;
-
 
 /*
  * D_PostEvent - Event handling
@@ -113,78 +107,65 @@ static int16_t titlepicnum;
  *  short ciruit operator madness begin!
  */
 
-void D_PostEvent(event_t *ev)
-{
+void D_PostEvent(event_t* ev) {
     /* cph - suppress all input events at game start
    * FIXME: This is a lousy kludge */
-    if (_g_gametic < 3)
-        return;
+    if(_g_gametic < 3) return;
 
-    if (!M_Responder(ev))
-        if (!(_g_gamestate == GS_LEVEL && (C_Responder(ev) || AM_Responder(ev))))
-            G_Responder(ev);
+    if(!M_Responder(ev))
+        if(!(_g_gamestate == GS_LEVEL && (C_Responder(ev) || AM_Responder(ev)))) G_Responder(ev);
 }
 
-
-static void D_BuildNewTiccmds(void)
-{
+static void D_BuildNewTiccmds(void) {
     static int32_t lastmadetic = 0;
     int16_t newtics = I_GetTime() - lastmadetic;
     lastmadetic += newtics;
 
-    while (newtics--)
-    {
+    while(newtics--) {
         I_StartTic();
-        if ((int16_t)(maketic - _g_gametic) > 3)
-            break;
+        if((int16_t)(maketic - _g_gametic) > 3) break;
 
         G_BuildTiccmd();
         maketic++;
     }
 }
 
-
 //
 // D_Display
 //  draw current display, possibly wiping it from the previous
 //
 
-gamestate_t wipegamestate = GS_DEMOSCREEN; // wipegamestate can be set to -1 to force a wipe on the next draw
+gamestate_t wipegamestate =
+    GS_DEMOSCREEN; // wipegamestate can be set to -1 to force a wipe on the next draw
 
-static void D_Display (void)
-{
+static void D_Display(void) {
     static gamestate_t oldgamestate = GS_LEVEL;
 
-    if (nodrawers)                    // for comparative timing / profiling
+    if(nodrawers) // for comparative timing / profiling
         return;
 
     // save the current screen if about to wipe
     boolean wipe = (_g_gamestate != wipegamestate);
 
-    if (wipe)
-        wipe_StartScreen();
+    if(wipe) wipe_StartScreen();
 
-    if (_g_gamestate != GS_LEVEL) { // Not a level
-        if (oldgamestate == GS_LEVEL)
-            I_SetPalette(0); // cph - use default (basic) palette
+    if(_g_gamestate != GS_LEVEL) { // Not a level
+        if(oldgamestate == GS_LEVEL) I_SetPalette(0); // cph - use default (basic) palette
 
-        switch (_g_gamestate)
-        {
-            case GS_INTERMISSION:
-                WI_Drawer();
-                break;
-            case GS_FINALE:
-                F_Drawer();
-                break;
-            case GS_DEMOSCREEN:
-                D_PageDrawer();
-                break;
-            default:
-                break;
+        switch(_g_gamestate) {
+        case GS_INTERMISSION:
+            WI_Drawer();
+            break;
+        case GS_FINALE:
+            F_Drawer();
+            break;
+        case GS_DEMOSCREEN:
+            D_PageDrawer();
+            break;
+        default:
+            break;
         }
-    }
-    else if (_g_gametic != _g_basetic)
-    { // In a level
+    } else if(_g_gametic != _g_basetic) { // In a level
 
         // Work out if the player view is visible, and if there is a border
         boolean viewactive = (!(automapmode & am_active) || (automapmode & am_overlay));
@@ -195,23 +176,20 @@ static void D_Display (void)
         // where the view takes a fifth of a second (the demo behind the main
         // menu is drawn as it plays)
         static int32_t view_drawn;
-        if (_g_menuactive && viewactive && !_g_demoplayback)
-        {
+        if(_g_menuactive && viewactive && !_g_demoplayback) {
             const int32_t now = I_GetTime();
-            if (now - view_drawn >= TICRATE / 3 || now < view_drawn)
+            if(now - view_drawn >= TICRATE / 3 || now < view_drawn)
                 view_drawn = now;
             else
                 viewactive = false;
         }
 #endif
         // Now do the drawing
-        if (viewactive)
-            R_RenderPlayerView (&_g_player);
+        if(viewactive) R_RenderPlayerView(&_g_player);
 
-        if (automapmode & am_active)
-            AM_Drawer();
+        if(automapmode & am_active) AM_Drawer();
 
-        ST_doPaletteStuff();  // Do red-/gold-shifts from damage/items
+        ST_doPaletteStuff(); // Do red-/gold-shifts from damage/items
         ST_Drawer();
 
         HU_Drawer();
@@ -220,36 +198,30 @@ static void D_Display (void)
     oldgamestate = wipegamestate = _g_gamestate;
 
     // menus go directly to the screen
-    M_Drawer();          // menu is drawn even on top of everything
+    M_Drawer(); // menu is drawn even on top of everything
 
     D_BuildNewTiccmds();
 
-    if (wipe)
+    if(wipe)
         // wipe update
         D_Wipe();
     else
         // normal update
-        I_FinishUpdate ();              // page flip or blit buffer
+        I_FinishUpdate(); // page flip or blit buffer
 }
 
-
 //? how many ticks to run?
-static void TryRunTics (void)
-{
+static void TryRunTics(void) {
     int16_t runtics;
     int32_t entertime = I_GetTime();
 
     // Wait for tics to run
-    while (1)
-    {
-
+    while(1) {
         D_BuildNewTiccmds();
 
         runtics = maketic - _g_gametic;
-        if (runtics <= 0)
-        {
-            if ((int16_t)(I_GetTime() - entertime) > 10)
-            {
+        if(runtics <= 0) {
+            if((int16_t)(I_GetTime() - entertime) > 10) {
                 M_Ticker();
                 return;
             }
@@ -259,23 +231,18 @@ static void TryRunTics (void)
             // press came while the game ran ahead of the clock)
             I_WaitTic();
 #endif
-        }
-        else
+        } else
             break;
     }
 
-    while (runtics-- > 0)
-    {
+    while(runtics-- > 0) {
+        if(advancedemo) D_DoAdvanceDemo();
 
-        if (advancedemo)
-            D_DoAdvanceDemo ();
-
-        M_Ticker ();
-        G_Ticker ();
+        M_Ticker();
+        G_Ticker();
         _g_gametic++;
     }
 }
-
 
 //
 //  D_DoomLoop()
@@ -287,65 +254,55 @@ static void TryRunTics (void)
 //  calls all ?_Responder, ?_Ticker, and ?_Drawer,
 //  calls I_GetTime and I_StartTic
 //
-_Noreturn static void D_DoomLoop(void)
-{
-    for (;;)
-    {
+_Noreturn static void D_DoomLoop(void) {
+    for(;;) {
         // frame syncronous IO operations
 
         // process one or more tics
-        if (singletics)
-        {
-            I_StartTic ();
-            G_BuildTiccmd ();
+        if(singletics) {
+            I_StartTic();
+            G_BuildTiccmd();
 
-            if (advancedemo)
-                D_DoAdvanceDemo ();
+            if(advancedemo) D_DoAdvanceDemo();
 
-            M_Ticker ();
-            G_Ticker ();
+            M_Ticker();
+            G_Ticker();
 
             _g_gametic++;
             maketic++;
-        }
-        else
-            TryRunTics (); // will run at least one tic
+        } else
+            TryRunTics(); // will run at least one tic
 
         // killough 3/16/98: change consoleplayer to displayplayer
-        if (_g_player.mo) // cph 2002/08/10
-            S_UpdateSounds();// move positional sounds
+        if(_g_player.mo) // cph 2002/08/10
+            S_UpdateSounds(); // move positional sounds
 
         // Update display, next frame, with current state.
         D_Display();
 
-
-        if(_g_fps_show)
-        {
+        if(_g_fps_show) {
             D_UpdateFPS();
         }
     }
 }
 
-static void D_UpdateFPS()
-{
+static void D_UpdateFPS() {
     static uint32_t fps_frames = 0;
     static uint32_t fps_timebefore = 0;
 
     fps_frames++;
 
     uint32_t timenow = I_GetTime();
-    if(timenow >= (fps_timebefore + TICRATE))
-    {
+    if(timenow >= (fps_timebefore + TICRATE)) {
         uint32_t tics_elapsed = timenow - fps_timebefore;
-        fixed_t f_realfps = FixedApproxDiv((fps_frames*(TICRATE*10)) << FRACBITS, tics_elapsed <<FRACBITS);
+        fixed_t f_realfps =
+            FixedApproxDiv((fps_frames * (TICRATE * 10)) << FRACBITS, tics_elapsed << FRACBITS);
 
         _g_fps_framerate = (f_realfps >> FRACBITS);
 
         fps_frames = 0;
         fps_timebefore = timenow;
-    }
-    else if(timenow < fps_timebefore)
-    {
+    } else if(timenow < fps_timebefore) {
         //timer overflow.
         fps_timebefore = timenow;
         fps_frames = 0;
@@ -356,52 +313,41 @@ static void D_UpdateFPS()
 //  DEMO LOOP
 //
 
-
 //
 // D_PageTicker
 // Handles timing for warped projection
 //
-void D_PageTicker(void)
-{
-    if (--pagetic < 0)
-        D_AdvanceDemo();
+void D_PageTicker(void) {
+    if(--pagetic < 0) D_AdvanceDemo();
 }
 
 //
 // D_PageDrawer
 //
 
-static void D_PageDrawer(void)
-{
-	V_DrawRawFullScreen(titlepicnum);
+static void D_PageDrawer(void) {
+    V_DrawRawFullScreen(titlepicnum);
 }
 
 //
 // D_AdvanceDemo
 // Called after each demo or intro demosequence finishes
 //
-void D_AdvanceDemo (void)
-{
+void D_AdvanceDemo(void) {
     advancedemo = true;
 }
 
+static void D_DrawTitle1(const char* name) {
+    UNUSED(name);
 
-static void D_DrawTitle1(const char *name)
-{
-	UNUSED(name);
-
-	S_StartMusic(mus_intro);
-	pagetic = (TICRATE*30);
+    S_StartMusic(mus_intro);
+    pagetic = (TICRATE * 30);
 }
 
-
-static struct
-{
-    void (*func)(const char *);
-    const char *name;
-}
-const demostates[] =
-{
+static struct {
+    void (*func)(const char*);
+    const char* name;
+} const demostates[] = {
 #if !defined FLIPPER_DOOM // flipper-doom: the menu is up over the demo at once
     {D_DrawTitle1, NULL},
 #endif
@@ -409,24 +355,21 @@ const demostates[] =
     {NULL, NULL},
 };
 
-static int16_t  demosequence;
+static int16_t demosequence;
 
 /*
  * This cycles through the demo sequences.
  */
 
-static void D_DoAdvanceDemo(void)
-{
-    _g_player.playerstate = PST_LIVE;  /* not reborn */
+static void D_DoAdvanceDemo(void) {
+    _g_player.playerstate = PST_LIVE; /* not reborn */
     advancedemo = _g_usergame = false;
     _g_gameaction = ga_nothing;
 
     pagetic = TICRATE * 11;
     _g_gamestate = GS_DEMOSCREEN;
 
-
-    if (!demostates[++demosequence].func)
-        demosequence = 0;
+    if(!demostates[++demosequence].func) demosequence = 0;
 
     demostates[demosequence].func(demostates[demosequence].name);
 }
@@ -434,13 +377,11 @@ static void D_DoAdvanceDemo(void)
 //
 // D_StartTitle
 //
-void D_StartTitle (void)
-{
+void D_StartTitle(void) {
     _g_gameaction = ga_nothing;
     demosequence = -1;
     D_AdvanceDemo();
 }
-
 
 /*
 =================
@@ -455,23 +396,18 @@ void D_StartTitle (void)
 */
 
 static int myargc;
-static const char * const * myargv;
+static const char* const* myargv;
 
-int16_t M_CheckParm(char *check)
-{
-	for (int16_t i = 1; i < myargc; i++)
-		if (!stricmp(check, myargv[i]))
-			return i;
+int16_t M_CheckParm(char* check) {
+    for(int16_t i = 1; i < myargc; i++)
+        if(!stricmp(check, myargv[i])) return i;
 
-	return 0;
+    return 0;
 }
 
-
-static void D_Init(void)
-{
-	titlepicnum = W_GetNumForName("TITLEPIC");
+static void D_Init(void) {
+    titlepicnum = W_GetNumForName("TITLEPIC");
 }
-
 
 //
 // D_DoomMainSetup
@@ -487,7 +423,6 @@ static void D_Init(void)
 #define D_InitMessage(s) printf(s)
 #endif
 
-
 #if defined FZ_RAM_BUILD
 // flipper-doom: the RAM build's start-up runs once, from code in RAM: it goes
 // to the end of the code segment (port/flipper/blob_ram.ld), and when done
@@ -495,8 +430,8 @@ static void D_Init(void)
 // what it inlines is only its own.
 __attribute__((section(".fzonce"), noinline))
 #endif
-static void D_DoomMainSetup(void)
-{
+static void
+    D_DoomMainSetup(void) {
     // init subsystems
     I_InitKeyboard();
 
@@ -507,7 +442,7 @@ static void D_DoomMainSetup(void)
     D_InitMessage("Z_Init: Init zone memory allocation daemon.\n");
     Z_Init();
 
-    G_ReloadDefaults();    // killough 3/4/98: set defaults just loaded.
+    G_ReloadDefaults(); // killough 3/4/98: set defaults just loaded.
 
     D_InitMessage("W_Init: Init WADfiles.\n");
     W_Init(); // CPhipps - handling of wadfiles init changed
@@ -527,7 +462,7 @@ static void D_DoomMainSetup(void)
     D_InitMessage("P_Init: Init Playloop state.\n");
     P_Init();
 
-    S_Init(snd_SfxVolume /* *8 */, snd_MusicVolume /* *8*/ );
+    S_Init(snd_SfxVolume /* *8 */, snd_MusicVolume /* *8*/);
 
     D_InitMessage("HU_Init: Setting up heads up display.\n");
     HU_Init();
@@ -542,28 +477,22 @@ static void D_DoomMainSetup(void)
     I_InitGraphics();
 
     int16_t p = M_CheckParm("-timedemo");
-    if (p && p < myargc - 1)
-    {
+    if(p && p < myargc - 1) {
         singletics = true;
-        _g_timingdemo = true;            // show stats after quit
+        _g_timingdemo = true; // show stats after quit
         G_DeferedPlayDemo(myargv[p + 1]);
-        _g_singledemo = true;            // quit after one demo
-    }
-    else if ((p = M_CheckParm("-loadgame")) && p < myargc - 1)
-    {
+        _g_singledemo = true; // quit after one demo
+    } else if((p = M_CheckParm("-loadgame")) && p < myargc - 1) {
         // flipper-doom: a save slot from the loader's menu, 1..8
         G_DeferedLoadGame(myargv[p + 1][0] - '1');
-    }
-    else if ((p = M_CheckParm("-warp")) && p < myargc - 1)
-    {
+    } else if((p = M_CheckParm("-warp")) && p < myargc - 1) {
         // flipper-doom: start straight at E1Mx, -skill 1..5 as in Doom
         const int16_t s = M_CheckParm("-skill");
         const int16_t skill = s && s < myargc - 1 ? myargv[s + 1][0] - '1' : sk_medium;
-        G_DeferedInitNewMap(skill >= sk_baby && skill <= sk_nightmare ? skill : sk_medium, atoi(myargv[p + 1]));
-    }
-    else
-    {
-        D_StartTitle();                 // start up intro loop
+        G_DeferedInitNewMap(
+            skill >= sk_baby && skill <= sk_nightmare ? skill : sk_medium, atoi(myargv[p + 1]));
+    } else {
+        D_StartTitle(); // start up intro loop
     }
 }
 
@@ -571,8 +500,7 @@ static void D_DoomMainSetup(void)
 // D_DoomMain
 //
 
-void D_DoomMain(int argc, const char * const * argv)
-{
+void D_DoomMain(int argc, const char* const* argv) {
     myargc = argc;
     myargv = argv;
 
@@ -585,5 +513,5 @@ void D_DoomMain(int argc, const char * const * argv)
     }
 #endif
 
-    D_DoomLoop ();  // never returns
+    D_DoomLoop(); // never returns
 }

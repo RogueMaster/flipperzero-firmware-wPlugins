@@ -32,85 +32,68 @@ boolean _g_menuactive;
 char _g_savegamestrings[8][8];
 int16_t showMessages = 1;
 
-boolean M_Responder(event_t* ev)
-{
-	UNUSED(ev);
-	return false;
+boolean M_Responder(event_t* ev) {
+    UNUSED(ev);
+    return false;
 }
 
-void M_StartControlPanel(void)
-{
+void M_StartControlPanel(void) {
 }
 
-void M_StartSaveMenu(void)
-{
+void M_StartSaveMenu(void) {
 }
 
-const fz_menu_t* M_MenuView(void)
-{
-	return NULL;
+const fz_menu_t* M_MenuView(void) {
+    return NULL;
 }
 
-void M_Drawer(void)
-{
+void M_Drawer(void) {
 }
 
-void M_Ticker(void)
-{
+void M_Ticker(void) {
 }
 
-void M_Init(void)
-{
+void M_Init(void) {
 }
 
 // wi_stuff.c: no tally, the loader's end screen
 boolean _g_acceleratestage;
 
-void WI_Start(wbstartstruct_t* wbstartstruct)
-{
-	UNUSED(wbstartstruct);
-	I_LevelDone();
+void WI_Start(wbstartstruct_t* wbstartstruct) {
+    UNUSED(wbstartstruct);
+    I_LevelDone();
 }
 
-void WI_End(void)
-{
+void WI_End(void) {
 }
 
-void WI_Ticker(void)
-{
+void WI_Ticker(void) {
 }
 
-void WI_Drawer(void)
-{
+void WI_Drawer(void) {
 }
 
-void WI_Init(void)
-{
+void WI_Init(void) {
 }
 
 // f_finale.c: the episode's end is the game's
-void F_StartFinale(void)
-{
-	I_Quit();
+void F_StartFinale(void) {
+    I_Quit();
 }
 
-void F_Ticker(void)
-{
+void F_Ticker(void) {
 }
 
-void F_Drawer(void)
-{
+void F_Drawer(void) {
 }
 
-void F_Init(void)
-{
+void F_Init(void) {
 }
 
 // m_cheat.c
-boolean C_Responder(event_t* ev)
-{
-	UNUSED(ev);
-	return false;
+boolean C_Responder(event_t* ev) {
+    UNUSED(ev);
+    return false;
 }
 
 #endif

@@ -1,0 +1,4 @@
+src/common.c
+src/pbkdf2.c
+src/hash_core.c
+src/sha512.c

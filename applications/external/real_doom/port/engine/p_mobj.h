@@ -122,15 +122,15 @@
 //
 
 // Call P_SpecialThing when touched.
-#define MF_SPECIAL      0x00000001UL
+#define MF_SPECIAL    0x00000001UL
 // Blocks.
-#define MF_SOLID        0x00000002UL
+#define MF_SOLID      0x00000002UL
 // Can be hit.
-#define MF_SHOOTABLE    0x00000004UL
+#define MF_SHOOTABLE  0x00000004UL
 // Don't use the sector links (invisible but touchable).
-#define MF_NOSECTOR     0x00000008UL
+#define MF_NOSECTOR   0x00000008UL
 // Don't use the blocklinks (inert but displayable)
-#define MF_NOBLOCKMAP   0x00000010UL
+#define MF_NOBLOCKMAP 0x00000010UL
 
 // Not to be activated by sound, deaf monster.
 #define MF_AMBUSH       0x00000020UL
@@ -142,46 +142,46 @@
 // Don't apply gravity (every tic),
 //  that is, object will float, keeping current height
 //  or changing it actively.
-#define MF_NOGRAVITY    0x00000200UL
+#define MF_NOGRAVITY 0x00000200UL
 
 // Movement flags.
 // This allows jumps from high places.
-#define MF_DROPOFF      0x00000400UL
+#define MF_DROPOFF 0x00000400UL
 // For players, will pick up items.
-#define MF_PICKUP       0x00000800UL
+#define MF_PICKUP  0x00000800UL
 // Player cheat. ???
-#define MF_NOCLIP       0x00001000UL
+#define MF_NOCLIP  0x00001000UL
 
 // Don't hit same species, explode on block.
 // Player missiles as well as fireballs of various kinds.
-#define MF_MISSILE      0x00010000UL
+#define MF_MISSILE 0x00010000UL
 // Dropped by a demon, not level spawned.
 // E.g. ammo clips dropped by dying former humans.
-#define MF_DROPPED      0x00020000UL
+#define MF_DROPPED 0x00020000UL
 // Use fuzzy draw (shadow demons or spectres),
 //  temporary player invisibility powerup.
-#define MF_SHADOW       0x00040000UL
+#define MF_SHADOW  0x00040000UL
 // Flag: don't bleed when shot (use puff),
 //  barrels and shootable furniture shall not bleed.
-#define MF_NOBLOOD      0x00080000UL
+#define MF_NOBLOOD 0x00080000UL
 // Don't stop moving halfway off a step,
 //  that is, have dead bodies slide down all the way.
-#define MF_CORPSE       0x00100000UL
+#define MF_CORPSE  0x00100000UL
 
 // On kill, count this enemy object
 //  towards intermission kill total.
 // Happy gathering.
-#define MF_COUNTKILL    0x00400000UL
+#define MF_COUNTKILL 0x00400000UL
 
 // On picking up, count this item object
 //  towards intermission item total.
-#define MF_COUNTITEM    0x00800000UL
+#define MF_COUNTITEM 0x00800000UL
 
-#define MF_POOLED       0x10000000UL
+#define MF_POOLED 0x10000000UL
 
 #if defined FLIPPER_DOOM
 // linked into a block of the blockmap (P_SetThingPosition)
-#define MF_INBLOCKMAP   0x20000000UL
+#define MF_INBLOCKMAP 0x20000000UL
 
 // A monster or barrel asleep where the map put it, kept as a static object
 // (STATIC_MOBJ_SIZE bytes) until it wakes or is touched (P_Promote): what the
@@ -191,27 +191,26 @@
 #define MF_TARGETPLAYER 0x80000000UL
 
 // its subsector and state are numbers, not pointers
-#define MOBJ_SS(mobj)               (&_g_subsectors[(mobj)->subsector])
-#define MOBJ_SET_SS(mobj, ss)       ((mobj)->subsector = (ss) - _g_subsectors)
-#define MOBJ_STATE(mobj)            (&states[(mobj)->state])
-#define MOBJ_STATENUM(mobj)         ((mobj)->state)
-#define MOBJ_SET_STATE(mobj, st)    ((mobj)->state = (st) - states)
+#define MOBJ_SS(mobj)            (&_g_subsectors[(mobj)->subsector])
+#define MOBJ_SET_SS(mobj, ss)    ((mobj)->subsector = (ss) - _g_subsectors)
+#define MOBJ_STATE(mobj)         (&states[(mobj)->state])
+#define MOBJ_STATENUM(mobj)      ((mobj)->state)
+#define MOBJ_SET_STATE(mobj, st) ((mobj)->state = (st) - states)
 
-#define MOBJ_SNEXT(mobj) ((mobj_t __far*)Z_ShortToPointer((mobj)->snext))
-#define MOBJ_BNEXT(mobj) ((mobj_t __far*)Z_ShortToPointer((mobj)->bnext))
+#define MOBJ_SNEXT(mobj)      ((mobj_t __far*)Z_ShortToPointer((mobj)->snext))
+#define MOBJ_BNEXT(mobj)      ((mobj_t __far*)Z_ShortToPointer((mobj)->bnext))
 #define SECTOR_THINGS(sector) ((mobj_t __far*)Z_ShortToPointer((sector)->thinglist))
 #else
-#define MOBJ_SS(mobj)               ((mobj)->subsector)
-#define MOBJ_SET_SS(mobj, ss)       ((mobj)->subsector = (ss))
-#define MOBJ_STATE(mobj)            ((mobj)->state)
-#define MOBJ_STATENUM(mobj)         ((mobj)->state - states)
-#define MOBJ_SET_STATE(mobj, st)    ((mobj)->state = (st))
+#define MOBJ_SS(mobj)            ((mobj)->subsector)
+#define MOBJ_SET_SS(mobj, ss)    ((mobj)->subsector = (ss))
+#define MOBJ_STATE(mobj)         ((mobj)->state)
+#define MOBJ_STATENUM(mobj)      ((mobj)->state - states)
+#define MOBJ_SET_STATE(mobj, st) ((mobj)->state = (st))
 
-#define MOBJ_SNEXT(mobj) ((mobj)->snext)
-#define MOBJ_BNEXT(mobj) ((mobj)->bnext)
+#define MOBJ_SNEXT(mobj)      ((mobj)->snext)
+#define MOBJ_BNEXT(mobj)      ((mobj)->bnext)
 #define SECTOR_THINGS(sector) ((sector)->thinglist)
 #endif
-
 
 // Map Object definition.
 //
@@ -232,80 +231,79 @@
 /* cph 2006/08/28 - move Prev[XYZ] fields to the end of the struct. Add any
  * other new fields to the end, and make sure you don't break savegames! */
 
-typedef struct mobj_s
-{
+typedef struct mobj_s {
     // flipper-doom: pickups and decorations (type >= MT_MISC0, see P_IsStatic)
     // are "static" objects: only this first part of the struct is allocated
     // for them (STATIC_MOBJ_SIZE), as next-hack did for Doom on the nRF52840.
     // Code that can meet them reads only these fields, or uses P_Radius and
     // P_Height, which take a static object's size from mobjinfo.
-    thinker_t           thinker;
-    fixed_t             x;
-    fixed_t             y;
-    fixed_t             z;
+    thinker_t thinker;
+    fixed_t x;
+    fixed_t y;
+    fixed_t z;
 #if defined FLIPPER_DOOM
     // flipper-doom: the sector's and the block's things are singly linked
     // lists of short pointers (MOBJ_SNEXT, MOBJ_BNEXT): unlinking walks the
     // list from its head, which Doom found from the position too (the
     // subsector, the block); MF_INBLOCKMAP says the thing is in a block
-    uint16_t            snext;
-    uint16_t            bnext;
+    uint16_t snext;
+    uint16_t bnext;
 #else
-    struct mobj_s __far*      snext;
-    struct mobj_s __far*__far*     sprev; // killough 8/10/98: change to ptr-to-ptr
-    struct mobj_s __far*      bnext;
-    struct mobj_s __far*__far*     bprev; // killough 8/11/98: change to ptr-to-ptr
+    struct mobj_s __far* snext;
+    struct mobj_s __far* __far* sprev; // killough 8/10/98: change to ptr-to-ptr
+    struct mobj_s __far* bnext;
+    struct mobj_s __far* __far* bprev; // killough 8/11/98: change to ptr-to-ptr
 #endif
 #if defined FLIPPER_DOOM
-    uint16_t            subsector; // MOBJ_SS
-    uint16_t            state;     // MOBJ_STATE, a statenum_t
-    angle_t             angle;  // orientation
+    uint16_t subsector; // MOBJ_SS
+    uint16_t state; // MOBJ_STATE, a statenum_t
+    angle_t angle; // orientation
 #else
     struct subsector_s __far* subsector;
-    angle_t             angle;  // orientation
-    const state_t*      state;
+    angle_t angle; // orientation
+    const state_t* state;
 #endif
-    uint32_t            flags;
-    uint16_t            frame;  // might be ORed with FF_FULLBRIGHT
-    int16_t             tics;   // state tic counter
-    uint8_t             sprite; // used to find patch_t and flip value
-    uint8_t             type;
+    uint32_t flags;
+    uint16_t frame; // might be ORed with FF_FULLBRIGHT
+    int16_t tics; // state tic counter
+    uint8_t sprite; // used to find patch_t and flip value
+    uint8_t type;
 
     // STATIC OBJECTS END HERE: the rest only exists for monsters, the player,
     // barrels and missiles
-    fixed_t             floorz;
-    fixed_t             ceilingz;
-    fixed_t             dropoffz;
+    fixed_t floorz;
+    fixed_t ceilingz;
+    fixed_t dropoffz;
 #if defined FLIPPER_DOOM
     // flipper-doom: a radius is mobjinfo's (whole map units) or 0, a height
     // mobjinfo's, a quarter of it (a corpse) or 0: exact in 16 bits
-    int16_t             radius16; // map units, MOBJ_RADIUS
-    int16_t             height16; // quarters of a map unit, MOBJ_HEIGHT
+    int16_t radius16; // map units, MOBJ_RADIUS
+    int16_t height16; // quarters of a map unit, MOBJ_HEIGHT
 #else
-    fixed_t             radius;
-    fixed_t             height;
+    fixed_t radius;
+    fixed_t height;
 #endif
-    fixed_t             momx;
-    fixed_t             momy;
-    fixed_t             momz;
+    fixed_t momx;
+    fixed_t momy;
+    fixed_t momz;
 #if defined FLIPPER_DOOM
-    uint16_t            target;    // short pointers, MOBJ_TARGET
-    uint16_t            lastenemy; // MOBJ_LASTENEMY
-    int16_t             health;
-    uint8_t             movedir;
-    uint8_t             threshold;
-    uint8_t             pursuecount;  // up to BASETHRESHOLD
-    uint8_t             reactiontime; // up to 18
-    int16_t             movecount;    // when 0, select a new dir (up to 12*35 for respawning)
+    uint16_t target; // short pointers, MOBJ_TARGET
+    uint16_t lastenemy; // MOBJ_LASTENEMY
+    int16_t health;
+    uint8_t movedir;
+    uint8_t threshold;
+    uint8_t pursuecount; // up to BASETHRESHOLD
+    uint8_t reactiontime; // up to 18
+    int16_t movecount; // when 0, select a new dir (up to 12*35 for respawning)
 #else
-    struct mobj_s __far*      target;
-    struct mobj_s __far*      lastenemy;
-    int16_t             health;
-    uint8_t            movedir;
-    uint8_t            threshold;
-    uint16_t            pursuecount;
-    int16_t             movecount;      // when 0, select a new dir
-    int16_t             reactiontime;
+    struct mobj_s __far* target;
+    struct mobj_s __far* lastenemy;
+    int16_t health;
+    uint8_t movedir;
+    uint8_t threshold;
+    uint16_t pursuecount;
+    int16_t movecount; // when 0, select a new dir
+    int16_t reactiontime;
     struct msecnode_s __far* touching_sectorlist;
 #endif
 } mobj_t;
@@ -323,8 +321,9 @@ mobj_t __far* P_Promote(mobj_t __far* mobj);
 #define P_Wake(mobj) (((mobj)->flags & MF_COMPACT) ? P_Promote(mobj) : (mobj))
 void P_FreePromoted(void);
 // the target of a mobj that may be compact
-#define P_Target(mobj) (((mobj)->flags & MF_COMPACT) ? \
-	(((mobj)->flags & MF_TARGETPLAYER) ? _g_player.mo : NULL) : MOBJ_TARGET(mobj))
+#define P_Target(mobj)                                                                          \
+    (((mobj)->flags & MF_COMPACT) ? (((mobj)->flags & MF_TARGETPLAYER) ? _g_player.mo : NULL) : \
+                                    MOBJ_TARGET(mobj))
 
 // P_Promote's helpers: the new mobj in the old one's place in the thinker
 // list (p_tick.c), its sector's and block's lists (p_maputl.c) and the sight
@@ -361,26 +360,23 @@ void P_SightRelocate(mobj_t __far* old, mobj_t __far* mobj);
 
 // External declarations (fomerly in p_local.h) -- killough 5/2/98
 
-#define VIEWHEIGHT      (41*FRACUNIT)
+#define VIEWHEIGHT (41 * FRACUNIT)
 
-
-#define ONFLOORZ        INT32_MIN
-#define ONCEILINGZ      INT32_MAX
-
+#define ONFLOORZ   INT32_MIN
+#define ONCEILINGZ INT32_MAX
 
 mobj_t __far* P_SpawnMobj(fixed_t x, fixed_t y, fixed_t z, mobjtype_t type);
-void    P_RemoveMobj(mobj_t __far* th);
+void P_RemoveMobj(mobj_t __far* th);
 boolean P_SetMobjState(mobj_t __far* mobj, statenum_t state);
 
-void    P_MobjThinker(mobj_t __far* mobj);
+void P_MobjThinker(mobj_t __far* mobj);
 
-void    P_SpawnPuff(fixed_t x, fixed_t y, fixed_t z);
-void    P_SpawnBlood(fixed_t x, fixed_t y, fixed_t z, int16_t damage);
+void P_SpawnPuff(fixed_t x, fixed_t y, fixed_t z);
+void P_SpawnBlood(fixed_t x, fixed_t y, fixed_t z, int16_t damage);
 mobj_t __far* P_SpawnMissile(mobj_t __far* source, mobj_t __far* dest, mobjtype_t type);
-void    P_SpawnPlayerMissile(mobj_t __far* source);
-void    P_SpawnMapThing (const mapthing_t __far* mthing);
+void P_SpawnPlayerMissile(mobj_t __far* source);
+void P_SpawnMapThing(const mapthing_t __far* mthing);
 
 struct player_s* P_MobjIsPlayer(const mobj_t __far* mobj);
 
 #endif
-

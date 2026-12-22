@@ -27,7 +27,10 @@ for path in sys.argv[3:]:
     rows = [l.split() for l in open(path)]
     addrs = [int(a, 16) for _, a in rows]
     # PIE: find the load delta that maps the most addresses onto symbol starts
-    best = max({a - s for a in addrs[:50] for s in syms}, key=lambda d: sum((a - d) in syms for a in addrs[:200]))
+    best = max(
+        {a - s for a in addrs[:50] for s in syms},
+        key=lambda d: sum((a - d) in syms for a in addrs[:200]),
+    )
     for kind, a in rows:
         name = syms.get(int(a, 16) - best)
         if name:
@@ -50,7 +53,9 @@ never -= glue
 
 print(f"text total {size(text) / 1024:6.1f} KB")
 print(f"hot (gameplay) {size(hot) / 1024:6.1f} KB in {len(hot)} functions")
-print(f"init/level-load only {size(initonly) / 1024:6.1f} KB in {len(initonly)} functions")
+print(
+    f"init/level-load only {size(initonly) / 1024:6.1f} KB in {len(initonly)} functions"
+)
 print(f"never seen {size(never) / 1024:6.1f} KB in {len(never)} functions")
 
 by = collections.defaultdict(lambda: [0, 0, 0])

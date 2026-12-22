@@ -1,0 +1,3 @@
+src/common.c
+src/hash_core.c
+src/sha512.c

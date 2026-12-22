@@ -38,11 +38,10 @@
 
 #include "p_mobj.h"
 
-
 void P_SetupLevel(int16_t map);
 #if defined FLIPPER_DOOM
 void P_UnloadLevel(void);
 #endif
-void P_Init(void);               /* Called by startup code. */
+void P_Init(void); /* Called by startup code. */
 
 #endif

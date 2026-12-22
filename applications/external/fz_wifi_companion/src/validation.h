@@ -40,11 +40,19 @@ typedef struct {
 } FwValidationResult;
 void fw_validation_init(FwValidation*, const uint8_t bssid[6]);
 /* Checked, FCS-free 802.11 frames from durable PCAP records; no dynamic allocation. */
-void fw_validation_packet(FwValidation*, const uint8_t*, size_t, uint64_t time_us, uint32_t record,
-                          unsigned attempt);
+void fw_validation_packet(
+    FwValidation*,
+    const uint8_t*,
+    size_t,
+    uint64_t time_us,
+    uint32_t record,
+    unsigned attempt);
 FwValidationResult fw_validation_find(const FwValidation*, const uint8_t client[6]);
 /* Filter to the descriptor family of the selected cumulative indicator entry. */
-FwValidationResult fw_validation_find_for(const FwValidation*, const uint8_t client[6],
-                                          uint8_t descriptor, uint8_t version);
+FwValidationResult fw_validation_find_for(
+    const FwValidation*,
+    const uint8_t client[6],
+    uint8_t descriptor,
+    uint8_t version);
 const char* fw_cipher_name(uint8_t suite);
 const char* fw_validation_name(FwValidationState);

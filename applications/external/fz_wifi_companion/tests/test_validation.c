@@ -4,13 +4,13 @@
 #include <stdio.h>
 #include <stdlib.h>
 static unsigned checks;
-#define CHECK(x)                                                                                   \
-    do {                                                                                           \
-        ++checks;                                                                                  \
-        if(!(x)) {                                                                                 \
-            fprintf(stderr, "line %d: %s\n", __LINE__, #x);                                        \
-            exit(1);                                                                               \
-        }                                                                                          \
+#define CHECK(x)                                            \
+    do {                                                    \
+        ++checks;                                           \
+        if(!(x)) {                                          \
+            fprintf(stderr, "line %d: %s\n", __LINE__, #x); \
+            exit(1);                                        \
+        }                                                   \
     } while(0)
 static FwValidation v;
 static const uint8_t ap[] = {2, 0, 0, 0, 0, 1}, client[] = {2, 0, 0, 0, 0, 2};
@@ -19,21 +19,23 @@ static uint32_t record;
 static void begin(bool ssid) {
     fw_validation_init(&v, ap);
     record = 0;
-    if(ssid)
-        fw_validation_packet(&v, frame, fixture_beacon(frame), 0, ++record, 1);
+    if(ssid) fw_validation_packet(&v, frame, fixture_beacon(frame), 0, ++record, 1);
 }
 static void key(unsigned msg, uint64_t time, unsigned attempt) {
     size_t n = fixture_key(frame, msg, 2);
     fw_validation_packet(&v, frame, n, time, ++record, attempt);
 }
-static FwValidationState state(void) { return fw_validation_find(&v, client).state; }
+static FwValidationState state(void) {
+    return fw_validation_find(&v, client).state;
+}
 static void matching(void) {
     begin(true);
     key(1, 1000, 1);
     key(2, 2000, 1);
     FwValidationResult r = fw_validation_find(&v, client);
-    CHECK(r.state == FwValidationPair && r.m2_record == 3 && r.peer_record == 2 && r.attempt == 1 &&
-          r.peer_message == 1);
+    CHECK(
+        r.state == FwValidationPair && r.m2_record == 3 && r.peer_record == 2 && r.attempt == 1 &&
+        r.peer_message == 1);
     key(3, 3000, 1);
     r = fw_validation_find(&v, client);
     CHECK(r.state == FwValidationPair && r.peer_message == 3 && r.peer_record == 4);
@@ -235,8 +237,20 @@ static void group_ciphers(void) {
         /* Accepting a TKIP group must not admit TKIP with a v2 descriptor, SAE, vendor suites,
          * descriptor v1/v3, malformed data, or a mismatched replay counter. */
         static const unsigned changes[][2] = {
-            {103, 1}, {104, 0}, {105, 0}, {112, 2}, {112, 9}, {109, 1},   {118, 8},
-            {118, 1}, {115, 1}, {6, 9},   {6, 11},  {101, 2}, {100, 255}, {16, 99},
+            {103, 1},
+            {104, 0},
+            {105, 0},
+            {112, 2},
+            {112, 9},
+            {109, 1},
+            {118, 8},
+            {118, 1},
+            {115, 1},
+            {6, 9},
+            {6, 11},
+            {101, 2},
+            {100, 255},
+            {16, 99},
         };
         for(unsigned i = 0; i < sizeof(changes) / sizeof(changes[0]); ++i) {
             begin(true);
@@ -305,8 +319,9 @@ static void security_profiles(void) {
     unsigned pair = 0, group = 0, version = 0, cases = 0;
     while(fgets(line, sizeof(line), file)) {
         if(!strncmp(line, "CASE ", 5)) {
-            CHECK(sscanf(line, "CASE %79s %u %u %u %47s", name, &pair, &group, &version,
-                         expected) == 5);
+            CHECK(
+                sscanf(line, "CASE %79s %u %u %u %47s", name, &pair, &group, &version, expected) ==
+                5);
             begin(false);
         } else if(!strncmp(line, "FRAME ", 6)) {
             unsigned time, attempt;
@@ -322,13 +337,18 @@ static void security_profiles(void) {
         } else if(!strncmp(line, "END", 3)) {
             FwValidationResult r = fw_validation_find(&v, client);
             if(strcmp(fw_validation_name(r.state), expected))
-                fprintf(stderr, "fixture %s: got %s, expected %s\n", name,
-                        fw_validation_name(r.state), expected);
+                fprintf(
+                    stderr,
+                    "fixture %s: got %s, expected %s\n",
+                    name,
+                    fw_validation_name(r.state),
+                    expected);
             CHECK(!strcmp(fw_validation_name(r.state), expected));
             if(r.state == FwValidationPair) {
                 CHECK(r.profile.pairwise == pair && r.profile.group == group);
-                CHECK(r.profile.descriptor_type == 2 && r.profile.descriptor_version == version &&
-                      r.profile.akm == 2);
+                CHECK(
+                    r.profile.descriptor_type == 2 && r.profile.descriptor_version == version &&
+                    r.profile.akm == 2);
             }
             ++cases;
         }
@@ -348,9 +368,9 @@ static void security_profiles(void) {
             frame[32 + 112] = (uint8_t)pairs[p];
             frame[32 + 106] = (uint8_t)g;
             fw_validation_packet(&v, frame, n, 2000, ++record, 1);
-            bool supported = pairs[p] == 2   ? g == 2
-                             : pairs[p] == 4 ? (g == 2 || g == 4)
-                                             : (g == 2 || g == 4 || g == 8);
+            bool supported = pairs[p] == 2 ? g == 2 :
+                             pairs[p] == 4 ? (g == 2 || g == 4) :
+                                             (g == 2 || g == 4 || g == 8);
             CHECK((state() == FwValidationPair) == supported);
         }
     }

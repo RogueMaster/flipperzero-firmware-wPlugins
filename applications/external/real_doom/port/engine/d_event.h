@@ -33,69 +33,58 @@
  *
  *-----------------------------------------------------------------------------*/
 
-
 #ifndef __D_EVENT__
 #define __D_EVENT__
 
-
 #include "doomtype.h"
-
 
 //
 // Event handling.
 //
 
 // Input event types.
-typedef enum
-{
-  ev_keydown,
-  ev_keyup,
+typedef enum {
+    ev_keydown,
+    ev_keyup,
 } evtype_t;
 
 // Event structure.
-typedef struct
-{
-  evtype_t  type;
-  int16_t       data1;    // keys / mouse/joystick buttons
+typedef struct {
+    evtype_t type;
+    int16_t data1; // keys / mouse/joystick buttons
 } event_t;
 
-
-typedef enum
-{
-  ga_nothing,
-  ga_loadlevel,
-  ga_newgame,
-  ga_loadgame,
-  ga_savegame,
-  ga_playdemo,
-  ga_completed,
-  ga_victory,
-  ga_worlddone,
+typedef enum {
+    ga_nothing,
+    ga_loadlevel,
+    ga_newgame,
+    ga_loadgame,
+    ga_savegame,
+    ga_playdemo,
+    ga_completed,
+    ga_victory,
+    ga_worlddone,
 } gameaction_t;
-
-
 
 //
 // Button/action code definitions.
 //
-typedef enum
-{
-  // Press "Fire".
-  BT_ATTACK       = 1,
+typedef enum {
+    // Press "Fire".
+    BT_ATTACK = 1,
 
-  // Use button, to open doors, activate switches.
-  BT_USE          = 2,
+    // Use button, to open doors, activate switches.
+    BT_USE = 2,
 
-  // Flag, weapon change pending.
-  // If true, the next 4 bits hold weapon num.
-  BT_CHANGE       = 4,
+    // Flag, weapon change pending.
+    // If true, the next 4 bits hold weapon num.
+    BT_CHANGE = 4,
 
-  // The 4bit weapon mask and shift, convenience.
-//BT_WEAPONMASK   = (8+16+32),
-  BT_WEAPONMASK   = (8+16+32+64), // extended to pick up SSG        // phares
-  BT_WEAPONSHIFT  = 3,
+    // The 4bit weapon mask and shift, convenience.
+    //BT_WEAPONMASK   = (8+16+32),
+    BT_WEAPONMASK = (8 + 16 + 32 + 64), // extended to pick up SSG        // phares
+    BT_WEAPONSHIFT = 3,
 
 } buttoncode_t;
-
 
 #endif

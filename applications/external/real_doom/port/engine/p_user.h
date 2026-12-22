@@ -40,6 +40,6 @@
 
 #include "d_player.h"
 
-void P_PlayerThink(player_t *player);
+void P_PlayerThink(player_t* player);
 
-#endif  /* __P_USER__ */
+#endif /* __P_USER__ */

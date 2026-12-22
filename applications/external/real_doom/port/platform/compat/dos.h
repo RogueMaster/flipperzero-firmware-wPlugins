@@ -6,9 +6,20 @@
 #define FD_COMPAT_DOS_H
 #include <stdint.h>
 union REGS {
-    struct { uint16_t ax, bx, cx, dx, si, di, cflag; } w;
-    struct { uint8_t al, ah, bl, bh, cl, ch, dl, dh; } h;
+    struct {
+        uint16_t ax, bx, cx, dx, si, di, cflag;
+    } w;
+    struct {
+        uint8_t al, ah, bl, bh, cl, ch, dl, dh;
+    } h;
 };
-struct SREGS { uint16_t es, cs, ss, ds; };
-static inline int int86(int n, union REGS* in, union REGS* out) { (void)n; (void)in; out->h.ah = 0xff; return 0; }
+struct SREGS {
+    uint16_t es, cs, ss, ds;
+};
+static inline int int86(int n, union REGS* in, union REGS* out) {
+    (void)n;
+    (void)in;
+    out->h.ah = 0xff;
+    return 0;
+}
 #endif

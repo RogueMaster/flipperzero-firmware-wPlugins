@@ -23,8 +23,8 @@ import numpy as np
 from loudness import loud, to_u8
 
 RATE = 11025
-BANK = 16          # DMX (Bobby Prince v1)
-VOLUME_MODEL = 3   # DMX
+BANK = 16  # DMX (Bobby Prince v1)
+VOLUME_MODEL = 3  # DMX
 ADLMIDI = "~/libADLMIDI/build/adlmidiplay"
 
 
@@ -35,16 +35,29 @@ def wsl_path(path):
 
 def render(mus_path):
     """the WAV adlmidiplay writes next to the input"""
-    subprocess.run(["wsl", "-e", "bash", "-lc",
-                    f"{ADLMIDI} '{wsl_path(mus_path)}' -vm {VOLUME_MODEL} --emu-nuked-opl2 {BANK} 1 >/dev/null 2>&1"],
-                   check=True)
+    subprocess.run(
+        [
+            "wsl",
+            "-e",
+            "bash",
+            "-lc",
+            f"{ADLMIDI} '{wsl_path(mus_path)}' -vm {VOLUME_MODEL} --emu-nuked-opl2 {BANK} 1 >/dev/null 2>&1",
+        ],
+        check=True,
+    )
     return mus_path + ".wav"
 
 
 def to_pcm(wav_path):
     w = wave.open(wav_path)
-    assert w.getsampwidth() == 2 and w.getframerate() == 44100, (w.getsampwidth(), w.getframerate())
-    x = np.frombuffer(w.readframes(w.getnframes()), dtype="<i2").astype(np.float64) / 32768
+    assert w.getsampwidth() == 2 and w.getframerate() == 44100, (
+        w.getsampwidth(),
+        w.getframerate(),
+    )
+    x = (
+        np.frombuffer(w.readframes(w.getnframes()), dtype="<i2").astype(np.float64)
+        / 32768
+    )
     x = x.reshape(-1, w.getnchannels()).mean(axis=1)
 
     # windowed-sinc low-pass at ~4.8 kHz, then every 4th sample
@@ -52,7 +65,7 @@ def to_pcm(wav_path):
     n = np.arange(taps) - (taps - 1) / 2
     cutoff = 4800 / 44100
     h = 2 * cutoff * np.sinc(2 * cutoff * n) * np.hamming(taps)
-    x = np.convolve(x, h / h.sum(), mode="same")[::44100 // RATE]
+    x = np.convolve(x, h / h.sum(), mode="same")[:: 44100 // RATE]
 
     # as loud as the piezo speaker allows, see loudness.py
     return to_u8(loud(x / (np.abs(x).max() or 1.0)))
@@ -69,7 +82,7 @@ def main(iwad, outdir):
         if not name.startswith("D_"):
             continue
         mus = os.path.join(outdir, name + ".mus")
-        open(mus, "wb").write(data[pos:pos + size])
+        open(mus, "wb").write(data[pos : pos + size])
         wav = render(mus)
         pcm = to_pcm(wav)
         open(os.path.join(outdir, name + ".PCM"), "wb").write(pcm)

@@ -44,26 +44,20 @@
 
 #include "globdata.h"
 
-
 #if !defined FLIPPER_DOOM // flipper-doom: see platform/i_fz_video.c
-void V_DrawRawFullScreen(int16_t num)
-{
-	V_DrawRaw(num, 0);
+void V_DrawRawFullScreen(int16_t num) {
+    V_DrawRaw(num, 0);
 }
 #endif
 
-
-void V_DrawNumPatchScaled(int16_t x, int16_t y, int16_t num)
-{
-	const patch_t __far* patch = W_GetLumpByNum(num);
-	V_DrawPatchScaled(x, y, patch);
-	Z_ChangeTagToCache(patch);
+void V_DrawNumPatchScaled(int16_t x, int16_t y, int16_t num) {
+    const patch_t __far* patch = W_GetLumpByNum(num);
+    V_DrawPatchScaled(x, y, patch);
+    Z_ChangeTagToCache(patch);
 }
 
-
-void V_DrawNumPatchNotScaled(int16_t x, int16_t y, int16_t num)
-{
-	const patch_t __far* patch = W_GetLumpByNum(num);
-	V_DrawPatchNotScaled(x, y, patch);
-	Z_ChangeTagToCache(patch);
+void V_DrawNumPatchNotScaled(int16_t x, int16_t y, int16_t num) {
+    const patch_t __far* patch = W_GetLumpByNum(num);
+    V_DrawPatchNotScaled(x, y, patch);
+    Z_ChangeTagToCache(patch);
 }

@@ -11,13 +11,13 @@
 #include <string.h>
 
 static unsigned checks;
-#define CHECK(x)                                                                                   \
-    do {                                                                                           \
-        ++checks;                                                                                  \
-        if(!(x)) {                                                                                 \
-            fprintf(stderr, "line %d: %s\n", __LINE__, #x);                                        \
-            exit(1);                                                                               \
-        }                                                                                          \
+#define CHECK(x)                                            \
+    do {                                                    \
+        ++checks;                                           \
+        if(!(x)) {                                          \
+            fprintf(stderr, "line %d: %s\n", __LINE__, #x); \
+            exit(1);                                        \
+        }                                                   \
     } while(0)
 static const char ap[] = "02:00:00:00:00:01", client[] = "02:00:00:00:00:02";
 static FwRecorder recorder;
@@ -37,7 +37,9 @@ static unsigned fail_open, fail_write, fail_finish, omit_request_reply;
 static uint32_t now, previous_tick;
 static uint32_t capture_ids[4];
 static uint8_t masks[4];
-_Noreturn void esp_restart(void) { abort(); }
+_Noreturn void esp_restart(void) {
+    abort();
+}
 static void out(const char* text) {
     if(strlen(wire) + strlen(text) >= sizeof(wire)) {
         fprintf(stderr, "wire overflow\n");
@@ -45,7 +47,8 @@ static void out(const char* text) {
     }
     strcat(wire, text);
 }
-static void flush(void) {}
+static void flush(void) {
+}
 static const console_output_t output = {out, flush};
 static bool send(void* context, const char* command) {
     (void)context;
@@ -53,10 +56,8 @@ static bool send(void* context, const char* command) {
     strcpy(pending, *command ? command : " ");
     board_ready = false;
     fw_traffic_sent(&traffic, command);
-    if(!strncmp(command, "deauth once ", 12))
-        ++requests;
-    if(!strncmp(command, "capture start ", 14))
-        ++starts;
+    if(!strncmp(command, "deauth once ", 12)) ++requests;
+    if(!strncmp(command, "capture start ", 14)) ++starts;
     return true;
 }
 static bool open_file(void* context) {
@@ -67,8 +68,7 @@ static bool open_file(void* context) {
 }
 static bool write_file(void* context, const uint8_t* data, size_t size) {
     (void)context;
-    if(fail_write && recorder.info.sequence > 0)
-        return false;
+    if(fail_write && recorder.info.sequence > 0) return false;
     CHECK(saved_size + size <= sizeof(saved));
     memcpy(saved + saved_size, data, size);
     saved_size += size;
@@ -77,8 +77,7 @@ static bool write_file(void* context, const uint8_t* data, size_t size) {
 static bool finish_file(void* context, const FwCaptureInfo* info) {
     (void)context;
     CHECK(finished < 3 && info->bytes == saved_size);
-    if(fail_finish)
-        return false;
+    if(fail_finish) return false;
     capture_ids[finished] = info->id;
     masks[finished] = (uint8_t)fw_eapol_mask(&traffic.eapol);
     ++finished;
@@ -107,20 +106,16 @@ static void message(void* context, const char* text) {
 }
 static void line(void* context, const char* text) {
     (void)context;
-    if(auto_mode)
-        fw_discovery_line(&auto_discovery, text);
-    if(batch_mode)
-        fw_batch_line(&batch, text);
+    if(auto_mode) fw_discovery_line(&auto_discovery, text);
+    if(batch_mode) fw_batch_line(&batch, text);
     fw_traffic_line(&traffic, text);
     fw_recorder_line(&recorder, text);
 }
 static void prompt(void* context) {
     (void)context;
     board_ready = true;
-    if(auto_mode)
-        fw_discovery_prompt(&auto_discovery);
-    if(batch_mode)
-        fw_batch_prompt(&batch);
+    if(auto_mode) fw_discovery_prompt(&auto_discovery);
+    if(batch_mode) fw_batch_prompt(&batch);
     fw_recorder_prompt(&recorder);
     fw_traffic_prompt(&traffic);
 }
@@ -139,23 +134,19 @@ static void step(void) {
         strcpy(cmd, pending);
         pending[0] = 0;
         commands_execute(cmd, &output);
-        if(omit_request_reply && !strncmp(cmd, "deauth once ", 12))
-            wire[0] = 0;
+        if(omit_request_reply && !strncmp(cmd, "deauth once ", 12)) wire[0] = 0;
     }
     wifi_service_poll();
-    if((waiting || executed) && wifi_service_prompt_ready(&output))
-        strcat(wire, "> ");
+    if((waiting || executed) && wifi_service_prompt_ready(&output)) strcat(wire, "> ");
     for(size_t i = 0; wire[i]; ++i)
         fw_lines_feed(&lines, (const uint8_t*)wire + i, 1, NULL, line, prompt, overflow);
     wire[0] = 0;
-    if(batch_mode)
-        fw_batch_tick(&batch, now, board_ready);
+    if(batch_mode) fw_batch_tick(&batch, now, board_ready);
     fw_traffic_tick(&traffic, now, board_ready);
     fw_recorder_tick(&recorder, now);
     if(auto_mode) {
         fw_discovery_tick(&auto_discovery, now);
-        if(!batch_mode)
-            fw_auto_tick(&automation, now, board_ready);
+        if(!batch_mode) fw_auto_tick(&automation, now, board_ready);
     }
     now += 10;
 }
@@ -177,10 +168,12 @@ static void init(void) {
     fake_now = 1000000;
     memset(capture_ids, 0, sizeof(capture_ids));
     memset(masks, 0, sizeof(masks));
-    fw_recorder_init(&recorder,
-                     (FwRecorderIo){NULL, send, sink_write, sink_finish, sink_abandon, message});
-    fw_traffic_init(&traffic, &recorder,
-                    (FwTrafficIo){NULL, open_file, write_file, finish_file, abandon, message});
+    fw_recorder_init(
+        &recorder, (FwRecorderIo){NULL, send, sink_write, sink_finish, sink_abandon, message});
+    fw_traffic_init(
+        &traffic,
+        &recorder,
+        (FwTrafficIo){NULL, open_file, write_file, finish_file, abandon, message});
 }
 static void eapol(unsigned msg, unsigned station) {
     uint8_t frame[256];
@@ -213,8 +206,8 @@ static void passive(void) {
         eapol(m, 2);
     run();
     CHECK(traffic.phase == FwTrafficDone && traffic.saved == 1 && finished == 1);
-    CHECK(masks[0] == 15 && !requests && !fake_tx_calls &&
-          !strcmp(recorder.info.reason, "stopped"));
+    CHECK(
+        masks[0] == 15 && !requests && !fake_tx_calls && !strcmp(recorder.info.reason, "stopped"));
     CHECK(!fw_traffic_active(&traffic));
     init();
     CHECK(fw_traffic_start(&traffic, ap, 1, NULL, 2, 0, now));
@@ -252,20 +245,23 @@ static void retries(void) {
     CHECK(requests == 2 && fake_tx_calls == 12 && starts == 2);
     CHECK(traffic.total.attempts[0].id < traffic.total.attempts[1].id);
     CHECK(traffic.total.records == 6 && traffic.completed == 2);
-    CHECK(traffic.total.bytes ==
-          traffic.total.attempts[0].bytes + traffic.total.attempts[1].bytes - 24);
+    CHECK(
+        traffic.total.bytes ==
+        traffic.total.attempts[0].bytes + traffic.total.attempts[1].bytes - 24);
     CHECK(traffic.total.attempts[1].offset_ms >= 8000);
     FILE* fixture = fopen(".tools/tests/joined-fixture.pcap", "wb");
     CHECK(fixture && fwrite(saved, 1, saved_size, fixture) == saved_size);
     CHECK(fclose(fixture) == 0);
     FwPcap combined = {.channel = 1};
-    CHECK(fw_pcap_feed(&combined, saved, saved_size) && combined.records == 6 &&
-          combined.bytes == saved_size);
+    CHECK(
+        fw_pcap_feed(&combined, saved, saved_size) && combined.records == 6 &&
+        combined.bytes == saved_size);
     init();
     CHECK(fw_traffic_start(&traffic, ap, 1, client, 3, 0, now));
     run();
-    CHECK(traffic.phase == FwTrafficDone && traffic.attempt == 3 && requests == 3 &&
-          !fw_eapol_mask(&traffic.eapol));
+    CHECK(
+        traffic.phase == FwTrafficDone && traffic.attempt == 3 && requests == 3 &&
+        !fw_eapol_mask(&traffic.eapol));
 }
 static void failures(void) {
     init();
@@ -366,8 +362,9 @@ static void traffic_regressions(void) {
     fail_finish = 1;
     CHECK(fw_traffic_start(&traffic, ap, 1, client, 3, 0, now));
     run();
-    CHECK(traffic.phase == FwTrafficError && !finished && !traffic.saved && requests == 3 &&
-          abandoned == 1);
+    CHECK(
+        traffic.phase == FwTrafficError && !finished && !traffic.saved && requests == 3 &&
+        abandoned == 1);
 
     /* If a new target is selected during cooldown, preflight prevents the next capture/burst. */
     init();
@@ -378,8 +375,9 @@ static void traffic_regressions(void) {
     commands_execute("target set 02:00:00:00:00:03 1", &output);
     wire[0] = 0;
     run();
-    CHECK(traffic.phase == FwTrafficError && requests == 1 && starts == 1 && !traffic.saved &&
-          abandoned == 1);
+    CHECK(
+        traffic.phase == FwTrafficError && requests == 1 && starts == 1 && !traffic.saved &&
+        abandoned == 1);
 
     /* Stop during a burst cancels the entire workflow and prevents later TX. */
     init();
@@ -389,8 +387,9 @@ static void traffic_regressions(void) {
     CHECK(fake_tx_calls == 1);
     fw_traffic_stop(&traffic);
     run();
-    CHECK(traffic.phase == FwTrafficCancelled && finished == 1 && requests == 1 &&
-          fake_tx_calls < 6);
+    CHECK(
+        traffic.phase == FwTrafficCancelled && finished == 1 && requests == 1 &&
+        fake_tx_calls < 6);
 
     /* A reset while an ordinary command owns the recorder must still be detected. */
     init();
@@ -410,16 +409,14 @@ static void traffic_regressions(void) {
         for(unsigned i = 0; i < 1000 && recorder.phase != FwDone; ++i)
             step();
         CHECK(recorder.phase == FwDone && traffic.phase == FwTrafficRunning && !finished);
-        if(action == 0)
-            traffic.burst_complete = false; /* Simulate unconfirmed completion. */
-        if(action == 1)
-            fw_traffic_stop(&traffic);
-        if(action == 2)
-            fw_traffic_fault(&traffic, "UART lost at completion");
+        if(action == 0) traffic.burst_complete = false; /* Simulate unconfirmed completion. */
+        if(action == 1) fw_traffic_stop(&traffic);
+        if(action == 2) fw_traffic_fault(&traffic, "UART lost at completion");
         fw_traffic_tick(&traffic, now, true);
         fw_traffic_tick(&traffic, now + 10, true);
-        CHECK(!fw_traffic_active(&traffic) && traffic.saved == (action == 1 ? 1u : 0u) &&
-              traffic.attempt == 1);
+        CHECK(
+            !fw_traffic_active(&traffic) && traffic.saved == (action == 1 ? 1u : 0u) &&
+            traffic.attempt == 1);
         CHECK(traffic.phase == (action == 1 ? FwTrafficCancelled : FwTrafficError));
     }
 }
@@ -462,8 +459,7 @@ static void validation_workflow(void) {
             for(unsigned msg = 1; msg <= 4; ++msg) {
                 uint8_t f[256];
                 size_t n = fixture_key(f, msg, 2);
-                if(msg == 2)
-                    memset(f + 32 + 81, 0, 16);
+                if(msg == 2) memset(f + 32 + 81, 0, 16);
                 fake_receive(f, n, 1, -42);
             }
         } else {
@@ -487,10 +483,8 @@ static void validation_workflow(void) {
             continue;
         injected = traffic.attempt;
         beacon();
-        if(injected == 1)
-            eapol(1, 2);
-        if(injected == 2)
-            eapol(2, 2);
+        if(injected == 1) eapol(1, 2);
+        if(injected == 2) eapol(2, 2);
         if(injected == 3) {
             eapol(3, 2);
             eapol(4, 2);
@@ -516,16 +510,18 @@ static void validation_workflow(void) {
     fake_receive(f, n, 1, -42);
     for(unsigned i = 0; i < 2000 && traffic.phase != FwTrafficCooldown; ++i)
         step();
-    CHECK(traffic.phase == FwTrafficCooldown &&
-          traffic.result.state == FwValidationAmbiguousNonce && !finished);
+    CHECK(
+        traffic.phase == FwTrafficCooldown && traffic.result.state == FwValidationAmbiguousNonce &&
+        !finished);
     for(unsigned i = 0; i < 2000 && (traffic.attempt != 2 || !traffic.burst_complete); ++i)
         step();
     CHECK(traffic.attempt == 2 && traffic.burst_complete);
     eapol(1, 2);
     eapol(2, 2);
     run();
-    CHECK(traffic.saved == 1 && traffic.result.state == FwValidationPair &&
-          traffic.result.attempt == 2);
+    CHECK(
+        traffic.saved == 1 && traffic.result.state == FwValidationPair &&
+        traffic.result.attempt == 2);
     check_joined();
     /* A write failure in attempt two leaves the shared .partial and never
      * advances the durable observer or claims that earlier attempts are published. */
@@ -539,8 +535,9 @@ static void validation_workflow(void) {
     fail_write = 1;
     eapol(1, 2);
     run();
-    CHECK(traffic.phase == FwTrafficError && !finished && !traffic.saved && abandoned == 1 &&
-          opened == 1);
+    CHECK(
+        traffic.phase == FwTrafficError && !finished && !traffic.saved && abandoned == 1 &&
+        opened == 1);
     CHECK(traffic.eapol.records == records_before && traffic.join.bytes == bytes_before);
     /* Cooldown fault cannot leave an open output or silently publish it. */
     init();
@@ -556,8 +553,9 @@ static void validation_workflow(void) {
     CHECK(fw_traffic_start(&traffic, ap, 1, client, 3, 0, now));
     run();
     CHECK(traffic.phase == FwTrafficDone && traffic.attempt == 3 && traffic.saved == 1);
-    CHECK(traffic.total.attempts[1].offset_ms >= 8000 &&
-          traffic.total.attempts[1].offset_ms < 10000);
+    CHECK(
+        traffic.total.attempts[1].offset_ms >= 8000 &&
+        traffic.total.attempts[1].offset_ms < 10000);
 }
 
 static void two_message_pairs(void) {
@@ -565,7 +563,8 @@ static void two_message_pairs(void) {
     /* Passive, chosen-client before a request, and chosen-client after a burst. */
     for(unsigned mode = 0; mode < 3; ++mode)
         for(unsigned pair = 0; pair < 2; ++pair)
-            for(unsigned profile = 0; profile < sizeof(profiles) / sizeof(profiles[0]); ++profile) {
+            for(unsigned profile = 0; profile < sizeof(profiles) / sizeof(profiles[0]);
+                ++profile) {
                 init();
                 CHECK(fw_traffic_start(&traffic, ap, 1, mode ? client : NULL, 30, 0, now));
                 wait_capture();
@@ -586,20 +585,29 @@ static void two_message_pairs(void) {
                 }
                 run();
                 CHECK(traffic.phase == FwTrafficDone && traffic.saved == 1 && finished == 1);
-                CHECK(traffic.attempt == 1 && starts == 1 && traffic.completed == 1 && opened == 1);
+                CHECK(
+                    traffic.attempt == 1 && starts == 1 && traffic.completed == 1 && opened == 1);
                 CHECK(requests == (mode == 2 ? 1u : 0u) && fake_tx_calls == (mode == 2 ? 6u : 0u));
                 CHECK(now < 5000 && !strcmp(recorder.info.reason, "stopped"));
-                CHECK(!strcmp(traffic.total.reason, "structural_pair") &&
-                      traffic.total.records == 3);
+                CHECK(
+                    !strcmp(traffic.total.reason, "structural_pair") &&
+                    traffic.total.records == 3);
                 CHECK(traffic.total.indicator_mask == (pair ? 6 : 3));
-                CHECK(traffic.total.validation.state == FwValidationPair &&
-                      traffic.total.validation.peer_message == (pair ? 3 : 1));
-                CHECK(traffic.total.validation.profile.pairwise == profiles[profile][0] &&
-                      traffic.total.validation.profile.group == profiles[profile][1]);
+                CHECK(
+                    traffic.total.validation.state == FwValidationPair &&
+                    traffic.total.validation.peer_message == (pair ? 3 : 1));
+                CHECK(
+                    traffic.total.validation.profile.pairwise == profiles[profile][0] &&
+                    traffic.total.validation.profile.group == profiles[profile][1]);
                 if(mode == 0) {
                     char path[96];
-                    snprintf(path, sizeof(path), ".tools/tests/two-message-%u-%u-%u.pcap",
-                             profiles[profile][0], profiles[profile][1], pair ? 3 : 1);
+                    snprintf(
+                        path,
+                        sizeof(path),
+                        ".tools/tests/two-message-%u-%u-%u.pcap",
+                        profiles[profile][0],
+                        profiles[profile][1],
+                        pair ? 3 : 1);
                     FILE* fixture = fopen(path, "wb");
                     CHECK(fixture && fwrite(saved, 1, saved_size, fixture) == saved_size);
                     CHECK(fclose(fixture) == 0);
@@ -630,18 +638,20 @@ static void mixed_group_cipher_workflow(void) {
                     f[32 + 112] = (uint8_t)profiles[profile][0];
                 }
                 fake_receive(f, n, 1, -42);
-                if(msg == 3)
-                    fake_receive(f, n, 1, -42);
+                if(msg == 3) fake_receive(f, n, 1, -42);
             }
             run();
             CHECK(traffic.phase == FwTrafficDone && traffic.saved == 1 && finished == 1);
             CHECK(fw_traffic_mask(&traffic) == 15 && traffic.result.state == FwValidationPair);
-            CHECK(traffic.attempt == 1 && starts == 1 && requests == mode &&
-                  fake_tx_calls == mode * 6);
+            CHECK(
+                traffic.attempt == 1 && starts == 1 && requests == mode &&
+                fake_tx_calls == mode * 6);
             CHECK(!strcmp(recorder.info.reason, "stopped"));
-            CHECK(traffic.total.records == 6 && traffic.total.validation.state == FwValidationPair);
-            CHECK(traffic.total.validation.profile.pairwise == profiles[profile][0] &&
-                  traffic.total.validation.profile.group == profiles[profile][1]);
+            CHECK(
+                traffic.total.records == 6 && traffic.total.validation.state == FwValidationPair);
+            CHECK(
+                traffic.total.validation.profile.pairwise == profiles[profile][0] &&
+                traffic.total.validation.profile.group == profiles[profile][1]);
         }
 }
 
@@ -654,8 +664,7 @@ static void mixed_descriptor_workflow(void) {
         for(unsigned msg = 1; msg <= 4; ++msg) {
             uint8_t f[256];
             size_t n = fixture_key(f, msg, 2);
-            if(msg > 2)
-                f[38] = (uint8_t)((f[38] & ~7u) | 1);
+            if(msg > 2) f[38] = (uint8_t)((f[38] & ~7u) | 1);
             fake_receive(f, n, 1, -42);
         }
         if(complete_tkip) {
@@ -696,8 +705,14 @@ static void pair_selection_workflow(void) {
         unsigned pair_version, rival_type, rival_version, rival_mask;
         bool pair_first;
     } cases[] = {
-        {2, 2, 1, 5, false}, {1, 2, 2, 5, false}, {2, 2, 1, 13, false}, {1, 2, 2, 13, false},
-        {2, 2, 1, 13, true}, {1, 2, 2, 13, true}, {2, 2, 3, 15, false}, {1, 254, 1, 15, false},
+        {2, 2, 1, 5, false},
+        {1, 2, 2, 5, false},
+        {2, 2, 1, 13, false},
+        {1, 2, 2, 13, false},
+        {2, 2, 1, 13, true},
+        {1, 2, 2, 13, true},
+        {2, 2, 3, 15, false},
+        {1, 254, 1, 15, false},
     };
     /* Passive same client, passive different clients, and targeted same client. */
     for(unsigned mode = 0; mode < 3; ++mode) {
@@ -712,22 +727,29 @@ static void pair_selection_workflow(void) {
                 } else {
                     for(unsigned msg = 1; msg <= 4; ++msg)
                         if(cases[c].rival_mask & (1u << (msg - 1)))
-                            profile_message(msg, mode == 1 ? 3 : 2, cases[c].rival_type,
-                                            cases[c].rival_version);
+                            profile_message(
+                                msg,
+                                mode == 1 ? 3 : 2,
+                                cases[c].rival_type,
+                                cases[c].rival_version);
                 }
             }
             run();
             CHECK(traffic.phase == FwTrafficDone && traffic.saved == 1 && finished == 1);
             CHECK(traffic.result.state == FwValidationPair && fw_traffic_mask(&traffic) == 3);
-            CHECK(traffic.result.profile.descriptor_type == 2 &&
-                  traffic.result.profile.descriptor_version == cases[c].pair_version);
+            CHECK(
+                traffic.result.profile.descriptor_type == 2 &&
+                traffic.result.profile.descriptor_version == cases[c].pair_version);
             CHECK(traffic.eapol.stations[traffic.observed_client].mac[5] == 2);
-            CHECK(traffic.total.validation.state == FwValidationPair &&
-                  traffic.total.validation.profile.descriptor_version == cases[c].pair_version);
-            CHECK(traffic.total.indicator_mask == 3 &&
-                  !strcmp(traffic.total.indicator_client, client));
-            CHECK(!strcmp(traffic.total.reason, "structural_pair") &&
-                  !strcmp(recorder.info.reason, "stopped"));
+            CHECK(
+                traffic.total.validation.state == FwValidationPair &&
+                traffic.total.validation.profile.descriptor_version == cases[c].pair_version);
+            CHECK(
+                traffic.total.indicator_mask == 3 &&
+                !strcmp(traffic.total.indicator_client, client));
+            CHECK(
+                !strcmp(traffic.total.reason, "structural_pair") &&
+                !strcmp(recorder.info.reason, "stopped"));
             CHECK(starts == 1 && !requests && !fake_tx_calls);
         }
     }
@@ -745,9 +767,11 @@ static void pair_selection_workflow(void) {
             CHECK(traffic.phase == FwTrafficDone && traffic.saved == 1 && starts == 1);
             CHECK(traffic.result.state == FwValidationPair && fw_traffic_mask(&traffic) == 15);
             CHECK(traffic.result.profile.descriptor_version == 3 - pair_version);
-            CHECK(traffic.eapol.stations[traffic.observed_client].mac[5] == (other_client ? 3 : 2));
-            CHECK(!strcmp(traffic.total.reason, "structural_pair") &&
-                  !strcmp(recorder.info.reason, "stopped"));
+            CHECK(
+                traffic.eapol.stations[traffic.observed_client].mac[5] == (other_client ? 3 : 2));
+            CHECK(
+                !strcmp(traffic.total.reason, "structural_pair") &&
+                !strcmp(recorder.info.reason, "stopped"));
         }
     }
 }
@@ -760,8 +784,7 @@ static bool auto_begin(void* ctx, const FwAuto* a) {
 static bool auto_report(void* ctx, const FwAuto* a, bool final) {
     (void)ctx;
     CHECK(a->count <= 32);
-    if(final)
-        ++auto_reports;
+    if(final) ++auto_reports;
     return true;
 }
 static const char* auto_filename(void* ctx) {
@@ -776,8 +799,11 @@ static void auto_start(void) {
     strcpy(auto_discovery.selected.mac, ap);
     strcpy(auto_discovery.selected.ssid, "test");
     auto_discovery.selected.channel = 1;
-    fw_auto_init(&automation, &auto_discovery, &traffic,
-                 (FwAutoIo){NULL, auto_begin, auto_report, auto_filename});
+    fw_auto_init(
+        &automation,
+        &auto_discovery,
+        &traffic,
+        (FwAutoIo){NULL, auto_begin, auto_report, auto_filename});
     CHECK(fw_auto_start(&automation, 1792938612, now, true));
     for(unsigned i = 0; i < 100 && !auto_discovery.ack; ++i)
         step();
@@ -799,8 +825,9 @@ static void automated_workflow(void) {
         eapol(pair ? 3 : 2, 2);
         run();
         CHECK(automation.phase == FwAutoSuccess && automation.completed == 1);
-        CHECK(automation.clients[0].outcome == FwAutoFound &&
-              automation.clients[0].mask == (pair ? 6 : 3));
+        CHECK(
+            automation.clients[0].outcome == FwAutoFound &&
+            automation.clients[0].mask == (pair ? 6 : 3));
         CHECK(automation.clients[1].outcome == FwAutoUntried && automation.saved == 1);
         CHECK(!requests && !fake_tx_calls && starts == 1 && opened == 1 && finished == 1);
         CHECK(auto_reports == 1 && traffic.total.validation.peer_message == (pair ? 3 : 1));
@@ -809,11 +836,9 @@ static void automated_workflow(void) {
     unsigned injected = 0;
     for(unsigned i = 0; i < 40000 && fw_auto_active(&automation); ++i) {
         step();
-        if(traffic.phase != FwTrafficRunning || !traffic.burst_complete)
-            continue;
+        if(traffic.phase != FwTrafficRunning || !traffic.burst_complete) continue;
         unsigned tag = automation.current * 3 + traffic.attempt;
-        if(tag == injected)
-            continue;
+        if(tag == injected) continue;
         injected = tag;
         beacon();
         if(automation.current == 0 && traffic.attempt == 1) {
@@ -834,11 +859,13 @@ static void automated_workflow(void) {
     CHECK(automation.phase == FwAutoSuccess && automation.completed == 2 && automation.saved == 2);
     CHECK(opened == 2 && finished == 2 && requests == 5 && starts == 5 && auto_reports == 1);
     CHECK(automation.clients[0].attempts == 3 && automation.clients[0].mask == 9);
-    CHECK(automation.clients[0].outcome == FwAutoMiss &&
-          automation.clients[1].outcome == FwAutoFound);
+    CHECK(
+        automation.clients[0].outcome == FwAutoMiss &&
+        automation.clients[1].outcome == FwAutoFound);
     CHECK(automation.clients[1].attempts == 2 && automation.clients[1].mask == 15);
-    CHECK(traffic.total.validation.state == FwValidationPair &&
-          traffic.total.validation.attempt == 2);
+    CHECK(
+        traffic.total.validation.state == FwValidationPair &&
+        traffic.total.validation.attempt == 2);
     check_joined();
     FILE* fixture = fopen(".tools/tests/automation-fixture.pcap", "wb");
     CHECK(fixture && fwrite(saved, 1, saved_size, fixture) == saved_size);
@@ -900,12 +927,15 @@ static void batch_start(void) {
         aps[i].auth = 3;
     }
     fake_scan_results(aps, 2, 2);
-    fw_auto_init(&automation, &auto_discovery, &traffic,
-                 (FwAutoIo){NULL, auto_begin, auto_report, auto_filename});
-    fw_batch_init(&batch, &automation,
-                  (FwBatchIo){NULL, batch_begin, batch_save, batch_report, send});
-    CHECK(fw_batch_start(&batch, 3, 0, FW_BATCH_AP_DEFAULT_MS, FW_BATCH_DEFAULT_MS, 1792938612, now,
-                         true));
+    fw_auto_init(
+        &automation,
+        &auto_discovery,
+        &traffic,
+        (FwAutoIo){NULL, auto_begin, auto_report, auto_filename});
+    fw_batch_init(
+        &batch, &automation, (FwBatchIo){NULL, batch_begin, batch_save, batch_report, send});
+    CHECK(fw_batch_start(
+        &batch, 3, 0, FW_BATCH_AP_DEFAULT_MS, FW_BATCH_DEFAULT_MS, 1792938612, now, true));
 }
 static void batch_key(unsigned msg) {
     uint8_t frame[256];
@@ -939,8 +969,7 @@ static void batch_workflows(void) {
                     fw_batch_stop(&batch, now);
                     interrupted = true;
                 } else {
-                    if(scenario != 6)
-                        batch_key(1);
+                    if(scenario != 6) batch_key(1);
                     now += 30001;
                 }
             }
@@ -964,8 +993,7 @@ static void batch_workflows(void) {
                     batch_key(batch.current ? 2 : 1);
                     batch_key(batch.current ? 3 : 2);
                 }
-                if(scenario == 4)
-                    batch_key(1);
+                if(scenario == 4) batch_key(1);
             }
         }
         CHECK(!fw_batch_active(&batch) && batch_reports == 1 && !pending[0]);
@@ -973,21 +1001,25 @@ static void batch_workflows(void) {
         CHECK(wifi_service_prompt_ready(&output));
         if(scenario == 0) {
             CHECK(batch.phase == FwBatchDone && batch.completed == 2 && auto_reports == 2);
-            CHECK(batch.entries[0].outcome == FwBatchValid &&
-                  batch.entries[1].outcome == FwBatchValid);
-            CHECK(requests == 2 && starts == 2 && opened == 2 && finished == 2 &&
-                  fake_tx_calls == 12);
+            CHECK(
+                batch.entries[0].outcome == FwBatchValid &&
+                batch.entries[1].outcome == FwBatchValid);
+            CHECK(
+                requests == 2 && starts == 2 && opened == 2 && finished == 2 &&
+                fake_tx_calls == 12);
             CHECK(batch.entries[0].ap.channel == 6 && batch.entries[1].ap.channel == 11);
             CHECK(traffic.total.indicator_mask == 6 && traffic.total.validation.peer_message == 3);
         } else if(scenario == 4) {
             CHECK(batch.phase == FwBatchError && batch.entries[1].outcome == FwBatchNotRun);
             CHECK(requests == 1 && !finished && abandoned == 1);
         } else if(scenario == 5) {
-            CHECK(batch.phase == FwBatchDone && batch.entries[0].outcome == FwBatchApLimit &&
-                  batch.entries[1].outcome == FwBatchApLimit && requests == 2);
+            CHECK(
+                batch.phase == FwBatchDone && batch.entries[0].outcome == FwBatchApLimit &&
+                batch.entries[1].outcome == FwBatchApLimit && requests == 2);
         } else if(scenario == 6) {
-            CHECK(batch.phase == FwBatchDone && fw_batch_count(&batch, FwBatchNoClients) == 2 &&
-                  !requests);
+            CHECK(
+                batch.phase == FwBatchDone && fw_batch_count(&batch, FwBatchNoClients) == 2 &&
+                !requests);
         } else {
             CHECK(batch.phase == FwBatchStopped && batch.entries[1].outcome == FwBatchNotRun);
             CHECK(requests == (scenario == 3 || scenario == 7 ? 1u : 0u));

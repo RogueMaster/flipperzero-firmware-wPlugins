@@ -55,25 +55,20 @@
 
 #include "globdata.h"
 
-
 void A_CyberAttack(mobj_t __far* actor);
-
 
 //
 // P_SetMobjState
 // Returns true if the mobj is still present.
 //
 
-boolean P_SetMobjState(mobj_t __far* mobj, statenum_t state)
-{
-    const state_t*	st;
+boolean P_SetMobjState(mobj_t __far* mobj, statenum_t state) {
+    const state_t* st;
 
-    do
-    {
-        if (state == S_NULL)
-        {
+    do {
+        if(state == S_NULL) {
             MOBJ_SET_STATE(mobj, &states[S_NULL]);
-            P_RemoveMobj (mobj);
+            P_RemoveMobj(mobj);
             return false;
         }
 
@@ -85,15 +80,13 @@ boolean P_SetMobjState(mobj_t __far* mobj, statenum_t state)
 
         // Modified handling.
         // Call action functions when the state is set
-        if(STATE_ACTION(st))
-        {
-            if(!(_g_player.cheats & CF_ENEMY_ROCKETS))
-            {
+        if(STATE_ACTION(st)) {
+            if(!(_g_player.cheats & CF_ENEMY_ROCKETS)) {
                 STATE_ACTION(st)(mobj);
-            }
-            else
-            {
-                if(mobjinfo[mobj->type].missilestate && (state >= mobjinfo[mobj->type].missilestate) && (state < mobjinfo[mobj->type].painstate))
+            } else {
+                if(mobjinfo[mobj->type].missilestate &&
+                   (state >= mobjinfo[mobj->type].missilestate) &&
+                   (state < mobjinfo[mobj->type].painstate))
                     A_CyberAttack(mobj);
                 else
                     STATE_ACTION(st)(mobj);
@@ -102,44 +95,39 @@ boolean P_SetMobjState(mobj_t __far* mobj, statenum_t state)
 
         state = st->nextstate;
 
-    } while (!mobj->tics);
+    } while(!mobj->tics);
 
     return true;
 }
-
 
 //
 // P_ExplodeMissile
 //
 
-static void P_ExplodeMissile(mobj_t __far* mo)
-  {
-  mo->momx = mo->momy = mo->momz = 0;
+static void P_ExplodeMissile(mobj_t __far* mo) {
+    mo->momx = mo->momy = mo->momz = 0;
 
-  P_SetMobjState (mo, mobjinfo[mo->type].deathstate);
+    P_SetMobjState(mo, mobjinfo[mo->type].deathstate);
 
-  mo->tics -= P_Random()&3;
+    mo->tics -= P_Random() & 3;
 
-  if (mo->tics < 1)
-    mo->tics = 1;
+    if(mo->tics < 1) mo->tics = 1;
 
-  mo->flags &= ~MF_MISSILE;
+    mo->flags &= ~MF_MISSILE;
 
-  if (mobjinfo[mo->type].deathsound)
-    S_StartSound (mo, mobjinfo[mo->type].deathsound);
-  }
-
+    if(mobjinfo[mo->type].deathsound) S_StartSound(mo, mobjinfo[mo->type].deathsound);
+}
 
 //
 // SLIDE MOVE
 // Allows the player to slide along any angled walls.
 //
 
-static fixed_t   bestslidefrac;
-static const line_t __far*   bestslideline;
-static mobj_t __far*   slidemo;
-static fixed_t   tmxmove;
-static fixed_t   tmymove;
+static fixed_t bestslidefrac;
+static const line_t __far* bestslideline;
+static mobj_t __far* slidemo;
+static fixed_t tmxmove;
+static fixed_t tmymove;
 
 //
 // P_HitSlideLine
@@ -148,9 +136,8 @@ static fixed_t   tmymove;
 // If the floor is icy, then you can bounce off a wall.             // phares
 //
 
-static void P_HitSlideLine(const line_t __far* ld)
-{
-    int16_t     side;
+static void P_HitSlideLine(const line_t __far* ld) {
+    int16_t side;
     angle_t lineangle;
     angle_t moveangle;
     angle_t deltaangle;
@@ -167,14 +154,12 @@ static void P_HitSlideLine(const line_t __far* ld)
     /* killough 10/98: only bounce if hit hard (prevents wobbling)
    * cph - DEMOSYNC - should only affect players in Boom demos? */
 
-    if (LN_DY(ld) == 0)
-    {
+    if(LN_DY(ld) == 0) {
         tmymove = 0; // no more movement in the Y direction
         return;
     }
 
-    if (LN_DX(ld) == 0)
-    {                                                          // phares
+    if(LN_DX(ld) == 0) { // phares
         tmxmove = 0; // no more movement in the X direction
         return;
     }
@@ -182,13 +167,13 @@ static void P_HitSlideLine(const line_t __far* ld)
     // The wall is angled. Bounce if the angle of approach is         // phares
     // less than 45 degrees.                                          // phares
 
-    side = P_PointOnLineSide (slidemo->x, slidemo->y, ld);
+    side = P_PointOnLineSide(slidemo->x, slidemo->y, ld);
 
-    lineangle = R_PointToAngle2 (0,0, (fixed_t)LN_DX(ld)<<FRACBITS, (fixed_t)LN_DY(ld)<<FRACBITS);
-    if (side == 1)
-        lineangle += ANG180;
+    lineangle =
+        R_PointToAngle2(0, 0, (fixed_t)LN_DX(ld) << FRACBITS, (fixed_t)LN_DY(ld) << FRACBITS);
+    if(side == 1) lineangle += ANG180;
 
-    moveangle = R_PointToAngle2 (0,0, tmxmove, tmymove);
+    moveangle = R_PointToAngle2(0, 0, tmxmove, tmymove);
 
     // killough 3/2/98:
     // The moveangle+=10 breaks v1.9 demo compatibility in
@@ -196,76 +181,65 @@ static void P_HitSlideLine(const line_t __far* ld)
 
     moveangle += 10; // prevents sudden path reversal due to        // phares
     // rounding error                              //   |
-    deltaangle = moveangle-lineangle;                                 //   V
-    movelen = P_AproxDistance (tmxmove, tmymove);
+    deltaangle = moveangle - lineangle; //   V
+    movelen = P_AproxDistance(tmxmove, tmymove);
     //   |
     // phares
-    if (deltaangle > ANG180)
-        deltaangle += ANG180;
+    if(deltaangle > ANG180) deltaangle += ANG180;
 
     //  I_Error ("SlideLine: ang>ANG180");
 
     lineangle >>= ANGLETOFINESHIFT;
     deltaangle >>= ANGLETOFINESHIFT;
-    newlen  = FixedMulAngle(movelen, finecosine(deltaangle));
-    tmxmove = FixedMulAngle(newlen,  finecosine(lineangle));
-    tmymove = FixedMulAngle(newlen,  finesine(  lineangle));
+    newlen = FixedMulAngle(movelen, finecosine(deltaangle));
+    tmxmove = FixedMulAngle(newlen, finecosine(lineangle));
+    tmymove = FixedMulAngle(newlen, finesine(lineangle));
     // phares
 }
-
 
 //
 // PTR_SlideTraverse
 //
 
-static boolean PTR_SlideTraverse (intercept_t* in)
-  {
-  const line_t __far* li;
+static boolean PTR_SlideTraverse(intercept_t* in) {
+    const line_t __far* li;
 
-  if (!in->isaline)
-    I_Error ("PTR_SlideTraverse: not a line?");
+    if(!in->isaline) I_Error("PTR_SlideTraverse: not a line?");
 
-  li = in->d.line;
+    li = in->d.line;
 
-  if ( ! (li->flags & ML_TWOSIDED) )
-    {
-    if (P_PointOnLineSide (slidemo->x, slidemo->y, li))
-      return true; // don't hit the back side
-    goto isblocking;
+    if(!(li->flags & ML_TWOSIDED)) {
+        if(P_PointOnLineSide(slidemo->x, slidemo->y, li)) return true; // don't hit the back side
+        goto isblocking;
     }
 
-  // set openrange, opentop, openbottom.
-  // These define a 'window' from one sector to another across a line
+    // set openrange, opentop, openbottom.
+    // These define a 'window' from one sector to another across a line
 
-  P_LineOpening (li);
+    P_LineOpening(li);
 
-  if (_g_openrange < MOBJ_HEIGHT(slidemo))
-    goto isblocking;  // doesn't fit
+    if(_g_openrange < MOBJ_HEIGHT(slidemo)) goto isblocking; // doesn't fit
 
-  if (_g_opentop - slidemo->z < MOBJ_HEIGHT(slidemo))
-    goto isblocking;  // mobj is too high
+    if(_g_opentop - slidemo->z < MOBJ_HEIGHT(slidemo)) goto isblocking; // mobj is too high
 
-  if (_g_openbottom - slidemo->z > 24*FRACUNIT )
-    goto isblocking;  // too big a step up
+    if(_g_openbottom - slidemo->z > 24 * FRACUNIT) goto isblocking; // too big a step up
 
-  // this line doesn't block movement
+    // this line doesn't block movement
 
-  return true;
+    return true;
 
-  // the line does block movement,
-  // see if it is closer than best so far
+    // the line does block movement,
+    // see if it is closer than best so far
 
 isblocking:
 
-  if (in->frac < bestslidefrac)
-    {
-    bestslidefrac = in->frac;
-    bestslideline = li;
+    if(in->frac < bestslidefrac) {
+        bestslidefrac = in->frac;
+        bestslideline = li;
     }
 
-  return false; // stop
-  }
-
+    return false; // stop
+}
 
 //
 // P_SlideMove
@@ -278,49 +252,45 @@ isblocking:
 //
 // killough 11/98: reformatted
 
-static void P_SlideMove(mobj_t __far* mo)
-{
-  int8_t hitcount = 3;
+static void P_SlideMove(mobj_t __far* mo) {
+    int8_t hitcount = 3;
 
-  slidemo = mo; // the object that's sliding
+    slidemo = mo; // the object that's sliding
 
-  do
-    {
-      fixed_t leadx, leady, trailx, traily;
+    do {
+        fixed_t leadx, leady, trailx, traily;
 
-      if (!--hitcount)
-  goto stairstep;   // don't loop forever
+        if(!--hitcount) goto stairstep; // don't loop forever
 
-      // trace along the three leading corners
+        // trace along the three leading corners
 
-      if (mo->momx > 0)
-  leadx = mo->x + MOBJ_RADIUS(mo), trailx = mo->x - MOBJ_RADIUS(mo);
-      else
-  leadx = mo->x - MOBJ_RADIUS(mo), trailx = mo->x + MOBJ_RADIUS(mo);
+        if(mo->momx > 0)
+            leadx = mo->x + MOBJ_RADIUS(mo), trailx = mo->x - MOBJ_RADIUS(mo);
+        else
+            leadx = mo->x - MOBJ_RADIUS(mo), trailx = mo->x + MOBJ_RADIUS(mo);
 
-      if (mo->momy > 0)
-  leady = mo->y + MOBJ_RADIUS(mo), traily = mo->y - MOBJ_RADIUS(mo);
-      else
-  leady = mo->y - MOBJ_RADIUS(mo), traily = mo->y + MOBJ_RADIUS(mo);
+        if(mo->momy > 0)
+            leady = mo->y + MOBJ_RADIUS(mo), traily = mo->y - MOBJ_RADIUS(mo);
+        else
+            leady = mo->y - MOBJ_RADIUS(mo), traily = mo->y + MOBJ_RADIUS(mo);
 
-      bestslidefrac = FRACUNIT+1;
+        bestslidefrac = FRACUNIT + 1;
 
-      P_PathTraverse(leadx, leady, leadx+mo->momx, leady+mo->momy,
-         PT_ADDLINES, PTR_SlideTraverse);
-      P_PathTraverse(trailx, leady, trailx+mo->momx, leady+mo->momy,
-         PT_ADDLINES, PTR_SlideTraverse);
-      P_PathTraverse(leadx, traily, leadx+mo->momx, traily+mo->momy,
-         PT_ADDLINES, PTR_SlideTraverse);
+        P_PathTraverse(
+            leadx, leady, leadx + mo->momx, leady + mo->momy, PT_ADDLINES, PTR_SlideTraverse);
+        P_PathTraverse(
+            trailx, leady, trailx + mo->momx, leady + mo->momy, PT_ADDLINES, PTR_SlideTraverse);
+        P_PathTraverse(
+            leadx, traily, leadx + mo->momx, traily + mo->momy, PT_ADDLINES, PTR_SlideTraverse);
 
-      // move up to the wall
+        // move up to the wall
 
-      if (bestslidefrac == FRACUNIT+1)
-  {
-    // the move must have hit the middle, so stairstep
+        if(bestslidefrac == FRACUNIT + 1) {
+            // the move must have hit the middle, so stairstep
 
-  stairstep:
+        stairstep:
 
-    /* phares 5/4/98: kill momentum if you can't move at all
+            /* phares 5/4/98: kill momentum if you can't move at all
      * This eliminates player bobbing if pressed against a wall
      * while on ice.
      *
@@ -329,67 +299,56 @@ static void P_SlideMove(mobj_t __far* mo)
      * cph 2000/09//23: buggy code was only in Boom v2.01
      */
 
-    if (!P_TryMove(mo, mo->x, mo->y + mo->momy))
-      P_TryMove(mo, mo->x + mo->momx, mo->y);
+            if(!P_TryMove(mo, mo->x, mo->y + mo->momy)) P_TryMove(mo, mo->x + mo->momx, mo->y);
 
+            break;
+        }
 
-    break;
-  }
+        // fudge a bit to make sure it doesn't hit
 
-      // fudge a bit to make sure it doesn't hit
+        if((bestslidefrac -= 0x800) > 0) {
+            fixed_t newx = FixedMul(mo->momx, bestslidefrac);
+            fixed_t newy = FixedMul(mo->momy, bestslidefrac);
 
-      if ((bestslidefrac -= 0x800) > 0)
-  {
-    fixed_t newx = FixedMul(mo->momx, bestslidefrac);
-    fixed_t newy = FixedMul(mo->momy, bestslidefrac);
+            if(!P_TryMove(mo, mo->x + newx, mo->y + newy)) goto stairstep;
+        }
 
-    if (!P_TryMove(mo, mo->x+newx, mo->y+newy))
-      goto stairstep;
-  }
+        // Now continue along the wall.
+        // First calculate remainder.
 
-      // Now continue along the wall.
-      // First calculate remainder.
+        bestslidefrac = FRACUNIT - (bestslidefrac + 0x800);
 
-      bestslidefrac = FRACUNIT-(bestslidefrac+0x800);
+        if(bestslidefrac > FRACUNIT) bestslidefrac = FRACUNIT;
 
-      if (bestslidefrac > FRACUNIT)
-            bestslidefrac = FRACUNIT;
+        if(bestslidefrac <= 0) break;
 
-      if (bestslidefrac <= 0)
-  break;
+        tmxmove = FixedMul(mo->momx, bestslidefrac);
+        tmymove = FixedMul(mo->momy, bestslidefrac);
 
-      tmxmove = FixedMul(mo->momx, bestslidefrac);
-      tmymove = FixedMul(mo->momy, bestslidefrac);
+        P_HitSlideLine(bestslideline); // clip the moves
 
-      P_HitSlideLine(bestslideline); // clip the moves
+        mo->momx = tmxmove;
+        mo->momy = tmymove;
 
-      mo->momx = tmxmove;
-      mo->momy = tmymove;
-
-      /* killough 10/98: affect the bobbing the same way (but not voodoo dolls)
+        /* killough 10/98: affect the bobbing the same way (but not voodoo dolls)
        * cph - DEMOSYNC? */
-  if (P_MobjIsPlayer(mo) && P_MobjIsPlayer(mo)->mo == mo)
-  {
-    if (D_abs(P_MobjIsPlayer(mo)->momx) > D_abs(tmxmove))
-      P_MobjIsPlayer(mo)->momx = tmxmove;
-    if (D_abs(P_MobjIsPlayer(mo)->momy) > D_abs(tmymove))
-      P_MobjIsPlayer(mo)->momy = tmymove;
-  }
-    }
-  while (!P_TryMove(mo, mo->x+tmxmove, mo->y+tmymove));
+        if(P_MobjIsPlayer(mo) && P_MobjIsPlayer(mo)->mo == mo) {
+            if(D_abs(P_MobjIsPlayer(mo)->momx) > D_abs(tmxmove))
+                P_MobjIsPlayer(mo)->momx = tmxmove;
+            if(D_abs(P_MobjIsPlayer(mo)->momy) > D_abs(tmymove))
+                P_MobjIsPlayer(mo)->momy = tmymove;
+        }
+    } while(!P_TryMove(mo, mo->x + tmxmove, mo->y + tmymove));
 }
 
+static fixed_t FixedMul32OrigFriction(fixed_t a) {
+    uint16_t alw = a;
+    int16_t ahw = a >> FRACBITS;
 
-static fixed_t FixedMul32OrigFriction(fixed_t a)
-{
-	uint16_t alw = a;
-	 int16_t ahw = a >> FRACBITS;
-
-	uint32_t ll = (uint32_t) alw * ORIG_FRICTION;
-	 int32_t hl = ( int32_t) ahw * ORIG_FRICTION;
-	return (ll >> FRACBITS) + hl;
+    uint32_t ll = (uint32_t)alw * ORIG_FRICTION;
+    int32_t hl = (int32_t)ahw * ORIG_FRICTION;
+    return (ll >> FRACBITS) + hl;
 }
-
 
 //
 // P_XYMovement
@@ -397,36 +356,34 @@ static fixed_t FixedMul32OrigFriction(fixed_t a)
 // Attempts to move something if it has momentum.
 //
 
-#define MAXMOVE         (30*FRACUNIT)
-#define STOPSPEED       (FRACUNIT/16)
+#define MAXMOVE   (30 * FRACUNIT)
+#define STOPSPEED (FRACUNIT / 16)
 
-static void P_XYMovement(mobj_t __far* mo)
-{
-    player_t *player;
+static void P_XYMovement(mobj_t __far* mo) {
+    player_t* player;
     fixed_t xmove, ymove;
 
-    if (!(mo->momx | mo->momy)) // Any momentum?
+    if(!(mo->momx | mo->momy)) // Any momentum?
     {
         return;
     }
 
     player = P_MobjIsPlayer(mo);
 
-    if (mo->momx > MAXMOVE)
+    if(mo->momx > MAXMOVE)
         mo->momx = MAXMOVE;
-    else if (mo->momx < -MAXMOVE)
+    else if(mo->momx < -MAXMOVE)
         mo->momx = -MAXMOVE;
 
-    if (mo->momy > MAXMOVE)
+    if(mo->momy > MAXMOVE)
         mo->momy = MAXMOVE;
-    else if (mo->momy < -MAXMOVE)
+    else if(mo->momy < -MAXMOVE)
         mo->momy = -MAXMOVE;
 
     xmove = mo->momx;
     ymove = mo->momy;
 
-    do
-    {
+    do {
         fixed_t ptryx, ptryy;
         // killough 8/9/98: fix bug in original Doom source:
         // Large negative displacements were never considered.
@@ -434,92 +391,79 @@ static void P_XYMovement(mobj_t __far* mo)
         // to pass through walls.
         // CPhipps - compatibility optioned
 
-        if (xmove > MAXMOVE/2 || ymove > MAXMOVE/2 || ((xmove < -MAXMOVE/2 || ymove < -MAXMOVE/2)))
-        {
-            ptryx = mo->x + xmove/2;
-            ptryy = mo->y + ymove/2;
+        if(xmove > MAXMOVE / 2 || ymove > MAXMOVE / 2 ||
+           ((xmove < -MAXMOVE / 2 || ymove < -MAXMOVE / 2))) {
+            ptryx = mo->x + xmove / 2;
+            ptryy = mo->y + ymove / 2;
             xmove >>= 1;
             ymove >>= 1;
-        }
-        else
-        {
+        } else {
             ptryx = mo->x + xmove;
             ptryy = mo->y + ymove;
             xmove = ymove = 0;
         }
 
-        if (!P_TryMove (mo, ptryx, ptryy))
-        {
+        if(!P_TryMove(mo, ptryx, ptryy)) {
             // blocked move
 
-            if (player)   // try to slide along it
-                P_SlideMove (mo);
-            else
-            {
-                if (mo->flags & MF_MISSILE)
-                {
+            if(player) // try to slide along it
+                P_SlideMove(mo);
+            else {
+                if(mo->flags & MF_MISSILE) {
                     // explode a missile
 
-                    if (_g_ceilingline)
-                    {
+                    if(_g_ceilingline) {
                         const sector_t __far* ceilingBackSector = LN_BACKSECTOR(_g_ceilingline);
 
-                        if(ceilingBackSector && ceilingBackSector->ceilingpic == skyflatnum)
-                        {
-                            if (mo->z > ceilingBackSector->ceilingheight)
-                            {
+                        if(ceilingBackSector && ceilingBackSector->ceilingpic == skyflatnum) {
+                            if(mo->z > ceilingBackSector->ceilingheight) {
                                 // Hack to prevent missiles exploding
                                 // against the sky.
                                 // Does not handle sky floors.
 
-                                P_RemoveMobj (mo);
+                                P_RemoveMobj(mo);
                                 return;
                             }
                         }
                     }
 
-                    P_ExplodeMissile (mo);
-                }
-                else // whatever else it is, it is now standing still in (x,y)
+                    P_ExplodeMissile(mo);
+                } else // whatever else it is, it is now standing still in (x,y)
                 {
                     mo->momx = mo->momy = 0;
                 }
             }
         }
-    } while (xmove || ymove);
+    } while(xmove || ymove);
 
     // slow down
 
     /* no friction for missiles or skulls ever, no friction when airborne */
-    if (mo->flags & MF_MISSILE || mo->z > mo->floorz)
-        return;
+    if(mo->flags & MF_MISSILE || mo->z > mo->floorz) return;
 
     /* killough 8/11/98: add bouncers
    * killough 9/15/98: add objects falling off ledges
    * killough 11/98: only include bouncers hanging off ledges
    */
-    if ((mo->flags & MF_CORPSE) &&
-            (mo->momx > FRACUNIT/4 || mo->momx < -FRACUNIT/4 ||
-             mo->momy > FRACUNIT/4 || mo->momy < -FRACUNIT/4) &&
-            mo->floorz != SS_SECTOR(MOBJ_SS(mo))->floorheight)
-        return;  // do not stop sliding if halfway off a step with some momentum
+    if((mo->flags & MF_CORPSE) &&
+       (mo->momx > FRACUNIT / 4 || mo->momx < -FRACUNIT / 4 || mo->momy > FRACUNIT / 4 ||
+        mo->momy < -FRACUNIT / 4) &&
+       mo->floorz != SS_SECTOR(MOBJ_SS(mo))->floorheight)
+        return; // do not stop sliding if halfway off a step with some momentum
 
     // killough 11/98:
     // Stop voodoo dolls that have come to rest, despite any
     // moving corresponding player, except in old demos:
 
-    if (mo->momx > -STOPSPEED && mo->momx < STOPSPEED &&
-            mo->momy > -STOPSPEED && mo->momy < STOPSPEED &&
-            (!player || !(player->cmd.forwardmove | player->cmd.sidemove) ||
-             (player->mo != mo)))
-    {
+    if(mo->momx > -STOPSPEED && mo->momx < STOPSPEED && mo->momy > -STOPSPEED &&
+       mo->momy < STOPSPEED &&
+       (!player || !(player->cmd.forwardmove | player->cmd.sidemove) || (player->mo != mo))) {
         // if in a walking frame, stop moving
 
         // killough 10/98:
         // Don't affect main player when voodoo dolls stop, except in old demos:
 
-        if (player && (uint16_t)(MOBJ_STATENUM(player->mo) - S_PLAY_RUN1) < 4
-                && (player->mo == mo))
+        if(player && (uint16_t)(MOBJ_STATENUM(player->mo) - S_PLAY_RUN1) < 4 && (player->mo == mo))
             P_SetMobjState(player->mo, S_PLAY);
 
         mo->momx = mo->momy = 0;
@@ -527,11 +471,8 @@ static void P_XYMovement(mobj_t __far* mo)
         /* killough 10/98: kill any bobbing momentum too (except in voodoo dolls)
        * cph - DEMOSYNC - needs compatibility check?
        */
-        if (player && player->mo == mo)
-            player->momx = player->momy = 0;
-    }
-    else
-    {
+        if(player && player->mo == mo) player->momx = player->momy = 0;
+    } else {
         /* phares 3/17/98
        *
        * Friction will have been adjusted by friction thinkers for
@@ -557,8 +498,7 @@ static void P_XYMovement(mobj_t __far* mo)
        * reduced fast enough, leading to all sorts of kludges being developed.
        */
 
-
-        if (player && player->mo == mo)     /* Not voodoo dolls */
+        if(player && player->mo == mo) /* Not voodoo dolls */
         {
             player->momx = FixedMul32OrigFriction(player->momx);
             player->momy = FixedMul32OrigFriction(player->momy);
@@ -566,96 +506,81 @@ static void P_XYMovement(mobj_t __far* mo)
     }
 }
 
-
 //
 // P_ZMovement
 //
 // Attempt vertical movement.
 
-#define GRAVITY         FRACUNIT
+#define GRAVITY FRACUNIT
 
-static void P_ZMovement(mobj_t __far* mo)
-{
-
+static void P_ZMovement(mobj_t __far* mo) {
     // check for smooth step up
 
-    if (P_MobjIsPlayer(mo) &&
-            P_MobjIsPlayer(mo)->mo == mo &&  // killough 5/12/98: exclude voodoo dolls
-            mo->z < mo->floorz)
-    {
-        P_MobjIsPlayer(mo)->viewheight -= mo->floorz-mo->z;
-        P_MobjIsPlayer(mo)->deltaviewheight = (VIEWHEIGHT - P_MobjIsPlayer(mo)->viewheight)>>3;
+    if(P_MobjIsPlayer(mo) &&
+       P_MobjIsPlayer(mo)->mo == mo && // killough 5/12/98: exclude voodoo dolls
+       mo->z < mo->floorz) {
+        P_MobjIsPlayer(mo)->viewheight -= mo->floorz - mo->z;
+        P_MobjIsPlayer(mo)->deltaviewheight = (VIEWHEIGHT - P_MobjIsPlayer(mo)->viewheight) >> 3;
     }
 
-  // adjust altitude
+    // adjust altitude
 
-  mo->z += mo->momz;
+    mo->z += mo->momz;
 
-  // clip movement
+    // clip movement
 
-  if (mo->z <= mo->floorz)
-    {
-    // hit the floor
+    if(mo->z <= mo->floorz) {
+        // hit the floor
 
-    if (mo->momz < 0)
-      {
-    if (P_MobjIsPlayer(mo) && /* killough 5/12/98: exclude voodoo dolls */
-        P_MobjIsPlayer(mo)->mo == mo && mo->momz < -GRAVITY*8)
-      {
-        // Squat down.
-        // Decrease viewheight for a moment
-        // after hitting the ground (hard),
-        // and utter appropriate sound.
+        if(mo->momz < 0) {
+            if(P_MobjIsPlayer(mo) && /* killough 5/12/98: exclude voodoo dolls */
+               P_MobjIsPlayer(mo)->mo == mo && mo->momz < -GRAVITY * 8) {
+                // Squat down.
+                // Decrease viewheight for a moment
+                // after hitting the ground (hard),
+                // and utter appropriate sound.
 
-        P_MobjIsPlayer(mo)->deltaviewheight = mo->momz>>3;
-        if (mo->health > 0) /* cph - prevent "oof" when dead */
-    S_StartSound (mo, sfx_oof);
-      }
-  mo->momz = 0;
-      }
-    mo->z = mo->floorz;
+                P_MobjIsPlayer(mo)->deltaviewheight = mo->momz >> 3;
+                if(mo->health > 0) /* cph - prevent "oof" when dead */
+                    S_StartSound(mo, sfx_oof);
+            }
+            mo->momz = 0;
+        }
+        mo->z = mo->floorz;
 
-    if ( (mo->flags & MF_MISSILE) && !(mo->flags & MF_NOCLIP) )
-      {
-      P_ExplodeMissile (mo);
-      return;
-      }
+        if((mo->flags & MF_MISSILE) && !(mo->flags & MF_NOCLIP)) {
+            P_ExplodeMissile(mo);
+            return;
+        }
+    } else // still above the floor                                     // phares
+        if(!(mo->flags & MF_NOGRAVITY)) {
+            if(!mo->momz) mo->momz = -GRAVITY;
+            mo->momz -= GRAVITY;
+        }
+
+    if(mo->z + MOBJ_HEIGHT(mo) > mo->ceilingz) {
+        // hit the ceiling
+
+        if(mo->momz > 0) mo->momz = 0;
+
+        mo->z = mo->ceilingz - MOBJ_HEIGHT(mo);
+
+        if((mo->flags & MF_MISSILE) && !(mo->flags & MF_NOCLIP)) {
+            P_ExplodeMissile(mo);
+            return;
+        }
     }
-  else // still above the floor                                     // phares
-    if (!(mo->flags & MF_NOGRAVITY))
-      {
-  if (!mo->momz)
-    mo->momz = -GRAVITY;
-        mo->momz -= GRAVITY;
-      }
-
-  if (mo->z + MOBJ_HEIGHT(mo) > mo->ceilingz)
-    {
-    // hit the ceiling
-
-    if (mo->momz > 0)
-      mo->momz = 0;
-
-    mo->z = mo->ceilingz - MOBJ_HEIGHT(mo);
-
-    if ( (mo->flags & MF_MISSILE) && !(mo->flags & MF_NOCLIP) )
-      {
-      P_ExplodeMissile (mo);
-      return;
-      }
-    }
-  }
+}
 
 //
 // P_NightmareRespawn
 //
 
-static void P_NightmareRespawn(mobj_t __far* mobj)
-{
-    fixed_t      x;
-    fixed_t      y;
+static void P_NightmareRespawn(mobj_t __far* mobj) {
+    fixed_t x;
+    fixed_t y;
     subsector_t __far* ss;
-    mobj_t __far*      mo;
+    mobj_t __far* mo;
 
     /* haleyjd: stupid nightmare respawning bug fix
    *
@@ -676,35 +601,30 @@ static void P_NightmareRespawn(mobj_t __far* mobj)
     x = mobj->x;
     y = mobj->y;
 
-    if(!x && !y)
-    {
+    if(!x && !y) {
         return;
     }
 
     // something is occupying its position?
 
-    if (!P_CheckPosition (mobj, x, y) )
-        return; // no respwan
+    if(!P_CheckPosition(mobj, x, y)) return; // no respwan
 
     // spawn a teleport fog at old spot
     // because of removal of the body?
 
-    mo = P_SpawnMobj (mobj->x,
-                      mobj->y,
-                      SS_SECTOR(MOBJ_SS(mobj))->floorheight,
-                      MT_TFOG);
+    mo = P_SpawnMobj(mobj->x, mobj->y, SS_SECTOR(MOBJ_SS(mobj))->floorheight, MT_TFOG);
 
     // initiate teleport sound
 
-    S_StartSound (mo, sfx_telept);
+    S_StartSound(mo, sfx_telept);
 
     // spawn a teleport fog at the new spot
 
-    ss = R_PointInSubsector (x,y);
+    ss = R_PointInSubsector(x, y);
 
-    mo = P_SpawnMobj (x, y, SS_SECTOR(ss)->floorheight , MT_TFOG);
+    mo = P_SpawnMobj(x, y, SS_SECTOR(ss)->floorheight, MT_TFOG);
 
-    S_StartSound (mo, sfx_telept);
+    S_StartSound(mo, sfx_telept);
 
     // spawn the new monster
     // inherit attributes from deceased one
@@ -715,115 +635,88 @@ static void P_NightmareRespawn(mobj_t __far* mobj)
 
     // remove the old monster,
 
-    P_RemoveMobj (mobj);
+    P_RemoveMobj(mobj);
 }
 
-
-void P_MobjThinker (mobj_t __far* mobj)
-{
+void P_MobjThinker(mobj_t __far* mobj) {
     // momentum movement
-    if (mobj->momx | mobj->momy)
-    {
+    if(mobj->momx | mobj->momy) {
         P_XYMovement(mobj);
-        if (!P_IsThink(&mobj->thinker, P_MobjThinker)) // cph - Must've been removed
-            return;       // killough - mobj was removed
+        if(!P_IsThink(&mobj->thinker, P_MobjThinker)) // cph - Must've been removed
+            return; // killough - mobj was removed
     }
 
-    if (mobj->z != mobj->floorz || mobj->momz)
-    {
+    if(mobj->z != mobj->floorz || mobj->momz) {
         P_ZMovement(mobj);
-        if (!P_IsThink(&mobj->thinker, P_MobjThinker)) // cph - Must've been removed
-            return;       // killough - mobj was removed
+        if(!P_IsThink(&mobj->thinker, P_MobjThinker)) // cph - Must've been removed
+            return; // killough - mobj was removed
     }
 
     // cycle through states,
     // calling action functions at transitions
 
-    if (mobj->tics != -1)
-    {
+    if(mobj->tics != -1) {
         mobj->tics--;
 
         // you can cycle through multiple states in a tic
 
-        if (!mobj->tics)
-            if (!P_SetMobjState (mobj, MOBJ_STATE(mobj)->nextstate) )
-                return;     // freed itself
-    }
-    else
-    {
-
+        if(!mobj->tics)
+            if(!P_SetMobjState(mobj, MOBJ_STATE(mobj)->nextstate)) return; // freed itself
+    } else {
         // check for nightmare respawn
 
-        if (! (mobj->flags & MF_COUNTKILL) )
-            return;
+        if(!(mobj->flags & MF_COUNTKILL)) return;
 
-        if (!_g_respawnmonsters)
-            return;
+        if(!_g_respawnmonsters) return;
 
         mobj->movecount++;
 
-        if (mobj->movecount < 12*35)
-            return;
+        if(mobj->movecount < 12 * 35) return;
 
-        if (_g_leveltime & 31)
-            return;
+        if(_g_leveltime & 31) return;
 
-        if (P_Random () > 4)
-            return;
+        if(P_Random() > 4) return;
 
-        P_NightmareRespawn (mobj);
+        P_NightmareRespawn(mobj);
     }
-
 }
-
 
 //Thinker function for stuff that doesn't need to do anything
 //interesting.
 //Just cycles through the states. Allows sprite animation to work.
-void P_MobjBrainlessThinker(mobj_t __far* mobj)
-{
+void P_MobjBrainlessThinker(mobj_t __far* mobj) {
     // cycle through states,
     // calling action functions at transitions
 
-    if (mobj->tics != -1)
-    {
+    if(mobj->tics != -1) {
         mobj->tics--;
 
         // you can cycle through multiple states in a tic
 
-        if (!mobj->tics)
-            P_SetMobjState (mobj, MOBJ_STATE(mobj)->nextstate);
+        if(!mobj->tics) P_SetMobjState(mobj, MOBJ_STATE(mobj)->nextstate);
     }
 }
 
-
-
 #if defined FLIPPER_DOOM
-static uint8_t P_ThinkerFunctionForType(mobjtype_t type, mobj_t __far* mobj)
-{
+static uint8_t P_ThinkerFunctionForType(mobjtype_t type, mobj_t __far* mobj) {
     //Full thinking ability.
     // flipper-doom: not while asleep (MF_COMPACT): standing still on the
     // floor, P_MobjThinker would only cycle its states
-    if(type < MT_MISC0 && !(mobj->flags & MF_COMPACT))
-        return TH_P_MobjThinker;
+    if(type < MT_MISC0 && !(mobj->flags & MF_COMPACT)) return TH_P_MobjThinker;
 
     //Just state cycles.
-    if(mobj->tics != -1)
-        return TH_P_MobjBrainlessThinker;
+    if(mobj->tics != -1) return TH_P_MobjBrainlessThinker;
 
     //No thinking at all.
     return TH_NONE;
 }
 #else
-static think_t P_ThinkerFunctionForType(mobjtype_t type, mobj_t __far* mobj)
-{
+static think_t P_ThinkerFunctionForType(mobjtype_t type, mobj_t __far* mobj) {
     //Full thinking ability.
-    if(type < MT_MISC0)
-        return P_MobjThinker;
+    if(type < MT_MISC0) return P_MobjThinker;
 
     //Just state cycles.
-    if(mobj->tics != -1)
-        return P_MobjBrainlessThinker;
+    if(mobj->tics != -1) return P_MobjBrainlessThinker;
 
     //No thinking at all.
     return NULL;
@@ -841,29 +734,26 @@ static boolean spawn_compact;
 
 // flipper-doom: a static object (a pickup or decoration) is only the first
 // STATIC_MOBJ_SIZE bytes of a mobj_t, from its own pool (see p_mobj.h)
-static mobj_t __far* P_NewMobj(boolean is_static)
-{
+static mobj_t __far* P_NewMobj(boolean is_static) {
     const size_t size = is_static ? STATIC_MOBJ_SIZE : sizeof(mobj_t);
 #if defined FZ_STATIC_ASAN
     // simulator check: every static object a zone block of its own, a full
     // mobj_t whose part past STATIC_MOBJ_SIZE AddressSanitizer reports any
     // access to (in the zone: the lists hold short pointers into it)
-    if (is_static)
-    {
+    if(is_static) {
         mobj_t __far* mobj = Z_MallocLevel(sizeof(mobj_t), NULL);
         _fmemset(mobj, 0, STATIC_MOBJ_SIZE);
-        ASAN_POISON_MEMORY_REGION((uint8_t*)mobj + STATIC_MOBJ_SIZE, sizeof(mobj_t) - STATIC_MOBJ_SIZE);
+        ASAN_POISON_MEMORY_REGION(
+            (uint8_t*)mobj + STATIC_MOBJ_SIZE, sizeof(mobj_t) - STATIC_MOBJ_SIZE);
         return mobj;
     }
 #endif
     uint8_t __far* pool = is_static ? _g_staticPool : (uint8_t __far*)_g_thingPool;
     const int16_t count = is_static ? _g_staticPoolSize : _g_thingPoolSize;
 
-    for (int16_t i = count - 1; i >= 0; i--)
-    {
+    for(int16_t i = count - 1; i >= 0; i--) {
         mobj_t __far* mobj = (mobj_t __far*)(pool + i * size);
-        if (mobj->type == MT_NOTHING)
-        {
+        if(mobj->type == MT_NOTHING) {
             _fmemset(mobj, 0, size);
             mobj->flags = MF_POOLED;
             return mobj;
@@ -875,44 +765,39 @@ static mobj_t __far* P_NewMobj(boolean is_static)
     return mobj;
 }
 #else
-static mobj_t __far* P_NewMobj()
-{
+static mobj_t __far* P_NewMobj() {
     mobj_t __far* mobj = NULL;
 
-    for(int16_t i = _g_thingPoolSize-1; i >= 0; i--)
-    {
-        if(_g_thingPool[i].type == MT_NOTHING)
-        {
+    for(int16_t i = _g_thingPoolSize - 1; i >= 0; i--) {
+        if(_g_thingPool[i].type == MT_NOTHING) {
             mobj = &_g_thingPool[i];
-            _fmemset (mobj, 0, sizeof (*mobj));
+            _fmemset(mobj, 0, sizeof(*mobj));
 
             mobj->flags = MF_POOLED;
             return mobj;
         }
     }
 
-    if(mobj == NULL)
-    {
+    if(mobj == NULL) {
         mobj = Z_MallocLevel(sizeof(*mobj), NULL);
-        _fmemset (mobj, 0, sizeof (*mobj));
+        _fmemset(mobj, 0, sizeof(*mobj));
     }
 
     return mobj;
 }
 #endif
 
-mobj_t __far* P_SpawnMobj(fixed_t x,fixed_t y,fixed_t z,mobjtype_t type)
-{
-    const state_t*    st;
+mobj_t __far* P_SpawnMobj(fixed_t x, fixed_t y, fixed_t z, mobjtype_t type) {
+    const state_t* st;
     const mobjinfo_t* info;
 
 #if defined FLIPPER_DOOM
     const boolean compact = spawn_compact;
     const boolean is_static = type >= MT_MISC0 || compact; // as P_IsStatic
-    mobj_t __far*     mobj = P_NewMobj(is_static);
+    mobj_t __far* mobj = P_NewMobj(is_static);
 #else
     const boolean is_static = false;
-    mobj_t __far*     mobj = P_NewMobj();
+    mobj_t __far* mobj = P_NewMobj();
 #endif
 
     info = &mobjinfo[type];
@@ -921,17 +806,14 @@ mobj_t __far* P_SpawnMobj(fixed_t x,fixed_t y,fixed_t z,mobjtype_t type)
     mobj->y = y;
     mobj->flags |= info->flags;
 #if defined FLIPPER_DOOM
-    if (compact)
-        mobj->flags |= MF_COMPACT;
+    if(compact) mobj->flags |= MF_COMPACT;
 #endif
-    if (!is_static)
-    {
+    if(!is_static) {
         MOBJ_SET_RADIUS(mobj, info->radius);
-        MOBJ_SET_HEIGHT(mobj, info->height);                                      // phares
+        MOBJ_SET_HEIGHT(mobj, info->height); // phares
         mobj->health = info->spawnhealth;
 
-        if (_g_gameskill != sk_nightmare)
-            mobj->reactiontime = info->reactiontime;
+        if(_g_gameskill != sk_nightmare) mobj->reactiontime = info->reactiontime;
     }
 
     P_Random(); // only to call random for compatibiltiy
@@ -941,40 +823,38 @@ mobj_t __far* P_SpawnMobj(fixed_t x,fixed_t y,fixed_t z,mobjtype_t type)
     st = &states[info->spawnstate];
 
     MOBJ_SET_STATE(mobj, st);
-    mobj->tics   = st->tics;
+    mobj->tics = st->tics;
     mobj->sprite = st->sprite;
-    mobj->frame  = st->frame;
+    mobj->frame = st->frame;
 #if !defined FLIPPER_DOOM
     mobj->touching_sectorlist = NULL; // NULL head of sector list // phares 3/13/98
 #endif
 
     // set subsector and/or block links
 
-    P_SetThingPosition (mobj);
+    P_SetThingPosition(mobj);
 
-    if (is_static)
-    {
+    if(is_static) {
         const sector_t __far* sector = SS_SECTOR(MOBJ_SS(mobj));
-        mobj->z = z == ONFLOORZ ? sector->floorheight : z == ONCEILINGZ ?
-                                  sector->ceilingheight - info->height : z;
-    }
-    else
-    {
-        mobj->dropoffz =           /* killough 11/98: for tracking dropoffs */
-                mobj->floorz   = SS_SECTOR(MOBJ_SS(mobj))->floorheight;
+        mobj->z = z == ONFLOORZ   ? sector->floorheight :
+                  z == ONCEILINGZ ? sector->ceilingheight - info->height :
+                                    z;
+    } else {
+        mobj->dropoffz = /* killough 11/98: for tracking dropoffs */
+            mobj->floorz = SS_SECTOR(MOBJ_SS(mobj))->floorheight;
         mobj->ceilingz = SS_SECTOR(MOBJ_SS(mobj))->ceilingheight;
 
-        mobj->z = z == ONFLOORZ ? mobj->floorz : z == ONCEILINGZ ?
-                                      mobj->ceilingz - MOBJ_HEIGHT(mobj) : z;
+        mobj->z = z == ONFLOORZ   ? mobj->floorz :
+                  z == ONCEILINGZ ? mobj->ceilingz - MOBJ_HEIGHT(mobj) :
+                                    z;
 
         MOBJ_SET_TARGET(mobj, NULL), MOBJ_SET_LASTENEMY(mobj, NULL);
     }
 
     mobj->thinker.function = P_ThinkerFunctionForType(type, mobj);
 
-    P_AddThinker (&mobj->thinker);
-    if (!((mobj->flags ^ MF_COUNTKILL) & MF_COUNTKILL))
-        _g_totallive++;
+    P_AddThinker(&mobj->thinker);
+    if(!((mobj->flags ^ MF_COUNTKILL) & MF_COUNTKILL)) _g_totallive++;
     return mobj;
 }
 
@@ -995,8 +875,7 @@ uint16_t _g_promotions; // the simulator's count
 // (it stood still on the floor; a sector that moved under it promoted it,
 // PIT_ChangeSector). The full one takes the compact one's place in the
 // thinker list, the sector's and block's lists and the targets of others.
-mobj_t __far* P_Promote(mobj_t __far* old)
-{
+mobj_t __far* P_Promote(mobj_t __far* old) {
     mobj_t __far* mobj = P_NewMobj(false);
     const uint32_t pooled = mobj->flags & MF_POOLED;
     const mobjinfo_t* info = &mobjinfo[old->type];
@@ -1007,8 +886,7 @@ mobj_t __far* P_Promote(mobj_t __far* old)
     MOBJ_SET_RADIUS(mobj, info->radius);
     MOBJ_SET_HEIGHT(mobj, info->height);
     mobj->health = info->spawnhealth;
-    if (_g_gameskill != sk_nightmare)
-        mobj->reactiontime = info->reactiontime;
+    if(_g_gameskill != sk_nightmare) mobj->reactiontime = info->reactiontime;
     mobj->dropoffz = mobj->floorz = sector->floorheight;
     mobj->ceilingz = sector->ceilingheight;
     MOBJ_SET_TARGET(mobj, (old->flags & MF_TARGETPLAYER) ? _g_player.mo : NULL);
@@ -1021,23 +899,20 @@ mobj_t __far* P_Promote(mobj_t __far* old)
     P_ReplaceThingLinks(old, mobj);
     P_SightRelocate(old, mobj);
 
-    if (numpromoted < MAX_PROMOTED)
-        promoted[numpromoted++] = Z_PointerToShort(old);
+    if(numpromoted < MAX_PROMOTED) promoted[numpromoted++] = Z_PointerToShort(old);
 #if defined RANGECHECK
     _g_promotions++;
 #endif
     return mobj;
 }
 
-void P_FreePromoted(void)
-{
-    while (numpromoted)
-    {
+void P_FreePromoted(void) {
+    while(numpromoted) {
         mobj_t __far* old = Z_ShortToPointer(promoted[--numpromoted]);
 #if defined FZ_STATIC_ASAN
         continue; // calloc'ed in P_NewMobj, left to leak
 #endif
-        if (old->flags & MF_POOLED)
+        if(old->flags & MF_POOLED)
             old->type = MT_NOTHING;
         else
             Z_Free(old);
@@ -1049,39 +924,36 @@ void P_FreePromoted(void)
 // P_RemoveMobj
 //
 
-void P_RemoveMobj(mobj_t __far* mobj)
-{
-  P_UnsetThingPosition (mobj);
+void P_RemoveMobj(mobj_t __far* mobj) {
+    P_UnsetThingPosition(mobj);
 
 #if !defined FLIPPER_DOOM
-  // Delete all nodes on the current sector_list               phares 3/16/98
-  P_DelSeclist();
+    // Delete all nodes on the current sector_list               phares 3/16/98
+    P_DelSeclist();
 #endif
 
-  // stop any playing sound
+    // stop any playing sound
 
-  S_StopSound (mobj);
+    S_StopSound(mobj);
 
-  // killough 11/98:
-  //
-  // Remove any references to other mobjs.
-  //
-  // Older demos might depend on the fields being left alone, however,
-  // if multiple thinkers reference each other indirectly before the
-  // end of the current tic.
-  // CPhipps - only leave dead references in old demos; I hope lxdoom_1 level
-  // demos are rare and don't rely on this. I hope.
+    // killough 11/98:
+    //
+    // Remove any references to other mobjs.
+    //
+    // Older demos might depend on the fields being left alone, however,
+    // if multiple thinkers reference each other indirectly before the
+    // end of the current tic.
+    // CPhipps - only leave dead references in old demos; I hope lxdoom_1 level
+    // demos are rare and don't rely on this. I hope.
 
-  if (!_g_demoplayback && !P_IsStatic(mobj))
-  {
-    MOBJ_SET_TARGET(mobj, NULL);
-    MOBJ_SET_LASTENEMY(mobj, NULL);
-  }
-  // free block
+    if(!_g_demoplayback && !P_IsStatic(mobj)) {
+        MOBJ_SET_TARGET(mobj, NULL);
+        MOBJ_SET_LASTENEMY(mobj, NULL);
+    }
+    // free block
 
-  P_RemoveThing (mobj);
+    P_RemoveThing(mobj);
 }
-
 
 /*
  * P_FindDoomedNum
@@ -1090,18 +962,14 @@ void P_RemoveMobj(mobj_t __far* mobj)
  *
  */
 
-static PUREFUNC int16_t P_FindDoomedNum(int16_t type)
-{
+static PUREFUNC int16_t P_FindDoomedNum(int16_t type) {
     // find which type to spawn
-    for (int16_t i = 0; i < NUMMOBJTYPES; i++)
-    {
-        if (type == mobjinfo[i].doomednum)
-            return i;
+    for(int16_t i = 0; i < NUMMOBJTYPES; i++) {
+        if(type == mobjinfo[i].doomednum) return i;
     }
 
     I_Error("P_FindDoomedNum: unknown thing %i", type);
 }
-
 
 //
 // P_SpawnPlayer
@@ -1110,43 +978,40 @@ static PUREFUNC int16_t P_FindDoomedNum(int16_t type)
 //  between levels.
 //
 
-static void P_SpawnPlayer(int16_t playerx, int16_t playery, int8_t playerangle)
-{
-  player_t* p;
-  mobj_t __far*   mobj;
+static void P_SpawnPlayer(int16_t playerx, int16_t playery, int8_t playerangle) {
+    player_t* p;
+    mobj_t __far* mobj;
 
-  p = &_g_player;
+    p = &_g_player;
 
-  if (p->playerstate == PST_REBORN)
-    G_PlayerReborn ();
+    if(p->playerstate == PST_REBORN) G_PlayerReborn();
 
-  fixed_t x = ((int32_t)playerx) << FRACBITS;
-  fixed_t y = ((int32_t)playery) << FRACBITS;
-  fixed_t z = ONFLOORZ;
-  mobj = P_SpawnMobj (x,y,z, MT_PLAYER);
+    fixed_t x = ((int32_t)playerx) << FRACBITS;
+    fixed_t y = ((int32_t)playery) << FRACBITS;
+    fixed_t z = ONFLOORZ;
+    mobj = P_SpawnMobj(x, y, z, MT_PLAYER);
 
-  // set color translations for player sprites
+    // set color translations for player sprites
 
-  mobj->angle      = ANG45 * playerangle;
-  mobj->health     = p->health;
+    mobj->angle = ANG45 * playerangle;
+    mobj->health = p->health;
 
-  p->mo            = mobj;
-  p->playerstate   = PST_LIVE;
-  p->refire        = 0;
-  p->message       = NULL;
-  p->damagecount   = 0;
-  p->bonuscount    = 0;
-  p->extralight    = 0;
-  p->fixedcolormap = 0;
-  p->viewheight    = VIEWHEIGHT;
+    p->mo = mobj;
+    p->playerstate = PST_LIVE;
+    p->refire = 0;
+    p->message = NULL;
+    p->damagecount = 0;
+    p->bonuscount = 0;
+    p->extralight = 0;
+    p->fixedcolormap = 0;
+    p->viewheight = VIEWHEIGHT;
 
-  p->momx = p->momy = 0;   // killough 10/98: initialize bobbing to 0.
+    p->momx = p->momy = 0; // killough 10/98: initialize bobbing to 0.
 
-  // setup gun psprite
+    // setup gun psprite
 
-  P_SetupPsprites (p);
+    P_SetupPsprites(p);
 }
-
 
 //
 // P_SpawnMapThing
@@ -1157,11 +1022,11 @@ static void P_SpawnPlayer(int16_t playerx, int16_t playery, int8_t playerangle)
 // These are Thing flags
 
 // Skill flags.
-#define MTF_EASY                1
-#define MTF_NORMAL              2
-#define MTF_HARD                4
+#define MTF_EASY   1
+#define MTF_NORMAL 2
+#define MTF_HARD   4
 // Deaf monsters/do not react to sound.
-#define MTF_AMBUSH              8
+#define MTF_AMBUSH 8
 
 #if defined FLIPPER_DOOM
 static PUREFUNC int16_t P_FindDoomedNum(int16_t type);
@@ -1170,39 +1035,32 @@ static PUREFUNC int16_t P_FindDoomedNum(int16_t type);
 // wakes (MF_COMPACT): one that can be shot and stands animated in its spawn
 // state (not the player, not a teleport destination, which is looked up as a
 // P_MobjThinker)
-static boolean P_TypeSleepsCompact(mobjtype_t type)
-{
-    return type < MT_MISC0 && type != MT_PLAYER && (mobjinfo[type].flags & MF_SHOOTABLE)
-        && states[mobjinfo[type].spawnstate].tics != -1;
+static boolean P_TypeSleepsCompact(mobjtype_t type) {
+    return type < MT_MISC0 && type != MT_PLAYER && (mobjinfo[type].flags & MF_SHOOTABLE) &&
+           states[mobjinfo[type].spawnstate].tics != -1;
 }
 
 // Is it a pickup or decoration, a static object? (see p_mobj.h) Or a monster
 // that sleeps as one: they come from the same pool.
-boolean P_MapThingIsStatic(const mapthing_t __far* mthing)
-{
-    if (mthing->type == 1)
-        return false;
+boolean P_MapThingIsStatic(const mapthing_t __far* mthing) {
+    if(mthing->type == 1) return false;
     const int16_t type = P_FindDoomedNum(mthing->type);
     return type >= MT_MISC0 || P_TypeSleepsCompact(type);
 }
 #endif
 
 // Does the thing appear at this skill level? (player 1's start always does)
-boolean P_MapThingSpawns(const mapthing_t __far* mthing)
-{
-    if (mthing->type == 1)
-        return true;
+boolean P_MapThingSpawns(const mapthing_t __far* mthing) {
+    if(mthing->type == 1) return true;
 
-    return _g_gameskill == sk_baby || _g_gameskill == sk_easy ?
-            (mthing->options & MTF_EASY) :
-            _g_gameskill == sk_hard || _g_gameskill == sk_nightmare ?
-            (mthing->options & MTF_HARD) : (mthing->options & MTF_NORMAL);
+    return _g_gameskill == sk_baby || _g_gameskill == sk_easy ? (mthing->options & MTF_EASY) :
+           _g_gameskill == sk_hard || _g_gameskill == sk_nightmare ?
+                                                                (mthing->options & MTF_HARD) :
+                                                                (mthing->options & MTF_NORMAL);
 }
 
-
-void P_SpawnMapThing(const mapthing_t __far* mthing)
-{
-    int16_t     i;
+void P_SpawnMapThing(const mapthing_t __far* mthing) {
+    int16_t i;
     mobj_t __far* mobj;
     fixed_t x;
     fixed_t y;
@@ -1210,15 +1068,13 @@ void P_SpawnMapThing(const mapthing_t __far* mthing)
     // check for players specially
 
     //Only care about start spot for player 1.
-    if (mthing->type == 1)
-    {
+    if(mthing->type == 1) {
         P_SpawnPlayer(mthing->x, mthing->y, mthing->angle);
         return;
     }
 
     // check for apropriate skill level
-    if (!P_MapThingSpawns(mthing))
-        return;
+    if(!P_MapThingSpawns(mthing)) return;
 
     // find which type to spawn
 
@@ -1235,20 +1091,15 @@ void P_SpawnMapThing(const mapthing_t __far* mthing)
     mobj = P_SpawnMobj(x, y, ONFLOORZ, i);
 #endif
 
-    if (mobj->tics > 0)
-        mobj->tics = 1 + (P_Random () % mobj->tics);
+    if(mobj->tics > 0) mobj->tics = 1 + (P_Random() % mobj->tics);
 
-    if (!((mobj->flags ^ MF_COUNTKILL) & MF_COUNTKILL))
-        _g_totalkills++;
+    if(!((mobj->flags ^ MF_COUNTKILL) & MF_COUNTKILL)) _g_totalkills++;
 
-    if (mobj->flags & MF_COUNTITEM)
-        _g_totalitems++;
+    if(mobj->flags & MF_COUNTITEM) _g_totalitems++;
 
     mobj->angle = ANG45 * mthing->angle;
-    if (mthing->options & MTF_AMBUSH)
-        mobj->flags |= MF_AMBUSH;
+    if(mthing->options & MTF_AMBUSH) mobj->flags |= MF_AMBUSH;
 }
-
 
 //
 // GAME SPAWN FUNCTIONS
@@ -1257,49 +1108,42 @@ void P_SpawnMapThing(const mapthing_t __far* mthing)
 //
 // P_SpawnPuff
 //
-void P_SpawnPuff(fixed_t x,fixed_t y,fixed_t z)
-  {
-  mobj_t __far* th;
-  // killough 5/5/98: remove dependence on order of evaluation:
-  int32_t t = P_Random();
-  z += (t - P_Random())<<10;
+void P_SpawnPuff(fixed_t x, fixed_t y, fixed_t z) {
+    mobj_t __far* th;
+    // killough 5/5/98: remove dependence on order of evaluation:
+    int32_t t = P_Random();
+    z += (t - P_Random()) << 10;
 
-  th = P_SpawnMobj (x,y,z, MT_PUFF);
-  th->momz = FRACUNIT;
-  th->tics -= P_Random()&3;
+    th = P_SpawnMobj(x, y, z, MT_PUFF);
+    th->momz = FRACUNIT;
+    th->tics -= P_Random() & 3;
 
-  if (th->tics < 1)
-    th->tics = 1;
+    if(th->tics < 1) th->tics = 1;
 
-  // don't make punches spark on the wall
+    // don't make punches spark on the wall
 
-  if (P_IsAttackRangeMeleeRange())
-    P_SetMobjState (th, S_PUFF3);
-  }
-
+    if(P_IsAttackRangeMeleeRange()) P_SetMobjState(th, S_PUFF3);
+}
 
 //
 // P_SpawnBlood
 //
-void P_SpawnBlood(fixed_t x,fixed_t y,fixed_t z,int16_t damage)
-  {
-  mobj_t __far* th;
-  // killough 5/5/98: remove dependence on order of evaluation:
-  fixed_t t = P_Random();
-  z += (t - P_Random())<<10;
-  th = P_SpawnMobj(x,y,z, MT_BLOOD);
-  th->momz = FRACUNIT*2;
-  th->tics -= P_Random()&3;
+void P_SpawnBlood(fixed_t x, fixed_t y, fixed_t z, int16_t damage) {
+    mobj_t __far* th;
+    // killough 5/5/98: remove dependence on order of evaluation:
+    fixed_t t = P_Random();
+    z += (t - P_Random()) << 10;
+    th = P_SpawnMobj(x, y, z, MT_BLOOD);
+    th->momz = FRACUNIT * 2;
+    th->tics -= P_Random() & 3;
 
-  if (th->tics < 1)
-    th->tics = 1;
+    if(th->tics < 1) th->tics = 1;
 
-  if (9 <= damage && damage <= 12)
-    P_SetMobjState (th,S_BLOOD2);
-  else if (damage < 9)
-    P_SetMobjState (th,S_BLOOD3);
-  }
-
+    if(9 <= damage && damage <= 12)
+        P_SetMobjState(th, S_BLOOD2);
+    else if(damage < 9)
+        P_SetMobjState(th, S_BLOOD3);
+}
 
 //
 // P_CheckMissileSpawn
@@ -1307,117 +1151,99 @@ void P_SpawnBlood(fixed_t x,fixed_t y,fixed_t z,int16_t damage)
 //  and possibly explodes it right there.
 //
 
-static void P_CheckMissileSpawn(mobj_t __far* th)
-  {
-  th->tics -= P_Random()&3;
-  if (th->tics < 1)
-    th->tics = 1;
+static void P_CheckMissileSpawn(mobj_t __far* th) {
+    th->tics -= P_Random() & 3;
+    if(th->tics < 1) th->tics = 1;
 
-  // move a little forward so an angle can
-  // be computed if it immediately explodes
+    // move a little forward so an angle can
+    // be computed if it immediately explodes
 
-  th->x += (th->momx>>1);
-  th->y += (th->momy>>1);
-  th->z += (th->momz>>1);
+    th->x += (th->momx >> 1);
+    th->y += (th->momy >> 1);
+    th->z += (th->momz >> 1);
 
-  // killough 8/12/98: for non-missile objects (e.g. grenades)
-  if (!(th->flags & MF_MISSILE))
-    return;
+    // killough 8/12/98: for non-missile objects (e.g. grenades)
+    if(!(th->flags & MF_MISSILE)) return;
 
-  if (!P_TryMove (th, th->x, th->y))
-    P_ExplodeMissile (th);
-  }
-
+    if(!P_TryMove(th, th->x, th->y)) P_ExplodeMissile(th);
+}
 
 //
 // P_SpawnMissile
 //
 
-mobj_t __far* P_SpawnMissile(mobj_t __far* source, mobj_t __far* dest, mobjtype_t type)
-  {
-  mobj_t __far* th;
-  angle_t an;
-  fixed_t     dist;
+mobj_t __far* P_SpawnMissile(mobj_t __far* source, mobj_t __far* dest, mobjtype_t type) {
+    mobj_t __far* th;
+    angle_t an;
+    fixed_t dist;
 
-  th = P_SpawnMobj (source->x,source->y,source->z + 4*8*FRACUNIT,type);
+    th = P_SpawnMobj(source->x, source->y, source->z + 4 * 8 * FRACUNIT, type);
 
-  if (mobjinfo[th->type].seesound)
-    S_StartSound (th, mobjinfo[th->type].seesound);
+    if(mobjinfo[th->type].seesound) S_StartSound(th, mobjinfo[th->type].seesound);
 
-  MOBJ_SET_TARGET(th, source);    // where it came from
-  an = R_PointToAngle2 (source->x, source->y, dest->x, dest->y);
+    MOBJ_SET_TARGET(th, source); // where it came from
+    an = R_PointToAngle2(source->x, source->y, dest->x, dest->y);
 
-  // fuzzy player
+    // fuzzy player
 
-  if (dest->flags & MF_SHADOW)
-    {  // killough 5/5/98: remove dependence on order of evaluation:
-    int32_t t = P_Random();
-    an += (t - P_Random())<<20;
+    if(dest->flags & MF_SHADOW) { // killough 5/5/98: remove dependence on order of evaluation:
+        int32_t t = P_Random();
+        an += (t - P_Random()) << 20;
     }
 
-  th->angle = an;
-  an >>= ANGLETOFINESHIFT;
-  th->momx = FixedMulAngle(mobjinfo[th->type].speed, finecosine(an));
-  th->momy = FixedMulAngle(mobjinfo[th->type].speed, finesine(  an));
+    th->angle = an;
+    an >>= ANGLETOFINESHIFT;
+    th->momx = FixedMulAngle(mobjinfo[th->type].speed, finecosine(an));
+    th->momy = FixedMulAngle(mobjinfo[th->type].speed, finesine(an));
 
-  dist = P_AproxDistance (dest->x - source->x, dest->y - source->y);
-  dist = dist / mobjinfo[th->type].speed;
+    dist = P_AproxDistance(dest->x - source->x, dest->y - source->y);
+    dist = dist / mobjinfo[th->type].speed;
 
-  if (dist < 1)
-    dist = 1;
+    if(dist < 1) dist = 1;
 
-  th->momz = (dest->z - source->z) / dist;
-  P_CheckMissileSpawn (th);
+    th->momz = (dest->z - source->z) / dist;
+    P_CheckMissileSpawn(th);
 
-  return th;
-  }
-
+    return th;
+}
 
 //
 // P_SpawnPlayerMissile
 // Tries to aim at a nearby monster
 //
 
-void P_SpawnPlayerMissile(mobj_t __far* source)
-{
-	mobj_t __far* th;
-	fixed_t x, y, z, slope = 0;
+void P_SpawnPlayerMissile(mobj_t __far* source) {
+    mobj_t __far* th;
+    fixed_t x, y, z, slope = 0;
 
-	// see which target is to be aimed at
+    // see which target is to be aimed at
 
-	angle_t an = source->angle;
+    angle_t an = source->angle;
 
-	slope = P_AimLineAttack(source, an, 16 * 64 * FRACUNIT);
-	if (!_g_linetarget)
-		slope = P_AimLineAttack(source, an += 1L << 26, 16 * 64 * FRACUNIT);
-	if (!_g_linetarget)
-		slope = P_AimLineAttack(source, an -= 2l << 26, 16 * 64 * FRACUNIT);
-	if (!_g_linetarget)
-		an = source->angle, slope = 0;
+    slope = P_AimLineAttack(source, an, 16 * 64 * FRACUNIT);
+    if(!_g_linetarget) slope = P_AimLineAttack(source, an += 1L << 26, 16 * 64 * FRACUNIT);
+    if(!_g_linetarget) slope = P_AimLineAttack(source, an -= 2l << 26, 16 * 64 * FRACUNIT);
+    if(!_g_linetarget) an = source->angle, slope = 0;
 
-	x = source->x;
-	y = source->y;
-	z = source->z + 4 * 8 * FRACUNIT;
+    x = source->x;
+    y = source->y;
+    z = source->z + 4 * 8 * FRACUNIT;
 
-	th = P_SpawnMobj(x,y,z, MT_ROCKET);
+    th = P_SpawnMobj(x, y, z, MT_ROCKET);
 
-	if (mobjinfo[th->type].seesound)
-		S_StartSound(th, mobjinfo[th->type].seesound);
+    if(mobjinfo[th->type].seesound) S_StartSound(th, mobjinfo[th->type].seesound);
 
-	MOBJ_SET_TARGET(th, source);
-	th->angle  = an;
-	th->momx   = FixedMulAngle(mobjinfo[th->type].speed,finecosine(an >> ANGLETOFINESHIFT));
-	th->momy   = FixedMulAngle(mobjinfo[th->type].speed,finesine(  an >> ANGLETOFINESHIFT));
-	th->momz   = FixedMul(mobjinfo[th->type].speed,slope);
+    MOBJ_SET_TARGET(th, source);
+    th->angle = an;
+    th->momx = FixedMulAngle(mobjinfo[th->type].speed, finecosine(an >> ANGLETOFINESHIFT));
+    th->momy = FixedMulAngle(mobjinfo[th->type].speed, finesine(an >> ANGLETOFINESHIFT));
+    th->momz = FixedMul(mobjinfo[th->type].speed, slope);
 
-	P_CheckMissileSpawn(th);
+    P_CheckMissileSpawn(th);
 }
 
-
-struct player_s* P_MobjIsPlayer(const mobj_t __far* mobj)
-{
-    if(mobj == _g_player.mo)
-    {
+struct player_s* P_MobjIsPlayer(const mobj_t __far* mobj) {
+    if(mobj == _g_player.mo) {
         return &_g_player;
     }
 

@@ -59,31 +59,24 @@
 // Returns nothing
 //
 
-typedef struct
-{
-  thinker_t thinker;
-  sector_t __far* sector;
-  int16_t count;
-  int16_t maxlight;
-  int16_t minlight;
+typedef struct {
+    thinker_t thinker;
+    sector_t __far* sector;
+    int16_t count;
+    int16_t maxlight;
+    int16_t minlight;
 } lightflash_t;
 
-void T_LightFlash (lightflash_t __far* flash)
-{
-  if (--flash->count)
-    return;
+void T_LightFlash(lightflash_t __far* flash) {
+    if(--flash->count) return;
 
-  if (flash->sector->lightlevel == flash->maxlight)
-  {
-    flash->sector->lightlevel = flash->minlight;
-    flash->count = (P_Random() & 7) + 1;
-  }
-  else
-  {
-    flash->sector->lightlevel = flash->maxlight;
-    flash->count = (P_Random() & 64) + 1;
-  }
-
+    if(flash->sector->lightlevel == flash->maxlight) {
+        flash->sector->lightlevel = flash->minlight;
+        flash->count = (P_Random() & 7) + 1;
+    } else {
+        flash->sector->lightlevel = flash->maxlight;
+        flash->count = (P_Random() & 64) + 1;
+    }
 }
 
 //
@@ -95,31 +88,25 @@ void T_LightFlash (lightflash_t __far* flash)
 // Returns nothing
 //
 
-typedef struct
-{
-  thinker_t thinker;
-  sector_t __far* sector;
-  int16_t count;
-  int16_t minlight;
-  int16_t maxlight;
-  int16_t darktime;
+typedef struct {
+    thinker_t thinker;
+    sector_t __far* sector;
+    int16_t count;
+    int16_t minlight;
+    int16_t maxlight;
+    int16_t darktime;
 } strobe_t;
 
-void T_StrobeFlash (strobe_t __far*   flash)
-{
-  if (--flash->count)
-    return;
+void T_StrobeFlash(strobe_t __far* flash) {
+    if(--flash->count) return;
 
-  if (flash->sector->lightlevel == flash->minlight)
-  {
-    flash-> sector->lightlevel = flash->maxlight;
-    flash->count = STROBEBRIGHT;
-  }
-  else
-  {
-    flash-> sector->lightlevel = flash->minlight;
-    flash->count =flash->darktime;
-  }
+    if(flash->sector->lightlevel == flash->minlight) {
+        flash->sector->lightlevel = flash->maxlight;
+        flash->count = STROBEBRIGHT;
+    } else {
+        flash->sector->lightlevel = flash->minlight;
+        flash->count = flash->darktime;
+    }
 }
 
 //
@@ -131,41 +118,35 @@ void T_StrobeFlash (strobe_t __far*   flash)
 // Returns nothing
 //
 
-typedef struct
-{
-  thinker_t thinker;
-  sector_t __far* sector;
-  int16_t minlight;
-  int16_t maxlight;
-  int8_t  direction;
+typedef struct {
+    thinker_t thinker;
+    sector_t __far* sector;
+    int16_t minlight;
+    int16_t maxlight;
+    int8_t direction;
 } glow_t;
 
-void T_Glow(glow_t __far* g)
-{
-  switch(g->direction)
-  {
+void T_Glow(glow_t __far* g) {
+    switch(g->direction) {
     case -1:
-      // light dims
-      g->sector->lightlevel -= GLOWSPEED;
-      if (g->sector->lightlevel <= g->minlight)
-      {
-        g->sector->lightlevel += GLOWSPEED;
-        g->direction = 1;
-      }
-      break;
+        // light dims
+        g->sector->lightlevel -= GLOWSPEED;
+        if(g->sector->lightlevel <= g->minlight) {
+            g->sector->lightlevel += GLOWSPEED;
+            g->direction = 1;
+        }
+        break;
 
     case 1:
-      // light brightens
-      g->sector->lightlevel += GLOWSPEED;
-      if (g->sector->lightlevel >= g->maxlight)
-      {
-        g->sector->lightlevel -= GLOWSPEED;
-        g->direction = -1;
-      }
-      break;
-  }
+        // light brightens
+        g->sector->lightlevel += GLOWSPEED;
+        if(g->sector->lightlevel >= g->maxlight) {
+            g->sector->lightlevel -= GLOWSPEED;
+            g->direction = -1;
+        }
+        break;
+    }
 }
-
 
 //
 // P_FindMinSurroundingLight()
@@ -174,28 +155,23 @@ void T_Glow(glow_t __far* g)
 // in a surrounding sector less than that passed. If no smaller light
 // level exists, the light level passed is returned.
 //
-static int16_t P_FindMinSurroundingLight(sector_t __far* sector, int16_t max)
-{
-  int16_t         i;
-  int16_t         min;
-  const line_t __far*     line;
-  sector_t __far*   check;
+static int16_t P_FindMinSurroundingLight(sector_t __far* sector, int16_t max) {
+    int16_t i;
+    int16_t min;
+    const line_t __far* line;
+    sector_t __far* check;
 
-  min = max;
-  for (i=0 ; i < sector->linecount ; i++)
-  {
-    line = SEC_LINE(sector, i);
-    check = getNextSector(line,sector);
+    min = max;
+    for(i = 0; i < sector->linecount; i++) {
+        line = SEC_LINE(sector, i);
+        check = getNextSector(line, sector);
 
-    if (!check)
-      continue;
+        if(!check) continue;
 
-    if (check->lightlevel < min)
-      min = check->lightlevel;
-  }
-  return min;
+        if(check->lightlevel < min) min = check->lightlevel;
+    }
+    return min;
 }
-
 
 //////////////////////////////////////////////////////////
 //
@@ -214,23 +190,22 @@ static int16_t P_FindMinSurroundingLight(sector_t __far* sector, int16_t max)
 // Passed the sector that spawned the thinker
 // Returns nothing
 //
-void P_SpawnLightFlash (sector_t __far* sector)
-{
-  lightflash_t __far* flash;
+void P_SpawnLightFlash(sector_t __far* sector) {
+    lightflash_t __far* flash;
 
-  // nothing special about it during gameplay
-  sector->special = 0;
+    // nothing special about it during gameplay
+    sector->special = 0;
 
-  flash = Z_CallocLevSpec(sizeof(*flash));
+    flash = Z_CallocLevSpec(sizeof(*flash));
 
-  P_AddThinker (&flash->thinker);
+    P_AddThinker(&flash->thinker);
 
-  P_SetThink(&flash->thinker, T_LightFlash);
-  flash->sector = sector;
-  flash->maxlight = sector->lightlevel;
+    P_SetThink(&flash->thinker, T_LightFlash);
+    flash->sector = sector;
+    flash->maxlight = sector->lightlevel;
 
-  flash->minlight = P_FindMinSurroundingLight(sector,sector->lightlevel);
-  flash->count = (P_Random() & 64) + 1;
+    flash->minlight = P_FindMinSurroundingLight(sector, sector->lightlevel);
+    flash->count = (P_Random() & 64) + 1;
 }
 
 //
@@ -243,30 +218,28 @@ void P_SpawnLightFlash (sector_t __far* sector)
 //
 // Returns nothing
 //
-void P_SpawnStrobeFlash(sector_t __far* sector, int16_t fastOrSlow, boolean inSync)
-{
-  strobe_t __far* flash;
+void P_SpawnStrobeFlash(sector_t __far* sector, int16_t fastOrSlow, boolean inSync) {
+    strobe_t __far* flash;
 
-  flash = Z_CallocLevSpec(sizeof(*flash));
+    flash = Z_CallocLevSpec(sizeof(*flash));
 
-  P_AddThinker (&flash->thinker);
+    P_AddThinker(&flash->thinker);
 
-  flash->sector = sector;
-  flash->darktime = fastOrSlow;
-  P_SetThink(&flash->thinker, T_StrobeFlash);
-  flash->maxlight = sector->lightlevel;
-  flash->minlight = P_FindMinSurroundingLight(sector, sector->lightlevel);
+    flash->sector = sector;
+    flash->darktime = fastOrSlow;
+    P_SetThink(&flash->thinker, T_StrobeFlash);
+    flash->maxlight = sector->lightlevel;
+    flash->minlight = P_FindMinSurroundingLight(sector, sector->lightlevel);
 
-  if (flash->minlight == flash->maxlight)
-    flash->minlight = 0;
+    if(flash->minlight == flash->maxlight) flash->minlight = 0;
 
-  // nothing special about it during gameplay
-  sector->special = 0;
+    // nothing special about it during gameplay
+    sector->special = 0;
 
-  if (!inSync)
-    flash->count = (P_Random()&7)+1;
-  else
-    flash->count = 1;
+    if(!inSync)
+        flash->count = (P_Random() & 7) + 1;
+    else
+        flash->count = 1;
 }
 
 //
@@ -277,21 +250,20 @@ void P_SpawnStrobeFlash(sector_t __far* sector, int16_t fastOrSlow, boolean inSy
 // Passed the sector that spawned the thinker
 // Returns nothing
 //
-void P_SpawnGlowingLight(sector_t __far* sector)
-{
-  glow_t __far* g;
+void P_SpawnGlowingLight(sector_t __far* sector) {
+    glow_t __far* g;
 
-  g = Z_CallocLevSpec(sizeof(*g));
+    g = Z_CallocLevSpec(sizeof(*g));
 
-  P_AddThinker(&g->thinker);
+    P_AddThinker(&g->thinker);
 
-  g->sector = sector;
-  g->minlight = P_FindMinSurroundingLight(sector,sector->lightlevel);
-  g->maxlight = sector->lightlevel;
-  P_SetThink(&g->thinker, T_Glow);
-  g->direction = -1;
+    g->sector = sector;
+    g->minlight = P_FindMinSurroundingLight(sector, sector->lightlevel);
+    g->maxlight = sector->lightlevel;
+    P_SetThink(&g->thinker, T_Glow);
+    g->direction = -1;
 
-  sector->special = 0;
+    sector->special = 0;
 }
 
 //////////////////////////////////////////////////////////
@@ -308,25 +280,24 @@ void P_SpawnGlowingLight(sector_t __far* sector)
 // Passed the activating line, and a level to set the light to
 // If level passed is 0, the maximum neighbor lighting is used
 //
-void EV_LightTurnOn(const line_t __far* line, int16_t bright)
-{
-	int16_t i;
+void EV_LightTurnOn(const line_t __far* line, int16_t bright) {
+    int16_t i;
 
-	// search all sectors for ones with same tag as activating line
+    // search all sectors for ones with same tag as activating line
 
-	for (i = -1; (i = P_FindSectorFromLineTag(line,i)) >= 0;)
-	{
-		sector_t __far* temp;
-		sector_t __far* sector = _g_sectors+i;
-		int16_t j, tbright = bright; //jff 5/17/98 search for maximum PER sector
+    for(i = -1; (i = P_FindSectorFromLineTag(line, i)) >= 0;) {
+        sector_t __far* temp;
+        sector_t __far* sector = _g_sectors + i;
+        int16_t j, tbright = bright; //jff 5/17/98 search for maximum PER sector
 
-		// bright = 0 means to search for highest light level surrounding sector
+        // bright = 0 means to search for highest light level surrounding sector
 
-		if (!bright)
-			for (j = 0;j < sector->linecount; j++)
-				if ((temp = getNextSector(SEC_LINE(sector, j),sector)) && temp->lightlevel > tbright)
-					tbright = temp->lightlevel;
+        if(!bright)
+            for(j = 0; j < sector->linecount; j++)
+                if((temp = getNextSector(SEC_LINE(sector, j), sector)) &&
+                   temp->lightlevel > tbright)
+                    tbright = temp->lightlevel;
 
-		sector->lightlevel = tbright;
-	}
+        sector->lightlevel = tbright;
+    }
 }

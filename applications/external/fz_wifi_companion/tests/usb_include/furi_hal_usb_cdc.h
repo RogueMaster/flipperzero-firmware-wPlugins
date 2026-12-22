@@ -2,8 +2,14 @@
 #include <stdint.h>
 
 /* Pinned 1.5.1 callback shape from furi_hal_usb_cdc.h. */
-typedef enum { CdcStateDisconnected, CdcStateConnected } CdcState;
-typedef enum { CdcCtrlLineDTR = 1, CdcCtrlLineRTS = 2 } CdcCtrlLine;
+typedef enum {
+    CdcStateDisconnected,
+    CdcStateConnected
+} CdcState;
+typedef enum {
+    CdcCtrlLineDTR = 1,
+    CdcCtrlLineRTS = 2
+} CdcCtrlLine;
 struct usb_cdc_line_coding;
 typedef struct {
     void (*tx_ep_callback)(void*);

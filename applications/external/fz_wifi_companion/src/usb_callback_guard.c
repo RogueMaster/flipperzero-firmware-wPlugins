@@ -3,8 +3,7 @@
 #include <stddef.h>
 
 bool fw_usb_acquire(CliVcp* cli, FuriHalUsbInterface** saved) {
-    if(furi_hal_usb_is_locked())
-        return false;
+    if(furi_hal_usb_is_locked()) return false;
     *saved = furi_hal_usb_get_config();
     if(*saved == &usb_cdc_single) {
         /* On 1.5.1 the first CLI disable after boot can restore a NULL interface.
@@ -16,15 +15,13 @@ bool fw_usb_acquire(CliVcp* cli, FuriHalUsbInterface** saved) {
     }
 
     cli_vcp_disable(cli);
-    if(furi_hal_usb_set_config(&usb_cdc_single, NULL))
-        return true;
+    if(furi_hal_usb_set_config(&usb_cdc_single, NULL)) return true;
     cli_vcp_enable(cli);
     return false;
 }
 
 void fw_usb_release(CliVcp* cli, FuriHalUsbInterface* saved) {
-    if(saved != &usb_cdc_single)
-        furi_hal_usb_set_config(saved, NULL);
+    if(saved != &usb_cdc_single) furi_hal_usb_set_config(saved, NULL);
     cli_vcp_enable(cli);
 }
 

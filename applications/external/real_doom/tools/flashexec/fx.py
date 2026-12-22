@@ -29,7 +29,9 @@ time.sleep(0.5)
 print(cli(s, "storage read /ext/apps_data/flashexec.cmd").strip().splitlines()[-2:])
 s.close()
 
-subprocess.run([sys.executable, "-m", "ufbt", "launch"], check=True, capture_output=True)
+subprocess.run(
+    [sys.executable, "-m", "ufbt", "launch"], check=True, capture_output=True
+)
 time.sleep(3)
 s = serial.Serial(PORT, 230400, timeout=1)
 time.sleep(0.5)

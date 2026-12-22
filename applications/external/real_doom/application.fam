@@ -14,12 +14,7 @@ App(
     apptype=FlipperAppType.EXTERNAL,
     entry_point="doom_app",
     stack_size=4608,  # 4.5 KB: the deepest seen is 3.6 KB (the benchmark, with the menu this build has not)
-    fap_category="Games",
     fap_icon="port/flipper/fap_ram/icon.png",
-    fap_version="1.0",
-    fap_author="HedgDifuse",
-    fap_weburl="https://github.com/HedgDifuse/flipper-doom",
-    fap_description="Doom (E1M1) running from RAM, made from your own doom1.wad on the Flipper",
     fap_file_assets="port/flipper/fap_ram/files",
     fap_extbuild=(
         ExtFile(
@@ -37,7 +32,21 @@ App(
         "port/flipper/fap/wadconv_check.c",
     ],
     # ZONE_MIN: the simulator's least for E1M1 with the image's caches (FZ_ZONE_BYTES)
-    cdefines=["FZ_RAM_BUILD", "FZ_FRAME4", "FZ_NO_MUSIC", "FZ_LCD_DMA", "FZ_GRAY_THRESHOLDS", "HEAP_RESERVE=4096", "ZONE_MIN=27904", "ZONE_PIECE_MIN=1024"],
+    cdefines=[
+        "FZ_RAM_BUILD",
+        "FZ_FRAME4",
+        "FZ_NO_MUSIC",
+        "FZ_LCD_DMA",
+        "FZ_GRAY_THRESHOLDS",
+        "HEAP_RESERVE=4096",
+        "ZONE_MIN=27904",
+        "ZONE_PIECE_MIN=1024",
+    ],
+    fap_category="Games",
+    fap_author="HedgDifuse",
+    fap_weburl="https://github.com/HedgDifuse/flipper-doom",
+    fap_version="1.0",
+    fap_description="Doom (E1M1) running from RAM, made from your own doom1.wad on the Flipper",
 )
 
 # FZDOOM.WAD from the player's doom1.wad (port/conv) with its own screen,

@@ -4,13 +4,13 @@
 #include <stdlib.h>
 #include <string.h>
 static unsigned checks, sent;
-#define CHECK(x)                                                                                   \
-    do {                                                                                           \
-        ++checks;                                                                                  \
-        if(!(x)) {                                                                                 \
-            fprintf(stderr, "%d: %s\n", __LINE__, #x);                                             \
-            exit(1);                                                                               \
-        }                                                                                          \
+#define CHECK(x)                                       \
+    do {                                               \
+        ++checks;                                      \
+        if(!(x)) {                                     \
+            fprintf(stderr, "%d: %s\n", __LINE__, #x); \
+            exit(1);                                   \
+        }                                              \
     } while(0)
 static bool send(void* context, const char* text) {
     (void)context;
@@ -25,8 +25,14 @@ static void reject(const char* old, const char* replacement) {
     char line[500];
     const char* at = strstr(response, old);
     CHECK(at);
-    snprintf(line, sizeof(line), "%.*s%s%s", (int)(at - response), response, replacement,
-             at + strlen(old));
+    snprintf(
+        line,
+        sizeof(line),
+        "%.*s%s%s",
+        (int)(at - response),
+        response,
+        replacement,
+        at + strlen(old));
     FwBoardInfo i = {0};
     CHECK(fw_board_info_request(&i, 0, true, send, NULL));
     fw_board_info_line(&i, line);
@@ -64,19 +70,28 @@ int main(void) {
     CHECK(preview);
     for(unsigned page = 1; page <= 4; ++page) {
         fw_about_info_view(page, &i, &v);
-        fprintf(preview, "{\"page\":%u,\"title\":\"%s\",\"lines\":[\"%s\",\"%s\",\"%s\",\"%s\"]}\n",
-                page, v.title, v.lines[0], v.lines[1], v.lines[2], v.lines[3]);
+        fprintf(
+            preview,
+            "{\"page\":%u,\"title\":\"%s\",\"lines\":[\"%s\",\"%s\",\"%s\",\"%s\"]}\n",
+            page,
+            v.title,
+            v.lines[0],
+            v.lines[1],
+            v.lines[2],
+            v.lines[3]);
         for(unsigned n = 0; n < 4; ++n)
             CHECK(!strstr(v.lines[n], "github") && strlen(v.lines[n]) < 33);
     }
     CHECK(!fclose(preview));
-    fw_board_info_line(&i, "VERSION schema=1 app=fz-wifi version=build-123 git=0123456789ab "
-                           "state=dirty profile=wifi idf=v5.4.1-abcdefghijklmnopqrstuvwx "
-                           "built=20261027T123456Z elf=0123456789abcdef");
+    fw_board_info_line(
+        &i,
+        "VERSION schema=1 app=fz-wifi version=build-123 git=0123456789ab "
+        "state=dirty profile=wifi idf=v5.4.1-abcdefghijklmnopqrstuvwx "
+        "built=20261027T123456Z elf=0123456789abcdef");
     CHECK(i.valid && strlen(i.idf) == 31);
     fw_about_info_view(2, &i, &v);
-    CHECK(!strncmp(v.lines[0], "IDF: ", 5) && !strcmp(v.lines[0] + 5, i.idf) &&
-          (v.scroll_rows & 1));
+    CHECK(
+        !strncmp(v.lines[0], "IDF: ", 5) && !strcmp(v.lines[0] + 5, i.idf) && (v.scroll_rows & 1));
     CHECK(!strcmp(v.lines[1], "UTC: 2026-10-27") && !strcmp(v.lines[2], "Time: 12:34:56Z"));
     CHECK(strstr(v.lines[3], i.elf));
     fw_board_info_line(&i, "ready: show, version");
@@ -96,8 +111,9 @@ int main(void) {
     fw_board_info_tick(&i, 999);
     CHECK(!i.pending && !i.valid && i.state == FwInfoTimeout);
     fw_about_info_view(2, &i, &v);
-    CHECK(!strcmp(v.lines[0], "Board did not respond") &&
-          !strcmp(v.lines[1], "OK: refresh when idle"));
+    CHECK(
+        !strcmp(v.lines[0], "Board did not respond") &&
+        !strcmp(v.lines[1], "OK: refresh when idle"));
     reject("schema=1", "schema=2");
     reject("app=fz-wifi", "app=other");
     reject("git=0123456789ab", "git=0123456789az");
@@ -116,8 +132,10 @@ int main(void) {
         fw_board_info_line(&i, truncated);
         CHECK(!i.valid);
     }
-    fw_board_info_line(&i, "VERSION schema=1 app=fz-wifi version=unknown git=unknown state=unknown "
-                           "profile=wifi_legacy idf=v5.4.1 built=unknown elf=0123456789abcdef");
+    fw_board_info_line(
+        &i,
+        "VERSION schema=1 app=fz-wifi version=unknown git=unknown state=unknown "
+        "profile=wifi_legacy idf=v5.4.1 built=unknown elf=0123456789abcdef");
     CHECK(i.valid);
     fw_about_info_view(2, &i, &v);
     CHECK(!strcmp(v.lines[1], "Build UTC: unknown"));

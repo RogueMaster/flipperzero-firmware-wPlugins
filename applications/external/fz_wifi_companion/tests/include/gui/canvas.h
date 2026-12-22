@@ -2,8 +2,15 @@
 #include <stddef.h>
 #include <stdint.h>
 typedef struct Canvas Canvas;
-typedef enum { ColorWhite, ColorBlack, ColorXOR } Color;
-typedef enum { FontPrimary, FontSecondary } Font;
+typedef enum {
+    ColorWhite,
+    ColorBlack,
+    ColorXOR
+} Color;
+typedef enum {
+    FontPrimary,
+    FontSecondary
+} Font;
 size_t canvas_width(const Canvas*);
 size_t canvas_height(const Canvas*);
 void canvas_set_font(Canvas*, Font);

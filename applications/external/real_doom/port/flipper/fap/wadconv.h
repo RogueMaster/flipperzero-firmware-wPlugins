@@ -21,7 +21,6 @@ bool wadconv_make(Storage* storage, Gui* gui);
 #define WADCONV_PLUGIN_API   1
 #define WADCONV_PLUGIN_PATH  APP_ASSETS_PATH("plugins/real_doom_conv.fal")
 
-typedef struct
-{
-	bool (*make)(Storage* storage, Gui* gui);
+typedef struct {
+    bool (*make)(Storage* storage, Gui* gui);
 } WadconvPluginApi;

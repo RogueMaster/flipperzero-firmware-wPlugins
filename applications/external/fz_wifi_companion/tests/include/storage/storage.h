@@ -6,9 +6,20 @@ typedef struct Storage {
     int unused;
 } Storage;
 typedef struct File File;
-typedef enum { FSE_OK, FSE_EXIST, FSE_NOT_EXIST, FSE_ERROR } FS_Error;
-typedef enum { FSAM_WRITE, FSAM_READ } FS_AccessMode;
-typedef enum { FSOM_CREATE_NEW, FSOM_OPEN_EXISTING } FS_OpenMode;
+typedef enum {
+    FSE_OK,
+    FSE_EXIST,
+    FSE_NOT_EXIST,
+    FSE_ERROR
+} FS_Error;
+typedef enum {
+    FSAM_WRITE,
+    FSAM_READ
+} FS_AccessMode;
+typedef enum {
+    FSOM_CREATE_NEW,
+    FSOM_OPEN_EXISTING
+} FS_OpenMode;
 File* storage_file_alloc(Storage*);
 void storage_file_free(File*);
 bool storage_file_is_open(File*);

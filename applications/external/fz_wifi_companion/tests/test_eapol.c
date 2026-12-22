@@ -5,13 +5,13 @@
 #include <string.h>
 
 static unsigned checks;
-#define CHECK(x)                                                                                   \
-    do {                                                                                           \
-        ++checks;                                                                                  \
-        if(!(x)) {                                                                                 \
-            fprintf(stderr, "line %d: %s\n", __LINE__, #x);                                        \
-            exit(1);                                                                               \
-        }                                                                                          \
+#define CHECK(x)                                            \
+    do {                                                    \
+        ++checks;                                           \
+        if(!(x)) {                                          \
+            fprintf(stderr, "line %d: %s\n", __LINE__, #x); \
+            exit(1);                                        \
+        }                                                   \
     } while(0)
 static const char* ap = "02:00:00:00:00:01";
 static const char* client = "02:00:00:00:00:02";
@@ -194,14 +194,16 @@ static void views(void) {
     t.eapol.stations[0].mask = 5;
     fw_traffic_view(&t, "capture_000001.pcap", 12000, &view);
     CHECK(view.eapol_visible && view.eapol_mask == 5 && !strcmp(view.title, "Deauth 2/3"));
-    CHECK(!strcmp(view.left, "Stop") && !view.center[0] && !view.lines[2][0] &&
-          view.progress_visible && view.progress_percent == 20);
+    CHECK(
+        !strcmp(view.left, "Stop") && !view.center[0] && !view.lines[2][0] &&
+        view.progress_visible && view.progress_percent == 20);
     t.phase = FwTrafficCooldown;
     t.retry_at = 15000;
     t.saved = 2;
     fw_traffic_view(&t, "capture_000002.pcap", 12000, &view);
-    CHECK(!strcmp(view.title, "Retry 3/3") && view.eapol_mask == 5 && !view.lines[2][0] &&
-          view.progress_visible && view.progress_percent == 40);
+    CHECK(
+        !strcmp(view.title, "Retry 3/3") && view.eapol_mask == 5 && !view.lines[2][0] &&
+        view.progress_visible && view.progress_percent == 40);
     t.phase = FwTrafficDone;
     t.eapol.stations[0].mask = 15;
     fw_traffic_view(&t, "capture_000003.pcap", 12000, &view);
@@ -234,8 +236,9 @@ static void progress_views(void) {
     CHECK(fw_eapol_init(&t.eapol, ap, client));
     strcpy(t.client, client);
     fw_traffic_view(&t, "test.pcap", 5000, &v);
-    CHECK(v.progress_visible && v.progress_percent == 0 &&
-          !strcmp(v.lines[3], "Starting capture..."));
+    CHECK(
+        v.progress_visible && v.progress_percent == 0 &&
+        !strcmp(v.lines[3], "Starting capture..."));
     t.start_seen = true;
     fw_traffic_view(&t, "test.pcap", 5000, &v);
     CHECK(v.progress_percent == 0); /* Start command sent, no acknowledgement yet. */
@@ -244,14 +247,16 @@ static void progress_views(void) {
     static const struct {
         uint32_t elapsed;
         unsigned percent;
-    } points[] = {{0, 0}, {599, 0}, {600, 1}, {30000, 50}, {59999, 99}, {60000, 100}, {70000, 100}};
+    } points[] = {
+        {0, 0}, {599, 0}, {600, 1}, {30000, 50}, {59999, 99}, {60000, 100}, {70000, 100}};
     for(unsigned mode = 0; mode < 2; ++mode) {
         t.deauth = mode != 0;
         for(unsigned i = 0; i < sizeof(points) / sizeof(points[0]); ++i) {
             fw_traffic_view(&t, "test.pcap", t.captured_at + points[i].elapsed, &v);
             CHECK(v.progress_visible && v.progress_percent == points[i].percent);
-            CHECK(v.eapol_visible && !v.lines[1][0] &&
-                  !v.lines[2][0]); /* Separate indicator and bar rows. */
+            CHECK(
+                v.eapol_visible && !v.lines[1][0] &&
+                !v.lines[2][0]); /* Separate indicator and bar rows. */
             CHECK(!strcmp(v.title, mode ? "Deauth 1/3" : "Passive 1/1"));
         }
     }
@@ -273,8 +278,9 @@ static void progress_views(void) {
         t.failed = state == 1;
         t.finishing = state == 2;
         fw_traffic_view(&t, "test.pcap", t.captured_at + 25000, &v);
-        CHECK(!v.progress_visible && !strcmp(v.lines[3], "Stopping / saving...") &&
-              v.eapol_mask == 15);
+        CHECK(
+            !v.progress_visible && !strcmp(v.lines[3], "Stopping / saving...") &&
+            v.eapol_mask == 15);
     }
     t.cancelled = t.failed = t.finishing = false;
     t.phase = FwTrafficCooldown;
@@ -299,8 +305,9 @@ static void progress_views(void) {
     t.attempt = 2;
     recorder.info.id = 0;
     fw_traffic_view(&t, "test.pcap", 0, &v);
-    CHECK(v.progress_visible && !v.progress_percent &&
-          v.eapol_mask == 15); /* New window, cumulative indicators. */
+    CHECK(
+        v.progress_visible && !v.progress_percent &&
+        v.eapol_mask == 15); /* New window, cumulative indicators. */
     const FwTrafficPhase finished[] = {FwTrafficDone, FwTrafficCancelled, FwTrafficError};
     for(unsigned i = 0; i < sizeof(finished) / sizeof(finished[0]); ++i) {
         t.phase = finished[i];
@@ -311,11 +318,12 @@ static void progress_views(void) {
 
 static void selected_pair_view(void) {
     FwRecorder recorder = {0};
-    FwTraffic t = {.phase = FwTrafficRunning,
-                   .recorder = &recorder,
-                   .attempt = 1,
-                   .seconds = 60,
-                   .start_seen = true};
+    FwTraffic t = {
+        .phase = FwTrafficRunning,
+        .recorder = &recorder,
+        .attempt = 1,
+        .seconds = 60,
+        .start_seen = true};
     FwMenuView v;
     recorder.info.id = 1;
     CHECK(fw_eapol_init(&t.eapol, ap, NULL));
@@ -334,15 +342,15 @@ static void selected_pair_view(void) {
     t.phase = FwTrafficDone;
     t.saved = 1;
     fw_traffic_view(&t, "test.pcap", 1000, &v);
-    CHECK(!strcmp(v.title, "WPA2 pair found") && !strcmp(v.lines[3], "Handshake structure: valid"));
+    CHECK(
+        !strcmp(v.title, "WPA2 pair found") && !strcmp(v.lines[3], "Handshake structure: valid"));
 }
 
 static void descriptor_isolation(void) {
     begin(true);
     for(unsigned msg = 1; msg <= 4; ++msg) {
         uint8_t* key = make(msg, 2, false, false);
-        if(msg > 2)
-            key[6] = (uint8_t)((key[6] & ~7u) | 1);
+        if(msg > 2) key[6] = (uint8_t)((key[6] & ~7u) | 1);
         feed();
     }
     CHECK(e.count == 1 && fw_eapol_mask(&e) == 3);
@@ -356,8 +364,7 @@ static void descriptor_isolation(void) {
     begin(true);
     for(unsigned msg = 1; msg <= 4; ++msg) {
         uint8_t* key = make(msg, 2, false, false);
-        if(msg > 2)
-            key[4] = 254;
+        if(msg > 2) key[4] = 254;
         feed();
     }
     CHECK(e.count == 1 && fw_eapol_mask(&e) == 3);

@@ -7,27 +7,31 @@ static const struct {
     FwMenuPage page;
     int traffic_mode;
 } home_items[] = {
-    {"Scan APs", FwMenuScanSetup, -1},   {"Access points", FwMenuAps, -1},
-    {"Selected AP", FwMenuSelected, -1}, {"Watch clients", FwMenuWatchClients, -1},
-    {"List clients", FwMenuClients, -1}, {"Traffic scan", FwMenuTraffic, 0},
-    {"Deauth", FwMenuTraffic, 1},        {"Terminal/SD status", FwMenuStatus, -1},
-    {"Auto", FwMenuAutoConfirm, -1},     {"About", FwMenuAbout, -1},
+    {"Scan APs", FwMenuScanSetup, -1},
+    {"Access points", FwMenuAps, -1},
+    {"Selected AP", FwMenuSelected, -1},
+    {"Watch clients", FwMenuWatchClients, -1},
+    {"List clients", FwMenuClients, -1},
+    {"Traffic scan", FwMenuTraffic, 0},
+    {"Deauth", FwMenuTraffic, 1},
+    {"Terminal/SD status", FwMenuStatus, -1},
+    {"Auto", FwMenuAutoConfirm, -1},
+    {"About", FwMenuAbout, -1},
 };
-enum { HomeCount = sizeof(home_items) / sizeof(home_items[0]) };
+enum {
+    HomeCount = sizeof(home_items) / sizeof(home_items[0])
+};
 
 static FwMenuPage parent(const FwMenu* m) {
     return m->depth ? (FwMenuPage)m->history[m->depth - 1] : FwMenuHome;
 }
 static void back(FwMenu* m) {
     m->page = parent(m);
-    if(m->depth)
-        --m->depth;
+    if(m->depth) --m->depth;
 }
 static void open_page(FwMenu* m, FwMenuPage page) {
-    if(m->page == page)
-        return;
-    if(m->page == FwMenuHome)
-        m->depth = 0;
+    if(m->page == page) return;
+    if(m->page == FwMenuHome) m->depth = 0;
     if(m->depth == sizeof(m->history)) {
         /* Keep the most recent callers even if a future route nests too deeply. */
         --m->depth;
@@ -51,17 +55,16 @@ static void show_aps(FwMenu* m) {
         open_page(m, FwMenuAps);
 }
 void fw_menu_message(FwMenu* m, const char* text) {
-    if(m->page == FwMenuBusy)
-        back(m);
+    if(m->page == FwMenuBusy) back(m);
     open_page(m, FwMenuMessage);
     snprintf(m->message, sizeof(m->message), "%.63s", text);
 }
-void fw_menu_started(FwMenu* m) { open_page(m, FwMenuBusy); }
+void fw_menu_started(FwMenu* m) {
+    open_page(m, FwMenuBusy);
+}
 void fw_menu_result(FwMenu* m, FwDiscovery* d) {
-    if(d->result == FwDiscoverNone)
-        return;
-    if(m->page == FwMenuBusy)
-        back(m);
+    if(d->result == FwDiscoverNone) return;
+    if(m->page == FwMenuBusy) back(m);
     switch(d->result) {
     case FwDiscoverApResult:
         m->batch_selection = 0;
@@ -75,14 +78,13 @@ void fw_menu_result(FwMenu* m, FwDiscovery* d) {
         m->traffic_client[0] = 0;
         break;
     case FwDiscoverClientResult:
-        if(m->page != FwMenuTrafficClients)
-            open_page(m, FwMenuClients);
+        if(m->page != FwMenuTrafficClients) open_page(m, FwMenuClients);
         m->client = 0;
         break;
     case FwDiscoverCancelled:
         m->auto_after_select = false;
-        fw_menu_message(m, d->prompt ? "Cancelled. No new results saved."
-                                     : "Cancelled. No board reply.");
+        fw_menu_message(
+            m, d->prompt ? "Cancelled. No new results saved." : "Cancelled. No board reply.");
         break;
     case FwDiscoverError:
         m->auto_after_select = false;
@@ -98,12 +100,9 @@ static void move(unsigned* index, unsigned count, FwMenuKey key) {
         *index = 0;
         return;
     }
-    if(*index >= count)
-        *index = count - 1;
-    if(key == FwKeyUp && *index)
-        --*index;
-    if(key == FwKeyDown && *index + 1 < count)
-        ++*index;
+    if(*index >= count) *index = count - 1;
+    if(key == FwKeyUp && *index) --*index;
+    if(key == FwKeyDown && *index + 1 < count) ++*index;
 }
 uint32_t fw_menu_seconds(const FwMenu* m) {
     static const uint32_t seconds[] = {60, 30, 120};
@@ -133,8 +132,7 @@ bool fw_menu_traffic_client_valid(const FwMenu* m, const FwDiscovery* d) {
        !strcmp(m->traffic_client, d->selected.mac))
         return false;
     for(unsigned i = 0; i < d->client_count; ++i)
-        if(!strcmp(m->traffic_client, d->clients[i].mac))
-            return true;
+        if(!strcmp(m->traffic_client, d->clients[i].mac)) return true;
     return false;
 }
 static void open_client(FwMenu* m, const FwDiscovery* d) {
@@ -206,8 +204,7 @@ static bool client_list_valid(const FwDiscovery* d) {
 }
 static Controls controls(const FwMenu* m, const FwDiscovery* d) {
     Controls c = {.back = Back};
-    if(m->page == FwMenuExiting)
-        return (Controls){0};
+    if(m->page == FwMenuExiting) return (Controls){0};
     if(m->page == FwMenuStartupError) {
         c.center = BUTTON("Exit", Exit);
         c.back = Exit;
@@ -221,8 +218,7 @@ static Controls controls(const FwMenu* m, const FwDiscovery* d) {
         } else if(m->operation == FwMenuComplete) {
             c.center = BUTTON("Done", Done);
             c.back = Done;
-            if(m->page == FwMenuBatchRun)
-                c.right = BUTTON("Results", BatchResults);
+            if(m->page == FwMenuBatchRun) c.right = BUTTON("Results", BatchResults);
         }
         return c;
     }
@@ -253,11 +249,10 @@ static Controls controls(const FwMenu* m, const FwDiscovery* d) {
     case FwMenuBatchSelect:
         if(batch_list_valid(m, d)) {
             c.center =
-                m->batch_row < d->ap_count
-                    ? BUTTON("Toggle", BatchToggle)
-                    : BUTTON("Apply", m->batch_row == d->ap_count ? BatchSelectAll : BatchClear);
-            if(fw_menu_batch_count(m, d))
-                c.right = BUTTON("Review", BatchReview);
+                m->batch_row < d->ap_count ?
+                    BUTTON("Toggle", BatchToggle) :
+                    BUTTON("Apply", m->batch_row == d->ap_count ? BatchSelectAll : BatchClear);
+            if(fw_menu_batch_count(m, d)) c.right = BUTTON("Review", BatchReview);
         }
         break;
     case FwMenuBatchReview:
@@ -269,8 +264,7 @@ static Controls controls(const FwMenu* m, const FwDiscovery* d) {
         }
         break;
     case FwMenuBatchResults:
-        if(m->batch_result < m->batch_count)
-            c.center = BUTTON("Details", BatchDetail);
+        if(m->batch_result < m->batch_count) c.center = BUTTON("Details", BatchDetail);
         break;
     case FwMenuBatchDetail:
         break;
@@ -282,23 +276,21 @@ static Controls controls(const FwMenu* m, const FwDiscovery* d) {
         break;
     case FwMenuSelected:
     case FwMenuWatchClients:
-        c.center = d->target_valid ? BUTTON("Watch clients", Watch) : BUTTON("Scan APs", ScanSetup);
-        if(m->page == FwMenuSelected && d->target_valid)
-            c.right = BUTTON("Auto", AutoReview);
+        c.center = d->target_valid ? BUTTON("Watch clients", Watch) :
+                                     BUTTON("Scan APs", ScanSetup);
+        if(m->page == FwMenuSelected && d->target_valid) c.right = BUTTON("Auto", AutoReview);
         break;
     case FwMenuClients:
     case FwMenuTrafficClients:
         if(client_list_valid(d)) {
-            if(m->client < d->client_count)
-                c.center = BUTTON("View", ViewClient);
+            if(m->client < d->client_count) c.center = BUTTON("View", ViewClient);
             c.right = BUTTON("Watch clients", Watch);
         } else
-            c.center =
-                d->target_valid ? BUTTON("Watch clients", Watch) : BUTTON("Scan APs", ScanSetup);
+            c.center = d->target_valid ? BUTTON("Watch clients", Watch) :
+                                         BUTTON("Scan APs", ScanSetup);
         break;
     case FwMenuClient:
-        if(detail_valid(m, d))
-            c.center = BUTTON("Capture + deauth", CaptureReview);
+        if(detail_valid(m, d)) c.center = BUTTON("Capture + deauth", CaptureReview);
         break;
     case FwMenuTraffic:
         if(m->traffic_option == 0)
@@ -306,8 +298,8 @@ static Controls controls(const FwMenu* m, const FwDiscovery* d) {
         else if(m->traffic_option == 1)
             c.center = BUTTON("Change", ChangeTime);
         else if(m->traffic_option == 2 && m->traffic_deauth)
-            c.center = d->target_valid ? BUTTON("Choose client", ChooseClient)
-                                       : BUTTON("Scan APs", ScanSetup);
+            c.center = d->target_valid ? BUTTON("Choose client", ChooseClient) :
+                                         BUTTON("Scan APs", ScanSetup);
         else if(m->traffic_option == 3) {
             if(!d->target_valid)
                 c.center = BUTTON("Scan APs", ScanSetup);
@@ -329,10 +321,11 @@ static Controls controls(const FwMenu* m, const FwDiscovery* d) {
         c.center = d->target_valid ? BUTTON("Start", StartAuto) : BUTTON("Scan APs", ScanSetup);
         break;
     case FwMenuAbout:
-        c.right = BUTTON(m->about_page == 4 ? "Artwork"
-                         : m->about_page    ? "Next"
-                                            : "Details",
-                         AboutDetails);
+        c.right = BUTTON(
+            m->about_page == 4 ? "Artwork" :
+            m->about_page      ? "Next" :
+                                 "Details",
+            AboutDetails);
         if(!m->board_info_pending && (m->about_page == 1 || m->about_page == 2))
             c.center = BUTTON("Refresh", BoardInfo);
         break;
@@ -340,8 +333,7 @@ static Controls controls(const FwMenu* m, const FwDiscovery* d) {
         c.center = BUTTON("OK", Back);
         break;
     case FwMenuStatus:
-        if(m->operation == FwMenuActive)
-            c.left = BUTTON("Stop", Stop);
+        if(m->operation == FwMenuActive) c.left = BUTTON("Stop", Stop);
         break;
     default:
         break;
@@ -358,12 +350,11 @@ void fw_menu_buttons(const FwMenu* m, const FwDiscovery* d, FwMenuView* v) {
 FwMenuAction fw_menu_key(FwMenu* m, const FwDiscovery* d, FwMenuKey key) {
     return fw_menu_key_shown(m, d, key, NULL);
 }
-FwMenuAction fw_menu_key_shown(FwMenu* m, const FwDiscovery* d, FwMenuKey key,
-                               const FwMenuBindings* shown) {
+FwMenuAction
+    fw_menu_key_shown(FwMenu* m, const FwDiscovery* d, FwMenuKey key, const FwMenuBindings* shown) {
     Controls c = controls(m, d);
     if(key == FwKeyUp || key == FwKeyDown) {
-        if(m->page == FwMenuBusy || fw_discovery_active(d))
-            return FwMenuNone;
+        if(m->page == FwMenuBusy || fw_discovery_active(d)) return FwMenuNone;
         switch(m->page) {
         case FwMenuHome:
             move(&m->home, HomeCount, key);
@@ -395,17 +386,16 @@ FwMenuAction fw_menu_key_shown(FwMenu* m, const FwDiscovery* d, FwMenuKey key,
         }
         return FwMenuNone;
     }
-    Control action = key == FwKeyBack    ? c.back
-                     : key == FwKeyLeft  ? c.left.action
-                     : key == FwKeyOk    ? c.center.action
-                     : key == FwKeyRight ? c.right.action
-                                         : None;
+    Control action = key == FwKeyBack  ? c.back :
+                     key == FwKeyLeft  ? c.left.action :
+                     key == FwKeyOk    ? c.center.action :
+                     key == FwKeyRight ? c.right.action :
+                                         None;
     if(shown && key != FwKeyBack) {
-        unsigned visible = key == FwKeyLeft ? shown->left
-                           : key == FwKeyOk ? shown->center
-                                            : shown->right;
-        if(shown->page != m->page || visible != (unsigned)action)
-            return FwMenuNone;
+        unsigned visible = key == FwKeyLeft ? shown->left :
+                           key == FwKeyOk   ? shown->center :
+                                              shown->right;
+        if(shown->page != m->page || visible != (unsigned)action) return FwMenuNone;
     }
     switch(action) {
     case None:
@@ -420,15 +410,11 @@ FwMenuAction fw_menu_key_shown(FwMenu* m, const FwDiscovery* d, FwMenuKey key,
         }
         break;
     case Open:
-        if(m->home >= HomeCount)
-            break;
+        if(m->home >= HomeCount) break;
         open_page(m, home_items[m->home].page);
-        if(m->page == FwMenuAbout)
-            m->about_page = 0;
-        if(m->page == FwMenuClients && m->client >= d->client_count)
-            m->client = 0;
-        if(m->page == FwMenuAps && m->ap >= d->ap_count)
-            m->ap = 0;
+        if(m->page == FwMenuAbout) m->about_page = 0;
+        if(m->page == FwMenuClients && m->client >= d->client_count) m->client = 0;
+        if(m->page == FwMenuAps && m->ap >= d->ap_count) m->ap = 0;
         if(home_items[m->home].traffic_mode >= 0) {
             m->traffic_deauth = home_items[m->home].traffic_mode != 0;
             m->traffic_option = 0;
@@ -448,8 +434,7 @@ FwMenuAction fw_menu_key_shown(FwMenu* m, const FwDiscovery* d, FwMenuKey key,
         open_page(m, FwMenuAp);
         break;
     case BatchOpen:
-        if(m->batch_generation != d->aps_generation)
-            m->batch_selection = 0;
+        if(m->batch_generation != d->aps_generation) m->batch_selection = 0;
         m->batch_generation = d->aps_generation;
         m->batch_row = m->ap;
         open_page(m, FwMenuBatchSelect);
@@ -521,10 +506,10 @@ FwMenuAction fw_menu_key_shown(FwMenu* m, const FwDiscovery* d, FwMenuKey key,
     case Stop:
         /* Suppress a second queued key even before the controller next ticks. */
         m->operation = FwMenuStopping;
-        return m->page == FwMenuAutoRun      ? FwMenuAutoStop
-               : m->page == FwMenuBatchRun   ? FwMenuBatchStop
-               : m->page == FwMenuTrafficRun ? FwMenuTrafficStop
-                                             : FwMenuStop;
+        return m->page == FwMenuAutoRun    ? FwMenuAutoStop :
+               m->page == FwMenuBatchRun   ? FwMenuBatchStop :
+               m->page == FwMenuTrafficRun ? FwMenuTrafficStop :
+                                             FwMenuStop;
     case Done:
         if(m->page == FwMenuBatchRun) {
             m->ap = 0;
@@ -532,8 +517,7 @@ FwMenuAction fw_menu_key_shown(FwMenu* m, const FwDiscovery* d, FwMenuKey key,
             m->batch_selection = 0;
             show_aps(m);
         } else {
-            if(m->page == FwMenuAutoRun && m->client >= d->client_count)
-                m->client = 0;
+            if(m->page == FwMenuAutoRun && m->client >= d->client_count) m->client = 0;
             m->page = m->page == FwMenuAutoRun ? FwMenuAutoConfirm : FwMenuTrafficConfirm;
         }
         break;
@@ -543,19 +527,16 @@ FwMenuAction fw_menu_key_shown(FwMenu* m, const FwDiscovery* d, FwMenuKey key,
     return FwMenuNone;
 }
 void fw_menu_filename(FwMenuView* v, unsigned row, const char* name) {
-    if(row >= 4)
-        return;
+    if(row >= 4) return;
     snprintf(v->lines[row], sizeof(v->lines[row]), "%s", name);
-    if(name[0])
-        v->scroll_rows |= 1u << row;
+    if(name[0]) v->scroll_rows |= 1u << row;
 }
 void fw_menu_scroll(FwMenuView* v, const FwMenuView* previous, uint32_t now, uint32_t* started_at) {
     /* Only a change of focus or scrolling content restarts the reading pause. */
-    if(!v->ap_list && !v->scroll_rows)
-        return;
+    if(!v->ap_list && !v->scroll_rows) return;
     if(v->bindings.page != previous->bindings.page || v->highlight != previous->highlight ||
-       v->scroll_position != previous->scroll_position || v->scroll_rows != previous->scroll_rows ||
-       v->ap_rows != previous->ap_rows)
+       v->scroll_position != previous->scroll_position ||
+       v->scroll_rows != previous->scroll_rows || v->ap_rows != previous->ap_rows)
         *started_at = now;
     for(unsigned i = 0; i < 4; ++i) {
         if(((v->scroll_rows | v->ap_rows) & (1u << i)) && strcmp(v->lines[i], previous->lines[i]))
@@ -569,8 +550,7 @@ static void client_rows(const FwMenu* m, const FwDiscovery* d, FwMenuView* v) {
     for(unsigned i = 0; i < 4 && first + i < d->client_count; ++i) {
         const FwClient* c = &d->clients[first + i];
         char rssi[8] = "?";
-        if(c->have_rssi)
-            snprintf(rssi, sizeof(rssi), "%d", c->rssi);
+        if(c->have_rssi) snprintf(rssi, sizeof(rssi), "%d", c->rssi);
         snprintf(v->lines[i], sizeof(v->lines[i]), "%s %s", c->mac, rssi);
     }
     v->highlight = (int)(m->client % 4);
@@ -580,13 +560,15 @@ static void ap_view(const FwAp* ap, FwMenuView* v) {
     /* Even 16 wide glyphs can exceed the row. The renderer leaves short rows still. */
     v->scroll_rows = 3;
     snprintf(v->lines[0], sizeof(v->lines[0]), "%.16s", ssid);
-    if(strlen(ssid) > 16)
-        snprintf(v->lines[1], sizeof(v->lines[1]), "%.16s", ssid + 16);
+    if(strlen(ssid) > 16) snprintf(v->lines[1], sizeof(v->lines[1]), "%.16s", ssid + 16);
     snprintf(v->lines[2], sizeof(v->lines[2]), "%s", ap->mac);
     snprintf(v->lines[3], sizeof(v->lines[3]), "ch%u %d %.10s", ap->channel, ap->rssi, ap->auth);
 }
 static void notice_rows(const char* text, FwMenuView* v) {
-    enum { Columns = 21, Rows = 4 };
+    enum {
+        Columns = 21,
+        Rows = 4
+    };
     for(unsigned row = 0; row < Rows && *text; ++row) {
         size_t left = strlen(text);
         size_t take = left;
@@ -595,8 +577,7 @@ static void notice_rows(const char* text, FwMenuView* v) {
             while(take && text[take] != ' ')
                 --take;
             /* Hard wrap long tokens and keep room for the entire message. */
-            if(!take || left - take - 1 > (Rows - row - 1) * Columns)
-                take = Columns;
+            if(!take || left - take - 1 > (Rows - row - 1) * Columns) take = Columns;
         }
         memcpy(v->lines[row], text, take);
         v->lines[row][take] = 0;
@@ -628,16 +609,20 @@ void fw_menu_view(const FwMenu* m, const FwDiscovery* d, uint32_t now, FwMenuVie
         v->highlight = m->scan_active ? 1 : 0;
         break;
     case FwMenuAps:
-        snprintf(v->title, sizeof(v->title), "APs %u/%lu", d->aps_valid ? d->ap_count : 0,
-                 (unsigned long)(d->aps_valid ? d->ap_total : 0));
+        snprintf(
+            v->title,
+            sizeof(v->title),
+            "APs %u/%lu",
+            d->aps_valid ? d->ap_count : 0,
+            (unsigned long)(d->aps_valid ? d->ap_total : 0));
         if(!d->aps_valid || !d->ap_count) {
             strcpy(v->lines[0], d->aps_valid ? "No APs found" : "Scan for APs first");
         } else {
             unsigned first = (m->ap / 4) * 4;
             for(unsigned i = 0; i < 4 && first + i < d->ap_count; ++i) {
                 const FwAp* ap = &d->aps[first + i];
-                snprintf(v->lines[i], sizeof(v->lines[i]), "%s",
-                         ap->ssid[0] ? ap->ssid : "(hidden)");
+                snprintf(
+                    v->lines[i], sizeof(v->lines[i]), "%s", ap->ssid[0] ? ap->ssid : "(hidden)");
                 v->ap_channels[i] = ap->channel;
                 v->ap_rssi[i] = ap->rssi;
             }
@@ -654,8 +639,8 @@ void fw_menu_view(const FwMenu* m, const FwDiscovery* d, uint32_t now, FwMenuVie
             strcpy(v->lines[0], "List changed; go Back");
         break;
     case FwMenuBatchSelect: {
-        snprintf(v->title, sizeof(v->title), "Select APs %u/%u", fw_menu_batch_count(m, d),
-                 d->ap_count);
+        snprintf(
+            v->title, sizeof(v->title), "Select APs %u/%u", fw_menu_batch_count(m, d), d->ap_count);
         if(!batch_list_valid(m, d)) {
             strcpy(v->lines[0], "List changed; go Back");
             break;
@@ -670,13 +655,11 @@ void fw_menu_view(const FwMenu* m, const FwDiscovery* d, uint32_t now, FwMenuVie
                 v->ap_rssi[i] = ap->rssi;
                 v->ap_rows |= 1u << i;
                 v->checkbox_rows |= 1u << i;
-                if(m->batch_selection & (1u << index))
-                    v->checked_rows |= 1u << i;
+                if(m->batch_selection & (1u << index)) v->checked_rows |= 1u << i;
             } else
                 strcpy(v->lines[i], index == d->ap_count ? "Select all" : "Clear selection");
         }
-        if(m->batch_row < d->ap_count)
-            strcpy(v->lines[3], d->aps[m->batch_row].mac);
+        if(m->batch_row < d->ap_count) strcpy(v->lines[3], d->aps[m->batch_row].mac);
         v->ap_list = true;
         v->highlight = (int)(m->batch_row % 3);
         break;
@@ -684,12 +667,19 @@ void fw_menu_view(const FwMenu* m, const FwDiscovery* d, uint32_t now, FwMenuVie
     case FwMenuBatchReview:
         snprintf(v->title, sizeof(v->title), "Batch Auto: %u APs", fw_menu_batch_count(m, d));
         strcpy(v->lines[0], "Capture + deauth");
-        snprintf(v->lines[1], sizeof(v->lines[1]), "Per AP limit: %lu min",
-                 (unsigned long)(fw_menu_batch_ap_limit(m) / 60000));
-        snprintf(v->lines[2], sizeof(v->lines[2]), "Batch limit: %lu min",
-                 (unsigned long)(fw_menu_batch_limit(m) / 60000));
-        strcpy(v->lines[3],
-               fw_menu_batch_count(m, d) ? "Start selected APs" : "List changed; go Back");
+        snprintf(
+            v->lines[1],
+            sizeof(v->lines[1]),
+            "Per AP limit: %lu min",
+            (unsigned long)(fw_menu_batch_ap_limit(m) / 60000));
+        snprintf(
+            v->lines[2],
+            sizeof(v->lines[2]),
+            "Batch limit: %lu min",
+            (unsigned long)(fw_menu_batch_limit(m) / 60000));
+        strcpy(
+            v->lines[3],
+            fw_menu_batch_count(m, d) ? "Start selected APs" : "List changed; go Back");
         v->highlight = (int)m->batch_option;
         break;
     case FwMenuSelected:
@@ -697,19 +687,24 @@ void fw_menu_view(const FwMenu* m, const FwDiscovery* d, uint32_t now, FwMenuVie
         strcpy(v->title, m->page == FwMenuSelected ? "Selected AP" : "Watch clients");
         if(d->target_valid) {
             ap_view(&d->selected, v);
-            if(m->page == FwMenuWatchClients)
-                strcpy(v->lines[3], "Observe for 30 seconds");
+            if(m->page == FwMenuWatchClients) strcpy(v->lines[3], "Observe for 30 seconds");
         } else {
             strcpy(v->lines[0], "Select an AP first");
         }
         break;
     case FwMenuClients:
-        snprintf(v->title, sizeof(v->title), "Clients %u%s", d->clients_valid ? d->client_count : 0,
-                 d->clients_valid && d->client_overflow ? " (full)" : "");
+        snprintf(
+            v->title,
+            sizeof(v->title),
+            "Clients %u%s",
+            d->clients_valid ? d->client_count : 0,
+            d->clients_valid && d->client_overflow ? " (full)" : "");
         if(!client_list_valid(d)) {
-            strcpy(v->lines[0], !d->target_valid   ? "Select an AP first"
-                                : d->clients_valid ? "No clients observed"
-                                                   : "Observe clients first");
+            strcpy(
+                v->lines[0],
+                !d->target_valid ? "Select an AP first" :
+                d->clients_valid ? "No clients observed" :
+                                   "Observe clients first");
             strcpy(v->lines[1], "Clients must send data");
         } else {
             client_rows(m, d, v);
@@ -721,20 +716,26 @@ void fw_menu_view(const FwMenu* m, const FwDiscovery* d, uint32_t now, FwMenuVie
             const FwClient* c = &d->clients[m->client];
             strcpy(v->lines[0], c->mac);
             char rssi[8] = "?";
-            if(c->have_rssi)
-                snprintf(rssi, sizeof(rssi), "%d", c->rssi);
+            if(c->have_rssi) snprintf(rssi, sizeof(rssi), "%d", c->rssi);
             uint64_t age = c->age_ms / 1000;
-            snprintf(v->lines[1], sizeof(v->lines[1]), "%s dBm age %lus%s", rssi,
-                     (unsigned long)(age > 99999 ? 99999 : age), age > 99999 ? "+" : "");
+            snprintf(
+                v->lines[1],
+                sizeof(v->lines[1]),
+                "%s dBm age %lus%s",
+                rssi,
+                (unsigned long)(age > 99999 ? 99999 : age),
+                age > 99999 ? "+" : "");
             snprintf(v->lines[2], sizeof(v->lines[2]), "TX %lu", (unsigned long)c->tx);
             snprintf(v->lines[3], sizeof(v->lines[3]), "RX %lu", (unsigned long)c->rx);
         } else
             strcpy(v->lines[0], "List changed; go Back");
         break;
     case FwMenuBusy: {
-        strcpy(v->title, d->action == FwDiscoverScan     ? "Scanning APs"
-                         : d->action == FwDiscoverSelect ? "Selecting AP"
-                                                         : "Watching clients");
+        strcpy(
+            v->title,
+            d->action == FwDiscoverScan   ? "Scanning APs" :
+            d->action == FwDiscoverSelect ? "Selecting AP" :
+                                            "Watching clients");
         uint32_t elapsed_ms = now - d->started;
         unsigned step = (elapsed_ms / 125u) % 48u;
         v->activity_visible = d->action == FwDiscoverSelect;
@@ -749,24 +750,31 @@ void fw_menu_view(const FwMenu* m, const FwDiscovery* d, uint32_t now, FwMenuVie
         v->activity_position = (uint8_t)(4u * (step <= 24 ? step : 48u - step));
         if(d->phase == FwDiscoverWatching) {
             strcpy(v->lines[0], d->selected.mac);
-            strcpy(v->lines[1], !d->watch_progress_valid ? "Waiting for board..."
-                                : d->watch_elapsed_ms >= FW_CLIENT_WATCH_MS
-                                    ? "Waiting for results..."
-                                    : "Use Wi-Fi on the client");
+            strcpy(
+                v->lines[1],
+                !d->watch_progress_valid                  ? "Waiting for board..." :
+                d->watch_elapsed_ms >= FW_CLIENT_WATCH_MS ? "Waiting for results..." :
+                                                            "Use Wi-Fi on the client");
         } else if(d->phase == FwDiscoverScanning) {
-            snprintf(v->lines[0], sizeof(v->lines[0]), "%s scan%s",
-                     d->scan_active ? "Active" : "Passive", d->scan_progress_valid ? "" : "...");
+            snprintf(
+                v->lines[0],
+                sizeof(v->lines[0]),
+                "%s scan%s",
+                d->scan_active ? "Active" : "Passive",
+                d->scan_progress_valid ? "" : "...");
             if(d->scan_progress_valid) {
                 snprintf(v->lines[1], sizeof(v->lines[1]), "Channel %u", d->scan_channel);
             } else {
                 strcpy(v->lines[1], "Progress unavailable");
             }
         } else {
-            strcpy(v->lines[0], d->phase == FwDiscoverDrain    ? "Cancelling..."
-                                : d->phase == FwDiscoverCancel ? "Stopping..."
-                                : d->phase == FwDiscoverAps    ? "Loading AP list..."
-                                : d->phase == FwDiscoverCheck  ? "Checking board..."
-                                                               : "Waiting for board...");
+            strcpy(
+                v->lines[0],
+                d->phase == FwDiscoverDrain  ? "Cancelling..." :
+                d->phase == FwDiscoverCancel ? "Stopping..." :
+                d->phase == FwDiscoverAps    ? "Loading AP list..." :
+                d->phase == FwDiscoverCheck  ? "Checking board..." :
+                                               "Waiting for board...");
         }
         break;
     }
@@ -777,10 +785,14 @@ void fw_menu_view(const FwMenu* m, const FwDiscovery* d, uint32_t now, FwMenuVie
     case FwMenuTraffic:
         strcpy(v->title, "Traffic scan / deauth");
         strcpy(v->lines[0], m->traffic_deauth ? "Mode: with deauth" : "Mode: passive");
-        snprintf(v->lines[1], sizeof(v->lines[1]), "Time: %lus", (unsigned long)fw_menu_seconds(m));
+        snprintf(
+            v->lines[1], sizeof(v->lines[1]), "Time: %lus", (unsigned long)fw_menu_seconds(m));
         if(m->traffic_deauth)
-            snprintf(v->lines[2], sizeof(v->lines[2]), "%s",
-                     fw_menu_traffic_client_valid(m, d) ? m->traffic_client : "Client: choose...");
+            snprintf(
+                v->lines[2],
+                sizeof(v->lines[2]),
+                "%s",
+                fw_menu_traffic_client_valid(m, d) ? m->traffic_client : "Client: choose...");
         else
             strcpy(v->lines[2], "Clients: any (passive)");
         strcpy(v->lines[3], "Capture to SD...");
@@ -800,18 +812,28 @@ void fw_menu_view(const FwMenu* m, const FwDiscovery* d, uint32_t now, FwMenuVie
     case FwMenuTrafficConfirm:
         strcpy(v->title, m->traffic_deauth ? "Capture + deauth" : "Passive capture");
         if(d->target_valid) {
-            snprintf(v->lines[0], sizeof(v->lines[0]), "%.16s",
-                     d->selected.ssid[0] ? d->selected.ssid : "(hidden)");
+            snprintf(
+                v->lines[0],
+                sizeof(v->lines[0]),
+                "%.16s",
+                d->selected.ssid[0] ? d->selected.ssid : "(hidden)");
             strcpy(v->lines[1], d->selected.mac);
         } else
             strcpy(v->lines[0], "Target no longer set");
-        snprintf(v->lines[2], sizeof(v->lines[2]), "%s",
-                 !m->traffic_deauth                   ? "All observed clients"
-                 : fw_menu_traffic_client_valid(m, d) ? m->traffic_client
-                                                      : "Choose a current client");
-        snprintf(v->lines[3], sizeof(v->lines[3]), "%lus, max %u attempt%s",
-                 (unsigned long)fw_menu_seconds(m), m->traffic_deauth ? 3 : 1,
-                 m->traffic_deauth ? "s" : "");
+        snprintf(
+            v->lines[2],
+            sizeof(v->lines[2]),
+            "%s",
+            !m->traffic_deauth                 ? "All observed clients" :
+            fw_menu_traffic_client_valid(m, d) ? m->traffic_client :
+                                                 "Choose a current client");
+        snprintf(
+            v->lines[3],
+            sizeof(v->lines[3]),
+            "%lus, max %u attempt%s",
+            (unsigned long)fw_menu_seconds(m),
+            m->traffic_deauth ? 3 : 1,
+            m->traffic_deauth ? "s" : "");
         break;
     case FwMenuAutoConfirm:
         strcpy(v->title, "Auto capture + deauth");

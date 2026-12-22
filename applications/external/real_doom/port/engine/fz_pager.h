@@ -32,7 +32,8 @@ void PG_Flush(void);
 #define PG_ZONE_RESERVE (1024L)
 #endif
 // the chunk lent last, the first to go back
-#define PG_ZONE_SMALL_CHUNK (2560L) // the lump names' hash fits (2.1 KB, W_GetNumForName in a menu)
+#define PG_ZONE_SMALL_CHUNK \
+    (2560L) // the lump names' hash fits (2.1 KB, W_GetNumForName in a menu)
 
 // More slots in memory the caller lends (the zone a loaded level leaves
 // free), until PG_RemovePages; their pages are forgotten then.

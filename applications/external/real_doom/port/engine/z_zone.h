@@ -31,13 +31,16 @@
 
 void Z_Init(void);
 boolean Z_InitXms(uint32_t size);
-void Z_MoveConventionalMemoryToExtendedMemory(uint32_t dest, const void __far* src, uint16_t length);
+void Z_MoveConventionalMemoryToExtendedMemory(
+    uint32_t dest,
+    const void __far* src,
+    uint16_t length);
 void Z_MoveExtendedMemoryToConventionalMemory(void __far* dest, uint32_t src, uint16_t length);
 void Z_Shutdown(void);
 boolean Z_IsEnoughFreeMemory(uint16_t size);
 void __far* Z_TryMallocStatic(uint16_t size);
 #if defined FLIPPER_DOOM
-void __far* Z_TryMallocCache(uint16_t size, void __far*__far* user);
+void __far* Z_TryMallocCache(uint16_t size, void __far* __far* user);
 boolean Z_IsCache(const void __far* ptr);
 void __far* Z_TryMallocLevel(uint16_t size);
 void Z_PurgeCache(void);
@@ -48,8 +51,8 @@ uint16_t Z_PointerToShort(const void __far* ptr);
 void __far* Z_ShortToPointer(uint16_t s);
 #endif
 void __far* Z_MallocStatic(uint16_t size);
-void __far* Z_MallocStaticWithUser(uint16_t size, void __far*__far* user); 
-void __far* Z_MallocLevel(uint16_t size, void __far*__far* user);
+void __far* Z_MallocStaticWithUser(uint16_t size, void __far* __far* user);
+void __far* Z_MallocLevel(uint16_t size, void __far* __far* user);
 void __far* Z_CallocLevel(uint16_t size);
 void __far* Z_CallocLevSpec(uint16_t size);
 void Z_ChangeTagToStatic(const void __far* ptr);

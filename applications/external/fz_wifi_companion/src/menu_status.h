@@ -3,7 +3,12 @@
 #include "recorder.h"
 
 /* Observed terminal jobs, independent of the USB connection or prompt. */
-typedef enum { FwRadioIdle, FwRadioScan, FwRadioClients, FwRadioCapture } FwMenuRadio;
+typedef enum {
+    FwRadioIdle,
+    FwRadioScan,
+    FwRadioClients,
+    FwRadioCapture
+} FwMenuRadio;
 typedef struct {
     FwMenuRadio radio;
     bool stopping, timed;

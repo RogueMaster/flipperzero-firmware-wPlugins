@@ -12,5 +12,10 @@ for line in open(trace):
     agg[(addr, tag)][0] += int(size)
     agg[(addr, tag)][1] += 1
 for (addr, tag), (size, n) in sorted(agg.items(), key=lambda kv: -kv[1][0])[:30]:
-    func, loc = (subprocess.run(["addr2line", "-e", exe, "-f", "-s", addr], capture_output=True, text=True).stdout.split() + ["", ""])[:2]
+    func, loc = (
+        subprocess.run(
+            ["addr2line", "-e", exe, "-f", "-s", addr], capture_output=True, text=True
+        ).stdout.split()
+        + ["", ""]
+    )[:2]
     print(f"{size:7d} {n:5d} tag {tag:>3} {func} {loc}")

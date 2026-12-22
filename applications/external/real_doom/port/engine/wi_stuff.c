@@ -46,42 +46,37 @@
 
 #include "globdata.h"
 
-
 // used to accelerate or skip a stage
-boolean   _g_acceleratestage;
-
+boolean _g_acceleratestage;
 
 // States for the intermission
 
-typedef enum
-{
-  NoState = -1,
-  StatCount,
-  ShowNextLoc
+typedef enum {
+    NoState = -1,
+    StatCount,
+    ShowNextLoc
 } stateenum_t;
 
-
- // specifies current state
-static stateenum_t  state;
+// specifies current state
+static stateenum_t state;
 
 // contains information passed into intermission
 static wbstartstruct_t* wbs;
 
-static wbplayerstruct_t* plrs;  // wbs->plyr[]
+static wbplayerstruct_t* plrs; // wbs->plyr[]
 
 // used for general timing
-static int16_t    cnt;
+static int16_t cnt;
 
 // used for timing of background animation
-static int16_t    bcnt;
+static int16_t bcnt;
 
-static int32_t    cnt_time;
-static int32_t    cnt_total_time;
-static int16_t    cnt_par;
-static int16_t    cnt_pause;
+static int32_t cnt_time;
+static int32_t cnt_total_time;
+static int16_t cnt_par;
+static int16_t cnt_pause;
 
-
-static int16_t  sp_state;
+static int16_t sp_state;
 
 static int16_t cnt_kills;
 static int16_t cnt_items;
@@ -89,16 +84,13 @@ static int16_t cnt_secret;
 
 static boolean snl_pointeron;
 
-
 static int16_t wimap0num;
-
 
 //
 // Data needed to add patches to full screen intermission pics.
 // Patches are statistics messages, and animations.
 // Loads of by-pixel layout and placement, offsets etc.
 //
-
 
 //
 // GENERAL DATA
@@ -108,11 +100,9 @@ static int16_t wimap0num;
 // Locally used stuff.
 //
 
-
 // in seconds
-#define SHOWNEXTLOCDELAY  4
+#define SHOWNEXTLOCDELAY 4
 //#define SHOWLASTLOCDELAY  SHOWNEXTLOCDELAY
-
 
 //
 // CODE
@@ -124,35 +114,27 @@ static int16_t wimap0num;
 // Args:    none
 // Returns: void
 //
-static void WI_slamBackground(void)
-{
-	V_DrawRawFullScreen(wimap0num);
+static void WI_slamBackground(void) {
+    V_DrawRawFullScreen(wimap0num);
 }
 
+static int16_t WI_calculateDigits(int16_t n) {
+    if(n == 0) {
+        // make variable-length zeros 1 digit long
+        return 1;
+    } else {
+        // figure out # of digits in #
+        int16_t digits = 0;
+        int16_t temp = n;
 
-static int16_t WI_calculateDigits(int16_t n)
-{
-	if (n == 0)
-	{
-		// make variable-length zeros 1 digit long
-		return 1;
-	}
-	else
-	{
-		// figure out # of digits in #
-		int16_t digits = 0;
-		int16_t temp = n;
+        while(temp) {
+            temp /= 10;
+            digits++;
+        }
 
-		while (temp)
-		{
-			temp /= 10;
-			digits++;
-		}
-
-		return digits;
-	}
+        return digits;
+    }
 }
-
 
 // ====================================================================
 // WI_drawPercent
@@ -162,15 +144,12 @@ static int16_t WI_calculateDigits(int16_t n)
 //          p      -- the percentage value to be drawn, no negatives
 // Returns: void
 // CPhipps - static
-void WI_drawPercent(int16_t x, int16_t y, int16_t p)
-{
-  if (p < 0)
-    return;
+void WI_drawPercent(int16_t x, int16_t y, int16_t p) {
+    if(p < 0) return;
 
-  WI_drawPercentSign(x, y);
-  WI_drawNum(x, y, p, WI_calculateDigits(p));
+    WI_drawPercentSign(x, y);
+    WI_drawNum(x, y, p, WI_calculateDigits(p));
 }
-
 
 // ====================================================================
 // WI_drawTime
@@ -183,26 +162,24 @@ void WI_drawPercent(int16_t x, int16_t y, int16_t p)
 // CPhipps - static
 //         - largely rewritten to display hours and use slightly better algorithm
 
-void WI_drawTime(int16_t x, int16_t y, int32_t t)
-{
-  if (t<0)
-    return;
+void WI_drawTime(int16_t x, int16_t y, int32_t t) {
+    if(t < 0) return;
 
-  if (t < 24L*60*60)
-    for(;;) {
-      int16_t n = t % 60;
-      t /= 60;
-      x = WI_drawNum(x, y, n, (t || n>9) ? 2 : 1) - WI_getColonWidth();
+    if(t < 24L * 60 * 60)
+        for(;;) {
+            int16_t n = t % 60;
+            t /= 60;
+            x = WI_drawNum(x, y, n, (t || n > 9) ? 2 : 1) - WI_getColonWidth();
 
-      // draw
-      if (t)
-        WI_drawColon(x, y);
-      else break;
-    }
-  else // "sucks" (maybe should be "addicted", even I've never had a 24 hour game ;)
-    WI_drawSucks(x, y);
+            // draw
+            if(t)
+                WI_drawColon(x, y);
+            else
+                break;
+        }
+    else // "sucks" (maybe should be "addicted", even I've never had a 24 hour game ;)
+        WI_drawSucks(x, y);
 }
-
 
 // ====================================================================
 // WI_End
@@ -210,14 +187,12 @@ void WI_drawTime(int16_t x, int16_t y, int32_t t)
 // Args:    none
 // Returns: void
 //
-void WI_End(void)
-{
-	//Clean up coop game stats
-	cnt_kills  = -1;
-	cnt_secret = -1;
-	cnt_items  = -1;
+void WI_End(void) {
+    //Clean up coop game stats
+    cnt_kills = -1;
+    cnt_secret = -1;
+    cnt_items = -1;
 }
-
 
 // ====================================================================
 // WI_initNoState
@@ -225,13 +200,11 @@ void WI_End(void)
 // Args:    none
 // Returns: void
 //
-static void WI_initNoState(void)
-{
-  state = NoState;
-  _g_acceleratestage = false;
-  cnt = 10;
+static void WI_initNoState(void) {
+    state = NoState;
+    _g_acceleratestage = false;
+    cnt = 10;
 }
-
 
 // ====================================================================
 // WI_updateNoState
@@ -239,10 +212,8 @@ static void WI_initNoState(void)
 // Args:    none
 // Returns: void
 //
-static void WI_updateNoState(void)
-{
-  if (!--cnt)
-    G_WorldDone();
+static void WI_updateNoState(void) {
+    if(!--cnt) G_WorldDone();
 }
 
 // ====================================================================
@@ -251,19 +222,17 @@ static void WI_updateNoState(void)
 // Args:    none
 // Returns: void
 //
-static void WI_initShowNextLoc(void)
-{
-  if (_g_gamemap == 8) {
-    G_WorldDone();
-    return;
-  }
+static void WI_initShowNextLoc(void) {
+    if(_g_gamemap == 8) {
+        G_WorldDone();
+        return;
+    }
 
-  state = ShowNextLoc;
-  _g_acceleratestage = false;
-  
+    state = ShowNextLoc;
+    _g_acceleratestage = false;
+
     cnt = SHOWNEXTLOCDELAY * TICRATE;
 }
-
 
 // ====================================================================
 // WI_updateShowNextLoc
@@ -271,14 +240,12 @@ static void WI_initShowNextLoc(void)
 // Args:    none
 // Returns: void
 //
-static void WI_updateShowNextLoc(void)
-{
-  if (!--cnt || _g_acceleratestage)
-    WI_initNoState();
-  else
-    snl_pointeron = (cnt & 31) < 20;
+static void WI_updateShowNextLoc(void) {
+    if(!--cnt || _g_acceleratestage)
+        WI_initNoState();
+    else
+        snl_pointeron = (cnt & 31) < 20;
 }
-
 
 // ====================================================================
 // WI_drawShowNextLoc
@@ -286,23 +253,20 @@ static void WI_updateShowNextLoc(void)
 // Args:    none
 // Returns: void
 //
-static void WI_drawShowNextLoc(void)
-{
+static void WI_drawShowNextLoc(void) {
     WI_slamBackground();
 
     int16_t last = (wbs->last == 8) ? wbs->next - 1 : wbs->last;
 
     // draw a splat on taken cities.
-    for (int16_t i=0 ; i<=last ; i++)
+    for(int16_t i = 0; i <= last; i++)
         WI_drawSplat(i);
 
     // splat the secret level?
-    if (wbs->didsecret)
-        WI_drawSplat(8);
+    if(wbs->didsecret) WI_drawSplat(8);
 
     // draw flashing ptr
-    if (snl_pointeron)
-        WI_drawYouAreHere(wbs->next);
+    if(snl_pointeron) WI_drawYouAreHere(wbs->next);
 
     // draws which level you are entering..
     WI_drawEL(wbs->next);
@@ -314,10 +278,9 @@ static void WI_drawShowNextLoc(void)
 // Args:    none
 // Returns: void
 //
-static void WI_drawNoState(void)
-{
-  snl_pointeron = true;
-  WI_drawShowNextLoc();
+static void WI_drawNoState(void) {
+    snl_pointeron = true;
+    WI_drawShowNextLoc();
 }
 
 // ====================================================================
@@ -329,20 +292,17 @@ static void WI_drawNoState(void)
 //          set of routines that weren't duplicated for dm, coop, sp
 //
 
+static void WI_initStats(void) {
+    state = StatCount;
+    _g_acceleratestage = false;
+    sp_state = 1;
 
+    cnt_kills = -1;
+    cnt_secret = -1;
+    cnt_items = -1;
 
-static void WI_initStats(void)
-{
-  state = StatCount;
-  _g_acceleratestage = false;
-  sp_state = 1;
-
-  cnt_kills = -1;
-  cnt_secret = -1;
-  cnt_items = -1;
-
-  cnt_time = cnt_par = cnt_total_time = -1;
-  cnt_pause = TICRATE;
+    cnt_time = cnt_par = cnt_total_time = -1;
+    cnt_pause = TICRATE;
 }
 
 // ====================================================================
@@ -351,116 +311,88 @@ static void WI_initStats(void)
 // Args:    none
 // Returns: void
 //
-static void WI_updateStats(void)
-{
-  if (_g_acceleratestage && sp_state != 10)
-  {
-    _g_acceleratestage = false;
-    cnt_kills = (plrs[0].skills * 100) / wbs->maxkills;
-    cnt_items = (plrs[0].sitems * 100) / wbs->maxitems;
+static void WI_updateStats(void) {
+    if(_g_acceleratestage && sp_state != 10) {
+        _g_acceleratestage = false;
+        cnt_kills = (plrs[0].skills * 100) / wbs->maxkills;
+        cnt_items = (plrs[0].sitems * 100) / wbs->maxitems;
 
-    // killough 2/22/98: Make secrets = 100% if maxsecret = 0:
-    cnt_secret = (wbs->maxsecret ?
-      (plrs[0].ssecret * 100) / wbs->maxsecret : 100);
+        // killough 2/22/98: Make secrets = 100% if maxsecret = 0:
+        cnt_secret = (wbs->maxsecret ? (plrs[0].ssecret * 100) / wbs->maxsecret : 100);
 
-    cnt_total_time = wbs->totaltimes / TICRATE;
-    cnt_time = plrs[0].stime / TICRATE;
-    cnt_par = wbs->partime / TICRATE;
-    S_StartSound(0, sfx_barexp);
-    sp_state = 10;
-  }
-
-  if (sp_state == 2)
-  {
-    cnt_kills += 2;
-
-    if (!(bcnt&3))
-      S_StartSound(0, sfx_pistol);
-
-    if (cnt_kills >= (plrs[0].skills * 100) / wbs->maxkills)
-    {
-      cnt_kills = (plrs[0].skills * 100) / wbs->maxkills;
-      S_StartSound(0, sfx_barexp);
-      sp_state++;
-    }
-  }
-  else if (sp_state == 4)
-  {
-    cnt_items += 2;
-
-    if (!(bcnt&3))
-      S_StartSound(0, sfx_pistol);
-
-    if (cnt_items >= (plrs[0].sitems * 100) / wbs->maxitems)
-    {
-      cnt_items = (plrs[0].sitems * 100) / wbs->maxitems;
-      S_StartSound(0, sfx_barexp);
-      sp_state++;
-    }
-  }
-  else if (sp_state == 6)
-  {
-    cnt_secret += 2;
-
-    if (!(bcnt&3))
-      S_StartSound(0, sfx_pistol);
-
-    // killough 2/22/98: Make secrets = 100% if maxsecret = 0:
-    if (cnt_secret >= (wbs->maxsecret ? (plrs[0].ssecret * 100) / wbs->maxsecret : 100))
-    {
-      cnt_secret = (wbs->maxsecret ?
-        (plrs[0].ssecret * 100) / wbs->maxsecret : 100);
-      S_StartSound(0, sfx_barexp);
-      sp_state++;
-    }
-  }
-  else if (sp_state == 8)
-  {
-    if (!(bcnt&3))
-      S_StartSound(0, sfx_pistol);
-
-    cnt_time += 3;
-
-    if (cnt_time >= plrs[0].stime / TICRATE)
-      cnt_time = plrs[0].stime / TICRATE;
-
-    cnt_total_time += 3;
-
-    if (cnt_total_time >= wbs->totaltimes / TICRATE)
-      cnt_total_time = wbs->totaltimes / TICRATE;
-
-    cnt_par += 3;
-
-    if (cnt_par >= wbs->partime / TICRATE)
-    {
-      cnt_par = wbs->partime / TICRATE;
-
-      if ((cnt_time >= plrs[0].stime / TICRATE) && (cnt_total_time >= wbs->totaltimes / TICRATE))
-      {
+        cnt_total_time = wbs->totaltimes / TICRATE;
+        cnt_time = plrs[0].stime / TICRATE;
+        cnt_par = wbs->partime / TICRATE;
         S_StartSound(0, sfx_barexp);
-        sp_state++;
-      }
+        sp_state = 10;
     }
-  }
-  else if (sp_state == 10)
-  {
-    if (_g_acceleratestage)
-    {
-      S_StartSound(0, sfx_sgcock);
 
-      WI_initShowNextLoc();
+    if(sp_state == 2) {
+        cnt_kills += 2;
+
+        if(!(bcnt & 3)) S_StartSound(0, sfx_pistol);
+
+        if(cnt_kills >= (plrs[0].skills * 100) / wbs->maxkills) {
+            cnt_kills = (plrs[0].skills * 100) / wbs->maxkills;
+            S_StartSound(0, sfx_barexp);
+            sp_state++;
+        }
+    } else if(sp_state == 4) {
+        cnt_items += 2;
+
+        if(!(bcnt & 3)) S_StartSound(0, sfx_pistol);
+
+        if(cnt_items >= (plrs[0].sitems * 100) / wbs->maxitems) {
+            cnt_items = (plrs[0].sitems * 100) / wbs->maxitems;
+            S_StartSound(0, sfx_barexp);
+            sp_state++;
+        }
+    } else if(sp_state == 6) {
+        cnt_secret += 2;
+
+        if(!(bcnt & 3)) S_StartSound(0, sfx_pistol);
+
+        // killough 2/22/98: Make secrets = 100% if maxsecret = 0:
+        if(cnt_secret >= (wbs->maxsecret ? (plrs[0].ssecret * 100) / wbs->maxsecret : 100)) {
+            cnt_secret = (wbs->maxsecret ? (plrs[0].ssecret * 100) / wbs->maxsecret : 100);
+            S_StartSound(0, sfx_barexp);
+            sp_state++;
+        }
+    } else if(sp_state == 8) {
+        if(!(bcnt & 3)) S_StartSound(0, sfx_pistol);
+
+        cnt_time += 3;
+
+        if(cnt_time >= plrs[0].stime / TICRATE) cnt_time = plrs[0].stime / TICRATE;
+
+        cnt_total_time += 3;
+
+        if(cnt_total_time >= wbs->totaltimes / TICRATE) cnt_total_time = wbs->totaltimes / TICRATE;
+
+        cnt_par += 3;
+
+        if(cnt_par >= wbs->partime / TICRATE) {
+            cnt_par = wbs->partime / TICRATE;
+
+            if((cnt_time >= plrs[0].stime / TICRATE) &&
+               (cnt_total_time >= wbs->totaltimes / TICRATE)) {
+                S_StartSound(0, sfx_barexp);
+                sp_state++;
+            }
+        }
+    } else if(sp_state == 10) {
+        if(_g_acceleratestage) {
+            S_StartSound(0, sfx_sgcock);
+
+            WI_initShowNextLoc();
+        }
+    } else if(sp_state & 1) {
+        if(!--cnt_pause) {
+            sp_state++;
+            cnt_pause = TICRATE;
+        }
     }
-  }
-  else if (sp_state & 1)
-  {
-    if (!--cnt_pause)
-    {
-      sp_state++;
-      cnt_pause = TICRATE;
-    }
-  }
 }
-
 
 // ====================================================================
 // WI_checkForAccelerate
@@ -470,26 +402,19 @@ static void WI_updateStats(void)
 // Args:    none
 // Returns: void
 //
-void WI_checkForAccelerate(void)
-{
-    player_t  *player = &_g_player;
+void WI_checkForAccelerate(void) {
+    player_t* player = &_g_player;
 
-    if (player->cmd.buttons & BT_ATTACK)
-    {
-        if (!player->attackdown)
-            _g_acceleratestage = true;
+    if(player->cmd.buttons & BT_ATTACK) {
+        if(!player->attackdown) _g_acceleratestage = true;
         player->attackdown = true;
-    }
-    else
+    } else
         player->attackdown = false;
 
-    if (player->cmd.buttons & BT_USE)
-    {
-        if (!player->usedown)
-            _g_acceleratestage = true;
+    if(player->cmd.buttons & BT_USE) {
+        if(!player->usedown) _g_acceleratestage = true;
         player->usedown = true;
-    }
-    else
+    } else
         player->usedown = false;
 }
 
@@ -500,35 +425,31 @@ void WI_checkForAccelerate(void)
 // Args:    none
 // Returns: void
 //
-void WI_Ticker(void)
-{
-  // counter for general background animation
-  bcnt++;
+void WI_Ticker(void) {
+    // counter for general background animation
+    bcnt++;
 
-  if (bcnt == 1)
-  {
-    // intermission music
-    S_ChangeMusic(mus_inter, true);
-  }
+    if(bcnt == 1) {
+        // intermission music
+        S_ChangeMusic(mus_inter, true);
+    }
 
-  WI_checkForAccelerate();
+    WI_checkForAccelerate();
 
-  switch (state)
-  {
+    switch(state) {
     case StatCount:
-         WI_updateStats();
-         break;
+        WI_updateStats();
+        break;
 
     case ShowNextLoc:
-         WI_updateShowNextLoc();
-         break;
+        WI_updateShowNextLoc();
+        break;
 
     case NoState:
-         WI_updateNoState();
-         break;
-  }
+        WI_updateNoState();
+        break;
+    }
 }
-
 
 // ====================================================================
 // WI_Drawer
@@ -537,26 +458,23 @@ void WI_Ticker(void)
 // Args:    none
 // Returns: void
 //
-void WI_Drawer (void)
-{
-  switch (state)
-  {
+void WI_Drawer(void) {
+    switch(state) {
     case StatCount:
-           WI_slamBackground();
-           WI_drawLF(wbs->last);
-           WI_drawStats(cnt_kills, cnt_items, cnt_secret, cnt_time, cnt_total_time, cnt_par);
-         break;
+        WI_slamBackground();
+        WI_drawLF(wbs->last);
+        WI_drawStats(cnt_kills, cnt_items, cnt_secret, cnt_time, cnt_total_time, cnt_par);
+        break;
 
     case ShowNextLoc:
-         WI_drawShowNextLoc();
-         break;
+        WI_drawShowNextLoc();
+        break;
 
     case NoState:
-         WI_drawNoState();
-         break;
-  }
+        WI_drawNoState();
+        break;
+    }
 }
-
 
 // ====================================================================
 // WI_initVariables
@@ -565,20 +483,16 @@ void WI_Drawer (void)
 // Args:    wbstartstruct -- pointer to the structure with the data
 // Returns: void
 //
-static void WI_initVariables(wbstartstruct_t* wbstartstruct)
-{
+static void WI_initVariables(wbstartstruct_t* wbstartstruct) {
+    wbs = wbstartstruct;
 
-  wbs = wbstartstruct;
+    _g_acceleratestage = false;
+    cnt = bcnt = 0;
+    plrs = wbs->plyr;
 
-  _g_acceleratestage = false;
-  cnt = bcnt = 0;
-  plrs = wbs->plyr;
+    if(!wbs->maxkills) wbs->maxkills = 1; // probably only useful in MAP30
 
-  if (!wbs->maxkills)
-    wbs->maxkills = 1;  // probably only useful in MAP30
-
-  if (!wbs->maxitems)
-    wbs->maxitems = 1;
+    if(!wbs->maxitems) wbs->maxitems = 1;
 }
 
 // ====================================================================
@@ -589,15 +503,11 @@ static void WI_initVariables(wbstartstruct_t* wbstartstruct)
 //          intermission data
 // Returns: void
 //
-void WI_Start(wbstartstruct_t* wbstartstruct)
-{
-	WI_initVariables(wbstartstruct);
-	WI_initStats();
+void WI_Start(wbstartstruct_t* wbstartstruct) {
+    WI_initVariables(wbstartstruct);
+    WI_initStats();
 }
 
-
-void WI_Init(void)
-{
-	wimap0num = W_GetNumForName("WIMAP0");
+void WI_Init(void) {
+    wimap0num = W_GetNumForName("WIMAP0");
 }
-

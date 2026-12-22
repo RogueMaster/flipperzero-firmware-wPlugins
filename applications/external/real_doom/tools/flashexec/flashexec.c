@@ -21,16 +21,15 @@
 #define PATTERN_OFS 64U
 #define PATTERN_LEN 1024U
 
-#define SEM_FLASH     2 // CFG_HW_FLASH_SEMID
+#define SEM_FLASH      2 // CFG_HW_FLASH_SEMID
 #define SEM_BLOCK_CPU1 6 // CFG_HW_BLOCK_FLASH_REQ_BY_CPU1_SEMID
 #define SEM_BLOCK_CPU2 7 // CFG_HW_BLOCK_FLASH_REQ_BY_CPU2_SEMID
 
 #define FLASH_KEY1 0x45670123U
 #define FLASH_KEY2 0xCDEF89ABU
-#define SR_ERRORS                                                                        \
-    (FLASH_SR_OPERR | FLASH_SR_PROGERR | FLASH_SR_WRPERR | FLASH_SR_PGAERR |              \
-     FLASH_SR_SIZERR | FLASH_SR_PGSERR | FLASH_SR_MISERR | FLASH_SR_FASTERR | FLASH_SR_RDERR | \
-     FLASH_SR_OPTVERR)
+#define SR_ERRORS                                                                              \
+    (FLASH_SR_OPERR | FLASH_SR_PROGERR | FLASH_SR_WRPERR | FLASH_SR_PGAERR | FLASH_SR_SIZERR | \
+     FLASH_SR_PGSERR | FLASH_SR_MISERR | FLASH_SR_FASTERR | FLASH_SR_RDERR | FLASH_SR_OPTVERR)
 
 // int f(int a, int b, int (*cb)(int)) { return cb(a * b + 42); }
 static const uint16_t test_code[8] = {
@@ -39,7 +38,9 @@ static const uint16_t test_code[8] = {
     0x302A, // adds r0, #42
     0x4790, // blx  r2
     0xBD10, // pop  {r4, pc}
-    0xBF00, 0xBF00, 0xBF00, // nop padding to 16 bytes
+    0xBF00,
+    0xBF00,
+    0xBF00, // nop padding to 16 bytes
 };
 static const char magic[16] = "FLASHEXEC v1\0\0\0";
 
@@ -195,7 +196,8 @@ static void cmd_write(void) {
     memset(buf, 0xFF, sizeof(buf));
     memcpy(buf, test_code, sizeof(test_code));
     memcpy(buf + 16, magic, sizeof(magic));
-    for(uint32_t i = 0; i < PATTERN_LEN; i++) buf[PATTERN_OFS + i] = pattern_byte(i);
+    for(uint32_t i = 0; i < PATTERN_LEN; i++)
+        buf[PATTERN_OFS + i] = pattern_byte(i);
 
     uint32_t t0 = DWT->CYCCNT;
     bool ok = program(TARGET, buf, sizeof(buf));
@@ -216,7 +218,9 @@ static void cmd_run(void) {
     TestFn fn = (TestFn)(TARGET | 1U); // thumb
     int result = fn(6, 7, callback_from_flash);
     R("fn(6,7,cb) executed from flash 0x%08lX = %d (expected 1084): %s\n",
-      (uint32_t)TARGET, result, result == 1084 ? "OK" : "WRONG");
+      (uint32_t)TARGET,
+      result,
+      result == 1084 ? "OK" : "WRONG");
 }
 
 static void cmd_erase(void) {
@@ -227,8 +231,11 @@ static void cmd_erase(void) {
     uint32_t t0 = DWT->CYCCNT;
     bool ok = erase(TARGET);
     uint32_t us = (DWT->CYCCNT - t0) / furi_hal_cortex_instructions_per_microsecond();
-    R("erase page 0x%08lX: %s, %lu us, now erased=%d\n", (uint32_t)TARGET, ok ? "OK" : "FAILED",
-      us, page_is_erased(TARGET));
+    R("erase page 0x%08lX: %s, %lu us, now erased=%d\n",
+      (uint32_t)TARGET,
+      ok ? "OK" : "FAILED",
+      us,
+      page_is_erased(TARGET));
 }
 
 int32_t flashexec_app(void* p) {
@@ -245,9 +252,13 @@ int32_t flashexec_app(void* p) {
     for(char* c = cmd; *c; c++)
         if(*c == '\r' || *c == '\n') *c = 0;
 
-    uint32_t sfsa_addr = FLASH_BASE + ((FLASH->SFR & FLASH_SFR_SFSA) >> FLASH_SFR_SFSA_Pos) * PAGE_SIZE;
-    R("cmd=%s bt_alive=%d bt_active=%d secure_start=0x%08lX\n", cmd, furi_hal_bt_is_alive(),
-      furi_hal_bt_is_active(), sfsa_addr);
+    uint32_t sfsa_addr =
+        FLASH_BASE + ((FLASH->SFR & FLASH_SFR_SFSA) >> FLASH_SFR_SFSA_Pos) * PAGE_SIZE;
+    R("cmd=%s bt_alive=%d bt_active=%d secure_start=0x%08lX\n",
+      cmd,
+      furi_hal_bt_is_alive(),
+      furi_hal_bt_is_active(),
+      sfsa_addr);
 
     if(TARGET + PAGE_SIZE > sfsa_addr) {
         R("ABORT: target overlaps secure area\n");

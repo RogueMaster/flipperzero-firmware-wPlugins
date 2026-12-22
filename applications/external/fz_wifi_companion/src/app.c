@@ -28,7 +28,10 @@
 #include <stdlib.h>
 #include <string.h>
 
-enum { UartRxCapacity = 8192, UsbTxCapacity = 2048 };
+enum {
+    UartRxCapacity = 8192,
+    UsbTxCapacity = 2048
+};
 
 typedef struct {
     InputKey key;
@@ -71,21 +74,19 @@ typedef struct {
 
 /* App and queue payloads only: RTOS/file objects, loaded code, and the thread
  * stack consume additional RAM. Keep this fixed reservation from creeping up. */
-_Static_assert(sizeof(App) + UartRxCapacity + UsbTxCapacity <= 42 * 1024,
-               "App state and queues exceed the RAM budget");
+_Static_assert(
+    sizeof(App) + UartRxCapacity + UsbTxCapacity <= 42 * 1024,
+    "App state and queues exceed the RAM budget");
 
 static void output_bytes(App* a, const uint8_t* data, size_t size) {
-    if(!atomic_load(&a->usb_ready))
-        return;
-    if(furi_stream_buffer_send(a->usb_tx, data, size, 0) != size)
-        a->usb_lost = true;
+    if(!atomic_load(&a->usb_ready)) return;
+    if(furi_stream_buffer_send(a->usb_tx, data, size, 0) != size) a->usb_lost = true;
 }
 static void output(App* a, const char* text) {
     output_bytes(a, (const uint8_t*)text, strlen(text));
 }
 static void log_bytes(App* a, const uint8_t* data, size_t size) {
-    if(!storage_file_is_open(a->log))
-        return;
+    if(!storage_file_is_open(a->log)) return;
     if(storage_file_write(a->log, data, size) != size) {
         storage_file_close(a->log);
         output(a, "\r\nerror: session log write failed; logging disabled\r\n");
@@ -100,8 +101,7 @@ static void say(void* context, const char* text) {
 }
 static bool board_send(void* context, const char* command) {
     App* a = context;
-    if(!fw_command(command))
-        return false;
+    if(!fw_command(command)) return false;
     a->board_ready = false;
     fw_traffic_sent(&a->traffic, command);
     furi_hal_serial_tx(a->serial, (const uint8_t*)command, strlen(command));
@@ -110,24 +110,28 @@ static bool board_send(void* context, const char* command) {
 }
 static bool sink_write(void* context, const uint8_t* data, size_t size) {
     App* a = context;
-    return fw_traffic_active(&a->traffic) ? fw_traffic_write(&a->traffic, data, size)
-                                          : fw_store_write(&a->store, data, size);
+    return fw_traffic_active(&a->traffic) ? fw_traffic_write(&a->traffic, data, size) :
+                                            fw_store_write(&a->store, data, size);
 }
 static bool terminal_prepare(void* context) {
     App* a = context;
     const FwAp* ap = a->discovery.target_valid ? &a->discovery.selected : NULL;
-    if(fw_store_open_capture(&a->store, a->requested_name, 1, ap ? ap->ssid : NULL,
-                             ap ? ap->mac : NULL, a->recorder.info.epoch, a->capture_clock))
+    if(fw_store_open_capture(
+           &a->store,
+           a->requested_name,
+           1,
+           ap ? ap->ssid : NULL,
+           ap ? ap->mac : NULL,
+           a->recorder.info.epoch,
+           a->capture_clock))
         return true;
     a->store.name[0] = 0;
     return false;
 }
 static bool sink_finish(void* context, const FwCaptureInfo* info) {
     App* a = context;
-    if(fw_traffic_active(&a->traffic))
-        return fw_traffic_attempt_finish(&a->traffic, info);
-    if(!fw_store_finish(&a->store, info))
-        return false;
+    if(fw_traffic_active(&a->traffic)) return fw_traffic_attempt_finish(&a->traffic, info);
+    if(!fw_store_finish(&a->store, info)) return false;
     say(a, a->store.path);
     return true;
 }
@@ -144,9 +148,14 @@ static void sink_abandon(void* context, const char* reason) {
 }
 static bool traffic_open(void* context) {
     App* a = context;
-    if(!fw_store_open_capture(&a->store, NULL, a->traffic.deauth ? 3 : 1,
-                              a->discovery.selected.ssid, a->traffic.bssid, a->traffic.epoch,
-                              a->capture_clock))
+    if(!fw_store_open_capture(
+           &a->store,
+           NULL,
+           a->traffic.deauth ? 3 : 1,
+           a->discovery.selected.ssid,
+           a->traffic.bssid,
+           a->traffic.epoch,
+           a->capture_clock))
         return false;
     say(a, a->store.path);
     return true;
@@ -156,8 +165,7 @@ static bool traffic_write(void* context, const uint8_t* data, size_t size) {
 }
 static bool traffic_finish(void* context, const FwCaptureInfo* info) {
     App* a = context;
-    if(!fw_store_finish(&a->store, info))
-        return false;
+    if(!fw_store_finish(&a->store, info)) return false;
     say(a, a->store.path);
     return true;
 }
@@ -208,8 +216,12 @@ static void uart_callback(FuriHalSerialHandle* handle, FuriHalSerialRxEvent even
                 FuriHalSerialRxEventNoiseError | FuriHalSerialRxEventParityError))
         atomic_store(&a->uart_lost, true);
 }
-static void usb_sent(void* context) { atomic_store(&((App*)context)->usb_busy, false); }
-static void usb_received(void* context) { UNUSED(context); }
+static void usb_sent(void* context) {
+    atomic_store(&((App*)context)->usb_busy, false);
+}
+static void usb_received(void* context) {
+    UNUSED(context);
+}
 static void usb_state(void* context, CdcState state) {
     App* a = context;
     if(state == CdcStateDisconnected) {
@@ -221,8 +233,7 @@ static void usb_state(void* context, CdcState state) {
 static void usb_control(void* context, CdcCtrlLine state) {
     App* a = context;
     bool ready = (state & CdcCtrlLineDTR) != 0;
-    if(atomic_exchange(&a->usb_ready, ready) != ready)
-        atomic_store(&a->usb_reset, true);
+    if(atomic_exchange(&a->usb_ready, ready) != ready) atomic_store(&a->usb_reset, true);
 }
 static CdcCallbacks usb_callbacks = {usb_sent, usb_received, usb_state, usb_control, NULL};
 
@@ -240,8 +251,7 @@ static void board_line(void* context, const char* text) {
     fw_batch_line(&a->batch, text);
     fw_discovery_line(&a->discovery, text);
     fw_traffic_line(&a->traffic, text);
-    if(fw_recorder_active(&a->recorder))
-        fw_recorder_line(&a->recorder, text);
+    if(fw_recorder_active(&a->recorder)) fw_recorder_line(&a->recorder, text);
 }
 static void board_prompt(void* context) {
     App* a = context;
@@ -266,8 +276,7 @@ static void board_overflow(void* context) {
 static bool capture_epoch(App* a, uint32_t now, uint32_t* epoch) {
     if(a->epoch) {
         uint64_t advanced = (uint64_t)a->epoch + (now - a->epoch_set_at) / 1000u;
-        if(advanced > FW_EPOCH_MAX)
-            return false;
+        if(advanced > FW_EPOCH_MAX) return false;
         *epoch = (uint32_t)advanced;
         a->capture_clock = FwClockSupplied;
     } else if(a->elapsed_only) {
@@ -297,39 +306,60 @@ static void sd_status(App* a) {
     FwRecorder* r = &a->recorder;
     FwTraffic* t = &a->traffic;
     if(fw_batch_active(&a->batch)) {
-        snprintf(text, sizeof(text), "BATCH state=%s completed=%u/%u valid=%u",
-                 fw_batch_phase_name(a->batch.phase), a->batch.completed, a->batch.count,
-                 fw_batch_count(&a->batch, FwBatchValid));
+        snprintf(
+            text,
+            sizeof(text),
+            "BATCH state=%s completed=%u/%u valid=%u",
+            fw_batch_phase_name(a->batch.phase),
+            a->batch.completed,
+            a->batch.count,
+            fw_batch_count(&a->batch, FwBatchValid));
         say(a, text);
     }
     if(fw_auto_active(&a->automation)) {
-        snprintf(text, sizeof(text), "AUTO state=%s clients=%u tried=%u saved=%u",
-                 fw_auto_phase_name(a->automation.phase), a->automation.count,
-                 a->automation.completed, a->automation.saved);
+        snprintf(
+            text,
+            sizeof(text),
+            "AUTO state=%s clients=%u tried=%u saved=%u",
+            fw_auto_phase_name(a->automation.phase),
+            a->automation.count,
+            a->automation.completed,
+            a->automation.saved);
         say(a, text);
     }
     if(t->phase != FwTrafficIdle) {
         const char* state = fw_traffic_active(t) ? "recording" : t->saved ? "complete" : "partial";
-        snprintf(text, sizeof(text),
-                 "SD state=%s file=%s attempts=%u/%u packets=%lu bytes=%lu validation=%s", state,
-                 a->store.name[0] ? a->store.name : "none", t->attempt, t->deauth ? 3 : 1,
-                 (unsigned long)t->join.records, (unsigned long)t->join.bytes,
-                 fw_validation_name(t->result.state));
+        snprintf(
+            text,
+            sizeof(text),
+            "SD state=%s file=%s attempts=%u/%u packets=%lu bytes=%lu validation=%s",
+            state,
+            a->store.name[0] ? a->store.name : "none",
+            t->attempt,
+            t->deauth ? 3 : 1,
+            (unsigned long)t->join.records,
+            (unsigned long)t->join.bytes,
+            fw_validation_name(t->result.state));
         say(a, text);
         return;
     }
-    const char* state = fw_recorder_pending(r)  ? "checking"
-                        : fw_recorder_active(r) ? "recording"
-                        : r->phase == FwDone    ? "complete"
-                        : r->phase == FwFailed  ? "failed"
-                                                : "idle";
-    snprintf(text, sizeof(text), "SD state=%s file=%s id=%lu packets=%lu bytes=%lu dropped=%lu",
-             state, a->store.name[0] ? a->store.name : "none", (unsigned long)r->info.id,
-             (unsigned long)r->pcap.records, (unsigned long)r->pcap.bytes,
-             (unsigned long)r->info.dropped);
+    const char* state = fw_recorder_pending(r) ? "checking" :
+                        fw_recorder_active(r)  ? "recording" :
+                        r->phase == FwDone     ? "complete" :
+                        r->phase == FwFailed   ? "failed" :
+                                                 "idle";
+    snprintf(
+        text,
+        sizeof(text),
+        "SD state=%s file=%s id=%lu packets=%lu bytes=%lu dropped=%lu",
+        state,
+        a->store.name[0] ? a->store.name : "none",
+        (unsigned long)r->info.id,
+        (unsigned long)r->pcap.records,
+        (unsigned long)r->pcap.bytes,
+        (unsigned long)r->info.dropped);
     say(a, text);
-    if(r->phase == FwFailed)
-        say(a, r->error);
+    if(r->phase == FwFailed) say(a, r->error);
 }
 
 static void sd_list(App* a) {
@@ -346,7 +376,8 @@ static void sd_list(App* a) {
                 ++count;
             }
         }
-        say(a, count == 100 ? "List limited to 100 files; use qFlipper for all files" : "OK sd ls");
+        say(a,
+            count == 100 ? "List limited to 100 files; use qFlipper for all files" : "OK sd ls");
         storage_dir_close(dir);
     } else
         say(a, "No capture folder available");
@@ -434,8 +465,7 @@ static void sd_command(App* a, char* command) {
     }
     if(a->hil && (argc == 2 || argc == 3) && !strcmp(words[1], "hil")) {
         hil_command(a, argc == 3 ? words[2] : NULL);
-    } else if(argc == 1 ||
-              (argc == 2 && (!strcmp(words[1], "help") || !strcmp(words[1], "--help")))) {
+    } else if(argc == 1 || (argc == 2 && (!strcmp(words[1], "help") || !strcmp(words[1], "--help")))) {
         sd_help(a);
     } else if(argc == 2 && !strcmp(words[1], "status"))
         sd_status(a);
@@ -450,8 +480,12 @@ static void sd_command(App* a, char* command) {
         uint64_t total, free_space;
         if(storage_common_fs_info(a->store.storage, "/ext", &total, &free_space) == FSE_OK) {
             char text[128];
-            snprintf(text, sizeof(text), "SD total=%llu free=%llu bytes", (unsigned long long)total,
-                     (unsigned long long)free_space);
+            snprintf(
+                text,
+                sizeof(text),
+                "SD total=%llu free=%llu bytes",
+                (unsigned long long)total,
+                (unsigned long long)free_space);
             say(a, text);
         } else
             say(a, "error: SD unavailable");
@@ -470,9 +504,10 @@ static void sd_command(App* a, char* command) {
             a->epoch = epoch;
             a->elapsed_only = !automatic && !epoch;
             a->epoch_set_at = furi_get_tick();
-            say(a, automatic ? "UTC from Flipper RTC in Europe/Vilnius (default)"
-                   : epoch   ? "UTC anchor set from supplied Unix seconds"
-                             : "Elapsed-only timestamps; filenames mark utc-unset");
+            say(a,
+                automatic ? "UTC from Flipper RTC in Europe/Vilnius (default)" :
+                epoch     ? "UTC anchor set from supplied Unix seconds" :
+                            "Elapsed-only timestamps; filenames mark utc-unset");
         }
     } else if(argc == 3 && !strcmp(words[1], "log")) {
         if(!strcmp(words[2], "on")) {
@@ -482,8 +517,7 @@ static void sd_command(App* a, char* command) {
                 log_enable(a);
         } else if(!strcmp(words[2], "off")) {
             if(storage_file_is_open(a->log)) {
-                if(!storage_file_sync(a->log))
-                    say(a, "error: log sync failed");
+                if(!storage_file_sync(a->log)) say(a, "error: log sync failed");
                 storage_file_close(a->log);
             }
             say(a, "Session logging disabled");
@@ -498,14 +532,16 @@ static void sd_command(App* a, char* command) {
         }
         if(!fw_number(words[2], 600, &seconds) || !seconds ||
            (argc == 4 && !fw_filename(words[3]))) {
-            say(a, "error: use sd capture 1..600 [name.pcapng|name.pcap]; name letters/digits/_/- "
-                   "only");
+            say(a,
+                "error: use sd capture 1..600 [name.pcapng|name.pcap]; name letters/digits/_/- "
+                "only");
             return;
         }
         uint32_t now = furi_get_tick();
         uint32_t epoch;
         if(!capture_epoch(a, now, &epoch)) {
-            say(a, "error: RTC invalid/ambiguous or UTC anchor expired; fix clock or set sd epoch");
+            say(a,
+                "error: RTC invalid/ambiguous or UTC anchor expired; fix clock or set sd epoch");
             return;
         }
         const FwAp* ap = a->discovery.target_valid ? &a->discovery.selected : NULL;
@@ -551,9 +587,10 @@ static void terminal_command(App* a, char* command) {
         if(!strcmp(command, "stop") || !strcmp(command, "capture stop") ||
            !strcmp(command, "sd stop"))
             fw_auto_stop(&a->automation, furi_get_tick());
-        else if(!strcmp(command, "sd") || !strcmp(command, "sd help") ||
-                !strcmp(command, "sd --help") || !strcmp(command, "sd status") ||
-                !strcmp(command, "sd info"))
+        else if(
+            !strcmp(command, "sd") || !strcmp(command, "sd help") ||
+            !strcmp(command, "sd --help") || !strcmp(command, "sd status") ||
+            !strcmp(command, "sd info"))
             sd_command(a, command);
         else if(*command)
             say(a, "error: Auto owns UART; stop or sd stop cancels the entire run");
@@ -563,8 +600,7 @@ static void terminal_command(App* a, char* command) {
     if(!strcmp(command, "sd") || !strncmp(command, "sd ", 3)) {
         bool active = fw_recorder_active(&a->recorder);
         sd_command(a, command);
-        if(active || !fw_recorder_pending(&a->recorder))
-            output(a, "> ");
+        if(active || !fw_recorder_pending(&a->recorder)) output(a, "> ");
         return;
     }
     if(fw_traffic_active(&a->traffic)) {
@@ -594,8 +630,8 @@ static void terminal_command(App* a, char* command) {
             return;
         }
         if(!strcmp(command, "reset") || !strcmp(command, "capture discard")) {
-            fw_recorder_abort(&a->recorder,
-                              "Recording aborted by terminal command; partial retained");
+            fw_recorder_abort(
+                &a->recorder, "Recording aborted by terminal command; partial retained");
             a->reset_after_abort = !strcmp(command, "reset");
         } else if(!fw_recorder_command(&a->recorder, command)) {
             say(a, "error: command conflicts with SD recording or pending command; use sd stop");
@@ -644,8 +680,7 @@ static void usb_input(App* a, const uint8_t* bytes, size_t size) {
             else if(!a->board_info.pending)
                 board_send(a, "stop");
         } else if(c == 8 || c == 127) {
-            if(a->input_used && !a->input_invalid)
-                --a->input_used;
+            if(a->input_used && !a->input_invalid) --a->input_used;
         } else if(c < 32 || c > 126 || a->input_used >= sizeof(a->input_line) - 1) {
             a->input_invalid = true;
         } else if(!a->input_invalid)
@@ -689,10 +724,8 @@ static void usb_session_reset(App* a) {
 
 /* True while the host still has bytes or a transfer terminator outstanding. */
 static bool usb_transmit(App* a) {
-    if(!atomic_load(&a->usb_ready))
-        return false;
-    if(atomic_load(&a->usb_busy))
-        return true;
+    if(!atomic_load(&a->usb_ready)) return false;
+    if(atomic_load(&a->usb_busy)) return true;
     size_t size = furi_stream_buffer_receive(a->usb_tx, a->usb_packet, sizeof(a->usb_packet), 0);
     /* A full packet leaves the host read open. Once it completes, send queued
      * data if available, otherwise terminate the transfer with one ZLP. */
@@ -704,8 +737,7 @@ static bool usb_transmit(App* a) {
             send = true;
         }
         FURI_CRITICAL_EXIT();
-        if(!send)
-            return false;
+        if(!send) return false;
         a->usb_zlp_pending = size == sizeof(a->usb_packet);
         furi_hal_cdc_send(0, a->usb_packet, (uint16_t)size);
         return true;
@@ -723,8 +755,7 @@ static void usb_poll(App* a) {
     if(!a->exit_requested) {
         uint8_t bytes[64];
         int32_t count = furi_hal_cdc_receive(0, bytes, sizeof(bytes));
-        if(count > 0 && atomic_load(&a->usb_ready))
-            usb_input(a, bytes, (size_t)count);
+        if(count > 0 && atomic_load(&a->usb_ready)) usb_input(a, bytes, (size_t)count);
     }
     usb_transmit(a);
 }
@@ -769,12 +800,16 @@ static void draw(Canvas* canvas, void* context) {
                 bool checkbox = (screen.checkbox_rows & (1u << i)) != 0;
                 if(checkbox) {
                     canvas_draw_frame(canvas, 2, y - 7, 7, 7);
-                    if(screen.checked_rows & (1u << i))
-                        canvas_draw_box(canvas, 4, y - 5, 3, 3);
+                    if(screen.checked_rows & (1u << i)) canvas_draw_box(canvas, 4, y - 5, 3, 3);
                 }
-                fw_scroll_text_draw(canvas, checkbox ? 12 : 2, y, checkbox ? 70 : 80,
-                                    screen.lines[i], sizeof(screen.lines[i]),
-                                    screen.highlight == (int)i ? screen.text_scroll : 0);
+                fw_scroll_text_draw(
+                    canvas,
+                    checkbox ? 12 : 2,
+                    y,
+                    checkbox ? 70 : 80,
+                    screen.lines[i],
+                    sizeof(screen.lines[i]),
+                    screen.highlight == (int)i ? screen.text_scroll : 0);
                 char number[8];
                 snprintf(number, sizeof(number), "%u", screen.ap_channels[i]);
                 canvas_draw_str_aligned(canvas, 96, y, AlignRight, AlignBottom, number);
@@ -782,21 +817,25 @@ static void draw(Canvas* canvas, void* context) {
                 canvas_draw_str_aligned(canvas, 125, y, AlignRight, AlignBottom, number);
             }
         } else if(screen.scroll_rows & (1u << i)) {
-            fw_scroll_text_draw(canvas, 2, y, screen.scroll_total ? 120 : 124, screen.lines[i],
-                                sizeof(screen.lines[i]), screen.text_scroll);
+            fw_scroll_text_draw(
+                canvas,
+                2,
+                y,
+                screen.scroll_total ? 120 : 124,
+                screen.lines[i],
+                sizeof(screen.lines[i]),
+                screen.text_scroll);
         } else {
             draw_text(canvas, (int)y, screen.lines[i]);
         }
-        if(screen.highlight == (int)i)
-            canvas_invert_color(canvas);
+        if(screen.highlight == (int)i) canvas_invert_color(canvas);
     }
     if(screen.eapol_visible) {
         for(unsigned i = 0; i < 4; ++i) {
             unsigned x = 3 + 31 * i;
             char label[3] = {'M', (char)('1' + i), 0};
             canvas_draw_frame(canvas, x, 24, 8, 8);
-            if(screen.eapol_mask & (1u << i))
-                canvas_draw_box(canvas, x + 2, 26, 4, 4);
+            if(screen.eapol_mask & (1u << i)) canvas_draw_box(canvas, x + 2, 26, 4, 4);
             canvas_draw_str(canvas, x + 10, 32, label);
         }
     }
@@ -807,8 +846,7 @@ static void draw(Canvas* canvas, void* context) {
         unsigned y = screen.eapol_visible ? 35 : 45;
         canvas_draw_frame(canvas, 2, y, 124, 5);
         unsigned width = 120u * screen.progress_percent / 100u;
-        if(width)
-            canvas_draw_box(canvas, 4, y + 1, width, 3);
+        if(width) canvas_draw_box(canvas, 4, y + 1, width, 3);
     } else if(screen.activity_visible) {
         canvas_draw_frame(canvas, 2, 45, 124, 5);
         canvas_draw_box(canvas, 4 + screen.activity_position, 46, 24, 3);
@@ -831,8 +869,7 @@ static void input(InputEvent* event, void* context) {
     }
 }
 static void menu_runtime(App* a, uint32_t now) {
-    if(a->exit_requested)
-        a->menu.page = FwMenuExiting;
+    if(a->exit_requested) a->menu.page = FwMenuExiting;
     a->menu.board_info_pending = a->board_info.pending;
     if(a->menu.page == FwMenuBatchRun) {
         a->menu.operation = fw_batch_menu_operation(&a->batch);
@@ -870,8 +907,7 @@ static void menu_input(App* a, const MenuInput* event, uint32_t now) {
         return;
     }
     FwMenuAction action = fw_menu_key_shown(&a->menu, &a->discovery, key, &event->shown);
-    if(action == FwMenuNone)
-        return;
+    if(action == FwMenuNone) return;
     if(action == FwMenuBoardInfo) {
         bool idle = !a->input_used && !a->input_invalid && board_idle(a, now);
         fw_board_info_request(&a->board_info, now, idle, board_send, a);
@@ -901,8 +937,7 @@ static void menu_input(App* a, const MenuInput* event, uint32_t now) {
         a->exit_requested = true;
         a->exit_at = now;
         fw_batch_stop(&a->batch, now);
-        if(fw_recorder_active(&a->recorder))
-            fw_recorder_stop(&a->recorder, true);
+        if(fw_recorder_active(&a->recorder)) fw_recorder_stop(&a->recorder, true);
         return;
     }
     if(action == FwMenuStop) {
@@ -918,8 +953,10 @@ static void menu_input(App* a, const MenuInput* event, uint32_t now) {
         return;
     }
     if(!a->board_ready || a->input_used || a->input_invalid) {
-        fw_menu_message(&a->menu, a->input_used || a->input_invalid ? "Finish terminal input first."
-                                                                    : "Wait for the board prompt.");
+        fw_menu_message(
+            &a->menu,
+            a->input_used || a->input_invalid ? "Finish terminal input first." :
+                                                "Wait for the board prompt.");
         return;
     }
     if(action == FwMenuAutoStart) {
@@ -941,9 +978,15 @@ static void menu_input(App* a, const MenuInput* event, uint32_t now) {
             fw_menu_message(&a->menu, "Clock invalid/ambiguous. Fix RTC or sd epoch.");
             return;
         }
-        if(fw_batch_start(&a->batch, a->menu.batch_selection, a->menu.batch_generation,
-                          fw_menu_batch_ap_limit(&a->menu), fw_menu_batch_limit(&a->menu), epoch,
-                          now, a->board_ready) ||
+        if(fw_batch_start(
+               &a->batch,
+               a->menu.batch_selection,
+               a->menu.batch_generation,
+               fw_menu_batch_ap_limit(&a->menu),
+               fw_menu_batch_limit(&a->menu),
+               epoch,
+               now,
+               a->board_ready) ||
            a->batch.phase == FwBatchError) {
             a->menu.page = FwMenuBatchRun;
             a->menu.batch_result = 0;
@@ -962,21 +1005,26 @@ static void menu_input(App* a, const MenuInput* event, uint32_t now) {
             fw_menu_message(&a->menu, "Clock invalid/ambiguous. Fix RTC or sd epoch.");
             return;
         }
-        bool started =
-            fw_traffic_start(&a->traffic, a->discovery.selected.mac, a->discovery.selected.channel,
-                             a->menu.traffic_deauth ? a->menu.traffic_client : NULL,
-                             fw_menu_seconds(&a->menu), epoch, now);
+        bool started = fw_traffic_start(
+            &a->traffic,
+            a->discovery.selected.mac,
+            a->discovery.selected.channel,
+            a->menu.traffic_deauth ? a->menu.traffic_client : NULL,
+            fw_menu_seconds(&a->menu),
+            epoch,
+            now);
         if(started || a->traffic.phase == FwTrafficError)
             a->menu.page = FwMenuTrafficRun;
         else
             fw_menu_message(&a->menu, "Could not start traffic capture");
         return;
     }
-    FwDiscoverAction job = action == FwMenuScan     ? FwDiscoverScan
-                           : action == FwMenuSelect ? FwDiscoverSelect
-                                                    : FwDiscoverClients;
-    bool started = action == FwMenuScan ? fw_discovery_scan(&a->discovery, a->menu.scan_active, now)
-                                        : fw_discovery_start(&a->discovery, job, a->menu.ap, now);
+    FwDiscoverAction job = action == FwMenuScan   ? FwDiscoverScan :
+                           action == FwMenuSelect ? FwDiscoverSelect :
+                                                    FwDiscoverClients;
+    bool started = action == FwMenuScan ?
+                       fw_discovery_scan(&a->discovery, a->menu.scan_active, now) :
+                       fw_discovery_start(&a->discovery, job, a->menu.ap, now);
     if(started)
         fw_menu_started(&a->menu);
     else
@@ -989,25 +1037,29 @@ static void screen_update(App* a, uint32_t now) {
     fw_menu_view(&a->menu, &a->discovery, now, &screen);
     if(a->menu.page == FwMenuAbout && a->menu.about_page)
         fw_about_info_view(a->menu.about_page, &a->board_info, &screen);
-    if(a->menu.page == FwMenuTrafficRun)
-        fw_traffic_view(&a->traffic, a->store.name, now, &screen);
-    if(a->menu.page == FwMenuAutoRun)
-        fw_auto_view(&a->automation, now, &screen);
+    if(a->menu.page == FwMenuTrafficRun) fw_traffic_view(&a->traffic, a->store.name, now, &screen);
+    if(a->menu.page == FwMenuAutoRun) fw_auto_view(&a->automation, now, &screen);
     if(a->menu.page == FwMenuBatchRun || a->menu.page == FwMenuBatchResults ||
        a->menu.page == FwMenuBatchDetail)
         fw_batch_view(&a->batch, &a->menu, now, &screen);
     if(a->menu.page == FwMenuStatus) {
-        snprintf(screen.lines[0], sizeof(screen.lines[0]), "%s | USB %s",
-                 fw_recorder_pending(&a->recorder)  ? "Checking"
-                 : fw_recorder_active(&a->recorder) ? "Recording"
-                                                    : "Terminal",
-                 atomic_load(&a->usb_ready) ? "on" : "off");
+        snprintf(
+            screen.lines[0],
+            sizeof(screen.lines[0]),
+            "%s | USB %s",
+            fw_recorder_pending(&a->recorder) ? "Checking" :
+            fw_recorder_active(&a->recorder)  ? "Recording" :
+                                                "Terminal",
+            atomic_load(&a->usb_ready) ? "on" : "off");
         fw_menu_filename(&screen, 1, a->store.name);
-        snprintf(screen.lines[2], sizeof(screen.lines[2]), "%lu packets %lu B",
-                 (unsigned long)(a->traffic.phase != FwTrafficIdle ? a->traffic.join.records
-                                                                   : a->recorder.pcap.records),
-                 (unsigned long)(a->traffic.phase != FwTrafficIdle ? a->traffic.join.bytes
-                                                                   : a->recorder.pcap.bytes));
+        snprintf(
+            screen.lines[2],
+            sizeof(screen.lines[2]),
+            "%lu packets %lu B",
+            (unsigned long)(a->traffic.phase != FwTrafficIdle ? a->traffic.join.records :
+                                                                a->recorder.pcap.records),
+            (unsigned long)(a->traffic.phase != FwTrafficIdle ? a->traffic.join.bytes :
+                                                                a->recorder.pcap.bytes));
         if(a->recorder.phase == FwReject)
             strcpy(screen.lines[3], "Waiting for prompt");
         else if(a->menu.operation == FwMenuStopping)
@@ -1037,15 +1089,12 @@ static void board_sync(App* a) {
     board_send(a, "");
     while(used < sizeof(bytes)) {
         uint32_t elapsed = furi_get_tick() - started;
-        if(elapsed >= 50)
-            break;
-        size_t n = furi_stream_buffer_receive(a->uart_rx, bytes + used, sizeof(bytes) - used,
-                                              50 - elapsed);
-        if(!n)
-            break;
+        if(elapsed >= 50) break;
+        size_t n = furi_stream_buffer_receive(
+            a->uart_rx, bytes + used, sizeof(bytes) - used, 50 - elapsed);
+        if(!n) break;
         used += n;
-        if(used >= 2 && bytes[used - 2] == '>' && bytes[used - 1] == ' ')
-            break;
+        if(used >= 2 && bytes[used - 2] == '>' && bytes[used - 1] == ' ') break;
     }
     if(used) {
         size_t skip = fw_startup_skip(bytes, used);
@@ -1055,8 +1104,7 @@ static void board_sync(App* a) {
 
 int32_t fz_wifi_companion_app(void* context) {
     App* a = calloc(1, sizeof(App));
-    if(!a)
-        return -1;
+    if(!a) return -1;
     a->hil = context && !strcmp(context, "--hil");
     a->no_usb = context && !strcmp(context, "--no-usb");
     a->uart_rx = furi_stream_buffer_alloc(UartRxCapacity, 1);
@@ -1069,16 +1117,22 @@ int32_t fz_wifi_companion_app(void* context) {
     a->log = storage_file_alloc(storage);
     fw_auto_report_init(&a->auto_report, storage, &a->save_scratch);
     fw_batch_report_init(&a->batch_report, storage, &a->save_scratch);
-    fw_recorder_init(&a->recorder,
-                     (FwRecorderIo){a, board_send, sink_write, sink_finish, sink_abandon, say});
+    fw_recorder_init(
+        &a->recorder, (FwRecorderIo){a, board_send, sink_write, sink_finish, sink_abandon, say});
     fw_traffic_init(
-        &a->traffic, &a->recorder,
+        &a->traffic,
+        &a->recorder,
         (FwTrafficIo){a, traffic_open, traffic_write, traffic_finish, store_abandon, say});
     fw_discovery_init(&a->discovery, (FwDiscoverIo){a, board_send});
-    fw_auto_init(&a->automation, &a->discovery, &a->traffic,
-                 (FwAutoIo){a, auto_begin, auto_checkpoint, auto_filename});
-    fw_batch_init(&a->batch, &a->automation,
-                  (FwBatchIo){a, batch_begin, batch_checkpoint, batch_ap_report, board_send});
+    fw_auto_init(
+        &a->automation,
+        &a->discovery,
+        &a->traffic,
+        (FwAutoIo){a, auto_begin, auto_checkpoint, auto_filename});
+    fw_batch_init(
+        &a->batch,
+        &a->automation,
+        (FwBatchIo){a, batch_begin, batch_checkpoint, batch_ap_report, board_send});
     a->text_started_at = furi_get_tick();
     screen_update(a, a->text_started_at);
     Gui* gui = furi_record_open(RECORD_GUI);
@@ -1102,19 +1156,21 @@ int32_t fz_wifi_companion_app(void* context) {
         MenuInput event;
         do {
             furi_message_queue_get(a->input, &event, FuriWaitForever);
-        } while(fw_menu_key_shown(&a->menu, &a->discovery,
-                                  event.key == InputKeyBack ? FwKeyBack
-                                  : event.key == InputKeyOk ? FwKeyOk
-                                                            : FwKeyUp,
-                                  &event.shown) != FwMenuExit);
+        } while(fw_menu_key_shown(
+                    &a->menu,
+                    &a->discovery,
+                    event.key == InputKeyBack ? FwKeyBack :
+                    event.key == InputKeyOk   ? FwKeyOk :
+                                                FwKeyUp,
+                    &event.shown) != FwMenuExit);
     } else {
         furi_hal_serial_init(a->serial, 115200);
         furi_hal_serial_async_rx_start(a->serial, uart_callback, a, true);
         if(usb_configured) {
             FURI_CRITICAL_ENTER();
             fw_usb_callbacks_set(&usb_callbacks, a);
-            atomic_store(&a->usb_ready,
-                         (furi_hal_cdc_get_ctrl_line_state(0) & CdcCtrlLineDTR) != 0);
+            atomic_store(
+                &a->usb_ready, (furi_hal_cdc_get_ctrl_line_state(0) & CdcCtrlLineDTR) != 0);
             FURI_CRITICAL_EXIT();
             atomic_store(&a->usb_reset, true);
             usb_session_reset(a);
@@ -1127,8 +1183,7 @@ int32_t fz_wifi_companion_app(void* context) {
             fw_board_info_tick(&a->board_info, now);
             MenuInput event;
             while(furi_message_queue_get(a->input, &event, 0) == FuriStatusOk) {
-                if(!a->exit_requested)
-                    menu_input(a, &event, now);
+                if(!a->exit_requested) menu_input(a, &event, now);
                 screen_at = now - 250;
             }
             if(a->exit_requested && !fw_recorder_active(&a->recorder) &&
@@ -1146,23 +1201,24 @@ int32_t fz_wifi_companion_app(void* context) {
                 fw_discovery_invalidate(&a->discovery);
                 uint8_t discard[256];
                 size_t drop = UartRxCapacity, drained;
-                while(drop && (drained = furi_stream_buffer_receive(
-                                   a->uart_rx, discard,
-                                   drop < sizeof(discard) ? drop : sizeof(discard), 0)))
+                while(
+                    drop &&
+                    (drained = furi_stream_buffer_receive(
+                         a->uart_rx, discard, drop < sizeof(discard) ? drop : sizeof(discard), 0)))
                     drop -= drained;
                 a->lines.overflow = true;
                 a->lines.used = 0;
             }
             uint8_t buffer[256];
             size_t budget = 4096, size;
-            while(budget &&
-                  (size = furi_stream_buffer_receive(
-                       a->uart_rx, buffer, budget < sizeof(buffer) ? budget : sizeof(buffer), 0))) {
+            while(
+                budget &&
+                (size = furi_stream_buffer_receive(
+                     a->uart_rx, buffer, budget < sizeof(buffer) ? budget : sizeof(buffer), 0))) {
                 board_receive(a, buffer, size);
                 budget -= size;
             }
-            if(usb_configured)
-                usb_poll(a);
+            if(usb_configured) usb_poll(a);
             /* Input/fault callbacks may have started a deadline since this loop began. */
             now = furi_get_tick();
             bool batch_owns = fw_batch_active(&a->batch);
@@ -1170,8 +1226,7 @@ int32_t fz_wifi_companion_app(void* context) {
             fw_traffic_tick(&a->traffic, now, a->board_ready);
             fw_recorder_tick(&a->recorder, now);
             fw_discovery_tick(&a->discovery, now);
-            if(!batch_owns)
-                fw_auto_tick(&a->automation, now, a->board_ready);
+            if(!batch_owns) fw_auto_tick(&a->automation, now, a->board_ready);
             if(!fw_batch_active(&a->batch) && a->discovery.result != FwDiscoverNone) {
                 fw_menu_result(&a->menu, &a->discovery);
                 a->text_started_at = now;
@@ -1186,9 +1241,10 @@ int32_t fz_wifi_companion_app(void* context) {
                    (a->recorder.phase == FwRead || a->recorder.phase == FwUser ||
                     a->recorder.phase == FwStop)) {
                     say(a, a->store.path);
-                    say(a, a->recorder.info.epoch
-                               ? "Recording with UTC timestamps"
-                               : "Recording with elapsed-only timestamps (sd epoch sets UTC)");
+                    say(a,
+                        a->recorder.info.epoch ?
+                            "Recording with UTC timestamps" :
+                            "Recording with elapsed-only timestamps (sd epoch sets UTC)");
                     output(a, "> ");
                     progress_at = now;
                 } else if(a->recorder.phase == FwDone || a->recorder.phase == FwFailed) {
@@ -1213,22 +1269,20 @@ int32_t fz_wifi_companion_app(void* context) {
          * completes. Drain TX only, while callbacks are still installed. */
         if(a->hil_exit_queued) {
             uint32_t started = furi_get_tick();
-            while(furi_get_tick() - started < 500 && !atomic_load(&a->usb_reset) && usb_transmit(a))
+            while(furi_get_tick() - started < 500 && !atomic_load(&a->usb_reset) &&
+                  usb_transmit(a))
                 furi_delay_ms(1);
         }
         /* Release UART-owned jobs on exit, including manually started board jobs. */
         board_send(a, "stop");
         board_send(a, "capture discard");
         furi_hal_serial_tx_wait_complete(a->serial);
-        if(usb_configured)
-            fw_usb_callbacks_set(NULL, NULL);
+        if(usb_configured) fw_usb_callbacks_set(NULL, NULL);
         furi_hal_serial_async_rx_stop(a->serial);
         furi_hal_serial_deinit(a->serial);
     }
-    if(a->serial)
-        furi_hal_serial_control_release(a->serial);
-    if(usb_configured)
-        fw_usb_release(cli, saved_usb);
+    if(a->serial) furi_hal_serial_control_release(a->serial);
+    if(usb_configured) fw_usb_release(cli, saved_usb);
     expansion_enable(expansion);
     furi_record_close(RECORD_EXPANSION);
     furi_record_close(RECORD_CLI_VCP);

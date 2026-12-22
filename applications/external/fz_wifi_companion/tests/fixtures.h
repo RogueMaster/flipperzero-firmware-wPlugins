@@ -22,8 +22,7 @@ static inline size_t fixture_key(uint8_t* f, unsigned msg, unsigned station) {
     e[6] = (uint8_t)flags[msg];
     e[16] = msg > 2 ? 2 : 1;
     memset(e + 17, msg == 2 ? 0x22 : 0x11, 32);
-    if(msg != 1)
-        memset(e + 81, 0x33, 16);
+    if(msg != 1) memset(e + 81, 0x33, 16);
     if(msg == 2) {
         const uint8_t rsn[] = {48, 20,  1, 0, 0, 15, 172, 4,   1, 0, 0,
                                15, 172, 4, 1, 0, 0,  15,  172, 2, 0, 0};

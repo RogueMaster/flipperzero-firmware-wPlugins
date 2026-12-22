@@ -38,19 +38,17 @@
 
 #include "doomtype.h"
 
-
 /* The data sampled per tick (single player)
  * and transmitted to other peers (multiplayer).
  * Mainly movements/button commands per game tick,
  * plus a checksum for internal state consistency.
  * CPhipps - explicitely signed the elements, since they have to be signed to work right
  */
-typedef struct
-{
-  int8_t forwardmove;  /* *2048 for move       */
-  int8_t sidemove; /* *2048 for move       */
-  int16_t  angleturn;  /* <<16 for angle delta */
-  byte  buttons;
+typedef struct {
+    int8_t forwardmove; /* *2048 for move       */
+    int8_t sidemove; /* *2048 for move       */
+    int16_t angleturn; /* <<16 for angle delta */
+    byte buttons;
 } ticcmd_t;
 
 #endif

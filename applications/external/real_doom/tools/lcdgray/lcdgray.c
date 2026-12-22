@@ -122,7 +122,15 @@ int32_t lcdgray_app(void* p) {
         for(int sf = 0; sf < m->period && !state.quit && !state.next_mode; sf++) {
             uint32_t t0 = DWT->CYCCNT;
             memcpy(canvas_get_buffer(canvas), frames[sf], 1024);
-            snprintf(text, sizeof(text), "%s%u %d/%luHz %lums", m->name, m->period, rate, actual, commit_ms);
+            snprintf(
+                text,
+                sizeof(text),
+                "%s%u %d/%luHz %lums",
+                m->name,
+                m->period,
+                rate,
+                actual,
+                commit_ms);
             canvas_set_color(canvas, ColorBlack);
             canvas_set_font(canvas, FontSecondary);
             canvas_draw_str(canvas, 0, 9, text);
@@ -137,7 +145,8 @@ int32_t lcdgray_app(void* p) {
                 furi_delay_ms(wait / 1000);
             else if(wait < -100000)
                 next = DWT->CYCCNT; // fell behind, resync
-            while((int32_t)(next - DWT->CYCCNT) > 0) furi_thread_yield(); // let USB and GUI run
+            while((int32_t)(next - DWT->CYCCNT) > 0)
+                furi_thread_yield(); // let USB and GUI run
 
             uint32_t elapsed = (DWT->CYCCNT - window_start) / cpu_us;
             if(elapsed >= 1000000) {

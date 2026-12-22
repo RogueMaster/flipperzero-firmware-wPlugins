@@ -18,16 +18,15 @@
 // levels take 7): the engine's next view leaves them (fz_dither)
 #define FZ_MENU_OVERLAY 0x80
 
-typedef struct
-{
-	const char* title;   // the menu's name
-	const char* item[FZ_MENU_ITEMS];
-	char value[FZ_MENU_ITEMS][4]; // shown on the right ("ON", "3"), "" for none
-	uint8_t count;
-	int8_t cursor;
-	uint8_t logo;        // the main menu: Doom's logo over the items (not the title)
-	const char* message; // a question or notice instead of items ('\n' between lines), or NULL
-	const char* hud;     // no menu: the game's message at the top ("Picked up a clip."), or NULL
+typedef struct {
+    const char* title; // the menu's name
+    const char* item[FZ_MENU_ITEMS];
+    char value[FZ_MENU_ITEMS][4]; // shown on the right ("ON", "3"), "" for none
+    uint8_t count;
+    int8_t cursor;
+    uint8_t logo; // the main menu: Doom's logo over the items (not the title)
+    const char* message; // a question or notice instead of items ('\n' between lines), or NULL
+    const char* hud; // no menu: the game's message at the top ("Picked up a clip."), or NULL
 } fz_menu_t;
 
 #endif

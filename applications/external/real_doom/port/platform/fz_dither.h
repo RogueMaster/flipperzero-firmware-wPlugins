@@ -16,10 +16,9 @@
 // The loader flashes it onto the 1-bit LCD as subframes.
 #define FZ_GRAY_FRAME_SIZE FZ_GRAY_BYTES
 
-typedef struct
-{
-	uint8_t period;               // darkest level = number of subframes
-	const uint8_t* lum_to_level;  // 64 entries: level * fz_lut_scale(period) + dither fraction
+typedef struct {
+    uint8_t period; // darkest level = number of subframes
+    const uint8_t* lum_to_level; // 64 entries: level * fz_lut_scale(period) + dither fraction
 } fz_gray_t;
 
 // A pixel of the frame with this bit is the menu's (drawn over the view by
@@ -30,7 +29,12 @@ typedef struct
 // keep_overlay: leave the menu's pixels (FZ_GRAY_OVERLAY) as they are, the
 // same menu goes over the new view: redrawn, it showed the view a moment
 // in between, and it flickered
-void fz_dither(const uint8_t* src, uint8_t* out, const fz_gray_t* g, boolean in_game, boolean keep_overlay);
+void fz_dither(
+    const uint8_t* src,
+    uint8_t* out,
+    const fz_gray_t* g,
+    boolean in_game,
+    boolean keep_overlay);
 
 void fz_gray_put(uint8_t* out, int16_t x, int16_t y, uint8_t level);
 

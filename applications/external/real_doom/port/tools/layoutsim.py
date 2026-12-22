@@ -21,27 +21,27 @@ import sys
 
 PAGE = 512
 STATIC_SLOTS = 16
-FOR = {0: 'game', 1: 'sight', 2: 'render'}
+FOR = {0: "game", 1: "sight", 2: "render"}
 
 
 def read_wad(path):
-    data = open(path, 'rb').read()
-    _, n, _, ofs = struct.unpack_from('<4shhi', data, 0)
+    data = open(path, "rb").read()
+    _, n, _, ofs = struct.unpack_from("<4shhi", data, 0)
     lumps = []
     for i in range(n):
-        pos, size, _, name = struct.unpack_from('<iHh8s', data, ofs + 16 * i)
-        lumps.append((pos, size, name.rstrip(b'\0').decode('latin1')))
-    lumps.append((ofs, 16 * n, '<directory>'))
+        pos, size, _, name = struct.unpack_from("<iHh8s", data, ofs + 16 * i)
+        lumps.append((pos, size, name.rstrip(b"\0").decode("latin1")))
+    lumps.append((ofs, 16 * n, "<directory>"))
     lumps.sort()
     return lumps, len(data)
 
 
 def read_trace(path):
-    raw = open(path, 'rb').read()
+    raw = open(path, "rb").read()
     for i in range(0, len(raw) - 7, 8):
         t, rfor = raw[i], raw[i + 1]
-        pos = struct.unpack_from('<I', raw, i + 2)[0]
-        length = struct.unpack_from('<H', raw, i + 6)[0]
+        pos = struct.unpack_from("<I", raw, i + 2)[0]
+        length = struct.unpack_from("<H", raw, i + 6)[0]
         yield t, rfor, pos, length
 
 
@@ -83,9 +83,9 @@ class Pager:
             return False
         victim = 0
         if self.wrap16:
-            older = lambda a, b: ((a - b + 0x8000) & 0xffff) - 0x8000 < 0
+            older = lambda a, b: ((a - b + 0x8000) & 0xFFFF) - 0x8000 < 0
             for k, (p, stamp) in enumerate(self.slots):
-                if p is None or older(stamp & 0xffff, self.slots[victim][1] & 0xffff):
+                if p is None or older(stamp & 0xFFFF, self.slots[victim][1] & 0xFFFF):
                     victim = k
         else:
             for k, (p, stamp) in enumerate(self.slots):
@@ -112,7 +112,7 @@ def replay(trace, lumps, layout=None, count_from_frame=1, wrap16=False):
 
     def lump_of(pos):
         i = bisect.bisect_right(starts, pos) - 1
-        return lumps[i] if i >= 0 else (0, 0, '<header>')
+        return lumps[i] if i >= 0 else (0, 0, "<header>")
 
     for t, rfor, pos, length in trace:
         if t == 0:
@@ -150,24 +150,41 @@ def report(label, misses, frames):
     by_lump = collections.Counter()
     by_for = collections.Counter()
     for (name, f), n in misses.items():
-        key = 'E1MxSEC' if name.endswith('SEC') else 'E1MxSGT' if name.endswith('SGT') else name
-        if key.startswith('DS'):
-            key = 'DS* sounds'
+        key = (
+            "E1MxSEC"
+            if name.endswith("SEC")
+            else "E1MxSGT" if name.endswith("SGT") else name
+        )
+        if key.startswith("DS"):
+            key = "DS* sounds"
         by_lump[key] += n
         by_for[f] += n
-    print('%s: %.2f SD reads/frame (%d in %d frames); %s' % (
-        label, total / max(frames, 1), total, frames,
-        ', '.join('%s %d%%' % (f, 100 * n // max(total, 1)) for f, n in by_for.most_common())))
+    print(
+        "%s: %.2f SD reads/frame (%d in %d frames); %s"
+        % (
+            label,
+            total / max(frames, 1),
+            total,
+            frames,
+            ", ".join(
+                "%s %d%%" % (f, 100 * n // max(total, 1))
+                for f, n in by_for.most_common()
+            ),
+        )
+    )
     for name, n in by_lump.most_common(10):
-        print('   %-12s %6d  %4.1f%%' % (name, n, 100 * n / max(total, 1)))
+        print("   %-12s %6d  %4.1f%%" % (name, n, 100 * n / max(total, 1)))
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     lumps, _ = read_wad(sys.argv[1])
     for path in sys.argv[2:]:
         trace = list(read_trace(path))
         for wrap in (True, False):
             misses, frames, total = replay(trace, lumps, wrap16=wrap)
-            label = '%s %s' % (path.split('/')[-1], 'as the engine (16-bit stamps)' if wrap else 'true LRU')
-            print('%s: all paged misses %d' % (label, total))
+            label = "%s %s" % (
+                path.split("/")[-1],
+                "as the engine (16-bit stamps)" if wrap else "true LRU",
+            )
+            print("%s: all paged misses %d" % (label, total))
             report(label, misses, frames)

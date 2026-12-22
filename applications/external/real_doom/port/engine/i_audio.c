@@ -34,7 +34,6 @@
  *-----------------------------------------------------------------------------
  */
 
-
 #ifdef HAVE_CONFIG_H
 #include "config.h"
 #endif
@@ -67,98 +66,79 @@
 
 #include "globdata.h"
 
-
-#define MAX_CHANNELS    1
-
+#define MAX_CHANNELS 1
 
 static int16_t firstsfx;
 
-
-int16_t I_StartSound(sfxenum_t id, int16_t channel, int16_t vol, int16_t sep)
-{
+int16_t I_StartSound(sfxenum_t id, int16_t channel, int16_t vol, int16_t sep) {
 #if !defined FLIPPER_DOOM
-	UNUSED(vol);
+    UNUSED(vol);
 #endif
-	UNUSED(sep);
+    UNUSED(sep);
 
-	if (!(0 <= channel && channel < MAX_CHANNELS))
-		return -1;
+    if(!(0 <= channel && channel < MAX_CHANNELS)) return -1;
 
-//	// hacks out certain PC sounds
-//	if (id == sfx_posact
-//	 || id == sfx_bgact
-//	 || id == sfx_dmact
-//	 || id == sfx_dmpain
-//	 || id == sfx_popain
-//	 || id == sfx_sawidl)
-//		return -1;
+    //	// hacks out certain PC sounds
+    //	if (id == sfx_posact
+    //	 || id == sfx_bgact
+    //	 || id == sfx_dmact
+    //	 || id == sfx_dmpain
+    //	 || id == sfx_popain
+    //	 || id == sfx_sawidl)
+    //		return -1;
 
-	int16_t lumpnum = firstsfx + id;
+    int16_t lumpnum = firstsfx + id;
 #if defined FLIPPER_DOOM
-	fz_sound_play(lumpnum, vol); // the volume is already set for the distance
+    fz_sound_play(lumpnum, vol); // the volume is already set for the distance
 #else
-	PCFX_Play(lumpnum);
+    PCFX_Play(lumpnum);
 #endif
 
-	return channel;
+    return channel;
 }
 
+void I_InitSound(void) {
+    if(M_CheckParm("-nosound") || M_CheckParm("-nosfx")) nosfxparm = true;
 
-void I_InitSound(void)
-{
-	if (M_CheckParm("-nosound") || M_CheckParm("-nosfx"))
-		nosfxparm = true;
+    if(nomusicparm && nosfxparm) return;
 
-	if (nomusicparm && nosfxparm)
-		return;
+    PCFX_Init();
 
-	PCFX_Init();
-
-	// Finished initialization.
-	printf("I_InitSound: sound ready\n");
+    // Finished initialization.
+    printf("I_InitSound: sound ready\n");
 }
 
-
-void I_InitSound2(void)
-{
+void I_InitSound2(void) {
 #if defined FLIPPER_DOOM
-	// the original digitized sounds, added in the same order (tools/fztex.py)
-	firstsfx = W_GetNumForName("DSPISTOL") - 1;
+    // the original digitized sounds, added in the same order (tools/fztex.py)
+    firstsfx = W_GetNumForName("DSPISTOL") - 1;
 #else
-	firstsfx = W_GetNumForName("DPPISTOL") - 1;
+    firstsfx = W_GetNumForName("DPPISTOL") - 1;
 #endif
 }
 
+void I_ShutdownSound(void) {
+    if(nosfxparm) return;
 
-void I_ShutdownSound(void)
-{
-	if (nosfxparm)
-		return;
-
-	PCFX_Shutdown();
+    PCFX_Shutdown();
 }
 
-
-void I_PlaySong(musicenum_t handle, boolean looping)
-{
+void I_PlaySong(musicenum_t handle, boolean looping) {
 #if defined FLIPPER_DOOM
-	fz_music_play(handle, looping);
+    fz_music_play(handle, looping);
 #else
-	UNUSED(handle);
-	UNUSED(looping);
+    UNUSED(handle);
+    UNUSED(looping);
 #endif
 }
 
-
-void I_StopSong(musicenum_t handle)
-{
-	UNUSED(handle);
+void I_StopSong(musicenum_t handle) {
+    UNUSED(handle);
 #if defined FLIPPER_DOOM
-	fz_music_play(mus_None, false);
+    fz_music_play(mus_None, false);
 #endif
 }
 
-void I_SetMusicVolume(int16_t volume)
-{
-	UNUSED(volume);
+void I_SetMusicVolume(int16_t volume) {
+    UNUSED(volume);
 }

@@ -2,22 +2,26 @@
 #include "protocol.h"
 #include <string.h>
 
-void fw_scroll_text_draw(Canvas* canvas, int32_t x, int32_t y, size_t width, const char* text,
-                         size_t capacity, uint32_t scroll) {
+void fw_scroll_text_draw(
+    Canvas* canvas,
+    int32_t x,
+    int32_t y,
+    size_t width,
+    const char* text,
+    size_t capacity,
+    uint32_t scroll) {
     char line[FW_FILENAME_MAX + 4]; /* Longest row, ellipsis, terminator. */
     size_t length = 0;
     while(length < capacity && length < FW_FILENAME_MAX && text[length])
         ++length;
     memcpy(line, text, length);
     line[length] = 0;
-    if(!width)
-        return;
+    if(!width) return;
     if(canvas_string_width(canvas, line) > width) {
         /* Pause at the start is supplied by the menu's text_scroll clock.
          * Three blank positions separate the tail from the next cycle. */
         size_t offset = scroll % (length + 3);
-        if(offset > length)
-            offset = length;
+        if(offset > length) offset = length;
         length -= offset;
         memmove(line, line + offset, length);
         memcpy(line + length, "...", 4);

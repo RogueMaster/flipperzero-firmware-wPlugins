@@ -60,15 +60,12 @@ void V_DrawNumPatchNotScaled(int16_t x, int16_t y, int16_t lump);
 
 void V_DrawPatchNotScaled(int16_t x, int16_t y, const patch_t __far* patch);
 
-
 // V_DrawNamePatchScaled - Draws the patch from lump "name"
-#define V_DrawNamePatchScaled(x,y,name) V_DrawNumPatchScaled(x,y,W_GetNumForName(name))
-
+#define V_DrawNamePatchScaled(x, y, name) V_DrawNumPatchScaled(x, y, W_GetNumForName(name))
 
 void V_ClearViewWindow(void);
 void V_InitDrawLine(void);
 void V_ShutdownDrawLine(void);
 void V_DrawLine(int16_t x0, int16_t y0, int16_t x1, int16_t y1, uint8_t color);
-
 
 #endif

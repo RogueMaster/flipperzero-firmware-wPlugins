@@ -39,19 +39,17 @@
 #include "d_player.h"
 #include "r_data.h"
 
-
 typedef struct {
-  int16_t              x;
-  int16_t              yl;
-  int16_t              yh;
-  uint16_t             fracstep;
-  fixed_t              texturemid;
+    int16_t x;
+    int16_t yl;
+    int16_t yh;
+    uint16_t fracstep;
+    fixed_t texturemid;
 
-  const byte    __far* source; // first pixel in a column
+    const byte __far* source; // first pixel in a column
 
-  const uint8_t* colormap;
+    const uint8_t* colormap;
 } draw_column_vars_t;
-
 
 //Global vars.
 
@@ -63,19 +61,20 @@ extern uint32_t _g_segspos, _g_nodespos;
 #if defined FLIPPER_DOOM
 extern int16_t _g_rootbox[4]; // the root node's box (p_setup.c)
 #endif
-#define P_GetSeg(i, s)  PG_Read(_g_segspos + (uint32_t)(i) * sizeof(seg_t), (s), sizeof(seg_t))
+#define P_GetSeg(i, s) PG_Read(_g_segspos + (uint32_t)(i) * sizeof(seg_t), (s), sizeof(seg_t))
 #if defined FLIPPER_DOOM
 // flipper-doom: the nodes near the root from memory (every walk down the BSP
 // passes them: drawing, sight checks, every thing that moves), the rest
 // through the page cache
 void R_GetNode(uint16_t num, mapnode_t* node);
 #else
-#define R_GetNode(i, n) PG_Read(_g_nodespos + (uint32_t)(i) * sizeof(mapnode_t), (n), sizeof(mapnode_t))
+#define R_GetNode(i, n) \
+    PG_Read(_g_nodespos + (uint32_t)(i) * sizeof(mapnode_t), (n), sizeof(mapnode_t))
 #endif
 
 #if !defined FLAT_SPAN
-extern fixed_t  viewx, viewy, viewz;
-extern fixed_t  viewcos, viewsin;
+extern fixed_t viewx, viewy, viewz;
+extern fixed_t viewcos, viewsin;
 #endif
 
 extern angle_t viewangle;
@@ -94,29 +93,28 @@ extern uint8_t fz_lum[FZ_LUM_SIZE];
 #else
 extern const uint8_t fz_lum[FZ_LUM_SIZE];
 #endif
-#define fz_lumbase fz_lum
-#define fz_lumcurve (fz_lum + 256)
-#define fullcolormap fz_lumcurve
-#define FZ_COLORMAP_STRIDE 64
+#define fz_lumbase              fz_lum
+#define fz_lumcurve             (fz_lum + 256)
+#define fullcolormap            fz_lumcurve
+#define FZ_COLORMAP_STRIDE      64
 #define FZ_LIT(colormap, index) ((colormap)[fz_lumbase[index]])
 #else
 extern const uint8_t fullcolormap[256 * 34];
-#define FZ_COLORMAP_STRIDE 256
+#define FZ_COLORMAP_STRIDE      256
 #define FZ_LIT(colormap, index) ((colormap)[index])
 #endif
 extern const uint8_t* fixedcolormap;
 
-extern int16_t   __far* textureheight; //needed for texture pegging (and TFE fix - killough)
+extern int16_t __far* textureheight; //needed for texture pegging (and TFE fix - killough)
 
-extern int16_t       __far* texturetranslation;
-
+extern int16_t __far* texturetranslation;
 
 //
 // Utility functions.
 //
 
 angle_t R_PointToAngle3(fixed_t x, fixed_t y);
-#define R_PointToAngle2(x1,y1,x2,y2) R_PointToAngle3((x2)-(x1),(y2)-(y1))
+#define R_PointToAngle2(x1, y1, x2, y2) R_PointToAngle3((x2) - (x1), (y2) - (y1))
 subsector_t __far* R_PointInSubsector(fixed_t x, fixed_t y);
 
 void R_InitColormaps(void);
@@ -125,18 +123,17 @@ const uint8_t* R_LoadColorMap(int16_t lightlevel);
 
 int16_t V_NumPatchWidth(int16_t num);
 
-
 //
 // REFRESH - the actual rendering functions.
 //
 
-void R_RenderPlayerView(player_t *player);   // Called by G_Drawer.
+void R_RenderPlayerView(player_t* player); // Called by G_Drawer.
 
-void R_DrawColumnSprite(const draw_column_vars_t *dcvars);
-void R_DrawColumnWall(const draw_column_vars_t *dcvars);
-void R_DrawColumnFlat(uint8_t color, const draw_column_vars_t *dcvars);
+void R_DrawColumnSprite(const draw_column_vars_t* dcvars);
+void R_DrawColumnWall(const draw_column_vars_t* dcvars);
+void R_DrawColumnFlat(uint8_t color, const draw_column_vars_t* dcvars);
 
-void R_DrawPlanes (void);
+void R_DrawPlanes(void);
 visplane_t __far* R_FindPlane(fixed_t height, int16_t picnum, int16_t lightlevel);
 visplane_t __far* R_DupPlane(const visplane_t __far* pl, int16_t start, int16_t stop);
 visplane_t __far* R_CheckPlane(visplane_t __far* pl, int16_t start, int16_t stop);
@@ -147,7 +144,7 @@ void R_ClearPlanes(void);
 #if defined FLAT_SPAN
 void R_LoadSkyPatch(void);
 void R_FreeSkyPatch(void);
-void R_DrawSky(draw_column_vars_t *dcvars);
+void R_DrawSky(draw_column_vars_t* dcvars);
 #else
 void R_DrawSky(visplane_t __far* pl);
 #endif

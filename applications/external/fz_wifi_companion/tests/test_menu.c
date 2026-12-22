@@ -7,13 +7,13 @@
 #include <string.h>
 
 static unsigned checks;
-#define CHECK(x)                                                                                   \
-    do {                                                                                           \
-        ++checks;                                                                                  \
-        if(!(x)) {                                                                                 \
-            fprintf(stderr, "%d: %s\n", __LINE__, #x);                                             \
-            exit(1);                                                                               \
-        }                                                                                          \
+#define CHECK(x)                                       \
+    do {                                               \
+        ++checks;                                      \
+        if(!(x)) {                                     \
+            fprintf(stderr, "%d: %s\n", __LINE__, #x); \
+            exit(1);                                   \
+        }                                              \
     } while(0)
 static FwDiscovery d;
 static void init(void) {
@@ -45,31 +45,32 @@ static void all_pages(void) {
     const struct {
         FwMenuPage page;
         const char *left, *center, *right;
-    } cases[] = {{FwMenuHome, "", "Open", ""},
-                 {FwMenuScanSetup, "", "Start", ""},
-                 {FwMenuAps, "Batch", "Details", "Scan"},
-                 {FwMenuAp, "", "Select", "Auto"},
-                 {FwMenuSelected, "", "Watch clients", "Auto"},
-                 {FwMenuWatchClients, "", "Watch clients", ""},
-                 {FwMenuClients, "", "View", "Watch clients"},
-                 {FwMenuClient, "", "Capture + deauth", ""},
-                 {FwMenuTraffic, "", "Change", ""},
-                 {FwMenuTrafficClients, "", "View", "Watch clients"},
-                 {FwMenuTrafficConfirm, "", "Start", ""},
-                 {FwMenuAutoConfirm, "", "Start", ""},
-                 {FwMenuTrafficRun, "Stop", "", ""},
-                 {FwMenuAutoRun, "Stop", "", ""},
-                 {FwMenuBatchSelect, "", "Toggle", ""},
-                 {FwMenuBatchReview, "", "", ""},
-                 {FwMenuBatchRun, "Stop", "", ""},
-                 {FwMenuBatchResults, "", "", ""},
-                 {FwMenuBatchDetail, "", "", ""},
-                 {FwMenuAbout, "", "", "Details"},
-                 {FwMenuStatus, "Stop", "", ""},
-                 {FwMenuBusy, "Cancel", "", ""},
-                 {FwMenuMessage, "", "OK", ""},
-                 {FwMenuStartupError, "", "Exit", ""},
-                 {FwMenuExiting, "", "", ""}};
+    } cases[] = {
+        {FwMenuHome, "", "Open", ""},
+        {FwMenuScanSetup, "", "Start", ""},
+        {FwMenuAps, "Batch", "Details", "Scan"},
+        {FwMenuAp, "", "Select", "Auto"},
+        {FwMenuSelected, "", "Watch clients", "Auto"},
+        {FwMenuWatchClients, "", "Watch clients", ""},
+        {FwMenuClients, "", "View", "Watch clients"},
+        {FwMenuClient, "", "Capture + deauth", ""},
+        {FwMenuTraffic, "", "Change", ""},
+        {FwMenuTrafficClients, "", "View", "Watch clients"},
+        {FwMenuTrafficConfirm, "", "Start", ""},
+        {FwMenuAutoConfirm, "", "Start", ""},
+        {FwMenuTrafficRun, "Stop", "", ""},
+        {FwMenuAutoRun, "Stop", "", ""},
+        {FwMenuBatchSelect, "", "Toggle", ""},
+        {FwMenuBatchReview, "", "", ""},
+        {FwMenuBatchRun, "Stop", "", ""},
+        {FwMenuBatchResults, "", "", ""},
+        {FwMenuBatchDetail, "", "", ""},
+        {FwMenuAbout, "", "", "Details"},
+        {FwMenuStatus, "Stop", "", ""},
+        {FwMenuBusy, "Cancel", "", ""},
+        {FwMenuMessage, "", "OK", ""},
+        {FwMenuStartupError, "", "Exit", ""},
+        {FwMenuExiting, "", "", ""}};
     init();
     CHECK(sizeof(cases) / sizeof(cases[0]) == FwMenuExiting + 1);
     for(unsigned i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i) {
@@ -117,8 +118,9 @@ static void recovery(void) {
     m.operation = FwMenuComplete;
     m.client = 5;
     d.client_count = 1;
-    CHECK(fw_menu_key(&m, &d, FwKeyOk) == FwMenuNone && m.page == FwMenuAutoConfirm &&
-          m.client == 0);
+    CHECK(
+        fw_menu_key(&m, &d, FwKeyOk) == FwMenuNone && m.page == FwMenuAutoConfirm &&
+        m.client == 0);
     init();
     m = menu(FwMenuTrafficConfirm);
     d.clients_valid = false;
@@ -232,8 +234,7 @@ static void scan_return_paths(void) {
     fw_menu_message(&m, "Cancelled");
     navigate(&m, FwKeyBack, FwMenuScanSetup);
     for(unsigned i = 0; i < 40; ++i) {
-        if(i)
-            navigate(&m, FwKeyRight, FwMenuScanSetup);
+        if(i) navigate(&m, FwKeyRight, FwMenuScanSetup);
         CHECK(fw_menu_key(&m, &d, FwKeyOk) == FwMenuScan);
         fw_menu_started(&m);
         d.result = FwDiscoverApResult;
@@ -399,10 +400,10 @@ static void terminal_status(void) {
     CHECK(fw_menu_status_operation(&s, &r, 1) == FwMenuActive);
     fw_menu_status_line(&s, "STATUS radio=idle aps=1", 2);
     CHECK(fw_menu_status_operation(&s, &r, 2) == FwMenuIdle);
-    const char* starts[] = {"OK scan started", "OK clients started seconds=30",
-                            "OK capture id=3 seconds=60 epoch=0"};
-    const char* ends[] = {"SCAN done count=1 total=1", "CLIENTS active=0 count=1",
-                          "CAPTURE id=3 active=0"};
+    const char* starts[] = {
+        "OK scan started", "OK clients started seconds=30", "OK capture id=3 seconds=60 epoch=0"};
+    const char* ends[] = {
+        "SCAN done count=1 total=1", "CLIENTS active=0 count=1", "CAPTURE id=3 active=0"};
     for(unsigned i = 0; i < 3; ++i) {
         fw_menu_status_line(&s, starts[i], 0);
         CHECK(fw_menu_status_operation(&s, &r, 1) == FwMenuActive);
@@ -498,12 +499,15 @@ static void cleared_result(void) {
         CHECK(!cleared.left[0] && !strcmp(cleared.center, "Done") && !cleared.right[0]);
         CHECK(!cleared.eapol_visible && !strstr(cleared.lines[0], "new.pcapng"));
         for(unsigned k = 0; k < 2; ++k) {
-            FwMenu m = {.page = FwMenuTrafficRun,
-                        .operation = fw_traffic_menu_operation(&t),
-                        .depth = 2,
-                        .history = {FwMenuHome, FwMenuTraffic}};
-            CHECK(fw_menu_key_shown(&m, &d, k ? FwKeyOk : FwKeyBack,
-                                    k ? &cleared.bindings : &result.bindings) == FwMenuNone);
+            FwMenu m = {
+                .page = FwMenuTrafficRun,
+                .operation = fw_traffic_menu_operation(&t),
+                .depth = 2,
+                .history = {FwMenuHome, FwMenuTraffic}};
+            CHECK(
+                fw_menu_key_shown(
+                    &m, &d, k ? FwKeyOk : FwKeyBack, k ? &cleared.bindings : &result.bindings) ==
+                FwMenuNone);
             CHECK(m.page == FwMenuTrafficConfirm && m.depth == 2);
             navigate(&m, FwKeyBack, FwMenuTraffic);
             navigate(&m, FwKeyBack, FwMenuHome);

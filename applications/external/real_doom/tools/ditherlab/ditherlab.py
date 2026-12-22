@@ -42,7 +42,7 @@ def tone(l, gamma=0.55, black=0.02, white=0.75):
     """Doom is dark: lift shadows, clip highlights. On device this is baked into
     the luminance colormaps (34 light levels x 256 palette entries)."""
     l = np.clip((l - black) / (white - black), 0, 1)
-    return l ** gamma
+    return l**gamma
 
 
 def unsharp(l, amount=0.8):
@@ -52,6 +52,7 @@ def unsharp(l, amount=0.8):
 
 
 # ---------- threshold matrices ----------
+
 
 def bayer(n):
     m = np.array([[0]])
@@ -105,6 +106,7 @@ def ordered(l, m):
 
 # ---------- error diffusion (reference only) ----------
 
+
 def diffuse(l, kernel, div, serpentine=False):
     e = l.copy()
     out = np.zeros_like(l, bool)
@@ -153,8 +155,12 @@ def algos():
 
 
 def lcd(bits, scale):
-    img = np.where(bits[..., None], np.array(LCD_BG, np.uint8), np.array(LCD_FG, np.uint8))
-    return Image.fromarray(img.astype(np.uint8)).resize((W * scale, H * scale), Image.NEAREST)
+    img = np.where(
+        bits[..., None], np.array(LCD_BG, np.uint8), np.array(LCD_FG, np.uint8)
+    )
+    return Image.fromarray(img.astype(np.uint8)).resize(
+        (W * scale, H * scale), Image.NEAREST
+    )
 
 
 def main():
@@ -164,7 +170,10 @@ def main():
     n = len(data) // FRAME
     A = algos()
 
-    stills = [int(s) for s in os.environ.get("STILLS", "300,900,1800,2700,3600,4500").split(",")]
+    stills = [
+        int(s)
+        for s in os.environ.get("STILLS", "300,900,1800,2700,3600,4500").split(",")
+    ]
     for i in stills:
         rgb = load_frame(data, i)
         Image.fromarray(rgb).save(os.path.join(OUT, "stills", f"{i}_src.png"))
@@ -173,13 +182,20 @@ def main():
             lcd(fn(l), 4).save(os.path.join(OUT, "stills", f"{i}_{name}.png"))
         print("still", i, flush=True)
 
-    start, length, step = (int(v) for v in os.environ.get("CLIP", "780,210,2").split(","))
+    start, length, step = (
+        int(v) for v in os.environ.get("CLIP", "780,210,2").split(",")
+    )
     for name, fn in A.items():
         frames = []
         for i in range(start, min(start + length, n), step):
             frames.append(lcd(fn(tone(to_view(load_frame(data, i)))), 3))
-        frames[0].save(os.path.join(OUT, "clips", f"{name}.gif"), save_all=True,
-                       append_images=frames[1:], duration=int(1000 * step / 35), loop=0)
+        frames[0].save(
+            os.path.join(OUT, "clips", f"{name}.gif"),
+            save_all=True,
+            append_images=frames[1:],
+            duration=int(1000 * step / 35),
+            loop=0,
+        )
         print("clip", name, flush=True)
 
 

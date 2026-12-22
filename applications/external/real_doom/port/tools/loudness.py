@@ -31,12 +31,16 @@ def _high_shelf(f0, gain_db, rate):
     a = 10 ** (gain_db / 40)
     w0 = 2 * np.pi * f0 / rate
     cosw, alpha = np.cos(w0), np.sin(w0) / 2 * np.sqrt(2)
-    b = [a * ((a + 1) + (a - 1) * cosw + 2 * np.sqrt(a) * alpha),
-         -2 * a * ((a - 1) + (a + 1) * cosw),
-         a * ((a + 1) + (a - 1) * cosw - 2 * np.sqrt(a) * alpha)]
-    den = [(a + 1) - (a - 1) * cosw + 2 * np.sqrt(a) * alpha,
-           2 * ((a - 1) - (a + 1) * cosw),
-           (a + 1) - (a - 1) * cosw - 2 * np.sqrt(a) * alpha]
+    b = [
+        a * ((a + 1) + (a - 1) * cosw + 2 * np.sqrt(a) * alpha),
+        -2 * a * ((a - 1) + (a + 1) * cosw),
+        a * ((a + 1) + (a - 1) * cosw - 2 * np.sqrt(a) * alpha),
+    ]
+    den = [
+        (a + 1) - (a - 1) * cosw + 2 * np.sqrt(a) * alpha,
+        2 * ((a - 1) - (a + 1) * cosw),
+        (a + 1) - (a - 1) * cosw - 2 * np.sqrt(a) * alpha,
+    ]
     return np.array(b) / den[0], np.array(den) / den[0]
 
 
@@ -70,4 +74,6 @@ def loud(x, rate=RATE):
 
 
 def to_u8(x):
-    return np.clip(np.round(np.asarray(x) * 127 + 128), 0, 255).astype(np.uint8).tobytes()
+    return (
+        np.clip(np.round(np.asarray(x) * 127 + 128), 0, 255).astype(np.uint8).tobytes()
+    )

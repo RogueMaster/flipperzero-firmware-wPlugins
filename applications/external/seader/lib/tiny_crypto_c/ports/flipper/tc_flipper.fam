@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: Mistial Dev
+# SPDX-License-Identifier: GPL-2.0-or-later
+import hashlib
+import json
+
+
+def tiny_crypto(app_root):
+    """Use the selector output in the app root for both app and library."""
+    contents = (app_root / "manifest.json").read_text(encoding="utf-8")
+    header = (app_root / "tc_user_config.h").read_text(encoding="utf-8")
+    digest = hashlib.sha256(contents.encode("utf-8")).hexdigest()
+    if f'#define TC_MANIFEST_SHA256 "{digest}"' not in header.splitlines():
+        raise ValueError("tiny_crypto_c manifest mismatch. Regenerate the manifest and headers together.")
+    config = json.loads(contents)
+    # SCons accepts a tuple for each macro and its value.
+    defines = [tuple(pair) for pair in config["cdefines"]]
+    # F7 firmware uses the Arm short-enum ABI for the app and its libraries.
+    defines.append(("TC_EXPECTED_RESULT_BYTES", 1))
+    library = Lib(
+        name="tiny_crypto_c",
+        sources=config["sources"],
+        fap_include_paths=[*config["include_dirs"], "ports/flipper"],
+        cincludes=["."],
+    )
+    return defines, library

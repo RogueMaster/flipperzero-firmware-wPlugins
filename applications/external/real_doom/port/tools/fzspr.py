@@ -17,9 +17,12 @@ import struct
 
 
 def sprnames():
-    info = open(os.path.join(os.path.dirname(__file__), "..", "engine", "info.c"), encoding="latin-1").read()
-    block = info[info.index("sprnames[NUMSPRITES]"):]
-    return re.findall(r'"(\w{4})"', block[:block.index("};")])
+    info = open(
+        os.path.join(os.path.dirname(__file__), "..", "engine", "info.c"),
+        encoding="latin-1",
+    ).read()
+    block = info[info.index("sprnames[NUMSPRITES]") :]
+    return re.findall(r'"(\w{4})"', block[: block.index("};")])
 
 
 def sprite_frames(lump_names):
@@ -63,7 +66,9 @@ def sprite_frames(lump_names):
         for k in range(max(frames) + 1 if frames else 0):
             f = frames.get(k)
             assert f and f["rotate"] is not None, f"{name} frame {k}: no patches"
-            assert not f["rotate"] or -1 not in f["lump"], f"{name} frame {k}: missing rotations"
+            assert (
+                not f["rotate"] or -1 not in f["lump"]
+            ), f"{name} frame {k}: missing rotations"
             out.append(f)
         sprites.append(out)
     return sprites

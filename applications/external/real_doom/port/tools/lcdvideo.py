@@ -15,22 +15,31 @@ eye sees them: the screen calibration (gamma) made the steps look even.
 import argparse, subprocess, sys
 
 ap = argparse.ArgumentParser()
-ap.add_argument('dump')
-ap.add_argument('period', type=int)
-ap.add_argument('out')
-ap.add_argument('--step', type=int, default=2, help='every n-th frame (35 fps / 2 = the device on light maps)')
-ap.add_argument('--scale', type=int, default=6)
-ap.add_argument('--gif', help='also a GIF')
-ap.add_argument('--start', type=int, default=0)
-ap.add_argument('--gap', type=float, default=0.8, help='1: no visible pixel grid')
-ap.add_argument('--frames', type=int, default=0)
+ap.add_argument("dump")
+ap.add_argument("period", type=int)
+ap.add_argument("out")
+ap.add_argument(
+    "--step",
+    type=int,
+    default=2,
+    help="every n-th frame (35 fps / 2 = the device on light maps)",
+)
+ap.add_argument("--scale", type=int, default=6)
+ap.add_argument("--gif", help="also a GIF")
+ap.add_argument("--start", type=int, default=0)
+ap.add_argument("--gap", type=float, default=0.8, help="1: no visible pixel grid")
+ap.add_argument("--frames", type=int, default=0)
 a = ap.parse_args()
 
 BACKLIGHT = (255, 139, 41)  # the orange of the lit LCD
-INK = (34, 26, 18)          # a dark pixel on it
+INK = (34, 26, 18)  # a dark pixel on it
 
 
-P, S, GAP = a.period, a.scale, a.gap  # GAP: how much a dark pixel darkens the gap around it
+P, S, GAP = (
+    a.period,
+    a.scale,
+    a.gap,
+)  # GAP: how much a dark pixel darkens the gap around it
 colors = []  # per level: (pixel, gap)
 for level in range(256):
     f = min(level, P) / P
@@ -42,19 +51,42 @@ for level in range(256):
 # writes it so)
 WIDE = P > 15
 F = 128 * 64 if WIDE else 128 * 64 // 2
-data = open(a.dump, 'rb').read()
+data = open(a.dump, "rb").read()
 count = len(data) // F
 idx = list(range(a.start, count, a.step))
 if a.frames:
-    idx = idx[:a.frames]
+    idx = idx[: a.frames]
 W, H = 128 * S, 64 * S
 fps = 35 / a.step
 
-enc = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24',
-                        '-s', '%dx%d' % (W, H), '-r', '%g' % fps, '-i', '-',
-                        '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '18', a.out], stdin=subprocess.PIPE)
+enc = subprocess.Popen(
+    [
+        "ffmpeg",
+        "-y",
+        "-loglevel",
+        "error",
+        "-f",
+        "rawvideo",
+        "-pix_fmt",
+        "rgb24",
+        "-s",
+        "%dx%d" % (W, H),
+        "-r",
+        "%g" % fps,
+        "-i",
+        "-",
+        "-c:v",
+        "libx264",
+        "-pix_fmt",
+        "yuv420p",
+        "-crf",
+        "18",
+        a.out,
+    ],
+    stdin=subprocess.PIPE,
+)
 for i in idx:
-    fr = data[i * F:(i + 1) * F]
+    fr = data[i * F : (i + 1) * F]
     rows = []
     for y in range(64):
         line, gapline = bytearray(), bytearray()
@@ -67,13 +99,25 @@ for i in idx:
             line += px * (S - 1) + gap
             gapline += gap * S
         rows.append(bytes(line) * (S - 1) + bytes(gapline))
-    enc.stdin.write(b''.join(rows))
+    enc.stdin.write(b"".join(rows))
 enc.stdin.close()
 enc.wait()
-print('%d frames at %g fps -> %s' % (len(idx), fps, a.out))
+print("%d frames at %g fps -> %s" % (len(idx), fps, a.out))
 
 if a.gif:
-    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', a.out, '-vf',
-                    'scale=%d:%d:flags=neighbor,split[a][b];[a]palettegen=max_colors=32[p];[b][p]paletteuse=dither=none'
-                    % (W, H), a.gif], check=True)
-    print('->', a.gif)
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-y",
+            "-loglevel",
+            "error",
+            "-i",
+            a.out,
+            "-vf",
+            "scale=%d:%d:flags=neighbor,split[a][b];[a]palettegen=max_colors=32[p];[b][p]paletteuse=dither=none"
+            % (W, H),
+            a.gif,
+        ],
+        check=True,
+    )
+    print("->", a.gif)

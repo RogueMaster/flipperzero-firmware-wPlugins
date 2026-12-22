@@ -38,11 +38,9 @@
 #ifndef __STSTUFF_H__
 #define __STSTUFF_H__
 
-
 // Size of statusbar.
 
 #define ST_HEIGHT 32
-
 
 //
 // STATUS BAR
@@ -66,6 +64,5 @@ void ST_Start(void);
 
 // Called by startup code.
 void ST_Init(void);
-
 
 #endif

@@ -2,7 +2,7 @@
 #include "discovery.h"
 #include "traffic.h"
 
-#define FW_AUTO_SECONDS 60u
+#define FW_AUTO_SECONDS     60u
 #define FW_AUTO_DEADLINE_MS (2u * 60u * 60u * 1000u)
 typedef enum {
     FwAutoIdle,

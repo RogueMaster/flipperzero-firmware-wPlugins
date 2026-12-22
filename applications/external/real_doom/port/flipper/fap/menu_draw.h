@@ -7,8 +7,8 @@
 #include "../../platform/fz_menu.h"
 
 // Doom's small logo (FZUI, ui_res.h): 4 bits a pixel, 0 transparent
-#define MENU_LOGO_W 60
-#define MENU_LOGO_H 29
+#define MENU_LOGO_W     60
+#define MENU_LOGO_H     29
 #define MENU_LOGO_BYTES ((MENU_LOGO_W + 1) / 2 * MENU_LOGO_H)
 
 // the menu over a gray frame (128x64, a darkness level 0..period a pixel);

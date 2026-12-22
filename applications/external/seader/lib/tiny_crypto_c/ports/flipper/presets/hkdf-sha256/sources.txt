@@ -1,0 +1,4 @@
+src/common.c
+src/hkdf.c
+src/hash_core.c
+src/hash.c

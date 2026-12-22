@@ -39,9 +39,9 @@
 #include "r_defs.h"
 #include "d_player.h"
 
-#define USERANGE        (64*FRACUNIT)
-#define MELEERANGE      (64*FRACUNIT)
-#define MISSILERANGE    (32*64*FRACUNIT)
+#define USERANGE     (64 * FRACUNIT)
+#define MELEERANGE   (64 * FRACUNIT)
+#define MISSILERANGE (32 * 64 * FRACUNIT)
 
 boolean P_IsAttackRangeMeleeRange(void);
 
@@ -50,23 +50,21 @@ boolean P_TryMove(mobj_t __far* thing, fixed_t x, fixed_t y);
 // killough 8/9/98: extra argument for telefragging
 boolean P_TeleportMove(mobj_t __far* thing, fixed_t x, fixed_t y, boolean boss);
 boolean P_CheckSight(mobj_t __far* t1, mobj_t __far* t2);
-void    P_UseLines(player_t *player);
+void P_UseLines(player_t* player);
 
-fixed_t P_AimLineAttack(mobj_t __far*t1, angle_t angle, fixed_t distance);
+fixed_t P_AimLineAttack(mobj_t __far* t1, angle_t angle, fixed_t distance);
 
-void    P_LineAttack(mobj_t __far* t1, angle_t angle, fixed_t distance, fixed_t slope, int16_t damage);
-void    P_RadiusAttack(mobj_t __far* spot, mobj_t __far* source, int16_t damage);
+void P_LineAttack(mobj_t __far* t1, angle_t angle, fixed_t distance, fixed_t slope, int16_t damage);
+void P_RadiusAttack(mobj_t __far* spot, mobj_t __far* source, int16_t damage);
 boolean P_CheckPosition(mobj_t __far* thing, fixed_t x, fixed_t y);
 
-
 #if !defined FLIPPER_DOOM
-void    P_SetSecnodeFirstpoolToNull(void);
-void    P_DelSeclist(void);
-void    P_SetSeclist(msecnode_t __far* sectorList);
-void    P_CreateSecNodeList(mobj_t __far*);
+void P_SetSecnodeFirstpoolToNull(void);
+void P_DelSeclist(void);
+void P_SetSeclist(msecnode_t __far* sectorList);
+void P_CreateSecNodeList(mobj_t __far*);
 #endif
 
-
-void	P_MapEnd(void);
+void P_MapEnd(void);
 
 #endif // __P_MAP__

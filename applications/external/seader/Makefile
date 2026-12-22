@@ -10,7 +10,7 @@ asn1:
 build:
 	ufbt
 
-HOST_TEST_CFLAGS = -std=c11 -Wall -Wextra -Werror -DSEADER_HOST_TEST -DTC_USER_CONFIG=\"tc_user_config.h\" -DTC_EXPECTED_CONFIG_FINGERPRINT=0xd2617a47dbfd84d7ULL -Ilib/host_tests/vendor/munit -Ilib/host_tests -Ilib/asn1 -Ilib/tiny-crypto-c/src -I.
+HOST_TEST_CFLAGS = -std=c11 -Wall -Wextra -Werror -DSEADER_HOST_TEST -DTC_USER_CONFIG=\"tc_user_config.h\" -DTC_EXPECTED_CONFIG_FINGERPRINT=0xd2617a47dbfd84d7ULL -Ilib/host_tests/vendor/munit -Ilib/host_tests -Ilib/asn1 -Ilib/tiny_crypto_c/src -I.
 ASN1_TEST_CFLAGS = -std=c11 -Wall -Wextra -Werror -Wno-error=unused-function -Wno-error=unused-parameter -DASN_DISABLE_PER_SUPPORT -DASN_DISABLE_OER_SUPPORT -DASN_DISABLE_XER_SUPPORT -DASN_DISABLE_RANDOM_FILL -Ilib/host_tests/vendor/munit -Ilib/host_tests -Ilib/asn1 -Ilib/asn1_skeletons -I.
 
 test-vectors:
@@ -119,12 +119,12 @@ test-host: test-vectors test-uhf-scan-radio test-uhf-scan-plugin test-uhf-scan-m
 		lib/loclass/optimized_cipherutils.c \
 		lib/loclass/optimized_elite.c \
 		lib/loclass/optimized_ikeys.c \
-		lib/tiny-crypto-c/src/common.c \
-		lib/tiny-crypto-c/src/des_modes.c \
-		lib/tiny-crypto-c/src/des_mac.c \
-		lib/tiny-crypto-c/src/des_bindings.c \
-		lib/tiny-crypto-c/src/des.c \
-		lib/tiny-crypto-c/src/block_modes.c \
+		lib/tiny_crypto_c/src/common.c \
+		lib/tiny_crypto_c/src/des_modes.c \
+		lib/tiny_crypto_c/src/des_mac.c \
+		lib/tiny_crypto_c/src/des_bindings.c \
+		lib/tiny_crypto_c/src/des.c \
+		lib/tiny_crypto_c/src/block_modes.c \
 		-o build/host_tests/seader_tests
 	python3 tools/run_munit_gate.py build/host_tests/seader_tests
 

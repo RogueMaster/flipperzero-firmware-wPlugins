@@ -32,65 +32,50 @@
 
 #include "globdata.h"
 
-
 static int8_t st_palette;
 
-
-void ST_initPalette(void)
-{
+void ST_initPalette(void) {
     st_palette = -1;
 }
 
-
 // Palette indices.
 // For damage/bonus red-/gold-shifts
-#define STARTREDPALS            1
-#define STARTBONUSPALS          9
-#define NUMREDPALS              8
-#define NUMBONUSPALS            4
+#define STARTREDPALS   1
+#define STARTBONUSPALS 9
+#define NUMREDPALS     8
+#define NUMBONUSPALS   4
 // Radiation suit, green shift.
-#define RADIATIONPAL            13
+#define RADIATIONPAL   13
 
-
-void ST_doPaletteStuff(void)
-{
-    int8_t  palette;
+void ST_doPaletteStuff(void) {
+    int8_t palette;
     int16_t cnt = _g_player.damagecount;
 
-    if (_g_player.powers[pw_strength])
-    {
+    if(_g_player.powers[pw_strength]) {
         // slowly fade the berzerk out
         int16_t bzc = 12 - (_g_player.powers[pw_strength] >> 6);
-        if (bzc > cnt)
-            cnt = bzc;
+        if(bzc > cnt) cnt = bzc;
     }
 
-    if (cnt)
-    {
+    if(cnt) {
         palette = (cnt + 7) >> 3;
-        if (palette >= NUMREDPALS)
-            palette = NUMREDPALS - 1;
+        if(palette >= NUMREDPALS) palette = NUMREDPALS - 1;
 
         /* cph 2006/08/06 - if in the menu, reduce the red tint - navigating to
        * load a game can be tricky if the screen is all red */
-        if (_g_menuactive)
-            palette >>= 1;
+        if(_g_menuactive) palette >>= 1;
 
         palette += STARTREDPALS;
-    }
-    else if (_g_player.bonuscount)
-    {
+    } else if(_g_player.bonuscount) {
         palette = (_g_player.bonuscount + 7) >> 3;
-        if (palette >= NUMBONUSPALS)
-            palette = NUMBONUSPALS - 1;
+        if(palette >= NUMBONUSPALS) palette = NUMBONUSPALS - 1;
         palette += STARTBONUSPALS;
-    }
-    else if (_g_player.powers[pw_ironfeet] > 4 * 32 || _g_player.powers[pw_ironfeet] & 8)
+    } else if(_g_player.powers[pw_ironfeet] > 4 * 32 || _g_player.powers[pw_ironfeet] & 8)
         palette = RADIATIONPAL;
     else
         palette = 0;
 
-    if (palette != st_palette) {
+    if(palette != st_palette) {
         I_SetPalette(st_palette = palette);
     }
 }

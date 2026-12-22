@@ -36,39 +36,33 @@ typedef uint16_t segment_t;
 
 #else
 //32-bit
-#define D_MK_FP(s,o) (void*)((s<<4)+o)
-#define D_FP_SEG(p)  (((uint32_t)p)>>4)
-#define D_FP_OFF(p)  (((uint32_t)p)&15)
+#define D_MK_FP(s, o)     (void*)((s << 4) + o)
+#define D_FP_SEG(p)       (((uint32_t)p) >> 4)
+#define D_FP_OFF(p)       (((uint32_t)p) & 15)
 
 typedef uint32_t segment_t;
 #define SIZE_OF_SEGMENT_T 4
 
 #define __far
 
-#define _fmemcmp	memcmp
-#define _fmemcpy	memcpy
-#define _fmemset	memset
-#define _fstrcpy	strcpy
-#define _fstrlen	strlen
+#define _fmemcmp memcmp
+#define _fmemcpy memcpy
+#define _fmemset memset
+#define _fstrcpy strcpy
+#define _fstrlen strlen
 
 #endif
-
-
 
 #if defined __IA16_SYS_MSDOS
 //gcc-ia16
 #define _chain_intr(func) func()
 #endif
 
-
-
 #if defined __WATCOMC__
 #include <endian.h>
 #else
 #include <machine/endian.h>
 #endif
-
-
 
 #if defined __DJGPP__
 //DJGPP
@@ -78,34 +72,29 @@ typedef uint32_t segment_t;
 
 //DJGPP doesn't inline inp, outp and outpw,
 //but it does inline inportb, outportb and outportw
-#define inp(port)			inportb(port)
-#define outp(port,data)		outportb(port,data)
+#define inp(port)        inportb(port)
+#define outp(port, data) outportb(port, data)
 
 #define __interrupt
 
-#define replaceInterrupt(OldInt,NewInt,vector,handler)				\
-_go32_dpmi_get_protected_mode_interrupt_vector(vector, &OldInt);	\
-																	\
-NewInt.pm_selector = _go32_my_cs(); 								\
-NewInt.pm_offset = (int32_t)handler;								\
-_go32_dpmi_allocate_iret_wrapper(&NewInt);							\
-_go32_dpmi_set_protected_mode_interrupt_vector(vector, &NewInt)
+#define replaceInterrupt(OldInt, NewInt, vector, handler)            \
+    _go32_dpmi_get_protected_mode_interrupt_vector(vector, &OldInt); \
+                                                                     \
+    NewInt.pm_selector = _go32_my_cs();                              \
+    NewInt.pm_offset = (int32_t)handler;                             \
+    _go32_dpmi_allocate_iret_wrapper(&NewInt);                       \
+    _go32_dpmi_set_protected_mode_interrupt_vector(vector, &NewInt)
 
-#define restoreInterrupt(vector,OldInt,NewInt)						\
-_go32_dpmi_set_protected_mode_interrupt_vector(vector, &OldInt);	\
-_go32_dpmi_free_iret_wrapper(&NewInt);
+#define restoreInterrupt(vector, OldInt, NewInt)                     \
+    _go32_dpmi_set_protected_mode_interrupt_vector(vector, &OldInt); \
+    _go32_dpmi_free_iret_wrapper(&NewInt);
 
-#define _chain_intr(OldInt)		\
-asm								\
-(								\
-	"cli \n"					\
-	"pushfl \n"					\
-	"lcall *%0"					\
-	:							\
-	: "m" (OldInt.pm_offset)	\
-)
-
-
+#define _chain_intr(OldInt) \
+    asm("cli \n"            \
+        "pushfl \n"         \
+        "lcall *%0"         \
+        :                   \
+        : "m"(OldInt.pm_offset))
 
 #else
 //Watcom and gcc-ia16
@@ -116,13 +105,11 @@ asm								\
 #define int86 int386
 #endif
 
-#define replaceInterrupt(OldInt,NewInt,vector,handler)	\
-OldInt = _dos_getvect(vector);							\
-_dos_setvect(vector, handler)
+#define replaceInterrupt(OldInt, NewInt, vector, handler) \
+    OldInt = _dos_getvect(vector);                        \
+    _dos_setvect(vector, handler)
 
-#define restoreInterrupt(vector,OldInt,NewInt)	_dos_setvect(vector,OldInt)
-
-
+#define restoreInterrupt(vector, OldInt, NewInt) _dos_setvect(vector, OldInt)
 
 #endif
 

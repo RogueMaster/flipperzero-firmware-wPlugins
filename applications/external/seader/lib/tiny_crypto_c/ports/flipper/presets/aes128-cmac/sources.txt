@@ -1,0 +1,5 @@
+src/common.c
+src/aes.c
+src/aes_cmac.c
+src/aes_mac.c
+src/mac_core.c

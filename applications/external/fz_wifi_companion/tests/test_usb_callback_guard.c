@@ -4,12 +4,12 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#define CHECK(condition)                                                                           \
-    do {                                                                                           \
-        if(!(condition)) {                                                                         \
-            fprintf(stderr, "line %d: %s\n", __LINE__, #condition);                                \
-            exit(1);                                                                               \
-        }                                                                                          \
+#define CHECK(condition)                                            \
+    do {                                                            \
+        if(!(condition)) {                                          \
+            fprintf(stderr, "line %d: %s\n", __LINE__, #condition); \
+            exit(1);                                                \
+        }                                                           \
     } while(0)
 
 typedef struct {
@@ -33,8 +33,12 @@ static FuriHalUsbInterface* current;
 static bool locked, refuse;
 static unsigned changes, locks;
 
-FuriHalUsbInterface* furi_hal_usb_get_config(void) { return current; }
-bool furi_hal_usb_is_locked(void) { return locked; }
+FuriHalUsbInterface* furi_hal_usb_get_config(void) {
+    return current;
+}
+bool furi_hal_usb_is_locked(void) {
+    return locked;
+}
 void furi_hal_usb_lock(void) {
     CHECK(!locked && !irq_depth);
     locked = true;
@@ -46,10 +50,8 @@ void furi_hal_usb_unlock(void) {
 }
 bool furi_hal_usb_set_config(FuriHalUsbInterface* mode, void* context) {
     CHECK(!context && !irq_depth);
-    if(locked || refuse)
-        return false;
-    if(current != mode)
-        ++changes;
+    if(locked || refuse) return false;
+    if(current != mode) ++changes;
     current = mode;
     return true;
 }
@@ -120,11 +122,12 @@ static CdcCallbacks callbacks_b = {.tx_ep_callback = tx_b, .state_callback = sta
 static void dispatch(void) {
     if(!irq_depth && pending) {
         pending = false;
-        if(installed && installed->tx_ep_callback)
-            installed->tx_ep_callback(installed_context);
+        if(installed && installed->tx_ep_callback) installed->tx_ep_callback(installed_context);
     }
 }
-unsigned test_critical_enter(void) { return irq_depth++; }
+unsigned test_critical_enter(void) {
+    return irq_depth++;
+}
 void test_critical_exit(unsigned previous) {
     CHECK(irq_depth == previous + 1);
     irq_depth = previous;

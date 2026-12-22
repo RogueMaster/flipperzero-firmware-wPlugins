@@ -12,7 +12,11 @@ typedef enum {
     FwTrafficCancelled,
     FwTrafficError
 } FwTrafficPhase;
-typedef enum { FwTrafficNoFailure, FwTrafficFault, FwTrafficPmfRequired } FwTrafficFailure;
+typedef enum {
+    FwTrafficNoFailure,
+    FwTrafficFault,
+    FwTrafficPmfRequired
+} FwTrafficFailure;
 typedef struct {
     void* context;
     bool (*open)(void*); /* One uniquely named PCAP for the entire workflow. */
@@ -43,8 +47,14 @@ typedef struct {
 } FwTraffic;
 void fw_traffic_init(FwTraffic*, FwRecorder*, FwTrafficIo);
 bool fw_traffic_active(const FwTraffic*);
-bool fw_traffic_start(FwTraffic*, const char* bssid, uint8_t channel, const char* client,
-                      uint32_t seconds, uint32_t epoch, uint32_t now);
+bool fw_traffic_start(
+    FwTraffic*,
+    const char* bssid,
+    uint8_t channel,
+    const char* client,
+    uint32_t seconds,
+    uint32_t epoch,
+    uint32_t now);
 void fw_traffic_tick(FwTraffic*, uint32_t now, bool board_ready);
 void fw_traffic_stop(FwTraffic*);
 void fw_traffic_fault(FwTraffic*, const char* reason);

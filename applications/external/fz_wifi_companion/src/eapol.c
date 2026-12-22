@@ -6,12 +6,10 @@ static uint32_t le32(const uint8_t* p) {
     return (uint32_t)p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24;
 }
 static bool address(const char* text, uint8_t mac[6]) {
-    if(!fw_mac(text))
-        return false;
+    if(!fw_mac(text)) return false;
     for(unsigned i = 0; i < 6; ++i) {
         unsigned byte;
-        if(sscanf(text + i * 3, "%2x", &byte) != 1)
-            return false;
+        if(sscanf(text + i * 3, "%2x", &byte) != 1) return false;
         mac[i] = (uint8_t)byte;
     }
     return true;
@@ -29,8 +27,7 @@ static unsigned bits(unsigned mask) {
     return n;
 }
 static void packet(FwEapol* e) {
-    if(e->length < 15 + 24)
-        return;
+    if(e->length < 15 + 24) return;
     const uint8_t* p = e->packet + 15;
     size_t n = e->length - 15;
     unsigned fc = p[0] | (unsigned)p[1] << 8;
@@ -46,13 +43,11 @@ static void packet(FwEapol* e) {
         return;
     size_t header = 24;
     if(subtype & 8) {
-        if(n < 26 || (p[24] & 0x80))
-            return; /* A-MSDU has a different layout. */
+        if(n < 26 || (p[24] & 0x80)) return; /* A-MSDU has a different layout. */
         header += 2 + ((fc & 0x8000) ? 4 : 0);
     }
     static const uint8_t llc[] = {0xaa, 0xaa, 3, 0, 0, 0, 0x88, 0x8e};
-    if(n < header + 8 + 99 || memcmp(p + header, llc, sizeof(llc)))
-        return;
+    if(n < header + 8 + 99 || memcmp(p + header, llc, sizeof(llc))) return;
     p += header + 8;
     n -= header + 8;
     unsigned body = (unsigned)p[2] << 8 | p[3];
@@ -60,24 +55,20 @@ static void packet(FwEapol* e) {
        body > n - 4 || ((unsigned)p[97] << 8 | p[98]) != body - 95)
         return;
     unsigned flags = (unsigned)p[5] << 8 | p[6];
-    if(!(flags & 8) || (flags & 0xc00) || !(flags & 7) || (flags & 7) > 3)
-        return;
+    if(!(flags & 8) || (flags & 0xc00) || !(flags & 7) || (flags & 7) > 3) return;
     bool ack = (flags & 0x80) != 0, mic = (flags & 0x100) != 0, secure = (flags & 0x200) != 0;
-    unsigned bit = ack && !mic && !secure   ? 1
-                   : !ack && mic && !secure ? 2
-                   : ack && mic && secure   ? 4
-                   : !ack && mic && secure  ? 8
-                                            : 0;
-    if(!bit || (ack != (direction == 2)))
-        return;
+    unsigned bit = ack && !mic && !secure ? 1 :
+                   !ack && mic && !secure ? 2 :
+                   ack && mic && secure   ? 4 :
+                   !ack && mic && secure  ? 8 :
+                                            0;
+    if(!bit || (ack != (direction == 2))) return;
     unsigned index;
     for(index = 0; index < e->count; ++index)
-        if(!memcmp(station, e->stations[index].mac, 6))
-            break;
+        if(!memcmp(station, e->stations[index].mac, 6)) break;
     if(index == e->count) {
         if(e->count == FW_EAPOL_CLIENTS) {
-            if(e->overflow != UINT32_MAX)
-                ++e->overflow;
+            if(e->overflow != UINT32_MAX) ++e->overflow;
             return;
         }
         memcpy(e->stations[index].mac, station, 6);
@@ -91,22 +82,23 @@ static void packet(FwEapol* e) {
         s->descriptor_type = p[4];
         s->descriptor_version = (uint8_t)(flags & 7);
     }
-    if(bits(e->stations[index].mask) > bits(e->stations[e->best].mask))
-        e->best = index;
+    if(bits(e->stations[index].mask) > bits(e->stations[e->best].mask)) e->best = index;
 }
 bool fw_eapol_feed(FwEapol* e, const uint8_t* bytes, size_t size) {
     for(size_t i = 0; i < size; ++i) {
         if(e->phase == 2) {
-            if(e->used >= sizeof(e->packet) || e->used >= e->length)
-                return false;
+            if(e->used >= sizeof(e->packet) || e->used >= e->length) return false;
             e->packet[e->used++] = bytes[i];
             if(e->used == e->length) {
                 packet(e);
                 ++e->records;
                 if(e->observe)
-                    e->observe(e->context, e->packet + 15, e->length - 15,
-                               (uint64_t)le32(e->header) * 1000000 + le32(e->header + 4),
-                               e->records);
+                    e->observe(
+                        e->context,
+                        e->packet + 15,
+                        e->length - 15,
+                        (uint64_t)le32(e->header) * 1000000 + le32(e->header + 4),
+                        e->records);
                 e->used = 0;
                 e->phase = 1;
             }
@@ -127,11 +119,12 @@ bool fw_eapol_feed(FwEapol* e, const uint8_t* bytes, size_t size) {
     }
     return true;
 }
-unsigned fw_eapol_mask(const FwEapol* e) { return e->count ? e->stations[e->best].mask : 0; }
+unsigned fw_eapol_mask(const FwEapol* e) {
+    return e->count ? e->stations[e->best].mask : 0;
+}
 void fw_eapol_client(const FwEapol* e, char mac[18]) {
     mac[0] = 0;
-    if(!e->count)
-        return;
+    if(!e->count) return;
     const uint8_t* p = e->stations[e->best].mac;
     snprintf(mac, 18, "%02X:%02X:%02X:%02X:%02X:%02X", p[0], p[1], p[2], p[3], p[4], p[5]);
 }

@@ -26,7 +26,7 @@ retail_log_defines = (
 )
 
 app_root = Path(app_manifest_path).parent
-tc_helper = app_root / "lib/tiny-crypto-c/ports/flipper/tc_flipper.fam"
+tc_helper = app_root / "lib/tiny_crypto_c/ports/flipper/tc_flipper.fam"
 tc_scope = {"Lib": Lib}
 exec(tc_helper.read_text(encoding="utf-8"), tc_scope)
 tc_defines, tc_library = tc_scope["tiny_crypto"](app_root)
@@ -136,7 +136,7 @@ App(
         Lib(
             name="loclass",
             cflags=["-Os"],
-            fap_include_paths=[".", "../tiny-crypto-c/src"],
+            fap_include_paths=[".", "../tiny_crypto_c/src"],
             cincludes=["."],
         ),
         tc_library,

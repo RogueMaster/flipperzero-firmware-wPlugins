@@ -46,80 +46,71 @@
 
 #include "globdata.h"
 
-static mobj_t __far* P_TeleportDestination(const line_t __far* line)
-{
-  int16_t i;
-  for (i = -1; (i = P_FindSectorFromLineTag(line, i)) >= 0;) {
-    thinker_t __far* th = NULL;
-    while ((th = P_NextThinker(th)) != NULL)
-      if (P_IsThink(th, P_MobjThinker)) {
-        mobj_t __far* m = (mobj_t __far*)th;
-        if (m->type == MT_TELEPORTMAN  &&
-            SS_SECTOR(MOBJ_SS(m))-_g_sectors == i)
-            return m;
-      }
-  }
-  return NULL;
+static mobj_t __far* P_TeleportDestination(const line_t __far* line) {
+    int16_t i;
+    for(i = -1; (i = P_FindSectorFromLineTag(line, i)) >= 0;) {
+        thinker_t __far* th = NULL;
+        while((th = P_NextThinker(th)) != NULL)
+            if(P_IsThink(th, P_MobjThinker)) {
+                mobj_t __far* m = (mobj_t __far*)th;
+                if(m->type == MT_TELEPORTMAN && SS_SECTOR(MOBJ_SS(m)) - _g_sectors == i) return m;
+            }
+    }
+    return NULL;
 }
 //
 // TELEPORTATION
 //
 
-boolean EV_Teleport(const line_t __far* line, int16_t side, mobj_t __far* thing)
-{
-  mobj_t    __far* m;
+boolean EV_Teleport(const line_t __far* line, int16_t side, mobj_t __far* thing) {
+    mobj_t __far* m;
 
-  // don't teleport missiles
-  // Don't teleport if hit back of line,
-  //  so you can get out of teleporter.
-  if (side || thing->flags & MF_MISSILE)
-    return false;
+    // don't teleport missiles
+    // Don't teleport if hit back of line,
+    //  so you can get out of teleporter.
+    if(side || thing->flags & MF_MISSILE) return false;
 
-  // killough 1/31/98: improve performance by using
-  // P_FindSectorFromLineTag instead of simple linear search.
+    // killough 1/31/98: improve performance by using
+    // P_FindSectorFromLineTag instead of simple linear search.
 
-  if ((m = P_TeleportDestination(line)) != NULL)
-        {
-          fixed_t oldx = thing->x, oldy = thing->y, oldz = thing->z;
-          player_t *player = P_MobjIsPlayer(thing);
+    if((m = P_TeleportDestination(line)) != NULL) {
+        fixed_t oldx = thing->x, oldy = thing->y, oldz = thing->z;
+        player_t* player = P_MobjIsPlayer(thing);
 
-          // killough 5/12/98: exclude voodoo dolls:
-          if (player && player->mo != thing)
-            player = NULL;
+        // killough 5/12/98: exclude voodoo dolls:
+        if(player && player->mo != thing) player = NULL;
 
-          if (!P_TeleportMove(thing, m->x, m->y, false)) /* killough 8/9/98 */
+        if(!P_TeleportMove(thing, m->x, m->y, false)) /* killough 8/9/98 */
             return false;
 
-          thing->z = thing->floorz;
+        thing->z = thing->floorz;
 
-          if (player)
-            player->viewz = thing->z + player->viewheight;
+        if(player) player->viewz = thing->z + player->viewheight;
 
-          // spawn teleport fog and emit sound at source
-          S_StartSound(P_SpawnMobj(oldx, oldy, oldz, MT_TFOG), sfx_telept);
+        // spawn teleport fog and emit sound at source
+        S_StartSound(P_SpawnMobj(oldx, oldy, oldz, MT_TFOG), sfx_telept);
 
-          // spawn teleport fog and emit sound at destination
-          S_StartSound(P_SpawnMobj(m->x + 20*finecosine(m->angle>>ANGLETOFINESHIFT),
-                                   m->y + 20*finesine(  m->angle>>ANGLETOFINESHIFT),
-                                   thing->z, MT_TFOG),
-                       sfx_telept);
+        // spawn teleport fog and emit sound at destination
+        S_StartSound(
+            P_SpawnMobj(
+                m->x + 20 * finecosine(m->angle >> ANGLETOFINESHIFT),
+                m->y + 20 * finesine(m->angle >> ANGLETOFINESHIFT),
+                thing->z,
+                MT_TFOG),
+            sfx_telept);
 
-    /* don't move for a bit
+        /* don't move for a bit
      * cph - DEMOSYNC - BOOM had (player) here? */
-          if (P_MobjIsPlayer(thing))
-            thing->reactiontime = 18;
+        if(P_MobjIsPlayer(thing)) thing->reactiontime = 18;
 
-          thing->angle = m->angle;
+        thing->angle = m->angle;
 
-          thing->momx = thing->momy = thing->momz = 0;
+        thing->momx = thing->momy = thing->momz = 0;
 
-    /* killough 10/98: kill all bobbing momentum too */
-    if (player)
-      player->momx = player->momy = 0;
+        /* killough 10/98: kill all bobbing momentum too */
+        if(player) player->momx = player->momy = 0;
 
-
-
-          return true;
-        }
-  return false;
+        return true;
+    }
+    return false;
 }

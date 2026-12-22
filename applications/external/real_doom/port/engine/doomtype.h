@@ -51,23 +51,25 @@
 #ifdef __cplusplus
 typedef bool boolean;
 #else
-typedef enum {false, true} boolean;
+typedef enum {
+    false,
+    true
+} boolean;
 #endif
 typedef uint8_t byte;
 #endif
 
 //e6y
 #ifndef MAX
-#define MAX(a,b) ((a)>(b)?(a):(b))
+#define MAX(a, b) ((a) > (b) ? (a) : (b))
 #endif
 #ifndef MIN
-#define MIN(a,b) ((a)<(b)?(a):(b))
+#define MIN(a, b) ((a) < (b) ? (a) : (b))
 #endif
-
 
 #ifdef __GNUC__
 #define CONSTFUNC __attribute__((const))
-#define PUREFUNC __attribute__((pure))
+#define PUREFUNC  __attribute__((pure))
 #else
 #define CONSTFUNC
 #define PUREFUNC

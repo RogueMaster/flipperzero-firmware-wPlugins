@@ -4,13 +4,13 @@
 #include <string.h>
 
 static unsigned checks;
-#define CHECK(x)                                                                                   \
-    do {                                                                                           \
-        ++checks;                                                                                  \
-        if(!(x)) {                                                                                 \
-            fprintf(stderr, "%d: %s\n", __LINE__, #x);                                             \
-            exit(1);                                                                               \
-        }                                                                                          \
+#define CHECK(x)                                       \
+    do {                                               \
+        ++checks;                                      \
+        if(!(x)) {                                     \
+            fprintf(stderr, "%d: %s\n", __LINE__, #x); \
+            exit(1);                                   \
+        }                                              \
     } while(0)
 static FwBatch b;
 static FwAuto a;
@@ -107,10 +107,19 @@ static void init(unsigned count) {
     fw_auto_init(&a, &d, &t, (FwAutoIo){NULL, auto_begin, auto_save, filename});
     fw_batch_init(&b, &a, (FwBatchIo){NULL, begin, save, report, send});
 }
-static void tick(void) { fw_batch_tick(&b, ++now, ready); }
+static void tick(void) {
+    fw_batch_tick(&b, ++now, ready);
+}
 static void start(uint32_t mask) {
-    CHECK(fw_batch_start(&b, mask, d.aps_generation, FW_BATCH_AP_DEFAULT_MS, FW_BATCH_DEFAULT_MS,
-                         1792938612, now, ready));
+    CHECK(fw_batch_start(
+        &b,
+        mask,
+        d.aps_generation,
+        FW_BATCH_AP_DEFAULT_MS,
+        FW_BATCH_DEFAULT_MS,
+        1792938612,
+        now,
+        ready));
     CHECK(b.phase == FwBatchNext && checkpoints == 1 && sends == 0);
     tick();
     CHECK(b.phase == FwBatchRefresh && !strcmp(last, "status"));
@@ -145,9 +154,9 @@ static void result(FwAutoPhase phase) {
     a.phase = phase;
     a.report_open = false;
     a.report_ok = true;
-    a.end = phase == FwAutoSuccess      ? FwAutoEndValid
-            : phase == FwAutoIncomplete ? FwAutoEndExhausted
-                                        : FwAutoEndFault;
+    a.end = phase == FwAutoSuccess    ? FwAutoEndValid :
+            phase == FwAutoIncomplete ? FwAutoEndExhausted :
+                                        FwAutoEndFault;
     a.count = a.completed = 1;
     a.saved = 1;
     a.clients[0].outcome = phase == FwAutoSuccess ? FwAutoFound : FwAutoMiss;
@@ -202,8 +211,7 @@ static void happy(void) {
         CHECK(b.phase == FwBatchDrain);
         advance();
         CHECK(b.entries[i].outcome == FwBatchNotRediscovered);
-        if(i < 31)
-            tick();
+        if(i < 31) tick();
     }
     CHECK(b.completed == 32 && b.phase == FwBatchDone && finals == 1);
 }
@@ -298,24 +306,18 @@ static void stop_and_limits(void) {
     for(unsigned stage = 0; stage < 6; ++stage) {
         init(2);
         start(3);
-        if(stage >= 1)
-            refreshed(2, 1);
-        if(stage >= 2)
-            selected();
-        if(stage >= 3)
-            result(FwAutoSuccess);
-        if(stage >= 4)
-            idle_check();
-        if(stage == 5)
-            idle_reply("STATUS radio=idle");
+        if(stage >= 1) refreshed(2, 1);
+        if(stage >= 2) selected();
+        if(stage >= 3) result(FwAutoSuccess);
+        if(stage >= 4) idle_check();
+        if(stage == 5) idle_reply("STATUS radio=idle");
         fw_batch_stop(&b, now);
         if(d.phase != FwDiscoverIdle) {
             d.phase = FwDiscoverIdle;
             d.result = FwDiscoverCancelled;
         }
         ready = true;
-        if(b.phase != FwBatchIdleCheck)
-            idle_check();
+        if(b.phase != FwBatchIdleCheck) idle_check();
         idle_reply("STATUS radio=idle");
         CHECK(b.phase == FwBatchStopped && fw_batch_count(&b, FwBatchNotRun) == 1);
         unsigned sent = sends;
@@ -451,8 +453,7 @@ static void failures(void) {
         selected();
         result(FwAutoSuccess);
         idle_check();
-        if(bad == 0)
-            idle_reply("STATUS radio=capture");
+        if(bad == 0) idle_reply("STATUS radio=capture");
         if(bad == 1) {
             fw_batch_prompt(&b);
             ready = true;
@@ -488,8 +489,7 @@ static void failures(void) {
     CHECK(b.failed && b.current == 0 && b.entries[1].outcome == FwBatchNotRun);
     fail_checkpoint = false;
     ready = true;
-    if(b.phase != FwBatchIdleCheck)
-        idle_check();
+    if(b.phase != FwBatchIdleCheck) idle_check();
     idle_reply("STATUS radio=idle");
     CHECK(b.phase == FwBatchError);
     init(1);
@@ -590,8 +590,9 @@ static void typed_pmf(void) {
     r.info.id = 1;
     strcpy(t.client, "02:00:00:00:01:01");
     fw_traffic_line(
-        &t, "DEAUTH supported=1 capture=1 request=1 client=02:00:00:00:01:01 attempted=2 "
-            "accepted=2 error=0 limit=6 state=cancelled reason=pmf_required pmf_ap=required");
+        &t,
+        "DEAUTH supported=1 capture=1 request=1 client=02:00:00:00:01:01 attempted=2 "
+        "accepted=2 error=0 limit=6 state=cancelled reason=pmf_required pmf_ap=required");
     CHECK(t.failed && t.failure == FwTrafficPmfRequired && t.reply_seen);
     init(1);
     t.phase = FwTrafficRunning;
@@ -599,38 +600,43 @@ static void typed_pmf(void) {
     r.info.id = 2;
     strcpy(t.client, "02:00:00:00:01:01");
     fw_traffic_line(
-        &t, "DEAUTH supported=1 capture=1 request=1 client=02:00:00:00:01:01 attempted=2 "
-            "accepted=2 error=0 limit=6 state=cancelled reason=pmf_required pmf_ap=required");
+        &t,
+        "DEAUTH supported=1 capture=1 request=1 client=02:00:00:00:01:01 attempted=2 "
+        "accepted=2 error=0 limit=6 state=cancelled reason=pmf_required pmf_ap=required");
     CHECK(t.failed && t.failure == FwTrafficFault);
 }
 static void terminal_ownership(void) {
     init(1);
-    const char* blocked[] = {"reset",
-                             "wifi scan active",
-                             "target select 1",
-                             "deauth once 2",
-                             "sd capture 60",
-                             "sd epoch 0",
-                             "sd ls",
-                             "sd log off",
-                             "capture discard",
-                             "help",
-                             "show",
-                             "status"};
+    const char* blocked[] = {
+        "reset",
+        "wifi scan active",
+        "target select 1",
+        "deauth once 2",
+        "sd capture 60",
+        "sd epoch 0",
+        "sd ls",
+        "sd log off",
+        "capture discard",
+        "help",
+        "show",
+        "status"};
     for(unsigned phase = FwBatchIdle; phase <= FwBatchError; ++phase) {
         b.phase = (FwBatchPhase)phase;
         bool active = phase >= FwBatchNext && phase <= FwBatchIdleCheck;
         for(unsigned i = 0; i < sizeof(blocked) / sizeof(blocked[0]); ++i)
-            CHECK(fw_batch_command(&b, blocked[i]) ==
-                  (active ? FwBatchCommandBusy : FwBatchCommandPass));
+            CHECK(
+                fw_batch_command(&b, blocked[i]) ==
+                (active ? FwBatchCommandBusy : FwBatchCommandPass));
         const char* stop[] = {"stop", "capture stop", "sd stop"};
         for(unsigned i = 0; i < 3; ++i)
-            CHECK(fw_batch_command(&b, stop[i]) ==
-                  (active ? FwBatchCommandStop : FwBatchCommandPass));
+            CHECK(
+                fw_batch_command(&b, stop[i]) ==
+                (active ? FwBatchCommandStop : FwBatchCommandPass));
         const char* local[] = {"sd", "sd help", "sd --help", "sd info", "sd status"};
         for(unsigned i = 0; i < 5; ++i)
-            CHECK(fw_batch_command(&b, local[i]) ==
-                  (active ? FwBatchCommandLocal : FwBatchCommandPass));
+            CHECK(
+                fw_batch_command(&b, local[i]) ==
+                (active ? FwBatchCommandLocal : FwBatchCommandPass));
         CHECK(fw_batch_command(&b, "") == (active ? FwBatchCommandEmpty : FwBatchCommandPass));
     }
     CHECK(sends == 0); /* Routing a terminal command is never itself a radio command. */

@@ -1,0 +1,6 @@
+src/common.c
+src/des_modes.c
+src/des_mac.c
+src/des_bindings.c
+src/des.c
+src/block_modes.c

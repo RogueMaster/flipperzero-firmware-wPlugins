@@ -39,46 +39,47 @@
 #include "r_defs.h"
 
 /* mapblocks are used to check movement against lines and things */
-#define MAPBLOCKUNITS   128
-#define MAPBLOCKSIZE    (MAPBLOCKUNITS*FRACUNIT)
-#define MAPBTOFRAC      7
-#define MAPBLOCKSHIFT   (FRACBITS+MAPBTOFRAC)
+#define MAPBLOCKUNITS 128
+#define MAPBLOCKSIZE  (MAPBLOCKUNITS * FRACUNIT)
+#define MAPBTOFRAC    7
+#define MAPBLOCKSHIFT (FRACBITS + MAPBTOFRAC)
 
-#define PT_ADDLINES     1
-#define PT_ADDTHINGS    2
+#define PT_ADDLINES  1
+#define PT_ADDTHINGS 2
 
-
-typedef struct
-{
-  fixed_t     x;
-  fixed_t     y;
-  fixed_t     dx;
-  fixed_t     dy;
+typedef struct {
+    fixed_t x;
+    fixed_t y;
+    fixed_t dx;
+    fixed_t dy;
 } divline_t;
 
 typedef struct {
-  fixed_t     frac;           /* along trace line */
-  boolean     isaline;
-  union
-  {
-    mobj_t __far* thing;
-    line_t __far* line;
-  } d;
+    fixed_t frac; /* along trace line */
+    boolean isaline;
+    union {
+        mobj_t __far* thing;
+        line_t __far* line;
+    } d;
 } intercept_t;
 
+typedef boolean (*traverser_t)(intercept_t* in);
 
-typedef boolean (*traverser_t)(intercept_t *in);
+fixed_t CONSTFUNC P_AproxDistance(fixed_t dx, fixed_t dy);
+int16_t P_PointOnLineSide(fixed_t x, fixed_t y, const line_t __far* line);
+int16_t P_BoxOnLineSide(const fixed_t* tmbox, const line_t __far* ld);
 
-fixed_t CONSTFUNC P_AproxDistance (fixed_t dx, fixed_t dy);
-int16_t     P_PointOnLineSide (fixed_t x, fixed_t y, const line_t __far* line);
-int16_t     P_BoxOnLineSide (const fixed_t *tmbox, const line_t __far* ld);
-
-void    P_LineOpening(const line_t __far* linedef);
-void    P_UnsetThingPosition(mobj_t __far* thing);
-void    P_SetThingPosition(mobj_t __far* thing);
-boolean P_BlockLinesIterator (int16_t x, int16_t y, boolean func(line_t __far*));
+void P_LineOpening(const line_t __far* linedef);
+void P_UnsetThingPosition(mobj_t __far* thing);
+void P_SetThingPosition(mobj_t __far* thing);
+boolean P_BlockLinesIterator(int16_t x, int16_t y, boolean func(line_t __far*));
 boolean P_BlockThingsIterator(int16_t x, int16_t y, boolean func(mobj_t __far*));
-boolean P_PathTraverse(fixed_t x1, fixed_t y1, fixed_t x2, fixed_t y2,
-                       int16_t flags, boolean trav(intercept_t *));
+boolean P_PathTraverse(
+    fixed_t x1,
+    fixed_t y1,
+    fixed_t x2,
+    fixed_t y2,
+    int16_t flags,
+    boolean trav(intercept_t*));
 
-#endif  /* __P_MAPUTL__ */
+#endif /* __P_MAPUTL__ */

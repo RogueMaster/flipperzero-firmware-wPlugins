@@ -29,8 +29,14 @@ GAP_SIZE = 104 * 1024
 RAM_LINK, RAM_LINK_SIZE = 0x10000000, 128 * 1024
 MAGIC = 0x4D4F4F44
 # the loader refuses an image for another API version: take it from fz_api.h
-API_VERSION = int(re.search(r"#define FZ_API_VERSION (\d+)", open(
-    os.path.join(os.path.dirname(__file__), "..", "flipper", "fz_api.h")).read()).group(1))
+API_VERSION = int(
+    re.search(
+        r"#define FZ_API_VERSION (\d+)",
+        open(
+            os.path.join(os.path.dirname(__file__), "..", "flipper", "fz_api.h")
+        ).read(),
+    ).group(1)
+)
 
 R_ARM_ABS32 = 2
 ABSOLUTE = {R_ARM_ABS32, 43, 44, 47, 48}  # ABS32, MOVW/MOVT (ARM and Thumb)
@@ -46,11 +52,19 @@ def main(elf_path, flash_path, out_path):
     symtab = elf.get_section_by_name(".symtab")
     sym = {s.name: s["st_value"] for s in symtab.iter_symbols() if s.name}
 
-    ram_start, data_end, bss_end = sym["__ram_start"], sym["__data_end"], sym["__bss_end"]
+    ram_start, data_end, bss_end = (
+        sym["__ram_start"],
+        sym["__data_end"],
+        sym["__bss_end"],
+    )
     ram_load = sym["__ram_load"]
     got = sym.get("_GLOBAL_OFFSET_TABLE_", ram_start)
 
-    flash_secs = {s.name for s in elf.iter_sections() if s["sh_flags"] & 2 and not in_ram(s["sh_addr"]) and s["sh_addr"]}
+    flash_secs = {
+        s.name
+        for s in elf.iter_sections()
+        if s["sh_flags"] & 2 and not in_ram(s["sh_addr"]) and s["sh_addr"]
+    }
     errors, data_relocs = [], []
     for rs in elf.iter_sections():
         if not isinstance(rs, RelocationSection):
@@ -60,11 +74,17 @@ def main(elf_path, flash_path, out_path):
             s = symtab.get_symbol(r["r_info_sym"])
             value = s["st_value"]
             if s["st_info"]["type"] == "STT_SECTION":
-                value = elf.get_section(s["st_shndx"])["sh_addr"] if isinstance(s["st_shndx"], int) else 0
+                value = (
+                    elf.get_section(s["st_shndx"])["sh_addr"]
+                    if isinstance(s["st_shndx"], int)
+                    else 0
+                )
             if r["r_info_type"] not in ABSOLUTE or not in_ram(value):
                 continue
             if target.name in flash_secs:
-                errors.append(f"{target.name}+{r['r_offset'] - target['sh_addr']:#x}: absolute reference to RAM symbol '{s.name or target.name}'")
+                errors.append(
+                    f"{target.name}+{r['r_offset'] - target['sh_addr']:#x}: absolute reference to RAM symbol '{s.name or target.name}'"
+                )
             elif in_ram(target["sh_addr"]) and r["r_info_type"] == R_ARM_ABS32:
                 data_relocs.append(r["r_offset"] - ram_start)
 
@@ -100,15 +120,36 @@ def main(elf_path, flash_path, out_path):
     # loader writes it there); crc32 is of the image as it is, the zeros
     lum = sym["fz_lum"] - IMAGE_ADDRESS
     lum_size = 256 + 34 * 64
-    assert lum % 8 == 0 and body[lum - HEADER_SIZE:lum - HEADER_SIZE + lum_size] == bytes(lum_size), "fz_lum"
+    assert lum % 8 == 0 and body[
+        lum - HEADER_SIZE : lum - HEADER_SIZE + lum_size
+    ] == bytes(lum_size), "fz_lum"
     header = struct.pack(
-        "<16I", MAGIC, API_VERSION, image_size, zlib.crc32(body),
-        sym["fz_engine_main"] | 1, ram_load, data_end - ram_start, bss_end - ram_start,
-        got - ram_start, base + len(flash), len(relocs), lum, lum_size, 0, 0, 0)
+        "<16I",
+        MAGIC,
+        API_VERSION,
+        image_size,
+        zlib.crc32(body),
+        sym["fz_engine_main"] | 1,
+        ram_load,
+        data_end - ram_start,
+        bss_end - ram_start,
+        got - ram_start,
+        base + len(flash),
+        len(relocs),
+        lum,
+        lum_size,
+        0,
+        0,
+        0,
+    )
     open(out_path, "wb").write(header + body)
 
-    print(f"engine image {image_size} B ({image_size / 1024:.1f} of {GAP_SIZE // 1024} KB flash)")
-    print(f"RAM block {bss_end - ram_start} B (.got+.data {data_end - ram_start}, GOT at +{got - ram_start}), {len(relocs)} relocations")
+    print(
+        f"engine image {image_size} B ({image_size / 1024:.1f} of {GAP_SIZE // 1024} KB flash)"
+    )
+    print(
+        f"RAM block {bss_end - ram_start} B (.got+.data {data_end - ram_start}, GOT at +{got - ram_start}), {len(relocs)} relocations"
+    )
 
 
 if __name__ == "__main__":

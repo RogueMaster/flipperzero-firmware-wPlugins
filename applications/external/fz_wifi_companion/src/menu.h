@@ -29,7 +29,14 @@ typedef enum {
     FwMenuStartupError,
     FwMenuExiting
 } FwMenuPage;
-typedef enum { FwKeyUp, FwKeyDown, FwKeyOk, FwKeyBack, FwKeyRight, FwKeyLeft } FwMenuKey;
+typedef enum {
+    FwKeyUp,
+    FwKeyDown,
+    FwKeyOk,
+    FwKeyBack,
+    FwKeyRight,
+    FwKeyLeft
+} FwMenuKey;
 typedef enum {
     FwMenuNone,
     FwMenuBoardInfo,
@@ -46,7 +53,12 @@ typedef enum {
     FwMenuBatchStart,
     FwMenuBatchStop
 } FwMenuAction;
-typedef enum { FwMenuIdle, FwMenuActive, FwMenuStopping, FwMenuComplete } FwMenuOperation;
+typedef enum {
+    FwMenuIdle,
+    FwMenuActive,
+    FwMenuStopping,
+    FwMenuComplete
+} FwMenuOperation;
 
 typedef struct {
     FwMenuPage page;

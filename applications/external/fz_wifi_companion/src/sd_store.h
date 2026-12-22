@@ -5,9 +5,9 @@
 #include "save_scratch.h"
 #include <storage/storage.h>
 
-#define FW_FOLDER "/ext/apps_data/fz_wifi"
-#define FW_CAPTURES FW_FOLDER "/captures"
-#define FW_LOGS FW_FOLDER "/logs"
+#define FW_FOLDER        "/ext/apps_data/fz_wifi"
+#define FW_CAPTURES      FW_FOLDER "/captures"
+#define FW_LOGS          FW_FOLDER "/logs"
 #define FW_LOG_PATH_SIZE sizeof(FW_LOGS "/session_000000.log")
 
 typedef struct {
@@ -32,8 +32,14 @@ bool fw_store_create(File* file, const char* path);
 bool fw_store_log_path(Storage* storage, char path[FW_LOG_PATH_SIZE]);
 bool fw_store_open(FwStore*, const char* name);
 bool fw_store_open_budget(FwStore*, const char* name, unsigned attempts);
-bool fw_store_open_capture(FwStore*, const char* name, unsigned attempts, const char* ssid,
-                           const char* bssid, uint32_t epoch, FwClockSource clock_source);
+bool fw_store_open_capture(
+    FwStore*,
+    const char* name,
+    unsigned attempts,
+    const char* ssid,
+    const char* bssid,
+    uint32_t epoch,
+    FwClockSource clock_source);
 bool fw_store_write(FwStore*, const uint8_t*, size_t);
 bool fw_store_finish(FwStore*, const FwCaptureInfo*);
 void fw_store_close(FwStore*);

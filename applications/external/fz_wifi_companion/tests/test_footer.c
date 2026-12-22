@@ -10,13 +10,13 @@
 #include <string.h>
 
 static unsigned checks, screens;
-#define CHECK(x)                                                                                   \
-    do {                                                                                           \
-        ++checks;                                                                                  \
-        if(!(x)) {                                                                                 \
-            fprintf(stderr, "%d: %s\n", __LINE__, #x);                                             \
-            exit(1);                                                                               \
-        }                                                                                          \
+#define CHECK(x)                                       \
+    do {                                               \
+        ++checks;                                      \
+        if(!(x)) {                                     \
+            fprintf(stderr, "%d: %s\n", __LINE__, #x); \
+            exit(1);                                   \
+        }                                              \
     } while(0)
 typedef struct {
     int x, y;
@@ -31,10 +31,18 @@ struct Canvas {
     uint8_t pixels[64][128], owners[64][128];
 };
 static FILE* preview;
-size_t canvas_width(const Canvas* c) { return c->width; }
-size_t canvas_height(const Canvas* c) { return c->height; }
-void canvas_set_font(Canvas* c, Font f) { c->font = f; }
-void canvas_set_color(Canvas* c, Color color) { c->color = color; }
+size_t canvas_width(const Canvas* c) {
+    return c->width;
+}
+size_t canvas_height(const Canvas* c) {
+    return c->height;
+}
+void canvas_set_font(Canvas* c, Font f) {
+    c->font = f;
+}
+void canvas_set_color(Canvas* c, Color color) {
+    c->color = color;
+}
 uint16_t canvas_string_width(Canvas* c, const char* s) {
     (void)c;
     unsigned width = 0, last = 0;
@@ -94,14 +102,11 @@ static void render(const char* name, const FwMenuView* v, bool full_labels) {
     const char* labels[] = {v->left, v->center, v->right};
     unsigned n = 0;
     for(unsigned i = 0; i < 3; ++i) {
-        if(!labels[i][0])
-            continue;
+        if(!labels[i][0]) continue;
         CHECK(strcmp(labels[i], "Back") != 0); /* Dedicated hardware key. */
         CHECK(c.icon[n].w == (i == 1 ? 7 : 4));
-        if(full_labels)
-            CHECK(!strcmp(labels[i], c.label[n].text));
-        if(n)
-            CHECK(c.body[n - 1].x + (int)c.body[n - 1].w < c.body[n].x);
+        if(full_labels) CHECK(!strcmp(labels[i], c.label[n].text));
+        if(n) CHECK(c.body[n - 1].x + (int)c.body[n - 1].w < c.body[n].x);
         ++n;
     }
     CHECK(c.buttons == n && c.texts == n && c.icons == n && c.color == ColorBlack);
@@ -124,18 +129,24 @@ static void render(const char* name, const FwMenuView* v, bool full_labels) {
                 fputc(c.pixels[y][x] ? '1' : '0', preview);
         fprintf(preview, "\",\"labels\":[");
         for(unsigned i = 0; i < c.texts; ++i)
-            fprintf(preview, "%s{\"x\":%d,\"y\":%d,\"text\":\"%s\"}", i ? "," : "", c.label[i].x,
-                    c.label[i].y, c.label[i].text);
+            fprintf(
+                preview,
+                "%s{\"x\":%d,\"y\":%d,\"text\":\"%s\"}",
+                i ? "," : "",
+                c.label[i].x,
+                c.label[i].y,
+                c.label[i].text);
         fprintf(preview, "]}\n");
     }
     ++screens;
 }
 static void menus(void) {
-    FwDiscovery d = {.target_valid = true,
-                     .aps_valid = true,
-                     .clients_valid = true,
-                     .ap_count = 1,
-                     .client_count = 1};
+    FwDiscovery d = {
+        .target_valid = true,
+        .aps_valid = true,
+        .clients_valid = true,
+        .ap_count = 1,
+        .client_count = 1};
     strcpy(d.selected.mac, "02:00:00:00:00:01");
     d.aps[0] = d.selected;
     strcpy(d.clients[0].mac, "02:00:00:00:00:02");
@@ -157,23 +168,24 @@ static void menus(void) {
     const struct {
         const char* name;
         FwMenuPage page;
-    } cases[] = {{"Selected AP", FwMenuSelected},
-                 {"Client list", FwMenuClients},
-                 {"AP list", FwMenuAps},
-                 {"AP details", FwMenuAp},
-                 {"Scan setup", FwMenuScanSetup},
-                 {"Watch clients", FwMenuWatchClients},
-                 {"Client details", FwMenuClient},
-                 {"Traffic settings", FwMenuTraffic},
-                 {"Capture review", FwMenuTrafficConfirm},
-                 {"About", FwMenuAbout},
-                 {"Auto review", FwMenuAutoConfirm},
-                 {"Terminal / SD", FwMenuStatus},
-                 {"Startup failure", FwMenuStartupError},
-                 {"Exiting", FwMenuExiting},
-                 {"Busy / Cancel", FwMenuBusy},
-                 {"Notice", FwMenuMessage},
-                 {"Home", FwMenuHome}};
+    } cases[] = {
+        {"Selected AP", FwMenuSelected},
+        {"Client list", FwMenuClients},
+        {"AP list", FwMenuAps},
+        {"AP details", FwMenuAp},
+        {"Scan setup", FwMenuScanSetup},
+        {"Watch clients", FwMenuWatchClients},
+        {"Client details", FwMenuClient},
+        {"Traffic settings", FwMenuTraffic},
+        {"Capture review", FwMenuTrafficConfirm},
+        {"About", FwMenuAbout},
+        {"Auto review", FwMenuAutoConfirm},
+        {"Terminal / SD", FwMenuStatus},
+        {"Startup failure", FwMenuStartupError},
+        {"Exiting", FwMenuExiting},
+        {"Busy / Cancel", FwMenuBusy},
+        {"Notice", FwMenuMessage},
+        {"Home", FwMenuHome}};
     d.target_valid = d.aps_valid = d.clients_valid = true;
     for(unsigned i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i) {
         FwMenu m = {.page = cases[i].page};
@@ -186,11 +198,13 @@ static void menus(void) {
             for(unsigned page = 1; page < 5; ++page) {
                 m.about_page = (uint8_t)page;
                 fw_menu_view(&m, &d, 1000, &v);
-                render(page == 1   ? "About board"
-                       : page == 2 ? "About board build"
-                       : page == 3 ? "About app"
-                                   : "About last",
-                       &v, true);
+                render(
+                    page == 1 ? "About board" :
+                    page == 2 ? "About board build" :
+                    page == 3 ? "About app" :
+                                "About last",
+                    &v,
+                    true);
             }
     }
     for(unsigned state = FwMenuIdle; state <= FwMenuComplete; ++state) {
@@ -220,9 +234,15 @@ static void menus(void) {
     FwAuto a = {.discovery = &d, .traffic = &t};
     for(unsigned phase = FwAutoIdle; phase <= FwAutoError; ++phase) {
         static const char* names[] = {
-            "Auto idle",           "Auto watch / Stop", "Auto next / Stop",
-            "Auto capture / Stop", "Auto saving",       "Auto report",
-            "Auto incomplete",     "Auto cancelled",    "Auto error"};
+            "Auto idle",
+            "Auto watch / Stop",
+            "Auto next / Stop",
+            "Auto capture / Stop",
+            "Auto saving",
+            "Auto report",
+            "Auto incomplete",
+            "Auto cancelled",
+            "Auto error"};
         a.phase = (FwAutoPhase)phase;
         fw_auto_view(&a, 0, &v);
         render(names[phase], &v, true);
@@ -263,12 +283,9 @@ int main(void) {
     /* Exercise future combinations with wide/narrow labels and all key masks. */
     for(unsigned mask = 0; mask < 8; ++mask) {
         FwMenuView v = {0};
-        if(mask & 1)
-            strcpy(v.left, "WWWWWWWWWWWWWWWWWWWWWWW");
-        if(mask & 2)
-            strcpy(v.center, "Watch clients and more");
-        if(mask & 4)
-            strcpy(v.right, "iiiiiiiiiiiiiiiiiiiiiii");
+        if(mask & 1) strcpy(v.left, "WWWWWWWWWWWWWWWWWWWWWWW");
+        if(mask & 2) strcpy(v.center, "Watch clients and more");
+        if(mask & 4) strcpy(v.right, "iiiiiiiiiiiiiiiiiiiiiii");
         render(NULL, &v, false);
     }
     printf("Footer: %u render scenarios passed\n", screens);

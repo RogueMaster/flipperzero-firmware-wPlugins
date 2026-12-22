@@ -21,13 +21,13 @@
 
 // the menu font, '!'..'_': a width a glyph, then 7 rows a glyph, a byte a row
 // (bit 0 leftmost)
-#define UI_FONT_H     7
-#define UI_FONT_FIRST 33
-#define UI_FONT_LAST  95
-#define UI_FONT_SPACE 4
+#define UI_FONT_H      7
+#define UI_FONT_FIRST  33
+#define UI_FONT_LAST   95
+#define UI_FONT_SPACE  4
 #define UI_FONT_GLYPHS (UI_FONT_LAST - UI_FONT_FIRST + 1)
-#define UI_FONT_POS   (UI_LOGO_SMALL_POS + (UI_LOGO_SMALL_W + 1) / 2 * UI_LOGO_SMALL_H)
-#define UI_RES_SIZE   (UI_FONT_POS + UI_FONT_GLYPHS + UI_FONT_GLYPHS * UI_FONT_H)
+#define UI_FONT_POS    (UI_LOGO_SMALL_POS + (UI_LOGO_SMALL_W + 1) / 2 * UI_LOGO_SMALL_H)
+#define UI_RES_SIZE    (UI_FONT_POS + UI_FONT_GLYPHS + UI_FONT_GLYPHS * UI_FONT_H)
 
 extern uint8_t ui_font_width[UI_FONT_GLYPHS];
 extern uint8_t ui_font[UI_FONT_GLYPHS * UI_FONT_H];

@@ -48,8 +48,7 @@
 // used in the lumps of the WAD files.
 //
 
-
-#define NO_INDEX ((uint16_t)-1)
+#define NO_INDEX  ((uint16_t) - 1)
 #define NO_INDEX8 (0xff)
 
 //
@@ -57,13 +56,13 @@
 //
 
 // Solid, is an obstacle.
-#define ML_BLOCKING             1
+#define ML_BLOCKING 1
 
 // Blocks monsters only.
-#define ML_BLOCKMONSTERS        2
+#define ML_BLOCKMONSTERS 2
 
 // Backside will not be drawn if not two sided.
-#define ML_TWOSIDED             4
+#define ML_TWOSIDED 4
 
 // If a texture is pegged, the texture will have
 // the end exposed to air held constant at the
@@ -75,51 +74,47 @@
 // top and bottom textures (use next to windows).
 
 // upper texture unpegged
-#define ML_DONTPEGTOP           8
+#define ML_DONTPEGTOP 8
 
 // lower texture unpegged
-#define ML_DONTPEGBOTTOM        16
+#define ML_DONTPEGBOTTOM 16
 
 // In AutoMap: don't map as two sided: IT'S A SECRET!
-#define ML_SECRET               32
+#define ML_SECRET 32
 
 // Sound rendering: don't let sound cross two of these.
-#define ML_SOUNDBLOCK           64
+#define ML_SOUNDBLOCK 64
 
 // Don't draw on the automap at all.
-#define ML_DONTDRAW             128
+#define ML_DONTDRAW 128
 
 // Set if already seen, thus drawn in automap.
-#define ML_MAPPED               256
-
+#define ML_MAPPED 256
 
 // BSP node structure.
 
 // Indicate a leaf.
-#define NF_SUBSECTOR    0x8000
+#define NF_SUBSECTOR 0x8000
 
 // Thing definition, position, orientation and type,
 // plus skill/visibility flags and attributes.
 typedef struct {
-  int16_t x;
-  int16_t y;
-  int16_t type;
-  int8_t angle;
-  int8_t options;
+    int16_t x;
+    int16_t y;
+    int16_t type;
+    int8_t angle;
+    int8_t options;
 } mapthing_t;
 
 typedef char assertMapthingSize[sizeof(mapthing_t) == 8 ? 1 : -1];
 
-
 /* Bounding box coordinate storage. */
-enum
-{
-  BOXTOP,
-  BOXBOTTOM,
-  BOXLEFT,
-  BOXRIGHT
-};  /* bbox coordinates */
-
+enum {
+    BOXTOP,
+    BOXBOTTOM,
+    BOXLEFT,
+    BOXRIGHT
+}; /* bbox coordinates */
 
 //This is used at runtime so not packed.
 //compiler uses byte access on packed structs.
@@ -128,32 +123,30 @@ enum
 // flipper-doom: the map's NOD lump (tools/fzsec.py): a child's box is four
 // 4-bit codes inside its node's box, rounded outwards (R_NodeBox)
 typedef struct {
-  int16_t x;  // Partition line from (x,y) to x+dx,y+dy)
-  int16_t y;
-  int16_t dx;
-  int16_t dy;
-  // If NF_SUBSECTOR its a subsector, else it's a node of another subtree.
-  uint16_t children[2];
-  // for each child: top << 4 | bottom, left << 4 | right
-  uint8_t box[2][2];
+    int16_t x; // Partition line from (x,y) to x+dx,y+dy)
+    int16_t y;
+    int16_t dx;
+    int16_t dy;
+    // If NF_SUBSECTOR its a subsector, else it's a node of another subtree.
+    uint16_t children[2];
+    // for each child: top << 4 | bottom, left << 4 | right
+    uint8_t box[2][2];
 } mapnode_t;
 
 typedef char assertMapnodeSize[sizeof(mapnode_t) == 16 ? 1 : -1];
 #else
 typedef struct {
-  int16_t x;  // Partition line from (x,y) to x+dx,y+dy)
-  int16_t y;
-  int16_t dx;
-  int16_t dy;
-  // Bounding box for each child, clip against view frustum.
-  int16_t bbox[2][4];
-  // If NF_SUBSECTOR its a subsector, else it's a node of another subtree.
-  uint16_t children[2];
+    int16_t x; // Partition line from (x,y) to x+dx,y+dy)
+    int16_t y;
+    int16_t dx;
+    int16_t dy;
+    // Bounding box for each child, clip against view frustum.
+    int16_t bbox[2][4];
+    // If NF_SUBSECTOR its a subsector, else it's a node of another subtree.
+    uint16_t children[2];
 } mapnode_t;
 
 typedef char assertMapnodeSize[sizeof(mapnode_t) == 28 ? 1 : -1];
 #endif
-
-
 
 #endif // __DOOMDATA__

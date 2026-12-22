@@ -11,14 +11,12 @@ bool fw_traffic_active(const FwTraffic* t) {
     return t->phase == FwTrafficRunning || t->phase == FwTrafficCooldown;
 }
 static void say(FwTraffic* t, const char* message) {
-    if(t->io.message)
-        t->io.message(t->io.context, message);
+    if(t->io.message) t->io.message(t->io.context, message);
 }
 static void finalize(FwTraffic*);
 static void observe(void*, const uint8_t*, size_t, uint64_t, uint32_t);
 void fw_traffic_fault(FwTraffic* t, const char* reason) {
-    if(!fw_traffic_active(t) || t->failed)
-        return;
+    if(!fw_traffic_active(t) || t->failed) return;
     t->failed = true;
     t->failure = FwTrafficFault;
     snprintf(t->reason, sizeof(t->reason), "%.63s", reason);
@@ -47,14 +45,24 @@ static bool attempt(FwTraffic* t, uint32_t now) {
     t->phase = FwTrafficRunning;
     ++t->attempt;
     char message[96];
-    snprintf(message, sizeof(message), "Traffic attempt %u/%u: %s; appending to shared PCAP",
-             t->attempt, t->deauth ? 3 : 1,
-             t->deauth ? "capture + targeted deauth" : "passive capture");
+    snprintf(
+        message,
+        sizeof(message),
+        "Traffic attempt %u/%u: %s; appending to shared PCAP",
+        t->attempt,
+        t->deauth ? 3 : 1,
+        t->deauth ? "capture + targeted deauth" : "passive capture");
     say(t, message);
     return true;
 }
-bool fw_traffic_start(FwTraffic* t, const char* bssid, uint8_t channel, const char* client,
-                      uint32_t seconds, uint32_t epoch, uint32_t now) {
+bool fw_traffic_start(
+    FwTraffic* t,
+    const char* bssid,
+    uint8_t channel,
+    const char* client,
+    uint32_t seconds,
+    uint32_t epoch,
+    uint32_t now) {
     if(fw_traffic_active(t) || fw_recorder_active(t->recorder) || !fw_mac(bssid) || channel < 1 ||
        channel > 14 || !seconds || seconds > 600 || epoch > 4102444800u ||
        (client && *client && (!fw_mac(client) || !strcmp(bssid, client))))
@@ -63,13 +71,10 @@ bool fw_traffic_start(FwTraffic* t, const char* bssid, uint8_t channel, const ch
     FwRecorder* recorder = t->recorder;
     fw_traffic_init(t, recorder, io);
     strcpy(t->bssid, bssid);
-    if(client)
-        snprintf(t->client, sizeof(t->client), "%s", client);
+    if(client) snprintf(t->client, sizeof(t->client), "%s", client);
     for(unsigned i = 0; i < 17; ++i) {
-        if(t->bssid[i] >= 'a' && t->bssid[i] <= 'f')
-            t->bssid[i] -= 'a' - 'A';
-        if(t->client[i] >= 'a' && t->client[i] <= 'f')
-            t->client[i] -= 'a' - 'A';
+        if(t->bssid[i] >= 'a' && t->bssid[i] <= 'f') t->bssid[i] -= 'a' - 'A';
+        if(t->client[i] >= 'a' && t->client[i] <= 'f') t->client[i] -= 'a' - 'A';
     }
     if(!strcmp(t->bssid, t->client)) {
         t->phase = FwTrafficError;
@@ -98,8 +103,7 @@ bool fw_traffic_start(FwTraffic* t, const char* bssid, uint8_t channel, const ch
     return attempt(t, now);
 }
 void fw_traffic_stop(FwTraffic* t) {
-    if(!fw_traffic_active(t) || t->cancelled)
-        return;
+    if(!fw_traffic_active(t) || t->cancelled) return;
     t->cancelled = true;
     if(fw_recorder_active(t->recorder))
         fw_recorder_stop(t->recorder, true);
@@ -107,8 +111,7 @@ void fw_traffic_stop(FwTraffic* t) {
         finalize(t);
 }
 unsigned fw_traffic_mask(const FwTraffic* t) {
-    if(!t->eapol.count)
-        return 0;
+    if(!t->eapol.count) return 0;
     const FwEapolStation* station = &t->eapol.stations[t->observed_client];
     const FwSecurityProfile* profile = &t->result.profile;
     if(t->result.state == FwValidationPair && profile->descriptor_type == 2 &&
@@ -118,12 +121,15 @@ unsigned fw_traffic_mask(const FwTraffic* t) {
 }
 static void refresh(FwTraffic* t) {
     t->observed_client = t->eapol.best;
-    const uint8_t* client =
-        t->eapol.count ? t->eapol.stations[t->observed_client].mac : t->eapol.client;
-    const FwEapolStation* observed = t->eapol.count ? &t->eapol.stations[t->observed_client] : NULL;
-    t->result =
-        fw_validation_find_for(&t->validation, client, observed ? observed->descriptor_type : 0,
-                               observed ? observed->descriptor_version : 0);
+    const uint8_t* client = t->eapol.count ? t->eapol.stations[t->observed_client].mac :
+                                             t->eapol.client;
+    const FwEapolStation* observed = t->eapol.count ? &t->eapol.stations[t->observed_client] :
+                                                      NULL;
+    t->result = fw_validation_find_for(
+        &t->validation,
+        client,
+        observed ? observed->descriptor_type : 0,
+        observed ? observed->descriptor_version : 0);
     /* Keep the observation-based diagnostic if no usable pair exists. Otherwise
      * prefer a pair with the most indicators, even if another profile has more
      * observations but no pair. All boxes must belong to the pair's client/version. */
@@ -131,12 +137,10 @@ static void refresh(FwTraffic* t) {
     for(unsigned i = 0; i < t->eapol.count; ++i) {
         for(uint8_t version = 1; version <= 2; ++version) {
             unsigned mask = t->eapol.stations[i].masks[0][version - 1];
-            if(!(mask & 2) || !(mask & 5))
-                continue; /* Need M2 and either M1 or M3. */
+            if(!(mask & 2) || !(mask & 5)) continue; /* Need M2 and either M1 or M3. */
             FwValidationResult r =
                 fw_validation_find_for(&t->validation, t->eapol.stations[i].mac, 2, version);
-            if(r.state != FwValidationPair)
-                continue;
+            if(r.state != FwValidationPair) continue;
             unsigned indicators = 0;
             for(unsigned bit = 0; bit < 4; ++bit)
                 indicators += (mask >> bit) & 1u;
@@ -145,8 +149,7 @@ static void refresh(FwTraffic* t) {
                 t->observed_client = i;
                 t->result = r;
             }
-            if(mask == 15)
-                return; /* Complete valid profiles outrank partial pairs. */
+            if(mask == 15) return; /* Complete valid profiles outrank partial pairs. */
         }
     }
 }
@@ -155,8 +158,8 @@ static bool ready(const FwTraffic* t) {
      * M1-M4 indicators remain observations, not the completion criterion. */
     return t->result.state == FwValidationPair;
 }
-static void observe(void* context, const uint8_t* packet, size_t size, uint64_t time_us,
-                    uint32_t record) {
+static void
+    observe(void* context, const uint8_t* packet, size_t size, uint64_t time_us, uint32_t record) {
     FwTraffic* t = context;
     /* Ignore other stations before consuming the bounded key table in targeted mode. */
     bool selected = true;
@@ -165,20 +168,16 @@ static void observe(void* context, const uint8_t* packet, size_t size, uint64_t 
         selected = (direction == 1 || direction == 2) &&
                    !memcmp(packet + (direction == 1 ? 10 : 4), t->eapol.client, 6);
     }
-    if(selected)
-        fw_validation_packet(&t->validation, packet, size, time_us, record, t->attempt);
+    if(selected) fw_validation_packet(&t->validation, packet, size, time_us, record, t->attempt);
     refresh(t);
 }
 bool fw_traffic_write(FwTraffic* t, const uint8_t* bytes, size_t size) {
-    if(t->phase != FwTrafficRunning || !t->file_open || !t->start_seen)
-        return false;
+    if(t->phase != FwTrafficRunning || !t->file_open || !t->start_seen) return false;
     FwPcapJoin next = t->join;
     uint8_t out[FW_CHUNK_MAX];
     size_t length;
-    if(!fw_join_chunk(&next, bytes, size, out, &length))
-        return false;
-    if(length && !t->io.write(t->io.context, out, length))
-        return false;
+    if(!fw_join_chunk(&next, bytes, size, out, &length)) return false;
+    if(length && !t->io.write(t->io.context, out, length)) return false;
     t->join = next;
     return !length || fw_eapol_feed(&t->eapol, out, length);
 }
@@ -196,20 +195,19 @@ bool fw_traffic_attempt_finish(FwTraffic* t, const FwCaptureInfo* info) {
     a->dropped = info->dropped;
     a->deauth_requested = t->request_sent;
     strcpy(a->reason, info->reason);
-    if(t->completed == 1)
-        t->total.id = info->id;
+    if(t->completed == 1) t->total.id = info->id;
     t->total.bytes = t->join.bytes;
     t->total.records = t->join.records;
     /* Each board attempt is bounded to 1 MiB, well below integer overflow. */
-    t->total.dropped = UINT32_MAX - t->total.dropped < info->dropped
-                           ? UINT32_MAX
-                           : t->total.dropped + info->dropped;
-    t->total.eapol =
-        UINT32_MAX - t->total.eapol < info->eapol ? UINT32_MAX : t->total.eapol + info->eapol;
+    t->total.dropped = UINT32_MAX - t->total.dropped < info->dropped ?
+                           UINT32_MAX :
+                           t->total.dropped + info->dropped;
+    t->total.eapol = UINT32_MAX - t->total.eapol < info->eapol ? UINT32_MAX :
+                                                                 t->total.eapol + info->eapol;
     for(unsigned i = 0; i < 4; ++i)
-        t->total.messages[i] = UINT32_MAX - t->total.messages[i] < info->messages[i]
-                                   ? UINT32_MAX
-                                   : t->total.messages[i] + info->messages[i];
+        t->total.messages[i] = UINT32_MAX - t->total.messages[i] < info->messages[i] ?
+                                   UINT32_MAX :
+                                   t->total.messages[i] + info->messages[i];
     t->total.deauth_requested |= t->request_sent;
     t->total.traffic_attempt = t->completed;
     return true;
@@ -223,21 +221,30 @@ void fw_traffic_abandon(FwTraffic* t, const char* reason) {
 static void finalize(FwTraffic* t) {
     refresh(t);
     t->phase = t->failed ? FwTrafficError : t->cancelled ? FwTrafficCancelled : FwTrafficDone;
-    if(!t->file_open)
-        return;
+    if(!t->file_open) return;
     if(t->failed || !t->completed || t->completed != t->attempt) {
         fw_traffic_abandon(t, t->failed ? t->reason : "Capture cancelled before completion");
         return;
     }
     t->total.validation = t->result;
     t->total.indicator_mask = (uint8_t)fw_traffic_mask(t);
-    strcpy(t->total.reason, t->cancelled ? "cancelled"
-                            : ready(t)   ? "structural_pair"
-                                         : "incomplete");
+    strcpy(
+        t->total.reason,
+        t->cancelled ? "cancelled" :
+        ready(t)     ? "structural_pair" :
+                       "incomplete");
     if(t->eapol.count) {
         const uint8_t* c = t->eapol.stations[t->observed_client].mac;
-        snprintf(t->total.indicator_client, 18, "%02X:%02X:%02X:%02X:%02X:%02X", c[0], c[1], c[2],
-                 c[3], c[4], c[5]);
+        snprintf(
+            t->total.indicator_client,
+            18,
+            "%02X:%02X:%02X:%02X:%02X:%02X",
+            c[0],
+            c[1],
+            c[2],
+            c[3],
+            c[4],
+            c[5]);
     } else if(t->deauth)
         strcpy(t->total.indicator_client, t->client);
     if(!t->io.finish(t->io.context, &t->total)) {
@@ -256,13 +263,11 @@ static void finalize(FwTraffic* t) {
 }
 
 void fw_traffic_sent(FwTraffic* t, const char* command) {
-    if(t->phase != FwTrafficRunning)
-        return;
+    if(t->phase != FwTrafficRunning) return;
     if(!strncmp(command, "capture start ", 14) && !t->start_seen) {
         t->start_seen = true;
         t->captured_at = t->recorder->sent_at;
-        if(t->attempt == 1)
-            t->first_capture_at = t->captured_at;
+        if(t->attempt == 1) t->first_capture_at = t->captured_at;
         t->offset_ms = t->captured_at - t->first_capture_at;
         if(!fw_join_begin(&t->join, (uint64_t)t->epoch * 1000000 + (uint64_t)t->offset_ms * 1000))
             fw_traffic_fault(t, "Invalid PCAP attempt boundary");
@@ -277,14 +282,12 @@ void fw_traffic_sent(FwTraffic* t, const char* command) {
     }
 }
 void fw_traffic_line(FwTraffic* t, const char* line) {
-    if(!fw_traffic_active(t) || !t->control)
-        return;
+    if(!fw_traffic_active(t) || !t->control) return;
     if(!strncmp(line, "error:", 6) || !strncmp(line, "UNSUPPORTED", 11)) {
         fw_traffic_fault(t, "Deauth rejected; no automatic retry");
         return;
     }
-    if(strncmp(line, "DEAUTH ", 7))
-        return;
+    if(strncmp(line, "DEAUTH ", 7)) return;
     uint32_t supported, id, request, attempted, accepted, code, limit;
     char client[18], state[16], pmf[16], reason[24];
     if(t->reply_seen || !fw_uint_field(line, "supported", &supported) || supported != 1 ||
@@ -314,19 +317,15 @@ void fw_traffic_line(FwTraffic* t, const char* line) {
         return;
     }
     t->reply_seen = true;
-    if(!strcmp(state, "complete"))
-        t->burst_complete = true;
+    if(!strcmp(state, "complete")) t->burst_complete = true;
 }
 void fw_traffic_prompt(FwTraffic* t) {
-    if(!t->control)
-        return;
-    if(!t->reply_seen && !t->cancelled)
-        fw_traffic_fault(t, "Missing deauth reply; no retry");
+    if(!t->control) return;
+    if(!t->reply_seen && !t->cancelled) fw_traffic_fault(t, "Missing deauth reply; no retry");
     t->control = 0;
 }
 void fw_traffic_tick(FwTraffic* t, uint32_t now, bool board_ready) {
-    if(!fw_traffic_active(t))
-        return;
+    if(!fw_traffic_active(t)) return;
     FwRecorder* r = t->recorder;
     if(t->phase == FwTrafficCooldown) {
         if(t->cancelled || t->failed) {
@@ -355,8 +354,9 @@ void fw_traffic_tick(FwTraffic* t, uint32_t now, bool board_ready) {
         refresh(t); /* Late drained frames can invalidate an earlier candidate. */
         if(t->failed || t->cancelled)
             finalize(t);
-        else if(t->deauth && !ready(t) && t->attempt < 3 &&
-                (!strcmp(r->info.reason, "timeout") || t->finishing)) {
+        else if(
+            t->deauth && !ready(t) && t->attempt < 3 &&
+            (!strcmp(r->info.reason, "timeout") || t->finishing)) {
             if(t->request_sent && !t->burst_complete) {
                 fw_traffic_fault(t, "Deauth completion unknown; no retry");
                 finalize(t);
@@ -369,8 +369,7 @@ void fw_traffic_tick(FwTraffic* t, uint32_t now, bool board_ready) {
             finalize(t);
         return;
     }
-    if(t->cancelled || t->failed || t->finishing)
-        return;
+    if(t->cancelled || t->failed || t->finishing) return;
     if(ready(t)) {
         t->finishing = true;
         fw_recorder_stop(r, true);
@@ -387,7 +386,6 @@ void fw_traffic_tick(FwTraffic* t, uint32_t now, bool board_ready) {
             t->query_at = now;
         }
     } else if(t->request_sent && !t->burst_complete && now - t->query_at >= 1000) {
-        if(fw_recorder_command(r, "deauth status"))
-            t->query_at = now;
+        if(fw_recorder_command(r, "deauth status")) t->query_at = now;
     }
 }

@@ -17,7 +17,11 @@ typedef struct {
     uint32_t tx, rx;
     uint64_t age_ms;
 } FwClient;
-typedef enum { FwDiscoverScan, FwDiscoverSelect, FwDiscoverClients } FwDiscoverAction;
+typedef enum {
+    FwDiscoverScan,
+    FwDiscoverSelect,
+    FwDiscoverClients
+} FwDiscoverAction;
 typedef enum {
     FwDiscoverIdle,
     FwDiscoverCheck,
@@ -27,7 +31,7 @@ typedef enum {
     FwDiscoverVerify,
     FwDiscoverWatching,
     FwDiscoverCancel, /* Wait for the acknowledgement of an explicit stop. */
-    FwDiscoverDrain   /* Cancel a short request without sending another command. */
+    FwDiscoverDrain /* Cancel a short request without sending another command. */
 } FwDiscoverPhase;
 typedef enum {
     FwDiscoverNone,

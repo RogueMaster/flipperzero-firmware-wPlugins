@@ -13,13 +13,13 @@
 
 static unsigned checks;
 static FwSaveScratch scratch;
-#define CHECK(x)                                                                                   \
-    do {                                                                                           \
-        ++checks;                                                                                  \
-        if(!(x)) {                                                                                 \
-            fprintf(stderr, "line %d: %s\n", __LINE__, #x);                                        \
-            exit(1);                                                                               \
-        }                                                                                          \
+#define CHECK(x)                                            \
+    do {                                                    \
+        ++checks;                                           \
+        if(!(x)) {                                          \
+            fprintf(stderr, "line %d: %s\n", __LINE__, #x); \
+            exit(1);                                        \
+        }                                                   \
     } while(0)
 typedef struct {
     char path[180];
@@ -31,7 +31,9 @@ static unsigned count, renames, fail_rename;
 static unsigned log_prefix, log_probes;
 static unsigned operation, fault_operation;
 static unsigned live_files, open_files;
-static bool operation_fails(void) { return ++operation == fault_operation; }
+static bool operation_fails(void) {
+    return ++operation == fault_operation;
+}
 static bool fail_mkdir, fail_info, fail_open, fail_write, fail_sync, fail_close;
 static uint64_t available;
 static bool fail_read, fail_remove, fail_ng_append;
@@ -48,13 +50,14 @@ File* storage_file_alloc(Storage* s) {
 }
 void storage_file_free(File* f) {
     /* The SDK also closes failed-open handles when they are freed. */
-    if(f->open)
-        storage_file_close(f);
+    if(f->open) storage_file_close(f);
     CHECK(live_files > 0);
     --live_files;
     free(f);
 }
-bool storage_file_is_open(File* f) { return f->open; }
+bool storage_file_is_open(File* f) {
+    return f->open;
+}
 static Entry* find(const char* path) {
     for(unsigned i = 0; i < count; ++i)
         if(!_stricmp(entries[i].path, path)) /* FAT names are case insensitive. */
@@ -65,8 +68,7 @@ bool storage_common_exists(Storage* s, const char* path) {
     (void)s;
     if(!strncmp(path, FW_LOGS "/session_", sizeof(FW_LOGS "/session_") - 1)) {
         ++log_probes;
-        if(strtoul(path + sizeof(FW_LOGS "/session_") - 1, NULL, 10) <= log_prefix)
-            return true;
+        if(strtoul(path + sizeof(FW_LOGS "/session_") - 1, NULL, 10) <= log_prefix) return true;
     }
     return find(path) != NULL;
 }
@@ -80,19 +82,16 @@ bool storage_file_open(File* f, const char* path, FS_AccessMode access, FS_OpenM
     ++open_files;
     f->entry = NULL;
     f->offset = 0;
-    if(operation_fails())
-        return false;
+    if(operation_fails()) return false;
     if(access == FSAM_READ && mode == FSOM_OPEN_EXISTING) {
-        if(fail_open || !find(path))
-            return false;
+        if(fail_open || !find(path)) return false;
         f->entry = find(path);
         f->offset = 0;
         f->open = true;
         return true;
     }
     CHECK(access == FSAM_WRITE && mode == FSOM_CREATE_NEW);
-    if(fail_open || find(path))
-        return false;
+    if(fail_open || find(path)) return false;
     CHECK(count < 16);
     f->entry = &entries[count++];
     strcpy(f->entry->path, path);
@@ -111,8 +110,7 @@ bool storage_file_close(File* f) {
 }
 size_t storage_file_write(File* f, const void* bytes, size_t size) {
     CHECK(f->open);
-    if(fail_write || (fail_ng_append && strstr(f->entry->path, ".pcapng.partial")))
-        return 0;
+    if(fail_write || (fail_ng_append && strstr(f->entry->path, ".pcapng.partial"))) return 0;
     CHECK(f->entry->length + size <= sizeof(f->entry->data));
     size_t written = operation_fails() && size ? size - 1 : size;
     memcpy(f->entry->data + f->entry->length, bytes, written);
@@ -121,21 +119,17 @@ size_t storage_file_write(File* f, const void* bytes, size_t size) {
 }
 size_t storage_file_read(File* f, void* data, size_t n) {
     CHECK(f->open);
-    if(fail_read || operation_fails())
-        return 0;
-    if(n > f->entry->length - f->offset)
-        n = f->entry->length - f->offset;
+    if(fail_read || operation_fails()) return 0;
+    if(n > f->entry->length - f->offset) n = f->entry->length - f->offset;
     memcpy(data, f->entry->data + f->offset, n);
     f->offset += n;
     return n;
 }
 FS_Error storage_common_remove(Storage* s, const char* path) {
     (void)s;
-    if(fail_remove || operation_fails())
-        return FSE_ERROR;
+    if(fail_remove || operation_fails()) return FSE_ERROR;
     Entry* e = find(path);
-    if(!e)
-        return FSE_NOT_EXIST;
+    if(!e) return FSE_NOT_EXIST;
     e->path[0] = 0;
     return FSE_OK;
 }
@@ -143,7 +137,9 @@ bool storage_file_sync(File* f) {
     CHECK(f->open);
     return !operation_fails() && !fail_sync;
 }
-uint64_t storage_file_size(File* f) { return f->entry->length; }
+uint64_t storage_file_size(File* f) {
+    return f->entry->length;
+}
 FS_Error storage_common_mkdir(Storage* s, const char* p) {
     (void)s;
     CHECK(*p == '/');
@@ -158,25 +154,23 @@ FS_Error storage_common_fs_info(Storage* s, const char* p, uint64_t* total, uint
 }
 FS_Error storage_common_rename(Storage* s, const char* from, const char* to) {
     (void)s;
-    if(operation_fails())
-        return FSE_ERROR;
+    if(operation_fails()) return FSE_ERROR;
     ++renames;
-    if(renames == fail_rename)
-        return FSE_ERROR;
+    if(renames == fail_rename) return FSE_ERROR;
     Entry* entry = find(from);
-    if(!entry || find(to))
-        return FSE_ERROR;
+    if(!entry || find(to)) return FSE_ERROR;
     strcpy(entry->path, to);
     return FSE_OK;
 }
 static Storage storage;
-static FwCaptureInfo info = {.id = 7,
-                             .seconds = 60,
-                             .records = 0,
-                             .bytes = 24,
-                             .channel = 1,
-                             .bssid = "02:00:00:00:00:01",
-                             .reason = "timeout"};
+static FwCaptureInfo info = {
+    .id = 7,
+    .seconds = 60,
+    .records = 0,
+    .bytes = 24,
+    .channel = 1,
+    .bssid = "02:00:00:00:00:01",
+    .reason = "timeout"};
 static void init(FwStore* s) {
     CHECK(!live_files && !open_files);
     memset(entries, 0, sizeof(entries));
@@ -200,8 +194,7 @@ static void opened(FwStore* s) {
 static char* capture_metadata(FwStore* s) {
     Entry* e = find(s->pcapng ? s->path : s->metadata);
     CHECK(e != NULL);
-    if(!s->pcapng)
-        return (char*)e->data;
+    if(!s->pcapng) return (char*)e->data;
     const char* marker = "FZWIFI_META_V1\n";
     for(size_t i = 0; i + strlen(marker) < e->length; ++i)
         if(!memcmp(e->data + i, marker, strlen(marker)))
@@ -219,8 +212,8 @@ static void named_captures(void) {
     uint8_t data[24] = {0xd4, 0xc3, 0xb2, 0xa1, 2,  0, 4, 0, 0,   0, 0, 0,
                         0,    0,    0,    0,    15, 9, 0, 0, 127, 0, 0, 0};
     init(&s);
-    CHECK(fw_store_open_capture(&s, NULL, 1, "TP-Link_883F", named_info.bssid, epoch,
-                                FwClockVilnius));
+    CHECK(fw_store_open_capture(
+        &s, NULL, 1, "TP-Link_883F", named_info.bssid, epoch, FwClockVilnius));
     CHECK(!strcmp(s.name, expected));
     CHECK(!fw_store_open_capture(&s, NULL, 1, "other", NULL, epoch, FwClockSupplied));
     CHECK(!strcmp(s.name, expected));
@@ -235,8 +228,8 @@ static void named_captures(void) {
     CHECK(strstr(json, "\"timestamp_anchor\": \"flipper_rtc_europe_vilnius\""));
     CHECK(strstr(json, "\"clock_timezone\": \"Europe/Vilnius\""));
     CHECK(strstr(json, "\"filename\": \"TP-Link_883F_20261025T143012Z.pcapng\""));
-    CHECK(fw_store_open_capture(&s, NULL, 1, "tp-link_883f", named_info.bssid, epoch,
-                                FwClockVilnius));
+    CHECK(fw_store_open_capture(
+        &s, NULL, 1, "tp-link_883f", named_info.bssid, epoch, FwClockVilnius));
     CHECK(!strcmp(s.name, "tp-link_883f_20261025T143012Z_000001.pcapng"));
     cleanup(&s);
 
@@ -244,17 +237,21 @@ static void named_captures(void) {
     const char* extensions[] = {"", ".partial", ".json", ".json.partial"};
     for(unsigned i = 0; i < 4; ++i) {
         init(&s);
-        snprintf(entries[count++].path, sizeof(entries[0].path), FW_CAPTURES "/%s%s", expected,
-                 extensions[i]);
-        CHECK(fw_store_open_capture(&s, NULL, 1, "TP-Link_883F", named_info.bssid, epoch,
-                                    FwClockVilnius));
+        snprintf(
+            entries[count++].path,
+            sizeof(entries[0].path),
+            FW_CAPTURES "/%s%s",
+            expected,
+            extensions[i]);
+        CHECK(fw_store_open_capture(
+            &s, NULL, 1, "TP-Link_883F", named_info.bssid, epoch, FwClockVilnius));
         CHECK(!strcmp(s.name, "TP-Link_883F_20261025T143012Z_000001.pcapng"));
         cleanup(&s);
     }
     init(&s);
     available = 6u * FW_BYTE_LIMIT + 16384;
-    CHECK(fw_store_open_capture(&s, NULL, 3, "ABCDEFGHIJKLMNOPQRSTUVWXYZ012345", named_info.bssid,
-                                epoch, FwClockVilnius));
+    CHECK(fw_store_open_capture(
+        &s, NULL, 3, "ABCDEFGHIJKLMNOPQRSTUVWXYZ012345", named_info.bssid, epoch, FwClockVilnius));
     char original[FW_FILENAME_MAX + 1];
     strcpy(original, s.name);
     CHECK(fw_store_write(&s, data, sizeof(data)));
@@ -268,8 +265,8 @@ static void named_captures(void) {
     cleanup(&s);
 
     init(&s);
-    CHECK(fw_store_open_capture(&s, "manual.pcap", 1, "AP", named_info.bssid, epoch,
-                                FwClockSupplied));
+    CHECK(fw_store_open_capture(
+        &s, "manual.pcap", 1, "AP", named_info.bssid, epoch, FwClockSupplied));
     CHECK(!strcmp(s.name, "manual.pcap"));
     CHECK(fw_store_write(&s, data, sizeof(data)));
     CHECK(fw_store_finish(&s, &named_info));
@@ -377,18 +374,12 @@ static void auto_reports(void) {
         init(&s);
         fw_auto_report_init(&r, &storage, &scratch);
         CHECK(fw_auto_report_open(&r, &a));
-        if(failure == 0)
-            fail_write = true;
-        if(failure == 1)
-            fail_sync = true;
-        if(failure == 2)
-            fail_close = true;
-        if(failure == 3)
-            fail_rename = 1;
-        if(failure == 4)
-            fail_rename = 2;
-        if(failure == 5)
-            strcpy(entries[count++].path, r.path);
+        if(failure == 0) fail_write = true;
+        if(failure == 1) fail_sync = true;
+        if(failure == 2) fail_close = true;
+        if(failure == 3) fail_rename = 1;
+        if(failure == 4) fail_rename = 2;
+        if(failure == 5) strcpy(entries[count++].path, r.path);
         CHECK(!fw_auto_report_save(&r, &a, true));
         CHECK(find(r.partial));
         CHECK(find(r.json_partial) || find(r.json_path));
@@ -450,18 +441,12 @@ static void batch_reports(void) {
         fw_batch_report_init(&r, &storage, &scratch);
         CHECK(fw_batch_report_open(&r, &b));
         CHECK(fw_batch_report_save(&r, &b, false));
-        if(failure == 0)
-            fail_write = true;
-        if(failure == 1)
-            fail_sync = true;
-        if(failure == 2)
-            fail_close = true;
-        if(failure == 3)
-            fail_rename = 1;
-        if(failure == 4)
-            fail_rename = 2;
-        if(failure == 5)
-            strcpy(entries[count++].path, r.path); /* Race: never overwrite. */
+        if(failure == 0) fail_write = true;
+        if(failure == 1) fail_sync = true;
+        if(failure == 2) fail_close = true;
+        if(failure == 3) fail_rename = 1;
+        if(failure == 4) fail_rename = 2;
+        if(failure == 5) strcpy(entries[count++].path, r.path); /* Race: never overwrite. */
         CHECK(!fw_batch_report_save(&r, &b, true));
         CHECK(find(r.partial) && (!find(r.path) || failure == 5));
         CHECK(!storage_file_is_open(r.text) && !storage_file_is_open(r.json));
@@ -552,12 +537,17 @@ static void pcapng_every_storage_operation(void) {
         init(&s);
         available = 7000000;
         fault_operation = fault;
-        bool ok = fw_store_open_capture(&s, "fault-audit.pcapng", 3, "Lab\"\\", "02:00:00:00:00:01",
-                                        1700000000, FwClockSupplied);
+        bool ok = fw_store_open_capture(
+            &s,
+            "fault-audit.pcapng",
+            3,
+            "Lab\"\\",
+            "02:00:00:00:00:01",
+            1700000000,
+            FwClockSupplied);
         uint8_t global[24] = {0xd4, 0xc3, 0xb2, 0xa1, 2,  0, 4, 0, 0,   0, 0, 0,
                               0,    0,    0,    0,    15, 9, 0, 0, 127, 0, 0, 0};
-        if(ok)
-            ok = fw_store_write(&s, global, sizeof(global));
+        if(ok) ok = fw_store_write(&s, global, sizeof(global));
         FwCaptureInfo capture = info;
         capture.epoch = 1700000000;
         capture.traffic_attempt = capture.traffic_limit = 3;
@@ -582,8 +572,7 @@ static void pcapng_every_storage_operation(void) {
                 (FwAttemptInfo){.id = i + 1, .offset_ms = i * 1000, .records = 1, .bytes = 73};
             strcpy(capture.attempts[i].reason, "timeout");
         }
-        if(ok)
-            ok = fw_store_finish(&s, &capture);
+        if(ok) ok = fw_store_finish(&s, &capture);
         if(!fault) {
             CHECK(ok);
             operations = operation;
@@ -596,8 +585,7 @@ static void pcapng_every_storage_operation(void) {
         } else {
             CHECK(!ok);
             CHECK(!find(s.path));
-            if(fault > 1)
-                CHECK(find(s.partial));
+            if(fault > 1) CHECK(find(s.partial));
         }
         fault_operation = 0;
         cleanup(&s);
@@ -660,10 +648,10 @@ static void failed_capture_open_retry(void) {
          * teardown. A failed SDK open still requires an explicit close. */
         for(unsigned retry = 0; retry < 32; ++retry) {
             fail_open = true;
-            bool ok = mode == 0   ? fw_store_open(&s, "retry.pcapng")
-                      : mode == 1 ? fw_store_open_budget(&s, "retry.pcapng", 3)
-                                  : fw_store_open_capture(&s, NULL, 3, "Retry", info.bssid, 0,
-                                                          FwClockElapsed);
+            bool ok = mode == 0 ? fw_store_open(&s, "retry.pcapng") :
+                      mode == 1 ? fw_store_open_budget(&s, "retry.pcapng", 3) :
+                                  fw_store_open_capture(
+                                      &s, NULL, 3, "Retry", info.bssid, 0, FwClockElapsed);
             CHECK(!ok);
             CHECK(!storage_file_is_open(s.file));
             CHECK(!open_files && live_files == 1);
@@ -727,8 +715,7 @@ static void repeated_automation_storage(void) {
         count = operation = fault_operation = renames = 0;
         CHECK(fw_batch_report_open(&batch_report, &b));
         CHECK(fw_batch_report_save(&batch_report, &b, false));
-        if(cycle % 4 == 2)
-            fault_operation = operation + 2; /* second report open */
+        if(cycle % 4 == 2) fault_operation = operation + 2; /* second report open */
         bool opened_report = fw_auto_report_open(&auto_report, &a);
         fault_operation = 0;
         if(cycle % 4 == 2) {
@@ -738,8 +725,14 @@ static void repeated_automation_storage(void) {
             CHECK(opened_report);
         CHECK(fw_auto_report_save(&auto_report, &a, false));
         CHECK(open_files == 4);
-        CHECK(fw_store_open_capture(&s, cycle % 2 ? "stress.pcapng" : "stress.pcap", 1,
-                                    "Capture scratch", a.ap.mac, a.epoch, FwClockSupplied));
+        CHECK(fw_store_open_capture(
+            &s,
+            cycle % 2 ? "stress.pcapng" : "stress.pcap",
+            1,
+            "Capture scratch",
+            a.ap.mac,
+            a.epoch,
+            FwClockSupplied));
         const uint8_t global[24] = {0xd4, 0xc3, 0xb2, 0xa1, 2,  0, 4, 0, 0,   0, 0, 0,
                                     0,    0,    0,    0,    15, 9, 0, 0, 127, 0, 0, 0};
         CHECK(fw_store_write(&s, global, sizeof(global)));
@@ -747,8 +740,7 @@ static void repeated_automation_storage(void) {
         capture.epoch = a.epoch;
         CHECK(fw_store_finish(&s, &capture));
         CHECK(open_files == 4 && live_files == 5);
-        if(cycle % 4 == 3)
-            fail_sync = true;
+        if(cycle % 4 == 3) fail_sync = true;
         CHECK(fw_auto_report_save(&auto_report, &a, true) == (cycle % 4 != 3));
         fail_sync = false;
         CHECK(open_files == 2);
@@ -938,24 +930,27 @@ int main(void) {
     CHECK(fw_store_open_budget(&s, NULL, 3));
     cleanup(&s);
     opened(&s);
-    traffic_info.validation = (FwValidationResult){.state = FwValidationPair,
-                                                   .m2_record = 4,
-                                                   .peer_record = 3,
-                                                   .attempt = 2,
-                                                   .peer_message = 1,
-                                                   .profile = {.descriptor_type = 2,
-                                                               .descriptor_version = 2,
-                                                               .pairwise = 8,
-                                                               .group = 4,
-                                                               .akm = 2,
-                                                               .pmf = 2}};
+    traffic_info.validation = (FwValidationResult){
+        .state = FwValidationPair,
+        .m2_record = 4,
+        .peer_record = 3,
+        .attempt = 2,
+        .peer_message = 1,
+        .profile = {
+            .descriptor_type = 2,
+            .descriptor_version = 2,
+            .pairwise = 8,
+            .group = 4,
+            .akm = 2,
+            .pmf = 2}};
     for(unsigned i = 0; i < 3; ++i) {
-        traffic_info.attempts[i] = (FwAttemptInfo){.id = i + 1,
-                                                   .offset_ms = i * 8000,
-                                                   .records = 2,
-                                                   .bytes = 100,
-                                                   .reason = "timeout",
-                                                   .deauth_requested = true};
+        traffic_info.attempts[i] = (FwAttemptInfo){
+            .id = i + 1,
+            .offset_ms = i * 8000,
+            .records = 2,
+            .bytes = 100,
+            .reason = "timeout",
+            .deauth_requested = true};
     }
     CHECK(fw_store_finish(&s, &traffic_info));
     json = (char*)find(s.metadata)->data;
@@ -966,8 +961,8 @@ int main(void) {
     CHECK(strstr(json, "\"pairwise_cipher\": \"GCMP-128\", \"group_cipher\": \"CCMP-128\""));
     CHECK(strstr(json, "\"client_pmf\": \"capable\", \"group_management_cipher\": null"));
     FILE* fixture = fopen(".tools/tests/metadata-fixture.json", "wb");
-    CHECK(fixture &&
-          fwrite(json, 1, find(s.metadata)->length, fixture) == find(s.metadata)->length);
+    CHECK(
+        fixture && fwrite(json, 1, find(s.metadata)->length, fixture) == find(s.metadata)->length);
     CHECK(fclose(fixture) == 0);
     cleanup(&s);
     printf("PASS: %u checks for SD publication, failures and overwrite protection\n", checks);

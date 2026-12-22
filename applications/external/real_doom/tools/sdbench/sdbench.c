@@ -34,10 +34,13 @@ int32_t sdbench_app(void* p) {
     if(storage_common_stat(storage, TEST_FILE, &info) != FSE_OK || info.size != FILE_SIZE) {
         uint32_t t0 = now_us();
         storage_file_open(f, TEST_FILE, FSAM_WRITE, FSOM_CREATE_ALWAYS);
-        for(uint32_t i = 0; i < CHUNK; i++) buf[i] = (uint8_t)i;
-        for(uint32_t done = 0; done < FILE_SIZE; done += CHUNK) storage_file_write(f, buf, CHUNK);
+        for(uint32_t i = 0; i < CHUNK; i++)
+            buf[i] = (uint8_t)i;
+        for(uint32_t done = 0; done < FILE_SIZE; done += CHUNK)
+            storage_file_write(f, buf, CHUNK);
         storage_file_close(f);
-        furi_string_cat_printf(r, "created %u KB in %lu ms\n", FILE_SIZE / 1024, (now_us() - t0) / 1000);
+        furi_string_cat_printf(
+            r, "created %u KB in %lu ms\n", FILE_SIZE / 1024, (now_us() - t0) / 1000);
     }
 
     storage_file_open(f, TEST_FILE, FSAM_READ, FSOM_OPEN_EXISTING);
@@ -45,9 +48,11 @@ int32_t sdbench_app(void* p) {
     // sequential
     uint32_t t0 = now_us();
     storage_file_seek(f, 0, true);
-    for(uint32_t done = 0; done < 512U * 1024U; done += CHUNK) storage_file_read(f, buf, CHUNK);
+    for(uint32_t done = 0; done < 512U * 1024U; done += CHUNK)
+        storage_file_read(f, buf, CHUNK);
     uint32_t us = now_us() - t0;
-    furi_string_cat_printf(r, "sequential 512 KB in 4 KB reads: %lu ms = %lu KB/s\n", us / 1000, 512U * 1000000U / us);
+    furi_string_cat_printf(
+        r, "sequential 512 KB in 4 KB reads: %lu ms = %lu KB/s\n", us / 1000, 512U * 1000000U / us);
 
     // random reads, file kept open
     static const uint16_t sizes[] = {32, 128, 512, 1024, 2048, 4096};
@@ -82,7 +87,8 @@ int32_t sdbench_app(void* p) {
         storage_file_seek(f, (rnd() % (FILE_SIZE / 512)) * 512, true);
         storage_file_read(f, buf, 512);
     }
-    furi_string_cat_printf(r, "random aligned 512 B (file API): avg %lu us\n", (now_us() - t0) / 200);
+    furi_string_cat_printf(
+        r, "random aligned 512 B (file API): avg %lu us\n", (now_us() - t0) / 200);
 
     // raw sectors through the HAL, no FatFS and no storage thread: count 1
     // goes through the firmware's sector cache, 2+ does not
@@ -99,7 +105,11 @@ int32_t sdbench_app(void* p) {
             if(d > worst) worst = d;
         }
         furi_string_cat_printf(
-            r, "raw HAL %u sector(s): avg %lu us, worst %lu us, %lu failed\n", counts[c], (now_us() - t0) / 200, worst,
+            r,
+            "raw HAL %u sector(s): avg %lu us, worst %lu us, %lu failed\n",
+            counts[c],
+            (now_us() - t0) / 200,
+            worst,
             fails);
     }
 

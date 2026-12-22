@@ -8,7 +8,7 @@
 #include <storage/storage.h>
 #include <stm32wbxx.h>
 
-#define PAGE 4096U
+#define PAGE      4096U
 #define SCAN_FROM 0x080B0000U
 
 int32_t flashprobe_app(void* p) {
@@ -28,9 +28,14 @@ int32_t flashprobe_app(void* p) {
         "last_used_word=0x%08lX first_free_page=0x%08lX\n"
         "erased_bytes=%lu (%lu KB)\n"
         "heap_free=%u heap_max_block=%u\n",
-        sfsa, secure, last_used, first_free_page,
-        secure - first_free_page, (secure - first_free_page) / 1024,
-        memmgr_get_free_heap(), memmgr_heap_get_max_free_block());
+        sfsa,
+        secure,
+        last_used,
+        first_free_page,
+        secure - first_free_page,
+        (secure - first_free_page) / 1024,
+        memmgr_get_free_heap(),
+        memmgr_heap_get_max_free_block());
 
     // per-page map: count of non-erased words plus a hex peek
     furi_string_cat_printf(s, "pages from 0x080BC000 (page, used words, first 16 bytes):\n");
@@ -39,7 +44,8 @@ int32_t flashprobe_app(void* p) {
         for(uint32_t a = pg; a < pg + PAGE; a += 4)
             if(*(volatile uint32_t*)a != 0xFFFFFFFFU) used++;
         furi_string_cat_printf(s, "%08lX %4lu ", pg, used);
-        for(int i = 0; i < 16; i++) furi_string_cat_printf(s, "%02X", *(volatile uint8_t*)(pg + i));
+        for(int i = 0; i < 16; i++)
+            furi_string_cat_printf(s, "%02X", *(volatile uint8_t*)(pg + i));
         furi_string_cat_printf(s, "\n");
     }
 

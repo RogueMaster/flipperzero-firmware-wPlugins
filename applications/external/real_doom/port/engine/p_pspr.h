@@ -51,39 +51,34 @@
 
 #include "info.h"
 
-
 /*
  * Overlay psprites are scaled shapes
  * drawn directly on the view screen,
  * coordinates are given for a 320*200 view screen.
  */
 
-typedef enum
-{
-  ps_weapon,
-  ps_flash,
-  NUMPSPRITES
+typedef enum {
+    ps_weapon,
+    ps_flash,
+    NUMPSPRITES
 } psprnum_t;
 
-typedef struct
-{
-  const state_t *state;       /* a NULL state means not active */
-  int16_t     tics;
-  int16_t sx;
-  fixed_t sy;
+typedef struct {
+    const state_t* state; /* a NULL state means not active */
+    int16_t tics;
+    int16_t sx;
+    fixed_t sy;
 } pspdef_t;
 
-
 struct player_s;
-weapontype_t P_SwitchWeapon(struct player_s *player);
-boolean P_CheckAmmo(struct player_s *player);
-void P_SetupPsprites(struct player_s *curplayer);
-void P_MovePsprites(struct player_s *curplayer);
-void P_DropWeapon(struct player_s *player);
+weapontype_t P_SwitchWeapon(struct player_s* player);
+boolean P_CheckAmmo(struct player_s* player);
+void P_SetupPsprites(struct player_s* curplayer);
+void P_MovePsprites(struct player_s* curplayer);
+void P_DropWeapon(struct player_s* player);
 
-weapontype_t P_WeaponCycleUp(struct player_s *player);
-weapontype_t P_WeaponCycleDown(struct player_s *player);
-
+weapontype_t P_WeaponCycleUp(struct player_s* player);
+weapontype_t P_WeaponCycleDown(struct player_s* player);
 
 void A_Light0();
 void A_WeaponReady();

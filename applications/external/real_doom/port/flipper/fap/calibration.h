@@ -8,7 +8,8 @@
 
 #include "gray_display.h"
 
-#define GRAY_CONFIG_DEFAULT ((GrayConfig){.rate100 = 7500, .period = 4, .gamma = 1.0f}) // ST7567 typical 75 Hz
+#define GRAY_CONFIG_DEFAULT \
+    ((GrayConfig){.rate100 = 7500, .period = 4, .gamma = 1.0f}) // ST7567 typical 75 Hz
 
 // false if there is no saved calibration (config is left untouched)
 bool gray_config_load(Storage* storage, GrayConfig* config);
@@ -17,7 +18,12 @@ void gray_config_save(Storage* storage, const GrayConfig* config);
 // Interactive, three steps: subframe rate, number of levels, gamma.
 // Reads InputEvents from `input`; saves and returns true on completion,
 // returns false (config restored) if the user backs out.
-bool calibration_run(GrayDisplay* display, uint8_t* frame, GrayConfig* config, FuriMessageQueue* input, Storage* storage);
+bool calibration_run(
+    GrayDisplay* display,
+    uint8_t* frame,
+    GrayConfig* config,
+    FuriMessageQueue* input,
+    Storage* storage);
 
 // Draw the test pattern: level bars (top) and a tone gradient (bottom).
 void calibration_pattern(uint8_t* frame, const GrayConfig* config, bool full_gradient);
@@ -25,22 +31,31 @@ void calibration_pattern(uint8_t* frame, const GrayConfig* config, bool full_gra
 // The RAM build's calibration plugin (calib_plugin.c): calibration_run in a
 // plugin of the app, loaded only for it. The display stays the app's: the
 // plugin calls it through these.
-typedef struct
-{
-	void (*set_config)(GrayDisplay* display, GrayConfig config);
-	void (*set_overlay)(GrayDisplay* display, GrayOverlay overlay, void* context);
-	uint16_t (*actual_rate)(GrayDisplay* display);
+typedef struct {
+    void (*set_config)(GrayDisplay* display, GrayConfig config);
+    void (*set_overlay)(GrayDisplay* display, GrayOverlay overlay, void* context);
+    uint16_t (*actual_rate)(GrayDisplay* display);
 } CalibrationHost;
 
-typedef struct
-{
-	bool (*run)(const CalibrationHost* host, GrayDisplay* display, uint8_t* frame, GrayConfig* config,
-	            FuriMessageQueue* input, Storage* storage);
-	// The start screen: the controls, OK plays (true), Left tunes the screen
-	// (calibration_run, then the start screen again), Back leaves (false).
-	// Without a saved calibration (calibrated false) the calibration first.
-	bool (*start)(const CalibrationHost* host, GrayDisplay* display, uint8_t* frame, GrayConfig* config,
-	              FuriMessageQueue* input, Storage* storage, bool calibrated);
+typedef struct {
+    bool (*run)(
+        const CalibrationHost* host,
+        GrayDisplay* display,
+        uint8_t* frame,
+        GrayConfig* config,
+        FuriMessageQueue* input,
+        Storage* storage);
+    // The start screen: the controls, OK plays (true), Left tunes the screen
+    // (calibration_run, then the start screen again), Back leaves (false).
+    // Without a saved calibration (calibrated false) the calibration first.
+    bool (*start)(
+        const CalibrationHost* host,
+        GrayDisplay* display,
+        uint8_t* frame,
+        GrayConfig* config,
+        FuriMessageQueue* input,
+        Storage* storage,
+        bool calibrated);
 } CalibrationPluginApi;
 
 #define CALIB_PLUGIN_APPID "real_doom_calib"

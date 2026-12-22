@@ -11,12 +11,17 @@ size_t fw_startup_skip(const uint8_t* data, size_t size) {
     return start + sizeof(rejected) - 1 - 2; /* Leave the real prompt for the parser. */
 }
 
-void fw_lines_feed(FwLines* p, const uint8_t* data, size_t size, void* ctx, FwLineCallback line,
-                   FwPromptCallback prompt, FwOverflowCallback overflow) {
+void fw_lines_feed(
+    FwLines* p,
+    const uint8_t* data,
+    size_t size,
+    void* ctx,
+    FwLineCallback line,
+    FwPromptCallback prompt,
+    FwOverflowCallback overflow) {
     for(size_t i = 0; i < size; ++i) {
         uint8_t c = data[i];
-        if(c == '\r')
-            continue;
+        if(c == '\r') continue;
         if(c == '\n') {
             if(!p->overflow) {
                 p->bytes[p->used] = 0;

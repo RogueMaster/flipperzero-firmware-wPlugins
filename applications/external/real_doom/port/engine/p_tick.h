@@ -37,7 +37,6 @@
 
 #include "d_think.h"
 
-
 /* Called by C_Ticker, can call G_PlayerExited.
  * Carries out all thinking of monsters and players. */
 
@@ -47,7 +46,6 @@ void P_InitThinkers(void);
 void P_AddThinker(thinker_t __far* thinker);
 void P_RemoveThinker(thinker_t __far* thinker);
 void P_RemoveThing(mobj_t __far* thing);
-
 
 /* cph 2002/01/13 - iterator for thinker lists */
 thinker_t __far* P_NextThinker(thinker_t __far*);

@@ -9,13 +9,11 @@ static bool field(const char* text, const char* key, char* out, size_t size) {
     size_t key_len = strlen(key);
     while(*text) {
         const char* end = strchr(text, ' ');
-        if(!end)
-            end = text + strlen(text);
+        if(!end) end = text + strlen(text);
         size_t length = (size_t)(end - text);
         if(length > key_len && !strncmp(text, key, key_len) && text[key_len] == '=') {
             size_t n = length - key_len - 1;
-            if(found || n >= size)
-                return false;
+            if(found || n >= size) return false;
             memcpy(out, text + key_len + 1, n);
             out[n] = 0;
             found = true;
@@ -29,17 +27,14 @@ static bool number(const char* text, const char* key, uint32_t max, uint32_t* va
     return field(text, key, token, sizeof(token)) && fw_number(token, max, value);
 }
 static bool mac(const char* text, const char* key, char out[18]) {
-    if(!field(text, key, out, 18) || !fw_mac(out))
-        return false;
+    if(!field(text, key, out, 18) || !fw_mac(out)) return false;
     for(unsigned i = 0; i < 17; ++i)
-        if(out[i] >= 'a' && out[i] <= 'f')
-            out[i] -= 'a' - 'A';
+        if(out[i] >= 'a' && out[i] <= 'f') out[i] -= 'a' - 'A';
     return true;
 }
 static bool signal(const char* text, int8_t* rssi, bool* known) {
     char token[16];
-    if(!field(text, "rssi", token, sizeof(token)))
-        return false;
+    if(!field(text, "rssi", token, sizeof(token))) return false;
     *known = strcmp(token, "unknown") != 0;
     if(!*known) {
         *rssi = 0;
@@ -47,8 +42,7 @@ static bool signal(const char* text, int8_t* rssi, bool* known) {
     }
     bool negative = token[0] == '-';
     uint32_t value;
-    if(!fw_number(token + (negative ? 1 : 0), negative ? 128 : 127, &value))
-        return false;
+    if(!fw_number(token + (negative ? 1 : 0), negative ? 128 : 127, &value)) return false;
     *rssi = (int8_t)(negative ? -(int)value : (int)value);
     return true;
 }
@@ -58,12 +52,9 @@ static bool row(const char* text, const char* name, unsigned index) {
     return !strncmp(text, prefix, strlen(prefix));
 }
 static int hex(char c) {
-    if(c >= '0' && c <= '9')
-        return c - '0';
-    if(c >= 'a' && c <= 'f')
-        return c - 'a' + 10;
-    if(c >= 'A' && c <= 'F')
-        return c - 'A' + 10;
+    if(c >= '0' && c <= '9') return c - '0';
+    if(c >= 'a' && c <= 'f') return c - 'a' + 10;
+    if(c >= 'A' && c <= 'F') return c - 'A' + 10;
     return -1;
 }
 bool fw_ap_parse(const char* text, unsigned index, FwAp* ap) {
@@ -79,8 +70,7 @@ bool fw_ap_parse(const char* text, unsigned index, FwAp* ap) {
         return false;
     for(size_t i = 0; ssid[2 * i]; ++i) {
         int hi = hex(ssid[2 * i]), lo = hex(ssid[2 * i + 1]);
-        if(hi < 0 || lo < 0)
-            return false;
+        if(hi < 0 || lo < 0) return false;
         int byte = hi * 16 + lo;
         value.ssid[i] = byte >= 32 && byte <= 126 ? (char)byte : '?';
     }
@@ -92,9 +82,10 @@ bool fw_client_parse(const char* text, unsigned index, FwClient* client) {
     FwClient value = {0};
     char age[24], evidence[16];
     if(!row(text, "CLIENT", index) || !mac(text, "mac", value.mac) ||
-       !signal(text, &value.rssi, &value.have_rssi) || !number(text, "tx", UINT32_MAX, &value.tx) ||
-       !number(text, "rx", UINT32_MAX, &value.rx) || !field(text, "age_ms", age, sizeof(age)) ||
-       !age[0] || !field(text, "evidence", evidence, sizeof(evidence)) || strcmp(evidence, "data"))
+       !signal(text, &value.rssi, &value.have_rssi) ||
+       !number(text, "tx", UINT32_MAX, &value.tx) || !number(text, "rx", UINT32_MAX, &value.rx) ||
+       !field(text, "age_ms", age, sizeof(age)) || !age[0] ||
+       !field(text, "evidence", evidence, sizeof(evidence)) || strcmp(evidence, "data"))
         return false;
     for(const char* p = age; *p; ++p) {
         if(*p < '0' || *p > '9' || value.age_ms > (UINT64_MAX - (unsigned)(*p - '0')) / 10)
@@ -108,7 +99,9 @@ void fw_discovery_init(FwDiscovery* d, FwDiscoverIo io) {
     memset(d, 0, sizeof(*d));
     d->io = io;
 }
-bool fw_discovery_active(const FwDiscovery* d) { return d->phase != FwDiscoverIdle; }
+bool fw_discovery_active(const FwDiscovery* d) {
+    return d->phase != FwDiscoverIdle;
+}
 bool fw_discovery_cancelling(const FwDiscovery* d) {
     return d->phase == FwDiscoverCancel || d->phase == FwDiscoverDrain;
 }
@@ -127,8 +120,8 @@ static void error(FwDiscovery* d, const char* text) {
     d->bad = true;
     snprintf(d->error, sizeof(d->error), "%.63s", text);
 }
-static void send(FwDiscovery* d, FwDiscoverPhase phase, const char* cmd, uint32_t now,
-                 uint32_t timeout) {
+static void
+    send(FwDiscovery* d, FwDiscoverPhase phase, const char* cmd, uint32_t now, uint32_t timeout) {
     d->phase = phase;
     d->started = now;
     d->timeout = timeout;
@@ -140,16 +133,13 @@ static void send(FwDiscovery* d, FwDiscoverPhase phase, const char* cmd, uint32_
     }
 }
 bool fw_discovery_start(FwDiscovery* d, FwDiscoverAction action, unsigned index, uint32_t now) {
-    if(fw_discovery_active(d) || action > FwDiscoverClients)
-        return false;
+    if(fw_discovery_active(d) || action > FwDiscoverClients) return false;
     if(action == FwDiscoverSelect) {
-        if(!d->aps_valid || index >= d->ap_count)
-            return false;
+        if(!d->aps_valid || index >= d->ap_count) return false;
         d->pending = d->aps[index];
         d->target_valid = d->clients_valid = false;
     } else if(action == FwDiscoverClients) {
-        if(!d->target_valid)
-            return false;
+        if(!d->target_valid) return false;
         d->pending = d->selected;
         d->clients_valid = false;
         d->client_count = 0;
@@ -170,14 +160,12 @@ bool fw_discovery_start(FwDiscovery* d, FwDiscoverAction action, unsigned index,
     return fw_discovery_active(d);
 }
 bool fw_discovery_scan(FwDiscovery* d, bool active, uint32_t now) {
-    if(!fw_discovery_start(d, FwDiscoverScan, 0, now))
-        return false;
+    if(!fw_discovery_start(d, FwDiscoverScan, 0, now)) return false;
     d->scan_active = active;
     return true;
 }
 static void watch_progress(FwDiscovery* d, uint32_t now) {
-    if(d->phase != FwDiscoverWatching || !d->ack)
-        return;
+    if(d->phase != FwDiscoverWatching || !d->ack) return;
     if(!d->watch_progress_valid) {
         d->watch_progress_valid = true;
         d->watch_started = now;
@@ -186,8 +174,7 @@ static void watch_progress(FwDiscovery* d, uint32_t now) {
     d->watch_elapsed_ms = elapsed < FW_CLIENT_WATCH_MS ? elapsed : FW_CLIENT_WATCH_MS;
 }
 void fw_discovery_cancel(FwDiscovery* d, uint32_t now) {
-    if(!fw_discovery_active(d) || fw_discovery_cancelling(d))
-        return;
+    if(!fw_discovery_active(d) || fw_discovery_cancelling(d)) return;
     watch_progress(d, now);
     /* Only these phases have started a radio operation owned by the menu. */
     if(d->phase == FwDiscoverScanning || d->phase == FwDiscoverWatching) {
@@ -198,13 +185,11 @@ void fw_discovery_cancel(FwDiscovery* d, uint32_t now) {
     }
 }
 void fw_discovery_fault(FwDiscovery* d, const char* text, uint32_t now) {
-    if(!fw_discovery_active(d))
-        return;
+    if(!fw_discovery_active(d)) return;
     watch_progress(d, now);
     bool owns_radio = d->phase == FwDiscoverScanning || d->phase == FwDiscoverWatching;
     error(d, text);
-    if(owns_radio)
-        send(d, FwDiscoverCancel, "stop", now, 5000);
+    if(owns_radio) send(d, FwDiscoverCancel, "stop", now, 5000);
     d->cancelling_error = true;
 }
 static bool identity(const char* text, const FwAp* ap) {
@@ -214,8 +199,7 @@ static bool identity(const char* text, const FwAp* ap) {
            !strcmp(address, ap->mac) && channel == ap->channel;
 }
 void fw_discovery_line(FwDiscovery* d, const char* text) {
-    if(!fw_discovery_active(d) || d->phase == FwDiscoverDrain)
-        return;
+    if(!fw_discovery_active(d) || d->phase == FwDiscoverDrain) return;
     if(!strncmp(text, "error:", 6)) {
         error(d, text);
         return;
@@ -249,8 +233,7 @@ void fw_discovery_line(FwDiscovery* d, const char* text) {
                 d->scan_channel = (uint8_t)channel;
             }
         }
-        if(!strcmp(text, "OK scan started"))
-            d->ack = true;
+        if(!strcmp(text, "OK scan started")) d->ack = true;
         if(!strncmp(text, "SCAN done ", 10)) {
             if(d->reply || !number(text, "count", FW_DISCOVERY_LIMIT, &n) ||
                !number(text, "total", UINT32_MAX, &total) || total < n ||
@@ -278,16 +261,14 @@ void fw_discovery_line(FwDiscovery* d, const char* text) {
                 error(d, "Invalid AP list row");
             else {
                 for(unsigned i = 0; i < d->rows; ++i)
-                    if(!strcmp(ap.mac, d->aps[i].mac))
-                        error(d, "Duplicate AP identity");
+                    if(!strcmp(ap.mac, d->aps[i].mac)) error(d, "Duplicate AP identity");
                 d->aps[d->rows++] = ap;
             }
         } else if(!strcmp(text, "OK aps"))
             d->reply = true;
         break;
     case FwDiscoverSet:
-        if(!strcmp(text, "OK target selected"))
-            d->reply = true;
+        if(!strcmp(text, "OK target selected")) d->reply = true;
         break;
     case FwDiscoverVerify:
         if(!strncmp(text, "TARGET ", 7)) {
@@ -315,11 +296,11 @@ void fw_discovery_line(FwDiscovery* d, const char* text) {
             d->header = true;
         } else if(!strncmp(text, "CLIENT ", 7)) {
             FwClient client;
-            if(!d->header || d->rows >= d->expected || !fw_client_parse(text, d->rows + 1, &client))
+            if(!d->header || d->rows >= d->expected ||
+               !fw_client_parse(text, d->rows + 1, &client))
                 error(d, "Invalid client list row");
             else {
-                if(!strcmp(client.mac, d->selected.mac))
-                    error(d, "AP listed as a client");
+                if(!strcmp(client.mac, d->selected.mac)) error(d, "AP listed as a client");
                 for(unsigned i = 0; i < d->rows; ++i)
                     if(!strcmp(client.mac, d->clients[i].mac))
                         error(d, "Duplicate client identity");
@@ -329,8 +310,7 @@ void fw_discovery_line(FwDiscovery* d, const char* text) {
             d->reply = true;
         break;
     case FwDiscoverCancel:
-        if(!strcmp(text, "OK stop requested"))
-            d->reply = true;
+        if(!strcmp(text, "OK stop requested")) d->reply = true;
         break;
     default:
         break;
@@ -338,14 +318,11 @@ void fw_discovery_line(FwDiscovery* d, const char* text) {
 }
 void fw_discovery_prompt(FwDiscovery* d) {
     /* A previous transaction's trailing prompt can arrive after Stop was sent. */
-    if(d->phase == FwDiscoverCancel && !d->reply)
-        return;
-    if(fw_discovery_active(d))
-        d->prompt = true;
+    if(d->phase == FwDiscoverCancel && !d->reply) return;
+    if(fw_discovery_active(d)) d->prompt = true;
 }
 void fw_discovery_tick(FwDiscovery* d, uint32_t now) {
-    if(!fw_discovery_active(d))
-        return;
+    if(!fw_discovery_active(d)) return;
     if(d->phase == FwDiscoverDrain) {
         /* A cancelled request cannot advance. Transport faults still take priority. */
         if(d->prompt || now - d->started >= d->timeout)
@@ -362,14 +339,12 @@ void fw_discovery_tick(FwDiscovery* d, uint32_t now) {
         finish(d, FwDiscoverError);
         return;
     }
-    if(!d->prompt)
-        return;
+    if(!d->prompt) return;
     if(d->bad || !d->reply ||
        ((d->phase == FwDiscoverAps || d->phase == FwDiscoverWatching) &&
         (!d->header || d->rows != d->expected)) ||
        ((d->phase == FwDiscoverScanning || d->phase == FwDiscoverWatching) && !d->ack)) {
-        if(!d->bad)
-            error(d, "Incomplete board reply");
+        if(!d->bad) error(d, "Incomplete board reply");
         if(d->phase == FwDiscoverScanning || d->phase == FwDiscoverWatching) {
             /* A spurious/malformed early prompt must not strand our radio job. */
             send(d, FwDiscoverCancel, "stop", now, 5000);
@@ -382,12 +357,16 @@ void fw_discovery_tick(FwDiscovery* d, uint32_t now) {
     switch(d->phase) {
     case FwDiscoverCheck:
         if(d->action == FwDiscoverScan)
-            send(d, FwDiscoverScanning, d->scan_active ? "wifi scan active" : "wifi scan passive",
-                 now, 30000);
+            send(
+                d,
+                FwDiscoverScanning,
+                d->scan_active ? "wifi scan active" : "wifi scan passive",
+                now,
+                30000);
         else if(d->action == FwDiscoverSelect) {
             char command[64];
-            snprintf(command, sizeof(command), "target set %s %u", d->pending.mac,
-                     d->pending.channel);
+            snprintf(
+                command, sizeof(command), "target set %s %u", d->pending.mac, d->pending.channel);
             send(d, FwDiscoverSet, command, now, 3000);
         } else
             send(d, FwDiscoverVerify, "target show", now, 3000);

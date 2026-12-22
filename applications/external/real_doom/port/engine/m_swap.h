@@ -33,10 +33,8 @@
  *
  *-----------------------------------------------------------------------------*/
 
-
 #ifndef __M_SWAP__
 #define __M_SWAP__
-
 
 /* CPhipps - now the endianness handling, converting input or output to/from 
  * the machine's endianness to that wanted for this type of I/O
@@ -64,9 +62,7 @@
 #define doom_htonl(x) (int32_t)(x)
 #define doom_ntohs(x) (int16_t)(x)
 
-
 /* CPhipps - Boom's old SHORT endianness macro is for WAD stuff */
-
 
 #define SHORT(x) doom_htows(x)
 

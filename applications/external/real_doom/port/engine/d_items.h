@@ -33,23 +33,20 @@
  *
  *-----------------------------------------------------------------------------*/
 
-
 #ifndef __D_ITEMS__
 #define __D_ITEMS__
 
 #include "doomdef.h"
 #include "info.h"
 
-
 /* Weapon info: sprite frames, ammunition use. */
-typedef struct
-{
-  ammotype_t  ammo;
-  statenum_t         upstate;
-  statenum_t         downstate;
-  statenum_t         readystate;
-  statenum_t         atkstate;
-  statenum_t         flashstate;
+typedef struct {
+    ammotype_t ammo;
+    statenum_t upstate;
+    statenum_t downstate;
+    statenum_t readystate;
+    statenum_t atkstate;
+    statenum_t flashstate;
 
 } weaponinfo_t;
 

@@ -5,12 +5,12 @@
 #include <string.h>
 
 /* Zig's optimized Windows builds may define NDEBUG. Checks must still run. */
-#define CHECK(condition)                                                                           \
-    do {                                                                                           \
-        if(!(condition)) {                                                                         \
-            fprintf(stderr, "line %d: %s\n", __LINE__, #condition);                                \
-            exit(1);                                                                               \
-        }                                                                                          \
+#define CHECK(condition)                                            \
+    do {                                                            \
+        if(!(condition)) {                                          \
+            fprintf(stderr, "line %d: %s\n", __LINE__, #condition); \
+            exit(1);                                                \
+        }                                                           \
     } while(0)
 
 struct Canvas {
@@ -62,8 +62,7 @@ int main(void) {
     for(unsigned i = 0; i < FW_FILENAME_MAX; ++i) {
         fw_scroll_text_draw(&canvas, 12, 19, canvas.width, name, sizeof(name), i);
         CHECK(canvas.text[0] == name[i]);
-        if(i == FW_FILENAME_MAX - 7)
-            CHECK(!strcmp(canvas.text, ".pcapng..."));
+        if(i == FW_FILENAME_MAX - 7) CHECK(!strcmp(canvas.text, ".pcapng..."));
     }
     puts("PASS: 20,000 bounded scrolling redraws and row boundaries");
     return 0;

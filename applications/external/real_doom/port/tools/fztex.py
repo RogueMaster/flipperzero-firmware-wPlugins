@@ -47,7 +47,9 @@ from fzspr import fzspr
 
 STEP = 4
 ROWS = 128  # the renderer's row index range
-LEVEL = 1  # every 2nd row (0), or the mean of 2 of those (1, the engine's FZTX_COLUMN 16)
+LEVEL = (
+    1  # every 2nd row (0), or the mean of 2 of those (1, the engine's FZTX_COLUMN 16)
+)
 COLUMN = 32 >> LEVEL  # bytes, 2 texels per byte
 GRAY_RAMP = range(80, 112)  # the palette's grays, 239 down to 35
 FULLSCREEN = ("TITLEPIC", "HELP2", "WIMAP0")  # raw 240x160 pictures, kept at 120x64
@@ -58,21 +60,30 @@ GAMMA, BLACK, WHITE = 0.55, 0.02, 0.75  # as tools/mklum.py
 
 def tone(l):
     l = min(max((l - BLACK) / (WHITE - BLACK), 0.0), 1.0)
-    return l ** GAMMA
+    return l**GAMMA
 
 
 def gray_codes(pal):
     """16 palette indices (black and the gray ramp) evenly spread in tone, and
     for all 256 colors the nearest code"""
-    lum = [tone((0.299 * pal[3 * i] + 0.587 * pal[3 * i + 1] + 0.114 * pal[3 * i + 2]) / 255) for i in range(256)]
+    lum = [
+        tone(
+            (0.299 * pal[3 * i] + 0.587 * pal[3 * i + 1] + 0.114 * pal[3 * i + 2]) / 255
+        )
+        for i in range(256)
+    ]
     candidates = sorted([0] + list(GRAY_RAMP), key=lambda i: -lum[i])
     grays = []
     for k in range(16):
         want = 1 - k / 15
-        best = min((i for i in candidates if i not in grays), key=lambda i: abs(lum[i] - want))
+        best = min(
+            (i for i in candidates if i not in grays), key=lambda i: abs(lum[i] - want)
+        )
         grays.append(best)
     grays.sort(key=lambda i: -lum[i])
-    nearest = [min(range(16), key=lambda c: abs(lum[grays[c]] - lum[i])) for i in range(256)]
+    nearest = [
+        min(range(16), key=lambda c: abs(lum[grays[c]] - lum[i])) for i in range(256)
+    ]
     return grays, nearest
 
 
@@ -81,7 +92,9 @@ def read_wad(path):
     magic, numlumps, _, infotableofs = struct.unpack_from("<4shhi", data, 0)
     lumps = []
     for i in range(numlumps):
-        pos, size, filler, name = struct.unpack_from("<iHh8s", data, infotableofs + 16 * i)
+        pos, size, filler, name = struct.unpack_from(
+            "<iHh8s", data, infotableofs + 16 * i
+        )
         lumps.append((name.rstrip(b"\0").decode("latin1"), pos, size, filler, name))
     return data, magic, infotableofs, lumps
 
@@ -112,8 +125,10 @@ def compose(data, by_name, pnames, tex, nearest, level=0):
                 p += length + 4
         codes = [nearest[col[(2 * r) % height]] for r in range(ROWS // 2)]
         n = 1 << level  # the codes are by luminance: their mean is the mean gray
-        codes = [(sum(codes[r:r + n]) + n // 2) // n for r in range(0, ROWS // 2, n)]
-        out += bytes(codes[2 * i] | codes[2 * i + 1] << 4 for i in range(len(codes) // 2))
+        codes = [(sum(codes[r : r + n]) + n // 2) // n for r in range(0, ROWS // 2, n)]
+        out += bytes(
+            codes[2 * i] | codes[2 * i + 1] << 4 for i in range(len(codes) // 2)
+        )
     return out
 
 
@@ -142,10 +157,15 @@ def fzsp(data, lumps, nearest):
             while data[p] != 0xFF:
                 topdelta, length = data[p], data[p + 1]
                 codes = [nearest[data[p + 3 + i]] for i in range(length)]
-                means = [(sum(codes[r:r + 2]) * 2 // len(codes[r:r + 2]) + 1) // 2 for r in range(0, length, 2)]
+                means = [
+                    (sum(codes[r : r + 2]) * 2 // len(codes[r : r + 2]) + 1) // 2
+                    for r in range(0, length, 2)
+                ]
                 if len(means) % 2:
                     means.append(0)
-                col += bytes([topdelta, length]) + bytes(means[i] | means[i + 1] << 4 for i in range(0, len(means), 2))
+                col += bytes([topdelta, length]) + bytes(
+                    means[i] | means[i + 1] << 4 for i in range(0, len(means), 2)
+                )
                 p += length + 4
             col.append(0xFF)
             longest = max(longest, len(col))
@@ -155,13 +175,21 @@ def fzsp(data, lumps, nearest):
         for col in cols:
             offsets.append(head + len(body))
             body += col
-        records.append(struct.pack("<hhhh", width, height, left, top) + struct.pack("<%dH" % half, *offsets) + body)
+        records.append(
+            struct.pack("<hhhh", width, height, left, top)
+            + struct.pack("<%dH" % half, *offsets)
+            + body
+        )
     table = 8 + 4 * len(records)
     out, offsets = bytearray(), []
     for r in records:
         offsets.append(table + len(out))
         out += r
-    lump = struct.pack("<4sHH", b"FZSP", len(records), longest) + struct.pack("<%dI" % len(records), *offsets) + out
+    lump = (
+        struct.pack("<4sHH", b"FZSP", len(records), longest)
+        + struct.pack("<%dI" % len(records), *offsets)
+        + out
+    )
     return lump, longest
 
 
@@ -172,11 +200,14 @@ def main(src, dst, iwad=None):
         by_name.setdefault(name, (pos, size))
 
     pos, _ = by_name["PLAYPAL"]
-    grays, nearest = gray_codes(data[pos:pos + 768])
+    grays, nearest = gray_codes(data[pos : pos + 768])
 
     pos, size = by_name["PNAMES"]
     count = struct.unpack_from("<i", data, pos)[0]
-    pnames = [data[pos + 4 + 8 * i: pos + 12 + 8 * i].rstrip(b"\0").decode("latin1").upper() for i in range(count)]
+    pnames = [
+        data[pos + 4 + 8 * i : pos + 12 + 8 * i].rstrip(b"\0").decode("latin1").upper()
+        for i in range(count)
+    ]
 
     pos, _ = by_name["TEXTURE1"]
     numtex = struct.unpack_from("<i", data, pos)[0]
@@ -184,9 +215,11 @@ def main(src, dst, iwad=None):
     textures = []
     for o in offsets:
         t = pos + o
-        name = data[t:t + 8].rstrip(b"\0").decode("latin1")
+        name = data[t : t + 8].rstrip(b"\0").decode("latin1")
         width, height, patchcount = struct.unpack_from("<hhh", data, t + 8)
-        patches = [struct.unpack_from("<hhh", data, t + 14 + 6 * k) for k in range(patchcount)]
+        patches = [
+            struct.unpack_from("<hhh", data, t + 14 + 6 * k) for k in range(patchcount)
+        ]
         textures.append((name, width, height, patches))
 
     head_size = 28
@@ -196,7 +229,9 @@ def main(src, dst, iwad=None):
     for tex in textures:
         table.append(head_size + table_size + len(body))
         body += compose(data, by_name, pnames, tex, nearest, LEVEL)
-    header = struct.pack("<4sHHI16B", b"FZTX", numtex, STEP, head_size + table_size + len(body), *grays)
+    header = struct.pack(
+        "<4sHHI16B", b"FZTX", numtex, STEP, head_size + table_size + len(body), *grays
+    )
     assert len(header) == head_size
     lump = header + struct.pack("<%dI" % numtex, *table) + body
 
@@ -221,8 +256,11 @@ def main(src, dst, iwad=None):
         while len(new) % 4:
             new.append(0)
         moved[name] = (len(new), FZ_W * FZ_H)
-        new += bytes(data[pos + (y * SCREEN_H // FZ_H) * SCREEN_W + x * SCREEN_W // FZ_W]
-                     for y in range(FZ_H) for x in range(FZ_W))
+        new += bytes(
+            data[pos + (y * SCREEN_H // FZ_H) * SCREEN_W + x * SCREEN_W // FZ_W]
+            for y in range(FZ_H)
+            for x in range(FZ_W)
+        )
 
     directory = bytearray()
     for name, p, s, f, raw in lumps:
@@ -235,13 +273,17 @@ def main(src, dst, iwad=None):
         new += content
     new_infotableofs = len(new)
     new += directory
-    struct.pack_into("<4shhi", new, 0, magic, len(lumps) + len(added), 0, new_infotableofs)
+    struct.pack_into(
+        "<4shhi", new, 0, magic, len(lumps) + len(added), 0, new_infotableofs
+    )
     open(dst, "wb").write(new)
 
     sounds = sum(len(c) for n, c, _ in added if n.startswith(b"DS"))
-    print(f"{numtex} textures, FZTX {len(lump) / 1024:.0f} KB (step {STEP}, {COLUMN} B columns of {ROWS} rows, grays {grays}), "
-          f"FZSPR {len(spr)} B ({nframes} frames), FZSP {len(sprites) / 1024:.0f} KB (columns up to {longest} B), DS sounds {sounds / 1024:.0f} KB, "
-          f"WAD {len(data) / 1024:.0f} -> {len(new) / 1024:.0f} KB")
+    print(
+        f"{numtex} textures, FZTX {len(lump) / 1024:.0f} KB (step {STEP}, {COLUMN} B columns of {ROWS} rows, grays {grays}), "
+        f"FZSPR {len(spr)} B ({nframes} frames), FZSP {len(sprites) / 1024:.0f} KB (columns up to {longest} B), DS sounds {sounds / 1024:.0f} KB, "
+        f"WAD {len(data) / 1024:.0f} -> {len(new) / 1024:.0f} KB"
+    )
 
 
 def digital_sounds(lumps, iwad):
@@ -253,7 +295,7 @@ def digital_sounds(lumps, iwad):
     found = {}
     for i in range(n):
         pos, size, name = struct.unpack_from("<ii8s", data, ofs + 16 * i)
-        found[name.rstrip(b"\0")] = data[pos:pos + size]
+        found[name.rstrip(b"\0")] = data[pos : pos + size]
     out = []
     for name, _, _, _, _ in lumps:
         if name.startswith("DP"):
@@ -264,13 +306,19 @@ def digital_sounds(lumps, iwad):
                 if rate == 22050:
                     # the Flipper mixes sounds and music at 11025 Hz: every
                     # second sample, averaged with the next
-                    s = pcm[8:8 + count]
-                    s = bytes((s[i] + s[min(i + 1, len(s) - 1)]) // 2 for i in range(0, len(s), 2))
+                    s = pcm[8 : 8 + count]
+                    s = bytes(
+                        (s[i] + s[min(i + 1, len(s) - 1)]) // 2
+                        for i in range(0, len(s), 2)
+                    )
                     pcm = struct.pack("<HHI", fmt, 11025, len(s)) + s
             if len(pcm) >= 8:
                 # as loud as the piezo speaker allows, see loudness.py
                 fmt, rate, count = struct.unpack_from("<HHI", pcm, 0)
-                x = (np.frombuffer(pcm[8:8 + count], dtype=np.uint8).astype(np.float64) - 128) / 128
+                x = (
+                    np.frombuffer(pcm[8 : 8 + count], dtype=np.uint8).astype(np.float64)
+                    - 128
+                ) / 128
                 pcm = pcm[:8] + to_u8(loud(x / (np.abs(x).max() or 1.0), rate))
             assert len(pcm) < 65536, ds  # the directory keeps 16-bit sizes
             out.append((ds, pcm, len(pcm)))

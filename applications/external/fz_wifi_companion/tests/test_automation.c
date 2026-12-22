@@ -6,13 +6,13 @@
 #include <string.h>
 
 static unsigned checks;
-#define CHECK(x)                                                                                   \
-    do {                                                                                           \
-        ++checks;                                                                                  \
-        if(!(x)) {                                                                                 \
-            fprintf(stderr, "%d: %s\n", __LINE__, #x);                                             \
-            exit(1);                                                                               \
-        }                                                                                          \
+#define CHECK(x)                                       \
+    do {                                               \
+        ++checks;                                      \
+        if(!(x)) {                                     \
+            fprintf(stderr, "%d: %s\n", __LINE__, #x); \
+            exit(1);                                   \
+        }                                              \
     } while(0)
 static FwAuto run;
 static FwDiscovery discovery;
@@ -70,10 +70,11 @@ static void init_at(uint32_t at) {
     starts = checkpoints = finals = opened = 0;
     fail_begin = fail_checkpoint = fail_final = fail_capture = false;
     now = at;
-    fw_recorder_init(&recorder,
-                     (FwRecorderIo){NULL, send, write_capture, finish_capture, abandon, NULL});
+    fw_recorder_init(
+        &recorder, (FwRecorderIo){NULL, send, write_capture, finish_capture, abandon, NULL});
     fw_traffic_init(
-        &traffic, &recorder,
+        &traffic,
+        &recorder,
         (FwTrafficIo){NULL, open_capture, write_capture, finish_capture, abandon, NULL});
     fw_discovery_init(&discovery, (FwDiscoverIo){NULL, send});
     discovery.target_valid = true;
@@ -87,7 +88,9 @@ static FwClient client(unsigned i, uint64_t age, int8_t rssi) {
     snprintf(c.mac, sizeof(c.mac), "02:00:00:00:01:%02X", i);
     return c;
 }
-static void start(void) { CHECK(fw_auto_start(&run, 1792938612, now, true)); }
+static void start(void) {
+    CHECK(fw_auto_start(&run, 1792938612, now, true));
+}
 static void found(unsigned n) {
     discovery.phase = FwDiscoverIdle;
     discovery.clients_valid = true;
@@ -267,8 +270,9 @@ static void errors_and_stop(void) {
     outcome(15, FwValidationPair, 1);
     fw_auto_stop(&run, now);
     fw_auto_tick(&run, now, true);
-    CHECK(run.phase == FwAutoCancelled && opened == 1 &&
-          run.clients[0].outcome == FwAutoInterrupted);
+    CHECK(
+        run.phase == FwAutoCancelled && opened == 1 &&
+        run.clients[0].outcome == FwAutoInterrupted);
     init_at(0);
     start();
     found(2);

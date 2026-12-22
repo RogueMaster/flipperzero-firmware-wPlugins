@@ -35,15 +35,13 @@
 #ifndef __HU_STUFF_H__
 #define __HU_STUFF_H__
 
+#define HU_FONT_HEIGHT      7
+#define HU_FONT_SPACE_WIDTH 4
 
-#define HU_FONT_HEIGHT       7
-#define HU_FONT_SPACE_WIDTH  4
-
-#define HU_FONTSTART    '!'     /* the first font characters */
-#define HU_FONTEND      '_' /*jff 2/16/98 '_' the last font characters */
+#define HU_FONTSTART '!' /* the first font characters */
+#define HU_FONTEND   '_' /*jff 2/16/98 '_' the last font characters */
 
 #define HU_FONTSTART_LUMP "STCFN033"
-
 
 /*
  * Heads up text

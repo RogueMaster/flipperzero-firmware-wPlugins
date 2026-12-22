@@ -8,10 +8,9 @@
 typedef struct Sound Sound;
 
 // volumes 0..15 as Doom's sliders, 0 = off
-typedef struct
-{
-	uint8_t effects;
-	uint8_t music;
+typedef struct {
+    uint8_t effects;
+    uint8_t music;
 } SoundConfig;
 
 #define SOUND_VOLUME_MAX 15

@@ -29,7 +29,7 @@ def lumps(path):
         elif size == 0 and name == "FZSP":
             end = next(s for s in starts if s > pos)
             size = len(d[pos:end].rstrip(b"\0"))
-        out.append((name, d[pos:pos + size]))
+        out.append((name, d[pos : pos + size]))
     return out
 
 
@@ -52,18 +52,30 @@ def main():
             print(f"#{i}: name {na} vs {nb}")
             bad += 1
         elif da != db:
-            if matches(na, near) and len(da) == len(db) and all(abs(x - y) <= 1 for x, y in zip(da, db)):
+            if (
+                matches(na, near)
+                and len(da) == len(db)
+                and all(abs(x - y) <= 1 for x, y in zip(da, db))
+            ):
                 close += sum(x != y for x, y in zip(da, db))
                 continue
-            first = next((k for k in range(min(len(da), len(db))) if da[k] != db[k]), min(len(da), len(db)))
-            print(f"#{i} {na}: {len(da)} vs {len(db)} bytes, first difference at {first}")
+            first = next(
+                (k for k in range(min(len(da), len(db))) if da[k] != db[k]),
+                min(len(da), len(db)),
+            )
+            print(
+                f"#{i} {na}: {len(da)} vs {len(db)} bytes, first difference at {first}"
+            )
             bad += 1
         if bad > 30:
             break
     if len(a) != len(b):
         print(f"{len(a)} lumps vs {len(b)}")
         bad += 1
-    print(f"{len(a)} lumps compared, {bad} differ" + (f"; {close} bytes off by one in {','.join(near)}" if near else ""))
+    print(
+        f"{len(a)} lumps compared, {bad} differ"
+        + (f"; {close} bytes off by one in {','.join(near)}" if near else "")
+    )
     sys.exit(1 if bad else 0)
 
 

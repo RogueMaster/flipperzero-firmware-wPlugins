@@ -33,39 +33,37 @@
  *
  *-----------------------------------------------------------------------------*/
 
-
 #ifndef __W_WAD__
 #define __W_WAD__
 
 #include "doomtype.h"
 
-
 void W_Init(void);
 void W_Shutdown(void);
 
-int16_t           PUREFUNC W_GetNumForName(const char *name);
-void                       W_FreeNameHash(void); // flipper-doom: made again when needed
+int16_t PUREFUNC W_GetNumForName(const char* name);
+void W_FreeNameHash(void); // flipper-doom: made again when needed
 #if defined FLIPPER_DOOM
-const char __far*          W_GetNameForNum(       int16_t num); // returns a reused buffer
+const char __far* W_GetNameForNum(int16_t num); // returns a reused buffer
 #else
-const char __far* PUREFUNC W_GetNameForNum(       int16_t num);
+const char __far* PUREFUNC W_GetNameForNum(int16_t num);
 #endif
-uint16_t          PUREFUNC W_LumpLength(          int16_t num);
-boolean           PUREFUNC W_IsLumpCached(        int16_t num);
-int16_t                    W_GetFirstInt16(       int16_t num);
-const void __far* PUREFUNC W_GetLumpByNum(        int16_t num);
-const void __far* PUREFUNC W_TryGetLumpByNum(     int16_t num);
+uint16_t PUREFUNC W_LumpLength(int16_t num);
+boolean PUREFUNC W_IsLumpCached(int16_t num);
+int16_t W_GetFirstInt16(int16_t num);
+const void __far* PUREFUNC W_GetLumpByNum(int16_t num);
+const void __far* PUREFUNC W_TryGetLumpByNum(int16_t num);
 #if defined FLIPPER_DOOM
 void W_NewFrame(void); // W_TryGetLumpByNum keeps what the last frame drew
 #endif
 const void __far* PUREFUNC W_GetLumpByNumAutoFree(int16_t num);
-void                       W_ReadLumpByNum(       int16_t num, void __far* ptr);
+void W_ReadLumpByNum(int16_t num, void __far* ptr);
 #if defined FLIPPER_DOOM
-uint32_t                   W_LumpPos(int16_t num);
-void                       W_ReadRaw(uint32_t pos, void __far* dest, uint16_t length);
-uint32_t                   W_FileSize(void);
+uint32_t W_LumpPos(int16_t num);
+void W_ReadRaw(uint32_t pos, void __far* dest, uint16_t length);
+uint32_t W_FileSize(void);
 #endif
 
-#define W_GetLumpByName(x)    W_GetLumpByNum(W_GetNumForName(x))
+#define W_GetLumpByName(x) W_GetLumpByNum(W_GetNumForName(x))
 
 #endif

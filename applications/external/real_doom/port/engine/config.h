@@ -1,7 +1,6 @@
 /* config.h.  Generated from config.h.in by configure.  */
 /* config.h.in.  Generated from configure.ac by autoheader.  */
 
-
 /* Uncomment this to exhaustively run memory checks while the game is running
    (this is EXTREMELY slow). */
 /* #undef CHECKHEAP */
@@ -135,21 +134,18 @@
 /* Define to the version of this package. */
 #define PACKAGE_VERSION "2.5.0"
 
-
 /* Set to the attribute to apply to struct definitions to make them packed */
 #if defined __WATCOMC__
-	#define PACKEDATTR_PRE	_Packed
-	#define PACKEDATTR_POST
+#define PACKEDATTR_PRE _Packed
+#define PACKEDATTR_POST
 #else
-	#define PACKEDATTR_PRE
-	#define PACKEDATTR_POST __attribute__((packed))
+#define PACKEDATTR_PRE
+#define PACKEDATTR_POST __attribute__((packed))
 #endif
-
 
 #if defined __WATCOMC__
-	#define _Noreturn __declspec(aborts)
+#define _Noreturn __declspec(aborts)
 #endif
-
 
 /* Define to 1 if you have the ANSI C header files. */
 #define STDC_HEADERS 1
@@ -167,7 +163,6 @@
 /* Define if you want to use the SDL net lib */
 /* #undef USE_SDL_NET */
 
-
 /* Define if using the dmalloc debugging malloc package */
 /* #undef WITH_DMALLOC */
 
@@ -179,7 +174,7 @@
    illegally freed blocks */
 
 #ifdef DEBUG
-	#define ZONEIDCHECK 1
+#define ZONEIDCHECK 1
 #endif
 
 /* Define to empty if `const' does not conform to ANSI C. */
@@ -191,15 +186,13 @@
 /* Define to `__inline__' or `__inline' if that's what the C compiler
    calls it, or to nothing if 'inline' is not supported under any name.  */
 #if defined __WATCOMC__
-	#define inline __inline
+#define inline __inline
 #else
-	#define inline __inline__
+#define inline __inline__
 #endif
-
 
 /* Define to `unsigned int' if <sys/types.h> does not define. */
 /* #undef size_t */
-
 
 /* Define to `int' if <sys/types.h> doesn't define. */
 /* #undef uid_t */

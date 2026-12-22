@@ -45,18 +45,15 @@
 
 #include "globdata.h"
 
-
 // New limit-free plat structure -- killough
 
 typedef struct platlist {
-  plat_t __far* plat;
-  struct platlist __far* next;
-  struct platlist __far*__far* prev;
+    plat_t __far* plat;
+    struct platlist __far* next;
+    struct platlist __far* __far* prev;
 } platlist_t;
 
-
 static platlist_t __far* activeplats;
-
 
 static void P_RemoveActivePlat(plat_t __far* plat);
 
@@ -69,94 +66,83 @@ static void P_RemoveActivePlat(plat_t __far* plat);
 // No return
 //
 
-void T_PlatRaise(plat_t __far* plat)
-{
-  result_e      res;
+void T_PlatRaise(plat_t __far* plat) {
+    result_e res;
 
-  // handle plat moving, up, down, or waiting
-  switch(plat->status)
-  {
+    // handle plat moving, up, down, or waiting
+    switch(plat->status) {
     case up: // plat moving up
-      res = T_MovePlaneFloor(plat->sector,plat->speed,plat->high,1);
+        res = T_MovePlaneFloor(plat->sector, plat->speed, plat->high, 1);
 
-      // if a pure raise type, make the plat moving sound
-      if (plat->type == raiseToNearestAndChange)
-      {
-        if (!((int16_t)_g_leveltime&7))
-          S_StartSound2(plat->sector, sfx_stnmov);
-      }
-
-      // if encountered an obstacle, and not a crush type, reverse direction
-      if (res == crushed)
-      {
-        plat->count = plat->wait;
-        plat->status = down;
-        S_StartSound2(plat->sector, sfx_pstart);
-      }
-      else  // else handle reaching end of up stroke
-      {
-        if (res == pastdest) // end of stroke
-        {
-          // not an instant toggle type, wait, make plat stop sound
-          plat->count = plat->wait;
-          plat->status = waiting;
-          S_StartSound2(plat->sector, sfx_pstop);
-
-          // lift types and pure raise types are done at end of up stroke
-          // only the perpetual type waits then goes back up
-          switch(plat->type)
-          {
-            case downWaitUpStay:
-            case raiseToNearestAndChange:
-              P_RemoveActivePlat(plat);     // killough
-            default:
-              break;
-          }
+        // if a pure raise type, make the plat moving sound
+        if(plat->type == raiseToNearestAndChange) {
+            if(!((int16_t)_g_leveltime & 7)) S_StartSound2(plat->sector, sfx_stnmov);
         }
-      }
-      break;
+
+        // if encountered an obstacle, and not a crush type, reverse direction
+        if(res == crushed) {
+            plat->count = plat->wait;
+            plat->status = down;
+            S_StartSound2(plat->sector, sfx_pstart);
+        } else // else handle reaching end of up stroke
+        {
+            if(res == pastdest) // end of stroke
+            {
+                // not an instant toggle type, wait, make plat stop sound
+                plat->count = plat->wait;
+                plat->status = waiting;
+                S_StartSound2(plat->sector, sfx_pstop);
+
+                // lift types and pure raise types are done at end of up stroke
+                // only the perpetual type waits then goes back up
+                switch(plat->type) {
+                case downWaitUpStay:
+                case raiseToNearestAndChange:
+                    P_RemoveActivePlat(plat); // killough
+                default:
+                    break;
+                }
+            }
+        }
+        break;
 
     case down: // plat moving down
-      res = T_MovePlaneFloor(plat->sector,plat->speed,plat->low,-1);
+        res = T_MovePlaneFloor(plat->sector, plat->speed, plat->low, -1);
 
-      // handle reaching end of down stroke
-      if (res == pastdest)
-      {
-        // not an instant toggle, start waiting, make plat stop sound
-        plat->count = plat->wait;
-        plat->status = waiting;
-        S_StartSound2(plat->sector,sfx_pstop);
+        // handle reaching end of down stroke
+        if(res == pastdest) {
+            // not an instant toggle, start waiting, make plat stop sound
+            plat->count = plat->wait;
+            plat->status = waiting;
+            S_StartSound2(plat->sector, sfx_pstop);
 
-        //jff 1/26/98 remove the plat if it bounced so it can be tried again
-        //only affects plats that raise and bounce
-        //killough 1/31/98: relax compatibility to demo_compatibility
+            //jff 1/26/98 remove the plat if it bounced so it can be tried again
+            //only affects plats that raise and bounce
+            //killough 1/31/98: relax compatibility to demo_compatibility
 
-          switch(plat->type)
-          {
+            switch(plat->type) {
             case raiseToNearestAndChange:
-              P_RemoveActivePlat(plat);
+                P_RemoveActivePlat(plat);
             default:
-              break;
-          }
-
-      }
-      break;
+                break;
+            }
+        }
+        break;
 
     case waiting: // plat is waiting
-      if (!--plat->count)  // downcount and check for delay elapsed
-      {
-        if (plat->sector->floorheight == plat->low)
-          plat->status = up;     // if at bottom, start up
-        else
-          plat->status = down;   // if at top, start down
+        if(!--plat->count) // downcount and check for delay elapsed
+        {
+            if(plat->sector->floorheight == plat->low)
+                plat->status = up; // if at bottom, start up
+            else
+                plat->status = down; // if at top, start down
 
-        // make plat start sound
-        S_StartSound2(plat->sector,sfx_pstart);
-      }
-      break;
-  }
+            // make plat start sound
+            S_StartSound2(plat->sector, sfx_pstart);
+        }
+        break;
+    }
 }
-
 
 //
 // EV_DoPlat
@@ -169,75 +155,71 @@ void T_PlatRaise(plat_t __far* plat)
 
 static void P_AddActivePlat(plat_t __far* plat);
 
-boolean EV_DoPlat(const line_t __far* line, plattype_e type)
-{
-  plat_t __far* plat;
-  int16_t             secnum;
-  boolean             rtn;
-  sector_t __far*       sec;
+boolean EV_DoPlat(const line_t __far* line, plattype_e type) {
+    plat_t __far* plat;
+    int16_t secnum;
+    boolean rtn;
+    sector_t __far* sec;
 
-  secnum = -1;
-  rtn = false;
+    secnum = -1;
+    rtn = false;
 
-  // act on all sectors tagged the same as the activating linedef
-  while ((secnum = P_FindSectorFromLineTag(line,secnum)) >= 0)
-  {
-    sec = &_g_sectors[secnum];
+    // act on all sectors tagged the same as the activating linedef
+    while((secnum = P_FindSectorFromLineTag(line, secnum)) >= 0) {
+        sec = &_g_sectors[secnum];
 
-    // don't start a second floor function if already moving
-    if (sec->floordata != 0) // multiple thinkers
-      continue;
+        // don't start a second floor function if already moving
+        if(sec->floordata != 0) // multiple thinkers
+            continue;
 
-    // Create a thinker
-    rtn = true;
-    plat = Z_CallocLevSpec(sizeof(*plat));
-    P_AddThinker(&plat->thinker);
+        // Create a thinker
+        rtn = true;
+        plat = Z_CallocLevSpec(sizeof(*plat));
+        P_AddThinker(&plat->thinker);
 
-    plat->type = type;
-    plat->sector = sec;
-    plat->sector->floordata = Z_PointerToShort(plat); //jff 2/23/98 multiple thinkers
-    P_SetThink(&plat->thinker, T_PlatRaise);
-    plat->tag = LN_TAG(line);
+        plat->type = type;
+        plat->sector = sec;
+        plat->sector->floordata = Z_PointerToShort(plat); //jff 2/23/98 multiple thinkers
+        P_SetThink(&plat->thinker, T_PlatRaise);
+        plat->tag = LN_TAG(line);
 
-    //jff 1/26/98 Avoid raise plat bouncing a head off a ceiling and then
-    //going down forever -- default low to plat height when triggered
-    plat->low = sec->floorheight;
+        //jff 1/26/98 Avoid raise plat bouncing a head off a ceiling and then
+        //going down forever -- default low to plat height when triggered
+        plat->low = sec->floorheight;
 
-    // set up plat according to type
-    switch(type)
-    {
-      case raiseToNearestAndChange:
-        plat->speed = PLATSPEED/2;
-        sec->floorpic = SD_SECTOR(&_g_sides[LN_SIDENUM(line, 0)])->floorpic;
-        plat->high = P_FindNextHighestFloor(sec);
-        plat->wait = 0;
-        plat->status = up;
-        sec->special = 0;
-        //jff 3/14/98 clear old field as well
-        sec->oldspecial = 0;
+        // set up plat according to type
+        switch(type) {
+        case raiseToNearestAndChange:
+            plat->speed = PLATSPEED / 2;
+            sec->floorpic = SD_SECTOR(&_g_sides[LN_SIDENUM(line, 0)])->floorpic;
+            plat->high = P_FindNextHighestFloor(sec);
+            plat->wait = 0;
+            plat->status = up;
+            sec->special = 0;
+            //jff 3/14/98 clear old field as well
+            sec->oldspecial = 0;
 
-        S_StartSound2(sec,sfx_stnmov);
-        break;
+            S_StartSound2(sec, sfx_stnmov);
+            break;
 
-      case downWaitUpStay:
-        plat->speed = PLATSPEED * 4;
-        plat->low = P_FindLowestFloorSurrounding(sec);
+        case downWaitUpStay:
+            plat->speed = PLATSPEED * 4;
+            plat->low = P_FindLowestFloorSurrounding(sec);
 
-        if (plat->low > sec->floorheight)
-          plat->low = sec->floorheight;
+            if(plat->low > sec->floorheight) plat->low = sec->floorheight;
 
-        plat->high = sec->floorheight;
-        plat->wait = 35*PLATWAIT;
-        plat->status = down;
-        S_StartSound2(sec,sfx_pstart);
-        break;
+            plat->high = sec->floorheight;
+            plat->wait = 35 * PLATWAIT;
+            plat->status = down;
+            S_StartSound2(sec, sfx_pstart);
+            break;
 
-      default:
-        break;
+        default:
+            break;
+        }
+        P_AddActivePlat(plat); // add plat to list of active plats
     }
-    P_AddActivePlat(plat);  // add plat to list of active plats
-  }
-  return rtn;
+    return rtn;
 }
 
 // The following were all rewritten by Lee Killough
@@ -256,8 +238,7 @@ boolean EV_DoPlat(const line_t __far* line, plattype_e type)
 // Passed a pointer to the plat to add
 // Returns nothing
 //
-static void P_AddActivePlat(plat_t __far* plat)
-{
+static void P_AddActivePlat(plat_t __far* plat) {
 #if defined FLIPPER_DOOM
     // flipper-doom: prev points at whatever points at this entry, as in
     // PrBoom. It was the old head itself: removing the newer of two plats
@@ -267,18 +248,17 @@ static void P_AddActivePlat(plat_t __far* plat)
     platlist_t __far* list = Z_MallocLevel(sizeof *list, NULL);
     list->plat = plat;
     plat->list = list;
-    if ((list->next = activeplats))
-        list->next->prev = &list->next;
+    if((list->next = activeplats)) list->next->prev = &list->next;
     list->prev = &activeplats;
     activeplats = list;
 #else
     platlist_t __far* old_head = activeplats;
 
-    platlist_t __far* list = activeplats = Z_MallocLevel(sizeof *list, (void __far*__far*)&activeplats);
+    platlist_t __far* list = activeplats =
+        Z_MallocLevel(sizeof *list, (void __far* __far*)&activeplats);
     list->plat = plat;
     plat->list = list;
-    if ((list->next = old_head))
-        list->next->prev = &list->next;
+    if((list->next = old_head)) list->next->prev = &list->next;
 
     list->prev = old_head;
 #endif
@@ -292,17 +272,15 @@ static void P_AddActivePlat(plat_t __far* plat)
 // Passed a pointer to the plat to remove
 // Returns nothing
 //
-static void P_RemoveActivePlat(plat_t __far* plat)
-{
-  platlist_t __far* list = plat->list;
-  plat->sector->floordata = Z_PointerToShort(0); //jff 2/23/98 multiple thinkers
+static void P_RemoveActivePlat(plat_t __far* plat) {
+    platlist_t __far* list = plat->list;
+    plat->sector->floordata = Z_PointerToShort(0); //jff 2/23/98 multiple thinkers
 
-  P_RemoveThinker(&plat->thinker);
+    P_RemoveThinker(&plat->thinker);
 
-  if (list->prev && (*list->prev = list->next))
-    list->next->prev = list->prev;
+    if(list->prev && (*list->prev = list->next)) list->next->prev = list->prev;
 
-  Z_Free(list);
+    Z_Free(list);
 }
 
 //
@@ -312,18 +290,16 @@ static void P_RemoveActivePlat(plat_t __far* plat)
 //
 // Passed nothing, returns nothing
 //
-void P_RemoveAllActivePlats(void)
-{
+void P_RemoveAllActivePlats(void) {
 #if defined FLIPPER_DOOM
-  // flipper-doom: called as a level starts (P_SpawnSpecials), when Z_FreeTags
-  // has freed the last level's entries (PU_LEVEL) already
-  activeplats = NULL;
-  return;
+    // flipper-doom: called as a level starts (P_SpawnSpecials), when Z_FreeTags
+    // has freed the last level's entries (PU_LEVEL) already
+    activeplats = NULL;
+    return;
 #endif
-  while (activeplats)
-  {
-    platlist_t __far* next = activeplats->next;
-    Z_Free(activeplats);
-    activeplats = next;
-  }
+    while(activeplats) {
+        platlist_t __far* next = activeplats->next;
+        Z_Free(activeplats);
+        activeplats = next;
+    }
 }

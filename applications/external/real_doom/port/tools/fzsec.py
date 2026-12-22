@@ -36,15 +36,27 @@ def sector_lump(data, lumps, map_index):
     map's marker (E1Mx) is; its lumps follow it"""
     names = {}
     i = map_index + 1
-    while i < len(lumps) and lumps[i][0] in ("THINGS", "LINEDEFS", "SIDEDEFS", "VERTEXES", "SEGS",
-                                             "SSECTORS", "NODES", "SECTORS", "REJECT", "BLOCKMAP"):
+    while i < len(lumps) and lumps[i][0] in (
+        "THINGS",
+        "LINEDEFS",
+        "SIDEDEFS",
+        "VERTEXES",
+        "SEGS",
+        "SSECTORS",
+        "NODES",
+        "SECTORS",
+        "REJECT",
+        "BLOCKMAP",
+    ):
         names[lumps[i][0]] = lumps[i]
         i += 1
 
     _, pos, size = names["LINEDEFS"][:3]
     lines = []
     for k in range(size // 15):
-        v1x, v1y, v2x, v2y, front, back, flags, special, tag = struct.unpack_from("<hhhhhhBbb", data, pos + 15 * k)
+        v1x, v1y, v2x, v2y, front, back, flags, special, tag = struct.unpack_from(
+            "<hhhhhhBbb", data, pos + 15 * k
+        )
         lines.append((v1x, v1y, v2x, v2y, front & 0xFFFF, back & 0xFFFF))
 
     _, pos, size = names["SIDEDEFS"][:3]
@@ -72,7 +84,10 @@ def sector_lump(data, lumps, map_index):
         box = [INT32_MIN, INT32_MAX, INT32_MAX, INT32_MIN]  # M_ClearBox
         for num in sector_lines[s]:
             v1x, v1y, v2x, v2y = lines[num][:4]
-            for x, y in ((v1x << FRACBITS, v1y << FRACBITS), (v2x << FRACBITS, v2y << FRACBITS)):
+            for x, y in (
+                (v1x << FRACBITS, v1y << FRACBITS),
+                (v2x << FRACBITS, v2y << FRACBITS),
+            ):
                 if x < box[BOXLEFT]:  # M_AddToBox, else-if and all
                     box[BOXLEFT] = x
                 elif x > box[BOXRIGHT]:
@@ -89,13 +104,22 @@ def sector_lump(data, lumps, map_index):
         bottom = (box[BOXBOTTOM] - orgy - MAXRADIUS) >> MAPBLOCKSHIFT
         right = (box[BOXRIGHT] - orgx + MAXRADIUS) >> MAPBLOCKSHIFT
         left = (box[BOXLEFT] - orgx - MAXRADIUS) >> MAPBLOCKSHIFT
-        blockbox = [min(top, bmapheight - 1), max(bottom, 0), max(left, 0), min(right, bmapwidth - 1)]
+        blockbox = [
+            min(top, bmapheight - 1),
+            max(bottom, 0),
+            max(left, 0),
+            min(right, bmapwidth - 1),
+        ]
         records += struct.pack("<hh4B", sx, sy, *blockbox)
 
     first = [0]
     for s in range(numsectors):
         first.append(first[-1] + len(sector_lines[s]))
-    out = struct.pack("<H", numsectors) + records + struct.pack(f"<{numsectors + 1}H", *first)
+    out = (
+        struct.pack("<H", numsectors)
+        + records
+        + struct.pack(f"<{numsectors + 1}H", *first)
+    )
     out += struct.pack(f"<{first[-1]}H", *(n for sl in sector_lines for n in sl))
     return out
 
@@ -111,15 +135,29 @@ def sight_lump(data, lumps, map_index):
     subsector's segs are consecutive, so here its records share a page."""
     names = {}
     i = map_index + 1
-    while i < len(lumps) and lumps[i][0] in ("THINGS", "LINEDEFS", "SIDEDEFS", "VERTEXES", "SEGS",
-                                             "SSECTORS", "NODES", "SECTORS", "REJECT", "BLOCKMAP"):
+    while i < len(lumps) and lumps[i][0] in (
+        "THINGS",
+        "LINEDEFS",
+        "SIDEDEFS",
+        "VERTEXES",
+        "SEGS",
+        "SSECTORS",
+        "NODES",
+        "SECTORS",
+        "REJECT",
+        "BLOCKMAP",
+    ):
         names[lumps[i][0]] = lumps[i]
         i += 1
     _, pos, size = names["LINEDEFS"][:3]
-    line_vertices = [struct.unpack_from("<hhhh", data, pos + 15 * k) for k in range(size // 15)]
+    line_vertices = [
+        struct.unpack_from("<hhhh", data, pos + 15 * k) for k in range(size // 15)
+    ]
     _, pos, size = names["SEGS"][:3]
     out = bytearray()
-    for k in range(size // 18):  # seg_t: v1, v2, offset, angle, sidenum, linenum, front, back
+    for k in range(
+        size // 18
+    ):  # seg_t: v1, v2, offset, angle, sidenum, linenum, front, back
         linenum, front, back = struct.unpack_from("<HBB", data, pos + 18 * k + 14)
         out += struct.pack("<HhhhhBB", linenum, *line_vertices[linenum], front, back)
     return bytes(out)
@@ -153,37 +191,61 @@ def nodes_lump(data, lumps, map_index):
     decodes it, from the root down."""
     names = {}
     i = map_index + 1
-    while i < len(lumps) and lumps[i][0] in ("THINGS", "LINEDEFS", "SIDEDEFS", "VERTEXES", "SEGS",
-                                             "SSECTORS", "NODES", "SECTORS", "REJECT", "BLOCKMAP"):
+    while i < len(lumps) and lumps[i][0] in (
+        "THINGS",
+        "LINEDEFS",
+        "SIDEDEFS",
+        "VERTEXES",
+        "SEGS",
+        "SSECTORS",
+        "NODES",
+        "SECTORS",
+        "REJECT",
+        "BLOCKMAP",
+    ):
         names[lumps[i][0]] = lumps[i]
         i += 1
     _, pos, size = names["NODES"][:3]
-    nodes = [struct.unpack_from("<4h8h2H", data, pos + 28 * k) for k in range(size // 28)]
+    nodes = [
+        struct.unpack_from("<4h8h2H", data, pos + 28 * k) for k in range(size // 28)
+    ]
     codes = [None] * len(nodes)
 
     def encode(box, child):
         top, bottom, left, right = box
         h, w = top - bottom, right - left
         t, b, l, r = child
-        assert top >= t and bottom <= b and left <= l and right >= r, ("a child outside its node", box, child)
+        assert top >= t and bottom <= b and left <= l and right >= r, (
+            "a child outside its node",
+            box,
+            child,
+        )
         qb = max(q for q in range(16) if box_low(bottom, h, q) <= b)
         qt = min(q for q in range(16) if box_high(bottom, h, q) >= t)
         ql = max(q for q in range(16) if box_low(left, w, q) <= l)
         qr = min(q for q in range(16) if box_high(left, w, q) >= r)
-        return bytes([qt << 4 | qb, ql << 4 | qr]), \
-            (box_high(bottom, h, qt), box_low(bottom, h, qb), box_low(left, w, ql), box_high(left, w, qr))
+        return bytes([qt << 4 | qb, ql << 4 | qr]), (
+            box_high(bottom, h, qt),
+            box_low(bottom, h, qb),
+            box_low(left, w, ql),
+            box_high(left, w, qr),
+        )
 
     root = len(nodes) - 1
     boxes = nodes[root][4:8], nodes[root][8:12]
-    root_box = (max(boxes[0][0], boxes[1][0]), min(boxes[0][1], boxes[1][1]),
-                min(boxes[0][2], boxes[1][2]), max(boxes[0][3], boxes[1][3]))
+    root_box = (
+        max(boxes[0][0], boxes[1][0]),
+        min(boxes[0][1], boxes[1][1]),
+        min(boxes[0][2], boxes[1][2]),
+        max(boxes[0][3], boxes[1][3]),
+    )
     stack = [(root, root_box)]
     while stack:
         num, box = stack.pop()
         node = nodes[num]
         out = b""
         for c in range(2):
-            code, dec = encode(box, node[4 + 4 * c:8 + 4 * c])
+            code, dec = encode(box, node[4 + 4 * c : 8 + 4 * c])
             out += code
             if not node[12 + c] & NF_SUBSECTOR:
                 stack.append((node[12 + c], dec))

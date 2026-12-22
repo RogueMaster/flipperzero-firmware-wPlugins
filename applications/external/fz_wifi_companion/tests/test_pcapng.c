@@ -5,18 +5,17 @@
 static unsigned checks, calls, fail_call;
 static uint8_t output[32768];
 static size_t used;
-#define CHECK(x)                                                                                   \
-    do {                                                                                           \
-        ++checks;                                                                                  \
-        if(!(x)) {                                                                                 \
-            fprintf(stderr, "line %d: %s\n", __LINE__, #x);                                        \
-            exit(1);                                                                               \
-        }                                                                                          \
+#define CHECK(x)                                            \
+    do {                                                    \
+        ++checks;                                           \
+        if(!(x)) {                                          \
+            fprintf(stderr, "line %d: %s\n", __LINE__, #x); \
+            exit(1);                                        \
+        }                                                   \
     } while(0)
 static bool write_bytes(void* ctx, const uint8_t* p, size_t n) {
     (void)ctx;
-    if(++calls == fail_call)
-        return false;
+    if(++calls == fail_call) return false;
     CHECK(used + n <= sizeof(output));
     memcpy(output + used, p, n);
     used += n;
@@ -51,8 +50,7 @@ int main(void) {
         size_t pos = 0, total = 16 + length;
         while(pos < total) {
             size_t n = pos ? (length % 255) + 1 : 16;
-            if(n > total - pos)
-                n = total - pos;
+            if(n > total - pos) n = total - pos;
             CHECK(fw_ng_chunk(&state, record + pos, n, write_bytes, NULL));
             pos += n;
         }

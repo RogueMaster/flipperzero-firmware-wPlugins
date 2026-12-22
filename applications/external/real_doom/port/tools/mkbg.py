@@ -14,10 +14,10 @@ import struct, sys
 src, dst = sys.argv[1], sys.argv[2]
 step = int(sys.argv[3]) if len(sys.argv) > 3 else 2
 F = 128 * 64 // 2
-d = open(src, 'rb').read()
-frames = [d[i * F:(i + 1) * F] for i in range(0, len(d) // F, step)]
-with open(dst, 'wb') as f:
-    f.write(b'FZBG' + struct.pack('<IH6x', len(frames), 350 // step))
+d = open(src, "rb").read()
+frames = [d[i * F : (i + 1) * F] for i in range(0, len(d) // F, step)]
+with open(dst, "wb") as f:
+    f.write(b"FZBG" + struct.pack("<IH6x", len(frames), 350 // step))
     for fr in frames:
         f.write(fr)
-print(len(frames), 'frames,', 16 + len(frames) * F, 'bytes')
+print(len(frames), "frames,", 16 + len(frames) * F, "bytes")

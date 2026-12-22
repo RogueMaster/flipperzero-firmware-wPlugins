@@ -10,7 +10,6 @@
 #define CONV_PLUGIN_API   1
 #define CONV_PLUGIN_PATH  APP_ASSETS_PATH("plugins/real_doom_full_conv.fal")
 
-typedef struct
-{
-	bool (*run)(const fzconv_io_t* io, uint8_t stages, char* error, uint16_t error_size);
+typedef struct {
+    bool (*run)(const fzconv_io_t* io, uint8_t stages, char* error, uint16_t error_size);
 } ConvPluginApi;

@@ -5,13 +5,13 @@
 #include <string.h>
 
 static unsigned checks;
-#define CHECK(x)                                                                                   \
-    do {                                                                                           \
-        ++checks;                                                                                  \
-        if(!(x)) {                                                                                 \
-            fprintf(stderr, "%s:%d: %s\n", __FILE__, __LINE__, #x);                                \
-            exit(1);                                                                               \
-        }                                                                                          \
+#define CHECK(x)                                                    \
+    do {                                                            \
+        ++checks;                                                   \
+        if(!(x)) {                                                  \
+            fprintf(stderr, "%s:%d: %s\n", __FILE__, __LINE__, #x); \
+            exit(1);                                                \
+        }                                                           \
     } while(0)
 typedef struct {
     FwRecorder r;
@@ -31,8 +31,7 @@ static bool send_command(void* ctx, const char* s) {
 static bool write_bytes(void* ctx, const uint8_t* p, size_t n) {
     Fake* f = ctx;
     ++f->writes;
-    if(f->write_fail)
-        return false;
+    if(f->write_fail) return false;
     CHECK(f->size + n <= sizeof(f->data));
     memcpy(f->data + f->size, p, n);
     f->size += n;
@@ -78,8 +77,13 @@ static void started(Fake* f) {
 static const uint8_t global[24] = {0xd4, 0xc3, 0xb2, 0xa1, 2,    0, 4, 0, 0,   0, 0, 0,
                                    0,    0,    0,    0,    0x0f, 9, 0, 0, 127, 0, 0, 0};
 static void chunk(char* line, uint32_t seq, const uint8_t* p, size_t size) {
-    int n = snprintf(line, FW_LINE_MAX, "DATA 7 %lu %u %08lx ", (unsigned long)seq, (unsigned)size,
-                     (unsigned long)fw_crc32(p, size));
+    int n = snprintf(
+        line,
+        FW_LINE_MAX,
+        "DATA 7 %lu %u %08lx ",
+        (unsigned long)seq,
+        (unsigned)size,
+        (unsigned long)fw_crc32(p, size));
     for(size_t i = 0; i < size; ++i)
         snprintf(line + n + i * 2, 3, "%02x", p[i]);
 }
@@ -92,11 +96,15 @@ static void header(Fake* f) {
     CHECK(!strcmp(f->last, "capture read 7 1"));
 }
 static void final_line(char* line, uint32_t sequence, uint32_t records, uint32_t bytes) {
-    snprintf(line, FW_LINE_MAX,
-             "CAPTURE id=7 active=0 queued=0 sequence=%lu reason=timeout seen=10 retained=%lu "
-             "bytes=%lu dropped=2 invalid=0 filtered=8 eapol=4 m1=1 m2=1 m3=1 m4=1 "
-             "validation=unvalidated pmf_ap=unknown",
-             (unsigned long)sequence, (unsigned long)records, (unsigned long)bytes);
+    snprintf(
+        line,
+        FW_LINE_MAX,
+        "CAPTURE id=7 active=0 queued=0 sequence=%lu reason=timeout seen=10 retained=%lu "
+        "bytes=%lu dropped=2 invalid=0 filtered=8 eapol=4 m1=1 m2=1 m3=1 m4=1 "
+        "validation=unvalidated pmf_ap=unknown",
+        (unsigned long)sequence,
+        (unsigned long)records,
+        (unsigned long)bytes);
 }
 static void empty_complete(Fake* f) {
     char line[FW_LINE_MAX];
@@ -256,8 +264,8 @@ static void test_queued_stop_and_numeric_shortcut(void) {
     Fake f;
     started(&f);
     header(&f);
-    CHECK(fw_recorder_command(&f.r,
-                              "deauth once 000000000000000000000000000000000000000000000000002"));
+    CHECK(fw_recorder_command(
+        &f.r, "deauth once 000000000000000000000000000000000000000000000000002"));
     CHECK(!strcmp(f.r.queued, "deauth once 7 2 1"));
     CHECK(fw_recorder_command(&f.r, "stop"));
     reply(&f, "WAIT 7 1");
@@ -344,25 +352,27 @@ static void test_chunk_boundaries(void) {
         CHECK(!strcmp(line, original));
     }
     size_t size = 999;
-    CHECK(fw_chunk("DATA 4294967295 4294967295 1 D202EF8D 00", UINT32_MAX, UINT32_MAX, decoded,
-                   &size) &&
-          size == 1 && !decoded[0]);
-    const char* invalid[] = {"",
-                             "DATA",
-                             "DATA ",
-                             "DATA 7",
-                             "DATA 7 0",
-                             "DATA 7 0 1",
-                             "DATA 7 0 0 D202EF8D 00",
-                             "DATA 7 0 257 D202EF8D 00",
-                             "DATA 4294967296 0 1 D202EF8D 00",
-                             "DATA 7 4294967296 1 D202EF8D 00",
-                             "DATA 7  0 1 D202EF8D 00",
-                             "DATA 7\t0 1 D202EF8D 00",
-                             "DATA 7 0 1 D202EF8 00",
-                             "DATA 7 0 1 D202EF8G 00",
-                             "DATA 7 0 1 D202EF8D 0",
-                             "DATA 7 0 1 D202EF8D 00 "};
+    CHECK(
+        fw_chunk(
+            "DATA 4294967295 4294967295 1 D202EF8D 00", UINT32_MAX, UINT32_MAX, decoded, &size) &&
+        size == 1 && !decoded[0]);
+    const char* invalid[] = {
+        "",
+        "DATA",
+        "DATA ",
+        "DATA 7",
+        "DATA 7 0",
+        "DATA 7 0 1",
+        "DATA 7 0 0 D202EF8D 00",
+        "DATA 7 0 257 D202EF8D 00",
+        "DATA 4294967296 0 1 D202EF8D 00",
+        "DATA 7 4294967296 1 D202EF8D 00",
+        "DATA 7  0 1 D202EF8D 00",
+        "DATA 7\t0 1 D202EF8D 00",
+        "DATA 7 0 1 D202EF8 00",
+        "DATA 7 0 1 D202EF8G 00",
+        "DATA 7 0 1 D202EF8D 0",
+        "DATA 7 0 1 D202EF8D 00 "};
     for(unsigned i = 0; i < sizeof(invalid) / sizeof(invalid[0]); ++i) {
         size = 999;
         CHECK(!fw_chunk(invalid[i], 7, 0, decoded, &size) && size == 999);
@@ -398,8 +408,7 @@ static void test_pcap(void) {
         FwPcap p = {.channel = 1};
         for(size_t off = 0; off < sizeof(bytes); off += step) {
             size_t count = sizeof(bytes) - off;
-            if(count > step)
-                count = step;
+            if(count > step) count = step;
             CHECK(fw_pcap_feed(&p, bytes + off, count));
         }
         CHECK(fw_pcap_complete(&p) && p.records == 1 && p.bytes == sizeof(bytes));
@@ -434,21 +443,26 @@ static void got_line(void* p, const char* s) {
     ++f->lines;
     strcpy(f->last, s);
 }
-static void got_prompt(void* p) { ++((LineFake*)p)->prompts; }
-static void got_overflow(void* p) { ++((LineFake*)p)->overflows; }
+static void got_prompt(void* p) {
+    ++((LineFake*)p)->prompts;
+}
+static void got_overflow(void* p) {
+    ++((LineFake*)p)->overflows;
+}
 static void test_lines(void) {
     const char* text = "\r\r\n> \r\nDATA fragment\r\n> ";
     FwLines reader = {0};
     LineFake f = {0};
     for(size_t i = 0; i < strlen(text); ++i)
-        fw_lines_feed(&reader, (const uint8_t*)text + i, 1, &f, got_line, got_prompt, got_overflow);
+        fw_lines_feed(
+            &reader, (const uint8_t*)text + i, 1, &f, got_line, got_prompt, got_overflow);
     CHECK(f.prompts == 2 && f.lines == 3 && !f.overflows && !strcmp(f.last, "DATA fragment"));
     uint8_t huge[1200];
     memset(huge, 'A', sizeof(huge));
     fw_lines_feed(&reader, huge, sizeof(huge), &f, got_line, got_prompt, got_overflow);
     const char* suffix = "DATA 7 0 fake\nOK\n";
-    fw_lines_feed(&reader, (const uint8_t*)suffix, strlen(suffix), &f, got_line, got_prompt,
-                  got_overflow);
+    fw_lines_feed(
+        &reader, (const uint8_t*)suffix, strlen(suffix), &f, got_line, got_prompt, got_overflow);
     CHECK(f.overflows == 1 && !strcmp(f.last, "OK"));
 }
 
@@ -462,8 +476,11 @@ static void test_startup_probe(void) {
         size_t skip = fw_startup_skip(data, length);
         CHECK(skip == length - 2 && !memcmp(data + skip, "> ", 2));
     }
-    const char* keep[] = {"\r\n> ", "error: other\r\n> ", "ready: boot\r\n> ",
-                          "error: invalid or too long command\r\nmore\r\n> "};
+    const char* keep[] = {
+        "\r\n> ",
+        "error: other\r\n> ",
+        "ready: boot\r\n> ",
+        "error: invalid or too long command\r\nmore\r\n> "};
     for(unsigned i = 0; i < sizeof(keep) / sizeof(keep[0]); ++i)
         CHECK(!fw_startup_skip((const uint8_t*)keep[i], strlen(keep[i])));
 }
@@ -475,8 +492,12 @@ static bool refuse_open(void* ctx) {
     CHECK(!f->r.possible_start);
     return false;
 }
-static void pending_line(void* ctx, const char* line) { fw_recorder_line(&((Fake*)ctx)->r, line); }
-static void pending_prompt(void* ctx) { fw_recorder_prompt(&((Fake*)ctx)->r); }
+static void pending_line(void* ctx, const char* line) {
+    fw_recorder_line(&((Fake*)ctx)->r, line);
+}
+static void pending_prompt(void* ctx) {
+    fw_recorder_prompt(&((Fake*)ctx)->r);
+}
 static void unexpected_overflow(void* ctx) {
     (void)ctx;
     CHECK(false);
@@ -492,13 +513,25 @@ static void test_terminal_preflight(void) {
         reply(&f, "STATUS radio=idle");
         CHECK(fw_recorder_pending(&f.r) && !strcmp(f.last, "target show"));
         FwLines lines = {0};
-        fw_lines_feed(&lines, (const uint8_t*)rejection, split, &f, pending_line, pending_prompt,
-                      unexpected_overflow);
+        fw_lines_feed(
+            &lines,
+            (const uint8_t*)rejection,
+            split,
+            &f,
+            pending_line,
+            pending_prompt,
+            unexpected_overflow);
         fw_recorder_tick(&f.r, ++f.now);
         /* Even the final space of the board prompt belongs to this reply. */
         CHECK(fw_recorder_active(&f.r) && !f.messages);
-        fw_lines_feed(&lines, (const uint8_t*)rejection + split, n - split, &f, pending_line,
-                      pending_prompt, unexpected_overflow);
+        fw_lines_feed(
+            &lines,
+            (const uint8_t*)rejection + split,
+            n - split,
+            &f,
+            pending_line,
+            pending_prompt,
+            unexpected_overflow);
         fw_recorder_tick(&f.r, ++f.now);
         CHECK(f.r.phase == FwFailed && !fw_recorder_pending(&f.r));
         CHECK(!strcmp(f.r.error, "error: select an AP before sd capture"));
@@ -537,8 +570,10 @@ static void test_hil_health(void) {
         const char* state;
         size_t heap;
     } bad[] = {
-        {"unknown", "unknown", 1},          {"123456789abc", "unknown", 1},
-        {"123456789ab", "clean", 1},        {"123456789abz", "clean", 1},
+        {"unknown", "unknown", 1},
+        {"123456789abc", "unknown", 1},
+        {"123456789ab", "clean", 1},
+        {"123456789abz", "clean", 1},
         {"123456789abc", "dirty", 1000000},
     };
     for(size_t i = 0; i < sizeof(bad) / sizeof(bad[0]); ++i) {

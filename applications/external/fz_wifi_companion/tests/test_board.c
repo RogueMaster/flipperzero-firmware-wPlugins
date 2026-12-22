@@ -16,34 +16,35 @@ static uint8_t saved[4096];
 static size_t saved_size;
 static unsigned writes, finalized, abandoned, checks;
 static bool lose_data, lose_ack, write_fail;
-#define CHECK(x)                                                                                   \
-    do {                                                                                           \
-        ++checks;                                                                                  \
-        if(!(x)) {                                                                                 \
-            fprintf(stderr, "line %d: %s\n", __LINE__, #x);                                        \
-            exit(1);                                                                               \
-        }                                                                                          \
+#define CHECK(x)                                            \
+    do {                                                    \
+        ++checks;                                           \
+        if(!(x)) {                                          \
+            fprintf(stderr, "line %d: %s\n", __LINE__, #x); \
+            exit(1);                                        \
+        }                                                   \
     } while(0)
-_Noreturn void esp_restart(void) { abort(); }
+_Noreturn void esp_restart(void) {
+    abort();
+}
 static void board_write(const char* s) {
     CHECK(strlen(board_output) + strlen(s) < sizeof(board_output));
     strcat(board_output, s);
 }
-static void board_flush(void) {}
+static void board_flush(void) {
+}
 static const console_output_t output = {board_write, board_flush};
 static bool send_command(void* ctx, const char* s) {
     (void)ctx;
     CHECK(!pending[0]);
     strcpy(pending, s);
-    if(!*s)
-        strcpy(pending, " ");
+    if(!*s) strcpy(pending, " ");
     return true;
 }
 static bool save(void* ctx, const uint8_t* p, size_t n) {
     (void)ctx;
     ++writes;
-    if(write_fail)
-        return false;
+    if(write_fail) return false;
     CHECK(saved_size + n <= sizeof(saved));
     memcpy(saved + saved_size, p, n);
     saved_size += n;
@@ -76,8 +77,12 @@ static void overflow(void* ctx) {
     (void)ctx;
     CHECK(false);
 }
-static void scenario(bool drop_data, bool drop_ack, bool failed_write, bool stop_early,
-                     const char* fixture) {
+static void scenario(
+    bool drop_data,
+    bool drop_ack,
+    bool failed_write,
+    bool stop_early,
+    const char* fixture) {
     wifi_service_shutdown();
     memset(&lines, 0, sizeof(lines));
     pending[0] = board_output[0] = 0;
@@ -101,8 +106,7 @@ static void scenario(bool drop_data, bool drop_ack, bool failed_write, bool stop
             strcpy(cmd, pending);
             pending[0] = 0;
             board_output[0] = 0;
-            if(strcmp(cmd, " "))
-                commands_execute(cmd, &output);
+            if(strcmp(cmd, " ")) commands_execute(cmd, &output);
             if(!ingested && fake_capture_starts > starts) {
                 uint8_t beacon[42] = {0x80};
                 const uint8_t ap[] = {2, 0, 0, 0, 0, 1};
@@ -122,8 +126,14 @@ static void scenario(bool drop_data, bool drop_ack, bool failed_write, bool stop
             } else {
                 /* Deliberately split every byte, including CRLF and prompt. */
                 for(size_t i = 0; i < strlen(board_output); ++i)
-                    fw_lines_feed(&lines, (const uint8_t*)board_output + i, 1, NULL, got_line,
-                                  got_prompt, overflow);
+                    fw_lines_feed(
+                        &lines,
+                        (const uint8_t*)board_output + i,
+                        1,
+                        NULL,
+                        got_line,
+                        got_prompt,
+                        overflow);
             }
             fw_lines_feed(&lines, (const uint8_t*)"> ", 2, NULL, got_line, got_prompt, overflow);
         }

@@ -48,25 +48,22 @@
 
 #include "globdata.h"
 
-
 // Stage of animation:
 //  false = text, true = art screen
 static boolean finalestage;
 static int32_t finalecount;
 
-static boolean midstage;                 // whether we're in "mid-stage"
-
+static boolean midstage; // whether we're in "mid-stage"
 
 static int16_t help2num;
 static int16_t backgroundnum;
 
-
 // defines for the end mission display text                     // phares
 
-#define TEXTSPEED    300   // original value                    // phares
-#define TEXTWAIT     250   // original value                    // phares
-#define NEWTEXTSPEED 1     // new value                         // phares
-#define NEWTEXTWAIT  1000  // new value                         // phares
+#define TEXTSPEED    300 // original value                    // phares
+#define TEXTWAIT     250 // original value                    // phares
+#define NEWTEXTSPEED 1 // new value                         // phares
+#define NEWTEXTWAIT  1000 // new value                         // phares
 
 // CPhipps - removed the old finale screen text message strings;
 // they were commented out for ages already
@@ -78,8 +75,7 @@ void WI_checkForAccelerate(void);
 //
 // F_StartFinale
 //
-void F_StartFinale (void)
-{
+void F_StartFinale(void) {
     _g_gameaction = ga_nothing;
     _g_gamestate = GS_FINALE;
     automapmode &= ~am_active;
@@ -97,16 +93,13 @@ void F_StartFinale (void)
     finalecount = 0;
 }
 
-
 // Get_TextSpeed() returns the value of the text display speed  // phares
 // Rewritten to allow user-directed acceleration -- killough 3/28/98
 
-static int32_t Get_TextSpeed(void)
-{
-    return midstage ? NEWTEXTSPEED : (midstage=_g_acceleratestage) ?
-                              _g_acceleratestage=false, NEWTEXTSPEED : TEXTSPEED;
+static int32_t Get_TextSpeed(void) {
+    return midstage ? NEWTEXTSPEED : (midstage = _g_acceleratestage) ? _g_acceleratestage = false,
+                                                                       NEWTEXTSPEED : TEXTSPEED;
 }
-
 
 //
 // F_Ticker
@@ -120,30 +113,25 @@ static int32_t Get_TextSpeed(void)
 //
 //
 
-void F_Ticker(void)
-{
+void F_Ticker(void) {
     WI_checkForAccelerate();
 
     // advance animation
     finalecount++;
 
-    if (!finalestage)
-    {
+    if(!finalestage) {
         int32_t speed = Get_TextSpeed();
         /* killough 2/28/98: changed to allow acceleration */
-        if (finalecount > strlen(E1TEXT)*speed/100 +
-                (midstage ? NEWTEXTWAIT : TEXTWAIT) ||
-                (midstage && _g_acceleratestage))
-        {
-       // Doom 1 end
-                               // with enough time, it's automatic
+        if(finalecount > strlen(E1TEXT) * speed / 100 + (midstage ? NEWTEXTWAIT : TEXTWAIT) ||
+           (midstage && _g_acceleratestage)) {
+            // Doom 1 end
+            // with enough time, it's automatic
             finalecount = 0;
             finalestage = true;
-            wipegamestate = -1;         // force a wipe
+            wipegamestate = -1; // force a wipe
         }
     }
 }
-
 
 //
 // F_Drawer
@@ -152,25 +140,19 @@ void F_Ticker(void)
 // function so that the speed of writing the text can be
 // increased, and there's still time to read what's written.
 //
-void F_Drawer (void)
-{
-	if (!finalestage)
-	{
-		V_DrawBackground(backgroundnum);
+void F_Drawer(void) {
+    if(!finalestage) {
+        V_DrawBackground(backgroundnum);
 
-		int32_t count = (finalecount - 10) * 100 / Get_TextSpeed();
-		if (count < 0)
-			count = 0;
+        int32_t count = (finalecount - 10) * 100 / Get_TextSpeed();
+        if(count < 0) count = 0;
 
-		F_TextWrite(count);
-	}
-	else
-		V_DrawRawFullScreen(help2num);
+        F_TextWrite(count);
+    } else
+        V_DrawRawFullScreen(help2num);
 }
 
-
-void F_Init(void)
-{
-	help2num      = W_GetNumForName("HELP2");
-	backgroundnum = W_GetNumForName("FLOOR4_8");
+void F_Init(void) {
+    help2num = W_GetNumForName("HELP2");
+    backgroundnum = W_GetNumForName("FLOOR4_8");
 }

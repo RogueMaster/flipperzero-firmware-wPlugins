@@ -39,10 +39,9 @@
 #include "d_event.h"
 #include "w_wad.h"
 
-
 //jff end of external declaration of command line playmode
 
-extern       boolean nosfxparm;
+extern boolean nosfxparm;
 extern const boolean nomusicparm;
 
 extern const boolean nodrawers;
@@ -53,15 +52,12 @@ void D_PostEvent(event_t* ev);
 // Demo stuff
 void D_AdvanceDemo(void);
 
-
 //
 // BASE LEVEL
 //
 
 void D_PageTicker(void);
 void D_StartTitle(void);
-void D_DoomMain(int argc, const char * const * argv);
-
-
+void D_DoomMain(int argc, const char* const* argv);
 
 #endif

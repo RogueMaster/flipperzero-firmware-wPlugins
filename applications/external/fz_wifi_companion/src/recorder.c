@@ -7,7 +7,9 @@ void fw_recorder_init(FwRecorder* r, FwRecorderIo io) {
     r->io = io;
 }
 
-bool fw_recorder_active(const FwRecorder* r) { return r->phase > FwIdle && r->phase < FwDone; }
+bool fw_recorder_active(const FwRecorder* r) {
+    return r->phase > FwIdle && r->phase < FwDone;
+}
 
 bool fw_recorder_pending(const FwRecorder* r) {
     return r->phase == FwPreflight || r->phase == FwTarget || r->phase == FwStart ||
@@ -15,19 +17,16 @@ bool fw_recorder_pending(const FwRecorder* r) {
 }
 
 static void message(FwRecorder* r, const char* text) {
-    if(r->io.message)
-        r->io.message(r->io.context, text);
+    if(r->io.message) r->io.message(r->io.context, text);
 }
 
 void fw_recorder_abort(FwRecorder* r, const char* reason) {
-    if(!fw_recorder_active(r) || r->phase == FwAbort || r->phase == FwReject)
-        return;
+    if(!fw_recorder_active(r) || r->phase == FwAbort || r->phase == FwReject) return;
     snprintf(r->error, sizeof(r->error), "%s", reason);
     bool unopened = r->prepare && (r->phase == FwPreflight || r->phase == FwTarget);
     if(unopened) {
         char* suffix = strstr(r->error, "; partial retained");
-        if(suffix)
-            *suffix = 0;
+        if(suffix) *suffix = 0;
     } else {
         r->io.abandon(r->io.context, r->error);
     }
@@ -39,13 +38,11 @@ void fw_recorder_abort(FwRecorder* r, const char* reason) {
     r->delay_until = 0;
     r->queued[0] = 0;
     /* The terminal reports the error once, with the final SD status. */
-    if(!r->prepare)
-        message(r, r->error);
+    if(!r->prepare) message(r, r->error);
 }
 
 bool fw_recorder_start(FwRecorder* r, uint32_t seconds, uint32_t epoch, uint32_t now) {
-    if(fw_recorder_active(r) || !seconds || seconds > 600 || epoch > 4102444800u)
-        return false;
+    if(fw_recorder_active(r) || !seconds || seconds > 600 || epoch > 4102444800u) return false;
     FwRecorderIo io = r->io;
     fw_recorder_init(r, io);
     r->phase = FwPreflight;
@@ -73,15 +70,23 @@ static void request(FwRecorder* r) {
         strcpy(r->command, "target show");
         break;
     case FwStart:
-        snprintf(r->command, sizeof(r->command), "capture start %lu %lu",
-                 (unsigned long)r->info.seconds, (unsigned long)r->info.epoch);
+        snprintf(
+            r->command,
+            sizeof(r->command),
+            "capture start %lu %lu",
+            (unsigned long)r->info.seconds,
+            (unsigned long)r->info.epoch);
         r->possible_start = true;
         break;
     case FwRead:
     case FwAck:
-        snprintf(r->command, sizeof(r->command), "capture %s %lu %lu",
-                 r->phase == FwRead ? "read" : "ack", (unsigned long)r->info.id,
-                 (unsigned long)r->info.sequence);
+        snprintf(
+            r->command,
+            sizeof(r->command),
+            "capture %s %lu %lu",
+            r->phase == FwRead ? "read" : "ack",
+            (unsigned long)r->info.id,
+            (unsigned long)r->info.sequence);
         break;
     case FwStatus:
         strcpy(r->command, "capture status");
@@ -121,22 +126,20 @@ static void advance(FwRecorder* r) {
 }
 
 void fw_recorder_tick(FwRecorder* r, uint32_t now) {
-    if(!fw_recorder_active(r))
-        return;
+    if(!fw_recorder_active(r)) return;
     if(r->phase == FwReject) {
-        if(r->prompt || now - r->sent_at >= 3000)
-            r->phase = FwFailed;
+        if(r->prompt || now - r->sent_at >= 3000) r->phase = FwFailed;
         return;
     }
     if(r->phase != FwAbort && now - r->started_at > (r->info.seconds + 60) * 1000u) {
         fw_recorder_abort(r, "error: capture deadline exceeded; partial retained");
-        if(r->phase != FwAbort)
-            return;
+        if(r->phase != FwAbort) return;
     }
     if(r->reply && r->prompt) {
-        if(r->phase == FwTarget && r->next == FwStart && r->prepare && !r->prepare(r->io.context)) {
-            fw_recorder_abort(r,
-                              "error: SD unavailable/full, invalid name, or output already exists");
+        if(r->phase == FwTarget && r->next == FwStart && r->prepare &&
+           !r->prepare(r->io.context)) {
+            fw_recorder_abort(
+                r, "error: SD unavailable/full, invalid name, or output already exists");
             return;
         }
         if(r->phase == FwClose) {
@@ -145,8 +148,10 @@ void fw_recorder_tick(FwRecorder* r, uint32_t now) {
                 fw_recorder_abort(r, "error: SD finalization failed; inspect partial files");
             } else {
                 r->phase = FwDone;
-                message(r, r->aggregate ? "Capture attempt drained to shared PCAP"
-                                        : "Saved capture with metadata");
+                message(
+                    r,
+                    r->aggregate ? "Capture attempt drained to shared PCAP" :
+                                   "Saved capture with metadata");
             }
             return;
         }
@@ -161,11 +166,9 @@ void fw_recorder_tick(FwRecorder* r, uint32_t now) {
             return;
         }
     }
-    if(r->delay_until && (int32_t)(now - r->delay_until) < 0)
-        return;
+    if(r->delay_until && (int32_t)(now - r->delay_until) < 0) return;
     r->delay_until = 0;
-    if(r->sent && now - r->sent_at < 3000)
-        return;
+    if(r->sent && now - r->sent_at < 3000) return;
     if(r->sent) {
         if(r->phase == FwAbort) {
             r->phase = FwFailed;
@@ -177,8 +180,7 @@ void fw_recorder_tick(FwRecorder* r, uint32_t now) {
         }
         /* Once processed, request only a prompt, never append/write the reply twice. */
         if(r->reply) {
-            if(!r->io.send(r->io.context, ""))
-                fw_recorder_abort(r, "error: UART send failed");
+            if(!r->io.send(r->io.context, "")) fw_recorder_abort(r, "error: UART send failed");
             r->sent_at = now;
             return;
         }
@@ -220,12 +222,10 @@ static bool final_status(FwRecorder* r, const char* line) {
         return false;
     const char* counts[] = {"seen", "filtered", "invalid"};
     for(unsigned i = 0; i < 3; ++i)
-        if(!fw_uint_field(line, counts[i], &unused))
-            return false;
+        if(!fw_uint_field(line, counts[i], &unused)) return false;
     const char* messages[] = {"m1", "m2", "m3", "m4"};
     for(unsigned i = 0; i < 4; ++i)
-        if(!fw_uint_field(line, messages[i], &r->info.messages[i]))
-            return false;
+        if(!fw_uint_field(line, messages[i], &r->info.messages[i])) return false;
     strcpy(r->info.reason, reason);
     r->info.bytes = r->pcap.bytes;
     r->info.records = r->pcap.records;
@@ -233,26 +233,22 @@ static bool final_status(FwRecorder* r, const char* line) {
 }
 
 void fw_recorder_line(FwRecorder* r, const char* line) {
-    if(!fw_recorder_active(r) || !*line || !strncmp(line, "Next: ", 6))
-        return;
+    if(!fw_recorder_active(r) || !*line || !strncmp(line, "Next: ", 6)) return;
     if(!strncmp(line, "ready:", 6) || !strcmp(line, "restarting")) {
         r->possible_start = false;
         fw_recorder_abort(r, "error: board restarted; partial retained");
         return;
     }
-    if(!r->sent)
-        return;
+    if(!r->sent) return;
     if(r->phase == FwUser) {
         message(r, line);
         return;
     }
     if(r->phase == FwAbort) {
-        if(!strcmp(line, "OK capture discarded"))
-            response(r, FwFailed);
+        if(!strcmp(line, "OK capture discarded")) response(r, FwFailed);
         return;
     }
-    if(r->reply)
-        return;
+    if(r->reply) return;
     if(!strncmp(line, "error:", 6) || !strncmp(line, "UNSUPPORTED", 11)) {
         if(r->phase == FwStart)
             r->possible_start = false; /* Explicit rejection owns no new job. */
@@ -263,10 +259,8 @@ void fw_recorder_line(FwRecorder* r, const char* line) {
     char text[40];
     switch(r->phase) {
     case FwPreflight:
-        if(strncmp(line, "STATUS ", 7))
-            return;
-        if(!fw_field(line, "radio", text, sizeof(text)))
-            goto invalid;
+        if(strncmp(line, "STATUS ", 7)) return;
+        if(!fw_field(line, "radio", text, sizeof(text))) goto invalid;
         if(strcmp(text, "idle")) {
             fw_recorder_abort(r, "error: board is busy; stop or finish its current job first");
             return;
@@ -279,8 +273,7 @@ void fw_recorder_line(FwRecorder* r, const char* line) {
         response(r, FwTarget);
         break;
     case FwTarget:
-        if(strncmp(line, "TARGET ", 7))
-            return;
+        if(strncmp(line, "TARGET ", 7)) return;
         if(!strcmp(line, "TARGET none")) {
             fw_recorder_abort(r, "error: select an AP before sd capture");
             return;
@@ -298,8 +291,7 @@ void fw_recorder_line(FwRecorder* r, const char* line) {
         response(r, FwStart);
         break;
     case FwStart:
-        if(strncmp(line, "OK capture ", 11))
-            return;
+        if(strncmp(line, "OK capture ", 11)) return;
         if(!fw_uint_field(line, "id", &n) || !n || !fw_uint_field(line, "seconds", &seconds) ||
            seconds != r->info.seconds || !fw_uint_field(line, "epoch", &epoch) ||
            epoch != r->info.epoch || !fw_uint_field(line, "limit", &limit) ||
@@ -313,19 +305,16 @@ void fw_recorder_line(FwRecorder* r, const char* line) {
         if(fw_pair(line, "WAIT", r->info.id, r->info.sequence))
             response(r, FwRead);
         else if(fw_pair(line, "END", r->info.id, r->info.sequence)) {
-            if(!fw_pcap_complete(&r->pcap))
-                goto invalid;
+            if(!fw_pcap_complete(&r->pcap)) goto invalid;
             response(r, FwStatus);
         } else if(!strncmp(line, "DATA ", 5)) {
             uint8_t bytes[FW_CHUNK_MAX];
             size_t size;
             if(!fw_chunk(line, r->info.id, r->info.sequence, bytes, &size))
                 return; /* Bounded retry. */
-            if(r->info.sequence == 0 && size != 24)
-                goto invalid;
+            if(r->info.sequence == 0 && size != 24) goto invalid;
             FwPcap next = r->pcap;
-            if(!fw_pcap_feed(&next, bytes, size))
-                goto invalid;
+            if(!fw_pcap_feed(&next, bytes, size)) goto invalid;
             if(!r->io.write(r->io.context, bytes, size)) {
                 fw_recorder_abort(r, "error: SD write/sync failed; partial retained");
                 return;
@@ -336,22 +325,18 @@ void fw_recorder_line(FwRecorder* r, const char* line) {
         break;
     case FwAck:
         if(fw_pair(line, "ACK", r->info.id, r->info.sequence)) {
-            if(r->info.sequence == UINT32_MAX)
-                goto invalid;
+            if(r->info.sequence == UINT32_MAX) goto invalid;
             ++r->info.sequence;
             response(r, FwRead);
         }
         break;
     case FwStatus:
-        if(strncmp(line, "CAPTURE ", 8))
-            return;
-        if(!final_status(r, line))
-            goto invalid;
+        if(strncmp(line, "CAPTURE ", 8)) return;
+        if(!final_status(r, line)) goto invalid;
         response(r, FwClose);
         break;
     case FwClose:
-        if(!strcmp(line, "OK capture closed"))
-            response(r, FwDone);
+        if(!strcmp(line, "OK capture closed")) response(r, FwDone);
         break;
     case FwStop:
         if(!strcmp(line, "OK capture stopped; pending data retained") ||
@@ -367,16 +352,13 @@ invalid:
 }
 
 void fw_recorder_prompt(FwRecorder* r) {
-    if(!r->sent && r->phase != FwReject)
-        return;
+    if(!r->sent && r->phase != FwReject) return;
     r->prompt = true;
-    if(r->phase == FwUser)
-        response(r, FwRead);
+    if(r->phase == FwUser) response(r, FwRead);
 }
 
 void fw_recorder_stop(FwRecorder* r, bool global) {
-    if(!fw_recorder_active(r) || r->phase == FwAbort || r->phase == FwReject)
-        return;
+    if(!fw_recorder_active(r) || r->phase == FwAbort || r->phase == FwReject) return;
     if(!r->possible_start) {
         fw_recorder_abort(r, "Recording cancelled before capture started");
         return;
@@ -398,24 +380,29 @@ bool fw_recorder_command(FwRecorder* r, const char* command) {
         fw_recorder_stop(r, !strcmp(command, "stop"));
         return true;
     }
-    if(r->queued[0])
-        return false;
+    if(r->queued[0]) return false;
     /* Prevent manual changes to the recorder-owned transfer/session. */
     if(!strncmp(command, "capture ", 8) && strcmp(command, "capture status") &&
        strcmp(command, "capture help") && strcmp(command, "capture --help"))
         return false;
-    if(!strcmp(command, "reset"))
-        return false;
+    if(!strcmp(command, "reset")) return false;
     if(!strncmp(command, "deauth once ", 12) && !strchr(command + 12, ' ')) {
         uint32_t client;
-        if(!r->info.id || !r->info.sequence)
-            return false;
+        if(!r->info.id || !r->info.sequence) return false;
         if(fw_mac(command + 12)) {
-            snprintf(r->queued, sizeof(r->queued), "deauth once %lu %s 1",
-                     (unsigned long)r->info.id, command + 12);
+            snprintf(
+                r->queued,
+                sizeof(r->queued),
+                "deauth once %lu %s 1",
+                (unsigned long)r->info.id,
+                command + 12);
         } else if(fw_number(command + 12, 32, &client) && client) {
-            snprintf(r->queued, sizeof(r->queued), "deauth once %lu %lu 1",
-                     (unsigned long)r->info.id, (unsigned long)client);
+            snprintf(
+                r->queued,
+                sizeof(r->queued),
+                "deauth once %lu %lu 1",
+                (unsigned long)r->info.id,
+                (unsigned long)client);
         } else
             return false;
     } else {

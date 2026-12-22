@@ -36,7 +36,6 @@
 #ifndef __S_SOUND__
 #define __S_SOUND__
 
-
 #include "p_mobj.h"
 #include "r_defs.h"
 #include "sounds.h"
@@ -47,7 +46,6 @@
 //  allocates channel buffer, sets S_sfx lookup.
 //
 void S_Init(int16_t sfxVolume, int16_t musicVolume);
-
 
 //
 // Per level startup code.
@@ -90,6 +88,5 @@ void S_ChangeMusic(musicenum_t music_id, boolean looping);
 void S_UpdateSounds(void);
 void S_SetMusicVolume(int16_t volume);
 void S_SetSfxVolume(int16_t volume);
-
 
 #endif

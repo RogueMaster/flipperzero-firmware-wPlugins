@@ -1,0 +1,22 @@
+# SPDX-FileCopyrightText: Mistial Dev
+# SPDX-License-Identifier: GPL-2.0-or-later
+from pathlib import Path
+
+app_root = Path(app_manifest_path).parent
+helper = app_root / "lib/tiny_crypto_c/ports/flipper/tc_flipper.fam"
+tc = {"Lib": Lib}
+exec(helper.read_text(encoding="utf-8"), tc)
+tc_defines, tc_library = tc["tiny_crypto"](app_root)
+
+App(
+    appid="tc_probe",
+    name="Tiny Crypto Probe",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="tc_probe_app",
+    fap_category="Tools",
+    fap_version="1.0",
+    stack_size=4096,
+    sources=["tc_probe.c"],
+    cdefines=tc_defines,
+    fap_private_libs=[tc_library],
+)

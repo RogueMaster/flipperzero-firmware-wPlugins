@@ -1,0 +1,412 @@
+/*
+ * SPDX-FileCopyrightText: Mistial Dev
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ */
+/* DES and Triple DES modes, widths and implementations.
+ * Configuration: docs/configuration.md. Contracts: docs/api.md. */
+#ifndef TINY_CRYPTO_CONFIG_RESOLVING
+#include "config.h"
+#else
+
+/* DES defaults enable CTR and Triple DES only. DES has a 56-bit effective
+ * key. Use it only where a protocol requires it. */
+/* DES S-box implementation:
+ *   TC_DES_SBOX_MODE_CONSTANT_TIME - algebraic normal form (default)
+ *   TC_DES_SBOX_MODE_FAST          - direct lookup, not constant-time */
+#define TC_DES_SBOX_MODE_CONSTANT_TIME 1
+#define TC_DES_SBOX_MODE_FAST 2
+#ifndef TC_DES_SBOX_MODE
+#define TC_DES_SBOX_MODE TC_DES_SBOX_MODE_CONSTANT_TIME
+#endif
+#if TC_DES_SBOX_MODE != TC_DES_SBOX_MODE_CONSTANT_TIME && TC_DES_SBOX_MODE != TC_DES_SBOX_MODE_FAST
+#error "TC_DES_SBOX_MODE must be TC_DES_SBOX_MODE_CONSTANT_TIME or TC_DES_SBOX_MODE_FAST"
+#endif
+#ifndef TC_DES_ENABLE_ECB
+#define TC_DES_ENABLE_ECB TC_PROFILE_VALUE(0, 0, 0, 1)
+#endif
+#ifndef TC_DES_ENABLE_ECB_ENCRYPT
+#define TC_DES_ENABLE_ECB_ENCRYPT TC_DES_ENABLE_ECB
+#endif
+#ifndef TC_DES_ENABLE_ECB_DECRYPT
+#define TC_DES_ENABLE_ECB_DECRYPT TC_DES_ENABLE_ECB
+#endif
+#if (TC_DES_ENABLE_ECB_ENCRYPT != 0 && TC_DES_ENABLE_ECB_ENCRYPT != 1) ||                          \
+    (TC_DES_ENABLE_ECB_DECRYPT != 0 && TC_DES_ENABLE_ECB_DECRYPT != 1)
+#error "DES-ECB direction selectors must be 0 or 1"
+#endif
+#define TC_DES_PUBLIC_ECB (TC_DES_ENABLE_ECB_ENCRYPT || TC_DES_ENABLE_ECB_DECRYPT)
+#ifndef TC_DES_ENABLE_CBC
+#define TC_DES_ENABLE_CBC TC_PROFILE_VALUE(0, 0, 0, 1)
+#endif
+#ifndef TC_DES_ENABLE_CBC_ENCRYPT
+#define TC_DES_ENABLE_CBC_ENCRYPT TC_DES_ENABLE_CBC
+#endif
+#ifndef TC_DES_ENABLE_CBC_DECRYPT
+#define TC_DES_ENABLE_CBC_DECRYPT TC_DES_ENABLE_CBC
+#endif
+#ifndef TC_DES_ENABLE_CBC_ENCRYPT_INVERSE
+#define TC_DES_ENABLE_CBC_ENCRYPT_INVERSE TC_DES_ENABLE_CBC
+#endif
+#ifndef TC_DES_ENABLE_CBC_DECRYPT_INVERSE
+#define TC_DES_ENABLE_CBC_DECRYPT_INVERSE TC_DES_ENABLE_CBC
+#endif
+#if (TC_DES_ENABLE_CBC_ENCRYPT != 0 && TC_DES_ENABLE_CBC_ENCRYPT != 1) ||                          \
+    (TC_DES_ENABLE_CBC_DECRYPT != 0 && TC_DES_ENABLE_CBC_DECRYPT != 1) ||                          \
+    (TC_DES_ENABLE_CBC_ENCRYPT_INVERSE != 0 && TC_DES_ENABLE_CBC_ENCRYPT_INVERSE != 1) ||          \
+    (TC_DES_ENABLE_CBC_DECRYPT_INVERSE != 0 && TC_DES_ENABLE_CBC_DECRYPT_INVERSE != 1)
+#error "DES-CBC direction selectors must be 0 or 1"
+#endif
+#define TC_DES_PUBLIC_CBC                                                                          \
+  (TC_DES_ENABLE_CBC_ENCRYPT || TC_DES_ENABLE_CBC_DECRYPT || TC_DES_ENABLE_CBC_ENCRYPT_INVERSE ||  \
+   TC_DES_ENABLE_CBC_DECRYPT_INVERSE)
+#ifndef TC_DES_ENABLE_CTR
+#define TC_DES_ENABLE_CTR TC_PROFILE_VALUE(1, 1, 1, 1)
+#endif
+#ifndef TC_DES_ENABLE_OFB
+#define TC_DES_ENABLE_OFB TC_PROFILE_VALUE(0, 0, 0, 1)
+#endif
+#ifndef TC_DES_ENABLE_CFB1
+#define TC_DES_ENABLE_CFB1 TC_PROFILE_VALUE(0, 0, 0, 1)
+#endif
+#ifndef TC_DES_ENABLE_CFB1_ENCRYPT
+#define TC_DES_ENABLE_CFB1_ENCRYPT TC_DES_ENABLE_CFB1
+#endif
+#ifndef TC_DES_ENABLE_CFB1_DECRYPT
+#define TC_DES_ENABLE_CFB1_DECRYPT TC_DES_ENABLE_CFB1
+#endif
+#if (TC_DES_ENABLE_CFB1_ENCRYPT != 0 && TC_DES_ENABLE_CFB1_ENCRYPT != 1) ||                        \
+    (TC_DES_ENABLE_CFB1_DECRYPT != 0 && TC_DES_ENABLE_CFB1_DECRYPT != 1)
+#error "DES-CFB1 direction selectors must be 0 or 1"
+#endif
+#ifndef TC_DES_ENABLE_CFB8
+#define TC_DES_ENABLE_CFB8 TC_PROFILE_VALUE(0, 0, 0, 1)
+#endif
+#ifndef TC_DES_ENABLE_CFB8_ENCRYPT
+#define TC_DES_ENABLE_CFB8_ENCRYPT TC_DES_ENABLE_CFB8
+#endif
+#ifndef TC_DES_ENABLE_CFB8_DECRYPT
+#define TC_DES_ENABLE_CFB8_DECRYPT TC_DES_ENABLE_CFB8
+#endif
+#if (TC_DES_ENABLE_CFB8_ENCRYPT != 0 && TC_DES_ENABLE_CFB8_ENCRYPT != 1) ||                        \
+    (TC_DES_ENABLE_CFB8_DECRYPT != 0 && TC_DES_ENABLE_CFB8_DECRYPT != 1)
+#error "DES-CFB8 direction selectors must be 0 or 1"
+#endif
+#ifndef TC_DES_ENABLE_CFB64
+#define TC_DES_ENABLE_CFB64 TC_PROFILE_VALUE(0, 0, 0, 1)
+#endif
+#ifndef TC_DES_ENABLE_CFB64_ENCRYPT
+#define TC_DES_ENABLE_CFB64_ENCRYPT TC_DES_ENABLE_CFB64
+#endif
+#ifndef TC_DES_ENABLE_CFB64_DECRYPT
+#define TC_DES_ENABLE_CFB64_DECRYPT TC_DES_ENABLE_CFB64
+#endif
+#if (TC_DES_ENABLE_CFB64_ENCRYPT != 0 && TC_DES_ENABLE_CFB64_ENCRYPT != 1) ||                      \
+    (TC_DES_ENABLE_CFB64_DECRYPT != 0 && TC_DES_ENABLE_CFB64_DECRYPT != 1)
+#error "DES-CFB64 direction selectors must be 0 or 1"
+#endif
+#ifndef TC_DES_ENABLE_TDES
+#define TC_DES_ENABLE_TDES TC_PROFILE_VALUE(1, 1, 1, 1)
+#endif
+#ifndef TC_DES_ENABLE_CMAC
+#define TC_DES_ENABLE_CMAC TC_PROFILE_VALUE(0, 0, 0, 1)
+#endif
+#ifndef TC_DES_CMAC_DES_GENERATE
+#define TC_DES_CMAC_DES_GENERATE TC_DES_ENABLE_CMAC
+#endif
+#ifndef TC_DES_CMAC_DES_GENERATE_ONESHOT
+#define TC_DES_CMAC_DES_GENERATE_ONESHOT TC_DES_CMAC_DES_GENERATE
+#endif
+#ifndef TC_DES_CMAC_DES_GENERATE_STREAM
+#define TC_DES_CMAC_DES_GENERATE_STREAM TC_DES_CMAC_DES_GENERATE
+#endif
+#ifndef TC_DES_CMAC_DES_VERIFY
+#define TC_DES_CMAC_DES_VERIFY TC_DES_ENABLE_CMAC
+#endif
+#ifndef TC_DES_CMAC_TDEA2_GENERATE
+#define TC_DES_CMAC_TDEA2_GENERATE TC_DES_ENABLE_CMAC
+#endif
+#ifndef TC_DES_CMAC_TDEA2_GENERATE_ONESHOT
+#define TC_DES_CMAC_TDEA2_GENERATE_ONESHOT TC_DES_CMAC_TDEA2_GENERATE
+#endif
+#ifndef TC_DES_CMAC_TDEA2_GENERATE_STREAM
+#define TC_DES_CMAC_TDEA2_GENERATE_STREAM TC_DES_CMAC_TDEA2_GENERATE
+#endif
+#ifndef TC_DES_CMAC_TDEA2_VERIFY
+#define TC_DES_CMAC_TDEA2_VERIFY TC_DES_ENABLE_CMAC
+#endif
+#ifndef TC_DES_CMAC_TDEA3_GENERATE
+#define TC_DES_CMAC_TDEA3_GENERATE TC_DES_ENABLE_CMAC
+#endif
+#ifndef TC_DES_CMAC_TDEA3_GENERATE_ONESHOT
+#define TC_DES_CMAC_TDEA3_GENERATE_ONESHOT TC_DES_CMAC_TDEA3_GENERATE
+#endif
+#ifndef TC_DES_CMAC_TDEA3_GENERATE_STREAM
+#define TC_DES_CMAC_TDEA3_GENERATE_STREAM TC_DES_CMAC_TDEA3_GENERATE
+#endif
+#ifndef TC_DES_CMAC_TDEA3_VERIFY
+#define TC_DES_CMAC_TDEA3_VERIFY TC_DES_ENABLE_CMAC
+#endif
+#ifndef TC_DES_CMAC_KDF_PROVIDER
+#define TC_DES_CMAC_KDF_PROVIDER TC_DES_ENABLE_CMAC
+#endif
+#ifndef TC_DES_CMAC_KDF_DES_COUNTER
+#define TC_DES_CMAC_KDF_DES_COUNTER TC_DES_CMAC_KDF_PROVIDER
+#endif
+#ifndef TC_DES_CMAC_KDF_TDEA2_COUNTER
+#define TC_DES_CMAC_KDF_TDEA2_COUNTER TC_DES_CMAC_KDF_PROVIDER
+#endif
+#ifndef TC_DES_CMAC_KDF_TDEA3_COUNTER
+#define TC_DES_CMAC_KDF_TDEA3_COUNTER TC_DES_CMAC_KDF_PROVIDER
+#endif
+#ifndef TC_DES_CMAC_KDF_DES_FEEDBACK
+#define TC_DES_CMAC_KDF_DES_FEEDBACK TC_DES_CMAC_KDF_PROVIDER
+#endif
+#ifndef TC_DES_CMAC_KDF_TDEA2_FEEDBACK
+#define TC_DES_CMAC_KDF_TDEA2_FEEDBACK TC_DES_CMAC_KDF_PROVIDER
+#endif
+#ifndef TC_DES_CMAC_KDF_TDEA3_FEEDBACK
+#define TC_DES_CMAC_KDF_TDEA3_FEEDBACK TC_DES_CMAC_KDF_PROVIDER
+#endif
+#ifndef TC_DES_CMAC_KDF_DES_PIPELINE
+#define TC_DES_CMAC_KDF_DES_PIPELINE TC_DES_CMAC_KDF_PROVIDER
+#endif
+#ifndef TC_DES_CMAC_KDF_TDEA2_PIPELINE
+#define TC_DES_CMAC_KDF_TDEA2_PIPELINE TC_DES_CMAC_KDF_PROVIDER
+#endif
+#ifndef TC_DES_CMAC_KDF_TDEA3_PIPELINE
+#define TC_DES_CMAC_KDF_TDEA3_PIPELINE TC_DES_CMAC_KDF_PROVIDER
+#endif
+#ifndef TC_DES_ENABLE_ISO9797
+#define TC_DES_ENABLE_ISO9797 TC_PROFILE_VALUE(0, 0, 0, 0)
+#endif
+#ifndef TC_DES_ISO9797_ALG1_TDEA2_GENERATE_PADDINGS
+#define TC_DES_ISO9797_ALG1_TDEA2_GENERATE_PADDINGS 7
+#endif
+#ifndef TC_DES_ISO9797_ALG1_TDEA2_GENERATE_ONESHOT_PADDINGS
+#define TC_DES_ISO9797_ALG1_TDEA2_GENERATE_ONESHOT_PADDINGS 0
+#endif
+#ifndef TC_DES_ISO9797_ALG1_TDEA2_GENERATE_STREAM_PADDINGS
+#define TC_DES_ISO9797_ALG1_TDEA2_GENERATE_STREAM_PADDINGS 0
+#endif
+#ifndef TC_DES_ISO9797_ALG1_TDEA2_VERIFY_PADDINGS
+#define TC_DES_ISO9797_ALG1_TDEA2_VERIFY_PADDINGS 7
+#endif
+#ifndef TC_DES_ISO9797_ALG1_TDEA3_GENERATE_PADDINGS
+#define TC_DES_ISO9797_ALG1_TDEA3_GENERATE_PADDINGS 7
+#endif
+#ifndef TC_DES_ISO9797_ALG1_TDEA3_GENERATE_ONESHOT_PADDINGS
+#define TC_DES_ISO9797_ALG1_TDEA3_GENERATE_ONESHOT_PADDINGS 0
+#endif
+#ifndef TC_DES_ISO9797_ALG1_TDEA3_GENERATE_STREAM_PADDINGS
+#define TC_DES_ISO9797_ALG1_TDEA3_GENERATE_STREAM_PADDINGS 0
+#endif
+#ifndef TC_DES_ISO9797_ALG1_TDEA3_VERIFY_PADDINGS
+#define TC_DES_ISO9797_ALG1_TDEA3_VERIFY_PADDINGS 7
+#endif
+#ifndef TC_DES_ISO9797_ALG3_TDEA2_GENERATE_PADDINGS
+#define TC_DES_ISO9797_ALG3_TDEA2_GENERATE_PADDINGS 7
+#endif
+#ifndef TC_DES_ISO9797_ALG3_TDEA2_GENERATE_ONESHOT_PADDINGS
+#define TC_DES_ISO9797_ALG3_TDEA2_GENERATE_ONESHOT_PADDINGS 0
+#endif
+#ifndef TC_DES_ISO9797_ALG3_TDEA2_GENERATE_STREAM_PADDINGS
+#define TC_DES_ISO9797_ALG3_TDEA2_GENERATE_STREAM_PADDINGS 0
+#endif
+#ifndef TC_DES_ISO9797_ALG3_TDEA2_VERIFY_PADDINGS
+#define TC_DES_ISO9797_ALG3_TDEA2_VERIFY_PADDINGS 7
+#endif
+#ifndef TC_DES_ISO9797_ALG3_TDEA3_GENERATE_PADDINGS
+#define TC_DES_ISO9797_ALG3_TDEA3_GENERATE_PADDINGS 7
+#endif
+#ifndef TC_DES_ISO9797_ALG3_TDEA3_GENERATE_ONESHOT_PADDINGS
+#define TC_DES_ISO9797_ALG3_TDEA3_GENERATE_ONESHOT_PADDINGS 0
+#endif
+#ifndef TC_DES_ISO9797_ALG3_TDEA3_GENERATE_STREAM_PADDINGS
+#define TC_DES_ISO9797_ALG3_TDEA3_GENERATE_STREAM_PADDINGS 0
+#endif
+#ifndef TC_DES_ISO9797_ALG3_TDEA3_VERIFY_PADDINGS
+#define TC_DES_ISO9797_ALG3_TDEA3_VERIFY_PADDINGS 7
+#endif
+#ifndef TC_DES_REJECT_WEAK_KEYS
+#define TC_DES_REJECT_WEAK_KEYS TC_PROFILE_VALUE(0, 0, 0, 0)
+#endif
+#if TC_DES_ENABLE_ECB != 0 && TC_DES_ENABLE_ECB != 1
+#error "TC_DES_ENABLE_ECB must be 0 or 1"
+#endif
+#if TC_DES_ENABLE_CBC != 0 && TC_DES_ENABLE_CBC != 1
+#error "TC_DES_ENABLE_CBC must be 0 or 1"
+#endif
+#if TC_DES_ENABLE_CTR != 0 && TC_DES_ENABLE_CTR != 1
+#error "TC_DES_ENABLE_CTR must be 0 or 1"
+#endif
+#if TC_DES_ENABLE_OFB != 0 && TC_DES_ENABLE_OFB != 1
+#error "TC_DES_ENABLE_OFB must be 0 or 1"
+#endif
+#if TC_DES_ENABLE_CFB1 != 0 && TC_DES_ENABLE_CFB1 != 1
+#error "TC_DES_ENABLE_CFB1 must be 0 or 1"
+#endif
+#if TC_DES_ENABLE_CFB8 != 0 && TC_DES_ENABLE_CFB8 != 1
+#error "TC_DES_ENABLE_CFB8 must be 0 or 1"
+#endif
+#if TC_DES_ENABLE_CFB64 != 0 && TC_DES_ENABLE_CFB64 != 1
+#error "TC_DES_ENABLE_CFB64 must be 0 or 1"
+#endif
+#if TC_DES_ENABLE_TDES != 0 && TC_DES_ENABLE_TDES != 1
+#error "TC_DES_ENABLE_TDES must be 0 or 1"
+#endif
+#if TC_DES_ENABLE_CMAC != 0 && TC_DES_ENABLE_CMAC != 1
+#error "TC_DES_ENABLE_CMAC must be 0 or 1"
+#endif
+#if TC_DES_CMAC_DES_GENERATE != 0 && TC_DES_CMAC_DES_GENERATE != 1
+#error "TC_DES_CMAC_DES_GENERATE must be 0 or 1"
+#endif
+#if TC_DES_CMAC_DES_GENERATE_ONESHOT != 0 && TC_DES_CMAC_DES_GENERATE_ONESHOT != 1
+#error "TC_DES_CMAC_DES_GENERATE_ONESHOT must be 0 or 1"
+#endif
+#if TC_DES_CMAC_DES_GENERATE_STREAM != 0 && TC_DES_CMAC_DES_GENERATE_STREAM != 1
+#error "TC_DES_CMAC_DES_GENERATE_STREAM must be 0 or 1"
+#endif
+#if TC_DES_CMAC_DES_VERIFY != 0 && TC_DES_CMAC_DES_VERIFY != 1
+#error "TC_DES_CMAC_DES_VERIFY must be 0 or 1"
+#endif
+#if TC_DES_CMAC_TDEA2_GENERATE != 0 && TC_DES_CMAC_TDEA2_GENERATE != 1
+#error "TC_DES_CMAC_TDEA2_GENERATE must be 0 or 1"
+#endif
+#if TC_DES_CMAC_TDEA2_GENERATE_ONESHOT != 0 && TC_DES_CMAC_TDEA2_GENERATE_ONESHOT != 1
+#error "TC_DES_CMAC_TDEA2_GENERATE_ONESHOT must be 0 or 1"
+#endif
+#if TC_DES_CMAC_TDEA2_GENERATE_STREAM != 0 && TC_DES_CMAC_TDEA2_GENERATE_STREAM != 1
+#error "TC_DES_CMAC_TDEA2_GENERATE_STREAM must be 0 or 1"
+#endif
+#if TC_DES_CMAC_TDEA2_VERIFY != 0 && TC_DES_CMAC_TDEA2_VERIFY != 1
+#error "TC_DES_CMAC_TDEA2_VERIFY must be 0 or 1"
+#endif
+#if TC_DES_CMAC_TDEA3_GENERATE != 0 && TC_DES_CMAC_TDEA3_GENERATE != 1
+#error "TC_DES_CMAC_TDEA3_GENERATE must be 0 or 1"
+#endif
+#if TC_DES_CMAC_TDEA3_GENERATE_ONESHOT != 0 && TC_DES_CMAC_TDEA3_GENERATE_ONESHOT != 1
+#error "TC_DES_CMAC_TDEA3_GENERATE_ONESHOT must be 0 or 1"
+#endif
+#if TC_DES_CMAC_TDEA3_GENERATE_STREAM != 0 && TC_DES_CMAC_TDEA3_GENERATE_STREAM != 1
+#error "TC_DES_CMAC_TDEA3_GENERATE_STREAM must be 0 or 1"
+#endif
+#if TC_DES_CMAC_TDEA3_VERIFY != 0 && TC_DES_CMAC_TDEA3_VERIFY != 1
+#error "TC_DES_CMAC_TDEA3_VERIFY must be 0 or 1"
+#endif
+#if TC_DES_CMAC_KDF_PROVIDER != 0 && TC_DES_CMAC_KDF_PROVIDER != 1
+#error "TC_DES_CMAC_KDF_PROVIDER must be 0 or 1"
+#endif
+#define TC_DES_CMAC_DIRECTION_MASK(direction)                                                      \
+  ((TC_ENABLE_DES && TC_DES_ENABLE_CMAC)                                                           \
+       ? (TC_DES_CMAC_DES_##direction | (TC_DES_CMAC_TDEA2_##direction << 1) |                     \
+          (TC_DES_CMAC_TDEA3_##direction << 2))                                                    \
+       : 0)
+#define TC_DES_CMAC_GENERATE_ONESHOT_MASK TC_DES_CMAC_DIRECTION_MASK(GENERATE_ONESHOT)
+#define TC_DES_CMAC_GENERATE_STREAM_MASK TC_DES_CMAC_DIRECTION_MASK(GENERATE_STREAM)
+#define TC_DES_CMAC_GENERATE_MASK                                                                  \
+  (TC_DES_CMAC_GENERATE_ONESHOT_MASK | TC_DES_CMAC_GENERATE_STREAM_MASK)
+#define TC_DES_CMAC_VERIFY_MASK TC_DES_CMAC_DIRECTION_MASK(VERIFY)
+#if TC_DES_CMAC_KDF_DES_COUNTER != 0 && TC_DES_CMAC_KDF_DES_COUNTER != 1
+#error "TC_DES_CMAC_KDF_DES_COUNTER must be 0 or 1"
+#endif
+#if TC_DES_CMAC_KDF_TDEA2_COUNTER != 0 && TC_DES_CMAC_KDF_TDEA2_COUNTER != 1
+#error "TC_DES_CMAC_KDF_TDEA2_COUNTER must be 0 or 1"
+#endif
+#if TC_DES_CMAC_KDF_TDEA3_COUNTER != 0 && TC_DES_CMAC_KDF_TDEA3_COUNTER != 1
+#error "TC_DES_CMAC_KDF_TDEA3_COUNTER must be 0 or 1"
+#endif
+#if TC_DES_CMAC_KDF_DES_FEEDBACK != 0 && TC_DES_CMAC_KDF_DES_FEEDBACK != 1
+#error "TC_DES_CMAC_KDF_DES_FEEDBACK must be 0 or 1"
+#endif
+#if TC_DES_CMAC_KDF_TDEA2_FEEDBACK != 0 && TC_DES_CMAC_KDF_TDEA2_FEEDBACK != 1
+#error "TC_DES_CMAC_KDF_TDEA2_FEEDBACK must be 0 or 1"
+#endif
+#if TC_DES_CMAC_KDF_TDEA3_FEEDBACK != 0 && TC_DES_CMAC_KDF_TDEA3_FEEDBACK != 1
+#error "TC_DES_CMAC_KDF_TDEA3_FEEDBACK must be 0 or 1"
+#endif
+#if TC_DES_CMAC_KDF_DES_PIPELINE != 0 && TC_DES_CMAC_KDF_DES_PIPELINE != 1
+#error "TC_DES_CMAC_KDF_DES_PIPELINE must be 0 or 1"
+#endif
+#if TC_DES_CMAC_KDF_TDEA2_PIPELINE != 0 && TC_DES_CMAC_KDF_TDEA2_PIPELINE != 1
+#error "TC_DES_CMAC_KDF_TDEA2_PIPELINE must be 0 or 1"
+#endif
+#if TC_DES_CMAC_KDF_TDEA3_PIPELINE != 0 && TC_DES_CMAC_KDF_TDEA3_PIPELINE != 1
+#error "TC_DES_CMAC_KDF_TDEA3_PIPELINE must be 0 or 1"
+#endif
+#define TC_DES_CMAC_KDF_MODE_MASK(mode)                                                            \
+  ((TC_ENABLE_KDF && TC_ENABLE_DES && TC_DES_CMAC_KDF_PROVIDER)                                    \
+       ? (TC_DES_CMAC_KDF_DES_##mode | (TC_DES_CMAC_KDF_TDEA2_##mode << 1) |                       \
+          (TC_DES_CMAC_KDF_TDEA3_##mode << 2))                                                     \
+       : 0)
+#define TC_DES_CMAC_KDF_MASK                                                                       \
+  (TC_DES_CMAC_KDF_MODE_MASK(COUNTER) | TC_DES_CMAC_KDF_MODE_MASK(FEEDBACK) |                      \
+   TC_DES_CMAC_KDF_MODE_MASK(PIPELINE))
+#define TC_DES_CMAC_KDF (TC_DES_CMAC_KDF_MASK != 0)
+#define TC_DES_CMAC_STREAM_MASK (TC_DES_CMAC_GENERATE_STREAM_MASK | TC_DES_CMAC_KDF_MASK)
+#if TC_DES_ENABLE_ISO9797 != 0 && TC_DES_ENABLE_ISO9797 != 1
+#error "TC_DES_ENABLE_ISO9797 must be 0 or 1"
+#endif
+#if (TC_DES_ISO9797_ALG1_TDEA2_GENERATE_PADDINGS < 0 ||                                            \
+     TC_DES_ISO9797_ALG1_TDEA2_GENERATE_PADDINGS > 7) ||                                           \
+    (TC_DES_ISO9797_ALG1_TDEA2_GENERATE_ONESHOT_PADDINGS < 0 ||                                    \
+     TC_DES_ISO9797_ALG1_TDEA2_GENERATE_ONESHOT_PADDINGS > 7) ||                                   \
+    (TC_DES_ISO9797_ALG1_TDEA2_GENERATE_STREAM_PADDINGS < 0 ||                                     \
+     TC_DES_ISO9797_ALG1_TDEA2_GENERATE_STREAM_PADDINGS > 7) ||                                    \
+    (TC_DES_ISO9797_ALG1_TDEA2_VERIFY_PADDINGS < 0 ||                                              \
+     TC_DES_ISO9797_ALG1_TDEA2_VERIFY_PADDINGS > 7) ||                                             \
+    (TC_DES_ISO9797_ALG1_TDEA3_GENERATE_PADDINGS < 0 ||                                            \
+     TC_DES_ISO9797_ALG1_TDEA3_GENERATE_PADDINGS > 7) ||                                           \
+    (TC_DES_ISO9797_ALG1_TDEA3_GENERATE_ONESHOT_PADDINGS < 0 ||                                    \
+     TC_DES_ISO9797_ALG1_TDEA3_GENERATE_ONESHOT_PADDINGS > 7) ||                                   \
+    (TC_DES_ISO9797_ALG1_TDEA3_GENERATE_STREAM_PADDINGS < 0 ||                                     \
+     TC_DES_ISO9797_ALG1_TDEA3_GENERATE_STREAM_PADDINGS > 7) ||                                    \
+    (TC_DES_ISO9797_ALG1_TDEA3_VERIFY_PADDINGS < 0 ||                                              \
+     TC_DES_ISO9797_ALG1_TDEA3_VERIFY_PADDINGS > 7) ||                                             \
+    (TC_DES_ISO9797_ALG3_TDEA2_GENERATE_PADDINGS < 0 ||                                            \
+     TC_DES_ISO9797_ALG3_TDEA2_GENERATE_PADDINGS > 7) ||                                           \
+    (TC_DES_ISO9797_ALG3_TDEA2_GENERATE_ONESHOT_PADDINGS < 0 ||                                    \
+     TC_DES_ISO9797_ALG3_TDEA2_GENERATE_ONESHOT_PADDINGS > 7) ||                                   \
+    (TC_DES_ISO9797_ALG3_TDEA2_GENERATE_STREAM_PADDINGS < 0 ||                                     \
+     TC_DES_ISO9797_ALG3_TDEA2_GENERATE_STREAM_PADDINGS > 7) ||                                    \
+    (TC_DES_ISO9797_ALG3_TDEA2_VERIFY_PADDINGS < 0 ||                                              \
+     TC_DES_ISO9797_ALG3_TDEA2_VERIFY_PADDINGS > 7) ||                                             \
+    (TC_DES_ISO9797_ALG3_TDEA3_GENERATE_PADDINGS < 0 ||                                            \
+     TC_DES_ISO9797_ALG3_TDEA3_GENERATE_PADDINGS > 7) ||                                           \
+    (TC_DES_ISO9797_ALG3_TDEA3_GENERATE_ONESHOT_PADDINGS < 0 ||                                    \
+     TC_DES_ISO9797_ALG3_TDEA3_GENERATE_ONESHOT_PADDINGS > 7) ||                                   \
+    (TC_DES_ISO9797_ALG3_TDEA3_GENERATE_STREAM_PADDINGS < 0 ||                                     \
+     TC_DES_ISO9797_ALG3_TDEA3_GENERATE_STREAM_PADDINGS > 7) ||                                    \
+    (TC_DES_ISO9797_ALG3_TDEA3_VERIFY_PADDINGS < 0 ||                                              \
+     TC_DES_ISO9797_ALG3_TDEA3_VERIFY_PADDINGS > 7)
+#error "Invalid ISO 9797 padding mask"
+#endif
+#define TC_DES_ISO9797_RAW_PAD(variant, direction) TC_DES_ISO9797_##variant##_##direction##_PADDINGS
+#define TC_DES_ISO9797_PAD_GENERATE_ONESHOT(variant)                                               \
+  (TC_DES_ISO9797_RAW_PAD(variant, GENERATE) | TC_DES_ISO9797_RAW_PAD(variant, GENERATE_ONESHOT))
+#define TC_DES_ISO9797_PAD_GENERATE_STREAM(variant)                                                \
+  (TC_DES_ISO9797_RAW_PAD(variant, GENERATE) | TC_DES_ISO9797_RAW_PAD(variant, GENERATE_STREAM))
+#define TC_DES_ISO9797_PAD_GENERATE(variant)                                                       \
+  (TC_DES_ISO9797_PAD_GENERATE_ONESHOT(variant) | TC_DES_ISO9797_PAD_GENERATE_STREAM(variant))
+#define TC_DES_ISO9797_PAD_VERIFY(variant) TC_DES_ISO9797_RAW_PAD(variant, VERIFY)
+#define TC_DES_ISO9797_PAD_MASK(variant, direction)                                                \
+  ((TC_ENABLE_DES && TC_DES_ENABLE_ISO9797) ? TC_DES_ISO9797_PAD_##direction(variant) : 0)
+#define TC_DES_ISO9797_VARIANT_MASK(variant)                                                       \
+  (TC_DES_ISO9797_PAD_MASK(variant, GENERATE) | TC_DES_ISO9797_PAD_MASK(variant, VERIFY))
+#define TC_DES_ISO9797_DIRECTION_MASK(direction)                                                   \
+  (TC_DES_ISO9797_PAD_MASK(ALG1_TDEA2, direction) |                                                \
+   TC_DES_ISO9797_PAD_MASK(ALG1_TDEA3, direction) |                                                \
+   TC_DES_ISO9797_PAD_MASK(ALG3_TDEA2, direction) |                                                \
+   TC_DES_ISO9797_PAD_MASK(ALG3_TDEA3, direction))
+#define TC_DES_ISO9797_MASK                                                                        \
+  (TC_DES_ISO9797_DIRECTION_MASK(GENERATE) | TC_DES_ISO9797_DIRECTION_MASK(VERIFY))
+#define TC_DES_ISO9797_CBC_MASK                                                                    \
+  (TC_DES_ISO9797_VARIANT_MASK(ALG1_TDEA2) | TC_DES_ISO9797_VARIANT_MASK(ALG1_TDEA3))
+#define TC_DES_ISO9797_RETAIL_MASK                                                                 \
+  (TC_DES_ISO9797_VARIANT_MASK(ALG3_TDEA2) | TC_DES_ISO9797_VARIANT_MASK(ALG3_TDEA3))
+#define TC_DES_ISO9797_WIDE_SCHEDULE                                                               \
+  (TC_DES_ISO9797_CBC_MASK | TC_DES_ISO9797_VARIANT_MASK(ALG3_TDEA3))
+#if TC_DES_REJECT_WEAK_KEYS != 0 && TC_DES_REJECT_WEAK_KEYS != 1
+#error "TC_DES_REJECT_WEAK_KEYS must be 0 or 1"
+#endif
+
+#endif

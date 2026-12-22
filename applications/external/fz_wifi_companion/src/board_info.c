@@ -2,24 +2,24 @@
 #include "protocol.h"
 #include <string.h>
 
-bool fw_board_info_request(FwBoardInfo* i, uint32_t now, bool available,
-                           bool (*send)(void*, const char*), void* context) {
-    if(i->pending)
-        return false;
+bool fw_board_info_request(
+    FwBoardInfo* i,
+    uint32_t now,
+    bool available,
+    bool (*send)(void*, const char*),
+    void* context) {
+    if(i->pending) return false;
     *i = (FwBoardInfo){.state = FwInfoBusy};
-    if(!available || !send)
-        return false;
+    if(!available || !send) return false;
     i->state = FwInfoWaiting;
     i->pending = true;
     i->requested_at = now;
-    if(send(context, "version"))
-        return true;
+    if(send(context, "version")) return true;
     *i = (FwBoardInfo){.state = FwInfoBusy};
     return false;
 }
 static bool token(const char* s) {
-    if(!*s)
-        return false;
+    if(!*s) return false;
     for(; *s; ++s)
         if(!((*s >= 'a' && *s <= 'z') || (*s >= 'A' && *s <= 'Z') || (*s >= '0' && *s <= '9') ||
              *s == '.' || *s == '_' || *s == '+' || *s == '-'))
@@ -28,21 +28,16 @@ static bool token(const char* s) {
 }
 static bool hex(const char* s, unsigned min, unsigned max) {
     size_t n = strlen(s);
-    if(n < min || n > max)
-        return false;
+    if(n < min || n > max) return false;
     for(; *s; ++s)
-        if(!((*s >= '0' && *s <= '9') || (*s >= 'a' && *s <= 'f')))
-            return false;
+        if(!((*s >= '0' && *s <= '9') || (*s >= 'a' && *s <= 'f'))) return false;
     return true;
 }
 static bool utc(const char* s) {
-    if(!strcmp(s, "unknown"))
-        return true;
-    if(strlen(s) != 16 || s[8] != 'T' || s[15] != 'Z')
-        return false;
+    if(!strcmp(s, "unknown")) return true;
+    if(strlen(s) != 16 || s[8] != 'T' || s[15] != 'Z') return false;
     for(unsigned j = 0; j < 15; ++j)
-        if(j != 8 && (s[j] < '0' || s[j] > '9'))
-            return false;
+        if(j != 8 && (s[j] < '0' || s[j] > '9')) return false;
     return true;
 }
 void fw_board_info_line(FwBoardInfo* i, const char* line) {
@@ -55,17 +50,17 @@ void fw_board_info_line(FwBoardInfo* i, const char* line) {
         i->state = FwInfoUnsupported;
         return;
     }
-    if(strncmp(line, "VERSION ", 8))
-        return;
-    FwBoardInfo next = {.state = FwInfoReady,
-                        .valid = true,
-                        .pending = i->pending,
-                        .requested_at = i->requested_at};
+    if(strncmp(line, "VERSION ", 8)) return;
+    FwBoardInfo next = {
+        .state = FwInfoReady,
+        .valid = true,
+        .pending = i->pending,
+        .requested_at = i->requested_at};
     char schema[3], app[16];
 #define FIELD(name, dest) fw_field(line, name, dest, sizeof(dest))
     bool valid = FIELD("schema", schema) && !strcmp(schema, "1") && FIELD("app", app) &&
-                 !strcmp(app, "fz-wifi") && FIELD("version", next.version) && token(next.version) &&
-                 FIELD("git", next.git) &&
+                 !strcmp(app, "fz-wifi") && FIELD("version", next.version) &&
+                 token(next.version) && FIELD("git", next.git) &&
                  (!strcmp(next.git, "unknown") || hex(next.git, 12, 40)) &&
                  FIELD("state", next.source) &&
                  (!strcmp(next.source, "clean") || !strcmp(next.source, "dirty") ||
@@ -83,11 +78,9 @@ void fw_board_info_line(FwBoardInfo* i, const char* line) {
     }
 }
 void fw_board_info_prompt(FwBoardInfo* i) {
-    if(!i->pending)
-        return;
+    if(!i->pending) return;
     i->pending = false;
-    if(!i->valid && i->state == FwInfoWaiting)
-        i->state = FwInfoUnsupported;
+    if(!i->valid && i->state == FwInfoWaiting) i->state = FwInfoUnsupported;
 }
 void fw_board_info_tick(FwBoardInfo* i, uint32_t now) {
     if(i->pending && now - i->requested_at >= 2000u) {

@@ -13,15 +13,17 @@ static FwLines lines;
 static char pending[64], wire[16384];
 static uint32_t now;
 static unsigned checks;
-#define CHECK(x)                                                                                   \
-    do {                                                                                           \
-        ++checks;                                                                                  \
-        if(!(x)) {                                                                                 \
-            fprintf(stderr, "line %d: %s\n", __LINE__, #x);                                        \
-            exit(1);                                                                               \
-        }                                                                                          \
+#define CHECK(x)                                            \
+    do {                                                    \
+        ++checks;                                           \
+        if(!(x)) {                                          \
+            fprintf(stderr, "line %d: %s\n", __LINE__, #x); \
+            exit(1);                                        \
+        }                                                   \
     } while(0)
-_Noreturn void esp_restart(void) { abort(); }
+_Noreturn void esp_restart(void) {
+    abort();
+}
 static bool send(void* ctx, const char* text) {
     (void)ctx;
     CHECK(!pending[0] && strlen(text) < sizeof(pending));
@@ -32,10 +34,15 @@ static void write_board(const char* text) {
     CHECK(strlen(wire) + strlen(text) < sizeof(wire));
     strcat(wire, text);
 }
-static void flush_board(void) {}
+static void flush_board(void) {
+}
 static const console_output_t output = {write_board, flush_board};
-static void line(void* ctx, const char* text) { fw_discovery_line(ctx, text); }
-static void prompt(void* ctx) { fw_discovery_prompt(ctx); }
+static void line(void* ctx, const char* text) {
+    fw_discovery_line(ctx, text);
+}
+static void prompt(void* ctx) {
+    fw_discovery_prompt(ctx);
+}
 static void overflow(void* ctx) {
     (void)ctx;
     CHECK(false);
@@ -51,8 +58,7 @@ static void step(void) {
         commands_execute(cmd, &output);
     }
     wifi_service_poll();
-    if((waiting || executed) && wifi_service_prompt_ready(&output))
-        write_board("> ");
+    if((waiting || executed) && wifi_service_prompt_ready(&output)) write_board("> ");
     for(size_t i = 0; wire[i]; ++i)
         fw_lines_feed(&lines, (const uint8_t*)wire + i, 1, &d, line, prompt, overflow);
     wire[0] = 0;

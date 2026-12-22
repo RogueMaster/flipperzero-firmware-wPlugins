@@ -49,10 +49,8 @@ void I_ShutdownSound(void);
 //  SFX I/O
 //
 
-
 // Starts a sound in a particular sound channel.
 int16_t I_StartSound(sfxenum_t id, int16_t channel, int16_t vol, int16_t sep);
-
 
 //
 //  MUSIC I/O
@@ -60,7 +58,6 @@ int16_t I_StartSound(sfxenum_t id, int16_t channel, int16_t vol, int16_t sep);
 
 // Volume.
 void I_SetMusicVolume(int16_t volume);
-
 
 // Called by anything that wishes to start music.
 //  plays a song, and when the song is done,
@@ -70,6 +67,5 @@ void I_PlaySong(musicenum_t handle, boolean looping);
 
 // Stops a song over 3 seconds.
 void I_StopSong(musicenum_t handle);
-
 
 #endif

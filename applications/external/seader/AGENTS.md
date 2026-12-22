@@ -66,7 +66,7 @@
   Java Card code; avoid copying whole objects through layers.
 - Load a plugin only for its feature and unload it before a nonoverlapping
   feature. Treat RAM, stack, and loaded FAP sections as design constraints.
-  Prefer tiny-crypto-c functions over new cryptographic implementations.
+  Prefer tiny_crypto_c functions over new cryptographic implementations.
 - Before every commit, run `ufbt format`, relevant munit and build checks,
   audit duplicate logic and reusable buffers, and obtain an adversarial review
   of the diff. Resolve its findings before committing.

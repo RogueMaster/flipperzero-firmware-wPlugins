@@ -15,12 +15,11 @@
 static const ConvPluginApi api = {.run = fzconv_run};
 
 static const FlipperAppPluginDescriptor descriptor = {
-	.appid = CONV_PLUGIN_APPID,
-	.ep_api_version = CONV_PLUGIN_API,
-	.entry_point = &api,
+    .appid = CONV_PLUGIN_APPID,
+    .ep_api_version = CONV_PLUGIN_API,
+    .entry_point = &api,
 };
 
-const FlipperAppPluginDescriptor* real_doom_full_conv_ep(void)
-{
-	return &descriptor;
+const FlipperAppPluginDescriptor* real_doom_full_conv_ep(void) {
+    return &descriptor;
 }

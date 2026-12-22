@@ -46,12 +46,11 @@ struct sfxinfo_struct;
 typedef struct sfxinfo_struct sfxinfo_t;
 
 struct sfxinfo_struct {
+    // Sfx priority
+    int8_t priority;
 
-  // Sfx priority
-  int8_t priority;
-
-  //Length of clip
-  int8_t ticks;
+    //Length of clip
+    int8_t ticks;
 };
 
 //
@@ -59,28 +58,28 @@ struct sfxinfo_struct {
 //
 
 // the complete set of sound effects
-extern const sfxinfo_t    S_sfx[];
+extern const sfxinfo_t S_sfx[];
 
 //
 // Identifiers for all music in game.
 //
 
 typedef enum {
-  mus_None,
-  mus_e1m1,
-  mus_e1m2,
-  mus_e1m3,
-  mus_e1m4,
-  mus_e1m5,
-  mus_e1m6,
-  mus_e1m7,
-  mus_e1m8,
-  mus_e1m9,
-  mus_inter,
-  mus_intro,
-  mus_victor,
-  mus_introa,
-  NUMMUSIC
+    mus_None,
+    mus_e1m1,
+    mus_e1m2,
+    mus_e1m3,
+    mus_e1m4,
+    mus_e1m5,
+    mus_e1m6,
+    mus_e1m7,
+    mus_e1m8,
+    mus_e1m9,
+    mus_inter,
+    mus_intro,
+    mus_victor,
+    mus_introa,
+    NUMMUSIC
 } musicenum_t;
 
 //
@@ -88,60 +87,60 @@ typedef enum {
 //
 
 typedef enum {
-  sfx_None,
-  sfx_pistol,
-  sfx_shotgn,
-  sfx_sgcock,
-  sfx_sawup,
-  sfx_sawidl,
-  sfx_sawful,
-  sfx_sawhit,
-  sfx_rlaunc,
-  sfx_rxplod,
-  sfx_firsht,
-  sfx_firxpl,
-  sfx_pstart,
-  sfx_pstop,
-  sfx_doropn,
-  sfx_dorcls,
-  sfx_stnmov,
-  sfx_swtchn,
-  sfx_swtchx,
-  sfx_plpain,
-  sfx_dmpain,
-  sfx_popain,
-  sfx_slop,
-  sfx_itemup,
-  sfx_wpnup,
-  sfx_oof,
-  sfx_telept,
-  sfx_posit1,
-  sfx_posit2,
-  sfx_posit3,
-  sfx_bgsit1,
-  sfx_bgsit2,
-  sfx_sgtsit,
-  sfx_brssit,
-  sfx_sgtatk,
-  sfx_claw,
-  sfx_pldeth,
-  sfx_pdiehi,
-  sfx_podth1,
-  sfx_podth2,
-  sfx_podth3,
-  sfx_bgdth1,
-  sfx_bgdth2,
-  sfx_sgtdth,
-  sfx_brsdth,
-  sfx_posact,
-  sfx_bgact,
-  sfx_dmact,
-  sfx_noway,
-  sfx_barexp,
-  sfx_punch,
-  sfx_tink,
-  sfx_getpow,
-  NUMSFX
+    sfx_None,
+    sfx_pistol,
+    sfx_shotgn,
+    sfx_sgcock,
+    sfx_sawup,
+    sfx_sawidl,
+    sfx_sawful,
+    sfx_sawhit,
+    sfx_rlaunc,
+    sfx_rxplod,
+    sfx_firsht,
+    sfx_firxpl,
+    sfx_pstart,
+    sfx_pstop,
+    sfx_doropn,
+    sfx_dorcls,
+    sfx_stnmov,
+    sfx_swtchn,
+    sfx_swtchx,
+    sfx_plpain,
+    sfx_dmpain,
+    sfx_popain,
+    sfx_slop,
+    sfx_itemup,
+    sfx_wpnup,
+    sfx_oof,
+    sfx_telept,
+    sfx_posit1,
+    sfx_posit2,
+    sfx_posit3,
+    sfx_bgsit1,
+    sfx_bgsit2,
+    sfx_sgtsit,
+    sfx_brssit,
+    sfx_sgtatk,
+    sfx_claw,
+    sfx_pldeth,
+    sfx_pdiehi,
+    sfx_podth1,
+    sfx_podth2,
+    sfx_podth3,
+    sfx_bgdth1,
+    sfx_bgdth2,
+    sfx_sgtdth,
+    sfx_brsdth,
+    sfx_posact,
+    sfx_bgact,
+    sfx_dmact,
+    sfx_noway,
+    sfx_barexp,
+    sfx_punch,
+    sfx_tink,
+    sfx_getpow,
+    NUMSFX
 } sfxenum_t;
 
 #endif

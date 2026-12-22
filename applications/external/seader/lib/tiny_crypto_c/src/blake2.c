@@ -1,0 +1,42 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+#include <tiny_crypto/blake2.h>
+
+#if TC_ENABLE_BLAKE2
+#include "internal.h"
+#include "little_endian_internal.h"
+
+#if defined(__AVR__) && TC_AVR_PROGMEM
+#include <avr/pgmspace.h>
+#define TC_BLAKE2_STORAGE PROGMEM
+#define TC_BLAKE2_READ(p) pgm_read_byte(p)
+#define TC_BLAKE2_COPY_IV(dst, src) memcpy_P(dst, src, sizeof(src))
+#else
+#define TC_BLAKE2_STORAGE
+#define TC_BLAKE2_READ(p) (*(p))
+#define TC_BLAKE2_COPY_IV(dst, src) memcpy(dst, src, sizeof(src))
+#endif
+
+/* RFC 7693 section 2.7. One byte per G invocation, with the first
+ * message word index in the high nibble and the second in the low. */
+static const uint8_t tc_blake2_sigma[10][8] TC_BLAKE2_STORAGE = {
+    {0x01, 0x23, 0x45, 0x67, 0x89, 0xab, 0xcd, 0xef},
+    {0xea, 0x48, 0x9f, 0xd6, 0x1c, 0x02, 0xb7, 0x53},
+    {0xb8, 0xc0, 0x52, 0xfd, 0xae, 0x36, 0x71, 0x94},
+    {0x79, 0x31, 0xdc, 0xbe, 0x26, 0x5a, 0x40, 0xf8},
+    {0x90, 0x57, 0x24, 0xaf, 0xe1, 0xbc, 0x68, 0x3d},
+    {0x2c, 0x6a, 0x0b, 0x83, 0x4d, 0x75, 0xfe, 0x19},
+    {0xc5, 0x1f, 0xed, 0x4a, 0x07, 0x63, 0x92, 0x8b},
+    {0xdb, 0x7e, 0xc1, 0x39, 0x50, 0xf4, 0x86, 0x2a},
+    {0x6f, 0xe9, 0xb3, 0x08, 0xc2, 0xd7, 0x14, 0xa5},
+    {0xa2, 0x84, 0x76, 0x15, 0xfb, 0x9e, 0x3c, 0xd0}};
+
+/* RFC 7693 sections 2.1 and 2.6. Specialize for the two word sizes so
+ * BLAKE2s only needs 32-bit mixing operations and 16 words of scratch. */
+#define TC_BLAKE2_WIDE 0
+#include "blake2_internal.h"
+#undef TC_BLAKE2_WIDE
+#define TC_BLAKE2_WIDE 1
+#include "blake2_internal.h"
+#undef TC_BLAKE2_WIDE
+
+#endif

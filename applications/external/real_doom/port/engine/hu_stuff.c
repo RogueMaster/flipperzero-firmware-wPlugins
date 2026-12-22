@@ -47,29 +47,24 @@
 
 #include "globdata.h"
 
-
-#define HU_MAXLINELENGTH  34
-
+#define HU_MAXLINELENGTH 34
 
 /* Text Line widget
  *  (parent of Scrolling Text and Input Text widgets) */
-typedef struct
-{
-  int16_t   y;
+typedef struct {
+    int16_t y;
 
-  char  lineoftext[HU_MAXLINELENGTH+1];
-  size_t   len;                            // current line length
+    char lineoftext[HU_MAXLINELENGTH + 1];
+    size_t len; // current line length
 } hu_textline_t;
 
-
 // widgets
-static hu_textline_t  w_title;
-static hu_textline_t  w_message;
+static hu_textline_t w_title;
+static hu_textline_t w_message;
 
 // boolean stating whether to update window
-static boolean    message_on;
-boolean    _g_message_dontfuckwithme;
-
+static boolean message_on;
+boolean _g_message_dontfuckwithme;
 
 // global heads up display controls
 
@@ -79,11 +74,9 @@ boolean    _g_message_dontfuckwithme;
 
 #define HU_TITLEY (VIEWWINDOWHEIGHT - 1 - HU_FONT_HEIGHT)
 
-#define HU_MSGY         0
-
+#define HU_MSGY 0
 
 static int16_t font_lump_offset;
-
 
 //
 // HU_Init()
@@ -92,20 +85,17 @@ static int16_t font_lump_offset;
 //
 // Passed nothing, returns nothing
 //
-void HU_Init(void)
-{
-	font_lump_offset = W_GetNumForName(HU_FONTSTART_LUMP) - HU_FONTSTART;
+void HU_Init(void) {
+    font_lump_offset = W_GetNumForName(HU_FONTSTART_LUMP) - HU_FONTSTART;
 
-	w_message.y = HU_MSGY;
-	w_title.y   = HU_TITLEY;
+    w_message.y = HU_MSGY;
+    w_title.y = HU_TITLEY;
 }
-
 
 //
 // Builtin map names.
 //
-static const char *const mapnames[] =
-{
+static const char* const mapnames[] = {
     HUSTR_E1M1,
     HUSTR_E1M2,
     HUSTR_E1M3,
@@ -116,7 +106,6 @@ static const char *const mapnames[] =
     HUSTR_E1M8,
     HUSTR_E1M9,
 };
-
 
 //
 // HU_Start(void)
@@ -129,21 +118,19 @@ static const char *const mapnames[] =
 //
 // Passed nothing, returns nothing
 //
-void HU_Start(void)
-{
-	message_on = false;
-	_g_message_dontfuckwithme = false;
+void HU_Start(void) {
+    message_on = false;
+    _g_message_dontfuckwithme = false;
 
-	// create the message widget
-	// messages to player in upper-left of screen
-	w_message.len           = 0;
-	w_message.lineoftext[0] = 0;
+    // create the message widget
+    // messages to player in upper-left of screen
+    w_message.len = 0;
+    w_message.lineoftext[0] = 0;
 
-	// create the map title widget - map title display in lower left of automap
-	w_title.len       = strlen(mapnames[_g_gamemap - 1]);
-	strcpy(w_title.lineoftext, mapnames[_g_gamemap - 1]);
+    // create the map title widget - map title display in lower left of automap
+    w_title.len = strlen(mapnames[_g_gamemap - 1]);
+    strcpy(w_title.lineoftext, mapnames[_g_gamemap - 1]);
 }
-
 
 //
 // HUlib_drawTextLine()
@@ -153,38 +140,31 @@ void HU_Start(void)
 // Passed the hu_textline_t and flag whether to draw a cursor
 // Returns nothing
 //
-static void HUlib_drawTextLine(hu_textline_t* textline)
-{
-	const int16_t y = textline->y;
+static void HUlib_drawTextLine(hu_textline_t* textline) {
+    const int16_t y = textline->y;
 
-	// draw the new stuff
-	int16_t x = 0;
-	for (size_t i = 0; i < textline->len; i++)
-	{
-		char c = toupper(textline->lineoftext[i]); //jff insure were not getting a cheap toupper conv.
+    // draw the new stuff
+    int16_t x = 0;
+    for(size_t i = 0; i < textline->len; i++) {
+        char c =
+            toupper(textline->lineoftext[i]); //jff insure were not getting a cheap toupper conv.
 
-		if (HU_FONTSTART <= c && c <= HU_FONTEND)
-		{
-			const patch_t __far* patch = W_GetLumpByNum(c + font_lump_offset);
-			int16_t w = patch->width;
-			if (x + w > SCREENWIDTH)
-			{
-				Z_ChangeTagToCache(patch);
-				break;
-			}
-			V_DrawPatchNotScaled(x, y, patch);
-			Z_ChangeTagToCache(patch);
-			x += w;
-		}
-		else
-		{
-			x += HU_FONT_SPACE_WIDTH;
-			if (x >= SCREENWIDTH)
-				break;
-		}
-	}
+        if(HU_FONTSTART <= c && c <= HU_FONTEND) {
+            const patch_t __far* patch = W_GetLumpByNum(c + font_lump_offset);
+            int16_t w = patch->width;
+            if(x + w > SCREENWIDTH) {
+                Z_ChangeTagToCache(patch);
+                break;
+            }
+            V_DrawPatchNotScaled(x, y, patch);
+            Z_ChangeTagToCache(patch);
+            x += w;
+        } else {
+            x += HU_FONT_SPACE_WIDTH;
+            if(x >= SCREENWIDTH) break;
+        }
+    }
 }
-
 
 //
 // HU_Drawer()
@@ -197,31 +177,25 @@ static void HUlib_drawTextLine(hu_textline_t* textline)
 // flipper-doom: the message as text for the loader (fz_present, its font):
 // Doom's font is a lump a letter, too small to read at 120x64, and read from
 // the SD card again every frame the message stayed up
-const char* HU_MessageText(void)
-{
-	return message_on ? w_message.lineoftext : NULL;
+const char* HU_MessageText(void) {
+    return message_on ? w_message.lineoftext : NULL;
 }
 
-void HU_Drawer(void)
-{
+void HU_Drawer(void) {
 }
 #else
-void HU_Drawer(void)
-{
+void HU_Drawer(void) {
     // draw the automap widgets if automap is displayed
-    if (automapmode & am_active)
-    {
+    if(automapmode & am_active) {
         // map title
         HUlib_drawTextLine(&w_title);
     }
 
-    if (message_on)
-    {
+    if(message_on) {
         HUlib_drawTextLine(&w_message);
     }
 }
 #endif
-
 
 //
 // HU_Ticker()
@@ -231,40 +205,36 @@ void HU_Drawer(void)
 // Passed nothing, returns nothing
 //
 
-#define HU_MSGTIMEOUT   (4*TICRATE)
+#define HU_MSGTIMEOUT (4 * TICRATE)
 
-void HU_Ticker(void)
-{
-	static int16_t        message_counter = 0;
+void HU_Ticker(void) {
+    static int16_t message_counter = 0;
 
-	player_t* plr = &_g_player;
+    player_t* plr = &_g_player;
 
-	// tick down message counter if message is up
-	if (message_counter && !--message_counter)
-	{
-		message_on = false;
-	}
+    // tick down message counter if message is up
+    if(message_counter && !--message_counter) {
+        message_on = false;
+    }
 
-	// if messages on, or "Messages Off" is being displayed
-	// this allows the notification of turning messages off to be seen
-	if (showMessages || _g_message_dontfuckwithme)
-	{
-		// display message if necessary
-		if (plr->message)
-		{
-			//post the message to the message widget
-			w_message.len = strlen(plr->message);
-			strcpy(w_message.lineoftext, plr->message);
+    // if messages on, or "Messages Off" is being displayed
+    // this allows the notification of turning messages off to be seen
+    if(showMessages || _g_message_dontfuckwithme) {
+        // display message if necessary
+        if(plr->message) {
+            //post the message to the message widget
+            w_message.len = strlen(plr->message);
+            strcpy(w_message.lineoftext, plr->message);
 
-			// clear the message to avoid posting multiple times
-			plr->message = NULL;
-			// note a message is displayed
-			message_on = true;
-			// start the message persistence counter
-			message_counter = HU_MSGTIMEOUT;
+            // clear the message to avoid posting multiple times
+            plr->message = NULL;
+            // note a message is displayed
+            message_on = true;
+            // start the message persistence counter
+            message_counter = HU_MSGTIMEOUT;
 
-			// clear the flag that "Messages Off" is being posted
-			_g_message_dontfuckwithme = false;
-		}
-	}
+            // clear the flag that "Messages Off" is being posted
+            _g_message_dontfuckwithme = false;
+        }
+    }
 }
