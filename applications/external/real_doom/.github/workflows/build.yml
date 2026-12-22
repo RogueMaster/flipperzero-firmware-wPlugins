@@ -1,0 +1,87 @@
+# Builds real_doom_full.fap and real_doom.fap on every push and pull request, and
+# for a release (release.yml calls it with the release branch's commit). The
+# apps hold none of id Software's data: they make FZDOOM.WAD from the
+# player's own doom1.wad on the Flipper (port/conv), so the build needs no WAD.
+name: build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        description: "The commit to build (empty: the one the run is for)"
+        type: string
+        default: ""
+      name_suffix:
+        description: "The artifacts' names end with it (empty: the commit's SHA)"
+        type: string
+        default: ""
+
+env:
+  # the firmware the engine's flash address is checked against (README, Install)
+  SDK_URL: https://update.flipperzero.one/builds/firmware/1.5.1/flipper-z-f7-sdk-1.5.1.zip
+
+jobs:
+  fap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Tools
+        run: pip install ufbt pyelftools
+
+      - name: Flipper SDK 1.5.1 and the ARM toolchain
+        run: |
+          ufbt update --hw-target f7 --url "$SDK_URL"
+          ufbt -s env > /dev/null # fetches the toolchain the engine image is built with
+
+      - name: Engine image
+        run: |
+          bash port/flipper/build_blob.sh
+          mkdir -p port/flipper/fap/files
+          cp port/flipper/out/engine.bin port/flipper/fap/files/engine.bin
+
+      - name: App
+        working-directory: port/flipper/fap
+        run: ufbt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: real_doom_full-${{ inputs.name_suffix || github.sha }}
+          path: port/flipper/fap/dist/real_doom_full.fap
+
+  # DOOM RAM (docs/ramonly.md): application.fam at the root, built by a plain
+  # `ufbt` there as the Flipper Apps Catalog builds it (the engine image is the
+  # manifest's fap_extbuild); no WAD here either
+  fap_ram:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Tools
+        run: pip install ufbt
+
+      - name: Flipper SDK 1.5.1
+        run: ufbt update --hw-target f7 --url "$SDK_URL"
+
+      - name: App
+        run: ufbt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: real_doom-${{ inputs.name_suffix || github.sha }}
+          path: dist/real_doom.fap
