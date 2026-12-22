@@ -59,6 +59,20 @@ void seader_uart_serial_init(SeaderUartBridge* seader_uart, uint8_t uart_ch) {
         seader_uart->serial_handle, seader_uart_on_irq_rx_dma_cb, seader_uart, false);
 }
 
+void seader_uart_set_sam_lines(SeaderUartBridge* seader_uart, bool attached) {
+    furi_assert(seader_uart);
+    if(!seader_uart->serial_handle) return;
+    // The directions are an enumeration, not flags: one call for each line.
+    if(attached) {
+        furi_hal_serial_enable_direction(seader_uart->serial_handle, FuriHalSerialDirectionTx);
+        furi_hal_serial_enable_direction(seader_uart->serial_handle, FuriHalSerialDirectionRx);
+    } else {
+        furi_hal_serial_tx_wait_complete(seader_uart->serial_handle);
+        furi_hal_serial_disable_direction(seader_uart->serial_handle, FuriHalSerialDirectionRx);
+        furi_hal_serial_disable_direction(seader_uart->serial_handle, FuriHalSerialDirectionTx);
+    }
+}
+
 void seader_uart_serial_deinit(SeaderUartBridge* seader_uart) {
     furi_assert(seader_uart->serial_handle);
     furi_hal_serial_deinit(seader_uart->serial_handle);
@@ -130,6 +144,13 @@ int32_t seader_uart_worker(void* context) {
             memset(cmd, 0, cmd_len);
             cmd_len = 0;
             break;
+        }
+        if(events & WorkerEvtSamCheck) {
+            // Whatever was half received belongs to the bridge's previous power state.
+            cmd_len = 0;
+            furi_stream_buffer_reset(seader_uart->rx_stream);
+            seader_ccid_check_for_sam(seader_uart);
+            continue;
         }
         if(events & (WorkerEvtRxDone | WorkerEvtSamTxComplete)) {
             if(seader_uart->rx_overflow) {
@@ -217,7 +238,6 @@ SeaderUartBridge* seader_uart_enable(SeaderUartConfig* cfg, Seader* seader) {
 
     seader_uart->T = 1;
     seader_t_1_reset(seader_uart);
-    seader_uart->ccid.retries = 3;
 
     memcpy(&(seader_uart->cfg_new), cfg, sizeof(SeaderUartConfig));
 

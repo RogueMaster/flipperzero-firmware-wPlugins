@@ -14,6 +14,10 @@ void seader_scene_sam_missing_on_enter(void* context) {
     seader_uhf_session_end(seader);
     Widget* widget = seader_get_widget(seader);
     const bool retry_exhausted = (seader->board_retry_remaining == 0U);
+    // Without a SAM the UHF module still reads EPC and TID, scans and takes settings. A tag
+    // waiting for its relock keeps the screen to itself.
+    const bool uhf = !seader->uhf_relock_warning && seader_board_has_uhf(seader);
+    scene_manager_set_scene_state(seader->scene_manager, SeaderSceneSamMissing, uhf);
 
     seader_temp_strings_ensure(seader, 2U);
     furi_string_reset(seader->temp_strings[0]);
@@ -35,7 +39,7 @@ void seader_scene_sam_missing_on_enter(void* context) {
     widget_add_button_element(
         widget,
         GuiButtonTypeCenter,
-        seader_label_saved,
+        uhf ? "UHF" : seader_label_saved,
         seader_scene_sam_missing_widget_callback,
         seader);
     widget_add_button_element(
@@ -86,7 +90,11 @@ bool seader_scene_sam_missing_on_event(void* context, SceneManagerEvent event) {
             scene_manager_next_scene(seader->scene_manager, SeaderSceneStart);
             consumed = true;
         } else if(event.event == GuiButtonTypeCenter) {
-            scene_manager_next_scene(seader->scene_manager, SeaderSceneFileSelect);
+            scene_manager_next_scene(
+                seader->scene_manager,
+                scene_manager_get_scene_state(seader->scene_manager, SeaderSceneSamMissing) ?
+                    SeaderSceneReadUhfMenu :
+                    SeaderSceneFileSelect);
             consumed = true;
         } else if(event.event == GuiButtonTypeLeft) {
             scene_manager_stop(seader->scene_manager);

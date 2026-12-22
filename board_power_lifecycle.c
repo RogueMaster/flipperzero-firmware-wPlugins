@@ -2,15 +2,6 @@
 
 #define SEADER_BOARD_POWER_AVAILABLE_MV 4500U
 
-SeaderBoardPowerAcquirePlan seader_board_power_plan_acquire(bool otg_already_enabled) {
-    SeaderBoardPowerAcquirePlan plan = {
-        .should_enable_otg = !otg_already_enabled,
-        .owns_otg = !otg_already_enabled,
-    };
-
-    return plan;
-}
-
 bool seader_board_power_is_available(bool otg_enabled, uint16_t vbus_mv) {
     return otg_enabled || vbus_mv >= SEADER_BOARD_POWER_AVAILABLE_MV;
 }
@@ -58,10 +49,6 @@ SeaderBoardRuntimeEventAction seader_board_runtime_event_action(
     }
 }
 
-bool seader_board_should_disable_owned_otg(bool power_owned, bool otg_enabled) {
-    return power_owned && otg_enabled;
-}
-
 bool seader_board_status_requires_power_cycle(SeaderBoardStatus status) {
     switch(status) {
     case SeaderBoardStatusFaultPreEnable:
@@ -69,6 +56,7 @@ bool seader_board_status_requires_power_cycle(SeaderBoardStatus status) {
     case SeaderBoardStatusNoResponse:
     case SeaderBoardStatusPowerLost:
     case SeaderBoardStatusRetryRequested:
+    case SeaderBoardStatusRailDown:
         return true;
     case SeaderBoardStatusUnknown:
     case SeaderBoardStatusPowerReadyPendingValidation:
@@ -95,6 +83,8 @@ const char* seader_board_status_label(SeaderBoardStatus status) {
         return "Board No Response";
     case SeaderBoardStatusPowerLost:
         return "Power Lost";
+    case SeaderBoardStatusRailDown:
+        return "No 5V";
     case SeaderBoardStatusRetryRequested:
         return "Retry Board";
     case SeaderBoardStatusPowerReadyPendingValidation:

@@ -24,6 +24,7 @@ HX_VERSION = 1
 OPCODE_GET_CAPS = 0x02
 OPCODE_GET_STATUS = 0x03
 OPCODE_BOARD_SNAPSHOT = 0x04
+OPCODE_CHARGER_SNAPSHOT = 0x05
 OPCODE_GPIO_LIST_PINS = 0x40
 OPCODE_GPIO_CONFIGURE = 0x41
 OPCODE_GPIO_WRITE = 0x42
@@ -150,6 +151,8 @@ def build_body(args: argparse.Namespace) -> tuple[int, bytes]:
         return OPCODE_GET_STATUS, b""
     if command == "board-snapshot":
         return OPCODE_BOARD_SNAPSHOT, b""
+    if command == "charger":
+        return OPCODE_CHARGER_SNAPSHOT, b""
     if command == "list-pins":
         return OPCODE_GPIO_LIST_PINS, b""
     if command == "configure":
@@ -198,6 +201,42 @@ def build_body(args: argparse.Namespace) -> tuple[int, bytes]:
     raise ValueError(f"unsupported command: {command}")
 
 
+VBUS_STATES = {
+    0: "none",
+    1: "usb host",
+    2: "adapter",
+    7: "boost",
+}
+
+
+def decode_charger_snapshot(frame: bytes) -> dict:
+    """Decode a GetChargerSnapshot response frame into rail, battery and system readings.
+
+    The body is read_ok, registers 0x0B, 0x0E, 0x0F and 0x11 of the BQ25896, then the
+    charger's OTG configuration bit. The voltages come from the charger's own converter,
+    which runs about once a second: a reading can be a second old.
+    """
+    payload = frame[12:]
+    if len(payload) < 11 or payload[:2] != b"HX" or payload[3] != OPCODE_CHARGER_SNAPSHOT:
+        raise ValueError("not a charger snapshot response")
+    if payload[4] != 0:
+        raise ValueError(f"charger snapshot failed with status {payload[4]:#04x}")
+    read_ok, status, battery, system, vbus, otg_config = payload[5:11]
+    if not read_ok:
+        raise ValueError("the charger did not answer")
+    vbus_stat = status >> 5
+    return {
+        "vbus_state": VBUS_STATES.get(vbus_stat, f"other ({vbus_stat})"),
+        "boosting": vbus_stat == 7,
+        "power_good": bool(status & 0x04),
+        "vbus_good": bool(vbus & 0x80),
+        "vbus_mv": 2600 + 100 * (vbus & 0x7F),
+        "battery_mv": 2304 + 20 * (battery & 0x7F),
+        "system_mv": 2304 + 20 * (system & 0x7F),
+        "otg_config": bool(otg_config),
+    }
+
+
 def create_parser() -> argparse.ArgumentParser:
     """Create the CLI parser for both legacy raw mode and explicit subcommands."""
     parser = argparse.ArgumentParser()
@@ -214,6 +253,7 @@ def create_parser() -> argparse.ArgumentParser:
 
     subparsers.add_parser("status")
     subparsers.add_parser("board-snapshot")
+    subparsers.add_parser("charger")
     subparsers.add_parser("list-pins")
 
     configure = subparsers.add_parser("configure")
@@ -271,6 +311,9 @@ def main() -> int:
         file=sys.stderr,
     )
     print(response.hex())
+    if args.command == "charger":
+        for name, value in decode_charger_snapshot(response).items():
+            print(f"{name}: {value}", file=sys.stderr)
     return 0
 
 

@@ -60,6 +60,7 @@
 #include "apdu_log.h"
 #include "board_power_lifecycle.h"
 #include "board_identity.h"
+#include "board_bringup_fal/interface.h"
 #include "sam_startup_ui.h"
 #include "sam_key_label.h"
 #include "snmp_fal/interface.h"
@@ -76,7 +77,7 @@
 
 #define WORKER_ALL_RX_EVENTS                                                      \
     (WorkerEvtStop | WorkerEvtRxDone | WorkerEvtCfgChange | WorkerEvtLineCfgSet | \
-     WorkerEvtCtrlLineSet | WorkerEvtSamTxComplete)
+     WorkerEvtCtrlLineSet | WorkerEvtSamTxComplete | WorkerEvtSamCheck)
 #define WORKER_ALL_TX_EVENTS (WorkerEvtTxStop | WorkerEvtSamRx)
 
 #define SEADER_TEXT_STORE_SIZE         96
@@ -112,6 +113,13 @@ enum SeaderCustomEvent {
     SeaderCustomEventUhfScanRfFault,
 };
 
+/* Whether PC3 switches the UHF module on this board. */
+typedef enum {
+    SeaderUhfEnableUnknown = 0,
+    SeaderUhfEnableNotControlled,
+    SeaderUhfEnableControlled,
+} SeaderUhfEnable;
+
 typedef enum {
     WorkerEvtStop = (1 << 0),
     WorkerEvtRxDone = (1 << 1),
@@ -124,6 +132,8 @@ typedef enum {
 
     WorkerEvtLineCfgSet = (1 << 6),
     WorkerEvtCtrlLineSet = (1 << 7),
+    /* Search the slots for a SAM, on the thread that owns the CCID state. */
+    WorkerEvtSamCheck = (1 << 8),
 } WorkerEvtFlags;
 
 typedef struct {
@@ -143,7 +153,18 @@ struct Seader {
     volatile bool usb_test_transport_failed;
 #endif
     bool board_power_enabled;
-    bool board_power_owned;
+    /* What the last bring-up learned; the bring-up plugin reads it on the next run. */
+    SeaderBoardBringupResult board;
+    /* Set by the start scene, taken by the worker before it searches for the SAM. */
+    volatile bool board_recover_pending;
+    /* When the SAM search was sent to the bridge; 0 while the board is being powered. */
+    volatile uint32_t sam_check_tick;
+    bool uhf_probed;
+    bool uhf_present;
+    bool uhf_enable_high;
+    /* The start-up probe wants PC3 left as it is. */
+    bool uhf_enable_hold;
+    uint8_t uhf_enable_controls; /* SeaderUhfEnable */
     bool expansion_disabled;
     SeaderBoardClass board_class;
     SeaderBoardStatus board_status;

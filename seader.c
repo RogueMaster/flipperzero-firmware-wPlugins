@@ -32,9 +32,9 @@ const char seader_label_read_failed[] = "Read failed";
 #define SEADER_HF_PLUGIN_PATH                     APP_ASSETS_PATH("plugins/plugin_hf.fal")
 #define SEADER_UHF_SETTINGS_PLUGIN_PATH           APP_ASSETS_PATH("plugins/plugin_uhf_settings.fal")
 #define SEADER_UHF_SCAN_PLUGIN_PATH               APP_ASSETS_PATH("plugins/plugin_uhf_scan.fal")
-#define SEADER_BOARD_POWER_SETTLE_MS              250U
-#define SEADER_BOARD_ENABLE_SETTLE_MS             150U
-#define SEADER_BOARD_RETRY_COOLDOWN_MS            100U
+#define SEADER_BOARD_BRINGUP_PLUGIN_PATH          APP_ASSETS_PATH("plugins/plugin_board_bringup.fal")
+// A module that PC3 had switched off, from enable to its first answer (bench-validated).
+#define SEADER_UHF_ENABLE_SETTLE_MS               500U
 #define SEADER_BOARD_POWER_MONITOR_INTERVAL_TICKS 5U
 #define SEADER_BOARD_POWER_HANDOFF_GRACE_MS       2000U
 #define SEADER_HF_CONVERSATION_TIMEOUT_MS         3000U
@@ -57,6 +57,11 @@ static const SeaderPluginSpec seader_uhf_settings_spec = {
     UHF_SETTINGS_PLUGIN_APP_ID,
     UHF_SETTINGS_PLUGIN_API_VERSION,
     SEADER_UHF_SETTINGS_PLUGIN_PATH};
+
+static const SeaderPluginSpec seader_board_bringup_spec = {
+    BOARD_BRINGUP_PLUGIN_APP_ID,
+    BOARD_BRINGUP_PLUGIN_API_VERSION,
+    SEADER_BOARD_BRINGUP_PLUGIN_PATH};
 
 static const SeaderPluginSpec seader_uhf_scan_spec = {
     UHF_SCAN_PLUGIN_APP_ID,
@@ -114,7 +119,7 @@ static void seader_usb_test_control(void* context, uint8_t command) {
             seader_test_bridge_faulted() ? 1U : 0U,
             seader->uart ? seader->uart->ccid.slots[0].sequence : 0U,
             seader->uart ? seader->uart->ccid.slots[1].sequence : 0U,
-            seader->uart ? seader->uart->ccid.retries : 0U,
+            seader->uart ? seader->uart->ccid.scan.passes_left : 0U,
             seader->uart && seader->uart->ccid.t1_unanswered ? 1U : 0U,
             seader->sam_present ? 1U : 0U,
             (uint8_t)seader->board_status,
@@ -400,7 +405,9 @@ static uint16_t seader_board_vbus_mv_from_volts(float vbus_voltage) {
 }
 
 static void seader_board_runtime_monitor_tick(Seader* seader) {
+    // A board that makes its own supply from 3.3 V has no 5 V to lose.
     if(!seader || !seader->power || !seader->board_power_enabled ||
+       seader->board.rail == SeaderBoardRailBoard ||
        seader->board_status == SeaderBoardStatusPowerLost) {
         return;
     }
@@ -419,7 +426,9 @@ static void seader_board_runtime_monitor_tick(Seader* seader) {
     const uint32_t now = furi_get_tick();
     const uint32_t elapsed =
         seader->board_power_loss_pending ? (now - seader->board_power_loss_started_at) : 0U;
-    const bool otg_fault = furi_hal_power_check_otg_fault() && vbus_mv < 4500U;
+    // The boost fault bit clears when read and is the power service's to read: on a fault
+    // the service drops the 5 V request, which shows below as a lost rail.
+    const bool otg_fault = false;
 
     const SeaderBoardRuntimePowerState runtime_state = seader_board_runtime_power_state(
         otg_requested,
@@ -462,30 +471,62 @@ static void seader_board_runtime_monitor_tick(Seader* seader) {
     }
 }
 
-static void seader_board_set_enable_pin(bool enabled) {
-    furi_hal_gpio_init(&gpio_ext_pc3, GpioModeOutputPushPull, GpioPullNo, GpioSpeedLow);
-    furi_hal_gpio_write(&gpio_ext_pc3, enabled);
+static void seader_board_set_sam_lines(void* context, bool attached) {
+    Seader* seader = context;
+    if(seader->uart) seader_uart_set_sam_lines(seader->uart, attached);
 }
 
-static bool seader_board_probe_pin_pulldown_high(const GpioPin* pin) {
-    furi_hal_gpio_init(pin, GpioModeInput, GpioPullDown, GpioSpeedLow);
-    furi_delay_ms(1U);
-    const bool high = furi_hal_gpio_read(pin);
-    furi_hal_gpio_init(pin, GpioModeAnalog, GpioPullNo, GpioSpeedLow);
-    return high;
+#ifdef SEADER_ENABLE_TRACE_LOG
+static void seader_board_bringup_note(
+    void* context,
+    SeaderBoardBringupStep step,
+    uint16_t detail,
+    const SeaderBoardPowerSample* sample) {
+    UNUSED(context);
+    seader_trace(
+        "Board",
+        "step=%u detail=%u charger=%u usb=%u boost=%u req=%u vbus=%umV",
+        step,
+        detail,
+        sample->valid,
+        sample->external,
+        sample->boosting,
+        sample->requested,
+        sample->vbus_mv);
 }
+#endif
 
-static void seader_board_refresh_class(Seader* seader) {
-    if(!seader) {
-        return;
+/* PC3 reaches the UHF module's enable pin on a carrier board and nothing on the others. It
+   is driven low only where bring-up found that it is not strapped to 3.3 V. */
+static void seader_board_drive_enable(Seader* seader, bool high) {
+    if(!high && !seader->board.enable_low_allowed) {
+        furi_hal_gpio_init(&gpio_ext_pc3, GpioModeAnalog, GpioPullNo, GpioSpeedLow);
+    } else {
+        furi_hal_gpio_write(&gpio_ext_pc3, high);
+        furi_hal_gpio_init(&gpio_ext_pc3, GpioModeOutputPushPull, GpioPullNo, GpioSpeedLow);
     }
+    seader->uhf_enable_high = high;
+}
 
-    const bool pa4 = seader_board_probe_pin_pulldown_high(&gpio_ext_pa4);
-    const bool pc1 = seader_board_probe_pin_pulldown_high(&gpio_ext_pc1);
-    const bool pc0 = seader_board_probe_pin_pulldown_high(&gpio_ext_pc0);
-    seader->board_class = seader_board_classify(pa4, pc1, pc0);
-    SEADER_LOG_I(
-        TAG, "Board class=%u straps pa4=%u pc1=%u pc0=%u", seader->board_class, pa4, pc1, pc0);
+static bool seader_board_is_replayed(void) {
+#ifdef SEADER_USB_TEST_MODE
+    return seader_test_bridge_replay_mode();
+#else
+    return false;
+#endif
+}
+
+static void seader_board_uhf_enable(Seader* seader) {
+    if(seader->uhf_enable_high || seader_board_is_replayed()) return;
+    seader_board_drive_enable(seader, true);
+    if(seader->board.enable_low_allowed &&
+       seader->uhf_enable_controls != SeaderUhfEnableNotControlled)
+        furi_delay_ms(SEADER_UHF_ENABLE_SETTLE_MS);
+}
+
+void seader_board_uhf_idle(Seader* seader) {
+    if(seader_board_is_replayed()) return;
+    seader_board_drive_enable(seader, false);
 }
 
 void seader_start_popup_set_stage(Seader* seader, SeaderStartupStage stage) {
@@ -519,80 +560,53 @@ static void seader_board_restore_external_bus(Seader* seader) {
     seader->expansion_disabled = false;
 }
 
-static void seader_board_power_fail(Seader* seader, SeaderBoardStatus status) {
-    if(!seader) {
-        return;
-    }
-
-    seader_board_set_enable_pin(false);
-    if(seader->power && seader_board_should_disable_owned_otg(
-                            seader->board_power_owned, furi_hal_power_is_otg_enabled())) {
-        power_enable_otg(seader->power, false);
-    }
-    seader->board_power_enabled = false;
-    seader->board_power_owned = false;
-    seader->board_status = status;
-}
-
-static bool seader_board_power_on(Seader* seader) {
-    if(!seader) {
-        return false;
-    }
-
-    if(seader->board_power_enabled) {
-        seader_board_set_enable_pin(true);
-        return true;
-    }
+/* Powers and classifies the board with the bring-up plugin, which is loaded for this call
+   only. With `recover` the 5 V rail is taken away first where the app holds it up. Runs at
+   app start, and on the worker thread for a retry. */
+static bool seader_board_bringup(Seader* seader, bool recover) {
+    if(seader_board_is_replayed()) return true;
 
     seader_board_prepare_external_bus(seader);
-
-    const bool otg_already_enabled = furi_hal_power_is_otg_enabled();
-    const SeaderBoardPowerAcquirePlan plan = seader_board_power_plan_acquire(otg_already_enabled);
-
-    seader_board_set_enable_pin(false);
-    if(plan.should_enable_otg) {
-        if(!seader->power) {
-            seader->board_status = SeaderBoardStatusFaultPreEnable;
-            return false;
-        }
-        power_enable_otg(seader->power, true);
+    seader->board_power_enabled = false;
+    seader->uhf_probed = false;
+    PluginManager* manager = NULL;
+    const PluginBoardBringup* plugin = seader_plugin_load(&seader_board_bringup_spec, &manager);
+    bool ready = false;
+    if(plugin) {
+        const SeaderBoardBringupHost host = {
+            .power = seader->power,
+            .set_sam_lines = seader_board_set_sam_lines,
+#ifdef SEADER_USB_TEST_MODE
+            // the test bridge owns the UART once it is open and cannot float the lines
+            .sam_lines_locked = seader->uart != NULL,
+#endif
+#ifdef SEADER_ENABLE_TRACE_LOG
+            .note = seader_board_bringup_note,
+#endif
+            .context = seader,
+        };
+        ready = plugin->run(&host, recover, &seader->board);
+    } else {
+        SEADER_LOG_E(TAG, "Board bring-up plugin unavailable");
+        seader->board.status = SeaderBoardStatusFaultPreEnable;
     }
+    seader_plugin_unload(&manager);
 
-    furi_delay_ms(SEADER_BOARD_POWER_SETTLE_MS);
-    const bool otg_enabled = furi_hal_power_is_otg_enabled();
-    const uint16_t vbus_mv = seader_board_vbus_mv_from_volts(furi_hal_power_get_usb_voltage());
-    seader->board_power_owned = plan.owns_otg && otg_enabled;
-
-    if(!seader_board_power_is_available(otg_enabled, vbus_mv)) {
-        SEADER_LOG_W(
-            TAG,
-            "Board power unavailable after OTG request: otg=%d vbus=%umV",
-            otg_enabled,
-            vbus_mv);
-        seader_board_power_fail(seader, SeaderBoardStatusFaultPreEnable);
-        return false;
-    }
-
-    if(!otg_enabled && vbus_mv >= 4500U) {
-        SEADER_LOG_I(TAG, "Using external VBUS power at %umV", vbus_mv);
-    }
-
-    if(furi_hal_power_check_otg_fault()) {
-        SEADER_LOG_W(TAG, "Board power fault before enable");
-        seader_board_power_fail(seader, SeaderBoardStatusFaultPreEnable);
-        return false;
-    }
-
-    seader_board_set_enable_pin(true);
-    furi_delay_ms(SEADER_BOARD_ENABLE_SETTLE_MS);
-    if(furi_hal_power_check_otg_fault()) {
-        SEADER_LOG_W(TAG, "Board power fault after enable");
-        seader_board_power_fail(seader, SeaderBoardStatusFaultPostEnable);
-        return false;
-    }
-    seader->board_power_enabled = true;
-    seader->board_status = SeaderBoardStatusPowerReadyPendingValidation;
-    return true;
+    seader->uhf_enable_high = false;
+    // A run that could not read the straps does not erase what an earlier one found.
+    if(seader->board.board_class != SeaderBoardClassNone ||
+       seader->board_class == SeaderBoardClassUnknown)
+        seader->board_class = (SeaderBoardClass)seader->board.board_class;
+    seader->board_status = (SeaderBoardStatus)seader->board.status;
+    seader->board_power_enabled = ready;
+    SEADER_LOG_I(
+        TAG,
+        "Board class=%u rail=%u status=%u ready=%d",
+        seader->board_class,
+        seader->board.rail,
+        seader->board_status,
+        ready);
+    return ready;
 }
 
 static void seader_board_power_off(Seader* seader) {
@@ -600,27 +614,74 @@ static void seader_board_power_off(Seader* seader) {
         return;
     }
 
-    seader_board_set_enable_pin(false);
-    if(seader->power && seader_board_should_disable_owned_otg(
-                            seader->board_power_owned, furi_hal_power_is_otg_enabled())) {
+    seader_board_drive_enable(seader, false);
+    if(seader->power && seader->board.owns_5v) {
         power_enable_otg(seader->power, false);
     }
+    seader->board.owns_5v = false;
     seader->board_power_enabled = false;
-    seader->board_power_owned = false;
 }
 
-bool seader_board_retry_power_cycle(Seader* seader) {
-    if(!seader) {
+bool seader_board_prepare_sam_check(Seader* seader) {
+    furi_assert(seader);
+    bool ready = true;
+    if(seader->board_recover_pending) {
+        seader->board_recover_pending = false;
+        ready = seader_board_bringup(seader, true);
+    }
+    if(ready) {
+        if(seader->uart) seader->uart->ccid.bridge_seen = false;
+        uint32_t now = furi_get_tick();
+        seader->sam_check_tick = now ? now : 1U;
+    }
+    return ready;
+}
+
+bool seader_board_has_uhf(const Seader* seader) {
+    return seader->uhf_probed && seader->uhf_present &&
+           seader_plugin_settings_is_enabled(&seader->plugin_settings, SeaderPluginUhf);
+}
+
+void seader_board_probe_uhf(Seader* seader) {
+    furi_assert(seader);
+    // Another feature holds its plugin: the module cannot be asked now, so ask later.
+    if(seader->uhf_probed || seader->mode_runtime != SeaderModeRuntimeNone ||
+       seader->hf_plugin_manager || seader->uhf_scan_plugin_manager || seader->loclass.manager ||
+       seader->reader)
+        return;
+    seader->uhf_probed = true;
+    seader->uhf_present = false;
+    if(!seader_board_class_supports_uhf(seader->board_class) ||
+       (!seader->board_power_enabled && !seader_board_is_replayed()))
+        return;
+
+    seader->uhf_present = seader_uhf_session_begin(seader);
+    seader_uhf_session_end(seader);
+    if(!seader->board.enable_low_allowed) {
+        seader->uhf_enable_controls = SeaderUhfEnableNotControlled;
+    } else if(seader->uhf_present && seader->uhf_enable_controls == SeaderUhfEnableUnknown) {
+        // Learned once, and only with a module to ask: PC3 is low again, so a module that
+        // still answers is enabled some other way.
+        seader->uhf_enable_hold = true;
+        const bool answers = seader_uhf_session_begin(seader);
+        seader->uhf_enable_hold = false;
+        seader_uhf_session_end(seader);
+        seader->uhf_enable_controls = answers ? SeaderUhfEnableNotControlled :
+                                                SeaderUhfEnableControlled;
+    }
+    seader_board_uhf_idle(seader);
+}
+
+/* RF-off was not confirmed. Where PC3 is known to switch the module, that turns it off and
+   the SAM keeps its supply; on any other board the rail is the only switch there is.
+   Returns whether the rail was taken away. */
+static bool seader_board_cut_uhf(Seader* seader) {
+    if(seader->uhf_enable_controls == SeaderUhfEnableControlled) {
+        seader_board_drive_enable(seader, false);
         return false;
     }
-
-#ifdef SEADER_USB_TEST_MODE
-    if(seader_test_bridge_replay_mode()) return true;
-#endif
-
     seader_board_power_off(seader);
-    furi_delay_ms(SEADER_BOARD_RETRY_COOLDOWN_MS);
-    return seader_board_power_on(seader);
+    return true;
 }
 
 static NfcCommand seader_hf_picopass_detect_callback(PicopassPollerEvent event, void* context) {
@@ -1226,7 +1287,15 @@ Seader* seader_alloc() {
     seader_trace_reset();
 
     seader->board_power_enabled = false;
-    seader->board_power_owned = false;
+    memset(&seader->board, 0, sizeof(seader->board));
+    seader->board_recover_pending = false;
+    seader->sam_check_tick = 0U;
+    seader->uhf_probed = false;
+    seader->uhf_present = false;
+    seader->uhf_enable_high = false;
+    seader->uhf_enable_hold = false;
+    seader->uhf_enable_controls = SeaderUhfEnableUnknown;
+    seader->uart = NULL;
     seader->expansion_disabled = false;
     seader->board_class = SeaderBoardClassUnknown;
     seader->board_status = SeaderBoardStatusUnknown;
@@ -1245,11 +1314,9 @@ Seader* seader_alloc() {
         seader->board_class = (SeaderBoardClass)seader_test_bridge_replay_board_class();
     } else {
 #endif
-        if(!seader_board_power_on(seader)) {
+        // before the UART takes PC1/PC0: the straps are read with the pins free
+        if(!seader_board_bringup(seader, false)) {
             SEADER_LOG_W(TAG, "Shared board power enable failed");
-        } else {
-            // once, before the UART takes PC1/PC0: the probe leaves them analog
-            seader_board_refresh_class(seader);
         }
 #ifdef SEADER_USB_TEST_MODE
     }
@@ -1805,6 +1872,7 @@ bool seader_uhf_session_begin(Seader* seader) {
         SEADER_LOG_W(TAG, "Reject UHF plugin acquire while another feature is loaded");
         return false;
     }
+    if(!seader->uhf_enable_hold) seader_board_uhf_enable(seader);
 
     if(seader->plugin_uhf && seader->uhf_plugin_ctx) {
         seader->mode_runtime = SeaderModeRuntimeUHF;
@@ -1867,6 +1935,7 @@ void seader_uhf_session_end(Seader* seader) {
     if(seader->mode_runtime == SeaderModeRuntimeUHF) {
         seader->mode_runtime = SeaderModeRuntimeNone;
     }
+    if(seader->uhf_enable_high && !seader->uhf_enable_hold) seader_board_uhf_idle(seader);
     seader_resource_instrumentation_checkpoint(SeaderResourceCheckpointUhfUnload);
 }
 
@@ -1883,7 +1952,7 @@ static void seader_uhf_scan_rf_fault(void* context) {
 
 void seader_uhf_scan_power_cut(Seader* seader) {
     furi_assert(seader);
-    seader_board_power_off(seader);
+    seader_board_cut_uhf(seader);
 }
 
 bool seader_uhf_scan_session_begin(Seader* seader) {
@@ -1897,10 +1966,12 @@ bool seader_uhf_scan_session_begin(Seader* seader) {
         return false;
     }
 
+    seader_board_uhf_enable(seader);
     seader->plugin_uhf_scan =
         seader_plugin_load(&seader_uhf_scan_spec, &seader->uhf_scan_plugin_manager);
     if(!seader->plugin_uhf_scan) {
         strlcpy(seader->read_error, "Scan plugin unavailable", sizeof(seader->read_error));
+        seader_board_uhf_idle(seader);
         return false;
     }
     seader->uhf_scan_plugin_ctx = seader->plugin_uhf_scan->alloc(
@@ -1938,9 +2009,9 @@ void seader_uhf_scan_session_end(Seader* seader) {
     }
     if(seader->plugin_uhf_scan && seader->uhf_scan_plugin_ctx) {
         seader->plugin_uhf_scan->request_stop(seader->uhf_scan_plugin_ctx);
-        if(!seader->plugin_uhf_scan->free(seader->uhf_scan_plugin_ctx)) {
+        if(!seader->plugin_uhf_scan->free(seader->uhf_scan_plugin_ctx) &&
+           seader_board_cut_uhf(seader)) {
             // An unacknowledged RF-off requires a board reset before any further read.
-            seader_board_power_off(seader);
             view_dispatcher_send_custom_event(
                 seader->view_dispatcher, SeaderCustomEventBoardPowerLost);
         }
@@ -1950,6 +2021,7 @@ void seader_uhf_scan_session_end(Seader* seader) {
     seader_plugin_unload(&seader->uhf_scan_plugin_manager);
     if(seader->mode_runtime == SeaderModeRuntimeUHFScan)
         seader->mode_runtime = SeaderModeRuntimeNone;
+    if(seader->uhf_enable_high) seader_board_uhf_idle(seader);
 }
 
 bool seader_worker_acquire(Seader* seader) {
@@ -2082,11 +2154,6 @@ int32_t seader_app(void* p) {
 #endif
     seader_resource_instrumentation_init();
     Seader* seader = seader_alloc();
-    if(seader_board_class_supports_uhf(seader->board_class) &&
-       seader_plugin_settings_is_enabled(&seader->plugin_settings, SeaderPluginUhf)) {
-        seader_uhf_session_begin(seader);
-        seader_uhf_session_end(seader);
-    }
 #ifdef SEADER_USB_TEST_MODE
     seader_test_bridge_bind_app(seader, seader_usb_test_control);
     const uint8_t replay_board_class = (uint8_t)seader->board_class;

@@ -2423,6 +2423,37 @@ static HxStatus he_handle_get_board_snapshot(
     return HxStatusOk;
 }
 
+/* Raw charger registers, to compare with a meter on the 5 V pin: 0x0B status, 0x0E battery,
+   0x0F system, 0x11 VBUS. The fault register 0x0C clears when read and belongs to the power
+   service, so it is left alone. */
+static HxStatus he_handle_get_charger_snapshot(
+    const HxRequest* request,
+    uint8_t* out,
+    size_t out_cap,
+    size_t* out_len) {
+    static const uint8_t registers[] = {0x0BU, 0x0EU, 0x0FU, 0x11U};
+
+    if(!request || request->body_len != 0U) {
+        return HxStatusInvalidRequest;
+    }
+    if(out_cap < 2U + sizeof(registers)) {
+        return HxStatusIoError;
+    }
+
+    bool read = true;
+    furi_hal_i2c_acquire(&furi_hal_i2c_handle_power);
+    for(size_t i = 0U; i < sizeof(registers); i++) {
+        out[1U + i] = 0U;
+        read = read && furi_hal_i2c_read_reg_8(
+                           &furi_hal_i2c_handle_power, 0xD6U, registers[i], &out[1U + i], 50U);
+    }
+    furi_hal_i2c_release(&furi_hal_i2c_handle_power);
+    out[0] = read ? 1U : 0U;
+    out[1U + sizeof(registers)] = furi_hal_power_is_otg_enabled() ? 1U : 0U;
+    *out_len = 2U + sizeof(registers);
+    return HxStatusOk;
+}
+
 static HxStatus he_handle_uhf_power(
     HardwareExerciserApp* app,
     const HxRequest* request,
@@ -3041,6 +3072,8 @@ static HxStatus he_dispatch_request(
         status = he_handle_lf_read_decoded(app, out, out_cap, out_len);
     } else if(request->opcode == HxOpcodeGetBoardSnapshot) {
         status = he_handle_get_board_snapshot(app, request, out, out_cap, out_len);
+    } else if(request->opcode == HxOpcodeGetChargerSnapshot) {
+        status = he_handle_get_charger_snapshot(request, out, out_cap, out_len);
     } else if(request->opcode == HxOpcodeUhfPower) {
         status = he_handle_uhf_power(app, request, out, out_cap, out_len);
     } else if(request->opcode == HxOpcodeUhfProbe) {
