@@ -258,6 +258,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [ACRES Guardian v1.7 (By H.E. Alex Judah)](https://github.com/thelandboss/acres_guardian)
 - Updated: [Filter Scout v1.9 (By mishamyte)](https://github.com/DarkFlippers/filter-scout)
 - UL: iButton: [Cyfral keys onto RW057C+ and RW23 blanks (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1331)
+- Added: [Ring My Phone v1.0 (By dwbczd57kt-boop)](https://github.com/dwbczd57kt-boop/ring-my-phone)
 
 <a name="release"></a>
 
@@ -1214,6 +1215,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [RFidentifier v1.0 (By Marcopiiit)](https://github.com/skylovervibecoder/Flipper-Zero-RFidentifier) | `Sub-GHz` |
 | [RFIDMaker v0.9 (By KindaCharming / jeremydbean)](https://github.com/jeremydbean/FlipperRFIDMaker) | `RFID` |
 | [RGB LED (By flyandi)](https://github.com/flyandi/flipper_zero_rgb_led) | `GPIO` |
+| [Ring My Phone v1.0 (By dwbczd57kt-boop)](https://github.com/dwbczd57kt-boop/ring-my-phone) | `Bluetooth` |
 | [Rogue AP Detector v1.0 (By barkandbite)](https://github.com/barkandbite/flipper_suite) `Req: ESP32` | `GPIO/ESP32` |
 | [Roku App v1.0 (By Sifi11)](https://github.com/sifi11/Flipper-Roku-App) | `Infrared` |
 | [RollCall v1.1 (By at0m-b0mb)](https://github.com/at0m-b0mb/RollCall-FlipperZero) - Rolling-code behavior analyzer | `Sub-GHz` |

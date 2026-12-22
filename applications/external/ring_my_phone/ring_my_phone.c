@@ -32,7 +32,8 @@ typedef struct {
 
 static const Strings strings_en = {
     .title = "Ring My Phone",
-    .searching = "Looking for your phone...\nFirst time: pair \"Ring ...\"\nin its Bluetooth settings",
+    .searching =
+        "Looking for your phone...\nFirst time: pair \"Ring ...\"\nin its Bluetooth settings",
     .in_range = "Phone in range",
     .sending = "Sending...",
     .listen = "Listen!\nUp / Down: volume",
@@ -45,7 +46,8 @@ static const Strings strings_en = {
 
 static const Strings strings_fr = {
     .title = "Ring My Phone",
-    .searching = "Recherche du telephone...\n1re fois : jumeler \"Ring ...\"\ndans ses reglages Bluetooth",
+    .searching =
+        "Recherche du telephone...\n1re fois : jumeler \"Ring ...\"\ndans ses reglages Bluetooth",
     .in_range = "Telephone a portee",
     .sending = "Envoi en cours...",
     .listen = "Ecoutez bien !\nHaut / Bas : volume",
