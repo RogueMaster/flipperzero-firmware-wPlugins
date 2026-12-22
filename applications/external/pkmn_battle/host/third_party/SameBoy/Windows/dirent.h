@@ -10,6 +10,6 @@ typedef struct {
     struct dirent out_entry;
 } DIR;
 
-DIR *opendir(const char *filename);
-int closedir(DIR *dir);
-struct dirent *readdir(DIR *dir);
+DIR* opendir(const char* filename);
+int closedir(DIR* dir);
+struct dirent* readdir(DIR* dir);

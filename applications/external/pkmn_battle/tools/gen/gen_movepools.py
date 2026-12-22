@@ -44,7 +44,12 @@ def build_pools(data):
             body += bytes((mv, lvl))
     offs.append(header_len + len(body))
     assert offs[-1] <= 0xFFFF
-    return MAGIC + struct.pack("<BBH", VERSION, n, 0) + struct.pack(f"<{n + 1}H", *offs) + body
+    return (
+        MAGIC
+        + struct.pack("<BBH", VERSION, n, 0)
+        + struct.pack(f"<{n + 1}H", *offs)
+        + body
+    )
 
 
 def main():
@@ -65,7 +70,9 @@ def main():
             POOL_FILE.write_bytes(blob)
     if args.check and stale:
         sys.exit(f"stale generated files: {stale}")
-    print(f"movepools.bin {len(blob)} bytes;", "stale:" if stale else "no changes", *stale)
+    print(
+        f"movepools.bin {len(blob)} bytes;", "stale:" if stale else "no changes", *stale
+    )
 
 
 if __name__ == "__main__":

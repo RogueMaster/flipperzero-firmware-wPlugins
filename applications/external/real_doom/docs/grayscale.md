@@ -2,7 +2,7 @@
 
 The Flipper Zero's screen is a 128x64 monochrome STN LCD driven by an ST7567
 controller. Each pixel is either on or off. This document describes how this
-project shows up to 9 stable gray levels on it, fast enough for a game, on the
+project shows 11 stable gray levels on it, fast enough for a game, on the
 stock firmware. The technique is not specific to Doom: any app that can draw
 on the canvas can use it.
 
@@ -20,93 +20,89 @@ The trick is to make the blinking invisible: the subframes must reach the panel
 at a steady rate, the dark pulses must be spread out, and neighbouring pixels
 must not blink together.
 
-## 2. Spreading the pulses
+## 2. Which levels, and which pixels blink together
 
-For level L of period P, the pixel is dark in subframe t (0 <= t < P) when
+A level is dark in k of every n subframes, n from 2 to 5: 0, 1/5, 1/4, 1/3, 2/5,
+1/2, 3/5, 2/3, 3/4, 4/5 and 1, eleven in all. Short periods matter more than many
+levels: the slowest blink is 15 Hz at n = 5, where 1 of 8 would have 9.4 Hz. The
+dark subframes are spread evenly over the period.
 
-    floor((t + 1) * L / P) != floor(t * L / P)
+Neighbouring pixels start their period at different phases, so a flat gray does
+not pulse as a whole. Two things have to stay even in every single subframe
+([gray_planes.h](../port/flipper/fap/gray_planes.h)):
 
-This is Bresenham's line algorithm in time: the L dark subframes are spread as
-evenly as possible over the period. Level 4 of 8 is on, off, on, off, ... rather
-than four on and four off, so the flicker is at the highest possible frequency.
+- **The rows.** The eye follows what moves, and then sees the subframes apart.
+  With phases from a 4x4 Bayer matrix a half gray is two dark rows, two light
+  ones: a moving picture falls apart into horizontal bands.
+- **The pixels a spatial dither picks.** If the phases come from the same matrix
+  as the dither (section 6), all the pixels the dither gives one level share a
+  phase, and a whole wall of some brightness blinks as one.
 
-Each pixel also starts its period at a different phase, taken from its position
-in a 4x4 ordered (Bayer) matrix:
+So halves are laid as bricks two pixels wide, quarters by a 4x4 table in which
+every row, every column and every four successive ranks of the dither have all
+four phases, thirds along diagonals and fifths by knight's moves. At worst the
+number of dark pixels in a flat area differs by 6.3% of its pixels between
+subframes ([test_planes.c](../port/graylab/test_planes.c)).
 
-    t = (subframe + bayer4[y % 4][x % 4] * P / 16) mod P
-
-So in any subframe, about L/P of the pixels in every 4x4 block are dark, never
-all of them at once. A flat gray area does not pulse as a whole: what flicker
-is left becomes a fine grain that is close to invisible. This spreading and
-phasing comes from zephray's work on gray levels for monochrome LCDs.
-
-`subframe_table()` in [gray_display.c](../port/flipper/fap/gray_display.c)
-precomputes, for each subframe, a table `on[y % 4][x % 4][level]`. The frame
-the app draws holds a darkness level 0..P per pixel (4 bits, two pixels a byte).
-
-## 3. Matching the controller's frame rate
+## 3. In step with the controller's scan
 
 This is the part that makes it work or not.
 
-The ST7567 copies its display RAM to the glass at the frame rate of its own
-internal oscillator, typically 70-80 Hz. That rate cannot be set and there is no
-signal to synchronize with. If the app sends subframes at a different rate, the
-panel shows some subframes twice and skips others. Over every cycle of the
-difference between the two rates, each pixel's dark fraction drifts away from
-L/P and back, and the grays slowly pulse or roll across the screen.
+The ST7567 shows its RAM line by line, 65 lines a frame, at the rate of its own
+oscillator, typically 70-80 Hz. The rate cannot be set, and no signal tells
+where the scan is. A picture sent at another rate drifts through the scan: some
+lines show a subframe twice or never, which is seen as pulsing grays or a tear
+line that rolls over the screen. Matching the rate alone only slows it down.
 
-So the subframe rate must equal the controller's frame rate, closely:
+But the scan's place can be known. Leaving power save restarts the oscillator,
+so the first line comes a fixed time after it. This is done once, when the
+display starts (it blanks the screen for a moment). From then on the app
+computes where the scan is from two calibrated numbers: the rate, in
+thousandths of a hertz, and the time from the restart to the first line.
 
-- **Calibration in 0.1 Hz steps.** The user adjusts the rate until a test
-  gradient stands still. At the right rate the drift period becomes many
-  seconds or minutes, and the pulsing disappears. On the test unit the rate is
-  exactly 75.0 Hz, whatever the number of levels.
-- **Cycle-exact pacing.** A high-priority thread builds the next subframe first
-  (its build time varies), then sleeps until about 1 ms before the deadline,
-  then busy-waits on the CPU cycle counter and sends the subframe at the exact
-  moment. Deadlines advance by a fixed step (no accumulated error); if the
-  thread falls far behind (more than 50 ms), it resynchronizes instead of
-  sending a burst.
-- **Lateness is measured.** The thread records how late each subframe reached
-  the panel, which is how the problems below were found.
+The controller's RAM is 8 pages of 8 rows. Each page is written when the scan is
+half a screen away from it, so every line shows every subframe exactly once.
+There are about 5.8 ms to spare either way
+([gray_sync.c](../port/flipper/fap/gray_sync.c)):
+
+- nothing has to happen at an exact moment, so the thread sleeps on a hardware
+  timer and never spins;
+- the bus is held for one page at a time (0.2 ms);
+- a page that comes a few milliseconds late cannot be seen.
 
 ## 4. Sharing the bus with the SD card
 
-On the Flipper the SD card and the LCD share one SPI bus. While the SD card
-holds the bus, the subframe waits, arrives late, and a late subframe shows as a
-brief change of gray (flicker). Two measures keep this rare:
-
-- **Short SD transfers.** Every SD read is split into pieces of at most 512
-  bytes (about 1 ms on the bus), so a subframe never waits longer than that.
-- **Black and white while the bus is busy.** Screens shown during long SD or
-  flash work (loading a level, installing to flash) use only levels 0 and P:
-  every subframe is then identical, so a late one changes nothing. Gradients on
-  these screens are ordered-dithered in space instead.
+On the Flipper the SD card and the LCD share one SPI bus. Because of the slack
+above, an SD read of 512 bytes (about 1 ms) between two pages does no harm. In a
+95-second game with constant SD reads no page came late enough to meet the scan.
 
 ## 5. Calibration
 
-The panel's response depends on the unit, its contrast setting and the
-temperature, so three values are calibrated once and saved
-([calibration.c](../port/flipper/fap/calibration.c)):
+The oscillator and the liquid crystal differ from unit to unit, and with the
+temperature. Four steps, saved in `lcd.conf`
+([calib_sync.c](../port/flipper/fap/calib_sync.c)):
 
-1. **Subframe rate**, in 0.1 Hz steps (section 3).
-2. **Number of levels P** (3, 4, 6 or 8): as many as stay distinguishable on
-   that panel. More levels mean a longer period, so a lower blink frequency.
-3. **Gamma**: how darkness maps to the fraction of dark subframes, so that a
-   gradient looks even.
+1. **Stop the stripe**: the scan's rate. A stripe stands still at the right one.
+2. **Put it on the marks**: the time from the restart to the first line.
+3. **Hide the box**: the pixels' time to darken and to lighten. A box of blinking
+   pixels vanishes in its surroundings when the computed gray is the real one.
+4. **The picture**: how light it should be, to taste.
+
+A pixel darkens and lightens exponentially, each way with its own time (about 69
+and 52 ms on the test unit). From these two times the app computes how dark each
+of the 11 levels really looks: 1/2 is 0.43 there, not 0.5.
 
 ## 6. From image brightness to levels
 
-An image brightness `lum` (0 = black, 63 = white) becomes a darkness level with
-a fractional part ([fz_graymap.h](../port/platform/fz_graymap.h)):
+An image brightness `lum` (0 = black, 63 = white) becomes a darkness, by the
+gamma of step 4, and then a place between the two levels whose computed darkness
+is around it ([gray_tone.c](../port/flipper/fap/gray_tone.c)). It is kept as
+level * 16 + fraction, and the fraction is spread over space
+([fz_graymap.h](../port/platform/fz_graymap.h)):
 
-    darkness = (1 - lum / 63) ^ gamma
-    v        = round(darkness * P * 16)       // level * 16 + fraction
-    level    = v / 16 + (v % 16 > bayer4[y % 4][x % 4])
+    level = v / 16 + (v % 16 > bayer4[y % 4][x % 4])
 
-The fraction is spread over space with the same 4x4 ordered dither, between
-neighbouring levels only, so gradients run smoothly between the P + 1 real
-levels; the pattern is fine enough to disappear behind the temporal blink.
+so gradients run smoothly between the real levels.
 
 ## 7. Making a small game picture readable
 
@@ -129,16 +125,14 @@ moving picture. The ordered dither stays put.
 
 ## 8. Doing it fast enough
 
-At 75 subframes a second the thread has 13 ms per subframe, and the game needs
-most of the CPU. On the 64 MHz Cortex-M4:
+The canvas buffer has the LCD's page layout (8-row pages of 128 bytes), and the
+subframe is written straight into it. Four columns by eight rows are one 32-bit
+word there. The 32 pixels' levels, 4 bits each, are turned into four such words,
+one for each bit of the level; a few AND, OR and shift instructions then choose
+among the 16 levels' patterns for all 32 pixels at once.
 
-- The canvas buffer uses the u8g2 page layout (8-row pages of 128 bytes); this
-  is checked once, and the subframe is written straight into the buffer.
-- For each subframe a table maps one frame byte (two pixels) to their two
-  output bits, so the frame walk is one lookup per two pixels.
-- Measured: about 2.5 ms to build a subframe and 2.6 ms to send it to the
-  panel, so the gray display costs about 40% of the CPU at 75 Hz. The game
-  renders into the 4-bit frame at its own pace, independently.
+The conversion of the engine's picture (section 7) works on four pixels at a
+time in the same way and takes 3.5 to 4.5 ms a game frame on the device.
 
 ## 9. Limits
 
@@ -149,18 +143,14 @@ most of the CPU. On the 64 MHz Cortex-M4:
   subframes, so they show noise instead of grays. To show what the eye sees,
   average the subframes, as [lcdvideo.py](../port/tools/lcdvideo.py) does for
   the simulator.
-- **The controller is never truly synchronized.** A very small rate mismatch
-  still drifts, just very slowly; temperature can shift the oscillator. The
-  result is a tear line, the row where the panel's scan meets the update,
-  rolling slowly up or down. Matching the rate only slows it down. The ST7567
-  cannot be read over its serial interface and has no frame signal wired to
-  the MCU, and no command resets its scan without a visible artifact: tested
-  on the device, display on (0xAF) and start line (0x40) change nothing,
-  display off and on (0xAE 0xAF) every subframe streaks the columns, and power
-  save (0xAE 0xA5 / 0xA4 0xAF), which does restart the oscillator, blanks the
-  whole screen. Its variant ST7567A can run at 110-300 Hz ("display setting
-  mode", which would make the blinking much less visible), but the test unit
-  has a plain ST7567: the same bytes only shifted the start line.
+- **The clock is not locked.** The place of the scan is computed, not measured,
+  so an error in the rate adds up, and the temperature moves the oscillator. If a
+  tear line comes into view, calibrate the first step again.
+- **What does not work on the ST7567** (tested on the device): it cannot be read
+  over its serial interface; display on (0xAF) and start line (0x40) do not
+  restart the scan; display off and on (0xAE 0xAF) every subframe streaks the
+  columns. Its variant ST7567A can run at 110-300 Hz, but the test unit has a
+  plain ST7567.
 
 ## Public domain dedication
 

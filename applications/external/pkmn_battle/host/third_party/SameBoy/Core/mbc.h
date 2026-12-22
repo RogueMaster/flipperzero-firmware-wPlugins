@@ -24,7 +24,7 @@ typedef struct {
 
 #ifdef GB_INTERNAL
 internal extern const GB_cartridge_t GB_cart_defs[256];
-internal void GB_update_mbc_mappings(GB_gameboy_t *gb);
-internal void GB_configure_cart(GB_gameboy_t *gb);
-internal void GB_reset_mbc(GB_gameboy_t *gb);
+internal void GB_update_mbc_mappings(GB_gameboy_t* gb);
+internal void GB_configure_cart(GB_gameboy_t* gb);
+internal void GB_reset_mbc(GB_gameboy_t* gb);
 #endif

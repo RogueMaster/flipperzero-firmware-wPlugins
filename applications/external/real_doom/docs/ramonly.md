@@ -23,8 +23,8 @@ offers to restart the Flipper (OK) or to leave (Back).
   image does. The image is linked twice at two pairs of placeholder
   addresses; the words that differ by the code or the RAM delta are the
   relocations (274), anything else is a build error.
-- At start the loader mallocs the code segment (69.7 KB: .text + .rodata) and
-  the RAM segment (14.8 KB: .got, .data, .bss), then the zone from what is
+- At start the loader mallocs the code segment (67.4 KB: .text + .rodata) and
+  the RAM segment (13.7 KB: .got, .data, .bss), then the zone from what is
   left. Each game it reads the image from the SD card again and applies the
   relocations a few words at a time (18 ms).
 
@@ -39,15 +39,14 @@ firmware out of memory.
 | | saved |
 |---|---|
 | music (`FZ_NO_MUSIC`; the effects stay, see below) | its code and mixing buffer |
-| Doom-style screens and the game's messages (`fap/ui_none.c`) | 2.9 KB code, 1 KB heap |
-| raw SD sector reads (the file API instead) | 3.4 KB |
-| the WAD converter: a plugin with its screen (`fap/wadconv_plugin.c`), loaded only to make FZDOOM.WAD | 2.7 KB + the converter |
-| the start screen (the controls) and the screen calibration: a plugin (`fap/calib_plugin.c`), loaded before the game | 1.6 KB + the start screen |
+| Doom-style screens and the game's messages | 2.9 KB code, 1 KB heap |
+| the WAD converter: a plugin with its screen, loaded only to make FZDOOM.WAD | 2.7 KB + the converter |
+| the start screen, the calibration, the search for the WAD's sectors: a plugin (`fap/setup_plugin.c`, shared with the full app), loaded before the game and after it | the screens and the levels' arithmetic |
 | engine menu, intermission, finale, cheats (`FZ_LITE`, `engine/fz_lite.c`) | 9.7 KB code, 3 KB RAM |
 | 2 static pager pages instead of 16 (the zone gives the rest) | 7 KB |
 | renderer limits drawsegs 40, openings 480, vissprites 16 | 2.4 KB |
 | line cache 32, frame cache 16, pager slots 64 | 1 KB |
-| game thread stack 4.5 KB | 0.5 KB |
+| game thread stack 4 KB | 1 KB |
 
 The game starts on E1M1 at once. A level's end returns to the loader
 (`FZ_EXIT_LEVEL_DONE`), which shows an end screen: the whole episode, music
@@ -64,13 +63,12 @@ drawn.
 
 ## Budget (FlipperEmu, launched from the menu, USB out)
 
-| step | free heap |
+| step | |
 |---|---|
-| app start | 127.9 KB |
-| after the gray display | 117.1 KB |
-| code + RAM segments | 84.5 KB of it |
-| zone | 28.4 KB (E1M1 needs 27.9: `FZ_ZONE_BYTES` in the simulator) |
-| left to the firmware | ~3.3 KB |
+| free at the reserve | 115.1 KB |
+| code + RAM segments | 79.3 KB of it |
+| zone | 31.8 KB (E1M1 needs 27.3: `ZONE_MIN`) |
+| left to the firmware | 3.3 KB |
 
 Launched over the USB CLI there is ~8 KB less: it does not fit. Plugging USB
 in during play crashes the firmware (the CLI's session takes memory there is
@@ -93,8 +91,7 @@ not), as with the flash build.
 On the device a frame took ~160 ms, 100-140 of them waiting for the SD card:
 the page cache had 1.4 KB, and ~100 pages a frame were read again. The gray
 frame is 4 bits a pixel in this build (`fz_graymap.h`: `fz_frame_put`/
-`fz_frame_get`, the SIMD subframes in `flipper/fap/gray_render.h`), levels up
-to 15 (a calibration of more levels plays at 8, its rate and gamma kept):
+`fz_frame_get`, the subframes in `flipper/fap/gray_planes.h`):
 4 KB more zone, a page cache of ~6 KB.
 
 Same session in the emulator, first 300 frames: 105/93/85 → 58/46/47 SD
@@ -103,8 +100,8 @@ as much on the device).
 
 Checks: the simulator's gray frames of the E1M1 walk are the same byte for
 byte from a byte-a-pixel and an FZ_FRAME4 build (levels 4, 8, 15;
-`FZ_DUMP1`); `port/tools/test_gray_render.sh` builds the subframes on a PC
-from both layouts against the plain rule (2800 subframes, periods 2..15).
+`FZ_DUMP1`); `port/graylab/test_planes.c` checks the subframes on a PC against
+the plain rule.
 
 ## More room (21.12.2026)
 
@@ -151,6 +148,20 @@ engine spun, and the firmware's timer thread (priority 2) did not run, so
 the input service's long press never came and Back held did not quit once
 the game ran ahead of the clock. The engine now sleeps a millisecond there
 (`I_WaitTic`), and the loader times Back held itself, from the pins (500 ms).
+
+## The full app's display and speed (22.12.2026)
+
+The grays in step with the scan, their calibration, the fast dither and the
+pager's lists came over from the full app, and room was made for them: the
+levels' patterns are built a set at a time (0.7 KB), the dither's rows are on
+the stack (0.5 KB), saves, volumes and menu calls are stubs here, the start's
+code is in the setup plugin. Sector reads are back, without a buffer (a partial
+sector goes through the file API).
+
+Emulator, the same walk of E1M1 against the version before: zone 30.5 -> 31.8
+KB, the zone's part of the page cache 4.3 -> 5.6 KB, SD 14-19 -> 9-13 ms a
+frame after the first 100. The emulator's SD card and CPU are faster than the device's: compare,
+do not take the numbers for the device.
 
 ## Next
 

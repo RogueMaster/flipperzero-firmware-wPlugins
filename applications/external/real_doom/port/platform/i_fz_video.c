@@ -90,34 +90,104 @@ void R_DrawColumnWall(const draw_column_vars_t* dcvars) {
     R_DrawColumnClass(dcvars, FZ_CLASS_WALL);
 }
 
+#if defined __ARM_ARCH_7EM__
+// A column of 4-bit samples, two a byte, low first. frac is in the top half of
+// a word, so it wraps by itself, and the LSRS that makes the byte's index
+// leaves the nibble's bit, the last one shifted out, in the carry: 8
+// instructions a pixel. shift: 28 for a wall (32 samples), 27 for a sprite.
+#define NIBBLE                   \
+    "lsrs  %[t], %[f], %[sh]\n"  \
+    "ldrb  %[t], [%[s], %[t]]\n" \
+    "ite   cs\n"                 \
+    "lsrcs %[t], %[t], #4\n"     \
+    "andcc %[t], %[t], #15\n"    \
+    "add   %[f], %[f], %[st]\n"  \
+    "ldrb  %[t], [%[l], %[t]]\n" \
+    "strb  %[t], [%[d]], %[w]\n"
+
+static inline __attribute__((always_inline)) void draw_nibbles(
+    uint8_t* dest,
+    uint32_t count,
+    uint32_t frac,
+    uint32_t step,
+    const uint8_t* source,
+    const uint8_t* lit,
+    const uint32_t shift) {
+    uint32_t t;
+    __asm volatile("lsrs  %[n], %[n], #1\n"
+                   "bcc   1f\n" NIBBLE "1: cbz %[n], 3f\n"
+                   "2:\n" NIBBLE NIBBLE "subs  %[n], %[n], #1\n"
+                   "bne   2b\n"
+                   "3:\n"
+                   : [t] "=&l"(t), [d] "+r"(dest), [n] "+l"(count), [f] "+l"(frac)
+                   : [st] "r"(step), [s] "l"(source), [l] "l"(lit), [sh] "I"(shift), [w] "I"(FZ_W)
+                   : "cc", "memory");
+}
+
+// One value down a column (count > 0): 8 stores a turn, the first turn entered
+// part way
+static inline __attribute__((always_inline)) void
+    fill_column(uint8_t* dest, uint32_t count, uint32_t pixel) {
+    uint32_t t;
+    __asm volatile("rsbs  %[t], %[n], #0\n"
+                   "and   %[t], %[t], #7\n"
+                   "lsls  %[t], %[t], #2\n" // 4 bytes a store
+                   "adds  %[n], %[n], #7\n"
+                   "lsrs  %[n], %[n], #3\n"
+                   "add   pc, %[t]\n" // pc is 4 bytes on: past the nop
+                   "nop\n"
+                   "1:\n"
+                   ".rept 8\n"
+                   "strb.w %[p], [%[d]], %[w]\n"
+                   ".endr\n"
+                   "subs  %[n], %[n], #1\n"
+                   "bne   1b\n"
+                   : [t] "=&l"(t), [d] "+r"(dest), [n] "+l"(count)
+                   : [p] "r"(pixel), [w] "I"(FZ_W)
+                   : "cc", "memory");
+}
+#else
+static inline void draw_nibbles(
+    uint8_t* dest,
+    uint32_t count,
+    uint32_t frac,
+    uint32_t step,
+    const uint8_t* source,
+    const uint8_t* lit,
+    const uint32_t shift) {
+    for(; count; count--, dest += FZ_W, frac += step)
+        *dest = lit[(source[frac >> shift] >> ((frac >> (shift - 1) & 1) << 2)) & 15];
+}
+
+static inline void fill_column(uint8_t* dest, uint32_t count, uint32_t pixel) {
+    for(; count; count--, dest += FZ_W)
+        *dest = pixel;
+}
+#endif
+
 // FZTX walls store every 2nd row as 4-bit codes into 16 palette grays: the
 // 7-bit row index r is halved, texel r / 2 sits in byte r / 4, the even ones
 // in the low nibble.
 // the column has 32 of the 128 rows (FZTX, tools/fztex.py)
 void R_DrawColumnWallPacked(const draw_column_vars_t* dcvars, const uint8_t* grays) {
-    int16_t count = (dcvars->yh - dcvars->yl) + 1;
+    int32_t count = (dcvars->yh - dcvars->yl) + 1;
     if(count <= 0) return;
 
-    // the 16 codes lit by this column's colormap
+    // the 16 codes lit by the colormap: a seg's columns have one
+    static const uint8_t* lit_by;
+    static uint8_t lit[16];
     const uint8_t* colormap = dcvars->colormap;
-    const uint8_t bits = FZ_CLASS_WALL << FZ_CLASS_SHIFT;
-    uint8_t lit[16];
-    for(int16_t c = 0; c < 16; c++)
-        lit[c] = FZ_LIT(colormap, grays[c]) | bits;
-
-    const uint8_t __far* source = dcvars->source;
-    uint8_t* dest = fz_screen + (dcvars->yl * FZ_W) + dcvars->x;
-
-    const uint16_t fracstep = dcvars->fracstep;
-    uint16_t frac = (dcvars->texturemid >> COLEXTRABITS) + (dcvars->yl - CENTERY) * fracstep;
-
-    const uint8_t shift = COLBITS + 2;
-    while(count--) {
-        const uint16_t half = frac >> shift;
-        *dest = lit[(source[half >> 1] >> ((half & 1) << 2)) & 15];
-        dest += FZ_W;
-        frac += fracstep;
+    if(colormap != lit_by) {
+        lit_by = colormap;
+        for(int32_t c = 0; c < 16; c++)
+            lit[c] = FZ_LIT(colormap, grays[c]) | FZ_CLASS_WALL << FZ_CLASS_SHIFT;
     }
+
+    const uint32_t step = (uint32_t)dcvars->fracstep << 16;
+    const uint32_t frac =
+        ((uint32_t)(dcvars->texturemid >> COLEXTRABITS) << 16) + (dcvars->yl - CENTERY) * step;
+    draw_nibbles(
+        fz_screen + (dcvars->yl * FZ_W) + dcvars->x, count, frac, step, dcvars->source, lit, 28);
 }
 
 // FZSP sprites: the 16 codes of a sprite lit by its colormap, as sprite
@@ -130,21 +200,14 @@ void R_SpritePackedLit(const uint8_t* colormap, const uint8_t* grays, uint8_t* l
 // a post of an FZSP sprite: its rows' means, 2 rows a sample, 2 samples a
 // byte (low nibble first)
 void R_DrawColumnSpritePacked(const draw_column_vars_t* dcvars, const uint8_t* lit) {
-    int16_t count = (dcvars->yh - dcvars->yl) + 1;
+    int32_t count = (dcvars->yh - dcvars->yl) + 1;
     if(count <= 0) return;
 
-    const uint8_t __far* source = dcvars->source;
-    uint8_t* dest = fz_screen + (dcvars->yl * FZ_W) + dcvars->x;
-
-    const uint16_t fracstep = dcvars->fracstep;
-    uint16_t frac = (dcvars->texturemid >> COLEXTRABITS) + (dcvars->yl - CENTERY) * fracstep;
-
-    while(count--) {
-        const uint16_t half = frac >> (COLBITS + 1);
-        *dest = lit[(source[half >> 1] >> ((half & 1) << 2)) & 15];
-        dest += FZ_W;
-        frac += fracstep;
-    }
+    const uint32_t step = (uint32_t)dcvars->fracstep << 16;
+    const uint32_t frac =
+        ((uint32_t)(dcvars->texturemid >> COLEXTRABITS) << 16) + (dcvars->yl - CENTERY) * step;
+    draw_nibbles(
+        fz_screen + (dcvars->yl * FZ_W) + dcvars->x, count, frac, step, dcvars->source, lit, 27);
 }
 
 void R_DrawColumnSky(const draw_column_vars_t* dcvars) {
@@ -175,15 +238,13 @@ void R_DrawColumnMissing(int16_t texture, const draw_column_vars_t* dcvars) {
 
 // color is a luminance already (from the colormap), or the sky color
 void R_DrawColumnFlat(uint8_t color, const draw_column_vars_t* dcvars) {
-    int16_t count = (dcvars->yh - dcvars->yl) + 1;
+    int32_t count = (dcvars->yh - dcvars->yl) + 1;
     if(count <= 0) return;
 
-    const uint8_t pixel = FZ_PIXEL(color & FZ_LUM_MASK, FZ_CLASS_FLAT);
-    uint8_t* d = fz_screen + (dcvars->yl * FZ_W) + dcvars->x;
-    while(count--) {
-        *d = pixel;
-        d += FZ_W;
-    }
+    fill_column(
+        fz_screen + (dcvars->yl * FZ_W) + dcvars->x,
+        count,
+        FZ_PIXEL(color & FZ_LUM_MASK, FZ_CLASS_FLAT));
 }
 
 #define FUZZOFF   (FZ_W)

@@ -12,8 +12,17 @@ import sys
 
 import decode_party
 
-NAMES = {1: "rn_tx", 2: "rn_rx", 3: "party_tx", 4: "party_rx", 5: "patch_tx",
-         6: "patch_rx", 7: "exchange", 8: "battle_end", 9: "note"}
+NAMES = {
+    1: "rn_tx",
+    2: "rn_rx",
+    3: "party_tx",
+    4: "party_rx",
+    5: "patch_tx",
+    6: "patch_rx",
+    7: "exchange",
+    8: "battle_end",
+    9: "note",
+}
 RESULTS = {0: "unknown", 1: "win", 2: "lose", 3: "draw"}
 
 
@@ -25,7 +34,7 @@ def read_records(data):
     off = 12
     while off + 3 <= len(data):
         typ, length = data[off], struct.unpack_from("<H", data, off + 1)[0]
-        payload = data[off + 3: off + 3 + length]
+        payload = data[off + 3 : off + 3 + length]
         if len(payload) < length:
             raise SystemExit(f"truncated record at offset {off}")
         records.append((typ, payload))
@@ -46,7 +55,9 @@ def main():
         name = NAMES.get(typ, f"type{typ}")
         if typ == 7:
             idx, mine, gb, crc = struct.unpack("<HBBI", payload)
-            print(f"exchange {idx:3d}: flipper ${0x80 | mine:02X}  gb ${0x80 | gb:02X}  crc {crc:08X}")
+            print(
+                f"exchange {idx:3d}: flipper ${0x80 | mine:02X}  gb ${0x80 | gb:02X}  crc {crc:08X}"
+            )
         elif typ == 8:
             result, nbytes = struct.unpack("<BI", payload)
             print(f"battle end: {RESULTS.get(result, result)}, {nbytes} link bytes")
@@ -59,7 +70,9 @@ def main():
     for side, (pk, pt) in sides.items():
         if args.party in (side, "both") and pk in blobs and pt in blobs:
             print(f"--- {side} party ---")
-            sys.stdout.write(decode_party.decode(decode_party.unpack(blobs[pk], blobs[pt])))
+            sys.stdout.write(
+                decode_party.decode(decode_party.unpack(blobs[pk], blobs[pt]))
+            )
 
 
 if __name__ == "__main__":

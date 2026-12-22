@@ -19,7 +19,6 @@
  * Hex Fiend comes with some sample code ("HexFiendling"), distributed as part of the project.  And of course the Hex Fiend application itself is open source, acting as a more sophisticated sample code.
 */
 
-
 #import <HexFiend/HFTypes.h>
 #import <HexFiend/HFFunctions.h>
 #import <HexFiend/HFController.h>
@@ -34,9 +33,7 @@
 #import <HexFiend/HFByteArray.h>
 #import <HexFiend/HFBTreeByteArray.h>
 
-
 /* The following is all for Doxygen */
-
 
 /*! @defgroup model Model
  *  Hex Fiend's model classes
@@ -51,7 +48,6 @@
 ///@class HFFullMemoryByteSlice
 
 ///@}
-
 
 /*! @defgroup view View
  *  Hex Fiend's view classes

@@ -256,17 +256,26 @@ static uint16_t top_nums[TOP_NODES]; // their numbers, sorted
 static int16_t num_top;
 
 void R_GetNode(uint16_t num, mapnode_t* node) {
-    int16_t lo = 0, hi = num_top - 1;
-    while(lo <= hi) {
-        const int16_t mid = (lo + hi) / 2;
-        if(top_nums[mid] == num) {
-            *node = top_nodes[mid];
-            return;
-        }
-        if(top_nums[mid] < num)
-            lo = mid + 1;
-        else
-            hi = mid - 1;
+    // top_nums is full (TOP_NODES = 2^6 - 1, the unused ones 0xffff): 6 steps
+    // of 4 instructions, the choice an IT block, no branch
+    const uint16_t* p = top_nums;
+#define STEP(n) \
+    if(p[(n) - 1] < num) p += (n);
+    STEP(32)
+    STEP(16) STEP(8) STEP(4) STEP(2) STEP(1)
+#undef STEP
+        if(p < top_nums + num_top && *p == num) {
+        typedef struct {
+            uint32_t w[4];
+        } __attribute__((packed, may_alias)) words_t;
+        const words_t* from = (const words_t*)&top_nodes[p - top_nums];
+        words_t* to = (words_t*)node;
+        const uint32_t a = from->w[0], b = from->w[1], c = from->w[2], d = from->w[3];
+        to->w[0] = a;
+        to->w[1] = b;
+        to->w[2] = c;
+        to->w[3] = d;
+        return;
     }
     PG_Read(_g_nodespos + (uint32_t)num * sizeof(mapnode_t), node, sizeof(mapnode_t));
 }
@@ -293,6 +302,8 @@ static void P_LoadTopNodes(void) {
             top_nums[j] = top_nums[j - 1];
             top_nums[j - 1] = t;
         }
+    for(int16_t i = num_top; i < TOP_NODES; i++)
+        top_nums[i] = 0xffff; // past every node (R_GetNode)
     top_nodes = Z_MallocLevel(num_top * sizeof(mapnode_t), NULL);
     for(int16_t i = 0; i < num_top; i++)
         PG_Read(
@@ -473,10 +484,11 @@ static struct {
 const line_t __far* _g_fakeline;
 int16_t _g_fakeline_tag;
 
-__attribute__((noinline)) line_ro_t P_LineRO(const line_t __far* l) {
+__attribute__((noinline)) const line_ro_t* P_LineRef(const line_t __far* l) {
     if(l == _g_fakeline) {
-        line_ro_t ro = {{0, 0}, {0, 0}, {NO_INDEX, NO_INDEX}, _g_fakeline_tag};
-        return ro;
+        static line_ro_t ro = {{0, 0}, {0, 0}, {NO_INDEX, NO_INDEX}, 0};
+        ro.tag = _g_fakeline_tag;
+        return &ro;
     }
 
     const int16_t num = l - _g_lines;
@@ -491,30 +503,30 @@ __attribute__((noinline)) line_ro_t P_LineRO(const line_t __far* l) {
         c->ro.sidenum[1] = pl.backsidenum;
         c->ro.tag = pl.tag;
     }
-    return c->ro;
+    return &c->ro;
 }
 
 __attribute__((noinline)) int16_t LN_DX(const struct line_s __far* l) {
-    const line_ro_t ro = P_LineRO(l);
-    return ro.v2.x - ro.v1.x;
+    const line_ro_t* const ro = P_LineRef(l);
+    return ro->v2.x - ro->v1.x;
 }
 
 __attribute__((noinline)) int16_t LN_DY(const struct line_s __far* l) {
-    const line_ro_t ro = P_LineRO(l);
-    return ro.v2.y - ro.v1.y;
+    const line_ro_t* const ro = P_LineRef(l);
+    return ro->v2.y - ro->v1.y;
 }
 
 __attribute__((noinline)) int16_t LN_BBOX(const struct line_s __far* l, int16_t box) {
-    const line_ro_t ro = P_LineRO(l);
+    const line_ro_t* const ro = P_LineRef(l);
     switch(box) {
     case BOXTOP:
-        return ro.v1.y < ro.v2.y ? ro.v2.y : ro.v1.y;
+        return ro->v1.y < ro->v2.y ? ro->v2.y : ro->v1.y;
     case BOXBOTTOM:
-        return ro.v1.y < ro.v2.y ? ro.v1.y : ro.v2.y;
+        return ro->v1.y < ro->v2.y ? ro->v1.y : ro->v2.y;
     case BOXLEFT:
-        return ro.v1.x < ro.v2.x ? ro.v1.x : ro.v2.x;
+        return ro->v1.x < ro->v2.x ? ro->v1.x : ro->v2.x;
     default:
-        return ro.v1.x < ro.v2.x ? ro.v2.x : ro.v1.x; // BOXRIGHT
+        return ro->v1.x < ro->v2.x ? ro->v2.x : ro->v1.x; // BOXRIGHT
     }
 }
 

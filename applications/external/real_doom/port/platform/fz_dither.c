@@ -16,8 +16,9 @@
  *   sprites      boosted local contrast, darkest rim, lightest 1px halo
  *
  * Runs once per Doom frame over 120x64 pixels, so it is written for speed:
- * row pointers instead of per-neighbour bound checks, a sliding 3x3 sum for
- * the sprites' local mean, and two pixels stored per byte.
+ * the Flipper's frame (FZ_FRAME4) four pixels at a time; the simulator's a
+ * pixel at a time, with row pointers instead of per-neighbour bound checks and
+ * a sliding 3x3 sum for the sprites' local mean.
  */
 
 #include <stdint.h>
@@ -46,6 +47,147 @@ void fz_gray_put(uint8_t* out, int16_t x, int16_t y, uint8_t level) {
     fz_frame_put(out, x, y, level);
 }
 
+#if defined FZ_FRAME4
+// Four pixels at a time, a byte each in a word (levels 0..15, scale 16).
+//
+// fz_level's v / 16 + (v % 16 > bayer) is (v + 15 - bayer) / 16, and v + 15
+// fits a byte (15 * 16 + 15), so one addition does four pixels. What the
+// renderer drew is in the pixels' top two bits: the neighbours' words give
+// masks of the rims, halos and edges. Most words have none: a test skips them.
+#define EACH(b)    ((b) * 0x01010101u)
+#define TOPS       EACH(0x80u)
+#define SPRITES(w) ((w) & ((w) << 1) & TOPS) // class 3
+#define WALLS(w)   (((w) << 1) & ~(w) & TOPS) // class 1
+#define FILL(m)    ((m) | ((m) - ((m) >> 7))) // 0x80 -> 0xff in each byte
+
+_Static_assert(
+    FZ_CLASS_NONE == 0 && WALL == 1 && SPRITE == 3 && FZ_CLASS_SHIFT == 6,
+    "the masks above");
+
+static inline uint32_t load4(const uint8_t* p) {
+    uint32_t w;
+    memcpy(&w, p, 4);
+    return w;
+}
+
+// a sprite's pixel among its own: boosted local contrast (all 8 around it are
+// in the frame, or it would be the rim)
+static inline uint8_t sprite_lum(const uint8_t* up, const uint8_t* p, const uint8_t* down) {
+    const uint32_t s =
+        (load4(up - 1) & 0x3f3f3f) + (load4(p - 1) & 0x3f3f3f) + (load4(down - 1) & 0x3f3f3f);
+    const int16_t mean = ((s & 255) + (s >> 8 & 255) + (s >> 16)) / 9;
+    int16_t lum = LUM(*p);
+    lum += (lum - mean) * 6 / 5;
+    return lum < 0 ? 0 : lum > 63 ? 63 : lum;
+}
+
+static const uint32_t blank[FZ_W / 4];
+
+// Rims, halos, edges and sprites in four pixels where there may be any.
+static __attribute__((noinline, optimize("O2"))) uint32_t classes(
+    uint32_t level,
+    const uint32_t* up,
+    const uint32_t* row,
+    const uint32_t* down,
+    uint32_t sprites,
+    uint32_t sl,
+    uint32_t sr,
+    uint32_t top,
+    uint32_t bottom,
+    uint32_t round,
+    const uint8_t* lut,
+    uint32_t period) {
+    const uint32_t w = *row, above = *up, below = *down;
+    const uint32_t su = SPRITES(above), sd = SPRITES(below);
+    const uint32_t any = su | sd | sl | sr, all = su & sd & sl & sr;
+    const uint32_t wu = WALLS(above) | top, wd = WALLS(below) | bottom;
+    const uint32_t halo = any & ~sprites;
+    const uint32_t dark = (sprites & ~all) | (WALLS(w) & ~any & ~(wu & wd));
+    uint32_t inside = sprites & all;
+    for(int k = 0; inside; k++, inside >>= 8)
+        if(inside & 0x80) {
+            const uint8_t lum = sprite_lum(
+                (const uint8_t*)up + k, (const uint8_t*)row + k, (const uint8_t*)down + k);
+            const uint32_t v = (lut[lum] + (round >> 8 * k & 255)) >> 4;
+            level = (level & ~(255u << 8 * k)) | v << 8 * k;
+        }
+    return (level & ~FILL(halo | dark)) | (EACH(period) & FILL(dark));
+}
+
+// out may be src: a row out is half a row in, so it only covers rows already
+// used, but for the first few, and of those the two still needed are copies.
+static inline __attribute__((always_inline, optimize("O2"))) void fz_dither_frame4(
+    const uint8_t* src,
+    uint8_t* out,
+    const uint8_t* lut,
+    const uint32_t period,
+    boolean in_game) {
+    // a pixel, its class included, to its tone
+    // (on the stack, here and below: nothing deep is under the present, and
+    // the engine's RAM is the page cache's loss)
+    uint8_t tone[256];
+    for(int16_t i = 0; i < 256; i++) {
+        const int16_t lum = LUM(i) + (in_game && CLS(i) == FZ_CLASS_FLAT ? FLAT_LIFT : 0);
+        tone[i] = lut[lum > 63 ? 63 : lum];
+    }
+
+    uint32_t copy[2][FZ_W / 4 + 1]; // this row and the one above; 0 at the end
+    copy[0][FZ_W / 4] = copy[1][FZ_W / 4] = 0;
+    const uint8_t* tones = tone;
+    __asm__("" : "+r"(tones)); // (or each look-up adds the table's place anew)
+    uint32_t* o = (uint32_t*)out;
+    for(int16_t y = 0; y < FZ_H; y++) {
+        const uint32_t* row = copy[y & 1];
+        const uint32_t* up = copy[~y & 1];
+        const uint32_t* end = row + FZ_W / 4;
+        const uint8_t* down = src + (y + 1) * FZ_W;
+        memcpy(copy[y & 1], down - FZ_W, FZ_W);
+        // (outside the frame: a blank row, but no floor for a wall to meet)
+        const uint32_t top = y == 0 ? TOPS : 0, bottom = y == FZ_H - 1 ? TOPS : 0;
+        if(top) memset(copy[1], 0, FZ_W);
+        if(bottom) down = (const uint8_t*)blank;
+        const uint32_t bay = load4(bayer4[y & 3]), round = EACH(15u) - bay;
+        uint32_t w = *row, sprites_before = 0, sprites = SPRITES(w);
+
+        // four pixels to their levels
+#define FOUR(level)                                                                             \
+    {                                                                                           \
+        const uint32_t after = row[1], sprites_after = SPRITES(after);                          \
+        level = tones[w & 255] | tones[w >> 8 & 255] << 8 | tones[w >> 16 & 255] << 16 |        \
+                (uint32_t)tones[w >> 24] << 24;                                                 \
+        level = (level + round) >> 4 & EACH(15u);                                               \
+        const uint32_t above = *up, below = *(const uint32_t*)down;                             \
+        if(in_game && ((((w ^ above) | (w ^ below)) & EACH(0xc0u)) | sprites_before | sprites | \
+                       sprites_after))                                                          \
+            level = classes(                                                                    \
+                level,                                                                          \
+                up,                                                                             \
+                row,                                                                            \
+                (const uint32_t*)down,                                                          \
+                sprites,                                                                        \
+                sprites << 8 | sprites_before >> 24,                                            \
+                sprites >> 8 | sprites_after << 24,                                             \
+                top,                                                                            \
+                bottom,                                                                         \
+                round,                                                                          \
+                lut,                                                                            \
+                period);                                                                        \
+        sprites_before = sprites;                                                               \
+        sprites = sprites_after;                                                                \
+        w = after;                                                                              \
+        row++, up++, down += 4;                                                                 \
+    }
+        while(row < end) {
+            uint32_t first, second;
+            FOUR(first)
+            FOUR(second)
+            *o++ = first | second << 4; // (fz_graymap.h)
+        }
+#undef FOUR
+        *o++ = 0; // the HUD's columns (fz_hud_draw, in a level)
+    }
+}
+#else
 // one blank row stands in for the rows above the first and below the last
 static const uint8_t none_row[FZ_W];
 
@@ -118,19 +260,11 @@ static inline __attribute__((always_inline, optimize("O2"))) void fz_dither_fram
         }
 
         store:
-#if defined FZ_FRAME4
-            // two pixels a byte (fz_graymap.h); no menu marks in this frame
-            {
-                uint8_t* b = o + ((x >> 3) << 2) + (x & 3);
-                *b = (x & 4) ? (uint8_t)((*b & 0x0f) | level << 4) :
-                               (uint8_t)((*b & 0xf0) | level);
-            }
-#else
             if(!(keep && (o[x] & FZ_GRAY_OVERLAY))) o[x] = level;
-#endif
         }
     }
 }
+#endif
 
 __attribute__((optimize("O2"))) void fz_dither(
     const uint8_t* src,
@@ -138,6 +272,13 @@ __attribute__((optimize("O2"))) void fz_dither(
     const fz_gray_t* g,
     boolean in_game,
     boolean keep_overlay) {
+#if defined FZ_FRAME4
+    (void)keep_overlay; // (no menu marks in this frame)
+    if(in_game)
+        fz_dither_frame4(src, out, g->lum_to_level, g->period, true);
+    else
+        fz_dither_frame4(src, out, g->lum_to_level, g->period, false);
+#else
     // No clearing first: the display thread reads this frame while it is being
     // written, and a cleared (light) frame showing through washed the grays out,
     // the more the faster Doom ran. Every pixel is overwritten in place.
@@ -151,4 +292,5 @@ __attribute__((optimize("O2"))) void fz_dither(
         fz_dither_frame(src, out, g->lum_to_level, g->period, 16, in_game, keep_overlay);
     else
         fz_dither_frame(src, out, g->lum_to_level, g->period, scale, in_game, keep_overlay);
+#endif
 }

@@ -1,6 +1,6 @@
 // Copyright (C) 2026 HedgDifuse
 // SPDX-License-Identifier: GPL-2.0-or-later
-// flipper-doom: the RAM build's (fap_ram) wadconv_ensure. The app checks that
+// flipper-doom: wadconv_ensure. The app checks that
 // FZDOOM.WAD is there and current (wadconv_current, the FZVER lump); if not,
 // it loads the converter plugin (wadconv_plugin.c: its screen and the
 // converter), which makes it from the player's doom1.wad, and lets the plugin
@@ -36,7 +36,7 @@ bool wadconv_ensure(Storage* storage, Gui* gui) {
         dialog_message_set_header(message, "Converter missing", 64, 2, AlignCenter, AlignTop);
         dialog_message_set_text(
             message,
-            "Reinstall the app\n(plugins/real_doom_conv.fal)",
+            "Reinstall the app\n(" WADCONV_PLUGIN_APPID ".fal)",
             64,
             32,
             AlignCenter,

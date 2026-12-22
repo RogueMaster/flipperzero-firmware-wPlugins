@@ -5,7 +5,6 @@
 #include <time.h>
 #include "defs.h"
 
-
 typedef struct {
     uint8_t byte_to_send;
     bool bit_to_send;
@@ -19,14 +18,14 @@ typedef struct {
     uint8_t buffer_index; // In nibbles during read, in bytes during write
 } GB_workboy_t;
 
-typedef void (*GB_workboy_set_time_callback_t)(GB_gameboy_t *gb, time_t time);
-typedef time_t (*GB_workboy_get_time_callback_t)(GB_gameboy_t *gb);
+typedef void (*GB_workboy_set_time_callback_t)(GB_gameboy_t* gb, time_t time);
+typedef time_t (*GB_workboy_get_time_callback_t)(GB_gameboy_t* gb);
 
 enum {
     GB_WORKBOY_NONE = 0xFF,
     GB_WORKBOY_REQUIRE_SHIFT = 0x40,
     GB_WORKBOY_FORBID_SHIFT = 0x80,
-    
+
     GB_WORKBOY_CLOCK = 1,
     GB_WORKBOY_TEMPERATURE = 2,
     GB_WORKBOY_MONEY = 3,
@@ -48,8 +47,8 @@ enum {
     GB_WORKBOY_3 = 19 | GB_WORKBOY_REQUIRE_SHIFT,
     GB_WORKBOY_R = 20,
     GB_WORKBOY_T = 21,
-    GB_WORKBOY_Y = 22 ,
-    GB_WORKBOY_U = 23 ,
+    GB_WORKBOY_Y = 22,
+    GB_WORKBOY_U = 23,
     GB_WORKBOY_I = 24,
     GB_WORKBOY_EXCLAMATION_MARK = 24 | GB_WORKBOY_REQUIRE_SHIFT,
     GB_WORKBOY_O = 25,
@@ -94,7 +93,7 @@ enum {
     GB_WORKBOY_COMMA = 47 | GB_WORKBOY_FORBID_SHIFT,
     GB_WORKBOY_LT = 47 | GB_WORKBOY_REQUIRE_SHIFT,
     GB_WORKBOY_DOT = 48 | GB_WORKBOY_FORBID_SHIFT,
-    GB_WORKBOY_GT  = 48 | GB_WORKBOY_REQUIRE_SHIFT,
+    GB_WORKBOY_GT = 48 | GB_WORKBOY_REQUIRE_SHIFT,
     GB_WORKBOY_SLASH = 49 | GB_WORKBOY_FORBID_SHIFT,
     GB_WORKBOY_QUESTION_MARK = 49 | GB_WORKBOY_REQUIRE_SHIFT,
     GB_WORKBOY_SHIFT_UP = 50,
@@ -108,9 +107,9 @@ enum {
     GB_WORKBOY_RIGHT = 56,
 };
 
-
-void GB_connect_workboy(GB_gameboy_t *gb,
-                        GB_workboy_set_time_callback_t set_time_callback,
-                        GB_workboy_get_time_callback_t get_time_callback);
-bool GB_workboy_is_enabled(GB_gameboy_t *gb);
-void GB_workboy_set_key(GB_gameboy_t *gb, uint8_t key);
+void GB_connect_workboy(
+    GB_gameboy_t* gb,
+    GB_workboy_set_time_callback_t set_time_callback,
+    GB_workboy_get_time_callback_t get_time_callback);
+bool GB_workboy_is_enabled(GB_gameboy_t* gb);
+void GB_workboy_set_key(GB_gameboy_t* gb, uint8_t key);

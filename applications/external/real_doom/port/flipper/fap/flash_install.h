@@ -19,13 +19,21 @@ typedef enum {
 // read_flash false only the file is checked and the image counts as missing.
 #define FZ_LUM_SIZE (256 + 34 * 64) // the light table, FZLUM
 
-// lum: the WAD's FZLUM, FZ_LUM_SIZE bytes, which goes into the image at
-// hdr->lum_offset (zeros in engine.bin)
-FlashImageState flash_image_check(
-    File* file,
-    fz_image_header_t* file_header,
-    bool read_flash,
-    const uint8_t* lum);
+// What the flash holds of the player's WAD.
+#define FLASH_PINS_MAX 48
+typedef struct {
+    File* wad; // open
+    uint8_t lum[FZ_LUM_SIZE]; // its FZLUM: into the image at hdr->lum_offset (zeros in engine.bin)
+    uint8_t buf[512];
+    uint16_t pin_count;
+    uint16_t pins[FLASH_PINS_MAX]; // pages of the WAD, ascending: behind the image
+} FlashWad;
+
+// Opens the WAD (it must not be open: the storage would wait for its closing)
+// and finds the pages the image file's list names (none if a lump is missing).
+bool flash_wad_open(File* file, Storage* storage, FlashWad* w);
+FlashImageState
+    flash_image_check(File* file, fz_image_header_t* file_header, bool read_flash, FlashWad* w);
 
 // Is it safe to write the gap on this firmware? (its code must end below it)
 bool flash_gap_is_free(const char** why);
@@ -36,7 +44,7 @@ typedef void (*FlashProgress)(void* context, uint32_t done, uint32_t total);
 bool flash_image_install(
     File* file,
     const fz_image_header_t* header,
-    const uint8_t* lum,
+    FlashWad* w,
     FlashProgress progress,
     void* context,
     const char** error);

@@ -2,7 +2,11 @@
 
 #define GB_likely(x)   __builtin_expect((bool)(x), 1)
 #define GB_unlikely(x) __builtin_expect((bool)(x), 0)
-#define GB_inline_const(type, ...) (*({static const typeof(type) _= __VA_ARGS__; &_;}))
+#define GB_inline_const(type, ...)                 \
+    (*({                                           \
+        static const typeof(type) _ = __VA_ARGS__; \
+        &_;                                        \
+    }))
 
 #if !defined(typeof)
 #if defined(__cplusplus) || __STDC_VERSION__ < 202311
@@ -13,20 +17,34 @@
 #ifdef GB_INTERNAL
 
 // "Keyword" definitions
-#define likely(x)   GB_likely(x)
-#define unlikely(x) GB_unlikely(x)
+#define likely(x)    GB_likely(x)
+#define unlikely(x)  GB_unlikely(x)
 #define inline_const GB_inline_const
 
 #if !defined(MIN)
-#define MIN(A, B)    ({ __typeof__(A) __a = (A); __typeof__(B) __b = (B); __a < __b ? __a : __b; })
+#define MIN(A, B)                \
+    ({                           \
+        __typeof__(A) __a = (A); \
+        __typeof__(B) __b = (B); \
+        __a < __b ? __a : __b;   \
+    })
 #endif
 
 #if !defined(MAX)
-#define MAX(A, B)    ({ __typeof__(A) __a = (A); __typeof__(B) __b = (B); __a < __b ? __b : __a; })
+#define MAX(A, B)                \
+    ({                           \
+        __typeof__(A) __a = (A); \
+        __typeof__(B) __b = (B); \
+        __a < __b ? __b : __a;   \
+    })
 #endif
 
 #if __GNUC__ < 4 || (__GNUC__ == 4 && __GNUC_MINOR__ < 8)
-#define __builtin_bswap16(x) ({ typeof(x) _x = (x); _x >> 8 | _x << 8; })
+#define __builtin_bswap16(x) \
+    ({                       \
+        typeof(x) _x = (x);  \
+        _x >> 8 | _x << 8;   \
+    })
 #endif
 
 #define internal __attribute__((visibility("hidden")))
@@ -44,7 +62,9 @@
 #endif
 
 #define unreachable() __builtin_unreachable();
-#define nodefault default: unreachable()
+#define nodefault \
+    default:      \
+        unreachable()
 
 #ifdef GB_BIG_ENDIAN
 #define LE16(x) __builtin_bswap16(x)

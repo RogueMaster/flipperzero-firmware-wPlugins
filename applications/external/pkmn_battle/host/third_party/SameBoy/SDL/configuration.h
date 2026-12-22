@@ -92,13 +92,13 @@ typedef struct {
     GB_color_correction_mode_t color_correction_mode;
     enum scaling_mode scaling_mode;
     uint8_t blending_mode;
-    
+
     GB_highpass_mode_t highpass_mode;
-    
+
     bool _deprecated_div_joystick;
     bool _deprecated_flip_joystick_bit_1;
     bool _deprecated_swap_joysticks_bits_1_and_2;
-    
+
     char filter[32];
     enum {
         MODEL_DMG,
@@ -109,13 +109,14 @@ typedef struct {
         MODEL_AUTO,
         MODEL_MAX,
     } model;
-    
+
     /* v0.11 */
     uint32_t rewind_length;
     SDL_Scancode keys_2[GB_CONF_KEYS2_COUNT]; /* Rewind and underclock, + padding for the future */
-    uint8_t joypad_configuration[32]; /* 14 Keys + padding for the future*/;
+    uint8_t joypad_configuration[32]; /* 14 Keys + padding for the future*/
+    ;
     uint8_t joypad_axises[JOYPAD_AXISES_MAX];
-    
+
     /* v0.12 */
     enum {
         SGB_NTSC,
@@ -123,25 +124,25 @@ typedef struct {
         SGB_2,
         SGB_MAX
     } sgb_revision;
-    
+
     /* v0.13 */
     uint8_t dmg_palette;
     GB_border_mode_t border_mode;
     uint8_t volume;
     GB_rumble_mode_t rumble_mode;
-    
+
     uint8_t default_scale;
-    
+
     /* v0.14 */
     unsigned padding;
     uint8_t color_temperature;
     char bootrom_path[4096];
     uint8_t interference_volume;
     GB_rtc_mode_t rtc_mode;
-    
+
     /* v0.14.4 */
     bool osd;
-    
+
     struct __attribute__((packed, aligned(4))) {
         /* v0.15 */
         bool allow_mouse_controls;
@@ -154,18 +155,18 @@ typedef struct {
         char dmg_palette_name[25];
         hotkey_action_t hotkey_actions[2];
         uint16_t agb_revision;
-        
+
         /* v1.0 */
         bool windows_associations_prompted; // Windows only
-        
+
         /* v1.0.1 */
         bool disable_rounded_corners; // Windows only
         bool use_faux_analog_inputs;
-        
+
         /* v1.0.2 */
         int8_t vsync_mode;
         uint8_t turbo_cap;
-        
+
         /* v1.0.3 */
         uint8_t rumble_strength;
     };

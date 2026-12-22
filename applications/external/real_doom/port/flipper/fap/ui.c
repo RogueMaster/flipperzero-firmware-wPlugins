@@ -10,6 +10,7 @@
 #include "fzwad.h"
 #include "ui_res.h"
 
+#if defined UI_SCREENS // (the setup plugin; the game has only the menu)
 #define SOLID 0x80 // a pixel not to dither (text, boxes)
 
 struct Ui {
@@ -32,7 +33,7 @@ Ui* ui_open(void* scratch, Storage* storage, const GrayConfig* gray) {
     ui->out = ui->px + 128 * 64;
     ui->period = gray->period;
     ui->scale = fz_lut_scale(gray->period);
-    fz_build_lum_to_level(ui->lut, gray->period, gray->gamma);
+    gray_build_lut(ui->lut, gray);
     ui->storage = storage;
     return ui;
 }
@@ -61,6 +62,7 @@ static void image(Ui* ui, const uint8_t* data, int w, int h, int x0, int y0) {
     for(int y = 0; y < h; y++)
         image_row(ui, data + y * ((w + 1) / 2), w, x0, y0 + y);
 }
+#endif
 
 // ---- FZUI (ui_res.h) ----
 
@@ -100,10 +102,10 @@ void ui_res_use_file(File* wad, FuriMutex* lock) {
 bool ui_res_read(Storage* storage, uint32_t pos, void* dest, uint16_t bytes) {
     if(!ui_res_pos) return false;
     if(res_file) {
-        furi_mutex_acquire(res_lock, FuriWaitForever);
+        if(res_lock) furi_mutex_acquire(res_lock, FuriWaitForever);
         const bool ok = storage_file_seek(res_file, ui_res_pos + pos, true) &&
                         storage_file_read(res_file, dest, bytes) == bytes;
-        furi_mutex_release(res_lock);
+        if(res_lock) furi_mutex_release(res_lock);
         return ok;
     }
     File* f = storage_file_alloc(storage);
@@ -119,6 +121,7 @@ bool ui_logo_small_read(Storage* storage, uint8_t* dest) {
         storage, UI_LOGO_SMALL_POS, dest, (UI_LOGO_SMALL_W + 1) / 2 * UI_LOGO_SMALL_H);
 }
 
+#if defined UI_SCREENS
 void ui_logo(Ui* ui, int x, int y) {
     // through the out buffer (the splash draws it once)
     const uint16_t bytes = (UI_LOGO_BIG_W + 1) / 2 * UI_LOGO_BIG_H;
@@ -190,7 +193,6 @@ void ui_present(Ui* ui, uint8_t* frame, bool mono) {
     const int period = ui->period, scale = ui->scale;
     for(int y = 0; y < 64; y++) {
         const uint8_t* src = ui->px + y * 128;
-        uint8_t* dst = ui->out + y * 128;
         for(int x = 0; x < 128; x++) {
             const uint8_t p = src[x];
             int v;
@@ -204,11 +206,12 @@ void ui_present(Ui* ui, uint8_t* frame, bool mono) {
                 v = (ui->lut[p & 63] + scale / 2) / scale;
             else
                 v = fz_level(ui->lut[p & 63], scale, bayer[y & 3][x & 3]);
-            dst[x] = v > period ? period : v;
+            fz_frame_put(ui->out, x, y, v > period ? period : v);
         }
     }
     memcpy(frame, ui->out, GRAY_FRAME_SIZE);
 }
-
+#else
 // the game's menu over its frame, with this font
 #include "menu_draw.c"
+#endif

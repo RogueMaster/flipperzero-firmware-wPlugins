@@ -10,7 +10,7 @@ The app comes with **no game data**. Put your own **doom1.wad** (the shareware D
 
 - Close qFlipper and the mobile app's connection: the game needs nearly all the memory.
 - With Bluetooth on, the app asks to turn it off for the game; it comes back on when you quit.
-- The first start asks you to tune the screen (three steps: rate, number of grays, gamma).
+- The first start asks you to tune the screen (four short steps, each says what to look for).
 - Then the start screen shows the controls: **OK** plays, **Left** tunes the screen again, **Back** leaves.
 
 ## Controls
@@ -26,6 +26,6 @@ The app comes with **no game data**. Put your own **doom1.wad** (the shareware D
 
 - E1M1 at once, no menu, intermission or music; sound effects when the memory allows.
 - The grays come from flashing the screen's pixels: the picture may shimmer slightly.
-- About 8-11 frames a second; the SD card's speed matters.
+- The frame rate depends on the SD card's speed.
 
 Source code, the full DOOM app (engine in flash, the whole episode) and how it works: [github.com/HedgDifuse/flipper-doom](https://github.com/HedgDifuse/flipper-doom)

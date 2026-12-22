@@ -229,9 +229,9 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [5Ghost Wifi Lab v3.0 (By pingequalab)](https://github.com/pingequalab/5ghost-wifi-lab)
 - Updated: [App Grid v2.0: Add Flow layout, selection markers and scrolling labels to the standalone app. (By Kookiejarz)](https://github.com/Kookiejarz/flipper-app-grid/commit/3d0c3d1ae9cbafb78da78ffa17a66bfda654cdef)
 - Added: [FZ WiFi Companion v0.35 (By securecodelabs)](https://github.com/securecodelabs/fz-wifi-companion) `Req: ESP32-S2 Wi-Fi Developer Board V1`
-- Added: [Real Doom v1.0 (By HedgDifuse)](https://github.com/HedgDifuse/flipper-doom)
 - Added: [Spool Reader for Bambu v1.0 (By alustig)](https://github.com/alustig/flipper-spool-reader-for-bambu)
 - Updated: [Pokemon Battle [GBC] v0.1 (By cycalo)](https://github.com/cycalo/Flipper-Zero-Game-Boy-Pokemon-Battle) `Req: Link Cable/Adaptor`
+- Added: [Real Doom v1.1 (By HedgDifuse)](https://github.com/HedgDifuse/flipper-doom)
 
 <a name="release"></a>
 
@@ -513,7 +513,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Reaction Test v1.3 (By Milk-Cool)](https://github.com/Milk-Cool/fz-reaction-game) | `Games` |
 | [Reaction Time (By ihatecsv)](https://github.com/ihatecsv/flipper_reaction_time) | `Games` |
 | [Reaction Time Stats v1.0 (By luvrltop)](https://github.com/luvrltop/ReactionTime) | `Games` |
-| [Real Doom v1.0 (By HedgDifuse)](https://github.com/HedgDifuse/flipper-doom) | `Games` |
+| [Real Doom v1.1 (By HedgDifuse)](https://github.com/HedgDifuse/flipper-doom) | `Games` |
 | [Reversi v1.4 (By dimat)](https://github.com/dimat/flipperzero-reversi) | `Games` |
 | [Rock Paper Psychic v1.4 (By Dofeyna)](https://github.com/Dofeyna/rock-paper-psychic) | `Games` |
 | [Rock Paper Scissors v1.5 (By CodeAllNight/jamisonderek)](https://github.com/jamisonderek/flipper-zero-tutorials/tree/main/subghz/plugins/rock_paper_scissors) | `Games` |

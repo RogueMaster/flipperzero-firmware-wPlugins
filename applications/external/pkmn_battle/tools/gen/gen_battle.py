@@ -8,6 +8,7 @@
                    script as the command bytes DoMove copies into
                    wBattleScriptBuffer
 """
+
 import pathlib
 import re
 
@@ -49,11 +50,15 @@ def gen_wram(data, header):
         if wram0 or wramx or hram:
             rows.append((addr, name))
     rows.sort()
-    lines = [header("pokecrystal.sym from the symbols branch, WRAM0/WRAMX bank 1/HRAM"),
-             "#pragma once\n",
-             "/* WRAM $C000-$DFFF (bank 1 at $D000) and HRAM $FF80-$FFFF, as the game lays them out. */",
-             "#define PB_WRAM_START 0xC000", "#define PB_WRAM_SIZE 0x2000",
-             "#define PB_HRAM_START 0xFF80", "#define PB_HRAM_SIZE 0x80\n"]
+    lines = [
+        header("pokecrystal.sym from the symbols branch, WRAM0/WRAMX bank 1/HRAM"),
+        "#pragma once\n",
+        "/* WRAM $C000-$DFFF (bank 1 at $D000) and HRAM $FF80-$FFFF, as the game lays them out. */",
+        "#define PB_WRAM_START 0xC000",
+        "#define PB_WRAM_SIZE 0x2000",
+        "#define PB_HRAM_START 0xFF80",
+        "#define PB_HRAM_SIZE 0x80\n",
+    ]
     lines += [f"#define {name} 0x{addr:04X}" for addr, name in rows]
     return "\n".join(lines) + "\n"
 
@@ -71,20 +76,27 @@ def _effect_scripts(data):
             if cmd not in a.sym:
                 raise SystemExit(f"effects.asm: unknown command {word}")
             stream.append(a.sym[cmd] & 0xFF)
-    pointers = [rest for word, rest in _statements(root / "data/moves/effects_pointers.asm") if word == "dw"]
+    pointers = [
+        rest
+        for word, rest in _statements(root / "data/moves/effects_pointers.asm")
+        if word == "dw"
+    ]
     blob, offs = bytearray(), []
     for name in pointers:
         start = labels[name]
         end = stream.index(a.sym["endmove_command"] & 0xFF, start)
         offs.append(len(blob))
-        blob += bytes(stream[start:end + 1])
+        blob += bytes(stream[start : end + 1])
     offs.append(len(blob))
     return pointers, blob, offs
 
 
 def _commands(data):
-    names = [rest.split()[0] for word, rest in
-             _statements(data.root / "macros/scripts/battle_commands.asm") if word == "command"]
+    names = [
+        rest.split()[0]
+        for word, rest in _statements(data.root / "macros/scripts/battle_commands.asm")
+        if word == "command"
+    ]
     return [(n, data.asm.sym[f"{n}_command"] & 0xFF) for n in names]
 
 
@@ -141,59 +153,125 @@ extern const uint16_t pb_move_effect_script_off[NUM_MOVE_EFFECTS + 1];
 
 
 def gen_battle_h(data, header):
-    cmds = "\n".join(f"#define PB_CMD_{n.upper()} 0x{v:02X}" for n, v in _commands(data))
-    crit = _labelled_dbs(data.asm, data.root / "data/battle/critical_hit_chances.asm")["CriticalHitChances"]
+    cmds = "\n".join(
+        f"#define PB_CMD_{n.upper()} 0x{v:02X}" for n, v in _commands(data)
+    )
+    crit = _labelled_dbs(data.asm, data.root / "data/battle/critical_hit_chances.asm")[
+        "CriticalHitChances"
+    ]
     return header("battle commands, tables") + BATTLE_H.format(
-        commands=cmds, crit_len=len(crit), items=ITEM_TABLE_LEN,
-        flail=len(_flail(data)), magnitude=len(_magnitude(data)))
+        commands=cmds,
+        crit_len=len(crit),
+        items=ITEM_TABLE_LEN,
+        flail=len(_flail(data)),
+        magnitude=len(_magnitude(data)),
+    )
 
 
 def _flail(data):
-    return _labelled_dbs(data.asm, data.root / "data/moves/flail_reversal_power.asm")["FlailReversalPower"]
+    return _labelled_dbs(data.asm, data.root / "data/moves/flail_reversal_power.asm")[
+        "FlailReversalPower"
+    ]
 
 
 def _magnitude(data):
-    return _labelled_dbs(data.asm, data.root / "data/moves/magnitude_power.asm")["MagnitudePower"]
+    return _labelled_dbs(data.asm, data.root / "data/moves/magnitude_power.asm")[
+        "MagnitudePower"
+    ]
 
 
 def _carray(ctype, name, values, dims=""):
     body = ", ".join(f"0x{v:02X}" for v in values)
-    wrapped = "\n".join("    " + body[i:i + 96].strip() for i in range(0, len(body), 96))
+    wrapped = "\n".join(
+        "    " + body[i : i + 96].strip() for i in range(0, len(body), 96)
+    )
     return f"const {ctype} {name}[]{dims} = {{\n{wrapped}\n}};\n"
 
 
 def gen_battle_c(data, header):
     a, root = data.asm, data.root
-    out = [header("data/types, data/moves, data/battle, data/items"), '#include "pb_battle.h"\n']
+    out = [
+        header("data/types, data/moves, data/battle, data/items"),
+        '#include "pb_battle.h"\n',
+    ]
 
     tm = _labelled_dbs(a, root / "data/types/type_matchups.asm")["TypeMatchups"]
     out.append(_carray("uint8_t", "pb_type_matchups", tm))
-    out.append(_carray("uint8_t", "pb_critical_hit_moves",
-                       _labelled_dbs(a, root / "data/moves/critical_hit_moves.asm")["CriticalHitMoves"]))
-    crit = _labelled_dbs(a, root / "data/battle/critical_hit_chances.asm")["CriticalHitChances"]
-    out.append(f"const uint8_t pb_critical_hit_chances[{len(crit)}] = {{"
-               + ", ".join(str(v) for v in crit) + "};\n")
-    for name, rel in (("pb_stat_level_multipliers", "data/battle/stat_multipliers.asm"),
-                      ("pb_accuracy_level_multipliers", "data/battle/accuracy_multipliers.asm")):
+    out.append(
+        _carray(
+            "uint8_t",
+            "pb_critical_hit_moves",
+            _labelled_dbs(a, root / "data/moves/critical_hit_moves.asm")[
+                "CriticalHitMoves"
+            ],
+        )
+    )
+    crit = _labelled_dbs(a, root / "data/battle/critical_hit_chances.asm")[
+        "CriticalHitChances"
+    ]
+    out.append(
+        f"const uint8_t pb_critical_hit_chances[{len(crit)}] = {{"
+        + ", ".join(str(v) for v in crit)
+        + "};\n"
+    )
+    for name, rel in (
+        ("pb_stat_level_multipliers", "data/battle/stat_multipliers.asm"),
+        ("pb_accuracy_level_multipliers", "data/battle/accuracy_multipliers.asm"),
+    ):
         vals = sum(_labelled_dbs(a, root / rel).values(), [])
         assert len(vals) == 26, (rel, len(vals))
         rows = ", ".join(f"{{{vals[i]}, {vals[i + 1]}}}" for i in range(0, 26, 2))
         out.append(f"const uint8_t {name}[13][2] = {{{rows}}};\n")
-    out.append(_carray("uint8_t", "pb_move_effect_priorities",
-                       _labelled_dbs(a, root / "data/moves/effects_priorities.asm")["MoveEffectPriorities"]))
+    out.append(
+        _carray(
+            "uint8_t",
+            "pb_move_effect_priorities",
+            _labelled_dbs(a, root / "data/moves/effects_priorities.asm")[
+                "MoveEffectPriorities"
+            ],
+        )
+    )
     wm = _labelled_dbs(a, root / "data/battle/weather_modifiers.asm")
-    out.append(_carray("uint8_t", "pb_weather_type_modifiers", wm["WeatherTypeModifiers"]))
-    out.append(_carray("uint8_t", "pb_weather_move_modifiers", wm["WeatherMoveModifiers"]))
-    out.append(_carray("uint8_t", "pb_type_boost_items",
-                       _labelled_dbs(a, root / "data/types/type_boost_items.asm")["TypeBoostItems"]))
+    out.append(
+        _carray("uint8_t", "pb_weather_type_modifiers", wm["WeatherTypeModifiers"])
+    )
+    out.append(
+        _carray("uint8_t", "pb_weather_move_modifiers", wm["WeatherMoveModifiers"])
+    )
+    out.append(
+        _carray(
+            "uint8_t",
+            "pb_type_boost_items",
+            _labelled_dbs(a, root / "data/types/type_boost_items.asm")[
+                "TypeBoostItems"
+            ],
+        )
+    )
 
-    out.append(_carray("uint8_t", "pb_held_heal_status",
-                       _labelled_dbs(a, root / "data/battle/held_heal_status.asm")["HeldStatusHealingEffects"]))
-    stat_up = [a.eval(asmlib.split_args(rest)[0]) & 0xFF
-               for word, rest in _statements(root / "data/battle/held_stat_up.asm") if word == "dbw"]
+    out.append(
+        _carray(
+            "uint8_t",
+            "pb_held_heal_status",
+            _labelled_dbs(a, root / "data/battle/held_heal_status.asm")[
+                "HeldStatusHealingEffects"
+            ],
+        )
+    )
+    stat_up = [
+        a.eval(asmlib.split_args(rest)[0]) & 0xFF
+        for word, rest in _statements(root / "data/battle/held_stat_up.asm")
+        if word == "dbw"
+    ]
     out.append(_carray("uint8_t", "pb_held_stat_up", stat_up + [0xFF]))
-    out.append(_carray("uint8_t", "pb_held_consumables",
-                       _labelled_dbs(a, root / "data/battle/held_consumables.asm")["ConsumableEffects"]))
+    out.append(
+        _carray(
+            "uint8_t",
+            "pb_held_consumables",
+            _labelled_dbs(a, root / "data/battle/held_consumables.asm")[
+                "ConsumableEffects"
+            ],
+        )
+    )
 
     items = []
     for word, rest in _statements(root / "data/items/attributes.asm"):
@@ -202,21 +280,50 @@ def gen_battle_c(data, header):
             items.append((a.eval(f[1]) & 0xFF, a.eval(f[2]) & 0xFF))
     items = items[:ITEM_TABLE_LEN]
     assert len(items) == ITEM_TABLE_LEN, len(items)
-    rows = ",\n".join("    " + ", ".join(f"{{{e}, {p}}}" for e, p in items[i:i + 8])
-                      for i in range(0, len(items), 8))
-    out.append(f"const uint8_t pb_item_held_effect[{ITEM_TABLE_LEN}][2] = {{\n{rows},\n}};\n")
+    rows = ",\n".join(
+        "    " + ", ".join(f"{{{e}, {p}}}" for e, p in items[i : i + 8])
+        for i in range(0, len(items), 8)
+    )
+    out.append(
+        f"const uint8_t pb_item_held_effect[{ITEM_TABLE_LEN}][2] = {{\n{rows},\n}};\n"
+    )
     out.append(_carray("uint8_t", "pb_flail_reversal_power", _flail(data)))
     out.append(_carray("uint8_t", "pb_magnitude_power", _magnitude(data)))
-    out.append(_carray("uint8_t", "pb_metronome_excepts",
-                       _labelled_dbs(a, root / "data/moves/metronome_exception_moves.asm")["MetronomeExcepts"]))
-    out.append(_carray("uint8_t", "pb_present_power",
-                       _labelled_dbs(a, root / "data/moves/present_power.asm")["PresentPower"]))
-    out.append(_carray("uint8_t", "pb_mail_items",
-                       _labelled_dbs(a, root / "data/items/mail_items.asm")["MailItems"]))
+    out.append(
+        _carray(
+            "uint8_t",
+            "pb_metronome_excepts",
+            _labelled_dbs(a, root / "data/moves/metronome_exception_moves.asm")[
+                "MetronomeExcepts"
+            ],
+        )
+    )
+    out.append(
+        _carray(
+            "uint8_t",
+            "pb_present_power",
+            _labelled_dbs(a, root / "data/moves/present_power.asm")["PresentPower"],
+        )
+    )
+    out.append(
+        _carray(
+            "uint8_t",
+            "pb_mail_items",
+            _labelled_dbs(a, root / "data/items/mail_items.asm")["MailItems"],
+        )
+    )
 
     names, blob, offs = _effect_scripts(data)
-    assert len(names) == a.sym["NUM_MOVE_EFFECTS"], (len(names), a.sym["NUM_MOVE_EFFECTS"])
+    assert len(names) == a.sym["NUM_MOVE_EFFECTS"], (
+        len(names),
+        a.sym["NUM_MOVE_EFFECTS"],
+    )
     out.append(_carray("uint8_t", "pb_move_effect_scripts", blob))
-    rows = ",\n".join("    " + ", ".join(str(o) for o in offs[i:i + 12]) for i in range(0, len(offs), 12))
-    out.append(f"const uint16_t pb_move_effect_script_off[NUM_MOVE_EFFECTS + 1] = {{\n{rows},\n}};\n")
+    rows = ",\n".join(
+        "    " + ", ".join(str(o) for o in offs[i : i + 12])
+        for i in range(0, len(offs), 12)
+    )
+    out.append(
+        f"const uint16_t pb_move_effect_script_off[NUM_MOVE_EFFECTS + 1] = {{\n{rows},\n}};\n"
+    )
     return "\n".join(out)

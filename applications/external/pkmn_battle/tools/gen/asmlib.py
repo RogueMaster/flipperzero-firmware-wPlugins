@@ -8,17 +8,21 @@ directives, labels) is skipped. Lines that fail to evaluate are recorded
 in `self.errors` rather than aborting, so generators must assert that the
 symbols they need exist.
 """
+
 import pathlib
 import re
 
-_TOKEN = re.compile(r"""
+_TOKEN = re.compile(
+    r"""
     (?P<ws>\s+)
   | (?P<str>"(?:[^"\\]|\\.)*")
   | (?P<hex>\$[0-9A-Fa-f_]+)
   | (?P<num>[0-9][0-9_]*)
   | (?P<ident>[A-Za-z_.][A-Za-z0-9_#@.]*)
   | (?P<op><<|>>|<=|>=|==|!=|&&|\|\||\*\*|[-+*/%&|^~!()<>,])
-""", re.VERBOSE)
+""",
+    re.VERBOSE,
+)
 
 _BIN = re.compile(r"%[01_]+")
 
@@ -113,7 +117,9 @@ class Asm:
         # %0101 binary literals (pokecrystal always spaces the modulo operator)
         expr = _BIN.sub(lambda m: str(int(m.group(0)[1:].replace("_", ""), 2)), expr)
         s = self._subst_equs(expr)
-        tokens = [(m.lastgroup, m.group(0)) for m in _TOKEN.finditer(s) if m.lastgroup != "ws"]
+        tokens = [
+            (m.lastgroup, m.group(0)) for m in _TOKEN.finditer(s) if m.lastgroup != "ws"
+        ]
         py = []
         k = 0
         while k < len(tokens):
@@ -126,7 +132,11 @@ class Asm:
                 py.append(repr(unquote(tok)))
             elif kind == "ident":
                 up = tok.upper()
-                if up in ("DEF", "HIGH", "LOW", "STRLEN", "CHARLEN") and k + 1 < len(tokens) and tokens[k + 1][1] == "(":
+                if (
+                    up in ("DEF", "HIGH", "LOW", "STRLEN", "CHARLEN")
+                    and k + 1 < len(tokens)
+                    and tokens[k + 1][1] == "("
+                ):
                     depth, j = 0, k + 1
                     while True:
                         if tokens[j][1] == "(":
@@ -136,10 +146,18 @@ class Asm:
                             if depth == 0:
                                 break
                         j += 1
-                    inner = tokens[k + 2:j]
+                    inner = tokens[k + 2 : j]
                     if up == "DEF":
                         name = inner[0][1] if inner else ""
-                        py.append("1" if (name in self.sym or name in self.equs or name in self.macros) else "0")
+                        py.append(
+                            "1"
+                            if (
+                                name in self.sym
+                                or name in self.equs
+                                or name in self.macros
+                            )
+                            else "0"
+                        )
                     elif up in ("STRLEN", "CHARLEN"):
                         py.append(str(len(unquote(inner[0][1]))))
                     else:
@@ -152,8 +170,17 @@ class Asm:
                 else:
                     raise AsmError(f"undefined symbol {tok}")
             else:
-                py.append({"&&": " and ", "||": " or ", "!": " not ", "/": "//",
-                           "**": "**"}.get(tok, tok) if tok != "!=" else "!=")
+                py.append(
+                    {
+                        "&&": " and ",
+                        "||": " or ",
+                        "!": " not ",
+                        "/": "//",
+                        "**": "**",
+                    }.get(tok, tok)
+                    if tok != "!="
+                    else "!="
+                )
             k += 1
         code = " ".join(py)
         try:
@@ -185,10 +212,13 @@ class Asm:
             zero, width, conv = fm.groups()
             spec = f"{zero}{width}{'b' if conv == 'b' else conv}"
             return format(v, spec)
+
         prev = None
         while prev != line:
             prev = line
-            line = re.sub(r"\{(?:([0-9a-zA-Z]+):)?([A-Za-z_][A-Za-z0-9_]*)\}", repl, line)
+            line = re.sub(
+                r"\{(?:([0-9a-zA-Z]+):)?([A-Za-z_][A-Za-z0-9_]*)\}", repl, line
+            )
         return line
 
     # ---------------- statements ----------------
@@ -260,7 +290,7 @@ class Asm:
             if lw == "macro":
                 name = stripped.split(None, 1)[1].strip()
                 j = self._skip_block(lines, i, ("endm",), ("macro",))
-                self.macros[name] = lines[i:j - 1]
+                self.macros[name] = lines[i : j - 1]
                 i = j
                 continue
             if lw in ("rept", "for"):
@@ -308,6 +338,7 @@ class Asm:
             if c == "@":
                 return "_u"
             return m.group(0)
+
         line = re.sub(r"\\([1-9#@])", repl, line)
         return re.sub(r"\b_NARG\b", str(len(args)), line)
 

@@ -30,8 +30,9 @@ def git(*args, cwd):
 
 
 def git_out(*args, cwd):
-    return subprocess.run(["git", *args], cwd=cwd, check=True,
-                          capture_output=True, text=True).stdout.strip()
+    return subprocess.run(
+        ["git", *args], cwd=cwd, check=True, capture_output=True, text=True
+    ).stdout.strip()
 
 
 def checkout(dest: pathlib.Path, repo: str, sha: str):
@@ -68,6 +69,8 @@ if __name__ == "__main__":
     d = ensure()
     print(f"pokecrystal at {git_out('rev-parse', 'HEAD', cwd=d)} in {d}")
     s = symbols_dir()
-    print(f"symbols at {git_out('rev-parse', 'HEAD', cwd=s)}: "
-          f"{sorted(p.name for p in s.glob('*.sym'))}")
+    print(
+        f"symbols at {git_out('rev-parse', 'HEAD', cwd=s)}: "
+        f"{sorted(p.name for p in s.glob('*.sym'))}"
+    )
     sys.exit(0)

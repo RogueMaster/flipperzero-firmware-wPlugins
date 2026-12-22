@@ -13,6 +13,8 @@
  *                       and its duration in tics; the script loops
  *   FZ_DUMP=frames.bin  write every presented frame (FZ_W x FZ_H bytes of
  *                       luminance + pixel class, see fz_platform.h)
+ *   FZ_PINS=file       these WAD pages (numbers, the first FZ_PIN_N of them) as if
+ *                       in the Flipper's flash
  *   FZ_EXIT_AT=n        finish the level at frame n (intermission, next map)
  *   FZ_NOHUD=1          FZ_DUMP1 without the status line
  *   FZ_DUMP1=lcd.bin    write every frame as the LCD gray frame (4 bits per pixel,
@@ -141,6 +143,30 @@ void fz_wad_read(uint32_t pos, void* dest, uint16_t length) {
     if(getenv("FZ_LUMPSTATS")) lump_stat(pos, length);
     fseek(wad, pos, SEEK_SET);
     if(fread(dest, 1, length, wad) != length) I_Error("fz_wad_read: short read at %u", pos);
+}
+
+static int pin_order(const void* a, const void* b) {
+    return *(const uint16_t*)a - *(const uint16_t*)b;
+}
+
+void fz_init_pins(void) {
+    FILE* f = getenv("FZ_PINS") ? fopen(getenv("FZ_PINS"), "r") : NULL;
+    if(!f) return;
+    static uint16_t pages[4096];
+    const int most = getenv("FZ_PIN_N") ? atoi(getenv("FZ_PIN_N")) : 40;
+    int n = 0, page;
+    while(n < most && fscanf(f, "%d", &page) == 1)
+        pages[n++] = page;
+    fclose(f);
+    qsort(pages, n, sizeof(*pages), pin_order);
+    uint8_t* data = malloc(n * PG_PAGE_SIZE);
+    for(int i = 0; i < n; i++) {
+        fseek(wad, (long)pages[i] * PG_PAGE_SIZE, SEEK_SET);
+        if(fread(data + i * PG_PAGE_SIZE, 1, PG_PAGE_SIZE, wad) != PG_PAGE_SIZE)
+            I_Error("fz_init_pins: page %d", pages[i]);
+    }
+    PG_SetPins(pages, data, n);
+    printf("%d pages pinned\n", n);
 }
 
 static uint8_t sim_effects = 15, sim_music = 15;
@@ -311,7 +337,11 @@ void fz_present(const uint8_t* screen, int8_t palette) {
     }
     if(dump) fwrite(screen, 1, FZ_W * FZ_H, dump);
     if(dump1) {
+#if defined FZ_FRAME4
+        uint8_t* lcd = (uint8_t*)screen; // in place, as on the Flipper
+#else
         static uint8_t lcd[FZ_GRAY_FRAME_SIZE];
+#endif
         static uint8_t lut[64];
         static fz_gray_t gray;
         if(!gray.period) {
@@ -333,7 +363,7 @@ void fz_present(const uint8_t* screen, int8_t palette) {
             }
             fwrite(packed, 1, sizeof(packed), dump1);
         } else
-            fwrite(lcd, 1, sizeof(lcd), dump1);
+            fwrite(lcd, 1, FZ_GRAY_FRAME_SIZE, dump1);
     }
 
     const char* limit = getenv("FZ_FRAMES");
@@ -429,9 +459,8 @@ void I_WaitTic(void) {
 }
 
 void I_LevelDone(void) {
-    printf("I_LevelDone
-");
-	I_Quit();
+    printf("I_LevelDone\n");
+    I_Quit();
 }
 
 void I_Quit(void) {

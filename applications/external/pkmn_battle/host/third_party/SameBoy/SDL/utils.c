@@ -5,25 +5,23 @@
 #include <limits.h>
 #include "utils.h"
 
-static const char *resource_folder(void)
-{
-    static const char *ret = NULL;
-    if (!ret) {
+static const char* resource_folder(void) {
+    static const char* ret = NULL;
+    if(!ret) {
         ret = SDL_GetBasePath();
-        if (!ret) {
+        if(!ret) {
             ret = "./";
         }
     }
     return ret;
 }
 
-char *resource_path(const char *filename)
-{
+char* resource_path(const char* filename) {
     static char path[PATH_MAX + 1];
-   
+
     snprintf(path, sizeof(path), "%s%s", resource_folder(), filename);
 #ifdef DATA_DIR
-    if (access(path, F_OK) == 0) {
+    if(access(path, F_OK) == 0) {
         return path;
     }
     snprintf(path, sizeof(path), "%s%s", DATA_DIR, filename);
@@ -31,16 +29,14 @@ char *resource_path(const char *filename)
     return path;
 }
 
-
-void replace_extension(const char *src, size_t length, char *dest, const char *ext)
-{
+void replace_extension(const char* src, size_t length, char* dest, const char* ext) {
     memcpy(dest, src, length);
     dest[length] = 0;
 
     /* Remove extension */
-    for (size_t i = length; i--;) {
-        if (dest[i] == '/') break;
-        if (dest[i] == '.') {
+    for(size_t i = length; i--;) {
+        if(dest[i] == '/') break;
+        if(dest[i] == '.') {
             dest[i] = 0;
             break;
         }

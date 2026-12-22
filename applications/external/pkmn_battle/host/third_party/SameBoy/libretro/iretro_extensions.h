@@ -30,7 +30,7 @@ RETRO_API size_t iretro_persistent_serialize_size(void);
  * @see iretro_persistent_serialize_size()
  * @see iretro_persistent_unserialize()
  */
-RETRO_API bool iretro_persistent_serialize(void *data, size_t len);
+RETRO_API bool iretro_persistent_serialize(void* data, size_t len);
 
 /**
  * Unserialize the given persistent data, and load it into the current running state.
@@ -43,7 +43,7 @@ RETRO_API bool iretro_persistent_serialize(void *data, size_t len);
  *
  * @see iretro_persistent_serialize()
  */
-RETRO_API bool iretro_persistent_unserialize(const void *data, size_t len);
+RETRO_API bool iretro_persistent_unserialize(const void* data, size_t len);
 
 /**
  * Queries the core for some extended metadata key about it, such as a short description
@@ -57,7 +57,7 @@ RETRO_API bool iretro_persistent_unserialize(const void *data, size_t len);
  *
  * @see IRETRO_METADATA_KEY_*
  */
-RETRO_API const char *iretro_query_metadata(const char *key);
+RETRO_API const char* iretro_query_metadata(const char* key);
 
 // Short copyright string (e.g. Copyright © 2001-2026 Author Name)
 #define IRETRO_METADATA_KEY_COPYRIGHT "iretro.copyright"
@@ -65,7 +65,7 @@ RETRO_API const char *iretro_query_metadata(const char *key);
    a semicolon to separate the manufacturer from the console name.
  
    For example: Nintendo;Game Boy,Nintendo;Game Boy Advance */
-#define IRETRO_METADATA_KEY_CONSOLES "iretro.console"
+#define IRETRO_METADATA_KEY_CONSOLES  "iretro.console"
 
 /* A URL string pointing to the core license, in plain-text.
    Should not be used if IRETRO_METADATA_KEY_LICENSE_TEXT is used. */

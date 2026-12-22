@@ -3,7 +3,7 @@
 
 #ifndef __APPLE__
 #define GL_COMPAT_NAME(func) gl_compat_##func
-#define GL_COMPAT_VAR(func) typeof(func) *GL_COMPAT_NAME(func)
+#define GL_COMPAT_VAR(func)  typeof(func)* GL_COMPAT_NAME(func)
 
 GL_COMPAT_VAR(glCreateShader);
 GL_COMPAT_VAR(glGetAttribLocation);

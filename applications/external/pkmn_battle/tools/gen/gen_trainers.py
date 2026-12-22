@@ -49,14 +49,51 @@ BOSSES = [
 ]
 # Not a Crystal party. DVs are Red's (Atk 15, Def 13, Spe 13, Spc 14).
 CUSTOM = [
-    ("OAK", "POKEMON_PROF", "OAK", "Prof. Oak", (0xFD, 0xDE), [
-        (79, "TAUROS", "LEFTOVERS", ("DOUBLE_EDGE", "EARTHQUAKE", "REST", "SLEEP_TALK")),
-        (80, "EXEGGUTOR", "MIRACLEBERRY", ("SLEEP_POWDER", "PSYCHIC_M", "GIGA_DRAIN", "EXPLOSION")),
-        (81, "ARCANINE", "LEFTOVERS", ("FLAMETHROWER", "EXTREMESPEED", "CRUNCH", "MORNING_SUN")),
-        (82, "GYARADOS", "MYSTIC_WATER", ("RAIN_DANCE", "SURF", "THUNDER", "HYPER_BEAM")),
-        (83, "VENUSAUR", "LEFTOVERS", ("SUNNY_DAY", "GIGA_DRAIN", "SYNTHESIS", "SOLARBEAM")),
-        (85, "MEW", "LEFTOVERS", ("SOFTBOILED", "PSYCHIC_M", "ICE_BEAM", "THUNDERBOLT")),
-    ]),
+    (
+        "OAK",
+        "POKEMON_PROF",
+        "OAK",
+        "Prof. Oak",
+        (0xFD, 0xDE),
+        [
+            (
+                79,
+                "TAUROS",
+                "LEFTOVERS",
+                ("DOUBLE_EDGE", "EARTHQUAKE", "REST", "SLEEP_TALK"),
+            ),
+            (
+                80,
+                "EXEGGUTOR",
+                "MIRACLEBERRY",
+                ("SLEEP_POWDER", "PSYCHIC_M", "GIGA_DRAIN", "EXPLOSION"),
+            ),
+            (
+                81,
+                "ARCANINE",
+                "LEFTOVERS",
+                ("FLAMETHROWER", "EXTREMESPEED", "CRUNCH", "MORNING_SUN"),
+            ),
+            (
+                82,
+                "GYARADOS",
+                "MYSTIC_WATER",
+                ("RAIN_DANCE", "SURF", "THUNDER", "HYPER_BEAM"),
+            ),
+            (
+                83,
+                "VENUSAUR",
+                "LEFTOVERS",
+                ("SUNNY_DAY", "GIGA_DRAIN", "SYNTHESIS", "SOLARBEAM"),
+            ),
+            (
+                85,
+                "MEW",
+                "LEFTOVERS",
+                ("SOFTBOILED", "PSYCHIC_M", "ICE_BEAM", "THUNDERBOLT"),
+            ),
+        ],
+    ),
 ]
 CATEGORIES = ("GYM", "E4", "RIVAL", "RED", "CHAMPION", "OAK")
 
@@ -64,11 +101,22 @@ CATEGORIES = ("GYM", "E4", "RIVAL", "RED", "CHAMPION", "OAK")
 def parse_parties(data):
     """{class name: [(name, [(level, species, item, [moves])])]} in party order."""
     a = data.asm
-    groups = [rest for w, rest in legality._statements(data.root / "data/trainers/party_pointers.asm")
-              if w == "dw"]
-    classes = [w_rest.split()[0] for w, w_rest in
-               legality._statements(data.root / "constants/trainer_constants.asm")
-               if w == "trainerclass"][1:]  # skip TRAINER_NONE
+    groups = [
+        rest
+        for w, rest in legality._statements(
+            data.root / "data/trainers/party_pointers.asm"
+        )
+        if w == "dw"
+    ]
+    classes = [
+        w_rest.split()[0]
+        for w, w_rest in legality._statements(
+            data.root / "constants/trainer_constants.asm"
+        )
+        if w == "trainerclass"
+    ][
+        1:
+    ]  # skip TRAINER_NONE
     assert len(groups) == len(classes), (len(groups), len(classes))
     by_label = dict(zip(groups, classes))
 
@@ -105,8 +153,11 @@ def parse_parties(data):
 
 def parse_dvs(data, classes):
     a = data.asm
-    rows = [[a.eval(x) for x in asmlib.split_args(rest)]
-            for w, rest in legality._statements(data.root / "data/trainers/dvs.asm") if w == "dn"]
+    rows = [
+        [a.eval(x) for x in asmlib.split_args(rest)]
+        for w, rest in legality._statements(data.root / "data/trainers/dvs.asm")
+        if w == "dn"
+    ]
     assert len(rows) >= len(classes), (len(rows), len(classes))
     return {c: ((r[0] << 4 | r[1]), (r[2] << 4 | r[3])) for c, r in zip(classes, rows)}
 
@@ -115,9 +166,11 @@ def build(data):
     a = data.asm
     parties, classes = parse_parties(data)
     dvs = parse_dvs(data, classes)
-    held = [a.eval(asmlib.split_args(rest)[1]) & 0xFF
-            for w, rest in legality._statements(data.root / "data/items/attributes.asm")
-            if w == "item_attribute"]
+    held = [
+        a.eval(asmlib.split_args(rest)[1]) & 0xFF
+        for w, rest in legality._statements(data.root / "data/items/attributes.asm")
+        if w == "item_attribute"
+    ]
     species_items = {a.sym[n] for n in boss_items.SPECIES_ITEMS}
     bosses = []
     for cat, cls, num, sent_name, label in BOSSES:
@@ -156,8 +209,14 @@ def build(data):
 
 def trainer_class_labels(data, classes):
     """Menu text for trainer classes 1..N, in TrainerPicPointers order."""
-    texts = [asmlib.unquote(rest).replace("\u2642", "M").replace("\u2640", "F").replace("<PKMN>", "PKMN")
-             for w, rest in legality._statements(data.root / "data/trainers/class_names.asm") if w == "li"]
+    texts = [
+        asmlib.unquote(rest)
+        .replace("\u2642", "M")
+        .replace("\u2640", "F")
+        .replace("<PKMN>", "PKMN")
+        for w, rest in legality._statements(data.root / "data/trainers/class_names.asm")
+        if w == "li"
+    ]
     if len(texts) != len(classes):
         raise SystemExit(f"class names {len(texts)} != classes {len(classes)}")
     bosses = defaultdict(list)
@@ -182,13 +241,16 @@ def trainer_class_labels(data, classes):
 
 
 def gen_header(data, n_bosses, n_classes):
-    return (gen_tables.header(data, "data/trainers/parties.asm, dvs.asm + boss_items.py")
-            + """#pragma once
+    return (
+        gen_tables.header(data, "data/trainers/parties.asm, dvs.asm + boss_items.py")
+        + """#pragma once
 
 #include <stdint.h>
 
 typedef enum {
-""" + "".join(f"    PB_BOSS_{c},\n" for c in CATEGORIES) + """    PB_NUM_BOSS_CATEGORIES,
+"""
+        + "".join(f"    PB_BOSS_{c},\n" for c in CATEGORIES)
+        + """    PB_NUM_BOSS_CATEGORIES,
 } PbBossCategory;
 
 typedef struct {
@@ -206,27 +268,39 @@ typedef struct {
     PbBossMon mon[6];
 } PbBoss;
 
-""" + f"#define PB_NUM_BOSSES {n_bosses}\n"
-            + "extern const PbBoss pb_bosses[PB_NUM_BOSSES];\n"
-            + f"#define PB_NUM_TRAINER_CLASSES {n_classes}\n"
-            + "/* TrainerPicPointers order, class id 1 at index 0. */\n"
-            + "extern const char* const pb_trainer_class_label[PB_NUM_TRAINER_CLASSES];\n")
+"""
+        + f"#define PB_NUM_BOSSES {n_bosses}\n"
+        + "extern const PbBoss pb_bosses[PB_NUM_BOSSES];\n"
+        + f"#define PB_NUM_TRAINER_CLASSES {n_classes}\n"
+        + "/* TrainerPicPointers order, class id 1 at index 0. */\n"
+        + "extern const char* const pb_trainer_class_label[PB_NUM_TRAINER_CLASSES];\n"
+    )
 
 
 def gen_c(data, bosses, labels):
-    out = [gen_tables.header(data, "data/trainers/parties.asm, dvs.asm + boss_items.py"),
-           '#include "pb_trainers.h"\n#include "pb_const.h"\n',
-           "const PbBoss pb_bosses[PB_NUM_BOSSES] = {"]
+    out = [
+        gen_tables.header(data, "data/trainers/parties.asm, dvs.asm + boss_items.py"),
+        '#include "pb_trainers.h"\n#include "pb_const.h"\n',
+        "const PbBoss pb_bosses[PB_NUM_BOSSES] = {",
+    ]
     moves = data.moves_by_id
     for cat, cls, num, sent, label, dv, mons, class_id in bosses:
-        out.append(f'    {{"{sent}", "{label}", PB_BOSS_{cat}, {class_id}, '
-                   f'{{0x{dv[0]:02X}, 0x{dv[1]:02X}}}, '
-                   f"{len(mons)}, {{ /* {cls} {num} */")
+        out.append(
+            f'    {{"{sent}", "{label}", PB_BOSS_{cat}, {class_id}, '
+            f"{{0x{dv[0]:02X}, 0x{dv[1]:02X}}}, "
+            f"{len(mons)}, {{ /* {cls} {num} */"
+        )
         for level, species, item, mv in mons:
             ms = ", ".join(moves[m - 1] if m else "0" for m in mv)
-            item_name = next(n for n, v in data.asm.sym.items()
-                             if v == item and data.asm.def_file.get(n) == "constants/item_constants.asm")
-            out.append(f"        {{{level}, {data.species[species - 1]}, {item_name}, {{{ms}}}}},")
+            item_name = next(
+                n
+                for n, v in data.asm.sym.items()
+                if v == item
+                and data.asm.def_file.get(n) == "constants/item_constants.asm"
+            )
+            out.append(
+                f"        {{{level}, {data.species[species - 1]}, {item_name}, {{{ms}}}}},"
+            )
         out.append("    }},")
     out.append("};")
     out.append("\nconst char* const pb_trainer_class_label[PB_NUM_TRAINER_CLASSES] = {")
@@ -246,12 +320,20 @@ def main():
     labels = trainer_class_labels(data, classes)
     stale = gen_tables.write_or_check(
         gen_tables.OUT,
-        {"pb_trainers.h": gen_header(data, len(bosses), len(labels)),
-         "trainers.c": gen_c(data, bosses, labels)},
-        args.check)
+        {
+            "pb_trainers.h": gen_header(data, len(bosses), len(labels)),
+            "trainers.c": gen_c(data, bosses, labels),
+        },
+        args.check,
+    )
     if args.check and stale:
         sys.exit(f"stale generated files: {stale}")
-    print(("checked" if args.check else "wrote"), "2 files;", "stale:" if stale else "no changes", *stale)
+    print(
+        ("checked" if args.check else "wrote"),
+        "2 files;",
+        "stale:" if stale else "no changes",
+        *stale,
+    )
 
 
 if __name__ == "__main__":

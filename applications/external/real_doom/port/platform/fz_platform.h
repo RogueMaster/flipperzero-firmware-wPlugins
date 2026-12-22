@@ -29,6 +29,8 @@ enum {
 // WAD file on the SD card: open returns its size (0 = missing)
 uint32_t fz_wad_open(void);
 void fz_wad_read(uint32_t pos, void* dest, uint16_t length);
+// tells the pager (PG_SetPins) of the WAD pages kept in the internal flash
+void fz_init_pins(void);
 
 // The save file (the game's slots and settings): length bytes at offset;
 // past its end a read gives zeros

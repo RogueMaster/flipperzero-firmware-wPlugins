@@ -11,6 +11,7 @@ Rules for random-team movepools:
   min_level(m); egg moves need EGG_HATCH_LEVEL.
 - Beat Up is never used (it desyncs even two real Game Boys).
 """
+
 import pathlib
 import re
 
@@ -27,8 +28,16 @@ BANNED_MOVES = ("BEAT_UP",)
 # The spec's expected excluded list at level 50; generators assert the computed
 # set matches.
 EXPECTED_EXCLUDED = (
-    "CATERPIE", "METAPOD", "WEEDLE", "KAKUNA", "MAGIKARP",
-    "DITTO", "UNOWN", "SMEARGLE", "DRAGONITE", "TYRANITAR",
+    "CATERPIE",
+    "METAPOD",
+    "WEEDLE",
+    "KAKUNA",
+    "MAGIKARP",
+    "DITTO",
+    "UNOWN",
+    "SMEARGLE",
+    "DRAGONITE",
+    "TYRANITAR",
 )
 
 
@@ -55,15 +64,23 @@ class Data:
         a = self.asm
         self.num_pokemon = a.sym["NUM_POKEMON"]
         self.num_moves = a.sym["NUM_ATTACKS"]
-        self.species = self._const_names("constants/pokemon_constants.asm", 1, self.num_pokemon)
-        self.moves_by_id = self._const_names("constants/move_constants.asm", 1, self.num_moves)
+        self.species = self._const_names(
+            "constants/pokemon_constants.asm", 1, self.num_pokemon
+        )
+        self.moves_by_id = self._const_names(
+            "constants/move_constants.asm", 1, self.num_moves
+        )
         self._parse_base_stats()
         self._parse_moves()
         self._parse_evos_attacks()
         self._parse_egg_moves()
         # names.asm continues past NUM_POKEMON with "?????"/"EGG" entries
-        self.species_names = self._parse_names("data/pokemon/names.asm", "dname")[: self.num_pokemon]
-        self.move_names = self._parse_names("data/moves/names.asm", "li")[: self.num_moves]
+        self.species_names = self._parse_names("data/pokemon/names.asm", "dname")[
+            : self.num_pokemon
+        ]
+        self.move_names = self._parse_names("data/moves/names.asm", "li")[
+            : self.num_moves
+        ]
         self._parse_growth_rates()
 
     # ---------- parsing ----------
@@ -81,8 +98,11 @@ class Data:
 
     def _parse_base_stats(self):
         a = self.asm
-        files = [rest.strip('"') for w, rest in _statements(self.root / "data/pokemon/base_stats.asm")
-                 if w == "INCLUDE"]
+        files = [
+            rest.strip('"')
+            for w, rest in _statements(self.root / "data/pokemon/base_stats.asm")
+            if w == "INCLUDE"
+        ]
         assert len(files) == self.num_pokemon, len(files)
         tm_moves = {}  # TMNUM -> move id
         for name, v in a.sym.items():
@@ -123,17 +143,30 @@ class Data:
                 # the move macro emits accuracy and effect chance as "<n> percent"
                 anim, effect, power, typ, pp = (a.eval(f[i]) for i in (0, 1, 2, 3, 5))
                 acc, chance = a.eval(f"{f[4]} percent"), a.eval(f"{f[6]} percent")
-                self.moves.append({"anim": anim, "effect": effect, "power": power,
-                                   "type": typ, "accuracy": acc, "pp": pp,
-                                   "effect_chance": chance})
+                self.moves.append(
+                    {
+                        "anim": anim,
+                        "effect": effect,
+                        "power": power,
+                        "type": typ,
+                        "accuracy": acc,
+                        "pp": pp,
+                        "effect_chance": chance,
+                    }
+                )
         assert len(self.moves) == self.num_moves, len(self.moves)
         for i, m in enumerate(self.moves):
             assert m["anim"] == i + 1, f"move {i + 1} animation {m['anim']} != id"
 
     def _parse_evos_attacks(self):
         a = self.asm
-        order = [rest for w, rest in _statements(self.root / "data/pokemon/evos_attacks_pointers.asm")
-                 if w == "dw"]
+        order = [
+            rest
+            for w, rest in _statements(
+                self.root / "data/pokemon/evos_attacks_pointers.asm"
+            )
+            if w == "dw"
+        ]
         assert len(order) == self.num_pokemon
         blocks = {}
         cur = None
@@ -143,7 +176,7 @@ class Data:
                 blocks[cur] = []
             elif word == "db" and cur:
                 blocks[cur].append([a.eval(x) for x in asmlib.split_args(rest)])
-        self.evos = []      # species index -> [(method, param, target)]
+        self.evos = []  # species index -> [(method, param, target)]
         self.learnset = []  # species index -> [(level, move)]
         for label in order:
             rows = blocks[label]
@@ -166,8 +199,11 @@ class Data:
 
     def _parse_egg_moves(self):
         a = self.asm
-        order = [rest for w, rest in _statements(self.root / "data/pokemon/egg_move_pointers.asm")
-                 if w == "dw"]
+        order = [
+            rest
+            for w, rest in _statements(self.root / "data/pokemon/egg_move_pointers.asm")
+            if w == "dw"
+        ]
         assert len(order) == self.num_pokemon, len(order)
         blocks, cur = {}, None
         for word, rest in _statements(self.root / "data/pokemon/egg_moves.asm"):
@@ -192,14 +228,16 @@ class Data:
         self.growth_rates = []
         for word, rest in _statements(self.root / "data/growth_rates.asm"):
             if word == "growth_rate":
-                self.growth_rates.append(tuple(a.eval(x) for x in asmlib.split_args(rest)))
+                self.growth_rates.append(
+                    tuple(a.eval(x) for x in asmlib.split_args(rest))
+                )
         assert len(self.growth_rates) == a.sym["NUM_GROWTH_RATES"]
 
     # ---------- derived ----------
     def exp_at_level(self, growth_rate, n):
         """data/growth_rates.asm: a/b*n^3 + c*n^2 + d*n - e (CalcExpAtLevel)."""
         num, den, c, d, e = self.growth_rates[growth_rate]
-        return (num * n ** 3) // den + c * n * n + d * n - e
+        return (num * n**3) // den + c * n * n + d * n - e
 
     def pre_evolutions(self, sid):
         """Species ids that evolve (directly or not) into sid, nearest first."""
@@ -243,7 +281,11 @@ class Data:
         a = self.asm
         best = 0
         for method, param, _ in self.evos[sid - 1]:
-            lvl = param if method in (a.sym["EVOLVE_LEVEL"], a.sym["EVOLVE_STAT"]) else NFE_STONE_TRADE_LEVEL
+            lvl = (
+                param
+                if method in (a.sym["EVOLVE_LEVEL"], a.sym["EVOLVE_STAT"])
+                else NFE_STONE_TRADE_LEVEL
+            )
             best = lvl if not best else min(best, lvl)
         return best
 
@@ -255,6 +297,7 @@ class Data:
         def add(mv, lvl):
             if mv not in banned and (mv not in out or lvl < out[mv]):
                 out[mv] = lvl
+
         for m in [sid] + self.pre_evolutions(sid):
             ml = self.min_level(m)
             for lvl, mv in self.learnset[m - 1]:

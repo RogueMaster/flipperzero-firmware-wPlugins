@@ -1,12 +1,12 @@
 #pragma once
 
 #define GB_MODEL_FAMILY_MASK 0xF00
-#define GB_MODEL_DMG_FAMILY 0x000
-#define GB_MODEL_MGB_FAMILY 0x100
-#define GB_MODEL_CGB_FAMILY 0x200
-#define GB_MODEL_GBP_BIT 0x20
-#define GB_MODEL_PAL_BIT 0x40
-#define GB_MODEL_NO_SFC_BIT 0x80
+#define GB_MODEL_DMG_FAMILY  0x000
+#define GB_MODEL_MGB_FAMILY  0x100
+#define GB_MODEL_CGB_FAMILY  0x200
+#define GB_MODEL_GBP_BIT     0x20
+#define GB_MODEL_PAL_BIT     0x40
+#define GB_MODEL_NO_SFC_BIT  0x80
 
 typedef enum {
     // GB_MODEL_DMG_0 = 0x000,

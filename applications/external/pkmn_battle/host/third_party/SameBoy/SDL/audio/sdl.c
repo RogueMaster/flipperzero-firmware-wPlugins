@@ -29,45 +29,38 @@ static SDL_AudioSpec want_aspec, have_aspec;
 static unsigned buffer_pos = 0;
 static GB_sample_t audio_buffer[AUDIO_BUFFER_SIZE];
 
-static bool _audio_is_playing(void)
-{
+static bool _audio_is_playing(void) {
     return SDL_GetAudioDeviceStatus(device_id) == SDL_AUDIO_PLAYING;
 }
 
-static void _audio_clear_queue(void)
-{
+static void _audio_clear_queue(void) {
     SDL_ClearQueuedAudio(device_id);
 }
 
-static void _audio_set_paused(bool paused)
-{
+static void _audio_set_paused(bool paused) {
     _audio_clear_queue();
     SDL_PauseAudioDevice(device_id, paused);
 }
 
-static unsigned _audio_get_frequency(void)
-{
+static unsigned _audio_get_frequency(void) {
     return have_aspec.freq;
 }
 
-static size_t _audio_get_queue_length(void)
-{
+static size_t _audio_get_queue_length(void) {
     return SDL_GetQueuedAudioSize(device_id) / sizeof(GB_sample_t);
 }
 
-static void _audio_queue_sample(GB_sample_t *sample)
-{
+static void _audio_queue_sample(GB_sample_t* sample) {
     audio_buffer[buffer_pos++] = *sample;
 
-    if (buffer_pos == AUDIO_BUFFER_SIZE) {
+    if(buffer_pos == AUDIO_BUFFER_SIZE) {
         buffer_pos = 0;
-        SDL_QueueAudio(device_id, (const void *)audio_buffer, sizeof(audio_buffer));
+        SDL_QueueAudio(device_id, (const void*)audio_buffer, sizeof(audio_buffer));
     }
 }
 
-static bool _audio_init(void)
-{
-    if (SDL_Init(SDL_INIT_AUDIO) != 0) {
+static bool _audio_init(void) {
+    if(SDL_Init(SDL_INIT_AUDIO) != 0) {
         printf("Failed to initialize SDL audio: %s", SDL_GetError());
         return false;
     }
@@ -78,32 +71,37 @@ static bool _audio_init(void)
     want_aspec.format = AUDIO_S16SYS;
     want_aspec.channels = 2;
     want_aspec.samples = 512;
-    
+
     SDL_version _sdl_version;
     SDL_GetVersion(&_sdl_version);
-    unsigned sdl_version = _sdl_version.major * 1000 + _sdl_version.minor * 100 + _sdl_version.patch;
-    
+    unsigned sdl_version =
+        _sdl_version.major * 1000 + _sdl_version.minor * 100 + _sdl_version.patch;
+
 #ifndef _WIN32
     /* SDL 2.0.5 on macOS and Linux introduced a bug where certain combinations of buffer lengths and frequencies
      fail to produce audio correctly. */
-    if (sdl_version >= 2005) {
+    if(sdl_version >= 2005) {
         want_aspec.samples = 2048;
     }
 #else
-    if (sdl_version < 2006) {
+    if(sdl_version < 2006) {
         /* Since WASAPI audio was introduced in SDL 2.0.6, we have to lower the audio frequency
          to 44100 because otherwise we would get garbled audio output.*/
         want_aspec.freq = 44100;
     }
 #endif
-    
-    device_id = SDL_OpenAudioDevice(0, 0, &want_aspec, &have_aspec, SDL_AUDIO_ALLOW_FREQUENCY_CHANGE | SDL_AUDIO_ALLOW_SAMPLES_CHANGE);
-    
+
+    device_id = SDL_OpenAudioDevice(
+        0,
+        0,
+        &want_aspec,
+        &have_aspec,
+        SDL_AUDIO_ALLOW_FREQUENCY_CHANGE | SDL_AUDIO_ALLOW_SAMPLES_CHANGE);
+
     return true;
 }
 
-static void _audio_deinit(void)
-{
+static void _audio_deinit(void) {
     _audio_set_paused(true);
     SDL_CloseAudioDevice(device_id);
 }

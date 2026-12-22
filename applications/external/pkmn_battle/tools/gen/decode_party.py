@@ -19,9 +19,24 @@ NAME_LEN, STRUCT_LEN, PARTY = 11, 48, 6
 DATA_LEN = NAME_LEN + 8 + 2 + PARTY * (STRUCT_LEN + 2 * NAME_LEN)  # 441
 PATCH_DATA_SIZE = 0xFC
 
-CHARS = {0x7F: " ", 0x9A: "(", 0x9B: ")", 0x9C: ":", 0x9D: ";", 0x9E: "[", 0x9F: "]",
-         0xE0: "'", 0xE3: "-", 0xE6: "?", 0xE7: "!", 0xE8: ".", 0xEF: "M", 0xF3: "/",
-         0xF4: ",", 0xF5: "F"}
+CHARS = {
+    0x7F: " ",
+    0x9A: "(",
+    0x9B: ")",
+    0x9C: ":",
+    0x9D: ";",
+    0x9E: "[",
+    0x9F: "]",
+    0xE0: "'",
+    0xE3: "-",
+    0xE6: "?",
+    0xE7: "!",
+    0xE8: ".",
+    0xEF: "M",
+    0xF3: "/",
+    0xF4: ",",
+    0xF5: "F",
+}
 CHARS.update({0x80 + i: chr(ord("A") + i) for i in range(26)})
 CHARS.update({0xA0 + i: chr(ord("a") + i) for i in range(26)})
 CHARS.update({0xF6 + i: chr(ord("0") + i) for i in range(10)})
@@ -67,13 +82,13 @@ def be(bs):
 def decode(data):
     lines = [f"trainer {gb_text(data[0:NAME_LEN])}"]
     count = data[NAME_LEN]
-    pid = be(data[NAME_LEN + 8:NAME_LEN + 10])
+    pid = be(data[NAME_LEN + 8 : NAME_LEN + 10])
     lines += [f"id {pid}", f"count {count}"]
     mons = NAME_LEN + 10
     ots = mons + PARTY * STRUCT_LEN
     nicks = ots + PARTY * NAME_LEN
     for n in range(count):
-        m = data[mons + n * STRUCT_LEN: mons + (n + 1) * STRUCT_LEN]
+        m = data[mons + n * STRUCT_LEN : mons + (n + 1) * STRUCT_LEN]
         species = m[0]
         listed = data[NAME_LEN + 1 + n]
         lines.append(
@@ -87,7 +102,8 @@ def decode(data):
             f" moves {m[2]} {m[3]} {m[4]} {m[5]} pp {m[23]} {m[24]} {m[25]} {m[26]}"
             f" dvs {be(m[21:23])}"
             f" statexp {' '.join(str(be(m[11 + 2 * k:13 + 2 * k])) for k in range(5))}"
-            f" happiness {m[27]} status {m[32]}")
+            f" happiness {m[27]} status {m[32]}"
+        )
     return "\n".join(lines) + "\n"
 
 

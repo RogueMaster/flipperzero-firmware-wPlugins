@@ -17,52 +17,29 @@
 #include <gui/gui.h>
 #include <input/input.h>
 #include <storage/storage.h>
-#if defined FZ_RAM_BUILD
-#include <bt/bt_service/bt.h>
-#include <dialogs/dialogs.h>
 #include <flipper_application/plugins/plugin_manager.h>
 #include <loader/firmware_api/firmware_api.h>
-#endif
 
 #include "../../platform/fz_graymap.h"
 #include "../fz_api.h"
 #include "calibration.h"
-#include "flash_install.h"
 #include "gray_display.h"
 #include "sound.h"
 #include "rawsd.h"
 #include "fzwad.h"
 #include "wadconv.h"
-#include "ui.h"
+#include "ui.h" // (ui_logo_small_read)
 #include "ui_res.h"
 #include "menu_draw.h"
-#if defined FZ_RAM_BUILD
-#include <gui/elements.h>
-#endif
-
-#if defined FZ_RAM_BUILD
-// no sector reads in the RAM build (rawsd.c's code and buffers do not fit
-// beside the engine): the WAD through the file API
-#define rawsd_open(path, file, why, why_size) (snprintf((why), (why_size), "RAM build"), false)
-#define rawsd_read(pos, dest, length)         false
-#define rawsd_close() \
-    do {              \
-    } while(0)
-#endif
+#include "setup_plugin.h"
 
 #define TAG "Doom"
 
 #if defined FZ_RAM_BUILD
 // the RAM build (fap_ram): the engine image read into heap blocks each game
 #define ENGINE_FILE APP_ASSETS_PATH("engine_ram.bin")
-#else
-#define ENGINE_FILE APP_ASSETS_PATH("engine.bin")
 #endif
-// exists while the engine is being written to flash: if the Flipper is reset
-// meanwhile, the next start rewrites it without reading the flash first
-#define INSTALL_MARKER EXT_PATH("apps_data/flipper_doom/installing")
-#define WAD_FILE       FZWAD_PATH // made from the player's doom1.wad
-#define FZ_LUM_BYTES   FZ_LUM_SIZE
+#define WAD_FILE FZWAD_PATH // made from the player's doom1.wad
 
 // The engine's RAM block and zone are reserved early, right after the app's
 // own small allocations. The zone is made of as many pieces of the heap as it
@@ -97,7 +74,8 @@ typedef struct {
     GrayDisplay* display;
     GrayConfig gray;
     uint8_t lum_to_level[64];
-    uint8_t* frame; // GRAY_FRAME_SIZE
+    uint8_t* frame; // GRAY_FRAME_SIZE, the one on the screen
+    uint16_t pin_count; // the WAD's pages in flash
 
     FuriMutex* text_mutex;
     char lines[4][32];
@@ -122,6 +100,7 @@ typedef struct {
 #if defined FZ_RAM_BUILD
     uint8_t* engine_code; // the RAM build: the engine's code segment
     fz_ram_image_header_t ram_hdr;
+    bool bt_was_on; // turned off for the game
 #endif
     void* zone_base[ZONE_PIECES];
     uint32_t zone_bytes[ZONE_PIECES];
@@ -131,8 +110,9 @@ typedef struct {
     char engine_message[96]; // the last line the engine logged (its error, if it failed)
     Sound* sound;
     FuriMutex* wad_lock; // app->wad is shared with the sound thread
-    void* ui_scratch; // UI_SCRATCH bytes while a menu or splash is up (NULL: none)
-    bool ui_scratch_malloced;
+#if !defined FZ_RAM_BUILD
+    fz_image_header_t hdr; // the engine in flash
+#endif
 } DoomApp;
 
 static DoomApp* app; // the engine calls the api without a context
@@ -140,8 +120,7 @@ static DoomApp* app; // the engine calls the api without a context
 // Trace to the SD card, closed after every line so it survives a crash.
 static void write_run_log(DoomApp* a, const char* text);
 
-void trace(const char* fmt, ...) // also used by flash_install.c
-{
+static void trace(const char* fmt, ...) {
     char line[96];
     va_list args;
     va_start(args, fmt);
@@ -215,84 +194,6 @@ static void show_text(DoomApp* a, const char* l0, const char* l1, const char* l2
     gray_display_set_overlay(a->display, text_overlay, a);
 }
 
-// Memory for the screens: the zone's first piece while the engine is not
-// running, else the heap for a moment (when the zone could not be reserved).
-static Ui* ui_begin(DoomApp* a) {
-    if(!ui_res_loaded()) return NULL; // no Doom graphics yet: text screens
-    if(!a->ui_scratch) {
-        if(a->zone_pieces && a->zone_bytes[0] >= UI_SCRATCH)
-            a->ui_scratch = a->zone_base[0];
-        else if(memmgr_heap_get_max_free_block() > UI_SCRATCH + HEAP_RESERVE) {
-            a->ui_scratch = malloc(UI_SCRATCH);
-            a->ui_scratch_malloced = true;
-        } else
-            return NULL;
-    }
-    gray_display_set_overlay(a->display, NULL, NULL);
-    return ui_open(a->ui_scratch, a->storage, &a->gray);
-}
-
-static void ui_end(DoomApp* a, Ui* ui) {
-    if(ui) ui_close(ui);
-    if(a->ui_scratch_malloced) free(a->ui_scratch);
-    a->ui_scratch = NULL;
-    a->ui_scratch_malloced = false;
-}
-
-// The Doom logo on white, a status line and, with permille >= 0, a progress bar.
-static void show_splash(DoomApp* a, const char* status, int permille) {
-    if(permille < 0) trace("splash: %s", status);
-    Ui* ui = ui_begin(a);
-    if(!ui) {
-        show_text(a, "Doom", status, "", "");
-        return;
-    }
-    ui_clear(ui);
-    ui_logo(ui, (128 - 123) / 2, 0);
-    if(permille < 0) trace("splash: logo drawn");
-    if(permille >= 0) {
-        ui_text_center(ui, 49, status);
-        ui_progress(ui, 14, 58, 100, permille);
-    } else
-        ui_text_center(ui, 56, status);
-    ui_present(ui, a->frame, true);
-    ui_end(a, ui);
-}
-
-#if defined FZ_RAM_BUILD
-// The end of the level (FZ_EXIT_LEVEL_DONE): where the whole game is.
-static void level_done_overlay(Canvas* canvas, void* context) {
-    UNUSED(context);
-    canvas_set_color(canvas, ColorBlack);
-    canvas_set_font(canvas, FontPrimary);
-    canvas_draw_str_aligned(canvas, 64, 1, AlignCenter, AlignTop, "Level complete!");
-    canvas_set_font(canvas, FontSecondary);
-    canvas_draw_str_aligned(canvas, 64, 14, AlignCenter, AlignTop, "The whole episode, music");
-    canvas_draw_str_aligned(canvas, 64, 23, AlignCenter, AlignTop, "and saves: Real DOOM (full)");
-    canvas_draw_str_aligned(canvas, 64, 32, AlignCenter, AlignTop, "github.com/HedgDifuse/");
-    canvas_draw_str_aligned(canvas, 64, 41, AlignCenter, AlignTop, "flipper-doom");
-    elements_button_center(canvas, "OK");
-}
-
-static void level_done(DoomApp* a) {
-    memset(a->frame, 0, GRAY_FRAME_SIZE);
-    gray_display_set_overlay(a->display, level_done_overlay, NULL);
-    furi_message_queue_reset(a->input);
-    // a press begun here only: the exit switch is pressed with Back (use),
-    // its release must not close the screen at once
-    InputEvent e;
-    InputKey pressed = InputKeyMAX;
-    while(true) {
-        furi_check(furi_message_queue_get(a->input, &e, FuriWaitForever) == FuriStatusOk);
-        if(e.type == InputTypePress) pressed = e.key;
-        if(e.type == InputTypeShort && e.key == pressed &&
-           (e.key == InputKeyOk || e.key == InputKeyBack))
-            break;
-    }
-    gray_display_set_overlay(a->display, NULL, NULL);
-}
-#endif
-
 static InputKey wait_key(DoomApp* a) {
     InputEvent e;
     while(true) {
@@ -305,63 +206,6 @@ static void wait_back(DoomApp* a) {
     while(wait_key(a) != InputKeyBack) {
     }
 }
-
-#if defined FZ_RAM_BUILD
-// The RAM build and Bluetooth: a phone app's session takes ~8 KB of the heap,
-// and more as the phone asks for things, which runs the firmware out of
-// memory in play. On, it is turned off for the game when the player says OK
-// (the phone is let go, no advertising), and back on at the end; false: the
-// player would rather leave.
-static bool bluetooth_off_for_game(bool* was_on) {
-    *was_on = false;
-    if(!furi_hal_bt_is_active()) return true; // off in the settings
-    DialogsApp* dialogs = furi_record_open(RECORD_DIALOGS);
-    DialogMessage* message = dialog_message_alloc();
-    dialog_message_set_header(message, "Bluetooth is on", 64, 2, AlignCenter, AlignTop);
-    dialog_message_set_text(
-        message,
-        "Doom needs its memory:\nOK turns it off\nuntil you quit",
-        64,
-        32,
-        AlignCenter,
-        AlignCenter);
-    dialog_message_set_buttons(message, "Exit", "OK", NULL);
-    const DialogMessageButton button = dialog_message_show(dialogs, message);
-    dialog_message_free(message);
-    furi_record_close(RECORD_DIALOGS);
-    if(button != DialogMessageButtonCenter) return false;
-    Bt* bt = furi_record_open(RECORD_BT);
-    bt_disconnect(bt); // the phone's session closed, no advertising
-    furi_record_close(RECORD_BT);
-    *was_on = true;
-    return true;
-}
-
-static void bluetooth_back_on(bool was_on) {
-    if(was_on) furi_hal_bt_start_advertising();
-}
-
-// The RAM build's screen calibration, a plugin (calib_plugin.c) loaded only
-// for it, before the game takes the memory: on the first start (no
-// display.conf), or when Left is pressed in the second the start offers it.
-static bool start_screen(DoomApp* a, bool calibrated) {
-    bool play = true; // (no plugin: straight to the game, as before it had a screen)
-    PluginManager* plugins =
-        plugin_manager_alloc(CALIB_PLUGIN_APPID, CALIB_PLUGIN_API, firmware_api_interface);
-    if(plugin_manager_load_single(plugins, CALIB_PLUGIN_PATH) == PluginManagerErrorNone) {
-        static const CalibrationHost host = {
-            .set_config = gray_display_set_config,
-            .set_overlay = gray_display_set_overlay,
-            .actual_rate = gray_display_actual_rate,
-        };
-        const CalibrationPluginApi* api = plugin_manager_get_ep(plugins, 0);
-        furi_message_queue_reset(a->input);
-        play = api->start(&host, a->display, a->frame, &a->gray, a->input, a->storage, calibrated);
-    }
-    plugin_manager_free(plugins);
-    return play;
-}
-#endif
 
 // The engine's blocks did not fit: the heap is too full or in too many
 // pieces after other apps, and a restart of the Flipper is what frees it.
@@ -509,23 +353,32 @@ static uint16_t api_buttons(void) {
     return buttons | (quit ? FZ_QUIT_REQUESTED : 0);
 }
 
-// The display thread reads the frame while the engine writes it: a torn
-// subframe now and then is invisible next to the flicker it already hides.
-static uint8_t* api_frame_lock(void) {
-    return app->frame;
-}
-
+#if !defined FZ_RAM_BUILD
 // The game's main menu's logo: read when it shows, freed a second after it
 // went (the game started)
 static uint8_t* menu_logo;
 static uint32_t menu_logo_frame;
+#endif
 
-static void api_frame_unlock(void) {
+// The whole frame at once: the display thread, which may take it at any
+// moment, waits the ~50 us, so a subframe is never half of one frame, half of
+// the next. (Two frames in turn cost the page cache 4 KB.)
+static void api_frame_show(const uint8_t* frame) {
+    uint32_t* to = (uint32_t*)app->frame;
+    const uint32_t* from = (const uint32_t*)frame;
+    const int32_t lock = furi_kernel_lock();
+    for(uint32_t n = GRAY_FRAME_SIZE / 16; n; n--, to += 4, from += 4) {
+        const uint32_t a = from[0], b = from[1], c = from[2], d = from[3];
+        to[0] = a, to[1] = b, to[2] = c, to[3] = d;
+    }
+    furi_kernel_restore_lock(lock);
     app->engine_frames++;
+#if !defined FZ_RAM_BUILD
     if(menu_logo && app->engine_frames - menu_logo_frame > 35) {
         free(menu_logo);
         menu_logo = NULL;
     }
+#endif
     // heartbeat: if the game ever hangs, the last line shows where it was
     // (every 100 frames: each line costs an SD write)
     if(app->engine_frames % 100 == 0) {
@@ -554,8 +407,30 @@ static void api_music(uint8_t song, uint8_t looping) {
     sound_music(app->sound, song, looping);
 }
 
-// The save file, opened for each access (saving and loading are rare): a
-// read past its end gives zeros, a write past it fills the gap with zeros.
+#if defined FZ_RAM_BUILD
+// no menu, and no room for the game's messages (their font)
+static void api_menu(uint8_t* frame, const fz_menu_t* menu) {
+    UNUSED(frame);
+    UNUSED(menu);
+}
+
+// nor saves (reads as an empty file) or the menu's volumes
+static void api_save_read(uint32_t offset, void* dest, uint16_t length) {
+    UNUSED(offset);
+    memset(dest, 0, length);
+}
+
+static void api_save_write(uint32_t offset, const void* src, uint16_t length) {
+    UNUSED(offset);
+    UNUSED(src);
+    UNUSED(length);
+}
+
+static void api_set_volumes(uint8_t effects, uint8_t music) {
+    UNUSED(effects);
+    UNUSED(music);
+}
+#else
 static void api_menu(uint8_t* frame, const fz_menu_t* menu) {
     if(menu->logo && !menu_logo) {
         menu_logo = malloc(MENU_LOGO_BYTES);
@@ -564,13 +439,19 @@ static void api_menu(uint8_t* frame, const fz_menu_t* menu) {
     if(menu->logo) menu_logo_frame = app->engine_frames;
     menu_draw(frame, app->gray.period, menu, menu->logo ? menu_logo : NULL);
 }
+static fz_api_t* engine_api; // the engine's window, for what changes while it runs
 
 static void api_set_volumes(uint8_t effects, uint8_t music) {
+    // (the menu reads the volumes back from here to step them)
+    engine_api->volume_effects = effects;
+    engine_api->volume_music = music;
     const SoundConfig config = {.effects = effects, .music = music};
     sound_set_config(app->sound, config);
     sound_config_save(app->storage, config);
 }
 
+// The save file, opened for each access (saving and loading are rare): a
+// read past its end gives zeros, a write past it fills the gap with zeros.
 static void api_save_read(uint32_t offset, void* dest, uint16_t length) {
     memset(dest, 0, length);
     File* f = storage_file_alloc(app->storage);
@@ -599,6 +480,7 @@ static void api_save_write(uint32_t offset, const void* src, uint16_t length) {
     storage_file_close(f);
     storage_file_free(f);
 }
+#endif
 
 static void api_log(const char* message) {
     FURI_LOG_I("DoomEngine", "%s", message);
@@ -688,73 +570,6 @@ static bool ram_image_load(DoomApp* a) {
     __ISB();
     return ok;
 }
-#else
-static void install_progress(void* context, uint32_t done, uint32_t total) {
-    show_splash(context, "INSTALLING ENGINE", total ? done * 1000 / total : 0);
-}
-
-// Make sure the engine in flash matches engine.bin with the WAD's light table
-// in it; install it if needed.
-static bool ensure_engine(DoomApp* a, fz_image_header_t* hdr) {
-    File* file = storage_file_alloc(a->storage);
-    bool ok = false;
-    const char* error = NULL;
-    uint8_t* lum = malloc(FZ_LUM_BYTES);
-
-    if(!fzwad_read_lump(a->storage, "FZLUM", lum, FZ_LUM_BYTES)) {
-        show_text(a, "Doom", "FZDOOM.WAD is missing", "or from an older version", "Back: exit");
-        wait_back(a);
-    } else if(!storage_file_open(file, ENGINE_FILE, FSAM_READ, FSOM_OPEN_EXISTING)) {
-        show_text(a, "Doom", "engine.bin is missing", "Reinstall the app", "Back: exit");
-        wait_back(a);
-    } else {
-        const bool interrupted = storage_file_exists(a->storage, INSTALL_MARKER);
-        write_run_log(a, "");
-        trace("engine check, interrupted install: %d", interrupted);
-        switch(flash_image_check(file, hdr, !interrupted, lum)) {
-        case FlashImageOk:
-            ok = true;
-            break;
-        case FlashImageBadFile:
-            show_text(a, "Doom", "engine.bin is damaged", "or for another version", "Back: exit");
-            wait_back(a);
-            break;
-        case FlashImageMissing:
-            if(!flash_gap_is_free(&error)) {
-                show_text(a, "Cannot install", error, "Free flash may be in use", "Back: exit");
-                wait_back(a);
-                break;
-            }
-            while(furi_hal_bt_is_active() && !a->quit) {
-                show_text(
-                    a,
-                    "Engine update",
-                    "Goes to flash once.",
-                    "Turn Bluetooth OFF,",
-                    "then come back here");
-                furi_delay_ms(500);
-            }
-            if(a->quit) break;
-            {
-                File* marker = storage_file_alloc(a->storage);
-                storage_file_open(marker, INSTALL_MARKER, FSAM_WRITE, FSOM_CREATE_ALWAYS);
-                storage_file_free(marker);
-            }
-            ok = flash_image_install(file, hdr, lum, install_progress, a, &error);
-            if(ok) storage_simply_remove(a->storage, INSTALL_MARKER);
-            trace("install %s, marker removed", ok ? "ok" : error);
-            if(!ok) {
-                show_text(a, "Install failed", error, "", "Back: exit");
-                wait_back(a);
-            }
-            break;
-        }
-    }
-    storage_file_free(file);
-    free(lum);
-    return ok;
-}
-
 #endif // FZ_RAM_BUILD
 
 // the log starts over when the app starts; later games from the menu append
@@ -770,12 +585,10 @@ static void write_run_log(DoomApp* a, const char* text) {
     storage_file_free(f);
 }
 
-static int
-    run_engine(DoomApp* a, const fz_image_header_t* hdr, uint8_t map, uint8_t skill, uint8_t slot) {
+static int run_engine(DoomApp* a, uint8_t map, uint8_t skill, uint8_t slot) {
     write_run_log(a, a->reserve_log);
 #if defined FZ_RAM_BUILD
     // the engine image into its blocks, from the SD card, each game
-    UNUSED(hdr);
     if(!a->engine_code || !a->engine_mem || (!a->zone_pieces && ZONE_MIN)) {
         not_enough_memory(a);
         return 0;
@@ -795,6 +608,7 @@ static int
         a->ram_hdr.reloc_count,
         furi_get_tick() - load_start);
 #else
+    const fz_image_header_t* hdr = &a->hdr;
     if(!a->engine_mem || ((hdr->ram_size + 15) & ~15U) != a->engine_ram) {
         not_enough_memory(a);
         return 0;
@@ -816,8 +630,10 @@ static int
         memmgr_get_free_heap(),
         memmgr_heap_get_max_free_block());
 
-    fz_build_lum_to_level(a->lum_to_level, a->gray.period, a->gray.gamma);
     static fz_api_t api;
+#if !defined FZ_RAM_BUILD
+    engine_api = &api;
+#endif
     api.version = FZ_API_VERSION;
     api.malloc = api_malloc;
     api.free = api_free;
@@ -832,8 +648,13 @@ static int
     api.delay_ms = api_delay_ms;
     api.buttons = api_buttons;
     api.buttons_pressed = api_buttons_pressed;
-    api.frame_lock = api_frame_lock;
-    api.frame_unlock = api_frame_unlock;
+    api.frame_show = api_frame_show;
+#if !defined FZ_RAM_BUILD
+    api.pin_pages = (const uint16_t*)(FZ_IMAGE_ADDRESS + hdr->pins_offset);
+    api.pin_data =
+        (const uint8_t*)(FZ_IMAGE_ADDRESS + hdr->pins_offset + FZ_PIN_TABLE(hdr->pin_count));
+    api.pin_count = a->pin_count;
+#endif
     api.gray_period = a->gray.period;
     api.lum_to_level = a->lum_to_level;
     api.start_map = map;
@@ -869,8 +690,10 @@ static int
 #else
     int result = call_engine(&api, hdr->entry, ram + hdr->got_offset);
 #endif
+#if !defined FZ_RAM_BUILD
     free(menu_logo);
     menu_logo = NULL;
+#endif
 
     uint32_t build_us, commit_us, spin_us, late_max_us, late_count,
         seconds = (furi_get_tick() - started) / furi_kernel_get_tick_frequency();
@@ -886,7 +709,7 @@ static int
         commit_us,
         spin_us);
     trace(
-        "late subframes: %lu over 1 ms, worst %lu us; WAD reads %lu",
+        "late subframes: %lu too late, worst %lu us; WAD reads %lu",
         late_count,
         late_max_us,
         a->wad_reads);
@@ -921,15 +744,6 @@ static void release_engine_memory(DoomApp* a) {
 // Reserve the engine's RAM block and the zone pieces before the firmware
 // gets to fragment the heap further.
 static void reserve_engine_memory(DoomApp* a) {
-#if !defined FZ_RAM_BUILD
-    fz_image_header_t hdr = {0};
-    File* f = storage_file_alloc(a->storage);
-    if(storage_file_open(f, ENGINE_FILE, FSAM_READ, FSOM_OPEN_EXISTING))
-        storage_file_read(f, &hdr, sizeof(hdr));
-    storage_file_free(f);
-    if(hdr.magic != FZ_IMAGE_MAGIC) return;
-#endif
-
     const size_t free_heap = memmgr_get_free_heap(), block = memmgr_heap_get_max_free_block();
 #if defined FZ_RAM_BUILD
     // the code segment first, into the largest block; then the RAM segment
@@ -959,7 +773,7 @@ static void reserve_engine_memory(DoomApp* a) {
         return;
     }
 #else
-    const size_t ram = (hdr.ram_size + 15) & ~15U;
+    const size_t ram = (a->hdr.ram_size + 15) & ~15U;
     int len = snprintf(
         a->reserve_log,
         sizeof(a->reserve_log),
@@ -995,8 +809,71 @@ static void reserve_engine_memory(DoomApp* a) {
 #endif
 }
 
+// The setup plugin (setup_plugin.h): what comes before the game (first), the
+// calibration alone, or the RAM version's end screen; the splash left up.
+// Only while the engine's memory is not reserved. False: no game.
+typedef enum {
+    SetupFirst,
+    SetupCalibrate,
+    SetupLevelDone,
+} SetupJob;
+
+static bool run_setup(DoomApp* a, SetupJob job, const char* splash) {
+    bool ok = false;
+    PluginManager* plugins =
+        plugin_manager_alloc(SETUP_PLUGIN_APPID, SETUP_PLUGIN_API, firmware_api_interface);
+    const PluginManagerError loaded = plugin_manager_load_single(plugins, SETUP_PLUGIN_PATH);
+    if(loaded == PluginManagerErrorNone) {
+        Setup* s = malloc(sizeof(Setup));
+        *s = (Setup){
+            .set_config = gray_display_set_config,
+            .set_overlay = gray_display_set_overlay,
+            .set_stripe = gray_display_set_stripe,
+            .shift = gray_display_shift,
+            .restart = gray_display_restart,
+            .trace = trace,
+            .storage = a->storage,
+            .display = a->display,
+            .frame = a->frame,
+            .input = a->input,
+            .splash = splash,
+            .first = job == SetupFirst,
+            .calibrate = job == SetupCalibrate,
+            .level_done = job == SetupLevelDone,
+            .raw_reads = !storage_file_exists(a->storage, RAWSD_OFF),
+            .gray = a->gray,
+        };
+        const SetupPluginApi* api = plugin_manager_get_ep(plugins, 0);
+        furi_message_queue_reset(a->input);
+        ok = api->run(s);
+        a->gray = s->gray;
+        memcpy(a->lum_to_level, s->lum_to_level, sizeof(a->lum_to_level));
+#if defined FZ_RAM_BUILD
+        if(s->bt_was_on) a->bt_was_on = true;
+#endif
+        if(ok && job == SetupFirst) {
+#if !defined FZ_RAM_BUILD
+            a->hdr = s->hdr;
+            a->pin_count = s->pin_count;
+#endif
+            rawsd_use(&s->raw);
+        }
+        free(s);
+    }
+    plugin_manager_free(plugins);
+    if(loaded != PluginManagerErrorNone) {
+        trace("setup plugin not loaded (%d)", loaded);
+        show_text(a, "Doom", "The setup did not load", "Reinstall the app", "Back: exit");
+        wait_back(a);
+    }
+    return ok;
+}
+
 // the heap at each step of the start, in the firmware's log: what the app's
 // parts take before the engine's blocks are reserved
+#if defined FZ_RAM_BUILD
+#define LOG_HEAP(step)
+#else
 #define LOG_HEAP(step)                \
     FURI_LOG_I(                       \
         TAG,                          \
@@ -1004,6 +881,7 @@ static void reserve_engine_memory(DoomApp* a) {
         step,                         \
         memmgr_get_free_heap(),       \
         memmgr_heap_get_max_free_block())
+#endif
 
 int32_t doom_app(void* p) {
     UNUSED(p);
@@ -1017,19 +895,9 @@ int32_t doom_app(void* p) {
     app->input_sub = furi_pubsub_subscribe(app->input_events, input_callback, app);
     app->gui = furi_record_open(RECORD_GUI);
 
-#if defined FZ_RAM_BUILD
-    bool bt_was_on = false;
-    const bool bt_ok = bluetooth_off_for_game(&bt_was_on);
-#else
-    const bool bt_ok = true;
-#endif
-
     // FZDOOM.WAD from the player's doom1.wad, the first time: before the
     // gray screen and the sound take their memory
-    if(!bt_ok || !wadconv_ensure(app->storage, app->gui)) {
-#if defined FZ_RAM_BUILD
-        bluetooth_back_on(bt_was_on);
-#endif
+    if(!wadconv_ensure(app->storage, app->gui)) {
         furi_record_close(RECORD_STORAGE);
         furi_record_close(RECORD_GUI);
         furi_pubsub_unsubscribe(app->input_events, app->input_sub);
@@ -1043,34 +911,26 @@ int32_t doom_app(void* p) {
     LOG_HEAP("after the WAD check");
     app->frame = malloc(GRAY_FRAME_SIZE); // after the conversion, which needs the memory
     memset(app->frame, 0, GRAY_FRAME_SIZE);
-    bool calibrated = gray_config_load(app->storage, &app->gray);
-    if(!calibrated) app->gray = GRAY_CONFIG_DEFAULT;
+    app->gray = GRAY_CONFIG_DEFAULT;
     app->display = gray_display_start(app->gui, app->frame, app->gray);
     LOG_HEAP("after the display");
-#if defined FZ_RAM_BUILD
-    if(!start_screen(app, calibrated)) { // Back on the start screen: leave
-        gray_display_stop(app->display);
-        furi_record_close(RECORD_STORAGE);
-        furi_record_close(RECORD_GUI);
-        furi_pubsub_unsubscribe(app->input_events, app->input_sub);
-        furi_record_close(RECORD_INPUT_EVENTS);
-        furi_message_queue_free(app->input);
-        furi_mutex_free(app->text_mutex);
-        free(app->frame);
-        bluetooth_back_on(bt_was_on);
-        free(app);
-        return 0;
-    }
-#endif
+    // before the lasting allocations, so that what it took is one block again
+    write_run_log(app, "");
+    bool benchmark = storage_file_exists(app->storage, BENCHMARK);
+    const bool ready = run_setup(app, SetupFirst, benchmark ? "BENCHMARK" : "LOADING...");
+    LOG_HEAP("after the setup");
     app->wad_lock = furi_mutex_alloc(FuriMutexTypeNormal);
     app->sound = sound_start(app->storage, sound_config_load(app->storage));
     LOG_HEAP("after the sound");
-    reserve_engine_memory(app); // after the small allocations, before anything else
+#if !defined FZ_RAM_BUILD
+    ui_res_load(app->storage, FZWAD_PATH); // the menu's font, if FZDOOM.WAD has it
+#endif
+    if(ready) reserve_engine_memory(app); // after the small allocations, before anything else
 #if defined FZ_RAM_BUILD
     // the RAM build: the sound player's thread and buffers (~2.5 KB) only
     // when the engine's blocks and the least zone fit beside them; else the
     // game without sound (a cable in, an app before)
-    if(!app->engine_code && app->ram_hdr.magic == FZ_RAM_IMAGE_MAGIC &&
+    if(ready && !app->engine_code && app->ram_hdr.magic == FZ_RAM_IMAGE_MAGIC &&
        sound_config(app->sound).effects) {
         sound_stop(app->sound);
         app->sound = sound_start(app->storage, (SoundConfig){.effects = 0, .music = 0});
@@ -1080,51 +940,36 @@ int32_t doom_app(void* p) {
 #endif
     LOG_HEAP("after the reserve");
 
-    ui_res_load(app->storage, FZWAD_PATH); // the Doom graphics, if FZDOOM.WAD has them
-    show_splash(app, "LOADING...", -1);
-    fz_image_header_t hdr;
 #if defined FZ_RAM_BUILD
-    memset(&hdr, 0, sizeof(hdr));
-    if(app->ram_hdr.magic != FZ_RAM_IMAGE_MAGIC) {
+    if(!ready) {
+    } else if(app->ram_hdr.magic != FZ_RAM_IMAGE_MAGIC) {
         show_text(
             app, "Doom", "engine_ram.bin is missing", "or for another version", "Back: exit");
         wait_back(app);
     } else {
 #else
-    if(ensure_engine(app, &hdr)) {
+    if(ready) {
 #endif
-#if !defined FZ_RAM_BUILD
-        if(!calibrated)
-            calibration_run(app->display, app->frame, &app->gray, app->input, app->storage);
-#endif
-
-        trace("engine ready");
         app->wad = storage_file_alloc(app->storage);
         if(!storage_file_open(app->wad, WAD_FILE, FSAM_READ, FSOM_OPEN_EXISTING)) {
             show_text(app, "Doom", "FZDOOM.WAD is missing", "", "Back: exit");
             wait_back(app);
         } else {
             sound_set_wad(app->sound, app->wad, app->wad_lock);
+#if !defined FZ_RAM_BUILD
             ui_res_use_file(app->wad, app->wad_lock);
-            if(!storage_file_exists(app->storage, RAWSD_OFF)) {
-                char why[48];
-                const bool raw =
-                    rawsd_open("/apps_data/flipper_doom/FZDOOM.WAD", app->wad, why, sizeof(why));
-                trace("WAD sector reads: %s (%s)", raw ? "on" : "off", why);
-            }
+#endif
             trace("WAD open");
             // The game's own menu over its demo (the engine's title loop):
             // it starts games, loads them, and leaves to calibrate the
             // screen or to quit. A benchmark first if one is asked for.
-            bool benchmark = storage_file_exists(app->storage, BENCHMARK);
             int errors = 0;
             for(;;) {
-                show_splash(app, benchmark ? "BENCHMARK" : "LOADING...", -1);
 #if defined FZ_RAM_BUILD
                 // the RAM build's engine has no menu (FZ_LITE): E1M1 at once
-                const int result = run_engine(app, &hdr, benchmark ? 0 : 1, 3, 0);
+                const int result = run_engine(app, benchmark ? 0 : 1, 3, 0);
 #else
-                const int result = run_engine(app, &hdr, benchmark ? 0 : FZ_START_MENU, 3, 0);
+                const int result = run_engine(app, benchmark ? 0 : FZ_START_MENU, 3, 0);
 #endif
                 const char* fps = strstr(app->engine_message, "= ");
                 if(benchmark && strncmp(app->engine_message, "Timed ", 6) == 0 && fps) {
@@ -1134,14 +979,29 @@ int32_t doom_app(void* p) {
                         line, sizeof(line), "demo3: %.*s fps", (int)strcspn(fps + 2, " "), fps + 2);
                     show_text(app, "Benchmark", line, "details: last_run.txt", "Back: menu");
                     wait_back(app);
+                    show_text(app, "Doom", "LOADING...", "", "");
 #if !defined FZ_RAM_BUILD
                 } else if(result == FZ_EXIT_CALIBRATE) {
-                    calibration_run(
-                        app->display, app->frame, &app->gray, app->input, app->storage);
+                    // the plugin where the engine's memory was; the WAD
+                    // closed, for the plugin to read its pictures
+                    ui_res_use_file(NULL, NULL);
+                    sound_set_wad(app->sound, NULL, NULL);
+                    storage_file_close(app->wad);
+                    release_engine_memory(app);
+                    const bool tuned = run_setup(app, SetupCalibrate, "LOADING...");
+                    reserve_engine_memory(app);
+                    if(!tuned ||
+                       !storage_file_open(app->wad, WAD_FILE, FSAM_READ, FSOM_OPEN_EXISTING))
+                        break;
+                    sound_set_wad(app->sound, app->wad, app->wad_lock);
+                    ui_res_use_file(app->wad, app->wad_lock);
 #endif
 #if defined FZ_RAM_BUILD
                 } else if(result == FZ_EXIT_LEVEL_DONE) {
-                    level_done(app);
+                    sound_set_wad(app->sound, NULL, NULL);
+                    storage_file_close(app->wad);
+                    release_engine_memory(app);
+                    run_setup(app, SetupLevelDone, NULL);
                     break;
 #endif
                 } else if(result == 0 && !benchmark) {
@@ -1162,6 +1022,7 @@ int32_t doom_app(void* p) {
                         app, "Doom", line1, line2, ++errors < 2 ? "Back: menu" : "Back: exit");
                     wait_back(app);
                     if(errors >= 2) break;
+                    show_text(app, "Doom", "LOADING...", "", "");
                     benchmark = false;
                     continue;
                 }
@@ -1169,8 +1030,10 @@ int32_t doom_app(void* p) {
                 errors = 0;
             }
         }
-        rawsd_close();
+        rawsd_use(NULL);
+#if !defined FZ_RAM_BUILD
         ui_res_use_file(NULL, NULL);
+#endif
         sound_set_wad(app->sound, NULL, NULL);
         storage_file_free(app->wad);
     }
@@ -1187,7 +1050,7 @@ int32_t doom_app(void* p) {
     free(app->frame);
     release_engine_memory(app);
 #if defined FZ_RAM_BUILD
-    bluetooth_back_on(bt_was_on);
+    if(app->bt_was_on) furi_hal_bt_start_advertising();
 #endif
     free(app);
     return 0;

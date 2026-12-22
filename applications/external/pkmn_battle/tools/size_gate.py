@@ -37,21 +37,43 @@ def main():
     ap.add_argument("--section-limit", type=int, default=48, help="KiB per section")
     args = ap.parse_args()
     elf = pathlib.Path(args.elf) if args.elf else find_elf()
-    out = subprocess.run([str(find_tool()), "-B", str(elf)], check=True, capture_output=True, text=True).stdout
+    out = subprocess.run(
+        [str(find_tool()), "-B", str(elf)], check=True, capture_output=True, text=True
+    ).stdout
     text, data, bss = (int(x) for x in out.splitlines()[1].split()[:3])
     total = text + data + bss
-    print(f"{elf}: text {text}, data {data}, bss {bss}: {total} bytes "
-          f"({total / 1024:.1f} of {args.limit} KiB)")
+    print(
+        f"{elf}: text {text}, data {data}, bss {bss}: {total} bytes "
+        f"({total / 1024:.1f} of {args.limit} KiB)"
+    )
     if total > args.limit * 1024:
         sys.exit("over budget")
     # size -A lists every section; the allocated ones are those with a size
     # that size -B counts (code, rodata, data, bss), i.e. not debug info.
-    out = subprocess.run([str(find_tool()), "-A", str(elf)], check=True, capture_output=True, text=True).stdout
+    out = subprocess.run(
+        [str(find_tool()), "-A", str(elf)], check=True, capture_output=True, text=True
+    ).stdout
     over = False
     for line in out.splitlines():
         f = line.split()
-        if len(f) == 3 and f[0].startswith(".") and f[1].isdigit() and not f[0].startswith(
-                (".debug", ".ARM", ".comment", ".rel", ".fast", ".fap", ".gnu", ".note", ".stab")):
+        if (
+            len(f) == 3
+            and f[0].startswith(".")
+            and f[1].isdigit()
+            and not f[0].startswith(
+                (
+                    ".debug",
+                    ".ARM",
+                    ".comment",
+                    ".rel",
+                    ".fast",
+                    ".fap",
+                    ".gnu",
+                    ".note",
+                    ".stab",
+                )
+            )
+        ):
             size = int(f[1])
             print(f"  {f[0]}: {size} bytes ({size / 1024:.1f} KiB)")
             if size > args.section_limit * 1024:
