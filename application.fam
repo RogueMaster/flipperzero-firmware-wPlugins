@@ -6,12 +6,15 @@ App(
     cdefines=["APP_TEXT_EDITOR"],
     requires=[
         "gui",
+        "dialogs",
+        "storage",
     ],
-    stack_size=1 * 1024,
+    stack_size=3 * 1024,
     order=90,
     fap_icon="icons/text_editor_10px.png",
+    fap_icon_assets="icons",
     fap_category="Tools",
     fap_author="@Fortunate",
-    fap_version="1.0",
-    fap_description="Edit text files without a computer or smartphone.",
+    fap_version="2.0",
+    fap_description="View and edit text files, including HEX mode, without a computer or smartphone.",
 )
