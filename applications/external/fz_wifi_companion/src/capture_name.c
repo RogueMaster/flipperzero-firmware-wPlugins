@@ -2,9 +2,7 @@
 #include <stdio.h>
 #include <string.h>
 
-static bool leap(unsigned year) {
-    return year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
-}
+static bool leap(unsigned year) { return year % 4 == 0 && (year % 100 != 0 || year % 400 == 0); }
 static unsigned month_days(unsigned year, unsigned month) {
     static const unsigned days[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
     return days[month - 1] + (month == 2 && leap(year));
@@ -51,16 +49,16 @@ bool fw_utc_stamp(uint32_t utc, char stamp[FW_UTC_STAMP_SIZE]) {
         return false;
     unsigned year, month, day;
     date(utc, &year, &month, &day);
-    return snprintf(stamp, FW_UTC_STAMP_SIZE, "%04u%02u%02uT%02u%02u%02uZ", year, month,
-                    day, (unsigned)(utc % 86400u / 3600u), (unsigned)(utc % 3600u / 60u),
+    return snprintf(stamp, FW_UTC_STAMP_SIZE, "%04u%02u%02uT%02u%02u%02uZ", year, month, day,
+                    (unsigned)(utc % 86400u / 3600u), (unsigned)(utc % 3600u / 60u),
                     (unsigned)(utc % 60u)) == 16;
 }
 static bool safe(unsigned char c) {
-    return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
-           (c >= '0' && c <= '9') || c == '-' || c == '_';
+    return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-' ||
+           c == '_';
 }
-bool fw_capture_filename(char name[FW_FILENAME_MAX + 1], const char* ssid,
-                         const char* bssid, uint32_t utc, unsigned suffix) {
+bool fw_capture_filename(char name[FW_FILENAME_MAX + 1], const char* ssid, const char* bssid,
+                         uint32_t utc, unsigned suffix) {
     if(!name || suffix > 999999 || utc > FW_EPOCH_MAX)
         return false;
     char ap[33] = {0};
@@ -94,8 +92,11 @@ bool fw_capture_filename(char name[FW_FILENAME_MAX + 1], const char* ssid,
 }
 const char* fw_clock_source_name(FwClockSource source) {
     switch(source) {
-    case FwClockVilnius: return "flipper_rtc_europe_vilnius";
-    case FwClockSupplied: return "user_supplied";
-    default: return "elapsed_only";
+    case FwClockVilnius:
+        return "flipper_rtc_europe_vilnius";
+    case FwClockSupplied:
+        return "user_supplied";
+    default:
+        return "elapsed_only";
     }
 }

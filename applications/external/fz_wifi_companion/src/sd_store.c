@@ -48,15 +48,18 @@ bool fw_store_log_path(Storage* storage, char path[FW_LOG_PATH_SIZE]) {
     unsigned low = 0, high = 1;
     for(;;) {
         log_path(path, high);
-        if(!storage_common_exists(storage, path)) break;
+        if(!storage_common_exists(storage, path))
+            break;
         if(high == Last) {
             /* A stray high number must not force a scan of the dense prefix.
              * Walk back over the occupied tail to find a free upper bound. */
             while(--high) {
                 log_path(path, high);
-                if(!storage_common_exists(storage, path)) break;
+                if(!storage_common_exists(storage, path))
+                    break;
             }
-            if(!high) return false;
+            if(!high)
+                return false;
             low = 0;
             break;
         }
@@ -66,8 +69,10 @@ bool fw_store_log_path(Storage* storage, char path[FW_LOG_PATH_SIZE]) {
     while(high - low > 1) {
         unsigned mid = low + (high - low) / 2;
         log_path(path, mid);
-        if(storage_common_exists(storage, path)) low = mid;
-        else high = mid;
+        if(storage_common_exists(storage, path))
+            low = mid;
+        else
+            high = mid;
     }
     log_path(path, high);
     return true;
@@ -103,7 +108,8 @@ bool fw_store_open_budget(FwStore* s, const char* name, unsigned attempts) {
     if(!fw_store_directories(s->storage))
         return false;
     s->named_capture = s->automatic = false;
-    s->pcapng = !name || !*name || (strlen(name) >= 7 && !strcmp(name + strlen(name) - 7, ".pcapng"));
+    s->pcapng =
+        !name || !*name || (strlen(name) >= 7 && !strcmp(name + strlen(name) - 7, ".pcapng"));
     s->file_bytes = 0;
     memset(&s->ng, 0, sizeof(s->ng));
     s->ssid[0] = s->bssid[0] = 0;
@@ -111,7 +117,8 @@ bool fw_store_open_budget(FwStore* s, const char* name, unsigned attempts) {
     s->clock_source = FwClockElapsed;
     uint64_t total, free_space;
     if(storage_common_fs_info(s->storage, "/ext", &total, &free_space) != FSE_OK ||
-       free_space < (uint64_t)attempts * FW_BYTE_LIMIT * (s->pcapng ? 2u : 1u) + (s->pcapng ? 16384u : 4096u))
+       free_space < (uint64_t)attempts * FW_BYTE_LIMIT * (s->pcapng ? 2u : 1u) +
+                        (s->pcapng ? 16384u : 4096u))
         return false;
     if(name && *name) {
         if(!fw_filename(name))
@@ -144,13 +151,15 @@ bool fw_store_open_budget(FwStore* s, const char* name, unsigned attempts) {
     return true;
 }
 
-static bool automatic_paths(FwStore* s, const char* ssid, const char* bssid, uint32_t epoch, bool pcapng) {
+static bool automatic_paths(FwStore* s, const char* ssid, const char* bssid, uint32_t epoch,
+                            bool pcapng) {
     for(unsigned suffix = 0; suffix <= 999999; ++suffix) {
         char name[FW_FILENAME_MAX + 1];
         if(!fw_capture_filename(name, ssid, bssid, epoch, suffix))
             return false;
         if(pcapng) {
-            if(strlen(name) + 2 > FW_FILENAME_MAX) return false;
+            if(strlen(name) + 2 > FW_FILENAME_MAX)
+                return false;
             memcpy(name + strlen(name), "ng", 3);
         }
         paths(s, name);
@@ -199,9 +208,11 @@ static bool raw_write(void* ctx, const uint8_t* data, size_t size) {
     return true;
 }
 bool fw_store_write(FwStore* s, const uint8_t* data, size_t size) {
-    if(!s->pcapng) return raw_write(s, data, size) && storage_file_sync(s->file);
+    if(!s->pcapng)
+        return raw_write(s, data, size) && storage_file_sync(s->file);
     FwNg next = s->ng;
-    if(!fw_ng_chunk(&next, data, size, raw_write, s) || !storage_file_sync(s->file)) return false;
+    if(!fw_ng_chunk(&next, data, size, raw_write, s) || !storage_file_sync(s->file))
+        return false;
     s->ng = next;
     return true;
 }
@@ -211,20 +222,25 @@ static bool embed_metadata(FwStore* s) {
     if(ok) {
         uint64_t remaining = storage_file_size(metadata);
         FwNgSummary summary;
-        ok = remaining <= 16000 && fw_ng_summary_begin(&s->ng, (size_t)remaining, &summary, raw_write, s);
+        ok = remaining <= 16000 &&
+             fw_ng_summary_begin(&s->ng, (size_t)remaining, &summary, raw_write, s);
         uint8_t bytes[256];
         while(ok && remaining) {
             size_t n = remaining < sizeof(bytes) ? (size_t)remaining : sizeof(bytes);
             ok = storage_file_read(metadata, bytes, n) == n && raw_write(s, bytes, n);
             remaining -= n;
         }
-        if(ok) ok = fw_ng_summary_end(&summary, raw_write, s) &&
-                    storage_file_size(s->file) == s->file_bytes && storage_file_sync(s->file);
-        if(!storage_file_close(metadata)) ok = false;
+        if(ok)
+            ok = fw_ng_summary_end(&summary, raw_write, s) &&
+                 storage_file_size(s->file) == s->file_bytes && storage_file_sync(s->file);
+        if(!storage_file_close(metadata))
+            ok = false;
     }
     storage_file_free(metadata);
-    if(!storage_file_close(s->file)) ok = false;
-    if(ok) ok = storage_common_remove(s->storage, s->metadata_partial) == FSE_OK;
+    if(!storage_file_close(s->file))
+        ok = false;
+    if(ok)
+        ok = storage_common_remove(s->storage, s->metadata_partial) == FSE_OK;
     return ok;
 }
 
@@ -233,10 +249,14 @@ bool fw_store_finish(FwStore* s, const FwCaptureInfo* info) {
         return false;
     if(s->pcapng) {
         if(!s->ng.started || s->ng.remaining || s->ng.source_bytes != info->bytes ||
-           s->ng.records != info->records) return false;
-    } else if(storage_file_size(s->file) != info->bytes) return false;
-    if(storage_file_size(s->file) != s->file_bytes || !storage_file_sync(s->file)) return false;
-    if(!s->pcapng && !storage_file_close(s->file)) return false;
+           s->ng.records != info->records)
+            return false;
+    } else if(storage_file_size(s->file) != info->bytes)
+        return false;
+    if(storage_file_size(s->file) != s->file_bytes || !storage_file_sync(s->file))
+        return false;
+    if(!s->pcapng && !storage_file_close(s->file))
+        return false;
     /* Terminal-only captures learn the target during recorder preflight. Keep
      * the original partial path; publish under its BSSID if no AP was known. */
     if(s->automatic && !s->bssid[0] && !s->ssid[0] && fw_mac(info->bssid)) {
@@ -266,12 +286,14 @@ bool fw_store_finish(FwStore* s, const FwCaptureInfo* info) {
         "  \"exchange_validation\": \"%s\",\n",
         info->bssid, info->channel, (unsigned long)info->epoch,
         s->named_capture ? fw_clock_source_name(s->clock_source)
-                         : info->epoch ? "user_supplied" : "elapsed_only", (unsigned long)info->id,
-        (unsigned long)info->records, (unsigned long)info->bytes, (unsigned long)info->dropped,
-        info->reason, (unsigned long)info->eapol, (unsigned long)info->messages[0],
-        (unsigned long)info->messages[1], (unsigned long)info->messages[2],
-        (unsigned long)info->messages[3], (unsigned long)info->traffic_attempt,
-        (unsigned long)info->traffic_limit, info->deauth_requested ? "true" : "false",
+        : info->epoch    ? "user_supplied"
+                         : "elapsed_only",
+        (unsigned long)info->id, (unsigned long)info->records, (unsigned long)info->bytes,
+        (unsigned long)info->dropped, info->reason, (unsigned long)info->eapol,
+        (unsigned long)info->messages[0], (unsigned long)info->messages[1],
+        (unsigned long)info->messages[2], (unsigned long)info->messages[3],
+        (unsigned long)info->traffic_attempt, (unsigned long)info->traffic_limit,
+        info->deauth_requested ? "true" : "false",
         info->traffic_attempt ? "sd_packets" : "not_tracked",
         info->indicator_client[0] ? info->indicator_client : "none", info->indicator_mask,
         fw_validation_name(info->validation.state));
@@ -288,18 +310,23 @@ bool fw_store_finish(FwStore* s, const FwCaptureInfo* info) {
                 char management[24] = "null";
                 if(profile->management_present)
                     snprintf(management, sizeof(management), "[%u,%u,%u,%u]",
-                        profile->management[0], profile->management[1], profile->management[2], profile->management[3]);
-                count = snprintf(json, sizeof(s->scratch->buffer),
-                    "  \"security_profile\": {\"protocol\": \"RSN\", \"akm\": \"PSK\", "
-                    "\"pairwise_cipher\": \"%s\", \"group_cipher\": \"%s\", "
-                    "\"descriptor_type\": %u, \"descriptor_version\": %u, "
-                    "\"client_pmf\": \"%s\", \"group_management_cipher\": %s},\n",
-                    fw_cipher_name(profile->pairwise), fw_cipher_name(profile->group),
-                    profile->descriptor_type, profile->descriptor_version,
-                    profile->pmf == 3 ? "required" : profile->pmf == 2 ? "capable" : "disabled",
-                    management);
+                             profile->management[0], profile->management[1], profile->management[2],
+                             profile->management[3]);
+                count =
+                    snprintf(json, sizeof(s->scratch->buffer),
+                             "  \"security_profile\": {\"protocol\": \"RSN\", \"akm\": \"PSK\", "
+                             "\"pairwise_cipher\": \"%s\", \"group_cipher\": \"%s\", "
+                             "\"descriptor_type\": %u, \"descriptor_version\": %u, "
+                             "\"client_pmf\": \"%s\", \"group_management_cipher\": %s},\n",
+                             fw_cipher_name(profile->pairwise), fw_cipher_name(profile->group),
+                             profile->descriptor_type, profile->descriptor_version,
+                             profile->pmf == 3   ? "required"
+                             : profile->pmf == 2 ? "capable"
+                                                 : "disabled",
+                             management);
             } else {
-                count = snprintf(json, sizeof(s->scratch->buffer), "  \"security_profile\": null,\n");
+                count =
+                    snprintf(json, sizeof(s->scratch->buffer), "  \"security_profile\": null,\n");
             }
             ok = count > 0 && (size_t)count < sizeof(s->scratch->buffer) &&
                  storage_file_write(metadata, json, (size_t)count) == (size_t)count;
@@ -320,7 +347,8 @@ bool fw_store_finish(FwStore* s, const FwCaptureInfo* info) {
                 "\"peer_record\": %lu,\n"
                 "  \"peer_message\": %u, \"timestamp_alignment\": \"%s\",\n  \"attempts\": [",
                 ssid_hex, s->ssid[0] ? "\"menu_scan\"" : "null", s->name, utc_json,
-                s->named_capture && s->clock_source == FwClockVilnius ? "\"Europe/Vilnius\"" : "null",
+                s->named_capture && s->clock_source == FwClockVilnius ? "\"Europe/Vilnius\""
+                                                                      : "null",
                 info->validation.attempt, (unsigned long)info->validation.m2_record,
                 (unsigned long)info->validation.peer_record, info->validation.peer_message,
                 info->traffic_attempt ? "flipper_capture_start_ms" : "board_elapsed");
@@ -350,7 +378,8 @@ bool fw_store_finish(FwStore* s, const FwCaptureInfo* info) {
     if(!ok)
         return false;
     if(s->pcapng) {
-        if(!embed_metadata(s)) return false;
+        if(!embed_metadata(s))
+            return false;
     } else if(storage_common_rename(s->storage, s->metadata_partial, s->metadata) != FSE_OK)
         return false;
     /* Publish capture last. FAT is not transactional: errors retain diagnostic files. */

@@ -7,10 +7,11 @@ void fw_hil_health(char text[FW_HIL_BODY_SIZE + 1], const char* revision, const 
     size_t length = strlen(revision);
     if(length >= 12 && length <= 40 && strspn(revision, "0123456789abcdef") == length &&
        (!strcmp(state, "clean") || !strcmp(state, "dirty")) && heap <= 999999) {
-        int written = snprintf(text, FW_HIL_BODY_SIZE + 1,
-                               "HIL git=%.12s src=%s tick=%010lu heap=%06lu",
-                               revision, state, (unsigned long)tick, (unsigned long)heap);
-        if(written == FW_HIL_BODY_SIZE) return;
+        int written =
+            snprintf(text, FW_HIL_BODY_SIZE + 1, "HIL git=%.12s src=%s tick=%010lu heap=%06lu",
+                     revision, state, (unsigned long)tick, (unsigned long)heap);
+        if(written == FW_HIL_BODY_SIZE)
+            return;
     }
     /* Archive builds can have unknown metadata. Fail explicitly in one packet. */
     snprintf(text, FW_HIL_BODY_SIZE + 1, "%-*s", FW_HIL_BODY_SIZE, "error: HIL health unavailable");
@@ -105,13 +106,16 @@ bool fw_pair(const char* line, const char* word, uint32_t id, uint32_t seq) {
 static bool chunk_number(const char** cursor, uint32_t max, uint32_t* value) {
     const char* p = *cursor;
     uint32_t n = 0;
-    if(*p < '0' || *p > '9') return false;
+    if(*p < '0' || *p > '9')
+        return false;
     while(*p >= '0' && *p <= '9') {
         uint32_t digit = (uint32_t)(*p++ - '0');
-        if(digit > max || n > (max - digit) / 10) return false;
+        if(digit > max || n > (max - digit) / 10)
+            return false;
         n = n * 10 + digit;
     }
-    if(*p != ' ') return false;
+    if(*p != ' ')
+        return false;
     *cursor = p + 1;
     *value = n;
     return true;
@@ -119,7 +123,8 @@ static bool chunk_number(const char** cursor, uint32_t max, uint32_t* value) {
 
 bool fw_chunk(const char* line, uint32_t id, uint32_t seq, uint8_t* data, size_t* size) {
     size_t line_size = 0;
-    while(line_size < FW_LINE_MAX && line[line_size]) ++line_size;
+    while(line_size < FW_LINE_MAX && line[line_size])
+        ++line_size;
     if(line_size == FW_LINE_MAX || strncmp(line, "DATA ", 5))
         return false;
     const char* p = line + 5;
@@ -151,8 +156,8 @@ bool fw_chunk(const char* line, uint32_t id, uint32_t seq, uint8_t* data, size_t
 bool fw_filename(const char* name) {
     size_t n = strlen(name);
     size_t extension = n >= 8 && !strcmp(name + n - 7, ".pcapng") ? 7 : 5;
-    if(n <= extension || n > FW_FILENAME_MAX ||
-       (extension == 5 && strcmp(name + n - 5, ".pcap"))) return false;
+    if(n <= extension || n > FW_FILENAME_MAX || (extension == 5 && strcmp(name + n - 5, ".pcap")))
+        return false;
     for(size_t i = 0; i < n - extension; ++i) {
         char c = name[i];
         if(!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') ||

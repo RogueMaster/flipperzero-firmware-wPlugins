@@ -2,8 +2,15 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-typedef enum { FwInfoUnknown, FwInfoBusy, FwInfoWaiting, FwInfoReady,
-               FwInfoUnsupported, FwInfoTimeout, FwInfoInvalid } FwInfoState;
+typedef enum {
+    FwInfoUnknown,
+    FwInfoBusy,
+    FwInfoWaiting,
+    FwInfoReady,
+    FwInfoUnsupported,
+    FwInfoTimeout,
+    FwInfoInvalid
+} FwInfoState;
 typedef struct {
     FwInfoState state;
     bool valid, pending;

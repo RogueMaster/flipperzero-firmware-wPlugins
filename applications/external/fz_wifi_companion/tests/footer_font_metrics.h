@@ -5,7 +5,10 @@
  * FontSecondary ASCII measurements from Flipper 1.5.1 u8g2_font_haxrcorp4089_tr.
  * Source: flipperdevices/flipperzero-firmware/lib/u8g2/u8g2_fonts.c.
  * Metrics only; tests require no SDK/font download. */
-static const struct { unsigned width, advance; int offset; } metrics[95] = {
+static const struct {
+    unsigned width, advance;
+    int offset;
+} metrics[95] = {
     {0, 2, 0}, /* 32 */
     {1, 2, 0}, /* 33 */
     {3, 4, 0}, /* 34 */

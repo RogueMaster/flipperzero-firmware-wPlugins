@@ -4,12 +4,34 @@
 
 #define FW_AUTO_SECONDS 60u
 #define FW_AUTO_DEADLINE_MS (2u * 60u * 60u * 1000u)
-typedef enum { FwAutoIdle, FwAutoWatch, FwAutoNext, FwAutoCapture, FwAutoStopping,
-               FwAutoSuccess, FwAutoIncomplete, FwAutoCancelled, FwAutoError } FwAutoPhase;
-typedef enum { FwAutoUntried, FwAutoTrying, FwAutoMiss, FwAutoFound,
-               FwAutoInterrupted, FwAutoFailed } FwAutoOutcome;
-typedef enum { FwAutoEndNone, FwAutoEndValid, FwAutoEndNoClients, FwAutoEndExhausted,
-               FwAutoEndIncomplete, FwAutoEndCancelled, FwAutoEndFault } FwAutoEnd;
+typedef enum {
+    FwAutoIdle,
+    FwAutoWatch,
+    FwAutoNext,
+    FwAutoCapture,
+    FwAutoStopping,
+    FwAutoSuccess,
+    FwAutoIncomplete,
+    FwAutoCancelled,
+    FwAutoError
+} FwAutoPhase;
+typedef enum {
+    FwAutoUntried,
+    FwAutoTrying,
+    FwAutoMiss,
+    FwAutoFound,
+    FwAutoInterrupted,
+    FwAutoFailed
+} FwAutoOutcome;
+typedef enum {
+    FwAutoEndNone,
+    FwAutoEndValid,
+    FwAutoEndNoClients,
+    FwAutoEndExhausted,
+    FwAutoEndIncomplete,
+    FwAutoEndCancelled,
+    FwAutoEndFault
+} FwAutoEnd;
 typedef struct {
     FwClient client;
     FwAutoOutcome outcome;

@@ -228,6 +228,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [NFC Seader v5.0 (By bettse)](https://github.com/bettse/seader)
 - Updated: [5Ghost Wifi Lab v3.0 (By pingequalab)](https://github.com/pingequalab/5ghost-wifi-lab)
 - Updated: [App Grid v2.0: Add Flow layout, selection markers and scrolling labels to the standalone app. (By Kookiejarz)](https://github.com/Kookiejarz/flipper-app-grid/commit/3d0c3d1ae9cbafb78da78ffa17a66bfda654cdef)
+- Added: [FZ WiFi Companion v0.35 (By securecodelabs)](https://github.com/securecodelabs/fz-wifi-companion) `Req: ESP32-S2 Wi-Fi Developer Board V1`
 
 <a name="release"></a>
 
@@ -851,6 +852,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Fujitsu AC v1.0 (By xMasterX)](https://github.com/xMasterX/flipper_ac) | `Infrared` |
 | [FuseZero v1.0 (By Marcopiiit)](https://github.com/skylovervibecoder/Flipper-Zero-FuseZero) - Four-city world clock | `Tools` |
 | [FZ nRF24 Jammer v1.4 (By W0rthlessS0ul)](https://github.com/W0rthlessS0ul/FZ_nRF24_jammer) | `GPIO/NRF24` |
+| [FZ WiFi Companion v0.35 (By securecodelabs)](https://github.com/securecodelabs/fz-wifi-companion) `Req: ESP32-S2 Wi-Fi Developer Board V1` | `GPIO/ESP32` |
 | [FZReader v1.0 (By leptopt1los)](https://github.com/Leptopt1los/fzreader) - EPUB reader with Latin and Cyrillic support | `Tools` |
 | [Gas Sensor v0.1 (By iancohee)](https://github.com/iancohee/gas_sensor_fap) `Req: BME680 / SGP30` | `GPIO/Sensors` |
 | [Gatekeeper v1.1 (By enexis1337)](https://github.com/enexis1337/Gatekeeper) - USB password manager | `USB` |

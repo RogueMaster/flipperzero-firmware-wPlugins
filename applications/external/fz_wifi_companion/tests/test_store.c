@@ -48,7 +48,8 @@ File* storage_file_alloc(Storage* s) {
 }
 void storage_file_free(File* f) {
     /* The SDK also closes failed-open handles when they are freed. */
-    if(f->open) storage_file_close(f);
+    if(f->open)
+        storage_file_close(f);
     CHECK(live_files > 0);
     --live_files;
     free(f);
@@ -79,10 +80,15 @@ bool storage_file_open(File* f, const char* path, FS_AccessMode access, FS_OpenM
     ++open_files;
     f->entry = NULL;
     f->offset = 0;
-    if(operation_fails()) return false;
+    if(operation_fails())
+        return false;
     if(access == FSAM_READ && mode == FSOM_OPEN_EXISTING) {
-        if(fail_open || !find(path)) return false;
-        f->entry = find(path); f->offset = 0; f->open = true; return true;
+        if(fail_open || !find(path))
+            return false;
+        f->entry = find(path);
+        f->offset = 0;
+        f->open = true;
+        return true;
     }
     CHECK(access == FSAM_WRITE && mode == FSOM_CREATE_NEW);
     if(fail_open || find(path))
@@ -115,16 +121,21 @@ size_t storage_file_write(File* f, const void* bytes, size_t size) {
 }
 size_t storage_file_read(File* f, void* data, size_t n) {
     CHECK(f->open);
-    if(fail_read || operation_fails()) return 0;
-    if(n > f->entry->length - f->offset) n = f->entry->length - f->offset;
-    memcpy(data, f->entry->data + f->offset, n); f->offset += n;
+    if(fail_read || operation_fails())
+        return 0;
+    if(n > f->entry->length - f->offset)
+        n = f->entry->length - f->offset;
+    memcpy(data, f->entry->data + f->offset, n);
+    f->offset += n;
     return n;
 }
 FS_Error storage_common_remove(Storage* s, const char* path) {
     (void)s;
-    if(fail_remove || operation_fails()) return FSE_ERROR;
+    if(fail_remove || operation_fails())
+        return FSE_ERROR;
     Entry* e = find(path);
-    if(!e) return FSE_NOT_EXIST;
+    if(!e)
+        return FSE_NOT_EXIST;
     e->path[0] = 0;
     return FSE_OK;
 }
@@ -147,7 +158,8 @@ FS_Error storage_common_fs_info(Storage* s, const char* p, uint64_t* total, uint
 }
 FS_Error storage_common_rename(Storage* s, const char* from, const char* to) {
     (void)s;
-    if(operation_fails()) return FSE_ERROR;
+    if(operation_fails())
+        return FSE_ERROR;
     ++renames;
     if(renames == fail_rename)
         return FSE_ERROR;
@@ -188,11 +200,14 @@ static void opened(FwStore* s) {
 static char* capture_metadata(FwStore* s) {
     Entry* e = find(s->pcapng ? s->path : s->metadata);
     CHECK(e != NULL);
-    if(!s->pcapng) return (char*)e->data;
+    if(!s->pcapng)
+        return (char*)e->data;
     const char* marker = "FZWIFI_META_V1\n";
-    for(size_t i=0;i+strlen(marker)<e->length;++i)
-        if(!memcmp(e->data+i,marker,strlen(marker))) return (char*)e->data+i+strlen(marker);
-    CHECK(false);return NULL;
+    for(size_t i = 0; i + strlen(marker) < e->length; ++i)
+        if(!memcmp(e->data + i, marker, strlen(marker)))
+            return (char*)e->data + i + strlen(marker);
+    CHECK(false);
+    return NULL;
 }
 static void named_captures(void) {
     FwStore s;
@@ -201,9 +216,11 @@ static void named_captures(void) {
     FwCaptureInfo named_info = info;
     named_info.epoch = epoch;
     strcpy(named_info.bssid, "CC:32:E5:68:88:3F");
-    uint8_t data[24] = {0xd4,0xc3,0xb2,0xa1,2,0,4,0,0,0,0,0,0,0,0,0,15,9,0,0,127,0,0,0};
+    uint8_t data[24] = {0xd4, 0xc3, 0xb2, 0xa1, 2,  0, 4, 0, 0,   0, 0, 0,
+                        0,    0,    0,    0,    15, 9, 0, 0, 127, 0, 0, 0};
     init(&s);
-    CHECK(fw_store_open_capture(&s, NULL, 1, "TP-Link_883F", named_info.bssid, epoch, FwClockVilnius));
+    CHECK(fw_store_open_capture(&s, NULL, 1, "TP-Link_883F", named_info.bssid, epoch,
+                                FwClockVilnius));
     CHECK(!strcmp(s.name, expected));
     CHECK(!fw_store_open_capture(&s, NULL, 1, "other", NULL, epoch, FwClockSupplied));
     CHECK(!strcmp(s.name, expected));
@@ -218,7 +235,8 @@ static void named_captures(void) {
     CHECK(strstr(json, "\"timestamp_anchor\": \"flipper_rtc_europe_vilnius\""));
     CHECK(strstr(json, "\"clock_timezone\": \"Europe/Vilnius\""));
     CHECK(strstr(json, "\"filename\": \"TP-Link_883F_20261025T143012Z.pcapng\""));
-    CHECK(fw_store_open_capture(&s, NULL, 1, "tp-link_883f", named_info.bssid, epoch, FwClockVilnius));
+    CHECK(fw_store_open_capture(&s, NULL, 1, "tp-link_883f", named_info.bssid, epoch,
+                                FwClockVilnius));
     CHECK(!strcmp(s.name, "tp-link_883f_20261025T143012Z_000001.pcapng"));
     cleanup(&s);
 
@@ -226,14 +244,17 @@ static void named_captures(void) {
     const char* extensions[] = {"", ".partial", ".json", ".json.partial"};
     for(unsigned i = 0; i < 4; ++i) {
         init(&s);
-        snprintf(entries[count++].path, sizeof(entries[0].path), FW_CAPTURES "/%s%s", expected, extensions[i]);
-        CHECK(fw_store_open_capture(&s, NULL, 1, "TP-Link_883F", named_info.bssid, epoch, FwClockVilnius));
+        snprintf(entries[count++].path, sizeof(entries[0].path), FW_CAPTURES "/%s%s", expected,
+                 extensions[i]);
+        CHECK(fw_store_open_capture(&s, NULL, 1, "TP-Link_883F", named_info.bssid, epoch,
+                                    FwClockVilnius));
         CHECK(!strcmp(s.name, "TP-Link_883F_20261025T143012Z_000001.pcapng"));
         cleanup(&s);
     }
     init(&s);
     available = 6u * FW_BYTE_LIMIT + 16384;
-    CHECK(fw_store_open_capture(&s, NULL, 3, "ABCDEFGHIJKLMNOPQRSTUVWXYZ012345", named_info.bssid, epoch, FwClockVilnius));
+    CHECK(fw_store_open_capture(&s, NULL, 3, "ABCDEFGHIJKLMNOPQRSTUVWXYZ012345", named_info.bssid,
+                                epoch, FwClockVilnius));
     char original[FW_FILENAME_MAX + 1];
     strcpy(original, s.name);
     CHECK(fw_store_write(&s, data, sizeof(data)));
@@ -247,7 +268,8 @@ static void named_captures(void) {
     cleanup(&s);
 
     init(&s);
-    CHECK(fw_store_open_capture(&s, "manual.pcap", 1, "AP", named_info.bssid, epoch, FwClockSupplied));
+    CHECK(fw_store_open_capture(&s, "manual.pcap", 1, "AP", named_info.bssid, epoch,
+                                FwClockSupplied));
     CHECK(!strcmp(s.name, "manual.pcap"));
     CHECK(fw_store_write(&s, data, sizeof(data)));
     CHECK(fw_store_finish(&s, &named_info));
@@ -297,18 +319,21 @@ static void auto_reports(void) {
     a.ap.channel = 1;
     strcpy(a.ap.ssid, "Lab\"\\\n");
     strcpy(a.ap.mac, "02:00:00:00:00:01");
-    init(&s); fw_auto_report_init(&r, &storage, &scratch);
+    init(&s);
+    fw_auto_report_init(&r, &storage, &scratch);
     CHECK(fw_auto_report_open(&r, &a));
     CHECK(strstr(r.path, "20261025T143012Z_auto.txt"));
     CHECK(!fw_auto_report_open(&r, &a));
     CHECK(fw_auto_report_save(&r, &a, false));
     CHECK(!find(r.path) && find(r.partial) && find(r.json_partial));
     CHECK(strstr((char*)find(r.json_partial)->data, "Lab\\u0022\\u005c\\u000a"));
-    a.phase = FwAutoSuccess; a.count = a.completed = a.saved = 1;
+    a.phase = FwAutoSuccess;
+    a.count = a.completed = a.saved = 1;
     a.clients[0].client = (FwClient){.tx = 32, .rssi = -30, .have_rssi = true};
     strcpy(a.clients[0].client.mac, "02:00:00:00:00:02");
     a.clients[0].outcome = FwAutoFound;
-    a.clients[0].mask = 15; a.clients[0].saved = true;
+    a.clients[0].mask = 15;
+    a.clients[0].saved = true;
     a.clients[0].validation = FwValidationPair;
     strcpy(a.clients[0].filename, "lab.pcap");
     strcpy(a.reason, "Handshake structure: valid");
@@ -325,66 +350,92 @@ static void auto_reports(void) {
     report_cleanup(&r, &s);
 
     /* Maximum table and escaped strings fit bounded serialization buffers. */
-    init(&s); fw_auto_report_init(&r, &storage, &scratch);
-    memset(a.ap.ssid, '"', 32); a.ap.ssid[32] = 0;
-    memset(a.reason, '\\', 63); a.reason[63] = 0;
+    init(&s);
+    fw_auto_report_init(&r, &storage, &scratch);
+    memset(a.ap.ssid, '"', 32);
+    a.ap.ssid[32] = 0;
+    memset(a.reason, '\\', 63);
+    a.reason[63] = 0;
     a.count = a.completed = 32;
     for(unsigned i = 0; i < 32; ++i) {
         a.clients[i] = a.clients[0];
         a.clients[i].client.age_ms = UINT64_MAX;
         a.clients[i].client.tx = a.clients[i].client.rx = UINT32_MAX;
         a.clients[i].bytes = a.clients[i].packets = a.clients[i].dropped = UINT32_MAX;
-        memset(a.clients[i].reason, '"', 63); a.clients[i].reason[63] = 0;
+        memset(a.clients[i].reason, '"', 63);
+        a.clients[i].reason[63] = 0;
     }
     CHECK(fw_auto_report_open(&r, &a));
     CHECK(fw_auto_report_save(&r, &a, true));
-    fixture = fopen(".tools/tests/auto-report-max.jsonl", "wb"); json = find(r.json_path);
+    fixture = fopen(".tools/tests/auto-report-max.jsonl", "wb");
+    json = find(r.json_path);
     CHECK(fixture && fwrite(json->data, 1, json->length, fixture) == json->length);
     CHECK(fclose(fixture) == 0);
     report_cleanup(&r, &s);
 
     for(unsigned failure = 0; failure < 6; ++failure) {
-        init(&s); fw_auto_report_init(&r, &storage, &scratch);
+        init(&s);
+        fw_auto_report_init(&r, &storage, &scratch);
         CHECK(fw_auto_report_open(&r, &a));
-        if(failure == 0) fail_write = true;
-        if(failure == 1) fail_sync = true;
-        if(failure == 2) fail_close = true;
-        if(failure == 3) fail_rename = 1;
-        if(failure == 4) fail_rename = 2;
-        if(failure == 5) strcpy(entries[count++].path, r.path);
+        if(failure == 0)
+            fail_write = true;
+        if(failure == 1)
+            fail_sync = true;
+        if(failure == 2)
+            fail_close = true;
+        if(failure == 3)
+            fail_rename = 1;
+        if(failure == 4)
+            fail_rename = 2;
+        if(failure == 5)
+            strcpy(entries[count++].path, r.path);
         CHECK(!fw_auto_report_save(&r, &a, true));
         CHECK(find(r.partial));
         CHECK(find(r.json_partial) || find(r.json_path));
         CHECK(!storage_file_is_open(r.text) && !storage_file_is_open(r.json));
         report_cleanup(&r, &s);
     }
-    init(&s); fw_auto_report_init(&r, &storage, &scratch); fail_open = true;
-    CHECK(!fw_auto_report_open(&r, &a)); report_cleanup(&r, &s);
-    init(&s); fw_auto_report_init(&r, &storage, &scratch); fail_mkdir = true;
-    CHECK(!fw_auto_report_open(&r, &a)); report_cleanup(&r, &s);
+    init(&s);
+    fw_auto_report_init(&r, &storage, &scratch);
+    fail_open = true;
+    CHECK(!fw_auto_report_open(&r, &a));
+    report_cleanup(&r, &s);
+    init(&s);
+    fw_auto_report_init(&r, &storage, &scratch);
+    fail_mkdir = true;
+    CHECK(!fw_auto_report_open(&r, &a));
+    report_cleanup(&r, &s);
 }
 
 static void batch_reports(void) {
-    FwStore s; FwBatchReport r;
+    FwStore s;
+    FwBatchReport r;
     static FwBatch b;
     memset(&b, 0, sizeof(b));
-    b.phase = FwBatchNext; b.count = 32; b.epoch = 1792938612;
-    b.ap_limit_ms = FW_BATCH_AP_DEFAULT_MS; b.limit_ms = FW_BATCH_DEFAULT_MS;
+    b.phase = FwBatchNext;
+    b.count = 32;
+    b.epoch = 1792938612;
+    b.ap_limit_ms = FW_BATCH_AP_DEFAULT_MS;
+    b.limit_ms = FW_BATCH_DEFAULT_MS;
     memset(b.reason, '\\', sizeof(b.reason) - 1);
     for(unsigned i = 0; i < 32; ++i) {
         FwBatchEntry* e = &b.entries[i];
-        memset(e->ap.ssid, '"', 32); e->ap.ssid[32] = 0;
+        memset(e->ap.ssid, '"', 32);
+        e->ap.ssid[32] = 0;
         snprintf(e->ap.mac, sizeof(e->ap.mac), "02:00:00:00:00:%02X", i + 1);
-        e->ap.channel = 11; e->outcome = i < 2 ? FwBatchValid : FwBatchNotRun;
+        e->ap.channel = 11;
+        e->outcome = i < 2 ? FwBatchValid : FwBatchNotRun;
         strcpy(e->report, "AP_20261025T143012Z_auto.jsonl");
     }
-    init(&s); fw_batch_report_init(&r, &storage, &scratch);
+    init(&s);
+    fw_batch_report_init(&r, &storage, &scratch);
     CHECK(fw_batch_report_open(&r, &b));
     CHECK(!strcmp(r.path, FW_REPORTS "/batch_20261025T143012Z_0.txt"));
     CHECK(!fw_batch_report_open(&r, &b));
     CHECK(fw_batch_report_save(&r, &b, false));
     CHECK(find(r.partial) && find(r.json_partial) && !find(r.path));
-    b.phase = FwBatchStopped; b.completed = 2;
+    b.phase = FwBatchStopped;
+    b.completed = 2;
     CHECK(fw_batch_report_save(&r, &b, true));
     CHECK(find(r.path) && find(r.json_path) && !find(r.partial) && !find(r.json_partial));
     Entry* json = find(r.json_path);
@@ -395,59 +446,101 @@ static void batch_reports(void) {
     CHECK(strstr(r.path, "_1.txt"));
     report_cleanup(&r, &s);
     for(unsigned failure = 0; failure < 6; ++failure) {
-        init(&s); fw_batch_report_init(&r, &storage, &scratch); CHECK(fw_batch_report_open(&r, &b));
+        init(&s);
+        fw_batch_report_init(&r, &storage, &scratch);
+        CHECK(fw_batch_report_open(&r, &b));
         CHECK(fw_batch_report_save(&r, &b, false));
-        if(failure == 0) fail_write = true;
-        if(failure == 1) fail_sync = true;
-        if(failure == 2) fail_close = true;
-        if(failure == 3) fail_rename = 1;
-        if(failure == 4) fail_rename = 2;
-        if(failure == 5) strcpy(entries[count++].path, r.path); /* Race: never overwrite. */
+        if(failure == 0)
+            fail_write = true;
+        if(failure == 1)
+            fail_sync = true;
+        if(failure == 2)
+            fail_close = true;
+        if(failure == 3)
+            fail_rename = 1;
+        if(failure == 4)
+            fail_rename = 2;
+        if(failure == 5)
+            strcpy(entries[count++].path, r.path); /* Race: never overwrite. */
         CHECK(!fw_batch_report_save(&r, &b, true));
         CHECK(find(r.partial) && (!find(r.path) || failure == 5));
         CHECK(!storage_file_is_open(r.text) && !storage_file_is_open(r.json));
         report_cleanup(&r, &s);
     }
-    init(&s); fw_batch_report_init(&r, &storage, &scratch); fail_mkdir = true;
-    CHECK(!fw_batch_report_open(&r, &b)); report_cleanup(&r, &s);
-    init(&s); fw_batch_report_init(&r, &storage, &scratch); fail_open = true;
-    CHECK(!fw_batch_report_open(&r, &b)); report_cleanup(&r, &s);
-    init(&s); fw_batch_report_init(&r, &storage, &scratch); b.epoch = 0;
-    CHECK(fw_batch_report_open(&r, &b) && strstr(r.path, "utc-unset")); report_cleanup(&r, &s);
+    init(&s);
+    fw_batch_report_init(&r, &storage, &scratch);
+    fail_mkdir = true;
+    CHECK(!fw_batch_report_open(&r, &b));
+    report_cleanup(&r, &s);
+    init(&s);
+    fw_batch_report_init(&r, &storage, &scratch);
+    fail_open = true;
+    CHECK(!fw_batch_report_open(&r, &b));
+    report_cleanup(&r, &s);
+    init(&s);
+    fw_batch_report_init(&r, &storage, &scratch);
+    b.epoch = 0;
+    CHECK(fw_batch_report_open(&r, &b) && strstr(r.path, "utc-unset"));
+    report_cleanup(&r, &s);
 }
 static void pcapng_storage(void) {
-    uint8_t data[97] = {0xd4,0xc3,0xb2,0xa1,2,0,4,0,0,0,0,0,0,0,0,0,15,9,0,0,127,0,0,0};
-    data[32]=data[36]=57;data[42]=15;data[44]=0x2a;
-    uint8_t beacon[256]; CHECK(fixture_beacon(beacon)==42);memcpy(data+55,beacon,42);
-    for(unsigned failure=0;failure<8;++failure) {
-        FwStore s;init(&s);available=4000000;
-        CHECK(fw_store_open(&s,"test.pcapng") && s.pcapng);
-        CHECK(fw_store_write(&s,data,24));
-        CHECK(fw_store_write(&s,data+24,20));
-        CHECK(fw_store_write(&s,data+44,sizeof(data)-44));
-        CHECK(s.ng.source_bytes==97 && s.ng.records==1);
-        FwCaptureInfo capture=info;capture.bytes=97;capture.records=1;
-        fail_write=failure==1;fail_sync=failure==2;fail_close=failure==3;fail_rename=failure==4?1:0;
-        fail_read=failure==5;fail_remove=failure==6;fail_ng_append=failure==7;
-        CHECK(fw_store_finish(&s,&capture)==(failure==0));
-        CHECK((find(s.path)!=NULL)==(failure==0));
+    uint8_t data[97] = {0xd4, 0xc3, 0xb2, 0xa1, 2,  0, 4, 0, 0,   0, 0, 0,
+                        0,    0,    0,    0,    15, 9, 0, 0, 127, 0, 0, 0};
+    data[32] = data[36] = 57;
+    data[42] = 15;
+    data[44] = 0x2a;
+    uint8_t beacon[256];
+    CHECK(fixture_beacon(beacon) == 42);
+    memcpy(data + 55, beacon, 42);
+    for(unsigned failure = 0; failure < 8; ++failure) {
+        FwStore s;
+        init(&s);
+        available = 4000000;
+        CHECK(fw_store_open(&s, "test.pcapng") && s.pcapng);
+        CHECK(fw_store_write(&s, data, 24));
+        CHECK(fw_store_write(&s, data + 24, 20));
+        CHECK(fw_store_write(&s, data + 44, sizeof(data) - 44));
+        CHECK(s.ng.source_bytes == 97 && s.ng.records == 1);
+        FwCaptureInfo capture = info;
+        capture.bytes = 97;
+        capture.records = 1;
+        fail_write = failure == 1;
+        fail_sync = failure == 2;
+        fail_close = failure == 3;
+        fail_rename = failure == 4 ? 1 : 0;
+        fail_read = failure == 5;
+        fail_remove = failure == 6;
+        fail_ng_append = failure == 7;
+        CHECK(fw_store_finish(&s, &capture) == (failure == 0));
+        CHECK((find(s.path) != NULL) == (failure == 0));
         CHECK(!find(s.metadata));
         if(!failure) {
-            Entry* file=find(s.path);CHECK(file && file->length>97);
+            Entry* file = find(s.path);
+            CHECK(file && file->length > 97);
             CHECK(!find(s.partial) && !find(s.metadata_partial));
-            FILE* fixture=fopen(".tools/tests/sd-fixture.pcapng","wb");
-            CHECK(fixture && fwrite(file->data,1,file->length,fixture)==file->length);
-            CHECK(fclose(fixture)==0);
-        } else CHECK(find(s.partial));
+            FILE* fixture = fopen(".tools/tests/sd-fixture.pcapng", "wb");
+            CHECK(fixture && fwrite(file->data, 1, file->length, fixture) == file->length);
+            CHECK(fclose(fixture) == 0);
+        } else
+            CHECK(find(s.partial));
         cleanup(&s);
     }
-    FwStore s;init(&s);available=4000000;
-    CHECK(fw_store_open(&s,"failed.pcapng"));fail_sync=true;
-    CHECK(!fw_store_write(&s,data,24) && !s.ng.started);cleanup(&s);
-    init(&s);available=4000000;CHECK(fw_store_open(&s,"incomplete.pcapng"));
-    CHECK(fw_store_write(&s,data,24));CHECK(fw_store_write(&s,data+24,20));
-    FwCaptureInfo capture=info;capture.bytes=44;
-    CHECK(!fw_store_finish(&s,&capture) && find(s.partial) && !find(s.path));cleanup(&s);
+    FwStore s;
+    init(&s);
+    available = 4000000;
+    CHECK(fw_store_open(&s, "failed.pcapng"));
+    fail_sync = true;
+    CHECK(!fw_store_write(&s, data, 24) && !s.ng.started);
+    cleanup(&s);
+    init(&s);
+    available = 4000000;
+    CHECK(fw_store_open(&s, "incomplete.pcapng"));
+    CHECK(fw_store_write(&s, data, 24));
+    CHECK(fw_store_write(&s, data + 24, 20));
+    FwCaptureInfo capture = info;
+    capture.bytes = 44;
+    CHECK(!fw_store_finish(&s, &capture) && find(s.partial) && !find(s.path));
+    cleanup(&s);
 }
 
 /* Inject a failure at every open/write/sync/read/close/remove/rename operation
@@ -455,36 +548,56 @@ static void pcapng_storage(void) {
 static void pcapng_every_storage_operation(void) {
     unsigned operations = 0;
     for(unsigned fault = 0; fault <= operations; ++fault) {
-        FwStore s; init(&s); available = 7000000;
+        FwStore s;
+        init(&s);
+        available = 7000000;
         fault_operation = fault;
-        bool ok = fw_store_open_capture(&s, "fault-audit.pcapng", 3,
-            "Lab\"\\", "02:00:00:00:00:01", 1700000000, FwClockSupplied);
-        uint8_t global[24] = {0xd4,0xc3,0xb2,0xa1,2,0,4,0,0,0,0,0,0,0,0,0,15,9,0,0,127,0,0,0};
-        if(ok) ok = fw_store_write(&s, global, sizeof(global));
-        FwCaptureInfo capture = info; capture.epoch = 1700000000;
+        bool ok = fw_store_open_capture(&s, "fault-audit.pcapng", 3, "Lab\"\\", "02:00:00:00:00:01",
+                                        1700000000, FwClockSupplied);
+        uint8_t global[24] = {0xd4, 0xc3, 0xb2, 0xa1, 2,  0, 4, 0, 0,   0, 0, 0,
+                              0,    0,    0,    0,    15, 9, 0, 0, 127, 0, 0, 0};
+        if(ok)
+            ok = fw_store_write(&s, global, sizeof(global));
+        FwCaptureInfo capture = info;
+        capture.epoch = 1700000000;
         capture.traffic_attempt = capture.traffic_limit = 3;
         for(unsigned i = 0; i < 3 && ok; ++i) {
             uint8_t record[96] = {0};
-            record[0] = 0; record[1] = 0xf1; record[2] = 0x53; record[3] = 0x65;
-            record[4] = (uint8_t)(i + 1); record[8] = record[12] = 57;
-            record[18] = 15; record[20] = 0x2a;
-            uint8_t beacon[256]; size_t length = fixture_beacon(beacon);
-            CHECK(length == 42); memcpy(record + 31, beacon, length);
+            record[0] = 0;
+            record[1] = 0xf1;
+            record[2] = 0x53;
+            record[3] = 0x65;
+            record[4] = (uint8_t)(i + 1);
+            record[8] = record[12] = 57;
+            record[18] = 15;
+            record[20] = 0x2a;
+            uint8_t beacon[256];
+            size_t length = fixture_beacon(beacon);
+            CHECK(length == 42);
+            memcpy(record + 31, beacon, length);
             ok = fw_store_write(&s, record, 20) && fw_store_write(&s, record + 20, 53);
-            capture.records++; capture.bytes += 73;
-            capture.attempts[i] = (FwAttemptInfo){.id=i+1, .offset_ms=i*1000, .records=1, .bytes=73};
+            capture.records++;
+            capture.bytes += 73;
+            capture.attempts[i] =
+                (FwAttemptInfo){.id = i + 1, .offset_ms = i * 1000, .records = 1, .bytes = 73};
             strcpy(capture.attempts[i].reason, "timeout");
         }
-        if(ok) ok = fw_store_finish(&s, &capture);
+        if(ok)
+            ok = fw_store_finish(&s, &capture);
         if(!fault) {
-            CHECK(ok); operations = operation; CHECK(operations > 20);
-            Entry* entry = find(s.path); CHECK(entry && !find(s.metadata) && !find(s.partial));
+            CHECK(ok);
+            operations = operation;
+            CHECK(operations > 20);
+            Entry* entry = find(s.path);
+            CHECK(entry && !find(s.metadata) && !find(s.partial));
             FILE* file = fopen(".tools/tests/sd-multi-attempt.pcapng", "wb");
             CHECK(file && fwrite(entry->data, 1, entry->length, file) == entry->length);
             CHECK(!fclose(file));
         } else {
-            CHECK(!ok); CHECK(!find(s.path));
-            if(fault > 1) CHECK(find(s.partial));
+            CHECK(!ok);
+            CHECK(!find(s.path));
+            if(fault > 1)
+                CHECK(find(s.partial));
         }
         fault_operation = 0;
         cleanup(&s);
@@ -547,9 +660,10 @@ static void failed_capture_open_retry(void) {
          * teardown. A failed SDK open still requires an explicit close. */
         for(unsigned retry = 0; retry < 32; ++retry) {
             fail_open = true;
-            bool ok = mode == 0 ? fw_store_open(&s, "retry.pcapng")
-                : mode == 1 ? fw_store_open_budget(&s, "retry.pcapng", 3)
-                : fw_store_open_capture(&s, NULL, 3, "Retry", info.bssid, 0, FwClockElapsed);
+            bool ok = mode == 0   ? fw_store_open(&s, "retry.pcapng")
+                      : mode == 1 ? fw_store_open_budget(&s, "retry.pcapng", 3)
+                                  : fw_store_open_capture(&s, NULL, 3, "Retry", info.bssid, 0,
+                                                          FwClockElapsed);
             CHECK(!ok);
             CHECK(!storage_file_is_open(s.file));
             CHECK(!open_files && live_files == 1);
@@ -559,7 +673,8 @@ static void failed_capture_open_retry(void) {
         /* Rejecting an already-active capture must preserve its open file. */
         CHECK(!fw_store_open(&s, "other.pcapng"));
         CHECK(storage_file_is_open(s.file) && open_files == 1);
-        const uint8_t global[24] = {0xd4,0xc3,0xb2,0xa1,2,0,4,0,0,0,0,0,0,0,0,0,15,9,0,0,127,0,0,0};
+        const uint8_t global[24] = {0xd4, 0xc3, 0xb2, 0xa1, 2,  0, 4, 0, 0,   0, 0, 0,
+                                    0,    0,    0,    0,    15, 9, 0, 0, 127, 0, 0, 0};
         CHECK(fw_store_write(&s, global, sizeof(global)));
         CHECK(fw_store_finish(&s, &info));
         CHECK(find(s.path) && !open_files);
@@ -612,24 +727,28 @@ static void repeated_automation_storage(void) {
         count = operation = fault_operation = renames = 0;
         CHECK(fw_batch_report_open(&batch_report, &b));
         CHECK(fw_batch_report_save(&batch_report, &b, false));
-        if(cycle % 4 == 2) fault_operation = operation + 2; /* second report open */
+        if(cycle % 4 == 2)
+            fault_operation = operation + 2; /* second report open */
         bool opened_report = fw_auto_report_open(&auto_report, &a);
         fault_operation = 0;
         if(cycle % 4 == 2) {
             CHECK(!opened_report && open_files == 2);
             CHECK(fw_auto_report_open(&auto_report, &a)); /* reuse after failure */
-        } else CHECK(opened_report);
+        } else
+            CHECK(opened_report);
         CHECK(fw_auto_report_save(&auto_report, &a, false));
         CHECK(open_files == 4);
-        CHECK(fw_store_open_capture(&s, cycle % 2 ? "stress.pcapng" : "stress.pcap",
-              1, "Capture scratch", a.ap.mac, a.epoch, FwClockSupplied));
-        const uint8_t global[24] = {0xd4,0xc3,0xb2,0xa1,2,0,4,0,0,0,0,0,0,0,0,0,15,9,0,0,127,0,0,0};
+        CHECK(fw_store_open_capture(&s, cycle % 2 ? "stress.pcapng" : "stress.pcap", 1,
+                                    "Capture scratch", a.ap.mac, a.epoch, FwClockSupplied));
+        const uint8_t global[24] = {0xd4, 0xc3, 0xb2, 0xa1, 2,  0, 4, 0, 0,   0, 0, 0,
+                                    0,    0,    0,    0,    15, 9, 0, 0, 127, 0, 0, 0};
         CHECK(fw_store_write(&s, global, sizeof(global)));
         FwCaptureInfo capture = info;
         capture.epoch = a.epoch;
         CHECK(fw_store_finish(&s, &capture));
         CHECK(open_files == 4 && live_files == 5);
-        if(cycle % 4 == 3) fail_sync = true;
+        if(cycle % 4 == 3)
+            fail_sync = true;
         CHECK(fw_auto_report_save(&auto_report, &a, true) == (cycle % 4 != 3));
         fail_sync = false;
         CHECK(open_files == 2);
@@ -789,19 +908,26 @@ int main(void) {
     cleanup(&s);
     init(&s);
     {
-        FwAutoReport ar; FwAuto a = {0};
-        strcpy(a.ap.ssid, "LabAP"); strcpy(a.ap.mac, "02:00:00:00:00:01");
+        FwAutoReport ar;
+        FwAuto a = {0};
+        strcpy(a.ap.ssid, "LabAP");
+        strcpy(a.ap.mac, "02:00:00:00:00:01");
         fw_auto_report_init(&ar, NULL, &scratch);
         fail_open = true;
         CHECK(!fw_auto_report_open(&ar, &a));
         CHECK(!ar.path[0] && !ar.json_path[0] && !ar.partial[0] && !ar.json_partial[0]);
-        fw_auto_report_close(&ar); storage_file_free(ar.text); storage_file_free(ar.json);
-        FwBatchReport br; FwBatch b = {0};
+        fw_auto_report_close(&ar);
+        storage_file_free(ar.text);
+        storage_file_free(ar.json);
+        FwBatchReport br;
+        FwBatch b = {0};
         fw_batch_report_init(&br, NULL, &scratch);
         fail_open = true;
         CHECK(!fw_batch_report_open(&br, &b));
         CHECK(!br.path[0] && !br.json_path[0] && !br.partial[0] && !br.json_partial[0]);
-        fw_batch_report_close(&br); storage_file_free(br.text); storage_file_free(br.json);
+        fw_batch_report_close(&br);
+        storage_file_free(br.text);
+        storage_file_free(br.json);
         fail_open = false;
     }
     cleanup(&s);
@@ -812,8 +938,17 @@ int main(void) {
     CHECK(fw_store_open_budget(&s, NULL, 3));
     cleanup(&s);
     opened(&s);
-    traffic_info.validation = (FwValidationResult){.state = FwValidationPair, .m2_record = 4, .peer_record = 3, .attempt = 2, .peer_message = 1,
-        .profile = {.descriptor_type = 2, .descriptor_version = 2, .pairwise = 8, .group = 4, .akm = 2, .pmf = 2}};
+    traffic_info.validation = (FwValidationResult){.state = FwValidationPair,
+                                                   .m2_record = 4,
+                                                   .peer_record = 3,
+                                                   .attempt = 2,
+                                                   .peer_message = 1,
+                                                   .profile = {.descriptor_type = 2,
+                                                               .descriptor_version = 2,
+                                                               .pairwise = 8,
+                                                               .group = 4,
+                                                               .akm = 2,
+                                                               .pmf = 2}};
     for(unsigned i = 0; i < 3; ++i) {
         traffic_info.attempts[i] = (FwAttemptInfo){.id = i + 1,
                                                    .offset_ms = i * 8000,

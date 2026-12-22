@@ -12,24 +12,27 @@
 #endif
 
 static const char* source(const char* state) {
-    return !strcmp(state, "dirty") ? "Source: uncommitted" :
-           !strcmp(state, "clean") ? "Source: clean" : "Source: unknown";
+    return !strcmp(state, "dirty")   ? "Source: uncommitted"
+           : !strcmp(state, "clean") ? "Source: clean"
+                                     : "Source: unknown";
 }
 void fw_about_info_view(unsigned page, const FwBoardInfo* info, FwMenuView* v) {
     /* Footer and art flags belong to the shared menu model. Only fill content. */
     memset(v->lines, 0, sizeof(v->lines));
     v->scroll_rows = 15;
     if(page == 1 || page == 2) {
-        snprintf(v->title, sizeof(v->title), "%s %u/4", page == 1 ? "Wi-Fi firmware" : "Wi-Fi build", page);
+        snprintf(v->title, sizeof(v->title), "%s %u/4",
+                 page == 1 ? "Wi-Fi firmware" : "Wi-Fi build", page);
         if(!info->valid) {
-            const char* state = info->state == FwInfoWaiting ? "Reading board version..." :
-                info->state == FwInfoBusy ? "Board busy / unavailable" :
-                info->state == FwInfoTimeout ? "Board did not respond" :
-                info->state == FwInfoInvalid ? "Invalid version response" : "Version unavailable";
+            const char* state = info->state == FwInfoWaiting   ? "Reading board version..."
+                                : info->state == FwInfoBusy    ? "Board busy / unavailable"
+                                : info->state == FwInfoTimeout ? "Board did not respond"
+                                : info->state == FwInfoInvalid ? "Invalid version response"
+                                                               : "Version unavailable";
             snprintf(v->lines[0], sizeof(v->lines[0]), "%s", state);
             if(!info->pending)
-                strcpy(v->lines[1], info->state == FwInfoUnsupported ?
-                       "Update Wi-Fi firmware" : "OK: refresh when idle");
+                strcpy(v->lines[1], info->state == FwInfoUnsupported ? "Update Wi-Fi firmware"
+                                                                     : "OK: refresh when idle");
             return;
         }
         if(page == 1) {
@@ -39,10 +42,13 @@ void fw_about_info_view(unsigned page, const FwBoardInfo* info, FwMenuView* v) {
             snprintf(v->lines[3], sizeof(v->lines[3]), "Profile: %s", info->profile);
         } else {
             snprintf(v->lines[0], sizeof(v->lines[0]), "IDF: %s", info->idf);
-            if(!strcmp(info->built, "unknown")) strcpy(v->lines[1], "Build UTC: unknown");
+            if(!strcmp(info->built, "unknown"))
+                strcpy(v->lines[1], "Build UTC: unknown");
             else {
-                snprintf(v->lines[1], sizeof(v->lines[1]), "UTC: %.4s-%.2s-%.2s", info->built, info->built + 4, info->built + 6);
-                snprintf(v->lines[2], sizeof(v->lines[2]), "Time: %.2s:%.2s:%.2sZ", info->built + 9, info->built + 11, info->built + 13);
+                snprintf(v->lines[1], sizeof(v->lines[1]), "UTC: %.4s-%.2s-%.2s", info->built,
+                         info->built + 4, info->built + 6);
+                snprintf(v->lines[2], sizeof(v->lines[2]), "Time: %.2s:%.2s:%.2sZ", info->built + 9,
+                         info->built + 11, info->built + 13);
             }
             snprintf(v->lines[3], sizeof(v->lines[3]), "ELF: %s", info->elf);
         }

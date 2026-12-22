@@ -235,8 +235,8 @@ static void group_ciphers(void) {
         /* Accepting a TKIP group must not admit TKIP with a v2 descriptor, SAE, vendor suites,
          * descriptor v1/v3, malformed data, or a mismatched replay counter. */
         static const unsigned changes[][2] = {
-            {103, 1}, {104, 0}, {105, 0}, {112, 2}, {112, 9}, {109, 1},
-            {118, 8}, {118, 1}, {115, 1}, {6, 9}, {6, 11}, {101, 2}, {100, 255}, {16, 99},
+            {103, 1}, {104, 0}, {105, 0}, {112, 2}, {112, 9}, {109, 1},   {118, 8},
+            {118, 1}, {115, 1}, {6, 9},   {6, 11},  {101, 2}, {100, 255}, {16, 99},
         };
         for(unsigned i = 0; i < sizeof(changes) / sizeof(changes[0]); ++i) {
             begin(true);
@@ -305,7 +305,8 @@ static void security_profiles(void) {
     unsigned pair = 0, group = 0, version = 0, cases = 0;
     while(fgets(line, sizeof(line), file)) {
         if(!strncmp(line, "CASE ", 5)) {
-            CHECK(sscanf(line, "CASE %79s %u %u %u %47s", name, &pair, &group, &version, expected) == 5);
+            CHECK(sscanf(line, "CASE %79s %u %u %u %47s", name, &pair, &group, &version,
+                         expected) == 5);
             begin(false);
         } else if(!strncmp(line, "FRAME ", 6)) {
             unsigned time, attempt;
@@ -321,11 +322,13 @@ static void security_profiles(void) {
         } else if(!strncmp(line, "END", 3)) {
             FwValidationResult r = fw_validation_find(&v, client);
             if(strcmp(fw_validation_name(r.state), expected))
-                fprintf(stderr, "fixture %s: got %s, expected %s\n", name, fw_validation_name(r.state), expected);
+                fprintf(stderr, "fixture %s: got %s, expected %s\n", name,
+                        fw_validation_name(r.state), expected);
             CHECK(!strcmp(fw_validation_name(r.state), expected));
             if(r.state == FwValidationPair) {
                 CHECK(r.profile.pairwise == pair && r.profile.group == group);
-                CHECK(r.profile.descriptor_type == 2 && r.profile.descriptor_version == version && r.profile.akm == 2);
+                CHECK(r.profile.descriptor_type == 2 && r.profile.descriptor_version == version &&
+                      r.profile.akm == 2);
             }
             ++cases;
         }
@@ -342,19 +345,26 @@ static void security_profiles(void) {
             fw_validation_packet(&v, frame, n, 1000, ++record, 1);
             n = fixture_key(frame, 2, 2);
             frame[38] = (uint8_t)((frame[38] & ~7u) | ver);
-            frame[32 + 112] = (uint8_t)pairs[p]; frame[32 + 106] = (uint8_t)g;
+            frame[32 + 112] = (uint8_t)pairs[p];
+            frame[32 + 106] = (uint8_t)g;
             fw_validation_packet(&v, frame, n, 2000, ++record, 1);
-            bool supported = pairs[p] == 2 ? g == 2 : pairs[p] == 4 ? (g == 2 || g == 4) : (g == 2 || g == 4 || g == 8);
+            bool supported = pairs[p] == 2   ? g == 2
+                             : pairs[p] == 4 ? (g == 2 || g == 4)
+                                             : (g == 2 || g == 4 || g == 8);
             CHECK((state() == FwValidationPair) == supported);
         }
     }
     /* Descriptor-filtered lookup must not return an earlier different profile. */
     begin(true);
-    key(1, 1000, 1); key(2, 2000, 1);
+    key(1, 1000, 1);
+    key(2, 2000, 1);
     for(unsigned msg = 1; msg <= 2; ++msg) {
         size_t n = fixture_key(frame, msg, 2);
         frame[38] = (uint8_t)((frame[38] & ~7u) | 1);
-        if(msg == 2) { frame[32 + 106] = 2; frame[32 + 112] = 2; }
+        if(msg == 2) {
+            frame[32 + 106] = 2;
+            frame[32 + 112] = 2;
+        }
         fw_validation_packet(&v, frame, n, msg * 1000, ++record, 1);
     }
     CHECK(fw_validation_find_for(&v, client, 2, 1).profile.pairwise == 2);

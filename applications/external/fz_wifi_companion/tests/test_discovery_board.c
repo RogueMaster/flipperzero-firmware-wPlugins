@@ -161,7 +161,8 @@ int main(void) {
     CHECK(d.result == FwDiscoverError && !d.aps_valid);
     fake_radio_error = 0;
     CHECK(fw_discovery_scan(&d, true, now));
-    step(); step();
+    step();
+    step();
     CHECK(!fake_passive && d.scan_active && d.scan_progress_valid);
     fake_scan_progress(2, 11, 3);
     step();
@@ -169,7 +170,8 @@ int main(void) {
     idle();
     CHECK(d.result == FwDiscoverCancelled && d.scan_completed == 2);
     CHECK(fw_discovery_scan(&d, true, now));
-    step(); step();
+    step();
+    step();
     fake_scan_complete();
     idle();
     CHECK(d.result == FwDiscoverApResult && d.scan_completed == 11 && !fake_passive);

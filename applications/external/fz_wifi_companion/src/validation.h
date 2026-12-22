@@ -45,6 +45,6 @@ void fw_validation_packet(FwValidation*, const uint8_t*, size_t, uint64_t time_u
 FwValidationResult fw_validation_find(const FwValidation*, const uint8_t client[6]);
 /* Filter to the descriptor family of the selected cumulative indicator entry. */
 FwValidationResult fw_validation_find_for(const FwValidation*, const uint8_t client[6],
-                                         uint8_t descriptor, uint8_t version);
+                                          uint8_t descriptor, uint8_t version);
 const char* fw_cipher_name(uint8_t suite);
 const char* fw_validation_name(FwValidationState);

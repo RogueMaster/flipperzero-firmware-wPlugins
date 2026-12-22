@@ -9,7 +9,10 @@ typedef struct {
     uint64_t timestamp;
     bool started;
 } FwNg;
-typedef struct { uint32_t block_length; unsigned padding; } FwNgSummary;
+typedef struct {
+    uint32_t block_length;
+    unsigned padding;
+} FwNgSummary;
 
 /* The board sends one 24-byte header, then chunks within a single record.
  * A record's first chunk includes its complete 16-byte header. Every received

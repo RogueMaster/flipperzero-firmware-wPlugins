@@ -26,7 +26,8 @@ void fw_recorder_abort(FwRecorder* r, const char* reason) {
     bool unopened = r->prepare && (r->phase == FwPreflight || r->phase == FwTarget);
     if(unopened) {
         char* suffix = strstr(r->error, "; partial retained");
-        if(suffix) *suffix = 0;
+        if(suffix)
+            *suffix = 0;
     } else {
         r->io.abandon(r->io.context, r->error);
     }
@@ -38,7 +39,8 @@ void fw_recorder_abort(FwRecorder* r, const char* reason) {
     r->delay_until = 0;
     r->queued[0] = 0;
     /* The terminal reports the error once, with the final SD status. */
-    if(!r->prepare) message(r, r->error);
+    if(!r->prepare)
+        message(r, r->error);
 }
 
 bool fw_recorder_start(FwRecorder* r, uint32_t seconds, uint32_t epoch, uint32_t now) {
@@ -122,17 +124,19 @@ void fw_recorder_tick(FwRecorder* r, uint32_t now) {
     if(!fw_recorder_active(r))
         return;
     if(r->phase == FwReject) {
-        if(r->prompt || now - r->sent_at >= 3000) r->phase = FwFailed;
+        if(r->prompt || now - r->sent_at >= 3000)
+            r->phase = FwFailed;
         return;
     }
     if(r->phase != FwAbort && now - r->started_at > (r->info.seconds + 60) * 1000u) {
         fw_recorder_abort(r, "error: capture deadline exceeded; partial retained");
-        if(r->phase != FwAbort) return;
+        if(r->phase != FwAbort)
+            return;
     }
     if(r->reply && r->prompt) {
-        if(r->phase == FwTarget && r->next == FwStart && r->prepare &&
-           !r->prepare(r->io.context)) {
-            fw_recorder_abort(r, "error: SD unavailable/full, invalid name, or output already exists");
+        if(r->phase == FwTarget && r->next == FwStart && r->prepare && !r->prepare(r->io.context)) {
+            fw_recorder_abort(r,
+                              "error: SD unavailable/full, invalid name, or output already exists");
             return;
         }
         if(r->phase == FwClose) {
@@ -387,8 +391,8 @@ void fw_recorder_stop(FwRecorder* r, bool global) {
 }
 
 bool fw_recorder_command(FwRecorder* r, const char* command) {
-    if(!fw_recorder_active(r) || r->phase == FwAbort || r->phase == FwReject || r->phase == FwStatus ||
-       r->phase == FwClose || !fw_command(command))
+    if(!fw_recorder_active(r) || r->phase == FwAbort || r->phase == FwReject ||
+       r->phase == FwStatus || r->phase == FwClose || !fw_command(command))
         return false;
     if(!strcmp(command, "stop") || !strcmp(command, "capture stop")) {
         fw_recorder_stop(r, !strcmp(command, "stop"));

@@ -526,7 +526,8 @@ static void client_picker_details(void) {
     d.clients[4].tx = d.clients[4].rx = UINT32_MAX;
     d.clients[4].age_ms = UINT64_MAX;
     FwMenu list = {.page = FwMenuClients},
-           picker = {.page = FwMenuTraffic, .traffic_option = 2, .traffic_deauth = true, .duration = 2};
+           picker = {
+               .page = FwMenuTraffic, .traffic_option = 2, .traffic_deauth = true, .duration = 2};
     CHECK(fw_menu_key(&picker, &d, FwKeyOk) == FwMenuNone && picker.page == FwMenuTrafficClients);
     FwMenuView normal, choice, detail;
     /* Identical rows, including unknown RSSI and a partial second page. */
@@ -618,13 +619,15 @@ static void cancel_board_check(void) {
         fw_discovery_line(&d, "STATUS radio=idle");
         fw_discovery_tick(&d, start + 2999);
         CHECK(fw_discovery_active(&d) && d.result == FwDiscoverNone);
-        if(prompt) fw_discovery_prompt(&d);
+        if(prompt)
+            fw_discovery_prompt(&d);
         fw_discovery_tick(&d, start + (prompt ? 2999 : 3000));
         CHECK(!fw_discovery_active(&d) && d.result == FwDiscoverCancelled);
         CHECK(sent == 1 && !strcmp(command, "status"));
         fw_menu_result(&m, &d);
-        CHECK(m.page == FwMenuMessage && !strcmp(m.message, prompt ?
-              "Cancelled. No new results saved." : "Cancelled. No board reply."));
+        CHECK(m.page == FwMenuMessage &&
+              !strcmp(m.message,
+                      prompt ? "Cancelled. No new results saved." : "Cancelled. No board reply."));
         fw_discovery_prompt(&d);
         fw_discovery_tick(&d, start + 3100);
         CHECK(d.result == FwDiscoverNone && sent == 1);
@@ -710,7 +713,9 @@ static void scan_modes_and_progress(void) {
     feed("OK scan started\r\n");
     for(unsigned i = 0; i <= 14; ++i) {
         char line[100];
-        snprintf(line, sizeof(line), "SCAN progress completed=%u total=14 channel=%u mode=active\r\n", i, i < 14 ? i + 1 : 14);
+        snprintf(line, sizeof(line),
+                 "SCAN progress completed=%u total=14 channel=%u mode=active\r\n", i,
+                 i < 14 ? i + 1 : 14);
         feed(line);
         CHECK(!d.bad && d.scan_completed == i && d.scan_total == 14);
         fw_menu_view(&m, &d, now, &v);
@@ -731,14 +736,18 @@ static void scan_modes_and_progress(void) {
     fw_menu_key(&m, &d, FwKeyUp);
     CHECK(!m.scan_active);
 
-    const char* bad[] = {
-        "completed=15 total=14 channel=1 mode=passive", "completed=1 total=0 channel=1 mode=passive",
-        "completed=4 total=3 channel=1 mode=passive", "completed=3 total=11 channel=0 mode=passive",
-        "completed=3 total=11 channel=15 mode=passive", "completed=3 total=11 channel=4 mode=active",
-        "completed=3 total=11 channel=4 mode=other", "completed=-1 total=11 channel=4 mode=passive",
-        "completed=3 total=11 channel=4", "completed=3 total=11 total=11 channel=4 mode=passive",
-        "completed=2 total=11 channel=4 mode=passive", "completed=4 total=12 channel=4 mode=passive"
-    };
+    const char* bad[] = {"completed=15 total=14 channel=1 mode=passive",
+                         "completed=1 total=0 channel=1 mode=passive",
+                         "completed=4 total=3 channel=1 mode=passive",
+                         "completed=3 total=11 channel=0 mode=passive",
+                         "completed=3 total=11 channel=15 mode=passive",
+                         "completed=3 total=11 channel=4 mode=active",
+                         "completed=3 total=11 channel=4 mode=other",
+                         "completed=-1 total=11 channel=4 mode=passive",
+                         "completed=3 total=11 channel=4",
+                         "completed=3 total=11 total=11 channel=4 mode=passive",
+                         "completed=2 total=11 channel=4 mode=passive",
+                         "completed=4 total=12 channel=4 mode=passive"};
     for(unsigned i = 0; i < sizeof(bad) / sizeof(bad[0]); ++i) {
         init();
         CHECK(fw_discovery_scan(&d, false, now));
@@ -760,7 +769,8 @@ static void scan_modes_and_progress(void) {
     uint32_t started = d.started;
     feed("OK scan started\r\nSCAN progress completed=1 total=11 channel=2 mode=passive\r\n");
     fw_discovery_tick(&d, started + 30000);
-    CHECK(d.phase == FwDiscoverCancel && !strcmp(command, "stop")); /* Progress cannot extend timeout. */
+    CHECK(d.phase == FwDiscoverCancel &&
+          !strcmp(command, "stop")); /* Progress cannot extend timeout. */
     fw_discovery_invalidate(&d);
     CHECK(!d.scan_progress_valid);
 }
@@ -791,10 +801,12 @@ static void watch_completion_progress(void) {
     feed("OK clients started seconds=30\r\n");
     CHECK(d.watch_progress_valid && !d.watch_elapsed_ms && d.started == deadline_start);
     uint32_t start = now;
-    static const struct { uint32_t ms; unsigned percent; } cases[] = {
-        {0, 0}, {299, 0}, {300, 1}, {14999, 49}, {15000, 50}, {29999, 99}, {30000, 99}, {31000, 99}
-    };
-    for(unsigned i = 0; i < sizeof(cases)/sizeof(cases[0]); ++i) {
+    static const struct {
+        uint32_t ms;
+        unsigned percent;
+    } cases[] = {{0, 0},      {299, 0},    {300, 1},    {14999, 49},
+                 {15000, 50}, {29999, 99}, {30000, 99}, {31000, 99}};
+    for(unsigned i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i) {
         now = start + cases[i].ms;
         fw_discovery_tick(&d, now);
         fw_menu_view(&m, &d, now, &v);
@@ -805,9 +817,11 @@ static void watch_completion_progress(void) {
         if(cases[i].ms >= 30000)
             CHECK(!strcmp(v.lines[1], "Waiting for results..."));
         if(cases[i].ms == 15000)
-            CHECK(!strcmp(v.lines[0], d.selected.mac) && !strcmp(v.lines[1], "Use Wi-Fi on the client") && !v.lines[2][0]);
+            CHECK(!strcmp(v.lines[0], d.selected.mac) &&
+                  !strcmp(v.lines[1], "Use Wi-Fi on the client") && !v.lines[2][0]);
     }
-    feed("CLIENTS active=0 count=0 limit=32 overflow=0 reason=timeout bssid=02:00:00:00:00:01 channel=6\r\nOK clients\r\n");
+    feed("CLIENTS active=0 count=0 limit=32 overflow=0 reason=timeout bssid=02:00:00:00:00:01 "
+         "channel=6\r\nOK clients\r\n");
     fw_menu_view(&m, &d, now, &v);
     CHECK(v.progress_percent == 99 && !d.clients_valid); /* Wait for complete transaction. */
     feed("> ");
@@ -858,7 +872,8 @@ static void watch_completion_progress(void) {
 
     for(unsigned ack = 0; ack < 2; ++ack) {
         watch_begin_at(0);
-        if(ack) feed("OK clients started seconds=30\r\n");
+        if(ack)
+            feed("OK clients started seconds=30\r\n");
         now = d.started + 35000;
         fw_discovery_tick(&d, now);
         fw_menu_view(&m, &d, now, &v);
@@ -868,7 +883,8 @@ static void watch_completion_progress(void) {
     watch_begin_at(0);
     feed("OK clients started seconds=30\r\n");
     now += 30000;
-    feed("CLIENTS active=0 count=1 limit=32 overflow=0 reason=timeout bssid=02:00:00:00:00:01 channel=6\r\nOK clients\r\n> ");
+    feed("CLIENTS active=0 count=1 limit=32 overflow=0 reason=timeout bssid=02:00:00:00:00:01 "
+         "channel=6\r\nOK clients\r\n> ");
     fw_menu_view(&m, &d, now, &v);
     CHECK(d.phase == FwDiscoverCancel && !d.clients_valid && v.progress_percent == 99);
     fw_discovery_invalidate(&d);

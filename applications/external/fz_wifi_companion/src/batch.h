@@ -4,13 +4,32 @@
 /* One radio/controller set, bounded queue, no heap allocation in the scheduler. */
 #define FW_BATCH_AP_DEFAULT_MS (10u * 60u * 1000u)
 #define FW_BATCH_DEFAULT_MS (2u * 60u * 60u * 1000u)
-typedef enum { FwBatchIdle, FwBatchNext, FwBatchRefresh, FwBatchSelect, FwBatchRun,
-               FwBatchDrain, FwBatchIdleCheck, FwBatchDone, FwBatchStopped,
-               FwBatchError } FwBatchPhase;
-typedef enum { FwBatchNotRun, FwBatchRunning, FwBatchValid, FwBatchNoClients,
-               FwBatchExhausted, FwBatchIncomplete, FwBatchNotRediscovered,
-               FwBatchUnsupported, FwBatchPmf, FwBatchApLimit, FwBatchCancelled,
-               FwBatchFault } FwBatchOutcome;
+typedef enum {
+    FwBatchIdle,
+    FwBatchNext,
+    FwBatchRefresh,
+    FwBatchSelect,
+    FwBatchRun,
+    FwBatchDrain,
+    FwBatchIdleCheck,
+    FwBatchDone,
+    FwBatchStopped,
+    FwBatchError
+} FwBatchPhase;
+typedef enum {
+    FwBatchNotRun,
+    FwBatchRunning,
+    FwBatchValid,
+    FwBatchNoClients,
+    FwBatchExhausted,
+    FwBatchIncomplete,
+    FwBatchNotRediscovered,
+    FwBatchUnsupported,
+    FwBatchPmf,
+    FwBatchApLimit,
+    FwBatchCancelled,
+    FwBatchFault
+} FwBatchOutcome;
 typedef struct {
     FwAp ap; /* Exact BSSID; refreshed SSID/channel never changes queue membership. */
     FwBatchOutcome outcome;
@@ -39,9 +58,8 @@ struct FwBatch {
 };
 void fw_batch_init(FwBatch*, FwAuto*, FwBatchIo);
 bool fw_batch_active(const FwBatch*);
-bool fw_batch_start(FwBatch*, uint32_t selection, uint32_t generation,
-                    uint32_t ap_limit_ms, uint32_t limit_ms,
-                    uint32_t epoch, uint32_t now, bool board_ready);
+bool fw_batch_start(FwBatch*, uint32_t selection, uint32_t generation, uint32_t ap_limit_ms,
+                    uint32_t limit_ms, uint32_t epoch, uint32_t now, bool board_ready);
 /* Tick BEFORE traffic/recorder ticks so deadlines cancel pending retries first. */
 void fw_batch_tick(FwBatch*, uint32_t now, bool board_ready);
 void fw_batch_stop(FwBatch*, uint32_t now);
@@ -52,7 +70,12 @@ const char* fw_batch_outcome_name(FwBatchOutcome);
 const char* fw_batch_outcome_label(FwBatchOutcome);
 const char* fw_batch_phase_name(FwBatchPhase);
 unsigned fw_batch_count(const FwBatch*, FwBatchOutcome);
-typedef enum { FwBatchCommandPass, FwBatchCommandStop, FwBatchCommandLocal,
-               FwBatchCommandEmpty, FwBatchCommandBusy } FwBatchCommand;
+typedef enum {
+    FwBatchCommandPass,
+    FwBatchCommandStop,
+    FwBatchCommandLocal,
+    FwBatchCommandEmpty,
+    FwBatchCommandBusy
+} FwBatchCommand;
 /* Shared terminal policy, including idle gaps and report/cleanup phases. */
 FwBatchCommand fw_batch_command(const FwBatch*, const char*);

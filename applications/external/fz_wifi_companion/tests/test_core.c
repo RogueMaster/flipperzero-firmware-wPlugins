@@ -328,7 +328,8 @@ static void test_directory_names(void) {
 static void test_chunk_boundaries(void) {
     uint8_t bytes[FW_CHUNK_MAX], decoded[FW_CHUNK_MAX];
     char line[FW_LINE_MAX + 1], original[FW_LINE_MAX + 1];
-    for(unsigned i = 0; i < FW_CHUNK_MAX; ++i) bytes[i] = (uint8_t)i;
+    for(unsigned i = 0; i < FW_CHUNK_MAX; ++i)
+        bytes[i] = (uint8_t)i;
     for(unsigned length = 1; length <= FW_CHUNK_MAX; ++length) {
         chunk(line, UINT32_MAX, bytes, length);
         strcpy(original, line);
@@ -343,14 +344,25 @@ static void test_chunk_boundaries(void) {
         CHECK(!strcmp(line, original));
     }
     size_t size = 999;
-    CHECK(fw_chunk("DATA 4294967295 4294967295 1 D202EF8D 00", UINT32_MAX,
-                   UINT32_MAX, decoded, &size) && size == 1 && !decoded[0]);
-    const char* invalid[] = {"", "DATA", "DATA ", "DATA 7", "DATA 7 0", "DATA 7 0 1",
-        "DATA 7 0 0 D202EF8D 00", "DATA 7 0 257 D202EF8D 00",
-        "DATA 4294967296 0 1 D202EF8D 00", "DATA 7 4294967296 1 D202EF8D 00",
-        "DATA 7  0 1 D202EF8D 00", "DATA 7\t0 1 D202EF8D 00",
-        "DATA 7 0 1 D202EF8 00", "DATA 7 0 1 D202EF8G 00",
-        "DATA 7 0 1 D202EF8D 0", "DATA 7 0 1 D202EF8D 00 "};
+    CHECK(fw_chunk("DATA 4294967295 4294967295 1 D202EF8D 00", UINT32_MAX, UINT32_MAX, decoded,
+                   &size) &&
+          size == 1 && !decoded[0]);
+    const char* invalid[] = {"",
+                             "DATA",
+                             "DATA ",
+                             "DATA 7",
+                             "DATA 7 0",
+                             "DATA 7 0 1",
+                             "DATA 7 0 0 D202EF8D 00",
+                             "DATA 7 0 257 D202EF8D 00",
+                             "DATA 4294967296 0 1 D202EF8D 00",
+                             "DATA 7 4294967296 1 D202EF8D 00",
+                             "DATA 7  0 1 D202EF8D 00",
+                             "DATA 7\t0 1 D202EF8D 00",
+                             "DATA 7 0 1 D202EF8 00",
+                             "DATA 7 0 1 D202EF8G 00",
+                             "DATA 7 0 1 D202EF8D 0",
+                             "DATA 7 0 1 D202EF8D 00 "};
     for(unsigned i = 0; i < sizeof(invalid) / sizeof(invalid[0]); ++i) {
         size = 999;
         CHECK(!fw_chunk(invalid[i], 7, 0, decoded, &size) && size == 999);
@@ -445,7 +457,8 @@ static void test_startup_probe(void) {
     for(unsigned offset = 0; offset <= 2; offset += 2) {
         const uint8_t* data = (const uint8_t*)response + offset;
         size_t length = strlen(response) - offset;
-        for(size_t n = 0; n < length; ++n) CHECK(!fw_startup_skip(data, n));
+        for(size_t n = 0; n < length; ++n)
+            CHECK(!fw_startup_skip(data, n));
         size_t skip = fw_startup_skip(data, length);
         CHECK(skip == length - 2 && !memcmp(data + skip, "> ", 2));
     }
@@ -462,11 +475,12 @@ static bool refuse_open(void* ctx) {
     CHECK(!f->r.possible_start);
     return false;
 }
-static void pending_line(void* ctx, const char* line) {
-    fw_recorder_line(&((Fake*)ctx)->r, line);
-}
+static void pending_line(void* ctx, const char* line) { fw_recorder_line(&((Fake*)ctx)->r, line); }
 static void pending_prompt(void* ctx) { fw_recorder_prompt(&((Fake*)ctx)->r); }
-static void unexpected_overflow(void* ctx) { (void)ctx; CHECK(false); }
+static void unexpected_overflow(void* ctx) {
+    (void)ctx;
+    CHECK(false);
+}
 
 static void test_terminal_preflight(void) {
     Fake f;
@@ -478,8 +492,8 @@ static void test_terminal_preflight(void) {
         reply(&f, "STATUS radio=idle");
         CHECK(fw_recorder_pending(&f.r) && !strcmp(f.last, "target show"));
         FwLines lines = {0};
-        fw_lines_feed(&lines, (const uint8_t*)rejection, split, &f, pending_line,
-                      pending_prompt, unexpected_overflow);
+        fw_lines_feed(&lines, (const uint8_t*)rejection, split, &f, pending_line, pending_prompt,
+                      unexpected_overflow);
         fw_recorder_tick(&f.r, ++f.now);
         /* Even the final space of the board prompt belongs to this reply. */
         CHECK(fw_recorder_active(&f.r) && !f.messages);
@@ -518,9 +532,13 @@ static void test_hil_health(void) {
     fw_hil_health(text, "0123456789abcdef", "dirty", UINT32_MAX, 999999);
     CHECK(!strcmp(text, "HIL git=0123456789ab src=dirty tick=4294967295 heap=999999"));
     CHECK(strlen(text) + 6 == 64);
-    static const struct { const char* revision; const char* state; size_t heap; } bad[] = {
-        {"unknown", "unknown", 1}, {"123456789abc", "unknown", 1},
-        {"123456789ab", "clean", 1}, {"123456789abz", "clean", 1},
+    static const struct {
+        const char* revision;
+        const char* state;
+        size_t heap;
+    } bad[] = {
+        {"unknown", "unknown", 1},          {"123456789abc", "unknown", 1},
+        {"123456789ab", "clean", 1},        {"123456789abz", "clean", 1},
         {"123456789abc", "dirty", 1000000},
     };
     for(size_t i = 0; i < sizeof(bad) / sizeof(bad[0]); ++i) {

@@ -4,22 +4,30 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#define CHECK(condition) do { \
-    if(!(condition)) { \
-        fprintf(stderr, "line %d: %s\n", __LINE__, #condition); \
-        exit(1); \
-    } \
-} while(0)
+#define CHECK(condition)                                                                           \
+    do {                                                                                           \
+        if(!(condition)) {                                                                         \
+            fprintf(stderr, "line %d: %s\n", __LINE__, #condition);                                \
+            exit(1);                                                                               \
+        }                                                                                          \
+    } while(0)
 
-typedef struct { unsigned identity; } Context;
+typedef struct {
+    unsigned identity;
+} Context;
 static CdcCallbacks* installed;
 static void* installed_context;
 static unsigned irq_depth, inject_at, delivered, synchronous;
 static bool pending;
 
 /* The 1.5.1 CLI restores the interface that was active before it started. */
-struct FuriHalUsbInterface { unsigned id; };
-struct CliVcp { bool enabled; FuriHalUsbInterface* previous; };
+struct FuriHalUsbInterface {
+    unsigned id;
+};
+struct CliVcp {
+    bool enabled;
+    FuriHalUsbInterface* previous;
+};
 FuriHalUsbInterface usb_cdc_single;
 static FuriHalUsbInterface* current;
 static bool locked, refuse;
@@ -38,8 +46,10 @@ void furi_hal_usb_unlock(void) {
 }
 bool furi_hal_usb_set_config(FuriHalUsbInterface* mode, void* context) {
     CHECK(!context && !irq_depth);
-    if(locked || refuse) return false;
-    if(current != mode) ++changes;
+    if(locked || refuse)
+        return false;
+    if(current != mode)
+        ++changes;
     current = mode;
     return true;
 }
@@ -86,13 +96,23 @@ static void usb_handoff(void) {
 static void check_context(void* context, unsigned identity) {
     CHECK(context && ((Context*)context)->identity == identity);
 }
-static void tx_a(void* context) { check_context(context, 1); ++delivered; }
-static void tx_b(void* context) { check_context(context, 2); ++delivered; }
+static void tx_a(void* context) {
+    check_context(context, 1);
+    ++delivered;
+}
+static void tx_b(void* context) {
+    check_context(context, 2);
+    ++delivered;
+}
 static void state_a(void* context, CdcState state) {
-    (void)state; check_context(context, 1); ++synchronous;
+    (void)state;
+    check_context(context, 1);
+    ++synchronous;
 }
 static void state_b(void* context, CdcState state) {
-    (void)state; check_context(context, 2); ++synchronous;
+    (void)state;
+    check_context(context, 2);
+    ++synchronous;
 }
 static CdcCallbacks callbacks_a = {.tx_ep_callback = tx_a, .state_callback = state_a};
 static CdcCallbacks callbacks_b = {.tx_ep_callback = tx_b, .state_callback = state_b};
@@ -100,7 +120,8 @@ static CdcCallbacks callbacks_b = {.tx_ep_callback = tx_b, .state_callback = sta
 static void dispatch(void) {
     if(!irq_depth && pending) {
         pending = false;
-        if(installed && installed->tx_ep_callback) installed->tx_ep_callback(installed_context);
+        if(installed && installed->tx_ep_callback)
+            installed->tx_ep_callback(installed_context);
     }
 }
 unsigned test_critical_enter(void) { return irq_depth++; }
@@ -110,7 +131,10 @@ void test_critical_exit(unsigned previous) {
     dispatch();
 }
 static void interrupt(unsigned point) {
-    if(point == inject_at) { pending = true; dispatch(); }
+    if(point == inject_at) {
+        pending = true;
+        dispatch();
+    }
 }
 void furi_hal_cdc_set_callbacks(uint8_t interface, CdcCallbacks* callbacks, void* context) {
     CHECK(interface == 0);
@@ -133,7 +157,8 @@ int main(void) {
         Context* a = malloc(sizeof(*a));
         Context* b = malloc(sizeof(*b));
         CHECK(a && b);
-        a->identity = 1; b->identity = 2;
+        a->identity = 1;
+        b->identity = 2;
         inject_at = cycle % 4;
         unsigned before = delivered;
         fw_usb_callbacks_set(&callbacks_a, a);
@@ -147,7 +172,8 @@ int main(void) {
         free(b);
         CHECK(!irq_depth && !installed && !installed_context);
         CHECK(delivered > before);
-        pending = true; dispatch(); /* No callback may use the freed context. */
+        pending = true;
+        dispatch(); /* No callback may use the freed context. */
     }
     CHECK(synchronous == 60000);
     puts("PASS: 10,000 USB callback handovers with injected interrupts and teardown");

@@ -239,7 +239,8 @@ void fw_discovery_line(FwDiscovery* d, const char* text) {
                !number(text, "channel", 14, &channel) || !channel ||
                !field(text, "mode", mode, sizeof(mode)) ||
                strcmp(mode, d->scan_active ? "active" : "passive") ||
-               (d->scan_progress_valid && (channels != d->scan_total || completed < d->scan_completed)))
+               (d->scan_progress_valid &&
+                (channels != d->scan_total || completed < d->scan_completed)))
                 error(d, "Invalid scan progress");
             else {
                 d->scan_progress_valid = true;
@@ -381,7 +382,8 @@ void fw_discovery_tick(FwDiscovery* d, uint32_t now) {
     switch(d->phase) {
     case FwDiscoverCheck:
         if(d->action == FwDiscoverScan)
-            send(d, FwDiscoverScanning, d->scan_active ? "wifi scan active" : "wifi scan passive", now, 30000);
+            send(d, FwDiscoverScanning, d->scan_active ? "wifi scan active" : "wifi scan passive",
+                 now, 30000);
         else if(d->action == FwDiscoverSelect) {
             char command[64];
             snprintf(command, sizeof(command), "target set %s %u", d->pending.mac,

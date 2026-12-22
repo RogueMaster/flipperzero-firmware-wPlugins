@@ -28,33 +28,42 @@ static const uint8_t* element(const uint8_t* p, size_t n, unsigned id, size_t* s
     return found;
 }
 static bool suite(const uint8_t* p) {
-    return p[0] == 0 && p[1] == 15 && p[2] == 172 &&
-           (p[3] == 2 || p[3] == 4 || p[3] == 8);
+    return p[0] == 0 && p[1] == 15 && p[2] == 172 && (p[3] == 2 || p[3] == 4 || p[3] == 8);
 }
 static bool psk_profile(const uint8_t* data, size_t size, FwSecurityProfile* profile) {
     size_t n = 0;
     const uint8_t* p = element(data, size, 48, &n);
     static const uint8_t psk[] = {0, 15, 172, 2};
-    if(!p || n < 18 || le16(p) != 1 || !suite(p + 2) || le16(p + 6) != 1 ||
-       !suite(p + 8) || le16(p + 12) != 1 || memcmp(p + 14, psk, 4))
+    if(!p || n < 18 || le16(p) != 1 || !suite(p + 2) || le16(p + 6) != 1 || !suite(p + 8) ||
+       le16(p + 12) != 1 || memcmp(p + 14, psk, 4))
         return false;
-    profile->group = p[5]; profile->pairwise = p[11]; profile->akm = 2;
+    profile->group = p[5];
+    profile->pairwise = p[11];
+    profile->akm = 2;
     if(profile->descriptor_version != (profile->pairwise == 2 ? 1 : 2) ||
        (profile->pairwise == 2 && profile->group != 2) ||
        (profile->pairwise == 4 && profile->group == 8))
         return false;
-    if(n == 18) return true;
-    if(n < 20) return false;
+    if(n == 18)
+        return true;
+    if(n < 20)
+        return false;
     unsigned caps = le16(p + 18);
-    if((caps & 0xc0) == 0x40) return false;
+    if((caps & 0xc0) == 0x40)
+        return false;
     profile->pmf = (uint8_t)((caps >> 6) & 3);
-    if(n == 20) return true;
-    if(n < 22) return false;
+    if(n == 20)
+        return true;
+    if(n < 22)
+        return false;
     unsigned pmkids = le16(p + 20);
-    if(pmkids > (n - 22) / 16) return false;
+    if(pmkids > (n - 22) / 16)
+        return false;
     size_t end = 22 + pmkids * 16;
-    if(end == n) return true;
-    if(n - end != 4) return false;
+    if(end == n)
+        return true;
+    if(n - end != 4)
+        return false;
     memcpy(profile->management, p + end, 4);
     profile->management_present = true;
     return true;
@@ -150,7 +159,7 @@ void fw_validation_packet(FwValidation* v, const uint8_t* p, size_t n, uint64_t 
         key->replay = (key->replay << 8) | e[i];
 }
 FwValidationResult fw_validation_find_for(const FwValidation* v, const uint8_t client[6],
-                                         uint8_t descriptor, uint8_t version) {
+                                          uint8_t descriptor, uint8_t version) {
     FwValidationResult result = {0};
     result.state = v->overflow         ? FwValidationKeyLimit
                    : v->ambiguous_ssid ? FwValidationAmbiguousSsid
@@ -167,7 +176,8 @@ FwValidationResult fw_validation_find_for(const FwValidation* v, const uint8_t c
         bool conflicting_profile = false;
         for(unsigned j = 0; j < v->count; ++j) {
             const FwKey* k = &v->keys[j];
-            uint64_t delta = k->time_us > m2->time_us ? k->time_us - m2->time_us : m2->time_us - k->time_us;
+            uint64_t delta =
+                k->time_us > m2->time_us ? k->time_us - m2->time_us : m2->time_us - k->time_us;
             if(k->message == 2 && k->attempt == m2->attempt && k->replay == m2->replay &&
                !memcmp(k->client, m2->client, 6) && delta <= 5000000 &&
                k->profile.descriptor_type == m2->profile.descriptor_type &&
@@ -220,10 +230,14 @@ FwValidationResult fw_validation_find(const FwValidation* v, const uint8_t clien
 }
 const char* fw_cipher_name(uint8_t suite) {
     switch(suite) {
-    case 2: return "TKIP";
-    case 4: return "CCMP-128";
-    case 8: return "GCMP-128";
-    default: return "unknown";
+    case 2:
+        return "TKIP";
+    case 4:
+        return "CCMP-128";
+    case 8:
+        return "GCMP-128";
+    default:
+        return "unknown";
     }
 }
 const char* fw_validation_name(FwValidationState state) {

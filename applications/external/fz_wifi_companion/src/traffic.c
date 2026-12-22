@@ -107,7 +107,8 @@ void fw_traffic_stop(FwTraffic* t) {
         finalize(t);
 }
 unsigned fw_traffic_mask(const FwTraffic* t) {
-    if(!t->eapol.count) return 0;
+    if(!t->eapol.count)
+        return 0;
     const FwEapolStation* station = &t->eapol.stations[t->observed_client];
     const FwSecurityProfile* profile = &t->result.profile;
     if(t->result.state == FwValidationPair && profile->descriptor_type == 2 &&
@@ -120,8 +121,9 @@ static void refresh(FwTraffic* t) {
     const uint8_t* client =
         t->eapol.count ? t->eapol.stations[t->observed_client].mac : t->eapol.client;
     const FwEapolStation* observed = t->eapol.count ? &t->eapol.stations[t->observed_client] : NULL;
-    t->result = fw_validation_find_for(&t->validation, client,
-        observed ? observed->descriptor_type : 0, observed ? observed->descriptor_version : 0);
+    t->result =
+        fw_validation_find_for(&t->validation, client, observed ? observed->descriptor_type : 0,
+                               observed ? observed->descriptor_version : 0);
     /* Keep the observation-based diagnostic if no usable pair exists. Otherwise
      * prefer a pair with the most indicators, even if another profile has more
      * observations but no pair. All boxes must belong to the pair's client/version. */
@@ -129,10 +131,12 @@ static void refresh(FwTraffic* t) {
     for(unsigned i = 0; i < t->eapol.count; ++i) {
         for(uint8_t version = 1; version <= 2; ++version) {
             unsigned mask = t->eapol.stations[i].masks[0][version - 1];
-            if(!(mask & 2) || !(mask & 5)) continue; /* Need M2 and either M1 or M3. */
-            FwValidationResult r = fw_validation_find_for(&t->validation, t->eapol.stations[i].mac,
-                                                         2, version);
-            if(r.state != FwValidationPair) continue;
+            if(!(mask & 2) || !(mask & 5))
+                continue; /* Need M2 and either M1 or M3. */
+            FwValidationResult r =
+                fw_validation_find_for(&t->validation, t->eapol.stations[i].mac, 2, version);
+            if(r.state != FwValidationPair)
+                continue;
             unsigned indicators = 0;
             for(unsigned bit = 0; bit < 4; ++bit)
                 indicators += (mask >> bit) & 1u;
@@ -141,7 +145,8 @@ static void refresh(FwTraffic* t) {
                 t->observed_client = i;
                 t->result = r;
             }
-            if(mask == 15) return; /* Complete valid profiles outrank partial pairs. */
+            if(mask == 15)
+                return; /* Complete valid profiles outrank partial pairs. */
         }
     }
 }
