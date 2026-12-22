@@ -736,7 +736,12 @@ int32_t seader_worker_task(void* context) {
 
     if(seader_worker->state == SeaderWorkerStateCheckSam) {
         SEADER_VERBOSE_D(TAG, "Check for SAM");
-        seader_ccid_check_for_sam(seader_uart);
+        // The UART thread owns the CCID state: it starts the search.
+        if(seader_board_prepare_sam_check(seader)) {
+            furi_thread_flags_set(furi_thread_get_id(seader_uart->thread), WorkerEvtSamCheck);
+        } else if(seader_worker->callback) {
+            seader_worker->callback(SeaderWorkerEventSamMissing, seader_worker->context);
+        }
     } else if(seader_worker->state == SeaderWorkerStateVirtualCredential) {
         SEADER_VERBOSE_D(TAG, "Virtual Credential");
         seader_worker_virtual_credential(seader);

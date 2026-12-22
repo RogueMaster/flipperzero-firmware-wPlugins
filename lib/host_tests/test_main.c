@@ -43,6 +43,8 @@ extern MunitSuite test_uhf_settings_suite;
 extern MunitSuite test_uhf_radio_profile_suite;
 extern MunitSuite test_uhf_scan_protocol_suite;
 extern MunitSuite test_uhf_scan_store_suite;
+extern MunitSuite test_uhf_settings_change_suite;
+extern MunitSuite test_board_bringup_suite;
 
 int main(int argc, char* argv[]) {
     MunitSuite child_suites[] = {
@@ -105,6 +107,8 @@ int main(int argc, char* argv[]) {
         {"/runtime-policy", test_runtime_policy_suite.tests, NULL, 1, MUNIT_SUITE_OPTION_NONE},
         {"/resource-metrics", test_resource_metrics_suite.tests, NULL, 1, MUNIT_SUITE_OPTION_NONE},
         {"/uhf-release-sequence", test_uhf_release_sequence_suite.tests, NULL, 1, MUNIT_SUITE_OPTION_NONE},
+        {"/board-bringup", test_board_bringup_suite.tests, NULL, 1, MUNIT_SUITE_OPTION_NONE},
+        {"/uhf-settings-change", test_uhf_settings_change_suite.tests, NULL, 1, MUNIT_SUITE_OPTION_NONE},
         {"/hardware-exerciser", test_hardware_exerciser_protocol_suite.tests, NULL, 1, MUNIT_SUITE_OPTION_NONE},
         {"/usb-test-protocol", test_usb_test_protocol_suite.tests, NULL, 1, MUNIT_SUITE_OPTION_NONE},
         {"/wiegand-plugin", test_wiegand_plugin_suite.tests, NULL, 1, MUNIT_SUITE_OPTION_NONE},

@@ -80,6 +80,7 @@ Response payload body layout is:
 | `0x02` | `GetCaps` | None | 32-bit little-endian capability mask |
 | `0x03` | `GetStatus` | None | `sam_cdc_connected`, `uhf_cdc_connected`, `sam_uart_ready`, `uhf_uart_ready`, `uhf_presence`, `uhf_bridge_enabled`, `uhf_bridge_forced`, `uhf_power_enabled` |
 | `0x04` | `GetBoardSnapshot` | None | `board_class`, `pa4_high`, `pc1_high`, `pc0_high`, `pc3_level`, `otg_enabled`, `otg_fault`, reserved, `vbus_mv_le16` |
+| `0x05` | `GetChargerSnapshot` | None | `read_ok`, charger registers `0x0B`, `0x0E`, `0x0F`, `0x11` as read, `otg_config` |
 | `0x10` | `Hf14aScan` | None | `uid_len`, `uid`, `atqa_lo`, `atqa_hi`, `sak`, `ats_len`, `ats` |
 | `0x11` | `Hf14aTxRx` | Raw ISO14443A frame bytes | Raw response frame bytes |
 | `0x20` | `Hf15693Scan` | None | `uid_len`, `uid`, `flags`, `block_size`, `block_count_le16` |
@@ -234,5 +235,5 @@ Vector sample kinds are:
 - It builds a single CCID escape request frame.
 - It writes the frame to the selected serial port.
 - It waits for a full response header and payload.
-- It prints the raw response frame as hex.
-- It supports convenience subcommands for `status`, `board-snapshot`, `list-pins`, `configure`, `write`, `read`, `read-analog`, `vector`, `reset`, `uhf-power`, `uhf-probe`, `uhf-bridge`, `uhf-no5v-test`, and `quit`, plus a generic `raw` mode for arbitrary opcodes.
+- It prints the raw response frame as hex. For `charger` it also prints the decoded rail, battery and system voltages; compare the rail with a meter on pin 1 (see `docs/engineering/BOARD_BRINGUP.md`).
+- It supports convenience subcommands for `status`, `board-snapshot`, `charger`, `list-pins`, `configure`, `write`, `read`, `read-analog`, `vector`, `reset`, `uhf-power`, `uhf-probe`, `uhf-bridge`, `uhf-no5v-test`, and `quit`, plus a generic `raw` mode for arbitrary opcodes.

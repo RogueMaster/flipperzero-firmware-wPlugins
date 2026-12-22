@@ -32,6 +32,10 @@ static FuriHalSerialRxCallback rx_callback;
 static void* rx_context;
 static uint8_t rx_byte;
 static void (*delay_hook)(void);
+static size_t largest_free_block = 1U << 20;
+size_t memmgr_heap_get_max_free_block(void) {
+    return largest_free_block;
+}
 
 static struct {
     bool dead; /* answers nothing */
@@ -1021,6 +1025,74 @@ static void test_stale_back_does_not_cancel_after_prompt(void) {
     assert(rf_confirmed && !exited);
 }
 
+/* Review of the scan list: a 12-byte value showed bytes 4-7 twice and a 32-byte value lost
+   its middle. Every byte must appear once, in order. */
+static void check_rows(bool tid, size_t length, const char* const* lines, size_t count) {
+    ScanModel shown = {.state = tid ? ScanUiTid : ScanUiList, .rows = 1};
+    uint8_t* bytes = tid ? shown.tid : shown.epc;
+    for(size_t i = 0; i < length; i++) bytes[i] = (uint8_t)(0x10U + i);
+    if(tid)
+        shown.tid_len = (uint8_t)length;
+    else
+        shown.epc_len = (uint8_t)length;
+    scan_draw(&canvas, &shown);
+    const char* at = canvas.text;
+    char joined[80] = "";
+    for(size_t i = 0; i < count; i++) {
+        char want[20];
+        snprintf(want, sizeof(want), "\n%s\n", lines[i]);
+        at = strstr(at, want);
+        assert(at);
+        at++;
+        strcat(joined, lines[i]);
+    }
+    assert(strlen(joined) == length * 2U);
+    for(size_t i = 0; i < length; i++) {
+        unsigned byte = 0;
+        assert(sscanf(joined + i * 2U, "%2X", &byte) == 1 && byte == 0x10U + i);
+    }
+}
+
+static void test_list_rows_show_every_byte(void) {
+    static const char* const twelve[] = {"1011121314151617", "18191A1B"};
+    static const char* const nine[] = {"1011121314151617", "18"};
+    static const char* const sixteen[] = {"1011121314151617", "18191A1B1C1D1E1F"};
+    static const char* const twenty[] = {"1011121314151617", "18191A1B1C1D1E1F", "20212223"};
+    static const char* const thirty_two[] = {
+        "1011121314151617", "18191A1B1C1D1E1F", "2021222324252627", "28292A2B2C2D2E2F"};
+    for(unsigned tid = 0; tid < 2U; tid++) {
+        check_rows(tid, 9, nine, 2);
+        check_rows(tid, 12, twelve, 2);
+        check_rows(tid, 16, sixteen, 2);
+        check_rows(tid, 20, twenty, 3);
+        check_rows(tid, 32, thirty_two, 4);
+    }
+}
+
+/* Flipper's allocator halts on an empty heap, so the plugin has to refuse first. */
+static void test_low_heap_refuses_cleanly(void) {
+    reset_world();
+    wipe_sd();
+    const SeaderUhfSettings settings = {
+        .region = SeaderUhfRegionUs,
+        .power_cdbm = 2600U,
+        .scan_power_cdbm = 2200U,
+        .channel = SeaderUhfChannelAuto,
+    };
+    const PluginUhfScan* plugin = plugin_uhf_scan_ep()->entry_point;
+    largest_free_block = sizeof(Scan) - 1U;
+    assert(!plugin->alloc(&settings, on_exit_request, on_rf_fault, NULL));
+
+    /* Room for the plugin but not for its sighting table: a message, and nothing sent. */
+    largest_free_block = sizeof(SeaderUhfScanTable) - 1U;
+    assert(sizeof(Scan) < sizeof(SeaderUhfScanTable));
+    static const Step steps[] = {{"Out of memory", 0, InputKeyBack, NULL}};
+    RUN(steps);
+    largest_free_block = 1U << 20;
+    assert(module.starts == 0U && rf_faults == 0U && rf_confirmed);
+    assert(!sd_has("apps_data/seader/uhf_scan_current.manifest"));
+}
+
 int main(void) {
     snprintf(sd_root, sizeof(sd_root), "/tmp/seader-scan-plugin-%ld", (long)getpid());
     storage_mock_root = sd_root;
@@ -1041,6 +1113,8 @@ int main(void) {
     test_stuck_select_cuts_power();
     test_dead_module_mid_scan_is_noticed();
     test_stale_back_does_not_cancel_after_prompt();
+    test_list_rows_show_every_byte();
+    test_low_heap_refuses_cleanly();
     char command[160];
     snprintf(command, sizeof(command), "rm -rf '%s'", sd_root);
     assert(system(command) == 0);

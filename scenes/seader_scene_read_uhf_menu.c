@@ -6,6 +6,10 @@ enum SubmenuIndex {
     SubmenuIndexTid,
     SubmenuIndexRelock,
     SubmenuIndexNoModule,
+    // offered only while there is no SAM, when this menu is all the app can do
+    SubmenuIndexScan,
+    SubmenuIndexSettings,
+    SubmenuIndexSaved,
 };
 
 static bool seader_scene_read_uhf_menu_sam_has_keys(const Seader* seader) {
@@ -22,19 +26,25 @@ void seader_scene_read_uhf_menu_on_enter(void* context) {
     Submenu* submenu = seader_get_submenu(seader);
 
     seader->uhf_read_mode = SeaderUhfReadModeNone;
-    const bool module_present = seader_uhf_session_begin(seader);
+    const bool no_sam = !seader->sam_present;
     // The menu only probes availability. Reacquire when a read actually starts.
-    if(module_present) seader_uhf_session_end(seader);
+    bool module_present = seader->uhf_present;
+    if(!seader->uhf_probed) {
+        module_present = seader_uhf_session_begin(seader);
+        if(module_present) seader_uhf_session_end(seader);
+    }
 
     submenu_reset(submenu);
     if(module_present) {
-        submenu_add_item(
-            submenu,
-            seader_scene_read_uhf_menu_sam_has_keys(seader) ? "Read SIO" :
-                                                              seader_label_no_uhf_config,
-            SubmenuIndexSio,
-            seader_scene_read_uhf_menu_submenu_callback,
-            seader);
+        if(!no_sam) {
+            submenu_add_item(
+                submenu,
+                seader_scene_read_uhf_menu_sam_has_keys(seader) ? "Read SIO" :
+                                                                  seader_label_no_uhf_config,
+                SubmenuIndexSio,
+                seader_scene_read_uhf_menu_submenu_callback,
+                seader);
+        }
         submenu_add_item(
             submenu,
             "Read EPC",
@@ -47,7 +57,26 @@ void seader_scene_read_uhf_menu_on_enter(void* context) {
             SubmenuIndexTid,
             seader_scene_read_uhf_menu_submenu_callback,
             seader);
-        if(seader_scene_read_uhf_menu_sam_has_keys(seader)) {
+        if(no_sam) {
+            submenu_add_item(
+                submenu,
+                "Scan UHF",
+                SubmenuIndexScan,
+                seader_scene_read_uhf_menu_submenu_callback,
+                seader);
+            submenu_add_item(
+                submenu,
+                "UHF Settings",
+                SubmenuIndexSettings,
+                seader_scene_read_uhf_menu_submenu_callback,
+                seader);
+            submenu_add_item(
+                submenu,
+                seader_label_saved,
+                SubmenuIndexSaved,
+                seader_scene_read_uhf_menu_submenu_callback,
+                seader);
+        } else if(seader_scene_read_uhf_menu_sam_has_keys(seader)) {
             submenu_add_item(
                 submenu,
                 seader_label_retry_relock,
@@ -69,6 +98,10 @@ void seader_scene_read_uhf_menu_on_enter(void* context) {
             seader);
     }
     view_dispatcher_switch_to_view(seader->view_dispatcher, SeaderViewMenu);
+    // a SAM put in while a scan or a settings screen was open went unreported there
+    if(no_sam && seader->uart->ccid.has_sam) {
+        view_dispatcher_send_custom_event(seader->view_dispatcher, SeaderWorkerEventSamPresent);
+    }
 }
 
 bool seader_scene_read_uhf_menu_on_event(void* context, SceneManagerEvent event) {
@@ -93,6 +126,24 @@ bool seader_scene_read_uhf_menu_on_event(void* context, SceneManagerEvent event)
             consumed = true;
         } else if(event.event == SubmenuIndexNoModule) {
             consumed = true;
+        } else if(
+            !seader->sam_present &&
+            (event.event == SubmenuIndexScan || event.event == SubmenuIndexSettings ||
+             event.event == SubmenuIndexSaved)) {
+            scene_manager_set_scene_state(
+                seader->scene_manager, SeaderSceneReadUhfMenu, event.event);
+            scene_manager_next_scene(
+                seader->scene_manager,
+                event.event == SubmenuIndexScan     ? SeaderSceneUhfScan :
+                event.event == SubmenuIndexSettings ? SeaderSceneUhfSettings :
+                                                      SeaderSceneFileSelect);
+            consumed = true;
+        } else if(
+            !seader->sam_present && (event.event == SeaderWorkerEventSamPresent ||
+                                     event.event == SeaderWorkerEventSamWrong)) {
+            // a card went in while this menu stood in for the SAM menu
+            consumed = scene_manager_previous_scene(seader->scene_manager);
+            view_dispatcher_send_custom_event(seader->view_dispatcher, event.event);
         }
 
         if(mode != SeaderUhfReadModeNone) {

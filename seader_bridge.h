@@ -11,6 +11,7 @@
 
 #include "t_1_logic.h"
 #include "uart_tx_logic.h"
+#include "ccid_logic.h"
 
 // https://ww1.microchip.com/downloads/en/DeviceDoc/00001561C.pdf
 #define SEADER_UART_RX_BUF_SIZE (272)
@@ -46,7 +47,11 @@ typedef struct {
 typedef struct {
     bool has_sam;
     uint8_t sam_slot;
-    uint8_t retries;
+    /* The search for a SAM across the slots. */
+    SeaderCcidSlotScan scan;
+    /* A valid frame has come from the bridge since the last search began: its supply is up.
+       Written by the UART thread, read by the start scene. */
+    volatile bool bridge_seen;
     /* T=1 parameters set, no block from the SAM yet. */
     bool t1_unanswered;
     /* Fi/Di from the ATR, after no answer at the default. */

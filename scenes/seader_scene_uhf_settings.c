@@ -1,4 +1,5 @@
 #include "../seader_i.h"
+#include "../uhf_settings_change.h"
 #include <furi_hal_region.h>
 
 static void seader_scene_uhf_settings_callback(void* context, uint32_t item) {
@@ -12,13 +13,21 @@ static bool seader_scene_uhf_settings_apply(Seader* seader) {
     return applied;
 }
 
-static bool seader_scene_uhf_settings_try_scan_power(Seader* seader, bool* restored) {
-    const uint16_t read_power = seader->uhf_settings.power_cdbm;
-    seader->uhf_settings.power_cdbm = seader->uhf_settings.scan_power_cdbm;
-    const bool accepted = seader_scene_uhf_settings_apply(seader);
-    seader->uhf_settings.power_cdbm = read_power;
-    *restored = seader_scene_uhf_settings_apply(seader);
-    return accepted && *restored;
+typedef struct {
+    Seader* seader;
+    SeaderUhfSettings previous;
+    SeaderUhfSettings wanted;
+} SeaderUhfSettingsEdit;
+
+static bool seader_scene_uhf_settings_apply_profile(void* context, SeaderUhfProfile profile) {
+    SeaderUhfSettingsEdit* edit = context;
+    Seader* seader = edit->seader;
+    seader->uhf_settings = profile == SeaderUhfProfilePrevious ? edit->previous : edit->wanted;
+    if(profile == SeaderUhfProfileScanTrial)
+        seader->uhf_settings.power_cdbm = edit->wanted.scan_power_cdbm;
+    const bool applied = seader_scene_uhf_settings_apply(seader);
+    seader->uhf_settings = edit->wanted;
+    return applied;
 }
 
 static void
@@ -62,7 +71,7 @@ bool seader_scene_uhf_settings_on_event(void* context, SceneManagerEvent event) 
        event.event >= SeaderUhfSettingsItemCount)
         return false;
 
-    const SeaderUhfSettings previous = seader->uhf_settings;
+    SeaderUhfSettingsEdit edit = {.seader = seader, .previous = seader->uhf_settings};
     const uint32_t selected = event.event;
     scene_manager_set_scene_state(seader->scene_manager, SeaderSceneUhfSettings, selected);
     if(!seader->uhf_settings_plugin->select(
@@ -71,29 +80,30 @@ bool seader_scene_uhf_settings_on_event(void* context, SceneManagerEvent event) 
            furi_hal_region_get_name(),
            seader->uhf_max_power_cdbm))
         return true;
+    edit.wanted = seader->uhf_settings;
 
     submenu_set_header(seader_get_submenu(seader), "Applying UHF...");
     furi_delay_ms(20U);
     /* The settings and UHF plugins have separate lifetimes and never overlap. */
     seader_uhf_settings_plugin_close(seader);
-    bool restored = true;
-    const bool applied = selected == SeaderUhfSettingsItemScanPower ?
-                             seader_scene_uhf_settings_try_scan_power(seader, &restored) :
-                             seader_scene_uhf_settings_apply(seader);
+    const SeaderUhfSettingsChange change = seader_uhf_settings_change(
+        selected == SeaderUhfSettingsItemScanPower,
+        seader_scene_uhf_settings_apply_profile,
+        &edit);
     const char* status = NULL;
-    if(!applied) {
-        seader->uhf_settings = previous;
-        const bool rolled_back = seader_scene_uhf_settings_apply(seader);
-        status = restored && rolled_back ? "UHF apply failed" : "UHF restore failed";
+    if(change != SeaderUhfSettingsChangeApplied) {
+        seader->uhf_settings = edit.previous;
+        status = change == SeaderUhfSettingsChangeRejected ? "UHF apply failed" :
+                                                             "UHF restore failed";
         notification_message(seader->notifications, &sequence_error);
     } else if(
         !seader_uhf_settings_plugin_open(seader) ||
         !seader->uhf_settings_plugin->save(&seader->uhf_settings)) {
         seader_uhf_settings_plugin_close(seader);
-        seader->uhf_settings = previous;
+        seader->uhf_settings = edit.previous;
         const bool restored = seader_scene_uhf_settings_apply(seader);
         const bool saved = seader_uhf_settings_plugin_open(seader) &&
-                           seader->uhf_settings_plugin->save(&previous);
+                           seader->uhf_settings_plugin->save(&edit.previous);
         status = restored && saved ? "UHF save failed" : "UHF restore failed";
         notification_message(seader->notifications, &sequence_error);
     }

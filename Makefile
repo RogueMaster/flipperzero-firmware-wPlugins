@@ -27,6 +27,7 @@ test-host: test-vectors test-uhf-scan-radio test-uhf-scan-plugin test-uhf-scan-m
 			lib/host_tests/test_board_identity.c \
 			lib/host_tests/test_lrc.c \
 			lib/host_tests/test_board_power_lifecycle.c \
+			lib/host_tests/test_board_bringup.c \
 			lib/host_tests/test_hf_read_lifecycle.c \
 			lib/host_tests/test_hf_buffer_pool.c \
 			lib/host_tests/test_sam_startup_ui.c \
@@ -64,6 +65,7 @@ test-host: test-vectors test-uhf-scan-radio test-uhf-scan-plugin test-uhf-scan-m
 			lib/host_tests/test_runtime_policy.c \
 			lib/host_tests/test_resource_metrics.c \
 			lib/host_tests/test_uhf_release_sequence.c \
+			lib/host_tests/test_uhf_settings_change.c \
 			lib/host_tests/test_hardware_exerciser_protocol.c \
 			lib/host_tests/test_usb_test_protocol.c \
 			lib/host_tests/test_ui_memory_policy.c \
@@ -74,6 +76,7 @@ test-host: test-vectors test-uhf-scan-radio test-uhf-scan-plugin test-uhf-scan-m
 			lrc.c \
 			board_identity.c \
 			board_power_lifecycle.c \
+			board_bringup_logic.c \
 			sam_startup_ui.c \
 			ccid_logic.c \
 			uhf_settings_fal/policy.c \
@@ -114,6 +117,7 @@ test-host: test-vectors test-uhf-scan-radio test-uhf-scan-plugin test-uhf-scan-m
 		runtime_policy.c \
 		resource_metrics.c \
 		uhf_release_sequence.c \
+		uhf_settings_change.c \
 		ui_memory_policy.c \
 		lib/loclass/optimized_cipher.c \
 		lib/loclass/optimized_cipherutils.c \
@@ -205,7 +209,8 @@ test-host-sanitize: test-sam-codec-sanitize test-uhf-scan-file-sanitize test-uhf
 	ASAN_OPTIONS=detect_leaks=$(SANITIZER_LEAKS) UBSAN_OPTIONS=halt_on_error=1 $(MAKE) test-host CC='$(SANITIZER_CC)' \
 		HOST_TEST_CFLAGS='$(HOST_TEST_CFLAGS) -g -fsanitize=address,undefined -fno-omit-frame-pointer'
 
-COVERAGE_SOURCES = allocation_policy.c board_identity.c board_power_lifecycle.c \
+COVERAGE_SOURCES = allocation_policy.c board_bringup_logic.c board_identity.c \
+	board_power_lifecycle.c \
 	ccid_logic.c credential_sio_label.c hf_14a_session.c hf_bridge_policy.c \
 	hf_buffer_pool.c hf_read_lifecycle.c hf_sam_response_view.c lrc.c \
 	pacs_bits.c picopass_sio.c plugin_settings.c reader_identity.c \
@@ -214,6 +219,7 @@ COVERAGE_SOURCES = allocation_policy.c board_identity.c board_power_lifecycle.c 
 	snmp_response_view.c t_1.c t_1_logic.c uart_rx_logic.c uart_tx_logic.c \
 	ui_memory_policy.c \
 	uhf_frame.c uhf_logic.c uhf_release_sequence.c uhf_routed.c \
+	uhf_settings_change.c \
 	uhf_settings_fal/policy.c \
 	uhf_radio_profile.c \
 	snmp_probe_state.c uhf_snmp_probe.c uhf_status_label.c uhf_tag_config_view.c \

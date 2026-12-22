@@ -421,6 +421,7 @@ SeaderUhfScanFile* seader_uhf_scan_file_open_saved(Storage* storage, const char*
         return NULL;
     }
     s->complete = true;
+    s->incomplete = marker[21] != 0;
     s->saved = true;
     return s;
 }
@@ -854,6 +855,8 @@ bool seader_uhf_scan_file_save(SeaderUhfScanFile* s, const char* destination) {
             put32(data + 12, (uint32_t)(s->committed_reads >> 32));
             put32(data + 16, s->end);
             data[20] = have_tid ? 1 : 0;
+            // Lists saved before this byte was written read back as complete.
+            data[21] = s->incomplete ? 1 : 0;
             put32(data + 24, index_crc);
             put32(data + 28, crc32(data, 28));
             ok = storage_file_write(file, data, sizeof(data)) == sizeof(data) &&

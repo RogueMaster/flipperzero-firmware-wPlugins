@@ -62,10 +62,48 @@ uint8_t seader_ccid_sequence_advance(uint8_t* sequence) {
     return (*sequence)++;
 }
 
-bool seader_ccid_retry_slot_status(uint8_t* retries, bool has_sam) {
-    if(!retries || has_sam || *retries <= 1U) return false;
-    --*retries;
+void seader_ccid_slot_scan_begin(SeaderCcidSlotScan* scan) {
+    *scan = (SeaderCcidSlotScan){.active = true, .passes_left = 2U, .restarts_left = 3U};
+}
+
+bool seader_ccid_slot_scan_card_in(SeaderCcidSlotScan* scan) {
+    if(!scan->active) return false;
+    scan->card_arrived = true;
     return true;
+}
+
+SeaderCcidScanStep seader_ccid_slot_scan_next(
+    SeaderCcidSlotScan* scan,
+    SeaderCcidSlotOutcome outcome,
+    uint8_t slot_count) {
+    scan->pause = false;
+    if(outcome != SeaderCcidSlotEmpty) scan->card_seen = true;
+    if(outcome == SeaderCcidSlotOtherCard) scan->other_card = true;
+    if(scan->card_arrived) {
+        scan->card_arrived = false;
+        if(scan->restarts_left > 0U) {
+            // what the slots answered before the card went in no longer counts
+            scan->restarts_left--;
+            scan->slot = 0U;
+            scan->passes_left = 2U;
+            scan->card_seen = false;
+            scan->other_card = false;
+            scan->pause = true;
+            return SeaderCcidScanQuery;
+        }
+    }
+    if(scan->slot + 1U < slot_count) {
+        scan->slot++;
+        return SeaderCcidScanQuery;
+    }
+    if(!scan->card_seen && scan->passes_left > 1U) {
+        scan->passes_left--;
+        scan->slot = 0U;
+        scan->pause = true;
+        return SeaderCcidScanQuery;
+    }
+    scan->active = false;
+    return scan->other_card ? SeaderCcidScanWrong : SeaderCcidScanMissing;
 }
 
 bool seader_ccid_payload_fits_frame(size_t payload_len, size_t uart_buf_size, size_t header_len) {

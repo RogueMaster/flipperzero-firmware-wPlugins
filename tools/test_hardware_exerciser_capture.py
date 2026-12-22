@@ -19,6 +19,44 @@ class HardwareExerciserCaptureCliTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("usage:", result.stdout)
 
+    def charger_frame(self, body: bytes, status: int = 0) -> bytes:
+        payload = b"HX" + bytes([1, capture.OPCODE_CHARGER_SNAPSHOT, status]) + body
+        return bytes(12) + payload
+
+    def test_charger_subcommand_builds_an_empty_request(self) -> None:
+        args = self.parser.parse_args(["/dev/ttyACM0", "charger"])
+        self.assertEqual(capture.build_body(args), (capture.OPCODE_CHARGER_SNAPSHOT, b""))
+
+    def test_charger_snapshot_decodes_a_boosting_rail(self) -> None:
+        # status 111xxxxx = boost; VBUS good with raw 25 = 5100 mV; battery raw 80 = 3904 mV
+        decoded = capture.decode_charger_snapshot(
+            self.charger_frame(bytes([1, 0xE0, 80, 78, 0x80 | 25, 1]))
+        )
+        self.assertTrue(decoded["boosting"])
+        self.assertEqual(decoded["vbus_state"], "boost")
+        self.assertTrue(decoded["vbus_good"])
+        self.assertEqual(decoded["vbus_mv"], 5100)
+        self.assertEqual(decoded["battery_mv"], 3904)
+        self.assertEqual(decoded["system_mv"], 3864)
+        self.assertFalse(decoded["power_good"])
+
+    def test_charger_snapshot_decodes_usb_power(self) -> None:
+        decoded = capture.decode_charger_snapshot(
+            self.charger_frame(bytes([1, 0x24, 90, 90, 0x80 | 24, 0]))
+        )
+        self.assertFalse(decoded["boosting"])
+        self.assertEqual(decoded["vbus_state"], "usb host")
+        self.assertTrue(decoded["power_good"])
+        self.assertEqual(decoded["vbus_mv"], 5000)
+
+    def test_charger_snapshot_rejects_a_silent_charger_and_other_frames(self) -> None:
+        with self.assertRaises(ValueError):
+            capture.decode_charger_snapshot(self.charger_frame(bytes(6)))
+        with self.assertRaises(ValueError):
+            capture.decode_charger_snapshot(self.charger_frame(bytes(6), status=4))
+        with self.assertRaises(ValueError):
+            capture.decode_charger_snapshot(bytes(12) + b"HX\x01\x04\x00" + bytes(6))
+
     def test_legacy_raw_invocation_is_preserved(self) -> None:
         args = self.parser.parse_args(
             ["/dev/ttyACM0", "--opcode", "0x44", "--body-hex", "07"]

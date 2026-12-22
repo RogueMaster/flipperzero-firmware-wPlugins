@@ -12,6 +12,8 @@ typedef enum {
     SeaderBoardStatusNoResponse,
     SeaderBoardStatusPowerLost,
     SeaderBoardStatusRetryRequested,
+    /* The charger reported no 5 V and the SAM bridge then stayed silent. */
+    SeaderBoardStatusRailDown,
 } SeaderBoardStatus;
 
 typedef enum {
@@ -27,12 +29,6 @@ typedef enum {
     SeaderBoardRuntimeEventActionBoardPowerLost,
 } SeaderBoardRuntimeEventAction;
 
-typedef struct {
-    bool should_enable_otg;
-    bool owns_otg;
-} SeaderBoardPowerAcquirePlan;
-
-SeaderBoardPowerAcquirePlan seader_board_power_plan_acquire(bool otg_already_enabled);
 bool seader_board_power_is_available(bool otg_enabled, uint16_t vbus_mv);
 SeaderBoardRuntimePowerState seader_board_runtime_power_state(
     bool otg_requested,
@@ -46,7 +42,6 @@ SeaderBoardRuntimeEventAction seader_board_runtime_event_action(
     SeaderBoardRuntimePowerState runtime_state,
     bool sam_present,
     bool auto_recover_pending);
-bool seader_board_should_disable_owned_otg(bool power_owned, bool otg_enabled);
 bool seader_board_status_requires_power_cycle(SeaderBoardStatus status);
 SeaderBoardStatus seader_board_status_on_sam_missing(SeaderBoardStatus status);
 const char* seader_board_status_label(SeaderBoardStatus status);
