@@ -112,6 +112,14 @@ static void cfw_app_scene_interface_lockscreen_lockscreen_transparent_changed(Va
     app->save_settings = true;
 }
 
+static void cfw_app_scene_interface_lockscreen_quick_access_selector_changed(VariableItem* item) {
+    CFWApp* app = variable_item_get_context(item);
+    bool value = variable_item_get_current_value_index(item);
+    variable_item_set_current_value_text(item, value ? "Stealth Mode" : "Game Mode");
+    cfw_settings.quick_access_selector = value;
+    app->save_settings = true;
+}
+
 static void
     cfw_app_scene_interface_lockscreen_lockscreen_skip_animation_changed(VariableItem* item) {
     CFWApp* app = variable_item_get_context(item);
@@ -130,6 +138,16 @@ void cfw_app_scene_interface_lockscreen_on_enter(void* context) {
         variable_item_list_add(var_item_list, "Lock Menu Style", 2, lock_menu_style_changed, app);
     variable_item_set_current_value_index(item, cfw_settings.lock_menu_type);
     variable_item_set_current_value_text(item, cfw_settings.lock_menu_type ? "Grid" : "List");
+
+    item = variable_item_list_add(
+        var_item_list,
+        "Quick Access Selector",
+        2,
+        cfw_app_scene_interface_lockscreen_quick_access_selector_changed,
+        app);
+    variable_item_set_current_value_index(item, cfw_settings.quick_access_selector);
+    variable_item_set_current_value_text(
+        item, cfw_settings.quick_access_selector ? "Stealth Mode" : "Game Mode");
 
     item = variable_item_list_add(
         var_item_list,
