@@ -26,6 +26,6 @@ The app comes with **no game data**. Put your own **doom1.wad** (the shareware D
 
 - E1M1 at once, no menu, intermission or music; sound effects when the memory allows.
 - The grays come from flashing the screen's pixels: the picture may shimmer slightly.
-- About 8-11 frames a second; the SD card's speed matters.
+- The frame rate depends on the SD card's speed.
 
 Source code, the full DOOM app (engine in flash, the whole episode) and how it works: [github.com/HedgDifuse/flipper-doom](https://github.com/HedgDifuse/flipper-doom)
