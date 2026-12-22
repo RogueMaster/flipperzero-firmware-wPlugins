@@ -234,6 +234,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - Added: [Real Doom v1.1 (By HedgDifuse)](https://github.com/HedgDifuse/flipper-doom)
 - Updated: [Toccata v4.0 (By X-Manu)](https://github.com/x-manu/flipper)
 - Added: [Solar Compass 2 v0.1 (By iliakvit)](https://github.com/iliakvit/solar_compass)
+- Added: [Argus 2.4G v0.4 (By anubisdarkwatch)](https://github.com/anubisdarkwatch/Argus) `Req: nRF24L01+`
 
 <a name="release"></a>
 
@@ -609,6 +610,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [App Search v0.2 (By tbelbek)](https://github.com/tbelbek/flipper-app-search) | `Tools` |
 | [APRS TX v1.3.24 (By yo3gnd)](https://github.com/yo3gnd/flipper-zero-aprs-tx) | `Sub-GHz` |
 | [Argus v1.0 (By at0m-b0mb)](https://github.com/at0m-b0mb/Argus-FlipperZero) - Wi-Fi attack detection `Req: ESP32` | `GPIO/ESP32` |
+| [Argus 2.4G v0.4 (By anubisdarkwatch)](https://github.com/anubisdarkwatch/Argus) `Req: nRF24L01+` | `GPIO` |
 | [ASCII Table v1.0 (By x10102)](https://github.com/x10102/flipper_ascii) | `Tools/Educational` |
 | [Atari SIO Emulator v0.5 (By cepetr)](https://github.com/cepetr/sio2flip) | `GPIO` |
 | [ATM Player v1.0.8 (By apfxtech)](https://github.com/apfxtech/FlipperATM) - Four-channel tracker music player | `Media` |

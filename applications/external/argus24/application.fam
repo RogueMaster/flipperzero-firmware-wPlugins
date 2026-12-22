@@ -1,0 +1,15 @@
+App(
+    appid="argus_24",
+    name="Argus 2.4G",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="ghostpager_app",
+    stack_size=6 * 1024,
+    fap_libs=["assets"],
+    fap_icon="icon.png",
+    fap_icon_assets_symbol="argus",
+    fap_category="GPIO",
+    fap_author="anubisdarkwatch",
+    fap_weburl="https://github.com/anubisdarkwatch/Argus",
+    fap_version="0.4",
+    fap_description="2.4GHz RF Multi-Tool (FHSS Pager, AirBridge, PocketFax, Geiger/Fox, AirSynth, PhantomRF)",
+)
