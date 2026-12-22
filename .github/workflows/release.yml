@@ -1,0 +1,42 @@
+# Метка vX.Y собирает программу и выкладывает text_editor.fap в Releases.
+# Описание выпуска - .github/release-notes/vX.Y.md
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check version
+        run: |
+          grep -qF "fap_version=\"${GITHUB_REF_NAME#v}\"" application.fam
+          grep -qF "FAP_VERSION \"${GITHUB_REF_NAME#v}\"" text_editor.c
+          test -f ".github/release-notes/$GITHUB_REF_NAME.md"
+
+      - name: Build
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install -q ufbt
+          "$RUNNER_TEMP/venv/bin/ufbt" update --index-url=https://up.unleashedflip.com/directory.json --channel=release
+          "$RUNNER_TEMP/venv/bin/ufbt" 2>&1 | tee build.log
+          test "${PIPESTATUS[0]}" -eq 0
+          # Недоступная в прошивке функция - только предупреждение, но программа не запустится
+          ! grep -q "may not be runnable" build.log
+          echo "::notice::$(grep -o 'Target: .*' build.log) sha256 $(sha256sum dist/text_editor.fap | cut -d' ' -f1)"
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "$GITHUB_REF_NAME" dist/text_editor.fap
+          --verify-tag --title "Text Editor ${GITHUB_REF_NAME#v}"
+          --notes-file ".github/release-notes/$GITHUB_REF_NAME.md"
