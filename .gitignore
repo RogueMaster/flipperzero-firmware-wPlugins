@@ -1,0 +1,16 @@
+dist/*
+.vscode
+.clang-format
+.clangd
+.editorconfig
+.env
+.ufbt
+*.fap
+__pycache__/
+*.py[cod]
+*key*
+*.pem
+*_access.txt
+data/
+logs/
+secrets/
