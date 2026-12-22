@@ -30,11 +30,15 @@ bool cfw_app_scene_interface_mainmenu_reset_on_event(void* context, SceneManager
     if(event.type == SceneManagerEventTypeCustom) {
         switch(event.event) {
         case DialogExResultRight:
-            storage_common_remove(app->storage, MAINMENU_APPS_PATH);
+            if(!main_menu_config_reset(app->storage)) {
+                cfw_app_mainmenu_message(
+                    app, "Main Menu not reset", "Check storage and retry.", NULL, "OK");
+                break;
+            }
+            cfw_settings.start_point = LoaderMenuIndexApplications;
             cfw_app_empty_mainmenu_apps(app);
             cfw_app_load_mainmenu_apps(app);
             app->mainmenu_app_index = 0;
-            cfw_settings.start_point = LoaderMenuIndexApplications;
             app->save_settings = true;
             app->save_mainmenu_apps = false;
             /* fall through */

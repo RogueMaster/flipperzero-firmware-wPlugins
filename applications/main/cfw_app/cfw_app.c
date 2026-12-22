@@ -21,6 +21,21 @@ bool cfw_app_bytes_any_set(const uint8_t* data, size_t size) {
     return false;
 }
 
+DialogMessageButton cfw_app_mainmenu_message(
+    CFWApp* app,
+    const char* header,
+    const char* text,
+    const char* left,
+    const char* right) {
+    DialogMessage* message = dialog_message_alloc();
+    dialog_message_set_header(message, header, 64, 8, AlignCenter, AlignCenter);
+    dialog_message_set_text(message, text, 64, 31, AlignCenter, AlignCenter);
+    dialog_message_set_buttons(message, left, NULL, right);
+    DialogMessageButton result = dialog_message_show(app->dialogs, message);
+    dialog_message_free(message);
+    return result;
+}
+
 bool cfw_app_apply(CFWApp* app) {
     if(app->save_gamemenu_apps) {
         size_t count = CharList_size(app->gamemenu_app_exes);
@@ -33,15 +48,30 @@ bool cfw_app_apply(CFWApp* app) {
         app->save_gamemenu_apps = false;
     }
     if(app->save_mainmenu_apps) {
-        Stream* stream = file_stream_alloc(app->storage);
-        if(file_stream_open(stream, MAINMENU_APPS_PATH, FSAM_READ_WRITE, FSOM_CREATE_ALWAYS)) {
-            stream_write_format(stream, "MenuAppList Version %u\n", 1);
-            for(size_t i = 0; i < CharList_size(app->mainmenu_app_exes); i++) {
-                stream_write_format(stream, "%s\n", *CharList_get(app->mainmenu_app_exes, i));
-            }
+        if(app->mainmenu_config.state == MainMenuPartial &&
+           cfw_app_mainmenu_message(
+               app,
+               "Main Menu damaged",
+               "Save the recovered list\nwith your edits?",
+               "Back",
+               "Save") != DialogMessageButtonRight) {
+            return true;
         }
-        file_stream_close(stream);
-        stream_free(stream);
+        size_t count = CharList_size(app->mainmenu_app_exes);
+        const char* const* entries =
+            count ? (const char* const*)CharList_cget(app->mainmenu_app_exes, 0) : NULL;
+        if(!main_menu_config_save(app->storage, app->mainmenu_config, entries, count)) {
+            if(cfw_app_mainmenu_message(
+                   app,
+                   "Main Menu not saved",
+                   "Check storage. Press\nBack to retry.",
+                   "Discard",
+                   "Keep") != DialogMessageButtonLeft) {
+                return true;
+            }
+            cfw_settings.start_point = app->mainmenu_saved_start;
+        }
+        app->save_mainmenu_apps = false;
     }
 
     if(app->save_desktop) {
@@ -213,7 +243,7 @@ static void cfw_app_push_mainmenu_app_raw(CFWApp* app, FuriString* label, FuriSt
     CharList_push_back(app->mainmenu_app_labels, strdup(furi_string_get_cstr(label)));
 }
 
-void cfw_app_push_mainmenu_app(CFWApp* app, FuriString* exe) {
+static void cfw_app_push_mainmenu_app(CFWApp* app, FuriString* exe) {
     FuriString* label = furi_string_alloc();
     if(furi_string_start_with(exe, "/")) {
         uint8_t unused_icon[FAP_MANIFEST_MAX_ICON_SIZE];
@@ -245,48 +275,73 @@ void cfw_app_push_mainmenu_app(CFWApp* app, FuriString* exe) {
     furi_string_free(label);
 }
 
-void cfw_app_load_mainmenu_apps(CFWApp* app) {
-    // Loading logic mimics applications/services/loader/loader_menu.c
-    Stream* stream = file_stream_alloc(app->storage);
-    FuriString* line = furi_string_alloc();
-    FuriString* label = furi_string_alloc();
-    uint32_t version;
-    uint8_t* unused_icon = malloc(FAP_MANIFEST_MAX_ICON_SIZE);
-    if(file_stream_open(stream, MAINMENU_APPS_PATH, FSAM_READ, FSOM_OPEN_EXISTING) &&
-       stream_read_line(stream, line) &&
-       sscanf(furi_string_get_cstr(line), "MenuAppList Version %lu", &version) == 1 &&
-       version <= 1) {
-        while(stream_read_line(stream, line)) {
-            furi_string_trim(line);
-            if(version == 0) {
-                if(furi_string_equal(line, "RFID")) {
-                    furi_string_set(line, "125 kHz RFID");
-                } else if(furi_string_equal(line, "SubGHz")) {
-                    furi_string_set(line, "Sub-GHz");
-                } else if(furi_string_equal(line, "CFW")) {
-                    furi_string_set(line, "CFW");
-                }
-            }
-            cfw_app_push_mainmenu_app(app, line);
-        }
-    } else {
-        for(size_t i = 0; i < FLIPPER_APPS_COUNT; i++) {
-            furi_string_set(label, FLIPPER_APPS[i].name);
-            furi_string_set(line, FLIPPER_APPS[i].name);
-            cfw_app_push_mainmenu_app_raw(app, label, line);
-        }
-        // Until count - 1 because last app is hardcoded below
-        for(size_t i = 0; i < FLIPPER_EXTERNAL_APPS_COUNT - 1; i++) {
-            furi_string_set(label, FLIPPER_EXTERNAL_APPS[i].name);
-            furi_string_set(line, FLIPPER_EXTERNAL_APPS[i].name);
-            cfw_app_push_mainmenu_app_raw(app, label, line);
+static void cfw_app_read_mainmenu_entry(FuriString* entry, void* context) {
+    cfw_app_push_mainmenu_app(context, entry);
+}
+
+static const char* cfw_app_mainmenu_identity(const char* name) {
+    if(name[0] != '/') {
+        for(size_t i = 0; i < FLIPPER_EXTERNAL_APPS_COUNT; i++) {
+            if(strcmp(name, FLIPPER_EXTERNAL_APPS[i].name) == 0)
+                return FLIPPER_EXTERNAL_APPS[i].path;
         }
     }
-    free(unused_icon);
-    furi_string_free(label);
-    furi_string_free(line);
-    file_stream_close(stream);
-    stream_free(stream);
+    return name;
+}
+
+static bool cfw_app_mainmenu_has_item(CFWApp* app, const char* name) {
+    const char* identity = cfw_app_mainmenu_identity(name);
+    size_t count = CharList_size(app->mainmenu_app_exes);
+    for(size_t i = 0; i <= count; i++) {
+        const char* current = i < count ?
+                                  *CharList_cget(app->mainmenu_app_exes, i) :
+                                  FLIPPER_EXTERNAL_APPS[FLIPPER_EXTERNAL_APPS_COUNT - 1].path;
+        current = cfw_app_mainmenu_identity(current);
+        if(!strcmp(identity, current) ||
+           (identity[0] == '/' && current[0] == '/' &&
+            storage_common_equivalent_path(app->storage, identity, current)))
+            return true;
+    }
+    return false;
+}
+
+bool cfw_app_add_mainmenu_app(CFWApp* app, FuriString* exe) {
+    if(cfw_app_mainmenu_has_item(app, furi_string_get_cstr(exe)) &&
+       cfw_app_mainmenu_message(
+           app, "Already in Main Menu", "Add another shortcut?", "Cancel", "Add") !=
+           DialogMessageButtonRight)
+        return false;
+    size_t count = CharList_size(app->mainmenu_app_exes);
+    cfw_app_push_mainmenu_app(app, exe);
+    if(CharList_size(app->mainmenu_app_exes) == count) return false;
+    app->mainmenu_app_index = count;
+    app->save_mainmenu_apps = true;
+    return true;
+}
+
+void cfw_app_load_mainmenu_apps(CFWApp* app) {
+    app->mainmenu_saved_start = cfw_settings.start_point;
+    app->mainmenu_config =
+        main_menu_config_load(app->storage, cfw_app_read_mainmenu_entry, app, true);
+    if(app->mainmenu_config.state == MainMenuMissing ||
+       app->mainmenu_config.state == MainMenuUnreadable ||
+       app->mainmenu_config.state == MainMenuUnsupported) {
+        FuriString* label = furi_string_alloc();
+        FuriString* entry = furi_string_alloc();
+        for(size_t i = 0; i < FLIPPER_APPS_COUNT; i++) {
+            furi_string_set(label, FLIPPER_APPS[i].name);
+            furi_string_set(entry, FLIPPER_APPS[i].name);
+            cfw_app_push_mainmenu_app_raw(app, label, entry);
+        }
+        // The loader provides the final CFW Settings shortcut.
+        for(size_t i = 0; i < FLIPPER_EXTERNAL_APPS_COUNT - 1; i++) {
+            furi_string_set(label, FLIPPER_EXTERNAL_APPS[i].name);
+            furi_string_set(entry, FLIPPER_EXTERNAL_APPS[i].name);
+            cfw_app_push_mainmenu_app_raw(app, label, entry);
+        }
+        furi_string_free(entry);
+        furi_string_free(label);
+    }
 }
 
 void cfw_app_empty_mainmenu_apps(CFWApp* app) {

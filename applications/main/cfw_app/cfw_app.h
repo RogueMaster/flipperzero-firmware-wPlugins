@@ -20,7 +20,7 @@
 #include <gui/modules/widget.h>
 
 #include <cfw/asset_packs.h>
-#include <loader/loader_menu.h>
+#include <loader/loader_main_menu_config_i.h>
 #include <lib/subghz/subghz_setting.h>
 #include <rgb_backlight.h>
 #include <cfw/namespoof.h>
@@ -72,7 +72,9 @@ typedef struct {
     uint8_t asset_pack_index;
     CharList_t mainmenu_app_labels;
     CharList_t mainmenu_app_exes;
-    uint8_t mainmenu_app_index;
+    size_t mainmenu_app_index;
+    MainMenuConfig mainmenu_config;
+    uint32_t mainmenu_saved_start;
     CharList_t gamemenu_app_labels;
     CharList_t gamemenu_app_exes;
     size_t gamemenu_app_index;
@@ -128,7 +130,13 @@ bool cfw_app_apply(CFWApp* app);
 
 bool cfw_app_bytes_any_set(const uint8_t* data, size_t size);
 
-void cfw_app_push_mainmenu_app(CFWApp* app, FuriString* exe);
+DialogMessageButton cfw_app_mainmenu_message(
+    CFWApp* app,
+    const char* header,
+    const char* text,
+    const char* left,
+    const char* right);
+bool cfw_app_add_mainmenu_app(CFWApp* app, FuriString* exe);
 void cfw_app_load_mainmenu_apps(CFWApp* app);
 void cfw_app_empty_mainmenu_apps(CFWApp* app);
 

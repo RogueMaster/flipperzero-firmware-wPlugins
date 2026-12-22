@@ -11,7 +11,7 @@ enum VarItemListIndex {
     VarItemListIndexRemoveItem,
 };
 
-static void mainmenu_start_refresh(CFWApp* app) {
+static void mainmenu_start_refresh(CFWApp* app, VariableItem* item) {
     size_t count = CharList_size(app->mainmenu_app_labels);
     uint32_t start = cfw_settings.start_point;
     const char* label;
@@ -22,13 +22,8 @@ static void mainmenu_start_refresh(CFWApp* app) {
     } else if(start == LoaderMenuIndexSettings) {
         label = "Settings";
     } else {
-        if(start != LoaderMenuIndexApplications) {
-            cfw_settings.start_point = LoaderMenuIndexApplications;
-            app->save_settings = true;
-        }
         label = "Apps Menu";
     }
-    VariableItem* item = variable_item_list_get(app->var_item_list, VarItemListIndexStartPoint);
     variable_item_set_current_value_text(item, label);
     variable_item_set_current_value_index(item, 1);
 }
@@ -49,7 +44,7 @@ static void mainmenu_start_changed(VariableItem* item) {
                                position == count + 1 ? LoaderMenuIndexLast :
                                                        LoaderMenuIndexSettings;
     app->save_settings = true;
-    mainmenu_start_refresh(app);
+    mainmenu_start_refresh(app, item);
 }
 
 void cfw_app_scene_interface_mainmenu_var_item_list_callback(void* context, uint32_t index) {
@@ -88,46 +83,58 @@ static void cfw_app_scene_interface_mainmenu_menu_style_changed(VariableItem* it
     app->save_settings = true;
 }
 
-static void cfw_app_scene_interface_mainmenu_app_changed(VariableItem* item) {
+static void mainmenu_item_refresh(CFWApp* app, VariableItem* item) {
+    const size_t count = CharList_size(app->mainmenu_app_labels);
+    if(count) {
+        app->mainmenu_app_index = MIN(app->mainmenu_app_index, count - 1);
+        char label[32];
+        snprintf(label, sizeof(label), "Item  %zu/%zu", app->mainmenu_app_index + 1, count);
+        variable_item_set_item_label(item, label);
+        variable_item_set_current_value_text(
+            item, *CharList_cget(app->mainmenu_app_labels, app->mainmenu_app_index));
+    } else {
+        app->mainmenu_app_index = 0;
+        variable_item_set_item_label(item, "Item");
+        variable_item_set_current_value_text(item, "None");
+    }
+    // The widget has 8-bit values. Use them for direction and keep the index in the editor.
+    variable_item_set_values_count(item, count > 1 ? 3 : 0);
+    variable_item_set_current_value_index(item, count > 1 ? 1 : 0);
+}
+
+static void mainmenu_item_changed(VariableItem* item) {
     CFWApp* app = variable_item_get_context(item);
-    app->mainmenu_app_index = variable_item_get_current_value_index(item);
-    variable_item_set_current_value_text(
-        item, *CharList_get(app->mainmenu_app_labels, app->mainmenu_app_index));
     size_t count = CharList_size(app->mainmenu_app_labels);
-    char label[20];
-    snprintf(label, sizeof(label), "Item  %u/%u", 1 + app->mainmenu_app_index, count);
-    variable_item_set_item_label(item, label);
+    if(count > 1) {
+        size_t current = app->mainmenu_app_index;
+        uint8_t direction = variable_item_get_current_value_index(item);
+        if(direction == 0)
+            app->mainmenu_app_index = current ? current - 1 : count - 1;
+        else if(direction == 2)
+            app->mainmenu_app_index = (current + 1) % count;
+    }
+    mainmenu_item_refresh(app, item);
 }
 
 static void cfw_app_scene_interface_mainmenu_move_app_changed(VariableItem* item) {
     CFWApp* app = variable_item_get_context(item);
-    uint8_t idx = app->mainmenu_app_index;
-    size_t size = CharList_size(app->mainmenu_app_labels);
-    uint8_t dir = variable_item_get_current_value_index(item);
-    size_t target = idx;
-    if(size >= 2) {
-        if(dir == 2 && idx != size - 1) {
-            // Right
-            CharList_swap_at(app->mainmenu_app_labels, idx, idx + 1);
-            CharList_swap_at(app->mainmenu_app_exes, idx, idx + 1);
-            app->mainmenu_app_index++;
-            target = idx + 1;
-        } else if(dir == 0 && idx != 0) {
-            // Left
-            CharList_swap_at(app->mainmenu_app_labels, idx, idx - 1);
-            CharList_swap_at(app->mainmenu_app_exes, idx, idx - 1);
-            app->mainmenu_app_index--;
-            target = idx - 1;
+    const size_t index = app->mainmenu_app_index;
+    uint8_t direction = variable_item_get_current_value_index(item);
+    size_t target = index;
+    if(direction == 2 && index + 1 < CharList_size(app->mainmenu_app_labels)) target++;
+    if(direction == 0 && index > 0) target--;
+    if(target != index) {
+        CharList_swap_at(app->mainmenu_app_labels, index, target);
+        CharList_swap_at(app->mainmenu_app_exes, index, target);
+        app->mainmenu_app_index = target;
+        if(cfw_settings.start_point == index) {
+            cfw_settings.start_point = target;
+            app->save_settings = true;
+        } else if(cfw_settings.start_point == target) {
+            cfw_settings.start_point = index;
+            app->save_settings = true;
         }
-        if(target != idx) {
-            if(cfw_settings.start_point == idx) {
-                cfw_settings.start_point = target;
-                app->save_settings = true;
-            } else if(cfw_settings.start_point == target) {
-                cfw_settings.start_point = idx;
-                app->save_settings = true;
-            }
-        }
+        app->save_mainmenu_apps = true;
         view_dispatcher_send_custom_event(app->view_dispatcher, VarItemListIndexMoveItem);
     }
     variable_item_set_current_value_index(item, 1);
@@ -152,26 +159,13 @@ void cfw_app_scene_interface_mainmenu_on_enter(void* context) {
     variable_item_set_current_value_text(item, menu_style_names[cfw_settings.menu_style]);
     variable_item_set_current_value_index(item, cfw_settings.menu_style);
 
-    variable_item_list_add(var_item_list, "Start Point", 3, mainmenu_start_changed, app);
-    mainmenu_start_refresh(app);
+    item = variable_item_list_add(var_item_list, "Start Point", 3, mainmenu_start_changed, app);
+    mainmenu_start_refresh(app, item);
 
     variable_item_list_add(var_item_list, "Reset Menu", 0, NULL, app);
-
-    size_t count = CharList_size(app->mainmenu_app_labels);
-    item = variable_item_list_add(
-        var_item_list, "Item", count, cfw_app_scene_interface_mainmenu_app_changed, app);
-    if(count) {
-        app->mainmenu_app_index = CLAMP(app->mainmenu_app_index, count - 1, 0U);
-        char label[21];
-        snprintf(label, sizeof(label), "Item  %u/%u", 1 + app->mainmenu_app_index, count);
-        variable_item_set_item_label(item, label);
-        variable_item_set_current_value_text(
-            item, *CharList_get(app->mainmenu_app_labels, app->mainmenu_app_index));
-    } else {
-        app->mainmenu_app_index = 0;
-        variable_item_set_current_value_text(item, "None");
-    }
-    variable_item_set_current_value_index(item, app->mainmenu_app_index);
+    item = variable_item_list_add(var_item_list, "Item", 0, mainmenu_item_changed, app);
+    mainmenu_item_refresh(app, item);
+    const size_t count = CharList_size(app->mainmenu_app_labels);
 
     variable_item_list_add(var_item_list, "Add Item", 0, NULL, app);
 
@@ -211,46 +205,39 @@ bool cfw_app_scene_interface_mainmenu_on_event(void* context, SceneManagerEvent 
         case VarItemListIndexResetMenu:
             scene_manager_next_scene(app->scene_manager, CFWAppSceneInterfaceMainmenuReset);
             break;
-        case VarItemListIndexRemoveItem:
-            if(!CharList_size(app->mainmenu_app_labels)) break;
-            if(!CharList_size(app->mainmenu_app_exes)) break;
-            if(cfw_settings.start_point == app->mainmenu_app_index) {
+        case VarItemListIndexRemoveItem: {
+            size_t count = CharList_size(app->mainmenu_app_labels);
+            size_t index = app->mainmenu_app_index;
+            if(index >= count || cfw_app_mainmenu_message(
+                                     app,
+                                     "Remove Menu Item?",
+                                     *CharList_cget(app->mainmenu_app_labels, index),
+                                     "Cancel",
+                                     "Remove") != DialogMessageButtonRight)
+                break;
+            if(cfw_settings.start_point == index) {
                 cfw_settings.start_point = LoaderMenuIndexApplications;
                 app->save_settings = true;
-            } else if(
-                cfw_settings.start_point < CharList_size(app->mainmenu_app_labels) &&
-                cfw_settings.start_point > app->mainmenu_app_index) {
+            } else if(cfw_settings.start_point < count && cfw_settings.start_point > index) {
                 cfw_settings.start_point--;
                 app->save_settings = true;
             }
-            free(*CharList_get(app->mainmenu_app_labels, app->mainmenu_app_index));
-            free(*CharList_get(app->mainmenu_app_exes, app->mainmenu_app_index));
-            CharList_remove_v(
-                app->mainmenu_app_labels, app->mainmenu_app_index, app->mainmenu_app_index + 1);
-            CharList_remove_v(
-                app->mainmenu_app_exes, app->mainmenu_app_index, app->mainmenu_app_index + 1);
-            /* fall through */
-        case VarItemListIndexMoveItem: {
+            free(*CharList_get(app->mainmenu_app_labels, index));
+            free(*CharList_get(app->mainmenu_app_exes, index));
+            CharList_remove_v(app->mainmenu_app_labels, index, index + 1);
+            CharList_remove_v(app->mainmenu_app_exes, index, index + 1);
             app->save_mainmenu_apps = true;
-            size_t count = CharList_size(app->mainmenu_app_labels);
-            VariableItem* item = variable_item_list_get(app->var_item_list, VarItemListIndexItem);
-            if(count) {
-                app->mainmenu_app_index = CLAMP(app->mainmenu_app_index, count - 1, 0U);
-                char label[21];
-                snprintf(label, sizeof(label), "Item  %u/%u", 1 + app->mainmenu_app_index, count);
-                variable_item_set_item_label(item, label);
-                variable_item_set_current_value_text(
-                    item, *CharList_get(app->mainmenu_app_labels, app->mainmenu_app_index));
-            } else {
-                app->mainmenu_app_index = 0;
-                variable_item_set_item_label(item, "Item");
-                variable_item_set_current_value_text(item, "None");
-            }
-            variable_item_set_current_value_index(item, app->mainmenu_app_index);
-            variable_item_set_values_count(item, count);
-            mainmenu_start_refresh(app);
-            break;
+            VariableItem* move =
+                variable_item_list_get(app->var_item_list, VarItemListIndexMoveItem);
+            variable_item_set_locked(move, count <= 2, "Can't move\nwith less\nthan 2 apps!");
         }
+            /* fall through */
+        case VarItemListIndexMoveItem:
+            mainmenu_item_refresh(
+                app, variable_item_list_get(app->var_item_list, VarItemListIndexItem));
+            mainmenu_start_refresh(
+                app, variable_item_list_get(app->var_item_list, VarItemListIndexStartPoint));
+            break;
         case VarItemListIndexAddItem:
             scene_manager_next_scene(app->scene_manager, CFWAppSceneInterfaceMainmenuAdd);
             break;

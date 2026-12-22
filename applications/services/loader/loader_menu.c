@@ -11,12 +11,12 @@
 #include "loader.h"
 #include "loader_i.h"
 #include "loader_menu.h"
+#include "loader_main_menu_config_i.h"
 #include "loader_menu_storage_i.h"
 
 #include <flipper_application/flipper_application.h>
 #include <flipper_application/plugins/plugin_manager.h>
 #include <loader/firmware_api/firmware_api.h>
-#include <toolbox/stream/file_stream.h>
 #include <gui/modules/file_browser.h>
 #include <core/dangerous_defines.h>
 #include <core/memmgr_heap.h>
@@ -488,6 +488,16 @@ static bool loader_menu_find_add_app(LoaderMenuApp* app, Storage* storage, FuriS
     return false;
 }
 
+typedef struct {
+    LoaderMenuApp* app;
+    Storage* storage;
+} LoaderMainMenuBuild;
+
+static void loader_menu_read_main_entry(FuriString* line, void* context) {
+    LoaderMainMenuBuild* build = context;
+    loader_menu_find_add_app(build->app, build->storage, line);
+}
+
 static void loader_menu_build_menu(LoaderMenuApp* app, LoaderMenu* menu) {
     menu_add_item(
         app->primary_menu,
@@ -499,27 +509,11 @@ static void loader_menu_build_menu(LoaderMenuApp* app, LoaderMenu* menu) {
 
     MenuAppList_init(app->apps_list);
     Storage* storage = furi_record_open(RECORD_STORAGE);
-    Stream* stream = file_stream_alloc(storage);
-    FuriString* line = furi_string_alloc();
-    uint32_t version;
-    if(file_stream_open(stream, MAINMENU_APPS_PATH, FSAM_READ, FSOM_OPEN_EXISTING) &&
-       stream_read_line(stream, line) &&
-       sscanf(furi_string_get_cstr(line), "MenuAppList Version %lu", &version) == 1 &&
-       version <= 1) {
-        while(stream_read_line(stream, line)) {
-            furi_string_trim(line);
-            if(version == 0) {
-                if(furi_string_equal(line, "RFID")) {
-                    furi_string_set(line, "125 kHz RFID");
-                } else if(furi_string_equal(line, "SubGHz")) {
-                    furi_string_set(line, "Sub-GHz");
-                } else if(furi_string_equal(line, "CFW")) {
-                    furi_string_set(line, "CFW Settings");
-                }
-            }
-            loader_menu_find_add_app(app, storage, line);
-        }
-    } else {
+    LoaderMainMenuBuild build = {.app = app, .storage = storage};
+    MainMenuConfig config =
+        main_menu_config_load(storage, loader_menu_read_main_entry, &build, false);
+    if(config.state == MainMenuMissing || config.state == MainMenuUnreadable ||
+       config.state == MainMenuUnsupported) {
         for(size_t i = 0; i < FLIPPER_APPS_COUNT; i++) {
             loader_menu_add_app_entry(
                 app, FLIPPER_APPS[i].name, FLIPPER_APPS[i].icon, NULL, false);
@@ -530,8 +524,6 @@ static void loader_menu_build_menu(LoaderMenuApp* app, LoaderMenu* menu) {
                 app, FLIPPER_EXTERNAL_APPS[i].name, FLIPPER_EXTERNAL_APPS[i].icon, NULL, false);
         }
     }
-    furi_string_free(line);
-    stream_free(stream);
     furi_record_close(RECORD_STORAGE);
 
     const FlipperExternalApplication* last =

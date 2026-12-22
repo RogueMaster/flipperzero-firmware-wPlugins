@@ -41,10 +41,8 @@ static void cfw_app_scene_interface_mainmenu_add_submenu_callback(void* context,
         };
         FuriString* temp_path = furi_string_alloc_set_str(browser_options.base_path);
 
-        if(dialog_file_browser_show(app->dialogs, temp_path, temp_path, &browser_options)) {
-            cfw_app_push_mainmenu_app(app, temp_path);
-            app->mainmenu_app_index = CharList_size(app->mainmenu_app_labels) - 1;
-            app->save_mainmenu_apps = true;
+        if(dialog_file_browser_show(app->dialogs, temp_path, temp_path, &browser_options) &&
+           cfw_app_add_mainmenu_app(app, temp_path)) {
             scene_manager_search_and_switch_to_previous_scene(
                 app->scene_manager, CFWAppSceneInterfaceMainmenu);
         }

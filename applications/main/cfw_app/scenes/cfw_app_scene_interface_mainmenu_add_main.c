@@ -6,12 +6,11 @@ static void
     const char* name = (const char*)index;
 
     FuriString* exe = furi_string_alloc_set(name);
-    cfw_app_push_mainmenu_app(app, exe);
+    bool added = cfw_app_add_mainmenu_app(app, exe);
     furi_string_free(exe);
-    app->mainmenu_app_index = CharList_size(app->mainmenu_app_labels) - 1;
-    app->save_mainmenu_apps = true;
-    scene_manager_search_and_switch_to_previous_scene(
-        app->scene_manager, CFWAppSceneInterfaceMainmenu);
+    if(added)
+        scene_manager_search_and_switch_to_previous_scene(
+            app->scene_manager, CFWAppSceneInterfaceMainmenu);
 }
 
 void cfw_app_scene_interface_mainmenu_add_main_on_enter(void* context) {

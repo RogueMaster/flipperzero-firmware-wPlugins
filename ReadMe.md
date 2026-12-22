@@ -235,6 +235,9 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [Toccata v4.0 (By X-Manu)](https://github.com/x-manu/flipper)
 - Added: [Solar Compass 2 v0.1 (By iliakvit)](https://github.com/iliakvit/solar_compass)
 - Added: [Argus 2.4G v0.4 (By anubisdarkwatch)](https://github.com/anubisdarkwatch/Argus) `Req: nRF24L01+`
+- UL: Main Menu: [Validate menu saves and recover interrupted writes from a backup (By xMasterX & mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1296)
+- UL: Main Menu: [Skip scroll redraws for short labels in List view (By xMasterX & mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1296)
+- Main Menu: Confirm item removal, detect duplicate shortcuts when adding items and support editing lists with more than 255 items
 
 <a name="release"></a>
 
