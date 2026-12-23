@@ -2,6 +2,7 @@
 
 typedef enum {
     SubmenuIndexTest,
+    SubmenuIndexGuide,
     SubmenuIndexAbout,
 } SubmenuIndex;
 
@@ -17,6 +18,8 @@ void dallas_tester_scene_start_on_enter(void* context) {
     submenu_set_header(submenu, "Dallas Tester");
     submenu_add_item(
         submenu, "Test", SubmenuIndexTest, dallas_tester_scene_start_submenu_callback, app);
+    submenu_add_item(
+        submenu, "Guide", SubmenuIndexGuide, dallas_tester_scene_start_submenu_callback, app);
     submenu_add_item(
         submenu, "About", SubmenuIndexAbout, dallas_tester_scene_start_submenu_callback, app);
 
@@ -34,6 +37,9 @@ bool dallas_tester_scene_start_on_event(void* context, SceneManagerEvent event) 
         scene_manager_set_scene_state(app->scene_manager, DallasTesterSceneStart, event.event);
         if(event.event == SubmenuIndexTest) {
             scene_manager_next_scene(app->scene_manager, DallasTesterSceneTest);
+            consumed = true;
+        } else if(event.event == SubmenuIndexGuide) {
+            scene_manager_next_scene(app->scene_manager, DallasTesterSceneGuide);
             consumed = true;
         } else if(event.event == SubmenuIndexAbout) {
             scene_manager_next_scene(app->scene_manager, DallasTesterSceneAbout);

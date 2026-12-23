@@ -4,7 +4,7 @@
 
 A Flipper Zero app (Unleashed, `applications_user`) that measures the **1-Wire presence-detect
 low time (tPDL)** of iButton / Dallas keys and blanks (DS1990A, RW1990, TM1990 …) and shows the
-**family code (FAM)** — a read-only "Test Dallas" bench meter.
+**family code** — a read-only "Test Dallas" bench meter.
 
 ## Why tPDL
 
@@ -20,13 +20,13 @@ When a key is on the contacts, the **Test** screen shows:
 
 | Field | Meaning |
 |-------|---------|
-| **FAM** | 1-Wire family code (ROM byte 0). `01` = DS1990 line key. |
-| **CRC ok / bad** | Whether the 8-byte ROM read back with a valid Maxim CRC8. `bad` = no key at read time, or a garbled read. |
-| **tPDL `N`us** | Presence-detect low time, **median** of the batch — how long the slave holds the bus low after a reset. ~100-160 µs is healthy; short pulses (~80-90 µs) get rejected by strict intercoms. |
-| **`lo`-`hi`** | min-max of tPDL across the batch. |
-| **sd`N`** | jitter — population standard deviation of tPDL, in µs. A steady key reads `sd0`-`sd2`. |
-| **tPDH `N`us** | Presence-detect high time (median) — delay from the master releasing the bus to the slave pulling it low. |
-| **n=`N`** | valid presence pulses captured this batch (out of 24). |
+| **`N` us tPDL** | Presence-detect low time, **median** of the batch — how long the slave holds the bus low after a reset. ~100-160 µs is healthy; short pulses (~80-90 µs) get rejected by strict intercoms. |
+| **Range `lo`-`hi`** | min-max of tPDL across the batch. |
+| **Jitter `N`** | population standard deviation of tPDL across the batch, in µs. A steady key reads 0-2; with a single read it is always 0. |
+| **tPDH `N` us** | Presence-detect high time (median) — delay from the master releasing the bus to the slave pulling it low. |
+| **Family** | 1-Wire family code (ROM byte 0). `01` = DS1990 line key; `--` when the CRC is bad. |
+| **CRC ok / bad** | Whether the 8-byte ROM read back with a valid Maxim CRC8. `bad` = the key moved, a garbled read, or (if it never turns `ok`) a wrong number written on the key. |
+| **`N` reads** | valid presence pulses captured this batch (out of 24). |
 
 A green LED blinks once when a key is detected. No key → an "Apply key" prompt; a shorted /
 stuck bus → "Bus low / Check contacts".
@@ -37,7 +37,7 @@ stuck bus → "Bus low / Check contacts".
 the presence pulse with the **DWT cycle counter** (15.6 ns/tick @ 64 MHz) inside a critical
 section, so RTOS/USB/BLE interrupts can't stretch a reading — the same technique the firmware's
 own 1-Wire *slave* driver uses. Each batch runs 24 resets, drops glitches, takes the median,
-then does a Read ROM (`0x33`) for FAM/CRC. Everything is **read-only** — the app never writes to
+then does a Read ROM (`0x33`) for the family code and CRC. Everything is **read-only** — the app never writes to
 a key.
 
 ## Power & the 5V pin
@@ -65,11 +65,12 @@ read-only 1-Wire interface a good clone (RW1990 / TM1990) that answers legacy Re
 times in the genuine band, and exposes no rewritable-flag register is **indistinguishable from a
 genuine DS1990A** (verified on real keys). Telling them apart needs a write probe that engages
 the RW program protocol — which a bench duplicator does but a non-destructive tester shouldn't.
-So tPDL / FAM are reported as measured facts; authenticity is left to the user.
+So tPDL and the family code are reported as measured facts; authenticity is left to the user.
 
 ## Menu
 
-- **Test** — apply a key to the contacts; live tPDL / tPDH / FAM readout.
+- **Test** — apply a key to the contacts; live tPDL / tPDH / family code readout.
+- **Guide** — what each value on the Test screen means.
 - **About** — app description and author.
 
 ## Build

@@ -1,4 +1,5 @@
 #include "dallas_test_view.h"
+#include "dallas_test_draw.h"
 
 #include <furi.h>
 #include <gui/canvas.h>
@@ -13,59 +14,26 @@ typedef struct {
     DallasTestResult result;
 } DallasTestViewModel;
 
-// Idle / waiting screen, mirroring the stock iButton "Reading" screen: the waiting dolphin
-// on the left, a prompt on the right.
-static void dallas_test_view_draw_idle(Canvas* canvas, bool bus_fault) {
+// Waiting screen, mirroring the stock iButton "Reading" screen: the waiting dolphin on the left,
+// a prompt on the right.
+static void dallas_test_view_draw_waiting(Canvas* canvas) {
     canvas_draw_icon(canvas, 0, 10, &I_DolphinWait_59x54);
-
     canvas_set_font(canvas, FontPrimary);
-    canvas_draw_str_aligned(
-        canvas, 93, 28, AlignCenter, AlignCenter, bus_fault ? "Bus low" : "Apply key");
-
+    canvas_draw_str_aligned(canvas, 93, 28, AlignCenter, AlignCenter, "Apply key");
     canvas_set_font(canvas, FontSecondary);
-    canvas_draw_str_aligned(
-        canvas, 93, 44, AlignCenter, AlignCenter, bus_fault ? "Check contacts" : "to contacts");
-}
-
-// Live readout: family code + CRC as the bold headline, then tPDL and tPDH detail lines.
-static void dallas_test_view_draw_result(Canvas* canvas, const DallasTestResult* r) {
-    char buf[40];
-
-    canvas_set_font(canvas, FontPrimary);
-    canvas_draw_icon(canvas, 2, 3, &I_ibutt_10px);
-    canvas_draw_str(canvas, 16, 11, "Dallas Tester");
-    canvas_draw_line(canvas, 0, 14, 127, 14);
-
-    if(r->rom_valid) {
-        snprintf(buf, sizeof(buf), "FAM %02X   CRC ok", r->rom[0]);
-    } else {
-        snprintf(buf, sizeof(buf), "FAM --   CRC bad");
-    }
-    canvas_draw_str(canvas, 2, 28, buf);
-
-    canvas_set_font(canvas, FontSecondary);
-    snprintf(
-        buf,
-        sizeof(buf),
-        "tPDL %uus  %u-%u sd%u",
-        r->tpdl_us,
-        r->tpdl_min_us,
-        r->tpdl_max_us,
-        r->tpdl_jitter_us);
-    canvas_draw_str(canvas, 2, 41, buf);
-
-    snprintf(buf, sizeof(buf), "tPDH %uus   n=%u", r->tpdh_us, r->samples_ok);
-    canvas_draw_str(canvas, 2, 53, buf);
+    canvas_draw_str_aligned(canvas, 93, 44, AlignCenter, AlignCenter, "to contacts");
 }
 
 static void dallas_test_view_draw_callback(Canvas* canvas, void* model) {
     DallasTestViewModel* m = model;
 
     canvas_clear(canvas);
-    if(m->result.samples_ok == 0) {
-        dallas_test_view_draw_idle(canvas, m->result.bus_fault);
+    if(m->result.samples_ok) {
+        dallas_test_draw_result(canvas, &m->result);
+    } else if(m->result.bus_fault) {
+        dallas_test_draw_bus_fault(canvas);
     } else {
-        dallas_test_view_draw_result(canvas, &m->result);
+        dallas_test_view_draw_waiting(canvas);
     }
 }
 
