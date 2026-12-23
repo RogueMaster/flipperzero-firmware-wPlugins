@@ -6,36 +6,31 @@
 #define SCOUT_TAB_ARROW (6)
 #define SCOUT_FIT_MAX   (32)
 
-void scout_draw_arrow(Canvas* canvas, int32_t x, int32_t y, bool left) {
+void scout_draw_arrow(Canvas* canvas, int32_t x, int32_t y) {
     for(int32_t i = 0; i < 3; i++) {
-        const int32_t column = left ? x + 2 - i : x + i;
-        canvas_draw_line(canvas, column, y + i, column, y + 6 - i);
+        canvas_draw_line(canvas, x + i, y + i, x + i, y + 6 - i);
     }
 }
 
-// The tab sits on the rule and runs off the screen edge, so only its inner side is rounded.
-// @return its width
-static int32_t scout_draw_tab(Canvas* canvas, const char* tab, bool left) {
+// The tab sits on the rule and runs off the screen edge, so only its inner side is rounded
+static void scout_draw_tab(Canvas* canvas, const char* tab) {
     canvas_set_font(canvas, FontSecondary);
     const int32_t width = canvas_string_width(canvas, tab) + 2 * SCOUT_TAB_PAD + SCOUT_TAB_ARROW;
-    const int32_t x = left ? 0 : 128 - width;
+    const int32_t x = 128 - width;
     canvas_draw_rbox(canvas, x, 0, width, SCOUT_HEADER_BOTTOM + 1, 3);
-    canvas_draw_box(canvas, left ? x : x + 3, 0, width - 3, SCOUT_HEADER_BOTTOM + 1);
+    canvas_draw_box(canvas, x + 3, 0, width - 3, SCOUT_HEADER_BOTTOM + 1);
     canvas_set_color(canvas, ColorWhite);
-    canvas_draw_str(canvas, x + SCOUT_TAB_PAD + (left ? SCOUT_TAB_ARROW : 0), 10, tab);
-    scout_draw_arrow(canvas, left ? x + SCOUT_TAB_PAD : x + width - SCOUT_TAB_PAD - 3, 3, left);
+    canvas_draw_str(canvas, x + SCOUT_TAB_PAD, 10, tab);
+    scout_draw_arrow(canvas, 128 - SCOUT_TAB_PAD - 3, 3);
     canvas_set_color(canvas, ColorBlack);
-    return width;
 }
 
-void scout_draw_header(Canvas* canvas, const char* title, const char* left, const char* right) {
+void scout_draw_header(Canvas* canvas, const char* title, const char* tab) {
     canvas_set_color(canvas, ColorBlack);
     canvas_draw_line(canvas, 0, SCOUT_HEADER_BOTTOM, 127, SCOUT_HEADER_BOTTOM);
-    int32_t title_x = 2;
-    if(left && left[0]) title_x += scout_draw_tab(canvas, left, true) + 1;
-    if(right && right[0]) scout_draw_tab(canvas, right, false);
+    if(tab && tab[0]) scout_draw_tab(canvas, tab);
     canvas_set_font(canvas, FontPrimary);
-    canvas_draw_str(canvas, title_x, 11, title);
+    canvas_draw_str(canvas, 2, 11, title);
 }
 
 // Draw str in the current font, cut and ended with ".." when wider than width. One pass over
@@ -58,13 +53,24 @@ static void
     canvas_draw_str(canvas, x, y, buf);
 }
 
+// What info leaves of the row for the title. Leaves its font set, to draw it in
+static int32_t scout_draw_title_room(Canvas* canvas, const char* info) {
+    canvas_set_font(canvas, FontSecondary);
+    return 128 - 2 - (int32_t)canvas_string_width(canvas, info) - 6;
+}
+
+bool scout_draw_header_fits(Canvas* canvas, const char* title, const char* info) {
+    const int32_t room = scout_draw_title_room(canvas, info);
+    canvas_set_font(canvas, FontPrimary);
+    return (int32_t)canvas_string_width(canvas, title) <= room;
+}
+
 void scout_draw_header_info(Canvas* canvas, const char* title, const char* info) {
     canvas_set_color(canvas, ColorBlack);
-    canvas_set_font(canvas, FontSecondary);
-    const int32_t info_width = canvas_string_width(canvas, info);
-    canvas_draw_str(canvas, 127 - info_width, 10, info);
+    const int32_t room = scout_draw_title_room(canvas, info);
+    canvas_draw_str(canvas, room + 7, 10, info);
     canvas_set_font(canvas, FontPrimary);
-    scout_draw_str_fit(canvas, 2, 11, title, 128 - 2 - info_width - 6);
+    scout_draw_str_fit(canvas, 2, 11, title, room);
     canvas_draw_line(canvas, 0, SCOUT_HEADER_BOTTOM, 127, SCOUT_HEADER_BOTTOM);
 }
 
@@ -125,6 +131,24 @@ void scout_draw_glyph(Canvas* canvas, ScoutGlyph glyph, int32_t x, int32_t y) {
         canvas_draw_box(canvas, x + 1, y + 6, 3, 2);
         canvas_draw_box(canvas, x + 5, y + 6, 3, 2);
         canvas_draw_line(canvas, x + 1, y + 8, x + 7, y + 8);
+        break;
+    case ScoutGlyphUnknown: // question mark, two pixels thick
+        canvas_draw_line(canvas, x + 3, y, x + 5, y);
+        canvas_draw_box(canvas, x + 1, y + 1, 2, 2);
+        canvas_draw_box(canvas, x + 6, y + 1, 2, 2);
+        canvas_draw_line(canvas, x + 5, y + 3, x + 6, y + 3);
+        canvas_draw_box(canvas, x + 4, y + 4, 2, 2);
+        canvas_draw_box(canvas, x + 4, y + 7, 2, 2);
+        break;
+    case ScoutGlyphAgain: // a ring open at the top right, its arrow head there
+        canvas_draw_line(canvas, x + 3, y + 1, x + 6, y + 1);
+        canvas_draw_line(canvas, x + 5, y, x + 5, y + 2);
+        canvas_draw_dot(canvas, x + 2, y + 2);
+        canvas_draw_line(canvas, x + 1, y + 3, x + 1, y + 5);
+        canvas_draw_dot(canvas, x + 2, y + 6);
+        canvas_draw_line(canvas, x + 3, y + 7, x + 5, y + 7);
+        canvas_draw_dot(canvas, x + 6, y + 6);
+        canvas_draw_line(canvas, x + 7, y + 4, x + 7, y + 5);
         break;
     case ScoutGlyphNone:
     default:

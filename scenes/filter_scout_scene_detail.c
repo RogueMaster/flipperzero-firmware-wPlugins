@@ -23,6 +23,36 @@ static void filter_scout_scene_detail_tp_auth(FilterScoutApp* app) {
     }
 }
 
+// What this scan found in a word, for the page's top right: unknown wherever Results shows "?"
+static void filter_scout_scene_detail_scan_info(
+    const ScoutRules* rules,
+    ScoutFilter filter,
+    char* info,
+    size_t size) {
+    if(rules->hits[filter]) {
+        snprintf(info, size, "x%u", rules->hits[filter]);
+    } else if(
+        !scout_rules_conclusive(rules) ||
+        !(scout_rules_watched(rules) & SCOUT_FILTER_BIT(filter))) {
+        strlcpy(info, "unknown", size);
+    } else {
+        strlcpy(info, "not seen", size);
+    }
+}
+
+static const char*
+    filter_scout_scene_detail_tag_info(const ScoutTagTest* test, ScoutFilter filter) {
+    switch(scout_tag_score(test, filter).outcome) {
+    case ScoutTagPass:
+        return "passes";
+    case ScoutTagCaught:
+    case ScoutTagMixed:
+        return "caught";
+    default:
+        return "unknown";
+    }
+}
+
 // From the results, what this scan found comes first and the article follows it
 static void filter_scout_scene_detail_filter_scan(FilterScoutApp* app, ScoutFilter filter) {
     const ScoutRules* rules = &app->rules;
@@ -584,10 +614,12 @@ void filter_scout_scene_detail_on_enter(void* context) {
     const bool with_scan = state & FILTER_SCOUT_PAGE_WITH_SCAN;
 
     const char* title = "About";
+    char info[SCOUT_TEXT_INFO_MAX] = "";
     if(state & FILTER_SCOUT_PAGE_TAG) {
         const uint32_t tag_page = state & ~FILTER_SCOUT_PAGE_TAG;
         if(tag_page < ScoutFilterCount) {
             title = scout_kb_filters[tag_page].name;
+            strlcpy(info, filter_scout_scene_detail_tag_info(&app->tag, tag_page), sizeof(info));
             filter_scout_scene_detail_tag_filter(app, tag_page);
         } else {
             furi_check(tag_page == FilterScoutPageOther);
@@ -602,6 +634,7 @@ void filter_scout_scene_detail_on_enter(void* context) {
     } else if(page < ScoutFilterCount) {
         title = scout_kb_filters[page].name;
         if(with_scan) {
+            filter_scout_scene_detail_scan_info(&app->rules, page, info, sizeof(info));
             filter_scout_scene_detail_filter_scan(app, page);
         } else {
             furi_string_set_str(app->text, scout_kb_filters[page].text);
@@ -620,7 +653,7 @@ void filter_scout_scene_detail_on_enter(void* context) {
         furi_string_printf(app->text, "Filter Scout %s\n\n%s", FAP_VERSION, scout_kb_about_text);
     }
 
-    scout_text_set(app->text_view, title, furi_string_get_cstr(app->text));
+    scout_text_set(app->text_view, title, info, furi_string_get_cstr(app->text));
     view_dispatcher_switch_to_view(app->view_dispatcher, FilterScoutViewText);
 }
 

@@ -4,7 +4,7 @@
 // ScoutReaderCount, kept as this scene's state
 void filter_scout_scene_guide_on_enter(void* context) {
     FilterScoutApp* app = context;
-    scout_menu_reset(app->menu, "Filter guide", NULL, NULL);
+    scout_menu_reset(app->menu, "Filter guide", NULL);
     for(size_t i = 0; i < ScoutReaderCount; i++) {
         scout_menu_add(app->menu, ScoutGlyphFolder, scout_kb_readers[i].name, "");
     }

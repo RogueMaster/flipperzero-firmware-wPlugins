@@ -17,13 +17,13 @@ catch it (see [Test tag](#test-tag)).
 
 | Start | Scanning a reader |
 |:---:|:---:|
-| ![Start screen: Scan reader, Advanced scan and Test tag](screenshots/start.png) | ![Scan screen: an Iron Logic reader with only MF3 on is done: MF3 filled, EMU and Gen1 not seen, OTP1 and OTP2 unknown in dotted frames; Left scans again, OK opens the results](screenshots/scan.png) |
+| ![Start screen: Scan reader, Advanced scan, Test tag and Filter guide](screenshots/start.png) | ![Scan screen: an Iron Logic reader is done: Gen1, OTP1, OTP2 and MF3 filled, TP not seen; OK opens the results, Right scans again](screenshots/scan.png) |
 | **What it checks** | **One check in detail (OK)** |
-| ![Results, scrolled down: OTP 1 and OTP 2 unknown, MF3 seen once, in 5 polls, 2 of them full; Left scans again, Right opens the tags](screenshots/results.png) | ![OTP 2: seen once in 9 polls, then how the reader times the tag's nonce](screenshots/otp2.png) |
+| ![Results: Gen1, OTP 1 and OTP 2 seen once each, more below, in 8 polls, 4 of them full; Right opens the 3 tags that fit](screenshots/results.png) | ![OTP 2: seen once in 8 polls, x1 at the top right, then how the reader times the tag's nonce](screenshots/otp2.png) |
 | **Tags that fit (Right)** | **A tag in detail (OK)** |
-| ![Tags: Zero, MF-3.2, MF-4 and more below; the footer lists the checks OTP1?, OTP2? and MF3](screenshots/tags.png) | ![Zero (Gen1): fails Gen1, not run here; passes EMU, OTP1, OTP2 and MF3](screenshots/tag.png) |
+| ![Tags: MF-3.2, MF-4 and Gen4; the footer lists the checks Gen1, OTP1, OTP2 and MF3](screenshots/tags.png) | ![MF-3.2 (CUID static nonce): passes every filter](screenshots/tag.png) |
 | **Testing a tag on Iron Logic** | **Its results (OK)** |
-| ![Test tag done on an MF-3 (CUID): only the MF3 chip is filled (UID hidden)](screenshots/test.png) | ![Test tag results: OTP 1 passes, OTP 2 passes at +7, MF3 caught; footer Caught: MF3 (UID hidden)](screenshots/test_results.png) |
+| ![Test tag done on an OTP 2.0: only the OTP2 chip is filled (UID hidden)](screenshots/test.png) | ![Test tag results: Gen1 and OTP 1 pass, OTP 2 caught; footer Caught: OTP2 (UID hidden)](screenshots/test_results.png) |
 | **Testing a tag on Vizit** | **Its results (OK)** |
 | ![Vizit Test tag done on a ULtra with a Vizit key, UID 346FB8B93823C8: only the OTP chip is filled](screenshots/test_vizit.png) | ![Vizit Test tag results: Gen1 backdoor and Version check pass, OTP write test caught; footer Caught: OTP](screenshots/test_vizit_results.png) |
 
@@ -112,7 +112,7 @@ With a dump of another SAK, TP stays `?` and nothing holds the reader off: if it
 Anything else the reader sends the emulated tag outside the usual flow (read, password and
 version for Vizit; select, `HALT` and `AUTH` for Iron Logic) is listed under **Other commands**,
 which is where a filter this app does not know yet would show up. Results lists that row even at
-0 (the last row, scroll down), so "nothing else" is visible rather than assumed. When it is not 0,
+0 (the row above **Scan again**, scroll down), so "nothing else" is visible rather than assumed. When it is not 0,
 the Tags footer ends in a lone `?`: the list covers only the filters the app knows. A reader
 stopped at the UID always shows 0: a `REQA` it sends the selected tag is polling.
 
@@ -181,7 +181,8 @@ then it says `(not known here)`.
    After **Advanced scan**, TP seen or held shows a note first: **OK** closes it.
 4. **OK** opens the results, then **Right** the tags that fit. OK on a result opens what this
    reader did, then the article on that filter; OK on a tag opens its page.
-5. **Left**, on the scan or on the results, scans again with the same dump, counts cleared.
+5. **Right** on the scan, or **Scan again**, the last row of the results, scans again with the
+   same dump, counts cleared.
 
 Some readers sleep until something new lands on them: if the scan stays on WAITING, lift the
 Flipper and put it back.
@@ -222,7 +223,7 @@ footer and the OTP page say **Page 3 NOT restored**: the dialog with the tag's U
 value, and only OK closes it; the page with the old value. Write it back. Nothing else is ever
 written.
 
-![OTP page on a ULtra: the write got an ACK and page 3 went from 34 BD AB D7 to 00 00 00 00, so it is caught; the app wrote 34 BD AB D7 back](screenshots/test_vizit_otp.png)
+![OTP page on a ULtra, scrolled down, caught at the top right: page 3 came out changed, so it is caught; the app wrote 34 BD AB D7 back](screenshots/test_vizit_otp.png)
 
 **Iron Logic**, for MIFARE Classic keys. The app never writes to the tag and never completes an
 authentication: it sends `AUTH`, `RATS` and `READ` only to see how the tag answers, then turns
@@ -238,13 +239,13 @@ the field off.
 TP checks the tag's data, not its chip, so Test tag does not run it.
 
 1. Pick **Test tag** on the start screen, then the reader: **Vizit** or **Iron Logic**.
-2. Hold the tag to the Flipper's back. Once it finds the tag, the UID goes to the top right and
-   the chips settle one by one: filled for a filter that caught the tag in any run, empty for one
-   it passed, dotted while unknown.
-   The test takes a few seconds; keep the tag still.
-3. At **DONE**, **OK** opens the results: a row per filter, then **Looks like**, the tags this
-   app knows that pass and fail the same filters. OK on a row opens what the tag answered, then
-   what the app sent. **Left** tests again.
+2. Hold the tag to the Flipper's back. Once it finds the tag, the UID goes to the top right (a long
+   one takes the title's place) and the chips settle one by one: filled for a filter that caught the
+   tag in any run, empty for one it passed, dotted while unknown. The test takes a few seconds; keep
+   the tag still.
+3. At **DONE**, **OK** opens the results: a row per filter, then **Looks like**, the tags this app
+   knows that pass and fail the same filters. OK on a row opens what the tag answered, then what the
+   app sent. **Right** at **DONE**, or **Test again**, the last row of the results, tests again.
 
 A filter shows `1/3` (or `2/3`, `1/2`) with a cross when the tag failed only some of the runs that
 counted: the reader may let it in only sometimes. A run counts only when the app selected the tag
@@ -258,7 +259,7 @@ still hears it whole dates it, by the majority of a few fields. Then it listens 
 before +1, but not always, and the reader marks a tag the first time it sees an early one. A tag
 that leaves mid-test, or sends no nonce, shows `?`.
 
-![OTP 2 page: nT in slot +0, so it is caught; the last mask steps heard, nT 15 and SAK 15](screenshots/test_otp2.png)
+![OTP 2 page on an OTP 2.0, caught at the top right: nT in slot +1, but in run 1 at +1 it came sooner, so it is caught](screenshots/test_otp2.png)
 
 The OTP 2 page also shows the SAK's slot, which ISO 14443-A sets at +0 for every tag, as a
 check of the timing.
@@ -288,7 +289,7 @@ sweep, and "no NAK" needs all 8 runs with no mask, none lost and none with a NAK
 is enough, as the reader judges each poll's `RATS` on its own. With no mask, a reply too broken to
 read never counts.
 
-![MF3 page on an MF-3 (CUID): all three signs match, so it is caught; nT at step 29, as the clones (26-31)](screenshots/test_mf3.png)
+![MF3 page on an OTP 2.0, passes at the top right: one sign differs, so it passes; nT at step 17, not the clones' 26-31](screenshots/test_mf3.png)
 
 ## When there is no advice
 

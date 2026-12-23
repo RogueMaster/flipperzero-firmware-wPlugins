@@ -11,9 +11,10 @@
 extern "C" {
 #endif
 
-#define SCOUT_MENU_ROWS_MAX (10U)
+#define SCOUT_MENU_ROWS_MAX (11U)
 
 // Buffer sizes, terminator included: longer text is cut
+#define SCOUT_MENU_TAB_MAX    (10U)
 #define SCOUT_MENU_LABEL_MAX  (20U)
 #define SCOUT_MENU_VALUE_MAX  (12U)
 #define SCOUT_MENU_FOOTER_MAX (28U)
@@ -21,10 +22,8 @@ extern "C" {
 
 typedef struct ScoutMenu ScoutMenu;
 
-// OK sends the row index; Right sends SCOUT_MENU_EVENT_TAB when the header has a tab, Left
-// SCOUT_MENU_EVENT_LEFT_TAB when it has a left one
-#define SCOUT_MENU_EVENT_TAB      (0x100U)
-#define SCOUT_MENU_EVENT_LEFT_TAB (0x101U)
+// OK sends the row index; Right sends SCOUT_MENU_EVENT_TAB when the header has a tab
+#define SCOUT_MENU_EVENT_TAB (0x100U)
 
 typedef void (*ScoutMenuCallback)(void* context, uint32_t event);
 
@@ -34,13 +33,9 @@ View* scout_menu_get_view(ScoutMenu* menu);
 
 void scout_menu_set_callback(ScoutMenu* menu, ScoutMenuCallback callback, void* context);
 
-/** Clear rows, footer and empty text, select the first row. Header tabs, NULL for none: Left
- *  fires left_tab, Right right_tab. */
-void scout_menu_reset(
-    ScoutMenu* menu,
-    const char* title,
-    const char* left_tab,
-    const char* right_tab);
+/** Clear rows, footer and empty text, select the first row. tab: what Right opens, NULL for
+ *  nothing. */
+void scout_menu_reset(ScoutMenu* menu, const char* title, const char* tab);
 
 /** Rows past SCOUT_MENU_ROWS_MAX are ignored. */
 void scout_menu_add(ScoutMenu* menu, ScoutGlyph glyph, const char* label, const char* value);

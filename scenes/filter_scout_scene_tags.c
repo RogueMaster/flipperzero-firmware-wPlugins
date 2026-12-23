@@ -59,7 +59,7 @@ void filter_scout_scene_tags_on_enter(void* context) {
     // A check the reader may have run unseen counts: a blank that fails it may be rejected
     const uint32_t checks = scout_rules_may_check(rules);
 
-    scout_menu_reset(app->menu, "Tags that fit", NULL, NULL);
+    scout_menu_reset(app->menu, "Tags that fit", NULL);
     char blocker[SCOUT_MENU_EMPTY_MAX];
     if(filter_scout_scene_tags_blocker(rules, blocker, sizeof(blocker))) {
         scout_menu_set_empty(app->menu, blocker);

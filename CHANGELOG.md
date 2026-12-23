@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.10
+
+- **Left** no longer scans again: it is the way out in most apps, and here it cleared the results. **Right** does it on the scan screen (DONE shows `OK Results` above `▶ Again`), and **Scan again** or **Test again**, the last row, on the results: Up from the first row reaches it
+- Results: the tab says how many tags fit (`3 tags`), and an unknown filter gets a question mark instead of the dash that also means `no`
+- A filter's page says its answer at the top right: `x2`, `not seen` or `unknown` for a reader, `passes`, `caught` or `unknown` for a tag
+- Scan screen: a quiet reader shows `OK Results` in place of the frame count: OK already worked there, but nothing said so
+- Test tag: the title is the reader picked, so a 7-byte UID no longer cuts it to `Test t..`. Next to `Iron Logic` such a UID doesn't fit: it takes the title's place
+- A double press of **OK** on a row that starts a scan no longer ends the scan at once with `No reader seen`
+- Lists without a footer show four rows, not three
+
 ## 1.9
 
 - Readers that stop at the UID now end the scan, in beta. Some select the tag and ask for nothing more; the scan used to run on forever, and Results said `Reader did not finish`. Now, with a Vizit or an Iron Logic scan, 10 s after the first select with nothing but polling, selects and `HALT`s from the reader, Results says `Reader stopped at the UID`. Any other frame after that select, a whole command before it, or a frame broken after it or lost, rules it out: readers that read sectors also send bare selects for a while once they accepted a tag, up to 6.5 s in the traces at hand. In a Vizit scan on firmware before API 88.33 a `HALT` rules it out too, as Gen1 may follow it unseen. When lost frames alone are in the way, Results says `Missed N frames`

@@ -67,6 +67,10 @@ bool filter_scout_row_page(uint32_t filters, uint32_t row, uint32_t extra_page, 
     return true;
 }
 
+bool filter_scout_row_is_again(uint32_t filters, uint32_t row) {
+    return row == (uint32_t)__builtin_popcount(filters) + 1U;
+}
+
 static bool filter_scout_custom_event_callback(void* context, uint32_t event) {
     FilterScoutApp* app = context;
     return scene_manager_handle_custom_event(app->scene_manager, event);

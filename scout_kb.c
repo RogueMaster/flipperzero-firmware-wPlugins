@@ -322,3 +322,7 @@ size_t scout_kb_nth_fitting(ScoutReader reader, uint32_t found, size_t n) {
     }
     return scout_kb_blanks_count;
 }
+
+size_t scout_kb_count_fitting(ScoutReader reader, uint32_t found) {
+    return scout_kb_count_behaving(reader, found, 0);
+}

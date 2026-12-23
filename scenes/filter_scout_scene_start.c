@@ -15,7 +15,7 @@ static bool filter_scout_scene_start_pick_and_start(FilterScoutApp* app) {
 
 void filter_scout_scene_start_on_enter(void* context) {
     FilterScoutApp* app = context;
-    scout_menu_reset(app->menu, "Filter Scout", NULL, NULL);
+    scout_menu_reset(app->menu, "Filter Scout", NULL);
     // Rows in FilterScoutStartRow order
     scout_menu_add(app->menu, ScoutGlyphScan, "Scan reader", "");
     scout_menu_add(app->menu, ScoutGlyphFolder, "Advanced scan", "");

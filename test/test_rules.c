@@ -1370,6 +1370,7 @@ static void test_tags_row_to_blank(void) {
         for(uint32_t found = 0; found <= filters; found++) {
             if(found & ~filters) continue;
             const size_t n = fitting(reader, found, names);
+            CHECK(scout_kb_count_fitting(reader, found) == n);
             for(size_t row = 0; row < n && row < NAMES_MAX; row++) {
                 const size_t index = scout_kb_nth_fitting(reader, found, row);
                 CHECK(index < scout_kb_blanks_count && scout_kb_blanks[index].name == names[row]);

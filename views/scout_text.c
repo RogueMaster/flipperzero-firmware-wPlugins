@@ -17,6 +17,7 @@ struct ScoutText {
 
 typedef struct {
     char title[24];
+    char info[SCOUT_TEXT_INFO_MAX];
     FuriString* body;
     uint16_t offset; // first line shown
     uint16_t lines; // counted by the last draw, which is the only place a font is at hand
@@ -56,7 +57,7 @@ static size_t scout_text_wrap(Canvas* canvas, const char* text, const char** nex
 static void scout_text_draw(Canvas* canvas, void* data) {
     ScoutTextModel* model = data;
     canvas_clear(canvas);
-    scout_draw_header(canvas, model->title, NULL, NULL);
+    scout_draw_header_info(canvas, model->title, model->info);
     canvas_set_font(canvas, FontSecondary);
 
     char line[SCOUT_TEXT_LINE_MAX + 1];
@@ -133,15 +134,17 @@ View* scout_text_get_view(ScoutText* text) {
     return text->view;
 }
 
-void scout_text_set(ScoutText* text, const char* title, const char* body) {
+void scout_text_set(ScoutText* text, const char* title, const char* info, const char* body) {
     furi_check(text);
     furi_check(title);
+    furi_check(info);
     furi_check(body);
     with_view_model(
         text->view,
         ScoutTextModel * model,
         {
             strlcpy(model->title, title, sizeof(model->title));
+            strlcpy(model->info, info, sizeof(model->info));
             furi_string_set_str(model->body, body);
             model->offset = 0;
             model->lines = 0;
