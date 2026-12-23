@@ -1,4 +1,5 @@
 #include "cfw_app.h"
+#include "helpers/subghz_frequencies.h"
 #include <string.h>
 
 static bool cfw_app_custom_event_callback(void* context, uint32_t event) {
@@ -34,6 +35,16 @@ DialogMessageButton cfw_app_mainmenu_message(
     DialogMessageButton result = dialog_message_show(app->dialogs, message);
     dialog_message_free(message);
     return result;
+}
+
+// FrequencyList is a linked list, so its items are not next to each other in memory
+static uint32_t* cfw_app_copy_freqs(const FrequencyList_t list) {
+    size_t count = FrequencyList_size(list);
+    uint32_t* freqs = malloc(sizeof(uint32_t) * (count + 1));
+    for(size_t i = 0; i < count; i++) {
+        freqs[i] = *FrequencyList_cget(list, i);
+    }
+    return freqs;
 }
 
 bool cfw_app_apply(CFWApp* app) {
@@ -79,39 +90,20 @@ bool cfw_app_apply(CFWApp* app) {
     }
 
     if(app->save_subghz_freqs) {
-        FlipperFormat* file = flipper_format_file_alloc(app->storage);
-        do {
-            FrequencyList_it_t it;
-            if(!flipper_format_file_open_always(file, EXT_PATH("subghz/assets/setting_user.txt")))
-                break;
-
-            if(!flipper_format_write_header_cstr(
-                   file, SUBGHZ_SETTING_FILE_TYPE, SUBGHZ_SETTING_FILE_VERSION))
-                break;
-
-            while(flipper_format_delete_key(file, "Add_standard_frequencies"))
-                ;
-            flipper_format_write_bool(
-                file, "Add_standard_frequencies", &app->subghz_use_defaults, 1);
-
-            if(!flipper_format_rewind(file)) break;
-            while(flipper_format_delete_key(file, "Frequency"))
-                ;
-            FrequencyList_it(it, app->subghz_static_freqs);
-            for(size_t i = 0; i < FrequencyList_size(app->subghz_static_freqs); i++) {
-                flipper_format_write_uint32(
-                    file, "Frequency", FrequencyList_get(app->subghz_static_freqs, i), 1);
-            }
-
-            if(!flipper_format_rewind(file)) break;
-            while(flipper_format_delete_key(file, "Hopper_frequency"))
-                ;
-            for(size_t i = 0; i < FrequencyList_size(app->subghz_hopper_freqs); i++) {
-                flipper_format_write_uint32(
-                    file, "Hopper_frequency", FrequencyList_get(app->subghz_hopper_freqs, i), 1);
-            }
-        } while(false);
-        flipper_format_free(file);
+        size_t static_count = FrequencyList_size(app->subghz_static_freqs);
+        size_t hopper_count = FrequencyList_size(app->subghz_hopper_freqs);
+        uint32_t* static_freqs = cfw_app_copy_freqs(app->subghz_static_freqs);
+        uint32_t* hopper_freqs = cfw_app_copy_freqs(app->subghz_hopper_freqs);
+        subghz_frequencies_save(
+            app->storage,
+            EXT_PATH("subghz/assets/setting_user.txt"),
+            app->subghz_use_defaults,
+            static_freqs,
+            static_count,
+            hopper_freqs,
+            hopper_count);
+        free(static_freqs);
+        free(hopper_freqs);
     }
 
     if(app->save_subghz) {
