@@ -263,6 +263,8 @@ This software is for experimental purposes only and is not meant for any illegal
 - Main Menu: Restore the default shortcuts when a damaged menu has no recoverable entries.
 - Updated: [Claude Remote v1.0 (By Petr Korobeinikov)](https://github.com/petr-korobeinikov/f0-claude-remote)
 - Updated: [Trident v1.4 (By at0m-b0mb)](https://github.com/at0m-b0mb/Trident-FlipperZero) - Three-radio expansion board controller `Req: 3-in-1 ESP32 + NRF24 + CC1101`
+- Sub-GHz: [fix(cfw_app): keep Sub-GHz presets when saving frequencies (By nenorr6)](https://github.com/RogueMaster/flipperzero-firmware-wPlugins/pull/1221)
+- OFW: PR: CLI: [Keep both USB ports when selecting USB-UART channel 1. (By jtpydk5gyh-alt)](https://github.com/flipperdevices/flipperzero-firmware/pull/4557)
 
 <a name="release"></a>
 
