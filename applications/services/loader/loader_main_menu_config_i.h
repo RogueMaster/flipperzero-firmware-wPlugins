@@ -170,6 +170,11 @@ static inline MainMenuConfig main_menu_config_load(
     return config;
 }
 
+static inline bool main_menu_config_use_defaults(MainMenuState state, size_t item_count) {
+    return state == MainMenuMissing || state == MainMenuUnreadable ||
+           state == MainMenuUnsupported || (state == MainMenuPartial && item_count == 0);
+}
+
 static inline bool main_menu_remove(Storage* storage, const char* path) {
     FS_Error error = storage_common_remove(storage, path);
     return error == FSE_OK || error == FSE_NOT_EXIST;

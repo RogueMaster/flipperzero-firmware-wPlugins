@@ -8,7 +8,7 @@
 #include <toolbox/path.h>
 
 #define ROW_HEIGHT  9
-#define CHAR_WIDTH  6
+#define CHAR__WIDTH 6
 #define CHAR_OTHER  0x7F // Метка символа, которого нет в шрифте
 #define SCROLL_STEP 16u
 
@@ -48,7 +48,7 @@ static void draw_symbol(Canvas* canvas, int32_t x, int32_t y, uint16_t symbol) {
 
 static void draw_symbols(Canvas* canvas, int32_t y, const uint16_t* symbols) {
     for(uint8_t i = 0; symbols[i]; i++) {
-        draw_symbol(canvas, 1 + i * CHAR_WIDTH, y, symbols[i]);
+        draw_symbol(canvas, 1 + i * CHAR__WIDTH, y, symbols[i]);
     }
 }
 
@@ -65,7 +65,7 @@ static void draw_header(Canvas* canvas, const Frame* frame) {
 
     const bool naming = frame->mode == NAMING;
     for(uint8_t i = 0; !naming && frame->name[i]; i++) {
-        draw_symbol(canvas, 1 + i * CHAR_WIDTH, 7, frame->name[i]);
+        draw_symbol(canvas, 1 + i * CHAR__WIDTH, 7, frame->name[i]);
     }
 
     char info[12];
@@ -78,7 +78,7 @@ static void draw_header(Canvas* canvas, const Frame* frame) {
     } else {
         snprintf(info, sizeof(info), "%s %u%%", kind, frame->percent);
     }
-    canvas_draw_str(canvas, 127 - (int32_t)strlen(info) * CHAR_WIDTH, 7, info);
+    canvas_draw_str(canvas, 127 - (int32_t)strlen(info) * CHAR__WIDTH, 7, info);
     canvas_set_color(canvas, ColorBlack);
 }
 
@@ -87,14 +87,14 @@ static void draw_text(Canvas* canvas, const Frame* frame) {
         const int32_t y = ROW_HEIGHT * (row + 1);
         for(uint8_t column = 0; frame->text[row][column]; column++) {
             const uint16_t symbol = frame->text[row][column];
-            const int32_t x = 1 + column * CHAR_WIDTH;
+            const int32_t x = 1 + column * CHAR__WIDTH;
             draw_symbol(canvas, x, y + 8, symbol);
         }
     }
 
     if(frame->mode != VIEWING) {
         // Курсор стоит между символами
-        const int32_t x = frame->cursor_column * CHAR_WIDTH;
+        const int32_t x = frame->cursor_column * CHAR__WIDTH;
         const int32_t y = ROW_HEIGHT * (frame->cursor_row + 1);
         canvas_draw_line(canvas, x, y, x, y + 8);
         canvas_draw_line(canvas, MAX(x - 1, 0), y, x + 1, y);
@@ -174,11 +174,11 @@ static void draw_hex(Canvas* canvas, const Frame* frame) {
             if(selected) {
                 if(frame->mode == TYPING) {
                     // Выделена только та цифра, которая меняется
-                    canvas_draw_box(canvas, x - 1 + frame->nibble * CHAR_WIDTH, y - 7, 7, 9);
+                    canvas_draw_box(canvas, x - 1 + frame->nibble * CHAR__WIDTH, y - 7, 7, 9);
                     canvas_set_color(canvas, frame->nibble == 0 ? ColorWhite : ColorBlack);
                     canvas_draw_glyph(canvas, x, y, text[0]);
                     canvas_set_color(canvas, frame->nibble == 1 ? ColorWhite : ColorBlack);
-                    canvas_draw_glyph(canvas, x + CHAR_WIDTH, y, text[1]);
+                    canvas_draw_glyph(canvas, x + CHAR__WIDTH, y, text[1]);
                 } else {
                     canvas_draw_box(canvas, x - 1, y - 7, 13, 9);
                     canvas_set_color(canvas, ColorWhite);
@@ -192,7 +192,7 @@ static void draw_hex(Canvas* canvas, const Frame* frame) {
             if(exists) {
                 const bool printable = byte >= 0x20 && byte < 0x7F;
                 canvas_draw_glyph(
-                    canvas, 98 + column * CHAR_WIDTH, y, printable ? (char)byte : '.');
+                    canvas, 98 + column * CHAR__WIDTH, y, printable ? (char)byte : '.');
             }
         }
     }

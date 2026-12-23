@@ -259,6 +259,8 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [Filter Scout v1.9 (By mishamyte)](https://github.com/DarkFlippers/filter-scout)
 - UL: iButton: [Cyfral keys onto RW057C+ and RW23 blanks (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1331)
 - Added: [Ring My Phone v1.0 (By dwbczd57kt-boop)](https://github.com/dwbczd57kt-boop/ring-my-phone)
+- Updated: [Spectrum Analyzer v1.7: Prevent crashes at receive band edges after CC1101 frequency quantization (By xMasterX)](https://github.com/xMasterX/all-the-plugins/commit/c63bcf8fada3e3422da65f586834b2126ceeef46)
+- Main Menu: Restore the default shortcuts when a damaged menu has no recoverable entries.
 
 <a name="release"></a>
 
@@ -1271,7 +1273,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Space PLayground v0.1 (By alanfortlink)](https://github.com/alanfortlink/fzspground) - Space simulation screensaver | `Media` |
 | [Space Travel Calculator v1.0 (By ejfox)](https://github.com/ejfox/flipper-space-calculators) | `Tools` |
 | [Specter v3.1.1 (By at0m-b0mb)](https://github.com/at0m-b0mb/Specter-FlipperZero) - NFC reader field detector | `NFC` |
-| [Spectrum Analyzer v1.6 (By jolcese, xMasterX, theY4Kman, ALEEF02 & LittleHelper00)](https://github.com/xMasterX/all-the-plugins) | `Sub-GHz` |
+| [Spectrum Analyzer v1.7 (By jolcese, xMasterX, theY4Kman, ALEEF02 & LittleHelper00)](https://github.com/xMasterX/all-the-plugins) | `Sub-GHz` |
 | [SPI Flash Dump v1.0 (By barkandbite)](https://github.com/barkandbite/flipper_suite) | `GPIO` |
 | [SPI Mem Manager v1.5 (By drunkbatya)-OFW](https://github.com/flipperdevices/flipperzero-good-faps/tree/dev/spi_mem_manager) | `GPIO/Debug` |
 | [SPI Terminal v0.4 (By janwiesemann)](https://github.com/janwiesemann/flipper-spi-terminal) | `GPIO` |

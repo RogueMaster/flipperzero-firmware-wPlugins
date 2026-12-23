@@ -323,9 +323,8 @@ void cfw_app_load_mainmenu_apps(CFWApp* app) {
     app->mainmenu_saved_start = cfw_settings.start_point;
     app->mainmenu_config =
         main_menu_config_load(app->storage, cfw_app_read_mainmenu_entry, app, true);
-    if(app->mainmenu_config.state == MainMenuMissing ||
-       app->mainmenu_config.state == MainMenuUnreadable ||
-       app->mainmenu_config.state == MainMenuUnsupported) {
+    if(main_menu_config_use_defaults(
+           app->mainmenu_config.state, CharList_size(app->mainmenu_app_exes))) {
         FuriString* label = furi_string_alloc();
         FuriString* entry = furi_string_alloc();
         for(size_t i = 0; i < FLIPPER_APPS_COUNT; i++) {

@@ -512,8 +512,7 @@ static void loader_menu_build_menu(LoaderMenuApp* app, LoaderMenu* menu) {
     LoaderMainMenuBuild build = {.app = app, .storage = storage};
     MainMenuConfig config =
         main_menu_config_load(storage, loader_menu_read_main_entry, &build, false);
-    if(config.state == MainMenuMissing || config.state == MainMenuUnreadable ||
-       config.state == MainMenuUnsupported) {
+    if(main_menu_config_use_defaults(config.state, MenuAppList_size(app->apps_list))) {
         for(size_t i = 0; i < FLIPPER_APPS_COUNT; i++) {
             loader_menu_add_app_entry(
                 app, FLIPPER_APPS[i].name, FLIPPER_APPS[i].icon, NULL, false);
