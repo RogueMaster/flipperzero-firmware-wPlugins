@@ -36,6 +36,16 @@ void prefs_load(FSDState *state) {
     state->force_fsd                = g_prefs.getBool("force",  false);
     state->china_mode               = g_prefs.getBool("china",  false);
     state->tlssc_restore            = g_prefs.getBool("tlssc",  false);
+    state->tlssc_no_reboot          = g_prefs.getBool("tlsscnr", false); // boot/wake replay
+    {   // restore the cached SELF_DRIVING 0x331 payload for boot/wake replay
+        uint8_t buf[8] = {0};
+        size_t got = g_prefs.getBytes("tlsscc", buf, sizeof(buf));
+        uint8_t dlc = g_prefs.getUChar("tlsscd", 0);
+        if (got == sizeof(buf) && dlc >= 1 && dlc <= 8) {
+            for (uint8_t i = 0; i < 8; i++) state->tlssc_cache[i] = buf[i];
+            state->tlssc_cache_dlc = dlc;
+        }
+    }
     state->precondition             = g_prefs.getBool("precond",false);
     state->emergency_vehicle_detect = g_prefs.getBool("emrg",   false);
     state->summon_unlock            = g_prefs.getBool("summon", false);
@@ -126,6 +136,7 @@ void prefs_save(const FSDState *state) {
     g_prefs.putBool("force",  state->force_fsd);
     g_prefs.putBool("china",  state->china_mode);
     g_prefs.putBool("tlssc",  state->tlssc_restore);
+    g_prefs.putBool("tlsscnr", state->tlssc_no_reboot);
     g_prefs.putBool("precond",state->precondition);
     g_prefs.putBool("emrg",   state->emergency_vehicle_detect);
     g_prefs.putBool("summon", state->summon_unlock);
@@ -185,5 +196,15 @@ void prefs_save(const FSDState *state) {
                   state->track_stability_pct, state->track_post_cooling, state->track_cmp_overclock,
                   state->accel_mode, state->sleep_idle_ms, state->wifi_ssid, state->wifi_sta_ssid,
                   state->wifi_hidden);
+    g_prefs.end();
+}
+
+// TLSSC No-Reboot: persist just the cached SELF_DRIVING 0x331 payload + dlc.
+// Called only when the cache changes (fsd_tlssc_cache_update returned true), so
+// it does not touch NVS on every ~1 Hz 0x331 frame.
+void prefs_save_tlssc_cache(const FSDState *state) {
+    g_prefs.begin(NS, /*readOnly=*/false);
+    g_prefs.putBytes("tlsscc", state->tlssc_cache, sizeof(state->tlssc_cache));
+    g_prefs.putUChar("tlsscd", state->tlssc_cache_dlc);
     g_prefs.end();
 }

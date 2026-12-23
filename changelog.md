@@ -1,3 +1,10 @@
+## 2.17-beta.8 — TLSSC comes back on wake without the reboot, and a classic-ESP32 build in CI
+
+ESP32-only; the Flipper app is unchanged. The web flasher still installs the stable 2.16.0 by default; this is the opt-in beta on the same page (or `…/install/#beta`).
+
+- **TLSSC No-Reboot — the tier survives a wake without the MCU reboot (#299, #255).** Plain TLSSC Restore sets the tier back to `SELF_DRIVING` by read-modify-retransmitting `0x331` at ~1 Hz, and in practice people were leaning on the MCU reboot it provokes to make the toggle reappear. Turn on the new **TLSSC No-Reboot** switch (Advanced, off by default) and the firmware keeps the `SELF_DRIVING` form of the last `0x331` in NVS and, on the next cold boot or deep-sleep wake, replays it in a short bounded burst as soon as the bus is live — so TLSSC is back the moment the car wakes, without waiting out the ~1 Hz cycle and without relying on the reboot. It is armed once per wake, gated by the same transmit guard as every other injection (Listen-Only / Autopark / OTA / admin-suspend all still hold it), and the cache is written to flash only when the bytes actually change, not every frame. Confirmed working on a car — TLSSC restored on wake with no reboot. Contributed by @Allen-1002; mechanism pinned in the #299 thread.
+- **Classic ESP32 + SN65HVD230 is now a first-class build (`esp32-classic-sn65`).** A plain ESP32 DevKit wired to an SN65HVD230 on the built-in TWAI (`PIN_CAN_TX=22` / `PIN_CAN_RX=19`, onboard LED disabled) now has its own env, built in CI alongside the rest. It matches the common `G22→CTX` / `G19→CRX` wiring; the existing `esp32-generic-twai` (TX 21 / RX 22) stays for the other pinout. Contributed by @Allen-1002.
+
 ## 2.17-beta.7 — black box turns on where the heap is fragmented, and two honest docs corrections
 
 ESP32-only; the Flipper app is unchanged. The web flasher still installs the stable 2.16.0 by default; this is the opt-in beta on the same page (or `…/install/#beta`).

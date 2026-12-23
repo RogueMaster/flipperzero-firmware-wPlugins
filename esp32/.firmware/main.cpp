@@ -1774,10 +1774,18 @@ static NOINLINE void process_frame(CanBusId bus, const CanFrame &frame) {
     // TLSSC Restore (0x331) — DAS config spoof
     if (frame.id == CAN_ID_DAS_AP_CONFIG) {
         CanFrame f = frame;
+        FSDState saved;
+        bool cache_changed;
         state_enter();
         bool modified = fsd_handle_tlssc_restore(&g_state, &f);
+        // TLSSC No-Reboot: keep a SELF_DRIVING copy for the next boot/wake replay.
+        cache_changed = fsd_tlssc_cache_update(&g_state, &frame);
+        if (cache_changed) saved = g_state;
         state_exit();
         if (modified && tx && fresh) send_on_bus(bus, f);
+        // Persist the cache only when it actually changed (first 0x331 after boot,
+        // then only if the car's config bytes change) — not on every ~1 Hz frame.
+        if (cache_changed) prefs_save_tlssc_cache(&saved);
         return;
     }
 
@@ -2188,6 +2196,44 @@ void loop() {
         fsd_build_precondition_frame(&pf);
         send_generated_frame(configured_bus_from_index(PRECONDITION_TX_BUS_INDEX), pf);
         last_precond_ms = now;
+    }
+
+    // ── TLSSC No-Reboot: boot/wake replay of the cached SELF_DRIVING 0x331 ───────
+    // A cold boot and a deep-sleep wake are both resets, so this runs once per
+    // wake. As soon as the TX bus has carried traffic (car awake), replay the
+    // cached config a few times so TLSSC is restored immediately — no waiting for
+    // the ~1 Hz read-modify cycle and no MCU reboot. Armed once; a fresh 0x331
+    // seen while awake refreshes the cache for the next wake.
+    static uint8_t  tlssc_replay_left = 0xFF;   // 0xFF = not yet armed this boot
+    static uint32_t tlssc_replay_last_ms = 0;
+    {
+        FSDState rs = state_snapshot();
+        if (tlssc_replay_left == 0xFF) {
+            tlssc_replay_left = (rs.tlssc_no_reboot && rs.tlssc_cache_dlc >= 1 &&
+                                 rs.tlssc_cache_dlc <= 8)
+                                ? (uint8_t)TLSSC_REPLAY_BURST : 0u;
+        }
+        uint8_t txi = PRECONDITION_TX_BUS_INDEX;
+        bool bus_awake = (txi < CAN_ACTIVE_BUS_COUNT) && g_can_ok[txi] &&
+                         g_can[txi] && g_can[txi]->rxCount() > 0;
+        if (tlssc_replay_left > 0 && tlssc_replay_left != 0xFF &&
+            fsd_can_transmit(&rs) && bus_awake &&
+            (now - tlssc_replay_last_ms) >= TLSSC_REPLAY_INTERVAL_MS) {
+            CanFrame rf = {};
+            rf.id  = CAN_ID_DAS_AP_CONFIG;
+            rf.dlc = rs.tlssc_cache_dlc;
+            for (uint8_t i = 0; i < rf.dlc; i++) rf.data[i] = rs.tlssc_cache[i];
+            if (send_generated_frame(configured_bus_from_index(PRECONDITION_TX_BUS_INDEX), rf)) {
+                tlssc_replay_left--;
+                tlssc_replay_last_ms = now;
+                state_enter();
+                g_state.tlssc_replay_count++;
+                state_exit();
+                if (tlssc_replay_left == 0)
+                    Serial.printf("[TLSSC] No-Reboot: replayed cached 0x331 x%u on wake\n",
+                                  (unsigned)TLSSC_REPLAY_BURST);
+            }
+        }
     }
 
     // ── BMS serial output ─────────────────────────────────────────────────────

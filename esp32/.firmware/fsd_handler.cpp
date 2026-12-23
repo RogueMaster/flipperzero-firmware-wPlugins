@@ -1048,6 +1048,31 @@ bool fsd_handle_tlssc_restore(FSDState *state, CanFrame *frame) {
     return true;
 }
 
+// TLSSC No-Reboot: cache the SELF_DRIVING form of a received 0x331 so it can be
+// replayed on the next boot/wake. Runs on every received 0x331 while no-reboot is
+// on, independently of the live TLSSC Restore toggle, so a cache exists even when
+// restore is off. Returns true when the cached bytes changed (caller persists).
+bool fsd_tlssc_cache_update(FSDState *state, const CanFrame *frame) {
+    if (!state->tlssc_no_reboot) return false;
+    if (frame->dlc < 1 || frame->dlc > 8) return false;
+
+    uint8_t next[8] = {0};
+    for (uint8_t i = 0; i < frame->dlc; i++) next[i] = frame->data[i];
+    // Force tier = SELF_DRIVING, same transform as the live restore.
+    next[SIG_DAS_AP_CONFIG_TIER_BYTE] =
+        (next[SIG_DAS_AP_CONFIG_TIER_BYTE] & SIG_DAS_AP_CONFIG_KEEP_MASK) |
+        SIG_DAS_AP_CONFIG_SELF_DRIVING;
+
+    bool changed = (state->tlssc_cache_dlc != frame->dlc);
+    for (uint8_t i = 0; i < frame->dlc && !changed; i++)
+        if (state->tlssc_cache[i] != next[i]) changed = true;
+    if (!changed) return false;
+
+    for (uint8_t i = 0; i < 8; i++) state->tlssc_cache[i] = next[i];
+    state->tlssc_cache_dlc = frame->dlc;
+    return true;
+}
+
 static void fsd_handle_das_status_common(FSDState *state, const CanFrame *frame) {
     if (frame->dlc != CAN_FRAME_MAX_DATA_LEN) return;
 

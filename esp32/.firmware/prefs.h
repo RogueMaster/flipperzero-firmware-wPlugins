@@ -19,6 +19,10 @@ void prefs_load(FSDState *state);
  *  Call after every user-initiated toggle (button or web dashboard). */
 void prefs_save(const FSDState *state);
 
+/** Persist only the TLSSC No-Reboot cached 0x331 payload + dlc (lightweight;
+ *  call when fsd_tlssc_cache_update() reports a change). */
+void prefs_save_tlssc_cache(const FSDState *state);
+
 /** Erase all saved settings from NVS (factory reset). */
 void prefs_clear();
 

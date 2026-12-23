@@ -322,6 +322,16 @@ typedef struct FSDState {
     bool tlssc_restore;          // read-modify-retransmit 0x331 to set tier=SELF_DRIVING
     uint32_t tlssc_restore_count; // frames modified
 
+    // --- TLSSC No-Reboot (ESP32): replay cached SELF_DRIVING 0x331 on boot/wake ---
+    // Caches the last SELF_DRIVING-forced 0x331 payload and replays it in a short
+    // burst as soon as the bus is active after a cold boot or a deep-sleep wake,
+    // so TLSSC comes back immediately without waiting for the ~1 Hz read-modify
+    // cycle and without relying on the MCU reboot that plain TLSSC Restore triggers.
+    bool tlssc_no_reboot;        // opt-in boot/wake replay, default OFF
+    uint8_t  tlssc_cache[8];     // last SELF_DRIVING 0x331 payload (persisted to NVS)
+    uint8_t  tlssc_cache_dlc;    // dlc of cached frame; 0 = no cache yet
+    uint32_t tlssc_replay_count; // boot/wake replay frames sent this session
+
     // --- 0x7FF active tier override (force SELF_DRIVING) ---
     bool gtw_tier_override;      // actively write tier=3 on every 0x7FF mux=2
 
