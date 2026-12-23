@@ -268,6 +268,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [Super Sniffer Card v0.3 (By mishamyte)](https://github.com/DarkFlippers/super-sniffer-card)
 - Updated: [Varta v1.2 (By mishamyte)](https://github.com/DarkFlippers/varta)
 - Updated: [UHF RFID v2.0 (By frux-c)](https://github.com/frux-c/uhf_rfid) `Req: M100 or QM100`
+- Updated: [Tesla Mod v2.17.0b8 (By hypery11)](https://github.com/hypery11/flipper-tesla-fsd)
 
 <a name="release"></a>
 
@@ -1327,7 +1328,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Telemeter v1.1 (By alaviation)](https://github.com/alaviation/flipper-telemeter) - Light-to-sound distance calculator | `Tools` |
 | [Telink SWS v0.1 (By ngxson)](https://github.com/ngxson/flipper-telink) `Req: Telink device` | `GPIO` |
 | [Temp Sensors Reader 2.2 (By quen0n)](https://github.com/quen0n/unitemp-flipperzero) Req: [See App Readme For Supported Modules](https://github.com/RogueMaster/flipperzero-firmware-wPlugins/blob/420/applications/external/unitemp/README.md) | `GPIO/Sensors` |
-| [Tesla Mod v2.17.0b7 (By hypery11)](https://github.com/hypery11/flipper-tesla-fsd) | `GPIO` |
+| [Tesla Mod v2.17.0b8 (By hypery11)](https://github.com/hypery11/flipper-tesla-fsd) | `GPIO` |
 | [Text Editor v2.3 (By Rodov)](https://github.com/Rodov/FlipperZero-Text_Editor) - Text and hex editing | `Tools` |
 | [Text To SAM v1.5 (By RoundPi)](https://github.com/Round-Pi/flipperzero-text2sam) | `Media` |
 | [Text Viewer v1.7 (By WillyJL)](https://github.com/RogueMaster/flipperzero-firmware-wPlugins/commit/ae4fc4a54febccb44b010c4025a99c2edef9a7f0) | `Tools` |

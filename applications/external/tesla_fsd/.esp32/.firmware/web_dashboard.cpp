@@ -680,6 +680,10 @@ input:checked+.sl2:before{transform:translateX(20px);background:#fff}
     <label class="sw"><input type="checkbox" id="swTlssc" onchange="cmd('tlssc_restore',this.checked)"><span class="sl2"></span></label>
   </div>
   <div class="row">
+    <span class="lbl">TLSSC No-Reboot<br><small style="color:var(--muted)">replay cached 0x331 on boot/wake</small></span>
+    <label class="sw"><input type="checkbox" id="swTlsscNr" onchange="cmd('tlssc_no_reboot',this.checked)"><span class="sl2"></span></label>
+  </div>
+  <div class="row">
     <span class="lbl">Summon EU Unlock</span>
     <label class="sw"><input type="checkbox" id="swSummon" onchange="cmd('summon_unlock',this.checked)"><span class="sl2"></span></label>
   </div>
@@ -1212,6 +1216,7 @@ function updateControlsSummary(d){
   if(d.china_mode)items.push('China');
   if(d.isa_speed_enabled&&d.suppress_speed_chime)items.push('Chime');
   if(d.tlssc_restore)items.push('TLSSC');
+  if(d.tlssc_no_reboot)items.push('TLSSC NR');
   if(d.precondition)items.push('Precond');
   if(d.assist_tlssc_bit38)items.push('TLSSC bit38');
   if(d.accel_mode>0)items.push('Accel '+(['','Chill','Standard','Performance'][d.accel_mode]||'?'));
@@ -1455,6 +1460,7 @@ function updControls(d){
   if(document.getElementById('swPrecond')) document.getElementById('swPrecond').checked=d.precondition;
   if(document.getElementById('rowChime')) document.getElementById('rowChime').style.display=d.isa_speed_enabled?'flex':'none';
   if(document.getElementById('swTlssc')) document.getElementById('swTlssc').checked=d.tlssc_restore;
+  if(document.getElementById('swTlsscNr')) document.getElementById('swTlsscNr').checked=d.tlssc_no_reboot;
   if(document.getElementById('swSummon')) document.getElementById('swSummon').checked=d.summon_unlock;
   if(document.getElementById('swCog')) document.getElementById('swCog').checked=d.continue_on_green;
   if(document.getElementById('swTlssc38')) document.getElementById('swTlssc38').checked=d.assist_tlssc_bit38;
@@ -2522,6 +2528,7 @@ static String build_json() {
     j += "\"suppress_speed_chime\":"; j += state.suppress_speed_chime  ? "true" : "false"; j += ',';
     j += "\"precondition\":";  j += state.precondition                ? "true" : "false"; j += ',';
     j += "\"tlssc_restore\":"; j += state.tlssc_restore                ? "true" : "false"; j += ',';
+    j += "\"tlssc_no_reboot\":"; j += state.tlssc_no_reboot            ? "true" : "false"; j += ',';
     j += "\"summon_unlock\":"; j += state.summon_unlock                ? "true" : "false"; j += ',';
     j += "\"continue_on_green\":"; j += state.continue_on_green         ? "true" : "false"; j += ',';
     j += "\"assist_tlssc_bit38\":"; j += state.assist_tlssc_bit38       ? "true" : "false"; j += ',';
@@ -3025,6 +3032,17 @@ static WebCmdResult web_command(WebCmd &cmd, const uint8_t *payload, size_t leng
             saved = *g_state;
             state_exit();
             Serial.printf("[Web] TLSSC Restore: %s\n", enabled ? "ON" : "OFF");
+            prefs_save(&saved);
+        }
+    } else if (cmd.is("tlssc_no_reboot")) {
+        bool enabled;
+        if (cmd.boolean(&enabled)) {
+            FSDState saved;
+            state_enter();
+            g_state->tlssc_no_reboot = enabled;
+            saved = *g_state;
+            state_exit();
+            Serial.printf("[Web] TLSSC No-Reboot: %s\n", enabled ? "ON" : "OFF");
             prefs_save(&saved);
         }
     } else if (cmd.is("14x_warning")) {

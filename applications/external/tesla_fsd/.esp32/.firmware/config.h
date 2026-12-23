@@ -189,6 +189,8 @@
 #define WIRING_WARN_REPEAT_MS 60000u  // ...then that bus's warning at most once a minute
 #define OTA_SELF_VERIFY_MS   15000u   // Runtime before a new web-OTA image is confirmed
 #define PRECOND_INTERVAL_MS    500u   // Re-inject 0x082 precondition every N ms
+#define TLSSC_REPLAY_BURST       6u   // No-Reboot: cached 0x331 frames sent per boot/wake
+#define TLSSC_REPLAY_INTERVAL_MS 150u // No-Reboot: spacing between boot/wake replay frames
 #define BMS_PRINT_MS          1000u   // BMS serial print interval
 #define BUTTON_DEBOUNCE_MS        50u
 #define LONG_PRESS_MS           3000u   // Long press → toggle NAG killer

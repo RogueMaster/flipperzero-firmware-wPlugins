@@ -217,6 +217,7 @@ void fsd_build_precondition_frame(CanFrame *frame);
  *  Overwrites byte[0] lower 6 bits to 0x1B (SELF_DRIVING).
  *  Returns true if frame was modified and should be re-sent. */
 bool fsd_handle_tlssc_restore(FSDState *state, CanFrame *frame);
+bool fsd_tlssc_cache_update(FSDState *state, const CanFrame *frame);
 
 /** Parse DAS_status from Legacy/HW3 0x399 — updates AP/speed/hands-on state. */
 void fsd_handle_das_status_hw3(FSDState *state, const CanFrame *frame);

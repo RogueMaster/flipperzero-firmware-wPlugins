@@ -79,7 +79,7 @@ Most CAN protocol handling from hypery11's Flipper Zero implementation (`fsd_han
   - BMS serial output on/off
   - Force FSD toggle
   - Battery Precondition (`0x082` preheat trigger, re-sent every 500 ms while on)
-  - TLSSC Restore / TLSSC bit38
+  - TLSSC Restore / TLSSC bit38 / TLSSC No-Reboot (replay cached `0x331` on boot/wake, no MCU reboot)
   - AP-First (14.x) and the steer-jerk options: Instant Engage, Minimal Inject, Soft Engage, Abort Guard
   - Nag Burst / Nag EPAS-faithful
   - Continuous AP, China Mode
@@ -144,6 +144,7 @@ Auto-detect picks the source. If it's wrong, pin the car with the Hardware selec
 | **HW Override** | — | Manual Auto-detect / Force HW4 / Force HW3 / Force Legacy selector |
 | **Battery Precondition** | `0x082` | Preheat trigger, re-sent every 500 ms while the dashboard **Precondition** switch is on (off by default) |
 | **TLSSC Restore** | `0x331` | Recovers stop sign / traffic light control on VIN-banned cars |
+| **TLSSC No-Reboot** | `0x331` | Caches the SELF_DRIVING config and replays it on boot/wake, so TLSSC returns without the MCU reboot TLSSC Restore triggers (opt-in, off by default) |
 | **Continuous AP** | `0x229` | HW3/Legacy, off by default: after AP drops during a turn-signal lane change, re-engages it with a right-stalk double press (brake or full stalk-up cancels), sent only on a bus that carries the car's own `0x229` |
 | **BMS Dashboard** | `0x132`/`0x292`/`0x312` | Model 3/Y frames; wrong values on S/X, not yet confirmed on the ESP32 |
 | **Tyre Pressure** | `0x219` | Read-only: four pressures per wheel (bar or psi); needs a tap carrying `0x219` (Vehicle CAN) |
@@ -180,6 +181,7 @@ Any ESP32 board + CAN transceiver works. Pick the matching build env in `platfor
 | `lilygo-t2can` | LilyGO-T2CAN | TWAI/MCP2515 SPI | 7 / 6 | ESP32-S3-WROOM-1U (MCN16R8) with MCP2515; the 8 MB PSRAM holds the black-box ring (40000 frames) |
 | `lilygo-t2can-fd` | LilyGO T-2CAN FD (H784-A) | TWAI/MCP2518FD SPI | 7 / 6 | Same board with an MCP2518FD on `can1`, classic CAN 2.0 at 500 kbps; PSRAM as on `lilygo-t2can`; not yet confirmed on real hardware |
 | `waveshare-s3-can` | Waveshare ESP32-S3-RS485-CAN | TWAI | 15 / 16 | ESP32-S3R8 (8 MB octal PSRAM in the chip) with 16 MB flash, USB-CDC. The build uses 8 MB of the flash and doesn't enable the PSRAM yet (board default memory type, no `BOARD_HAS_PSRAM`), so the black-box ring is the internal-RAM one (6000 frames) |
+| `esp32-classic-sn65` | Classic ESP32 DevKit + SN65HVD230 | TWAI | 22 / 19 | No LED; matches `G22→CTX` / `G19→CRX` wiring. If CAN never links, the module is cross-labelled — swap the two pins |
 | `esp32-generic-twai` | Classic ESP32 DevKit + SN65HVD230 | TWAI | 21 / 22 | No LED; build from source (no prebuilt image) |
 | `esp32-generic-twai-sniffer` | Classic ESP32 DevKit + SN65HVD230 | TWAI (hardware Listen-Only) | 21 / 22 | `SNIFFER_ONLY`: can never transmit; build from source |
 | other | Any ESP32 / ESP32-S3 + CAN transceiver | TWAI | any two pins | Copy the closest env and override `PIN_CAN_TX` / `PIN_CAN_RX` (the envs target classic ESP32 or ESP32-S3; there is no ESP32-C3 env) |
