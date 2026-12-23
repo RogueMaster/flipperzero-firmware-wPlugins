@@ -40,7 +40,7 @@ void trident_scene_nrf24sniff_on_enter(void* context) {
     console_view_set_ok_callback(cv, trident_scene_nrf24sniff_ok, app);
     console_view_set_key_callback(cv, trident_scene_nrf24sniff_key, app);
     console_view_set_footer_left(cv, "OK:clr");
-    console_view_set_empty(cv, "Listening (promiscuous)", "<> channel   OK clear");
+    console_view_set_empty(cv, "Listening (promiscuous)", "<> channel   OK clear", NULL);
 
     nrf24_radio_set_line_callback(app->nrf24, trident_scene_nrf24sniff_line, app);
     nrf24_radio_set_mode(app->nrf24, Nrf24ModeSniff);

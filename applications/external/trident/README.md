@@ -45,16 +45,22 @@ A polished front-end for an ESP32 running the
 [Marauder](https://github.com/justcallmekoko/ESP32Marauder) firmware, spoken
 over the Flipper's GPIO UART at 115200 baud.
 
-- **Wi-Fi** — scan APs & stations, channel analyzer, set channel, targeting/select,
-  sniffers (beacon / probe / deauth / PMKID / pwnagotchi / ESP / raw)
+- **Wi-Fi** — scan APs & stations (individual or combined), channel analyzer,
+  set channel, targeting/select, sniffers (beacon / probe / deauth / PMKID /
+  SAE (WPA3) / pwnagotchi / ESP / raw), SSID list management
 - **Attacks** (gated behind a confirmation) — deauth, beacon spam (list / random / AP),
   probe flood, Rickroll, **Evil Portal**
-- **Bluetooth** — sniff BT, skimmer detect, AirTag scan, and BLE Spam
-  (Apple / Samsung / Google / Windows / all)
+- **Bluetooth** — sniff BT, skimmer detect, AirTag sniff & **spoof**, BLE Spam
+  (Apple / Apple Juice / Samsung / Google / Windows / Flipper / Sour Apple / all)
+- **Drone Remote ID** — scan for drones, list detected, clear
+- **Tools** — recon, fox hunt, ping scan, MAC tracker, CSI motion detect,
+  join network
 - **GPS** — live GPS data and AP / station wardriving
-- **Device** — command help, board settings, clear lists, SD update, reboot
-- **Console** — a live serial terminal that speaks any raw Marauder command, so
-  Trident stays useful across firmware revisions
+- **Device** — board info, command help, board settings, toggle LED, save/load
+  results, clear all lists, SD update, reboot
+- **Console** — a live serial terminal with shortcuts (`◀` stop, `▶` rerun,
+  long `OK` save log to SD), auto-list after scans, and live line count — speaks
+  any raw Marauder command, so Trident stays useful across firmware revisions
 
 ### 📶 NRF24 — 2.4 GHz
 
@@ -166,13 +172,13 @@ python3 tools_gen_mockups.py   # images/screen_*.png, screens.png
 
 ### Controls
 
-| Screen           | Keys                                                    |
-| ---------------- | ------------------------------------------------------- |
-| Analyzers        | `OK` reset peak · `Back` exit                           |
-| CC1101 Finder    | `◀ ▶` tune · `▲ ▼` step size · `OK` zero peak            |
-| NRF24 Finder     | `◀ ▶` channel · `▲ ▼` ±10 · `OK` zero peak               |
-| NRF24 Sniffer    | `◀ ▶` channel · `OK` clear log · `▲ ▼` scroll            |
-| ESP32 Console    | `OK` send a command · `▲ ▼` scroll                      |
+| Screen           | Keys                                                            |
+| ---------------- | --------------------------------------------------------------- |
+| Analyzers        | `OK` reset peak · `◀ ▶` cycle band (Sub-GHz) · `Back` exit      |
+| CC1101 Finder    | `◀ ▶` tune · `▲ ▼` step size · `OK` zero peak                    |
+| NRF24 Finder     | `◀ ▶` channel · `▲ ▼` ±10 · `OK` zero peak                      |
+| NRF24 Sniffer    | `◀ ▶` channel · `OK` clear log · `▲ ▼` scroll                    |
+| ESP32 Console    | `OK` send command · `◀` stop · `▶` rerun · long `OK` save to SD · `▲ ▼` scroll |
 
 ---
 

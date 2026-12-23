@@ -19,6 +19,8 @@ struct SpectrumView {
     View* view;
     SpectrumViewCallback ok_cb;
     void* ok_ctx;
+    SpectrumViewKeyCallback key_cb;
+    void* key_ctx;
 };
 
 typedef struct {
@@ -87,9 +89,15 @@ static void spectrum_view_draw(Canvas* canvas, void* model) {
 
 static bool spectrum_view_input(InputEvent* event, void* context) {
     SpectrumView* v = context;
-    if(event->type == InputTypeShort && event->key == InputKeyOk) {
-        if(v->ok_cb) v->ok_cb(v->ok_ctx);
-        return true;
+    if(event->type == InputTypeShort) {
+        if(event->key == InputKeyOk) {
+            if(v->ok_cb) v->ok_cb(v->ok_ctx);
+            return true;
+        }
+        if((event->key == InputKeyLeft || event->key == InputKeyRight) && v->key_cb) {
+            v->key_cb(v->key_ctx, event->key);
+            return true;
+        }
     }
     return false;
 }
@@ -98,6 +106,8 @@ SpectrumView* spectrum_view_alloc(void) {
     SpectrumView* v = malloc(sizeof(SpectrumView));
     v->ok_cb = NULL;
     v->ok_ctx = NULL;
+    v->key_cb = NULL;
+    v->key_ctx = NULL;
     v->view = view_alloc();
     view_set_context(v->view, v);
     view_set_draw_callback(v->view, spectrum_view_draw);
@@ -122,6 +132,12 @@ void spectrum_view_set_ok_callback(SpectrumView* v, SpectrumViewCallback cb, voi
     furi_assert(v);
     v->ok_cb = cb;
     v->ok_ctx = context;
+}
+
+void spectrum_view_set_key_callback(SpectrumView* v, SpectrumViewKeyCallback cb, void* context) {
+    furi_assert(v);
+    v->key_cb = cb;
+    v->key_ctx = context;
 }
 
 void spectrum_view_set_snapshot(SpectrumView* v, const SpectrumSnapshot* snap) {

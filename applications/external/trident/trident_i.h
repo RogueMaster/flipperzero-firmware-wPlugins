@@ -11,6 +11,7 @@
 #include <gui/modules/widget.h>
 #include <notification/notification.h>
 #include <notification/notification_messages.h>
+#include <expansion/expansion.h>
 
 #include "trident_icons.h" // generated from icons/ by fbt
 
@@ -24,7 +25,7 @@
 #include "views/meter_view.h"
 #include "scenes/trident_scene.h"
 
-#define TRIDENT_VERSION   "1.1"
+#define TRIDENT_VERSION   "1.4"
 #define TRIDENT_CMD_MAX   64
 #define TRIDENT_TITLE_MAX 24
 #define TRIDENT_LINK_TIMEOUT_MS \
@@ -46,6 +47,10 @@ typedef enum {
     TridentCustomEventConsoleSend,
     TridentCustomEventSelectApplied,
     TridentCustomEventInputDone,
+    TridentCustomEventSendDone,
+    TridentCustomEventConsoleStop,
+    TridentCustomEventConsoleSave,
+    TridentCustomEventConsoleRerun,
 } TridentCustomEvent;
 
 typedef enum {
@@ -74,6 +79,7 @@ typedef struct {
     ViewDispatcher* view_dispatcher;
     SceneManager* scene_manager;
     NotificationApp* notifications;
+    Expansion* expansion;
 
     // shared GUI modules
     Submenu* submenu;
@@ -112,6 +118,8 @@ typedef struct {
     // when true, leaving the console scene must NOT stop the running op
     bool console_keep_running;
 
+    char last_console_cmd[TRIDENT_CMD_MAX]; // last ESP32 command (for rerun via Right key)
+    char stop_follow_up[TRIDENT_CMD_MAX]; // auto-run after Left-stop (e.g. "list -a" after scan)
     volatile uint32_t last_rx_tick; // last byte received from the ESP32
 } TridentApp;
 

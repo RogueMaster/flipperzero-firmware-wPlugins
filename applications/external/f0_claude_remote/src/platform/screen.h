@@ -2,7 +2,7 @@
 
 #include <furi.h>
 
-#include "../core/action.h"
+#include "../core/layout.h"
 #include "../ui/view_state.h"
 
 typedef struct Screen Screen;
@@ -16,4 +16,9 @@ ViewState screen_state(Screen* screen);
 
 void screen_set_state(Screen* screen, const ViewState* state);
 
-void screen_confirm(Screen* screen, Action action, uint32_t flash_ms, uint32_t sent_ms);
+void screen_confirm(
+    Screen* screen,
+    const LayoutCell* cell,
+    uint32_t flash_ms,
+    uint32_t sent_ms,
+    uint32_t no_next_layout_ms);

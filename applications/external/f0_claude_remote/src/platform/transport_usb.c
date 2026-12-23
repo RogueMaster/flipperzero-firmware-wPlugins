@@ -5,6 +5,7 @@
 
 typedef struct {
     FuriMessageQueue* link_queue;
+
     FuriHalUsbInterface* previous;
 } TransportUsb;
 
@@ -37,17 +38,18 @@ static void* transport_usb_alloc(FuriMessageQueue* link_queue) {
 
 static void transport_usb_free(void* instance) {
     TransportUsb* usb = instance;
+
     furi_hal_hid_set_state_callback(NULL, NULL);
     furi_hal_usb_set_config(usb->previous, NULL);
     free(usb);
 }
 
-static void transport_usb_press(void* instance, uint16_t key) {
+static void transport_usb_key_down(void* instance, uint16_t key) {
     UNUSED(instance);
     furi_hal_hid_kb_press(key);
 }
 
-static void transport_usb_release(void* instance, uint16_t key) {
+static void transport_usb_key_up(void* instance, uint16_t key) {
     UNUSED(instance);
     furi_hal_hid_kb_release(key);
 }
@@ -67,8 +69,8 @@ static void transport_usb_withdraw(void* instance) {
 const TransportLink transport_usb = {
     .alloc = transport_usb_alloc,
     .free = transport_usb_free,
-    .press = transport_usb_press,
-    .release = transport_usb_release,
+    .key_down = transport_usb_key_down,
+    .key_up = transport_usb_key_up,
     .offer = transport_usb_offer,
     .withdraw = transport_usb_withdraw,
 };

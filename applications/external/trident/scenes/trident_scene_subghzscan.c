@@ -1,9 +1,20 @@
 #include "../trident_i.h"
 
-// OK on the analyzer clears the max-hold.
 static void trident_scene_subghzscan_ok_cb(void* context) {
     TridentApp* app = context;
     subghz_radio_reset(app->subghz);
+}
+
+static void trident_scene_subghzscan_key_cb(void* context, InputKey key) {
+    TridentApp* app = context;
+    uint8_t b = app->settings.subghz_band;
+    if(key == InputKeyRight) {
+        b = (uint8_t)((b + 1) % TRIDENT_SUBGHZ_BAND_COUNT);
+    } else if(key == InputKeyLeft) {
+        b = (uint8_t)((b + TRIDENT_SUBGHZ_BAND_COUNT - 1) % TRIDENT_SUBGHZ_BAND_COUNT);
+    }
+    app->settings.subghz_band = b;
+    subghz_radio_set_band(app->subghz, b);
 }
 
 void trident_scene_subghzscan_on_enter(void* context) {
@@ -12,6 +23,7 @@ void trident_scene_subghzscan_on_enter(void* context) {
     trident_link_disarm(app);
 
     spectrum_view_set_ok_callback(app->spectrum_view, trident_scene_subghzscan_ok_cb, app);
+    spectrum_view_set_key_callback(app->spectrum_view, trident_scene_subghzscan_key_cb, app);
 
     SpectrumSnapshot boot;
     memset(&boot, 0, sizeof(boot));
@@ -53,4 +65,5 @@ bool trident_scene_subghzscan_on_event(void* context, SceneManagerEvent event) {
 void trident_scene_subghzscan_on_exit(void* context) {
     TridentApp* app = context;
     subghz_radio_stop(app->subghz);
+    spectrum_view_set_key_callback(app->spectrum_view, NULL, NULL);
 }

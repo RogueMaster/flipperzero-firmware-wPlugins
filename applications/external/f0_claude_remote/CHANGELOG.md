@@ -1,5 +1,140 @@
 # Changelog
 
+## 1.0 — 2026-12-21
+
+### 🚀 Features
+
+- *(view)* Name the sent action in the status row (`a16107a`)
+- *(layout)* Read a button layout from the card (`8ffd07c`)
+- *(view)* Name the layout in the status row (`92afd46`)
+- *(view)* Cut a long label to its place (`d34b345`)
+- *(layout)* Name a rejected layout at launch (`93fcec4`)
+- *(layout)* Send PgUp, PgDn and six more keys (`995f79e`)
+- *(layout)* Explain a rejected layout at launch (`48c8d8b`)
+- *(view)* Show dots in an unassigned half (`d04025b`)
+- *(layout)* Explain a broken block at launch (`a8b240e`)
+- *(layout)* Switch layouts by a button (`db7bd9f`)
+- *(layout)* Say there is no next layout (`fc6adf2`)
+- *(layout)* Check every layout file at launch (`8516e6f`)
+- *(layout)* Name the built-in layout Built-in (`d5188d1`)
+- *(layout)* Keep the layout across launches (`1923ba2`)
+- *(options)* Choose the layout from the options (`70ff801`)
+- *(options)* Choose how an unassigned half looks (`539bdf0`)
+- *(view)* Fit a hold's plate to its label (`5930665`)
+- *(view)* Shrink an unassigned hold to its least (`62b17d5`)
+- *(view)* Center lone marks and line up texts (`fecd748`)
+- *(view)* Share a plate between its tap and hold (`56c45de`)
+- *(layout)* Mark the page keys (`524a3b2`)
+- *(release)* Accept a major release name (`09b4886`)
+- *(skill)* Compose button layouts (`67096dd`)
+
+### 🐛 Bug Fixes
+
+- *(docs)* Move OpenSpec's chords off ctrl+o (`f775559`)
+- *(screenshot)* Show the options on a layout file (`58bfdff`)
+- *(view)* Show a text narrower than an ellipsis (`b30a7f3`)
+- *(build)* Take the sources from src alone (`b883bb9`)
+
+### 🚜 Refactor
+
+- *(view)* Draw a frame from one state (`fed95bd`)
+- Rename the idle screen to main (`56e5892`)
+- *(keymap)* Read the actions from a layout (`af39e2c`)
+- *(actions)* Send the keys the layout gives (`3817f9c`)
+- *(transport)* Name every Ctrl letter (`c7306ea`)
+- *(view)* Draw the labels the layout gives (`3a7e7f6`)
+- *(view)* Flash the half the cell stands in (`ef30be1`)
+- *(feedback)* Time the flash and earn the deed by the cell (`f8f13f4`)
+- *(action)* Fold the sent actions into one (`9b17a03`)
+- *(keymap)* End voice on its hold's release (`adc9eda`)
+- *(view)* Name voice's button by its arrow (`ea809ed`)
+- *(actions)* Send any number of keys (`5bb9529`)
+- *(layout)* Read a layout file in the core (`2ad25ac`)
+- *(options)* Read the options from a list (`6bd6e69`)
+- *(options)* Scroll a list longer than the screen (`b941600`)
+- *(view)* Turn coordinate groups into shapes (`025c222`)
+- *(view)* Name every drawn coordinate (`ba436f1`)
+- *(view)* Group each element's constants (`f392bd0`)
+- Order every source file by one skeleton (`11074df`)
+- Group every struct's fields by meaning (`f5ec9b2`)
+- *(view)* Put the coordinate types in order (`ac731e8`)
+- *(view)* Write a mark's advance once (`91f6568`)
+- *(keymap)* Open the options and the notice over the mode (`fc61f45`)
+- *(view)* Split four parts off the main board (`7080787`)
+- *(view)* Give each board a file of its own (`a940f4a`)
+- *(layout)* Move the words to a vocabulary (`16604d5`)
+- *(keymap)* Split off the options' choice (`ac203d3`)
+- *(options)* Define an option's values once (`9aadaaa`)
+- One battery and timer callback, enum loops from 0 (`a5249bb`)
+- *(keymap)* Write the other link once (`2e5b26a`)
+- *(view)* Hold a layout's name to one width (`3b68b59`)
+- *(view)* Give the ring's plate a file (`6617953`)
+- *(keymap)* Leave the notice to the app (`401edd2`)
+- *(view)* Write a label's width once (`c7f845d`)
+- *(plate-fit)* Write the widest and a label's room once (`df3e7bf`)
+- *(view)* Write the voice key's hint once (`4d0ab03`)
+- Write the light and the key room once (`2a2c699`)
+
+### 📚 Documentation
+
+- *(openspec)* Rename the idle screen to main (`4eb4b85`)
+- *(openspec)* Split the status requirement (`94d61f2`)
+- Install from the Flipper Apps Catalog (`522fa6d`)
+- *(host-tests)* Name one sent action, not nine (`45d1355`)
+- *(guide)* Add the button layouts page (`cecfab5`)
+- *(guide)* Drop explore and archive from OpenSpec (`663e819`)
+- *(ui)* State constraints in place of board names (`27ee5e2`)
+- *(layouts)* Label the read layout's pages PgUp and PgDn (`8f878fb`)
+- *(specs)* State behavior, not code placement (`3f8fccf`)
+- *(specs)* State layout file checks as observed (`93b8fed`)
+- *(specs)* State the layout choice as observed (`ceb8743`)
+- *(specs)* State the options as observed (`18be2f6`)
+- *(screenshot)* Retake the screens with layouts (`3845c29`)
+- *(readme)* Describe layouts and the options (`e166bc6`)
+- *(catalog)* Describe layouts and the options (`4b7da41`)
+- *(home)* Describe layouts and the options (`d4295f4`)
+- *(specs)* Organize the specs by user behavior (`7cac088`)
+- Correct the pages against the specs (`d7832c3`)
+- *(site)* Keep small words off line ends (`f695206`)
+- Fit the shell snippets to a phone (`b57bfd1`)
+- Name the daily xp cap (`2d33d9e`)
+- Replace the slogan (`2a2fc71`)
+- *(catalog)* Rewrite the description (`788c34b`)
+- Correct stale statements before 1.0 (`d781b5a`)
+
+### 🧪 Testing
+
+- *(layout-reader)* Move the example chord off ctrl+o (`d64427e`)
+- *(option-list)* Write the suites' lists once (`7ccdac7`)
+
+### 🏗️ Build & CI
+
+- *(release)* List app changes alone in the catalog (`242d525`)
+
+### ⚙️ Miscellaneous Tasks
+
+- *(mise)* Bump act to 0.2.98 (`36daa39`)
+- Adopt the copier-f0 template (`f24ae16`)
+- *(mise)* Bump tools to the latest versions (`3411cdd`)
+- Update from copier-f0 (`82fd728`)
+- *(ide)* Connect claude code to clion's mcp server (`47504eb`)
+- Update from copier-f0 (`21b99c1`)
+- Update from copier-f0 (`942145e`)
+- Update from the copier-f0 template (`db6dcf0`)
+- Update from the copier-f0 template (`522c0a6`)
+- Update from the copier-f0 template (`2a7ff8a`)
+- Update from the copier-f0 template (`b92cf98`)
+- Update from the copier-f0 template (`a5fc6f5`)
+- Update from the copier-f0 template (`187b9c2`)
+- Update from the copier-f0 template (`e8c5645`)
+- Update from the copier-f0 template (`e955688`)
+- *(skills)* Add shell-snippet-fmt (`33b6dde`)
+- Update from the copier-f0 template v2026.12.6 (`2d4cccc`)
+
+### 🎨 Styling
+
+- Split every body into paragraphs (`ecb626e`)
+
 ## 0.4 — 2026-11-15
 
 ### 🚀 Features

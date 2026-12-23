@@ -1,11 +1,13 @@
 #include "../trident_i.h"
 
 typedef enum {
+    BleSpamAll,
     BleSpamApple,
+    BleSpamAppleJuice,
     BleSpamSamsung,
     BleSpamGoogle,
     BleSpamWindows,
-    BleSpamAll,
+    BleSpamFlipper,
     BleSourApple,
 } BleSpamIndex;
 
@@ -20,11 +22,13 @@ void trident_scene_blespam_on_enter(void* context) {
 
     submenu_reset(menu);
     submenu_set_header(menu, "BLE Spam");
+    submenu_add_item(menu, "All Brands", BleSpamAll, trident_scene_blespam_cb, app);
     submenu_add_item(menu, "Apple", BleSpamApple, trident_scene_blespam_cb, app);
+    submenu_add_item(menu, "Apple Juice", BleSpamAppleJuice, trident_scene_blespam_cb, app);
     submenu_add_item(menu, "Samsung", BleSpamSamsung, trident_scene_blespam_cb, app);
     submenu_add_item(menu, "Google", BleSpamGoogle, trident_scene_blespam_cb, app);
     submenu_add_item(menu, "Windows", BleSpamWindows, trident_scene_blespam_cb, app);
-    submenu_add_item(menu, "All Brands", BleSpamAll, trident_scene_blespam_cb, app);
+    submenu_add_item(menu, "Flipper", BleSpamFlipper, trident_scene_blespam_cb, app);
     submenu_add_item(menu, "Sour Apple", BleSourApple, trident_scene_blespam_cb, app);
 
     submenu_set_selected_item(
@@ -41,8 +45,14 @@ bool trident_scene_blespam_on_event(void* context, SceneManagerEvent event) {
         scene_manager_set_scene_state(app->scene_manager, TridentSceneBlespam, event.event);
         consumed = true;
         switch(event.event) {
+        case BleSpamAll:
+            trident_launch(app, "BLE Spam All", MARAUDER_CMD_BLE_SPAM_ALL, true);
+            break;
         case BleSpamApple:
             trident_launch(app, "BLE Spam Apple", MARAUDER_CMD_BLE_SPAM_APPLE, true);
+            break;
+        case BleSpamAppleJuice:
+            trident_launch(app, "BLE Apple Juice", MARAUDER_CMD_BLE_SPAM_APPLEJUICE, true);
             break;
         case BleSpamSamsung:
             trident_launch(app, "BLE Spam Samsung", MARAUDER_CMD_BLE_SPAM_SAMSUNG, true);
@@ -53,8 +63,8 @@ bool trident_scene_blespam_on_event(void* context, SceneManagerEvent event) {
         case BleSpamWindows:
             trident_launch(app, "BLE Spam Windows", MARAUDER_CMD_BLE_SPAM_WINDOWS, true);
             break;
-        case BleSpamAll:
-            trident_launch(app, "BLE Spam All", MARAUDER_CMD_BLE_SPAM_ALL, true);
+        case BleSpamFlipper:
+            trident_launch(app, "BLE Spam Flipper", MARAUDER_CMD_BLE_SPAM_FLIPPER, true);
             break;
         case BleSourApple:
             trident_launch(app, "Sour Apple", MARAUDER_CMD_BLE_SOURAPPLE, true);

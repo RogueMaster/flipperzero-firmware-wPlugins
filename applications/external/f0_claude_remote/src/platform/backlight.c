@@ -5,23 +5,10 @@
 
 struct Backlight {
     NotificationApp* notification;
+
     /* The lock is a counter (notification_app.c:229-247): taken twice it keeps the desktop lit. */
     DisplayLight light;
 };
-
-Backlight* backlight_alloc(DisplayLight light) {
-    Backlight* backlight = malloc(sizeof(Backlight));
-    backlight->notification = furi_record_open(RECORD_NOTIFICATION);
-    backlight->light = DisplayLightAuto;
-    backlight_set(backlight, light);
-    return backlight;
-}
-
-void backlight_free(Backlight* backlight) {
-    backlight_set(backlight, DisplayLightAuto);
-    furi_record_close(RECORD_NOTIFICATION);
-    free(backlight);
-}
 
 static void backlight_leave(Backlight* backlight) {
     switch(backlight->light) {
@@ -49,10 +36,26 @@ static void backlight_enter(Backlight* backlight) {
     }
 }
 
+Backlight* backlight_alloc(DisplayLight light) {
+    Backlight* backlight = malloc(sizeof(Backlight));
+    backlight->notification = furi_record_open(RECORD_NOTIFICATION);
+    backlight->light = DisplayLightAuto;
+    backlight_set(backlight, light);
+
+    return backlight;
+}
+
+void backlight_free(Backlight* backlight) {
+    backlight_set(backlight, DisplayLightAuto);
+    furi_record_close(RECORD_NOTIFICATION);
+    free(backlight);
+}
+
 void backlight_set(Backlight* backlight, DisplayLight light) {
     if(light == backlight->light) {
         return;
     }
+
     backlight_leave(backlight);
     backlight->light = light;
     backlight_enter(backlight);

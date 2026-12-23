@@ -34,6 +34,7 @@ typedef struct {
 
 typedef struct SpectrumView SpectrumView;
 typedef void (*SpectrumViewCallback)(void* context);
+typedef void (*SpectrumViewKeyCallback)(void* context, InputKey key);
 
 SpectrumView* spectrum_view_alloc(void);
 void spectrum_view_free(SpectrumView* v);
@@ -41,6 +42,9 @@ View* spectrum_view_get_view(SpectrumView* v);
 
 // OK button -> scene resets peak-hold / floor in the worker.
 void spectrum_view_set_ok_callback(SpectrumView* v, SpectrumViewCallback cb, void* context);
+
+// Left / Right forwarded here when set (e.g. cycle Sub-GHz bands).
+void spectrum_view_set_key_callback(SpectrumView* v, SpectrumViewKeyCallback cb, void* context);
 
 // Copy a fresh snapshot in for rendering (call from the scene tick).
 void spectrum_view_set_snapshot(SpectrumView* v, const SpectrumSnapshot* snap);

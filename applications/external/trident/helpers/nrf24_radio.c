@@ -25,8 +25,8 @@
 #define NRF_REG_RX_ADDR_P0 0x0A
 #define NRF_REG_RX_PW_P0   0x11
 
-#define NRF_CONFIG_RX    0x03 // PWR_UP | PRIM_RX (CRC on by default bit3=0 here)
-#define NRF_CONFIG_SNIFF 0x03 // CRC disabled for promiscuous capture
+#define NRF_CONFIG_RX    0x03 // PWR_UP | PRIM_RX, CRC off (EN_CRC bit3=0)
+#define NRF_CONFIG_SNIFF 0x03 // PWR_UP | PRIM_RX, CRC off for promiscuous capture
 #define NRF_RF_SETUP_2M  0x0E // 2 Mbps, 0 dBm
 
 #define NRF_CHANNELS     126 // 0..125 -> 2400..2525 MHz
@@ -80,7 +80,7 @@ static uint8_t nrf_read_reg(uint8_t reg) {
 }
 
 static void nrf_write_buf(uint8_t reg, const uint8_t* data, size_t len) {
-    uint8_t tx[6];
+    uint8_t tx[1 + 5]; // command byte + max 5-byte nRF24 address
     if(len > sizeof(tx) - 1) len = sizeof(tx) - 1;
     tx[0] = (uint8_t)(NRF_CMD_W_REGISTER | (reg & 0x1F));
     memcpy(&tx[1], data, len);
@@ -268,8 +268,8 @@ static int32_t nrf24_worker(void* context) {
         }
     } else { // Nrf24ModeSniff
         nrf_configure_common();
-        uint8_t addr[2] = {0x00, 0xAA}; // classic promiscuous preamble-as-address
-        nrf_write_reg(NRF_REG_SETUP_AW, 0x01); // 2-byte address
+        uint8_t addr[3] = {0xAA, 0xAA, 0xAA}; // preamble-as-address for promiscuous capture
+        nrf_write_reg(NRF_REG_SETUP_AW, 0x01); // 3-byte address (shortest documented width)
         nrf_write_buf(NRF_REG_RX_ADDR_P0, addr, sizeof(addr));
         nrf_write_reg(NRF_REG_RX_PW_P0, NRF_SNIFF_PW);
         nrf_write_reg(NRF_REG_CONFIG, NRF_CONFIG_SNIFF); // CRC off

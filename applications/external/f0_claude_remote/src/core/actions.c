@@ -1,52 +1,29 @@
 #include "actions.h"
 
-static void actions_tap(Transport* transport, TransportKey key) {
-    transport_press(transport, key);
-    transport_release(transport, key);
+#include <stddef.h>
+
+/* docs/guide/claude-code-setup.md binds Ctrl+Q to `voice:pushToTalk`: a Ctrl letter stays a
+ * control code under any keyboard layout, where an Option chord arrives as a character no binding
+ * matches. */
+static const TransportKey actions_voice_key = TransportKeyControlQ;
+
+static void actions_send_keystrokes(Transport* transport, const KeySequence* sequence) {
+    for(size_t i = 0; i < sequence->count; i++) {
+        transport_key_down(transport, sequence->keys[i]);
+        transport_key_up(transport, sequence->keys[i]);
+    }
 }
 
-/* docs/guide/claude-code-setup.md binds the Ctrl+X chords on the Mac to `command:` lines, as typed
- * text would come out garbled under a non-Latin layout, and its Enter would send the draft. It
- * binds Ctrl+Q to `voice:pushToTalk`: a Ctrl letter stays a control code under any layout, where
- * an Option chord arrives as a character no binding matches. Effort max's chord must not end in
- * Ctrl+Q, which starts a recording even as a chord's second key. */
-void actions_perform(Transport* transport, Action action) {
+void actions_perform(Transport* transport, Action action, const KeySequence* sequence) {
     switch(action) {
-    case ActionEnter:
-        actions_tap(transport, TransportKeyEnter);
-        break;
-    case ActionArrowUp:
-        actions_tap(transport, TransportKeyArrowUp);
-        break;
-    case ActionArrowDown:
-        actions_tap(transport, TransportKeyArrowDown);
-        break;
-    case ActionArrowLeft:
-        actions_tap(transport, TransportKeyArrowLeft);
-        break;
-    case ActionArrowRight:
-        actions_tap(transport, TransportKeyArrowRight);
-        break;
-    case ActionEsc:
-        actions_tap(transport, TransportKeyEsc);
-        break;
-    case ActionEffortHigh:
-        actions_tap(transport, TransportKeyControlX);
-        actions_tap(transport, TransportKeyControlF);
-        break;
-    case ActionEffortMax:
-        actions_tap(transport, TransportKeyControlX);
-        actions_tap(transport, TransportKeyControlX);
-        break;
-    case ActionClear:
-        actions_tap(transport, TransportKeyControlX);
-        actions_tap(transport, TransportKeyControlL);
+    case ActionSend:
+        actions_send_keystrokes(transport, sequence);
         break;
     case ActionVoiceStart:
-        transport_press(transport, TransportKeyControlQ);
+        transport_key_down(transport, actions_voice_key);
         break;
     case ActionVoiceStop:
-        transport_release(transport, TransportKeyControlQ);
+        transport_key_up(transport, actions_voice_key);
         break;
     case ActionGiveUp:
         transport_withdraw(transport);
@@ -56,6 +33,8 @@ void actions_perform(Transport* transport, Action action) {
         break;
     case ActionNone:
     case ActionExit:
+    case ActionNextLayout:
+    case ActionPreviousLayout:
         break;
     }
 }

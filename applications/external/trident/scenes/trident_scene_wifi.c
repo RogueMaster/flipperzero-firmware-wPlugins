@@ -1,6 +1,8 @@
 #include "../trident_i.h"
+#include <string.h>
 
 typedef enum {
+    WifiScanAll,
     WifiScanAp,
     WifiScanSta,
     WifiSigmon,
@@ -10,6 +12,7 @@ typedef enum {
     WifiSniffProbe,
     WifiSniffDeauth,
     WifiSniffPmkid,
+    WifiSniffSae,
     WifiSniffPwn,
     WifiSniffEsp,
     WifiSniffRaw,
@@ -28,6 +31,7 @@ void trident_scene_wifi_on_enter(void* context) {
 
     submenu_reset(menu);
     submenu_set_header(menu, "Wi-Fi");
+    submenu_add_item(menu, "Scan All (AP+STA)", WifiScanAll, trident_scene_wifi_cb, app);
     submenu_add_item(menu, "Scan APs", WifiScanAp, trident_scene_wifi_cb, app);
     submenu_add_item(menu, "Scan Stations", WifiScanSta, trident_scene_wifi_cb, app);
     submenu_add_item(menu, "Channel Analyzer", WifiSigmon, trident_scene_wifi_cb, app);
@@ -37,6 +41,7 @@ void trident_scene_wifi_on_enter(void* context) {
     submenu_add_item(menu, "Sniff Probes", WifiSniffProbe, trident_scene_wifi_cb, app);
     submenu_add_item(menu, "Sniff Deauth", WifiSniffDeauth, trident_scene_wifi_cb, app);
     submenu_add_item(menu, "Sniff PMKID", WifiSniffPmkid, trident_scene_wifi_cb, app);
+    submenu_add_item(menu, "Sniff SAE (WPA3)", WifiSniffSae, trident_scene_wifi_cb, app);
     submenu_add_item(menu, "Sniff Pwnagotchi", WifiSniffPwn, trident_scene_wifi_cb, app);
     submenu_add_item(menu, "Sniff ESP", WifiSniffEsp, trident_scene_wifi_cb, app);
     submenu_add_item(menu, "Sniff Raw", WifiSniffRaw, trident_scene_wifi_cb, app);
@@ -57,10 +62,16 @@ bool trident_scene_wifi_on_event(void* context, SceneManagerEvent event) {
         scene_manager_set_scene_state(app->scene_manager, TridentSceneWifi, event.event);
         consumed = true;
         switch(event.event) {
+        case WifiScanAll:
+            strncpy(app->stop_follow_up, MARAUDER_CMD_LIST_AP, sizeof(app->stop_follow_up) - 1);
+            trident_launch(app, "Scan All", MARAUDER_CMD_SCAN_ALL, false);
+            break;
         case WifiScanAp:
+            strncpy(app->stop_follow_up, MARAUDER_CMD_LIST_AP, sizeof(app->stop_follow_up) - 1);
             trident_launch(app, "Scan APs", MARAUDER_CMD_SCAN_AP, false);
             break;
         case WifiScanSta:
+            strncpy(app->stop_follow_up, MARAUDER_CMD_LIST_STA, sizeof(app->stop_follow_up) - 1);
             trident_launch(app, "Scan Stations", MARAUDER_CMD_SCAN_STA, false);
             break;
         case WifiSigmon:
@@ -88,6 +99,9 @@ bool trident_scene_wifi_on_event(void* context, SceneManagerEvent event) {
             break;
         case WifiSniffPmkid:
             trident_launch(app, "Sniff PMKID", MARAUDER_CMD_SNIFF_PMKID, false);
+            break;
+        case WifiSniffSae:
+            trident_launch(app, "Sniff SAE (WPA3)", MARAUDER_CMD_SNIFF_SAE, false);
             break;
         case WifiSniffPwn:
             trident_launch(app, "Sniff Pwnagotchi", MARAUDER_CMD_SNIFF_PWN, false);

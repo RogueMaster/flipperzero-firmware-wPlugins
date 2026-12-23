@@ -2,6 +2,67 @@
 
 All notable changes to Trident are documented here.
 
+## [1.4] — 2026-12-21
+
+Full Marauder command coverage — every documented command now has a menu entry.
+
+### ESP32
+- **20+ new Marauder commands**: `scanall`, `info`, `led`, `save`/`load`,
+  `sniffsae`, `remoteid` (drone detection), `recon`, `foxhunt`, `pingscan`,
+  `mactrack`, `csimotion`, `join`, `spoofat`, `blespam flipper`/`applejuice`,
+  `stopscan`, `select -s all`.
+- New **Remote ID** scene — scan for drones, list detected, clear.
+- New **Tools** scene — recon, fox hunt, ping scan, MAC tracker, CSI motion
+  detect, join network.
+- Updated menus: ESP32 (Scan All, Remote ID, Tools), Wi-Fi (Scan All,
+  Sniff SAE), Bluetooth (Spoof AirTag), BLE Spam (Apple Juice, Flipper),
+  Device (Info, LED, Save/Load), Targets (Select All STA, SSID list/clear).
+- About screen now lists every capability across all three radios.
+
+## [1.3] — 2026-12-21
+
+ESP32 console overhaul, flattened menus, and bug fixes.
+
+### ESP32
+- **Console shortcuts**: `◀` = quick stop, `▶` = rerun last command,
+  long-press `OK` = save log to SD card. Footer shows live line count.
+- **Auto-list on stop**: press `◀` after a scan and results list automatically
+  (footer shows `<List` when a follow-up is staged).
+- **Flattened ESP32 menu**: Scan APs, Scan Stations, Targets, Attacks, Sniff
+  Deauth, Channel Analyzer, BLE Spam are all one click from the top ESP32
+  menu; full Wi-Fi / Bluetooth sub-menus available as "(more)".
+- **Live board status** in the ESP32 menu header (`LIVE` / `idle`), with UART
+  auto-start on entry.
+
+### Bug fixes
+- Fixed crash in the Send scene: navigating from inside the `text_input`
+  result callback (the other input scenes correctly defer via custom event).
+  Now uses `TridentCustomEventSendDone`.
+- Fixed NRF24 sniffer promiscuous address: `SETUP_AW=0x01` means 3-byte
+  address, but only 2 bytes were written. Now writes the full 3-byte
+  `0xAA` preamble match.
+- Defensive `nrf24_radio_stop` / `subghz_radio_stop` on the Start scene so no
+  radio lingers if navigation skips an `on_exit`.
+
+### CC1101
+- **Band cycling** (`◀` / `▶`) on the Sub-GHz spectrum scan — cycle through
+  300–348, 387–464 and 779–928 without leaving the analyzer screen.
+
+### App
+- **Expansion service disabled** for the app lifetime, preventing Flipper
+  reboots when the board is plugged/unplugged on the GPIO header.
+- About screen documents every shortcut.
+
+## [1.2] — 2026-12-21
+
+Code-review fixes — no new features, just correctness.
+
+- Fixed Send-scene crash (deferred navigation via custom event).
+- Fixed NRF24 sniffer 3-byte address write.
+- Added defensive radio stops on the Start scene.
+- Added Sub-GHz spectrum band cycling (`◀` / `▶`).
+- Cleaned up NRF register comments.
+
 ## [1.1] — 2026-07-13
 
 Feature release — a mode for every radio, plus polish.

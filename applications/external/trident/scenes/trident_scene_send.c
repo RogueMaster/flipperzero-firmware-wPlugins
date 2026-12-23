@@ -4,14 +4,7 @@
 
 static void trident_scene_send_result(void* context) {
     TridentApp* app = context;
-    if(app->input_buf[0]) {
-        char line[TRIDENT_CMD_MAX];
-        snprintf(line, sizeof(line), "%.62s\n", app->input_buf);
-        trident_link_ensure(app);
-        trident_link_send(app, line);
-    }
-    // Back to the console (which is still showing the live stream).
-    scene_manager_previous_scene(app->scene_manager);
+    view_dispatcher_send_custom_event(app->view_dispatcher, TridentCustomEventSendDone);
 }
 
 void trident_scene_send_on_enter(void* context) {
@@ -28,8 +21,19 @@ void trident_scene_send_on_enter(void* context) {
 }
 
 bool trident_scene_send_on_event(void* context, SceneManagerEvent event) {
-    UNUSED(context);
-    UNUSED(event);
+    TridentApp* app = context;
+    if(event.type == SceneManagerEventTypeCustom && event.event == TridentCustomEventSendDone) {
+        if(app->input_buf[0]) {
+            strncpy(app->last_console_cmd, app->input_buf, sizeof(app->last_console_cmd) - 1);
+            app->last_console_cmd[sizeof(app->last_console_cmd) - 1] = '\0';
+            char line[TRIDENT_CMD_MAX];
+            snprintf(line, sizeof(line), "%.62s\n", app->input_buf);
+            trident_link_ensure(app);
+            trident_link_send(app, line);
+        }
+        scene_manager_previous_scene(app->scene_manager);
+        return true;
+    }
     return false;
 }
 

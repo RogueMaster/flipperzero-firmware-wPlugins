@@ -1,8 +1,12 @@
 #include "../trident_i.h"
 
 typedef enum {
+    DevInfo,
     DevHelp,
     DevSettings,
+    DevLed,
+    DevSave,
+    DevLoad,
     DevClearAll,
     DevUpdate,
     DevReboot,
@@ -19,8 +23,12 @@ void trident_scene_device_on_enter(void* context) {
 
     submenu_reset(menu);
     submenu_set_header(menu, "Device");
+    submenu_add_item(menu, "Board Info", DevInfo, trident_scene_device_cb, app);
     submenu_add_item(menu, "Show Commands", DevHelp, trident_scene_device_cb, app);
     submenu_add_item(menu, "Board Settings", DevSettings, trident_scene_device_cb, app);
+    submenu_add_item(menu, "Toggle LED", DevLed, trident_scene_device_cb, app);
+    submenu_add_item(menu, "Save Results", DevSave, trident_scene_device_cb, app);
+    submenu_add_item(menu, "Load Results", DevLoad, trident_scene_device_cb, app);
     submenu_add_item(menu, "Clear All Lists", DevClearAll, trident_scene_device_cb, app);
     submenu_add_item(menu, "Update (SD)", DevUpdate, trident_scene_device_cb, app);
     submenu_add_item(menu, "Reboot Board", DevReboot, trident_scene_device_cb, app);
@@ -39,11 +47,23 @@ bool trident_scene_device_on_event(void* context, SceneManagerEvent event) {
         scene_manager_set_scene_state(app->scene_manager, TridentSceneDevice, event.event);
         consumed = true;
         switch(event.event) {
+        case DevInfo:
+            trident_launch(app, "Board Info", MARAUDER_CMD_INFO, false);
+            break;
         case DevHelp:
             trident_launch(app, "Commands", MARAUDER_CMD_HELP, false);
             break;
         case DevSettings:
             trident_launch(app, "Board Settings", MARAUDER_CMD_SETTINGS, false);
+            break;
+        case DevLed:
+            trident_launch(app, "LED Toggle", MARAUDER_CMD_LED, false);
+            break;
+        case DevSave:
+            trident_launch(app, "Save Results", MARAUDER_CMD_SAVE, false);
+            break;
+        case DevLoad:
+            trident_launch(app, "Load Results", MARAUDER_CMD_LOAD, false);
             break;
         case DevClearAll:
             trident_link_ensure(app);

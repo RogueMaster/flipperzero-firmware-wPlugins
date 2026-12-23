@@ -145,6 +145,12 @@ static TridentApp* trident_app_alloc(void) {
     app->gui = furi_record_open(RECORD_GUI);
     app->notifications = furi_record_open(RECORD_NOTIFICATION);
 
+    // Disable the Expansion service for the entire app lifetime. The 3-in-1
+    // board sits on the GPIO header; without this, plugging/unplugging the board
+    // triggers the expansion auto-detect and reboots the Flipper.
+    app->expansion = furi_record_open(RECORD_EXPANSION);
+    expansion_disable(app->expansion);
+
     app->view_dispatcher = view_dispatcher_alloc();
     app->scene_manager = scene_manager_alloc(&trident_scene_handlers, app);
 
@@ -236,6 +242,9 @@ static void trident_app_free(TridentApp* app) {
 
     view_dispatcher_free(app->view_dispatcher);
     scene_manager_free(app->scene_manager);
+
+    expansion_enable(app->expansion);
+    furi_record_close(RECORD_EXPANSION);
 
     furi_record_close(RECORD_NOTIFICATION);
     furi_record_close(RECORD_GUI);

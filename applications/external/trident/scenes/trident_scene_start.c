@@ -34,8 +34,10 @@ void trident_scene_start_on_enter(void* context) {
     submenu_set_selected_item(
         submenu, scene_manager_get_scene_state(app->scene_manager, TridentSceneStart));
 
-    // Home = idle. Drop the ESP32 link so the UART pins are free for other radios.
+    // Home = idle. Stop every radio so pins are free and nothing lingers.
     trident_link_disarm(app);
+    nrf24_radio_stop(app->nrf24);
+    subghz_radio_stop(app->subghz);
 
     view_dispatcher_switch_to_view(app->view_dispatcher, TridentViewSubmenu);
 }

@@ -4,6 +4,9 @@
 
 typedef struct Battery Battery;
 
-Battery* battery_alloc(FuriMessageQueue* charge_queue, FuriMessageQueue* charging_queue);
+typedef void (*BatteryCallback)(uint8_t charge, bool charging, void* context);
+
+/* Calls callback with the reading before it returns, then after each event, on the loop's thread. */
+Battery* battery_alloc(FuriEventLoop* event_loop, BatteryCallback callback, void* context);
 
 void battery_free(Battery* battery);

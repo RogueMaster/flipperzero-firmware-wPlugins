@@ -261,6 +261,8 @@ This software is for experimental purposes only and is not meant for any illegal
 - Added: [Ring My Phone v1.0 (By dwbczd57kt-boop)](https://github.com/dwbczd57kt-boop/ring-my-phone)
 - Updated: [Spectrum Analyzer v1.7: Prevent crashes at receive band edges after CC1101 frequency quantization (By xMasterX)](https://github.com/xMasterX/all-the-plugins/commit/c63bcf8fada3e3422da65f586834b2126ceeef46)
 - Main Menu: Restore the default shortcuts when a damaged menu has no recoverable entries.
+- Updated: [Claude Remote v1.0 (By Petr Korobeinikov)](https://github.com/petr-korobeinikov/f0-claude-remote)
+- Updated: [Trident v1.4 (By at0m-b0mb)](https://github.com/at0m-b0mb/Trident-FlipperZero) - Three-radio expansion board controller `Req: 3-in-1 ESP32 + NRF24 + CC1101`
 
 <a name="release"></a>
 
@@ -718,7 +720,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [CK42X Passvault v0.6 (By lordbuffcloud)](https://github.com/lordbuffcloud/flipper-ck42x-passvault) | `Tools` |
 | [CK42X Wakeup v2.29 (By lordbuffcloud)](https://github.com/lordbuffcloud/flipper-ck42x-wakeup) - Multi-alarm clock utility | `Tools` |
 | [Claude Buddy v0.6 (By jxw1102)](https://github.com/jxw1102/flipper-claude-buddy) | `Bluetooth` |
-| [Claude Remote v0.4 (By Petr Korobeinikov)](https://github.com/petr-korobeinikov/f0-claude-remote) | `Bluetooth` |
+| [Claude Remote v1.0 (By Petr Korobeinikov)](https://github.com/petr-korobeinikov/f0-claude-remote) | `Bluetooth` |
 | [ClayLoop v1.0 (By b0bby225)](https://github.com/b0bby225/ClayLoop) - Timed Sub-GHz transmission sequences | `Sub-GHz` |
 | [CLI-GUI Bridge v0.2 (By ranchordo)](https://github.com/ranchordo/flipperzero-cli-bridge) | `Tools` |
 | [Click Recorder v1.2 (By 0x78f1935)](https://github.com/0x78f1935/Click-Recorder) | `USB` |
@@ -1344,7 +1346,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [TPMS Reader v2.0 (By wosk)](https://github.com/wosk/flipperzero-tpms) | `Sub-GHz` |
 | [Tree Identification v0.0.5 (By fgreil)](https://github.com/fgreil/mitzi-tree-ident) | `Tools` |
 | [Tricorder v0.3 (By rseufert)](https://github.com/rseufert/tricorder) - Multi-sensor signal scanner | `Tools` |
-| [Trident v1.1 (By at0m-b0mb)](https://github.com/at0m-b0mb/Trident-FlipperZero) - Three-radio expansion board controller `Req: 3-in-1 ESP32 + NRF24 + CC1101` | `GPIO/ESP32` |
+| [Trident v1.4 (By at0m-b0mb)](https://github.com/at0m-b0mb/Trident-FlipperZero) - Three-radio expansion board controller `Req: 3-in-1 ESP32 + NRF24 + CC1101` | `GPIO/ESP32` |
 | [TuLlave v0.1 (By zqu4rtz)](https://github.com/zqu4rtz/FlipperApp-TuLlave) - Bogotá transit card reader | `NFC` |
 | [Tuning Fork v2.0 (By besya)](https://github.com/besya/flipperzero-tuning-fork) | `Media` |
 | [TV Off v1.0 (By ryanneufeld)](https://github.com/ryanneufeld/flipper-tv-off) | `Infrared` |

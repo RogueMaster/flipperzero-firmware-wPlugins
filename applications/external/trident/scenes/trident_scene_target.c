@@ -8,7 +8,10 @@ typedef enum {
     TgtClearAp,
     TgtListSta,
     TgtSelectSta,
+    TgtSelectAllSta,
     TgtClearSta,
+    TgtListSsid,
+    TgtClearSsid,
 } TgtIndex;
 
 static void trident_scene_target_cb(void* context, uint32_t index) {
@@ -37,7 +40,10 @@ void trident_scene_target_on_enter(void* context) {
     submenu_add_item(menu, "Clear AP list", TgtClearAp, trident_scene_target_cb, app);
     submenu_add_item(menu, "List Stations", TgtListSta, trident_scene_target_cb, app);
     submenu_add_item(menu, "Select Station by #", TgtSelectSta, trident_scene_target_cb, app);
+    submenu_add_item(menu, "Select ALL Stations", TgtSelectAllSta, trident_scene_target_cb, app);
     submenu_add_item(menu, "Clear Station list", TgtClearSta, trident_scene_target_cb, app);
+    submenu_add_item(menu, "List SSIDs", TgtListSsid, trident_scene_target_cb, app);
+    submenu_add_item(menu, "Clear SSID list", TgtClearSsid, trident_scene_target_cb, app);
 
     submenu_set_selected_item(
         menu, scene_manager_get_scene_state(app->scene_manager, TridentSceneTarget));
@@ -73,8 +79,17 @@ bool trident_scene_target_on_event(void* context, SceneManagerEvent event) {
             app->select_kind = 's';
             scene_manager_next_scene(app->scene_manager, TridentSceneSelect);
             break;
+        case TgtSelectAllSta:
+            quick(app, MARAUDER_CMD_SELECT_STA_ALL, "Station List", MARAUDER_CMD_LIST_STA);
+            break;
         case TgtClearSta:
             quick(app, MARAUDER_CMD_CLEAR_STA, "Station List", MARAUDER_CMD_LIST_STA);
+            break;
+        case TgtListSsid:
+            trident_launch(app, "SSID List", MARAUDER_CMD_LIST_SSID, false);
+            break;
+        case TgtClearSsid:
+            quick(app, MARAUDER_CMD_CLEAR_SSID, "SSID List", MARAUDER_CMD_LIST_SSID);
             break;
         default:
             consumed = false;

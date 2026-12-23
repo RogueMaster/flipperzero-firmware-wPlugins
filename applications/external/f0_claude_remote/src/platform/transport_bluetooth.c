@@ -5,13 +5,14 @@
 #include <furi_hal_bt.h>
 #include <storage/storage.h>
 
-static const uint32_t transport_bluetooth_nvm_ms = 200;
-
 typedef struct {
     Bt* bt;
+
     FuriHalBleProfileTemplate profile_template;
     FuriHalBleProfileBase* profile;
 } TransportBluetooth;
+
+static const uint32_t transport_bluetooth_nvm_ms = 200;
 
 /* Neither 0, the stock Remote's address, nor 0x0002, BadUSB's. */
 static BleProfileHidParams transport_bluetooth_params = {
@@ -62,12 +63,12 @@ static void transport_bluetooth_free(void* instance) {
 }
 
 /* The result reads inverted (gatt.c:144, against hid_profile.h:26), so nothing branches on it. */
-static void transport_bluetooth_press(void* instance, uint16_t key) {
+static void transport_bluetooth_key_down(void* instance, uint16_t key) {
     TransportBluetooth* bluetooth = instance;
     ble_profile_hid_kb_press(bluetooth->profile, key);
 }
 
-static void transport_bluetooth_release(void* instance, uint16_t key) {
+static void transport_bluetooth_key_up(void* instance, uint16_t key) {
     TransportBluetooth* bluetooth = instance;
     ble_profile_hid_kb_release(bluetooth->profile, key);
 }
@@ -85,8 +86,8 @@ static void transport_bluetooth_withdraw(void* instance) {
 const TransportLink transport_bluetooth = {
     .alloc = transport_bluetooth_alloc,
     .free = transport_bluetooth_free,
-    .press = transport_bluetooth_press,
-    .release = transport_bluetooth_release,
+    .key_down = transport_bluetooth_key_down,
+    .key_up = transport_bluetooth_key_up,
     .offer = transport_bluetooth_offer,
     .withdraw = transport_bluetooth_withdraw,
 };

@@ -13,6 +13,7 @@ void trident_scene_nrf24scan_on_enter(void* context) {
     trident_link_disarm(app);
 
     spectrum_view_set_ok_callback(app->spectrum_view, trident_scene_nrf24scan_ok_cb, app);
+    spectrum_view_set_key_callback(app->spectrum_view, NULL, NULL);
 
     SpectrumSnapshot boot;
     memset(&boot, 0, sizeof(boot));

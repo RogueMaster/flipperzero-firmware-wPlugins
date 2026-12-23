@@ -1,6 +1,7 @@
 #include "console_view.h"
 #include "trident_icons.h" // generated from icons/ by fbt; on the app include path
 #include <furi.h>
+#include <storage/storage.h>
 #include <string.h>
 
 #define CONSOLE_LINES 64 // ring-buffer depth
@@ -14,6 +15,8 @@ struct ConsoleView {
     View* view;
     ConsoleViewCallback ok_cb;
     void* ok_ctx;
+    ConsoleViewCallback long_ok_cb;
+    void* long_ok_ctx;
     ConsoleViewKeyCallback key_cb;
     void* key_ctx;
 };
@@ -27,10 +30,11 @@ typedef struct {
     bool live;
     char title[24];
     char chan[8];
-    char foot_l[12]; // footer-left hint
+    char foot_l[24]; // footer-left hint
     char foot_r[16]; // footer-right override ("" -> "UART <chan>")
-    char empty1[28]; // empty-state line 1
-    char empty2[28]; // empty-state line 2
+    char empty1[32]; // empty-state line 1
+    char empty2[32]; // empty-state line 2
+    char empty3[32]; // empty-state line 3
     uint8_t anim;
 } ConsoleModel;
 
@@ -75,8 +79,9 @@ static void console_view_draw(Canvas* canvas, void* model) {
 
     if(m->count == 0) {
         canvas_set_font(canvas, FontSecondary);
-        canvas_draw_str(canvas, 4, 32, m->empty1[0] ? m->empty1 : "Waiting for the board...");
-        canvas_draw_str(canvas, 4, 44, m->empty2[0] ? m->empty2 : "OK to send a command");
+        canvas_draw_str(canvas, 4, 28, m->empty1[0] ? m->empty1 : "Waiting for the board...");
+        canvas_draw_str(canvas, 4, 38, m->empty2[0] ? m->empty2 : "OK to send a command");
+        if(m->empty3[0]) canvas_draw_str(canvas, 4, 48, m->empty3);
     } else {
         int bottom_logical = (int)m->count - 1 - m->scroll;
         int top_logical = bottom_logical - (VISIBLE_ROWS - 1);
@@ -131,6 +136,9 @@ static bool console_view_input(InputEvent* event, void* context) {
         } else if(event->key == InputKeyOk && event->type == InputTypeShort) {
             if(v->ok_cb) v->ok_cb(v->ok_ctx);
             consumed = true;
+        } else if(event->key == InputKeyOk && event->type == InputTypeLong) {
+            if(v->long_ok_cb) v->long_ok_cb(v->long_ok_ctx);
+            consumed = true;
         } else if(event->key == InputKeyLeft || event->key == InputKeyRight) {
             if(v->key_cb) {
                 v->key_cb(v->key_ctx, event->key);
@@ -147,6 +155,8 @@ ConsoleView* console_view_alloc(void) {
     ConsoleView* v = malloc(sizeof(ConsoleView));
     v->ok_cb = NULL;
     v->ok_ctx = NULL;
+    v->long_ok_cb = NULL;
+    v->long_ok_ctx = NULL;
     v->key_cb = NULL;
     v->key_ctx = NULL;
     v->view = view_alloc();
@@ -213,7 +223,7 @@ void console_view_set_footer_right(ConsoleView* v, const char* text) {
         true);
 }
 
-void console_view_set_empty(ConsoleView* v, const char* l1, const char* l2) {
+void console_view_set_empty(ConsoleView* v, const char* l1, const char* l2, const char* l3) {
     furi_assert(v);
     with_view_model(
         v->view,
@@ -223,6 +233,8 @@ void console_view_set_empty(ConsoleView* v, const char* l1, const char* l2) {
             m->empty1[sizeof(m->empty1) - 1] = '\0';
             strncpy(m->empty2, l2 ? l2 : "", sizeof(m->empty2) - 1);
             m->empty2[sizeof(m->empty2) - 1] = '\0';
+            strncpy(m->empty3, l3 ? l3 : "", sizeof(m->empty3) - 1);
+            m->empty3[sizeof(m->empty3) - 1] = '\0';
         },
         true);
 }
@@ -306,4 +318,36 @@ void console_view_set_autoscroll(ConsoleView* v, bool autoscroll) {
 void console_view_tick(ConsoleView* v) {
     furi_assert(v);
     with_view_model(v->view, ConsoleModel * m, { m->anim++; }, true);
+}
+
+void console_view_set_long_ok_callback(ConsoleView* v, ConsoleViewCallback cb, void* context) {
+    furi_assert(v);
+    v->long_ok_cb = cb;
+    v->long_ok_ctx = context;
+}
+
+uint16_t console_view_get_count(ConsoleView* v) {
+    furi_assert(v);
+    uint16_t count = 0;
+    with_view_model(v->view, ConsoleModel * m, { count = m->count; }, false);
+    return count;
+}
+
+uint16_t console_view_save_to_file(ConsoleView* v, File* file) {
+    furi_assert(v);
+    furi_assert(file);
+    uint16_t written = 0;
+    with_view_model(
+        v->view,
+        ConsoleModel * m,
+        {
+            for(uint16_t i = 0; i < m->count; i++) {
+                uint16_t idx = phys_index(m, i);
+                storage_file_write(file, m->lines[idx], strlen(m->lines[idx]));
+                storage_file_write(file, "\n", 1);
+                written++;
+            }
+        },
+        false);
+    return written;
 }

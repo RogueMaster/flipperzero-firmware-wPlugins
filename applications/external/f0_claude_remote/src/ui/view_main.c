@@ -2,177 +2,180 @@
 
 #include <f0_claude_remote_icons.h>
 
-#include "../core/charge.h"
+#include "../core/plate_fit.h"
+#include "view_battery.h"
+#include "view_label.h"
+#include "view_ok_button.h"
 #include "view_plate.h"
+#include "view_point.h"
+#include "view_ring_plate.h"
 
-static const uint8_t view_main_battery_cells = 20;
-static const char* const view_main_effort_high = "effort high";
-static const char* const view_main_effort_max = "effort max";
-static const char* const view_main_clear = "clear";
-static const char* const view_main_esc = "Esc";
+static const struct {
+    ViewPoint line;
+    /* Ends 2 px before the battery, which follows a press as the legend ends (keymap.c). */
+    size_t width;
+} view_main_sent = {
+    .line = {.x = 41, .y = 2},
+    .width = 56,
+};
+
+static const ViewPoint view_main_recess = {.x = 38, .y = 15};
+
+static const struct {
+    ViewPlate plate;
+    ViewPoint hold_text;
+    ViewPoint tap_text;
+    size_t hold_width;
+} view_main_legend = {
+    .plate = {.x = 74, .y = 0, .width = 53},
+    .hold_text = {.x = 77, .y = 9},
+    .tap_text = {.x = 106, .y = 9},
+    .hold_width = 30,
+};
+
+static const struct {
+    ViewPlate plate;
+    ViewPoint hold_mark;
+    ViewPoint hold_text;
+    ViewPoint tap_mark;
+    size_t hold_width;
+} view_main_back = {
+    .plate = {.x = 78, .y = 46, .width = 45},
+    .hold_mark = {.x = 81, .y = 48},
+    .hold_text = {.x = 92, .y = 55},
+    .tap_mark = {.x = 113, .y = 48},
+    .hold_width = 33,
+};
+
+static const PlateFitRange view_main_up_widths[] = {
+    {.least = 22, .most = 62},
+};
+
+static const PlateFitRange view_main_down_widths[] = {
+    {.least = 22, .most = 63},
+};
+
+static const PlateFitRange view_main_left_widths[] = {
+    {.least = 17, .most = 37},
+};
+
+/* Any other right edge meets the recess's diagonal. */
+static const PlateFitRange view_main_right_widths[] = {
+    {.least = 17, .most = 17},
+    {.least = 25, .most = 25},
+    {.least = 27, .most = 27},
+    {.least = 29, .most = 29},
+    {.least = 31, .most = 31},
+    {.least = 33, .most = 33},
+    {.least = 35, .most = 35},
+};
+
+static const ViewRingPlate view_main_up_plate = {
+    .key = KeymapKeyUp,
+    .y = 14,
+    .edge = 67,
+    .edge_left = false,
+    .fit =
+        {
+            .widths = view_main_up_widths,
+            .width_count = COUNT_OF(view_main_up_widths),
+            .least = {[LayoutGestureTap] = 11, [LayoutGestureHold] = 11},
+        },
+};
+
+static const ViewRingPlate view_main_down_plate = {
+    .key = KeymapKeyDown,
+    .y = 52,
+    .edge = 67,
+    .edge_left = false,
+    .fit =
+        {
+            .widths = view_main_down_widths,
+            .width_count = COUNT_OF(view_main_down_widths),
+            .least = {[LayoutGestureTap] = 11, [LayoutGestureHold] = 11},
+        },
+};
+
+static const ViewRingPlate view_main_left_plate = {
+    .key = KeymapKeyLeft,
+    .y = 33,
+    .edge = 42,
+    .edge_left = false,
+    .fit =
+        {
+            .widths = view_main_left_widths,
+            .width_count = COUNT_OF(view_main_left_widths),
+            .least = {[LayoutGestureTap] = 8, [LayoutGestureHold] = 9},
+        },
+};
+
+static const ViewRingPlate view_main_right_plate = {
+    .key = KeymapKeyRight,
+    .y = 33,
+    .edge = 80,
+    .edge_left = true,
+    .fit =
+        {
+            .widths = view_main_right_widths,
+            .width_count = COUNT_OF(view_main_right_widths),
+            .least = {[LayoutGestureTap] = 8, [LayoutGestureHold] = 9},
+        },
+};
 
 static void view_main_draw_legend(Canvas* canvas) {
-    view_plate_draw_outline(canvas, 74, 0, 53);
-    view_plate_draw_fill(canvas, 74, 0, 30);
-    view_plate_draw_white_str(canvas, 77, 9, "HOLD");
-    canvas_draw_str(canvas, 106, 9, "TAP");
+    ViewPlate hold = view_plate_narrowed(&view_main_legend.plate, view_main_legend.hold_width);
+
+    view_plate_draw_cleared_outline(canvas, &view_main_legend.plate);
+    view_plate_draw_fill(canvas, &hold);
+    view_plate_draw_white_str(canvas, &view_main_legend.hold_text, "HOLD");
+    view_point_draw_str(canvas, &view_main_legend.tap_text, "TAP");
 }
 
-/* As the firmware's status bar draws it (power.c:17-48); u8g2 draws no box of zero width
- * (u8g2_box.c:40). */
-static void view_main_draw_sent(Canvas* canvas, Action sent) {
-    switch(sent) {
-    case ActionEffortHigh:
-        canvas_draw_icon(canvas, 41, 2, &I_slash);
-        canvas_draw_str(canvas, 45, 9, view_main_effort_high);
-        break;
-    case ActionEffortMax:
-        canvas_draw_icon(canvas, 41, 2, &I_slash);
-        canvas_draw_str(canvas, 45, 9, view_main_effort_max);
-        break;
-    case ActionClear:
-        canvas_draw_icon(canvas, 41, 2, &I_slash);
-        canvas_draw_str(canvas, 45, 9, view_main_clear);
-        break;
-    case ActionEsc:
-        canvas_draw_str(canvas, 41, 9, view_main_esc);
-        break;
-    case ActionEnter:
-        canvas_draw_icon(canvas, 41, 2, &I_enter);
-        break;
-    case ActionArrowLeft:
-        canvas_draw_icon(canvas, 41, 2, &I_left);
-        break;
-    case ActionArrowRight:
-        canvas_draw_icon(canvas, 41, 2, &I_right);
-        break;
-    case ActionArrowUp:
-        canvas_draw_icon(canvas, 41, 4, &I_up);
-        break;
-    case ActionArrowDown:
-        canvas_draw_icon(canvas, 41, 4, &I_down);
-        break;
-    case ActionNone:
-    case ActionVoiceStart:
-    case ActionVoiceStop:
-    case ActionExit:
-    case ActionGiveUp:
-    case ActionStartOver:
-        break;
-    }
-}
-
-static void view_main_draw_battery(Canvas* canvas, uint8_t charge, bool charging) {
-    canvas_draw_icon(canvas, 99, 2, &I_battery);
-    uint8_t cells = charge_cells(charge, view_main_battery_cells);
-    if(cells > 0) {
-        canvas_draw_box(canvas, 101, 4, cells, 4);
-    }
-    if(charging) {
-        canvas_set_bitmap_mode(canvas, true);
-        canvas_set_color(canvas, ColorWhite);
-        canvas_draw_icon(canvas, 107, 1, &I_charging_lightning_mask);
-        canvas_set_color(canvas, ColorBlack);
-        canvas_draw_icon(canvas, 107, 1, &I_charging_lightning);
-        canvas_set_bitmap_mode(canvas, false);
-    }
-}
-
-static void view_main_draw_ring(Canvas* canvas) {
+static void view_main_draw_ring(
+    Canvas* canvas,
+    const Layout* layout,
+    const LayoutCell* flash,
+    UnassignedLook look) {
     /* Comes first: an icon paints its whole box, the clear cells too. */
-    canvas_draw_icon(canvas, 38, 15, &I_recess);
-    view_plate_draw_outline(canvas, 3, 14, 65);
-    view_plate_draw_fill(canvas, 3, 14, 53);
-    view_plate_draw_white_icon(canvas, 6, 15, &I_slash);
-    view_plate_draw_white_str(canvas, 10, 22, view_main_effort_high);
-    canvas_draw_icon(canvas, 58, 17, &I_up);
-    view_plate_draw_outline(canvas, 2, 52, 66);
-    view_plate_draw_fill(canvas, 2, 52, 54);
-    view_plate_draw_white_icon(canvas, 5, 54, &I_slash);
-    view_plate_draw_white_str(canvas, 9, 61, view_main_effort_max);
-    canvas_draw_icon(canvas, 58, 55, &I_down);
+    view_point_draw_icon(canvas, &view_main_recess, &I_recess);
+    view_ring_plate_draw(canvas, &view_main_up_plate, layout, flash, look);
+    view_ring_plate_draw(canvas, &view_main_down_plate, layout, flash, look);
 }
 
-/* The canvas fills no triangle, so both halves of the diagonal go row by row. */
-static void view_main_draw_ok_button(Canvas* canvas) {
-    canvas_draw_rframe(canvas, 46, 28, 30, 21, 2);
-    for(int32_t y = 29; y <= 47; y++) {
-        canvas_draw_line(canvas, 47, y, 101 - y, y);
-    }
-    view_plate_draw_white_icon(canvas, 49, 30, &I_microphone_9x13);
-    canvas_draw_icon(canvas, 64, 39, &I_enter);
-}
+static void view_main_draw_side_actions(
+    Canvas* canvas,
+    const Layout* layout,
+    const LayoutCell* flash,
+    UnassignedLook look) {
+    ViewPlate hold = view_plate_narrowed(&view_main_back.plate, view_main_back.hold_width);
 
-static void view_main_draw_side_actions(Canvas* canvas) {
-    view_plate_draw_outline(canvas, 3, 33, 40);
-    view_plate_draw_fill(canvas, 3, 33, 31);
-    view_plate_draw_white_icon(canvas, 6, 35, &I_slash);
-    view_plate_draw_white_str(canvas, 10, 42, view_main_clear);
-    canvas_draw_icon(canvas, 36, 35, &I_left);
-    view_plate_draw_outline(canvas, 80, 33, 30);
-    view_plate_draw_fill(canvas, 89, 33, 21);
-    canvas_draw_icon(canvas, 83, 35, &I_right);
-    view_plate_draw_white_str(canvas, 92, 42, view_main_esc);
-    view_plate_draw_outline(canvas, 78, 46, 45);
-    view_plate_draw_fill(canvas, 78, 46, 33);
-    view_plate_draw_white_icon(canvas, 81, 48, &I_back);
-    view_plate_draw_white_str(canvas, 92, 55, "exit");
-    canvas_draw_icon(canvas, 113, 48, &I_options);
-}
-
-static void view_main_draw_flash(Canvas* canvas, Action flash) {
-    canvas_set_color(canvas, ColorXOR);
-    switch(flash) {
-    case ActionArrowUp:
-        canvas_draw_box(canvas, 56, 15, 11, 9);
-        break;
-    case ActionArrowDown:
-        canvas_draw_box(canvas, 56, 53, 11, 9);
-        break;
-    case ActionArrowLeft:
-        canvas_draw_box(canvas, 34, 34, 8, 9);
-        break;
-    case ActionArrowRight:
-        canvas_draw_box(canvas, 81, 34, 8, 9);
-        break;
-    case ActionEnter:
-        for(int32_t y = 29; y <= 47; y++) {
-            canvas_draw_line(canvas, 102 - y, y, 74, y);
-        }
-        break;
-    case ActionEffortHigh:
-        canvas_draw_box(canvas, 4, 15, 51, 9);
-        break;
-    case ActionEffortMax:
-        canvas_draw_box(canvas, 3, 53, 52, 9);
-        break;
-    case ActionClear:
-        canvas_draw_box(canvas, 4, 34, 29, 9);
-        break;
-    case ActionEsc:
-        canvas_draw_box(canvas, 90, 34, 19, 9);
-        break;
-    case ActionNone:
-    case ActionVoiceStart:
-    case ActionVoiceStop:
-    case ActionExit:
-    case ActionGiveUp:
-    case ActionStartOver:
-        break;
-    }
-    canvas_set_color(canvas, ColorBlack);
+    view_ring_plate_draw(canvas, &view_main_left_plate, layout, flash, look);
+    view_ring_plate_draw(canvas, &view_main_right_plate, layout, flash, look);
+    view_plate_draw_cleared_outline(canvas, &view_main_back.plate);
+    view_plate_draw_fill(canvas, &hold);
+    view_plate_draw_white_icon(canvas, &view_main_back.hold_mark, &I_back);
+    view_plate_draw_white_str(canvas, &view_main_back.hold_text, "exit");
+    view_point_draw_icon(canvas, &view_main_back.tap_mark, &I_options);
 }
 
 void view_main_draw(Canvas* canvas, const ViewState* state) {
     canvas_set_font(canvas, FontSecondary);
-    view_main_draw_sent(canvas, state->sent);
+
+    if(state->sent != NULL) {
+        ViewLabel sent = {.text = furi_string_alloc()};
+        view_label_cut(canvas, &state->sent->label, view_main_sent.width, &sent);
+        view_label_draw(canvas, view_main_sent.line.x, view_main_sent.line.y, &sent, ColorBlack);
+        furi_string_free(sent.text);
+    }
+
     if(state->legend) {
         view_main_draw_legend(canvas);
     } else {
-        view_main_draw_battery(canvas, state->charge, state->charging);
+        view_battery_draw(canvas, state->charge, state->charging);
     }
-    view_main_draw_ring(canvas);
-    view_main_draw_ok_button(canvas);
-    view_main_draw_side_actions(canvas);
-    view_main_draw_flash(canvas, state->flash);
+
+    UnassignedLook look = (UnassignedLook)state->options[OptionUnassigned];
+    view_main_draw_ring(canvas, state->layout, state->flash, look);
+    view_ok_button_draw(canvas, state->layout, state->flash, look);
+    view_main_draw_side_actions(canvas, state->layout, state->flash, look);
 }

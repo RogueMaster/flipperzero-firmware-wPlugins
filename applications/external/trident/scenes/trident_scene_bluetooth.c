@@ -4,6 +4,7 @@ typedef enum {
     BtSniff,
     BtSkimmer,
     BtAirtag,
+    BtSpoofAirtag,
     BtSpam,
 } BtIndex;
 
@@ -21,6 +22,7 @@ void trident_scene_bluetooth_on_enter(void* context) {
     submenu_add_item(menu, "Sniff Bluetooth", BtSniff, trident_scene_bluetooth_cb, app);
     submenu_add_item(menu, "Detect Skimmers", BtSkimmer, trident_scene_bluetooth_cb, app);
     submenu_add_item(menu, "Sniff AirTags", BtAirtag, trident_scene_bluetooth_cb, app);
+    submenu_add_item(menu, "Spoof AirTag", BtSpoofAirtag, trident_scene_bluetooth_cb, app);
     submenu_add_item(menu, "BLE Spam", BtSpam, trident_scene_bluetooth_cb, app);
 
     submenu_set_selected_item(
@@ -45,6 +47,9 @@ bool trident_scene_bluetooth_on_event(void* context, SceneManagerEvent event) {
             break;
         case BtAirtag:
             trident_launch(app, "Sniff AirTags", MARAUDER_CMD_BT_AIRTAG, false);
+            break;
+        case BtSpoofAirtag:
+            trident_launch(app, "Spoof AirTag", MARAUDER_CMD_BT_SPOOF_AT, true);
             break;
         case BtSpam:
             scene_manager_next_scene(app->scene_manager, TridentSceneBlespam);

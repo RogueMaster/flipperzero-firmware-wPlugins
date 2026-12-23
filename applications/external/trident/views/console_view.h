@@ -31,7 +31,16 @@ void console_view_set_header(ConsoleView* v, const char* title);
 void console_view_set_channel(ConsoleView* v, const char* chan); // right footer "UART <chan>"
 void console_view_set_footer_left(ConsoleView* v, const char* text); // default "OK:cmd"
 void console_view_set_footer_right(ConsoleView* v, const char* text); // overrides UART/chan
-void console_view_set_empty(ConsoleView* v, const char* l1, const char* l2);
+void console_view_set_empty(ConsoleView* v, const char* l1, const char* l2, const char* l3);
 void console_view_set_live(ConsoleView* v, bool live);
 void console_view_set_autoscroll(ConsoleView* v, bool autoscroll);
 void console_view_tick(ConsoleView* v); // repaint + advance animation
+
+// Long-press OK (e.g. save log to SD)
+void console_view_set_long_ok_callback(ConsoleView* v, ConsoleViewCallback cb, void* context);
+
+uint16_t console_view_get_count(ConsoleView* v);
+
+// Write the buffer (oldest to newest) to an open file. Returns the number of lines written.
+#include <storage/storage.h>
+uint16_t console_view_save_to_file(ConsoleView* v, File* file);

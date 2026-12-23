@@ -1,16 +1,41 @@
 #include "feedback.h"
 
+static const uint32_t feedback_row_ms = 3000;
+
+/* The label names what flashed, so one list holds both. */
+static bool feedback_flashes(Action action) {
+    switch(action) {
+    case ActionSend:
+        return true;
+    case ActionNone:
+    case ActionVoiceStart:
+    case ActionVoiceStop:
+    case ActionExit:
+    case ActionGiveUp:
+    case ActionStartOver:
+    case ActionNextLayout:
+    case ActionPreviousLayout:
+        break;
+    }
+
+    return false;
+}
+
+static bool feedback_step_alone(const KeySequence* sequence) {
+    if(sequence->count != 1) {
+        return false;
+    }
+
+    TransportKey key = sequence->keys[0];
+
+    return key == TransportKeyArrowUp || key == TransportKeyArrowDown ||
+           key == TransportKeyArrowLeft || key == TransportKeyArrowRight ||
+           key == TransportKeyPageUp || key == TransportKeyPageDown;
+}
+
 bool feedback_vibrates(Action action, bool vibration) {
     switch(action) {
-    case ActionEnter:
-    case ActionArrowUp:
-    case ActionArrowDown:
-    case ActionArrowLeft:
-    case ActionArrowRight:
-    case ActionEsc:
-    case ActionEffortHigh:
-    case ActionEffortMax:
-    case ActionClear:
+    case ActionSend:
     case ActionVoiceStart:
         return vibration;
     case ActionNone:
@@ -18,26 +43,35 @@ bool feedback_vibrates(Action action, bool vibration) {
     case ActionExit:
     case ActionGiveUp:
     case ActionStartOver:
+    case ActionNextLayout:
+    case ActionPreviousLayout:
         break;
     }
+
     return false;
 }
 
-/* Arrows come in series, and a flash longer than the gap between taps would merge them. */
-uint32_t feedback_flash_ms(Action action) {
+/* Steps, by a line or by a page, come in series, and a flash longer than the gap between taps
+ * would merge them. */
+uint32_t feedback_flash_ms(Action action, const KeySequence* sequence) {
+    if(!feedback_flashes(action)) {
+        return 0;
+    }
+
+    return feedback_step_alone(sequence) ? 100 : 400;
+}
+
+uint32_t feedback_sent_ms(Action action) {
+    return feedback_flashes(action) ? feedback_row_ms : 0;
+}
+
+uint32_t feedback_no_next_layout_ms(Action action, const Layout* next) {
     switch(action) {
-    case ActionArrowUp:
-    case ActionArrowDown:
-    case ActionArrowLeft:
-    case ActionArrowRight:
-        return 100;
-    case ActionEnter:
-    case ActionEsc:
-    case ActionEffortHigh:
-    case ActionEffortMax:
-    case ActionClear:
-        return 400;
+    case ActionNextLayout:
+    case ActionPreviousLayout:
+        return next == NULL ? feedback_row_ms : 0;
     case ActionNone:
+    case ActionSend:
     case ActionVoiceStart:
     case ActionVoiceStop:
     case ActionExit:
@@ -45,10 +79,6 @@ uint32_t feedback_flash_ms(Action action) {
     case ActionStartOver:
         break;
     }
-    return 0;
-}
 
-/* The label names what flashed, so one list holds both. */
-uint32_t feedback_sent_ms(Action action) {
-    return feedback_flash_ms(action) > 0 ? 3000 : 0;
+    return 0;
 }

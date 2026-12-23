@@ -2,18 +2,12 @@
 
 typedef enum {
     ActionNone,
-    ActionEnter,
-    ActionArrowUp,
-    ActionArrowDown,
-    ActionArrowLeft,
-    ActionArrowRight,
-    ActionEsc,
-    ActionEffortHigh,
-    ActionEffortMax,
-    ActionClear,
+    ActionSend,
     ActionVoiceStart,
     ActionVoiceStop,
     ActionExit,
     ActionGiveUp,
     ActionStartOver,
+    ActionNextLayout,
+    ActionPreviousLayout,
 } Action;

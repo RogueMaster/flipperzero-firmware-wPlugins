@@ -2,7 +2,6 @@
 
 #include <furi_hal_serial.h>
 #include <furi_hal_serial_control.h>
-#include <expansion/expansion.h>
 #include <string.h>
 #include <stdlib.h>
 
@@ -15,7 +14,6 @@ struct MarauderUart {
     FuriThread* thread;
     FuriStreamBuffer* rx_stream;
     FuriHalSerialHandle* serial;
-    Expansion* expansion;
     MarauderUartChannelId channel;
     volatile bool running;
 
@@ -97,11 +95,6 @@ void marauder_uart_start(MarauderUart* uart) {
     furi_assert(uart);
     if(uart->running) return;
 
-    // The Expansion service squats on the USART by default — take it over so we
-    // own the pins for the duration of the link.
-    uart->expansion = furi_record_open(RECORD_EXPANSION);
-    expansion_disable(uart->expansion);
-
     uart->rx_stream = furi_stream_buffer_alloc(UART_RX_STREAM_SIZE, 1);
     uart->running = true;
 
@@ -140,12 +133,6 @@ void marauder_uart_stop(MarauderUart* uart) {
     if(uart->rx_stream) {
         furi_stream_buffer_free(uart->rx_stream);
         uart->rx_stream = NULL;
-    }
-
-    if(uart->expansion) {
-        expansion_enable(uart->expansion);
-        furi_record_close(RECORD_EXPANSION);
-        uart->expansion = NULL;
     }
 }
 

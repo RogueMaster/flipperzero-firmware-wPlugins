@@ -1,5 +1,7 @@
 #pragma once
 
+#include <stdbool.h>
+
 #include "action.h"
 
 typedef enum {
@@ -9,4 +11,4 @@ typedef enum {
     DeedMAX,
 } Deed;
 
-Deed deed_earned(Action action);
+Deed deed_earned(Action action, bool clears);

@@ -4,7 +4,7 @@
 
 # F0 Claude Remote
 
-*Your voice runs Claude Code. Your Flipper Zero runs the shortcuts.*
+*Run a Claude Code session by voice and the Flipper's buttons.*
 
 A Flipper Zero app that acts as a Bluetooth remote for Claude Code.
 
@@ -21,11 +21,13 @@ The Flipper's buttons do the rest, so voice and one hand run the whole session.
 
 ## Features
 
+- **Layouts:** a text file on the SD card gives each button a tap and a hold; a button or the options switch between them, and a notice at launch names the first file with a mistake, and the mistake ([Button layouts](https://petr-korobeinikov.github.io/f0-claude-remote/guide/layouts/)).
 - **Dictation:** hold OK and speak; nothing is sent until you tap OK.
 - **Prompt:** Enter, the arrows, and Esc to stop a turn.
 - **Commands:** hold a button for `/clear` or the effort level.
-- **Feedback:** every action buzzes and flashes; a tap on Back opens the options, where the buzz turns off.
-- **The dolphin:** a dictation earns it 1 XP, a `/clear` 10.
+- **Feedback:** when a button sends keys, it flashes on the screen and the status row names them; when dictation starts, the screen shows `Listening`. The device buzzes each time, unless the options turn that off.
+- **Options:** a tap on Back opens them: the layout, the look of an unassigned half, the buzz and the backlight.
+- **The dolphin:** a dictation earns it 1 XP, a `/clear` 10, within the 20 XP a day the firmware gives all the Flipper Apps Catalog's apps together.
 - **Bluetooth:** a keyboard to the computer, paired once, reconnecting by itself.
 - **USB:** with no Bluetooth link, hold Right and the cable takes over.
 - **Debugging:** breakpoints on the device from CLion, with no plugin.
@@ -34,8 +36,16 @@ The Flipper's buttons do the rest, so voice and one hand run the whole session.
 
 <table>
 <tr>
-<td><img src="asset/screenshot/main-usb.png" alt="The main screen on USB" width="256"></td>
+<td><img src="asset/screenshot/main-openspec.png" alt="The OpenSpec layout" width="256"></td>
+<td><img src="asset/screenshot/main-read.png" alt="The Read layout" width="256"></td>
+</tr>
+<tr>
 <td><img src="asset/screenshot/voice-bt.png" alt="Listening" width="256"></td>
+<td><img src="asset/screenshot/options-bt.png" alt="The options" width="256"></td>
+</tr>
+<tr>
+<td><img src="asset/screenshot/main-usb.png" alt="The main screen on USB" width="256"></td>
+<td><img src="asset/screenshot/notice.png" alt="A layout file not loaded" width="256"></td>
 </tr>
 <tr>
 <td><img src="asset/screenshot/no-link-bt.png" alt="No link on Bluetooth" width="256"></td>
@@ -44,9 +54,6 @@ The Flipper's buttons do the rest, so voice and one hand run the whole session.
 <tr>
 <td><img src="asset/screenshot/voice-cut-bt.png" alt="Voice stopped" width="256"></td>
 <td><img src="asset/screenshot/stopped-bt.png" alt="Reconnect stopped" width="256"></td>
-</tr>
-<tr>
-<td><img src="asset/screenshot/options-bt.png" alt="The options" width="256"></td>
 </tr>
 </table>
 
