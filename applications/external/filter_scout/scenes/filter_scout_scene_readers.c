@@ -20,7 +20,7 @@ static bool filter_scout_scene_readers_test(FilterScoutApp* app) {
 void filter_scout_scene_readers_on_enter(void* context) {
     FilterScoutApp* app = context;
     const bool test = filter_scout_scene_readers_test(app);
-    scout_menu_reset(app->menu, test ? "Test tag" : "Scan reader", NULL, NULL);
+    scout_menu_reset(app->menu, test ? "Test tag" : "Scan reader", NULL);
     for(size_t i = 0; i < ScoutReaderCount; i++) {
         scout_menu_add(
             app->menu, test ? ScoutGlyphTag : ScoutGlyphScan, scout_kb_readers[i].name, "");

@@ -140,7 +140,7 @@ bool filter_scout_scene_tag_test_on_event(void* context, SceneManagerEvent event
     }
     if(event.type == SceneManagerEventTypeBack) return filter_scout_scene_tag_test_back(app);
     if(event.type != SceneManagerEventTypeCustom) return false;
-    // OK and Left wait until the screen showed the end, and with it a failed restore's dialog
+    // OK and Right wait until the screen showed the end, and with it a failed restore's dialog
     if(filter_scout_scene_tag_test_state(app) != ScoutTesterDone) return true;
     if(event.event == SCOUT_SCAN_EVENT_DONE) {
         // Results open on the first row; the switch drops the test, so Back goes home

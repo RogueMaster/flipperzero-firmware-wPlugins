@@ -21,7 +21,7 @@ struct ScoutScan {
 typedef struct {
     char file[SCOUT_DUMP_FILE_MAX];
     char tag[SCOUT_DUMP_NAME_MAX];
-    bool tag_test; // Test tag: file is the title, tag the UID
+    bool tag_test; // Test tag: file is the reader's name, tag the UID
     uint32_t filters; // the reader's: one chip each
     ScoutScanStatus status;
     uint8_t waves;
@@ -65,14 +65,14 @@ static void scout_scan_draw_badge(Canvas* canvas, ScoutGlyph glyph) {
     canvas_set_color(canvas, ColorBlack);
 }
 
-// "[OK] Results": a key in an inverted box, then what it does. key is NULL for Left's arrow
+// "[OK] Results": a key in an inverted box, then what it does. key is NULL for Right's arrow
 static void scout_scan_draw_hint(Canvas* canvas, int32_t y, const char* key, const char* what) {
     canvas_draw_rbox(canvas, SCOUT_TEXT_X, y - 8, 15, 10, 2);
     canvas_set_color(canvas, ColorWhite);
     if(key) {
         canvas_draw_str(canvas, SCOUT_TEXT_X + 2, y, key);
     } else {
-        scout_draw_arrow(canvas, SCOUT_TEXT_X + 6, y - 7, true);
+        scout_draw_arrow(canvas, SCOUT_TEXT_X + 6, y - 7);
     }
     canvas_set_color(canvas, ColorBlack);
     canvas_draw_str(canvas, SCOUT_TEXT_X + 18, y, what);
@@ -139,7 +139,7 @@ static void scout_scan_draw_chip(
 
 // Laid out like the DONE screen: the reader's wave stops at a lock where its check goes
 static void scout_scan_draw_tp_note(Canvas* canvas, const char* header) {
-    scout_draw_header(canvas, header, NULL, NULL);
+    scout_draw_header(canvas, header, NULL);
     scout_scan_draw_reader(canvas, 1);
     scout_scan_draw_badge(canvas, ScoutGlyphLock);
     canvas_draw_line(canvas, SCOUT_DIVIDER_X, 17, SCOUT_DIVIDER_X, 48);
@@ -167,7 +167,12 @@ static void scout_scan_draw(Canvas* canvas, void* data) {
         snprintf(line, sizeof(line), "missed %lu", status->dropped);
         info = line;
     }
-    scout_draw_header_info(canvas, model->file, info);
+    if(model->tag_test && !scout_draw_header_fits(canvas, model->file, info)) {
+        // Iron Logic and a 7-byte UID: the chips tell the reader, only the header the UID
+        scout_draw_header(canvas, info, NULL);
+    } else {
+        scout_draw_header_info(canvas, model->file, info);
+    }
 
     if(model->tag_test) {
         scout_scan_draw_card(canvas, model->waves);
@@ -197,13 +202,20 @@ static void scout_scan_draw(Canvas* canvas, void* data) {
         canvas_draw_str(canvas, SCOUT_TEXT_X, 46, "still");
     } else if(status->state == ScoutScanStateDone) {
         // Results has the counts
-        scout_scan_draw_hint(canvas, 37, NULL, "Again");
-        scout_scan_draw_hint(canvas, 48, "OK", "Results");
+        scout_scan_draw_hint(canvas, 37, "OK", "Results");
+        scout_scan_draw_hint(canvas, 48, NULL, "Again");
     } else {
         snprintf(line, sizeof(line), "Polls: %u", status->polls);
         canvas_draw_str(canvas, SCOUT_TEXT_X, 37, line);
-        snprintf(line, sizeof(line), "Frames: %lu", status->frames);
-        canvas_draw_str(canvas, SCOUT_TEXT_X, 46, status->hold ? "Keep holding" : line);
+        if(status->hold) {
+            canvas_draw_str(canvas, SCOUT_TEXT_X, 46, "Keep holding");
+        } else if(status->state == ScoutScanStateQuiet) {
+            // Maybe all this reader does: OK needn't wait for DONE
+            scout_scan_draw_hint(canvas, 48, "OK", "Results");
+        } else {
+            snprintf(line, sizeof(line), "Frames: %lu", status->frames);
+            canvas_draw_str(canvas, SCOUT_TEXT_X, 46, line);
+        }
     }
 
     // The chips share the row: each gets its label's width and an even share of the rest, the
@@ -254,7 +266,7 @@ static bool scout_scan_input(InputEvent* event, void* context) {
         scan->callback(scan->context, SCOUT_SCAN_EVENT_DONE);
         return true;
     }
-    if(event->key == InputKeyLeft) {
+    if(event->key == InputKeyRight) {
         scan->callback(scan->context, SCOUT_SCAN_EVENT_AGAIN);
         return true;
     }
@@ -313,7 +325,7 @@ void scout_scan_set_tag(ScoutScan* scan, ScoutReader reader, const char* uid) {
         scan->view,
         ScoutScanModel * model,
         {
-            strlcpy(model->file, "Test tag", sizeof(model->file));
+            strlcpy(model->file, scout_kb_readers[reader].name, sizeof(model->file));
             strlcpy(model->tag, uid, sizeof(model->tag));
             model->tag_test = true;
             model->filters = scout_rules_tag_filters(reader);

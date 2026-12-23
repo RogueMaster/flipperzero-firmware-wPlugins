@@ -3,6 +3,8 @@
 // A reader that sent no command this long is QUIET. Polling a sleeping tag doesn't count: a
 // reader does it for as long as the tag lies there
 #define FILTER_SCOUT_TALKING_MS (1000U)
+// OK this soon is the second press of a double one on the row that started the scan
+#define FILTER_SCOUT_OK_DEAF_MS (500U)
 
 static bool filter_scout_scene_scan_passed(uint32_t since, uint32_t ms) {
     return furi_get_tick() - since >= furi_ms_to_ticks(ms);
@@ -93,6 +95,7 @@ static bool filter_scout_scene_scan_finish(FilterScoutApp* app, bool back) {
 // The engine just started
 static void filter_scout_scene_scan_begin(FilterScoutApp* app) {
     scout_scan_set_dump(app->scan, scout_engine_get_dump(app->engine));
+    app->scan_start_tick = furi_get_tick();
     app->last_command_tick = 0;
     app->scan_done = false;
     app->phase = 0;
@@ -100,7 +103,7 @@ static void filter_scout_scene_scan_begin(FilterScoutApp* app) {
     notification_message(app->notifications, &sequence_blink_start_cyan);
 }
 
-// Left: the same dump from the start. A start that fails says why, then the last scan's results
+// Right: the same dump from the start. A start that fails says why, then the last scan's results
 static void filter_scout_scene_scan_again(FilterScoutApp* app) {
     // No drain: a start resets the rules, and a failed one leaves the frames for the results
     scout_engine_stop(app->engine);
@@ -125,7 +128,12 @@ bool filter_scout_scene_scan_on_event(void* context, SceneManagerEvent event) {
     }
     if(event.type == SceneManagerEventTypeBack) return filter_scout_scene_scan_finish(app, true);
     if(event.type != SceneManagerEventTypeCustom) return false;
-    if(event.event == SCOUT_SCAN_EVENT_DONE) return filter_scout_scene_scan_finish(app, false);
+    if(event.event == SCOUT_SCAN_EVENT_DONE) {
+        if(!filter_scout_scene_scan_passed(app->scan_start_tick, FILTER_SCOUT_OK_DEAF_MS)) {
+            return true;
+        }
+        return filter_scout_scene_scan_finish(app, false);
+    }
     if(event.event == SCOUT_SCAN_EVENT_AGAIN) {
         filter_scout_scene_scan_again(app);
         return true;

@@ -62,6 +62,9 @@ void scout_kb_chips_cat(char* out, size_t size, uint32_t filters, uint32_t marke
  *  them, or scout_kb_blanks_count past the last. */
 size_t scout_kb_nth_fitting(ScoutReader reader, uint32_t found, size_t n);
 
+/** @return how many blanks fit: the rows of Tags. */
+size_t scout_kb_count_fitting(ScoutReader reader, uint32_t found);
+
 /** @return whether the blank is for this reader, passes every filter in passed and fails every
  *  one in caught: a tag that did so may be one. */
 bool scout_kb_blank_behaves(

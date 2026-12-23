@@ -77,6 +77,7 @@ typedef struct {
     // Test tag's last tag: see scout_tester_start() for who may read it. Results and Detail take
     // its reader; Again takes the Readers scene state
     ScoutTagTest tag;
+    uint32_t scan_start_tick;
     uint32_t last_command_tick;
     uint32_t first_poll_tick; // the first select, or now until it comes
     bool scan_done; // the reader is done: emulation stopped, the screen waits for OK
@@ -96,6 +97,9 @@ bool filter_scout_scan_own_dump(const FilterScoutApp* app);
 /** A menu of filters (SCOUT_FILTER_BIT flags), then one row for extra_page: the Detail page of
  *  a row. @return false past the last row. */
 bool filter_scout_row_page(uint32_t filters, uint32_t row, uint32_t extra_page, uint32_t* page);
+
+/** Whether row is the one after extra_page's: Scan again or Test again, on the results. */
+bool filter_scout_row_is_again(uint32_t filters, uint32_t row);
 
 /** An OK-only dialog: why something can't start. */
 void filter_scout_error_dialog(FilterScoutApp* app, const char* header, const char* text);

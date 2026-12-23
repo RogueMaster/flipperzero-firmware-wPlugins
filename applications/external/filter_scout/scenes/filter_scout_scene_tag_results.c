@@ -1,7 +1,7 @@
 #include "../filter_scout_i.h"
 
 // Test tag's results: a row per filter of the reader picked, then the tags that behave the same
-// way
+// way, then Test again
 
 static void filter_scout_scene_tag_results_value(
     const ScoutTagTest* test,
@@ -46,7 +46,7 @@ static ScoutGlyph filter_scout_scene_tag_results_glyph(const ScoutTagScore* scor
     case ScoutTagMixed:
         return ScoutGlyphCross;
     default:
-        return ScoutGlyphDash;
+        return ScoutGlyphUnknown;
     }
 }
 
@@ -82,7 +82,7 @@ void filter_scout_scene_tag_results_on_enter(void* context) {
     const ScoutTagTest* test = &app->tag;
     char title[SCOUT_TAG_UID_TEXT_MAX];
     scout_tag_uid_format(&test->card, title, sizeof(title));
-    scout_menu_reset(app->menu, title, "Again", NULL);
+    scout_menu_reset(app->menu, title, NULL);
 
     char value[SCOUT_MENU_VALUE_MAX];
     const uint32_t filters = scout_tag_filters(test);
@@ -111,6 +111,8 @@ void filter_scout_scene_tag_results_on_enter(void* context) {
         strlcpy(value, "?", sizeof(value));
     }
     scout_menu_add(app->menu, ScoutGlyphTag, "Looks like", value);
+    // Last, so one Up from the first row reaches it
+    scout_menu_add(app->menu, ScoutGlyphAgain, "Test again", "");
 
     char footer[SCOUT_MENU_FOOTER_MAX];
     filter_scout_scene_tag_results_footer(test, filters, passed, stopped, footer, sizeof(footer));
@@ -128,7 +130,8 @@ bool filter_scout_scene_tag_results_on_event(void* context, SceneManagerEvent ev
     scene_manager_set_scene_state(
         app->scene_manager, FilterScoutSceneTagResults, scout_menu_get_selected(app->menu));
 
-    if(event.event == SCOUT_MENU_EVENT_LEFT_TAB) {
+    const uint32_t filters = scout_tag_filters(&app->tag);
+    if(filter_scout_row_is_again(filters, event.event)) {
         // The test takes the results' place on the stack: Back still leads home
         scene_manager_search_and_switch_to_another_scene(
             app->scene_manager, FilterScoutSceneTagTest);
@@ -136,8 +139,7 @@ bool filter_scout_scene_tag_results_on_event(void* context, SceneManagerEvent ev
     }
 
     uint32_t page;
-    if(!filter_scout_row_page(
-           scout_tag_filters(&app->tag), event.event, FilterScoutPageOther, &page)) {
+    if(!filter_scout_row_page(filters, event.event, FilterScoutPageOther, &page)) {
         return false;
     }
     scene_manager_set_scene_state(
