@@ -142,14 +142,18 @@ class Flipper:
         self.port.write(b"\r")
         time.sleep(0.5)
         self.port.read(self.port.in_waiting or 1)
-        self.port.write(b"start_rpc_session\r")  # bare CR; a trailing LF kills the session
+        self.port.write(
+            b"start_rpc_session\r"
+        )  # bare CR; a trailing LF kills the session
         time.sleep(0.8)
         self.port.read(self.port.in_waiting or 1)
 
         self.port.write(msg_ping())
         time.sleep(0.6)
         if not self.port.read(self.port.in_waiting or 1):
-            raise RuntimeError("RPC session did not answer a ping after start_rpc_session")
+            raise RuntimeError(
+                "RPC session did not answer a ping after start_rpc_session"
+            )
 
     def grab(self) -> Image.Image:
         """Take the freshest frame, discarding anything queued from before the last input.

@@ -193,7 +193,6 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [Weather Station v2.3: Add Xmart SWS-S003 temperature and humidity sensor support. (By divomen)](https://github.com/flipperdevices/flipperzero-good-faps/pull/316)
 - Added: [Claude & the Dolphin v1.0 (By SnowDiablo)](https://github.com/flipperdevices/flipper-application-catalog/pull/1497)
 - Added: [App Grid v1.4 (By Kookiejarz)](https://github.com/flipperdevices/flipper-application-catalog/pull/1498)
-- Updated: [UHF RFID v2.0 (By frux-c)](https://github.com/frux-c/uhf_rfid) `Req: M100 or QM100`
 - Added: [Underclock v0.9 (By lazerduck)](https://github.com/flipperdevices/flipper-application-catalog/pull/1499)
 - Menu Styles: [Add App Grid Compact (9×4 icons) and App Grid Shelf (five apps per shelf) to the Main and Game menus. (By Kookiejarz)](https://github.com/Kookiejarz/flipper-app-grid/blob/8ae62fc23d473cfb12720a93aea733e1e33c6bd5/app/grid.c)
 - Sub-GHz: [Smol CameTWEE Tweaks (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/19c4be28b9d89a65b0b73cd851b91d2dee7ea3b1)
@@ -268,6 +267,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [Filter Scout v1.10 (By mishamyte)](https://github.com/DarkFlippers/filter-scout)
 - Updated: [Super Sniffer Card v0.3 (By mishamyte)](https://github.com/DarkFlippers/super-sniffer-card)
 - Updated: [Varta v1.2 (By mishamyte)](https://github.com/DarkFlippers/varta)
+- Updated: [UHF RFID v2.0 (By frux-c)](https://github.com/frux-c/uhf_rfid) `Req: M100 or QM100`
 
 <a name="release"></a>
 
