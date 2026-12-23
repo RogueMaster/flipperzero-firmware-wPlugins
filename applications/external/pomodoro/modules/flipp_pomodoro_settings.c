@@ -66,8 +66,6 @@ bool flipp_pomodoro_settings_save(const FlippPomodoroSettings* settings) {
     Storage* storage = furi_record_open(RECORD_STORAGE);
     File* file = storage_file_alloc(storage);
 
-    storage_common_mkdir(storage, APP_DATA_PATH(""));
-
     bool ok = false;
     if(storage_file_open(file, SETTINGS_PATH, FSAM_WRITE, FSOM_CREATE_ALWAYS)) {
         if(storage_file_write(file, settings, sizeof(FlippPomodoroSettings)) ==
