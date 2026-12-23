@@ -27,10 +27,10 @@ This software is for experimental purposes only and is not meant for any illegal
 
 <a name="latest"></a>
 
-## Latest Updates - [PATREON: Latest Release RM1217-2001-cd9bd03e-Patreon](https://www.patreon.com/RogueMaster?filters[tag]=Latest%20Release)
+## Latest Updates - [PATREON: Latest Release RM1222-2134-e72a8b35-Patreon](https://www.patreon.com/RogueMaster?filters[tag]=Latest%20Release)
 
-- Last Synced/Checked OFW, changes in [commits](https://github.com/flipperdevices/flipperzero-firmware/commits/dev): `2026-12-17 20:01 EST`
-- Last Synced/Checked CFW, changes in [changelog](https://github.com/RogueMaster/flipperzero-firmware-wPlugins/blob/420/CHANGELOG.md): `2026-12-17 20:01 EST`
+- Last Synced/Checked OFW, changes in [commits](https://github.com/flipperdevices/flipperzero-firmware/commits/dev): `2026-12-22 21:34 EST`
+- Last Synced/Checked CFW, changes in [changelog](https://github.com/RogueMaster/flipperzero-firmware-wPlugins/blob/420/CHANGELOG.md): `2026-12-22 21:34 EST`
 - Added: [Bresser Weather v1.0 (By tulpe)](https://github.com/flipperdevices/flipper-application-catalog/pull/1492)
 - Sub-GHz: [Security+ 1.0 & 2.0: decode LiftMaster multi-protocol remotes (1.0 shortened start pulses; 2.0 ~1 ms lead-in burst with ~4.5 ms half-gaps) and fix Security+ 1.0 low-counter / odd-step emulation (By matzi667)](https://github.com/DarkFlippers/unleashed-firmware/issues/1247)
 - Updated: [Metroflip v2.1-beta.1 (By luu176)](https://github.com/luu176/Metroflip)
