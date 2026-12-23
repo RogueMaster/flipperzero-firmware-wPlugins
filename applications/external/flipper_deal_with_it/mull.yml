@@ -1,7 +1,0 @@
-mutators:
-  - cxx_all
-  - experimental
-quiet: true
-excludePaths:
-  - '.*/tests/.*'
-  - '/usr/.*'

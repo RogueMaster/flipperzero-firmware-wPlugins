@@ -22,17 +22,8 @@
 #include "sniffer_card.h"
 #include "sniffer_card_nonce_log.h"
 #include "sniffer_card_poller.h"
+#include "sniffer_card_result_view.h"
 #include "scenes/scenes.h"
-
-/** First body line under a FontPrimary title.
- *
- * Three body lines fit above a button row and no more. The buttons anchor at
- * canvas_height() - 12, so a button box covers rows 52..63 and is drawn after the text - a fourth
- * line is not clipped, it is painted over, which looks exactly like the text simply ending.
- * FontSecondary steps 11 rows, so from here the third line ends at 45 and a fourth would start at
- * 49. A screen with no buttons gets four.
- */
-#define SNIFFER_CARD_TEXT_Y 16
 
 /** Where the MFKey app lives when it is installed, spelled as the firmware's NFC app spells it
  * (`NFC_MFKEY32_APP_PATH` in `applications/main/nfc/nfc_app_i.h`).
@@ -45,6 +36,10 @@
 /** The longest UID these cards come in, and so the longest one that can be set on one. */
 #define SNIFFER_CARD_UID_MAX 7
 
+/** Why a tag is not one of these cards, on the read and the write result alike. */
+#define SNIFFER_CARD_TEXT_NOT_CLASSIC "It should answer as\na MIFARE Classic"
+#define SNIFFER_CARD_TEXT_NOT_SNIFFER "It does not answer an\nunauthenticated read"
+
 typedef struct {
     Gui* gui;
     DialogsApp* dialogs;
@@ -54,6 +49,7 @@ typedef struct {
 
     ByteInput* byte_input;
     Popup* popup;
+    SnifferCardResultView* result_view;
     Submenu* submenu;
     Widget* widget;
 
@@ -86,20 +82,12 @@ typedef struct {
     /** Whether the MFKey app is installed. Resolved once: it is an SD stat through the storage
      * service, and no other app can install one while this one is in the foreground. */
     bool mfkey_installed;
-
-    // One scratch string, reused by whichever screen is building its text, rather than an
-    // allocation per screen.
-    //
-    // Safe to reuse because every Widget element copies what it is given - each of them does
-    // furi_string_alloc_set() on construction - and because scene_manager runs a scene's on_exit,
-    // and so its widget_reset(), before the next scene's on_enter. The string's contents after
-    // that point belong to nobody.
-    FuriString* text;
 } SnifferCardApp;
 
 typedef enum {
     SnifferCardAppViewByteInput,
     SnifferCardAppViewPopup,
+    SnifferCardAppViewResult,
     SnifferCardAppViewSubmenu,
     SnifferCardAppViewWidget,
 } SnifferCardAppView;
@@ -115,7 +103,8 @@ typedef enum {
     SnifferCardAppCustomEventSaveNonces,
     SnifferCardAppCustomEventRunMfkey,
     SnifferCardAppCustomEventRetry,
-    SnifferCardAppCustomEventNext, /**< Right button on a screen that only moves forward. */
+    SnifferCardAppCustomEventNext, /**< On to the next screen, where there is only one. */
+    SnifferCardAppCustomEventExit, /**< Leave a result, the same way out as Back. */
 } SnifferCardAppCustomEvent;
 
 /** Take the result of a finished session out of the poller and into the app. */
@@ -131,5 +120,6 @@ void sniffer_card_app_take_result(SnifferCardApp* app);
  */
 void sniffer_card_app_run_mfkey(SnifferCardApp* app);
 
-/** Write a UID out as spaced hex bytes, the way the NFC app shows one. */
-void sniffer_card_app_uid_text(const uint8_t* uid, size_t uid_len, FuriString* text);
+/** Write a UID out in hex to head a screen: a space after every byte, or after every second one
+ * when it is longer than 4 bytes. Seven bytes spaced singly can be wider than the header. */
+void sniffer_card_app_uid_text(const uint8_t* uid, size_t uid_len, char* text, size_t size);

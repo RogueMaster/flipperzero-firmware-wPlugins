@@ -73,7 +73,7 @@ static_assert(
 /** What a screen says about an ID that is not one. Spelled once: it had already drifted
  * into a second wording across the three screens that have to say it.
  */
-#define VARTA_PREFIX_WRONG  "It starts with\n" VARTA_PREFIX_TEXT
+#define VARTA_PREFIX_WRONG  "Varta IDs start with\n" VARTA_PREFIX_TEXT
 #define VARTA_PREFIX_NOT_EM "Only EM4100 keys\ncarry Varta IDs"
 #define VARTA_PREFIX_WARN   "Varta keys start\n" VARTA_PREFIX_TEXT ".\nThis one does not."
 

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3
+
+- Redraw the screens a read, a write and a save end on with [Ink](https://github.com/DarkFlippers/flipper-ink): the outcome is a check, a cross or a question mark beside one headline, and the UID heads the screen when confirming a card and after a write that was read back
+- Put the keys in the same places on all of them: OK does the next thing (Set UID, Save, MFKey or Done), Right is Retry, Left is Back. Where a read or a write has no next thing, Retry moves to OK. Save, Set UID, Run MFKey and Done used to be on Right, and Retry on Left
+- Show the captures as rows under a fixed header, so the counts stay in sight while the list scrolls. Warnings - a read cut short, a log that could not be read, captures with no pair - come first, each with a question mark
+- Offer Retry on the captures screen too. It could already advise reading again, with no key to do it
+- Stop advising another tap on the reader after a read that was cut short: it could overwrite the captures still on the card
+- Say no more than is known when a save or a UID write fails: a failed save may have left part of a line in the log, and a write can break off with the card still answering
+- When a written UID did not take, show the UID the card answers as instead
+
 ## 0.2
 
 - Read the authentications a Gen2 Super Sniffer card captured from a reader, and append them to the MFKey nonce log so MFKey can recover the keys. The card does the capturing; the arithmetic belongs to MFKey, which already implements it with the memory tricks the hardware needs and already writes what it finds into the user dictionary

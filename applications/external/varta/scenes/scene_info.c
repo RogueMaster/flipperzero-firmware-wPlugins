@@ -1,6 +1,11 @@
 #include "../varta_app.h"
 #include <varta_icons.h>
 
+// The fob goes right-aligned, a few rows above the buttons: they start at row 52, and without the
+// gap the two read as one shape.
+#define VARTA_INFO_ICON_X (127 - icon_get_width(&I_VartaFob_33x42))
+#define VARTA_INFO_ICON_Y (52 - 4 - icon_get_height(&I_VartaFob_33x42))
+
 static void varta_app_scene_info_button(GuiButtonType type, InputType input, void* context) {
     VartaApp* app = context;
 
@@ -37,11 +42,7 @@ void varta_app_scene_info_on_enter(void* context) {
     widget_add_string_element(
         app->widget, 0, 31, AlignLeft, AlignTop, FontSecondary, "EM4100, RF/64");
 
-    widget_add_icon_element(
-        app->widget,
-        VARTA_ICON_X(&I_VartaFob_33x42),
-        VARTA_ICON_Y(&I_VartaFob_33x42),
-        &I_VartaFob_33x42);
+    widget_add_icon_element(app->widget, VARTA_INFO_ICON_X, VARTA_INFO_ICON_Y, &I_VartaFob_33x42);
 
     furi_string_free(line);
 

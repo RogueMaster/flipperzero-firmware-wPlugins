@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2
+
+- Redraw the Read and Check Reader result screens with [Ink](https://github.com/DarkFlippers/flipper-ink): a check, a cross, a padlock or a question mark says how it went before the words do. The fob, padlock and dolphin pictures are gone from these two screens
+- Put the ID at the top of the Read result, and Check Reader's `Unconfirmed` and `In-band run` figures at the top of its result
+- Read result: `Back` is now on Left, the way it already was on Check Reader. `Retry` moves to Right, or to OK when there is no ID to use
+- An unconfirmed Check Reader answer gets a question mark, never the mark of a settled one
+- "Not a Varta ID" now says "Varta IDs start with 0300 or 0400", which used to read as if it described the key in hand
+- Remove two padlock pictures nothing uses any more
+
 ## 1.1
 
 - Let Back out of the Read and Check Reader screens while they are still working, rather than only from the result. The firmware's Loading view consumes every key, Back included, so a read that was going nowhere had to be waited out to the end; its input callback is now replaced with one that releases Back. Leaving early is as safe as leaving a result screen - both scenes already undo in their `on_exit` everything they started, so the worker is stopped, the carrier dropped and both timers cancelled on the way out. On Check Reader the press lands at once, because its step only takes a snapshot of the detector; on Read it waits out the step in flight, and a failing protection check is a sweep of three bit rates, so a second or two can pass before the screen reacts

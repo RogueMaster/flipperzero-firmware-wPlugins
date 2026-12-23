@@ -256,7 +256,6 @@ This software is for experimental purposes only and is not meant for any illegal
 - Added: [Part 107 Flashcards v1.5 (By LordMoldy)](https://github.com/LordMoldy/part107-flashcards) - FAA Part 107 drone exam study
 - Updated: [NFC Seader v5.0 (By bettse)](https://github.com/bettse/seader)
 - Updated: [ACRES Guardian v1.7 (By H.E. Alex Judah)](https://github.com/thelandboss/acres_guardian)
-- Updated: [Filter Scout v1.9 (By mishamyte)](https://github.com/DarkFlippers/filter-scout)
 - UL: iButton: [Cyfral keys onto RW057C+ and RW23 blanks (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1331)
 - Added: [Ring My Phone v1.0 (By dwbczd57kt-boop)](https://github.com/dwbczd57kt-boop/ring-my-phone)
 - Updated: [Spectrum Analyzer v1.7: Prevent crashes at receive band edges after CC1101 frequency quantization (By xMasterX)](https://github.com/xMasterX/all-the-plugins/commit/c63bcf8fada3e3422da65f586834b2126ceeef46)
@@ -266,6 +265,9 @@ This software is for experimental purposes only and is not meant for any illegal
 - Sub-GHz: [fix(cfw_app): keep Sub-GHz presets when saving frequencies (By nenorr6)](https://github.com/RogueMaster/flipperzero-firmware-wPlugins/pull/1221)
 - OFW: PR: CLI: [Keep both USB ports when selecting USB-UART channel 1. (By jtpydk5gyh-alt)](https://github.com/flipperdevices/flipperzero-firmware/pull/4557)
 - Updated: [Dallas Tester v0.2: Ink result screen, measurement guide and improved bus-low display. (By mishamyte)](https://github.com/xMasterX/all-the-plugins/pull/311)
+- Updated: [Filter Scout v1.10 (By mishamyte)](https://github.com/DarkFlippers/filter-scout)
+- Updated: [Super Sniffer Card v0.3 (By mishamyte)](https://github.com/DarkFlippers/super-sniffer-card)
+- Updated: [Varta v1.2 (By mishamyte)](https://github.com/DarkFlippers/varta)
 
 <a name="release"></a>
 
@@ -814,7 +816,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [FCC ID Lookup v0.1 (By lrehmann)](https://github.com/lrehmann/fcc-id-lookup-flipper) | `Tools` |
 | [FDX-B Maker v1.0 (By snowsign)](https://github.com/snowsign/fdxb-maker) | `RFID` |
 | [Fencing Test Box v0.1 (By aarjaneiro)](https://www.github.com/aarjaneiro/fencing_testbox) | `GPIO` |
-| [Filter Scout v1.9 (By mishamyte)](https://github.com/DarkFlippers/filter-scout) | `NFC` |
+| [Filter Scout v1.10 (By mishamyte)](https://github.com/DarkFlippers/filter-scout) | `NFC` |
 | [Financial Calculator v1.0 (By schaene)](https://github.com/schaene/Flipper-Financial-Calculator) | `Tools` |
 | [FindMy Flipper v3.5.2 (By MatthewKuKanich)](https://github.com/MatthewKuKanich/FindMyFlipper) | `Bluetooth` |
 | [Finscope v0.1 (By Finscope contributors)](https://github.com/Re11oy/finscope) - USB logic analyzer and oscilloscope | `GPIO` |
@@ -1306,7 +1308,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Sub-GHz WarDriving v0.2 (By xMasterX)](https://github.com/xMasterX/all-the-plugins) | `Sub-GHz` |
 | [Subhound v1.2 (By maxwalks)](https://github.com/maxwalks/subhound) - BinRAW radio signal classifier | `Sub-GHz` |
 | [Subscriber Counter v1.3 (By TheProductAgency)](https://github.com/TheProductAgency/flipper-subscriber-counter) | `Tools` |
-| [Super Sniffer Card v0.2 (By mishamyte)](https://github.com/DarkFlippers/super-sniffer-card) - MIFARE authentication log reader | `NFC` |
+| [Super Sniffer Card v0.3 (By mishamyte)](https://github.com/DarkFlippers/super-sniffer-card) - MIFARE authentication log reader | `NFC` |
 | [Survival Manual v1.0 (By Radiomanrf)](https://github.com/Radiomanrf/Survival_manual) | `Tools/Educational` |
 | [SWD Probe v1.4 (By g3gg0)](https://github.com/g3gg0/flipper-swd_probe) | `GPIO/Debug` |
 | [T-Union Master (China) v0.1 (By SocialSisterYi)](https://github.com/SocialSisterYi/T-Union_Master) - Chinese transit card reader | `NFC` |
@@ -1385,7 +1387,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [UUlm Card Zero v1.0 (By mowi12)](https://github.com/mowi12/uulm-card-zero) | `NFC` |
 | [UV Meter v1.0 (By michaelbaisch)](https://github.com/michaelbaisch/uv_meter) `Req: AS7331` | `GPIO/Sensors` |
 | [Value Block Editor v1.0 (By yaba)](https://github.com/yaba/flipper-value-block-editor) | `NFC` |
-| [Varta v1.1 (By mishamyte)](https://github.com/DarkFlippers/varta) - Varta-M intercom key tools | `RFID` |
+| [Varta v1.2 (By mishamyte)](https://github.com/DarkFlippers/varta) - Varta-M intercom key tools | `RFID` |
 | [VaultFlipper v0.1 - Offline Bitwarden/Vaultwarden vault and USB login keyboard (By Sven Würth / its-sven)](https://github.com/its-sven/vaultflipper) | `Tools` |
 | [VB Migration Assistant v1.3 (By GMMan)](https://github.com/GMMan/flipperzero-vb-migrate) - Vital Bracelet character transfer | `NFC` |
 | [VEML7700 Lux Meter v1.1 (By kamylwnb)](https://github.com/kamylwnb/Flipper-zero-app-VEML7700) - Ambient light sensor reader `Req: VEML7700 I²C light sensor` | `GPIO/Sensors` |

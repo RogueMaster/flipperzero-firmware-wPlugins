@@ -24,35 +24,13 @@
 #include "varta.h"
 #include "varta_emulate.h"
 #include "varta_reader.h"
+#include "varta_result_view.h"
 #include "scenes/scenes.h"
 
 // The lfrfid folder, not one beside it: what this app saves is a T5577 dump, and that is where
 // the T5577 app and the 125 kHz saved list both look for one.
 #define VARTA_APP_FOLDER EXT_PATH("lfrfid")
 #define VARTA_NAME_MAX   32
-
-/** Top of the button row. elements_button_left/center/right - the three a widget button can
- * draw - all anchor at canvas_height() - 12, so this is a firmware fact rather than a taste: a
- * button box covers rows 52..63 and is drawn after the text, so anything sharing those rows
- * under a button is painted over.
- */
-#define VARTA_BUTTON_ROW_Y 52
-
-/** Where an icon goes on a screen that also has a button row: right-aligned, and
- * bottom-aligned a few rows above the buttons.
- *
- * Derived from the icon rather than picked per screen, for the screens that can take it: the
- * Check Reader verdict and Info. The Read verdict keeps its own placement, because its icon is
- * deliberately overlapped with the ID row beside it. 127 is what the widest icon was already
- * hand-placed against, so this adopts the existing convention rather than a fourth one.
- *
- * Without the gap an icon ends on the last row before the buttons and the two read as one
- * shape - the buttons are drawn last, so there is no overlap to see, only no air.
- */
-#define VARTA_ICON_GAP     4
-#define VARTA_ICON_RIGHT   127
-#define VARTA_ICON_X(icon) (VARTA_ICON_RIGHT - icon_get_width(icon))
-#define VARTA_ICON_Y(icon) (VARTA_BUTTON_ROW_Y - VARTA_ICON_GAP - icon_get_height(icon))
 
 /** Plain reads before concluding a tag is protected.
  *
@@ -104,6 +82,7 @@ typedef struct {
     ByteInput* byte_input;
     Widget* widget;
     VariableItemList* var_item_list;
+    VartaResultView* result_view;
 
     // The worker's thread is started and stopped per scene; both outlive every scene.
     ProtocolDict* dict;
@@ -175,6 +154,7 @@ typedef enum {
     VartaAppViewByteInput,
     VartaAppViewWidget,
     VartaAppViewVarItemList,
+    VartaAppViewResult,
 } VartaAppView;
 
 // Submenu indices travel down the same uint32_t channel, so everything here has to stay above

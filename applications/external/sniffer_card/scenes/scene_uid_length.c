@@ -16,14 +16,10 @@ void sniffer_card_app_scene_uid_length_on_enter(void* context) {
     submenu_set_header(app->submenu, "UID length");
 
     for(size_t i = 0; i < COUNT_OF(sniffer_card_uid_lengths); i++) {
-        furi_string_printf(app->text, "%u bytes", sniffer_card_uid_lengths[i]);
-        // submenu_add_item copies the label, so the shared string can be reused each time round.
-        submenu_add_item(
-            app->submenu,
-            furi_string_get_cstr(app->text),
-            i,
-            sniffer_card_app_scene_uid_length_callback,
-            app);
+        // submenu_add_item copies the label, so this can go out of scope.
+        char label[12];
+        snprintf(label, sizeof(label), "%u bytes", sniffer_card_uid_lengths[i]);
+        submenu_add_item(app->submenu, label, i, sniffer_card_app_scene_uid_length_callback, app);
     }
 
     view_dispatcher_switch_to_view(app->view_dispatcher, SnifferCardAppViewSubmenu);

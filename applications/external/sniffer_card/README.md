@@ -32,7 +32,7 @@ keys you want is not always the one in reach.
 
 1. Hold the card you want keys for against the Flipper. The app reads its UID and size, and names
    the UID length so you know which sniffer card will take it - these cards are physically a
-   4-byte or a 7-byte part and will refuse the other.
+   4-byte or a 7-byte part and will refuse the other. Press OK for **Set UID**.
 2. Hold the **sniffer** card against the Flipper. Its UID is set to the original's, then read back
    off the card to confirm it took.
 
@@ -44,24 +44,25 @@ authentication, and recovering a key needs two of the same sector. Come back whe
 **Read Sniffer Card**
 
 3. Hold the sniffer card against the Flipper. The app lists what it captured, and says how much of
-   it is new.
+   it is new. Up and Down scroll the list.
 
 ![What the card captured](screenshots/read-result.png)
 
-Each row is one authentication the reader attempted: sector, key type, and the tag nonce. The
-nonce is there because it is the only thing that tells two captures apart - a reader working one
+Each row with a sector is one authentication the reader attempted: sector, key type, and the tag
+nonce. A UID row names the card the rows below it belong to, and rows with a question mark are
+warnings. The nonce is there because it is the only thing that tells two captures apart - a reader working one
 sector produces rows identical in everything else, and a reader trying several keys against that
 sector produces them with different keys behind them.
-4. Press **Save**. The new pairs are appended to `/ext/nfc/.mfkey32.log`.
-5. Open the **MFKey** app and let it run. Keys it recovers go into the user dictionary, so the
+4. Press OK for **Save**. The new pairs are appended to `/ext/nfc/.mfkey32.log`.
+5. Press OK for **Run MFKey** if it is offered, or open the **MFKey** app yourself, and let it run. Keys it recovers go into the user dictionary, so the
    Flipper's NFC app can then read the original card.
 
 ![Saved, and the hand-off to MFKey](screenshots/saved.png)
 
 Reading the same card twice is safe: the card keeps its captures until a reader overwrites them,
 and a pair the log already holds - all six of its words, either way round - is skipped rather than
-appended again. The screen says how many were skipped, so a card with nothing new on it reads as
-"all pairs already in the log" rather than as a card that captured nothing.
+appended again. The screen says how many are new, so a card with nothing new on it reads as
+"9 pairs in log" rather than as a card that captured nothing.
 
 Pairs are formed from every combination of two captures of one card, sector and key type. Which of
 them actually share a key is what mfkey32 answers, so it cannot be decided here - a reader may

@@ -36,13 +36,15 @@ void sniffer_card_app_run_mfkey(SnifferCardApp* app) {
     view_dispatcher_stop(app->view_dispatcher);
 }
 
-void sniffer_card_app_uid_text(const uint8_t* uid, size_t uid_len, FuriString* text) {
+void sniffer_card_app_uid_text(const uint8_t* uid, size_t uid_len, char* text, size_t size) {
     furi_assert(uid);
     furi_assert(text);
 
-    furi_string_reset(text);
-    for(size_t i = 0; i < uid_len; i++) {
-        furi_string_cat_printf(text, i ? " %02X" : "%02X", uid[i]);
+    const size_t group = uid_len > 4 ? 2 : 1;
+
+    text[0] = '\0';
+    for(size_t i = 0, used = 0; i < uid_len && used < size; i++) {
+        used += snprintf(text + used, size - used, i && i % group == 0 ? " %02X" : "%02X", uid[i]);
     }
 }
 
@@ -70,6 +72,12 @@ static SnifferCardApp* sniffer_card_app_alloc(void) {
     view_dispatcher_add_view(
         app->view_dispatcher, SnifferCardAppViewPopup, popup_get_view(app->popup));
 
+    app->result_view = sniffer_card_result_view_alloc(app->view_dispatcher);
+    view_dispatcher_add_view(
+        app->view_dispatcher,
+        SnifferCardAppViewResult,
+        sniffer_card_result_view_get_view(app->result_view));
+
     app->submenu = submenu_alloc();
     view_dispatcher_add_view(
         app->view_dispatcher, SnifferCardAppViewSubmenu, submenu_get_view(app->submenu));
@@ -91,7 +99,6 @@ static SnifferCardApp* sniffer_card_app_alloc(void) {
     memset(&app->target, 0, sizeof(app->target));
     memset(app->uid_input, 0, sizeof(app->uid_input));
     app->uid_input_len = 0;
-    app->text = furi_string_alloc();
 
     return app;
 }
@@ -102,18 +109,18 @@ static void sniffer_card_app_free(SnifferCardApp* app) {
 
     view_dispatcher_remove_view(app->view_dispatcher, SnifferCardAppViewByteInput);
     view_dispatcher_remove_view(app->view_dispatcher, SnifferCardAppViewPopup);
+    view_dispatcher_remove_view(app->view_dispatcher, SnifferCardAppViewResult);
     view_dispatcher_remove_view(app->view_dispatcher, SnifferCardAppViewSubmenu);
     view_dispatcher_remove_view(app->view_dispatcher, SnifferCardAppViewWidget);
 
     byte_input_free(app->byte_input);
     popup_free(app->popup);
+    sniffer_card_result_view_free(app->result_view);
     submenu_free(app->submenu);
     widget_free(app->widget);
 
     view_dispatcher_free(app->view_dispatcher);
     scene_manager_free(app->scene_manager);
-
-    furi_string_free(app->text);
 
     furi_record_close(RECORD_NOTIFICATION);
     furi_record_close(RECORD_DIALOGS);
