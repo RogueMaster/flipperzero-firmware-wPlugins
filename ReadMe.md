@@ -265,6 +265,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [Trident v1.4 (By at0m-b0mb)](https://github.com/at0m-b0mb/Trident-FlipperZero) - Three-radio expansion board controller `Req: 3-in-1 ESP32 + NRF24 + CC1101`
 - Sub-GHz: [fix(cfw_app): keep Sub-GHz presets when saving frequencies (By nenorr6)](https://github.com/RogueMaster/flipperzero-firmware-wPlugins/pull/1221)
 - OFW: PR: CLI: [Keep both USB ports when selecting USB-UART channel 1. (By jtpydk5gyh-alt)](https://github.com/flipperdevices/flipperzero-firmware/pull/4557)
+- Updated: [Dallas Tester v0.2: Ink result screen, measurement guide and improved bus-low display. (By mishamyte)](https://github.com/xMasterX/all-the-plugins/pull/311)
 
 <a name="release"></a>
 
@@ -753,7 +754,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Daily Quests v1.0 (By komorowskiadam)](https://github.com/komorowskiadam/Flipper-Daily-Quests) - Daily quests with XP and leveling | `Tools` |
 | [Daikin AC v1.0 (By xMasterX)](https://github.com/xMasterX/flipper_ac) | `Infrared` |
 | [Daikin64 AC Remote v0.1 (By mrcalifornium)](https://github.com/mrcalifornium/flipperzero-daikin64-ac-remote) | `Infrared` |
-| [Dallas Tester v0.1 (By mishamyte)](https://github.com/DarkFlippers/flipper-dallas-tester) | `iButton` |
+| [Dallas Tester v0.2 (By mishamyte)](https://github.com/DarkFlippers/flipper-dallas-tester) | `iButton` |
 | [DAP Link v1.4 (By DrZlo13)-OFW](https://github.com/flipperdevices/flipperzero-firmware/pull/1897) | `GPIO/Debug` |
 | [DCF77 Clock Spoof v1.4 (By mdaskalov & molodos)](https://github.com/mdaskalov/dcf77-clock-sync) | `RFID` |
 | [DCF77 Transmitter v2.0 (By arha)](https://github.com/arha/flipper-dcf77) | `RFID` |

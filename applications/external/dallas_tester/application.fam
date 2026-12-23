@@ -10,6 +10,6 @@ App(
     fap_category="iButton",
     fap_author="mishamyte",
     fap_weburl="https://github.com/DarkFlippers/flipper-dallas-tester",
-    fap_version="0.1",
+    fap_version="0.2",
     fap_description="Read-only tester for Dallas iButton keys/blanks: measures the 1-Wire presence-detect low time (tPDL) with the DWT cycle counter, with range/jitter, tPDH and the family code. Never writes to the key.",
 )
