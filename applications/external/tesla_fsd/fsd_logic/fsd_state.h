@@ -333,9 +333,9 @@ typedef struct FSDState {
     // burst as soon as the bus is active after a cold boot or a deep-sleep wake,
     // so TLSSC comes back immediately without waiting for the ~1 Hz read-modify
     // cycle and without relying on the MCU reboot that plain TLSSC Restore triggers.
-    bool tlssc_no_reboot;        // opt-in boot/wake replay, default OFF
-    uint8_t  tlssc_cache[8];     // last SELF_DRIVING 0x331 payload (persisted to NVS)
-    uint8_t  tlssc_cache_dlc;    // dlc of cached frame; 0 = no cache yet
+    bool tlssc_no_reboot; // opt-in boot/wake replay, default OFF
+    uint8_t tlssc_cache[8]; // last SELF_DRIVING 0x331 payload (persisted to NVS)
+    uint8_t tlssc_cache_dlc; // dlc of cached frame; 0 = no cache yet
     uint32_t tlssc_replay_count; // boot/wake replay frames sent this session
 
     // --- 0x7FF active tier override (force SELF_DRIVING) ---

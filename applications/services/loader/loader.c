@@ -777,10 +777,15 @@ static void loader_do_applications_show(Loader* loader) {
     }
 }
 
+static bool loader_is_application_running(Loader* loader);
+
 static void loader_do_applications_closed(Loader* loader) {
     if(loader->loader_applications) {
         loader_applications_free(loader->loader_applications);
         loader->loader_applications = NULL;
+        if(loader->loader_menu && !loader_is_application_running(loader)) {
+            loader_menu_resume(loader->loader_menu);
+        }
     }
 }
 

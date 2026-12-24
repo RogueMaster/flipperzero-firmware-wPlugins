@@ -269,6 +269,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [Varta v1.2 (By mishamyte)](https://github.com/DarkFlippers/varta)
 - Updated: [UHF RFID v2.0 (By frux-c)](https://github.com/frux-c/uhf_rfid) `Req: M100 or QM100`
 - Updated: [Tesla Mod v2.17.0b8 (By hypery11)](https://github.com/hypery11/flipper-tesla-fsd)
+- Main Menu: Return directly to the open Apps list after exiting a launched app.
 
 <a name="release"></a>
 

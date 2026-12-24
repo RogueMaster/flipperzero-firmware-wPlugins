@@ -22,6 +22,9 @@ LoaderMenu*
 /** Firmware-internal entry point; opens Game Menu independently of desktop mode. */
 void loader_show_games_menu(Loader* loader);
 
+/** Resume a suspended menu on the loader thread. */
+void loader_menu_resume(LoaderMenu* loader_menu);
+
 void loader_menu_free(LoaderMenu* loader_menu);
 
 #ifdef __cplusplus

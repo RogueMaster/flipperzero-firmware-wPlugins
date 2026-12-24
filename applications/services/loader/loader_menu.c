@@ -70,6 +70,13 @@ struct LoaderMenu {
 
 static int32_t loader_menu_thread(void* p);
 
+void loader_menu_resume(LoaderMenu* loader_menu) {
+    if(!loader_menu->thread) {
+        loader_menu->thread = furi_thread_alloc_ex(TAG, 2048, loader_menu_thread, loader_menu);
+        furi_thread_start(loader_menu->thread);
+    }
+}
+
 static void loader_pubsub_callback(const void* message, void* context) {
     const LoaderEvent* event = message;
     LoaderMenu* loader_menu = context;
@@ -81,11 +88,10 @@ static void loader_pubsub_callback(const void* message, void* context) {
             furi_thread_free(loader_menu->thread);
             loader_menu->thread = NULL;
         }
-    } else if(event->type == LoaderEventTypeNoMoreAppsInQueue) {
-        if(!loader_menu->thread) {
-            loader_menu->thread = furi_thread_alloc_ex(TAG, 2048, loader_menu_thread, loader_menu);
-            furi_thread_start(loader_menu->thread);
-        }
+    } else if(event->type == LoaderEventTypeNoMoreAppsInQueue &&
+              !loader_menu->loader->loader_applications) {
+        // The live Apps browser keeps its view and selection across app launches.
+        loader_menu_resume(loader_menu);
     }
 }
 
@@ -95,6 +101,7 @@ LoaderMenu* loader_menu_alloc(
     bool settings_only,
     bool games_only) {
     LoaderMenu* loader_menu = malloc(sizeof(LoaderMenu));
+    loader_menu->thread = NULL;
     loader_menu->closed_cb = closed_cb;
     loader_menu->context = context;
     loader_menu->games_only = !settings_only && (games_only || cfw_settings.game_mode);
@@ -112,8 +119,7 @@ LoaderMenu* loader_menu_alloc(
     loader_menu->subscription = furi_pubsub_subscribe(
         loader_get_pubsub(loader_menu->loader), loader_pubsub_callback, loader_menu);
 
-    loader_menu->thread = furi_thread_alloc_ex(TAG, 2048, loader_menu_thread, loader_menu);
-    furi_thread_start(loader_menu->thread);
+    loader_menu_resume(loader_menu);
     return loader_menu;
 }
 
