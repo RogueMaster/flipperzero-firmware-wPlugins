@@ -198,7 +198,7 @@ typedef struct {
 
 // Capabilities struct to keep track of what functions was compiled in the device firmware
 // Synced against RfidResearchGroup/proxmark3 include/pm3_cmd.h as of
-// CAPABILITIES_VERSION 13. Re-check this struct whenever that version changes upstream.
+// CAPABILITIES_VERSION 14. Re-check this struct whenever that version changes upstream.
 typedef struct {
     uint8_t version;
     uint32_t baudrate;
@@ -254,8 +254,11 @@ typedef struct {
 
     // v13+
     bool compiled_with_cep             : 1;
+
+    // v14+, empty on PM5
+    char fpga_type[12];
 } PACKED capabilities_t;
-#define CAPABILITIES_VERSION 13
+#define CAPABILITIES_VERSION 14
 extern capabilities_t g_pm3_capabilities;
 
 // For CMD_LF_T55XX_WRITEBL
