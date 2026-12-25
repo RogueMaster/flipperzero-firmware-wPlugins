@@ -141,9 +141,8 @@ static void hid_mouse_jiggler_timer_callback(void* context) {
         hid_mouse_jiggler->view,
         HidMouseJigglerModel * model,
         {
-            running = model->running &&
-                      (model->timeout_idx == TIMEOUT_NEVER_IDX ||
-                       hid_mouse_jiggler_ticks_remaining(model) != 0);
+            running = model->running && (model->timeout_idx == TIMEOUT_NEVER_IDX ||
+                                         hid_mouse_jiggler_ticks_remaining(model) != 0);
             counter = model->counter;
         },
         false);

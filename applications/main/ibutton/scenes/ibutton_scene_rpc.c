@@ -41,12 +41,13 @@ bool ibutton_scene_rpc_on_event(void* context, SceneManagerEvent event) {
         consumed = true;
 
         if(event.event == iButtonCustomEventRpcLoadFile) {
-            // Join the worker before the load changes the key data it may still be using.
-            ibutton_worker_stop_thread(ibutton->worker);
-            const bool result = ibutton_load_key(ibutton, false);
-            ibutton_worker_start_thread(ibutton->worker);
-            if(result) {
+            bool result = false;
+
+            // A load moves the data an emulation already running reads from
+            ibutton_worker_stop(ibutton->worker);
+            if(ibutton_load_key(ibutton, false)) {
                 ibutton_rpc_start_emulation(ibutton);
+                result = true;
             } else {
                 ibutton_rpc_show_load_error(ibutton);
                 rpc_system_app_set_error_code(ibutton->rpc, RpcAppSystemErrorCodeParseFile);

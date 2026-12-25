@@ -161,7 +161,7 @@ bool subghz_scene_set_seed_on_event(void* context, SceneManagerEvent event) {
                         (uint32_t)subghz->gen_info->nice_flor_s.cert[1] << 8 |
                         subghz->gen_info->nice_flor_s.cert[2]);
                 break;
-           case GenAERF:
+            case GenAERF:
                 generated_protocol = subghz_txrx_gen_aerf_protocol(
                     subghz->txrx,
                     subghz->gen_info->mod,

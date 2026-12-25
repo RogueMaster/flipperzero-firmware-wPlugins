@@ -714,7 +714,7 @@ bool subghz_txrx_gen_aerf_protocol(
 
     SubGhzTransmitter* transmitter =
         subghz_transmitter_alloc_init(txrx->environment, SUBGHZ_PROTOCOL_HCS362_NAME);
-    subghz_txrx_set_preset(txrx, preset_name, frequency, NULL, 0);
+    subghz_txrx_set_preset(txrx, preset_name, frequency, NAN, NAN, NULL, 0);
 
     if(transmitter) {
         if(subghz_protocol_hcs362_create_data(

@@ -118,23 +118,6 @@ static struct {
     uint8_t key_dir;
 } mac;
 
-/** ELF finalizer: drain the timer daemon before releasing callbacks and the image. */
-static void __attribute__((destructor)) menu_style_macintosh_cleanup(void) {
-    if(mac.timer) {
-        furi_timer_free(mac.timer);
-        mac.timer = NULL;
-    }
-    if(mac.poke) {
-        gui_remove_view_port(mac.gui, mac.poke);
-        view_port_free(mac.poke);
-        mac.poke = NULL;
-    }
-    if(mac.gui) {
-        furi_record_close(RECORD_GUI);
-        mac.gui = NULL;
-    }
-}
-
 static inline __attribute__((always_inline)) size_t text_len(const char* s) {
     size_t len = 0;
     while(s[len])

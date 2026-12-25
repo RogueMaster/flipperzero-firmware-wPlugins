@@ -300,6 +300,26 @@ This software is for experimental purposes only and is not meant for any illegal
 - Added: [Reader for AirTag v1.0 (By Kryptoxic)](https://github.com/Kryptoxic/AirtagReader) - Reads AirTag NFC data
 - ESP Flasher: [Comes with Marauder v1.22.0 (By justcallmekoko)](https://github.com/justcallmekoko/ESP32Marauder/releases/tag/v1.22.0)
 - OFW: LFRFID: [add AVID encrypted pet tags (By bettse)](https://github.com/flipperdevices/flipperzero-firmware/pull/4560)
+- Main Menu: [Fix Macintosh and 3D styles leaking memory each time the style is changed (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1361)
+- NFC: [Fix `dump -p <protocol> -t 0` in the NFC CLI rebooting the Flipper (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1361)
+- SubGHz: [Add dedicated AERF rolling-code protocol (69-bit KeeLoq HCS362, `433.92 MHz` `AM650`) with decode, TX and Add Manually support (Otros, Otros2, Collbaix, Hy-dom, Medva, Motorgate, Sabutom, Temp, VDS, or custom installer byte), replacing the generic KeeLoq AERF learning mode (By CamiAlfa & xMasterX & mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1363)
+- SubGHz: [Fix the counter moving 3 times when a signal with a Counter Mode is sent with another button (Alutech AT-4N mode 1 was stuck on one step) (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1367)
+- SubGHz: [Fix the Counter Mode of a Nice FloR-S file staying on for the next Nice file, which could desync that remote (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1367)
+- SubGHz: [Fix RAW Edit not opening AERF, Jarolift and KingGates Stylo4k files, and loading Beninca ARC files with a wrong signal (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1367)
+- SubGHz: [Add `311 MHz` to the default frequency list, for Allstar remotes (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1367)
+- SubGHz: [Fix Edit Counter and Edit Button in Signal Settings writing wrong values: the old button or the one of the previous file came back, CAME Atomo got a wrong button, a Hay21 counter changed the serial, and the counter was ignored with `Counter Incr.` set to `OFEX` (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1369)
+- SubGHz: [Signal Settings refuses button `F` for BFT, Erreka, Dea Mio and Aprimatic: it is the programming button, and it replaced the rolling code in the file. An arrow key in Emulate still sends it (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1369)
+- SubGHz: [Fix Emulate and the signal info after Decode RAW still sending after you leave them with a button held. Emulate could also save the arrow button to the file, or the programming frame of BFT and others over the rolling code. CLI and JS sends do not run forever anymore after the phone disconnected with its button held (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1369)
+- SubGHz: [Rename AERF protocol to `HCS362` (Add Manually kept as `AERF`), show decrypted `Hop:` when decoded, display custom installer bytes as `AERF XX`, save `Manufacture` in `.sub` files, and strip the button nibble from `Fix` in Read list (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/510d491d44ceeb83d5ef0039abd4606d829a6872)
+- SubGHz: [Allow exiting SubGHz Emulate (Transmitter) with a short Back press as well as a long press (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/510d491d44ceeb83d5ef0039abd4606d829a6872)
+- SubGHz: [Use dedicated `{0x2, 0x4, 0x9, 0xD, 0xB}` custom button map for KeeLoq `NICE_Smilo` (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/94fc6bb9b74da3dd723a0b5b51e0bfef7347aab2)
+- HID: [Mouse Jiggler and Mouse Jiggler Stealth: show `Waiting for Connection...` over USB too, and when the computer refuses the mouse (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1361)
+- System: [Text and byte input keep their own copy of the header, so apps and plugins can free theirs (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1361)
+- SubGHz: [Share one counter step between 12 rolling-code protocols, which frees about 750 bytes of flash (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1369)
+- Docs: [Add iButton blank compatibility and TM01x erase guide iButtonBlanks.md (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1333)
+- Docs: [`Allstar Firefly` also reads and sends Allstar remotes with an HT6026 chip, at about 311 MHz (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1363)
+- UL: Menu Styles: [Share redraw cleanup for Macintosh and 3D so both release their timers and GUI resources when unloaded (By mishamyte; RM adaptation by RogueMaster)](https://github.com/DarkFlippers/unleashed-firmware/pull/1361)
+- Restore Signal Settings logic and remove experimental changes (By RogueMaster)
 
 <a name="release"></a>
 

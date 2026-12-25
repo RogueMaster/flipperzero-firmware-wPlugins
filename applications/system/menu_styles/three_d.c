@@ -54,23 +54,6 @@ static struct {
     int32_t dir;
 } ring;
 
-/** ELF finalizer: drain the timer daemon before releasing callbacks and the image. */
-static void __attribute__((destructor)) menu_style_3d_cleanup(void) {
-    if(ring.timer) {
-        furi_timer_free(ring.timer);
-        ring.timer = NULL;
-    }
-    if(ring.poke) {
-        gui_remove_view_port(ring.gui, ring.poke);
-        view_port_free(ring.poke);
-        ring.poke = NULL;
-    }
-    if(ring.gui) {
-        furi_record_close(RECORD_GUI);
-        ring.gui = NULL;
-    }
-}
-
 static inline __attribute__((always_inline)) uint8_t* cell(int x, int y, uint8_t* mask) {
     if(ring.flipped) {
         x = LCD_W - 1 - x;
