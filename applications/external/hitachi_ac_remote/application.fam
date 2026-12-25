@@ -15,7 +15,7 @@ App(
             ],
         ),
     ],
-    fap_category="Infrared",
+    fap_category="Infrared/AC",
     fap_author="dogtopus",
     fap_weburl="https://github.com/dogtopus/flipperzero-hitachi-ac-remote",
     fap_version="1.1",

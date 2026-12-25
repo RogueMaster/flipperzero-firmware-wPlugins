@@ -286,6 +286,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - HID: [Fix keys and mouse buttons staying pressed after Push To Talk and BadUSB, Push To Talk showing the wrong mute state, and wrong Bluetooth HID Information (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1360)
 - File Naming: [Match random filename words by theme (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/2c891124081c22567302b0434d4cb63ae4a64cb6)
 - System: [Report a plugin folder that cannot be opened as an error, and skip plugins without an entry point instead of crashing on them (By jtpydk5gyh-alt)](https://github.com/DarkFlippers/unleashed-firmware/pull/1341)
+- Infrared: Move dedicated air conditioner remotes to `Infrared/AC`
 
 <a name="release"></a>
 
@@ -634,9 +635,9 @@ This software is for experimental purposes only and is not meant for any illegal
 | --- | --- |
 | [24Cxx Programmer v2.1 (By kamylwnb)](https://github.com/kamylwnb/24cxxprog) | `GPIO` |
 | [5Ghost Wifi Lab v3.0 (By pingequalab)](https://github.com/pingequalab/5ghost-wifi-lab) `Req: BW15` | `GPIO` |
-| [A/C Master v0.3 (By Enlighten Tech)](https://github.com/gbhobbytech/flipper-ac-multi-remote) | `Infrared` |
+| [A/C Master v0.3 (By Enlighten Tech)](https://github.com/gbhobbytech/flipper-ac-multi-remote) | `Infrared/AC` |
 | [AC Detector v1.1 (By xMasterX)](https://github.com/xMasterX/all-the-plugins) | `Infrared` |
-| [AC Fujitsu General Remote v1.0 (By j-stud-res)](https://github.com/j-stud-res/flipper-ac-fujitsu-general-remote) | `Infrared` |
+| [AC Fujitsu General Remote v1.0 (By j-stud-res)](https://github.com/j-stud-res/flipper-ac-fujitsu-general-remote) | `Infrared/AC` |
 | [ACRES Guardian v1.7 (By H.E. Alex Judah)](https://github.com/thelandboss/acres_guardian) - Passive RF sweeps and read-only NFC card checks | `Tools` |
 | [Access Audit v1.13 (By matthewkayne)](https://github.com/matthewkayne/flipper-access-audit) | `Tools` |
 | [Agentic Remote USB/BT v0.28 (By Wet-wr-Labs)](https://github.com/Wet-wr-Labs/claupper) | `Bluetooth`, `USB` |
@@ -680,7 +681,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [BadUSB MSC v0.1 (By ZombieDolphin)](https://github.com/ZombieDolphin/BadUSB_MSC) | `USB` |
 | [BadUSB Pro v1.0 (By barkandbite)](https://github.com/barkandbite/flipper_suite) | `USB` |
 | [BadUSB wPlaceholders v1.0 (By whitewhidow)](https://github.com/whitewhidow/flipper-badusb-ph) | `USB` |
-| [Ballu AC v1.0 (By xMasterX)](https://github.com/xMasterX/flipper_ac) | `Infrared` |
+| [Ballu AC v1.0 (By xMasterX)](https://github.com/xMasterX/flipper_ac) | `Infrared/AC` |
 | [Bambu RFID v0.3 (By DanTheMan827)](https://github.com/DanTheMan827/bambu-rfid-flipper) | `NFC` |
 | [Barcode App v2.1 (By Kingal1337 & AzureSky)](https://github.com/Kingal1337/flipper-barcode-generator) | `Tools` |
 | [BarCode Scanner Emulator v0.5 (By polarikus)](https://github.com/polarikus/flipper-zero_bc_scanner_emulator) `Uses: COM-port` | `USB` |
@@ -727,7 +728,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [CANBUS ATTACK v1.0 (By jorgepnaranjo25)](https://github.com/jorgepnaranjo25/CAN-Bus-Attack) `Req: CANBUS By ElectronicCats` | `GPIO` |
 | [CANBUS v1.1.6.2 (By ElectronicCats)](https://github.com/ElectronicCats/flipper-MCP2515-CANBUS) `Req: CANBUS By ElectronicCats` | `GPIO` |
 | [Canon Intervalometer v1.0 (By TravisCG)](https://github.com/TravisCG/canonivm) | `GPIO` |
-| [Carrier AC v1.0 (By xMasterX)](https://github.com/xMasterX/flipper_ac) | `Infrared` |
+| [Carrier AC v1.0 (By xMasterX)](https://github.com/xMasterX/flipper_ac) | `Infrared/AC` |
 | [CatDriver v1.0 (By EVL87)](https://github.com/EVL87/catwardrive) - GPS Wi-Fi/BLE wardriving `Req: ESP32` | `GPIO/ESP32` |
 | [CCID Emu v1.0 (By kidbomb)](https://github.com/kidbomb/flipper-ccid-app) | `USB` |
 | [CCID Emulator v1.1 (By barkandbite)](https://github.com/barkandbite/flipper_suite) | `USB` |
@@ -762,7 +763,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Continuity Tester (By benallen-dev)](https://github.com/benallen-dev/flipper-zero-apps/tree/main/continuity) | `GPIO` |
 | [Controller Ducky v1.0 (By eric-m-holub)](https://github.com/eric-m-holub/controller-ducky) - Scriptable USB game controller | `USB` |
 | [Cookie Clicker v1.1 (By jamisonderek)](https://github.com/jamisonderek/flipper-zero-tutorials/tree/main/hid/hid_cookie) | `Bluetooth` |
-| [Coolix AC v1.0 (By xMasterX)](https://github.com/xMasterX/flipper_ac) | `Infrared` |
+| [Coolix AC v1.0 (By xMasterX)](https://github.com/xMasterX/flipper_ac) | `Infrared/AC` |
 | [Count Down Timer v1.5 (By 0w0mewo)](https://github.com/0w0mewo/fpz_cntdown_timer) - Countdown timer | `Tools` |
 | [Counter v1.5 (By Krulknul & TEXploder)](https://github.com/TEXploder/TEX-Counter) | `Tools` |
 | [Cross Remote v3.5 (By leedave)](https://github.com/leedave/flipper-zero-cross-remote) - IR/Sub-GHz command playlists | `Infrared` |
@@ -772,8 +773,8 @@ This software is for experimental purposes only and is not meant for any illegal
 | [D-STAR Hotspot v0.2 (By jdmills-edu)](https://github.com/jdmills-edu/flipper-dstar-hotspot) | `Sub-GHz` |
 | [Dab Timer v2.5 (By RogueMaster)](https://github.com/RogueMaster/flipperzero-dabtimer) | `Main` |
 | [Daily Quests v1.0 (By komorowskiadam)](https://github.com/komorowskiadam/Flipper-Daily-Quests) - Daily quests with XP and leveling | `Tools` |
-| [Daikin AC v1.0 (By xMasterX)](https://github.com/xMasterX/flipper_ac) | `Infrared` |
-| [Daikin64 AC Remote v0.1 (By mrcalifornium)](https://github.com/mrcalifornium/flipperzero-daikin64-ac-remote) | `Infrared` |
+| [Daikin AC v1.0 (By xMasterX)](https://github.com/xMasterX/flipper_ac) | `Infrared/AC` |
+| [Daikin64 AC Remote v0.1 (By mrcalifornium)](https://github.com/mrcalifornium/flipperzero-daikin64-ac-remote) | `Infrared/AC` |
 | [Dallas Tester v0.2 (By mishamyte)](https://github.com/DarkFlippers/flipper-dallas-tester) | `iButton` |
 | [DAP Link v1.4 (By DrZlo13)-OFW](https://github.com/flipperdevices/flipperzero-firmware/pull/1897) | `GPIO/Debug` |
 | [DCF77 Clock Spoof v1.4 (By mdaskalov & molodos)](https://github.com/mdaskalov/dcf77-clock-sync) | `RFID` |
@@ -781,7 +782,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Deauther PWNDTOOLS V2.6.0 (By HEX0DAYS)](https://github.com/HEX0DAYS/FlipperZero-PWNDTOOLS) `Req: ESP8266` [Original](https://github.com/SpacehuhnTech/esp8266_deauther) | `GPIO/ESP8266` |
 | [Debug Mode v0.5 (By Alex Dean)](https://github.com/deanmachinedev/debug_mode) - Troubleshooting notebook | `Tools` |
 | [DelfiRTL v0.1 (By gorebrau)](https://github.com/gorebrau/delfyRTL) - Dual-band Wi-Fi testing tool `Req: RTL8720DN` | `GPIO` |
-| [Delonghi AC v1.0 (By xMasterX)](https://github.com/xMasterX/flipper_ac) | `Infrared` |
+| [Delonghi AC v1.0 (By xMasterX)](https://github.com/xMasterX/flipper_ac) | `Infrared/AC` |
 | [Device Check v1.1 (By ardittirana)](https://github.com/ardittirana/shqipe/tree/main/applications_user/shqipe_check) - Guided device and SD card tests | `Tools` |
 | [Device Info (By hedger)](https://github.com/hedger/flipperdevinfo) | `Tools` |
 | [DFC v1.1.1 (By cindersocket)](https://github.com/cindersocket/dfc-flipper) - DESFire card reader/emulator | `NFC` |
@@ -909,7 +910,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [FreeStyle Libre CGM v0.1 (By darendarrow)](https://github.com/darendarrow/flipnCGM) | `NFC` |
 | [Frequency Analyzer (External) v1.3 (By xMasterX)](https://github.com/xMasterX/all-the-plugins) | `Sub-GHz` |
 | [FRSScan v0.2 (By thecybermind)](https://github.com/thecybermind/frsscan) - FRS/GMRS radio scanner | `Sub-GHz` |
-| [Fujitsu AC v1.0 (By xMasterX)](https://github.com/xMasterX/flipper_ac) | `Infrared` |
+| [Fujitsu AC v1.0 (By xMasterX)](https://github.com/xMasterX/flipper_ac) | `Infrared/AC` |
 | [FuseZero v1.0 (By Marcopiiit)](https://github.com/skylovervibecoder/Flipper-Zero-FuseZero) - Four-city world clock | `Tools` |
 | [FZ nRF24 Jammer v1.4 (By W0rthlessS0ul)](https://github.com/W0rthlessS0ul/FZ_nRF24_jammer) | `GPIO/NRF24` |
 | [FZ WiFi Companion v0.35 (By securecodelabs)](https://github.com/securecodelabs/fz-wifi-companion) `Req: ESP32-S2 Wi-Fi Developer Board V1` | `GPIO/ESP32` |
@@ -928,7 +929,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Gitphin v1.2 (By Adhamura)](https://github.com/Adhamura/gitphin) - USB Git repository hosting | `USB` |
 | [GlitchTrigger v1.3 (By at0m-b0mb)](https://github.com/at0m-b0mb/GlitchTrigger-FlipperZero) - GPIO fault-injection pulse generator | `GPIO` |
 | [GnomishTool v1.0 (By Andreeved88)](https://github.com/Andreeved88/GnomishTool) - Ruler and electronics multitool | `Tools` |
-| [Goodweather AC v1.0 (By xMasterX)](https://github.com/xMasterX/all-the-plugins) | `Infrared` |
+| [Goodweather AC v1.0 (By xMasterX)](https://github.com/xMasterX/all-the-plugins) | `Infrared/AC` |
 | [Gotchiflip v0.2 (By kyotoplaya)](https://github.com/kyotoplaya/gotchiflip) `Req: ESP32-WROOM-32` | `GPIO/ESP32` |
 | [Govee Control v0.1 (By devdotbo)](https://github.com/devdotbo/GlowFin) - Bluetooth light remote | `Bluetooth` |
 | [GPIO 7-Segment Output v1.3 (By jamisonderek)](https://github.com/jamisonderek/flipper-zero-tutorials/tree/main/gpio) | `GPIO` |
@@ -944,14 +945,14 @@ This software is for experimental purposes only and is not meant for any illegal
 | [GPS Track v1.0 (By xumbax)](https://github.com/xumbax/GPS-Track) `Req: NMEA GPS Module` | `GPIO/GPS` |
 | [GPS v1.5 (By ezod)](https://github.com/ezod/flipperzero-gps) `Req: NMEA 0183 UART GPS` | `GPIO/GPS` |
 | [GPU nvtop v0.2 (By Juan Quirino)](https://github.com/1quirino/flipper-nvtop) `Req: Linux host with NVIDIA GPU over USB` | `Tools` |
-| [Gree AC v1.0 (By xMasterX)](https://github.com/xMasterX/flipper_ac) | `Infrared` |
+| [Gree AC v1.0 (By xMasterX)](https://github.com/xMasterX/flipper_ac) | `Infrared/AC` |
 | [GS1 Parser v0.3 (By kdiller713)](https://github.com/kdiller713/public-FlipperApps/tree/main/gs1_rfid_parser) - UHF RFID payload parser `Req: U107 or YRM100` | `GPIO` |
 | [Guido Music Score Reader v0.1 (By fgreil)](https://github.com/fgreil/mitzi-guido) - Displays Guido music scores | `Media` |
 | [Guitar Chords v1.0 (By KingBoa / NoodleNugget-com)](https://github.com/NoodleNugget-com/flipper-guitar-chords) | `Media` |
 | [H1030L Writer v1.3 (By Zacvr)](https://github.com/Zacvr/h10301_writer) | `RFID` |
 | [Habit Flow v0.1.5 (By Endika)](https://github.com/Endika/flipper-habit-flow) | `Tools` |
-| [Haier AC v1.0 (By xMasterX)](https://github.com/xMasterX/flipper_ac) | `Infrared` |
-| [Haier AC YR-HE2 v2.0 (By Marcopiiit)](https://github.com/skylovervibecoder/Flipper-Zero-Haier-AC) | `Infrared` |
+| [Haier AC v1.0 (By xMasterX)](https://github.com/xMasterX/flipper_ac) | `Infrared/AC` |
+| [Haier AC YR-HE2 v2.0 (By Marcopiiit)](https://github.com/skylovervibecoder/Flipper-Zero-Haier-AC) | `Infrared/AC` |
 | [HAM v0.7 (By lumen-rot & AzureSky)](https://github.com/AzureSky/flipper-ham) - Keyboard/mouse activity simulator | `USB` |
 | [Ham Cram v1.0 (By NicPWNs)](https://github.com/NicPWNs/HamCram) - Amateur radio exam practice | `Tools/Educational` |
 | [Ham Scanner v1.1 (By Clawzman)](https://github.com/Clawzman/Flipper-HAM-Scanner) | `Sub-GHz` |
@@ -964,8 +965,8 @@ This software is for experimental purposes only and is not meant for any illegal
 | [HEX Viewer v2.0 (By QtRoS)](https://github.com/QtRoS/flipperzero-firmware) | `Tools` |
 | [HID Exfil v1.0 (By barkandbite)](https://github.com/barkandbite/flipper_suite) | `USB` |
 | [HID File Transfer v1.0 (By Kavakuo)](https://github.com/Kavakuo/HID-File-Transfer) | `USB` |
-| [Hitachi AC Remote v1.1 (By dogtopus)](https://github.com/dogtopus/flipperzero-hitachi-ac-remote) | `Infrared` |
-| [HTW AC Remote v1.2 (By sokogen)](https://github.com/sokogen/flipperzero-htw-ac-remote) | `Infrared` |
+| [Hitachi AC Remote v1.1 (By dogtopus)](https://github.com/dogtopus/flipperzero-hitachi-ac-remote) | `Infrared/AC` |
+| [HTW AC Remote v1.2 (By sokogen)](https://github.com/sokogen/flipperzero-htw-ac-remote) | `Infrared/AC` |
 | [HyperFocus Calc v0.1.4 (By Endika)](https://github.com/Endika/flipper-hyper-focus-calc) - Hyperfocal distance calculator | `Tools` |
 | [I2C BMS Reader v0.4 (By gazirov)](https://github.com/gazirov/battery_reader) `Req: TI BQ30/BQ40 controllers` | `GPIO` |
 | [I2C Explorer v0.9 (By 4mb3rz)](https://github.com/4mb3rz/Flipper-I2C-Explorer) | `GPIO` |
@@ -1009,8 +1010,8 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Joycon v1.0 (By ccyyturralde)](https://github.com/ccyyturralde/Flipper-Zero-Joycon) | `USB` |
 | [K2 RFID v1.0 (By mitchsurp)](https://github.com/mitchsurp/K2-RFID-Flipper) - Creality filament tag manager | `RFID` |
 | [Karl Eido v0.1 (By fgreil)](https://github.com/fgreil/mitzi-karl-eido) - Interactive kaleidoscope display | `Media` |
-| [Kelon AC v1.0 (By xMasterX)](https://github.com/xMasterX/all-the-plugins) | `Infrared` |
-| [Kelvinator AC v1.0 (By xMasterX)](https://github.com/xMasterX/all-the-plugins) | `Infrared` |
+| [Kelon AC v1.0 (By xMasterX)](https://github.com/xMasterX/all-the-plugins) | `Infrared/AC` |
+| [Kelvinator AC v1.0 (By xMasterX)](https://github.com/xMasterX/all-the-plugins) | `Infrared/AC` |
 | [Key Copier v1.5 (By zinongli)](https://github.com/zinongli/KeyCopier) | `Tools` |
 | [Key Copier Italia v1.0 (By Torron / Maranello89)](https://github.com/Maranello89/KeyCopier-Italia) | `Tools` |
 | [Key Wizard v1.3 (By Vazgen Grigoryan)](https://github.com/vazgen3201/flipper-key-wizard) - RFID/NFC/iButton automatic identification | `RFID` |
@@ -1035,7 +1036,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [LED Ring & Matrix Studio v0.1 (By xfwluna)](https://github.com/xfwluna/led_ring_matrix_studio) `Req: WS2812B / SK6812 NeoPixel` | `GPIO` |
 | [LEGO Dimensions Toy Pad v0.5 (By SegerEnd)](https://github.com/SegerEnd/Flipper-Zero-LD-Toypad-Emulator) | `USB` |
 | [Letter Beacon v1.0 (By nmrr)](https://github.com/nmrr/flipperzero-rfidbeacon) - RFID/NFC Morse code beacon | `RFID` |
-| [LG AC v1.0 (By xMasterX)](https://github.com/xMasterX/flipper_ac) | `Infrared` |
+| [LG AC v1.0 (By xMasterX)](https://github.com/xMasterX/flipper_ac) | `Infrared/AC` |
 | [LGT ISP (SWD) v0.7 (By mkrasem / SimonE)](https://github.com/mkrasem/flipper_lgt_isp) `Req: LGT8F328P` | `GPIO` |
 | [LIDAR Emulator v0.2 (By regaly)](https://github.com/regaly/flipperzero-lidar_emulator) | `Infrared` |
 | [Lightmeter v1.3 (By oleksiikutuzov)](https://github.com/oleksiikutuzov/flipperzero-lightmeter) - Ambient light meter `Req: BH1750/MAX44009` | `GPIO/Sensors` |
@@ -1075,19 +1076,19 @@ This software is for experimental purposes only and is not meant for any illegal
 | [MH-Z19 CO2 Sensor v0.2 (By meshchaninov)](https://github.com/meshchaninov/flipper-zero-mh-z19) `Req: MH-Z19 CO₂ sensor` | `GPIO/Sensors` |
 | [MH-Z19 UART (By skotopes)](https://github.com/skotopes/flipperzero_mhz19_uart) - CO2 sensor reader `Req: MH-Z19 CO₂ sensor` | `GPIO/Sensors` |
 | [Mi Band NFC Writer v1.0 (By LucaTomei)](https://github.com/LucaTomei/flipper-miband-nfc-writer) | `NFC` |
-| [Midea AC v1.0 (By xMasterX)](https://github.com/xMasterX/flipper_ac) | `Infrared` |
-| [Midea AC (Full) v1.0 (By xMasterX)](https://github.com/xMasterX/all-the-plugins) | `Infrared` |
-| [Midea AC Remote v1.0 (By xakep666)](https://github.com/xakep666/flipperzero-midea-ac-remote) | `Infrared` |
+| [Midea AC v1.0 (By xMasterX)](https://github.com/xMasterX/flipper_ac) | `Infrared/AC` |
+| [Midea AC (Full) v1.0 (By xMasterX)](https://github.com/xMasterX/all-the-plugins) | `Infrared/AC` |
+| [Midea AC Remote v1.0 (By xakep666)](https://github.com/xakep666/flipperzero-midea-ac-remote) | `Infrared/AC` |
 | [MIDI Ocarina v0.1 (By crackerjacques)](https://github.com/crackerjacques/Flipper_Zero_MIDI_Ocarina) | `Media` |
 | [MIDI Player v0.2 (By Aspenini)](https://github.com/Aspenini/Flipper-Zero-MIDI-Player) | `Media` |
 | [MIDI RX v0.1 (By crackerjacques)](https://github.com/crackerjacques/flipper_zero_midi_rx) - Receives incoming MIDI | `Media` |
 | [Miele Scout RX2 v1.0 (By kallevaravas)](https://github.com/kallevaravas/flipper-miele-scout) - Robot vacuum infrared remote | `Infrared` |
 | [Mifare Fuzzer v1.5 (By spheeere98)](https://github.com/spheeere98/mifare_fuzzer) | `NFC` |
 | [Minka-Aire Remote v1.0 (By Jon-Eric)](https://github.com/jon-eric/flipperzero-minka-aire) - Ceiling fan and light remote | `Sub-GHz` |
-| [Mitsubishi AC (Full) v1.0 (By xMasterX)](https://github.com/xMasterX/all-the-plugins) | `Infrared` |
-| [Mitsubishi AC (New) v1.0 (By Str4ch)](https://github.com/Str4ch/flipperzero-mitsubishi-ac-remote-new-protocol) | `Infrared` |
-| [MitsuHeavy AC v1.0 (By xMasterX)](https://github.com/xMasterX/flipper_ac) | `Infrared` |
-| [Mitsubishi AC Remote v1.0 (By achistyakov)](https://github.com/achistyakov/flipperzero-mitsubishi-ac-remote) | `Infrared` |
+| [Mitsubishi AC (Full) v1.0 (By xMasterX)](https://github.com/xMasterX/all-the-plugins) | `Infrared/AC` |
+| [Mitsubishi AC (New) v1.0 (By Str4ch)](https://github.com/Str4ch/flipperzero-mitsubishi-ac-remote-new-protocol) | `Infrared/AC` |
+| [MitsuHeavy AC v1.0 (By xMasterX)](https://github.com/xMasterX/flipper_ac) | `Infrared/AC` |
+| [Mitsubishi AC Remote v1.0 (By achistyakov)](https://github.com/achistyakov/flipperzero-mitsubishi-ac-remote) | `Infrared/AC` |
 | [Mitzi Type Aid Demo v0.1 (By fgreil)](https://github.com/fgreil/mitzi-tyaid) - Assistive typing demo | `Tools` |
 | [MiZip Balance Editor v1.0 (By teohumeau)](https://github.com/teohumeau/MiZipBalanceEditor) | `NFC` |
 | [MODBUS v1.1.3.1 (By ElectronicCats)](https://github.com/ElectronicCats/flipper-rs485modbus) `Req: Modbus By ElectronicCats` | `GPIO` |
@@ -1117,7 +1118,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Mx2125 Step Counter v1.0 (By 47lecoste a.k.a. grugnoymeme)](https://github.com/grugnoymeme/flipperzero-stepcounter-fap) | `GPIO` |
 | [Name Changer (By ESurge)](https://github.com/RogueMaster/flipperzero-firmware-wPlugins/pull/488) | `Settings` |
 | [Nearby Files v1.7 (By Stichoza)](https://github.com/Stichoza/flipper-nearby-files) | `GPIO/GPS` |
-| [Neoclima AC v1.0 (By xMasterX)](https://github.com/xMasterX/flipper_ac) | `Infrared` |
+| [Neoclima AC v1.0 (By xMasterX)](https://github.com/xMasterX/flipper_ac) | `Infrared/AC` |
 | [NeRD EACS v0.1 (By UberGuidoZ)](https://github.com/UberGuidoZ/Flipper/blob/main/Applications/UberGuidoZ/NeRD_Command_Flipper) `Req: ESP32-S3` - Apple Erase All Trigger | `Bluetooth` |
 | [NestBridge v1.0 (By Bibfortuna5057)](https://github.com/Bibfortuna5057/NestBridge-Flipper) `Req: Nest Gen 2 Thermostat` | `GPIO` |
 | [Netflix TV Remote v0.1 (By ablaran)](https://github.com/ablaran/NetflixTvRemote) | `Infrared` |
@@ -1171,7 +1172,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Oscilloscope v0.4 (By anfractuosity)](https://github.com/anfractuosity/flipperscope) | `GPIO` |
 | [OSM Logger GPS v0.15 (By simongrossi)](https://github.com/simongrossi/flipperzero-osm-logger-gps) | `GPIO` |
 | [Pack Track v1.0 (By thecoolguy2001)](https://github.com/thecoolguy2001/flipper-pack-track) - Parcel shipment tracker `Req: ESP32 / WiFi DevBoard` | `GPIO/ESP32` |
-| [Panasonic AC v1.0 (By xMasterX)](https://github.com/xMasterX/flipper_ac) | `Infrared` |
+| [Panasonic AC v1.0 (By xMasterX)](https://github.com/xMasterX/flipper_ac) | `Infrared/AC` |
 | [Paranoia WIP v0.2 (By C0d3-5t3w)](https://github.com/C0d3-5t3w/flipper-paranoia) - RF/NFC/IR activity scanner | `Tools` |
 | [Part 107 Flashcards v1.5 (By LordMoldy)](https://github.com/LordMoldy/part107-flashcards) - FAA Part 107 drone exam study | `Tools/Educational` |
 | [Password Generator v1.4 (By anakod)](https://github.com/anakod/flipper_passgen) | `Tools` |
@@ -1253,8 +1254,8 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Rubiks Cube Timer v0.0.2 (By KHOPAN)](https://github.com/KHOPAN/Cuber-Zero) | `Tools` |
 | [SaFlip v0.1 (By aaronjamt)](https://github.com/aaronjamt/saflip) - Saflok credential tools | `NFC` |
 | [SAM (By Unknown)](https://github.com/ctoth/SAM) - Retro speech synthesizer | `Media` |
-| [Samsung AC (Full) v1.0 (By xMasterX)](https://github.com/xMasterX/all-the-plugins) | `Infrared` |
-| [Samsung AC Remote v1.0 (By dappermint)](https://github.com/dappermint/samsung-ac-remote-flipper-app) | `Infrared` |
+| [Samsung AC (Full) v1.0 (By xMasterX)](https://github.com/xMasterX/all-the-plugins) | `Infrared/AC` |
+| [Samsung AC Remote v1.0 (By dappermint)](https://github.com/dappermint/samsung-ac-remote-flipper-app) | `Infrared/AC` |
 | [San Morse v1.0.1 (By sanjorgek)](https://github.com/sanjorgek/san-morse-flipper) - Morse code practice guide | `Tools` |
 | [SD Card Mounter v0.1 (By Aaronjamt)](https://github.com/aaronjamt/flipperzero-sd-mounter) | `USB` |
 | [SD Info v0.1 (By Sladkisnovraper)](https://github.com/Sladkisnovraper/SD-Info-For-Flipper-Zero) | `Tools` |
@@ -1339,7 +1340,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Talk Timer v1.0 (By Manoah Ruiz Rodriguez)](https://github.com/Mableton/talk_timer) - Timed presentation clicker | `Tools` |
 | [TamaConnect v1.0 (By s2013p)](https://github.com/s2013p/TamaConnect) - Tamagotchi infrared interactions | `Infrared` |
 | [Tasks v1.3 (By MadLadSquad)](https://github.com/MadLadSquad/FlipperTasks) | `Tools` |
-| [TCL AC v1.0 (By xMasterX)](https://github.com/xMasterX/flipper_ac) | `Infrared` |
+| [TCL AC v1.0 (By xMasterX)](https://github.com/xMasterX/flipper_ac) | `Infrared/AC` |
 | [Tea Timer v1.0 (By igordanilov)](https://github.com/polarikus/FlipperZero-TeaTimer) | `Tools` |
 | [Telecrane Control v1.1 (By nmatt0 & xMasterX)](https://github.com/nmatt0/telecrane-contol) | `Sub-GHz` |
 | [Telemeter v1.1 (By alaviation)](https://github.com/alaviation/flipper-telemeter) - Light-to-sound distance calculator | `Tools` |
@@ -1363,7 +1364,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Tone Generator v1.0 (By GEMISIS)](https://github.com/GEMISIS/tone_gen) | `Tools` |
 | [Tone TX v1.1 (By Marcopiiit)](https://github.com/skylovervibecoder/Flipper-Zero-Tone-TX) | `Sub-GHz` |
 | [TonUINO Writer v2.0 (By Bastelsaal)](https://github.com/Bastelsaal/tonuino-flipper-zero) | `NFC` |
-| [Toshiba AC v1.0 (By xMasterX)](https://github.com/xMasterX/flipper_ac) | `Infrared` |
+| [Toshiba AC v1.0 (By xMasterX)](https://github.com/xMasterX/flipper_ac) | `Infrared/AC` |
 | [TPMS Bridge v1.1 (By VishovVladimir)](https://github.com/VishovVladimir/flipper-zero-tpms) | `Sub-GHz` |
 | [TPMS Editor v4.5.5 (By teiksef)](https://github.com/teiksef/TPMS-Editor-TxF) | `Sub-GHz` |
 | [TPMS Reader v2.0 (By wosk)](https://github.com/wosk/flipperzero-tpms) | `Sub-GHz` |

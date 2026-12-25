@@ -15,7 +15,7 @@ App(
             ],
         ),
     ],
-    fap_category="Infrared",
+    fap_category="Infrared/AC",
     fap_author="achistyakov",
     fap_weburl="https://github.com/achistyakov/flipperzero-mitsubishi-ac-remote",
     fap_version="1.0",

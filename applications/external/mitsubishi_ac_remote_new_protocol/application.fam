@@ -16,7 +16,7 @@ App(
             ],
         ),
     ],
-    fap_category="Infrared",
+    fap_category="Infrared/AC",
     fap_author="Str4ch",
     fap_weburl="https://github.com/Str4ch/flipperzero-mitsubishi-ac-remote-new-protocol",
     fap_version="1.0",

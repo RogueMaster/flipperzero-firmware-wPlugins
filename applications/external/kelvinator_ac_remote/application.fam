@@ -8,7 +8,7 @@ App(
     fap_icon="kelvinator_ac_remote.png",
     sources=["*.c*", "!tests"],
     fap_libs=["infrared"],
-    fap_category="Infrared",
+    fap_category="Infrared/AC",
     fap_author="xMasterX",
     fap_weburl="https://github.com/xMasterX/all-the-plugins/tree/213baa6e872d1db597a25d2c16e81406e9634440/non_catalog_apps/kelvinator_ac_remote",
     fap_version="1.0",

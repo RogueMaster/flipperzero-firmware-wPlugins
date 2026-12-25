@@ -8,7 +8,7 @@ App(
     fap_icon="tcl_ac_remote.png",
     fap_libs=["infrared"],
     sources=["*.c*", "!tests"],
-    fap_category="Infrared",
+    fap_category="Infrared/AC",
     fap_author="xMasterX",
     fap_weburl="https://github.com/xMasterX/flipper_ac",
     fap_version="1.0",

@@ -7,7 +7,7 @@ App(
     stack_size=3 * 1024,
     fap_icon="fujitsu_general_remote.png",
     fap_icon_assets="images",
-    fap_category="Infrared",
+    fap_category="Infrared/AC",
     fap_author="Z. Nikolov",
     fap_weburl="https://github.com/j-stud-res/flipper-ac-fujitsu-general-remote",
     fap_version="1.0",

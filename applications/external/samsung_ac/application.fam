@@ -16,7 +16,7 @@ App(
             ],
         ),
     ],
-    fap_category="Infrared",
+    fap_category="Infrared/AC",
     fap_author="dappermint",
     fap_weburl="https://github.com/dappermint/samsung-ac-remote-flipper-app",
     fap_version="1.0",

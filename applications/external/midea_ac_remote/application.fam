@@ -15,7 +15,7 @@ App(
             ],
         ),
     ],
-    fap_category="Infrared",
+    fap_category="Infrared/AC",
     fap_author="xakep666",
     fap_weburl="https://github.com/xakep666/flipperzero-midea-ac-remote",
     fap_version="1.0",
