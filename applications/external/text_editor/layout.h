@@ -5,7 +5,7 @@
 #include "document.h"
 
 #define LAYOUT_COLUMNS 20u
-#define LAYOUT_TAB 4u
+#define LAYOUT_TAB     4u
 
 typedef enum {
     LayoutCharText, // Символ, который можно показать: ASCII или кириллица

@@ -39,4 +39,3 @@ RadioResult radio_read_meter(
     RadioProgress progress,
     void* ctx,
     RadioReading* out);
-

@@ -108,8 +108,8 @@ static void timer_clock_draw_callback(Canvas* canvas, void* ctx) {
     canvas_draw_str(canvas, 4, 12, title);
 
     uint32_t display_sec = (app->mode == TimerModeCountdown) ?
-        (app->is_editing ? app->preset_seconds : app->countdown_seconds) :
-        app->stopwatch_seconds;
+                               (app->is_editing ? app->preset_seconds : app->countdown_seconds) :
+                               app->stopwatch_seconds;
 
     uint8_t h = 0, m = 0, s = 0;
     timer_clock_split_hms(display_sec, &h, &m, &s);
@@ -129,9 +129,12 @@ static void timer_clock_draw_callback(Canvas* canvas, void* ctx) {
     const uint8_t c2_x = 72;
     const uint8_t s_x = 82;
 
-    bool edit_h = app->is_editing && (app->mode == TimerModeCountdown) && (app->edit_field == EditFieldHours);
-    bool edit_m = app->is_editing && (app->mode == TimerModeCountdown) && (app->edit_field == EditFieldMinutes);
-    bool edit_s = app->is_editing && (app->mode == TimerModeCountdown) && (app->edit_field == EditFieldSeconds);
+    bool edit_h = app->is_editing && (app->mode == TimerModeCountdown) &&
+                  (app->edit_field == EditFieldHours);
+    bool edit_m = app->is_editing && (app->mode == TimerModeCountdown) &&
+                  (app->edit_field == EditFieldMinutes);
+    bool edit_s = app->is_editing && (app->mode == TimerModeCountdown) &&
+                  (app->edit_field == EditFieldSeconds);
 
     draw_editable_segment(canvas, h_x, y, seg_w, seg_h, h_buf, edit_h);
     canvas_draw_str(canvas, c1_x, y, ":");
@@ -260,7 +263,8 @@ int32_t timer_clock_app(void* p) {
                 case InputKeyLeft:
                 case InputKeyRight:
                     if(!app->running) {
-                        app->mode = (app->mode == TimerModeCountdown) ? TimerModeStopwatch : TimerModeCountdown;
+                        app->mode = (app->mode == TimerModeCountdown) ? TimerModeStopwatch :
+                                                                        TimerModeCountdown;
                         app->alert_active = false;
                     }
                     break;

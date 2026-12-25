@@ -32,11 +32,11 @@
 #define BITCHAT_CONFIG_PATH  APP_DATA_PATH("config.txt")
 #define BITCHAT_PRESETS_PATH APP_DATA_PATH("presets.txt")
 
-#define MAX_CHAT_MSGS          32
-#define MAX_MSG_TEXT           160
-#define MAX_PEERS              16
-#define MAX_NOISE_SESSIONS     6
-#define UART_RING_SIZE         128
+#define MAX_CHAT_MSGS      32
+#define MAX_MSG_TEXT       160
+#define MAX_PEERS          16
+#define MAX_NOISE_SESSIONS 6
+#define UART_RING_SIZE     128
 
 /* Incoming message alert sequences (Flipper Stock RECORD_NOTIFICATION) */
 static const NotificationSequence k_seq_alert_all = {
@@ -325,7 +325,8 @@ static void config_load_or_init(BitchatApp* app) {
 static uint64_t app_now_ms(const BitchatApp* app) {
     uint32_t rtc = furi_hal_rtc_get_timestamp();
     uint32_t tick_freq = furi_kernel_get_tick_frequency();
-    uint64_t sub_ms = tick_freq ? (((uint64_t)furi_get_tick() * 1000ULL / tick_freq) % 1000ULL) : 0ULL;
+    uint64_t sub_ms = tick_freq ? (((uint64_t)furi_get_tick() * 1000ULL / tick_freq) % 1000ULL) :
+                                  0ULL;
     return bitchat_clock_now_ms(rtc, app->clock_offset_ms) + sub_ms;
 }
 
@@ -418,11 +419,7 @@ static PeerEntry* upsert_peer(
     p->last_seen_ms = now_ms;
 
     size_t pc = count_peers(app);
-    with_view_model(
-        app->chat_view,
-        ChatViewModel * m,
-        { m->peer_count = pc; },
-        true);
+    with_view_model(app->chat_view, ChatViewModel * m, { m->peer_count = pc; }, true);
     return p;
 }
 
@@ -431,11 +428,7 @@ static void remove_peer(BitchatApp* app, const uint8_t peer_id[BITCHAT_PEER_ID_S
     if(p) {
         p->used = false;
         size_t pc = count_peers(app);
-        with_view_model(
-            app->chat_view,
-            ChatViewModel * m,
-            { m->peer_count = pc; },
-            true);
+        with_view_model(app->chat_view, ChatViewModel * m, { m->peer_count = pc; }, true);
     }
 }
 
@@ -487,9 +480,8 @@ static void worker_send_leave(BitchatApp* app) {
     }
 }
 
-static NoisePeerSession* noise_find_session(
-    BitchatApp* app,
-    const uint8_t peer_id[BITCHAT_PEER_ID_SIZE]) {
+static NoisePeerSession*
+    noise_find_session(BitchatApp* app, const uint8_t peer_id[BITCHAT_PEER_ID_SIZE]) {
     for(size_t i = 0; i < MAX_NOISE_SESSIONS; i++) {
         if(app->noise_sessions[i].used &&
            memcmp(app->noise_sessions[i].peer_id, peer_id, BITCHAT_PEER_ID_SIZE) == 0) {
@@ -532,9 +524,8 @@ static NoisePeerSession* noise_alloc_session(
     return s;
 }
 
-static NoiseSessState noise_get_peer_state(
-    const BitchatApp* app,
-    const uint8_t peer_id[BITCHAT_PEER_ID_SIZE]) {
+static NoiseSessState
+    noise_get_peer_state(const BitchatApp* app, const uint8_t peer_id[BITCHAT_PEER_ID_SIZE]) {
     for(size_t i = 0; i < MAX_NOISE_SESSIONS; i++) {
         if(app->noise_sessions[i].used &&
            memcmp(app->noise_sessions[i].peer_id, peer_id, BITCHAT_PEER_ID_SIZE) == 0) {
@@ -545,7 +536,8 @@ static NoiseSessState noise_get_peer_state(
 }
 
 static void sync_dm_target_to_view(BitchatApp* app) {
-    NoiseSessState st = app->dm_active ? noise_get_peer_state(app, app->dm_peer_id) : NoiseSessNone;
+    NoiseSessState st = app->dm_active ? noise_get_peer_state(app, app->dm_peer_id) :
+                                         NoiseSessNone;
     with_view_model(
         app->chat_view,
         ChatViewModel * m,
@@ -570,10 +562,8 @@ static void format_peer_name(
     }
 }
 
-static void worker_send_encrypted_dm_now(
-    BitchatApp* app,
-    NoisePeerSession* sess,
-    const char* text) {
+static void
+    worker_send_encrypted_dm_now(BitchatApp* app, NoisePeerSession* sess, const char* text) {
     if(!sess || sess->state != NoiseSessEstablished || !text || text[0] == '\0') return;
 
     uint8_t rnd[4];
@@ -641,22 +631,18 @@ static void worker_send_message(BitchatApp* app, const char* text) {
         uint8_t e_rng[X25519_KEY_SIZE];
         furi_hal_random_fill_buf(e_rng, sizeof(e_rng));
         bc_noise_hs_init(
-            &sess->hs,
-            BcNoiseRoleInitiator,
-            app->identity.noise_priv,
-            app->identity.noise_pub);
+            &sess->hs, BcNoiseRoleInitiator, app->identity.noise_priv, app->identity.noise_pub);
         size_t m1_len = 0;
         bool ok = bc_noise_hs_write_msg(
             &sess->hs, e_rng, NULL, 0, app->noise_hs_buf, sizeof(app->noise_hs_buf), &m1_len);
         memset(e_rng, 0, sizeof(e_rng));
-        if(ok &&
-           bitchat_build_noise_handshake(
-               &app->identity,
-               sess->peer_id,
-               app_next_tx_ts_ms(app),
-               app->noise_hs_buf,
-               m1_len,
-               &app->tx_pkt)) {
+        if(ok && bitchat_build_noise_handshake(
+                     &app->identity,
+                     sess->peer_id,
+                     app_next_tx_ts_ms(app),
+                     app->noise_hs_buf,
+                     m1_len,
+                     &app->tx_pkt)) {
             sess->state = NoiseSessHandshaking;
             bitchat_dedup_check_and_add(&app->dedup, &app->tx_pkt);
             worker_send_packet(app, &app->tx_pkt);
@@ -687,10 +673,7 @@ static void worker_handle_noise_handshake(BitchatApp* app, const BitchatPacket* 
         bc_noise_cipher_clear(&sess->send_cipher);
         bc_noise_cipher_clear(&sess->recv_cipher);
         bc_noise_hs_init(
-            &sess->hs,
-            BcNoiseRoleResponder,
-            app->identity.noise_priv,
-            app->identity.noise_pub);
+            &sess->hs, BcNoiseRoleResponder, app->identity.noise_priv, app->identity.noise_pub);
         sess->state = NoiseSessHandshaking;
 
         if(!bc_noise_hs_read_msg(
@@ -712,14 +695,13 @@ static void worker_handle_noise_handshake(BitchatApp* app, const BitchatPacket* 
         bool ok = bc_noise_hs_write_msg(
             &sess->hs, e_rng, NULL, 0, app->noise_hs_buf, sizeof(app->noise_hs_buf), &m2_len);
         memset(e_rng, 0, sizeof(e_rng));
-        if(ok &&
-           bitchat_build_noise_handshake(
-               &app->identity,
-               sess->peer_id,
-               app_next_tx_ts_ms(app),
-               app->noise_hs_buf,
-               m2_len,
-               &app->tx_pkt)) {
+        if(ok && bitchat_build_noise_handshake(
+                     &app->identity,
+                     sess->peer_id,
+                     app_next_tx_ts_ms(app),
+                     app->noise_hs_buf,
+                     m2_len,
+                     &app->tx_pkt)) {
             bitchat_dedup_check_and_add(&app->dedup, &app->tx_pkt);
             worker_send_packet(app, &app->tx_pkt);
         }
@@ -869,11 +851,7 @@ static void worker_handle_nonfrag_packet(BitchatApp* app, const BitchatPacket* p
         app->clock_synced = true;
         app->last_tx_ts_ms = 0;
         config_save(app);
-        with_view_model(
-            app->chat_view,
-            ChatViewModel * m,
-            { m->clock_synced = true; },
-            true);
+        with_view_model(app->chat_view, ChatViewModel * m, { m->clock_synced = true; }, true);
         need_reannounce = true;
     }
 
@@ -919,11 +897,7 @@ static void worker_handle_nonfrag_packet(BitchatApp* app, const BitchatPacket* p
             snprintf(sender_name, sizeof(sender_name), "%s", p->nickname);
         } else {
             snprintf(
-                sender_name,
-                sizeof(sender_name),
-                "%02x%02x",
-                pkt->sender_id[0],
-                pkt->sender_id[1]);
+                sender_name, sizeof(sender_name), "%02x%02x", pkt->sender_id[0], pkt->sender_id[1]);
         }
 
         char text[MAX_MSG_TEXT + 1];
@@ -986,10 +960,8 @@ static void worker_handle_decoded_packet(BitchatApp* app, const BitchatPacket* p
  * External Keyboard Hardware (I2C CardKB 0x5F + GPIO UART 115200 8N1)
  * ========================================================================= */
 
-static void uart_rx_isr_cb(
-    FuriHalSerialHandle* handle,
-    FuriHalSerialRxEvent event,
-    void* context) {
+static void
+    uart_rx_isr_cb(FuriHalSerialHandle* handle, FuriHalSerialRxEvent event, void* context) {
     BitchatApp* app = (BitchatApp*)context;
     if(event == FuriHalSerialRxEventData) {
         while(furi_hal_serial_async_rx_available(handle)) {
@@ -1038,9 +1010,7 @@ static void handle_kbd_event(BitchatApp* app, BitchatKbdEvent ev, const char* su
         with_view_model(
             app->chat_view,
             ChatViewModel * m,
-            {
-                memcpy(m->compose, app->kbd_state.buf, sizeof(m->compose));
-            },
+            { memcpy(m->compose, app->kbd_state.buf, sizeof(m->compose)); },
             true);
     } else if(ev == BitchatKbdEventSubmit) {
         with_view_model(
@@ -1074,8 +1044,13 @@ static void handle_kbd_event(BitchatApp* app, BitchatKbdEvent ev, const char* su
             ChatViewModel * m,
             {
                 if(m->preset_count > 0) {
-                    m->preset_idx = (m->preset_idx == 0) ? (m->preset_count - 1) : (m->preset_idx - 1);
-                    snprintf(m->active_preset, sizeof(m->active_preset), "%s", app->presets.items[m->preset_idx]);
+                    m->preset_idx = (m->preset_idx == 0) ? (m->preset_count - 1) :
+                                                           (m->preset_idx - 1);
+                    snprintf(
+                        m->active_preset,
+                        sizeof(m->active_preset),
+                        "%s",
+                        app->presets.items[m->preset_idx]);
                 }
             },
             true);
@@ -1086,7 +1061,11 @@ static void handle_kbd_event(BitchatApp* app, BitchatKbdEvent ev, const char* su
             {
                 if(m->preset_count > 0) {
                     m->preset_idx = (m->preset_idx + 1) % m->preset_count;
-                    snprintf(m->active_preset, sizeof(m->active_preset), "%s", app->presets.items[m->preset_idx]);
+                    snprintf(
+                        m->active_preset,
+                        sizeof(m->active_preset),
+                        "%s",
+                        app->presets.items[m->preset_idx]);
                 }
             },
             true);
@@ -1100,15 +1079,16 @@ static void ext_kbd_poll(BitchatApp* app) {
     if(app->cardkb_present || now >= app->cardkb_next_probe_tick) {
         furi_hal_i2c_acquire(&furi_hal_i2c_handle_external);
         if(!app->cardkb_present) {
-            app->cardkb_present =
-                furi_hal_i2c_is_device_ready(&furi_hal_i2c_handle_external, BITCHAT_CARDKB_I2C_ADDR_8BIT, 5);
+            app->cardkb_present = furi_hal_i2c_is_device_ready(
+                &furi_hal_i2c_handle_external, BITCHAT_CARDKB_I2C_ADDR_8BIT, 5);
             if(!app->cardkb_present) {
                 app->cardkb_next_probe_tick = now + furi_ms_to_ticks(2000);
             }
         }
         if(app->cardkb_present) {
             uint8_t key = 0;
-            if(furi_hal_i2c_rx(&furi_hal_i2c_handle_external, BITCHAT_CARDKB_I2C_ADDR_8BIT, &key, 1, 5)) {
+            if(furi_hal_i2c_rx(
+                   &furi_hal_i2c_handle_external, BITCHAT_CARDKB_I2C_ADDR_8BIT, &key, 1, 5)) {
                 if(key != 0) {
                     BitchatKbdEvent ev = bitchat_kbd_feed_cardkb(
                         &app->kbd_state, key, app->kbd_submit, sizeof(app->kbd_submit));
@@ -1130,8 +1110,8 @@ poll_uart:
         uint8_t b = app->uart_ring[app->uart_tail];
         app->uart_tail = (uint8_t)((app->uart_tail + 1) % UART_RING_SIZE);
         if(b == 0x1B) app->uart_esc_tick = now;
-        BitchatKbdEvent ev = bitchat_kbd_feed_uart(
-            &app->kbd_state, b, app->kbd_submit, sizeof(app->kbd_submit));
+        BitchatKbdEvent ev =
+            bitchat_kbd_feed_uart(&app->kbd_state, b, app->kbd_submit, sizeof(app->kbd_submit));
         handle_kbd_event(app, ev, app->kbd_submit);
     }
     if(app->kbd_state.esc_state == BitchatEscSeen &&
@@ -1176,10 +1156,7 @@ static int32_t bitchat_worker_thread(void* context) {
             } else if(ev->type == WorkerEvBleSub) {
                 bitchat_stream_reset(&app->rx_stream);
                 with_view_model(
-                    app->chat_view,
-                    ChatViewModel * m,
-                    { m->ble_subscribed = ev->flag; },
-                    true);
+                    app->chat_view, ChatViewModel * m, { m->ble_subscribed = ev->flag; }, true);
                 if(ev->flag) {
                     worker_send_announce(app);
                     last_announce_tick = furi_get_tick();
@@ -1199,7 +1176,8 @@ static int32_t bitchat_worker_thread(void* context) {
                 if(ev->flag && ev->len >= BITCHAT_PEER_ID_SIZE) {
                     app->dm_active = true;
                     memcpy(app->dm_peer_id, ev->data, BITCHAT_PEER_ID_SIZE);
-                    format_peer_name(app, app->dm_peer_id, app->dm_peer_nick, sizeof(app->dm_peer_nick));
+                    format_peer_name(
+                        app, app->dm_peer_id, app->dm_peer_nick, sizeof(app->dm_peer_nick));
                 } else {
                     app->dm_active = false;
                     app->dm_peer_nick[0] = '\0';
@@ -1215,7 +1193,10 @@ static int32_t bitchat_worker_thread(void* context) {
                     with_view_model(
                         app->chat_view,
                         ChatViewModel * m,
-                        { snprintf(m->self_nick, sizeof(m->self_nick), "%s", app->identity.nickname); },
+                        {
+                            snprintf(
+                                m->self_nick, sizeof(m->self_nick), "%s", app->identity.nickname);
+                        },
                         true);
                     config_save(app);
                     worker_send_announce(app);
@@ -1383,12 +1364,8 @@ static int32_t bitchat_utf8_cp_width(Canvas* canvas, uint32_t cp) {
     return (int32_t)canvas_glyph_width(canvas, (uint16_t)'?');
 }
 
-static int32_t bitchat_draw_utf8_cp(
-    Canvas* canvas,
-    int32_t x,
-    int32_t y,
-    int32_t min_y,
-    uint32_t cp) {
+static int32_t
+    bitchat_draw_utf8_cp(Canvas* canvas, int32_t x, int32_t y, int32_t min_y, uint32_t cp) {
     BitchatGlyphDecomp d;
     if(bitchat_utf8_decompose(cp, &d)) {
         if(d.multi) {
@@ -1515,10 +1492,9 @@ static void chat_draw_cb(Canvas* canvas, void* model) {
     }
     char hdr[48];
     if(m->dm_active) {
-        const char* lock_mark =
-            (m->dm_sess_state == NoiseSessEstablished) ? "*" :
-            (m->dm_sess_state == NoiseSessHandshaking) ? "?" :
-                                                         "";
+        const char* lock_mark = (m->dm_sess_state == NoiseSessEstablished) ? "*" :
+                                (m->dm_sess_state == NoiseSessHandshaking) ? "?" :
+                                                                             "";
         snprintf(
             hdr,
             sizeof(hdr),
@@ -1581,7 +1557,8 @@ static void chat_draw_cb(Canvas* canvas, void* model) {
     }
 }
 
-static void open_text_input(BitchatApp* app, BitchatTextMode mode, const char* header, const char* prefill);
+static void
+    open_text_input(BitchatApp* app, BitchatTextMode mode, const char* header, const char* prefill);
 static void rebuild_main_menu(BitchatApp* app);
 
 static bool chat_input_cb(InputEvent* event, void* context) {
@@ -1611,8 +1588,13 @@ static bool chat_input_cb(InputEvent* event, void* context) {
                 ChatViewModel * m,
                 {
                     if(m->preset_count > 0) {
-                        m->preset_idx = (m->preset_idx == 0) ? (m->preset_count - 1) : (m->preset_idx - 1);
-                        snprintf(m->active_preset, sizeof(m->active_preset), "%s", app->presets.items[m->preset_idx]);
+                        m->preset_idx = (m->preset_idx == 0) ? (m->preset_count - 1) :
+                                                               (m->preset_idx - 1);
+                        snprintf(
+                            m->active_preset,
+                            sizeof(m->active_preset),
+                            "%s",
+                            app->presets.items[m->preset_idx]);
                     }
                 },
                 true);
@@ -1624,7 +1606,11 @@ static bool chat_input_cb(InputEvent* event, void* context) {
                 {
                     if(m->preset_count > 0) {
                         m->preset_idx = (m->preset_idx + 1) % m->preset_count;
-                        snprintf(m->active_preset, sizeof(m->active_preset), "%s", app->presets.items[m->preset_idx]);
+                        snprintf(
+                            m->active_preset,
+                            sizeof(m->active_preset),
+                            "%s",
+                            app->presets.items[m->preset_idx]);
                     }
                 },
                 true);
@@ -1885,7 +1871,8 @@ int32_t bitchat_stock_app(void* p) {
 
     app->text_input = text_input_alloc();
     view_set_previous_callback(text_input_get_view(app->text_input), nav_back_to_chat_cb);
-    view_dispatcher_add_view(app->view_dispatcher, ViewTextInput, text_input_get_view(app->text_input));
+    view_dispatcher_add_view(
+        app->view_dispatcher, ViewTextInput, text_input_get_view(app->text_input));
 
     app->submenu = submenu_alloc();
     rebuild_main_menu(app);
@@ -1894,7 +1881,8 @@ int32_t bitchat_stock_app(void* p) {
 
     app->dm_submenu = submenu_alloc();
     view_set_previous_callback(submenu_get_view(app->dm_submenu), nav_back_to_chat_cb);
-    view_dispatcher_add_view(app->view_dispatcher, ViewDmSelect, submenu_get_view(app->dm_submenu));
+    view_dispatcher_add_view(
+        app->view_dispatcher, ViewDmSelect, submenu_get_view(app->dm_submenu));
 
     app->peers_widget = widget_alloc();
     view_set_previous_callback(widget_get_view(app->peers_widget), nav_back_to_chat_cb);

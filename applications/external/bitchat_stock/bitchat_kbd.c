@@ -21,11 +21,8 @@ void bitchat_kbd_clear(BitchatKbdState* st) {
     reset_utf8(st);
 }
 
-static BitchatKbdEvent handle_common_byte(
-    BitchatKbdState* st,
-    uint8_t byte,
-    char* out_submit,
-    size_t out_submit_cap) {
+static BitchatKbdEvent
+    handle_common_byte(BitchatKbdState* st, uint8_t byte, char* out_submit, size_t out_submit_cap) {
     /* Continue an in-progress multi-byte UTF-8 sequence */
     if(st->utf8_expected > 0) {
         if((byte & 0xC0u) == 0x80u) {

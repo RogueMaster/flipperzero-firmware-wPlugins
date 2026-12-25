@@ -64,25 +64,14 @@
 
 static const uint8_t radio_regs[][2] = {
     {REG_IOCFG0, 0x2E}, /* GDO0 hochohmig, wird nicht gebraucht */
-    {REG_FIFOTHR, 0x49},
-    {REG_PKTCTRL1, 0x00},
-    {REG_FSCTRL1, 0x08},
-    {REG_MDMCFG4, MDMCFG4_2K4},
-    {REG_MDMCFG3, 0x83},
-    {REG_MDMCFG1, 0x00},
-    {REG_MDMCFG0, 0x00},
-    {REG_DEVIATN, 0x15}, /* 5,157 kHz */
+    {REG_FIFOTHR, 0x49},        {REG_PKTCTRL1, 0x00}, {REG_FSCTRL1, 0x08},
+    {REG_MDMCFG4, MDMCFG4_2K4}, {REG_MDMCFG3, 0x83},  {REG_MDMCFG1, 0x00},
+    {REG_MDMCFG0, 0x00},        {REG_DEVIATN, 0x15}, /* 5,157 kHz */
     {REG_MCSM1, 0x0F}, /* nach Empfang in RX bleiben */
     {REG_MCSM0, 0x18}, /* Kalibrierung bei IDLE -> RX/TX */
-    {REG_FOCCFG, 0x1E},
-    {REG_BSCFG, 0x1C},
-    {REG_AGCCTRL2, 0x43},
-    {REG_AGCCTRL1, 0x00},
-    {REG_AGCCTRL0, 0xB2},
-    {REG_FREND1, 0xB6},
-    {REG_FREND0, 0x10},
-    {REG_TEST2, 0x81},
-    {REG_TEST1, 0x35},
+    {REG_FOCCFG, 0x1E},         {REG_BSCFG, 0x1C},    {REG_AGCCTRL2, 0x43},
+    {REG_AGCCTRL1, 0x00},       {REG_AGCCTRL0, 0xB2}, {REG_FREND1, 0xB6},
+    {REG_FREND0, 0x10},         {REG_TEST2, 0x81},    {REG_TEST1, 0x35},
     {REG_TEST0, 0x09},
 };
 
@@ -193,8 +182,7 @@ static RadioResult radio_transmit(
             break;
         }
         uint8_t txbytes = status_read_stable(STAT_TXBYTES);
-        if((txbytes & 0x80) ||
-           (status_read_stable(STAT_MARCSTATE) & 0x1F) == MARC_TX_UNDERFLOW) {
+        if((txbytes & 0x80) || (status_read_stable(STAT_MARCSTATE) & 0x1F) == MARC_TX_UNDERFLOW) {
             /* FIFO leer: Ende der Sendung, wenn die Abfrage drin war */
             if(request_queued) result = RadioOk;
             break;

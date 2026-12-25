@@ -5,22 +5,22 @@
 #define TAG "TextProcessor"
 
 // Кэш чтения: две страницы, чтобы проход через их границу не читал карту на каждом шаге
-#define PAGE_SIZE 512u
+#define PAGE_SIZE  512u
 #define PAGE_COUNT 2u
-#define PAGE_NONE UINT32_MAX
+#define PAGE_NONE  UINT32_MAX
 
 // Буфер добавленных байт выделяется блоками по мере надобности
 #define ADD_BLOCK_SIZE 256u
-#define ADD_BLOCK_MAX 32u // Не более 8 КБ нового текста между сохранениями
+#define ADD_BLOCK_MAX  32u // Не более 8 КБ нового текста между сохранениями
 
 #define PIECES_STEP 32u
-#define PIECES_MAX 512u // Не более 4 КБ на список кусков
+#define PIECES_MAX  512u // Не более 4 КБ на список кусков
 
 // Сколько памяти всегда оставляем системе: нехватка памяти во Flipper - это перезагрузка
 #define HEAP_RESERVE (8u * 1024u)
 
 #define COPY_BUFFER_SIZE 512u
-#define MAX_FILE_SIZE 0x7FFFFFFFu
+#define MAX_FILE_SIZE    0x7FFFFFFFu
 
 typedef struct {
     uint32_t added : 1; // 1 - из буфера добавленных байт, 0 - из файла

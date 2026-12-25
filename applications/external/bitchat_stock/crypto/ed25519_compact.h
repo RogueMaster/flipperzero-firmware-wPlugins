@@ -49,9 +49,7 @@ void bc_sha512_final(BcSha512Ctx* ctx, uint8_t out[SHA512_DIGEST_SIZE]);
 void bc_sha512(const uint8_t* data, size_t len, uint8_t out[SHA512_DIGEST_SIZE]);
 
 /* X25519 (Curve25519 Diffie-Hellman) */
-void bc_x25519_public_key(
-    uint8_t pub[X25519_KEY_SIZE],
-    const uint8_t secret[X25519_KEY_SIZE]);
+void bc_x25519_public_key(uint8_t pub[X25519_KEY_SIZE], const uint8_t secret[X25519_KEY_SIZE]);
 
 /* Returns false if the resulting shared secret is all-zero (low-order peer key). */
 bool bc_x25519_shared_secret(
@@ -60,9 +58,7 @@ bool bc_x25519_shared_secret(
     const uint8_t peer_pub[X25519_KEY_SIZE]);
 
 /* Ed25519 (RFC 8032) */
-void bc_ed25519_public_key(
-    uint8_t pub[ED25519_PUBKEY_SIZE],
-    const uint8_t seed[ED25519_SEED_SIZE]);
+void bc_ed25519_public_key(uint8_t pub[ED25519_PUBKEY_SIZE], const uint8_t seed[ED25519_SEED_SIZE]);
 
 void bc_ed25519_sign(
     uint8_t sig[ED25519_SIG_SIZE],

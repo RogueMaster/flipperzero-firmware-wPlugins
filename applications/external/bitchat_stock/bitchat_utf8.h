@@ -10,21 +10,21 @@ extern "C" {
 
 typedef enum {
     BitchatDiacriticNone = 0,
-    BitchatDiacriticRing,       /* degree/ring above: A-ring, a-ring */
-    BitchatDiacriticUmlaut,     /* diaeresis/umlaut above: A/O/U/E/I/Y */
-    BitchatDiacriticAcute,      /* acute accent above */
-    BitchatDiacriticGrave,      /* grave accent above */
+    BitchatDiacriticRing, /* degree/ring above: A-ring, a-ring */
+    BitchatDiacriticUmlaut, /* diaeresis/umlaut above: A/O/U/E/I/Y */
+    BitchatDiacriticAcute, /* acute accent above */
+    BitchatDiacriticGrave, /* grave accent above */
     BitchatDiacriticCircumflex, /* circumflex above */
-    BitchatDiacriticTilde,      /* tilde above */
-    BitchatDiacriticSlash,      /* diagonal stroke: O-slash, o-slash */
-    BitchatDiacriticCedilla,    /* cedilla below: C-cedilla, c-cedilla */
+    BitchatDiacriticTilde, /* tilde above */
+    BitchatDiacriticSlash, /* diagonal stroke: O-slash, o-slash */
+    BitchatDiacriticCedilla, /* cedilla below: C-cedilla, c-cedilla */
 } BitchatDiacritic;
 
 typedef struct {
-    char base;                  /* Single ASCII base glyph, or '\0' if multi is set */
-    const char* multi;          /* Multi-char ASCII expansion (e.g. "AE", "ae", "ss"), or NULL */
+    char base; /* Single ASCII base glyph, or '\0' if multi is set */
+    const char* multi; /* Multi-char ASCII expansion (e.g. "AE", "ae", "ss"), or NULL */
     BitchatDiacritic diacritic; /* Diacritic overlay drawn relative to base glyph */
-    bool is_upper;              /* True if base glyph is uppercase/tall (7px in FontSecondary) */
+    bool is_upper; /* True if base glyph is uppercase/tall (7px in FontSecondary) */
 } BitchatGlyphDecomp;
 
 /* Decode one UTF-8 codepoint starting at s.

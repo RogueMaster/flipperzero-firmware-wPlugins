@@ -19,8 +19,26 @@ static void put_bit(uint8_t* buf, size_t* pos, bool bit) {
 
 void radian_build_request(uint8_t out[RADIAN_REQUEST_LEN], uint8_t year, uint32_t serial) {
     static const uint8_t preamble[] = {0x50, 0x00, 0x00, 0x00, 0x03, 0xFF, 0xFF, 0xFF, 0xFF};
-    uint8_t msg[19] = {0x13, 0x10, 0x00, 0x45, 0,    0,    0,    0,    0x00, 0x45,
-                       0x20, 0x0A, 0x50, 0x14, 0x00, 0x0A, 0x40, 0,    0};
+    uint8_t msg[19] = {
+        0x13,
+        0x10,
+        0x00,
+        0x45,
+        0,
+        0,
+        0,
+        0,
+        0x00,
+        0x45,
+        0x20,
+        0x0A,
+        0x50,
+        0x14,
+        0x00,
+        0x0A,
+        0x40,
+        0,
+        0};
     msg[4] = year;
     msg[5] = serial >> 16;
     msg[6] = serial >> 8;
@@ -92,12 +110,8 @@ static uint32_t le32(const uint8_t* p) {
     return p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
 }
 
-RadianParseResult radian_parse(
-    const uint8_t* f,
-    size_t len,
-    uint8_t year,
-    uint32_t serial,
-    RadianReading* out) {
+RadianParseResult
+    radian_parse(const uint8_t* f, size_t len, uint8_t year, uint32_t serial, RadianReading* out) {
     memset(out, 0, sizeof(*out));
     /* Laenge steht im ersten Byte, CRC deckt alles davor ab */
     if(len < 49 || f[0] < 49 || f[0] > len) return RadianParseCrc;
@@ -142,4 +156,3 @@ RadianParseResult radian_parse(
     }
     return RadianParseOk;
 }
-

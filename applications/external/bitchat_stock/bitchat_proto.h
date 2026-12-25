@@ -13,9 +13,11 @@ extern "C" {
 /* Bitchat mainnet BLE UUIDs (128-bit, little-endian wire order for STM32WB/GAP) */
 /* Service:        F47B5E2D-4A9E-4C5A-9B3F-8E1D2C3A4B5C */
 /* Characteristic: A1B2C3D4-E5F6-4A5B-8C9D-0E1F2A3B4C5D */
-#define BITCHAT_SVC_UUID_LE     {0x5C, 0x4B, 0x3A, 0x2C, 0x1D, 0x8E, 0x3F, 0x9B,      0x5A, 0x4C, 0x9E, 0x4A, 0x2D, 0x5E, 0x7B, 0xF4}
+#define BITCHAT_SVC_UUID_LE \
+    {0x5C, 0x4B, 0x3A, 0x2C, 0x1D, 0x8E, 0x3F, 0x9B, 0x5A, 0x4C, 0x9E, 0x4A, 0x2D, 0x5E, 0x7B, 0xF4}
 
-#define BITCHAT_CHAR_UUID_LE     {0x5D, 0x4C, 0x3B, 0x2A, 0x1F, 0x0E, 0x9D, 0x8C,      0x5B, 0x4A, 0xF6, 0xE5, 0xD4, 0xC3, 0xB2, 0xA1}
+#define BITCHAT_CHAR_UUID_LE \
+    {0x5D, 0x4C, 0x3B, 0x2A, 0x1F, 0x0E, 0x9D, 0x8C, 0x5B, 0x4A, 0xF6, 0xE5, 0xD4, 0xC3, 0xB2, 0xA1}
 
 /* STM32WB aci_gap_set_discoverable() ADV_IND budget (max 31 bytes):
  *   Flags (3 B) + TX Power Level (3 B) + 128-bit Service UUID (18 B) = 24 B.
@@ -33,9 +35,9 @@ extern "C" {
 #define BITCHAT_SIG_SIZE        64
 #define BITCHAT_TTL_DEFAULT     7
 
-#define BITCHAT_TYPE_ANNOUNCE   0x01
-#define BITCHAT_TYPE_MESSAGE    0x02
-#define BITCHAT_TYPE_LEAVE      0x03
+#define BITCHAT_TYPE_ANNOUNCE        0x01
+#define BITCHAT_TYPE_MESSAGE         0x02
+#define BITCHAT_TYPE_LEAVE           0x03
 #define BITCHAT_TYPE_NOISE_HANDSHAKE 0x10
 #define BITCHAT_TYPE_NOISE_ENCRYPTED 0x11
 #define BITCHAT_TYPE_FRAGMENT        0x20
@@ -54,9 +56,9 @@ extern "C" {
 #define BITCHAT_FLAG_HAS_ROUTE     0x08
 #define BITCHAT_FLAG_IS_RSR        0x10
 
-#define BITCHAT_TLV_NICKNAME    0x01
-#define BITCHAT_TLV_NOISE_PUB   0x02
-#define BITCHAT_TLV_SIGN_PUB    0x03
+#define BITCHAT_TLV_NICKNAME  0x01
+#define BITCHAT_TLV_NOISE_PUB 0x02
+#define BITCHAT_TLV_SIGN_PUB  0x03
 
 #define BITCHAT_MAX_NICKNAME    24
 #define BITCHAT_MAX_PAYLOAD     1024
@@ -67,7 +69,7 @@ extern "C" {
 #define BITCHAT_FRAG_MAX_TOTAL  16
 #define BITCHAT_FRAG_MAX_BUF    2048
 
-#define BITCHAT_DEDUP_SLOTS     64
+#define BITCHAT_DEDUP_SLOTS 64
 
 typedef struct {
     uint8_t version;
@@ -153,20 +155,12 @@ bool bitchat_packet_decode(const uint8_t* data, size_t len, BitchatPacket* out_p
 
 /* Signing & verification (Ed25519 over canonical padded unsigned preimage) */
 bool bitchat_packet_sign(BitchatPacket* pkt, const BitchatIdentity* id);
-bool bitchat_packet_verify(
-    const BitchatPacket* pkt,
-    const uint8_t sign_pub[ED25519_PUBKEY_SIZE]);
+bool bitchat_packet_verify(const BitchatPacket* pkt, const uint8_t sign_pub[ED25519_PUBKEY_SIZE]);
 
 /* ANNOUNCE TLV encode/decode */
-size_t bitchat_announce_encode(
-    const BitchatAnnounce* ann,
-    uint8_t* out,
-    size_t out_cap);
+size_t bitchat_announce_encode(const BitchatAnnounce* ann, uint8_t* out, size_t out_cap);
 
-bool bitchat_announce_decode(
-    const uint8_t* data,
-    size_t len,
-    BitchatAnnounce* out_ann);
+bool bitchat_announce_decode(const uint8_t* data, size_t len, BitchatAnnounce* out_ann);
 
 /* High-level signed packet builders */
 bool bitchat_build_announce(
@@ -180,10 +174,7 @@ bool bitchat_build_message(
     const char* text,
     BitchatPacket* out_pkt);
 
-bool bitchat_build_leave(
-    const BitchatIdentity* id,
-    uint64_t timestamp_ms,
-    BitchatPacket* out_pkt);
+bool bitchat_build_leave(const BitchatIdentity* id, uint64_t timestamp_ms, BitchatPacket* out_pkt);
 
 /* Deduplication ring buffer */
 void bitchat_dedup_init(BitchatDedup* d);
@@ -258,7 +249,6 @@ bool bitchat_clock_observe_peer_ts(
     uint64_t peer_ts_ms,
     int64_t* io_offset_ms);
 
-
 /* Noise XX handshake & encrypted DM packet builders */
 bool bitchat_build_noise_handshake(
     const BitchatIdentity* id,
@@ -292,10 +282,7 @@ bool bitchat_private_msg_decode(
     size_t content_cap);
 
 /* NoisePayload (0x03) delivered receipt encode */
-size_t bitchat_delivered_receipt_encode(
-    const char* msg_id,
-    uint8_t* out,
-    size_t out_cap);
+size_t bitchat_delivered_receipt_encode(const char* msg_id, uint8_t* out, size_t out_cap);
 
 /* Alert modes & persistence helpers */
 typedef enum {

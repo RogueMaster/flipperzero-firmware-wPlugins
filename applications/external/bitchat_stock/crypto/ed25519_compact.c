@@ -149,7 +149,8 @@ void bc_hmac_sha256(
     }
 
     uint8_t pad[64];
-    for(size_t i = 0; i < 64; i++) pad[i] = k_pad[i] ^ 0x36U;
+    for(size_t i = 0; i < 64; i++)
+        pad[i] = k_pad[i] ^ 0x36U;
 
     BcSha256Ctx ctx;
     uint8_t inner[SHA256_DIGEST_SIZE];
@@ -158,7 +159,8 @@ void bc_hmac_sha256(
     if(data && data_len > 0) bc_sha256_update(&ctx, data, data_len);
     bc_sha256_final(&ctx, inner);
 
-    for(size_t i = 0; i < 64; i++) pad[i] = k_pad[i] ^ 0x5cU;
+    for(size_t i = 0; i < 64; i++)
+        pad[i] = k_pad[i] ^ 0x5cU;
     bc_sha256_init(&ctx);
     bc_sha256_update(&ctx, pad, 64);
     bc_sha256_update(&ctx, inner, sizeof(inner));
@@ -336,24 +338,94 @@ static const gf gf0 = {0};
 static const gf gf1 = {1};
 static const gf _121665 = {0xDB41, 1};
 static const gf D = {
-    0x78a3, 0x1359, 0x4dca, 0x75eb, 0xd8ab, 0x4141, 0x0a4d, 0x0070,
-    0xe898, 0x7779, 0x4079, 0x8cc7, 0xfe73, 0x2b6f, 0x6cee, 0x5203,
+    0x78a3,
+    0x1359,
+    0x4dca,
+    0x75eb,
+    0xd8ab,
+    0x4141,
+    0x0a4d,
+    0x0070,
+    0xe898,
+    0x7779,
+    0x4079,
+    0x8cc7,
+    0xfe73,
+    0x2b6f,
+    0x6cee,
+    0x5203,
 };
 static const gf D2 = {
-    0xf159, 0x26b2, 0x9b94, 0xebd6, 0xb156, 0x8283, 0x149a, 0x00e0,
-    0xd130, 0xeef3, 0x80f2, 0x198e, 0xfce7, 0x56df, 0xd9dc, 0x2406,
+    0xf159,
+    0x26b2,
+    0x9b94,
+    0xebd6,
+    0xb156,
+    0x8283,
+    0x149a,
+    0x00e0,
+    0xd130,
+    0xeef3,
+    0x80f2,
+    0x198e,
+    0xfce7,
+    0x56df,
+    0xd9dc,
+    0x2406,
 };
 static const gf X_BASE = {
-    0xd51a, 0x8f25, 0x2d60, 0xc956, 0xa7b2, 0x9525, 0xc760, 0x692c,
-    0xdc5c, 0xfdd6, 0xe231, 0xc0a4, 0x53fe, 0xcd6e, 0x36d3, 0x2169,
+    0xd51a,
+    0x8f25,
+    0x2d60,
+    0xc956,
+    0xa7b2,
+    0x9525,
+    0xc760,
+    0x692c,
+    0xdc5c,
+    0xfdd6,
+    0xe231,
+    0xc0a4,
+    0x53fe,
+    0xcd6e,
+    0x36d3,
+    0x2169,
 };
 static const gf Y_BASE = {
-    0x6658, 0x6666, 0x6666, 0x6666, 0x6666, 0x6666, 0x6666, 0x6666,
-    0x6666, 0x6666, 0x6666, 0x6666, 0x6666, 0x6666, 0x6666, 0x6666,
+    0x6658,
+    0x6666,
+    0x6666,
+    0x6666,
+    0x6666,
+    0x6666,
+    0x6666,
+    0x6666,
+    0x6666,
+    0x6666,
+    0x6666,
+    0x6666,
+    0x6666,
+    0x6666,
+    0x6666,
+    0x6666,
 };
 static const gf I_CONST = {
-    0xa0b0, 0x4a0e, 0x1b27, 0xc4ee, 0xe478, 0xad2f, 0x1806, 0x2f43,
-    0xd7a7, 0x3dfb, 0x0099, 0x2b4d, 0xdf0b, 0x4fc1, 0x2480, 0x2b83,
+    0xa0b0,
+    0x4a0e,
+    0x1b27,
+    0xc4ee,
+    0xe478,
+    0xad2f,
+    0x1806,
+    0x2f43,
+    0xd7a7,
+    0x3dfb,
+    0x0099,
+    0x2b4d,
+    0xdf0b,
+    0x4fc1,
+    0x2480,
+    0x2b83,
 };
 
 static const uint8_t L_ORDER[32] = {
@@ -362,7 +434,8 @@ static const uint8_t L_ORDER[32] = {
 };
 
 static void set25519(gf r, const gf a) {
-    for(int i = 0; i < 16; i++) r[i] = a[i];
+    for(int i = 0; i < 16; i++)
+        r[i] = a[i];
 }
 
 static void car25519(gf o) {
@@ -385,7 +458,8 @@ static void sel25519(gf p, gf q, int b) {
 
 static void pack25519(uint8_t o[32], const gf n) {
     gf m, t;
-    for(int i = 0; i < 16; i++) t[i] = n[i];
+    for(int i = 0; i < 16; i++)
+        t[i] = n[i];
     car25519(t);
     car25519(t);
     car25519(t);
@@ -411,7 +485,8 @@ static int neq25519(const gf a, const gf b) {
     pack25519(c, a);
     pack25519(d, b);
     uint8_t diff = 0;
-    for(int i = 0; i < 32; i++) diff |= (uint8_t)(c[i] ^ d[i]);
+    for(int i = 0; i < 32; i++)
+        diff |= (uint8_t)(c[i] ^ d[i]);
     return diff != 0;
 }
 
@@ -429,23 +504,28 @@ static void unpack25519(gf o, const uint8_t n[32]) {
 }
 
 static void gf_add(gf o, const gf a, const gf b) {
-    for(int i = 0; i < 16; i++) o[i] = a[i] + b[i];
+    for(int i = 0; i < 16; i++)
+        o[i] = a[i] + b[i];
 }
 
 static void gf_sub(gf o, const gf a, const gf b) {
-    for(int i = 0; i < 16; i++) o[i] = a[i] - b[i];
+    for(int i = 0; i < 16; i++)
+        o[i] = a[i] - b[i];
 }
 
 static void gf_mul(gf o, const gf a, const gf b) {
     int64_t t[31];
-    for(int i = 0; i < 31; i++) t[i] = 0;
+    for(int i = 0; i < 31; i++)
+        t[i] = 0;
     for(int i = 0; i < 16; i++) {
         for(int j = 0; j < 16; j++) {
             t[i + j] += a[i] * b[j];
         }
     }
-    for(int i = 0; i < 15; i++) t[i] += 38 * t[i + 16];
-    for(int i = 0; i < 16; i++) o[i] = t[i];
+    for(int i = 0; i < 15; i++)
+        t[i] += 38 * t[i + 16];
+    for(int i = 0; i < 16; i++)
+        o[i] = t[i];
     car25519(o);
     car25519(o);
 }
@@ -456,22 +536,26 @@ static void gf_sqr(gf o, const gf a) {
 
 static void inv25519(gf o, const gf i_in) {
     gf c;
-    for(int a = 0; a < 16; a++) c[a] = i_in[a];
+    for(int a = 0; a < 16; a++)
+        c[a] = i_in[a];
     for(int a = 253; a >= 0; a--) {
         gf_sqr(c, c);
         if(a != 2 && a != 4) gf_mul(c, c, i_in);
     }
-    for(int a = 0; a < 16; a++) o[a] = c[a];
+    for(int a = 0; a < 16; a++)
+        o[a] = c[a];
 }
 
 static void pow2523(gf o, const gf i_in) {
     gf c;
-    for(int a = 0; a < 16; a++) c[a] = i_in[a];
+    for(int a = 0; a < 16; a++)
+        c[a] = i_in[a];
     for(int a = 250; a >= 0; a--) {
         gf_sqr(c, c);
         if(a != 1) gf_mul(c, c, i_in);
     }
-    for(int a = 0; a < 16; a++) o[a] = c[a];
+    for(int a = 0; a < 16; a++)
+        o[a] = c[a];
 }
 
 /* X25519 scalar multiplication with arbitrary u-coordinate (RFC 7748) */
@@ -531,14 +615,13 @@ bool bc_x25519_shared_secret(
     memset(z, 0, sizeof(z));
 
     uint8_t acc = 0;
-    for(size_t i = 0; i < X25519_KEY_SIZE; i++) acc |= out[i];
+    for(size_t i = 0; i < X25519_KEY_SIZE; i++)
+        acc |= out[i];
     return acc != 0;
 }
 
 /* X25519 scalar multiplication with basepoint 9 */
-void bc_x25519_public_key(
-    uint8_t pub[X25519_KEY_SIZE],
-    const uint8_t secret[X25519_KEY_SIZE]) {
+void bc_x25519_public_key(uint8_t pub[X25519_KEY_SIZE], const uint8_t secret[X25519_KEY_SIZE]) {
     static const uint8_t basepoint[X25519_KEY_SIZE] = {9};
     bc_x25519_shared_secret(pub, secret, basepoint);
 }
@@ -568,7 +651,8 @@ static void ed_add(gf p[4], gf q[4]) {
 }
 
 static void ed_cswap(gf p[4], gf q[4], uint8_t b) {
-    for(int i = 0; i < 4; i++) sel25519(p[i], q[i], b);
+    for(int i = 0; i < 4; i++)
+        sel25519(p[i], q[i], b);
 }
 
 static void ed_pack(uint8_t r[32], gf p[4]) {
@@ -631,8 +715,10 @@ static void ed_modL(uint8_t r[32], int64_t x[64]) {
 
 static void ed_reduce(uint8_t r[64]) {
     int64_t x[64];
-    for(int i = 0; i < 64; i++) x[i] = (int64_t)r[i];
-    for(int i = 0; i < 64; i++) r[i] = 0;
+    for(int i = 0; i < 64; i++)
+        x[i] = (int64_t)r[i];
+    for(int i = 0; i < 64; i++)
+        r[i] = 0;
     ed_modL(r, x);
 }
 
@@ -671,9 +757,7 @@ static int ed_unpackneg(gf r[4], const uint8_t p[32]) {
     return 0;
 }
 
-void bc_ed25519_public_key(
-    uint8_t pub[ED25519_PUBKEY_SIZE],
-    const uint8_t seed[ED25519_SEED_SIZE]) {
+void bc_ed25519_public_key(uint8_t pub[ED25519_PUBKEY_SIZE], const uint8_t seed[ED25519_SEED_SIZE]) {
     uint8_t d[64];
     gf p[4];
     bc_sha512(seed, 32, d);
@@ -718,8 +802,10 @@ void bc_ed25519_sign(
     ed_reduce(h);
 
     /* S = (r + h * d[0..31]) mod L */
-    for(int i = 0; i < 64; i++) x[i] = 0;
-    for(int i = 0; i < 32; i++) x[i] = (int64_t)r[i];
+    for(int i = 0; i < 64; i++)
+        x[i] = 0;
+    for(int i = 0; i < 32; i++)
+        x[i] = (int64_t)r[i];
     for(int i = 0; i < 32; i++) {
         for(int j = 0; j < 32; j++) {
             x[i + j] += (int64_t)h[i] * (int64_t)d[j];
@@ -759,6 +845,7 @@ bool bc_ed25519_verify(
     uint8_t check[32];
     ed_pack(check, p);
     uint8_t diff = 0;
-    for(int i = 0; i < 32; i++) diff |= (uint8_t)(check[i] ^ sig[i]);
+    for(int i = 0; i < 32; i++)
+        diff |= (uint8_t)(check[i] ^ sig[i]);
     return diff == 0;
 }

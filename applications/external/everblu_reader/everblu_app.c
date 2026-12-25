@@ -187,12 +187,16 @@ static void show_main(App* app) {
     submenu_reset(app->submenu);
     submenu_set_header(app->submenu, "EverBlu Reader");
     submenu_add_item(app->submenu, L("Auslesen", "Read"), EvRead, menu_callback, app);
-    furi_string_printf(app->text, L("Zaehler: %s", "Meter: %s"), app->has_meter ? app->meter.name : L("anlegen", "set up"));
+    furi_string_printf(
+        app->text,
+        L("Zaehler: %s", "Meter: %s"),
+        app->has_meter ? app->meter.name : L("anlegen", "set up"));
+    submenu_add_item(app->submenu, furi_string_get_cstr(app->text), EvMeters, menu_callback, app);
     submenu_add_item(
-        app->submenu, furi_string_get_cstr(app->text), EvMeters, menu_callback, app);
-    submenu_add_item(app->submenu, L("Frequenzscan", "Frequency scan"), EvScan, menu_callback, app);
+        app->submenu, L("Frequenzscan", "Frequency scan"), EvScan, menu_callback, app);
     submenu_add_item(app->submenu, L("Verlauf", "History"), EvHistory, menu_callback, app);
-    submenu_add_item(app->submenu, L("Sprache: Deutsch", "Language: English"), EvLang, menu_callback, app);
+    submenu_add_item(
+        app->submenu, L("Sprache: Deutsch", "Language: English"), EvLang, menu_callback, app);
     submenu_add_item(app->submenu, "About", EvAbout, menu_callback, app);
     go(app, ScreenMain, ViewMenu);
 }
@@ -204,7 +208,8 @@ static void show_meter_list(App* app) {
     for(size_t i = 0; i < app->names_count; i++)
         submenu_add_item(app->submenu, app->names[i], EvMeterBase + i, menu_callback, app);
     if(app->names_count < METER_LIST_MAX)
-        submenu_add_item(app->submenu, L("+ Neuer Zaehler", "+ New meter"), EvMeterNew, menu_callback, app);
+        submenu_add_item(
+            app->submenu, L("+ Neuer Zaehler", "+ New meter"), EvMeterNew, menu_callback, app);
     go(app, ScreenMeterList, ViewMenu);
 }
 
@@ -289,7 +294,8 @@ static void show_form(App* app, uint8_t selected) {
     variable_item_set_current_value_text(item, text);
 
     item = variable_item_list_add(form, "MHz", FORM_FREQ_COUNT, form_freq_changed, app);
-    int32_t index = ((int32_t)app->edit.frequency - (int32_t)FORM_FREQ_BASE) / (int32_t)FORM_FREQ_STEP;
+    int32_t index =
+        ((int32_t)app->edit.frequency - (int32_t)FORM_FREQ_BASE) / (int32_t)FORM_FREQ_STEP;
     variable_item_set_current_value_index(item, CLAMP(index, FORM_FREQ_COUNT - 1, 0));
     format_freq(text, sizeof(text), app->edit.frequency);
     variable_item_set_current_value_text(item, text);
@@ -318,7 +324,8 @@ static void form_save(App* app) {
         show_message(
             app,
             L("Seriennummer fehlt", "Serial missing"),
-            L("Sie steht auf dem Label:\n15-0202517-123\n(Jahr-Seriennr.-...)", "It is on the label:\n15-0202517-123\n(year-serial-...)"),
+            L("Sie steht auf dem Label:\n15-0202517-123\n(Jahr-Seriennr.-...)",
+              "It is on the label:\n15-0202517-123\n(year-serial-...)"),
             ScreenForm);
         return;
     }
@@ -327,11 +334,19 @@ static void form_save(App* app) {
     bool renamed = !is_new && strcasecmp(app->edit_original, app->edit.name) != 0;
     if((is_new || renamed) && meter_exists(app->storage, app->edit.name)) {
         show_message(
-            app, L("Name vergeben", "Name taken"), L("Es gibt schon einen Zaehler\nmit diesem Namen.", "A meter with this name\nalready exists."), ScreenForm);
+            app,
+            L("Name vergeben", "Name taken"),
+            L("Es gibt schon einen Zaehler\nmit diesem Namen.",
+              "A meter with this name\nalready exists."),
+            ScreenForm);
         return;
     }
     if(!meter_save(app->storage, &app->edit)) {
-        show_message(app, L("Fehler", "Error"), L("Speichern auf SD-Karte\nfehlgeschlagen.", "Saving to SD card\nfailed."), ScreenForm);
+        show_message(
+            app,
+            L("Fehler", "Error"),
+            L("Speichern auf SD-Karte\nfehlgeschlagen.", "Saving to SD card\nfailed."),
+            ScreenForm);
         return;
     }
     if(renamed) {
@@ -354,13 +369,23 @@ static void progress_draw(Canvas* canvas, void* model) {
     canvas_clear(canvas);
     canvas_set_font(canvas, FontPrimary);
     if(m->attempts > 1)
-        snprintf(text, sizeof(text), L("Frequenzscan %u/%u", "Freq scan %u/%u"), m->attempt, m->attempts);
+        snprintf(
+            text,
+            sizeof(text),
+            L("Frequenzscan %u/%u", "Freq scan %u/%u"),
+            m->attempt,
+            m->attempts);
     else
         snprintf(text, sizeof(text), "%s", L("Auslesen", "Reading"));
     canvas_draw_str_aligned(canvas, 64, 2, AlignCenter, AlignTop, text);
     canvas_set_font(canvas, FontSecondary);
     canvas_draw_str_aligned(
-        canvas, 64, 18, AlignCenter, AlignTop, m->cancelling ? L("Abbruch...", "Cancelling...") : phases[m->phase]);
+        canvas,
+        64,
+        18,
+        AlignCenter,
+        AlignTop,
+        m->cancelling ? L("Abbruch...", "Cancelling...") : phases[m->phase]);
     float value = m->phase == RadioPhaseWakeup  ? m->percent * 0.007f :
                   m->phase == RadioPhaseWaitAck ? 0.75f :
                                                   0.85f;
@@ -459,25 +484,37 @@ static void show_error(App* app) {
     case RadioTxForbidden:
         title = L("Senden gesperrt", "TX blocked");
         furi_string_set(
-            app->text, L("433 MHz ist in deiner\nRegion nicht freigegeben\noder Frequenz ungueltig.", "433 MHz is not allowed in\nyour region, or the\nfrequency is invalid."));
+            app->text,
+            L("433 MHz ist in deiner\nRegion nicht freigegeben\noder Frequenz ungueltig.",
+              "433 MHz is not allowed in\nyour region, or the\nfrequency is invalid."));
         break;
     case RadioHardware:
         title = L("Funkmodul", "Radio");
-        furi_string_set(app->text, L("CC1101 reagiert nicht wie\nerwartet. Bitte nochmal.", "CC1101 not responding as\nexpected. Try again."));
+        furi_string_set(
+            app->text,
+            L("CC1101 reagiert nicht wie\nerwartet. Bitte nochmal.",
+              "CC1101 not responding as\nexpected. Try again."));
         break;
     case RadioAckOnly:
         title = L("Daten fehlen", "Data missing");
         furi_string_set(
-            app->text, L("Zaehler antwortet, aber die\nDaten kamen nicht an.\nPosition aendern.", "Meter answered but the\ndata did not arrive.\nChange position."));
+            app->text,
+            L("Zaehler antwortet, aber die\nDaten kamen nicht an.\nPosition aendern.",
+              "Meter answered but the\ndata did not arrive.\nChange position."));
         break;
     case RadioCrc:
         title = L("Pruefsumme falsch", "Checksum error");
         furi_string_set(
-            app->text, L("Antwort war gestoert.\n1-2 m Abstand probieren\noder Frequenzscan starten.", "Reply was garbled.\nTry 1-2 m distance or\nrun a frequency scan."));
+            app->text,
+            L("Antwort war gestoert.\n1-2 m Abstand probieren\noder Frequenzscan starten.",
+              "Reply was garbled.\nTry 1-2 m distance or\nrun a frequency scan."));
         break;
     case RadioWrongMeter:
         title = L("Falscher Zaehler", "Wrong meter");
-        furi_string_set(app->text, L("Antwort passt nicht zu Jahr\nund Seriennummer.", "Reply does not match year\nand serial number."));
+        furi_string_set(
+            app->text,
+            L("Antwort passt nicht zu Jahr\nund Seriennummer.",
+              "Reply does not match year\nand serial number."));
         break;
     default:
         title = L("Keine Antwort", "No reply");
@@ -485,12 +522,17 @@ static void show_error(App* app) {
         furi_string_reset(app->text);
         if(dt.weekday >= 6 || dt.hour < 8 || dt.hour >= 16)
             furi_string_cat_str(
-                app->text, L("Viele Zaehler funken nur\nMo-Fr ca. 8-16 Uhr!\n", "Many meters only transmit\nMon-Fri ~8-16h!\n"));
+                app->text,
+                L("Viele Zaehler funken nur\nMo-Fr ca. 8-16 Uhr!\n",
+                  "Many meters only transmit\nMon-Fri ~8-16h!\n"));
         furi_string_cat_str(
-            app->text, L("Naeher ran (1-5 m), Jahr\nund Seriennr. pruefen,\nFrequenzscan probieren.", "Get closer (1-5 m), check\nyear and serial, try a\nfrequency scan."));
+            app->text,
+            L("Naeher ran (1-5 m), Jahr\nund Seriennr. pruefen,\nFrequenzscan probieren.",
+              "Get closer (1-5 m), check\nyear and serial, try a\nfrequency scan."));
     }
     message_begin(app, title, furi_string_get_cstr(app->text), ScreenMain);
-    widget_add_button_element(app->widget, GuiButtonTypeLeft, L("Nochmal", "Retry"), on_retry, app);
+    widget_add_button_element(
+        app->widget, GuiButtonTypeLeft, L("Nochmal", "Retry"), on_retry, app);
     widget_add_button_element(app->widget, GuiButtonTypeRight, L("Menue", "Menu"), on_back, app);
     go(app, ScreenMessage, ViewWidget);
 }
@@ -503,14 +545,21 @@ static void show_result(App* app) {
         app->widget, 64, 0, AlignCenter, AlignTop, FontSecondary, app->meter.name);
     snprintf(text, sizeof(text), "%lu.%03lu m3", r->liters / 1000, r->liters % 1000);
     widget_add_string_element(app->widget, 64, 12, AlignCenter, AlignTop, FontPrimary, text);
-    snprintf(text, sizeof(text), L("Batterie: %u Monate", "Battery: %u months"), r->battery_months);
+    snprintf(
+        text, sizeof(text), L("Batterie: %u Monate", "Battery: %u months"), r->battery_months);
     widget_add_string_element(app->widget, 64, 27, AlignCenter, AlignTop, FontSecondary, text);
-    snprintf(text, sizeof(text), L("Funkzeit: %02u-%02u Uhr", "Radio: %02u-%02u h"), r->hour_start, r->hour_end);
+    snprintf(
+        text,
+        sizeof(text),
+        L("Funkzeit: %02u-%02u Uhr", "Radio: %02u-%02u h"),
+        r->hour_start,
+        r->hour_end);
     widget_add_string_element(app->widget, 64, 38, AlignCenter, AlignTop, FontSecondary, text);
     widget_add_button_element(app->widget, GuiButtonTypeLeft, L("Neu", "New"), on_retry, app);
     widget_add_button_element(app->widget, GuiButtonTypeCenter, "Details", on_details, app);
     if(!app->stored)
-        widget_add_button_element(app->widget, GuiButtonTypeRight, L("Speich.", "Save"), on_store, app);
+        widget_add_button_element(
+            app->widget, GuiButtonTypeRight, L("Speich.", "Save"), on_store, app);
     go(app, ScreenResult, ViewWidget);
 }
 
@@ -533,12 +582,17 @@ static void worker_done(App* app) {
         format_freq(freq, sizeof(freq), app->result_frequency);
         furi_string_printf(
             app->text,
-            L("%s MHz %s.\nSignal: %d dBm\nAbweichung: %ld Hz", "%s MHz %s.\nSignal: %d dBm\nOffset: %ld Hz"),
+            L("%s MHz %s.\nSignal: %d dBm\nAbweichung: %ld Hz",
+              "%s MHz %s.\nSignal: %d dBm\nOffset: %ld Hz"),
             freq,
             saved ? L("gespeichert", "saved") : L("(nicht gespeichert)", "(not saved)"),
             app->reading.rssi_dbm,
             app->reading.freq_error_hz);
-        show_message(app, L("Zaehler gefunden", "Meter found"), furi_string_get_cstr(app->text), ScreenResult);
+        show_message(
+            app,
+            L("Zaehler gefunden", "Meter found"),
+            furi_string_get_cstr(app->text),
+            ScreenResult);
         return;
     }
     show_result(app);
@@ -555,7 +609,8 @@ static void show_details(App* app) {
     const RadianReading* r = &app->reading.reading;
     furi_string_printf(
         app->text,
-        L("Zaehler: %02u-%07lu\nTyp: %s\nAbfragen: %u\nSignal: %d dBm\nAbweichung: %ld Hz\n", "Meter: %02u-%07lu\nType: %s\nReads: %u\nSignal: %d dBm\nOffset: %ld Hz\n"),
+        L("Zaehler: %02u-%07lu\nTyp: %s\nAbfragen: %u\nSignal: %d dBm\nAbweichung: %ld Hz\n",
+          "Meter: %02u-%07lu\nType: %s\nReads: %u\nSignal: %d dBm\nOffset: %ld Hz\n"),
         app->meter.year,
         app->meter.serial,
         r->type[0] ? r->type : "?",
@@ -575,7 +630,8 @@ static void show_details(App* app) {
         /* Letzter Eintrag ist der juengste Monatswechsel */
         furi_string_cat_printf(
             app->text,
-            L("\nVerbrauch pro Monat (L)\nlaufend: %lu\n", "\nUsage per month (L)\ncurrent: %lu\n"),
+            L("\nVerbrauch pro Monat (L)\nlaufend: %lu\n",
+              "\nUsage per month (L)\ncurrent: %lu\n"),
             r->liters - r->history[RADIAN_HISTORY_MONTHS - 1]);
         for(size_t i = RADIAN_HISTORY_MONTHS - 1; i > 0; i--)
             furi_string_cat_printf(
@@ -619,7 +675,15 @@ static void show_about(App* app) {
         "\e#\e!                                                      \e!\n",
         false);
     widget_add_text_box_element(
-        app->widget, 0, 2, 128, 14, AlignCenter, AlignBottom, "\e#\e!       EverBlu Reader        \e!\n", false);
+        app->widget,
+        0,
+        2,
+        128,
+        14,
+        AlignCenter,
+        AlignBottom,
+        "\e#\e!       EverBlu Reader        \e!\n",
+        false);
     widget_add_text_scroll_element(app->widget, 0, 16, 128, 50, furi_string_get_cstr(app->text));
     go(app, ScreenAbout, ViewWidget);
 }
@@ -696,7 +760,8 @@ static bool custom_event(void* context, uint32_t event) {
             show_message(
                 app,
                 L("Datei ungueltig", "Invalid file"),
-                L("Filetype, Version, Year und\nSerial muessen stimmen.", "Filetype, Version, Year and\nSerial must be correct."),
+                L("Filetype, Version, Year und\nSerial muessen stimmen.",
+                  "Filetype, Version, Year and\nSerial must be correct."),
                 ScreenMeterList);
         } else if(event == EvMeterSelect) {
             select_meter(app, &meter);
@@ -709,16 +774,20 @@ static bool custom_event(void* context, uint32_t event) {
         break;
     case EvMeterDelete:
         furi_string_printf(
-            app->text, L("%s wirklich loeschen?\nDer Verlauf bleibt auf\nder SD-Karte.", "Delete %s?\nThe history stays on\nthe SD card."), app->picked);
-        message_begin(app, L("Loeschen", "Delete"), furi_string_get_cstr(app->text), ScreenMeterList);
-        widget_add_button_element(app->widget, GuiButtonTypeLeft, L("Zurueck", "Back"), on_back, app);
+            app->text,
+            L("%s wirklich loeschen?\nDer Verlauf bleibt auf\nder SD-Karte.",
+              "Delete %s?\nThe history stays on\nthe SD card."),
+            app->picked);
+        message_begin(
+            app, L("Loeschen", "Delete"), furi_string_get_cstr(app->text), ScreenMeterList);
+        widget_add_button_element(
+            app->widget, GuiButtonTypeLeft, L("Zurueck", "Back"), on_back, app);
         widget_add_button_element(app->widget, GuiButtonTypeRight, L("Ja", "Yes"), on_delete, app);
         go(app, ScreenMessage, ViewWidget);
         break;
     case EvMeterDeleteConfirmed:
         meter_delete(app->storage, app->picked);
-        if(app->has_meter && strcasecmp(app->picked, app->meter.name) == 0)
-            app->has_meter = false;
+        if(app->has_meter && strcasecmp(app->picked, app->meter.name) == 0) app->has_meter = false;
         show_meter_list(app);
         break;
     case EvFormName:
@@ -730,7 +799,8 @@ static bool custom_event(void* context, uint32_t event) {
         go(app, ScreenName, ViewText);
         break;
     case EvFormSerial:
-        number_input_set_header_text(app->number_input, L("Seriennr. (Mitte vom Label)", "Serial (middle of label)"));
+        number_input_set_header_text(
+            app->number_input, L("Seriennr. (Mitte vom Label)", "Serial (middle of label)"));
         number_input_set_result_callback(
             app->number_input, serial_entered, app, app->edit.serial, 1, METER_SERIAL_MAX);
         go(app, ScreenSerial, ViewNumber);
@@ -752,9 +822,14 @@ static bool custom_event(void* context, uint32_t event) {
         app->stored = history_append(app->storage, &app->meter, &app->reading);
         if(app->stored) {
             notification_message(app->notifications, &sequence_success);
-            show_message(app, L("Gespeichert", "Saved"), L("Siehe Verlauf.", "See history."), ScreenResult);
+            show_message(
+                app, L("Gespeichert", "Saved"), L("Siehe Verlauf.", "See history."), ScreenResult);
         } else {
-            show_message(app, L("Fehler", "Error"), L("Speichern auf SD-Karte\nfehlgeschlagen.", "Saving to SD card\nfailed."), ScreenResult);
+            show_message(
+                app,
+                L("Fehler", "Error"),
+                L("Speichern auf SD-Karte\nfehlgeschlagen.", "Saving to SD card\nfailed."),
+                ScreenResult);
         }
         break;
     case EvBack:
@@ -821,7 +896,8 @@ static App* app_alloc(void) {
     view_dispatcher_add_view(app->dispatcher, ViewMenu, submenu_get_view(app->submenu));
     view_dispatcher_add_view(app->dispatcher, ViewForm, variable_item_list_get_view(app->form));
     view_dispatcher_add_view(app->dispatcher, ViewText, text_input_get_view(app->text_input));
-    view_dispatcher_add_view(app->dispatcher, ViewNumber, number_input_get_view(app->number_input));
+    view_dispatcher_add_view(
+        app->dispatcher, ViewNumber, number_input_get_view(app->number_input));
     view_dispatcher_add_view(app->dispatcher, ViewProgress, app->progress);
     view_dispatcher_add_view(app->dispatcher, ViewWidget, widget_get_view(app->widget));
     view_dispatcher_add_view(app->dispatcher, ViewTextBox, text_box_get_view(app->text_box));

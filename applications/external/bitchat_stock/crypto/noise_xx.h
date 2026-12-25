@@ -10,9 +10,9 @@
 extern "C" {
 #endif
 
-#define BC_CHACHA_KEY_SIZE    32
-#define BC_CHACHA_NONCE_SIZE  12
-#define BC_POLY1305_TAG_SIZE  16
+#define BC_CHACHA_KEY_SIZE            32
+#define BC_CHACHA_NONCE_SIZE          12
+#define BC_POLY1305_TAG_SIZE          16
 #define BC_NOISE_EXTRACTED_NONCE_SIZE 4
 #define BC_NOISE_REPLAY_WINDOW        1024U
 #define BC_NOISE_REPLAY_WORDS         32U

@@ -4,11 +4,14 @@
 #include <storage/storage.h>
 #include "radio.h"
 
-#define METER_NAME_MAX  17
-#define METER_LIST_MAX  16
+#define METER_NAME_MAX   17
+#define METER_LIST_MAX   16
 #define METER_SERIAL_MAX 9999999
 
-typedef enum { LangDe, LangEn } Lang;
+typedef enum {
+    LangDe,
+    LangEn
+} Lang;
 
 typedef struct {
     char name[METER_NAME_MAX];

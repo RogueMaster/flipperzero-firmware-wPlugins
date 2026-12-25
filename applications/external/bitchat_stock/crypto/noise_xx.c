@@ -8,7 +8,8 @@
 
 static void secure_zero(void* p, size_t n) {
     volatile uint8_t* vp = (volatile uint8_t*)p;
-    while(n--) *vp++ = 0;
+    while(n--)
+        *vp++ = 0;
 }
 
 static inline uint32_t load32_le(const uint8_t* p) {
@@ -36,7 +37,17 @@ static inline uint32_t rotl32(uint32_t v, unsigned n) {
  * ChaCha20 (RFC 8439)
  * ========================================================================= */
 
-#define CHACHA_QR(a, b, c, d)            do {                                     (a) += (b);                          (d) = rotl32((d) ^ (a), 16);         (c) += (d);                          (b) = rotl32((b) ^ (c), 12);         (a) += (b);                          (d) = rotl32((d) ^ (a), 8);          (c) += (d);                          (b) = rotl32((b) ^ (c), 7);      } while(0)
+#define CHACHA_QR(a, b, c, d)        \
+    do {                             \
+        (a) += (b);                  \
+        (d) = rotl32((d) ^ (a), 16); \
+        (c) += (d);                  \
+        (b) = rotl32((b) ^ (c), 12); \
+        (a) += (b);                  \
+        (d) = rotl32((d) ^ (a), 8);  \
+        (c) += (d);                  \
+        (b) = rotl32((b) ^ (c), 7);  \
+    } while(0)
 
 static void chacha20_block(
     const uint8_t key[32],
@@ -213,7 +224,8 @@ static void poly1305_finish(Poly1305Ctx* st, uint8_t mac[16]) {
     if(st->leftover > 0) {
         size_t i = st->leftover;
         st->buf[i++] = 1;
-        while(i < 16) st->buf[i++] = 0;
+        while(i < 16)
+            st->buf[i++] = 0;
         poly1305_blocks(st, st->buf, 16, true);
     }
 
@@ -471,8 +483,8 @@ bool bc_noise_cipher_decrypt(
 
     if(c->use_extracted_nonce) {
         if(in_len < BC_NOISE_EXTRACTED_NONCE_SIZE + BC_POLY1305_TAG_SIZE) return false;
-        dec_nonce = ((uint64_t)in[0] << 24) | ((uint64_t)in[1] << 16) |
-                    ((uint64_t)in[2] << 8) | ((uint64_t)in[3]);
+        dec_nonce = ((uint64_t)in[0] << 24) | ((uint64_t)in[1] << 16) | ((uint64_t)in[2] << 8) |
+                    ((uint64_t)in[3]);
         if(!replay_is_valid(c, dec_nonce)) return false;
         ct_ptr = in + BC_NOISE_EXTRACTED_NONCE_SIZE;
         rem_len = in_len - BC_NOISE_EXTRACTED_NONCE_SIZE;
@@ -739,7 +751,8 @@ bool bc_noise_hs_read_msg(
 
     if(hs->step == 1 && hs->role == BcNoiseRoleInitiator) {
         /* <- e, ee, s, es */
-        if(!hs->has_e || in_len < X25519_KEY_SIZE + (X25519_KEY_SIZE + BC_POLY1305_TAG_SIZE) + BC_POLY1305_TAG_SIZE) {
+        if(!hs->has_e || in_len < X25519_KEY_SIZE + (X25519_KEY_SIZE + BC_POLY1305_TAG_SIZE) +
+                                      BC_POLY1305_TAG_SIZE) {
             return false;
         }
         memcpy(hs->re_pub, in + pos, X25519_KEY_SIZE);

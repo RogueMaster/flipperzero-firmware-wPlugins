@@ -33,10 +33,7 @@ typedef struct {
 extern const FuriHalBleProfileTemplate* const bitchat_ble_profile;
 
 /* Send a raw Bitchat wire packet as 1..N GATT notifications sized to min(att_mtu - 3, 240) */
-bool bitchat_ble_send_packet(
-    FuriHalBleProfileBase* profile,
-    const uint8_t* wire,
-    size_t wire_len);
+bool bitchat_ble_send_packet(FuriHalBleProfileBase* profile, const uint8_t* wire, size_t wire_len);
 
 bool bitchat_ble_is_subscribed(FuriHalBleProfileBase* profile);
 uint16_t bitchat_ble_get_mtu(FuriHalBleProfileBase* profile);

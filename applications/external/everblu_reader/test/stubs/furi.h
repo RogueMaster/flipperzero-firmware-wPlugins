@@ -5,9 +5,15 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#define MIN(a, b) ((a) < (b) ? (a) : (b))
+#define MIN(a, b)   ((a) < (b) ? (a) : (b))
 #define COUNT_OF(x) (sizeof(x) / sizeof((x)[0]))
-#define furi_check(x) do { if(!(x)) { printf("furi_check: %s\n", #x); abort(); } } while(0)
+#define furi_check(x)                       \
+    do {                                    \
+        if(!(x)) {                          \
+            printf("furi_check: %s\n", #x); \
+            abort();                        \
+        }                                   \
+    } while(0)
 #define FURI_LOG_I(tag, ...) ((void)0)
 #define FURI_LOG_W(tag, ...) ((void)0)
 uint32_t furi_get_tick(void);

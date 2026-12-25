@@ -12,11 +12,7 @@ extern "C" {
  * 2-byte zlib-wrapped streams) into out[0..expected_len-1].
  * Strictly enforces exact output size == expected_len and rejects malformed
  * or oversized streams. Scratch state is heap-allocated to keep stack tiny. */
-bool bc_inflate_exact(
-    const uint8_t* src,
-    size_t src_len,
-    uint8_t* out,
-    size_t expected_len);
+bool bc_inflate_exact(const uint8_t* src, size_t src_len, uint8_t* out, size_t expected_len);
 
 #ifdef __cplusplus
 }

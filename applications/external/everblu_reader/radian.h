@@ -40,4 +40,3 @@ RadianParseResult radian_parse(
     uint8_t year,
     uint32_t serial,
     RadianReading* out);
-

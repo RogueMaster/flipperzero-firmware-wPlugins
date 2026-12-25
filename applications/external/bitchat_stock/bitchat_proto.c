@@ -114,9 +114,9 @@ static size_t packet_encode_internal(
     uint8_t* out,
     size_t out_cap) {
     if(!pkt || !out) return 0;
-    uint8_t ver = force_unsigned_v1
-                      ? BITCHAT_PROTO_VERSION_1
-                      : ((pkt->version == 0) ? BITCHAT_PROTO_VERSION_1 : pkt->version);
+    uint8_t ver = force_unsigned_v1 ?
+                      BITCHAT_PROTO_VERSION_1 :
+                      ((pkt->version == 0) ? BITCHAT_PROTO_VERSION_1 : pkt->version);
     if(ver != BITCHAT_PROTO_VERSION_1) return 0;
     if(pkt->payload_len > BITCHAT_MAX_PAYLOAD) return 0;
 
@@ -185,7 +185,8 @@ static bool decode_core(const uint8_t* data, size_t len, BitchatPacket* out) {
 
     uint8_t ver = data[0];
     if(ver != BITCHAT_PROTO_VERSION_1 && ver != BITCHAT_PROTO_VERSION_2) return false;
-    size_t hdr_size = (ver == BITCHAT_PROTO_VERSION_2) ? BITCHAT_HEADER_SIZE_V2 : BITCHAT_HEADER_SIZE_V1;
+    size_t hdr_size = (ver == BITCHAT_PROTO_VERSION_2) ? BITCHAT_HEADER_SIZE_V2 :
+                                                         BITCHAT_HEADER_SIZE_V1;
     if(len < hdr_size + BITCHAT_PEER_ID_SIZE) return false;
 
     uint8_t type = data[1];
@@ -193,7 +194,8 @@ static bool decode_core(const uint8_t* data, size_t len, BitchatPacket* out) {
     uint64_t ts = rd_be64(data + 3);
     uint8_t flags = data[11];
 
-    uint32_t payload_len = (ver == BITCHAT_PROTO_VERSION_2) ? rd_be32(data + 12) : rd_be16(data + 12);
+    uint32_t payload_len = (ver == BITCHAT_PROTO_VERSION_2) ? rd_be32(data + 12) :
+                                                              rd_be16(data + 12);
     if(payload_len > BITCHAT_MAX_PAYLOAD) return false;
 
     bool has_recip = (flags & BITCHAT_FLAG_HAS_RECIPIENT) != 0;
@@ -281,10 +283,7 @@ bool bitchat_packet_decode(const uint8_t* data, size_t len, BitchatPacket* out_p
  * Signing & Verification
  * ========================================================================= */
 
-static size_t encode_unsigned_for_signing(
-    const BitchatPacket* pkt,
-    uint8_t* buf,
-    size_t buf_cap) {
+static size_t encode_unsigned_for_signing(const BitchatPacket* pkt, uint8_t* buf, size_t buf_cap) {
     return packet_encode_internal(pkt, true, false, buf, buf_cap);
 }
 
@@ -310,9 +309,7 @@ bool bitchat_packet_sign(BitchatPacket* pkt, const BitchatIdentity* id) {
     return true;
 }
 
-bool bitchat_packet_verify(
-    const BitchatPacket* pkt,
-    const uint8_t sign_pub[ED25519_PUBKEY_SIZE]) {
+bool bitchat_packet_verify(const BitchatPacket* pkt, const uint8_t sign_pub[ED25519_PUBKEY_SIZE]) {
     if(!pkt || !sign_pub || !pkt->has_signature) return false;
     if(pkt->version != BITCHAT_PROTO_VERSION_1) return false;
 
@@ -358,10 +355,7 @@ bool bitchat_packet_verify(
  * ANNOUNCE TLV Encode / Decode
  * ========================================================================= */
 
-size_t bitchat_announce_encode(
-    const BitchatAnnounce* ann,
-    uint8_t* out,
-    size_t out_cap) {
+size_t bitchat_announce_encode(const BitchatAnnounce* ann, uint8_t* out, size_t out_cap) {
     if(!ann || !out) return 0;
     size_t nlen = strlen(ann->nickname);
     if(nlen == 0 || nlen > BITCHAT_MAX_NICKNAME) return 0;
@@ -388,10 +382,7 @@ size_t bitchat_announce_encode(
     return pos;
 }
 
-bool bitchat_announce_decode(
-    const uint8_t* data,
-    size_t len,
-    BitchatAnnounce* out_ann) {
+bool bitchat_announce_decode(const uint8_t* data, size_t len, BitchatAnnounce* out_ann) {
     if(!data || !out_ann || len == 0) return false;
     memset(out_ann, 0, sizeof(*out_ann));
 
@@ -437,7 +428,8 @@ bool bitchat_build_announce(
     if(!id || !out_pkt) return false;
     BitchatAnnounce ann;
     memset(&ann, 0, sizeof(ann));
-    memcpy(ann.nickname, id->nickname, BITCHAT_MAX_NICKNAME); ann.nickname[BITCHAT_MAX_NICKNAME] = '\0';
+    memcpy(ann.nickname, id->nickname, BITCHAT_MAX_NICKNAME);
+    ann.nickname[BITCHAT_MAX_NICKNAME] = '\0';
     memcpy(ann.noise_pub, id->noise_pub, X25519_KEY_SIZE);
     memcpy(ann.sign_pub, id->ed_pub, ED25519_PUBKEY_SIZE);
 
@@ -474,10 +466,7 @@ bool bitchat_build_message(
     return bitchat_packet_sign(out_pkt, id);
 }
 
-bool bitchat_build_leave(
-    const BitchatIdentity* id,
-    uint64_t timestamp_ms,
-    BitchatPacket* out_pkt) {
+bool bitchat_build_leave(const BitchatIdentity* id, uint64_t timestamp_ms, BitchatPacket* out_pkt) {
     if(!id || !out_pkt) return false;
 
     memset(out_pkt, 0, sizeof(*out_pkt));
@@ -640,7 +629,8 @@ bool bitchat_frag_split(
     BitchatFragEmitFn emit,
     void* ctx) {
     if(!sender_id || !frag_id || !wire || wire_len == 0 || !emit) return false;
-    const size_t overhead = BITCHAT_HEADER_SIZE_V1 + BITCHAT_PEER_ID_SIZE + BITCHAT_FRAG_HEADER_LEN;
+    const size_t overhead =
+        BITCHAT_HEADER_SIZE_V1 + BITCHAT_PEER_ID_SIZE + BITCHAT_FRAG_HEADER_LEN;
     if(max_wire_len <= overhead) return false;
     size_t chunk_cap = max_wire_len - overhead;
     if(chunk_cap > BITCHAT_MAX_PAYLOAD - BITCHAT_FRAG_HEADER_LEN) {
@@ -699,14 +689,14 @@ int bitchat_expected_frame_len(const uint8_t* data, size_t len) {
     uint8_t ver = data[0];
     if(ver != BITCHAT_PROTO_VERSION_1 && ver != BITCHAT_PROTO_VERSION_2) return -1;
 
-    size_t hdr_size =
-        (ver == BITCHAT_PROTO_VERSION_2) ? BITCHAT_HEADER_SIZE_V2 : BITCHAT_HEADER_SIZE_V1;
+    size_t hdr_size = (ver == BITCHAT_PROTO_VERSION_2) ? BITCHAT_HEADER_SIZE_V2 :
+                                                         BITCHAT_HEADER_SIZE_V1;
     size_t prefix = hdr_size + BITCHAT_PEER_ID_SIZE;
     if(len < prefix) return 0;
 
     uint8_t flags = data[11];
-    uint32_t payload_len =
-        (ver == BITCHAT_PROTO_VERSION_2) ? rd_be32(data + 12) : rd_be16(data + 12);
+    uint32_t payload_len = (ver == BITCHAT_PROTO_VERSION_2) ? rd_be32(data + 12) :
+                                                              rd_be16(data + 12);
     if(payload_len > BITCHAT_MAX_PAYLOAD) return -1;
 
     bool is_comp = (flags & BITCHAT_FLAG_IS_COMPRESSED) != 0;
@@ -899,7 +889,6 @@ bool bitchat_clock_observe_peer_ts(
     return false;
 }
 
-
 /* =========================================================================
  * Noise XX Handshake / Encrypted DM & PrivateMessagePacket TLV
  * ========================================================================= */
@@ -1032,10 +1021,7 @@ bool bitchat_private_msg_decode(
     return got_id && got_content && out_msg_id[0] != '\0';
 }
 
-size_t bitchat_delivered_receipt_encode(
-    const char* msg_id,
-    uint8_t* out,
-    size_t out_cap) {
+size_t bitchat_delivered_receipt_encode(const char* msg_id, uint8_t* out, size_t out_cap) {
     if(!msg_id || !out) return 0;
     size_t id_len = strlen(msg_id);
     if(id_len == 0 || 1 + id_len > out_cap) return 0;
@@ -1161,7 +1147,8 @@ bool bitchat_presets_parse_buffer(BitchatPresets* p, const char* text, size_t te
     size_t pos = 0;
     while(pos < text_len && p->count < BITCHAT_MAX_PRESETS) {
         size_t start = pos;
-        while(pos < text_len && text[pos] != '\n') pos++;
+        while(pos < text_len && text[pos] != '\n')
+            pos++;
         size_t line_len = pos - start;
         bitchat_presets_add_line(p, text + start, line_len);
         if(pos < text_len && text[pos] == '\n') pos++;
@@ -1187,15 +1174,23 @@ static bool cfg_hex_to_bytes(const char* hex, uint8_t* out, size_t len) {
     for(size_t i = 0; i < len; i++) {
         uint8_t hi = 0, lo = 0;
         char c0 = hex[i * 2], c1 = hex[i * 2 + 1];
-        if(c0 >= '0' && c0 <= '9') hi = (uint8_t)(c0 - '0');
-        else if(c0 >= 'a' && c0 <= 'f') hi = (uint8_t)(c0 - 'a' + 10);
-        else if(c0 >= 'A' && c0 <= 'F') hi = (uint8_t)(c0 - 'A' + 10);
-        else return false;
+        if(c0 >= '0' && c0 <= '9')
+            hi = (uint8_t)(c0 - '0');
+        else if(c0 >= 'a' && c0 <= 'f')
+            hi = (uint8_t)(c0 - 'a' + 10);
+        else if(c0 >= 'A' && c0 <= 'F')
+            hi = (uint8_t)(c0 - 'A' + 10);
+        else
+            return false;
 
-        if(c1 >= '0' && c1 <= '9') lo = (uint8_t)(c1 - '0');
-        else if(c1 >= 'a' && c1 <= 'f') lo = (uint8_t)(c1 - 'a' + 10);
-        else if(c1 >= 'A' && c1 <= 'F') lo = (uint8_t)(c1 - 'A' + 10);
-        else return false;
+        if(c1 >= '0' && c1 <= '9')
+            lo = (uint8_t)(c1 - '0');
+        else if(c1 >= 'a' && c1 <= 'f')
+            lo = (uint8_t)(c1 - 'a' + 10);
+        else if(c1 >= 'A' && c1 <= 'F')
+            lo = (uint8_t)(c1 - 'A' + 10);
+        else
+            return false;
 
         out[i] = (uint8_t)((hi << 4) | lo);
     }
@@ -1213,7 +1208,8 @@ void bitchat_config_parse(const char* text, BitchatConfig* out) {
     while(*p != '\0') {
         const char* nl = strchr(p, '\n');
         size_t llen = nl ? (size_t)(nl - p) : strlen(p);
-        while(llen > 0 && p[llen - 1] == '\r') llen--;
+        while(llen > 0 && p[llen - 1] == '\r')
+            llen--;
 
         char line[128];
         if(llen >= sizeof(line)) llen = sizeof(line) - 1;

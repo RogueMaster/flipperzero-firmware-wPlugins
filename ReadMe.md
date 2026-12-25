@@ -294,10 +294,11 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [GPS v1.6: Show GPS link status, settings and larger speed (By ezod, xMasterX & mishamyte)](https://github.com/xMasterX/all-the-plugins/pull/312)
 - Updated: [Text Editor v2.5: Add Ink screens and Cyrillic typing (By Fortunate)](https://github.com/Rodov/FlipperZero-Text_Processor)
 - Updated: [Time Tracker: Fix exit and task deletion, and improve timer screens (By MassivDash & mishamyte)](https://github.com/xMasterX/all-the-plugins/pull/314)
-- Added: [Bitchat v0.6 (By Rune)](https://github.com/flipperdevices/flipper-application-catalog/pull/1520) - BLE mesh chat client
-- Added: [EverBlu Water Meter Reader v1.0 (By tpmodding)](https://github.com/flipperdevices/flipper-application-catalog/pull/1521) - Reads Itron water meters
-- Added: [Timer Clock v1.0 (By GreyhoundPicking)](https://github.com/flipperdevices/flipper-application-catalog/pull/1523) - Stopwatch and countdown timer
-- Added: [Reader for AirTag v1.0 (By Kryptoxic)](https://github.com/flipperdevices/flipper-application-catalog/pull/1524) - Reads AirTag NFC data
+- Added: [Bitchat v0.6 (By Rune)](https://github.com/runestone74/flipper-bitchat-stock) - BLE mesh chat client
+- Added: [EverBlu Water Meter Reader v1.0 (By tpmodding)](https://github.com/tpmodding/everblu-water-meter-reader) - Reads Itron water meters
+- Added: [Timer Clock v1.0 (By GreyhoundPicking)](https://github.com/dasander87/timer_clock) - Stopwatch and countdown timer
+- Added: [Reader for AirTag v1.0 (By Kryptoxic)](https://github.com/Kryptoxic/AirtagReader) - Reads AirTag NFC data
+- ESP Flasher: [Comes with Marauder v1.22.0 (By justcallmekoko)](https://github.com/justcallmekoko/ESP32Marauder/releases/tag/v1.22.0)
 
 <a name="release"></a>
 
@@ -327,7 +328,7 @@ This software is for experimental purposes only and is not meant for any illegal
 ## New on MNTM RM Branch!
 
 - TLDR: More Assets, Game Mode, RM Passport & Many more apps! Extra NFC, RFID & SubGHz features!
-- ESP Flasher: [Comes with Marauder v1.21.1 (By justcallmekoko)](https://github.com/justcallmekoko/ESP32Marauder/releases/tag/v1.21.1)
+- ESP Flasher: [Comes with Marauder v1.22.0 (By justcallmekoko)](https://github.com/justcallmekoko/ESP32Marauder/releases/tag/v1.22.0)
 - Animations: [Asset Packs for RM HERE](https://github.com/RogueMaster/awesome-flipperzero-withModules/tree/rogue_main/RM_AssetPacks)
 - Animations: [PREVIEW "RM Minimal" animations (build default)](https://www.patreon.com/posts/animation-rm-77441581) or [OTHER SETS](https://www.patreon.com/RogueMaster?filters[tag]=Animations)
 - Archive: Open MP3 from File Browser, thanks to [MP3 Player v3.5 (By coolshrimp)](https://github.com/coolshrimp/flipperzero-mp3-player)
@@ -701,7 +702,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Bible [BSB] v1.2 (By dpshde)](https://github.com/dpshde/bible-bsb) | `Media` |
 | [Big Clock v1.3 (By Eris-Margeta)](https://github.com/Eris-Margeta/flipper-apps) | `Tools` |
 | [BioVault v0.1 (By flamebarke)](https://github.com/flamebarke/biovault-flipper) - NFC implant password vault | `NFC` |
-| [Bitchat v0.6 (By Rune)](https://github.com/flipperdevices/flipper-application-catalog/pull/1520) - BLE mesh chat client | `Bluetooth` |
+| [Bitchat v0.6 (By Rune)](https://github.com/runestone74/flipper-bitchat-stock) - BLE mesh chat client | `Bluetooth` |
 | [BlackJack Counter v1.0 (By grugnoymeme)](https://github.com/grugnoymeme/flipperzero-blackjack_counter-fap) | `Tools` |
 | [BLE Beacon v1.1 (By steanlab)](https://github.com/steanlab/BLE-Beacon) | `Bluetooth` |
 | [BLE Clicker v1.0 (By random1st)](https://github.com/random1st/flipper-ble-clicker) | `Bluetooth` |
@@ -835,7 +836,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [ESP32CAM QR Code v0.1 (By eried)](https://github.com/eried/flipperzero-mayhem) `Req: ESP32-CAM (Mayhem)` | `GPIO/ESP32` |
 | [Ethernet ENC28J60 v2.0 (By ElectronicCats)](https://github.com/ElectronicCats/flipper-ENC28J60-ethernet) | `GPIO` |
 | [Ethernet W5500 v1.3 (By karasevia)](https://github.com/karasevia/finik_eth) `Req: W5500` | `GPIO/Debug` |
-| [EverBlu Water Meter Reader v1.0 (By tpmodding)](https://github.com/flipperdevices/flipper-application-catalog/pull/1521) - Reads Itron water meters | `Sub-GHz` |
+| [EverBlu Water Meter Reader v1.0 (By tpmodding)](https://github.com/tpmodding/everblu-water-meter-reader) - Reads Itron water meters | `Sub-GHz` |
 | [Evil BLE v1.0 (By barkandbite)](https://github.com/barkandbite/flipper_suite) `Req: ESP32` | `GPIO/ESP32` |
 | [Evil BW16 Controller v1.0 (By dagnazty)](https://github.com/dagnazty/Flipper_Apps) | `GPIO` |
 | [Evil Portal v0.6 (By bigbrodude6119)](https://github.com/bigbrodude6119/flipper-zero-evil-portal) | `GPIO/ESP32` |
@@ -1241,7 +1242,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Ray Hunter Client v1.0 (By barkandbite)](https://github.com/barkandbite/flipper_suite) `Req: ESP32` | `GPIO/ESP32` |
 | [RC2014 ColecoVision (By ezod)](https://github.com/ezod/flipperzero-rc2014-coleco) | `GPIO` |
 | [RCWL-516 Motion Sensor (By ahmedafe1)](https://github.com/ahmedafe1/rcwl_0516-Flipperzero) | `GPIO/Sensors` |
-| [Reader for AirTag v1.0 (By Kryptoxic)](https://github.com/flipperdevices/flipper-application-catalog/pull/1524) - Reads AirTag NFC data | `NFC` |
+| [Reader for AirTag v1.0 (By Kryptoxic)](https://github.com/Kryptoxic/AirtagReader) - Reads AirTag NFC data | `NFC` |
 | [Reality Clock v4.1 (By Eris-Margeta)](https://github.com/Eris-Margeta/flipper-apps) - Electromagnetic variation monitor | `Tools` |
 | [Remote Analyzer v1.0 (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware) | `Sub-GHz` |
 | [Remote Doctor v1.0 (By Baris Mert)](https://github.com/barismert98/remote-doctor) - Listen-only infrared remote tester | `Infrared` |
@@ -1373,7 +1374,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Time Tracker v1.0.3 (By MassivDash)](https://github.com/MassivDash/flipper-tracker) | `Tools` |
 | [Timed Remote v0.1 (By anders-dc)](https://github.com/anders-dc/timed-remote) | `Infrared` |
 | [Timer v0.1 (By nagamine-git)](https://github.com/nagamine-git/flipperzero_timer_app) | `Tools` |
-| [Timer Clock v1.0 (By GreyhoundPicking)](https://github.com/flipperdevices/flipper-application-catalog/pull/1523) - Stopwatch and countdown timer | `Tools` |
+| [Timer Clock v1.0 (By GreyhoundPicking)](https://github.com/dasander87/timer_clock) - Stopwatch and countdown timer | `Tools` |
 | [TommyBox Capture v1.0 (By mitchsurp)](https://github.com/mitchsurp/Tonies-Capture-Flipper) | `NFC` |
 | [Toccata v4.0 (By X-Manu)](https://github.com/x-manu/flipper) - Plays Bach’s Toccata and Fugue in D minor | `Media` |
 | [Tone Generator v1.0 (By GEMISIS)](https://github.com/GEMISIS/tone_gen) | `Tools` |

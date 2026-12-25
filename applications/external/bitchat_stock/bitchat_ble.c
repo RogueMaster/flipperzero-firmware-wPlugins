@@ -82,8 +82,8 @@ static const BleGattCharacteristicParams k_bitchat_char_params = {
         },
     .uuid.Char_UUID_128 = BITCHAT_CHAR_UUID_LE,
     .uuid_type = UUID_TYPE_128,
-    .char_properties =
-        CHAR_PROP_READ | CHAR_PROP_WRITE | CHAR_PROP_WRITE_WITHOUT_RESP | CHAR_PROP_NOTIFY,
+    .char_properties = CHAR_PROP_READ | CHAR_PROP_WRITE | CHAR_PROP_WRITE_WITHOUT_RESP |
+                       CHAR_PROP_NOTIFY,
     .security_permissions = ATTR_PERMISSION_NONE,
     .gatt_evt_mask = GATT_NOTIFY_ATTRIBUTE_WRITE,
     .is_variable = CHAR_VALUE_LEN_VARIABLE,
@@ -119,7 +119,8 @@ static BleEventAckStatus bitchat_ble_event_handler(void* event, void* context) {
                 /* CCCD write: bit 0 enables/disables notifications */
                 bool sub = (attr->Attr_Data_Length >= 1) && ((attr->Attr_Data[0] & 0x01U) != 0);
                 prof->subscribed = sub;
-                FURI_LOG_I(TAG, "CCCD notify %s (mtu=%u)", sub ? "enabled" : "disabled", prof->att_mtu);
+                FURI_LOG_I(
+                    TAG, "CCCD notify %s (mtu=%u)", sub ? "enabled" : "disabled", prof->att_mtu);
                 if(prof->cbs.on_subscribe) {
                     prof->cbs.on_subscribe(sub, prof->cbs.context);
                 }
@@ -219,10 +220,7 @@ static void bitchat_ble_get_gap_config(GapConfig* config, FuriHalBleProfileParam
             BITCHAT_BLE_ADV_IND_MAX_LEN,
         "ADV_IND exceeds 31 bytes (Flags + TX Power + 128-bit UUID + Local Name)");
     config->adv_name[0] = AD_TYPE_COMPLETE_LOCAL_NAME;
-    memcpy(
-        config->adv_name + 1,
-        BITCHAT_BLE_ADV_LOCAL_NAME,
-        sizeof(BITCHAT_BLE_ADV_LOCAL_NAME));
+    memcpy(config->adv_name + 1, BITCHAT_BLE_ADV_LOCAL_NAME, sizeof(BITCHAT_BLE_ADV_LOCAL_NAME));
 
     /* No pairing / bonding required for Bitchat mesh peripherals */
     config->appearance_char = 0x0000;
@@ -260,10 +258,7 @@ static bool bitchat_ble_notify_raw(BitchatBleProfile* prof, const uint8_t* data,
     return !err;
 }
 
-bool bitchat_ble_send_packet(
-    FuriHalBleProfileBase* profile,
-    const uint8_t* wire,
-    size_t wire_len) {
+bool bitchat_ble_send_packet(FuriHalBleProfileBase* profile, const uint8_t* wire, size_t wire_len) {
     if(!profile || profile->config != bitchat_ble_profile || !wire || wire_len == 0) {
         return false;
     }
@@ -281,7 +276,8 @@ bool bitchat_ble_send_packet(
         size_t clen = wire_len - off;
         if(clen > max_chunk) clen = max_chunk;
         if(!bitchat_ble_notify_raw(prof, wire + off, clen)) {
-            FURI_LOG_W(TAG, "Notify chunk failed at off=%zu/%zu (mtu=%u)", off, wire_len, prof->att_mtu);
+            FURI_LOG_W(
+                TAG, "Notify chunk failed at off=%zu/%zu (mtu=%u)", off, wire_len, prof->att_mtu);
             return false;
         }
         if(off + clen < wire_len) {

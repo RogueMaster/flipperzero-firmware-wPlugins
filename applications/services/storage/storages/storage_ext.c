@@ -420,7 +420,6 @@ static uint32_t storage_ext_fattime_to_timestamp(WORD fdate, WORD ftime) {
     return datetime_datetime_to_timestamp(&datetime);
 }
 
-
 /******************* File Functions *******************/
 
 static bool storage_ext_file_open(
