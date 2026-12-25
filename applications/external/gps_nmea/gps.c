@@ -1,134 +1,255 @@
+#include "gps_draw.h"
 #include "gps_uart.h"
-#include "constants.h"
 
 #include <furi.h>
 #include <furi_hal_power.h>
 #include <gui/gui.h>
-#include <string.h>
+#include <gui/modules/variable_item_list.h>
+#include <gui/view_dispatcher.h>
 #include <expansion/expansion.h>
 
+#define GPS_TICK_MS   100
+#define GPS_NOTICE_MS 1500
+
 typedef enum {
-    EventTypeTick,
-    EventTypeKey,
-} EventType;
+    GpsViewLive,
+    GpsViewSettings,
+} GpsViewId;
 
 typedef struct {
-    EventType type;
-    InputEvent input;
-} PluginEvent;
+    GpsUart* uart;
+    ViewDispatcher* view_dispatcher;
+    View* live;
+    VariableItemList* settings;
+    VariableItem* speed_unit_item;
+    VariableItem* baudrate_item;
+    VariableItem* backlight_item;
+    VariableItem* deep_sleep_item;
+    GpsSpeedUnit speed_unit;
+    bool backlight_on;
+    uint32_t phase;
+    char notice[20];
+    uint32_t notice_start;
+} GpsApp;
 
-static void render_callback(Canvas* const canvas, void* context) {
-    furi_assert(context);
-    GpsUart* gps_uart = context;
-    furi_mutex_acquire(gps_uart->mutex, FuriWaitForever);
+static const char* const gps_backlight_names[] = {"Auto", "On"};
+static const char* const gps_deep_sleep_names[] = {"Off", "On"};
 
-    char buffer[64];
-
-    switch(gps_uart->view_state) {
-    case CHANGE_BAUDRATE:
-        canvas_set_font(canvas, FontPrimary);
-        canvas_draw_str_aligned(canvas, 64, 32, AlignCenter, AlignBottom, "Baudrate set to:");
-        snprintf(buffer, 64, "%ld baud", gps_uart->baudrate);
-        canvas_draw_str_aligned(canvas, 64, 47, AlignCenter, AlignBottom, buffer);
-        break;
-    case CHANGE_BACKLIGHT:
-        canvas_set_font(canvas, FontPrimary);
-        canvas_draw_str_aligned(
-            canvas,
-            64,
-            32,
-            AlignCenter,
-            AlignBottom,
-            gps_uart->backlight_on ? "Backlight enabled" : "Backlight disabled");
-        break;
-    case CHANGE_DEEPSLEEP:
-        canvas_set_font(canvas, FontPrimary);
-        canvas_draw_str_aligned(
-            canvas,
-            64,
-            32,
-            AlignCenter,
-            AlignBottom,
-            gps_uart->deep_sleep_enabled ? "Deep sleep enabled" : "Deep sleep disabled");
-        break;
-    case CHANGE_SPEEDUNIT:
-        canvas_set_font(canvas, FontPrimary);
-        canvas_draw_str_aligned(canvas, 64, 32, AlignCenter, AlignBottom, "Speed unit set to:");
-        switch(gps_uart->speed_units) {
-        case KPH:
-            canvas_draw_str_aligned(canvas, 64, 47, AlignCenter, AlignBottom, "km/h");
-            break;
-        case MPH:
-            canvas_draw_str_aligned(canvas, 64, 47, AlignCenter, AlignBottom, "mi/h");
-            break;
-        case KNOTS:
-        default:
-            canvas_draw_str_aligned(canvas, 64, 47, AlignCenter, AlignBottom, "kn");
-            break;
-        }
-        break;
-    case NORMAL:
-    default:
-        canvas_set_font(canvas, FontPrimary);
-        canvas_draw_str_aligned(canvas, 32, 8, AlignCenter, AlignBottom, "Latitude");
-        canvas_draw_str_aligned(canvas, 96, 8, AlignCenter, AlignBottom, "Longitude");
-        canvas_draw_str_aligned(canvas, 21, 30, AlignCenter, AlignBottom, "Course");
-        canvas_draw_str_aligned(canvas, 64, 30, AlignCenter, AlignBottom, "Speed");
-        canvas_draw_str_aligned(canvas, 107, 30, AlignCenter, AlignBottom, "Altitude");
-        canvas_draw_str_aligned(canvas, 32, 52, AlignCenter, AlignBottom, "Satellites");
-        canvas_draw_str_aligned(canvas, 96, 52, AlignCenter, AlignBottom, "Last Fix");
-
-        canvas_set_font(canvas, FontSecondary);
-        snprintf(buffer, 64, "%f", (double)gps_uart->status.latitude);
-        canvas_draw_str_aligned(canvas, 32, 18, AlignCenter, AlignBottom, buffer);
-        snprintf(buffer, 64, "%f", (double)gps_uart->status.longitude);
-        canvas_draw_str_aligned(canvas, 96, 18, AlignCenter, AlignBottom, buffer);
-        snprintf(buffer, 64, "%.1f", (double)gps_uart->status.course);
-        canvas_draw_str_aligned(canvas, 21, 40, AlignCenter, AlignBottom, buffer);
-
-        switch(gps_uart->speed_units) {
-        case KPH:
-            snprintf(buffer, 64, "%.2f km/h", (double)(gps_uart->status.speed * KNOTS_TO_KPH));
-            break;
-        case MPH:
-            snprintf(buffer, 64, "%.2f mi/h", (double)(gps_uart->status.speed * KNOTS_TO_MPH));
-            break;
-        case KNOTS:
-        default:
-            snprintf(buffer, 64, "%.2f kn", (double)gps_uart->status.speed);
-            break;
-        }
-
-        canvas_draw_str_aligned(canvas, 64, 40, AlignCenter, AlignBottom, buffer);
-        snprintf(
-            buffer,
-            64,
-            "%.1f %c",
-            (double)gps_uart->status.altitude,
-            tolower(gps_uart->status.altitude_units));
-        canvas_draw_str_aligned(canvas, 107, 40, AlignCenter, AlignBottom, buffer);
-        snprintf(buffer, 64, "%d", gps_uart->status.satellites_tracked);
-        canvas_draw_str_aligned(canvas, 32, 62, AlignCenter, AlignBottom, buffer);
-        snprintf(
-            buffer,
-            64,
-            "%02d:%02d:%02d UTC",
-            gps_uart->status.time_hours,
-            gps_uart->status.time_minutes,
-            gps_uart->status.time_seconds);
-        canvas_draw_str_aligned(canvas, 96, 62, AlignCenter, AlignBottom, buffer);
-        break;
-    }
-
-    furi_mutex_release(gps_uart->mutex);
+static void gps_live_draw(Canvas* canvas, void* model) {
+    gps_draw(canvas, model);
 }
 
-static void input_callback(InputEvent* input_event, void* ctx) {
-    furi_assert(ctx);
-    FuriMessageQueue* event_queue = ctx;
+static void gps_live_update(GpsApp* app) {
+    if(app->notice[0] && furi_get_tick() - app->notice_start >= furi_ms_to_ticks(GPS_NOTICE_MS)) {
+        app->notice[0] = '\0';
+    }
 
-    PluginEvent event = {.type = EventTypeKey, .input = *input_event};
-    furi_message_queue_put(event_queue, &event, FuriWaitForever);
+    GpsStatus status;
+    const GpsLink link = gps_uart_get(app->uart, &status);
+    with_view_model(
+        app->live,
+        GpsScreen * screen,
+        {
+            screen->status = status;
+            screen->link = link;
+            screen->speed_unit = app->speed_unit;
+            screen->baudrate = gps_baudrates[app->uart->baudrate_index];
+            screen->phase = app->phase;
+            strlcpy(screen->notice, app->notice, sizeof(screen->notice));
+        },
+        true);
+}
+
+static void gps_tick(void* context) {
+    GpsApp* app = context;
+    app->phase++;
+    gps_live_update(app);
+}
+
+static void gps_notice(GpsApp* app, const char* label, const char* value) {
+    snprintf(app->notice, sizeof(app->notice), "%s%s", label, value);
+    app->notice_start = furi_get_tick();
+}
+
+static void gps_set_backlight(GpsApp* app, bool on) {
+    NotificationApp* notifications = app->uart->notifications;
+    if(on == app->backlight_on) return;
+    if(on) {
+        notification_message_block(notifications, &sequence_display_backlight_enforce_on);
+    } else {
+        notification_message_block(notifications, &sequence_display_backlight_enforce_auto);
+        notification_message(notifications, &sequence_display_backlight_off);
+    }
+    app->backlight_on = on;
+}
+
+static void gps_item_set(VariableItem* item, uint8_t index, const char* text) {
+    variable_item_set_current_value_index(item, index);
+    variable_item_set_current_value_text(item, text);
+}
+
+static void gps_speed_unit_changed(VariableItem* item) {
+    GpsApp* app = variable_item_get_context(item);
+    app->speed_unit = variable_item_get_current_value_index(item);
+    variable_item_set_current_value_text(item, gps_speed_unit_names[app->speed_unit]);
+}
+
+static void gps_baudrate_text(VariableItem* item, uint8_t index) {
+    char text[8];
+    snprintf(text, sizeof(text), "%lu", gps_baudrates[index]);
+    variable_item_set_current_value_text(item, text);
+}
+
+static void gps_baudrate_changed(VariableItem* item) {
+    GpsApp* app = variable_item_get_context(item);
+    const uint8_t index = variable_item_get_current_value_index(item);
+    gps_uart_set_baudrate(app->uart, index);
+    gps_baudrate_text(item, index);
+    // It ended deep sleep
+    gps_item_set(app->deep_sleep_item, 0, gps_deep_sleep_names[0]);
+}
+
+static void gps_backlight_changed(VariableItem* item) {
+    GpsApp* app = variable_item_get_context(item);
+    const uint8_t index = variable_item_get_current_value_index(item);
+    gps_set_backlight(app, index);
+    variable_item_set_current_value_text(item, gps_backlight_names[index]);
+}
+
+static void gps_deep_sleep_changed(VariableItem* item) {
+    GpsApp* app = variable_item_get_context(item);
+    const uint8_t index = variable_item_get_current_value_index(item);
+    gps_uart_set_deep_sleep(app->uart, index);
+    variable_item_set_current_value_text(item, gps_deep_sleep_names[index]);
+}
+
+// Held keys change these too, so it runs each time the list opens
+static void gps_settings_refresh(GpsApp* app) {
+    const GpsUart* uart = app->uart;
+    gps_item_set(app->speed_unit_item, app->speed_unit, gps_speed_unit_names[app->speed_unit]);
+    variable_item_set_current_value_index(app->baudrate_item, uart->baudrate_index);
+    gps_baudrate_text(app->baudrate_item, uart->baudrate_index);
+    gps_item_set(app->backlight_item, app->backlight_on, gps_backlight_names[app->backlight_on]);
+    gps_item_set(
+        app->deep_sleep_item,
+        uart->deep_sleep_enabled,
+        gps_deep_sleep_names[uart->deep_sleep_enabled]);
+}
+
+static void gps_next_baudrate(GpsApp* app) {
+    // The header shows the new rate while it waits for data
+    gps_uart_set_baudrate(app->uart, (app->uart->baudrate_index + 1) % GPS_BAUDRATE_COUNT);
+}
+
+static bool gps_live_short(GpsApp* app, InputKey key) {
+    if(key == InputKeyOk) {
+        gps_settings_refresh(app);
+        view_dispatcher_switch_to_view(app->view_dispatcher, GpsViewSettings);
+        return true;
+    }
+    if(key == InputKeyRight) {
+        bool offered = false;
+        with_view_model(
+            app->live,
+            GpsScreen * screen,
+            { offered = gps_screen_offers_baudrate(screen); },
+            false);
+        if(offered) gps_next_baudrate(app);
+        return offered;
+    }
+    return false;
+}
+
+static bool gps_live_long(GpsApp* app, InputKey key) {
+    GpsUart* uart = app->uart;
+    switch(key) {
+    case InputKeyUp:
+        gps_next_baudrate(app);
+        return true;
+    case InputKeyRight:
+        app->speed_unit = (app->speed_unit + 1) % GpsSpeedUnitCount;
+        gps_notice(app, "Speed in ", gps_speed_unit_names[app->speed_unit]);
+        return true;
+    case InputKeyDown:
+        gps_uart_set_deep_sleep(uart, !uart->deep_sleep_enabled);
+        gps_notice(app, "Deep sleep: ", gps_deep_sleep_names[uart->deep_sleep_enabled]);
+        return true;
+    case InputKeyOk:
+        gps_set_backlight(app, !app->backlight_on);
+        gps_notice(app, "Backlight: ", gps_backlight_names[app->backlight_on]);
+        return true;
+    default:
+        return false;
+    }
+}
+
+static bool gps_live_input(InputEvent* event, void* context) {
+    GpsApp* app = context;
+    bool consumed = false;
+    if(event->type == InputTypeShort) consumed = gps_live_short(app, event->key);
+    if(event->type == InputTypeLong) consumed = gps_live_long(app, event->key);
+    if(consumed) gps_live_update(app);
+    return consumed;
+}
+
+static bool gps_navigation_exit(void* context) {
+    UNUSED(context);
+    return false; // stops the dispatcher
+}
+
+static uint32_t gps_settings_previous(void* context) {
+    UNUSED(context);
+    return GpsViewLive;
+}
+
+static GpsApp* gps_app_alloc(void) {
+    GpsApp* app = malloc(sizeof(GpsApp));
+    app->uart = gps_uart_enable();
+
+    app->view_dispatcher = view_dispatcher_alloc();
+    view_dispatcher_set_event_callback_context(app->view_dispatcher, app);
+    view_dispatcher_set_navigation_event_callback(app->view_dispatcher, gps_navigation_exit);
+    view_dispatcher_set_tick_event_callback(app->view_dispatcher, gps_tick, GPS_TICK_MS);
+
+    app->live = view_alloc();
+    view_allocate_model(app->live, ViewModelTypeLocking, sizeof(GpsScreen));
+    view_set_context(app->live, app);
+    view_set_draw_callback(app->live, gps_live_draw);
+    view_set_input_callback(app->live, gps_live_input);
+    view_dispatcher_add_view(app->view_dispatcher, GpsViewLive, app->live);
+
+    app->settings = variable_item_list_alloc();
+    app->speed_unit_item = variable_item_list_add(
+        app->settings, "Speed unit", GpsSpeedUnitCount, gps_speed_unit_changed, app);
+    app->baudrate_item = variable_item_list_add(
+        app->settings, "Baud rate", GPS_BAUDRATE_COUNT, gps_baudrate_changed, app);
+    app->backlight_item =
+        variable_item_list_add(app->settings, "Backlight", 2, gps_backlight_changed, app);
+    app->deep_sleep_item =
+        variable_item_list_add(app->settings, "Deep sleep", 2, gps_deep_sleep_changed, app);
+    View* settings_view = variable_item_list_get_view(app->settings);
+    view_set_previous_callback(settings_view, gps_settings_previous);
+    view_dispatcher_add_view(app->view_dispatcher, GpsViewSettings, settings_view);
+
+    gps_live_update(app);
+    return app;
+}
+
+static void gps_app_free(GpsApp* app) {
+    // Not gps_set_backlight(): it would also put the light out at once
+    if(app->backlight_on) {
+        notification_message_block(
+            app->uart->notifications, &sequence_display_backlight_enforce_auto);
+    }
+
+    view_dispatcher_remove_view(app->view_dispatcher, GpsViewSettings);
+    variable_item_list_free(app->settings);
+    view_dispatcher_remove_view(app->view_dispatcher, GpsViewLive);
+    view_free(app->live);
+    view_dispatcher_free(app->view_dispatcher);
+
+    gps_uart_disable(app->uart);
+    free(app);
 }
 
 int32_t gps_app(void* p) {
@@ -138,20 +259,6 @@ int32_t gps_app(void* p) {
     Expansion* expansion = furi_record_open(RECORD_EXPANSION);
     expansion_disable(expansion);
 
-    FuriMessageQueue* event_queue = furi_message_queue_alloc(8, sizeof(PluginEvent));
-
-    GpsUart* gps_uart = gps_uart_enable();
-
-    gps_uart->mutex = furi_mutex_alloc(FuriMutexTypeNormal);
-    if(!gps_uart->mutex) {
-        FURI_LOG_E("GPS", "cannot create mutex\r\n");
-        free(gps_uart);
-        // Return previous state of expansion
-        expansion_enable(expansion);
-        furi_record_close(RECORD_EXPANSION);
-        return 255;
-    }
-
     uint8_t attempts = 0;
     bool otg_was_enabled = furi_hal_power_is_otg_enabled();
     while(!furi_hal_power_is_otg_enabled() && attempts++ < 5) {
@@ -160,120 +267,14 @@ int32_t gps_app(void* p) {
     }
     furi_delay_ms(200);
 
-    // set system callbacks
-    ViewPort* view_port = view_port_alloc();
-    view_port_draw_callback_set(view_port, render_callback, gps_uart);
-    view_port_input_callback_set(view_port, input_callback, event_queue);
-
-    // open GUI and register view_port
+    GpsApp* app = gps_app_alloc();
     Gui* gui = furi_record_open(RECORD_GUI);
-    gui_add_view_port(gui, view_port, GuiLayerFullscreen);
+    view_dispatcher_attach_to_gui(app->view_dispatcher, gui, ViewDispatcherTypeFullscreen);
+    view_dispatcher_switch_to_view(app->view_dispatcher, GpsViewLive);
+    view_dispatcher_run(app->view_dispatcher);
 
-    PluginEvent event;
-    for(bool processing = true; processing;) {
-        FuriStatus event_status = furi_message_queue_get(event_queue, &event, 100);
-
-        furi_mutex_acquire(gps_uart->mutex, FuriWaitForever);
-
-        if(event_status == FuriStatusOk) {
-            // press events
-            if(event.type == EventTypeKey) {
-                if(event.input.type == InputTypeShort) {
-                    switch(event.input.key) {
-                    case InputKeyBack:
-                        processing = false;
-                        break;
-                    case InputKeyOk:
-                        if(!gps_uart->backlight_on) {
-                            notification_message_block(
-                                gps_uart->notifications, &sequence_display_backlight_enforce_on);
-                            gps_uart->backlight_on = true;
-                        } else {
-                            notification_message_block(
-                                gps_uart->notifications, &sequence_display_backlight_enforce_auto);
-                            notification_message(
-                                gps_uart->notifications, &sequence_display_backlight_off);
-                            gps_uart->backlight_on = false;
-                        }
-
-                        gps_uart->view_state = CHANGE_BACKLIGHT;
-                        furi_mutex_release(gps_uart->mutex);
-                        view_port_update(view_port);
-                        furi_delay_ms(1000);
-                        gps_uart->view_state = NORMAL;
-                        break;
-                    default:
-                        break;
-                    }
-                } else if(event.input.type == InputTypeLong) {
-                    switch(event.input.key) {
-                    case InputKeyUp:
-                        gps_uart_deinit_thread(gps_uart);
-                        const int baudrate_length =
-                            sizeof(gps_baudrates) / sizeof(gps_baudrates[0]);
-                        current_gps_baudrate++;
-                        if(current_gps_baudrate >= baudrate_length) {
-                            current_gps_baudrate = 0;
-                        }
-                        gps_uart->baudrate = gps_baudrates[current_gps_baudrate];
-
-                        gps_uart_init_thread(gps_uart);
-                        gps_uart->view_state = CHANGE_BAUDRATE;
-                        furi_mutex_release(gps_uart->mutex);
-                        view_port_update(view_port);
-                        furi_delay_ms(1000);
-                        gps_uart->view_state = NORMAL;
-                        break;
-                    case InputKeyRight:
-                        gps_uart->speed_units++;
-                        if(gps_uart->speed_units == INVALID) {
-                            gps_uart->speed_units = KNOTS;
-                        }
-
-                        gps_uart->view_state = CHANGE_SPEEDUNIT;
-                        furi_mutex_release(gps_uart->mutex);
-                        view_port_update(view_port);
-                        furi_delay_ms(1000);
-                        gps_uart->view_state = NORMAL;
-                        break;
-                    case InputKeyDown:
-                        gps_uart->view_state = CHANGE_DEEPSLEEP;
-                        gps_uart->deep_sleep_enabled = !gps_uart->deep_sleep_enabled;
-
-                        // tested on Telit SE868-A and SL871L-S
-                        furi_hal_serial_tx(
-                            gps_uart->serial_handle,
-                            (uint8_t*)"$PMTK161,0*28\r\n",
-                            strlen("$PMTK161,0*28\r\n"));
-
-                        furi_mutex_release(gps_uart->mutex);
-                        view_port_update(view_port);
-                        furi_delay_ms(1000);
-                        gps_uart->view_state = NORMAL;
-                        break;
-                    case InputKeyBack:
-                        processing = false;
-                        break;
-                    default:
-                        break;
-                    }
-                }
-            }
-        }
-        if(gps_uart->view_state == NORMAL) {
-            furi_mutex_release(gps_uart->mutex);
-            view_port_update(view_port);
-        }
-    }
-
-    notification_message_block(gps_uart->notifications, &sequence_display_backlight_enforce_auto);
-    view_port_enabled_set(view_port, false);
-    gui_remove_view_port(gui, view_port);
+    gps_app_free(app);
     furi_record_close(RECORD_GUI);
-    view_port_free(view_port);
-    furi_message_queue_free(event_queue);
-    furi_mutex_free(gps_uart->mutex);
-    gps_uart_disable(gps_uart);
 
     if(furi_hal_power_is_otg_enabled() && !otg_was_enabled) {
         furi_hal_power_disable_otg();

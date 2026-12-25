@@ -20,7 +20,7 @@ typedef struct {
 } Keyboard;
 
 typedef struct {
-    const char* header;
+    FuriString* header;
     char* text_buffer;
     size_t text_buffer_size;
     size_t minimum_length;
@@ -296,7 +296,7 @@ static void text_input_view_draw_callback(Canvas* canvas, void* _model) {
     canvas_clear(canvas);
     canvas_set_color(canvas, ColorBlack);
 
-    canvas_draw_str(canvas, 2, 8, model->header);
+    canvas_draw_str(canvas, 2, 8, furi_string_get_cstr(model->header));
     elements_slightly_rounded_frame(canvas, 1, 12, 126, 15);
 
     // Only the window around the cursor is copied, so the buffer does not grow with the
@@ -727,6 +727,7 @@ TextInput* text_input_alloc(void) {
         text_input->view,
         TextInputModel * model,
         {
+            model->header = furi_string_alloc();
             model->validator_text = furi_string_alloc();
             model->minimum_length = 1;
             model->illegal_symbols = false;
@@ -745,7 +746,10 @@ void text_input_free(TextInput* text_input) {
     with_view_model(
         text_input->view,
         TextInputModel * model,
-        { furi_string_free(model->validator_text); },
+        {
+            furi_string_free(model->header);
+            furi_string_free(model->validator_text);
+        },
         false);
 
     // Send stop command
@@ -764,7 +768,7 @@ void text_input_reset(TextInput* text_input) {
         text_input->view,
         TextInputModel * model,
         {
-            model->header = "";
+            furi_string_reset(model->header);
             model->selected_row = 0;
             model->selected_column = 0;
             model->selected_keyboard = 0;
@@ -875,5 +879,9 @@ void* text_input_get_validator_callback_context(TextInput* text_input) {
 
 void text_input_set_header_text(TextInput* text_input, const char* text) {
     furi_check(text_input);
-    with_view_model(text_input->view, TextInputModel * model, { model->header = text; }, true);
+    with_view_model(
+        text_input->view,
+        TextInputModel * model,
+        { furi_string_set(model->header, text ? text : ""); },
+        true);
 }

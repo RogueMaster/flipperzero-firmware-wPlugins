@@ -5,6 +5,7 @@
 #include <gui/modules/dialog_ex.h>
 #include <gui/view.h>
 // scenes
+#include "./delete_task/delete_task.h"
 #include "./edit_description/edit_description.h"
 #include "./edit_name/edit_name.h"
 #include "./edit_price/edit_price.h"
@@ -27,7 +28,8 @@ void (*const scene_on_enter_handlers[])(void*) = {
     scene_on_enter_edit_task,
     scene_on_enter_task_name_input,
     scene_on_enter_task_description_input,
-    scene_on_enter_price_input};
+    scene_on_enter_price_input,
+    scene_on_enter_delete_task};
 
 /** collection of all scene on event handlers - in the same order as their enum
  */
@@ -40,7 +42,8 @@ bool (*const scene_on_event_handlers[])(void*, SceneManagerEvent) = {
     scene_on_event_edit_task,
     scene_on_event_task_name_input,
     scene_on_event_task_description_input,
-    scene_on_event_price_input};
+    scene_on_event_price_input,
+    scene_on_event_delete_task};
 
 /** collection of all scene on exit handlers - in the same order as their enum
  */
@@ -53,7 +56,8 @@ void (*const scene_on_exit_handlers[])(void*) = {
     scene_on_exit_edit_task,
     scene_on_exit_task_name_input,
     scene_on_exit_task_description_input,
-    scene_on_exit_price_input};
+    scene_on_exit_price_input,
+    scene_on_exit_delete_task};
 
 /** collection of all on_enter, on_event, on_exit handlers */
 const SceneManagerHandlers scene_event_handlers = {
@@ -97,7 +101,8 @@ void view_dispatcher_init(App* app) {
     app->variable_item_list = variable_item_list_alloc();
     app->submenu_task_actions = submenu_alloc();
     app->dialog = dialog_ex_alloc();
-    app->view = view_alloc();
+    view_stats_view_init(app);
+    task_continue_view_init(app);
     app->text_store[0] = '\0';
     // Initialize and start the timer to update every second
     app->timer = furi_timer_alloc(task_continue_timer_callback, FuriTimerTypePeriodic, app);
@@ -125,10 +130,14 @@ void view_dispatcher_init(App* app) {
     view_dispatcher_add_view(
         app->view_dispatcher, AppView_TaskActions, submenu_get_view(app->submenu_task_actions));
 
-    // TASK CONTINUE
-    FURI_LOG_D(TAG, "view_dispatcher_init adding view task continue");
+    // DELETE QUESTION
+    FURI_LOG_D(TAG, "view_dispatcher_init adding view dialog");
     view_dispatcher_add_view(
-        app->view_dispatcher, AppView_TaskContinue, dialog_ex_get_view(app->dialog));
+        app->view_dispatcher, AppView_Dialog, dialog_ex_get_view(app->dialog));
+
+    // TASK CONTINUE
+    FURI_LOG_D(TAG, "view_dispatcher_init adding view timer");
+    view_dispatcher_add_view(app->view_dispatcher, AppView_Timer, app->timer_view);
 
     // EDIT MENU
     FURI_LOG_D(TAG, "view_dispatcher_init adding view edit menu");

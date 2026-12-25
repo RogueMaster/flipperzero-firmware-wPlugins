@@ -19,7 +19,8 @@ void app_free(App* app) {
     view_dispatcher_remove_view(app->view_dispatcher, AppView_Menu);
     view_dispatcher_remove_view(app->view_dispatcher, AppView_ViewTasks);
     view_dispatcher_remove_view(app->view_dispatcher, AppView_TaskActions);
-    view_dispatcher_remove_view(app->view_dispatcher, AppView_TaskContinue);
+    view_dispatcher_remove_view(app->view_dispatcher, AppView_Dialog);
+    view_dispatcher_remove_view(app->view_dispatcher, AppView_Timer);
     view_dispatcher_remove_view(app->view_dispatcher, AppView_ViewStats);
     view_dispatcher_remove_view(app->view_dispatcher, AppView_EditTask);
     view_dispatcher_remove_view(app->view_dispatcher, AppView_TaskNameInput);
@@ -29,7 +30,7 @@ void app_free(App* app) {
     view_dispatcher_free(app->view_dispatcher);
     menu_free(app->menu);
     view_free(app->view);
-    view_free(app->view);
+    view_free(app->timer_view);
     submenu_free(app->submenu);
     submenu_free(app->submenu_task_actions);
     number_input_free(app->number_input);
@@ -39,7 +40,7 @@ void app_free(App* app) {
     tasks_free(app->tasks);
     current_task_free(app->current_task);
     furi_timer_free(app->timer);
-    furi_record_close(RECORD_STORAGE);
     storage_file_free(app->file);
+    furi_record_close(RECORD_STORAGE);
     free(app);
 }

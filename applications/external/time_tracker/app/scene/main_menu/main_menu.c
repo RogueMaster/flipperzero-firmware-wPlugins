@@ -53,7 +53,7 @@ void scene_on_enter_main_menu(void* context) {
         }
 
         if(latest_task != NULL) {
-            app->current_task = latest_task;
+            current_task_update(app, latest_task);
             menu_add_item(
                 app->menu,
                 "Continue last task",

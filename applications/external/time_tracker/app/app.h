@@ -24,6 +24,7 @@ typedef struct {
     Submenu* submenu;
     Submenu* submenu_task_actions;
     View* view;
+    View* timer_view;
     Tasks* tasks;
     Task* current_task;
     File* file;

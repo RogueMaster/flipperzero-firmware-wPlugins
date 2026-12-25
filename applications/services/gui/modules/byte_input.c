@@ -16,7 +16,7 @@ typedef struct {
 } ByteInputKey;
 
 typedef struct {
-    const char* header;
+    FuriString* header;
     uint8_t* bytes;
     uint8_t bytes_count;
 
@@ -609,7 +609,7 @@ static void byte_input_view_draw_callback(Canvas* canvas, void* _model) {
             canvas_draw_str(canvas, 10, 9, "Move up for alternate input");
             canvas_draw_icon(canvas, 3, 4, &I_SmallArrowUp_3x5);
         } else {
-            canvas_draw_str(canvas, 2, 9, model->header);
+            canvas_draw_str(canvas, 2, 9, furi_string_get_cstr(model->header));
         }
         canvas_set_font(canvas, FontKeyboard);
         // Draw keyboard
@@ -798,7 +798,7 @@ ByteInput* byte_input_alloc(void) {
         byte_input->view,
         ByteInputModel * model,
         {
-            model->header = "";
+            model->header = furi_string_alloc();
             model->input_callback = NULL;
             model->changed_callback = NULL;
             model->callback_context = NULL;
@@ -811,6 +811,8 @@ ByteInput* byte_input_alloc(void) {
 
 void byte_input_free(ByteInput* byte_input) {
     furi_check(byte_input);
+    with_view_model(
+        byte_input->view, ByteInputModel * model, { furi_string_free(model->header); }, false);
     view_free(byte_input->view);
     free(byte_input);
 }
@@ -846,5 +848,9 @@ void byte_input_set_result_callback(
 void byte_input_set_header_text(ByteInput* byte_input, const char* text) {
     furi_check(byte_input);
 
-    with_view_model(byte_input->view, ByteInputModel * model, { model->header = text; }, true);
+    with_view_model(
+        byte_input->view,
+        ByteInputModel * model,
+        { furi_string_set(model->header, text ? text : ""); },
+        true);
 }

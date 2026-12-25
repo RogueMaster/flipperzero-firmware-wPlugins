@@ -1,6 +1,7 @@
 #include "../app.h"
 #include "../csv/csv.h"
-#include <datetime/datetime.h> // Include the header for datetime_to_string
+#include "../datetime/datetime.h"
+#include <datetime/datetime.h>
 #include <furi.h>
 #include <furi_hal.h>
 #include <stdlib.h>
@@ -93,8 +94,9 @@ bool tasks_add(App* app, const Task* task) {
     // Add the task to the array
     tasks->array[tasks->size] = *task;
 
-    // Update app->current_task to point to the newly added task
-    app->current_task = &tasks->array[tasks->size];
+    // Copy it to current_task, which must never point into the array: the array
+    // moves when it grows, and its tasks move when one is removed or on sorting
+    current_task_update(app, task);
 
     tasks->size++;
     return true;
@@ -141,6 +143,26 @@ void get_current_datetime(DateTime* datetime) {
     furi_hal_rtc_get_datetime(datetime);
 }
 
+/** Seconds since the last start: 0 when stopped, or if the clock is now before
+ * the start */
+uint32_t task_session_seconds(const Task* task) {
+    if(task->status != TaskStatus_Running) {
+        return 0;
+    }
+    DateTime start = task->last_start_time;
+    DateTime now = {0};
+    furi_hal_rtc_get_datetime(&now);
+    const int64_t seconds = calculate_time_difference_in_seconds(&start, &now);
+    return seconds > 0 ? seconds : 0;
+}
+
+/** Stop a running task and add the session to its total */
+void task_stop(Task* task) {
+    task->total_time_minutes += task_session_seconds(task) / 60;
+    furi_hal_rtc_get_datetime(&task->end_time);
+    task->status = TaskStatus_Stopped;
+}
+
 bool create_new_task(App* app) {
     char id[ID_LENGTH + 1]; // 6 characters + 1 for the null terminator
     generate_id(id, ID_LENGTH);
@@ -174,7 +196,6 @@ bool create_new_task(App* app) {
 
     if(tasks_add(app, &default_task)) {
         write_task_to_csv(app, &default_task);
-        current_task_update(app, &default_task);
     }
     return true;
 }
@@ -233,7 +254,13 @@ void tasks_free(Tasks* tasks) {
         tasks->array = NULL;
         tasks->size = 0;
         tasks->capacity = 0;
+        free(tasks);
     }
+}
+
+/** What the screens call the state of a task */
+const char* task_state_label(bool running, bool completed) {
+    return running ? "Running" : completed ? "Done" : "Stopped";
 }
 
 TaskStatus string_to_task_status(const char* status_str) {

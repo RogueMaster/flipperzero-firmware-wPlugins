@@ -1,3 +1,8 @@
+## RM update from Unleashed Apps #314
+
+- Fix view cleanup on exit and deletion after continuing a task.
+- Confirm deletion and show elapsed time on the updated timer and details screens.
+
 v1.0.4
 Target release candidate (sdk 87)
 

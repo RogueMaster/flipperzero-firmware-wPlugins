@@ -13,7 +13,7 @@
 
 void text_input_callback(void* context) {
     App* app = context;
-    view_dispatcher_send_custom_event(app->view_dispatcher, AppView_TaskNameInput);
+    view_dispatcher_send_custom_event(app->view_dispatcher, AppEvent_TaskNameInput);
 }
 
 bool validator_is_text_callback(const char* text, FuriString* error, void* context) {

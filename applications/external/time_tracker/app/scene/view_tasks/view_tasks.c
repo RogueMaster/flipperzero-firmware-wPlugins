@@ -34,19 +34,7 @@ void submenu_callback_view_tasks(void* context, uint32_t index) {
     App* app = context;
 
     if(index > 0 && index <= app->tasks->size) {
-        // Allocate memory for current_task
-        Task* task = &app->tasks->array[index - 1];
-        Task* current_task = (Task*)malloc(sizeof(Task));
-        if(current_task == NULL) {
-            FURI_LOG_E(TAG, "Failed to allocate memory for current_task");
-            return;
-        }
-
-        // Copy the contents of the selected task into current_task
-        memcpy(current_task, task, sizeof(Task));
-
-        // Update the current_task in the app context
-        app->current_task = current_task;
+        current_task_update(app, &app->tasks->array[index - 1]);
 
         // Handle the custom event
         scene_manager_handle_custom_event(app->scene_manager, AppEvent_TaskActions);

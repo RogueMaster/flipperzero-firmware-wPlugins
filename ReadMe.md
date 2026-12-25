@@ -287,6 +287,17 @@ This software is for experimental purposes only and is not meant for any illegal
 - File Naming: [Match random filename words by theme (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/2c891124081c22567302b0434d4cb63ae4a64cb6)
 - System: [Report a plugin folder that cannot be opened as an error, and skip plugins without an entry point instead of crashing on them (By jtpydk5gyh-alt)](https://github.com/DarkFlippers/unleashed-firmware/pull/1341)
 - Infrared: Move dedicated air conditioner remotes to `Infrared/AC`
+- NFC: [Report zero-timeout dump failures correctly (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1361)
+- GUI: [Copy Text Input and Byte Input headers (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1361)
+- Storage: [Expose file modification times in the SDK and storage CLI (By Andrew Luebke)](https://github.com/flipperdevices/flipperzero-firmware/pull/4559)
+- Updated: [2048 (Improved) v1.7: Add Save and Exit, confirm New Game and preserve the best score (By eugene-kirzhanov & mishamyte)](https://github.com/xMasterX/all-the-plugins/pull/316)
+- Updated: [GPS v1.6: Show GPS link status, settings and larger speed (By ezod, xMasterX & mishamyte)](https://github.com/xMasterX/all-the-plugins/pull/312)
+- Updated: [Text Editor v2.5: Add Ink screens and Cyrillic typing (By Fortunate)](https://github.com/Rodov/FlipperZero-Text_Processor)
+- Updated: [Time Tracker: Fix exit and task deletion, and improve timer screens (By MassivDash & mishamyte)](https://github.com/xMasterX/all-the-plugins/pull/314)
+- Added: [Bitchat v0.6 (By Rune)](https://github.com/flipperdevices/flipper-application-catalog/pull/1520) - BLE mesh chat client
+- Added: [EverBlu Water Meter Reader v1.0 (By tpmodding)](https://github.com/flipperdevices/flipper-application-catalog/pull/1521) - Reads Itron water meters
+- Added: [Timer Clock v1.0 (By GreyhoundPicking)](https://github.com/flipperdevices/flipper-application-catalog/pull/1523) - Stopwatch and countdown timer
+- Added: [Reader for AirTag v1.0 (By Kryptoxic)](https://github.com/flipperdevices/flipper-application-catalog/pull/1524) - Reads AirTag NFC data
 
 <a name="release"></a>
 
@@ -690,6 +701,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Bible [BSB] v1.2 (By dpshde)](https://github.com/dpshde/bible-bsb) | `Media` |
 | [Big Clock v1.3 (By Eris-Margeta)](https://github.com/Eris-Margeta/flipper-apps) | `Tools` |
 | [BioVault v0.1 (By flamebarke)](https://github.com/flamebarke/biovault-flipper) - NFC implant password vault | `NFC` |
+| [Bitchat v0.6 (By Rune)](https://github.com/flipperdevices/flipper-application-catalog/pull/1520) - BLE mesh chat client | `Bluetooth` |
 | [BlackJack Counter v1.0 (By grugnoymeme)](https://github.com/grugnoymeme/flipperzero-blackjack_counter-fap) | `Tools` |
 | [BLE Beacon v1.1 (By steanlab)](https://github.com/steanlab/BLE-Beacon) | `Bluetooth` |
 | [BLE Clicker v1.0 (By random1st)](https://github.com/random1st/flipper-ble-clicker) | `Bluetooth` |
@@ -823,6 +835,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [ESP32CAM QR Code v0.1 (By eried)](https://github.com/eried/flipperzero-mayhem) `Req: ESP32-CAM (Mayhem)` | `GPIO/ESP32` |
 | [Ethernet ENC28J60 v2.0 (By ElectronicCats)](https://github.com/ElectronicCats/flipper-ENC28J60-ethernet) | `GPIO` |
 | [Ethernet W5500 v1.3 (By karasevia)](https://github.com/karasevia/finik_eth) `Req: W5500` | `GPIO/Debug` |
+| [EverBlu Water Meter Reader v1.0 (By tpmodding)](https://github.com/flipperdevices/flipper-application-catalog/pull/1521) - Reads Itron water meters | `Sub-GHz` |
 | [Evil BLE v1.0 (By barkandbite)](https://github.com/barkandbite/flipper_suite) `Req: ESP32` | `GPIO/ESP32` |
 | [Evil BW16 Controller v1.0 (By dagnazty)](https://github.com/dagnazty/Flipper_Apps) | `GPIO` |
 | [Evil Portal v0.6 (By bigbrodude6119)](https://github.com/bigbrodude6119/flipper-zero-evil-portal) | `GPIO/ESP32` |
@@ -943,7 +956,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [GPIO w I2C (By gornekich)-OFW] with [I²C-Scanner #1431 (By GitChris3004)](https://github.com/flipperdevices/flipperzero-firmware/pull/1431) and [read EEPROM of SFP Modules using I2C (By marcusju)](https://github.com/RogueMaster/flipperzero-firmware-wPlugins/pull/198) | `GPIO` |
 | [GPS NMEA Marauder v1.6 (By ezod & xMasterX & AzureSky)](https://github.com/AzzureSkyy/flipper-gps-marauder-c5) | `GPIO/ESP32` |
 | [GPS Track v1.0 (By xumbax)](https://github.com/xumbax/GPS-Track) `Req: NMEA GPS Module` | `GPIO/GPS` |
-| [GPS v1.5 (By ezod)](https://github.com/ezod/flipperzero-gps) `Req: NMEA 0183 UART GPS` | `GPIO/GPS` |
+| [GPS v1.6 (By ezod)](https://github.com/ezod/flipperzero-gps) `Req: NMEA 0183 UART GPS` | `GPIO/GPS` |
 | [GPU nvtop v0.2 (By Juan Quirino)](https://github.com/1quirino/flipper-nvtop) `Req: Linux host with NVIDIA GPU over USB` | `Tools` |
 | [Gree AC v1.0 (By xMasterX)](https://github.com/xMasterX/flipper_ac) | `Infrared/AC` |
 | [GS1 Parser v0.3 (By kdiller713)](https://github.com/kdiller713/public-FlipperApps/tree/main/gs1_rfid_parser) - UHF RFID payload parser `Req: U107 or YRM100` | `GPIO` |
@@ -1228,6 +1241,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Ray Hunter Client v1.0 (By barkandbite)](https://github.com/barkandbite/flipper_suite) `Req: ESP32` | `GPIO/ESP32` |
 | [RC2014 ColecoVision (By ezod)](https://github.com/ezod/flipperzero-rc2014-coleco) | `GPIO` |
 | [RCWL-516 Motion Sensor (By ahmedafe1)](https://github.com/ahmedafe1/rcwl_0516-Flipperzero) | `GPIO/Sensors` |
+| [Reader for AirTag v1.0 (By Kryptoxic)](https://github.com/flipperdevices/flipper-application-catalog/pull/1524) - Reads AirTag NFC data | `NFC` |
 | [Reality Clock v4.1 (By Eris-Margeta)](https://github.com/Eris-Margeta/flipper-apps) - Electromagnetic variation monitor | `Tools` |
 | [Remote Analyzer v1.0 (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware) | `Sub-GHz` |
 | [Remote Doctor v1.0 (By Baris Mert)](https://github.com/barismert98/remote-doctor) - Listen-only infrared remote tester | `Infrared` |
@@ -1347,7 +1361,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Telink SWS v0.1 (By ngxson)](https://github.com/ngxson/flipper-telink) `Req: Telink device` | `GPIO` |
 | [Temp Sensors Reader 2.2 (By quen0n)](https://github.com/quen0n/unitemp-flipperzero) Req: [See App Readme For Supported Modules](https://github.com/RogueMaster/flipperzero-firmware-wPlugins/blob/420/applications/external/unitemp/README.md) | `GPIO/Sensors` |
 | [Tesla Mod v2.17.0b8 (By hypery11)](https://github.com/hypery11/flipper-tesla-fsd) | `GPIO` |
-| [Text Editor v2.3 (By Rodov)](https://github.com/Rodov/FlipperZero-Text_Editor) - Text and hex editing | `Tools` |
+| [Text Editor v2.5 (By Rodov)](https://github.com/Rodov/FlipperZero-Text_Editor) - Text and hex editing | `Tools` |
 | [Text To SAM v1.5 (By RoundPi)](https://github.com/Round-Pi/flipperzero-text2sam) | `Media` |
 | [Text Viewer v1.7 (By WillyJL)](https://github.com/RogueMaster/flipperzero-firmware-wPlugins/commit/ae4fc4a54febccb44b010c4025a99c2edef9a7f0) | `Tools` |
 | [The C Prog. Language v0.2 (By armixz)](https://github.com/armixz/Flipper-Zero-The-C-Programming-Language) | `Tools/Educational` |
@@ -1359,6 +1373,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Time Tracker v1.0.3 (By MassivDash)](https://github.com/MassivDash/flipper-tracker) | `Tools` |
 | [Timed Remote v0.1 (By anders-dc)](https://github.com/anders-dc/timed-remote) | `Infrared` |
 | [Timer v0.1 (By nagamine-git)](https://github.com/nagamine-git/flipperzero_timer_app) | `Tools` |
+| [Timer Clock v1.0 (By GreyhoundPicking)](https://github.com/flipperdevices/flipper-application-catalog/pull/1523) - Stopwatch and countdown timer | `Tools` |
 | [TommyBox Capture v1.0 (By mitchsurp)](https://github.com/mitchsurp/Tonies-Capture-Flipper) | `NFC` |
 | [Toccata v4.0 (By X-Manu)](https://github.com/x-manu/flipper) - Plays Bach’s Toccata and Fugue in D minor | `Media` |
 | [Tone Generator v1.0 (By GEMISIS)](https://github.com/GEMISIS/tone_gen) | `Tools` |

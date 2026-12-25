@@ -1,0 +1,13 @@
+App(
+    appid="timer_clock",
+    name="Timer Clock",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="timer_clock_app",
+    stack_size=2 * 1024,
+    fap_icon="timer_clock.png",
+    fap_category="Tools",
+    fap_author="GreyhoundPicking",
+    fap_weburl="https://github.com/dasander87/timer_clock",
+    fap_version="1.0",
+    fap_description="Count-up and count-down timer clock.",
+)

@@ -8,7 +8,7 @@ App(
     fap_icon="icons/text_editor_10px.png",
     fap_category="Tools",
     fap_author="Fortunate",
-    fap_weburl="https://github.com/Rodov/FlipperZero-Text_Editor",
-    fap_version="2.3",
+    fap_weburl="https://github.com/Rodov/FlipperZero-Text_Processor",
+    fap_version="2.5",
     fap_description="View and edit text files, including HEX mode, without a computer or smartphone.",
 )

@@ -1,0 +1,16 @@
+App(
+    appid="airtag_reader",
+    name="Reader for AirTag",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="airtag_reader_app",
+    stack_size=2 * 1024,
+    targets=["f7"],
+    sources=["*.c", "!tests"],
+    fap_icon="airtag_reader_10px.png",
+    fap_icon_assets="images",
+    fap_category="NFC",
+    fap_author="Kryptoxic",
+    fap_weburl="https://github.com/Kryptoxic/AirtagReader",
+    fap_version="1.0",
+    fap_description="Read and decode the NFC tag of an AirTag or other Find My item",
+)

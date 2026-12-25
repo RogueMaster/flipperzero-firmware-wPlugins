@@ -14,8 +14,6 @@ void submenu_callback_task_actions(void* context, uint32_t index) {
     FURI_LOG_T(TAG, "submenu_callback_task_actions");
     furi_assert(context);
     App* app = context;
-    DateTime current_time = {0};
-    DateTime datetime_start_time = app->current_task->last_start_time;
 
     // Ensure app and its members are properly initialized
     if(!app || !app->current_task) {
@@ -40,18 +38,11 @@ void submenu_callback_task_actions(void* context, uint32_t index) {
         break;
     case TaskAction_ToggleCompleted:
 
-        furi_hal_rtc_get_datetime(&current_time);
-
         // Handle "Toggle Completed" action
         app->current_task->completed = !app->current_task->completed;
 
         if(app->current_task->status == TaskStatus_Running) {
-            app->current_task->status = TaskStatus_Stopped;
-            app->current_task->end_time = current_time;
-
-            int32_t time_difference_minutes =
-                calculate_time_difference_in_minutes(&datetime_start_time, &current_time);
-            app->current_task->total_time_minutes += time_difference_minutes;
+            task_stop(app->current_task);
         }
         // Update the submenu to reflect the new state
         submenu_change_item_label(
@@ -66,12 +57,8 @@ void submenu_callback_task_actions(void* context, uint32_t index) {
 
         break;
     case TaskAction_Delete:
-        // Handle "Delete" action
-        if(tasks_remove(app, app->current_task)) {
-            delete_task_from_csv(app, app->current_task->id);
-            scene_manager_search_and_switch_to_previous_scene(app->scene_manager, ViewTasks);
-        };
-
+        // Handle "Delete" action: ask first
+        scene_manager_handle_custom_event(app->scene_manager, AppEvent_DeleteTask);
         break;
     default:
         break;
@@ -134,11 +121,7 @@ void scene_on_enter_task_actions(void* context) {
     }
 
     submenu_add_item(
-        app->submenu_task_actions,
-        "Delete !",
-        TaskAction_Delete,
-        submenu_callback_task_actions,
-        app);
+        app->submenu_task_actions, "Delete", TaskAction_Delete, submenu_callback_task_actions, app);
 
     view_dispatcher_switch_to_view(app->view_dispatcher, AppView_TaskActions);
 }
@@ -161,6 +144,10 @@ bool scene_on_event_task_actions(void* context, SceneManagerEvent event) {
             break;
         case AppEvent_ViewStats:
             scene_manager_next_scene(app->scene_manager, ViewStats);
+            consumed = true;
+            break;
+        case AppEvent_DeleteTask:
+            scene_manager_next_scene(app->scene_manager, DeleteTask);
             consumed = true;
             break;
         }

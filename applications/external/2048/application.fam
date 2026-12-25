@@ -3,10 +3,10 @@ App(
     name="2048 (Improved)",
     apptype=FlipperAppType.EXTERNAL,
     entry_point="game_2048_app",
-    stack_size=1 * 1024,
+    stack_size=2 * 1024,
     fap_icon="game_2048.png",
     fap_category="Games",
     fap_author="eugene-kirzhanov",
-    fap_version="1.6",
+    fap_version="1.7",
     fap_description="Play the port of the 2048 game on Flipper Zero.",
 )
