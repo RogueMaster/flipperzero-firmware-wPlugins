@@ -1,6 +1,6 @@
 ## Main changes
-- Current API: 88.41
-- Apps: Build tag (**24dec2026p2**) - **Check out more Apps updates and fixes by following** [this link](https://github.com/xMasterX/all-the-plugins/commits/dev)
+- Current API: 88.42
+- Apps: Build tag (**25dec2026**) - **Check out more Apps updates and fixes by following** [this link](https://github.com/xMasterX/all-the-plugins/commits/dev)
 - iButton: **Fix some RW1990.1 blanks never getting written: Write ID stayed on "Writing ID" when the blank reset mid-write** (by @mishamyte | PR #1314, #1325 | Fixes #1143)
 - Main Menu: **Add optional Snowfall holiday style plugin with falling snow, twinkling garland, tree, gifts and app icons** (Settings > Main Menu > Style) (by @ANTONiO-eagle | PR #1315)
 - iButton: **Erase TM01x blanks locked as Cyfral or Metakom (Extra Actions > Erase TM01x)** (by @mishamyte | PR #1316, #1318, #1319, #1320)
@@ -22,8 +22,29 @@
 - HID: **Vibrate once when USB Keyboard & Mouse or Bluetooth Remote fails to send a report** (by @jtpydk5gyh-alt | PR #1344)
 - HID: **Fix keys and mouse buttons staying pressed after Push To Talk and BadUSB, Push To Talk showing the wrong mute state, and wrong Bluetooth HID Information** (by @mishamyte | PR #1360 | Fixes #1357)
 - NFC: **Fix supported card parsers missing when another file, such as `.DS_Store`, is in their folder** (by @mishamyte | PR #1360 | Fixes #1358)
+- HID: **Mouse Jiggler and Mouse Jiggler Stealth: show "Waiting for Connection..." over USB too, and when the computer refuses the mouse** (by @mishamyte | PR #1361 | Closes #1157)
+- SubGHz: **Fix Read turning its Sound setting off when the speaker was busy, and a send from the mobile app reported as successful when there was no memory for it** (by @mishamyte | PR #1361 | Fixes #1354 & #1355)
+- NFC: **Fix `dump -p <protocol> -t 0` in the NFC CLI rebooting the Flipper** (by @mishamyte | PR #1361 | Fixes #1353)
+- Main Menu: **Fix Macintosh and 3D styles leaking memory each time the style is changed** (by @mishamyte | PR #1361 | Fixes #1359)
 - Apps: **`Remote Analyzer` - add option to save decoded keys as `.sub` files**
+- SubGHz: **Add dedicated AERF rolling-code protocol (69-bit KeeLoq HCS362, `433.92 MHz` `AM650`) with decode, TX and Add Manually support (Otros, Otros2, Collbaix, Hy-dom, Medva, Motorgate, Sabutom, Temp, VDS, or custom installer byte), replacing the generic KeeLoq AERF learning mode** (by @CamiAlfa & @xMasterX & @mishamyte | PR #1330, #1363 | Fixes #1362)
+- SubGHz: **Fix the counter moving 3 times when a signal with a Counter Mode is sent with another button (Alutech AT-4N mode 1 was stuck on one step)** (by @mishamyte | PR #1367 | Fixes #1364)
+- SubGHz: **Fix the Counter Mode of a Nice FloR-S file staying on for the next Nice file, which could desync that remote** (by @mishamyte | PR #1367 | Fixes #1366)
+- SubGHz: **Fix RAW Edit not opening AERF, Jarolift and KingGates Stylo4k files, and loading Beninca ARC files with a wrong signal** (by @mishamyte | PR #1367 | Fixes #1365)
+- SubGHz: **Add `311 MHz` to the default frequency list, for Allstar remotes** (by @mishamyte | PR #1367)
+- SubGHz: **Fix Edit Counter and Edit Button in Signal Settings writing wrong values: the old button or the one of the previous file came back, CAME Atomo got a wrong button, a Hay21 counter changed the serial, and the counter was ignored with `Counter Incr.` set to `OFEX`** (by @mishamyte | PR #1369 | Fixes #1368)
+- SubGHz: **Signal Settings refuses button `F` for BFT, Erreka, Dea Mio and Aprimatic: it is the programming button, and it replaced the rolling code in the file. An arrow key in Emulate still sends it** (by @mishamyte | PR #1369)
+- SubGHz: **Fix Emulate and the signal info after Decode RAW still sending after you leave them with a button held. Emulate could also save the arrow button to the file, or the programming frame of BFT and others over the rolling code. CLI and JS sends do not run forever anymore after the phone disconnected with its button held** (by @mishamyte | PR #1369)
+- SubGHz: **Rename AERF protocol to `HCS362` (Add Manually kept as `AERF`), show decrypted `Hop:` when decoded, display custom installer bytes as `AERF [XX]`, save `Manufacture` in `.sub` files, and strip the button nibble from `Fix` in Read list**
+- SubGHz: **Allow exiting SubGHz Emulate (Transmitter) with a short Back press as well as a long press**
+- SubGHz: **Use dedicated `{0x2, 0x4, 0x9, 0xD, 0xB}` custom button map for KeeLoq `NICE_Smilo`**
+- OFW: LFRFID: add `AVID` protocol for AVID encrypted pet tags (read, emulate, T5577 write)
 ## Other changes
 - System: **Expand random name generator with more words and themed pairs**
 - System: **Report a plugin folder that cannot be opened as an error, and skip plugins without an entry point instead of crashing on them** (by @jtpydk5gyh-alt | PR #1341)
+- System: **Text and byte input keep their own copy of the header, so apps and plugins can free theirs** (by @mishamyte | PR #1361 | Closes #1136)
+- SubGHz: **Share one counter step between 12 rolling-code protocols, which frees about 750 bytes of flash** (by @mishamyte | PR #1369)
+- Docs: **Add iButton blank compatibility and TM01x erase guide ([iButtonBlanks.md](https://github.com/DarkFlippers/unleashed-firmware/blob/dev/documentation/iButtonBlanks.md))** (by @mishamyte | PR #1333)
+- Docs: **`Allstar Firefly` also reads and sends Allstar remotes with an HT6026 chip, at about 311 MHz** (by @mishamyte | PR #1363 | Closes #1253)
+- OFW: Storage: expose each file's modification time in `FileInfo.mtime` (`stat`/`dir_read` and `storage stat`), and fix post-2038 timestamp overflow
 <br><br>

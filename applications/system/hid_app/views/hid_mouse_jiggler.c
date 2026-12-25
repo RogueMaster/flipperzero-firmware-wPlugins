@@ -16,6 +16,7 @@ struct HidMouseJiggler {
 
 typedef struct {
     bool connected;
+    bool refused; // Connected, but the last move was not taken, like in a BIOS setup
     bool running;
     int interval_idx;
     int timeout_idx;
@@ -86,15 +87,11 @@ static void hid_mouse_jiggler_draw_callback(Canvas* canvas, void* context) {
 
     // Auto stop
     canvas_set_font(canvas, FontPrimary);
-#ifdef HID_TRANSPORT_BLE
-    if(model->running && !model->connected) {
+    if(model->running && (!model->connected || model->refused)) {
         elements_multiline_text(canvas, AlignLeft, 40, "Waiting...");
     } else {
         elements_multiline_text(canvas, AlignLeft, 40, "Auto stop:");
     }
-#else
-    elements_multiline_text(canvas, AlignLeft, 40, "Auto stop:");
-#endif
     canvas_set_font(canvas, FontSecondary);
     uint16_t timeout_min = timeouts_min[model->timeout_idx];
     if(model->running && timeout_min != 0) {
@@ -136,28 +133,41 @@ static void hid_mouse_jiggler_draw_callback(Canvas* canvas, void* context) {
 static void hid_mouse_jiggler_timer_callback(void* context) {
     furi_assert(context);
     HidMouseJiggler* hid_mouse_jiggler = context;
-    bool move = false;
+    Hid* hid = hid_mouse_jiggler->hid;
+    bool running = false;
     uint8_t counter = 0;
 
     with_view_model(
         hid_mouse_jiggler->view,
         HidMouseJigglerModel * model,
         {
-            // Count only ticks that actually send, or an odd number of skipped ticks leaves
-            // the next move going the same way as the last.
-            if(model->running && hid_model_connected(model) &&
-               (model->timeout_idx == TIMEOUT_NEVER_IDX ||
-                hid_mouse_jiggler_ticks_remaining(model) != 0)) {
-                counter = ++model->counter;
-                move = true;
-            }
+            running = model->running &&
+                      (model->timeout_idx == TIMEOUT_NEVER_IDX ||
+                       hid_mouse_jiggler_ticks_remaining(model) != 0);
+            counter = model->counter;
         },
         false);
 
-    if(move) {
-        hid_hal_mouse_move(
-            hid_mouse_jiggler->hid, (counter % 2 == 0) ? MOUSE_MOVE_SHORT : -MOUSE_MOVE_SHORT, 0);
-    }
+    if(!running) return;
+
+    // Check the link first: without it, USB vibrates and Bluetooth can still report success.
+    const bool connected = hid_hal_is_connected(hid);
+    const bool sent =
+        connected &&
+        hid_hal_mouse_move(hid, (counter % 2 == 0) ? -MOUSE_MOVE_SHORT : MOUSE_MOVE_SHORT, 0);
+    const bool refused = connected && !sent;
+    bool changed = false;
+
+    with_view_model(
+        hid_mouse_jiggler->view,
+        HidMouseJigglerModel * model,
+        {
+            changed = model->refused != refused;
+            model->refused = refused;
+            // Count only moves that went out, or the next one goes the same way as the last.
+            if(sent) model->counter++;
+        },
+        changed);
 }
 
 static void hid_mouse_jiggler_stop_timers(HidMouseJiggler* hid_mouse_jiggler) {
@@ -210,6 +220,7 @@ static bool hid_mouse_jiggler_input_callback(InputEvent* event, void* context) {
         {
             if(event->type == InputTypePress && event->key == InputKeyOk) {
                 model->running = !model->running;
+                model->refused = false;
                 ok_pressed = true;
                 running = model->running;
                 if(running) {
@@ -314,9 +325,16 @@ View* hid_mouse_jiggler_get_view(HidMouseJiggler* hid_mouse_jiggler) {
 
 void hid_mouse_jiggler_set_connected_status(HidMouseJiggler* hid_mouse_jiggler, bool connected) {
     furi_assert(hid_mouse_jiggler);
+    bool changed = false;
     with_view_model(
         hid_mouse_jiggler->view,
         HidMouseJigglerModel * model,
-        { model->connected = connected; },
-        true);
+        {
+            changed = model->connected != connected;
+            if(changed) {
+                model->connected = connected;
+                model->refused = false;
+            }
+        },
+        changed);
 }

@@ -51,7 +51,8 @@ void subghz_scene_plugin_unload(SubGhz* subghz) {
     if(subghz->scene_plugin) {
         subghz->scene_plugin->on_exit(subghz);
         subghz->scene_plugin = NULL;
-        // Reset the list's enter callback, which outlives variable_item_list_reset.
+        // The list keeps its enter callback after a reset, and it points into the image about to
+        // be unmapped. NULL is not allowed, so a stub replaces it.
         variable_item_list_set_enter_callback(
             subghz->variable_item_list, subghz_scene_plugin_enter_stub, NULL);
         wheel_input_reset(subghz->wheel_input);

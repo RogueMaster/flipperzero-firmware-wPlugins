@@ -77,9 +77,8 @@ bool subghz_tx_start(SubGhz* subghz, FlipperFormat* flipper_format) {
         break;
     }
 
-    default:
+    case SubGhzTxRxStartTxStateOk:
         return true;
-        break;
     }
     return false;
 }

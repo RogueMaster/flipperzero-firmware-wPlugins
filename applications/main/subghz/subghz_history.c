@@ -6,6 +6,7 @@
 #include <lib/subghz/protocols/came.h>
 #include <lib/subghz/protocols/came_twee.h>
 #include <lib/subghz/protocols/faac_slh.h>
+#include <lib/subghz/protocols/hcs362.h>
 #include <lib/subghz/protocols/keeloq.h>
 #include <lib/subghz/protocols/nice_flor_s.h>
 
@@ -325,6 +326,19 @@ static void subghz_history_name_variant(
                 furi_string_printf(name, "KL %s", furi_string_get_cstr(scratch));
             }
         }
+    } else if(!strcmp(protocol, SUBGHZ_PROTOCOL_HCS362_NAME)) {
+        if(flipper_format_rewind(fff) && flipper_format_read_string(fff, "Manufacture", scratch) &&
+           (strcmp(furi_string_get_cstr(scratch), "Unknown") != 0)) {
+            uint8_t seed = 0;
+            if(!strcmp(furi_string_get_cstr(scratch), "AERF") && flipper_format_rewind(fff) &&
+               flipper_format_read_hex(fff, "Seed", &seed, 1)) {
+                furi_string_printf(name, "AERF [%02X]", seed);
+            } else {
+                furi_string_set(name, scratch);
+            }
+        } else {
+            furi_string_set_str(name, "HCS362 Unknown");
+        }
     } else if(!strcmp(protocol, SUBGHZ_PROTOCOL_FAAC_SLH_NAME)) {
         furi_string_set_str(name, subghz_protocol_decoder_faac_slh_get_variant_name(decoder_base));
     } else if(!strcmp(protocol, SUBGHZ_PROTOCOL_CAME_NAME)) {
@@ -396,7 +410,10 @@ static bool subghz_history_format_dynamic_item(
         from_fix = true;
     }
     const char* proto = decoder_base->protocol->name;
-    if(from_fix && (id_len == 8) && !strcmp(proto, SUBGHZ_PROTOCOL_KEELOQ_NAME)) {
+    // KeeLoq and HCS362 Fix is 4-bit btn + 28-bit serial; strip the button nibble to show actual Sn
+    if(from_fix && (id_len == 8) &&
+       (!strcmp(proto, SUBGHZ_PROTOCOL_KEELOQ_NAME) ||
+        !strcmp(proto, SUBGHZ_PROTOCOL_HCS362_NAME))) {
         id++;
         id_len--;
     }

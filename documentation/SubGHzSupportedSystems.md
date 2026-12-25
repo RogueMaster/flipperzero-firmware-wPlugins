@@ -21,7 +21,7 @@ That list is only for default SubGHz app, apps like *Weather Station* have their
 
 ### Garage Door Openers & Gate Openers (Boom barriers, roller shutters, etc.)
 - Airforce `433.92MHz, 868MHz` `AM650` (18 bits, Static)
-- Allstar Firefly 318ALD31K `318MHz` `AM650` (18 bits, Static)
+- Allstar Firefly 318ALD31K `318MHz` `AM650` (18 bits, Static) (also Allstar remotes with 9 three-position switches and an HT6026 chip, at about `311MHz`)
 - Alutech AT-4N `433.92MHz` `AM650` (72 bits, Dynamic)
 - AN-Motors (Alutech) AT4 `433.92MHz` `AM650` (64 bits, Pseudo-Dynamic, KeeLoq based)
 - Ansonic `433MHz` `FM` (12 bits, Static)
@@ -44,6 +44,7 @@ That list is only for default SubGHz app, apps like *Weather Station* have their
 - Gate TX `433.92MHz` `AM650` (64 bits, Static)
 - Genius `433.92MHz, 868.35MHz` `AM650` (64 bits, Dynamic) (Genius KILO TX2/4 JLC, Amigo, other Genius models) - same frame as FAAC SLH with its own manufacture key, selected by a `Manufacture: Genius` line in the .sub file. Add Manually: **Genius 433MHz**, **Genius 868MHz**
 - HCS101 `AM650` (64 bits, Simple Dynamic, KeeLoq-like)
+- HCS362 `433.92MHz` `AM650` (69 bits, Dynamic, KeeLoq HCS362) (AERF: Collbaix, Hy-dom, Medva, Motorgate, Otros, Otros2, Sabutom, Temp, VDS, or custom installer byte) - Add Manually: **AERF**
 - Hormann `868MHz` `AM650` (44 bits, Static)
 - iDO `433MHz` `AM650` (48 bits, Dynamic) (Decode only)
 - KingGates Stylo 4k `433.92MHz` `AM650` (89 bits, Dynamic, KeeLoq based)
@@ -116,14 +117,6 @@ The following manufacturers have KeeLoq support in RM Firmware (thanks to Unleas
 *In case if remote uses other serial bits or different encryption type and it was verified - it will be stated in the end*
 
 ### Garage Door Openers & Gate Openers (Boom barriers, roller shutters, etc.)
-- AERF Collbaix (KeeLoq, 64 bits) (10bit serial part in Hop - special learning)
-- AERF Hy dom (KeeLoq, 64 bits) (10bit serial part in Hop - special learning)
-- AERF Medva (KeeLoq, 64 bits) (10bit serial part in Hop - special learning)
-- AERF Motorgate (KeeLoq, 64 bits) (10bit serial part in Hop - special learning)
-- AERF Otros (KeeLoq, 64 bits) (10bit serial part in Hop - special learning)
-- AERF Sabutom (KeeLoq, 64 bits) (10bit serial part in Hop - special learning)
-- AERF Temp (KeeLoq, 64 bits) (10bit serial part in Hop - special learning)
-- AERF VDS (KeeLoq, 64 bits) (10bit serial part in Hop - special learning)
 - Allmatic - `868MHz` `AM650` (KeeLoq, 64 bits) (no serial part in Hop - magic XOR)
 - Aprimatic - `433.92MHz` `AM650` (KeeLoq, 64 bits) (12bit serial number art in Hop + 2bit "parity" in front of it replacing first 2 bits of serial)
 - ATA PTX4 (KeeLoq, 64 bits) (12bit serial part in Hop - normal learning)
