@@ -1,7 +1,7 @@
 # 🔐 Seader
 
 A [Flipper Zero](https://flipperzero.one/) application (aka "fap") 
-that read credential from HID: iClass, iClass SE, Desfire EV1/EV2, and Seos using a HID SAM and UART adapter.  Latest release on the [App Catalog](https://lab.flipper.net/apps/seader).
+that read credential from HID: iClass, iClass SE, Desfire EV1/EV2, Seos, and UHF (Monza 4QT) using a HID SAM and UART adapter. UHF also needs a board with an M100 module, like the Flippermeister, and a SAM that holds the UHF keys.  Latest release on the [App Catalog](https://lab.flipper.net/apps/seader).
 
 ## 🐬 Bugs
 
