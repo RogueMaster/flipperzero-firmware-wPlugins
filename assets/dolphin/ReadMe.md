@@ -4,6 +4,7 @@ Dolphin assets are split into 3 parts:
 
 - blocking  - Essential animations that are used for blocking system notifications. They are packed to `assets_dolphin_blocking.[h,c]`.
 - internal  - Internal animations that are used for idle dolphin animation. Converted to `assets_dolphin_internal.[h,c]`.
+  `L1_Tv_128x47` is the fallback: it is left out of the random selection while the SD card has an animation for the current mood and level.
 - external  - External animations that are used for idle dolphin animation. Packed to resource folder and placed on SD card.
 
 RM loads `Levelup_128x64` by folder name. The selected asset pack can supply it in

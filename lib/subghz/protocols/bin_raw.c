@@ -26,10 +26,12 @@
 #define BIN_RAW_BUF_MIN_DATA_COUNT 128
 #define BIN_RAW_MAX_MARKUP_COUNT   20
 
-// Allocate capture buffers only when BinRAW is used. RM keeps its existing
-// BIN_RAW_BUF_RAW_SIZE; allow for both buffers plus the upstream allocator slack.
+// RM keeps its existing capture size. Allow for both buffers and allocator slack.
 #define BIN_RAW_BUF_MIN_FREE_BLOCK \
     (BIN_RAW_BUF_RAW_SIZE * (sizeof(int32_t) + sizeof(uint8_t)) + 256U)
+// Match SUBGHZ_HISTORY_RESERVE_ITEM in the Sub-GHz app.
+#define BIN_RAW_BUF_HEAP_LEFT 6144U
+#define BIN_RAW_BUF_OVERHEAD  8U
 
 //#define BIN_RAW_DEBUG
 
@@ -377,14 +379,28 @@ void subghz_protocol_decoder_bin_raw_reset(void* context) {
 #endif
 }
 
-static bool subghz_protocol_decoder_bin_raw_buffers(SubGhzProtocolDecoderBinRAW* instance) {
-    if(instance->data_raw != NULL) return true;
-    if(memmgr_heap_get_max_free_block() < BIN_RAW_BUF_MIN_FREE_BLOCK) {
+void subghz_protocol_decoder_bin_raw_free_capture(SubGhzProtocolDecoderBinRAW* instance) {
+    furi_assert(instance);
+    instance->decoder.parser_step = BinRAWDecoderStepNoParse;
+    instance->data_raw_ind = 0;
+    free(instance->data_raw);
+    instance->data_raw = NULL;
+}
+
+bool subghz_protocol_decoder_bin_raw_take_capture(SubGhzProtocolDecoderBinRAW* instance) {
+    furi_assert(instance);
+    if(instance->data_raw) return true;
+    const bool need_data = instance->data == NULL;
+    size_t need = BIN_RAW_BUF_RAW_SIZE * sizeof(int32_t) + BIN_RAW_BUF_OVERHEAD;
+    if(need_data) need += BIN_RAW_BUF_RAW_SIZE * sizeof(uint8_t) + BIN_RAW_BUF_OVERHEAD;
+    const size_t block = need_data ? BIN_RAW_BUF_MIN_FREE_BLOCK : need;
+    if((memmgr_get_free_heap() < need + BIN_RAW_BUF_HEAP_LEFT) ||
+       (memmgr_heap_get_max_free_block() < block)) {
         FURI_LOG_W(TAG, "Not enough free heap for the capture buffers");
         return false;
     }
     instance->data_raw = malloc(BIN_RAW_BUF_RAW_SIZE * sizeof(int32_t));
-    if(!instance->data) {
+    if(need_data) {
         instance->data = malloc(BIN_RAW_BUF_RAW_SIZE * sizeof(uint8_t));
     }
     return true;
@@ -899,7 +915,11 @@ void subghz_protocol_decoder_bin_raw_data_input_rssi(
 
         bin_raw_debug("%ld %ld :", (int32_t)rssi, (int32_t)instance->adaptive_threshold_rssi);
         if(rssi > (instance->adaptive_threshold_rssi + BIN_RAW_DELTA_RSSI)) {
-            if(!subghz_protocol_decoder_bin_raw_buffers(instance)) break;
+            if(!subghz_protocol_decoder_bin_raw_take_capture(instance)) {
+                // Retry on the next signal rather than every tick of this one.
+                instance->decoder.parser_step = BinRAWDecoderStepNoParse;
+                break;
+            }
             instance->data_raw_ind = 0;
             memset(instance->data_raw, 0x00, BIN_RAW_BUF_RAW_SIZE * sizeof(int32_t));
             memset(instance->data, 0x00, BIN_RAW_BUF_RAW_SIZE * sizeof(uint8_t));

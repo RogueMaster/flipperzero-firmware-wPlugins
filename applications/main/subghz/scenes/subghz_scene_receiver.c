@@ -438,6 +438,17 @@ void subghz_scene_receiver_on_enter(void* context) {
     subghz_receiver_reset(subghz_txrx_get_receiver(subghz->txrx));
     furi_check(
         subghz_txrx_load_decoder_by_name_protocol(subghz->txrx, SUBGHZ_PROTOCOL_BIN_RAW_NAME));
+    SubGhzProtocolDecoderBinRAW* bin_raw =
+        (SubGhzProtocolDecoderBinRAW*)subghz_txrx_get_decoder(subghz->txrx);
+    if(READ_BIT(subghz->filter, SubGhzProtocolFlag_BinRAW)) {
+        if(!subghz_protocol_decoder_bin_raw_take_capture(bin_raw)) {
+            notification_message(subghz->notifications, &sequence_blink_red_100);
+            notification_message(subghz->notifications, &sequence_double_vibro);
+        }
+    } else if(!subghz->last_settings->delete_old_signals) {
+        // Keep the allocation when recycling history, since the heap may fill its slot.
+        subghz_protocol_decoder_bin_raw_free_capture(bin_raw);
+    }
     subghz_txrx_rx_start(subghz->txrx);
 
     // RX is running again by now, and the bar is worked out from the history

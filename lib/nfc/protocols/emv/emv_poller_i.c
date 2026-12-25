@@ -71,6 +71,7 @@ EmvError emv_process_error(Iso14443_4aError error) {
 }
 
 static void emv_trace(EmvPoller* instance, const char* message) {
+#ifndef LOGS_RELEASE_BUILD
     if(furi_log_get_level() == FuriLogLevelTrace) {
         FURI_LOG_T(TAG, "%s", message);
 
@@ -87,6 +88,10 @@ static void emv_trace(EmvPoller* instance, const char* message) {
         }
         printf("\r\n");
     }
+#else
+    UNUSED(instance);
+    UNUSED(message);
+#endif
 }
 
 // The transaction being filled in is indexed by a counter the card drives, so a card that
@@ -107,10 +112,10 @@ static bool
     uint8_t i = 0;
     bool success = false;
 
-    // Every case below bounds tlen against sizeof(the destination it writes to), in one of
-    // three forms: != for a fixed-width value, >= where the last byte is reserved for the
-    // NUL written at dest[tlen], and > where the whole field is usable because a separate
-    // *_len records how much of it is valid.
+    // tlen comes from the card. A copy must fit its destination: != sizeof where the value has
+    // to fill it, >= where a NUL follows, > otherwise. AFL and PDOL data hold any uint8_t tlen,
+    // so they need no such check. A case that reads or skips a fixed number of bytes rejects a
+    // shorter tlen, or it would use bytes past the value. Track 2 bounds its loops instead.
     switch(tag) {
     case EMV_TAG_LOG_FMT:
         if(tlen > sizeof(app->log_fmt)) return emv_tag_rejected(tag, tlen);
@@ -217,7 +222,8 @@ static bool
             }
         }
 
-        // Convert 4-bit to ASCII representation
+// Convert 4-bit to ASCII representation
+#ifndef LOGS_RELEASE_BUILD
         char track_2_equiv[41];
         uint8_t track_2_equiv_len = 0;
         // Each value byte expands to two characters, and one byte is kept for the
@@ -234,6 +240,7 @@ static bool
         }
         track_2_equiv[track_2_equiv_len] = '\0';
         FURI_LOG_T(TAG, "found EMV_TAG_TRACK_2 %X : %s", tag, track_2_equiv);
+#endif
         success = true;
         break;
     }
@@ -316,14 +323,12 @@ static bool
         success = true;
         break;
     case EMV_TAG_LOG_COUNTRY:
-        if(tlen < 2) return emv_tag_rejected(tag, tlen);
-        if(!emv_trans_writable(app)) return emv_tag_rejected(tag, tlen);
+        if(!emv_trans_writable(app) || tlen < 2) return emv_tag_rejected(tag, tlen);
         app->trans[app->active_tr].country = (buff[i] << 8 | buff[i + 1]);
         success = true;
         break;
     case EMV_TAG_LOG_CURRENCY:
-        if(tlen < 2) return emv_tag_rejected(tag, tlen);
-        if(!emv_trans_writable(app)) return emv_tag_rejected(tag, tlen);
+        if(!emv_trans_writable(app) || tlen < 2) return emv_tag_rejected(tag, tlen);
         app->trans[app->active_tr].currency = (buff[i] << 8 | buff[i + 1]);
         success = true;
         break;
@@ -738,7 +743,8 @@ EmvError emv_poller_read_afl(EmvPoller* instance, bool bruteforce_sfi, uint16_t*
             uint8_t record_start = afl->data[i + 1];
             uint8_t record_end = afl->data[i + 2];
             // Iterate through all records in file
-            for(uint8_t record = record_start; record <= record_end; ++record) {
+            // record_end comes from the card: a uint8_t counter would never get past 0xFF
+            for(uint16_t record = record_start; record <= record_end; ++record) {
                 if((sfi <= 3) && (record <= 5))
                     FURI_BIT_SET(
                         *readed_mask,

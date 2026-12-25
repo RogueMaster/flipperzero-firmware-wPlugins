@@ -88,8 +88,9 @@ static void loader_pubsub_callback(const void* message, void* context) {
             furi_thread_free(loader_menu->thread);
             loader_menu->thread = NULL;
         }
-    } else if(event->type == LoaderEventTypeNoMoreAppsInQueue &&
-              !loader_menu->loader->loader_applications) {
+    } else if(
+        event->type == LoaderEventTypeNoMoreAppsInQueue &&
+        !loader_menu->loader->loader_applications) {
         // The live Apps browser keeps its view and selection across app launches.
         loader_menu_resume(loader_menu);
     }

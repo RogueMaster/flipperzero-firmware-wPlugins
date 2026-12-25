@@ -381,6 +381,22 @@ bool subghz_protocol_ppa_create_data(
 
 typedef struct SubGhzProtocolDecoderBinRAW SubGhzProtocolDecoderBinRAW;
 
+/**
+ * Take the capture buffers now. Without this the first capture takes them, if they still
+ * fit by then.
+ * @param instance Pointer to a SubGhzProtocolDecoderBinRAW instance
+ * @return false if the heap has no room for them
+ */
+bool subghz_protocol_decoder_bin_raw_take_capture(SubGhzProtocolDecoderBinRAW* instance);
+
+/**
+ * Free the 8k capture buffer, the next capture takes it again if it fits. The 2k one for the
+ * decoded signal stays: opening a signal from the history needs it, with a heap that may be full.
+ * Stop the receiver first, its thread writes to the capture buffer.
+ * @param instance Pointer to a SubGhzProtocolDecoderBinRAW instance
+ */
+void subghz_protocol_decoder_bin_raw_free_capture(SubGhzProtocolDecoderBinRAW* instance);
+
 void subghz_protocol_decoder_bin_raw_data_input_rssi(
     SubGhzProtocolDecoderBinRAW* instance,
     float rssi);

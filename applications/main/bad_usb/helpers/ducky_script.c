@@ -876,12 +876,8 @@ static int32_t bad_usb_worker(void* context) {
         }
     }
 
-    // A payload may end mid-mount; tear the volume down first. umount restores
-    // HID, so the deinit below always has a valid hid_inst.
-    if(bad_usb_msc_is_mounted(bad_usb)) {
-        bad_usb_msc_umount(bad_usb);
-    }
-
+    // The USB report outlives the session: a key still held would be pressed in the next one
+    bad_usb->hid->release_all(bad_usb->hid_inst);
     bad_usb->hid->set_state_callback(bad_usb->hid_inst, NULL, NULL);
     bad_usb->hid->deinit(bad_usb->hid_inst);
 

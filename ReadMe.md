@@ -269,7 +269,23 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [Varta v1.2 (By mishamyte)](https://github.com/DarkFlippers/varta)
 - Updated: [UHF RFID v2.0 (By frux-c)](https://github.com/frux-c/uhf_rfid) `Req: M100 or QM100`
 - Updated: [Tesla Mod v2.17.0b8 (By hypery11)](https://github.com/hypery11/flipper-tesla-fsd)
-- Main Menu: Return directly to the open Apps list after exiting a launched app.
+- Main Menu: [Return directly to the open Apps list after exiting a launched app (By RogueMaster)](https://github.com/RogueMaster/flipperzero-firmware-wPlugins/commit/9a96f5c5a2156a70af59b8e08194d536451b93f8)
+- Updated: [Remote Analyzer v1.0 (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware)
+- Updated: [Bad KB (By WillyJL)](https://github.com/RogueMaster/flipperzero-firmware-wPlugins/pull/739)
+- Sub-GHz: [Release the BinRAW pulse buffer when BinRAW is disabled and preserve the decoded data buffer (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1352)
+- Sub-GHz: [Report radio plugin directory and entry point errors (By jtpydk5gyh-alt)](https://github.com/DarkFlippers/unleashed-firmware/pull/1341)
+- Sub-GHz: [Finish pending save notifications before unloading Frequency Analyzer (By jtpydk5gyh-alt)](https://github.com/DarkFlippers/unleashed-firmware/pull/1342)
+- NFC: [Fix EMV tags shorter than expected being read past their end (By Endika)](https://github.com/DarkFlippers/unleashed-firmware/pull/1334)
+- NFC: [Fix endless EMV reads, an empty card shown when the first command fails, and transaction fields running together (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1336)
+- NFC: [Fix crashes on empty card replies and on saving some DESFire cards, DESFire cards opening with missing data after losing contact, and bank cards opening without a number when lost at the start of a read (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1340)
+- NFC: [Fix `nfc dump` in the CLI rebooting on bank cards and Texkom keys, and read the contents of DESFire record files (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1347)
+- NFC: [Fix `nfc dump` in the CLI always failing on ISO15693 tags other than SLIX and showing no error when the file cannot be saved, small card files shown as saved when the SD card is full, and the app getting stuck after a failed save (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1350)
+- NFC: [Answer readers up to 19 us sooner in emulation, by dropping a chip read on every NFC event whose result was never used (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1356)
+- NFC: [Fix supported card parsers missing when another file, such as `.DS_Store`, is in their folder (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1360)
+- HID: [Vibrate once when USB Keyboard & Mouse or Bluetooth Remote fails to send a report (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1344)
+- HID: [Fix keys and mouse buttons staying pressed after Push To Talk and BadUSB, Push To Talk showing the wrong mute state, and wrong Bluetooth HID Information (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1360)
+- File Naming: [Match random filename words by theme (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/2c891124081c22567302b0434d4cb63ae4a64cb6)
+- System: [Report a plugin folder that cannot be opened as an error, and skip plugins without an entry point instead of crashing on them (By jtpydk5gyh-alt)](https://github.com/DarkFlippers/unleashed-firmware/pull/1341)
 
 <a name="release"></a>
 
