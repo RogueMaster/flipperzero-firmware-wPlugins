@@ -23,6 +23,7 @@
 #include "protocol_gproxii.h"
 #include "protocol_noralsy.h"
 #include "protocol_insta_fob.h"
+#include "protocol_avid.h"
 
 const ProtocolBase* const lfrfid_protocols[] = {
     [LFRFIDProtocolEM4100] = &protocol_em4100,
@@ -52,4 +53,5 @@ const ProtocolBase* const lfrfid_protocols[] = {
     [LFRFIDProtocolGProxII] = &protocol_gproxii,
     [LFRFIDProtocolNoralsy] = &protocol_noralsy,
     [LFRFIDProtocolInstaFob] = &protocol_insta_fob,
+    [LFRFIDProtocolAvid] = &protocol_avid,
 };

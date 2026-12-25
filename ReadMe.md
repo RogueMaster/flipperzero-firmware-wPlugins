@@ -47,7 +47,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - Added: [Phone Keyboard v1.1 (By CarlAntaya)](https://github.com/CarlAntaya/phonekb)
 - Added: [LoRa Talk v1.0 (By patr1k)](https://github.com/patr1k/loratalk)
 - Added: [Hit the Number v1.0.1 (By ad2120)](https://github.com/ad2120/Hit-the-Number)
-- Updated: [PicoPass (iClass) v1.23: bound emulated READ/UPDATE blocks, correct read-only mode and block validity, accept unsecured UPDATE CRC, and handle missing dictionaries (By matrix & Bettse)](https://github.com/bettse/picopass)
+- Updated: [PicoPass (iClass) v1.23: bound emulated READ/UPDATE blocks, correct read-only mode and block validity, accept unsecured UPDATE CRC, and handle missing dictionaries (By matrix & bettse)](https://github.com/bettse/picopass)
 - Updated: [Seos compatible v1.4: answer unknown emulation commands with status 6A 82 (By matrix & bettse)](https://github.com/bettse/seos_compatible)
 - Updated: [Frequency Analyzer (External) v1.3: isolate the internal RF path only when using the internal CC1101 (By xMasterX)](https://github.com/xMasterX/all-the-plugins)
 - Updated: [Spectrum Analyzer v1.6: corrected sweep mapping, bandwidth profiles, peak interpolation and responsive controls (By jolcese, xMasterX, theY4Kman, ALEEF02 & LittleHelper00)](https://github.com/xMasterX/all-the-plugins)
@@ -289,7 +289,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - Infrared: Move dedicated air conditioner remotes to `Infrared/AC`
 - NFC: [Report zero-timeout dump failures correctly (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1361)
 - GUI: [Copy Text Input and Byte Input headers (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1361)
-- Storage: [Expose file modification times in the SDK and storage CLI (By Andrew Luebke)](https://github.com/flipperdevices/flipperzero-firmware/pull/4559)
+- OFW: Storage: [Expose file modification times in the SDK and storage CLI (By Andrew Luebke)](https://github.com/flipperdevices/flipperzero-firmware/pull/4559)
 - Updated: [2048 (Improved) v1.7: Add Save and Exit, confirm New Game and preserve the best score (By eugene-kirzhanov & mishamyte)](https://github.com/xMasterX/all-the-plugins/pull/316)
 - Updated: [GPS v1.6: Show GPS link status, settings and larger speed (By ezod, xMasterX & mishamyte)](https://github.com/xMasterX/all-the-plugins/pull/312)
 - Updated: [Text Editor v2.5: Add Ink screens and Cyrillic typing (By Fortunate)](https://github.com/Rodov/FlipperZero-Text_Processor)
@@ -299,6 +299,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - Added: [Timer Clock v1.0 (By GreyhoundPicking)](https://github.com/dasander87/timer_clock) - Stopwatch and countdown timer
 - Added: [Reader for AirTag v1.0 (By Kryptoxic)](https://github.com/Kryptoxic/AirtagReader) - Reads AirTag NFC data
 - ESP Flasher: [Comes with Marauder v1.22.0 (By justcallmekoko)](https://github.com/justcallmekoko/ESP32Marauder/releases/tag/v1.22.0)
+- OFW: LFRFID: [add AVID encrypted pet tags (By bettse)](https://github.com/flipperdevices/flipperzero-firmware/pull/4560)
 
 <a name="release"></a>
 
@@ -1205,7 +1206,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Phone Keyboard v1.1 (By CarlAntaya)](https://github.com/CarlAntaya/phonekb) | `USB` |
 | [Pi Terminal v1.0 (By dagnazty & InfoSecREDD)](https://github.com/InfoSecREDD/Flip-pi) | `GPIO` (separate install) |
 | [Piano v1.0 (By bergr22)](https://github.com/bergr22/FlipPiano) | `Media` |
-| [PicoPass (iClass) v1.23 (By Bettse)](https://github.com/bettse/picopass) | `NFC` |
+| [PicoPass (iClass) v1.23 (By bettse)](https://github.com/bettse/picopass) | `NFC` |
 | [PINGEQUA RF Lab v0.5.5 (By pingequalab)](https://github.com/pingequalab/rf-lab) | `GPIO` |
 | [PIR HC-SR501 Alarm v1.0 (By ku6a-cj)](https://github.com/ku6a-cj/-PIR-HC-SR501-Proximity-alarm-Flipper-zero) `Req: PIR HC-SR501` | `GPIO` |
 | [Plantower PMSx003 sensor reader v1.4 (By 3cky)](https://github.com/3cky/flipperzero-airmon) `Req: Plantower PMS5003/PMS7003/PMS9003` | `GPIO/Sensors` |
