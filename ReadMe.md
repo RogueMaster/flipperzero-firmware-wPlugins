@@ -253,7 +253,6 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [MIDI Player v0.2 (By Aspenini)](https://github.com/Aspenini/Flipper-Zero-MIDI-Player)
 - Added: [Part 107 Flashcards v1.5 (By LordMoldy)](https://github.com/LordMoldy/part107-flashcards) - FAA Part 107 drone exam study
 - Updated: [NFC Seader v5.0 (By bettse)](https://github.com/bettse/seader)
-- Updated: [ACRES Guardian v1.7 (By H.E. Alex Judah)](https://github.com/thelandboss/acres_guardian)
 - UL: iButton: [Cyfral keys onto RW057C+ and RW23 blanks (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1331)
 - Added: [Ring My Phone v1.0 (By dwbczd57kt-boop)](https://github.com/dwbczd57kt-boop/ring-my-phone)
 - Updated: [Spectrum Analyzer v1.7: Prevent crashes at receive band edges after CC1101 frequency quantization (By xMasterX)](https://github.com/xMasterX/all-the-plugins/commit/c63bcf8fada3e3422da65f586834b2126ceeef46)
@@ -335,6 +334,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - Sub-GHz: Correct the `setting_user.txt` path in TPMS, TPMS Editor, Remote Analyzer and RF Studio (By RogueMaster)
 - Updated: [Proxmark5 v1.0.1 (By Rfid Research Group)](https://github.com/RfidResearchGroup/Proxmark5_FlipperZero_FAP)
 - Updated: [Text Processor v2.5: Add Ink screens and Cyrillic typing (By Fortunate)](https://github.com/Rodov/FlipperZero-Text_Processor)
+- Updated: [ACRES Guardian v1.11 (By H.E. Alex Judah)](https://github.com/thelandboss/acres_guardian) (Version Only)
 
 <a name="release"></a>
 
@@ -687,7 +687,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [A/C Master v0.3 (By Enlighten Tech)](https://github.com/gbhobbytech/flipper-ac-multi-remote) | `Infrared/AC` |
 | [AC Detector v1.1 (By xMasterX)](https://github.com/xMasterX/all-the-plugins) | `Infrared` |
 | [AC Fujitsu General Remote v1.0 (By j-stud-res)](https://github.com/j-stud-res/flipper-ac-fujitsu-general-remote) | `Infrared/AC` |
-| [ACRES Guardian v1.7 (By H.E. Alex Judah)](https://github.com/thelandboss/acres_guardian) - Passive RF sweeps and read-only NFC card checks | `Tools` |
+| [ACRES Guardian v1.11 (By H.E. Alex Judah)](https://github.com/thelandboss/acres_guardian) - Passive RF sweeps and read-only NFC card checks | `Tools` |
 | [Access Audit v1.13 (By matthewkayne)](https://github.com/matthewkayne/flipper-access-audit) | `Tools` |
 | [Agentic Remote USB/BT v0.28 (By Wet-wr-Labs)](https://github.com/Wet-wr-Labs/claupper) | `Bluetooth`, `USB` |
 | [AI Composer v1.0 (By TheProductAgency)](https://github.com/TheProductAgency/flipper-ai-composer) - Generates original melodies | `Media` |

@@ -17,7 +17,7 @@
 #include <notification/notification_messages.h>
 #include <storage/storage.h>
 
-#define AG_VERSION "1.7"
+#define AG_VERSION "1.11"
 
 #include "ag_config.h"
 #include "ag_lang.h"
