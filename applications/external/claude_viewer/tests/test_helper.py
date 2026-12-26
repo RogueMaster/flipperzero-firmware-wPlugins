@@ -1,11 +1,21 @@
 """Run with: python3 tests/test_helper.py"""
+
 import json
 import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import helper
-from helper import Problem, Worker, clip, duration, make_file, money, parse_usage, screen
+from helper import (
+    Problem,
+    Worker,
+    clip,
+    duration,
+    make_file,
+    money,
+    parse_usage,
+    screen,
+)
 
 
 def output(*limits, extra=None):
@@ -13,7 +23,12 @@ def output(*limits, extra=None):
     return '{"type":"system"}\nnot json\n' + json.dumps({"usage_report": report})
 
 
-FIVE = {"kind": "session", "percent": 1, "resets_at": "1970-01-01T01:00:00+00:00", "scope": None}
+FIVE = {
+    "kind": "session",
+    "percent": 1,
+    "resets_at": "1970-01-01T01:00:00+00:00",
+    "scope": None,
+}
 WEEK = {"kind": "weekly_all", "percent": 80.6, "resets_at": None, "scope": None}
 FABLE = {
     "kind": "weekly_scoped",
@@ -26,9 +41,14 @@ UNKNOWN = {"kind": "something_new", "percent": 9, "resets_at": None}
 OPUS = dict(FABLE, scope={"model": {"display_name": "Opus 5 Long Name"}})
 
 both = [("5-hour", 1, 3600), ("Week", 80, 0)]
-assert parse_usage(output(FIVE, WEEK, FABLE, UNKNOWN), "max") == (both + [("Fable", 3, 3600)], None)
+assert parse_usage(output(FIVE, WEEK, FABLE, UNKNOWN), "max") == (
+    both + [("Fable", 3, 3600)],
+    None,
+)
 assert parse_usage(output(FIVE, WEEK, FABLE), "pro") == (both, None)
-assert parse_usage(output(FIVE, WEEK, OPUS, FABLE), "max")[0] == both + [("Opus", 3, 3600)]
+assert parse_usage(output(FIVE, WEEK, OPUS, FABLE), "max")[0] == both + [
+    ("Opus", 3, 3600)
+]
 for enabled, used, expected in (
     (True, 700, (700, "EUR")),
     (True, 0, (0, "EUR")),
@@ -50,7 +70,12 @@ assert make_file("pro", [("Week", 5, 100), ("5-hour", 0, 0)], None, 50, 3600) ==
     b"plan pro\nupdated 3650\nlimit Week 5 3700\nlimit 5-hour 0 0\nend\n"
 )
 assert b"\nspent 7.00 EUR\n" in make_file("max", both, (700, "EUR"), 50, 0)
-assert [duration(s) for s in (5, 60, 16200, 594000)] == ["<1m", "1m", "4h 30m", "6d 21h"]
+assert [duration(s) for s in (5, 60, 16200, 594000)] == [
+    "<1m",
+    "1m",
+    "4h 30m",
+    "6d 21h",
+]
 
 
 # The countdown must equal the reset time minus the time on a clock, during the whole minute.
@@ -85,15 +110,27 @@ def view(width=80, **state):
     return "\n".join(text)
 
 
-usage = ("max", [("5-hour", 100, 17200), ("Week", 0, 0), ("Fable", 85, 900)], (700, "EUR"))
+usage = (
+    "max",
+    [("5-hour", 100, 17200), ("Week", 0, 0), ("Fable", 85, 900)],
+    (700, "EUR"),
+)
 assert "reading your limits" in view() and "not connected" in view()
 ready = view(usage=usage, port="x", sent=1, next_fetch=1272)
 assert "Max plan" in ready and "up to date" in ready and "Next update in 4:32" in ready
-assert "100%  resets in 4h 30m" in ready and "not started" in ready and "0%  reset" in ready
+assert (
+    "100%  resets in 4h 30m" in ready
+    and "not started" in ready
+    and "0%  reset" in ready
+)
 assert "7.00 EUR spent" in ready
 assert helper.GUIDE in view(usage=usage, port="x", sent=1, has_app=False)  # not cut off
-assert "Close qFlipper" in view(usage=usage, port="x", flipper_problem=Problem(*helper.BUSY))
-assert "auth login" in view(claude_problem=Problem("Not signed in", "Run: claude auth login"))
+assert "Close qFlipper" in view(
+    usage=usage, port="x", flipper_problem=Problem(*helper.BUSY)
+)
+assert "auth login" in view(
+    claude_problem=Problem("Not signed in", "Run: claude auth login")
+)
 view(width=20, usage=usage, port="x", sent=1)
 assert clip("\x1b[1mabc\x1b[0mdef", 4) == "\x1b[1mabc\x1b[0md"
 
@@ -136,7 +173,9 @@ try:
     raise AssertionError("expected a Problem")
 except Problem as problem:
     assert "has changed" in problem.text
-    assert "github.com/tommfr38/claude-viewer/releases/latest" in view(claude_problem=problem)
+    assert "github.com/tommfr38/claude-viewer/releases/latest" in view(
+        claude_problem=problem
+    )
 
 
 # The advice names the Python that runs the helper: "py" alone may start a different one.
@@ -155,7 +194,9 @@ def pyserial_advice(python):
     raise AssertionError("expected an exit")
 
 
-assert pyserial_advice(r"C:\Py\python.exe").endswith(r": C:\Py\python.exe -m pip install pyserial")
+assert pyserial_advice(r"C:\Py\python.exe").endswith(
+    r": C:\Py\python.exe -m pip install pyserial"
+)
 assert r'& "C:\My Py\python.exe" -m pip' in pyserial_advice(r"C:\My Py\python.exe")
 
 
@@ -182,7 +223,14 @@ class FakeBluetooth:
         error, answer = 0, helper.field(4, b"")
         if kind == 35:
             now = helper.time.gmtime(helper.time.time() + 3600)
-            parts = (now.tm_hour, now.tm_min, now.tm_sec, now.tm_mday, now.tm_mon, now.tm_year)
+            parts = (
+                now.tm_hour,
+                now.tm_min,
+                now.tm_sec,
+                now.tm_mday,
+                now.tm_mon,
+                now.tm_year,
+            )
             # Like the real one, leaves out zeros.
             date = b"".join(helper.field(i, v) for i, v in enumerate(parts, 1) if v)
             answer = helper.field(36, helper.field(1, date))
@@ -199,7 +247,11 @@ class FakeBluetooth:
             del self.files[path]
         elif kind == 30:
             self.files[body[2].decode()] = self.files.pop(path)
-        answer = helper.field(1, message[1]) + (helper.field(2, error) if error else b"") + answer
+        answer = (
+            helper.field(1, message[1])
+            + (helper.field(2, error) if error else b"")
+            + answer
+        )
         answer = helper.varint(len(answer)) + answer
         for at in range(0, len(answer), 7):
             self.flipper.on_data(None, answer[at : at + 7])
@@ -209,7 +261,9 @@ air = helper.Wireless()
 air.answers = helper.asyncio.Queue()
 air.client = bluetooth = FakeBluetooth(air)
 bluetooth.files[helper.FOLDER + "/usage.txt"] = b"old"
-assert helper.send(air, ("max", both, (700, "EUR")), 50) is False  # the app is not there
+assert (
+    helper.send(air, ("max", both, (700, "EUR")), 50) is False
+)  # the app is not there
 assert bluetooth.files == {
     helper.FOLDER + "/usage.txt": make_file("max", both, (700, "EUR"), 50, 3600)
 }
@@ -272,7 +326,9 @@ for hint in ("Come closer. To pair again, ", "Turn on its Bluetooth. If it is on
 def start(linux, *options, windows=False):
     """Returns what main() did when Bluetooth was chosen."""
     did, real = [], dict(vars(helper))
-    terminal = type("Terminal", (), {"isatty": lambda self: True, "write": lambda self, _: None})()
+    terminal = type(
+        "Terminal", (), {"isatty": lambda self: True, "write": lambda self, _: None}
+    )()
     system = sys.argv, sys.stdin, sys.stdout, sys.stderr
     helper.LINUX, helper.WINDOWS = linux, windows
     helper.need_bleak = lambda ask: did.append("bleak")
@@ -281,7 +337,12 @@ def start(linux, *options, windows=False):
     helper.Wireless = lambda: "air"
     helper.live = lambda port: did.append(port)
     os.environ["TERM"] = "xterm"
-    sys.argv, sys.stdin, sys.stdout, sys.stderr = ["helper.py", *options], terminal, terminal, terminal
+    sys.argv, sys.stdin, sys.stdout, sys.stderr = (
+        ["helper.py", *options],
+        terminal,
+        terminal,
+        terminal,
+    )
     try:
         helper.main()
     except SystemExit:

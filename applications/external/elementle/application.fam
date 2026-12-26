@@ -1,0 +1,13 @@
+App(
+    appid="elementle",
+    name="Elementle",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="elementle_app",
+    stack_size=4 * 1024,
+    fap_icon="elementle.png",
+    fap_category="Games",
+    fap_author="smplesco",
+    fap_weburl="https://github.com/smplesco/elementle-flipper",
+    fap_version="1.0",
+    fap_description="Guess the mystery element from five clues, with a new one every day.",
+)

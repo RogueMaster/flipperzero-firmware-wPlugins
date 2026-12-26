@@ -87,6 +87,8 @@ App(
     ]
     + ([] if usb_test_mode else ["!usb_test_bridge.c", "!usb_test_protocol.c"]),
     fap_icon="icons/logo.png",
+    # Keep the generated wire-layout declarations on the include path. Only
+    # this empty source is built; no asn1c codec or descriptor reaches the FAP.
     fap_private_libs=[
         Lib(
             name="asn1",

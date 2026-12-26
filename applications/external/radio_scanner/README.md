@@ -5,8 +5,15 @@ Scans frequencies available to the CC1101 and plays them over the speaker so you
 - Does NOT play "FM radio stations" since those frequencies are not available.
 
 ## 📸 Screenshots
-![Screenshot1](https://github.com/user-attachments/assets/447bb455-89ae-4a16-8d3b-543a1b67016a)
+![Screenshot1](screenshots/Screenshot1.png)
 
+
+## 🎮 Keys
+
+- **OK**: stop, or scan on past the signal it stopped on
+- **Left, Right**: scan to lower or higher frequencies
+- **Up, Down**: the limit, in dBm. The scan stops on a signal stronger than this. Hold to change it faster
+- **Back**: exit
 
 ## 🤔 ToDo
 - Currently using FM238 (FuriHalSubGhzPreset2FSKDev238Async) but per CodeAllNight a custom preset can be used to improve audio.

@@ -1,4 +1,5 @@
 #include "scout_scan.h"
+#include "../ink/ink.h"
 #include "scout_draw.h"
 #include "../scout_kb.h"
 
@@ -65,6 +66,12 @@ static void scout_scan_draw_badge(Canvas* canvas, ScoutGlyph glyph) {
     canvas_set_color(canvas, ColorBlack);
 }
 
+static void
+    scout_scan_draw_text(Canvas* canvas, const char* title, const char* line1, const char* line2) {
+    ink_verdict_text(canvas, SCOUT_TEXT_X, INK_W - SCOUT_TEXT_X, title, line1, line2);
+    canvas_set_font(canvas, FontSecondary); // for the hints and the chips
+}
+
 // "[OK] Results": a key in an inverted box, then what it does. key is NULL for Right's arrow
 static void scout_scan_draw_hint(Canvas* canvas, int32_t y, const char* key, const char* what) {
     canvas_draw_rbox(canvas, SCOUT_TEXT_X, y - 8, 15, 10, 2);
@@ -72,7 +79,11 @@ static void scout_scan_draw_hint(Canvas* canvas, int32_t y, const char* key, con
     if(key) {
         canvas_draw_str(canvas, SCOUT_TEXT_X + 2, y, key);
     } else {
-        scout_draw_arrow(canvas, SCOUT_TEXT_X + 6, y - 7);
+        // An arrow to the right, 3 px deep
+        for(int32_t i = 0; i < 3; i++) {
+            const int32_t x = SCOUT_TEXT_X + 6 + i;
+            canvas_draw_line(canvas, x, y - 7 + i, x, y - 1 - i);
+        }
     }
     canvas_set_color(canvas, ColorBlack);
     canvas_draw_str(canvas, SCOUT_TEXT_X + 18, y, what);
@@ -139,15 +150,11 @@ static void scout_scan_draw_chip(
 
 // Laid out like the DONE screen: the reader's wave stops at a lock where its check goes
 static void scout_scan_draw_tp_note(Canvas* canvas, const char* header) {
-    scout_draw_header(canvas, header, NULL);
+    ink_header(canvas, header, NULL);
     scout_scan_draw_reader(canvas, 1);
     scout_scan_draw_badge(canvas, ScoutGlyphLock);
     canvas_draw_line(canvas, SCOUT_DIVIDER_X, 17, SCOUT_DIVIDER_X, 48);
-    canvas_set_font(canvas, FontPrimary);
-    canvas_draw_str(canvas, SCOUT_TEXT_X, 26, "Tag safe");
-    canvas_set_font(canvas, FontSecondary);
-    canvas_draw_str(canvas, SCOUT_TEXT_X, 37, "Reader wrote");
-    canvas_draw_str(canvas, SCOUT_TEXT_X, 46, "nothing.");
+    scout_scan_draw_text(canvas, "Tag safe", "Reader wrote", "nothing.");
     scout_scan_draw_hint(canvas, 61, "OK", "Close");
 }
 
@@ -167,11 +174,18 @@ static void scout_scan_draw(Canvas* canvas, void* data) {
         snprintf(line, sizeof(line), "missed %lu", status->dropped);
         info = line;
     }
-    if(model->tag_test && !scout_draw_header_fits(canvas, model->file, info)) {
+    canvas_set_font(canvas, FontSecondary);
+    const int32_t room = INK_W - 8 - (int32_t)canvas_string_width(canvas, info);
+    canvas_set_font(canvas, FontPrimary);
+    if(model->tag_test && (int32_t)canvas_string_width(canvas, model->file) > room) {
         // Iron Logic and a 7-byte UID: the chips tell the reader, only the header the UID
-        scout_draw_header(canvas, info, NULL);
+        ink_header(canvas, info, NULL);
     } else {
-        scout_draw_header_info(canvas, model->file, info);
+        // The name goes in separately, so a long one is cut and the type stays whole: ink_header
+        // would cut the type first
+        ink_header(canvas, NULL, info);
+        canvas_set_font(canvas, FontPrimary);
+        ink_str_fit(canvas, 2, 11, model->file, room);
     }
 
     if(model->tag_test) {
@@ -188,34 +202,34 @@ static void scout_scan_draw(Canvas* canvas, void* data) {
         [ScoutScanStateQuiet] = "QUIET",
         [ScoutScanStateDone] = "DONE",
     };
-    canvas_set_font(canvas, FontPrimary);
     const bool testing = model->tag_test && status->state == ScoutScanStateTalking;
-    canvas_draw_str(canvas, SCOUT_TEXT_X, 26, testing ? "TESTING" : states[status->state]);
-
-    canvas_set_font(canvas, FontSecondary);
+    const char* title = testing ? "TESTING" : states[status->state];
     if(status->state == ScoutScanStateWaiting) {
-        canvas_draw_str(canvas, SCOUT_TEXT_X, 37, model->tag_test ? "Hold a tag" : "Hold Flipper");
-        canvas_draw_str(
-            canvas, SCOUT_TEXT_X, 46, model->tag_test ? "to the back" : "to the reader");
+        scout_scan_draw_text(
+            canvas,
+            title,
+            model->tag_test ? "Hold a tag" : "Hold Flipper",
+            model->tag_test ? "to the back" : "to the reader");
     } else if(testing) {
-        canvas_draw_str(canvas, SCOUT_TEXT_X, 37, "Keep the tag");
-        canvas_draw_str(canvas, SCOUT_TEXT_X, 46, "still");
+        scout_scan_draw_text(canvas, title, "Keep the tag", "still");
     } else if(status->state == ScoutScanStateDone) {
         // Results has the counts
+        scout_scan_draw_text(canvas, title, NULL, NULL);
         scout_scan_draw_hint(canvas, 37, "OK", "Results");
         scout_scan_draw_hint(canvas, 48, NULL, "Again");
     } else {
+        char frames[24];
         snprintf(line, sizeof(line), "Polls: %u", status->polls);
-        canvas_draw_str(canvas, SCOUT_TEXT_X, 37, line);
+        snprintf(frames, sizeof(frames), "Frames: %lu", status->frames);
+        const char* line2 = frames;
         if(status->hold) {
-            canvas_draw_str(canvas, SCOUT_TEXT_X, 46, "Keep holding");
+            line2 = "Keep holding";
         } else if(status->state == ScoutScanStateQuiet) {
-            // Maybe all this reader does: OK needn't wait for DONE
-            scout_scan_draw_hint(canvas, 48, "OK", "Results");
-        } else {
-            snprintf(line, sizeof(line), "Frames: %lu", status->frames);
-            canvas_draw_str(canvas, SCOUT_TEXT_X, 46, line);
+            // The OK hint goes here: this may be all the reader does, so don't wait for DONE
+            line2 = NULL;
         }
+        scout_scan_draw_text(canvas, title, line, line2);
+        if(!line2) scout_scan_draw_hint(canvas, 48, "OK", "Results");
     }
 
     // The chips share the row: each gets its label's width and an even share of the rest, the

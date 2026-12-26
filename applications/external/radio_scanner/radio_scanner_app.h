@@ -18,10 +18,11 @@ typedef struct {
     float rssi;
     float sensitivity;
     bool scanning;
+    uint8_t skip_steps; // After a restart: steps left to ignore the signal and move past it
+    uint32_t found_at; // When the scan stopped by itself, in ticks
     ScanDirection scan_direction;
     const SubGhzDevice* radio_device;
     bool speaker_acquired;
-    bool sound_on;
 } RadioScannerApp;
 
 RadioScannerApp* radio_scanner_app_alloc(void);

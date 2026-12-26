@@ -2,6 +2,7 @@ App(
     appid="radio_scanner",
     name="Radio Scanner",
     apptype=FlipperAppType.EXTERNAL,
+    targets=["f7"],
     entry_point="radio_scanner_app",
     stack_size=2 * 1024,
     fap_icon_assets="assets",
@@ -11,5 +12,4 @@ App(
     fap_weburl="https://github.com/RocketGod-Git/Flipper-Zero-Radio-Scanner",
     fap_version="0.3",
     fap_description="Scanner for Flipper",
-    #   v0.3: [Stealth Mode Sound Lock Bug Fix #8 (By forever45360)](https://github.com/RocketGod-git/Flipper-Zero-Radio-Scanner/pull/8)
 )

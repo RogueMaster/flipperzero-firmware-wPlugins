@@ -1,5 +1,5 @@
 #include "scout_text.h"
-#include "scout_draw.h"
+#include "../ink/ink.h"
 
 #include <furi.h>
 #include <gui/elements.h>
@@ -57,7 +57,7 @@ static size_t scout_text_wrap(Canvas* canvas, const char* text, const char** nex
 static void scout_text_draw(Canvas* canvas, void* data) {
     ScoutTextModel* model = data;
     canvas_clear(canvas);
-    scout_draw_header_info(canvas, model->title, model->info);
+    ink_header(canvas, model->title, model->info);
     canvas_set_font(canvas, FontSecondary);
 
     char line[SCOUT_TEXT_LINE_MAX + 1];
@@ -80,8 +80,8 @@ static void scout_text_draw(Canvas* canvas, void* data) {
         elements_scrollbar_pos(
             canvas,
             128,
-            SCOUT_HEADER_BOTTOM + 2,
-            64 - SCOUT_HEADER_BOTTOM - 2,
+            INK_BODY_Y,
+            INK_H - INK_BODY_Y,
             model->offset,
             model->lines - SCOUT_TEXT_VISIBLE + 1);
     }

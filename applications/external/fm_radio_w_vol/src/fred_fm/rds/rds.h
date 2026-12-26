@@ -29,8 +29,7 @@ extern char rds_ps_display[RDS_PS_LEN + 1U];
 extern RdsSyncState rds_sync_display;
 extern const GpioPin* rds_adc_pin;
 extern FuriHalAdcChannel rds_adc_channel;
-extern FuriTimer* rds_adc_timer_handle;
-extern bool rds_adc_timer_running;
+extern volatile bool rds_adc_timer_running;
 extern FuriThread* rds_dsp_worker_thread;
 extern volatile FuriThreadId rds_dsp_worker_thread_id;
 extern uint8_t tea_i2c_failure_count;
@@ -93,8 +92,8 @@ void fred_fm_rds_adc_stop(void);
 /** Spawn RdsDspWorker thread. */
 void fred_fm_rds_dsp_worker_start(void);
 
-/** 2 ms timer ISR callback; signals worker to drain pending blocks. */
-void fred_fm_rds_adc_timer_callback(void* context);
+/** Stop and join RdsDspWorker thread. */
+void fred_fm_rds_dsp_worker_stop(void);
 
 /** Optional DSP symbol hook for constellation debug. */
 void fred_fm_rds_symbol_callback(

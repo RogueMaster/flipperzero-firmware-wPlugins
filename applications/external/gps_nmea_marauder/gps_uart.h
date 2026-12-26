@@ -3,7 +3,9 @@
 #include <furi_hal.h>
 #include <notification/notification_messages.h>
 
-#define UART_CH (FuriHalSerialIdUsart)
+#include <cfw/cfw.h>
+
+#define UART_CH (cfw_settings.uart_esp_channel)
 
 #define RX_BUF_SIZE 1024
 

@@ -8,8 +8,9 @@
 
 #include <lib/drivers/st25r3916.h>
 
-// Timeout definitions in microseconds
-#define NFC_TIMEOUT_DEFAULT 70 // Standard communication timeout
+// Timeouts in polls, not microseconds: a poll is one IRQ read (12 or 25 us, depending on the
+// firmware) plus 1 us. Sending AUTH2 and the answer to READ each take about 1.63 ms
+#define NFC_TIMEOUT_DEFAULT 150 // Standard communication timeout
 // not doing anything?
 #define NFC_TIMEOUT_AUTH    1 // Authentication-specific timeout
 

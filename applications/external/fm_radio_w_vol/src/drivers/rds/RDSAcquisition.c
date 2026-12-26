@@ -76,7 +76,8 @@ static uint32_t rds_acquisition_map_channel(FuriHalAdcChannel channel) {
     }
 }
 
-static uint32_t rds_acquisition_configure_timer_rate(uint32_t target_rate_hz) {
+static uint32_t
+    rds_acquisition_configure_timer_rate(RdsAcquisition* acquisition, uint32_t target_rate_hz) {
     uint32_t divider = (RDS_ADC_TRIGGER_TIMER_CLK_HZ + (target_rate_hz / 2U)) / target_rate_hz;
     if(divider < 1U) divider = 1U;
 
@@ -85,6 +86,7 @@ static uint32_t rds_acquisition_configure_timer_rate(uint32_t target_rate_hz) {
 
     if(!furi_hal_bus_is_enabled(FuriHalBusTIM1)) {
         furi_hal_bus_enable(FuriHalBusTIM1);
+        acquisition->tim1_bus_owned = true;
     }
 
     LL_TIM_DisableCounter(RDS_ADC_TRIGGER_TIMER);
@@ -392,7 +394,7 @@ bool rds_acquisition_start(RdsAcquisition* acquisition) {
 
     rds_acquisition_reset(acquisition);
     acquisition->stats.configured_sample_rate_hz =
-        rds_acquisition_configure_timer_rate(RDS_ACQ_TARGET_SAMPLE_RATE_HZ);
+        rds_acquisition_configure_timer_rate(acquisition, RDS_ACQ_TARGET_SAMPLE_RATE_HZ);
 
     rds_acquisition_adc_configure_regular_channel(acquisition);
     rds_acquisition_dma_configure(acquisition);
@@ -408,7 +410,10 @@ bool rds_acquisition_start(RdsAcquisition* acquisition) {
 void rds_acquisition_stop(RdsAcquisition* acquisition) {
     if(!acquisition) return;
 
+    bool was_active = acquisition->stats.running || (acquisition->adc_handle != NULL);
     acquisition->stats.running = false;
+    if(!was_active) return;
+
     furi_hal_interrupt_set_isr(FuriHalInterruptIdDma1Ch1, NULL, NULL);
     rds_acquisition_timer_stop();
     LL_ADC_REG_StopConversion(ADC1);
@@ -417,6 +422,13 @@ void rds_acquisition_stop(RdsAcquisition* acquisition) {
     if(acquisition->adc_handle) {
         furi_hal_adc_release(acquisition->adc_handle);
         acquisition->adc_handle = NULL;
+    }
+
+    if(acquisition->tim1_bus_owned) {
+        if(furi_hal_bus_is_enabled(FuriHalBusTIM1)) {
+            furi_hal_bus_disable(FuriHalBusTIM1);
+        }
+        acquisition->tim1_bus_owned = false;
     }
 }
 

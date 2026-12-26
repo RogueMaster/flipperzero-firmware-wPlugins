@@ -35,8 +35,6 @@ right for the speed unit, OK for the backlight, down for deep sleep. Press the b
 
 ## Hardware Setup
 
-In RogueMaster, the NMEA UART follows the GPS channel selected in CFW Settings.
-
 Connect the GPS module to power and the USART using GPIO pins 9 (3.3V), 11
 (GND), 13 (TX), and 14 (RX), as appropriate.
 

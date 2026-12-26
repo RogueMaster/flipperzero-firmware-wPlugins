@@ -60,20 +60,18 @@ bool fred_fm_rds_pipeline_enabled(void) {
     return rds_enabled || rds_debug_enabled;
 }
 
-/** Start 2 ms timer that wakes the DSP worker. */
+/** Enable periodic 2 ms polling inside RdsDspWorker. */
 void fred_fm_rds_timer_start(void) {
-    if(rds_adc_timer_handle && !rds_adc_timer_running) {
-        furi_timer_start(rds_adc_timer_handle, furi_ms_to_ticks(RDS_ACQ_TIMER_MS));
-        rds_adc_timer_running = true;
+    rds_adc_timer_running = true;
+    FuriThreadId id = rds_dsp_worker_thread_id;
+    if(id) {
+        furi_thread_flags_set(id, RDS_DSP_WORKER_FLAG_TICK);
     }
 }
 
-/** Stop the DSP worker timer. */
+/** Pause periodic polling inside RdsDspWorker. */
 void fred_fm_rds_timer_stop(void) {
-    if(rds_adc_timer_handle && rds_adc_timer_running) {
-        furi_timer_stop(rds_adc_timer_handle);
-        rds_adc_timer_running = false;
-    }
+    rds_adc_timer_running = false;
 }
 
 /** Start/stop RDS pipeline when user toggles RDS or RDS Debug. */
@@ -97,12 +95,12 @@ void fred_fm_rds_apply_runtime_state(bool reset_decoder) {
         }
         fred_fm_rds_timer_start();
     } else {
-        /* Stop producers before freeing capture ring / ADC. */
+        /* Stop ADC/DMA ISR before tearing down capture ring. */
         rds_pipeline_stopping = true;
         fred_fm_rds_timer_stop();
+        fred_fm_rds_adc_stop();
         furi_delay_ms(20);
         fred_fm_rds_capture_stop();
-        fred_fm_rds_adc_stop();
         rds_pipeline_stopping = false;
     }
 }
@@ -322,15 +320,21 @@ void fred_fm_rds_adc_stop(void) {
 int32_t fred_fm_rds_dsp_worker(void* context) {
     UNUSED(context);
     for(;;) {
+        uint32_t timeout = rds_adc_timer_running ? furi_ms_to_ticks(RDS_ACQ_TIMER_MS) :
+                                                   FuriWaitForever;
         uint32_t flags = furi_thread_flags_wait(
-            RDS_DSP_WORKER_FLAG_TICK | RDS_DSP_WORKER_FLAG_STOP, FuriFlagWaitAny, FuriWaitForever);
-        if(flags & FuriFlagError) continue;
-        if(flags & RDS_DSP_WORKER_FLAG_STOP) {
+            RDS_DSP_WORKER_FLAG_TICK | RDS_DSP_WORKER_FLAG_STOP, FuriFlagWaitAny, timeout);
+        if(flags == (uint32_t)FuriFlagErrorTimeout) {
+            // Periodic 2 ms drain tick while acquisition is active
+        } else if(flags & FuriFlagError) {
+            continue;
+        } else if(flags & RDS_DSP_WORKER_FLAG_STOP) {
             break;
+        } else if(!(flags & RDS_DSP_WORKER_FLAG_TICK)) {
+            continue;
         }
-        if(!(flags & RDS_DSP_WORKER_FLAG_TICK)) continue;
 
-        if(fred_fm_app_exiting || rds_pipeline_stopping) continue;
+        if(fred_fm_app_exiting || rds_pipeline_stopping || !rds_adc_timer_running) continue;
 
 #if ENABLE_ADC_CAPTURE
         if(fred_fm_app_exiting || rds_pipeline_stopping) continue;
@@ -362,14 +366,17 @@ void fred_fm_rds_dsp_worker_start(void) {
     rds_dsp_worker_thread_id = furi_thread_get_id(rds_dsp_worker_thread);
 }
 
-/** 2 ms timer ISR — flag worker for one tick. */
-void fred_fm_rds_adc_timer_callback(void* context) {
-    UNUSED(context);
-    if(fred_fm_app_exiting) return;
-    FuriThreadId id = rds_dsp_worker_thread_id;
-    if(id) {
-        furi_thread_flags_set(id, RDS_DSP_WORKER_FLAG_TICK);
+/** Stop and join the RDS DSP worker thread. */
+void fred_fm_rds_dsp_worker_stop(void) {
+    if(!rds_dsp_worker_thread) return;
+    FuriThreadId dsp_wid = rds_dsp_worker_thread_id;
+    rds_dsp_worker_thread_id = NULL;
+    if(dsp_wid) {
+        furi_thread_flags_set(dsp_wid, RDS_DSP_WORKER_FLAG_STOP);
     }
+    furi_thread_join(rds_dsp_worker_thread);
+    furi_thread_free(rds_dsp_worker_thread);
+    rds_dsp_worker_thread = NULL;
 }
 
 /** Config: RDS decode on/off. */

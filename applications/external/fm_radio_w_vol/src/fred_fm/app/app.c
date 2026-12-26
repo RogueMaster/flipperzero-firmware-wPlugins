@@ -18,8 +18,11 @@
 #include "src/fred_fm/rds/capture.h"
 #endif
 
-/** Allocate GUI, views, timers; load SD state. */
+/** Allocate GUI, views, workers; load SD state. */
 FredFm* fred_fm_alloc() {
+    fred_fm_app_exiting = false;
+    rds_pipeline_stopping = false;
+
     FredFm* app = (FredFm*)malloc(sizeof(FredFm));
     if(!app) return NULL;
     memset(app, 0, sizeof(FredFm));
@@ -294,45 +297,49 @@ FredFm* fred_fm_alloc() {
     (void)fred_fm_pt_refresh_state(true);
     fred_fm_apply_audio_output_state();
 
-    // Start periodic background tick (I2C hot-plug, debounced saves)
-    app->tick_timer = furi_timer_alloc(fred_fm_tick_callback, FuriTimerTypePeriodic, app);
-    if(!app->tick_timer) goto fail;
-    furi_timer_start(app->tick_timer, furi_ms_to_ticks(100));
-
 #ifdef ENABLE_RDS
     fred_fm_rds_dsp_worker_start();
-    app->rds_adc_timer =
-        furi_timer_alloc(fred_fm_rds_adc_timer_callback, FuriTimerTypePeriodic, app);
-    if(!app->rds_adc_timer) goto fail;
-    rds_adc_timer_handle = app->rds_adc_timer;
     if(fred_fm_rds_pipeline_enabled()) {
         fred_fm_rds_apply_runtime_state(true);
     }
 #endif
 
+    // Start periodic background worker (I2C hot-plug, debounced saves)
+    app->tick_worker = furi_thread_alloc_ex(
+        "FredFmTick", FRED_FM_TICK_WORKER_STACK_SIZE, fred_fm_tick_worker, app);
+    if(!app->tick_worker) goto fail;
+    furi_thread_set_priority(app->tick_worker, FuriThreadPriorityLow);
+    furi_thread_start(app->tick_worker);
+    app->tick_worker_id = furi_thread_get_id(app->tick_worker);
+
     return app;
 
 fail:
+    fred_fm_app_exiting = true;
+    rds_pipeline_stopping = true;
+
+    if(app && app->tick_worker) {
+        FuriThreadId tid = app->tick_worker_id;
+        app->tick_worker_id = NULL;
+        if(tid) {
+            furi_thread_flags_set(tid, FRED_FM_TICK_WORKER_FLAG_STOP);
+        }
+        furi_thread_join(app->tick_worker);
+        furi_thread_free(app->tick_worker);
+        app->tick_worker = NULL;
+    }
+
+#ifdef ENABLE_RDS
+    rds_adc_timer_running = false;
+    fred_fm_rds_adc_stop();
+    fred_fm_rds_dsp_worker_stop();
+    fred_fm_rds_capture_stop();
+    fred_fm_rds_capture_writer_stop();
+#endif
+
     fred_fm_audio_shutdown();
 
     if(app) {
-        if(app->tick_timer) {
-            furi_timer_stop(app->tick_timer);
-            furi_timer_free(app->tick_timer);
-            app->tick_timer = NULL;
-        }
-#ifdef ENABLE_RDS
-        if(app->rds_adc_timer) {
-            furi_timer_stop(app->rds_adc_timer);
-            furi_timer_free(app->rds_adc_timer);
-            app->rds_adc_timer = NULL;
-        }
-        rds_adc_timer_running = false;
-        rds_adc_timer_handle = NULL;
-        fred_fm_rds_capture_stop();
-        fred_fm_rds_capture_writer_stop();
-        fred_fm_rds_adc_stop();
-#endif
         if(app->notifications) {
             notification_message(app->notifications, &sequence_display_backlight_enforce_auto);
             furi_record_close(RECORD_NOTIFICATION);
@@ -390,122 +397,86 @@ fail:
 
 /**
  * Single shutdown path after @c view_dispatcher_run() returns.
- * Order: stop timers (do not free — late callbacks use @c fred_fm_app_exiting),
- * join RDS workers, stop ADC/DMA, mute hardware, tear down GUI.
+ * Order: join tick worker, stop ADC/DMA ISR, join RDS workers, mute hardware,
+ * tear down GUI, free mutex and app struct.
  */
 void fred_fm_free(FredFm* app) {
     if(!app) return;
 
-    FURI_LOG_I(TAG, "free: enter (unified shutdown)");
+    FURI_LOG_I(TAG, "free: enter");
 
     fred_fm_app_exiting = true;
-
-    /* Stop only — furi_timer_free() can race with queued callbacks. */
-#ifdef ENABLE_RDS
-    if(app->rds_adc_timer) {
-        furi_timer_stop(app->rds_adc_timer);
-        app->rds_adc_timer = NULL;
-    }
-    rds_adc_timer_handle = NULL;
-    rds_adc_timer_running = false;
-#endif
-
-    if(app->tick_timer) {
-        furi_timer_stop(app->tick_timer);
-        app->tick_timer = NULL;
-    }
-    FURI_LOG_I(TAG, "free: timers stopped (not freed)");
-
-    furi_delay_ms(200);
-    furi_delay_ms(50);
-    FURI_LOG_I(TAG, "free: timer callback drain complete");
-
-#ifdef ENABLE_RDS
-    if(rds_dsp_worker_thread) {
-        FuriThreadId dsp_wid = rds_dsp_worker_thread_id;
-        rds_dsp_worker_thread_id = NULL;
-        if(dsp_wid) {
-            furi_thread_flags_set(dsp_wid, RDS_DSP_WORKER_FLAG_STOP);
-        }
-        furi_thread_join(rds_dsp_worker_thread);
-        furi_thread_free(rds_dsp_worker_thread);
-        rds_dsp_worker_thread = NULL;
-    }
-
-    fred_fm_rds_capture_writer_stop();
-    FURI_LOG_I(TAG, "free: DSP worker + capture writer stopped");
-
     rds_pipeline_stopping = true;
-    furi_delay_ms(20);
-    fred_fm_rds_capture_stop();
+
+    if(app->tick_worker) {
+        FuriThreadId tid = app->tick_worker_id;
+        app->tick_worker_id = NULL;
+        if(tid) {
+            furi_thread_flags_set(tid, FRED_FM_TICK_WORKER_FLAG_STOP);
+        }
+        furi_thread_join(app->tick_worker);
+        furi_thread_free(app->tick_worker);
+        app->tick_worker = NULL;
+    }
+
+#ifdef ENABLE_RDS
+    /* Unregister DMA ISR and stop ADC/TIM1 before joining RDS threads. */
+    rds_adc_timer_running = false;
     fred_fm_rds_adc_stop();
-    FURI_LOG_I(TAG, "free: RDS pipeline stopped");
+    fred_fm_rds_dsp_worker_stop();
+    fred_fm_rds_capture_stop();
+    fred_fm_rds_capture_writer_stop();
 #endif
 
-    FURI_LOG_I(TAG, "free: entering audio shutdown");
     fred_fm_audio_shutdown();
-    FURI_LOG_I(TAG, "free: audio shutdown done");
 
-    if(app && app->notifications) {
-        FURI_LOG_I(TAG, "free: restoring backlight");
+    if(app->notifications) {
         notification_message(app->notifications, &sequence_display_backlight_enforce_auto);
         furi_record_close(RECORD_NOTIFICATION);
         app->notifications = NULL;
-        FURI_LOG_I(TAG, "free: notification closed");
     }
 
-    FURI_LOG_I(TAG, "free: starting GUI teardown");
-    if(app && app->widget_about) {
-        FURI_LOG_I(TAG, "free: removing About view");
+    if(app->widget_about) {
         if(app->view_dispatcher)
             view_dispatcher_remove_view(app->view_dispatcher, FredFmViewAbout);
         widget_free(app->widget_about);
         app->widget_about = NULL;
-        FURI_LOG_I(TAG, "free: About view freed");
     }
-    if(app && app->listen_view) {
-        FURI_LOG_I(TAG, "free: removing Listen view");
+    if(app->listen_view) {
         if(app->view_dispatcher)
             view_dispatcher_remove_view(app->view_dispatcher, FredFmViewListen);
         view_free(app->listen_view);
         app->listen_view = NULL;
-        FURI_LOG_I(TAG, "free: Listen view freed");
     }
 #ifdef ENABLE_RDS
-    if(app && app->constellation_view) {
-        FURI_LOG_I(TAG, "free: removing Constellation view");
+    if(app->constellation_view) {
         if(app->view_dispatcher)
             view_dispatcher_remove_view(app->view_dispatcher, FredFmViewConstellation);
         view_free(app->constellation_view);
         app->constellation_view = NULL;
-        FURI_LOG_I(TAG, "free: Constellation view freed");
     }
 #endif
-    if(app && app->variable_item_list_config) {
-        FURI_LOG_I(TAG, "free: removing Config view");
+    if(app->variable_item_list_config) {
         if(app->view_dispatcher)
             view_dispatcher_remove_view(app->view_dispatcher, FredFmViewConfigure);
         variable_item_list_free(app->variable_item_list_config);
         app->variable_item_list_config = NULL;
-        FURI_LOG_I(TAG, "free: Config view freed");
     }
-    if(app && app->submenu) {
-        FURI_LOG_I(TAG, "free: removing Submenu view");
+    if(app->submenu) {
         if(app->view_dispatcher)
             view_dispatcher_remove_view(app->view_dispatcher, FredFmViewSubmenu);
         submenu_free(app->submenu);
         app->submenu = NULL;
-        FURI_LOG_I(TAG, "free: Submenu freed");
     }
-    if(app && app->view_dispatcher) {
-        FURI_LOG_I(TAG, "free: freeing view dispatcher");
+    if(app->view_dispatcher) {
         view_dispatcher_free(app->view_dispatcher);
         app->view_dispatcher = NULL;
-        FURI_LOG_I(TAG, "free: view dispatcher freed");
     }
-    if(app) {
-        furi_record_close(RECORD_GUI);
-        FURI_LOG_I(TAG, "free: GUI record closed");
+    furi_record_close(RECORD_GUI);
+
+    if(state_mutex) {
+        furi_mutex_free(state_mutex);
+        state_mutex = NULL;
     }
 
     free(app);

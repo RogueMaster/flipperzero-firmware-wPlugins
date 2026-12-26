@@ -52,8 +52,6 @@ typedef struct FredFm {
     View* listen_view;
     View* constellation_view;
     Widget* widget_about;
-    FuriTimer* tick_timer;
-#ifdef ENABLE_RDS
-    FuriTimer* rds_adc_timer;
-#endif
+    FuriThread* tick_worker;
+    volatile FuriThreadId tick_worker_id;
 } FredFm;

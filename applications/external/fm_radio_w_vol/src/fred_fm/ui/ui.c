@@ -18,8 +18,6 @@
 #include "src/fred_fm/rds/capture.h"
 #endif
 
-#include "src/fred_fm/app/app.h"
-
 /** Back on root submenu — only sets exit flag; teardown is in @ref fred_fm_free. */
 uint32_t fred_fm_navigation_exit_callback(void* context) {
     UNUSED(context);
@@ -443,7 +441,7 @@ void fred_fm_pt_chip_change(VariableItem* item) {
     fred_fm_settings_mark_dirty();
 }
 
-/** 250 ms timer: I2C hot-plug, debounced SD saves, RDS housekeeping. */
+/** Periodic background tick: I2C hot-plug, debounced SD saves, RDS housekeeping. */
 void fred_fm_tick_callback(void* context) {
     if(!context || fred_fm_app_exiting) return;
     FredFm* app = (FredFm*)context;
@@ -457,6 +455,7 @@ void fred_fm_tick_callback(void* context) {
         fred_fm_state_unlock();
 
         bool ready = fred_fm_pt_refresh_state(false);
+        if(fred_fm_app_exiting) return;
 
         if(ready && !was_ready) {
             fred_fm_apply_audio_output_state();
@@ -464,12 +463,16 @@ void fred_fm_tick_callback(void* context) {
         last_pt_check = now;
     }
 
+    if(fred_fm_app_exiting) return;
+
     // Debounced settings save (every ~2 s when dirty)
     static uint32_t last_settings_save = 0;
     if(settings_dirty && ((now - last_settings_save) > furi_ms_to_ticks(2000))) {
         fred_fm_settings_save();
         last_settings_save = now;
     }
+
+    if(fred_fm_app_exiting) return;
 
 #ifdef ENABLE_RDS
     if(fred_fm_rds_pipeline_enabled()) {
@@ -484,6 +487,8 @@ void fred_fm_tick_callback(void* context) {
         last_presets_save = now;
     }
 
+    if(fred_fm_app_exiting) return;
+
     // TEA5767 heartbeat for hot-unplug (~2 s)
     static uint32_t last_tea_poll = 0U;
     if((now - last_tea_poll) >= furi_ms_to_ticks(2000U)) {
@@ -491,6 +496,7 @@ void fred_fm_tick_callback(void* context) {
         uint8_t tea_buf[5];
         struct RADIO_INFO info;
         if(tea5767_get_radio_info(tea_buf, &info)) {
+            if(fred_fm_app_exiting) return;
             fred_fm_state_lock();
             bool was_ready = tea_i2c_ready;
             tea_info_cached = info;
@@ -500,14 +506,16 @@ void fred_fm_tick_callback(void* context) {
             tea_info_read_count++;
             fred_fm_state_unlock();
 
-            if(!was_ready && fred_fm_rds_pipeline_enabled()) {
+#ifdef ENABLE_RDS
+            if(!was_ready && !fred_fm_app_exiting && fred_fm_rds_pipeline_enabled()) {
                 fred_fm_rds_pipeline_start();
-                // Start timer so worker can begin processing
-                if(rds_adc_timer_handle && !rds_adc_timer_running) {
+                if(!rds_adc_timer_running) {
                     fred_fm_rds_timer_start();
                 }
             }
+#endif
         } else {
+            if(fred_fm_app_exiting) return;
             bool stop_rds = false;
             fred_fm_state_lock();
             if(tea_i2c_failure_count < TEA_I2C_RDS_FAILURE_LIMIT) {
@@ -520,12 +528,16 @@ void fred_fm_tick_callback(void* context) {
             }
             fred_fm_state_unlock();
 
-            if(stop_rds) {
+#ifdef ENABLE_RDS
+            if(stop_rds && !fred_fm_app_exiting) {
                 fred_fm_rds_apply_runtime_state(false);
             }
+#endif
         }
         UNUSED(now);
     }
+
+    if(fred_fm_app_exiting) return;
 
     // Trigger a redraw so the Listen view picks up fresh data
     if(app->listen_view) {
@@ -536,6 +548,22 @@ void fred_fm_tick_callback(void* context) {
         fred_fm_redraw_constellation_view(app->constellation_view);
     }
 #endif
+}
+
+/** Background worker thread for periodic I2C/SD/UI ticks (joined on exit). */
+int32_t fred_fm_tick_worker(void* context) {
+    while(!fred_fm_app_exiting) {
+        uint32_t flags = furi_thread_flags_wait(
+            FRED_FM_TICK_WORKER_FLAG_STOP,
+            FuriFlagWaitAny,
+            furi_ms_to_ticks(FRED_FM_TICK_INTERVAL_MS));
+        if(!(flags & FuriFlagError) && (flags & FRED_FM_TICK_WORKER_FLAG_STOP)) {
+            break;
+        }
+        if(fred_fm_app_exiting) break;
+        fred_fm_tick_callback(context);
+    }
+    return 0;
 }
 
 /** Main Listen screen (frequency, RDS PS, signal bars). */

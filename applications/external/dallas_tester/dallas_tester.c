@@ -66,9 +66,6 @@ static void dallas_tester_free(DallasTester* app) {
 
 int32_t dallas_tester_app(void* p) {
     UNUSED(p);
-    // Disable expansion protocol to avoid interference with UART Handle
-    Expansion* expansion = furi_record_open(RECORD_EXPANSION);
-    expansion_disable(expansion);
 
     DallasTester* app = dallas_tester_alloc();
 
@@ -78,9 +75,5 @@ int32_t dallas_tester_app(void* p) {
     view_dispatcher_run(app->view_dispatcher);
 
     dallas_tester_free(app);
-
-    // Return previous state of expansion
-    expansion_enable(expansion);
-    furi_record_close(RECORD_EXPANSION);
     return 0;
 }

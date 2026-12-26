@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The screens are drawn with [Ink](https://github.com/DarkFlippers/flipper-ink) 1.1, a UI kit for Flipper apps. The animation, the filter chips and the icons are still the app's own. Some text on the scan screen and in the headers moves by a pixel; nothing else looks or works differently
+
 ## 1.10
 
 - **Left** no longer scans again: it is the way out in most apps, and here it cleared the results. **Right** does it on the scan screen (DONE shows `OK Results` above `▶ Again`), and **Scan again** or **Test again**, the last row, on the results: Up from the first row reaches it

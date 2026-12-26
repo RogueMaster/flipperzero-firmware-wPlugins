@@ -1,23 +1,8 @@
 #include "scout_menu.h"
+#include "../ink/ink.h"
 
 #include <furi.h>
 #include <gui/elements.h>
-
-// Bold labels in 12 px rows, four shown, more scroll. A footer takes the fourth row: its band is
-// a blank row, the font's tallest glyphs (8 px, '(' or 'l', not the nominal 7) and their 2 px
-// descent, and the rule needs a blank row above it too
-#define SCOUT_MENU_ROW_TOP         (15)
-#define SCOUT_MENU_ROW_HEIGHT      (12)
-#define SCOUT_MENU_ROWS            (4)
-#define SCOUT_MENU_ROWS_FOOTER     (3)
-#define SCOUT_MENU_FOOTER_LINE     (52)
-#define SCOUT_MENU_FOOTER_BASELINE (61)
-_Static_assert(
-    SCOUT_MENU_ROW_TOP + SCOUT_MENU_ROWS * SCOUT_MENU_ROW_HEIGHT <= 64,
-    "the last row stays on the screen");
-_Static_assert(
-    SCOUT_MENU_ROW_TOP + SCOUT_MENU_ROWS_FOOTER * SCOUT_MENU_ROW_HEIGHT < SCOUT_MENU_FOOTER_LINE,
-    "a blank row between the last row and the footer rule");
 
 struct ScoutMenu {
     View* view;
@@ -43,7 +28,7 @@ typedef struct {
 } ScoutMenuModel;
 
 static uint8_t scout_menu_rows_shown(const ScoutMenuModel* model) {
-    return model->footer[0] ? SCOUT_MENU_ROWS_FOOTER : SCOUT_MENU_ROWS;
+    return model->footer[0] ? INK_ROWS_KEYS : INK_ROWS;
 }
 
 static void scout_menu_scroll_to_selected(ScoutMenuModel* model) {
@@ -58,14 +43,11 @@ static void scout_menu_scroll_to_selected(ScoutMenuModel* model) {
 static void scout_menu_draw(Canvas* canvas, void* data) {
     ScoutMenuModel* model = data;
     canvas_clear(canvas);
-    scout_draw_header(canvas, model->title, model->tab);
+    ink_header_tab(canvas, model->title, model->tab);
 
     const uint8_t shown = scout_menu_rows_shown(model);
     const bool scrollbar = model->count > shown;
-    const int32_t row_width = scrollbar ? 123 : 128;
-    // Label baseline 3 px above the row's bottom keeps its 2 px descent inside the box
-    const int32_t baseline = SCOUT_MENU_ROW_HEIGHT - 3;
-    const int32_t glyph_top = (SCOUT_MENU_ROW_HEIGHT - SCOUT_GLYPH_SIZE) / 2;
+    const int32_t row_width = scrollbar ? INK_W - 5 : INK_W;
 
     if(!model->count) {
         canvas_set_font(canvas, FontSecondary);
@@ -78,38 +60,22 @@ static void scout_menu_draw(Canvas* canvas, void* data) {
         const uint8_t index = model->offset + i;
         if(index >= model->count) break;
         const ScoutMenuRow* row = &model->rows[index];
-        const int32_t y = SCOUT_MENU_ROW_TOP + i * SCOUT_MENU_ROW_HEIGHT;
+        const int32_t y = INK_BODY_Y + i * INK_ROW_H;
 
-        if(index == model->selected) {
-            canvas_draw_rbox(canvas, 0, y, row_width, SCOUT_MENU_ROW_HEIGHT, 2);
-            canvas_set_color(canvas, ColorWhite);
-        }
-        scout_draw_glyph(canvas, row->glyph, 3, y + glyph_top);
+        scout_draw_glyph(canvas, row->glyph, 3, y + 1);
         canvas_set_font(canvas, FontPrimary);
-        canvas_draw_str(canvas, 16, y + baseline, row->label);
+        canvas_draw_str(canvas, 16, y + 9, row->label);
         canvas_set_font(canvas, FontSecondary);
-        canvas_draw_str_aligned(
-            canvas, row_width - 4, y + baseline, AlignRight, AlignBottom, row->value);
-        canvas_set_color(canvas, ColorBlack);
+        canvas_draw_str_aligned(canvas, row_width - 4, y + 9, AlignRight, AlignBottom, row->value);
+        if(index == model->selected) ink_focus(canvas, 0, y, row_width, INK_ROW_H);
     }
 
     if(scrollbar) {
         elements_scrollbar_pos(
-            canvas,
-            128,
-            SCOUT_MENU_ROW_TOP,
-            shown * SCOUT_MENU_ROW_HEIGHT,
-            model->selected,
-            model->count);
+            canvas, 128, INK_BODY_Y, shown * INK_ROW_H, model->selected, model->count);
     }
 
-    if(model->footer[0]) {
-        canvas_set_font(canvas, FontSecondary);
-        canvas_draw_line(canvas, 0, SCOUT_MENU_FOOTER_LINE, 127, SCOUT_MENU_FOOTER_LINE);
-        // Centred; one wider than the screen starts at its left edge: the first word stays whole
-        const int32_t width = canvas_string_width(canvas, model->footer);
-        canvas_draw_str(canvas, MAX(0, 64 - width / 2), SCOUT_MENU_FOOTER_BASELINE, model->footer);
-    }
+    ink_footer(canvas, model->footer);
 }
 
 static bool scout_menu_input(InputEvent* event, void* context) {

@@ -263,8 +263,6 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [Trident v1.4 (By at0m-b0mb)](https://github.com/at0m-b0mb/Trident-FlipperZero) - Three-radio expansion board controller `Req: 3-in-1 ESP32 + NRF24 + CC1101`
 - Sub-GHz: [fix(cfw_app): keep Sub-GHz presets when saving frequencies (By nenorr6)](https://github.com/RogueMaster/flipperzero-firmware-wPlugins/pull/1221)
 - OFW: PR: CLI: [Keep both USB ports when selecting USB-UART channel 1. (By jtpydk5gyh-alt)](https://github.com/flipperdevices/flipperzero-firmware/pull/4557)
-- Updated: [Dallas Tester v0.2: Ink result screen, measurement guide and improved bus-low display. (By mishamyte)](https://github.com/xMasterX/all-the-plugins/pull/311)
-- Updated: [Filter Scout v1.10 (By mishamyte)](https://github.com/DarkFlippers/filter-scout)
 - Updated: [Super Sniffer Card v0.3 (By mishamyte)](https://github.com/DarkFlippers/super-sniffer-card)
 - Updated: [Varta v1.2 (By mishamyte)](https://github.com/DarkFlippers/varta)
 - Updated: [UHF RFID v2.0 (By frux-c)](https://github.com/frux-c/uhf_rfid) `Req: M100 or QM100`
@@ -333,6 +331,14 @@ This software is for experimental purposes only and is not meant for any illegal
 - NFC: [Prevent NDEF parser hangs and reboots and fix Bluetooth, text and Classic 4K records (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1387)
 - Added: [Flashcards v1.0 (By abehs)](https://github.com/abehs/flashcards) - Spaced repetition flashcards with Anki deck conversion
 - Added: [Claude Viewer v1.2 (By tommfr38)](https://github.com/tommfr38/claude-viewer) - Claude usage limits and reset countdowns
+- Updated: [Dallas Tester v0.2: Ink result screen, measurement guide and improved bus-low display. (By mishamyte)](https://github.com/xMasterX/all-the-plugins/pull/311)
+- Updated: [Filter Scout v1.10 (By mishamyte)](https://github.com/DarkFlippers/filter-scout)
+- Updated: [FM Radio w Vol v0.11 (By coolshrimp & pchmielewski1)](https://github.com/pchmielewski1/tea5767-pt2257-fm-radio-with-volume-control) `Req: TEA5767+PT2257`
+- Updated: [GPS v1.6 (By ezod & xMasterX)](https://github.com/ezod/flipperzero-gps) `Req: NMEA 0183 UART GPS`
+- Updated: [Radio Scanner v0.3 (By RocketGod)](https://github.com/RocketGod-Git/Flipper-Zero-Radio-Scanner)
+- Updated: [Sub-GHz Playlist v1.2 (By darmiel)](https://github.com/darmiel/flipper-playlist)
+- Updated: [UL-C Bruteforce v1.1 (By noproto)](https://github.com/zc-public/breakme-resources/tree/main/flipper_apps)
+- Added: [Elementle v1.0 (By smplesco)](https://github.com/smplesco/elementle-flipper)
 
 <a name="release"></a>
 
@@ -515,6 +521,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [DVD Screensaver v1.1 (By shantih19)](https://github.com/shantih19/flipper_dvd_screensaver) | `Media` |
 | [Egg Catcher v1.0 (By maciej)](https://github.com/maciej/flipper-egg-catcher) - Catch rolling eggs with a raccoon | `Games` |
 | [Elementis Zeta v1.0 (By jahziel1)](https://github.com/jahziel1/Elementis-Zeta) | `Games` |
+| [Elementle v1.0 (By smplesco)](https://github.com/smplesco/elementle-flipper) | `Games` |
 | [Etch-A-Sketch (By SimplyMinimal)](https://github.com/SimplyMinimal/FlipperZero-Etch-A-Sketch) | `Games` |
 | [Executor Keychain v0.1 (By EstebanFuentealba)](https://github.com/EstebanFuentealba/Flipper-Keyller) | `Games` |
 | [Fart Sound Generator v0.2 (By fgreil)](https://github.com/fgreil/mitzi-windbreak) | `Media` |
@@ -951,7 +958,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Flo Tracker v1.0 (By harimwoo)](https://github.com/harimwoo/flipper-flo-tracker) - Menstrual cycle tracker | `Tools` |
 | [FM Radio RDS v0.1 (By victormico)](https://github.com/victormico/flipperzero-radio) | `GPIO` |
 | [FM Radio v2.2 (By coolshrimp)](https://github.com/coolshrimp/flipperzero-fm-radio) `Req: TEA5767/Si4703` | `GPIO` |
-| [FM Radio w Vol v0.10 (By coolshrimp & pchmielewski1)](https://github.com/pchmielewski1/tea5767-pt2257-fm-radio-with-volume-control) `Req: TEA5767+PT2257` | `GPIO` |
+| [FM Radio w Vol v0.11 (By coolshrimp & pchmielewski1)](https://github.com/pchmielewski1/tea5767-pt2257-fm-radio-with-volume-control) `Req: TEA5767+PT2257` | `GPIO` |
 | [FM Transmitter KT0803 v1.0 (By goosedev72-projects)](https://github.com/goosedev72-projects/flipperzero-kt0803-transmitter) `Req: KT0803` | `GPIO` |
 | [FM TX v0.1.0 (By yo3gnd)](https://github.com/yo3gnd/fmtx) | `Sub-GHz` |
 | [FMF2USBMIDI v0.1 (By crackerjacques)](https://github.com/crackerjacques/Flipper_Zero_FMF2USBMIDI) - FMF to USB MIDI | `Media` |
@@ -993,7 +1000,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [GPIO w I2C (By gornekich)-OFW] with [I²C-Scanner #1431 (By GitChris3004)](https://github.com/flipperdevices/flipperzero-firmware/pull/1431) and [read EEPROM of SFP Modules using I2C (By marcusju)](https://github.com/RogueMaster/flipperzero-firmware-wPlugins/pull/198) | `GPIO` |
 | [GPS NMEA Marauder v1.6 (By ezod & xMasterX & AzureSky)](https://github.com/AzzureSkyy/flipper-gps-marauder-c5) | `GPIO/ESP32` |
 | [GPS Track v1.0 (By xumbax)](https://github.com/xumbax/GPS-Track) `Req: NMEA GPS Module` | `GPIO/GPS` |
-| [GPS v1.6 (By ezod)](https://github.com/ezod/flipperzero-gps) `Req: NMEA 0183 UART GPS` | `GPIO/GPS` |
+| [GPS v1.6 (By ezod & xMasterX)](https://github.com/ezod/flipperzero-gps) `Req: NMEA 0183 UART GPS` | `GPIO/GPS` |
 | [GPU nvtop v0.2 (By Juan Quirino)](https://github.com/1quirino/flipper-nvtop) `Req: Linux host with NVIDIA GPU over USB` | `Tools` |
 | [Gree AC v1.0 (By xMasterX)](https://github.com/xMasterX/flipper_ac) | `Infrared/AC` |
 | [GS1 Parser v0.3 (By kdiller713)](https://github.com/kdiller713/public-FlipperApps/tree/main/gs1_rfid_parser) - UHF RFID payload parser `Req: U107 or YRM100` | `GPIO` |
@@ -1368,7 +1375,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Sub-GHz Jammer Detect v1.0 (By barkandbite)](https://github.com/barkandbite/flipper_suite) | `Sub-GHz` |
 | [Sub-GHz Keystore Decryptor v1.1 (By Lechnio)](https://github.com/Lechnio/KeeLoq-Keystore-Decryptor) | `Sub-GHz` |
 | [Sub-GHz Playlist Creator v0.2 (By coolerUA)](https://github.com/coolerUA/Sub-Ghz-Playlist-Creator) | `Sub-GHz` |
-| [Sub-GHz Playlist v1.0.1 (By darmiel)](https://github.com/darmiel/flipper-playlist) | `Sub-GHz` |
+| [Sub-GHz Playlist v1.2 (By darmiel)](https://github.com/darmiel/flipper-playlist) | `Sub-GHz` |
 | [Sub-GHz RAW Edit v2.0 (By Lechnio)](https://github.com/Lechnio/SubGHz-RAW-Edit) | `Sub-GHz` |
 | [Sub-GHz Remote v1.9 (By gid9798)](https://github.com/DarkFlippers/SubGHz_Remote) | `Sub-GHz` |
 | [Sub-GHz Rolling Flaws v1.5 (By jamisonderek)](https://github.com/jamisonderek/flipper-zero-tutorials) | `Sub-GHz` |
@@ -1437,7 +1444,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [UHF Expansion v1.9 (By mtoolstec)](https://github.com/mtoolstec/fz-uhf-expansion) | `GPIO` |
 | [UHF RFID v2.0 (By frux-c)](https://github.com/frux-c/uhf_rfid) `Req: M100 or QM100` | `GPIO` |
 | [UID Brute Smarter v1.2 (By fbettag)](https://github.com/fbettag/uid_brute_smarter) | `NFC` |
-| [UL-C Bruteforce Optimized v1.0 (By noproto)](https://github.com/zc-public/breakme-resources/tree/main/flipper_apps) | `NFC` |
+| [UL-C Bruteforce v1.1 (By noproto)](https://github.com/zc-public/breakme-resources/tree/main/flipper_apps) | `NFC` |
 | [UL-C Relay v1.0 (By noproto)](https://github.com/zc-public/breakme-resources/tree/main/flipper_apps) | `NFC` |
 | [ULCFKey Recovery v2.3 (By rohanday3; based on ULCFKey By noproto)](https://github.com/rohanday3/ulcfkey-recovery) | `NFC` |
 | [ULCFKey Next v1.0 (By noproto)](https://github.com/zc-public/breakme-resources/tree/main/flipper_apps) | `NFC` |

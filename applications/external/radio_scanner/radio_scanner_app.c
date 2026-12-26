@@ -1,8 +1,8 @@
 #include "radio_scanner_app.h"
+#include "radio_scanner_draw.h"
 #include <furi.h>
 #include <furi_hal.h>
 #include <furi_hal_gpio.h>
-#include <gui/elements.h>
 #include <furi_hal_speaker.h>
 #include <subghz/devices/devices.h>
 
@@ -11,11 +11,13 @@
 #define RADIO_SCANNER_DEFAULT_FREQ        433920000
 #define RADIO_SCANNER_DEFAULT_RSSI        (-100.0f)
 #define RADIO_SCANNER_DEFAULT_SENSITIVITY (-85.0f)
-#define RADIO_SCANNER_BUFFER_SZ           32
 
 #define SUBGHZ_FREQUENCY_MIN  300000000
 #define SUBGHZ_FREQUENCY_MAX  928000000
 #define SUBGHZ_FREQUENCY_STEP 10000
+#define SCAN_SKIP_STEPS       (1000000 / SUBGHZ_FREQUENCY_STEP) // Skip at most 1 MHz
+// OK pressed to stop just as the scan stops by itself must not start it again
+#define SCAN_OK_GUARD_MS      500
 #define SUBGHZ_DEVICE_NAME    "cc1101_int"
 
 static void radio_scanner_draw_callback(Canvas* canvas, void* context) {
@@ -25,29 +27,7 @@ static void radio_scanner_draw_callback(Canvas* canvas, void* context) {
     FURI_LOG_D(TAG, "Enter radio_scanner_draw_callback");
 #endif
     RadioScannerApp* app = (RadioScannerApp*)context;
-    canvas_clear(canvas);
-    canvas_set_font(canvas, FontPrimary);
-    canvas_draw_str_aligned(canvas, 64, 2, AlignCenter, AlignTop, "Radio Scanner");
-
-    canvas_set_font(canvas, FontSecondary);
-    char freq_str[RADIO_SCANNER_BUFFER_SZ + 1] = {0};
-    snprintf(
-        freq_str, RADIO_SCANNER_BUFFER_SZ, "Freq: %.2f MHz", (double)app->frequency / 1000000);
-    canvas_draw_str_aligned(canvas, 64, 18, AlignCenter, AlignTop, freq_str);
-
-    char rssi_str[RADIO_SCANNER_BUFFER_SZ + 1] = {0};
-    snprintf(rssi_str, RADIO_SCANNER_BUFFER_SZ, "RSSI: %.2f", (double)app->rssi);
-    canvas_draw_str_aligned(canvas, 64, 30, AlignCenter, AlignTop, rssi_str);
-
-    char sensitivity_str[RADIO_SCANNER_BUFFER_SZ + 1] = {0};
-    snprintf(sensitivity_str, RADIO_SCANNER_BUFFER_SZ, "Sens: %.2f", (double)app->sensitivity);
-    canvas_draw_str_aligned(canvas, 64, 42, AlignCenter, AlignTop, sensitivity_str);
-
-    canvas_draw_str_aligned(
-        canvas, 44, 54, AlignRight, AlignTop, app->scanning ? "Scanning..." : "Locked");
-
-    canvas_draw_str_aligned(
-        canvas, 82, 54, AlignLeft, AlignTop, app->sound_on ? "Sound ON" : "Sound OFF");
+    radio_scanner_draw(canvas, app->frequency, app->rssi, app->sensitivity, app->scanning);
 #ifdef FURI_DEBUG
     FURI_LOG_D(TAG, "Exit radio_scanner_draw_callback");
 #endif
@@ -132,10 +112,6 @@ static bool radio_scanner_init_subghz(RadioScannerApp* app) {
 #ifdef FURI_DEBUG
     FURI_LOG_D(TAG, "Frequency set to %lu", app->frequency);
 #endif
-    subghz_devices_start_async_rx(device, radio_scanner_rx_callback, app);
-#ifdef FURI_DEBUG
-    FURI_LOG_D(TAG, "Asynchronous RX started");
-#endif
     if(furi_hal_speaker_acquire(30)) {
         app->speaker_acquired = true;
         subghz_devices_set_async_mirror_pin(device, &gpio_speaker);
@@ -146,6 +122,11 @@ static bool radio_scanner_init_subghz(RadioScannerApp* app) {
         app->speaker_acquired = false;
         FURI_LOG_E(TAG, "Failed to acquire speaker");
     }
+    // After the speaker: its pin is set up when RX starts
+    subghz_devices_start_async_rx(device, radio_scanner_rx_callback, app);
+#ifdef FURI_DEBUG
+    FURI_LOG_D(TAG, "Asynchronous RX started");
+#endif
 #ifdef FURI_DEBUG
     FURI_LOG_D(TAG, "Exit radio_scanner_init_subghz");
 #endif
@@ -162,6 +143,12 @@ static void radio_scanner_process_scanning(RadioScannerApp* app) {
     FURI_LOG_D(TAG, "RSSI after update: %f", (double)app->rssi);
 #endif
     bool signal_detected = (app->rssi > app->sensitivity);
+    if(!signal_detected) {
+        app->skip_steps = 0;
+    } else if(app->skip_steps) {
+        app->skip_steps--;
+        signal_detected = false;
+    }
 #ifdef FURI_DEBUG
     FURI_LOG_D(TAG, "Signal detected: %d", signal_detected);
 #endif
@@ -169,6 +156,7 @@ static void radio_scanner_process_scanning(RadioScannerApp* app) {
     if(signal_detected) {
         if(app->scanning) {
             app->scanning = false;
+            app->found_at = furi_get_tick();
 #ifdef FURI_DEBUG
             FURI_LOG_D(TAG, "Scanning stopped");
 #endif
@@ -185,8 +173,8 @@ static void radio_scanner_process_scanning(RadioScannerApp* app) {
     if(!app->scanning) {
 #ifdef FURI_DEBUG
         FURI_LOG_D(TAG, "Exit radio_scanner_process_scanning");
-        return;
 #endif
+        return;
     }
     uint32_t new_frequency = (app->scan_direction == ScanDirectionUp) ?
                                  app->frequency + SUBGHZ_FREQUENCY_STEP :
@@ -238,6 +226,12 @@ static void radio_scanner_process_scanning(RadioScannerApp* app) {
 #endif
 }
 
+static void radio_scanner_resume(RadioScannerApp* app) {
+    if(app->scanning) return;
+    app->scanning = true;
+    app->skip_steps = SCAN_SKIP_STEPS;
+}
+
 RadioScannerApp* radio_scanner_app_alloc() {
 #ifdef FURI_DEBUG
     FURI_LOG_D(TAG, "Enter radio_scanner_app_alloc");
@@ -266,10 +260,11 @@ RadioScannerApp* radio_scanner_app_alloc() {
     app->rssi = RADIO_SCANNER_DEFAULT_RSSI;
     app->sensitivity = RADIO_SCANNER_DEFAULT_SENSITIVITY;
     app->scanning = true;
+    app->skip_steps = 0;
+    app->found_at = 0;
     app->scan_direction = ScanDirectionUp;
     app->speaker_acquired = false;
     app->radio_device = NULL;
-    app->sound_on = true;
 
     view_port_draw_callback_set(app->view_port, radio_scanner_draw_callback, app);
 #ifdef FURI_DEBUG
@@ -395,43 +390,34 @@ int32_t radio_scanner_app(void* p) {
 #ifdef FURI_DEBUG
             FURI_LOG_D(TAG, "Input event received: type=%d, key=%d", event.type, event.key);
 #endif
-            if(event.type == InputTypeShort) {
+            // Hold Up or Down to change the limit faster
+            if(event.type == InputTypeShort ||
+               (event.type == InputTypeRepeat &&
+                (event.key == InputKeyUp || event.key == InputKeyDown))) {
                 if(event.key == InputKeyOk) {
-                    app->scanning = !app->scanning;
+                    if(app->scanning) {
+                        app->scanning = false;
+                    } else if(furi_get_tick() - app->found_at > SCAN_OK_GUARD_MS) {
+                        radio_scanner_resume(app);
+                    }
                     FURI_LOG_I(TAG, "Toggled scanning: %d", app->scanning);
                 } else if(event.key == InputKeyUp) {
-                    app->sensitivity += 1.0f;
+                    app->sensitivity = MIN(app->sensitivity + 1.0f, RADIO_SCANNER_DBM_MAX);
                     FURI_LOG_I(TAG, "Increased sensitivity: %f", (double)app->sensitivity);
                 } else if(event.key == InputKeyDown) {
-                    app->sensitivity -= 1.0f;
+                    app->sensitivity = MAX(app->sensitivity - 1.0f, RADIO_SCANNER_DBM_MIN);
                     FURI_LOG_I(TAG, "Decreased sensitivity: %f", (double)app->sensitivity);
                 } else if(event.key == InputKeyLeft) {
                     app->scan_direction = ScanDirectionDown;
+                    radio_scanner_resume(app);
                     FURI_LOG_I(TAG, "Scan direction set to down");
                 } else if(event.key == InputKeyRight) {
                     app->scan_direction = ScanDirectionUp;
+                    radio_scanner_resume(app);
                     FURI_LOG_I(TAG, "Scan direction set to up");
                 } else if(event.key == InputKeyBack) {
                     app->running = false;
                     FURI_LOG_I(TAG, "Exiting app");
-                }
-            } else if(event.type == InputTypeLong) {
-                if(event.key == InputKeyUp) {
-                    // Toggle speaker mute on long press of up button
-                    if(app->sound_on) {
-                        subghz_devices_set_async_mirror_pin(app->radio_device, NULL);
-                        app->sound_on = false;
-#ifdef FURI_DEBUG
-                        FURI_LOG_D(TAG, "Speaker muted");
-#endif
-                    } else {
-                        subghz_devices_set_async_mirror_pin(app->radio_device, &gpio_speaker);
-                        app->sound_on = true;
-#ifdef FURI_DEBUG
-                        FURI_LOG_D(TAG, "Speaker activated");
-#endif
-                    }
-                    FURI_LOG_I(TAG, "Toggled speaker mute: %d", app->sound_on);
                 }
             }
         }

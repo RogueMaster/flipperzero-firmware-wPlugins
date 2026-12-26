@@ -11,5 +11,5 @@ App(
     fap_author="mishamyte",
     fap_weburl="https://github.com/DarkFlippers/varta",
     fap_version="1.2",
-    fap_description="Application for working with Varta-M keys and readers",
+    fap_description="Bruteforce Ultralight C authentication. Implements the brute-force attack described in paper *Section 10.1 Online Enhancements*",
 )

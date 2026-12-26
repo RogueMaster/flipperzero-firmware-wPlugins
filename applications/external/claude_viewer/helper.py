@@ -56,7 +56,10 @@ BUSY = (
     "Close qFlipper, Flipper Lab in the browser, or a second helper",
 )
 SILENT = ("The Flipper does not answer", "Unplug it, plug it in again, and unlock it")
-NO_CARD = ("The Flipper could not store the numbers", "Check that an SD card is in the Flipper")
+NO_CARD = (
+    "The Flipper could not store the numbers",
+    "Check that an SD card is in the Flipper",
+)
 
 
 class Problem(Exception):
@@ -95,15 +98,23 @@ def parse_usage(output, plan):
             spent = used, extra.get("currency") or "USD"
         for limit in rates.get("limits") or []:
             name = {"session": "5-hour", "weekly_all": "Week"}.get(limit["kind"])
-            if limit["kind"] == "weekly_scoped" and plan != "pro":  # a weekly limit for one model
-                name = ((limit.get("scope") or {}).get("model") or {}).get("display_name")
+            if (
+                limit["kind"] == "weekly_scoped" and plan != "pro"
+            ):  # a weekly limit for one model
+                name = ((limit.get("scope") or {}).get("model") or {}).get(
+                    "display_name"
+                )
             if not name:
                 continue
             resets = limit.get("resets_at")
             resets = int(datetime.fromisoformat(resets).timestamp()) if resets else 0
-            limits.append((name.split()[0][:7], min(int(limit["percent"]), 100), resets))
+            limits.append(
+                (name.split()[0][:7], min(int(limit["percent"]), 100), resets)
+            )
     if not limits:
-        raise Problem("Claude Code reported no plan limits", "Update it with: claude update")
+        raise Problem(
+            "Claude Code reported no plan limits", "Update it with: claude update"
+        )
     return limits[:3], spent  # three fit on the Flipper's screen
 
 
@@ -112,7 +123,9 @@ def claude(*args):
     names += [os.path.expanduser(f"~/.local/bin/claude{end}") for end in ("", ".exe")]
     path = next((name for name in names if name and os.path.exists(name)), None)
     if not path:
-        raise Problem("Claude Code is not installed", "Get it at https://claude.com/claude-code")
+        raise Problem(
+            "Claude Code is not installed", "Get it at https://claude.com/claude-code"
+        )
     try:
         return subprocess.run(
             [path, *args],
@@ -130,7 +143,9 @@ def claude(*args):
 def settings_file():
     """Turns hooks off for these calls. A file, because Windows mangles quotes in arguments."""
     if not hasattr(settings_file, "path"):
-        fd, settings_file.path = tempfile.mkstemp(suffix=".json", prefix="claude-viewer-")
+        fd, settings_file.path = tempfile.mkstemp(
+            suffix=".json", prefix="claude-viewer-"
+        )
         with os.fdopen(fd, "w") as file:
             file.write('{"disableAllHooks": true}')
         atexit.register(os.remove, settings_file.path)
@@ -166,7 +181,9 @@ def read_usage():
         login()  # Claude Code only notices an expired login when it uses it, as it just did
         raise
     except (KeyError, TypeError, ValueError, AttributeError):
-        raise Problem("Claude Code's answer has changed", f"Get the newest helper: {NEWEST}")
+        raise Problem(
+            "Claude Code's answer has changed", f"Get the newest helper: {NEWEST}"
+        )
 
 
 # ---- Flipper ----
@@ -191,7 +208,10 @@ class UnixPort:
                 )
             if error.errno == errno.EBUSY:
                 raise Problem(*BUSY)
-            raise Problem(f"USB error: {error.strerror}", "Unplug the Flipper and plug it in again")
+            raise Problem(
+                f"USB error: {error.strerror}",
+                "Unplug the Flipper and plug it in again",
+            )
         try:
             fcntl.ioctl(self.fd, termios.TIOCEXCL)
             tty.setraw(self.fd)
@@ -395,7 +415,9 @@ class Wireless(Flipper):
 
     def wait(self, work, seconds):
         """Runs Bluetooth work in its own thread and turns every failure into a Problem."""
-        future = asyncio.run_coroutine_threadsafe(asyncio.wait_for(work, seconds), self.loop)
+        future = asyncio.run_coroutine_threadsafe(
+            asyncio.wait_for(work, seconds), self.loop
+        )
         try:
             return future.result(seconds + 5)
         except Problem:
@@ -404,9 +426,11 @@ class Wireless(Flipper):
             self.close()
             raise Problem(
                 "The Bluetooth connection failed",
-                f"Come closer. To pair again, {LINUX_PAIR if LINUX else WINDOWS_PAIR}"
-                if LINUX or WINDOWS
-                else "Come closer. If it stays: forget the Flipper in the Bluetooth settings, pair again",
+                (
+                    f"Come closer. To pair again, {LINUX_PAIR if LINUX else WINDOWS_PAIR}"
+                    if LINUX or WINDOWS
+                    else "Come closer. If it stays: forget the Flipper in the Bluetooth settings, pair again"
+                ),
             )
 
     async def connect(self):
@@ -419,7 +443,8 @@ class Wireless(Flipper):
             found = await BleakScanner.discover(5, return_adv=True)
         except (BleakError, OSError):
             raise Problem(
-                "Bluetooth is not available", "Turn it on, and allow it for your terminal app"
+                "Bluetooth is not available",
+                "Turn it on, and allow it for your terminal app",
             )
         flippers = [
             (seen.rssi, device)
@@ -429,9 +454,11 @@ class Wireless(Flipper):
         if not flippers:
             raise Problem(
                 "No Flipper found over Bluetooth",
-                f"Turn on its Bluetooth. If it is on, {LINUX_PAIR}"
-                if LINUX
-                else "On the Flipper: Settings > Bluetooth > ON. Disconnect it from other devices",
+                (
+                    f"Turn on its Bluetooth. If it is on, {LINUX_PAIR}"
+                    if LINUX
+                    else "On the Flipper: Settings > Bluetooth > ON. Disconnect it from other devices"
+                ),
             )
         nearest = max(flippers, key=lambda flipper: flipper[0])[1]
         self.received, self.answers = b"", asyncio.Queue()
@@ -445,7 +472,10 @@ class Wireless(Flipper):
         from bleak import BleakClient
         from bleak.backends.device import BLEDevice
         from bleak.exc import BleakCharacteristicNotFoundError
-        from winrt.windows.devices.bluetooth import BluetoothConnectionStatus, BluetoothLEDevice
+        from winrt.windows.devices.bluetooth import (
+            BluetoothConnectionStatus,
+            BluetoothLEDevice,
+        )
 
         # Windows keeps a dropped connection reserved for its old client, so that has to go first.
         await self.release()
@@ -453,8 +483,13 @@ class Wireless(Flipper):
         for paired in await windows_paired():
             device = await BluetoothLEDevice.from_id_async(paired.id)
             if device:
-                address = ":".join(f"{byte:02X}" for byte in device.bluetooth_address.to_bytes(6, "big"))
-                connected = device.connection_status == BluetoothConnectionStatus.CONNECTED
+                address = ":".join(
+                    f"{byte:02X}"
+                    for byte in device.bluetooth_address.to_bytes(6, "big")
+                )
+                connected = (
+                    device.connection_status == BluetoothConnectionStatus.CONNECTED
+                )
                 flippers.append((not connected, address, paired.name))
                 device.close()
         if not flippers:
@@ -470,9 +505,13 @@ class Wireless(Flipper):
                 continue
             try:
                 return await self.client.start_notify(BLE_RECEIVE, self.on_data)
-            except BleakCharacteristicNotFoundError:  # Windows hides it while it is in use
+            except (
+                BleakCharacteristicNotFoundError
+            ):  # Windows hides it while it is in use
                 await self.release()
-                raise Problem("Another program is using the Flipper", "Close a second helper")
+                raise Problem(
+                    "Another program is using the Flipper", "Close a second helper"
+                )
         raise Problem(
             "The Flipper does not answer over Bluetooth",
             "On the Flipper: Settings > Bluetooth > ON, then leave the menu",
@@ -505,7 +544,9 @@ class Wireless(Flipper):
         message = varint(len(message)) + message
         piece = max(20, min(self.client.mtu_size - 3, 240))
         for at in range(0, len(message), piece):
-            await self.client.write_gatt_char(BLE_SEND, message[at : at + piece], response=True)
+            await self.client.write_gatt_char(
+                BLE_SEND, message[at : at + piece], response=True
+            )
         while True:
             answer = await self.answers.get()
             if answer.get(1) == self.last_id:
@@ -584,7 +625,9 @@ async def windows_pair(again):
 
     print("\nOn the Flipper, open Settings > Bluetooth, and turn it ON.")
     if again:
-        print("Also forget all paired devices there. Your other devices then have to pair again too.")
+        print(
+            "Also forget all paired devices there. Your other devices then have to pair again too."
+        )
     print("Then leave the menu, because the setting only takes effect after that.")
     print("If Windows shows a message to set up the Flipper, do not click it.")
     await ask_code("Press Enter when that is done: ")
@@ -598,7 +641,10 @@ async def windows_pair(again):
         if any(BLE_ADVERTISED.fullmatch(uuid) for uuid in seen.service_uuids)
     ]
     if not flippers:
-        raise Problem("No Flipper found over Bluetooth", "Disconnect it from other devices, and come closer")
+        raise Problem(
+            "No Flipper found over Bluetooth",
+            "Disconnect it from other devices, and come closer",
+        )
     nearest = max(flippers, key=lambda flipper: flipper[0])[1]
     address = int(nearest.address.replace(":", ""), 16)
     device = await BluetoothLEDevice.from_bluetooth_address_async(address)
@@ -627,26 +673,38 @@ async def windows_pair(again):
         asyncio.run_coroutine_threadsafe(answer(args, args.get_deferral()), loop)
 
     try:
-        information = await DeviceInformation.create_from_id_async(device.device_information.id)
+        information = await DeviceInformation.create_from_id_async(
+            device.device_information.id
+        )
         custom = information.pairing.custom
         token = custom.add_pairing_requested(on_request)
         print(f"Found {nearest.name or 'it'}. Pairing, look at the Flipper...")
         try:
             result = await asyncio.wait_for(
                 custom.pair_async(
-                    kinds.PROVIDE_PIN | kinds.CONFIRM_PIN_MATCH | kinds.DISPLAY_PIN | kinds.CONFIRM_ONLY
+                    kinds.PROVIDE_PIN
+                    | kinds.CONFIRM_PIN_MATCH
+                    | kinds.DISPLAY_PIN
+                    | kinds.CONFIRM_ONLY
                 ),
                 90,
             )
         except asyncio.TimeoutError:
-            raise Problem("The pairing took too long", "Start again with: py helper.py --pair")
+            raise Problem(
+                "The pairing took too long", "Start again with: py helper.py --pair"
+            )
         finally:
             custom.remove_pairing_requested(token)
     finally:
         device.close()
-    if result.status not in (DevicePairingResultStatus.PAIRED, DevicePairingResultStatus.ALREADY_PAIRED):
+    if result.status not in (
+        DevicePairingResultStatus.PAIRED,
+        DevicePairingResultStatus.ALREADY_PAIRED,
+    ):
         reason = DevicePairingResultStatus(result.status).name.lower().replace("_", " ")
-        raise Problem(f"The pairing failed: {reason}", "Start again with: py helper.py --pair")
+        raise Problem(
+            f"The pairing failed: {reason}", "Start again with: py helper.py --pair"
+        )
     print("\nDone! From now on, do not forget the pairing on either side.")
 
 
@@ -694,7 +752,9 @@ def pairing_agent():
         @dbus_method()
         async def RequestPasskey(self, device: "o") -> "u":
             while True:
-                code = (await ask_code("\nType the code that the Flipper shows: ")).replace(" ", "")
+                code = (
+                    await ask_code("\nType the code that the Flipper shows: ")
+                ).replace(" ", "")
                 if code.isdecimal() and len(code) <= 6:
                     return int(code)
                 print("The code has 6 digits.")
@@ -747,7 +807,9 @@ class BlueZ:
         try:
             self.bus = await MessageBus(bus_type=BusType.SYSTEM).connect()
         except Exception:
-            raise Problem("Bluetooth is not available", "This Linux has no D-Bus system bus")
+            raise Problem(
+                "Bluetooth is not available", "This Linux has no D-Bus system bus"
+            )
         return self
 
     async def __aexit__(self, *_):
@@ -765,7 +827,9 @@ class BlueZ:
         except asyncio.TimeoutError:
             raise Problem(f"Bluetooth gave no answer ({member})", "Try again")
         if reply.message_type == MessageType.ERROR:
-            raise Problem(f"{member}: {reply.body[0] if reply.body else reply.error_name}")
+            raise Problem(
+                f"{member}: {reply.body[0] if reply.body else reply.error_name}"
+            )
         return reply.body
 
     async def objects(self, interface):
@@ -786,7 +850,10 @@ class BlueZ:
         for path, state in adapters.items():
             if state.get("Powered"):
                 return path
-        raise Problem("Bluetooth is off", f"Turn it on in the settings, or run: {' '.join(TURN_ON)}")
+        raise Problem(
+            "Bluetooth is off",
+            f"Turn it on in the settings, or run: {' '.join(TURN_ON)}",
+        )
 
     async def flippers(self):
         return {
@@ -815,7 +882,8 @@ class BlueZ:
         finally:
             await self.call(adapter, BLUEZ_ADAPTER, "StopDiscovery")
         raise Problem(
-            "No Flipper found over Bluetooth", "On the Flipper: Settings > Bluetooth > ON. Come closer"
+            "No Flipper found over Bluetooth",
+            "On the Flipper: Settings > Bluetooth > ON. Come closer",
         )
 
     async def disconnect(self, path):
@@ -827,7 +895,8 @@ class BlueZ:
 
 async def is_paired():
     """Whether this computer has a paired Flipper. Also ends open connections to it, such as the
-    one that stays after pairing in the settings, because a connected Flipper cannot be found."""
+    one that stays after pairing in the settings, because a connected Flipper cannot be found.
+    """
     async with BlueZ() as bluez:
         await bluez.adapter()
         paired = {p: d for p, d in (await bluez.flippers()).items() if d.get("Paired")}
@@ -843,7 +912,9 @@ async def pair():
 
     async with BlueZ() as bluez:
         adapter = await bluez.adapter()
-        print("\nOn the Flipper, open Settings > Bluetooth. Leave it ON, and forget all paired devices.")
+        print(
+            "\nOn the Flipper, open Settings > Bluetooth. Leave it ON, and forget all paired devices."
+        )
         print("Your other devices then have to pair with the Flipper again too.")
         await ask_code("Press Enter when that is done: ")
         bluez.bus.export(BLUEZ_AGENT, pairing_agent())
@@ -871,7 +942,10 @@ async def pair():
             await bluez.call(path, BLUEZ_DEVICE, "Connect", seconds=30)
             await asyncio.sleep(4)
             if not (await bluez.flippers()).get(path, {}).get("Connected"):
-                raise Problem("The Flipper drops the connection", "Start again with: python3 helper.py --pair")
+                raise Problem(
+                    "The Flipper drops the connection",
+                    "Start again with: python3 helper.py --pair",
+                )
         finally:
             await bluez.disconnect(path)
         print("\nDone! From now on, do not forget the pairing on either side.")
@@ -885,7 +959,9 @@ def need_service():
     except OSError:  # a Linux without systemd
         return
     print("The Bluetooth service of this computer is off.")
-    question = "Turn it on, now and after every restart? This asks for your password. [Y/n] "
+    question = (
+        "Turn it on, now and after every restart? This asks for your password. [Y/n] "
+    )
     if input(question).strip().lower() in ("", "y", "yes"):
         subprocess.call(TURN_ON)
 
@@ -899,9 +975,13 @@ def prepare_pairing(again):
                 return
             print("\nThe Flipper is not paired with this computer yet.")
             print("  1. On the Flipper, turn on Settings > Bluetooth.")
-            print("  2. On this computer, open Settings > Bluetooth, and add the Flipper there.")
+            print(
+                "  2. On this computer, open Settings > Bluetooth, and add the Flipper there."
+            )
             print("  3. If a code appears, type or confirm it.")
-            answer = input("Press Enter when it is paired. Only if that failed, type p: ")
+            answer = input(
+                "Press Enter when it is paired. Only if that failed, type p: "
+            )
             again = answer.strip().lower() == "p"
         asyncio.run(pair())
     except Problem as problem:
@@ -915,7 +995,9 @@ def connection(port):
 def make_file(plan, limits, spent, updated, offset):
     lines = [f"plan {plan}", f"updated {updated + offset}"]
     lines += [f"spent {money(*spent)}"] if spent else []
-    lines += [f"limit {name} {pct} {at + offset if at else 0}" for name, pct, at in limits]
+    lines += [
+        f"limit {name} {pct} {at + offset if at else 0}" for name, pct, at in limits
+    ]
     return ("\n".join(lines) + "\nend\n").encode()
 
 
@@ -1009,7 +1091,14 @@ class Worker(threading.Thread):
 
 # ---- Screen ----
 
-COLORS = {"bold": 1, "dim": 2, "red": 31, "green": 32, "yellow": 33, "orange": "38;5;208"}
+COLORS = {
+    "bold": 1,
+    "dim": 2,
+    "red": 31,
+    "green": 32,
+    "yellow": 33,
+    "orange": "38;5;208",
+}
 
 
 def paint(text, color):
@@ -1045,15 +1134,25 @@ def limit_line(name, percent, resets, now, width):
     bar = paint("█" * full, color) + paint("░" * (size - full), "dim")
     when = "not started"
     if resets:
-        clock = time.strftime("%H:%M" if resets - now < 86400 else "%a %H:%M", time.localtime(resets))
-        when = f"resets in {duration(resets - now + 59)} ({clock})" if resets > now else "reset"
+        clock = time.strftime(
+            "%H:%M" if resets - now < 86400 else "%a %H:%M", time.localtime(resets)
+        )
+        when = (
+            f"resets in {duration(resets - now + 59)} ({clock})"
+            if resets > now
+            else "reset"
+        )
     return f"  {name:<8} {bar} {percent:>3}%  {paint(when, 'dim')}"
 
 
 def screen(work, now, width):
     """All lines of the live view."""
     good, bad, wait = paint("✓", "green"), paint("✗", "red"), paint("…", "yellow")
-    lines = ["", "  " + paint("Claude Viewer", "orange") + paint(f"  helper {VERSION}", "dim"), ""]
+    lines = [
+        "",
+        "  " + paint("Claude Viewer", "orange") + paint(f"  helper {VERSION}", "dim"),
+        "",
+    ]
 
     def status(mark, name, text, hint=""):
         lines.append(f"  {mark} {name:<12} {text}")
@@ -1069,7 +1168,12 @@ def screen(work, now, width):
 
     by_air = isinstance(work.port, Wireless)
     if not work.port:
-        status(wait, "Flipper", "not connected", "Plug it in with a USB data cable, or restart and choose Bluetooth")
+        status(
+            wait,
+            "Flipper",
+            "not connected",
+            "Plug it in with a USB data cable, or restart and choose Bluetooth",
+        )
     elif work.flipper_problem:
         status(bad, "Flipper", work.flipper_problem.text, work.flipper_problem.hint)
     elif work.sent and not work.has_app:
@@ -1094,7 +1198,12 @@ def screen(work, now, width):
         left = max(int(work.next_fetch - now), 0)
         lines.append(paint(f"  Next update in {left // 60}:{left % 60:02}", "dim"))
     elif work.usage:
-        lines.append(paint(f"  Read at {time.strftime('%H:%M', time.localtime(work.fetched))}", "dim"))
+        lines.append(
+            paint(
+                f"  Read at {time.strftime('%H:%M', time.localtime(work.fetched))}",
+                "dim",
+            )
+        )
     lines.append(f"  {paint('r', 'bold')} update now   {paint('q', 'bold')} quit")
     return [clip(line, width) for line in lines]
 
@@ -1103,7 +1212,9 @@ def key(wait):
     """The key pressed within this time, or an empty string."""
     if termios:
         if select.select([sys.stdin], [], [], wait)[0]:
-            return os.read(sys.stdin.fileno(), 1).decode(errors="replace").lower() or "q"
+            return (
+                os.read(sys.stdin.fileno(), 1).decode(errors="replace").lower() or "q"
+            )
         return ""
     end = time.time() + wait
     while time.time() < end:
@@ -1177,15 +1288,20 @@ def need_pyserial(ask):
     """Windows has no simple way to talk to USB serial ports, so it needs one package."""
     try:
         import serial  # noqa: F401
+
         return
     except ImportError:
         pass
-    print("This helper needs the free package pyserial to talk to the Flipper on Windows.")
+    print(
+        "This helper needs the free package pyserial to talk to the Flipper on Windows."
+    )
     if ask and input("Install it now? [Y/n] ").strip().lower() in ("", "y", "yes"):
         if subprocess.call([sys.executable, "-m", "pip", "install", "pyserial"]) == 0:
             return
     # Not "py": it may start a different Python than the one running this script.
-    python = f'& "{sys.executable}"' if " " in sys.executable else sys.executable  # PowerShell
+    python = (
+        f'& "{sys.executable}"' if " " in sys.executable else sys.executable
+    )  # PowerShell
     sys.exit(f"Install it yourself with: {python} -m pip install pyserial")
 
 
@@ -1205,34 +1321,49 @@ def need_bleak(ask):
     pip change their Python. The helper then restarts with the Python in that folder."""
     try:
         import bleak  # noqa: F401
+
         return
     except ImportError:
         pass
-    python = os.path.join(VENV, *(["bin", "python"] if termios else ["Scripts", "python.exe"]))
+    python = os.path.join(
+        VENV, *(["bin", "python"] if termios else ["Scripts", "python.exe"])
+    )
     if os.path.realpath(sys.prefix) == os.path.realpath(VENV):
         sys.exit(f"The Bluetooth package does not work. Delete {VENV} and try again.")
     check = [python, "-c", "import bleak"]
     if not os.path.exists(python) or subprocess.call(check, stderr=subprocess.DEVNULL):
         print("Bluetooth needs the free package bleak.")
         print(f"It goes into its own folder: {VENV}")
-        if not ask or input("Install it now? [Y/n] ").strip().lower() not in ("", "y", "yes"):
+        if not ask or input("Install it now? [Y/n] ").strip().lower() not in (
+            "",
+            "y",
+            "yes",
+        ):
             sys.exit("Not installed. The helper still works over USB.")
         try:
             venv.create(VENV, with_pip=True, system_site_packages=True)
         except (OSError, subprocess.CalledProcessError):
-            sys.exit("That did not work. On Debian and Ubuntu, first: sudo apt install python3-venv")
+            sys.exit(
+                "That did not work. On Debian and Ubuntu, first: sudo apt install python3-venv"
+            )
         if subprocess.call([python, "-m", "pip", "install", "bleak"]):
             sys.exit("That did not work. Check your internet connection and try again.")
     options = [option for option in sys.argv[1:] if option != "--wireless"]
     try:
-        code = subprocess.call([python, os.path.abspath(__file__), "--wireless", *options])
+        code = subprocess.call(
+            [python, os.path.abspath(__file__), "--wireless", *options]
+        )
     except KeyboardInterrupt:
         sys.exit()
     if sys.platform == "darwin" and code == -signal.SIGABRT:
         # macOS kills programs whose terminal app never declared that it uses Bluetooth.
-        sys.stdout.write("\x1b[?25h\x1b[?1049l")  # the killed helper could not restore the screen
+        sys.stdout.write(
+            "\x1b[?25h\x1b[?1049l"
+        )  # the killed helper could not restore the screen
         subprocess.call(["stty", "sane"], stderr=subprocess.DEVNULL)
-        sys.exit("macOS probably blocked Bluetooth for this terminal app. Use the Terminal app of macOS.")
+        sys.exit(
+            "macOS probably blocked Bluetooth for this terminal app. Use the Terminal app of macOS."
+        )
     sys.exit(code)
 
 
@@ -1240,11 +1371,19 @@ def main():
     parser = argparse.ArgumentParser(
         description="Sends your Claude plan limits to the Claude Viewer app on a Flipper Zero."
     )
-    parser.add_argument("--once", action="store_true", help="send one update, then stop")
-    parser.add_argument("--plain", action="store_true", help="simple text output, for logs")
-    parser.add_argument("--wireless", action="store_true", help="use Bluetooth, without asking")
+    parser.add_argument(
+        "--once", action="store_true", help="send one update, then stop"
+    )
+    parser.add_argument(
+        "--plain", action="store_true", help="simple text output, for logs"
+    )
+    parser.add_argument(
+        "--wireless", action="store_true", help="use Bluetooth, without asking"
+    )
     if LINUX or WINDOWS:
-        parser.add_argument("--pair", action="store_true", help="pair the Flipper over Bluetooth")
+        parser.add_argument(
+            "--pair", action="store_true", help="pair the Flipper over Bluetooth"
+        )
     parser.add_argument("--version", action="version", version=f"%(prog)s {VERSION}")
     args = parser.parse_args()
     if hasattr(sys.stdout, "reconfigure"):

@@ -1,9 +1,9 @@
 App(
-    appid="ulcbrute_opt",
-    name="UL-C Bruteforce Optimized",
+    appid="ulc_brute",
+    name="UL-C Bruteforce",
     apptype=FlipperAppType.EXTERNAL,
-    entry_point="ulc_brute_app",
     targets=["f7"],
+    entry_point="ulc_brute_app",
     stack_size=2 * 1024,
     fap_icon="ulcbrute.png",
     fap_icon_assets="images",
@@ -11,7 +11,6 @@ App(
     fap_category="NFC",
     fap_author="noproto",
     fap_weburl="https://github.com/noproto",
-    #  fap_weburl="https://github.com/zc-public/breakme-resources/tree/main/flipper_apps",
-    fap_version=(1, 0),
-    fap_description="Bruteforce Ultralight C authentication. Implements the brute-force attack described in paper *Section 10.1 Online Enhancements*",
+    fap_version=(1, 1),
+    fap_description="Bruteforce Ultralight C authentication",
 )

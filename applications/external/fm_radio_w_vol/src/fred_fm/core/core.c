@@ -93,14 +93,9 @@ bool rds_constellation_view_active = false;
 uint32_t rds_runtime_sample_rate_hz = 0U;
 char rds_ps_display[RDS_PS_LEN + 1U];
 RdsSyncState rds_sync_display = RdsSyncStateSearch;
-#define RDS_ADC_FIXED_MIDPOINT 2048U
 const GpioPin* rds_adc_pin = &gpio_ext_pa4;
 FuriHalAdcChannel rds_adc_channel = FuriHalAdcChannel9;
-FuriTimer* rds_adc_timer_handle = NULL;
-bool rds_adc_timer_running = false;
-#define RDS_DSP_WORKER_STACK_SIZE 4096U
-#define RDS_DSP_WORKER_FLAG_TICK  0x01U
-#define RDS_DSP_WORKER_FLAG_STOP  0x02U
+volatile bool rds_adc_timer_running = false;
 FuriThread* rds_dsp_worker_thread = NULL;
 volatile FuriThreadId rds_dsp_worker_thread_id = NULL;
 uint8_t tea_i2c_failure_count = 0U;

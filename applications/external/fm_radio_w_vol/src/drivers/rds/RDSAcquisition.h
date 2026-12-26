@@ -75,6 +75,7 @@ typedef struct {
     volatile uint8_t pending_ring_head;
     volatile uint8_t pending_ring_tail;
     volatile uint16_t pending_ring_count;
+    bool tim1_bus_owned;
     RdsAcquisitionStats stats;
 } RdsAcquisition;
 

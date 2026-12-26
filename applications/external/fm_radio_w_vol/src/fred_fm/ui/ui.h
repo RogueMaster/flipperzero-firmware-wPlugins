@@ -31,6 +31,9 @@ void fred_fm_redraw_constellation_view(View* view);
 /** Periodic UI tick: signal meter, RDS text, settings save. */
 void fred_fm_tick_callback(void* context);
 
+/** Background thread driving periodic I2C/SD/UI ticks (joined synchronously on exit). */
+int32_t fred_fm_tick_worker(void* context);
+
 /** Input handler for listen view (tune, seek, presets). */
 bool fred_fm_view_input_callback(InputEvent* event, void* context);
 

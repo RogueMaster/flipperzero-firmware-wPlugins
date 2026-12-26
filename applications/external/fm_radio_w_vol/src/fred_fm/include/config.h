@@ -36,6 +36,9 @@
 #define SEEK_SETTLE_DELAY_MS              250
 #define SEEK_READY_TIMEOUT_MS             1800
 #define SEEK_READY_POLL_MS                50
+#define FRED_FM_TICK_INTERVAL_MS          (100U)
+#define FRED_FM_TICK_WORKER_STACK_SIZE    (3072U)
+#define FRED_FM_TICK_WORKER_FLAG_STOP     (1U << 0)
 #ifdef ENABLE_RDS
 #define RDS_ADC_FIXED_MIDPOINT         2048U
 #define RDS_DSP_WORKER_STACK_SIZE      4096U
