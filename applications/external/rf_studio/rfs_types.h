@@ -36,7 +36,7 @@
 #define RFS_SIGNAL_EXT ".sub"
 
 /* Firmware Sub-GHz settings file holding frequency and preset lists. */
-#define RFS_SUBGHZ_SETTING_PATH EXT_PATH("subghz/assets/setting_user")
+#define RFS_SUBGHZ_SETTING_PATH EXT_PATH("subghz/assets/setting_user.txt")
 
 /* Minimum free heap required before growing a remote or the signal index. */
 #define RFS_MIN_FREE_HEAP (6 * 1024)

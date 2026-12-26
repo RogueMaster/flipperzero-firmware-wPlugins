@@ -4,6 +4,7 @@
 #include <gui/gui.h>
 #include <input/input.h>
 #include <storage/storage.h>
+#include <loader/loader.h>
 #include <datetime/datetime.h>
 #include <notification/notification_messages.h>
 #include <infrared.h>
@@ -144,6 +145,7 @@ typedef enum {
 } SweepPhase;
 
 typedef enum {
+    MenuOpenApp,
     MenuRfView,
     MenuRfMod,
     MenuIrSend,
@@ -151,7 +153,7 @@ typedef enum {
     MenuSound,
     MenuLed,
 } MenuItem;
-#define MENU_MAX 4
+#define MENU_MAX 5
 
 typedef struct {
     uint16_t freq; // 0 = rest
@@ -199,6 +201,7 @@ typedef struct {
     ViewPort* view_port;
     NotificationApp* notifications;
     bool running;
+    const char* launch; // built-in app to open after we exit, or NULL
     Mode mode;
     uint32_t frame;
     uint8_t boot;
@@ -247,6 +250,7 @@ typedef struct {
     bool lf_field;
     uint32_t lf_freq;
     uint8_t emf_hist[GW]; // bit 0 = NFC, bit 1 = LF
+    bool emf_lf; // the last reader field seen was LF
 
     // NFC tags
     Nfc* nfc;
@@ -932,6 +936,7 @@ static void emf_step(App* app) {
     app->lf_field = lf;
     app->nfc_field = nfc;
     if(lf) app->lf_freq = freq;
+    if(nfc || lf) app->emf_lf = !nfc;
     memmove(app->emf_hist, app->emf_hist + 1, GW - 1);
     app->emf_hist[GW - 1] = (nfc ? 1 : 0) | (lf ? 2 : 0);
     app->contact = nfc ? 30 : lf ? 14 : 0;
@@ -1593,8 +1598,39 @@ static void mode_switch(App* app, int dir) {
 
 // ---------------------------------------------------------------- menu
 
+// The built-in app name that goes with the current tab, or NULL if there is none yet
+static const char* builtin_app(const App* app) {
+    const char* emf = app->emf_lf ? "125 kHz RFID" : "NFC";
+    switch(app->mode) {
+    case ModeRf:
+        return "Sub-GHz";
+    case ModeIr:
+        return "Infrared";
+    case ModeEmf:
+        return emf;
+    case ModeTag:
+        return "NFC";
+    case ModeKey:
+        return app->key_kind == KeyRfid ? "125 kHz RFID" : "iButton";
+    case ModePin:
+        return "GPIO";
+    case ModePwr:
+        return "Power";
+    case ModeAll:
+        // the first sensor that found something
+        if(app->sw_hit[SweepRf]) return "Sub-GHz";
+        if(app->sw_hit[SweepIr]) return "Infrared";
+        if(app->sw_hit[SweepEmf]) return emf;
+        if(app->sw_hit[SweepTag]) return "NFC";
+        return NULL;
+    default:
+        return NULL;
+    }
+}
+
 static size_t menu_items(App* app, MenuItem* items) {
     size_t n = 0;
+    items[n++] = MenuOpenApp; // first, so it is selected when the menu opens
     if(app->mode == ModeRf) {
         items[n++] = MenuRfView;
         items[n++] = MenuRfMod;
@@ -1609,6 +1645,11 @@ static size_t menu_items(App* app, MenuItem* items) {
 
 static void menu_label(App* app, MenuItem item, char* buf, size_t size) {
     switch(item) {
+    case MenuOpenApp: {
+        const char* name = builtin_app(app);
+        snprintf(buf, size, "Open %s", name ? name : "app");
+        break;
+    }
     case MenuRfView:
         snprintf(buf, size, "View: %s", app->waterfall ? "Waterfall" : "Spectrum");
         break;
@@ -1633,6 +1674,14 @@ static void menu_label(App* app, MenuItem item, char* buf, size_t size) {
 // Returns true if the menu should close
 static bool menu_select(App* app, MenuItem item) {
     switch(item) {
+    case MenuOpenApp:
+        app->launch = builtin_app(app);
+        if(app->launch) {
+            app->running = false; // exit first to free the hardware
+        } else {
+            toast(app, "NOTHING FOUND YET");
+        }
+        return true;
     case MenuRfView:
         app->waterfall = !app->waterfall;
         return false;
@@ -2103,7 +2152,7 @@ static void draw_menu(Canvas* canvas, App* app) {
     const int x = GX + 3;
     const int w = GW - 6;
     const int h = n * 11 + 3;
-    const int y = GY + 2;
+    const int y = MIN(GY + 2, 63 - h);
     canvas_set_color(canvas, ColorWhite);
     canvas_draw_box(canvas, x - 1, y - 1, w + 2, h + 2);
     canvas_set_color(canvas, ColorBlack);
@@ -2478,6 +2527,12 @@ int32_t tricorder_app(void* p) {
     view_port_free(app->view_port);
     furi_message_queue_free(app->queue);
     furi_mutex_free(app->mutex);
+    if(app->launch) {
+        // the loader starts it as soon as this app has returned
+        Loader* loader = furi_record_open(RECORD_LOADER);
+        loader_enqueue_launch(loader, app->launch, NULL, LoaderDeferredLaunchFlagGui);
+        furi_record_close(RECORD_LOADER);
+    }
     free(app);
     return 0;
 }

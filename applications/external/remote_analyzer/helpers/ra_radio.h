@@ -22,7 +22,7 @@ RaRadio* ra_radio_alloc(void);
 
 void ra_radio_free(RaRadio* instance);
 
-/** The frequency and preset table, loaded from subghz/assets/setting_user. App-owned. */
+/** The frequency and preset table, loaded from subghz/assets/setting_user.txt. App-owned. */
 SubGhzSetting* ra_radio_get_setting(RaRadio* instance);
 
 /** The receiver the decoders live in, so a file's samples can be fed to the same set. */

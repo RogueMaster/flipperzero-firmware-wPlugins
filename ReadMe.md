@@ -319,11 +319,11 @@ This software is for experimental purposes only and is not meant for any illegal
 - NFC: [Prevent NDEF parser hangs and reboots and fix Bluetooth, text and Classic 4K records (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1387)
 - Added: [Flashcards v1.0 (By abehs)](https://github.com/abehs/flashcards) - Spaced repetition flashcards with Anki deck conversion
 - Added: [Claude Viewer v1.2 (By tommfr38)](https://github.com/tommfr38/claude-viewer) - Claude usage limits and reset countdowns
-- Updated: [Dallas Tester v0.2: Ink result screen, measurement guide and improved bus-low display (By mishamyte)](https://github.com/xMasterX/all-the-plugins/pull/311)
+- Updated: [Dallas Tester v0.2: Ink result screen, measurement guide and improved bus-low display (By mishamyte)](https://github.com/xMasterX/all-the-plugins/pull/311) [Power service OTG control (By mishamyte)](https://github.com/DarkFlippers/flipper-dallas-tester/pull/2)
 - Updated: [Filter Scout v1.10 (By mishamyte)](https://github.com/DarkFlippers/filter-scout)
-- Updated: [FM Radio w Vol v0.11 (By coolshrimp & pchmielewski1)](https://github.com/pchmielewski1/tea5767-pt2257-fm-radio-with-volume-control) `Req: TEA5767+PT2257`
+- Updated: [FM Radio w Vol v0.11: Fix RDS worker and hardware shutdown (By coolshrimp, pchmielewski1 & xMasterX)](https://github.com/xMasterX/all-the-plugins/commit/bd8ac0d371bf54d3174bc928adb0039571c5231e) `Req: TEA5767+PT2257`
 - Updated: [GPS v1.6: Link status, settings and larger speed display (By ezod, xMasterX & mishamyte)](https://github.com/xMasterX/all-the-plugins/pull/312) `Req: NMEA 0183 UART GPS`
-- Updated: [Radio Scanner v0.3 (By RocketGod)](https://github.com/RocketGod-Git/Flipper-Zero-Radio-Scanner)
+- Updated: [Radio Scanner v0.3: Fix scan locking, add Ink screen and improve scanning controls (By RocketGod & mishamyte)](https://github.com/xMasterX/all-the-plugins/pull/313)
 - Updated: [Sub-GHz Playlist v1.2 (By darmiel)](https://github.com/darmiel/flipper-playlist)
 - Updated: [UL-C Bruteforce v1.1 (By noproto)](https://github.com/zc-public/breakme-resources/tree/main/flipper_apps)
 - Added: [Elementle v1.0 (By smplesco)](https://github.com/smplesco/elementle-flipper)
@@ -333,6 +333,8 @@ This software is for experimental purposes only and is not meant for any illegal
 - NFC: [Read and display both halves of Troika + Podorozhnik cards and fix the missing last digit of the Podorozhnik number (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1394)
 - Sub-GHz: [Validate serial, button and counter ranges in Add Manually Advanced mode to prevent saving incorrect values (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1396)
 - Updated: [Smart IR Remote v0.12: Apple Watch support, first-device authorization and encrypted Bluetooth service (By bcanata)](https://github.com/flipperdevices/flipper-application-catalog/pull/1527)
+- Updated: [Tricorder v0.3: Add Open App menu option (By Tyl3rA)](https://github.com/rseufert/tricorder/pull/1)
+- Sub-GHz: Correct the `setting_user.txt` path in TPMS, TPMS Editor, Remote Analyzer and RF Studio (By RogueMaster)
 
 <a name="release"></a>
 

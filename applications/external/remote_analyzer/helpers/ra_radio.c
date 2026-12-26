@@ -37,7 +37,7 @@ RaRadio* ra_radio_alloc(void) {
 
     instance->setting = subghz_setting_alloc();
     // Picks up the user's own frequencies and custom presets, same file the Sub-GHz app reads
-    subghz_setting_load(instance->setting, EXT_PATH("subghz/assets/setting_user"));
+    subghz_setting_load(instance->setting, EXT_PATH("subghz/assets/setting_user.txt"));
 
     instance->environment = subghz_environment_alloc();
     instance->database_loaded =
