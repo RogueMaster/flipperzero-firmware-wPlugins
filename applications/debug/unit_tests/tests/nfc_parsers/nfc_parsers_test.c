@@ -18,8 +18,8 @@
  * get a hand-built fixture: it would be built with the same algorithm the validator uses, so the
  * test would pass while the validator still rejected real cards. That is how #1091 stayed hidden
  * for four releases. Those parsers need dumps of real cards, which brings the privacy problem
- * #1095 describes. A card of a format that only our parser documents checks what is printed, not that
- * the layout is right.
+ * #1095 describes. A card of a format that only our parser documents, like CSC with its XOR byte,
+ * checks what is printed, not that the layout or the checksum is right.
  */
 #include <furi.h>
 #include <furi_hal_rtc.h>
@@ -423,6 +423,38 @@ MU_TEST(nfc_parsers_test_expected_text) {
          "::::::::::::::::::::::[ Ediny ]::::::::::::::::::::::Number: 1234567891\n"
          "Use before: 31.12.2030\n"
          "Balance: 500 rub\n"},
+        // A hybrid card, which the parsers of its two halves leave to this one
+        {NFC_PARSERS_PLUGIN_DIR "/two_cities_parser.fal",
+         NFC_PARSERS_FIXTURE_DIR "/Two_cities.nfc",
+         "\e#Troika\n"
+         "Number: 1234567890\n"
+         "Use before: 31.12.2030\n"
+         "Balance: 1234 rub\n"
+         "Trip from: 15.01.2026 09:30\n"
+         "Transport: Monorail\n"
+         "Validator: 12345\n"
+         "Fare: 90 minutes\n"
+         "\e#Plantain\n"
+         "Number: 9643 3078 0178 2601 2642 7162 09\n"
+         "Balance: 123 RUB"},
+        {NFC_PARSERS_PLUGIN_DIR "/two_cities_parser.fal",
+         NFC_PARSERS_FIXTURE_DIR "/Two_cities_no_ticket.nfc",
+         "\e#Troika\n"
+         "Number: 1234567890\n"
+         "Use before: 31.12.2030\n"
+         "\e#No ticket\n"
+         "\e#Plantain\n"
+         "Number: 9643 3078 0178 2601 2642 7162 09\n"
+         "Balance: Unknown"},
+        {NFC_PARSERS_PLUGIN_DIR "/troika_parser.fal",
+         NFC_PARSERS_FIXTURE_DIR "/Two_cities.nfc",
+         NFC_PARSERS_DECLINED},
+        {NFC_PARSERS_PLUGIN_DIR "/plantain_parser.fal",
+         NFC_PARSERS_FIXTURE_DIR "/Two_cities.nfc",
+         NFC_PARSERS_DECLINED},
+        {NFC_PARSERS_PLUGIN_DIR "/two_cities_parser.fal",
+         NFC_PARSERS_FIXTURE_DIR "/Plantain_ppk_ticket.nfc",
+         NFC_PARSERS_DECLINED},
         // The name of the tariff has a percent sign
         {NFC_PARSERS_PLUGIN_DIR "/zolotaya_korona_online_parser.fal",
          NFC_PARSERS_FIXTURE_DIR "/Zolotaya_korona_online_student.nfc",
@@ -523,11 +555,11 @@ MU_TEST(nfc_parsers_test_expected_text) {
          "Pass time:> 18:05\n"
          "PPK CNT: 006\n"},
         // The first ticket is from the 15th to the 15th of the next month, the second one for one day.
-        // The card number is as in PodorozhnikTransitData.kt of Metrodroid, which adds a check digit
+        // The card number is as in PodorozhnikTransitData.kt of Metrodroid
         {NFC_PARSERS_PLUGIN_DIR "/plantain_parser.fal",
          NFC_PARSERS_FIXTURE_DIR "/Plantain_ppk_ticket.nfc",
          "\e#Plantain Card\n"
-         "Number: 9643 3078 0178 2601 2642 7162 0\n"
+         "Number: 9643 3078 0178 2601 2642 7162 09\n"
          "Balance: 123 RUB\n"
          "Metro Trips: 3\n"
          "Ground Trips: 4\n"
@@ -563,6 +595,103 @@ MU_TEST(nfc_parsers_test_expected_text) {
          "Status:> TICKET IS READY\n"
          "SYS N:> 0\n"
          "PPK CNT:> 000"},
+        // The high bits of the region are next to the card number, and FFFF is no date, as in
+        // UmarshTransitData.kt of Metrodroid
+        {NFC_PARSERS_PLUGIN_DIR "/umarsh_parser.fal",
+         NFC_PARSERS_FIXTURE_DIR "/Umarsh_region_52.nfc",
+         "\e#Umarsh\n"
+         "Card number: 123456789\n"
+         "Region: 52\n"
+         "Terminal number: 1234567\n"
+         "Refill counter: 5\n"
+         "Balance: 250.75 RUR\n"
+         "Expires: 31.12.2030\n"
+         "Last refill: 15.01.2026"},
+        // Common value blocks in the ticket sector
+        {NFC_PARSERS_PLUGIN_DIR "/umarsh_parser.fal",
+         NFC_PARSERS_FIXTURE_DIR "/Umarsh_lookalike.nfc",
+         NFC_PARSERS_DECLINED},
+        {NFC_PARSERS_PLUGIN_DIR "/csc_parser.fal",
+         NFC_PARSERS_FIXTURE_DIR "/Csc_card.nfc",
+         "\e#CSC Service Works\n"
+         "UID: 1144201745\n"
+         "Balance: 3.50 USD\n"
+         "Last Top-up: 20.00 USD\n"
+         "Top-up Count: 3\n"
+         "Card Usages Left: 4567"},
+        // The same value in both balance blocks, and an empty refill block, whose checksum is valid
+        {NFC_PARSERS_PLUGIN_DIR "/csc_parser.fal",
+         NFC_PARSERS_FIXTURE_DIR "/Csc_lookalike_no_topup.nfc",
+         NFC_PARSERS_DECLINED},
+        // All data bytes are FF, whose checksum is valid too
+        {NFC_PARSERS_PLUGIN_DIR "/csc_parser.fal",
+         NFC_PARSERS_FIXTURE_DIR "/Csc_lookalike_ff.nfc",
+         NFC_PARSERS_DECLINED},
+        {NFC_PARSERS_PLUGIN_DIR "/zolotaya_korona_parser.fal",
+         NFC_PARSERS_FIXTURE_DIR "/Zolotaya_korona.nfc",
+         "\e#Zolotaya korona\n"
+         "Card number: 9643012345678901234\n"
+         "Region: 76\n"
+         "Balance: 111.95 RUR\n"
+         "Prev. balance: 123.45 RUR\n"
+         "Last refill amount: 500.00 RUR\n"
+         "Refill counter: 8\n"
+         "Last refill: 10.01.2026 at 12:00\n"
+         "Refill machine id: 4321\n"
+         "Last trip: 15.01.2026 at 09:30\n"
+         "Track number: 6\n"
+         "Validator: J012345"},
+        // A card that was never used, and the key of its purse is not known
+        {NFC_PARSERS_PLUGIN_DIR "/zolotaya_korona_parser.fal",
+         NFC_PARSERS_FIXTURE_DIR "/Zolotaya_korona_no_purse_key.nfc",
+         "\e#Zolotaya korona\n"
+         "Card number: 9643012345678901234\n"
+         "Region: 76\n"
+         "Balance: Unknown\n"
+         "Last refill: None\n"
+         "Last trip: None"},
+        // Sectors 4 (trips) and 6 (purse) were not read
+        {NFC_PARSERS_PLUGIN_DIR "/zolotaya_korona_parser.fal",
+         NFC_PARSERS_FIXTURE_DIR "/Zolotaya_korona_only_info.nfc",
+         "\e#Zolotaya korona\n"
+         "Card number: 9643012345678901234\n"
+         "Region: 76\n"
+         "Balance: Unknown\n"
+         "Last refill: Unknown\n"
+         "Last trip: Unknown"},
+        // 8 of the 10 places for a transaction are empty
+        {NFC_PARSERS_PLUGIN_DIR "/charliecard_parser.fal",
+         NFC_PARSERS_FIXTURE_DIR "/Charliecard_two_trips.nfc",
+         "\e#CharlieCard\n"
+         "Serial: 5-287454020\n"
+         "Bal: $12.50\n"
+         "Type: Adult\n"
+         "Trip Count: 7\n"
+         "Issued: 10.01.2026  12:00\n"
+         "Expiry: None\n"
+         "Transactions:\n"
+         "15.01.2026  09:30\n"
+         "-$1.70   #1234\n"
+         "\n"
+         "10.01.2026  12:00\n"
+         "+$20.00   #100\n"},
+        // The use counter is one more than the trips, but here it is 0
+        {NFC_PARSERS_PLUGIN_DIR "/charliecard_parser.fal",
+         NFC_PARSERS_FIXTURE_DIR "/Charliecard_counter_zero.nfc",
+         "\e#CharlieCard\n"
+         "Serial: 5-287454020\n"
+         "Bal: $12.50\n"
+         "Type: Adult\n"
+         "Trip Count: 0\n"
+         "Issued: 10.01.2026  12:00\n"
+         "Expiry: None\n"
+         "Transactions: None"},
+        // The NDEF parser claims this card too, so in the app it must run later
+        {NFC_PARSERS_PLUGIN_DIR "/sonicare_parser.fal",
+         NFC_PARSERS_FIXTURE_DIR "/Sonicare_head.nfc",
+         "\e#Philips Sonicare head\n"
+         "Color: White\n"
+         "Time brushed: 01:16:07\n"},
     };
 
     size_t failed = 0;
@@ -661,8 +790,8 @@ MU_TEST(nfc_parsers_test_ndef_limits_text) {
 /**
  * Every parser must load and expose a usable interface. This is the check the build does not do:
  * an unresolved import in a plugin is only a warning at build time, and in the app a parser that
- * fails to load is skipped in silence (nfc_supported_cards.c:287), so a parser can stop working
- * without anything saying so. One plugin is held at a time, since all 45 together do not fit.
+ * fails to load is skipped in silence, so a parser can stop working without anything saying so. One
+ * plugin is held at a time, since all 45 together do not fit.
  */
 MU_TEST(nfc_parsers_test_all_parsers_load) {
     File* dir = storage_file_alloc(test->storage);
@@ -681,11 +810,14 @@ MU_TEST(nfc_parsers_test_all_parsers_load) {
         furi_string_printf(path, "%s/%s", NFC_PARSERS_PLUGIN_DIR, name);
         const NfcSupportedCardsPlugin* plugin = nfc_parsers_test_load(furi_string_get_cstr(path));
 
-        if(plugin && plugin->parse && plugin->protocol < NfcProtocolNum) {
+        // Without the flag, this one hides what the Sonicare parser prints
+        const bool is_generic = strcmp(name, "ndef_ul" NFC_SUPPORTED_CARDS_PLUGIN_SUFFIX) == 0;
+        if(plugin && plugin->parse && plugin->protocol < NfcProtocolNum &&
+           plugin->is_generic == is_generic) {
             loaded++;
         } else {
             // Named here, not just counted: keep going so one bad plugin does not hide the rest
-            printf("%s is not a usable parser\r\n", name);
+            printf("%s does not load, or its is_generic is wrong\r\n", name);
             failed++;
         }
     }

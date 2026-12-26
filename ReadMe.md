@@ -327,6 +327,12 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [Sub-GHz Playlist v1.2 (By darmiel)](https://github.com/darmiel/flipper-playlist)
 - Updated: [UL-C Bruteforce v1.1 (By noproto)](https://github.com/zc-public/breakme-resources/tree/main/flipper_apps)
 - Added: [Elementle v1.0 (By smplesco)](https://github.com/smplesco/elementle-flipper)
+- NFC: [Show Philips Sonicare brushing time, fix Umarsh, Zolotaya Korona and CharlieCard parsers, and prevent false card identification by Umarsh and CSC (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1391)
+- System: [Speed up firmware updates with extra apps by approximately 25% and prevent data loss when retrying failed SD card writes (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1392)
+- Settings: [Add 4 MB write/read verification and card status reporting to Benchmark SD Card (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1392)
+- NFC: [Read and display both halves of Troika + Podorozhnik cards and fix the missing last digit of the Podorozhnik number (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1394)
+- Sub-GHz: [Validate serial, button and counter ranges in Add Manually Advanced mode to prevent saving incorrect values (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1396)
+- Updated: [Smart IR Remote v0.12: Apple Watch support, first-device authorization and encrypted Bluetooth service (By bcanata)](https://github.com/flipperdevices/flipper-application-catalog/pull/1527)
 
 <a name="release"></a>
 
@@ -439,7 +445,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [15 v1.2 (By x27)](https://github.com/x27/flipperzero-game15) | `Games` |
 | [1D Pacman v0.1 (By easiwork)](https://github.com/easiwork/1dpacman) | `Games` |
 | [2048 v1.1 (By OlegSchwann)](https://github.com/OlegSchwann/flipperzero-firmware/tree/hackaton/game_2048/applications/game-2048) | `Games` |
-| [2048 v1.6 (By eugene-kirzhanov)](https://github.com/eugene-kirzhanov/flipper-zero-2048-game) (Titled 2048 (Improved)) | `Games` |
+| [2048 v1.7 (By eugene-kirzhanov)](https://github.com/eugene-kirzhanov/flipper-zero-2048-game) (Titled 2048 (Improved)) | `Games` |
 | [20Q Flipper v1.0 (By Cheesedog223)](https://github.com/Cheesedog223/20Q_Flipper0) | `Games` |
 | [4 In A Row v1.4 (By leo-need-more-coffee)](https://github.com/leo-need-more-coffee/flipperzero-4inrow) | `Games` |
 | [99 Bottles (By bolknote)](https://github.com/bolknote/99-Flipper) | `Games` |
@@ -1332,7 +1338,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Sleep Counter v2.0 (By silverwolf2r)](https://github.com/silverwolf2r/flipper-sleep-counter) `Req: RCWL-0516` | `GPIO/Sensors` |
 | [SLI Writer v1.4 (By Julienbxl)](https://github.com/Julienbxl/SLI-Writer) | `NFC` |
 | [Smack My Dolphin Up! v1.0 (By siberianbot)](https://github.com/siberianbot/smack-my-dolphin-up) - Adjusts Dolphin mood | `Tools` |
-| [Smart IR Remote v0.11 (By bcanata)](https://github.com/bcanata/flipper-smart-ir-remote) - Universal TV, audio, projector and set-top box remote | `Infrared` |
+| [Smart IR Remote v0.12 (By bcanata)](https://github.com/bcanata/flipper-smart-ir-remote) - Universal TV, audio, projector and set-top box remote | `Infrared` |
 | [Smart Meter Monitor v1.11 (By UberGuidoZ)](https://github.com/UberGuidoZ/Flipper/tree/main/Applications/UberGuidoZ/smart_meter_monitor) | `Sub-GHz` |
 | [SmartHome v2.0 (By biotechnicallc)](https://github.com/biotechnicallc/SmartHome) `Req: ESP32` | `GPIO/ESP32` |
 | [Smartra VIN2PIN v2.0 (By evillero)](https://github.com/evillero/smartra_vin2pin) | `Tools` |
@@ -1393,7 +1399,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Telink SWS v0.1 (By ngxson)](https://github.com/ngxson/flipper-telink) `Req: Telink device` | `GPIO` |
 | [Temp Sensors Reader 2.2 (By quen0n)](https://github.com/quen0n/unitemp-flipperzero) Req: [See App Readme For Supported Modules](https://github.com/RogueMaster/flipperzero-firmware-wPlugins/blob/420/applications/external/unitemp/README.md) | `GPIO/Sensors` |
 | [Tesla Mod v2.17.0b8 (By hypery11)](https://github.com/hypery11/flipper-tesla-fsd) | `GPIO` |
-| [Text Editor v2.5 (By Rodov)](https://github.com/Rodov/FlipperZero-Text_Editor) - Text and hex editing | `Tools` |
+| [Text Editor v2.5 (By Rodov)](https://github.com/Rodov/FlipperZero-Text_Processor) - Text and hex editing | `Tools` |
 | [Text To SAM v1.5 (By RoundPi)](https://github.com/Round-Pi/flipperzero-text2sam) | `Media` |
 | [Text Viewer v1.7 (By WillyJL)](https://github.com/RogueMaster/flipperzero-firmware-wPlugins/commit/ae4fc4a54febccb44b010c4025a99c2edef9a7f0) | `Tools` |
 | [The C Prog. Language v0.2 (By armixz)](https://github.com/armixz/Flipper-Zero-The-C-Programming-Language) | `Tools/Educational` |

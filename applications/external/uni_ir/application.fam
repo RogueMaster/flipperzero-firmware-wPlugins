@@ -12,6 +12,6 @@ App(
     fap_category="Infrared",
     fap_author="bcanata",
     fap_weburl="https://github.com/bcanata/flipper-smart-ir-remote",
-    fap_version="0.11",
+    fap_version="0.12",
     fap_description="Smart universal IR remote (TV, audio, projector, set-top box): scan by code family, identify, save the full remote",
 )

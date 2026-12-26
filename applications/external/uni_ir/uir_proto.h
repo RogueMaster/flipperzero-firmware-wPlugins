@@ -5,7 +5,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define UIR_PROTO_SURUM       2 /* 2: veritabani bilgisi ve okuma */
+#define UIR_PROTO_SURUM       3 /* 2: veritabani bilgisi ve okuma, 3: cihaz onayi */
+#define UIR_BELIRTEC_BOY      16
 #define UIR_PROTO_SOF         0xA5
 #define UIR_PROTO_YUK_MAX     480
 #define UIR_PROTO_CERCEVE_MAX (UIR_PROTO_YUK_MAX + 6)
@@ -35,7 +36,15 @@ typedef enum {
     UirDurumMesgul = 3,
     UirDurumGirisCikis = 4,
     UirDurumDesteklenmiyor = 5,
+    UirDurumOnaysiz = 6, /* cihaz Flipper'da henuz onaylanmadi */
 } UirDurum;
+
+/* HELLO yanitindaki onay alani (v3) */
+typedef enum {
+    UirOnayBekliyor = 0,
+    UirOnayVerildi = 1,
+    UirOnayReddedildi = 2,
+} UirOnay;
 
 typedef struct {
     uint8_t tur, id;

@@ -250,7 +250,18 @@ typedef struct {
     char ad[24];
     char son[32];
     uint32_t sayac;
+    /* onay durumu modelde: GUI, BT ve baglanti is parcaciklari ayni kilitle erisir */
+    uint8_t onay; /* BagOnay */
+    char cihaz[17];
 } BagModel;
+
+typedef enum {
+    BagOnayYok, /* bu baglantida henuz kimlik gelmedi */
+    BagOnaySoruluyor,
+    BagOnayKabul, /* kullanici kabul etti, belirtec henuz verilmedi */
+    BagOnayli,
+    BagOnayRed,
+} BagOnay;
 
 #define MARKA_SATIR   4
 #define MARKA_KOD_MAX 32
@@ -1589,13 +1600,131 @@ static bool bag_db_oku(App* a, const UirCerceve* f) {
     return true;
 }
 
+/* onayli cihazlar: art arda {belirtec[16], ad[16]} kayitlari, en yeni basta */
+#define CIHAZ_YOL   APP_DATA_PATH("cihazlar")
+#define CIHAZ_MAX   8
+#define CIHAZ_KAYIT (UIR_BELIRTEC_BOY + 16)
+
+static uint8_t bag_cihaz_oku(App* a, uint8_t* tampon) {
+    File* fl = storage_file_alloc(a->storage);
+    size_t n = 0;
+    if(storage_file_open(fl, CIHAZ_YOL, FSAM_READ, FSOM_OPEN_EXISTING))
+        n = storage_file_read(fl, tampon, CIHAZ_KAYIT * CIHAZ_MAX);
+    storage_file_close(fl);
+    storage_file_free(fl);
+    return n / CIHAZ_KAYIT;
+}
+
+static bool bag_cihaz_tanidik(App* a, const uint8_t* belirtec) {
+    uint8_t* t = malloc(CIHAZ_KAYIT * CIHAZ_MAX);
+    uint8_t n = bag_cihaz_oku(a, t);
+    bool var = false;
+    for(uint8_t i = 0; i < n; i++) {
+        uint8_t fark = 0;
+        for(uint8_t j = 0; j < UIR_BELIRTEC_BOY; j++)
+            fark |= t[i * CIHAZ_KAYIT + j] ^ belirtec[j];
+        if(!fark) var = true;
+    }
+    free(t);
+    return var;
+}
+
+/* yeni belirtec uretip kaydeder; en eski kayit CIHAZ_MAX'tan sonra dusurulur */
+static bool bag_cihaz_ekle(App* a, const char* ad, uint8_t* belirtec) {
+    uint8_t* t = malloc(CIHAZ_KAYIT * (CIHAZ_MAX + 1));
+    memset(t, 0, CIHAZ_KAYIT);
+    furi_hal_random_fill_buf(belirtec, UIR_BELIRTEC_BOY);
+    memcpy(t, belirtec, UIR_BELIRTEC_BOY);
+    strlcpy((char*)t + UIR_BELIRTEC_BOY, ad, 16);
+    uint8_t n = bag_cihaz_oku(a, t + CIHAZ_KAYIT) + 1;
+    if(n > CIHAZ_MAX) n = CIHAZ_MAX;
+    File* fl = storage_file_alloc(a->storage);
+    bool ok = storage_file_open(fl, CIHAZ_YOL, FSAM_WRITE, FSOM_CREATE_ALWAYS) &&
+              storage_file_write(fl, t, (size_t)n * CIHAZ_KAYIT) == (size_t)n * CIHAZ_KAYIT;
+    storage_file_close(fl);
+    storage_file_free(fl);
+    free(t);
+    return ok;
+}
+
+static uint8_t bag_onay_al(App* a) {
+    uint8_t o = BagOnayYok;
+    with_view_model(a->v_bag, BagModel * m, { o = m->onay; }, false);
+    return o;
+}
+
+/* HELLO: bos yuk (v1/v2 istemci) ya da [adlen][ad][belirtec 16]. Kullaniciyi
+ * beklemez; istemci "bekliyor" yanitini alinca HELLO'yu yineler. Donen: UirOnay.
+ * yeni != NULL ve *yeni_var ise belirtec yanita eklenir. */
+static uint8_t bag_kimlik(App* a, const UirCerceve* f, uint8_t* yeni, bool* yeni_var) {
+    char ad[17] = "Smart IR 1.0";
+    uint8_t belirtec[UIR_BELIRTEC_BOY] = {0};
+    bool v3 = false, dolu = false;
+    if(f->uzunluk > 0) {
+        uint8_t l = f->yuk[0];
+        if(f->uzunluk == 1 + l + UIR_BELIRTEC_BOY) {
+            v3 = true;
+            uint8_t k = 0;
+            for(uint8_t i = 0; i < l && k < 15; i++) {
+                char c = (char)f->yuk[1 + i];
+                if(c >= 32 && c < 127) ad[k++] = c;
+            }
+            ad[k] = 0;
+            if(!k) strlcpy(ad, "?", sizeof(ad));
+            memcpy(belirtec, f->yuk + 1 + l, UIR_BELIRTEC_BOY);
+            for(uint8_t i = 0; i < UIR_BELIRTEC_BOY; i++)
+                dolu |= belirtec[i] != 0;
+        }
+    }
+    bool tanidik = dolu && bag_cihaz_tanidik(a, belirtec);
+    uint8_t o = BagOnayYok;
+    bool soruldu = false;
+    with_view_model(
+        a->v_bag,
+        BagModel * m,
+        {
+            if(tanidik) m->onay = BagOnayli;
+            if(m->onay == BagOnayYok) {
+                m->onay = BagOnaySoruluyor;
+                soruldu = true;
+            }
+            strlcpy(m->cihaz, ad, sizeof(m->cihaz));
+            o = m->onay;
+        },
+        true);
+    if(soruldu) notification_message(a->notif, &sequence_single_vibro);
+    if(o == BagOnayKabul) {
+        if(v3 && bag_cihaz_ekle(a, ad, yeni)) *yeni_var = true;
+        with_view_model(
+            a->v_bag,
+            BagModel * m,
+            {
+                if(m->onay == BagOnayKabul) m->onay = BagOnayli;
+            },
+            true);
+        o = BagOnayli;
+    }
+    return o == BagOnayli ? UirOnayVerildi : o == BagOnayRed ? UirOnayReddedildi : UirOnayBekliyor;
+}
+
 static void bag_isle(App* a, const UirCerceve* f) {
     uint8_t durum = UirDurumTamam;
     char son[32] = "";
+    if(f->tur != UirMsgHello && f->tur != UirMsgPing) {
+        /* onaysiz cihaz HELLO ve PING disinda hicbir sey yapamaz */
+        uint8_t o = bag_onay_al(a);
+        if(o != BagOnayli && o != BagOnayKabul) {
+            bag_sonuc(a, f, UirDurumOnaysiz);
+            return;
+        }
+    }
     switch(f->tur) {
     case UirMsgHello: {
-        uint8_t y[64];
-        const char* surum = "0.11";
+        uint8_t y[80];
+        uint8_t yeni[UIR_BELIRTEC_BOY];
+        bool yeni_var = false;
+        uint8_t onay = bag_kimlik(a, f, yeni, &yeni_var);
+        const char* surum = "0.12";
         const char* cihaz = furi_hal_version_get_name_ptr();
         if(!cihaz) cihaz = "Zero";
         uint8_t n = 0;
@@ -1611,6 +1740,11 @@ static void bag_isle(App* a, const UirCerceve* f) {
         y[n++] = l;
         memcpy(y + n, cihaz, l);
         n += l;
+        y[n++] = onay;
+        if(yeni_var) {
+            memcpy(y + n, yeni, UIR_BELIRTEC_BOY);
+            n += UIR_BELIRTEC_BOY;
+        }
         bag_yanit(a, UirMsgHelloResp, f->id, y, n);
         bag_model(a, "HELLO");
         return;
@@ -1772,7 +1906,14 @@ static void bag_durum_cb(UirBleDurum d, void* ctx) {
     if(d != UirBleBagli) {
         uir_cozucu_sifirla(&a->bag_coz);
     }
-    with_view_model(a->v_bag, BagModel * m, { m->durum = d; }, true);
+    with_view_model(
+        a->v_bag,
+        BagModel * m,
+        {
+            m->durum = d;
+            if(d != UirBleBagli) m->onay = BagOnayYok; /* onay baglantiya ozeldir */
+        },
+        true);
 }
 
 static void bag_ac(App* a) {
@@ -1784,6 +1925,7 @@ static void bag_ac(App* a) {
             m->ad[0] = 0;
             m->son[0] = 0;
             m->sayac = 0;
+            m->onay = BagOnayYok;
         },
         true);
     view_dispatcher_switch_to_view(a->vd, VBag);
@@ -1853,6 +1995,15 @@ static void bag_ciz(Canvas* c, void* model) {
     canvas_clear(c);
     canvas_draw_icon(c, 0, 0, &I_bag_14x14);
     canvas_set_font(c, FontPrimary);
+    if(m->onay == BagOnaySoruluyor) {
+        canvas_draw_str(c, 18, 11, Y(Y_BAG_ONAY_BASLIK));
+        canvas_draw_str_aligned(c, 64, 21, AlignCenter, AlignTop, m->cihaz);
+        canvas_set_font(c, FontSecondary);
+        canvas_draw_str_aligned(c, 64, 36, AlignCenter, AlignTop, Y(Y_BAG_ONAY_SORU));
+        elements_button_left(c, Y(Y_BAG_ONAY_HAYIR));
+        elements_button_right(c, Y(Y_BAG_ONAY_EVET));
+        return;
+    }
     canvas_draw_str(c, 18, 11, Y(Y_BAG_MENU));
     canvas_set_font(c, FontSecondary);
     canvas_draw_str(c, 0, 25, m->ad[0] ? m->ad : "-");
@@ -1874,6 +2025,27 @@ static void bag_ciz(Canvas* c, void* model) {
 
 static bool bag_giris(InputEvent* e, void* ctx) {
     App* a = ctx;
+    if(e->type == InputTypeShort) {
+        bool soru = false;
+        with_view_model(
+            a->v_bag,
+            BagModel * m,
+            {
+                soru = m->onay == BagOnaySoruluyor;
+                if(soru && e->key == InputKeyRight) m->onay = BagOnayKabul;
+                if(soru && (e->key == InputKeyLeft || e->key == InputKeyBack))
+                    m->onay = BagOnayRed;
+            },
+            true);
+        if(soru) return true;
+    }
+    /* Asagi uzun basis: izin verilen cihazlari unut */
+    if(e->key == InputKeyDown && e->type == InputTypeLong) {
+        storage_simply_remove(a->storage, CIHAZ_YOL);
+        bag_model(a, "devices cleared");
+        notification_message(a->notif, &sequence_single_vibro);
+        return true;
+    }
     if((e->key == InputKeyBack || e->key == InputKeyLeft) && e->type == InputTypeShort) {
         bag_durdur(a);
         view_dispatcher_switch_to_view(a->vd, VMenu);

@@ -1,7 +1,8 @@
 # Flipper Smart IR Remote (Akıllı IR Kumanda)
 
 [![Build](https://github.com/bcanata/flipper-smart-ir-remote/actions/workflows/build.yml/badge.svg)](https://github.com/bcanata/flipper-smart-ir-remote/actions/workflows/build.yml)
-[![App Store](https://img.shields.io/badge/App_Store-iPhone-0D96F6?logo=apple&logoColor=white)](https://apps.apple.com/app/id6849606680)
+[![App Store](https://img.shields.io/badge/App_Store-iPhone_%26_Apple_Watch-0D96F6?logo=apple&logoColor=white)](https://apps.apple.com/app/id6849606680)
+[![Google Play](https://img.shields.io/badge/Google_Play-Android-34A853?logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=dev.canata.smartir)
 
 A universal IR remote for Flipper Zero — **TV, audio, projector and set-top box** — that works on
 **code families** (protocol + address) instead of blindly firing a list of Power codes. Once one
@@ -45,7 +46,8 @@ can use in the stock Infrared app.
   favorites (`/ext/favorites.txt`, shared with Archive → Favorites). The app's *Favorites* menu lists
   them and opens any favorite `.ir` (parsed and raw keys) as a remote.
 - **Phone link (BLE)**: an opt-in mode that turns the Flipper into a thin IR bridge for the iPhone
-  companion app (see below). It advertises as `SmartIR <name>` with its own MAC and bonding keys, so
+  and Apple Watch apps (see below). Every new device has to be allowed once on the Flipper (*Allow* /
+  *Deny*); up to 8 devices are remembered, and holding Down on this screen forgets them all. It advertises as `SmartIR <name>` with its own MAC and bonding keys, so
   the phone's bond with the official Flipper app is untouched; leaving the screen restores the
   default Bluetooth profile.
 - **English and Turkish UI** — switch with *Language* in the main menu; the choice is remembered
@@ -55,7 +57,7 @@ can use in the stock Infrared app.
   [IrpTransmogrifier](https://github.com/bengtmartensson/IrpTransmogrifier)'s `IrpProtocols.xml`; on
   730 of 738 real captures the encoder output decodes to identical bits (both frames).
 
-## iPhone companion app (`apple/`)
+## iPhone and Apple Watch apps (`apple/`)
 
 iOS has no IR blaster, so the iPhone app does the thinking and the Flipper does the transmitting:
 the databases and all logic run on the phone (the same C reader/encoders compiled for iOS), and only
@@ -65,13 +67,26 @@ the databases and all logic run on the phone (the same C reader/encoders compile
 |---|---|---|---|---|
 | ![](docs/ios/home.png) | ![](docs/ios/remote.png) | ![](docs/ios/scan.png) | ![](docs/ios/brands.png) | ![](docs/ios/identify.png) |
 
-- Connects automatically to a Flipper in *Phone link* mode (PIN confirmation on first pairing).
+- Connects automatically to a Flipper in *Phone link* mode (allow the device once on the
+  Flipper; if a pairing code is shown the first time, confirm it).
 - Device type tiles, brand list with search and A–Z index, scan with test keys, identify.
 - Remote screen laid out like a real remote (power/source/mute, D-pad, volume & channel rockers,
   number pad, transport, colour and app keys, "More").
 - Favorites on the phone (stored with every key, independent of database updates) and
   "Save to Flipper" with an optional *add to Flipper favorites*.
 - English / Turkish following the phone's language.
+
+### Apple Watch
+
+| Home | Remote | Scan | Read a remote |
+|---|---|---|---|
+| ![](docs/watch/home.png) | ![](docs/watch/remote.png) | ![](docs/watch/scan.png) | ![](docs/watch/identify.png) |
+
+The watch app is standalone: it connects to the Flipper directly over Bluetooth, with no iPhone nearby,
+and carries the code database itself. Pick a brand, scan, read a remote, save to the Flipper; the
+Digital Crown changes the volume. Favorites sync both ways with the iPhone.
+**Requires version 0.12 or newer of the Flipper app** (older versions used a pairing mode the watch
+does not support). The Flipper accepts one connection at a time, so both apps let go of it in the background.
 
 Build (Xcode 26, iOS 17+): `cd apple/SmartIRApp && xcodegen generate`, open the project, set your
 signing team and run on a device (the simulator has no Bluetooth; it uses a built-in demo link).
@@ -82,6 +97,19 @@ from a Mac against a Flipper in Phone link mode.
 bundles only the public-domain (CC0) Flipper-IRDB databases; if the Flipper app carries the larger
 databases, the iPhone app copies them from the Flipper over Bluetooth. Website:
 [smartir.canata.dev](https://smartir.canata.dev).
+
+## Android app (`android/`)
+
+The Android app has the same features (except the watch app) and one more: on phones with a built-in
+**IR blaster** (many Xiaomi, Redmi and POCO models) it sends the codes itself, **no Flipper needed**.
+Phones without one connect to the Flipper over Bluetooth like the iPhone app; reading a remote always
+needs the Flipper.
+
+**[Get it on Google Play](https://play.google.com/store/apps/details?id=dev.canata.smartir)** (free). Android 8.0 or newer.
+Without Google Play, [download the APK](https://github.com/bcanata/flipper-smart-ir-remote/releases/tag/android-v1.0.0)
+(releases tagged `android-v…`) and allow installing apps from your browser when Android asks. The APK
+does not update itself: download the new one and install it over the old one. Tested on one phone (Xiaomi Mi Note 10 Lite, Android 15); reports from others are welcome.
+[Build instructions](android/README.md).
 
 ## Databases (`files/*.uir`)
 
@@ -124,7 +152,8 @@ ufbt                 # build -> dist/uni_ir.fap
 ufbt launch          # install & run on a connected Flipper
 ```
 
-Developed and tested on **Unleashed** firmware (`unlshd-097`); CI builds it against both the Unleashed and the official release SDK. The app has been exercised on a real
+Developed and tested on **Unleashed** firmware (`unlshd-097`); it also runs on **RogueMaster** with the
+Unleashed build. CI builds it against the Unleashed, Momentum and official release SDKs (the last two are not tested on a device). The app has been exercised on a real
 Flipper (scan, identify screen, brand list, save, explorer), but the codes have **not yet been
 verified against many real TVs** — reports are welcome.
 
@@ -154,9 +183,15 @@ kullanılabilen bir `.ir` dosyası olarak kaydeder.
 - **Cihaz:** TV, ses sistemi, projeksiyon, uydu/kablo.
 - **Favoriler:** "★ Favorilere ekle" kumandayı `.ir` olarak kaydedip Flipper'ın favorilerine
   (Arşiv → Favoriler ile ortak) ekler; uygulamadaki *Favoriler* menüsü bunları kumanda olarak açar.
-- **Telefon bağlantısı:** iPhone uygulaması ([App Store](https://apps.apple.com/app/id6849606680)) Bluetooth ile bağlanır; veritabanı ve mantık telefonda,
+- **Telefon bağlantısı:** iPhone ve Apple Watch uygulaması ([App Store](https://apps.apple.com/app/id6849606680)) Bluetooth ile bağlanır; veritabanı ve mantık telefonda,
   Flipper yalnız gönderir/dinler/kaydeder. iPhone uygulamasında favoriler, gerçek kumanda düzeni,
-  marka listesi, tarama ve tanı vardır (`apple/`).
+  marka listesi, tarama ve tanı vardır (`apple/`). Her yeni cihaza Flipper'da bir kez izin verilir.
+- **Apple Watch:** Saat, iPhone olmadan Flipper'a doğrudan bağlanır; marka seçme, tarama, kumandadan okuma ve
+  favoriler saatte de vardır. Flipper uygulamasının **0.12 veya üstü** sürümü gerekir.
+- **Android:** Kızılötesi vericisi olan telefonlarda (birçok Xiaomi, Redmi, POCO) Flipper olmadan da çalışır; diğerleri
+  Flipper'a Bluetooth ile bağlanır. [Google Play'den indir](https://play.google.com/store/apps/details?id=dev.canata.smartir)
+  ya da [APK'yı kur](https://github.com/bcanata/flipper-smart-ir-remote/releases/tag/android-v1.0.0)
+  (`android-v…` etiketli sürümler). Android 8.0 ve üstü.
 - **Marka listesi:** Alfabetik; Sol/Sağ ile harf atlanır, OK ile yalnız o markanın kodları taranır.
 - **Kaydet:** `/ext/infrared/<ad>.ir`.
 - **Komut gezgini:** Bulunan adreste veritabanında olmayan komutları dene ve kumandaya ekle.
