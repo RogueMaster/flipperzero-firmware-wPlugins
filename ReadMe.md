@@ -331,6 +331,8 @@ This software is for experimental purposes only and is not meant for any illegal
 - SubGHz: [Preserve counter and seed byte order after Back in Add Manually (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1384)
 - NFC: [Share command handling in the MIFARE Ultralight reader (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1385)
 - NFC: [Prevent NDEF parser hangs and reboots and fix Bluetooth, text and Classic 4K records (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1387)
+- Added: [Flashcards v1.0 (By abehs)](https://github.com/abehs/flashcards) - Spaced repetition flashcards with Anki deck conversion
+- Added: [Claude Viewer v1.2 (By tommfr38)](https://github.com/tommfr38/claude-viewer) - Claude usage limits and reset countdowns
 
 <a name="release"></a>
 
@@ -790,6 +792,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [CK42X Wakeup v2.29 (By lordbuffcloud)](https://github.com/lordbuffcloud/flipper-ck42x-wakeup) - Multi-alarm clock utility | `Tools` |
 | [Claude Buddy v0.6 (By jxw1102)](https://github.com/jxw1102/flipper-claude-buddy) - Claude Code audio remote | `Bluetooth` |
 | [Claude Remote v1.0 (By Petr Korobeinikov)](https://github.com/petr-korobeinikov/f0-claude-remote) - Claude Code button remote | `Bluetooth` |
+| [Claude Viewer v1.2 (By tommfr38)](https://github.com/tommfr38/claude-viewer) - Claude usage limits and reset countdowns | `Tools` |
 | [ClayLoop v1.0 (By b0bby225)](https://github.com/b0bby225/ClayLoop) - Timed Sub-GHz transmission sequences | `Sub-GHz` |
 | [CLI-GUI Bridge v0.2 (By ranchordo)](https://github.com/ranchordo/flipperzero-cli-bridge) | `Tools` |
 | [Click Recorder v1.2 (By 0x78f1935)](https://github.com/0x78f1935/Click-Recorder) | `USB` |
@@ -887,6 +890,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Finscope v0.1 (By Finscope contributors)](https://github.com/Re11oy/finscope) - USB logic analyzer and oscilloscope | `GPIO` |
 | [Fire String v2.0 (By RyanAboueljoud)](https://github.com/RyanAboueljoud/Fire-String) - Infrared random string generator | `Infrared` |
 | [Flame RNG v0.3 (By OrionW06)](https://github.com/OrionW06/Flame-RNG) - Infrared random number generator | `Infrared` |
+| [Flashcards v1.0 (By abehs)](https://github.com/abehs/flashcards) - Spaced repetition flashcards with Anki deck conversion | `Tools/Educational` |
 | [Flashlight v1.3 (By xMasterX)](https://github.com/xMasterX/flipper-flashlight) | `GPIO` |
 | [FliBuddy v1.0 - Bambu Lab spool NFC reader and Bambuddy inventory companion (By Gennady Sokolachko)](https://github.com/sokogen/flipperzero-flibuddy) | `NFC` |
 | [Flight Monitor v1.0 (By kamylwnb)](https://github.com/kamylwnb/flight_monitor) - Flight simulator instruments | `Bluetooth` |

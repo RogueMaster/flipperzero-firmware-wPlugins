@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Claude Viewer: your Claude limits on a Flipper Zero</title>
+    <meta name="description" content="A free Flipper Zero app that shows your Claude plan limits and counts down to every reset. With a helper for Windows, macOS and Linux." />
+    <link rel="canonical" href="https://tommfr38.com/claude-viewer/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Claude Viewer" />
+    <meta property="og:description" content="Your Claude plan limits on a Flipper Zero, with a countdown to every reset." />
+    <meta property="og:url" content="https://tommfr38.com/claude-viewer/" />
+    <meta property="og:image" content="https://tommfr38.com/claude-viewer/screen-limits.png?v=1" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Crect width='10' height='10' fill='%23fe8a2c'/%3E%3Cpath d='M2 8V6M4 8V5M6 8V3M8 8V2' stroke='%23000'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header>
+      <div class="wrap bar">
+        <a href="https://tommfr38.com/">~/tomm</a>
+        <a href="https://github.com/tommfr38/claude-viewer">source &#8599;</a>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="wrap hero">
+        <div>
+          <h1>Claude Viewer</h1>
+          <p class="lead">Your Claude plan limits on a Flipper Zero, with a countdown to every reset.</p>
+          <p class="actions">
+            <a class="btn solid" href="https://github.com/tommfr38/claude-viewer/releases/latest/download/claude_viewer.fap">download the app</a>
+            <a class="btn" href="https://github.com/tommfr38/claude-viewer/releases/latest/download/helper.py">download the helper</a>
+          </p>
+          <p class="dim">Free. You need both files. Works with Windows, macOS and Linux.</p>
+          <p class="dim">No cable? <a href="#bluetooth">Use Bluetooth</a>.</p>
+        </div>
+        <img class="screen" src="screen-limits.png?v=1" width="512" height="256" alt="Flipper Zero screen: Max plan, 7.00 EUR spent. 5-hour limit 4% used, resets in 3h 58m. Week 1%, Fable 0%, both reset in 6d 20h." />
+      </section>
+
+      <section class="wrap">
+        <h2>What it shows</h2>
+        <ul class="list">
+          <li>Your 5-hour and weekly limits, and on some plans the weekly limit for one model.</li>
+          <li>How long until each limit resets. The countdown goes on after you unplug.</li>
+          <li>The usage credits you spent this month, if you have them turned on.</li>
+          <li>While the app is open, it buzzes twice when a limit reaches 80%, and once when a limit starts over.</li>
+        </ul>
+      </section>
+
+      <section class="wrap split">
+        <div>
+          <h2>Update from the Flipper</h2>
+          <p>New numbers arrive every 5 minutes while the helper runs. Can't wait? Hold <strong>Up</strong> for 3 seconds.</p>
+        </div>
+        <img class="screen" src="screen-update.png" width="512" height="256" loading="lazy" alt="Flipper Zero screen: a box says Keep holding for update, with a bar filling up." />
+      </section>
+
+      <section class="wrap" id="install">
+        <h2>Install</h2>
+        <p>You need a Flipper Zero with an SD card, a USB data cable (with Bluetooth, only to install the app), Python 3.9 or newer, and <a href="https://claude.com/claude-code">Claude Code</a> signed in to a paid Claude plan. The free plan does not work.</p>
+        <ol class="list">
+          <li>With <a href="https://flipperzero.one/update">qFlipper</a>, put <code>claude_viewer.fap</code> on the Flipper in <strong>SD Card &gt; apps &gt; Tools</strong>.</li>
+          <li>Close qFlipper. Only one program can use the USB port.</li>
+          <li>Start the helper in the folder you downloaded it to.
+            <dl class="cmds">
+              <dt>Windows</dt><dd><code>py helper.py</code></dd>
+              <dt>macOS, Linux</dt><dd><code>python3 helper.py</code></dd>
+            </dl>
+          </li>
+          <li>Choose <strong>USB</strong> and plug in the Flipper, or choose <a href="#bluetooth">Bluetooth</a>.</li>
+          <li>On the Flipper, open <strong>Apps &gt; Tools &gt; Claude Viewer</strong>.</li>
+        </ol>
+        <p><a class="btn" href="https://github.com/tommfr38/claude-viewer/blob/main/GUIDE.md">step-by-step guide &#8599;</a></p>
+      </section>
+
+      <section class="wrap" id="bluetooth">
+        <h2>Bluetooth</h2>
+        <p>The helper can send your numbers without a cable. This is tested on macOS, Linux and Windows.</p>
+        <ol class="list">
+          <li>On the Flipper, turn on <strong>Settings &gt; Bluetooth</strong>, and disconnect it from other devices.</li>
+          <li>Start the helper and choose <strong>Bluetooth</strong>. On macOS, use the Terminal app and allow Bluetooth when asked.</li>
+          <li><strong>Windows:</strong> the helper pairs the Flipper itself. Follow its steps, type the code that the Flipper shows, and do not click the Windows message about setting up the Flipper.</li>
+          <li><strong>macOS and Linux:</strong> if the Flipper is not paired yet, add it in the Bluetooth settings of your computer. Type or confirm the code that the Flipper shows.</li>
+        </ol>
+        <p><strong>Backup for Linux:</strong> only if adding the Flipper in the settings has failed, let the helper pair it with <code>python3 helper.py --pair</code>. You never need this on macOS. <a href="https://github.com/tommfr38/claude-viewer/blob/main/GUIDE.md#bluetooth-instead-of-the-cable">How it works &#8599;</a></p>
+      </section>
+
+      <section class="wrap">
+        <h2>Privacy</h2>
+        <p>The helper asks Claude Code for your usage, which costs no tokens. It never sees your login. Only your plan name, percentages, times and credits spent go to your Flipper, and the helper sends nothing anywhere else.</p>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap dim">
+        <p>Unofficial. Not made or endorsed by Anthropic or Flipper Devices. Claude is a trademark of Anthropic.</p>
+        <p>MIT license. Made by <a href="https://tommfr38.com/">tomm</a>.</p>
+      </div>
+    </footer>
+  </body>
+</html>

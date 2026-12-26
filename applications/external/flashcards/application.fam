@@ -1,0 +1,13 @@
+App(
+    appid="flashcards",
+    name="Flashcards",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="flashcards_app",
+    stack_size=4 * 1024,
+    fap_icon="icon.png",
+    fap_category="Tools/Educational",
+    fap_author="abehs",
+    fap_weburl="https://github.com/abehs/flashcards",
+    fap_version="1.0",
+    fap_description="Study with spaced repetition. Imports Anki decks.",
+)
