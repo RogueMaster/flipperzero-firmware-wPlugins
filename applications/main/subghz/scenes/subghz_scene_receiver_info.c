@@ -203,6 +203,7 @@ bool subghz_scene_receiver_info_on_event(void* context, SceneManagerEvent event)
             furi_mutex_release(subghz->history_mutex);
             if(!subghz_tx_start(subghz, fff_data)) {
                 subghz_block_generic_global.endless_tx = false;
+                subghz->state_notifications = SubGhzNotificationStateIDLE;
                 subghz_scene_receiver_info_resume_read(subghz);
             }
             return true;

@@ -5,7 +5,7 @@
 #include "../subghz.h"
 
 // Bump when the private app structs, scene events or exported signatures used by these plugins change.
-#define SUBGHZ_FEATURE_PLUGIN_API_VERSION 421
+#define SUBGHZ_FEATURE_PLUGIN_API_VERSION 422
 
 // Feature scenes are mutually exclusive and share one resolver.
 PluginManager* subghz_feature_plugin_load(SubGhz* subghz, const char* app_id, const char* path);

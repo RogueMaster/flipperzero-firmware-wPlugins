@@ -94,6 +94,10 @@ void subghz_scene_set_serial_on_enter(void* context) {
         byte_ptr = (uint8_t*)&subghz->gen_info->aerf.serial;
         byte_count = sizeof(subghz->gen_info->aerf.serial);
         break;
+    case GenHoneywell:
+        byte_ptr = (uint8_t*)&subghz->gen_info->honeywell.serial;
+        byte_count = sizeof(subghz->gen_info->honeywell.serial);
+        break;
     // Not needed for these types
     case GenData:
     case GenSecPlus1:
@@ -105,7 +109,10 @@ void subghz_scene_set_serial_on_enter(void* context) {
     furi_assert(byte_ptr);
     furi_assert(byte_count > 0);
 
-    *((uint32_t*)byte_ptr) = __bswap32(*((uint32_t*)byte_ptr)); // Convert
+    // The 5 bytes of BelKorn are big endian already
+    if(byte_count == sizeof(uint32_t)) {
+        *((uint32_t*)byte_ptr) = __bswap32(*((uint32_t*)byte_ptr)); // Convert
+    }
 
     // Setup view
     ByteInput* byte_input = subghz->byte_input;
@@ -194,6 +201,27 @@ bool subghz_scene_set_serial_on_event(void* context, SceneManagerEvent event) {
             case GenAERF:
                 subghz->gen_info->aerf.serial = __bswap32(subghz->gen_info->aerf.serial);
                 break;
+            case GenHoneywell: {
+                const uint32_t serial = __bswap32(subghz->gen_info->honeywell.serial);
+                if(serial > 0xFFFFF) {
+                    notification_message(subghz->notifications, &sequence_error);
+                    byte_input_set_header_text(subghz->byte_input, "Serial must be <= 0xFFFFF");
+                    // Re-binding resets ByteInput to the keyboard view (alternate input
+                    // hides the header) and moves the cursor to byte 0 to clear high bits.
+                    byte_input_set_result_callback(
+                        subghz->byte_input,
+                        subghz_scene_set_serial_byte_input_callback,
+                        NULL,
+                        subghz,
+                        (uint8_t*)&subghz->gen_info->honeywell.serial,
+                        sizeof(subghz->gen_info->honeywell.serial));
+                    return true;
+                }
+                subghz->gen_info->honeywell.serial = serial;
+                break;
+            }
+            case GenBelKorn: // Big endian already
+                break;
             // Not needed for these types
             case GenData:
             case GenSecPlus1:
@@ -220,6 +248,7 @@ bool subghz_scene_set_serial_on_event(void* context, SceneManagerEvent event) {
             case GenPPA:
             case GenNeroRadio:
             case GenAERF:
+            case GenHoneywell:
                 scene_manager_next_scene(subghz->scene_manager, SubGhzSceneSetButton);
                 break;
             case GenCameAtomo:

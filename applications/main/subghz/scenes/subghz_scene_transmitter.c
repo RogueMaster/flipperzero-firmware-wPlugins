@@ -144,6 +144,11 @@ bool subghz_scene_transmitter_on_event(void* context, SceneManagerEvent event) {
                 // if hardware TX was stoped so we stop TX correctly
             } else {
                 subghz_scene_transmitter_stop(subghz);
+                if(subghz->fav_timeout) {
+                    while(scene_manager_handle_back_event(subghz->scene_manager))
+                        ;
+                    view_dispatcher_stop(subghz->view_dispatcher);
+                }
             }
         }
         return true;

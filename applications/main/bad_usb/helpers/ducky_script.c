@@ -876,6 +876,11 @@ static int32_t bad_usb_worker(void* context) {
         }
     }
 
+    // Unmount first so HID is restored before the final cleanup.
+    if(bad_usb_msc_is_mounted(bad_usb)) {
+        bad_usb_msc_umount(bad_usb);
+    }
+
     // The USB report outlives the session: a key still held would be pressed in the next one
     bad_usb->hid->release_all(bad_usb->hid_inst);
     bad_usb->hid->set_state_callback(bad_usb->hid_inst, NULL, NULL);

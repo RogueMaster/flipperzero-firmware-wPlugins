@@ -320,6 +320,17 @@ This software is for experimental purposes only and is not meant for any illegal
 - Docs: [`Allstar Firefly` also reads and sends Allstar remotes with an HT6026 chip, at about 311 MHz (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1363)
 - UL: Menu Styles: [Share redraw cleanup for Macintosh and 3D so both release their timers and GUI resources when unloaded (By mishamyte; RM adaptation by RogueMaster)](https://github.com/DarkFlippers/unleashed-firmware/pull/1361)
 - Restore Signal Settings logic and remove experimental changes (By RogueMaster)
+- SubGHz: [Prevent CLI crashes on unsupported files and turn off external radio power after errors (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1371)
+- SubGHz: [Clear the send indicator after a failed Send in Decode RAW (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1375)
+- RFID: [Show and edit the correct T5577 bit rate in extended mode, including Keri (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1375)
+- SubGHz: [Add Honeywell 5834-4 to Add Manually (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1376)
+- RFID: [Support HID Corporate 1000 48-bit cards in Read and Add Manually and keep numbers together on screen (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1377)
+- SubGHz: [Reject out-of-range Honeywell serial numbers in Advanced mode (By csptechnologies)](https://github.com/DarkFlippers/unleashed-firmware/pull/1378)
+- NFC: [Refresh Ultralight AES Random ID on field changes and hide the UID and signature until authentication (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1380)
+- SubGHz: [Fix the BelKorn serial display and crash on save in Add Manually (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1382)
+- SubGHz: [Preserve counter and seed byte order after Back in Add Manually (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1384)
+- NFC: [Share command handling in the MIFARE Ultralight reader (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1385)
+- NFC: [Prevent NDEF parser hangs and reboots and fix Bluetooth, text and Classic 4K records (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1387)
 
 <a name="release"></a>
 
@@ -1367,7 +1378,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Survival Manual v1.0 (By Radiomanrf)](https://github.com/Radiomanrf/Survival_manual) | `Tools/Educational` |
 | [SWD Probe v1.4 (By g3gg0)](https://github.com/g3gg0/flipper-swd_probe) | `GPIO/Debug` |
 | [T-Union Master (China) v0.1 (By SocialSisterYi)](https://github.com/SocialSisterYi/T-Union_Master) - Chinese transit card reader | `NFC` |
-| [T5577 v1.4 (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware) (.t5577 ext incompatible to T5577 Raw Writer) | `RFID` |
+| [T5577 v1.5 (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware) (.t5577 ext incompatible to T5577 Raw Writer) | `RFID` |
 | [T5577 Multiwriter v0.3 (By Leptopt1los)](https://github.com/Leptopt1los/t5577_multiwriter) | `RFID` |
 | [T5577 Raw Writer v1.1 (By zinongli)](https://github.com/zinongli/T5577_Raw_Writer) (.t5577 ext incompatible to T5577) | `RFID` |
 | [TagDuplicate v1.0 (By Marcopiiit)](https://github.com/skylovervibecoder/Flipper-Zero-TagDuplicate) | `NFC` |
