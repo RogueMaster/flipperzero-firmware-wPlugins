@@ -192,6 +192,6 @@ typedef enum {
     SetTypeMAX,
 } SetType;
 
-static_assert(
+_Static_assert(
     (int)SetTypeMAX <= (int)SubGhzCustomEventSceneDeleteSuccess,
     "A SetType has the value of a SubGhzCustomEvent");

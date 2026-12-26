@@ -152,6 +152,19 @@ static void subghz_scene_receiver_info_draw(SubGhz* subghz) {
     furi_string_free(frequency);
 }
 
+// Decode RAW keeps the radio off: live signals would join the list decoded from the file
+static void subghz_scene_receiver_info_resume_rx(SubGhz* subghz) {
+    subghz->state_notifications = SubGhzNotificationStateIDLE;
+
+    if(!scene_manager_has_previous_scene(subghz->scene_manager, SubGhzSceneDecodeRAW)) {
+        subghz_txrx_rx_start(subghz->txrx);
+        subghz_txrx_hopper_unpause(subghz->txrx);
+        if(!subghz->history_full) {
+            subghz->state_notifications = SubGhzNotificationStateRx;
+        }
+    }
+}
+
 void subghz_scene_receiver_info_on_enter(void* context) {
     SubGhz* subghz = context;
 
@@ -203,8 +216,7 @@ bool subghz_scene_receiver_info_on_event(void* context, SceneManagerEvent event)
             furi_mutex_release(subghz->history_mutex);
             if(!subghz_tx_start(subghz, fff_data)) {
                 subghz_block_generic_global.endless_tx = false;
-                subghz->state_notifications = SubGhzNotificationStateIDLE;
-                subghz_scene_receiver_info_resume_read(subghz);
+                subghz_scene_receiver_info_resume_rx(subghz);
             }
             return true;
         } else if(event.event == SubGhzCustomEventSceneReceiverInfoTxStop) {
@@ -316,9 +328,7 @@ bool subghz_scene_receiver_info_on_event(void* context, SceneManagerEvent event)
                 // update screen
                 subghz_scene_receiver_info_draw(subghz);
 
-                subghz->state_notifications = SubGhzNotificationStateIDLE;
-
-                subghz_scene_receiver_info_resume_read(subghz);
+                subghz_scene_receiver_info_resume_rx(subghz);
             }
             break;
         default:

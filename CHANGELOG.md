@@ -38,6 +38,18 @@
 - SubGHz: **Rename AERF protocol to `HCS362` (Add Manually kept as `AERF`), show decrypted `Hop:` when decoded, display custom installer bytes as `AERF [XX]`, save `Manufacture` in `.sub` files, and strip the button nibble from `Fix` in Read list**
 - SubGHz: **Allow exiting SubGHz Emulate (Transmitter) with a short Back press as well as a long press**
 - SubGHz: **Use dedicated `{0x2, 0x4, 0x9, 0xD, 0xB}` custom button map for KeeLoq `NICE_Smilo`**
+- SubGHz: **Fix `subghz tx_from_file` in the CLI rebooting the Flipper when the file has a protocol the firmware does not know or can only receive (iDo)** (by @mishamyte | PR #1371)
+- SubGHz: **Fix 5V turning on and staying on once USB is unplugged, after `subghz tx_from_file` in the CLI failed with an external module** (by @mishamyte | PR #1371 | Fixes #1372)
+- SubGHz: **Fix a failed Send in Decode RAW starting to receive, which added live signals to the decoded list** (by @mishamyte | PR #1375 | Fixes #1373)
+- RFID: **Fix the T5577 app showing and setting a wrong bit rate for extended mode configurations, such as Keri** (by @mishamyte | PR #1375 | Fixes #1374)
+- SubGHz: **Add Manually: Honeywell 5834-4 alarm fob on `345 MHz`, one file per button (Arm Away, Arm Stay, Disarm, Panic), serials above `FFFFF` are refused** (by @mishamyte & @csptechnologies | PR #1376 & #1378 | Closes #1015)
+- RFID: **Read and Add Manually: HID Corporate 1000 48-bit cards (`Corp1000-48`), and facility code and card number of HID cards no longer cut in the middle of a number** (by @mishamyte | PR #1377 | Closes #1203)
+- NFC: **MIFARE Ultralight AES cards with Random ID: emulation shows a new ID at every power-up and hides the real UID and signature until authentication, and `Reveal Real UID` saves the real signature** (by @mishamyte | PR #1380 | Closes #1311)
+- SubGHz: **Fix Add Manually [Advanced] rebooting the Flipper on BelKorn when the serial is saved, and showing its serial in the wrong order** (by @mishamyte | PR #1382 | Fixes #1381)
+- SubGHz: **Fix Add Manually reversing the counter and the seed when you go Back and return to them** (by @mishamyte | PR #1384 | Fixes #1383)
+- NFC: **Free 480 bytes of flash in the MIFARE Ultralight reader** (by @mishamyte | PR #1385)
+- NFC: **Fix the NDEF parser hanging or rebooting on some tags, show Bluetooth tags of real devices with the MAC in the right order, texts with any language code, and sectors 17 to 39 of MIFARE Classic 4K** (by @mishamyte | PR #1387 | Fixes #1386)
+- NFC: **Fix wrong balances, dates, numbers and missing line breaks in the parsers of Troika, Social Moscow, ITSO, Clipper, Plantain, SZPPK, SevPPK, SKPPK, EMV and other cards, and reads outside the data in four of them** (by @mishamyte | PR #1389 | Fixes #1388)
 - OFW: LFRFID: add `AVID` protocol for AVID encrypted pet tags (read, emulate, T5577 write)
 ## Other changes
 - System: **Expand random name generator with more words and themed pairs**
