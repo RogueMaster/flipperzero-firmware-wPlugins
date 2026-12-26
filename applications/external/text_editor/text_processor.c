@@ -1,7 +1,7 @@
 // *********************************
 // Подключаем библиотеки и структуры
 // *********************************
-#include "text_editor.h"
+#include "text_processor.h"
 #include "keyboard.h"
 #include "font_cyrillic.h"
 
@@ -1102,7 +1102,7 @@ static void text_processor_app_free(TextProcessorApp* app) {
 // ******************
 // Основная программа
 // ******************
-int32_t text_editor_app(void* p) {
+int32_t text_processor_app(void* p) {
     // Выделяем ресурсы
     TextProcessorApp* app = text_processor_app_alloc();
     read_last_folder(app, app->folder);

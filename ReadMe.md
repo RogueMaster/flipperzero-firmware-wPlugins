@@ -188,7 +188,6 @@ This software is for experimental purposes only and is not meant for any illegal
 - Added: [VMZero v0.1 (By Brendan McCollam)](https://github.com/flipperdevices/flipper-application-catalog/pull/1494)
 - Added: [ZeroFlasher360 v0.1 (By RaggedBlade)](https://github.com/flipperdevices/flipper-application-catalog/pull/1493)
 - Updated: [IDentity v0.23 (By Dani)](https://github.com/daniqed/flipper-identity) [Add AES-256 PACE, Secure Messaging, and Chip Authentication support (By arfoll)](https://github.com/daniqed/flipper-identity/pull/3)
-- Updated: [Proxmark5 v1.0.1 (By Rfid Research Group)](https://github.com/RfidResearchGroup/Proxmark5_FlipperZero_FAP) [Add Paxton Hitag2 support: decode, EM4100 downgrade, and T5577 write (By panicacid)](https://github.com/RfidResearchGroup/Proxmark5_FlipperZero_FAP/pull/36)
 - Added: [Socket Remote v0.2 (By grafjan)](https://github.com/grafjan/socket_remote)
 - Updated: [Weather Station v2.3: Add Xmart SWS-S003 temperature and humidity sensor support. (By divomen)](https://github.com/flipperdevices/flipperzero-good-faps/pull/316)
 - Added: [Claude & the Dolphin v1.0 (By SnowDiablo)](https://github.com/flipperdevices/flipper-application-catalog/pull/1497)
@@ -288,7 +287,6 @@ This software is for experimental purposes only and is not meant for any illegal
 - GUI: [Give Text Input and Byte Input ownership of their headers (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1361)
 - OFW: Storage: [Expose file modification times in the SDK and storage CLI (By Andrew Luebke)](https://github.com/flipperdevices/flipperzero-firmware/pull/4559)
 - Updated: [2048 (Improved) v1.7: Add Save and Exit, confirm New Game and preserve the best score (By eugene-kirzhanov & mishamyte)](https://github.com/xMasterX/all-the-plugins/pull/316)
-- Updated: [Text Editor v2.5: Add Ink screens and Cyrillic typing (By Fortunate)](https://github.com/Rodov/FlipperZero-Text_Processor)
 - Updated: [Time Tracker: Fix exit and task deletion, and improve timer screens (By MassivDash & mishamyte)](https://github.com/xMasterX/all-the-plugins/pull/314)
 - Added: [Bitchat v0.6 (By Rune)](https://github.com/runestone74/flipper-bitchat-stock) - BLE mesh chat client
 - Added: [EverBlu Water Meter Reader v1.0 (By tpmodding)](https://github.com/tpmodding/everblu-water-meter-reader) - Reads Itron water meters
@@ -335,6 +333,8 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [Smart IR Remote v0.12: Apple Watch support, first-device authorization and encrypted Bluetooth service (By bcanata)](https://github.com/flipperdevices/flipper-application-catalog/pull/1527)
 - Updated: [Tricorder v0.3: Add Open App menu option (By Tyl3rA)](https://github.com/rseufert/tricorder/pull/1)
 - Sub-GHz: Correct the `setting_user.txt` path in TPMS, TPMS Editor, Remote Analyzer and RF Studio (By RogueMaster)
+- Updated: [Proxmark5 v1.0.1 (By Rfid Research Group)](https://github.com/RfidResearchGroup/Proxmark5_FlipperZero_FAP)
+- Updated: [Text Processor v2.5: Add Ink screens and Cyrillic typing (By Fortunate)](https://github.com/Rodov/FlipperZero-Text_Processor)
 
 <a name="release"></a>
 
@@ -1401,7 +1401,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Telink SWS v0.1 (By ngxson)](https://github.com/ngxson/flipper-telink) `Req: Telink device` | `GPIO` |
 | [Temp Sensors Reader 2.2 (By quen0n)](https://github.com/quen0n/unitemp-flipperzero) Req: [See App Readme For Supported Modules](https://github.com/RogueMaster/flipperzero-firmware-wPlugins/blob/420/applications/external/unitemp/README.md) | `GPIO/Sensors` |
 | [Tesla Mod v2.17.0b8 (By hypery11)](https://github.com/hypery11/flipper-tesla-fsd) | `GPIO` |
-| [Text Editor v2.5 (By Rodov)](https://github.com/Rodov/FlipperZero-Text_Processor) - Text and hex editing | `Tools` |
+| [Text Processor v2.5 (By Rodov)](https://github.com/Rodov/FlipperZero-Text_Processor) - Text and hex editing | `Tools` |
 | [Text To SAM v1.5 (By RoundPi)](https://github.com/Round-Pi/flipperzero-text2sam) | `Media` |
 | [Text Viewer v1.7 (By WillyJL)](https://github.com/RogueMaster/flipperzero-firmware-wPlugins/commit/ae4fc4a54febccb44b010c4025a99c2edef9a7f0) | `Tools` |
 | [The C Prog. Language v0.2 (By armixz)](https://github.com/armixz/Flipper-Zero-The-C-Programming-Language) | `Tools/Educational` |

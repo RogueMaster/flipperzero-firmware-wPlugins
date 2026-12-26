@@ -12,7 +12,7 @@
 
 ## 2.3
 
-- Renamed from Text Editor to Text processor, the app file is now `text_editor.fap` in RogueMaster
+- Renamed from Text Editor to Text processor, the app file is now `text_processor.fap`
 - New file: choose a folder first, then type the name
 - Own file list with the same buttons for opening files and choosing a folder
 - The last folder is remembered between launches
