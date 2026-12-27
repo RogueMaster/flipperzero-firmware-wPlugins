@@ -5,10 +5,10 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define UIR_PROTO_SURUM     3 /* 2: veritabani bilgisi ve okuma, 3: cihaz onayi */
-#define UIR_BELIRTEC_BOY    16
-#define UIR_PROTO_SOF       0xA5
-#define UIR_PROTO_YUK_MAX   480
+#define UIR_PROTO_SURUM       3 /* 2: veritabani bilgisi ve okuma, 3: cihaz onayi */
+#define UIR_BELIRTEC_BOY      16
+#define UIR_PROTO_SOF         0xA5
+#define UIR_PROTO_YUK_MAX     480
 #define UIR_PROTO_CERCEVE_MAX (UIR_PROTO_YUK_MAX + 6)
 
 typedef enum {
@@ -75,12 +75,14 @@ static inline uint16_t uir_u16(const uint8_t* p) {
     return (uint16_t)(p[0] | (p[1] << 8));
 }
 static inline uint32_t uir_u32(const uint8_t* p) {
-    return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
+    return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) |
+           ((uint32_t)p[3] << 24);
 }
 static inline void uir_yaz_u16(uint8_t* p, uint16_t v) {
     p[0] = (uint8_t)v;
     p[1] = (uint8_t)(v >> 8);
 }
 static inline void uir_yaz_u32(uint8_t* p, uint32_t v) {
-    for(int i = 0; i < 4; i++) p[i] = (uint8_t)(v >> (8 * i));
+    for(int i = 0; i < 4; i++)
+        p[i] = (uint8_t)(v >> (8 * i));
 }

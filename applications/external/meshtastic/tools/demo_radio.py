@@ -38,7 +38,9 @@ BROADCAST = 0xFFFFFFFF
 # Fixed, so every run looks the same; every node with a public key (a node's page shows
 # its fingerprint) and half with sensors.
 PROFILE = {"pki_fraction": 1.0, "env_sensor_fraction": 0.5, "text_dm_fraction": 0.1}
-WINDOW_S = 900  # the capture's last quarter hour is played, quickly, then the mesh is quiet
+WINDOW_S = (
+    900  # the capture's last quarter hour is played, quickly, then the mesh is quiet
+)
 
 
 def main(tty: str, commands: str) -> int:
@@ -72,7 +74,9 @@ def main(tty: str, commands: str) -> int:
 
     def packet(n: int, to: int, port: int, text: str) -> mesh_pb2.MeshPacket:
         node = cap.nodes[n % len(cap.nodes)]
-        mp = mesh_pb2.MeshPacket(to=to, id=random.getrandbits(31), hop_start=3, hop_limit=3)
+        mp = mesh_pb2.MeshPacket(
+            to=to, id=random.getrandbits(31), hop_start=3, hop_limit=3
+        )
         setattr(mp, "from", node.num)
         mp.decoded.portnum = port
         mp.decoded.payload = text.encode()
@@ -107,7 +111,10 @@ def main(tty: str, commands: str) -> int:
                     extras = ("key " if node.public_key else "") + (
                         "pos" if node.lat_i is not None else ""
                     )
-                    print(f"{i}: {node.long_name} ({node.short_name}) {extras}", flush=True)
+                    print(
+                        f"{i}: {node.long_name} ({node.short_name}) {extras}",
+                        flush=True,
+                    )
                 continue
             n_text, _, text = rest.partition(" ")
             try:
@@ -121,12 +128,17 @@ def main(tty: str, commands: str) -> int:
             elif verb == "dm":
                 mp = packet(n, me, portnums_pb2.PortNum.TEXT_MESSAGE_APP, text)
             elif verb == "detect":
-                mp = packet(n, BROADCAST, portnums_pb2.PortNum.DETECTION_SENSOR_APP, text)
+                mp = packet(
+                    n, BROADCAST, portnums_pb2.PortNum.DETECTION_SENSOR_APP, text
+                )
             else:
                 print(f"? {line.strip()}", flush=True)
                 continue
             sess.inject([mp], channel=cap.channels[0])
-            print(f"{verb} from {cap.nodes[n % len(cap.nodes)].long_name}: {text!r}", flush=True)
+            print(
+                f"{verb} from {cap.nodes[n % len(cap.nodes)].long_name}: {text!r}",
+                flush=True,
+            )
 
 
 def contact_url() -> str:

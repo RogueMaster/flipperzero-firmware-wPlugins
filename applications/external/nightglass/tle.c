@@ -27,10 +27,13 @@ static int days_before_month(int year, int month) {
 double tle_unix_from_civil(int year, int month, int day, int hour, int minute, int second) {
     int y = year;
     int era_days = 0;
-    for(int yr = 1970; yr < y; yr++) era_days += is_leap(yr) ? 366 : 365;
-    for(int yr = y; yr < 1970; yr++) era_days -= is_leap(yr) ? 366 : 365;
+    for(int yr = 1970; yr < y; yr++)
+        era_days += is_leap(yr) ? 366 : 365;
+    for(int yr = y; yr < 1970; yr++)
+        era_days -= is_leap(yr) ? 366 : 365;
     int doy = days_before_month(year, month) + day - 1;
-    return ((double)(era_days + doy) * ((double)86400.0L)) + hour * ((double)3600.0L) + minute * ((double)60.0L) + second;
+    return ((double)(era_days + doy) * ((double)86400.0L)) + hour * ((double)3600.0L) +
+           minute * ((double)60.0L) + second;
 }
 
 void tle_civil_from_unix(
@@ -86,8 +89,10 @@ bool tle_checksum_ok(const char* line) {
     int sum = 0;
     for(int i = 0; i < 68; i++) {
         char c = line[i];
-        if(c >= '0' && c <= '9') sum += c - '0';
-        else if(c == '-') sum += 1;
+        if(c >= '0' && c <= '9')
+            sum += c - '0';
+        else if(c == '-')
+            sum += 1;
     }
     int expect = line[68] - '0';
     return (sum % 10) == expect;
@@ -118,15 +123,23 @@ static double parse_exp(const char* line, int start) {
 }
 
 static void trim_copy(char* dst, size_t dst_len, const char* src) {
-    while(*src == ' ') src++;
+    while(*src == ' ')
+        src++;
     size_t n = strlen(src);
-    while(n > 0 && (src[n - 1] == ' ' || src[n - 1] == '\r')) n--;
+    while(n > 0 && (src[n - 1] == ' ' || src[n - 1] == '\r'))
+        n--;
     if(n >= dst_len) n = dst_len - 1;
     memcpy(dst, src, n);
     dst[n] = 0;
 }
 
-static bool parse_pair(const char* name, const char* line1, const char* line2, TleSat* out, char* error, size_t error_len) {
+static bool parse_pair(
+    const char* name,
+    const char* line1,
+    const char* line2,
+    TleSat* out,
+    char* error,
+    size_t error_len) {
     if(strlen(line1) < 69 || strlen(line2) < 69 || line1[0] != '1' || line2[0] != '2') {
         snprintf(error, error_len, "TLE lines are incomplete");
         return false;
@@ -150,8 +163,8 @@ static bool parse_pair(const char* name, const char* line1, const char* line2, T
     int whole = (int)floor(day);
     double frac = day - whole;
     /* Day 1 is January 1. */
-    double epoch_unix =
-        tle_unix_from_civil(year, 1, 1, 0, 0, 0) + (whole - 1) * ((double)86400.0L) + frac * ((double)86400.0L);
+    double epoch_unix = tle_unix_from_civil(year, 1, 1, 0, 0, 0) +
+                        (whole - 1) * ((double)86400.0L) + frac * ((double)86400.0L);
     out->epoch_unix = epoch_unix;
 
     double bstar = parse_exp(line1, 53);
@@ -174,7 +187,8 @@ static bool parse_pair(const char* name, const char* line1, const char* line2, T
 static const char* next_line(const char* text, char* line, size_t line_len) {
     if(!text || !*text) return NULL;
     size_t n = 0;
-    while(text[n] && text[n] != '\n') n++;
+    while(text[n] && text[n] != '\n')
+        n++;
     size_t copy = n;
     if(copy > 0 && text[copy - 1] == '\r') copy--;
     if(copy >= line_len) copy = line_len - 1;

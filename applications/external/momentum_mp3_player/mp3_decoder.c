@@ -26,7 +26,8 @@ uint32_t mp3_parse_id3v2_size(const uint8_t header[10]) {
 }
 
 static uint32_t read_be32(const uint8_t* p) {
-    return ((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16) | ((uint32_t)p[2] << 8) | (uint32_t)p[3];
+    return ((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16) | ((uint32_t)p[2] << 8) |
+           (uint32_t)p[3];
 }
 
 uint32_t mp3_parse_vbr_duration_sec(const uint8_t* frame, size_t frame_len) {
@@ -284,7 +285,8 @@ uint32_t pcm_resampler_process(
 /* ---------------- Flipper Zero minimp3 worker thread ---------------- */
 
 #if !__has_include("third_party/minimp3.h")
-#error "Missing third_party/minimp3.h! Run ./third_party/fetch_minimp3.sh before running ufbt build."
+#error \
+    "Missing third_party/minimp3.h! Run ./third_party/fetch_minimp3.sh before running ufbt build."
 #else
 
 #include <furi.h>
@@ -306,10 +308,10 @@ uint32_t pcm_resampler_process(
 #include "third_party/minimp3.h"
 #pragma GCC diagnostic pop
 
-#define DECODER_STACK_SIZE  (24 * 1024)
-#define DECODER_INPUT_BUF   6144U
-#define DECODER_OUT_CHUNK   1024U
-#define DECODER_REFILL_MIN  2048U
+#define DECODER_STACK_SIZE (24 * 1024)
+#define DECODER_INPUT_BUF  6144U
+#define DECODER_OUT_CHUNK  1024U
+#define DECODER_REFILL_MIN 2048U
 
 typedef enum {
     CmdNone = 0,
@@ -464,8 +466,8 @@ static void run_file_session(Mp3Decoder* dec, File* file, const char* path) {
             if(target_sec < 0) target_sec = 0;
 
             uint32_t audio_bytes = (fsize > id3_skip) ? (fsize - id3_skip) : 0;
-            uint32_t max_sec =
-                dec->duration_sec ? dec->duration_sec : ((audio_bytes * 8U) / (br * 1000U));
+            uint32_t max_sec = dec->duration_sec ? dec->duration_sec :
+                                                   ((audio_bytes * 8U) / (br * 1000U));
             if(max_sec > 0 && (uint32_t)target_sec > max_sec) {
                 target_sec = (int32_t)max_sec;
             }
@@ -473,10 +475,10 @@ static void run_file_session(Mp3Decoder* dec, File* file, const char* path) {
             uint32_t target_offset;
             if(dec->duration_sec > 0U && audio_bytes > 0U) {
                 target_offset =
-                    id3_skip + (uint32_t)(((uint64_t)audio_bytes * (uint32_t)target_sec) / dec->duration_sec);
+                    id3_skip +
+                    (uint32_t)(((uint64_t)audio_bytes * (uint32_t)target_sec) / dec->duration_sec);
             } else {
-                target_offset =
-                    id3_skip + (uint32_t)(((uint64_t)target_sec * br * 1000U) / 8U);
+                target_offset = id3_skip + (uint32_t)(((uint64_t)target_sec * br * 1000U) / 8U);
             }
             if(target_offset >= fsize) {
                 target_offset = (fsize > 0) ? (fsize - 1U) : 0;
@@ -573,11 +575,9 @@ static void run_file_session(Mp3Decoder* dec, File* file, const char* path) {
                 if(avg_bps > 0U) {
                     uint32_t audio_bytes = (fsize > id3_skip) ? (fsize - id3_skip) : 0;
                     uint32_t est_dur = (uint32_t)(((uint64_t)audio_bytes * 8U) / avg_bps);
-                    if(dec->duration_sec == 0U ||
-                       total_src_samples >= (uint64_t)info.hz * 3U) {
+                    if(dec->duration_sec == 0U || total_src_samples >= (uint64_t)info.hz * 3U) {
                         /* Update initial value immediately, then only refine slowly if >= 2s drift */
-                        if(dec->duration_sec == 0U ||
-                           (est_dur > dec->duration_sec + 1U) ||
+                        if(dec->duration_sec == 0U || (est_dur > dec->duration_sec + 1U) ||
                            (dec->duration_sec > est_dur + 1U)) {
                             dec->duration_sec = est_dur;
                         }
@@ -630,8 +630,8 @@ static void run_file_session(Mp3Decoder* dec, File* file, const char* path) {
     if(natural_end && !dec->shutdown && dec->cmd == CmdNone) {
         /* Let buffered tail drain smoothly before notifying track end */
         uint32_t wait_loops = 0;
-        while(audio_pwm_free_space(dec->audio) < (MP3_RING_BUFFER_SIZE - 16U) &&
-              wait_loops < 25 && !dec->shutdown && dec->cmd == CmdNone) {
+        while(audio_pwm_free_space(dec->audio) < (MP3_RING_BUFFER_SIZE - 16U) && wait_loops < 25 &&
+              !dec->shutdown && dec->cmd == CmdNone) {
             furi_delay_ms(10);
             wait_loops++;
         }
@@ -696,7 +696,8 @@ Mp3Decoder* mp3_decoder_alloc(AudioPwm* audio, Mp3DecoderEventCallback cb, void*
     dec->volume = MP3_DEFAULT_VOLUME;
     dec->state = PlaybackStateStopped;
     dec->lock = furi_mutex_alloc(FuriMutexTypeNormal);
-    dec->thread = furi_thread_alloc_ex("Mp3Decoder", DECODER_STACK_SIZE, decoder_thread_entry, dec);
+    dec->thread =
+        furi_thread_alloc_ex("Mp3Decoder", DECODER_STACK_SIZE, decoder_thread_entry, dec);
     furi_thread_start(dec->thread);
     return dec;
 }

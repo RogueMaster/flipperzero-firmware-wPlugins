@@ -18,11 +18,13 @@ void astro_sun_radec(double unix_seconds, double* ra_rad, double* dec_rad, doubl
     double n = jd - ((double)2451545.0L);
     double L = fmod(((double)280.460L) + ((double)0.9856474L) * n, ((double)360.0L));
     double g = fmod(((double)357.528L) + ((double)0.9856003L) * n, ((double)360.0L)) * DEG2RAD;
-    double lambda = (L + ((double)1.915L) * sin(g) + ((double)0.020L) * sin(((double)2.0L) * g)) * DEG2RAD;
+    double lambda =
+        (L + ((double)1.915L) * sin(g) + ((double)0.020L) * sin(((double)2.0L) * g)) * DEG2RAD;
     double eps = (((double)23.439L) - ((double)0.0000004L) * n) * DEG2RAD;
     *ra_rad = atan2(cos(eps) * sin(lambda), cos(lambda));
     *dec_rad = asin(sin(eps) * sin(lambda));
-    *dist_au = ((double)1.00014L) - ((double)0.01671L) * cos(g) - ((double)0.00014L) * cos(((double)2.0L) * g);
+    *dist_au = ((double)1.00014L) - ((double)0.01671L) * cos(g) -
+               ((double)0.00014L) * cos(((double)2.0L) * g);
 }
 
 static void observer_ecef(const Observer* observer, double ecef[3]) {
@@ -70,7 +72,8 @@ bool astro_satellite_sunlit(const double sat_teme_km[3], double unix_seconds) {
         dist_au * ((double)149597870.7L) * cos(dec) * sin(ra),
         dist_au * ((double)149597870.7L) * sin(dec),
     };
-    double sat_dot_sun = sat_teme_km[0] * sun[0] + sat_teme_km[1] * sun[1] + sat_teme_km[2] * sun[2];
+    double sat_dot_sun =
+        sat_teme_km[0] * sun[0] + sat_teme_km[1] * sun[1] + sat_teme_km[2] * sun[2];
     if(sat_dot_sun > ((double)0.0L)) return true;
     double sun_norm = sqrt(sun[0] * sun[0] + sun[1] * sun[1] + sun[2] * sun[2]);
     double proj = sat_dot_sun / sun_norm;
@@ -116,7 +119,8 @@ void astro_look(
 
 double astro_moon_phase(double unix_seconds) {
     /* 0 new, 0.5 full. Synodic month from a known new moon. */
-    double days = (unix_seconds - ((double)947182440.0L)) / ((double)86400.0L); /* 2000-01-06 18:14 UTC */
+    double days =
+        (unix_seconds - ((double)947182440.0L)) / ((double)86400.0L); /* 2000-01-06 18:14 UTC */
     double phase = fmod(days / ((double)29.530588853L), ((double)1.0L));
     if(phase < ((double)0.0L)) phase += ((double)1.0L);
     return phase;

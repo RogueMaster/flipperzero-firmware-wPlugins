@@ -22,7 +22,7 @@ uint16_t mp3_sample_to_pwm(int32_t sample, uint8_t volume);
 typedef struct {
     uint32_t src_rate;
     uint32_t dst_rate;
-    uint32_t step_q16;  /* (src_rate << 16) / dst_rate */
+    uint32_t step_q16; /* (src_rate << 16) / dst_rate */
     uint32_t phase_q16; /* fractional position within current frame */
     int16_t prev_sample;
     bool has_prev;

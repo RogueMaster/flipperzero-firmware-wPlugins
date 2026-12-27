@@ -16,10 +16,10 @@
 #include <furi_ble/event_dispatcher.h>
 #include <storage/storage.h>
 
-#define TAG               "UirBle"
-#define GECIS_BEKLE_MS    200
-#define RX_MAX            486 /* bir cerceve: 1.0 istemcisi 243 ustunu uzun yazmayla gonderiyor */
-#define DEGER_MAX         243 /* karakteristik deger uzunlugu (stok seri servisle ayni) */
+#define TAG                "UirBle"
+#define GECIS_BEKLE_MS     200
+#define RX_MAX             486 /* bir cerceve: 1.0 istemcisi 243 ustunu uzun yazmayla gonderiyor */
+#define DEGER_MAX          243 /* karakteristik deger uzunlugu (stok seri servisle ayni) */
 #define ATT_MTU_VARSAYILAN 23
 
 /* SDK, HCI olay yapilarini disari acmiyor; ST yigininin duzeni */
@@ -36,17 +36,17 @@ typedef struct __attribute__((packed)) {
     uint16_t ecode;
     uint8_t veri[];
 } UirBlecore;
-#define UIR_EVT_VENDOR        0xFFU
+#define UIR_EVT_VENDOR         0xFFU
 #define UIR_ECODE_ATTR_DEGISTI 0x0C01U /* aci_gatt_attribute_modified */
-#define UIR_ECODE_MTU         0x0C03U /* aci_att_exchange_mtu_resp */
+#define UIR_ECODE_MTU          0x0C03U /* aci_att_exchange_mtu_resp */
 
 /* 8FE5B3D5-2E7F-4A98-2A48-7ACC60FE0000 ve karakteristikler, kucuk uclu */
-static const uint8_t SERVIS_UUID[16] = {0x00, 0x00, 0xfe, 0x60, 0xcc, 0x7a, 0x48, 0x2a,
-                                        0x98, 0x4a, 0x7f, 0x2e, 0xd5, 0xb3, 0xe5, 0x8f};
-static const uint8_t RX_UUID[16] = {0x00, 0x00, 0xfe, 0x62, 0x8e, 0x22, 0x45, 0x41,
-                                    0x9d, 0x4c, 0x21, 0xed, 0xae, 0x82, 0xed, 0x19};
-static const uint8_t TX_UUID[16] = {0x00, 0x00, 0xfe, 0x61, 0x8e, 0x22, 0x45, 0x41,
-                                    0x9d, 0x4c, 0x21, 0xed, 0xae, 0x82, 0xed, 0x19};
+static const uint8_t SERVIS_UUID[16] =
+    {0x00, 0x00, 0xfe, 0x60, 0xcc, 0x7a, 0x48, 0x2a, 0x98, 0x4a, 0x7f, 0x2e, 0xd5, 0xb3, 0xe5, 0x8f};
+static const uint8_t RX_UUID[16] =
+    {0x00, 0x00, 0xfe, 0x62, 0x8e, 0x22, 0x45, 0x41, 0x9d, 0x4c, 0x21, 0xed, 0xae, 0x82, 0xed, 0x19};
+static const uint8_t TX_UUID[16] =
+    {0x00, 0x00, 0xfe, 0x61, 0x8e, 0x22, 0x45, 0x41, 0x9d, 0x4c, 0x21, 0xed, 0xae, 0x82, 0xed, 0x19};
 
 #ifndef UUID_TYPE_16
 #define UUID_TYPE_16 0x01U
@@ -118,7 +118,8 @@ static BleEventAckStatus olay_cb(void* olay, void* ctx) {
     if(c->ecode == UIR_ECODE_ATTR_DEGISTI) {
         aci_gatt_attribute_modified_event_rp0* m = (aci_gatt_attribute_modified_event_rp0*)c->veri;
         if(m->Attr_Handle == pr->rx.handle + 1) {
-            if(pr->rx_cb && m->Attr_Data_Length) pr->rx_cb(m->Attr_Data, m->Attr_Data_Length, pr->rx_ctx);
+            if(pr->rx_cb && m->Attr_Data_Length)
+                pr->rx_cb(m->Attr_Data, m->Attr_Data_Length, pr->rx_ctx);
             return BleEventAckFlowEnable;
         }
     } else if(c->ecode == UIR_ECODE_MTU) {
@@ -173,8 +174,12 @@ static void profil_gap(GapConfig* c, FuriHalBleProfileParams p) {
      * gecince istemciler eski (stok seri servis) GATT onbellegini kullanmasin */
     c->mac_address[0] ^= 0x60;
     const char* ad = furi_hal_version_get_name_ptr();
-    snprintf(c->adv_name, sizeof(c->adv_name), "%cSmartIR %s", AD_TYPE_COMPLETE_LOCAL_NAME,
-             (ad && ad[0]) ? ad : "Zero");
+    snprintf(
+        c->adv_name,
+        sizeof(c->adv_name),
+        "%cSmartIR %s",
+        AD_TYPE_COMPLETE_LOCAL_NAME,
+        (ad && ad[0]) ? ad : "Zero");
 }
 
 static const FuriHalBleProfileTemplate uir_profil_sablon = {
@@ -203,8 +208,11 @@ static void bt_durum_cb(BtStatus s, void* ctx) {
     UirBle* b = ctx;
     b->bagli = s == BtStatusConnected;
     if(b->durum_cb)
-        b->durum_cb(s == BtStatusConnected ? UirBleBagli : s == BtStatusAdvertising ? UirBleBekliyor : UirBleKapali,
-                    b->ctx);
+        b->durum_cb(
+            s == BtStatusConnected   ? UirBleBagli :
+            s == BtStatusAdvertising ? UirBleBekliyor :
+                                       UirBleKapali,
+            b->ctx);
 }
 
 UirBle* uir_ble_baslat(UirBleAlCb al, UirBleDurumCb durum, void* ctx) {

@@ -14,13 +14,13 @@
 #define TEXT_QUESTION_SIZE 48
 
 /* Width of a character on the screen, in pixels. */
-typedef size_t (*text_width_fn)(void *context, char character);
+typedef size_t (*text_width_fn)(void* context, char character);
 
 /*
  * Writes a question as the models learnt them: lowercase, single spaces.
  * `out` has room for TEXT_QUESTION_SIZE bytes. Returns the length.
  */
-size_t text_normalize(const char *question, char *out);
+size_t text_normalize(const char* question, char* out);
 
 /*
  * Returns where the line after the one of `text` starts, for lines of `width`
@@ -28,8 +28,11 @@ size_t text_normalize(const char *question, char *out);
  * go past the end, where it does not show. *length gets the size of the line,
  * without its line feed.
  */
-const char *text_next_line(const char *text, size_t width,
-			   text_width_fn measure, void *context,
-			   size_t *length);
+const char* text_next_line(
+    const char* text,
+    size_t width,
+    text_width_fn measure,
+    void* context,
+    size_t* length);
 
 #endif

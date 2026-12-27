@@ -58,27 +58,29 @@ static const char* const kat_dosya[KatSayisi] = {
 };
 static const YaziId kat_ad[KatSayisi] = {Y_KAT_TV, Y_KAT_SES, Y_KAT_PROJ, Y_KAT_UYDU, Y_KAT_ISI};
 static const Icon* kat_ikon(uint8_t k) {
-    return k == KatSes ? &I_kat_ses_14x14 : k == KatProj ? &I_kat_proj_14x14 : k == KatUydu ? &I_kat_uydu_14x14 :
+    return k == KatSes  ? &I_kat_ses_14x14 :
+           k == KatProj ? &I_kat_proj_14x14 :
+           k == KatUydu ? &I_kat_uydu_14x14 :
            k == KatIsi  ? &I_kat_isi_14x14 :
-                                                                               &I_kat_tv_14x14;
+                          &I_kat_tv_14x14;
 }
 uint8_t uir_dil = DilEn;
 
 #define SENTEZ_MAX 256
 
-#define KAYIT_DIZIN  EXT_PATH("infrared")
-#define MAX_TUS      96
-#define GECIKME_VARS 450
-#define GECIKME_MIN  150
-#define GECIKME_MAX  2000
-#define MENU_KAYDET  1000
-#define MENU_GEZGIN  1001
-#define MENU_FAVORI  1002
+#define KAYIT_DIZIN    EXT_PATH("infrared")
+#define MAX_TUS        96
+#define GECIKME_VARS   450
+#define GECIKME_MIN    150
+#define GECIKME_MAX    2000
+#define MENU_KAYDET    1000
+#define MENU_GEZGIN    1001
+#define MENU_FAVORI    1002
 #define MENU_FAV_CIKAR 1003
-#define FAV_YOL      EXT_PATH("favorites.txt")
-#define FAV_GECICI   EXT_PATH("favorites.uir.tmp")
-#define FAV_AD_MAX   64
-#define FAV_MAX      32
+#define FAV_YOL        EXT_PATH("favorites.txt")
+#define FAV_GECICI     EXT_PATH("favorites.uir.tmp")
+#define FAV_AD_MAX     64
+#define FAV_MAX        32
 
 typedef enum {
     VMenu,
@@ -288,8 +290,8 @@ typedef enum {
     BagOnayRed,
 } BagOnay;
 
-#define MARKA_SATIR    4
-#define MARKA_KOD_MAX  32
+#define MARKA_SATIR   4
+#define MARKA_KOD_MAX 32
 
 typedef struct {
     uint16_t toplam, pos, ust;
@@ -393,7 +395,8 @@ static void tx_kuyruk_ham(App* a, uint16_t ham_idx) {
 }
 
 static void tx_kuyruk(App* a, InfraredProtocol p, uint32_t addr, uint32_t cmd) {
-    TxIs is = {.tur = TxGonder, .m = {.protocol = p, .address = addr, .command = cmd, .repeat = false}};
+    TxIs is = {
+        .tur = TxGonder, .m = {.protocol = p, .address = addr, .command = cmd, .repeat = false}};
     furi_message_queue_put(a->tx_q, &is, 0);
 }
 
@@ -430,7 +433,8 @@ static void tara_model_guncelle(App* a) {
                 m->cmd = 0;
             } else if(f) {
                 UirSet st;
-                strlcpy(m->set_ad, uir_db_set(&a->db, f->set, &st) ? st.ad : "?", sizeof(m->set_ad));
+                strlcpy(
+                    m->set_ad, uir_db_set(&a->db, f->set, &st) ? st.ad : "?", sizeof(m->set_ad));
                 strlcpy(m->proto, a->db.proto[f->proto], sizeof(m->proto));
                 m->addr = f->address;
                 m->cmd = f->test_cmd[test_bit_sira(a->test)];
@@ -522,7 +526,8 @@ static bool fav_var(App* a, const char* yol) {
     FuriString* satir = furi_string_alloc();
     bool var = false;
     if(storage_file_open(f, FAV_YOL, FSAM_READ, FSOM_OPEN_EXISTING))
-        while(!var && fav_satir_oku(f, satir)) var = furi_string_equal_str(satir, yol);
+        while(!var && fav_satir_oku(f, satir))
+            var = furi_string_equal_str(satir, yol);
     storage_file_close(f);
     storage_file_free(f);
     furi_string_free(satir);
@@ -533,7 +538,8 @@ static bool fav_ekle(App* a, const char* yol) {
     if(fav_var(a, yol)) return true;
     File* f = storage_file_alloc(a->storage);
     bool ok = storage_file_open(f, FAV_YOL, FSAM_WRITE, FSOM_OPEN_APPEND) &&
-              storage_file_write(f, yol, strlen(yol)) == strlen(yol) && storage_file_write(f, "\n", 1) == 1;
+              storage_file_write(f, yol, strlen(yol)) == strlen(yol) &&
+              storage_file_write(f, "\n", 1) == 1;
     storage_file_close(f);
     storage_file_free(f);
     return ok;
@@ -561,7 +567,9 @@ static bool fav_degistir(App* a, const char* yol, const char* yeni) {
         size_t k = furi_string_size(satir);
         ok = storage_file_write(n, furi_string_get_cstr(satir), k) == k;
     }
-    if(ok) ok = storage_file_eof(o) && storage_file_get_error(o) == FSE_OK; /* okuma hatasi dosya sonu sanilmasin */
+    if(ok)
+        ok = storage_file_eof(o) &&
+             storage_file_get_error(o) == FSE_OK; /* okuma hatasi dosya sonu sanilmasin */
     storage_file_close(o);
     if(!storage_file_close(n)) ok = false;
     storage_file_free(o);
@@ -575,12 +583,13 @@ static bool fav_degistir(App* a, const char* yol, const char* yeni) {
 static void kumanda_menu_kur(App* a) {
     submenu_reset(a->kumanda);
     UirSet st;
-    if(!a->dosya_kumanda) strlcpy(
-        a->baslik,
-        a->hamset_idx >= 0                                        ? a->db.hamset[a->hamset_idx].ad :
-        a->set_idx >= 0 && uir_db_set(&a->db, a->set_idx, &st) ? st.ad :
-                                                                    Y(Y_BILINMEYEN),
-        sizeof(a->baslik));
+    if(!a->dosya_kumanda)
+        strlcpy(
+            a->baslik,
+            a->hamset_idx >= 0 ? a->db.hamset[a->hamset_idx].ad :
+            a->set_idx >= 0 && uir_db_set(&a->db, a->set_idx, &st) ? st.ad :
+                                                                     Y(Y_BILINMEYEN),
+            sizeof(a->baslik));
     submenu_set_header(a->kumanda, a->baslik);
     if(!a->dosya_kumanda) {
         submenu_add_item(a->kumanda, Y(Y_FAV_EKLE), MENU_FAVORI, kumanda_submenu_cb, a);
@@ -590,7 +599,8 @@ static void kumanda_menu_kur(App* a) {
     }
     for(uint16_t i = 0; i < a->tus_say; i++)
         submenu_add_item(a->kumanda, a->tus[i].ad, i, kumanda_submenu_cb, a);
-    if(a->dosya_kumanda) submenu_add_item(a->kumanda, Y(Y_FAV_CIKAR), MENU_FAV_CIKAR, kumanda_submenu_cb, a);
+    if(a->dosya_kumanda)
+        submenu_add_item(a->kumanda, Y(Y_FAV_CIKAR), MENU_FAV_CIKAR, kumanda_submenu_cb, a);
 }
 
 /* setin butun ailelerinden adli tuslari toplar; ayni ad bir kez */
@@ -695,8 +705,7 @@ static bool kumanda_kaydet(App* a, const char* ad) {
                 h.duty = 0.33f;
                 ok = h.n > 0;
             }
-            ok = ok &&
-                 flipper_format_write_comment_cstr(ff, "") &&
+            ok = ok && flipper_format_write_comment_cstr(ff, "") &&
                  flipper_format_write_string_cstr(ff, "name", t->ad) &&
                  flipper_format_write_string_cstr(ff, "type", "raw") &&
                  flipper_format_write_uint32(ff, "frequency", &h.frekans, 1) &&
@@ -711,7 +720,8 @@ static bool kumanda_kaydet(App* a, const char* ad) {
         ok = flipper_format_write_comment_cstr(ff, "") &&
              flipper_format_write_string_cstr(ff, "name", t->ad) &&
              flipper_format_write_string_cstr(ff, "type", "parsed") &&
-             flipper_format_write_string_cstr(ff, "protocol", infrared_get_protocol_name(t->proto)) &&
+             flipper_format_write_string_cstr(
+                 ff, "protocol", infrared_get_protocol_name(t->proto)) &&
              flipper_format_write_hex(ff, "address", addr, 4) &&
              flipper_format_write_hex(ff, "command", cmd, 4);
     }
@@ -722,7 +732,11 @@ static bool kumanda_kaydet(App* a, const char* ad) {
         const char* kisa = strrchr(y, '/');
         static char baslik[40];
         if(a->kayit_favori) ok = fav_ekle(a, y);
-        snprintf(baslik, sizeof(baslik), Y(a->kayit_favori ? Y_FAV_EKLENDI : Y_KAYDEDILDI), kisa ? kisa + 1 : y);
+        snprintf(
+            baslik,
+            sizeof(baslik),
+            Y(a->kayit_favori ? Y_FAV_EKLENDI : Y_KAYDEDILDI),
+            kisa ? kisa + 1 : y);
         submenu_set_header(a->kumanda, baslik);
         furi_string_set(a->kayit_yol, yol);
     }
@@ -791,24 +805,30 @@ static void tara_ac(App* a) {
 }
 
 /* k ile l ayni deneme kodunu mu gonderir? ref: k ham ise suresi (onceden okunmus) */
-static bool kod_ayni(App* a, uint16_t k, const uint16_t* ref, uint16_t ref_n, uint16_t l, uint16_t* gecici) {
+static bool
+    kod_ayni(App* a, uint16_t k, const uint16_t* ref, uint16_t ref_n, uint16_t l, uint16_t* gecici) {
     if((k ^ l) & LISTE_HAM) return false;
     if(!(k & LISTE_HAM)) {
         const UirFam *x = &a->db.fam[k], *y = &a->db.fam[l];
-        return (y->test_mask & (1 << a->test)) && x->proto == y->proto && x->address == y->address &&
-               x->test_cmd[a->test] == y->test_cmd[a->test];
+        return (y->test_mask & (1 << a->test)) && x->proto == y->proto &&
+               x->address == y->address && x->test_cmd[a->test] == y->test_cmd[a->test];
     }
     uint16_t h = a->db.hamset[l & ~LISTE_HAM].test[a->test], n;
-    return h != 0xFFFF && uir_db_ham_bas(&a->db, h, gecici, &n) && uir_sure_benzer(ref, ref_n, gecici, n);
+    return h != 0xFFFF && uir_db_ham_bas(&a->db, h, gecici, &n) &&
+           uir_sure_benzer(ref, ref_n, gecici, n);
 }
 
 /* k'nin deneme kodunu kullananlari kaynak listesinden out'a yazar; sayi doner */
-static uint16_t kod_ayni_topla(App* a, uint16_t k, const uint16_t* kaynak, uint16_t say, uint16_t* out) {
+static uint16_t
+    kod_ayni_topla(App* a, uint16_t k, const uint16_t* kaynak, uint16_t say, uint16_t* out) {
     uint16_t* ref = malloc(sizeof(uint16_t) * UIR_BENZER_MAX * 2);
     uint16_t ref_n = 0, n = 0;
-    if((k & LISTE_HAM) && !uir_db_ham_bas(&a->db, a->db.hamset[k & ~LISTE_HAM].test[a->test], ref, &ref_n)) say = 0;
+    if((k & LISTE_HAM) &&
+       !uir_db_ham_bas(&a->db, a->db.hamset[k & ~LISTE_HAM].test[a->test], ref, &ref_n))
+        say = 0;
     for(uint16_t i = 0; i < say; i++)
-        if(kaynak[i] == k || kod_ayni(a, k, ref, ref_n, kaynak[i], ref + UIR_BENZER_MAX)) out[n++] = kaynak[i];
+        if(kaynak[i] == k || kod_ayni(a, k, ref, ref_n, kaynak[i], ref + UIR_BENZER_MAX))
+            out[n++] = kaynak[i];
     free(ref);
     return n;
 }
@@ -834,8 +854,9 @@ static bool tara_baslat(App* a) {
                          0;
         for(uint16_t j = 0; j < n; j++) {
             uint16_t k = kod[j];
-            bool uygun = (k & LISTE_HAM) ? a->db.hamset[k & ~LISTE_HAM].test[a->test] != 0xFFFF :
-                                           ((a->db.fam[k].test_mask & bit) && fam_gecerli(a, &a->db.fam[k]));
+            bool uygun = (k & LISTE_HAM) ?
+                             a->db.hamset[k & ~LISTE_HAM].test[a->test] != 0xFFFF :
+                             ((a->db.fam[k].test_mask & bit) && fam_gecerli(a, &a->db.fam[k]));
             if(!uygun) continue;
             if(a->kat == KatIsi) { /* ayni kod bir kez gitsin */
                 uint16_t ayni[MARKA_KOD_MAX];
@@ -917,8 +938,13 @@ static void tara_ciz(Canvas* c, void* model) {
     if(m->ham)
         canvas_draw_str(c, 0, 30, Y(Y_HAM));
     else if(m->proto[0]) {
-        snprintf(s, sizeof(s), Y(Y_ADRES_KOMUT), m->proto, (unsigned long)m->addr,
-                 (unsigned long)m->cmd);
+        snprintf(
+            s,
+            sizeof(s),
+            Y(Y_ADRES_KOMUT),
+            m->proto,
+            (unsigned long)m->addr,
+            (unsigned long)m->cmd);
         FuriString* p = furi_string_alloc_set(s);
         elements_string_fit_width(c, p, 128);
         canvas_draw_str(c, 0, 30, furi_string_get_cstr(p));
@@ -934,7 +960,12 @@ static void tara_ciz(Canvas* c, void* model) {
         elements_button_right(c, Y(Y_HIZLI));
     } else {
         canvas_draw_str_aligned(
-            c, 64, 44, AlignCenter, AlignTop, m->bitti ? Y(Y_BITTI) : Y(m->isi ? Y_TEK_TEK : Y_DURAKLADI));
+            c,
+            64,
+            44,
+            AlignCenter,
+            AlignTop,
+            m->bitti ? Y(Y_BITTI) : Y(m->isi ? Y_TEK_TEK : Y_DURAKLADI));
         elements_button_left(c, Y(Y_ONCEKI));
         elements_button_center(c, Y(Y_BU));
         elements_button_right(c, Y(Y_SONRAKI));
@@ -960,10 +991,13 @@ static void secenek_ac(App* a, uint16_t k) {
     uint16_t* out = kaynak + top + MARKA_KOD_MAX;
     UirMarka r;
     if(a->marka_idx >= 0) {
-        if(uir_db_marka(&a->db, a->marka_idx, &r)) say = uir_db_marka_kodlari(&a->db, &r, kaynak, MARKA_KOD_MAX);
+        if(uir_db_marka(&a->db, a->marka_idx, &r))
+            say = uir_db_marka_kodlari(&a->db, &r, kaynak, MARKA_KOD_MAX);
     } else {
-        for(uint16_t i = 0; i < a->db.h.n_fam; i++) kaynak[say++] = i;
-        for(uint16_t i = 0; i < a->db.h.n_hamset; i++) kaynak[say++] = LISTE_HAM | i;
+        for(uint16_t i = 0; i < a->db.h.n_fam; i++)
+            kaynak[say++] = i;
+        for(uint16_t i = 0; i < a->db.h.n_hamset; i++)
+            kaynak[say++] = LISTE_HAM | i;
     }
     uint16_t n = kod_ayni_topla(a, k, kaynak, say, out);
     if(n < 2) {
@@ -978,7 +1012,8 @@ static void secenek_ac(App* a, uint16_t k) {
             const char* ad = (out[i] & LISTE_HAM) ? a->db.hamset[out[i] & ~LISTE_HAM].ad :
                              uir_db_set(&a->db, a->db.fam[out[i]].set, &st) ? st.ad :
                                                                               "?";
-            submenu_add_item(a->secenek, strncmp(ad, "~ ", 2) ? ad : ad + 2, out[i], secenek_cb, a);
+            submenu_add_item(
+                a->secenek, strncmp(ad, "~ ", 2) ? ad : ad + 2, out[i], secenek_cb, a);
         }
         view_dispatcher_switch_to_view(a->vd, VSecenek);
     }
@@ -1003,7 +1038,8 @@ static bool tara_giris(InputEvent* e, void* ctx) {
         if(e->key == InputKeyOk && kisa) a->tara_uyari = false;
     } else if(a->tara_secim) {
         uint8_t i = 0;
-        while(test_sira[i] != a->test) i++;
+        while(test_sira[i] != a->test)
+            i++;
         if(e->key == InputKeyUp && kisa) a->test = test_sira[(i + 2) % 3];
         if(e->key == InputKeyDown && kisa) a->test = test_sira[(i + 1) % 3];
         if(e->key == InputKeyOk && kisa && !tara_baslat(a))
@@ -1019,7 +1055,9 @@ static bool tara_giris(InputEvent* e, void* ctx) {
     } else {
         if(e->key == InputKeyOk && kisa && a->gonderilen >= 0) {
             ac = a->liste[a->gonderilen];
-        } else if(e->key == InputKeyDown && kisa && a->kat != KatIsi && a->gonderilen < a->liste_say - 1) {
+        } else if(
+            e->key == InputKeyDown && kisa && a->kat != KatIsi &&
+            a->gonderilen < a->liste_say - 1) {
             a->tara_calis = true;
         } else if(e->key == InputKeyLeft && (a->kat == KatIsi ? kisa : tekrar)) {
             tara_gonder(a, a->gonderilen > 0 ? a->gonderilen - 1 : 0);
@@ -1047,7 +1085,8 @@ static void tani_rx_cb(void* ctx, InfraredWorkerSignal* sig) {
     App* a = ctx;
     if(!infrared_worker_signal_is_decoded(sig)) return;
     const InfraredMessage* m = infrared_worker_get_decoded_signal(sig);
-    int fam = uir_db_aile_komutla_bul(&a->db, infrared_get_protocol_name(m->protocol), m->address, m->command);
+    int fam = uir_db_aile_komutla_bul(
+        &a->db, infrared_get_protocol_name(m->protocol), m->address, m->command);
     with_view_model(
         a->v_tani,
         TaniModel * t,
@@ -1093,12 +1132,16 @@ static void tani_ciz(Canvas* c, void* model) {
     canvas_draw_str(c, 18, 11, Y(Y_TANI));
     canvas_set_font(c, FontSecondary);
     if(!t->var) {
-        elements_multiline_text_aligned(
-            c, 64, 22, AlignCenter, AlignTop, Y(Y_TANI_ACIKLAMA));
+        elements_multiline_text_aligned(c, 64, 22, AlignCenter, AlignTop, Y(Y_TANI_ACIKLAMA));
         return;
     }
-    snprintf(s, sizeof(s), Y(Y_ADRES_KOMUT), infrared_get_protocol_name(t->proto),
-             (unsigned long)t->addr, (unsigned long)t->cmd);
+    snprintf(
+        s,
+        sizeof(s),
+        Y(Y_ADRES_KOMUT),
+        infrared_get_protocol_name(t->proto),
+        (unsigned long)t->addr,
+        (unsigned long)t->cmd);
     FuriString* p = furi_string_alloc_set(s);
     elements_string_fit_width(c, p, 128);
     canvas_draw_str(c, 0, 25, furi_string_get_cstr(p));
@@ -1202,9 +1245,12 @@ static void gezgin_ciz(Canvas* c, void* model) {
     canvas_set_font(c, FontPrimary);
     canvas_draw_str(c, 0, 10, Y(Y_GEZGIN));
     canvas_set_font(c, FontSecondary);
-    snprintf(s, sizeof(s), Y(Y_ADRES),
-             g->kod ? uir_kod_ad(g->kod) : infrared_get_protocol_name(g->proto),
-             (unsigned long)g->addr);
+    snprintf(
+        s,
+        sizeof(s),
+        Y(Y_ADRES),
+        g->kod ? uir_kod_ad(g->kod) : infrared_get_protocol_name(g->proto),
+        (unsigned long)g->addr);
     canvas_draw_str(c, 0, 22, s);
     canvas_set_font(c, FontPrimary); /* FontBigNumbers A-F icermez */
     snprintf(s, sizeof(s), "0x%02lX", (unsigned long)g->cmd);
@@ -1329,7 +1375,8 @@ static void marka_ciz(Canvas* c, void* model) {
 static void marka_sec(App* a, uint16_t pos) {
     UirMarka r;
     uint16_t kod[MARKA_KOD_MAX];
-    uint16_t n = uir_db_marka(&a->db, pos, &r) ? uir_db_marka_kodlari(&a->db, &r, kod, MARKA_KOD_MAX) : 0;
+    uint16_t n =
+        uir_db_marka(&a->db, pos, &r) ? uir_db_marka_kodlari(&a->db, &r, kod, MARKA_KOD_MAX) : 0;
     if(!n) {
         notification_message(a->notif, &sequence_error);
         return;
@@ -1356,16 +1403,24 @@ static bool marka_giris(InputEvent* e, void* ctx) {
     }
     uint16_t n = a->db.h.n_marka, pos;
     char harf;
-    with_view_model(a->v_marka, MarkaModel * m, {
-        pos = m->pos;
-        harf = m->ad[m->pos - m->ust][0];
-    }, false);
+    with_view_model(
+        a->v_marka,
+        MarkaModel * m,
+        {
+            pos = m->pos;
+            harf = m->ad[m->pos - m->ust][0];
+        },
+        false);
     if(!n) return true;
-    if(tekrar && e->key == InputKeyUp) pos = pos ? pos - 1 : n - 1;
-    else if(tekrar && e->key == InputKeyDown) pos = pos + 1 < n ? pos + 1 : 0;
+    if(tekrar && e->key == InputKeyUp)
+        pos = pos ? pos - 1 : n - 1;
+    else if(tekrar && e->key == InputKeyDown)
+        pos = pos + 1 < n ? pos + 1 : 0;
     else if(tekrar && e->key == InputKeyRight) {
         /* sonraki harfin ilk markasi */
-        int h = (harf >= 'a' && harf <= 'z') ? harf - 'a' : (harf >= 'A' && harf <= 'Z') ? harf - 'A' : -1;
+        int h = (harf >= 'a' && harf <= 'z') ? harf - 'a' :
+                (harf >= 'A' && harf <= 'Z') ? harf - 'A' :
+                                               -1;
         for(int l = h + 1; l <= 26; l++)
             if(a->db.h.harf[l] > pos && a->db.h.harf[l] < n) {
                 pos = a->db.h.harf[l];
@@ -1453,7 +1508,8 @@ static bool dosya_kumanda_ac(App* a, const char* yol) {
     FlipperFormat* ff = flipper_format_file_alloc(a->storage);
     FuriString* s = furi_string_alloc();
     uint32_t surum;
-    bool ok = flipper_format_file_open_existing(ff, yol) && flipper_format_read_header(ff, s, &surum);
+    bool ok = flipper_format_file_open_existing(ff, yol) &&
+              flipper_format_read_header(ff, s, &surum);
     while(ok && a->tus_say < MAX_TUS && flipper_format_read_string(ff, "name", s)) {
         Tus* t = &a->tus[a->tus_say];
         memset(t, 0, sizeof(*t));
@@ -1463,7 +1519,8 @@ static bool dosya_kumanda_ac(App* a, const char* yol) {
             uint8_t adr[4] = {0}, kom[4] = {0};
             if(!flipper_format_read_string(ff, "protocol", s)) break;
             InfraredProtocol p = infrared_get_protocol_by_name(furi_string_get_cstr(s));
-            if(!flipper_format_read_hex(ff, "address", adr, 4) || !flipper_format_read_hex(ff, "command", kom, 4))
+            if(!flipper_format_read_hex(ff, "address", adr, 4) ||
+               !flipper_format_read_hex(ff, "command", kom, 4))
                 break;
             if(!infrared_is_protocol_valid(p)) continue;
             t->proto = p;
@@ -1521,7 +1578,8 @@ static void fav_cb(void* ctx, InputType tur, uint32_t idx) {
 
 /* favorites.txt icindeki .ir dosyalarini listeler */
 static void fav_ac(App* a) {
-    for(uint8_t i = 0; i < a->fav_say; i++) furi_string_free(a->fav_yol[i]);
+    for(uint8_t i = 0; i < a->fav_say; i++)
+        furi_string_free(a->fav_yol[i]);
     a->fav_say = 0;
     submenu_reset(a->fav_menu);
     submenu_set_header(a->fav_menu, Y(Y_FAV_MENU));
@@ -1529,7 +1587,8 @@ static void fav_ac(App* a) {
     FuriString* satir = furi_string_alloc();
     if(storage_file_open(f, FAV_YOL, FSAM_READ, FSOM_OPEN_EXISTING)) {
         while(a->fav_say < FAV_MAX && fav_satir_oku(f, satir)) {
-            if(!furi_string_end_with_str(satir, ".ir") || !storage_file_exists(a->storage, furi_string_get_cstr(satir)))
+            if(!furi_string_end_with_str(satir, ".ir") ||
+               !storage_file_exists(a->storage, furi_string_get_cstr(satir)))
                 continue;
             a->fav_yol[a->fav_say] = furi_string_alloc_set(satir);
             const char* y = furi_string_get_cstr(satir);
@@ -1566,7 +1625,8 @@ typedef enum {
 /* .ir dosyasinin adini degistirir ve favori satirini gunceller; satir yazilamazsa dosya eski adina doner */
 static FavAdSonuc fav_adlandir(App* a, uint8_t idx, char* ad) {
     size_t k = strlen(ad);
-    while(k && (ad[k - 1] == ' ' || ad[k - 1] == '.')) ad[--k] = 0; /* FAT sondaki bosluk/noktayi atar */
+    while(k && (ad[k - 1] == ' ' || ad[k - 1] == '.'))
+        ad[--k] = 0; /* FAT sondaki bosluk/noktayi atar */
     if(!k) return FavAdHata;
     const char* eski = furi_string_get_cstr(a->fav_yol[idx]);
     const char* son = strrchr(eski, '/');
@@ -1582,7 +1642,8 @@ static FavAdSonuc fav_adlandir(App* a, uint8_t idx, char* ad) {
         /* yalniz buyuk/kucuk harf: FAT'ta ayni dosyadir, ara adla iki adimda */
         FuriString* ara = furi_string_alloc_printf("%s.tmp", eski);
         const char* g = furi_string_get_cstr(ara);
-        if(!storage_common_exists(a->storage, g) && storage_common_rename(a->storage, eski, g) == FSE_OK) {
+        if(!storage_common_exists(a->storage, g) &&
+           storage_common_rename(a->storage, eski, g) == FSE_OK) {
             if(storage_common_rename(a->storage, g, y) != FSE_OK)
                 storage_common_rename(a->storage, g, eski);
             else if(fav_degistir(a, eski, y))
@@ -1608,7 +1669,8 @@ static void fav_ad_cb(void* ctx) {
     FavAdSonuc r = fav_adlandir(a, a->fav_sec, a->fav_ad);
     notification_message(a->notif, r == FavAdTamam ? &sequence_success : &sequence_error);
     if(r != FavAdTamam) {
-        text_input_set_header_text(a->fav_ad_giris, Y(r == FavAdVar ? Y_FAV_AD_VAR : Y_FAV_AD_HATA));
+        text_input_set_header_text(
+            a->fav_ad_giris, Y(r == FavAdVar ? Y_FAV_AD_VAR : Y_FAV_AD_HATA));
         return; /* giris ekraninda kal */
     }
     uint8_t sec = a->fav_sec;
@@ -1625,7 +1687,8 @@ static void fav_islem_cb(void* ctx, uint32_t idx) {
     }
     fav_kisa_ad(a, a->fav_sec, a->fav_ad, sizeof(a->fav_ad));
     text_input_set_header_text(a->fav_ad_giris, Y(Y_FAV_YENI_AD));
-    text_input_set_result_callback(a->fav_ad_giris, fav_ad_cb, a, a->fav_ad, sizeof(a->fav_ad), false);
+    text_input_set_result_callback(
+        a->fav_ad_giris, fav_ad_cb, a, a->fav_ad, sizeof(a->fav_ad), false);
     view_dispatcher_switch_to_view(a->vd, VFavAd);
 }
 
@@ -1660,7 +1723,8 @@ static void fav_sor_cb(DialogExResult r, void* ctx) {
         notification_message(a->notif, ok ? &sequence_success : &sequence_error);
         uint8_t sec = a->fav_sec;
         fav_ac(a);
-        if(a->fav_say) submenu_set_selected_item(a->fav_menu, sec < a->fav_say ? sec : a->fav_say - 1);
+        if(a->fav_say)
+            submenu_set_selected_item(a->fav_menu, sec < a->fav_say ? sec : a->fav_say - 1);
     } else if(r == DialogExResultLeft) {
         view_dispatcher_switch_to_view(a->vd, VFav);
     }
@@ -1742,7 +1806,8 @@ static uint8_t bag_dosya_ac(App* a, const UirCerceve* f) {
     uint8_t j = 0;
     for(uint8_t i = 0; i < f->yuk[0] && j < 32; i++) {
         char c = (char)f->yuk[1 + i];
-        if((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_' || c == '-')
+        if((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') ||
+           c == '_' || c == '-')
             ad[j++] = c;
     }
     ad[j] = 0;
@@ -1753,7 +1818,8 @@ static uint8_t bag_dosya_ac(App* a, const UirCerceve* f) {
     for(int n = 2; storage_file_exists(a->storage, furi_string_get_cstr(yol)) && n < 100; n++)
         furi_string_printf(yol, "%s/%s_%d.ir", KAYIT_DIZIN, ad, n);
     a->bag_dosya = storage_file_alloc(a->storage);
-    bool ok = storage_file_open(a->bag_dosya, furi_string_get_cstr(yol), FSAM_WRITE, FSOM_CREATE_NEW);
+    bool ok =
+        storage_file_open(a->bag_dosya, furi_string_get_cstr(yol), FSAM_WRITE, FSOM_CREATE_NEW);
     if(!ok) {
         furi_string_free(yol);
         storage_file_free(a->bag_dosya);
@@ -1796,7 +1862,8 @@ static void bag_db_bilgi(App* a, const UirCerceve* f) {
                 storage_file_seek(fl, 0, true);
                 uint32_t crc = 0;
                 size_t r;
-                while((r = storage_file_read(fl, buf, 1024)) > 0) crc = uir_crc32(crc, buf, r);
+                while((r = storage_file_read(fl, buf, 1024)) > 0)
+                    crc = uir_crc32(crc, buf, r);
                 a->db_crc[k] = crc;
                 a->db_crc_var[k] = true;
             }
@@ -1835,7 +1902,8 @@ static bool bag_db_oku(App* a, const UirCerceve* f) {
     uint8_t* y = malloc(UIR_PROTO_YUK_MAX);
     uir_yaz_u32(y, ofs);
     size_t r = 0;
-    if(storage_file_seek(a->db_okuyucu, ofs, true)) r = storage_file_read(a->db_okuyucu, y + 4, istek);
+    if(storage_file_seek(a->db_okuyucu, ofs, true))
+        r = storage_file_read(a->db_okuyucu, y + 4, istek);
     bag_yanit(a, UirMsgDbData, f->id, y, (uint16_t)(4 + r));
     free(y);
     a->bag_sayac++;
@@ -1864,7 +1932,8 @@ static bool bag_cihaz_tanidik(App* a, const uint8_t* belirtec) {
     bool var = false;
     for(uint8_t i = 0; i < n; i++) {
         uint8_t fark = 0;
-        for(uint8_t j = 0; j < UIR_BELIRTEC_BOY; j++) fark |= t[i * CIHAZ_KAYIT + j] ^ belirtec[j];
+        for(uint8_t j = 0; j < UIR_BELIRTEC_BOY; j++)
+            fark |= t[i * CIHAZ_KAYIT + j] ^ belirtec[j];
         if(!fark) var = true;
     }
     free(t);
@@ -1914,7 +1983,8 @@ static uint8_t bag_kimlik(App* a, const UirCerceve* f, uint8_t* yeni, bool* yeni
             ad[k] = 0;
             if(!k) strlcpy(ad, "?", sizeof(ad));
             memcpy(belirtec, f->yuk + 1 + l, UIR_BELIRTEC_BOY);
-            for(uint8_t i = 0; i < UIR_BELIRTEC_BOY; i++) dolu |= belirtec[i] != 0;
+            for(uint8_t i = 0; i < UIR_BELIRTEC_BOY; i++)
+                dolu |= belirtec[i] != 0;
         }
     }
     bool tanidik = dolu && bag_cihaz_tanidik(a, belirtec);
@@ -1937,7 +2007,12 @@ static uint8_t bag_kimlik(App* a, const UirCerceve* f, uint8_t* yeni, bool* yeni
     if(o == BagOnayKabul) {
         if(v3 && bag_cihaz_ekle(a, ad, yeni)) *yeni_var = true;
         with_view_model(
-            a->v_bag, BagModel * m, { if(m->onay == BagOnayKabul) m->onay = BagOnayli; }, true);
+            a->v_bag,
+            BagModel * m,
+            {
+                if(m->onay == BagOnayKabul) m->onay = BagOnayli;
+            },
+            true);
         o = BagOnayli;
     }
     return o == BagOnayli ? UirOnayVerildi : o == BagOnayRed ? UirOnayReddedildi : UirOnayBekliyor;
@@ -1971,7 +2046,8 @@ static void bag_isle(App* a, const UirCerceve* f) {
         memcpy(y + n, surum, strlen(surum));
         n += strlen(surum);
         uint8_t l = 0;
-        while(l < 20 && cihaz[l]) l++;
+        while(l < 20 && cihaz[l])
+            l++;
         y[n++] = l;
         memcpy(y + n, cihaz, l);
         n += l;
@@ -2007,7 +2083,8 @@ static void bag_isle(App* a, const UirCerceve* f) {
         size_t tekrar = infrared_get_protocol_min_repeat_count(p);
         infrared_send(&m, tekrar < 1 ? 1 : (int)tekrar);
         notification_message(a->notif, &sequence_blink_magenta_10);
-        snprintf(son, sizeof(son), "%s %lX/%lX", pr, (unsigned long)m.address, (unsigned long)m.command);
+        snprintf(
+            son, sizeof(son), "%s %lX/%lX", pr, (unsigned long)m.address, (unsigned long)m.command);
         break;
     }
     case UirMsgSendRaw: {
@@ -2034,7 +2111,8 @@ static void bag_isle(App* a, const UirCerceve* f) {
             durum = UirDurumBozukArguman;
             break;
         }
-        for(uint16_t i = 0; i < k; i++) a->bag_ham[ofs + i] = uir_u16(f->yuk + 9 + 2 * i);
+        for(uint16_t i = 0; i < k; i++)
+            a->bag_ham[ofs + i] = uir_u16(f->yuk + 9 + 2 * i);
         a->bag_ham_say = ofs + k;
         if(a->bag_ham_say == top) {
             if(a->bag_rx) {
@@ -2086,7 +2164,8 @@ static void bag_isle(App* a, const UirCerceve* f) {
         const char* ad = strrchr(y, '/');
         ad = ad ? ad + 1 : y;
         uint8_t l = 0;
-        while(l < 40 && ad[l]) l++;
+        while(l < 40 && ad[l])
+            l++;
         uint8_t yk[44] = {f->tur, durum, l};
         memcpy(yk + 3, ad, l);
         bag_yanit(a, UirMsgResult, f->id, yk, (uint16_t)(3 + l));
@@ -2182,7 +2261,8 @@ static void bag_ac(App* a) {
         with_view_model(a->v_bag, BagModel * m, { m->durum = 255; }, true);
         return;
     }
-    with_view_model(a->v_bag, BagModel * m, { strlcpy(m->ad, uir_ble_ad(a->ble), sizeof(m->ad)); }, true);
+    with_view_model(
+        a->v_bag, BagModel * m, { strlcpy(m->ad, uir_ble_ad(a->ble), sizeof(m->ad)); }, true);
     a->bag_calis = true;
     a->bag_is = furi_thread_alloc_ex("UniIrBag", 4 * 1024, bag_dongu, a);
     furi_thread_start(a->bag_is);
@@ -2243,10 +2323,10 @@ static void bag_ciz(Canvas* c, void* model) {
         c,
         0,
         38,
-        m->durum == 255             ? Y(Y_BAG_HATA) :
-        m->durum == UirBleBagli     ? Y(Y_BAG_BAGLI) :
-        m->durum == UirBleBekliyor  ? Y(Y_BAG_BEKLIYOR) :
-                                      Y(Y_BAG_KAPALI));
+        m->durum == 255            ? Y(Y_BAG_HATA) :
+        m->durum == UirBleBagli    ? Y(Y_BAG_BAGLI) :
+        m->durum == UirBleBekliyor ? Y(Y_BAG_BEKLIYOR) :
+                                     Y(Y_BAG_KAPALI));
     canvas_set_font(c, FontSecondary);
     snprintf(s, sizeof(s), Y(Y_BAG_SAYAC), (unsigned long)m->sayac);
     canvas_draw_str(c, 0, 49, s);
@@ -2264,7 +2344,8 @@ static bool bag_giris(InputEvent* e, void* ctx) {
             {
                 soru = m->onay == BagOnaySoruluyor;
                 if(soru && e->key == InputKeyRight) m->onay = BagOnayKabul;
-                if(soru && (e->key == InputKeyLeft || e->key == InputKeyBack)) m->onay = BagOnayRed;
+                if(soru && (e->key == InputKeyLeft || e->key == InputKeyBack))
+                    m->onay = BagOnayRed;
             },
             true);
         if(soru) return true;
@@ -2286,8 +2367,8 @@ static bool bag_giris(InputEvent* e, void* ctx) {
 static uint8_t ayar_oku(App* a, const char* yol, uint8_t ust, uint8_t vars) {
     File* f = storage_file_alloc(a->storage);
     uint8_t d = vars;
-    if(!storage_file_open(f, yol, FSAM_READ, FSOM_OPEN_EXISTING) || storage_file_read(f, &d, 1) != 1 ||
-       d >= ust)
+    if(!storage_file_open(f, yol, FSAM_READ, FSOM_OPEN_EXISTING) ||
+       storage_file_read(f, &d, 1) != 1 || d >= ust)
         d = vars;
     storage_file_close(f);
     storage_file_free(f);
@@ -2465,7 +2546,8 @@ int32_t uni_ir_app(void* p) {
     furi_thread_join(a->tx);
     furi_thread_free(a->tx);
     TxIs kalan;
-    while(furi_message_queue_get(a->tx_q, &kalan, 0) == FuriStatusOk) free(kalan.sure);
+    while(furi_message_queue_get(a->tx_q, &kalan, 0) == FuriStatusOk)
+        free(kalan.sure);
 
     view_dispatcher_remove_view(a->vd, VMenu);
     view_dispatcher_remove_view(a->vd, VMarka);
@@ -2487,7 +2569,8 @@ int32_t uni_ir_app(void* p) {
     dialog_ex_free(a->fav_sor);
     submenu_free(a->fav_islem);
     text_input_free(a->fav_ad_giris);
-    for(uint8_t i = 0; i < a->fav_say; i++) furi_string_free(a->fav_yol[i]);
+    for(uint8_t i = 0; i < a->fav_say; i++)
+        furi_string_free(a->fav_yol[i]);
     tuslari_temizle(a);
     furi_string_free(a->kayit_yol);
     furi_string_free(a->bag_dosya_yol);

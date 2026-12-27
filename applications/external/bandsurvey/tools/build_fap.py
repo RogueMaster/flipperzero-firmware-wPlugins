@@ -21,7 +21,9 @@ SOURCE_DIR = Path(__file__).resolve().parents[1] / "device"
 
 
 def run(args, *, capture=False):
-    return subprocess.run(args, check=True, text=True, stdout=subprocess.PIPE if capture else None).stdout
+    return subprocess.run(
+        args, check=True, text=True, stdout=subprocess.PIPE if capture else None
+    ).stdout
 
 
 def sdk_options(sdk):
@@ -29,14 +31,22 @@ def sdk_options(sdk):
         options = json.load(stream)
     if int(options["hardware"]) != HARDWARE:
         raise ValueError(f"SDK hardware must be F{HARDWARE}")
-    symbol_file = Path(options["sdk_symbols"].replace(options["sdk_path_subst"], str(sdk)))
+    symbol_file = Path(
+        options["sdk_symbols"].replace(options["sdk_path_subst"], str(sdk))
+    )
     with symbol_file.open(newline="", encoding="utf-8") as stream:
         rows = list(csv.DictReader(stream))
-    versions = [row["name"] for row in rows if row["entry"] == "Version" and row["status"] == "+"]
+    versions = [
+        row["name"]
+        for row in rows
+        if row["entry"] == "Version" and row["status"] == "+"
+    ]
     if versions != [API_VERSION]:
         raise ValueError(f"SDK API must be {API_VERSION}, found {versions}")
     exports = {
-        row["name"] for row in rows if row["entry"] in {"Function", "Variable"} and row["status"] == "+"
+        row["name"]
+        for row in rows
+        if row["entry"] in {"Function", "Variable"} and row["status"] == "+"
     }
     return options, exports
 
@@ -53,7 +63,7 @@ def icon_data(path):
         offset += 8
         if size + 4 > len(png) - offset:
             raise ValueError("Truncated PNG icon chunk")
-        data = png[offset:offset + size]
+        data = png[offset : offset + size]
         crc = struct.unpack_from(">I", png, offset + size)[0]
         if zlib.crc32(tag + data) != crc:
             raise ValueError("Invalid PNG icon checksum")
@@ -71,7 +81,7 @@ def icon_data(path):
     # Flipper's raw icon encoding starts with 0 and packs black XBM pixels LSB-first.
     icon = bytearray([0])
     for y in range(10):
-        row = int.from_bytes(pixels[y * 3 + 1:y * 3 + 3], "big")
+        row = int.from_bytes(pixels[y * 3 + 1 : y * 3 + 3], "big")
         bits = sum(1 << x for x in range(10) if not row & (1 << (15 - x)))
         icon.extend(bits.to_bytes(2, "little"))
     return bytes(icon)
@@ -79,7 +89,10 @@ def icon_data(path):
 
 def build(sdk, toolchain, output, abort_before_marker, newlib):
     options, exports = sdk_options(sdk)
-    tools = {name: toolchain / f"arm-none-eabi-{name}" for name in ("gcc", "objcopy", "nm", "readelf")}
+    tools = {
+        name: toolchain / f"arm-none-eabi-{name}"
+        for name in ("gcc", "objcopy", "nm", "readelf")
+    }
     for tool in tools.values():
         if not tool.is_file():
             raise ValueError(f"Toolchain program is missing: {tool}")
@@ -119,7 +132,9 @@ def build(sdk, toolchain, output, abort_before_marker, newlib):
 
     elf = output / "bandsurvey.elf"
     # This C application resolves C library calls through the firmware API.
-    linker_flags = [flag for flag in flags("linker_args") if flag != "-specs=nano.specs"]
+    linker_flags = [
+        flag for flag in flags("linker_args") if flag != "-specs=nano.specs"
+    ]
     run([tools["gcc"], *linker_flags, *objects, "-lgcc", "-o", elf])
 
     major, minor = (int(field) for field in API_VERSION.split("."))
@@ -139,13 +154,21 @@ def build(sdk, toolchain, output, abort_before_marker, newlib):
     metadata_file = output / "fapmeta.bin"
     metadata_file.write_bytes(metadata)
     candidate = output / "bandsurvey.unchecked"
-    run([
-        tools["objcopy"],
-        "--remove-section", ".ARM.attributes",
-        "--add-section", f".fapmeta={metadata_file}",
-        "--set-section-flags", ".fapmeta=contents,noload,readonly,data",
-        "--strip-debug", "--strip-unneeded", elf, candidate,
-    ])
+    run(
+        [
+            tools["objcopy"],
+            "--remove-section",
+            ".ARM.attributes",
+            "--add-section",
+            f".fapmeta={metadata_file}",
+            "--set-section-flags",
+            ".fapmeta=contents,noload,readonly,data",
+            "--strip-debug",
+            "--strip-unneeded",
+            elf,
+            candidate,
+        ]
+    )
 
     # The compact ELF should contain only imports present in the enabled SDK API.
     nm = run([tools["nm"], "-u", "-P", candidate], capture=True)
@@ -154,46 +177,91 @@ def build(sdk, toolchain, output, abort_before_marker, newlib):
     if unsupported:
         raise ValueError("Unsupported SDK imports: " + ", ".join(sorted(unsupported)))
     transmit = {
-        name for name in imports
-        if "subghz" in name and ("_tx" in name or "_transmitter" in name or name.endswith("_write_packet"))
+        name
+        for name in imports
+        if "subghz" in name
+        and ("_tx" in name or "_transmitter" in name or name.endswith("_write_packet"))
     }
     if transmit:
         raise ValueError("Transmit API imports: " + ", ".join(sorted(transmit)))
     imports_file = output / "imports.txt"
     imports_file.write_text("\n".join(sorted(imports)) + "\n", encoding="utf-8")
     header = candidate.read_bytes()[:52]
-    if header[:7] != b"\x7fELF\x01\x01\x01" or struct.unpack_from("<HH", header, 16) != (1, 40):
+    if header[:7] != b"\x7fELF\x01\x01\x01" or struct.unpack_from(
+        "<HH", header, 16
+    ) != (1, 40):
         raise ValueError("Expected a relocatable, little-endian, 32-bit ARM ELF")
     entry = struct.unpack_from("<I", header, 24)[0]
     if not entry & 1:
         raise ValueError("Expected a Thumb entry point")
     sections = output / "sections.txt"
-    sections.write_text(run([tools["readelf"], "-hSWr", candidate], capture=True), encoding="utf-8")
+    sections.write_text(
+        run([tools["readelf"], "-hSWr", candidate], capture=True), encoding="utf-8"
+    )
     actual_metadata = output / "fapmeta.check.bin"
-    run([tools["objcopy"], "--dump-section", f".fapmeta={actual_metadata}", candidate, output / "metadata_check.elf"])
+    run(
+        [
+            tools["objcopy"],
+            "--dump-section",
+            f".fapmeta={actual_metadata}",
+            candidate,
+            output / "metadata_check.elf",
+        ]
+    )
     if actual_metadata.read_bytes() != metadata:
         raise ValueError("FAP metadata section differs from the expected bytes")
 
-    fap = output / ("bandsurvey_abort_test.fap" if abort_before_marker else "bandsurvey.fap")
+    fap = output / (
+        "bandsurvey_abort_test.fap" if abort_before_marker else "bandsurvey.fap"
+    )
     candidate.rename(fap)
-    print(f"F7 API {API_VERSION}: {len(imports)} enabled imports, {fap.stat().st_size} bytes")
+    print(
+        f"F7 API {API_VERSION}: {len(imports)} enabled imports, {fap.stat().st_size} bytes"
+    )
     print(fap)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--sdk", required=True, type=Path, help="SDK headers directory containing sdk.opts")
-    parser.add_argument("--toolchain", required=True, type=Path, help="directory containing arm-none-eabi tools")
+    parser.add_argument(
+        "--sdk",
+        required=True,
+        type=Path,
+        help="SDK headers directory containing sdk.opts",
+    )
+    parser.add_argument(
+        "--toolchain",
+        required=True,
+        type=Path,
+        help="directory containing arm-none-eabi tools",
+    )
     parser.add_argument("--out", required=True, type=Path, help="new output directory")
-    parser.add_argument("--newlib", type=Path, help="newlib header directory if separate from the compiler")
-    parser.add_argument("--abort-before-marker", action="store_true", help="build the controlled interruption variant")
+    parser.add_argument(
+        "--newlib",
+        type=Path,
+        help="newlib header directory if separate from the compiler",
+    )
+    parser.add_argument(
+        "--abort-before-marker",
+        action="store_true",
+        help="build the controlled interruption variant",
+    )
     args = parser.parse_args()
     try:
         build(
-            args.sdk.resolve(), args.toolchain.resolve(), args.out.resolve(),
-            args.abort_before_marker, args.newlib.resolve() if args.newlib else None,
+            args.sdk.resolve(),
+            args.toolchain.resolve(),
+            args.out.resolve(),
+            args.abort_before_marker,
+            args.newlib.resolve() if args.newlib else None,
         )
-    except (OSError, ValueError, KeyError, zlib.error, subprocess.CalledProcessError) as error:
+    except (
+        OSError,
+        ValueError,
+        KeyError,
+        zlib.error,
+        subprocess.CalledProcessError,
+    ) as error:
         parser.exit(1, f"Build failed: {error}\n")
 
 

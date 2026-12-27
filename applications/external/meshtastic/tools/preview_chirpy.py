@@ -28,8 +28,14 @@ def parts():
 
 
 def frame(k, img, f, scale=4):
-    faces = {"stand": "chirpy_body", "blink": "chirpy_body_blink", "happy": "chirpy_body_happy",
-             "down": "chirpy_body_down", "left": "chirpy_body_left", "right": "chirpy_body_right"}
+    faces = {
+        "stand": "chirpy_body",
+        "blink": "chirpy_body_blink",
+        "happy": "chirpy_body_happy",
+        "down": "chirpy_body_down",
+        "left": "chirpy_body_left",
+        "right": "chirpy_body_right",
+    }
     im = Image.new("1", (52, 64), 1)
     d = ImageDraw.Draw(im)
     x0, y0 = 5, 5
@@ -40,20 +46,37 @@ def frame(k, img, f, scale=4):
         mask = Image.eval(src, lambda v: 255 - v).convert("1")
         im.paste(0, (x0 + x, y0 + y), mask)
 
-    paste("chirpy_antenna", k["ANTENNA_X"] + f["ant"][0], k["ANTENNA_Y"] + f["ant"][1] + by)
+    paste(
+        "chirpy_antenna",
+        k["ANTENNA_X"] + f["ant"][0],
+        k["ANTENNA_Y"] + f["ant"][1] + by,
+    )
     paste(faces[f["face"]], k["BODY_X"], k["BODY_Y"] + by)
-    paste("chirpy_hand_left", k["HAND_LEFT_X"] + f["lh"][0], k["HAND_LEFT_Y"] + f["lh"][1] + by)
-    paste("chirpy_hand_right", k["HAND_RIGHT_X"] + f["rh"][0], k["HAND_RIGHT_Y"] + f["rh"][1] + by)
+    paste(
+        "chirpy_hand_left",
+        k["HAND_LEFT_X"] + f["lh"][0],
+        k["HAND_LEFT_Y"] + f["lh"][1] + by,
+    )
+    paste(
+        "chirpy_hand_right",
+        k["HAND_RIGHT_X"] + f["rh"][0],
+        k["HAND_RIGHT_Y"] + f["rh"][1] + by,
+    )
     hip_y = k["BODY_BOTTOM"] + 1 + by
-    for side, hip, foot, toe in (("l", k["HIP_LEFT"], f["lf"], k["FOOT_LEFT_X"]),
-                                 ("r", k["HIP_RIGHT"], f["rf"], k["FOOT_RIGHT_X"])):
+    for side, hip, foot, toe in (
+        ("l", k["HIP_LEFT"], f["lf"], k["FOOT_LEFT_X"]),
+        ("r", k["HIP_RIGHT"], f["rf"], k["FOOT_RIGHT_X"]),
+    ):
         fx, fy = hip + foot[0], k["FEET_Y"] + foot[1]
         for dx in (0, 1):
             d.line((x0 + hip + dx, y0 + hip_y, x0 + fx + dx, y0 + fy), fill=0)
         a, b = (toe + foot[0], fx + 1) if side == "l" else (fx, toe + foot[0])
         d.line((x0 + a, y0 + fy, x0 + b, y0 + fy), fill=0)
-    return im.convert("L").point(lambda v: 50 if v == 0 else 205).resize(
-        (52 * scale, 64 * scale), Image.NEAREST)
+    return (
+        im.convert("L")
+        .point(lambda v: 50 if v == 0 else 205)
+        .resize((52 * scale, 64 * scale), Image.NEAREST)
+    )
 
 
 def main() -> int:
@@ -72,7 +95,9 @@ def main() -> int:
             sheet.paste(tile, (i * (w + 8), 20))
             d.text((i * (w + 8) + 4, 4), name, fill=0)
         frames.append(sheet.convert("P"))
-    frames[0].save(sys.argv[1], save_all=True, append_images=frames[1:], duration=200, loop=0)
+    frames[0].save(
+        sys.argv[1], save_all=True, append_images=frames[1:], duration=200, loop=0
+    )
     return 0
 
 

@@ -25,8 +25,22 @@ static bool date_is(uint32_t wallclock, const char* expected) {
 static CepasCard sample_card(void) {
     static const uint8_t can[8] = {0x10, 0x00, 0x56, 0x78, 0x90, 0x12, 0x34, 0x56};
     static const uint8_t txn[CEPAS_TXN_SIZE] = {
-        0x30, 0xFF, 0xFF, 0x61, 0x3A, 0x1A, 0xC1, 0xF8,
-        'J', 'U', 'R', '-', 'O', 'R', 'C', ' ',
+        0x30,
+        0xFF,
+        0xFF,
+        0x61,
+        0x3A,
+        0x1A,
+        0xC1,
+        0xF8,
+        'J',
+        'U',
+        'R',
+        '-',
+        'O',
+        'R',
+        'C',
+        ' ',
     };
     CepasCard card = {.uid = {0x01, 0x02, 0x03, 0x04}, .uid_len = 4};
     card.raw_purse_len = 62;

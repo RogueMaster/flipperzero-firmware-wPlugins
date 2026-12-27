@@ -38,71 +38,147 @@ from PIL import Image
 
 HEIGHT = 58
 OVERSAMPLE = 12
-THIN, SOLID, DENSE = 0.07, 0.5, 0.30  # ink share for a stroke / inside a fill; what a fill is
+THIN, SOLID, DENSE = (
+    0.07,
+    0.5,
+    0.30,
+)  # ink share for a stroke / inside a fill; what a fill is
 
 
 def mt_keyframes() -> dict:
     """Chirpy's animations, a frame each 200 ms: what moves where, from where it stands."""
 
     def f(face="stand", body=0, lh=(0, 0), rh=(0, 0), lf=(0, 0), rf=(0, 0), ant=(0, 0)):
-        return {"face": face, "body": body, "lh": lh, "rh": rh, "lf": lf, "rf": rf, "ant": ant}
+        return {
+            "face": face,
+            "body": body,
+            "lh": lh,
+            "rh": rh,
+            "lf": lf,
+            "rf": rf,
+            "ant": ant,
+        }
 
     content = (
         # breathing, an antenna that sways
-        [f(), f(), f(body=1), f(body=1, ant=(1, 0)), f(body=1), f()] +
-        [f(face="blink")] +
+        [f(), f(), f(body=1), f(body=1, ant=(1, 0)), f(body=1), f()]
+        + [f(face="blink")]
+        +
         # a wave: the right hand up, side to side, and down
-        [f(rh=(1, -4)), f(rh=(1, -9)), f(rh=(3, -10)), f(rh=(0, -10)), f(rh=(3, -10)),
-         f(rh=(0, -10)), f(rh=(1, -6)), f()] +
+        [
+            f(rh=(1, -4)),
+            f(rh=(1, -9)),
+            f(rh=(3, -10)),
+            f(rh=(0, -10)),
+            f(rh=(3, -10)),
+            f(rh=(0, -10)),
+            f(rh=(1, -6)),
+            f(),
+        ]
+        +
         # tapping a foot
-        [f(rf=(1, -2)), f(), f(rf=(1, -2)), f(), f(rf=(1, -2)), f()] +
+        [f(rf=(1, -2)), f(), f(rf=(1, -2)), f(), f(rf=(1, -2)), f()]
+        +
         # looking about
-        [f(face="left", ant=(-1, 0)), f(face="left", ant=(-1, 0)), f(face="left"),
-         f(), f(face="right", ant=(1, 0)), f(face="right", ant=(1, 0)), f(face="right"),
-         f(), f(face="blink"), f()]
+        [
+            f(face="left", ant=(-1, 0)),
+            f(face="left", ant=(-1, 0)),
+            f(face="left"),
+            f(),
+            f(face="right", ant=(1, 0)),
+            f(face="right", ant=(1, 0)),
+            f(face="right"),
+            f(),
+            f(face="blink"),
+            f(),
+        ]
     )
     excited = (
         # a happy hop with both arms up, then a little wiggle, at an easy pace
-        [f(face="happy", body=1, lf=(0, 0), rf=(0, 0)),
-         f(face="happy", body=-3, lh=(-1, -8), rh=(1, -9), lf=(1, -3), rf=(-1, -3)),
-         f(face="happy", body=-4, lh=(-1, -10), rh=(1, -11), lf=(1, -4), rf=(-1, -4), ant=(0, -1)),
-         f(face="happy", body=-3, lh=(-1, -8), rh=(1, -9), lf=(1, -3), rf=(-1, -3)),
-         f(face="happy", body=1),
-         f(face="happy")] +
-        [f(face="happy", lh=(0, -6), rh=(0, -7), ant=(-1, 0)),
-         f(face="happy", lh=(1, -7), rh=(-1, -6), ant=(1, 0)),
-         f(face="happy", lh=(0, -6), rh=(0, -7), ant=(-1, 0)),
-         f(face="happy", lh=(1, -7), rh=(-1, -6), ant=(1, 0)),
-         f(face="happy"), f(face="blink"), f(face="happy"), f(face="happy")]
+        [
+            f(face="happy", body=1, lf=(0, 0), rf=(0, 0)),
+            f(face="happy", body=-3, lh=(-1, -8), rh=(1, -9), lf=(1, -3), rf=(-1, -3)),
+            f(
+                face="happy",
+                body=-4,
+                lh=(-1, -10),
+                rh=(1, -11),
+                lf=(1, -4),
+                rf=(-1, -4),
+                ant=(0, -1),
+            ),
+            f(face="happy", body=-3, lh=(-1, -8), rh=(1, -9), lf=(1, -3), rf=(-1, -3)),
+            f(face="happy", body=1),
+            f(face="happy"),
+        ]
+        + [
+            f(face="happy", lh=(0, -6), rh=(0, -7), ant=(-1, 0)),
+            f(face="happy", lh=(1, -7), rh=(-1, -6), ant=(1, 0)),
+            f(face="happy", lh=(0, -6), rh=(0, -7), ant=(-1, 0)),
+            f(face="happy", lh=(1, -7), rh=(-1, -6), ant=(1, 0)),
+            f(face="happy"),
+            f(face="blink"),
+            f(face="happy"),
+            f(face="happy"),
+        ]
     )
     asleep = []
-    for breath in (3, 3, 3, 4, 4, 4, 4, 3):  # slumped, breathing slowly, arms hanging, antenna drooping
-        asleep.append(f(face="blink", body=breath, lh=(1, 5 + breath // 4), rh=(-1, 4 + breath // 4),
-                        ant=(2, 2)))
+    for breath in (
+        3,
+        3,
+        3,
+        4,
+        4,
+        4,
+        4,
+        3,
+    ):  # slumped, breathing slowly, arms hanging, antenna drooping
+        asleep.append(
+            f(
+                face="blink",
+                body=breath,
+                lh=(1, 5 + breath // 4),
+                rh=(-1, 4 + breath // 4),
+                ant=(2, 2),
+            )
+        )
     sulking = (
         # head down, arms hanging, scuffing a foot at the ground
-        [f(face="down", body=1, lh=(1, 5), rh=(-1, 4)),
-         f(face="down", body=1, lh=(1, 5), rh=(-1, 4), rf=(2, -1)),
-         f(face="down", body=1, lh=(1, 5), rh=(-1, 4), rf=(3, 0)),
-         f(face="down", body=1, lh=(1, 5), rh=(-1, 4)),
-         f(face="down", body=1, lh=(1, 5), rh=(-1, 4)),
-         f(face="down", body=1, lh=(1, 5), rh=(-1, 4)),
-         f(face="down", body=1, lh=(1, 5), rh=(-1, 4), rf=(2, -1)),
-         f(face="down", body=1, lh=(1, 5), rh=(-1, 4), rf=(3, 0)),
-         f(face="down", body=1, lh=(1, 5), rh=(-1, 4)),
-         f(face="blink", body=1, lh=(1, 5), rh=(-1, 4)),
-         f(face="down", body=1, lh=(1, 5), rh=(-1, 4)),
-         f(face="down", body=1, lh=(1, 5), rh=(-1, 4))]
+        [
+            f(face="down", body=1, lh=(1, 5), rh=(-1, 4)),
+            f(face="down", body=1, lh=(1, 5), rh=(-1, 4), rf=(2, -1)),
+            f(face="down", body=1, lh=(1, 5), rh=(-1, 4), rf=(3, 0)),
+            f(face="down", body=1, lh=(1, 5), rh=(-1, 4)),
+            f(face="down", body=1, lh=(1, 5), rh=(-1, 4)),
+            f(face="down", body=1, lh=(1, 5), rh=(-1, 4)),
+            f(face="down", body=1, lh=(1, 5), rh=(-1, 4), rf=(2, -1)),
+            f(face="down", body=1, lh=(1, 5), rh=(-1, 4), rf=(3, 0)),
+            f(face="down", body=1, lh=(1, 5), rh=(-1, 4)),
+            f(face="blink", body=1, lh=(1, 5), rh=(-1, 4)),
+            f(face="down", body=1, lh=(1, 5), rh=(-1, 4)),
+            f(face="down", body=1, lh=(1, 5), rh=(-1, 4)),
+        ]
     )
     walking = []  # on the air: walking in place, arms swinging against the legs
     for step in range(8):
         k = (-1, 0, 1, 0, -1, 0, 1, 0)[step]
-        walking.append(f(body=0 if step % 2 else -1,
-                         lh=(0, 3 * k), rh=(0, -3 * k),
-                         lf=(0, -3) if k < 0 else (0, 0), rf=(0, -3) if k > 0 else (0, 0),
-                         ant=(-k, 0)))
-    return {"content": content, "excited": excited, "asleep": asleep, "sulking": sulking,
-            "walking": walking}
+        walking.append(
+            f(
+                body=0 if step % 2 else -1,
+                lh=(0, 3 * k),
+                rh=(0, -3 * k),
+                lf=(0, -3) if k < 0 else (0, 0),
+                rf=(0, -3) if k > 0 else (0, 0),
+                ant=(-k, 0),
+            )
+        )
+    return {
+        "content": content,
+        "excited": excited,
+        "asleep": asleep,
+        "sulking": sulking,
+        "walking": walking,
+    }
 
 
 def main() -> int:
@@ -134,7 +210,9 @@ def main() -> int:
 
     ink, body = share(dark), share(green)
     padded = np.pad(ink, 2)
-    around = sum(padded[dy : dy + h, dx : dx + w] for dy in range(5) for dx in range(5)) / 25
+    around = (
+        sum(padded[dy : dy + h, dx : dx + w] for dy in range(5) for dx in range(5)) / 25
+    )
 
     black = ((around < DENSE) & (ink >= THIN)) | ((around >= DENSE) & (ink >= SOLID))
     yy, xx = np.mgrid[0:h, 0:w]
@@ -148,12 +226,16 @@ def main() -> int:
     left, right = cols_b.min() - 1, cols_b.max() + 1
     inside = ink[top + 1 : bottom, left + 1 : right] >= 0.3
     width = right - left - 1
-    face = [r + top + 1 for r in range(inside.shape[0]) if inside[r].sum() >= 0.6 * width]
-    face_cols = np.where((ink[face[0] : face[-1] + 1, left + 1 : right] >= 0.5).mean(axis=0) >= 0.5)[0]
+    face = [
+        r + top + 1 for r in range(inside.shape[0]) if inside[r].sum() >= 0.6 * width
+    ]
+    face_cols = np.where(
+        (ink[face[0] : face[-1] + 1, left + 1 : right] >= 0.5).mean(axis=0) >= 0.5
+    )[0]
     face_left, face_right = face_cols.min() + left + 1, face_cols.max() + left + 1
-    bright = (
-        (r_ := a[..., 0].reshape(h, k, w, k).mean(axis=(1, 3))) > 200
-    ) & (a[..., 1].reshape(h, k, w, k).mean(axis=(1, 3)) > 200)
+    bright = ((r_ := a[..., 0].reshape(h, k, w, k).mean(axis=(1, 3))) > 200) & (
+        a[..., 1].reshape(h, k, w, k).mean(axis=(1, 3)) > 200
+    )
 
     for r in range(top, bottom + 1):
         for c in range(left, right + 1):
@@ -214,13 +296,17 @@ def main() -> int:
 
     if small:  # the whole of him, named for his size as the Flipper's icons are
         cut_antenna, cut_legs = shorten
-        drop = set(range(top - 1 - cut_antenna, top - 1))  # the stalk just above his head
+        drop = set(
+            range(top - 1 - cut_antenna, top - 1)
+        )  # the stalk just above his head
         drop |= set(range(bottom + 1, bottom + 1 + cut_legs))  # the legs' tops
         black = black[[r for r in range(h) if r not in drop]]
         h = black.shape[0]
         path = pathlib.Path(sys.argv[2])
         path = path.with_name(f"{path.stem}_{w}x{h}.png")
-        Image.fromarray(np.where(black, 0, 255).astype(np.uint8)).convert("1").save(path)
+        Image.fromarray(np.where(black, 0, 255).astype(np.uint8)).convert("1").save(
+            path
+        )
         print(path)
         return 0
 
@@ -252,7 +338,9 @@ def main() -> int:
             if style == "shut":  # a line low in the eye
                 for c in range(c0 - 1, c1 + 2):
                     out[eye_bottom - 1, c] = False
-            elif style == "happy":  # ^ ^: up from the eye's sides to a point, two pixels thick
+            elif (
+                style == "happy"
+            ):  # ^ ^: up from the eye's sides to a point, two pixels thick
                 for c in range(c0 - 1, c1 + 2):
                     drop = round(abs(c - mid) * 1.4)
                     out[eye_top + 1 + drop, c] = False
@@ -291,11 +379,18 @@ def main() -> int:
 
     def save(name, img):
         Image.fromarray(np.where(img, 0, 255).astype(np.uint8)).convert("1").save(
-            f"{out_dir}/{name}_{img.shape[1]}x{img.shape[0]}.png")
+            f"{out_dir}/{name}_{img.shape[1]}x{img.shape[0]}.png"
+        )
 
     body_box = black[top : bottom + 1, left : right + 1]
-    for face_name, style in (("", None), ("_blink", "shut"), ("_happy", "happy"),
-                             ("_down", "down"), ("_left", "left"), ("_right", "right")):
+    for face_name, style in (
+        ("", None),
+        ("_blink", "shut"),
+        ("_happy", "happy"),
+        ("_down", "down"),
+        ("_left", "left"),
+        ("_right", "right"),
+    ):
         img = black if style is None else with_eyes(black, style)
         save(f"chirpy_body{face_name}", img[top : bottom + 1, left : right + 1].copy())
 
@@ -304,7 +399,10 @@ def main() -> int:
         c0, c1 = cols
         sub = black[r0 : r1 + 1, c0 : c1 + 1].copy()
         rr, cc = np.where(sub)
-        return sub[rr.min() : rr.max() + 1, cc.min() : cc.max() + 1], (r0 + rr.min(), c0 + cc.min())
+        return sub[rr.min() : rr.max() + 1, cc.min() : cc.max() + 1], (
+            r0 + rr.min(),
+            c0 + cc.min(),
+        )
 
     left_hand, left_at = part((0, left - 1), (0, bottom))
     right_hand, right_at = part((right + 1, w - 1), (0, bottom))
@@ -365,7 +463,15 @@ def main() -> int:
         for f in frames:
             lines.append(
                 "    {{{}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}}},".format(
-                    faces[f["face"]], f["body"], *f["lh"], *f["rh"], *f["lf"], *f["rf"], *f["ant"]))
+                    faces[f["face"]],
+                    f["body"],
+                    *f["lh"],
+                    *f["rh"],
+                    *f["lf"],
+                    *f["rf"],
+                    *f["ant"],
+                )
+            )
         lines.append("};")
         lines.append("")
     hdr.write_text("\n".join(lines))

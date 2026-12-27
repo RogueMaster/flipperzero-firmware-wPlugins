@@ -349,8 +349,8 @@ bool playlist_prev(Playlist* pl, uint16_t* out_index) {
         return true;
     }
 
-    uint16_t prev_idx =
-        (pl->current_index > 0) ? (uint16_t)(pl->current_index - 1) : (uint16_t)(pl->count - 1);
+    uint16_t prev_idx = (pl->current_index > 0) ? (uint16_t)(pl->current_index - 1) :
+                                                  (uint16_t)(pl->count - 1);
     playlist_select_track(pl, prev_idx);
     *out_index = prev_idx;
     return true;

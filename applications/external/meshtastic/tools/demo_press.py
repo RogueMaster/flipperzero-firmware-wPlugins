@@ -27,12 +27,16 @@ from PIL import Image, ImageChops
 LCD = (0, 0, 544, 290)  # the LCD in a `flipperemu shot`, without the LED below it
 
 
-def main(flipperemu: str, device: str, key: str, hold: str = "120", timeout: str = "4") -> int:
+def main(
+    flipperemu: str, device: str, key: str, hold: str = "120", timeout: str = "4"
+) -> int:
     with tempfile.TemporaryDirectory() as tmp:
         png = os.path.join(tmp, "s.png")
 
         def lcd() -> Image.Image | None:
-            r = subprocess.run([flipperemu, "-d", device, "shot", png], capture_output=True)
+            r = subprocess.run(
+                [flipperemu, "-d", device, "shot", png], capture_output=True
+            )
             if r.returncode != 0:
                 return None
             return Image.open(png).convert("RGB").crop(LCD)
@@ -46,7 +50,9 @@ def main(flipperemu: str, device: str, key: str, hold: str = "120", timeout: str
         deadline = time.time() + float(timeout)
         while time.time() < deadline:
             now = lcd()
-            if before is None or (now is not None and ImageChops.difference(before, now).getbbox()):
+            if before is None or (
+                now is not None and ImageChops.difference(before, now).getbbox()
+            ):
                 return 0
     return 3
 

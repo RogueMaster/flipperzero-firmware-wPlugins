@@ -46,6 +46,7 @@ STATUS_APP_SYSTEM_LOCKED = 17
 
 # ---- protobuf, by hand: the few messages this needs
 
+
 def varint(n: int) -> bytes:
     out = bytearray()
     while True:
@@ -97,6 +98,7 @@ def fields(buf: bytes):
 
 # ---- the RPC session
 
+
 class Flipper:
     def __init__(self, port: str):
         self.s = serial.Serial(port, 230400, timeout=0.2)
@@ -122,7 +124,9 @@ class Flipper:
         while marker not in got and time.time() < end:
             got += self.s.read(256)
         if marker not in got:
-            raise RuntimeError(f"no {marker!r} from the Flipper's CLI (is qFlipper connected?)")
+            raise RuntimeError(
+                f"no {marker!r} from the Flipper's CLI (is qFlipper connected?)"
+            )
 
     def _read(self):
         buf = b""
@@ -158,7 +162,9 @@ class Flipper:
     def call(self, content_field: int, content: bytes = b"", wait: bool = True) -> int:
         command_id = self.next_id
         self.next_id += 1
-        msg = field_varint(MAIN_COMMAND_ID, command_id) + field_bytes(content_field, content)
+        msg = field_varint(MAIN_COMMAND_ID, command_id) + field_bytes(
+            content_field, content
+        )
         self.s.write(varint(len(msg)) + msg)
         if not wait:
             return 0
@@ -183,7 +189,9 @@ class Flipper:
         """The newest frame, once one is newer than t (a still screen sends no new one)."""
         end = time.time() + seconds
         with self.lock:
-            self.lock.wait_for(lambda: self.frame_at > t, timeout=max(0.0, end - time.time()))
+            self.lock.wait_for(
+                lambda: self.frame_at > t, timeout=max(0.0, end - time.time())
+            )
             return self.frame
 
     def close(self):
@@ -199,6 +207,7 @@ class Flipper:
 
 # ---- the picture
 
+
 def png(path: pathlib.Path, frame: bytes):
     """The 128x64 screen (8 rows a byte, low bit at the top) as qFlipper saves it."""
     w, h = 128 * SCALE, 64 * SCALE
@@ -211,16 +220,23 @@ def png(path: pathlib.Path, frame: bytes):
         rows.extend([b"\0" + bytes(line)] * SCALE)
 
     def chunk(kind: bytes, data: bytes) -> bytes:
-        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+        return (
+            struct.pack(">I", len(data))
+            + kind
+            + data
+            + struct.pack(">I", zlib.crc32(kind + data))
+        )
 
     path.write_bytes(
         b"\x89PNG\r\n\x1a\n"
         + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0))
         + chunk(b"IDAT", zlib.compress(b"".join(rows), 9))
-        + chunk(b"IEND", b""))
+        + chunk(b"IEND", b"")
+    )
 
 
 # ---- the tour
+
 
 def parse(path: pathlib.Path):
     shots = []
@@ -245,10 +261,18 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--port", required=True, help="the Flipper's USB port")
     ap.add_argument("--list", type=pathlib.Path, default=here / "screenshots.txt")
-    ap.add_argument("--out", type=pathlib.Path, default=here.parent / "screenshots" / "catalog")
-    ap.add_argument("--settle", type=float, default=1.5, help="seconds after a shot's keys")
-    ap.add_argument("--no-launch", action="store_true", help="the app is open on its home screen")
-    ap.add_argument("--only", help="save only these shots (the tour still runs in full)")
+    ap.add_argument(
+        "--out", type=pathlib.Path, default=here.parent / "screenshots" / "catalog"
+    )
+    ap.add_argument(
+        "--settle", type=float, default=1.5, help="seconds after a shot's keys"
+    )
+    ap.add_argument(
+        "--no-launch", action="store_true", help="the app is open on its home screen"
+    )
+    ap.add_argument(
+        "--only", help="save only these shots (the tour still runs in full)"
+    )
     args = ap.parse_args()
 
     shots = parse(args.list)
@@ -259,7 +283,9 @@ def main() -> int:
         if not args.no_launch:
             status = flipper.launch(APP_PATH)
             if status == STATUS_APP_SYSTEM_LOCKED:
-                raise SystemExit("an app is open on the Flipper: close it, or use --no-launch")
+                raise SystemExit(
+                    "an app is open on the Flipper: close it, or use --no-launch"
+                )
             if status != 0:
                 raise SystemExit(f"could not start {APP_PATH} (status {status})")
             print(f"started {APP_PATH}")

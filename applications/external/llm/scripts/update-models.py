@@ -57,7 +57,11 @@ def describe(changes: list[tuple[str, float | None, float | None]]) -> str:
     lines = []
     if lower:
         lines = ["> [!WARNING]", f"> Lower scores than before: {', '.join(lower)}.", ""]
-    lines += ["| Model | Score before | Score now | Points |", "| --- | --- | --- | --- |", *rows]
+    lines += [
+        "| Model | Score before | Score now | Points |",
+        "| --- | --- | --- | --- |",
+        *rows,
+    ]
     return "\n".join(lines)
 
 
@@ -90,7 +94,9 @@ def main() -> None:
 
     record = {"revision": revision, "scores": dict(sorted(scores.items()))}
     RECORD.write_text(json.dumps(record, indent=2) + "\n")
-    print(f"From [{REPOSITORY}]({HUB}/{REPOSITORY}/tree/{revision}) at `{revision[:7]}`.\n")
+    print(
+        f"From [{REPOSITORY}]({HUB}/{REPOSITORY}/tree/{revision}) at `{revision[:7]}`.\n"
+    )
     print(describe(changes))
 
 

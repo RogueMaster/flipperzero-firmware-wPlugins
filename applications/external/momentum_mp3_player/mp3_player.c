@@ -133,7 +133,8 @@ static void draw_list_view(Canvas* canvas, Mp3PlayerApp* app) {
         canvas_set_font(canvas, FontPrimary);
         canvas_draw_str_aligned(canvas, 64, 24, AlignCenter, AlignCenter, "No MP3 Files");
         canvas_set_font(canvas, FontSecondary);
-        canvas_draw_str_aligned(canvas, 64, 36, AlignCenter, AlignCenter, "Copy .mp3 to /ext/music");
+        canvas_draw_str_aligned(
+            canvas, 64, 36, AlignCenter, AlignCenter, "Copy .mp3 to /ext/music");
         canvas_draw_str_aligned(
             canvas, 64, 47, AlignCenter, AlignCenter, "Hold [>] Browse  Hold [OK] Scan");
     } else {
@@ -216,7 +217,8 @@ static void draw_player_view(Canvas* canvas, Mp3PlayerApp* app) {
     if(app->decoder) {
         mp3_decoder_get_info(app->decoder, &info);
     }
-    PlaybackState state = app->decoder ? mp3_decoder_get_state(app->decoder) : PlaybackStateStopped;
+    PlaybackState state = app->decoder ? mp3_decoder_get_state(app->decoder) :
+                                         PlaybackStateStopped;
 
     /* Inverted header bar */
     canvas_set_color(canvas, ColorBlack);
@@ -289,7 +291,8 @@ static void draw_player_view(Canvas* canvas, Mp3PlayerApp* app) {
     canvas_draw_str(canvas, 3, 36, meta);
 
     /* 5-bar mini VU meter on right side of codec line */
-    uint8_t active_bars = (state == PlaybackStatePlaying) ? (uint8_t)((info.peak_level + 15U) / 20U) : 0U;
+    uint8_t active_bars =
+        (state == PlaybackStatePlaying) ? (uint8_t)((info.peak_level + 15U) / 20U) : 0U;
     if(active_bars > 5U) active_bars = 5U;
     for(uint8_t b = 0; b < 5U; b++) {
         int32_t bx = 104 + (int32_t)b * 4;

@@ -1,7 +1,7 @@
 #include "lab.h"
 #include <stddef.h>
 #include <string.h>
-#define PI ((double)3.14159265358979323846L)
+#define PI  ((double)3.14159265358979323846L)
 #define MAX ((double)1e99L)
 const LabFormula lab_formulas[LAB_COUNT] = {
     {"Ohm: U = R*I", {"R [ohm]", "I [mA]", 0}, "V", 2},
@@ -33,52 +33,44 @@ const LabFormula lab_formulas[LAB_COUNT] = {
     {"Gain power dB", {"Pout [W]", "Pin [W]", 0}, "dB", 2},
     {"RLC critical R", {"L [mH]", "C [uF]", 0}, "ohm", 2},
 };
-CalcStatus lab_calculate(unsigned id, const double v[3], double *result) {
-    if (id >= LAB_COUNT || !v || !result)
-        return CalcSyntax;
-    for (unsigned i = 0; i < lab_formulas[id].n; i++) {
-        if (!(v[i] >= 0 && v[i] <= MAX))
-            return CalcDomain;
+CalcStatus lab_calculate(unsigned id, const double v[3], double* result) {
+    if(id >= LAB_COUNT || !v || !result) return CalcSyntax;
+    for(unsigned i = 0; i < lab_formulas[id].n; i++) {
+        if(!(v[i] >= 0 && v[i] <= MAX)) return CalcDomain;
     }
     double a = v[0], b = v[1], c = v[2], r = 0;
-    switch (id) {
+    switch(id) {
     case 0:
         r = a * b / 1000;
         break;
     case 1:
-        if (b == 0)
-            return CalcDivZero;
+        if(b == 0) return CalcDivZero;
         r = 1000 * a / b;
         break;
     case 2:
-        if (b == 0)
-            return CalcDivZero;
+        if(b == 0) return CalcDivZero;
         r = 1000 * a / b;
         break;
     case 3:
         r = a * b / 1000;
         break;
     case 4:
-        if (b + c == 0)
-            return CalcDivZero;
+        if(b + c == 0) return CalcDivZero;
         r = a * (c / (b + c));
         break;
     case 5:
-        if (a <= b || c <= 0)
-            return CalcDomain;
+        if(a <= b || c <= 0) return CalcDomain;
         r = 1000 * (a - b) / c;
         break;
     case 6:
-        if (a <= b || c <= 0)
-            return CalcDomain;
+        if(a <= b || c <= 0) return CalcDomain;
         r = (a - b) * c / 1000;
         break;
     case 7:
         r = a * b / 1000;
         break;
     case 8:
-        if (a == 0 || b == 0)
-            return CalcDivZero;
+        if(a == 0 || b == 0) return CalcDivZero;
         r = 1000000 / (2 * PI * a * b);
         break;
     case 9:
@@ -88,21 +80,18 @@ CalcStatus lab_calculate(unsigned id, const double v[3], double *result) {
         r = a + b;
         break;
     case 11:
-        if (!b)
-            return CalcDivZero;
+        if(!b) return CalcDivZero;
         r = a * a / b;
         break;
     case 12:
         r = (a / 1000) * (a / 1000) * b;
         break;
     case 13:
-        if (b == 0 || b >= a || c == 0)
-            return CalcDomain;
+        if(b == 0 || b >= a || c == 0) return CalcDomain;
         r = c * (a - b) / b;
         break;
     case 14:
-        if (b == 0 || b >= a || c == 0)
-            return CalcDomain;
+        if(b == 0 || b >= a || c == 0) return CalcDomain;
         r = c * b / (a - b);
         break;
     case 15:
@@ -112,186 +101,162 @@ CalcStatus lab_calculate(unsigned id, const double v[3], double *result) {
         r = (a == 0 || b == 0) ? 0 : (a / (a + b)) * b;
         break;
     case 17:
-        if (a == 0 || b == 0)
-            return CalcDivZero;
+        if(a == 0 || b == 0) return CalcDivZero;
         r = 1000000 / (2 * PI * a * b);
         break;
     case 18:
         r = 2 * PI * a * b / 1000;
         break;
     case 19: {
-        if (a == 0 || b == 0)
-            return CalcDivZero;
+        if(a == 0 || b == 0) return CalcDivZero;
         double q[3] = {a * b / 1000000000, 0, 0};
         ScienceResult sr = {0};
         CalcStatus s = calc_science(SciSqrt, q, &sr);
-        if (s != CalcOk)
-            return s;
-        if (sr.value[0] == 0)
-            return CalcRange;
+        if(s != CalcOk) return s;
+        if(sr.value[0] == 0) return CalcRange;
         r = 1 / (2 * PI * sr.value[0]);
         break;
     }
     case 20:
-        if (b == 0 || a > b)
-            return CalcDomain;
+        if(b == 0 || a > b) return CalcDomain;
         r = 100 * (a / b);
         break;
     case 21:
-        if (b > 100)
-            return CalcDomain;
+        if(b > 100) return CalcDomain;
         r = a * (b / 100);
         break;
     case 22:
-        if (a == 0)
-            return CalcDivZero;
+        if(a == 0) return CalcDivZero;
         r = 1000 / a;
         break;
     case 23:
         r = a * b * b / 2000;
         break;
     case 24:
-        if (b == 0)
-            return CalcDivZero;
+        if(b == 0) return CalcDivZero;
         r = a / b;
         break;
     case 25:
     case 26: {
-        if (!a || !b)
-            return CalcDomain;
+        if(!a || !b) return CalcDomain;
         double q[3] = {a / b, 0, 0};
         ScienceResult sr = {0};
         CalcStatus s = calc_science(SciLog, q, &sr);
-        if (s != CalcOk)
-            return s;
+        if(s != CalcOk) return s;
         r = (id == 25 ? 20 : 10) * sr.value[0];
         break;
     }
     case 27: {
-        if (a == 0 || b == 0)
-            return CalcDomain;
+        if(a == 0 || b == 0) return CalcDomain;
         double q[3] = {1000 * a / b, 0, 0};
         ScienceResult sr = {0};
         CalcStatus s = calc_science(SciSqrt, q, &sr);
-        if (s != CalcOk)
-            return s;
+        if(s != CalcOk) return s;
         r = 2 * sr.value[0];
         break;
     }
     default:
         return CalcSyntax;
     }
-    if (!(r >= -MAX && r <= MAX))
-        return CalcRange;
+    if(!(r >= -MAX && r <= MAX)) return CalcRange;
     *result = r;
     return CalcOk;
 }
 static unsigned digit_value(char c) {
-    if (c >= '0' && c <= '9')
-        return (unsigned)(c - '0');
-    if (c >= 'A' && c <= 'F')
-        return (unsigned)(c - 'A' + 10);
-    if (c >= 'a' && c <= 'f')
-        return (unsigned)(c - 'a' + 10);
+    if(c >= '0' && c <= '9') return (unsigned)(c - '0');
+    if(c >= 'A' && c <= 'F') return (unsigned)(c - 'A' + 10);
+    if(c >= 'a' && c <= 'f') return (unsigned)(c - 'a' + 10);
     return 99;
 }
-bool base_parse(const char *text, unsigned base, uint64_t *value) {
-    if (!text || !value || !(*text) || (base != 2 && base != 10 && base != 16))
-        return false;
+bool base_parse(const char* text, unsigned base, uint64_t* value) {
+    if(!text || !value || !(*text) || (base != 2 && base != 10 && base != 16)) return false;
     uint64_t n = 0;
     unsigned len = 0;
-    while (*text) {
+    while(*text) {
         unsigned d = digit_value(*text++);
-        if (++len >= BASE_CAP || d >= base || n > (UINT64_MAX - d) / base)
-            return false;
+        if(++len >= BASE_CAP || d >= base || n > (UINT64_MAX - d) / base) return false;
         n = n * base + d;
     }
     *value = n;
     return true;
 }
 void base_format(uint64_t value, unsigned base, char out[BASE_CAP]) {
-    const char *digits = "0123456789ABCDEF";
+    const char* digits = "0123456789ABCDEF";
     char reverse[BASE_CAP];
     unsigned n = 0;
-    if (base != 2 && base != 10 && base != 16) {
+    if(base != 2 && base != 10 && base != 16) {
         out[0] = 0;
         return;
     }
     do {
         reverse[n++] = digits[value % base];
         value /= base;
-    } while (value);
-    for (unsigned i = 0; i < n; i++)
+    } while(value);
+    for(unsigned i = 0; i < n; i++)
         out[i] = reverse[n - 1 - i];
     out[n] = 0;
 }
 
-CalcStatus smd_decode(const char *code, double *ohms) {
-    if (!code || !ohms)
-        return CalcSyntax;
+CalcStatus smd_decode(const char* code, double* ohms) {
+    if(!code || !ohms) return CalcSyntax;
     size_t n = strlen(code);
-    if (n != 3 && n != 4)
-        return CalcSyntax;
+    if(n != 3 && n != 4) return CalcSyntax;
     bool decimal = false, seen_digit = false;
     double value = 0, place = (double)0.1L;
-    for (unsigned i = 0; i < n; i++) {
+    for(unsigned i = 0; i < n; i++) {
         char c = code[i];
-        if (c == 'R' || c == 'r') {
-            if (decimal)
-                return CalcSyntax;
+        if(c == 'R' || c == 'r') {
+            if(decimal) return CalcSyntax;
             decimal = true;
             continue;
         }
-        if (c < '0' || c > '9')
-            return CalcSyntax;
+        if(c < '0' || c > '9') return CalcSyntax;
         seen_digit = true;
-        if (decimal) {
+        if(decimal) {
             value += (c - '0') * place;
             place /= 10;
         } else
             value = value * 10 + (c - '0');
     }
-    if (!seen_digit)
-        return CalcSyntax;
-    if (decimal) {
+    if(!seen_digit) return CalcSyntax;
+    if(decimal) {
         *ohms = value;
         return CalcOk;
     }
     // Last digit is a base-ten multiplier, previous digits significant.
     unsigned multiplier = (unsigned)(code[n - 1] - '0');
     unsigned significant = 0;
-    for (unsigned i = 0; i < n - 1; i++)
+    for(unsigned i = 0; i < n - 1; i++)
         significant = 10 * significant + (unsigned)(code[i] - '0');
     value = significant;
-    while (multiplier--)
+    while(multiplier--)
         value *= 10;
     *ohms = value;
     return CalcOk;
 }
 void smd_format(double ohms, char out[CALC_OUT_CAP]) {
-    const char *unit = " Ohm";
+    const char* unit = " Ohm";
     double value = ohms;
-    if (ohms >= 1000000000) {
+    if(ohms >= 1000000000) {
         value = ohms / 1000000000;
         unit = " GOhm";
-    } else if (ohms >= 1000000) {
+    } else if(ohms >= 1000000) {
         value = ohms / 1000000;
         unit = " MOhm";
-    } else if (ohms >= 1000) {
+    } else if(ohms >= 1000) {
         value = ohms / 1000;
         unit = " kOhm";
-    } else if (ohms > 0 && ohms < 1) {
+    } else if(ohms > 0 && ohms < 1) {
         value = ohms * 1000;
         unit = " mOhm";
     }
     calc_format(value, out);
     size_t n = strlen(out), m = strlen(unit);
-    if (n + m < CALC_OUT_CAP)
-        memcpy(out + n, unit, m + 1);
+    if(n + m < CALC_OUT_CAP) memcpy(out + n, unit, m + 1);
 }
 
 typedef struct {
-    const char *names[3];
+    const char* names[3];
     double scale[3];
     unsigned count;
 } UnitSpec;
@@ -307,65 +272,50 @@ static const UnitSpec unit_specs[] = {
     {{"W", "mW", "uW"}, {1, ((double)0.001L), ((double)0.000001L)}, 3},
     {{"mAh", "Ah", 0}, {1, 1000, 0}, 2},
 };
-LabUnitKind lab_unit_kind(const char *label) {
-    if (!label)
-        return LabUnitNone;
-    if (strstr(label, "[V]"))
-        return LabUnitVolt;
-    if (strstr(label, "[mA]"))
-        return LabUnitMilliamp;
-    if (strstr(label, "[ohm]"))
-        return LabUnitOhm;
-    if (strstr(label, "[uF]"))
-        return LabUnitMicrofarad;
-    if (strstr(label, "[Hz]"))
-        return LabUnitHertz;
-    if (strstr(label, "[mH]"))
-        return LabUnitMillihenry;
-    if (strstr(label, "[ms]"))
-        return LabUnitMillis;
-    if (strstr(label, "[W]"))
-        return LabUnitWatt;
-    if (strstr(label, "[mAh]"))
-        return LabUnitMilliampHour;
+LabUnitKind lab_unit_kind(const char* label) {
+    if(!label) return LabUnitNone;
+    if(strstr(label, "[V]")) return LabUnitVolt;
+    if(strstr(label, "[mA]")) return LabUnitMilliamp;
+    if(strstr(label, "[ohm]")) return LabUnitOhm;
+    if(strstr(label, "[uF]")) return LabUnitMicrofarad;
+    if(strstr(label, "[Hz]")) return LabUnitHertz;
+    if(strstr(label, "[mH]")) return LabUnitMillihenry;
+    if(strstr(label, "[ms]")) return LabUnitMillis;
+    if(strstr(label, "[W]")) return LabUnitWatt;
+    if(strstr(label, "[mAh]")) return LabUnitMilliampHour;
     return LabUnitNone;
 }
 unsigned lab_unit_count(LabUnitKind kind) {
     return kind <= LabUnitMilliampHour ? unit_specs[kind].count : 1;
 }
-const char *lab_unit_name(LabUnitKind kind, unsigned index) {
-    if (kind > LabUnitMilliampHour || index >= unit_specs[kind].count)
-        return "";
+const char* lab_unit_name(LabUnitKind kind, unsigned index) {
+    if(kind > LabUnitMilliampHour || index >= unit_specs[kind].count) return "";
     return unit_specs[kind].names[index];
 }
 double lab_unit_scale(LabUnitKind kind, unsigned index, double value) {
-    if (kind > LabUnitMilliampHour || index >= unit_specs[kind].count)
-        return value;
+    if(kind > LabUnitMilliampHour || index >= unit_specs[kind].count) return value;
     return value * unit_specs[kind].scale[index];
 }
-CalcStatus cap_decode(const char *code, double *pf) {
-    if (!code || strlen(code) != 3)
-        return CalcSyntax;
-    for (unsigned i = 0; i < 3; i++)
-        if (code[i] < '0' || code[i] > '9')
-            return CalcSyntax;
+CalcStatus cap_decode(const char* code, double* pf) {
+    if(!code || strlen(code) != 3) return CalcSyntax;
+    for(unsigned i = 0; i < 3; i++)
+        if(code[i] < '0' || code[i] > '9') return CalcSyntax;
     return smd_decode(code, pf);
 }
 void cap_format(double pf, char out[CALC_OUT_CAP]) {
-    const char *u = " pF";
+    const char* u = " pF";
     double v = pf;
-    if (pf >= 1000000000) {
+    if(pf >= 1000000000) {
         v = pf / 1000000000;
         u = " mF";
-    } else if (pf >= 1000000) {
+    } else if(pf >= 1000000) {
         v = pf / 1000000;
         u = " uF";
-    } else if (pf >= 1000) {
+    } else if(pf >= 1000) {
         v = pf / 1000;
         u = " nF";
     }
     calc_format(v, out);
     size_t n = strlen(out), m = strlen(u);
-    if (n + m < CALC_OUT_CAP)
-        memcpy(out + n, u, m + 1);
+    if(n + m < CALC_OUT_CAP) memcpy(out + n, u, m + 1);
 }

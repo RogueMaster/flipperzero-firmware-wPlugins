@@ -38,7 +38,11 @@ def main() -> int:
             for line in lines:
                 if line == "ENDCHAR":
                     break
-                rows.append(int(line, 16) << (8 * (1 - len(line) // 2)) if len(line) <= 2 else int(line[:2], 16))
+                rows.append(
+                    int(line, 16) << (8 * (1 - len(line) // 2))
+                    if len(line) <= 2
+                    else int(line[:2], 16)
+                )
             if 0x20 <= code <= 0x7E:
                 bw, bh, bx, by = bbx
                 cell = [0] * height
@@ -54,7 +58,9 @@ def main() -> int:
     name = sys.argv[3] if len(sys.argv) == 4 else "mt_font_small"
     with open(sys.argv[2], "w") as out:
         out.write("// SPDX-License-Identifier: GPL-3.0-only\n")
-        out.write(f"// Made by tools/gen_font.py from X11's public-domain misc-fixed {width}x{height}. Do not edit.\n")
+        out.write(
+            f"// Made by tools/gen_font.py from X11's public-domain misc-fixed {width}x{height}. Do not edit.\n"
+        )
         out.write(f'#include "{name}.h"\n\n')
         out.write(f"const uint8_t {name}[95][{height}] = {{\n")
         for code in range(0x20, 0x7F):

@@ -25,7 +25,12 @@ from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 BAR = 56  # caption bar height, pixels
 BAR_BG, BAR_FG = (24, 24, 24), (245, 245, 245)
-LCD_BOX = (16, 16, 528, 272)  # the pixels in a `flipperemu shot`: left, top, right, bottom
+LCD_BOX = (
+    16,
+    16,
+    528,
+    272,
+)  # the pixels in a `flipperemu shot`: left, top, right, bottom
 LIT, CASE = (255, 140, 26), (24, 24, 24)  # an unlit LCD pixel; the case round it
 PAD = 12  # the lit margin round the pixels: 3 LCD pixels at 4x
 FONTS = (
@@ -73,12 +78,18 @@ def captioned(shot: Image.Image, text: str, face: ImageFont.ImageFont) -> Image.
             size -= 1
             face = font(size)
             box = d.textbbox((0, 0), text, font=face)
-        d.text(((w - (box[2] - box[0])) // 2, h + (BAR - (box[3] - box[1])) // 2 - box[1]),
-               text, font=face, fill=BAR_FG)
+        d.text(
+            ((w - (box[2] - box[0])) // 2, h + (BAR - (box[3] - box[1])) // 2 - box[1]),
+            text,
+            font=face,
+            fill=BAR_FG,
+        )
     return out
 
 
-def main(flipperemu: str, device: str, out: str, caption_file: str, stop_file: str) -> int:
+def main(
+    flipperemu: str, device: str, out: str, caption_file: str, stop_file: str
+) -> int:
     face = font(22)
     frames: list[Image.Image] = []
     times: list[float] = []
@@ -86,7 +97,9 @@ def main(flipperemu: str, device: str, out: str, caption_file: str, stop_file: s
         png = os.path.join(tmp, "shot.png")
         while not os.path.exists(stop_file):
             t = time.time()
-            r = subprocess.run([flipperemu, "-d", device, "shot", png], capture_output=True)
+            r = subprocess.run(
+                [flipperemu, "-d", device, "shot", png], capture_output=True
+            )
             if r.returncode != 0 or not os.path.exists(png):
                 time.sleep(0.2)
                 continue
@@ -105,12 +118,19 @@ def main(flipperemu: str, device: str, out: str, caption_file: str, stop_file: s
         return 1
     times.append(time.time())
     # GIF delays are in 10 ms units; at least 20 ms, as browsers slow anything shorter
-    durations = [max(20, round((b - a) * 1000 / 10) * 10) for a, b in zip(times, times[1:])]
+    durations = [
+        max(20, round((b - a) * 1000 / 10) * 10) for a, b in zip(times, times[1:])
+    ]
     durations[-1] = max(durations[-1], 2000)  # hold the last frame before it loops
     palette = [f.quantize(colors=32, method=Image.Quantize.MEDIANCUT) for f in frames]
     palette[0].save(
-        out, save_all=True, append_images=palette[1:], duration=durations, loop=0,
-        optimize=True, disposal=1,
+        out,
+        save_all=True,
+        append_images=palette[1:],
+        duration=durations,
+        loop=0,
+        optimize=True,
+        disposal=1,
     )
     total = sum(durations) / 1000
     print(f"demo_record: {out}: {len(frames)} frames, {total:.0f} s", file=sys.stderr)

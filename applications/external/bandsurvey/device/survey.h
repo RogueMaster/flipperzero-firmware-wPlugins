@@ -5,15 +5,15 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define SURVEY_VISITS 424u
+#define SURVEY_VISITS      424u
 #define SURVEY_HEADER_SIZE 32u
-#define SURVEY_ROW_SIZE 444u
-#define SURVEY_END_SIZE 16u
-#define SURVEY_RESERVE 65536u
-#define SURVEY_MAX_BYTES (512u * 1024u * 1024u)
-#define SURVEY_MISSING (-128)
-#define SURVEY_HOLD_MS 1200u
-#define SURVEY_STALL_MS 10000u
+#define SURVEY_ROW_SIZE    444u
+#define SURVEY_END_SIZE    16u
+#define SURVEY_RESERVE     65536u
+#define SURVEY_MAX_BYTES   (512u * 1024u * 1024u)
+#define SURVEY_MISSING     (-128)
+#define SURVEY_HOLD_MS     1200u
+#define SURVEY_STALL_MS    10000u
 
 typedef enum {
     SurveyContinue = 0,

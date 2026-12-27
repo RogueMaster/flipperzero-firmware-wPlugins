@@ -26,7 +26,9 @@ def main(src, dst):
                 px[x, row * 2] = BLACK
             if bottom:
                 px[x, row * 2 + 1] = BLACK
-    img.resize((W * SCALE, H * SCALE), Image.Resampling.NEAREST).save(dst, optimize=True)
+    img.resize((W * SCALE, H * SCALE), Image.Resampling.NEAREST).save(
+        dst, optimize=True
+    )
 
 
 if __name__ == "__main__":

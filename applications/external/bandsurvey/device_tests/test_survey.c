@@ -65,7 +65,8 @@ static bool sync_data(void* context) {
     assert(f->open);
     f->syncs++;
     if(f->stall_sync && f->syncs == 2) f->tick += 10001;
-    if(f->stall_marker_sync && f->size == SURVEY_HEADER_SIZE + f->target_rows * SURVEY_ROW_SIZE + SURVEY_END_SIZE) {
+    if(f->stall_marker_sync &&
+       f->size == SURVEY_HEADER_SIZE + f->target_rows * SURVEY_ROW_SIZE + SURVEY_END_SIZE) {
         f->tick += 10001;
         f->stall_request = true;
     }
@@ -88,14 +89,16 @@ static bool verify(void* context, uint64_t size, const uint8_t* tail, size_t tai
         f->tick += 10001;
         f->stall_request = true;
     }
-    return !f->fail_verify && f->size == size && !memcmp(f->data + size - tail_size, tail, tail_size);
+    return !f->fail_verify && f->size == size &&
+           !memcmp(f->data + size - tail_size, tail, tail_size);
 }
 
 static bool free_space(void* context, uint64_t* available) {
     Fake* f = context;
     if(f->fail_space || (f->fail_space_after_row && f->visits >= SURVEY_VISITS)) return false;
     *available = f->space_too_low ? SURVEY_RESERVE - 1 :
-        f->space_low ? SURVEY_RESERVE + SURVEY_ROW_SIZE - 1 : 1000000;
+                 f->space_low     ? SURVEY_RESERVE + SURVEY_ROW_SIZE - 1 :
+                                    1000000;
     return true;
 }
 
@@ -154,16 +157,27 @@ static void progress(void* context, const SurveyProgress* p) {
 
 static SurveyResult run(Fake* f) {
     SurveyOps ops = {
-        .context = f, .create = create, .write = write_data, .sync = sync_data,
-        .close = close_data, .verify = verify, .free_space = free_space,
-        .radio_begin = radio_begin, .radio_end = radio_end, .visit = visit,
-        .tick = tick, .usb = usb, .battery = battery, .stop_requested = stop_requested,
+        .context = f,
+        .create = create,
+        .write = write_data,
+        .sync = sync_data,
+        .close = close_data,
+        .verify = verify,
+        .free_space = free_space,
+        .radio_begin = radio_begin,
+        .radio_end = radio_end,
+        .visit = visit,
+        .tick = tick,
+        .usb = usb,
+        .battery = battery,
+        .stop_requested = stop_requested,
         .progress = progress,
     };
     return survey_run(&ops, 1798290000);
 }
 
-static void check_complete(const Fake* f, const SurveyResult* result, uint32_t rows, SurveyStop reason) {
+static void
+    check_complete(const Fake* f, const SurveyResult* result, uint32_t rows, SurveyStop reason) {
     assert(result->saved && result->stop == reason && result->progress.rows == rows);
     assert(result->failure == SurveyFailureNone);
     assert(f->closed && f->verified && !f->radio && !f->open);
@@ -184,7 +198,8 @@ static void test_grid(void) {
     assert(survey_frequency(194) == 779050000);
     assert(survey_frequency(423) == 927900000);
     assert(survey_frequency(424) == 0);
-    for(size_t i = 1; i < SURVEY_VISITS; i++) assert(survey_frequency(i) > survey_frequency(i - 1));
+    for(size_t i = 1; i < SURVEY_VISITS; i++)
+        assert(survey_frequency(i) > survey_frequency(i - 1));
     assert(survey_crc(0, (const uint8_t*)"123456789", 9) == 0xcbf43926);
 }
 
@@ -220,17 +235,19 @@ static void test_button(void) {
 
 static void test_file_limit(void) {
     assert(SURVEY_MAX_BYTES == 536870912u);
-    uint32_t max_rows = (SURVEY_MAX_BYTES - SURVEY_HEADER_SIZE - SURVEY_END_SIZE) / SURVEY_ROW_SIZE;
+    uint32_t max_rows =
+        (SURVEY_MAX_BYTES - SURVEY_HEADER_SIZE - SURVEY_END_SIZE) / SURVEY_ROW_SIZE;
     assert(survey_can_append_row(max_rows - 1));
     assert(!survey_can_append_row(max_rows));
     assert(!survey_can_append_row(UINT32_MAX));
     assert(SURVEY_HEADER_SIZE + max_rows * SURVEY_ROW_SIZE + SURVEY_END_SIZE <= SURVEY_MAX_BYTES);
-    assert(SURVEY_HEADER_SIZE + (max_rows + 1) * SURVEY_ROW_SIZE + SURVEY_END_SIZE > SURVEY_MAX_BYTES);
+    assert(
+        SURVEY_HEADER_SIZE + (max_rows + 1) * SURVEY_ROW_SIZE + SURVEY_END_SIZE >
+        SURVEY_MAX_BYTES);
 }
 
 static void test_quality(void) {
-    SurveyProgress progress = {.rows = 40, .full_rows = 20,
-        .valid = {2850, 4522, 8740}};
+    SurveyProgress progress = {.rows = 40, .full_rows = 20, .valid = {2850, 4522, 8740}};
     assert(survey_quality(&progress) == SurveyUsable);
     progress.valid[2]--;
     assert(survey_quality(&progress) == SurveyLimited);

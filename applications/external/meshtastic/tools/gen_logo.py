@@ -30,14 +30,20 @@ from PIL import Image
 
 HEIGHT = 10  # the header is 12 pixels with its rule
 STROKE = 2
-MIN_AGREEMENT = 0.60  # share of the official mark's ink box-for-box under the fitted one
+MIN_AGREEMENT = (
+    0.60  # share of the official mark's ink box-for-box under the fitted one
+)
 
 
 def hinted_mark(height: int, stroke: int = STROKE) -> list[list[bool]]:
     """The mark on a pixel grid, as rows of booleans. `height` must be even."""
     assert height % 2 == 0
-    slash = [(height - 1 - r) // 2 for r in range(height)]  # left edge of the slash, per row
-    offset = height // 2 + 1  # the chevron's left leg is the slash, this far to the right
+    slash = [
+        (height - 1 - r) // 2 for r in range(height)
+    ]  # left edge of the slash, per row
+    offset = (
+        height // 2 + 1
+    )  # the chevron's left leg is the slash, this far to the right
     apex = slash[0] + offset
     width = apex + (height - 1) // 2 + stroke
     rows = [[False] * width for _ in range(height)]
@@ -65,7 +71,9 @@ def main() -> int:
     width = len(rows[0])
     ref = official(sys.argv[1], width, HEIGHT)
     total = sum(ref.getdata())
-    covered = sum(ref.getpixel((x, y)) for y in range(HEIGHT) for x in range(width) if rows[y][x])
+    covered = sum(
+        ref.getpixel((x, y)) for y in range(HEIGHT) for x in range(width) if rows[y][x]
+    )
     agreement = covered / total
     for row in rows:
         print("".join("#" if v else "." for v in row))

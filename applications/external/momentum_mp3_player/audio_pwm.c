@@ -103,11 +103,7 @@ bool audio_pwm_start(AudioPwm* audio) {
 
     /* Medium edge speed keeps 62.5 kHz PWM edges crisp with less switching ringing */
     furi_hal_gpio_init_ex(
-        &gpio_speaker,
-        GpioModeAltFunctionPushPull,
-        GpioPullNo,
-        GpioSpeedMedium,
-        GpioAltFn14TIM16);
+        &gpio_speaker, GpioModeAltFunctionPushPull, GpioPullNo, GpioSpeedMedium, GpioAltFn14TIM16);
 
     /* Exact 10-bit PWM carrier: 64 MHz / 1024 = 62.5 kHz */
     LL_TIM_DisableCounter(TIM16);

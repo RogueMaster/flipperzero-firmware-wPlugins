@@ -5,47 +5,50 @@
 #include <string.h>
 #define MAX_VALUE ((double)1e99L)
 typedef struct {
-    const char *p;
+    const char* p;
     CalcStatus error;
     unsigned depth;
 } Parser;
-static bool digit(char c) { return c >= '0' && c <= '9'; }
-static double expression(Parser *p);
-static double factor(Parser *p);
+static bool digit(char c) {
+    return c >= '0' && c <= '9';
+}
+static double expression(Parser* p);
+static double factor(Parser* p);
 #define DCONST(x) ((double)x##L)
-#define PI DCONST(3.14159265358979323846)
-#define LN2 DCONST(0.69314718055994530942)
-#define LN10 DCONST(2.30258509299404568402)
-static double absolute(double x) { return x < 0 ? -x : x; }
+#define PI        DCONST(3.14159265358979323846)
+#define LN2       DCONST(0.69314718055994530942)
+#define LN10      DCONST(2.30258509299404568402)
+static double absolute(double x) {
+    return x < 0 ? -x : x;
+}
 static double root(double x) {
-    if (x <= 0)
-        return 0;
+    if(x <= 0) return 0;
     double scale = 1;
-    while (x >= 100) {
+    while(x >= 100) {
         x /= 100;
         scale *= 10;
     }
-    while (x < 1) {
+    while(x < 1) {
         x *= 100;
         scale /= 10;
     }
     double v = (x + 1) / 2;
-    for (unsigned i = 0; i < 12; i++)
+    for(unsigned i = 0; i < 12; i++)
         v = (v + x / v) / 2;
     return v * scale;
 }
 static double natural_log(double x) {
     int e = 0;
-    while (x >= 2) {
+    while(x >= 2) {
         x /= 2;
         e++;
     }
-    while (x < 1) {
+    while(x < 1) {
         x *= 2;
         e--;
     }
     double t = (x - 1) / (x + 1), term = t, sum = t;
-    for (unsigned i = 3; i <= 59; i += 2) {
+    for(unsigned i = 3; i <= 59; i += 2) {
         term *= t * t;
         sum += term / i;
     }
@@ -54,15 +57,15 @@ static double natural_log(double x) {
 static double exponential(double x) {
     int e = (int)(x / LN2);
     double r = x - e * LN2, v = 1, term = 1;
-    for (unsigned i = 1; i <= 24; i++) {
+    for(unsigned i = 1; i <= 24; i++) {
         term *= r / i;
         v += term;
     }
-    while (e > 0) {
+    while(e > 0) {
         v *= 2;
         e--;
     }
-    while (e < 0) {
+    while(e < 0) {
         v /= 2;
         e++;
     }
@@ -70,120 +73,107 @@ static double exponential(double x) {
 }
 static double sin_degrees(double x) {
     x -= ((int32_t)(x / 360)) * 360;
-    if (x > 180)
-        x -= 360;
-    if (x < -180)
-        x += 360;
+    if(x > 180) x -= 360;
+    if(x < -180) x += 360;
     double r = x * PI / 180, term = r, sum = r;
-    for (unsigned i = 1; i <= 13; i++) {
+    for(unsigned i = 1; i <= 13; i++) {
         term *= -r * r / ((2 * i) * (2 * i + 1));
         sum += term;
     }
-    if (absolute(sum) < DCONST(1e-14))
-        return 0;
+    if(absolute(sum) < DCONST(1e-14)) return 0;
     return sum;
 }
-static void space(Parser *p) {
-    while (*p->p == ' ' || *p->p == '\t')
+static void space(Parser* p) {
+    while(*p->p == ' ' || *p->p == '\t')
         p->p++;
 }
-static double checked(Parser *p, double v) {
-    if (!(v <= MAX_VALUE && v >= -MAX_VALUE)) {
+static double checked(Parser* p, double v) {
+    if(!(v <= MAX_VALUE && v >= -MAX_VALUE)) {
         p->error = CalcRange;
         return 0;
     }
     return v;
 }
-static double number(Parser *p) {
+static double number(Parser* p) {
     double v = 0, fraction = ((double)0.1L);
     unsigned n = 0;
-    while (digit(*p->p)) {
+    while(digit(*p->p)) {
         v = v * 10 + (*p->p++ - '0');
         n++;
     }
-    if (*p->p == '.') {
+    if(*p->p == '.') {
         p->p++;
-        while (digit(*p->p)) {
+        while(digit(*p->p)) {
             v += (*p->p++ - '0') * fraction;
             fraction *= ((double)0.1L);
             n++;
         }
     }
-    if (!n) {
+    if(!n) {
         p->error = CalcSyntax;
         return 0;
     }
-    if (*p->p == 'e' || *p->p == 'E') {
+    if(*p->p == 'e' || *p->p == 'E') {
         p->p++;
         int sign = 1, exponent = 0;
-        if (*p->p == '+' || *p->p == '-') {
-            if (*p->p == '-')
-                sign = -1;
+        if(*p->p == '+' || *p->p == '-') {
+            if(*p->p == '-') sign = -1;
             p->p++;
         }
-        if (!digit(*p->p)) {
+        if(!digit(*p->p)) {
             p->error = CalcSyntax;
             return 0;
         }
-        while (digit(*p->p)) {
-            if (exponent > 100) {
+        while(digit(*p->p)) {
+            if(exponent > 100) {
                 p->error = CalcRange;
                 return 0;
             }
             exponent = exponent * 10 + (*p->p++ - '0');
         }
-        if (exponent > 100) {
+        if(exponent > 100) {
             p->error = CalcRange;
             return 0;
         }
-        while (exponent--)
+        while(exponent--)
             v = sign > 0 ? v * 10 : v / 10;
     }
     return checked(p, v);
 }
-static bool consume(Parser *p, char ch) {
+static bool consume(Parser* p, char ch) {
     space(p);
-    if (*p->p != ch) {
-        if (p->error == CalcOk)
-            p->error = CalcSyntax;
+    if(*p->p != ch) {
+        if(p->error == CalcOk) p->error = CalcSyntax;
         return false;
     }
     p->p++;
     return true;
 }
-static double scientific_function(Parser *p) {
+static double scientific_function(Parser* p) {
     char name[6] = {0};
     unsigned n = 0;
-    while ((*p->p >= 'a' && *p->p <= 'z') || (*p->p >= 'A' && *p->p <= 'Z') ||
-           (n && digit(*p->p))) {
-        if (n >= sizeof(name) - 1) {
+    while((*p->p >= 'a' && *p->p <= 'z') || (*p->p >= 'A' && *p->p <= 'Z') ||
+          (n && digit(*p->p))) {
+        if(n >= sizeof(name) - 1) {
             p->error = CalcSyntax;
             return 0;
         }
         name[n++] = *p->p++;
     }
-    if (!strcmp(name, "pi"))
-        return PI;
-    if (!strcmp(name, "e"))
-        return DCONST(2.71828182845904523536);
-    if (!consume(p, '('))
-        return 0;
+    if(!strcmp(name, "pi")) return PI;
+    if(!strcmp(name, "e")) return DCONST(2.71828182845904523536);
+    if(!consume(p, '(')) return 0;
     double x = expression(p);
-    if (p->error != CalcOk)
-        return 0;
-    if (!strcmp(name, "D") || !strcmp(name, "X1") || !strcmp(name, "X2")) {
-        if (!consume(p, ','))
-            return 0;
+    if(p->error != CalcOk) return 0;
+    if(!strcmp(name, "D") || !strcmp(name, "X1") || !strcmp(name, "X2")) {
+        if(!consume(p, ',')) return 0;
         double b = expression(p);
-        if (p->error != CalcOk || !consume(p, ','))
-            return 0;
+        if(p->error != CalcOk || !consume(p, ',')) return 0;
         double cc = expression(p);
-        if (p->error != CalcOk || !consume(p, ')'))
-            return 0;
+        if(p->error != CalcOk || !consume(p, ')')) return 0;
         double delta = b * b - 4 * x * cc;
-        if (!strcmp(name, "D"))
-            return checked(p, delta);
-        if (x == 0 || delta < 0) {
+        if(!strcmp(name, "D")) return checked(p, delta);
+        if(x == 0 || delta < 0) {
             p->error = CalcDomain;
             return 0;
         }
@@ -191,43 +181,39 @@ static double scientific_function(Parser *p) {
         // Numerically stable roots, ordered by explicit +/- formula.
         double y;
         bool plus = !strcmp(name, "X1");
-        if ((plus && b > 0) || (!plus && b < 0)) {
+        if((plus && b > 0) || (!plus && b < 0)) {
             double divisor = -b + (plus ? -sq : sq);
             y = divisor == 0 ? 0 : 2 * cc / divisor;
         } else
             y = (-b + (plus ? sq : -sq)) / (2 * x);
         return checked(p, y);
     }
-    if (!consume(p, ')'))
-        return 0;
-    if (!strcmp(name, "sqrt")) {
-        if (x < 0) {
+    if(!consume(p, ')')) return 0;
+    if(!strcmp(name, "sqrt")) {
+        if(x < 0) {
             p->error = CalcDomain;
             return 0;
         }
         return checked(p, root(x));
     }
-    if (!strcmp(name, "abs"))
-        return absolute(x);
-    if (!strcmp(name, "ln") || !strcmp(name, "log")) {
-        if (x <= 0) {
+    if(!strcmp(name, "abs")) return absolute(x);
+    if(!strcmp(name, "ln") || !strcmp(name, "log")) {
+        if(x <= 0) {
             p->error = CalcDomain;
             return 0;
         }
         double l = natural_log(x);
         return !strcmp(name, "ln") ? l : l / LN10;
     }
-    if (!strcmp(name, "sin") || !strcmp(name, "cos") || !strcmp(name, "tan")) {
-        if (absolute(x) > DCONST(1e9)) {
+    if(!strcmp(name, "sin") || !strcmp(name, "cos") || !strcmp(name, "tan")) {
+        if(absolute(x) > DCONST(1e9)) {
             p->error = CalcRange;
             return 0;
         }
         double s = sin_degrees(x), co = sin_degrees(x + 90);
-        if (!strcmp(name, "sin"))
-            return s;
-        if (!strcmp(name, "cos"))
-            return co;
-        if (absolute(co) < DCONST(1e-12)) {
+        if(!strcmp(name, "sin")) return s;
+        if(!strcmp(name, "cos")) return co;
+        if(absolute(co) < DCONST(1e-12)) {
             p->error = CalcDomain;
             return 0;
         }
@@ -236,139 +222,129 @@ static double scientific_function(Parser *p) {
     p->error = CalcSyntax;
     return 0;
 }
-static double primary(Parser *p) {
+static double primary(Parser* p) {
     space(p);
     char c = *p->p;
-    if (c == '(') {
+    if(c == '(') {
         p->p++;
         double v = expression(p);
-        if (p->error == CalcOk)
-            consume(p, ')');
+        if(p->error == CalcOk) consume(p, ')');
         return v;
     }
-    if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z'))
-        return scientific_function(p);
+    if((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')) return scientific_function(p);
     return number(p);
 }
-static double postfix(Parser *p) {
+static double postfix(Parser* p) {
     double v = primary(p);
-    while (p->error == CalcOk) {
+    while(p->error == CalcOk) {
         space(p);
-        if (*p->p == '%') {
+        if(*p->p == '%') {
             p->p++;
             v /= 100;
-        } else if (*p->p == '!') {
+        } else if(*p->p == '!') {
             p->p++;
-            if (v < 0) {
+            if(v < 0) {
                 p->error = CalcDomain;
                 return 0;
             }
-            if (v > 69) {
+            if(v > 69) {
                 p->error = CalcRange;
                 return 0;
             }
             unsigned n = (unsigned)v;
-            if (v != n) {
+            if(v != n) {
                 p->error = CalcDomain;
                 return 0;
             }
             v = 1;
-            for (unsigned k = 2; k <= n; k++)
+            for(unsigned k = 2; k <= n; k++)
                 v *= k;
         } else
             break;
     }
     return v;
 }
-static double power_value(Parser *p, double a, double b) {
-    if (a == 0) {
-        if (b <= 0) {
+static double power_value(Parser* p, double a, double b) {
+    if(a == 0) {
+        if(b <= 0) {
             p->error = CalcDomain;
             return 0;
         }
         return 0;
     }
     double neg = 1;
-    if (a < 0) {
-        if (absolute(b) > DCONST(1e9)) {
+    if(a < 0) {
+        if(absolute(b) > DCONST(1e9)) {
             p->error = CalcRange;
             return 0;
         }
         int32_t n = (int32_t)b;
-        if (b != n) {
+        if(b != n) {
             p->error = CalcDomain;
             return 0;
         }
         neg = (n % 2) ? -1 : 1;
         a = -a;
     }
-    if (b >= -1000 && b <= 1000 && b == (int32_t)b) {
+    if(b >= -1000 && b <= 1000 && b == (int32_t)b) {
         unsigned n = (unsigned)absolute(b);
         double v = 1;
-        if (b < 0)
-            a = 1 / a;
+        if(b < 0) a = 1 / a;
         // Bound intermediates to avoid floating overflow.
-        while (n--) {
+        while(n--) {
             v *= a;
-            if (!(v <= MAX_VALUE)) {
+            if(!(v <= MAX_VALUE)) {
                 p->error = CalcRange;
                 return 0;
             }
-            if (v == 0)
-                break;
+            if(v == 0) break;
         }
         return neg * v;
     }
     double e = b * natural_log(a);
-    if (e > 99 * LN10) {
+    if(e > 99 * LN10) {
         p->error = CalcRange;
         return 0;
     }
-    if (e < -99 * LN10)
-        return 0;
+    if(e < -99 * LN10) return 0;
     return checked(p, neg * exponential(e));
 }
-static double factor(Parser *p) {
+static double factor(Parser* p) {
     space(p);
-    if (p->error != CalcOk)
-        return 0;
-    if (++p->depth > 12) {
+    if(p->error != CalcOk) return 0;
+    if(++p->depth > 12) {
         p->error = CalcSyntax;
         --p->depth;
         return 0;
     }
     double v;
     char c = *p->p;
-    if (c == '+' || c == '-') {
+    if(c == '+' || c == '-') {
         p->p++;
         v = factor(p);
-        if (c == '-')
-            v = -v;
+        if(c == '-') v = -v;
     } else {
         v = postfix(p);
         space(p);
-        if (p->error == CalcOk && *p->p == '^') {
+        if(p->error == CalcOk && *p->p == '^') {
             p->p++;
             double rhs = factor(p);
-            if (p->error == CalcOk)
-                v = power_value(p, v, rhs);
+            if(p->error == CalcOk) v = power_value(p, v, rhs);
         }
     }
     --p->depth;
     return v;
 }
-static double term(Parser *p) {
+static double term(Parser* p) {
     double v = factor(p);
-    while (p->error == CalcOk) {
+    while(p->error == CalcOk) {
         space(p);
         char op = *p->p;
-        if (op != '*' && op != '/')
-            break;
+        if(op != '*' && op != '/') break;
         p->p++;
         double rhs = factor(p);
-        if (p->error != CalcOk)
-            break;
-        if (op == '/' && rhs == 0) {
+        if(p->error != CalcOk) break;
+        if(op == '/' && rhs == 0) {
             p->error = CalcDivZero;
             return 0;
         }
@@ -376,35 +352,30 @@ static double term(Parser *p) {
     }
     return v;
 }
-static double expression(Parser *p) {
+static double expression(Parser* p) {
     double v = term(p);
-    while (p->error == CalcOk) {
+    while(p->error == CalcOk) {
         space(p);
         char op = *p->p;
-        if (op != '+' && op != '-')
-            break;
+        if(op != '+' && op != '-') break;
         p->p++;
         double rhs = term(p);
-        if (p->error != CalcOk)
-            break;
+        if(p->error != CalcOk) break;
         v = checked(p, op == '+' ? v + rhs : v - rhs);
     }
     return v;
 }
-CalcStatus calc_eval(const char *expr, double *result) {
-    if (!expr || !result || strlen(expr) >= CALC_EXPR_CAP)
-        return CalcSyntax;
+CalcStatus calc_eval(const char* expr, double* result) {
+    if(!expr || !result || strlen(expr) >= CALC_EXPR_CAP) return CalcSyntax;
     Parser p = {expr, CalcOk, 0};
     double v = expression(&p);
     space(&p);
-    if (p.error == CalcOk && *p.p)
-        p.error = CalcSyntax;
-    if (p.error == CalcOk)
-        *result = v;
+    if(p.error == CalcOk && *p.p) p.error = CalcSyntax;
+    if(p.error == CalcOk) *result = v;
     return p.error;
 }
-const char *calc_error(CalcStatus s) {
-    switch (s) {
+const char* calc_error(CalcStatus s) {
+    switch(s) {
     case CalcDivZero:
         return "DIV/0";
     case CalcRange:
@@ -420,101 +391,94 @@ const char *calc_error(CalcStatus s) {
 // 9 significant decimal digits; fixed for ordinary pocket-calculator values,
 // scientific for large/small magnitudes. No dependency on floating printf.
 void calc_format(double v, char out[CALC_OUT_CAP]) {
-    if (v == 0 || (v > -((double)1e-99L) && v < ((double)1e-99L))) {
+    if(v == 0 || (v > -((double)1e-99L) && v < ((double)1e-99L))) {
         strcpy(out, "0");
         return;
     }
-    if (!(v <= MAX_VALUE && v >= -MAX_VALUE)) {
+    if(!(v <= MAX_VALUE && v >= -MAX_VALUE)) {
         strcpy(out, "RANGE");
         return;
     }
     bool neg = v < 0;
-    if (neg)
-        v = -v;
+    if(neg) v = -v;
     int e = 0;
-    while (v >= 10) {
+    while(v >= 10) {
         v /= 10;
         e++;
     }
-    while (v < 1) {
+    while(v < 1) {
         v *= 10;
         e--;
     }
     uint32_t m = (uint32_t)(v * ((double)100000000.0L) + ((double)0.5L));
-    if (m >= 1000000000U) {
+    if(m >= 1000000000U) {
         m /= 10;
         e++;
     }
     char sig[10];
-    for (int i = 8; i >= 0; i--) {
+    for(int i = 8; i >= 0; i--) {
         sig[i] = (char)('0' + m % 10);
         m /= 10;
     }
     sig[9] = 0;
     int n = 9;
-    while (n > 1 && sig[n - 1] == '0')
+    while(n > 1 && sig[n - 1] == '0')
         n--;
-    char *q = out;
-    if (neg)
-        *q++ = '-';
-    if (e >= 9 || e <= -5) {
+    char* q = out;
+    if(neg) *q++ = '-';
+    if(e >= 9 || e <= -5) {
         *q++ = sig[0];
-        if (n > 1) {
+        if(n > 1) {
             *q++ = '.';
-            for (int i = 1; i < n; i++)
+            for(int i = 1; i < n; i++)
                 *q++ = sig[i];
         }
         *q++ = 'e';
         *q++ = e < 0 ? '-' : '+';
         int a = e < 0 ? -e : e;
-        if (a >= 10)
-            *q++ = (char)('0' + a / 10);
+        if(a >= 10) *q++ = (char)('0' + a / 10);
         *q++ = (char)('0' + a % 10);
-    } else if (e < 0) {
+    } else if(e < 0) {
         *q++ = '0';
         *q++ = '.';
-        for (int i = 0; i < (-e - 1); i++)
+        for(int i = 0; i < (-e - 1); i++)
             *q++ = '0';
-        for (int i = 0; i < n; i++)
+        for(int i = 0; i < n; i++)
             *q++ = sig[i];
     } else {
-        for (int i = 0; i <= e; i++)
+        for(int i = 0; i <= e; i++)
             *q++ = i < n ? sig[i] : '0';
-        if (n > e + 1) {
+        if(n > e + 1) {
             *q++ = '.';
-            for (int i = e + 1; i < n; i++)
+            for(int i = e + 1; i < n; i++)
                 *q++ = sig[i];
         }
     }
     *q = 0;
 }
 
-CalcStatus calc_science(ScienceKind kind, const double args[3], ScienceResult *result) {
-    if (!args || !result || kind >= SciCount)
-        return CalcSyntax;
+CalcStatus calc_science(ScienceKind kind, const double args[3], ScienceResult* result) {
+    if(!args || !result || kind >= SciCount) return CalcSyntax;
     result->count = 0;
     Parser p = {0, CalcOk, 0};
     double x = args[0], y = args[1], z = args[2], v = 0;
-    if (!(x <= MAX_VALUE && x >= -MAX_VALUE && y <= MAX_VALUE && y >= -MAX_VALUE &&
-          z <= MAX_VALUE && z >= -MAX_VALUE))
+    if(!(x <= MAX_VALUE && x >= -MAX_VALUE && y <= MAX_VALUE && y >= -MAX_VALUE &&
+         z <= MAX_VALUE && z >= -MAX_VALUE))
         return CalcRange;
-    switch (kind) {
+    switch(kind) {
     case SciQuadratic: {
-        if (x == 0)
-            return CalcDomain;
+        if(x == 0) return CalcDomain;
         double d = y * y - 4 * x * z;
-        if (!(d <= MAX_VALUE && d >= -MAX_VALUE))
-            return CalcRange;
+        if(!(d <= MAX_VALUE && d >= -MAX_VALUE)) return CalcRange;
         result->value[0] = d;
         result->count = 1;
-        if (d < 0)
-            return CalcOk;
+        if(d < 0) return CalcOk;
         double s = root(d);
         double plus = y > 0 ? ((-y - s) == 0 ? 0 : 2 * z / (-y - s)) : (-y + s) / (2 * x);
         double minus = y < 0 ? ((-y + s) == 0 ? 0 : 2 * z / (-y + s)) : (-y - s) / (2 * x);
         result->value[1] = checked(&p, plus);
         result->value[2] = checked(&p, minus);
-        if (p.error != CalcOk) {
+        if(p.error != CalcOk) {
             result->count = 0;
             return p.error;
         }
@@ -522,15 +486,12 @@ CalcStatus calc_science(ScienceKind kind, const double args[3], ScienceResult *r
         return CalcOk;
     }
     case SciLcm: {
-        if (x <= 0 || y <= 0)
-            return CalcDomain;
-        if (x > 1000000 || y > 1000000)
-            return CalcRange;
+        if(x <= 0 || y <= 0) return CalcDomain;
+        if(x > 1000000 || y > 1000000) return CalcRange;
         uint32_t a = (uint32_t)x, b = (uint32_t)y;
-        if (x != a || y != b)
-            return CalcDomain;
+        if(x != a || y != b) return CalcDomain;
         uint32_t u = a, w = b;
-        while (w) {
+        while(w) {
             uint32_t rem = u % w;
             u = w;
             w = rem;
@@ -543,48 +504,40 @@ CalcStatus calc_science(ScienceKind kind, const double args[3], ScienceResult *r
         return CalcOk;
     }
     case SciFactorial:
-        if (x < 0)
-            return CalcDomain;
-        if (x > 69)
-            return CalcRange;
-        if (x != (unsigned)x)
-            return CalcDomain;
+        if(x < 0) return CalcDomain;
+        if(x > 69) return CalcRange;
+        if(x != (unsigned)x) return CalcDomain;
         v = 1;
-        for (unsigned i = 2; i <= (unsigned)x; i++)
+        for(unsigned i = 2; i <= (unsigned)x; i++)
             v *= i;
         break;
     case SciPower:
         v = power_value(&p, x, y);
         break;
     case SciSqrt:
-        if (x < 0)
-            return CalcDomain;
+        if(x < 0) return CalcDomain;
         v = root(x);
         break;
     case SciSin:
     case SciCos:
     case SciTan: {
-        if (absolute(x) > DCONST(1e9))
-            return CalcRange;
+        if(absolute(x) > DCONST(1e9)) return CalcRange;
         double s = sin_degrees(x), c = sin_degrees(x + 90);
-        if (kind == SciSin)
+        if(kind == SciSin)
             v = s;
-        else if (kind == SciCos)
+        else if(kind == SciCos)
             v = c;
         else {
-            if (absolute(c) < DCONST(1e-12))
-                return CalcDomain;
+            if(absolute(c) < DCONST(1e-12)) return CalcDomain;
             v = s / c;
         }
         break;
     }
     case SciLn:
     case SciLog:
-        if (x <= 0)
-            return CalcDomain;
+        if(x <= 0) return CalcDomain;
         v = natural_log(x);
-        if (kind == SciLog)
-            v /= LN10;
+        if(kind == SciLog) v /= LN10;
         break;
     case SciAbs:
         v = absolute(x);
@@ -593,8 +546,7 @@ CalcStatus calc_science(ScienceKind kind, const double args[3], ScienceResult *r
         v = x / 100;
         break;
     case SciReciprocal:
-        if (x == 0)
-            return CalcDivZero;
+        if(x == 0) return CalcDivZero;
         v = 1 / x;
         break;
     case SciPi:
@@ -607,8 +559,7 @@ CalcStatus calc_science(ScienceKind kind, const double args[3], ScienceResult *r
         return CalcSyntax;
     }
     v = checked(&p, v);
-    if (p.error != CalcOk)
-        return p.error;
+    if(p.error != CalcOk) return p.error;
     result->value[0] = v;
     result->count = 1;
     return CalcOk;

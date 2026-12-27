@@ -88,7 +88,11 @@ static CepasReadStatus read_purse(Session* s, bool selected, CepasCard* card) {
 static void read_history(Session* s, CepasCard* card) {
     size_t want = cepas_log_size(&card->purse);
     size_t read = 0;
-    enum { HistorySized, HistoryAnyLength, HistoryWithoutLe } request = HistorySized;
+    enum {
+        HistorySized,
+        HistoryAnyLength,
+        HistoryWithoutLe
+    } request = HistorySized;
 
     while(read < want) {
         size_t ask = want - read < HISTORY_PAGE ? want - read : HISTORY_PAGE;

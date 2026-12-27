@@ -1,15 +1,22 @@
 """Make a throwaway copy of the app that shows a made-up card (for screenshots)."""
+
 import shutil, sys, os
 
 src, dst = sys.argv[1], sys.argv[2]
 if os.path.exists(dst):
     shutil.rmtree(dst)
-shutil.copytree(src, dst, ignore=shutil.ignore_patterns(".git", "dist", "tests", ".github", "tools", "screenshots"))
+shutil.copytree(
+    src,
+    dst,
+    ignore=shutil.ignore_patterns(
+        ".git", "dist", "tests", ".github", "tools", "screenshots"
+    ),
+)
 
 p = os.path.join(dst, "cepas_app.c")
 s = open(p, encoding="utf-8").read()
 
-demo = r'''
+demo = r"""
 /* DEMO ONLY: fake card for store screenshots. Not part of the real app. */
 static void demo_txn(CepasTxn* t, uint8_t type, int32_t amount, uint32_t time, const char* ud) {
     t->type = type;
@@ -46,7 +53,7 @@ static void demo_fill(CepasCard* c) {
     c->purse.has_last_txn = true;
 }
 
-static void start_scanner(App* app) {'''
+static void start_scanner(App* app) {"""
 old = "static void start_scanner(App* app) {"
 assert old in s
 s = s.replace(old, demo, 1)
@@ -54,13 +61,16 @@ s = s.replace(old, demo, 1)
 # ones only show the scan screen.
 old2 = "    nfc_scanner_start(app->scanner, scanner_callback, app);"
 assert old2 in s
-s = s.replace(old2, '''    UNUSED(scanner_callback);
+s = s.replace(
+    old2,
+    """    UNUSED(scanner_callback);
     static bool shown = false;
     if(shown) return;
     shown = true;
     demo_fill(&app->work_card);
     app->read_status = CepasReadOk;
     AppEvent done = {.type = AppEventReadDone};
-    furi_message_queue_put(app->queue, &done, 0);''')
+    furi_message_queue_put(app->queue, &done, 0);""",
+)
 open(p, "w", encoding="utf-8").write(s)
 print("demo copy ready at", dst)

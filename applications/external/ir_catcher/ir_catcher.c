@@ -66,14 +66,18 @@ static const char* const tv_buttons[] = {"Power", "Mute", "Vol_up", "Ch_next", "
 
 static void setup_tv(ButtonPanel* p, void* ctx) {
     button_panel_reserve(p, 2, 3);
-    button_panel_add_item(p, 0, 0, 0, 6, 16, &I_power_19x20, &I_power_hover_19x20, panel_callback, ctx);
+    button_panel_add_item(
+        p, 0, 0, 0, 6, 16, &I_power_19x20, &I_power_hover_19x20, panel_callback, ctx);
     button_panel_add_icon(p, 4, 38, &I_power_text_24x5);
-    button_panel_add_item(p, 1, 1, 0, 39, 16, &I_mute_19x20, &I_mute_hover_19x20, panel_callback, ctx);
+    button_panel_add_item(
+        p, 1, 1, 0, 39, 16, &I_mute_19x20, &I_mute_hover_19x20, panel_callback, ctx);
     button_panel_add_icon(p, 39, 38, &I_mute_text_19x5);
     button_panel_add_icon(p, 0, 66, &I_ch_text_31x34);
     button_panel_add_icon(p, 35, 66, &I_vol_tv_text_29x34);
-    button_panel_add_item(p, 2, 1, 1, 38, 53, &I_volup_24x21, &I_volup_hover_24x21, panel_callback, ctx);
-    button_panel_add_item(p, 3, 0, 1, 3, 53, &I_ch_up_24x21, &I_ch_up_hover_24x21, panel_callback, ctx);
+    button_panel_add_item(
+        p, 2, 1, 1, 38, 53, &I_volup_24x21, &I_volup_hover_24x21, panel_callback, ctx);
+    button_panel_add_item(
+        p, 3, 0, 1, 3, 53, &I_ch_up_24x21, &I_ch_up_hover_24x21, panel_callback, ctx);
     button_panel_add_item(
         p, 4, 1, 2, 38, 91, &I_voldown_24x21, &I_voldown_hover_24x21, panel_callback, ctx);
     button_panel_add_item(
@@ -86,21 +90,28 @@ static const char* const audio_buttons[] =
 
 static void setup_audio(ButtonPanel* p, void* ctx) {
     button_panel_reserve(p, 2, 4);
-    button_panel_add_item(p, 0, 0, 0, 6, 13, &I_power_19x20, &I_power_hover_19x20, panel_callback, ctx);
+    button_panel_add_item(
+        p, 0, 0, 0, 6, 13, &I_power_19x20, &I_power_hover_19x20, panel_callback, ctx);
     button_panel_add_icon(p, 4, 35, &I_power_text_24x5);
-    button_panel_add_item(p, 1, 1, 0, 39, 13, &I_mute_19x20, &I_mute_hover_19x20, panel_callback, ctx);
+    button_panel_add_item(
+        p, 1, 1, 0, 39, 13, &I_mute_19x20, &I_mute_hover_19x20, panel_callback, ctx);
     button_panel_add_icon(p, 39, 35, &I_mute_text_19x5);
-    button_panel_add_item(p, 2, 0, 1, 6, 42, &I_play_19x20, &I_play_hover_19x20, panel_callback, ctx);
+    button_panel_add_item(
+        p, 2, 0, 1, 6, 42, &I_play_19x20, &I_play_hover_19x20, panel_callback, ctx);
     button_panel_add_icon(p, 6, 64, &I_play_text_19x5);
-    button_panel_add_item(p, 3, 0, 2, 6, 71, &I_pause_19x20, &I_pause_hover_19x20, panel_callback, ctx);
+    button_panel_add_item(
+        p, 3, 0, 2, 6, 71, &I_pause_19x20, &I_pause_hover_19x20, panel_callback, ctx);
     button_panel_add_icon(p, 4, 93, &I_pause_text_23x5);
-    button_panel_add_item(p, 4, 0, 3, 6, 101, &I_prev_19x20, &I_prev_hover_19x20, panel_callback, ctx);
+    button_panel_add_item(
+        p, 4, 0, 3, 6, 101, &I_prev_19x20, &I_prev_hover_19x20, panel_callback, ctx);
     button_panel_add_icon(p, 6, 123, &I_prev_text_19x5);
-    button_panel_add_item(p, 5, 1, 3, 39, 101, &I_next_19x20, &I_next_hover_19x20, panel_callback, ctx);
+    button_panel_add_item(
+        p, 5, 1, 3, 39, 101, &I_next_19x20, &I_next_hover_19x20, panel_callback, ctx);
     button_panel_add_icon(p, 39, 123, &I_next_text_19x6);
     button_panel_add_item(
         p, 6, 1, 2, 37, 77, &I_voldown_24x21, &I_voldown_hover_24x21, panel_callback, ctx);
-    button_panel_add_item(p, 7, 1, 1, 37, 43, &I_volup_24x21, &I_volup_hover_24x21, panel_callback, ctx);
+    button_panel_add_item(
+        p, 7, 1, 1, 37, 43, &I_volup_24x21, &I_volup_hover_24x21, panel_callback, ctx);
     button_panel_add_label(p, 1, 10, FontPrimary, "Audio player");
     button_panel_add_icon(p, 34, 56, &I_vol_ac_text_30x30);
 }
@@ -109,11 +120,14 @@ static const char* const projector_buttons[] = {"Power", "Mute", "Vol_up", "Vol_
 
 static void setup_projector(ButtonPanel* p, void* ctx) {
     button_panel_reserve(p, 2, 3);
-    button_panel_add_item(p, 0, 0, 0, 6, 23, &I_power_19x20, &I_power_hover_19x20, panel_callback, ctx);
+    button_panel_add_item(
+        p, 0, 0, 0, 6, 23, &I_power_19x20, &I_power_hover_19x20, panel_callback, ctx);
     button_panel_add_icon(p, 4, 45, &I_power_text_24x5);
-    button_panel_add_item(p, 1, 1, 0, 39, 23, &I_mute_19x20, &I_mute_hover_19x20, panel_callback, ctx);
+    button_panel_add_item(
+        p, 1, 1, 0, 39, 23, &I_mute_19x20, &I_mute_hover_19x20, panel_callback, ctx);
     button_panel_add_icon(p, 39, 45, &I_mute_text_19x5);
-    button_panel_add_item(p, 2, 0, 1, 20, 59, &I_volup_24x21, &I_volup_hover_24x21, panel_callback, ctx);
+    button_panel_add_item(
+        p, 2, 0, 1, 20, 59, &I_volup_24x21, &I_volup_hover_24x21, panel_callback, ctx);
     button_panel_add_item(
         p, 3, 0, 2, 20, 93, &I_voldown_24x21, &I_voldown_hover_24x21, panel_callback, ctx);
     button_panel_add_label(p, 10, 11, FontPrimary, "Projector");
@@ -128,12 +142,16 @@ static void setup_ac(ButtonPanel* p, void* ctx) {
     const Icon* lo_hover = metric ? &I_celsius_hover_24x23 : &I_fahren_hover_24x23;
 
     button_panel_reserve(p, 2, 3);
-    button_panel_add_item(p, 0, 0, 0, 6, 15, &I_off_19x20, &I_off_hover_19x20, panel_callback, ctx);
+    button_panel_add_item(
+        p, 0, 0, 0, 6, 15, &I_off_19x20, &I_off_hover_19x20, panel_callback, ctx);
     button_panel_add_icon(p, 10, 37, &I_off_text_12x5);
-    button_panel_add_item(p, 1, 1, 0, 39, 15, &I_dry_19x20, &I_dry_hover_19x20, panel_callback, ctx);
+    button_panel_add_item(
+        p, 1, 1, 0, 39, 15, &I_dry_19x20, &I_dry_hover_19x20, panel_callback, ctx);
     button_panel_add_icon(p, 41, 37, &I_dry_text_15x5);
-    button_panel_add_item(p, 2, 0, 1, 3, 49, &I_max_24x23, &I_max_hover_24x23, panel_callback, ctx);
-    button_panel_add_item(p, 3, 1, 1, 37, 49, &I_max_24x23, &I_max_hover_24x23, panel_callback, ctx);
+    button_panel_add_item(
+        p, 2, 0, 1, 3, 49, &I_max_24x23, &I_max_hover_24x23, panel_callback, ctx);
+    button_panel_add_item(
+        p, 3, 1, 1, 37, 49, &I_max_24x23, &I_max_hover_24x23, panel_callback, ctx);
     button_panel_add_item(p, 4, 0, 2, 3, 100, lo, lo_hover, panel_callback, ctx);
     button_panel_add_item(p, 5, 1, 2, 37, 100, lo, lo_hover, panel_callback, ctx);
     button_panel_add_icon(p, 0, 60, &I_cool_30x51);
@@ -250,7 +268,8 @@ static void signal_free(Signal* signal) {
 static bool signal_load(App* app, size_t index, Signal* signal) {
     memset(signal, 0, sizeof(Signal));
     if(index >= app->total) return false;
-    if(!flipper_format_seek(app->library, (int32_t)app->offsets[index], FlipperFormatOffsetFromStart))
+    if(!flipper_format_seek(
+           app->library, (int32_t)app->offsets[index], FlipperFormatOffsetFromStart))
         return false;
 
     FuriString* tmp = furi_string_alloc();
@@ -388,7 +407,8 @@ typedef struct {
 /* Called for the start of every line; `end` is the file offset just past it. */
 static void scan_line(Scan* scan, char* line, size_t len, size_t end) {
     if(len < 6 || strncmp(line, "name: ", 6) != 0) return;
-    while(len > 6 && (line[len - 1] == '\r' || line[len - 1] == ' ')) len--;
+    while(len > 6 && (line[len - 1] == '\r' || line[len - 1] == ' '))
+        len--;
     line[len] = '\0';
     const char* name = line + 6;
 
@@ -452,9 +472,9 @@ static bool open_category(App* app) {
 
     furi_mutex_acquire(app->lib_mutex, FuriWaitForever);
     free_offsets(app);
-    app->library_open = scan_library(app, furi_string_get_cstr(path)) &&
-                        flipper_format_buffered_file_open_existing(
-                            app->library, furi_string_get_cstr(path));
+    app->library_open =
+        scan_library(app, furi_string_get_cstr(path)) &&
+        flipper_format_buffered_file_open_existing(app->library, furi_string_get_cstr(path));
     if(!app->library_open) free_offsets(app);
     bool opened = app->library_open;
     furi_mutex_release(app->lib_mutex);
@@ -489,8 +509,8 @@ static int32_t worker_thread(void* ctx) {
     App* app = ctx;
 
     while(true) {
-        uint32_t flags =
-            furi_thread_flags_wait(WorkerFlagRun | WorkerFlagExit, FuriFlagWaitAny, FuriWaitForever);
+        uint32_t flags = furi_thread_flags_wait(
+            WorkerFlagRun | WorkerFlagExit, FuriFlagWaitAny, FuriWaitForever);
         if(flags & FuriFlagError) continue;
         if(flags & WorkerFlagExit) break;
 
@@ -539,7 +559,8 @@ static int32_t worker_thread(void* ctx) {
                 break;
             }
 
-            flags = furi_thread_flags_wait(WorkerFlagWake | WorkerFlagExit, FuriFlagWaitAny, delay);
+            flags =
+                furi_thread_flags_wait(WorkerFlagWake | WorkerFlagExit, FuriFlagWaitAny, delay);
             if(!(flags & FuriFlagError) && (flags & WorkerFlagExit)) return 0;
         }
     }
@@ -574,9 +595,7 @@ static void progress_draw(Canvas* canvas, void* model_ptr) {
     elements_bold_rounded_frame(canvas, x, y, width, height);
 
     canvas_set_font(canvas, FontSecondary);
-    const char* title = !paused        ? "Sending..." :
-                        model->finished ? "Done" :
-                                          "Paused";
+    const char* title = !paused ? "Sending..." : model->finished ? "Done" : "Paused";
     canvas_draw_str_aligned(canvas, x + 32, y + 9, AlignCenter, AlignCenter, title);
 
     size_t progress = paused ? model->selected + 1 : model->next;
@@ -647,8 +666,8 @@ static bool progress_input(InputEvent* event, void* ctx) {
                 app->progress,
                 ProgressModel * model,
                 {
-                    model->delay_ms =
-                        model->delay_ms > DELAY_STEP ? model->delay_ms - DELAY_STEP : 0;
+                    model->delay_ms = model->delay_ms > DELAY_STEP ? model->delay_ms - DELAY_STEP :
+                                                                     0;
                 },
                 true);
         } else if(press_or_repeat && event->key == InputKeyRight) {
@@ -807,8 +826,7 @@ static void list_remotes(App* app) {
         while(app->remote_count < MAX_REMOTES &&
               storage_dir_read(dir, &info, name, sizeof(name))) {
             size_t len = strlen(name);
-            if(file_info_is_dir(&info) || len <= 3 || strcmp(name + len - 3, ".ir") != 0)
-                continue;
+            if(file_info_is_dir(&info) || len <= 3 || strcmp(name + len - 3, ".ir") != 0) continue;
             name[len - 3] = '\0';
             if(len - 3 >= NAME_SIZE) continue;
 

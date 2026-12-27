@@ -90,10 +90,9 @@ int main(void) {
 
     /* Las Vegas, using the shipped ISS element set, should see the station
      * somewhere in a two-day window. This checks the pass finder runs end to end. */
-    const char* iss =
-        "ISS (ZARYA)\n"
-        "1 25544U 98067A   26357.63940718  .00004349  00000+0  84233-4 0  9994\n"
-        "2 25544  51.6328  82.4039 0006743 159.3593 200.7669 15.49966089601125\n";
+    const char* iss = "ISS (ZARYA)\n"
+                      "1 25544U 98067A   26357.63940718  .00004349  00000+0  84233-4 0  9994\n"
+                      "2 25544  51.6328  82.4039 0006743 159.3593 200.7669 15.49966089601125\n";
     TleSet set;
     char error[64];
     if(!tle_parse_set(iss, &set, error, sizeof(error))) {
@@ -107,7 +106,10 @@ int main(void) {
             printf("FAIL no ISS passes over Las Vegas in 48h\n");
             failures++;
         } else {
-            printf("OK   ISS passes found: %d, first max el %.1f\n", list.count, list.items[0].max_elevation_deg);
+            printf(
+                "OK   ISS passes found: %d, first max el %.1f\n",
+                list.count,
+                list.items[0].max_elevation_deg);
         }
         double sun = astro_sun_elevation_deg(set.sats[0].epoch_unix, &obs);
         printf("OK   sun elevation at ISS epoch %.2f deg\n", sun);

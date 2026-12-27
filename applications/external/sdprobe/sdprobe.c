@@ -4,9 +4,9 @@
 #include <storage/storage.h>
 #include <string.h>
 
-#define TEST_DIR "/ext/.sdprobe"
-#define BUF_SIZE 4096u
-#define FILE_BYTES (8u * 1024u * 1024u) // 8 MiB per test file
+#define TEST_DIR        "/ext/.sdprobe"
+#define BUF_SIZE        4096u
+#define FILE_BYTES      (8u * 1024u * 1024u) // 8 MiB per test file
 #define BLOCKS_PER_FILE (FILE_BYTES / BUF_SIZE)
 
 typedef enum {
@@ -46,12 +46,8 @@ static bool write_file(Storage* storage, const char* path, uint32_t seed, uint8_
     return ok;
 }
 
-static bool verify_file(
-    Storage* storage,
-    const char* path,
-    uint32_t seed,
-    uint8_t* rbuf,
-    uint8_t* ebuf) {
+static bool
+    verify_file(Storage* storage, const char* path, uint32_t seed, uint8_t* rbuf, uint8_t* ebuf) {
     File* f = storage_file_alloc(storage);
     bool ok = storage_file_open(f, path, FSAM_READ, FSOM_OPEN_EXISTING);
     for(uint32_t b = 0; ok && b < BLOCKS_PER_FILE; b++) {
@@ -159,7 +155,8 @@ int32_t sdprobe_app(void* p) {
                 if(!ok) {
                     furi_mutex_acquire(s->mutex, FuriWaitForever);
                     s->stage = StageFail;
-                    snprintf(s->msg, sizeof(s->msg), "FAIL - bad/fake at %lu", (unsigned long)seed);
+                    snprintf(
+                        s->msg, sizeof(s->msg), "FAIL - bad/fake at %lu", (unsigned long)seed);
                     furi_mutex_release(s->mutex);
                 } else {
                     furi_mutex_acquire(s->mutex, FuriWaitForever);

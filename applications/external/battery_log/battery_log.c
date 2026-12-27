@@ -6,10 +6,10 @@
 #include <furi_hal_rtc.h>
 #include <string.h>
 
-#define LOG_DIR "/ext/apps_data/battlog"
-#define LOG_FILE LOG_DIR "/battery_log.csv"
+#define LOG_DIR   "/ext/apps_data/battlog"
+#define LOG_FILE  LOG_DIR "/battery_log.csv"
 #define SAMPLE_MS 5000u
-#define HIST 110
+#define HIST      110
 
 typedef struct {
     bool logging;
@@ -80,7 +80,8 @@ static void draw_cb(Canvas* c, void* ctx) {
     canvas_set_font(c, FontSecondary);
 
     char line[40];
-    snprintf(line, sizeof(line), "%u%%  %dmV  %d.%dC", s->pct, s->mv, s->temp_dc / 10, s->temp_dc % 10);
+    snprintf(
+        line, sizeof(line), "%u%%  %dmV  %d.%dC", s->pct, s->mv, s->temp_dc / 10, s->temp_dc % 10);
     canvas_draw_str(c, 2, 22, line);
 
     snprintf(

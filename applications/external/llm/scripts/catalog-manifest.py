@@ -21,7 +21,9 @@ SCREENSHOTS = "docs/screenshots"
 
 
 def git(*args: str) -> str:
-    return subprocess.run(["git", *args], check=True, capture_output=True, text=True).stdout
+    return subprocess.run(
+        ["git", *args], check=True, capture_output=True, text=True
+    ).stdout
 
 
 def changelog(text: str) -> list[str]:
@@ -37,11 +39,15 @@ def changelog(text: str) -> list[str]:
 
 
 def main() -> None:
-    commit = git("rev-parse", "--verify", f"{(sys.argv[1:] or ['origin/main'])[0]}^{{commit}}").strip()
+    commit = git(
+        "rev-parse", "--verify", f"{(sys.argv[1:] or ['origin/main'])[0]}^{{commit}}"
+    ).strip()
     files = git("ls-tree", "--name-only", commit, f"{SCREENSHOTS}/").splitlines()
     screenshots = [file for file in files if file.endswith(".png")]
     if not screenshots:
-        raise SystemExit(f"no screenshot in {SCREENSHOTS} at {commit[:7]}: take them with qFlipper")
+        raise SystemExit(
+            f"no screenshot in {SCREENSHOTS} at {commit[:7]}: take them with qFlipper"
+        )
     # The first release writes it.
     released = git("ls-tree", "--name-only", commit, "CHANGELOG.md")
     lines = changelog(git("show", f"{commit}:CHANGELOG.md")) if released else []

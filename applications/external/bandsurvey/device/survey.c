@@ -8,8 +8,7 @@ uint32_t survey_frequency(size_t index) {
     if(index < 74) return 300000000u + (uint32_t)index * 650000u;
     if(index == 74) return 348000000u;
     if(index < 194) return 300000000u + (134u + (uint32_t)(index - 75)) * 650000u;
-    if(index < SURVEY_VISITS)
-        return 300000000u + (737u + (uint32_t)(index - 194)) * 650000u;
+    if(index < SURVEY_VISITS) return 300000000u + (737u + (uint32_t)(index - 194)) * 650000u;
     return 0;
 }
 
@@ -18,7 +17,8 @@ size_t survey_band(size_t index) {
 }
 
 static void put32(uint8_t* p, uint32_t value) {
-    for(size_t i = 0; i < 4; i++) p[i] = (uint8_t)(value >> (8 * i));
+    for(size_t i = 0; i < 4; i++)
+        p[i] = (uint8_t)(value >> (8 * i));
 }
 
 uint32_t survey_crc(uint32_t crc, const uint8_t* data, size_t size) {
@@ -47,12 +47,12 @@ static void make_header(uint8_t* data, uint32_t wall_time) {
 
 bool survey_can_append_row(uint32_t completed_rows) {
     return SURVEY_HEADER_SIZE + ((uint64_t)completed_rows + 1u) * SURVEY_ROW_SIZE +
-           SURVEY_END_SIZE <= SURVEY_MAX_BYTES;
+               SURVEY_END_SIZE <=
+           SURVEY_MAX_BYTES;
 }
 
 SurveyQuality survey_quality(const SurveyProgress* progress) {
-    if(!progress->valid[0] && !progress->valid[1] && !progress->valid[2])
-        return SurveyInvalid;
+    if(!progress->valid[0] && !progress->valid[1] && !progress->valid[2]) return SurveyInvalid;
     if(progress->full_rows < 20 || progress->long_gap) return SurveyLimited;
     for(size_t band = 0; band < 3; band++) {
         uint64_t expected = (uint64_t)progress->rows * band_count[band];
@@ -109,7 +109,7 @@ SurveyResult survey_run(const SurveyOps* ops, uint32_t wall_time) {
     uint32_t previous_end = 0;
     uint32_t now = ops->tick(context);
     if(good && (now - progress->last_progress >= SURVEY_STALL_MS ||
-       ops->stop_requested(context) == SurveyStopStall)) {
+                ops->stop_requested(context) == SurveyStopStall)) {
         progress->worker_stalled = true;
         result.stop = SurveyStopStall;
     }
@@ -119,7 +119,7 @@ SurveyResult survey_run(const SurveyOps* ops, uint32_t wall_time) {
         result.stop = check_stop(ops, &good);
         if(!good) result.failure = SurveyFailureStorage;
         if(good && (ops->tick(context) - progress->last_progress >= SURVEY_STALL_MS ||
-           ops->stop_requested(context) == SurveyStopStall)) {
+                    ops->stop_requested(context) == SurveyStopStall)) {
             progress->worker_stalled = true;
             result.stop = SurveyStopStall;
         }
@@ -218,8 +218,7 @@ SurveyResult survey_run(const SurveyOps* ops, uint32_t wall_time) {
         }
         progress->last_start = start;
         now = ops->tick(context);
-        if(now - progress->last_progress >= SURVEY_STALL_MS ||
-           end - start > SURVEY_STALL_MS ||
+        if(now - progress->last_progress >= SURVEY_STALL_MS || end - start > SURVEY_STALL_MS ||
            ops->stop_requested(context) == SurveyStopStall)
             progress->worker_stalled = true;
         progress->last_progress = now;
@@ -256,8 +255,8 @@ SurveyResult survey_run(const SurveyOps* ops, uint32_t wall_time) {
     bool closed = ops->close(context);
     if(!closed) result.failure = SurveyFailureWriteClose;
     if(good && closed && result.stop) {
-        uint64_t size = SURVEY_HEADER_SIZE + (uint64_t)progress->rows * SURVEY_ROW_SIZE +
-                        SURVEY_END_SIZE;
+        uint64_t size =
+            SURVEY_HEADER_SIZE + (uint64_t)progress->rows * SURVEY_ROW_SIZE + SURVEY_END_SIZE;
         result.saved = ops->verify(context, size, marker, sizeof(marker));
         if(!result.saved) result.failure = SurveyFailureVerify;
     }

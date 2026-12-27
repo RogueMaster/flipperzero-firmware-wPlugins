@@ -4,56 +4,63 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
-static void expect(const char *expr, const char *expected) {
+static void expect(const char* expr, const char* expected) {
     double value = 0;
     char out[CALC_OUT_CAP];
     assert(calc_eval(expr, &value) == CalcOk);
     calc_format(value, out);
-    if (strcmp(out, expected)) {
+    if(strcmp(out, expected)) {
         fprintf(stderr, "%s => %s, expected %s\n", expr, out, expected);
         assert(0);
     }
 }
-static void err(const char *expr, CalcStatus expected) {
+static void err(const char* expr, CalcStatus expected) {
     double value = 0;
     assert(calc_eval(expr, &value) == expected);
 }
-static void lab(unsigned id, double a, double b, double c, const char *wanted) {
+static void lab(unsigned id, double a, double b, double c, const char* wanted) {
     double values[3] = {a, b, c}, v = 0;
     char out[CALC_OUT_CAP];
     assert(lab_calculate(id, values, &v) == CalcOk);
     calc_format(v, out);
-    if (strcmp(out, wanted)) {
+    if(strcmp(out, wanted)) {
         fprintf(stderr, "lab %u: %s vs %s\n", id, out, wanted);
         assert(0);
     }
 }
-static void base_test(const char *s, unsigned from, unsigned to, const char *wanted) {
+static void base_test(const char* s, unsigned from, unsigned to, const char* wanted) {
     uint64_t v = 0;
     char out[BASE_CAP];
     assert(base_parse(s, from, &v));
     base_format(v, to, out);
     assert(!strcmp(out, wanted));
 }
-static void smd(const char *code, const char *wanted) {
+static void smd(const char* code, const char* wanted) {
     double v = 0;
     char out[CALC_OUT_CAP];
     assert(smd_decode(code, &v) == CalcOk);
     smd_format(v, out);
-    if (strcmp(out, wanted)) {
+    if(strcmp(out, wanted)) {
         fprintf(stderr, "%s: %s vs %s\n", code, out, wanted);
         assert(0);
     }
 }
-static void sci(ScienceKind kind, double x, double y, double z, unsigned count, const char *a,
-                const char *b, const char *c) {
+static void
+    sci(ScienceKind kind,
+        double x,
+        double y,
+        double z,
+        unsigned count,
+        const char* a,
+        const char* b,
+        const char* c) {
     double args[3] = {x, y, z};
     ScienceResult r = {0};
     char out[CALC_OUT_CAP];
     assert(calc_science(kind, args, &r) == CalcOk);
     assert(r.count == count);
-    const char *expected[3] = {a, b, c};
-    for (unsigned i = 0; i < count; i++) {
+    const char* expected[3] = {a, b, c};
+    for(unsigned i = 0; i < count; i++) {
         calc_format(r.value[i], out);
         assert(!strcmp(out, expected[i]));
     }
@@ -158,8 +165,11 @@ int main(void) {
     base_test("101010", 2, 10, "42");
     base_test("FFFFFFFFFFFFFFFF", 16, 10, "18446744073709551615");
     base_test("18446744073709551615", 10, 16, "FFFFFFFFFFFFFFFF");
-    base_test("FFFFFFFFFFFFFFFF", 16, 2,
-              "1111111111111111111111111111111111111111111111111111111111111111");
+    base_test(
+        "FFFFFFFFFFFFFFFF",
+        16,
+        2,
+        "1111111111111111111111111111111111111111111111111111111111111111");
     base_test("0", 2, 10, "0");
     uint64_t bv = 0;
     assert(!base_parse("18446744073709551616", 10, &bv));
@@ -220,8 +230,9 @@ int main(void) {
     sci(SciLcm, 13, 17, 0, 3, "221", "17", "13");
     double lcargs[3] = {999999, 1000000, 0};
     ScienceResult lc = {0};
-    assert(calc_science(SciLcm, lcargs, &lc) == CalcOk && lc.count == 3 &&
-           lc.value[0] == 999999000000.0 && lc.value[1] == 1000000 && lc.value[2] == 999999);
+    assert(
+        calc_science(SciLcm, lcargs, &lc) == CalcOk && lc.count == 3 &&
+        lc.value[0] == 999999000000.0 && lc.value[1] == 1000000 && lc.value[2] == 999999);
     lcargs[0] = 0;
     assert(calc_science(SciLcm, lcargs, &lc) == CalcDomain);
     lcargs[0] = 2.5;

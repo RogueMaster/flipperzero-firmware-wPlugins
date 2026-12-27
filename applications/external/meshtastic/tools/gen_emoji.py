@@ -43,7 +43,9 @@ def code_points(data: bytes) -> list[int]:
     """The font's cmap (format 12), without fontTools."""
     tables = struct.unpack(">H", data[4:6])[0]
     for i in range(tables):
-        tag, _, offset, length = struct.unpack(">4sIII", data[12 + 16 * i : 28 + 16 * i])
+        tag, _, offset, length = struct.unpack(
+            ">4sIII", data[12 + 16 * i : 28 + 16 * i]
+        )
         if tag == b"cmap":
             break
     else:
@@ -56,7 +58,9 @@ def code_points(data: bytes) -> list[int]:
             continue
         groups = struct.unpack(">I", cmap[sub + 12 : sub + 16])[0]
         for g in range(groups):
-            start, end, _ = struct.unpack(">III", cmap[sub + 16 + 12 * g : sub + 28 + 12 * g])
+            start, end, _ = struct.unpack(
+                ">III", cmap[sub + 16 + 12 * g : sub + 28 + 12 * g]
+            )
             found.update(range(start, end + 1))
     return sorted(c for c in found if c >= 0xA0 and c not in SKIP)
 
@@ -64,7 +68,9 @@ def code_points(data: bytes) -> list[int]:
 def picture(fonts: list[ImageFont.FreeTypeFont], cp: int) -> Image.Image | None:
     for font in fonts:
         canvas = Image.new("L", (SIZE * 4, SIZE * 4), 0)
-        ImageDraw.Draw(canvas).text((SIZE * 2, SIZE * 2), chr(cp), font=font, fill=255, anchor="mm")
+        ImageDraw.Draw(canvas).text(
+            (SIZE * 2, SIZE * 2), chr(cp), font=font, fill=255, anchor="mm"
+        )
         ink = canvas.point(lambda v: 255 if v >= THRESHOLD else 0)
         box = ink.getbbox()
         if not box:

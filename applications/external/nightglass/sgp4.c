@@ -28,7 +28,8 @@ static double wrap_positive(double angle) {
 double sgp4_gstime(double jdut1) {
     double tut1 = (jdut1 - ((double)2451545.0L)) / ((double)36525.0L);
     double temp = -((double)6.2e-6L) * tut1 * tut1 * tut1 + ((double)0.093104L) * tut1 * tut1 +
-                  (((double)876600.0L) * ((double)3600.0L) + ((double)8640184.812866L)) * tut1 + ((double)67310.54841L);
+                  (((double)876600.0L) * ((double)3600.0L) + ((double)8640184.812866L)) * tut1 +
+                  ((double)67310.54841L);
     temp = fmod(temp * DEG2RAD / ((double)240.0L), TWOPI);
     if(temp < ((double)0.0L)) temp += TWOPI;
     return temp;
@@ -65,9 +66,12 @@ bool sgp4_init(
     double cosio2 = cosio * cosio;
 
     double ak = pow(ke / no_kozai, x2o3);
-    double d1 = ((double)0.75L) * J2 * (((double)3.0L) * cosio2 - ((double)1.0L)) / (rteosq * omeosq);
+    double d1 =
+        ((double)0.75L) * J2 * (((double)3.0L) * cosio2 - ((double)1.0L)) / (rteosq * omeosq);
     double del = d1 / (ak * ak);
-    double adel = ak * (((double)1.0L) - del * del - del * (((double)1.0L) / ((double)3.0L) + ((double)134.0L) * del * del / ((double)81.0L)));
+    double adel = ak * (((double)1.0L) - del * del -
+                        del * (((double)1.0L) / ((double)3.0L) +
+                               ((double)134.0L) * del * del / ((double)81.0L)));
     del = d1 / (adel * adel);
     double no = no_kozai / (((double)1.0L) + del);
     sat->no_unkozai = no;
@@ -111,9 +115,11 @@ bool sgp4_init(
     double psisq = fabs(((double)1.0L) - etasq);
     double coef = qzms24 * pow(tsi, ((double)4.0L));
     double coef1 = coef / pow(psisq, ((double)3.5L));
-    double cc2 = coef1 * no *
-                 (ao * (((double)1.0L) + ((double)1.5L) * etasq + eeta * (((double)4.0L) + etasq)) +
-                  ((double)0.375L) * J2 * tsi / psisq * sat->con41 * (((double)8.0L) + ((double)3.0L) * etasq * (((double)8.0L) + etasq)));
+    double cc2 =
+        coef1 * no *
+        (ao * (((double)1.0L) + ((double)1.5L) * etasq + eeta * (((double)4.0L) + etasq)) +
+         ((double)0.375L) * J2 * tsi / psisq * sat->con41 *
+             (((double)8.0L) + ((double)3.0L) * etasq * (((double)8.0L) + etasq)));
     sat->cc1 = bstar * cc2;
     double cc3 = ((double)0.0L);
     if(ecco > ((double)1.0e-4L)) {
@@ -121,32 +127,44 @@ bool sgp4_init(
     }
     sat->x1mth2 = ((double)1.0L) - cosio2;
     sat->cc4 = ((double)2.0L) * no * coef1 * ao * omeosq *
-               (sat->eta * (((double)2.0L) + ((double)0.5L) * etasq) + ecco * (((double)0.5L) + ((double)2.0L) * etasq) -
+               (sat->eta * (((double)2.0L) + ((double)0.5L) * etasq) +
+                ecco * (((double)0.5L) + ((double)2.0L) * etasq) -
                 J2 * tsi / (ao * psisq) *
-                    (-((double)3.0L) * sat->con41 * (((double)1.0L) - ((double)2.0L) * eeta + etasq * (((double)1.5L) - ((double)0.5L) * eeta)) +
-                     ((double)0.75L) * sat->x1mth2 * (((double)2.0L) * etasq - eeta * (((double)1.0L) + etasq)) * cos(((double)2.0L) * argpo)));
-    sat->cc5 = ((double)2.0L) * coef1 * ao * omeosq * (((double)1.0L) + ((double)2.75L) * (etasq + eeta) + eeta * etasq);
+                    (-((double)3.0L) * sat->con41 *
+                         (((double)1.0L) - ((double)2.0L) * eeta +
+                          etasq * (((double)1.5L) - ((double)0.5L) * eeta)) +
+                     ((double)0.75L) * sat->x1mth2 *
+                         (((double)2.0L) * etasq - eeta * (((double)1.0L) + etasq)) *
+                         cos(((double)2.0L) * argpo)));
+    sat->cc5 = ((double)2.0L) * coef1 * ao * omeosq *
+               (((double)1.0L) + ((double)2.75L) * (etasq + eeta) + eeta * etasq);
 
     double cosio4 = cosio2 * cosio2;
     double temp1 = ((double)1.5L) * J2 * pinvsq * no;
     double temp2 = ((double)0.5L) * temp1 * J2 * pinvsq;
     double temp3 = -((double)0.46875L) * J4 * pinvsq * pinvsq * no;
     sat->mdot = no + ((double)0.5L) * temp1 * rteosq * sat->con41 +
-                ((double)0.0625L) * temp2 * rteosq * (((double)13.0L) - ((double)78.0L) * cosio2 + ((double)137.0L) * cosio4);
-    sat->argpdot = -((double)0.5L) * temp1 * con42 + ((double)0.0625L) * temp2 * (((double)7.0L) - ((double)114.0L) * cosio2 + ((double)395.0L) * cosio4) +
+                ((double)0.0625L) * temp2 * rteosq *
+                    (((double)13.0L) - ((double)78.0L) * cosio2 + ((double)137.0L) * cosio4);
+    sat->argpdot = -((double)0.5L) * temp1 * con42 +
+                   ((double)0.0625L) * temp2 *
+                       (((double)7.0L) - ((double)114.0L) * cosio2 + ((double)395.0L) * cosio4) +
                    temp3 * (((double)3.0L) - ((double)36.0L) * cosio2 + ((double)49.0L) * cosio4);
     double xhdot1 = -temp1 * cosio;
-    sat->nodedot =
-        xhdot1 + (((double)0.5L) * temp2 * (((double)4.0L) - ((double)19.0L) * cosio2) + ((double)2.0L) * temp3 * (((double)3.0L) - ((double)7.0L) * cosio2)) * cosio;
+    sat->nodedot = xhdot1 + (((double)0.5L) * temp2 * (((double)4.0L) - ((double)19.0L) * cosio2) +
+                             ((double)2.0L) * temp3 * (((double)3.0L) - ((double)7.0L) * cosio2)) *
+                                cosio;
     sat->omgcof = bstar * cc3 * cos(argpo);
     sat->xmcof = ((double)0.0L);
     if(ecco > ((double)1.0e-4L)) sat->xmcof = -x2o3 * coef * bstar / eeta;
     sat->nodecf = ((double)3.5L) * omeosq * xhdot1 * sat->cc1;
     sat->t2cof = ((double)1.5L) * sat->cc1;
     if(fabs(cosio + ((double)1.0L)) > ((double)1.5e-12L)) {
-        sat->xlcof = -((double)0.25L) * j3oj2 * sinio * (((double)3.0L) + ((double)5.0L) * cosio) / (((double)1.0L) + cosio);
+        sat->xlcof = -((double)0.25L) * j3oj2 * sinio * (((double)3.0L) + ((double)5.0L) * cosio) /
+                     (((double)1.0L) + cosio);
     } else {
-        sat->xlcof = -((double)0.25L) * j3oj2 * sinio * (((double)3.0L) + ((double)5.0L) * cosio) / temp4;
+        sat->xlcof =
+            -((double)0.25L) * j3oj2 * sinio * (((double)3.0L) + ((double)5.0L) * cosio) / temp4;
     }
     sat->aycof = -((double)0.5L) * j3oj2 * sinio;
     double delmotemp = ((double)1.0L) + sat->eta * cos(mo);
@@ -165,11 +183,16 @@ bool sgp4_init(
         sat->d2 = ((double)4.0L) * ao * tsi * cc1sq;
         double temp = sat->d2 * tsi * sat->cc1 / ((double)3.0L);
         sat->d3 = (((double)17.0L) * ao + sfour) * temp;
-        sat->d4 = ((double)0.5L) * temp * ao * tsi * (((double)221.0L) * ao + ((double)31.0L) * sfour) * sat->cc1;
+        sat->d4 = ((double)0.5L) * temp * ao * tsi *
+                  (((double)221.0L) * ao + ((double)31.0L) * sfour) * sat->cc1;
         sat->t3cof = sat->d2 + ((double)2.0L) * cc1sq;
-        sat->t4cof = ((double)0.25L) * (((double)3.0L) * sat->d3 + sat->cc1 * (((double)12.0L) * sat->d2 + ((double)10.0L) * cc1sq));
-        sat->t5cof = ((double)0.2L) * (((double)3.0L) * sat->d4 + ((double)12.0L) * sat->cc1 * sat->d3 + ((double)6.0L) * sat->d2 * sat->d2 +
-                            ((double)15.0L) * cc1sq * (((double)2.0L) * sat->d2 + cc1sq));
+        sat->t4cof =
+            ((double)0.25L) * (((double)3.0L) * sat->d3 +
+                               sat->cc1 * (((double)12.0L) * sat->d2 + ((double)10.0L) * cc1sq));
+        sat->t5cof =
+            ((double)0.2L) * (((double)3.0L) * sat->d4 + ((double)12.0L) * sat->cc1 * sat->d3 +
+                              ((double)6.0L) * sat->d2 * sat->d2 +
+                              ((double)15.0L) * cc1sq * (((double)2.0L) * sat->d2 + cc1sq));
     }
 
     double r[3];
@@ -250,7 +273,8 @@ bool sgp4_propagate(Sgp4Sat* sat, double minutes, double r[3], double v[3]) {
         coseo1 = cos(eo1);
         tem5 = ((double)1.0L) - coseo1 * axnl - sineo1 * aynl;
         tem5 = (u - aynl * coseo1 + axnl * sineo1 - eo1) / tem5;
-        if(fabs(tem5) >= ((double)0.95L)) tem5 = tem5 > ((double)0.0L) ? ((double)0.95L) : -((double)0.95L);
+        if(fabs(tem5) >= ((double)0.95L))
+            tem5 = tem5 > ((double)0.0L) ? ((double)0.95L) : -((double)0.95L);
         eo1 = eo1 + tem5;
         ktr++;
     }
@@ -278,7 +302,8 @@ bool sgp4_propagate(Sgp4Sat* sat, double minutes, double r[3], double v[3]) {
     double temp1 = ((double)0.5L) * J2 * temp;
     double temp2 = temp1 * temp;
 
-    double mrt = rl * (((double)1.0L) - ((double)1.5L) * temp2 * betal * sat->con41) + ((double)0.5L) * temp1 * sat->x1mth2 * cos2u;
+    double mrt = rl * (((double)1.0L) - ((double)1.5L) * temp2 * betal * sat->con41) +
+                 ((double)0.5L) * temp1 * sat->x1mth2 * cos2u;
     su = su - ((double)0.25L) * temp2 * sat->x7thm1 * sin2u;
     double xnode = nodem + ((double)1.5L) * temp2 * cos(inclm) * sin2u;
     double xinc = inclm + ((double)1.5L) * temp2 * cos(inclm) * sin(inclm) * cos2u;

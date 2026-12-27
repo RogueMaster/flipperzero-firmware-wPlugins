@@ -17,12 +17,39 @@ typedef struct {
     bool driving, menu;
 } Frame;
 
-enum { Heal=1, Armour, ClearWanted, Repair, Refuel, ShieldOn, ShieldOff,
-       Noon, Midnight, ClearSky, Rain, Sunrise, Waypoint, FavoriteCar, CommandCount };
-enum { Checked=1, Sent, Blocked, Unknown, NoArmour, UnsafeGround, LostPin, Waiting, NeedLive, NeedCar, Unavailable };
+enum {
+    Heal = 1,
+    Armour,
+    ClearWanted,
+    Repair,
+    Refuel,
+    ShieldOn,
+    ShieldOff,
+    Noon,
+    Midnight,
+    ClearSky,
+    Rain,
+    Sunrise,
+    Waypoint,
+    FavoriteCar,
+    CommandCount
+};
+enum {
+    Checked = 1,
+    Sent,
+    Blocked,
+    Unknown,
+    NoArmour,
+    UnsafeGround,
+    LostPin,
+    Waiting,
+    NeedLive,
+    NeedCar,
+    Unavailable
+};
 static bool can_run(const Frame* f, unsigned id) {
-    return id && id<CommandCount && f->mode=='L' && f->hero && !f->menu &&
-        (f->commands & (1u<<(id-1))) && ((id!=Repair && id!=Refuel) || f->driving);
+    return id && id < CommandCount && f->mode == 'L' && f->hero && !f->menu &&
+           (f->commands & (1u << (id - 1))) && ((id != Repair && id != Refuel) || f->driving);
 }
 
 #define WIRE_SIZE 20
@@ -41,11 +68,16 @@ static bool unhex(const char* s, uint8_t* data) {
     if(!s || strlen(s) != WIRE_TEXT) return false;
     for(unsigned i = 0; i < WIRE_TEXT; ++i) {
         unsigned n = (uint8_t)s[i];
-        if(n >= '0' && n <= '9') n -= '0';
-        else if(n >= 'A' && n <= 'F') n -= 'A' - 10;
-        else return false;
-        if(i & 1) data[i / 2] |= n;
-        else data[i / 2] = (uint8_t)(n << 4);
+        if(n >= '0' && n <= '9')
+            n -= '0';
+        else if(n >= 'A' && n <= 'F')
+            n -= 'A' - 10;
+        else
+            return false;
+        if(i & 1)
+            data[i / 2] |= n;
+        else
+            data[i / 2] = (uint8_t)(n << 4);
     }
     return true;
 }
@@ -62,9 +94,10 @@ static bool decode_frame(const uint8_t* packet, Frame* out) {
     Frame f = {0};
     f.sequence = packet[1];
     f.commands = packet[17] | ((packet[18] & 15u) << 8);
-    f.new_context = (packet[18] & 128u)!=0;
+    f.new_context = (packet[18] & 128u) != 0;
     f.result = (packet[18] >> 4) & 7;
-    if(f.result > LostPin || (packet[2]!='L' && (f.result || f.commands || f.new_context))) return false;
+    if(f.result > LostPin || (packet[2] != 'L' && (f.result || f.commands || f.new_context)))
+        return false;
     f.mode = (char)packet[2];
     if(f.mode != 'W' && f.mode != 'L' && f.mode != 'D') return false;
     uint32_t bits, social;
@@ -72,12 +105,13 @@ static bool decode_frame(const uint8_t* packet, Frame* out) {
     memcpy(&social, packet + 7, 4);
     memcpy(&f.receipt, packet + 11, 4);
     memcpy(&f.amount, packet + 15, 2);
-    if(f.mode=='L' && !f.receipt && packet[16]==0xA8 && packet[15]>=1 && packet[15]<=3) {
-        f.commands|=(uint16_t)packet[15]<<12;
-        f.amount=0;
+    if(f.mode == 'L' && !f.receipt && packet[16] == 0xA8 && packet[15] >= 1 && packet[15] <= 3) {
+        f.commands |= (uint16_t)packet[15] << 12;
+        f.amount = 0;
     }
-    if((!f.receipt != !f.amount) || (f.receipt && f.mode != 'L') ||
-       f.amount < -200 || f.amount > 200 || f.amount % 2) return false;
+    if((!f.receipt != !f.amount) || (f.receipt && f.mode != 'L') || f.amount < -200 ||
+       f.amount > 200 || f.amount % 2)
+        return false;
     if(f.mode == 'W' ? (bits | social) != 0 : !(bits & (1u << 30))) return false;
     f.hero = bits & 3;
     f.hp = (bits >> 2) & 127;

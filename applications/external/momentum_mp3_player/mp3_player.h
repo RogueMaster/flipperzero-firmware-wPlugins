@@ -10,11 +10,11 @@
 #define MP3_APP_DATA_DIR      "/ext/apps_data/mp3_player"
 #define MP3_SETTINGS_PATH     MP3_APP_DATA_DIR "/settings.cfg"
 
-#define MP3_MAX_TRACKS     128
-#define MP3_MAX_PATH_LEN   256
-#define MP3_MAX_DIR_LEN    160
-#define MP3_MAX_NAME_LEN   96
-#define MP3_VISIBLE_ROWS   5
+#define MP3_MAX_TRACKS   128
+#define MP3_MAX_PATH_LEN 256
+#define MP3_MAX_DIR_LEN  160
+#define MP3_MAX_NAME_LEN 96
+#define MP3_VISIBLE_ROWS 5
 
 #define MP3_DEFAULT_VOLUME 80
 #define MP3_VOLUME_STEP    5

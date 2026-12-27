@@ -36,7 +36,6 @@ App(
             cflags=["-Wno-error"],
         ),
     ],
-    targets=["f7"],
     fap_category="GPIO",
     fap_author="Garth Vander Houwen",
     fap_weburl="https://github.com/meshtastic/meshtastic-flipper",

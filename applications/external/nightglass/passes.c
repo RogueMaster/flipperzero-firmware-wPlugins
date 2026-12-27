@@ -35,20 +35,18 @@ bool passes_look_now(
     return sample(sat, unix_seconds, observer, look, sunlit);
 }
 
-static double refine_crossing(
-    TleSat* sat,
-    const Observer* observer,
-    double t0,
-    double t1,
-    bool rising) {
+static double
+    refine_crossing(TleSat* sat, const Observer* observer, double t0, double t1, bool rising) {
     for(int i = 0; i < 12; i++) {
         double mid = ((double)0.5L) * (t0 + t1);
         LookAngle look;
         bool sunlit;
         if(!sample(sat, mid, observer, &look, &sunlit)) break;
         bool above = look.elevation_deg >= ((double)0.0L);
-        if(above == rising) t1 = mid;
-        else t0 = mid;
+        if(above == rising)
+            t1 = mid;
+        else
+            t0 = mid;
     }
     return ((double)0.5L) * (t0 + t1);
 }
@@ -114,7 +112,8 @@ void passes_find(
             bool sunlit = false;
             if(!sample(sat, t, observer, &look, &sunlit)) continue;
 
-            if(!in_pass && prev_look.elevation_deg < ((double)0.0L) && look.elevation_deg >= ((double)0.0L)) {
+            if(!in_pass && prev_look.elevation_deg < ((double)0.0L) &&
+               look.elevation_deg >= ((double)0.0L)) {
                 in_pass = true;
                 memset(&pass, 0, sizeof(pass));
                 pass.sat_index = s;
@@ -142,7 +141,8 @@ void passes_find(
                 }
             }
 
-            if(in_pass && prev_look.elevation_deg >= ((double)0.0L) && look.elevation_deg < ((double)0.0L)) {
+            if(in_pass && prev_look.elevation_deg >= ((double)0.0L) &&
+               look.elevation_deg < ((double)0.0L)) {
                 pass.set_unix = refine_crossing(sat, observer, prev_t, t, false);
                 LookAngle set_look;
                 bool set_sun;

@@ -39,7 +39,13 @@ import unicodedata
 
 import mapbox_vector_tile
 from pmtiles.reader import MmapSource, Reader, all_tiles
-from pmtiles.tile import Compression, TileType, serialize_header, tileid_to_zxy, write_varint
+from pmtiles.tile import (
+    Compression,
+    TileType,
+    serialize_header,
+    tileid_to_zxy,
+    write_varint,
+)
 from shapely.geometry import LineString, MultiLineString, box, shape
 from shapely.ops import linemerge
 
@@ -158,13 +164,21 @@ def point_geometry(x, y):
 
 
 def feature(tags, geom_type, geometry):
-    return field(2, 2, packed(tags)) + field(3, 0, varint(geom_type)) + field(4, 2, packed(geometry))
+    return (
+        field(2, 2, packed(tags))
+        + field(3, 0, varint(geom_type))
+        + field(4, 2, packed(geometry))
+    )
 
 
 def layer(name, keys, values, features):
     if not features:
         return b""
-    body = field(15, 0, varint(2)) + field(1, 2, name.encode()) + field(5, 0, varint(EXTENT))
+    body = (
+        field(15, 0, varint(2))
+        + field(1, 2, name.encode())
+        + field(5, 0, varint(EXTENT))
+    )
     body += b"".join(field(3, 2, k.encode()) for k in keys)
     body += b"".join(field(4, 2, field(1, 2, v.encode())) for v in values)
     body += b"".join(field(2, 2, f) for f in features)
@@ -190,8 +204,14 @@ def slim_tile(raw, z):
                 if geom.geom_type in ("Polygon", "MultiPolygon"):
                     if geom.area * scale * scale < 6:
                         continue
-                    shore = to_pixels(geom.boundary, scale).intersection(cut).difference(edge)
-                    for line in lines_of(linemerge(lines_of(shore)) if lines_of(shore) else shore):
+                    shore = (
+                        to_pixels(geom.boundary, scale)
+                        .intersection(cut)
+                        .difference(edge)
+                    )
+                    for line in lines_of(
+                        linemerge(lines_of(shore)) if lines_of(shore) else shore
+                    ):
                         pts = snap(line.simplify(0.6))
                         if pts:
                             water.append(feature([0, 0], 2, line_geometry(pts)))
@@ -220,7 +240,11 @@ def slim_tile(raw, z):
                     continue
                 if name == "pois" and (z < 13 or props.get("min_zoom", 99) > z + 1):
                     continue
-                rank = (0 if name == "places" else 1, -props.get("population_rank", 0), props.get("min_zoom", 99))
+                rank = (
+                    0 if name == "places" else 1,
+                    -props.get("population_rank", 0),
+                    props.get("min_zoom", 99),
+                )
                 places.append((rank, label, x, y, 0 if name == "places" else 1))
 
     # Minor ways under major ones, so the major ones are drawn last, on top.
@@ -287,12 +311,19 @@ def directories(entries, leaf_size=0):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     ap.add_argument("source", help="a Protomaps basemap extract (.pmtiles)")
     ap.add_argument("output", help="the Flipper's map (.pmtiles)")
     ap.add_argument("--minzoom", type=int, default=6)
     ap.add_argument("--maxzoom", type=int, default=14)
-    ap.add_argument("--leaves", type=int, default=0, help="leaf directories of this many entries (for tests)")
+    ap.add_argument(
+        "--leaves",
+        type=int,
+        default=0,
+        help="leaf directories of this many entries (for tests)",
+    )
     args = ap.parse_args()
 
     with open(args.source, "rb") as f:
@@ -328,7 +359,12 @@ def main():
             seen[digest] = offset
             blob += data
         last = entries[-1] if entries else None
-        if last and last[0] + last[3] == tid and last[1] == offset and last[2] == len(data):
+        if (
+            last
+            and last[0] + last[3] == tid
+            and last[1] == offset
+            and last[2] == len(data)
+        ):
             entries[-1] = (last[0], last[1], last[2], last[3] + 1)
         else:
             entries.append((tid, offset, len(data), 1))

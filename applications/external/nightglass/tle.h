@@ -34,7 +34,14 @@ bool tle_parse_set(const char* text, TleSet* set, char* error, size_t error_len)
 bool tle_extract_from_bytes(const uint8_t* data, size_t len, char* text, size_t text_len);
 
 double tle_unix_from_civil(int year, int month, int day, int hour, int minute, int second);
-void tle_civil_from_unix(double unix_seconds, int* year, int* month, int* day, int* hour, int* minute, int* second);
+void tle_civil_from_unix(
+    double unix_seconds,
+    int* year,
+    int* month,
+    int* day,
+    int* hour,
+    int* minute,
+    int* second);
 double tle_julian_date(double unix_seconds);
 
 #ifdef __cplusplus

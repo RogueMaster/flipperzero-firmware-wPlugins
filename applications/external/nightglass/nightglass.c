@@ -18,12 +18,12 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define NG_DIR "/ext/apps_data/nightglass"
-#define NG_TLE_PATH "/ext/apps_data/nightglass/tles.txt"
-#define NG_SETTINGS_PATH "/ext/apps_data/nightglass/settings.txt"
-#define NG_STALE_SEC (((double)7.0L) * ((double)86400.0L))
-#define NG_SEARCH_HOURS ((double)48.0L)
-#define NG_ISS_CATALOG 25544
+#define NG_DIR              "/ext/apps_data/nightglass"
+#define NG_TLE_PATH         "/ext/apps_data/nightglass/tles.txt"
+#define NG_SETTINGS_PATH    "/ext/apps_data/nightglass/settings.txt"
+#define NG_STALE_SEC        (((double)7.0L) * ((double)86400.0L))
+#define NG_SEARCH_HOURS     ((double)48.0L)
+#define NG_ISS_CATALOG      25544
 #define NG_TIANGONG_CATALOG 48274
 
 static const char* const ng_bundled_tles =
@@ -156,7 +156,14 @@ static double ng_utc_now(const NightglassApp* app) {
 
 static void ng_format_hm(double utc, int offset_hours, char* out, size_t out_len) {
     int year, month, day, hour, minute, second;
-    tle_civil_from_unix(utc + (double)offset_hours * ((double)3600.0L), &year, &month, &day, &hour, &minute, &second);
+    tle_civil_from_unix(
+        utc + (double)offset_hours * ((double)3600.0L),
+        &year,
+        &month,
+        &day,
+        &hour,
+        &minute,
+        &second);
     snprintf(out, out_len, "%02d:%02d", hour, minute);
 }
 
@@ -242,10 +249,14 @@ static void ng_settings_load(NightglassApp* app) {
             *next = 0;
             next++;
         }
-        if(strncmp(line, "lat=", 4) == 0) app->settings.lat_deg = strtod(line + 4, NULL);
-        else if(strncmp(line, "lon=", 4) == 0) app->settings.lon_deg = strtod(line + 4, NULL);
-        else if(strncmp(line, "alt=", 4) == 0) app->settings.alt_m = strtod(line + 4, NULL);
-        else if(strncmp(line, "utc_offset=", 11) == 0) app->settings.utc_offset_hours = atoi(line + 11);
+        if(strncmp(line, "lat=", 4) == 0)
+            app->settings.lat_deg = strtod(line + 4, NULL);
+        else if(strncmp(line, "lon=", 4) == 0)
+            app->settings.lon_deg = strtod(line + 4, NULL);
+        else if(strncmp(line, "alt=", 4) == 0)
+            app->settings.alt_m = strtod(line + 4, NULL);
+        else if(strncmp(line, "utc_offset=", 11) == 0)
+            app->settings.utc_offset_hours = atoi(line + 11);
         line = next;
     }
 }
@@ -322,7 +333,8 @@ static void ng_maybe_vibrate(NightglassApp* app) {
         if(!pass->visible) continue;
         double start = pass->visible_start_unix > 0 ? pass->visible_start_unix : pass->rise_unix;
         if(now >= start && now <= pass->set_unix) {
-            if(app->alerted_sat != pass->sat_index || fabs(app->alerted_rise - pass->rise_unix) > ((double)1.0L)) {
+            if(app->alerted_sat != pass->sat_index ||
+               fabs(app->alerted_rise - pass->rise_unix) > ((double)1.0L)) {
                 notification_message(app->notifications, &sequence_single_vibro);
                 app->alerted_sat = pass->sat_index;
                 app->alerted_rise = pass->rise_unix;
@@ -345,7 +357,12 @@ static void ng_fill_tonight(NightglassApp* app) {
 
     if(!app->tle_ok) {
         snprintf(model->lines[3], sizeof(model->lines[3]), "TLE error");
-        snprintf(model->lines[4], sizeof(model->lines[4]), "%.*s", (int)sizeof(model->lines[4]) - 1, app->tle_error);
+        snprintf(
+            model->lines[4],
+            sizeof(model->lines[4]),
+            "%.*s",
+            (int)sizeof(model->lines[4]) - 1,
+            app->tle_error);
         snprintf(model->lines[5], sizeof(model->lines[5]), "Update from tag");
         model->stale = true;
         view_commit_model(app->tonight_view, true);
@@ -357,10 +374,11 @@ static void ng_fill_tonight(NightglassApp* app) {
         const SatPass* pass = &app->passes.items[vis];
         const TleSat* sat = &app->tles.sats[pass->sat_index];
         char rise[8];
-        ng_format_hm(pass->visible_start_unix > 0 ? pass->visible_start_unix : pass->rise_unix,
-                     app->settings.utc_offset_hours,
-                     rise,
-                     sizeof(rise));
+        ng_format_hm(
+            pass->visible_start_unix > 0 ? pass->visible_start_unix : pass->rise_unix,
+            app->settings.utc_offset_hours,
+            rise,
+            sizeof(rise));
         snprintf(model->lines[3], sizeof(model->lines[3]), "%.*s %s", 12, sat->name, rise);
         snprintf(
             model->lines[4],
@@ -399,14 +417,21 @@ static void ng_fill_passes(NightglassApp* app) {
     if(!app->tle_ok) {
         snprintf(model->header, sizeof(model->header), "Passes");
         snprintf(model->rows[0], sizeof(model->rows[0]), "TLE error");
-        snprintf(model->rows[1], sizeof(model->rows[1]), "%.*s", (int)sizeof(model->rows[1]) - 1, app->tle_error);
+        snprintf(
+            model->rows[1],
+            sizeof(model->rows[1]),
+            "%.*s",
+            (int)sizeof(model->rows[1]) - 1,
+            app->tle_error);
         model->rows[2][0] = 0;
         model->rows[3][0] = 0;
         view_commit_model(app->passes_view, true);
         return;
     }
-    if(app->stale) snprintf(model->header, sizeof(model->header), "Passes  TLE stale");
-    else snprintf(model->header, sizeof(model->header), "Passes  next 48h");
+    if(app->stale)
+        snprintf(model->header, sizeof(model->header), "Passes  TLE stale");
+    else
+        snprintf(model->header, sizeof(model->header), "Passes  next 48h");
 
     int start = app->selected_pass;
     if(start > app->passes.count - 4) start = app->passes.count - 4;
@@ -414,8 +439,10 @@ static void ng_fill_passes(NightglassApp* app) {
     for(int row = 0; row < 4; row++) {
         int idx = start + row;
         if(idx >= app->passes.count) {
-            if(row == 0) snprintf(model->rows[row], sizeof(model->rows[row]), "No passes found");
-            else model->rows[row][0] = 0;
+            if(row == 0)
+                snprintf(model->rows[row], sizeof(model->rows[row]), "No passes found");
+            else
+                model->rows[row][0] = 0;
             continue;
         }
         const SatPass* pass = &app->passes.items[idx];
@@ -427,7 +454,8 @@ static void ng_fill_passes(NightglassApp* app) {
             sizeof(model->rows[row]),
             "%c%s %s %.0f%s %s",
             idx == app->selected_pass ? '>' : ' ',
-            sat->catalog == NG_ISS_CATALOG ? "ISS" : (sat->catalog == NG_TIANGONG_CATALOG ? "TG" : "SAT"),
+            sat->catalog == NG_ISS_CATALOG ? "ISS" :
+                                             (sat->catalog == NG_TIANGONG_CATALOG ? "TG" : "SAT"),
             rise,
             pass->max_elevation_deg,
             astro_compass(pass->max_azimuth_deg),
@@ -445,7 +473,12 @@ static void ng_fill_track(NightglassApp* app) {
     if(!app->tle_ok || idx < 0) {
         snprintf(model->name, sizeof(model->name), "Track");
         snprintf(model->azel, sizeof(model->azel), app->tle_ok ? "No pass soon" : "TLE error");
-        snprintf(model->status, sizeof(model->status), "%.*s", (int)sizeof(model->status) - 1, app->tle_ok ? "Wait for a rise" : app->tle_error);
+        snprintf(
+            model->status,
+            sizeof(model->status),
+            "%.*s",
+            (int)sizeof(model->status) - 1,
+            app->tle_ok ? "Wait for a rise" : app->tle_error);
         model->countdown[0] = 0;
         model->above = false;
         model->elevation_deg = -90;
@@ -481,15 +514,21 @@ static void ng_fill_track(NightglassApp* app) {
 
     double sun = astro_sun_elevation_deg(utc, &app->observer);
     bool dark = sun < -((double)6.0L);
-    if(look.elevation_deg < ((double)0.0L)) snprintf(model->status, sizeof(model->status), "Below horizon");
-    else if(sunlit && dark && look.elevation_deg >= ((double)10.0L)) snprintf(model->status, sizeof(model->status), "Visible now");
-    else if(!sunlit) snprintf(model->status, sizeof(model->status), "In Earth shadow");
-    else if(!dark) snprintf(model->status, sizeof(model->status), "Sky too bright");
-    else snprintf(model->status, sizeof(model->status), "Low, not visible");
+    if(look.elevation_deg < ((double)0.0L))
+        snprintf(model->status, sizeof(model->status), "Below horizon");
+    else if(sunlit && dark && look.elevation_deg >= ((double)10.0L))
+        snprintf(model->status, sizeof(model->status), "Visible now");
+    else if(!sunlit)
+        snprintf(model->status, sizeof(model->status), "In Earth shadow");
+    else if(!dark)
+        snprintf(model->status, sizeof(model->status), "Sky too bright");
+    else
+        snprintf(model->status, sizeof(model->status), "Low, not visible");
 
     if(utc < pass->rise_unix) {
         int sec = (int)(pass->rise_unix - utc);
-        snprintf(model->countdown, sizeof(model->countdown), "Rise in %d:%02d", sec / 60, sec % 60);
+        snprintf(
+            model->countdown, sizeof(model->countdown), "Rise in %d:%02d", sec / 60, sec % 60);
     } else if(utc <= pass->set_unix) {
         int sec = (int)(pass->set_unix - utc);
         snprintf(model->countdown, sizeof(model->countdown), "Set in %d:%02d", sec / 60, sec % 60);
@@ -527,7 +566,12 @@ static void ng_fill_tag(NightglassApp* app) {
         break;
     case NightglassTagConfirm:
         snprintf(model->line0, sizeof(model->line0), "Replace tles.txt?");
-        snprintf(model->line1, sizeof(model->line1), "%.*s", (int)sizeof(model->line1) - 1, app->pending_set.sats[0].name);
+        snprintf(
+            model->line1,
+            sizeof(model->line1),
+            "%.*s",
+            (int)sizeof(model->line1) - 1,
+            app->pending_set.sats[0].name);
         snprintf(
             model->line2,
             sizeof(model->line2),
@@ -545,7 +589,12 @@ static void ng_fill_tag(NightglassApp* app) {
     case NightglassTagError:
     default:
         snprintf(model->line0, sizeof(model->line0), "Tag not saved");
-        snprintf(model->line1, sizeof(model->line1), "%.*s", (int)sizeof(model->line1) - 1, app->tag_message);
+        snprintf(
+            model->line1,
+            sizeof(model->line1),
+            "%.*s",
+            (int)sizeof(model->line1) - 1,
+            app->tag_message);
         snprintf(model->line2, sizeof(model->line2), "Old file kept");
         snprintf(model->line3, sizeof(model->line3), "OK retry");
         break;
@@ -666,12 +715,16 @@ static void track_draw(Canvas* canvas, void* model_ptr) {
 
     double el = model->elevation_deg;
     if(el > ((double)90.0L)) el = ((double)90.0L);
-    double r = ((((double)90.0L) - (el < ((double)0.0L) ? ((double)0.0L) : el)) / ((double)90.0L)) * (double)radius;
+    double r =
+        ((((double)90.0L) - (el < ((double)0.0L) ? ((double)0.0L) : el)) / ((double)90.0L)) *
+        (double)radius;
     double az = model->azimuth_deg * ((double)3.14159265358979323846L) / ((double)180.0L);
     int x = cx + (int)(r * sin(az) + ((double)0.5L));
     int y = cy - (int)(r * cos(az) + ((double)0.5L));
-    if(model->above) canvas_draw_disc(canvas, x, y, 2);
-    else canvas_draw_circle(canvas, x, y, 2);
+    if(model->above)
+        canvas_draw_disc(canvas, x, y, 2);
+    else
+        canvas_draw_circle(canvas, x, y, 2);
 }
 
 static bool track_input(InputEvent* event, void* context) {
@@ -703,7 +756,8 @@ static void location_draw(Canvas* canvas, void* model_ptr) {
     canvas_draw_str(canvas, 2, 32, line);
     snprintf(line, sizeof(line), "%cAlt  %.0f m", model->field == 2 ? '>' : ' ', model->alt_m);
     canvas_draw_str(canvas, 2, 42, line);
-    snprintf(line, sizeof(line), "%cUTC  %+d", model->field == 3 ? '>' : ' ', model->utc_offset_hours);
+    snprintf(
+        line, sizeof(line), "%cUTC  %+d", model->field == 3 ? '>' : ' ', model->utc_offset_hours);
     canvas_draw_str(canvas, 2, 52, line);
     canvas_draw_str(canvas, 2, 62, "OK save  Back cancel");
 }
@@ -737,7 +791,8 @@ static void ng_adjust_location(NightglassApp* app, int dir, bool fast) {
 
 static bool location_input(InputEvent* event, void* context) {
     NightglassApp* app = context;
-    if(event->type != InputTypeShort && event->type != InputTypeRepeat && event->type != InputTypeLong) {
+    if(event->type != InputTypeShort && event->type != InputTypeRepeat &&
+       event->type != InputTypeLong) {
         return false;
     }
     bool fast = event->type == InputTypeLong || event->type == InputTypeRepeat;
@@ -859,8 +914,10 @@ static void nightglass_menu_callback(void* context, uint32_t index) {
 static void nightglass_nfc_callback(NfcTagEvent event, void* context) {
     NightglassApp* app = context;
     uint32_t custom = NightglassEventTagReadFail;
-    if(event == NfcTagEventDetected) custom = NightglassEventTagDetected;
-    else if(event == NfcTagEventReadOk) custom = NightglassEventTagReadOk;
+    if(event == NfcTagEventDetected)
+        custom = NightglassEventTagDetected;
+    else if(event == NfcTagEventReadOk)
+        custom = NightglassEventTagReadOk;
     view_dispatcher_send_custom_event(app->view_dispatcher, custom);
 }
 
@@ -869,7 +926,8 @@ static bool nightglass_custom_event(void* context, uint32_t event) {
     if(event == NightglassEventTick) {
         if(app->tle_ok) {
             double now = ng_utc_now(app);
-            if(app->passes.count == 0 || now > app->passes.items[app->passes.count - 1].set_unix + ((double)60.0L)) {
+            if(app->passes.count == 0 ||
+               now > app->passes.items[app->passes.count - 1].set_unix + ((double)60.0L)) {
                 ng_refresh_passes(app);
             }
         }
@@ -953,11 +1011,14 @@ static NightglassApp* nightglass_app_alloc(void) {
     view_dispatcher_set_tick_event_callback(app->view_dispatcher, nightglass_tick, 1000);
 
     app->submenu = submenu_alloc();
-    submenu_add_item(app->submenu, "Tonight", NightglassMenuTonight, nightglass_menu_callback, app);
+    submenu_add_item(
+        app->submenu, "Tonight", NightglassMenuTonight, nightglass_menu_callback, app);
     submenu_add_item(app->submenu, "Passes", NightglassMenuPasses, nightglass_menu_callback, app);
     submenu_add_item(app->submenu, "Track", NightglassMenuTrack, nightglass_menu_callback, app);
-    submenu_add_item(app->submenu, "Location", NightglassMenuLocation, nightglass_menu_callback, app);
-    submenu_add_item(app->submenu, "Update from tag", NightglassMenuTag, nightglass_menu_callback, app);
+    submenu_add_item(
+        app->submenu, "Location", NightglassMenuLocation, nightglass_menu_callback, app);
+    submenu_add_item(
+        app->submenu, "Update from tag", NightglassMenuTag, nightglass_menu_callback, app);
     view_set_previous_callback(submenu_get_view(app->submenu), nightglass_exit);
 
     app->tonight_view = ng_make_view(app, sizeof(TonightModel), tonight_draw, tonight_input);
@@ -966,7 +1027,8 @@ static NightglassApp* nightglass_app_alloc(void) {
     app->location_view = ng_make_view(app, sizeof(LocationModel), location_draw, location_input);
     app->tag_view = ng_make_view(app, sizeof(TagModel), tag_draw, tag_input);
 
-    view_dispatcher_add_view(app->view_dispatcher, NightglassViewMenu, submenu_get_view(app->submenu));
+    view_dispatcher_add_view(
+        app->view_dispatcher, NightglassViewMenu, submenu_get_view(app->submenu));
     view_dispatcher_add_view(app->view_dispatcher, NightglassViewTonight, app->tonight_view);
     view_dispatcher_add_view(app->view_dispatcher, NightglassViewPasses, app->passes_view);
     view_dispatcher_add_view(app->view_dispatcher, NightglassViewTrack, app->track_view);

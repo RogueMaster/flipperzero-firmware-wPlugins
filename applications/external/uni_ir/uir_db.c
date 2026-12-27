@@ -27,9 +27,12 @@ bool uir_db_ac(UirDb* db, UirOku oku, void* ctx) {
         uir_db_kapat(db);
         return false;
     }
-    for(uint16_t i = 0; i < db->h.n_proto; i++) db->proto[i][UIR_PROTO_LEN - 1] = 0;
-    for(uint16_t i = 0; i < db->h.n_name; i++) db->ad[i][UIR_NAME_LEN - 1] = 0;
-    for(uint16_t i = 0; i < db->h.n_hamset; i++) db->hamset[i].ad[31] = 0;
+    for(uint16_t i = 0; i < db->h.n_proto; i++)
+        db->proto[i][UIR_PROTO_LEN - 1] = 0;
+    for(uint16_t i = 0; i < db->h.n_name; i++)
+        db->ad[i][UIR_NAME_LEN - 1] = 0;
+    for(uint16_t i = 0; i < db->h.n_hamset; i++)
+        db->hamset[i].ad[31] = 0;
     return true;
 }
 
@@ -68,7 +71,12 @@ int uir_db_aile_komutla_bul(const UirDb* db, const char* proto, uint32_t address
         if(f->proto != db->fam[ilk].proto || f->address != address) continue;
         for(uint16_t j = 0; j < f->cmd_count; j++) {
             UirCmd c;
-            if(!db->oku(db->ctx, db->h.off_cmd + (f->cmd_first + j) * (uint32_t)sizeof(c), &c, sizeof(c))) break;
+            if(!db->oku(
+                   db->ctx,
+                   db->h.off_cmd + (f->cmd_first + j) * (uint32_t)sizeof(c),
+                   &c,
+                   sizeof(c)))
+                break;
             if(c.command == command) return i;
         }
     }
@@ -88,7 +96,8 @@ bool uir_db_ham_sureler(const UirDb* db, const UirHam* h, uint32_t* out) {
     /* uint16 olarak oku, sondan baslayarak uint32'ye genislet (ayni tampon) */
     uint16_t* u = (uint16_t*)out;
     if(!db->oku(db->ctx, h->veri_off, u, h->n * sizeof(uint16_t))) return false;
-    for(int i = h->n - 1; i >= 0; i--) out[i] = u[i];
+    for(int i = h->n - 1; i >= 0; i--)
+        out[i] = u[i];
     return true;
 }
 

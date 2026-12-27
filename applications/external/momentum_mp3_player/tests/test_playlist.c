@@ -69,7 +69,7 @@ static void test_repeat_modes(void) {
 
     pl.repeat_mode = RepeatModeOne;
     assert(playlist_select_track(&pl, 1));
-    assert(playlist_next(&pl, true, &idx) && idx == 1);  /* auto repeats same */
+    assert(playlist_next(&pl, true, &idx) && idx == 1); /* auto repeats same */
     assert(playlist_next(&pl, false, &idx) && idx == 2); /* manual next advances */
 
     assert(playlist_prev(&pl, &idx) && idx == 1);
