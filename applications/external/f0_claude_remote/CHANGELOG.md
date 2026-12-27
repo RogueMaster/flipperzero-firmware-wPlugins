@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.1 — 2026-12-26
+
+### 🐛 Bug Fixes
+
+- *(view)* Center the Down arrow on its button (`ca35f01`)
+- *(view)* Mark the options with sliders (`792d0a7`)
+- *(options)* Center each row inside the cursor (`0ec1a42`)
+- *(view)* Even out the look of unassigned halves (`5d5a76b`)
+- *(options)* Line up every value in one column (`d005fc4`)
+
+### 🚜 Refactor
+
+- *(layout)* Test a layout's lifetime on the host (`84987a0`)
+- Set every field in alloc (`0f4910e`)
+- *(view)* Draw the ring and split plates in one place (`06f3363`)
+- *(keymap)* Handle the main screen on its own (`23d4cad`)
+- *(layout)* Read a block's cell on its own (`e13f5a9`)
+- *(view)* Draw a plate's half on its own (`e8ba334`)
+- Tidy small names and the tests' repeats (`acc8652`)
+
+### 📚 Documentation
+
+- *(screenshot)* Retake the screens after the look fixes (`ec02888`)
+- Name the sliders on Back's plate (`ad7a6b6`)
+
 ## 1.0 — 2026-12-21
 
 ### 🚀 Features

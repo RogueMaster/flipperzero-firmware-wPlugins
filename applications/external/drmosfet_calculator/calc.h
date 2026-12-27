@@ -1,0 +1,32 @@
+#pragma once
+#include <stddef.h>
+#define CALC_EXPR_CAP 49
+#define CALC_OUT_CAP 32
+typedef enum { CalcOk, CalcSyntax, CalcDivZero, CalcRange, CalcDomain } CalcStatus;
+CalcStatus calc_eval(const char *expr, double *result);
+void calc_format(double value, char out[CALC_OUT_CAP]);
+const char *calc_error(CalcStatus status);
+
+typedef enum {
+    SciQuadratic,
+    SciLcm,
+    SciFactorial,
+    SciPower,
+    SciSqrt,
+    SciSin,
+    SciCos,
+    SciTan,
+    SciLn,
+    SciLog,
+    SciAbs,
+    SciPercent,
+    SciReciprocal,
+    SciPi,
+    SciE,
+    SciCount
+} ScienceKind;
+typedef struct {
+    double value[3];
+    unsigned count;
+} ScienceResult;
+CalcStatus calc_science(ScienceKind kind, const double args[3], ScienceResult *result);

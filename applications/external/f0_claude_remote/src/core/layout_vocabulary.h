@@ -3,13 +3,13 @@
 #include <stdbool.h>
 #include <stddef.h>
 
-#include "keymap_key.h"
+#include "button.h"
 #include "layout.h"
 #include "transport_key.h"
 
 /* Each answers whether a value is a word of its kind, its letters in either case, and writes what
  * it names only then. */
-bool layout_vocabulary_button(const char* value, KeymapKey* button);
+bool layout_vocabulary_button(const char* value, Button* button);
 
 bool layout_vocabulary_gesture(const char* value, LayoutGesture* gesture);
 

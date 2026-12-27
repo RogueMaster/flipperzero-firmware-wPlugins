@@ -6,7 +6,7 @@
 #include "view_rectangle.h"
 #include "view_screen.h"
 #include "view_status_row.h"
-#include "view_voice_key.h"
+#include "view_voice_button.h"
 
 static const struct {
     ViewPoint microphone;
@@ -20,7 +20,7 @@ static const struct {
     .arrow_x = 73,
 };
 
-void view_voice_draw(Canvas* canvas, const Icon* mark, const char* name, KeymapKey key) {
+void view_voice_draw(Canvas* canvas, const Icon* mark, const char* name, Button button) {
     view_rectangle_draw_box(canvas, view_screen());
     canvas_set_color(canvas, ColorWhite);
     view_status_row_draw(canvas, mark, name);
@@ -29,7 +29,7 @@ void view_voice_draw(Canvas* canvas, const Icon* mark, const char* name, KeymapK
     view_point_draw_str(canvas, &view_voice.title, "Listening");
     canvas_set_font(canvas, FontSecondary);
 
-    const ViewVoiceKeyHint hint = {
+    const ViewVoiceButtonHint hint = {
         .ok_x = view_voice.title.x,
         .ok_text = "Release OK to stop",
         .x = view_voice.title.x,
@@ -37,7 +37,7 @@ void view_voice_draw(Canvas* canvas, const Icon* mark, const char* name, KeymapK
         .arrow_x = view_voice.arrow_x,
         .after = "to stop",
     };
-    view_voice_key_draw_hint(canvas, view_voice.hint_top, &hint, key);
+    view_voice_button_draw_hint(canvas, view_voice.hint_top, &hint, button);
 
     canvas_set_color(canvas, ColorBlack);
 }

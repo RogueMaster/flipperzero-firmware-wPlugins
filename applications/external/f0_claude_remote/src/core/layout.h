@@ -3,8 +3,8 @@
 #include <stdbool.h>
 
 #include "action.h"
+#include "button.h"
 #include "key_sequence.h"
-#include "keymap_key.h"
 
 typedef enum {
     LayoutGestureTap,
@@ -39,5 +39,5 @@ typedef struct {
 
 typedef struct {
     const char* name;
-    LayoutCell cells[KeymapKeyMAX][LayoutGestureMAX];
+    LayoutCell cells[ButtonMAX][LayoutGestureMAX];
 } Layout;

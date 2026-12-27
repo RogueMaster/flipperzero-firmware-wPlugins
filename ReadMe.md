@@ -341,7 +341,16 @@ This software is for experimental purposes only and is not meant for any illegal
 - iButton: [Fix a key reported as saved when the SD card is full (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1399)
 - JS: [Add the `nfc` module, so scripts can read, emulate and save NFC cards (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1400)
 - JS: [Fix scripts hanging when `subghz` is used while `spi` holds the bus (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1400)
-- NFC: [Fix FeliCa Lite emulation answering block 0xA0 with memory outside the card data (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1401)
+- NFC: [Fix FeliCa Lite emulation answering block 0xA0 with memory outside the card data (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1402)
+- Added: [Dr.MosFET Calc v2.2 (By Dr.MosFET)](https://github.com/kamylwnb/drmosfet_calculator)
+- Updated: [Claude Remote v1.1: Fix button and options screen alignment (By Petr Korobeinikov)](https://github.com/flipperdevices/flipper-application-catalog/pull/1512)
+- Added: [Battery Log v1.0 (By bradnewton518)](https://github.com/bradnewton518-prog/flipper-batterylog)
+- Added: [SD Probe v1.0 (By bradnewton518)](https://github.com/bradnewton518-prog/flipper-sdprobe)
+- Added: [Nightglass v0.1 (By Nightglass)](https://github.com/pfrederiksen/nightglass)
+- Added: [Sweet IR v0.9 (By SweetPalma)](https://github.com/sweetpalma/sweetir)
+- Added: [Momentum MP3 Player v1.0 (By Hanase_mmk)](https://github.com/Hach1r0ku/Momentum-MP3-Player)
+- Added: [Flipper Survey v1.0 (By bikemazzell)](https://github.com/bikemazzell/flipper-survey)
+- HID: [Add Android TV horizontal and vertical remotes (By Kami-no)](https://github.com/flipperdevices/flipperzero-firmware/pull/4561)
 
 <a name="release"></a>
 
@@ -742,6 +751,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Barcode App v2.1 (By Kingal1337 & AzureSky)](https://github.com/Kingal1337/flipper-barcode-generator) | `Tools` |
 | [BarCode Scanner Emulator v0.5 (By polarikus)](https://github.com/polarikus/flipper-zero_bc_scanner_emulator) `Uses: COM-port` | `USB` |
 | [Battery Checker v0.2 (By Programistich)](https://github.com/Programistich/battery_checker) | `GPIO` |
+| [Battery Log v1.0 (By bradnewton518)](https://github.com/bradnewton518-prog/flipper-batterylog) - Battery history and graph | `Tools` |
 | [Better Mouse v1.2 (By timon)](https://github.com/xMasterX/all-the-plugins) | `USB` |
 | [Bible [BSB] v1.2 (By dpshde)](https://github.com/dpshde/bible-bsb) | `Media` |
 | [Big Clock v1.3 (By Eris-Margeta)](https://github.com/Eris-Margeta/flipper-apps) | `Tools` |
@@ -801,7 +811,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [CK42X Passvault v0.6 (By lordbuffcloud)](https://github.com/lordbuffcloud/flipper-ck42x-passvault) | `Tools` |
 | [CK42X Wakeup v2.29 (By lordbuffcloud)](https://github.com/lordbuffcloud/flipper-ck42x-wakeup) - Multi-alarm clock utility | `Tools` |
 | [Claude Buddy v0.6 (By jxw1102)](https://github.com/jxw1102/flipper-claude-buddy) - Claude Code audio remote | `Bluetooth` |
-| [Claude Remote v1.0 (By Petr Korobeinikov)](https://github.com/petr-korobeinikov/f0-claude-remote) - Claude Code button remote | `Bluetooth` |
+| [Claude Remote v1.1 (By Petr Korobeinikov)](https://github.com/petr-korobeinikov/f0-claude-remote) - Claude Code button remote | `Bluetooth` |
 | [Claude Viewer v1.2 (By tommfr38)](https://github.com/tommfr38/claude-viewer) - Claude usage limits and reset countdowns | `Tools` |
 | [ClayLoop v1.0 (By b0bby225)](https://github.com/b0bby225/ClayLoop) - Timed Sub-GHz transmission sequences | `Sub-GHz` |
 | [CLI-GUI Bridge v0.2 (By ranchordo)](https://github.com/ranchordo/flipperzero-cli-bridge) | `Tools` |
@@ -850,6 +860,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Distance Sensor v1.2 (By privet971)](https://github.com/privet971/FlipperZeroApps/tree/main/usping) `Req: Parallax (3 wires) SKU 28015` | `GPIO/Sensors` |
 | [Doc Viewer Lite v0.1 (By C0d3-5t3w)](https://github.com/C0d3-5t3w/docviewlite) | `Tools` |
 | [Dooya Remote v1.2 (By Lechnio)](https://github.com/Lechnio/Dooya-Remote) | `Sub-GHz` |
+| [Dr.MosFET Calc v2.2 (By Dr.MosFET)](https://github.com/kamylwnb/drmosfet_calculator) - Scientific and electronics calculator | `Tools` |
 | [DrMosfetCan v1.1 (By Dr Mosfet)](https://github.com/kamylwnb/DrMosfetCan) - GVRET USB-CAN bridge `Req: MCP2515 with 16 MHz oscillator and CAN transceiver` | `GPIO` |
 | [DroidBeacon v0.1 (By spandox2)](https://github.com/spandox2/droidbeacon) - Droid Depot beacon emulator | `Bluetooth` |
 | [DropDetect Live v0.1 (By TheRealLuro)](https://github.com/TheRealLuro/Flipper-zero-drop-detector.-) `Req: ICM42688P IMU` | `Tools` |
@@ -937,6 +948,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Flipper Share NFC v1.5 (By lomalkin)](https://github.com/lomalkin/flipper-zero-apps/blob/-/flipper_share_nfc) | `NFC` |
 | [Flipper Share RFID v0.1 (By lomalkin)](https://github.com/lomalkin/flipper-zero-apps/blob/-/flipper_share_rfid) | `RFID` |
 | [Flipper Share v1.5 (By lomalkin)](https://github.com/lomalkin/flipper-zero-apps/tree/dev/flipper_share) | `Sub-GHz` |
+| [Flipper Survey v1.0 (By bikemazzell)](https://github.com/bikemazzell/flipper-survey) - Receive-only spectrum survey | `Sub-GHz/Analyzers` |
 | [Flipper Tag v1.0 (By thejudge156)](https://github.com/thejudge156/flippertag) - Nerf-compatible infrared laser tag | `Infrared` |
 | [Flipper Wedge v1.1 (By DangerousThings)](https://github.com/DangerousThings/flipper-wedge) - RFID/NFC keyboard output | `Tools` |
 | [Flipper95 v1.1 (By CookiePLMonster)](https://github.com/CookiePLMonster/flipper-bakery) - CPU prime-number stress test | `Tools` |
@@ -1153,6 +1165,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [MiZip Balance Editor v1.0 (By teohumeau)](https://github.com/teohumeau/MiZipBalanceEditor) | `NFC` |
 | [MODBUS v1.1.3.1 (By ElectronicCats)](https://github.com/ElectronicCats/flipper-rs485modbus) `Req: Modbus By ElectronicCats` | `GPIO` |
 | [Moisture Sensor v1.0 (By smallwat3r)](https://github.com/smallwat3r/flipperzero-moisture-sensor) | `GPIO` |
+| [Momentum MP3 Player v1.0 (By Hanase_mmk)](https://github.com/Hach1r0ku/Momentum-MP3-Player) | `Media` |
 | [Moon Phases v1.2 (By w84death)](https://github.com/w84death/moon-phases) | `Tools` |
 | [Morse Beacon v1.0 (By jdmills)](https://github.com/jdmills-edu/flipper-morse-beacon) | `Sub-GHz` |
 | [Morse Code v1.3 (By wh00hw)](https://github.com/wh00hw/MorseCodeFAP) | `Media` |
@@ -1210,6 +1223,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [NFC/RFID Detector v1.5 (By Skorpionm & mfcarroll)](https://github.com/flipperdevices/flipperzero-good-faps) | `NFC`, `RFID` |
 | [Nice O-Code v2.0 (By zero-mega & xMasterX)](https://github.com/DarkFlippers/unleashed-firmware) | `Sub-GHz` |
 | [Nickname Generator v0.2 (By disaxq)](https://github.com/disaxq/Nickname-Generator) - Random nickname generator | `Tools` |
+| [Nightglass v0.1 (By Nightglass)](https://github.com/pfrederiksen/nightglass) - Visible satellite pass predictor | `Tools` |
 | [Nightstand Clock v1.3 (By nymda)](https://github.com/nymda/FlipperNightStand) | `Tools` |
 | [Nissan TPMS Dashboard v1.2beta (By Marcopiiit)](https://github.com/skylovervibecoder/Flipper-Zero-Nissan-TPMS-Dashboard) | `Sub-GHz` |
 | [Noptel LRF Sampler v2.4 (By Giraut)](https://github.com/Giraut/flipper_zero_noptel_lrf_sampler) | `GPIO` |
@@ -1320,6 +1334,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [San Morse v1.0.1 (By sanjorgek)](https://github.com/sanjorgek/san-morse-flipper) - Morse code practice guide | `Tools` |
 | [SD Card Mounter v0.1 (By Aaronjamt)](https://github.com/aaronjamt/flipperzero-sd-mounter) | `USB` |
 | [SD Info v0.1 (By Sladkisnovraper)](https://github.com/Sladkisnovraper/SD-Info-For-Flipper-Zero) | `Tools` |
+| [SD Probe v1.0 (By bradnewton518)](https://github.com/bradnewton518-prog/flipper-sdprobe) - SD card integrity tester | `Tools` |
 | [SD SPI v0.5 (By Gl1tchub)](https://github.com/Gl1tchub/Flipperzero-SD-SPI) `Req: External SD Board` | `GPIO` |
 | [Security+ PIN v1.0 (By zero-mega & xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/e6ded9b108454b30a3e710295e6d2b7fd146e188) | `Sub-GHz` |
 | [Seed Capturer v1.2 (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/64d285c8e2a7eeef5f34cd5988d8506e2d730743) | `Sub-GHz` |
@@ -1391,6 +1406,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Super Sniffer Card v0.3 (By mishamyte)](https://github.com/DarkFlippers/super-sniffer-card) - MIFARE authentication log reader | `NFC` |
 | [Survival Manual v1.0 (By Radiomanrf)](https://github.com/Radiomanrf/Survival_manual) | `Tools/Educational` |
 | [SWD Probe v1.4 (By g3gg0)](https://github.com/g3gg0/flipper-swd_probe) | `GPIO/Debug` |
+| [Sweet IR v0.9 (By SweetPalma)](https://github.com/sweetpalma/sweetir) - TV remote control | `Infrared` |
 | [T-Union Master (China) v0.1 (By SocialSisterYi)](https://github.com/SocialSisterYi/T-Union_Master) - Chinese transit card reader | `NFC` |
 | [T5577 v1.5 (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware) (.t5577 ext incompatible to T5577 Raw Writer) | `RFID` |
 | [T5577 Multiwriter v0.3 (By Leptopt1los)](https://github.com/Leptopt1los/t5577_multiwriter) | `RFID` |

@@ -10,6 +10,21 @@ static size_t plate_fit_need(const PlateFitLabel* label, size_t least) {
     return need > least ? need : least;
 }
 
+static size_t plate_fit_half(
+    const PlateFitPlate* plate,
+    const PlateFitLabel labels[LayoutGestureMAX],
+    LayoutGesture gesture,
+    size_t other) {
+    size_t need = plate_fit_need(&labels[gesture], plate->least[gesture]);
+    size_t unassigned = plate->unassigned[gesture];
+
+    if(labels[gesture].unassigned && unassigned + other <= plate_fit_most(plate)) {
+        return unassigned;
+    }
+
+    return need;
+}
+
 static size_t plate_fit_total(const PlateFitPlate* plate, size_t wanted) {
     for(size_t i = 0; i < plate->width_count; i++) {
         if(plate->widths[i].most >= wanted) {
@@ -28,8 +43,9 @@ void plate_fit(
     const PlateFitPlate* plate,
     const PlateFitLabel labels[LayoutGestureMAX],
     size_t widths[LayoutGestureMAX]) {
-    size_t tap = plate_fit_need(&labels[LayoutGestureTap], plate->least[LayoutGestureTap]);
-    size_t hold = plate_fit_need(&labels[LayoutGestureHold], plate->least[LayoutGestureHold]);
+    size_t hold_need = plate_fit_need(&labels[LayoutGestureHold], plate->least[LayoutGestureHold]);
+    size_t tap = plate_fit_half(plate, labels, LayoutGestureTap, hold_need);
+    size_t hold = plate_fit_half(plate, labels, LayoutGestureHold, tap);
     size_t most = plate_fit_most(plate);
 
     if(tap + hold <= most) {

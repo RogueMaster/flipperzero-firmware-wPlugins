@@ -4,7 +4,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#include "../core/keymap_key.h"
+#include "../core/button.h"
 #include "../core/layout.h"
 #include "../core/layout_notice.h"
 #include "../core/link.h"
@@ -16,7 +16,7 @@
 typedef struct {
     Mode mode;
     Overlay overlay;
-    KeymapKey voice_key;
+    Button voice_button;
     Link link;
     Link other_link;
     bool legend;

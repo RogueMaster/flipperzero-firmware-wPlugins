@@ -1,3 +1,35 @@
+v1.1:
+
+- Mark the options with sliders
+- Center each row inside the cursor
+- Even out the look of unassigned halves
+- Line up every value in one column
+
+v1.0:
+
+- Name the sent action in the status row
+- Read a button layout from the card
+- Name the layout in the status row
+- Cut a long label to its place
+- Name a rejected layout at launch
+- Send PgUp, PgDn and six more keys
+- Explain a rejected layout at launch
+- Show dots in an unassigned half
+- Explain a broken block at launch
+- Switch layouts by a button
+- Say there is no next layout
+- Check every layout file at launch
+- Name the built-in layout Built-in
+- Keep the layout across launches
+- Choose the layout from the options
+- Choose how an unassigned half looks
+- Fit a hold's plate to its label
+- Shrink an unassigned hold to its least
+- Center lone marks and line up texts
+- Share a plate between its tap and hold
+- Mark the page keys
+- Show a text narrower than an ellipsis
+
 v0.4:
 
 - Send left and right arrows on a tap, Esc on a hold

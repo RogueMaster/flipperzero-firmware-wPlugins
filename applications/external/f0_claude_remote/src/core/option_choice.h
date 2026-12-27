@@ -3,7 +3,7 @@
 #include <stddef.h>
 
 #include "action.h"
-#include "keymap_key.h"
+#include "button.h"
 #include "option.h"
 #include "option_list.h"
 
@@ -13,7 +13,7 @@ OptionChoice* option_choice_alloc(const OptionList* option_list);
 
 void option_choice_free(OptionChoice* option_choice);
 
-Action option_choice_tap(OptionChoice* option_choice, KeymapKey key);
+Action option_choice_tap(OptionChoice* option_choice, Button button);
 
 void option_choice_set_value(OptionChoice* option_choice, Option option, size_t value);
 

@@ -1,0 +1,5 @@
+/* A URL or a hash wider than a phone breaks for the eye alone: a copy still takes it whole. */
+.md-typeset pre > code {
+  white-space: pre-wrap;
+  word-break: break-all;
+}

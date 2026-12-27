@@ -10,12 +10,12 @@ typedef struct {
 static const char* const layout_vocabulary_voice_name = "voice";
 static const char* const layout_vocabulary_next_layout_name = "next layout";
 
-static const char* const layout_vocabulary_button_names[KeymapKeyMAX] = {
-    [KeymapKeyUp] = "Up",
-    [KeymapKeyDown] = "Down",
-    [KeymapKeyLeft] = "Left",
-    [KeymapKeyRight] = "Right",
-    [KeymapKeyOk] = "OK",
+static const char* const layout_vocabulary_button_names[ButtonMAX] = {
+    [ButtonUp] = "Up",
+    [ButtonDown] = "Down",
+    [ButtonLeft] = "Left",
+    [ButtonRight] = "Right",
+    [ButtonOk] = "OK",
 };
 
 static const char* const layout_vocabulary_gesture_names[LayoutGestureMAX] = {
@@ -110,8 +110,8 @@ static bool layout_vocabulary_key(const char* name, size_t length, TransportKey*
     return false;
 }
 
-bool layout_vocabulary_button(const char* value, KeymapKey* button) {
-    for(KeymapKey candidate = 0; candidate < KeymapKeyMAX; candidate++) {
+bool layout_vocabulary_button(const char* value, Button* button) {
+    for(Button candidate = 0; candidate < ButtonMAX; candidate++) {
         if(layout_vocabulary_names(
                value, strlen(value), layout_vocabulary_button_names[candidate])) {
             *button = candidate;

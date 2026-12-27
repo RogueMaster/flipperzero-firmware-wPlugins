@@ -11,11 +11,11 @@ struct OptionChoice {
 
 typedef size_t (*OptionChoiceStep)(size_t index, size_t count);
 
-typedef Action (*OptionChoiceRowTap)(OptionChoice* option_choice, KeymapKey key, Option option);
+typedef Action (*OptionChoiceRowTap)(OptionChoice* option_choice, Button button, Option option);
 
-static const Action option_choice_layout_steps[KeymapKeyMAX] = {
-    [KeymapKeyLeft] = ActionPreviousLayout,
-    [KeymapKeyRight] = ActionNextLayout,
+static const Action option_choice_layout_steps[ButtonMAX] = {
+    [ButtonLeft] = ActionPreviousLayout,
+    [ButtonRight] = ActionNextLayout,
 };
 
 static size_t option_choice_next(size_t index, size_t count) {
@@ -26,26 +26,26 @@ static size_t option_choice_previous(size_t index, size_t count) {
     return (index + count - 1) % count;
 }
 
-static const OptionChoiceStep option_choice_steps[KeymapKeyMAX] = {
-    [KeymapKeyUp] = option_choice_previous,
-    [KeymapKeyDown] = option_choice_next,
-    [KeymapKeyLeft] = option_choice_previous,
-    [KeymapKeyRight] = option_choice_next,
+static const OptionChoiceStep option_choice_steps[ButtonMAX] = {
+    [ButtonUp] = option_choice_previous,
+    [ButtonDown] = option_choice_next,
+    [ButtonLeft] = option_choice_previous,
+    [ButtonRight] = option_choice_next,
 };
 
-static Action option_choice_tap_option(OptionChoice* option_choice, KeymapKey key, Option option) {
+static Action option_choice_tap_option(OptionChoice* option_choice, Button button, Option option) {
     size_t value_count = option_choice->option_list->options[option].value_count;
     option_choice->values[option] =
-        option_choice_steps[key](option_choice->values[option], value_count);
+        option_choice_steps[button](option_choice->values[option], value_count);
 
     return ActionNone;
 }
 
-static Action option_choice_tap_layout(OptionChoice* option_choice, KeymapKey key, Option option) {
+static Action option_choice_tap_layout(OptionChoice* option_choice, Button button, Option option) {
     (void)option_choice;
     (void)option;
 
-    return option_choice_layout_steps[key];
+    return option_choice_layout_steps[button];
 }
 
 static const OptionChoiceRowTap option_choice_row_taps[OptionListRowKindMAX] = {
@@ -83,17 +83,17 @@ void option_choice_free(OptionChoice* option_choice) {
     free(option_choice);
 }
 
-Action option_choice_tap(OptionChoice* option_choice, KeymapKey key) {
+Action option_choice_tap(OptionChoice* option_choice, Button button) {
     const OptionList* option_list = option_choice->option_list;
 
-    if(key == KeymapKeyUp || key == KeymapKeyDown) {
+    if(button == ButtonUp || button == ButtonDown) {
         option_choice_move_cursor(
             option_choice,
-            option_choice_steps[key](option_choice->cursor, option_list->row_count));
-    } else if(key == KeymapKeyLeft || key == KeymapKeyRight) {
+            option_choice_steps[button](option_choice->cursor, option_list->row_count));
+    } else if(button == ButtonLeft || button == ButtonRight) {
         const OptionListRow* row = &option_list->rows[option_choice->cursor];
 
-        return option_choice_row_taps[row->kind](option_choice, key, row->option);
+        return option_choice_row_taps[row->kind](option_choice, button, row->option);
     }
 
     return ActionNone;

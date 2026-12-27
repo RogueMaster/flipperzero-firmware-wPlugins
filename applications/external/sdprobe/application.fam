@@ -1,0 +1,12 @@
+App(
+    appid="sdprobe",
+    name="SD Probe",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="sdprobe_app",
+    stack_size=2 * 1024,
+    fap_category="Tools",
+    fap_author="bradnewton518",
+    fap_weburl="https://github.com/bradnewton518-prog/flipper-sdprobe",
+    fap_version="1.0",
+    fap_description="Fill-and-verify SD card test. Writes a known pattern across the card and reads it back to catch fake-capacity or failing cards.",
+)

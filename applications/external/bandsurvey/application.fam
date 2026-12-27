@@ -1,0 +1,15 @@
+App(
+    appid="bandsurvey",
+    name="Flipper Survey",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="bandsurvey_app",
+    stack_size=4 * 1024,
+    fap_icon="device/icon.png",
+    sources=["device/bandsurvey.c", "device/survey.c"],
+    targets=["f7"],
+    fap_category="Sub-GHz/Analyzers",
+    fap_author="bikemazzell",
+    fap_weburl="https://github.com/bikemazzell/flipper-survey",
+    fap_version="1.0",
+    fap_description="Receive-only surveys across three Sub-GHz bands",
+)

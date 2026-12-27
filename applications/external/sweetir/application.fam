@@ -1,0 +1,15 @@
+App(
+    appid="sweetir",
+    name="Sweet IR",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="sweetir_app",
+    stack_size=4 * 1024,
+    sources=["src/*.c*"],
+    fap_icon="sweetir.png",
+    targets=["f7"],
+    fap_category="Infrared",
+    fap_author="SweetPalma",
+    fap_weburl="https://github.com/sweetpalma/sweetir",
+    fap_version="0.9",
+    fap_description="A cute remote for your televisions.",
+)

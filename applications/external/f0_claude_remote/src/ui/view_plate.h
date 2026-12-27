@@ -14,8 +14,6 @@ typedef struct {
     size_t width;
 } ViewPlate;
 
-ViewPlate view_plate_narrowed(const ViewPlate* plate, size_t width);
-
 void view_plate_draw_white_str(Canvas* canvas, const ViewPoint* point, const char* str);
 
 void view_plate_draw_white_icon(Canvas* canvas, const ViewPoint* point, const Icon* icon);
@@ -27,6 +25,8 @@ void view_plate_draw_solid(Canvas* canvas, const ViewPlate* plate);
 void view_plate_draw_cleared_outline(Canvas* canvas, const ViewPlate* plate);
 
 void view_plate_draw_fill(Canvas* canvas, const ViewPlate* plate);
+
+void view_plate_draw_split(Canvas* canvas, const ViewPlate* plate, size_t hold_width);
 
 void view_plate_draw_lone_mark(Canvas* canvas, const ViewPoint* point, const Icon* mark);
 

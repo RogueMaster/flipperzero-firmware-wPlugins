@@ -1,7 +1,6 @@
 #include "view_status_row.h"
 
 #include "view_fit.h"
-#include "view_layout_name.h"
 #include "view_point.h"
 #include "view_segment.h"
 
@@ -10,6 +9,8 @@ static const struct {
     ViewPoint mark;
     int32_t baseline;
     int32_t gap;
+    /* Short of the legend at x 74: the firmware's cut runs up to 2 px past its width. */
+    size_t width;
     /* Short of the battery, which follows the press as the legend ends (keymap.c). */
     size_t wide_width;
 } view_status_row = {
@@ -17,6 +18,7 @@ static const struct {
     .mark = {.x = 2, .y = 1},
     .baseline = 9,
     .gap = 3,
+    .width = 60,
     .wide_width = 85,
 };
 
@@ -34,7 +36,7 @@ static void
 }
 
 void view_status_row_draw(Canvas* canvas, const Icon* mark, const char* text) {
-    view_status_row_draw_fit(canvas, mark, view_layout_name_width, text);
+    view_status_row_draw_fit(canvas, mark, view_status_row.width, text);
 }
 
 void view_status_row_draw_wide(Canvas* canvas, const Icon* mark, const char* text) {

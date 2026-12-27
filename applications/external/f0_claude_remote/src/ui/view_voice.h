@@ -2,6 +2,6 @@
 
 #include <gui/canvas.h>
 
-#include "../core/keymap_key.h"
+#include "../core/button.h"
 
-void view_voice_draw(Canvas* canvas, const Icon* mark, const char* name, KeymapKey key);
+void view_voice_draw(Canvas* canvas, const Icon* mark, const char* name, Button button);

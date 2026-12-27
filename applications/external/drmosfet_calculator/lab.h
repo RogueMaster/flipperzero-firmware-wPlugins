@@ -1,0 +1,38 @@
+#pragma once
+#include "calc.h"
+#include <stdbool.h>
+#include <stdint.h>
+#define LAB_COUNT 28
+#define BASE_CAP 65
+typedef struct {
+    const char *title;
+    const char *inputs[3];
+    const char *unit;
+    unsigned n;
+} LabFormula;
+extern const LabFormula lab_formulas[LAB_COUNT];
+CalcStatus lab_calculate(unsigned id, const double v[3], double *result);
+bool base_parse(const char *text, unsigned base, uint64_t *value);
+void base_format(uint64_t value, unsigned base, char out[BASE_CAP]);
+
+CalcStatus smd_decode(const char *code, double *ohms);
+void smd_format(double ohms, char out[CALC_OUT_CAP]);
+
+typedef enum {
+    LabUnitNone,
+    LabUnitVolt,
+    LabUnitMilliamp,
+    LabUnitOhm,
+    LabUnitMicrofarad,
+    LabUnitHertz,
+    LabUnitMillihenry,
+    LabUnitMillis,
+    LabUnitWatt,
+    LabUnitMilliampHour
+} LabUnitKind;
+LabUnitKind lab_unit_kind(const char *label);
+unsigned lab_unit_count(LabUnitKind kind);
+const char *lab_unit_name(LabUnitKind kind, unsigned index);
+double lab_unit_scale(LabUnitKind kind, unsigned index, double value);
+CalcStatus cap_decode(const char *code, double *pf);
+void cap_format(double pf, char out[CALC_OUT_CAP]);

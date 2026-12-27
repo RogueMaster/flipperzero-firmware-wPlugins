@@ -1,0 +1,12 @@
+App(
+    appid="battlog",
+    name="Battery Log",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="battlog_app",
+    stack_size=2 * 1024,
+    fap_category="Tools",
+    fap_author="bradnewton518",
+    fap_weburl="https://github.com/bradnewton518-prog/flipper-batterylog",
+    fap_version="1.0",
+    fap_description="Logs battery charge, voltage and temperature to a CSV over time and graphs the recent trend.",
+)

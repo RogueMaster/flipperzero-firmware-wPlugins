@@ -1,71 +1,31 @@
 #include "view_unassigned.h"
 
-#include <stdbool.h>
+typedef void (*ViewUnassignedLookDraw)(Canvas* canvas, const ViewUnassignedHalf* half);
 
-#include "view_segment.h"
-
-/* A row is shifted every second time, so a motif and the next row's span its width and the shift. */
-typedef struct {
+/* A dot every 4 px, rows 2 px apart, every second row shifted by 2, so a dot and the next row's
+ * span 3. */
+static const struct {
     size_t column_step;
     size_t row_step;
     size_t row_shift;
-    size_t motif_width;
-    size_t motif_height;
-    ViewSegment even;
-    ViewSegment odd;
-} ViewUnassignedLattice;
-
-typedef void (*ViewUnassignedLookDraw)(Canvas* canvas, const ViewUnassignedHalf* half);
-
-static const size_t view_unassigned_inset = 1;
-
-/* A dot every 4 px, rows 2 px apart, every second row shifted by 2. */
-static const ViewUnassignedLattice view_unassigned_dots = {
+    size_t span;
+} view_unassigned_dots = {
     .column_step = 4,
     .row_step = 2,
     .row_shift = 2,
-    .motif_width = 1,
-    .motif_height = 1,
-    .even = {{0, 0}, {0, 0}},
-    .odd = {{0, 0}, {0, 0}},
+    .span = 3,
 };
 
-/* 2 px strokes 4 px apart, rows 3 px apart, every second row shifted by 2;
- * `/` where column + row is even, `\` where it is odd. */
-static const ViewUnassignedLattice view_unassigned_tread = {
-    .column_step = 4,
-    .row_step = 3,
-    .row_shift = 2,
-    .motif_width = 2,
-    .motif_height = 2,
-    .even = {{0, 1}, {1, 0}},
-    .odd = {{0, 0}, {1, 1}},
-};
+static const int32_t view_unassigned_stroke_step = 4;
 
-/* A cross 5 by 5 about the half's middle. */
-static const struct {
-    ViewSegment down;
-    ViewSegment up;
-    size_t size;
-} view_unassigned_cross = {
-    .down = {{-2, -2}, {2, 2}},
-    .up = {{-2, 2}, {2, -2}},
-    .size = 5,
-};
+/* The middle and 2 px of arms on each side. */
+static const size_t view_unassigned_cross_reach = 3;
 
-static bool view_unassigned_holds_sum(const ViewUnassignedHalf* half, int32_t sum) {
-    return sum >= half->sum_min && sum <= half->sum_max;
-}
-
-/* Along a stroke x + y runs one way or stands, so its ends inside keep every pixel inside. */
-static bool view_unassigned_holds(const ViewUnassignedHalf* half, const ViewSegment* stroke) {
-    return view_unassigned_holds_sum(half, stroke->start.x + stroke->start.y) &&
-           view_unassigned_holds_sum(half, stroke->end.x + stroke->end.y);
-}
-
-static bool view_unassigned_fits(const ViewUnassignedHalf* half, size_t width, size_t height) {
-    return half->area.width >= width + 2 * view_unassigned_inset &&
-           half->area.height >= height + 2 * view_unassigned_inset;
+static void
+    view_unassigned_draw_dot(Canvas* canvas, const ViewUnassignedHalf* half, int32_t x, int32_t y) {
+    if(x + y >= half->sum_min && x + y <= half->sum_max) {
+        canvas_draw_dot(canvas, x, y);
+    }
 }
 
 static size_t view_unassigned_count(size_t length, size_t motif, size_t step) {
@@ -76,61 +36,58 @@ static size_t view_unassigned_spare(size_t length, size_t count, size_t motif, s
     return (length - ((count - 1) * step + motif)) / 2;
 }
 
-static void view_unassigned_walk(
-    Canvas* canvas,
-    const ViewUnassignedHalf* half,
-    const ViewUnassignedLattice* lattice) {
-    size_t span = lattice->motif_width + lattice->row_shift;
+static void view_unassigned_draw_dots(Canvas* canvas, const ViewUnassignedHalf* half) {
+    ViewRectangle inside = view_rectangle_inside(&half->area);
+    size_t span = view_unassigned_dots.span;
+    size_t column_step = view_unassigned_dots.column_step;
+    size_t row_step = view_unassigned_dots.row_step;
 
-    if(!view_unassigned_fits(half, span, lattice->motif_height)) {
-        return;
-    }
-
-    size_t width = half->area.width - 2 * view_unassigned_inset;
-    size_t height = half->area.height - 2 * view_unassigned_inset;
-    size_t columns = view_unassigned_count(width, span, lattice->column_step);
-    size_t rows = view_unassigned_count(height, lattice->motif_height, lattice->row_step);
-    size_t left =
-        view_unassigned_inset + view_unassigned_spare(width, columns, span, lattice->column_step);
-    size_t top = view_unassigned_inset +
-                 view_unassigned_spare(height, rows, lattice->motif_height, lattice->row_step);
+    size_t columns = view_unassigned_count(inside.width, span, column_step);
+    size_t rows = view_unassigned_count(inside.height, 1, row_step);
+    size_t left = view_unassigned_spare(inside.width, columns, span, column_step);
+    size_t top = view_unassigned_spare(inside.height, rows, 1, row_step);
 
     for(size_t row = 0; row < rows; row++) {
-        size_t down = top + row * lattice->row_step;
-        size_t shift = row % 2 == 1 ? lattice->row_shift : 0;
+        size_t shift = row % 2 == 1 ? view_unassigned_dots.row_shift : 0;
 
         for(size_t column = 0; column < columns; column++) {
-            size_t across = left + shift + column * lattice->column_step;
-            const ViewSegment* motif = (column + row) % 2 == 0 ? &lattice->even : &lattice->odd;
-            ViewSegment stroke =
-                view_segment_moved(motif, view_rectangle_point(&half->area, across, down));
+            ViewPoint dot = view_rectangle_point(
+                &inside, left + shift + column * column_step, top + row * row_step);
+            view_unassigned_draw_dot(canvas, half, dot.x, dot.y);
+        }
+    }
+}
 
-            if(view_unassigned_holds(half, &stroke)) {
-                view_segment_draw(canvas, &stroke);
+/* `\` strokes, one of them through the middle, so they cross OK's diagonal. */
+static void view_unassigned_draw_tread(Canvas* canvas, const ViewUnassignedHalf* half) {
+    ViewRectangle inside = view_rectangle_inside(&half->area);
+    ViewPoint middle = view_rectangle_middle(&half->area);
+    int32_t last_column = view_rectangle_last_column(&inside);
+    int32_t last_row = view_rectangle_last_row(&inside);
+
+    for(int32_t y = inside.y; y <= last_row; y++) {
+        for(int32_t x = inside.x; x <= last_column; x++) {
+            if(((x - middle.x) - (y - middle.y)) % view_unassigned_stroke_step == 0) {
+                view_unassigned_draw_dot(canvas, half, x, y);
             }
         }
     }
 }
 
-static void view_unassigned_draw_dots(Canvas* canvas, const ViewUnassignedHalf* half) {
-    view_unassigned_walk(canvas, half, &view_unassigned_dots);
-}
-
-static void view_unassigned_draw_tread(Canvas* canvas, const ViewUnassignedHalf* half) {
-    view_unassigned_walk(canvas, half, &view_unassigned_tread);
-}
-
 static void view_unassigned_draw_cross(Canvas* canvas, const ViewUnassignedHalf* half) {
-    ViewSegment down = view_segment_moved(&view_unassigned_cross.down, half->cross);
-    ViewSegment up = view_segment_moved(&view_unassigned_cross.up, half->cross);
+    ViewRectangle corners = half->cross;
 
-    if(!view_unassigned_fits(half, view_unassigned_cross.size, view_unassigned_cross.size) ||
-       !view_unassigned_holds(half, &down) || !view_unassigned_holds(half, &up)) {
-        return;
+    for(size_t i = 0; i < view_unassigned_cross_reach; i++) {
+        int32_t last_column = view_rectangle_last_column(&corners);
+        int32_t last_row = view_rectangle_last_row(&corners);
+
+        view_unassigned_draw_dot(canvas, half, corners.x, corners.y);
+        view_unassigned_draw_dot(canvas, half, last_column, corners.y);
+        view_unassigned_draw_dot(canvas, half, corners.x, last_row);
+        view_unassigned_draw_dot(canvas, half, last_column, last_row);
+
+        corners = view_rectangle_around(&corners);
     }
-
-    view_segment_draw(canvas, &down);
-    view_segment_draw(canvas, &up);
 }
 
 static const ViewUnassignedLookDraw view_unassigned_looks[UnassignedLookMAX] = {
@@ -140,12 +97,19 @@ static const ViewUnassignedLookDraw view_unassigned_looks[UnassignedLookMAX] = {
 };
 
 ViewUnassignedHalf view_unassigned_half(const ViewRectangle* area) {
-    /* The middle of the cells inside the inset too, which takes as much from either side. */
+    ViewPoint middle = view_rectangle_middle(area);
+
     return (ViewUnassignedHalf){
         .area = *area,
         .sum_min = INT32_MIN,
         .sum_max = INT32_MAX,
-        .cross = view_rectangle_middle(area),
+        .cross =
+            {
+                .x = middle.x,
+                .y = middle.y,
+                .width = 2 - area->width % 2,
+                .height = 2 - area->height % 2,
+            },
     };
 }
 

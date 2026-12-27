@@ -21,6 +21,7 @@
 #include <gui/modules/popup.h>
 #include <gui/modules/text_input.h>
 #include "views/hid_keynote.h"
+#include "views/hid_android_tv.h"
 #include "views/hid_keyboard.h"
 #include "views/hid_numpad.h"
 #include "views/hid_media.h"
@@ -57,6 +58,7 @@ struct Hid {
     TextInput* text_input;
     Popup* popup;
     HidKeynote* hid_keynote;
+    HidAndroidTv* hid_android_tv;
     HidKeyboard* hid_keyboard;
     HidNumpad* hid_numpad;
     HidMedia* hid_media;

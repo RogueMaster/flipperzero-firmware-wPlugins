@@ -4,14 +4,14 @@
 #include <stdint.h>
 
 #include "../core/unassigned_look.h"
-#include "view_point.h"
 #include "view_rectangle.h"
 
 typedef struct {
     ViewRectangle area;
     int32_t sum_min;
     int32_t sum_max;
-    ViewPoint cross;
+    /* The middle cells, two across an even length, the cross's arms grow from. */
+    ViewRectangle cross;
 } ViewUnassignedHalf;
 
 /* A half with every x + y inside, its cross at its middle. */

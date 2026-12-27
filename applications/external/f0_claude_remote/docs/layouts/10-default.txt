@@ -1,0 +1,56 @@
+Filetype: Claude Remote Layout
+Version: 1
+Name: Default
+
+button: Up
+gesture: tap
+action: up
+mark: Up
+
+button: Up
+gesture: hold
+action: ctrl+x ctrl+f
+mark: Command
+text: effort high
+
+button: Down
+gesture: tap
+action: down
+mark: Down
+
+button: Down
+gesture: hold
+action: ctrl+x ctrl+x
+mark: Command
+text: effort max
+
+button: Left
+gesture: tap
+action: left
+mark: Left
+
+button: Left
+gesture: hold
+action: ctrl+x ctrl+l
+mark: Command
+text: clear
+
+button: Right
+gesture: tap
+action: right
+mark: Right
+
+button: Right
+gesture: hold
+action: next layout
+text: >>
+
+button: OK
+gesture: tap
+action: enter
+mark: Enter
+
+button: OK
+gesture: hold
+action: voice
+mark: Voice

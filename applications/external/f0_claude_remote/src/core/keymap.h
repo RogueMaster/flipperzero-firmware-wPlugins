@@ -5,7 +5,7 @@
 #include <stdint.h>
 
 #include "action.h"
-#include "keymap_key.h"
+#include "button.h"
 #include "layout.h"
 #include "link.h"
 #include "mode.h"
@@ -14,8 +14,8 @@
 
 typedef enum {
     KeymapEventPress,
-    KeymapEventShort,
-    KeymapEventLong,
+    KeymapEventTap,
+    KeymapEventHold,
     KeymapEventRepeat,
     KeymapEventRelease,
     KeymapEventMAX,
@@ -33,7 +33,7 @@ Keymap* keymap_alloc(const Layout* layout, bool notice, OptionChoice* option_cho
 
 void keymap_free(Keymap* keymap);
 
-Action keymap_handle(Keymap* keymap, KeymapKey key, KeymapEvent event);
+Action keymap_handle(Keymap* keymap, Button button, KeymapEvent event);
 
 Action keymap_set_connected(Keymap* keymap, bool connected);
 
@@ -53,7 +53,7 @@ Mode keymap_mode(const Keymap* keymap);
 
 Overlay keymap_overlay(const Keymap* keymap);
 
-KeymapKey keymap_voice_key(const Keymap* keymap);
+Button keymap_voice_button(const Keymap* keymap);
 
 Link keymap_link(const Keymap* keymap);
 

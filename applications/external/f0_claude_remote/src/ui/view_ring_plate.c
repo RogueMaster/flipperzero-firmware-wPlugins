@@ -40,14 +40,15 @@ static PlateFitLabel view_ring_plate_fit_label(bool has_mark, bool has_text, siz
 
 /* A half wider than the plate's widest is never kept whole, so a text cut there in bytes, no
  * fewer than its pixels, changes no width the core answers (view_fit.c). */
-static void view_ring_plate_label_measure(
-    Canvas* canvas,
-    const LayoutLabel* label,
-    size_t most,
-    PlateFitLabel* measured) {
+static PlateFitLabel
+    view_ring_plate_measure_label(Canvas* canvas, const LayoutCell* cell, size_t most) {
+    const LayoutLabel* label = &cell->label;
     size_t width = view_label_width(canvas, label, most);
-    *measured =
+    PlateFitLabel measured =
         view_ring_plate_fit_label(view_mark_icon(label->mark) != NULL, label->text != NULL, width);
+    measured.unassigned = !layout_cell_assigned(cell);
+
+    return measured;
 }
 
 static void view_ring_plate_draw_label(
@@ -68,6 +69,27 @@ static void view_ring_plate_draw_label(
     canvas_set_color(canvas, color);
     view_plate_draw_lone_mark(canvas, &(ViewPoint){.x = x, .y = half->y}, cut->mark);
     canvas_set_color(canvas, ColorBlack);
+}
+
+static void view_ring_plate_draw_half(
+    Canvas* canvas,
+    const ViewPlate* half,
+    const LayoutCell* cell,
+    Color color,
+    UnassignedLook look) {
+    if(!layout_cell_assigned(cell)) {
+        view_plate_draw_unassigned(canvas, half, look);
+    }
+
+    ViewLabel cut = {.text = furi_string_alloc()};
+    view_label_cut(
+        canvas,
+        &cell->label,
+        half->width - view_ring_plate_label_spacing.before -
+            view_ring_plate_label_spacing.text_after,
+        &cut);
+    view_ring_plate_draw_label(canvas, half, &cut, color);
+    furi_string_free(cut.text);
 }
 
 static void view_ring_plate_place_halves(
@@ -98,13 +120,13 @@ void view_ring_plate_draw(
     const Layout* layout,
     const LayoutCell* flash,
     UnassignedLook look) {
-    const LayoutCell* cells = layout->cells[plate->key];
+    const LayoutCell* cells = layout->cells[plate->button];
     bool hold_assigned = layout_cell_assigned(&cells[LayoutGestureHold]);
     size_t most = plate_fit_most(&plate->fit);
     PlateFitLabel measured[LayoutGestureMAX];
 
     for(LayoutGesture gesture = 0; gesture < LayoutGestureMAX; gesture++) {
-        view_ring_plate_label_measure(canvas, &cells[gesture].label, most, &measured[gesture]);
+        measured[gesture] = view_ring_plate_measure_label(canvas, &cells[gesture], most);
     }
 
     size_t widths[LayoutGestureMAX];
@@ -128,20 +150,7 @@ void view_ring_plate_draw(
     for(LayoutGesture gesture = 0; gesture < LayoutGestureMAX; gesture++) {
         const ViewPlate* half = &halves[gesture];
         const LayoutCell* cell = &cells[gesture];
-
-        if(!layout_cell_assigned(cell)) {
-            view_plate_draw_unassigned(canvas, half, look);
-        }
-
-        ViewLabel cut = {.text = furi_string_alloc()};
-        view_label_cut(
-            canvas,
-            &cell->label,
-            half->width - view_ring_plate_label_spacing.before -
-                view_ring_plate_label_spacing.text_after,
-            &cut);
-        view_ring_plate_draw_label(canvas, half, &cut, view_ring_plate_label_colors[gesture]);
-        furi_string_free(cut.text);
+        view_ring_plate_draw_half(canvas, half, cell, view_ring_plate_label_colors[gesture], look);
 
         if(cell == flash) {
             canvas_set_color(canvas, ColorXOR);

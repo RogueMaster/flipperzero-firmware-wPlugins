@@ -4,6 +4,8 @@
 enum HidSubmenuIndex {
     HidSubmenuIndexKeynote,
     HidSubmenuIndexKeynoteVertical,
+    HidSubmenuIndexAndroidTv,
+    HidSubmenuIndexAndroidTvVertical,
     HidSubmenuIndexKeyboard,
     HidSubmenuIndexNumpad,
     HidSubmenuIndexMedia,
@@ -34,6 +36,14 @@ void hid_scene_start_on_enter(void* context) {
         app->submenu,
         "Keynote Vertical",
         HidSubmenuIndexKeynoteVertical,
+        hid_scene_start_submenu_callback,
+        app);
+    submenu_add_item(
+        app->submenu, "Android TV", HidSubmenuIndexAndroidTv, hid_scene_start_submenu_callback, app);
+    submenu_add_item(
+        app->submenu,
+        "Android TV Vertical",
+        HidSubmenuIndexAndroidTvVertical,
         hid_scene_start_submenu_callback,
         app);
     submenu_add_item(
@@ -124,6 +134,14 @@ bool hid_scene_start_on_event(void* context, SceneManagerEvent event) {
             case HidSubmenuIndexKeynoteVertical:
                 view_id = HidViewKeynote;
                 hid_keynote_set_orientation(app->hid_keynote, true);
+                break;
+            case HidSubmenuIndexAndroidTv:
+                view_id = HidViewAndroidTv;
+                hid_android_tv_set_orientation(app->hid_android_tv, false);
+                break;
+            case HidSubmenuIndexAndroidTvVertical:
+                view_id = HidViewAndroidTv;
+                hid_android_tv_set_orientation(app->hid_android_tv, true);
                 break;
             case HidSubmenuIndexKeyboard:
                 view_id = HidViewKeyboard;

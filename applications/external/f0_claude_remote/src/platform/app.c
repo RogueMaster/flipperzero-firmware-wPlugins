@@ -66,7 +66,7 @@ static void app_follow_keymap(App* app, ViewState* state) {
     state->layout = keymap_layout(app->keymap);
     state->mode = keymap_mode(app->keymap);
     state->overlay = keymap_overlay(app->keymap);
-    state->voice_key = keymap_voice_key(app->keymap);
+    state->voice_button = keymap_voice_button(app->keymap);
     state->link = keymap_link(app->keymap);
     state->other_link = keymap_other_link(app->keymap);
     state->legend = keymap_legend(app->keymap);
@@ -114,7 +114,6 @@ static void app_perform(App* app, Action action) {
     /* The confirm goes before the hand-over: it ends a `Sent:` and a flash, which name the
      * cells of the layout before. */
     const Layout* layout = layout_choice_next(app->layout_choice, action);
-
     screen_confirm(
         app->screen,
         cell,
@@ -211,6 +210,7 @@ App* app_alloc(void) {
         options_file_read_layout(app->options_file),
         &layout_builtin,
         &app->layout_notice);
+
     app->option_choice =
         option_choice_alloc(option_list_builtin_for(layout_choice_in_use(app->layout_choice)));
 

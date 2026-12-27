@@ -17,7 +17,7 @@ struct OptionsFile {
 typedef struct {
     const char* const* words;
     size_t word_count;
-} OptionsFileWords;
+} OptionsFileWordList;
 
 static const char* const options_file_path = APP_DATA_PATH("options.txt");
 static const char* const options_file_type = "Claude Remote Options";
@@ -44,7 +44,7 @@ static const char* const options_file_look_words[UnassignedLookMAX] = {
 };
 
 /* Each option's words in its values' order: a value is written as its word and read as its index. */
-static const OptionsFileWords options_file_words[OptionMAX] = {
+static const OptionsFileWordList options_file_word_lists[OptionMAX] = {
     [OptionVibration] = {options_file_toggle_words, COUNT_OF(options_file_toggle_words)},
     [OptionBacklight] = {options_file_toggle_words, COUNT_OF(options_file_toggle_words)},
     [OptionUnassigned] = {options_file_look_words, COUNT_OF(options_file_look_words)},
@@ -77,7 +77,7 @@ static void options_file_write(const OptionsFile* options_file) {
         for(Option option = 0; option < OptionMAX; option++) {
             size_t value = options_file->options[option];
             flipper_format_write_string_cstr(
-                format, options_file_keys[option], options_file_words[option].words[value]);
+                format, options_file_keys[option], options_file_word_lists[option].words[value]);
         }
     }
 
@@ -88,6 +88,11 @@ static void options_file_write(const OptionsFile* options_file) {
 OptionsFile* options_file_alloc(void) {
     OptionsFile* options_file = malloc(sizeof(OptionsFile));
     options_file->storage = furi_record_open(RECORD_STORAGE);
+
+    for(Option option = 0; option < OptionMAX; option++) {
+        options_file->options[option] = 0;
+    }
+
     options_file->layout = furi_string_alloc();
 
     return options_file;
@@ -101,7 +106,7 @@ void options_file_free(OptionsFile* options_file) {
 
 /* The file is closed whatever the open answered (storage.h:80). */
 size_t options_file_read_option(OptionsFile* options_file, Option option, size_t fallback) {
-    const OptionsFileWords* words = &options_file_words[option];
+    const OptionsFileWordList* word_list = &options_file_word_lists[option];
 
     options_file->options[option] = fallback;
 
@@ -110,8 +115,8 @@ size_t options_file_read_option(OptionsFile* options_file, Option option, size_t
 
     if(options_file_open_existing(format) &&
        flipper_format_read_string(format, options_file_keys[option], saved)) {
-        for(size_t value = 0; value < words->word_count; value++) {
-            if(furi_string_equal_str(saved, words->words[value])) {
+        for(size_t value = 0; value < word_list->word_count; value++) {
+            if(furi_string_equal_str(saved, word_list->words[value])) {
                 options_file->options[option] = value;
             }
         }

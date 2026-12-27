@@ -36,6 +36,7 @@ size_t view_label_width(Canvas* canvas, const LayoutLabel* label, size_t most) {
     }
 
     size_t width = view_label_span(canvas, mark, text);
+
     furi_string_free(text);
 
     return width;

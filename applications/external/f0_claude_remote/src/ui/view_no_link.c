@@ -5,7 +5,7 @@
 #include "view_line.h"
 #include "view_plate.h"
 #include "view_point.h"
-#include "view_voice_key.h"
+#include "view_voice_button.h"
 
 static const struct {
     ViewPoint message;
@@ -79,11 +79,11 @@ void view_no_link_draw(Canvas* canvas, Link link, const Icon* switch_mark) {
     view_no_link_draw_hold_legend(canvas);
 }
 
-void view_no_link_draw_voice_cut(Canvas* canvas, Link link, KeymapKey key) {
+void view_no_link_draw_voice_cut(Canvas* canvas, Link link, Button button) {
     view_no_link_draw_message(canvas, link);
     canvas_set_font(canvas, FontSecondary);
 
-    const ViewVoiceKeyHint hint = {
+    const ViewVoiceButtonHint hint = {
         .ok_x = view_no_link_voice_cut.ok_hint_x,
         .ok_text = "Voice stopped: release OK",
         .x = view_no_link_voice_cut.hint_x,
@@ -91,5 +91,5 @@ void view_no_link_draw_voice_cut(Canvas* canvas, Link link, KeymapKey key) {
         .arrow_x = view_no_link_voice_cut.arrow_x,
         .after = NULL,
     };
-    view_voice_key_draw_hint(canvas, view_no_link.hint_top, &hint, key);
+    view_voice_button_draw_hint(canvas, view_no_link.hint_top, &hint, button);
 }

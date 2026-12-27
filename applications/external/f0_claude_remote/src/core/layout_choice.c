@@ -133,6 +133,8 @@ LayoutChoice* layout_choice_alloc(LayoutFolder* layout_folder) {
     LayoutChoice* layout_choice = malloc(sizeof(LayoutChoice));
     layout_choice->layout_folder = layout_folder;
     layout_choice->in_use[0] = '\0';
+    layout_choice->tried[0] = '\0';
+    layout_choice->nearest[0] = '\0';
 
     return layout_choice;
 }

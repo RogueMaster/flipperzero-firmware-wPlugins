@@ -61,7 +61,7 @@ static void view_draw_mode(Canvas* canvas, const Icon* mark, const ViewState* st
         view_main_draw(canvas, state);
         break;
     case ModeVoice:
-        view_voice_draw(canvas, mark, state->layout->name, state->voice_key);
+        view_voice_draw(canvas, mark, state->layout->name, state->voice_button);
         break;
     case ModeNoLink:
         view_status_row_draw(canvas, mark, view_no_link_text);
@@ -69,7 +69,7 @@ static void view_draw_mode(Canvas* canvas, const Icon* mark, const ViewState* st
         break;
     case ModeVoiceCut:
         view_status_row_draw(canvas, mark, view_no_link_text);
-        view_no_link_draw_voice_cut(canvas, state->link, state->voice_key);
+        view_no_link_draw_voice_cut(canvas, state->link, state->voice_button);
         break;
     case ModeStopped:
         view_status_row_draw(canvas, mark, view_no_link_text);

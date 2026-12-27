@@ -10,7 +10,7 @@ const Layout layout_builtin = {
     .name = "Built-in",
     .cells =
         {
-            [KeymapKeyUp] =
+            [ButtonUp] =
                 {
                     [LayoutGestureTap] =
                         {.action = ActionSend,
@@ -21,7 +21,7 @@ const Layout layout_builtin = {
                          .keys = KEY_SEQUENCE(TransportKeyControlX, TransportKeyControlF),
                          .label = {LayoutMarkCommand, "effort high"}},
                 },
-            [KeymapKeyDown] =
+            [ButtonDown] =
                 {
                     [LayoutGestureTap] =
                         {.action = ActionSend,
@@ -32,7 +32,7 @@ const Layout layout_builtin = {
                          .keys = KEY_SEQUENCE(TransportKeyControlX, TransportKeyControlX),
                          .label = {LayoutMarkCommand, "effort max"}},
                 },
-            [KeymapKeyLeft] =
+            [ButtonLeft] =
                 {
                     [LayoutGestureTap] =
                         {.action = ActionSend,
@@ -44,7 +44,7 @@ const Layout layout_builtin = {
                          .label = {LayoutMarkCommand, "clear"},
                          .clears = true},
                 },
-            [KeymapKeyRight] =
+            [ButtonRight] =
                 {
                     [LayoutGestureTap] =
                         {.action = ActionSend,
@@ -55,7 +55,7 @@ const Layout layout_builtin = {
                          .keys = KEY_SEQUENCE(TransportKeyEsc),
                          .label = {LayoutMarkNone, "Esc"}},
                 },
-            [KeymapKeyOk] =
+            [ButtonOk] =
                 {
                     [LayoutGestureTap] =
                         {.action = ActionSend,

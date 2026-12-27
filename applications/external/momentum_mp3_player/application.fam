@@ -1,0 +1,24 @@
+App(
+    appid="momentum_mp3_player",
+    name="Momentum MP3 Player",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="mp3_player_app",
+    stack_size=4 * 1024,
+    fap_icon="icons/mp3_player_10px.png",
+    cdefines=[
+        "MINIMP3_NO_SIMD",
+        "MINIMP3_ONLY_MP3",
+    ],
+    sources=[
+        "mp3_player.c",
+        "playlist.c",
+        "settings.c",
+        "audio_pwm.c",
+        "mp3_decoder.c",
+    ],
+    fap_category="Media",
+    fap_author="Hanase_mmk",
+    fap_weburl="https://github.com/Hach1r0ku/Momentum-MP3-Player",
+    fap_version="1.0",
+    fap_description="MP3 music player for Momentum Firmware with playlist, repeat, and shuffle",
+)

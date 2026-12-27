@@ -32,7 +32,7 @@ static ViewRectangle view_plate_fill_area(const ViewPlate* plate) {
     };
 }
 
-ViewPlate view_plate_narrowed(const ViewPlate* plate, size_t width) {
+static ViewPlate view_plate_narrowed(const ViewPlate* plate, size_t width) {
     return (ViewPlate){.x = plate->x, .y = plate->y, .width = width};
 }
 
@@ -71,6 +71,13 @@ void view_plate_draw_cleared_outline(Canvas* canvas, const ViewPlate* plate) {
 void view_plate_draw_fill(Canvas* canvas, const ViewPlate* plate) {
     ViewRectangle fill = view_plate_fill_area(plate);
     view_rectangle_draw_box(canvas, &fill);
+}
+
+void view_plate_draw_split(Canvas* canvas, const ViewPlate* plate, size_t hold_width) {
+    ViewPlate hold = view_plate_narrowed(plate, hold_width);
+
+    view_plate_draw_cleared_outline(canvas, plate);
+    view_plate_draw_fill(canvas, &hold);
 }
 
 /* An odd gap leaves its spare pixel below. */

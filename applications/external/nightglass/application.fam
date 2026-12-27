@@ -1,0 +1,21 @@
+App(
+    appid="nightglass",
+    name="Nightglass",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="nightglass_app",
+    stack_size=6 * 1024,
+    fap_icon="nightglass.png",
+    sources=[
+        "nightglass.c",
+        "nfc_tag.c",
+        "sgp4.c",
+        "tle.c",
+        "astro.c",
+        "passes.c",
+    ],
+    fap_category="Tools",
+    fap_author="Nightglass",
+    fap_weburl="https://github.com/pfrederiksen/nightglass",
+    fap_version="0.1",
+    fap_description="Visible satellite passes for a stock Flipper",
+)

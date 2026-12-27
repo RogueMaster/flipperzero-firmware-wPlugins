@@ -3,7 +3,7 @@
 #include <furi.h>
 #include <storage/storage.h>
 
-#include "../core/layout_reader.h"
+#include "../core/layout_reader_pair.h"
 #include "layout_source_file.h"
 
 struct LayoutFolder {
@@ -13,9 +13,7 @@ struct LayoutFolder {
     bool listing;
     char name[LAYOUT_FOLDER_NAME_SIZE];
 
-    /* A read goes into the spare, so the layout in use stands while the next is tried. */
-    LayoutReader* kept;
-    LayoutReader* spare;
+    LayoutReaderPair* layout_reader_pair;
 };
 
 static const char* const layout_folder_card_path = APP_DATA_PATH("layout");
@@ -26,15 +24,13 @@ LayoutFolder* layout_folder_card_alloc(void) {
     layout_folder->storage = furi_record_open(RECORD_STORAGE);
     layout_folder->directory = storage_file_alloc(layout_folder->storage);
     layout_folder->listing = false;
-    layout_folder->kept = layout_reader_alloc();
-    layout_folder->spare = layout_reader_alloc();
+    layout_folder->layout_reader_pair = layout_reader_pair_alloc();
 
     return layout_folder;
 }
 
 void layout_folder_card_free(LayoutFolder* layout_folder) {
-    layout_reader_free(layout_folder->spare);
-    layout_reader_free(layout_folder->kept);
+    layout_reader_pair_free(layout_folder->layout_reader_pair);
     storage_file_free(layout_folder->directory);
     furi_record_close(RECORD_STORAGE);
     free(layout_folder);
@@ -73,16 +69,10 @@ const Layout*
     FuriString* path = furi_string_alloc_printf("%s/%s", layout_folder_card_path, name);
     LayoutSource* source =
         layout_source_file_alloc(layout_folder->storage, furi_string_get_cstr(path));
-    const Layout* layout = layout_reader_read(layout_folder->spare, source, rejection);
+    const Layout* layout =
+        layout_reader_pair_read(layout_folder->layout_reader_pair, source, rejection);
     layout_source_file_free(source);
     furi_string_free(path);
-
-    if(layout != NULL) {
-        LayoutReader* kept = layout_folder->kept;
-
-        layout_folder->kept = layout_folder->spare;
-        layout_folder->spare = kept;
-    }
 
     return layout;
 }

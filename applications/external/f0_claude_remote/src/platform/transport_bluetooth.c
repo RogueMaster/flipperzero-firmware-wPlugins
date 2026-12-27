@@ -12,7 +12,7 @@ typedef struct {
     FuriHalBleProfileBase* profile;
 } TransportBluetooth;
 
-static const uint32_t transport_bluetooth_nvm_ms = 200;
+static const uint32_t transport_bluetooth_memory_write_ms = 200;
 
 /* Neither 0, the stock Remote's address, nor 0x0002, BadUSB's. */
 static BleProfileHidParams transport_bluetooth_params = {
@@ -38,9 +38,10 @@ static void* transport_bluetooth_alloc(FuriMessageQueue* link_queue) {
     bluetooth->profile_template = *ble_profile_hid;
     bluetooth->profile_template.get_gap_config = transport_bluetooth_get_gap_config;
 
-    /* The stock order, hid.c:200-239: the second core writes its NVM after a disconnect. */
+    /* The stock order, hid.c:200-239: the second core writes its non-volatile memory
+     * after a disconnect. */
     bt_disconnect(bluetooth->bt);
-    furi_delay_ms(transport_bluetooth_nvm_ms);
+    furi_delay_ms(transport_bluetooth_memory_write_ms);
     bt_keys_storage_set_storage_path(bluetooth->bt, APP_DATA_PATH(".bt_hid.keys"));
     bluetooth->profile =
         bt_profile_start(bluetooth->bt, &bluetooth->profile_template, &transport_bluetooth_params);
@@ -55,7 +56,7 @@ static void transport_bluetooth_free(void* instance) {
     TransportBluetooth* bluetooth = instance;
     bt_set_status_changed_callback(bluetooth->bt, NULL, NULL);
     bt_disconnect(bluetooth->bt);
-    furi_delay_ms(transport_bluetooth_nvm_ms);
+    furi_delay_ms(transport_bluetooth_memory_write_ms);
     bt_keys_storage_set_default_path(bluetooth->bt);
     furi_check(bt_profile_restore_default(bluetooth->bt));
     furi_record_close(RECORD_BT);

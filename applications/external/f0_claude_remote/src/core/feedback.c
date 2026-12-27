@@ -1,5 +1,8 @@
 #include "feedback.h"
 
+static const uint32_t feedback_step_flash_ms = 100;
+static const uint32_t feedback_other_flash_ms = 400;
+
 static const uint32_t feedback_row_ms = 3000;
 
 /* The label names what flashed, so one list holds both. */
@@ -58,7 +61,7 @@ uint32_t feedback_flash_ms(Action action, const KeySequence* sequence) {
         return 0;
     }
 
-    return feedback_step_alone(sequence) ? 100 : 400;
+    return feedback_step_alone(sequence) ? feedback_step_flash_ms : feedback_other_flash_ms;
 }
 
 uint32_t feedback_sent_ms(Action action) {
