@@ -1,0 +1,268 @@
+App(
+    appid="meshtastic",
+    name="Meshtastic",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="meshtastic_app",
+    stack_size=2560,
+    fap_icon="icon.png",
+    fap_icon_assets="images",
+    fap_file_assets="assets",
+    cdefines=["MT_DEV=0"],
+    sources=[
+        "src/*.c",
+        "src/app_api_table.cpp",
+        "!src/mt_view_band.c",
+        "!src/mt_view_channels.c",
+        "!src/mt_view_trace.c",
+        "!src/mt_view_keyer.c",
+        "!src/mt_view_scan.c",
+        "!src/mt_view_join.c",
+        "!src/mt_view_share.c",
+        "!src/mt_view_place.c",
+        "!src/mt_nfc.c",
+        "!src/mt_channels.c",
+        "!src/mt_contact.c",
+        "!src/mt_qr.c",
+        "!src/mt_font_big.c",
+        "!src/mt_view_map.c",
+        "!src/mt_map.c",
+        "!src/mt_pmtiles.c",
+    ],
+    fap_private_libs=[
+        Lib(
+            name="meshtastic_pb",
+            fap_include_paths=["."],
+            sources=["meshtastic/*.c"],
+            cflags=["-Wno-error"],
+        ),
+    ],
+    targets=["f7"],
+    fap_category="GPIO",
+    fap_author="Garth Vander Houwen",
+    fap_weburl="https://github.com/meshtastic/meshtastic-flipper",
+    fap_version="1.0",
+    fap_description="Official Meshtastic app: messages, nodes, offline maps, NFC contacts and LoRa band scans over GPIO",
+)
+
+
+# Plugins: screens loaded from the SD card only while they are open (mt_plugin.h), packed
+# into the app (fal_embedded), which unpacks them to apps_data/meshtastic/plugins. The
+# helpers the app itself uses (mt_model, mt_text, mt_view_chirpy, mt_view_header) are not
+# built into them: they use the app's, through the table in app_api_table_i.h. What only
+# plugins use (mt_link, mt_geo's tag and map parts, mt_morse's keyer) stays in them, so as
+# not to make the app bigger the whole time.
+App(
+    appid="meshtastic_band",
+    apptype=FlipperAppType.PLUGIN,
+    entry_point="mt_plugin_band_ep",
+    requires=["meshtastic"],
+    sources=[
+        "plugins/band.c",
+        "src/mt_link.c",
+        "plugins/mt_icons_plugin.c",
+        "src/mt_view_band.c",
+    ],
+    fal_embedded=True,
+)
+
+App(
+    appid="meshtastic_keyer",
+    apptype=FlipperAppType.PLUGIN,
+    entry_point="mt_plugin_keyer_ep",
+    requires=["meshtastic"],
+    sources=[
+        "plugins/keyer.c",
+        "src/mt_morse.c",
+        "plugins/mt_icons_plugin.c",
+        "src/mt_view_keyer.c",
+    ],
+    fal_embedded=True,
+)
+
+App(
+    appid="meshtastic_scan",
+    apptype=FlipperAppType.PLUGIN,
+    entry_point="mt_plugin_scan_ep",
+    requires=["meshtastic"],
+    sources=[
+        "plugins/scan.c",
+        "src/mt_link.c",
+        "plugins/mt_icons_plugin.c",
+        "src/mt_view_scan.c",
+        "src/mt_nfc.c",
+        "src/mt_contact.c",
+    ],
+    fal_embedded=True,
+)
+
+App(
+    appid="meshtastic_join",
+    apptype=FlipperAppType.PLUGIN,
+    entry_point="mt_plugin_join_ep",
+    requires=["meshtastic"],
+    sources=[
+        "plugins/join.c",
+        "src/mt_link.c",
+        "plugins/mt_icons_plugin.c",
+        "src/mt_view_join.c",
+        "src/mt_nfc.c",
+        "src/mt_channels.c",
+    ],
+    fal_embedded=True,
+)
+
+App(
+    appid="meshtastic_share",
+    apptype=FlipperAppType.PLUGIN,
+    entry_point="mt_plugin_share_ep",
+    requires=["meshtastic"],
+    sources=[
+        "plugins/share.c",
+        "src/mt_link.c",
+        "plugins/mt_icons_plugin.c",
+        "src/mt_view_share.c",
+        "src/mt_nfc.c",
+        "src/mt_channels.c",
+        "src/mt_qr.c",
+        "lib/qrcodegen/qrcodegen.c",
+    ],
+    cdefines=["NDEBUG"],
+    fal_embedded=True,
+)
+
+App(
+    appid="meshtastic_map",
+    apptype=FlipperAppType.PLUGIN,
+    entry_point="mt_plugin_map_ep",
+    requires=["meshtastic"],
+    sources=[
+        "plugins/map.c",
+        "plugins/mt_icons_plugin.c",
+        "src/mt_geo.c",
+        "src/mt_view_map.c",
+        "src/mt_map.c",
+        "src/mt_pmtiles.c",
+    ],
+    fal_embedded=True,
+)
+
+App(
+    appid="meshtastic_place",
+    apptype=FlipperAppType.PLUGIN,
+    entry_point="mt_plugin_place_ep",
+    requires=["meshtastic"],
+    sources=[
+        "plugins/place.c",
+        "src/mt_link.c",
+        "src/mt_geo.c",
+        "plugins/mt_icons_plugin.c",
+        "src/mt_view_place.c",
+        "src/mt_nfc.c",
+    ],
+    fal_embedded=True,
+)
+
+App(
+    appid="meshtastic_badge",
+    apptype=FlipperAppType.PLUGIN,
+    entry_point="mt_plugin_badge_ep",
+    requires=["meshtastic"],
+    sources=[
+        "plugins/badge.c",
+        "src/mt_link.c",
+        "plugins/mt_icons_plugin.c",
+        "src/mt_contact.c",
+        "src/mt_nfc.c",
+        "src/mt_font_big.c",
+    ],
+    fal_embedded=True,
+)
+
+App(
+    appid="meshtastic_polls",
+    apptype=FlipperAppType.PLUGIN,
+    entry_point="mt_plugin_polls_ep",
+    requires=["meshtastic"],
+    sources=[
+        "plugins/polls.c",
+        "plugins/mt_icons_plugin.c",
+    ],
+    fal_embedded=True,
+)
+
+App(
+    appid="meshtastic_clock",
+    apptype=FlipperAppType.PLUGIN,
+    entry_point="mt_plugin_clock_ep",
+    requires=["meshtastic"],
+    sources=[
+        "plugins/clock.c",
+        "plugins/mt_icons_plugin.c",
+    ],
+    fal_embedded=True,
+)
+
+App(
+    appid="meshtastic_phrases",
+    apptype=FlipperAppType.PLUGIN,
+    entry_point="mt_plugin_phrases_ep",
+    requires=["meshtastic"],
+    sources=[
+        "plugins/phrases.c",
+        "plugins/mt_icons_plugin.c",
+    ],
+    fal_embedded=True,
+)
+
+App(
+    appid="meshtastic_huddle",
+    apptype=FlipperAppType.PLUGIN,
+    entry_point="mt_plugin_huddle_ep",
+    requires=["meshtastic"],
+    sources=[
+        "plugins/huddle.c",
+        "src/mt_link.c",
+        "plugins/mt_icons_plugin.c",
+        "src/mt_channels.c",
+        "src/mt_nfc.c",
+    ],
+    fal_embedded=True,
+)
+
+App(
+    appid="meshtastic_crowd",
+    apptype=FlipperAppType.PLUGIN,
+    entry_point="mt_plugin_crowd_ep",
+    requires=["meshtastic"],
+    sources=[
+        "plugins/crowd.c",
+        "plugins/mt_icons_plugin.c",
+    ],
+    fal_embedded=True,
+)
+
+App(
+    appid="meshtastic_channels",
+    apptype=FlipperAppType.PLUGIN,
+    entry_point="mt_plugin_channels_ep",
+    requires=["meshtastic"],
+    sources=[
+        "plugins/channels.c",
+        "plugins/mt_icons_plugin.c",
+        "src/mt_view_channels.c",
+    ],
+    fal_embedded=True,
+)
+
+App(
+    appid="meshtastic_trace",
+    apptype=FlipperAppType.PLUGIN,
+    entry_point="mt_plugin_trace_ep",
+    requires=["meshtastic"],
+    sources=[
+        "plugins/trace.c",
+        "plugins/mt_icons_plugin.c",
+        "src/mt_view_trace.c",
+    ],
+    fal_embedded=True,
+)

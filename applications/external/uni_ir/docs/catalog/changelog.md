@@ -1,3 +1,15 @@
+v0.15:
+- Fans and heaters: each code is sent only once, so a scan is about half as long
+- If several remotes use the code that worked, pick yours from a list
+
+v0.14:
+- New device type: fans, heaters and electric fireplaces
+- Fan and heater codes are sent one at a time, after a warning
+
+v0.13:
+- Hold OK in the Favorites menu to rename a remote or remove it from the favorites
+- The last item of an opened favorite also removes it
+
 v0.12:
 - Apple Watch support
 - New phones and watches must be allowed once on the Flipper

@@ -107,6 +107,9 @@ uint16_t uir_db_komutlar(const UirDb* db, const UirFam* f, UirCmd* out, uint16_t
 /* (protokol adi, adres) ile aile ara; yoksa -1 */
 int uir_db_aile_bul(const UirDb* db, const char* proto, uint32_t address);
 
+/* Ayni adresi paylasan birden cok aile varsa (vantilator/isitici) komutu da taniyani secer */
+int uir_db_aile_komutla_bul(const UirDb* db, const char* proto, uint32_t address, uint32_t command);
+
 const char* uir_db_ad(const UirDb* db, uint8_t ad);
 
 bool uir_db_set(const UirDb* db, uint16_t idx, UirSet* out);
@@ -117,3 +120,10 @@ uint16_t uir_db_marka_kodlari(const UirDb* db, const UirMarka* m, uint16_t* out,
 bool uir_db_ham(const UirDb* db, uint16_t idx, UirHam* out);
 /* hamin surelerini (mikrosaniye) out'a okur; out en az h->n eleman */
 bool uir_db_ham_sureler(const UirDb* db, const UirHam* h, uint32_t* out);
+
+/* Iki ham kayit ayni kod mu (tools/db_uret.py benzer() ile ayni kural)? Ayni kodu kullanan
+ * kumandalar taramada bir kez denenir, sonra kullaniciya listelenir. */
+#define UIR_BENZER_MAX 160
+bool uir_sure_benzer(const uint16_t* a, uint16_t na, const uint16_t* b, uint16_t nb);
+/* hamin ilk UIR_BENZER_MAX suresini okur; *n = kaydin gercek uzunlugu */
+bool uir_db_ham_bas(const UirDb* db, uint16_t ham_idx, uint16_t* out, uint16_t* n);

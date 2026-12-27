@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Chris
+
+# The tools of the repository. The application itself is in C.
+
+[project]
+name = "flipper-llm"
+version = "0.0.0"
+description = "Tools of the LLM application for the Flipper Zero."
+requires-python = ">=3.13"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "actionlint-py>=1.7",
+    "ufbt>=0.2.6",
+    "zizmor>=1.33",
+]
+# Pinned: the pipelines run it next to the GH_PAT token and the GPG key.
+release = ["multicz==1.11.1"]
+
+[tool.uv]
+package = false
+default-groups = ["dev", "release"]

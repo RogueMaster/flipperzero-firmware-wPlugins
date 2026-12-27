@@ -6,8 +6,7 @@ uint8_t uir_crc8(const uint8_t* veri, size_t n) {
     uint8_t crc = 0;
     for(size_t i = 0; i < n; i++) {
         crc ^= veri[i];
-        for(int b = 0; b < 8; b++)
-            crc = (crc & 0x80) ? (uint8_t)((crc << 1) ^ 0x07) : (uint8_t)(crc << 1);
+        for(int b = 0; b < 8; b++) crc = (crc & 0x80) ? (uint8_t)((crc << 1) ^ 0x07) : (uint8_t)(crc << 1);
     }
     return crc;
 }
@@ -19,8 +18,7 @@ void uir_cozucu_sifirla(UirCozucu* c) {
 /* buf[0..n) icinde ilk SOF'tan sonrasina kaydir (bozuk cercevede yeniden senkron) */
 static void kaydir(UirCozucu* c) {
     uint16_t i = 1;
-    while(i < c->n && c->buf[i] != UIR_PROTO_SOF)
-        i++;
+    while(i < c->n && c->buf[i] != UIR_PROTO_SOF) i++;
     c->atilan += i;
     memmove(c->buf, c->buf + i, c->n - i);
     c->n -= i;
@@ -70,8 +68,7 @@ uint32_t uir_crc32(uint32_t crc, const uint8_t* veri, size_t n) {
     crc = ~crc;
     for(size_t i = 0; i < n; i++) {
         crc ^= veri[i];
-        for(int b = 0; b < 8; b++)
-            crc = (crc >> 1) ^ (0xEDB88320u & (0u - (crc & 1u)));
+        for(int b = 0; b < 8; b++) crc = (crc >> 1) ^ (0xEDB88320u & (0u - (crc & 1u)));
     }
     return ~crc;
 }

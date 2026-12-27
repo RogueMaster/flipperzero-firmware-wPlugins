@@ -32,6 +32,14 @@ void cepas_parse_txn(const uint8_t* data, CepasTxn* out) {
         out->user_data[i] = '\0';
 }
 
+static bool is_blank(const uint8_t* data) {
+    if(data[0] != 0x00 && data[0] != 0xFF) return false;
+    for(size_t i = 1; i < CEPAS_TXN_SIZE; i++) {
+        if(data[i] != data[0]) return false;
+    }
+    return true;
+}
+
 bool cepas_parse_purse(const uint8_t* data, size_t len, CepasPurse* out) {
     memset(out, 0, sizeof(*out));
     if(len < CEPAS_PURSE_MIN_LEN) return false;
@@ -46,7 +54,7 @@ bool cepas_parse_purse(const uint8_t* data, size_t len, CepasPurse* out) {
     out->creation_days = read_u16(&data[26]);
     out->log_count = data[40];
 
-    if(len >= 46 + CEPAS_TXN_SIZE) {
+    if(len >= 46 + CEPAS_TXN_SIZE && !is_blank(&data[46])) {
         cepas_parse_txn(&data[46], &out->last_txn);
         out->has_last_txn = true;
     }
@@ -56,9 +64,18 @@ bool cepas_parse_purse(const uint8_t* data, size_t len, CepasPurse* out) {
 size_t cepas_parse_history(const uint8_t* data, size_t len, CepasTxn* out, size_t max) {
     size_t n = 0;
     for(size_t off = 0; off + CEPAS_TXN_SIZE <= len && n < max; off += CEPAS_TXN_SIZE) {
-        cepas_parse_txn(&data[off], &out[n++]);
+        if(!is_blank(&data[off])) cepas_parse_txn(&data[off], &out[n++]);
     }
     return n;
+}
+
+bool cepas_card_decode(CepasCard* card) {
+    if(!cepas_parse_purse(card->raw_purse, card->raw_purse_len, &card->purse)) return false;
+    CepasIssuer issuer = cepas_issuer(&card->purse);
+    if(issuer != CepasIssuerUnknown) card->issuer = issuer;
+    card->txn_count =
+        cepas_parse_history(card->raw_history, card->raw_history_len, card->txns, CEPAS_MAX_TXNS);
+    return true;
 }
 
 CepasIssuer cepas_issuer(const CepasPurse* purse) {
@@ -132,7 +149,7 @@ void cepas_format_amount(int32_t cents, bool show_plus, char* out, size_t out_si
     snprintf(
         out,
         out_size,
-        "%s$%lu.%02lu",
+        "%sS$%lu.%02lu",
         sign,
         (unsigned long)(mag / 100),
         (unsigned long)(mag % 100));
@@ -144,6 +161,15 @@ uint32_t cepas_time_to_wallclock(uint32_t seconds) {
 
 uint32_t cepas_days_to_wallclock(uint16_t days) {
     return (uint32_t)(CEPAS_EPOCH_WALLCLOCK + (uint32_t)days * 86400UL);
+}
+
+size_t cepas_log_size(const CepasPurse* purse) {
+    return purse->log_count < CEPAS_MAX_TXNS ? purse->log_count : CEPAS_MAX_TXNS;
+}
+
+bool cepas_is_expired(const CepasPurse* purse, uint32_t wallclock_now) {
+    return wallclock_now > CEPAS_EPOCH_WALLCLOCK &&
+           (wallclock_now - CEPAS_EPOCH_WALLCLOCK) / 86400UL > purse->expiry_days;
 }
 
 /* Copies a station name for code, or the code itself when unknown. */

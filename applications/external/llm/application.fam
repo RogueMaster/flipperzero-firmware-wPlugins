@@ -1,0 +1,15 @@
+App(
+    appid="llm",
+    name="LLM",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="llm_app",
+    sources=["src/*.c"],
+    stack_size=4 * 1024,
+    fap_icon="icon.png",
+    fap_file_assets="models",
+    fap_category="Tools",
+    fap_author="goabonga",
+    fap_weburl="https://github.com/goabonga/flipper-llm",
+    fap_version="0.1",
+    fap_description="Ask questions to tiny language models that run on the Flipper",
+)

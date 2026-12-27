@@ -18,10 +18,8 @@ static void yaz(Yazici* y, uint32_t isik, uint32_t bosluk) {
 }
 
 /* darbe araligi (pulse distance) bitleri, LSB once */
-static void
-    bitler(Yazici* y, uint32_t deger, uint8_t say, uint32_t isik, uint32_t b0, uint32_t b1) {
-    for(uint8_t i = 0; i < say; i++)
-        yaz(y, isik, (deger >> i) & 1 ? b1 : b0);
+static void bitler(Yazici* y, uint32_t deger, uint8_t say, uint32_t isik, uint32_t b0, uint32_t b1) {
+    for(uint8_t i = 0; i < say; i++) yaz(y, isik, (deger >> i) & 1 ? b1 : b0);
 }
 
 const char* uir_kod_ad(uint8_t kod) {

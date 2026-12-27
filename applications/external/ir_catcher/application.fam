@@ -1,0 +1,15 @@
+App(
+    appid="ir_catcher",
+    name="IR Code Catcher",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="ir_catcher_app",
+    stack_size=4 * 1024,
+    fap_icon="icon.png",
+    fap_icon_assets="images",
+    targets=["f7"],
+    fap_category="Infrared",
+    fap_author="vkjellander",
+    fap_weburl="https://github.com/vkjellander/ir_catcher",
+    fap_version="1.0",
+    fap_description="Universal remote you can pause. Browse through every code it sent and save the one that worked to a remote.",
+)

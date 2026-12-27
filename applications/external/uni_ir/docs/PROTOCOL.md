@@ -61,6 +61,8 @@ On a bad CRC the receiver drops bytes until the next `0xA5`. All integers are li
 * `SEND` protocol names are Flipper's (`NEC`, `NECext`, `RC5`, `Samsung32`, `SIRC`, …).
 * `SEND_RAW` is sent in chunks of at most 235 timings; the Flipper transmits when
   `offset + k == total`. `total` ≤ 1024. Timings are microseconds, starting with a mark.
+* Categories: `0` TV, `1` audio, `2` projector, `3` set-top box, `4` fan/heater (app 0.14). Clients skip
+  categories they do not know.
 * Files are written to `/ext/infrared/<name>.ir`; the name is reduced to `[A-Za-z0-9_-]`, at most
   32 characters, and a numeric suffix is added instead of overwriting. Maximum size 64 KiB.
 

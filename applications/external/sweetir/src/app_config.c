@@ -103,8 +103,7 @@ static bool show_new_remote_filename_dialog(char* name_buf, size_t name_buf_size
 
     text_input_set_header_text(ti, "New remote name");
     text_input_set_minimum_length(ti, 1);
-    text_input_set_result_callback(
-        ti, text_input_done_cb, &modal, name_buf, name_buf_size, true);
+    text_input_set_result_callback(ti, text_input_done_cb, &modal, name_buf, name_buf_size, true);
 
     ValidatorIsFile* validator = validator_is_file_alloc_init(SWEETIR_IR_DIR, ".ir", NULL);
     text_input_set_validator(ti, validator_is_file_callback, validator);

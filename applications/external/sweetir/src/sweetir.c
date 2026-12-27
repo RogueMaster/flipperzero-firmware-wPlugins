@@ -269,13 +269,11 @@ int32_t sweetir_app(void* p) {
             running = false;
             continue;
         } else if(menu_action == MenuActionNew || menu_action == MenuActionLoad) {
-            furi_record_close(RECORD_NOTIFICATION);
             view_port_enabled_set(view_port, false);
 
             FuriString* chosen_path = furi_string_alloc();
-            bool ok = (menu_action == MenuActionNew) ?
-                          app_config_prompt_new_remote(chosen_path) :
-                          app_config_prompt_open_remote(chosen_path);
+            bool ok = (menu_action == MenuActionNew) ? app_config_prompt_new_remote(chosen_path) :
+                                                       app_config_prompt_open_remote(chosen_path);
             furi_string_free(chosen_path);
 
             if(ok) {

@@ -1,0 +1,19 @@
+# The catalog's screenshots: a tour of the app from its home screen (tools/screenshots.py).
+# Each line is `name: keys`; the screen is saved as name.png after its keys, and `_` saves
+# nothing. The first shot is the catalog's preview. Run it with a busy mesh on the radio
+# (the replay engine: README, "Without hardware"), so the lists are full.
+
+_: sleep:90                     # the first sync, and some messages
+home:
+messages: right
+message: ok                     # the newest
+_: back back                    # to the list, to home
+nodes: right right
+node: down ok                   # the first after this radio
+_: back back                    # the list, home
+map_overview: ok:long ok sleep:2    # the menu opens on Map
+_: back back                    # the menu, home
+band_scan: right right right sleep:2 up ok sleep:10   # Channels (on its first channel), up to "Band noise scan"
+_: back back                    # Channels, home
+# No badge: NFC screens need more memory than is left while a screen stream (this, or
+# qFlipper, or the phone app) is connected, and say so instead of opening.

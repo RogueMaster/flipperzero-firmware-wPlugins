@@ -27,12 +27,9 @@ bool uir_db_ac(UirDb* db, UirOku oku, void* ctx) {
         uir_db_kapat(db);
         return false;
     }
-    for(uint16_t i = 0; i < db->h.n_proto; i++)
-        db->proto[i][UIR_PROTO_LEN - 1] = 0;
-    for(uint16_t i = 0; i < db->h.n_name; i++)
-        db->ad[i][UIR_NAME_LEN - 1] = 0;
-    for(uint16_t i = 0; i < db->h.n_hamset; i++)
-        db->hamset[i].ad[31] = 0;
+    for(uint16_t i = 0; i < db->h.n_proto; i++) db->proto[i][UIR_PROTO_LEN - 1] = 0;
+    for(uint16_t i = 0; i < db->h.n_name; i++) db->ad[i][UIR_NAME_LEN - 1] = 0;
+    for(uint16_t i = 0; i < db->h.n_hamset; i++) db->hamset[i].ad[31] = 0;
     return true;
 }
 
@@ -64,6 +61,20 @@ int uir_db_aile_bul(const UirDb* db, const char* proto, uint32_t address) {
     return -1;
 }
 
+int uir_db_aile_komutla_bul(const UirDb* db, const char* proto, uint32_t address, uint32_t command) {
+    int ilk = uir_db_aile_bul(db, proto, address);
+    for(int i = ilk; i >= 0 && i < db->h.n_fam; i++) {
+        const UirFam* f = &db->fam[i];
+        if(f->proto != db->fam[ilk].proto || f->address != address) continue;
+        for(uint16_t j = 0; j < f->cmd_count; j++) {
+            UirCmd c;
+            if(!db->oku(db->ctx, db->h.off_cmd + (f->cmd_first + j) * (uint32_t)sizeof(c), &c, sizeof(c))) break;
+            if(c.command == command) return i;
+        }
+    }
+    return ilk;
+}
+
 const char* uir_db_ad(const UirDb* db, uint8_t ad) {
     return ad < db->h.n_name ? db->ad[ad] : NULL;
 }
@@ -77,8 +88,7 @@ bool uir_db_ham_sureler(const UirDb* db, const UirHam* h, uint32_t* out) {
     /* uint16 olarak oku, sondan baslayarak uint32'ye genislet (ayni tampon) */
     uint16_t* u = (uint16_t*)out;
     if(!db->oku(db->ctx, h->veri_off, u, h->n * sizeof(uint16_t))) return false;
-    for(int i = h->n - 1; i >= 0; i--)
-        out[i] = u[i];
+    for(int i = h->n - 1; i >= 0; i--) out[i] = u[i];
     return true;
 }
 
@@ -102,4 +112,25 @@ uint16_t uir_db_marka_kodlari(const UirDb* db, const UirMarka* m, uint16_t* out,
     uint16_t n = m->sayi < max ? m->sayi : max;
     if(m->ilk + n > db->h.n_mkod) return 0;
     return db->oku(db->ctx, db->h.off_mkod + m->ilk * 2u, out, n * 2u) ? n : 0;
+}
+
+bool uir_sure_benzer(const uint16_t* a, uint16_t na, const uint16_t* b, uint16_t nb) {
+    uint16_t n = na < nb ? na : nb;
+    if(n > UIR_BENZER_MAX) n = UIR_BENZER_MAX;
+    if(n < 16 || (na != nb && n < 24)) return false;
+    for(uint16_t i = 0; i < n; i++) {
+        if(a[i] > 5000 && b[i] > 5000) continue; /* cerceve arasi bosluk */
+        uint16_t buyuk = a[i] > b[i] ? a[i] : b[i], kucuk = a[i] > b[i] ? b[i] : a[i];
+        uint16_t pay = buyuk / 4 > 150 ? buyuk / 4 : 150;
+        if(buyuk - kucuk > pay) return false;
+    }
+    return true;
+}
+
+bool uir_db_ham_bas(const UirDb* db, uint16_t ham_idx, uint16_t* out, uint16_t* n) {
+    UirHam h;
+    if(!uir_db_ham(db, ham_idx, &h)) return false;
+    *n = h.n;
+    uint16_t k = h.n < UIR_BENZER_MAX ? h.n : UIR_BENZER_MAX;
+    return db->oku(db->ctx, h.veri_off, out, k * sizeof(uint16_t));
 }

@@ -359,6 +359,15 @@ This software is for experimental purposes only and is not meant for any illegal
 - NFC: [Calculate the MAC block (0x81) of emulated FeliCa Lite cards, so readers that log in with it accept them (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1411)
 - NFC: [Fix the time of encrypted MIFARE Classic replies in emulation traces, which was off by up to 370 fc, depending on the firmware build (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1413)
 - System: [Fix threads waking up to 1 ms late while an app runs. In NFC emulation this delayed about 1 in 300 replies and made some reads fail (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1419)
+- NFC: [Merge the +Parity mode of Emu Trace into ON, which now keeps the reader's parity bits for MIFARE Classic, so a Proxmark3 can decode nested logins. Other cards no longer lose long reader frames, as they did in +Parity (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1426)
+- NFC: [Emulated ISO15693 cards answer requests in 1-out-of-256 mode, and no longer miss requests of 8, 16, 24... bytes or when the NFC thread is late (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1427)
+- Updated: [CEPAS Reader v1.1: Save and reopen cards, improve history and read reliability (By smolbun)](https://github.com/flipperdevices/flipper-application-catalog/pull/1530)
+- Added: [IR Code Catcher v1.0 (By vkjellander)](https://github.com/vkjellander/ir_catcher)
+- Added: [Vice Link v1.0 (By Crepach)](https://github.com/Crepach/VICE-link)
+- Added: [LLM v0.1 (By goabonga)](https://github.com/goabonga/flipper-llm)
+- Added: [Meshtastic v1.0 (By Garth Vander Houwen)](https://github.com/meshtastic/meshtastic-flipper)
+- Updated: [Smart IR Remote v0.15: Add fans and heaters, favorite management and faster code selection (By bcanata)](https://github.com/flipperdevices/flipper-application-catalog/pull/1527)
+- Updated: [Sweet IR v0.9: Fix redundant notification record closure (By SweetPalma)](https://github.com/flipperdevices/flipper-application-catalog/pull/1534)
 
 <a name="release"></a>
 
@@ -687,6 +696,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Umpire Indicator v0.1 (By RocketGod)](https://github.com/RocketGod-Git/Flipper-Zero-Umpire-Indicator) | `Games` |
 | [Underclock v0.9 (By lazerduck)](https://github.com/lazerduck/underclock) | `Games` |
 | [Vexed v1.1 (By dlvoy)](https://github.com/dlvoy/flipper-zero-vexed) | `Games` |
+| [Vice Link v1.0 (By Crepach)](https://github.com/Crepach/VICE-link) - Virtual companion game | `Games` |
 | [Video Game Module Tool v1.4 (By gsurkov)](https://github.com/flipperdevices/flipperzero-good-faps/pull/127) `Req: Video Game Module By Flipper Devices` | `GPIO/VGM` |
 | [Video Poker v1.5 (By PixlEmly)](https://github.com/PixlEmly/flipperzero-firmware-testing/blob/420/applications/VideoPoker/poker.c) | `Games` |
 | [VL6180X Pong v0.1 (By kdiller713)](https://github.com/kdiller713/public-FlipperApps/tree/main/vl6180x_pong) `Req: Adafruit VL6180X` | `GPIO/Games` |
@@ -807,7 +817,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [CatDriver v1.0 (By EVL87)](https://github.com/EVL87/catwardrive) - GPS Wi-Fi/BLE wardriving `Req: ESP32` | `GPIO/ESP32` |
 | [CCID Emu v1.0 (By kidbomb)](https://github.com/kidbomb/flipper-ccid-app) | `USB` |
 | [CCID Emulator v1.1 (By barkandbite)](https://github.com/barkandbite/flipper_suite) | `USB` |
-| [CEPAS Reader v1.0 (By smolbun)](https://github.com/smolbun/flipper-cepas) | `NFC` |
+| [CEPAS Reader v1.1 (By smolbun)](https://github.com/smolbun/flipper-cepas) | `NFC` |
 | [Cerberus v1.1 (By at0m-b0mb)](https://github.com/at0m-b0mb/flipper-cerberus) - Passive Sub-GHz anomaly monitor | `Sub-GHz` |
 | [CFS Tag Writer v1.0 (By pwschattenberg)](https://github.com/pwschattenberg/cfs-tag-writer) | `NFC` |
 | [CFS Tag Writer+ v1.5 (By BaniMun)](https://github.com/BaniMun/cfs-tag-writer) | `NFC` |
@@ -1070,6 +1080,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [IR & Wii Mouse v1.0 (By TheMajorFuego)](https://github.com/TheMajorFuego/FlipperApps) - IR remote controls and optional webcam pointer | `Infrared` |
 | [IR Blaster v1.1 (By mateusz-szafraniec)](https://github.com/mateusz-szafraniec/flipperzero-IR_Blaster) | `Infrared` |
 | [IR Builder v3.2 (By sanoobis)](https://github.com/sanoobis/IR-Builder) | `Infrared` |
+| [IR Code Catcher v1.0 (By vkjellander)](https://github.com/vkjellander/ir_catcher) - Pauseable universal remote | `Infrared` |
 | [IR Decoder v1.0 (By prplecake)](https://github.com/prplecake/f0/tree/master/infrared/apps/ir_decoder) | `Infrared` |
 | [IR Identifier v1.0 (By Marcopiiit)](https://github.com/skylovervibecoder/Flipper-Zero-IR-Identifier) | `Infrared` |
 | [IR Intervalometer v2.2 (By Nitepone)](https://github.com/Nitepone/flipper-intervalometer) | `Infrared` |
@@ -1123,6 +1134,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Lightning Distance v0.1 (By HyperMuffin12)](https://github.com/HyperMuffin12/Flipper-Lightning-Distance) | `Tools` |
 | [Lishi HU66 v0.3 (By evillero)](https://github.com/evillero/lishi_hu66) - Lock decoding record keeper | `Tools` |
 | [ListEM v1.5 (By Clawzman)](https://github.com/Clawzman/Flipper_ListEM) - RFID/NFC/iButton UID dictionary generator | `Tools` |
+| [LLM v0.1 (By goabonga)](https://github.com/goabonga/flipper-llm) - Offline tiny language models | `Tools` |
 | [Logic Analyzer v1.1 (By g3gg0)](https://github.com/g3gg0/flipper-logic_analyzer) | `GPIO` |
 | [Longwave Clock v0.1 (By m7i-org)](https://github.com/m7i-org/flipper_longwave_clock) | `GPIO` |
 | [LoRa Detect v0.2 (By Paul Timmins and Codex)](https://github.com/PaulTimmins/Flipper-LoRa-Detect-RX) - Receive-only LoRa and mesh packet viewer using the built-in CC1101 | `Sub-GHz` |
@@ -1147,6 +1159,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Mayan Decoder v1.1 (By RogerF5-Security)](https://github.com/RogerF5-Security/Mayan_decoder) - Decimal to Mayan numerals | `Tools` |
 | [MDC1200 v0.2.2beta (By Marcopiiit)](https://github.com/skylovervibecoder/Flipper-Zero-MDC1200-beta-testing-) - Radio signaling encoder/decoder | `Sub-GHz` |
 | [Meshcore Config v0.1 (By hleserg)](https://github.com/hleserg/flipperMeshCoreConfig/tree/main) | `GPIO` |
+| [Meshtastic v1.0 (By Garth Vander Houwen)](https://github.com/meshtastic/meshtastic-flipper) - Mesh messaging and maps `Req: Meshtastic radio` | `GPIO` |
 | [Metroflip v2.1-beta.1 (By luu176)](https://github.com/luu176/Metroflip) - Transit card data reader | `NFC` |
 | [Metronome v1.3 (By panki27)](https://github.com/panki27/Metronome) | `Media` |
 | [MFC Editor v1.0 (By TollyH)](https://github.com/TollyH/flipper-apps) | `NFC` |
@@ -1370,7 +1383,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Sleep Counter v2.0 (By silverwolf2r)](https://github.com/silverwolf2r/flipper-sleep-counter) `Req: RCWL-0516` | `GPIO/Sensors` |
 | [SLI Writer v1.4 (By Julienbxl)](https://github.com/Julienbxl/SLI-Writer) | `NFC` |
 | [Smack My Dolphin Up! v1.0 (By siberianbot)](https://github.com/siberianbot/smack-my-dolphin-up) - Adjusts Dolphin mood | `Tools` |
-| [Smart IR Remote v0.12 (By bcanata)](https://github.com/bcanata/flipper-smart-ir-remote) - Universal TV, audio, projector and set-top box remote | `Infrared` |
+| [Smart IR Remote v0.15 (By bcanata)](https://github.com/bcanata/flipper-smart-ir-remote) - Universal TV, audio, projector and set-top box remote | `Infrared` |
 | [Smart Meter Monitor v1.11 (By UberGuidoZ)](https://github.com/UberGuidoZ/Flipper/tree/main/Applications/UberGuidoZ/smart_meter_monitor) | `Sub-GHz` |
 | [SmartHome v2.0 (By biotechnicallc)](https://github.com/biotechnicallc/SmartHome) `Req: ESP32` | `GPIO/ESP32` |
 | [Smartra VIN2PIN v2.0 (By evillero)](https://github.com/evillero/smartra_vin2pin) | `Tools` |
