@@ -1,5 +1,16 @@
 # GTA VI Companion changelog
 
+## v2.9 — Game Updates, Mission Recovery, Stash Bags, Stunts & Vehicles
+- Added a PS5 and Xbox update history through December 8 and moved mission recovery to the first Quick Guide page. Covered the November 23 and 30 fixes and all 13 December 8 changes.
+- Added player workarounds for stalled missions, the Chapter 5 wardrobe, missing vehicle upgrades, Scooter Bros storage, body armor and the Xbox lure prompt. Quick Guide now has 103 topics.
+- Added the Emerald Springs hot dog stand and triangle method, the ten-slot sports car transfer and the Peacock Bay card box. Included camera and character-switch controls, vehicle registration checks and card reset timing.
+- Added Solo Ladder Bag Duplication, Yasmani Rooftop Resale, Cottonmouth Lake Trunk, Gellhorn Church Trucks and Belpoint Bobcat Loot. Glitches now has 28 guides followed by Patched Exploits.
+- Added bag values by loot mix and the News app garage camera timing. Updated the cover handoff, drone recovery, Yasmani sale checks and Flamingo Bobcat location. Preserved existing checkmarks, map links and all 61 cheat entries.
+- Added suggested aircraft and difficulty for 202 bridge crossings, including 67 route tips. Added approach guidance for all 40 knife flights.
+- Added a second NFC link to all 130 stunt jumps. The video starts two seconds before the listed time where possible. It replaces the alternate map and keeps the primary pin and both written guides.
+- Added takeoff and landing tips with video times for all 130 stunt jumps. Added access routes and landing landmarks for 25 BASE jumps.
+- Expanded 218 vehicle entries with 179 stock storage figures, 85 price guides and 86 access notes. Some vehicles include more than one addition. Added flight controls and stock cargo examples to Quick Guide.
+
 ## v2.8 — Exploit Compatibility & Collection References
 - Expanded partner crouch bag duplication with the same-bag double handoff and observed loot values; retained cover, ground-drop, resale and older methods with their compatibility notes. Added a separate Scooter Bros remote bag sale guide, vehicle sale checks, garage camera compatibility and Euroform save/reload recovery. Clarified fence offers and pending deposits.
 - Completed the 125-target Cocaine Flamingos checklist with numbered directions, county totals and Regional Dispatch coverage. Moved 53 alternate search locations into Flamingo Search Leads, separate from destruction progress. Clarified the Permit Keys shack, northern Belpoint dock and red crate, Meerwunder containers, western beach figures and other overlapping locations.

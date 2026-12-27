@@ -2,6 +2,42 @@
 
 Additional maps, guides and walkthroughs for the app’s gameplay references. Main instructions are in [README.md](README.md). Catalog comparisons and unresolved locations are in [extra.md](extra.md).
 
+## December 2026 updates and workarounds
+
+### Game updates
+
+- [Rockstar launch notes](https://support.rockstargames.com/articles/sN5pEdFYZdlvijKXd6xpJ/grand-theft-auto-vi-launch-updates-ps5-xbox-series-x-or-s) — November 23 fixes.
+- [Rockstar title update notes](https://support.rockstargames.com/articles/2Xfk96a8GyQSMKFrogTzNL/gtavi-title-update-930-087-001-notes-ps5-xbox-series-x-or-s) — December 8 and November 30 entries under a shared heading.
+- [Console version table and mission recovery](https://solucemode.com/en/guides/gta-6-patch-notes/) · [In-game build numbers and PS5 versions](https://dswiipspwikips3.jp/gta6/update/) · [December 26 version check](https://leonidawaypoint.com/news/gta-6-patch-1-004-fake-notes).
+
+### Player workarounds
+
+- [Story, equipment and garage issues](https://gtaplaybook.com/gta6/answers/known-bugs/) · [Raul’s call, Bird in the Hand and the Xbox lure prompt](https://ggforums.com/guides/gta-6-hints/fixes).
+- [Empty wardrobe after the chapter change](https://www.reddit.com/r/GTAVI/comments/1y9p3ld/chapter_5_wardrobe_not_working/) · [Xbox lure prompt and full restart](https://www.reddit.com/r/GTA6/comments/1yr3v28/lure_message_on_screen_every_time_now_when/).
+- [Scooter Bros icons, physical storage and manual sales](https://www.reddit.com/r/GTA6/comments/1ypl270/serious_scooter_bros_bug_affecting_active/) · [Xbox 1.0.3.1 vehicle symptoms](https://www.reddit.com/r/GTA6unmoderated/comments/1yuskdv/xbox_series_x_1031_anyone_else_hit_this_poststory/).
+
+### Gameplay tests
+
+- [December 27 Emerald Springs setup](https://vicepulse.org/t/gta6-emerald-springs-hot-dog-money-glitch) · [Leonida Heat video](https://www.youtube.com/watch?v=buWXbQ4auFY) · [Hot dog bag method](https://www.youtube.com/watch?v=xKpc5oMNRHw). The payout and precise timing lack independent verification.
+- [Sky Ride and cart location](https://gtaafterdark.com/guides/street-food-106/) · [Lakeside cart landmark](https://gtajim.com/locations/place/street-food-106/) · [Camera 3 controls](https://www.gta6maxxing.com/content/gta-6-change-camera-distance-and-height).
+- [Vehicle swap and Scooter Bros check](https://comicbook.com/gaming/feature/gta-6-trunk-storage-glitch-gives-any-car-10-slots/) · [PMP 700 storage tests](https://gta6walk.com/guides/trunk-storage-glitch/) · [Switch counts and registration](https://heistlounge.com/news/gta-6-van-storage-swap-glitch-10-slots-any-car).
+- [Ten-slot cargo vans](https://gta6smash.com/guides/gta-6-most-trunk-storage-best-van/) · [Switching controls and Coffee Break](https://games.gg/grand-theft-auto-vi/guides/grand-theft-auto-6-how-to-switch-characters-between-jason-and-lucia/).
+- [Peacock Bay bank test](https://www.pushsquare.com/news/2026/12/looking-for-gta-6-collectible-cards-the-search-is-over-with-this-simple-exploit) · [Storage room and reset interval](https://www.taishgaming.com/guides/gta-6-collectible-cards-hamlet).
+- [December 21 ladder, cover and drone tests](https://www.gamesradar.com/games/grand-theft-auto/gta-6-money-glitch/) · [Solo ladder positioning](https://www.reddit.com/r/gtaglitches/comments/1yncr8m/new_solo_stash_bag_dupe_money_glitch/).
+- [Rooftop resale and bag values by loot mix](https://gta6walk.com/guides/glitches-and-exploits/) — the December 17 amounts came from earlier duplication tests. The December 19 rooftop route is a separate demonstration.
+- [Cottonmouth route and pickup values](https://www.gtaboom.com/how-to-farm-respawning-cocaine-from-the-swamp-car-near-cottonmouth-in-gta-6-4c22) · [Xbox Series S test and locked trunk after leaving](https://www.reddit.com/r/gtaglitches/comments/1yjb23m/new_gta_6_stash_bag_glitch_new_method_post_patch/).
+- [Port Gellhorn church lot](https://games.gg/grand-theft-auto-vi/guides/grand-theft-auto-6-loot-glitch-location-port-gellhorn-church-trucks/) · [Church landmarks and case resets](https://buckme.pro/en/articles/glitch-na-dengi-v-gta-6-gruzoviki-u-tserkvi-port-gellhorn).
+- [Belpoint truck location and WAiNK scan](https://www.magicgameworld.com/where-to-find-the-flamingo-bobcat-on-belpoint-in-gta-6/) · [December 23 refill route and missing truck](https://www.reddit.com/r/gtaglitches/comments/1ysmnbv/gta_6_money_glitch_after_patch_belpoint_flamingo/).
+- [Garage News app method](https://www.reddit.com/r/gtaglitches/comments/1yjo7db/gta_6_a_new_working_first_person_mode_glitch/) · [December 23 Xbox Series X camera variation](https://www.youtube.com/watch?v=up6DtwW3MfI).
+
+### Stunts and vehicles
+
+- [Bridge aircraft and difficulty](https://www.gtavice.net/guides/under-the-bridges) · [Aircraft selection and clearance](https://gtaplaybook.com/gta6/answers/under-the-bridge/)
+- [Knife flight approach directions](https://gtaplaybook.com/gta6/answers/knife-flights/) · [PS5 and Xbox flight controls](https://gtaplaybook.com/gta6/guides/flying-a-plane/)
+- [Stunt jump walkthroughs](https://www.gtavice.net/guides/stunt-jumps) · [Ramp directions and landings](https://gtaplaybook.com/gta6/answers/stunt-jumps/) · [HarryNinetyFour video chapters](https://gridvids.com/harryninetyfour/gta-6-all-stunt-jumps-locations-guide-stunt-spots)
+- [BASE jump starts and par times](https://www.gtavice.net/guides/base-jumps) · [Roof access and targets](https://gtaplaybook.com/gta6/answers/base-jumps/). The two lists differ on The Borough and Sahara Tower. The app retains 0:30 and 0:34 respectively.
+- [Stock cargo slots by variant](https://mygtamap.com/vehicles/most-storage/) · [Standout security and prices](https://leonidalab.com/standout-vehicles/). Existing condition-specific quotes take precedence over the price list.
+
 ## Exploit and collection references
 
 - [GTA6GPS meteorite coordinates](https://gta6gps.com/map/game/meteorites) — compare coordinate pairs with existing landmark searches.

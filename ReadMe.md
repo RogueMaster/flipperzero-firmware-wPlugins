@@ -176,7 +176,6 @@ This software is for experimental purposes only and is not meant for any illegal
 - UL: Bad USB: [Add keyboard layout aliases and a built-in en-US fallback (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/d29bf13a6d157ab26aaedddbbb052851ace2352d)
 - OFW: LFRFID: [Add PyramidExt for Pyramid cards that aren't 26 bit (By bettse)](https://github.com/flipperdevices/flipperzero-firmware/pull/4553)
 - Sub-GHz: [Nero Radio static 56/57-bit: add CRC-16 support, hold-counter simulation while held, custom/editable buttons, and Add Manually (`434.42 AM650`) (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/9b37499068bf5855b5c086565ea4935bf87eef6b)
-- Updated: [GTA VI Companion v2.8 (By RogueMaster)](https://github.com/RogueMaster/GTA_VI_Companion)
 - Added: [NeRD EACS v0.1 (By UberGuidoZ)](https://github.com/UberGuidoZ/Flipper/blob/main/Applications/UberGuidoZ/NeRD_Command_Flipper) `Req: ESP32-S3`
 - Added: [Smart Meter Monitor v1.11 (By UberGuidoZ)](https://github.com/UberGuidoZ/Flipper/tree/main/Applications/UberGuidoZ/smart_meter_monitor)
 - Added: [GPIO Logic Analyzer v2.1 (By UberGuidoZ)](https://github.com/UberGuidoZ/Flipper/tree/main/Applications/UberGuidoZ/gpio_logic_analyzer)
@@ -368,6 +367,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - Added: [Meshtastic v1.0 (By Garth Vander Houwen)](https://github.com/meshtastic/meshtastic-flipper)
 - Updated: [Smart IR Remote v0.15: Add fans and heaters, favorite management and faster code selection (By bcanata)](https://github.com/flipperdevices/flipper-application-catalog/pull/1527)
 - Updated: [Sweet IR v0.9: Fix redundant notification record closure (By SweetPalma)](https://github.com/flipperdevices/flipper-application-catalog/pull/1534)
+- Updated: [GTA VI Companion v2.9 (By RogueMaster)](https://github.com/RogueMaster/GTA_VI_Companion)
 
 <a name="release"></a>
 
@@ -577,7 +577,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Ghouls v0.6 (By jblanked)](https://github.com/jblanked/Ghouls-Flipper) `Req: ESP32` with [FliperHTTP Firmware](https://github.com/jblanked/FlipperHTTP) | `GPIO/ESP32` |
 | [Grimoire v0.1 (By rseufert)](https://github.com/rseufert/grimoire) | `Games` |
 | [Groks Adventure v0.15 (By DigiMancer3D)](https://github.com/DigiMancer3D/Groks_Adventure) | `Games` |
-| [GTA VI Companion v2.8 (By RogueMaster)](https://github.com/RogueMaster/GTA_VI_Companion) - Guide / Provides weblinks via NFC | `Games` |
+| [GTA VI Companion v2.9 (By RogueMaster)](https://github.com/RogueMaster/GTA_VI_Companion) - Guide / Provides weblinks via NFC | `Games` |
 | [Guess The Number v1.3 (By kWAYTV)](https://github.com/kWAYTV/guess-the-number-fz) | `Games` |
 | [Guess The Number v1.2 (By Prevo128)](https://github.com/xMasterX/all-the-plugins/tree/dev/non_catalog_apps/guess_the_number) - Player and computer guessing modes | `Games` |
 | [Gurpil v0.1.11 (By Endika)](https://github.com/Endika/flipper-gurpil) | `Games` |

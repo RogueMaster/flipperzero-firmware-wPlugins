@@ -12,7 +12,7 @@
 
 GTA VI Companion puts collectible checklists, vehicle locations, stunt challenges, optional missions, hidden weapons, bottle messages, property information, cheat inputs, safe and door combinations, and an illustrated loading-screen gallery in a handheld app. It works as a **reference and progress tracker**: it does not connect to the game, enter cheats on your behalf, unlock content, or change an in-game save.
 
-Open **GTA VI Companion** from the Flipper Zero **Tools** menu. The guide data and images are packaged with the app; checklist progress and loader preferences are saved to the Flipper's SD card.
+Open **GTA VI Companion** from **Apps → Games** in RM. The guide data and images are packaged with the app; checklist progress and loader preferences are saved to the Flipper's SD card.
 
 ## Features
 
@@ -29,13 +29,13 @@ The home screen has 16 icons across two pages. Icons appear in this order, from 
 | **Randy's Wish List** | 22 vehicle requests with pickup clues, access conditions, and delivery progress. |
 | **Moses Drop-Offs** | Seven vehicle delivery jobs and their location clues. |
 | **Wyman's Classic Cars** | Four restoration checklists with directions to 15 wreck parts, plus a checklist entry for claiming the final car. |
-| **Standout Vehicles** | 302 vehicle entries across nine categories, plus alphabetical All Named Standouts (281) and Other Vehicle Pickups (21) checklists. Includes pickup locations, special liveries and mission rewards. |
+| **Standout Vehicles** | 302 vehicle entries across nine categories, plus alphabetical All Named Standouts (281) and Other Vehicle Pickups (21) checklists. Includes pickup locations, stock storage, access requirements, sale and registration estimates, special liveries and mission rewards. |
 | **Garages** | 21 garage entries with location, capacity, acquisition cost, or unlock requirements where known. |
 | **Houses / Cribs** | Five story safehouses with locations, chapter access, and facilities. |
 | **Dispatch** | Region-based browsing of 988 indexed pickups and activities, with progress tracking and a next-unchecked shortcut. |
 | **Mock Loaders** | Gallery of the enabled image sets. The app ships 30 GTA VI and 15 Dungeons & Dolphins images. |
 | **Mock Loader Settings** | Enable or disable each image set in the gallery, startup rotation and NFC module transitions. |
-| **Quick Guide** | 97 practical topics covering app controls, NFC maps, cheat use, live progress, missable rewards, free car registration, randomized safe codes, exploit compatibility, Chapters 1–2 progression and missables, Wyman and Moses progression, relationship and Criminal Profiles, Chapter 3 mission progression, missables, Cartel Heist preparation and outcomes, Chapter 4 progression, VCIA Takedown, Pilot Pete and bank vaults, Chapter 5 progression, finale choices, missables and post-story free roam, individual optional questline guides, all 35 completion requirements, trophy routes, cheat-unlock thresholds, randomized loot, publication and style credit, unique weapon ownership, Standout registration, robbery completion, repeat visits, bank jobs, Stick Ups, Kitty Litter progression, wildlife study, fishing, hunting, race and drone progression, range rewards, stunt credit and sports completion. |
+| **Quick Guide** | 103 topics covering game versions, patch fixes, mission recovery, stash values, equipment and vehicle issues, app controls, NFC maps, cheat use, live progress, missable rewards, free car registration, randomized safe codes, exploit compatibility, Chapters 1–2 progression and missables, Wyman and Moses progression, relationship and Criminal Profiles, Chapter 3 mission progression, missables, Cartel Heist preparation and outcomes, Chapter 4 progression, VCIA Takedown, Pilot Pete and bank vaults, Chapter 5 progression, finale choices, missables and post-story free roam, individual optional questline guides, all 35 completion requirements, trophy routes, cheat-unlock thresholds, randomized loot, publication and style credit, unique weapon ownership, Standout registration, robbery completion, repeat visits, bank jobs, Stick Ups, Kitty Litter progression, wildlife study, fishing, hunting, race and drone progression, range rewards, stunt credit and sports completion. |
 
 ## Using the app
 
@@ -102,9 +102,23 @@ Quick Guide separates the 35 in-game completion requirements from collection che
 
 [100% checklist](https://www.powerpyx.com/gta-6-100-completion-checklist-guide/) · [Trophy routes](https://www.powerpyx.com/gta-6-grand-theft-auto-vi-trophy-guide-roadmap/) · [Achievement list](https://www.pcgamer.com/games/grand-theft-auto/gta-6-achievements-list/) · [Cheat unlocks](https://www.powerpyx.com/gta-6-all-cheats/) · [Additional cheat thresholds](https://www.pcgamer.com/games/grand-theft-auto/gta-6-cheats-list/) · [Completion thresholds](https://gtaside.com/tips/gta6/100-percent-completion/).
 
+## GTA VI updates and mission recovery
+
+In Companion **v2.9**, open **Quick Guide → Game versions and updates** on page 1. The latest GTA VI update verified through December 27, 2026 is December 8. The game can show build `930.087.019` even though the [support article](https://support.rockstargames.com/articles/2Xfk96a8GyQSMKFrogTzNL/gtavi-title-update-930-087-001-notes-ps5-xbox-series-x-or-s) keeps the November 30 heading `930.087.001`. Check the date within the article and match your console version.
+
+| Update | PS5 | Xbox Series X/S | In-game fixes |
+| --- | --- | --- | --- |
+| December 8 | `01.003.001` | `1.0.3.1` | Fully Catered appearing twice or crashing, Power Play photos and whiteboard, and missing explosives after dying in The Cartel Heist. Also covers autosaves, Joey’s Mod Shop, Wanted levels, phone clipping, graphics, store links and text. |
+| November 30 | `01.003.000` | `1.0.3.0` | Character switching after Missing Tourists, the It’s a Date marker, the Chapter 2 clock, BuckMe interest, Stunt Jump credit, GPS, partner behavior, activities, weather and Xbox resume speed. |
+| [November 23](https://support.rockstargames.com/articles/sN5pEdFYZdlvijKXd6xpJ/grand-theft-auto-vi-launch-updates-ps5-xbox-series-x-or-s) | `01.002.002` | `1.0.2.2` | Story calls, autosaves, crashes, stalled weather, persistent Wanted levels, the deadlift bar and bag handoffs for fencing. |
+
+**Mission fixes and save recovery** explains when to restart, retry a checkpoint or use an earlier manual save. Keep the last working slot intact. The December fix restores explosives lost on a retry. You still need to protect the cargo during Company Property.
+
+**Story workarounds** covers Boobie Time, Caught Slipping, Raul’s call to Lucia, the bank van and the empty wardrobe in Bird in the Hand. **Gear and vehicle issues** covers Scooter Bros icons and missing upgrades, bag sales, body armor and the Xbox lure prompt. These player workarounds can fail on some saves. See [patch and gameplay references](more_sources.md#december-2026-updates-and-workarounds).
+
 ## Glitches
 
-Open the Glitches icon on the first home page. The menu contains 20 gameplay guides followed by **Patched Exploits**. The same archive is the final item in both PS5 Cheats and Xbox Cheats. Removed entries begin with `[Removed version X]`, using the PS5 game version; Xbox versions are included in their descriptions. Methods that have not been separately retested use an Unconfirmed label instead.
+Open the Glitches icon on the first home page. The menu contains 28 gameplay guides followed by **Patched Exploits**. The same archive is the final item in both PS5 Cheats and Xbox Cheats. Removed entries begin with `[Removed version X]`, using the PS5 game version; Xbox versions are included in their descriptions. Methods that have not been separately retested use an Unconfirmed label instead.
 
 ### Current exploit compatibility
 
@@ -112,9 +126,36 @@ See **Quick Guide → Exploit compatibility** for the game build and individual 
 
 - **Removed in 01.003.001:** Original stationary crouch/drop/pickup bag value loop (tested on PS5 and Xbox Series X) and phone-induced map clipping (official fix), including the early Thrax garage shortcut. The Nude Bottoms wardrobe method also stopped working in player tests.
 - **Removed in 01.003.000:** Original phone first-person camera, Xbox Quick Resume frame-rate trick and mission Zombix. The Hamlet loot reset and armor-based Nude Top method also stopped working in player tests.
-- **Current methods:** Yasmani drop/walk/drop and pickup/drop worked in a December 11 player test (console/build display not supplied). Partner crouch duplication (preferred, no cover), partner cover duplication and drone trial methods have post-patch gameplay tests. The specific new duck/drop ground variant, capped-bag trunk duplication, three-bag multiplier, Key Cloner bypass and Euroform Semi-God Mode remain Unconfirmed. Scooter Bros has additional post-update footage; exact build and repeatability remain Unconfirmed. Garage first-person tests conflict.
+- **After the December 8 patch** — Solo ladder, partner cover and the Balsero drone interruption have December 21 gameplay tests. The partner crouch handoff remains the preferred two-character variation. The December 11 street-level Yasmani test and December 19 rooftop variation use different setups.
+- **Mixed or limited evidence** — The News app garage exit is timing-sensitive. The Belpoint truck can disappear and the Cottonmouth trunk can lock. Repeat Scooter Bros sales on a specific build, ground duck/drop, capped-bag trunk duplication, three-bag multiplication, Key Cloner bypass and Euroform Semi-God Mode still lack consistent tests.
 
 [Rockstar patch notes](https://support.rockstargames.com/articles/2Xfk96a8GyQSMKFrogTzNL/gtavi-title-update-930-087-001-notes-ps5-xbox-series-x-or-s) · [PS5 stash bag test](https://www.gamesradar.com/games/grand-theft-auto/it-took-19-days-but-rockstar-has-finally-killed-gta-6s-stash-bag-money-exploit/) · [Xbox stash bag test](https://insider-gaming.com/gta-6-glitch-quietly-patched-rockstar-games-seems/) · [Phone clipping fix](https://insider-gaming.com/gta-6-update-fixes-notorious-wall-clipping-glitch/).
+
+### New Glitches guides in v2.9
+
+| Guide | What to do | What to check |
+| --- | --- | --- |
+| **Hot Dog Stand - Triangle Area** | Buy two hot dogs at Emerald Springs and leave both uneaten. Inside the fenced triangle, select Camera 3. Drop and retrieve the **loaded stash bag**. | Compare the bag value and the actual sale. The December 27 payout claim has no independent confirmation. |
+| **10-Slot Sports Car** | Leave two tracker-free, unregistered cars outside your safehouse. Register one ten-slot van per character. Separate them, stand beside the vans and switch characters until a parked car replaces a van. | Check the trunk, registered owner and Scooter Bros delivery. Keep a spare save. |
+| **Peacock Bay Card Box** | Enter Fleeca through the garage staff door. Loot the black box beside the copier, then return after an in-game day. | Only mark a new card when its exact name and color match an undiscovered slot. |
+| **Solo Ladder Bag Duplication** | Stand with the ladder at your right shoulder. Drop the bag, pick it up and start climbing as the strap swings up. | Compare the value after each climb. Stop when gains slow. Another attempt can erase gains. |
+| **Yasmani Rooftop Resale** | Use the ladder on Yasmani’s roof, drop the bag again and look for a sale while the physical bag stays upstairs. | One demonstration. Check the deposit and recover the original before repeating. |
+| **Cottonmouth Lake Trunk** | Loot the rusty wreck in the marsh, run east into the trees and return. | Take available goods before leaving. The trunk may stay locked after a trip to a fence. |
+| **Gellhorn Church Trucks** | Check the pickup beds by the Center of Praise & Purpose. Drive out of sight and return. | Check for new cases. Cash and goods are separate. |
+| **Belpoint Bobcat Loot** | Leave the red Flamingo Bobcat at the ranger station. Drive another vehicle to the pond and back. | Scan the truck first. The loot can respawn or the truck can vanish. The scan counts once. |
+
+See **Quick Guide → Stash bag values and payouts** for examples by loot mix. The displayed value, the buyer’s offer and the amount credited to BuckMe can all differ. Save in a spare slot before testing. [Gameplay references](more_sources.md#december-2026-updates-and-workarounds)
+
+### Emerald Springs hot dog stand
+
+From the Sky Ride marker, walk about 25 m north-northwest to the fork at the water. Look for the red and yellow umbrella near the wooden seats. Buy two hot dogs and keep both uneaten. Enter the triangular corner by the fence. Hold D-pad Down and tap Square/X to select Camera 3. Release the D-pad, open Items with L1/LB then R1/RB, select the loaded stash bag and hold Circle/B to drop it. Retrieve it with Triangle/Y while still in the corner. Stop if the value fails to increase. The exact timing and claimed return remain uncertain.
+
+### Ten-slot sports car
+
+1. Save separately. After Coffee Break, scan two replaceable sports cars with WAiNK. Check both are tracker-free and park them outside your safehouse without registering them.
+2. Check two empty cargo vans for ten slots each. Register one to Jason and one to Lucia. Take the vans far apart and leave both characters on foot beside their own van.
+3. Hold D-pad Right and press R1/RB to switch. Repeat until a sports car takes a van’s place. Check after every switch. Player tests range from about ten to forty swaps.
+4. Inspect the trunk and registration. Request the corresponding van in Scooter Bros and check that the sports car arrives with all ten slots. Test with low-value cargo. Reload the earlier save if ownership or stored vehicles change unexpectedly.
 
 ### Free registration and other gameplay methods
 
@@ -129,7 +170,7 @@ See **Quick Guide → Exploit compatibility** for the game build and individual 
 
 - **Partner Magazine Refill Glitch:** Give a weapon to your partner and retrieve it; check whether the loaded magazine refills. Reserve ammunition does not increase through this method. Unconfirmed on the current build. [Guide](https://www.reddit.com/r/gtaglitches/comments/1y4y7gj/gta_6_infiniteish_ammo_glitch/).
 
-- **Personal Garage First-Person (Unconfirmed on the December 8 build):** Use two registered vehicles and an owned garage; open the phone in the stored vehicle before driving out. [Walkthrough](https://www.gta6walk.com/news/gta-6-first-person-glitch/).
+- **Personal Garage First-Person** — Leave another registered car visible outside a full garage. Open News in the stored car and tap Circle/B while driving out. The timing differs from the earlier open-phone exit. Results vary. [News app timing](https://www.reddit.com/r/gtaglitches/comments/1yjo7db/gta_6_a_new_working_first_person_mode_glitch/) · [Xbox Series X demonstration](https://www.youtube.com/watch?v=up6DtwW3MfI) · [Earlier garage route](https://www.gta6walk.com/news/gta-6-first-person-glitch/).
 
 - **Scooter Bros Vehicle Duplication:** Use two garages, two registered cars and both protagonists. Open the phone in the target car, drive out and request the other car without leaving the seat. Check for the original inside and the copy outside; sell only the outside copy. A December 9 Emerus sale credited $30,000; additional December 9 footage shows the two-garage method after the bag patch. Exact build, repeatability and other sale values remain Unconfirmed. [Steps and sale footage](https://gta6cheatshq.com/news/gta-6-car-duplication-glitch-scooter-bros) · [Additional December 9 footage index](https://heistlounge.com/tools/money-methods).
 
@@ -145,7 +186,7 @@ See **Quick Guide → Exploit compatibility** for the game build and individual 
 
 - **Yasmani Ghost Bag Sell:** Drop/walk/drop and pickup/drop variations worked in a December 11 player test. Drop the physical bag outside Yasmani’s shop, check the remaining carried value, sell it if offered, then retrieve and drop the original again. Exact timing, platform and build display were not supplied; use a separate save and confirm actual payment. This is now an active Glitches guide. [Older ghost bag method](https://www.vicehunters.com/find/invisible-bag-resell) · [Remote drop-off payment issue](https://gta6bugs.com/bugs/gta-6-yasmanis-drop-off-doesnt-pay-for-the-bags-551).
 
-- **Drone Trial God Mode:** December 10 tests show the Balsero drone launch interruption still works; ordinary fences, weapon wheel and saving may be blocked. Use gas-station Repair, quit the resumed drone race, then check controls and fence loot. Reload the separate save if still blocked. [Activation and recovery](https://www.gamesradar.com/games/grand-theft-auto/gta-6-money-glitch/) · [Xbox test](https://www.reddit.com/r/GTA6unmoderated/comments/1yhrfrf/gta_god_mode_glitch_still_works_after_update/).
+- **Drone Trial God Mode:** December 10 and 21 tests show the Balsero drone launch interruption still works. Ordinary fences, weapon wheel and saving may be blocked. Use gas-station Repair, quit the resumed drone race, then check controls and fence loot. Reload the separate save if still blocked. [Activation and recovery](https://www.gamesradar.com/games/grand-theft-auto/gta-6-money-glitch/) · [Xbox test](https://www.reddit.com/r/GTA6unmoderated/comments/1yhrfrf/gta_god_mode_glitch_still_works_after_update/).
 
 - **Euroform Semi-God Mode (Unconfirmed):** The December 11 mod-shop/character-switch method may suppress NPC targeting while retaining more controls than the drone method. Damage and Wanted levels can still occur. Saving and reloading is described as ending the effect, not preserving it. [Gameplay steps](https://www.reddit.com/r/gtaglitches/comments/1yhy1mj/gta_6_new_invisibilitysemi_godmode_glitch_that/).
 
@@ -155,7 +196,7 @@ See **Quick Guide → Exploit compatibility** for the game build and individual 
 
 - **Nude Bottoms Glitch:** Removed in 01.003.001; see Patched Exploits. [December 9 compatibility](https://stupiddope.com/2026/12/gta-vi-bottomless-lucia-glitch-patched-in-december-8-update-1-003-001/).
 
-**Mission fixes:** The December 8 update fixes duplicate Fully Catered entries and completion crashes, Power Play photography and whiteboard interactions, missing explosive bags after dying in The Cartel Heist, and getting stuck in Joey's Mod Shop. Autosave behavior is improved. Install the update, restart the game and retry from a separate save if still blocked. See Quick Guide → Mission fixes and save recovery and the [official patch notes](https://support.rockstargames.com/articles/2Xfk96a8GyQSMKFrogTzNL/gtavi-title-update-930-087-001-notes-ps5-xbox-series-x-or-s). The November 30 update also fixes blocked BuckMe interest and incorrect Stunt Jump registration that prevented the reward.
+For mission blockers and autosave recovery, see [GTA VI updates and mission recovery](#gta-vi-updates-and-mission-recovery).
 
 ## Secret Missions and Easter eggs
 
@@ -405,10 +446,10 @@ Select **Collections** to browse categories and individual sets. Each entry prov
 | **Messages in Bottles** | **6 numbered shoreline pickups** around Key Lento and the Shoeless Keys. These have their own checklist and do not count toward publications or Book Swaps. |
 | **Missing Persons investigation** | **5 checkable investigation stages**: Starlet Motel poster and warehouse, three missing-tourist reports, and the optional warehouse/mine finale. The guide has **three victims, not five**. |
 | **Meteorite Chunks** | **166 locations and search leads** across Keys, Coast & Islands and Mainland & Caves, with terrain, access, and nearby-landmark clues. |
-| **Stunt Jumps** | **130 launch points** grouped by county, with launch directions and stunt goals. |
-| **Under the Bridge** | **202 bridge crossings**, with individual spans and nearby landmarks. |
-| **Knife Flights** | **40 aircraft gaps**. |
-| **Base Jumps** | **25 jump starts** with par-time notes where available. |
+| **Stunt Jumps** | **130 launch points** grouped by county, with approach tips, optional goals and video times. |
+| **Under the Bridge** | **202 bridge crossings**, with suggested aircraft, difficulty and crossing details. |
+| **Knife Flights** | **40 aircraft gaps** with approach and alignment tips. |
+| **Base Jumps** | **25 jump starts** with routes to the parachute, landing landmarks and par times. |
 | **Flamingo Search Leads** | **53 alternate search locations**, with separate search checkmarks; these do not count toward the 125 destruction targets. |
 | **Location Search Leads** | **405 checkable search areas** for alternate pickups, unidentified items, vehicle sightings, lab and street art locations, hunting regions, roadside encounters and additional map markers. Search checkmarks do not establish unique collectible credit. |
 | **Easter Eggs** | 27 optional discoveries and secret-route references, separate from Secret Missions completion. |
@@ -460,6 +501,10 @@ Card details list related variant slots and selected same-area cards by set and 
 **Messages in Bottles:** Follow the numbers on the six shoreline notes around Key Lento and the Shoeless Keys. Each entry provides a landmark and individual location reference; guide numbering may differ.
 
 **Stunts:** The four stunt categories contain **397 listed challenges**. Any 300 completed stunts count toward 100%. Road-jump bonus goals and BASE jump par times are optional; Unlimited Nitrous requires 50 distinct road jumps. Mark each stunt only after the game records completion. Bridge crossings share progress with their regional and stunt views. Crossing and aerial-stunt suggestions group named areas or buildings; road-jump suggestions compare existing map coordinates, not road distances. Use each individual marker to plan an approach.
+
+**Jump video times** refer to [All Stunt Jumps Locations Guide](https://www.youtube.com/watch?v=qBVzHjqIE_0) by HarryNinetyFour. From a jump’s details, press **Right → OK → Down → OK** to emulate the second link. It opens two seconds before the displayed chapter time, or at 0:00 for the first jump. GTA6GPS stays first, followed by the video, the stunt guide and the illustrated route. For the full list, use the [chapter list](https://gridvids.com/harryninetyfour/gta-6-all-stunt-jumps-locations-guide-stunt-spots). For example, Saltrock Bridge West starts at 0:57 and East at 1:23. The app and map lists can order jumps differently, so use the ramp name.
+
+**Flight routes** give a suggested aircraft for each bridge. Difficulty and night recommendations are optional. For a three-gap knife flight, line up **Moon → Rico Huxley Hotels → Shorefront HQ**. Check the marker for each pass. **Quick Guide → Stunt credit and optional goals** on page 3 includes rudder and parachute controls for both consoles.
 
 **Alternate publication copies:** Named community map references include the Hamlet and Emerald Springs Law & Litigation in Leonida sightings, plus alternate book and magazine locations. Read the title to confirm the match; multiple copies share a single checkmark.
 **Publication chapter cutoffs:** The five copies in Jason's Key Lento house become unavailable after Chapter 1, the two Starlet Motel copies after Chapter 2, and the two Bayside Apartment copies after Chapter 3. These are **missable copies**, not necessarily permanently missable titles; alternate copies may exist. Check these locations before advancing the story. See [PowerPyx's publication guide](https://www.powerpyx.com/gta-6-all-magazines-books-comics-locations/) and the [Key Lento route](https://www.pushsquare.com/guides/gta-6-key-lento-collectibles-and-secrets-walkthrough).
@@ -569,6 +614,8 @@ Vehicle entries include individual interactive map pins or map screenshots of se
 The Cellerica Shamal becomes available at Chateau Cellerica after Andy’s final mission, Puff Puff Pass. For the Black Widow Emerus, use the SCOOP container near Crane 7 at Port Vice City; the Burning Cypher is in a separate Port Gellhorn container. The Hornet Growler is on level 2 of the Ocean Beach garage east of Lucciano’s Bar. Use the named vehicle marker when available; older shared pins remain nearby search references. [Private jet guide](https://gtascoop.com/guides/gta-6-free-private-jet/) · [Container locations](https://gta-help.com/en/gta-6-scoop-container-cars/) · [Hornet Growler](https://leonidamotorclub.com/gta-6/cars/hornet-growler/) · [Burning Cypher](https://gtaplaybook.com/gta6/answers/cypher/)
 
 Choose **All Named Standouts** for the 281 named variants or **Other Vehicle Pickups** for 21 additional leads. The nine vehicle categories retain all entries. Checkmarks and NFC links are shared by ID across views; older alias IDs retain independent checkmarks. Each category is loaded independently; the alphabetical views filter the compact cross-file index.
+
+**Stock storage** gives cargo slots before the ten-slot transfer. The Acid Youga has 10 slots, the Bubblegum Growler holds two and the Royal Ruby Emerus has none. Check the exact variant and the current WAiNK quote before a sale or registration. The fee to keep a vehicle and its resale value are separate amounts. See **Quick Guide → Tracker registration stages** for access requirements and **Glitches → 10-Slot Sports Car** for the transfer.
 
 The **302-entry vehicle catalog** covers 281 named variants across 25 sets (271 standard, nine Ultimate Edition, one GTA+), plus 21 alternate or special pickup leads. The 280 non-membership entries include the nine Ultimate Edition variants. The older Street Art Squalo, POUNCE plate and gold Tempesta leads remain in Other Vehicle Pickups with their original checkmarks; use the named Street Art Squalo, Big Cat Furia and Gold Rush Tempesta entries for named discovery credit. Bret’s Rebel, Flipside Enduro and Ambergris Torlan have individual reward or pickup entries. [Standout sets and locations](https://openleonida.com/guides/gta-vi-standout-vehicles/) · [Named vehicle maps](https://gta6gps.com/map/game/unique-vehicles) · [Vehicle protection and registration reference](https://gtacarclub.app/standout-vehicles) · [Vehicle prices and protection](https://gta6gps.com/vehicles) · [Vehicle recovery](https://www.gta6zoom.com/en/guides/gta-6-do-unique-cars-respawn/). Entries cover cars, motorcycles, aircraft, watercraft, liveries and mission or stunt rewards, with pickup landmarks, search areas and unlock requirements. Named community map markers from the [Standout Vehicles directory](https://gta6-maps.net/categories/standout-vehicles) are available through NFC where matched to the catalog. These include reported aircraft locations for Kyle’s Mallard, the named Wyman restoration collection sites, and additional individual land and water vehicle markers. Mission and reward markers do not establish unrestricted free-roam access. 
 
