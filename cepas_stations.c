@@ -132,6 +132,7 @@ static const CepasStation stations[] = {
     {"BGD", "Bugis"},
     {"PMD", "Promenade"},
     {"BFD", "Bayfront"},
+    {"BFT", "Bayfront"},
     {"DTN", "Downtown"},
     {"TLA", "Telok Ayer"},
     {"CND", "Chinatown"},

@@ -16,7 +16,7 @@
 #define CEPAS_PURSE_ID      0x03
 #define CEPAS_MAX_TXNS      30
 #define CEPAS_TXN_SIZE      16
-#define CEPAS_PURSE_MIN_LEN 46 /* everything up to the last-transaction record */
+#define CEPAS_PURSE_MIN_LEN 42 /* the last transaction after it is optional */
 
 /* 1995-01-01 00:00 expressed as a UTC Unix time. CEPAS times count from
  * 1995-01-01 00:00 Singapore time, so adding this gives Singapore wall-clock
@@ -50,17 +50,26 @@ typedef struct {
     CepasTxn last_txn;
 } CepasPurse;
 
+typedef enum {
+    CepasHistoryComplete,
+    CepasHistoryPartial,
+    CepasHistoryMissing,
+} CepasHistory;
+
 typedef struct {
     CepasPurse purse;
     CepasTxn txns[CEPAS_MAX_TXNS];
     size_t txn_count;
+    CepasHistory history;
     CepasIssuer issuer;
-    bool has_purse;
 } CepasCard;
 
 bool cepas_parse_purse(const uint8_t* data, size_t len, CepasPurse* out);
 void cepas_parse_txn(const uint8_t* data, CepasTxn* out);
+/* Skips unused slots (all 00 or all FF). */
 size_t cepas_parse_history(const uint8_t* data, size_t len, CepasTxn* out, size_t max);
+/* Number of records to expect in the history. */
+size_t cepas_log_size(const CepasPurse* purse);
 
 CepasIssuer cepas_issuer(const CepasPurse* purse);
 const char* cepas_issuer_name(CepasIssuer issuer);
@@ -90,3 +99,4 @@ void cepas_txn_describe(const CepasTxn* txn, CepasTxnText* out);
 /* Singapore wall-clock time as a UTC-style Unix timestamp. */
 uint32_t cepas_time_to_wallclock(uint32_t seconds);
 uint32_t cepas_days_to_wallclock(uint16_t days);
+bool cepas_is_expired(const CepasPurse* purse, uint32_t wallclock_now);

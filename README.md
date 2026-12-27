@@ -52,10 +52,11 @@ ufbt          # build -> dist/cepas_reader.fap
 ufbt launch   # build, install and start on a Flipper connected by USB
 ```
 
-The card-parsing code has PC unit tests:
+The card-reading and card-parsing code has PC unit tests:
 
 ```sh
 gcc -Wall -Wextra -o test_cepas tests/test_cepas.c cepas.c cepas_stations.c && ./test_cepas
+gcc -Wall -Wextra -o test_read tests/test_read.c cepas_read.c cepas.c cepas_stations.c && ./test_read
 ```
 
 GitHub Actions runs the tests and builds the `.fap` for Momentum and official firmware on every push. Pushing a `v*` tag publishes a release with all builds attached.
@@ -66,19 +67,24 @@ Both card types are ISO 14443-4 Type B. The app sends these commands:
 
 | Step | Command (APDU) | Notes |
 |---|---|---|
-| Select | `00 A4 00 00 02 40 00` | NETS cards reply with the name `NEST-CEPAS` |
-| Read purse | `90 32 03 00 00` | Accepted by EZ-Link |
-| Read purse | `90 32 03 00 00 00` | NETS FlashPay needs this form (it rejects the first with `67 00`) |
-| Read history | `90 32 03 00 01 <start> 00` | Returns 16-byte records, about 15 per reply |
+| Select | `00 A4 00 00 02 40 00 00` | NETS cards reply with the name `NEST-CEPAS` |
+| Read purse | `90 32 03 00 00` | Accepted by most cards |
+| Read purse | `90 32 03 00 00 00` | For cards that reject the first with `67 00` (some NETS FlashPay and older EZ-Link cards) |
+| Read purse | `90 32 03 00` | Last try, if the card rejects both |
+| Read history | `90 32 03 00 01 <start> <length>` | 16-byte records, up to 7 per request: longer replies may need a second NFC frame and get lost. The last request asks only for the records that are left, because some cards reject a longer one |
+
+A command that times out or gets a garbled reply is sent up to 3 times. If the history can't be read completely, the app still shows the balance, with the number of transactions it got instead of the `History` hint (`28 of 30`).
 
 Record layouts and transaction types follow [Metrodroid](https://github.com/metrodroid/metrodroid)'s CEPAS implementation. Station codes come from Metrodroid's `data/ezlink/mapping.csv`, with names from public station lists. Times count from 1995-01-01 00:00 Singapore time.
 
 ## Files
 
 - `cepas_app.c`: the screens, input handling and NFC communication.
+- `cepas_read.c` / `cepas_read.h`: the card commands, retries and history paging.
 - `cepas.c` / `cepas.h`: decoding of the purse and history records, and transaction descriptions.
 - `cepas_stations.c`: the MRT/LRT station code table.
 - `tests/test_cepas.c`: PC unit tests, using real card responses with the card numbers replaced.
+- `tests/test_read.c`: PC unit tests of the card read, using a simulated card.
 
 ## Limitations
 

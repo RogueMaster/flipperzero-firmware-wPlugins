@@ -21,7 +21,7 @@
 #include <nfc/protocols/iso14443_4a/iso14443_4a_poller.h>
 #include <nfc/protocols/iso14443_4b/iso14443_4b_poller.h>
 
-#include "cepas.h"
+#include "cepas_read.h"
 #include "cepas_reader_icons.h"
 
 #define TAG "CEPAS"
@@ -30,7 +30,7 @@
 #define DUMP_PATH EXT_PATH("apps_data/cepas_reader/last_read.txt")
 
 #define RX_MAX        512
-#define HISTORY_MAX   (CEPAS_MAX_TXNS * CEPAS_TXN_SIZE)
+#define RESCANS_MAX   3
 #define HIST_PER_PAGE 2
 #define HIST_ROW_H    32
 
@@ -52,6 +52,7 @@ typedef struct {
     InputEvent input;
     NfcProtocol protocol;
     NfcProtocol seen; /* first protocol detected, for the error message */
+    bool settling; /* only the ISO 14443-3 layer answered so far */
 } AppEvent;
 
 typedef struct {
@@ -66,10 +67,13 @@ typedef struct {
     NfcPoller* poller;
     NfcProtocol protocol;
     bool detect_reported;
+    uint8_t rescans;
 
     /* Shown on screen (guarded by mutex) */
     AppState state;
     CepasCard card;
+    bool expired;
+    const char* error_title;
     char error[96];
     uint8_t page; /* 0 = summary, 1 = history list, 2 = transaction detail */
     size_t hist_sel;
@@ -79,14 +83,13 @@ typedef struct {
     uint32_t tick;
 
     /* Worker-side buffers (used only inside the NFC callback) */
-    bool read_ok;
-    bool quiet; /* suppress per-APDU logging during brute force */
+    void* instance;
+    volatile bool stopping;
+    CepasReadStatus read_status;
+    uint16_t read_sw;
     CepasCard work_card;
-    char work_error[96];
     BitBuffer* tx;
     BitBuffer* rx;
-    uint8_t resp[RX_MAX];
-    uint8_t history[HISTORY_MAX];
     FuriString* dump;
 } App;
 
@@ -125,165 +128,65 @@ static void save_dump(App* app) {
 
 /* ---------- APDU exchange (NFC worker thread) ---------- */
 
-static bool apdu(
-    App* app,
-    void* instance,
-    const uint8_t* cmd,
-    size_t cmd_len,
-    size_t* resp_len,
-    uint16_t* sw) {
+static CepasLinkStatus link_status(int err) {
+    switch(err) {
+    case Iso14443_4bErrorNone:
+        return CepasLinkOk;
+    case Iso14443_4bErrorNotPresent:
+        return CepasLinkCardLost;
+    case Iso14443_4bErrorProtocol:
+    case Iso14443_4bErrorTimeout:
+        return CepasLinkRetry;
+    default:
+        return CepasLinkFailed;
+    }
+}
+
+static CepasLinkStatus
+    apdu(void* context, const uint8_t* cmd, size_t cmd_len, const uint8_t** resp, size_t* resp_len) {
+    App* app = context;
+    if(app->stopping) return CepasLinkFailed;
     bit_buffer_reset(app->tx);
     bit_buffer_append_bytes(app->tx, cmd, cmd_len);
     bit_buffer_reset(app->rx);
-    if(!app->quiet) dump_hex(app, ">>", cmd, cmd_len);
+    dump_hex(app, ">>", cmd, cmd_len);
 
     int err;
     if(app->protocol == NfcProtocolIso14443_4b) {
-        err = iso14443_4b_poller_send_block(instance, app->tx, app->rx);
+        err = iso14443_4b_poller_send_block(app->instance, app->tx, app->rx);
     } else {
-        err = iso14443_4a_poller_send_block(instance, app->tx, app->rx);
+        err = iso14443_4a_poller_send_block(app->instance, app->tx, app->rx);
     }
     if(err != 0) {
         dump_text(app, "<< transceive error %d", err);
-        return false;
+        return link_status(err);
     }
 
-    size_t n = bit_buffer_get_size_bytes(app->rx);
-    const uint8_t* data = bit_buffer_get_data(app->rx);
-    if(!app->quiet || (n >= 2 && data[n - 2] != 0x67)) dump_hex(app, "<<", data, n);
-    if(n < 2) return false;
-
-    *sw = (uint16_t)((data[n - 2] << 8) | data[n - 1]);
-    size_t body = n - 2;
-    if(body > RX_MAX) body = RX_MAX;
-    memcpy(app->resp, data, body);
-    *resp_len = body;
-    return true;
+    *resp = bit_buffer_get_data(app->rx);
+    *resp_len = bit_buffer_get_size_bytes(app->rx);
+    dump_hex(app, "<<", *resp, *resp_len);
+    return CepasLinkOk;
 }
 
 static void read_card(App* app, void* instance) {
-    CepasCard* card = &app->work_card;
-    memset(card, 0, sizeof(*card));
-    app->read_ok = false;
-    app->work_error[0] = '\0';
+    const CepasCard* card = &app->work_card;
+    app->instance = instance;
+    app->read_status = cepas_read_card(apdu, app, &app->work_card, &app->read_sw);
+    if(app->read_status != CepasReadOk) return;
 
-    size_t len = 0;
-    uint16_t sw = 0;
-
-    /* Select the CEPAS directory file. The reply (FCI) names the issuer:
-     * NETS cards answer "NEST-CEPAS". */
-    bool fci_nets = false;
-    static const uint8_t select_cmd[] = {0x00, 0xA4, 0x00, 0x00, 0x02, 0x40, 0x00};
-    if(apdu(app, instance, select_cmd, sizeof(select_cmd), &len, &sw)) {
-        dump_text(app, "SELECT 4000 -> SW %04X", sw);
-        for(size_t i = 0; i + 4 <= len; i++) {
-            if(memcmp(&app->resp[i], "NEST", 4) == 0 || memcmp(&app->resp[i], "NETS", 4) == 0) {
-                fci_nets = true;
-            }
-        }
-    }
-
-    /* Read Purse. EZ-Link accepts "90 32 03 00 00"; other issuers reject
-     * that with 6700 (wrong length), so try other encodings in turn. */
-    static const uint8_t purse_variants[][8] = {
-        {5, 0x90, 0x32, CEPAS_PURSE_ID, 0x00, 0x00}, /* Le=00 */
-        {6, 0x90, 0x32, CEPAS_PURSE_ID, 0x00, 0x00, 0x00}, /* FareBot form */
-        {4, 0x90, 0x32, CEPAS_PURSE_ID, 0x00}, /* no Le */
-    };
-    bool got_purse = false;
-    uint16_t first_sw = 0;
-    bool any_answer = false;
-    for(size_t v = 0; v < COUNT_OF(purse_variants) && !got_purse; v++) {
-        const uint8_t* c = purse_variants[v];
-        if(!apdu(app, instance, &c[1], c[0], &len, &sw)) continue;
-        if(!any_answer) first_sw = sw;
-        any_answer = true;
-        if((sw & 0xFF00) == 0x6C00) {
-            /* Card told us the exact length it wants. */
-            uint8_t retry[5] = {0x90, 0x32, CEPAS_PURSE_ID, 0x00, (uint8_t)(sw & 0xFF)};
-            if(!apdu(app, instance, retry, sizeof(retry), &len, &sw)) continue;
-        }
-        if(sw == 0x9000 && len >= CEPAS_PURSE_MIN_LEN && (len % CEPAS_TXN_SIZE) != 0) {
-            dump_text(app, "Purse read OK with variant %u", (unsigned)v);
-            got_purse = true;
-        } else {
-            dump_text(app, "Purse variant %u: SW %04X, %u bytes", (unsigned)v, sw, (unsigned)len);
-        }
-    }
-    /* Last resort: some cards only accept the exact purse length as Le. */
-    if(!got_purse && any_answer) {
-        dump_text(app, "Trying every Le value...");
-        app->quiet = true;
-        for(unsigned le = CEPAS_PURSE_MIN_LEN; le <= 0xFF && !got_purse; le++) {
-            uint8_t c[5] = {0x90, 0x32, CEPAS_PURSE_ID, 0x00, (uint8_t)le};
-            if(!apdu(app, instance, c, sizeof(c), &len, &sw)) break;
-            if(sw == 0x9000 && len >= CEPAS_PURSE_MIN_LEN) {
-                dump_text(app, "Purse read OK with Le=%02X", le);
-                got_purse = true;
-            } else if(sw != 0x6700) {
-                dump_text(app, "Le=%02X -> SW %04X, %u bytes", le, sw, (unsigned)len);
-            }
-        }
-        app->quiet = false;
-        if(!got_purse) dump_text(app, "No Le value worked");
-    }
-
-    if(got_purse && cepas_parse_purse(app->resp, len, &card->purse)) {
-        card->has_purse = true;
-        dump_hex(app, "PURSE", app->resp, len);
-        dump_text(
-            app,
-            "Purse: ver %u status %02X balance %ld log_count %u",
-            card->purse.version,
-            card->purse.status,
-            (long)card->purse.balance,
-            card->purse.log_count);
-    } else if(!any_answer) {
-        snprintf(app->work_error, sizeof(app->work_error), "Card did not answer\nthe purse read.");
-        return;
-    } else {
-        snprintf(
-            app->work_error,
-            sizeof(app->work_error),
-            "Card refused the\npurse read (SW %04X)",
-            first_sw);
-    }
-    card->issuer = card->has_purse ? cepas_issuer(&card->purse) : CepasIssuerUnknown;
-    if(card->issuer == CepasIssuerUnknown && fci_nets) card->issuer = CepasIssuerNets;
-
-    /* Transaction history. The card may return fewer records than asked,
-     * so keep asking from the next record until we have them all (or, with
-     * no purse, until the card runs out). If the card rejects the length
-     * byte, retry without Le. */
-    size_t want = card->has_purse ? card->purse.log_count : CEPAS_MAX_TXNS;
-    if(want > CEPAS_MAX_TXNS) want = CEPAS_MAX_TXNS;
-    size_t hist_len = 0;
-    bool with_le = true;
-    for(int attempt = 0; attempt < 10 && hist_len / CEPAS_TXN_SIZE < want; attempt++) {
-        uint8_t hist_cmd[] = {
-            0x90, 0x32, CEPAS_PURSE_ID, 0x00, 0x01, (uint8_t)(hist_len / CEPAS_TXN_SIZE), 0x00};
-        if(!apdu(app, instance, hist_cmd, with_le ? 7 : 6, &len, &sw)) break;
-        if(sw == 0x6700 && with_le && hist_len == 0) {
-            dump_text(app, "History: retrying without Le");
-            with_le = false;
-            continue;
-        }
-        if(sw != 0x9000 || len < CEPAS_TXN_SIZE) {
-            dump_text(app, "History stopped: SW %04X, %u bytes", sw, (unsigned)len);
-            break;
-        }
-        size_t space = HISTORY_MAX - hist_len;
-        size_t take = len - (len % CEPAS_TXN_SIZE);
-        if(take > space) take = space;
-        memcpy(&app->history[hist_len], app->resp, take);
-        hist_len += take;
-        if(!card->has_purse && take < 15 * CEPAS_TXN_SIZE) break; /* card ran out */
-    }
-    card->txn_count = cepas_parse_history(app->history, hist_len, card->txns, CEPAS_MAX_TXNS);
-    dump_text(app, "History records: %u of %u", (unsigned)card->txn_count, (unsigned)want);
-    if(!card->has_purse && card->txn_count == 0) return; /* keep the error */
-
-    app->read_ok = true;
+    dump_text(
+        app,
+        "Purse: ver %u status %02X balance %ld log_count %u",
+        card->purse.version,
+        card->purse.status,
+        (long)card->purse.balance,
+        card->purse.log_count);
+    dump_text(
+        app,
+        "History records: %u of %u%s",
+        (unsigned)card->txn_count,
+        card->purse.log_count,
+        card->history == CepasHistoryComplete ? "" : " (incomplete)");
 }
 
 static NfcCommand poller_callback(NfcGenericEvent event, void* context) {
@@ -311,6 +214,7 @@ static void scanner_callback(NfcScannerEvent event, void* context) {
     if(event.type != NfcScannerEventTypeDetected || app->detect_reported) return;
 
     NfcProtocol chosen = NfcProtocolInvalid;
+    bool settling = false;
     for(size_t i = 0; i < event.data.protocol_num; i++) {
         NfcProtocol p = event.data.protocols[i];
         if(p == NfcProtocolIso14443_4b || nfc_protocol_has_parent(p, NfcProtocolIso14443_4b)) {
@@ -320,13 +224,15 @@ static void scanner_callback(NfcScannerEvent event, void* context) {
         if(p == NfcProtocolIso14443_4a || nfc_protocol_has_parent(p, NfcProtocolIso14443_4a)) {
             chosen = NfcProtocolIso14443_4a;
         }
+        if(p == NfcProtocolIso14443_3a || p == NfcProtocolIso14443_3b) settling = true;
     }
     if(chosen == NfcProtocolInvalid && event.data.protocol_num > 0) {
         /* Report what we saw so the error screen can name it. */
         AppEvent out = {
             .type = AppEventDetected,
             .protocol = NfcProtocolInvalid,
-            .seen = event.data.protocols[0]};
+            .seen = event.data.protocols[0],
+            .settling = settling};
         app->detect_reported = true;
         furi_message_queue_put(app->queue, &out, 0);
         return;
@@ -338,6 +244,12 @@ static void scanner_callback(NfcScannerEvent event, void* context) {
 
 /* ---------- scan control (main thread) ---------- */
 
+static void start_scanner(App* app) {
+    app->detect_reported = false;
+    app->scanner = nfc_scanner_alloc(app->nfc);
+    nfc_scanner_start(app->scanner, scanner_callback, app);
+}
+
 static void start_scan(App* app) {
     furi_mutex_acquire(app->mutex, FuriWaitForever);
     app->state = AppStateScanning;
@@ -347,9 +259,8 @@ static void start_scan(App* app) {
     furi_mutex_release(app->mutex);
 
     furi_string_reset(app->dump);
-    app->detect_reported = false;
-    app->scanner = nfc_scanner_alloc(app->nfc);
-    nfc_scanner_start(app->scanner, scanner_callback, app);
+    app->rescans = 0;
+    start_scanner(app);
     notification_message(app->notifications, &sequence_blink_start_cyan);
 }
 
@@ -369,13 +280,37 @@ static void stop_poller(App* app) {
     }
 }
 
-static void show_error(App* app, const char* msg) {
+static void show_error(App* app, const char* title, const char* msg) {
     notification_message(app->notifications, &sequence_blink_stop);
     notification_message(app->notifications, &sequence_error);
     furi_mutex_acquire(app->mutex, FuriWaitForever);
+    app->error_title = title;
     snprintf(app->error, sizeof(app->error), "%s", msg);
     app->state = AppStateError;
     furi_mutex_release(app->mutex);
+}
+
+static void show_read_error(App* app) {
+    char msg[96];
+    switch(app->read_status) {
+    case CepasReadCardLost:
+        show_error(app, "Card lost", "Hold the card still\nuntil the read ends.");
+        break;
+    case CepasReadNotCepas:
+        snprintf(msg, sizeof(msg), "No CEPAS purse found.\nStatus: %04X", app->read_sw);
+        show_error(app, "Not a CEPAS card", msg);
+        break;
+    case CepasReadRefused:
+        snprintf(msg, sizeof(msg), "Card refused the\npurse read (SW %04X)", app->read_sw);
+        show_error(app, "Read failed", msg);
+        break;
+    case CepasReadBadData:
+        show_error(app, "Unreadable card", "The card data is not\nvalid CEPAS.");
+        break;
+    default:
+        show_error(app, "Read failed", "Card did not answer.\nHold it flat and still.");
+        break;
+    }
 }
 
 static void on_detected(App* app, const AppEvent* ev) {
@@ -384,6 +319,12 @@ static void on_detected(App* app, const AppEvent* ev) {
 
     if(ev->protocol == NfcProtocolInvalid) {
         NfcProtocol seen = ev->seen;
+        if(ev->settling && app->rescans < RESCANS_MAX) {
+            app->rescans++;
+            dump_text(app, "Only %s so far, rescanning", nfc_device_get_protocol_name(seen));
+            start_scanner(app);
+            return;
+        }
         char msg[96];
         snprintf(
             msg,
@@ -392,7 +333,7 @@ static void on_detected(App* app, const AppEvent* ev) {
             nfc_device_get_protocol_name(seen));
         dump_text(app, "Unsupported card: %s", nfc_device_get_protocol_name(seen));
         save_dump(app);
-        show_error(app, msg);
+        show_error(app, "Unsupported card", msg);
         return;
     }
 
@@ -423,14 +364,15 @@ static void on_read_done(App* app) {
     stop_poller(app);
     save_dump(app);
 
-    if(!app->read_ok) {
-        show_error(app, app->work_error[0] ? app->work_error : "Read failed.");
+    if(app->read_status != CepasReadOk) {
+        show_read_error(app);
         return;
     }
     notification_message(app->notifications, &sequence_blink_stop);
     notification_message(app->notifications, &sequence_success);
     furi_mutex_acquire(app->mutex, FuriWaitForever);
     app->card = app->work_card;
+    app->expired = cepas_is_expired(&app->card.purse, furi_hal_rtc_get_timestamp());
     app->state = AppStateResult;
     app->page = 0;
     app->hist_sel = 0;
@@ -478,55 +420,61 @@ static void draw_fit(Canvas* canvas, int32_t x, int32_t y, const char* text, uin
     canvas_draw_str(canvas, x, y, buf);
 }
 
-static void draw_summary(Canvas* canvas, const CepasCard* card) {
+static void draw_summary(Canvas* canvas, const CepasCard* card, bool expired) {
     const CepasPurse* p = &card->purse;
     char buf[40];
 
     canvas_set_font(canvas, FontPrimary);
     canvas_draw_str(canvas, 0, 10, cepas_issuer_name(card->issuer));
 
-    if(card->has_purse) {
-        /* Balance, centred: small "$" + big digits */
-        int32_t bal = p->balance;
-        uint32_t mag = bal < 0 ? (uint32_t)(-(int64_t)bal) : (uint32_t)bal;
-        const char* sign = bal < 0 ? "-$" : "$";
-        snprintf(
-            buf, sizeof(buf), "%lu.%02lu", (unsigned long)(mag / 100), (unsigned long)(mag % 100));
-        canvas_set_font(canvas, FontPrimary);
-        uint16_t sw = canvas_string_width(canvas, sign);
-        canvas_set_font(canvas, FontBigNumbers);
-        uint16_t nw = canvas_string_width(canvas, buf);
-        int32_t x = (128 - (int32_t)(sw + 2 + nw)) / 2;
-        canvas_set_font(canvas, FontPrimary);
-        canvas_draw_str(canvas, x, 33, sign);
-        canvas_set_font(canvas, FontBigNumbers);
-        canvas_draw_str(canvas, x + sw + 2, 34, buf);
+    /* Balance, centred: small "$" + big digits */
+    int32_t bal = p->balance;
+    uint32_t mag = bal < 0 ? (uint32_t)(-(int64_t)bal) : (uint32_t)bal;
+    const char* sign = bal < 0 ? "-$" : "$";
+    snprintf(
+        buf, sizeof(buf), "%lu.%02lu", (unsigned long)(mag / 100), (unsigned long)(mag % 100));
+    canvas_set_font(canvas, FontPrimary);
+    uint16_t sw = canvas_string_width(canvas, sign);
+    canvas_set_font(canvas, FontBigNumbers);
+    uint16_t nw = canvas_string_width(canvas, buf);
+    int32_t x = (128 - (int32_t)(sw + 2 + nw)) / 2;
+    canvas_set_font(canvas, FontPrimary);
+    canvas_draw_str(canvas, x, 33, sign);
+    canvas_set_font(canvas, FontBigNumbers);
+    canvas_draw_str(canvas, x + sw + 2, 34, buf);
 
-        canvas_set_font(canvas, FontSecondary);
-        cepas_format_can(p->can, buf, sizeof(buf));
-        canvas_draw_str_aligned(canvas, 64, 46, AlignCenter, AlignBottom, buf);
-    } else {
-        canvas_set_font(canvas, FontPrimary);
-        canvas_draw_str_aligned(canvas, 64, 30, AlignCenter, AlignBottom, "Balance unavailable");
-        canvas_set_font(canvas, FontSecondary);
-        canvas_draw_str_aligned(canvas, 64, 42, AlignCenter, AlignBottom, "History only");
-    }
+    canvas_set_font(canvas, FontSecondary);
+    cepas_format_can(p->can, buf, sizeof(buf));
+    canvas_draw_str_aligned(canvas, 64, 46, AlignCenter, AlignBottom, buf);
 
     /* Bottom row: expiry left, history hint right */
     canvas_set_font(canvas, FontSecondary);
-    if(card->has_purse) {
-        DateTime dt;
-        datetime_timestamp_to_datetime(cepas_days_to_wallclock(p->expiry_days), &dt);
-        const char* mon = (dt.month >= 1 && dt.month <= 12) ? month_names[dt.month - 1] : "???";
-        snprintf(buf, sizeof(buf), "Exp %s %04u", mon, dt.year);
-        canvas_draw_str(canvas, 0, 61, buf);
+    DateTime dt;
+    datetime_timestamp_to_datetime(cepas_days_to_wallclock(p->expiry_days), &dt);
+    const char* mon = (dt.month >= 1 && dt.month <= 12) ? month_names[dt.month - 1] : "???";
+    snprintf(buf, sizeof(buf), "%s %s %04u", expired ? "Expired" : "Exp", mon, dt.year);
+    canvas_draw_str(canvas, 0, 61, buf);
+    if(card->history == CepasHistoryComplete) {
+        strlcpy(buf, "History >", sizeof(buf));
+    } else {
+        snprintf(
+            buf, sizeof(buf), "%u of %u >", (unsigned)card->txn_count, (unsigned)cepas_log_size(p));
     }
-    if(card->txn_count)
-        canvas_draw_str_aligned(canvas, 128, 61, AlignRight, AlignBottom, "History >");
+    canvas_draw_str_aligned(canvas, 128, 61, AlignRight, AlignBottom, buf);
 }
 
 static void draw_history(Canvas* canvas, const App* app) {
     const CepasCard* card = &app->card;
+    if(!card->txn_count) {
+        canvas_set_font(canvas, FontPrimary);
+        canvas_draw_str_aligned(canvas, 64, 30, AlignCenter, AlignBottom, "No transactions");
+        if(card->history != CepasHistoryComplete) {
+            canvas_set_font(canvas, FontSecondary);
+            canvas_draw_str_aligned(
+                canvas, 64, 44, AlignCenter, AlignBottom, "(history not read)");
+        }
+        return;
+    }
     int32_t first = app->view_px / HIST_ROW_H;
     for(int32_t idx = first; idx <= first + HIST_PER_PAGE && idx < (int32_t)card->txn_count;
         idx++) {
@@ -597,7 +545,13 @@ static void draw_detail(Canvas* canvas, const CepasCard* card, size_t sel) {
     canvas_draw_str(canvas, 0, 45, date);
     canvas_draw_str_aligned(canvas, 128, 45, AlignRight, AlignBottom, time);
 
-    snprintf(buf, sizeof(buf), "%u of %u", (unsigned)(sel + 1), (unsigned)card->txn_count);
+    snprintf(
+        buf,
+        sizeof(buf),
+        "%u of %u%s",
+        (unsigned)(sel + 1),
+        (unsigned)card->txn_count,
+        card->history == CepasHistoryComplete ? "" : "+");
     canvas_draw_str(canvas, 0, 61, buf);
     snprintf(buf, sizeof(buf), "Type %02X", t->type);
     canvas_draw_str_aligned(canvas, 128, 61, AlignRight, AlignBottom, buf);
@@ -632,7 +586,7 @@ static void draw_callback(Canvas* canvas, void* context) {
     }
     case AppStateResult:
         if(app->page == 0) {
-            draw_summary(canvas, &app->card);
+            draw_summary(canvas, &app->card, app->expired);
         } else if(app->page == 1) {
             draw_history(canvas, app);
         } else {
@@ -641,7 +595,7 @@ static void draw_callback(Canvas* canvas, void* context) {
         break;
     case AppStateError:
         canvas_set_font(canvas, FontPrimary);
-        canvas_draw_str(canvas, 0, 10, "Couldn't read card");
+        canvas_draw_str(canvas, 0, 10, app->error_title);
         canvas_set_font(canvas, FontSecondary);
         elements_multiline_text(canvas, 0, 24, app->error);
         canvas_draw_str(canvas, 0, 61, "OK: try again");
@@ -714,7 +668,7 @@ static bool handle_input(App* app, const InputEvent* in) {
         if(app->page == 0) {
             if(k == InputKeyBack) exit = true;
             if(k == InputKeyOk && shortp) rescan = true;
-            if((k == InputKeyRight || k == InputKeyDown) && count) {
+            if(k == InputKeyRight || k == InputKeyDown) {
                 app->page = 1;
                 hist_snap(app);
             }
@@ -728,7 +682,7 @@ static bool handle_input(App* app, const InputEvent* in) {
                     app->page = 0;
             }
             hist_follow(app);
-            if((k == InputKeyOk || k == InputKeyRight) && shortp) app->page = 2;
+            if((k == InputKeyOk || k == InputKeyRight) && shortp && count) app->page = 2;
         } else {
             if(k == InputKeyDown && app->hist_sel + 1 < count) app->hist_sel++;
             if(k == InputKeyUp && app->hist_sel > 0) app->hist_sel--;
@@ -789,6 +743,7 @@ int32_t cepas_app(void* p) {
         view_port_update(app->view_port);
     }
 
+    app->stopping = true;
     stop_scanner(app);
     stop_poller(app);
     notification_message(app->notifications, &sequence_blink_stop);

@@ -47,6 +47,8 @@ int main(void) {
     CHECK(p.has_last_txn && p.last_txn.type == 48 && p.last_txn.amount == -123);
     CHECK(strcmp(p.last_txn.user_data, "BGB-TPY") == 0);
     CHECK(!cepas_parse_purse(purse, 20, &p));
+    CHECK(!cepas_parse_purse(purse, 41, &p));
+    CHECK(cepas_parse_purse(purse, 42, &p) && p.balance == 1234 && !p.has_last_txn);
 
     char buf[32];
     cepas_format_amount(-123, true, buf, sizeof buf);
@@ -70,6 +72,11 @@ int main(void) {
     g = gmtime(&w);
     CHECK(g->tm_year == 96 && g->tm_mon == 0 && g->tm_mday == 1);
 
+    p.expiry_days = 365;
+    CHECK(!cepas_is_expired(&p, cepas_days_to_wallclock(365) + 86399));
+    CHECK(cepas_is_expired(&p, cepas_days_to_wallclock(366)));
+    CHECK(!cepas_is_expired(&p, 0));
+
     uint8_t hist[40] = {0};
     hist[0] = 117;
     hist[3] = 0x10;
@@ -77,6 +84,9 @@ int main(void) {
     CepasTxn tx[4];
     size_t n = cepas_parse_history(hist, sizeof hist, tx, 4);
     CHECK(n == 2 && tx[0].type == 117 && tx[0].amount == 16 && tx[1].type == 49);
+    memset(hist, 0xFF, 16);
+    n = cepas_parse_history(hist, sizeof hist, tx, 4);
+    CHECK(n == 1 && tx[0].type == 49);
     CHECK(strcmp(cepas_txn_type_name(0xF0), "Card created") == 0);
     CHECK(cepas_txn_type_name(0x99) == NULL);
 
@@ -154,6 +164,7 @@ int main(void) {
             {48, "JUR-ORC", "MRT", "Jurong East > Orchard"},
             {48, "BP2-BP3", "LRT", "South View > Keat Hong"},
             {48, "TAM-RFP", "MRT", "Tampines > Raffles Place"},
+            {48, "BFT-RFP", "MRT", "Bayfront > Raffles Place"},
             {48, "XYZ-ABC", "MRT", "XYZ > ABC"},
             {49, "BUS960", "Bus", "Service 960"},
             {49, "BUS 190", "Bus", "Service 190"},

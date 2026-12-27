@@ -20,6 +20,8 @@ jobs:
         run: |
           gcc -Wall -Wextra -Werror -o test_cepas tests/test_cepas.c cepas.c cepas_stations.c
           ./test_cepas
+          gcc -Wall -Wextra -Werror -o test_read tests/test_read.c cepas_read.c cepas.c cepas_stations.c
+          ./test_read
 
   build:
     name: Build .fap (${{ matrix.name }})

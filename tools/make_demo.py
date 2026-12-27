@@ -27,7 +27,6 @@ static void demo_fill(App* app) {
     c->purse.status = 1;
     c->purse.balance = 1230;
     c->purse.expiry_days = 12995; /* 31 Jul 2030 */
-    c->has_purse = true;
     c->issuer = CepasIssuerEzLink;
     demo_txn(&c->txns[0], 48, -159, 974832120, "CTH-PGL");
     demo_txn(&c->txns[1], 49, -63, 974794500, "BUS118");
