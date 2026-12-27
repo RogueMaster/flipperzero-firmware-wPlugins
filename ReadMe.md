@@ -339,6 +339,9 @@ This software is for experimental purposes only and is not meant for any illegal
 - JS: [Add the `rfid` and `ibutton` modules, so scripts can read, write, emulate and save RFID tags and iButton keys (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1399)
 - JS: [Fix reboots when infrared is sent while PWM runs on pin PA7, and when `pwmStop()` is called without a running PWM (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1399)
 - iButton: [Fix a key reported as saved when the SD card is full (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1399)
+- JS: [Add the `nfc` module, so scripts can read, emulate and save NFC cards (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1400)
+- JS: [Fix scripts hanging when `subghz` is used while `spi` holds the bus (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1400)
+- NFC: [Fix FeliCa Lite emulation answering block 0xA0 with memory outside the card data (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1401)
 
 <a name="release"></a>
 
