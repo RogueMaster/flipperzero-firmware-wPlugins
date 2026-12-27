@@ -5,6 +5,7 @@
 #include <gui/modules/popup.h>
 #include <gui/modules/submenu.h>
 #include <gui/modules/text_box.h>
+#include <gui/modules/variable_item_list.h>
 #include <gui/modules/widget.h>
 
 #define POPUP_MS      1500
@@ -20,6 +21,7 @@ struct CepasUi {
     DialogEx* dialog;
     Popup* popup;
     TextInput* text_input;
+    VariableItemList* settings;
 };
 
 static void close_with(CepasUi* ui, int32_t result) {
@@ -48,6 +50,12 @@ static void dialog_callback(DialogExResult result, void* context) {
     close_with(context, (int32_t)result);
 }
 
+static void setting_callback(VariableItem* item) {
+    const char* const* values = variable_item_get_context(item);
+    variable_item_set_current_value_text(
+        item, values[variable_item_get_current_value_index(item)]);
+}
+
 static int32_t show(CepasUi* ui, View* view) {
     furi_semaphore_acquire(ui->closed, 0);
     view_holder_set_view(ui->holder, view);
@@ -64,6 +72,7 @@ CepasUi* cepas_ui_alloc(Gui* gui) {
     ui->dialog = dialog_ex_alloc();
     ui->popup = popup_alloc();
     ui->text_input = text_input_alloc();
+    ui->settings = variable_item_list_alloc();
     ui->holder = view_holder_alloc();
     view_holder_set_back_callback(ui->holder, back_callback, ui);
     view_holder_attach_to_gui(ui->holder, gui);
@@ -73,6 +82,7 @@ CepasUi* cepas_ui_alloc(Gui* gui) {
 void cepas_ui_free(CepasUi* ui) {
     cepas_ui_hide(ui);
     view_holder_free(ui->holder);
+    variable_item_list_free(ui->settings);
     text_input_free(ui->text_input);
     popup_free(ui->popup);
     dialog_ex_free(ui->dialog);
@@ -135,6 +145,21 @@ void cepas_ui_popup(CepasUi* ui, const char* header, const char* text) {
     popup_set_timeout(ui->popup, POPUP_MS);
     popup_enable_timeout(ui->popup);
     show(ui, popup_get_view(ui->popup));
+}
+
+size_t cepas_ui_setting(
+    CepasUi* ui,
+    const char* label,
+    const char* const* values,
+    size_t count,
+    size_t selected) {
+    variable_item_list_reset(ui->settings);
+    VariableItem* item =
+        variable_item_list_add(ui->settings, label, count, setting_callback, (void*)values);
+    variable_item_set_current_value_index(item, selected);
+    setting_callback(item);
+    show(ui, variable_item_list_get_view(ui->settings));
+    return variable_item_get_current_value_index(item);
 }
 
 bool cepas_ui_name(

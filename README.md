@@ -23,8 +23,8 @@ A Flipper Zero app that reads Singapore **EZ-Link** and **NETS FlashPay** stored
 
 ## What it shows
 
-- **Main menu:** **Read** a card, open a **Saved** one, or **About**.
-- **Card page:** the card name (EZ-Link / NETS FlashPay), the balance, the last four digits of the card number and the expiry month. The green LED is on while a card that was just read is shown.
+- **Main menu:** **Read** a card, open a **Saved** one, **Settings**, or **About**.
+- **Card page:** the card name (EZ-Link / NETS FlashPay), the balance, the last four digits of the card number and the expiry month. To show the full card number here, set **Settings → Card number** to **Full**. The green LED is on while a card that was just read is shown.
 - **History** (press Right): up to 30 transactions, each with its type, amount, full station names or bus service, and date and time.
 - **Detail** (press OK on a transaction): from/to stations, date and time, and the raw type code.
 - **Card menu** (press Left):
@@ -52,7 +52,7 @@ Reading again or leaving asks first if the card has not been saved.
 
 Saved cards are `.cepas` files in `/ext/apps_data/cepas_reader/`, in the Flipper File Format. They hold the raw bytes from the card, which are decoded again each time the file is opened. Saving never overwrites a file.
 
-The files are not encrypted and contain the full card number and trip history. Nothing is written to the SD card unless you save.
+The files are not encrypted and contain the full card number and trip history. Reading a card writes nothing to the SD card. The app only saves cards when you ask, and the setting when you change it.
 
 ## Install
 

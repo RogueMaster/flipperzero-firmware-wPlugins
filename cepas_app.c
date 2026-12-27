@@ -14,6 +14,7 @@
 #include <dialogs/dialogs.h>
 #include <toolbox/bit_buffer.h>
 #include <toolbox/path.h>
+#include <toolbox/saved_struct.h>
 
 #include <nfc/nfc.h>
 #include <nfc/nfc_poller.h>
@@ -35,6 +36,10 @@
 #define HIST_ROWS   2
 #define HIST_ROW_H  32
 #define NAME_TRIES  100
+
+#define SETTINGS_PATH    CEPAS_FILE_DIR "/.settings"
+#define SETTINGS_MAGIC   0xCE
+#define SETTINGS_VERSION 1
 
 #define SD_HINT "The SD card may be\nfull or\nwrite-protected."
 
@@ -121,6 +126,7 @@ typedef struct {
     CepasCard card;
     bool expired;
     bool opened; /* from a saved card file */
+    bool full_can; /* setting: show the full card number */
     char name[64]; /* of the file, without folder and extension */
     size_t hist_sel;
     size_t hist_top;
@@ -780,6 +786,20 @@ static void open_cards(App* app) {
     furi_string_free(path);
 }
 
+static void show_settings(App* app) {
+    static const char* const values[] = {"Last 4", "Full"};
+    bool full =
+        cepas_ui_setting(app->ui, "Card number", values, COUNT_OF(values), app->full_can) == 1;
+    if(full == app->full_can) return;
+
+    furi_mutex_acquire(app->mutex, FuriWaitForever);
+    app->full_can = full;
+    furi_mutex_release(app->mutex);
+    if(!cepas_file_prepare(app->storage) ||
+       !saved_struct_save(SETTINGS_PATH, &full, sizeof(full), SETTINGS_MAGIC, SETTINGS_VERSION))
+        show_file_error(app, "Can't save", "Settings", SD_HINT);
+}
+
 static void show_about(App* app) {
     cepas_ui_text(app->ui, about_text, NULL);
 }
@@ -787,6 +807,7 @@ static void show_about(App* app) {
 static const MenuItem main_menu[] = {
     {"Read", read_cards},
     {"Saved", open_cards},
+    {"Settings", show_settings},
     {"About", show_about},
 };
 
@@ -870,7 +891,11 @@ static void draw_card(Canvas* canvas, const App* app) {
     canvas_draw_str(canvas, x, 33, sign);
 
     canvas_set_font(canvas, FontSecondary);
-    snprintf(buf, sizeof(buf), "**** **** **** %02X%02X", p->can[6], p->can[7]);
+    if(app->full_can) {
+        cepas_format_can(p->can, buf, sizeof(buf));
+    } else {
+        snprintf(buf, sizeof(buf), "**** **** **** %02X%02X", p->can[6], p->can[7]);
+    }
     draw_centered(canvas, 44, buf);
 
     char date[16];
@@ -1027,6 +1052,8 @@ int32_t cepas_app(void* p) {
     app->storage = furi_record_open(RECORD_STORAGE);
     app->dialogs = furi_record_open(RECORD_DIALOGS);
     app->nfc = nfc_alloc();
+    saved_struct_load(
+        SETTINGS_PATH, &app->full_can, sizeof(app->full_can), SETTINGS_MAGIC, SETTINGS_VERSION);
 
     app->view_port = view_port_alloc();
     view_port_draw_callback_set(app->view_port, draw_callback, app);

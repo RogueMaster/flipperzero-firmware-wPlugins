@@ -60,7 +60,8 @@ int main(void) {
     CHECK(strncmp(text, "\e#EZ-Link\nCAN:\n\e*1000 5678 9012 3456\n", 37) == 0);
     CHECK(strstr(text, "\nBalance: S$12.30\nPurse: enabled\nAuto-load: off\n"));
     CHECK(strstr(text, "\nExpires: 2030-07-31\nIssued: 1995-01-01\n"));
-    CHECK(strstr(text, "\nHistory: 1 record\nLog records: 1\nLast: MRT -S$1.59\n2025-11-21 18:42\nUID:"));
+    CHECK(strstr(
+        text, "\nHistory: 1 record\nLog records: 1\nLast: MRT -S$1.59\n2025-11-21 18:42\nUID:"));
     CHECK(strstr(text, "\nUID:\n\e*01 02 03 04\nCSN:\n\e*0000000000000000\n"));
     card.nfc_type = 'B';
     card.read_ms = 62;

@@ -1,8 +1,8 @@
 Unreleased:
-- New main menu: Read, Saved and About. After a read or a saved card, Back returns to it.
+- New main menu: Read, Saved, Settings and About. After a read or a saved card, Back returns to it.
 - Cards can be saved, reopened, renamed and deleted: press Left on the card page for the card menu.
 - Added Card Info (purse details, dates, UID), Raw Data (hex) and File Info to the card menu.
-- The card page shows only the last four digits of the card number. The full number is in Card Info.
+- The card page shows only the last four digits of the card number, unless Card number is set to Full in the new Settings. The full number is also in Card Info.
 - Reading again or leaving asks first if the card has not been saved.
 - The read screen shows the progress, the history list wraps around, and amounts are shown in S$.
 - The LED blinks yellow while reading and stays green while a card that was just read is shown.

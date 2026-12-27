@@ -3,7 +3,7 @@
 Reads Singapore **EZ-Link** and **NETS FlashPay** stored-value cards (the CEPAS standard) and shows the balance and recent trips. The app only reads the card and never writes to it.
 
 ## What it shows
-- **Card page:** card type, balance, last four digits of the card number and expiry month.
+- **Card page:** card type, balance, last four digits of the card number (or all of it, if you choose so in Settings) and expiry month.
 - **History:** up to 30 transactions, with full MRT/LRT station names (e.g. Jurong East > Orchard), bus service numbers, top-up locations, and date and time (Singapore time).
 - **Detail:** press OK on a transaction to see the from/to stations, date and time, and the type code.
 - **Card menu:** press Left to save the card, or to see Card Info (with the full card number) and the raw data.

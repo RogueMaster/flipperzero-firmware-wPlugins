@@ -28,6 +28,13 @@ int32_t cepas_ui_ask(
     const char* right);
 /* Closes by itself. */
 void cepas_ui_popup(CepasUi* ui, const char* header, const char* text);
+/* A setting changed with Left and Right. Returns the index of the value it was left at. */
+size_t cepas_ui_setting(
+    CepasUi* ui,
+    const char* label,
+    const char* const* values,
+    size_t count,
+    size_t selected);
 /* Edits name. Returns false for Back. */
 bool cepas_ui_name(
     CepasUi* ui,
