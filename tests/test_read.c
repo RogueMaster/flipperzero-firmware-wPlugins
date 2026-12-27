@@ -22,6 +22,7 @@ typedef struct {
     uint16_t purse_sw;
     uint16_t history_sw;
     bool history_no_le;
+    uint16_t overread_sw;
     size_t torn;
     bool exact_le;
     bool get_response;
@@ -117,6 +118,7 @@ static CepasLinkStatus
     size_t first = cmd[5];
     if(first >= c->records) return finish(c, NULL, 0, 0x6A83, resp, out);
     size_t count = c->records - first;
+    if(c->overread_sw && cmd[6] > count * 16) return finish(c, NULL, 0, c->overread_sw, resp, out);
     if(count > c->page_max) count = c->page_max;
     return deliver(c, &c->log[first * 16], count * 16 - c->torn, cmd[6], resp, out);
 }
@@ -149,7 +151,25 @@ int main(void) {
     CHECK(SENT(c, 0, "\x00\xA4\x00\x00\x02\x40\x00\x00"));
     CHECK(SENT(c, 1, "\x90\x32\x03\x00\x00"));
     CHECK(SENT(c, 2, "\x90\x32\x03\x00\x01\x00\x70"));
-    CHECK(SENT(c, 6, "\x90\x32\x03\x00\x01\x1C\x70"));
+    CHECK(SENT(c, 5, "\x90\x32\x03\x00\x01\x15\x70"));
+    CHECK(SENT(c, 6, "\x90\x32\x03\x00\x01\x1C\x20"));
+
+    static const uint16_t overread_sws[] = {0x6700, 0x6A83, 0x6A86, 0x6F00};
+    for(size_t i = 0; i < 4; i++) {
+        for(size_t records = 1; records <= CEPAS_MAX_TXNS; records++) {
+            c = card_new(records);
+            c.reply_max = 120;
+            c.overread_sw = overread_sws[i];
+            CHECK(read(&c, &card, &sw) == CepasReadOk);
+            CHECK(card.txn_count == records && card.history == CepasHistoryComplete);
+            CHECK(c.sent == 2 + (int)(records + 6) / 7);
+        }
+        c = card_new(28);
+        c.purse[40] = 30;
+        c.overread_sw = overread_sws[i];
+        CHECK(read(&c, &card, &sw) == CepasReadOk);
+        CHECK(card.txn_count == 28 && card.history == CepasHistoryPartial);
+    }
 
     c = card_new(3);
     c.purse_len = 6;
@@ -212,10 +232,11 @@ int main(void) {
     c = card_new(0);
     CHECK(read(&c, &card, &sw) == CepasReadOk);
     CHECK(card.txn_count == 0 && card.history == CepasHistoryComplete);
+    CHECK(c.sent == 2);
     c = card_new(9);
     c.purse[40] = 30;
     CHECK(read(&c, &card, &sw) == CepasReadOk);
-    CHECK(card.txn_count == 9 && card.history == CepasHistoryComplete);
+    CHECK(card.txn_count == 9 && card.history == CepasHistoryPartial);
     c = card_new(9);
     memset(&c.log[16], 0x00, 16);
     memset(&c.log[128], 0xFF, 16);

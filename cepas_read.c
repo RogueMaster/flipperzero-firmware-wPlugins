@@ -2,12 +2,11 @@
 
 #include <string.h>
 
-#define LINK_RETRIES      2
-#define GET_RESPONSE_MAX  4
-#define HISTORY_PAGES_MAX 8
+#define LINK_RETRIES     2
+#define GET_RESPONSE_MAX 4
 
-/* 7 records per page: a reply over 120 bytes may need a second NFC frame and get lost. */
-#define HISTORY_PAGE_LE (7 * CEPAS_TXN_SIZE)
+/* Records per page: a reply over 120 bytes may need a second NFC frame and get lost. */
+#define HISTORY_PAGE 7
 
 typedef struct {
     CepasTransceive transceive;
@@ -86,27 +85,20 @@ static CepasReadStatus read_purse(Session* s, bool selected, CepasCard* card) {
 }
 
 static void read_history(Session* s, CepasCard* card) {
-    size_t want = card->purse.log_count;
-    if(want > CEPAS_MAX_TXNS) want = CEPAS_MAX_TXNS;
+    size_t want = cepas_log_size(&card->purse);
     size_t read = 0;
-    uint8_t le = HISTORY_PAGE_LE;
-    card->history = CepasHistoryComplete;
+    bool any_length = false;
 
-    for(int page = 0; page < HISTORY_PAGES_MAX && (page == 0 || read < want); page++) {
+    while(read < want) {
+        size_t ask = want - read < HISTORY_PAGE ? want - read : HISTORY_PAGE;
+        uint8_t le = any_length ? 0 : ask * CEPAS_TXN_SIZE;
         const uint8_t cmd[] = {0x90, 0x32, CEPAS_PURSE_ID, 0x00, 0x01, (uint8_t)read, le};
-        if(exchange(s, cmd, sizeof(cmd)) != CepasLinkOk) {
-            card->history = read ? CepasHistoryPartial : CepasHistoryMissing;
-            return;
-        }
-        if(s->sw == 0x6700 && read == 0 && le != 0) {
-            le = 0;
+        if(exchange(s, cmd, sizeof(cmd)) != CepasLinkOk) break;
+        if(s->sw == 0x6700 && !any_length) {
+            any_length = true;
             continue;
         }
-        if(s->sw != 0x9000) {
-            if(read == 0 && want > 0) card->history = CepasHistoryMissing;
-            return;
-        }
-        if(s->len == 0) return;
+        if(s->sw != 0x9000 || s->len == 0) break;
 
         size_t len = s->len - s->len % CEPAS_TXN_SIZE;
         size_t space = sizeof(card->raw_history) - card->raw_history_len;
@@ -114,11 +106,9 @@ static void read_history(Session* s, CepasCard* card) {
         memcpy(&card->raw_history[card->raw_history_len], s->data, len);
         card->raw_history_len += len;
         read += s->len / CEPAS_TXN_SIZE;
-        if(s->len % CEPAS_TXN_SIZE) {
-            card->history = CepasHistoryPartial;
-            return;
-        }
+        if(s->len % CEPAS_TXN_SIZE) break;
     }
+    if(read < want) card->history = read ? CepasHistoryPartial : CepasHistoryMissing;
 }
 
 CepasReadStatus cepas_read_card(

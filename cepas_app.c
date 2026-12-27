@@ -879,7 +879,17 @@ static void draw_card(Canvas* canvas, const App* app) {
     snprintf(buf, sizeof(buf), "%s %s", app->expired ? "Expired" : "Exp", month_year);
     draw_centered(canvas, 53, buf);
 
-    draw_pair(canvas, 0, 128, 62, "< More", "History >");
+    if(app->card.history == CepasHistoryComplete) {
+        strlcpy(buf, "History >", sizeof(buf));
+    } else {
+        snprintf(
+            buf,
+            sizeof(buf),
+            "%u of %u >",
+            (unsigned)app->card.txn_count,
+            (unsigned)cepas_log_size(p));
+    }
+    draw_pair(canvas, 0, 128, 62, "< More", buf);
 }
 
 typedef struct {
