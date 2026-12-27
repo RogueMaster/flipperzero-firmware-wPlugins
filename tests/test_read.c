@@ -21,7 +21,8 @@ typedef struct {
     uint16_t select_sw;
     uint16_t purse_sw;
     uint16_t history_sw;
-    bool history_no_le;
+    bool history_any_le;
+    bool history_without_le;
     uint16_t overread_sw;
     size_t torn;
     bool exact_le;
@@ -106,7 +107,7 @@ static CepasLinkStatus
         if(c->endless) return finish(c, "x", 1, 0x6101, resp, out);
         return finish(c, c->pending, c->pending_len, 0x9000, resp, out);
     }
-    if(len < 7) {
+    if(len < 6 || cmd[4] != 1) {
         bool exact = c->exact_le && cmd[len - 1] == sizeof(c->purse);
         if(c->purse_len && (int)len != c->purse_len && !exact)
             return finish(c, NULL, 0, 0x6700, resp, out);
@@ -114,13 +115,15 @@ static CepasLinkStatus
         return deliver(c, c->purse, sizeof(c->purse), len > 4 ? cmd[len - 1] : 0, resp, out);
     }
     if(c->history_sw) return finish(c, NULL, 0, c->history_sw, resp, out);
-    if(c->history_no_le && cmd[6] != 0) return finish(c, NULL, 0, 0x6700, resp, out);
+    uint8_t le = len == 7 ? cmd[6] : 0;
+    if((c->history_any_le && le != 0) || (c->history_without_le && len != 6))
+        return finish(c, NULL, 0, 0x6700, resp, out);
     size_t first = cmd[5];
     if(first >= c->records) return finish(c, NULL, 0, 0x6A83, resp, out);
     size_t count = c->records - first;
-    if(c->overread_sw && cmd[6] > count * 16) return finish(c, NULL, 0, c->overread_sw, resp, out);
+    if(c->overread_sw && le > count * 16) return finish(c, NULL, 0, c->overread_sw, resp, out);
     if(count > c->page_max) count = c->page_max;
-    return deliver(c, &c->log[first * 16], count * 16 - c->torn, cmd[6], resp, out);
+    return deliver(c, &c->log[first * 16], count * 16 - c->torn, le, resp, out);
 }
 
 static CepasReadStatus read(Card* c, CepasCard* card, uint16_t* sw) {
@@ -263,10 +266,15 @@ int main(void) {
     c.get_response = c.endless = true;
     CHECK(read(&c, &card, &sw) == CepasReadNoAnswer && c.sent == 6);
     c = card_new(20);
-    c.history_no_le = true;
+    c.history_any_le = true;
     CHECK(read(&c, &card, &sw) == CepasReadOk);
     CHECK(card.txn_count == 20 && card.history == CepasHistoryComplete);
     CHECK(SENT(c, 3, "\x90\x32\x03\x00\x01\x00\x00"));
+    c = card_new(20);
+    c.history_without_le = true;
+    CHECK(read(&c, &card, &sw) == CepasReadOk);
+    CHECK(card.txn_count == 20 && card.history == CepasHistoryComplete);
+    CHECK(SENT(c, 4, "\x90\x32\x03\x00\x01\x00"));
 
     c = card_new(0);
     c.purse[8] = 0x99;

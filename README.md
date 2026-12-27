@@ -96,7 +96,7 @@ Both card types are ISO 14443-4 Type B. The app sends these commands:
 
 A command that times out or gets a garbled reply is sent up to 3 times. If the history can't be read completely, the app still shows the balance, with the number of transactions it got instead of the `History` hint (`28 of 30`).
 
-To troubleshoot a read, run `log debug` in the Flipper's command line while reading the card. It shows every command and reply, including the full card number.
+To troubleshoot a read, run `log debug` in the Flipper's command line while reading the card. It shows command types, reply lengths and status codes without printing raw card data.
 
 Record layouts and transaction types follow [Metrodroid](https://github.com/metrodroid/metrodroid)'s CEPAS implementation. Station codes come from Metrodroid's `data/ezlink/mapping.csv`, with names from public station lists. Times count from 1995-01-01 00:00 Singapore time.
 

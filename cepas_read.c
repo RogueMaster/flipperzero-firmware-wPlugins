@@ -42,7 +42,8 @@ static CepasLinkStatus exchange(Session* s, const uint8_t* cmd, size_t cmd_len) 
 
     if(link == CepasLinkOk && (s->sw >> 8) == 0x6C) {
         uint8_t retry[8];
-        size_t le_pos = cmd_len > 4 ? cmd_len - 1 : cmd_len;
+        bool no_le = cmd_len == 4 || (cmd_len == 6 && cmd[1] == 0x32 && cmd[4] == 1);
+        size_t le_pos = no_le ? cmd_len : cmd_len - 1;
         memcpy(retry, cmd, le_pos);
         retry[le_pos] = (uint8_t)s->sw;
         s->len = 0;
@@ -87,15 +88,16 @@ static CepasReadStatus read_purse(Session* s, bool selected, CepasCard* card) {
 static void read_history(Session* s, CepasCard* card) {
     size_t want = cepas_log_size(&card->purse);
     size_t read = 0;
-    bool any_length = false;
+    enum { HistorySized, HistoryAnyLength, HistoryWithoutLe } request = HistorySized;
 
     while(read < want) {
         size_t ask = want - read < HISTORY_PAGE ? want - read : HISTORY_PAGE;
-        uint8_t le = any_length ? 0 : ask * CEPAS_TXN_SIZE;
+        uint8_t le = request == HistorySized ? ask * CEPAS_TXN_SIZE : 0;
         const uint8_t cmd[] = {0x90, 0x32, CEPAS_PURSE_ID, 0x00, 0x01, (uint8_t)read, le};
-        if(exchange(s, cmd, sizeof(cmd)) != CepasLinkOk) break;
-        if(s->sw == 0x6700 && !any_length) {
-            any_length = true;
+        size_t cmd_len = request == HistoryWithoutLe ? sizeof(cmd) - 1 : sizeof(cmd);
+        if(exchange(s, cmd, cmd_len) != CepasLinkOk) break;
+        if(s->sw == 0x6700 && request != HistoryWithoutLe) {
+            request = request == HistorySized ? HistoryAnyLength : HistoryWithoutLe;
             continue;
         }
         if(s->sw != 0x9000 || s->len == 0) break;

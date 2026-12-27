@@ -163,14 +163,6 @@ static CepasLinkStatus link_status(int err) {
     }
 }
 
-static void log_apdu(const char* direction, const uint8_t* data, size_t len) {
-    FuriString* line = furi_string_alloc();
-    for(size_t i = 0; i < len; i++)
-        furi_string_cat_printf(line, " %02X", data[i]);
-    FURI_LOG_D(TAG, "%s%s", direction, furi_string_get_cstr(line));
-    furi_string_free(line);
-}
-
 static void show_progress(App* app) {
     furi_mutex_acquire(app->mutex, FuriWaitForever);
     app->purse_read = true;
@@ -187,7 +179,6 @@ static CepasLinkStatus
     bit_buffer_reset(app->tx);
     bit_buffer_append_bytes(app->tx, cmd, cmd_len);
     bit_buffer_reset(app->rx);
-    log_apdu(">>", cmd, cmd_len);
 
     int err;
     if(app->protocol == NfcProtocolIso14443_4b) {
@@ -202,7 +193,16 @@ static CepasLinkStatus
 
     *resp = bit_buffer_get_data(app->rx);
     *resp_len = bit_buffer_get_size_bytes(app->rx);
-    log_apdu("<<", *resp, *resp_len);
+    if(*resp_len >= 2) {
+        const uint8_t* status = *resp + *resp_len - 2;
+        FURI_LOG_D(
+            TAG,
+            "Command %02X: %u data bytes, SW %02X%02X",
+            cmd[1],
+            (unsigned)(*resp_len - 2),
+            status[0],
+            status[1]);
+    }
     return CepasLinkOk;
 }
 
@@ -751,7 +751,8 @@ static void read_cards(App* app) {
 }
 
 static void open_cards(App* app) {
-    FuriString* path = furi_string_alloc_set(CEPAS_FILE_DIR);
+    FuriString* path = furi_string_alloc();
+    FuriString* start = furi_string_alloc_set(CEPAS_FILE_DIR "/");
     DialogsFileBrowserOptions options;
     dialog_file_browser_set_basic_options(&options, CEPAS_FILE_EXT, &I_cepas_10px);
     options.base_path = CEPAS_FILE_DIR;
@@ -763,15 +764,18 @@ static void open_cards(App* app) {
             show_file_error(app, "Can't open", "Saved cards", SD_HINT);
             break;
         }
-        if(!dialog_file_browser_show(app->dialogs, path, path, &options)) break;
+        if(!dialog_file_browser_show(app->dialogs, path, start, &options)) break;
 
         if(cepas_file_load(
                app->storage, furi_string_get_cstr(path), &app->work_card, &app->file_info)) {
             set_file(app, path);
             set_card(app, true);
             show_card(app);
-            furi_string_set(path, app->file);
-            if(!is_saved(app)) furi_string_set(path, CEPAS_FILE_DIR);
+            if(is_saved(app)) {
+                furi_string_set(start, app->file);
+            } else {
+                furi_string_set_str(start, CEPAS_FILE_DIR "/");
+            }
         } else {
             FuriString* name = furi_string_alloc();
             path_extract_filename(path, name, true);
@@ -783,6 +787,7 @@ static void open_cards(App* app) {
             furi_string_free(name);
         }
     }
+    furi_string_free(start);
     furi_string_free(path);
 }
 
