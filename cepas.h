@@ -68,6 +68,8 @@ bool cepas_parse_purse(const uint8_t* data, size_t len, CepasPurse* out);
 void cepas_parse_txn(const uint8_t* data, CepasTxn* out);
 /* Skips unused slots (all 00 or all FF). */
 size_t cepas_parse_history(const uint8_t* data, size_t len, CepasTxn* out, size_t max);
+/* Number of records to expect in the history. */
+size_t cepas_log_size(const CepasPurse* purse);
 
 CepasIssuer cepas_issuer(const CepasPurse* purse);
 const char* cepas_issuer_name(CepasIssuer issuer);

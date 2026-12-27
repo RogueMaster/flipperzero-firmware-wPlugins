@@ -454,7 +454,13 @@ static void draw_summary(Canvas* canvas, const CepasCard* card, bool expired) {
     const char* mon = (dt.month >= 1 && dt.month <= 12) ? month_names[dt.month - 1] : "???";
     snprintf(buf, sizeof(buf), "%s %s %04u", expired ? "Expired" : "Exp", mon, dt.year);
     canvas_draw_str(canvas, 0, 61, buf);
-    canvas_draw_str_aligned(canvas, 128, 61, AlignRight, AlignBottom, "History >");
+    if(card->history == CepasHistoryComplete) {
+        strlcpy(buf, "History >", sizeof(buf));
+    } else {
+        snprintf(
+            buf, sizeof(buf), "%u of %u >", (unsigned)card->txn_count, (unsigned)cepas_log_size(p));
+    }
+    canvas_draw_str_aligned(canvas, 128, 61, AlignRight, AlignBottom, buf);
 }
 
 static void draw_history(Canvas* canvas, const App* app) {

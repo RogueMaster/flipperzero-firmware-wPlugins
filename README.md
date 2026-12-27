@@ -71,9 +71,9 @@ Both card types are ISO 14443-4 Type B. The app sends these commands:
 | Read purse | `90 32 03 00 00` | Accepted by most cards |
 | Read purse | `90 32 03 00 00 00` | For cards that reject the first with `67 00` (some NETS FlashPay and older EZ-Link cards) |
 | Read purse | `90 32 03 00` | Last try, if the card rejects both |
-| Read history | `90 32 03 00 01 <start> 70` | 16-byte records, 7 per request: longer replies may need a second NFC frame and get lost |
+| Read history | `90 32 03 00 01 <start> <length>` | 16-byte records, up to 7 per request: longer replies may need a second NFC frame and get lost. The last request asks only for the records that are left, because some cards reject a longer one |
 
-A command that times out or gets a garbled reply is sent up to 3 times. If the history can't be read completely, the app still shows the balance and marks the history as incomplete (`2 of 7+`, or "history not read").
+A command that times out or gets a garbled reply is sent up to 3 times. If the history can't be read completely, the app still shows the balance, with the number of transactions it got instead of the `History` hint (`28 of 30`).
 
 Record layouts and transaction types follow [Metrodroid](https://github.com/metrodroid/metrodroid)'s CEPAS implementation. Station codes come from Metrodroid's `data/ezlink/mapping.csv`, with names from public station lists. Times count from 1995-01-01 00:00 Singapore time.
 

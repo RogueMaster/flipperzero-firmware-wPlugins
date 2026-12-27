@@ -1,8 +1,8 @@
 Unreleased:
-- Fixed cards whose balance was read but whose history came up empty: the history is now read 7 transactions at a time.
+- Fixed cards whose balance was read but whose history came up empty: the history is now read up to 7 transactions at a time.
 - A card still moving into place is scanned again instead of being reported as not a CEPAS card.
 - Commands that time out or get a garbled reply are sent again.
-- An incomplete history is marked, and read errors say what went wrong (card lost, not a CEPAS card, card refused, ...).
+- An incomplete history is shown on the main page (`28 of 30`), and read errors say what went wrong (card lost, not a CEPAS card, card refused, ...).
 - Expired cards show "Expired" instead of "Exp".
 - Unused history slots are no longer shown as transactions.
 - Added the station code BFT (Bayfront).

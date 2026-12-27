@@ -154,6 +154,10 @@ uint32_t cepas_days_to_wallclock(uint16_t days) {
     return (uint32_t)(CEPAS_EPOCH_WALLCLOCK + (uint32_t)days * 86400UL);
 }
 
+size_t cepas_log_size(const CepasPurse* purse) {
+    return purse->log_count < CEPAS_MAX_TXNS ? purse->log_count : CEPAS_MAX_TXNS;
+}
+
 bool cepas_is_expired(const CepasPurse* purse, uint32_t wallclock_now) {
     return wallclock_now > CEPAS_EPOCH_WALLCLOCK &&
            (wallclock_now - CEPAS_EPOCH_WALLCLOCK) / 86400UL > purse->expiry_days;
