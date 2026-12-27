@@ -1,5 +1,5 @@
 ## Main changes
-- Current API: 88.42
+- Current API: 88.43
 - Apps: Build tag (**25dec2026p2**) - **Check out more Apps updates and fixes by following** [this link](https://github.com/xMasterX/all-the-plugins/commits/dev)
 - iButton: **Fix some RW1990.1 blanks never getting written: Write ID stayed on "Writing ID" when the blank reset mid-write** (by @mishamyte | PR #1314, #1325 | Fixes #1143)
 - Main Menu: **Add optional Snowfall holiday style plugin with falling snow, twinkling garland, tree, gifts and app icons** (Settings > Main Menu > Style) (by @ANTONiO-eagle | PR #1315)
@@ -13,12 +13,14 @@
 - NFC: **Fix EMV tags shorter than expected being read past their end** (by @Endika & @mishamyte | PR #1334)
 - NFC: **Fix endless EMV reads, an empty card shown when the first command fails, and transaction fields running together** (by @mishamyte | PR #1336 | Fixes #1335)
 - NFC: **Fix crashes on empty card replies and on saving some DESFire cards, DESFire cards opening with missing data after losing contact, and bank cards opening without a number when lost at the start of a read** (by @mishamyte | PR #1340 | Fixes #1337, #1338 & #1339)
+- NFC: **Show how many frames are missing from an emulation trace, also in its file name, and lose fewer of them on slow SD cards** (by @mishamyte | PR #1421 | Fixes #1417)
 - NFC: **Fix `nfc dump` in the CLI rebooting on bank cards and Texkom keys, and read the contents of DESFire record files** (by @mishamyte | PR #1347 | Fixes #1345 & #1346)
 - NFC: **Fix `nfc dump` in the CLI always failing on ISO15693 tags other than SLIX and showing no error when the file cannot be saved, small card files shown as saved when the SD card is full, and the app getting stuck after a failed save** (by @mishamyte | PR #1350 | Fixes #1348 & #1349)
 - Desktop: **Keep the built-in TV animation out of the draw while the SD card has animations for the current mood and level, so it is no longer mixed into custom playlists** (by @mishamyte | PR #1351 | Fixes #1264)
 - SubGHz: **Free 8 KB of RAM when Bin RAW is switched off in Read (unless old signals are deleted automatically), vibrate when Bin RAW is on but there is no memory to capture** (by @mishamyte | PR #1352 | Fixes #1323)
 - SubGHz: **Fix a possible crash when leaving Frequency Analyzer right after saving a frequency** (by @jtpydk5gyh-alt | PR #1342)
 - NFC: **Answer readers up to 19 us sooner in emulation, by dropping a chip read on every NFC event whose result was never used** (by @mishamyte | PR #1356 | Fixes #1279)
+- NFC: **Fix wrong frame durations and reader frame times in emulation traces of ISO15693 cards** (by @mishamyte | PR #1420 | Fixes #1416)
 - HID: **Vibrate once when USB Keyboard & Mouse or Bluetooth Remote fails to send a report** (by @jtpydk5gyh-alt | PR #1344)
 - HID: **Fix keys and mouse buttons staying pressed after Push To Talk and BadUSB, Push To Talk showing the wrong mute state, and wrong Bluetooth HID Information** (by @mishamyte | PR #1360 | Fixes #1357)
 - NFC: **Fix supported card parsers missing when another file, such as `.DS_Store`, is in their folder** (by @mishamyte | PR #1360 | Fixes #1358)
@@ -63,6 +65,12 @@
 - JS: **Add the `nfc` module, so scripts can read, emulate and save NFC cards** (by @mishamyte | PR #1400 | Closes #1398)
 - JS: **Fix scripts hanging when `subghz` is used while `spi` holds the bus** (by @mishamyte | PR #1400)
 - NFC: **Fix FeliCa Lite emulation answering block 0xA0 with memory outside the card data** (by @mishamyte | PR #1402 | Fixes #1401)
+- NFC: **Fix a reboot when a reader writes to an emulated FeliCa Lite card that has a reserved value in MC[2]** (by @mishamyte | PR #1404 | Fixes #1403)
+- NFC: **Fix reboots when a reader writes to the REG block of an emulated FeliCa Lite card with a 3-byte list element, or asks for the systems of an emulated card with 58 or more of them** (by @mishamyte | PR #1407 | Fixes #1405 & #1406)
+- NFC: **Fix emulated FeliCa Lite-S cards refusing correctly signed writes to all blocks except STATE** (by @mishamyte | PR #1409 | Fixes #1408)
+- NFC: **Calculate the MAC block (0x81) of emulated FeliCa Lite cards, so readers that log in with it accept them** (by @mishamyte | PR #1411 | Fixes #1410)
+- NFC: **Fix the time of encrypted MIFARE Classic replies in emulation traces, which was off by up to 370 fc, depending on the firmware build** (by @mishamyte | PR #1413 | Fixes #1412)
+- System: **Fix threads waking up to 1 ms late while an app runs. In NFC emulation this delayed about 1 in 300 replies and made some reads fail** (by @mishamyte | PR #1419 | Fixes #1415, Closes #1414)
 - OFW: LFRFID: add `AVID` protocol for AVID encrypted pet tags (read, emulate, T5577 write)
 ## Other changes
 - System: **Expand random name generator with more words and themed pairs**

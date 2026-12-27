@@ -466,6 +466,8 @@ FuriHalNfcError furi_hal_nfc_iso14443a_listener_set_col_res_data_ex(
  * read: this is the frame end after a lone RXE, RXE_PTA or TXE, but its start when RXS and the
  * frame end share a batch. Free of the worker thread's wake-up latency either way.
  *
+ * furi_hal_nfc_iso14443a_listener_tx_custom_parity() raises no TXE and stores its TX end here.
+ *
  * @returns DWT cycle counter value at the last rising edge of the NFC IRQ line.
  */
 uint32_t furi_hal_nfc_get_irq_timestamp(void);
@@ -534,6 +536,33 @@ FuriHalNfcError furi_hal_nfc_iso14443a_listener_tx_custom_parity(
  * @return FuriHalNfcError
 */
 FuriHalNfcError furi_hal_nfc_iso15693_listener_tx_sof(void);
+
+/** Get the time of the last frame received in ISO15693 listener mode
+ *
+ * The frame is decoded in software: no NFC IRQ marks its edges.
+ *
+ * @param[out] start DWT cycle counter value when the frame started.
+ * @param[out] end DWT cycle counter value when the frame ended.
+*/
+void furi_hal_nfc_iso15693_listener_get_rx_time(uint32_t* start, uint32_t* end);
+
+/** Set ISO15693 parser mode to autodetect
+ *
+ * @return FuriHalNfcError
+*/
+FuriHalNfcError furi_hal_nfc_iso15693_detect_mode(void);
+
+/** Set ISO15693 parser mode to 1OutOf4, disables autodetection
+ *
+ * @return FuriHalNfcError
+*/
+FuriHalNfcError furi_hal_nfc_iso15693_force_1outof4(void);
+
+/** Set ISO15693 parser mode to 1OutOf256, disables autodetection
+ *
+ * @return FuriHalNfcError
+*/
+FuriHalNfcError furi_hal_nfc_iso15693_force_1outof256(void);
 
 /**
  * @brief Set FeliCa collision resolution parameters in listener mode.

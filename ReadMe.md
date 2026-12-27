@@ -351,6 +351,14 @@ This software is for experimental purposes only and is not meant for any illegal
 - Added: [Momentum MP3 Player v1.0 (By Hanase_mmk)](https://github.com/Hach1r0ku/Momentum-MP3-Player)
 - Added: [Flipper Survey v1.0 (By bikemazzell)](https://github.com/bikemazzell/flipper-survey)
 - HID: [Add Android TV horizontal and vertical remotes (By Kami-no)](https://github.com/flipperdevices/flipperzero-firmware/pull/4561)
+- NFC: [Show how many frames are missing from an emulation trace, also in its file name, and lose fewer of them on slow SD cards (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1421)
+- NFC: [Fix wrong frame durations and reader frame times in emulation traces of ISO15693 cards (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1420)
+- NFC: [Fix a reboot when a reader writes to an emulated FeliCa Lite card that has a reserved value in MC[2] (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1404)
+- NFC: [Fix reboots when a reader writes to the REG block of an emulated FeliCa Lite card with a 3-byte list element, or asks for the systems of an emulated card with 58 or more of them (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1407)
+- NFC: [Fix emulated FeliCa Lite-S cards refusing correctly signed writes to all blocks except STATE (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1409)
+- NFC: [Calculate the MAC block (0x81) of emulated FeliCa Lite cards, so readers that log in with it accept them (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1411)
+- NFC: [Fix the time of encrypted MIFARE Classic replies in emulation traces, which was off by up to 370 fc, depending on the firmware build (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1413)
+- System: [Fix threads waking up to 1 ms late while an app runs. In NFC emulation this delayed about 1 in 300 replies and made some reads fail (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1419)
 
 <a name="release"></a>
 

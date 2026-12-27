@@ -393,6 +393,32 @@ FuriHalNfcError furi_hal_nfc_iso15693_listener_tx_sof(void) {
     return FuriHalNfcErrorNone;
 }
 
+void furi_hal_nfc_iso15693_listener_get_rx_time(uint32_t* start, uint32_t* end) {
+    furi_check(furi_hal_nfc_iso15693_listener);
+    furi_check(start);
+    furi_check(end);
+
+    iso15693_parser_get_frame_time(furi_hal_nfc_iso15693_listener->parser, start, end);
+}
+
+FuriHalNfcError furi_hal_nfc_iso15693_detect_mode(void) {
+    iso15693_parser_detect_mode(furi_hal_nfc_iso15693_listener->parser);
+
+    return FuriHalNfcErrorNone;
+}
+
+FuriHalNfcError furi_hal_nfc_iso15693_force_1outof4(void) {
+    iso15693_parser_force_1outof4(furi_hal_nfc_iso15693_listener->parser);
+
+    return FuriHalNfcErrorNone;
+}
+
+FuriHalNfcError furi_hal_nfc_iso15693_force_1outof256(void) {
+    iso15693_parser_force_1outof256(furi_hal_nfc_iso15693_listener->parser);
+
+    return FuriHalNfcErrorNone;
+}
+
 static FuriHalNfcError furi_hal_nfc_iso15693_listener_rx(
     const FuriHalSpiBusHandle* handle,
     uint8_t* rx_data,
