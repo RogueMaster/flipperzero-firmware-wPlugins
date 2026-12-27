@@ -281,6 +281,9 @@ static const char* extra_features[] = {
     "gui-textinput-illegalsymbols",
     "storage-virtual",
     "usbdisk-createimage",
+    "rtc",
+    "rfid",
+    "ibutton",
 };
 
 /**

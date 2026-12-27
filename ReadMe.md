@@ -335,6 +335,10 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [Proxmark5 v1.0.1 (By Rfid Research Group)](https://github.com/RfidResearchGroup/Proxmark5_FlipperZero_FAP)
 - Updated: [Text Processor v2.5: Add Ink screens and Cyrillic typing (By Fortunate)](https://github.com/Rodov/FlipperZero-Text_Processor)
 - Updated: [ACRES Guardian v1.11 (By H.E. Alex Judah)](https://github.com/thelandboss/acres_guardian) (Version Only)
+- JS: [Add the `rtc` module, so scripts can read the current date and time (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1397)
+- JS: [Add the `rfid` and `ibutton` modules, so scripts can read, write, emulate and save RFID tags and iButton keys (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1399)
+- JS: [Fix reboots when infrared is sent while PWM runs on pin PA7, and when `pwmStop()` is called without a running PWM (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1399)
+- iButton: [Fix a key reported as saved when the SD card is full (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1399)
 
 <a name="release"></a>
 
