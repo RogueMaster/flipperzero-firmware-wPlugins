@@ -52,11 +52,11 @@ int main(void) {
 
     char buf[32];
     cepas_format_amount(-123, true, buf, sizeof buf);
-    CHECK(strcmp(buf, "-$1.23") == 0);
+    CHECK(strcmp(buf, "-S$1.23") == 0);
     cepas_format_amount(1000, true, buf, sizeof buf);
-    CHECK(strcmp(buf, "+$10.00") == 0);
+    CHECK(strcmp(buf, "+S$10.00") == 0);
     cepas_format_amount(5, false, buf, sizeof buf);
-    CHECK(strcmp(buf, "$0.05") == 0);
+    CHECK(strcmp(buf, "S$0.05") == 0);
     cepas_format_can(can, buf, sizeof buf);
     CHECK(strcmp(buf, "1009 1234 5678 9012") == 0);
 

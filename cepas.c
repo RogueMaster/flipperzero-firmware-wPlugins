@@ -69,6 +69,15 @@ size_t cepas_parse_history(const uint8_t* data, size_t len, CepasTxn* out, size_
     return n;
 }
 
+bool cepas_card_decode(CepasCard* card) {
+    if(!cepas_parse_purse(card->raw_purse, card->raw_purse_len, &card->purse)) return false;
+    CepasIssuer issuer = cepas_issuer(&card->purse);
+    if(issuer != CepasIssuerUnknown) card->issuer = issuer;
+    card->txn_count =
+        cepas_parse_history(card->raw_history, card->raw_history_len, card->txns, CEPAS_MAX_TXNS);
+    return true;
+}
+
 CepasIssuer cepas_issuer(const CepasPurse* purse) {
     /* CAN prefixes: EZ-Link 100x / 800x, NETS 111x. */
     uint8_t d0 = purse->can[0];
@@ -140,7 +149,7 @@ void cepas_format_amount(int32_t cents, bool show_plus, char* out, size_t out_si
     snprintf(
         out,
         out_size,
-        "%s$%lu.%02lu",
+        "%sS$%lu.%02lu",
         sign,
         (unsigned long)(mag / 100),
         (unsigned long)(mag % 100));

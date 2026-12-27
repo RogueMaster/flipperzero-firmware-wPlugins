@@ -11,7 +11,7 @@
 typedef struct {
     CepasTransceive transceive;
     void* context;
-    uint8_t data[256];
+    uint8_t data[CEPAS_PURSE_MAX_LEN];
     size_t len;
     uint16_t sw;
 } Session;
@@ -69,7 +69,7 @@ static bool names_nets(const Session* s) {
     return false;
 }
 
-static CepasReadStatus read_purse(Session* s, bool selected, CepasPurse* purse) {
+static CepasReadStatus read_purse(Session* s, bool selected, CepasCard* card) {
     static const uint8_t cmd[] = {0x90, 0x32, CEPAS_PURSE_ID, 0x00, 0x00, 0x00};
     static const uint8_t cmd_lens[] = {5, 6, 4};
 
@@ -79,7 +79,9 @@ static CepasReadStatus read_purse(Session* s, bool selected, CepasPurse* purse) 
         if(s->sw != 0x6700) break;
     }
     if(s->sw != 0x9000 || s->len == 0) return selected ? CepasReadRefused : CepasReadNotCepas;
-    return cepas_parse_purse(s->data, s->len, purse) ? CepasReadOk : CepasReadBadData;
+    memcpy(card->raw_purse, s->data, s->len);
+    card->raw_purse_len = s->len;
+    return cepas_card_decode(card) ? CepasReadOk : CepasReadBadData;
 }
 
 static void read_history(Session* s, CepasCard* card) {
@@ -98,8 +100,11 @@ static void read_history(Session* s, CepasCard* card) {
         }
         if(s->sw != 0x9000 || s->len == 0) break;
 
-        card->txn_count += cepas_parse_history(
-            s->data, s->len, &card->txns[card->txn_count], CEPAS_MAX_TXNS - card->txn_count);
+        size_t len = s->len - s->len % CEPAS_TXN_SIZE;
+        size_t space = sizeof(card->raw_history) - card->raw_history_len;
+        if(len > space) len = space;
+        memcpy(&card->raw_history[card->raw_history_len], s->data, len);
+        card->raw_history_len += len;
         read += s->len / CEPAS_TXN_SIZE;
         if(s->len % CEPAS_TXN_SIZE) break;
     }
@@ -119,14 +124,13 @@ CepasReadStatus cepas_read_card(
     *purse_sw = s.sw;
     if(link != CepasLinkOk) return link_error(link);
     bool selected = s.sw == 0x9000;
-    bool nets = names_nets(&s);
+    if(names_nets(&s)) card->issuer = CepasIssuerNets;
 
-    CepasReadStatus status = read_purse(&s, selected, &card->purse);
+    CepasReadStatus status = read_purse(&s, selected, card);
     *purse_sw = s.sw;
     if(status != CepasReadOk) return status;
 
-    card->issuer = cepas_issuer(&card->purse);
-    if(card->issuer == CepasIssuerUnknown && nets) card->issuer = CepasIssuerNets;
     read_history(&s, card);
+    cepas_card_decode(card);
     return CepasReadOk;
 }

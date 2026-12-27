@@ -22,6 +22,8 @@ jobs:
           ./test_cepas
           gcc -Wall -Wextra -Werror -o test_read tests/test_read.c cepas_read.c cepas.c cepas_stations.c
           ./test_read
+          gcc -Wall -Wextra -Werror -o test_text tests/test_text.c cepas_text.c cepas.c cepas_stations.c
+          ./test_text
 
   build:
     name: Build .fap (${{ matrix.name }})

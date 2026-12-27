@@ -141,6 +141,10 @@ int main(void) {
     CHECK(read(&c, &card, &sw) == CepasReadOk);
     CHECK(card.txn_count == 30 && card.history == CepasHistoryComplete);
     CHECK(card.purse.balance == 1234 && card.issuer == CepasIssuerEzLink);
+    CHECK(
+        card.raw_purse_len == sizeof(c.purse) &&
+        !memcmp(card.raw_purse, c.purse, sizeof(c.purse)));
+    CHECK(card.raw_history_len == 30 * 16 && !memcmp(card.raw_history, c.log, 30 * 16));
     for(size_t i = 0; i < 30; i++)
         CHECK(card.txns[i].amount == (int32_t)i + 1);
     CHECK(c.sent == 7);
