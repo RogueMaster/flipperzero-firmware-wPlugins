@@ -1031,8 +1031,7 @@ static void nfc_protocol_support_trace_start(NfcApp* instance) {
         return;
     }
 
-    instance->trace = nfc_trace_start(
-        instance->nfc, instance->nfc_device, instance->trace_mode == NfcTraceModeOnReaderParity);
+    instance->trace = nfc_trace_start(instance->nfc, instance->nfc_device);
 }
 
 // Must run after the listener stopped
