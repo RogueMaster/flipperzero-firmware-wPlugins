@@ -438,6 +438,9 @@ bool ami_tool_scene_amiibo_link_on_event(void* context, SceneManagerEvent event)
                     "Unable to save Amiibo.\nRead or generate one first\nand check storage access.");
             }
             return true;
+        case AmiToolEventInfoActionTogglePin:
+            ami_tool_info_toggle_pin(app);
+            return true;
         case AmiToolEventUsagePrevPage:
             ami_tool_info_navigate_usage(app, -1);
             return true;
