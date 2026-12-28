@@ -33,13 +33,52 @@ static uint32_t key_copier_navigation_submenu_callback(void* _context) {
     return KeyCopierViewSubmenu;
 }
 
+static uint32_t key_copier_navigation_measure_callback(void* context) {
+    KeyCopierApp* app = context;
+    return app->measure_previous_view;
+}
+
+static bool key_copier_custom_event_callback(void* context, uint32_t event) {
+    KeyCopierApp* app = context;
+    if(event != KeyCopierEventSavedDone) return false;
+    view_dispatcher_switch_to_view(app->view_dispatcher, KeyCopierViewSubmenu);
+    return true;
+}
+
+// The popup calls this from its timer, so let the app's own thread change the view
+static void key_copier_saved_popup_callback(void* context) {
+    KeyCopierApp* app = context;
+    view_dispatcher_send_custom_event(app->view_dispatcher, KeyCopierEventSavedDone);
+}
+
+static void key_copier_show_save_result(KeyCopierApp* app, bool saved) {
+    popup_reset(app->popup_saved);
+    if(saved) {
+        popup_set_icon(app->popup_saved, 36, 5, &I_DolphinSuccess_91x55);
+        popup_set_header(app->popup_saved, "Saved", 5, 7, AlignLeft, AlignTop);
+    } else {
+        popup_set_header(app->popup_saved, "Could not save", 64, 32, AlignCenter, AlignCenter);
+    }
+    popup_set_context(app->popup_saved, app);
+    popup_set_callback(app->popup_saved, key_copier_saved_popup_callback);
+    popup_set_timeout(app->popup_saved, SAVED_POPUP_MS);
+    popup_enable_timeout(app->popup_saved);
+    view_dispatcher_switch_to_view(app->view_dispatcher, KeyCopierViewSaved);
+}
+
 static void key_copier_submenu_callback(void* context, uint32_t index) {
     KeyCopierApp* app = (KeyCopierApp*)context;
     switch(index) {
+    case KeyCopierSubmenuIndexFind:
+        format_menu_show_finder(app->format_menu);
+        view_dispatcher_switch_to_view(app->view_dispatcher, KeyCopierViewFormatMenu);
+        break;
     case KeyCopierSubmenuIndexMeasure:
+        app->measure_previous_view = KeyCopierViewSubmenu;
         view_dispatcher_switch_to_view(app->view_dispatcher, KeyCopierViewMeasure);
         break;
     case KeyCopierSubmenuIndexConfigure:
+        format_menu_show_brands(app->format_menu);
         view_dispatcher_switch_to_view(app->view_dispatcher, KeyCopierViewFormatMenu);
         break;
     case KeyCopierSubmenuIndexSave:
@@ -89,11 +128,12 @@ static void key_copier_file_saver(void* context) {
     storage_simply_mkdir(storage, STORAGE_APP_DATA_PATH_PREFIX);
     FURI_LOG_D(TAG, "mkdir finished");
     FlipperFormat* flipper_format = flipper_format_file_alloc(storage);
+    FuriString* buffer = furi_string_alloc();
+    bool saved = false;
     do {
         const uint32_t version = 1;
         const uint32_t pin_num_buffer = (uint32_t)model->format.pin_num;
         const uint32_t macs_buffer = (uint32_t)model->format.macs;
-        FuriString* buffer = furi_string_alloc();
         if(!flipper_format_file_open_always(flipper_format, furi_string_get_cstr(file_path)))
             break;
         if(!flipper_format_write_header_cstr(flipper_format, "Flipper Key Copier File", version))
@@ -120,12 +160,14 @@ static void key_copier_file_saver(void* context) {
             }
         }
         if(!flipper_format_write_string(flipper_format, "Bitting Pattern", buffer)) break;
-        furi_string_free(buffer);
-        // signal that the file was written successfully
+        saved = true;
     } while(0);
     flipper_format_free(flipper_format);
+    furi_record_close(RECORD_STORAGE);
+    furi_string_free(buffer);
+    furi_string_free(file_path);
 
-    view_dispatcher_switch_to_view(app->view_dispatcher, KeyCopierViewSubmenu);
+    key_copier_show_save_result(app, saved);
 }
 
 static void key_copier_view_save_callback(void* context) {
@@ -174,12 +216,12 @@ static void key_copier_view_load_callback(void* context) {
     furi_string_set(app->file_path, browser_options.base_path);
     if(dialog_file_browser_show(app->dialogs, app->file_path, app->file_path, &browser_options)) {
         FlipperFormat* flipper_format = flipper_format_file_alloc(storage);
+        FuriString* format_buffer = furi_string_alloc();
+        FuriString* depth_buffer = furi_string_alloc();
         do {
             if(!flipper_format_file_open_existing(
                    flipper_format, furi_string_get_cstr(app->file_path)))
                 break;
-            FuriString* format_buffer = furi_string_alloc();
-            FuriString* depth_buffer = furi_string_alloc();
             if(!flipper_format_read_string(flipper_format, "Format Name", format_buffer)) break;
             if(!flipper_format_read_string(flipper_format, "Bitting Pattern", depth_buffer)) break;
             for(size_t i = 0; i < COUNT_OF(all_formats); i++) {
@@ -194,17 +236,24 @@ static void key_copier_view_load_callback(void* context) {
             model->depth[model->format.pin_num] = model->format.min_depth_ind;
             model->pin_slc = 1;
 
+            // Depths are separated by dashes and can have two digits, like 3-10-4
+            const char* cursor = furi_string_get_cstr(depth_buffer);
             for(int i = 0; i < model->format.pin_num; i++) {
-                model->depth[i] = (uint8_t)(furi_string_get_char(depth_buffer, i * 2) - '0');
+                char* end = NULL;
+                const long depth = strtol(cursor, &end, 10);
+                model->depth[i] = end == cursor ? model->format.min_depth_ind : (uint8_t)depth;
+                cursor = *end == '-' ? end + 1 : end;
             }
             model->data_loaded = true;
             main_menu_set_value(
                 app->main_menu, KeyCopierSubmenuIndexConfigure, model->format.format_name);
             // signal that the file was read successfully
         } while(0);
+        furi_string_free(depth_buffer);
+        furi_string_free(format_buffer);
         flipper_format_free(flipper_format);
-        furi_record_close(RECORD_STORAGE);
     }
+    furi_record_close(RECORD_STORAGE);
     view_dispatcher_switch_to_view(app->view_dispatcher, KeyCopierViewSubmenu);
 }
 
@@ -579,6 +628,9 @@ static void format_selected_callback(void* context, uint32_t index) {
     model->data_loaded = false;
     main_menu_set_value(
         app->main_menu, KeyCopierSubmenuIndexConfigure, model->format.format_name);
+    // Back returns to the finder's list, so it is quick to try the next match
+    app->measure_previous_view =
+        format_menu_is_finder(app->format_menu) ? KeyCopierViewFormatMenu : KeyCopierViewSubmenu;
 
     view_dispatcher_switch_to_view(app->view_dispatcher, KeyCopierViewMeasure);
 }
@@ -591,9 +643,12 @@ static KeyCopierApp* key_copier_app_alloc() {
     app->view_dispatcher = view_dispatcher_alloc();
     view_dispatcher_attach_to_gui(app->view_dispatcher, gui, ViewDispatcherTypeFullscreen);
     view_dispatcher_set_event_callback_context(app->view_dispatcher, app);
+    view_dispatcher_set_custom_event_callback(
+        app->view_dispatcher, key_copier_custom_event_callback);
     app->dialogs = furi_record_open(RECORD_DIALOGS);
     app->file_path = furi_string_alloc();
     app->main_menu = main_menu_alloc("Key Copier v1.5", key_copier_submenu_callback, app);
+    main_menu_add_item(app->main_menu, "Find My Key Format", KeyCopierSubmenuIndexFind);
     main_menu_add_item(app->main_menu, "Key Format:", KeyCopierSubmenuIndexConfigure);
     main_menu_add_item(app->main_menu, "Measure", KeyCopierSubmenuIndexMeasure);
     main_menu_add_item(app->main_menu, "Save", KeyCopierSubmenuIndexSave);
@@ -616,7 +671,7 @@ static KeyCopierApp* key_copier_app_alloc() {
     app->view_measure = view_alloc();
     view_set_draw_callback(app->view_measure, key_copier_view_measure_draw_callback);
     view_set_input_callback(app->view_measure, key_copier_view_measure_input_callback);
-    view_set_previous_callback(app->view_measure, key_copier_navigation_submenu_callback);
+    view_set_previous_callback(app->view_measure, key_copier_navigation_measure_callback);
     view_set_context(app->view_measure, app);
     view_allocate_model(app->view_measure, ViewModelTypeLockFree, sizeof(KeyCopierModel));
     KeyCopierModel* model = view_get_model(app->view_measure);
@@ -686,6 +741,13 @@ static KeyCopierApp* key_copier_app_alloc() {
     view_dispatcher_add_view(
         app->view_dispatcher, KeyCopierViewFormatMenu, format_menu_get_view(app->format_menu));
 
+    app->measure_previous_view = KeyCopierViewSubmenu;
+    app->popup_saved = popup_alloc();
+    view_set_previous_callback(
+        popup_get_view(app->popup_saved), key_copier_navigation_submenu_callback);
+    view_dispatcher_add_view(
+        app->view_dispatcher, KeyCopierViewSaved, popup_get_view(app->popup_saved));
+
     app->notifications = furi_record_open(RECORD_NOTIFICATION);
 
 #ifdef BACKLIGHT_ON
@@ -727,6 +789,8 @@ static void key_copier_app_free(KeyCopierApp* app) {
     main_menu_free(app->main_menu);
     view_dispatcher_remove_view(app->view_dispatcher, KeyCopierViewFormatMenu);
     format_menu_free(app->format_menu);
+    view_dispatcher_remove_view(app->view_dispatcher, KeyCopierViewSaved);
+    popup_free(app->popup_saved);
     view_dispatcher_free(app->view_dispatcher);
     furi_record_close(RECORD_GUI);
 

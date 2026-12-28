@@ -8,6 +8,7 @@
 #include <furi.h>
 #include <furi_hal.h>
 #include <gui/gui.h>
+#include <gui/modules/popup.h>
 #include <gui/modules/text_input.h>
 #include <gui/modules/variable_item_list.h>
 #include <gui/modules/widget.h>
@@ -23,8 +24,10 @@
 #define BACKLIGHT_ON              1
 #define KEY_COPIER_FILE_EXTENSION ".keycopy"
 #define INCHES_PER_PX             0.00978
+#define SAVED_POPUP_MS            1000
 
 typedef enum {
+    KeyCopierSubmenuIndexFind,
     KeyCopierSubmenuIndexMeasure,
     KeyCopierSubmenuIndexConfigure,
     KeyCopierSubmenuIndexSave,
@@ -43,7 +46,12 @@ typedef enum {
     KeyCopierViewAbout,
     KeyCopierViewQRCode,
     KeyCopierViewFormatMenu,
+    KeyCopierViewSaved,
 } KeyCopierView;
+
+typedef enum {
+    KeyCopierEventSavedDone,
+} KeyCopierEvent;
 
 typedef struct {
     ViewDispatcher* view_dispatcher;
@@ -65,6 +73,8 @@ typedef struct {
     DialogsApp* dialogs;
     FuriString* file_path;
     FormatMenu* format_menu;
+    Popup* popup_saved;
+    KeyCopierView measure_previous_view; // Where Back leads from the Measure screen
 } KeyCopierApp;
 
 typedef struct {
