@@ -232,6 +232,8 @@ static void key_copier_view_load_callback(void* context) {
             }
             free(model->depth);
             model->depth = malloc((model->format.pin_num + 1) * sizeof(uint8_t));
+            // The draw code reads one slot past the last pin on double-sided keys
+            model->depth[model->format.pin_num] = model->format.min_depth_ind;
             model->pin_slc = 1;
 
             for(int i = 0; i < model->format.pin_num; i++) {
