@@ -650,7 +650,7 @@ static KeyCopierApp* key_copier_app_alloc() {
         app->view_dispatcher, key_copier_custom_event_callback);
     app->dialogs = furi_record_open(RECORD_DIALOGS);
     app->file_path = furi_string_alloc();
-    app->main_menu = main_menu_alloc("Key Copier v1.5", key_copier_submenu_callback, app);
+    app->main_menu = main_menu_alloc("Key Copier v1.6", key_copier_submenu_callback, app);
     main_menu_add_item(app->main_menu, "Find My Key Format", KeyCopierSubmenuIndexFind);
     main_menu_add_item(app->main_menu, "Key Format:", KeyCopierSubmenuIndexConfigure);
     main_menu_add_item(app->main_menu, "Measure", KeyCopierSubmenuIndexMeasure);
@@ -708,7 +708,7 @@ static KeyCopierApp* key_copier_app_alloc() {
         0,
         128,
         64,
-        "Key Maker App 1.5\nAuthor: @Torron\n\nTo measure your key:\n\n1. Place "
+        "Key Maker App 1.6\nAuthor: @Torron\n\nTo measure your key:\n\n1. Place "
         "it on top of the screen.\n\n2. Use the contour to align your key.\n\n3. "
         "Adjust each pin's depth until they match. It's easier if you look with "
         "one eye closed.\n\nGithub: github.com/zinongli/KeyCopier \n\nSpecial "
