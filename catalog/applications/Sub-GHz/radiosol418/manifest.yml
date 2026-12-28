@@ -1,0 +1,14 @@
+sourcecode:
+  type: git
+  location:
+    origin: https://github.com/jmaxxz/RadioSol418.git
+    commit_sha: <hash>
+description: "@docs/catalog-description.md"
+changelog: "@docs/changelog.md"
+screenshots:
+  - docs/screenshots/catalog/02-remote.png
+  - docs/screenshots/catalog/01-main-menu.png
+  - docs/screenshots/catalog/03-house-actions.png
+  - docs/screenshots/catalog/04-discover-switches.png
+  - docs/screenshots/catalog/05-rx-decode.png
+  - docs/screenshots/catalog/06-export-remotes.png
