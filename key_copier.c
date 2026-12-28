@@ -209,6 +209,7 @@ static void key_copier_view_load_callback(void* context) {
     KeyCopierApp* app = (KeyCopierApp*)context;
     KeyCopierModel* model = view_get_model(app->view_measure);
     DialogsFileBrowserOptions browser_options;
+    KeyCopierView next_view = KeyCopierViewSubmenu;
     Storage* storage = furi_record_open(RECORD_STORAGE);
     storage_simply_mkdir(storage, STORAGE_APP_DATA_PATH_PREFIX);
     dialog_file_browser_set_basic_options(&browser_options, KEY_COPIER_FILE_EXTENSION, &I_icon);
@@ -247,14 +248,16 @@ static void key_copier_view_load_callback(void* context) {
             model->data_loaded = true;
             main_menu_set_value(
                 app->main_menu, KeyCopierSubmenuIndexConfigure, model->format.format_name);
-            // signal that the file was read successfully
+            // Show the key right away
+            app->measure_previous_view = KeyCopierViewSubmenu;
+            next_view = KeyCopierViewMeasure;
         } while(0);
         furi_string_free(depth_buffer);
         furi_string_free(format_buffer);
         flipper_format_free(flipper_format);
     }
     furi_record_close(RECORD_STORAGE);
-    view_dispatcher_switch_to_view(app->view_dispatcher, KeyCopierViewSubmenu);
+    view_dispatcher_switch_to_view(app->view_dispatcher, next_view);
 }
 
 static void key_copier_view_measure_draw_callback(Canvas* canvas, void* model) {
