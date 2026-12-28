@@ -6,7 +6,14 @@
 
 #include <string.h>
 
-enum { KindSilent, KindStop, KindVoiced, KindUnvoiced, KindRepeat, KindEof };
+enum {
+    KindSilent,
+    KindStop,
+    KindVoiced,
+    KindUnvoiced,
+    KindRepeat,
+    KindEof
+};
 
 typedef struct {
     uint8_t kind, e_code, p_code;
@@ -17,7 +24,8 @@ typedef struct {
 static bool get(const uint8_t* bits, uint32_t nbits, uint32_t* pos, uint32_t n, uint32_t* v) {
     if(*pos + n > nbits) return false;
     uint32_t x = 0;
-    for(uint32_t i = 0; i < n; i++) x = (x << 1) | (uint32_t)d6_bit(bits, *pos + i);
+    for(uint32_t i = 0; i < n; i++)
+        x = (x << 1) | (uint32_t)d6_bit(bits, *pos + i);
     *pos += n;
     *v = x;
     return true;
@@ -231,7 +239,8 @@ static uint32_t synth_run_ti(D6Synth* s, float* out, uint32_t n) {
             const float a = (float)((uint32_t)s->n * 128u / D6_SAMPLES_PER_FRAME) / 128.0f;
             s->e_w = s->e_cur + (s->e_new - s->e_cur) * a;
             s->per_w = s->per_cur + (s->per_new - s->per_cur) * a;
-            for(uint32_t i = 0; i < 10; i++) s->k_w[i] = s->k_cur[i] + (s->k_new[i] - s->k_cur[i]) * a;
+            for(uint32_t i = 0; i < 10; i++)
+                s->k_w[i] = s->k_cur[i] + (s->k_new[i] - s->k_cur[i]) * a;
         }
         float u = x * s->e_w;
         for(int i = 9; i >= 0; i--) {

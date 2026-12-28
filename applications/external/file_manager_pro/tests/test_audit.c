@@ -30,7 +30,8 @@ static void conflict(FmpApp* app, int choice, bool apply_all) {
 
 /* Starts a job and runs it until it rests in Running's next state (Done,
  * Error, Cancelled or Conflict). */
-static bool start_and_run(FmpApp* app, FmpJobKind kind, const char* dest, const char* a, const char* b) {
+static bool
+    start_and_run(FmpApp* app, FmpJobKind kind, const char* dest, const char* a, const char* b) {
     FmpPathList l;
     fmp_list_init(&l, FMP_JOB_ROOTS_MAX);
     if(a) fmp_list_push(&l, a);
@@ -45,7 +46,8 @@ static bool recycle_dir_empty(void) {
     return t_count_entries("/ext/.file_manager_pro/recycle") <= 0; /* -1: folder absent */
 }
 
-static bool start_only(FmpApp* app, FmpJobKind kind, const char* dest, const char* a, const char* b) {
+static bool
+    start_only(FmpApp* app, FmpJobKind kind, const char* dest, const char* a, const char* b) {
     FmpPathList l;
     fmp_list_init(&l, FMP_JOB_ROOTS_MAX);
     if(a) fmp_list_push(&l, a);
@@ -288,7 +290,8 @@ static void test_empty_bin_sweeps_orphans(void) {
 static void build_deep(char* out, size_t out_size, int nested) {
     /* "/ext/deep" with `nested` folders called "d" under it. */
     strcpy(out, "/ext/deep");
-    for(int i = 0; i < nested; i++) strcat(out, "/d");
+    for(int i = 0; i < nested; i++)
+        strcat(out, "/d");
 }
 
 static void test_deep_trees(void) {
@@ -435,7 +438,8 @@ static void test_cancel_move_delete_pass(void) {
     CHECK(start_only(app, FmpJobMove, "/ext/dst", "/ext/src/A", "/ext/src/B"));
     int guard = 0;
     /* Run until A's copy is complete and its source deletion has begun. */
-    while(app->job.state == FmpJobRunning && app->job.phase == 1 && guard++ < 100000) fmp_job_tick(app);
+    while(app->job.state == FmpJobRunning && app->job.phase == 1 && guard++ < 100000)
+        fmp_job_tick(app);
     CHECK_INT(app->job.state, FmpJobRunning);
     CHECK_INT(app->job.phase, 2);
     fmp_job_tick(app); /* pushes A's folder frame */
@@ -616,7 +620,8 @@ static void ui_search(FmpApp* app, const char* query) {
     app->search.form_index = 0;
     fake_ok(app);
     CHECK(fake_text_submit(app, query));
-    for(int i = 0; i < 6; i++) t_down(app);
+    for(int i = 0; i < 6; i++)
+        t_down(app);
     fake_ok(app);
     CHECK(t_ticks(app) > 0);
     EXPECT_SCREEN(app, FmpScreenResults);
@@ -768,7 +773,8 @@ static void test_top_clamped_after_remove(void) {
 
     t_menu(app, 6);
     EXPECT_SCREEN(app, FmpScreenFavorites);
-    for(int i = 0; i < 6; i++) t_down(app);
+    for(int i = 0; i < 6; i++)
+        t_down(app);
     CHECK_INT(app->fav_index, 6);
     CHECK_INT(app->fav_top, 1); /* 7 entries, 6 rows: last window 1..6 */
     /* Remove from the item menu until two entries are left. */
@@ -800,7 +806,8 @@ static void test_top_clamped_after_remove(void) {
     CHECK_INT(app->recent_count, 7);
     t_menu(app, 7);
     EXPECT_SCREEN(app, FmpScreenRecent);
-    for(int i = 0; i < 6; i++) t_down(app);
+    for(int i = 0; i < 6; i++)
+        t_down(app);
     CHECK_INT(app->recent_index, 6);
     CHECK_INT(app->recent_top, 1); /* 7 entries, 6 rows: last window 1..6 */
     for(int i = 0; i < 5; i++) {
@@ -836,7 +843,8 @@ static void test_text_find_wrapped_rows(void) {
     char text[768];
     size_t used = 0;
     used += (size_t)snprintf(text + used, sizeof(text) - used, "l1\nl2\nl3\nl4\nl5\n");
-    for(int i = 0; i < 11; i++) used += (size_t)snprintf(text + used, sizeof(text) - used, "0123456789");
+    for(int i = 0; i < 11; i++)
+        used += (size_t)snprintf(text + used, sizeof(text) - used, "0123456789");
     used += (size_t)snprintf(text + used, sizeof(text) - used, "needle\n");
     snprintf(text + used, sizeof(text) - used, "second needle here\n");
     t_put("/ext/view/wrap.txt", text);
@@ -859,7 +867,8 @@ static void test_text_find_wrapped_rows(void) {
      * columns and counted the page from the first row of the line). */
     used = 0;
     used += (size_t)snprintf(text + used, sizeof(text) - used, "a\nb\nc\nd\ne\n");
-    for(int i = 0; i < 5; i++) used += (size_t)snprintf(text + used, sizeof(text) - used, "0123456789abcdef");
+    for(int i = 0; i < 5; i++)
+        used += (size_t)snprintf(text + used, sizeof(text) - used, "0123456789abcdef");
     snprintf(text + used, sizeof(text) - used, "needle row\n");
     t_put("/ext/view/wrap16.txt", text);
     CHECK(fmp_text_open(app, "/ext/view/wrap16.txt"));
@@ -997,7 +1006,8 @@ static void test_persistence_full_lists(void) {
     app = t_app_new();
     CHECK_INT(app->recent_count, FMP_RECENT_MAX);
     /* Newest first: the last added entry is at index 0. */
-    for(int i = 0; i < FMP_RECENT_MAX; i++) CHECK_STR(app->recent[i].path, want_recent[FMP_RECENT_MAX - 1 - i]);
+    for(int i = 0; i < FMP_RECENT_MAX; i++)
+        CHECK_STR(app->recent[i].path, want_recent[FMP_RECENT_MAX - 1 - i]);
     CHECK(app->recent[0].when > 0);
 
     /* Quick shortcuts: 6 custom entries with full-length label, filter and path. */
@@ -1047,7 +1057,8 @@ static void test_persistence_full_lists(void) {
     char* junk = calloc(1, 6000);
     size_t used = 0;
     for(int i = 0; i < 6; i++) {
-        used += (size_t)snprintf(junk + used, 6000 - used, "%s\t%s/recent_entry_%02d.txt\n", giant, rdir, i);
+        used += (size_t)snprintf(
+            junk + used, 6000 - used, "%s\t%s/recent_entry_%02d.txt\n", giant, rdir, i);
     }
     size_t record_len = used / 6; /* > 269 = worst legal recent record */
     CHECK(record_len > 11 + FMP_PATH_MAX + 2);
@@ -1248,13 +1259,19 @@ static void test_case_only_rename(void) {
 
 /* ---- audit 10 #4/#5: recycle cursor survives reloads; newest 32 kept ------ */
 
-static void put_bin_entry(const char* entry, const char* original, uint32_t when, uint64_t size, int is_dir) {
+static void put_bin_entry(
+    const char* entry,
+    const char* original,
+    uint32_t when,
+    uint64_t size,
+    int is_dir) {
     char dir[300], meta[340], payload[340], text[400];
     snprintf(dir, sizeof(dir), "%s/%s", FMP_RECYCLE_DIR, entry);
     snprintf(meta, sizeof(meta), "%s/meta", dir);
     snprintf(payload, sizeof(payload), "%s/payload", dir);
     t_dir(dir);
-    snprintf(text, sizeof(text), "%s\n%u\n%u\n%d\n", original, (unsigned)when, (unsigned)size, is_dir);
+    snprintf(
+        text, sizeof(text), "%s\n%u\n%u\n%d\n", original, (unsigned)when, (unsigned)size, is_dir);
     t_put(meta, text);
     t_put(payload, "x");
 }
@@ -1300,7 +1317,7 @@ static void test_recycle_cursor_and_newest32(void) {
     CHECK_INT(app->recycle.cursor, 10);
     CHECK_INT(app->recycle.top, 5);
     /* Cursor past the end (bin shrank on the card) clamps to the last row. */
-    wipe_path(FMP_RECYCLE_DIR "/" );
+    wipe_path(FMP_RECYCLE_DIR "/");
     fmp_recycle_load(app);
     CHECK_INT(app->recycle.count, 0);
     CHECK_INT(app->recycle.cursor, 0);
@@ -1331,7 +1348,8 @@ static void test_recycle_cursor_and_newest32(void) {
     CHECK_STR(app->recycle.items[0].entry, "00000000-0027"); /* 39, the newest */
     CHECK_STR(app->recycle.items[31].entry, "00000000-0008"); /* i = 8, the oldest kept */
     uint64_t want_total = 0;
-    for(int i = 8; i < 40; i++) want_total += (uint64_t)(100 + i);
+    for(int i = 8; i < 40; i++)
+        want_total += (uint64_t)(100 + i);
     CHECK(app->recycle.total == want_total);
     /* Cursor/scroll still clamp safely inside the 32 kept rows. */
     app->recycle.cursor = 31;
@@ -1423,7 +1441,8 @@ static void test_long_extension_buckets(void) {
     FmpApp* app = t_app_new();
     CHECK(fmp_storage_start(app));
     int ticks = 0;
-    while(app->storage_scan.phase == 1 && ticks++ < 100000) fmp_storage_tick(app);
+    while(app->storage_scan.phase == 1 && ticks++ < 100000)
+        fmp_storage_tick(app);
     FmpStorageState* st = &app->storage_scan;
     CHECK_INT(st->phase, 2);
     CHECK_INT(st->scan_files, 6);
@@ -1475,7 +1494,8 @@ static void test_storage_top8_by_size(void) {
     FmpApp* app = t_app_new();
     CHECK(fmp_storage_start(app));
     int ticks = 0;
-    while(app->storage_scan.phase == 1 && ticks++ < 100000) fmp_storage_tick(app);
+    while(app->storage_scan.phase == 1 && ticks++ < 100000)
+        fmp_storage_tick(app);
     FmpStorageState* st = &app->storage_scan;
     CHECK_INT(st->phase, 2);
     CHECK_INT(st->scan_files, 10);
@@ -1503,12 +1523,14 @@ static void test_storage_top8_by_size(void) {
     t_putn("/ext/zz_huge/data.bin", 5000, 99); /* found last, bigger than all */
     CHECK(fmp_storage_start(app));
     ticks = 0;
-    while(app->storage_scan.phase == 1 && ticks++ < 100000) fmp_storage_tick(app);
+    while(app->storage_scan.phase == 1 && ticks++ < 100000)
+        fmp_storage_tick(app);
     CHECK_INT(st->phase, 2);
     CHECK_INT(st->folder_count, 8);
     CHECK_STR(st->folders[0].name, "zz_huge");
     CHECK(st->folders[0].size == 5000);
-    for(int i = 1; i < 8; i++) CHECK(st->folders[i].size == 100);
+    for(int i = 1; i < 8; i++)
+        CHECK(st->folders[i].size == 100);
     t_app_free(app);
 }
 

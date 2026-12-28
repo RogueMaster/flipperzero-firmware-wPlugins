@@ -64,7 +64,8 @@ void fmp_action_menu_open(
     app->action_index = 0;
     app->action_top = 0;
     app->action_count = count;
-    for(uint8_t i = 0; i < count; i++) app->action_ids[i] = ids[i];
+    for(uint8_t i = 0; i < count; i++)
+        app->action_ids[i] = ids[i];
     fmp_fit_text(title ? title : "", app->action_title, 20, 0);
     app->screen = FmpScreenActionMenu;
 }
@@ -91,7 +92,8 @@ void fmp_message_open(
 }
 
 static bool fmp_label_is_destructive(const char* ok) {
-    static const char* const DANGER[] = {"Delete", "Replace", "Discard", "Clear", "Empty", "Overwrite"};
+    static const char* const DANGER[] = {
+        "Delete", "Replace", "Discard", "Clear", "Empty", "Overwrite"};
     for(size_t i = 0; i < sizeof(DANGER) / sizeof(DANGER[0]); i++) {
         if(strcmp(ok, DANGER[i]) == 0) return true;
     }
@@ -315,7 +317,8 @@ void fmp_open_path(FmpApp* app, const char* path, FmpScreen return_screen) {
         return;
     }
     if(!fmp_path_exists(app, path)) {
-        fmp_message_open(app, return_screen, "Not Found", "This item is gone.", NULL, NULL, NULL, NULL);
+        fmp_message_open(
+            app, return_screen, "Not Found", "This item is gone.", NULL, NULL, NULL, NULL);
         return;
     }
     FmpFileType type = fmp_type_from_name(path, false);
@@ -335,7 +338,8 @@ void fmp_open_path(FmpApp* app, const char* path, FmpScreen return_screen) {
         app->screen = FmpScreenHex;
         return;
     }
-    fmp_message_open(app, return_screen, "Cannot Open", "Could not read file.", NULL, NULL, NULL, NULL);
+    fmp_message_open(
+        app, return_screen, "Cannot Open", "Could not read file.", NULL, NULL, NULL, NULL);
 }
 
 void fmp_open_in_folder(FmpApp* app, const char* path, FmpScreen origin) {
@@ -362,11 +366,13 @@ void fmp_open_in_folder(FmpApp* app, const char* path, FmpScreen origin) {
 
 static void fmp_start_paste_dest(FmpApp* app, const char* dest, FmpScreen ret) {
     if(!app->clip.count || app->clip_mode == FmpClipNone) {
-        fmp_message_open(app, ret, "Clipboard Empty", "Copy or cut first.", NULL, NULL, NULL, NULL);
+        fmp_message_open(
+            app, ret, "Clipboard Empty", "Copy or cut first.", NULL, NULL, NULL, NULL);
         return;
     }
     if(!dest || !fmp_path_is_dir(app, dest)) {
-        fmp_message_open(app, ret, "Folder Missing", "Open another folder", "then try again.", NULL, NULL, NULL);
+        fmp_message_open(
+            app, ret, "Folder Missing", "Open another folder", "then try again.", NULL, NULL, NULL);
         return;
     }
     FmpJobKind kind = (app->clip_mode == FmpClipCut) ? FmpJobMove : FmpJobCopy;
@@ -437,13 +443,24 @@ void fmp_ui_job_sync(FmpApp* app) {
     char l1[40], l2[128];
     uint32_t units = j->done_files;
     if(units > j->total_files) units = j->total_files;
-    if(j->kind == FmpJobDelete) snprintf(l1, sizeof(l1), "%lu files deleted", (unsigned long)units);
-    else snprintf(l1, sizeof(l1), "%lu of %lu files done", (unsigned long)units, (unsigned long)j->total_files);
-    if(j->skipped) snprintf(l2, sizeof(l2), "%lu skipped, %s", (unsigned long)j->skipped, ok ? "completed" : title);
-    else fmp_fit_text(j->message, l2, 20, 0);
+    if(j->kind == FmpJobDelete)
+        snprintf(l1, sizeof(l1), "%lu files deleted", (unsigned long)units);
+    else
+        snprintf(
+            l1,
+            sizeof(l1),
+            "%lu of %lu files done",
+            (unsigned long)units,
+            (unsigned long)j->total_files);
+    if(j->skipped)
+        snprintf(
+            l2, sizeof(l2), "%lu skipped, %s", (unsigned long)j->skipped, ok ? "completed" : title);
+    else
+        fmp_fit_text(j->message, l2, 20, 0);
     FmpScreen ret = (FmpScreen)j->return_screen;
     bool reload = j->return_reload != 0;
-    if(ret == FmpScreenProgress || ret == FmpScreenConflict || ret == FmpScreenMessage || ret == FmpScreenConfirm) {
+    if(ret == FmpScreenProgress || ret == FmpScreenConflict || ret == FmpScreenMessage ||
+       ret == FmpScreenConfirm) {
         ret = FmpScreenBrowse;
     }
     if(j->from_clipboard) {
@@ -474,7 +491,13 @@ static const char* fmp_results_cursor_path(FmpApp* app) {
     return s->results.items[s->cursor];
 }
 
-static void fmp_open_item_menu(FmpApp* app, uint8_t kind, FmpScreen ret, const char* path, bool is_dir, bool in_results) {
+static void fmp_open_item_menu(
+    FmpApp* app,
+    uint8_t kind,
+    FmpScreen ret,
+    const char* path,
+    bool is_dir,
+    bool in_results) {
     uint16_t ids[14];
     uint8_t n = 0;
     ids[n++] = FmpActOpen;
@@ -510,8 +533,10 @@ static void fmp_open_page_menu(FmpApp* app) {
     ids[n++] = FmpActRefresh;
     if(app->clip.count) ids[n++] = FmpActClipClear;
     char title[24];
-    if(app->browse.depth == 0 && strcmp(app->browse.path, "/ext") == 0) fmp_strlcpy(title, "SD Card", sizeof(title));
-    else fmp_fit_text(fmp_basename(app->browse.path), title, 20, 0);
+    if(app->browse.depth == 0 && strcmp(app->browse.path, "/ext") == 0)
+        fmp_strlcpy(title, "SD Card", sizeof(title));
+    else
+        fmp_fit_text(fmp_basename(app->browse.path), title, 20, 0);
     fmp_action_menu_open(app, FmpMenuBrowsePage, title, FmpScreenBrowse, ids, n);
 }
 
@@ -580,7 +605,12 @@ static void fmp_open_clipboard_menu(FmpApp* app) {
     }
     char title[40];
     if(app->clip.count) {
-        snprintf(title, sizeof(title), "%u %s", (unsigned)app->clip.count, app->clip_mode == FmpClipCut ? "cut" : "copied");
+        snprintf(
+            title,
+            sizeof(title),
+            "%u %s",
+            (unsigned)app->clip.count,
+            app->clip_mode == FmpClipCut ? "cut" : "copied");
     } else {
         fmp_strlcpy(title, "Clipboard", sizeof(title));
     }
@@ -593,7 +623,8 @@ static void fmp_open_clipboard_menu(FmpApp* app) {
 
 static void fmp_do_copy_cut(FmpApp* app, bool cut) {
     FmpScreen ret = (FmpScreen)app->action_return;
-    bool batch = app->select_active && (app->action_kind == FmpMenuBatch || app->action_kind == FmpMenuSelectExt);
+    bool batch = app->select_active &&
+                 (app->action_kind == FmpMenuBatch || app->action_kind == FmpMenuSelectExt);
     FmpPathList tmp;
     const FmpPathList* src = NULL;
     bool temp = false;
@@ -607,14 +638,23 @@ static void fmp_do_copy_cut(FmpApp* app, bool cut) {
     }
     if(!src->count) {
         if(temp) fmp_list_free(&tmp);
-        fmp_message_open(app, ret, "Nothing Selected", "Select items first.", NULL, NULL, NULL, NULL);
+        fmp_message_open(
+            app, ret, "Nothing Selected", "Select items first.", NULL, NULL, NULL, NULL);
         return;
     }
     uint16_t count = src->count;
     bool ok = fmp_clip_set(app, src, cut ? FmpClipCut : FmpClipCopy);
     if(temp) fmp_list_free(&tmp);
     if(!ok) {
-        fmp_message_open(app, ret, cut ? "Cannot Cut" : "Cannot Copy", "Some items are", "protected.", NULL, NULL, NULL);
+        fmp_message_open(
+            app,
+            ret,
+            cut ? "Cannot Cut" : "Cannot Copy",
+            "Some items are",
+            "protected.",
+            NULL,
+            NULL,
+            NULL);
         return;
     }
     char l1[25];
@@ -653,7 +693,8 @@ static void fmp_ask_delete_current(FmpApp* app, FmpScreen ret) {
     FmpPathList* paths = batch ? &app->selected : &app->pending_paths;
     if(batch) {
         if(app->selected.count == 0) {
-            fmp_message_open(app, ret, "Nothing Selected", "Select items first.", NULL, NULL, NULL, NULL);
+            fmp_message_open(
+                app, ret, "Nothing Selected", "Select items first.", NULL, NULL, NULL, NULL);
             return;
         }
     } else {
@@ -664,9 +705,12 @@ static void fmp_ask_delete_current(FmpApp* app, FmpScreen ret) {
     }
     app->pending_permanent = app->settings.recycle ? 0 : 1;
     char l1[25], l2[25];
-    if(paths->count == 1) fmp_fit_text(fmp_basename(paths->items[0]), l1, 20, 0);
-    else snprintf(l1, sizeof(l1), "%u selected items", (unsigned)paths->count);
-    fmp_strlcpy(l2, app->pending_permanent ? "Permanently deleted." : "Move to Recycle Bin?", sizeof(l2));
+    if(paths->count == 1)
+        fmp_fit_text(fmp_basename(paths->items[0]), l1, 20, 0);
+    else
+        snprintf(l1, sizeof(l1), "%u selected items", (unsigned)paths->count);
+    fmp_strlcpy(
+        l2, app->pending_permanent ? "Permanently deleted." : "Move to Recycle Bin?", sizeof(l2));
     bool is_batch = batch;
     if(app->settings.confirm_del) {
         fmp_confirm_open(
@@ -750,7 +794,8 @@ static void fmp_quick_activate(FmpApp* app) {
     s->query[0] = 0;
     s->form_index = 0;
     if(!fmp_search_start(app)) {
-        fmp_message_open(app, FmpScreenQuick, "Search Failed", "Out of memory.", NULL, NULL, NULL, NULL);
+        fmp_message_open(
+            app, FmpScreenQuick, "Search Failed", "Out of memory.", NULL, NULL, NULL, NULL);
         return;
     }
     app->screen = FmpScreenSearch;
@@ -770,7 +815,8 @@ static void fmp_start_search_from_form(FmpApp* app) {
     FmpSearchState* s = &app->search;
     if(s->active) fmp_search_cancel(app);
     if(!fmp_search_start(app)) {
-        fmp_message_open(app, FmpScreenSearch, "Search Failed", "Out of memory.", NULL, NULL, NULL, NULL);
+        fmp_message_open(
+            app, FmpScreenSearch, "Search Failed", "Out of memory.", NULL, NULL, NULL, NULL);
         return;
     }
     app->screen = FmpScreenSearch;
@@ -805,7 +851,17 @@ static void fmp_editor_request_exit(FmpApp* app) {
     if(e->buf && e->dirty) {
         char l1[25];
         fmp_fit_text(fmp_basename(e->path), l1, 20, 0);
-        fmp_confirm_open(app, FmpConfirmEditDiscard, "Discard Changes?", l1, "Unsaved edits", "will be lost.", NULL, "Discard", FmpScreenEditor, 0);
+        fmp_confirm_open(
+            app,
+            FmpConfirmEditDiscard,
+            "Discard Changes?",
+            l1,
+            "Unsaved edits",
+            "will be lost.",
+            NULL,
+            "Discard",
+            FmpScreenEditor,
+            0);
     } else {
         fmp_leave_editor(app);
     }
@@ -856,7 +912,8 @@ static void fmp_try_edit(FmpApp* app, const char* path, FmpScreen ret) {
         return;
     }
     if(!fmp_editor_load(app, path)) {
-        fmp_message_open(app, ret, "Cannot Edit", l1, "Too many lines.", "Max is 256 lines.", NULL, NULL);
+        fmp_message_open(
+            app, ret, "Cannot Edit", l1, "Too many lines.", "Max is 256 lines.", NULL, NULL);
         return;
     }
     e->top = 0;
@@ -873,8 +930,10 @@ static void fmp_dup_menu_open(FmpApp* app, uint8_t kind, FmpScreen ret) {
     ids[n++] = FmpActDupDelete;
     ids[n++] = FmpActDupResetSelection;
     char title[24];
-    if(kind == FmpMenuDupGroup) snprintf(title, sizeof(title), "Group %u", (unsigned)(app->dup.current_group + 1));
-    else snprintf(title, sizeof(title), "%u Groups", (unsigned)app->dup.group_count);
+    if(kind == FmpMenuDupGroup)
+        snprintf(title, sizeof(title), "Group %u", (unsigned)(app->dup.current_group + 1));
+    else
+        snprintf(title, sizeof(title), "%u Groups", (unsigned)app->dup.group_count);
     fmp_action_menu_open(app, kind, title, ret, ids, n);
 }
 
@@ -889,8 +948,17 @@ static void fmp_dup_do_trash(FmpApp* app, bool permanent) {
     }
     uint8_t count = fmp_op_dup_selected_count(&d->groups[d->current_group]);
     if(fmp_op_dup_trash(app, permanent, err, sizeof(err))) {
-        snprintf(l1, sizeof(l1), "%u copies %s", (unsigned)count, permanent ? "deleted" : "recycled");
-        fmp_message_open(app, ret, permanent ? "Deleted Forever" : "Moved to Recycle Bin", l1, "Original kept as", "a backup copy.", NULL, NULL);
+        snprintf(
+            l1, sizeof(l1), "%u copies %s", (unsigned)count, permanent ? "deleted" : "recycled");
+        fmp_message_open(
+            app,
+            ret,
+            permanent ? "Deleted Forever" : "Moved to Recycle Bin",
+            l1,
+            "Original kept as",
+            "a backup copy.",
+            NULL,
+            NULL);
     } else {
         fmp_message_open(app, ret, "Cannot Remove", err, NULL, NULL, NULL, NULL);
     }
@@ -905,22 +973,45 @@ static void fmp_dup_do_trash(FmpApp* app, bool permanent) {
  * stays put when Bluetooth or memory is not available. */
 static void fmp_receive_start(FmpApp* app, FmpScreen ret) {
     char dir[FMP_PATH_MAX];
-    if(app->browse.opened && app->browse.path[0]) fmp_strlcpy(dir, app->browse.path, sizeof(dir));
-    else fmp_strlcpy(dir, "/ext", sizeof(dir));
+    if(app->browse.opened && app->browse.path[0])
+        fmp_strlcpy(dir, app->browse.path, sizeof(dir));
+    else
+        fmp_strlcpy(dir, "/ext", sizeof(dir));
     if(!fmp_dir_accepts_new_entries(dir)) {
         fmp_message_open(
-            app, ret, "Receive from Phone", "Cannot save here.", "Open another folder.", NULL, NULL, NULL);
+            app,
+            ret,
+            "Receive from Phone",
+            "Cannot save here.",
+            "Open another folder.",
+            NULL,
+            NULL,
+            NULL);
         return;
     }
     if(!fmp_share_link_start(app)) {
         fmp_message_open(
-            app, ret, "Receive from Phone", "Bluetooth not ready.", "Nothing was saved.", NULL, NULL, NULL);
+            app,
+            ret,
+            "Receive from Phone",
+            "Bluetooth not ready.",
+            "Nothing was saved.",
+            NULL,
+            NULL,
+            NULL);
         return;
     }
     if(!fmp_share_begin_receive(app, dir, ret)) {
         fmp_share_link_stop(app);
         fmp_message_open(
-            app, ret, "Receive from Phone", "Out of memory.", "Nothing was saved.", NULL, NULL, NULL);
+            app,
+            ret,
+            "Receive from Phone",
+            "Out of memory.",
+            "Nothing was saved.",
+            NULL,
+            NULL,
+            NULL);
         return;
     }
     app->screen = FmpScreenSend;
@@ -943,7 +1034,8 @@ static void fmp_handle_action(FmpApp* app, uint16_t id) {
             FmpDupState* d = &app->dup;
             if(d->current_group < d->group_count) {
                 FmpDupGroup* g = &d->groups[d->current_group];
-                if(d->cursor < g->count) fmp_open_path(app, d->files[g->members[d->cursor]].path, FmpScreenDupGroup);
+                if(d->cursor < g->count)
+                    fmp_open_path(app, d->files[g->members[d->cursor]].path, FmpScreenDupGroup);
             }
         } else {
             fmp_open_path(app, app->action_path, (FmpScreen)app->action_return);
@@ -972,7 +1064,8 @@ static void fmp_handle_action(FmpApp* app, uint16_t id) {
 
     case FmpActPaste:
         if(app->action_kind == FmpMenuClipboard) {
-            const char* dest = (app->browse.opened && app->browse.path[0]) ? app->browse.path : "/ext";
+            const char* dest = (app->browse.opened && app->browse.path[0]) ? app->browse.path :
+                                                                             "/ext";
             fmp_start_paste_dest(app, dest, app->browse.opened ? FmpScreenBrowse : FmpScreenMenu);
         } else {
             fmp_start_paste(app);
@@ -991,7 +1084,13 @@ static void fmp_handle_action(FmpApp* app, uint16_t id) {
     }
 
     case FmpActRename:
-        fmp_input_open(app, FmpInputRename, "Rename to", fmp_basename(app->action_path), false, (FmpScreen)app->action_return);
+        fmp_input_open(
+            app,
+            FmpInputRename,
+            "Rename to",
+            fmp_basename(app->action_path),
+            false,
+            (FmpScreen)app->action_return);
         break;
 
     case FmpActDelete:
@@ -1012,7 +1111,10 @@ static void fmp_handle_action(FmpApp* app, uint16_t id) {
             if(d->current_group < d->group_count) {
                 FmpDupGroup* g = &d->groups[d->current_group];
                 if(d->cursor < g->count) {
-                    fmp_strlcpy(app->action_path, d->files[g->members[d->cursor]].path, sizeof(app->action_path));
+                    fmp_strlcpy(
+                        app->action_path,
+                        d->files[g->members[d->cursor]].path,
+                        sizeof(app->action_path));
                     fmp_do_info(app);
                 }
             }
@@ -1028,13 +1130,22 @@ static void fmp_handle_action(FmpApp* app, uint16_t id) {
     case FmpActAddQuick: {
         const char* path = app->action_path;
         if(app->action_kind == FmpMenuQuickItem) {
-            fmp_message_open(app, FmpScreenQuick, "Already a Shortcut", "Remove it first,", "then add it again.", NULL, NULL, NULL);
+            fmp_message_open(
+                app,
+                FmpScreenQuick,
+                "Already a Shortcut",
+                "Remove it first,",
+                "then add it again.",
+                NULL,
+                NULL,
+                NULL);
             break;
         }
         fmp_strlcpy(app->input_aux_path, path, sizeof(app->input_aux_path));
         char label[22];
         fmp_fit_text(fmp_basename(path), label, 20, 0);
-        fmp_input_open(app, FmpInputQuickLabel, "Shortcut label", label, false, (FmpScreen)app->action_return);
+        fmp_input_open(
+            app, FmpInputQuickLabel, "Shortcut label", label, false, (FmpScreen)app->action_return);
         break;
     }
 
@@ -1063,10 +1174,17 @@ static void fmp_handle_action(FmpApp* app, uint16_t id) {
     case FmpActSelectAll:
     case FmpActDeselectAll:
     case FmpActInvert:
-        if(id == FmpActSelectAll) fmp_op_select_all(app, 0);
-        else if(id == FmpActDeselectAll) fmp_op_select_all(app, 1);
-        else fmp_op_select_all(app, 2);
-        snprintf(app->action_title, sizeof(app->action_title), "%u Selected", (unsigned)app->selected.count);
+        if(id == FmpActSelectAll)
+            fmp_op_select_all(app, 0);
+        else if(id == FmpActDeselectAll)
+            fmp_op_select_all(app, 1);
+        else
+            fmp_op_select_all(app, 2);
+        snprintf(
+            app->action_title,
+            sizeof(app->action_title),
+            "%u Selected",
+            (unsigned)app->selected.count);
         break;
 
     case FmpActSelectExt:
@@ -1094,7 +1212,8 @@ static void fmp_handle_action(FmpApp* app, uint16_t id) {
         for(uint8_t i = 0; i < 7; i++)
             if(KEYS[i] == id) group = GROUPS[i];
         char err[64];
-        FmpScreen src = (app->select_source == FmpScreenResults) ? FmpScreenResults : FmpScreenBrowse;
+        FmpScreen src = (app->select_source == FmpScreenResults) ? FmpScreenResults :
+                                                                   FmpScreenBrowse;
         if(!fmp_op_select_ext(app, group, err, sizeof(err))) {
             app->screen = src;
             fmp_message_open(app, src, "Nothing Selected", err, NULL, NULL, NULL, NULL);
@@ -1105,7 +1224,13 @@ static void fmp_handle_action(FmpApp* app, uint16_t id) {
     }
 
     case FmpActSelectExtCustom:
-        fmp_input_open(app, FmpInputSelectExt, "Extensions (e.g. txt,png)", "", true, (FmpScreen)(app->select_source ? app->select_source : FmpScreenBrowse));
+        fmp_input_open(
+            app,
+            FmpInputSelectExt,
+            "Extensions (e.g. txt,png)",
+            "",
+            true,
+            (FmpScreen)(app->select_source ? app->select_source : FmpScreenBrowse));
         break;
 
     case FmpActSelectExit: {
@@ -1172,7 +1297,8 @@ static void fmp_handle_action(FmpApp* app, uint16_t id) {
         break;
 
     case FmpActSearchEditQuery:
-        fmp_input_open(app, FmpInputSearchQuery, "Search text", app->search.query, false, FmpScreenSearch);
+        fmp_input_open(
+            app, FmpInputSearchQuery, "Search text", app->search.query, false, FmpScreenSearch);
         break;
 
     case FmpActSearchEditFilters:
@@ -1230,14 +1356,24 @@ static void fmp_handle_action(FmpApp* app, uint16_t id) {
         FmpScreen ret = (FmpScreen)app->action_return;
         if(d->phase != 3 || d->current_group >= d->group_count) break;
         FmpDupGroup* g = &d->groups[d->current_group];
-        if(fmp_op_dup_selected_count(g) == 0 || g->selected_mask == (uint16_t)((1U << g->count) - 1U)) {
-            fmp_message_open(app, ret, "Invalid Selection", "Keep at least one", "copy unselected.", NULL, NULL, NULL);
+        if(fmp_op_dup_selected_count(g) == 0 ||
+           g->selected_mask == (uint16_t)((1U << g->count) - 1U)) {
+            fmp_message_open(
+                app,
+                ret,
+                "Invalid Selection",
+                "Keep at least one",
+                "copy unselected.",
+                NULL,
+                NULL,
+                NULL);
             break;
         }
         char l1[25], l2[25];
         snprintf(l1, sizeof(l1), "%u identical copies", (unsigned)fmp_op_dup_selected_count(g));
         fmp_strlcpy(l2, "Cannot be undone.", sizeof(l2));
-        fmp_confirm_open(app, FmpConfirmDupDelete, "Delete Permanently?", l1, l2, NULL, NULL, "Delete", ret, 0);
+        fmp_confirm_open(
+            app, FmpConfirmDupDelete, "Delete Permanently?", l1, l2, NULL, NULL, "Delete", ret, 0);
         break;
     }
 
@@ -1266,8 +1402,12 @@ static void fmp_handle_action(FmpApp* app, uint16_t id) {
                  * restore is the right thing, and its result must be shown. */
                 bool ok = fmp_op_restore_bin_item(app, idx, 0, err, sizeof(err));
                 app->screen = FmpScreenRecycle;
-                if(ok) fmp_message_open(app, FmpScreenRecycle, "Restored", l1, NULL, NULL, NULL, NULL);
-                else fmp_message_open(app, FmpScreenRecycle, "Restore Failed", err, NULL, NULL, NULL, NULL);
+                if(ok)
+                    fmp_message_open(
+                        app, FmpScreenRecycle, "Restored", l1, NULL, NULL, NULL, NULL);
+                else
+                    fmp_message_open(
+                        app, FmpScreenRecycle, "Restore Failed", err, NULL, NULL, NULL, NULL);
                 break;
             }
             if(fmp_path_is_dir(app, it->original) != (it->is_dir != 0)) {
@@ -1320,8 +1460,10 @@ static void fmp_handle_action(FmpApp* app, uint16_t id) {
         const char* a3 = NULL;
         if(kept) a2 = l2;
         if(failed) {
-            if(a2) a3 = l3;
-            else a2 = l3;
+            if(a2)
+                a3 = l3;
+            else
+                a2 = l3;
         }
         app->screen = FmpScreenRecycle;
         fmp_message_open(app, FmpScreenRecycle, "Restore Finished", l1, a2, a3, NULL, NULL);
@@ -1333,7 +1475,17 @@ static void fmp_handle_action(FmpApp* app, uint16_t id) {
         if(idx >= app->recycle.count) break;
         char l1[25];
         fmp_fit_text(fmp_basename(app->recycle.items[idx].original), l1, 20, 0);
-        fmp_confirm_open(app, FmpConfirmBinDelete, "Delete Forever?", l1, "Cannot be undone.", NULL, NULL, "Delete", FmpScreenRecycle, idx);
+        fmp_confirm_open(
+            app,
+            FmpConfirmBinDelete,
+            "Delete Forever?",
+            l1,
+            "Cannot be undone.",
+            NULL,
+            NULL,
+            "Delete",
+            FmpScreenRecycle,
+            idx);
         break;
     }
 
@@ -1355,20 +1507,31 @@ static void fmp_handle_action(FmpApp* app, uint16_t id) {
     case FmpActTextNext: {
         FmpTextState* t = &app->text;
         uint16_t pages = t->pages ? t->pages : 1;
-        if(id == FmpActTextPrev && t->page > 0) fmp_text_build_page(app, (uint16_t)(t->page - 1), true);
-        if(id == FmpActTextNext && t->page + 1 < pages) fmp_text_build_page(app, (uint16_t)(t->page + 1), true);
+        if(id == FmpActTextPrev && t->page > 0)
+            fmp_text_build_page(app, (uint16_t)(t->page - 1), true);
+        if(id == FmpActTextNext && t->page + 1 < pages)
+            fmp_text_build_page(app, (uint16_t)(t->page + 1), true);
         app->screen = FmpScreenText;
         break;
     }
 
     case FmpActTextFind:
-        fmp_input_open(app, FmpInputTextFind, "Find text", app->text.find_query, false, FmpScreenText);
+        fmp_input_open(
+            app, FmpInputTextFind, "Find text", app->text.find_query, false, FmpScreenText);
         break;
 
     case FmpActTextFindNext:
         app->screen = FmpScreenText;
         if(!app->text.has_find || !fmp_text_find(app, app->text.find_query, true)) {
-            fmp_message_open(app, FmpScreenText, "Not Found", "No more matches", "in the preview.", NULL, NULL, NULL);
+            fmp_message_open(
+                app,
+                FmpScreenText,
+                "Not Found",
+                "No more matches",
+                "in the preview.",
+                NULL,
+                NULL,
+                NULL);
         }
         break;
 
@@ -1407,7 +1570,15 @@ static void fmp_handle_action(FmpApp* app, uint16_t id) {
             /* The text input holds at most 511 characters. Opening a longer
              * line would silently cut it, and confirming the input would then
              * replace the whole line with the shorter text. Refuse instead. */
-            fmp_message_open(app, FmpScreenEditor, "Cannot Edit Line", "Line is too long.", NULL, NULL, NULL, NULL);
+            fmp_message_open(
+                app,
+                FmpScreenEditor,
+                "Cannot Edit Line",
+                "Line is too long.",
+                NULL,
+                NULL,
+                NULL,
+                NULL);
             break;
         }
         memcpy(initial, e->buf + e->line_off[e->cursor], len);
@@ -1423,7 +1594,15 @@ static void fmp_handle_action(FmpApp* app, uint16_t id) {
         FmpEditorState* e = &app->editor;
         app->screen = FmpScreenEditor;
         if(!fmp_op_editor_add_line(app, id == FmpActEditAddAfter)) {
-            fmp_message_open(app, FmpScreenEditor, "Cannot Insert", "Max is 8 KB or", "256 lines.", NULL, NULL, NULL);
+            fmp_message_open(
+                app,
+                FmpScreenEditor,
+                "Cannot Insert",
+                "Max is 8 KB or",
+                "256 lines.",
+                NULL,
+                NULL,
+                NULL);
         } else {
             if(e->top + FMP_ROWS <= e->cursor) e->top = (uint16_t)(e->cursor - FMP_ROWS + 1);
             if(e->cursor < e->top) e->top = e->cursor;
@@ -1436,7 +1615,8 @@ static void fmp_handle_action(FmpApp* app, uint16_t id) {
         app->screen = FmpScreenEditor;
         if(fmp_op_editor_delete_line(app)) {
             if(e->cursor < e->top) e->top = e->cursor;
-            if(e->top + FMP_ROWS > e->line_count) e->top = (e->line_count > FMP_ROWS) ? (uint16_t)(e->line_count - FMP_ROWS) : 0;
+            if(e->top + FMP_ROWS > e->line_count)
+                e->top = (e->line_count > FMP_ROWS) ? (uint16_t)(e->line_count - FMP_ROWS) : 0;
         }
         break;
     }
@@ -1446,14 +1626,17 @@ static void fmp_handle_action(FmpApp* app, uint16_t id) {
         app->screen = FmpScreenEditor;
         if(!e->buf) break;
         if(!e->dirty) {
-            fmp_message_open(app, FmpScreenEditor, "No Changes", "Nothing to save.", NULL, NULL, NULL, NULL);
+            fmp_message_open(
+                app, FmpScreenEditor, "No Changes", "Nothing to save.", NULL, NULL, NULL, NULL);
             break;
         }
         char l1[25], l2[25], l3[25];
         fmp_fit_text(fmp_basename(e->path), l1, 20, 0);
-        snprintf(l2, sizeof(l2), "%u bytes, %u lines", (unsigned)e->buf_len, (unsigned)e->line_count);
+        snprintf(
+            l2, sizeof(l2), "%u bytes, %u lines", (unsigned)e->buf_len, (unsigned)e->line_count);
         fmp_strlcpy(l3, e->backup ? "Save with .bak copy?" : "Save without .bak?", sizeof(l3));
-        fmp_confirm_open(app, FmpConfirmEditSave, "Save Changes?", l1, l2, l3, NULL, "Save", FmpScreenEditor, 0);
+        fmp_confirm_open(
+            app, FmpConfirmEditSave, "Save Changes?", l1, l2, l3, NULL, "Save", FmpScreenEditor, 0);
         break;
     }
 
@@ -1461,7 +1644,15 @@ static void fmp_handle_action(FmpApp* app, uint16_t id) {
         app->editor.backup = !app->editor.backup;
         app->screen = FmpScreenEditor;
         /* Message lines are limited to 20 characters on the 128x64 screen. */
-        fmp_message_open(app, FmpScreenEditor, ".bak Backup", app->editor.backup ? "A .bak copy is kept." : "No .bak copy saved.", NULL, NULL, NULL, NULL);
+        fmp_message_open(
+            app,
+            FmpScreenEditor,
+            ".bak Backup",
+            app->editor.backup ? "A .bak copy is kept." : "No .bak copy saved.",
+            NULL,
+            NULL,
+            NULL,
+            NULL);
         break;
 
     case FmpActEditExit:
@@ -1482,11 +1673,31 @@ static void fmp_handle_action(FmpApp* app, uint16_t id) {
         break;
 
     case FmpActRecentClear:
-        fmp_confirm_open(app, FmpConfirmRecentClear, "Clear Recent List?", "All recent entries", "will be removed.", NULL, NULL, "Clear", FmpScreenRecent, 0);
+        fmp_confirm_open(
+            app,
+            FmpConfirmRecentClear,
+            "Clear Recent List?",
+            "All recent entries",
+            "will be removed.",
+            NULL,
+            NULL,
+            "Clear",
+            FmpScreenRecent,
+            0);
         break;
 
     case FmpActHistoryClear:
-        fmp_confirm_open(app, FmpConfirmHistoryClear, "Clear History?", "All records will", "be removed.", NULL, NULL, "Clear", FmpScreenHistory, 0);
+        fmp_confirm_open(
+            app,
+            FmpConfirmHistoryClear,
+            "Clear History?",
+            "All records will",
+            "be removed.",
+            NULL,
+            NULL,
+            "Clear",
+            FmpScreenHistory,
+            0);
         break;
 
     case FmpActHistoryDetails: {
@@ -1630,15 +1841,18 @@ static bool fmp_in_browse(FmpApp* app, InputEvent* event) {
             fmp_op_selection_clear(app);
             return true;
         }
-        if(b->depth > 0) fmp_browse_parent(app);
-        else fmp_browse_leave(app);
+        if(b->depth > 0)
+            fmp_browse_parent(app);
+        else
+            fmp_browse_leave(app);
         return true;
     case InputKeyRight:
         if(event->type == InputTypeShort && b->opened && b->cursor < b->cache.count &&
            (b->cache.items[b->cursor].flags & FSF_DIRECTORY)) {
             if(app->select_active) {
                 char full[FMP_PATH_MAX];
-                if(fmp_browse_cursor_path(app, full, sizeof(full))) fmp_op_toggle_selection(app, full);
+                if(fmp_browse_cursor_path(app, full, sizeof(full)))
+                    fmp_op_toggle_selection(app, full);
             } else {
                 fmp_browse_enter_dir(app, b->cursor, true);
             }
@@ -1656,7 +1870,8 @@ static bool fmp_in_browse(FmpApp* app, InputEvent* event) {
                 char full[FMP_PATH_MAX];
                 if(fmp_browse_cursor_path(app, full, sizeof(full))) {
                     bool is_dir = (b->cache.items[b->cursor].flags & FSF_DIRECTORY) != 0;
-                    fmp_open_item_menu(app, FmpMenuBrowseItem, FmpScreenBrowse, full, is_dir, false);
+                    fmp_open_item_menu(
+                        app, FmpMenuBrowseItem, FmpScreenBrowse, full, is_dir, false);
                 }
             }
             return true;
@@ -1686,8 +1901,10 @@ static bool fmp_in_browse(FmpApp* app, InputEvent* event) {
             fmp_op_selection_clear(app);
             return true;
         }
-        if(b->depth > 0) fmp_browse_parent(app);
-        else fmp_browse_leave(app);
+        if(b->depth > 0)
+            fmp_browse_parent(app);
+        else
+            fmp_browse_leave(app);
         return true;
     default:
         return true;
@@ -1698,11 +1915,13 @@ static bool fmp_in_action(FmpApp* app, InputEvent* event) {
     switch(event->key) {
     case InputKeyUp:
         if(FMP_EV_TAP(event))
-            fmp_move8_rows(&app->action_index, &app->action_top, app->action_count, -1, FMP_MENU_ROWS);
+            fmp_move8_rows(
+                &app->action_index, &app->action_top, app->action_count, -1, FMP_MENU_ROWS);
         return true;
     case InputKeyDown:
         if(FMP_EV_TAP(event))
-            fmp_move8_rows(&app->action_index, &app->action_top, app->action_count, 1, FMP_MENU_ROWS);
+            fmp_move8_rows(
+                &app->action_index, &app->action_top, app->action_count, 1, FMP_MENU_ROWS);
         return true;
     case InputKeyOk:
         if(event->type == InputTypeShort && app->action_index < app->action_count) {
@@ -1737,7 +1956,8 @@ static void fmp_confirm_ok(FmpApp* app) {
     case FmpConfirmBinDelete: {
         app->screen = FmpScreenRecycle;
         if(fmp_op_delete_bin_item(app, c->arg, err, sizeof(err))) {
-            fmp_message_open(app, FmpScreenRecycle, "Deleted Forever", NULL, NULL, NULL, NULL, NULL);
+            fmp_message_open(
+                app, FmpScreenRecycle, "Deleted Forever", NULL, NULL, NULL, NULL, NULL);
         } else {
             fmp_message_open(app, FmpScreenRecycle, "Delete Failed", err, NULL, NULL, NULL, NULL);
         }
@@ -1776,7 +1996,8 @@ static void fmp_confirm_ok(FmpApp* app) {
     case FmpConfirmEditSave: {
         app->screen = FmpScreenEditor;
         if(fmp_op_save_editor(app, err, sizeof(err))) {
-            fmp_message_open(app, FmpScreenEditor, "Saved", "Saved to SD card.", NULL, NULL, NULL, NULL);
+            fmp_message_open(
+                app, FmpScreenEditor, "Saved", "Saved to SD card.", NULL, NULL, NULL, NULL);
         } else {
             fmp_message_open(app, FmpScreenEditor, "Save Failed", err, NULL, NULL, NULL, NULL);
         }
@@ -1818,7 +2039,15 @@ static void fmp_confirm_ok(FmpApp* app) {
             char l1[25];
             if(fmp_op_dup_trash(app, true, err, sizeof(err))) {
                 snprintf(l1, sizeof(l1), "%u copies deleted", (unsigned)count);
-                fmp_message_open(app, back, "Deleted Forever", l1, "Original kept as", "a backup copy.", NULL, NULL);
+                fmp_message_open(
+                    app,
+                    back,
+                    "Deleted Forever",
+                    l1,
+                    "Original kept as",
+                    "a backup copy.",
+                    NULL,
+                    NULL);
             } else {
                 fmp_message_open(app, back, "Delete Failed", err, NULL, NULL, NULL, NULL);
             }
@@ -1841,8 +2070,10 @@ static bool fmp_in_confirm(FmpApp* app, InputEvent* event) {
         return true;
     case InputKeyOk:
         if(event->type == InputTypeShort) {
-            if(s->selected == 0) fmp_confirm_ok(app);
-            else fmp_go_back(app);
+            if(s->selected == 0)
+                fmp_confirm_ok(app);
+            else
+                fmp_go_back(app);
         }
         return true;
     case InputKeyBack:
@@ -1887,7 +2118,8 @@ static void fmp_search_form_change(FmpApp* app, uint8_t row, int dir) {
 static bool fmp_in_search(FmpApp* app, InputEvent* event) {
     FmpSearchState* s = &app->search;
     if(s->active) {
-        if((event->key == InputKeyBack) && (event->type == InputTypeShort || event->type == InputTypeLong)) {
+        if((event->key == InputKeyBack) &&
+           (event->type == InputTypeShort || event->type == InputTypeLong)) {
             fmp_search_cancel(app);
             s->cursor = 0;
             s->top = 0;
@@ -1912,7 +2144,8 @@ static bool fmp_in_search(FmpApp* app, InputEvent* event) {
         if(event->type != InputTypeShort) return true;
         switch(s->form_index) {
         case 0:
-            fmp_input_open(app, FmpInputSearchQuery, "Search text", s->query, false, FmpScreenSearch);
+            fmp_input_open(
+                app, FmpInputSearchQuery, "Search text", s->query, false, FmpScreenSearch);
             break;
         case 6:
             fmp_start_search_from_form(app);
@@ -1951,8 +2184,10 @@ static bool fmp_in_results(FmpApp* app, InputEvent* event) {
     case InputKeyOk: {
         const char* path = fmp_results_cursor_path(app);
         if(event->type == InputTypeLong) {
-            if(app->select_active) fmp_open_batch_menu(app);
-            else fmp_open_results_page_menu(app);
+            if(app->select_active)
+                fmp_open_batch_menu(app);
+            else
+                fmp_open_results_page_menu(app);
             return true;
         }
         if(event->type != InputTypeShort) return true;
@@ -1961,7 +2196,8 @@ static bool fmp_in_results(FmpApp* app, InputEvent* event) {
             fmp_op_toggle_selection(app, path);
             fmp_feedback(app, false);
         } else {
-            fmp_open_item_menu(app, FmpMenuResultsItem, FmpScreenResults, path, fmp_path_is_dir(app, path), true);
+            fmp_open_item_menu(
+                app, FmpMenuResultsItem, FmpScreenResults, path, fmp_path_is_dir(app, path), true);
         }
         return true;
     }
@@ -1980,7 +2216,8 @@ static bool fmp_in_results(FmpApp* app, InputEvent* event) {
 static bool fmp_in_storage(FmpApp* app, InputEvent* event) {
     FmpStorageState* st = &app->storage_scan;
     if(st->phase == 1) {
-        if(event->key == InputKeyBack && (event->type == InputTypeShort || event->type == InputTypeLong)) {
+        if(event->key == InputKeyBack &&
+           (event->type == InputTypeShort || event->type == InputTypeLong)) {
             fmp_storage_cancel(app);
         }
         return true;
@@ -1998,7 +2235,8 @@ static bool fmp_in_storage(FmpApp* app, InputEvent* event) {
             fmp_storage_start(app);
             app->screen = FmpScreenStorage;
         } else if(st->phase == 2) {
-            static const uint16_t IDS[4] = {FmpActStorageLargest, FmpActStorageFolders, FmpActStorageExts, FmpActStorageRescan};
+            static const uint16_t IDS[4] = {
+                FmpActStorageLargest, FmpActStorageFolders, FmpActStorageExts, FmpActStorageRescan};
             fmp_action_menu_open(app, FmpMenuStorageDetails, "Storage", FmpScreenStorage, IDS, 4);
         }
         return true;
@@ -2017,9 +2255,12 @@ static bool fmp_in_storage(FmpApp* app, InputEvent* event) {
 static bool fmp_in_storage_list(FmpApp* app, InputEvent* event) {
     FmpStorageState* st = &app->storage_scan;
     uint16_t count = 0;
-    if(app->screen == FmpScreenLargest) count = st->largest_count;
-    else if(app->screen == FmpScreenStorageFolders) count = st->folder_count;
-    else count = st->ext_count;
+    if(app->screen == FmpScreenLargest)
+        count = st->largest_count;
+    else if(app->screen == FmpScreenStorageFolders)
+        count = st->folder_count;
+    else
+        count = st->ext_count;
     switch(event->key) {
     case InputKeyUp:
         if(FMP_EV_TAP(event)) fmp_move16(&st->cursor, &st->top, count, -1);
@@ -2028,9 +2269,17 @@ static bool fmp_in_storage_list(FmpApp* app, InputEvent* event) {
         if(FMP_EV_TAP(event)) fmp_move16(&st->cursor, &st->top, count, 1);
         return true;
     case InputKeyOk:
-        if(app->screen == FmpScreenLargest && event->type == InputTypeShort && st->cursor < st->largest_count) {
-            uint16_t ids[6] = {FmpActOpen, FmpActOpenFolder, FmpActCopy, FmpActCut, FmpActInfo, FmpActAddFav};
-            fmp_action_menu_open(app, FmpMenuLargestItem, fmp_basename(st->largest[st->cursor].path), FmpScreenLargest, ids, 6);
+        if(app->screen == FmpScreenLargest && event->type == InputTypeShort &&
+           st->cursor < st->largest_count) {
+            uint16_t ids[6] = {
+                FmpActOpen, FmpActOpenFolder, FmpActCopy, FmpActCut, FmpActInfo, FmpActAddFav};
+            fmp_action_menu_open(
+                app,
+                FmpMenuLargestItem,
+                fmp_basename(st->largest[st->cursor].path),
+                FmpScreenLargest,
+                ids,
+                6);
             fmp_strlcpy(app->action_path, st->largest[st->cursor].path, sizeof(app->action_path));
             app->action_path_is_dir = 0;
         }
@@ -2048,7 +2297,8 @@ static bool fmp_in_storage_list(FmpApp* app, InputEvent* event) {
 static bool fmp_in_dupstats(FmpApp* app, InputEvent* event) {
     FmpDupState* d = &app->dup;
     if(d->phase == 1 || d->phase == 2) {
-        if(event->key == InputKeyBack && (event->type == InputTypeShort || event->type == InputTypeLong)) {
+        if(event->key == InputKeyBack &&
+           (event->type == InputTypeShort || event->type == InputTypeLong)) {
             fmp_dup_cancel(app);
         }
         return true;
@@ -2121,7 +2371,15 @@ static bool fmp_in_dupgroup(FmpApp* app, InputEvent* event) {
             fmp_dup_menu_open(app, FmpMenuDupGroup, FmpScreenDupGroup);
         } else if(event->type == InputTypeShort && d->cursor < g->count) {
             if(g->verified != 1) {
-                fmp_message_open(app, FmpScreenDupGroup, "Not Verified", "These files differ.", NULL, NULL, NULL, NULL);
+                fmp_message_open(
+                    app,
+                    FmpScreenDupGroup,
+                    "Not Verified",
+                    "These files differ.",
+                    NULL,
+                    NULL,
+                    NULL,
+                    NULL);
                 break;
             }
             g->selected_mask ^= (uint16_t)(1U << d->cursor);
@@ -2150,7 +2408,8 @@ static bool fmp_in_recycle(FmpApp* app, InputEvent* event) {
         if(event->type == InputTypeLong) {
             if(r->count) {
                 static const uint16_t IDS[2] = {FmpActRestoreAll, FmpActEmptyBin};
-                fmp_action_menu_open(app, FmpMenuRecyclePage, "Recycle Bin", FmpScreenRecycle, IDS, 2);
+                fmp_action_menu_open(
+                    app, FmpMenuRecyclePage, "Recycle Bin", FmpScreenRecycle, IDS, 2);
             }
         } else if(event->type == InputTypeShort && r->count && r->cursor < r->count) {
             uint16_t ids[6];
@@ -2158,10 +2417,17 @@ static bool fmp_in_recycle(FmpApp* app, InputEvent* event) {
             ids[n++] = FmpActRestore;
             ids[n++] = FmpActRestoreKeep;
             if(fmp_path_exists(app, r->items[r->cursor].original) &&
-               fmp_path_is_dir(app, r->items[r->cursor].original) == (r->items[r->cursor].is_dir != 0))
+               fmp_path_is_dir(app, r->items[r->cursor].original) ==
+                   (r->items[r->cursor].is_dir != 0))
                 ids[n++] = FmpActRestoreReplace;
             ids[n++] = FmpActDeleteForever;
-            fmp_action_menu_open(app, FmpMenuRecycleItem, fmp_basename(r->items[r->cursor].original), FmpScreenRecycle, ids, n);
+            fmp_action_menu_open(
+                app,
+                FmpMenuRecycleItem,
+                fmp_basename(r->items[r->cursor].original),
+                FmpScreenRecycle,
+                ids,
+                n);
         }
         return true;
     case InputKeyBack:
@@ -2222,7 +2488,8 @@ static bool fmp_in_text(FmpApp* app, InputEvent* event) {
         }
         return true;
     case InputKeyOk:
-        if(event->type == InputTypeLong) fmp_text_menu_open(app);
+        if(event->type == InputTypeLong)
+            fmp_text_menu_open(app);
         else if(event->type == InputTypeShort) {
             if(t->page + 1 < pages) fmp_text_build_page(app, (uint16_t)(t->page + 1), true);
         }
@@ -2255,8 +2522,10 @@ static void fmp_hex_menu_open(FmpApp* app) {
 static bool fmp_in_hex(FmpApp* app, InputEvent* event) {
     FmpHexState* h = &app->hex;
     if(h->data_len == 0) {
-        if(event->key == InputKeyBack) fmp_go_back(app);
-        else if(event->key == InputKeyOk && event->type == InputTypeLong) fmp_hex_menu_open(app);
+        if(event->key == InputKeyBack)
+            fmp_go_back(app);
+        else if(event->key == InputKeyOk && event->type == InputTypeLong)
+            fmp_hex_menu_open(app);
         return true;
     }
     uint8_t last = (uint8_t)(h->data_len - 1);
@@ -2294,8 +2563,10 @@ static bool fmp_in_hex(FmpApp* app, InputEvent* event) {
         }
         return true;
     case InputKeyOk:
-        if(event->type == InputTypeLong) fmp_hex_menu_open(app);
-        else if(event->type == InputTypeShort) h->ascii = !h->ascii;
+        if(event->type == InputTypeLong)
+            fmp_hex_menu_open(app);
+        else if(event->type == InputTypeShort)
+            h->ascii = !h->ascii;
         return true;
     case InputKeyBack:
         fmp_go_back(app);
@@ -2311,13 +2582,15 @@ static bool fmp_in_editor(FmpApp* app, InputEvent* event) {
     case InputKeyUp:
         if(FMP_EV_TAP(event)) {
             fmp_move16(&e->cursor, &e->top, e->line_count, -1);
-            if(e->top + FMP_ROWS > e->line_count) e->top = (e->line_count > FMP_ROWS) ? (uint16_t)(e->line_count - FMP_ROWS) : 0;
+            if(e->top + FMP_ROWS > e->line_count)
+                e->top = (e->line_count > FMP_ROWS) ? (uint16_t)(e->line_count - FMP_ROWS) : 0;
         }
         return true;
     case InputKeyDown:
         if(FMP_EV_TAP(event)) {
             fmp_move16(&e->cursor, &e->top, e->line_count, 1);
-            if(e->top + FMP_ROWS > e->line_count) e->top = (e->line_count > FMP_ROWS) ? (uint16_t)(e->line_count - FMP_ROWS) : 0;
+            if(e->top + FMP_ROWS > e->line_count)
+                e->top = (e->line_count > FMP_ROWS) ? (uint16_t)(e->line_count - FMP_ROWS) : 0;
         }
         return true;
     case InputKeyOk:
@@ -2355,8 +2628,10 @@ static bool fmp_in_favorites(FmpApp* app, InputEvent* event) {
             fmp_fav_activate(app);
         } else if(event->type == InputTypeLong) {
             static const uint16_t IDS[3] = {FmpActOpen, FmpActInfo, FmpActFavRemove};
-            fmp_action_menu_open(app, FmpMenuFavItem, app->favs[app->fav_index].label, FmpScreenFavorites, IDS, 3);
-            fmp_strlcpy(app->action_path, app->favs[app->fav_index].path, sizeof(app->action_path));
+            fmp_action_menu_open(
+                app, FmpMenuFavItem, app->favs[app->fav_index].label, FmpScreenFavorites, IDS, 3);
+            fmp_strlcpy(
+                app->action_path, app->favs[app->fav_index].path, sizeof(app->action_path));
             app->action_path_is_dir = app->favs[app->fav_index].is_dir;
         }
         return true;
@@ -2371,10 +2646,12 @@ static bool fmp_in_favorites(FmpApp* app, InputEvent* event) {
 static bool fmp_in_recent(FmpApp* app, InputEvent* event) {
     switch(event->key) {
     case InputKeyUp:
-        if(FMP_EV_TAP(event)) fmp_move8(&app->recent_index, &app->recent_top, app->recent_count, -1);
+        if(FMP_EV_TAP(event))
+            fmp_move8(&app->recent_index, &app->recent_top, app->recent_count, -1);
         return true;
     case InputKeyDown:
-        if(FMP_EV_TAP(event)) fmp_move8(&app->recent_index, &app->recent_top, app->recent_count, 1);
+        if(FMP_EV_TAP(event))
+            fmp_move8(&app->recent_index, &app->recent_top, app->recent_count, 1);
         return true;
     case InputKeyOk:
         if(app->recent_count == 0) return true;
@@ -2387,8 +2664,15 @@ static bool fmp_in_recent(FmpApp* app, InputEvent* event) {
             ids[n++] = FmpActInfo;
             ids[n++] = FmpActRecentRemove;
             ids[n++] = FmpActRecentClear;
-            fmp_action_menu_open(app, FmpMenuRecentItem, fmp_basename(app->recent[app->recent_index].path), FmpScreenRecent, ids, n);
-            fmp_strlcpy(app->action_path, app->recent[app->recent_index].path, sizeof(app->action_path));
+            fmp_action_menu_open(
+                app,
+                FmpMenuRecentItem,
+                fmp_basename(app->recent[app->recent_index].path),
+                FmpScreenRecent,
+                ids,
+                n);
+            fmp_strlcpy(
+                app->action_path, app->recent[app->recent_index].path, sizeof(app->action_path));
             app->action_path_is_dir = 0;
         }
         return true;
@@ -2403,10 +2687,12 @@ static bool fmp_in_recent(FmpApp* app, InputEvent* event) {
 static bool fmp_in_history(FmpApp* app, InputEvent* event) {
     switch(event->key) {
     case InputKeyUp:
-        if(FMP_EV_TAP(event)) fmp_move8(&app->history_index, &app->history_top, app->history_count, -1);
+        if(FMP_EV_TAP(event))
+            fmp_move8(&app->history_index, &app->history_top, app->history_count, -1);
         return true;
     case InputKeyDown:
-        if(FMP_EV_TAP(event)) fmp_move8(&app->history_index, &app->history_top, app->history_count, 1);
+        if(FMP_EV_TAP(event))
+            fmp_move8(&app->history_index, &app->history_top, app->history_count, 1);
         return true;
     case InputKeyOk:
         if(app->history_count == 0 || event->type == InputTypeRepeat) return true;
@@ -2429,16 +2715,35 @@ static void fmp_setting_change(FmpApp* app, uint8_t idx, int dir) {
     FmpSettings* s = &app->settings;
     (void)dir;
     switch(idx) {
-    case 0: s->hidden = !s->hidden; break;
-    case 1: s->sort_key = (uint8_t)((s->sort_key + 1) % FmpSortKeyCount); break;
-    case 2: s->sort_desc = !s->sort_desc; break;
-    case 3: s->recycle = !s->recycle; break;
-    case 4: s->confirm_del = !s->confirm_del; break;
-    case 5: s->history = !s->history; break;
-    case 6: s->recent = !s->recent; break;
-    case 7: s->backup = !s->backup; break;
-    case 8: s->vibro = !s->vibro; break;
-    default: break;
+    case 0:
+        s->hidden = !s->hidden;
+        break;
+    case 1:
+        s->sort_key = (uint8_t)((s->sort_key + 1) % FmpSortKeyCount);
+        break;
+    case 2:
+        s->sort_desc = !s->sort_desc;
+        break;
+    case 3:
+        s->recycle = !s->recycle;
+        break;
+    case 4:
+        s->confirm_del = !s->confirm_del;
+        break;
+    case 5:
+        s->history = !s->history;
+        break;
+    case 6:
+        s->recent = !s->recent;
+        break;
+    case 7:
+        s->backup = !s->backup;
+        break;
+    case 8:
+        s->vibro = !s->vibro;
+        break;
+    default:
+        break;
     }
     fmp_settings_save(app);
     if(idx <= 2 && app->browse.path[0]) fmp_browse_reload(app);
@@ -2476,11 +2781,13 @@ static bool fmp_in_about(FmpApp* app, InputEvent* event) {
         return true;
     case InputKeyRight:
     case InputKeyDown:
-        if(event->type == InputTypeShort && app->about_page + 1 < FMP_ABOUT_PAGES) app->about_page++;
+        if(event->type == InputTypeShort && app->about_page + 1 < FMP_ABOUT_PAGES)
+            app->about_page++;
         return true;
     case InputKeyOk:
     case InputKeyBack:
-        if(event->type == InputTypeShort || event->type == InputTypeLong) app->screen = FmpScreenMenu;
+        if(event->type == InputTypeShort || event->type == InputTypeLong)
+            app->screen = FmpScreenMenu;
         return true;
     default:
         return true;
@@ -2488,7 +2795,8 @@ static bool fmp_in_about(FmpApp* app, InputEvent* event) {
 }
 
 static bool fmp_in_progress(FmpApp* app, InputEvent* event) {
-    if(event->key == InputKeyBack && (event->type == InputTypeShort || event->type == InputTypeLong)) {
+    if(event->key == InputKeyBack &&
+       (event->type == InputTypeShort || event->type == InputTypeLong)) {
         fmp_job_cancel(app);
     }
     return true;
@@ -2533,7 +2841,8 @@ static bool fmp_in_conflict(FmpApp* app, InputEvent* event) {
     const uint8_t count = 5;
     switch(event->key) {
     case InputKeyUp:
-        if(FMP_EV_TAP(event)) app->conflict_index = (uint8_t)((app->conflict_index + count - 1) % count);
+        if(FMP_EV_TAP(event))
+            app->conflict_index = (uint8_t)((app->conflict_index + count - 1) % count);
         return true;
     case InputKeyDown:
         if(FMP_EV_TAP(event)) app->conflict_index = (uint8_t)((app->conflict_index + 1) % count);
@@ -2572,7 +2881,17 @@ static bool fmp_in_conflict(FmpApp* app, InputEvent* event) {
             const char* l2 = (j->pending == 2) ? "Folders are merged." : "File is replaced";
             const char* l3 = (j->pending == 2) ? "Files that clash" : "only after the new";
             const char* l4 = (j->pending == 2) ? "ask separately." : "copy is verified.";
-            fmp_confirm_open(app, FmpConfirmConflictReplace, "Replace Existing?", l1, l2, l3, l4, "Replace", FmpScreenConflict, 0);
+            fmp_confirm_open(
+                app,
+                FmpConfirmConflictReplace,
+                "Replace Existing?",
+                l1,
+                l2,
+                l3,
+                l4,
+                "Replace",
+                FmpScreenConflict,
+                0);
             break;
         }
         case 3:
@@ -2597,34 +2916,86 @@ bool fmp_ui_input(FmpApp* app, InputEvent* event) {
     if(app->input_active) return false;
     bool handled = true;
     switch(app->screen) {
-    case FmpScreenMenu: handled = fmp_in_menu(app, event); break;
-    case FmpScreenBrowse: handled = fmp_in_browse(app, event); break;
-    case FmpScreenActionMenu: handled = fmp_in_action(app, event); break;
-    case FmpScreenConfirm: handled = fmp_in_confirm(app, event); break;
-    case FmpScreenMessage: handled = fmp_in_message(app, event); break;
-    case FmpScreenQuick: handled = fmp_in_quick(app, event); break;
-    case FmpScreenSearch: handled = fmp_in_search(app, event); break;
-    case FmpScreenResults: handled = fmp_in_results(app, event); break;
-    case FmpScreenStorage: handled = fmp_in_storage(app, event); break;
+    case FmpScreenMenu:
+        handled = fmp_in_menu(app, event);
+        break;
+    case FmpScreenBrowse:
+        handled = fmp_in_browse(app, event);
+        break;
+    case FmpScreenActionMenu:
+        handled = fmp_in_action(app, event);
+        break;
+    case FmpScreenConfirm:
+        handled = fmp_in_confirm(app, event);
+        break;
+    case FmpScreenMessage:
+        handled = fmp_in_message(app, event);
+        break;
+    case FmpScreenQuick:
+        handled = fmp_in_quick(app, event);
+        break;
+    case FmpScreenSearch:
+        handled = fmp_in_search(app, event);
+        break;
+    case FmpScreenResults:
+        handled = fmp_in_results(app, event);
+        break;
+    case FmpScreenStorage:
+        handled = fmp_in_storage(app, event);
+        break;
     case FmpScreenStorageFolders:
     case FmpScreenStorageExts:
-    case FmpScreenLargest: handled = fmp_in_storage_list(app, event); break;
-    case FmpScreenDupStats: handled = fmp_in_dupstats(app, event); break;
-    case FmpScreenDupGroup: handled = fmp_in_dupgroup(app, event); break;
-    case FmpScreenRecycle: handled = fmp_in_recycle(app, event); break;
-    case FmpScreenInfo: handled = fmp_in_info(app, event); break;
-    case FmpScreenText: handled = fmp_in_text(app, event); break;
-    case FmpScreenEditor: handled = fmp_in_editor(app, event); break;
-    case FmpScreenHex: handled = fmp_in_hex(app, event); break;
-    case FmpScreenFavorites: handled = fmp_in_favorites(app, event); break;
-    case FmpScreenRecent: handled = fmp_in_recent(app, event); break;
-    case FmpScreenHistory: handled = fmp_in_history(app, event); break;
-    case FmpScreenSettings: handled = fmp_in_settings(app, event); break;
-    case FmpScreenAbout: handled = fmp_in_about(app, event); break;
-    case FmpScreenProgress: handled = fmp_in_progress(app, event); break;
-    case FmpScreenConflict: handled = fmp_in_conflict(app, event); break;
-    case FmpScreenSend: handled = fmp_in_send(app, event); break;
-    default: handled = false; break;
+    case FmpScreenLargest:
+        handled = fmp_in_storage_list(app, event);
+        break;
+    case FmpScreenDupStats:
+        handled = fmp_in_dupstats(app, event);
+        break;
+    case FmpScreenDupGroup:
+        handled = fmp_in_dupgroup(app, event);
+        break;
+    case FmpScreenRecycle:
+        handled = fmp_in_recycle(app, event);
+        break;
+    case FmpScreenInfo:
+        handled = fmp_in_info(app, event);
+        break;
+    case FmpScreenText:
+        handled = fmp_in_text(app, event);
+        break;
+    case FmpScreenEditor:
+        handled = fmp_in_editor(app, event);
+        break;
+    case FmpScreenHex:
+        handled = fmp_in_hex(app, event);
+        break;
+    case FmpScreenFavorites:
+        handled = fmp_in_favorites(app, event);
+        break;
+    case FmpScreenRecent:
+        handled = fmp_in_recent(app, event);
+        break;
+    case FmpScreenHistory:
+        handled = fmp_in_history(app, event);
+        break;
+    case FmpScreenSettings:
+        handled = fmp_in_settings(app, event);
+        break;
+    case FmpScreenAbout:
+        handled = fmp_in_about(app, event);
+        break;
+    case FmpScreenProgress:
+        handled = fmp_in_progress(app, event);
+        break;
+    case FmpScreenConflict:
+        handled = fmp_in_conflict(app, event);
+        break;
+    case FmpScreenSend:
+        handled = fmp_in_send(app, event);
+        break;
+    default:
+        handled = false;
+        break;
     }
     if(handled) fmp_redraw(app);
     return handled;
@@ -2657,7 +3028,15 @@ void fmp_ui_input_done(FmpApp* app) {
             fmp_browse_reload(app);
             char l1[25];
             fmp_fit_text(app->input_buf, l1, 20, 0);
-            fmp_message_open(app, FmpScreenBrowse, folder ? "Folder Created" : "File Created", l1, NULL, NULL, NULL, NULL);
+            fmp_message_open(
+                app,
+                FmpScreenBrowse,
+                folder ? "Folder Created" : "File Created",
+                l1,
+                NULL,
+                NULL,
+                NULL,
+                NULL);
         } else {
             fmp_message_open(app, FmpScreenBrowse, "Cannot Create", err, NULL, NULL, NULL, NULL);
         }
@@ -2675,7 +3054,8 @@ void fmp_ui_input_done(FmpApp* app) {
             fmp_dirname(app->action_path, parent, sizeof(parent));
             bool kinds_differ = fmp_path_join(target, sizeof(target), parent, app->input_buf) &&
                                 fmp_path_exists(app, target) &&
-                                fmp_path_is_dir(app, target) != fmp_path_is_dir(app, app->action_path);
+                                fmp_path_is_dir(app, target) !=
+                                    fmp_path_is_dir(app, app->action_path);
             app->screen = ret;
             fmp_after_screen_refresh(app, ret);
             if(kinds_differ) {
@@ -2729,7 +3109,15 @@ void fmp_ui_input_done(FmpApp* app) {
         if(fmp_parse_offset(app->input_buf, &off)) {
             fmp_hex_goto_page(app, off / 16U);
         } else {
-            fmp_message_open(app, FmpScreenHex, "Invalid Offset", "Use hex like 0x1F", "or decimal.", NULL, NULL, NULL);
+            fmp_message_open(
+                app,
+                FmpScreenHex,
+                "Invalid Offset",
+                "Use hex like 0x1F",
+                "or decimal.",
+                NULL,
+                NULL,
+                NULL);
         }
         break;
     }
@@ -2738,7 +3126,8 @@ void fmp_ui_input_done(FmpApp* app) {
         if(fmp_text_find(app, app->input_buf, false)) {
             fmp_feedback(app, false);
         } else {
-            fmp_message_open(app, FmpScreenText, "Not Found", "No match in", "the preview.", NULL, NULL, NULL);
+            fmp_message_open(
+                app, FmpScreenText, "Not Found", "No match in", "the preview.", NULL, NULL, NULL);
         }
         break;
     case FmpInputTextGoto: {
@@ -2749,19 +3138,29 @@ void fmp_ui_input_done(FmpApp* app) {
             if(page > pages) page = pages;
             fmp_text_build_page(app, (uint16_t)(page - 1), true);
         } else {
-            fmp_message_open(app, FmpScreenText, "Invalid Page", "Enter a page", "number from 1.", NULL, NULL, NULL);
+            fmp_message_open(
+                app,
+                FmpScreenText,
+                "Invalid Page",
+                "Enter a page",
+                "number from 1.",
+                NULL,
+                NULL,
+                NULL);
         }
         break;
     }
     case FmpInputEditLine:
         app->screen = FmpScreenEditor;
         if(!fmp_op_editor_set_line(app, app->editor.cursor, app->input_buf, err, sizeof(err))) {
-            fmp_message_open(app, FmpScreenEditor, "Cannot Edit Line", err, NULL, NULL, NULL, NULL);
+            fmp_message_open(
+                app, FmpScreenEditor, "Cannot Edit Line", err, NULL, NULL, NULL, NULL);
         }
         break;
     case FmpInputQuickLabel:
         app->screen = ret;
-        if(fmp_op_quick_add_from_browse(app, app->input_buf, app->input_aux_path, err, sizeof(err))) {
+        if(fmp_op_quick_add_from_browse(
+               app, app->input_buf, app->input_aux_path, err, sizeof(err))) {
             char l1[25];
             fmp_quick_load(app);
             fmp_fit_text(app->input_buf, l1, 20, 0);
@@ -2773,13 +3172,23 @@ void fmp_ui_input_done(FmpApp* app) {
     case FmpInputQuickPath: {
         char norm[FMP_PATH_MAX];
         app->screen = FmpScreenQuick;
-        if(app->input_buf[0] && fmp_path_normalize(app->input_buf, norm, sizeof(norm)) && fmp_path_is_dir(app, norm)) {
+        if(app->input_buf[0] && fmp_path_normalize(app->input_buf, norm, sizeof(norm)) &&
+           fmp_path_is_dir(app, norm)) {
             fmp_strlcpy(app->input_aux_path, norm, sizeof(app->input_aux_path));
             char label[22];
             fmp_fit_text(fmp_basename(norm), label, 20, 0);
-            fmp_input_open(app, FmpInputQuickLabel, "Shortcut label", label, false, FmpScreenQuick);
+            fmp_input_open(
+                app, FmpInputQuickLabel, "Shortcut label", label, false, FmpScreenQuick);
         } else {
-            fmp_message_open(app, FmpScreenQuick, "Folder Not Found", "Enter an existing", "folder path.", NULL, NULL, NULL);
+            fmp_message_open(
+                app,
+                FmpScreenQuick,
+                "Folder Not Found",
+                "Enter an existing",
+                "folder path.",
+                NULL,
+                NULL,
+                NULL);
         }
         break;
     }
@@ -2810,7 +3219,8 @@ void fmp_ui_tick(FmpApp* app) {
     bool redraw = false;
     if(app->screen == FmpScreenProgress || app->screen == FmpScreenConflict) {
         FmpJob* j = &app->job;
-        if((j->state == FmpJobRunning || j->state == FmpJobConflict) && app->screen == FmpScreenProgress) {
+        if((j->state == FmpJobRunning || j->state == FmpJobConflict) &&
+           app->screen == FmpScreenProgress) {
             fmp_job_tick(app);
             redraw = true;
         }

@@ -19,9 +19,15 @@ FpStatus fp_import_begin(FpImportSession* session, FpImportMode mode) {
     FpStatus status = fp_rng(secret, sizeof(secret));
     if(!status) status = fp_rng(session->session_id, sizeof(session->session_id));
     if(!status)
-        status = fp_hkdf(secret, sizeof(secret), session->session_id,
-                         sizeof(session->session_id), label, sizeof(label) - 1,
-                         session->key.b, sizeof(session->key.b));
+        status = fp_hkdf(
+            secret,
+            sizeof(secret),
+            session->session_id,
+            sizeof(session->session_id),
+            label,
+            sizeof(label) - 1,
+            session->key.b,
+            sizeof(session->key.b));
     if(!status) {
         static const char hex[] = "0123456789ABCDEF";
         for(size_t i = 0; i < sizeof(secret); i++) {
@@ -71,16 +77,18 @@ static bool printable(const uint8_t* data, size_t length) {
 
 static FpStatus decode_record(FpImportSession* session, const uint8_t* pt, size_t length) {
     if(session->mode == FpImportPassword) {
-        if(!length || length > FP_PASSWORD_MAX || !printable(pt, length))
-            return FpStatusInvalid;
+        if(!length || length > FP_PASSWORD_MAX || !printable(pt, length)) return FpStatusInvalid;
         memcpy(session->pending.password, pt, length);
         return FpStatusOk;
     }
     /* Full-record payload: four 1-byte lengths, then the four ASCII fields. */
     if(length < 4) return FpStatusInvalid;
     const size_t caps[] = {FP_SERVICE_MAX, FP_LOGIN_MAX, FP_PASSWORD_MAX, FP_DOMAIN_MAX};
-    char* fields[] = {session->pending.service, session->pending.login,
-                      session->pending.password, session->pending.expected_domain};
+    char* fields[] = {
+        session->pending.service,
+        session->pending.login,
+        session->pending.password,
+        session->pending.expected_domain};
     if(!pt[0] || !pt[2]) return FpStatusInvalid;
     size_t offset = 4;
     for(size_t i = 0; i < 4; ++i) {
@@ -108,9 +116,15 @@ FpStatus fp_import_decode(FpImportSession* session) {
     if(!status) {
         const uint8_t* p = session->frame;
         const size_t length = expected - FP_IMPORT_HEADER_SIZE - FP_TAG_SIZE;
-        status = fp_aead_decrypt(&session->key, p + 24, p, FP_IMPORT_HEADER_SIZE,
-                                 p + FP_IMPORT_HEADER_SIZE, length,
-                                 p + FP_IMPORT_HEADER_SIZE + length, plaintext);
+        status = fp_aead_decrypt(
+            &session->key,
+            p + 24,
+            p,
+            FP_IMPORT_HEADER_SIZE,
+            p + FP_IMPORT_HEADER_SIZE,
+            length,
+            p + FP_IMPORT_HEADER_SIZE + length,
+            plaintext);
         if(!status) status = decode_record(session, plaintext, length);
     }
     fp_secure_zero(plaintext, sizeof(plaintext));

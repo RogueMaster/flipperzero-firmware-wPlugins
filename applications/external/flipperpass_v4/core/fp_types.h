@@ -4,11 +4,11 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define FP_SERVICE_MAX 32u
-#define FP_LOGIN_MAX 48u
+#define FP_SERVICE_MAX  32u
+#define FP_LOGIN_MAX    48u
 #define FP_PASSWORD_MAX 64u
-#define FP_DOMAIN_MAX 48u
-#define FP_RECORD_PAGE 4u
+#define FP_DOMAIN_MAX   48u
+#define FP_RECORD_PAGE  4u
 
 typedef enum {
     FpStatusOk = 0,
@@ -29,7 +29,10 @@ typedef enum {
     FpStatusCancelled,
     FpStatusArchiveExists
 } FpStatus;
-typedef enum { FpModeHigh = 0, FpModeStandard = 1 } FpSecurityMode;
+typedef enum {
+    FpModeHigh = 0,
+    FpModeStandard = 1
+} FpSecurityMode;
 typedef struct {
     _Alignas(4) uint8_t b[32];
 } FpKey32;

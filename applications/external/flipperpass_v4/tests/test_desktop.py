@@ -65,12 +65,28 @@ class DesktopTests(unittest.TestCase):
             self.assertEqual(port, "test-port")
             self.assertEqual(speed, 115200)
             return connection
-        return gui.transfer(factory, "test-port", self.secret, mode, payload, self.stop,
-                            lambda kind, value: self.events.append(kind), hold_seconds=0)
+
+        return gui.transfer(
+            factory,
+            "test-port",
+            self.secret,
+            mode,
+            payload,
+            self.stop,
+            lambda kind, value: self.events.append(kind),
+            hold_seconds=0,
+        )
 
     def test_record_and_password_frames(self):
-        for mode, payload in ((protocol.MODE_RECORD, protocol.record_payload("Example", "user", "fake-test-password", "example.test")),
-                              (protocol.MODE_PASSWORD, b"test-password")):
+        for mode, payload in (
+            (
+                protocol.MODE_RECORD,
+                protocol.record_payload(
+                    "Example", "user", "fake-test-password", "example.test"
+                ),
+            ),
+            (protocol.MODE_PASSWORD, b"test-password"),
+        ):
             connection = Connection(self.hello(mode))
             self.events.clear()
             self.assertTrue(self.run_transfer(connection, payload, mode))
@@ -80,9 +96,12 @@ class DesktopTests(unittest.TestCase):
             self.assertEqual(len(connection.writes), 2)
             frame = connection.writes[1]
             self.assertNotIn(payload, frame)
-            key = HKDF(algorithm=hashes.SHA256(), length=32, salt=self.sid,
-                       info=protocol.INFO).derive(self.secret)
-            self.assertEqual(AESGCM(key).decrypt(frame[24:36], frame[36:], frame[:36]), payload)
+            key = HKDF(
+                algorithm=hashes.SHA256(), length=32, salt=self.sid, info=protocol.INFO
+            ).derive(self.secret)
+            self.assertEqual(
+                AESGCM(key).decrypt(frame[24:36], frame[36:], frame[:36]), payload
+            )
             self.assertNotIn("saved", self.events)
 
     def test_wrong_mode_sends_no_encrypted_frame(self):
@@ -95,7 +114,9 @@ class DesktopTests(unittest.TestCase):
 
     def test_cancel_during_handshake(self):
         connection = Connection(self.hello(protocol.MODE_PASSWORD), stop=self.stop)
-        self.assertFalse(self.run_transfer(connection, b"password", protocol.MODE_PASSWORD))
+        self.assertFalse(
+            self.run_transfer(connection, b"password", protocol.MODE_PASSWORD)
+        )
         self.assertEqual(connection.writes, [b"?\n"])
         self.assertTrue(connection.closed)
         self.assertEqual(self.events, [])
@@ -103,7 +124,9 @@ class DesktopTests(unittest.TestCase):
     def test_cancel_before_open(self):
         self.stop.set()
         connection = Connection(self.hello(protocol.MODE_PASSWORD))
-        self.assertFalse(self.run_transfer(connection, b"password", protocol.MODE_PASSWORD))
+        self.assertFalse(
+            self.run_transfer(connection, b"password", protocol.MODE_PASSWORD)
+        )
         self.assertFalse(connection.writes)
 
     def test_short_write_no_success(self):
@@ -115,7 +138,7 @@ class DesktopTests(unittest.TestCase):
 
     def test_pairing_and_generation(self):
         self.assertEqual(gui.pairing_secret(self.secret.hex()), self.secret)
-        for code in ("", "z"*32, "1"*31, "1"*33):
+        for code in ("", "z" * 32, "1" * 31, "1" * 33):
             with self.assertRaises(ValueError):
                 gui.pairing_secret(code)
         for _ in range(20):
@@ -124,7 +147,9 @@ class DesktopTests(unittest.TestCase):
             protocol.printable_ascii(password, 64, required=True)
 
     def test_cli_dispatch(self):
-        with patch.object(sys, "argv", ["flipperpass", "--cli", "--record"]), patch.object(gui, "cli_main") as cli:
+        with patch.object(
+            sys, "argv", ["flipperpass", "--cli", "--record"]
+        ), patch.object(gui, "cli_main") as cli:
             gui.main()
             cli.assert_called_once_with()
             self.assertEqual(sys.argv, ["flipperpass", "--record"])
@@ -147,32 +172,60 @@ class InstallerTest(unittest.TestCase):
                 "if args[:2]==['-m','venv']:\n"
                 "    path=pathlib.Path(args[2])/'bin'/'python'\n"
                 "    path.parent.mkdir(parents=True,exist_ok=True)\n"
-                "    path.write_text(" + repr(
+                "    path.write_text("
+                + repr(
                     "#!/bin/sh\n"
                     'case "$*" in *"pip install"*) exit 0;; *"import tkinter, serial, cryptography"*) exit 0;; esac\n'
                     "exec " + shlex.quote(sys.executable) + ' "$@"\n'
-                ) + ")\n"
+                )
+                + ")\n"
                 "    path.chmod(0o700)\n"
                 "else:\n"
-                "    os.execv(" + repr(sys.executable) + ",[" + repr(sys.executable) + ",*args])\n"
+                "    os.execv("
+                + repr(sys.executable)
+                + ",["
+                + repr(sys.executable)
+                + ",*args])\n"
             )
             fake.chmod(0o700)
-            env = dict(os.environ, HOME=str(home), XDG_DATA_HOME=str(home / "user data"),
-                       PYTHON=str(fake), SHELL="/bin/zsh")
+            env = dict(
+                os.environ,
+                HOME=str(home),
+                XDG_DATA_HOME=str(home / "user data"),
+                PYTHON=str(fake),
+                SHELL="/bin/zsh",
+            )
             env.pop("ZDOTDIR", None)
             for _ in range(2):
-                result = subprocess.run(["sh", str(ROOT / "install-desktop.sh"), "--add-path"],
-                                        env=env, cwd=temp, capture_output=True, text=True)
+                result = subprocess.run(
+                    ["sh", str(ROOT / "install-desktop.sh"), "--add-path"],
+                    env=env,
+                    cwd=temp,
+                    capture_output=True,
+                    text=True,
+                )
                 self.assertEqual(result.returncode, 0, result.stderr)
             launcher = home / ".local/bin/flipperpass"
-            result = subprocess.run([str(launcher), "--help"], cwd=temp, env=env,
-                                    capture_output=True, text=True)
+            result = subprocess.run(
+                [str(launcher), "--help"],
+                cwd=temp,
+                env=env,
+                capture_output=True,
+                text=True,
+            )
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn("Open the local desktop GUI", result.stdout)
-            self.assertEqual((home / ".zshrc").read_text().count("# FlipperPass Desktop PATH"), 1)
+            self.assertEqual(
+                (home / ".zshrc").read_text().count("# FlipperPass Desktop PATH"), 1
+            )
             launcher.write_text("unrelated command\n")
-            result = subprocess.run(["sh", str(ROOT / "install-desktop.sh")], env=env,
-                                    cwd=temp, capture_output=True, text=True)
+            result = subprocess.run(
+                ["sh", str(ROOT / "install-desktop.sh")],
+                env=env,
+                cwd=temp,
+                capture_output=True,
+                text=True,
+            )
             self.assertNotEqual(result.returncode, 0)
             self.assertEqual(launcher.read_text(), "unrelated command\n")
 

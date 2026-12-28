@@ -46,7 +46,11 @@ static int capture(FmpApp* app, const char* name) {
     g_checks++;
     if(oob != 0) {
         g_fails++;
-        printf("    FAIL [%s] %d pixel(s) drawn outside 128x64 on %s\n", g_current_test, oob, name ? name : "?");
+        printf(
+            "    FAIL [%s] %d pixel(s) drawn outside 128x64 on %s\n",
+            g_current_test,
+            oob,
+            name ? name : "?");
     }
     /* Layout margins on every captured frame. No screen has a footer bar:
      * lists and menus use six rows (the last one on y = 55..61, its highlight
@@ -77,9 +81,11 @@ static int capture(FmpApp* app, const char* name) {
             continue;
         }
         int e = y;
-        while(e < 64 && edge_on[e]) e++;
+        while(e < 64 && edge_on[e])
+            e++;
         if(e - y >= 9)
-            for(int k = y; k < e; k++) bar_row[k] = true;
+            for(int k = y; k < e; k++)
+                bar_row[k] = true;
         y = e;
     }
     /* The scrollbar is a 2-px column at 126..127, rows 10..62 (six rows of
@@ -96,7 +102,8 @@ static int capture(FmpApp* app, const char* name) {
     const int scroll_end = 62;
     bool scroll_active = right_pair[10] && right_pair[scroll_end];
     if(scroll_active)
-        for(int y = 10; y <= scroll_end; y++) scroll_row[y] = right_pair[y];
+        for(int y = 10; y <= scroll_end; y++)
+            scroll_row[y] = right_pair[y];
     for(int y = 0; y < 64; y++) {
         if((fake_pixel(0, y) || fake_pixel(1, y)) && !bar_row[y]) {
             if(bad_left < 0) bad_left = y;
@@ -110,22 +117,35 @@ static int capture(FmpApp* app, const char* name) {
     g_checks++;
     if(!left_edge_clear) {
         g_fails++;
-        printf("    FAIL [%s] pixels touch the left edge (row %d) on %s (screen %d)\n", g_current_test, bad_left, name ? name : "?", (int)app->screen);
+        printf(
+            "    FAIL [%s] pixels touch the left edge (row %d) on %s (screen %d)\n",
+            g_current_test,
+            bad_left,
+            name ? name : "?",
+            (int)app->screen);
     }
     g_checks++;
     if(!right_edge_clear) {
         g_fails++;
-        printf("    FAIL [%s] pixels touch the right edge (row %d) on %s (screen %d)\n", g_current_test, bad_right, name ? name : "?", (int)app->screen);
+        printf(
+            "    FAIL [%s] pixels touch the right edge (row %d) on %s (screen %d)\n",
+            g_current_test,
+            bad_right,
+            name ? name : "?",
+            (int)app->screen);
     }
     g_checks++;
     if(!bottom_clear) {
         g_fails++;
-        printf("    FAIL [%s] content touches the bottom edge on %s (screen %d)\n", g_current_test, name ? name : "?", (int)app->screen);
+        printf(
+            "    FAIL [%s] content touches the bottom edge on %s (screen %d)\n",
+            g_current_test,
+            name ? name : "?",
+            (int)app->screen);
     }
     if(g_shot_dir && name) save_pbm(g_shot_dir, name);
     return on;
 }
-
 
 /* ---- fixture ------------------------------------------------------------ */
 
@@ -403,11 +423,13 @@ static void test_browse_nav(void) {
     t_open_dir(app, "/ext/many");
     CHECK_INT(app->browse.cache.count, 11);
     CHECK_INT(app->browse.cursor, 0);
-    for(int i = 0; i < 7; i++) t_down(app);
+    for(int i = 0; i < 7; i++)
+        t_down(app);
     CHECK_INT(app->browse.cursor, 7);
     CHECK_INT(app->browse.top, 2); /* 7 - 6 + 1 */
     RENDER_OK(app);
-    for(int i = 0; i < 7; i++) t_up(app);
+    for(int i = 0; i < 7; i++)
+        t_up(app);
     CHECK_INT(app->browse.cursor, 0);
     CHECK_INT(app->browse.top, 0);
     /* Wrap around at both ends. */
@@ -635,7 +657,8 @@ static void test_browse_menus(void) {
     CHECK_INT(app->settings.sort_key, FmpSortSize);
     CHECK_INT(app->settings.sort_desc, 0);
     CHECK_INT(app->browse.cache.items[0].flags & FSF_DIRECTORY, 1); /* folders stay on top */
-    CHECK_STR(fmp_dir_item_name(&app->browse.cache, 7), "top.txt");   /* then files, smallest first */
+    CHECK_STR(
+        fmp_dir_item_name(&app->browse.cache, 7), "top.txt"); /* then files, smallest first */
     CHECK_STR(fmp_dir_item_name(&app->browse.cache, 8), "data.bin");
     CHECK(t_select_name(app, "data.bin"));
     fake_long_ok(app);
@@ -1290,7 +1313,9 @@ static void test_text_input_flow(void) {
     {
         bool found = false;
         for(uint8_t i = 0; i < app->quick_count; i++) {
-            if(strcmp(app->quick[i].label, "My Archive") == 0 && strcmp(app->quick[i].path, "/ext/docs/archive") == 0) found = true;
+            if(strcmp(app->quick[i].label, "My Archive") == 0 &&
+               strcmp(app->quick[i].path, "/ext/docs/archive") == 0)
+                found = true;
         }
         CHECK(found);
         CHECK(app->quick_count >= 6 && app->quick_count <= FMP_QUICK_MAX);
@@ -1419,7 +1444,8 @@ static void test_search_flow(void) {
     CHECK_INT(app->search.recursive, 1);
 
     /* Query entry uses the text input and returns to the form. */
-    for(int i = 0; i < 5; i++) t_up(app);
+    for(int i = 0; i < 5; i++)
+        t_up(app);
     CHECK_INT(app->search.form_index, 0);
     fake_ok(app);
     CHECK(fake_text_visible(app));
@@ -1430,7 +1456,8 @@ static void test_search_flow(void) {
     CHECK_STR(app->search.query, "NOTES"); /* name search is case-insensitive */
 
     /* Run the search from row 6; the scan is driven by ticks. */
-    for(int i = 0; i < 6; i++) t_down(app);
+    for(int i = 0; i < 6; i++)
+        t_down(app);
     CHECK_INT(app->search.form_index, 6);
     fake_ok(app);
     EXPECT_SCREEN(app, FmpScreenSearch);
@@ -1487,7 +1514,8 @@ static void test_search_flow(void) {
     app->search.form_index = 0;
     fake_ok(app);
     CHECK(fake_text_submit(app, "zzzz-no-such-text"));
-    for(int i = 0; i < 6; i++) t_down(app);
+    for(int i = 0; i < 6; i++)
+        t_down(app);
     fake_ok(app);
     t_ticks(app);
     EXPECT_SCREEN(app, FmpScreenResults);
@@ -1500,7 +1528,8 @@ static void test_search_flow(void) {
     app->search.form_index = 0;
     fake_ok(app);
     CHECK(fake_text_submit(app, "e"));
-    for(int i = 0; i < 6; i++) t_down(app);
+    for(int i = 0; i < 6; i++)
+        t_down(app);
     fake_ok(app);
     EXPECT_SCREEN(app, FmpScreenSearch);
     CHECK_INT(app->search.active, 1);
@@ -1556,12 +1585,14 @@ static void test_storage_flow(void) {
     CHECK(app->storage_scan.largest_count >= 1);
     CHECK(app->storage_scan.folder_count >= 1);
     CHECK(app->storage_scan.ext_count >= 1);
-    CHECK_STR(app->storage_scan.largest[0].path, "/ext/apps/tool.fap"); /* 300 bytes, the biggest */
+    CHECK_STR(
+        app->storage_scan.largest[0].path, "/ext/apps/tool.fap"); /* 300 bytes, the biggest */
     RENDER_OK(app);
     capture(app, "18_storage_summary");
 
     /* The summary has 8 rows; Up/Down wrap around. */
-    for(int i = 0; i < 8; i++) t_down(app);
+    for(int i = 0; i < 8; i++)
+        t_down(app);
     CHECK_INT(app->storage_scan.cursor, 0);
     t_up(app);
     CHECK_INT(app->storage_scan.cursor, 7);
@@ -1783,9 +1814,13 @@ static void test_dup_flow(void) {
     fake_long_ok(app);
     EXPECT_SCREEN(app, FmpScreenActionMenu);
     CHECK(t_pick(app, FmpActOpen));
-    CHECK(app->screen == FmpScreenHex || app->screen == FmpScreenText || app->screen == FmpScreenMessage);
-    if(app->screen == FmpScreenMessage) fake_ok(app);
-    else fake_back(app);
+    CHECK(
+        app->screen == FmpScreenHex || app->screen == FmpScreenText ||
+        app->screen == FmpScreenMessage);
+    if(app->screen == FmpScreenMessage)
+        fake_ok(app);
+    else
+        fake_back(app);
     EXPECT_SCREEN(app, FmpScreenDupGroup);
     fake_back(app);
     EXPECT_SCREEN(app, FmpScreenDupStats);
@@ -1990,7 +2025,8 @@ static void test_recycle_flow(void) {
 
 /* ---- tests: favorites, recent and history ------------------------------- */
 
-static void copy_file_via_ui(FmpApp* app, const char* src_dir, const char* name, const char* dst_dir) {
+static void
+    copy_file_via_ui(FmpApp* app, const char* src_dir, const char* name, const char* dst_dir) {
     t_open_dir(app, src_dir);
     CHECK(t_select_name(app, name));
     fake_long_ok(app);
@@ -2525,7 +2561,8 @@ static void test_viewer_editor_hex(void) {
     CHECK_INT(app->info.type, FmpTypeText);
     RENDER_OK(app);
     capture(app, "44_info_file");
-    for(int i = 0; i < 8; i++) t_down(app);
+    for(int i = 0; i < 8; i++)
+        t_down(app);
     CHECK_INT(app->info_index, 0); /* 8 rows wrap */
     t_down(app);
     t_down(app);
@@ -2623,7 +2660,8 @@ static void test_settings_about(void) {
     CHECK_INT(app->settings.vibro, !r8);
     CHECK_INT(app->settings_top, 3); /* 9 rows, 6 visible: top row is 3 at the end */
     RENDER_OK(app);
-    for(int i = 0; i < 4; i++) t_up(app);
+    for(int i = 0; i < 4; i++)
+        t_up(app);
     CHECK_INT(app->settings_index, 4);
     CHECK_INT(app->settings_top, 3); /* row 4 is still inside the visible window */
     t_up(app);
@@ -2708,11 +2746,13 @@ static void test_misc_menus(void) {
     CHECK_STR(app->browse.path, "/ext");
     RENDER_OK(app);
     capture(app, "02_browse_root");
-    for(int i = 0; i < 7; i++) t_down(app);
+    for(int i = 0; i < 7; i++)
+        t_down(app);
     CHECK_INT(app->browse.cursor, 7);
     CHECK_INT(app->browse.top, 2); /* 7 - 6 + 1 */
     RENDER_OK(app);
-    for(int i = 0; i < 7; i++) t_up(app);
+    for(int i = 0; i < 7; i++)
+        t_up(app);
     CHECK_INT(app->browse.top, 0);
 
     /* Folder item menu: 10 entries including Add shortcut and Delete. */
@@ -2733,14 +2773,16 @@ static void test_misc_menus(void) {
     capture(app, "06_folder_item_actions");
     /* No footer bar: six entries fit on the menu and the window follows the
      * cursor from the seventh entry on. */
-    for(int i = 0; i < 5; i++) t_down(app);
+    for(int i = 0; i < 5; i++)
+        t_down(app);
     CHECK_INT(app->action_index, 5);
     CHECK_INT(app->action_top, 0);
     t_down(app);
     CHECK_INT(app->action_index, 6);
     CHECK_INT(app->action_top, 1);
     RENDER_OK(app);
-    for(int i = 0; i < 6; i++) t_up(app);
+    for(int i = 0; i < 6; i++)
+        t_up(app);
     CHECK_INT(app->action_index, 0);
     CHECK_INT(app->action_top, 0);
     fake_back(app);
@@ -2832,7 +2874,8 @@ static void test_misc_menus(void) {
     CHECK_INT(app->action_kind, FmpMenuBrowsePage);
     CHECK(t_pick(app, FmpActPaste));
     EXPECT_SCREEN(app, FmpScreenProgress);
-    for(int i = 0; i < 8 && fmp_job_active(app); i++) fmp_ui_tick(app);
+    for(int i = 0; i < 8 && fmp_job_active(app); i++)
+        fmp_ui_tick(app);
     if(app->screen == FmpScreenProgress && fmp_job_active(app)) {
         CHECK(app->job.done_bytes > 0);
         RENDER_OK(app);
@@ -2977,7 +3020,8 @@ static void test_inset_worst_cases(void) {
     char edit_body[700];
     size_t eu = 0;
     for(int i = 0; i < 8; i++)
-        eu += (size_t)snprintf(edit_body + eu, sizeof(edit_body) - eu, "ROW %d = 0123456789ABCDEFGHIJ\n", i + 1);
+        eu += (size_t)snprintf(
+            edit_body + eu, sizeof(edit_body) - eu, "ROW %d = 0123456789ABCDEFGHIJ\n", i + 1);
     t_put("/ext/docs/QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ_long_edit_name.cfg", edit_body);
 
     FmpApp* app = t_app_new();
@@ -2986,7 +3030,8 @@ static void test_inset_worst_cases(void) {
     t_open_dir(app, "/ext/very_long_folder_name_for_inset_checks");
     CHECK_INT(app->browse.cache.count, 14);
     RENDER_OK(app);
-    for(int i = 0; i < 13; i++) t_down(app);
+    for(int i = 0; i < 13; i++)
+        t_down(app);
     CHECK_INT(app->browse.cursor, 13);
     CHECK_INT(app->browse.top, 8); /* 13 - 6 + 1 */
     RENDER_OK(app);
@@ -3046,7 +3091,8 @@ static void test_inset_worst_cases(void) {
         st->used = 0xFFFFFFFFFFFFFFFFULL;
         st->free_space = 0xFFFFFFFFFFFFFFFFULL;
         st->scan_files = 0xFFFFFFFFU;
-        for(int i = 0; i < 5; i++) st->cat[i] = 0xFFFFFFFFFFFFFFFFULL - (uint64_t)i * 777777ULL;
+        for(int i = 0; i < 5; i++)
+            st->cat[i] = 0xFFFFFFFFFFFFFFFFULL - (uint64_t)i * 777777ULL;
         st->largest_count = FMP_STORAGE_LARGEST;
         for(int i = 0; i < st->largest_count; i++) {
             snprintf(
@@ -3210,7 +3256,8 @@ static void test_inset_worst_cases(void) {
         h->page = h->pages - 1;
         h->selected = 15;
         h->data_len = 16;
-        for(int i = 0; i < 16; i++) h->data[i] = (uint8_t)(0x41 + i);
+        for(int i = 0; i < 16; i++)
+            h->data[i] = (uint8_t)(0x41 + i);
         h->ascii = 1;
         app->screen = FmpScreenHex;
         RENDER_OK(app);
@@ -3313,7 +3360,8 @@ static void test_about_lines(void) {
     char guide[256] = "";
     for(int pg = 2; pg <= 3; pg++)
         for(int i = 0; i < FMP_ROWS && fmp_about_lines[pg][i]; i++) {
-            fmp_strlcpy(guide + strlen(guide), fmp_about_lines[pg][i], sizeof(guide) - strlen(guide));
+            fmp_strlcpy(
+                guide + strlen(guide), fmp_about_lines[pg][i], sizeof(guide) - strlen(guide));
             fmp_strlcpy(guide + strlen(guide), "\n", sizeof(guide) - strlen(guide));
         }
     CHECK(strstr(guide, "1. ") != NULL);

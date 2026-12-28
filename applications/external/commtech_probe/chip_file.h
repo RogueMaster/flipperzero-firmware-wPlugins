@@ -32,6 +32,10 @@ static inline uint32_t chip_file_bytes(uint32_t nbits) {
 uint32_t chip_file_crc(uint32_t crc, const uint8_t* data, uint32_t n);
 /* Writes the header (CTC1 if id is NULL) and returns its length. */
 uint32_t chip_file_header(
-    uint8_t* out, const uint8_t* bits, uint32_t nbits, uint32_t quality, const uint8_t* id);
+    uint8_t* out,
+    const uint8_t* bits,
+    uint32_t nbits,
+    uint32_t quality,
+    const uint8_t* id);
 /* header: the first CHIP_FILE_HEADER bytes of the file. False if it isn't a chip file or its size doesn't match. Check the CRC separately. */
 bool chip_file_parse(const uint8_t* header, uint32_t file_size, ChipFileInfo* info);

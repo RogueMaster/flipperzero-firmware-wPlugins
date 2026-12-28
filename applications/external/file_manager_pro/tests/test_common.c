@@ -173,7 +173,8 @@ void t_menu(FmpApp* app, int idx) {
     fmp_ui_screen_enter(app, FmpScreenMenu);
     app->menu_index = 0;
     app->menu_top = 0;
-    for(int i = 0; i < idx; i++) t_down(app);
+    for(int i = 0; i < idx; i++)
+        t_down(app);
     fake_ok(app);
 }
 
@@ -220,7 +221,8 @@ void t_pick_offset(FmpApp* app, int idx) {
     if(app->screen != FmpScreenActionMenu) return;
     app->action_index = 0;
     app->action_top = 0;
-    for(int i = 0; i < idx; i++) t_down(app);
+    for(int i = 0; i < idx; i++)
+        t_down(app);
     fake_ok(app);
 }
 

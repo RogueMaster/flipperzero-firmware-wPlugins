@@ -35,45 +35,45 @@ extern "C" {
 #define FMP_RECENT_FILE   FMP_BASE_DIR "/recent.txt"
 #define FMP_HISTORY_FILE  FMP_BASE_DIR "/history.txt"
 
-#define FMP_PATH_MAX       256
-#define FMP_FIND_MAX       39 /* longest text "Find" query */
-#define FMP_SEGMENT_MAX    200 /* longest single path component the app accepts */
-#define FMP_INPUT_MAX      512
-#define FMP_ROW_H          9
+#define FMP_PATH_MAX        256
+#define FMP_FIND_MAX        39 /* longest text "Find" query */
+#define FMP_SEGMENT_MAX     200 /* longest single path component the app accepts */
+#define FMP_INPUT_MAX       512
+#define FMP_ROW_H           9
 /* Every list and menu uses the whole body: 6 rows at y = 10, 19, ..., 55.
  * No screen has a footer bar; the last highlight bar ends on row 62 and row 63
  * stays empty everywhere. */
-#define FMP_ROWS           6
-#define FMP_MENU_ROWS      FMP_ROWS
-#define FMP_SCAN_DEPTH     10
-#define FMP_JOB_DEPTH      24 /* max folder levels one job / size measurement walks */
-#define FMP_COPY_CHUNK     4096
-#define FMP_TEXT_PREVIEW   (256UL * 1024UL)
-#define FMP_EDIT_MAX       8192
-#define FMP_EDIT_LINES     256
+#define FMP_ROWS            6
+#define FMP_MENU_ROWS       FMP_ROWS
+#define FMP_SCAN_DEPTH      10
+#define FMP_JOB_DEPTH       24 /* max folder levels one job / size measurement walks */
+#define FMP_COPY_CHUNK      4096
+#define FMP_TEXT_PREVIEW    (256UL * 1024UL)
+#define FMP_EDIT_MAX        8192
+#define FMP_EDIT_LINES      256
 #define FMP_CACHE_ITEMS_MAX 1024 /* directory cache stops here (~16 KB of items) */
 #define FMP_CACHE_NAMES_MAX (16 * 1024) /* and here for the name pool */
-#define FMP_SELECT_MAX     64
-#define FMP_SEARCH_MAX     32
-#define FMP_JOB_ROOTS_MAX  64
-#define FMP_QUICK_MAX      14
-#define FMP_QUICK_CUSTOM   6
-#define FMP_FAV_MAX        10
-#define FMP_RECENT_MAX     8
-#define FMP_HISTORY_MAX    16
-#define FMP_BIN_MAX        32
-#define FMP_DUP_FILES      64
-#define FMP_DUP_GROUPS     8
-#define FMP_DUP_MEMBERS    6
+#define FMP_SELECT_MAX      64
+#define FMP_SEARCH_MAX      32
+#define FMP_JOB_ROOTS_MAX   64
+#define FMP_QUICK_MAX       14
+#define FMP_QUICK_CUSTOM    6
+#define FMP_FAV_MAX         10
+#define FMP_RECENT_MAX      8
+#define FMP_HISTORY_MAX     16
+#define FMP_BIN_MAX         32
+#define FMP_DUP_FILES       64
+#define FMP_DUP_GROUPS      8
+#define FMP_DUP_MEMBERS     6
 #define FMP_STORAGE_LARGEST 12
 #define FMP_STORAGE_FOLDERS 8
-#define FMP_STORAGE_EXTS   16
+#define FMP_STORAGE_EXTS    16
 /* Extension grouping key: the whole extension up to 23 characters, so distinct
  * long extensions (.jpeg2000 / .jpeg2001) never share a bucket. The list view
  * still shows only the first 8 characters. */
-#define FMP_EXT_KEY_MAX    24
+#define FMP_EXT_KEY_MAX     24
 
-#define FMP_VIEW_MAIN      1
+#define FMP_VIEW_MAIN       1
 #define FMP_VIEW_TEXT_INPUT 2
 
 #define FMP_EVT_INPUT_DONE 1
@@ -340,7 +340,7 @@ typedef enum {
 /* ------------------------------------------------------------------------- */
 
 typedef struct {
-    char(*items)[FMP_PATH_MAX];
+    char (*items)[FMP_PATH_MAX];
     uint16_t count;
     uint16_t cap;
     uint16_t limit;
@@ -651,7 +651,7 @@ typedef struct {
     uint8_t return_screen;
     uint8_t return_reload;
     FmpPathList roots;
-    char(*root_dst)[FMP_PATH_MAX];
+    char (*root_dst)[FMP_PATH_MAX];
     uint8_t root_count;
     uint8_t root_idx;
     uint16_t next_id;
@@ -728,12 +728,12 @@ typedef struct {
 /* Frame: 'F' 'M' | type u8 | len u16 LE | payload[len] | crc16 u16 LE.
  * The phone sends INFO / DATA / END / CANCEL; the Flipper only answers with
  * short control frames (ACCEPT / ACK / DONE / CANCEL). */
-#define FMP_SHARE_TX_MAX           32 /* Flipper -> phone control frame, CRC included  */
-#define FMP_SHARE_CHUNK            128 /* file bytes per DATA frame from the phone      */
+#define FMP_SHARE_TX_MAX            32 /* Flipper -> phone control frame, CRC included  */
+#define FMP_SHARE_CHUNK             128 /* file bytes per DATA frame from the phone      */
 #define FMP_SHARE_PHONE_PAYLOAD_MAX (8 + FMP_SHARE_CHUNK) /* largest payload from the phone */
-#define FMP_SHARE_PHONE_FRAME_MAX  (7 + FMP_SHARE_PHONE_PAYLOAD_MAX)
-#define FMP_SHARE_RX_RING          256 /* bytes buffered between callback and tick      */
-#define FMP_SHARE_NAME_MAX         120 /* longest file name accepted from the phone     */
+#define FMP_SHARE_PHONE_FRAME_MAX   (7 + FMP_SHARE_PHONE_PAYLOAD_MAX)
+#define FMP_SHARE_RX_RING           256 /* bytes buffered between callback and tick      */
+#define FMP_SHARE_NAME_MAX          120 /* longest file name accepted from the phone     */
 
 #define FMP_SHARE_TYPE_ACCEPT 0x04
 #define FMP_SHARE_TYPE_ACK    0x05
@@ -960,7 +960,12 @@ bool fmp_name_is_hidden(const char* name);
 bool fmp_path_exists(FmpApp* app, const char* path);
 bool fmp_path_is_dir(FmpApp* app, const char* path);
 bool fmp_unique_path(FmpApp* app, const char* wanted, char* out, size_t out_size);
-bool fmp_unique_dir_entry(FmpApp* app, const char* dir, const char* base, char* out, size_t out_size);
+bool fmp_unique_dir_entry(
+    FmpApp* app,
+    const char* dir,
+    const char* base,
+    char* out,
+    size_t out_size);
 
 FmpFileType fmp_type_from_name(const char* name, bool is_dir);
 const char* fmp_type_label(FmpFileType type);
@@ -983,7 +988,12 @@ void fmp_settings_save(FmpApp* app);
 
 void fmp_quick_load(FmpApp* app);
 void fmp_quick_save(FmpApp* app);
-bool fmp_quick_add(FmpApp* app, const char* label, const char* path, const char* filter, const char* filter_label);
+bool fmp_quick_add(
+    FmpApp* app,
+    const char* label,
+    const char* path,
+    const char* filter,
+    const char* filter_label);
 bool fmp_quick_remove_custom(FmpApp* app, uint8_t index);
 
 void fmp_favorites_load(FmpApp* app);
@@ -1013,7 +1023,12 @@ void fmp_dir_cache_clear(FmpDirCache* cache);
 bool fmp_dir_cache_load(FmpApp* app, const char* path, const char* filter_ext, FmpDirCache* cache);
 const char* fmp_dir_item_name(const FmpDirCache* cache, uint16_t index);
 void fmp_browse_load(FmpApp* app);
-void fmp_browse_open(FmpApp* app, const char* path, FmpScreen origin, const char* filter_ext, const char* filter_label);
+void fmp_browse_open(
+    FmpApp* app,
+    const char* path,
+    FmpScreen origin,
+    const char* filter_ext,
+    const char* filter_label);
 void fmp_browse_enter_dir(FmpApp* app, uint16_t index, bool save_position);
 void fmp_browse_parent(FmpApp* app);
 void fmp_browse_reload(FmpApp* app);
@@ -1081,7 +1096,13 @@ typedef struct {
 uint64_t fmp_hash_update(uint64_t hash, const uint8_t* data, size_t len);
 uint64_t fmp_tree_size(FmpApp* app, const char* path);
 
-bool fmp_job_start(FmpApp* app, FmpJobKind kind, const char* dest_dir, const FmpPathList* roots, FmpScreen return_screen, bool return_reload);
+bool fmp_job_start(
+    FmpApp* app,
+    FmpJobKind kind,
+    const char* dest_dir,
+    const FmpPathList* roots,
+    FmpScreen return_screen,
+    bool return_reload);
 void fmp_job_tick(FmpApp* app);
 void fmp_job_cancel(FmpApp* app);
 void fmp_job_free(FmpApp* app);
@@ -1095,8 +1116,20 @@ bool fmp_clip_set(FmpApp* app, const FmpPathList* src, FmpClipMode mode);
 void fmp_clip_clear(FmpApp* app);
 bool fmp_clip_is_source(const FmpApp* app, const char* path);
 
-bool fmp_op_create(FmpApp* app, bool folder, const char* name, const char* dir, char* err, size_t err_size);
-bool fmp_op_rename(FmpApp* app, const char* src, const char* new_name, bool overwrite, char* err, size_t err_size);
+bool fmp_op_create(
+    FmpApp* app,
+    bool folder,
+    const char* name,
+    const char* dir,
+    char* err,
+    size_t err_size);
+bool fmp_op_rename(
+    FmpApp* app,
+    const char* src,
+    const char* new_name,
+    bool overwrite,
+    char* err,
+    size_t err_size);
 bool fmp_op_select_ext(FmpApp* app, const char* ext_group, char* err, size_t err_size);
 bool fmp_op_add_selected_to_favorites(FmpApp* app, uint8_t* added);
 uint16_t fmp_op_toggle_selection(FmpApp* app, const char* path);
@@ -1105,16 +1138,31 @@ void fmp_op_select_all(FmpApp* app, uint8_t mode); /* 0 all, 1 none, 2 invert */
 uint64_t fmp_op_selection_size(FmpApp* app, uint16_t* files, uint16_t* dirs);
 void fmp_op_selection_clear(FmpApp* app);
 bool fmp_op_batch_trash(FmpApp* app);
-bool fmp_op_restore_bin_item(FmpApp* app, uint16_t index, uint8_t mode, char* err, size_t err_size); /* 0 plain,1 keep both,2 replace */
+bool fmp_op_restore_bin_item(
+    FmpApp* app,
+    uint16_t index,
+    uint8_t mode,
+    char* err,
+    size_t err_size); /* 0 plain,1 keep both,2 replace */
 uint16_t fmp_op_restore_all(FmpApp* app, uint16_t* conflicts_kept, uint16_t* failed);
 bool fmp_op_delete_bin_item(FmpApp* app, uint16_t index, char* err, size_t err_size);
 uint16_t fmp_op_empty_bin(FmpApp* app, uint16_t* failed);
 bool fmp_op_save_editor(FmpApp* app, char* err, size_t err_size);
 bool fmp_op_editor_add_line(FmpApp* app, bool after);
 bool fmp_op_editor_delete_line(FmpApp* app);
-bool fmp_op_editor_set_line(FmpApp* app, uint16_t line, const char* text, char* err, size_t err_size);
+bool fmp_op_editor_set_line(
+    FmpApp* app,
+    uint16_t line,
+    const char* text,
+    char* err,
+    size_t err_size);
 bool fmp_op_dup_trash(FmpApp* app, bool permanent, char* err, size_t err_size);
-bool fmp_op_quick_add_from_browse(FmpApp* app, const char* label, const char* path, char* err, size_t err_size);
+bool fmp_op_quick_add_from_browse(
+    FmpApp* app,
+    const char* label,
+    const char* path,
+    char* err,
+    size_t err_size);
 uint8_t fmp_op_dup_selected_count(const FmpDupGroup* g);
 
 /* ------------------------------------------------------------------------- */
@@ -1154,10 +1202,40 @@ bool fmp_ui_needs_tick(const FmpApp* app);
 void fmp_ui_input_done(FmpApp* app);
 void fmp_ui_screen_enter(FmpApp* app, FmpScreen screen);
 
-void fmp_action_menu_open(FmpApp* app, uint8_t kind, const char* title, FmpScreen return_screen, const uint16_t* ids, uint8_t count);
-void fmp_confirm_open(FmpApp* app, uint8_t id, const char* title, const char* line1, const char* line2, const char* line3, const char* line4, const char* ok_label, FmpScreen return_screen, uint16_t arg);
-void fmp_message_open(FmpApp* app, FmpScreen return_screen, const char* title, const char* l1, const char* l2, const char* l3, const char* l4, const char* l5);
-void fmp_input_open(FmpApp* app, uint8_t action, const char* header, const char* initial, bool clear_default, FmpScreen return_screen);
+void fmp_action_menu_open(
+    FmpApp* app,
+    uint8_t kind,
+    const char* title,
+    FmpScreen return_screen,
+    const uint16_t* ids,
+    uint8_t count);
+void fmp_confirm_open(
+    FmpApp* app,
+    uint8_t id,
+    const char* title,
+    const char* line1,
+    const char* line2,
+    const char* line3,
+    const char* line4,
+    const char* ok_label,
+    FmpScreen return_screen,
+    uint16_t arg);
+void fmp_message_open(
+    FmpApp* app,
+    FmpScreen return_screen,
+    const char* title,
+    const char* l1,
+    const char* l2,
+    const char* l3,
+    const char* l4,
+    const char* l5);
+void fmp_input_open(
+    FmpApp* app,
+    uint8_t action,
+    const char* header,
+    const char* initial,
+    bool clear_default,
+    FmpScreen return_screen);
 void fmp_go_back(FmpApp* app);
 void fmp_open_path(FmpApp* app, const char* path, FmpScreen return_screen);
 void fmp_open_in_folder(FmpApp* app, const char* path, FmpScreen origin);

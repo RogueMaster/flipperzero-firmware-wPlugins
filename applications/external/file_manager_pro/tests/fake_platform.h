@@ -45,9 +45,9 @@ bool fake_pixel(int x, int y);
 void fake_input(FmpApp* app, InputKey key, InputType type);
 void fake_tap(FmpApp* app, InputKey key); /* Short */
 void fake_hold(FmpApp* app, InputKey key); /* Long */
-void fake_back(FmpApp* app);               /* Short Back */
-void fake_ok(FmpApp* app);                 /* Short OK */
-void fake_long_ok(FmpApp* app);            /* Long OK */
+void fake_back(FmpApp* app); /* Short Back */
+void fake_ok(FmpApp* app); /* Short OK */
+void fake_long_ok(FmpApp* app); /* Long OK */
 
 /* Simulates accepting the keyboard with `text` (Short OK in the text input). */
 bool fake_text_submit(FmpApp* app, const char* text);

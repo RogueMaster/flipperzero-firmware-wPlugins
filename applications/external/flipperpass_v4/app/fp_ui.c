@@ -29,12 +29,7 @@ static void header_count(Canvas* c, const char* title, size_t current, size_t to
     canvas_set_color(c, ColorBlack);
 }
 
-static void draw_action(
-    Canvas* c,
-    int x,
-    int width,
-    const char* label,
-    const uint8_t* arrow) {
+static void draw_action(Canvas* c, int x, int width, const char* label, const uint8_t* arrow) {
     int icon_space = arrow ? 6 : 0;
     int label_x = x + (width - canvas_string_width(c, label) - icon_space) / 2;
     canvas_draw_rbox(c, x, 53, width, 11, 2);
@@ -142,28 +137,33 @@ static const char* const help_pages[][3] = {
     {"Pad: tap arrows to type.", "Back erases; hold to exit.", "OK submits; new: 4+ taps."},
     {"Import from trusted PC.", "Enter one-time code on PC.", "Review then save on Flipper."},
     {"Use a longer master pass.", "4 taps are easy to guess.", "Choose unrelated directions."},
-    {"High hides record passwords.", "Standard can reveal briefly.",
+    {"High hides record passwords.",
+     "Standard can reveal briefly.",
      "Lock before handing it over."},
     {"Save your Recovery Key", "away from the Flipper.", "Use Next on start to import."},
     {"Forgot your password?", "Next > Reset vault deletes", "vault and backups on SD."},
 };
-enum { HelpPages = sizeof(help_pages) / sizeof(help_pages[0]) };
+enum {
+    HelpPages = sizeof(help_pages) / sizeof(help_pages[0])
+};
 
 static void draw_help(Canvas* c, const FpApp* a) {
     header_count(c, "HELP", a->help_page + 1, HelpPages);
     canvas_set_font(c, FontSecondary);
     for(size_t i = 0; i < 3; ++i)
         canvas_draw_str(c, 5, 23 + i * 11, help_pages[a->help_page][i]);
-    footer(c, a->help_page ? "< Prev" : NULL, "OK Back",
-           a->help_page + 1 < HelpPages ? "Next >" : NULL);
+    footer(
+        c,
+        a->help_page ? "< Prev" : NULL,
+        "OK Back",
+        a->help_page + 1 < HelpPages ? "Next >" : NULL);
 }
 
 static bool pad_scene(const FpApp* a) {
-    return a->pad_entry &&
-           (a->scene == FpSceneUnlock || a->scene == FpSceneSetupMaster ||
-            a->scene == FpSceneConfirmMaster || a->scene == FpSceneChangeCurrent ||
-            a->scene == FpSceneChangeNew || a->scene == FpSceneChangeConfirm ||
-            (a->scene == FpSceneReauth && a->auth == FpAuthStandard));
+    return a->pad_entry && (a->scene == FpSceneUnlock || a->scene == FpSceneSetupMaster ||
+                            a->scene == FpSceneConfirmMaster || a->scene == FpSceneChangeCurrent ||
+                            a->scene == FpSceneChangeNew || a->scene == FpSceneChangeConfirm ||
+                            (a->scene == FpSceneReauth && a->auth == FpAuthStandard));
 }
 
 static void draw_pad(Canvas* c, const FpApp* a) {
@@ -202,11 +202,21 @@ static void draw_pad(Canvas* c, const FpApp* a) {
     footer(c, NULL, "OK", "Back");
 }
 
-enum { UnlockSpinnerFrames = 8, UnlockSpinnerIntervalMs = 125 };
+enum {
+    UnlockSpinnerFrames = 8,
+    UnlockSpinnerIntervalMs = 125
+};
 
 static void draw_unlocking(Canvas* c, const FpApp* a) {
     static const int8_t points[UnlockSpinnerFrames][2] = {
-        {0, -6}, {4, -4}, {6, 0}, {4, 4}, {0, 6}, {-4, 4}, {-6, 0}, {-4, -4},
+        {0, -6},
+        {4, -4},
+        {6, 0},
+        {4, 4},
+        {0, 6},
+        {-4, 4},
+        {-6, 0},
+        {-4, -4},
     };
     header(c, "UNLOCKING");
     if(a->dolphin.loaded)
@@ -228,8 +238,11 @@ static void draw_usb_input(Canvas* c, const FpApp* a) {
     canvas_set_font(c, FontSecondary);
     if(a->usb_ready) {
         canvas_draw_str(c, 5, 28, "Authenticated packet");
-        canvas_draw_str(c, 5, 40, a->usb_import.mode == FpImportRecord ?
-                        "OK: review all fields" : "OK: use password");
+        canvas_draw_str(
+            c,
+            5,
+            40,
+            a->usb_import.mode == FpImportRecord ? "OK: review all fields" : "OK: use password");
         softkeys(c, "Back", "OK Review");
     } else if(a->usb_armed) {
         canvas_draw_str(c, 5, 28, a->usb_link_active ? "Connect to trusted PC" : "Opening USB...");
@@ -316,8 +329,14 @@ static bool keyboard_action_enabled(uint8_t key, bool hex, bool usb) {
     return key == KeyDelete || key == KeySubmit || (key == KeyUsb ? usb : !hex);
 }
 
-static void draw_keyboard(Canvas* c, const char* value, bool masked, bool hex, bool usb,
-                          uint8_t cursor, uint8_t page) {
+static void draw_keyboard(
+    Canvas* c,
+    const char* value,
+    bool masked,
+    bool hex,
+    bool usb,
+    uint8_t cursor,
+    uint8_t page) {
     static const char* const layouts[] = {"ABC", "Sym", "abc"};
     static const uint8_t key_baselines[KeyRows] = {29, 36, 44, 52};
     canvas_set_font(c, FontSecondary);
@@ -333,7 +352,8 @@ static void draw_keyboard(Canvas* c, const char* value, bool masked, bool hex, b
     }
     canvas_draw_rframe(c, 2, 12, 71, 10, 2);
     const char* visible_text = entry;
-    while(canvas_string_width(c, visible_text) > 63) ++visible_text;
+    while(canvas_string_width(c, visible_text) > 63)
+        ++visible_text;
     canvas_draw_str(c, 5, 20, visible_text);
     canvas_draw_str(c, 124 - canvas_string_width(c, "Move / OK"), 21, "Move / OK");
 
@@ -369,10 +389,17 @@ static void draw_keyboard(Canvas* c, const char* value, bool masked, bool hex, b
     }
 }
 
-static bool keyboard_event(FpApp* a, char* value, size_t cap, uint8_t* cursor, InputKey key,
-                           bool hex, bool usb) {
+static bool keyboard_event(
+    FpApp* a,
+    char* value,
+    size_t cap,
+    uint8_t* cursor,
+    InputKey key,
+    bool hex,
+    bool usb) {
     uint8_t row = *cursor / KeyStride, col = *cursor % KeyStride;
-    uint8_t count = row == KeyRows ? KeyActionCount : strlen(keyboard_row(a->keyboard_page, row, hex));
+    uint8_t count = row == KeyRows ? KeyActionCount :
+                                     strlen(keyboard_row(a->keyboard_page, row, hex));
     if(key == InputKeyLeft || key == InputKeyRight) {
         int step = key == InputKeyLeft ? -1 : 1;
         do {
@@ -381,7 +408,8 @@ static bool keyboard_event(FpApp* a, char* value, size_t cap, uint8_t* cursor, I
     } else if(key == InputKeyUp || key == InputKeyDown) {
         do {
             row = (row + (key == InputKeyUp ? KeyRows : 1)) % (KeyRows + 1);
-            count = row == KeyRows ? KeyActionCount : strlen(keyboard_row(a->keyboard_page, row, hex));
+            count = row == KeyRows ? KeyActionCount :
+                                     strlen(keyboard_row(a->keyboard_page, row, hex));
         } while(!count);
         if(col >= count) col = count - 1;
         if(row == KeyRows && !keyboard_action_enabled(KeyLayout + col, hex, usb))
@@ -404,8 +432,8 @@ static bool keyboard_event(FpApp* a, char* value, size_t cap, uint8_t* cursor, I
     return false;
 }
 
-static void draw_entry(Canvas* c, FpApp* a, const char* title, const char* label,
-                       const char* hint) {
+static void
+    draw_entry(Canvas* c, FpApp* a, const char* title, const char* label, const char* hint) {
     (void)title;
     if(pad_scene(a)) {
         draw_pad(c, a);
@@ -460,10 +488,18 @@ static void draw_menu(Canvas* c, const FpApp* a) {
 
 static void draw_security(Canvas* c, FpApp* a) {
     header(c, "SECURITY");
-    row(c, 23, a->security_sel == 0, NULL,
-        fp_backend_mode(a->backend) == FpModeHigh ? "Mode: High" : "Mode: Standard", NULL);
-    row(c, 34, a->security_sel == 1, NULL,
-        fp_backend_has_recovery(a->backend) ? "Rotate Recovery Key" : "Set Recovery Key", NULL);
+    row(c,
+        23,
+        a->security_sel == 0,
+        NULL,
+        fp_backend_mode(a->backend) == FpModeHigh ? "Mode: High" : "Mode: Standard",
+        NULL);
+    row(c,
+        34,
+        a->security_sel == 1,
+        NULL,
+        fp_backend_has_recovery(a->backend) ? "Rotate Recovery Key" : "Set Recovery Key",
+        NULL);
     row(c, 45, a->security_sel == 2, NULL, "Show check code", NULL);
     row(c, 56, a->security_sel == 3, NULL, "Change master", NULL);
 }
@@ -565,8 +601,8 @@ static char* draft_field(FpApp* a, size_t* capacity) {
 }
 
 static void draw_add(Canvas* c, FpApp* a) {
-    static const char* const labels[] = {"Service", "Login", "Password", "Expected domain",
-                                         "Block USB typing"};
+    static const char* const labels[] = {
+        "Service", "Login", "Password", "Expected domain", "Block USB typing"};
     header(c, labels[a->add_field]);
     if(a->add_field == 4) {
         canvas_set_font(c, FontPrimary);
@@ -576,8 +612,14 @@ static void draw_add(Canvas* c, FpApp* a) {
     }
     size_t capacity;
     const char* field = draft_field(a, &capacity);
-    draw_keyboard(c, field, a->add_field == 2, false, a->add_field == 2 && !a->draft.id, a->add_cursor,
-                  a->keyboard_page);
+    draw_keyboard(
+        c,
+        field,
+        a->add_field == 2,
+        false,
+        a->add_field == 2 && !a->draft.id,
+        a->add_cursor,
+        a->keyboard_page);
 }
 
 static void draw_dialog(Canvas* c, FpApp* a) {
@@ -616,12 +658,16 @@ void fp_ui_draw(Canvas* c, FpApp* a) {
     canvas_clear(c);
     switch(a->scene) {
     case FpSceneUnlock:
-        draw_entry(c, a, "UNLOCK", "Master password",
-                   a->check_code[0] ? "Checking saved code" : "Hold OK: verify code");
+        draw_entry(
+            c,
+            a,
+            "UNLOCK",
+            "Master password",
+            a->check_code[0] ? "Checking saved code" : "Hold OK: verify code");
         break;
     case FpSceneSetupMaster:
-        draw_entry(c, a, "NEW VAULT", "Set master password",
-                   a->transfer ? NULL : "Hold OK: import");
+        draw_entry(
+            c, a, "NEW VAULT", "Set master password", a->transfer ? NULL : "Hold OK: import");
         break;
     case FpSceneConfirmMaster:
         draw_entry(c, a, "NEW VAULT", "Repeat master password", NULL);
@@ -724,9 +770,9 @@ void fp_ui_draw(Canvas* c, FpApp* a) {
         break;
     }
     }
-    const char* error = a->status == FpStatusWeakMaster && pad_scene(a)
-                            ? "Pad pass: at least 4 taps"
-                            : status_text(a->status);
+    const char* error = a->status == FpStatusWeakMaster && pad_scene(a) ?
+                            "Pad pass: at least 4 taps" :
+                            status_text(a->status);
     if(error && a->scene != FpSceneResetConfirm) {
         canvas_set_color(c, ColorWhite);
         canvas_draw_box(c, 0, 53, 128, 11);
@@ -769,8 +815,9 @@ void fp_ui_lock(FpApp* a) {
     fp_secure_zero(a->revealed, sizeof(a->revealed));
     fp_secure_zero(&a->backup, sizeof(a->backup));
     a->dialog = FpDialogNone;
-    a->start_scene = fp_backend_setup_status(a->backend) == FpStatusNeedsSetup ? FpSceneSetupMaster
-                                                                               : FpSceneUnlock;
+    a->start_scene = fp_backend_setup_status(a->backend) == FpStatusNeedsSetup ?
+                         FpSceneSetupMaster :
+                         FpSceneUnlock;
     a->scene = FpSceneWelcome;
 }
 
@@ -828,8 +875,9 @@ static void cancel_entry(FpApp* a) {
         clear_wizard(a);
         if(editing) a->draft.high_value = true;
         a->scene = editing ? FpSceneAdd : FpSceneSecurity;
-    } else if(a->scene == FpSceneChangeCurrent || a->scene == FpSceneChangeNew ||
-              a->scene == FpSceneChangeConfirm || a->scene == FpSceneRecoveryConfirm) {
+    } else if(
+        a->scene == FpSceneChangeCurrent || a->scene == FpSceneChangeNew ||
+        a->scene == FpSceneChangeConfirm || a->scene == FpSceneRecoveryConfirm) {
         clear_wizard(a);
         a->scene = FpSceneSecurity;
     } else {
@@ -845,17 +893,18 @@ static void input_entry(FpApp* a, InputKey key) {
     bool hex = code_entry(a->scene);
     bool pad = pad_scene(a);
     if(pad && key != InputKeyOk) {
-        char direction = key == InputKeyUp      ? 'U'
-                         : key == InputKeyDown  ? 'D'
-                         : key == InputKeyLeft  ? 'L'
-                         : key == InputKeyRight ? 'R'
-                                                : 0;
+        char direction = key == InputKeyUp    ? 'U' :
+                         key == InputKeyDown  ? 'D' :
+                         key == InputKeyLeft  ? 'L' :
+                         key == InputKeyRight ? 'R' :
+                                                0;
         size_t length = strlen(a->entry);
         if(direction && length < FP_MASTER_MAX) a->entry[length] = direction;
         return;
     }
-    if(!pad && !keyboard_event(a, a->entry, hex ? FP_CODE_LEN + 1 : sizeof(a->entry),
-                               &a->entry_cursor, key, hex, false))
+    if(!pad &&
+       !keyboard_event(
+           a, a->entry, hex ? FP_CODE_LEN + 1 : sizeof(a->entry), &a->entry_cursor, key, hex, false))
         return;
     size_t length = strlen(a->entry);
     bool skip_check = a->scene == FpSceneTransferCheck && !length;
@@ -863,7 +912,8 @@ static void input_entry(FpApp* a, InputKey key) {
         a->status = FpStatusInvalid;
         return;
     }
-    if((a->scene == FpSceneSetupMaster || a->scene == FpSceneChangeNew) && length < FP_MASTER_MIN) {
+    if((a->scene == FpSceneSetupMaster || a->scene == FpSceneChangeNew) &&
+       length < FP_MASTER_MIN) {
         a->status = FpStatusWeakMaster;
         return;
     }
@@ -894,9 +944,12 @@ static void input_entry(FpApp* a, InputKey key) {
             a->scene = FpSceneChangeNew;
             break;
         }
-        a->status =
-            fp_backend_change_master(a->backend, (const uint8_t*)a->old_master,
-                                     strlen(a->old_master), (const uint8_t*)a->entry, length);
+        a->status = fp_backend_change_master(
+            a->backend,
+            (const uint8_t*)a->old_master,
+            strlen(a->old_master),
+            (const uint8_t*)a->entry,
+            length);
         if(!a->status || !fp_backend_is_unlocked(a->backend))
             fp_ui_lock(a);
         else {
@@ -920,9 +973,12 @@ static void input_entry(FpApp* a, InputKey key) {
             break;
         }
         if(a->transfer) {
-            a->status = fp_backend_transfer(a->backend, a->recovery,
-                                            a->check_code[0] ? a->check_code : NULL,
-                                            (uint8_t*)a->entry, length);
+            a->status = fp_backend_transfer(
+                a->backend,
+                a->recovery,
+                a->check_code[0] ? a->check_code : NULL,
+                (uint8_t*)a->entry,
+                length);
         } else {
             a->status = fp_backend_create(a->backend, (uint8_t*)a->entry, length);
         }
@@ -979,8 +1035,8 @@ static void reset_confirmed(FpApp* a) {
 bool fp_ui_tick(FpApp* a) {
     if(a->scene == FpSceneUnlockBusy) {
         if(fp_unlock_poll(a)) return true;
-        uint8_t frame = (furi_get_tick() / furi_ms_to_ticks(UnlockSpinnerIntervalMs)) %
-                        UnlockSpinnerFrames;
+        uint8_t frame =
+            (furi_get_tick() / furi_ms_to_ticks(UnlockSpinnerIntervalMs)) % UnlockSpinnerFrames;
         if(frame == a->unlock_frame) return false;
         a->unlock_frame = frame;
         return true;
@@ -1162,8 +1218,8 @@ void fp_ui_input(FpApp* a, const InputEvent* e) {
     }
     if(e->type == InputTypeLong && a->scene == FpSceneAdd && a->add_field == 2 &&
        e->key == InputKeyRight) {
-        a->status = fp_backend_generate_password(a->backend, a->draft.password,
-                                                 sizeof(a->draft.password), 24);
+        a->status = fp_backend_generate_password(
+            a->backend, a->draft.password, sizeof(a->draft.password), 24);
         return;
     }
     if(e->type != InputTypeShort &&
@@ -1179,8 +1235,8 @@ void fp_ui_input(FpApp* a, const InputEvent* e) {
         input_entry(a, e->key);
     } else if(a->scene == FpSceneBackupConfirm) {
         if(e->key == InputKeyOk) {
-            a->status = fp_backend_restore_backup(a->backend, (const uint8_t*)a->master,
-                                                  strlen(a->master), &a->backup);
+            a->status = fp_backend_restore_backup(
+                a->backend, (const uint8_t*)a->master, strlen(a->master), &a->backup);
             fp_ui_lock(a);
         } else if(e->key == InputKeyBack) {
             fp_ui_lock(a);
@@ -1316,7 +1372,14 @@ void fp_ui_input(FpApp* a, const InputEvent* e) {
         } else if(a->add_field < 4) {
             size_t capacity;
             char* field = draft_field(a, &capacity);
-            if(keyboard_event(a, field, capacity, &a->add_cursor, e->key, false, a->add_field == 2 && !a->draft.id)) {
+            if(keyboard_event(
+                   a,
+                   field,
+                   capacity,
+                   &a->add_cursor,
+                   e->key,
+                   false,
+                   a->add_field == 2 && !a->draft.id)) {
                 ++a->add_field;
                 a->add_cursor = 0;
                 a->keyboard_page = 0;
@@ -1330,8 +1393,8 @@ void fp_ui_input(FpApp* a, const InputEvent* e) {
                 clear_entry(a);
                 return;
             }
-            a->status = a->draft.id ? fp_backend_save_record(a->backend, &a->draft)
-                                    : fp_backend_add_record(a->backend, &a->draft);
+            a->status = a->draft.id ? fp_backend_save_record(a->backend, &a->draft) :
+                                      fp_backend_add_record(a->backend, &a->draft);
             complete_save(a);
         }
     } else if(a->scene == FpSceneDialog) {

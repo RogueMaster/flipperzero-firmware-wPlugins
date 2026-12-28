@@ -36,7 +36,8 @@ Storage* fake_storage_instance(void) {
 
 void fake_storage_init(const char* root_dir) {
     fmp_strlcpy(g_root, root_dir ? root_dir : "", sizeof(g_root));
-    while(strlen(g_root) > 1 && g_root[strlen(g_root) - 1] == '/') g_root[strlen(g_root) - 1] = 0;
+    while(strlen(g_root) > 1 && g_root[strlen(g_root) - 1] == '/')
+        g_root[strlen(g_root) - 1] = 0;
     /* The throwaway root may not exist yet: create every missing component. */
     for(char* p = g_root + 1; *p; p++) {
         if(*p != '/') continue;
@@ -195,7 +196,11 @@ void storage_file_free(File* file) {
     free(file);
 }
 
-bool storage_file_open(File* file, const char* path, FS_AccessMode access_mode, FS_OpenMode open_mode) {
+bool storage_file_open(
+    File* file,
+    const char* path,
+    FS_AccessMode access_mode,
+    FS_OpenMode open_mode) {
     if(!file || file->fp || file->dp) return false;
     char hp[1024];
     if(!host_of(path, hp, sizeof(hp))) return false;
@@ -462,7 +467,8 @@ void storage_simply_remove_recursive(Storage* storage, const char* path) {
 
 static FS_Error fake_rename(const char* old_path, const char* new_path) {
     char ho[1024], hn[1024];
-    if(!old_path || !new_path || !host_of(old_path, ho, sizeof(ho)) || !host_of(new_path, hn, sizeof(hn))) {
+    if(!old_path || !new_path || !host_of(old_path, ho, sizeof(ho)) ||
+       !host_of(new_path, hn, sizeof(hn))) {
         return FSE_INVALID_PARAMETER;
     }
     struct stat st;
@@ -483,14 +489,16 @@ static FS_Error fake_rename(const char* old_path, const char* new_path) {
 FS_Error storage_common_rename(Storage* storage, const char* old_path, const char* new_path) {
     (void)storage;
     char ho[1024], hn[1024];
-    if(!old_path || !new_path || !host_of(old_path, ho, sizeof(ho)) || !host_of(new_path, hn, sizeof(hn))) {
+    if(!old_path || !new_path || !host_of(old_path, ho, sizeof(ho)) ||
+       !host_of(new_path, hn, sizeof(hn))) {
         return FSE_INVALID_PARAMETER;
     }
     struct stat so, dn;
     if(lstat(ho, &so) != 0) return FSE_NOT_EXIST;
     if(lstat(hn, &dn) == 0) {
         if(S_ISDIR(so.st_mode) && !S_ISDIR(dn.st_mode)) return FSE_INVALID_NAME;
-        if(S_ISDIR(so.st_mode) && strncmp(hn, ho, strlen(ho)) == 0 && hn[strlen(ho)] == '/') return FSE_INVALID_NAME;
+        if(S_ISDIR(so.st_mode) && strncmp(hn, ho, strlen(ho)) == 0 && hn[strlen(ho)] == '/')
+            return FSE_INVALID_NAME;
         int r = S_ISDIR(dn.st_mode) ? rmdir(hn) : unlink(hn);
         if(r != 0) return FSE_INTERNAL;
     }
@@ -503,7 +511,11 @@ FS_Error storage_common_rename_safe(Storage* storage, const char* old_path, cons
     return fake_rename(old_path, new_path);
 }
 
-FS_Error storage_common_fs_info(Storage* storage, const char* fs_path, uint64_t* total_space, uint64_t* free_space) {
+FS_Error storage_common_fs_info(
+    Storage* storage,
+    const char* fs_path,
+    uint64_t* total_space,
+    uint64_t* free_space) {
     (void)storage;
     char hp[1024];
     if(!fs_path || !host_of(fs_path, hp, sizeof(hp))) return FSE_INVALID_PARAMETER;

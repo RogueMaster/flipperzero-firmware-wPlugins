@@ -54,7 +54,8 @@ void canvas_draw_dot(Canvas* canvas, int32_t x, int32_t y) {
 void canvas_draw_box(Canvas* canvas, int32_t x, int32_t y, size_t width, size_t height) {
     if(!canvas) return;
     for(size_t dy = 0; dy < height; dy++) {
-        for(size_t dx = 0; dx < width; dx++) px_set(x + (int32_t)dx, y + (int32_t)dy, canvas->color);
+        for(size_t dx = 0; dx < width; dx++)
+            px_set(x + (int32_t)dx, y + (int32_t)dy, canvas->color);
     }
 }
 
@@ -70,7 +71,13 @@ void canvas_draw_frame(Canvas* canvas, int32_t x, int32_t y, size_t width, size_
     }
 }
 
-void canvas_draw_xbm(Canvas* canvas, int32_t x, int32_t y, size_t width, size_t height, const uint8_t* data) {
+void canvas_draw_xbm(
+    Canvas* canvas,
+    int32_t x,
+    int32_t y,
+    size_t width,
+    size_t height,
+    const uint8_t* data) {
     if(!canvas || !data) return;
     size_t stride = (width + 7) / 8;
     for(size_t row = 0; row < height; row++) {
@@ -84,7 +91,8 @@ void canvas_draw_xbm(Canvas* canvas, int32_t x, int32_t y, size_t width, size_t 
 int fake_count_on(void) {
     int n = 0;
     for(int y = 0; y < 64; y++)
-        for(int x = 0; x < 128; x++) n += g_canvas.px[y][x];
+        for(int x = 0; x < 128; x++)
+            n += g_canvas.px[y][x];
     return n;
 }
 
@@ -242,7 +250,10 @@ void view_dispatcher_stop(ViewDispatcher* view_dispatcher) {
     }
 }
 
-void view_dispatcher_attach_to_gui(ViewDispatcher* view_dispatcher, Gui* gui, ViewDispatcherType type) {
+void view_dispatcher_attach_to_gui(
+    ViewDispatcher* view_dispatcher,
+    Gui* gui,
+    ViewDispatcherType type) {
     (void)view_dispatcher;
     (void)gui;
     (void)type;
@@ -252,15 +263,22 @@ void view_dispatcher_set_event_callback_context(ViewDispatcher* view_dispatcher,
     if(view_dispatcher) view_dispatcher->context = context;
 }
 
-void view_dispatcher_set_custom_event_callback(ViewDispatcher* view_dispatcher, ViewDispatcherCustomEventCallback callback) {
+void view_dispatcher_set_custom_event_callback(
+    ViewDispatcher* view_dispatcher,
+    ViewDispatcherCustomEventCallback callback) {
     if(view_dispatcher) view_dispatcher->custom_cb = callback;
 }
 
-void view_dispatcher_set_navigation_event_callback(ViewDispatcher* view_dispatcher, ViewDispatcherNavigationEventCallback callback) {
+void view_dispatcher_set_navigation_event_callback(
+    ViewDispatcher* view_dispatcher,
+    ViewDispatcherNavigationEventCallback callback) {
     if(view_dispatcher) view_dispatcher->nav_cb = callback;
 }
 
-void view_dispatcher_set_tick_event_callback(ViewDispatcher* view_dispatcher, ViewDispatcherTickEventCallback callback, uint32_t period) {
+void view_dispatcher_set_tick_event_callback(
+    ViewDispatcher* view_dispatcher,
+    ViewDispatcherTickEventCallback callback,
+    uint32_t period) {
     if(!view_dispatcher) return;
     view_dispatcher->tick_cb = callback;
     view_dispatcher->tick_period = period;
@@ -282,7 +300,8 @@ void view_dispatcher_remove_view(ViewDispatcher* view_dispatcher, uint32_t view_
             view_dispatcher->views[j] = view_dispatcher->views[j + 1];
         }
         view_dispatcher->count--;
-        if(view_dispatcher->current >= view_dispatcher->count) view_dispatcher->current = view_dispatcher->count - 1;
+        if(view_dispatcher->current >= view_dispatcher->count)
+            view_dispatcher->current = view_dispatcher->count - 1;
         return;
     }
 }
@@ -310,7 +329,8 @@ static uint32_t current_view_id(FmpApp* app) {
 }
 
 void view_dispatcher_send_custom_event(ViewDispatcher* view_dispatcher, uint32_t event) {
-    if(view_dispatcher && view_dispatcher->custom_cb) view_dispatcher->custom_cb(view_dispatcher->context, event);
+    if(view_dispatcher && view_dispatcher->custom_cb)
+        view_dispatcher->custom_cb(view_dispatcher->context, event);
 }
 
 const Canvas* fake_render(FmpApp* app) {

@@ -50,7 +50,12 @@ static bool next(Render* r, float* v) {
     return true;
 }
 
-void render_start(Render* r, const uint8_t* bits, uint32_t nbits, const D6Phrase* ph, const RenderOpts* o) {
+void render_start(
+    Render* r,
+    const uint8_t* bits,
+    uint32_t nbits,
+    const D6Phrase* ph,
+    const RenderOpts* o) {
     memset(r, 0, sizeof(*r));
     r->bits = bits;
     r->nbits = nbits;
@@ -97,7 +102,8 @@ void render_start(Render* r, const uint8_t* bits, uint32_t nbits, const D6Phrase
 uint32_t render_read(Render* r, uint8_t* pcm, uint32_t max) {
     uint32_t n = 0;
     float y;
-    for(; n < max && r->n < r->ramp; r->n++) pcm[n++] = (uint8_t)(128 * r->n / r->ramp);
+    for(; n < max && r->n < r->ramp; r->n++)
+        pcm[n++] = (uint8_t)(128 * r->n / r->ramp);
     while(n < max && !r->down && next(r, &y)) {
         const int v = 128 + (int)(y * r->gain);
         pcm[n++] = (uint8_t)(v < 0 ? 0 : (v > 255 ? 255 : v));

@@ -30,7 +30,7 @@ bool furi_hal_usb_set_config(FuriHalUsbInterface*, void*);
 """,
     "furi_hal.h": '#pragma once\n#include "furi_hal_usb.h"\n',
     "gui/gui.h": '#pragma once\n#include "furi.h"\ntypedef struct Gui Gui;\n',
-    "gui/view_port.h": '#pragma once\ntypedef struct ViewPort ViewPort;\n',
+    "gui/view_port.h": "#pragma once\ntypedef struct ViewPort ViewPort;\n",
     "input/input.h": "#pragma once\n",
     "furi_hal_usb_cdc.h": r"""
 #pragma once
@@ -48,7 +48,7 @@ void furi_hal_cdc_send(uint8_t, uint8_t*, size_t);
 """,
 }
 
-USB_BRIDGE = r'''
+USB_BRIDGE = r"""
 #include "app/fp_usb_input.h"
 #include <furi_hal_usb_cdc.h>
 struct FpBackend { bool unlocked; };
@@ -118,7 +118,7 @@ void usb_feed(FpApp* a,const uint8_t* p,size_t n){
     fp_usb_input_poll(a);
 }
 int usb_hello(uint8_t* out){memcpy(out,tx,tx_len);return tx_len;}
-'''
+"""
 
 
 class UsbSessionTests(unittest.TestCase):
@@ -133,17 +133,49 @@ class UsbSessionTests(unittest.TestCase):
         bridge = temp / "bridge.c"
         bridge.write_text(BRIDGE + USB_BRIDGE)
         lib = temp / "usb.so"
-        subprocess.run(["cc", "-std=c11", "-Wall", "-Wextra", "-Werror", "-fPIC", "-shared",
-                        "-I", str(temp), "-I", str(ROOT), str(bridge),
-                        str(ROOT / "app/fp_usb_input.c"), str(ROOT / "app/fp_import_protocol.c"),
-                        str(ROOT / "core/fp_memory.c"), "-lcrypto", "-o", str(lib)], check=True)
+        subprocess.run(
+            [
+                "cc",
+                "-std=c11",
+                "-Wall",
+                "-Wextra",
+                "-Werror",
+                "-fPIC",
+                "-shared",
+                "-I",
+                str(temp),
+                "-I",
+                str(ROOT),
+                str(bridge),
+                str(ROOT / "app/fp_usb_input.c"),
+                str(ROOT / "app/fp_import_protocol.c"),
+                str(ROOT / "core/fp_memory.c"),
+                "-lcrypto",
+                "-o",
+                str(lib),
+            ],
+            check=True,
+        )
         cls.c = C.CDLL(str(lib))
-        cls.c.usb_new.argtypes = [C.c_int]*4
+        cls.c.usb_new.argtypes = [C.c_int] * 4
         cls.c.usb_new.restype = C.c_void_p
-        for name in ("usb_free", "usb_start", "usb_accept", "usb_stop", "usb_ready",
-                     "usb_active", "usb_status", "usb_code", "usb_draft_password",
-                     "usb_draft_service", "usb_draft_safe", "usb_wiped", "usb_disconnect",
-                     "usb_arm", "usb_draw_hidden"):
+        for name in (
+            "usb_free",
+            "usb_start",
+            "usb_accept",
+            "usb_stop",
+            "usb_ready",
+            "usb_active",
+            "usb_status",
+            "usb_code",
+            "usb_draft_password",
+            "usb_draft_service",
+            "usb_draft_safe",
+            "usb_wiped",
+            "usb_disconnect",
+            "usb_arm",
+            "usb_draw_hidden",
+        ):
             getattr(cls.c, name).argtypes = [C.c_void_p]
         for name in ("usb_code", "usb_draft_password", "usb_draft_service"):
             getattr(cls.c, name).restype = C.c_char_p
@@ -186,16 +218,16 @@ class UsbSessionTests(unittest.TestCase):
 
     def test_fragmented_record_requires_physical_accept(self):
         app = self.create()
-        payload = host.record_payload("s"*32, "l"*48, "p"*64, "d"*48)
+        payload = host.record_payload("s" * 32, "l" * 48, "p" * 64, "d" * 48)
         frame = self.packet(app, host.MODE_RECORD, payload)
         self.assertFalse(self.c.usb_accept(app))
         for i in range(0, len(frame), 17):
-            self.feed(app, frame[i:i+17])
+            self.feed(app, frame[i : i + 17])
         self.assertTrue(self.c.usb_ready(app))
         self.assertEqual(self.c.usb_draft_password(app), b"")
         self.assertTrue(self.c.usb_accept(app))
-        self.assertEqual(self.c.usb_draft_password(app), b"p"*64)
-        self.assertEqual(self.c.usb_draft_service(app), b"s"*32)
+        self.assertEqual(self.c.usb_draft_password(app), b"p" * 64)
+        self.assertEqual(self.c.usb_draft_service(app), b"s" * 32)
         self.assertTrue(self.c.usb_draft_safe(app))
         self.assertTrue(self.c.usb_restored())
         self.assertTrue(self.c.usb_wiped(app))
@@ -213,14 +245,19 @@ class UsbSessionTests(unittest.TestCase):
         self.c.usb_draw_hidden(app)
         self.c.usb_advance(app, 250)
         self.feed(app, b"?\n")
-        self.feed(app, b"plaintext\n" + b"x"*50)
+        self.feed(app, b"plaintext\n" + b"x" * 50)
         self.assertFalse(self.c.usb_active(app))
         self.assertTrue(self.c.usb_wiped(app))
 
     def test_disconnect_and_cancel(self):
         for disconnect in (True, False):
             app = self.create()
-            self.feed(app, self.packet(app, host.MODE_RECORD, host.record_payload("x", "", "p", "")))
+            self.feed(
+                app,
+                self.packet(
+                    app, host.MODE_RECORD, host.record_payload("x", "", "p", "")
+                ),
+            )
             self.assertTrue(self.c.usb_ready(app))
             if disconnect:
                 self.c.usb_disconnect(app)
@@ -233,19 +270,28 @@ class UsbSessionTests(unittest.TestCase):
 
     def test_timeout_even_after_packet(self):
         app = self.create()
-        self.feed(app, self.packet(app, host.MODE_RECORD, host.record_payload("x", "", "p", "")))
+        self.feed(
+            app,
+            self.packet(app, host.MODE_RECORD, host.record_payload("x", "", "p", "")),
+        )
         self.c.usb_advance(app, 60000)
         self.assertFalse(self.c.usb_accept(app))
         self.assertTrue(self.c.usb_wiped(app))
         self.assertEqual(self.c.usb_draft_password(app), b"")
 
     def test_requires_unlocked_new_record_context(self):
-        for options in ({"unlocked": 0}, {"master": 1}, {"edit": 1, "password_only": 1}):
+        for options in (
+            {"unlocked": 0},
+            {"master": 1},
+            {"edit": 1, "password_only": 1},
+        ):
             self.assertFalse(self.c.usb_start(self.create(**options)))
 
     def test_tampered_packet_closes_session(self):
         app = self.create()
-        frame = bytearray(self.packet(app, host.MODE_RECORD, host.record_payload("x", "", "p", "")))
+        frame = bytearray(
+            self.packet(app, host.MODE_RECORD, host.record_payload("x", "", "p", ""))
+        )
         frame[-1] ^= 1
         self.feed(app, bytes(frame))
         self.assertFalse(self.c.usb_active(app))

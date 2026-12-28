@@ -99,21 +99,24 @@ static void fmp_cache_sort(FmpDirItem* items, uint16_t count) {
     }
 }
 
-static bool fmp_cache_add(FmpDirCache* cache, const char* name, bool is_dir, uint64_t size, uint32_t mtime) {
+static bool
+    fmp_cache_add(FmpDirCache* cache, const char* name, bool is_dir, uint64_t size, uint32_t mtime) {
     size_t nlen = strlen(name);
     if(cache->count >= cache->cap) {
         uint16_t ncap = cache->cap ? (uint16_t)(cache->cap * 2) : 32;
         if(ncap > FMP_CACHE_ITEMS_MAX) return false;
         FmpDirItem* p = fmp_zalloc((size_t)ncap * sizeof(FmpDirItem));
         if(!p) return false;
-        if(cache->items && cache->count) memcpy(p, cache->items, (size_t)cache->count * sizeof(FmpDirItem));
+        if(cache->items && cache->count)
+            memcpy(p, cache->items, (size_t)cache->count * sizeof(FmpDirItem));
         free(cache->items);
         cache->items = p;
         cache->cap = ncap;
     }
     if(cache->names_len + nlen + 1 > cache->names_cap) {
         uint32_t ncap = cache->names_cap ? cache->names_cap * 2 : 512;
-        while(ncap < cache->names_len + nlen + 1) ncap *= 2;
+        while(ncap < cache->names_len + nlen + 1)
+            ncap *= 2;
         if(ncap > FMP_CACHE_NAMES_MAX) return false;
         char* p = fmp_zalloc(ncap);
         if(!p) return false;
@@ -155,7 +158,8 @@ bool fmp_dir_cache_load(FmpApp* app, const char* path, const char* filter_ext, F
          * behind by a power cut or card pull: it is never a real file, so keep
          * it out of the listing and reclaim the space. */
         if(!is_dir && strncmp(name, ".fmp-part", 9) == 0 && !fmp_job_active(app)) {
-            if(fmp_path_join(full, sizeof(full), path, name)) storage_common_remove(app->storage, full);
+            if(fmp_path_join(full, sizeof(full), path, name))
+                storage_common_remove(app->storage, full);
             continue;
         }
         if(fmp_name_is_hidden(name) && !app->settings.hidden) continue;
@@ -216,7 +220,12 @@ void fmp_browse_reload(FmpApp* app) {
     fmp_browse_load(app);
 }
 
-void fmp_browse_open(FmpApp* app, const char* path, FmpScreen origin, const char* filter_ext, const char* filter_label) {
+void fmp_browse_open(
+    FmpApp* app,
+    const char* path,
+    FmpScreen origin,
+    const char* filter_ext,
+    const char* filter_label) {
     char norm[FMP_PATH_MAX];
     if(!fmp_path_normalize(path, norm, sizeof(norm))) return;
     FmpBrowseState* b = &app->browse;
@@ -335,17 +344,28 @@ uint8_t fmp_search_type_count(void) {
 
 const char* fmp_search_type_label(uint8_t type) {
     switch(type) {
-    case 0: return "All Files";
-    case 1: return "NFC";
-    case 2: return "Infrared";
-    case 3: return "Sub-GHz";
-    case 4: return "Apps";
-    case 5: return "Text";
-    case 6: return "Config";
-    case 7: return "Image";
-    case 8: return "Other";
-    case 9: return "Folders";
-    default: return "All Files";
+    case 0:
+        return "All Files";
+    case 1:
+        return "NFC";
+    case 2:
+        return "Infrared";
+    case 3:
+        return "Sub-GHz";
+    case 4:
+        return "Apps";
+    case 5:
+        return "Text";
+    case 6:
+        return "Config";
+    case 7:
+        return "Image";
+    case 8:
+        return "Other";
+    case 9:
+        return "Folders";
+    default:
+        return "All Files";
     }
 }
 
@@ -355,19 +375,27 @@ const char* fmp_search_scope_label(uint8_t scope) {
 
 const char* fmp_search_size_label(uint8_t size) {
     switch(size) {
-    case 1: return "< 10 KB";
-    case 2: return "> 1 MB";
-    case 3: return "> 10 MB";
-    default: return "Any";
+    case 1:
+        return "< 10 KB";
+    case 2:
+        return "> 1 MB";
+    case 3:
+        return "> 10 MB";
+    default:
+        return "Any";
     }
 }
 
 const char* fmp_search_date_label(uint8_t date) {
     switch(date) {
-    case 1: return "Last 7 days";
-    case 2: return "Last 30 days";
-    case 3: return "Older 1 yr";
-    default: return "Any";
+    case 1:
+        return "Last 7 days";
+    case 2:
+        return "Last 30 days";
+    case 3:
+        return "Older 1 yr";
+    default:
+        return "Any";
     }
 }
 
@@ -413,7 +441,13 @@ void fmp_search_cancel(FmpApp* app) {
     fmp_scan_frames_free(&s->frames);
 }
 
-static bool fmp_search_match(FmpApp* app, const char* full, const char* name, bool is_dir, uint64_t size, uint32_t mtime) {
+static bool fmp_search_match(
+    FmpApp* app,
+    const char* full,
+    const char* name,
+    bool is_dir,
+    uint64_t size,
+    uint32_t mtime) {
     FmpSearchState* s = &app->search;
     if(is_dir) {
         if(s->type != 9) return false;
@@ -461,7 +495,8 @@ void fmp_search_tick(FmpApp* app) {
         uint32_t mtime = 0;
         storage_common_timestamp(app->storage, full, &mtime);
         if(is_dir) {
-            if(s->type == 9 && !hidden && fmp_search_match(app, full, name, true, fi.size, mtime)) {
+            if(s->type == 9 && !hidden &&
+               fmp_search_match(app, full, name, true, fi.size, mtime)) {
                 if(!fmp_list_push(&s->results, full)) {
                     s->truncated = 1;
                     break;
@@ -556,8 +591,10 @@ void fmp_storage_cancel(FmpApp* app) {
 
 static uint8_t fmp_category_index(const char* full) {
     const char* p = full;
-    if(strncmp(p, "/ext/", 5) == 0) p += 5;
-    else return 4;
+    if(strncmp(p, "/ext/", 5) == 0)
+        p += 5;
+    else
+        return 4;
     if(strncmp(p, "apps/", 5) == 0 || strcmp(p, "apps") == 0) return 0;
     if(strncmp(p, "nfc/", 4) == 0 || strcmp(p, "nfc") == 0) return 1;
     if(strncmp(p, "infrared/", 9) == 0 || strcmp(p, "infrared") == 0) return 2;
@@ -810,13 +847,15 @@ static void fmp_dup_build_groups(FmpApp* app) {
             d->truncated = 1;
             break;
         }
-        for(uint8_t k = 0; k < mcount; k++) d->files[members[k]].grouped = 1;
+        for(uint8_t k = 0; k < mcount; k++)
+            d->files[members[k]].grouped = 1;
         FmpDupGroup* g = &d->groups[d->group_count++];
         memset(g, 0, sizeof(*g));
         g->size = d->files[i].size;
         g->count = mcount;
         memcpy(g->members, members, mcount);
-        g->selected_mask = (uint16_t)(((1U << mcount) - 1U) & ~1U); /* keep first copy unselected */
+        g->selected_mask =
+            (uint16_t)(((1U << mcount) - 1U) & ~1U); /* keep first copy unselected */
         d->potential += (uint64_t)(mcount - 1) * g->size;
     }
 }
@@ -956,8 +995,13 @@ void fmp_dup_tick(FmpApp* app) {
                 fmp_dup_close(&d->vb, true);
                 d->va = storage_file_alloc(app->storage);
                 d->vb = storage_file_alloc(app->storage);
-                bool oka = storage_file_open(d->va, d->files[g->members[0]].path, FSAM_READ, FSOM_OPEN_EXISTING);
-                bool okb = storage_file_open(d->vb, d->files[g->members[d->verify_member]].path, FSAM_READ, FSOM_OPEN_EXISTING);
+                bool oka = storage_file_open(
+                    d->va, d->files[g->members[0]].path, FSAM_READ, FSOM_OPEN_EXISTING);
+                bool okb = storage_file_open(
+                    d->vb,
+                    d->files[g->members[d->verify_member]].path,
+                    FSAM_READ,
+                    FSOM_OPEN_EXISTING);
                 d->verify_pos = 0;
                 if(!oka || !okb) {
                     g->verified = 2;
@@ -1046,7 +1090,8 @@ bool fmp_dup_reverify_group(FmpApp* app, uint8_t group_idx) {
                 uint32_t pos = 0;
                 while(pos < g->size) {
                     uint8_t ba[256], bb[256];
-                    size_t want = (g->size - pos > sizeof(ba)) ? sizeof(ba) : (size_t)(g->size - pos);
+                    size_t want = (g->size - pos > sizeof(ba)) ? sizeof(ba) :
+                                                                 (size_t)(g->size - pos);
                     size_t ra = storage_file_read(a, ba, want);
                     size_t rb = storage_file_read(b, bb, want);
                     if(ra != want || rb != want || memcmp(ba, bb, ra) != 0) {
@@ -1169,7 +1214,8 @@ void fmp_recycle_load(FmpApp* app) {
             }
         }
     }
-    for(uint16_t i = 0; i < r->count; i++) r->total += r->items[i].size;
+    for(uint16_t i = 0; i < r->count; i++)
+        r->total += r->items[i].size;
 
     if(r->count == 0) {
         r->cursor = 0;
@@ -1180,7 +1226,8 @@ void fmp_recycle_load(FmpApp* app) {
     r->top = (prev_top <= r->cursor) ? prev_top : r->cursor;
     /* Keep the cursor inside the visible FMP_ROWS window. */
     if((uint32_t)r->top + FMP_ROWS <= r->cursor) r->top = (uint16_t)(r->cursor + 1 - FMP_ROWS);
-    if((uint32_t)r->top + FMP_ROWS > r->count) r->top = (r->count > FMP_ROWS) ? (uint16_t)(r->count - FMP_ROWS) : 0;
+    if((uint32_t)r->top + FMP_ROWS > r->count)
+        r->top = (r->count > FMP_ROWS) ? (uint16_t)(r->count - FMP_ROWS) : 0;
 }
 
 /* ------------------------------------------------------------------------- */
@@ -1230,22 +1277,28 @@ static void fmp_text_scan_run(FmpApp* app, uint32_t target, bool line_numbers, F
     uint32_t page_idx = 0;
     bool any = false;
 
-    #define FMP_FLUSH_ROW() \
-        do { \
-            if(page_idx == target && out->row_count < FMP_ROWS) { \
-                uint8_t rr = out->row_count++; \
-                cur[col] = 0; \
-                memcpy(out->rows[rr], cur, (size_t)col + 1); \
-                out->row_line[rr] = line; \
-            } \
-            total_rows++; \
-            col = 0; \
-            any = false; \
-            if(++row >= FMP_ROWS) { row = 0; page_idx++; } \
-        } while(0)
+#define FMP_FLUSH_ROW()                                       \
+    do {                                                      \
+        if(page_idx == target && out->row_count < FMP_ROWS) { \
+            uint8_t rr = out->row_count++;                    \
+            cur[col] = 0;                                     \
+            memcpy(out->rows[rr], cur, (size_t)col + 1);      \
+            out->row_line[rr] = line;                         \
+        }                                                     \
+        total_rows++;                                         \
+        col = 0;                                              \
+        any = false;                                          \
+        if(++row >= FMP_ROWS) {                               \
+            row = 0;                                          \
+            page_idx++;                                       \
+        }                                                     \
+    } while(0)
 
     while(read_total < preview) {
-        size_t got = storage_file_read(f, buf, (preview - read_total > sizeof(buf)) ? sizeof(buf) : (size_t)(preview - read_total));
+        size_t got = storage_file_read(
+            f,
+            buf,
+            (preview - read_total > sizeof(buf)) ? sizeof(buf) : (size_t)(preview - read_total));
         if(!got) break;
         for(size_t i = 0; i < got; i++) {
             unsigned char c = buf[i];
@@ -1272,7 +1325,7 @@ static void fmp_text_scan_run(FmpApp* app, uint32_t target, bool line_numbers, F
         read_total += (uint32_t)got;
     }
     if(any || total_rows == 0) FMP_FLUSH_ROW();
-    #undef FMP_FLUSH_ROW
+#undef FMP_FLUSH_ROW
     storage_file_close(f);
     storage_file_free(f);
     out->pages = (uint16_t)((total_rows + FMP_ROWS - 1) / FMP_ROWS);
@@ -1317,8 +1370,14 @@ void fmp_text_toggle_lines(FmpApp* app) {
 /* Returns the offset just past the next '\n' in the preview, starting at index
  * `k` of `buf` (which holds bytes [base, base + avail) and follows the file
  * position base + avail). Falls back to `preview` when there is no newline. */
-static uint32_t
-    fmp_text_line_after(File* f, uint8_t* buf, size_t buf_size, uint32_t base, size_t k, size_t avail, uint32_t preview) {
+static uint32_t fmp_text_line_after(
+    File* f,
+    uint8_t* buf,
+    size_t buf_size,
+    uint32_t base,
+    size_t k,
+    size_t avail,
+    uint32_t preview) {
     for(;;) {
         while(k < avail) {
             if(buf[k] == '\n') return base + (uint32_t)k + 1;
@@ -1346,7 +1405,8 @@ bool fmp_text_find(FmpApp* app, const char* query, bool from_current) {
     fmp_strlcpy(q, query, sizeof(q));
     size_t qlen = strlen(q);
     if(qlen == 0) return false;
-    for(size_t i = 0; i < qlen; i++) q[i] = (char)tolower((unsigned char)q[i]);
+    for(size_t i = 0; i < qlen; i++)
+        q[i] = (char)tolower((unsigned char)q[i]);
 
     const bool line_numbers = t->line_numbers != 0;
     uint32_t line = 1;
@@ -1373,8 +1433,9 @@ bool fmp_text_find(FmpApp* app, const char* query, bool from_current) {
     uint32_t hit_row = 0;
 
     while(read_total < t->preview_size && !found) {
-        size_t want = (t->preview_size - read_total > sizeof(rbuf)) ? sizeof(rbuf) :
-                                                                      (size_t)(t->preview_size - read_total);
+        size_t want = (t->preview_size - read_total > sizeof(rbuf)) ?
+                          sizeof(rbuf) :
+                          (size_t)(t->preview_size - read_total);
         got = storage_file_read(f, rbuf, want);
         if(!got) break;
         for(size_t i = 0; i < got && !found; i++) {
@@ -1397,7 +1458,8 @@ bool fmp_text_find(FmpApp* app, const char* query, bool from_current) {
             uint8_t n;
             if(c == '\t') {
                 n = (uint8_t)(4 - (col % 4));
-                for(uint8_t k = 0; k < n; k++) d[k] = ' ';
+                for(uint8_t k = 0; k < n; k++)
+                    d[k] = ' ';
             } else {
                 n = 1;
                 d[0] = (c >= 32 && c <= 126) ? (char)c : '?';
@@ -1416,9 +1478,11 @@ bool fmp_text_find(FmpApp* app, const char* query, bool from_current) {
                 if(win_len < qlen) win_len++;
                 if(win_len < qlen) continue;
                 size_t j = 0;
-                while(j < qlen && win[(size_t)(win_pos + j) % qlen] == q[j]) j++;
+                while(j < qlen && win[(size_t)(win_pos + j) % qlen] == q[j])
+                    j++;
                 if(j == qlen) {
-                    hit_row = win_row[win_pos]; /* screen row holding the match's first character */
+                    hit_row =
+                        win_row[win_pos]; /* screen row holding the match's first character */
                     hit_at = abs_pos;
                     found = true;
                     break;
@@ -1432,7 +1496,13 @@ bool fmp_text_find(FmpApp* app, const char* query, bool from_current) {
     if(found) {
         /* The next "Find" starts on the line after the line holding the match. */
         t->find_from = fmp_text_line_after(
-            f, rbuf, sizeof(rbuf), read_total, (size_t)(hit_at - read_total) + 1, got, t->preview_size);
+            f,
+            rbuf,
+            sizeof(rbuf),
+            read_total,
+            (size_t)(hit_at - read_total) + 1,
+            got,
+            t->preview_size);
     }
     storage_file_close(f);
     storage_file_free(f);

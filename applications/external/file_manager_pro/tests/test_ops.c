@@ -16,7 +16,8 @@ static int run_job(FmpApp* app) {
     return n;
 }
 
-static bool job_with(FmpApp* app, FmpJobKind kind, const char* dest, const char* a, const char* b) {
+static bool
+    job_with(FmpApp* app, FmpJobKind kind, const char* dest, const char* a, const char* b) {
     FmpPathList l;
     fmp_list_init(&l, FMP_JOB_ROOTS_MAX);
     if(a) fmp_list_push(&l, a);
@@ -57,7 +58,8 @@ static void test_hash(void) {
     CHECK(fmp_hash_update(h, (const uint8_t*)"foobar", 6) == 0x85944171f73967e8ULL);
     /* Feeding in two chunks equals feeding at once. */
     uint64_t once = fmp_hash_update(h, (const uint8_t*)"hello world", 11);
-    uint64_t twice = fmp_hash_update(fmp_hash_update(h, (const uint8_t*)"hello ", 6), (const uint8_t*)"world", 5);
+    uint64_t twice = fmp_hash_update(
+        fmp_hash_update(h, (const uint8_t*)"hello ", 6), (const uint8_t*)"world", 5);
     CHECK(once == twice);
     CHECK(fmp_hash_update(h, (const uint8_t*)"hello worle", 11) != once);
 }
@@ -91,7 +93,8 @@ static void test_create(void) {
     CHECK(t_is_dir("/ext/w/notes.txt") == false);
 
     /* Invalid names. */
-    const char* bad_names[] = {"", ".", "..", "a/b", "a\\b", "a:b", "a*b", "a?b", "a\"b", "a<b", "a>b", "a|b", "trailing "};
+    const char* bad_names[] = {
+        "", ".", "..", "a/b", "a\\b", "a:b", "a*b", "a?b", "a\"b", "a<b", "a>b", "a|b", "trailing "};
     for(size_t i = 0; i < sizeof(bad_names) / sizeof(bad_names[0]); i++) {
         CHECK(!fmp_op_create(app, true, bad_names[i], "/ext/w", err, sizeof(err)));
         if(bad_names[i][0]) CHECK_STR(err, "Name has bad chars");
@@ -265,7 +268,8 @@ static void test_clipboard_and_selection(void) {
     CHECK_INT(fmp_op_toggle_selection(app, "/ext/sel/a.txt"), 1); /* toggle off */
     CHECK(!fmp_op_is_selected(app, "/ext/sel/a.txt"));
     CHECK_INT(fmp_op_toggle_selection(app, "/ext/sel/a.txt"), 2);
-    CHECK_INT(fmp_op_toggle_selection(app, "/nope/x"), 2); /* invalid path ignored, count unchanged */
+    CHECK_INT(
+        fmp_op_toggle_selection(app, "/nope/x"), 2); /* invalid path ignored, count unchanged */
     CHECK(!fmp_op_is_selected(app, "/nope/x"));
     fmp_op_selection_clear(app);
 
@@ -389,7 +393,8 @@ static void test_copy_basic(void) {
 
     /* Copy into the same folder as the source: conflict -> keep both. */
     CHECK(job_with(app, FmpJobCopy, "/ext/src", "/ext/src/a.txt", NULL));
-    while(app->job.state == FmpJobRunning) fmp_job_tick(app);
+    while(app->job.state == FmpJobRunning)
+        fmp_job_tick(app);
     CHECK_INT(app->job.state, FmpJobConflict);
     CHECK_INT(app->job.pending, 1);
     CHECK_STR(app->job.pending_dst, "/ext/src/a.txt");
@@ -419,7 +424,8 @@ static void test_copy_conflicts(void) {
 
     CHECK(job_with(app, FmpJobCopy, "/ext/dst", "/ext/src/a.txt", NULL));
     int guard = 0;
-    while(app->job.state == FmpJobRunning && guard++ < 1000) fmp_job_tick(app);
+    while(app->job.state == FmpJobRunning && guard++ < 1000)
+        fmp_job_tick(app);
     CHECK_INT(app->job.state, FmpJobConflict);
     CHECK_INT(app->job.pending, 1);
     CHECK_INT(app->job.done_files, 0);
@@ -445,7 +451,8 @@ static void test_copy_conflicts(void) {
     T_BEGIN("ops.conflict_skip");
     /* Keeping again from a second copy produces "a (2).txt". */
     CHECK(job_with(app, FmpJobCopy, "/ext/dst", "/ext/src/a.txt", NULL));
-    while(app->job.state == FmpJobRunning) fmp_job_tick(app);
+    while(app->job.state == FmpJobRunning)
+        fmp_job_tick(app);
     CHECK_INT(app->job.state, FmpJobConflict);
     CHECK_STR(app->job.pending_dst, "/ext/dst/a.txt");
     conflict(app, 1, false);
@@ -456,7 +463,8 @@ static void test_copy_conflicts(void) {
     /* Skip leaves the destination untouched and counts as skipped. */
     t_put("/ext/dst/a.txt", "OLD2");
     CHECK(job_with(app, FmpJobCopy, "/ext/dst", "/ext/src/a.txt", NULL));
-    while(app->job.state == FmpJobRunning) fmp_job_tick(app);
+    while(app->job.state == FmpJobRunning)
+        fmp_job_tick(app);
     CHECK_INT(app->job.state, FmpJobConflict);
     conflict(app, 2, false);
     run_job(app);
@@ -471,7 +479,8 @@ static void test_copy_conflicts(void) {
 
     T_BEGIN("ops.conflict_replace");
     CHECK(job_with(app, FmpJobCopy, "/ext/dst", "/ext/src/a.txt", NULL));
-    while(app->job.state == FmpJobRunning) fmp_job_tick(app);
+    while(app->job.state == FmpJobRunning)
+        fmp_job_tick(app);
     CHECK_INT(app->job.state, FmpJobConflict);
     conflict(app, 3, false);
     run_job(app);
@@ -485,7 +494,8 @@ static void test_copy_conflicts(void) {
     T_BEGIN("ops.conflict_cancel");
     t_put("/ext/dst/a.txt", "KEEP-ME");
     CHECK(job_with(app, FmpJobCopy, "/ext/dst", "/ext/src/a.txt", NULL));
-    while(app->job.state == FmpJobRunning) fmp_job_tick(app);
+    while(app->job.state == FmpJobRunning)
+        fmp_job_tick(app);
     CHECK_INT(app->job.state, FmpJobConflict);
     conflict(app, 4, false);
     CHECK_INT(app->job.state, FmpJobCancelled);
@@ -523,7 +533,8 @@ static void test_apply_all(void) {
     CHECK_INT(app->job.total_files, 3);
     int conflicts = 0;
     while(app->job.state != FmpJobDone && conflicts < 10) {
-        while(app->job.state == FmpJobRunning) fmp_job_tick(app);
+        while(app->job.state == FmpJobRunning)
+            fmp_job_tick(app);
         if(app->job.state != FmpJobConflict) break;
         conflicts++;
         conflict(app, 1, conflicts == 1); /* apply "keep both" to all */
@@ -549,7 +560,8 @@ static void test_apply_all(void) {
     CHECK(fmp_job_start(app, FmpJobCopy, "/ext/dst", &roots, FmpScreenBrowse, true));
     conflicts = 0;
     while(app->job.state != FmpJobDone && conflicts < 10) {
-        while(app->job.state == FmpJobRunning) fmp_job_tick(app);
+        while(app->job.state == FmpJobRunning)
+            fmp_job_tick(app);
         if(app->job.state != FmpJobConflict) break;
         conflicts++;
         conflict(app, 3, conflicts == 1); /* replace all */
@@ -574,7 +586,8 @@ static void test_apply_all(void) {
     CHECK(fmp_job_start(app, FmpJobCopy, "/ext/dst", &roots, FmpScreenBrowse, true));
     conflicts = 0;
     while(app->job.state != FmpJobDone && conflicts < 10) {
-        while(app->job.state == FmpJobRunning) fmp_job_tick(app);
+        while(app->job.state == FmpJobRunning)
+            fmp_job_tick(app);
         if(app->job.state != FmpJobConflict) break;
         conflicts++;
         conflict(app, 2, conflicts == 1); /* skip all */
@@ -632,7 +645,8 @@ static void test_copy_dirs(void) {
 
     /* Copying a folder into its own parent: conflict on the root folder. */
     CHECK(job_with(app, FmpJobCopy, "/ext", "/ext/tree", NULL));
-    while(app->job.state == FmpJobRunning) fmp_job_tick(app);
+    while(app->job.state == FmpJobRunning)
+        fmp_job_tick(app);
     CHECK_INT(app->job.state, FmpJobConflict);
     CHECK_INT(app->job.pending, 2);
     CHECK_INT(app->job.pending_is_root, 1);
@@ -658,11 +672,13 @@ static void test_copy_dirs(void) {
     CHECK(job_with(app, FmpJobCopy, "/ext/t2", "/ext/tree", NULL));
     int guard = 0, conflicts = 0;
     while(app->job.state != FmpJobDone && guard++ < 10000) {
-        while(app->job.state == FmpJobRunning) fmp_job_tick(app);
+        while(app->job.state == FmpJobRunning)
+            fmp_job_tick(app);
         if(app->job.state != FmpJobConflict) break;
         int is_root_conflict = (app->job.pending_is_root != 0);
         conflicts++;
-        conflict(app, 3, !is_root_conflict); /* merge the folders; replace the file clashes inside */
+        conflict(
+            app, 3, !is_root_conflict); /* merge the folders; replace the file clashes inside */
     }
     CHECK_INT(app->job.state, FmpJobDone);
     CHECK_INT(conflicts, 2); /* the root folder, then a.txt where "apply to all" was chosen;
@@ -731,7 +747,8 @@ static void test_insufficient_space(void) {
     t_put("/ext/dst/new.bin", "PRECIOUS-OLD-2");
     /* Restart so the conflict is detected on the existing destination. */
     CHECK(job_with(app, FmpJobCopy, "/ext/dst", "/ext/src/new.bin", NULL));
-    while(app->job.state == FmpJobRunning) fmp_job_tick(app);
+    while(app->job.state == FmpJobRunning)
+        fmp_job_tick(app);
     CHECK_INT(app->job.state, FmpJobConflict);
     fake_storage_limit_writes(5000);
     conflict(app, 3, false);
@@ -748,7 +765,8 @@ static void test_insufficient_space(void) {
     T_BEGIN("ops.cancel_mid_copy");
     t_putn("/ext/src/cancel.bin", 20000, 31);
     CHECK(job_with(app, FmpJobCopy, "/ext/dst", "/ext/src/cancel.bin", NULL));
-    for(int i = 0; i < 3; i++) fmp_job_tick(app);
+    for(int i = 0; i < 3; i++)
+        fmp_job_tick(app);
     CHECK_INT(app->job.state, FmpJobRunning);
     fmp_job_cancel(app);
     run_job(app);
@@ -800,7 +818,8 @@ static void test_move(void) {
     t_put("/ext/mv/a.txt", "newer");
     t_put("/ext/mv2/a.txt", "older");
     CHECK(job_with(app, FmpJobMove, "/ext/mv2", "/ext/mv/a.txt", NULL));
-    while(app->job.state == FmpJobRunning) fmp_job_tick(app);
+    while(app->job.state == FmpJobRunning)
+        fmp_job_tick(app);
     CHECK_INT(app->job.state, FmpJobConflict);
     conflict(app, 1, false);
     run_job(app);
@@ -812,7 +831,8 @@ static void test_move(void) {
     /* Conflict + skip: the source must be kept. */
     t_put("/ext/mv/a.txt", "skip-me");
     CHECK(job_with(app, FmpJobMove, "/ext/mv2", "/ext/mv/a.txt", NULL));
-    while(app->job.state == FmpJobRunning) fmp_job_tick(app);
+    while(app->job.state == FmpJobRunning)
+        fmp_job_tick(app);
     CHECK_INT(app->job.state, FmpJobConflict);
     conflict(app, 2, false);
     run_job(app);
@@ -824,7 +844,8 @@ static void test_move(void) {
 
     /* Conflict + cancel: source kept, destination kept. */
     CHECK(job_with(app, FmpJobMove, "/ext/mv2", "/ext/mv/a.txt", NULL));
-    while(app->job.state == FmpJobRunning) fmp_job_tick(app);
+    while(app->job.state == FmpJobRunning)
+        fmp_job_tick(app);
     CHECK_INT(app->job.state, FmpJobConflict);
     conflict(app, 4, false);
     CHECK_INT(app->job.state, FmpJobCancelled);
@@ -833,7 +854,8 @@ static void test_move(void) {
 
     /* Conflict + replace: destination takes new content, source file is removed. */
     CHECK(job_with(app, FmpJobMove, "/ext/mv2", "/ext/mv/a.txt", NULL));
-    while(app->job.state == FmpJobRunning) fmp_job_tick(app);
+    while(app->job.state == FmpJobRunning)
+        fmp_job_tick(app);
     CHECK_INT(app->job.state, FmpJobConflict);
     conflict(app, 3, false);
     run_job(app);
@@ -853,7 +875,8 @@ static void test_move(void) {
     CHECK(job_with(app, FmpJobMove, "/ext/mm2", "/ext/mm1/sub", NULL));
     int guard = 0, conflicts = 0;
     while(app->job.state != FmpJobDone && guard++ < 5000) {
-        while(app->job.state == FmpJobRunning) fmp_job_tick(app);
+        while(app->job.state == FmpJobRunning)
+            fmp_job_tick(app);
         if(app->job.state != FmpJobConflict) break;
         int is_inner = (app->job.pending_is_root == 0);
         conflict(app, 3, is_inner); /* replace/merge the folder, replace the conflicting file */
@@ -874,7 +897,8 @@ static void test_move(void) {
     guard = 0;
     conflicts = 0;
     while(app->job.state != FmpJobDone && guard++ < 5000) {
-        while(app->job.state == FmpJobRunning) fmp_job_tick(app);
+        while(app->job.state == FmpJobRunning)
+            fmp_job_tick(app);
         if(app->job.state != FmpJobConflict) break;
         int is_inner = (app->job.pending_is_root == 0);
         conflict(app, is_inner ? 2 : 3, false); /* merge dirs, skip the one conflicting file */
@@ -885,7 +909,7 @@ static void test_move(void) {
     CHECK(content_is("/ext/mm2/sub/same.txt", "src-same"));
     CHECK(content_is("/ext/mm2/sub/extra.txt", "src-extra"));
     CHECK(content_is("/ext/mm3/sub/same.txt", "src-again")); /* skipped file kept in source */
-    CHECK(!t_exists("/ext/mm3/sub/extra.txt"));              /* moved file removed from source */
+    CHECK(!t_exists("/ext/mm3/sub/extra.txt")); /* moved file removed from source */
     t_app_free(app);
 }
 
@@ -1102,7 +1126,8 @@ static void test_delete_permanent(void) {
 
 static void run_dup(FmpApp* app) {
     int guard = 0;
-    while((app->dup.phase == 1 || app->dup.phase == 2) && guard++ < 400000) fmp_dup_tick(app);
+    while((app->dup.phase == 1 || app->dup.phase == 2) && guard++ < 400000)
+        fmp_dup_tick(app);
 }
 
 static void test_dup_trash(void) {
@@ -1123,7 +1148,8 @@ static void test_dup_trash(void) {
     CHECK_INT(g->count, 3);
     char* selected_paths[3] = {NULL, NULL, NULL};
     for(uint8_t i = 0, k = 0; i < 3; i++) {
-        if(g->selected_mask & (1U << i)) selected_paths[k++] = strdup(app->dup.files[g->members[i]].path);
+        if(g->selected_mask & (1U << i))
+            selected_paths[k++] = strdup(app->dup.files[g->members[i]].path);
     }
     CHECK(selected_paths[0] && selected_paths[1]);
 
@@ -1181,7 +1207,8 @@ static void test_dup_trash(void) {
     /* Every recycled payload holds the full duplicate content. */
     for(uint16_t i = 0; i < app->recycle.count; i++) {
         char p[320];
-        snprintf(p, sizeof(p), "/ext/.file_manager_pro/recycle/%s/payload", app->recycle.items[i].entry);
+        snprintf(
+            p, sizeof(p), "/ext/.file_manager_pro/recycle/%s/payload", app->recycle.items[i].entry);
         CHECK(content_is(p, "identical-content"));
         CHECK(strncmp(app->recycle.items[i].original, "/ext/dups/", 10) == 0);
     }

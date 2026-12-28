@@ -99,10 +99,10 @@ static void test_browser_sort_and_filter(void) {
     /* Sort by modified time. */
     app->settings.sort_key = FmpSortModified;
     fmp_browse_reload(app);
-    CHECK_STR(name_at(app, 2), "mid.md");    /* 500000 */
-    CHECK_STR(name_at(app, 3), "a.txt");     /* 1000000 */
-    CHECK_STR(name_at(app, 4), "big.bin");   /* 2000000 */
-    CHECK_STR(name_at(app, 5), "b.txt");     /* 3000000 */
+    CHECK_STR(name_at(app, 2), "mid.md"); /* 500000 */
+    CHECK_STR(name_at(app, 3), "a.txt"); /* 1000000 */
+    CHECK_STR(name_at(app, 4), "big.bin"); /* 2000000 */
+    CHECK_STR(name_at(app, 5), "b.txt"); /* 3000000 */
     CHECK_STR(name_at(app, 6), "small.bin"); /* 4000000 */
     app->settings.sort_key = FmpSortName;
     fmp_browse_reload(app);
@@ -127,9 +127,15 @@ static void test_browser_sort_and_filter(void) {
     fmp_dir_cache_clear(&bad);
     fmp_browse_open(app, "/ext/does-not-exist", FmpScreenMenu, "", "");
     CHECK_INT(app->browse.opened, 0);
-    fmp_browse_open(app, "/ext/../../int", FmpScreenMenu, "", ""); /* escapes storage: rejected, path unchanged */
+    fmp_browse_open(
+        app,
+        "/ext/../../int",
+        FmpScreenMenu,
+        "",
+        ""); /* escapes storage: rejected, path unchanged */
     CHECK_STR(app->browse.path, "/ext/does-not-exist");
-    fmp_browse_open(app, "/ext/../int", FmpScreenMenu, "", ""); /* resolves to the read-only /int volume */
+    fmp_browse_open(
+        app, "/ext/../int", FmpScreenMenu, "", ""); /* resolves to the read-only /int volume */
     CHECK_STR(app->browse.path, "/int");
     t_app_free(app);
 }
@@ -189,7 +195,8 @@ static void test_browser_scroll_and_frames(void) {
     CHECK_STR(name_at(app, 0), "inner"); /* folders sort first */
     CHECK_STR(name_at(app, 1), "f00.txt");
     CHECK_STR(name_at(app, 40), "f39.txt");
-    for(int i = 0; i < 7; i++) t_down(app);
+    for(int i = 0; i < 7; i++)
+        t_down(app);
     CHECK_INT(app->browse.cursor, 7);
     CHECK_INT(app->browse.top, 2); /* cursor 7 - 5 rows above it (6 rows visible) */
     t_up(app);
@@ -232,13 +239,15 @@ static void test_browser_scroll_and_frames(void) {
     t_up(app);
 
     /* Wrapping around the end of the list. */
-    for(int i = 0; i < 60; i++) t_down(app);
+    for(int i = 0; i < 60; i++)
+        t_down(app);
     CHECK_INT(app->browse.cursor, 19); /* 41 entries: 60 % 41 */
-    CHECK_INT(app->browse.top, 14);    /* cursor - 5 */
+    CHECK_INT(app->browse.top, 14); /* cursor - 5 */
     t_up(app);
     CHECK_INT(app->browse.cursor, 18);
     CHECK_INT(app->browse.top, 14);
-    for(int i = 0; i < 19; i++) t_down(app);
+    for(int i = 0; i < 19; i++)
+        t_down(app);
     CHECK_INT(app->browse.cursor, 37);
     CHECK_INT(app->browse.top, 32);
     t_app_free(app);
@@ -255,7 +264,8 @@ static void test_browser_scroll_and_frames(void) {
     app = t_app_new();
     t_open_dir(app, "/ext/big2");
     CHECK_INT(app->browse.cache.count, 12);
-    for(int i = 0; i < 7; i++) t_down(app);
+    for(int i = 0; i < 7; i++)
+        t_down(app);
     CHECK_INT(app->browse.cursor, 7);
     CHECK_INT(app->browse.top, 2);
     CHECK_STR(name_at(app, 7), "d07");
@@ -287,7 +297,8 @@ static void test_browser_wrap_and_truncation(void) {
     t_down(app);
     CHECK_INT(app->browse.cursor, 0);
     CHECK_INT(app->browse.top, 0);
-    for(int i = 0; i < 22; i++) t_down(app);
+    for(int i = 0; i < 22; i++)
+        t_down(app);
     CHECK_INT(app->browse.cursor, 22);
     CHECK_INT(app->browse.top, 17);
     t_down(app);
@@ -318,7 +329,8 @@ static void test_browser_wrap_and_truncation(void) {
     CHECK_INT(app->browse.cache.count, 600);
     CHECK_STR(name_at(app, 0), "entry_0000.txt");
     CHECK_STR(name_at(app, 599), "entry_0599.txt");
-    for(int i = 0; i < 300; i++) t_down(app);
+    for(int i = 0; i < 300; i++)
+        t_down(app);
     CHECK_INT(app->browse.cursor, 300);
     CHECK_INT(app->browse.top, 295);
     t_app_free(app);
@@ -326,7 +338,8 @@ static void test_browser_wrap_and_truncation(void) {
 
 static void run_search(FmpApp* app) {
     int guard = 0;
-    while(app->search.active && guard++ < 200000) fmp_search_tick(app);
+    while(app->search.active && guard++ < 200000)
+        fmp_search_tick(app);
 }
 
 static int count_results(FmpApp* app, const char* needle) {
@@ -473,7 +486,8 @@ static void test_search(void) {
     app->search.size = 1;
     fmp_search_start(app);
     run_search(app);
-    CHECK_INT(app->search.results.count, 4); /* one.txt, sub/three.txt, sub/deep/four.txt, old.txt */
+    CHECK_INT(
+        app->search.results.count, 4); /* one.txt, sub/three.txt, sub/deep/four.txt, old.txt */
 
     /* Non-recursive: only the top level of the chosen location (/ext) is read.
      * The fixture keeps everything inside /ext/s, so no files are found... */
@@ -598,7 +612,8 @@ static void test_storage_analyzer(void) {
     CHECK(fmp_storage_start(app));
     CHECK_INT(app->storage_scan.phase, 1);
     int ticks = 0;
-    while(app->storage_scan.phase == 1 && ticks++ < 100000) fmp_storage_tick(app);
+    while(app->storage_scan.phase == 1 && ticks++ < 100000)
+        fmp_storage_tick(app);
     FmpStorageState* st = &app->storage_scan;
     CHECK_INT(st->phase, 2);
     CHECK_INT(st->scan_files, 8);
@@ -615,7 +630,8 @@ static void test_storage_analyzer(void) {
     CHECK_INT(st->largest[0].size, 9000);
     CHECK_STR(fmp_basename(st->largest[0].path), "large1.bin");
     CHECK_INT(st->largest[1].size, 3000);
-    for(uint8_t i = 1; i < st->largest_count; i++) CHECK(st->largest[i - 1].size >= st->largest[i].size);
+    for(uint8_t i = 1; i < st->largest_count; i++)
+        CHECK(st->largest[i - 1].size >= st->largest[i].size);
     CHECK(st->largest_count <= FMP_STORAGE_LARGEST);
     CHECK_INT(st->folder_count, 6); /* 5 folders plus the "(root files)" bucket */
     CHECK_STR(st->folders[0].name, "(root files)");
@@ -630,12 +646,15 @@ static void test_storage_analyzer(void) {
     CHECK(st->folders[4].size == 500);
     CHECK_STR(st->folders[5].name, "misc");
     CHECK(st->folders[5].size == 350);
-    for(uint8_t i = 1; i < st->folder_count; i++) CHECK(st->folders[i - 1].size >= st->folders[i].size);
+    for(uint8_t i = 1; i < st->folder_count; i++)
+        CHECK(st->folders[i - 1].size >= st->folders[i].size);
     /* Hidden folder contents are not attributed to any bucket. */
-    for(uint8_t i = 0; i < st->folder_count; i++) CHECK(strcmp(st->folders[i].name, ".secret") != 0);
+    for(uint8_t i = 0; i < st->folder_count; i++)
+        CHECK(strcmp(st->folders[i].name, ".secret") != 0);
 
     CHECK_INT(st->ext_count, 7);
-    for(uint8_t i = 1; i < st->ext_count; i++) CHECK(st->exts[i - 1].count >= st->exts[i].count);
+    for(uint8_t i = 1; i < st->ext_count; i++)
+        CHECK(st->exts[i - 1].count >= st->exts[i].count);
     const char* want_ext[] = {"bin", "txt", "fap", "nfc", "ir", "sub", "dat"};
     const uint32_t want_bytes[] = {9200, 100, 3000, 1000, 500, 700, 50};
     const uint16_t want_count[] = {2, 1, 1, 1, 1, 1, 1};
@@ -667,7 +686,8 @@ static void test_storage_analyzer(void) {
     CHECK(fmp_storage_start(app));
     CHECK_INT(app->storage_scan.scan_files, 0);
     ticks = 0;
-    while(app->storage_scan.phase == 1 && ticks++ < 100000) fmp_storage_tick(app);
+    while(app->storage_scan.phase == 1 && ticks++ < 100000)
+        fmp_storage_tick(app);
     CHECK_INT(app->storage_scan.scan_files, 8);
     t_app_free(app);
 
@@ -677,7 +697,8 @@ static void test_storage_analyzer(void) {
     app = t_app_new();
     CHECK(fmp_storage_start(app));
     ticks = 0;
-    while(app->storage_scan.phase == 1 && ticks++ < 100000) fmp_storage_tick(app);
+    while(app->storage_scan.phase == 1 && ticks++ < 100000)
+        fmp_storage_tick(app);
     CHECK_INT(app->storage_scan.phase, 2);
     CHECK_INT(app->storage_scan.scan_files, 0);
     CHECK_INT(app->storage_scan.largest_count, 0);
@@ -688,7 +709,8 @@ static void test_storage_analyzer(void) {
 
 static void run_dup(FmpApp* app) {
     int guard = 0;
-    while((app->dup.phase == 1 || app->dup.phase == 2) && guard++ < 400000) fmp_dup_tick(app);
+    while((app->dup.phase == 1 || app->dup.phase == 2) && guard++ < 400000)
+        fmp_dup_tick(app);
 }
 
 static void test_duplicates(void) {
@@ -758,8 +780,12 @@ static void test_duplicates(void) {
         }
     }
     CHECK(victim > 0);
-    CHECK_STR(fmp_basename(d->files[d->groups[g14].members[victim]].path), "c.txt"); /* sub/c.txt is scanned after a.txt, b.txt */
-    t_put(d->files[d->groups[g14].members[victim]].path, "same content B"); /* same length, one byte differs */
+    CHECK_STR(
+        fmp_basename(d->files[d->groups[g14].members[victim]].path),
+        "c.txt"); /* sub/c.txt is scanned after a.txt, b.txt */
+    t_put(
+        d->files[d->groups[g14].members[victim]].path,
+        "same content B"); /* same length, one byte differs */
     CHECK(!fmp_dup_reverify_group(app, (uint8_t)g14));
     CHECK_INT(d->groups[g14].verified, 2);
     CHECK(!fmp_dup_group_valid_paths(&d->groups[g14]));
@@ -778,7 +804,8 @@ static void test_duplicates(void) {
     t_putn("/ext/dups/big2.bin", 300000, 11);
     CHECK(fmp_dup_start(app));
     int ticks = 0;
-    while(app->dup.phase == 1 && ticks++ < 3) fmp_dup_tick(app);
+    while(app->dup.phase == 1 && ticks++ < 3)
+        fmp_dup_tick(app);
     CHECK_INT(app->dup.phase, 1);
     fmp_dup_cancel(app);
     CHECK_INT(app->dup.phase, 4);
@@ -801,7 +828,9 @@ static void test_duplicates(void) {
 static void test_viewers(void) {
     T_BEGIN("viewers.text");
     t_wipe_all();
-    t_put("/ext/view/notes.txt", "line one\nline two\nline three\nline four\nline five\nline six\nline seven\nfindme here\nline nine\nline ten\nline eleven\nline twelve\n");
+    t_put(
+        "/ext/view/notes.txt",
+        "line one\nline two\nline three\nline four\nline five\nline six\nline seven\nfindme here\nline nine\nline ten\nline eleven\nline twelve\n");
     FmpApp* app = t_app_new();
     CHECK(fmp_text_open(app, "/ext/view/notes.txt"));
     CHECK_INT(app->text.pages, 2); /* 12 lines, 6 per page */
@@ -811,7 +840,10 @@ static void test_viewers(void) {
     CHECK_STR(app->text.rows[5], "line six");
     CHECK_INT(app->text.row_line[0], 1);
     CHECK_INT(app->text.row_line[5], 6);
-    CHECK_INT(app->text.size, (int)strlen("line one\nline two\nline three\nline four\nline five\nline six\nline seven\nfindme here\nline nine\nline ten\nline eleven\nline twelve\n"));
+    CHECK_INT(
+        app->text.size,
+        (int)strlen(
+            "line one\nline two\nline three\nline four\nline five\nline six\nline seven\nfindme here\nline nine\nline ten\nline eleven\nline twelve\n"));
     CHECK(fmp_text_build_page(app, 1, true));
     CHECK_STR(app->text.rows[0], "line seven");
     CHECK_STR(app->text.rows[1], "findme here");

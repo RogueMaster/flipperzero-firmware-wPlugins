@@ -68,7 +68,12 @@ static bool page_input(InputEvent* e, void* ctx) {
     return true;
 }
 
-void page_view_set(PageView* p, const char* text, const char* left, const char* ok, const char* right) {
+void page_view_set(
+    PageView* p,
+    const char* text,
+    const char* left,
+    const char* ok,
+    const char* right) {
     with_view_model(
         p->view,
         PageModel * m,

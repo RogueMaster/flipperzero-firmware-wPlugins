@@ -110,7 +110,8 @@ bool archive_scene_rename_on_event(void* context, SceneManagerEvent event) {
                 dialog_message_show_storage_error(
                     archive->dialogs, furi_string_get_cstr(dialog_msg));
                 furi_string_free(dialog_msg);
-            } else {
+            }
+            else {
                 ArchiveFile_t* current = archive_get_current_file(archive->browser);
                 if(current != NULL) furi_string_set(current->path, path_dst);
             }

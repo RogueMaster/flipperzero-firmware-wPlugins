@@ -5,9 +5,11 @@
 
 static int32_t unlock_worker(void* context) {
     FpApp* app = context;
-    FpStatus status =
-        fp_backend_unlock_checked(app->backend, (const uint8_t*)app->entry, strlen(app->entry),
-                                  app->check_code[0] ? app->check_code : NULL);
+    FpStatus status = fp_backend_unlock_checked(
+        app->backend,
+        (const uint8_t*)app->entry,
+        strlen(app->entry),
+        app->check_code[0] ? app->check_code : NULL);
     fp_secure_zero(app->entry, sizeof(app->entry));
     fp_secure_zero(app->check_code, sizeof(app->check_code));
     return status;

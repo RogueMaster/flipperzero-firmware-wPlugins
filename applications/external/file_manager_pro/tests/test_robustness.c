@@ -21,7 +21,8 @@ static int run_job(FmpApp* app) {
 
 /* Starts a job with up to two roots, runs it to a resting state and returns
  * app->job.state (-1 if the engine refused to even allocate the job). */
-static int job_state(FmpApp* app, FmpJobKind kind, const char* dest, const char* a, const char* b) {
+static int
+    job_state(FmpApp* app, FmpJobKind kind, const char* dest, const char* a, const char* b) {
     FmpPathList l;
     fmp_list_init(&l, FMP_JOB_ROOTS_MAX);
     if(a) fmp_list_push(&l, a);
@@ -107,8 +108,28 @@ static void test_traversal(void) {
     CHECK(!fmp_path_normalize("", out, sizeof(out)));
 
     /* Names with separators, traversal or control characters are refused. */
-    const char* bad_names[] = {"", ".", "..", "../evil", "..\\evil", "a/b", "a\\b", "x..", " lead", "trail ", "a:b", "a*b", "a?b", "a\"b", "a<b", "a>b", "a|b", "tab\there", "line\nbreak"};
-    for(size_t i = 0; i < sizeof(bad_names) / sizeof(bad_names[0]); i++) CHECK(!fmp_name_valid(bad_names[i]));
+    const char* bad_names[] = {
+        "",
+        ".",
+        "..",
+        "../evil",
+        "..\\evil",
+        "a/b",
+        "a\\b",
+        "x..",
+        " lead",
+        "trail ",
+        "a:b",
+        "a*b",
+        "a?b",
+        "a\"b",
+        "a<b",
+        "a>b",
+        "a|b",
+        "tab\there",
+        "line\nbreak"};
+    for(size_t i = 0; i < sizeof(bad_names) / sizeof(bad_names[0]); i++)
+        CHECK(!fmp_name_valid(bad_names[i]));
     CHECK(fmp_name_valid("notes.txt"));
     CHECK(fmp_name_valid(".config"));
     CHECK(fmp_name_valid("Caf\xc3\xa9 notes.txt"));
@@ -269,13 +290,20 @@ static void test_protected(void) {
     CHECK_INT(job_state(app, FmpJobDelete, "/ext", "/int/sys.txt", NULL), FmpJobError);
     CHECK_INT(job_state(app, FmpJobDelete, "/ext", "/ext/.fseventsd", NULL), FmpJobError);
     CHECK_INT(job_state(app, FmpJobDelete, "/ext", "/ext/.Trashes/000/junk", NULL), FmpJobError);
-    CHECK_INT(job_state(app, FmpJobDelete, "/ext", "/ext/System Volume Information/index", NULL), FmpJobError);
-    CHECK_INT(job_state(app, FmpJobDelete, "/ext", "/ext/docs/../.file_manager_pro", NULL), FmpJobError);
+    CHECK_INT(
+        job_state(app, FmpJobDelete, "/ext", "/ext/System Volume Information/index", NULL),
+        FmpJobError);
+    CHECK_INT(
+        job_state(app, FmpJobDelete, "/ext", "/ext/docs/../.file_manager_pro", NULL), FmpJobError);
     CHECK_INT(job_state(app, FmpJobTrash, "/ext", "/ext/apps", NULL), FmpJobError);
-    CHECK_INT(job_state(app, FmpJobTrash, "/ext", "/ext/.file_manager_pro/settings.cfg", NULL), FmpJobError);
+    CHECK_INT(
+        job_state(app, FmpJobTrash, "/ext", "/ext/.file_manager_pro/settings.cfg", NULL),
+        FmpJobError);
     CHECK_INT(job_state(app, FmpJobMove, "/ext/docs", "/int/sys.txt", NULL), FmpJobError);
     CHECK_INT(job_state(app, FmpJobCopy, "/ext/docs", "/int/sys.txt", NULL), FmpJobError);
-    CHECK_INT(job_state(app, FmpJobCopy, "/ext/.file_manager_pro", "/ext/docs/a.txt", NULL), FmpJobError);
+    CHECK_INT(
+        job_state(app, FmpJobCopy, "/ext/.file_manager_pro", "/ext/docs/a.txt", NULL),
+        FmpJobError);
     CHECK_INT(job_state(app, FmpJobCopy, "/ext/.fseventsd", "/ext/docs/a.txt", NULL), FmpJobError);
     CHECK_INT(job_state(app, FmpJobCopy, "/int", "/ext/docs/a.txt", NULL), FmpJobError);
     CHECK(!t_exists("/int/a.txt"));
@@ -292,7 +320,8 @@ static void test_protected(void) {
     /* Single operations refuse them as well. */
     CHECK(!fmp_op_rename(app, "/ext/apps", "apps2", false, err, sizeof(err)));
     CHECK(!fmp_op_rename(app, "/ext/apps/tool.fap", "tool2.fap/bin", false, err, sizeof(err)));
-    CHECK(!fmp_op_rename(app, "/ext/.file_manager_pro/settings.cfg", "s2.cfg", false, err, sizeof(err)));
+    CHECK(!fmp_op_rename(
+        app, "/ext/.file_manager_pro/settings.cfg", "s2.cfg", false, err, sizeof(err)));
     CHECK(!fmp_op_rename(app, "/int/sys.txt", "sys2.txt", true, err, sizeof(err)));
     CHECK(!fmp_op_create(app, false, "x.txt", "/int", err, sizeof(err)));
     CHECK_STR(err, "Folder not writable");
@@ -339,7 +368,9 @@ static void test_protected(void) {
     fmp_op_selection_clear(app);
     fmp_op_select_all(app, 0);
     CHECK(fmp_op_is_selected(app, "/ext/docs"));
-    CHECK(fmp_op_is_selected(app, "/ext/apps/tool.fap") == false); /* only direct children are listed */
+    CHECK(
+        fmp_op_is_selected(app, "/ext/apps/tool.fap") ==
+        false); /* only direct children are listed */
     CHECK(!fmp_op_is_selected(app, "/ext/apps"));
     CHECK(!fmp_op_is_selected(app, "/ext/.file_manager_pro"));
     fmp_op_selection_clear(app);
@@ -388,11 +419,15 @@ static void test_corrupt_state(void) {
     t_put("/ext/.file_manager_pro/recycle/BBBB2222/payload", "y");
     /* 3. meta whose original path escapes /ext */
     t_dir("/ext/.file_manager_pro/recycle/CCCC3333");
-    t_put("/ext/.file_manager_pro/recycle/CCCC3333/meta", "/ext/../int/evil.txt\n1766000000\n12\n0\n");
+    t_put(
+        "/ext/.file_manager_pro/recycle/CCCC3333/meta",
+        "/ext/../int/evil.txt\n1766000000\n12\n0\n");
     t_put("/ext/.file_manager_pro/recycle/CCCC3333/payload", "z");
     /* 4. odd folder name, otherwise well-formed meta */
     t_dir("/ext/.file_manager_pro/recycle/not-an-id");
-    t_put("/ext/.file_manager_pro/recycle/not-an-id/meta", "/ext/docs/frombad.txt\n1766000000\n5\n0\n");
+    t_put(
+        "/ext/.file_manager_pro/recycle/not-an-id/meta",
+        "/ext/docs/frombad.txt\n1766000000\n5\n0\n");
     t_put("/ext/.file_manager_pro/recycle/not-an-id/payload", "bad!");
     /* 5. overflowing numbers in the meta */
     t_dir("/ext/.file_manager_pro/recycle/DDDD4444");
@@ -402,7 +437,9 @@ static void test_corrupt_state(void) {
     t_put("/ext/.file_manager_pro/recycle/DDDD4444/payload", "h");
     /* 6. well-formed meta whose payload is missing */
     t_dir("/ext/.file_manager_pro/recycle/EEEE5555");
-    t_put("/ext/.file_manager_pro/recycle/EEEE5555/meta", "/ext/docs/no_payload.txt\n1766000001\n1\n0\n");
+    t_put(
+        "/ext/.file_manager_pro/recycle/EEEE5555/meta",
+        "/ext/docs/no_payload.txt\n1766000001\n1\n0\n");
     /* 7. plain file where an entry folder should be */
     t_put("/ext/.file_manager_pro/recycle/stray_file", "stray");
     /* 8. entry whose original points at a protected place */
@@ -426,11 +463,13 @@ static void test_corrupt_state(void) {
     CHECK_STR(app->favs[0].path, "/ext/docs/keep.txt");
     CHECK_STR(app->favs[0].label, "keep");
     CHECK(app->quick_count <= FMP_QUICK_MAX);
-    for(uint8_t i = 0; i < app->quick_count; i++) CHECK(fmp_path_valid(app->quick[i].path));
+    for(uint8_t i = 0; i < app->quick_count; i++)
+        CHECK(fmp_path_valid(app->quick[i].path));
     CHECK_INT(app->recent_count, 1);
     CHECK_STR(app->recent[0].path, "/ext/docs/keep.txt");
     CHECK(app->history_count <= FMP_HISTORY_MAX);
-    for(uint8_t i = 0; i < app->history_count; i++) CHECK(app->history[i].type <= 9);
+    for(uint8_t i = 0; i < app->history_count; i++)
+        CHECK(app->history[i].type <= 9);
 
     /* Recycle bin: damaged entries are dropped or kept inert, never trusted. */
     fmp_recycle_load(app);
@@ -454,7 +493,8 @@ static void test_corrupt_state(void) {
     /* An entry whose payload is gone fails cleanly with a message, no crash. */
     int missing = -1, protected_idx = -1, bad_idx = -1;
     for(uint16_t i = 0; i < app->recycle.count; i++) {
-        if(strcmp(app->recycle.items[i].original, "/ext/docs/no_payload.txt") == 0) missing = (int)i;
+        if(strcmp(app->recycle.items[i].original, "/ext/docs/no_payload.txt") == 0)
+            missing = (int)i;
         if(strcmp(app->recycle.items[i].original, "/ext/apps") == 0) protected_idx = (int)i;
         if(strcmp(app->recycle.items[i].original, "/ext/docs/frombad.txt") == 0) bad_idx = (int)i;
     }
@@ -485,7 +525,8 @@ static void test_corrupt_state(void) {
     fmp_recycle_load(app);
     uint16_t before = app->recycle.count;
     char listed[FMP_BIN_MAX][24];
-    for(uint16_t i = 0; i < before; i++) fmp_strlcpy(listed[i], app->recycle.items[i].entry, sizeof(listed[0]));
+    for(uint16_t i = 0; i < before; i++)
+        fmp_strlcpy(listed[i], app->recycle.items[i].entry, sizeof(listed[0]));
     for(int i = (int)before - 1; i >= 0; i--) {
         err[0] = 0;
         CHECK(fmp_op_delete_bin_item(app, (uint16_t)i, err, sizeof(err)));
@@ -536,19 +577,23 @@ static void test_caps(void) {
 
     /* Oversized favorites / recent files are truncated to their caps on load. */
     for(int i = 0; i < 30; i++)
-        used += (size_t)snprintf(big + used, sizeof(big) - used, "fav%d\t/ext/docs/f%02d.txt\n", i, i);
+        used +=
+            (size_t)snprintf(big + used, sizeof(big) - used, "fav%d\t/ext/docs/f%02d.txt\n", i, i);
     t_put("/ext/.file_manager_pro/favorites.txt", big);
     fmp_favorites_load(app);
     CHECK_INT(app->fav_count, FMP_FAV_MAX);
-    for(uint8_t i = 0; i < app->fav_count; i++) CHECK(fmp_path_valid(app->favs[i].path));
+    for(uint8_t i = 0; i < app->fav_count; i++)
+        CHECK(fmp_path_valid(app->favs[i].path));
 
     used = 0;
     for(int i = 0; i < 30; i++)
-        used += (size_t)snprintf(big + used, sizeof(big) - used, "%d\t/ext/docs/r%02d.txt\n", 1766000000 + i, i);
+        used += (size_t)snprintf(
+            big + used, sizeof(big) - used, "%d\t/ext/docs/r%02d.txt\n", 1766000000 + i, i);
     t_put("/ext/.file_manager_pro/recent.txt", big);
     fmp_recent_load(app);
     CHECK_INT(app->recent_count, FMP_RECENT_MAX);
-    for(uint8_t i = 0; i < app->recent_count; i++) CHECK(fmp_path_valid(app->recent[i].path));
+    for(uint8_t i = 0; i < app->recent_count; i++)
+        CHECK(fmp_path_valid(app->recent[i].path));
 
     /* Adding more through the API stops at the caps too. */
     fmp_recent_add(app, "/ext/docs/extra.txt");
@@ -560,13 +605,16 @@ static void test_caps(void) {
     CHECK_INT(app->recent_count, FMP_RECENT_MAX);
     fmp_recent_load(app);
     CHECK_INT(app->recent_count, FMP_RECENT_MAX);
-    for(uint8_t i = 1; i < app->recent_count; i++) CHECK(app->recent[i].when <= app->recent[i - 1].when);
+    for(uint8_t i = 1; i < app->recent_count; i++)
+        CHECK(app->recent[i].when <= app->recent[i - 1].when);
 
-    for(int i = 0; i < 40; i++) fmp_history_add(app, (uint8_t)(i % 10), (uint16_t)(i + 1), (i % 2) == 0);
+    for(int i = 0; i < 40; i++)
+        fmp_history_add(app, (uint8_t)(i % 10), (uint16_t)(i + 1), (i % 2) == 0);
     CHECK_INT(app->history_count, FMP_HISTORY_MAX);
     fmp_history_load(app);
     CHECK_INT(app->history_count, FMP_HISTORY_MAX);
-    for(uint8_t i = 0; i < app->history_count; i++) CHECK(app->history[i].type <= 9);
+    for(uint8_t i = 0; i < app->history_count; i++)
+        CHECK(app->history[i].type <= 9);
 
     /* Quick shortcuts: the custom list has its own small cap. */
     fmp_quick_load(app);
@@ -691,7 +739,8 @@ static void test_write_failures(void) {
     CHECK(fmp_job_start(app, FmpJobCopy, "/ext/dst", &l, FmpScreenBrowse, true));
     fmp_list_free(&l);
     int guard = 0;
-    while(app->job.state == FmpJobRunning && guard++ < 100000) fmp_job_tick(app);
+    while(app->job.state == FmpJobRunning && guard++ < 100000)
+        fmp_job_tick(app);
     CHECK_INT(app->job.state, FmpJobConflict);
     if(app->job.state == FmpJobConflict) {
         /* Allow the backup rename plus a few KB of temp data, then run dry. */
@@ -699,7 +748,8 @@ static void test_write_failures(void) {
         FmpConflictReply rep = {.choice = 3, .apply_all = false};
         fmp_job_conflict_reply(app, rep);
         guard = 0;
-        while(app->job.state == FmpJobRunning && guard++ < 200000) fmp_job_tick(app);
+        while(app->job.state == FmpJobRunning && guard++ < 200000)
+            fmp_job_tick(app);
         fake_storage_reset_write_limit();
         CHECK_INT(app->job.state, FmpJobError);
     }
@@ -717,7 +767,8 @@ static void test_write_failures(void) {
     CHECK(fmp_job_start(app, FmpJobCopy, "/ext/dst", &l, FmpScreenBrowse, true));
     fmp_list_free(&l);
     guard = 0;
-    while(app->job.state == FmpJobRunning && guard++ < 200000) fmp_job_tick(app);
+    while(app->job.state == FmpJobRunning && guard++ < 200000)
+        fmp_job_tick(app);
     CHECK_INT(app->job.state, FmpJobConflict);
     if(app->job.state == FmpJobConflict) {
         FmpConflictReply rep = {.choice = 3, .apply_all = false};
@@ -755,7 +806,8 @@ static void test_write_failures(void) {
     CHECK(fmp_editor_load(app, "/ext/src/small.txt"));
     char err2[96];
     err2[0] = 0;
-    CHECK(fmp_op_editor_set_line(app, 0, "a much longer replacement line that needs many bytes", err2, sizeof(err2)));
+    CHECK(fmp_op_editor_set_line(
+        app, 0, "a much longer replacement line that needs many bytes", err2, sizeof(err2)));
     CHECK_INT(app->editor.dirty, 1);
     fake_storage_limit_writes(2);
     err[0] = 0;
@@ -769,7 +821,8 @@ static void test_write_failures(void) {
     /* With space available the same save succeeds and a .bak is kept. */
     err[0] = 0;
     CHECK(fmp_op_save_editor(app, err, sizeof(err)));
-    CHECK(content_is("/ext/src/small.txt", "a much longer replacement line that needs many bytes"));
+    CHECK(
+        content_is("/ext/src/small.txt", "a much longer replacement line that needs many bytes"));
     CHECK(content_is("/ext/src/small.txt.bak", "small file"));
     CHECK_INT(app->editor.dirty, 0);
     fmp_editor_unload(app);
@@ -786,7 +839,8 @@ static void test_write_failures(void) {
     /* Just enough room for roughly one file: one copy succeeds, the other fails,
      * and no truncated file is ever published. */
     fake_storage_limit_writes(6000);
-    CHECK_INT(job_state(app, FmpJobCopy, "/ext/dst", "/ext/src/a.bin", "/ext/src/b.bin"), FmpJobError);
+    CHECK_INT(
+        job_state(app, FmpJobCopy, "/ext/dst", "/ext/src/a.bin", "/ext/src/b.bin"), FmpJobError);
     fake_storage_reset_write_limit();
     CHECK(t_exists("/ext/src/a.bin"));
     CHECK(t_exists("/ext/src/b.bin"));
@@ -817,7 +871,8 @@ static void test_interrupted_job(void) {
     fmp_list_free(&l);
     /* Let the copy get part-way in, then "pull the plug" (no cleanup runs). */
     int guard = 0;
-    while(app->job.state == FmpJobRunning && app->job.done_bytes < 30000 && guard++ < 100000) fmp_job_tick(app);
+    while(app->job.state == FmpJobRunning && app->job.done_bytes < 30000 && guard++ < 100000)
+        fmp_job_tick(app);
     CHECK_INT(app->job.state, FmpJobRunning);
     CHECK(app->job.done_bytes > 0);
     CHECK(t_has_leftovers("/ext/dst", ".fmp-part"));
@@ -844,13 +899,15 @@ static void test_interrupted_job(void) {
     CHECK(fmp_job_start(app, FmpJobCopy, "/ext/dst", &l, FmpScreenBrowse, true));
     fmp_list_free(&l);
     guard = 0;
-    while(app->job.state == FmpJobRunning && app->job.done_bytes < 30000 && guard++ < 100000) fmp_job_tick(app);
+    while(app->job.state == FmpJobRunning && app->job.done_bytes < 30000 && guard++ < 100000)
+        fmp_job_tick(app);
     CHECK_INT(app->job.state, FmpJobRunning);
     fmp_browse_open(app, "/ext/dst", FmpScreenMenu, "", "");
     CHECK_INT(app->browse.cache.count, 1); /* only real.txt; the live temp is not shown */
     CHECK(t_has_leftovers("/ext/dst", ".fmp-part")); /* and not touched either */
     guard = 0;
-    while(app->job.state == FmpJobRunning && guard++ < 500000) fmp_job_tick(app);
+    while(app->job.state == FmpJobRunning && guard++ < 500000)
+        fmp_job_tick(app);
     CHECK_INT(app->job.state, FmpJobDone);
     CHECK_INT(t_size("/ext/dst/large.bin"), 150000);
     CHECK(!t_has_leftovers("/ext/dst", ".fmp-"));
@@ -1064,31 +1121,38 @@ static void test_large_directory(void) {
     CHECK_INT(app->browse.cache.count, 400 + 1 + 3);
     CHECK_INT(app->browse.cursor, 0);
     const int rows = 400 + 1 + 3; /* 400 files, "sub" and the 3 big files: 404 */
-    for(int i = 0; i < 600; i++) t_down(app); /* 600 = 404 + 196: wraps once */
+    for(int i = 0; i < 600; i++)
+        t_down(app); /* 600 = 404 + 196: wraps once */
     CHECK_INT(app->browse.cursor, 196);
     CHECK_INT(app->browse.top, 196 - FMP_ROWS + 1);
-    for(int i = 0; i < 10; i++) t_down(app);
+    for(int i = 0; i < 10; i++)
+        t_down(app);
     CHECK_INT(app->browse.cursor, 206);
     CHECK_INT(app->browse.top, 206 - FMP_ROWS + 1);
     render_ok(app);
-    for(int i = 0; i < rows; i++) t_up(app); /* one full lap backwards, view tracks the cursor */
+    for(int i = 0; i < rows; i++)
+        t_up(app); /* one full lap backwards, view tracks the cursor */
     CHECK_INT(app->browse.cursor, 206);
     CHECK_INT(app->browse.top, 206);
-    for(int i = 0; i < 206; i++) t_up(app);
+    for(int i = 0; i < 206; i++)
+        t_up(app);
     CHECK_INT(app->browse.cursor, 0);
     CHECK_INT(app->browse.top, 0);
-    for(int i = 0; i < rows - 1; i++) t_down(app); /* lands exactly on the last row */
+    for(int i = 0; i < rows - 1; i++)
+        t_down(app); /* lands exactly on the last row */
     CHECK_INT(app->browse.cursor, rows - 1);
     CHECK_INT(app->browse.top, rows - FMP_ROWS);
     render_ok(app);
     t_down(app); /* one more press wraps to the top and the view follows */
     CHECK_INT(app->browse.cursor, 0);
     CHECK_INT(app->browse.top, 0);
-    for(int i = 0; i < 10; i++) t_down(app);
+    for(int i = 0; i < 10; i++)
+        t_down(app);
     CHECK_INT(app->browse.cursor, 10);
     CHECK_INT(app->browse.top, 10 - FMP_ROWS + 1);
     render_ok(app);
-    for(int i = 0; i < 10; i++) t_up(app);
+    for(int i = 0; i < 10; i++)
+        t_up(app);
     CHECK_INT(app->browse.cursor, 0);
     CHECK_INT(app->browse.top, 0);
     render_ok(app);
@@ -1107,13 +1171,15 @@ static void test_large_directory(void) {
     app->search.recursive = 1;
     CHECK(fmp_search_start(app));
     int guard = 0;
-    while(app->search.active && guard++ < 200000) fmp_search_tick(app);
+    while(app->search.active && guard++ < 200000)
+        fmp_search_tick(app);
     CHECK_INT(app->search.active, 0);
     CHECK_INT(app->search.done, 1);
     CHECK_INT(app->search.truncated, 1);
     CHECK_INT(app->search.results.count, FMP_SEARCH_MAX);
     CHECK_INT(app->search.matched, FMP_SEARCH_MAX); /* stops at the cap, does not count the rest */
-    for(uint16_t i = 0; i < app->search.results.count; i++) CHECK(fmp_path_valid(app->search.results.items[i]));
+    for(uint16_t i = 0; i < app->search.results.count; i++)
+        CHECK(fmp_path_valid(app->search.results.items[i]));
 
     /* Cancelling mid-scan leaves an idle, consistent state. */
     app->search.query[0] = 0;
@@ -1128,7 +1194,8 @@ static void test_large_directory(void) {
     /* Storage analyzer: bounded tables, sorted largest list, exact totals. */
     CHECK(fmp_storage_start(app));
     guard = 0;
-    while(fmp_storage_tick_needed(app) && guard++ < 500000) fmp_storage_tick(app);
+    while(fmp_storage_tick_needed(app) && guard++ < 500000)
+        fmp_storage_tick(app);
     CHECK_INT(app->storage_scan.phase, 2);
     CHECK_INT(app->storage_scan.error, 0);
     CHECK_INT(app->storage_scan.scan_files, 443); /* 400 + 40 + 3 files, "sub" is a folder */
@@ -1147,7 +1214,8 @@ static void test_large_directory(void) {
      * never crowd out the real pair. */
     CHECK(fmp_dup_start(app));
     guard = 0;
-    while(fmp_dup_tick_needed(app) && guard++ < 600000) fmp_dup_tick(app);
+    while(fmp_dup_tick_needed(app) && guard++ < 600000)
+        fmp_dup_tick(app);
     CHECK_INT(app->dup.phase, 3);
     CHECK_INT(app->dup.group_count, 1);
     CHECK_INT(app->dup.groups[0].size, 50000);

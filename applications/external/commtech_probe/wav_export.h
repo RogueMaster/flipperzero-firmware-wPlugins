@@ -12,4 +12,10 @@ typedef bool (*WavWrite)(void* ctx, const void* data, uint32_t bytes);
 
 /* Synthesizes twice, once to find the length and peak, then to write, so it only needs about 2 KB of
  * heap however long the phrase is. ti: see D6Synth. Returns false if write did. */
-bool wav_export(const uint8_t* bits, uint32_t nbits, const D6Phrase* p, bool ti, WavWrite write, void* ctx);
+bool wav_export(
+    const uint8_t* bits,
+    uint32_t nbits,
+    const D6Phrase* p,
+    bool ti,
+    WavWrite write,
+    void* ctx);

@@ -20,14 +20,25 @@ Usage, for D6 data that starts with a frame:
 import json, struct, sys, wave
 import numpy as np
 
-FIELDS_K = [("K1", 6), ("K2", 6), ("K3", 5), ("K4", 5), ("K5", 4), ("K6", 4),
-            ("K7", 4), ("K8", 3), ("K9", 3), ("K10", 3)]
+FIELDS_K = [
+    ("K1", 6),
+    ("K2", 6),
+    ("K3", 5),
+    ("K4", 5),
+    ("K5", 4),
+    ("K6", 4),
+    ("K7", 4),
+    ("K8", 3),
+    ("K9", 3),
+    ("K10", 3),
+]
 SAMPLES_PER_FRAME = 200
 
 
 class BitReader:
     """GET semantics: bytes are consumed LSB first; each field is assembled
     MSB-first from the bits as they come out (first bit out = field MSB)."""
+
     def __init__(self, data, start=0, lsb_first=True):
         self.data, self.pos, self.lsb_first = data, start * 8, lsb_first
 
@@ -77,8 +88,12 @@ def parse_frames(br, tab, max_frames=10000):
             return
         r = br.get(1)
         p = br.get(7)
-        f = dict(energy=tab.energy[e], e_code=e, p_code=p,
-                 period=tab.pitch[p] / 16.0 if p else 0.0)
+        f = dict(
+            energy=tab.energy[e],
+            e_code=e,
+            p_code=p,
+            period=tab.pitch[p] / 16.0 if p else 0.0,
+        )
         if r:
             f["kind"] = "repeat"
         else:
@@ -132,7 +147,9 @@ def write_wav(path, samples, rate):
     peak = np.max(np.abs(samples)) or 1.0
     pcm = (samples / peak * 0.9 * 32767).astype("<i2")
     with wave.open(path, "wb") as w:
-        w.setnchannels(1); w.setsampwidth(2); w.setframerate(rate)
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(rate)
         w.writeframes(pcm.tobytes())
 
 
@@ -141,7 +158,11 @@ if __name__ == "__main__":
     if cmd == "decode":
         tab = Tables(sys.argv[2])
         data = open(sys.argv[3], "rb").read()
-        rate = int(sys.argv[sys.argv.index("--rate") + 1]) if "--rate" in sys.argv else 10000
+        rate = (
+            int(sys.argv[sys.argv.index("--rate") + 1])
+            if "--rate" in sys.argv
+            else 10000
+        )
         br = BitReader(data, 0, lsb_first="--msb-first" not in sys.argv)
         frames = list(parse_frames(br, tab))
         print(f"{len(frames)} frames, {br.pos} bits")

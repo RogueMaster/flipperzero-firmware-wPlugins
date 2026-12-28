@@ -18,4 +18,10 @@ void canvas_set_color(Canvas* canvas, Color color);
 void canvas_draw_dot(Canvas* canvas, int32_t x, int32_t y);
 void canvas_draw_box(Canvas* canvas, int32_t x, int32_t y, size_t width, size_t height);
 void canvas_draw_frame(Canvas* canvas, int32_t x, int32_t y, size_t width, size_t height);
-void canvas_draw_xbm(Canvas* canvas, int32_t x, int32_t y, size_t width, size_t height, const uint8_t* data);
+void canvas_draw_xbm(
+    Canvas* canvas,
+    int32_t x,
+    int32_t y,
+    size_t width,
+    size_t height,
+    const uint8_t* data);

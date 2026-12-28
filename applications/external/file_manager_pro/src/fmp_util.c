@@ -34,7 +34,7 @@ static bool fmp_buf_append(char* buf, size_t cap, size_t* used, int n) {
  * request that would leave the system (GUI, loader, our own bookkeeping)
  * without headroom, so a low heap turns into a NULL result and a message on
  * screen instead of a crash, and the memory is always zeroed. */
-#define FMP_ALLOC_HEADROOM 3072
+#define FMP_ALLOC_HEADROOM  3072
 #define FMP_ALLOC_BLOCK_PAD 256
 
 void* fmp_zalloc(size_t size) {
@@ -61,7 +61,8 @@ static bool fmp_list_reserve(FmpPathList* list, uint16_t want) {
     if(want <= list->cap) return true;
     if(want > list->limit) return false;
     uint16_t cap = list->cap ? list->cap : 4;
-    while(cap < want) cap = (uint16_t)(cap + (cap >> 1) + 1);
+    while(cap < want)
+        cap = (uint16_t)(cap + (cap >> 1) + 1);
     if(cap > list->limit) cap = list->limit;
     char(*p)[FMP_PATH_MAX] = fmp_zalloc((size_t)cap * FMP_PATH_MAX);
     if(!p) return false;
@@ -102,7 +103,8 @@ bool fmp_list_contains(const FmpPathList* list, const char* path) {
 void fmp_list_copy(FmpPathList* dst, const FmpPathList* src, uint16_t limit) {
     fmp_list_init(dst, limit);
     if(!src) return;
-    for(uint16_t i = 0; i < src->count; i++) fmp_list_push(dst, src->items[i]);
+    for(uint16_t i = 0; i < src->count; i++)
+        fmp_list_push(dst, src->items[i]);
 }
 
 /* ------------------------------------------------------------------------- */
@@ -136,9 +138,11 @@ void fmp_trim(char* s) {
 
 char* fmp_trim_ptr(char* s) {
     if(!s) return s;
-    while(*s && isspace((unsigned char)*s)) s++;
+    while(*s && isspace((unsigned char)*s))
+        s++;
     size_t n = strlen(s);
-    while(n && isspace((unsigned char)s[n - 1])) s[--n] = 0;
+    while(n && isspace((unsigned char)s[n - 1]))
+        s[--n] = 0;
     return s;
 }
 
@@ -146,7 +150,8 @@ void fmp_str_tolower(char* dst, const char* src, size_t dst_size) {
     if(!dst || dst_size == 0) return;
     size_t i = 0;
     if(src) {
-        for(; src[i] && i + 1 < dst_size; i++) dst[i] = (char)tolower((unsigned char)src[i]);
+        for(; src[i] && i + 1 < dst_size; i++)
+            dst[i] = (char)tolower((unsigned char)src[i]);
     }
     dst[i] = 0;
 }
@@ -198,9 +203,11 @@ void fmp_dirname(const char* path, char* out, size_t out_size) {
 bool fmp_path_join(char* out, size_t out_size, const char* dir, const char* name) {
     if(!out || !out_size || !dir || !name) return false;
     /* A joined name must be one plain path component: never a traversal. */
-    if(!name[0] || strcmp(name, ".") == 0 || strcmp(name, "..") == 0 || strchr(name, '/')) return false;
+    if(!name[0] || strcmp(name, ".") == 0 || strcmp(name, "..") == 0 || strchr(name, '/'))
+        return false;
     size_t dlen = strlen(dir);
-    while(dlen > 1 && dir[dlen - 1] == '/') dlen--;
+    while(dlen > 1 && dir[dlen - 1] == '/')
+        dlen--;
     size_t nlen = strlen(name);
     bool root = (dlen == 1 && dir[0] == '/');
     size_t need = dlen + (root ? 0 : 1) + nlen + 1;
@@ -219,10 +226,12 @@ bool fmp_path_normalize(const char* in, char* out, size_t out_size) {
     uint8_t depth = 0;
     const char* p = in;
     while(*p) {
-        while(*p == '/') p++;
+        while(*p == '/')
+            p++;
         if(!*p) break;
         const char* start = p;
-        while(*p && *p != '/') p++;
+        while(*p && *p != '/')
+            p++;
         size_t len = (size_t)(p - start);
         if(len == 1 && start[0] == '.') continue;
         if(len == 2 && start[0] == '.' && start[1] == '.') {
@@ -345,7 +354,12 @@ bool fmp_path_is_dir(FmpApp* app, const char* path) {
     return (info.flags & FSF_DIRECTORY) != 0;
 }
 
-bool fmp_unique_dir_entry(FmpApp* app, const char* dir, const char* base, char* out, size_t out_size) {
+bool fmp_unique_dir_entry(
+    FmpApp* app,
+    const char* dir,
+    const char* base,
+    char* out,
+    size_t out_size) {
     if(!app || !dir || !base || !out) return false;
     char candidate[FMP_PATH_MAX];
     if(!fmp_path_join(candidate, sizeof(candidate), dir, base)) return false;
@@ -419,9 +433,28 @@ FmpFileType fmp_type_from_name(const char* name, bool is_dir) {
     static const char* const ir[] = {"ir"};
     static const char* const sub[] = {"sub"};
     static const char* const app[] = {"fap"};
-    static const char* const text[] = {"txt", "md", "csv", "log", "nfo", "asc", "rst", "c", "h", "cpp", "hpp", "py", "js", "ts", "sh", "bat", "ps1"};
-    static const char* const cfg[] = {"cfg", "conf", "ini", "json", "yaml", "yml", "xml", "toml", "properties", "env"};
-    static const char* const img[] = {"png", "jpg", "jpeg", "bmp", "gif", "xbm", "webp", "ico", "tga", "pcx"};
+    static const char* const text[] = {
+        "txt",
+        "md",
+        "csv",
+        "log",
+        "nfo",
+        "asc",
+        "rst",
+        "c",
+        "h",
+        "cpp",
+        "hpp",
+        "py",
+        "js",
+        "ts",
+        "sh",
+        "bat",
+        "ps1"};
+    static const char* const cfg[] = {
+        "cfg", "conf", "ini", "json", "yaml", "yml", "xml", "toml", "properties", "env"};
+    static const char* const img[] = {
+        "png", "jpg", "jpeg", "bmp", "gif", "xbm", "webp", "ico", "tga", "pcx"};
     if(!ext[0]) return FmpTypeUnknown;
     if(fmp_ext_is(ext, nfc, 1)) return FmpTypeNfc;
     if(fmp_ext_is(ext, ir, 1)) return FmpTypeIr;
@@ -439,29 +472,47 @@ FmpFileType fmp_type_from_path(const char* path) {
 
 const char* fmp_type_label(FmpFileType type) {
     switch(type) {
-    case FmpTypeFolder: return "Folder";
-    case FmpTypeNfc: return "NFC File";
-    case FmpTypeIr: return "Infrared File";
-    case FmpTypeSubghz: return "Sub-GHz File";
-    case FmpTypeApp: return "Application";
-    case FmpTypeText: return "Text File";
-    case FmpTypeConfig: return "Configuration File";
-    case FmpTypeImage: return "Image File";
-    default: return "Unknown File";
+    case FmpTypeFolder:
+        return "Folder";
+    case FmpTypeNfc:
+        return "NFC File";
+    case FmpTypeIr:
+        return "Infrared File";
+    case FmpTypeSubghz:
+        return "Sub-GHz File";
+    case FmpTypeApp:
+        return "Application";
+    case FmpTypeText:
+        return "Text File";
+    case FmpTypeConfig:
+        return "Configuration File";
+    case FmpTypeImage:
+        return "Image File";
+    default:
+        return "Unknown File";
     }
 }
 
 const char* fmp_type_short(FmpFileType type) {
     switch(type) {
-    case FmpTypeFolder: return "DIR";
-    case FmpTypeNfc: return "NFC";
-    case FmpTypeIr: return "IR";
-    case FmpTypeSubghz: return "SUB";
-    case FmpTypeApp: return "FAP";
-    case FmpTypeText: return "TXT";
-    case FmpTypeConfig: return "CFG";
-    case FmpTypeImage: return "IMG";
-    default: return "BIN";
+    case FmpTypeFolder:
+        return "DIR";
+    case FmpTypeNfc:
+        return "NFC";
+    case FmpTypeIr:
+        return "IR";
+    case FmpTypeSubghz:
+        return "SUB";
+    case FmpTypeApp:
+        return "FAP";
+    case FmpTypeText:
+        return "TXT";
+    case FmpTypeConfig:
+        return "CFG";
+    case FmpTypeImage:
+        return "IMG";
+    default:
+        return "BIN";
     }
 }
 
@@ -471,10 +522,12 @@ bool fmp_ext_in_list(const char* ext, const char* list) {
     const char* p = list;
     char token[24];
     while(*p) {
-        while(*p == ',' || *p == ' ') p++;
+        while(*p == ',' || *p == ' ')
+            p++;
         if(!*p) break;
         const char* start = p;
-        while(*p && *p != ',' && *p != ' ') p++;
+        while(*p && *p != ',' && *p != ' ')
+            p++;
         size_t n = (size_t)(p - start);
         if(n == 1 && start[0] == '*') return true;
         if(n >= sizeof(token)) n = sizeof(token) - 1;
@@ -517,7 +570,8 @@ void fmp_human_size(uint64_t bytes, char* out, size_t out_size) {
         tenth = 0;
     }
     if(whole < 10) {
-        snprintf(out, out_size, "%lu.%lu %s", (unsigned long)whole, (unsigned long)tenth, units[u]);
+        snprintf(
+            out, out_size, "%lu.%lu %s", (unsigned long)whole, (unsigned long)tenth, units[u]);
     } else {
         snprintf(out, out_size, "%lu %s", (unsigned long)whole, units[u]);
     }
@@ -554,8 +608,8 @@ static void fmp_epoch_to_utc(
     *mday = (uint8_t)d;
 }
 
-static const char* const fmp_months[] = {
-    "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
+static const char* const fmp_months[] =
+    {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
 
 void fmp_format_date(uint32_t epoch, char* out, size_t out_size) {
     if(!out || out_size == 0) return;
@@ -578,7 +632,14 @@ void fmp_format_time(uint32_t epoch, char* out, size_t out_size) {
     int year;
     uint8_t mon, mday, hour, min, sec;
     fmp_epoch_to_utc(epoch, &year, &mon, &mday, &hour, &min, &sec);
-    snprintf(out, out_size, "%02u %s %02u:%02u", (unsigned)mday, fmp_months[mon % 12U], (unsigned)hour, (unsigned)min);
+    snprintf(
+        out,
+        out_size,
+        "%02u %s %02u:%02u",
+        (unsigned)mday,
+        fmp_months[mon % 12U],
+        (unsigned)hour,
+        (unsigned)min);
 }
 
 void fmp_fit_text(const char* src, char* out, size_t out_chars, uint8_t start_at_end) {
@@ -595,7 +656,8 @@ void fmp_fit_text(const char* src, char* out, size_t out_chars, uint8_t start_at
         return;
     }
     if(out_chars <= 2) {
-        for(size_t i = 0; i < out_chars; i++) out[i] = '.';
+        for(size_t i = 0; i < out_chars; i++)
+            out[i] = '.';
         out[out_chars] = 0;
         return;
     }
@@ -614,7 +676,8 @@ void fmp_wrap_text(const char* src, char lines[][25], uint8_t max_lines, uint8_t
     if(!lines) return;
     if(width > 24) width = 24;
     if(width < 4) width = 4;
-    for(uint8_t i = 0; i < max_lines; i++) lines[i][0] = 0;
+    for(uint8_t i = 0; i < max_lines; i++)
+        lines[i][0] = 0;
     if(!src) return;
     uint8_t li = 0;
     size_t used = 0;
@@ -626,13 +689,16 @@ void fmp_wrap_text(const char* src, char lines[][25], uint8_t max_lines, uint8_t
         if(joining) {
             start = p;
             const char* q = p;
-            while(*q && *q != ' ' && *q != '\n' && *q != '\r') q++;
+            while(*q && *q != ' ' && *q != '\n' && *q != '\r')
+                q++;
             avail = (size_t)(q - p);
         } else {
-            while(*p == ' ' || *p == '\n' || *p == '\r') p++;
+            while(*p == ' ' || *p == '\n' || *p == '\r')
+                p++;
             if(!*p) break;
             start = p;
-            while(*p && *p != ' ' && *p != '\n' && *p != '\r') p++;
+            while(*p && *p != ' ' && *p != '\n' && *p != '\r')
+                p++;
             avail = (size_t)(p - start);
         }
         size_t wl = (avail > width) ? (size_t)width : avail; /* hard-break an overlong token */
@@ -664,7 +730,8 @@ void fmp_hex_u32(uint32_t v, char* out, size_t out_size) {
 
 bool fmp_parse_offset(const char* text, uint32_t* out) {
     if(!text || !out) return false;
-    while(*text && isspace((unsigned char)*text)) text++;
+    while(*text && isspace((unsigned char)*text))
+        text++;
     if(!*text) return false;
     /* strtoul() would accept a sign and, on the 32-bit target, silently wrap
      * "-1" or an overflowing number to 0xFFFFFFFF. Reject both explicitly. */
@@ -688,7 +755,8 @@ bool fmp_parse_offset(const char* text, uint32_t* out) {
 #if ULONG_MAX > 0xFFFFFFFFUL
     if(v > 0xFFFFFFFFUL) return false;
 #endif
-    while(*end && isspace((unsigned char)*end)) end++;
+    while(*end && isspace((unsigned char)*end))
+        end++;
     if(*end && !((*end == 'h' || *end == 'H') && end[1] == 0)) return false;
     *out = (uint32_t)v;
     return true;
@@ -741,9 +809,10 @@ static bool fmp_read_small_store(FmpApp* app, const char* path, char* buf, size_
 
 /* Worst-case size of one line of a store: every field at its full length,
  * separators and the newline. */
-#define FMP_QUICK_RECORD_MAX (sizeof(((FmpQuickItem*)0)->label) + sizeof(((FmpQuickItem*)0)->path) + \
-                              sizeof(((FmpQuickItem*)0)->filter) + sizeof(((FmpQuickItem*)0)->filter_label) + 3)
-#define FMP_FAV_RECORD_MAX   (sizeof(((FmpFavItem*)0)->label) + sizeof(((FmpFavItem*)0)->path) + 2)
+#define FMP_QUICK_RECORD_MAX                                                \
+    (sizeof(((FmpQuickItem*)0)->label) + sizeof(((FmpQuickItem*)0)->path) + \
+     sizeof(((FmpQuickItem*)0)->filter) + sizeof(((FmpQuickItem*)0)->filter_label) + 3)
+#define FMP_FAV_RECORD_MAX    (sizeof(((FmpFavItem*)0)->label) + sizeof(((FmpFavItem*)0)->path) + 2)
 #define FMP_RECENT_RECORD_MAX (11 + sizeof(((FmpRecentItem*)0)->path) + 2)
 
 static bool fmp_write_small_atomic(FmpApp* app, const char* path, const char* data, size_t len) {
@@ -877,26 +946,35 @@ void fmp_quick_load(FmpApp* app) {
     app->quick_index = 0;
     app->quick_top = 0;
 
-    static const char* const notes_dirs[] = {"/ext/apps_data/flipper_notes", "/ext/apps_data/notes", "/ext/notes", "/ext/Notes"};
-    static const char* const music_dirs[] = {"/ext/apps_data/music_player", "/ext/music_player", "/ext/music", "/ext/Music"};
+    static const char* const notes_dirs[] = {
+        "/ext/apps_data/flipper_notes", "/ext/apps_data/notes", "/ext/notes", "/ext/Notes"};
+    static const char* const music_dirs[] = {
+        "/ext/apps_data/music_player", "/ext/music_player", "/ext/music", "/ext/Music"};
     static const char* const nfc_dirs[] = {"/ext/nfc", "/ext/NFC", "/ext/apps_data/nfc"};
-    static const char* const ir_dirs[] = {"/ext/infrared", "/ext/Infrared", "/ext/apps_data/infrared"};
+    static const char* const ir_dirs[] = {
+        "/ext/infrared", "/ext/Infrared", "/ext/apps_data/infrared"};
     static const char* const sub_dirs[] = {"/ext/subghz", "/ext/Sub-GHz", "/ext/apps_data/subghz"};
 
     if(fmp_path_is_dir(app, "/ext/apps"))
         fmp_quick_builtin(app, "Applications", "/ext/apps", "", "", 0, FmpTypeApp, 0);
 
     const char* dir = fmp_detect_dir(app, nfc_dirs, 3);
-    if(dir) fmp_quick_builtin(app, "NFC Files", dir, "nfc", "NFC", 0, FmpTypeNfc, 0);
-    else fmp_quick_builtin(app, "NFC Files", "/ext", "", "", 1, FmpTypeNfc, FmpTypeNfc);
+    if(dir)
+        fmp_quick_builtin(app, "NFC Files", dir, "nfc", "NFC", 0, FmpTypeNfc, 0);
+    else
+        fmp_quick_builtin(app, "NFC Files", "/ext", "", "", 1, FmpTypeNfc, FmpTypeNfc);
 
     dir = fmp_detect_dir(app, ir_dirs, 3);
-    if(dir) fmp_quick_builtin(app, "Infrared Remotes", dir, "ir", "Infrared", 0, FmpTypeIr, 0);
-    else fmp_quick_builtin(app, "Infrared Remotes", "/ext", "", "", 1, FmpTypeIr, FmpTypeIr);
+    if(dir)
+        fmp_quick_builtin(app, "Infrared Remotes", dir, "ir", "Infrared", 0, FmpTypeIr, 0);
+    else
+        fmp_quick_builtin(app, "Infrared Remotes", "/ext", "", "", 1, FmpTypeIr, FmpTypeIr);
 
     dir = fmp_detect_dir(app, sub_dirs, 3);
-    if(dir) fmp_quick_builtin(app, "Sub-GHz Files", dir, "sub", "Sub-GHz", 0, FmpTypeSubghz, 0);
-    else fmp_quick_builtin(app, "Sub-GHz Files", "/ext", "", "", 1, FmpTypeSubghz, FmpTypeSubghz);
+    if(dir)
+        fmp_quick_builtin(app, "Sub-GHz Files", dir, "sub", "Sub-GHz", 0, FmpTypeSubghz, 0);
+    else
+        fmp_quick_builtin(app, "Sub-GHz Files", "/ext", "", "", 1, FmpTypeSubghz, FmpTypeSubghz);
 
     fmp_quick_builtin(app, "Text Files", "/ext", "", "", 1, FmpTypeText, FmpTypeText);
 
@@ -973,14 +1051,20 @@ void fmp_quick_save(FmpApp* app) {
     free(buf);
 }
 
-bool fmp_quick_add(FmpApp* app, const char* label, const char* path, const char* filter, const char* filter_label) {
+bool fmp_quick_add(
+    FmpApp* app,
+    const char* label,
+    const char* path,
+    const char* filter,
+    const char* filter_label) {
     if(!label || !*label || !fmp_path_on_ext(path) || !fmp_path_is_dir(app, path)) return false;
     if(!fmp_quick_ensure(app)) return false;
     uint8_t custom = 0;
     for(uint8_t i = 0; i < app->quick_count; i++) {
         if(!app->quick[i].builtin) {
             custom++;
-            if(strcmp(app->quick[i].path, path) == 0 && strcmp(app->quick[i].filter, filter ? filter : "") == 0)
+            if(strcmp(app->quick[i].path, path) == 0 &&
+               strcmp(app->quick[i].filter, filter ? filter : "") == 0)
                 return true;
         }
     }
@@ -1000,7 +1084,8 @@ bool fmp_quick_add(FmpApp* app, const char* label, const char* path, const char*
 
 bool fmp_quick_remove_custom(FmpApp* app, uint8_t index) {
     if(!app->quick || index >= app->quick_count || app->quick[index].builtin) return false;
-    for(uint8_t i = index; i + 1 < app->quick_count; i++) app->quick[i] = app->quick[i + 1];
+    for(uint8_t i = index; i + 1 < app->quick_count; i++)
+        app->quick[i] = app->quick[i + 1];
     app->quick_count--;
     if(app->quick_index >= app->quick_count && app->quick_index) app->quick_index--;
     fmp_quick_save(app);
@@ -1057,7 +1142,8 @@ void fmp_favorites_load(FmpApp* app) {
         f->is_dir = fmp_path_is_dir(app, f->path) ? 1 : 0;
     }
     free(buf);
-    if(app->fav_index >= app->fav_count) app->fav_index = app->fav_count ? (uint8_t)(app->fav_count - 1) : 0;
+    if(app->fav_index >= app->fav_count)
+        app->fav_index = app->fav_count ? (uint8_t)(app->fav_count - 1) : 0;
     if(app->fav_top > app->fav_index) app->fav_top = app->fav_index;
 }
 
@@ -1068,7 +1154,8 @@ void fmp_favorites_save(FmpApp* app) {
     if(!buf) return;
     size_t used = 0;
     for(uint8_t i = 0; i < app->fav_count; i++) {
-        int n = snprintf(buf + used, cap - used, "%s\t%s\n", app->favs[i].label, app->favs[i].path);
+        int n =
+            snprintf(buf + used, cap - used, "%s\t%s\n", app->favs[i].label, app->favs[i].path);
         if(!fmp_buf_append(buf, cap, &used, n)) break;
     }
     fmp_write_small_atomic(app, FMP_FAV_FILE, buf, used);
@@ -1094,7 +1181,8 @@ bool fmp_favorites_add(FmpApp* app, const char* path, const char* label) {
 
 bool fmp_favorites_remove(FmpApp* app, uint8_t index) {
     if(!app->favs || index >= app->fav_count) return false;
-    for(uint8_t i = index; i + 1 < app->fav_count; i++) app->favs[i] = app->favs[i + 1];
+    for(uint8_t i = index; i + 1 < app->fav_count; i++)
+        app->favs[i] = app->favs[i + 1];
     app->fav_count--;
     if(app->fav_index >= app->fav_count && app->fav_index) app->fav_index--;
     fmp_favorites_save(app);
@@ -1148,7 +1236,8 @@ void fmp_recent_load(FmpApp* app) {
     }
     free(buf);
     /* Keep the cursor on the same row across refreshes (see favorites). */
-    if(app->recent_index >= app->recent_count) app->recent_index = app->recent_count ? (uint8_t)(app->recent_count - 1) : 0;
+    if(app->recent_index >= app->recent_count)
+        app->recent_index = app->recent_count ? (uint8_t)(app->recent_count - 1) : 0;
     if(app->recent_top > app->recent_index) app->recent_top = app->recent_index;
 }
 
@@ -1159,7 +1248,12 @@ void fmp_recent_save(FmpApp* app) {
     if(!buf) return;
     size_t used = 0;
     for(uint8_t i = 0; i < app->recent_count; i++) {
-        int n = snprintf(buf + used, cap - used, "%lu\t%s\n", (unsigned long)app->recent[i].when, app->recent[i].path);
+        int n = snprintf(
+            buf + used,
+            cap - used,
+            "%lu\t%s\n",
+            (unsigned long)app->recent[i].when,
+            app->recent[i].path);
         if(!fmp_buf_append(buf, cap, &used, n)) break;
     }
     fmp_write_small_atomic(app, FMP_RECENT_FILE, buf, used);
@@ -1182,7 +1276,8 @@ void fmp_recent_add(FmpApp* app, const char* path) {
     /* Shifting down may never write past the last slot, whether the list was
      * full or the path was already present. */
     if(count > FMP_RECENT_MAX - 1) count = FMP_RECENT_MAX - 1;
-    for(uint8_t i = count; i > 0; i--) app->recent[i] = app->recent[i - 1];
+    for(uint8_t i = count; i > 0; i--)
+        app->recent[i] = app->recent[i - 1];
     fmp_strlcpy(app->recent[0].path, path, sizeof(app->recent[0].path));
     app->recent[0].when = fmp_now();
     fmp_recent_save(app);
@@ -1190,15 +1285,16 @@ void fmp_recent_add(FmpApp* app, const char* path) {
 
 bool fmp_recent_remove(FmpApp* app, uint8_t index) {
     if(!app->recent || index >= app->recent_count) return false;
-    for(uint8_t i = index; i + 1 < app->recent_count; i++) app->recent[i] = app->recent[i + 1];
+    for(uint8_t i = index; i + 1 < app->recent_count; i++)
+        app->recent[i] = app->recent[i + 1];
     app->recent_count--;
     if(app->recent_index >= app->recent_count && app->recent_index) app->recent_index--;
     fmp_recent_save(app);
     return true;
 }
 
-static const char* const FMP_HISTORY_NAMES[] = {
-    "COPY", "MOVE", "RECYCLE", "DELETE", "RESTORE", "RENAME", "NEW", "EDIT", "EMPTY", "OTHER"};
+static const char* const FMP_HISTORY_NAMES[] =
+    {"COPY", "MOVE", "RECYCLE", "DELETE", "RESTORE", "RENAME", "NEW", "EDIT", "EMPTY", "OTHER"};
 
 const char* fmp_history_label(uint8_t type) {
     if(type >= sizeof(FMP_HISTORY_NAMES) / sizeof(FMP_HISTORY_NAMES[0])) return "OTHER";
@@ -1230,7 +1326,14 @@ void fmp_history_save(FmpApp* app) {
     buf[0] = 0;
     for(uint8_t i = 0; i < app->history_count && used + 48 < sizeof(buf); i++) {
         FmpHistoryItem* h = &app->history[i];
-        int n = snprintf(buf + used, sizeof(buf) - used, "%lu\t%u\t%u\t%u\n", (unsigned long)h->when, h->type, h->count, h->ok);
+        int n = snprintf(
+            buf + used,
+            sizeof(buf) - used,
+            "%lu\t%u\t%u\t%u\n",
+            (unsigned long)h->when,
+            h->type,
+            h->count,
+            h->ok);
         if(!fmp_buf_append(buf, sizeof(buf), &used, n)) break;
     }
     fmp_write_small_atomic(app, FMP_HISTORY_FILE, buf, used);
@@ -1239,7 +1342,8 @@ void fmp_history_save(FmpApp* app) {
 void fmp_history_add(FmpApp* app, uint8_t type, uint16_t count, bool ok) {
     if(!app->settings.history) return;
     if(app->history_count >= FMP_HISTORY_MAX) app->history_count = FMP_HISTORY_MAX - 1;
-    for(uint8_t i = app->history_count; i > 0; i--) app->history[i] = app->history[i - 1];
+    for(uint8_t i = app->history_count; i > 0; i--)
+        app->history[i] = app->history[i - 1];
     app->history[0].when = fmp_now();
     app->history[0].type = type;
     app->history[0].count = count;
@@ -1254,5 +1358,6 @@ uint32_t fmp_now(void) {
 
 void fmp_feedback(FmpApp* app, bool double_pulse) {
     if(!app || !app->settings.vibro) return;
-    notification_message(app->notifications, double_pulse ? &sequence_double_vibro : &sequence_single_vibro);
+    notification_message(
+        app->notifications, double_pulse ? &sequence_double_vibro : &sequence_single_vibro);
 }

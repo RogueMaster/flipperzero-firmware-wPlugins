@@ -10,11 +10,12 @@ static void fp_dolphin_read(File* file, const char* path, FpDolphin* dolphin) {
     if(storage_file_open(file, path, FSAM_READ, FSOM_OPEN_EXISTING)) {
         uint64_t size = storage_file_size(file);
         size_t pictures = sizeof(dolphin->welcome) + sizeof(dolphin->unlocking);
-        dolphin->loaded = (size == pictures || size == pictures + legacy_loader_bytes) &&
-                          storage_file_read(file, dolphin->welcome, sizeof(dolphin->welcome)) ==
-                              sizeof(dolphin->welcome) &&
-                          storage_file_read(file, dolphin->unlocking, sizeof(dolphin->unlocking)) ==
-                              sizeof(dolphin->unlocking);
+        dolphin->loaded =
+            (size == pictures || size == pictures + legacy_loader_bytes) &&
+            storage_file_read(file, dolphin->welcome, sizeof(dolphin->welcome)) ==
+                sizeof(dolphin->welcome) &&
+            storage_file_read(file, dolphin->unlocking, sizeof(dolphin->unlocking)) ==
+                sizeof(dolphin->unlocking);
     }
     storage_file_close(file);
 }

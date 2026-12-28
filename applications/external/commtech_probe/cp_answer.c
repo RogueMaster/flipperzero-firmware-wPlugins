@@ -21,10 +21,10 @@
 #include <stm32wbxx_ll_dmamux.h>
 #include <stm32wbxx_ll_tim.h>
 
-#define PIN_MOSI  (1U << 5) /* PB5 */
-#define US        64U /* TIM2 ticks */
-#define RX_CONF   0x19 /* the gap detector setting that heard the original reader best */
-#define RING      1024 /* slots; half a ring is 5 ms */
+#define PIN_MOSI (1U << 5) /* PB5 */
+#define US       64U /* TIM2 ticks */
+#define RX_CONF  0x19 /* the gap detector setting that heard the original reader best */
+#define RING     1024 /* slots; half a ring is 5 ms */
 
 /* Load strengths: driver resistance while modulated (register 0x29), driver and/or external load */
 static const struct {

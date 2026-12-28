@@ -11,4 +11,9 @@ PageView* page_view_alloc(void (*pressed)(InputKey key, void* ctx), void* ctx);
 View* page_view_get_view(PageView* p);
 void page_view_free(PageView* p);
 /* The text is copied. Labels must be constants; NULL: no such button. */
-void page_view_set(PageView* p, const char* text, const char* left, const char* ok, const char* right);
+void page_view_set(
+    PageView* p,
+    const char* text,
+    const char* left,
+    const char* ok,
+    const char* right);

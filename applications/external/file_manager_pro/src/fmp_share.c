@@ -28,8 +28,10 @@ uint16_t fmp_share_crc16(const uint8_t* data, size_t len) {
     for(size_t i = 0; i < len; i++) {
         crc ^= (uint16_t)data[i] << 8;
         for(uint8_t b = 0; b < 8; b++) {
-            if(crc & 0x8000) crc = (uint16_t)((crc << 1) ^ 0x1021);
-            else crc = (uint16_t)(crc << 1);
+            if(crc & 0x8000)
+                crc = (uint16_t)((crc << 1) ^ 0x1021);
+            else
+                crc = (uint16_t)(crc << 1);
         }
     }
     return crc;
@@ -41,7 +43,8 @@ static void fmp_share_put_u16(uint8_t* p, uint16_t v) {
 }
 
 static void fmp_share_put_u64(uint8_t* p, uint64_t v) {
-    for(uint8_t i = 0; i < 8; i++) p[i] = (uint8_t)(v >> (8 * i));
+    for(uint8_t i = 0; i < 8; i++)
+        p[i] = (uint8_t)(v >> (8 * i));
 }
 
 static uint16_t fmp_share_get_u16(const uint8_t* p) {
@@ -50,7 +53,8 @@ static uint16_t fmp_share_get_u16(const uint8_t* p) {
 
 static uint64_t fmp_share_get_u64(const uint8_t* p) {
     uint64_t v = 0;
-    for(uint8_t i = 0; i < 8; i++) v |= (uint64_t)p[i] << (8 * i);
+    for(uint8_t i = 0; i < 8; i++)
+        v |= (uint64_t)p[i] << (8 * i);
     return v;
 }
 
@@ -72,12 +76,8 @@ static void fmp_share_frame_finish(FmpShare* s) {
 
 /* Queues a short control frame for the phone; the transfer continues in
  * `next` once the transport has accepted it. */
-static void fmp_share_reply(
-    FmpShare* s,
-    uint8_t type,
-    const uint8_t* payload,
-    uint16_t len,
-    uint8_t next) {
+static void
+    fmp_share_reply(FmpShare* s, uint8_t type, const uint8_t* payload, uint16_t len, uint8_t next) {
     fmp_share_frame_begin(s, type);
     if(len && payload) memcpy(&s->tx_frame[FMP_SHARE_HDR], payload, len);
     s->tx_len = (uint16_t)(FMP_SHARE_HDR + len);
@@ -184,12 +184,14 @@ static void fmp_share_clean_name(char* name) {
         if(c < 32 || c == 127 || strchr("/\\:*?\"<>|", (int)c)) name[i] = '_';
     }
     size_t start = 0;
-    while(start < len && name[start] == ' ') start++;
+    while(start < len && name[start] == ' ')
+        start++;
     if(start) {
         memmove(name, name + start, len - start);
         len -= start;
     }
-    while(len > 0 && (name[len - 1] == ' ' || name[len - 1] == '.')) len--;
+    while(len > 0 && (name[len - 1] == ' ' || name[len - 1] == '.'))
+        len--;
     name[len] = 0;
 }
 

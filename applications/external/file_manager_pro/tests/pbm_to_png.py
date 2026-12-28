@@ -12,8 +12,8 @@ import struct
 import sys
 import zlib
 
-BG = (255, 130, 0)   # backlight
-FG = (26, 18, 5)     # "on" pixel
+BG = (255, 130, 0)  # backlight
+FG = (26, 18, 5)  # "on" pixel
 
 
 def read_pbm(path):
@@ -25,8 +25,8 @@ def read_pbm(path):
     if magic != b"P4":
         raise ValueError("not a P4 bitmap: %s" % path)
     nl2 = data.index(b"\n", nl + 1)
-    w, h = [int(x) for x in data[nl + 1:nl2].split()]
-    bits = data[nl2 + 1:]
+    w, h = [int(x) for x in data[nl + 1 : nl2].split()]
+    bits = data[nl2 + 1 :]
     stride = (w + 7) // 8
     if len(bits) < stride * h:
         raise ValueError("short bitmap: %s" % path)
@@ -54,7 +54,7 @@ def convert(src, dst, scale):
     rows = []
     for y in range(h):
         line = bytearray()
-        row = bits[y * stride:(y + 1) * stride]
+        row = bits[y * stride : (y + 1) * stride]
         for x in range(w):
             on = (row[x >> 3] >> (7 - (x & 7))) & 1
             line += (fg if on else bg) * scale
@@ -74,7 +74,11 @@ def main(argv):
     for name in sorted(os.listdir(src_dir)):
         if not name.endswith(".pbm"):
             continue
-        convert(os.path.join(src_dir, name), os.path.join(dst_dir, name[:-4] + ".png"), scale)
+        convert(
+            os.path.join(src_dir, name),
+            os.path.join(dst_dir, name[:-4] + ".png"),
+            scale,
+        )
         count += 1
     print("converted %d bitmaps -> %s" % (count, dst_dir))
     return 0

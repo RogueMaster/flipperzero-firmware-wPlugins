@@ -55,7 +55,8 @@ bool cp_player_play(CpPcm read, void* ctx, bool double_rate, volatile bool* stop
     LL_TIM_DisableCounter(TIM16);
     LL_TIM_SetPrescaler(TIM16, 0);
     LL_TIM_SetAutoReload(TIM16, PWM_ARR);
-    LL_TIM_SetRepetitionCounter(TIM16, double_rate ? 0 : 1); /* a sample every carrier period, or every second one */
+    LL_TIM_SetRepetitionCounter(
+        TIM16, double_rate ? 0 : 1); /* a sample every carrier period, or every second one */
     LL_TIM_OC_SetMode(TIM16, LL_TIM_CHANNEL_CH1, LL_TIM_OCMODE_PWM1);
     LL_TIM_OC_SetCompareCH1(TIM16, 0); /* start from idle; callers ramp up */
     LL_TIM_CC_EnableChannel(TIM16, LL_TIM_CHANNEL_CH1);
@@ -81,6 +82,11 @@ bool cp_player_play(CpPcm read, void* ctx, bool double_rate, volatile bool* stop
     furi_hal_speaker_release();
     free(p.ring);
     FURI_LOG_I(
-        "CommTechPlay", "%lu samples in %lu ms, late %lu, lowest %lu", p.r, furi_get_tick() - t0, p.late, low);
+        "CommTechPlay",
+        "%lu samples in %lu ms, late %lu, lowest %lu",
+        p.r,
+        furi_get_tick() - t0,
+        p.late,
+        low);
     return true;
 }

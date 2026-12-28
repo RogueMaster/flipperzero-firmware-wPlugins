@@ -6,23 +6,30 @@ uint32_t chip_file_crc(uint32_t crc, const uint8_t* data, uint32_t n) {
     crc = ~crc;
     while(n--) {
         crc ^= *data++;
-        for(int i = 0; i < 8; i++) crc = (crc >> 1) ^ (0xEDB88320U & -(crc & 1));
+        for(int i = 0; i < 8; i++)
+            crc = (crc >> 1) ^ (0xEDB88320U & -(crc & 1));
     }
     return ~crc;
 }
 
 static void put(uint8_t* p, uint32_t v, int bytes) {
-    for(int i = 0; i < bytes; i++) p[i] = (uint8_t)(v >> (8 * i));
+    for(int i = 0; i < bytes; i++)
+        p[i] = (uint8_t)(v >> (8 * i));
 }
 
 static uint32_t get(const uint8_t* p, int bytes) {
     uint32_t v = 0;
-    for(int i = 0; i < bytes; i++) v |= (uint32_t)p[i] << (8 * i);
+    for(int i = 0; i < bytes; i++)
+        v |= (uint32_t)p[i] << (8 * i);
     return v;
 }
 
 uint32_t chip_file_header(
-    uint8_t* out, const uint8_t* bits, uint32_t nbits, uint32_t quality, const uint8_t* id) {
+    uint8_t* out,
+    const uint8_t* bits,
+    uint32_t nbits,
+    uint32_t quality,
+    const uint8_t* id) {
     const uint32_t len = id ? 24 : 16;
     memset(out, 0, len);
     memcpy(out, id ? "CTC2" : "CTC1", 4);

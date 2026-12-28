@@ -12,9 +12,9 @@
 #include <storage/storage.h>
 #include <string.h>
 
-#define IDX_MAGIC 0x58445046u /* FPDX */
+#define IDX_MAGIC           0x58445046u /* FPDX */
 #define FP_INDEX_ENTRY_SIZE (16u + FP_SERVICE_MAX + 1u + FP_LOGIN_MAX + 1u)
-#define REC_MAGIC 0x44525046u /* FPRD */
+#define REC_MAGIC           0x44525046u /* FPRD */
 typedef struct {
     uint32_t id, offset, total, epoch;
     char service[FP_SERVICE_MAX + 1];
@@ -44,9 +44,12 @@ static void p32(uint8_t* p, uint32_t v) {
         p[i] = v >> (8 * i);
 }
 static uint32_t g32(const uint8_t* p) {
-    return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
+    return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) |
+           ((uint32_t)p[3] << 24);
 }
-static uint16_t g16(const uint8_t* p) { return (uint16_t)p[0] | ((uint16_t)p[1] << 8); }
+static uint16_t g16(const uint8_t* p) {
+    return (uint16_t)p[0] | ((uint16_t)p[1] << 8);
+}
 static void p16(uint8_t* p, uint16_t v) {
     p[0] = v;
     p[1] = v >> 8;
@@ -57,7 +60,11 @@ static FpStatus read_exact(File* f, void* p, size_t n) {
 static FpStatus write_exact(File* f, const void* p, size_t n) {
     return storage_file_write(f, p, n) == n ? FpStatusOk : FpStatusStorage;
 }
-enum { DigestSize = 32, CheckpointBodySize = 52, CheckpointSize = 84 };
+enum {
+    DigestSize = 32,
+    CheckpointBodySize = 52,
+    CheckpointSize = 84
+};
 
 static void encode_code(const uint8_t bytes[16], char out[FP_CODE_LEN + 1]) {
     static const char hex[] = "0123456789ABCDEF";
@@ -100,8 +107,15 @@ static const char* checkpoint_path(unsigned slot) {
 
 static FpStatus checkpoint_tag(const FpBackend* b, const uint8_t* body, FpKey32* tag) {
     const uint8_t label[] = "FlipperPass/FVLT2/checkpoint";
-    return fp_hkdf(b->root.b, sizeof(b->root.b), body, CheckpointBodySize, label, sizeof(label) - 1,
-                   tag->b, sizeof(tag->b));
+    return fp_hkdf(
+        b->root.b,
+        sizeof(b->root.b),
+        body,
+        CheckpointBodySize,
+        label,
+        sizeof(label) - 1,
+        tag->b,
+        sizeof(tag->b));
 }
 
 static FpStatus read_checkpoint(const FpBackend* b, unsigned slot, uint8_t out[CheckpointSize]) {
@@ -121,7 +135,8 @@ static FpStatus read_checkpoint(const FpBackend* b, unsigned slot, uint8_t out[C
             }
         }
     } else {
-        status = storage_file_get_error(file) == FSE_NOT_EXIST ? FpStatusNotFound : FpStatusStorage;
+        status = storage_file_get_error(file) == FSE_NOT_EXIST ? FpStatusNotFound :
+                                                                 FpStatusStorage;
     }
     storage_file_close(file);
     storage_file_free(file);
@@ -227,8 +242,13 @@ static FpStatus aad_index(const FpVaultHeader* h, uint32_t ctlen, uint8_t* out, 
     }
     return FpStatusOk;
 }
-static void aad_rec(const FpVaultHeader* h, uint32_t id, uint32_t epoch, uint32_t ctlen,
-                    uint8_t* out, size_t* len) {
+static void aad_rec(
+    const FpVaultHeader* h,
+    uint32_t id,
+    uint32_t epoch,
+    uint32_t ctlen,
+    uint8_t* out,
+    size_t* len) {
     size_t n = 0;
     memcpy(out + n, "FVLT2RECORD", 11);
     n += 11;
@@ -465,8 +485,15 @@ static FpStatus wrap_normal(FpBackend* b, const uint8_t* master, size_t length) 
         uint8_t aad[128];
         size_t n;
         aad_root(h, aad, &n);
-        status = fp_aead_encrypt(&kek, h->normal.nonce, aad, n, b->root.b, sizeof(b->root.b),
-                                 h->normal.ciphertext, h->normal.tag);
+        status = fp_aead_encrypt(
+            &kek,
+            h->normal.nonce,
+            aad,
+            n,
+            b->root.b,
+            sizeof(b->root.b),
+            h->normal.ciphertext,
+            h->normal.tag);
     }
     fp_secure_zero(&user, sizeof(user));
     fp_secure_zero(&device, sizeof(device));
@@ -500,17 +527,38 @@ static FpStatus recovery_wrapper(FpBackend* b, const char* code, bool seal) {
     if(!seal && (wrapper->type != 2 || wrapper->version != 1 || wrapper->aead != 1))
         return FpStatusUnavailable;
     FpKey32 key;
-    FpStatus status = fp_hkdf((const uint8_t*)code, FP_CODE_LEN, b->h.vault_id.b, 16, info,
-                              sizeof(info) - 1, key.b, sizeof(key.b));
+    FpStatus status = fp_hkdf(
+        (const uint8_t*)code,
+        FP_CODE_LEN,
+        b->h.vault_id.b,
+        16,
+        info,
+        sizeof(info) - 1,
+        key.b,
+        sizeof(key.b));
     if(!status && seal) {
         wrapper->type = 2;
         wrapper->version = wrapper->aead = 1;
         fp_rng(wrapper->nonce, sizeof(wrapper->nonce));
-        status = fp_aead_encrypt(&key, wrapper->nonce, aad, sizeof(aad), b->root.b,
-                                 sizeof(b->root.b), wrapper->ciphertext, wrapper->tag);
+        status = fp_aead_encrypt(
+            &key,
+            wrapper->nonce,
+            aad,
+            sizeof(aad),
+            b->root.b,
+            sizeof(b->root.b),
+            wrapper->ciphertext,
+            wrapper->tag);
     } else if(!status) {
-        status = fp_aead_decrypt(&key, wrapper->nonce, aad, sizeof(aad), wrapper->ciphertext,
-                                 sizeof(wrapper->ciphertext), wrapper->tag, b->root.b);
+        status = fp_aead_decrypt(
+            &key,
+            wrapper->nonce,
+            aad,
+            sizeof(aad),
+            wrapper->ciphertext,
+            sizeof(wrapper->ciphertext),
+            wrapper->tag,
+            b->root.b);
     }
     fp_secure_zero(&key, sizeof(key));
     return status;
@@ -530,8 +578,12 @@ void fp_backend_free(FpBackend* b) {
     fp_secure_zero(b, sizeof(*b));
     free(b);
 }
-bool fp_backend_is_unlocked(const FpBackend* b) { return b && b->unlocked; }
-FpSecurityMode fp_backend_mode(const FpBackend* b) { return b ? b->mode : FpModeHigh; }
+bool fp_backend_is_unlocked(const FpBackend* b) {
+    return b && b->unlocked;
+}
+FpSecurityMode fp_backend_mode(const FpBackend* b) {
+    return b ? b->mode : FpModeHigh;
+}
 static FpStatus copy_vault(Storage* storage, const char* source, const char* destination) {
     File* input = storage_file_alloc(storage);
     File* output = storage_file_alloc(storage);
@@ -557,8 +609,8 @@ static FpStatus copy_vault(Storage* storage, const char* source, const char* des
     return status;
 }
 
-static FpStatus unwrap_normal(const FpVaultHeader* h, const uint8_t* master, size_t length,
-                              FpKey32* root) {
+static FpStatus
+    unwrap_normal(const FpVaultHeader* h, const uint8_t* master, size_t length, FpKey32* root) {
     FpKey32 user, device, kek;
     FpStatus status = fp_kdf_user(master, length, h->kdf_salt, h->kdf_p1, &user);
     if(!status) status = fp_device_unlock(&h->vault_id, &h->binding, &device);
@@ -567,8 +619,15 @@ static FpStatus unwrap_normal(const FpVaultHeader* h, const uint8_t* master, siz
         uint8_t aad[128];
         size_t size;
         aad_root(h, aad, &size);
-        status = fp_aead_decrypt(&kek, h->normal.nonce, aad, size, h->normal.ciphertext,
-                                 sizeof(h->normal.ciphertext), h->normal.tag, root->b);
+        status = fp_aead_decrypt(
+            &kek,
+            h->normal.nonce,
+            aad,
+            size,
+            h->normal.ciphertext,
+            sizeof(h->normal.ciphertext),
+            h->normal.tag,
+            root->b);
     }
     fp_secure_zero(&user, sizeof(user));
     fp_secure_zero(&device, sizeof(device));
@@ -600,8 +659,14 @@ static FpStatus verify_master(FpBackend* b, const uint8_t* master, size_t length
     return auth_result(b, status);
 }
 
-static FpStatus load_vault(FpBackend* b, const char* path, const uint8_t* master, size_t length,
-                           const char* code, bool verify_local, bool pending) {
+static FpStatus load_vault(
+    FpBackend* b,
+    const char* path,
+    const uint8_t* master,
+    size_t length,
+    const char* code,
+    bool verify_local,
+    bool pending) {
     fp_backend_lock(b);
     File* file = storage_file_alloc(b->st);
     if(!storage_file_open(file, path, FSAM_READ, FSOM_OPEN_EXISTING)) {
@@ -625,8 +690,8 @@ static FpStatus load_vault(FpBackend* b, const char* path, const uint8_t* master
         status = FpStatusCorrupt;
 
     if(!status) {
-        status =
-            code ? recovery_wrapper(b, code, false) : unwrap_normal(h, master, length, &b->root);
+        status = code ? recovery_wrapper(b, code, false) :
+                        unwrap_normal(h, master, length, &b->root);
     }
     if(!status) {
         status = load_index(b, file);
@@ -674,8 +739,13 @@ FpStatus fp_backend_reset_vault(FpBackend* b) {
     }
 
     // Remove recovery copies first; leave the current checkpoints until the vault is gone.
-    const char* const paths[] = {FP_TRANSFER_PATH, FP_VAULT_TMP_PATH, FP_VAULT_BAK_PATH,
-                                 FP_VAULT_PATH,    FP_CHECKPOINT_A,   FP_CHECKPOINT_B};
+    const char* const paths[] = {
+        FP_TRANSFER_PATH,
+        FP_VAULT_TMP_PATH,
+        FP_VAULT_BAK_PATH,
+        FP_VAULT_PATH,
+        FP_CHECKPOINT_A,
+        FP_CHECKPOINT_B};
     for(size_t i = 0; i < sizeof(paths) / sizeof(paths[0]); ++i) {
         error = storage_common_remove(b->st, paths[i]);
         if(error != FSE_OK && error != FSE_NOT_EXIST) return FpStatusStorage;
@@ -703,8 +773,11 @@ static FpStatus check_external_code(FpBackend* b, const char* path, const char* 
 
 static FpStatus configure_vault(FpBackend* b, FpSecurityMode mode);
 
-FpStatus fp_backend_unlock_checked(FpBackend* b, const uint8_t* master, size_t length,
-                                   const char* code) {
+FpStatus fp_backend_unlock_checked(
+    FpBackend* b,
+    const uint8_t* master,
+    size_t length,
+    const char* code) {
     if(!b || !master || !length || length > FP_MASTER_MAX) return FpStatusInvalid;
     if(code && !valid_code(code)) return FpStatusInvalid;
     if(!auth_ready(b)) return FpStatusRetryLater;
@@ -748,7 +821,9 @@ void fp_backend_lock(FpBackend* b) {
     fp_secure_zero(b->idx, sizeof(b->idx));
     b->count = 0;
 }
-size_t fp_backend_record_count(FpBackend* b) { return b && b->unlocked ? b->count : 0; }
+size_t fp_backend_record_count(FpBackend* b) {
+    return b && b->unlocked ? b->count : 0;
+}
 FpStatus fp_backend_get_summary(FpBackend* b, size_t i, FpRecordSummary* out) {
     if(!b || !b->unlocked) return FpStatusLocked;
     if(!out || i >= b->count) return FpStatusInvalid;
@@ -808,8 +883,8 @@ void fp_backend_close_record(FpRecordView* v) {
     if(v) fp_secure_zero(v, sizeof(*v));
 }
 static FpStatus write_record(FpBackend* b, File* file, Idx* entry, const FpRecordView* record) {
-    const char* fields[] = {record->service, record->login, record->password,
-                            record->expected_domain};
+    const char* fields[] = {
+        record->service, record->login, record->password, record->expected_domain};
     const size_t limits[] = {FP_SERVICE_MAX, FP_LOGIN_MAX, FP_PASSWORD_MAX, FP_DOMAIN_MAX};
     uint8_t pt[FP_RECORD_PT_MAX], ct[FP_RECORD_CT_MAX], env[FP_RECORD_ENVELOPE_SIZE] = {0};
     uint8_t aad[64];
@@ -837,7 +912,8 @@ static FpStatus write_record(FpBackend* b, File* file, Idx* entry, const FpRecor
     aad_len += 4;
     aad[aad_len++] = env[10];
     FpKey32 key;
-    FpStatus status = fp_derive_record_key(&b->h.vault_id, &b->root, entry->id, entry->epoch, &key);
+    FpStatus status =
+        fp_derive_record_key(&b->h.vault_id, &b->root, entry->id, entry->epoch, &key);
     if(!status) status = fp_aead_encrypt(&key, env + 40, aad, aad_len, pt, size, ct, env + 52);
     fp_secure_zero(&key, sizeof(key));
     fp_secure_zero(pt, sizeof(pt));
@@ -847,9 +923,14 @@ static FpStatus write_record(FpBackend* b, File* file, Idx* entry, const FpRecor
     return status;
 }
 
-static FpStatus commit_vault(FpBackend* b, FpBackend* next, const char* source_path,
-                             size_t position, const FpRecordView* record, bool deleted,
-                             bool keep_backup) {
+static FpStatus commit_vault(
+    FpBackend* b,
+    FpBackend* next,
+    const char* source_path,
+    size_t position,
+    const FpRecordView* record,
+    bool deleted,
+    bool keep_backup) {
     FpVaultHeader* h = &next->h;
     h->format_revision = 2;
     h->index_offset = FP_FVLT2_HEADER_SIZE;
@@ -963,8 +1044,10 @@ static FpStatus rewrite_vault(FpBackend* b, uint32_t id, const FpRecordView* rec
         ++next->idx[position].epoch;
     } else {
         --next->count;
-        memmove(&next->idx[position], &next->idx[position + 1],
-                (next->count - position) * sizeof(Idx));
+        memmove(
+            &next->idx[position],
+            &next->idx[position + 1],
+            (next->count - position) * sizeof(Idx));
     }
 
     status = commit_vault(b, next, FP_VAULT_PATH, position, record, id && !record, true);
@@ -989,8 +1072,8 @@ static FpStatus configure_vault(FpBackend* b, FpSecurityMode mode) {
     return status;
 }
 
-FpStatus fp_backend_set_mode(FpBackend* b, FpSecurityMode mode, const uint8_t* master,
-                             size_t length) {
+FpStatus
+    fp_backend_set_mode(FpBackend* b, FpSecurityMode mode, const uint8_t* master, size_t length) {
     if(!b || !b->unlocked) return FpStatusLocked;
     if(mode != FpModeHigh && mode != FpModeStandard) return FpStatusInvalid;
     if(mode == b->mode) return FpStatusOk;
@@ -1001,8 +1084,13 @@ FpStatus fp_backend_set_mode(FpBackend* b, FpSecurityMode mode, const uint8_t* m
     return configure_vault(b, mode);
 }
 
-static FpStatus rekey_vault(FpBackend* b, const uint8_t* master, size_t length,
-                            const char* recovery, const char* source, bool restore) {
+static FpStatus rekey_vault(
+    FpBackend* b,
+    const uint8_t* master,
+    size_t length,
+    const char* recovery,
+    const char* source,
+    bool restore) {
     if(!restore && b->h.vault_version >= UINT32_MAX) return FpStatusDenied;
     FpBackend* next = malloc(sizeof(*next));
     if(!next) return FpStatusUnavailable;
@@ -1022,8 +1110,11 @@ static FpStatus rekey_vault(FpBackend* b, const uint8_t* master, size_t length,
     return status;
 }
 
-FpStatus fp_backend_enroll_recovery(FpBackend* b, const char* code, const uint8_t* master,
-                                    size_t length) {
+FpStatus fp_backend_enroll_recovery(
+    FpBackend* b,
+    const char* code,
+    const uint8_t* master,
+    size_t length) {
     if(!b || !b->unlocked) return FpStatusLocked;
     if(!valid_code(code)) return FpStatusInvalid;
     FpStatus status = verify_master(b, master, length);
@@ -1031,8 +1122,12 @@ FpStatus fp_backend_enroll_recovery(FpBackend* b, const char* code, const uint8_
     return status;
 }
 
-FpStatus fp_backend_change_master(FpBackend* b, const uint8_t* old_master, size_t old_length,
-                                  const uint8_t* new_master, size_t new_length) {
+FpStatus fp_backend_change_master(
+    FpBackend* b,
+    const uint8_t* old_master,
+    size_t old_length,
+    const uint8_t* new_master,
+    size_t new_length) {
     if(!b || !b->unlocked) return FpStatusLocked;
     if(!new_master || new_length > FP_MASTER_MAX) return FpStatusInvalid;
     if(new_length < FP_MASTER_MIN) return FpStatusWeakMaster;
@@ -1041,8 +1136,11 @@ FpStatus fp_backend_change_master(FpBackend* b, const uint8_t* old_master, size_
     return status;
 }
 
-FpStatus fp_backend_inspect_backup(FpBackend* b, const uint8_t* master, size_t length,
-                                   FpBackupView* backup) {
+FpStatus fp_backend_inspect_backup(
+    FpBackend* b,
+    const uint8_t* master,
+    size_t length,
+    FpBackupView* backup) {
     if(!b || !master || !length || length > FP_MASTER_MAX || !backup) return FpStatusInvalid;
     if(b->unlocked) return FpStatusDenied;
     if(!auth_ready(b)) return FpStatusRetryLater;
@@ -1059,11 +1157,13 @@ static FpStatus archive_restore_files(FpBackend* b) {
     FS_Error result = storage_common_mkdir(b->st, FP_RESTORE_ARCHIVE);
     if(result == FSE_EXIST) return FpStatusArchiveExists;
     if(result != FSE_OK) return FpStatusStorage;
-    const char* const source[] = {FP_VAULT_PATH, FP_VAULT_BAK_PATH, FP_VAULT_TMP_PATH,
-                                  FP_CHECKPOINT_A, FP_CHECKPOINT_B};
+    const char* const source[] = {
+        FP_VAULT_PATH, FP_VAULT_BAK_PATH, FP_VAULT_TMP_PATH, FP_CHECKPOINT_A, FP_CHECKPOINT_B};
     const char* const archive[] = {
-        FP_RESTORE_ARCHIVE "/vault.db", FP_RESTORE_ARCHIVE "/vault.db.bak",
-        FP_RESTORE_ARCHIVE "/vault.tmp", FP_RESTORE_ARCHIVE "/checkpoint.a",
+        FP_RESTORE_ARCHIVE "/vault.db",
+        FP_RESTORE_ARCHIVE "/vault.db.bak",
+        FP_RESTORE_ARCHIVE "/vault.tmp",
+        FP_RESTORE_ARCHIVE "/checkpoint.a",
         FP_RESTORE_ARCHIVE "/checkpoint.b"};
     for(size_t i = 0; i < sizeof(source) / sizeof(source[0]); ++i) {
         result = storage_common_stat(b->st, source[i], NULL);
@@ -1079,8 +1179,11 @@ static FpStatus archive_restore_files(FpBackend* b) {
     return FpStatusOk;
 }
 
-FpStatus fp_backend_restore_backup(FpBackend* b, const uint8_t* master, size_t length,
-                                   const FpBackupView* expected) {
+FpStatus fp_backend_restore_backup(
+    FpBackend* b,
+    const uint8_t* master,
+    size_t length,
+    const FpBackupView* expected) {
     if(!b || b->unlocked || !master || !length || length > FP_MASTER_MAX || !expected)
         return FpStatusInvalid;
     if(!auth_ready(b)) return FpStatusRetryLater;
@@ -1096,8 +1199,12 @@ FpStatus fp_backend_restore_backup(FpBackend* b, const uint8_t* master, size_t l
     return auth_result(b, status);
 }
 
-static FpStatus provision(FpBackend* b, const char* code, const char* check, const uint8_t* master,
-                          size_t length) {
+static FpStatus provision(
+    FpBackend* b,
+    const char* code,
+    const char* check,
+    const uint8_t* master,
+    size_t length) {
     if(!b || !master || length > FP_MASTER_MAX) return FpStatusInvalid;
     if(length < FP_MASTER_MIN) return FpStatusWeakMaster;
     if(!auth_ready(b)) return FpStatusRetryLater;
@@ -1137,8 +1244,12 @@ FpStatus fp_backend_create(FpBackend* b, const uint8_t* master, size_t length) {
     return provision(b, NULL, NULL, master, length);
 }
 
-FpStatus fp_backend_transfer(FpBackend* b, const char* recovery, const char* check,
-                             const uint8_t* master, size_t length) {
+FpStatus fp_backend_transfer(
+    FpBackend* b,
+    const char* recovery,
+    const char* check,
+    const uint8_t* master,
+    size_t length) {
     if(!valid_code(recovery) || (check && !valid_code(check))) return FpStatusInvalid;
     return provision(b, recovery, check, master, length);
 }
@@ -1156,8 +1267,11 @@ FpStatus fp_backend_check_code(FpBackend* b, char code[FP_CODE_LEN + 1]) {
     return status;
 }
 
-FpStatus fp_backend_save_record_confirmed(FpBackend* b, const FpRecordView* record,
-                                          const uint8_t* master, size_t length) {
+FpStatus fp_backend_save_record_confirmed(
+    FpBackend* b,
+    const FpRecordView* record,
+    const uint8_t* master,
+    size_t length) {
     if(!record || !record->id) return FpStatusInvalid;
     if(!record->high_value) {
         FpRecordView previous;
@@ -1206,11 +1320,17 @@ FpStatus fp_backend_generate_password(FpBackend* b, char* out, size_t cap, size_
     return FpStatusOk;
 }
 
-enum { UsbWaiting, UsbConnected, UsbLost };
+enum {
+    UsbWaiting,
+    UsbConnected,
+    UsbLost
+};
 static atomic_uint hid_link;
 static atomic_bool hid_cancel_requested;
 
-void fp_backend_hid_request_cancel(void) { atomic_store(&hid_cancel_requested, true); }
+void fp_backend_hid_request_cancel(void) {
+    atomic_store(&hid_cancel_requested, true);
+}
 
 static void hid_link_changed(bool connected, void* context) {
     (void)context;

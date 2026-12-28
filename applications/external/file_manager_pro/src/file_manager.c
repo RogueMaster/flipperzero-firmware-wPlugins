@@ -80,9 +80,11 @@ void fmp_text_input_begin(FmpApp* app, const char* header, const char* initial, 
     text_input_reset(ti);
     text_input_set_header_text(ti, (header && *header) ? header : "Enter text");
     size_t min_len = 1;
-    if(app->input_action == FmpInputSearchQuery || app->input_action == FmpInputEditLine) min_len = 0;
+    if(app->input_action == FmpInputSearchQuery || app->input_action == FmpInputEditLine)
+        min_len = 0;
     text_input_set_minimum_length(ti, min_len);
-    text_input_set_result_callback(ti, fmp_text_input_cb, app, app->input_buf, sizeof(app->input_buf), clear_default);
+    text_input_set_result_callback(
+        ti, fmp_text_input_cb, app, app->input_buf, sizeof(app->input_buf), clear_default);
     view_dispatcher_switch_to_view(app->dispatcher, FMP_VIEW_TEXT_INPUT);
 }
 
@@ -114,7 +116,8 @@ static FmpApp* fmp_app_alloc(void) {
     view_dispatcher_set_navigation_event_callback(app->dispatcher, fmp_nav_cb);
     view_dispatcher_set_custom_event_callback(app->dispatcher, fmp_custom_cb);
     view_dispatcher_add_view(app->dispatcher, FMP_VIEW_MAIN, app->view);
-    view_dispatcher_add_view(app->dispatcher, FMP_VIEW_TEXT_INPUT, text_input_get_view(app->text_input));
+    view_dispatcher_add_view(
+        app->dispatcher, FMP_VIEW_TEXT_INPUT, text_input_get_view(app->text_input));
     view_dispatcher_set_tick_event_callback(app->dispatcher, fmp_tick_cb, 33);
     view_dispatcher_attach_to_gui(app->dispatcher, app->gui, ViewDispatcherTypeFullscreen);
 

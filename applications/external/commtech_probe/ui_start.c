@@ -77,7 +77,14 @@ static void splash_enter(void* ctx) {
         splash_finish(s);
         return;
     }
-    with_view_model(s->view, SplashModel * m, { m->step = 0; m->cache.next = 0; }, true);
+    with_view_model(
+        s->view,
+        SplashModel * m,
+        {
+            m->step = 0;
+            m->cache.next = 0;
+        },
+        true);
     furi_timer_start(s->timer, furi_ms_to_ticks(1000 / POD_FPS));
 }
 

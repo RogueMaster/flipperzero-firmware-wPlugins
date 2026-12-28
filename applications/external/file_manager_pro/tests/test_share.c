@@ -9,7 +9,8 @@
 
 static uint64_t rd64(const uint8_t* p) {
     uint64_t v = 0;
-    for(int i = 0; i < 8; i++) v |= (uint64_t)p[i] << (8 * i);
+    for(int i = 0; i < 8; i++)
+        v |= (uint64_t)p[i] << (8 * i);
     return v;
 }
 
@@ -18,7 +19,8 @@ static uint16_t rd16(const uint8_t* p) {
 }
 
 static void wr64(uint8_t* p, uint64_t v) {
-    for(int i = 0; i < 8; i++) p[i] = (uint8_t)(v >> (8 * i));
+    for(int i = 0; i < 8; i++)
+        p[i] = (uint8_t)(v >> (8 * i));
 }
 
 static void fill_pattern(uint8_t* buf, size_t len, unsigned seed) {
@@ -89,7 +91,8 @@ static void phone_send_frame(FmpApp* app, uint8_t type, const uint8_t* payload, 
     if(n) fmp_share_rx_enqueue(app, f, n);
 }
 
-static void phone_info(FmpApp* app, uint8_t index, uint8_t count, uint64_t size, const char* name) {
+static void
+    phone_info(FmpApp* app, uint8_t index, uint8_t count, uint64_t size, const char* name) {
     size_t nl = strlen(name);
     if(nl > FMP_SHARE_NAME_MAX) nl = FMP_SHARE_NAME_MAX;
     uint8_t p[10 + FMP_SHARE_NAME_MAX];
@@ -103,7 +106,13 @@ static void phone_info(FmpApp* app, uint8_t index, uint8_t count, uint64_t size,
 
 /* Sends an INFO whose name field is `name_len` raw bytes (up to the largest
  * frame the phone may send: 10 + 126 = 136 payload bytes). */
-static void phone_info_raw(FmpApp* app, uint8_t index, uint8_t count, uint64_t size, const char* name, size_t name_len) {
+static void phone_info_raw(
+    FmpApp* app,
+    uint8_t index,
+    uint8_t count,
+    uint64_t size,
+    const char* name,
+    size_t name_len) {
     uint8_t p[FMP_SHARE_PHONE_PAYLOAD_MAX];
     memset(p, 0, sizeof(p));
     p[0] = index;
@@ -133,7 +142,8 @@ static void phone_cancel(FmpApp* app) {
 }
 
 /* OFFER: INFO -> ACCEPT. */
-static Tx offer(FmpApp* app, int* seq, uint8_t index, uint8_t count, uint64_t size, const char* name) {
+static Tx
+    offer(FmpApp* app, int* seq, uint8_t index, uint8_t count, uint64_t size, const char* name) {
     phone_info(app, index, count, size, name);
     return expect_tx(app, seq, 20);
 }
@@ -244,7 +254,8 @@ static void test_receive_single(void) {
     CHECK_INT(s->saved_count, 0);
 
     /* Nothing is transmitted while waiting for the phone. */
-    for(int i = 0; i < 10; i++) fmp_share_tick(app);
+    for(int i = 0; i < 10; i++)
+        fmp_share_tick(app);
     CHECK_INT(fake_share_link_tx_seq(), 0);
     CHECK_INT(s->phase, FmpShareWaitInfo);
 
@@ -295,7 +306,8 @@ static void test_receive_single(void) {
     CHECK_INT(fake_share_link_tx_seq(), 3); /* ACCEPT, ACK, DONE */
 
     /* A finished transfer sends nothing more. */
-    for(int i = 0; i < 5; i++) fmp_share_tick(app);
+    for(int i = 0; i < 5; i++)
+        fmp_share_tick(app);
     CHECK_INT(fake_share_link_tx_seq(), 3);
     CHECK_INT(s->phase, FmpShareDone);
     t_app_free(app);
@@ -565,7 +577,8 @@ static void test_accept_refusals(void) {
     CHECK_INT(s->rx->path[0], 0);
     CHECK(!t_exists("/ext/docs/huge.bin"));
     CHECK_INT(t_count_entries("/ext/docs"), 0);
-    for(int i = 0; i < 5; i++) fmp_share_tick(app); /* Error is final */
+    for(int i = 0; i < 5; i++)
+        fmp_share_tick(app); /* Error is final */
     CHECK_INT(fake_share_link_tx_seq(), 1);
 
     /* Folder that is not there -> ACCEPT [3]. */
@@ -641,7 +654,9 @@ static void test_verify_failures(void) {
     r = send_chunk(app, &seq, 0, body, 5);
     CHECK(r.valid && r.type == FMP_SHARE_TYPE_ACK && rd64(r.p) == 5);
     r = finish_file(app, &seq, 5, hash_of(body, 5), 1);
-    CHECK(r.valid && r.type == FMP_SHARE_TYPE_DONE && r.p[0] == 0 && r.p[1] == FMP_SHARE_DONE_VERIFY);
+    CHECK(
+        r.valid && r.type == FMP_SHARE_TYPE_DONE && r.p[0] == 0 &&
+        r.p[1] == FMP_SHARE_DONE_VERIFY);
     CHECK_INT(s->phase, FmpShareError);
     CHECK_STR(s->error, "File did not verify");
     CHECK(!t_exists("/ext/docs/st.txt"));
@@ -755,7 +770,8 @@ static void test_data_out_of_sync(void) {
     CHECK(file_equals("/ext/docs/fine.bin", body, 10));
     /* A stray DATA while waiting for the next INFO does not touch the saved file. */
     phone_data(app, 0, body, 3);
-    for(int i = 0; i < 3; i++) fmp_share_tick(app);
+    for(int i = 0; i < 3; i++)
+        fmp_share_tick(app);
     CHECK_INT(s->phase, FmpShareWaitInfo);
     CHECK_INT(s->rx->path[0], 0);
     CHECK(file_equals("/ext/docs/fine.bin", body, 10));
@@ -851,7 +867,8 @@ static void test_phone_cancel(void) {
     CHECK_INT(s->tx_busy, 0);
     CHECK(!t_exists("/ext/docs/half.bin"));
     CHECK_INT(t_count_entries("/ext/docs"), 0);
-    for(int i = 0; i < 5; i++) fmp_share_tick(app);
+    for(int i = 0; i < 5; i++)
+        fmp_share_tick(app);
     CHECK_INT(fake_share_link_tx_seq(), before); /* no CANCEL reply */
     CHECK_INT(s->phase, FmpShareCancelled);
 
@@ -878,9 +895,11 @@ static void test_phone_cancel(void) {
     CHECK(fmp_share_begin_receive(app, "/ext/docs", FmpScreenBrowse));
     CHECK_INT(phone_send(app, &seq, 0, 1, "kept.bin", data, 100), 0);
     CHECK_INT(s->phase, FmpShareDone);
-    for(int i = 0; i < 5; i++) fmp_share_tick(app);
+    for(int i = 0; i < 5; i++)
+        fmp_share_tick(app);
     phone_cancel(app);
-    for(int i = 0; i < 3; i++) fmp_share_tick(app);
+    for(int i = 0; i < 3; i++)
+        fmp_share_tick(app);
     CHECK_INT(s->phase, FmpShareDone);
     CHECK(file_equals("/ext/docs/kept.bin", data, 100));
     CHECK_INT(s->saved_count, 1);
@@ -932,7 +951,8 @@ static void test_flipper_cancel_and_free(void) {
     fmp_share_cancel(app);
     CHECK_INT(s->phase, FmpShareCancelled);
     int sent = fake_share_link_tx_seq();
-    for(int i = 0; i < 5; i++) fmp_share_tick(app);
+    for(int i = 0; i < 5; i++)
+        fmp_share_tick(app);
     CHECK_INT(fake_share_link_tx_seq(), sent);
 
     /* Starting again after a cancel resets everything. */
@@ -1009,7 +1029,8 @@ static void test_link_lost(void) {
     CHECK(!t_exists("/ext/docs/l.bin"));
     CHECK_INT(t_count_entries("/ext/docs"), 0);
     CHECK_INT(fake_share_link_tx_seq(), sent); /* nothing more can be sent */
-    for(int i = 0; i < 5; i++) fmp_share_tick(app);
+    for(int i = 0; i < 5; i++)
+        fmp_share_tick(app);
     CHECK_INT(s->phase, FmpShareError);
 
     /* Lost while waiting for INFO: same outcome, no partial file involved. */
@@ -1151,7 +1172,8 @@ static void test_parser_resync(void) {
     wr64(end + 8, hash_of((const uint8_t*)"hello", 5));
     end[16] = 0;
     uint16_t en = fake_share_build_phone_frame(FMP_SHARE_TYPE_END, end, 17, frame, sizeof(frame));
-    for(uint16_t i = 0; i < en; i++) fmp_share_rx(app, &frame[i], 1);
+    for(uint16_t i = 0; i < en; i++)
+        fmp_share_rx(app, &frame[i], 1);
     r = expect_tx(app, &seq, 10);
     CHECK(r.valid && r.type == FMP_SHARE_TYPE_DONE && r.p[0] == 0 && r.p[1] == FMP_SHARE_DONE_OK);
     CHECK_INT(s->phase, FmpShareDone);
@@ -1163,7 +1185,8 @@ static void test_parser_resync(void) {
     int seq_before = fake_share_link_tx_seq(); /* ACCEPT + ACK + DONE so far */
     uint8_t bogus[5] = {'F', 'M', FMP_SHARE_TYPE_INFO, 0xFF, 0xFF};
     fmp_share_rx_enqueue(app, bogus, sizeof(bogus));
-    for(int i = 0; i < 6; i++) fmp_share_tick(app);
+    for(int i = 0; i < 6; i++)
+        fmp_share_tick(app);
     CHECK_INT(s->phase, FmpShareWaitInfo);
     CHECK_INT(fake_share_link_tx_seq(), seq_before); /* nothing sent */
     p[0] = 0;
@@ -1187,7 +1210,8 @@ static void test_parser_resync(void) {
     r = offer(app, &seq, 0, 2, 4, "first.txt");
     CHECK(r.valid && r.type == FMP_SHARE_TYPE_ACCEPT && r.p[0] == FMP_SHARE_ACCEPT_OK);
     phone_info(app, 1, 2, 4, "second.txt");
-    for(int i = 0; i < 3; i++) fmp_share_tick(app);
+    for(int i = 0; i < 3; i++)
+        fmp_share_tick(app);
     CHECK_INT(s->phase, FmpShareData);
     CHECK_STR(fmp_share_current_name(app), "first.txt");
     CHECK(!t_exists("/ext/docs/second.txt"));
@@ -1208,7 +1232,8 @@ static void test_parser_resync(void) {
     p[1] = 1;
     wr64(p + 2, 1);
     memcpy(p + 10, "c", 1);
-    uint16_t n2 = fake_share_build_phone_frame(FMP_SHARE_TYPE_INFO, p, 11, combined + n, sizeof(combined) - n);
+    uint16_t n2 = fake_share_build_phone_frame(
+        FMP_SHARE_TYPE_INFO, p, 11, combined + n, sizeof(combined) - n);
     fmp_share_rx_enqueue(app, combined, (size_t)n + n2);
     r = expect_tx(app, &seq, 20);
     CHECK(r.valid && r.type == FMP_SHARE_TYPE_ACCEPT && r.p[0] == FMP_SHARE_ACCEPT_OK);
@@ -1253,7 +1278,8 @@ static void test_begin_edges(void) {
     CHECK(!fmp_share_link_start(app)); /* no transport installed: tx is NULL */
     fake_share_link_set_fail_start(false);
     phone_info(app, 0, 1, 5, "x.txt");
-    for(int i = 0; i < 5; i++) fmp_share_tick(app);
+    for(int i = 0; i < 5; i++)
+        fmp_share_tick(app);
     CHECK_INT(s->phase, FmpShareReply);
     CHECK_INT(s->frame_ready, 1);
     CHECK_INT(s->tx_busy, 0);
@@ -1376,7 +1402,8 @@ static void test_ui_menu_entries(void) {
     fake_long_ok(app);
     EXPECT_SCREEN(app, FmpScreenActionMenu);
     CHECK_INT(t_action_count(app), 10);
-    for(int i = 0; i < t_action_count(app); i++) CHECK(t_action_at(app, i) != FmpActReceivePhone);
+    for(int i = 0; i < t_action_count(app); i++)
+        CHECK(t_action_at(app, i) != FmpActReceivePhone);
     fake_back(app);
     EXPECT_SCREEN(app, FmpScreenBrowse);
 
@@ -1443,7 +1470,8 @@ static void test_ui_flow_single(void) {
     fmp_test_shot(app, "60_receive_waiting");
 
     /* Still waiting: ticks change nothing until the phone offers a file. */
-    for(int i = 0; i < 20; i++) fmp_share_tick(app);
+    for(int i = 0; i < 20; i++)
+        fmp_share_tick(app);
     CHECK_INT(app->share.phase, FmpShareWaitInfo);
     CHECK_INT(fake_share_link_tx_seq(), 0);
 
@@ -1538,7 +1566,8 @@ static void test_ui_back_cancels(void) {
     CHECK(fake_share_link_started());
     RENDER_OK(app);
     /* Ticks after cancel do not send anything. */
-    for(int i = 0; i < 10; i++) fmp_share_tick(app);
+    for(int i = 0; i < 10; i++)
+        fmp_share_tick(app);
     CHECK_INT(fake_share_link_tx_seq(), 1);
 
     /* Second Back leaves and stops the link. */
@@ -1611,7 +1640,9 @@ static void test_ui_error_and_link_failure(void) {
     r = send_chunk(app, &seq, 0, body, 5);
     CHECK(r.valid && r.type == FMP_SHARE_TYPE_ACK && rd64(r.p) == 5);
     r = finish_file(app, &seq, 5, hash_of(body, 5) ^ 1, 0);
-    CHECK(r.valid && r.type == FMP_SHARE_TYPE_DONE && r.p[0] == 0 && r.p[1] == FMP_SHARE_DONE_VERIFY);
+    CHECK(
+        r.valid && r.type == FMP_SHARE_TYPE_DONE && r.p[0] == 0 &&
+        r.p[1] == FMP_SHARE_DONE_VERIFY);
     CHECK_INT(app->share.phase, FmpShareError);
     CHECK_STR(app->share.error, "File did not verify");
     CHECK(!t_exists("/ext/docs/broken.txt"));
@@ -1690,15 +1721,23 @@ static void test_text_lines_fit(void) {
         const char* t = fmp_send_text_lines[n];
         CHECK(strlen(t) > 0);
         CHECK(strlen(t) <= 20); /* x = 2 .. 120, at least 2 blank columns left and 7 right */
-        for(const char* q = t; *q; q++) CHECK((unsigned char)*q >= 32 && (unsigned char)*q < 127);
+        for(const char* q = t; *q; q++)
+            CHECK((unsigned char)*q >= 32 && (unsigned char)*q < 127);
     }
     CHECK_INT(n, 9); /* waiting(5) + nearby + done(2) + error(1) */
 
     /* Every error string the state machine can show fits the same 20 columns. */
     static const char* const errors[] = {
-        "Bad file name", "Cannot create file", "Not enough space", "Out of memory",
-        "File did not verify", "Cannot write file", "Transfer out of sync",
-        "Cancelled from phone", "Bluetooth link lost", "Cancelled",
+        "Bad file name",
+        "Cannot create file",
+        "Not enough space",
+        "Out of memory",
+        "File did not verify",
+        "Cannot write file",
+        "Transfer out of sync",
+        "Cancelled from phone",
+        "Bluetooth link lost",
+        "Cancelled",
     };
     for(size_t i = 0; i < sizeof(errors) / sizeof(errors[0]); i++) {
         CHECK(strlen(errors[i]) > 0 && strlen(errors[i]) <= 20);
@@ -1717,7 +1756,8 @@ static void test_text_lines_fit(void) {
 
     /* Waiting for the phone: five hint lines (rows 10..53). */
     CHECK_INT(s->phase, FmpShareWaitInfo);
-    for(int i = 0; i < 9; i++) CHECK(strlen(fmp_send_text_lines[i]) <= 20);
+    for(int i = 0; i < 9; i++)
+        CHECK(strlen(fmp_send_text_lines[i]) <= 20);
     send_edges(app, &right_clear, &bottom_clear);
     CHECK(right_clear);
     CHECK(bottom_clear);
@@ -1856,7 +1896,10 @@ void shots_capture_send(void) {
     CHECK(fmp_share_begin_receive(app, "/ext/docs", FmpScreenBrowse));
     uint8_t broken[64];
     fill_pattern(broken, sizeof(broken), 5);
-    CHECK_INT(phone_send_full(app, &seq, 0, 1, "broken.bin", broken, sizeof(broken), sizeof(broken), true, 0), 1);
+    CHECK_INT(
+        phone_send_full(
+            app, &seq, 0, 1, "broken.bin", broken, sizeof(broken), sizeof(broken), true, 0),
+        1);
     CHECK_INT(s->phase, FmpShareError);
     CHECK_STR(s->error, "File did not verify");
     CHECK(!t_exists("/ext/docs/broken.bin"));

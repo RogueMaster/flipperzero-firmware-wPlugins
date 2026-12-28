@@ -12,8 +12,12 @@ FpStatus fp_rng(void* out, size_t len) {
     return FpStatusOk;
 }
 
-FpStatus fp_kdf_user(const uint8_t* master, size_t master_len, const uint8_t salt[32],
-                     uint32_t iterations, FpKey32* out) {
+FpStatus fp_kdf_user(
+    const uint8_t* master,
+    size_t master_len,
+    const uint8_t salt[32],
+    uint32_t iterations,
+    FpKey32* out) {
     if(!master || !master_len || master_len > FP_MASTER_MAX || !salt || !out)
         return FpStatusInvalid;
     if(iterations < FP_PBKDF2_MIN || iterations > FP_PBKDF2_MAX) return FpStatusDenied;
@@ -61,8 +65,15 @@ FpStatus fp_kdf_user(const uint8_t* master, size_t master_len, const uint8_t sal
 }
 
 /* FVLT2 only derives one SHA-256 block (RFC 5869). */
-FpStatus fp_hkdf(const uint8_t* ikm, size_t ikm_len, const uint8_t* salt, size_t salt_len,
-                 const uint8_t* info, size_t info_len, uint8_t* out, size_t out_len) {
+FpStatus fp_hkdf(
+    const uint8_t* ikm,
+    size_t ikm_len,
+    const uint8_t* salt,
+    size_t salt_len,
+    const uint8_t* info,
+    size_t info_len,
+    uint8_t* out,
+    size_t out_len) {
     if(!ikm || !out || out_len != 32 || (!info && info_len)) return FpStatusInvalid;
     const uint8_t zero_salt[32] = {0};
     if(!salt) {
@@ -87,9 +98,15 @@ FpStatus fp_hkdf(const uint8_t* ikm, size_t ikm_len, const uint8_t* salt, size_t
     return r ? FpStatusCrypto : FpStatusOk;
 }
 
-FpStatus fp_aead_encrypt(const FpKey32* key, const uint8_t nonce[12], const uint8_t* aad,
-                         size_t aad_len, const uint8_t* pt, size_t len, uint8_t* ct,
-                         uint8_t tag[16]) {
+FpStatus fp_aead_encrypt(
+    const FpKey32* key,
+    const uint8_t nonce[12],
+    const uint8_t* aad,
+    size_t aad_len,
+    const uint8_t* pt,
+    size_t len,
+    uint8_t* ct,
+    uint8_t tag[16]) {
     if(!key || !nonce || (!pt && len) || (!ct && len) || !tag) return FpStatusInvalid;
     FuriHalCryptoGCMState s =
         furi_hal_crypto_gcm_encrypt_and_tag(key->b, nonce, aad, aad_len, pt, ct, len, tag);
@@ -100,9 +117,15 @@ FpStatus fp_aead_encrypt(const FpKey32* key, const uint8_t nonce[12], const uint
     }
     return FpStatusOk;
 }
-FpStatus fp_aead_decrypt(const FpKey32* key, const uint8_t nonce[12], const uint8_t* aad,
-                         size_t aad_len, const uint8_t* ct, size_t len, const uint8_t tag[16],
-                         uint8_t* pt) {
+FpStatus fp_aead_decrypt(
+    const FpKey32* key,
+    const uint8_t nonce[12],
+    const uint8_t* aad,
+    size_t aad_len,
+    const uint8_t* ct,
+    size_t len,
+    const uint8_t tag[16],
+    uint8_t* pt) {
     if(!key || !nonce || (!ct && len) || (!pt && len) || !tag) return FpStatusInvalid;
     FuriHalCryptoGCMState s =
         furi_hal_crypto_gcm_decrypt_and_verify(key->b, nonce, aad, aad_len, ct, pt, len, tag);
@@ -146,7 +169,8 @@ FpStatus fp_device_create(const FpId16* vault, FpDeviceBinding* out, FpKey32* de
 FpStatus fp_device_unlock(const FpId16* vault, const FpDeviceBinding* in, FpKey32* device_key) {
     _Alignas(4) uint8_t seed[32] = {0};
     if(!vault || !in || !device_key) return FpStatusInvalid;
-    if(in->algorithm != 1 || in->version != 1 || in->slot != FP_DEVICE_SLOT) return FpStatusCorrupt;
+    if(in->algorithm != 1 || in->version != 1 || in->slot != FP_DEVICE_SLOT)
+        return FpStatusCorrupt;
     if(!furi_hal_crypto_enclave_load_key(FP_DEVICE_SLOT, in->iv)) return FpStatusUnavailable;
     bool ok = furi_hal_crypto_decrypt(in->ciphertext, seed, 32);
     furi_hal_crypto_enclave_unload_key(FP_DEVICE_SLOT);
@@ -159,12 +183,15 @@ FpStatus fp_device_unlock(const FpId16* vault, const FpDeviceBinding* in, FpKey3
     return r;
 }
 
-static FpStatus derive2(const char* label, const FpId16* vault, const uint8_t* ikm, size_t n,
-                        FpKey32* out) {
+static FpStatus
+    derive2(const char* label, const FpId16* vault, const uint8_t* ikm, size_t n, FpKey32* out) {
     return fp_hkdf(ikm, n, vault->b, 16, (const uint8_t*)label, strlen(label), out->b, 32);
 }
-FpStatus fp_derive_normal_kek(const FpId16* vault, const FpKey32* user, const FpKey32* device,
-                              FpKey32* out) {
+FpStatus fp_derive_normal_kek(
+    const FpId16* vault,
+    const FpKey32* user,
+    const FpKey32* device,
+    FpKey32* out) {
     uint8_t ikm[64];
     memcpy(ikm, user->b, 32);
     memcpy(ikm + 32, device->b, 32);
@@ -175,8 +202,12 @@ FpStatus fp_derive_normal_kek(const FpId16* vault, const FpKey32* user, const Fp
 FpStatus fp_derive_index_key(const FpId16* vault, const FpKey32* root, FpKey32* out) {
     return derive2("FlipperPass/FVLT2/INDEX-DIRECTORY", vault, root->b, 32, out);
 }
-FpStatus fp_derive_record_key(const FpId16* vault, const FpKey32* root, uint32_t id, uint32_t epoch,
-                              FpKey32* out) {
+FpStatus fp_derive_record_key(
+    const FpId16* vault,
+    const FpKey32* root,
+    uint32_t id,
+    uint32_t epoch,
+    FpKey32* out) {
     uint8_t info[64];
     const char* p = "FlipperPass/FVLT2/RECORD";
     size_t n = strlen(p);

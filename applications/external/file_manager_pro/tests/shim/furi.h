@@ -7,11 +7,11 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define UNUSED(x) ((void)(x))
+#define UNUSED(x)      ((void)(x))
 #define FURI_UNUSED(x) ((void)(x))
 
 typedef int32_t FuriStatus;
-#define FuriStatusOk 0
+#define FuriStatusOk    0
 #define FuriStatusError (-1)
 
 #define RECORD_GUI          "gui"

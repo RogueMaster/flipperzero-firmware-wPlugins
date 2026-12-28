@@ -29,7 +29,7 @@ static inline const uint8_t* pod_decode(PodState* state, uint32_t step) {
                 for(int x = 15; x >= 0; x--) {
                     int src = x - (int)bytes;
                     unsigned v = src >= 0 ? (unsigned)row[src] << bits : 0;
-                    if(src > 0) v |= (unsigned)row[src-1] >> (8 - bits);
+                    if(src > 0) v |= (unsigned)row[src - 1] >> (8 - bits);
                     row[x] = (uint8_t)v;
                 }
             }
@@ -51,7 +51,7 @@ static inline const uint8_t* pod_decode(PodState* state, uint32_t step) {
                 } else {
                     if(!arg || arg > pos) goto bad;
                     for(unsigned j = 0; j < count; ++j)
-                        state->pixels[pos+j] = state->pixels[pos+j-arg];
+                        state->pixels[pos + j] = state->pixels[pos + j - arg];
                 }
             }
             pos += count;

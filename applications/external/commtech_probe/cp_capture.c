@@ -38,13 +38,14 @@
 #define TICKS_PER_PS_N 64ULL
 #define TICKS_PER_PS_D 1000000ULL /* 64 MHz: ticks = ps * 64 / 1e6 */
 
-#define RING      256
+#define RING     256
 #define PIN_MOSI (1U << 5) /* PB5 */
 #define PIN_PA7  (1U << 7)
 
-#define DIP_NS    1240 /* width of each carrier dip, as on the real reader */
-#define PERIOD_US 50 /* slot length: the chip replies at 15-50 us per bit; 50 leaves time to measure */
-#define MEAS_US   25 /* conversion wait after MEASURE_AMPLITUDE */
+#define DIP_NS 1240 /* width of each carrier dip, as on the real reader */
+#define PERIOD_US \
+    50 /* slot length: the chip replies at 15-50 us per bit; 50 leaves time to measure */
+#define MEAS_US    25 /* conversion wait after MEASURE_AMPLITUDE */
 #define MEAS_AT_US 2 /* earliest start of the measurement, after the dip starts */
 
 typedef struct {
@@ -107,7 +108,8 @@ static void gen_next(uint32_t pos) {
             emit(pos, true, st->q_dip);
             st->sub = 1;
         } else {
-            emit(pos, false, st->i == BURST_A - 1 ? ps_to_q16(BURST_GAP_PS - dip) : st->q_slot_off);
+            emit(
+                pos, false, st->i == BURST_A - 1 ? ps_to_q16(BURST_GAP_PS - dip) : st->q_slot_off);
             st->sub = 0;
             if(++st->i == BURST_A) {
                 st->phase = 3;
@@ -136,7 +138,8 @@ static void gen_next(uint32_t pos) {
 }
 
 static void fill(uint32_t from, uint32_t count) {
-    for(uint32_t n = 0; n < count; n++) gen_next(from + n);
+    for(uint32_t n = 0; n < count; n++)
+        gen_next(from + n);
 }
 
 static void tx_dma_isr(void* context) {
@@ -175,7 +178,7 @@ static void dma_cfg(
     LL_DMA_SetPeriphRequest(dma, ch, req);
 }
 
-#define TX_WORD_CIRC                                                                   \
+#define TX_WORD_CIRC                                                                        \
     (LL_DMA_DIRECTION_MEMORY_TO_PERIPH | LL_DMA_MODE_CIRCULAR | LL_DMA_PERIPH_NOINCREMENT | \
      LL_DMA_MEMORY_INCREMENT | LL_DMA_PDATAALIGN_WORD | LL_DMA_MDATAALIGN_WORD)
 /* ---------------- slot loop ---------------- */
@@ -250,7 +253,12 @@ static inline uint8_t raw_read(const FuriHalSpiBusHandle* h, uint8_t reg) {
  * Slot k is 2.5 times as long when (k & long_mask) == long_slot. */
 static PortSnap snaps[3];
 
-static bool read_slots(const FuriHalSpiBusHandle* h, CpResult* r, uint32_t n, uint32_t long_mask, uint32_t long_slot) {
+static bool read_slots(
+    const FuriHalSpiBusHandle* h,
+    CpResult* r,
+    uint32_t n,
+    uint32_t long_mask,
+    uint32_t long_slot) {
     uint8_t* amp = r->amp + r->count;
     const uint32_t cpu = SystemCoreClock / 1000000U;
     const uint32_t period = PERIOD_US * cpu;
@@ -274,7 +282,8 @@ static bool read_slots(const FuriHalSpiBusHandle* h, CpResult* r, uint32_t n, ui
         /* atomic: other threads (the display, SD card) reconfigure pins on the same ports */
         {
             FURI_CRITICAL_ENTER();
-            for(int i = 0; i < 3; i++) snap_apply(&snaps[i], 1);
+            for(int i = 0; i < 3; i++)
+                snap_apply(&snaps[i], 1);
             FURI_CRITICAL_EXIT();
         }
         FURI_CRITICAL_ENTER();
@@ -288,7 +297,8 @@ static bool read_slots(const FuriHalSpiBusHandle* h, CpResult* r, uint32_t n, ui
         FURI_CRITICAL_EXIT();
         {
             FURI_CRITICAL_ENTER();
-            for(int i = 0; i < 3; i++) snap_apply(&snaps[i], 0);
+            for(int i = 0; i < 3; i++)
+                snap_apply(&snaps[i], 0);
             FURI_CRITICAL_EXIT();
         }
 
@@ -309,11 +319,14 @@ static bool slots_prepare(const FuriHalSpiBusHandle* h, CpResult* r) {
     snaps[0].port = GPIOA;
     snaps[1].port = GPIOB;
     snaps[2].port = GPIOE;
-    for(int i = 0; i < 3; i++) snap_take(&snaps[i], 0);
+    for(int i = 0; i < 3; i++)
+        snap_take(&snaps[i], 0);
     furi_hal_spi_bus_handle_deinit(h);
-    for(int i = 0; i < 3; i++) snap_take(&snaps[i], 1);
+    for(int i = 0; i < 3; i++)
+        snap_take(&snaps[i], 1);
     furi_hal_spi_bus_handle_init(h);
-    for(int i = 0; i < 3; i++) snap_masks(&snaps[i]);
+    for(int i = 0; i < 3; i++)
+        snap_masks(&snaps[i]);
 
     /* the NFC HAL already holds the SPI bus for the whole read (furi_hal_nfc_acquire), so this
      * just drives SPI1 and chip select, as the st25r3916 driver does. Check that it works. */
@@ -335,13 +348,15 @@ static void id_loop(const FuriHalSpiBusHandle* h, CpResult* r) {
     const uint32_t cpu = SystemCoreClock / 1000000U;
     raw_cmd(h, ST25R3916_CMD_TRANSPARENT_MODE);
     FURI_CRITICAL_ENTER();
-    for(int i = 0; i < 3; i++) snap_apply(&snaps[i], 1);
+    for(int i = 0; i < 3; i++)
+        snap_apply(&snaps[i], 1);
     const uint32_t a = DWT->CYCCNT;
     furi_hal_gpio_write(&gpio_spi_r_mosi, true);
     wait_until(a + (uint32_t)(WAKE_DIP_PS / 1000000ULL) * cpu);
     furi_hal_gpio_write(&gpio_spi_r_mosi, false);
     const uint32_t b = DWT->CYCCNT;
-    for(int i = 0; i < 3; i++) snap_apply(&snaps[i], 0);
+    for(int i = 0; i < 3; i++)
+        snap_apply(&snaps[i], 0);
     FURI_CRITICAL_EXIT();
     wait_until(b + (uint32_t)(WAKE_GAP_PS / 1000000ULL) * cpu);
     if(!read_slots(h, r, CP_ID_BURST, 0xFFFFFFFFU, BURST_A - 1)) return;
@@ -389,14 +404,29 @@ static void wake_sequence(const FuriHalSpiBusHandle* h, uint32_t warmup_ms, CpRe
     LL_TIM_SetCounter(TIM2, 0);
 
     dma_cfg(
-        DMA1, LL_DMA_CHANNEL_1, TX_WORD_CIRC | LL_DMA_PRIORITY_VERYHIGH,
-        (uint32_t)&GPIOB->BSRR, (uint32_t)st->bsrr_b, RING, LL_DMAMUX_REQ_TIM2_UP);
+        DMA1,
+        LL_DMA_CHANNEL_1,
+        TX_WORD_CIRC | LL_DMA_PRIORITY_VERYHIGH,
+        (uint32_t)&GPIOB->BSRR,
+        (uint32_t)st->bsrr_b,
+        RING,
+        LL_DMAMUX_REQ_TIM2_UP);
     dma_cfg(
-        DMA1, LL_DMA_CHANNEL_2, TX_WORD_CIRC | LL_DMA_PRIORITY_HIGH,
-        (uint32_t)&TIM2->ARR, (uint32_t)st->arr, RING, LL_DMAMUX_REQ_TIM2_UP);
+        DMA1,
+        LL_DMA_CHANNEL_2,
+        TX_WORD_CIRC | LL_DMA_PRIORITY_HIGH,
+        (uint32_t)&TIM2->ARR,
+        (uint32_t)st->arr,
+        RING,
+        LL_DMAMUX_REQ_TIM2_UP);
     dma_cfg(
-        DMA1, LL_DMA_CHANNEL_3, TX_WORD_CIRC | LL_DMA_PRIORITY_HIGH,
-        (uint32_t)&GPIOA->BSRR, (uint32_t)st->bsrr_a, RING, LL_DMAMUX_REQ_TIM2_UP);
+        DMA1,
+        LL_DMA_CHANNEL_3,
+        TX_WORD_CIRC | LL_DMA_PRIORITY_HIGH,
+        (uint32_t)&GPIOA->BSRR,
+        (uint32_t)st->bsrr_a,
+        RING,
+        LL_DMAMUX_REQ_TIM2_UP);
     LL_DMA_ClearFlag_GI1(DMA1);
     LL_DMA_ClearFlag_GI2(DMA1);
     LL_DMA_ClearFlag_GI3(DMA1);

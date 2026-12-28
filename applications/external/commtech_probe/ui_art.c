@@ -80,7 +80,8 @@ static void art_draw(Canvas* c, void* model) {
     }
     case ArtPlay:
         canvas_set_font(c, FontSecondary);
-        draw_fit(c, 50, canvas_string_width(c, m->line1) <= TEXT_WIDTH ? m->line1 : m->line1_short);
+        draw_fit(
+            c, 50, canvas_string_width(c, m->line1) <= TEXT_WIDTH ? m->line1 : m->line1_short);
         canvas_set_font(c, FontPrimary);
         canvas_draw_str_aligned(c, 64, 61, AlignCenter, AlignBottom, m->line2);
         break;
@@ -174,12 +175,18 @@ void art_view_show(ArtView* a, ArtKind kind) {
     art_view_run(a, 0);
 }
 
-void art_view_playing(ArtView* a, const char* name, bool character, uint32_t phrase, uint32_t count) {
+void art_view_playing(
+    ArtView* a,
+    const char* name,
+    bool character,
+    uint32_t phrase,
+    uint32_t count) {
     with_view_model(
         a->view,
         ArtModel * m,
         {
-            snprintf(m->line1_short, sizeof(m->line1_short), "Playing %s...", name ? name : "chip");
+            snprintf(
+                m->line1_short, sizeof(m->line1_short), "Playing %s...", name ? name : "chip");
             if(name && character)
                 snprintf(m->line1, sizeof(m->line1), "Playing %s chip...", name);
             else
@@ -191,7 +198,10 @@ void art_view_playing(ArtView* a, const char* name, bool character, uint32_t phr
 
 void art_view_emulating(ArtView* a, const char* name) {
     with_view_model(
-        a->view, ArtModel * m, { strlcpy(m->line2, name ? name : "Scanned chip", sizeof(m->line2)); }, true);
+        a->view,
+        ArtModel * m,
+        { strlcpy(m->line2, name ? name : "Scanned chip", sizeof(m->line2)); },
+        true);
 }
 
 void art_view_run(ArtView* a, uint32_t ms) {

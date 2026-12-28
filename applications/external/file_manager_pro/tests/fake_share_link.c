@@ -132,7 +132,8 @@ uint16_t fake_share_build_phone_frame(
     out[2] = type;
     out[3] = (uint8_t)(plen & 0xFF);
     out[4] = (uint8_t)(plen >> 8);
-    for(uint16_t i = 0; i < plen; i++) out[5 + i] = payload[i];
+    for(uint16_t i = 0; i < plen; i++)
+        out[5 + i] = payload[i];
     uint16_t crc = fmp_share_crc16(&out[2], (size_t)3 + plen);
     out[5 + plen] = (uint8_t)(crc & 0xFF);
     out[6 + plen] = (uint8_t)(crc >> 8);

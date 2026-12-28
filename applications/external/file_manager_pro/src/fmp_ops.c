@@ -185,8 +185,9 @@ void fmp_op_select_all(FmpApp* app, uint8_t mode) {
         return;
     }
     if(mode == 0) fmp_list_free(&app->selected);
-    uint16_t count = (app->select_source == FmpScreenResults) ? app->search.results.count :
-                     (app->browse.opened ? app->browse.cache.count : 0);
+    uint16_t count = (app->select_source == FmpScreenResults) ?
+                         app->search.results.count :
+                         (app->browse.opened ? app->browse.cache.count : 0);
     for(uint16_t i = 0; i < count && app->selected.count < FMP_SELECT_MAX; i++) {
         char path[FMP_PATH_MAX];
         if(!fmp_selection_row(app, i, path, sizeof(path))) continue;
@@ -205,8 +206,9 @@ bool fmp_op_select_ext(FmpApp* app, const char* ext_group, char* err, size_t err
         if(err) fmp_strlcpy(err, "No extensions given", err_size);
         return false;
     }
-    uint16_t count = (app->select_source == FmpScreenResults) ? app->search.results.count :
-                     (app->browse.opened ? app->browse.cache.count : 0);
+    uint16_t count = (app->select_source == FmpScreenResults) ?
+                         app->search.results.count :
+                         (app->browse.opened ? app->browse.cache.count : 0);
     uint16_t before = app->selected.count;
     for(uint16_t i = 0; i < count && app->selected.count < FMP_SELECT_MAX; i++) {
         char path[FMP_PATH_MAX];
@@ -276,7 +278,13 @@ bool fmp_op_add_selected_to_favorites(FmpApp* app, uint8_t* added) {
 /* Simple operations: create, rename, quick shortcut                         */
 /* ------------------------------------------------------------------------- */
 
-bool fmp_op_create(FmpApp* app, bool folder, const char* name, const char* dir, char* err, size_t err_size) {
+bool fmp_op_create(
+    FmpApp* app,
+    bool folder,
+    const char* name,
+    const char* dir,
+    char* err,
+    size_t err_size) {
     if(!app || !name || !dir) return false;
     if(!fmp_name_valid(name)) {
         if(err) fmp_strlcpy(err, "Name has bad chars", err_size);
@@ -340,7 +348,13 @@ static bool fmp_dir_has_exact(FmpApp* app, const char* dir, const char* name) {
     return found;
 }
 
-bool fmp_op_rename(FmpApp* app, const char* src, const char* new_name, bool overwrite, char* err, size_t err_size) {
+bool fmp_op_rename(
+    FmpApp* app,
+    const char* src,
+    const char* new_name,
+    bool overwrite,
+    char* err,
+    size_t err_size) {
     if(!app || !src || !new_name) return false;
     if(!fmp_path_valid(src) || !fmp_path_writable(src) || !fmp_path_exists(app, src)) {
         if(err) fmp_strlcpy(err, "Cannot rename source", err_size);
@@ -372,7 +386,8 @@ bool fmp_op_rename(FmpApp* app, const char* src, const char* new_name, bool over
     if(strcasecmp(src, target) == 0 && !fmp_dir_has_exact(app, parent, new_name)) {
         char tmp[FMP_PATH_MAX];
         FS_Error re = storage_common_rename_safe(app->storage, src, target);
-        if(re != FSE_OK && fmp_unique_dir_entry(app, parent, ".fmp-rename-tmp", tmp, sizeof(tmp))) {
+        if(re != FSE_OK &&
+           fmp_unique_dir_entry(app, parent, ".fmp-rename-tmp", tmp, sizeof(tmp))) {
             if(storage_common_rename_safe(app->storage, src, tmp) == FSE_OK) {
                 re = storage_common_rename_safe(app->storage, tmp, target);
                 if(re != FSE_OK) storage_common_rename_safe(app->storage, tmp, src);
@@ -428,7 +443,12 @@ renamed:
     return true;
 }
 
-bool fmp_op_quick_add_from_browse(FmpApp* app, const char* label, const char* path, char* err, size_t err_size) {
+bool fmp_op_quick_add_from_browse(
+    FmpApp* app,
+    const char* label,
+    const char* path,
+    char* err,
+    size_t err_size) {
     if(!app || !path) return false;
     if(!fmp_path_on_ext(path) || !fmp_path_is_dir(app, path)) {
         if(err) fmp_strlcpy(err, "Folder not found", err_size);
@@ -447,16 +467,28 @@ bool fmp_op_quick_add_from_browse(FmpApp* app, const char* label, const char* pa
 /* ------------------------------------------------------------------------- */
 
 static bool fmp_bin_entry_valid(const char* entry) {
-    return entry && *entry && !strchr(entry, '/') && strcmp(entry, ".") != 0 && strcmp(entry, "..") != 0;
+    return entry && *entry && !strchr(entry, '/') && strcmp(entry, ".") != 0 &&
+           strcmp(entry, "..") != 0;
 }
 
-static bool fmp_write_trash_meta(FmpApp* app, const char* entry_dir, const char* original, uint64_t size, bool is_dir) {
+static bool fmp_write_trash_meta(
+    FmpApp* app,
+    const char* entry_dir,
+    const char* original,
+    uint64_t size,
+    bool is_dir) {
     char meta[FMP_PATH_MAX];
     if(!fmp_path_join(meta, sizeof(meta), entry_dir, "meta")) return false;
     char buf[FMP_PATH_MAX + 64];
     uint32_t now = fmp_now();
-    int n = snprintf(buf, sizeof(buf), "%s\n%lu\n%llu\n%u\n", original, (unsigned long)now,
-                     (unsigned long long)size, is_dir ? 1U : 0U);
+    int n = snprintf(
+        buf,
+        sizeof(buf),
+        "%s\n%lu\n%llu\n%u\n",
+        original,
+        (unsigned long)now,
+        (unsigned long long)size,
+        is_dir ? 1U : 0U);
     if(n <= 0) return false;
     File* f = storage_file_alloc(app->storage);
     bool ok = false;
@@ -518,7 +550,8 @@ static bool fmp_recycle_direct(FmpApp* app, const char* src, char* err, size_t e
     return true;
 }
 
-static bool fmp_restore_low(FmpApp* app, const FmpBinItem* item, uint8_t mode, char* err, size_t err_size) {
+static bool
+    fmp_restore_low(FmpApp* app, const FmpBinItem* item, uint8_t mode, char* err, size_t err_size) {
     if(!fmp_bin_entry_valid(item->entry) || !fmp_path_valid(item->original)) {
         if(err) fmp_strlcpy(err, "Bin data is corrupt", err_size);
         return false;
@@ -689,8 +722,10 @@ uint16_t fmp_op_empty_bin(FmpApp* app, uint16_t* failed) {
             continue;
         }
         storage_simply_remove_recursive(app->storage, path);
-        if(fmp_path_exists(app, path)) fail++;
-        else removed++;
+        if(fmp_path_exists(app, path))
+            fail++;
+        else
+            removed++;
     }
     fmp_list_free(&entries);
     if(removed) {
@@ -706,7 +741,13 @@ uint16_t fmp_op_empty_bin(FmpApp* app, uint16_t* failed) {
 /* Text editor operations                                                    */
 /* ------------------------------------------------------------------------- */
 
-static void fmp_ed_emit(char* out, uint16_t* pos, uint16_t* count, const char* src, uint16_t len, uint16_t cap) {
+static void fmp_ed_emit(
+    char* out,
+    uint16_t* pos,
+    uint16_t* count,
+    const char* src,
+    uint16_t len,
+    uint16_t cap) {
     if(*count > 0) {
         if(*pos < cap) out[(*pos)++] = '\n';
     }
@@ -770,7 +811,12 @@ bool fmp_op_editor_delete_line(FmpApp* app) {
     return fmp_ed_commit(app, nb, pos, cur);
 }
 
-bool fmp_op_editor_set_line(FmpApp* app, uint16_t line, const char* text, char* err, size_t err_size) {
+bool fmp_op_editor_set_line(
+    FmpApp* app,
+    uint16_t line,
+    const char* text,
+    char* err,
+    size_t err_size) {
     FmpEditorState* e = &app->editor;
     if(!e->buf || line >= e->line_count) return false;
     if(!text) text = "";
@@ -791,8 +837,10 @@ bool fmp_op_editor_set_line(FmpApp* app, uint16_t line, const char* text, char* 
     }
     uint16_t pos = 0, count = 0;
     for(uint16_t i = 0; i < e->line_count; i++) {
-        if(i == line) fmp_ed_emit(nb, &pos, &count, text, (uint16_t)tlen, FMP_EDIT_MAX);
-        else fmp_ed_emit(nb, &pos, &count, e->buf + e->line_off[i], e->line_len[i], FMP_EDIT_MAX);
+        if(i == line)
+            fmp_ed_emit(nb, &pos, &count, text, (uint16_t)tlen, FMP_EDIT_MAX);
+        else
+            fmp_ed_emit(nb, &pos, &count, e->buf + e->line_off[i], e->line_len[i], FMP_EDIT_MAX);
     }
     return fmp_ed_commit(app, nb, pos, line);
 }
@@ -934,14 +982,20 @@ bool fmp_op_dup_trash(FmpApp* app, bool permanent, char* err, size_t err_size) {
         const char* path = d->files[g->members[i]].path;
         bool ok;
         if(permanent) {
-            ok = (storage_common_remove(app->storage, path) == FSE_OK && !fmp_path_exists(app, path));
-            if(!ok && !first_err[0]) fmp_strlcpy(first_err, "Cannot delete a copy", sizeof(first_err));
+            ok =
+                (storage_common_remove(app->storage, path) == FSE_OK &&
+                 !fmp_path_exists(app, path));
+            if(!ok && !first_err[0])
+                fmp_strlcpy(first_err, "Cannot delete a copy", sizeof(first_err));
         } else {
             ok = fmp_recycle_direct(app, path, NULL, 0);
-            if(!ok && !first_err[0]) fmp_strlcpy(first_err, "Cannot recycle copy", sizeof(first_err));
+            if(!ok && !first_err[0])
+                fmp_strlcpy(first_err, "Cannot recycle copy", sizeof(first_err));
         }
-        if(ok) removed++;
-        else break;
+        if(ok)
+            removed++;
+        else
+            break;
     }
     if(removed) {
         g->selected_mask = 0;
@@ -962,11 +1016,16 @@ bool fmp_op_dup_trash(FmpApp* app, bool permanent, char* err, size_t err_size) {
 
 static uint8_t fmp_job_history_type(uint8_t kind) {
     switch(kind) {
-    case FmpJobCopy: return 0;
-    case FmpJobMove: return 1;
-    case FmpJobTrash: return 2;
-    case FmpJobDelete: return 3;
-    default: return 9;
+    case FmpJobCopy:
+        return 0;
+    case FmpJobMove:
+        return 1;
+    case FmpJobTrash:
+        return 2;
+    case FmpJobDelete:
+        return 3;
+    default:
+        return 9;
     }
 }
 
@@ -1039,7 +1098,8 @@ static void fmp_job_drop_uncommitted_entries(FmpApp* app) {
     for(uint8_t i = first; i < j->root_count; i++) {
         char entry[FMP_PATH_MAX];
         fmp_dirname(j->root_dst[i], entry, sizeof(entry));
-        if(entry[0] && fmp_path_is_descendant(FMP_RECYCLE_DIR, entry) && fmp_path_exists(app, entry))
+        if(entry[0] && fmp_path_is_descendant(FMP_RECYCLE_DIR, entry) &&
+           fmp_path_exists(app, entry))
             fmp_safe_remove_tree(app, entry);
     }
 }
@@ -1053,7 +1113,8 @@ static void fmp_job_rollback(FmpApp* app) {
     if(j->cur_has_backup) {
         if(j->cur_dst[0]) {
             if(fmp_path_exists(app, j->cur_dst)) fmp_safe_remove_tree(app, j->cur_dst);
-            if(j->cur_backup[0]) storage_common_rename_safe(app->storage, j->cur_backup, j->cur_dst);
+            if(j->cur_backup[0])
+                storage_common_rename_safe(app->storage, j->cur_backup, j->cur_dst);
         }
         j->cur_has_backup = 0;
         j->cur_backup[0] = 0;
@@ -1070,10 +1131,15 @@ static void fmp_job_fail(FmpApp* app, const char* message, bool cancelled) {
     fmp_job_rollback(app);
     j->pending = 0;
     j->state = cancelled ? FmpJobCancelled : FmpJobError;
-    fmp_strlcpy(j->message, message ? message : (cancelled ? "Cancelled" : "Operation failed"), sizeof(j->message));
+    fmp_strlcpy(
+        j->message,
+        message ? message : (cancelled ? "Cancelled" : "Operation failed"),
+        sizeof(j->message));
     fmp_job_record_history(app);
-    if(j->state == FmpJobCancelled) fmp_feedback(app, false);
-    else fmp_feedback(app, true);
+    if(j->state == FmpJobCancelled)
+        fmp_feedback(app, false);
+    else
+        fmp_feedback(app, true);
 }
 
 static void fmp_job_finish_ok(FmpApp* app) {
@@ -1112,7 +1178,8 @@ static void fmp_job_set_message(FmpJob* j, const char* verb, const char* name) {
 
 static void fmp_job_resolve_pending(FmpApp* app, uint8_t choice);
 
-static void fmp_job_set_conflict(FmpApp* app, const char* src, const char* dst, bool is_dir, bool is_root) {
+static void
+    fmp_job_set_conflict(FmpApp* app, const char* src, const char* dst, bool is_dir, bool is_root) {
     FmpJob* j = &app->job;
     bool dst_dir = fmp_path_is_dir(app, dst);
     j->pending = is_dir ? 2 : 1;
@@ -1135,7 +1202,13 @@ static void fmp_job_set_conflict(FmpApp* app, const char* src, const char* dst, 
 }
 
 /* Starts copying one file (or pushes one directory frame). */
-static void fmp_job_begin_item(FmpApp* app, const char* src, const char* dst, bool is_dir, bool is_root, bool replace) {
+static void fmp_job_begin_item(
+    FmpApp* app,
+    const char* src,
+    const char* dst,
+    bool is_dir,
+    bool is_root,
+    bool replace) {
     FmpJob* j = &app->job;
     if(is_dir) {
         if(j->depth >= FMP_JOB_DEPTH) {
@@ -1607,7 +1680,8 @@ static void fmp_job_copy_tick(FmpApp* app) {
                     /* Back up old file, then copy over it; backup is removed after verify. */
                     char parent[FMP_PATH_MAX], backup[FMP_PATH_MAX];
                     fmp_dirname(dst, parent, sizeof(parent));
-                    if(!fmp_unique_dir_entry(app, parent, ".fmp-replaced", backup, sizeof(backup))) {
+                    if(!fmp_unique_dir_entry(
+                           app, parent, ".fmp-replaced", backup, sizeof(backup))) {
                         fmp_job_fail(app, "No free backup name", false);
                         return;
                     }
@@ -1674,7 +1748,8 @@ static void fmp_job_resolve_pending(FmpApp* app, uint8_t choice) {
             return;
         }
         if(is_dir) {
-            if(is_root) fmp_strlcpy(j->root_dst[j->root_idx], dst, sizeof(j->root_dst[j->root_idx]));
+            if(is_root)
+                fmp_strlcpy(j->root_dst[j->root_idx], dst, sizeof(j->root_dst[j->root_idx]));
             fmp_job_begin_item(app, src, dst, true, is_root, true);
             return;
         }
@@ -1727,8 +1802,9 @@ bool fmp_job_start(
     if(fmp_job_active(app)) fmp_job_fail(app, "Cancelled by user", true);
     fmp_job_free(app);
 
-    if(kind == FmpJobCopy && (!dest_dir || !fmp_path_valid(dest_dir) || !fmp_dir_accepts_new_entries(dest_dir) ||
-                              !fmp_path_is_dir(app, dest_dir))) {
+    if(kind == FmpJobCopy &&
+       (!dest_dir || !fmp_path_valid(dest_dir) || !fmp_dir_accepts_new_entries(dest_dir) ||
+        !fmp_path_is_dir(app, dest_dir))) {
         fmp_strlcpy(j->message, "Target not writable", sizeof(j->message));
         j->state = FmpJobError;
         j->return_screen = (uint8_t)return_screen;
@@ -1796,7 +1872,8 @@ bool fmp_job_start(
             files = 1;
         }
         uint16_t slot = j->roots.count;
-        if(!fmp_list_push(&j->roots, src) || j->roots.count == slot) continue; /* dup or no memory */
+        if(!fmp_list_push(&j->roots, src) || j->roots.count == slot)
+            continue; /* dup or no memory */
         if(kind == FmpJobTrash) {
             char entry[FMP_PATH_MAX];
             if(!fmp_trash_reserve_entry(app, entry, sizeof(entry)) ||
@@ -1838,9 +1915,12 @@ void fmp_job_tick(FmpApp* app) {
     FmpJob* j = &app->job;
     if(j->state != FmpJobRunning) return;
     if(j->kind == FmpJobCopy || j->kind == FmpJobMove || j->kind == FmpJobTrash) {
-        if(j->phase == 1) fmp_job_copy_tick(app);
-        else if(j->phase == 2) fmp_job_delete_tick(app);
-        else fmp_job_fail(app, "Internal error", false);
+        if(j->phase == 1)
+            fmp_job_copy_tick(app);
+        else if(j->phase == 2)
+            fmp_job_delete_tick(app);
+        else
+            fmp_job_fail(app, "Internal error", false);
     } else if(j->kind == FmpJobDelete) {
         fmp_job_delete_tick(app);
     } else {
@@ -1851,7 +1931,8 @@ void fmp_job_tick(FmpApp* app) {
 void fmp_job_cancel(FmpApp* app) {
     if(!app) return;
     FmpJob* j = &app->job;
-    if(j->state == FmpJobRunning) j->cancel_requested = 1;
+    if(j->state == FmpJobRunning)
+        j->cancel_requested = 1;
     else if(j->state == FmpJobConflict) {
         FmpConflictReply r = {.choice = 4, .apply_all = false};
         fmp_job_conflict_reply(app, r);
@@ -1896,16 +1977,27 @@ void fmp_job_status_line(const FmpApp* app, char* out, size_t out_size) {
     const FmpJob* j = &app->job;
     const char* verb = "Working";
     switch(j->kind) {
-    case FmpJobCopy: verb = "Copying"; break;
-    case FmpJobMove: verb = "Moving"; break;
-    case FmpJobTrash: verb = "Recycling"; break;
-    case FmpJobDelete: verb = "Deleting"; break;
-    default: verb = "Working"; break;
+    case FmpJobCopy:
+        verb = "Copying";
+        break;
+    case FmpJobMove:
+        verb = "Moving";
+        break;
+    case FmpJobTrash:
+        verb = "Recycling";
+        break;
+    case FmpJobDelete:
+        verb = "Deleting";
+        break;
+    default:
+        verb = "Working";
+        break;
     }
     uint32_t units = j->done_files + j->skipped;
     if(j->total_files) {
         if(units > j->total_files) units = j->total_files;
-        snprintf(out, out_size, "%s %lu/%lu", verb, (unsigned long)units, (unsigned long)j->total_files);
+        snprintf(
+            out, out_size, "%s %lu/%lu", verb, (unsigned long)units, (unsigned long)j->total_files);
     } else {
         fmp_strlcpy(out, verb, out_size);
     }

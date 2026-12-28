@@ -22,7 +22,8 @@ static void input_cb(InputEvent* event, void* ctx) {
     // Vault actions must not be approved via RPC/virtual button events.
     if(event->sequence_source != INPUT_SEQUENCE_SOURCE_HARDWARE) return;
     FpApp* app = ctx;
-    if(event->key == InputKeyBack && event->type == InputTypePress) fp_backend_hid_request_cancel();
+    if(event->key == InputKeyBack && event->type == InputTypePress)
+        fp_backend_hid_request_cancel();
     furi_message_queue_put(app->queue, event, 0);
 }
 
@@ -46,7 +47,8 @@ int32_t flipperpass_v4_app(void* p) {
     InputEvent e;
     while(app.running) {
         bool input = furi_message_queue_get(
-                         app.queue, &e,
+                         app.queue,
+                         &e,
                          (app.scene == FpSceneHid || app.scene == FpSceneUsbEntry) ? 5 : 100) ==
                      FuriStatusOk;
         bool redraw = false;

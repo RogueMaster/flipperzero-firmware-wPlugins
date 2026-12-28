@@ -13,7 +13,8 @@ typedef struct {
 } Work;
 
 static void put32(uint8_t* p, uint32_t v) {
-    for(int i = 0; i < 4; i++) p[i] = (uint8_t)(v >> (8 * i));
+    for(int i = 0; i < 4; i++)
+        p[i] = (uint8_t)(v >> (8 * i));
 }
 
 static void header(uint8_t* h, uint32_t samples) {
@@ -34,7 +35,13 @@ static void start(Work* w, const uint8_t* bits, uint32_t nbits, const D6Phrase* 
     w->synth.ti = ti;
 }
 
-bool wav_export(const uint8_t* bits, uint32_t nbits, const D6Phrase* p, bool ti, WavWrite write, void* ctx) {
+bool wav_export(
+    const uint8_t* bits,
+    uint32_t nbits,
+    const D6Phrase* p,
+    bool ti,
+    WavWrite write,
+    void* ctx) {
     Work* w = malloc(sizeof(Work));
     if(!w) return false;
     uint32_t n, samples = 0;
@@ -54,7 +61,8 @@ bool wav_export(const uint8_t* bits, uint32_t nbits, const D6Phrase* p, bool ti,
     const float gain = 0.9f * 32767.0f / peak; /* just under full scale, as tools/d6_lpc.py does */
     start(w, bits, nbits, p, ti);
     while(ok && (n = d6_synth_run(&w->synth, w->in, BLOCK)) > 0) {
-        for(uint32_t i = 0; i < n; i++) w->out[i] = (int16_t)(w->in[i] * gain);
+        for(uint32_t i = 0; i < n; i++)
+            w->out[i] = (int16_t)(w->in[i] * gain);
         ok = write(ctx, w->out, n * 2);
     }
     free(w);

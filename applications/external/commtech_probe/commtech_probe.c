@@ -25,11 +25,11 @@
 #include "ui_start.h"
 #include "wav_export.h"
 
-#define TAG      "CommTechProbe"
-#define DATA_DIR APP_DATA_PATH("")
+#define TAG       "CommTechProbe"
+#define DATA_DIR  APP_DATA_PATH("")
 /* Exported phrases: <chip>_<phrase>.wav */
-#define WAV_DIR APP_DATA_PATH("wav")
-#define WAV_TMP WAV_DIR "/.export.tmp" /* the one being written; renamed when complete */
+#define WAV_DIR   APP_DATA_PATH("wav")
+#define WAV_TMP   WAV_DIR "/.export.tmp" /* the one being written; renamed when complete */
 /* Saved chips. */
 #define SAVED_DIR APP_DATA_PATH("saved")
 #define SAVED_EXT ".ctc"
@@ -130,11 +130,14 @@ typedef struct {
 #define PREFS_VERSION 3
 /* Rows are only ever added at the end, so an older file is a shorter prefix of Prefs. */
 static const size_t prefs_size_of_version[] = {0, 8, 10, 11};
-#define PREFS_PATH    APP_DATA_PATH("settings.bin")
+#define PREFS_PATH APP_DATA_PATH("settings.bin")
 
-static const char* const mode_names[] = {"All phrases", "Classic"}; /* Classic: one phrase per scan */
+static const char* const mode_names[] = {
+    "All phrases",
+    "Classic"}; /* Classic: one phrase per scan */
 static const char* const loud_names[] = {"Clean", "Normal", "Louder", "Loudest"};
-static const float loud_pct[] = {1.0f, 0.98f, 0.95f, 0.90f}; /* fraction of samples that fit unclipped */
+static const float loud_pct[] =
+    {1.0f, 0.98f, 0.95f, 0.90f}; /* fraction of samples that fit unclipped */
 static const char* const treble_names[] = {"Off", "Low", "Medium", "High"};
 static const float treble_emph[] = {0.0f, 0.5f, 0.75f, 0.9f};
 static const char* const output_names[] = {"Standard", "Smooth"};
@@ -145,10 +148,17 @@ static const uint32_t pause_ms[] = {200, 400, 800, 1500};
 static const char* const warm_names[] = {"0.5 s", "1 s", "2 s", "3 s"};
 static const uint32_t warm_ms[] = {500, 1000, 2000, 3000};
 /* Scan light: the LED's driver blinks it by itself, so the read's timing isn't disturbed. */
-static const char* const led_names[] = {"Off", "Red", "Green", "Blue", "Yellow", "Cyan", "Magenta", "White"};
+static const char* const led_names[] =
+    {"Off", "Red", "Green", "Blue", "Yellow", "Cyan", "Magenta", "White"};
 static const Light led_colors[] = {
-    0, LightRed, LightGreen, LightBlue, LightRed | LightGreen, LightGreen | LightBlue,
-    LightRed | LightBlue, LightRed | LightGreen | LightBlue};
+    0,
+    LightRed,
+    LightGreen,
+    LightBlue,
+    LightRed | LightGreen,
+    LightGreen | LightBlue,
+    LightRed | LightBlue,
+    LightRed | LightGreen | LightBlue};
 /* Vibration when the phrase starts. The motor is on/off only: weaker levels switch it on and off
  * every few ms (it doesn't reach full speed) and run shorter. */
 static const char* const led_speed_names[] = {"Slow", "Medium", "Fast", "Rapid"};
@@ -217,7 +227,8 @@ static void prefs_load(App* app) {
        p.mode < COUNT_OF(mode_names) && p.loud < COUNT_OF(loud_names) &&
        p.treble < COUNT_OF(treble_names) && p.output < COUNT_OF(output_names) &&
        p.synth < COUNT_OF(synth_names) && p.pause < COUNT_OF(pause_names) &&
-       p.warm < COUNT_OF(warm_names) && p.led < COUNT_OF(led_names) && p.vibe < COUNT_OF(vibe_names))
+       p.warm < COUNT_OF(warm_names) && p.led < COUNT_OF(led_names) &&
+       p.vibe < COUNT_OF(vibe_names))
         app->prefs = p;
     storage_file_close(f);
     storage_file_free(f);
@@ -278,7 +289,8 @@ static void settings_build(App* app) {
     VariableItemList* l = app->settings_list;
     for(uint32_t r = 0; r < COUNT_OF(pref_rows); r++) {
         const uint8_t v = ((const uint8_t*)&app->prefs)[pref_rows[r].offset];
-        VariableItem* it = variable_item_list_add(l, pref_rows[r].label, pref_rows[r].count, on_pref, app);
+        VariableItem* it =
+            variable_item_list_add(l, pref_rows[r].label, pref_rows[r].count, on_pref, app);
         variable_item_set_current_value_index(it, v);
         variable_item_set_current_value_text(it, pref_rows[r].names[v]);
     }
@@ -348,7 +360,8 @@ static uint32_t back_to_list(void* ctx) {
 static void show(App* app, const char* text, bool buttons) {
     /* Back from a saved chip goes to the list it was picked from */
     view_set_previous_callback(
-        page_view_get_view(app->page), app->page_saved && app->list_count ? back_to_list : back_to_menu);
+        page_view_get_view(app->page),
+        app->page_saved && app->list_count ? back_to_list : back_to_menu);
     const char *left = NULL, *ok = NULL, *right = NULL;
     if(buttons && app->page_saved) {
         left = "More";
@@ -441,13 +454,15 @@ static void play_phrases(App* app, uint32_t first, uint32_t count) {
         if(app->stop) break;
         FURI_LOG_I(TAG, "playing phrase %lu of %lu", i + 1, app->phrase_count);
         art_view_playing(app->art, name, character, i + 1, app->phrase_count);
-        app->last_phrase = i; /* counts as played even if Back stops it, so the next scan moves on */
+        app->last_phrase =
+            i; /* counts as played even if Back stops it, so the next scan moves on */
         if(!play_phrase(app, &app->phrases[i])) {
             show(app, "Speaker busy.", true);
             return;
         }
         if(i + 1 < first + count)
-            for(uint32_t t = 0; t < pause_ms[app->prefs.pause] / 10 && !app->stop; t++) furi_delay_ms(10);
+            for(uint32_t t = 0; t < pause_ms[app->prefs.pause] / 10 && !app->stop; t++)
+                furi_delay_ms(10);
     }
     if(app->stop) {
         show(app, "Stopped.", true);
@@ -459,7 +474,8 @@ static void play_phrases(App* app, uint32_t first, uint32_t count) {
             "Played phrase %lu of %lu.\n\n%s",
             first + 1,
             app->phrase_count,
-            app->page_saved ? "Play: the next phrase." : "Scan: the next phrase\n(keep the chip on).");
+            app->page_saved ? "Play: the next phrase." :
+                              "Scan: the next phrase\n(keep the chip on).");
     else
         furi_string_printf(app->text_buf, "Played %lu phrases.", app->phrase_count);
     show_buf(app, true);
@@ -467,7 +483,8 @@ static void play_phrases(App* app, uint32_t first, uint32_t count) {
 
 #define READ_TRIES 3
 #define CUT_BLOCK  512
-#define READ_CLEAN 995 /* 99.5% of slots at the two levels. Mace Windu reads at 97-99.4% still had
+#define READ_CLEAN \
+    995 /* 99.5% of slots at the two levels. Mace Windu reads at 97-99.4% still had
                          * 64-428 wrong bits, enough to move or split phrase 1 */
 enum {
     ReadFailed = 0,
@@ -477,7 +494,8 @@ enum {
 /* Only needed during a scan. */
 typedef struct {
     uint8_t bits[(CP_SLOTS + 1 + 7) / 8];
-    uint16_t hist[256], block[256]; /* how often each level occurs: in the whole read, in a block */
+    uint16_t hist[256],
+        block[256]; /* how often each level occurs: in the whole read, in a block */
 } ScanWork;
 
 /* The scan's picture moves while the field warms up, but not during the read itself: see
@@ -517,7 +535,8 @@ static uint32_t read_once(
     uint8_t* bits = w->bits;
     uint16_t* hist = w->hist;
     memset(hist, 0, sizeof(w->hist));
-    for(uint32_t k = 0; k < r.count; k++) hist[r.amp[k]]++;
+    for(uint32_t k = 0; k < r.count; k++)
+        hist[r.amp[k]]++;
     uint32_t v1 = 0;
     for(uint32_t v = 0; v < 256; v++)
         if(hist[v] > hist[v1]) v1 = v;
@@ -526,7 +545,9 @@ static uint32_t read_once(
         if(v != v1 && hist[v] > hist[v2]) v2 = v;
     if(hist[v2] < r.count / 20) {
         furi_string_printf(
-            app->text_buf, "No chip reply.\nReading stayed at %lu.\nIs the chip on the\nFlipper's back?", v1);
+            app->text_buf,
+            "No chip reply.\nReading stayed at %lu.\nIs the chip on the\nFlipper's back?",
+            v1);
         cp_result_free(&r);
         return ReadNoReply;
     }
@@ -544,7 +565,8 @@ static uint32_t read_once(
     for(uint32_t s0 = 0; s0 + 1 < nbits; s0 += CUT_BLOCK) {
         const uint32_t s1 = (s0 + CUT_BLOCK < nbits - 1) ? s0 + CUT_BLOCK : nbits - 1;
         memset(lh, 0, sizeof(w->block));
-        for(uint32_t k = s0; k < s1; k++) lh[r.amp[k]]++;
+        for(uint32_t k = s0; k < s1; k++)
+            lh[r.amp[k]]++;
         uint32_t l1 = 0;
         for(uint32_t v = 0; v < 256; v++)
             if(lh[v] > lh[l1]) l1 = v;
@@ -612,7 +634,8 @@ static bool read_id(App* app, bool* again) {
     bool ok = cp_capture_id(warm_ms[app->prefs.warm], &r);
     if(ok) {
         uint8_t hi = 0; /* the 1s; the level drifts a step, always below them */
-        for(uint32_t k = 0; k < r.count; k++) hi = MAX(hi, r.amp[k]);
+        for(uint32_t k = 0; k < r.count; k++)
+            hi = MAX(hi, r.amp[k]);
         uint32_t wrong = 0, differ = 0;
         memset(app->chip_id, 0, sizeof(app->chip_id));
         for(uint32_t k = 0; k < CP_ID_BURST; k++) {
@@ -626,7 +649,8 @@ static bool read_id(App* app, bool* again) {
                 wrong += v != ((i - CP_ID_BITS) & 1);
         }
         for(uint32_t k = 0; k < CP_ID_MAIN; k++) /* bit k+1, see read_once */
-            differ += (r.amp[CP_ID_BURST + k] == hi) == (app->chip_bits[(k + 1) >> 3] >> ((k + 1) & 7) & 1);
+            differ += (r.amp[CP_ID_BURST + k] == hi) ==
+                      (app->chip_bits[(k + 1) >> 3] >> ((k + 1) & 7) & 1);
         const bool usable = wrong == 0 && differ <= 5;
         ok = usable && (differ == 0 || (*again && !memcmp(before, app->chip_id, sizeof(before))));
         *again = usable;
@@ -719,7 +743,8 @@ static uint32_t scan(App* app, ScanWork* w, uint32_t* first) {
         nbits = app->classic_nbits;
         app->chip_nbits = nbits;
         app->phrase_count = d6_find_phrases(app->chip_bits, nbits, app->phrases, D6_MAX_PHRASES);
-        furi_string_cat_printf(scores, " kept-earlier(%lu.%lu)", app->classic_score / 10, app->classic_score % 10);
+        furi_string_cat_printf(
+            scores, " kept-earlier(%lu.%lu)", app->classic_score / 10, app->classic_score % 10);
     } else if(app->phrase_count) { /* not noise: see below */
         memcpy(app->classic_bits, app->chip_bits, sizeof(app->classic_bits));
         app->classic_nbits = nbits;
@@ -734,8 +759,7 @@ static uint32_t scan(App* app, ScanWork* w, uint32_t* first) {
     /* diagnostics: where each phrase was found, the difference from the last scan */
     furi_string_cat_str(scores, " at");
     for(uint32_t i = 0; i < app->phrase_count; i++)
-        furi_string_cat_printf(
-            scores, " %lu-%lu", app->phrases[i].start, app->phrases[i].end);
+        furi_string_cat_printf(scores, " %lu-%lu", app->phrases[i].start, app->phrases[i].end);
     furi_string_cat_printf(scores, " diff=%lu", app->classic_nbits ? diff : 0);
     read_log(app, scores, v1, v2, app->phrase_count);
     furi_string_free(scores);
@@ -825,8 +849,7 @@ static void ask_name(App* app, bool export_next) {
     furi_record_close(RECORD_STORAGE);
     text_input_set_header_text(app->name_input, "Name this chip");
     /* set each time: this is what puts the cursor after the suggestion and lets typing replace it */
-    text_input_set_result_callback(
-        app->name_input, on_name_done, app, app->name, NAME_LEN, true);
+    text_input_set_result_callback(app->name_input, on_name_done, app, app->name, NAME_LEN, true);
     view_dispatcher_switch_to_view(app->vd, ViewName);
     app->current = ViewName;
 }
@@ -845,9 +868,13 @@ static bool save_chip(App* app) {
         uint8_t h[CHIP_FILE_HEADER];
         const uint32_t n = chip_file_bytes(app->chip_nbits);
         const uint32_t hn = chip_file_header(
-            h, app->chip_bits, app->chip_nbits, app->chip_quality, app->has_id ? app->chip_id : NULL);
-        ok = storage_file_write(f, h, hn) == hn &&
-             storage_file_write(f, app->chip_bits, n) == n && storage_file_sync(f);
+            h,
+            app->chip_bits,
+            app->chip_nbits,
+            app->chip_quality,
+            app->has_id ? app->chip_id : NULL);
+        ok = storage_file_write(f, h, hn) == hn && storage_file_write(f, app->chip_bits, n) == n &&
+             storage_file_sync(f);
         ok = storage_file_close(f) && ok;
         if(!ok) storage_common_remove(st, furi_string_get_cstr(path));
     } else
@@ -873,7 +900,8 @@ static void do_save(App* app) {
     else
         furi_string_set(app->text_buf, "Couldn't save the chip.\nCheck the SD card.");
     show_buf(app, true);
-    if(!ok || !app->export_next) notification_message(app->notif, ok ? &sequence_success : &sequence_error);
+    if(!ok || !app->export_next)
+        notification_message(app->notif, ok ? &sequence_success : &sequence_error);
     if(ok && app->export_next) do_export(app);
 }
 
@@ -892,7 +920,8 @@ static bool load_chip(App* app, const char* path) {
         uint32_t crc = chip_file_crc(0, buf, 8);
         size_t n;
         storage_file_seek(f, CHIP_FILE_CRC_FROM, true);
-        while((n = storage_file_read(f, buf, sizeof(buf)))) crc = chip_file_crc(crc, buf, n);
+        while((n = storage_file_read(f, buf, sizeof(buf))))
+            crc = chip_file_crc(crc, buf, n);
         const uint32_t bytes = chip_file_bytes(info.nbits);
         ok = crc == info.crc && storage_file_seek(f, info.header, true);
         if(ok) {
@@ -936,11 +965,16 @@ static void open_saved(App* app, const char* name) {
     app->page_saved = true;
     if(ok)
         furi_string_printf(
-            app->text_buf, "%s\n\n%lu phrase%s", name, app->phrase_count, app->phrase_count == 1 ? "" : "s");
+            app->text_buf,
+            "%s\n\n%lu phrase%s",
+            name,
+            app->phrase_count,
+            app->phrase_count == 1 ? "" : "s");
     else {
         app->phrase_count = 0; /* so Play does nothing */
         app->chip_saved = false; /* name isn't the chip in memory's any more */
-        furi_string_printf(app->text_buf, "%s\n\nThis file is damaged or\nisn't a saved chip.", name);
+        furi_string_printf(
+            app->text_buf, "%s\n\nThis file is damaged or\nisn't a saved chip.", name);
     }
     start_set(app->start, app->phrase_count > 0, app->prefs.mode);
     show_buf(app, true);
@@ -983,7 +1017,8 @@ static void sort_names(char (*names)[LIST_NAME], uint32_t count) {
     for(uint32_t i = 1; i < count; i++) {
         memcpy(key, names[i], LIST_NAME);
         uint32_t k = i;
-        for(; k > 0 && strcasecmp(names[k - 1], key) > 0; k--) memcpy(names[k], names[k - 1], LIST_NAME);
+        for(; k > 0 && strcasecmp(names[k - 1], key) > 0; k--)
+            memcpy(names[k], names[k - 1], LIST_NAME);
         memcpy(names[k], key, LIST_NAME);
     }
 }
@@ -1107,7 +1142,8 @@ static void do_play_saved(App* app) {
 static bool confirm(App* app, const char* yes) {
     DialogsApp* dialogs = furi_record_open(RECORD_DIALOGS);
     DialogMessage* m = dialog_message_alloc();
-    dialog_message_set_text(m, furi_string_get_cstr(app->text_buf), 64, 26, AlignCenter, AlignCenter);
+    dialog_message_set_text(
+        m, furi_string_get_cstr(app->text_buf), 64, 26, AlignCenter, AlignCenter);
     dialog_message_set_buttons(m, "Cancel", NULL, yes);
     const bool ok = dialog_message_show(dialogs, m) == DialogMessageButtonRight;
     dialog_message_free(m);
@@ -1157,7 +1193,13 @@ static bool export_phrase(App* app, Storage* st, uint32_t phrase, const char* pa
     File* f = storage_file_alloc(st);
     WavOut out = {.f = f, .stop = &app->stop};
     bool ok = storage_file_open(f, WAV_TMP, FSAM_WRITE, FSOM_CREATE_ALWAYS) &&
-              wav_export(app->chip_bits, app->chip_nbits, &app->phrases[phrase], app->prefs.synth == 1, wav_write, &out) &&
+              wav_export(
+                  app->chip_bits,
+                  app->chip_nbits,
+                  &app->phrases[phrase],
+                  app->prefs.synth == 1,
+                  wav_write,
+                  &out) &&
               storage_file_sync(f);
     ok = storage_file_close(f) && ok;
     storage_file_free(f);
@@ -1207,7 +1249,8 @@ static void do_export(App* app) {
                 done,
                 app->phrase_count);
         show_buf(app, true);
-        if(ok || !app->stop) notification_message(app->notif, ok ? &sequence_success : &sequence_error);
+        if(ok || !app->stop)
+            notification_message(app->notif, ok ? &sequence_success : &sequence_error);
     }
     furi_string_free(path);
     furi_record_close(RECORD_STORAGE);
@@ -1256,7 +1299,8 @@ static void do_emulate(App* app) {
             cp_answer_poll(&chip, app->load, 300, &a);
             if(a.dips < CP_ID_BURST) continue;
             heard++;
-            art_view_hold(app->art); /* from now on only between polls, where it can't get in the way */
+            art_view_hold(
+                app->art); /* from now on only between polls, where it can't get in the way */
             sent = a.dips >= CP_ANSWER_SLOTS;
             if(sent) break;
             if(a.dips > CP_ID_BURST + 100)
@@ -1276,7 +1320,10 @@ static void do_emulate(App* app) {
         "t=%lu %s: %s after %lu ms, polls=%lu partial=%lu load=%lu\n",
         furi_get_tick() / 1000,
         name,
-        error ? error : sent ? "sent" : app->stop ? "stopped" : "not sent",
+        error     ? error :
+        sent      ? "sent" :
+        app->stop ? "stopped" :
+                    "not sent",
         ms,
         heard,
         partial,
@@ -1287,15 +1334,17 @@ static void do_emulate(App* app) {
     if(error)
         show(app, error, true);
     else if(sent) {
-        furi_string_printf(app->text_buf, "%s\n\nSent to the reader.\nEmulate: the next phrase.", name);
+        furi_string_printf(
+            app->text_buf, "%s\n\nSent to the reader.\nEmulate: the next phrase.", name);
         show_buf(app, true);
     } else if(app->stop)
         show(app, "Stopped.", true);
     else
         show(
             app,
-            heard ? "The reader didn't take it.\nMove the Flipper a little\nand try again." :
-                    "No CommTech reader found.\nTake the chip away and hold\nthe Flipper on the reader.\nIs it switched on?",
+            heard ?
+                "The reader didn't take it.\nMove the Flipper a little\nand try again." :
+                "No CommTech reader found.\nTake the chip away and hold\nthe Flipper on the reader.\nIs it switched on?",
             true);
     if(!sent && !app->stop) notification_message(app->notif, &sequence_error);
     stop_watch_end(app);
@@ -1316,7 +1365,8 @@ static void go_start(App* app) {
 }
 
 static void open_settings(App* app) {
-    variable_item_list_reset(app->settings_list); /* the mode may have changed on the start screen */
+    variable_item_list_reset(
+        app->settings_list); /* the mode may have changed on the start screen */
     settings_build(app);
     view_dispatcher_switch_to_view(app->vd, ViewSettings);
     app->current = ViewSettings;
@@ -1335,7 +1385,8 @@ static void start_mode(App* app, uint8_t mode) {
 
 static bool on_custom_event(void* ctx, uint32_t event) {
     App* app = ctx;
-    if(app->current == ViewMore && event != EventMore) { /* picked there: back to the chip's page */
+    if(app->current == ViewMore &&
+       event != EventMore) { /* picked there: back to the chip's page */
         view_dispatcher_switch_to_view(app->vd, ViewPlay);
         app->current = ViewPlay;
     }
@@ -1432,7 +1483,8 @@ int32_t commtech_probe_app(void* p) {
     app->settings_list = variable_item_list_alloc();
     settings_build(app);
     view_set_previous_callback(variable_item_list_get_view(app->settings_list), back_to_menu);
-    view_dispatcher_add_view(app->vd, ViewSettings, variable_item_list_get_view(app->settings_list));
+    view_dispatcher_add_view(
+        app->vd, ViewSettings, variable_item_list_get_view(app->settings_list));
 
     app->page = page_view_alloc(on_play_button, app);
     view_set_previous_callback(page_view_get_view(app->page), back_to_menu);

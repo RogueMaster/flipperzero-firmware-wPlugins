@@ -23,9 +23,11 @@ static void test_paths(void) {
     big[FMP_PATH_MAX] = 0;
     CHECK(!fmp_path_valid(big)); /* FMP_PATH_MAX characters: too long */
     big[FMP_PATH_MAX - 1] = 0;
-    CHECK(!fmp_path_valid(big)); /* one 250-character segment exceeds the 200-character segment cap */
+    CHECK(!fmp_path_valid(
+        big)); /* one 250-character segment exceeds the 200-character segment cap */
     strcpy(big, "/ext/");
-    for(int i = 0; i < 40; i++) strcat(big, "abcde/");
+    for(int i = 0; i < 40; i++)
+        strcat(big, "abcde/");
     strcat(big, "abcdefghij");
     CHECK_INT(strlen(big), FMP_PATH_MAX - 1);
     CHECK(fmp_path_valid(big)); /* longest allowed: 255 characters in ordinary segments */
@@ -91,8 +93,10 @@ static void test_paths(void) {
     CHECK(!fmp_path_writable("/int/anything"));
     CHECK(!fmp_path_writable("/ext/.file_manager_pro"));
     CHECK(!fmp_path_writable("/ext/.file_manager_pro/recycle"));
-    CHECK(fmp_path_writable("/ext/.file_manager_proX")); /* only the real app folder is protected */
-    CHECK(fmp_path_writable("/ext/.file_manager_proX/file")); /* prefix check respects folder boundaries */
+    CHECK(
+        fmp_path_writable("/ext/.file_manager_proX")); /* only the real app folder is protected */
+    CHECK(fmp_path_writable(
+        "/ext/.file_manager_proX/file")); /* prefix check respects folder boundaries */
     CHECK(!fmp_path_writable("/ext/.fseventsd/x"));
     CHECK(!fmp_path_writable("/ext/.Trashes/x"));
     CHECK(!fmp_path_writable("/ext/System Volume Information/x"));
@@ -180,7 +184,8 @@ static void test_format(void) {
     CHECK_STR(buf, "01 Jan 2000");
     fmp_format_date(4102444800U, buf, sizeof(buf));
     CHECK_STR(buf, "01 Jan 2100");
-    fmp_format_date(4107542400U, buf, sizeof(buf)); /* 2100 is not a leap year: 28 Feb + 1 day = 1 Mar */
+    fmp_format_date(
+        4107542400U, buf, sizeof(buf)); /* 2100 is not a leap year: 28 Feb + 1 day = 1 Mar */
     CHECK_STR(buf, "01 Mar 2100");
     fmp_format_date(4294967295U, buf, sizeof(buf));
     CHECK_STR(buf, "07 Feb 2106");
@@ -377,7 +382,8 @@ static void test_persistence(void) {
     bool int_quick = false, good_quick = false;
     for(uint8_t i = 0; i < app->quick_count; i++) {
         if(strncmp(app->quick[i].path, "/int", 4) == 0) int_quick = true;
-        if(strcmp(app->quick[i].path, "/ext/favdir") == 0 && !app->quick[i].builtin) good_quick = true;
+        if(strcmp(app->quick[i].path, "/ext/favdir") == 0 && !app->quick[i].builtin)
+            good_quick = true;
     }
     CHECK(!int_quick);
     CHECK(good_quick);
@@ -394,9 +400,12 @@ static void test_persistence(void) {
     bool apps_ok = false, nfc_dir = false, nfc_search = false, notes_ok = false, ir_search = false;
     for(uint8_t i = 0; i < app->quick_count; i++) {
         FmpQuickItem* q = &app->quick[i];
-        if(strcmp(q->path, "/ext/apps") == 0 && q->mode == 0 && strcmp(q->filter, "") == 0) apps_ok = true;
-        if(strcmp(q->path, "/ext/nfc") == 0 && q->mode == 0 && strcmp(q->filter, "nfc") == 0) nfc_dir = true;
-        if(strcmp(q->filter, "nfc") != 0 && q->mode == 1 && q->search_type == FmpTypeNfc) nfc_search = true;
+        if(strcmp(q->path, "/ext/apps") == 0 && q->mode == 0 && strcmp(q->filter, "") == 0)
+            apps_ok = true;
+        if(strcmp(q->path, "/ext/nfc") == 0 && q->mode == 0 && strcmp(q->filter, "nfc") == 0)
+            nfc_dir = true;
+        if(strcmp(q->filter, "nfc") != 0 && q->mode == 1 && q->search_type == FmpTypeNfc)
+            nfc_search = true;
         if(strcmp(q->path, "/ext/notes") == 0 && q->mode == 0) notes_ok = true;
         if(q->mode == 1 && q->search_type == FmpTypeIr) ir_search = true;
     }
@@ -451,7 +460,9 @@ static void test_persistence(void) {
     for(uint8_t i = 0; i < app->quick_count; i++) {
         if(!app->quick[i].builtin) {
             custom3++;
-            CHECK(strcmp(app->quick[i].path, "/ext/notes") != 0); /* the removed "Docs" entry stays gone */
+            CHECK(
+                strcmp(app->quick[i].path, "/ext/notes") !=
+                0); /* the removed "Docs" entry stays gone */
         }
     }
     CHECK_INT(custom3, FMP_QUICK_CUSTOM - 1);
@@ -467,7 +478,7 @@ static void test_persistence(void) {
     }
     CHECK_INT(app->recent_count, FMP_RECENT_MAX);
     CHECK_STR(app->recent[0].path, "/ext/r12.txt"); /* newest first */
-    fmp_recent_add(app, "/ext/r10.txt");            /* re-adding moves to front, no dup */
+    fmp_recent_add(app, "/ext/r10.txt"); /* re-adding moves to front, no dup */
     CHECK_INT(app->recent_count, FMP_RECENT_MAX);
     CHECK_STR(app->recent[0].path, "/ext/r10.txt");
     CHECK(!fmp_recent_remove(app, FMP_RECENT_MAX));
@@ -482,7 +493,8 @@ static void test_persistence(void) {
     CHECK_INT(app->recent_count, FMP_RECENT_MAX - 1);
     CHECK_STR(app->recent[0].path, "/ext/r12.txt");
 
-    for(int i = 0; i < FMP_HISTORY_MAX + 3; i++) fmp_history_add(app, (uint8_t)(i % 10), (uint16_t)(i + 1), (i % 2) == 0);
+    for(int i = 0; i < FMP_HISTORY_MAX + 3; i++)
+        fmp_history_add(app, (uint8_t)(i % 10), (uint16_t)(i + 1), (i % 2) == 0);
     CHECK_INT(app->history_count, FMP_HISTORY_MAX);
     CHECK_INT(app->history[0].count, FMP_HISTORY_MAX + 3);
     CHECK_INT(app->history[1].count, FMP_HISTORY_MAX + 2);
@@ -497,7 +509,9 @@ static void test_persistence(void) {
     app = t_app_new();
     CHECK_INT(app->history_count, FMP_HISTORY_MAX);
     CHECK_INT(app->history[0].count, FMP_HISTORY_MAX + 3);
-    CHECK_INT(app->history[0].ok, ((FMP_HISTORY_MAX + 3 - 1) % 2) == 0 ? 1 : 0); /* 18 -> even index 18 -> i%2==0 -> ok */
+    CHECK_INT(
+        app->history[0].ok,
+        ((FMP_HISTORY_MAX + 3 - 1) % 2) == 0 ? 1 : 0); /* 18 -> even index 18 -> i%2==0 -> ok */
     t_app_free(app);
 
     T_BEGIN("persistence.atomic_write_failure");
@@ -507,9 +521,12 @@ static void test_persistence(void) {
     fake_storage_limit_writes(0); /* all writes fail */
     fmp_settings_save(app);
     fake_storage_reset_write_limit();
-    CHECK(!t_has_leftovers(FMP_BASE_DIR, ".write.tmp")); /* failed temp write leaves nothing behind */
+    CHECK(!t_has_leftovers(
+        FMP_BASE_DIR, ".write.tmp")); /* failed temp write leaves nothing behind */
     FmpApp* app2 = t_app_new();
-    CHECK_INT(app2->settings.recycle, 1); /* old settings (defaults) still intact, nothing half-written */
+    CHECK_INT(
+        app2->settings.recycle,
+        1); /* old settings (defaults) still intact, nothing half-written */
     t_app_free(app2);
     t_app_free(app);
 }

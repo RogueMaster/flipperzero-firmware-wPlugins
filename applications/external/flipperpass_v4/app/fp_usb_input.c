@@ -6,7 +6,9 @@
 #include <stdatomic.h>
 #include <string.h>
 
-enum { InputPort = 1 };
+enum {
+    InputPort = 1
+};
 static atomic_bool received;
 static atomic_bool disconnected;
 
@@ -38,8 +40,7 @@ bool fp_usb_input_start(FpApp* app) {
     app->usb_previous = furi_hal_usb_get_config();
     // Do not show the pairing secret on a display mirrored over USB RPC.
     // Do not take over a dual interface used by another application.
-    if(app->usb_previous == &usb_cdc_dual || !furi_hal_usb_set_config(NULL, NULL))
-        return false;
+    if(app->usb_previous == &usb_cdc_dual || !furi_hal_usb_set_config(NULL, NULL)) return false;
     if(furi_hal_usb_get_config() != NULL || fp_import_begin(&app->usb_import, mode)) {
         fp_import_clear(&app->usb_import);
         furi_hal_usb_set_config(app->usb_previous, NULL);
@@ -101,8 +102,9 @@ bool fp_usb_input_accept(FpApp* app) {
     if(app->usb_return == FpSceneMenu && app->usb_import.mode == FpImportRecord) {
         fp_backend_close_record(&app->draft);
         app->draft = app->usb_import.pending;
-    } else if(app->usb_return == FpSceneAdd && app->usb_import.mode == FpImportPassword &&
-              app->add_field == 2 && !app->draft.id) {
+    } else if(
+        app->usb_return == FpSceneAdd && app->usb_import.mode == FpImportPassword &&
+        app->add_field == 2 && !app->draft.id) {
         fp_secure_zero(app->draft.password, sizeof(app->draft.password));
         memcpy(app->draft.password, app->usb_import.pending.password, sizeof(app->draft.password));
     } else {
@@ -123,11 +125,9 @@ bool fp_usb_input_poll(FpApp* app) {
     if(!app->usb_link_active) {
         // Wait until the secret-free screen has actually been drawn; allow
         // the display update to finish before making USB accessible again.
-        if(!app->usb_hidden_drawn ||
-           furi_get_tick() - app->usb_hidden_at < furi_ms_to_ticks(250))
+        if(!app->usb_hidden_drawn || furi_get_tick() - app->usb_hidden_at < furi_ms_to_ticks(250))
             return false;
-        if(furi_hal_usb_get_config() != NULL ||
-           !furi_hal_usb_set_config(&usb_cdc_dual, NULL)) {
+        if(furi_hal_usb_get_config() != NULL || !furi_hal_usb_set_config(&usb_cdc_dual, NULL)) {
             app->status = FpStatusUnavailable;
             fp_usb_input_stop(app);
             return true;

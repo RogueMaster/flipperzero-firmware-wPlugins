@@ -8,42 +8,56 @@ extern int g_checks;
 extern int g_fails;
 extern const char* g_current_test;
 
-#define T_BEGIN(name)  (g_current_test = (name))
-#define CHECK(cond) \
-    do { \
-        g_checks++; \
-        if(!(cond)) { \
-            g_fails++; \
+#define T_BEGIN(name) (g_current_test = (name))
+#define CHECK(cond)                                                                         \
+    do {                                                                                    \
+        g_checks++;                                                                         \
+        if(!(cond)) {                                                                       \
+            g_fails++;                                                                      \
             printf("    FAIL %s:%d [%s]: %s\n", __FILE__, __LINE__, g_current_test, #cond); \
-        } \
+        }                                                                                   \
     } while(0)
 
-#define CHECK_INT(actual, expected) \
-    do { \
-        long _a = (long)(actual), _e = (long)(expected); \
-        g_checks++; \
-        if(_a != _e) { \
-            g_fails++; \
-            printf("    FAIL %s:%d [%s]: %s == %ld, expected %ld\n", __FILE__, __LINE__, g_current_test, #actual, _a, _e); \
-        } \
+#define CHECK_INT(actual, expected)                               \
+    do {                                                          \
+        long _a = (long)(actual), _e = (long)(expected);          \
+        g_checks++;                                               \
+        if(_a != _e) {                                            \
+            g_fails++;                                            \
+            printf(                                               \
+                "    FAIL %s:%d [%s]: %s == %ld, expected %ld\n", \
+                __FILE__,                                         \
+                __LINE__,                                         \
+                g_current_test,                                   \
+                #actual,                                          \
+                _a,                                               \
+                _e);                                              \
+        }                                                         \
     } while(0)
 
-#define CHECK_STR(actual, expected) \
-    do { \
-        const char* _a = (actual); \
-        const char* _e = (expected); \
-        g_checks++; \
-        if(!_a || !_e || strcmp(_a, _e) != 0) { \
-            g_fails++; \
-            printf("    FAIL %s:%d [%s]: %s == \"%s\", expected \"%s\"\n", __FILE__, __LINE__, g_current_test, #actual, _a ? _a : "(null)", _e ? _e : "(null)"); \
-        } \
+#define CHECK_STR(actual, expected)                                     \
+    do {                                                                \
+        const char* _a = (actual);                                      \
+        const char* _e = (expected);                                    \
+        g_checks++;                                                     \
+        if(!_a || !_e || strcmp(_a, _e) != 0) {                         \
+            g_fails++;                                                  \
+            printf(                                                     \
+                "    FAIL %s:%d [%s]: %s == \"%s\", expected \"%s\"\n", \
+                __FILE__,                                               \
+                __LINE__,                                               \
+                g_current_test,                                         \
+                #actual,                                                \
+                _a ? _a : "(null)",                                     \
+                _e ? _e : "(null)");                                    \
+        }                                                               \
     } while(0)
 
 /* ---- fixtures ----------------------------------------------------------- */
 
 void t_wipe_all(void); /* empties the fake /ext and /int trees */
 bool t_detach_ext(char* off_out, size_t off_size); /* simulate pulling the SD card */
-bool t_attach_ext(const char* off);               /* put the original card tree back */
+bool t_attach_ext(const char* off); /* put the original card tree back */
 FmpApp* t_app_new(void);
 void t_app_free(FmpApp* app);
 
@@ -69,7 +83,8 @@ void t_right(FmpApp* app);
 
 void t_menu(FmpApp* app, int idx); /* from main menu: move to idx and press OK */
 void t_open_dir(FmpApp* app, const char* path); /* opens browser at path (origin: menu) */
-void t_browse_to_root(FmpApp* app); /* fmp_browse_leave equivalent: screen = menu while keeping browse state */
+void t_browse_to_root(
+    FmpApp* app); /* fmp_browse_leave equivalent: screen = menu while keeping browse state */
 
 /* Moves the browse cursor (starting at 0) to the named entry using Down presses. */
 bool t_select_name(FmpApp* app, const char* name);
@@ -105,7 +120,7 @@ void shots_capture_send(void);
 int fmp_test_shot(FmpApp* app, const char* name);
 
 #define EXPECT_SCREEN(app, scr) CHECK_INT((app)->screen, (scr))
-#define RENDER_OK(app) fmp_test_shot((app), NULL)
+#define RENDER_OK(app)          fmp_test_shot((app), NULL)
 
 /* Screenshot mode: renders the pages into `out_dir` as PBM files. */
 void screenshots_capture(const char* out_dir);

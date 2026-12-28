@@ -22,20 +22,21 @@
  *     column 126).
  * Two texts that share a row (name + value, title + right label) divide
  * these 20 columns with at least one blank column between them. */
-#define FMP_TEXT_X 2
-#define FMP_TEXT_COLS 20
-#define FMP_TEXT_RIGHT_X 127
+#define FMP_TEXT_X            2
+#define FMP_TEXT_COLS         20
+#define FMP_TEXT_RIGHT_X      127
 /* The right label of the title bar (pager, counters, selection, line number)
  * takes at most this many characters; the title gets the rest. */
 #define FMP_HEADER_RIGHT_COLS 9
 /* Columns available to text beside a line-number gutter (x = 28 .. 124 with a
  * 4-digit number). Mirrored by fmp_text_wrap_cols() in fmp_scan.c. */
-#define FMP_TEXT_VIEW_COLS 16
+#define FMP_TEXT_VIEW_COLS    16
 
 static uint8_t fmp_slen(const char* s) {
     uint8_t n = 0;
     if(!s) return 0;
-    while(s[n] && n < 200) n++;
+    while(s[n] && n < 200)
+        n++;
     return n;
 }
 
@@ -81,7 +82,8 @@ static void fmp_d_fit(Canvas* c, int x, int y, const char* s, size_t chars, uint
     fmp_d_text(c, x, y, tmp);
 }
 
-static void fmp_d_fit_right(Canvas* c, int right_x, int y, const char* s, size_t chars, uint8_t from_end) {
+static void
+    fmp_d_fit_right(Canvas* c, int right_x, int y, const char* s, size_t chars, uint8_t from_end) {
     char tmp[28];
     if(chars > sizeof(tmp) - 1) chars = sizeof(tmp) - 1;
     fmp_fit_text(s ? s : "", tmp, chars, from_end);
@@ -211,103 +213,200 @@ static void fmp_d_name_value(Canvas* c, int x, int y, const char* name, const ch
 
 static const char* fmp_action_label(uint16_t id) {
     switch(id) {
-    case FmpActOpen: return "Open";
-    case FmpActCopy: return "Copy";
-    case FmpActCut: return "Cut";
-    case FmpActPaste: return "Paste Here";
-    case FmpActPasteRoot: return "Paste to SD Root";
-    case FmpActClipClear: return "Clear Clipboard";
-    case FmpActRename: return "Rename";
-    case FmpActDelete: return "Delete";
-    case FmpActNewFolder: return "New Folder";
-    case FmpActNewFile: return "New File";
-    case FmpActInfo: return "File Info";
-    case FmpActAddFav: return "Add to Favorites";
-    case FmpActAddQuick: return "Add to Quick Access";
-    case FmpActSelectMode: return "Select Items";
-    case FmpActSortByName: return "Sort by Name";
-    case FmpActSortBySize: return "Sort by Size";
-    case FmpActSortByType: return "Sort by Type";
-    case FmpActSortByModified: return "Sort by Modified";
-    case FmpActSortToggleOrder: return "Reverse Order";
-    case FmpActFilterClear: return "Show All Files";
-    case FmpActFilterNfc: return "Filter: NFC";
-    case FmpActFilterIr: return "Filter: Infrared";
-    case FmpActFilterSubghz: return "Filter: Sub-GHz";
-    case FmpActFilterText: return "Filter: Text";
-    case FmpActFilterApps: return "Filter: Apps";
-    case FmpActFilterMenu: return "Filters...";
-    case FmpActRefresh: return "Refresh";
-    case FmpActPageMenu: return "More...";
-    case FmpActBatchMenu: return "Batch Actions";
-    case FmpActSelectAll: return "Select All";
-    case FmpActDeselectAll: return "Deselect All";
-    case FmpActInvert: return "Invert Selection";
-    case FmpActSelectExt: return "By Extension...";
-    case FmpActSelectExtNfc: return "NFC Files (.nfc)";
-    case FmpActSelectExtIr: return "Infrared Files (.ir)";
-    case FmpActSelectExtSubghz: return "Sub-GHz Files (.sub)";
-    case FmpActSelectExtApps: return "Applications (.fap)";
-    case FmpActSelectExtText: return "Text Files (.txt)";
-    case FmpActSelectExtConfig: return "Config Files (.cfg)";
-    case FmpActSelectExtImage: return "Images (.bmp/.png)";
-    case FmpActSelectExtCustom: return "Custom List...";
-    case FmpActSelectExit: return "Exit Select Mode";
-    case FmpActSearchRun: return "Start Search";
-    case FmpActSearchEditQuery: return "Search Text";
-    case FmpActSearchType: return "File Type";
-    case FmpActSearchScope: return "Location";
-    case FmpActSearchSize: return "Size";
-    case FmpActSearchDate: return "Date";
-    case FmpActSearchRecursive: return "Include Subfolders";
-    case FmpActSearchReset: return "Reset Filters";
-    case FmpActSearchCancel: return "Cancel Search";
-    case FmpActSearchEditFilters: return "Edit Filters";
-    case FmpActSearchAgain: return "Search Again";
-    case FmpActOpenFolder: return "Show in Folder";
-    case FmpActStorageDetails: return "Overview";
-    case FmpActStorageLargest: return "Largest Files";
-    case FmpActStorageFolders: return "Folders by Size";
-    case FmpActStorageExts: return "File Types";
-    case FmpActStorageRescan: return "Scan Again";
-    case FmpActStorageCancel: return "Cancel Scan";
-    case FmpActDupScan: return "Scan for Duplicates";
-    case FmpActDupView: return "Open Group";
-    case FmpActDupTrash: return "Recycle Selected";
-    case FmpActDupDelete: return "Delete Permanently";
-    case FmpActDupResetSelection: return "Reset Selection";
-    case FmpActRestore: return "Restore";
-    case FmpActRestoreKeep: return "Restore as Copy";
-    case FmpActRestoreReplace: return "Restore & Replace";
-    case FmpActEmptyBin: return "Empty Recycle Bin";
-    case FmpActDeleteForever: return "Delete Forever";
-    case FmpActTextPrev: return "Previous Page";
-    case FmpActTextNext: return "Next Page";
-    case FmpActTextFind: return "Find Text";
-    case FmpActTextFindNext: return "Find Next";
-    case FmpActTextGoto: return "Go to Page";
-    case FmpActTextLines: return "Toggle Line Numbers";
-    case FmpActTextEdit: return "Edit File";
-    case FmpActTextHex: return "Hex View";
-    case FmpActHexToggle: return "Toggle ASCII";
-    case FmpActHexJump: return "Go to Offset";
-    case FmpActEditLine: return "Edit Line";
-    case FmpActEditAddAfter: return "Insert Line Below";
-    case FmpActEditInsertBefore: return "Insert Line Above";
-    case FmpActEditDeleteLine: return "Delete Line";
-    case FmpActEditSave: return "Save";
-    case FmpActEditExit: return "Exit Editor";
-    case FmpActEditDiscard: return "Discard Changes";
-    case FmpActEditBackup: return "Toggle .bak Backup";
-    case FmpActFavRemove: return "Remove Favorite";
-    case FmpActRecentRemove: return "Remove from Recent";
-    case FmpActRecentClear: return "Clear Recent List";
-    case FmpActHistoryClear: return "Clear History";
-    case FmpActHistoryDetails: return "Details";
-    case FmpActQuickAdd: return "Add Shortcut...";
-    case FmpActQuickRemove: return "Remove Shortcut";
-    case FmpActReceivePhone: return "Receive from Phone";
-    default: return "Action";
+    case FmpActOpen:
+        return "Open";
+    case FmpActCopy:
+        return "Copy";
+    case FmpActCut:
+        return "Cut";
+    case FmpActPaste:
+        return "Paste Here";
+    case FmpActPasteRoot:
+        return "Paste to SD Root";
+    case FmpActClipClear:
+        return "Clear Clipboard";
+    case FmpActRename:
+        return "Rename";
+    case FmpActDelete:
+        return "Delete";
+    case FmpActNewFolder:
+        return "New Folder";
+    case FmpActNewFile:
+        return "New File";
+    case FmpActInfo:
+        return "File Info";
+    case FmpActAddFav:
+        return "Add to Favorites";
+    case FmpActAddQuick:
+        return "Add to Quick Access";
+    case FmpActSelectMode:
+        return "Select Items";
+    case FmpActSortByName:
+        return "Sort by Name";
+    case FmpActSortBySize:
+        return "Sort by Size";
+    case FmpActSortByType:
+        return "Sort by Type";
+    case FmpActSortByModified:
+        return "Sort by Modified";
+    case FmpActSortToggleOrder:
+        return "Reverse Order";
+    case FmpActFilterClear:
+        return "Show All Files";
+    case FmpActFilterNfc:
+        return "Filter: NFC";
+    case FmpActFilterIr:
+        return "Filter: Infrared";
+    case FmpActFilterSubghz:
+        return "Filter: Sub-GHz";
+    case FmpActFilterText:
+        return "Filter: Text";
+    case FmpActFilterApps:
+        return "Filter: Apps";
+    case FmpActFilterMenu:
+        return "Filters...";
+    case FmpActRefresh:
+        return "Refresh";
+    case FmpActPageMenu:
+        return "More...";
+    case FmpActBatchMenu:
+        return "Batch Actions";
+    case FmpActSelectAll:
+        return "Select All";
+    case FmpActDeselectAll:
+        return "Deselect All";
+    case FmpActInvert:
+        return "Invert Selection";
+    case FmpActSelectExt:
+        return "By Extension...";
+    case FmpActSelectExtNfc:
+        return "NFC Files (.nfc)";
+    case FmpActSelectExtIr:
+        return "Infrared Files (.ir)";
+    case FmpActSelectExtSubghz:
+        return "Sub-GHz Files (.sub)";
+    case FmpActSelectExtApps:
+        return "Applications (.fap)";
+    case FmpActSelectExtText:
+        return "Text Files (.txt)";
+    case FmpActSelectExtConfig:
+        return "Config Files (.cfg)";
+    case FmpActSelectExtImage:
+        return "Images (.bmp/.png)";
+    case FmpActSelectExtCustom:
+        return "Custom List...";
+    case FmpActSelectExit:
+        return "Exit Select Mode";
+    case FmpActSearchRun:
+        return "Start Search";
+    case FmpActSearchEditQuery:
+        return "Search Text";
+    case FmpActSearchType:
+        return "File Type";
+    case FmpActSearchScope:
+        return "Location";
+    case FmpActSearchSize:
+        return "Size";
+    case FmpActSearchDate:
+        return "Date";
+    case FmpActSearchRecursive:
+        return "Include Subfolders";
+    case FmpActSearchReset:
+        return "Reset Filters";
+    case FmpActSearchCancel:
+        return "Cancel Search";
+    case FmpActSearchEditFilters:
+        return "Edit Filters";
+    case FmpActSearchAgain:
+        return "Search Again";
+    case FmpActOpenFolder:
+        return "Show in Folder";
+    case FmpActStorageDetails:
+        return "Overview";
+    case FmpActStorageLargest:
+        return "Largest Files";
+    case FmpActStorageFolders:
+        return "Folders by Size";
+    case FmpActStorageExts:
+        return "File Types";
+    case FmpActStorageRescan:
+        return "Scan Again";
+    case FmpActStorageCancel:
+        return "Cancel Scan";
+    case FmpActDupScan:
+        return "Scan for Duplicates";
+    case FmpActDupView:
+        return "Open Group";
+    case FmpActDupTrash:
+        return "Recycle Selected";
+    case FmpActDupDelete:
+        return "Delete Permanently";
+    case FmpActDupResetSelection:
+        return "Reset Selection";
+    case FmpActRestore:
+        return "Restore";
+    case FmpActRestoreKeep:
+        return "Restore as Copy";
+    case FmpActRestoreReplace:
+        return "Restore & Replace";
+    case FmpActEmptyBin:
+        return "Empty Recycle Bin";
+    case FmpActDeleteForever:
+        return "Delete Forever";
+    case FmpActTextPrev:
+        return "Previous Page";
+    case FmpActTextNext:
+        return "Next Page";
+    case FmpActTextFind:
+        return "Find Text";
+    case FmpActTextFindNext:
+        return "Find Next";
+    case FmpActTextGoto:
+        return "Go to Page";
+    case FmpActTextLines:
+        return "Toggle Line Numbers";
+    case FmpActTextEdit:
+        return "Edit File";
+    case FmpActTextHex:
+        return "Hex View";
+    case FmpActHexToggle:
+        return "Toggle ASCII";
+    case FmpActHexJump:
+        return "Go to Offset";
+    case FmpActEditLine:
+        return "Edit Line";
+    case FmpActEditAddAfter:
+        return "Insert Line Below";
+    case FmpActEditInsertBefore:
+        return "Insert Line Above";
+    case FmpActEditDeleteLine:
+        return "Delete Line";
+    case FmpActEditSave:
+        return "Save";
+    case FmpActEditExit:
+        return "Exit Editor";
+    case FmpActEditDiscard:
+        return "Discard Changes";
+    case FmpActEditBackup:
+        return "Toggle .bak Backup";
+    case FmpActFavRemove:
+        return "Remove Favorite";
+    case FmpActRecentRemove:
+        return "Remove from Recent";
+    case FmpActRecentClear:
+        return "Clear Recent List";
+    case FmpActHistoryClear:
+        return "Clear History";
+    case FmpActHistoryDetails:
+        return "Details";
+    case FmpActQuickAdd:
+        return "Add Shortcut...";
+    case FmpActQuickRemove:
+        return "Remove Shortcut";
+    case FmpActReceivePhone:
+        return "Receive from Phone";
+    default:
+        return "Action";
     }
 }
 
@@ -368,12 +467,16 @@ static void fmp_draw_browse(FmpApp* app, Canvas* c) {
     }
     char title[26];
     const char* base = fmp_basename(b->path);
-    if(b->depth == 0 && strcmp(b->path, "/ext") == 0) fmp_strlcpy(title, "SD Card", sizeof(title));
-    else fmp_fit_text(*base ? base : "/", title, FMP_TEXT_COLS, 0);
+    if(b->depth == 0 && strcmp(b->path, "/ext") == 0)
+        fmp_strlcpy(title, "SD Card", sizeof(title));
+    else
+        fmp_fit_text(*base ? base : "/", title, FMP_TEXT_COLS, 0);
     char right[10];
     right[0] = 0;
-    if(app->select_active) snprintf(right, sizeof(right), "[%u]", (unsigned)app->selected.count);
-    else if(b->filter_label[0]) fmp_strlcpy(right, b->filter_label, sizeof(right));
+    if(app->select_active)
+        snprintf(right, sizeof(right), "[%u]", (unsigned)app->selected.count);
+    else if(b->filter_label[0])
+        fmp_strlcpy(right, b->filter_label, sizeof(right));
     fmp_d_header(c, title, right[0] ? right : NULL);
 
     if(b->cache.count == 0) {
@@ -390,7 +493,8 @@ static void fmp_draw_browse(FmpApp* app, Canvas* c) {
         fmp_d_row_bg(c, y - 1, hot, 126);
         if(app->select_active) {
             char full[FMP_PATH_MAX];
-            bool marked = fmp_path_join(full, sizeof(full), b->path, name) && fmp_op_is_selected(app, full);
+            bool marked = fmp_path_join(full, sizeof(full), b->path, name) &&
+                          fmp_op_is_selected(app, full);
             /* Check box at x = 2..8, icon at 10..18, name from x = 20. */
             canvas_set_color(c, hot ? ColorWhite : ColorBlack);
             fmp_d_check(c, FMP_TEXT_X, y, marked);
@@ -426,17 +530,19 @@ static void fmp_draw_action_menu(FmpApp* app, Canvas* c) {
 
 /* Confirm dialog: up to 4 fitted lines at rows 11..41 (8-pixel pitch), then
  * two buttons at rows 50..59, with rows 60..63 left blank (no footer bar). */
-#define FMP_CONFIRM_LINE_Y 11
+#define FMP_CONFIRM_LINE_Y     11
 #define FMP_CONFIRM_LINE_PITCH 8
-#define FMP_CONFIRM_BTN_Y 50
-#define FMP_CONFIRM_BTN_H 10
+#define FMP_CONFIRM_BTN_Y      50
+#define FMP_CONFIRM_BTN_H      10
 static void fmp_draw_confirm(FmpApp* app, Canvas* c) {
     FmpConfirmState* s = &app->confirm;
     char title[28];
     fmp_fit_text(s->title, title, FMP_TEXT_COLS, 0);
     fmp_d_header(c, title, NULL);
     for(uint8_t i = 0; i < 4; i++) {
-        if(s->lines[i][0]) fmp_d_text(c, FMP_TEXT_X, FMP_CONFIRM_LINE_Y + i * FMP_CONFIRM_LINE_PITCH, s->lines[i]);
+        if(s->lines[i][0])
+            fmp_d_text(
+                c, FMP_TEXT_X, FMP_CONFIRM_LINE_Y + i * FMP_CONFIRM_LINE_PITCH, s->lines[i]);
     }
     const char* ok = s->ok_label[0] ? s->ok_label : "OK";
     const char* no = s->cancel_label[0] ? s->cancel_label : "Cancel";
@@ -509,17 +615,28 @@ static void fmp_draw_search(FmpApp* app, Canvas* c) {
         }
         {
             char t[28];
-            snprintf(t, sizeof(t), "%s%s", fmp_search_scope_label(s->scope), s->recursive ? ", all depths" : ", top folder");
+            snprintf(
+                t,
+                sizeof(t),
+                "%s%s",
+                fmp_search_scope_label(s->scope),
+                s->recursive ? ", all depths" : ", top folder");
             fmp_d_fit(c, FMP_TEXT_X, 29, t, FMP_TEXT_COLS, 0);
         }
         snprintf(line, sizeof(line), "Files seen: %lu", (unsigned long)s->seen);
         fmp_d_fit(c, FMP_TEXT_X, 38, line, FMP_TEXT_COLS, 0);
-        snprintf(line, sizeof(line), "Matches: %lu%s", (unsigned long)s->matched, s->truncated ? "+" : "");
+        snprintf(
+            line,
+            sizeof(line),
+            "Matches: %lu%s",
+            (unsigned long)s->matched,
+            s->truncated ? "+" : "");
         fmp_d_fit(c, FMP_TEXT_X, 47, line, FMP_TEXT_COLS, 0);
         return;
     }
     fmp_d_header(c, "Search Files", NULL);
-    static const char* const FORM[8] = {"Query", "Type", "Location", "Size", "Date", "Subfolders", "Start Search", "Reset Filters"};
+    static const char* const FORM[8] = {
+        "Query", "Type", "Location", "Size", "Date", "Subfolders", "Start Search", "Reset Filters"};
     uint8_t count = 8;
     /* keep the cursor inside the visible window */
     if(s->form_index >= FMP_ROWS) {
@@ -541,12 +658,24 @@ static void fmp_draw_search(FmpApp* app, Canvas* c) {
             snprintf(line, sizeof(line), "Query: %s", q);
             break;
         }
-        case 1: snprintf(line, sizeof(line), "Type: %s", fmp_search_type_label(s->type)); break;
-        case 2: snprintf(line, sizeof(line), "Location: %s", fmp_search_scope_label(s->scope)); break;
-        case 3: snprintf(line, sizeof(line), "Size: %s", fmp_search_size_label(s->size)); break;
-        case 4: snprintf(line, sizeof(line), "Date: %s", fmp_search_date_label(s->date)); break;
-        case 5: snprintf(line, sizeof(line), "Subfolders: %s", s->recursive ? "On" : "Off"); break;
-        default: snprintf(line, sizeof(line), "%s", FORM[idx]); break;
+        case 1:
+            snprintf(line, sizeof(line), "Type: %s", fmp_search_type_label(s->type));
+            break;
+        case 2:
+            snprintf(line, sizeof(line), "Location: %s", fmp_search_scope_label(s->scope));
+            break;
+        case 3:
+            snprintf(line, sizeof(line), "Size: %s", fmp_search_size_label(s->size));
+            break;
+        case 4:
+            snprintf(line, sizeof(line), "Date: %s", fmp_search_date_label(s->date));
+            break;
+        case 5:
+            snprintf(line, sizeof(line), "Subfolders: %s", s->recursive ? "On" : "Off");
+            break;
+        default:
+            snprintf(line, sizeof(line), "%s", FORM[idx]);
+            break;
         }
         fmp_d_fit(c, FMP_TEXT_X, y, line, FMP_TEXT_COLS, 0);
         canvas_set_color(c, ColorBlack);
@@ -557,11 +686,14 @@ static void fmp_draw_search(FmpApp* app, Canvas* c) {
 static void fmp_draw_results(FmpApp* app, Canvas* c) {
     FmpSearchState* s = &app->search;
     char title[26];
-    snprintf(title, sizeof(title), "Results: %u%s", (unsigned)s->results.count, s->truncated ? "+" : "");
+    snprintf(
+        title, sizeof(title), "Results: %u%s", (unsigned)s->results.count, s->truncated ? "+" : "");
     char right[12];
     right[0] = 0;
-    if(app->select_active) snprintf(right, sizeof(right), "[%u]", (unsigned)app->selected.count);
-    else if(s->results.count == 0 && s->cancelled) fmp_strlcpy(right, "Cancelled", sizeof(right));
+    if(app->select_active)
+        snprintf(right, sizeof(right), "[%u]", (unsigned)app->selected.count);
+    else if(s->results.count == 0 && s->cancelled)
+        fmp_strlcpy(right, "Cancelled", sizeof(right));
     fmp_d_header(c, title, right[0] ? right : NULL);
     if(s->results.count == 0) {
         fmp_d_text_center(c, 22, "No matches found");
@@ -594,7 +726,8 @@ static void fmp_draw_results(FmpApp* app, Canvas* c) {
     fmp_d_scroll(c, s->top, s->results.count, FMP_ROWS);
 }
 
-static const char* const FMP_STORAGE_KEYS[8] = {"Used", "Free", "Apps", "NFC", "Infrared", "Sub-GHz", "Other", "Scanned"};
+static const char* const FMP_STORAGE_KEYS[8] =
+    {"Used", "Free", "Apps", "NFC", "Infrared", "Sub-GHz", "Other", "Scanned"};
 
 /* Removes the blank fmp_human_size puts between the number and the unit. */
 static void fmp_compact_size(char* s) {
@@ -602,7 +735,8 @@ static void fmp_compact_size(char* s) {
     if(sp) memmove(sp, sp + 1, strlen(sp));
 }
 
-static void fmp_storage_row_text(const FmpStorageState* st, uint8_t idx, char* value, size_t vsize) {
+static void
+    fmp_storage_row_text(const FmpStorageState* st, uint8_t idx, char* value, size_t vsize) {
     char a[16], b[16];
     switch(idx) {
     case 0: {
@@ -615,13 +749,27 @@ static void fmp_storage_row_text(const FmpStorageState* st, uint8_t idx, char* v
         snprintf(value, vsize, "%s/%s", a, b);
         break;
     }
-    case 1: fmp_human_size(st->free_space, value, vsize); break;
-    case 2: fmp_human_size(st->cat[0], value, vsize); break;
-    case 3: fmp_human_size(st->cat[1], value, vsize); break;
-    case 4: fmp_human_size(st->cat[2], value, vsize); break;
-    case 5: fmp_human_size(st->cat[3], value, vsize); break;
-    case 6: fmp_human_size(st->cat[4], value, vsize); break;
-    default: snprintf(value, vsize, "%lu files", (unsigned long)st->scan_files); break;
+    case 1:
+        fmp_human_size(st->free_space, value, vsize);
+        break;
+    case 2:
+        fmp_human_size(st->cat[0], value, vsize);
+        break;
+    case 3:
+        fmp_human_size(st->cat[1], value, vsize);
+        break;
+    case 4:
+        fmp_human_size(st->cat[2], value, vsize);
+        break;
+    case 5:
+        fmp_human_size(st->cat[3], value, vsize);
+        break;
+    case 6:
+        fmp_human_size(st->cat[4], value, vsize);
+        break;
+    default:
+        snprintf(value, vsize, "%lu files", (unsigned long)st->scan_files);
+        break;
     }
 }
 
@@ -774,7 +922,12 @@ static void fmp_draw_dup_stats(FmpApp* app, Canvas* c) {
     }
     if(d->phase == 2) {
         fmp_d_header(c, "Verifying...", NULL);
-        snprintf(line, sizeof(line), "Group %u of %u", (unsigned)(d->verify_group + 1), (unsigned)d->group_count);
+        snprintf(
+            line,
+            sizeof(line),
+            "Group %u of %u",
+            (unsigned)(d->verify_group + 1),
+            (unsigned)d->group_count);
         fmp_d_fit(c, FMP_TEXT_X, 12, line, FMP_TEXT_COLS, 0);
         fmp_d_text(c, FMP_TEXT_X, 22, "Byte-by-byte check");
         fmp_d_text(c, FMP_TEXT_X, 32, "of same-size files");
@@ -810,9 +963,20 @@ static void fmp_draw_dup_stats(FmpApp* app, Canvas* c) {
     char sz[16], sz2[16];
     fmp_human_size(g->size, sz, sizeof(sz));
     fmp_human_size(fmp_dup_recoverable(g), sz2, sizeof(sz2));
-    snprintf(line, sizeof(line), "Groups found: %u%s", (unsigned)d->group_count, d->truncated ? "+" : "");
+    snprintf(
+        line,
+        sizeof(line),
+        "Groups found: %u%s",
+        (unsigned)d->group_count,
+        d->truncated ? "+" : "");
     fmp_d_fit(c, FMP_TEXT_X, 11, line, FMP_TEXT_COLS, 0);
-    snprintf(line, sizeof(line), "Group %u/%u: %u copies", (unsigned)(d->current_group + 1), (unsigned)d->group_count, (unsigned)g->count);
+    snprintf(
+        line,
+        sizeof(line),
+        "Group %u/%u: %u copies",
+        (unsigned)(d->current_group + 1),
+        (unsigned)d->group_count,
+        (unsigned)g->count);
     fmp_d_fit(c, FMP_TEXT_X, 20, line, FMP_TEXT_COLS, 0);
     snprintf(line, sizeof(line), "Size each: %s", sz);
     fmp_d_fit(c, FMP_TEXT_X, 29, line, FMP_TEXT_COLS, 0);
@@ -831,7 +995,12 @@ static void fmp_draw_dup_group(FmpApp* app, Canvas* c) {
     }
     FmpDupGroup* g = &d->groups[d->current_group];
     char title[26];
-    snprintf(title, sizeof(title), "Group %u/%u", (unsigned)(d->current_group + 1), (unsigned)d->group_count);
+    snprintf(
+        title,
+        sizeof(title),
+        "Group %u/%u",
+        (unsigned)(d->current_group + 1),
+        (unsigned)d->group_count);
     fmp_d_header(c, title, g->verified == 1 ? "OK" : "?");
     if(g->verified != 1) {
         fmp_d_text_center(c, 22, "Verification failed");
@@ -861,9 +1030,12 @@ static void fmp_draw_recycle(FmpApp* app, Canvas* c) {
     char right[16];
     right[0] = 0;
     if(r->count) {
-        if(r->hidden > 99) fmp_strlcpy(right, "99+ older", sizeof(right));
-        else if(r->hidden) snprintf(right, sizeof(right), "+%u older", (unsigned)r->hidden);
-        else snprintf(right, sizeof(right), "%u items", (unsigned)r->count);
+        if(r->hidden > 99)
+            fmp_strlcpy(right, "99+ older", sizeof(right));
+        else if(r->hidden)
+            snprintf(right, sizeof(right), "+%u older", (unsigned)r->hidden);
+        else
+            snprintf(right, sizeof(right), "%u items", (unsigned)r->count);
     }
     fmp_d_header(c, "Recycle Bin", right[0] ? right : NULL);
     if(r->count == 0) {
@@ -892,7 +1064,8 @@ static void fmp_draw_recycle(FmpApp* app, Canvas* c) {
     fmp_d_scroll(c, r->top, r->count, FMP_ROWS);
 }
 
-static const char* const FMP_INFO_KEYS[8] = {"Name", "Folder", "Size", "Bytes", "Type", "Access", "Modified", "Time"};
+static const char* const FMP_INFO_KEYS[8] =
+    {"Name", "Folder", "Size", "Bytes", "Type", "Access", "Modified", "Time"};
 
 static void fmp_draw_info(FmpApp* app, Canvas* c) {
     FmpInfoState* info = &app->info;
@@ -909,13 +1082,30 @@ static void fmp_draw_info(FmpApp* app, Canvas* c) {
         fmp_d_row_bg(c, y - 1, hot, 126);
         char value[48];
         switch(idx) {
-        case 0: fmp_strlcpy(value, info->name, sizeof(value)); break;
-        case 1: fmp_fit_text(info->dir, value, 13, 1); break;
-        case 2: fmp_human_size(info->size, value, sizeof(value)); break;
-        case 3: snprintf(value, sizeof(value), "%llu B", (unsigned long long)info->size); break;
-        case 4: fmp_strlcpy(value, fmp_type_label((FmpFileType)info->type), sizeof(value)); break;
-        case 5: fmp_strlcpy(value, info->is_dir ? "Folder" : (info->writable ? "Writable" : "Read-only"), sizeof(value)); break;
-        case 6: fmp_format_date(info->mtime, value, sizeof(value)); break;
+        case 0:
+            fmp_strlcpy(value, info->name, sizeof(value));
+            break;
+        case 1:
+            fmp_fit_text(info->dir, value, 13, 1);
+            break;
+        case 2:
+            fmp_human_size(info->size, value, sizeof(value));
+            break;
+        case 3:
+            snprintf(value, sizeof(value), "%llu B", (unsigned long long)info->size);
+            break;
+        case 4:
+            fmp_strlcpy(value, fmp_type_label((FmpFileType)info->type), sizeof(value));
+            break;
+        case 5:
+            fmp_strlcpy(
+                value,
+                info->is_dir ? "Folder" : (info->writable ? "Writable" : "Read-only"),
+                sizeof(value));
+            break;
+        case 6:
+            fmp_format_date(info->mtime, value, sizeof(value));
+            break;
         default: {
             char dt[20];
             fmp_format_time(info->mtime, dt, sizeof(dt));
@@ -1069,7 +1259,12 @@ static void fmp_draw_hex(FmpApp* app, Canvas* c) {
     if(h->data_len > 0) {
         char line[32];
         uint32_t abs = h->page * 16U + (h->selected < h->data_len ? h->selected : 0);
-        snprintf(line, sizeof(line), "Pos %08lX = 0x%02X", (unsigned long)abs, (unsigned)h->data[h->selected < h->data_len ? h->selected : 0]);
+        snprintf(
+            line,
+            sizeof(line),
+            "Pos %08lX = 0x%02X",
+            (unsigned long)abs,
+            (unsigned)h->data[h->selected < h->data_len ? h->selected : 0]);
         fmp_d_fit(c, FMP_TEXT_X, y5, line, FMP_TEXT_COLS, 0);
     }
 }
@@ -1155,25 +1350,46 @@ static void fmp_draw_history(FmpApp* app, Canvas* c) {
 static void fmp_settings_row(const FmpApp* app, uint8_t idx, char* value, size_t vsize) {
     const FmpSettings* s = &app->settings;
     switch(idx) {
-    case 0: fmp_strlcpy(value, s->hidden ? "On" : "Off", vsize); break;
+    case 0:
+        fmp_strlcpy(value, s->hidden ? "On" : "Off", vsize);
+        break;
     case 1: {
         static const char* const K[] = {"Name", "Size", "Type", "Modified"};
         fmp_strlcpy(value, K[s->sort_key < 4 ? s->sort_key : 0], vsize);
         break;
     }
-    case 2: fmp_strlcpy(value, s->sort_desc ? "Descending" : "Ascending", vsize); break;
-    case 3: fmp_strlcpy(value, s->recycle ? "On" : "Off", vsize); break;
-    case 4: fmp_strlcpy(value, s->confirm_del ? "On" : "Off", vsize); break;
-    case 5: fmp_strlcpy(value, s->history ? "On" : "Off", vsize); break;
-    case 6: fmp_strlcpy(value, s->recent ? "On" : "Off", vsize); break;
-    case 7: fmp_strlcpy(value, s->backup ? "On" : "Off", vsize); break;
-    default: fmp_strlcpy(value, s->vibro ? "On" : "Off", vsize); break;
+    case 2:
+        fmp_strlcpy(value, s->sort_desc ? "Descending" : "Ascending", vsize);
+        break;
+    case 3:
+        fmp_strlcpy(value, s->recycle ? "On" : "Off", vsize);
+        break;
+    case 4:
+        fmp_strlcpy(value, s->confirm_del ? "On" : "Off", vsize);
+        break;
+    case 5:
+        fmp_strlcpy(value, s->history ? "On" : "Off", vsize);
+        break;
+    case 6:
+        fmp_strlcpy(value, s->recent ? "On" : "Off", vsize);
+        break;
+    case 7:
+        fmp_strlcpy(value, s->backup ? "On" : "Off", vsize);
+        break;
+    default:
+        fmp_strlcpy(value, s->vibro ? "On" : "Off", vsize);
+        break;
     }
 }
 
 static void fmp_draw_settings(FmpApp* app, Canvas* c) {
     char right[16];
-    snprintf(right, sizeof(right), "%u/%u", (unsigned)(app->settings_index + 1), (unsigned)FMP_SETTINGS_COUNT);
+    snprintf(
+        right,
+        sizeof(right),
+        "%u/%u",
+        (unsigned)(app->settings_index + 1),
+        (unsigned)FMP_SETTINGS_COUNT);
     fmp_d_header(c, "Settings", right);
     for(uint8_t r = 0; r < FMP_ROWS; r++) {
         uint8_t idx = (uint8_t)(app->settings_top + r);
@@ -1248,11 +1464,20 @@ static void fmp_draw_progress(FmpApp* app, Canvas* c) {
     FmpJob* j = &app->job;
     const char* title = "Working";
     switch(j->kind) {
-    case FmpJobCopy: title = "Copying Files"; break;
-    case FmpJobMove: title = "Moving Files"; break;
-    case FmpJobTrash: title = "Recycling Items"; break;
-    case FmpJobDelete: title = "Deleting Items"; break;
-    default: break;
+    case FmpJobCopy:
+        title = "Copying Files";
+        break;
+    case FmpJobMove:
+        title = "Moving Files";
+        break;
+    case FmpJobTrash:
+        title = "Recycling Items";
+        break;
+    case FmpJobDelete:
+        title = "Deleting Items";
+        break;
+    default:
+        break;
     }
     char right[12];
     right[0] = 0;
@@ -1260,7 +1485,9 @@ static void fmp_draw_progress(FmpApp* app, Canvas* c) {
     fmp_job_status_line(app, line, sizeof(line));
     fmp_d_fit(c, FMP_TEXT_X, 11, line, FMP_TEXT_COLS, 0);
     fmp_d_fit(c, FMP_TEXT_X, 20, j->message[0] ? j->message : "Preparing...", FMP_TEXT_COLS, 0);
-    bool copy_phase = ((j->kind == FmpJobCopy || j->kind == FmpJobMove || j->kind == FmpJobTrash) && j->phase == 1);
+    bool copy_phase =
+        ((j->kind == FmpJobCopy || j->kind == FmpJobMove || j->kind == FmpJobTrash) &&
+         j->phase == 1);
     uint64_t num, den;
     if(copy_phase) {
         num = j->done_bytes;
@@ -1280,7 +1507,12 @@ static void fmp_draw_progress(FmpApp* app, Canvas* c) {
         snprintf(line, sizeof(line), "%s / %s", a, b);
         fmp_d_fit(c, FMP_TEXT_X, 45, line, FMP_TEXT_COLS, 0);
     } else {
-        snprintf(line, sizeof(line), "%lu of %lu files done", (unsigned long)j->done_files, (unsigned long)j->total_files);
+        snprintf(
+            line,
+            sizeof(line),
+            "%lu of %lu files done",
+            (unsigned long)j->done_files,
+            (unsigned long)j->total_files);
         fmp_d_fit(c, FMP_TEXT_X, 45, line, FMP_TEXT_COLS, 0);
     }
 }
@@ -1297,7 +1529,8 @@ static void fmp_draw_conflict(FmpApp* app, Canvas* c) {
         fmp_fit_text(fmp_basename(j->pending_dst), name, FMP_TEXT_COLS, 0);
         fmp_d_text(c, FMP_TEXT_X, 11, name);
     }
-    const char* replace_label = j->pending_replace_ok ? "Replace Existing..." : "Replace Not Allowed";
+    const char* replace_label = j->pending_replace_ok ? "Replace Existing..." :
+                                                        "Replace Not Allowed";
     const char* OPTS[5] = {
         "Keep Both (new name)",
         "Skip This Item",
@@ -1363,7 +1596,11 @@ static void fmp_draw_send(FmpApp* app, Canvas* c) {
         title = "Receiving...";
         if(s->file_count > 1) {
             snprintf(
-                right, sizeof(right), "%u/%u", (unsigned)(s->file_index + 1), (unsigned)s->file_count);
+                right,
+                sizeof(right),
+                "%u/%u",
+                (unsigned)(s->file_index + 1),
+                (unsigned)s->file_count);
         }
     } else if(s->phase == FmpShareDone) {
         title = "Saved!";
@@ -1379,7 +1616,8 @@ static void fmp_draw_send(FmpApp* app, Canvas* c) {
         /* Five hint lines on an 8-pixel pitch: rows 10..53, so the lower
          * body (rows 54..63) stays empty in this state. */
         static const uint8_t wait_y[5] = {10, 19, 28, 37, 46};
-        for(uint8_t i = 0; i < 5; i++) fmp_d_text(c, 2, wait_y[i], fmp_send_text_lines[i]);
+        for(uint8_t i = 0; i < 5; i++)
+            fmp_d_text(c, 2, wait_y[i], fmp_send_text_lines[i]);
     } else if(receiving) {
         fmp_d_fit(c, FMP_TEXT_X, 12, fmp_share_current_name(app), FMP_TEXT_COLS, 0);
         fmp_d_bar(c, FMP_TEXT_X, 23, 122, 8, s->received, s->file_size);
@@ -1398,10 +1636,12 @@ static void fmp_draw_send(FmpApp* app, Canvas* c) {
             c,
             FMP_TEXT_X,
             16,
-            s->error[0] ? s->error : (s->phase == FmpShareCancelled ? "Cancelled" : "Unknown error"),
+            s->error[0] ? s->error :
+                          (s->phase == FmpShareCancelled ? "Cancelled" : "Unknown error"),
             FMP_TEXT_COLS,
             0);
-        if(s->phase == FmpShareError) fmp_d_text(c, FMP_TEXT_X, 28, fmp_send_text_lines[FmpSendUnchanged]);
+        if(s->phase == FmpShareError)
+            fmp_d_text(c, FMP_TEXT_X, 28, fmp_send_text_lines[FmpSendUnchanged]);
     }
 }
 
@@ -1410,34 +1650,89 @@ void fmp_ui_draw(FmpApp* app, Canvas* canvas) {
     canvas_clear(canvas);
     if(!app) return;
     switch(app->screen) {
-    case FmpScreenMenu: fmp_draw_menu(app, canvas); break;
-    case FmpScreenBrowse: fmp_draw_browse(app, canvas); break;
-    case FmpScreenActionMenu: fmp_draw_action_menu(app, canvas); break;
-    case FmpScreenConfirm: fmp_draw_confirm(app, canvas); break;
-    case FmpScreenMessage: fmp_draw_message(app, canvas); break;
-    case FmpScreenQuick: fmp_draw_quick(app, canvas); break;
-    case FmpScreenSearch: fmp_draw_search(app, canvas); break;
-    case FmpScreenResults: fmp_draw_results(app, canvas); break;
-    case FmpScreenStorage: fmp_draw_storage(app, canvas); break;
-    case FmpScreenStorageFolders: fmp_draw_storage_folders(app, canvas); break;
-    case FmpScreenStorageExts: fmp_draw_storage_exts(app, canvas); break;
-    case FmpScreenLargest: fmp_draw_largest(app, canvas); break;
-    case FmpScreenDupStats: fmp_draw_dup_stats(app, canvas); break;
-    case FmpScreenDupGroup: fmp_draw_dup_group(app, canvas); break;
-    case FmpScreenRecycle: fmp_draw_recycle(app, canvas); break;
-    case FmpScreenInfo: fmp_draw_info(app, canvas); break;
-    case FmpScreenText: fmp_draw_text(app, canvas); break;
-    case FmpScreenEditor: fmp_draw_editor(app, canvas); break;
-    case FmpScreenHex: fmp_draw_hex(app, canvas); break;
-    case FmpScreenFavorites: fmp_draw_favorites(app, canvas); break;
-    case FmpScreenRecent: fmp_draw_recent(app, canvas); break;
-    case FmpScreenHistory: fmp_draw_history(app, canvas); break;
-    case FmpScreenSettings: fmp_draw_settings(app, canvas); break;
-    case FmpScreenAbout: fmp_draw_about(app, canvas); break;
-    case FmpScreenProgress: fmp_draw_progress(app, canvas); break;
-    case FmpScreenConflict: fmp_draw_conflict(app, canvas); break;
-    case FmpScreenSend: fmp_draw_send(app, canvas); break;
-    default: break;
+    case FmpScreenMenu:
+        fmp_draw_menu(app, canvas);
+        break;
+    case FmpScreenBrowse:
+        fmp_draw_browse(app, canvas);
+        break;
+    case FmpScreenActionMenu:
+        fmp_draw_action_menu(app, canvas);
+        break;
+    case FmpScreenConfirm:
+        fmp_draw_confirm(app, canvas);
+        break;
+    case FmpScreenMessage:
+        fmp_draw_message(app, canvas);
+        break;
+    case FmpScreenQuick:
+        fmp_draw_quick(app, canvas);
+        break;
+    case FmpScreenSearch:
+        fmp_draw_search(app, canvas);
+        break;
+    case FmpScreenResults:
+        fmp_draw_results(app, canvas);
+        break;
+    case FmpScreenStorage:
+        fmp_draw_storage(app, canvas);
+        break;
+    case FmpScreenStorageFolders:
+        fmp_draw_storage_folders(app, canvas);
+        break;
+    case FmpScreenStorageExts:
+        fmp_draw_storage_exts(app, canvas);
+        break;
+    case FmpScreenLargest:
+        fmp_draw_largest(app, canvas);
+        break;
+    case FmpScreenDupStats:
+        fmp_draw_dup_stats(app, canvas);
+        break;
+    case FmpScreenDupGroup:
+        fmp_draw_dup_group(app, canvas);
+        break;
+    case FmpScreenRecycle:
+        fmp_draw_recycle(app, canvas);
+        break;
+    case FmpScreenInfo:
+        fmp_draw_info(app, canvas);
+        break;
+    case FmpScreenText:
+        fmp_draw_text(app, canvas);
+        break;
+    case FmpScreenEditor:
+        fmp_draw_editor(app, canvas);
+        break;
+    case FmpScreenHex:
+        fmp_draw_hex(app, canvas);
+        break;
+    case FmpScreenFavorites:
+        fmp_draw_favorites(app, canvas);
+        break;
+    case FmpScreenRecent:
+        fmp_draw_recent(app, canvas);
+        break;
+    case FmpScreenHistory:
+        fmp_draw_history(app, canvas);
+        break;
+    case FmpScreenSettings:
+        fmp_draw_settings(app, canvas);
+        break;
+    case FmpScreenAbout:
+        fmp_draw_about(app, canvas);
+        break;
+    case FmpScreenProgress:
+        fmp_draw_progress(app, canvas);
+        break;
+    case FmpScreenConflict:
+        fmp_draw_conflict(app, canvas);
+        break;
+    case FmpScreenSend:
+        fmp_draw_send(app, canvas);
+        break;
+    default:
+        break;
     }
     canvas_set_color(canvas, ColorBlack);
     (void)fmp_slen;

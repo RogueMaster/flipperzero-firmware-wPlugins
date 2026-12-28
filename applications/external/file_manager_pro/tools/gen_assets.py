@@ -171,7 +171,11 @@ def emit_header():
 
 def png_chunk(tag, payload):
     body = tag + payload
-    return struct.pack(">I", len(payload)) + body + struct.pack(">I", zlib.crc32(body) & 0xFFFFFFFF)
+    return (
+        struct.pack(">I", len(payload))
+        + body
+        + struct.pack(">I", zlib.crc32(body) & 0xFFFFFFFF)
+    )
 
 
 def emit_png():

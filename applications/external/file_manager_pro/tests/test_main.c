@@ -22,8 +22,10 @@ int main(int argc, char** argv) {
     const char* only = NULL;
     const char* screens_dir = NULL;
     for(int i = 1; i < argc; i++) {
-        if(strcmp(argv[i], "--only") == 0 && i + 1 < argc) only = argv[++i];
-        else if(strcmp(argv[i], "--screens") == 0 && i + 1 < argc) screens_dir = argv[++i];
+        if(strcmp(argv[i], "--only") == 0 && i + 1 < argc)
+            only = argv[++i];
+        else if(strcmp(argv[i], "--screens") == 0 && i + 1 < argc)
+            screens_dir = argv[++i];
     }
 
     if(screens_dir) {

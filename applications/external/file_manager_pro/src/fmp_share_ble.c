@@ -88,7 +88,8 @@ static void fmp_share_ble_get_config(GapConfig* config, FuriHalBleProfileParams 
         config->mac_address[0] ^= (uint8_t)(params->mac_xor & 0xFF);
         config->mac_address[1] ^= (uint8_t)(params->mac_xor >> 8);
     }
-    const char* prefix = (params && params->device_name_prefix) ? params->device_name_prefix : "FMPro";
+    const char* prefix = (params && params->device_name_prefix) ? params->device_name_prefix :
+                                                                  "FMPro";
     snprintf(
         config->adv_name,
         sizeof(config->adv_name),
@@ -138,7 +139,8 @@ static bool fmp_share_ble_tx(void* ctx, const uint8_t* frame, uint16_t len) {
     if(!profile || s->tx_busy) return false;
     if(len > BLE_SVC_SERIAL_DATA_LEN_MAX) return false;
     /* The serial service copies the data into its own TX buffer. */
-    if(!ble_svc_serial_update_tx(((FmpShareBleProfile*)profile)->serial_svc, (uint8_t*)frame, len)) {
+    if(!ble_svc_serial_update_tx(
+           ((FmpShareBleProfile*)profile)->serial_svc, (uint8_t*)frame, len)) {
         return false;
     }
     s->tx_busy = 1;
@@ -179,10 +181,7 @@ bool fmp_share_link_start(FmpApp* app) {
     s->tx_busy = 0;
     s->link_lost = 0;
     ble_svc_serial_set_callbacks(
-        ((FmpShareBleProfile*)profile)->serial_svc,
-        FMP_SHARE_RX_RING,
-        fmp_share_ble_event_cb,
-        app);
+        ((FmpShareBleProfile*)profile)->serial_svc, FMP_SHARE_RX_RING, fmp_share_ble_event_cb, app);
     s->tx = fmp_share_ble_tx;
     s->tx_ctx = app;
     furi_hal_bt_start_advertising();

@@ -48,7 +48,9 @@ static bool rc(FpReader* r, size_t n) {
     }
     return true;
 }
-uint8_t fp_r_u8(FpReader* r) { return rc(r, 1) ? r->p[r->pos++] : 0; }
+uint8_t fp_r_u8(FpReader* r) {
+    return rc(r, 1) ? r->p[r->pos++] : 0;
+}
 uint16_t fp_r_u16(FpReader* r) {
     uint16_t v = fp_r_u8(r);
     v |= (uint16_t)fp_r_u8(r) << 8;

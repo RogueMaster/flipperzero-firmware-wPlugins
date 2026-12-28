@@ -6,10 +6,10 @@
 #pragma once
 #include <stdint.h>
 
-#define FMP_FONT_FIRST 32
-#define FMP_FONT_LAST 126
-#define FMP_FONT_W 5
-#define FMP_FONT_H 7
+#define FMP_FONT_FIRST   32
+#define FMP_FONT_LAST    126
+#define FMP_FONT_W       5
+#define FMP_FONT_H       7
 #define FMP_FONT_ADVANCE 6
 
 static const uint8_t FMP_FONT[95][7] = {

@@ -8,13 +8,15 @@ import tempfile
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location("fps_host", ROOT / "tools/flipperpass_usb_input.py")
+spec = importlib.util.spec_from_file_location(
+    "fps_host", ROOT / "tools/flipperpass_usb_input.py"
+)
 host = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(host)
 
 # Model the existing fp_crypto API with an independent, real AES-GCM/HKDF
 # implementation on the host. This does not test the Flipper HAL.
-BRIDGE = r'''
+BRIDGE = r"""
 #include "app/fp_import_protocol.h"
 #include "crypto/fp_crypto.h"
 #include "core/fp_memory.h"
@@ -81,8 +83,7 @@ int bridge_wiped(FpImportSession* s) {
            !memcmp(s->frame,frame,sizeof(frame)) && !memcmp(s->code,code,sizeof(code)) &&
            s->consumed && !s->length;
 }
-'''
-
+"""
 
 
 class SecureImportTests(unittest.TestCase):
@@ -93,10 +94,26 @@ class SecureImportTests(unittest.TestCase):
         bridge = temp / "bridge.c"
         bridge.write_text(BRIDGE)
         lib = temp / "bridge.so"
-        subprocess.run(["cc", "-std=c11", "-Wall", "-Wextra", "-Werror",
-                        "-shared", "-fPIC", "-I", str(ROOT), str(bridge),
-                        str(ROOT / "app/fp_import_protocol.c"), str(ROOT / "core/fp_memory.c"),
-                        "-lcrypto", "-o", str(lib)], check=True)
+        subprocess.run(
+            [
+                "cc",
+                "-std=c11",
+                "-Wall",
+                "-Wextra",
+                "-Werror",
+                "-shared",
+                "-fPIC",
+                "-I",
+                str(ROOT),
+                str(bridge),
+                str(ROOT / "app/fp_import_protocol.c"),
+                str(ROOT / "core/fp_memory.c"),
+                "-lcrypto",
+                "-o",
+                str(lib),
+            ],
+            check=True,
+        )
         cls.c = C.CDLL(str(lib))
         cls.c.bridge_begin.argtypes = [C.c_int]
         cls.c.bridge_begin.restype = C.c_void_p
@@ -132,33 +149,44 @@ class SecureImportTests(unittest.TestCase):
     def test_complete_record(self):
         session, secret, sid = self.session(host.MODE_RECORD)
         fields = ("GitHub", "dummy@example.test", "Fake!Test#Password", "example.test")
-        frame = host.make_frame(secret, sid, host.MODE_RECORD, host.record_payload(*fields))
+        frame = host.make_frame(
+            secret, sid, host.MODE_RECORD, host.record_payload(*fields)
+        )
         self.assertNotIn(fields[2].encode(), frame)
         self.assertEqual(self.send(session, frame), 0)
-        self.assertEqual([self.c.bridge_field(session, i).decode() for i in range(4)], list(fields))
+        self.assertEqual(
+            [self.c.bridge_field(session, i).decode() for i in range(4)], list(fields)
+        )
         self.assertTrue(self.c.bridge_safe_defaults(session))
         self.assertTrue(self.c.bridge_wiped(session))
         self.assertNotEqual(self.send(session, frame), 0)  # consumed
 
     def test_maximum_lengths_and_empty_optional_fields(self):
-        for fields in (("x"*32, "u"*48, "p"*64, "d"*48), ("x", "", "p", "")):
+        for fields in (("x" * 32, "u" * 48, "p" * 64, "d" * 48), ("x", "", "p", "")):
             session, secret, sid = self.session(host.MODE_RECORD)
-            frame = host.make_frame(secret, sid, host.MODE_RECORD, host.record_payload(*fields))
+            frame = host.make_frame(
+                secret, sid, host.MODE_RECORD, host.record_payload(*fields)
+            )
             self.assertEqual(self.send(session, frame), 0)
-            self.assertEqual([self.c.bridge_field(session,i).decode() for i in range(4)], list(fields))
+            self.assertEqual(
+                [self.c.bridge_field(session, i).decode() for i in range(4)],
+                list(fields),
+            )
 
     def test_password_only(self):
         session, secret, sid = self.session(host.MODE_PASSWORD)
-        frame = host.make_frame(secret, sid, host.MODE_PASSWORD, b"x"*64)
+        frame = host.make_frame(secret, sid, host.MODE_PASSWORD, b"x" * 64)
         self.assertEqual(self.send(session, frame), 0)
-        self.assertEqual(self.c.bridge_field(session, 2), b"x"*64)
+        self.assertEqual(self.c.bridge_field(session, 2), b"x" * 64)
         self.assertEqual(self.c.bridge_field(session, 0), b"")
 
     def test_tampering(self):
         # Flip each byte including version, mode, session ID, nonce, ciphertext and tag.
         for offset in range(36 + 12 + 16):
             session, secret, sid = self.session(host.MODE_PASSWORD)
-            frame = bytearray(host.make_frame(secret, sid, host.MODE_PASSWORD, b"example-pass"))
+            frame = bytearray(
+                host.make_frame(secret, sid, host.MODE_PASSWORD, b"example-pass")
+            )
             frame[offset] ^= 1
             self.assertNotEqual(self.send(session, bytes(frame)), 0, f"offset {offset}")
             self.assertTrue(self.c.bridge_wiped(session))
@@ -167,11 +195,18 @@ class SecureImportTests(unittest.TestCase):
     def test_wrong_secret(self):
         session, secret, sid = self.session(host.MODE_PASSWORD)
         wrong = bytes([secret[0] ^ 1]) + secret[1:]
-        self.assertNotEqual(self.send(session, host.make_frame(wrong, sid, host.MODE_PASSWORD, b"test")), 0)
+        self.assertNotEqual(
+            self.send(
+                session, host.make_frame(wrong, sid, host.MODE_PASSWORD, b"test")
+            ),
+            0,
+        )
 
     def test_replay_new_session(self):
         old, secret, sid = self.session(host.MODE_RECORD)
-        frame = host.make_frame(secret, sid, host.MODE_RECORD, host.record_payload("x", "", "p", ""))
+        frame = host.make_frame(
+            secret, sid, host.MODE_RECORD, host.record_payload("x", "", "p", "")
+        )
         self.assertEqual(self.send(old, frame), 0)
         new, _, _ = self.session(host.MODE_RECORD)
         self.assertNotEqual(self.send(new, frame), 0)
@@ -186,22 +221,45 @@ class SecureImportTests(unittest.TestCase):
         self.assertNotEqual(self.send(session, frame + b"x"), 0)
 
     def test_invalid_authenticated_payloads(self):
-        for payload in (b"\x00\x00\x01\x00px", b"\x01\x00\x00\x00px",
-                        b"\x01\x00\x01\x00x\x00", b"\x01\x00\x01\x00xyz",
-                        b"\x21\x00\x01\x00xx", b"\x01\x00\x01\x00x\xff"):
+        for payload in (
+            b"\x00\x00\x01\x00px",
+            b"\x01\x00\x00\x00px",
+            b"\x01\x00\x01\x00x\x00",
+            b"\x01\x00\x01\x00xyz",
+            b"\x21\x00\x01\x00xx",
+            b"\x01\x00\x01\x00x\xff",
+        ):
             session, secret, sid = self.session(host.MODE_RECORD)
-            self.assertNotEqual(self.send(session, host.make_frame(secret, sid, host.MODE_RECORD, payload)), 0)
+            self.assertNotEqual(
+                self.send(
+                    session, host.make_frame(secret, sid, host.MODE_RECORD, payload)
+                ),
+                0,
+            )
             self.assertEqual(self.c.bridge_field(session, 2), b"")
         session, secret, sid = self.session(host.MODE_PASSWORD)
-        self.assertNotEqual(self.send(session, host.make_frame(secret, sid, host.MODE_PASSWORD, b"a\x00b")), 0)
+        self.assertNotEqual(
+            self.send(
+                session, host.make_frame(secret, sid, host.MODE_PASSWORD, b"a\x00b")
+            ),
+            0,
+        )
 
     def test_mode_mismatch(self):
         session, secret, sid = self.session(host.MODE_RECORD)
-        self.assertNotEqual(self.send(session, host.make_frame(secret, sid, host.MODE_PASSWORD, b"x")), 0)
+        self.assertNotEqual(
+            self.send(session, host.make_frame(secret, sid, host.MODE_PASSWORD, b"x")),
+            0,
+        )
 
     def test_client_limits(self):
-        for fields in (("", "", "p", ""), ("x", "", "", ""),
-                       ("x"*33, "", "p", ""), ("x", "", "p"*65, ""), ("x", "", "\n", "")):
+        for fields in (
+            ("", "", "p", ""),
+            ("x", "", "", ""),
+            ("x" * 33, "", "p", ""),
+            ("x", "", "p" * 65, ""),
+            ("x", "", "\n", ""),
+        ):
             with self.assertRaises((ValueError, UnicodeEncodeError)):
                 host.record_payload(*fields)
 

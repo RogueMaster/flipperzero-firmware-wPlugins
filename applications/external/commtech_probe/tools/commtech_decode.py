@@ -30,13 +30,16 @@ def load_chip(path):
     if start is None or len(d) <= start:
         sys.exit(f"{path} isn't a saved chip")
     nbits = int.from_bytes(d[4:6], "little")
-    if len(d) != start + (nbits + 7) // 8 or zlib.crc32(d[16:], zlib.crc32(d[:8])) != int.from_bytes(d[8:12], "little"):
+    if len(d) != start + (nbits + 7) // 8 or zlib.crc32(
+        d[16:], zlib.crc32(d[:8])
+    ) != int.from_bytes(d[8:12], "little"):
         sys.exit(f"{path} is damaged")
     return np.unpackbits(np.frombuffer(d[start:], np.uint8), bitorder="little")[:nbits]
 
 
 class BitList:
     """Reads fields MSB-first from a bit sequence in wire order (works with d6_lpc.parse_frames)."""
+
     def __init__(self, bits, start):
         self.bits, self.pos = bits, start
 
@@ -44,7 +47,7 @@ class BitList:
         if self.pos + n > len(self.bits):
             raise EOFError
         v = 0
-        for b in self.bits[self.pos: self.pos + n]:
+        for b in self.bits[self.pos : self.pos + n]:
             v = (v << 1) | int(b)
         self.pos += n
         return v
@@ -61,13 +64,16 @@ def phrase_score(frames):
     return dp + 3 * de
 
 
-SMOOTH_RUN = 7  # voiced frames in a row that must change pitch gradually where speech starts
+SMOOTH_RUN = (
+    7  # voiced frames in a row that must change pitch gradually where speech starts
+)
 SCORE_MAX = 35.0  # loose: Qui-Gon's deep voice scores 11-21; random data scores ~40+
 
 
 def _speech_starts_here(bits, x, tab):
     """True if parsing from bit x gives speech right away: the first frame is voiced and the next
-    SMOOTH_RUN voiced frames (unvoiced ones may sit between) each change pitch by <= 10 codes."""
+    SMOOTH_RUN voiced frames (unvoiced ones may sit between) each change pitch by <= 10 codes.
+    """
     br, v = BitList(bits, x), []
     for i in range(16):
         try:
@@ -89,7 +95,8 @@ def phrases(bits, tab, min_frames=20):
     """Find each phrase by where its speech begins.
     Each CommTech phrase opens with a stretch of non-speech data (2 to ~50 frames when parsed as
     D6; the real reader doesn't play it), so the search scans forward bit by bit for a position
-    where smooth speech starts, then parses to the stop frame. Returns (start, end, frames, score)."""
+    where smooth speech starts, then parses to the stop frame. Returns (start, end, frames, score).
+    """
     s, out = 0, []
     while s < len(bits) - 60:
         hit = None
@@ -123,8 +130,13 @@ def main():
     print(f"{len(bits)} bits")
     allfr = []
     for i, (st, e, fr, sc) in enumerate(phrases(bits, tab), 1):
-        kinds = {k: sum(f["kind"] == k for f in fr) for k in ("voiced", "unvoiced", "repeat", "silent")}
-        print(f"phrase {i}: bits {st}-{e}, {len(fr)} frames ({len(fr) * 200 / RATE:.2f} s), score {sc:.1f}, {kinds}")
+        kinds = {
+            k: sum(f["kind"] == k for f in fr)
+            for k in ("voiced", "unvoiced", "repeat", "silent")
+        }
+        print(
+            f"phrase {i}: bits {st}-{e}, {len(fr)} frames ({len(fr) * 200 / RATE:.2f} s), score {sc:.1f}, {kinds}"
+        )
         write_wav(f"{prefix}_phrase{i}.wav", synth(fr), RATE)
         allfr += fr[:-1] + [dict(kind="silent")] * 12
     if allfr:
