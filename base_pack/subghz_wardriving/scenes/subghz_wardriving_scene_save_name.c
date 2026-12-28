@@ -124,10 +124,15 @@ bool subghz_scene_save_name_on_event(void* context, SceneManagerEvent event) {
                     //         SubGhzSceneSetType,
                     //         SubGhzCustomEventManagerNoSet);
                     // } else {
+                    // Also reached from Saved, with a long Back on the "Saved" popup after a
+                    // rename. The list is empty there, the signal is the loaded one
                     subghz_save_protocol_to_file(
                         subghz,
-                        subghz_wardriving_history_get_raw_data(
-                            subghz->history, subghz->idx_menu_chosen),
+                        scene_manager_has_previous_scene(
+                            subghz->scene_manager, SubGhzSceneSavedMenu) ?
+                            subghz_wardriving_txrx_get_fff_data(subghz->txrx) :
+                            subghz_wardriving_history_get_raw_data(
+                                subghz->history, subghz->idx_menu_chosen),
                         furi_string_get_cstr(subghz->file_path));
                     // }
                 }

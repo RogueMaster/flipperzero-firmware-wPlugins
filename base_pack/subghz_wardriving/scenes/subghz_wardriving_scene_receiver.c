@@ -134,7 +134,8 @@ static void subghz_scene_add_to_history_callback(
     SubGhz* subghz = context;
 
     // The check can be moved to /lib/subghz/receiver.c, but may result in false positives
-    if((decoder_base->protocol->flag & subghz->ignore_filter) == 0) {
+    if(!subghz->last_settings->ignore_list_on ||
+       !subghz_ignore_list_get(subghz->ignore_list, decoder_base->protocol)) {
         SubGhzHistory* history = subghz->history;
         FuriString* item_name = furi_string_alloc();
         FuriString* item_time = furi_string_alloc();
@@ -248,12 +249,14 @@ static void subghz_scene_add_to_history_callback(
                 }
             }
             subghz_rx_key_state_set(subghz, SubGhzRxKeyStateAddKey);
-        } else if(
-            !subghz->last_settings->delete_old_signals &&
-            subghz_wardriving_history_full(history, type)) {
+        } else if(subghz_wardriving_history_full(history, type)) {
             // The bar is only redrawn after a signal lands, so warn from here too. Every
-            // refused signal buzzes, not just the first, so a full history is felt
-            subghz->state_notifications = SubGhzNotificationStateIDLE;
+            // refused signal buzzes, not just the first, so a full history is felt. Still full
+            // with old signals being deleted means that did not free enough, but the next
+            // signal may well fit, so the LED keeps blinking
+            if(!subghz->last_settings->delete_old_signals) {
+                subghz->state_notifications = SubGhzNotificationStateIDLE;
+            }
             subghz_scene_receiver_update_statusbar(subghz);
             notification_message(subghz->notifications, &sequence_error);
         }
@@ -262,6 +265,11 @@ static void subghz_scene_add_to_history_callback(
         furi_string_free(item_time);
     } else {
         FURI_LOG_D(TAG, "%s protocol ignored", decoder_base->protocol->name);
+        // Bin RAW is recording the same signal and would list it, or repeat it. Only that
+        // decoder is reset, the others may be halfway through a signal that is not ignored
+        SubGhzProtocolDecoderBase* bin_raw =
+            subghz_receiver_search_decoder_base_by_name(receiver, SUBGHZ_PROTOCOL_BIN_RAW_NAME);
+        if(bin_raw) bin_raw->protocol->decoder->reset(bin_raw);
     }
 }
 
@@ -285,7 +293,6 @@ void subghz_scene_receiver_on_enter(void* context) {
 
         subghz->filter = subghz->last_settings->filter;
         subghz_wardriving_txrx_receiver_set_filter(subghz->txrx, subghz->filter);
-        subghz->ignore_filter = subghz->last_settings->ignore_filter;
         subghz->tx_power = subghz->last_settings->tx_power;
 
         subghz_wardriving_history_reset(history);
@@ -318,12 +325,8 @@ void subghz_scene_receiver_on_enter(void* context) {
     subghz_wardriving_txrx_set_rx_callback(
         subghz->txrx, subghz_scene_add_to_history_callback, subghz);
 
-    // A full history is not receiving, so nothing should blink until it has room
-    if(!subghz->history_full) {
-        subghz->state_notifications = SubGhzNotificationStateRx;
-    } else {
-        subghz->state_notifications = SubGhzNotificationStateIDLE;
-    }
+    // The status bar below measures the history, and only then is it known to be full
+    subghz->state_notifications = SubGhzNotificationStateRx;
 
     // Check if hopping was enabled
     if(subghz->last_settings->enable_hopping) {
@@ -366,6 +369,8 @@ void subghz_scene_receiver_on_enter(void* context) {
         subghz->txrx, SUBGHZ_PROTOCOL_BIN_RAW_NAME));
 
     subghz_scene_receiver_update_statusbar(subghz);
+    // A full history is not receiving, so nothing should blink until it has room
+    if(subghz->history_full) subghz->state_notifications = SubGhzNotificationStateIDLE;
 
     subghz_view_receiver_set_lock(subghz->subghz_receiver, subghz_is_locked(subghz));
 
@@ -495,6 +500,7 @@ bool subghz_scene_receiver_on_event(void* context, SceneManagerEvent event) {
 
             if(subghz_wardriving_txrx_tx_start(subghz->txrx, key_repeat_data) !=
                SubGhzTxRxStartTxStateOk) {
+                notification_message(subghz->notifications, &sequence_error);
                 view_dispatcher_send_custom_event(
                     subghz->view_dispatcher, SubGhzCustomEventViewRepeaterStop);
             } else {
@@ -529,6 +535,7 @@ bool subghz_scene_receiver_on_event(void* context, SceneManagerEvent event) {
                        subghz->history,
                        subghz_view_receiver_get_idx_menu(subghz->subghz_receiver))) !=
                SubGhzTxRxStartTxStateOk) {
+                notification_message(subghz->notifications, &sequence_error);
                 view_dispatcher_send_custom_event(
                     subghz->view_dispatcher, SubGhzCustomEventViewReceiverOKRelease);
             } else {
