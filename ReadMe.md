@@ -325,6 +325,7 @@ The Flipper and its community wouldn't be as rich as it is without your contribu
 | AC Detector | ![IR Badge] | [by xMasterX](https://github.com/xMasterX/flipper_ac) | Identifies which AC protocol a remote speaks | ![None Badge] |
 | Cross Remote | ![IR Badge] | [by leedave](https://github.com/leedave/flipper-zero-cross-remote) | One-click macro remote: sends multiple IR/Sub-GHz commands | ![None Badge] |
 | IR RAW Edit | ![IR Badge] | [by Lechnio](https://github.com/Lechnio/IR-RAW-Edit) | Trim, cut, undo and merge saved .ir signals, normalize jitter, decode the selection and save it as raw or parsed | [![Author Badge]](https://lab.flipper.net/apps/ir_raw_edit) |
+| Smart IR Remote | ![IR Badge] | [by bcanata](https://github.com/bcanata/flipper-smart-ir-remote) | Universal IR remote (TV, audio, projector, set-top box, fan/heater) - scan by code family, identify, save full .ir remote, optional BLE phone app | ![None Badge] |
 | BPM Tapper | ![Media Badge] | [by panki27](https://github.com/panki27/bpm-tapper) |  | [![UFW Badge]](https://lab.flipper.net/apps/bpm_tapper) |
 | Flizzer Tracker | ![Media Badge] | [by LTVA1](https://github.com/LTVA1/flizzer_tracker) |  | [![Author Badge]](https://lab.flipper.net/apps/flizzer_tracker) |
 | Music Beeper | ![Media Badge] | [by qqMajiKpp / Haseo](https://github.com/qqmajikpp/) |  | ![None Badge] |
@@ -389,11 +390,12 @@ The Flipper and its community wouldn't be as rich as it is without your contribu
 | SubGhz Playlist Creator | ![SubGhz Badge] | [by coolerUA](https://github.com/coolerUA/Sub-Ghz-Playlist-Creator) |  | ![None Badge] |
 | Sub Duplicate Finder | ![SubGhz Badge] | [by Endika](https://github.com/Endika/flipper-sub-dup) |  | [![Author Badge]](https://lab.flipper.net/apps/sub_dup_finder) |
 | Allstar Firefly 318ALD31K | ![SubGhz Badge] | [by jlaughter](https://github.com/jlaughter/flipper-allstar-firefly) |  | ![None Badge] |
-| wM-Buster| ![SubGhz Badge] | [by i12bp8](https://github.com/i12bp8/wmbuster) | EU wM-Bus listener | ![None Badge] |
+| wM-Buster | ![SubGhz Badge] | [by navysuntum](https://github.com/navysuntum/wmbuster) | EU wM-Bus listener - T1/C1/S1, software AES-128 mode 5/7 + ELL, meter finder, CSV export | ![None Badge] |
 | FM TX | ![SubGhz Badge] | [by yo3gnd](https://github.com/yo3gnd/fmtx) | Experimental MP3 audio over CC1101 FM | [![Author Badge]](https://lab.flipper.net/apps/fmtx) |
 | TPMS Bridge | ![SubGhz Badge] | [by VishovVladimir](https://github.com/VishovVladimir/flipper-zero-tpms) | Reads TPMS tyre-pressure sensors | [![Author Badge]](https://lab.flipper.net/apps/tpms_bridge) |
 | Telecrane Control | ![SubGhz Badge] | [by nmatt0](https://github.com/nmatt0/telecrane-contol) | Telecrane-style 2FSK crane remotes - saved remotes, hold-to-send buttons and a channel sniffer. (+ ext CC1101 module support, memory fixes so it loads and sniffs, validated serial entry by @xMasterX) | ![None Badge] |
 | Sub-GHz Editor | ![SubGhz Badge] | [by vazgen3201](https://github.com/vazgen3201/flipper-subghz-editor) | Edit frequency preset, custom frequency and hex key code of saved .sub files, overwrite in place or save as a copy | [![Author Badge]](https://lab.flipper.net/apps/subghz_editor) |
+| TPMS Editor | ![SubGhz Badge] | [by teiksef](https://github.com/teiksef/TPMS-Editor-TxF) | Read, save, edit and resend automotive TPMS sensor data + 125 kHz LF relearn trigger (EL-50448/EL-50449) (+ Sub-GHz RSSI bar, status layout & BSS heap fixes) | ![None Badge] |
 | Analog Clock | ![Tools Badge] | [by scrolltex](https://github.com/scrolltex/flipper_analog_clock) |  | [![UFW Badge]](https://lab.flipper.net/apps/analog_clock) |
 | Brainfuck interpreter | ![Tools Badge] | [by nymda](https://github.com/nymda/FlipperZeroBrainfuck) |  | [![UFW Badge]](https://lab.flipper.net/apps/brainfuck) |
 | Ceasar Cipher | ![Tools Badge] | [by panki27](https://github.com/panki27/caesar-cipher) |  | [![UFW Badge]](https://lab.flipper.net/apps/caesar_cipher) |
@@ -436,6 +438,7 @@ The Flipper and its community wouldn't be as rich as it is without your contribu
 | Pulse BPM | ![Tools Badge] | [by alaviation](https://github.com/alaviation/flipper-pulse) | tap along a pulse to measure heart rate, locks the reading after 20s | [![Author Badge]](https://lab.flipper.net/apps/pulse_bpm) |
 | Telemeter | ![Tools Badge] | [by alaviation](https://github.com/alaviation/flipper-telemeter) | distance to a storm or a cannon from the flash-to-bang delay | [![Author Badge]](https://lab.flipper.net/apps/telemetro) |
 | FZReader | ![Tools Badge] | [by Leptopt1los](https://github.com/Leptopt1los/fzreader) | EPUB book reader - Cyrillic and Latin, adjustable font size, chapter/page jump, saves and restores the reading position | [![Author Badge]](https://lab.flipper.net/apps/fzreader) |
+| Agent Bridge | ![Tools Badge] | [by nikheal25](https://github.com/nikheal25/flipper-agent-bridge) | Monitor AI coding agent sessions (Claude Code, Cursor, pi) and approve/deny permissions over Bluetooth (requires host companion) | ![None Badge] |
 | USB HID Autofire | ![USB Badge] | [by pbek](https://github.com/pbek/usb_hid_autofire) |  | [![UFW Badge]](https://lab.flipper.net/apps/usb_hid_autofire) |
 | USB Consumer Control | ![USB Badge] | [by WithSecureLabs](https://github.com/WithSecureLabs/usb-consumer-control/tree/main) |  | ![None Badge] |
 | HID File Transfer | ![USB Badge] | [by Kavakuo](https://github.com/Kavakuo/HID-File-Transfer) | Get client app in [original repo](https://github.com/Kavakuo/HID-File-Transfer) | ![None Badge] |

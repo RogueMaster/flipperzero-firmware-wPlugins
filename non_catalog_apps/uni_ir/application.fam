@@ -1,0 +1,17 @@
+App(
+    appid="uni_ir",
+    name="Smart IR Remote",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="uni_ir_app",
+    requires=["gui", "storage", "notification", "bt"],
+    stack_size=4 * 1024,
+    fap_category="Infrared",
+    fap_version="0.15",
+    fap_icon="uni_ir.png",
+    fap_file_assets="files",
+    fap_icon_assets="images",
+    sources=["uni_ir.c", "uir_db.c", "uir_kod.c", "uir_proto.c", "uir_ble.c"],
+    fap_author="bcanata",
+    fap_weburl="https://github.com/bcanata/flipper-smart-ir-remote",
+    fap_description="Smart universal IR remote (TV, audio, projector, set-top box): scan by code family, identify, save the full remote",
+)
