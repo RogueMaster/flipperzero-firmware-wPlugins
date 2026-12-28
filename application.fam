@@ -11,7 +11,7 @@ App(
     fap_icon="icon.png",
     fap_category="Tools",
     fap_icon_assets="assets",
-    fap_description="@README.md",
+    fap_description="A Flipper Zero app for measuring key bitting patterns.",
     fap_version="1.6",
     fap_author="Torron"
 )
