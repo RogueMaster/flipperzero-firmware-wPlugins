@@ -1,0 +1,22 @@
+App(
+    appid="brightwake",
+    name="Brightwake",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="brightwake_app",
+    sources=[
+        "brightwake.c",
+        "galaxy.c",
+        "flight.c",
+        "traffic.c",
+        "screens.c",
+        "view.c",
+        "ui.c",
+    ],
+    stack_size=6 * 1024,
+    fap_icon="icon.png",
+    fap_category="Games",
+    fap_author="Dusk Engineering",
+    fap_weburl="https://github.com/DuskEngServices/brightwake-flipper",
+    fap_version="1.0",
+    fap_description="Trade, haul, mine and fight across 64 star systems in a small ship of your own, in 3D.",
+)

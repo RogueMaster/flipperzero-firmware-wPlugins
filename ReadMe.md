@@ -392,6 +392,10 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [TPMS Editor v4.5.5 display and memory fixes (By teiksef & Unleashed)](https://github.com/xMasterX/all-the-plugins/commit/80363f5)
 - Updated: [wM-Buster v1.15.2 (By navysuntum)](https://github.com/navysuntum/wmbuster)
 - Added: [Agent Bridge v1.0 (By nikheal25)](https://github.com/nikheal25/flipper-agent-bridge) `Req: Host companion`
+- Added: [Brightwake v1.0 (By Dusk Engineering)](https://github.com/flipperdevices/flipper-application-catalog/pull/1538)
+- Added: [CEPT Guide v1.5 (By adoeller)](https://github.com/flipperdevices/flipper-application-catalog/pull/1540)
+- Added: [NFC Sniff v1.0 (By Torron)](https://github.com/flipperdevices/flipper-application-catalog/pull/1537)
+- Added: [70cm Funkalarm v1.6 (By adoeller)](https://github.com/flipperdevices/flipper-application-catalog/pull/1539)
 
 <a name="release"></a>
 
@@ -527,6 +531,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Bomberfox v1.0 (By ashleyhuxley)](https://github.com/ashleyhuxley/bomber) | `Games` |
 | [Bounce v1.0 (By Tom Varghese)](https://github.com/tomxposed/flipper-bounce) | `Games` |
 | [Brainy v1.1 (By deya-eldeen)](https://github.com/deya-eldeen/flipperzero-brainy) | `Games` |
+| [Brightwake v1.0 (By Dusk Engineering)](https://github.com/DuskEngServices/brightwake-flipper) - 3D space trading and combat | `Games` |
 | [BzzBzz v0.3 (By ikiruneo)](https://github.com/ikiruneo/BzzBzz) | `Games` |
 | [CarJacker v1.0 (By RocketGod-git)](https://github.com/RocketGod-git/Flipper-Zero-CarJacker) | `Games` |
 | [Catacombs Of The Damned! v4.0 (By apfxtech)](https://github.com/apfxtech/FlipperCatacombs) | `Games` |
@@ -744,6 +749,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | --- | --- |
 | [24Cxx Programmer v2.1 (By kamylwnb)](https://github.com/kamylwnb/24cxxprog) | `GPIO` |
 | [5Ghost Wifi Lab v3.0 (By pingequalab)](https://github.com/pingequalab/5ghost-wifi-lab) `Req: BW15` | `GPIO` |
+| [70cm Funkalarm v1.6 (By adoeller)](https://github.com/adoeller/flipper-70cm-alarm) - 70cm and analog PMR446 receive-only activity alarm | `Sub-GHz` |
 | [A/C Master v0.3 (By Enlighten Tech)](https://github.com/gbhobbytech/flipper-ac-multi-remote) | `Infrared/AC` |
 | [AC Detector v1.1 (By xMasterX)](https://github.com/xMasterX/all-the-plugins) | `Infrared` |
 | [AC Fujitsu General Remote v1.0 (By j-stud-res)](https://github.com/j-stud-res/flipper-ac-fujitsu-general-remote) | `Infrared/AC` |
@@ -845,6 +851,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [CCID Emu v1.0 (By kidbomb)](https://github.com/kidbomb/flipper-ccid-app) | `USB` |
 | [CCID Emulator v1.1 (By barkandbite)](https://github.com/barkandbite/flipper_suite) | `USB` |
 | [CEPAS Reader v1.1 (By smolbun)](https://github.com/smolbun/flipper-cepas) | `NFC` |
+| [CEPT Guide v1.5 (By adoeller)](https://github.com/adoeller/flipper-cept_guide) - Offline amateur-radio band plans and guest-operation reference `Req: User-generated CEPT database` | `Tools` |
 | [Cerberus v1.1 (By at0m-b0mb)](https://github.com/at0m-b0mb/flipper-cerberus) - Passive Sub-GHz anomaly monitor | `Sub-GHz` |
 | [CFS Tag Writer v1.0 (By pwschattenberg)](https://github.com/pwschattenberg/cfs-tag-writer) | `NFC` |
 | [CFS Tag Writer+ v1.5 (By BaniMun)](https://github.com/BaniMun/cfs-tag-writer) | `NFC` |
@@ -1266,6 +1273,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [NFC QR Presenter v1.1 (By RogerF5-Security)](https://github.com/RogerF5-Security/NFC_QR_Presenter) | `NFC` |
 | [NFC Relay v0.2 (By leommxj)](https://github.com/leommxj/nfc_relay) | `NFC` |
 | [NFC Seader v5.0 (By bettse)](https://github.com/bettse/seader) - HID credential reader | `NFC` |
+| [NFC Sniff v1.0 (By Torron)](https://github.com/zinongli/NFC_Sniff) - Passive NFC protocol analyzer | `NFC` |
 | [NFC Sniffer v0.3 (By kdiller713)](https://github.com/kdiller713/public-FlipperApps/tree/main/nfc_sniffer) | `NFC` |
 | [NFC Stock Manager v0.1.9 (By Endika)](https://github.com/Endika/flipper-nfc-stock) | `NFC` |
 | [NFC Tools v1.3 (By wakdev)](https://github.com/wakdev/nfctools-fz) | `NFC` |

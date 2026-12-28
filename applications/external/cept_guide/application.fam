@@ -1,0 +1,14 @@
+App(
+    appid="cept_guide",
+    name="CEPT Guide",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="cept_guide_main",
+    sources=["*.c"],
+    stack_size=6 * 1024,
+    fap_icon="cept_guide.png",
+    fap_category="Tools",
+    fap_author="adoeller",
+    fap_weburl="https://github.com/adoeller/flipper-cept_guide",
+    fap_version="1.5",
+    fap_description="Offline CEPT band plans and guest operating information.",
+)

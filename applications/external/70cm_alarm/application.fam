@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: GPL-3.0-only
+App(
+    appid="70cm_alarm",
+    name="70cm Funkalarm",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="radio_alarm_app",
+    targets=["f7"],
+    sources=["main.c", "alarm.c"],
+    stack_size=4 * 1024,
+    fap_icon="radio_alarm.png",
+    fap_category="Sub-GHz",
+    fap_author="adoeller",
+    fap_weburl="https://github.com/adoeller/flipper-70cm-alarm",
+    fap_version="1.6",
+    fap_description="70 cm and analog PMR446 activity alarm with channel hopping, LED, and vibration.",
+)
