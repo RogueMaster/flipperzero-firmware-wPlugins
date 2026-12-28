@@ -10,6 +10,7 @@
 typedef enum {
     AmiToolGenerateRootMenuIndexByName,
     AmiToolGenerateRootMenuIndexByGames,
+    AmiToolGenerateRootMenuIndexPinned,
 } AmiToolGenerateRootMenuIndex;
 
 typedef bool (*AmiToolGenerateLineCallback)(void* context, size_t index, FuriString* line);
@@ -38,6 +39,8 @@ static void ami_tool_scene_generate_show_amiibo_menu(AmiToolApp* app, size_t gam
 static bool ami_tool_scene_generate_show_cached_amiibo_menu(AmiToolApp* app);
 static void ami_tool_scene_generate_change_page(AmiToolApp* app, int direction);
 static void ami_tool_scene_generate_show_name_menu(AmiToolApp* app);
+static void ami_tool_scene_generate_show_pinned_menu(AmiToolApp* app);
+static bool ami_tool_scene_generate_load_pinned_page(AmiToolApp* app);
 static void ami_tool_scene_generate_show_amiibo_placeholder(AmiToolApp* app, size_t amiibo_index);
 static void ami_tool_scene_generate_clear_selected_game(AmiToolApp* app);
 static int8_t ami_tool_scene_generate_hex_value(char ch);
@@ -232,6 +235,12 @@ static bool ami_tool_scene_generate_find_game_callback(
 static void ami_tool_scene_generate_show_root_menu(AmiToolApp* app) {
     submenu_reset(app->submenu);
     submenu_set_header(app->submenu, "Generate Amiibo");
+    submenu_add_item(
+        app->submenu,
+        "Pinned Amiibo",
+        AmiToolGenerateRootMenuIndexPinned,
+        ami_tool_scene_generate_submenu_callback,
+        app);
     submenu_add_item(
         app->submenu,
         "Select by Name",
@@ -538,22 +547,49 @@ static bool ami_tool_scene_generate_load_game_page(AmiToolApp* app) {
     return true;
 }
 
+static bool ami_tool_scene_generate_load_pinned_page(AmiToolApp* app) {
+    /* Pins are capped at one page, so the whole list always fits. */
+    app->generate_page_entry_count = 0;
+    app->generate_amiibo_count = 0;
+
+    size_t count = 0;
+    if(!ami_tool_pins_load(
+           app, app->generate_page_ids, AMI_TOOL_GENERATE_MAX_AMIIBO_PAGE_ITEMS, &count)) {
+        return false;
+    }
+
+    for(size_t i = 0; i < count; i++) {
+        furi_string_reset(app->generate_page_names[i]);
+    }
+    app->generate_page_entry_count = count;
+    app->generate_amiibo_count = count;
+    if(count == 0) {
+        return false;
+    }
+
+    ami_tool_scene_generate_fill_page_names(app);
+    return true;
+}
+
+static bool ami_tool_scene_generate_load_source_page(AmiToolApp* app) {
+    switch(app->generate_list_source) {
+    case AmiToolGenerateListSourceName:
+        return ami_tool_scene_generate_load_name_page(app);
+    case AmiToolGenerateListSourceGame:
+        return ami_tool_scene_generate_load_game_page(app);
+    case AmiToolGenerateListSourcePinned:
+        return ami_tool_scene_generate_load_pinned_page(app);
+    default:
+        return false;
+    }
+}
+
 static bool ami_tool_scene_generate_load_page_entries(AmiToolApp* app) {
     if(!app) {
         return false;
     }
 
-    bool ok = false;
-    switch(app->generate_list_source) {
-    case AmiToolGenerateListSourceName:
-        ok = ami_tool_scene_generate_load_name_page(app);
-        break;
-    case AmiToolGenerateListSourceGame:
-        ok = ami_tool_scene_generate_load_game_page(app);
-        break;
-    default:
-        return false;
-    }
+    bool ok = ami_tool_scene_generate_load_source_page(app);
 
     if(!ok) {
         return false;
@@ -568,11 +604,7 @@ static bool ami_tool_scene_generate_load_page_entries(AmiToolApp* app) {
     if(app->generate_page_offset >= app->generate_amiibo_count) {
         size_t max_page = (app->generate_amiibo_count - 1) / page_size;
         app->generate_page_offset = max_page * page_size;
-        if(app->generate_list_source == AmiToolGenerateListSourceName) {
-            ok = ami_tool_scene_generate_load_name_page(app);
-        } else {
-            ok = ami_tool_scene_generate_load_game_page(app);
-        }
+        ok = ami_tool_scene_generate_load_source_page(app);
     }
 
     return ok;
@@ -589,6 +621,22 @@ static void ami_tool_scene_generate_show_name_menu(AmiToolApp* app) {
         furi_string_set(
             app->text_box_store,
             "No Amiibo names available.\n\nUpdate amiibo_name.dat and try again.");
+        ami_tool_scene_generate_commit_text_view(
+            app, AmiToolGenerateStateMessage, AmiToolGenerateStateRootMenu);
+    }
+}
+
+static void ami_tool_scene_generate_show_pinned_menu(AmiToolApp* app) {
+    furi_string_set_str(app->generate_selected_game, "Pinned Amiibo");
+    app->generate_list_source = AmiToolGenerateListSourcePinned;
+    app->generate_page_offset = 0;
+    app->generate_selected_index = 0;
+    ami_tool_generate_clear_amiibo_cache(app);
+
+    if(!ami_tool_scene_generate_show_cached_amiibo_menu(app)) {
+        furi_string_set(
+            app->text_box_store,
+            "No pinned Amiibo yet.\n\nOpen an Amiibo, press OK for\nactions and choose Pin.");
         ami_tool_scene_generate_commit_text_view(
             app, AmiToolGenerateStateMessage, AmiToolGenerateStateRootMenu);
     }
@@ -1024,6 +1072,8 @@ static void ami_tool_scene_generate_submenu_callback(void* context, uint32_t ind
             ami_tool_scene_generate_show_name_menu(app);
         } else if(index == AmiToolGenerateRootMenuIndexByGames) {
             ami_tool_scene_generate_show_platform_menu(app);
+        } else if(index == AmiToolGenerateRootMenuIndexPinned) {
+            ami_tool_scene_generate_show_pinned_menu(app);
         }
         break;
     case AmiToolGenerateStatePlatformMenu:
@@ -1063,7 +1113,8 @@ static void ami_tool_scene_generate_return_to_state(AmiToolApp* app, AmiToolGene
         ami_tool_scene_generate_show_games_menu(app);
         break;
     case AmiToolGenerateStateAmiiboList:
-        if(app->generate_list_source == AmiToolGenerateListSourceName) {
+        if(app->generate_list_source == AmiToolGenerateListSourceName ||
+           app->generate_list_source == AmiToolGenerateListSourcePinned) {
             if(!ami_tool_scene_generate_show_cached_amiibo_menu(app)) {
                 ami_tool_scene_generate_show_root_menu(app);
             }
@@ -1131,6 +1182,9 @@ bool ami_tool_scene_generate_on_event(void* context, SceneManagerEvent event) {
                     "Unable to save Amiibo.\nGenerate or read one first\nand check storage access.");
             }
             return true;
+        case AmiToolEventInfoActionTogglePin:
+            ami_tool_info_toggle_pin(app);
+            return true;
         case AmiToolEventUsagePrevPage:
             ami_tool_info_navigate_usage(app, -1);
             return true;
@@ -1178,7 +1232,8 @@ bool ami_tool_scene_generate_on_event(void* context, SceneManagerEvent event) {
         ami_tool_scene_generate_show_platform_menu(app);
         return true;
     case AmiToolGenerateStateAmiiboList:
-        if(app->generate_list_source == AmiToolGenerateListSourceName) {
+        if(app->generate_list_source == AmiToolGenerateListSourceName ||
+           app->generate_list_source == AmiToolGenerateListSourcePinned) {
             ami_tool_scene_generate_show_root_menu(app);
         } else {
             ami_tool_scene_generate_show_games_menu(app);

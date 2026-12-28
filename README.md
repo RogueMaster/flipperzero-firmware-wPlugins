@@ -18,6 +18,7 @@ Designed as a general-purpose toolkit for Flipper Zero to work with NTAG215 figu
 - **Randomising the unique identifier (UID)**: Modify the UID of the loaded character data to a random valid value, allowing one tag to be used as multiple different tags.
 - **Emulating a blank tag**: Emulate a blank NTAG 215 tag that can be written into with other devices.
 - **Saving and loading character data files**: Store generated or read data files on the Flipper Zero's storage for later use.
+- **Pinning favourite characters**: Pin any character from its actions menu to reach it quickly from the "Pinned Amiibo" list in the generate menu.
 
 And other combinations of the above features.
 

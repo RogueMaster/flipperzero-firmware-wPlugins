@@ -21,6 +21,7 @@ typedef enum {
     AmiToolInfoActionMenuIndexChangeUid,
     AmiToolInfoActionMenuIndexWriteTag,
     AmiToolInfoActionMenuIndexSaveToStorage,
+    AmiToolInfoActionMenuIndexTogglePin,
 } AmiToolInfoActionMenuIndex;
 
 static void ami_tool_info_widget_callback(GuiButtonType result, InputType type, void* context);
@@ -1378,6 +1379,49 @@ bool ami_tool_info_save_to_storage(AmiToolApp* app) {
     return success;
 }
 
+void ami_tool_info_toggle_pin(AmiToolApp* app) {
+    furi_assert(app);
+
+    const char* id_hex = app->info_last_has_id ? app->info_last_id : NULL;
+    AmiToolPinResult result = ami_tool_pins_toggle(app, id_hex);
+
+    char message[128];
+    switch(result) {
+    case AmiToolPinResultPinned: {
+        FuriString* name = furi_string_alloc();
+        if(!ami_tool_info_get_name_for_id(app, id_hex, name) || furi_string_empty(name)) {
+            furi_string_set_str(name, "Amiibo");
+        }
+        snprintf(
+            message,
+            sizeof(message),
+            "Pinned %s.\nFind it in Generate >\nPinned Amiibo.",
+            furi_string_get_cstr(name));
+        furi_string_free(name);
+        break;
+    }
+    case AmiToolPinResultUnpinned:
+        snprintf(message, sizeof(message), "Removed from Pinned Amiibo.");
+        break;
+    case AmiToolPinResultFull:
+        snprintf(
+            message,
+            sizeof(message),
+            "Pinned list is full (%u).\nUnpin one first.",
+            (unsigned int)AMI_TOOL_PINS_MAX);
+        break;
+    case AmiToolPinResultInvalidId:
+        snprintf(message, sizeof(message), "No Amiibo ID available to pin.");
+        break;
+    case AmiToolPinResultError:
+    default:
+        snprintf(message, sizeof(message), "Unable to update pinned list.\nCheck storage access.");
+        break;
+    }
+
+    ami_tool_info_show_action_message(app, message);
+}
+
 static void ami_tool_info_actions_submenu_callback(void* context, uint32_t index) {
     AmiToolApp* app = context;
     AmiToolCustomEvent event = AmiToolEventInfoActionEmulate;
@@ -1396,6 +1440,9 @@ static void ami_tool_info_actions_submenu_callback(void* context, uint32_t index
         break;
     case AmiToolInfoActionMenuIndexSaveToStorage:
         event = AmiToolEventInfoActionSaveToStorage;
+        break;
+    case AmiToolInfoActionMenuIndexTogglePin:
+        event = AmiToolEventInfoActionTogglePin;
         break;
     default:
         return;
@@ -1437,6 +1484,16 @@ void ami_tool_info_show_actions_menu(AmiToolApp* app) {
         AmiToolInfoActionMenuIndexSaveToStorage,
         ami_tool_info_actions_submenu_callback,
         app);
+    char pin_id[AMI_TOOL_PIN_ID_LEN + 1];
+    if(app->info_last_has_id &&
+       ami_tool_pins_normalize_id(app->info_last_id, pin_id, sizeof(pin_id))) {
+        submenu_add_item(
+            app->submenu,
+            ami_tool_pins_is_pinned(app, pin_id) ? "Unpin" : "Pin",
+            AmiToolInfoActionMenuIndexTogglePin,
+            ami_tool_info_actions_submenu_callback,
+            app);
+    }
 
     view_dispatcher_switch_to_view(app->view_dispatcher, AmiToolViewMenu);
     app->info_actions_visible = true;

@@ -24,6 +24,9 @@
 #define AMI_TOOL_GENERATE_MAX_AMIIBO_PAGE_ITEMS (32U)
 #define AMI_TOOL_SAVED_MAX_PAGE_ITEMS (12U)
 #define AMI_TOOL_NFC_FOLDER ANY_PATH("nfc")
+#define AMI_TOOL_PINS_FILENAME "pinned.txt"
+#define AMI_TOOL_PINS_MAX AMI_TOOL_GENERATE_MAX_AMIIBO_PAGE_ITEMS
+#define AMI_TOOL_PIN_ID_LEN (16U)
 
 typedef struct AmiToolApp AmiToolApp;
 
@@ -123,7 +126,16 @@ typedef enum {
 typedef enum {
     AmiToolGenerateListSourceGame,
     AmiToolGenerateListSourceName,
+    AmiToolGenerateListSourcePinned,
 } AmiToolGenerateListSource;
+
+typedef enum {
+    AmiToolPinResultPinned,
+    AmiToolPinResultUnpinned,
+    AmiToolPinResultFull,
+    AmiToolPinResultInvalidId,
+    AmiToolPinResultError,
+} AmiToolPinResult;
 
 /* Custom events from main menu */
 typedef enum {
@@ -152,6 +164,7 @@ typedef enum {
     AmiToolEventBluetoothUpdate,
     AmiToolEventBluetoothGenerate,
     AmiToolEventBluetoothUidQuery,
+    AmiToolEventInfoActionTogglePin,
 } AmiToolCustomEvent;
 
 typedef enum {
@@ -299,6 +312,7 @@ bool ami_tool_info_change_uid(AmiToolApp* app);
 bool ami_tool_info_write_to_tag(AmiToolApp* app);
 bool ami_tool_info_save_to_storage(AmiToolApp* app);
 bool ami_tool_info_show_usage(AmiToolApp* app);
+void ami_tool_info_toggle_pin(AmiToolApp* app);
 void ami_tool_info_refresh_current_page(AmiToolApp* app);
 void ami_tool_info_navigate_usage(AmiToolApp* app, int32_t delta);
 bool ami_tool_info_get_name_for_id(AmiToolApp* app, const char* id_hex, FuriString* out_name);
@@ -317,6 +331,10 @@ bool ami_tool_extract_amiibo_id(
     const MfUltralightData* tag_data,
     char* buffer,
     size_t buffer_size);
+bool ami_tool_pins_normalize_id(const char* input, char* output, size_t output_size);
+bool ami_tool_pins_is_pinned(AmiToolApp* app, const char* id_hex);
+AmiToolPinResult ami_tool_pins_toggle(AmiToolApp* app, const char* id_hex);
+bool ami_tool_pins_load(AmiToolApp* app, FuriString** ids, size_t max_ids, size_t* out_count);
 const char* ami_tool_write_status_to_string(AmiToolWriteStatus status);
 AmiToolWriteStatus ami_tool_write_custom_sequence(
     AmiToolApp* app,
