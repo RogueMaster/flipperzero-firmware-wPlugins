@@ -14,6 +14,7 @@ To measure your key:
 ## Special Thanks
 - Thank [@jamisonderek](https://github.com/jamisonderek) for his [Flipper Zero Tutorial repository](https://github.com/jamisonderek/flipper-zero-tutorials) and [YouTube channel](https://github.com/jamisonderek/flipper-zero-tutorials#:~:text=YouTube%3A%20%40MrDerekJamison)! This app is built with his Skeleton App and GPIO Wiegand app as references. 
 - Thank [@HonestLocksmith](https://github.com/HonestLocksmith) for PR #13 and #20. TONS of new key formats and supports for DOUBLE-SIDED keys are added. We have car keys now!
+- Thank [@HonestLocksmith](https://github.com/HonestLocksmith) for PR #25. Weiser WR5, Elzett EL10, Abus AB3, Master Lock M2, National RO3, Lockwood L1, Nissan DA34 and Kia KK8 key formats were added.
 - Thank [@Offreds](https://github.com/Offreds) for PR #32. We now have a more streamlined workflow for key format selection. 
 - Thank [@lightos](https://github.com/lightos) for PR #36. Weiser WR3 key format was added.
 - Thank [@RIcePatrol](https://github.com/RIcePatrol) for PR #37. Suzuki SUZ18 key format was added.

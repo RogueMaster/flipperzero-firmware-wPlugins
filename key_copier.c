@@ -476,11 +476,13 @@ static void key_copier_view_measure_draw_callback(Canvas* canvas, void* model) {
     }
 
     int elbow_px = (int)round(my_format.elbow_inch / inches_per_px);
-    canvas_draw_line(canvas, level_contour_px, 62, level_contour_px + elbow_px, 62 - elbow_px);
+    // Double-sided and tip-stopped keys have no slanted tip to line up with
+    if(my_format.sides != 2 && my_format.stop != 2)
+        canvas_draw_line(canvas, level_contour_px, 62, level_contour_px + elbow_px, 62 - elbow_px);
     canvas_draw_line(canvas, 0, top_contour_px - 6, 0, top_contour_px);
     if(my_format.stop == 2) {
         // Draw a line using level_contour_px if stop equals 2 elbow must be firt pin inch
-        canvas_draw_line(canvas, level_contour_px, top_contour_px, level_contour_px, 63);
+        canvas_draw_line(canvas, level_contour_px, top_contour_px, level_contour_px, 62);
         //  } else {
         // Otherwise, draw a default line
         //    canvas_draw_line(canvas, 0, top_contour_px, 0, 63); // too confusing but may want later

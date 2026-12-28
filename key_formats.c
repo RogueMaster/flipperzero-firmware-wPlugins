@@ -92,7 +92,7 @@ const KeyFormat all_formats[] = {
      .min_depth_ind = 0,
      .max_depth_ind = 9,
      .macs = 7,
-     .clearance = 5},
+     .clearance = 4},
 
     {.manufacturer = "Schlage",
     .format_name = "Everest 29",
@@ -339,9 +339,9 @@ const KeyFormat all_formats[] = {
     {.manufacturer = "Lockwood",
      .format_name = "L1",
      .format_link = "C28",
-     .first_pin_inch = 0.276,
-     .last_pin_inch = 0.902,
-     .pin_increment_inch = 0.153,
+     .first_pin_inch = 0.277,
+     .last_pin_inch = 0.901,
+     .pin_increment_inch = 0.156,
      .pin_num = 5,
      .pin_width_inch = 0.063,
      .elbow_inch = 0.1,
@@ -530,7 +530,7 @@ const KeyFormat all_formats[] = {
      .min_depth_ind = 1,
      .max_depth_ind = 4,
      .macs = 4,
-     .clearance = 2},
+     .clearance = 1},
 
     {.manufacturer = "KIA",
      .format_name = "KK8",
@@ -552,7 +552,7 @@ const KeyFormat all_formats[] = {
      .min_depth_ind = 1,
      .max_depth_ind = 5,
      .macs = 5,
-     .clearance = 3},
+     .clearance = 2},
 
     {.manufacturer = "Kawasaki",
      .format_name = "KA14",
@@ -635,26 +635,26 @@ const KeyFormat all_formats[] = {
      .min_depth_ind = 0,
      .max_depth_ind = 9,
      .macs = 7,
-     .clearance = 3},
+     .clearance = 6},
 
     {.manufacturer = "RV (FIC,GL,Bauer)",
      .format_name = "RV",
      .sides = 2,
-     .format_link = "4013",
-     .first_pin_inch = 0.126,
-     .last_pin_inch = 0.504,
-     .pin_increment_inch = 0.094,
+     .format_link = "4013", // https://hudsonlock.com/sortedbydsdmfg.pdf p. 53, DSD 341
+     .first_pin_inch = 0.125,
+     .last_pin_inch = 0.505,
+     .pin_increment_inch = 0.095,
      .pin_num = 5,
      .pin_width_inch = 0.039,
      .elbow_inch = 0.126, // this should be equal to first pin inch for tip
      // stopped key line
      .drill_angle = 90, 
      
-     .uncut_depth_inch = 0.272,
-     .deepest_depth_inch = 0.224,
-     .depth_step_inch = 0.024,
+     .uncut_depth_inch = 0.260,
+     .deepest_depth_inch = 0.220,
+     .depth_step_inch = 0.020,
      .min_depth_ind = 1,
      .max_depth_ind = 3,
      .macs = 3,
-     .clearance = 1}};
+     .clearance = 3}};
 
