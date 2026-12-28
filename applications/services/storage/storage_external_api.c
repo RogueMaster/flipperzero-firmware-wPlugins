@@ -88,6 +88,27 @@ static FS_Error storage_path_command(Storage* storage, const char* path, Storage
     return S_RETURN_ERROR;
 }
 
+static SAReturn storage_two_path_command(
+    Storage* storage,
+    const char* path1,
+    const char* path2,
+    bool check_subdir,
+    StorageCommand command) {
+    furi_check(storage);
+
+    S_API_PROLOGUE;
+    SAData data = {
+        .cequivpath = {
+            .path1 = path1,
+            .path2 = path2,
+            .check_subdir = check_subdir,
+            .thread_id = furi_thread_get_current_id(),
+        }};
+    S_API_MESSAGE(command);
+    S_API_EPILOGUE;
+    return return_data;
+}
+
 static FS_Error storage_sd_command(Storage* storage, StorageCommand command) {
     furi_check(storage);
 
@@ -571,20 +592,13 @@ FS_Error storage_common_remove(Storage* storage, const char* path) {
 
 static FS_Error
     storage_rename(Storage* storage, const char* old_path, const char* new_path, bool replace) {
-    furi_check(storage);
-
-    S_API_PROLOGUE;
-    SAData data = {
-        .rename = {
-            .old = old_path,
-            .new = new_path,
-            .replace = replace,
-            .thread_id = furi_thread_get_current_id(),
-        }};
-
-    S_API_MESSAGE(StorageCommandCommonRename);
-    S_API_EPILOGUE;
-    FS_Error error = S_RETURN_ERROR;
+    FS_Error error = storage_two_path_command(
+                         storage,
+                         old_path,
+                         new_path,
+                         false,
+                         replace ? StorageCommandCommonRename : StorageCommandCommonRenameSafe)
+                         .error_value;
 
     if(error == FSE_NOT_IMPLEMENTED) {
         // Different filesystems, use copy + remove
@@ -935,35 +949,16 @@ bool storage_common_exists(Storage* storage, const char* path) {
     return storage_common_stat(storage, path, &file_info) == FSE_OK;
 }
 
-static bool storage_internal_equivalent_path(
-    Storage* storage,
-    const char* path1,
-    const char* path2,
-    bool check_subdir) {
-    furi_check(storage);
-
-    S_API_PROLOGUE;
-
-    SAData data = {
-        .cequivpath = {
-            .path1 = path1,
-            .path2 = path2,
-            .check_subdir = check_subdir,
-            .thread_id = furi_thread_get_current_id(),
-        }};
-
-    S_API_MESSAGE(StorageCommandCommonEquivalentPath);
-    S_API_EPILOGUE;
-
-    return S_RETURN_BOOL;
-}
-
 bool storage_common_equivalent_path(Storage* storage, const char* path1, const char* path2) {
-    return storage_internal_equivalent_path(storage, path1, path2, false);
+    return storage_two_path_command(
+               storage, path1, path2, false, StorageCommandCommonEquivalentPath)
+        .bool_value;
 }
 
 bool storage_common_is_subdir(Storage* storage, const char* parent, const char* child) {
-    return storage_internal_equivalent_path(storage, parent, child, true);
+    return storage_two_path_command(
+               storage, parent, child, true, StorageCommandCommonEquivalentPath)
+        .bool_value;
 }
 
 /****************** ERROR ******************/
