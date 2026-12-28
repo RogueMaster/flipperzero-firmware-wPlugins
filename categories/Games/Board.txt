@@ -1,5 +1,6 @@
 # Games / Board -- board, card, dice, casino.
 4inrow
+archanoid_chess
 blackjack
 chess
 dice_app
