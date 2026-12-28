@@ -19,7 +19,7 @@ To measure your key:
 - Thank [@RIcePatrol](https://github.com/RIcePatrol) for PR #37. Suzuki SUZ18 key format was added.
 - Hey! We are on [Adam Savage's show](https://youtu.be/c8q2YVRiOAE?t=485)! Thanks for featuring my app! 
 - We also made it to @TalkingSasquach's YouTube! He's made an awesome walkthrough from decoding the key bitting to 3D-printing copies. [Check it out!](https://www.youtube.com/watch?v=P3-KhSJE1as)
-- Thank [@H4W9](https://github.com/H4W9) for PR #38. Kwikset KW5 and Schlage SC1 was added.
-
+- Thank [@H4W9](https://github.com/H4W9) for PR #38. Kwikset KW5 and Schlage SC1 key format was added.
+- Thank [@RJohnson2106](https://github.com/RJohnson2106) for PR #39. Schlage Everest 29 key format was added.
 
 
