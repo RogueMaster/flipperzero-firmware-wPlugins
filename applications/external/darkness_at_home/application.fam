@@ -1,0 +1,13 @@
+App(
+    appid="darkness_at_home",
+    name="Darkness at Home",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="darkness_at_home_app",
+    stack_size=2 * 1024,
+    fap_icon="icon.png",
+    fap_category="Games",
+    fap_author="Savedal",
+    fap_weburl="https://github.com/Savedal/Darkness-at-Home",
+    fap_version="1.0",
+    fap_description="Text horror adventure: escape the dark house before your sanity breaks.",
+)

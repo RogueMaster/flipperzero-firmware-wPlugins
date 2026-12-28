@@ -315,12 +315,12 @@ FS_Error storage_common_remove(Storage* storage, const char* path);
 /**
  * @brief Rename a file or a directory.
  *
- * The file or the directory must NOT be open.
- * Will overwrite the destination file if it already exists. If the new file would not fit in its
- * place, fails with FSE_DENIED and keeps both.
+ * The file or the directory, or anything in the directory, must NOT be open.
+ * Will overwrite the destination file if it already exists.
+ * Does not copy the data on the same storage; across storages it copies and removes.
  *
- * Renaming a regular file to itself does nothing and always succeeds.
- * Renaming a directory to itself or to a subdirectory of itself always fails.
+ * Renaming a file or a directory to itself, or only changing the case of its name, succeeds.
+ * Renaming a directory to a subdirectory of itself always fails.
  *
  * @param storage pointer to a storage API instance.
  * @param old_path pointer to a zero-terminated string containing the source path.
@@ -349,6 +349,7 @@ FS_Error storage_common_rename_safe(Storage* storage, const char* old_path, cons
  * @brief Copy the file to a new location.
  *
  * The file must NOT be open at the time of calling this function.
+ * Fails if the new path is the same as the old one or inside it.
  *
  * @param storage pointer to a storage API instance.
  * @param old_path pointer to a zero-terminated string containing the source path.
@@ -636,6 +637,7 @@ bool storage_simply_remove(Storage* storage, const char* path);
  * @brief Recursively remove a file or a directory.
  *
  * Unlike storage_simply_remove(), the directory does not need to be empty.
+ * Stops at the first item that cannot be removed.
  *
  * @param storage pointer to a storage API instance.
  * @param path pointer to a zero-terminated string containing the item path.

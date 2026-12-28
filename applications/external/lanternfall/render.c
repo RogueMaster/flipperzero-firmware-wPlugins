@@ -1,4 +1,4 @@
-// Lanternfall for Flipper Zero: 1-bit renderer. Pure C, writes a 128x64 framebuffer.
+// Duskwick for Flipper Zero: 1-bit renderer. Pure C, writes a 128x64 framebuffer.
 #include "render.h"
 #include "sprites.h"
 #include <stdio.h>
@@ -215,20 +215,51 @@ static void night_pass(uint8_t* fb, int dark) {
 
 #define CW 21
 #define CH 13
-static uint8_t tc[CH][CW];
+static uint8_t tc[CH][CW]; // tile kind, and in the top two bits what the ground there is
 static int tcx, tcy; // world tile of tc[0][0]
+enum {
+    G_GRASS = 0 << 6,
+    G_SNOW = 1 << 6,
+    G_DUNE = 2 << 6
+};
 
-static uint8_t tile(const Game* g, int x, int y) {
+static uint8_t look(const Game* g, int x, int y) {
+    int reg = x < 0 || y < 0 ? R_VALE : region_at(g->seed, x, y);
+    return world_tile(g->seed, x, y) | (reg == R_FROST ? G_SNOW : reg == R_SUN ? G_DUNE : G_GRASS);
+}
+
+// The island never changes, only the view: a step scrolls the cache and looks up one new row or column.
+static void cache_tiles(const Game* g, int nx, int ny) {
+    static uint32_t seed;
+    static bool ok;
+    int dx = nx - tcx, dy = ny - tcy;
+    if(ok && seed == g->seed && !dx && !dy) return;
+    bool near = ok && seed == g->seed && dx >= -2 && dx <= 2 && dy >= -2 && dy <= 2;
+    static uint8_t old[CH][CW];
+    memcpy(old, tc, sizeof(tc));
+    for(int j = 0; j < CH; j++)
+        for(int i = 0; i < CW; i++) {
+            int oi = i + dx, oj = j + dy;
+            tc[j][i] = near && oi >= 0 && oj >= 0 && oi < CW && oj < CH ? old[oj][oi] :
+                                                                          look(g, nx + i, ny + j);
+        }
+    tcx = nx, tcy = ny, seed = g->seed, ok = true;
+}
+
+static uint8_t tile_g(const Game* g, int x, int y) {
     int i = x - tcx, j = y - tcy;
-    if(i >= 0 && j >= 0 && i < CW && j < CH) return tc[j][i];
-    return world_tile(g->seed, x, y);
+    return i >= 0 && j >= 0 && i < CW && j < CH ? tc[j][i] : look(g, x, y);
+}
+static uint8_t tile(const Game* g, int x, int y) {
+    return g->dun ? dun_tile(x, y) : tile_g(g, x, y) & 63;
 }
 
 static bool pathlike(uint8_t t) {
-    return t == T_PATH || t == T_PLAZA || t == T_WELL || t == T_STALL || t == T_BOARD;
+    return t == T_PATH || t == T_PLAZA || t == T_WELL || t == T_STALL || t == T_BOARD ||
+           t == T_BENCH || t == T_ROAD || t == T_BRIDGE || t == T_DOOR;
 }
 static bool wet(uint8_t t) {
-    return t == T_WATER || t == T_DEEP;
+    return t == T_WATER || t == T_DEEP || t == T_BRIDGE;
 }
 
 static const Spr* const GRASS[4] = {&SPR_GRASS0, &SPR_GRASS1, &SPR_GRASS2, &SPR_GRASS3};
@@ -294,7 +325,16 @@ static void ground(uint8_t* fb, const Game* g, int wx, int wy, int sx, int sy) {
     case T_WELL:
     case T_STALL:
     case T_BOARD:
-        blit_tile(fb, t == T_PATH ? (h & 1 ? &SPR_PATH1 : &SPR_PATH0) : &SPR_PLAZA, sx, sy, 0);
+    case T_BENCH:
+    case T_ROAD:
+        blit_tile(
+            fb,
+            t == T_PATH ? (h & 1 ? &SPR_PATH1 : &SPR_PATH0) :
+            t == T_ROAD ? (h & 1 ? &SPR_ROAD1 : &SPR_ROAD0) :
+                          &SPR_PLAZA,
+            sx,
+            sy,
+            0);
         if(!pathlike(tile(g, wx, wy - 1)))
             for(int i = 0; i < 8; i += 2)
                 px(fb, sx + i + (wx & 1), sy, C_BLACK);
@@ -315,18 +355,141 @@ static void ground(uint8_t* fb, const Game* g, int wx, int wy, int sx, int sy) {
         blit_tile(fb, &SPR_FARM, sx, sy, 0);
         blit(fb, &SPR_CROP, sx, sy, B_INK);
         break;
-    default: // mostly bare so creatures read against it
-        if((h & 7) < 3)
-            blit_tile(fb, GRASS[h & 3], sx, sy, 0);
+    case T_BRIDGE: {
+        uint8_t l = tile(g, wx - 1, wy), rt = tile(g, wx + 1, wy);
+        bool across = l == T_BRIDGE || l == T_ROAD || rt == T_BRIDGE || rt == T_ROAD;
+        blit_tile(fb, across ? &SPR_BRIDGEH : &SPR_BRIDGEV, sx, sy, 0);
+        break;
+    }
+    case T_ICE:
+        if((h & 3) < 2)
+            blit_tile(fb, &SPR_ICE, sx, sy, 0);
         else
             rect(fb, sx, sy, 8, 8, C_WHITE);
+        if(wet(tile(g, wx, wy + 1))) rect(fb, sx, sy + 7, 8, 1, C_BLACK);
+        break;
+    case T_BOG:
+        blit_tile(fb, &SPR_BOG, sx, sy, 0);
+        if((tk / 8 + h) % 40 < 3) // a bubble
+            px(fb, sx + 2 + (h >> 8) % 4, sy + 3, C_BLACK),
+                px(fb, sx + 3 + (h >> 8) % 4, sy + 2, C_BLACK);
+        break;
+    case T_REED: {
+        blit_tile(fb, &SPR_BOG, sx, sy, 0);
+        blit(fb, &SPR_REED, sx - ((tk / 14 + wx) % 5 == 0), sy, B_INK);
+        break;
+    }
+    case D_VOID:
+        rect(fb, sx, sy, 8, 8, C_BLACK);
+        break;
+    case D_WALL:
+    case D_TORCH:
+        blit_tile(fb, tile(g, wx, wy + 1) >= D_FLOOR ? &SPR_DWALL : &SPR_DTOP, sx, sy, 0);
+        break;
+    case D_FLOOR:
+    case D_PILLAR:
+    case D_CHEST:
+    case D_OPEN:
+    case D_GATE:
+        if((h & 7) == 0)
+            blit_tile(fb, &SPR_DFLOOR1, sx, sy, 0);
+        else if((h & 7) < 4)
+            blit_tile(fb, &SPR_DFLOOR0, sx, sy, 0);
+        else
+            rect(fb, sx, sy, 8, 8, C_WHITE);
+        break;
+    case D_BONES:
+        blit_tile(fb, &SPR_DBONES, sx, sy, 0);
+        break;
+    case D_SPIKE:
+        blit_tile(fb, spike_up(g, wx, wy) ? &SPR_SPIKE1 : &SPR_SPIKE0, sx, sy, 0);
+        break;
+    case D_STAIRS:
+        blit_tile(fb, &SPR_STAIRS, sx, sy, 0);
+        break;
+    default: { // mostly bare so creatures read against it
+        uint8_t kind = g->dun ? G_GRASS : tile_g(g, wx, wy) & 0xc0;
+        if((h & 7) >= 3)
+            rect(fb, sx, sy, 8, 8, C_WHITE);
+        else if(kind == G_SNOW)
+            blit_tile(fb, h & 1 ? &SPR_SNOW1 : &SPR_SNOW0, sx, sy, 0);
+        else if(kind == G_DUNE)
+            blit_tile(fb, h & 1 ? &SPR_DUNE1 : &SPR_DUNE0, sx, sy, 0);
+        else
+            blit_tile(fb, GRASS[h & 3], sx, sy, 0);
+    }
     }
 }
 
 static void prop(uint8_t* fb, const Game* g, int wx, int wy, int sx, int sy, int dark) {
     uint8_t t = tile(g, wx, wy);
     uint32_t tk = g->tick;
+    if((g->flags & FL_ROADS) && t != T_ROAD && !g->dun && !tile_blocks(t) && t != T_BRIDGE &&
+       tile(g, wx, wy + 1) == T_ROAD &&
+       lf_hash(g->seed, wx, wy, 13) % 7 == 0) { // the shared light
+        blit(fb, &SPR_LANTERN0, sx, sy - 4, 0);
+        if(dark) add_light(sx + 4, sy - 1, 20);
+        return;
+    }
     switch(t) {
+    case T_TREE:
+    case T_PINE:
+    case T_SPINE:
+    case T_DEAD:
+    case T_ROCK:
+    case T_BUSH:
+    case T_CACTUS:
+    case T_MUSH:
+        if(!tile_spent(g, wx, wy)) break;
+        if(t == T_ROCK)
+            blit(fb, &SPR_RUBBLE, sx, sy, 0);
+        else if(t != T_BUSH && t != T_MUSH && t != T_CACTUS)
+            blit(fb, &SPR_STUMP, sx, sy, 0);
+        return;
+    }
+    switch(t) {
+    case T_SPINE:
+        blit(fb, &SPR_SPINE, sx, sy - 2, 0);
+        break;
+    case T_CACTUS:
+        blit(fb, &SPR_CACTUS, sx, sy - 2, 0);
+        break;
+    case T_DEAD:
+        blit(fb, &SPR_DEAD, sx, sy - 2, 0);
+        break;
+    case T_MUSH:
+        blit(fb, &SPR_MUSH, sx, sy, 0);
+        break;
+    case T_RUIN:
+        blit(fb, &SPR_RUIN, sx, sy - 2, 0);
+        break;
+    case T_DOOR:
+        blit(fb, &SPR_DOOR, sx, sy - 2, 0);
+        if(dark && (tk / 5 + wx) % 9) add_light(sx + 4, sy + 6, 13); // something in there is awake
+        break;
+    case T_BENCH:
+        blit(fb, &SPR_BENCH, sx, sy - 2, 0);
+        break;
+    case D_TORCH: {
+        uint32_t f = lf_hash(wx, wy, tk / 3, 2);
+        if(tile(g, wx, wy + 1) >= D_FLOOR)
+            blit(fb, (f & 1) ? &SPR_TORCH0 : &SPR_TORCH1, sx, sy, 0);
+        add_light(sx + 4, sy + 7, 21 + (int)(f >> 8) % 3);
+        break;
+    }
+    case D_PILLAR:
+        blit(fb, &SPR_PILLAR, sx, sy - 4, 0);
+        break;
+    case D_CHEST:
+        blit(fb, &SPR_CHEST, sx, sy, 0);
+        if((tk / 4 + wx * 3) % 16 == 0) px(fb, sx + 6, sy, C_XOR), px(fb, sx + 7, sy + 1, C_XOR);
+        break;
+    case D_OPEN:
+        blit(fb, &SPR_CHESTOPEN, sx, sy, 0);
+        break;
+    case D_GATE:
+        blit(fb, &SPR_GATE, sx, sy - 2, 0);
+        break;
     case T_TREE:
         blit(fb, &SPR_TREE, sx, sy - 2, 0);
         break;
@@ -350,7 +513,7 @@ static void prop(uint8_t* fb, const Game* g, int wx, int wy, int sx, int sy, int
         break;
     case T_BOARD: {
         blit(fb, &SPR_BOARD, sx, sy - 2, 0);
-        if(!g->q_active || g->q_have >= g->q_need)
+        if(!g->q_active || quest_have(g) >= g->q_need)
             blit(fb, &SPR_ALERT, sx + 2, sy - 11 + (int)((tk / 6) & 1), 0);
         break;
     }
@@ -425,7 +588,100 @@ static void draw_slash(uint8_t* fb, const Game* g, int sx, int sy) {
             fb, s, x + (f == F_RIGHT) - (f == F_LEFT), y + (f == F_DOWN) - (f == F_UP), fl | B_XOR);
 }
 
+static void draw_pet(uint8_t* fb, const Game* g, const Ent* e, int kind, int sx, int sy) {
+    static const Spr* const PET[PET_COUNT] = {
+        &SPR_FOX0, &SPR_FOX0, &SPR_HARE, &SPR_FROG, &SPR_LIZARD, &SPR_OWL};
+    static const uint8_t TALL[PET_COUNT] = {7, 7, 8, 6, 6, 9};
+    if(kind < 0 || kind >= PET_COUNT) return;
+    bool step = e->mv && (e->mv & 2);
+    int hop = kind == PET_OWL ? 3 + (int)(g->tick / 8 & 1) : step && kind != PET_FOX ? 2 : 0;
+    const Spr* s = kind == PET_FOX && step ? &SPR_FOX1 : PET[kind];
+    blit(fb, s, sx - (s->w > 10), sy + 8 - TALL[kind] - hop, e->face == F_LEFT ? B_FLIP : 0);
+    if(kind == PET_OWL) add_light(sx + 4, sy, 18);
+}
+
+static void draw_boss(uint8_t* fb, const Game* g, const Ent* e, int sx, int sy) {
+    static const Spr* const B[N_DOOR][2] = {
+        {&SPR_WARDEN0, &SPR_WARDEN1},
+        {&SPR_BROOD0, &SPR_BROOD1},
+        {&SPR_MOTHER0, &SPR_MOTHER1},
+        {&SPR_FROSTMAW0, &SPR_FROSTMAW1},
+        {&SPR_SANDKING0, &SPR_SANDKING1},
+        {&SPR_EATER0, &SPR_EATER1}};
+    int d = e->type - E_BOSS, slow = e->hp * 2 < e->maxhp ? 5 : 9;
+    int fr = e->state == S_WIND ? 1 : (int)(g->tick / slow & 1);
+    if(d == 0 && e->state != S_WIND) fr = 0; // the Warden only lifts his arms to strike
+    int shake = e->state == S_WIND ? ((g->tick & 1) ? 1 : -1) : 0;
+    int lift = e->state == S_WIND && e->steps == A_LEAP ? (e->timer < 8 ? 8 - e->timer : 0) : 0;
+    if(d == 0 && e->state != S_WIND) lift = (int)(g->tick / 12 & 1);
+    if(d == DEEP) lift = (int)(g->tick / 9 % 3), add_light(sx + 8, sy + 6, 15);
+    blit(
+        fb,
+        B[d][fr],
+        sx + 1 + shake,
+        sy + 1 - lift,
+        (e->face == F_LEFT ? B_FLIP : 0) | (e->flash ? B_INVERT : 0));
+    if(e->state == S_WIND) blit(fb, &SPR_ALERT, sx + 7, sy - 11 - lift, 0);
+    if(e->state == S_STUN)
+        for(int k = 0; k < 3; k++) {
+            int a = (int)(g->tick / 2 + k * 5) % 15;
+            px(fb, sx + 1 + a, sy - 3 + (a > 4 && a < 10 ? -1 : 0), C_XOR);
+            px(fb, sx + 2 + a, sy - 3 + (a > 4 && a < 10 ? -1 : 0), C_XOR);
+        }
+}
+
+// The ground a blow is about to land on, blinking faster as it comes.
+static void draw_tele(uint8_t* fb, const Game* g, int cx, int cy) {
+    if(!g->tele.t || (g->tele.t < 9 && (g->tick & 1))) return;
+    for(int ty = cy >> 3; ty <= (cy >> 3) + 8; ty++)
+        for(int tx = cx >> 3; tx <= (cx >> 3) + 16; tx++) {
+            if(!tele_hits(&g->tele, tx, ty) || dun_tile(tx, ty) < D_FLOOR) continue;
+            for(int y = 0; y < 8; y++) // diagonal hatching, creeping
+                row_op(
+                    fb,
+                    tx * 8 - cx,
+                    ty * 8 - cy + y,
+                    (0x1111u << ((g->tick / 2 + 64 - y) & 3)) & 0xff,
+                    0xff,
+                    OP_INK);
+        }
+}
+
+static void draw_shots(uint8_t* fb, const Game* g, int cx, int cy) {
+    for(int i = 0; i < MAX_SHOT; i++) {
+        const Shot* s = &g->shots[i];
+        if(!s->life) continue;
+        blit(fb, s->kind == E_BROOD ? &SPR_WEB : &SPR_ORB, s->x - 2 - cx, s->y - 2 - cy, 0);
+        add_light(s->x - cx, s->y - cy, 9);
+    }
+}
+
+static void draw_line(uint8_t* fb, int x0, int y0, int x1, int y1) {
+    int dx = x1 > x0 ? x1 - x0 : x0 - x1, dy = y1 > y0 ? y0 - y1 : y1 - y0, err = dx + dy;
+    for(;;) {
+        px(fb, x0, y0, C_BLACK);
+        if(x0 == x1 && y0 == y1) return;
+        int e2 = 2 * err;
+        if(e2 >= dy) err += dy, x0 += x0 < x1 ? 1 : -1;
+        if(e2 <= dx) err += dx, y0 += y0 < y1 ? 1 : -1;
+    }
+}
+
+static void draw_fishing(uint8_t* fb, const Game* g, int cx, int cy, int hx, int hy) {
+    if(!g->fish_st) return;
+    int x = g->fish_x * TILE + 4 - cx, y = g->fish_y * TILE + 4 - cy;
+    bool bite = g->fish_st == 2;
+    y += bite ? 2 + (int)(g->tick & 1) : (int)(g->tick / 10 & 1);
+    draw_line(fb, hx + (x > hx ? 8 : 0), hy - 1, x, y - 2);
+    blit(fb, &SPR_BOBBER, x - 2, y - 2, 0);
+    if(bite) blit(fb, &SPR_BANG, hx + 3, hy - 12, 0);
+}
+
 static void draw_ent(uint8_t* fb, const Game* g, const Ent* e, int i, int sx, int sy) {
+    if(ent_big(e)) {
+        draw_boss(fb, g, e, sx, sy);
+        return;
+    }
     int fr = e->mv ? (e->anim & 1) : (int)((g->tick / 10 + i) & 1);
     int fl = e->face == F_LEFT ? B_FLIP : 0;
     int inv = e->flash ? B_INVERT : 0;
@@ -453,7 +709,48 @@ static void draw_ent(uint8_t* fb, const Game* g, const Ent* e, int i, int sx, in
             fb, fr ? &SPR_SHADE1 : &SPR_SHADE0, sx + shake, sy - 3 - bob, e->flash ? 0 : B_INVERT);
         break;
     }
+    case E_BAT:
+        blit(
+            fb,
+            (g->tick / 3 + i) & 1 ? &SPR_BAT1 : &SPR_BAT0,
+            sx - 1 + shake,
+            sy - 3 + (int)((g->tick / 5 + i) & 1),
+            inv);
+        break;
+    case E_SKEL:
+        blit(fb, fr ? &SPR_SKEL1 : &SPR_SKEL0, sx + shake, sy - 2, fl | inv);
+        break;
+    case E_SPIDER:
+        blit(fb, fr ? &SPR_SPIDER1 : &SPR_SPIDER0, sx - 1 + shake, sy, inv);
+        break;
+    case E_TOAD:
+        blit(fb, e->mv ? &SPR_TOAD1 : &SPR_TOAD0, sx + shake, sy - (e->mv > 2 ? 3 : 0), inv);
+        break;
+    case E_SCORP:
+        blit(fb, fr ? &SPR_SCORP1 : &SPR_SCORP0, sx - 1 + shake, sy, fl | inv);
+        break;
+    case E_YETI:
+        blit(fb, fr ? &SPR_YETI1 : &SPR_YETI0, sx - 1 + shake, sy - 2, fl | inv);
+        break;
+    case E_WISP:
+        blit(
+            fb,
+            fr ? &SPR_WISP1 : &SPR_WISP0,
+            sx + shake,
+            sy - 2 - (int)((g->tick / 7 + i) & 1),
+            inv);
+        add_light(sx + 4, sy + 2, 11);
+        break;
+    case E_CRITTER:
+        draw_pet(fb, g, e, e->seed, sx, sy);
+        return;
     case E_VILLAGER: {
+        if(e->seed >= 0xff00) { // someone with a tale to tell
+            int n = e->seed & 15;
+            blit(fb, n == N_MAREN ? &SPR_ELDER : &SPR_HOODED, sx, sy - 2, 0);
+            if(tale_wants(g, n)) blit(fb, &SPR_ALERT, sx + 3, sy - 12 + (int)(g->tick / 6 & 1), 0);
+            return;
+        }
         bool alt = e->seed & 1;
         const Spr* s = alt ? (fr && e->mv ? &SPR_VIL2_D1 : &SPR_VIL2_D0) :
                              (fr && e->mv ? &SPR_VIL_D1 : &SPR_VIL_D0);
@@ -512,6 +809,24 @@ static void draw_parts(uint8_t* fb, const Game* g, int cx, int cy, int dark) {
             fb_text(fb, x + 3, y, b, 1, true);
             break;
         }
+        case P_WORD: {
+            char b[16];
+            snprintf(b, sizeof(b), "+%d %s", p->val >> 4, MAT_NAME[(p->val & 15) % M_COUNT]);
+            upper(b);
+            fb_text(fb, x - fb_text_w(b, 1) / 2 + 4, y, b, 1, true);
+            break;
+        }
+        case P_RING: { // two rings running outwards
+            int rr = p->val * (9 - p->life) / 8;
+            for(int q = 0; q < 2; q++, rr -= 3)
+                for(int k = 0; k <= rr; k++) { // a square ring, as the blow covers whole tiles
+                    px(fb, x - k, y - rr, C_XOR), px(fb, x + k, y - rr, C_XOR);
+                    px(fb, x - k, y + rr, C_XOR), px(fb, x + k, y + rr, C_XOR);
+                    px(fb, x - rr, y - k, C_XOR), px(fb, x - rr, y + k, C_XOR);
+                    px(fb, x + rr, y - k, C_XOR), px(fb, x + rr, y + k, C_XOR);
+                }
+            break;
+        }
         case P_LEAF:
             px(fb, x, y, C_BLACK), px(fb, x + 1, y, C_BLACK);
             break;
@@ -538,6 +853,40 @@ static void draw_rain(uint8_t* fb, const Game* g) {
     }
 }
 
+// Snow drifts, sand is driven flat, and on the marsh the mist lies in banks.
+static void draw_snow(uint8_t* fb, const Game* g) {
+    int n = 14 + g->rain * 16;
+    for(int i = 0; i < n; i++) {
+        uint32_t h = lf_hash(0x5a0e, i, 0, 7);
+        int fall =
+            (int)((h >> 8) % 72 + g->tick / (1 + (h >> 20 & 1)) * (g->rain == 3 ? 2 : 1)) % 72;
+        int sway = (int)((g->tick / 6 + (h >> 16)) % 8);
+        int x = (int)((h % 150 + (g->rain > 1 ? g->tick : 0)) % 150) - 10 +
+                (sway > 4 ? 8 - sway : sway);
+        px(fb, x, fall - 4, C_XOR);
+        if(h >> 24 & 1) px(fb, x + 1, fall - 4, C_XOR);
+    }
+}
+static void draw_sand(uint8_t* fb, const Game* g) {
+    for(int i = 0; i < g->rain * 13; i++) {
+        uint32_t h = lf_hash(0x5a4d, i, 0, 7);
+        int x = 140 - (int)((h % 160 + g->tick * (4 + (h >> 16 & 3))) % 160),
+            len = 3 + (h >> 20) % 6;
+        int y = (int)((h >> 8) % 64);
+        for(int k = 0; k < len; k++)
+            px(fb, x + k, y + (k > len / 2), C_XOR);
+    }
+}
+static void draw_mist(uint8_t* fb, const Game* g, int cx, int cy) {
+    for(int y = 0; y < SCR_H; y++)
+        for(int b = 0; b < 16; b++) {
+            int wx = cx + b * 8 + (int)(g->tick / 5), wy = cy + y;
+            int a = (wx + wy) & 127, c = (wx / 2 - wy * 2) & 127; // two slow waves
+            int v = (a < 64 ? a : 127 - a) + (c < 64 ? c : 127 - c);
+            if(v > 74) fb[y * 16 + b] &= (y & 1) ? 0xaa : v > 100 ? 0x55 : 0xdd;
+        }
+}
+
 // ---------------------------------------------------------------- HUD
 
 static void hud(uint8_t* fb, const Game* g) {
@@ -555,20 +904,54 @@ static void hud(uint8_t* fb, const Game* g) {
     // coins, time of day, weather
     snprintf(b, sizeof(b), "%d", g->coins);
     int tw = fb_text_w(b, 1);
-    int x0 = SCR_W - tw - 9 - 9 - (g->rain ? 7 : 0);
+    bool drop = g->rain && !g->dun;
+    int x0 = SCR_W - tw - 9 - 9 - (drop ? 7 : 0);
     panel(fb, x0 - 2, -1, SCR_W - x0 + 3, 9);
     blit(fb, game_is_night(g) ? &SPR_MOON : &SPR_SUN, x0, 0, 0);
-    if(g->rain) blit(fb, &SPR_DROP, x0 + 8, 1, 0);
+    if(drop) blit(fb, &SPR_DROP, x0 + 8, 1, 0);
     blit(fb, &SPR_COIN, SCR_W - tw - 7, 1, 0);
     fb_text(fb, SCR_W - tw - 1, 2, b, 1, false);
     // quest tracker
     if(g->q_active) {
-        if(g->q_have >= g->q_need)
-            snprintf(b, sizeof(b), "TO A BOARD!");
-        else
-            snprintf(b, sizeof(b), "%s %d/%d", MON_NAME[g->q_type], g->q_have, g->q_need);
-        upper(b);
-        fb_text(fb, 1, 11, b, 1, true);
+        char q[24];
+        quest_brief(g, q, sizeof(q));
+        upper(q);
+        fb_text(fb, 1, 11, q, 1, true);
+    }
+    if(g->pois || g->slow) fb_text(fb, 1, 18, g->pois ? "POISONED" : "WEBBED", 1, true);
+    if(g->dkey) fb_text(fb, 115, 11, "KEY", 1, true);
+    if(g->boss >= 0 && g->ents[g->boss].type >= E_BOSS &&
+       dun_room_at(g->pl.x, g->pl.y) == dun_boss) {
+        const Ent* e = &g->ents[g->boss];
+        char n[24];
+        snprintf(n, sizeof(n), "%s", MON_NAME[e->type]);
+        upper(n);
+        int nw = fb_text_w(n, 1);
+        panel(fb, 6, 56, 116, 9);
+        fb_text(fb, 9, 58, n, 1, false);
+        frame(fb, 13 + nw, 58, 106 - nw, 5);
+        rect(fb, 14 + nw, 59, (104 - nw) * e->hp / (e->maxhp ? e->maxhp : 1), 3, C_BLACK);
+    }
+    int gx, gy;
+    if(!g->dun && g->ui == UI_PLAY && (g->opt & OPT_GUIDE) && game_goal(g, g->track, &gx, &gy)) {
+        // which way the tale leads: a pointer at the edge of the view
+        int dx = gx - g->pl.x, dy = gy - g->pl.y, ax = dx < 0 ? -dx : dx, ay = dy < 0 ? -dy : dy;
+        if(ax > 8 || ay > 4) {
+            int t = ax * 22 > ay * 54 ? ax * 256 / 54 :
+                                        ay * 256 / 22; // onto the frame of the view
+            int x = 64 + dx * 256 / t, y = 34 + dy * 256 / t, sx = dx > 0 ? 1 : -1,
+                sy = dy > 0 ? 1 : -1;
+            int ox = ax * 5 >= ay * 2 ? sx : 0, oy = ay * 5 >= ax * 2 ? sy : 0;
+            if(g->tick / 8 & 1) x += ox, y += oy;
+            rect(fb, x - 2, y - 2, 5, 5, C_WHITE);
+            rect(fb, x + ox * 2 - 1, y + oy * 2 - 1, 3, 3, C_WHITE);
+            rect(fb, x - 1, y - 1, 3, 3, C_BLACK);
+            px(fb, x + ox * 2, y + oy * 2, C_BLACK);
+            if(!ox || !oy) // square on: a wider head
+                px(fb, x + ox + (oy != 0), y + oy + (ox != 0), C_BLACK),
+                    px(fb, x + ox - (oy != 0), y + oy - (ox != 0), C_BLACK);
+            px(fb, x - ox, y - oy, C_WHITE);
+        }
     }
     if(g->idle) { // what idle is up to, top middle
         const char* t = g->rest           ? "REST" :
@@ -613,13 +996,27 @@ static void title(uint8_t* fb, const Game* g) {
     int sway = (int)((g->tick / 8) % 4);
     sway = sway == 3 ? 1 : sway;
     nlights = 0;
-    add_light(64, 14, 30 + (int)(lf_hash(1, g->tick / 3, 0, 0) % 3));
+    add_light(64, 11, 23 + (int)(lf_hash(1, g->tick / 3, 0, 0) % 3));
     night_pass(fb, 16);
     for(int y = 0; y < 4; y++)
         px(fb, 64, y, C_BLACK);
     blit(fb, &SPR_BIGLANTERN, 56 + sway - 1, 3, 0);
     draw_rain(fb, g);
-    text_c(fb, 64, 27, "LANTERNFALL", 2, true);
+    static const Spr* const LOGO[] = {
+        &SPR_LOGO_D,
+        &SPR_LOGO_U,
+        &SPR_LOGO_S,
+        &SPR_LOGO_K,
+        &SPR_LOGO_W,
+        &SPR_LOGO_I,
+        &SPR_LOGO_C,
+        &SPR_LOGO_K};
+    rect(fb, 13, 25, 101, 14, C_BLACK); // no glow showing between the letters
+    int lx = 13; // the letters are 101 wide with their gaps
+    for(int i = 0; i < 8; i++) {
+        blit(fb, LOGO[i], lx, 25, B_INVERT);
+        lx += LOGO[i]->w;
+    }
     int n = game_menu(g, -1, NULL, 0);
     for(int i = 0; i < n; i++) {
         char b[20];
@@ -637,7 +1034,50 @@ static void title(uint8_t* fb, const Game* g) {
 static uint8_t mapc[64 * 64 / 8];
 static bool map_ok;
 
+static bool map_seen(const Game* g, int x, int y) {
+    int i = (y / 8) * 32 + x / 8;
+    return g->explored[i >> 3] >> (i & 7) & 1;
+}
+
+// Under ground: the plan of the rooms walked so far.
+static void dun_map(uint8_t* fb, const Game* g) {
+    rect(fb, 0, 0, SCR_W, SCR_H, C_BLACK);
+    for(int y = 0; y < DUN_H; y++)
+        for(int x = 0; x < DUN_W; x++) {
+            uint8_t t = dun_tile(x, y);
+            if(t < D_FLOOR) continue;
+            int k = dun_room_at(x, y);
+            bool seen = k >= 0 && (g->seen >> k & 1);
+            for(int j = 0; j < 9 && k < 0 && !seen;
+                j++) { // a passage shows from a room that is known
+                int q = dun_room_at(x + (j % 3 - 1) * 3, y + (j / 3 - 1) * 3);
+                seen = q >= 0 && (g->seen >> q & 1);
+            }
+            if(!seen) continue;
+            bool mark = t == D_CHEST || t == D_STAIRS || t == D_GATE;
+            if(!mark || (g->tick & 4)) px(fb, 8 + x, 14 + y, C_WHITE);
+        }
+    if(g->tick & 4) rect(fb, 7 + g->pl.x, 13 + g->pl.y, 3, 3, C_XOR);
+    rect(fb, 64, 0, 64, 64, C_WHITE);
+    frame(fb, 64, 0, 64, 64);
+    char b[24];
+    text_c(fb, 96, 4, "MAP", 2, false);
+    snprintf(b, sizeof(b), "%s", DUN_NAME[g->dun - 1]);
+    upper(b);
+    text_c(fb, 96, 20, b, 1, false);
+    int seen = 0;
+    for(int i = 0; i < dun_n; i++)
+        seen += g->seen >> i & 1;
+    snprintf(b, sizeof(b), "ROOMS %d/%d", seen, dun_n);
+    text_c(fb, 96, 32, b, 1, false);
+    text_c(fb, 96, 42, g->dkey ? "KEY IN HAND" : "", 1, false);
+}
+
 static void map_screen(uint8_t* fb, const Game* g) {
+    if(g->dun) {
+        dun_map(fb, g);
+        return;
+    }
     memset(fb, 0, FB_SIZE);
     if(!map_ok) {
         memset(mapc, 0, sizeof(mapc));
@@ -650,11 +1090,18 @@ static void map_screen(uint8_t* fb, const Game* g) {
                     black = ((mx + my) & 1) || (my & 1);
                 else {
                     uint8_t t = world_base(g->seed, mx * 4 + 2, my * 4 + 2);
+                    int reg = region_at(g->seed, mx * 4 + 2, my * 4 + 2);
                     if(t == T_DEEP)
                         black = true;
                     else if(t == T_WATER)
                         black = (mx + my) & 1;
-                    else if(t == T_TREE || t == T_PINE || t == T_BUSH)
+                    else if(t == T_ICE)
+                        black = (mx & 3) == 1 && (my & 1);
+                    else if(reg == R_SUN)
+                        black = !((mx + my * 2) & 3) && (my & 1);
+                    else if(reg == R_MIRE)
+                        black = t == T_BOG || t == T_REED ? (mx + my) % 3 == 0 : false;
+                    else if(t == T_TREE || t == T_PINE || t == T_SPINE || t == T_BUSH)
                         black = !(mx & 1) && !(my & 1);
                     else if(t == T_ROCK)
                         black = (mx & 1) && (my & 1);
@@ -663,6 +1110,10 @@ static void map_screen(uint8_t* fb, const Game* g) {
                 }
                 if(black) mapc[my * 8 + mx / 8] |= 1 << (mx & 7);
             }
+        int x, y;
+        for(int i = 0; i < 50; i++) // the roads, where they have been seen
+            for(int t = 0; world_road(g->seed, i, t, &x, &y); t += 4)
+                if(map_seen(g, x, y)) mapc[y / 4 * 8 + x / 32] |= 1 << (x / 4 & 7);
         map_ok = true;
     }
     for(int my = 0; my < 64; my++)
@@ -672,12 +1123,25 @@ static void map_screen(uint8_t* fb, const Game* g) {
             Village v;
             village_in_cell(g->seed, cx, cy, &v);
             if(!v.ok) continue;
-            int ci = (v.y / 8) * 32 + v.x / 8;
-            if(!(g->explored[ci >> 3] >> (ci & 7) & 1)) continue;
+            if(!map_seen(g, v.x, v.y)) continue;
             int x = v.x / 4, y = v.y / 4;
             rect(fb, x - 2, y - 2, 5, 5, C_BLACK);
             rect(fb, x - 1, y - 1, 3, 3, C_WHITE);
         }
+    for(int d = 0; d < N_DOOR; d++) { // lairs found: a black arch, hollow once cleared
+        Door o = world_door(g->seed, d);
+        if(!o.ok || !map_seen(g, o.x, o.y)) continue;
+        int x = o.x / 4, y = o.y / 4;
+        rect(fb, x - 3, y - 3, 7, 6, C_WHITE);
+        rect(fb, x - 1, y - 2, 3, 1, C_BLACK), rect(fb, x - 2, y - 1, 5, 3, C_BLACK);
+        if(g->relics >> d & 1) rect(fb, x - 1, y - 1, 3, 3, C_WHITE);
+    }
+    int gx, gy;
+    if(game_goal(g, g->track, &gx, &gy) && (g->tick / 8 & 1)) { // where the tale leads
+        gx /= 4, gy /= 4;
+        rect(fb, gx - 1, gy - 7, 3, 5, C_WHITE);
+        rect(fb, gx, gy - 7, 1, 3, C_XOR), rect(fb, gx, gy - 3, 1, 1, C_XOR);
+    }
     int hx = g->pl.x / 4, hy = g->pl.y / 4;
     if(g->tick & 4) {
         rect(fb, hx - 2, hy, 5, 1, C_XOR);
@@ -691,7 +1155,7 @@ static void map_screen(uint8_t* fb, const Game* g) {
     if(village_at(g->seed, g->pl.x, g->pl.y, &v))
         village_name(&v, b, sizeof(b));
     else
-        snprintf(b, sizeof(b), "THE WILDS");
+        snprintf(b, sizeof(b), "%s", REGION_NAME[g->region]);
     upper(b);
     text_c(fb, 96, 20, b, 1, false);
     snprintf(b, sizeof(b), "DAY %lu", (unsigned long)(g->play_ticks / DAY_LEN + 1));
@@ -700,12 +1164,16 @@ static void map_screen(uint8_t* fb, const Game* g) {
     for(int i = 0; i < 128; i++)
         for(int k = 0; k < 8; k++)
             seen += g->explored[i] >> k & 1;
-    snprintf(b, sizeof(b), "%d%% SEEN", seen ? 1 + seen * 100 / 1024 : 0);
+    snprintf(b, sizeof(b), "%d%% SEEN", (seen * 100 + 1023) / 1024);
     text_c(fb, 96, 38, b, 1, false);
-    rect(fb, 70, 50, 5, 5, C_BLACK), rect(fb, 71, 51, 3, 3, C_WHITE);
-    fb_text(fb, 77, 50, "TOWN", 1, false);
-    rect(fb, 100, 52, 5, 1, C_BLACK), rect(fb, 102, 50, 1, 5, C_BLACK);
-    fb_text(fb, 107, 50, "YOU", 1, false);
+    rect(fb, 68, 48, 5, 5, C_BLACK), rect(fb, 69, 49, 3, 3, C_WHITE);
+    fb_text(fb, 75, 48, "TOWN", 1, false);
+    rect(fb, 98, 50, 5, 1, C_BLACK), rect(fb, 100, 48, 1, 5, C_BLACK);
+    fb_text(fb, 105, 48, "YOU", 1, false);
+    rect(fb, 69, 56, 3, 1, C_BLACK), rect(fb, 68, 57, 5, 3, C_BLACK);
+    fb_text(fb, 75, 56, "LAIR", 1, false);
+    rect(fb, 100, 55, 1, 3, C_BLACK), rect(fb, 100, 59, 1, 1, C_BLACK);
+    fb_text(fb, 105, 56, "TALE", 1, false);
 }
 
 void render(const Game* g, uint8_t* fb) {
@@ -726,27 +1194,20 @@ void render(const Game* g, uint8_t* fb) {
     int cx = hx - (SCR_W / 2 - 4), cy = hy - (SCR_H / 2 - 3);
     if(cx < 0) cx = 0;
     if(cy < 0) cy = 0;
-    if(cx > WORLD * TILE - SCR_W) cx = WORLD * TILE - SCR_W;
-    if(cy > WORLD * TILE - SCR_H) cy = WORLD * TILE - SCR_H;
+    int mw = (g->dun ? DUN_W : WORLD) * TILE - SCR_W, mh = (g->dun ? DUN_H : WORLD) * TILE - SCR_H;
+    if(cx > mw) cx = mw;
+    if(cy > mh) cy = mh;
     if(g->shake && (g->opt & OPT_SHAKE)) cx += (g->tick & 1) ? 1 : -1, cy += (g->tick & 2) ? 1 : 0;
     int dark = game_darkness(g);
 
-    static uint32_t tc_seed;
-    static bool tc_ok;
-    int ntx = (cx >> 3) - 2, nty = (cy >> 3) - 2;
-    if(!tc_ok || ntx != tcx || nty != tcy ||
-       tc_seed != g->seed) { // the world never changes, only the view
-        tcx = ntx, tcy = nty, tc_seed = g->seed, tc_ok = true;
-        for(int j = 0; j < CH; j++)
-            for(int i = 0; i < CW; i++)
-                tc[j][i] = world_tile(g->seed, tcx + i, tcy + j);
-    }
+    if(!g->dun) cache_tiles(g, (cx >> 3) - 2, (cy >> 3) - 2);
 
     int tx0 = cx >> 3, ty0 = cy >> 3;
     for(int ty = ty0; ty <= ty0 + 8; ty++)
         for(int tx = tx0; tx <= tx0 + 16; tx++)
             ground(fb, g, tx, ty, tx * TILE - cx, ty * TILE - cy);
 
+    if(g->dun) draw_tele(fb, g, cx, cy);
     for(int i = 0; i < MAX_FOOT; i++) { // footprints fade out
         const Foot* f = &g->foot[i];
         if(f->age >= 200 || (f->age > 120 && (f->age & 1))) continue;
@@ -760,18 +1221,23 @@ void render(const Game* g, uint8_t* fb) {
     // actors in screen space, drawn row by row so props in front cover them
     typedef struct {
         int x, y, row;
-        int8_t idx; // -1 hero
+        int8_t idx; // -1 hero, -2 pet
     } Act;
-    Act act[MAX_ENT + 1];
+    Act act[MAX_ENT + 2];
     int na = 0;
     act[na++] = (Act){hx - cx, hy - cy, (hy + 7) >> 3, -1};
+    if(g->pet && (g->pt.x != g->pl.x || g->pt.y != g->pl.y || g->pt.mv)) {
+        int ex, ey;
+        ent_px(&g->pt, &ex, &ey);
+        act[na++] = (Act){ex - cx, ey - cy, (ey + 7) >> 3, -2};
+    }
     for(int i = 0; i < MAX_ENT; i++) {
         const Ent* e = &g->ents[i];
         if(!e->type) continue;
         int ex, ey;
         ent_px(e, &ex, &ey);
         if(ex - cx < -16 || ex - cx > SCR_W + 8 || ey - cy < -16 || ey - cy > SCR_H + 16) continue;
-        act[na++] = (Act){ex - cx, ey - cy, (ey + 7) >> 3, (int8_t)i};
+        act[na++] = (Act){ex - cx, ey - cy, (ey + (ent_big(e) ? 15 : 7)) >> 3, (int8_t)i};
     }
     for(int ty = ty0 - 1; ty <= ty0 + 10; ty++) {
         for(int tx = tx0 - 2; tx <= tx0 + 16; tx++)
@@ -779,26 +1245,33 @@ void render(const Game* g, uint8_t* fb) {
         for(int a = 0; a < na; a++) {
             if(act[a].row != ty) continue;
             int sx = act[a].x, sy = act[a].y;
-            if(act[a].idx < 0) {
+            if(act[a].idx == -2)
+                draw_pet(fb, g, &g->pt, g->pet, sx, sy);
+            else if(act[a].idx < 0) {
                 draw_hero(fb, g, sx, sy);
                 draw_slash(fb, g, sx, sy);
             } else
                 draw_ent(fb, g, &g->ents[act[a].idx], act[a].idx, sx, sy);
             // wading through tall grass
             int wx = (sx + cx + 4) >> 3, wy = (sy + cy + 4) >> 3;
-            const Ent* e = act[a].idx < 0 ? &g->pl : &g->ents[act[a].idx];
-            if(tile(g, wx, wy) == T_TALL && !(e->type == E_SHADE))
+            const Ent* e = act[a].idx == -2 ? &g->pt :
+                           act[a].idx < 0   ? &g->pl :
+                                              &g->ents[act[a].idx];
+            uint8_t under = tile(g, wx, wy);
+            if((under == T_TALL || under == T_REED) && e->type != E_SHADE && !ent_big(e))
                 blit(fb, &SPR_TALLFRONT, wx * TILE - cx, wy * TILE - cy + 4, B_INK);
         }
     }
 
+    draw_fishing(fb, g, cx, cy, hx - cx, hy - cy);
+    draw_shots(fb, g, cx, cy);
     draw_parts(fb, g, cx, cy, dark);
 
     if(dark) {
-        int r = LAMP_R[g->lamp] + (int)(lf_hash(9, g->tick / 4, 0, 0) % 2);
+        int r = game_lamp(g) + (int)(lf_hash(9, g->tick / 4, 0, 0) % 2);
         add_light(hx - cx + 4, hy - cy + 3, r);
         night_pass(fb, dark);
-        if(dark >= 12) // fireflies over the long grass
+        if(dark >= 12 && !g->dun) // fireflies over the long grass
             for(int ty = ty0; ty <= ty0 + 8; ty++)
                 for(int tx = tx0; tx <= tx0 + 16; tx++) {
                     if(tile(g, tx, ty) != T_TALL) continue;
@@ -811,7 +1284,16 @@ void render(const Game* g, uint8_t* fb) {
                     px(fb, fx, fy, C_WHITE);
                 }
     }
-    if(g->rain && (g->opt & OPT_RAIN)) draw_rain(fb, g);
+    if(!g->dun && (g->opt & OPT_RAIN)) {
+        if(g->region == R_FROST)
+            draw_snow(fb, g);
+        else if(g->region == R_SUN)
+            draw_sand(fb, g);
+        else if(g->rain)
+            draw_rain(fb, g);
+        else if(g->region == R_MIRE && dark < 8)
+            draw_mist(fb, g, cx, cy);
+    }
     if((g->bolt == 3 || g->bolt == 1) && (g->opt & OPT_FLASH))
         for(int i = 0; i < FB_SIZE; i++)
             fb[i] ^= 0xff;

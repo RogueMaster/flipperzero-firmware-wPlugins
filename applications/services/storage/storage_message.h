@@ -93,6 +93,7 @@ typedef struct {
 typedef struct {
     const char* old;
     const char* new;
+    bool replace;
     FuriThreadId thread_id;
 } SADataRename;
 

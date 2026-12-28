@@ -1,0 +1,13 @@
+App(
+    appid="detective_zero",
+    name="Detective Zero",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="detective_zero_app",
+    stack_size=2 * 1024,
+    fap_icon="icon.png",
+    fap_category="Games",
+    fap_author="Savedal",
+    fap_weburl="https://github.com/Savedal/Detective-Zero",
+    fap_version="1.0",
+    fap_description="Procedural text detective game: examine clues, interrogate suspects, accuse the culprit.",
+)

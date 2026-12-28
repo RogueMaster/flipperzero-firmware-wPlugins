@@ -372,10 +372,17 @@ This software is for experimental purposes only and is not meant for any illegal
 - NFC: [Emulated ISO15693 and SLIX cards answer inventory with a mask and in the right slot, stay reachable by address in the Quiet state, and accept AFI and DSFID writes. ISO15693 cards also accept multiple block writes (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1430)
 - NFC: [Emulated ISO15693 and SLIX cards notice that the reader's field was off, as real ones do: a card in the Quiet state is found again, a selected one is no longer selected, and SLIX cards ask for their passwords again (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1432)
 - NFC: [Emulated SLIX cards stay silent after a wrong password until the reader's field goes off, as real ones do (if you do not know the password, set `Capabilities: AcceptAllPasswords` in the file) (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1434)
-- System: [Renaming, moving or copying files that do not fit on the SD card now fails with an error and keeps the original, instead of leaving a cut copy (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1435)
 - Added: [File Manager Pro v1.1 (By jono270)](https://github.com/jono270/file-manager-pro)
 - Added: [CommTech Reader 1999 v1.0 (By banquii)](https://github.com/banquii/commtech-reader-1999)
 - Added: [FlipperPass v4.6.0 (By CreckedFox)](https://github.com/CreckedFox/FlipperPass_alfa)
+- Added: [Darkness at Home v1.0 (By Savedal)](https://github.com/Savedal/Darkness-at-Home)
+- Added: [Detective Zero v1.0 (By Savedal)](https://github.com/Savedal/Detective-Zero)
+- Updated: [Duskwick v1.1 (Formerly Lanternfall, By Dusk Engineering)](https://github.com/flipperdevices/flipper-application-catalog/pull/1536)
+- Storage: [Verify complete file copies and preserve the source on failed copies and renames; keep Archive favorites on failed renames. (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1435)
+- Storage: [Avoid reboots when files cannot be deleted, show Archive delete errors and refuse copying a file or folder into itself. (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1439)
+- Storage: [Rename and move files directly on the same filesystem, refuse moves of open files or folders, and free failed JavaScript storage handles. (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1440)
+- Storage: [Free all space when deleting fragmented exFAT files and prevent deleting nonempty directories. (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1442)
+- Storage: [Fix creating a folder inside a large exFAT folder corrupting directory entries. (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1445)
 
 <a name="release"></a>
 
@@ -530,9 +537,11 @@ This software is for experimental purposes only and is not meant for any illegal
 | [CountDown v1.0 (By sistemasorp)](https://github.com/sistemasorp/flipper-countdown) | `Games` |
 | [Cribbage Calc v1.0 (By dchristiansen)](https://github.com/dchristiansen/cribCalc) | `Games` |
 | [Crossy Road v1.0 (By Mikael098)](https://github.com/Mikael098/CrossyRoad-FlipperZero-) | `Games` |
+| [Darkness at Home v1.0 (By Savedal)](https://github.com/Savedal/Darkness-at-Home) - Horror text adventure | `Games` |
 | [DeadZone v0.2 (By retrooper)](https://github.com/retrooper/deadzone) | `Games` |
 | [Deal With It v1.0.0 (By Endika)](https://github.com/Endika/flipper-deal-with-it) | `Games` |
 | [Decision Maker v1.0 (By Gerijacki)](https://github.com/Gerijacki/random_decision_maker) | `Games` |
+| [Detective Zero v1.0 (By Savedal)](https://github.com/Savedal/Detective-Zero) - Procedural detective game | `Games` |
 | [Devilliers Platformer v0.1 (By adevil5)](https://github.com/adevil5/flipper-platformer-game) | `Games` |
 | [Dice (RM) Including SEX/WAR/8BALL/WEED/DRINK DICE v2.6 (By RogueMaster)](https://github.com/RogueMaster/flipperzero-dice) | `Games` |
 | [DigiPet v1.0 (By AzureSky)](https://github.com/AzzureSkyy/flipper-games) | `Games` |
@@ -554,6 +563,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [DopeWars v0.7.9 (By lordbuffcloud)](https://github.com/lordbuffcloud/flipper-ck42x-dopeflipper) | `Games` |
 | [Dragotchi v0.4 (By Mohnki)](https://github.com/Mohnki/dragotchi-flipper) `Optional: ESP32` | `Games` |
 | [Drifter v0.2 (By jean-edouard)](https://github.com/jean-edouard/drifter) | `Games` |
+| [Duskwick v1.1 (By Dusk Engineering)](https://github.com/DuskEngServices/lanternfall-flipper) - Lantern-lit action RPG (formerly Lanternfall) | `Games` |
 | [DVD Bounce (By schaene)](https://github.com/schaene/Flipper-DVD-Bounce) | `Games` |
 | [DVD Screensaver v1.1 (By shantih19)](https://github.com/shantih19/flipper_dvd_screensaver) | `Media` |
 | [Egg Catcher v1.0 (By maciej)](https://github.com/maciej/flipper-egg-catcher) - Catch rolling eggs with a raccoon | `Games` |
@@ -606,7 +616,6 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Jumping Pawns v0.1 (By Tyl3rA)](https://github.com/Tyl3rA/Jumping-Pawns) | `Games` |
 | [KC Line v1.2 (By HappyAmos)](https://github.com/HappyAmos/Flipper_FAPS/tree/master/kcline) | `Games` |
 | [Keilerei v1.0 (By JB)](https://github.com/boeheimjonas-rgb/keilerei-flipper) - LCD brawler with enemy waves, weapon crates and changing arenas | `Games` |
-| [Lanternfall v1.0 (By Dusk Engineering)](https://github.com/DuskEngServices/lanternfall-flipper) - Lantern-lit procedural island RPG | `Games` |
 | [Laser Tag v2.3 (By RocketGod & jamisonderek)](https://github.com/RocketGod-git/Flipper-Zero-Laser-Tag) | `Games` |
 | [Lettercade v1.0 (By andreimagic)](https://github.com/andreimagic/flipper-lettercade) | `Games` |
 | [Lifecounter v1.0 (By antsy)](https://github.com/antsy/Lifecounter) (Multi Counter remake) | `Games` |

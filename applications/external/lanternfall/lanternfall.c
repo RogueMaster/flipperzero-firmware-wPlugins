@@ -1,5 +1,5 @@
-// Lanternfall for Flipper Zero: device shell. Input, timing, sound, saves, and the menus and
-// dialogue drawn with Flipper fonts over the 1-bit frame from render.c.
+// Duskwick for Flipper Zero: device shell. Input, timing, sound, saves and the story file. The picture is
+// render.c's 1-bit frame, with the menus and dialogue from ui.c over it in the Flipper's own fonts.
 #include <furi.h>
 #include <furi_hal_random.h>
 #include <furi_hal_cortex.h>
@@ -10,10 +10,13 @@
 #include <string.h>
 #include "game.h"
 #include "render.h"
+#include "ui.h"
 
 #define SAVE_PATH APP_DATA_PATH("save.bin")
+#define SAVE_TMP  APP_DATA_PATH("save.tmp")
 #define OPT_PATH  APP_DATA_PATH("settings.bin")
-#define TAG       "Lanternfall"
+#define TALE_PATH APP_ASSETS_PATH("tales.bin")
+#define TAG       "Duskwick"
 #ifndef LF_AUTOSTART
 #define LF_AUTOSTART 0
 #endif
@@ -133,6 +136,14 @@ SEQ(seq_eat,
     &message_note_a5,
     &message_delay_25,
     &message_sound_off);
+SEQ(seq_bite,
+    &message_note_e6,
+    &message_delay_25,
+    &message_note_c6,
+    &message_delay_25,
+    &message_note_e6,
+    &message_delay_25,
+    &message_sound_off);
 SEQ(seq_menu, &message_note_c6, &message_delay_10, &message_sound_off);
 SEQ(seq_die,
     &message_note_g4,
@@ -189,6 +200,8 @@ static void play(NotificationApp* n, uint16_t sfx, uint16_t opt) {
         notification_message(n, &seq_level);
     else if(sfx & SFX_QUEST)
         notification_message(n, &seq_quest);
+    else if(sfx & SFX_BITE)
+        notification_message(n, &seq_bite);
     else if(sfx & SFX_KILL)
         notification_message(n, &seq_kill);
     else if(sfx & SFX_CRIT)
@@ -234,124 +247,47 @@ static int save_read(const char* path, uint8_t* buf, int cap) {
     return n;
 }
 
+// The save goes to a second file first and then takes the old one's place, so a flat battery part way
+// through leaves one or the other whole.
+static bool game_write(const uint8_t* buf, int len) {
+    if(!save_write(SAVE_TMP, buf, len)) return false;
+    Storage* s = furi_record_open(RECORD_STORAGE);
+    bool ok = storage_common_rename(s, SAVE_TMP, SAVE_PATH) == FSE_OK; // replaces what is there
+    furi_record_close(RECORD_STORAGE);
+    return ok;
+}
+
+// The story file stays open while the app runs.
+static Storage* tale_storage;
+static File* tale_file;
+static int tale_from_sd(uint32_t off, void* buf, int n) {
+    if(!tale_file) {
+        tale_storage = furi_record_open(RECORD_STORAGE);
+        tale_file = storage_file_alloc(tale_storage);
+        storage_file_open(tale_file, TALE_PATH, FSAM_READ, FSOM_OPEN_EXISTING);
+    }
+    if(!storage_file_is_open(tale_file) || !storage_file_seek(tale_file, off, true)) return 0;
+    return (int)storage_file_read(tale_file, buf, n);
+}
+static void tale_close(void) {
+    if(!tale_file) return;
+    storage_file_close(tale_file);
+    storage_file_free(tale_file);
+    furi_record_close(RECORD_STORAGE);
+    tale_file = NULL;
+}
+
 // settings.bin: "LFO", a version byte, then the OPT_* bits (little endian)
 static uint16_t opt_read(void) {
     uint8_t b[6];
     if(save_read(OPT_PATH, b, sizeof(b)) == 6 && b[0] == 'L' && b[1] == 'F' && b[2] == 'O' &&
-       b[3] == 1)
-        return (uint16_t)(b[4] | b[5] << 8) & OPT_ALL;
+       (b[3] == 1 || b[3] == 2)) // 1.0 had no story to point to
+        return ((uint16_t)(b[4] | b[5] << 8) | (b[3] == 1 ? OPT_GUIDE : 0)) & OPT_ALL;
     return OPT_DEFAULT;
 }
 static void opt_write(uint16_t opt) {
-    uint8_t b[6] = {'L', 'F', 'O', 1, (uint8_t)opt, (uint8_t)(opt >> 8)};
+    uint8_t b[6] = {'L', 'F', 'O', 2, (uint8_t)opt, (uint8_t)(opt >> 8)};
     save_write(OPT_PATH, b, sizeof(b));
-}
-
-// ---------------------------------------------------------------- overlays
-
-#define WRAP_W     120
-#define PAGE_LINES 3
-
-// Word-wraps text to WRAP_W pixels in the current font. Fills starts/lens, returns line count.
-static int wrap(Canvas* c, const char* t, uint16_t* starts, uint8_t* lens, int max) {
-    int n = 0, i = 0, len = (int)strlen(t);
-    char buf[64];
-    while(i < len && n < max) {
-        while(t[i] == ' ')
-            i++;
-        int best = 0, j = i;
-        while(j <= len) {
-            if(j == len || t[j] == ' ') {
-                int l = j - i;
-                if(l >= (int)sizeof(buf)) break;
-                memcpy(buf, t + i, l);
-                buf[l] = 0;
-                if(canvas_string_width(c, buf) > WRAP_W && best) break;
-                best = l;
-                if(j == len) break;
-            }
-            j++;
-        }
-        if(!best) best = len - i < 24 ? len - i : 24;
-        starts[n] = i, lens[n] = best, n++;
-        i += best;
-    }
-    return n;
-}
-
-static void draw_talk(Canvas* c, Game* g) {
-    canvas_set_font(c, FontSecondary);
-    uint16_t st[24];
-    uint8_t ln[24];
-    int n = wrap(c, g->dlg_text, st, ln, 24);
-    g->dlg_pages = (n + PAGE_LINES - 1) / PAGE_LINES;
-    if(g->dlg_pages < 1) g->dlg_pages = 1;
-    if(g->dlg_page >= g->dlg_pages) g->dlg_page = g->dlg_pages - 1;
-    canvas_set_color(c, ColorWhite);
-    canvas_draw_box(c, 0, 24, 128, 40);
-    canvas_set_color(c, ColorBlack);
-    canvas_draw_rframe(c, 0, 24, 128, 40, 3);
-    canvas_set_font(c, FontPrimary);
-    canvas_draw_str(c, 4, 34, g->dlg_name);
-    canvas_draw_line(c, 4, 36, 4 + canvas_string_width(c, g->dlg_name), 36);
-    canvas_set_font(c, FontSecondary);
-    char buf[64];
-    for(int k = 0; k < PAGE_LINES; k++) {
-        int li = g->dlg_page * PAGE_LINES + k;
-        if(li >= n) break;
-        int l = ln[li] < sizeof(buf) - 1 ? ln[li] : (int)sizeof(buf) - 1;
-        memcpy(buf, g->dlg_text + st[li], l);
-        buf[l] = 0;
-        canvas_draw_str(c, 4, 45 + k * 9, buf);
-    }
-    if((g->tick / 6) & 1) { // "more" arrow
-        if(g->dlg_page + 1 < g->dlg_pages)
-            canvas_draw_triangle(c, 121, 59, 5, 3, CanvasDirectionTopToBottom);
-        else
-            canvas_draw_disc(c, 122, 58, 1);
-    }
-}
-
-static void draw_list(Canvas* c, Game* g) {
-    bool pause = g->ui == UI_PAUSE, select = g->ui != UI_HERO;
-    int n = game_menu(g, -1, NULL, 0);
-    int x = pause ? 30 : 0, w = pause ? 68 : 128, rows = pause ? 5 : 5, y0 = pause ? 2 : 0;
-    int h = pause ? 60 : 64;
-    canvas_set_color(c, ColorWhite);
-    canvas_draw_box(c, x, y0, w, h);
-    canvas_set_color(c, ColorBlack);
-    canvas_draw_rframe(c, x, y0, w, h, 3);
-    canvas_set_font(c, FontPrimary);
-    char buf[40];
-    if(g->ui == UI_SHOP)
-        snprintf(buf, sizeof(buf), "Merchant   %dc", g->coins);
-    else
-        snprintf(buf, sizeof(buf), "%s", game_menu_title(g));
-    canvas_draw_str_aligned(c, x + w / 2, y0 + 3, AlignCenter, AlignTop, buf);
-    canvas_draw_line(c, x + 3, y0 + 13, x + w - 4, y0 + 13);
-    canvas_set_font(c, FontSecondary);
-    int top = g->cursor - rows + 1;
-    if(top < 0) top = 0;
-    if(top > n - rows) top = n - rows > 0 ? n - rows : 0;
-    for(int k = 0; k < rows && top + k < n; k++) {
-        int i = top + k, y = y0 + 16 + k * 9;
-        game_menu(g, i, buf, sizeof(buf));
-        if(select && i == g->cursor) {
-            canvas_draw_rbox(c, x + 2, y, w - 4, 9, 2);
-            canvas_set_color(c, ColorWhite);
-        }
-        char* tab = strchr(buf, '\t'); // "label\tvalue": the value sits on the right
-        if(tab) {
-            *tab = 0;
-            canvas_draw_str_aligned(c, x + w - 6, y + 7, AlignRight, AlignBottom, tab + 1);
-        }
-        canvas_draw_str(c, x + 5, y + 7, buf);
-        canvas_set_color(c, ColorBlack);
-    }
-    if(n > rows) { // scroll bar
-        int bh = (h - 18) * rows / n, by = y0 + 16 + (h - 18 - bh) * top / (n - rows);
-        canvas_draw_box(c, x + w - 3, by, 1, bh);
-    }
 }
 
 #ifdef LF_DEBUG
@@ -407,9 +343,8 @@ static void draw_cb(Canvas* c, void* ctx) {
     canvas_clear(c);
     canvas_set_color(c, ColorBlack);
     draw_fb(c, snap_fb);
-    switch(g->ui) {
-    case UI_TALK: {
-        draw_talk(c, g);
+    ui_draw(c, g);
+    if(g->ui == UI_TALK) {
         // hand the page count measured in Flipper fonts back to the game, if it is still this dialogue
         if(furi_mutex_acquire(a->mutex, 10) == FuriStatusOk) {
             if(a->g.ui == UI_TALK && !strcmp(a->g.dlg_text, g->dlg_text)) {
@@ -418,16 +353,6 @@ static void draw_cb(Canvas* c, void* ctx) {
             }
             furi_mutex_release(a->mutex);
         }
-        break;
-    }
-    case UI_PAUSE:
-    case UI_BAG:
-    case UI_HERO:
-    case UI_SHOP:
-    case UI_BOARD:
-    case UI_SETTINGS:
-        draw_list(c, g);
-        break;
     }
 #ifdef LF_DEBUG
     uint32_t dt = (furi_hal_cortex_timer_get(0).start - d0) / 64;
@@ -451,7 +376,11 @@ int32_t lanternfall_app(void* p) {
 
     static uint8_t buf[SAVE_SIZE];
     int n = save_read(SAVE_PATH, buf, sizeof(buf));
-    if(!(n > 0 && game_load(&a->g, buf, n))) game_new(&a->g, furi_hal_random_get());
+    tale_read = tale_from_sd;
+    if(!(n > 0 && game_load(&a->g, buf, n))) {
+        n = save_read(SAVE_TMP, buf, sizeof(buf));
+        if(!(n > 0 && game_load(&a->g, buf, n))) game_new(&a->g, furi_hal_random_get());
+    }
     a->g.opt = opt_read();
     mix_build();
     a->g.rng ^= furi_hal_random_get() | 1;
@@ -493,13 +422,37 @@ int32_t lanternfall_app(void* p) {
                 a->g.rain = 3, a->g.rain_t = 60000;
                 a->g.pl.x = a->g.home_x,
                 a->g.pl.y = a->g.home_y; // lanterns: the heaviest scene to draw
-#if LF_AUTOSTART == 2
+#if LF_AUTOSTART == 2 || LF_AUTOSTART == 3 || LF_AUTOSTART == 5
                 a->g.clock = DAY_LEN * 20 / 100; // idle roam timing: day, a strong hero, roam
                 a->g.rain = 0;
                 a->g.lvl = 6, a->g.wpn = 3, a->g.arm = 3, a->g.pl.maxhp = a->g.pl.hp = 60,
                 a->g.bread = 9;
                 a->g.opt |= OPT_ROAM;
                 game_set_idle(&a->g, true, NULL);
+#endif
+#if LF_AUTOSTART == 4
+                a->g.pl.face = F_RIGHT, a->g.pl.mv = 0,
+                a->g.swing = a->g.atk_cd = 0; // talk to Maren
+                for(int i = 0; i < MAX_ENT; i++)
+                    a->g.ents[i].type = E_NONE;
+                a->g.ents[0] = (Ent){
+                    .type = E_VILLAGER,
+                    .x = a->g.pl.x + 1,
+                    .y = a->g.pl.y,
+                    .seed = 0xff00 + N_MAREN};
+                game_key(&a->g, K_OK, KT_PRESS);
+#endif
+#if LF_AUTOSTART == 3 || LF_AUTOSTART == 5
+                Door o = world_door(a->g.seed, 0); // and down the first dungeon
+                for(int i = 0; i < MAX_ENT; i++)
+                    a->g.ents[i].type = E_NONE;
+                a->g.pl.x = o.x, a->g.pl.y = o.y + 1, a->g.pl.mv = 0, a->g.dun = 0;
+                a->g.lvl = 14, a->g.pl.maxhp = a->g.pl.hp = 150, a->g.queued = F_UP;
+#if LF_AUTOSTART == 5
+                game_tick(&a->g); // through the door, then straight to the boss
+                const Room* br = &dun_room[dun_boss];
+                a->g.pl.x = br->x0 + br->w / 2, a->g.pl.y = br->y0 + 7, a->g.pl.mv = 0;
+#endif
 #endif
             }
 #endif
@@ -528,7 +481,7 @@ int32_t lanternfall_app(void* p) {
             if(a->g.tick % 20 == 0) {
                 FURI_LOG_I(
                     TAG,
-                    "tick %lu ui %d idle %d goal %d dark %d ents %d render_us %lu tick_max_us %lu draw_max_us %lu draws %lu stack %lu",
+                    "tick %lu ui %d idle %d goal %d dark %d ents %d render_us %lu tick_max_us %lu draw_max_us %lu draws %lu stack %lu heap %u min %u dun %d",
                     (unsigned long)a->g.tick,
                     a->g.ui,
                     a->g.idle,
@@ -539,7 +492,10 @@ int32_t lanternfall_app(void* p) {
                     (unsigned long)tick_max,
                     (unsigned long)draw_max_us,
                     (unsigned long)draw_n,
-                    (unsigned long)furi_thread_get_stack_space(furi_thread_get_current_id()));
+                    (unsigned long)furi_thread_get_stack_space(furi_thread_get_current_id()),
+                    memmgr_get_free_heap(),
+                    memmgr_get_minimum_free_heap(),
+                    a->g.dun);
                 tick_max = 0, draw_max_us = 0, draw_n = 0;
             }
 #endif
@@ -562,7 +518,7 @@ int32_t lanternfall_app(void* p) {
 #ifdef LF_DEBUG
             FURI_LOG_I(TAG, "saving %d bytes", len);
 #endif
-            bool ok = save_write(SAVE_PATH, buf, len);
+            bool ok = game_write(buf, len);
 #ifdef LF_DEBUG
             FURI_LOG_I(TAG, "saved %d", ok);
 #endif
@@ -593,6 +549,7 @@ int32_t lanternfall_app(void* p) {
     furi_record_close(RECORD_GUI);
     furi_message_queue_free(q);
     furi_mutex_free(a->mutex);
+    tale_close();
     free(a);
     return 0;
 }

@@ -1,0 +1,443 @@
+# The story of Duskwick on the Flipper. tools/gen_tales.py turns this into assets/tales.bin.
+#
+# @npc NAME | Title          who is speaking, then what they say: the first line whose conditions hold
+# when COND, COND | node
+# @node name                 a passage (420 bytes at most), then its answers (3 shown at most)
+# > Label | COND | EFFECT, EFFECT | next node
+# @boss N | node             after the first fall of dungeon N's boss
+# @log TALE STAGE | text     the journal
+#
+# {dirN} which way dungeon N lies, {wayN} which way storyteller N lives, {townN} the name of their village.
+
+# ---------------------------------------------------------------- Keep the Light
+
+@npc MAREN | Elder Maren
+when st maren 0 | m0
+when st maren 1, !relic 0 | m1
+when st maren 1, relic 0 | m2
+when st maren 2, !shards 5 | m3
+when st maren 2, shards 5 | m4
+when st maren 4, !relic 5 | m5
+when st maren 4, relic 5 | m6
+when flag lit | mz_lit
+when flag roads | mz_roads
+when | mz_kept
+
+@node m0
+You are awake. Good. I keep the well here, and I kept the count the night the Sun Lantern fell. A thousand shards, most of them small enough to lose in a pocket. Five were not. They went to ground, and things went down after them. You carry a little of the light yourself. We call that a Wick.
+> What must I do? | | | m0b
+> Things went down? | | | m0a
+> Not today. | | |
+
+@node m0a
+Old things, mostly. They found the shards warm, and they stayed. Nothing grows well above a place like that, and at night the Hollow gather round the door like moths. They cannot cross a lit threshold. We can. That is all the advantage we have.
+> What must I do? | | | m0b
+> Not today. | | |
+
+@node m0b
+Bring the five back. The nearest is in the Old Barrow, {dir0} of here. A Warden sits on it. He was a brave man once, so mind your manners, and mind your feet when he lifts his arms. Take this bread. Follow the road.
+> I will go. | | st maren 1, item bread 2, item tonic 1, xp 2 | 
+
+@node m1
+The Old Barrow is {dir0} of here. The road goes most of the way. Look for a key in the chests: he locks his door, even now. When the ground is marked, do not be standing on it.
+> Tell me about the Warden. | | | m1a
+> On my way. | | |
+
+@node m1a
+Odran. A Lamplighter. When the Lantern fell he walked into that barrow with a handbell to lead people out, and he rang it until they were all home. Then he found he could not stop. I would take it kindly if somebody let him rest.
+
+@node m2
+You have it. Hold it up. Oh, that is warmer than I remembered. And Odran?
+> I laid him straight. | flag rest | xp 6, item stone 1 | m2a
+> I took his plate. | !flag rest | xp 4 | m2b
+
+@node m2a
+Then he is the first of them to go home. Take this homestone. It was his: it brings you back to the last well you stood by. Four shards left now, one in each far country, and in each there is somebody who knows the door.
+> Who should I ask? | | st maren 2 | m2c
+
+@node m2b
+Iron is iron, I suppose. The living need it more. I will go up there myself with a blanket. Four shards left now, one in each far country, and in each there is somebody who knows the door.
+> Who should I ask? | | st maren 2 | m2c
+
+@node m2c
+Isolde the weaver, {way1}, in {town1}. Corin who had the ferry, {way2}, in {town2}. Merrin on the snow, {way3}, in {town3}. Yara of the wells, {way4}, in {town4}. Go to whichever you like the sound of. Your journal will keep them straight.
+
+@node m3
+Not all five yet. The snow and the sand are the hard ones, so leave them until you have better iron. Honing helps, and there is a workbench on every square.
+> Remind me who to ask. | | | m2c
+> What are the Hollow? | | | m3a
+> Later. | | |
+
+@node m3a
+You have seen the numbers scratched on their hands? No. You were busy. There were ninety Lamplighters on the island when it fell. I kept that count as well. I have never found a single grave.
+
+@node m4
+Five. Put them on the wall, there, side by side. See how they lean the same way? They want the sixth thing, the Flame itself. It fell furthest, into the Hollow Deep, and something has swallowed it. I did not tell you before because you would have gone there first.
+> Where is it? | | st maren 4, item tonic 2, item stone 1 | m4a
+> You should have said. | | st maren 4, item tonic 2, item stone 1 | m4b
+
+@node m4a
+{dir5}, as far as the road goes. The door is sealed with light and it will know the shards. It is called the Lantern Eater, and it was hungry before there was a Lantern. When it goes out of sight, move.
+
+@node m4b
+Yes. I have buried a good many people who went there first. The door is {dir5}, as far as the road goes. What waits there is called the Lantern Eater. When it goes out of sight, move.
+
+@node m5
+The Hollow Deep, {dir5}. Eat first. Take stew, take tonics, and wear the best coat you can. I will be here. I am always here.
+> What happens after? | | | m5a
+> I am ready. | | |
+
+@node m5a
+Then you will be standing by a well at night with the whole sun in your hands, and nobody on this island will have the right to tell you what to do with it. Not even me.
+
+@node m6
+You are standing very straight, for somebody holding that. It can go three ways. We hang it back where it was, and the Hollow go out like candles, all ninety. We break it small along the roads: the nights stay, but so do the lanterns, and so do they. Or you keep it.
+> Would they feel it? | | | m6a
+> I know what to do. | | | m7
+
+@node m6a
+The Hollow? I think they would feel warm, and then nothing. Some would call that rest. I had a brother with a number on his hand, so do not ask me to be fair about it.
+> I know what to do. | | | m7
+
+@node m7
+Then do it, Wick. I will hold the ladder, whichever way it goes.
+> Hang it in the sky. | | flag lit, st maren 6, xp 40 | e_lit
+> Share it on the roads. | | flag roads, st maren 6, xp 40 | e_roads
+> Keep the light. | | flag kept, st maren 6, xp 40 | e_kept
+
+@node e_lit
+It goes up like breath on a cold morning. By midnight you can read by it. All over the island ninety small darknesses stop, and turn, and look up, and are not there any more. Maren counts under her breath, and when she reaches the end she sits down on the edge of the well and laughs until she cries. The nights will never be so dark again.
+
+@node e_roads
+It takes until spring. A shard to every post, a post to every bend. The dark still comes, but there is always the next light to walk to. At the edge of it, sometimes, a shape with a number on its hand stands and keeps pace with a traveller as far as the village gate, and lifts that hand, and goes back. Maren leaves a lamp out for one of them.
+
+@node e_kept
+You close your hand. Nobody argues. You can see every blade of grass at midnight now, and nothing on the island can stand in front of you for long. People step off the road to let you by. Maren still says good morning. She has started keeping a new count, though, and she will not tell you of what.
+
+@node mz_lit
+I still get up at night to light the lamps. Then I get to the door and remember. Sit a while. The stew is on, and nothing is coming.
+
+@node mz_roads
+He came as far as the gate last night. He is getting better at waving. Go careful out there, Wick. The lights are lit, and that was you.
+
+@node mz_kept
+Good morning, Wick. You are very bright today. If it ever gets heavy, you know where the well is.
+
+@boss 0 | b0
+
+@node b0
+The bones come apart without a sound. Under the breastplate there is a shard the size of a fist, and scratched inside the plate, a Lamplighter's number. The handbell has rolled against your boot. It is still warm.
+> Lay him straight. | | flag rest | b0a
+> Take the plate for iron. | | give iron 4 |
+
+@node b0a
+You fold the arms the way it is done at home, and set the lamp by his head, and wait until it burns down a little. Somewhere above you, for the first time in years, the barrow is quiet. The bell comes with you. He would want it used.
+
+@log maren 0 | An old woman by the well in the first village has been waiting for me to wake up.
+@log maren 1 | Elder Maren wants the five great shards of the Sun Lantern. The first is in the Old Barrow, where the Warden sits. She keeps the well in the village where I woke.
+@log maren 2 | Four shards are left, one in each far country. Isolde, Corin, Merrin and Yara know the doors. When I have all five, back to Maren.
+@log maren 4 | The Flame itself is in the Hollow Deep, inside the Lantern Eater. The shards will open the door. Then Maren will want to see me, and I will have to decide.
+@log maren 6 | The Flame is won, and I chose what became of it. The rest is walking.
+
+# ---------------------------------------------------------------- Elderwood: The Long Thread
+
+@npc ISOLDE | Isolde the weaver
+when st loom 0 | i0
+when st loom 1, !relic 1 | i1
+when st loom 1, relic 1 | i2
+when flag spared | iz_spared
+when | iz_burned
+
+@node i0
+Mind the threads. My girl Wren tied them. She went into the forest to find out what spins the silk we find on the branches, and she tied one end to my loom so she could follow it home. That was nine days ago. It still pulls, now and then.
+> I will follow it. | | st loom 1, item tonic 1 | i0a
+> I have been there already. | relic 1 | st loom 1 | i2
+> I am sorry. Not now. | | |
+
+@node i0a
+It goes to a door in the roots, {dir1} of here. The Nest. If you meet the one who lives there, do not stand in line with her: she runs straight, and she runs hard. Let her run into a wall.
+
+@node i1
+Still pulling. Twice this morning. The door is in the roots, {dir1} of here. Bring her back or bring me the end of the thread, but bring me something.
+
+@node i2
+You have been in the Nest. It is all over your sleeves. And my Wren?
+> She is outside, sleeping. | | st loom 3, xp 8 | i2a
+
+@node i2a
+Nine days wrapped up like a parcel, and she says it was the best sleep of her life. She says the spider kept her warm. She says a good many things. Did you leave any of it alive down there?
+> I left the eggs. | flag spared | loot silk 6, xp 4 | i2b
+> Nothing. | !flag spared | coins 24 | i2c
+
+@node i2b
+Good. No, I mean it. She kept my girl from the Hollow for nine nights, whatever she meant to do on the tenth. Take the silk, it is better than anything I spin. We will manage each other, the forest and I.
+
+@node i2c
+I should be glad. I expect I will be. Here is what the village put together for you. It will be quiet without the silk on the branches. Wren cried, you know, when I told her.
+
+@node iz_spared
+Wren leaves a bowl of milk by the roots on market days. It is always empty when she goes back. I have decided not to ask.
+
+@node iz_burned
+Wool this year. It itches. But she sleeps in her own bed, and I sit up and listen to her do it.
+
+@boss 1 | b1
+
+@node b1
+She folds up small, the way they do. Behind her, in the warm dark, a girl is asleep in a cradle of silk, breathing, with a thread tied round one wrist. All around her hang the eggs, some hundreds, each with a faint light moving in it. You have a lamp in your hand.
+> Leave them be. | | flag spared | b1a
+> Burn the nest. | | give herb 3, coins 6 | b1b
+
+@node b1a
+You cut the girl loose and carry her out past them. They turn a little as you go by, all together, towards your light. Then they turn back. The shard was under the cradle. So were a pair of boots, much too fine for a spider.
+
+@node b1b
+It goes up in one breath. You carry the girl out ahead of the smoke. She does not wake, but she holds on. The shard was under the cradle. So were a pair of boots, much too fine for a spider.
+
+@log loom 1 | Isolde's girl Wren followed the silk into the Nest, in the Elderwood. The thread still pulls.
+@log loom 3 | Wren is home. Isolde's loom is going again.
+
+# ---------------------------------------------------------------- Mirefen: The Last Crossing
+
+@npc CORIN | Corin the ferryman
+when st ferry 0 | c0
+when st ferry 1, !relic 2 | c1
+when st ferry 1, relic 2 | c2
+when flag ferry | cz_yes
+when | cz_no
+
+@node c0
+There is no ferry. There has not been one since the Fall. If you want to cross, there is a road now, and if you want a story, there are other people.
+> I want the Sump. | | | c0a
+> I have been in the Sump. | relic 2 | st ferry 1 | c2
+> Good day, then. | | |
+
+@node c0a
+Do you. It is {dir2} of here, and everything that ever sank in this marsh ends up in it. My boat is down there. If you find a brass token box, do not open it. Just bring it. She is big, the thing at the bottom, and she jumps. Do not be under her.
+> I will bring it. | | st ferry 1, item bread 2 |
+> What is in the box? | | st ferry 1 | c0b
+
+@node c0b
+Tokens. One for each passenger. That is how you know how many you were carrying. Go on, if you are going.
+
+@node c1
+The Sump. {dir2}. A brass box, about so big. It will be shut. I would like it to stay shut.
+
+@node c2
+That is it. That is my box. Well, you will have counted them.
+> Eleven tokens. | | | c2a
+
+@node c2a
+Eleven. The sky went out and the water came up, and there was one rope to the bank, and the boat was going down on the end of it. I was on the bank. I had a knife. If I had held on it would have had me too. I have told myself that every night, and it is true, and it does not help.
+> You could not hold it. | | flag ferry, st ferry 3, xp 8 | c2b
+> They should be told. | | st ferry 3, xp 8, coins 12 | c2c
+
+@node c2b
+No. No, I do not think I could. Nobody has said it out loud before. Here. I still have the lines and the hooks, and I shall not need all of them. I might build something. Something small, with two ropes.
+> Thank you. | | item rod 1, item stew 2 |
+
+@node c2c
+Eleven doors. Some of them are not even far. Will you hold the box while I put my coat on? It is not heavy. That is the terrible thing about it. Take this for your trouble. I would rather not be carrying money when I knock.
+
+@node cz_yes
+She floats. Look at her. Two ropes and a bell. I took three people over this morning and I counted them on, and I counted them off, and then I went round the back and sat down for a bit.
+
+@node cz_no
+Seven doors so far. One of them hit me and one of them made me soup. I am not sure which was harder. Four to go.
+
+@boss 2 | b2
+
+@node b2
+She comes apart into smaller and smaller pieces until there is nothing left to come apart. What she was sitting on is a flat-bottomed boat, quite whole, with a shard shining through the planks. In the stern there is a brass box, shut, and it rattles.
+> Count the tokens. | | | b2a
+> Leave it shut. | | |
+
+@node b2a
+Eleven. Each has a name scratched on it, and they are not the scratches of a careless person. The rope at the bow has not frayed. It has been cut, and cleanly.
+
+@log ferry 1 | Corin had the ferry in the Mirefen before the Fall. His boat is at the bottom of the Sump, and he wants the brass box from it.
+@log ferry 3 | Corin has his box back, and eleven names.
+
+# ---------------------------------------------------------------- Frostfell: The Bell Under the Ice
+
+@npc MERRIN | Merrin of the snow
+when st bell 0 | n0
+when st bell 1, !relic 3 | n1
+when st bell 1, relic 3 | n2
+when flag rang | nz_rang
+when | nz_not
+
+@node n0
+Shut the door, you are letting the weather in. We used to have a bell. When the snow came down so you could not see your own hand, somebody rang it, and whoever was out there walked towards it. It went through the ice the night of the Fall. We have lost fourteen since.
+> Where did it go? | | st bell 1, item stew 1 | n0a
+> I think I have seen it. | relic 3 | st bell 1 | n2
+> I will come back. | | |
+
+@node n0a
+Down into the Rime, {dir3} of here. There is a thing in there that was never warm. It charges, and it stamps, and when it breathes you had better be behind something. Eat this before you go in, not after. People always leave it until after.
+
+@node n1
+{dir3} of here, into the Rime. If you find the bell, you will know what to do with it. If you do not know, you are probably standing in front of the other thing.
+
+@node n2
+You have ice in your eyebrows. That means you have been to the bottom. Sit. Tell me.
+> I rang it. | flag rang | st bell 3, xp 10 | n2a
+> I brought the bronze. | !flag rang | st bell 3, xp 6, coins 16 | n2b
+
+@node n2a
+That was you. Everybody stopped. My mother has not known what year it is since the Fall, and she put her shawl on and stood at the door to see who was coming in. And somebody was. Two of them, off the high snow, walking straight here. It carries, that ice. We shall keep the hole open and ring it from up here.
+> Good. | | item stew 2, loot horn 1 |
+
+@node n2b
+Good bronze. It will make a fine bell, a smaller one, and it will hang where a child can reach it. By next winter, the smith says. We shall just have to be careful until then. We are used to being careful.
+
+@node nz_rang
+Listen. There. Every evening, whether there is snow or not. Two more came in on Thursday who were not even lost. They said they just wanted to.
+
+@node nz_not
+It is cast, and it is cooling. It has a flat sort of note, but it is ours. Fourteen marks on the rim. We left room, and I hope we never need it.
+
+@boss 3 | b3
+
+@node b3
+It cracks from the inside, and the cold goes out of the room like something leaving. The bell hangs in the ice behind where it stood, mouth down, big enough to stand in, with a shard frozen under it. It is not broken. A bell that size would feed a forge for a year.
+> Ring it. | | flag rang | b3a
+> Break it for the bronze. | | give iron 6 |
+
+@node b3a
+You put your shoulder to the clapper. The note goes up through the ice and out across the whole of the north, and it goes on for so long that you sit down to listen. High up on the snow somebody who had stopped walking starts again.
+
+@log bell 1 | Merrin's people had a bell to bring travellers in out of the snow. It went through the ice into the Rime, in Frostfell.
+@log bell 3 | Merrin knows what became of the bell under the ice.
+
+# ---------------------------------------------------------------- Sunscar: The Kept Well
+
+@npc YARA | Yara of the wells
+when st well 0 | y0
+when st well 1, !relic 4 | y1
+when st well 1, relic 4 | y2
+when flag shared | yz_shared
+when | yz_sold
+
+@node y0
+Drink first, talk after. That is the rule here, even for strangers. It is getting harder to keep. There were nine wells when I was small, and now there are two, because there is a dead king under the sand who thinks that all of it belongs to him.
+> I will talk to him. | | st well 1, item tonic 1 | y0a
+> We have spoken. | relic 4 | st well 1 | y2
+> Thank you for the water. | | |
+
+@node y0a
+Ha! His tomb is {dir4} of here. He carries the water-seal round his neck, and the wells do as it tells them. He digs, he throws his sting about, and he falls on you from above, so keep moving and hit him when he is stuck. If you get the seal, bring it here. We will argue about it then.
+
+@node y1
+The Sand Tomb is {dir4} of here. Go at night if you can, when it is cool. Mind you, at night there are scorpions. Go at noon if you can.
+
+@node y2
+You have it. Give me a moment. It is smaller than in the songs. Now we argue. My family has kept these wells for two hundred years. Whoever holds that seal says who drinks, and what they pay for it. I would be fair. I think I would be fair. What do you say?
+> Break it. Let it run. | | flag shared, st well 3, xp 12 | y2a
+> Keep it. You know wells. | | st well 3, xp 8, coins 40 | y2b
+
+@node y2a
+Hold it on the step, there. Mind your thumb. Listen! That is the old north well, that is the one my grandmother was married at. All nine. Well, that is my trade gone. I shall have to be nice to people for nothing. Take this, it was hidden in the bucket for a bad year.
+> Good luck, Yara. | | item tonic 3, give iron 5 |
+
+@node y2b
+Two hundred years, and now I have the thing in my hand. I shall write the price up where everyone can see it, and I shall write my name under it, so they know who to shout at. Your share. You will never pay for water here. See? I have started already.
+
+@node yz_shared
+Nine wells, and there are frogs in two of them. Frogs! In Sunscar! The caravans stop here now just to look. Drink first, talk after.
+
+@node yz_sold
+One copper a skin, and nobody goes without, I see to that. A man called me Queen of the Wells yesterday. I did not like how much I liked it.
+
+@boss 4 | b4
+
+@node b4
+The king of the sand goes down the way his city did, all at once and mostly into dust. The crown rolls. There is a shard set in the front of it, and round what was his neck hangs a clay seal on a cord, dripping, though there is no water in the room.
+
+@log well 1 | A dead king in the Sand Tomb wears the seal that rules the wells of Sunscar. Yara wants it, and then she wants an argument.
+@log well 3 | The seal is dealt with, and Sunscar has its water.
+
+# ---------------------------------------------------------------- the Deep
+
+@boss 5 | b5
+
+@node b5
+It has no last word. It opens, and it keeps on opening, and out of it comes every light it ever ate: windows, candles, a child's paper lamp, the lamps of ninety Lamplighters. They go up past you through the roof. Last of all, and slowly, comes the Flame. It settles in your two hands as if they had been made for it. Maren will want to see this.
+
+# ---------------------------------------------------------------- The Letter
+
+@npc TOBIN | Tobin the clerk
+when st letter 0 | t0
+when st letter 1 | t1
+when st letter 2 | t2
+when | tz
+
+@node t0
+Excuse me. You are going places, I can tell from the boots. I have a letter. It has been ready for some time. It has been ready for six years. It is for Verity, in {town6}, {way6}, a long way. I would take it myself, but then I would be there when she read it.
+> I will take it. | | st letter 1, coins 4 | t0a
+> Six years? | | | t0b
+> Not today. | | |
+
+@node t0a
+Thank you. It is sealed. I mention that only because it is sealed. {town6}, {way6}. She has a laugh you can hear from the road.
+
+@node t0b
+There was the Fall, and then there was the winter, and then it had been a year, and you cannot send a letter that is a year late without a second letter to explain it. So I wrote that. And so on. It is quite thick.
+> I will take it. | | st letter 1, coins 4 | t0a
+> Not today. | | |
+
+@node t1
+You still have it? Good. I mean, not good. {town6}, {way6}. Verity. There is no hurry. There is a little hurry.
+> Read it, out of sight. | !flag opened | flag opened | t1a
+> I am on my way. | | |
+
+@node t1a
+Six letters, one inside the other. The last one says that it was he who left the gate unlit on the night of the Fall, because he had stopped to write to her, and that her father walked in the dark because of it. Then it says that he loves her, and then it says sorry, and it is not clear for which.
+
+@node t2
+You saw her. You are back. What did she, no, wait, let me sit down. Now.
+> She is waiting for you. | flag truth | st letter 3, xp 10, coins 10 | t2a
+> She laughed. | !flag truth | st letter 3, xp 6, coins 10 | t2b
+
+@node t2a
+She knows all of it? And she said to come? I have a clean shirt. I have had a clean shirt ready for six years. Take this, take all of it, I do not need it, I am going out. I am going outside!
+
+@node t2b
+She laughed. Oh, that is good. That is the one I would have asked for. I will write back. I will tell her the rest in the next one, or the one after. There is no hurry, now.
+
+@node tz
+Is it raining? It does not matter. I only wondered what to put in the letter.
+
+@npc VERITY | Verity
+when st letter 1 | v1
+when st letter 2, flag truth | v2
+when st letter 2 | v3
+when | vz
+
+@node vz
+If you have come about the goat, it was like that when I got it. Ha! No? Then sit down, you look as if you have walked from the other end of the island. Did you?
+
+@node v1
+For me? That is Tobin's hand, he does his sevens like that. Six years! I thought the Hollow had him. I had a stone cut. It was a cheap stone. My eyes are no good in this light, so go on, you tell me: what does it say?
+> All of it. | flag opened | flag truth, st letter 2, xp 6 | v1a
+> That he loves you. | flag opened | st letter 2, xp 4 | v1b
+> It is sealed. Here. | | st letter 2, xp 4 | v1c
+
+@node v1a
+The gate. So that is who it was. Father would have walked in the dark anyway, you know. He never once waited for a lamp in his life. Six years that fool has been carrying that about. Tell him to come here and say it to my face. And tell him there is supper.
+
+@node v1b
+Ha! The whole island could have told me that. There is more, though, is there not? It is a very thick letter for three words. No, keep it. If he wants me to know, he can learn to walk.
+
+@node v1c
+I shall have my niece read it to me on Sunday. All of it, in the voices. Ha! Six years. Tell him I laughed. Tell him it was the good kind.
+
+@node v2
+Is he coming? He will have a clean shirt on. He will have had it ready for years. I have told the whole street not to stare.
+
+@node v3
+Tell him I laughed. He will want to know that first.
+
+@log letter 1 | Tobin the clerk has given me a letter for Verity, right across the island. It has been ready for six years.
+@log letter 2 | Verity has her letter. Tobin will be pretending not to wait.
+@log letter 3 | The letter got there. The rest is up to them.

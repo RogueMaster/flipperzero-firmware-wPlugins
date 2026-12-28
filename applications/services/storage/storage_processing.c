@@ -390,36 +390,40 @@ static FS_Error storage_process_common_remove(Storage* app, FuriString* path) {
     return ret;
 }
 
-static FS_Error storage_process_common_rename(Storage* app, FuriString* old, FuriString* new) {
-    FS_Error ret = FSE_OK;
+static bool storage_process_is_file(Storage* app, FuriString* path) {
+    FileInfo fileinfo;
+    return storage_process_common_stat(app, path, &fileinfo) == FSE_OK &&
+           !file_info_is_dir(&fileinfo);
+}
 
-    do {
-        const StorageType storage_type_old = storage_get_type_by_path(old);
-        const StorageType storage_type_new = storage_get_type_by_path(new);
+static FS_Error storage_process_common_rename(
+    Storage* app,
+    FuriString* old_path,
+    FuriString* new_path,
+    bool replace) {
+    StorageData* storage;
+    StorageData* new_storage;
+    FS_Error ret = storage_get_data(app, new_path, &new_storage);
+    if(ret == FSE_OK) ret = storage_get_data(app, old_path, &storage);
+    if(ret == FSE_OK && storage_path_in_use(old_path, storage)) ret = FSE_ALREADY_OPEN;
+    if(ret != FSE_OK) return ret;
+    if(storage_path_in_use(new_path, new_storage)) return FSE_ALREADY_OPEN;
+    if(storage != new_storage) return FSE_NOT_IMPLEMENTED;
 
-        // Different filesystems, return to caller to do copy + remove
-        if(storage_type_old != storage_type_new) {
-            ret = FSE_NOT_IMPLEMENTED;
-            break;
-        }
+    const char* old_name = cstr_path_without_vfs_prefix(old_path);
+    const char* new_name = cstr_path_without_vfs_prefix(new_path);
 
-        // Same filesystem, use fast rename
-        StorageData* storage;
-        ret = storage_get_data(app, old, &storage);
+    storage_data_timestamp(storage);
+    FS_CALL(storage, common.rename(storage, old_name, new_name));
 
-        if(ret != FSE_OK) break;
-
-        if(storage_path_already_open(old, storage)) {
-            ret = FSE_ALREADY_OPEN;
-            break;
-        }
-
-        storage_data_timestamp(storage);
-        FS_CALL(
-            storage,
-            common.rename(
-                storage, cstr_path_without_vfs_prefix(old), cstr_path_without_vfs_prefix(new)));
-    } while(false);
+    // Only a file can replace a file
+    if(replace && ret == FSE_EXIST && storage_process_is_file(app, old_path) &&
+       storage_process_is_file(app, new_path)) {
+        // Even after an error the replaced file can be gone, so always try again
+        const FS_Error remove_error = storage_process_common_remove(app, new_path);
+        FS_CALL(storage, common.rename(storage, old_name, new_name));
+        if(ret == FSE_EXIST && remove_error != FSE_OK) ret = remove_error;
+    }
 
     return ret;
 }
@@ -730,9 +734,12 @@ void storage_process_message_internal(Storage* app, StorageMessage* message) {
     case StorageCommandCommonRename: {
         FuriString* old_path = furi_string_alloc_set(message->data->rename.old);
         FuriString* new_path = furi_string_alloc_set(message->data->rename.new);
+        storage_path_trim_trailing_slashes(old_path);
+        storage_path_trim_trailing_slashes(new_path);
         storage_process_alias(app, old_path, message->data->rename.thread_id, false);
-        storage_process_alias(app, new_path, message->data->rename.thread_id, false);
-        message->return_data->error_value = storage_process_common_rename(app, old_path, new_path);
+        storage_process_alias(app, new_path, message->data->rename.thread_id, true);
+        message->return_data->error_value =
+            storage_process_common_rename(app, old_path, new_path, message->data->rename.replace);
         furi_string_free(old_path);
         furi_string_free(new_path);
         break;

@@ -685,6 +685,33 @@ static FS_Error storage_ext_common_remove(void* ctx, const char* path) {
 #endif
 }
 
+#ifndef FURI_RAM_EXEC
+// f_rename() loses a directory that is moved into itself.
+// Compares clusters, so it does not depend on how the paths are spelled.
+static SDError storage_ext_check_rename(const char* old_path, const char* new_path) {
+    SDDir dir;
+    SDError result = f_opendir(&dir, old_path);
+    if(result == FR_NO_PATH) return FR_OK; // Not a directory
+    if(result != FR_OK) return result;
+
+    const DWORD cluster = dir.obj.sclust;
+    char* parent = strdup(new_path);
+    char* end = parent + strlen(parent);
+    while(result == FR_OK && end-- > parent) {
+        if(*end != '/' && *end != '\\') continue;
+        *end = '\0';
+        result = f_opendir(&dir, parent);
+        if(result == FR_INVALID_NAME || result == FR_INVALID_DRIVE) {
+            result = FR_OK; // f_rename() refuses bad names, but not "//"
+        } else if(result == FR_OK && dir.obj.sclust == cluster) {
+            result = FR_INVALID_NAME;
+        }
+    }
+    free(parent);
+    return result;
+}
+#endif
+
 static FS_Error storage_ext_common_rename(void* ctx, const char* old, const char* new) {
     StorageData* storage = ctx;
 #ifdef FURI_RAM_EXEC
@@ -695,7 +722,8 @@ static FS_Error storage_ext_common_rename(void* ctx, const char* old, const char
 #else
     char* drive_old = storage_ext_drive_path(storage, old);
     char* drive_new = storage_ext_drive_path(storage, new);
-    SDError result = f_rename(drive_old, drive_new);
+    SDError result = storage_ext_check_rename(drive_old, drive_new);
+    if(result == FR_OK) result = f_rename(drive_old, drive_new);
     free(drive_old);
     free(drive_new);
     return storage_ext_parse_error(result);

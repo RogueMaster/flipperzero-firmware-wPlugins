@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Turn raw 128x64 framebuffers (*.fb) into PNGs that look like the Flipper's orange LCD.
-Usage: png.py dir [scale]. Also writes contact.png with every frame stacked in a grid."""
+Usage: png.py dir [scale]. Also writes contact1.png and so on, with the frames in a grid."""
 import pathlib, struct, sys, zlib
 
 d = pathlib.Path(sys.argv[1])
@@ -43,17 +43,24 @@ for f in frames:
         rows.append(r)
     png(f.with_suffix(".png"), 128 * S, 64 * S, rows)
 
-# contact sheet, 2 columns, 3x scale with gaps
-C, s, gap = 2, 3, 6
+# contact sheets: 12 frames each, 3 columns, 3x scale with gaps
+C, s, gap, per = 3, 3, 6, 12
 n = len(imgs)
-R = (n + C - 1) // C
-W, H = C * 128 * s + (C + 1) * gap, R * 64 * s + (R + 1) * gap
-sheet = [[(40, 40, 40)] * W for _ in range(H)]
-for i, (_, p) in enumerate(imgs):
-    ox, oy = gap + (i % C) * (128 * s + gap), gap + (i // C) * (64 * s + gap)
-    for y in range(64 * s):
-        row = sheet[oy + y]
-        for x in range(128 * s):
-            row[ox + x] = INK if p[y // s][x // s] else BG
-png(d / "contact.png", W, H, [[c for px in r for c in px] for r in sheet])
+for page in range(0, n, per):
+    part = imgs[page : page + per]
+    R = (len(part) + C - 1) // C
+    W, H = C * 128 * s + (C + 1) * gap, R * 64 * s + (R + 1) * gap
+    sheet = [[(40, 40, 40)] * W for _ in range(H)]
+    for i, (_, p) in enumerate(part):
+        ox, oy = gap + (i % C) * (128 * s + gap), gap + (i // C) * (64 * s + gap)
+        for y in range(64 * s):
+            row = sheet[oy + y]
+            for x in range(128 * s):
+                row[ox + x] = INK if p[y // s][x // s] else BG
+    png(
+        d / f"contact{page // per + 1}.png",
+        W,
+        H,
+        [[c for px in r for c in px] for r in sheet],
+    )
 print(f"{n} frames -> {d}")

@@ -4,7 +4,7 @@ App(
     apptype=FlipperAppType.EXTERNAL,
     entry_point="flipperpass_v4_app",
     fap_libs=["mbedtls"],
-    stack_size=8 * 1024,
+    stack_size=8192,
     fap_icon="assets/flipperpass_10px.png",
     fap_icon_assets="assets",
     fap_file_assets="extras/dolphin/packed",
