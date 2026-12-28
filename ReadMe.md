@@ -439,6 +439,7 @@ The Flipper and its community wouldn't be as rich as it is without your contribu
 | Telemeter | ![Tools Badge] | [by alaviation](https://github.com/alaviation/flipper-telemeter) | distance to a storm or a cannon from the flash-to-bang delay | [![Author Badge]](https://lab.flipper.net/apps/telemetro) |
 | FZReader | ![Tools Badge] | [by Leptopt1los](https://github.com/Leptopt1los/fzreader) | EPUB book reader - Cyrillic and Latin, adjustable font size, chapter/page jump, saves and restores the reading position | [![Author Badge]](https://lab.flipper.net/apps/fzreader) |
 | Agent Bridge | ![Tools Badge] | [by nikheal25](https://github.com/nikheal25/flipper-agent-bridge) | Monitor AI coding agent sessions (Claude Code, Cursor, pi) and approve/deny permissions over Bluetooth (requires host companion) | ![None Badge] |
+| App Grid | ![Tools Badge] | [by Kookiejarz](https://github.com/Kookiejarz/flipper-app-grid) | SD app launcher with folder grouping, pinned/recent apps and multiple icon grid/list layouts | ![None Badge] |
 | USB HID Autofire | ![USB Badge] | [by pbek](https://github.com/pbek/usb_hid_autofire) |  | [![UFW Badge]](https://lab.flipper.net/apps/usb_hid_autofire) |
 | USB Consumer Control | ![USB Badge] | [by WithSecureLabs](https://github.com/WithSecureLabs/usb-consumer-control/tree/main) |  | ![None Badge] |
 | HID File Transfer | ![USB Badge] | [by Kavakuo](https://github.com/Kavakuo/HID-File-Transfer) | Get client app in [original repo](https://github.com/Kavakuo/HID-File-Transfer) | ![None Badge] |
