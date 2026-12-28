@@ -39,12 +39,20 @@ size_t subghz_txrx_tx_block_need(const char* protocol);
 
 /** Hold a send block of this size, growing or shrinking what is already held. The history
  * calls this with the widest need among the signals it keeps, so every one of them stays
- * sendable without reserving for protocols that are not there
+ * sendable without reserving for protocols that are not there. A send that is short of memory
+ * asks for its own need, which can be less
  *
  * @param   need  size in bytes, from subghz_txrx_tx_block_need()
  * @return  false when no such block exists, and the previous one is kept
  */
 bool subghz_txrx_tx_block_reserve(size_t need);
+
+/** Give the send block back to the heap, for something that needs the room while nothing is
+ * sent or received */
+void subghz_txrx_tx_block_drop(void);
+
+/** Hold the send block again, if it still fits */
+void subghz_txrx_tx_block_take_back(void);
 
 /** Size of the send block currently held, 0 when none is
  *

@@ -26,9 +26,9 @@ typedef struct {
     void (*on_exit)(SubGhz* subghz);
 } SubGhzFrequencyAnalyzerPlugin;
 
-/** Map the plugin and enter the analyzer. Returns false and logs if the .fal is missing or
- * refuses the API version, leaving nothing allocated. */
-bool subghz_frequency_analyzer_plugin_load(SubGhz* subghz);
+/** Map the plugin and enter the analyzer. A .fal that will not load is reported by the loader,
+ * leaving nothing allocated. */
+void subghz_frequency_analyzer_plugin_load(SubGhz* subghz);
 
 /** Tear the analyzer down and unmap the plugin. A no-op if nothing is loaded. */
 void subghz_frequency_analyzer_plugin_unload(SubGhz* subghz);

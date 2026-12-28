@@ -53,7 +53,7 @@ void subghz_scene_signal_inspector_on_enter(void* context) {
     SubGhzProtocolDecoderBase* decoder = subghz_scene_receiver_info_alloc_decoder_locked(subghz);
     if(decoder) {
         const char* protocol_name =
-            subghz_history_get_protocol_name(subghz->history, subghz->idx_menu_chosen);
+            subghz_history_get_protocol(subghz->history, subghz->idx_menu_chosen)->name;
         uint32_t frequency =
             subghz_history_get_frequency(subghz->history, subghz->idx_menu_chosen);
         SubGhzRadioPreset* preset =

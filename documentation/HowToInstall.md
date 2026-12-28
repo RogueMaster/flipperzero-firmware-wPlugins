@@ -126,4 +126,6 @@
 
 - ## [How To: Configure Sub-GHz Remote App](https://github.com/RogueMaster/flipperzero-firmware-wPlugins/blob/420/documentation/SubGHzRemotePlugin.md)
 
+- ## [How To: Hide protocols in Sub-GHz Read (Ignore List)](https://github.com/RogueMaster/flipperzero-firmware-wPlugins/blob/420/documentation/SubGHzIgnoreList.md)
+
 - ## [How To: Use Sub-GHz Signal Settings (counter and button editor)](https://github.com/RogueMaster/flipperzero-firmware-wPlugins/blob/dev/documentation/SubGHzSignalSettings.md)

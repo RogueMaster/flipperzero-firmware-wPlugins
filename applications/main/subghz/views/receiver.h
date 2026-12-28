@@ -37,6 +37,13 @@ void subghz_view_receiver_add_data_statusbar(
     bool show_sats,
     SubGhzRepeaterState repeater_enabled);
 
+/** Name an ignored protocol in the status bar for a second, from the next redraw on. Does nothing
+ * while locked
+ *
+ * @param      name  has to outlive the message, only the pointer is kept
+ */
+void subghz_view_receiver_show_ignored(SubGhzViewReceiver* subghz_receiver, const char* name);
+
 void subghz_view_receiver_set_radio_device_type(
     SubGhzViewReceiver* subghz_receiver,
     SubGhzRadioDeviceType device_type);

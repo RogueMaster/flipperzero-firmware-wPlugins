@@ -6,8 +6,6 @@
 #include "../tpms_save.h"
 #include <string.h>
 
-static int16_t tpms_receiver_capture_buffer[TPMS_CAPTURE_MAX_SAMPLES];
-
 #define TPMS_RELEARN_AUTO_PROFILE_COUNT    6U
 #define TPMS_RELEARN_AUTO_DWELL_MS         100U
 #define TPMS_RELEARN_LED_INTERVAL_MS       500U
@@ -479,19 +477,20 @@ static bool tpms_scene_receiver_store_decoder(
             }
         }
 
-        bool capture_truncated = false;
-        const size_t capture_count = proto6_bridge_copy_last_capture(
-            app->txrx->proto6,
-            tpms_receiver_capture_buffer,
-            COUNT_OF(tpms_receiver_capture_buffer),
-            &capture_truncated);
-        if(capture_count > 0U && capture_count <= UINT16_MAX && affected_valid) {
-            (void)tpms_history_set_raw_capture(
-                app->txrx->history,
-                affected_index,
-                tpms_receiver_capture_buffer,
-                (uint16_t)capture_count,
-                capture_truncated);
+        int16_t* capture_buffer = malloc(TPMS_CAPTURE_MAX_SAMPLES * sizeof(int16_t));
+        if(capture_buffer) {
+            bool capture_truncated = false;
+            const size_t capture_count = proto6_bridge_copy_last_capture(
+                app->txrx->proto6, capture_buffer, TPMS_CAPTURE_MAX_SAMPLES, &capture_truncated);
+            if(capture_count > 0U && capture_count <= UINT16_MAX && affected_valid) {
+                (void)tpms_history_set_raw_capture(
+                    app->txrx->history,
+                    affected_index,
+                    capture_buffer,
+                    (uint16_t)capture_count,
+                    capture_truncated);
+            }
+            free(capture_buffer);
         }
 
         /* TPMS 4.3: keep a persistent Ford state trace. This is intentionally

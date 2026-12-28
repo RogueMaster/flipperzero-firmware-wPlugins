@@ -14,8 +14,7 @@
 #define MENU_ITEMS   4u
 #define UNLOCK_CNT   3
 
-#define SUBGHZ_RAW_THRESHOLD_MIN -100.0f
-#define TPMS_RSSI_BAR_WIDTH      28U
+#define SUBGHZ_RAW_THRESHOLD_MIN -90.0f
 typedef struct {
     FuriString* item_str;
     uint8_t type;
@@ -75,10 +74,6 @@ typedef struct {
     uint16_t history_item;
     TPMSReceiverBarShow bar_show;
     uint8_t u_rssi;
-    int16_t rssi_dbm;
-    int16_t rssi_max_dbm;
-    bool rssi_valid;
-    bool rssi_max_valid;
     bool external_radio;
     bool relearn_active;
     bool relearn_el50448;
@@ -94,23 +89,10 @@ void tpms_view_receiver_set_rssi(TPMSReceiver* instance, float rssi) {
         instance->view,
         TPMSReceiverModel * model,
         {
-            const bool valid = rssi > -127.0f && rssi <= 20.0f;
-            if(!valid) {
-                model->u_rssi = 0U;
-                model->rssi_valid = false;
+            if(rssi < SUBGHZ_RAW_THRESHOLD_MIN) {
+                model->u_rssi = 0;
             } else {
-                const int16_t dbm = (int16_t)(rssi < 0.0f ? rssi - 0.5f : rssi + 0.5f);
-                model->rssi_dbm = dbm;
-                model->rssi_valid = true;
-                if(!model->rssi_max_valid || dbm > model->rssi_max_dbm) {
-                    model->rssi_max_dbm = dbm;
-                    model->rssi_max_valid = true;
-                }
-
-                int16_t level = dbm - (int16_t)SUBGHZ_RAW_THRESHOLD_MIN;
-                if(level < 0) level = 0;
-                if(level > 70) level = 70;
-                model->u_rssi = (uint8_t)((level * TPMS_RSSI_BAR_WIDTH) / 70);
+                model->u_rssi = (uint8_t)(rssi - SUBGHZ_RAW_THRESHOLD_MIN);
             }
         },
         true);
@@ -118,17 +100,7 @@ void tpms_view_receiver_set_rssi(TPMSReceiver* instance, float rssi) {
 
 void tpms_view_receiver_reset_rssi(TPMSReceiver* instance) {
     furi_assert(instance);
-    with_view_model(
-        instance->view,
-        TPMSReceiverModel * model,
-        {
-            model->u_rssi = 0U;
-            model->rssi_dbm = -127;
-            model->rssi_max_dbm = -127;
-            model->rssi_valid = false;
-            model->rssi_max_valid = false;
-        },
-        true);
+    with_view_model(instance->view, TPMSReceiverModel * model, { model->u_rssi = 0; }, true);
 }
 
 void tpms_view_receiver_set_lock(TPMSReceiver* tpms_receiver, TPMSLock lock) {
@@ -308,27 +280,13 @@ static void tpms_view_receiver_draw_frame(Canvas* canvas, uint16_t idx, bool scr
 }
 
 static void tpms_view_rssi_draw(Canvas* canvas, TPMSReceiverModel* model) {
-    /* Compact live bar plus numeric LIVE/MAX. Bottom line continues to show
-       the current frequency and modulation, which matters in AUTO mode. */
-    canvas_draw_frame(canvas, 45, 48, TPMS_RSSI_BAR_WIDTH + 3U, 5);
-    if(model->u_rssi > 0U) {
-        canvas_draw_box(canvas, 47, 50, model->u_rssi, 1);
-    }
-#ifndef OFW_BUILD // no space to show these without redesigning, so cease to show when compliance is needed
-    char buffer[32];
-    if(model->rssi_valid) {
-        if(model->rssi_max_valid) {
-            snprintf(
-                buffer, sizeof(buffer), "R%d M%d", (int)model->rssi_dbm, (int)model->rssi_max_dbm);
-        } else {
-            snprintf(buffer, sizeof(buffer), "R%d", (int)model->rssi_dbm);
+    for(uint8_t i = 1; i < model->u_rssi; i++) {
+        if(i % 5) {
+            canvas_draw_dot(canvas, 46 + i, 50);
+            canvas_draw_dot(canvas, 47 + i, 51);
+            canvas_draw_dot(canvas, 46 + i, 52);
         }
-    } else {
-        snprintf(buffer, sizeof(buffer), "R--- M---");
     }
-    canvas_set_font(canvas, FontSecondary);
-    canvas_draw_str_aligned(canvas, 127, 53, AlignRight, AlignBottom, buffer);
-#endif
 }
 
 void tpms_view_receiver_draw(Canvas* canvas, TPMSReceiverModel* model) {
@@ -368,21 +326,25 @@ void tpms_view_receiver_draw(Canvas* canvas, TPMSReceiverModel* model) {
     if(model->history_item == 0) {
         canvas_draw_icon(
             canvas, 0, 0, model->external_radio ? &I_Fishing_123x52 : &I_Scanning_123x52);
-        canvas_set_font(canvas, FontPrimary);
-        canvas_draw_str(canvas, 63, 46, "Scanning...");
         canvas_set_font(canvas, FontSecondary);
-        canvas_draw_str(canvas, 41, 18, model->external_radio ? "Ext" : "Int");
-        canvas_draw_str(
-            canvas,
-            48,
-            9,
-            model->relearn_active ?
-                (model->relearn_ford ? "FORD LF+RX" :
-                                       (model->relearn_el50448 ? "EL50448+RX" : "CW LF + RX")) :
-                (model->relearn_repeat_available ?
-                     "RIGHT/OK: REPEAT" :
-                     (model->relearn_auto_rx ? "AUTO RX" :
-                                               (model->relearn_enabled ? "RIGHT: RELEARN" : ""))));
+        canvas_draw_str(canvas, 44, 10, model->external_radio ? "Ext" : "Int");
+        if(model->relearn_active) {
+            const char* label = model->relearn_ford ?
+                                    "Ford LF+RX..." :
+                                    (model->relearn_el50448 ? "EL50448+RX..." : "CW LF+RX...");
+            canvas_draw_str_aligned(canvas, 126, 46, AlignRight, AlignBottom, label);
+        } else if(model->relearn_repeat_available) {
+            canvas_draw_str_aligned(canvas, 126, 46, AlignRight, AlignBottom, "OK: Repeat");
+        } else if(model->relearn_auto_rx) {
+            canvas_set_font(canvas, FontPrimary);
+            canvas_draw_str_aligned(canvas, 126, 46, AlignRight, AlignBottom, "Auto RX...");
+        } else if(model->relearn_enabled) {
+            canvas_draw_str_aligned(canvas, 126, 46, AlignRight, AlignBottom, "Right: Relearn");
+        } else {
+            canvas_set_font(canvas, FontPrimary);
+            canvas_draw_str(canvas, 63, 46, "Scanning...");
+        }
+        canvas_set_font(canvas, FontSecondary);
     }
 
     // Draw RSSI
@@ -778,11 +740,7 @@ void tpms_view_receiver_exit(void* context) {
                 model->idx = 0;
                 model->list_offset = 0;
                 model->history_item = 0;
-                model->u_rssi = 0U;
-                model->rssi_dbm = -127;
-                model->rssi_max_dbm = -127;
-                model->rssi_valid = false;
-                model->rssi_max_valid = false;
+                model->u_rssi = 0;
         },
         false);
     furi_timer_stop(tpms_receiver->lock_timer);
@@ -820,11 +778,7 @@ TPMSReceiver* tpms_view_receiver_alloc() {
             model->frequency_str = furi_string_alloc();
             model->preset_str = furi_string_alloc();
             model->history_stat_str = furi_string_alloc();
-            model->u_rssi = 0U;
-            model->rssi_dbm = -127;
-            model->rssi_max_dbm = -127;
-            model->rssi_valid = false;
-            model->rssi_max_valid = false;
+            model->u_rssi = 0;
             model->bar_show = TPMSReceiverBarShowDefault;
             model->history = malloc(sizeof(TPMSReceiverHistory));
             model->external_radio = false;

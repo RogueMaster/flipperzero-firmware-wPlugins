@@ -1,0 +1,15 @@
+App(
+    appid="agent_bridge",
+    name="Agent Bridge",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="agent_bridge_app",
+    stack_size=4 * 1024,
+    fap_icon="agent_bridge.png",
+    fap_icon_assets="images",
+    sources=["*.c*"],
+    fap_category="Tools",
+    fap_author="flipper-agent-bridge contributors",
+    fap_weburl="https://github.com/nikheal25/flipper-agent-bridge",
+    fap_version="1.0",
+    fap_description="Messages and questions from AI agents on your computer, over Bluetooth",
+)

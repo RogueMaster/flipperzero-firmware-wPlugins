@@ -31,9 +31,9 @@ typedef enum {
     SubGhzCustomEventSceneAnalyzerUnlock,
     SubGhzCustomEventSceneSettingRepeater,
     SubGhzCustomEventSceneSettingRemoveDuplicates,
-    SubGhzCustomEventSceneAnalyzerMissing,
     SubGhzCustomEventSceneSettingLock,
     SubGhzCustomEventSceneSettingResetToDefault,
+    SubGhzCustomEventSceneSettingIgnoreList,
 
     SubGhzCustomEventSceneExit,
     SubGhzCustomEventSceneStay,
@@ -52,6 +52,7 @@ typedef enum {
     SubGhzCustomEventViewReceiverOffDisplay,
     SubGhzCustomEventViewReceiverUnlock,
     SubGhzCustomEventViewReceiverDeleteItem,
+    SubGhzCustomEventViewReceiverIgnore,
 
     SubGhzCustomEventViewReadRAWBack,
     SubGhzCustomEventViewReadRAWIDLE,
@@ -77,7 +78,6 @@ typedef enum {
 
     SubGhzCustomEventByteInputDone,
     SubGhzCustomEventNumberInputDone,
-    SubGhzCustomEventSceneSettingsMissing,
     SubGhzCustomEventWheelInputDone,
     SubGhzCustomEventSceneReceiverInfoPrev,
     SubGhzCustomEventSceneReceiverInfoNext,

@@ -136,8 +136,8 @@ static uint16_t subghz_scene_receiver_delete_old_signals(SubGhz* subghz, uint8_t
     size_t widest = 0;
     while((subghz_history_get_last_index(subghz->history) > 0) &&
           subghz_history_is_full(subghz->history, type)) {
-        // The signal that is open in Info is the one Send and Save act on, so it is never
-        // the one that goes. When it has become the oldest, the one after it goes instead
+        // The signal that is open is the one Send, Save and the ignore list act on, so it is
+        // never the one that goes. When it has become the oldest, the one after it goes instead
         const bool open_is_oldest = subghz->history_item_open && (subghz->idx_menu_chosen == 0);
         const uint16_t drop = open_is_oldest ? 1 : 0;
         if(drop >= subghz_history_get_last_index(subghz->history)) break;
@@ -180,6 +180,18 @@ static void subghz_scene_add_to_history_callback(
     void* context) {
     furi_assert(context);
     SubGhz* subghz = context;
+    if(subghz->last_settings->ignore_list_on &&
+       subghz_ignore_list_get(subghz->ignore_list, decoder_base->protocol)) {
+        // Bin RAW is recording the same signal and would list it. Only that decoder is reset, the
+        // others may be halfway through a signal that is not ignored
+        SubGhzProtocolDecoderBase* bin_raw =
+            subghz_receiver_search_decoder_base_by_name(receiver, SUBGHZ_PROTOCOL_BIN_RAW_NAME);
+        if(bin_raw) bin_raw->protocol->decoder->reset(bin_raw);
+        // Otherwise a forgotten entry looks like broken reception
+        subghz_view_receiver_show_ignored(subghz->subghz_receiver, decoder_base->protocol->name);
+        return;
+    }
+
     // A decoded signal gets here on the radio worker thread (a BinRAW one from this
     // scene's tick), while the app's own thread reads the same list for Info, deletes
     // from it on Hold Right and rebuilds the view from it
@@ -332,11 +344,8 @@ void subghz_scene_receiver_on_enter(void* context) {
 
         subghz->filter = subghz->last_settings->filter;
         subghz_txrx_receiver_set_filter(subghz->txrx, subghz->filter);
-        subghz->ignore_filter = subghz->last_settings->ignore_filter;
-        subghz_txrx_receiver_set_ignore_filter(subghz->txrx, subghz->ignore_filter);
         subghz->tx_power = subghz->last_settings->tx_power;
 
-        subghz_history_reset(history);
         subghz_rx_key_state_set(subghz, SubGhzRxKeyStateStart);
         subghz->idx_menu_chosen = 0;
     } else {
@@ -361,7 +370,7 @@ void subghz_scene_receiver_on_enter(void* context) {
 
     subghz_view_receiver_set_mode(subghz->subghz_receiver, SubGhzViewReceiverModeLive);
 
-    // Load history to receiver. RX is still running when this scene is returned to from
+    // Load history to receiver. RX can still be running when this scene is returned to from
     // Info or Config, and the receive callback adds to both lists: a signal landing while
     // they are being matched up here would be listed twice, and every entry after it would
     // open the wrong signal
@@ -468,9 +477,12 @@ bool subghz_scene_receiver_on_event(void* context, SceneManagerEvent event) {
         furi_mutex_acquire(subghz->history_mutex, FuriWaitForever);
         // Save cursor position before going to any other dialog
         subghz->idx_menu_chosen = subghz_view_receiver_get_idx_menu(subghz->subghz_receiver);
-        if(event.event == SubGhzCustomEventViewReceiverOK) {
-            // Opened from this moment, not from when Info is entered: a signal landing in
-            // between moves the cursor off the last entry, and the index would follow it.
+        if(event.event == SubGhzCustomEventViewReceiverOK ||
+           event.event == SubGhzCustomEventViewReceiverConfig ||
+           event.event == SubGhzCustomEventViewReceiverIgnore) {
+            // Config is here because it opens the ignore list at this signal.
+            // The signal counts as open from now on, not from when the next scene is entered: one
+            // landing in between moves the cursor off the last entry, and the index would follow.
             // Not opened at all if making room has just emptied the list
             subghz->history_item_open =
                 (subghz->idx_menu_chosen < subghz_history_get_item(subghz->history));
@@ -528,10 +540,11 @@ bool subghz_scene_receiver_on_event(void* context, SceneManagerEvent event) {
             consumed = true;
             break;
         case SubGhzCustomEventViewReceiverConfig:
-            // Actually signals are received but SubGhzNotificationStateRx is not working inside Config Scene
-            scene_manager_set_scene_state(
-                subghz->scene_manager, SubGhzViewIdReceiver, SubGhzCustomEventManagerSet);
             scene_manager_next_scene(subghz->scene_manager, SubGhzSceneReceiverConfig);
+            consumed = true;
+            break;
+        case SubGhzCustomEventViewReceiverIgnore:
+            scene_manager_next_scene(subghz->scene_manager, SubGhzSceneIgnoreList);
             consumed = true;
             break;
         case SubGhzCustomEventViewReceiverOffDisplay:

@@ -571,8 +571,7 @@ bool subghz_scene_signal_settings_on_event(void* context, SceneManagerEvent even
             // The programming frame would replace the rolling code in the file
             if(submenu_called == 2 && btn_f_is_programming && (button & 0xF) == 0xF) {
                 subghz_scene_signal_settings_show_f_refused(subghz);
-                // RM leaves the editor when the plugin reports ByteInputDone as handled.
-                return false;
+                return true;
             }
             byte_input_open = false;
 
@@ -631,7 +630,7 @@ bool subghz_scene_signal_settings_on_event(void* context, SceneManagerEvent even
             // A failed send leaves the edit pending, it must not reach another signal
             subghz_block_generic_global_reset(NULL);
 
-            // The host returns to the previous scene after this handler returns.
+            view_dispatcher_send_custom_event(subghz->view_dispatcher, SubGhzCustomEventSceneExit);
             return true;
         } else if(event.event == SubGhzCustomEventWheelInputDone) {
             freq_input_open = false;

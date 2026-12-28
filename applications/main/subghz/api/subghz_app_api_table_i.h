@@ -21,6 +21,8 @@ static constexpr auto subghz_app_api_table = sort(create_array_t<sym_entry>(
     API_METHOD(subghz_tx_start, bool, (SubGhz*, FlipperFormat*)),
     API_METHOD(subghz_txrx_stop, void, (SubGhzTxRx*)),
     API_METHOD(subghz_save_to_file, void, (void*)),
+    // Ignore List: opens on the protocol of the signal selected in Read
+    API_METHOD(subghz_history_get_protocol, const SubGhzProtocol*, (SubGhzHistory*, uint16_t)),
     // Radio Settings retains RM's module polling, amplifier control and GPS selection.
     API_METHOD(
         subghz_txrx_radio_device_set,

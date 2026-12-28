@@ -383,6 +383,15 @@ This software is for experimental purposes only and is not meant for any illegal
 - Storage: [Rename and move files directly on the same filesystem, refuse moves of open files or folders, and free failed JavaScript storage handles. (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1440)
 - Storage: [Free all space when deleting fragmented exFAT files and prevent deleting nonempty directories. (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1442)
 - Storage: [Fix creating a folder inside a large exFAT folder corrupting directory entries. (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1445)
+- Sub-GHz: [Choose individual protocols to ignore in Read, manage the list from the main menu or Config, or hold Left on a signal. Hold OK still sends in RM (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1443) [Ignore List guide](documentation/SubGHzIgnoreList.md)
+- Sub-GHz: [Keep ignored signals out of BinRAW, fix concurrent decoding during BinRAW analysis and expose the Ignore List to apps (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1443)
+- Sub-GHz: [Keep more history when sending with Delete old signals enabled and a larger protocol in the list (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1447)
+- NFC: [Speed up replies from emulated MIFARE Classic cards (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1446)
+- LF RFID: [Document why GProxII data is inverted on EM4305 (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1448)
+- Updater: [Update the default installation icon (By pr3)](https://github.com/DarkFlippers/unleashed-firmware/commit/fafb71e)
+- Updated: [TPMS Editor v4.5.5 display and memory fixes (By teiksef & Unleashed)](https://github.com/xMasterX/all-the-plugins/commit/80363f5)
+- Updated: [wM-Buster v1.15.2 (By navysuntum)](https://github.com/navysuntum/wmbuster)
+- Added: [Agent Bridge v1.0 (By nikheal25)](https://github.com/nikheal25/flipper-agent-bridge) `Req: Host companion`
 
 <a name="release"></a>
 
@@ -740,6 +749,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [AC Fujitsu General Remote v1.0 (By j-stud-res)](https://github.com/j-stud-res/flipper-ac-fujitsu-general-remote) | `Infrared/AC` |
 | [ACRES Guardian v1.11 (By H.E. Alex Judah)](https://github.com/thelandboss/acres_guardian) - Passive RF sweeps and read-only NFC card checks | `Tools` |
 | [Access Audit v1.13 (By matthewkayne)](https://github.com/matthewkayne/flipper-access-audit) | `Tools` |
+| [Agent Bridge v1.0 (By nikheal25)](https://github.com/nikheal25/flipper-agent-bridge) - Monitor AI agent sessions over Bluetooth `Req: Host companion` | `Tools` |
 | [Agentic Remote USB/BT v0.28 (By Wet-wr-Labs)](https://github.com/Wet-wr-Labs/claupper) | `Bluetooth`, `USB` |
 | [AI Composer v1.0 (By TheProductAgency)](https://github.com/TheProductAgency/flipper-ai-composer) - Generates original melodies | `Media` |
 | [Air Level v1.0 (By jamisonderek)](https://github.com/jamisonderek/flipper-zero-tutorials/tree/main/vgm/air_level) - Motion-sensor spirit level `Req: Video Game Module By Flipper Devices` | `Tools` |
@@ -1566,7 +1576,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [WildBoar Lab v1.0.2 (By WildBoar-Lab)](https://github.com/WildBoar-Lab/WildBoar-Lab) | `Sub-GHz` |
 | [WildBoar Link v1.0 (By WildBoar Lab)](https://github.com/WildBoar-Lab/WildBoar-Link) `Req: ESP32-S3 with WildBoar Link firmware` | `GPIO/ESP32` |
 | [Wire Tester v1.1 (By unixispower)](https://gitlab.com/unixispower/flipper-wire-tester) | `GPIO` |
-| [wM-Buster v1.1.1 (By i12bp8)](https://github.com/i12bp8/wmbuster) - Wireless utility meter reader | `Sub-GHz` |
+| [wM-Buster v1.15.2 (By navysuntum)](https://github.com/navysuntum/wmbuster) - Wireless utility meter reader | `Sub-GHz` |
 | [WMBus Decoder v1.0 (By maresmar)](https://github.com/maresmar/wmbus-decoder) | `Sub-GHz` |
 | [WoL Flipper v1.1 (By keetsta)](https://github.com/keetsta/wol-flipper) `Req: ESP32` | `GPIO/ESP32` |
 | [WS2812B LED Tester v1.9 (By jamisonderek)](https://github.com/jamisonderek/flipper-zero-tutorials/tree/main/gpio/ws2812b_tester) `Req: WS2812B LEDs` | `GPIO` |

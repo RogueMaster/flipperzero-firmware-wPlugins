@@ -7,8 +7,6 @@
 #define TAG                "TPMSTX14"
 #define TPMS_REPEAT_GAP_US 10000U
 
-static TpmsTxWave tx_wave;
-
 typedef struct {
     const TpmsTxWave* wave;
     size_t index;
@@ -63,8 +61,11 @@ static void tpms_restore_rx(TPMSApp* app) {
 bool tpms_editor_send(TPMSApp* app, const TpmsEditValues* values) {
     furi_assert(app);
     if(!values || values->kind == TpmsEncoderNone) return false;
-    if(!tpms_encoder_build(values, &tx_wave) || tx_wave.pulse_count == 0U || tx_wave.overflowed) {
+    TpmsTxWave* tx_wave = malloc(sizeof(TpmsTxWave));
+    if(!tx_wave) return false;
+    if(!tpms_encoder_build(values, tx_wave) || tx_wave->pulse_count == 0U || tx_wave->overflowed) {
         FURI_LOG_E(TAG, "Frame build failed");
+        free(tx_wave);
         return false;
     }
 
@@ -79,11 +80,11 @@ bool tpms_editor_send(TPMSApp* app, const TpmsEditValues* values) {
     bool async_started = false;
     do {
         if(!tpms_radio_ensure_selected(app) || !app->txrx->radio_device) break;
-        if(!subghz_devices_is_frequency_valid(app->txrx->radio_device, tx_wave.frequency_hz))
+        if(!subghz_devices_is_frequency_valid(app->txrx->radio_device, tx_wave->frequency_hz))
             break;
 #ifdef OFW_BUILD
-        if(!furi_hal_region_is_frequency_allowed(tx_wave.frequency_hz) ||
-           !furi_hal_subghz_is_frequency_valid(tx_wave.frequency_hz))
+        if(!furi_hal_region_is_frequency_allowed(tx_wave->frequency_hz) ||
+           !furi_hal_subghz_is_frequency_valid(tx_wave->frequency_hz))
             break;
 #endif
         subghz_devices_reset(app->txrx->radio_device);
@@ -91,14 +92,14 @@ bool tpms_editor_send(TPMSApp* app, const TpmsEditValues* values) {
         subghz_devices_load_preset(
             app->txrx->radio_device,
             FuriHalSubGhzPresetCustom,
-            (uint8_t*)tpms_tx_preset_data(values, tx_wave.modulation));
-        subghz_devices_set_frequency(app->txrx->radio_device, tx_wave.frequency_hz);
+            (uint8_t*)tpms_tx_preset_data(values, tx_wave->modulation));
+        subghz_devices_set_frequency(app->txrx->radio_device, tx_wave->frequency_hz);
         if(!subghz_devices_set_tx(app->txrx->radio_device)) {
             FURI_LOG_E(TAG, "Selected radio rejected TX");
             break;
         }
 
-        tx_context.wave = &tx_wave;
+        tx_context.wave = tx_wave;
         tx_context.index = 0U;
         tx_context.repeat = 0U;
         tx_context.repeat_target = repeat;
@@ -130,6 +131,7 @@ bool tpms_editor_send(TPMSApp* app, const TpmsEditValues* values) {
 
     app->txrx->txrx_state = TPMSTxRxStateIDLE;
     tx_context.wave = NULL;
+    free(tx_wave);
     if(rx_was_running) tpms_restore_rx(app);
     return ok;
 }

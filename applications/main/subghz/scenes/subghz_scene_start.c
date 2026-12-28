@@ -19,6 +19,10 @@ void subghz_scene_start_on_enter(void* context) {
     // The menu is idle, so a rate-limited probe can reacquire a reconnected module.
     subghz_txrx_radio_device_poll_reacquire(subghz->txrx);
 
+    // Read relies on this to start empty, and the plugins below need the heap its signals hold
+    subghz_history_reset(subghz->history);
+    subghz->history_item_open = false;
+
     submenu_add_item(
         subghz->submenu, "Read", SubmenuIndexRead, subghz_scene_start_submenu_callback, subghz);
     submenu_add_item(
@@ -45,6 +49,12 @@ void subghz_scene_start_on_enter(void* context) {
         subghz->submenu,
         "Frequency Analyzer",
         SubmenuIndexFrequencyAnalyzer,
+        subghz_scene_start_submenu_callback,
+        subghz);
+    submenu_add_item(
+        subghz->submenu,
+        "Ignore List",
+        SubmenuIndexIgnoreList,
         subghz_scene_start_submenu_callback,
         subghz);
     submenu_add_item(
@@ -105,6 +115,9 @@ bool subghz_scene_start_on_event(void* context, SceneManagerEvent event) {
         } else if(event.event == SubmenuIndexFrequencyAnalyzer) {
             scene_manager_next_scene(subghz->scene_manager, SubGhzSceneFrequencyAnalyzer);
             dolphin_deed(DolphinDeedSubGhzFrequencyAnalyzer);
+            return true;
+        } else if(event.event == SubmenuIndexIgnoreList) {
+            scene_manager_next_scene(subghz->scene_manager, SubGhzSceneIgnoreList);
             return true;
         } else if(event.event == SubmenuIndexExtSettings) {
             scene_manager_next_scene(subghz->scene_manager, SubGhzSceneExtModuleSettings);

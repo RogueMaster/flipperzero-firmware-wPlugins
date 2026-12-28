@@ -9,6 +9,10 @@
 
 #include "helpers/subghz_txrx.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /** Preserve RM's extended history; growth is checked against the live allocator. */
 #define SUBGHZ_HISTORY_CAPACITY UINT16_MAX
 
@@ -148,14 +152,6 @@ uint16_t subghz_history_get_item(SubGhzHistory* instance);
  */
 uint8_t subghz_history_get_type_protocol(SubGhzHistory* instance, uint16_t idx);
 
-/** Get name protocol to history[idx]
- * 
- * @param instance  - SubGhzHistory instance
- * @param idx       - record index  
- * @return name      - const char* name protocol  
- */
-const char* subghz_history_get_protocol_name(SubGhzHistory* instance, uint16_t idx);
-
 /** Get datetime from history[idx]
  * 
  * @param instance  - SubGhzHistory instance
@@ -253,3 +249,7 @@ void subghz_history_remove_duplicates(SubGhzHistory* instance);
 
 // Check if memory/history is full
 bool subghz_history_full(SubGhzHistory* instance);
+
+#ifdef __cplusplus
+}
+#endif
