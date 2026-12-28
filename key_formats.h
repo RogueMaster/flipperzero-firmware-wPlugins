@@ -1,7 +1,7 @@
 #ifndef KEY_FORMATS_H
 #define KEY_FORMATS_H
 
-#define FORMAT_NUM 29
+#define FORMAT_NUM 34
 
 typedef struct {
     char* manufacturer;
@@ -30,3 +30,4 @@ typedef struct {
 extern const KeyFormat all_formats[FORMAT_NUM];
 
 #endif // KEY_FORMATS_H
+
