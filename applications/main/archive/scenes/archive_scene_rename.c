@@ -96,7 +96,13 @@ bool archive_scene_rename_on_event(void* context, SceneManagerEvent event) {
                 archive->browser, path_src, path_dst, false, false);
             archive_show_loading_popup(archive, false);
 
-            if(error != FSE_OK) {
+            furi_string_free(path_dst);
+
+            if(error == FSE_OK || error == FSE_EXIST) {
+                scene_manager_next_scene(archive->scene_manager, ArchiveAppSceneBrowser);
+            } else {
+                // The stack view is empty now
+                view_dispatcher_switch_to_view(archive->view_dispatcher, ArchiveViewTextInput);
                 FuriString* dialog_msg;
                 dialog_msg = furi_string_alloc();
                 furi_string_cat_printf(

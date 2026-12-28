@@ -73,11 +73,16 @@
 - System: **Fix threads waking up to 1 ms late while an app runs. In NFC emulation this delayed about 1 in 300 replies and made some reads fail** (by @mishamyte | PR #1419 | Fixes #1415, Closes #1414)
 - NFC: **Merge the +Parity mode of Emu Trace into ON, which now keeps the reader's parity bits for MIFARE Classic, so a Proxmark3 can decode nested logins. Other cards no longer lose long reader frames, as they did in +Parity** (by @mishamyte | PR #1426 | Closes #1424)
 - NFC: **Emulated ISO15693 cards answer requests in 1-out-of-256 mode, and no longer miss requests of 8, 16, 24... bytes or when the NFC thread is late** (by @mishamyte | PR #1427 | Fixes #1422 & #1425)
+- NFC: **Emulated ISO15693 cards reply 0.1 to 0.2 ms earlier, so replies of up to 20 bytes are on time, and a write with the option flag gets the right reply** (by @mishamyte | PR #1428 | Fixes #1418)
+- NFC: **Emulated ISO15693 and SLIX cards answer inventory with a mask and in the right slot, stay reachable by address in the Quiet state, and accept AFI and DSFID writes. ISO15693 cards also accept multiple block writes** (by @mishamyte | PR #1430 | Fixes #1429)
+- NFC: **Emulated ISO15693 and SLIX cards notice that the reader's field was off, as real ones do: a card in the Quiet state is found again, a selected one is no longer selected, and SLIX cards ask for their passwords again** (by @mishamyte | PR #1432 | Fixes #1431)
+- NFC: **Emulated SLIX cards stay silent after a wrong password until the reader's field goes off, as real ones do** (if you do not know the password, set `Capabilities: AcceptAllPasswords` in the file) (by @mishamyte | PR #1434 | Fixes #1433)
 - OFW: LFRFID: add `AVID` protocol for AVID encrypted pet tags (read, emulate, T5577 write)
 ## Other changes
 - System: **Expand random name generator with more words and themed pairs**
 - System: **Report a plugin folder that cannot be opened as an error, and skip plugins without an entry point instead of crashing on them** (by @jtpydk5gyh-alt | PR #1341)
 - System: **Text and byte input keep their own copy of the header, so apps and plugins can free theirs** (by @mishamyte | PR #1361 | Closes #1136)
+- System: **Renaming, moving or copying files that do not fit on the SD card now fails with an error and keeps the original, instead of leaving a cut copy** (by @mishamyte | PR #1435 | Fixes #1423)
 - SubGHz: **Share one counter step between 12 rolling-code protocols, which frees about 750 bytes of flash** (by @mishamyte | PR #1369)
 - Docs: **Add iButton blank compatibility and TM01x erase guide ([iButtonBlanks.md](https://github.com/DarkFlippers/unleashed-firmware/blob/dev/documentation/iButtonBlanks.md))** (by @mishamyte | PR #1333)
 - Docs: **`Allstar Firefly` also reads and sends Allstar remotes with an HT6026 chip, at about 311 MHz** (by @mishamyte | PR #1363 | Closes #1253)
