@@ -1,12 +1,14 @@
+#include "format_menu.h"
 #include "key_copier_icons.h"
 #include "key_formats.h"
+#include "main_menu.h"
 #include <applications/services/dialogs/dialogs.h>
 #include <applications/services/storage/storage.h>
 #include <flipper_format.h>
 #include <furi.h>
 #include <furi_hal.h>
 #include <gui/gui.h>
-#include <gui/modules/submenu.h>
+#include <gui/modules/popup.h>
 #include <gui/modules/text_input.h>
 #include <gui/modules/variable_item_list.h>
 #include <gui/modules/widget.h>
@@ -22,8 +24,10 @@
 #define BACKLIGHT_ON              1
 #define KEY_COPIER_FILE_EXTENSION ".keycopy"
 #define INCHES_PER_PX             0.00978
+#define SAVED_POPUP_MS            1000
 
 typedef enum {
+    KeyCopierSubmenuIndexFind,
     KeyCopierSubmenuIndexMeasure,
     KeyCopierSubmenuIndexConfigure,
     KeyCopierSubmenuIndexSave,
@@ -36,24 +40,26 @@ typedef enum {
     KeyCopierViewSubmenu,
     KeyCopierViewTextInput,
     KeyCopierViewConfigure_i,
-    KeyCopierViewConfigure_e,
     KeyCopierViewSave,
     KeyCopierViewLoad,
     KeyCopierViewMeasure,
     KeyCopierViewAbout,
     KeyCopierViewQRCode,
-    KeyCopierViewManufacturerList,
-    KeyCopierViewFormatList,
+    KeyCopierViewFormatMenu,
+    KeyCopierViewSaved,
 } KeyCopierView;
+
+typedef enum {
+    KeyCopierEventSavedDone,
+} KeyCopierEvent;
 
 typedef struct {
     ViewDispatcher* view_dispatcher;
     NotificationApp* notifications;
-    Submenu* submenu;
+    MainMenu* main_menu;
     TextInput* text_input;
     VariableItemList* variable_item_list_config;
     View* view_measure;
-    View* view_config_e;
     View* view_save;
     View* view_load;
     Widget* widget_about;
@@ -66,9 +72,9 @@ typedef struct {
 
     DialogsApp* dialogs;
     FuriString* file_path;
-    Submenu* manufacturer_list;
-    Submenu* format_list;
-    char* selected_manufacturer;
+    FormatMenu* format_menu;
+    Popup* popup_saved;
+    KeyCopierView measure_previous_view; // Where Back leads from the Measure screen
 } KeyCopierApp;
 
 typedef struct {
