@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0c0b">
+<title>File Manager Pro - Phone Sender</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23161513'/%3E%3Cpath transform='translate(2 2) scale(2.8)' fill='%23ff8200' d='M1 0h3v1H1ZM0 1h5v1H0ZM0 2h10v1H0ZM0 3h1v1H0ZM9 3h1v1H9ZM0 4h1v1H0ZM2 4h4v1H2ZM9 4h1v1H9ZM0 5h1v1H0ZM9 5h1v1H9ZM0 6h1v1H0ZM2 6h5v1H2ZM9 6h1v1H9ZM0 7h1v1H0ZM9 7h1v1H9ZM0 8h10v1H0Z'/%3E%3C/svg%3E">
+<style>
+  /* One palette, taken from the Flipper itself: warm black LCD, orange backlight,
+     off-white ink. Surfaces stay neutral; orange marks the primary action and the
+     transfer in progress. */
+  :root {
+    color-scheme: dark;
+    --bg: #0d0c0b; --surface: #161513; --raised: #211f1c; --track: #26231f;
+    --line: rgba(255,255,255,.08); --line-2: rgba(255,255,255,.16);
+    --ink: #f3efe9; --dim: #aaa49b; --mute: #928d84;
+    --accent: #ff8200; --on-accent: #1a1206;
+    --ok: #5fcf8d; --bad: #ff6b61;
+    --r-card: 16px; --r-ctl: 10px;
+    --ease: cubic-bezier(.2,.7,.2,1);
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; overscroll-behavior-y: contain; }
+  /* one column, sized to the real visible height of a phone (100dvh shrinks with the URL bar),
+     with padding that keeps clear of notches and the home indicator */
+  main { max-width: 520px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; align-content: start; display: grid; gap: 12px;
+    padding: 16px max(16px, env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+
+  /* masthead */
+  .masthead { display: flex; align-items: center; gap: 12px; padding: 2px 2px 6px; }
+  .mark { flex: none; width: 44px; height: 44px; display: grid; place-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+  .mark svg { display: block; }
+  h1 { margin: 0; font-size: 22px; line-height: 1.2; font-weight: 600; letter-spacing: -.01em; }
+  h1 span { color: var(--accent); }
+  .sub { margin: 4px 0 0; color: var(--dim); font-size: 13px; line-height: 1.45; }
+
+  /* panels */
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); padding: 16px; }
+  h2 { margin: 0 0 12px; font-size: 13px; font-weight: 500; color: var(--dim); }
+
+  /* connection */
+  .statusrow { display: flex; align-items: center; gap: 10px 12px; flex-wrap: wrap; }
+  #status { display: inline-flex; align-items: center; gap: 8px; flex: 1 1 auto; min-width: 0; font-size: 14px; line-height: 1.3; color: var(--dim); }
+  #dot { flex: none; width: 8px; height: 8px; border-radius: 2px; background: #5b564f; transition: background-color .15s var(--ease); }
+  #dot.on { background: var(--ok); }
+  #dot.busy { background: var(--accent); }
+  #dot.err { background: var(--bad); }
+  #dot.on + #statusText, #dot.busy + #statusText, #dot.err + #statusText { color: var(--ink); }
+  #connect, main.linked #connect { flex: 0 0 auto; width: auto; padding: 0 14px; }
+  @media (max-width: 359px) { #connect, main.linked #connect { width: 100%; } }
+  #setup { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+  main.linked #setup { display: none; }
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font-size: 13.5px; line-height: 1.45; color: var(--dim); counter-reset: step; }
+  .steps li { counter-increment: step; position: relative; padding-left: 28px; }
+  .steps li::before { content: counter(step); position: absolute; left: 0; top: 1px; width: 18px; height: 18px; border-radius: 6px; background: var(--raised); border: 1px solid var(--line); color: var(--ink); font: 600 11px/16px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; text-align: center; }
+  .steps b { color: var(--ink); font-weight: 600; }
+
+  /* buttons */
+  button, .pickbtn, summary { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  button { font: inherit; font-weight: 600; font-size: 14.5px; min-height: 48px; padding: 0 16px; border-radius: var(--r-ctl); border: 1px solid var(--line-2); background: var(--raised); color: var(--ink); cursor: pointer; transition: background-color .15s var(--ease), border-color .15s var(--ease), opacity .15s var(--ease), transform .08s var(--ease); }
+  button:hover:not(:disabled) { background: #2a2723; border-color: rgba(255,255,255,.24); }
+  button:active:not(:disabled) { transform: translateY(1px); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  button.primary:hover:not(:disabled) { background: #ff9024; border-color: #ff9024; }
+  button:disabled { opacity: .38; cursor: default; }
+  button:focus-visible, summary:focus-visible, #picker:focus-visible + .pickbtn { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* files */
+  .vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .pickbtn { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 60px; border: 1px dashed var(--line-2); border-radius: var(--r-ctl); color: var(--dim); font-size: 14px; font-weight: 500; cursor: pointer; transition: border-color .15s var(--ease), color .15s var(--ease), background-color .15s var(--ease); }
+  .pickbtn:hover { border-color: rgba(255,255,255,.30); color: var(--ink); background: rgba(255,255,255,.02); }
+  .pickbtn svg { flex: none; }
+  .pickbtn.has { border-style: solid; color: var(--ink); }
+  .pick { margin-top: 10px; font-size: 13px; line-height: 1.45; color: var(--mute); overflow-wrap: anywhere; }
+  .pick.has { color: var(--dim); }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .actions #send { flex: 1 1 auto; }
+  .actions #cancel { flex: 0 0 auto; }
+  .note { margin: 12px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--mute); }
+  .note b { color: var(--dim); font-weight: 600; }
+
+  /* transfer: the one place the orange backlight shows */
+  .transfer { padding: 16px 16px 20px; }
+  .thead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+  .eyebrow { font-size: 12px; font-weight: 500; color: var(--mute); }
+  .tpct { font: 500 22px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; letter-spacing: -.02em; color: var(--ink); }
+  #file { font-size: 19px; font-weight: 600; line-height: 1.3; letter-spacing: -.01em; overflow-wrap: anywhere; }
+  #meta { margin-top: 4px; font-size: 13px; color: var(--dim); font-variant-numeric: tabular-nums; }
+  /* the bar is a row of backlight cells, like the Flipper's own display: 7 px on, 2 px off */
+  .bar { position: relative; height: 16px; margin-top: 16px; background: repeating-linear-gradient(90deg, var(--track) 0 7px, transparent 7px 9px); }
+  .bar > i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--accent); transition: width .12s linear; -webkit-mask: repeating-linear-gradient(90deg, #000 0 7px, transparent 7px 9px); mask: repeating-linear-gradient(90deg, #000 0 7px, transparent 7px 9px); }
+  .transfer[data-state="done"] .bar > i { background: var(--ok); }
+  .transfer[data-state="fail"] .bar > i { background: var(--bad); }
+  .transfer[data-state="stop"] .bar > i { background: var(--mute); }
+  .transfer[data-state="idle"] #file { font-size: 16px; font-weight: 500; color: var(--dim); }
+  .transfer[data-state="idle"] .tpct, .transfer[data-state="stop"] .tpct, .transfer[data-state="fail"] .tpct { visibility: hidden; }
+
+  /* sent files */
+  #files { list-style: none; margin: 0; padding: 0; font-size: 14px; }
+  #files li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+  #files li:first-child { border-top: 0; padding-top: 0; }
+  #files li:last-child { padding-bottom: 0; }
+  #files li.empty { color: var(--mute); font-size: 13px; padding: 0; }
+  .fname { min-width: 0; overflow-wrap: anywhere; font-weight: 500; line-height: 1.4; }
+  .fsize { margin-left: 8px; font: 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--mute); white-space: nowrap; }
+  .fnote { flex: none; font-size: 12.5px; font-weight: 500; white-space: nowrap; }
+  .fnote.ok { color: var(--ok); }
+  .fnote.bad { color: var(--bad); }
+  .fnote.mute { color: var(--mute); }
+
+  /* activity (folded away unless someone is debugging a pairing problem) */
+  .logbox { padding: 0; }
+  .logbox summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 0 16px; cursor: pointer; list-style: none; color: var(--dim); font-size: 13px; font-weight: 500; user-select: none; border-radius: var(--r-card); }
+  .logbox summary::-webkit-details-marker { display: none; }
+  .logbox summary:hover { color: var(--ink); }
+  .logbox summary::after { content: ""; width: 7px; height: 7px; margin-top: -3px; border-right: 1.5px solid var(--mute); border-bottom: 1.5px solid var(--mute); transform: rotate(45deg); transition: transform .15s var(--ease), margin .15s var(--ease); }
+  .logbox[open] summary::after { transform: rotate(-135deg); margin-top: 3px; }
+  #log { margin: 0; padding: 0 16px 16px; font: 12px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--mute); max-height: 168px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+  .foot { margin: 4px 2px 0; font-size: 12px; line-height: 1.55; color: var(--mute); }
+  /* portrait phones: the first screen should hold the header, the connection card and all of
+     the Files card, so the header and the step list give up a little air on small screens */
+  @media (max-width: 480px) {
+    h1 { font-size: 20px; }
+    .sub { font-size: 12.5px; line-height: 1.4; }
+    .steps { gap: 8px; font-size: 13px; line-height: 1.42; }
+    .pickbtn { min-height: 56px; }
+  }
+  @media (max-width: 359px) {
+    main { padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); gap: 10px; }
+    .panel { padding: 14px; }
+    .logbox { padding: 0; }
+    .actions #send { flex: 1 1 100%; }
+    .actions #cancel { flex: 1 1 100%; }
+  }
+  noscript p { margin: 0; color: var(--bad); font-size: 13px; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <header class="masthead">
+    <span class="mark" aria-hidden="true">
+      <svg viewBox="0 0 10 10" width="30" height="30" shape-rendering="crispEdges" focusable="false"><path fill="#ff8200" d="M1 0h3v1H1ZM0 1h5v1H0ZM0 2h10v1H0ZM0 3h1v1H0ZM9 3h1v1H9ZM0 4h1v1H0ZM2 4h4v1H2ZM9 4h1v1H9ZM0 5h1v1H0ZM9 5h1v1H9ZM0 6h1v1H0ZM2 6h5v1H2ZM9 6h1v1H9ZM0 7h1v1H0ZM9 7h1v1H9ZM0 8h10v1H0Z"/></svg>
+    </span>
+    <div>
+      <h1>File Manager <span>Pro</span></h1>
+      <p class="sub">Phone sender for Flipper Zero. Sends files over Bluetooth LE into the folder that is open on the Flipper.</p>
+    </div>
+  </header>
+
+  <section class="panel">
+    <div class="statusrow">
+      <span id="status" aria-live="polite"><i id="dot"></i><span id="statusText">Not connected</span></span>
+      <button id="connect" class="primary" type="button">Connect to Flipper</button>
+    </div>
+    <div id="setup">
+      <ol class="steps">
+        <li><b>On the Flipper:</b> File Manager Pro &rarr; the folder to save into &rarr; More... &rarr; Receive from Phone.</li>
+        <li>Tap <b>Connect to Flipper</b> and pick the device named <b>FMPro ...</b> (for example "Flipper FMPro flipper").</li>
+        <li>Type the <b>PIN shown on the Flipper</b> into the phone's pairing prompt. Some phones pair from system Settings instead.</li>
+        <li>Choose files below, tap <b>Send to Flipper</b> and keep this page open until the Flipper says <b>Saved!</b>.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Files</h2>
+    <input id="picker" class="vh" type="file" multiple>
+    <label for="picker" class="pickbtn" id="choose">
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>
+      <span id="chooseText">Choose files</span>
+    </label>
+    <div class="pick" id="picked">No files chosen</div>
+    <div class="actions">
+      <button id="send" class="primary" type="button" disabled>Send to Flipper</button>
+      <button id="cancel" type="button" disabled>Stop sending</button>
+    </div>
+    <p class="note">Files are saved into the folder that was open on the Flipper. If a file with the same name is already there, the new one gets a number: <b>name (1).ext</b>.</p>
+  </section>
+
+  <section class="panel transfer" id="transfer" data-state="idle">
+    <div class="thead">
+      <span class="eyebrow" id="tstate">Transfer</span>
+      <span class="tpct" id="pct">0%</span>
+    </div>
+    <div id="file">No transfer yet</div>
+    <div id="meta">Waiting for you to choose files</div>
+    <div class="bar" id="bar" role="progressbar" aria-label="Transfer progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="fill"></i></div>
+  </section>
+
+  <section class="panel">
+    <h2>Sent files</h2>
+    <ul id="files"><li id="noFiles" class="empty">Nothing sent in this session</li></ul>
+  </section>
+
+  <details class="panel logbox">
+    <summary>Activity</summary>
+    <pre id="log"></pre>
+  </details>
+
+  <noscript><p>This page needs JavaScript to talk to the Flipper over Bluetooth.</p></noscript>
+
+  <p class="foot">Needs Chrome or Edge on Android or a desktop. iPhone, Safari and Firefox cannot use Bluetooth from a web page. File Manager Pro 1.1.</p>
+</main>
+
+<script>
+"use strict";
+/* File Manager Pro "FM" protocol, see docs/TECHNICAL.md in the Flipper app repo.
+ * phone -> Flipper: INFO (index, count, size u64, name), DATA (offset u64, up to 128 bytes), END (size u64, hash u64, status), CANCEL
+ * Flipper -> phone: ACCEPT (status), ACK (bytes received u64), DONE (index, status), CANCEL
+ * Every frame: 'F' 'M' | type u8 | len u16 LE | payload | crc16 u16 LE (CRC-16/CCITT-FALSE over type..payload).
+ * Stop-and-wait: the phone sends one frame and waits for the Flipper's reply before sending the next. */
+const SERVICE_UUID = "8fe5b3d5-2e7f-4a98-2a48-7acc60fe0000";
+const TX_UUID = "19ed82ae-ed21-4c9d-4145-228e61fe0000"; // Flipper -> phone (notify)
+const RX_UUID = "19ed82ae-ed21-4c9d-4145-228e62fe0000"; // phone -> Flipper (write)
+const T_ACCEPT = 0x04, T_ACK = 0x05, T_INFO = 0x10, T_DATA = 0x11, T_END = 0x12, T_DONE = 0x20, T_CANCEL = 0x21;
+const FNV_BASIS = 0xcbf29ce484222325n, FNV_PRIME = 0x100000001b3n, MASK64 = 0xffffffffffffffffn;
+const MAX_FRAME = 486;
+const CHUNK = 128;
+const NAME_MAX = 120;
+const REPLY_TIMEOUT_MS = 15000;
+const ACCEPT_REASONS = { 1: "the Flipper refused the file name", 2: "not enough space on the Flipper SD card",
+  3: "the Flipper could not create the file (read-only folder?)", 4: "the Flipper is out of memory" };
+const CANCEL_MARK = { cancelled: true };
+
+const $ = (id) => document.getElementById(id);
+const els = { main: document.querySelector("main"), connect: $("connect"), send: $("send"), cancel: $("cancel"), picker: $("picker"), picked: $("picked"),
+  choose: $("choose"), chooseText: $("chooseText"), dot: $("dot"), statusText: $("statusText"), transfer: $("transfer"), tstate: $("tstate"),
+  pct: $("pct"), bar: $("bar"), file: $("file"), meta: $("meta"), fill: $("fill"), files: $("files"), log: $("log") };
+
+let device = null, rxChar = null, txChar = null;
+let rxBuf = new Uint8Array(0);
+let waiter = null;   // { type, resolve, reject, timer } - the reply the phone is waiting for
+let busy = false;
+let cancelRequested = false;
+
+class Cancelled extends Error {}
+
+function log(msg) {
+  const t = new Date().toLocaleTimeString();
+  els.log.textContent = (t + "  " + msg + "\n" + els.log.textContent).slice(-6000);
+}
+function setStatus(text, cls) { els.statusText.textContent = text; els.dot.className = cls || ""; }
+function setLinked(on) {
+  els.main.classList.toggle("linked", on);
+  els.connect.classList.toggle("primary", !on); /* once connected, Disconnect is a quiet secondary action */
+}
+function fmt(bytes) {
+  if (bytes < 1024) return bytes + " B";
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+  return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+}
+function refreshButtons() {
+  els.send.disabled = busy || !rxChar || !(els.picker.files && els.picker.files.length);
+  els.cancel.disabled = !busy;
+  els.picker.disabled = busy;
+}
+/* state: "idle" | "busy" | "done" | "stop" | "fail" - drives the transfer card's colours. */
+function setProgress(pct, state, label) {
+  pct = Math.max(0, Math.min(100, Math.round(pct)));
+  els.fill.style.width = pct + "%";
+  els.bar.setAttribute("aria-valuenow", String(pct));
+  els.pct.textContent = pct + "%";
+  els.transfer.dataset.state = state;
+  if (label) els.tstate.textContent = label;
+}
+
+/* ---- protocol helpers --------------------------------------------------- */
+function crc16(bytes, start, len) {
+  let crc = 0xffff;
+  for (let i = start; i < start + len; i++) {
+    crc ^= bytes[i] << 8;
+    for (let b = 0; b < 8; b++) crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) & 0xffff : (crc << 1) & 0xffff;
+  }
+  return crc;
+}
+function fnvUpdate(h, bytes) {
+  for (let i = 0; i < bytes.length; i++) { h ^= BigInt(bytes[i]); h = (h * FNV_PRIME) & MASK64; }
+  return h;
+}
+function u16le(v, out, o) { out[o] = v & 0xff; out[o + 1] = (v >>> 8) & 0xff; }
+function wr64(v, out, o) { for (let i = 0; i < 8; i++) { out[o + i] = Number(v & 0xffn); v >>= 8n; } }
+function rd16(b, o) { return b[o] | (b[o + 1] << 8); }
+function rd64(b, o) { let v = 0n; for (let i = 7; i >= 0; i--) v = (v << 8n) | BigInt(b[o + i]); return v; }
+function buildFrame(type, payload) {
+  const p = payload || new Uint8Array(0);
+  const out = new Uint8Array(7 + p.length);
+  out[0] = 0x46; out[1] = 0x4d; out[2] = type; u16le(p.length, out, 3); out.set(p, 5);
+  u16le(crc16(out, 2, 3 + p.length), out, 5 + p.length);
+  return out;
+}
+async function sendFrame(type, payload) {
+  if (!rxChar) throw new Error("not connected");
+  const frame = buildFrame(type, payload);
+  try {
+    if (rxChar.properties && rxChar.properties.writeWithoutResponse && rxChar.writeValueWithoutResponse) {
+      await rxChar.writeValueWithoutResponse(frame);
+    } else if (rxChar.writeValueWithResponse) {
+      await rxChar.writeValueWithResponse(frame);
+    } else {
+      await rxChar.writeValue(frame);
+    }
+  } catch (e) {
+    // Fall back to an acknowledged write (some phones reject write-without-response on bonded links).
+    try { await rxChar.writeValueWithResponse(frame); }
+    catch (e2) { throw new Error("Bluetooth write failed: " + (e2 && e2.message ? e2.message : e2)); }
+  }
+}
+
+/* Waits for one reply frame of `type` (or a CANCEL from the Flipper, which
+ * arrives as { cancelled: true }). */
+function waitFrame(type, timeoutMs) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      if (waiter && waiter.timer === timer) { waiter = null; reject(new Error("no reply from the Flipper (timeout)")); }
+    }, timeoutMs || REPLY_TIMEOUT_MS);
+    waiter = { type, resolve, reject, timer };
+  });
+}
+function settleWaiter(fn, value) {
+  if (!waiter) return;
+  const w = waiter; waiter = null;
+  clearTimeout(w.timer);
+  fn === "resolve" ? w.resolve(value) : w.reject(value);
+}
+
+/* ---- sending ------------------------------------------------------------ */
+function safeName(name) {
+  const base = String(name).split(/[\\/]/).pop() || "file";
+  const clean = base.replace(/[\x00-\x1f<>:"|?*]/g, "_").replace(/^\.+/, "_").replace(/[ .]+$/, "").slice(0, NAME_MAX);
+  return clean || "file";
+}
+function addRow(name, size, ok, note) {
+  const placeholder = document.getElementById("noFiles");
+  if (placeholder) placeholder.remove();
+  const li = document.createElement("li");
+  const left = document.createElement("span");
+  left.className = "fname";
+  left.textContent = name;
+  if (size) {
+    const sz = document.createElement("span");
+    sz.className = "fsize";
+    sz.textContent = fmt(size);
+    left.append(sz);
+  }
+  const right = document.createElement("span");
+  right.className = "fnote " + (ok ? "ok" : note === "FAILED" ? "bad" : "mute");
+  right.textContent = note;
+  li.append(left, right);
+  els.files.prepend(li);
+}
+/* done = false while the chunks are still going out, true once the Flipper has verified the file. */
+function showProgress(offset, size, index, count, done) {
+  const pct = size > 0 ? Math.floor((offset * 100) / size) : 100;
+  setProgress(pct, done ? "done" : "busy", done ? "Sent" : "Sending");
+  els.meta.textContent = "File " + (index + 1) + " of " + count + " - " + fmt(offset) + " of " + fmt(size) + " (" + pct + "%)";
+}
+function acceptReason(code) {
+  return ACCEPT_REASONS[code] || ("the Flipper refused the file (code " + code + ")");
+}
+
+async function sendOne(file, index, count) {
+  const name = safeName(file.name);
+  const nameBytes = new TextEncoder().encode(name).slice(0, NAME_MAX);
+  const size = file.size;
+  els.file.textContent = name;
+  setProgress(0, "busy", "Offering");
+  els.meta.textContent = "File " + (index + 1) + " of " + count + " - asking the Flipper...";
+  setStatus("Offering " + (index + 1) + "/" + count, "busy");
+
+  /* 1. INFO -> ACCEPT */
+  const info = new Uint8Array(10 + nameBytes.length);
+  info[0] = index & 0xff; info[1] = count & 0xff; wr64(BigInt(size), info, 2); info.set(nameBytes, 10);
+  const pAccept = waitFrame(T_ACCEPT, REPLY_TIMEOUT_MS);
+  await sendFrame(T_INFO, info);
+  const accept = await pAccept;
+  if (accept === CANCEL_MARK) throw new Cancelled("the Flipper cancelled");
+  if (accept[0] !== 0) throw new Error(acceptReason(accept[0]));
+  log("INFO " + (index + 1) + "/" + count + " '" + name + "' " + size + " bytes accepted");
+
+  /* 2. DATA -> ACK, 128 bytes at a time */
+  let offset = 0, hash = FNV_BASIS, lastPct = -1;
+  showProgress(0, size, index, count, false);
+  while (offset < size) {
+    if (cancelRequested) throw new Cancelled("stopped on the phone");
+    const n = Math.min(CHUNK, size - offset);
+    const chunk = new Uint8Array(await file.slice(offset, offset + n).arrayBuffer());
+    if (chunk.length !== n) throw new Error("could not read the file on the phone");
+    hash = fnvUpdate(hash, chunk);
+    const p = new Uint8Array(8 + n);
+    wr64(BigInt(offset), p, 0); p.set(chunk, 8);
+    const pAck = waitFrame(T_ACK, REPLY_TIMEOUT_MS);
+    await sendFrame(T_DATA, p);
+    const ack = await pAck;
+    if (ack === CANCEL_MARK) throw new Cancelled("the Flipper cancelled");
+    offset += n;
+    const acked = rd64(ack, 0);
+    if (acked !== BigInt(offset)) {
+      throw new Error("the Flipper acknowledged " + acked + " bytes instead of " + offset);
+    }
+    const pct = size > 0 ? Math.floor((offset * 100) / size) : 100;
+    if (pct !== lastPct) { lastPct = pct; showProgress(offset, size, index, count, false); }
+  }
+
+  /* 3. END (size + FNV-1a 64 hash) -> DONE (verdict) */
+  const end = new Uint8Array(17);
+  wr64(BigInt(offset), end, 0); wr64(hash, end, 8); end[16] = 0;
+  setStatus("Verifying " + (index + 1) + "/" + count, "busy");
+  setProgress(100, "busy", "Verifying");
+  const pDone = waitFrame(T_DONE, REPLY_TIMEOUT_MS);
+  await sendFrame(T_END, end);
+  const done = await pDone;
+  if (done === CANCEL_MARK) throw new Cancelled("the Flipper cancelled");
+  if (done[0] !== (index & 0xff)) throw new Error("DONE arrived for another file");
+  if (done[1] !== 0) throw new Error("the Flipper could not verify the file (deleted)");
+  log("DONE '" + name + "' saved (" + offset + " bytes, hash 0x" + hash.toString(16) + ")");
+  showProgress(offset, size, index, count, true);
+  return offset;
+}
+
+async function sendAll() {
+  if (busy) return;
+  const files = Array.from(els.picker.files || []);
+  if (!files.length) { setStatus("Choose file(s) first", "err"); return; }
+  if (!rxChar) { setStatus("Connect first", "err"); return; }
+  if (files.length > 255) { setStatus("Too many files (255 max)", "err"); return; }
+  busy = true; cancelRequested = false;
+  refreshButtons();
+  if (els.transfer.scrollIntoView) {
+    const calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    els.transfer.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
+  }
+  const noFiles = document.getElementById("noFiles");
+  if (noFiles) noFiles.remove();
+  let okCount = 0, bytes = 0, stopped = "";
+  for (let i = 0; i < files.length; i++) {
+    const f = files[i];
+    try {
+      const sent = await sendOne(f, i, files.length);
+      addRow(safeName(f.name), sent, true, "saved on Flipper");
+      okCount++; bytes += sent;
+    } catch (e) {
+      const cancelled = e instanceof Cancelled;
+      const why = e && e.message ? e.message : String(e);
+      addRow(safeName(f.name), 0, false, cancelled ? "cancelled" : "FAILED");
+      log((cancelled ? "CANCELLED " : "FAILED ") + f.name + ": " + why);
+      stopped = why;
+      break;
+    }
+  }
+  busy = false;
+  refreshButtons();
+  if (stopped) {
+    const cancelled = stopped.indexOf("cancel") >= 0 || stopped.indexOf("stopped") >= 0;
+    setProgress(0, cancelled ? "stop" : "fail", cancelled ? "Stopped" : "Failed");
+    els.meta.textContent = (cancelled ? "Stopped: " : "Failed: ") + stopped + (okCount ? " (" + okCount + " file(s) saved before that)" : "");
+    setStatus(cancelled ? "Stopped" : "Failed - see the list", cancelled ? "" : "err");
+  } else {
+    els.file.textContent = "All done";
+    els.meta.textContent = "Saved " + okCount + " file(s), " + fmt(bytes) + " in total";
+    setProgress(100, "done", "Complete");
+    setStatus("Sent " + okCount + " file(s)", "on");
+  }
+}
+
+/* ---- incoming frames from the Flipper ----------------------------------- */
+function onFrame(type, payload) {
+  if (type === T_CANCEL) {
+    log("CANCEL from the Flipper");
+    if (waiter) settleWaiter("resolve", CANCEL_MARK);
+    return;
+  }
+  if (!waiter) { log("unexpected frame 0x" + type.toString(16) + " (nothing pending)"); return; }
+  if (type === waiter.type) { settleWaiter("resolve", payload); return; }
+  log("frame 0x" + type.toString(16) + " while waiting for 0x" + waiter.type.toString(16) + " - ignored");
+}
+
+function feed(bytes) {
+  const merged = new Uint8Array(rxBuf.length + bytes.length);
+  merged.set(rxBuf, 0); merged.set(bytes, rxBuf.length);
+  let start = 0;
+  while (merged.length - start >= 2) {
+    if (merged[start] !== 0x46 || merged[start + 1] !== 0x4d) { start++; continue; }
+    if (merged.length - start < 5) break;
+    const type = merged[start + 2], plen = rd16(merged, start + 3);
+    if (plen > MAX_FRAME - 7) { start++; continue; }
+    const total = 7 + plen;
+    if (merged.length - start < total) break;
+    const want = rd16(merged, start + 5 + plen);
+    if (want !== crc16(merged, start + 2, 3 + plen)) { start++; continue; }
+    onFrame(type, merged.slice(start + 5, start + 5 + plen));
+    start += total;
+  }
+  rxBuf = merged.slice(start);
+  if (rxBuf.length > MAX_FRAME * 2) rxBuf = rxBuf.slice(rxBuf.length - MAX_FRAME);
+}
+
+/* ---- Web Bluetooth plumbing -------------------------------------------- */
+async function connect() {
+  if (!navigator.bluetooth) {
+    setStatus("Web Bluetooth not supported", "err");
+    log("This browser has no Web Bluetooth. Use Chrome or Edge (Android/desktop) and open this page from https://, http://localhost or as a local file.");
+    return;
+  }
+  els.connect.disabled = true;
+  try {
+    setStatus("Choose 'FMPro ...' in the list", "busy");
+    device = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: [SERVICE_UUID] });
+    device.addEventListener("gattserverdisconnected", onDisconnected);
+    await openGatt();
+  } catch (e) {
+    log("connect: " + (e && e.message ? e.message : e));
+    setStatus(e && e.name === "NotFoundError" ? "No device chosen" : "Connection failed", e && e.name === "NotFoundError" ? "" : "err");
+    els.connect.disabled = false;
+    setLinked(false);
+  }
+}
+
+async function openGatt() {
+  setStatus("Connecting...", "busy");
+  log("Connecting to " + device.name + " ...");
+  const server = await device.gatt.connect();
+  const service = await server.getPrimaryService(SERVICE_UUID);
+  txChar = await service.getCharacteristic(TX_UUID);
+  rxChar = await service.getCharacteristic(RX_UUID);
+  await txChar.startNotifications();
+  txChar.addEventListener("characteristicvaluechanged", (ev) => {
+    const dv = ev.target.value;
+    feed(new Uint8Array(dv.buffer, dv.byteOffset, dv.byteLength));
+  });
+  els.connect.textContent = "Disconnect";
+  els.connect.disabled = false;
+  rxBuf = new Uint8Array(0);
+  setLinked(true);
+  refreshButtons();
+  setStatus("Connected - ready to send", "on");
+  log("Connected. GATT ready; notifications on. If pairing was requested, confirm the PIN shown on the Flipper.");
+}
+
+function onDisconnected() {
+  rxChar = null; txChar = null;
+  if (busy) { cancelRequested = true; settleWaiter("reject", new Error("Bluetooth disconnected")); }
+  els.connect.textContent = "Connect to Flipper";
+  els.connect.disabled = false;
+  setLinked(false);
+  refreshButtons();
+  setStatus("Disconnected", "");
+  log("Disconnected from Flipper.");
+}
+
+els.connect.addEventListener("click", async () => {
+  if (device && device.gatt.connected) {
+    device.gatt.disconnect(); // fires gattserverdisconnected -> onDisconnected
+    return;
+  }
+  await connect();
+});
+els.picker.addEventListener("change", () => {
+  const files = Array.from(els.picker.files || []);
+  if (!files.length) {
+    els.picked.textContent = "No files chosen";
+  } else {
+    const total = files.reduce((n, f) => n + f.size, 0);
+    const names = files.slice(0, 3).map((f) => safeName(f.name)).join(", ");
+    els.picked.textContent = files.length + (files.length === 1 ? " file - " : " files - ") + fmt(total) + " - " + names + (files.length > 3 ? " +" + (files.length - 3) + " more" : "");
+  }
+  els.choose.classList.toggle("has", files.length > 0);
+  els.picked.classList.toggle("has", files.length > 0);
+  els.chooseText.textContent = files.length ? "Change files" : "Choose files";
+  if (els.transfer.dataset.state === "idle") {
+    els.meta.textContent = files.length ? files.length + (files.length === 1 ? " file ready to send" : " files ready to send") : "Waiting for you to choose files";
+  }
+  refreshButtons();
+});
+els.send.addEventListener("click", () => { sendAll(); });
+els.cancel.addEventListener("click", () => {
+  if (!busy) return;
+  cancelRequested = true;
+  sendFrame(T_CANCEL, new Uint8Array(0)).catch((e) => log("cancel send failed: " + e.message));
+  settleWaiter("resolve", CANCEL_MARK);
+  log("CANCEL sent to the Flipper");
+  setStatus("Stopping...", "busy");
+});
+
+log("Ready. Open this page in Chrome or Edge, connect to the Flipper, choose file(s) and tap 'Send to Flipper'.");
+</script>
+</body>
+</html>

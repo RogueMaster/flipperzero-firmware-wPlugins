@@ -1,0 +1,33 @@
+/* Copyright (c) 2026 banquii. CC BY 4.0, see LICENSE-docs */
+:root{--bg:#fbf7f0;--ink:#2a2420;--soft:#6b6058;--line:#e2d8c8;--card:#fff;--accent:#b4511a;--accent2:#1f6f78}
+@media (prefers-color-scheme:dark){:root{--bg:#171412;--ink:#ece4da;--soft:#a99d90;--line:#3a332d;--card:#211d1a;--accent:#f0935a;--accent2:#6cc3cc}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.0625rem/1.65 Georgia,"Times New Roman",serif}
+main,header,footer{max-width:42rem;margin:0 auto;padding:0 1.25rem}
+header{padding-top:3.5rem}
+h1,h2,h3,nav,.num,th,figcaption,.btn{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+h1{font-size:clamp(2rem,7vw,3rem);line-height:1.1;margin:0 0 1rem;letter-spacing:-.02em}
+h2{font-size:1.6rem;line-height:1.25;margin:0 0 1rem}
+section{padding:2.75rem 0;border-top:1px solid var(--line)}
+.num{color:var(--accent);font-weight:700;font-size:.85rem;margin:0 0 .35rem}
+.lead{font-size:1.2rem;color:var(--soft)}
+a{color:var(--accent2)}
+nav{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1rem 1.25rem;margin:2rem 0 3rem;font-size:.97rem}
+nav ol{margin:.4rem 0 0;padding-left:1.4rem}
+nav li{padding:.2rem 0}
+figure{margin:1.75rem 0}
+figure img,figure svg{display:block;width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:var(--card)}
+figcaption{font-size:.87rem;color:var(--soft);margin-top:.5rem;line-height:1.45}
+.todo{border:2px dashed var(--line);border-radius:8px;padding:2rem 1rem;text-align:center;color:var(--soft);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-size:.9rem}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.97rem}
+th,td{text-align:left;padding:.5rem .75rem .5rem 0;border-bottom:1px solid var(--line);vertical-align:top}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1.1rem 1.25rem;margin:1.5rem 0}
+.box p:first-child{margin-top:0}.box p:last-child{margin-bottom:0}
+.btn{display:inline-block;background:var(--accent2);color:var(--bg);text-decoration:none;font-weight:600;padding:.6rem 1.1rem;border-radius:8px;margin:.25rem .5rem .25rem 0}
+.plain{color:var(--soft)}
+aside .todo{margin:0 0 1rem;padding:1.25rem 1rem}
+footer{border-top:1px solid var(--line);padding-top:1.5rem;padding-bottom:3rem;font-size:.87rem;color:var(--soft)}
+svg text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;fill:var(--ink)}

@@ -1,0 +1,16 @@
+App(
+    appid="commtech_probe",
+    name="CommTech Reader 1999",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="commtech_probe_app",
+    stack_size=4 * 1024,
+    fap_file_assets="files",
+    fap_icon="icon_10px.png",
+    targets=["f7"],
+    sources=["chip_file.c", "commtech_probe.c", "cp_answer.c", "cp_capture.c", "cp_player.c", "d6.c", "render.c", "ui_art.c", "ui_page.c", "ui_start.c", "wav_export.c"],
+    fap_category="NFC",
+    fap_author="banquii",
+    fap_weburl="https://github.com/banquii/commtech-reader-1999",
+    fap_version="1.0",
+    fap_description="Reads a Hasbro CommTech chip and plays its speech",
+)

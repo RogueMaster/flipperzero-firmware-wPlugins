@@ -368,6 +368,14 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [Smart IR Remote v0.15: Add fans and heaters, favorite management and faster code selection (By bcanata)](https://github.com/flipperdevices/flipper-application-catalog/pull/1527)
 - Updated: [Sweet IR v0.9: Fix redundant notification record closure (By SweetPalma)](https://github.com/flipperdevices/flipper-application-catalog/pull/1534)
 - Updated: [GTA VI Companion v2.9 (By RogueMaster)](https://github.com/RogueMaster/GTA_VI_Companion)
+- NFC: [Emulated ISO15693 cards reply 0.1 to 0.2 ms earlier, so replies of up to 20 bytes are on time, and a write with the option flag gets the right reply (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1428)
+- NFC: [Emulated ISO15693 and SLIX cards answer inventory with a mask and in the right slot, stay reachable by address in the Quiet state, and accept AFI and DSFID writes. ISO15693 cards also accept multiple block writes (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1430)
+- NFC: [Emulated ISO15693 and SLIX cards notice that the reader's field was off, as real ones do: a card in the Quiet state is found again, a selected one is no longer selected, and SLIX cards ask for their passwords again (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1432)
+- NFC: [Emulated SLIX cards stay silent after a wrong password until the reader's field goes off, as real ones do (if you do not know the password, set `Capabilities: AcceptAllPasswords` in the file) (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1434)
+- System: [Renaming, moving or copying files that do not fit on the SD card now fails with an error and keeps the original, instead of leaving a cut copy (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1435)
+- Added: [File Manager Pro v1.1 (By jono270)](https://github.com/jono270/file-manager-pro)
+- Added: [CommTech Reader 1999 v1.0 (By banquii)](https://github.com/banquii/commtech-reader-1999)
+- Added: [FlipperPass v4.6.0 (By CreckedFox)](https://github.com/CreckedFox/FlipperPass_alfa)
 
 <a name="release"></a>
 
@@ -846,6 +854,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Coffee-EEPROM (By wh00hw)](https://github.com/wh00hw/Coffee-EEPROM-FAP) For ethical pentest only. | `GPIO` |
 | [COGS MyKey v1.1 (By lupettohf)](https://github.com/lupettohf/mykey) - COGES vending key editor | `NFC` |
 | [Combo Cracker v0.5 (By CharlesTheGreat77)](https://github.com/CharlesTheGreat77/ComboCracker-FZ) | `Tools` |
+| [CommTech Reader 1999 v1.0 (By banquii)](https://github.com/banquii/commtech-reader-1999) - Star Wars toy chip reader | `NFC` |
 | [Continuity Tester (By benallen-dev)](https://github.com/benallen-dev/flipper-zero-apps/tree/main/continuity) | `GPIO` |
 | [Controller Ducky v1.0 (By eric-m-holub)](https://github.com/eric-m-holub/controller-ducky) - Scriptable USB game controller | `USB` |
 | [Cookie Clicker v1.1 (By jamisonderek)](https://github.com/jamisonderek/flipper-zero-tutorials/tree/main/hid/hid_cookie) | `Bluetooth` |
@@ -923,6 +932,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [FCC ID Lookup v0.1 (By lrehmann)](https://github.com/lrehmann/fcc-id-lookup-flipper) | `Tools` |
 | [FDX-B Maker v1.0 (By snowsign)](https://github.com/snowsign/fdxb-maker) | `RFID` |
 | [Fencing Test Box v0.1 (By aarjaneiro)](https://www.github.com/aarjaneiro/fencing_testbox) | `GPIO` |
+| [File Manager Pro v1.1 (By jono270)](https://github.com/jono270/file-manager-pro) - Advanced file manager | `Tools` |
 | [Filter Scout v1.10 (By mishamyte)](https://github.com/DarkFlippers/filter-scout) | `NFC` |
 | [Financial Calculator v1.0 (By schaene)](https://github.com/schaene/Flipper-Financial-Calculator) | `Tools` |
 | [FindMy Flipper v3.5.2 (By MatthewKuKanich)](https://github.com/MatthewKuKanich/FindMyFlipper) | `Bluetooth` |
@@ -973,6 +983,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [FlipperFire v1.0 (By jankammerath)](https://github.com/jankammerath/FlipperFire) - Animated Doom fire effect | `Media` |
 | [FlipperHTTP v1.1 (By JBlanked)](https://github.com/jblanked/FlipperHTTP-App) `Req: ESP32 with FlipperHTTP firmware` | `GPIO/ESP32` |
 | [FlipperLog v1.0 (By KostaD02)](https://github.com/KostaD02/FlipperLog) - Live UART log viewer | `GPIO` |
+| [FlipperPass v4.6.0 (By CreckedFox)](https://github.com/CreckedFox/FlipperPass_alfa) - Encrypted offline password vault | `Tools` |
 | [FlipperPwn v1.7 (By barkandbite)](https://github.com/barkandbite/flipper_suite) - Modular security testing framework | `Tools` |
 | [FlipperTrack v1.0 (By pinkpwningclub)](https://github.com/pinkpwningclub/flipperTrack) - USB HID activity simulator | `USB` |
 | [FlipperZero Clock v1.3 (By mdaskalov)](https://github.com/mdaskalov/flipperzero-clock) | `Tools` |

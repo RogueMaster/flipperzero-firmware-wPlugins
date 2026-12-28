@@ -1,0 +1,14 @@
+App(
+    appid="file_manager_pro",
+    name="File Manager Pro",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="file_manager_app",
+    stack_size=8 * 1024,
+    fap_icon="icon.png",
+    sources=["src/*.c"],
+    fap_category="Tools",
+    fap_author="jono270",
+    fap_weburl="https://github.com/jono270/file-manager-pro",
+    fap_version="1.1",
+    fap_description="File manager: browse, copy, move, recycle, search, analyze storage, find duplicates, view, edit and receive files from a phone over Bluetooth.",
+)

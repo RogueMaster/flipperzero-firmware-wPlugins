@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0c0b">
+<title>File Manager Pro &mdash; screenshots</title>
+<meta name="description" content="Screenshots of File Manager Pro, a standalone file manager for Flipper Zero on Momentum firmware.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23161513'/%3E%3Cpath transform='translate(2 2) scale(2.8)' fill='%23ff8200' d='M1 0h3v1H1ZM0 1h5v1H0ZM0 2h10v1H0ZM0 3h1v1H0ZM9 3h1v1H9ZM0 4h1v1H0ZM2 4h4v1H2ZM9 4h1v1H9ZM0 5h1v1H0ZM9 5h1v1H9ZM0 6h1v1H0ZM2 6h5v1H2ZM9 6h1v1H9ZM0 7h1v1H0ZM9 7h1v1H9ZM0 8h10v1H0Z'/%3E%3C/svg%3E">
+<style>
+:root { color-scheme: dark; --bg:#0d0c0b; --surface:#161513; --raised:#211f1c; --line:rgba(255,255,255,.08);
+  --line-2:rgba(255,255,255,.16); --ink:#f3efe9; --dim:#aaa49b; --mute:#928d84; --accent:#ff8200; --on-accent:#1a1206;
+  --r-card:16px; --r-ctl:10px; --ease:cubic-bezier(.2,.7,.2,1); }
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; -webkit-font-smoothing:antialiased; }
+a { color:inherit; }
+img { display:block; max-width:100%; height:auto; }
+.wrap { max-width:1160px; margin:0 auto; padding:28px max(20px, env(safe-area-inset-right)) 48px max(20px, env(safe-area-inset-left)); }
+
+.hero { display:flex; align-items:center; gap:18px; padding:8px 0 18px; }
+.mark { flex:none; width:64px; height:64px; display:grid; place-items:center; background:var(--surface); border:1px solid var(--line); border-radius:16px; }
+h1 { margin:0; font-size:32px; line-height:1.15; font-weight:600; letter-spacing:-.015em; }
+h1 span { color:var(--accent); }
+.lede { margin:6px 0 0; color:var(--dim); max-width:62ch; }
+.chips { list-style:none; display:flex; flex-wrap:wrap; gap:8px; margin:0 0 18px; padding:0; }
+.chips li { padding:5px 10px; border:1px solid var(--line); border-radius:8px; background:var(--surface); font:12.5px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; color:var(--dim); }
+.chips li b { color:var(--ink); font-weight:600; }
+.actions { display:flex; flex-wrap:wrap; gap:10px; margin:0 0 26px; }
+.btn { display:inline-flex; align-items:center; min-height:44px; padding:0 18px; border-radius:var(--r-ctl); border:1px solid var(--line-2); background:var(--raised); color:var(--ink); font-weight:600; font-size:14.5px; text-decoration:none; transition:background-color .15s var(--ease), border-color .15s var(--ease); }
+.btn:hover { background:#2a2723; border-color:rgba(255,255,255,.26); }
+.btn.primary { background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
+.btn.primary:hover { background:#ff9024; border-color:#ff9024; }
+
+.toc { display:flex; flex-wrap:wrap; gap:6px 8px; padding:14px 0 6px; margin:0 0 8px; border-top:1px solid var(--line); }
+.toc a { padding:4px 10px; border-radius:8px; color:var(--dim); font-size:13px; text-decoration:none; border:1px solid transparent; }
+.toc a:hover { color:var(--ink); border-color:var(--line); background:var(--surface); }
+
+.poster { margin:14px 0 8px; border:1px solid var(--line); border-radius:var(--r-card); background:var(--surface); padding:10px; }
+.poster img { border-radius:10px; }
+.fine { color:var(--mute); font-size:12.5px; margin:0 0 10px; }
+
+.group { margin:40px 0 0; }
+.group h2 { display:flex; align-items:baseline; gap:10px; margin:0 0 4px; font-size:20px; font-weight:600; letter-spacing:-.01em; }
+.group h2 i { flex:none; width:8px; height:8px; border-radius:2px; background:var(--accent); transform:translateY(-2px); }
+.group h2 small { margin-left:auto; font:12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; color:var(--mute); font-weight:400; }
+.group p.blurb { margin:0 0 16px; color:var(--dim); max-width:78ch; }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:20px 20px; }
+figure.shot { margin:0; }
+figure.shot a.screen { display:block; border:1px solid var(--line-2); border-radius:10px; overflow:hidden; background:#1a1205; transition:border-color .15s var(--ease); }
+figure.shot a.screen:hover { border-color:var(--accent); }
+figure.shot img { width:100%; aspect-ratio:2/1; }
+figure.shot figcaption { display:flex; gap:8px; align-items:baseline; margin-top:8px; font-size:13.5px; line-height:1.4; color:var(--dim); }
+figure.shot figcaption .n { flex:none; font:11.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; color:var(--mute); }
+
+#phone .duo { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 260px)); gap:20px; }
+#phone figure { margin:0; }
+#phone img { border:1px solid var(--line-2); border-radius:14px; }
+#phone figcaption { margin-top:8px; color:var(--dim); font-size:13.5px; }
+
+footer { margin-top:48px; padding-top:18px; border-top:1px solid var(--line); color:var(--mute); font-size:12.5px; line-height:1.6; }
+footer code { font:12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; color:var(--dim); }
+@media (max-width:560px) { h1 { font-size:26px; } .mark { width:52px; height:52px; } .mark svg { width:28px; height:28px; } .wrap { padding-top:20px; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } *, *::before, *::after { transition:none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+<span class="mark"><svg viewBox="0 0 10 10" width="36" height="36" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="#ff8200" d="M1 0h3v1H1ZM0 1h5v1H0ZM0 2h10v1H0ZM0 3h1v1H0ZM9 3h1v1H9ZM0 4h1v1H0ZM2 4h4v1H2ZM9 4h1v1H9ZM0 5h1v1H0ZM9 5h1v1H9ZM0 6h1v1H0ZM2 6h5v1H2ZM9 6h1v1H9ZM0 7h1v1H0ZM9 7h1v1H9ZM0 8h10v1H0Z"/></svg></span>
+<div><h1>File Manager <span>Pro</span></h1>
+<p class="lede">A standalone file manager for Flipper Zero on Momentum firmware: browse, copy, move, recycle, search, analyse storage, find duplicates, view, edit, and receive files from a phone over Bluetooth LE.</p></div>
+</header>
+<ul class="chips">
+<li><b>65</b> screens</li><li><b>128 &times; 64</b>, 1-bit</li><li>Flipper Zero &middot; Momentum <b>API 87.1</b></li><li>Version <b>1.1</b></li><li><b>143,248</b> bytes</li>
+</ul>
+<div class="actions">
+<a class="btn primary" href="../dist/file_manager_pro.fap" data-repo-path="dist/file_manager_pro.fap">Download the FAP</a>
+<a class="btn" href="../tools/phone/fmp_receive.html" data-repo-path="tools/phone/fmp_receive.html">Phone sender page</a>
+<a class="btn" href="overview.png">Overview image</a>
+</div>
+<nav class="toc" aria-label="Sections">
+<a href="#start">Start</a>
+<a href="#browse">Browse &amp; quick access</a>
+<a href="#actions">Actions &amp; dialogs</a>
+<a href="#search">Search</a>
+<a href="#storage">Storage Analyzer</a>
+<a href="#duplicates">Duplicate Finder</a>
+<a href="#recycle">Recycle Bin</a>
+<a href="#viewers">Viewers &amp; editor</a>
+<a href="#info">File &amp; folder info</a>
+<a href="#organise">Favorites, Recent &amp; History</a>
+<a href="#settings">Settings &amp; About</a>
+<a href="#receive">Receive from Phone</a>
+<a href="#phone">Phone page</a>
+</nav>
+<section class="poster" aria-label="Overview">
+<a href="overview.png"><img src="overview.png" width="1264" alt="Overview poster: 21 of the 65 screens, grouped from Browse &amp; select to Settings &amp; info"></a>
+</section>
+<p class="fine">Every frame is rendered by the app&rsquo;s own drawing code through the 128&times;64 host test canvas (same pixels as the device, shown 3&times; larger in the Flipper&rsquo;s orange). They are not photographs of hardware, and the storage figures show the host disk used by the test fixtures.</p>
+<section class="group" id="start">
+<h2><i></i>Start<small>01</small></h2>
+<p class="blurb">One six-row menu on the launcher tile; every tool is a few presses away.</p>
+<div class="grid">
+<figure class="shot"><a class="screen" href="screenshots/01_main_menu.png"><img src="screenshots/01_main_menu.png" width="384" height="192" loading="lazy" alt="Main menu: screen 01 of File Manager Pro"></a><figcaption><span class="n">01</span><span>Main menu</span></figcaption></figure>
+</div>
+</section>
+<section class="group" id="browse">
+<h2><i></i>Browse &amp; quick access<small>02&ndash;11</small></h2>
+<p class="blurb">Folders and files with type icons, a six-row window and a scrollbar; Select Mode, filters and quick-access shortcuts.</p>
+<div class="grid">
+<figure class="shot"><a class="screen" href="screenshots/02_browse_root.png"><img src="screenshots/02_browse_root.png" width="384" height="192" loading="lazy" alt="Browse root: screen 02 of File Manager Pro"></a><figcaption><span class="n">02</span><span>Browse root</span></figcaption></figure>
+<figure class="shot"><a class="screen" href="screenshots/03_browse_select.png"><img src="screenshots/03_browse_select.png" width="384" height="192" loading="lazy" alt="Browse, select mode: screen 03 of File Manager Pro"></a><figcaption><span class="n">03</span><span>Browse, select mode</span></figcaption></figure>
+<figure class="shot"><a class="screen" href="screenshots/09_filter_menu.png"><img src="screenshots/09_filter_menu.png" width="384" height="192" loading="lazy" alt="Filter menu: screen 09 of File Manager Pro"></a><figcaption><span class="n">09</span><span>Filter menu</span></figcaption></figure>
+<figure class="shot"><a class="screen" href="screenshots/10_quick_access.png"><img src="screenshots/10_quick_access.png" width="384" height="192" loading="lazy" alt="Quick access: screen 10 of File Manager Pro"></a><figcaption><span class="n">10</span><span>Quick access</span></figcaption></figure>
+<figure class="shot"><a class="screen" href="screenshots/11_quick_item_menu.png"><img src="screenshots/11_quick_item_menu.png" width="384" height="192" loading="lazy" alt="Quick item menu: screen 11 of File Manager Pro"></a><figcaption><span class="n">11</span><span>Quick item menu</span></figcaption></figure>
+</div>
+</section>
+<section class="group" id="actions">
+<h2><i></i>Actions &amp; dialogs<small>04&ndash;59</small></h2>
+<p class="blurb">Hold OK for the item, batch and page menus; confirmations and the name-conflict dialog.</p>
+<div class="grid">
+<figure class="shot"><a class="screen" href="screenshots/04_batch_actions.png"><img src="screenshots/04_batch_actions.png" width="384" height="192" loading="lazy" alt="Batch actions menu: screen 04 of File Manager Pro"></a><figcaption><span class="n">04</span><span>Batch actions menu</span></figcaption></figure>
+<figure class="shot"><a class="screen" href="screenshots/05_item_actions.png"><img src="screenshots/05_item_actions.png" width="384" height="192" loading="lazy" alt="File item menu: screen 05 of File Manager Pro"></a><figcaption><span class="n">05</span><span>File item menu</span></figcaption></figure>
+<figure class="shot"><a class="screen" href="screenshots/06_folder_item_actions.png"><img src="screenshots/06_folder_item_actions.png" width="384" height="192" loading="lazy" alt="Folder item menu: screen 06 of File Manager Pro"></a><figcaption><span class="n">06</span><span>Folder item menu</span></figcaption></figure>
+<figure class="shot"><a class="screen" href="screenshots/07_page_menu.png"><img src="screenshots/07_page_menu.png" width="384" height="192" loading="lazy" alt="Page menu: screen 07 of File Manager Pro"></a><figcaption><span class="n">07</span><span>Page menu</span></figcaption></figure>
+<figure class="shot"><a class="screen" href="screenshots/08_select_extension_menu.png"><img src="screenshots/08_select_extension_menu.png" width="384" height="192" loading="lazy" alt="Select by extension: screen 08 of File Manager Pro"></a><figcaption><span class="n">08</span><span>Select by extension</span></figcaption></figure>
+<figure class="shot"><a class="screen" href="screenshots/55_progress.png"><img src="screenshots/55_progress.png" width="384" height="192" loading="lazy" alt="Progress: screen 55 of File Manager Pro"></a><figcaption><span class="n">55</span><span>Progress</span></figcaption></figure>
+<figure class="shot"><a class="screen" href="screenshots/56_conflict.png"><img src="screenshots/56_conflict.png" width="384" height="192" loading="lazy" alt="Conflict dialog: screen 56 of File Manager Pro"></a><figcaption><span class="n">56</span><span>Conflict dialog</span></figcaption></figure>
+<figure class="shot"><a class="screen" href="screenshots/57_confirm_replace.png"><img src="screenshots/57_confirm_replace.png" width="384" height="192" loading="lazy" alt="Replace confirmation: screen 57 of File Manager Pro"></a><figcaption><span class="n">57</span><span>Replace confirmation</span></figcaption></figure>
+<figure class="shot"><a class="screen" href="screenshots/58_message.png"><img src="screenshots/58_message.png" width="384" height="192" loading="lazy" alt="Message: screen 58 of File Manager Pro"></a><figcaption><span class="n">58</span><span>Message</span></figcaption></figure>
+<figure class="shot"><a class="screen" href="screenshots/59_clipboard_menu.png"><img src="screenshots/59_clipboard_menu.png" width="384" height="192" loading="lazy" alt="Clipboard menu: screen 59 of File Manager Pro"></a><figcaption><span class="n">59</span><span>Clipboard menu</span></figcaption></figure>
+</div>
+</section>
+<section class="group" id="search">
+<h2><i></i>Search<small>12&ndash;15</small></h2>
+<p class="blurb">Name, type, size and date filters, with the match shown as the search runs.</p>
+<div class="grid">
+<figure class="shot"><a class="screen" href="screenshots/12_search_form.png"><img src="screenshots/12_search_form.png" width="384" height="192" loading="lazy" alt="Search form: screen 12 of File Manager Pro"></a><figcaption><span class="n">12</span><span>Search form</span></figcaption></figure>
+<figure class="shot"><a class="screen" href="screenshots/13_search_progress.png"><img src="screenshots/13_search_progress.png" width="384" height="192" loading="lazy" alt="Search in progress: screen 13 of File Manager Pro"></a><figcaption><span class="n">13</span><span>Search in progress</span></figcaption></figure>
+<figure class="shot"><a class="screen" href="screenshots/14_search_results.png"><img src="screenshots/14_search_results.png" width="384" height="192" loading="lazy" alt="Search results: screen 14 of File Manager Pro"></a><figcaption><span class="n">14</span><span>Search results</span></figcaption></figure>
+<figure class="shot"><a class="screen" href="screenshots/15_results_item_menu.png"><img src="screenshots/15_results_item_menu.png" width="384" height="192" loading="lazy" alt="Result item menu: screen 15 of File Manager Pro"></a><figcaption><span class="n">15</span><span>Result item menu</span></figcaption></figure>
+</div>
+</section>
+<section class="group" id="storage">
+<h2><i></i>Storage Analyzer<small>16&ndash;22</small></h2>
+<p class="blurb">What fills the SD card: totals, largest files, folders by size and file types by extension.</p>
+<div class="grid">
+<figure class="shot"><a class="screen" href="screenshots/16_storage_start.png"><img src="screenshots/16_storage_start.png" width="384" height="192" loading="lazy" alt="Storage analyzer, start: screen 16 of File Manager Pro"></a><figcaption><span class="n">16</span><span>Storage analyzer, start</span></figcaption></figure>
+<figure class="shot"><a class="screen" href="screenshots/17_storage_scanning.png"><img src="screenshots/17_storage_scanning.png" width="384" height="192" loading="lazy" alt="Storage analyzer, scanning: screen 17 of File Manager Pro"></a><figcaption><span class="n">17</span><span>Storage analyzer, scanning</span></figcaption></figure>
+<figure class="shot"><a class="screen" href="screenshots/18_storage_summary.png"><img src="screenshots/18_storage_summary.png" width="384" height="192" loading="lazy" alt="Storage summary: screen 18 of File Manager Pro"></a><figcaption><span class="n">18</span><span>Storage summary</span></figcaption></figure>
+<figure class="shot"><a class="screen" href="screenshots/19_storage_largest.png"><img src="screenshots/19_storage_largest.png" width="384" height="192" loading="lazy" alt="Storage: largest files: screen 19 of File Manager Pro"></a><figcaption><span class="n">19</span><span>Storage: largest files</span></figcaption></figure>
+<figure class="shot"><a class="screen" href="screenshots/20_largest_item_menu.png"><img src="screenshots/20_largest_item_menu.png" width="384" height="192" loading="lazy" alt="Largest file menu: screen 20 of File Manager Pro"></a><figcaption><span class="n">20</span><span>Largest file menu</span></figcaption></figure>
+<figure class="shot"><a class="screen" href="screenshots/21_storage_folders.png"><img src="screenshots/21_storage_folders.png" width="384" height="192" loading="lazy" alt="Storage: folders: screen 21 of File Manager Pro"></a><figcaption><span class="n">21</span><span>Storage: folders</span></figcaption></figure>
+<figure class="shot"><a class="screen" href="screenshots/22_storage_exts.png"><img src="screenshots/22_storage_exts.png" width="384" height="192" loading="lazy" alt="Storage: extensions: screen 22 of File Manager Pro"></a><figcaption><span class="n">22</span><span>Storage: extensions</span></figcaption></figure>
+</div>
+</section>
+<section class="group" id="duplicates">
+<h2><i></i>Duplicate Finder<small>23&ndash;29</small></h2>
+<p class="blurb">Content hashes find identical files, grouped so you choose which copy to keep.</p>
+<div class="grid">
+<figure class="shot"><a class="screen" href="screenshots/23_dup_start.png"><img src="screenshots/23_dup_start.png" width="384" height="192" loading="lazy" alt="Duplicate finder, start: screen 23 of File Manager Pro"></a><figcaption><span class="n">23</span><span>Duplicate finder, start</span></figcaption></figure>
+<figure class="shot"><a class="screen" href="screenshots/24_dup_scanning.png"><img src="screenshots/24_dup_scanning.png" width="384" height="192" loading="lazy" alt="Duplicate finder, scanning: screen 24 of File Manager Pro"></a><figcaption><span class="n">24</span><span>Duplicate finder, scanning</span></figcaption></figure>
+<figure class="shot"><a class="screen" href="screenshots/25_dup_summary.png"><img src="screenshots/25_dup_summary.png" width="384" height="192" loading="lazy" alt="Duplicate finder, summary: screen 25 of File Manager Pro"></a><figcaption><span class="n">25</span><span>Duplicate finder, summary</span></figcaption></figure>
+<figure class="shot"><a class="screen" href="screenshots/26_dup_group_menu.png"><img src="screenshots/26_dup_group_menu.png" width="384" height="192" loading="lazy" alt="Duplicate group menu: screen 26 of File Manager Pro"></a><figcaption><span class="n">26</span><span>Duplicate group menu</span></figcaption></figure>
+<figure class="shot"><a class="screen" href="screenshots/27_dup_group.png"><img src="screenshots/27_dup_group.png" width="384" height="192" loading="lazy" alt="Duplicate group: screen 27 of File Manager Pro"></a><figcaption><span class="n">27</span><span>Duplicate group</span></figcaption></figure>
+<figure class="shot"><a class="screen" href="screenshots/28_dup_item_menu.png"><img src="screenshots/28_dup_item_menu.png" width="384" height="192" loading="lazy" alt="Duplicate item menu: screen 28 of File Manager Pro"></a><figcaption><span class="n">28</span><span>Duplicate item menu</span></figcaption></figure>
+<figure class="shot"><a class="screen" href="screenshots/29_dup_delete_confirm.png"><img src="screenshots/29_dup_delete_confirm.png" width="384" height="192" loading="lazy" alt="Duplicate delete confirm: screen 29 of File Manager Pro"></a><figcaption><span class="n">29</span><span>Duplicate delete confirm</span></figcaption></figure>
+</div>
+</section>
+<section class="group" id="recycle">
+<h2><i></i>Recycle Bin<small>30&ndash;33</small></h2>
+<p class="blurb">Deleted items wait in /ext/.file_manager_pro/recycle and can be restored in one press.</p>
+<div class="grid">
+<figure class="shot"><a class="screen" href="screenshots/30_recycle_bin.png"><img src="screenshots/30_recycle_bin.png" width="384" height="192" loading="lazy" alt="Recycle bin: screen 30 of File Manager Pro"></a><figcaption><span class="n">30</span><span>Recycle bin</span></figcaption></figure>
+<figure class="shot"><a class="screen" href="screenshots/31_recycle_item_menu.png"><img src="screenshots/31_recycle_item_menu.png" width="384" height="192" loading="lazy" alt="Recycle item menu: screen 31 of File Manager Pro"></a><figcaption><span class="n">31</span><span>Recycle item menu</span></figcaption></figure>
+<figure class="shot"><a class="screen" href="screenshots/32_recycle_page_menu.png"><img src="screenshots/32_recycle_page_menu.png" width="384" height="192" loading="lazy" alt="Recycle page menu: screen 32 of File Manager Pro"></a><figcaption><span class="n">32</span><span>Recycle page menu</span></figcaption></figure>
+<figure class="shot"><a class="screen" href="screenshots/33_recycle_delete_confirm.png"><img src="screenshots/33_recycle_delete_confirm.png" width="384" height="192" loading="lazy" alt="Recycle delete confirm: screen 33 of File Manager Pro"></a><figcaption><span class="n">33</span><span>Recycle delete confirm</span></figcaption></figure>
+</div>
+</section>
+<section class="group" id="viewers">
+<h2><i></i>Viewers &amp; editor<small>34&ndash;43</small></h2>
+<p class="blurb">Text preview with line numbers and Find, a small text editor with save/discard confirmation, and a hex view with ASCII.</p>
+<div class="grid">
+<figure class="shot"><a class="screen" href="screenshots/34_text_viewer.png"><img src="screenshots/34_text_viewer.png" width="384" height="192" loading="lazy" alt="Text viewer: screen 34 of File Manager Pro"></a><figcaption><span class="n">34</span><span>Text viewer</span></figcaption></figure>
+<figure class="shot"><a class="screen" href="screenshots/35_text_viewer_lines.png"><img src="screenshots/35_text_viewer_lines.png" width="384" height="192" loading="lazy" alt="Text viewer lines: screen 35 of File Manager Pro"></a><figcaption><span class="n">35</span><span>Text viewer lines</span></figcaption></figure>
+<figure class="shot"><a class="screen" href="screenshots/36_text_viewer_menu.png"><img src="screenshots/36_text_viewer_menu.png" width="384" height="192" loading="lazy" alt="Text viewer menu: screen 36 of File Manager Pro"></a><figcaption><span class="n">36</span><span>Text viewer menu</span></figcaption></figure>
+<figure class="shot"><a class="screen" href="screenshots/37_editor.png"><img src="screenshots/37_editor.png" width="384" height="192" loading="lazy" alt="Editor: screen 37 of File Manager Pro"></a><figcaption><span class="n">37</span><span>Editor</span></figcaption></figure>
+<figure class="shot"><a class="screen" href="screenshots/38_editor_menu.png"><img src="screenshots/38_editor_menu.png" width="384" height="192" loading="lazy" alt="Editor menu: screen 38 of File Manager Pro"></a><figcaption><span class="n">38</span><span>Editor menu</span></figcaption></figure>
+<figure class="shot"><a class="screen" href="screenshots/39_editor_save_confirm.png"><img src="screenshots/39_editor_save_confirm.png" width="384" height="192" loading="lazy" alt="Editor save confirm: screen 39 of File Manager Pro"></a><figcaption><span class="n">39</span><span>Editor save confirm</span></figcaption></figure>
+<figure class="shot"><a class="screen" href="screenshots/40_editor_discard_confirm.png"><img src="screenshots/40_editor_discard_confirm.png" width="384" height="192" loading="lazy" alt="Editor discard confirm: screen 40 of File Manager Pro"></a><figcaption><span class="n">40</span><span>Editor discard confirm</span></figcaption></figure>
+<figure class="shot"><a class="screen" href="screenshots/41_hex_view.png"><img src="screenshots/41_hex_view.png" width="384" height="192" loading="lazy" alt="Hex view: screen 41 of File Manager Pro"></a><figcaption><span class="n">41</span><span>Hex view</span></figcaption></figure>
+<figure class="shot"><a class="screen" href="screenshots/42_hex_no_ascii.png"><img src="screenshots/42_hex_no_ascii.png" width="384" height="192" loading="lazy" alt="Hex view, ASCII off: screen 42 of File Manager Pro"></a><figcaption><span class="n">42</span><span>Hex view, ASCII off</span></figcaption></figure>
+<figure class="shot"><a class="screen" href="screenshots/43_hex_menu.png"><img src="screenshots/43_hex_menu.png" width="384" height="192" loading="lazy" alt="Hex viewer menu: screen 43 of File Manager Pro"></a><figcaption><span class="n">43</span><span>Hex viewer menu</span></figcaption></figure>
+</div>
+</section>
+<section class="group" id="info">
+<h2><i></i>File &amp; folder info<small>44&ndash;45</small></h2>
+<p class="blurb">Path, size, type, permissions and timestamps.</p>
+<div class="grid">
+<figure class="shot"><a class="screen" href="screenshots/44_info_file.png"><img src="screenshots/44_info_file.png" width="384" height="192" loading="lazy" alt="File info: screen 44 of File Manager Pro"></a><figcaption><span class="n">44</span><span>File info</span></figcaption></figure>
+<figure class="shot"><a class="screen" href="screenshots/45_info_folder.png"><img src="screenshots/45_info_folder.png" width="384" height="192" loading="lazy" alt="Folder info: screen 45 of File Manager Pro"></a><figcaption><span class="n">45</span><span>Folder info</span></figcaption></figure>
+</div>
+</section>
+<section class="group" id="organise">
+<h2><i></i>Favorites, Recent &amp; History<small>46&ndash;51</small></h2>
+<p class="blurb">Saved places, recently opened items, and the last 32 operations with their details.</p>
+<div class="grid">
+<figure class="shot"><a class="screen" href="screenshots/46_favorites.png"><img src="screenshots/46_favorites.png" width="384" height="192" loading="lazy" alt="Favorites: screen 46 of File Manager Pro"></a><figcaption><span class="n">46</span><span>Favorites</span></figcaption></figure>
+<figure class="shot"><a class="screen" href="screenshots/47_favorites_menu.png"><img src="screenshots/47_favorites_menu.png" width="384" height="192" loading="lazy" alt="Favorites menu: screen 47 of File Manager Pro"></a><figcaption><span class="n">47</span><span>Favorites menu</span></figcaption></figure>
+<figure class="shot"><a class="screen" href="screenshots/48_recent.png"><img src="screenshots/48_recent.png" width="384" height="192" loading="lazy" alt="Recent files: screen 48 of File Manager Pro"></a><figcaption><span class="n">48</span><span>Recent files</span></figcaption></figure>
+<figure class="shot"><a class="screen" href="screenshots/49_recent_menu.png"><img src="screenshots/49_recent_menu.png" width="384" height="192" loading="lazy" alt="Recent menu: screen 49 of File Manager Pro"></a><figcaption><span class="n">49</span><span>Recent menu</span></figcaption></figure>
+<figure class="shot"><a class="screen" href="screenshots/50_history.png"><img src="screenshots/50_history.png" width="384" height="192" loading="lazy" alt="Operation history: screen 50 of File Manager Pro"></a><figcaption><span class="n">50</span><span>Operation history</span></figcaption></figure>
+<figure class="shot"><a class="screen" href="screenshots/51_history_details.png"><img src="screenshots/51_history_details.png" width="384" height="192" loading="lazy" alt="History details: screen 51 of File Manager Pro"></a><figcaption><span class="n">51</span><span>History details</span></figcaption></figure>
+</div>
+</section>
+<section class="group" id="settings">
+<h2><i></i>Settings &amp; About<small>52&ndash;65</small></h2>
+<p class="blurb">Hidden files, sort order, recycle bin, delete confirmation; About carries the phone-receive guide.</p>
+<div class="grid">
+<figure class="shot"><a class="screen" href="screenshots/52_settings.png"><img src="screenshots/52_settings.png" width="384" height="192" loading="lazy" alt="Settings: screen 52 of File Manager Pro"></a><figcaption><span class="n">52</span><span>Settings</span></figcaption></figure>
+<figure class="shot"><a class="screen" href="screenshots/53_about_page1.png"><img src="screenshots/53_about_page1.png" width="384" height="192" loading="lazy" alt="About, page 1: screen 53 of File Manager Pro"></a><figcaption><span class="n">53</span><span>About, page 1</span></figcaption></figure>
+<figure class="shot"><a class="screen" href="screenshots/54_about_page2.png"><img src="screenshots/54_about_page2.png" width="384" height="192" loading="lazy" alt="About, page 2: screen 54 of File Manager Pro"></a><figcaption><span class="n">54</span><span>About, page 2</span></figcaption></figure>
+<figure class="shot"><a class="screen" href="screenshots/64_about_page3.png"><img src="screenshots/64_about_page3.png" width="384" height="192" loading="lazy" alt="About, page 3 (receive, part 1): screen 64 of File Manager Pro"></a><figcaption><span class="n">64</span><span>About, page 3 (receive, part 1)</span></figcaption></figure>
+<figure class="shot"><a class="screen" href="screenshots/65_about_page4.png"><img src="screenshots/65_about_page4.png" width="384" height="192" loading="lazy" alt="About, page 4 (receive, part 2): screen 65 of File Manager Pro"></a><figcaption><span class="n">65</span><span>About, page 4 (receive, part 2)</span></figcaption></figure>
+</div>
+</section>
+<section class="group" id="receive">
+<h2><i></i>Receive from Phone<small>60&ndash;63</small></h2>
+<p class="blurb">Files sent from a phone over Bluetooth LE into the open folder, verified with a 64-bit hash.</p>
+<div class="grid">
+<figure class="shot"><a class="screen" href="screenshots/60_receive_waiting.png"><img src="screenshots/60_receive_waiting.png" width="384" height="192" loading="lazy" alt="Receive: waiting for phone: screen 60 of File Manager Pro"></a><figcaption><span class="n">60</span><span>Receive: waiting for phone</span></figcaption></figure>
+<figure class="shot"><a class="screen" href="screenshots/61_receive_progress.png"><img src="screenshots/61_receive_progress.png" width="384" height="192" loading="lazy" alt="Receive: progress: screen 61 of File Manager Pro"></a><figcaption><span class="n">61</span><span>Receive: progress</span></figcaption></figure>
+<figure class="shot"><a class="screen" href="screenshots/62_receive_done.png"><img src="screenshots/62_receive_done.png" width="384" height="192" loading="lazy" alt="Receive: saved: screen 62 of File Manager Pro"></a><figcaption><span class="n">62</span><span>Receive: saved</span></figcaption></figure>
+<figure class="shot"><a class="screen" href="screenshots/63_receive_error.png"><img src="screenshots/63_receive_error.png" width="384" height="192" loading="lazy" alt="Receive: failed: screen 63 of File Manager Pro"></a><figcaption><span class="n">63</span><span>Receive: failed</span></figcaption></figure>
+</div>
+</section>
+<section class="group" id="phone">
+<h2><i></i>Phone sender page<small>2 views</small></h2>
+<p class="blurb">The page the phone opens (Chrome or Edge, one self-contained HTML file). Shown at 390&times;844 like a phone held upright.</p>
+<div class="duo">
+<figure><a href="phone_page_idle.png"><img src="phone_page_idle.png" width="390" height="844" loading="lazy" alt="Phone sender page: Not connected: status, Connect, and the four setup steps."></a><figcaption>Phone sender page: Not connected: status, Connect, and the four setup steps.</figcaption></figure>
+<figure><a href="phone_page_busy.png"><img src="phone_page_busy.png" width="390" height="844" loading="lazy" alt="Phone sender page: Sending the second of three files at 46%."></a><figcaption>Phone sender page: Sending the second of three files at 46%.</figcaption></figure>
+</div>
+</section>
+<footer>
+File Manager Pro 1.1 for Flipper Zero on Momentum firmware. Screens rendered by the host test suite (<code>sh tests/run_tests.sh</code>) into <code>docs/screenshots/</code>; this page and <code>docs/overview.png</code> are generated by <code>tools/gen_gallery.py</code>.
+</footer>
+</div>
+<script>
+/* On GitHub Pages the site root is /docs, so repo files (dist/, tools/) are one level up in the
+   repository rather than on this host. Point those links at the repository page when the page
+   is served from <user>.github.io/<repo>/. Locally the relative hrefs work as written. */
+(function () {
+  if (!/\.github\.io$/.test(location.hostname)) return;
+  var user = location.hostname.split(".")[0];
+  var repo = location.pathname.split("/").filter(Boolean)[0];
+  if (!user || !repo) return;
+  document.querySelectorAll("a[data-repo-path]").forEach(function (a) {
+    a.href = "https://github.com/" + user + "/" + repo + "/blob/main/" + a.getAttribute("data-repo-path");
+  });
+})();
+</script>
+</body>
+</html>

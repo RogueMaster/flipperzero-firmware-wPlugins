@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 banquii. CC BY 4.0, see LICENSE-docs -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Decoding the CommTech Chip</title>
+<meta name="description" content="How 1999 Star Wars CommTech chips work, why phones and NFC apps can't scan them, and how a Flipper Zero learned to read them.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<h1>Decoding the CommTech Chip</h1>
+<p class="lead">In 1999, Hasbro's Star Wars Episode I figures came with small plastic chips. When you set one on the CommTech Reader, the character's lines from the movie played. And children everywhere were amazed (including myself).</p>
+<p>When I got a Flipper Zero, I figured, "Hey, this should play those CommTech chips, right?!" WRONG! The Flipper refuses.</p>
+<p>And apparently I'm not the only one who wondered this. Questions about how these chips work go back 10+ years, according to my quick Reddit perusals.</p>
+<figure>
+<img src="questions.png" width="1600" height="985" loading="lazy" alt="Collage of online posts about CommTech chips, with names covered. One asks for thoughts on reverse engineering the reader, one asks for a recording of the signal, some guess that the voices are stored in the reader, and a search result says the Flipper Zero cannot read the chips.">
+<figcaption>10 years of questions. And Google says it can't be done. We'll see about that!</figcaption>
+</figure>
+<p>But wondering isn't enough. So I decided to pursue the question to the ends of the galaxy, wherever it may lead.</p>
+<p>Here's what I found...</p>
+<nav aria-label="Chapters">
+<strong>Chapters</strong>
+<ol>
+<li><a href="#question">These Aren't The Chips You're Looking For</a> <span class="plain">(why nothing scans them)</span></li>
+<li><a href="#inside">I Thought They Smelled Bad On The Outside</a> <span class="plain">(inside the reader)</span></li>
+<li><a href="#air">The Negotiations Were Short</a> <span class="plain">(listening to the radio signal)</span></li>
+<li><a href="#bits">The Force Is Strong With This One</a> <span class="plain">(finding the bits)</span></li>
+<li><a href="#voice">Now That's A Sound I Haven't Heard In A Long Time</a> <span class="plain">(turning bits into a voice)</span></li>
+<li><a href="#flipper">Is The Flipper Fluent In Over 6 Million Forms of Communication?</a> <span class="plain">(making a Flipper read a chip)</span></li>
+<li><a href="#app">It's Working!</a> <span class="plain">(building the app)</span></li>
+<li><a href="#back">Hello There!</a> <span class="plain">(the original reader speaks)</span></li>
+<li><a href="#poddash">Now This Is Pod Racing!</a> <span class="plain">(a desktop animation for your Flipper)</span></li>
+</ol>
+</nav>
+</header>
+<main>
+
+<section id="question">
+<h2>These Aren't The Chips You're Looking For</h2>
+<p>CommTech chips look simple, but their tech is actually really awesome. Inside the plastic is a flat coil of wire, two small capacitors and a tiny chip under a blob of epoxy. It has no battery, no disk, no way of doing anything on its own. It gets its power from the reader's radio field, like when you tap your card to pay.</p>
+<p>It uses the same radio frequency as NFC: 13.56 MHz. So scanning one with a phone or a Flipper Zero ought to work. But it doesn't. The Flipper's own NFC app finds nothing at all.</p>
+<p>Why? Because the CommTech chip doesn't operate on the same protocols as any other NFC. It has its own unique, proprietary language.</p>
+<p>Normally, an NFC scanner asks a standard set of questions, such as "any ISO 14443 cards here?", and waits for a standard answer. The CommTech chip knows none of those questions. It waits for its own reader's signal, which is a pattern of very short gaps in the radio field. For each gap, it gives one bit of data: a single 0 or 1.</p>
+<figure>
+<img src="photo-chip-on-reader.jpg" width="1500" height="1290" loading="lazy" alt="A clear plastic CommTech chip with a picture of Jar Jar Binks, lying on the dark blue CommTech Reader">
+<figcaption>Jar Jar's chip on the original CommTech Reader.</figcaption>
+</figure>
+<div class="box">
+<p><strong>Just want to read your chips?</strong> You need a Flipper Zero with Momentum firmware, the free app, and your own chips. <a href="https://github.com/banquii/commtech-reader-1999#install">Here's how to install it.</a> The rest of this page is the nerd stuff.</p>
+</div>
+</section>
+<section id="inside">
+<h2>I Thought They Smelled Bad On The Outside</h2>
+<p>The first step was getting inside the CommTech reader.</p>
+<p>Luckily, I wasn't starting from zero. In 2016, a blogger called yuu-desu <a href="https://web.archive.org/web/20161015082153/http://yuu-desu.tumblr.com/post/151670207393/reverse-engineering-the-star-wars-commtech-reader">took a reader apart</a> and identified its main parts. The reader's radio approval papers gave the frequency. A patent from Innovision, the company behind the technology, described the general idea: the chip answers by disturbing the reader's own radio field.</p>
+<figure>
+<img src="photo-reader-inside.jpg" width="1500" height="1591" loading="lazy" alt="The opened reader: a green circuit board with a spiral antenna on the left, the speaker and battery box on the right, and an oscilloscope probe beside it">
+<figcaption>Inside the reader.</figcaption>
+</figure>
+<p>What none of them had was the actual signal or data. Without those, I had no more than any other nostalgic kid wondering how these things worked.</p>
+<p>That meant my only option was signal hunting in the bowels of the circuit board. For that I powered up my trusty oscilloscope, a Siglent SDS1104X-E that draws voltage over time, and started probing away.</p>
+<aside class="box">
+<figure>
+<img src="photo-tektronix.jpg" width="1500" height="953" loading="lazy" alt="A Tektronix 2246 oscilloscope with a glowing blue wave on its screen">
+<figcaption>My Tektronix, looking the part.</figcaption>
+</figure>
+<p>I wanted to use my vintage Tektronix 2246 Mod B for the Star Wars vibes, but I don't think these things were made to track thousands of digital pulses over the course of a few milliseconds. So here it is with a happy little sine wave instead.</p>
+</aside>
+<p>Inside the reader, I found several chips, a crystal oscillator, and not a few resistors. But the holy grail is the 16-pin chip marked CSM04091N and DPRDR V1.32: almost certainly a custom version of Texas Instruments' TSP50C0x speech chips. That proprietary IC was the best start, and likely our only hope. So I started at pin 1.</p>
+<p>The first pin turned out to be the reader's side of the conversation. It produces a gap of 1.24 millionths of a second, about 100,000 times a second. After every 256th gap comes a longer pause, which works as a marker.</p>
+<figure>
+<img src="scope-pin1.svg" width="760" height="165" loading="lazy" alt="Oscilloscope trace of pin 1: a steady line with a short dip about every 10 microseconds">
+<figcaption>Pin 1, drawn from my oscilloscope recording. Each dip is one gap in the radio field.</figcaption>
+</figure>
+<p>The next promising pin lit up the O-Scope like the Death Star's ray before striking Alderaan… but ultimately it meant nothing. It switched at exactly the same moment as the pin 1 signal, far too quickly to be a reply from a chip. It was just another output of the reader.</p>
+<p>What felt like 12 pins later, and a few hours of analysis, I finally got a break in the case...</p>
+<p>The answer was on pin 13. I had already looked at that same signal elsewhere on the board and written it off as "no bits". Because zoomed out, the bits were packed so tightly that they looked like one solid bar.</p>
+<figure>
+<img src="scope-pin13-zoomed-out.svg" width="760" height="165" loading="lazy" alt="Oscilloscope trace of pin 13 over 200 milliseconds: the signal looks like one solid block">
+<figcaption>Pin 13, zoomed out. More than 16,000 bits, disguised as a brick.</figcaption>
+</figure>
+<p>But once I zoomed in, there they were: one beautiful bit per gap – high or low. Was this the input signal from the chip?</p>
+<figure>
+<img src="scope-pin13-zoomed-in.svg" width="760" height="200" loading="lazy" alt="Oscilloscope trace of pin 13 over 0.1 milliseconds: the solid block turns out to be separate high and low levels, one per gap">
+<figcaption>The same signal, zoomed in about 2,000 times. High is a 1, low is a 0.</figcaption>
+</figure>
+</section>
+<section id="air">
+<h2>The Negotiations Were Short</h2>
+<p>To learn more about that signal on pin 13, I had to see where it was coming from. It wasn't another output of the reader, so maybe… Just maybe… It was coming from the air.</p>
+<p>Luckily, I had been recording the air, too. I used a <a href="https://opensourcesdrlab.com/products/hackrf-pro-h4m-pro?VariantsId=10426">HackRF Pro with a PortaPack</a> to record the signals from the reader with no CommTech chip, and again once a CommTech chip was placed in its field.</p>
+<p>The recordings showed the shape of the protocol. When idle, the reader sends a short burst about eight times a second, asking whether a chip is there. When one answers, the reader runs its long train of gaps for about a sixth of a second. Then it goes quiet and speaks.</p>
+<figure>
+<img src="waterfall.svg" width="960" height="520" loading="lazy" alt="Waterfall picture of the radio signal: three short bursts, then one long block while a chip is read, then nothing">
+<figcaption>A waterfall made from my recording. Brighter means stronger. The line in the middle is the reader's radio signal, and the lines beside it, 100 kHz apart, come from its 100,000 gaps a second.</figcaption>
+</figure>
+<p>These recordings also held a clue. In every chip's signal, a pattern repeated every 55 bits. This meant nothing until some deep research revealed a key fact: 55 bits is the exact size of one slice of voiced speech in a format Texas Instruments used for its speech chips.</p>
+<p>But the chip's reply was tiny at the antenna, only about 1% of the signal. Two recordings of the same chip agreed on 68 to 84% of their bits. That's enough for a clue, but not enough for a voice.</p>
+<p>With this evidence in hand, it was time to go back to the O-Scope and interrogate pin 13 more closely.</p>
+</section>
+<section id="bits">
+<h2>The Force Is Strong With This One</h2>
+<p>The radio recordings had told me what to look for: one bit for every gap, spoken by the chip itself. They were just too faint to trust.</p>
+<p>Pin 13 was that same conversation, loud and clear. Before the signal gets there, another part on the reader's board cleans up the chip's faint reply and turns it into a plain high or low. So pin 13 wasn't one more output of the reader. It was the chip's answer, at the very spot where the reader listens for it.</p>
+<p>That made it the key, because it showed me the protocol in action: find each gap, wait about 7 millionths of a second, check whether the line is high or low, write down the answer, then do it again 16,215 times.</p>
+<p>Simple!</p>
+<figure>
+<img src="scope-pin13-bits.svg" width="760" height="330" loading="lazy" alt="Oscilloscope traces of pins 1 and 13: after each gap on pin 1, pin 13 stays high or drops low, giving alternating ones and zeros">
+<figcaption>Both pins together, drawn from my oscilloscope recording. This is the start of a read, where the chip just alternates 1 and 0 before the real data begins.</figcaption>
+</figure>
+<p>A few GB of O-Scope exports revealed that a CommTech chip sends 16,216 bits to the reader. Eight bits make a byte, so that's about 2,000 bytes, or 2 KB: roughly the size of a page of plain text.</p>
+<p>But are they the right bits? I read Jar Jar's chip three times, and the reads agreed on at least 99.96% of the bits. The only differences were in the warm-up pattern at the very start.</p>
+<p>Then I compared Jar Jar's chip with Anakin's. Only about half of their bits matched. That may sound like a lot, but every bit is either a 0 or a 1, so two completely unrelated chips would match about half the time by pure luck. In other words, the same chip gives the same data every time, and a different character has different data. Exactly what you'd hope for if the voices are stored on the chips.</p>
+</section>
+<section id="voice">
+<h2>Now That's A Sound I Haven't Heard In A Long Time</h2>
+<p>2 KB is tiny. When I later exported Jar Jar's three phrases as ordinary WAV sound files, they added up to about 125 KB. That's around 60 times more than his chip can hold. So how do you squeeze a Gungan into 2 KB?</p>
+<p>The trick is to store no sound at all, but all the data needed to recreate it. The chip holds instructions for a simple model of a human voice. For every 1/50th of a second they say how loud it is, how high the pitch is, and ten numbers for the shape of the mouth and throat. The reader follows the instructions and rebuilds the voice. The method is called <em>linear predictive coding</em>, and Texas Instruments published the version used here in <a href="https://www.ti.com/lit/ml/spss011d/spss011d.pdf">a manual</a>.</p>
+<p>The bits didn't fit the format until I turned them upside down, swapping every 0 and 1. Only then did speech appear: three phrases on each of the first two chips, each ending on a proper stop code. I tried to break this hypothesis by shuffling the bits and running the same search again. It found nothing. Not one phrase. The bits these chips were communicating were certainly the instructions for speech.</p>
+<p>Then came the real test: taking those instructions and pressing play.</p>
+<p>It <em>was</em> speech!</p>
+<p>But it sounded strange, like a rough impression of the reader. The issue was the playback speed. Measuring the reader's own speaker signal gave the right one: 10,040 sound samples a second, not 8,000 (my first guess). My version had been playing too slow and too deep. With that one number fixed, it sounded great.</p>
+</section>
+<section id="flipper">
+<h2>Is The Flipper Fluent In Over 6 Million Forms of Communication?</h2>
+<p>I could now decode a chip, but only with a reader wired up to an oscilloscope. The goal was to use a Flipper Zero alone, with nothing added.</p>
+<p>Sending the reader's signal went well. The Flipper could copy the gaps with the right timing.</p>
+<p>Hearing the answer was another matter.</p>
+<h3>This Flipper Unit's Got A Bad Motivator</h3>
+<p>It took several failures before I caught a break. Here are a few:</p>
+<ul>
+<li><strong>The normal receiver.</strong> The Flipper's radio chip is built to listen for standard NFC replies. It filtered this one out.</li>
+<li><strong>Every other setting.</strong> I tried 76 combinations of receiver settings, 14 times over. That's 1,064 tests. The best result was no better than chance.</li>
+<li><strong>Going slowly.</strong> The radio chip can also measure the strength of its own field directly, but that takes time. So I slowed the conversation to a twentieth of its speed. Nothing.</li>
+</ul>
+<h3>Negotiations? We've Lost All Communications!</h3>
+<p>I was starting to feel hopeless. The voices of tens of internet people saying they couldn't get a Flipper to read the CommTech chips were spinning around in my head.</p>
+<p><strong>But then… an idea! Or rather, a question...</strong></p>
+<p>Was the chip even talking to the Flipper?</p>
+<p>I busted out the PortaPack again and hit record while using the Flipper to scan the CommTech chip. Sure enough, they were trying to talk! The recordings matched Jar Jar's data in 48 of 69 stretches, and in 0 of 56 with no chip there. The Flipper was asking correctly. It just couldn't hear the reply.</p>
+<p>Next I had the Flipper run through seven speeds in one go while the PortaPack listened. A bit normally takes 10 millionths of a second (µs).</p>
+<div class="scroll"><table>
+<tr><th>Time per bit</th><th>Did the chip answer?</th></tr>
+<tr><td>15, 20, 30 and 50 µs</td><td>Yes, clearly</td></tr>
+<tr><td>100 µs</td><td>No</td></tr>
+<tr><td>200 µs</td><td>Barely, and not at all in an earlier test</td></tr>
+</table></div>
+<p>So the chip can be slowed down, but only about five times. My slow attempt had simply been too slow. Better still, the chip holds each bit steady until the next gap, so one measurement per bit is enough.</p>
+<p>That left 50 µs to make a gap, measure the field and get ready for the next one. The measurement alone needs 25 µs. The first version of the code took 114 µs per bit. After some serious trimming, it took 48 µs.</p>
+<p>The difference between a 0 and a 1 turned out to be the smallest step the Flipper's radio chip can report: 126 or 127. But it was steady. The Flipper read all of Jar Jar's chip in 0.8 seconds with 6 wrong bits, all in the first 13 bits, before any speech. The decoded phrases were identical to the ones from the oscilloscope, sample for sample.</p>
+<p>Qui-Gon then refused to cooperate.</p>
+<p>His chip read, but no speech came out. Several troubleshooting minutes later revealed that the Flipper's field takes a while to settle. With steps that small, a slow drift is enough to blur 0 and 1. Letting the field warm up for two seconds fixed it.</p>
+</section>
+<section id="app">
+<h2>It's Working!</h2>
+<p>Reading a chip was one thing. Speaking was another. The Flipper's speaker is made for beeps, and the first attempts gave a frozen Flipper.</p>
+<p>After fixing that, the voice was there, but so quiet that I had to put my ear to it. Boosting the high tones and changing how the speaker is driven made it properly audible.</p>
+<p>Here's what the finished app does every time you scan a chip:</p>
+<ol>
+<li><strong>Warm up.</strong> It turns on the radio field and lets it settle for two seconds.</li>
+<li><strong>Wake the chip.</strong> It plays the original reader's opening signal, with the same timing.</li>
+<li><strong>Read.</strong> It makes 16,216 gaps, one every 50 µs, and measures the field after each one.</li>
+<li><strong>Sort.</strong> The lower readings become 1s and the higher ones 0s. If more than 0.5% of the readings look off, it quietly reads the chip again, up to three times in all.</li>
+<li><strong>Find the phrases.</strong> The chip has no table of contents that I could find, so the app searches for the spots where smooth speech begins.</li>
+<li><strong>Speak.</strong> It rebuilds the voice from the instructions while it plays, so it never needs to hold a whole phrase in memory.</li>
+</ol>
+<p>From there it grew into a real app, with two ways to play, saved chips, WAV export and animated screens.</p>
+<figure>
+<img src="screens.png" width="1084" height="572" loading="lazy" alt="Four screens of the app: the start menu, scanning a chip, playing Jar Jar's first phrase, and emulating his chip">
+<figcaption>The app on my Flipper: the menu, scanning, playing and emulating.</figcaption>
+</figure>
+<h3>The Ability To Speak Does Not Make You Intelligent</h3>
+<p>If you look closely, the scan animation holds still for about a second during each read. It bothers me too, so here's the reason.</p>
+<p>Some of the Flipper's screen and radio chip pins are controlled through the same shared switches. During a read, the app flips the radio's pins about 32,000 times. In early iterations, drawing on the screen at the same moment froze the whole Flipper. That clash is now guarded against, but a redraw could still upset the timing of a read. So the app stops drawing just before a read and starts again just after.</p>
+<p>I tried hiding the pause with slower animation, one pose a second. But the slow animation kinda sucked. I liked the smooth version better. And besides, reliable reads came first.</p>
+</section>
+<section id="back">
+<h2>Hello There!</h2>
+<p>One more question remained: Can the world's cutest hacking tool trick the pre-millennial CommTech reader into thinking it's a chip, by answering every gap with the right bit, at full speed?</p>
+<p>I found the answer buried in the recordings. The chip answers the reader's short opening burst with a code of about 56 bits. The code is different for each character I compared, and the same on two copies of one chip, so it probably says who the character is. The reader only asks for the rest after it gets an answer.</p>
+<p>The timing takes care of itself, because the reader's gaps set the pace. Each gap makes the Flipper's hardware put out the next bit, without waiting for the main processor.</p>
+<p>First came a control run: the Flipper lay on the reader and stayed silent. The reader asked 76 times and never went further. Then I let the Flipper answer as Jar Jar. <strong>The original reader spoke immediately!</strong></p>
+<p>In the finished app, one press gives one phrase, just like the original CommTech toy.</p>
+<figure>
+<img src="photo-flipper-on-reader.jpg" width="1500" height="1125" loading="lazy" alt="A Flipper Zero lying on the CommTech Reader, its screen saying Emulating Captain Tarpals, with CommTech chips scattered around">
+<figcaption>The Flipper, pretending to be Captain Tarpals.</figcaption>
+</figure>
+</section>
+<section id="poddash">
+<h2>Now This Is Pod Racing!</h2>
+<p>Decoding the CommTech reader was fun but challenging. When that first chip finally spoke on the Flipper, I felt like Anakin crossing the finish line at the Boonta Eve Classic. So I made this cute little desktop animation to celebrate solving one of the galaxy's biggest mysteries. You can download it for your Flipper even if you don't want the CommTech app.</p>
+<figure>
+<img src="PodDash.gif" width="768" height="384" loading="lazy" alt="PodDash: a dolphin races a podracer across the desert">
+<figcaption>PodDash is a desktop animation for Flippers with Momentum firmware.</figcaption>
+</figure>
+<p><a class="btn" href="https://github.com/banquii/commtech-reader-1999/releases/latest/download/PodDash_v1.0.zip">Download PodDash</a> <a class="btn" href="https://github.com/banquii/commtech-reader-1999#install">Get the app</a></p>
+<p>Want exact numbers? They're in the <a href="https://github.com/banquii/commtech-reader-1999/wiki">wiki</a>. If you have a chip that won't play, <a href="https://github.com/banquii/commtech-reader-1999/issues">tell me about it</a>.</p>
+</section>
+</main>
+<footer>
+<p>By banquii, with help from Claudia (Claude Code) and Chat (Codex). Claudia wrote code and analyzed recordings. Chat drew pictures. I ran the hardware tests, asked the wrong questions, and did all the listening. <a href="https://github.com/banquii/commtech-reader-1999/blob/main/CREDITS.md">Full credits and sources</a>.</p>
+<p>An unofficial fan project. Not affiliated with or endorsed by Hasbro, Lucasfilm, Disney, Texas Instruments, Flipper Devices or Momentum. Names are used only to say what the app works with. No character audio or chip contents are included: this party is strictly BYOC ("Bring Your Own Chips").</p>
+</footer>
+</body>
+</html>

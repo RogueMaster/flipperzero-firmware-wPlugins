@@ -1,0 +1,16 @@
+App(
+    appid="flipperpass_v4",
+    name="FlipperPass",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="flipperpass_v4_app",
+    fap_libs=["mbedtls"],
+    stack_size=8 * 1024,
+    fap_icon="assets/flipperpass_10px.png",
+    fap_icon_assets="assets",
+    fap_file_assets="extras/dolphin/packed",
+    fap_category="Tools",
+    fap_author="CreckedFox",
+    fap_weburl="https://github.com/CreckedFox/FlipperPass_alfa",
+    fap_version="4.6.0",
+    fap_description="FVLT2 offline password vault",
+)
