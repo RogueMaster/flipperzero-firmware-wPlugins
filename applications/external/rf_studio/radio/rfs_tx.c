@@ -5,6 +5,7 @@
 #include <furi_hal_gpio.h>
 #include <furi_hal_region.h>
 #include <furi_hal_subghz.h>
+#include <lib/subghz/blocks/custom_btn.h>
 #include <lib/subghz/transmitter.h>
 #include <lib/subghz/protocols/raw.h>
 #include <storage/storage.h>
@@ -159,6 +160,7 @@ static RfsTxError rfs_tx_run(RfsTx* tx) {
             status = subghz_transmitter_deserialize(transmitter, raw_ff);
         } else {
             flipper_format_rewind(ff);
+            subghz_custom_btns_reset();
             status = subghz_transmitter_deserialize(transmitter, ff);
         }
         if(status != SubGhzProtocolStatusOk) {

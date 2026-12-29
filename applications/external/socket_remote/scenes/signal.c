@@ -2,6 +2,7 @@
 #include <furi.h>
 #include <furi_hal.h>
 #include <lib/flipper_format/flipper_format.h>
+#include <lib/subghz/blocks/custom_btn.h>
 #include <lib/subghz/devices/cc1101_int/cc1101_int_interconnect.h>
 #include <lib/subghz/devices/devices.h>
 #include <lib/subghz/environment.h>
@@ -397,6 +398,7 @@ static bool configure_princeton_transmitter(
         return false;
     }
 
+    subghz_custom_btns_reset();
     SubGhzProtocolStatus status = subghz_transmitter_deserialize(transmitter, format);
     flipper_format_free(format);
     if(status != SubGhzProtocolStatusOk) {

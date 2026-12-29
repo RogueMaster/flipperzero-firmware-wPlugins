@@ -402,6 +402,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - Sub-GHz: [Reduce flash use for pulse comparisons](https://github.com/DarkFlippers/unleashed-firmware/pull/1451) and [fix BinRAW crashes and long-gap detection (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1456)
 - Updated: [Sub-GHz WarDriving v0.2 adds the Ignore List and fixes low-memory crashes, renames and alerts (By mishamyte)](https://github.com/xMasterX/all-the-plugins/pull/324)
 - Updated: [NFC Seader v5.0 fixes an undefined `ASN_EMIT_DEBUG` build warning (By xMasterX)](https://github.com/xMasterX/all-the-plugins/commit/963aab27903bded68caf06be6cc94082235d8d90)
+- Sub-GHz: [Reset button state between signals in Read, WarDriving, RF Studio, ClayLoop, FlipBoard Signal, Cross Remote, Socket Remote and Chief Cooker (By RogueMaster)](https://github.com/RogueMaster/flipperzero-firmware-wPlugins/commit/)
 
 <a name="release"></a>
 

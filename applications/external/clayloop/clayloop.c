@@ -33,6 +33,7 @@
 #include <dialogs/dialogs.h>
 #include <storage/storage.h>
 #include <flipper_format/flipper_format.h>
+#include <lib/subghz/blocks/custom_btn.h>
 #include <lib/subghz/subghz_file_encoder_worker.h>
 #include <lib/subghz/transmitter.h>
 #include <lib/subghz/subghz_protocol_registry.h>
@@ -1058,6 +1059,7 @@ static void app_start_transmit_file(ClayLoopApp* app) {
             return;
         }
 
+        subghz_custom_btns_reset();
         if(subghz_transmitter_deserialize(app->transmitter, fff) != SubGhzProtocolStatusOk) {
             FURI_LOG_E(
                 TAG, "Failed to deserialize protocol file slot %lu", app->current_file_index);
@@ -1369,6 +1371,7 @@ static void app_restart_current_tx(ClayLoopApp* app) {
             app->repeat_enabled = false;
             return;
         }
+        subghz_custom_btns_reset();
         if(subghz_transmitter_deserialize(app->transmitter, fff) != SubGhzProtocolStatusOk) {
             FURI_LOG_E(
                 TAG,

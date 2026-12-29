@@ -3,6 +3,7 @@
 #include "../radio/rfs_radio.h"
 
 #include <flipper_format/flipper_format.h>
+#include <lib/subghz/blocks/custom_btn.h>
 #include <lib/subghz/transmitter.h>
 #include <lib/subghz/protocols/raw.h>
 #include <toolbox/path.h>
@@ -203,6 +204,7 @@ RfsSubResult rfs_signal_inspect(Storage* storage, const char* path, RfsSignalMet
         SubGhzTransmitter* transmitter = subghz_transmitter_alloc_init(env, meta->protocol);
         if(transmitter) {
             flipper_format_rewind(ff);
+            subghz_custom_btns_reset();
             if(subghz_transmitter_deserialize(transmitter, ff) != SubGhzProtocolStatusOk) {
                 result = RfsSubErrData;
             }

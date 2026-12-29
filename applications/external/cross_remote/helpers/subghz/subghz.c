@@ -4,6 +4,7 @@
 #include "../../helpers/xremote_custom_event.h"
 #include "../../helpers/xremote_led.h"
 
+#include <lib/subghz/blocks/custom_btn.h>
 #include <lib/subghz/blocks/generic.h>
 
 SubGhz* subghz_alloc() {
@@ -29,6 +30,7 @@ void subghz_free(SubGhz* subghz) {
 void subghz_send(void* context, const char* path) {
     XRemote* app = context;
 
+    subghz_custom_btns_reset();
     if(!subghz_load_protocol_from_file(app->subghz, path)) {
         xremote_cross_remote_set_transmitting(app->cross_remote, XRemoteTransmittingStop);
         app->transmitting = false;

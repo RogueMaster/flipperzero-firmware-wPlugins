@@ -9,6 +9,7 @@
 #include <applications/drivers/subghz/cc1101_ext/cc1101_ext_interconnect.h>
 #include <lib/subghz/devices/cc1101_int/cc1101_int_interconnect.h>
 
+#include <lib/subghz/blocks/custom_btn.h>
 #include <lib/subghz/receiver.h>
 #include <lib/subghz/transmitter.h>
 #include <lib/subghz/devices/devices.h>
@@ -182,6 +183,7 @@ public:
 
         Notification::Play(&sequence_blink_start_magenta);
 
+        subghz_custom_btns_reset();
         currentPayload = payload;
         repeatsLeft = payload->GetRequiredSofwareRepeats() - 1;
 

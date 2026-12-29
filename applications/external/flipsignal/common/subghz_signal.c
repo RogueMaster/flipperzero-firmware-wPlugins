@@ -1,6 +1,7 @@
 #include <furi.h>
 #include <flipper_format/flipper_format_i.h>
 #include <storage/storage.h>
+#include <lib/subghz/blocks/custom_btn.h>
 #include <lib/subghz/transmitter.h>
 
 #include "../app_config.h"
@@ -192,6 +193,8 @@ static SubGhzSignalResult
         if(furi_string_equal(signal->protocol, "RAW")) {
             flipper_format_update_string_cstr(
                 format, "Radio_device_name", subghz_devices_get_name(device));
+        } else {
+            subghz_custom_btns_reset();
         }
         if(subghz_transmitter_deserialize(transmitter, format) != SubGhzProtocolStatusOk) break;
         subghz_devices_begin(device);
