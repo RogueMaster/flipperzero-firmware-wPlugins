@@ -307,26 +307,27 @@ static void fliplock_pswrd_browser_draw_action_menu(
     Canvas* canvas,
     FlipLockPswrdBrowserModel* model) {
     // Implementation for drawing the action menu goes here
+    uint32_t action_count = fliplock_pswrd_browser_action_count(model);
+
     const uint8_t box_x = 60U;
     const uint8_t box_y = 0U;
     const uint8_t box_w = 68U;
-    const uint8_t box_h = 50U;
+    const uint8_t box_h = 17U + 9U * action_count;
     const bool pswrd_menu =
         fliplock_pswrd_browser_selected_is_password(model);
     const bool create_menu = fliplock_pswrd_browser_selected_is_add(model);
 
     canvas_set_color(canvas, ColorWhite);
-    canvas_draw_box(
-        canvas, box_x - 1U, box_y - 1U, box_w - 2U, box_h - 2U);
+    canvas_draw_box(canvas, box_x - 1U, box_y - 1U, box_w - 2U, box_h);
     canvas_set_color(canvas, ColorBlack);
     elements_slightly_rounded_frame(canvas, box_x, box_y, box_w, box_h);
 
     canvas_set_font(canvas, FontPrimary);
     canvas_draw_str_aligned(
         canvas,
-        box_x + 4U,
-        box_y + 4U,
-        AlignLeft,
+        box_x + 33U,
+        box_y + 3U,
+        AlignCenter,
         AlignTop,
         create_menu ? "Create" : "Options");
 
@@ -334,8 +335,7 @@ static void fliplock_pswrd_browser_draw_action_menu(
         canvas, box_x + 1U, box_y + 12U, box_x + box_w - 2U, box_y + 12U);
 
     canvas_set_font(canvas, FontSecondary);
-    for(uint32_t i = 0U; i < fliplock_pswrd_browser_action_count(model);
-        i++) {
+    for(uint32_t i = 0U; i < action_count; i++) {
         const uint8_t row_y = (uint8_t)(15U + i * 9U);
         const bool is_selected = model->action_selected_index == i;
         const char* label =

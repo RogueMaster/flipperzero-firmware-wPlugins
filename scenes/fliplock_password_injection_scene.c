@@ -44,6 +44,8 @@ void read_password_credentials_and_set_to_buffer(void* context) {
             furi_string_size(credentialsFS) - newline - 1);
     }
 
+    furi_string_trim(password);
+
     app->old_password_username_buffer =
         strdup(furi_string_get_cstr(username));
     app->old_password_buffer = strdup(furi_string_get_cstr(password));
