@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Chris
+
+# Written by multicz. The catalog of the Flipper wants major.minor.
+VERSION = "0.1.0"
+
+App(
+    appid="llm",
+    name="LLM",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="llm_app",
+    sources=["src/*.c"],
+    stack_size=4 * 1024,
+    fap_category="Tools",
+    fap_icon="icon.png",
+    fap_version=VERSION.rsplit(".", 1)[0],
+    fap_author="@goabonga",
+    fap_weburl="https://github.com/goabonga/flipper-llm",
+    fap_description="Ask questions to tiny language models that run on the Flipper",
+    fap_file_assets="models",
+)
