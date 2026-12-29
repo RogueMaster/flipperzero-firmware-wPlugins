@@ -208,6 +208,7 @@ The Flipper and its community wouldn't be as rich as it is without your contribu
 | GTA VI Companion | ![Games Badge] | [by RogueMaster](https://github.com/RogueMaster/GTA_VI_Companion) | GTA VI guides, PS5/Xbox cheat codes, safe/door codes, secret missions, vehicle/collection checklists with SD progress save, NFC URL tag sharing and splash screens | ![None Badge] |
 | FlipJump | ![Games Badge] | [by koloideal](https://github.com/koloideal/FlipJump) | Vertical Doodle Jump adaptation with scaling difficulty, enemies, 10 unlockable skins and SD save | ![None Badge] |
 | Archanoid Chess | ![Games Badge] | [by Prevo128](https://github.com/Prevo128/archanoid-chess) | Chess with Prevo-Nano engine, 9 opponents, custom Elo bot, clocks, board editor, analysis, QR export & Sub-GHz online play | [![Author Badge]](https://lab.flipper.net/apps/archanoid_chess) |
+| BitPal | ![Games Badge] | [by GeekyDad4](https://github.com/GeekyDad4/BitPal) | 90s-style virtual pet with real-time/paused modes, life stages, care stats & mini-game | ![None Badge] |
 | Air Mouse | ![GPIO Badge] | [by ginkage](https://github.com/ginkage/FlippAirMouse/) |  | [![Author Badge]](https://lab.flipper.net/apps/air_mouse) |
 | Plantower PMSx003 sensor reader | ![GPIO Badge] | [by 3cky](https://github.com/3cky/flipperzero-airmon) |  | [![UFW Badge]](https://lab.flipper.net/apps/airmon) |
 | Bar code scanner emulator via COM port | ![GPIO Badge] | [by polarikus](https://github.com/polarikus/flipper-zero_bc_scanner_emulator) |  | [![Author Badge]](https://lab.flipper.net/apps/bc_scanner) |

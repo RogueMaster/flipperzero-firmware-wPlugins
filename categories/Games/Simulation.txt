@@ -1,4 +1,5 @@
 # Games / Simulation -- pets, sandbox, life, city, emulators.
+bitpal
 flipcraft
 gameoflife
 mandelbrotset
