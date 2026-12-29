@@ -192,9 +192,12 @@ static void timer_clock_draw_callback(Canvas* canvas, void* ctx) {
     const uint8_t c2_x = 72;
     const uint8_t s_x = 82;
 
-    bool edit_h = app->is_editing && (app->mode == TimerModeCountdown) && (app->edit_field == EditFieldHours);
-    bool edit_m = app->is_editing && (app->mode == TimerModeCountdown) && (app->edit_field == EditFieldMinutes);
-    bool edit_s = app->is_editing && (app->mode == TimerModeCountdown) && (app->edit_field == EditFieldSeconds);
+    bool edit_h = app->is_editing && (app->mode == TimerModeCountdown) &&
+                  (app->edit_field == EditFieldHours);
+    bool edit_m = app->is_editing && (app->mode == TimerModeCountdown) &&
+                  (app->edit_field == EditFieldMinutes);
+    bool edit_s = app->is_editing && (app->mode == TimerModeCountdown) &&
+                  (app->edit_field == EditFieldSeconds);
 
     draw_editable_segment(canvas, h_x, y, seg_w, seg_h, h_buf, edit_h);
     canvas_draw_str(canvas, c1_x, y, ":");
@@ -340,7 +343,8 @@ int32_t timer_clock_app(void* p) {
                 case InputKeyLeft:
                 case InputKeyRight:
                     if(!app->running) {
-                        app->mode = (app->mode == TimerModeCountdown) ? TimerModeStopwatch : TimerModeCountdown;
+                        app->mode = (app->mode == TimerModeCountdown) ? TimerModeStopwatch :
+                                                                        TimerModeCountdown;
                         app->alert_active = false;
                         app->in_lead = false;
                     }
@@ -349,7 +353,8 @@ int32_t timer_clock_app(void* p) {
                     if(!app->running) {
                         app->alert_active = false;
                         app->is_editing = true;
-                        app->edit_field = (app->mode == TimerModeCountdown) ? EditFieldHours : EditFieldLead;
+                        app->edit_field = (app->mode == TimerModeCountdown) ? EditFieldHours :
+                                                                              EditFieldLead;
                     }
                     break;
                 case InputKeyDown:
@@ -373,8 +378,9 @@ int32_t timer_clock_app(void* p) {
                         timer_clock_set_backlight_lock(app, false);
                     } else if(!app->running) {
                         bool is_fresh = (app->mode == TimerModeCountdown) ?
-                            (app->countdown_seconds == app->preset_seconds || app->countdown_seconds == 0) :
-                            (app->stopwatch_seconds == 0);
+                                            (app->countdown_seconds == app->preset_seconds ||
+                                             app->countdown_seconds == 0) :
+                                            (app->stopwatch_seconds == 0);
                         if(app->mode == TimerModeCountdown && app->countdown_seconds == 0) {
                             app->countdown_seconds = app->preset_seconds;
                         }

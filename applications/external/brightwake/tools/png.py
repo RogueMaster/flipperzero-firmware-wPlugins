@@ -7,13 +7,28 @@ d = pathlib.Path(sys.argv[1])
 S = int(sys.argv[2]) if len(sys.argv) > 2 else 4
 BG, INK = (255, 130, 0), (20, 14, 8)
 
+
 def png(path, w, h, rows):
     raw = b"".join(b"\0" + bytes(r) for r in rows)
-    chunk = lambda t, data: struct.pack(">I", len(data)) + t + data + struct.pack(">I", zlib.crc32(t + data) & 0xffffffff)
-    path.write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b""))
+    chunk = (
+        lambda t, data: struct.pack(">I", len(data))
+        + t
+        + data
+        + struct.pack(">I", zlib.crc32(t + data) & 0xFFFFFFFF)
+    )
+    path.write_bytes(
+        b"\x89PNG\r\n\x1a\n"
+        + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0))
+        + chunk(b"IDAT", zlib.compress(raw, 9))
+        + chunk(b"IEND", b"")
+    )
+
 
 def pixels(fb):
-    return [[(fb[y * 16 + x // 8] >> (x & 7)) & 1 for x in range(128)] for y in range(64)]
+    return [
+        [(fb[y * 16 + x // 8] >> (x & 7)) & 1 for x in range(128)] for y in range(64)
+    ]
+
 
 frames = sorted(d.glob("*.fb"))
 imgs = []
@@ -42,5 +57,10 @@ for page in range(0, n, per):
             row = sheet[oy + y]
             for x in range(128 * s):
                 row[ox + x] = INK if p[y // s][x // s] else BG
-    png(d / f"contact{page // per + 1}.png", W, H, [[c for px in r for c in px] for r in sheet])
+    png(
+        d / f"contact{page // per + 1}.png",
+        W,
+        H,
+        [[c for px in r for c in px] for r in sheet],
+    )
 print(f"{n} frames -> {d}")

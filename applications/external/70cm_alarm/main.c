@@ -11,13 +11,26 @@
 #include <stdio.h>
 #include <string.h>
 
-#define SETTINGS_DIR EXT_PATH("apps_data/70cm_alarm")
-#define SETTINGS_FILE SETTINGS_DIR "/settings.bin"
-#define SETTINGS_TEMP SETTINGS_DIR "/settings.tmp"
+#define SETTINGS_DIR    EXT_PATH("apps_data/70cm_alarm")
+#define SETTINGS_FILE   SETTINGS_DIR "/settings.bin"
+#define SETTINGS_TEMP   SETTINGS_DIR "/settings.tmp"
 #define SETTINGS_BACKUP SETTINGS_DIR "/settings.bak"
 
-enum {SampleMs = 20, VisitSamples = 5, MenuItems = 5, ListRows = 4};
-typedef enum {Home, Channels, Edit, Remove, Calibrate, Monitor, RecalibrateHit} Screen;
+enum {
+    SampleMs = 20,
+    VisitSamples = 5,
+    MenuItems = 5,
+    ListRows = 4
+};
+typedef enum {
+    Home,
+    Channels,
+    Edit,
+    Remove,
+    Calibrate,
+    Monitor,
+    RecalibrateHit
+} Screen;
 
 /* Based on the FM238 preset in Flipper Devices' GPLv3 firmware,
  * lib/subghz/devices/cc1101_configs.c. The RX bandwidth is narrowed for RSSI monitoring.
@@ -41,14 +54,21 @@ static uint8_t rx_preset[] = {
     0x20, 0xFB, /* WORCTRL */
     0x22, 0x10, /* FREND0 */
     0x21, 0x56, /* FREND1 */
-    0, 0, /* End of register list */
-    0, 0, 0, 0, 0, 0, 0, 0, /* No transmit power entries */
+    0,    0, /* End of register list */
+    0,    0,    0, 0, 0, 0, 0, 0, /* No transmit power entries */
 };
 
 static const NotificationSequence alarm_pattern = {
-    &message_green_255, &message_vibro_on, &message_delay_100,
-    &message_vibro_off, &message_green_0, &message_delay_100,
-    &message_green_255, &message_delay_100, &message_green_0, NULL,
+    &message_green_255,
+    &message_vibro_on,
+    &message_delay_100,
+    &message_vibro_off,
+    &message_green_0,
+    &message_delay_100,
+    &message_green_255,
+    &message_delay_100,
+    &message_green_0,
+    NULL,
 };
 
 static const NotificationSequence alarm_off = {&message_vibro_off, &message_green_0, NULL};
@@ -115,7 +135,8 @@ static void settings_load(App* app) {
 static bool settings_write(App* app) {
     Storage* storage = app->storage;
     if(!storage_simply_mkdir(storage, EXT_PATH("apps_data")) ||
-       !storage_simply_mkdir(storage, SETTINGS_DIR)) return false;
+       !storage_simply_mkdir(storage, SETTINGS_DIR))
+        return false;
     File* file = storage_file_alloc(storage);
     bool written = storage_file_open(file, SETTINGS_TEMP, FSAM_WRITE, FSOM_CREATE_ALWAYS) &&
                    storage_file_write(file, &app->settings, sizeof(app->settings)) ==
@@ -220,8 +241,10 @@ static void calibration_sample(App* app, int16_t rssi) {
         tune(app, app->channel + 1);
         return;
     }
-    memcpy(app->settings.noise, app->calibrated,
-           app->settings.count * sizeof(app->settings.noise[0]));
+    memcpy(
+        app->settings.noise,
+        app->calibrated,
+        app->settings.count * sizeof(app->settings.noise[0]));
     radio_stop(app);
     app->screen = Home;
     app->status = "Noise floor saved";
@@ -268,14 +291,13 @@ static void radio_update(App* app, uint32_t now) {
 }
 
 static void format_frequency(char* line, size_t size, uint32_t hz) {
-    snprintf(line, size, "%lu.%06lu", (unsigned long)(hz / 1000000),
-             (unsigned long)(hz % 1000000));
+    snprintf(
+        line, size, "%lu.%06lu", (unsigned long)(hz / 1000000), (unsigned long)(hz % 1000000));
 }
 
 static void format_half(char* line, size_t size, int16_t half) {
     unsigned magnitude = half < 0 ? -half : half;
-    snprintf(line, size, "%s%u.%u", half < 0 ? "-" : "", magnitude / 2,
-             (magnitude % 2) * 5);
+    snprintf(line, size, "%s%u.%u", half < 0 ? "-" : "", magnitude / 2, (magnitude % 2) * 5);
 }
 
 static void draw_row(Canvas* canvas, uint8_t y, bool cursor, const char* text) {
@@ -314,13 +336,18 @@ static void draw_channels(const App* app, Canvas* canvas) {
         } else {
             char freq[12];
             format_frequency(freq, sizeof(freq), app->settings.frequency[i]);
-            snprintf(line, sizeof(line), "%c %s%s", i == app->settings.selected ? '*' : ' ',
-                     freq, app->settings.noise[i] == NoiseUnknown ? "  ?" : "");
+            snprintf(
+                line,
+                sizeof(line),
+                "%c %s%s",
+                i == app->settings.selected ? '*' : ' ',
+                freq,
+                app->settings.noise[i] == NoiseUnknown ? "  ?" : "");
         }
         draw_row(canvas, 19 + (i - first) * 11, i == app->row, line);
     }
     const char* hint = app->row == pmr_row ? "OK import missing channels" :
-                                            "OK select  > edit  < delete";
+                                             "OK select  > edit  < delete";
     canvas_draw_str(canvas, 2, 63, app->status ? app->status : hint);
 }
 
@@ -369,14 +396,15 @@ static void draw_scan_status(const App* app, Canvas* canvas) {
 static void draw_radio(const App* app, Canvas* canvas) {
     char line[40];
     char freq[12];
-    uint8_t channel = app->has_sample && app->screen == Monitor ? app->sample_channel : app->channel;
+    uint8_t channel = app->has_sample && app->screen == Monitor ? app->sample_channel :
+                                                                  app->channel;
     format_frequency(freq, sizeof(freq), app->settings.frequency[channel]);
     if(app->screen == Calibrate || app->screen == RecalibrateHit) {
         if(app->screen == RecalibrateHit) {
             snprintf(line, sizeof(line), "Measuring hit noise");
         } else {
-            snprintf(line, sizeof(line), "Measuring noise %u/%u", app->channel + 1,
-                     app->settings.count);
+            snprintf(
+                line, sizeof(line), "Measuring noise %u/%u", app->channel + 1, app->settings.count);
         }
         canvas_draw_str(canvas, 3, 11, line);
         snprintf(line, sizeof(line), "%s MHz", freq);
@@ -410,8 +438,16 @@ static void draw_radio(const App* app, Canvas* canvas) {
         snprintf(line, sizeof(line), "Hit %s  %s dBm", freq, value);
         draw_row(canvas, 42, true, line);
         const DateTime* hit = &app->last_hit_time;
-        snprintf(line, sizeof(line), "%02u.%02u.%04u %02u:%02u:%02u", hit->day, hit->month,
-                 hit->year, hit->hour, hit->minute, hit->second);
+        snprintf(
+            line,
+            sizeof(line),
+            "%02u.%02u.%04u %02u:%02u:%02u",
+            hit->day,
+            hit->month,
+            hit->year,
+            hit->hour,
+            hit->minute,
+            hit->second);
         canvas_draw_str(canvas, 3, 53, line);
     }
     draw_scan_status(app, canvas);
@@ -423,13 +459,21 @@ static void draw(Canvas* canvas, void* context) {
     canvas_clear(canvas);
     canvas_set_font(canvas, FontSecondary);
     switch(app->screen) {
-    case Home: draw_home(app, canvas); break;
-    case Channels: draw_channels(app, canvas); break;
+    case Home:
+        draw_home(app, canvas);
+        break;
+    case Channels:
+        draw_channels(app, canvas);
+        break;
     case Edit:
-    case Remove: draw_editor(app, canvas); break;
+    case Remove:
+        draw_editor(app, canvas);
+        break;
     case Calibrate:
     case RecalibrateHit:
-    case Monitor: draw_radio(app, canvas); break;
+    case Monitor:
+        draw_radio(app, canvas);
+        break;
     }
     furi_mutex_release(app->lock);
 }
@@ -477,8 +521,10 @@ static void channel_key(App* app, InputKey key) {
     } else if(key == InputKeyDown) {
         app->row = (app->row + 1) % rows;
     } else if(key == InputKeyLeft && app->row < app->settings.count) {
-        if(app->settings.count > 1) app->screen = Remove;
-        else app->status = "Keep one frequency";
+        if(app->settings.count > 1)
+            app->screen = Remove;
+        else
+            app->status = "Keep one frequency";
     } else if(app->row == pmr_row) {
         if(key != InputKeyOk) return;
         uint8_t omitted;
@@ -487,7 +533,8 @@ static void channel_key(App* app, InputKey key) {
         if(app->save_failed) {
             app->status = "SD error: settings in RAM";
         } else if(omitted) {
-            snprintf(app->pmr_status, sizeof(app->pmr_status), "Added %u, %u no space", added, omitted);
+            snprintf(
+                app->pmr_status, sizeof(app->pmr_status), "Added %u, %u no space", added, omitted);
             app->status = app->pmr_status;
         } else if(added) {
             snprintf(app->pmr_status, sizeof(app->pmr_status), "Added %u PMR channels", added);
@@ -520,7 +567,8 @@ static void edit_key(App* app, InputKey key) {
         app->digits[app->digit] = '0' + (app->digits[app->digit] - '0' + step) % 10;
     } else if(key == InputKeyOk) {
         uint32_t hz = 0;
-        for(uint8_t i = 0; i < 9; i++) hz = hz * 10 + app->digits[i] - '0';
+        for(uint8_t i = 0; i < 9; i++)
+            hz = hz * 10 + app->digits[i] - '0';
         if(!alarm_settings_set(&app->settings, app->row, hz)) {
             app->status = alarm_frequency_valid(hz) ? "Already in list" : "430-440 or PMR446";
             return;
@@ -542,12 +590,19 @@ static void handle_key(App* app, InputEvent event) {
         return;
     }
     if(event.type == InputTypeRepeat &&
-       (app->screen != Edit || key == InputKeyOk || key == InputKeyBack)) return;
+       (app->screen != Edit || key == InputKeyOk || key == InputKeyBack))
+        return;
     app->status = NULL;
     switch(app->screen) {
-    case Home: home_key(app, key); break;
-    case Channels: channel_key(app, key); break;
-    case Edit: edit_key(app, key); break;
+    case Home:
+        home_key(app, key);
+        break;
+    case Channels:
+        channel_key(app, key);
+        break;
+    case Edit:
+        edit_key(app, key);
+        break;
     case Remove:
         if(key == InputKeyOk) {
             alarm_settings_remove(&app->settings, app->row);
@@ -596,7 +651,8 @@ int32_t radio_alarm_app(void* context) {
     while(app->running) {
         uint32_t now = furi_get_tick();
         int32_t remaining = (int32_t)(app->next_sample - now);
-        uint32_t timeout = app->radio ? (remaining > 0 ? (uint32_t)remaining : 0) : FuriWaitForever;
+        uint32_t timeout = app->radio ? (remaining > 0 ? (uint32_t)remaining : 0) :
+                                        FuriWaitForever;
         InputEvent event;
         bool input = furi_message_queue_get(app->input, &event, timeout) == FuriStatusOk;
         furi_mutex_acquire(app->lock, FuriWaitForever);

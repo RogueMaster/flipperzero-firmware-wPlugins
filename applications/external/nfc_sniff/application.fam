@@ -5,7 +5,15 @@ App(
     targets=["f7"],
     entry_point="sniff_app",
     stack_size=2048,
-    sources=["sniff.c", "sniff_ui.c", "sniff_stream.c", "sniff_file.c", "sniff_memory.c", "sniff_packed.c", "sniff_decoder.c"],
+    sources=[
+        "sniff.c",
+        "sniff_ui.c",
+        "sniff_stream.c",
+        "sniff_file.c",
+        "sniff_memory.c",
+        "sniff_packed.c",
+        "sniff_decoder.c",
+    ],
     fap_icon="images/icon.png",
     fap_icon_assets="images",
     fap_category="NFC",
@@ -20,7 +28,11 @@ App(
     apptype=FlipperAppType.PLUGIN,
     entry_point="sniff_plugin_entry",
     requires=["nfc_sniff"],
-    sources=["protocols/plugin.c", "protocols/iso14443a/iso14443a_decode.c", "protocols/iso14443a/iso14443a_messages.c"],
+    sources=[
+        "protocols/plugin.c",
+        "protocols/iso14443a/iso14443a_decode.c",
+        "protocols/iso14443a/iso14443a_messages.c",
+    ],
     fal_embedded=True,
 )
 
@@ -29,7 +41,11 @@ App(
     apptype=FlipperAppType.PLUGIN,
     entry_point="sniff_plugin_entry",
     requires=["nfc_sniff"],
-    sources=["protocols/plugin.c", "protocols/iso14443b/iso14443b_decode.c", "protocols/iso14443b/iso14443b_messages.c"],
+    sources=[
+        "protocols/plugin.c",
+        "protocols/iso14443b/iso14443b_decode.c",
+        "protocols/iso14443b/iso14443b_messages.c",
+    ],
     fal_embedded=True,
 )
 
@@ -38,7 +54,11 @@ App(
     apptype=FlipperAppType.PLUGIN,
     entry_point="sniff_plugin_entry",
     requires=["nfc_sniff"],
-    sources=["protocols/plugin.c", "protocols/iso15693/iso15693_decode.c", "protocols/iso15693/iso15693_messages.c"],
+    sources=[
+        "protocols/plugin.c",
+        "protocols/iso15693/iso15693_decode.c",
+        "protocols/iso15693/iso15693_messages.c",
+    ],
     fal_embedded=True,
 )
 
@@ -47,6 +67,10 @@ App(
     apptype=FlipperAppType.PLUGIN,
     entry_point="sniff_plugin_entry",
     requires=["nfc_sniff"],
-    sources=["protocols/plugin.c", "protocols/felica/felica_decode.c", "protocols/felica/felica_messages.c"],
+    sources=[
+        "protocols/plugin.c",
+        "protocols/felica/felica_decode.c",
+        "protocols/felica/felica_messages.c",
+    ],
     fal_embedded=True,
 )

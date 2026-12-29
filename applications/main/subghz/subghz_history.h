@@ -14,7 +14,7 @@ extern "C" {
 #endif
 
 /** Preserve RM's extended history; growth is checked against the live allocator. */
-#define SUBGHZ_HISTORY_CAPACITY UINT16_MAX
+#define SUBGHZ_HISTORY_CAPACITY              UINT16_MAX
 // Reserve UL's menu size up front. RM can grow beyond it.
 #define SUBGHZ_HISTORY_MENU_INITIAL_CAPACITY 128
 

@@ -13,21 +13,42 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define DATA_DIR EXT_PATH("apps_data/cept_guide")
-#define DATA_FILE DATA_DIR "/cept.dat"
-#define KODE_FILE EXT_PATH("Apps/cept_guide/data/cept.dat")
+#define DATA_DIR      EXT_PATH("apps_data/cept_guide")
+#define DATA_FILE     DATA_DIR "/cept.dat"
+#define KODE_FILE     EXT_PATH("Apps/cept_guide/data/cept.dat")
 #define SETTINGS_FILE DATA_DIR "/settings.bin"
 #define SETTINGS_TEMP DATA_DIR "/settings.tmp"
 
 enum {
-    Rows = 5, Favorites = 8, SavedName = 96, PrefixChoices = 32, NoClass = 255,
-    QueryBytes = 33, OldCallsignBytes = 17,
+    Rows = 5,
+    Favorites = 8,
+    SavedName = 96,
+    PrefixChoices = 32,
+    NoClass = 255,
+    QueryBytes = 33,
+    OldCallsignBytes = 17,
 };
-enum { GuideView, KeyboardView };
+enum {
+    GuideView,
+    KeyboardView
+};
 
 typedef enum {
-    Loading, Error, Home, Countries, Class, Country, CountryInfo, Section, Notes, Details,
-    Prefixes, PrefixText, Settings, BandFilter, ScreenCount
+    Loading,
+    Error,
+    Home,
+    Countries,
+    Class,
+    Country,
+    CountryInfo,
+    Section,
+    Notes,
+    Details,
+    Prefixes,
+    PrefixText,
+    Settings,
+    BandFilter,
+    ScreenCount
 } Screen;
 
 typedef struct {
@@ -171,7 +192,8 @@ static bool load_settings(Guide* app, const char* path) {
     prefs->last[sizeof(prefs->last) - 1] = '\0';
     prefs->callsign[sizeof(prefs->callsign) - 1] = '\0';
     prefs->query[sizeof(prefs->query) - 1] = '\0';
-    for(unsigned i = 0; i < Favorites; ++i) prefs->favorites[i][SavedName - 1] = '\0';
+    for(unsigned i = 0; i < Favorites; ++i)
+        prefs->favorites[i][SavedName - 1] = '\0';
     return true;
 }
 
@@ -278,8 +300,12 @@ static void prefix_path(const Guide* app, char path[80]) {
     for(const unsigned char* s = (const unsigned char*)app->names[app->country]; *s; ++s) {
         hash = (hash ^ *s) * UINT64_C(1099511628211);
     }
-    snprintf(path, 80, DATA_DIR "/p%08lx%08lx.txt",
-             (unsigned long)(hash >> 32), (unsigned long)(hash & UINT32_MAX));
+    snprintf(
+        path,
+        80,
+        DATA_DIR "/p%08lx%08lx.txt",
+        (unsigned long)(hash >> 32),
+        (unsigned long)(hash & UINT32_MAX));
 }
 
 static void load_prefix(Guide* app) {
@@ -292,7 +318,8 @@ static void load_prefix(Guide* app) {
     if(storage_file_open(file, path, FSAM_READ, FSOM_OPEN_EXISTING)) {
         uint64_t size = storage_file_size(file);
         if(size == 0 || size >= sizeof(code) ||
-           storage_file_read(file, code, (size_t)size) != (size_t)size) code[0] = '\0';
+           storage_file_read(file, code, (size_t)size) != (size_t)size)
+            code[0] = '\0';
     }
     storage_file_free(file);
     for(size_t i = 0; i < app->prefix_count; ++i) {
@@ -353,7 +380,8 @@ static unsigned band_count(const Guide* app) {
     uint64_t seen = 0;
     CeptBand band;
     unsigned count = 0;
-    while(next_visible_band(app, &source, &band, &seen)) ++count;
+    while(next_visible_band(app, &source, &band, &seen))
+        ++count;
     return count;
 }
 
@@ -365,17 +393,24 @@ static void display_section(Guide* app, const CeptSection* section) {
 
     CeptText lower_unit = section->lower.unit;
     CeptText upper_unit = section->upper.unit;
-    furi_string_printf(app->section_text, "%.*s",
-                       (int)section->lower.number.length, section->lower.number.text);
+    furi_string_printf(
+        app->section_text, "%.*s", (int)section->lower.number.length, section->lower.number.text);
     if(lower_unit.length != upper_unit.length ||
        memcmp(lower_unit.text, upper_unit.text, lower_unit.length)) {
-        furi_string_cat_printf(app->section_text, " %.*s", (int)lower_unit.length, lower_unit.text);
+        furi_string_cat_printf(
+            app->section_text, " %.*s", (int)lower_unit.length, lower_unit.text);
     }
-    furi_string_cat_printf(app->section_text, " - %.*s %.*s%.*s\n%.*s",
-                           (int)section->upper.number.length, section->upper.number.text,
-                           (int)upper_unit.length, upper_unit.text,
-                           (int)section->range_suffix.length, section->range_suffix.text,
-                           (int)section->privileges.length, section->privileges.text);
+    furi_string_cat_printf(
+        app->section_text,
+        " - %.*s %.*s%.*s\n%.*s",
+        (int)section->upper.number.length,
+        section->upper.number.text,
+        (int)upper_unit.length,
+        upper_unit.text,
+        (int)section->range_suffix.length,
+        section->range_suffix.text,
+        (int)section->privileges.length,
+        section->privileges.text);
     app->section_body = span(furi_string_get_cstr(app->section_text));
 }
 
@@ -441,7 +476,12 @@ static void visit(Guide* app, unsigned country) {
     app->screen = Country;
 }
 
-typedef enum { OpenCountry, OpenAll, FindCountry, OpenSettings } HomeAction;
+typedef enum {
+    OpenCountry,
+    OpenAll,
+    FindCountry,
+    OpenSettings
+} HomeAction;
 typedef struct {
     HomeAction action;
     unsigned country;
@@ -469,14 +509,22 @@ static unsigned menu_count(const Guide* app) {
         HomeItem items[Favorites + 4];
         return home_items(app, items);
     }
-    case Countries: return app->match_count;
-    case Class: return CEPT_CLASSES;
-    case Country: return app->reading_error ? 0 : band_count(app) + 1;
-    case CountryInfo: return app->common_notes.length ? 4 : 3;
-    case Prefixes: return app->prefix_count + 1;
-    case Settings: return 5;
-    case BandFilter: return CEPT_BAND_COUNT + 1;
-    default: return 0;
+    case Countries:
+        return app->match_count;
+    case Class:
+        return CEPT_CLASSES;
+    case Country:
+        return app->reading_error ? 0 : band_count(app) + 1;
+    case CountryInfo:
+        return app->common_notes.length ? 4 : 3;
+    case Prefixes:
+        return app->prefix_count + 1;
+    case Settings:
+        return 5;
+    case BandFilter:
+        return CEPT_BAND_COUNT + 1;
+    default:
+        return 0;
     }
 }
 
@@ -488,34 +536,47 @@ static void menu_label(Guide* app, unsigned item, char out[CEPT_LINE_BYTES]) {
         HomeItem items[Favorites + 4];
         home_items(app, items);
         switch(items[item].action) {
-        case OpenCountry: country_label(out, app->names[items[item].country]); return;
-        case OpenAll: text = tr(app, "Alle Länder", "All countries"); break;
-        case FindCountry: text = tr(app, "Land suchen", "Find country"); break;
-        case OpenSettings: text = tr(app, "Einstellungen", "Settings"); break;
+        case OpenCountry:
+            country_label(out, app->names[items[item].country]);
+            return;
+        case OpenAll:
+            text = tr(app, "Alle Länder", "All countries");
+            break;
+        case FindCountry:
+            text = tr(app, "Land suchen", "Find country");
+            break;
+        case OpenSettings:
+            text = tr(app, "Einstellungen", "Settings");
+            break;
         }
         break;
     }
     case Countries:
         country_label(out, app->names[app->matches[item]]);
         return;
-    case Class: text = class_name(app, item); break;
+    case Class:
+        text = class_name(app, item);
+        break;
     case Country: {
         CeptBand band;
         if(band_at(app, item, &band)) {
-            if(band.known >= 0) label(out, cept_band_names[band.known]);
-            else cept_display_line(&band.heading, CEPT_COLUMNS, out);
+            if(band.known >= 0)
+                label(out, cept_band_names[band.known]);
+            else
+                cept_display_line(&band.heading, CEPT_COLUMNS, out);
             return;
         }
         text = tr(app, "Landinfo", "Country info");
         break;
     }
     case CountryInfo:
-        if(item == 0) text = tr(app, "Gastbetrieb / Details", "Guest operation / Details");
+        if(item == 0)
+            text = tr(app, "Gastbetrieb / Details", "Guest operation / Details");
         else if(item == 1) {
             text = tr(app, "Rufzeichenpräfixe", "Call sign prefixes");
         } else if(item == 2) {
             text = favorite(app) >= 0 ? tr(app, "Favorit entfernen", "Remove favorite") :
-                                       tr(app, "Als Favorit merken", "Add to favorites");
+                                        tr(app, "Als Favorit merken", "Add to favorites");
         } else {
             text = tr(app, "Auflagen für alle Bänder", "Notes for all bands");
         }
@@ -538,8 +599,12 @@ static void menu_label(Guide* app, unsigned item, char out[CEPT_LINE_BYTES]) {
         break;
     case Settings:
         if(item == 0) {
-            snprintf(buffer, sizeof(buffer), "%s %s", tr(app, "Klasse", "Licence"),
-                     app->prefs.licence == NoClass ? "?" : class_name(app, app->prefs.licence));
+            snprintf(
+                buffer,
+                sizeof(buffer),
+                "%s %s",
+                tr(app, "Klasse", "Licence"),
+                app->prefs.licence == NoClass ? "?" : class_name(app, app->prefs.licence));
             text = buffer;
         } else if(item == 1) {
             text = tr(app, "Bandauswahl", "Visible bands");
@@ -552,14 +617,17 @@ static void menu_label(Guide* app, unsigned item, char out[CEPT_LINE_BYTES]) {
         }
         break;
     case BandFilter:
-        if(!item) text = tr(app, "Alle aktivieren", "Show all bands");
+        if(!item)
+            text = tr(app, "Alle aktivieren", "Show all bands");
         else {
             bool hidden = app->prefs.hidden & (UINT64_C(1) << (item - 1));
-            snprintf(buffer, sizeof(buffer), "[%c] %s", hidden ? ' ' : 'x', cept_band_names[item - 1]);
+            snprintf(
+                buffer, sizeof(buffer), "[%c] %s", hidden ? ' ' : 'x', cept_band_names[item - 1]);
             text = buffer;
         }
         break;
-    default: break;
+    default:
+        break;
     }
     label(out, text);
 }
@@ -580,8 +648,8 @@ static void text_frame(Guide* app, Frame* frame, CeptText text, unsigned rows) {
 }
 
 static bool country_screen(Screen screen) {
-    return screen == Country || screen == CountryInfo || screen == Section ||
-           screen == Notes || screen == Details;
+    return screen == Country || screen == CountryInfo || screen == Section || screen == Notes ||
+           screen == Details;
 }
 
 static void render(Guide* app) {
@@ -627,14 +695,16 @@ static void render(Guide* app) {
         title = header;
         if(app->screen == Country) {
             footer = app->prefix_count > 1 ?
-                     tr(app, "OK Band  OK lang Präfix", "OK Band  Hold OK: Prefix") :
-                     tr(app, "OK Band   > Landinfo", "OK Band   > Country info");
+                         tr(app, "OK Band  OK lang Präfix", "OK Band  Hold OK: Prefix") :
+                         tr(app, "OK Band   > Landinfo", "OK Band   > Country info");
             if(app->reading_error) {
                 label(frame.rows[0], tr(app, "Lesefehler", "Read error"));
                 label(frame.rows[1], tr(app, "OK Erneut versuchen", "OK Retry"));
             } else if(!band_count(app)) {
-                label(frame.rows[1], *app->bands ? tr(app, "Bänder ausgeblendet", "Bands hidden") :
-                                                  tr(app, "Keine Bandangaben", "No bands in source"));
+                label(
+                    frame.rows[1],
+                    *app->bands ? tr(app, "Bänder ausgeblendet", "Bands hidden") :
+                                  tr(app, "Keine Bandangaben", "No bands in source"));
                 footer = tr(app, "OK Landinfo", "OK Country info");
             }
         }
@@ -642,10 +712,15 @@ static void render(Guide* app) {
     case Section: {
         int known = cept_band_index(app->band_heading);
         bool notes = app->section_notes.length || app->common_notes.length;
-        snprintf(header, sizeof(header), "%s %u/%u %s%s",
-                 known >= 0 ? cept_band_names[known] : tr(app, "Band", "Band"),
-                 app->section + 1, app->sections, class_name(app, app->prefs.licence),
-                 notes ? " *" : "");
+        snprintf(
+            header,
+            sizeof(header),
+            "%s %u/%u %s%s",
+            known >= 0 ? cept_band_names[known] : tr(app, "Band", "Band"),
+            app->section + 1,
+            app->sections,
+            class_name(app, app->prefs.licence),
+            notes ? " *" : "");
         title = header;
         body = app->section_body;
         if(!body.length && known < 0) body = app->band_heading;
@@ -678,7 +753,8 @@ static void render(Guide* app) {
         title = tr(app, "Sichtbare Bänder", "Visible bands");
         footer = tr(app, "OK Umschalten", "OK Toggle");
         break;
-    default: break;
+    default:
+        break;
     }
     bool show_callsign = country_screen(app->screen) || app->screen == Prefixes;
     const char* callsign = show_callsign ? app->prefs.callsign : "";
@@ -698,10 +774,13 @@ static void render(Guide* app) {
         label(frame.footer, tr(app, "SD: Speichern fehlgeschl.", "SD: save failed"));
     } else if(app->screen == Section) {
         CeptBand another_band;
-        cept_section_footer(frame.footer, app->prefs.english, app->sections > 1,
-                            band_at(app, 1, &another_band),
-                            app->section_notes.length || app->common_notes.length,
-                            app->prefix_count > 1);
+        cept_section_footer(
+            frame.footer,
+            app->prefs.english,
+            app->sections > 1,
+            band_at(app, 1, &another_band),
+            app->section_notes.length || app->common_notes.length,
+            app->prefix_count > 1);
     } else {
         label(frame.footer, footer);
     }
@@ -726,7 +805,8 @@ static void draw(Canvas* canvas, void* model) {
     canvas_draw_str_aligned(canvas, 127, 8, AlignRight, AlignBottom, frame->header.right);
     if(frame->header.second[0]) {
         if(frame->header.second_right) {
-            canvas_draw_str_aligned(canvas, 127, 16, AlignRight, AlignBottom, frame->header.second);
+            canvas_draw_str_aligned(
+                canvas, 127, 16, AlignRight, AlignBottom, frame->header.second);
         } else {
             canvas_draw_str(canvas, 1, 16, frame->header.second);
         }
@@ -759,9 +839,14 @@ static void reload_database(Guide* app) {
 }
 
 static void fill_details(Guide* app) {
-    furi_string_printf(app->prefix_text, "%s\n%s %s\n%s\n\n%s", app->names[app->country],
-                       tr(app, "PDF-Ausgabe", "PDF edition"), app->db.edition,
-                       class_name(app, app->prefs.licence), app->details);
+    furi_string_printf(
+        app->prefix_text,
+        "%s\n%s %s\n%s\n\n%s",
+        app->names[app->country],
+        tr(app, "PDF-Ausgabe", "PDF edition"),
+        app->db.edition,
+        class_name(app, app->prefs.licence),
+        app->details);
 }
 
 static void open_details(Guide* app) {
@@ -774,14 +859,17 @@ static void open_notes(Guide* app, bool section) {
     app->notes_return = app->screen;
     furi_string_reset(app->note_text);
     if(section && app->section_notes.length) {
-        furi_string_cat_printf(app->note_text, "%.*s", (int)app->section_notes.length,
-                               app->section_notes.text);
+        furi_string_cat_printf(
+            app->note_text, "%.*s", (int)app->section_notes.length, app->section_notes.text);
     }
     if(app->common_notes.length) {
-        furi_string_cat_printf(app->note_text, "%s%s\n%.*s",
-                               furi_string_empty(app->note_text) ? "" : "\n\n",
-                               tr(app, "Für alle Bänder", "For all bands"),
-                               (int)app->common_notes.length, app->common_notes.text);
+        furi_string_cat_printf(
+            app->note_text,
+            "%s%s\n%.*s",
+            furi_string_empty(app->note_text) ? "" : "\n\n",
+            tr(app, "Für alle Bänder", "For all bands"),
+            (int)app->common_notes.length,
+            app->common_notes.text);
     }
     open_screen(app, Notes);
 }
@@ -795,13 +883,17 @@ static void open_prefix_text(Guide* app, unsigned item) {
         for(unsigned i = 0; i < 3; ++i) {
             CeptText section = cept_prefix_sections(app->details, i);
             if(!section.length) continue;
-            furi_string_cat_printf(app->prefix_text, "%s%.*s",
-                                   furi_string_empty(app->prefix_text) ? "" : "\n\n",
-                                   (int)section.length, section.text);
+            furi_string_cat_printf(
+                app->prefix_text,
+                "%s%.*s",
+                furi_string_empty(app->prefix_text) ? "" : "\n\n",
+                (int)section.length,
+                section.text);
         }
     }
     if(furi_string_empty(app->prefix_text)) {
-        furi_string_set(app->prefix_text, tr(app, "Keine Präfixe angegeben", "No prefixes listed"));
+        furi_string_set(
+            app->prefix_text, tr(app, "Keine Präfixe angegeben", "No prefixes listed"));
     }
     open_screen(app, PrefixText);
 }
@@ -840,7 +932,8 @@ static bool callsign_valid(const char* text, FuriString* error, void* context) {
     Guide* app = context;
     for(; *text; ++text) {
         if((*text >= 'A' && *text <= 'Z') || (*text >= 'a' && *text <= 'z') ||
-           (*text >= '0' && *text <= '9') || *text == '/') continue;
+           (*text >= '0' && *text <= '9') || *text == '/')
+            continue;
         furi_string_set(error, tr(app, "A-Z, 0-9 und /", "A-Z, 0-9 and /"));
         return false;
     }
@@ -852,12 +945,18 @@ static void open_keyboard(Guide* app, bool callsign) {
     strcpy(app->input, callsign ? app->prefs.callsign : app->prefs.query);
     text_input_reset(app->keyboard);
     text_input_set_minimum_length(app->keyboard, 0);
-    text_input_set_header_text(app->keyboard,
-                              callsign ? tr(app, "Rufzeichen", "Home call sign") :
-                                         tr(app, "Land (englischer Name)", "Country name"));
+    text_input_set_header_text(
+        app->keyboard,
+        callsign ? tr(app, "Rufzeichen", "Home call sign") :
+                   tr(app, "Land (englischer Name)", "Country name"));
     if(callsign) text_input_set_validator(app->keyboard, callsign_valid, app);
-    text_input_set_result_callback(app->keyboard, keyboard_done, app, app->input,
-                                   callsign ? sizeof(app->prefs.callsign) : sizeof(app->input), false);
+    text_input_set_result_callback(
+        app->keyboard,
+        keyboard_done,
+        app,
+        app->input,
+        callsign ? sizeof(app->prefs.callsign) : sizeof(app->input),
+        false);
     view_dispatcher_switch_to_view(app->dispatcher, KeyboardView);
 }
 
@@ -879,8 +978,12 @@ static void open_selected(Guide* app) {
             filter_countries(app, "");
             open_screen(app, Countries);
             break;
-        case FindCountry: open_keyboard(app, false); break;
-        case OpenSettings: open_screen(app, Settings); break;
+        case FindCountry:
+            open_keyboard(app, false);
+            break;
+        case OpenSettings:
+            open_screen(app, Settings);
+            break;
         }
         break;
     }
@@ -895,8 +998,10 @@ static void open_selected(Guide* app) {
     case Class:
         app->prefs.licence = item;
         save_settings(app);
-        if(app->class_return == Settings) app->screen = Settings;
-        else visit(app, app->pending);
+        if(app->class_return == Settings)
+            app->screen = Settings;
+        else
+            visit(app, app->pending);
         break;
     case Country: {
         if(app->reading_error) {
@@ -914,10 +1019,14 @@ static void open_selected(Guide* app) {
         break;
     }
     case CountryInfo:
-        if(item == 0) open_details(app);
-        else if(item == 1) open_prefixes(app);
-        else if(item == 2) toggle_favorite(app);
-        else open_notes(app, false);
+        if(item == 0)
+            open_details(app);
+        else if(item == 1)
+            open_prefixes(app);
+        else if(item == 2)
+            toggle_favorite(app);
+        else
+            open_notes(app, false);
         break;
     case Section:
         if(app->section_notes.length || app->common_notes.length) open_notes(app, true);
@@ -949,28 +1058,51 @@ static void open_selected(Guide* app) {
         }
         break;
     case BandFilter:
-        if(item) app->prefs.hidden ^= UINT64_C(1) << (item - 1);
-        else app->prefs.hidden = 0;
+        if(item)
+            app->prefs.hidden ^= UINT64_C(1) << (item - 1);
+        else
+            app->prefs.hidden = 0;
         save_settings(app);
         break;
-    default: break;
+    default:
+        break;
     }
 }
 
 static void go_back(Guide* app) {
     switch(app->screen) {
     case Home:
-    case Error: view_dispatcher_stop(app->dispatcher); break;
-    case Class: app->screen = app->class_return; break;
-    case Country: app->screen = app->country_return; break;
+    case Error:
+        view_dispatcher_stop(app->dispatcher);
+        break;
+    case Class:
+        app->screen = app->class_return;
+        break;
+    case Country:
+        app->screen = app->country_return;
+        break;
     case CountryInfo:
-    case Section: app->screen = Country; break;
-    case Notes: app->screen = app->notes_return; break;
-    case Details: app->screen = app->detail_return; break;
-    case Prefixes: return_from_prefixes(app); break;
-    case PrefixText: app->screen = Prefixes; break;
-    case BandFilter: app->screen = Settings; break;
-    default: app->screen = Home; break;
+    case Section:
+        app->screen = Country;
+        break;
+    case Notes:
+        app->screen = app->notes_return;
+        break;
+    case Details:
+        app->screen = app->detail_return;
+        break;
+    case Prefixes:
+        return_from_prefixes(app);
+        break;
+    case PrefixText:
+        app->screen = Prefixes;
+        break;
+    case BandFilter:
+        app->screen = Settings;
+        break;
+    default:
+        app->screen = Home;
+        break;
     }
 }
 
@@ -984,13 +1116,16 @@ static void jump_country(Guide* app, bool forward) {
     if(!count) return;
     char initial = initial_at(app, *index);
     if(forward) {
-        while(++*index < count && initial_at(app, *index) == initial) {}
+        while(++*index < count && initial_at(app, *index) == initial) {
+        }
         if(*index == count) *index = 0;
     } else {
-        while(*index && initial_at(app, *index - 1) == initial) --*index;
+        while(*index && initial_at(app, *index - 1) == initial)
+            --*index;
         *index = *index ? *index - 1 : count - 1;
         initial = initial_at(app, *index);
-        while(*index && initial_at(app, *index - 1) == initial) --*index;
+        while(*index && initial_at(app, *index - 1) == initial)
+            --*index;
     }
 }
 
@@ -1003,16 +1138,20 @@ static void horizontal(Guide* app, bool forward) {
         if(forward && !app->reading_error) open_screen(app, CountryInfo);
         break;
     case Section:
-        if(forward && app->section + 1 < app->sections) ++app->section;
-        else if(!forward && app->section) --app->section;
-        else break;
+        if(forward && app->section + 1 < app->sections)
+            ++app->section;
+        else if(!forward && app->section)
+            --app->section;
+        else
+            break;
         app->position[Section] = 0;
         select_section(app);
         break;
     case Prefixes:
         if(forward) open_prefix_text(app, app->position[Prefixes]);
         break;
-    default: break;
+    default:
+        break;
     }
 }
 
@@ -1039,8 +1178,10 @@ static void vertical(Guide* app, bool forward, InputType type) {
     unsigned* position = &app->position[app->screen];
     unsigned count = menu_count(app);
     if(count) {
-        if(forward) *position = (*position + 1) % count;
-        else *position = *position ? *position - 1 : count - 1;
+        if(forward)
+            *position = (*position + 1) % count;
+        else
+            *position = *position ? *position - 1 : count - 1;
     } else if(forward && app->more_text) {
         ++*position;
     } else if(!forward && *position) {
@@ -1079,11 +1220,20 @@ static bool input(InputEvent* event, void* context) {
     case InputKeyOk:
         if(event->type == InputTypeShort) open_selected(app);
         break;
-    case InputKeyLeft: horizontal(app, false); break;
-    case InputKeyRight: horizontal(app, true); break;
-    case InputKeyUp: vertical(app, false, event->type); break;
-    case InputKeyDown: vertical(app, true, event->type); break;
-    default: return false;
+    case InputKeyLeft:
+        horizontal(app, false);
+        break;
+    case InputKeyRight:
+        horizontal(app, true);
+        break;
+    case InputKeyUp:
+        vertical(app, false, event->type);
+        break;
+    case InputKeyDown:
+        vertical(app, true, event->type);
+        break;
+    default:
+        return false;
     }
     render(app);
     return true;

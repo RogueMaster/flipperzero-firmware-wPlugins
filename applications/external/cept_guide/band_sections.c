@@ -32,11 +32,13 @@ static void advance(CeptText* text, size_t count) {
 static bool take_number(CeptText* text, CeptText* number) {
     skip_space(text);
     size_t count = 0;
-    while(count < text->length && digit(text->text[count])) ++count;
+    while(count < text->length && digit(text->text[count]))
+        ++count;
     if(!count) return false;
     if(count < text->length && text->text[count] == '.') {
         size_t first_decimal = ++count;
-        while(count < text->length && digit(text->text[count])) ++count;
+        while(count < text->length && digit(text->text[count]))
+            ++count;
         if(first_decimal == count) return false;
     }
     *number = (CeptText){text->text, count};
@@ -107,7 +109,8 @@ static bool read_range(CeptText line, CeptSection* section) {
         if(*line.text != '[') return false;
         advance(&line, 1);
         size_t digits = 0;
-        while(digits < line.length && digit(line.text[digits])) ++digits;
+        while(digits < line.length && digit(line.text[digits]))
+            ++digits;
         if(!digits || digits == line.length || line.text[digits] != ']') return false;
         advance(&line, digits + 1);
         skip_space(&line);
@@ -129,7 +132,8 @@ static bool next_raw(CeptSections* sections, CeptSection* section) {
         if(!sections->bands.length) return false;
         CeptBand band = cept_take_band(&sections->bands);
         if(sections->selected.known >= 0 ? band.known != sections->selected.known :
-                                          band.heading.text != sections->selected.heading.text) continue;
+                                           band.heading.text != sections->selected.heading.text)
+            continue;
         sections->band = band;
         sections->empty_section = !band.body.length;
     }
@@ -159,7 +163,8 @@ bool cept_next_section(CeptSections* sections, CeptSection* section) {
         if(!next_raw(&remaining, &next) || !next.combinable ||
            section->upper.hz != next.lower.hz || !equal(section->heading, next.heading) ||
            !equal(section->privileges, next.privileges) || !equal(section->notes, next.notes) ||
-           !equal(section->range_suffix, next.range_suffix)) break;
+           !equal(section->range_suffix, next.range_suffix))
+            break;
         section->upper = next.upper;
         section->combined = true;
         *sections = remaining;

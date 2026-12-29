@@ -21,7 +21,8 @@ uint16_t section_size(const Grid* g, uint8_t section) {
 
 uint8_t section_of(const Grid* g, uint16_t cell) {
     uint8_t s = 0;
-    while(g->first[s + 1] <= cell) s++;
+    while(g->first[s + 1] <= cell)
+        s++;
     return s;
 }
 
@@ -42,7 +43,8 @@ uint16_t rows_for(const Grid* g, uint16_t cells) {
 uint16_t row_count(const Grid* g) {
     if(grid_layouts[g->layout].joined) return rows_for(g, g->cell_count);
     uint16_t rows = 0;
-    for(uint8_t s = 0; s < section_count(g); s++) rows = (uint16_t)(rows + rows_for(g, section_size(g, s)));
+    for(uint8_t s = 0; s < section_count(g); s++)
+        rows = (uint16_t)(rows + rows_for(g, section_size(g, s)));
     return rows;
 }
 
@@ -51,7 +53,8 @@ uint16_t row_of(const Grid* g, uint16_t cell) {
     if(grid_layouts[g->layout].joined) return cell / cols;
     uint16_t rows = 0;
     uint8_t section = section_of(g, cell);
-    for(uint8_t s = 0; s < section; s++) rows = (uint16_t)(rows + rows_for(g, section_size(g, s)));
+    for(uint8_t s = 0; s < section; s++)
+        rows = (uint16_t)(rows + rows_for(g, section_size(g, s)));
     return (uint16_t)(rows + (cell - g->first[section]) / cols);
 }
 
@@ -60,7 +63,8 @@ Row row_at(const Grid* g, uint16_t row) {
     uint8_t s = 0, cols = grid_layouts[g->layout].cols;
     uint16_t from = 0, to = g->cell_count;
     if(!grid_layouts[g->layout].joined) {
-        for(uint16_t rows; row >= (rows = rows_for(g, section_size(g, s))); s++) row = (uint16_t)(row - rows);
+        for(uint16_t rows; row >= (rows = rows_for(g, section_size(g, s))); s++)
+            row = (uint16_t)(row - rows);
         from = g->first[s];
         to = g->first[s + 1];
     }
@@ -77,8 +81,10 @@ static void show(Grid* g, uint16_t cell) {
     if(row < g->top) g->top = row;
     if(row >= g->top + fit) g->top = (uint16_t)(row - fit + 1);
     /* the last screenful should not leave an empty row when there is more to show */
-    if(rows <= fit) g->top = 0;
-    else if(g->top > rows - fit) g->top = (uint16_t)(rows - fit);
+    if(rows <= fit)
+        g->top = 0;
+    else if(g->top > rows - fit)
+        g->top = (uint16_t)(rows - fit);
 }
 
 /* the same, with the start of a section at the top of the screen */
@@ -113,12 +119,14 @@ void grid_layout(Grid* g) {
     for(uint8_t s = 0; s < section_count(g); s++) {
         g->first[s] = cells;
         if(s == SectionRecent) {
-            for(uint8_t i = 0; i < g->recent_count; i++) g->cells[cells++] = g->recent[i];
+            for(uint8_t i = 0; i < g->recent_count; i++)
+                g->cells[cells++] = g->recent[i];
             continue;
         }
         for(uint16_t i = 0; i < g->count; i++) {
             const GridItem* it = &g->items[i];
-            if(s == SectionPinned ? it->pinned && pins++ < GRID_PINS : it->group == s - SectionFolders) {
+            if(s == SectionPinned ? it->pinned && pins++ < GRID_PINS :
+                                    it->group == s - SectionFolders) {
                 g->cells[cells++] = i;
             }
         }
@@ -162,7 +170,8 @@ void grid_return(Grid* g, const GridPlace* place) {
 
 void grid_touch(Grid* g, uint16_t item) {
     uint8_t at = 0;
-    while(at < g->recent_count && g->recent[at] != item) at++;
+    while(at < g->recent_count && g->recent[at] != item)
+        at++;
     if(at == g->recent_count && g->recent_count < GRID_RECENTS) g->recent_count++;
     if(at >= GRID_RECENTS) at = GRID_RECENTS - 1;
     memmove(g->recent + 1, g->recent, at * sizeof(g->recent[0]));
@@ -238,7 +247,8 @@ GridResult grid_key(Grid* g, GridKey key, GridPress press) {
         if(press != GridLong) return GridNothing;
         GridItem* it = grid_selected(g);
         uint8_t pins = 0;
-        for(uint16_t i = 0; i < g->count; i++) pins = (uint8_t)(pins + g->items[i].pinned);
+        for(uint16_t i = 0; i < g->count; i++)
+            pins = (uint8_t)(pins + g->items[i].pinned);
         if(!it->pinned && pins >= GRID_PINS) return GridNothing;
         it->pinned = !it->pinned;
         grid_layout(g);
@@ -251,17 +261,23 @@ GridResult grid_key(Grid* g, GridKey key, GridPress press) {
     switch(spec->navigation) {
     case NavVertical: /* up and down by app, across by folder */
         if(!across) {
-            if(spec->cols) step_row(g, step);
-            else step_cell(g, step);
+            if(spec->cols)
+                step_row(g, step);
+            else
+                step_cell(g, step);
         } else if(press != GridLong) {
-            if(step < 0) back_section(g);
-            else next_section(g, step);
+            if(step < 0)
+                back_section(g);
+            else
+                next_section(g, step);
         }
         break;
     case NavHorizontal: /* across by app, up and down by folder */
         if(press == GridLong) break;
-        if(across) step_cell(g, step);
-        else next_section(g, step);
+        if(across)
+            step_cell(g, step);
+        else
+            next_section(g, step);
         break;
     case NavGrid: /* grids: holding up or down strides over whole sections */
         if(across) {

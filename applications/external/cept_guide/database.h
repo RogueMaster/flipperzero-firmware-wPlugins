@@ -44,7 +44,11 @@ typedef struct {
 bool cept_open(CeptDatabase* db, CeptRead read, void* source, uint32_t size);
 size_t cept_field_size(const CeptDatabase* db, unsigned country, unsigned column);
 bool cept_field(
-    const CeptDatabase* db, unsigned country, unsigned column, char* text, size_t capacity);
+    const CeptDatabase* db,
+    unsigned country,
+    unsigned column,
+    char* text,
+    size_t capacity);
 
 extern const char* const cept_band_names[CEPT_BAND_COUNT];
 CeptText cept_take(CeptText* source, const char* separator);

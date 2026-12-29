@@ -39,9 +39,11 @@ static void check_settings(void) {
 
 static void check_calibration(void) {
     int16_t samples[CalibrationSamples];
-    for(int i = 0; i < CalibrationSamples; i++) samples[i] = -150 - i;
+    for(int i = 0; i < CalibrationSamples; i++)
+        samples[i] = -150 - i;
     assert(alarm_noise_percentile(samples) == -190);
-    for(int i = 0; i < CalibrationSamples; i++) samples[i] = i % 2 ? -210 : -100;
+    for(int i = 0; i < CalibrationSamples; i++)
+        samples[i] = i % 2 ? -210 : -100;
     assert(alarm_noise_percentile(samples) == -210);
 }
 
@@ -57,7 +59,8 @@ static void check_pmr(void) {
     for(unsigned channel = 0; channel < PmrChannelCount; channel++) {
         uint32_t hz = 446006250 + channel * 12500;
         unsigned matches = 0;
-        for(unsigned i = 0; i < settings.count; i++) matches += settings.frequency[i] == hz;
+        for(unsigned i = 0; i < settings.count; i++)
+            matches += settings.frequency[i] == hz;
         assert(matches == 1);
     }
     assert(alarm_add_pmr(&settings, &omitted) == 0 && !omitted);
@@ -100,8 +103,10 @@ static void check_alarm(void) {
     assert(!alarm_sample(&detector, 0, 19, 10)); /* Reject an isolated spike. */
     assert(!alarm_sample(&detector, 0, 20, 10));
     assert(alarm_sample(&detector, 0, 20, 10));
-    for(int i = 0; i < 10; i++) assert(!alarm_sample(&detector, 0, 25, 10));
-    for(int i = 0; i < 10; i++) assert(!alarm_sample(&detector, 0, 15, 10));
+    for(int i = 0; i < 10; i++)
+        assert(!alarm_sample(&detector, 0, 25, 10));
+    for(int i = 0; i < 10; i++)
+        assert(!alarm_sample(&detector, 0, 15, 10));
     assert(detector.active[0]);
 
     assert(!alarm_sample(&detector, 0, 14, 10));

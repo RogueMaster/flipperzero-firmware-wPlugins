@@ -1,4 +1,5 @@
 """Offline Meshtastic owner round trips and configuration-reset wire checks."""
+
 import os
 from pathlib import Path
 import subprocess
@@ -7,7 +8,7 @@ import tempfile
 from meshtastic.protobuf import admin_pb2, mesh_pb2, portnums_pb2
 
 root = Path(__file__).resolve().parent
-source = r'''
+source = r"""
 #include <assert.h>
 #include "mesh_proto.h"
 
@@ -48,23 +49,30 @@ int main(void) {
     read_owner(&r,(Slice){0}); blocked();
     return 0;
 }
-'''
+"""
 
 with tempfile.TemporaryDirectory() as tmp:
-    exe = Path(tmp) / 'check'
-    flags = ['-fsanitize=address,undefined'] if os.getenv('SANITIZE') else []
-    subprocess.run(['cc', *flags, '-I', str(root), '-x', 'c', '-', '-o', str(exe)],
-                   input=source.encode(), check=True)
+    exe = Path(tmp) / "check"
+    flags = ["-fsanitize=address,undefined"] if os.getenv("SANITIZE") else []
+    subprocess.run(
+        ["cc", *flags, "-I", str(root), "-x", "c", "-", "-o", str(exe)],
+        input=source.encode(),
+        check=True,
+    )
     for licensed in (False, True):
         for flag in (None, False, True):
-            owner = mesh_pb2.User(long_name='Old name', short_name='OLD', is_licensed=licensed,
-                                  public_key=bytes(range(32)))
+            owner = mesh_pb2.User(
+                long_name="Old name",
+                short_name="OLD",
+                is_licensed=licensed,
+                public_key=bytes(range(32)),
+            )
             if flag is not None:
                 owner.is_unmessagable = flag
             data = subprocess.check_output([str(exe)], input=owner.SerializeToString())
             for packet_id in (42, 43):
-                assert data[:2] == b'\x94\xc3'
-                end = 4 + int.from_bytes(data[2:4], 'big')
+                assert data[:2] == b"\x94\xc3"
+                end = 4 + int.from_bytes(data[2:4], "big")
                 packet = mesh_pb2.ToRadio.FromString(data[4:end]).packet
                 data = data[end:]
                 assert packet.id == packet_id and packet.to == 0x12345678
@@ -72,12 +80,16 @@ with tempfile.TemporaryDirectory() as tmp:
                 admin = admin_pb2.AdminMessage.FromString(packet.decoded.payload)
                 if packet_id == 42:
                     updated = admin.set_owner
-                    assert updated.long_name == '测试' * 4 and updated.short_name == 'A123'
+                    assert (
+                        updated.long_name == "测试" * 4 and updated.short_name == "A123"
+                    )
                     assert updated.is_licensed == licensed and not updated.public_key
-                    assert updated.HasField('is_unmessagable') == (flag is not None)
+                    assert updated.HasField("is_unmessagable") == (flag is not None)
                     assert updated.is_unmessagable == bool(flag)
                 else:
                     expected = admin_pb2.AdminMessage(factory_reset_config=1)
                     assert packet.decoded.payload == expected.SerializeToString()
             assert not data
-print('PASS: local owner, six flag cases, UTF-8 limits, invalid inputs, config-only reset')
+print(
+    "PASS: local owner, six flag cases, UTF-8 limits, invalid inputs, config-only reset"
+)

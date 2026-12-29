@@ -1,9 +1,10 @@
 """Exercise the actual snapshot implementation with a temporary filesystem."""
+
 from pathlib import Path
 import subprocess
 import tempfile
 
-src = r'''
+src = r"""
 #include <stdio.h>
 #include <assert.h>
 #include <stdbool.h>
@@ -78,8 +79,21 @@ int main(void){
     r.mc_identity=NULL;history_io(&h,&r,false);assert(h.blocked && h.error);
     puts("PASS: history reload, overflow, status, protocol and full-key isolation, interrupted write, fallback, corruption");
 }
-'''
+"""
 with tempfile.TemporaryDirectory() as tmp:
-    exe = Path(tmp) / 'test'
-    subprocess.run(['cc', '-I', str(Path(__file__).resolve().parent), '-x', 'c', '-', '-o', str(exe)], input=src.encode(), check=True)
+    exe = Path(tmp) / "test"
+    subprocess.run(
+        [
+            "cc",
+            "-I",
+            str(Path(__file__).resolve().parent),
+            "-x",
+            "c",
+            "-",
+            "-o",
+            str(exe),
+        ],
+        input=src.encode(),
+        check=True,
+    )
     subprocess.run([str(exe)], cwd=tmp, check=True)

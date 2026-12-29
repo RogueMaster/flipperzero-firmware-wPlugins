@@ -3,7 +3,11 @@
 
 #include <string.h>
 
-enum {SettingsVersion = 2, PmrFirstHz = 446006250, PmrSpacingHz = 12500};
+enum {
+    SettingsVersion = 2,
+    PmrFirstHz = 446006250,
+    PmrSpacingHz = 12500
+};
 
 typedef struct {
     uint32_t frequency[8];
@@ -44,9 +48,10 @@ AlarmSettings alarm_defaults(void) {
 }
 
 bool alarm_settings_valid(const AlarmSettings* settings) {
-    if(settings->version != SettingsVersion || !settings->count || settings->count > ChannelLimit ||
-       settings->selected >= settings->count || settings->hopping > 1 ||
-       settings->threshold < ThresholdMin || settings->threshold > ThresholdMax) {
+    if(settings->version != SettingsVersion || !settings->count ||
+       settings->count > ChannelLimit || settings->selected >= settings->count ||
+       settings->hopping > 1 || settings->threshold < ThresholdMin ||
+       settings->threshold > ThresholdMax) {
         return false;
     }
     for(uint8_t i = 0; i < settings->count; i++) {
@@ -116,10 +121,14 @@ bool alarm_settings_set(AlarmSettings* settings, uint8_t channel, uint32_t hz) {
 void alarm_settings_remove(AlarmSettings* settings, uint8_t channel) {
     if(settings->count <= 1 || channel >= settings->count) return;
     size_t tail = settings->count - channel - 1;
-    memmove(settings->frequency + channel, settings->frequency + channel + 1,
-            tail * sizeof(settings->frequency[0]));
-    memmove(settings->noise + channel, settings->noise + channel + 1,
-            tail * sizeof(settings->noise[0]));
+    memmove(
+        settings->frequency + channel,
+        settings->frequency + channel + 1,
+        tail * sizeof(settings->frequency[0]));
+    memmove(
+        settings->noise + channel,
+        settings->noise + channel + 1,
+        tail * sizeof(settings->noise[0]));
     settings->count--;
     if(settings->selected > channel || settings->selected == settings->count) {
         settings->selected--;
@@ -151,4 +160,3 @@ bool alarm_sample(AlarmDetector* detector, uint8_t channel, int16_t delta, uint8
     detector->active[channel] = !active;
     return !active;
 }
-

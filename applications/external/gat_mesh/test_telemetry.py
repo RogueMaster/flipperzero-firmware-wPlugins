@@ -1,7 +1,7 @@
 from pathlib import Path
 import tempfile, subprocess
 
-source = r'''
+source = r"""
 #include <assert.h>
 #define HISTORY_HOST_TEST
 #include "history.h"
@@ -52,10 +52,30 @@ int main(void) {
     assert(t->state==TelemTimeout);uint8_t pause[]={0xf1};inject(pause,1,7100);assert(t->state==TelemNone);
     puts("PASS: MT/MC time and history, advert, tagged telemetry, padding, GPS, timeout, busy and BLE");
 }
-'''
-source = source.replace('#include "history.h"', Path(__file__).with_name('history.h').read_text().split('static void history_io')[0].replace('#pragma once', ''))
+"""
+source = source.replace(
+    '#include "history.h"',
+    Path(__file__)
+    .with_name("history.h")
+    .read_text()
+    .split("static void history_io")[0]
+    .replace("#pragma once", ""),
+)
 with tempfile.TemporaryDirectory() as tmp:
-    exe = Path(tmp) / 'test'
-    subprocess.run(['cc', '-fsanitize=address,undefined', '-I', str(Path(__file__).resolve().parent),
-                    '-x', 'c', '-', '-o', str(exe)], input=source.encode(), check=True)
+    exe = Path(tmp) / "test"
+    subprocess.run(
+        [
+            "cc",
+            "-fsanitize=address,undefined",
+            "-I",
+            str(Path(__file__).resolve().parent),
+            "-x",
+            "c",
+            "-",
+            "-o",
+            str(exe),
+        ],
+        input=source.encode(),
+        check=True,
+    )
     subprocess.run([exe], check=True)

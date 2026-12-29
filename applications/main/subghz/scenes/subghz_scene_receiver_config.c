@@ -699,7 +699,9 @@ bool subghz_scene_receiver_config_on_event(void* context, SceneManagerEvent even
             consumed = true;
         } else if(event.event == SubGhzCustomEventSceneSettingIgnoreList) {
             scene_manager_set_scene_state(
-                subghz->scene_manager, SubGhzSceneReceiverConfig, SubGhzSettingIndexEditIgnoreList);
+                subghz->scene_manager,
+                SubGhzSceneReceiverConfig,
+                SubGhzSettingIndexEditIgnoreList);
             scene_manager_next_scene(subghz->scene_manager, SubGhzSceneIgnoreList);
             consumed = true;
         } else if(event.event == SubGhzCustomEventSceneSettingRemoveDuplicates) {

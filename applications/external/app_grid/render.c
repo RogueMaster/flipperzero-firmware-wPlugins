@@ -3,7 +3,8 @@
 #include <stdio.h>
 #include <string.h>
 
-static const char* const mark_names[GridMarkCount] = {"Filled", "Outline", "Dots", "Corners", "Lift"};
+static const char* const mark_names[GridMarkCount] =
+    {"Filled", "Outline", "Dots", "Corners", "Lift"};
 
 /* ---- drawing ------------------------------------------------------------- */
 
@@ -25,7 +26,8 @@ void draw_icon(Canvas* c, const uint8_t* icon, int x, int y, int scale, bool whi
 }
 
 bool lit(const uint8_t* icon, int row, int col) {
-    return row >= 0 && row < 10 && col >= 0 && col < 10 && (icon[row * 2 + col / 8] >> (col % 8) & 1);
+    return row >= 0 && row < 10 && col >= 0 && col < 10 &&
+           (icon[row * 2 + col / 8] >> (col % 8) & 1);
 }
 
 /* the icon with a white ring around it, so that it reads over the dotted mark */
@@ -47,7 +49,8 @@ bool mark_under(const Grid* g, Canvas* c, int x, int y, int w, int h, int r) {
         canvas_set_color(c, ColorWhite);
         return true;
     }
-    if(g->mark == GridMarkDots && (w < 16 || h < 16)) { /* too small for a pattern: a dotted edge */
+    if(g->mark == GridMarkDots &&
+       (w < 16 || h < 16)) { /* too small for a pattern: a dotted edge */
         for(int xx = x; xx < x + w; xx += 2) {
             canvas_draw_dot(c, xx, y);
             canvas_draw_dot(c, xx, y + h - 1);
@@ -58,7 +61,8 @@ bool mark_under(const Grid* g, Canvas* c, int x, int y, int w, int h, int r) {
         }
     } else if(g->mark == GridMarkDots) {
         for(int yy = y + 1; yy < y + h - 1; yy++) {
-            for(int xx = x + 1 + (yy + x + 1) % 2; xx < x + w - 1; xx += 2) canvas_draw_dot(c, xx, yy);
+            for(int xx = x + 1 + (yy + x + 1) % 2; xx < x + w - 1; xx += 2)
+                canvas_draw_dot(c, xx, yy);
         }
     }
     return false;
@@ -70,7 +74,9 @@ void mark_over(const Grid* g, Canvas* c, int x, int y, int w, int h, int r) {
     canvas_set_color(c, ColorBlack);
     if(g->mark == GridMarkOutline) {
         canvas_draw_rframe(c, x, y, (size_t)w, (size_t)h, (size_t)r);
-        if(t > 1) canvas_draw_rframe(c, x + 1, y + 1, (size_t)(w - 2), (size_t)(h - 2), (size_t)(r > 1 ? r - 1 : r));
+        if(t > 1)
+            canvas_draw_rframe(
+                c, x + 1, y + 1, (size_t)(w - 2), (size_t)(h - 2), (size_t)(r > 1 ? r - 1 : r));
     } else if(g->mark == GridMarkCorners) {
         int k = t > 1 ? 5 : 3;
         canvas_draw_box(c, x, y, (size_t)k, (size_t)t);
@@ -98,23 +104,29 @@ void draw_cell(const Grid* g, Canvas* c, uint16_t cell, int x, int y, int scale)
     int margin = scale > 1 ? 2 : 1, size = 10 * scale + 2 * margin, r = scale > 1 ? 3 : 1;
     bool on = cell == g->at, white = on && mark_under(g, c, x, y, size, size, r);
     int ix = x + margin, iy = y + margin - lift(g, on, scale);
-    if(on && g->mark == GridMarkDots) draw_haloed(c, it->icon, ix, iy, scale);
-    else draw_icon(c, it->icon, ix, iy, scale, white);
+    if(on && g->mark == GridMarkDots)
+        draw_haloed(c, it->icon, ix, iy, scale);
+    else
+        draw_icon(c, it->icon, ix, iy, scale, white);
     /* a corner mark on pinned apps where they also appear in their own folder */
     if(it->pinned && cell >= g->first[SectionPinned + 1]) {
-        if(scale > 1) canvas_draw_box(c, x + size - 4, y + 1, 3, 3);
-        else canvas_draw_box(c, x + size - 2, y, 2, 2);
+        if(scale > 1)
+            canvas_draw_box(c, x + size - 4, y + 1, 3, 3);
+        else
+            canvas_draw_box(c, x + size - 2, y, 2, 2);
     }
     if(on) mark_over(g, c, x, y, size, size, r);
     canvas_set_color(c, ColorBlack);
 }
 
 void dots_across(Canvas* c, int x, int to, int y) {
-    for(; x < to; x += 3) canvas_draw_dot(c, x, y);
+    for(; x < to; x += 3)
+        canvas_draw_dot(c, x, y);
 }
 
 void dots_down(Canvas* c, int x, int y, int to) {
-    for(; y < to; y += 2) canvas_draw_dot(c, x, y);
+    for(; y < to; y += 2)
+        canvas_draw_dot(c, x, y);
 }
 
 /* steps a long name waits for at its start and at its end */
@@ -125,7 +137,8 @@ static bool name_moves; /* this frame showed part of a long highlighted name */
 void fit_name(Canvas* c, const char* name, char* out, size_t size, int width) {
     strncpy(out, name, size - 1);
     out[size - 1] = 0;
-    for(size_t n = strlen(out); n && canvas_string_width(c, out) > width; n--) out[n - 1] = 0;
+    for(size_t n = strlen(out); n && canvas_string_width(c, out) > width; n--)
+        out[n - 1] = 0;
 }
 
 /* The part of an app's name that fits `width`, in `out` (GRID_NAME long). Other apps' names
@@ -136,7 +149,8 @@ bool name_part(const Grid* g, Canvas* c, const char* name, bool on, int width, c
     bool moving = on && canvas_string_width(c, name) > width;
     if(moving) {
         size_t last = 0, len = strlen(name); /* the first letter the rest fits from */
-        while(last < len && canvas_string_width(c, name + last) > width) last++;
+        while(last < len && canvas_string_width(c, name + last) > width)
+            last++;
         unsigned at = g->scroll % (unsigned)(2 * NAME_WAIT + last);
         from = at <= NAME_WAIT ? 0 : at - NAME_WAIT;
         if(from > last) from = last;
@@ -148,7 +162,15 @@ bool name_part(const Grid* g, Canvas* c, const char* name, bool on, int width, c
 
 /* an app's name in the room from x to x + width, in the font set; a moving one from the left,
  * so that it does not wobble from side to side */
-void draw_name(const Grid* g, Canvas* c, const char* name, bool on, int x, int y, int width, Align align) {
+void draw_name(
+    const Grid* g,
+    Canvas* c,
+    const char* name,
+    bool on,
+    int x,
+    int y,
+    int width,
+    Align align) {
     char part[GRID_NAME];
     if(name_part(g, c, name, on, width, part)) align = AlignLeft;
     int at = align == AlignCenter ? x + width / 2 : align == AlignRight ? x + width : x;
@@ -185,14 +207,16 @@ void draw_scroll(Canvas* c, int y, int track, int at, int shown, int total) {
         if(thumb < 5) thumb = 5;
         offset = (track - thumb) * at / (total - shown);
     }
-    for(int dot = y; dot < y + track; dot += 2) canvas_draw_dot(c, 125, dot);
+    for(int dot = y; dot < y + track; dot += 2)
+        canvas_draw_dot(c, 125, dot);
     canvas_draw_box(c, 124, y + offset, 3, (size_t)thumb);
 }
 
 /* "3/12": where the highlight is in its section */
 void position(const Grid* g, char* text, size_t size) {
     uint8_t s = section_of(g, g->at);
-    snprintf(text, size, "%u/%u", (unsigned)(g->at - g->first[s] + 1), (unsigned)section_size(g, s));
+    snprintf(
+        text, size, "%u/%u", (unsigned)(g->at - g->first[s] + 1), (unsigned)section_size(g, s));
 }
 
 /* the folder's name on the left of the top line, where the highlight is on the right */

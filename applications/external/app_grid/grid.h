@@ -27,10 +27,26 @@ typedef struct {
     uint32_t size; /* of the .fap, to notice when it is replaced */
 } GridItem;
 
-typedef enum { GridUp, GridDown, GridLeft, GridRight, GridOk, GridBack } GridKey;
-typedef enum { GridShort, GridLong, GridRepeat } GridPress;
+typedef enum {
+    GridUp,
+    GridDown,
+    GridLeft,
+    GridRight,
+    GridOk,
+    GridBack
+} GridKey;
+typedef enum {
+    GridShort,
+    GridLong,
+    GridRepeat
+} GridPress;
 /* GridChanged: pins or a setting are different now, and worth saving */
-typedef enum { GridNothing, GridLaunch, GridExit, GridChanged } GridResult;
+typedef enum {
+    GridNothing,
+    GridLaunch,
+    GridExit,
+    GridChanged
+} GridResult;
 
 /* These IDs also index the render and navigation table in themes.c. */
 typedef enum {
@@ -50,7 +66,6 @@ typedef enum {
     GridMarkCount,
 } GridMark;
 
-
 typedef struct {
     GridItem* items;
     uint16_t count, room;
@@ -69,7 +84,8 @@ typedef struct {
 
     uint8_t layout;
     uint8_t mark; /* GridMark */
-    uint16_t scroll; /* steps the highlighted app's name has moved on: the app counts them, and puts it back to 0 on a key */
+    uint16_t
+        scroll; /* steps the highlighted app's name has moved on: the app counts them, and puts it back to 0 on a key */
     bool settings; /* the settings page is open */
     uint8_t setting; /* its highlighted row */
 } Grid;

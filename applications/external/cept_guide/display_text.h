@@ -21,5 +21,10 @@ void cept_display_line(CeptText* source, unsigned columns, char output[CEPT_LINE
 
 void cept_callsign(char output[CEPT_CALLSIGN_BYTES], const char* prefix, const char* callsign);
 void cept_header(CeptHeader* header, const char* title, const char* prefix, const char* callsign);
-void cept_section_footer(char output[CEPT_LINE_BYTES], bool english, bool sections,
-                         bool bands, bool notes, bool prefixes);
+void cept_section_footer(
+    char output[CEPT_LINE_BYTES],
+    bool english,
+    bool sections,
+    bool bands,
+    bool notes,
+    bool prefixes);

@@ -3,13 +3,21 @@
 #include "grid.h"
 
 /* Internal model queries shared by navigation, themes and the LCD preview. */
-enum { SectionPinned, SectionRecent, SectionFolders };
-enum { SetLayout, SetMark, SetRows };
+enum {
+    SectionPinned,
+    SectionRecent,
+    SectionFolders
+};
+enum {
+    SetLayout,
+    SetMark,
+    SetRows
+};
 
 typedef enum {
-    NavGrid,       /* across by app, up/down by row, hold for folders */
+    NavGrid, /* across by app, up/down by row, hold for folders */
     NavHorizontal, /* across by app, up/down by folder */
-    NavVertical,   /* up/down by app, across by folder */
+    NavVertical, /* up/down by app, across by folder */
 } GridNavigation;
 
 typedef struct {

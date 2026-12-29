@@ -2,33 +2,32 @@
 
 #include <furi/core/log.h>
 #include <subghz/types.h>
-#include <lib/toolbox/path.h>
-#include <float_tools.h>
 #include "subghz_wardriving_i.h"
 
 #include <expansion/expansion.h>
 
 #define TAG "SubGhzWarDrivingApp"
 
-bool subghz_custom_event_callback(void* context, uint32_t event) {
+static bool subghz_custom_event_callback(void* context, uint32_t event) {
     furi_assert(context);
     SubGhz* subghz = context;
     return scene_manager_handle_custom_event(subghz->scene_manager, event);
 }
 
-bool subghz_back_event_callback(void* context) {
+static bool subghz_back_event_callback(void* context) {
     furi_assert(context);
     SubGhz* subghz = context;
     return scene_manager_handle_back_event(subghz->scene_manager);
 }
 
-void subghz_tick_event_callback(void* context) {
+static void subghz_tick_event_callback(void* context) {
     furi_assert(context);
     SubGhz* subghz = context;
+    subghz_radio_tick(subghz);
+    subghz_rx_tick(subghz);
     scene_manager_handle_tick_event(subghz->scene_manager);
-    // One deferred write per dispatcher tick works in every scene and cannot fill or
-    // block on the custom-event queue. The decoder continues while SD I/O runs.
-    subghz_wardriving_autosave_one(subghz);
+    // Last: it can take a while, and the scenes count on it that all keys are read by now
+    subghz_autosave(subghz);
 }
 
 SubGhz* subghz_alloc() {
@@ -38,11 +37,9 @@ SubGhz* subghz_alloc() {
     furi_record_close(RECORD_EXPANSION);
 
     subghz->file_path = furi_string_alloc();
-    subghz->file_path_tmp = furi_string_alloc();
 
     Storage* storage = furi_record_open(RECORD_STORAGE);
-    storage_simply_mkdir(storage, SUBGHZ_WARDR_APP_FOLDER);
-    storage_simply_mkdir(storage, SUBGHZ_WARDR_APP_FOLDER "/autosaved");
+    subghz_make_folders(storage);
     furi_record_close(RECORD_STORAGE);
 
     // GUI
@@ -67,10 +64,10 @@ SubGhz* subghz_alloc() {
 #endif
     subghz->txrx = subghz_wardriving_txrx_alloc();
 
-    // SubMenu
-    subghz->submenu = submenu_alloc();
+    // Ink screens
+    subghz->panel = subghz_panel_alloc(subghz_panel_callback, subghz);
     view_dispatcher_add_view(
-        subghz->view_dispatcher, SubGhzViewIdMenu, submenu_get_view(subghz->submenu));
+        subghz->view_dispatcher, SubGhzViewIdPanel, subghz_panel_get_view(subghz->panel));
 
     // Receiver
     subghz->subghz_receiver = subghz_view_receiver_alloc();
@@ -87,40 +84,23 @@ SubGhz* subghz_alloc() {
     view_dispatcher_add_view(
         subghz->view_dispatcher, SubGhzViewIdTextInput, text_input_get_view(subghz->text_input));
 
-    // Byte Input
-    subghz->byte_input = byte_input_alloc();
-    view_dispatcher_add_view(
-        subghz->view_dispatcher, SubGhzViewIdByteInput, byte_input_get_view(subghz->byte_input));
-
-    // Custom Widget
-    subghz->widget = widget_alloc();
-    view_dispatcher_add_view(
-        subghz->view_dispatcher, SubGhzViewIdWidget, widget_get_view(subghz->widget));
     //Dialog
     subghz->dialogs = furi_record_open(RECORD_DIALOGS);
 
-    // Transmitter
-    subghz->subghz_transmitter = subghz_view_transmitter_alloc();
-    view_dispatcher_add_view(
-        subghz->view_dispatcher,
-        SubGhzViewIdTransmitter,
-        subghz_view_transmitter_get_view(subghz->subghz_transmitter));
     // Variable Item List
     subghz->variable_item_list = variable_item_list_alloc();
+    // Makes it take the memory for its first 16 rows, which it keeps for good. Taken while the
+    // settings are open, it could split the send block that they borrow
+    variable_item_list_add(subghz->variable_item_list, "", 0, NULL, NULL);
+    variable_item_list_reset(subghz->variable_item_list);
     view_dispatcher_add_view(
         subghz->view_dispatcher,
         SubGhzViewIdVariableItemList,
         variable_item_list_get_view(subghz->variable_item_list));
 
-    //init threshold rssi
-    subghz->threshold_rssi = subghz_threshold_rssi_alloc();
-
-    //init TxRx & Protocol & History & KeyBoard
-    subghz_unlock(subghz);
-
     SubGhzSetting* setting = subghz_wardriving_txrx_get_setting(subghz->txrx);
 
-    // Load last used values for Read, Read RAW, etc. or default
+    // Load last used values for Read or default
     subghz->last_settings = subghz_wardriving_last_settings_alloc();
     size_t preset_count = subghz_setting_get_preset_count(setting);
     subghz_wardriving_last_settings_load(subghz->last_settings, preset_count);
@@ -150,35 +130,17 @@ SubGhz* subghz_alloc() {
         subghz->txrx,
         subghz->last_settings->frequency,
         subghz->last_settings->preset_index,
-        subghz->tx_power);
+        subghz->last_settings->tx_power);
     subghz->history = subghz_wardriving_history_alloc();
+    subghz->history_mutex = furi_mutex_alloc(FuriMutexTypeNormal);
 
-    subghz_rx_key_state_set(subghz, SubGhzRxKeyStateIDLE);
-
-    subghz->remove_duplicates = subghz->last_settings->remove_duplicates;
     subghz->ignore_list = subghz_ignore_list_alloc();
-    subghz->filter = subghz->last_settings->filter;
-    subghz->tx_power = subghz->last_settings->tx_power;
 
-    subghz_wardriving_txrx_receiver_set_filter(subghz->txrx, subghz->filter);
-    subghz_wardriving_txrx_set_need_save_callback(subghz->txrx, subghz_save_to_file, subghz);
-
-    if(!float_is_equal(subghz->last_settings->rssi, 0)) {
-        subghz_threshold_rssi_set(subghz->threshold_rssi, subghz->last_settings->rssi);
-    } else {
-        subghz->last_settings->rssi = (-93.0f);
-    }
 #if SUBGHZ_MEASURE_LOADING
     load_ticks = furi_get_tick() - load_ticks;
     FURI_LOG_I(TAG, "Loaded: %ld ms.", load_ticks);
 #endif
-    //Init Error_str
-    subghz->error_str = furi_string_alloc();
-    subghz->gps = subghz_gps_apply(
-        NULL,
-        subghz->last_settings->gps_protocol,
-        subghz->last_settings->gps_baudrate,
-        subghz->last_settings->gps_pins);
+    subghz_gps_reload(subghz);
 
     return subghz;
 }
@@ -189,9 +151,6 @@ void subghz_free(SubGhz* subghz) {
     subghz_wardriving_txrx_speaker_off(subghz->txrx);
     subghz_wardriving_txrx_stop(subghz->txrx);
     subghz_wardriving_txrx_sleep(subghz->txrx);
-    // The producer is stopped, so the final drain is finite and precedes history teardown.
-    while(subghz_wardriving_autosave_one(subghz)) {
-    }
 
     // Receiver
     view_dispatcher_remove_view(subghz->view_dispatcher, SubGhzViewIdReceiver);
@@ -201,26 +160,16 @@ void subghz_free(SubGhz* subghz) {
     view_dispatcher_remove_view(subghz->view_dispatcher, SubGhzViewIdTextInput);
     text_input_free(subghz->text_input);
 
-    // ByteInput
-    view_dispatcher_remove_view(subghz->view_dispatcher, SubGhzViewIdByteInput);
-    byte_input_free(subghz->byte_input);
-
-    // Custom Widget
-    view_dispatcher_remove_view(subghz->view_dispatcher, SubGhzViewIdWidget);
-    widget_free(subghz->widget);
     //Dialog
     furi_record_close(RECORD_DIALOGS);
 
-    // Transmitter
-    view_dispatcher_remove_view(subghz->view_dispatcher, SubGhzViewIdTransmitter);
-    subghz_view_transmitter_free(subghz->subghz_transmitter);
     // Variable Item List
     view_dispatcher_remove_view(subghz->view_dispatcher, SubGhzViewIdVariableItemList);
     variable_item_list_free(subghz->variable_item_list);
 
-    // Submenu
-    view_dispatcher_remove_view(subghz->view_dispatcher, SubGhzViewIdMenu);
-    submenu_free(subghz->submenu);
+    // Ink screens
+    view_dispatcher_remove_view(subghz->view_dispatcher, SubGhzViewIdPanel);
+    subghz_panel_free(subghz->panel);
     // Popup
     view_dispatcher_remove_view(subghz->view_dispatcher, SubGhzViewIdPopup);
     popup_free(subghz->popup);
@@ -235,18 +184,13 @@ void subghz_free(SubGhz* subghz) {
     furi_record_close(RECORD_GUI);
     subghz->gui = NULL;
 
-    // threshold rssi
-    subghz_threshold_rssi_free(subghz->threshold_rssi);
-
     subghz_wardriving_history_free(subghz->history);
+    furi_mutex_free(subghz->history_mutex);
 
     //TxRx
     subghz_wardriving_txrx_free(subghz->txrx);
 
     subghz_ignore_list_free(subghz->ignore_list);
-
-    //Error string
-    furi_string_free(subghz->error_str);
 
     // Notifications
     furi_record_close(RECORD_NOTIFICATION);
@@ -254,7 +198,6 @@ void subghz_free(SubGhz* subghz) {
 
     // Path strings
     furi_string_free(subghz->file_path);
-    furi_string_free(subghz->file_path_tmp);
 
     // GPS
     subghz_gps_stop(subghz->gps);
@@ -277,17 +220,17 @@ int32_t subghz_app() {
     if(subghz_wardriving_txrx_is_database_loaded(subghz->txrx)) {
         scene_manager_next_scene(subghz->scene_manager, SubGhzSceneStart);
     } else {
-        scene_manager_set_scene_state(
-            subghz->scene_manager, SubGhzSceneShowError, SubGhzCustomEventManagerSet);
-        furi_string_set(
-            subghz->error_str,
-            "No SD card or\ndatabase found.\nSome app function\nmay be reduced.");
-        scene_manager_next_scene(subghz->scene_manager, SubGhzSceneShowError);
+        scene_manager_next_scene(subghz->scene_manager, SubGhzSceneNoKeys);
     }
 
     furi_hal_power_suppress_charge_enter();
 
     view_dispatcher_run(subghz->view_dispatcher);
+    // Closed over USB: the open scene still has a send to end or settings to save
+    scene_manager_stop(subghz->scene_manager);
+    // and a signal may still wait for the tick
+    subghz_wardriving_txrx_stop(subghz->txrx);
+    subghz_autosave(subghz);
 
     if(subghz->timer) {
         furi_timer_stop(subghz->timer);

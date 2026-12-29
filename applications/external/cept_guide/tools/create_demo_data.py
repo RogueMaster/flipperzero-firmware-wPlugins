@@ -4,7 +4,14 @@
 import argparse
 from pathlib import Path
 
-from import_cept import BandRow, Country, ProfileField, SD_DATA_FOLDER, atomic_write, package
+from import_cept import (
+    BandRow,
+    Country,
+    ProfileField,
+    SD_DATA_FOLDER,
+    atomic_write,
+    package,
+)
 
 
 def main() -> None:
@@ -17,8 +24,12 @@ def main() -> None:
 
     demo = Country("Demo Territory", 1, 1, "Fictional test data")
     demo.fields = [
-        ProfileField("Licence class", "", ["Full licence", "Novice licence", "Entry licence"]),
-        ProfileField("Short-term call sign prefix", "", ["LAB1/ North\nLAB2/ South"] * 3),
+        ProfileField(
+            "Licence class", "", ["Full licence", "Novice licence", "Entry licence"]
+        ),
+        ProfileField(
+            "Short-term call sign prefix", "", ["LAB1/ North\nLAB2/ South"] * 3
+        ),
     ]
     demo.bands = [
         BandRow("20 m", "14.010 - 14.020 MHz", ["DEMO CW [1]"] * 3, 1),

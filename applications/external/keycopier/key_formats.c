@@ -95,25 +95,25 @@ const KeyFormat all_formats[] = {
      .clearance = 4},
 
     {.manufacturer = "Schlage",
-    .format_name = "Everest 29",
-    // Everest 29 SL, 7 pins. The 6 pin Everest 29 is cut like SC4
-    // Pin width and MACS: https://lsamichigan.org/Tech/KeyBittingSpecifications-TylerJThomas.pdf p. 28
-    .format_link = "https://lsamichigan.org/Tech/Schlage_Everest_SL_ServiceManual.pdf", // p. 19, C116
-    .first_pin_inch = 0.196,
-    .last_pin_inch = 1.096,
-    .pin_increment_inch = 0.150,
-    .pin_num = 7,
-    .pin_width_inch = 0.052,
-    .elbow_inch = 0.1,
-    .drill_angle = 90,
-    .uncut_depth_inch = 0.3187,
-    .deepest_depth_inch = 0.2062,
-    .depth_step_inch = 0.0125,
-    .min_depth_ind = 0,
-    .max_depth_ind = 9,
-    .macs = 8,
-    .clearance = 7},
-
+     .format_name = "Everest 29",
+     // Everest 29 SL, 7 pins. The 6 pin Everest 29 is cut like SC4
+     // Pin width and MACS: https://lsamichigan.org/Tech/KeyBittingSpecifications-TylerJThomas.pdf p. 28
+     .format_link =
+         "https://lsamichigan.org/Tech/Schlage_Everest_SL_ServiceManual.pdf", // p. 19, C116
+     .first_pin_inch = 0.196,
+     .last_pin_inch = 1.096,
+     .pin_increment_inch = 0.150,
+     .pin_num = 7,
+     .pin_width_inch = 0.052,
+     .elbow_inch = 0.1,
+     .drill_angle = 90,
+     .uncut_depth_inch = 0.3187,
+     .deepest_depth_inch = 0.2062,
+     .depth_step_inch = 0.0125,
+     .min_depth_ind = 0,
+     .max_depth_ind = 9,
+     .macs = 8,
+     .clearance = 7},
 
     {.manufacturer = "Arrow",
      .format_name = "AR4",

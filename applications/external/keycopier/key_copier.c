@@ -629,8 +629,7 @@ static void format_selected_callback(void* context, uint32_t index) {
     }
     model->pin_slc = 1;
     model->data_loaded = false;
-    main_menu_set_value(
-        app->main_menu, KeyCopierSubmenuIndexConfigure, model->format.format_name);
+    main_menu_set_value(app->main_menu, KeyCopierSubmenuIndexConfigure, model->format.format_name);
     // Back returns to the finder's list, so it is quick to try the next match
     app->measure_previous_view =
         format_menu_is_finder(app->format_menu) ? KeyCopierViewFormatMenu : KeyCopierViewSubmenu;
@@ -680,8 +679,7 @@ static KeyCopierApp* key_copier_app_alloc() {
     KeyCopierModel* model = view_get_model(app->view_measure);
 
     initialize_model(model);
-    main_menu_set_value(
-        app->main_menu, KeyCopierSubmenuIndexConfigure, model->format.format_name);
+    main_menu_set_value(app->main_menu, KeyCopierSubmenuIndexConfigure, model->format.format_name);
     view_dispatcher_add_view(app->view_dispatcher, KeyCopierViewMeasure, app->view_measure);
 
     app->variable_item_list_config = variable_item_list_alloc();

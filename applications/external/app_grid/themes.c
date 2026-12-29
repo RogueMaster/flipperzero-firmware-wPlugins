@@ -14,7 +14,8 @@ static void draw_grid(const Grid* g, Canvas* c, int scale, int pitch, int line) 
     for(uint8_t r = 0; r < fit && g->top + r < rows; r++) {
         Row row = row_at(g, (uint16_t)(g->top + r));
         int y = TOP_BAR + r * line;
-        for(uint8_t col = 0; col < row.n; col++) draw_cell(g, c, (uint16_t)(row.first + col), col * pitch, y, scale);
+        for(uint8_t col = 0; col < row.n; col++)
+            draw_cell(g, c, (uint16_t)(row.first + col), col * pitch, y, scale);
         /* a rule where one section ends and the next begins */
         if(grid_layouts[g->layout].joined) {
             for(uint8_t s = 1; s < section_count(g); s++) {
@@ -94,7 +95,13 @@ static void draw_cover(const Grid* g, Canvas* c) {
             draw_icon(c, g->items[g->cells[g->at + i + 1]].icon, beside[i].x, y, scale, false);
         }
         if(g->at - i - 1 >= g->first[s]) {
-            draw_icon(c, g->items[g->cells[g->at - i - 1]].icon, 128 - beside[i].x - 10 * scale, y, scale, false);
+            draw_icon(
+                c,
+                g->items[g->cells[g->at - i - 1]].icon,
+                128 - beside[i].x - 10 * scale,
+                y,
+                scale,
+                false);
         }
     }
     if(it->pinned && s != SectionPinned) canvas_draw_box(c, 86, middle - 20, 3, 3);
@@ -103,7 +110,14 @@ static void draw_cover(const Grid* g, Canvas* c) {
 }
 
 /* one section as a row of cells up to `width`, scrolled sideways to keep the highlight in view */
-static void draw_shelf_row(const Grid* g, Canvas* c, uint8_t section, int y, int scale, int pitch, int width) {
+static void draw_shelf_row(
+    const Grid* g,
+    Canvas* c,
+    uint8_t section,
+    int y,
+    int scale,
+    int pitch,
+    int width) {
     uint16_t from = g->first[section], to = g->first[section + 1];
     int fit = width / pitch;
     if(g->at >= from && g->at < to && to - from > fit) {
@@ -111,7 +125,8 @@ static void draw_shelf_row(const Grid* g, Canvas* c, uint8_t section, int y, int
         if(start > to - fit) start = to - fit;
         if(start > from) from = (uint16_t)start;
     }
-    for(int i = 0; i < fit && from + i < to; i++) draw_cell(g, c, (uint16_t)(from + i), i * pitch, y, scale);
+    for(int i = 0; i < fit && from + i < to; i++)
+        draw_cell(g, c, (uint16_t)(from + i), i * pitch, y, scale);
 }
 
 /* a shelf above or below the current one, with its name */
@@ -139,7 +154,15 @@ static void draw_shelf(const Grid* g, Canvas* c) {
 
 /* A card turned away from the viewer: a white card with a black edge, its near side
  * `tall`, its far side `short`, the icon stretched over it. */
-static void draw_turned(Canvas* c, const uint8_t* icon, int x, int w, int tall, int low, int middle, bool near_left) {
+static void draw_turned(
+    Canvas* c,
+    const uint8_t* icon,
+    int x,
+    int w,
+    int tall,
+    int low,
+    int middle,
+    bool near_left) {
     for(int k = 0; k < w; k++) {
         int from_near = near_left ? k : w - 1 - k;
         int h = tall + (low - tall) * from_near / (w - 1), top = middle - h / 2;
@@ -182,7 +205,15 @@ static void draw_flow(const Grid* g, Canvas* c) {
         for(int k = 2; k >= 0; k--) { /* the farthest first, so the nearer ones cover them */
             int cell = g->at + side * (k + 1);
             if(cell < g->first[s] || cell >= g->first[s + 1]) continue;
-            draw_turned(c, g->items[g->cells[cell]].icon, at[k], sides[k].w, sides[k].tall, sides[k].low, middle, side > 0);
+            draw_turned(
+                c,
+                g->items[g->cells[cell]].icon,
+                at[k],
+                sides[k].w,
+                sides[k].tall,
+                sides[k].low,
+                middle,
+                side > 0);
         }
     }
     const GridItem* it = &g->items[g->cells[g->at]];
@@ -196,8 +227,10 @@ static void draw_flow(const Grid* g, Canvas* c) {
         int every = 2 + r / 3, yy = 31 - r; /* the card's row being reflected */
         for(int xx = 0; xx < 32; xx++) {
             bool inside = !(yy >= 30 && (xx < 2 || xx > 29));
-            bool white = lit(it->icon, (yy - 1) / 3, (xx - 1) / 3) && xx >= 1 && yy >= 1 && xx <= 30 && yy <= 30;
-            if(inside && !white && (card + xx + r) % every == 0) canvas_draw_dot(c, card + xx, top + 33 + r);
+            bool white = lit(it->icon, (yy - 1) / 3, (xx - 1) / 3) && xx >= 1 && yy >= 1 &&
+                         xx <= 30 && yy <= 30;
+            if(inside && !white && (card + xx + r) % every == 0)
+                canvas_draw_dot(c, card + xx, top + 33 + r);
         }
     }
     canvas_set_font(c, FontPrimary);
@@ -212,7 +245,8 @@ static void draw_dock(const Grid* g, Canvas* c) {
     draw_heading(g, c);
     canvas_set_font(c, FontPrimary);
     draw_name(g, c, g->items[g->cells[g->at]].name, true, 1, 21, 126, AlignCenter);
-    for(int x = 0; x < 128; x += 2) canvas_draw_dot(c, x, base + 1);
+    for(int x = 0; x < 128; x += 2)
+        canvas_draw_dot(c, x, base + 1);
     int middle = 64 - 15;
     draw_icon(c, g->items[g->cells[g->at]].icon, middle, base - 30, 3, false);
     canvas_draw_box(c, 63, base + 2, 3, 2);
@@ -263,13 +297,16 @@ static void draw_ring(const Grid* g, Canvas* c) {
         if(spot[i].cell == g->at) {
             int x = spot[i].x - 12, y = spot[i].y - 12;
             bool white = mark_under(g, c, x, y, 24, 24, 3);
-            if(g->mark == GridMarkDots) draw_haloed(c, icon, x + 2, y + 2, 2);
-            else draw_icon(c, icon, x + 2, y + 2 - lift(g, true, 2), 2, white);
+            if(g->mark == GridMarkDots)
+                draw_haloed(c, icon, x + 2, y + 2, 2);
+            else
+                draw_icon(c, icon, x + 2, y + 2 - lift(g, true, 2), 2, white);
             mark_over(g, c, x, y, 24, 24, 3);
         } else if(spot[i].depth < -300) {
             for(int row = 0; row < 10; row++) {
                 for(int col = (row % 2); col < 10; col += 2) {
-                    if(lit(icon, row, col)) canvas_draw_dot(c, spot[i].x - 5 + col, spot[i].y - 5 + row);
+                    if(lit(icon, row, col))
+                        canvas_draw_dot(c, spot[i].x - 5 + col, spot[i].y - 5 + row);
                 }
             }
         } else {
@@ -320,7 +357,8 @@ static void draw_tiles(const Grid* g, Canvas* c) {
                 draw_icon(c, it->icon, x + 15, y + 2 - lift(g, on, 1), 1, white);
             }
             canvas_draw_str(c, from, y + 22, name);
-            if(it->pinned && cell >= g->first[SectionPinned + 1]) canvas_draw_box(c, x + 35, y + 2, 3, 3);
+            if(it->pinned && cell >= g->first[SectionPinned + 1])
+                canvas_draw_box(c, x + 35, y + 2, 3, 3);
             if(on) mark_over(g, c, x, y, 41, 25, 3);
             canvas_set_color(c, ColorBlack);
         }
@@ -336,7 +374,8 @@ static void draw_pages(const Grid* g, Canvas* c) {
     uint16_t at = (uint16_t)(row_of(g, g->at) - first), top = at > 1 ? (uint16_t)(at - 1) : 0;
     for(uint8_t r = 0; r < 2 && top + r < rows; r++) {
         Row row = row_at(g, (uint16_t)(first + top + r));
-        for(uint8_t col = 0; col < row.n; col++) draw_cell(g, c, (uint16_t)(row.first + col), 8 + col * 28, 11 + r * 24, 2);
+        for(uint8_t col = 0; col < row.n; col++)
+            draw_cell(g, c, (uint16_t)(row.first + col), 8 + col * 28, 11 + r * 24, 2);
     }
     uint8_t total = 0, here = 0;
     for(uint8_t i = 0; i < section_count(g); i++) {
@@ -347,8 +386,10 @@ static void draw_pages(const Grid* g, Canvas* c) {
     if(total * 5 <= 124) {
         int x = 64 - total * 5 / 2;
         for(uint8_t k = 0; k < total; k++) {
-            if(k == here) canvas_draw_box(c, x + k * 5, 60, 3, 3);
-            else canvas_draw_dot(c, x + k * 5 + 1, 61);
+            if(k == here)
+                canvas_draw_box(c, x + k * 5, 60, 3, 3);
+            else
+                canvas_draw_dot(c, x + k * 5 + 1, 61);
         }
     } else {
         char text[16];
@@ -388,7 +429,8 @@ static void draw_columns(const Grid* g, Canvas* c) {
         if(i == s) {
             canvas_draw_rbox(c, 0, y, (size_t)(split - 2), 10, 2);
             canvas_set_color(c, ColorWhite);
-            for(int t = 0; t < 3; t++) canvas_draw_box(c, split - 7 + t, y + 2 + t, 1, (size_t)(6 - 2 * t));
+            for(int t = 0; t < 3; t++)
+                canvas_draw_box(c, split - 7 + t, y + 2 + t, 1, (size_t)(6 - 2 * t));
         }
         canvas_draw_str(c, 3, y + 8, name);
         canvas_set_color(c, ColorBlack);
@@ -427,7 +469,8 @@ static void draw_wheel(const Grid* g, Canvas* c) {
     for(size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); i++) {
         int k = rows[i].k, y = rows[i].y, kk = k < 0 ? -k : k;
         if(n <= 2 * kk) continue; /* too few apps to go round this far without repeats */
-        uint16_t cell = (uint16_t)((g->at + k + n * 2) % n), nearer = (uint16_t)((cell - (k > 0 ? 1 : -1) + n) % n);
+        uint16_t cell = (uint16_t)((g->at + k + n * 2) % n),
+                 nearer = (uint16_t)((cell - (k > 0 ? 1 : -1) + n) % n);
         const GridItem* it = &g->items[g->cells[cell]];
         fit_name(c, it->name, name, sizeof(name), 126 - text);
         if(kk == 1) {
@@ -477,7 +520,8 @@ static void draw_stack(const Grid* g, Canvas* c) {
     char text[GRID_NAME];
     canvas_set_font(c, FontSecondary);
     for(int k = 3; k >= 1; k--) { /* the farthest first, so the nearer ones cover them */
-        int cell = from + (g->at - from + k) % n, y = front - k * peek, x = k * inset, w = 128 - 2 * x;
+        int cell = from + (g->at - from + k) % n, y = front - k * peek, x = k * inset,
+            w = 128 - 2 * x;
         if(k >= n) continue;
         canvas_set_color(c, ColorWhite);
         canvas_draw_rbox(c, x, y, (size_t)w, (size_t)(64 - y), 3);

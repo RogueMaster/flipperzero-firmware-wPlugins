@@ -18,7 +18,15 @@ void dots_across(Canvas* c, int x, int to, int y);
 void dots_down(Canvas* c, int x, int y, int to);
 void fit_name(Canvas* c, const char* name, char* out, size_t size, int width);
 bool name_part(const Grid* g, Canvas* c, const char* name, bool on, int width, char* out);
-void draw_name(const Grid* g, Canvas* c, const char* name, bool on, int x, int y, int width, Align align);
+void draw_name(
+    const Grid* g,
+    Canvas* c,
+    const char* name,
+    bool on,
+    int x,
+    int y,
+    int width,
+    Align align);
 void draw_top_bar(const Grid* g, Canvas* c);
 void draw_scroll(Canvas* c, int y, int track, int at, int shown, int total);
 void position(const Grid* g, char* text, size_t size);

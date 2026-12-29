@@ -1,11 +1,17 @@
 """Exercise the app's input handler with a simulated radio and temporary SD card."""
+
 from pathlib import Path
 import tempfile, subprocess, os
+
 root = Path(__file__).resolve().parent
-app = (root / 'gat_mesh.c').read_text()
+app = (root / "gat_mesh.c").read_text()
+
+
 def part(start, end):
-    return app[app.index(start):app.index(end, app.index(start))]
-stubs = r'''
+    return app[app.index(start) : app.index(end, app.index(start))]
+
+
+stubs = r"""
 #include <assert.h>
 #include <errno.h>
 #include <stdlib.h>
@@ -117,8 +123,8 @@ static void canvas_draw_str(Canvas*c,int x,int y,const char*s){
 #define header(c,name,status) ((void)0)
 #define compact_row(c,i,s,selected) assert((i)<3)
 #define line(c,y,s,selected) assert((y)<50)
-'''
-tests = r'''
+"""
+tests = r"""
 #define key(k,t) input(&(InputEvent){InputKey##k,InputType##t},&a)
 #define ok() key(Ok,Short)
 #define hold() key(Ok,Long)
@@ -572,13 +578,27 @@ int main(){
     assert(tx==start+3);
     puts("PASS: battery UART frames, BLE pause, real zero, invalid gauge, refresh and rollover");
 }
-'''
-source = stubs + part('typedef enum {','static void row_text(') + part('static bool belongs','static void header') + part('// Host UI tests start here','static void draw(') + part('static void sync_radio','int32_t gat_mesh_main') + tests
-source=source.replace('#include "device_ui.h"','#undef MESHTALK_NO_RF_DRAW\n#include "device_ui.h"')
+"""
+source = (
+    stubs
+    + part("typedef enum {", "static void row_text(")
+    + part("static bool belongs", "static void header")
+    + part("// Host UI tests start here", "static void draw(")
+    + part("static void sync_radio", "int32_t gat_mesh_main")
+    + tests
+)
+source = source.replace(
+    '#include "device_ui.h"', '#undef MESHTALK_NO_RF_DRAW\n#include "device_ui.h"'
+)
 with tempfile.TemporaryDirectory() as tmp:
-    d=Path(tmp)
-    (d/'storage').mkdir()
-    (d/'storage/storage.h').touch()
-    flags=['-fsanitize=address,undefined'] if os.getenv('SANITIZE') else []
-    subprocess.run(['cc',*flags,'-I',tmp,'-I',str(root),'-x','c','-','-o','test'],input=source.encode(),cwd=d,check=True)
-    subprocess.run(['./test'],cwd=d,check=True)
+    d = Path(tmp)
+    (d / "storage").mkdir()
+    (d / "storage/storage.h").touch()
+    flags = ["-fsanitize=address,undefined"] if os.getenv("SANITIZE") else []
+    subprocess.run(
+        ["cc", *flags, "-I", tmp, "-I", str(root), "-x", "c", "-", "-o", "test"],
+        input=source.encode(),
+        cwd=d,
+        check=True,
+    )
+    subprocess.run(["./test"], cwd=d, check=True)

@@ -21,7 +21,7 @@ void ubox_rx_init(UboxRx* rx) {
     *rx = (UboxRx){0};
 }
 
-bool ubox_rx_byte(UboxRx* rx, uint8_t byte, UboxPvt* out) {
+UboxRxResult ubox_rx_byte(UboxRx* rx, uint8_t byte, UboxPvt* out) {
     switch(rx->state) {
     case UboxStateSync1:
         if(byte == UBX_SYNC1) {
@@ -65,8 +65,8 @@ bool ubox_rx_byte(UboxRx* rx, uint8_t byte, UboxPvt* out) {
 
     case UboxStatePayload:
         // Store only what fits; longer messages are still walked past (and
-        // checksummed) so the parser stays in sync, then dropped as non-PVT.
-        if(rx->index < UBX_NAV_PVT_LEN) rx->payload[rx->index] = byte;
+        // checksummed) so the parser stays in sync.
+        if(rx->index < sizeof(rx->payload)) rx->payload[rx->index] = byte;
         rx->index++;
         ubox_checksum(rx, byte);
         if(rx->index == rx->len) rx->state = UboxStateCkA;
@@ -79,23 +79,24 @@ bool ubox_rx_byte(UboxRx* rx, uint8_t byte, UboxPvt* out) {
 
     case UboxStateCkB: {
         rx->ck_b = byte;
-        bool ok = rx->calc_a == rx->ck_a && rx->calc_b == rx->ck_b;
         rx->state = UboxStateSync1;
-        if(ok && rx->msg_class == UBX_NAV_CLASS && rx->msg_id == UBX_NAV_PVT_ID &&
-           rx->len == UBX_NAV_PVT_LEN) {
+        if(rx->calc_a != rx->ck_a || rx->calc_b != rx->ck_b) break;
+        if(rx->msg_class == UBX_NAV_CLASS && rx->msg_id == UBX_NAV_PVT_ID &&
+           (rx->len == UBX_NAV_PVT_LEN || rx->len == UBX_NAV_PVT_LEN_7)) {
             const uint8_t* p = rx->payload;
             out->hour = p[8];
             out->min = p[9];
             out->sec = p[10];
+            out->time_valid = p[11] & 0x02; // valid: validTime
             out->valid = p[21] & 0x01; // flags: gnssFixOK
             out->sats = p[23];
             out->lon = (int32_t)ubox_get_u32(p, 24);
             out->lat = (int32_t)ubox_get_u32(p, 28);
-            return true;
+            return UboxRxResultPvt;
         }
-        break;
+        return UboxRxResultMessage;
     }
     }
 
-    return false;
+    return UboxRxResultNone;
 }

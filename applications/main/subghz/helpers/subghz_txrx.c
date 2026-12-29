@@ -552,7 +552,8 @@ SubGhzTxRxStartTxState subghz_txrx_tx_start(SubGhzTxRx* instance, FlipperFormat*
         subghz_txrx_tx_block_drop();
         ret = SubGhzTxRxStartTxStateOk;
 
-        bool fits = memmgr_get_free_heap() >= need_heap && subghz_txrx_tx_memory_available(need_block);
+        bool fits = memmgr_get_free_heap() >= need_heap &&
+                    subghz_txrx_tx_memory_available(need_block);
         if(fits) {
             instance->transmitter = subghz_transmitter_alloc_init(
                 instance->environment, furi_string_get_cstr(temp_str));

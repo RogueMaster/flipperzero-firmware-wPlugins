@@ -1,11 +1,12 @@
 """Offline byte-level tests against the Companion v14 frame layout, without radio access."""
+
 import os
 from pathlib import Path
 import subprocess
 import tempfile
 
 root = Path(__file__).resolve().parent
-source = r'''
+source = r"""
 #include <assert.h>
 #include "meshcore.h"
 static MC m;
@@ -205,12 +206,16 @@ int main(void){
     puts("PASS: keepalive, disconnect, offline guards, tick rollover");
     return 0;
 }
-'''
+"""
 with tempfile.TemporaryDirectory() as directory:
-    exe = str(Path(directory) / 'test_meshcore')
-    flags = ['-std=c11', '-Wall', '-Wextra', '-Werror', '-Wno-unused-function']
-    if os.getenv('SANITIZE'):
-        flags += ['-fsanitize=address,undefined', '-fno-omit-frame-pointer']
-    subprocess.run(['cc', *flags, '-I', str(root), '-x', 'c', '-', '-o', exe],
-                   input=source.encode(), check=True, cwd=directory)
+    exe = str(Path(directory) / "test_meshcore")
+    flags = ["-std=c11", "-Wall", "-Wextra", "-Werror", "-Wno-unused-function"]
+    if os.getenv("SANITIZE"):
+        flags += ["-fsanitize=address,undefined", "-fno-omit-frame-pointer"]
+    subprocess.run(
+        ["cc", *flags, "-I", str(root), "-x", "c", "-", "-o", exe],
+        input=source.encode(),
+        check=True,
+        cwd=directory,
+    )
     subprocess.run([exe], check=True, cwd=directory)

@@ -561,8 +561,7 @@ bool subghz_history_add_to_history(
     subghz_history_name_variant(item->item_str, item->flipper_string, decoder_base, text);
     if(show_sn && subghz_history_format_dynamic_item(decoder_base, text, item->item_str)) {
         // Added Sn[/Btn]
-    } else if(decoder_base->protocol->decoder &&
-              decoder_base->protocol->decoder->get_string_brief) {
+    } else if(decoder_base->protocol->decoder && decoder_base->protocol->decoder->get_string_brief) {
         furi_string_reset(item->item_str);
         decoder_base->protocol->decoder->get_string_brief(decoder_base, item->item_str);
     } else if(data >> 32) {

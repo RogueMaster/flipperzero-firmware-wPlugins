@@ -400,7 +400,6 @@ This software is for experimental purposes only and is not meant for any illegal
 - Sub-GHz: [Fix reboots on return to Read, long Back handling, RAW renames and `.SUB` counter saves (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1457)
 - Sub-GHz: [Reset button state between signals and save Proteco button edits (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1454)
 - Sub-GHz: [Reduce flash use for pulse comparisons](https://github.com/DarkFlippers/unleashed-firmware/pull/1451) and [fix BinRAW crashes and long-gap detection (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1456)
-- Updated: [Sub-GHz WarDriving v0.2 adds the Ignore List and fixes low-memory crashes, renames and alerts (By mishamyte)](https://github.com/xMasterX/all-the-plugins/pull/324)
 - Updated: [NFC Seader v5.0 fixes an undefined `ASN_EMIT_DEBUG` build warning (By xMasterX)](https://github.com/xMasterX/all-the-plugins/commit/963aab27903bded68caf06be6cc94082235d8d90)
 - Sub-GHz: [Reset button state between signals in Read, WarDriving, RF Studio, ClayLoop, FlipBoard Signal, Cross Remote, Socket Remote and Chief Cooker (By RogueMaster)](https://github.com/RogueMaster/flipperzero-firmware-wPlugins/commit/1f6473efdc98c66116616f26e8c72ce317191b45)
 - Sub-GHz: [Add A-OK AC114 and AC123 blind and curtain remotes with Up, Down and Stop controls (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1450)
@@ -413,6 +412,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [Elementle v1.1 adds element facts, streak freezes and family badges (By smplesco)](https://github.com/flipperdevices/flipper-application-catalog/pull/1552)
 - Updated: [Timer Clock v1.0 adds a lead-in, start beep, backlight lock and full-screen timer (By GreyhoundPicking)](https://github.com/dasander87/timer_clock/commit/ebdd40dd9ab0322f759c185e756588bf6497b930)
 - Added: [MeshTalk v1.0 (By MTools Tec)](https://github.com/flipperdevices/flipper-application-catalog/pull/1550) - Meshtastic and MeshCore chat over GPIO UART
+- Updated: [Sub-GHz WarDriving v0.3 adds the Ignore List and fixes low-memory crashes, renames and alerts (By mishamyte)](https://github.com/xMasterX/all-the-plugins/pull/324)
 
 <a name="release"></a>
 
@@ -1477,7 +1477,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Sub-GHz Scheduler v3.5 (By shalebridge)](https://github.com/shalebridge/flipper-subghz-scheduler) | `Sub-GHz` |
 | [Sub-GHz Spectrum v1.0 (By barkandbite)](https://github.com/barkandbite/flipper_suite) | `Sub-GHz` |
 | [Sub-GHz Toolkit 1808 v1.0 (By RocketGod-git)](https://github.com/RocketGod-git/RocketGods-SubGHz-Toolkit) | `Sub-GHz` |
-| [Sub-GHz WarDriving v0.2 (By xMasterX)](https://github.com/xMasterX/all-the-plugins) | `Sub-GHz` |
+| [Sub-GHz WarDriving v0.3 (By xMasterX)](https://github.com/xMasterX/all-the-plugins) | `Sub-GHz` |
 | [Subhound v1.2 (By maxwalks)](https://github.com/maxwalks/subhound) - BinRAW radio signal classifier | `Sub-GHz` |
 | [Subscriber Counter v1.3 (By TheProductAgency)](https://github.com/TheProductAgency/flipper-subscriber-counter) | `Tools` |
 | [Super Sniffer Card v0.3 (By mishamyte)](https://github.com/DarkFlippers/super-sniffer-card) - MIFARE authentication log reader | `NFC` |

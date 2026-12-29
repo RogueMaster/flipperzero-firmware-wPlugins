@@ -4,7 +4,7 @@
 #include <string.h>
 
 static uint32_t next_character(const char** cursor, const char* end) {
-    uint32_t first = (uint8_t)*(*cursor)++;
+    uint32_t first = (uint8_t) * (*cursor)++;
     if(first < 0x80) return first;
     unsigned size;
     uint32_t value;
@@ -43,16 +43,14 @@ static unsigned glyph(uint32_t value, char encoded[2], unsigned* cells) {
         uint16_t code;
         char display;
     } fallback[] = {
-        {0x0101, 'a'}, {0x0103, 'a'}, {0x0105, 'a'}, {0x0107, 'c'}, {0x010b, 'c'},
-        {0x010c, 'C'}, {0x010d, 'c'}, {0x0111, 'd'}, {0x0113, 'e'}, {0x0117, 'e'},
-        {0x0119, 'e'}, {0x011b, 'e'}, {0x011f, 'g'}, {0x0127, 'h'}, {0x012b, 'i'},
-        {0x012e, 'I'}, {0x012f, 'i'}, {0x0130, 'I'}, {0x0131, 'i'}, {0x013c, 'l'},
-        {0x0141, 'L'}, {0x0142, 'l'}, {0x0144, 'n'}, {0x0146, 'n'}, {0x0151, 'o'},
-        {0x0159, 'r'}, {0x015a, 'S'}, {0x015b, 's'}, {0x015e, 'S'}, {0x015f, 's'},
-        {0x0161, 's'}, {0x0163, 't'}, {0x0165, 't'}, {0x016b, 'u'}, {0x016d, 'u'},
-        {0x016f, 'u'}, {0x0173, 'u'}, {0x017c, 'z'}, {0x017d, 'Z'}, {0x017e, 'z'},
-        {0x019f, 'O'}, {0x0218, 'S'}, {0x0219, 's'}, {0x021b, 't'}, {0x0259, 'e'},
-        {0x201e, '"'}, {0xf020, ' '}, {0xf042, 'B'},
+        {0x0101, 'a'}, {0x0103, 'a'}, {0x0105, 'a'}, {0x0107, 'c'}, {0x010b, 'c'}, {0x010c, 'C'},
+        {0x010d, 'c'}, {0x0111, 'd'}, {0x0113, 'e'}, {0x0117, 'e'}, {0x0119, 'e'}, {0x011b, 'e'},
+        {0x011f, 'g'}, {0x0127, 'h'}, {0x012b, 'i'}, {0x012e, 'I'}, {0x012f, 'i'}, {0x0130, 'I'},
+        {0x0131, 'i'}, {0x013c, 'l'}, {0x0141, 'L'}, {0x0142, 'l'}, {0x0144, 'n'}, {0x0146, 'n'},
+        {0x0151, 'o'}, {0x0159, 'r'}, {0x015a, 'S'}, {0x015b, 's'}, {0x015e, 'S'}, {0x015f, 's'},
+        {0x0161, 's'}, {0x0163, 't'}, {0x0165, 't'}, {0x016b, 'u'}, {0x016d, 'u'}, {0x016f, 'u'},
+        {0x0173, 'u'}, {0x017c, 'z'}, {0x017d, 'Z'}, {0x017e, 'z'}, {0x019f, 'O'}, {0x0218, 'S'},
+        {0x0219, 's'}, {0x021b, 't'}, {0x0259, 'e'}, {0x201e, '"'}, {0xf020, ' '}, {0xf042, 'B'},
     };
     if(value == 0x03bc) value = 0xb5;
     if(value == 0x2116) value = '#';
@@ -86,7 +84,8 @@ void cept_display_line(CeptText* source, unsigned columns, char output[CEPT_LINE
     const char* word_break = NULL;
     size_t written = 0, break_at = 0;
     unsigned line_cells = 0;
-    while(cursor < end && (*cursor == ' ' || *cursor == '\t' || *cursor == '\r')) ++cursor;
+    while(cursor < end && (*cursor == ' ' || *cursor == '\t' || *cursor == '\r'))
+        ++cursor;
     while(cursor < end) {
         const char* before = cursor;
         uint32_t value = next_character(&cursor, end);
@@ -116,7 +115,8 @@ void cept_display_line(CeptText* source, unsigned columns, char output[CEPT_LINE
         written += size;
         line_cells += cells;
     }
-    while(written && output[written - 1] == ' ') --written;
+    while(written && output[written - 1] == ' ')
+        --written;
     output[written] = '\0';
     source->length -= (size_t)(cursor - source->text);
     source->text = cursor;
@@ -162,8 +162,13 @@ void cept_header(CeptHeader* header, const char* title, const char* prefix, cons
     }
 }
 
-void cept_section_footer(char output[CEPT_LINE_BYTES], bool english, bool sections,
-                         bool bands, bool notes, bool prefixes) {
+void cept_section_footer(
+    char output[CEPT_LINE_BYTES],
+    bool english,
+    bool sections,
+    bool bands,
+    bool notes,
+    bool prefixes) {
     const char* horizontal = sections ? "<>" : "";
     const char* vertical = bands ? "^v" : "";
     const char* note = "";
@@ -173,6 +178,14 @@ void cept_section_footer(char output[CEPT_LINE_BYTES], bool english, bool sectio
     const char* prefix = prefixes ? (english ? "Hold OK Prefix" : "OK lang Präfix") : "";
     const char* after_navigation = (sections || bands) && (notes || prefixes) ? " " : "";
     const char* between_actions = notes && prefixes ? (sections || bands ? " " : "  ") : "";
-    snprintf(output, CEPT_LINE_BYTES, "%s%s%s%s%s%s", horizontal, vertical, after_navigation,
-             note, between_actions, prefix);
+    snprintf(
+        output,
+        CEPT_LINE_BYTES,
+        "%s%s%s%s%s%s",
+        horizontal,
+        vertical,
+        after_navigation,
+        note,
+        between_actions,
+        prefix);
 }

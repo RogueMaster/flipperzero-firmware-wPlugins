@@ -1,4 +1,5 @@
 """Host-side interoperability test. No device or RF traffic."""
+
 import tempfile
 import os
 import subprocess
@@ -9,43 +10,58 @@ from meshtastic.protobuf import admin_pb2 as admin
 
 def frame(msg):
     b = msg.SerializeToString()
-    return bytes([148, 195]) + len(b).to_bytes(2, 'big') + b
+    return bytes([148, 195]) + len(b).to_bytes(2, "big") + b
 
 
 msg = p.FromRadio()
-setattr(msg.packet, 'from', 300)
+setattr(msg.packet, "from", 300)
 msg.packet.to = 200
 msg.packet.id = 7
 msg.packet.decoded.portnum = 1
-msg.packet.decoded.payload = b'test123'
-data = b'\x94' + frame(p.FromRadio(my_info=p.MyNodeInfo(my_node_num=200)))
-data += frame(p.FromRadio(node_info=p.NodeInfo(num=300, user=p.User(long_name='Other',short_name='OT'), channel=2)))
-for slot,role,name in [(0,1,'Main'),(3,2,'Local'),(4,2,'Old'),(4,0,''),(8,2,'Outside')]:
-    ch=p.FromRadio()
-    ch.channel.index=slot
-    ch.channel.role=role
-    ch.channel.settings.name=name
-    data+=frame(ch)
+msg.packet.decoded.payload = b"test123"
+data = b"\x94" + frame(p.FromRadio(my_info=p.MyNodeInfo(my_node_num=200)))
+data += frame(
+    p.FromRadio(
+        node_info=p.NodeInfo(
+            num=300, user=p.User(long_name="Other", short_name="OT"), channel=2
+        )
+    )
+)
+for slot, role, name in [
+    (0, 1, "Main"),
+    (3, 2, "Local"),
+    (4, 2, "Old"),
+    (4, 0, ""),
+    (8, 2, "Outside"),
+]:
+    ch = p.FromRadio()
+    ch.channel.index = slot
+    ch.channel.role = role
+    ch.channel.settings.name = name
+    data += frame(ch)
 data += frame(p.FromRadio(config_complete_id=1)) + frame(msg) * 2
 data += frame(p.FromRadio(queueStatus=p.QueueStatus(mesh_packet_id=99)))
+
+
 def receipt(src, request, code=0, dest=200):
     radio = p.FromRadio()
-    setattr(radio.packet, 'from', src)
+    setattr(radio.packet, "from", src)
     radio.packet.to = dest
     radio.packet.decoded.portnum = 5
     radio.packet.decoded.request_id = request
     radio.packet.decoded.payload = p.Routing(error_reason=code).SerializeToString()
     return frame(radio)
 
+
 events = [
-    (receipt(301, 99), 'Accepted'),
-    (receipt(300, 99, dest=201), 'Accepted'),
-    (receipt(200, 99, 5), 'NoAck'),
-    (receipt(200, 99), 'Relayed'),
-    (receipt(300, 99), 'Ack'),
-    (frame(p.FromRadio(queueStatus=p.QueueStatus(mesh_packet_id=99))), 'Ack'),
+    (receipt(301, 99), "Accepted"),
+    (receipt(300, 99, dest=201), "Accepted"),
+    (receipt(200, 99, 5), "NoAck"),
+    (receipt(200, 99), "Relayed"),
+    (receipt(300, 99), "Ack"),
+    (frame(p.FromRadio(queueStatus=p.QueueStatus(mesh_packet_id=99))), "Ack"),
 ]
-src = '''#include "mesh_proto.h"
+src = """#include "mesh_proto.h"
 #include <assert.h>
 int main(void) {
     Radio r={0};
@@ -77,25 +93,57 @@ int main(void) {
         size_t n=encode(buf,i?BROADCAST:300,123,i?0:2,s);
         fwrite(buf,1,n,stdout);
     }
-}'''
+}"""
+
+
 def inject(raw):
-    return 'for(size_t j=0;j<%d;j++) feed(&r,((uint8_t[]){%s})[j]);' % (len(raw), ','.join(map(str, raw)))
-src = src.replace('EVENTS', '\n'.join(inject(raw) + 'assert(recent(&r,1)->status==%s);' % state for raw, state in events))
-src = src.replace('RELAY_FRAME', inject(receipt(200, 100)))
-src = src.replace('REBOOT_FRAME', inject(frame(p.FromRadio(rebooted=True))))
-src = src.replace('RESYNC_FRAME', inject(frame(p.FromRadio(my_info=p.MyNodeInfo(my_node_num=200))) + frame(p.FromRadio(config_complete_id=1))))
+    return "for(size_t j=0;j<%d;j++) feed(&r,((uint8_t[]){%s})[j]);" % (
+        len(raw),
+        ",".join(map(str, raw)),
+    )
+
+
+src = src.replace(
+    "EVENTS",
+    "\n".join(
+        inject(raw) + "assert(recent(&r,1)->status==%s);" % state
+        for raw, state in events
+    ),
+)
+src = src.replace("RELAY_FRAME", inject(receipt(200, 100)))
+src = src.replace("REBOOT_FRAME", inject(frame(p.FromRadio(rebooted=True))))
+src = src.replace(
+    "RESYNC_FRAME",
+    inject(
+        frame(p.FromRadio(my_info=p.MyNodeInfo(my_node_num=200)))
+        + frame(p.FromRadio(config_complete_id=1))
+    ),
+)
 with tempfile.TemporaryDirectory() as t:
-    subprocess.run(['cc', '-I', str(Path(__file__).resolve().parent), '-x', 'c', '-', '-o', t+'/test'], input=src.encode(), check=True)
-    out = subprocess.check_output([t+'/test'], input=data)
+    subprocess.run(
+        [
+            "cc",
+            "-I",
+            str(Path(__file__).resolve().parent),
+            "-x",
+            "c",
+            "-",
+            "-o",
+            t + "/test",
+        ],
+        input=src.encode(),
+        check=True,
+    )
+    out = subprocess.check_output([t + "/test"], input=data)
     for i in range(2):
         n = out[3]
-        pkt = p.ToRadio.FromString(out[4:4+n]).packet
-        out = out[n+4:]
-        assert pkt.to == [300, 0xffffffff][i] and pkt.want_ack
-        assert pkt.id == 123 and pkt.decoded.payload == b'x'*100
+        pkt = p.ToRadio.FromString(out[4 : 4 + n]).packet
+        out = out[n + 4 :]
+        assert pkt.to == [300, 0xFFFFFFFF][i] and pkt.want_ack
+        assert pkt.id == 123 and pkt.decoded.payload == b"x" * 100
         assert pkt.channel == [2, 0][i] and pkt.decoded.portnum == 1
     assert not out
-    print('PASS')
+    print("PASS")
 
 # Read a full config burst and decode local set_config using independent protobuf bindings.
 radio = p.FromRadio()
@@ -111,10 +159,14 @@ cfg.tx_enabled = True
 cfg.channel_num = 21
 cfg.hop_limit = 3
 cfg.ignore_incoming.extend([1, 42])
-unknown = b'\xca\x0c\x64' + bytes(range(100))
+unknown = b"\xca\x0c\x64" + bytes(range(100))
 cfg.MergeFromString(unknown)
-burst = frame(p.FromRadio(my_info=p.MyNodeInfo(my_node_num=200))) + frame(radio) + frame(p.FromRadio(config_complete_id=1))
-src = '''#include "mesh_proto.h"
+burst = (
+    frame(p.FromRadio(my_info=p.MyNodeInfo(my_node_num=200)))
+    + frame(radio)
+    + frame(p.FromRadio(config_complete_id=1))
+)
+src = """#include "mesh_proto.h"
 #include <assert.h>
 int main(void) {
     Radio r={0}; uint8_t out[256]; int c;
@@ -145,16 +197,30 @@ int main(void) {
     read_lora(&r,(Slice){(uint8_t[]){8,1,117,0},4});
     assert(!r.lora_valid && !write_lora_preset(&r,out,1,0));
     read_lora(&r,(Slice){(uint8_t[193]){0},193}); assert(!r.lora_valid);
-}'''
+}"""
 with tempfile.TemporaryDirectory() as t:
-    flags = ['-fsanitize=address,undefined'] if os.getenv('SANITIZE') else []
-    subprocess.run(['cc', *flags, '-I', str(Path(__file__).resolve().parent), '-x', 'c', '-', '-o', t+'/test'], input=src.encode(), check=True)
-    out = subprocess.check_output([t+'/test'], input=burst)
+    flags = ["-fsanitize=address,undefined"] if os.getenv("SANITIZE") else []
+    subprocess.run(
+        [
+            "cc",
+            *flags,
+            "-I",
+            str(Path(__file__).resolve().parent),
+            "-x",
+            "c",
+            "-",
+            "-o",
+            t + "/test",
+        ],
+        input=src.encode(),
+        check=True,
+    )
+    out = subprocess.check_output([t + "/test"], input=burst)
     for i in range(3):
-        assert out[:2] == b'\x94\xc3'
-        n = int.from_bytes(out[2:4], 'big')
-        pkt = p.ToRadio.FromString(out[4:4+n]).packet
-        out = out[n+4:]
+        assert out[:2] == b"\x94\xc3"
+        n = int.from_bytes(out[2:4], "big")
+        pkt = p.ToRadio.FromString(out[4 : 4 + n]).packet
+        out = out[n + 4 :]
         assert pkt.to == 200 and pkt.id == 123 and pkt.decoded.portnum == 6
         result = admin.AdminMessage.FromString(pkt.decoded.payload).set_config.lora
         expected = type(cfg)()
@@ -163,13 +229,33 @@ with tempfile.TemporaryDirectory() as t:
             expected.override_frequency = 915.5
         elif i == 1:
             expected.use_preset = False
-            expected.bandwidth, expected.spread_factor, expected.coding_rate = 500, 10, 8
+            expected.bandwidth, expected.spread_factor, expected.coding_rate = (
+                500,
+                10,
+                8,
+            )
         else:
             expected.coding_rate = expected.override_frequency = 0
         assert result == expected and unknown in result.SerializeToString()
-    assert [tuple(map(int,row.split())) for row in out.splitlines()] == [
-        (250000,11,5),(125000,12,8),(250000,11,5),(250000,10,5),(250000,9,5),
-        (250000,8,5),(250000,7,5),(125000,11,8),(500000,7,5),(500000,11,8),
-        (125000,9,5),(125000,10,5),(62500,7,6),(62500,8,6),(15600,7,5),
-        (15600,8,6),(500000,9,5)]
-    print('PASS: 17 MT preset IDs, local LoRa set_config, custom, restore, Auto, unknown field retention, guards')
+    assert [tuple(map(int, row.split())) for row in out.splitlines()] == [
+        (250000, 11, 5),
+        (125000, 12, 8),
+        (250000, 11, 5),
+        (250000, 10, 5),
+        (250000, 9, 5),
+        (250000, 8, 5),
+        (250000, 7, 5),
+        (125000, 11, 8),
+        (500000, 7, 5),
+        (500000, 11, 8),
+        (125000, 9, 5),
+        (125000, 10, 5),
+        (62500, 7, 6),
+        (62500, 8, 6),
+        (15600, 7, 5),
+        (15600, 8, 6),
+        (500000, 9, 5),
+    ]
+    print(
+        "PASS: 17 MT preset IDs, local LoRa set_config, custom, restore, Auto, unknown field retention, guards"
+    )

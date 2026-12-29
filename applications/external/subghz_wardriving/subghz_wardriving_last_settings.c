@@ -1,5 +1,7 @@
 #include "subghz_wardriving_last_settings.h"
 #include "subghz_wardriving_i.h"
+#include <float_tools.h>
+#include <lib/toolbox/value_index.h>
 
 #define TAG "SubGhzWarDrivingLastSettings"
 
@@ -7,24 +9,74 @@
 #define SUBGHZ_LAST_SETTING_FILE_VERSION 3
 #define SUBGHZ_LAST_SETTINGS_PATH        APP_DATA_PATH("subghz_wardriving_last.settings")
 
-#define SUBGHZ_LAST_SETTING_FIELD_FREQUENCY           "Frequency"
-#define SUBGHZ_LAST_SETTING_FIELD_PRESET              "Preset" // AKA Modulation
-#define SUBGHZ_LAST_SETTING_FIELD_PROTOCOL_FILE_NAMES "ProtocolNames"
-#define SUBGHZ_LAST_SETTING_FIELD_HOPPING_ENABLE      "Hopping"
-#define SUBGHZ_LAST_SETTING_FIELD_IGNORE_LIST         "IgnoreList"
-#define SUBGHZ_LAST_SETTING_FIELD_FILTER              "Filter"
-#define SUBGHZ_LAST_SETTING_FIELD_RSSI_THRESHOLD      "RSSI"
-#define SUBGHZ_LAST_SETTING_FIELD_DELETE_OLD          "DelOldSignals"
+#define GPS_PROTOCOL_UNSET UINT32_MAX
 
-#define SUBGHZ_LAST_SETTING_FIELD_GPS_PROTOCOL      "GpsProtocol"
-#define SUBGHZ_LAST_SETTING_FIELD_GPS_BAUDRATE      "GpsBaudrate"
-#define SUBGHZ_LAST_SETTING_FIELD_REMOVE_DUPLICATES "RemoveDuplicates"
-#define SUBGHZ_LAST_SETTING_FIELD_REPEATER          "Repeater"
-#define SUBGHZ_LAST_SETTING_FIELD_ENABLE_SOUND      "Sound"
-#define SUBGHZ_LAST_SETTING_FIELD_AUTOSAVE          "Autosave"
-#define SUBGHZ_LAST_SETTING_FIELD_HOPPING_THRESHOLD "HoppingThreshold"
-#define SUBGHZ_LAST_SETTING_FIELD_TX_POWER          "TXPower"
-#define SUBGHZ_LAST_SETTING_FIELD_GPS_PINS          "GpsPins"
+typedef enum {
+    FieldTypeBool,
+    FieldTypeUint32,
+    FieldTypeFloat,
+} FieldType;
+
+typedef struct {
+    const char* key;
+    uint8_t type;
+    uint8_t offset;
+} Field;
+
+#define FIELD(key, name)                 \
+    {key,                                \
+     _Generic(                           \
+         ((SubGhzLastSettings*)0)->name, \
+         bool: FieldTypeBool,            \
+         uint32_t: FieldTypeUint32,      \
+         float: FieldTypeFloat),         \
+     offsetof(SubGhzLastSettings, name)}
+
+// In the order of the file. New ones go to the end
+static const Field fields[] = {
+    FIELD("Frequency", frequency),
+    FIELD("Preset", preset_index), // AKA Modulation
+    FIELD("ProtocolNames", protocol_file_names),
+    FIELD("Hopping", enable_hopping),
+    FIELD("IgnoreList", ignore_list_on),
+    FIELD("Filter", filter),
+    FIELD("RSSI", rssi),
+    FIELD("DelOldSignals", delete_old_signals),
+    FIELD("GpsBaudrate", gps_baudrate),
+    FIELD("RemoveDuplicates", remove_duplicates),
+    FIELD("Repeater", repeater_state),
+    FIELD("Sound", enable_sound),
+    FIELD("Autosave", autosave),
+    FIELD("HoppingThreshold", hopping_threshold),
+    FIELD("TXPower", tx_power),
+    FIELD("GpsProtocol", gps_protocol),
+    FIELD("GpsPins", gps_pins),
+};
+
+static bool field_read(FlipperFormat* file, const Field* field, SubGhzLastSettings* instance) {
+    void* value = (uint8_t*)instance + field->offset;
+    switch(field->type) {
+    case FieldTypeBool:
+        return flipper_format_read_bool(file, field->key, value, 1);
+    case FieldTypeUint32:
+        return flipper_format_read_uint32(file, field->key, value, 1);
+    default:
+        return flipper_format_read_float(file, field->key, value, 1);
+    }
+}
+
+static bool
+    field_write(FlipperFormat* file, const Field* field, const SubGhzLastSettings* instance) {
+    const void* value = (const uint8_t*)instance + field->offset;
+    switch(field->type) {
+    case FieldTypeBool:
+        return flipper_format_write_bool(file, field->key, value, 1);
+    case FieldTypeUint32:
+        return flipper_format_write_uint32(file, field->key, value, 1);
+    default:
+        return flipper_format_write_float(file, field->key, value, 1);
+    }
+}
 
 SubGhzLastSettings* subghz_wardriving_last_settings_alloc(void) {
     SubGhzLastSettings* instance = malloc(sizeof(SubGhzLastSettings));
@@ -43,12 +95,11 @@ void subghz_wardriving_last_settings_load(SubGhzLastSettings* instance, size_t p
     instance->frequency = SUBGHZ_LAST_SETTING_DEFAULT_FREQUENCY;
     instance->preset_index = SUBGHZ_LAST_SETTING_DEFAULT_PRESET;
 
-    // See bin_raw_value in scenes/subghz_scene_receiver_config.c
+    // See bin_raw_value in settings/subghz_wardriving_settings_config.c
     instance->filter = SubGhzProtocolFlag_Decodable;
     instance->rssi = SUBGHZ_RAW_THRESHOLD_MIN;
     instance->hopping_threshold = -90.0f;
-    instance->gps_protocol = SubGhzGpsProtocolOff;
-    instance->gps_baudrate = 0;
+    instance->gps_protocol = GPS_PROTOCOL_UNSET;
     instance->gps_pins = SubGhzGpsPinsUsart;
 
     Storage* storage = furi_record_open(RECORD_STORAGE);
@@ -66,108 +117,11 @@ void subghz_wardriving_last_settings_load(SubGhzLastSettings* instance, size_t p
                 break;
             }
 
-            if(!flipper_format_read_uint32(
-                   fff_data_file, SUBGHZ_LAST_SETTING_FIELD_FREQUENCY, &instance->frequency, 1)) {
-                flipper_format_rewind(fff_data_file);
-            }
-            if(!flipper_format_read_uint32(
-                   fff_data_file, SUBGHZ_LAST_SETTING_FIELD_PRESET, &instance->preset_index, 1)) {
-                flipper_format_rewind(fff_data_file);
-            }
-            if(!flipper_format_read_bool(
-                   fff_data_file,
-                   SUBGHZ_LAST_SETTING_FIELD_PROTOCOL_FILE_NAMES,
-                   &instance->protocol_file_names,
-                   1)) {
-                flipper_format_rewind(fff_data_file);
-            }
-            if(!flipper_format_read_bool(
-                   fff_data_file,
-                   SUBGHZ_LAST_SETTING_FIELD_HOPPING_ENABLE,
-                   &instance->enable_hopping,
-                   1)) {
-                flipper_format_rewind(fff_data_file);
-            }
-            if(!flipper_format_read_bool(
-                   fff_data_file,
-                   SUBGHZ_LAST_SETTING_FIELD_IGNORE_LIST,
-                   &instance->ignore_list_on,
-                   1)) {
-                flipper_format_rewind(fff_data_file);
-            }
-            if(!flipper_format_read_uint32(
-                   fff_data_file, SUBGHZ_LAST_SETTING_FIELD_FILTER, &instance->filter, 1)) {
-                flipper_format_rewind(fff_data_file);
-            }
-            if(!flipper_format_read_float(
-                   fff_data_file, SUBGHZ_LAST_SETTING_FIELD_RSSI_THRESHOLD, &instance->rssi, 1)) {
-                flipper_format_rewind(fff_data_file);
-            }
-            if(!flipper_format_read_bool(
-                   fff_data_file,
-                   SUBGHZ_LAST_SETTING_FIELD_DELETE_OLD,
-                   &instance->delete_old_signals,
-                   1)) {
-                flipper_format_rewind(fff_data_file);
-            }
-
-            if(!flipper_format_read_uint32(
-                   fff_data_file,
-                   SUBGHZ_LAST_SETTING_FIELD_GPS_BAUDRATE,
-                   &instance->gps_baudrate,
-                   1)) {
-                flipper_format_rewind(fff_data_file);
-            }
-            if(!flipper_format_read_bool(
-                   fff_data_file,
-                   SUBGHZ_LAST_SETTING_FIELD_REMOVE_DUPLICATES,
-                   &instance->remove_duplicates,
-                   1)) {
-                flipper_format_rewind(fff_data_file);
-            }
-            if(!flipper_format_read_uint32(
-                   fff_data_file,
-                   SUBGHZ_LAST_SETTING_FIELD_REPEATER,
-                   &instance->repeater_state,
-                   1)) {
-                flipper_format_rewind(fff_data_file);
-            }
-            if(!flipper_format_read_bool(
-                   fff_data_file,
-                   SUBGHZ_LAST_SETTING_FIELD_ENABLE_SOUND,
-                   &instance->enable_sound,
-                   1)) {
-                flipper_format_rewind(fff_data_file);
-            }
-            if(!flipper_format_read_bool(
-                   fff_data_file, SUBGHZ_LAST_SETTING_FIELD_AUTOSAVE, &instance->autosave, 1)) {
-                flipper_format_rewind(fff_data_file);
-            }
-            if(!flipper_format_read_float(
-                   fff_data_file,
-                   SUBGHZ_LAST_SETTING_FIELD_HOPPING_THRESHOLD,
-                   &instance->hopping_threshold,
-                   1)) {
-                flipper_format_rewind(fff_data_file);
-            }
-            uint32_t tx_power = 0;
-            if(!flipper_format_read_uint32(
-                   fff_data_file, SUBGHZ_LAST_SETTING_FIELD_TX_POWER, &tx_power, 1)) {
-                flipper_format_rewind(fff_data_file);
-            }
-            instance->tx_power = (uint8_t)(tx_power & 0xFF);
-            if(!flipper_format_read_uint32(
-                   fff_data_file,
-                   SUBGHZ_LAST_SETTING_FIELD_GPS_PROTOCOL,
-                   &instance->gps_protocol,
-                   1)) {
-                flipper_format_rewind(fff_data_file);
-                instance->gps_protocol = (instance->gps_baudrate != 0) ? SubGhzGpsProtocolNmea :
-                                                                         SubGhzGpsProtocolOff;
-            }
-            if(!flipper_format_read_uint32(
-                   fff_data_file, SUBGHZ_LAST_SETTING_FIELD_GPS_PINS, &instance->gps_pins, 1)) {
-                flipper_format_rewind(fff_data_file);
+            for(size_t i = 0; i < COUNT_OF(fields); i++) {
+                // A missing one has read to the end of the file
+                if(!field_read(fff_data_file, &fields[i], instance)) {
+                    flipper_format_rewind(fff_data_file);
+                }
             }
         } while(0);
     } else {
@@ -184,18 +138,28 @@ void subghz_wardriving_last_settings_load(SubGhzLastSettings* instance, size_t p
         instance->frequency = SUBGHZ_LAST_SETTING_DEFAULT_FREQUENCY;
     }
 
+    // Older versions had only the speed, and 0 stood for no GPS
+    if(instance->gps_protocol == GPS_PROTOCOL_UNSET) {
+        instance->gps_protocol = instance->gps_baudrate ? SubGhzGpsProtocolNmea :
+                                                          SubGhzGpsProtocolOff;
+    }
+    if(instance->gps_protocol >= SubGhzGpsProtocolCount) {
+        instance->gps_protocol = SubGhzGpsProtocolOff;
+    }
+    const size_t baudrate = value_index_uint32(
+        instance->gps_baudrate, subghz_gps_baudrates, SUBGHZ_GPS_BAUDRATE_COUNT);
+    if(subghz_gps_baudrates[baudrate] != instance->gps_baudrate) {
+        instance->gps_baudrate = SUBGHZ_GPS_BAUDRATE_DEFAULT;
+    }
     if(instance->gps_pins >= SubGhzGpsPinsCount) {
         instance->gps_pins = SubGhzGpsPinsUsart;
     }
+    if(instance->tx_power >= SUBGHZ_TX_POWER_COUNT) instance->tx_power = 0;
+    if(instance->repeater_state >= SubGhzRepeaterStateCount) {
+        instance->repeater_state = SubGhzRepeaterStateOff;
+    }
 
-    if(instance->gps_protocol > SubGhzGpsProtocolUbox) {
-        instance->gps_protocol = SubGhzGpsProtocolOff;
-    }
-#if !SUBGHZ_GPS_HAS_RPC
-    if(instance->gps_protocol == SubGhzGpsProtocolRpc) {
-        instance->gps_protocol = SubGhzGpsProtocolOff;
-    }
-#endif
+    if(float_is_equal(instance->rssi, 0)) instance->rssi = SUBGHZ_RAW_THRESHOLD_MIN;
 
     if(instance->preset_index > (uint32_t)preset_count - 1) {
         instance->preset_index = SUBGHZ_LAST_SETTING_DEFAULT_PRESET;
@@ -205,109 +169,23 @@ void subghz_wardriving_last_settings_load(SubGhzLastSettings* instance, size_t p
 bool subghz_wardriving_last_settings_save(SubGhzLastSettings* instance) {
     furi_assert(instance);
 
-    bool saved = false;
     Storage* storage = furi_record_open(RECORD_STORAGE);
     FlipperFormat* file = flipper_format_file_alloc(storage);
 
-    do {
-        if(FSE_OK != storage_sd_status(storage)) {
-            break;
-        }
-
-        // Open file
-        if(!flipper_format_file_open_always(file, SUBGHZ_LAST_SETTINGS_PATH)) break;
-
-        // Write header
-        if(!flipper_format_write_header_cstr(
-               file, SUBGHZ_LAST_SETTING_FILE_TYPE, SUBGHZ_LAST_SETTING_FILE_VERSION))
-            break;
-        if(!flipper_format_write_uint32(
-               file, SUBGHZ_LAST_SETTING_FIELD_FREQUENCY, &instance->frequency, 1)) {
-            break;
-        }
-        if(!flipper_format_write_uint32(
-               file, SUBGHZ_LAST_SETTING_FIELD_PRESET, &instance->preset_index, 1)) {
-            break;
-        }
-        if(!flipper_format_write_bool(
-               file,
-               SUBGHZ_LAST_SETTING_FIELD_PROTOCOL_FILE_NAMES,
-               &instance->protocol_file_names,
-               1)) {
-            break;
-        }
-        if(!flipper_format_write_bool(
-               file, SUBGHZ_LAST_SETTING_FIELD_HOPPING_ENABLE, &instance->enable_hopping, 1)) {
-            break;
-        }
-        if(!flipper_format_write_bool(
-               file, SUBGHZ_LAST_SETTING_FIELD_IGNORE_LIST, &instance->ignore_list_on, 1)) {
-            break;
-        }
-        if(!flipper_format_write_uint32(
-               file, SUBGHZ_LAST_SETTING_FIELD_FILTER, &instance->filter, 1)) {
-            break;
-        }
-        if(!flipper_format_write_float(
-               file, SUBGHZ_LAST_SETTING_FIELD_RSSI_THRESHOLD, &instance->rssi, 1)) {
-            break;
-        }
-        if(!flipper_format_write_bool(
-               file, SUBGHZ_LAST_SETTING_FIELD_DELETE_OLD, &instance->delete_old_signals, 1)) {
-            break;
-        }
-
-        if(!flipper_format_write_uint32(
-               file, SUBGHZ_LAST_SETTING_FIELD_GPS_BAUDRATE, &instance->gps_baudrate, 1)) {
-            break;
-        }
-        if(!flipper_format_write_bool(
-               file,
-               SUBGHZ_LAST_SETTING_FIELD_REMOVE_DUPLICATES,
-               &instance->remove_duplicates,
-               1)) {
-            break;
-        }
-        if(!flipper_format_write_uint32(
-               file, SUBGHZ_LAST_SETTING_FIELD_REPEATER, &instance->repeater_state, 1)) {
-            break;
-        }
-        if(!flipper_format_write_bool(
-               file, SUBGHZ_LAST_SETTING_FIELD_ENABLE_SOUND, &instance->enable_sound, 1)) {
-            break;
-        }
-        if(!flipper_format_write_bool(
-               file, SUBGHZ_LAST_SETTING_FIELD_AUTOSAVE, &instance->autosave, 1)) {
-            break;
-        }
-        if(!flipper_format_write_float(
-               file,
-               SUBGHZ_LAST_SETTING_FIELD_HOPPING_THRESHOLD,
-               &instance->hopping_threshold,
-               1)) {
-            break;
-        }
-        uint32_t tx_power = instance->tx_power;
-        if(!flipper_format_write_uint32(file, SUBGHZ_LAST_SETTING_FIELD_TX_POWER, &tx_power, 1)) {
-            break;
-        }
-        // Appended last to keep older config files compatible.
-        if(!flipper_format_write_uint32(
-               file, SUBGHZ_LAST_SETTING_FIELD_GPS_PROTOCOL, &instance->gps_protocol, 1)) {
-            break;
-        }
-        if(!flipper_format_write_uint32(
-               file, SUBGHZ_LAST_SETTING_FIELD_GPS_PINS, &instance->gps_pins, 1)) {
-            break;
-        }
-        saved = true;
-    } while(0);
+    bool saved = (storage_sd_status(storage) == FSE_OK) &&
+                 flipper_format_file_open_always(file, SUBGHZ_LAST_SETTINGS_PATH) &&
+                 flipper_format_write_header_cstr(
+                     file, SUBGHZ_LAST_SETTING_FILE_TYPE, SUBGHZ_LAST_SETTING_FILE_VERSION);
+    for(size_t i = 0; saved && (i < COUNT_OF(fields)); i++) {
+        saved = field_write(file, &fields[i], instance);
+    }
+    // Closing writes what is left, so a full card can show only here
+    if(!flipper_format_file_close(file)) saved = false;
 
     if(!saved) {
         FURI_LOG_E(TAG, "Error save file %s", SUBGHZ_LAST_SETTINGS_PATH);
     }
 
-    flipper_format_file_close(file);
     flipper_format_free(file);
     furi_record_close(RECORD_STORAGE);
 
