@@ -5,12 +5,10 @@
 
 /** SubGhzNotification state */
 typedef enum {
-    SubGhzNotificationStateStarting,
     SubGhzNotificationStateIDLE,
     SubGhzNotificationStateTx,
     SubGhzNotificationStateRx,
     SubGhzNotificationStateRxDone,
-    SubGhzNotificationStateTxWait,
 } SubGhzNotificationState;
 
 /** SubGhzTxRx state */
@@ -25,7 +23,6 @@ typedef enum {
 typedef enum {
     SubGhzHopperStateOFF,
     SubGhzHopperStateRunning,
-    SubGhzHopperStatePause,
     SubGhzHopperStateRSSITimeOut,
 } SubGhzHopperState;
 
@@ -38,62 +35,26 @@ typedef enum {
 
 /** SubGhzRadioDeviceType */
 typedef enum {
-    SubGhzRadioDeviceTypeAuto,
     SubGhzRadioDeviceTypeInternal,
     SubGhzRadioDeviceTypeExternalCC1101,
 } SubGhzRadioDeviceType;
 
 /** SubGhzRxKeyState state */
 typedef enum {
-    SubGhzRxKeyStateIDLE,
-    SubGhzRxKeyStateNoSave,
-    SubGhzRxKeyStateNeedSave,
-    SubGhzRxKeyStateBack,
+    SubGhzRxKeyStateIDLE, // the next Read starts anew
     SubGhzRxKeyStateStart,
-    SubGhzRxKeyStateAddKey,
-    SubGhzRxKeyStateExit,
-    SubGhzRxKeyStateTX,
+    SubGhzRxKeyStateTX, // the repeater sends
 } SubGhzRxKeyState;
 
-/** SubGhzLoadKeyState state */
-typedef enum {
-    SubGhzLoadKeyStateUnknown,
-    SubGhzLoadKeyStateOK,
-    SubGhzLoadKeyStateParseErr,
-    SubGhzLoadKeyStateOnlyRx,
-    SubGhzLoadKeyStateUnsuportedFreq,
-    SubGhzLoadKeyStateProtocolDescriptionErr,
-} SubGhzLoadKeyState;
-
-/** SubGhzLock */
-typedef enum {
-    SubGhzLockOff,
-    SubGhzLockOn,
-} SubGhzLock;
+#define SUBGHZ_TX_POWER_COUNT 9 // 0 reads "Preset", but sets full power
 
 typedef enum {
-    SubGhzViewIdMenu,
     SubGhzViewIdReceiver,
+    SubGhzViewIdPanel,
     SubGhzViewIdPopup,
     SubGhzViewIdTextInput,
-    SubGhzViewIdByteInput,
-    SubGhzViewIdWidget,
-    SubGhzViewIdTransmitter,
     SubGhzViewIdVariableItemList,
-
 } SubGhzViewId;
-
-/** SubGhz load type file */
-typedef enum {
-    SubGhzLoadTypeFileNoLoad,
-    SubGhzLoadTypeFileKey,
-    SubGhzLoadTypeFileRaw,
-} SubGhzLoadTypeFile;
-
-typedef enum {
-    SubGhzViewReceiverModeLive,
-    SubGhzViewReceiverModeFile,
-} SubGhzViewReceiverMode;
 
 /** SubGhz Repeater */
 typedef enum {
@@ -101,4 +62,5 @@ typedef enum {
     SubGhzRepeaterStateOn,
     SubGhzRepeaterStateOnLong,
     SubGhzRepeaterStateOnShort,
+    SubGhzRepeaterStateCount,
 } SubGhzRepeaterState;

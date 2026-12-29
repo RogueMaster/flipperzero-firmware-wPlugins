@@ -1,81 +1,32 @@
 #include "../subghz_wardriving_i.h"
-#include "../helpers/subghz_wardriving_custom_event.h"
-
-void subghz_scene_delete_callback(GuiButtonType result, InputType type, void* context) {
-    furi_assert(context);
-    SubGhz* subghz = context;
-    if((result == GuiButtonTypeRight) && (type == InputTypeShort)) {
-        view_dispatcher_send_custom_event(subghz->view_dispatcher, SubGhzCustomEventSceneDelete);
-    } else if((result == GuiButtonTypeLeft) && (type == InputTypeShort)) {
-        view_dispatcher_send_custom_event(
-            subghz->view_dispatcher, SubGhzCustomEventSceneDeleteBack);
-    }
-}
 
 void subghz_scene_delete_on_enter(void* context) {
     SubGhz* subghz = context;
+    const SubGhzRadioPreset preset = subghz_wardriving_txrx_get_preset(subghz->txrx);
 
-    FuriString* frequency_str;
-    FuriString* modulation_str;
-    FuriString* text_out;
-    FuriString* text;
-    text_out = furi_string_alloc();
-    text = furi_string_alloc();
+    SubGhzPanelModel* model = subghz_panel_open(subghz->panel, subghz_screen_delete);
+    // The protocol is all that is needed of it
+    subghz_panel_set_signal(subghz, model);
+    subghz_file_name_get(subghz, model->text, sizeof(model->text));
+    subghz_panel_set_radio(model, &preset);
+    subghz_panel_unlock(subghz->panel);
 
-    path_extract_filename(subghz->file_path, text, true);
-    furi_string_cat_printf(text_out, "\e#Delete %s?\e#\n", furi_string_get_cstr(text));
-
-    furi_string_reset(text);
-    subghz_protocol_decoder_base_get_string(
-        subghz_wardriving_txrx_get_decoder(subghz->txrx), text);
-
-    size_t dot = furi_string_search_char(text, '\r');
-    if(dot > 0) {
-        furi_string_left(text, dot);
-    }
-    furi_string_cat_printf(text_out, "%s\n", furi_string_get_cstr(text));
-
-    furi_string_free(text);
-
-    frequency_str = furi_string_alloc();
-    modulation_str = furi_string_alloc();
-    subghz_wardriving_txrx_get_frequency_and_modulation(
-        subghz->txrx, frequency_str, modulation_str, false);
-
-    furi_string_cat_printf(
-        text_out,
-        "%s %s",
-        furi_string_get_cstr(frequency_str),
-        furi_string_get_cstr(modulation_str));
-
-    widget_add_text_box_element(
-        subghz->widget, 0, 0, 128, 54, AlignCenter, AlignTop, furi_string_get_cstr(text_out), false);
-
-    furi_string_free(frequency_str);
-    furi_string_free(modulation_str);
-    furi_string_free(text_out);
-
-    widget_add_button_element(
-        subghz->widget, GuiButtonTypeRight, "Delete", subghz_scene_delete_callback, subghz);
-    widget_add_button_element(
-        subghz->widget, GuiButtonTypeLeft, "Cancel", subghz_scene_delete_callback, subghz);
-
-    view_dispatcher_switch_to_view(subghz->view_dispatcher, SubGhzViewIdWidget);
+    view_dispatcher_switch_to_view(subghz->view_dispatcher, SubGhzViewIdPanel);
 }
 
 bool subghz_scene_delete_on_event(void* context, SceneManagerEvent event) {
     SubGhz* subghz = context;
     if(event.type == SceneManagerEventTypeCustom) {
-        if(event.event == SubGhzCustomEventSceneDelete) {
-            furi_string_set(subghz->file_path_tmp, subghz->file_path);
+        if(event.event == SUBGHZ_PANEL_KEY(InputKeyRight, InputTypeShort)) {
             if(subghz_delete_file(subghz)) {
                 scene_manager_next_scene(subghz->scene_manager, SubGhzSceneDeleteSuccess);
             } else {
+                dialog_message_show_storage_error(subghz->dialogs, "Cannot delete\nfile");
                 scene_manager_search_and_switch_to_previous_scene(
                     subghz->scene_manager, SubGhzSceneStart);
             }
             return true;
-        } else if(event.event == SubGhzCustomEventSceneDeleteBack) {
+        } else if(event.event == SUBGHZ_PANEL_KEY(InputKeyLeft, InputTypeShort)) {
             return scene_manager_previous_scene(subghz->scene_manager);
         }
     }
@@ -83,6 +34,5 @@ bool subghz_scene_delete_on_event(void* context, SceneManagerEvent event) {
 }
 
 void subghz_scene_delete_on_exit(void* context) {
-    SubGhz* subghz = context;
-    widget_reset(subghz->widget);
+    UNUSED(context);
 }

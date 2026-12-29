@@ -6,11 +6,14 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define UBX_SYNC1       0xB5
-#define UBX_SYNC2       0x62
-#define UBX_NAV_CLASS   0x01
-#define UBX_NAV_PVT_ID  0x07
-#define UBX_NAV_PVT_LEN 92
+#define UBX_SYNC1         0xB5
+#define UBX_SYNC2         0x62
+#define UBX_NAV_CLASS     0x01
+#define UBX_NAV_PVT_ID    0x07
+#define UBX_NAV_PVT_LEN   92
+#define UBX_NAV_PVT_LEN_7 84 /**< u-blox 7 */
+
+#define UBX_PAYLOAD_USED 32 /**< Nothing after it is read */
 
 typedef enum {
     UboxStateSync1,
@@ -34,7 +37,7 @@ typedef struct {
     uint8_t ck_b;
     uint8_t calc_a;
     uint8_t calc_b;
-    uint8_t payload[UBX_NAV_PVT_LEN];
+    uint8_t payload[UBX_PAYLOAD_USED];
 } UboxRx;
 
 typedef struct {
@@ -44,8 +47,15 @@ typedef struct {
     uint8_t hour;
     uint8_t min;
     uint8_t sec;
+    bool time_valid; /**< validTime */
     bool valid; /**< gnssFixOK */
 } UboxPvt;
+
+typedef enum {
+    UboxRxResultNone,
+    UboxRxResultMessage, /**< Some other message is complete, so module and baud rate are right */
+    UboxRxResultPvt, /**< A NAV-PVT is complete */
+} UboxRxResult;
 
 /** Reset the parser to its initial state */
 void ubox_rx_init(UboxRx* rx);
@@ -55,7 +65,6 @@ void ubox_rx_init(UboxRx* rx);
  *
  * @param rx    Parser state
  * @param byte  Incoming byte
- * @param out   Filled with the decoded fix when a NAV-PVT frame completes
- * @return true when *out was updated with a fresh NAV-PVT
+ * @param out   Filled only with UboxRxResultPvt
  */
-bool ubox_rx_byte(UboxRx* rx, uint8_t byte, UboxPvt* out);
+UboxRxResult ubox_rx_byte(UboxRx* rx, uint8_t byte, UboxPvt* out);

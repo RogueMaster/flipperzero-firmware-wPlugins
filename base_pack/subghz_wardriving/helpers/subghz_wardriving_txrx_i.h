@@ -17,6 +17,8 @@ struct SubGhzWarDrivingTxRx {
     uint8_t hopper_timeout;
     uint8_t hopper_idx_frequency;
     bool is_database_loaded;
+    // The Bin RAW decoder got RSSI, so it may hold 10K
+    bool bin_raw_fed;
     SubGhzHopperState hopper_state;
 
     SubGhzTxRxState txrx_state;
@@ -24,19 +26,9 @@ struct SubGhzWarDrivingTxRx {
     const SubGhzDevice* radio_device;
     SubGhzRadioDeviceType radio_device_type;
 
-    SubGhzTxRxNeedSaveCallback need_save_callback;
-    void* need_save_context;
-    //TX of own fff_data, only that one may be saved back to file after TX
-    bool tx_from_internal_fff;
-
     // Kept here so the lazily (re)allocated receiver can be restored to the
     // filter/callback the app last asked for.
     SubGhzProtocolFlag filter;
     SubGhzReceiverCallback rx_callback;
     void* rx_callback_context;
-
-    bool debug_pin_state;
-
-    float latitude;
-    float longitude;
 };

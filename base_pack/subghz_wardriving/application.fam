@@ -8,8 +8,9 @@ App(
     fap_libs=["assets", "hwdrivers"],
     fap_icon="icon.png",
     fap_icon_assets="ex_icons",
-    sources=["*.c", "!helpers/subghz_wardriving_gps.c", "!helpers/minmea.c", "!helpers/ubox.c"],
-    fap_version="0.2",
+    fap_exclude_libs=["gcc"],
+    sources=["*.c*", "!settings", "!subghz_wardriving_gps.c", "!minmea.c", "!ubox.c"],
+    fap_version="0.3",
     fap_category="Sub-GHz",
 )
 
@@ -19,6 +20,21 @@ App(
     apptype=FlipperAppType.PLUGIN,
     entry_point="subghz_gps_plugin_ep",
     requires=["subghz_wardriving"],
-    sources=["helpers/subghz_wardriving_gps.c", "helpers/minmea.c", "helpers/ubox.c"],
+    sources=[
+        "helpers/subghz_wardriving_gps.c",
+        "helpers/subghz_wardriving_geo.c",
+        "helpers/minmea.c",
+        "helpers/ubox.c",
+    ],
+    fal_embedded=True,
+)
+
+App(
+    appid="subghz_plugin_settings",
+    targets=["f7"],
+    apptype=FlipperAppType.PLUGIN,
+    entry_point="subghz_settings_plugin_ep",
+    requires=["subghz_wardriving"],
+    sources=["settings/*.c"],
     fal_embedded=True,
 )
