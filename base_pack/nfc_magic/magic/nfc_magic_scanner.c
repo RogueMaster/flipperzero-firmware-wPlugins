@@ -52,7 +52,8 @@ struct NfcMagicScanner {
 
 static const NfcProtocol nfc_magic_scanner_not_magic_protocols[] = {
     NfcProtocolIso14443_3b,
-    NfcProtocolIso15693_3,
+    // NfcProtocolIso15693_3 is intentionally absent. ISO15693 (NfcV) tags are handled as
+    // magic ISO15693 candidates in nfc_magic_scanner_detect_pass().
     NfcProtocolFelica,
 };
 
@@ -140,8 +141,8 @@ static bool nfc_magic_scanner_detect_gen4(NfcMagicScanner* instance) {
     return false;
 }
 
-static bool nfc_magic_scanner_detect_mf_classic(Nfc* nfc) {
-    NfcPoller* poller = nfc_poller_alloc(nfc, NfcProtocolMfClassic);
+static bool nfc_magic_scanner_detect_protocol(Nfc* nfc, NfcProtocol protocol) {
+    NfcPoller* poller = nfc_poller_alloc(nfc, protocol);
     bool detected = nfc_poller_detect(poller);
     nfc_poller_free(poller);
     return detected;
@@ -193,10 +194,7 @@ static void nfc_magic_scanner_load_mfc_probe_keys(
 
 static bool nfc_magic_scanner_detect_not_magic(Nfc* nfc) {
     for(size_t i = 0; i < COUNT_OF(nfc_magic_scanner_not_magic_protocols); i++) {
-        NfcPoller* poller = nfc_poller_alloc(nfc, nfc_magic_scanner_not_magic_protocols[i]);
-        bool detected = nfc_poller_detect(poller);
-        nfc_poller_free(poller);
-        if(detected) {
+        if(nfc_magic_scanner_detect_protocol(nfc, nfc_magic_scanner_not_magic_protocols[i])) {
             return true;
         }
     }
@@ -215,6 +213,16 @@ static bool nfc_magic_scanner_detect_pass(NfcMagicScanner* instance, NfcMagicPro
     // mistaken for a Gen2 CUID or a blank Ultralight.
     if(nfc_magic_scanner_detect_gen4(instance)) {
         *protocol = NfcMagicProtocolGen4;
+        return true;
+    }
+
+    // ISO15693 (NfcV) is a different RF technology from ISO14443-3A, so it gets its own activation
+    // probe and does not depend on the identity read above. There is no reliable non-destructive
+    // backdoor probe for a magic ISO15693 tag, so any that activates is treated as a *candidate* --
+    // magic-ness is proven at write time via a UID read-back. This mirrors how a generic MIFARE
+    // Classic is reported as an unconfirmed candidate.
+    if(nfc_magic_scanner_detect_protocol(instance->nfc, NfcProtocolIso15693_3)) {
+        *protocol = NfcMagicProtocolIso15693;
         return true;
     }
 
@@ -260,7 +268,7 @@ static bool nfc_magic_scanner_detect_pass(NfcMagicScanner* instance, NfcMagicPro
             *protocol = NfcMagicProtocolGen2;
             return true;
         }
-        if(nfc_magic_scanner_detect_mf_classic(instance->nfc)) {
+        if(nfc_magic_scanner_detect_protocol(instance->nfc, NfcProtocolMfClassic)) {
             *protocol = NfcMagicProtocolClassic;
             return true;
         }
@@ -304,7 +312,8 @@ static int32_t nfc_magic_scanner_worker(void* context) {
             break;
         }
 
-        // Non-ISO14443-3A cards (ISO14443-3B / ISO15693 / FeliCa) are simply not magic.
+        // Remaining non-ISO14443-3A cards (ISO14443-3B / FeliCa) are simply not magic.
+        // (ISO15693 is handled separately as a magic candidate, above.)
         if(nfc_magic_scanner_detect_not_magic(instance->nfc)) {
             NfcMagicScannerEvent event = {
                 .type = NfcMagicScannerEventTypeDetectedNotMagic,
