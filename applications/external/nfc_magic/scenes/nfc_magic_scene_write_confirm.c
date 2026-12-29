@@ -22,8 +22,8 @@ void nfc_magic_scene_write_confirm_on_enter(void* context) {
     const bool iso15693_write_uid = iso15693 &&
                                     instance->iso15693_mode == NfcMagicIso15693ModeWriteUid;
 
-    // Write UID is the one variant whose body is computed rather than constant. The widget takes a copy
-    // of the string it is given, so this is freed before the view switch.
+    // ISO15693 Write UID is the one variant whose body is computed rather than constant. The widget
+    // takes a copy of the string it is given, so this is freed before the view switch.
     FuriString* uid_str = furi_string_alloc();
 
     const char* title = instance->uscuid_ul_is_wipe_mode ? "Wipe card?" : "Risky operation";
@@ -64,15 +64,14 @@ void nfc_magic_scene_write_confirm_on_enter(void* context) {
         // `_r` is u8g2's restricted set, ASCII 32-127, so there is no warning GLYPH to use: the
         // smallest icon, Warning_30x23, is two text lines tall and 30 of the 128px wide. Hence "!".
         //
-        // Hard line breaks: elements_text_box wraps on its own, and left to itself it split "including"
-        // mid-word.
+        // Hard line breaks: elements_text_box wraps on its own, but still splits a word that holds a \e#
+        // marker.
         //
         // THREE lines is the budget, and that part IS fixed -- the font advances 11px regardless of
-        // glyph, so they land at y=13/24/35 and a fourth reaches the button box at rows 52-63.
-        // text_height is 38 for the same reason: at the default 54 the box runs to y=67, past the
-        // screen, so an over-long string would draw UNDER the button instead of clipping.
+        // glyph, so they land at y=13/24/35, and a fourth is squeezed against them at height 38. At the
+        // default 54 the box runs to y=67, past the screen, so it would draw UNDER the button instead.
         //
-        // Set HERE, not from is_wipe: a USCUID-UL wipe is an Ultralight operation, so an ISO15693
+        // Not shared with the USCUID-UL wipe below: that one is an Ultralight operation, so an ISO15693
         // generation qualifier says nothing about the card in hand.
         title = "Wipe? (gen1/gen2 only)";
         text_height = 38;

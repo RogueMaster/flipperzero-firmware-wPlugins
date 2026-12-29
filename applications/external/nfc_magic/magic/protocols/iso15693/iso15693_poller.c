@@ -21,7 +21,7 @@
 // destructive on a non-magic tag -- only as an explicit user opt-in after gen2 leaves the UID
 // unchanged.
 //
-// Used only by the gen2 sequence (see iso15693_poller_build_gen2_frame), and LITERALLY rather than
+// Used only by the gen2 sequence (see iso15693_poller_send_gen2_frame), and LITERALLY rather than
 // through iso15693_poller_write_flags(): with OPTION set a gen2 card applies the write and answers
 // nothing -- on all four cards measured, two of which do not want the flag for ordinary writes.
 #define ISO15693_MAGIC_FLAGS (0x02U) // high data rate, unaddressed (ISO15_REQ_DATARATE_HIGH)
@@ -103,10 +103,10 @@
 // registers, that makes "how far past the claim does the sweep run" a question -- see the reach rule
 // at the wiped == 0 branch.
 //
-// STILL INFERENCE: what 0x3E and 0x3F actually do. proxmark sends them first and names neither, and
-// doc/magic_cards_notes.md's ISO15693-magic section is a TODO, so "unlock" and "arms" are our reading.
-// The names UNLOCK and COMMIT, wherever this app uses them, are speculation about what those two
-// blocks do. Neither has been observed to accept a write on a gen1 card, in any form. Where 62/63 are
+// STILL INFERENCE: what 0x3E and 0x3F actually do. proxmark sends them first, calls both unlock blocks
+// and says they accept the unlock values once and refuse later writes (doc/magic_cards_notes.md). Our
+// UNLOCK and COMMIT name the same two; "arms" is our reading. We have only seen them refuse: neither
+// has been observed to accept a write on a gen1 card, in any form. Where 62/63 are
 // memory the frames are ordinary writes, and the one gen3 card tested took them as data. Five gen1
 // cards took the write to 56 with neither sent before it -- across all three chips, two of them as a
 // session's first frame -- but their histories are unknown, so that says nothing about a card that
@@ -154,10 +154,6 @@ static bool iso15693_poller_is_uid_block(uint16_t block) {
     return block == ISO15693_MAGIC_BLK_UID_7654 || block == ISO15693_MAGIC_BLK_UID_3210;
 }
 
-// Standard ISO15693 identity writes -- see iso15693_poller_write_identity for what they are for.
-#define ISO15693_MAGIC_CMD_WRITE_AFI   (0x27U) // ISO15693 WRITE AFI
-#define ISO15693_MAGIC_CMD_WRITE_DSFID (0x29U) // ISO15693 WRITE DSFID
-
 // gen2: magic write command (0xE0) with a 0x09 subcommand and a block reference; 4 data
 // bytes each. Frame layout: 02 E0 09 <ref> d0 d1 d2 d3 (+CRC).
 #define ISO15693_MAGIC_CMD_WRITE_V2     (0xE0U) // ISO15693_MAGIC_WRITE
@@ -175,11 +171,9 @@ static bool iso15693_poller_is_uid_block(uint16_t block) {
 // Sized to the SDK's own ISO15693_3_POLLER_MAX_BUFFER_SIZE, not to the 1-4 bytes a conforming tag
 // answers these frames with. iso15693_3_poller_send_frame ends in
 // bit_buffer_copy(caller_rx, instance->rx_buffer), and bit_buffer_copy enforces capacity with a
-// furi_check -- a halt, not an error return. Every in-firmware caller passes instance->rx_buffer
-// as the destination as well, so copy's `buf == other` short-circuit fires first and that check
-// is dead for them; the raw-frame senders below are the first callers to hand it a foreign
-// buffer, which makes it live. At 32 a CRC-valid 33-62 byte answer would halt the Flipper, and
-// non-conforming tags are what this app exists to talk to.
+// furi_check -- a halt, not an error return. A caller passing its own destination, as the
+// senders below do, needs one at least as large as the SDK's. At 32 a CRC-valid 33-62 byte answer
+// would halt the Flipper, and non-conforming tags are what this app exists to talk to.
 #define ISO15693_POLLER_BUF_SIZE (64U)
 
 // ISO15693 Get System Info stores (block size - 1) in a 5-bit field, so a block is at most 32 bytes.
@@ -190,23 +184,19 @@ static bool iso15693_poller_is_uid_block(uint16_t block) {
 // activation, so this is roughly a 4 second timeout plus each attempt's own airtime.
 #define ISO15693_POLLER_MAX_ACTIVATION_ERRORS (40U)
 
-// ...except after the wipe's power-cycle, where most of that budget buys nothing. That wait has no
-// "user hasn't presented the card yet" phase to sit through -- the card was in the field a moment ago
-// -- and the sweep already has a result to report, so the only question is whether the card comes back
-// to be checked. Spending the full budget there freezes the popup for four seconds on the common case
-// of the user lifting the card the instant the wipe finishes.
-//
-// Not cut to the minimum, though: giving up early on a card that IS coming back skips the UID check on
-// precisely the card it exists for. A slow wait costs seconds, a short one costs the check. ~1.5s is
-// well past what a present card needs while staying under "the app has hung". If a bench wipe logs
-// "card did not return after the field reset" with the card still on the case back, raise this.
-#define ISO15693_POLLER_WIPE_VERIFY_ACTIVATIONS (15U)
-
-// The verify read-back runs right after an RF field power-cycle, so retry the inventory a few times:
-// a card that is momentarily slow to answer must not be misreported as removed (a false CardLost on
-// an otherwise-successful write).
+// Retry an inventory a few times: a card that is momentarily slow to answer must not be misreported as
+// removed.
 #define ISO15693_POLLER_VERIFY_ATTEMPTS (3U)
 #define ISO15693_POLLER_VERIFY_RETRY_MS (5U)
+
+// How long a verify state waits for a card that does not answer after the field power-cycle: this many
+// polls, this far apart, so about 1.5 s. The write has already happened by then, so giving up early
+// reports a card as removed when its UID was just written, or skips the UID check after a wipe.
+//
+// It has to be counted here. The SDK poller stays Activated across NfcCommandReset, so after the first
+// activation every callback is Ready, card or no card, and no activation error can arrive.
+#define ISO15693_POLLER_VERIFY_POLLS   (15U)
+#define ISO15693_POLLER_VERIFY_POLL_MS (100U)
 
 // Retry a failed WRITE BLOCK this many times -- either block pass -- before treating the block as
 // genuinely unwritable. Retrying rides out a transient RF error; what a block that fails every
@@ -220,8 +210,9 @@ static bool iso15693_poller_is_uid_block(uint16_t block) {
 // This is a hard safety bound, not a tuning knob. The block loops below run to completion inside a
 // single poller callback on the Nfc worker thread, and a progress event ends up in
 // view_dispatcher_send_custom_event, which blocks with FuriWaitForever on a queue of
-// VIEW_DISPATCHER_QUEUE_LEN (16) entries. A Back press during a write puts the GUI thread inside
-// nfc_poller_stop -> furi_thread_join waiting for this very worker, so it stops draining that queue.
+// VIEW_DISPATCHER_QUEUE_LEN (16) entries. A Back handled just before CardDetected puts the GUI thread
+// inside nfc_poller_stop -> furi_thread_join waiting for this very worker, so it stops draining that
+// queue.
 // Emit more events than the queue can hold and the worker blocks forever, the join never returns,
 // and the device hangs with the write popup on screen.
 //
@@ -282,9 +273,10 @@ static bool iso15693_poller_is_uid_block(uint16_t block) {
 // Not the true worst case: one re-probe of the trailing run follows it, is not deadline-checked (it
 // would have to abandon the run half-classified), and is bounded by the run length.
 //
-// BOTH passes use this, and the shared name is deliberate: the value has to be defensible for the
-// more expensive of the two. Neither dominates. The wipe's extra costs RELATIVE TO THE CLONE are
-// driven by absences -- a card-present inventory every ISO15693_POLLER_WIPE_ABSENT_RUN of them,
+// The sweep, the clone pass and the survey that follows a clone each get this budget of their own, so a
+// clone can swallow Back for up to twice it. The shared name is deliberate: the value has to be
+// defensible for the more expensive of the two passes. Neither dominates. The wipe's extra costs
+// RELATIVE TO THE CLONE are driven by absences -- a card-present inventory every ISO15693_POLLER_WIPE_ABSENT_RUN of them,
 // and a re-probe of a tripped run -- so on the very card this bound exists for, which accumulates
 // none, the two cost the same. The clone pays more only when the source's block size exceeds the
 // target's.
@@ -338,7 +330,6 @@ typedef enum {
 
 struct Iso15693Poller {
     NfcPoller* poller;
-    Iso15693_3Data* data; // last read result (Info mode), kept for the info scene after poller free
     Iso15693PollerMode mode;
     uint8_t target_uid[ISO15693_3_UID_SIZE];
     uint8_t original_uid[ISO15693_3_UID_SIZE]; // UID before the write, to gate the gen1 fallback
@@ -349,16 +340,18 @@ struct Iso15693Poller {
     // Set once, by a tag answering error 0x03 to a write, and then carried for the rest of the run.
     // See ISO15693_POLLER_OPTION_FLAG for why it is not decided from the UID.
     bool write_option;
-    // The addressed WRITE BLOCK frame and the response it gets. Owned for the poller's whole life
-    // rather than allocated per block: the clone pass sends up to 256 of these in one loop.
+    // The frame being sent and the response it gets, shared by the block, AFI/DSFID and gen2 writes.
+    // Owned for the poller's whole life rather than allocated per frame: the clone pass sends up to
+    // 256 blocks in one loop.
     BitBuffer* frame_tx;
     BitBuffer* frame_rx;
     Iso15693WriteState write_state;
     // This run is the opt-in gen1 attempt, entered from the "not gen2 magic" screen: Start sends the
     // gen1 sequence instead of the gen2 one, and VerifyGen1 rather than VerifyGen2 does the checking.
     bool attempt_gen1;
-    uint32_t activation_errors; // consecutive activation failures (no card) -> timeout
-    Iso15693_3Data* clone_source; // kept apart from `data` so start_internal's reset cannot wipe it
+    uint32_t activation_errors; // failures to activate a first card -> timeout
+    uint32_t verify_misses; // polls the current verify state has gone unanswered
+    Iso15693_3Data* clone_source; // our own copy, so it outlives the caller's for the async write
     // Everything from here down to `callback` is this run's reporting state, and get_result copies
     // it into an Iso15693PollerResult one assignment per field -- except where a field notes that it
     // does not. THAT function is the mapping, and iso15693_poller.h owns what each
@@ -378,8 +371,9 @@ struct Iso15693Poller {
     bool clone_used_gen1;
     bool clone_gen1_blocks_skipped;
     bool clone_gen1_data_lost;
-    // A frame went to 56/57 on the gen2 path, so the identity is re-read before the run reports -- see
-    // Iso15693WriteStateVerifyClone.
+    // A frame went to 56/57 on a wipe or on the gen2 path of a clone. It sends a clone to
+    // Iso15693WriteStateVerifyClone. A wipe's re-read does not depend on it: there it only decides
+    // whether a lost card's Details says the UID is unknown.
     bool clone_uid_recheck;
     // The survey's results, copied out by get_result; the result struct says what each one means.
     bool clone_residue_found;
@@ -427,11 +421,15 @@ struct Iso15693Poller {
     // outcome of that screen. Setting it at the send also covers the two paths that return from
     // Start before it -- a Write-UID asking for the card's own UID, and an empty clone source.
     bool gen1_attempted;
+    bool uid_sent;
     bool uid_unverifiable;
     bool uid_changed; // set only from a positive observation -- see Iso15693WriteStateVerifyWipe
     Iso15693PollerCallback callback;
     void* context;
     bool running;
+    // Set by iso15693_poller_stop, on the GUI thread, and read on the worker before the first frame of
+    // a run. See the check in iso15693_poller_nfc_callback.
+    volatile bool stop_requested;
 };
 
 // gen2 frame: 02 E0 09 <ref> d0 d1 d2 d3 (+CRC).
@@ -447,53 +445,53 @@ struct Iso15693Poller {
 // SO A BYSTANDER THAT IS ITSELF A GEN2 MAGIC CARD TAKES THESE FRAMES and nothing here prevents it.
 // Narrower than an unaddressed standard write, which any writable tag in the field takes, and not
 // zero.
-static void iso15693_poller_build_gen2_frame(
-    BitBuffer* tx,
+static void iso15693_poller_send_gen2_frame(
+    Iso15693Poller* instance,
+    Iso15693_3Poller* iso_poller,
     uint8_t ref,
     uint8_t d0,
     uint8_t d1,
     uint8_t d2,
     uint8_t d3) {
-    bit_buffer_reset(tx);
-    bit_buffer_append_byte(tx, ISO15693_MAGIC_FLAGS);
-    bit_buffer_append_byte(tx, ISO15693_MAGIC_CMD_WRITE_V2);
-    bit_buffer_append_byte(tx, ISO15693_MAGIC_V2_SUB);
-    bit_buffer_append_byte(tx, ref);
-    bit_buffer_append_byte(tx, d0);
-    bit_buffer_append_byte(tx, d1);
-    bit_buffer_append_byte(tx, d2);
-    bit_buffer_append_byte(tx, d3);
+    const uint8_t frame[] = {
+        ISO15693_MAGIC_FLAGS,
+        ISO15693_MAGIC_CMD_WRITE_V2,
+        ISO15693_MAGIC_V2_SUB,
+        ref,
+        d0,
+        d1,
+        d2,
+        d3,
+    };
+    bit_buffer_copy_bytes(instance->frame_tx, frame, sizeof(frame));
+    iso15693_3_poller_send_frame(
+        iso_poller, instance->frame_tx, instance->frame_rx, ISO15693_3_FDT_WRITE_POLL_FC);
 }
 
 // The gen2 CFG block also programs what the card *reports* for system-info geometry / IC ref. For a
 // clone these are the source's values (so the copy advertises the same chip identity); otherwise the
 // fixed magic defaults.
 static void iso15693_poller_send_backdoor_uid_gen2(
+    Iso15693Poller* instance,
     Iso15693_3Poller* iso_poller,
     const uint8_t* uid,
     uint8_t cfg_maxblock,
     uint8_t cfg_blocksize,
     uint8_t cfg_icref) {
-    BitBuffer* tx = bit_buffer_alloc(ISO15693_POLLER_BUF_SIZE);
-    BitBuffer* rx = bit_buffer_alloc(ISO15693_POLLER_BUF_SIZE);
-
-    iso15693_poller_build_gen2_frame(
-        tx, ISO15693_MAGIC_V2_BLK_CFG, cfg_maxblock, cfg_blocksize, cfg_icref, 0x00);
-    iso15693_3_poller_send_frame(iso_poller, tx, rx, ISO15693_3_FDT_WRITE_POLL_FC);
-
-    iso15693_poller_build_gen2_frame(tx, ISO15693_MAGIC_V2_BLK_CFG2, 0x00, 0x00, 0x00, 0x00);
-    iso15693_3_poller_send_frame(iso_poller, tx, rx, ISO15693_3_FDT_WRITE_POLL_FC);
-
-    iso15693_poller_build_gen2_frame(
-        tx, ISO15693_MAGIC_V2_BLK_UID_7654, uid[7], uid[6], uid[5], uid[4]);
-    iso15693_3_poller_send_frame(iso_poller, tx, rx, ISO15693_3_FDT_WRITE_POLL_FC);
-
-    iso15693_poller_build_gen2_frame(
-        tx, ISO15693_MAGIC_V2_BLK_UID_3210, uid[3], uid[2], uid[1], uid[0]);
-    iso15693_3_poller_send_frame(iso_poller, tx, rx, ISO15693_3_FDT_WRITE_POLL_FC);
-
-    bit_buffer_free(tx);
-    bit_buffer_free(rx);
+    iso15693_poller_send_gen2_frame(
+        instance,
+        iso_poller,
+        ISO15693_MAGIC_V2_BLK_CFG,
+        cfg_maxblock,
+        cfg_blocksize,
+        cfg_icref,
+        0x00);
+    iso15693_poller_send_gen2_frame(
+        instance, iso_poller, ISO15693_MAGIC_V2_BLK_CFG2, 0x00, 0x00, 0x00, 0x00);
+    iso15693_poller_send_gen2_frame(
+        instance, iso_poller, ISO15693_MAGIC_V2_BLK_UID_7654, uid[7], uid[6], uid[5], uid[4]);
+    iso15693_poller_send_gen2_frame(
+        instance, iso_poller, ISO15693_MAGIC_V2_BLK_UID_3210, uid[3], uid[2], uid[1], uid[0]);
 }
 
 // Did the tag refuse because the OPTION flag was clear, rather than for any of the other reasons a
@@ -589,11 +587,11 @@ static void
         attempt++) {
         if(!dsfid_ok) {
             iso15693_poller_send_identity_frame(
-                instance, iso_poller, ISO15693_MAGIC_CMD_WRITE_DSFID, sys->dsfid);
+                instance, iso_poller, ISO15693_3_CMD_WRITE_DSFID, sys->dsfid);
         }
         if(!afi_ok) {
             iso15693_poller_send_identity_frame(
-                instance, iso_poller, ISO15693_MAGIC_CMD_WRITE_AFI, sys->afi);
+                instance, iso_poller, ISO15693_3_CMD_WRITE_AFI, sys->afi);
         }
 
         Iso15693_3SystemInfo readback = {0};
@@ -1139,6 +1137,7 @@ static void iso15693_poller_finish_conversion(
     // Nothing on screen says the identity was disturbed and put back, deliberately. What the user
     // needs is what the CARD is, and the run now reports exactly as a gen1 clone of this file would.
     // The rest is how we got here.
+    instance->gen1_attempted = true;
     iso15693_poller_send_backdoor_uid_gen1(instance, iso_poller, instance->target_uid);
     // The sequence re-addresses itself after block 56; this takes the other half, which block 57 has
     // just written. Unconditional rather than an inventory here: the run reached here BECAUSE the UID
@@ -1146,6 +1145,26 @@ static void iso15693_poller_finish_conversion(
     // question: one lost frame is enough to leave the file's bytes in the UID, so the identity is
     // read back after the pass; see Iso15693WriteStateVerifyClone.
     memcpy(instance->address_uid, instance->target_uid, ISO15693_3_UID_SIZE);
+}
+
+// Does any block this pass recorded as failed answer a read now? The per-block probe asks once, right
+// after the write that failed, so a dropout that spans both files a real block as absent. At the end of
+// the file that is exactly the shape of the card's capacity.
+static bool iso15693_poller_any_failed_block_answers(
+    const Iso15693Poller* instance,
+    Iso15693_3Poller* iso_poller,
+    uint16_t source_count,
+    uint8_t block_size) {
+    for(uint16_t block = 0; block < source_count; block++) {
+        if(!(instance->clone_failed_bitmap[block / 8] & (1u << (block % 8)))) continue;
+        uint8_t probe[ISO15693_MAX_BLOCK_SIZE] = {0};
+        if(iso15693_3_poller_read_block(iso_poller, probe, (uint8_t)block, block_size) ==
+           Iso15693_3ErrorNone) {
+            FURI_LOG_W(TAG, "clone: block %u answers now -- not the card's edge", block);
+            return true;
+        }
+    }
+    return false;
 }
 
 // Clone mode: write every data block from the source image with the standard ISO15693 WRITE BLOCK.
@@ -1261,12 +1280,13 @@ static bool iso15693_poller_write_source_blocks(
     const uint32_t pass_budget = furi_ms_to_ticks(ISO15693_POLLER_PASS_MAX_MS);
     uint16_t block = 0;
     for(; block < source_count; block++) {
+        // Before the clock, so a pass with only these left to go is finished rather than cut.
+        if(skipping && iso15693_poller_is_backdoor_block(block)) {
+            continue; // gen1 owns these; the gen1 UID sequence already wrote them
+        }
         if(iso15693_poller_cut_pass_if_expired(instance, pass_start, pass_budget, block)) {
             FURI_LOG_W(TAG, "clone: time limit reached at block %u of %u", block, source_count);
             break;
-        }
-        if(skipping && iso15693_poller_is_backdoor_block(block)) {
-            continue; // gen1 owns these; the gen1 UID sequence already wrote them
         }
         // Before the write, so a clean run reports progress too -- the success path below continues
         // straight to the next block.
@@ -1419,8 +1439,13 @@ static bool iso15693_poller_write_source_blocks(
     // only a transient; over-claiming gives a verdict about the user's hardware the pass never
     // finished testing. A longer budget for the clone alone would close it, at the cost of more
     // seconds swallowing Back -- #253.
-    const bool failures_are_top_tail = any_failure && wrote_any && !wrote_above_failure &&
-                                       !any_failure_answered && !instance->pass_truncated;
+    //
+    // The re-read comes last: only a run that passes everything else is worth reading again, now that
+    // the card is known to be answering.
+    const bool failures_are_top_tail =
+        any_failure && wrote_any && !wrote_above_failure && !any_failure_answered &&
+        !instance->pass_truncated &&
+        !iso15693_poller_any_failed_block_answers(instance, iso_poller, source_count, block_size);
     if(failures_are_top_tail) {
         instance->clone_capacity_confirmed = true;
     } else if(instance->clone_over_capacity > 0) {
@@ -1466,8 +1491,8 @@ static void iso15693_poller_wipe_note_present(
 
 // The wipe's block sweep. Its contract is iso15693_poller_start_wipe's, and the bound it runs to is
 // ISO15693_POLLER_WIPE_MAX_BLOCKS, with the hardware measurement behind it. Decided HERE:
-// We attempt every block rather than pre-skipping the target's locked ones: a magic card often ignores
-// its own lock bits and accepts the write. Each refused write is then classified by a FRESH read-back
+// We attempt every block rather than pre-skipping the target's locked ones: a magic card may ignore
+// its own lock bits and accept the write. Each refused write is then classified by a FRESH read-back
 // (not the copy taken at activation -- see below), which answers a question the write cannot:
 //   read OK, block non-zero -> write-protected and still holding data. A real failure; the wipe's
 //                              promise wasn't kept there. Counted, and named in the bitmap.
@@ -1489,8 +1514,23 @@ static uint16_t iso15693_poller_wipe_blocks(
     Iso15693_3Poller* iso_poller,
     bool* card_lost) {
     const Iso15693_3Data* target = nfc_poller_get_data(instance->poller);
-    const uint16_t advertised = iso15693_3_get_block_count(target);
-    const uint8_t block_size = iso15693_3_get_block_size(target);
+    uint16_t advertised = iso15693_3_get_block_count(target);
+    uint8_t block_size = iso15693_3_get_block_size(target);
+
+    // Activation asks for the geometry once and passes a lost answer off as success, so ask again before
+    // taking "no blocks" from the card.
+    for(uint32_t attempt = 0;
+        attempt < ISO15693_POLLER_VERIFY_ATTEMPTS && (advertised == 0 || block_size == 0);
+        attempt++) {
+        Iso15693_3SystemInfo info = {0};
+        if(iso15693_3_poller_get_system_info(iso_poller, &info) == Iso15693_3ErrorNone &&
+           (info.flags & ISO15693_3_SYSINFO_FLAG_MEMORY)) {
+            advertised = info.block_count;
+            block_size = info.block_size;
+        } else {
+            furi_delay_ms(ISO15693_POLLER_VERIFY_RETRY_MS);
+        }
+    }
 
     instance->wipe_advertised = advertised;
     instance->clone_failed_count = 0;
@@ -1499,7 +1539,10 @@ static uint16_t iso15693_poller_wipe_blocks(
 
     // No usable geometry to start from: report nothing wiped rather than sweeping a card that has told
     // us it has no blocks (and block_size is what the zero-write needs).
-    if(advertised == 0 || block_size == 0) return 0;
+    if(advertised == 0 || block_size == 0) {
+        *card_lost = !iso15693_poller_card_still_present(iso_poller);
+        return 0;
+    }
 
     // The advertised count, as a LIVE denominator for the progress popup: the scene reads blocks_total
     // on every WriteProgress event, so leaving it 0 until the sweep ends renders "Wiping 33 / 0" for the
@@ -1532,7 +1575,7 @@ static uint16_t iso15693_poller_wipe_blocks(
     //
     // So the order is left alone, matching proxmark's `hf 15 wipe`, and what ships is the reporting:
     // Iso15693WriteStateVerifyWipe re-reads the UID after the sweep. Its field power-cycle is not what
-    // makes the change visible -- that is immediate -- it just gives a clean re-activation to read
+    // makes the change visible -- that is immediate -- it just gives a freshly powered card to read
     // from. This reports a silent identity change; it does not prevent it.
     bool any_present = false; // has any block answered at all?
     uint16_t highest_present = 0; // top block proven to exist -> the reported total
@@ -1570,6 +1613,7 @@ static uint16_t iso15693_poller_wipe_blocks(
         // false "wouldn't clear" AND leaves a block unwiped that a second attempt would have cleared.
         const Iso15693_3Error error =
             iso15693_poller_write_block_retried(instance, iso_poller, zeros, (uint8_t)block, size);
+        if(iso15693_poller_is_uid_block(block)) instance->clone_uid_recheck = true;
 
         if(error == Iso15693_3ErrorNone) {
             // Took the zero-write, so it exists and is now clear. Anything absent below it therefore
@@ -1733,8 +1777,9 @@ static uint16_t iso15693_poller_wipe_blocks(
     // That is NOT what makes an unread cache entry read as empty -- that is pvPortMalloc's memset,
     // cited at the read-back note. The keep branch leans on both and neither implies the other.
     //
-    // No i < advertised guard: block_held_data range-checks against the same object, so the two say the
-    // same thing and one of them would drift.
+    // No i < advertised guard: block_held_data range-checks against the activation copy, whose count is
+    // the claim. The exception is a claim that came from the retry at the top: the copy is then empty,
+    // nothing in the run can be proven, and all of it drops.
     for(uint16_t i = block - absent_run; i < block; i++) {
         if(iso15693_poller_block_held_data(target, i, size)) {
             // Proven present, so it also has to count toward the measured total -- otherwise
@@ -1853,6 +1898,15 @@ static Iso15693_3Error
     return error;
 }
 
+// A verify state's read-back went unanswered. True while the card is still worth waiting for, having
+// waited one poll: the caller returns NfcCommandContinue, which runs the same state again with the
+// field left on.
+static bool iso15693_poller_wait_for_card(Iso15693Poller* instance) {
+    if(++instance->verify_misses >= ISO15693_POLLER_VERIFY_POLLS) return false;
+    furi_delay_ms(ISO15693_POLLER_VERIFY_POLL_MS);
+    return true;
+}
+
 // Is the card still in the field? Used by the write loops to tell a mid-loop removal (every remaining
 // block fails) from the card's real capacity ending there -- the two are indistinguishable from the
 // write results alone. Uses the same retried inventory as the UID verify, so a momentary miss isn't
@@ -1877,6 +1931,17 @@ static void iso15693_poller_finish_progress(Iso15693Poller* instance) {
         instance, instance->pass_truncated ? instance->clone_blocks_done : total, total);
 }
 
+// The wipe's own UID check got no answer, but the sweep may already know: after a write to 56/57 it
+// re-reads the UID to stay addressed to the card, and a move seen there is as much an observation as
+// one made after the power-cycle. address_uid is the last UID the sweep took as the card's; if the
+// read after block 57 was missed it holds only the half block 56 moved, hence "Last read" on screen.
+static void iso15693_poller_note_wipe_moved_uid(Iso15693Poller* instance) {
+    if(!instance->uid_moved_by_write) return;
+    instance->uid_verified = true;
+    instance->uid_changed = true;
+    memcpy(instance->uid_readback, instance->address_uid, ISO15693_3_UID_SIZE);
+}
+
 // The tail both UID verifies share, once the UID has read back as the target, so a change to the
 // gen2 arm reaches the gen1 one.
 //
@@ -1890,6 +1955,7 @@ static NfcCommand iso15693_poller_finish_write(
     // the data pass is talking to -- not the one Start addressed, which a gen2 or gen1 UID write has
     // just replaced.
     memcpy(instance->address_uid, instance->target_uid, ISO15693_3_UID_SIZE);
+    instance->verify_misses = 0; // that verify is over; VerifyClone counts its own
     if(instance->mode == Iso15693PollerModeClone) {
         iso15693_poller_write_identity(instance, iso_poller);
         if(!iso15693_poller_write_source_blocks(instance, iso_poller, skip_backdoor)) {
@@ -1925,12 +1991,13 @@ static NfcCommand
         memcpy(instance->address_uid, presented->uid, ISO15693_3_UID_SIZE);
 
         // Wipe zeros the card's own blocks and sends no UID command, so it's a single pass with no
-        // backdoor write or field reset.
+        // backdoor write. The field reset comes after it, for the UID check.
         if(instance->mode == Iso15693PollerModeWipe) {
             bool card_lost = false;
             const uint16_t wiped = iso15693_poller_wipe_blocks(instance, iso_poller, &card_lost);
             if(card_lost) {
                 // The card left mid-wipe: don't blame it for blocks that never got the chance.
+                iso15693_poller_note_wipe_moved_uid(instance);
                 iso15693_poller_report(instance, Iso15693PollerEventCardLost);
                 return NfcCommandStop;
             }
@@ -2031,6 +2098,7 @@ static NfcCommand
             // backdoor registers, not all its data.
             // Set at the send, since the flag means these frames went out -- see gen1_attempted.
             instance->gen1_attempted = true;
+            instance->uid_sent = true;
             iso15693_poller_send_backdoor_uid_gen1(instance, iso_poller, instance->target_uid);
             instance->write_state = Iso15693WriteStateVerifyGen1;
             return NfcCommandReset;
@@ -2063,14 +2131,16 @@ static NfcCommand
             if(sys->flags & ISO15693_3_SYSINFO_FLAG_IC_REF) cfg_icref = sys->ic_ref;
         }
 
+        instance->uid_sent = true;
         iso15693_poller_send_backdoor_uid_gen2(
-            iso_poller, instance->target_uid, cfg_maxblock, cfg_blocksize, cfg_icref);
+            instance, iso_poller, instance->target_uid, cfg_maxblock, cfg_blocksize, cfg_icref);
         instance->write_state = Iso15693WriteStateVerifyGen2;
         return NfcCommandReset;
     }
 
     case Iso15693WriteStateVerifyGen2: {
         if(iso15693_poller_verify_inventory(iso_poller, readback) != Iso15693_3ErrorNone) {
+            if(iso15693_poller_wait_for_card(instance)) return NfcCommandContinue;
             iso15693_poller_report(instance, Iso15693PollerEventCardLost);
             return NfcCommandStop;
         }
@@ -2119,16 +2189,17 @@ static NfcCommand
         // iso15693_poller.h gives for the gen2 and gen1 UID verifies. It is a separate state
         // rather than an inline read because the sweep has just written to 56/57, and on a gen1 card
         // that IS a UID write -- so this is precisely the card the check exists for, and it should
-        // read from a cleanly re-activated tag rather than mid-sequence.
+        // read from a freshly powered tag rather than mid-sequence.
         //
         // uid_changed is set only from a positive observation, and the cost of that rule is here: a
         // card bricked so thoroughly that it no longer inventories goes unreported. Lifting the card
         // the instant a wipe finishes is something users do on every protocol, so taking silence as
         // failure would raise a false error there to catch a card already unreachable by any means.
-        // A card that never comes back from the reset is the same case; see the activation-error path in
-        // iso15693_poller_nfc_callback.
+        // A card that never comes back from the reset is the same case.
         if(iso15693_poller_verify_inventory(iso_poller, readback) != Iso15693_3ErrorNone) {
+            if(iso15693_poller_wait_for_card(instance)) return NfcCommandContinue;
             FURI_LOG_W(TAG, "wipe: card did not answer the UID read-back");
+            iso15693_poller_note_wipe_moved_uid(instance);
         } else {
             instance->uid_verified = true;
             if(memcmp(readback, instance->original_uid, ISO15693_3_UID_SIZE) != 0) {
@@ -2143,6 +2214,7 @@ static NfcCommand
 
     case Iso15693WriteStateVerifyGen1: {
         if(iso15693_poller_verify_inventory(iso_poller, readback) != Iso15693_3ErrorNone) {
+            if(iso15693_poller_wait_for_card(instance)) return NfcCommandContinue;
             iso15693_poller_report(instance, Iso15693PollerEventCardLost);
             return NfcCommandStop;
         }
@@ -2182,9 +2254,10 @@ static NfcCommand
         // the UID cannot have moved. On gen1 silicon they are the UID, and whether the run noticed
         // rests on an inventory that can miss, or be answered by a second tag in the field (#251),
         // and on a repair whose frames each go out once. So before anything is reported, the identity
-        // is read back from a cleanly re-activated card: the target is the only answer under which
+        // is read back from a freshly powered card: the target is the only answer under which
         // the run's own report is true.
         if(iso15693_poller_verify_inventory(iso_poller, readback) != Iso15693_3ErrorNone) {
+            if(iso15693_poller_wait_for_card(instance)) return NfcCommandContinue;
             // Nothing confirmed, so nothing to report but the lost card. clone_uid_recheck still
             // stands, and it is what tells that screen the UID was never read back.
             iso15693_poller_report(instance, Iso15693PollerEventCardLost);
@@ -2220,23 +2293,11 @@ static NfcCommand iso15693_poller_nfc_callback(NfcGenericEvent event, void* cont
 
     Iso15693_3PollerEvent* iso_event = event.event_data;
 
-    // Activation error => no card in the field (or removed). Retry a bounded number of times so the
-    // popup can't hang forever, then report CardLost.
+    // Activation error => no card in the field yet. Retry a bounded number of times so the popup can't
+    // hang forever, then report CardLost. Only the first activation can fail; a card that leaves later
+    // is found by the passes and the verify states -- see ISO15693_POLLER_VERIFY_POLLS.
     if(iso_event->type == Iso15693_3PollerEventTypeError) {
-        const bool verifying_wipe = (instance->write_state == Iso15693WriteStateVerifyWipe);
-        const uint32_t budget = verifying_wipe ? ISO15693_POLLER_WIPE_VERIFY_ACTIVATIONS :
-                                                 ISO15693_POLLER_MAX_ACTIVATION_ERRORS;
-        if(++instance->activation_errors >= budget) {
-            if(verifying_wipe) {
-                // The wipe already ran; only its UID check is outstanding, and that check reports
-                // nothing unless it POSITIVELY observes a different UID (see VerifyWipe). A card that
-                // doesn't come back from the power-cycle is the same non-observation as an inventory
-                // that fails, so report the wipe rather than throwing its result away for a card the
-                // user has most likely just picked up.
-                FURI_LOG_W(TAG, "wipe: card did not return after the field reset");
-                iso15693_poller_report(instance, iso15693_poller_success_or_partial(instance));
-                return NfcCommandStop;
-            }
+        if(++instance->activation_errors >= ISO15693_POLLER_MAX_ACTIVATION_ERRORS) {
             iso15693_poller_report(instance, Iso15693PollerEventCardLost);
             return NfcCommandStop;
         }
@@ -2247,12 +2308,8 @@ static NfcCommand iso15693_poller_nfc_callback(NfcGenericEvent event, void* cont
         return NfcCommandContinue;
     }
 
-    instance->activation_errors = 0;
-
     if(instance->mode == Iso15693PollerModeInfo) {
-        // The poller filled Iso15693_3Data (UID + system info) during activation.
-        const Iso15693_3Data* poller_data = nfc_poller_get_data(instance->poller);
-        iso15693_3_copy(instance->data, poller_data);
+        // Activation has already read the card; iso15693_poller_get_data hands that read out.
         iso15693_poller_report(instance, Iso15693PollerEventSuccess);
         return NfcCommandStop;
     }
@@ -2263,6 +2320,11 @@ static NfcCommand iso15693_poller_nfc_callback(NfcGenericEvent event, void* cont
     // No Info-mode test needed: Info returns unconditionally above, which is what guarantees the
     // "Not sent in Info mode" half of CardDetected's contract.
     if(instance->write_state == Iso15693WriteStateStart) {
+        // Back still leaves while no card has been reported, and nfc_poller_stop looks at its own stop
+        // request only after this callback returns. Activation reads the whole card before the first
+        // Ready, so a Back pressed meanwhile would otherwise run the entire Start step -- a wipe's
+        // whole sweep, or a UID write with no data behind it -- with nobody left to report it to.
+        if(instance->stop_requested) return NfcCommandStop;
         iso15693_poller_report(instance, Iso15693PollerEventCardDetected);
     }
 
@@ -2273,7 +2335,6 @@ static NfcCommand iso15693_poller_nfc_callback(NfcGenericEvent event, void* cont
 Iso15693Poller* iso15693_poller_alloc(Nfc* nfc) {
     Iso15693Poller* instance = malloc(sizeof(Iso15693Poller));
     instance->poller = nfc_poller_alloc(nfc, NfcProtocolIso15693_3);
-    instance->data = iso15693_3_alloc();
     instance->clone_source = iso15693_3_alloc();
     instance->frame_tx = bit_buffer_alloc(ISO15693_POLLER_BUF_SIZE);
     instance->frame_rx = bit_buffer_alloc(ISO15693_POLLER_BUF_SIZE);
@@ -2299,7 +2360,6 @@ void iso15693_poller_free(Iso15693Poller* instance) {
         iso15693_poller_stop(instance);
     }
     nfc_poller_free(instance->poller);
-    iso15693_3_free(instance->data);
     iso15693_3_free(instance->clone_source);
     bit_buffer_free(instance->frame_tx);
     bit_buffer_free(instance->frame_rx);
@@ -2323,6 +2383,7 @@ static void iso15693_poller_start_internal(
     instance->context = context;
     instance->write_state = Iso15693WriteStateStart;
     instance->activation_errors = 0;
+    instance->verify_misses = 0;
     instance->clone_blocks_total = 0;
     instance->clone_failed_count = 0;
     instance->clone_over_capacity = 0;
@@ -2354,6 +2415,7 @@ static void iso15693_poller_start_internal(
     instance->clone_dsfid_failed = false;
     instance->uid_unexpected = false;
     instance->gen1_attempted = false; // set at the send site in write_step, not here
+    instance->uid_sent = false; // likewise
     instance->uid_unverifiable = false;
     instance->uid_changed = false;
     memset(instance->uid_readback, 0, sizeof(instance->uid_readback));
@@ -2361,7 +2423,7 @@ static void iso15693_poller_start_internal(
     memset(instance->address_uid, 0, sizeof(instance->address_uid));
     instance->write_option = false; // re-asked on every run, since the card may be a different one
     memset(instance->clone_failed_bitmap, 0, sizeof(instance->clone_failed_bitmap));
-    iso15693_3_reset(instance->data);
+    instance->stop_requested = false;
     instance->running = true;
     nfc_poller_start(instance->poller, iso15693_poller_nfc_callback, instance);
 }
@@ -2468,6 +2530,7 @@ void iso15693_poller_get_result(Iso15693Poller* instance, Iso15693PollerResult* 
     result->uid_unexpected = instance->uid_unexpected;
     memcpy(result->uid_readback, instance->uid_readback, sizeof(result->uid_readback));
     result->gen1_attempted = instance->gen1_attempted;
+    result->uid_sent = instance->uid_sent;
     result->uid_unverifiable = instance->uid_unverifiable;
     result->uid_changed = instance->uid_changed;
 }
@@ -2494,6 +2557,7 @@ bool iso15693_poller_source_uses_gen1_blocks(const Iso15693_3Data* source) {
 void iso15693_poller_stop(Iso15693Poller* instance) {
     furi_assert(instance);
     if(instance->running) {
+        instance->stop_requested = true; // before the join, which waits for the callback to see it
         nfc_poller_stop(instance->poller);
         instance->running = false;
     }
@@ -2501,5 +2565,5 @@ void iso15693_poller_stop(Iso15693Poller* instance) {
 
 const Iso15693_3Data* iso15693_poller_get_data(Iso15693Poller* instance) {
     furi_assert(instance);
-    return instance->data;
+    return nfc_poller_get_data(instance->poller);
 }

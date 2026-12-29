@@ -1,5 +1,6 @@
 #include "../nfc_magic_app_i.h"
 #include "nfc_magic_scene_partial_details_common.h"
+#include "../magic/protocols/iso15693/iso15693_info.h"
 
 // The per-block "which blocks didn't write/clear" list for an ISO15693 partial clone/wipe, reached
 // via "Details" on the partial summary -- mirrors the Gen2 / USCUID-UL partial-details screens.
@@ -78,7 +79,7 @@ void nfc_magic_scene_iso15693_partial_details_on_enter(void* context) {
     // so on an uncut run scanning the whole bitmap prints only real failures, each at its true
     // index.
     nfc_magic_partial_details_append_indices(
-        message, instance->iso15693_result.failed_bitmap, list_upto, 0);
+        message, instance->iso15693_result.failed_bitmap, list_upto);
     // Separate the caveats from whatever precedes them, but don't open with a blank line when there is
     // no block list above (the notes-only case).
     if(instance->iso15693_result.pass_truncated && !card_lost) {
@@ -138,7 +139,16 @@ void nfc_magic_scene_iso15693_partial_details_on_enter(void* context) {
             "\nRetrying may get further, but the limit is a time budget rather than a position: if it "
             "stops at the same block, the card is too slow to finish in one pass rather than refusing.");
     }
-    if(wipe_mode && !instance->iso15693_result.uid_verified) {
+    if(card_lost && instance->iso15693_result.uid_changed) {
+        // The UID-changed screen names the UID itself; a lost card gets the card-removed screen, which
+        // has no room for it.
+        nfc_magic_scene_iso15693_partial_details_begin_note(message);
+        furi_string_cat_str(message, "The wipe changed the card's UID. It last answered as:\n");
+        iso15693_info_cat_uid(
+            message, instance->iso15693_result.uid_readback, Iso15693UidFormatGrouped);
+    }
+    if(wipe_mode && instance->iso15693_result.uid_recheck &&
+       !instance->iso15693_result.uid_verified) {
         // Six wipe reason codes are reachable and this route covers the ones that need it: WipeComplete
         // states it inline. NothingWiped is the one wipe reason with no route here, and there
         // uid_verified is false BY CONSTRUCTION -- see the wiped == 0 short-circuit in write_step,
@@ -146,7 +156,8 @@ void nfc_magic_scene_iso15693_partial_details_on_enter(void* context) {
         //
         // The wording is chosen by route. A CardLost wipe never entered the verify state, so "did not
         // answer after the field reset" would name a reset that never happened; the other reasons got
-        // there and were met with silence. VerifyWipe does not downgrade to CardLost on that silence,
+        // there and were met with silence. A wipe that never wrote to 56/57 gets no note, since nothing
+        // else can move a UID. VerifyWipe does not downgrade to CardLost on that silence,
         // it logs and falls through, which is why the second wording belongs to them.
         nfc_magic_scene_iso15693_partial_details_begin_note(message);
         furi_string_cat_str(
@@ -157,9 +168,9 @@ void nfc_magic_scene_iso15693_partial_details_on_enter(void* context) {
                         "whether the wipe changed the card's UID is unknown.");
     }
     if(!wipe_mode && card_lost && instance->iso15693_result.uid_recheck) {
-        // The clone's counterpart, on the one route that leaves its re-read unanswered -- has_details
-        // in the write-fail scene says why a CardLost with uid_recheck is that route. uid_recheck alone
-        // is not enough: it stays set on the Success, Partial and Fail that an answer produces.
+        // The clone's counterpart. On a lost clone, uid_recheck means the UID was never read back -- see
+        // that field in iso15693_poller.h. uid_recheck alone is not enough: it stays set on the Success,
+        // Partial and Fail that an answer produces.
         nfc_magic_scene_iso15693_partial_details_begin_note(message);
         furi_string_cat_str(
             message,

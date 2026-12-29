@@ -6,10 +6,9 @@
 // has been written to the card yet, so declining leaves it untouched; accepting re-runs the write in
 // gen1 mode (NfcMagicSceneWrite reads iso15693_force_gen1 and iso15693_mode on enter).
 //
-// Reached from two flows, distinguished by this scene's state (NfcMagicIso15693Gen1OptinSource): a
-// clone, which goes on to write every data block, and a bare Write-UID, which writes only the four
-// gen1 registers. They consent to different things, so the body text differs; both resume in the
-// same write scene.
+// Reached from two flows, distinguished by iso15693_mode: a clone, which goes on to write every data
+// block, and a bare Write-UID, which writes only the four gen1 registers. They consent to different
+// things, so the body text differs; both resume in the same write scene.
 static void nfc_magic_scene_iso15693_gen1_optin_button_callback(
     GuiButtonType result,
     InputType type,
@@ -27,9 +26,7 @@ void nfc_magic_scene_iso15693_gen1_optin_on_enter(void* context) {
     widget_add_string_element(
         widget, 3, 0, AlignLeft, AlignTop, FontPrimary, "Not gen2 magic card");
 
-    const bool from_write_uid =
-        scene_manager_get_scene_state(instance->scene_manager, NfcMagicSceneIso15693Gen1Optin) ==
-        NfcMagicIso15693Gen1OptinFromWriteUid;
+    const bool from_write_uid = (instance->iso15693_mode == NfcMagicIso15693ModeWriteUid);
 
     FuriString* body = furi_string_alloc();
     // NEITHER body says how well gen1 is validated, and that is deliberate -- do not add it. What

@@ -86,10 +86,12 @@ void iso15693_poller_start(
     void* context);
 
 // Magic UID write (gen2 attempt). `uid` is ISO15693_3_UID_SIZE bytes, MSB-first (uid[0] must be 0xE0).
-// Writes ONLY the gen2 backdoor sequence -- a harmless custom command on a non-magic tag. Before
+// Writes ONLY the gen2 backdoor sequence -- a harmless custom command on a non-magic tag. On a gen2
+// card that sequence also programs what the card REPORTS, so a card that said anything else goes back
+// to the fixed 64 blocks x 4 bytes, IC reference 8B; its data is untouched. Before
 // the read-back it power-cycles the field, like proxmark's switch_off + getUID. There is no
 // power-up latch on the gen1 chips tested (see ISO15693_MAGIC_BLK_UNLOCK in the .c); it is kept
-// anyway because it re-activates the card for a clean read, and a gen2 UID lives in a register
+// anyway because it restarts the card for a clean read, and a gen2 UID lives in a register
 // space never tested for a latch.
 // Emits CardDetected, then Success (the read-back inventory returns the requested UID), Fail,
 // CardLost, or NotGen2 -- the last offering the destructive gen1 retry via
@@ -111,9 +113,9 @@ void iso15693_poller_start_write_uid(
 // caller's consent text need cover only the card in hand. A Write-UID has no payload to follow, so a
 // verified UID is a clean Success.
 // Emits CardDetected, then Success, Fail (the gen1 UID didn't take) or CardLost. The sequence goes out
-// before anything is verified, so a Fail still carries gen1_attempted -- see that field for what the
-// caller then owes the user. Hardware-validated across three chips -- ISO15693_MAGIC_BLK_UNLOCK in
-// the .c says what that does and does not cover.
+// before anything is verified, so a Fail still carries gen1_attempted -- except uid_unverifiable, which
+// sends nothing. See that field for what the caller then owes the user. Hardware-validated across three
+// chips -- ISO15693_MAGIC_BLK_UNLOCK in the .c says what that does and does not cover.
 void iso15693_poller_start_write_uid_gen1(
     Iso15693Poller* instance,
     const uint8_t* uid,
@@ -138,8 +140,8 @@ void iso15693_poller_start_clone(
 // therefore reports Partial; one that reaches them with nothing there, or ends before block 56, loses
 // nothing there. A card that cannot do gen1 loses at most those four blocks. Emits CardDetected, then
 // Success, Partial, Fail (the gen1 UID didn't take, the source had no data blocks, or every data
-// block was rejected -- gen1_attempted separates the first, since those four blocks are gone either
-// way) or CardLost. Hardware-validated as above.
+// block was rejected -- gen1_attempted without used_gen1 is the first, and those four blocks may be
+// gone either way) or CardLost. Hardware-validated as above.
 void iso15693_poller_start_clone_gen1(
     Iso15693Poller* instance,
     const Iso15693_3Data* source,
@@ -164,7 +166,8 @@ typedef struct {
     // the claim. The gen2 CFG frame programs this number, which is why the two differing is
     // information rather than an error: a card cloned from a smaller source advertises less than it
     // still holds and serves reads for, and a card that over-claims -- from the factory, or cloned from
-    // a larger source -- advertises more. 0 for a clone.
+    // a larger source -- advertises more. 0 for a clone, and for a wipe
+    // whose card never reported its geometry, which sent nothing.
     uint16_t blocks_advertised;
     // The run stopped on its wall-clock bound (ISO15693_POLLER_PASS_MAX_MS) rather than at its natural
     // end, so its range is a cut and no report may pass that range off as a finding about the card.
@@ -194,14 +197,16 @@ typedef struct {
     //     stuck at 10, cut_block 150 -- a gap of 140.
     // Either way, any string naming where the run stopped has to read this, not blocks_total.
     uint16_t cut_block;
-    // Wipe only: the post-power-cycle UID check reached an answer. When false it did not run -- the card
-    // did not come back, or did not answer the inventory -- so uid_changed being false is the absence of
-    // an observation rather than a clean result, and a caller reporting success should say so.
+    // Wipe only: the UID was read back after the sweep -- by the check after the power-cycle, or, where
+    // that got no answer, by the sweep itself if it saw the UID move. When false, uid_changed being
+    // false is the absence of an observation rather than a clean result, and a caller reporting success
+    // should say so.
     bool uid_verified;
-    // Clone only: the data pass sent a frame to block 56 or 57, which on a gen1 card IS the UID, so the
-    // run re-reads the UID before it reports. Every answer to that re-read ends the run as Success,
-    // Partial or Fail, so on CardLost this means it never answered -- the card left mid-pass or at the
-    // re-read -- and whether the card still answers to the target is unknown.
+    // The run sent a data write to block 56 or 57, which on a gen1 card IS the UID. (A gen1 clone skips
+    // those blocks and leaves this false.) A clone then re-reads the UID before it reports, and every
+    // answer ends the run as Success, Partial or Fail, so on CardLost this means the re-read never
+    // answered and whether the card still answers to the target is unknown. On a wipe lost mid-sweep,
+    // uid_verified says whether the UID was seen.
     bool uid_recheck;
     // Blocks that failed and count as a real problem: they held source data (lost), or were empty
     // failures that weren't a clean top-of-card tail. -> Partial. In wipe mode this is every block the
@@ -289,12 +294,14 @@ typedef struct {
     // ordinary tag. Set immediately before those frames go out, so a run that never activated a
     // card cannot claim them.
     bool gen1_attempted;
+    // This run sent a UID write, gen2 or gen1, so on CardLost the card may already answer to the target.
+    bool uid_sent;
     // Fail, Write UID only: the requested UID is the one the card already has, so nothing was written.
     // A read-back against a UID the card already carries is passed by any tag, magic or not, so a
     // Success there would be unearned -- the run stops instead of claiming one.
     bool uid_unverifiable;
-    // Partial, wipe only: the UID read back after the wipe is not the one the card presented
-    // before it, so the wipe moved the card's identity. uid_readback holds the UID it now answers
+    // Partial or CardLost, wipe only: the UID read back is not the one the card presented before the
+    // wipe, so the wipe moved the card's identity. uid_readback holds the UID it now answers
     // to. Only ever set from a positive observation of a different UID -- an inventory that fails
     // outright is logged and ignored, since it cannot be told from the card being lifted the
     // moment the wipe finished.
@@ -306,8 +313,9 @@ typedef struct {
     bool uid_changed;
 } Iso15693PollerResult;
 
-// Fill `result` with the outcome of the last clone or wipe. Valid once a terminal event has been
-// reported; the poller resets every field at the start of each run.
+// Fill `result` with the state of the last write-mode run. Callable on any event: the running counts are
+// live from the first WriteProgress, and the outcome is final at the terminal event. The poller resets
+// every field at the start of each run.
 void iso15693_poller_get_result(Iso15693Poller* instance, Iso15693PollerResult* result);
 
 // True if the source stores real data in one of the gen1 registers, which a gen1 fallback would

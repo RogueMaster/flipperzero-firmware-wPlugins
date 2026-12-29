@@ -9,7 +9,7 @@ void nfc_magic_scene_uscuid_ul_partial_details_on_enter(void* context) {
 
     FuriString* message = furi_string_alloc();
     nfc_magic_partial_details_append_indices(
-        message, instance->write_failed_bitmap, instance->write_progress_total, 0);
+        message, instance->write_failed_bitmap, instance->write_progress_total);
 
     widget_add_text_scroll_element(widget, 0, 13, 128, 51, furi_string_get_cstr(message));
     furi_string_free(message);

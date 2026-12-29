@@ -135,7 +135,6 @@ This software is for experimental purposes only and is not meant for any illegal
 - [Fix `loader close` rebooting the Flipper, leaving hardware on or losing a setting in LF RFID, Infrared, Remote Analyzer, Sub-GHz, Sub-GHz Remote, GPIO, iButton, T5577, SIM800 and Bluetooth Remote; `scene_manager_stop()` now empties the scene stack, so apps can also call it after `view_dispatcher_run()` (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1290)
 - Updated: [CK42X Passvault v0.6 (By lordbuffcloud)](https://github.com/lordbuffcloud/flipper-ck42x-passvault)
 - UL Apps: [Group 12 hardware test apps under GPIO/Testers](https://github.com/xMasterX/all-the-plugins/commit/80ad6c2f4636abfdea643e8ac443b38f99a66874)
-- Updated: [NFC Magic v2.4 (By gornekich)](https://github.com/flipperdevices/flipperzero-firmware/pull/1966)
 - Added: [Laser Rangefinder v1.0 (By mtoolstec)](https://github.com/mtoolstec/fz-laser-rangefinder) `Req: ZB-LM1A`
 - Sub-GHz: [Fix CAME TWEE emulation sending extra cycles on button hold (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/0e469a6054e0c721d765260d649330354bfb7a81)
 - Sub-GHz: [Fix Nero Radio 56-bit static encoder timings (`4800` baud `208/416 us`, `6 ms` gap, `6` repeats) (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/0e469a6054e0c721d765260d649330354bfb7a81)
@@ -416,6 +415,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - RPC: [Add companion GPS, TCP/UDP, HTTP and WebSocket APIs (By apfxtech)](https://github.com/DarkFlippers/unleashed-firmware/pull/1013) with [callback cleanup (By jeje77131)](https://github.com/DarkFlippers/unleashed-firmware/pull/1241) - API 88.45
 - Updated: [Nearby Files v1.8 adds companion GPS over RPC alongside UART GPS (By Stichoza)](https://github.com/xMasterX/all-the-plugins/tree/dev/base_pack/nearby_files)
 - Added: [RPC GPS v3.0 (By ezod, xMasterX & apfxtech)](https://github.com/xMasterX/all-the-plugins/tree/dev/non_catalog_apps/gps_rpc)
+- Updated: [NFC Magic v2.5 (By gornekich)](https://github.com/flipperdevices/flipperzero-firmware/pull/1966)
 
 <a name="release"></a>
 
@@ -1288,7 +1288,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [NFC Fuzzer v1.0 (By barkandbite)](https://github.com/barkandbite/flipper_suite) | `NFC` |
 | [NFC Keyboard v1.0 (By Patrick762)](https://github.com/Patrick762/flipper-nfc-keyboard) | `NFC` |
 | [NFC Login v1.1.3 (By Play2BReal)](https://github.com/Play2BReal/NFC-Login) | `NFC` |
-| [NFC Magic v2.4 (By gornekich)](https://github.com/flipperdevices/flipperzero-firmware/pull/1966) - Rewritable NFC tag tools | `NFC` |
+| [NFC Magic v2.5 (By gornekich)](https://github.com/flipperdevices/flipperzero-firmware/pull/1966) - Rewritable NFC tag tools | `NFC` |
 | [NFC Maker v2.1 (by WillyJL)](https://github.com/RogueMaster/flipperzero-firmware-wPlugins/commit/343cb39d08f60b75b537e1a31100707935cf6e9d) | `NFC` |
 | [NFC Playlist v3.5 (By acegoal07)](https://github.com/acegoal07/FlipperZero_NFC_Playlist/tree/main) | `NFC` |
 | [NFC QR Presenter v1.1 (By RogerF5-Security)](https://github.com/RogerF5-Security/NFC_QR_Presenter) | `NFC` |

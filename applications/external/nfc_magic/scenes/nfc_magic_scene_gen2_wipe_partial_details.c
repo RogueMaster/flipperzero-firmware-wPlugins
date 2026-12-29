@@ -16,7 +16,7 @@ void nfc_magic_scene_gen2_wipe_partial_details_on_enter(void* context) {
 
     FuriString* message = furi_string_alloc();
     nfc_magic_partial_details_append_indices(
-        message, instance->gen2_partial_failed_bitmap, instance->gen2_partial_blocks_total, 0);
+        message, instance->gen2_partial_failed_bitmap, instance->gen2_partial_blocks_total);
 
     widget_add_text_scroll_element(widget, 0, 13, 128, 51, furi_string_get_cstr(message));
     furi_string_free(message);

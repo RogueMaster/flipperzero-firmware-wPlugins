@@ -2,6 +2,11 @@
 #include "../magic/protocols/iso15693/iso15693_poller.h"
 #include "../magic/protocols/iso15693/iso15693_info.h"
 
+// The most card data the block list shows. The scrolling text keeps a separate string for every line on
+// screen, so a card reporting 256 blocks of 32 bytes would need an estimated 100 KB or more and halt
+// the Flipper with "out of memory". This much is every block of any card with 4-byte blocks.
+#define ISO15693_INFO_MAX_DATA_BYTES (1024U)
+
 void nfc_magic_scene_iso15693_info_on_enter(void* context) {
     NfcMagicApp* instance = context;
     widget_reset(instance->widget);
@@ -46,14 +51,15 @@ void nfc_magic_scene_iso15693_info_on_enter(void* context) {
         furi_string_cat_printf(temp_str, "IC ref: %02X\n", sys_info->ic_ref);
     }
 
-    // Full memory contents, read during activation (the view scrolls, so listing every block is
-    // fine). "*" after a row marks a locked block. Only shown when the card reported its geometry.
+    // Memory contents, read during activation. "*" after a row marks a locked block. Only shown when the
+    // card reported its geometry.
     if((sys_info->flags & ISO15693_3_SYSINFO_FLAG_MEMORY) &&
        iso15693_3_get_block_count(iso_data) > 0) {
         const uint16_t block_count = iso15693_3_get_block_count(iso_data);
         const uint8_t block_size = iso15693_3_get_block_size(iso_data);
+        const uint16_t shown = MIN(block_count, ISO15693_INFO_MAX_DATA_BYTES / block_size);
         furi_string_cat_printf(temp_str, "Blocks (%u x %u):\n", block_count, block_size);
-        for(uint16_t block = 0; block < block_count; ++block) {
+        for(uint16_t block = 0; block < shown; ++block) {
             const uint8_t* block_data = iso15693_3_get_block_data(iso_data, block);
             furi_string_cat_printf(temp_str, "%02u:", block);
             for(uint8_t i = 0; i < block_size; ++i) {
@@ -63,6 +69,9 @@ void nfc_magic_scene_iso15693_info_on_enter(void* context) {
                 furi_string_cat_str(temp_str, " *");
             }
             furi_string_push_back(temp_str, '\n');
+        }
+        if(shown < block_count) {
+            furi_string_cat_printf(temp_str, "First %u blocks shown.\n", shown);
         }
     }
 

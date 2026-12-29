@@ -10,14 +10,8 @@ static void nfc_magic_scene_iso15693_write_input_callback(void* context) {
 void nfc_magic_scene_iso15693_write_input_on_enter(void* context) {
     NfcMagicApp* instance = context;
 
-    // Seed the editor with the card's current UID if it has already been read (via "Info"),
-    // otherwise start from a valid E0-prefixed template.
-    memcpy(instance->iso15693_target_uid, instance->iso15693_data->uid, ISO15693_3_UID_SIZE);
-    if(instance->iso15693_target_uid[0] != 0xE0) {
-        memset(instance->iso15693_target_uid, 0, ISO15693_3_UID_SIZE);
-        instance->iso15693_target_uid[0] = 0xE0;
-    }
-
+    // Edited in place, starting from what the menu put there, so Back from the confirm screen returns to
+    // the bytes that were typed.
     ByteInput* byte_input = instance->byte_input;
     byte_input_set_header_text(byte_input, "Enter UID (starts with E0)");
     byte_input_set_result_callback(
