@@ -290,6 +290,8 @@ int get_calypso_subnode_offset(
                 return count_offset;
             }
         }
+
+        return count_offset;
     }
     return 0;
 }
