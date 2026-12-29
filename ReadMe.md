@@ -382,6 +382,7 @@ The Flipper and its community wouldn't be as rich as it is without your contribu
 | FDX-B Maker | ![RFID Badge] | [by snowsign](https://github.com/snowsign/fdxb-maker) | | [![Author Badge]](https://lab.flipper.net/apps/fdxb_maker) |
 | RFID Metal Detector | ![RFID Badge] | [by hnsvrdmn](https://github.com/hnsvrdmn/flipper-rfid-metal-detector)  |  | ![None Badge] |
 | KyberWrite | ![RFID Badge] | [by Spandox](https://github.com/spandox2/KyberWrite) | Read/write Disney Galaxy's Edge lightsaber kyber crystals (EM4x05) | ![None Badge] |
+| **Paxton Scribe** | ![RFID Badge] | [by @mishamyte](https://github.com/DarkFlippers/paxton-scribe) | Read Paxton Net2 and Switch2 fobs, save them and export the number as an EM4100 key | ![None Badge] |
 | Enhanced Sub-GHz Chat | ![SubGhz Badge] | [by twisted-pear](https://github.com/twisted-pear/esubghz_chat) |  | [![UFW Badge]](https://lab.flipper.net/apps/esubghz_chat) |
 | TPMS Reader | ![SubGhz Badge] | [by wosk](https://github.com/wosk/flipperzero-tpms/tree/main) |  | [![UFW Badge]](https://lab.flipper.net/apps/tpms) |
 | ShapShup | ![SubGhz Badge] | [by derskythe](https://github.com/derskythe/flipperzero-shapshup) | RAW files preview (+fixed app exit) | ![None Badge] |

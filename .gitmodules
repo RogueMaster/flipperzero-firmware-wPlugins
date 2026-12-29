@@ -16,3 +16,6 @@
 [submodule "base_pack/filter-scout"]
 	path = base_pack/filter-scout
 	url = https://github.com/DarkFlippers/filter-scout.git
+[submodule "non_catalog_apps/paxton-scribe"]
+	path = non_catalog_apps/paxton-scribe
+	url = https://github.com/DarkFlippers/paxton-scribe.git
