@@ -20,9 +20,8 @@ The fob in the pictures is an example from the Proxmark3 project, not somebody's
 
 ## Install
 
-Take the `.fap` from the latest run under [Actions](https://github.com/DarkFlippers/paxton-scribe/actions)
-(GitHub asks you to log in for it) or [build it yourself](#build), and copy it to `apps/RFID` on the SD
-card.
+Take `paxton_scribe.fap` from the [latest release](https://github.com/DarkFlippers/paxton-scribe/releases/latest)
+and copy it to `apps/RFID` on the SD card. Or [build it yourself](#build).
 
 ## Read
 
