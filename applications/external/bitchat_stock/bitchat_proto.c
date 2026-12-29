@@ -1,5 +1,5 @@
 #include "bitchat_proto.h"
-#include "crypto/inflate_tiny.h"
+#include "plugins/bitchat_plugins.h"
 
 #include <stdio.h>
 #include "bitchat_utf8.h"
@@ -41,9 +41,21 @@ static void wr_be64(uint8_t* p, uint64_t v) {
 void bitchat_peer_id_from_noise_pub(
     const uint8_t noise_pub[X25519_KEY_SIZE],
     uint8_t out_peer_id[BITCHAT_PEER_ID_SIZE]) {
-    uint8_t digest[SHA256_DIGEST_SIZE];
-    bc_sha256(noise_pub, X25519_KEY_SIZE, digest);
-    memcpy(out_peer_id, digest, BITCHAT_PEER_ID_SIZE);
+    BitchatFalHandle fal;
+    if(bitchat_fal_open(
+           &fal,
+           BITCHAT_CRYPTO_PLUGIN_PATH,
+           BITCHAT_CRYPTO_PLUGIN_ID,
+           BITCHAT_CRYPTO_PLUGIN_API,
+           sizeof(BitchatCryptoApi))) {
+        const BitchatCryptoApi* crypto = (const BitchatCryptoApi*)fal.api;
+        uint8_t digest[SHA256_DIGEST_SIZE];
+        crypto->sha256(noise_pub, X25519_KEY_SIZE, digest);
+        memcpy(out_peer_id, digest, BITCHAT_PEER_ID_SIZE);
+        bitchat_fal_close(&fal);
+    } else {
+        memset(out_peer_id, 0, BITCHAT_PEER_ID_SIZE);
+    }
 }
 
 void bitchat_identity_init(
@@ -53,10 +65,23 @@ void bitchat_identity_init(
     const char* nickname) {
     memset(id, 0, sizeof(*id));
     memcpy(id->ed_seed, ed_seed, ED25519_SEED_SIZE);
-    bc_ed25519_public_key(id->ed_pub, id->ed_seed);
     memcpy(id->noise_priv, noise_priv, X25519_KEY_SIZE);
-    bc_x25519_public_key(id->noise_pub, id->noise_priv);
-    bitchat_peer_id_from_noise_pub(id->noise_pub, id->peer_id);
+
+    BitchatFalHandle fal;
+    if(bitchat_fal_open(
+           &fal,
+           BITCHAT_CRYPTO_PLUGIN_PATH,
+           BITCHAT_CRYPTO_PLUGIN_ID,
+           BITCHAT_CRYPTO_PLUGIN_API,
+           sizeof(BitchatCryptoApi))) {
+        const BitchatCryptoApi* crypto = (const BitchatCryptoApi*)fal.api;
+        uint8_t digest[SHA256_DIGEST_SIZE];
+        crypto->ed25519_public_key(id->ed_pub, id->ed_seed);
+        crypto->x25519_public_key(id->noise_pub, id->noise_priv);
+        crypto->sha256(id->noise_pub, X25519_KEY_SIZE, digest);
+        memcpy(id->peer_id, digest, BITCHAT_PEER_ID_SIZE);
+        bitchat_fal_close(&fal);
+    }
 
     const char* nick = (nickname && nickname[0] != '\0') ? nickname : "flipper";
     bitchat_utf8_truncate_bytes(nick, BITCHAT_MAX_NICKNAME, id->nickname, sizeof(id->nickname));
@@ -258,8 +283,20 @@ static bool decode_core(const uint8_t* data, size_t len, BitchatPacket* out) {
         if(orig_size == 0 || orig_size > BITCHAT_MAX_PAYLOAD) return false;
         /* Cap expansion ratio to defend against zip bombs */
         if((uint64_t)orig_size > (uint64_t)comp_len * 100ULL) return false;
-        if(!bc_inflate_exact(
-               payload_ptr + orig_len_bytes, comp_len, out->payload, (size_t)orig_size)) {
+        BitchatFalHandle fal;
+        bool inflated = false;
+        if(bitchat_fal_open(
+               &fal,
+               BITCHAT_INFLATE_PLUGIN_PATH,
+               BITCHAT_INFLATE_PLUGIN_ID,
+               BITCHAT_INFLATE_PLUGIN_API,
+               sizeof(BitchatInflateApi))) {
+            const BitchatInflateApi* inf = (const BitchatInflateApi*)fal.api;
+            inflated = inf->inflate_exact(
+                payload_ptr + orig_len_bytes, comp_len, out->payload, (size_t)orig_size);
+            bitchat_fal_close(&fal);
+        }
+        if(!inflated) {
             return false;
         }
         out->payload_len = (uint16_t)orig_size;
@@ -303,8 +340,21 @@ bool bitchat_packet_sign(BitchatPacket* pkt, const BitchatIdentity* id) {
     size_t target = bitchat_padding_signing_block_size(raw_len);
     size_t padded_len = bitchat_padding_pad(preimage, raw_len, target, BITCHAT_PREIMAGE_CAP);
 
-    bc_ed25519_sign(pkt->signature, preimage, padded_len, id->ed_seed, id->ed_pub);
+    BitchatFalHandle fal;
+    bool signed_ok = false;
+    if(bitchat_fal_open(
+           &fal,
+           BITCHAT_CRYPTO_PLUGIN_PATH,
+           BITCHAT_CRYPTO_PLUGIN_ID,
+           BITCHAT_CRYPTO_PLUGIN_API,
+           sizeof(BitchatCryptoApi))) {
+        const BitchatCryptoApi* crypto = (const BitchatCryptoApi*)fal.api;
+        crypto->ed25519_sign(pkt->signature, preimage, padded_len, id->ed_seed, id->ed_pub);
+        bitchat_fal_close(&fal);
+        signed_ok = true;
+    }
     free(preimage);
+    if(!signed_ok) return false;
     pkt->has_signature = true;
     return true;
 }
@@ -322,12 +372,24 @@ bool bitchat_packet_verify(const BitchatPacket* pkt, const uint8_t sign_pub[ED25
         return false;
     }
 
+    BitchatFalHandle fal;
+    if(!bitchat_fal_open(
+           &fal,
+           BITCHAT_CRYPTO_PLUGIN_PATH,
+           BITCHAT_CRYPTO_PLUGIN_ID,
+           BITCHAT_CRYPTO_PLUGIN_API,
+           sizeof(BitchatCryptoApi))) {
+        free(preimage);
+        return false;
+    }
+    const BitchatCryptoApi* crypto = (const BitchatCryptoApi*)fal.api;
+
     bool ok = false;
 
     /* 1. Standard signingBlockSize preimage (iOS 1.x / 2.2+ & Android) */
     size_t sign_sz = bitchat_padding_signing_block_size(raw_len);
     size_t len1 = bitchat_padding_pad(preimage, raw_len, sign_sz, BITCHAT_PREIMAGE_CAP);
-    if(bc_ed25519_verify(pkt->signature, preimage, len1, sign_pub)) {
+    if(crypto->ed25519_verify(pkt->signature, preimage, len1, sign_pub)) {
         ok = true;
     }
 
@@ -336,17 +398,19 @@ bool bitchat_packet_verify(const BitchatPacket* pkt, const uint8_t sign_pub[ED25
         size_t wire_sz = bitchat_padding_optimal_block_size(raw_len);
         if(wire_sz != sign_sz) {
             size_t len2 = bitchat_padding_pad(preimage, raw_len, wire_sz, BITCHAT_PREIMAGE_CAP);
-            if(len2 != len1 && bc_ed25519_verify(pkt->signature, preimage, len2, sign_pub)) {
+            if(len2 != len1 && crypto->ed25519_verify(pkt->signature, preimage, len2, sign_pub)) {
                 ok = true;
             }
         }
     }
 
     /* 3. Unpadded fallback */
-    if(!ok && len1 != raw_len && bc_ed25519_verify(pkt->signature, preimage, raw_len, sign_pub)) {
+    if(!ok && len1 != raw_len &&
+       crypto->ed25519_verify(pkt->signature, preimage, raw_len, sign_pub)) {
         ok = true;
     }
 
+    bitchat_fal_close(&fal);
     free(preimage);
     return ok;
 }
@@ -523,8 +587,23 @@ bool bitchat_dedup_check_and_add(BitchatDedup* d, const BitchatPacket* pkt) {
  * Fragmentation & Reassembly
  * ========================================================================= */
 
+static void frag_slot_release(BitchatFragSlot* s) {
+    if(s->buf) {
+        free(s->buf);
+        s->buf = NULL;
+    }
+    s->active = false;
+}
+
 void bitchat_frag_init(BitchatFragTable* tbl) {
     memset(tbl, 0, sizeof(*tbl));
+}
+
+void bitchat_frag_deinit(BitchatFragTable* tbl) {
+    if(!tbl) return;
+    for(size_t i = 0; i < BITCHAT_FRAG_SLOTS; i++) {
+        frag_slot_release(&tbl->slots[i]);
+    }
 }
 
 bool bitchat_frag_feed(
@@ -555,7 +634,7 @@ bool bitchat_frag_feed(
     for(size_t i = 0; i < BITCHAT_FRAG_SLOTS; i++) {
         BitchatFragSlot* s = &tbl->slots[i];
         if(s->active && now_ms > s->started_ms && (now_ms - s->started_ms) > 30000ULL) {
-            s->active = false;
+            frag_slot_release(s);
         }
         if(s->active && memcmp(s->sender_id, frag_pkt->sender_id, BITCHAT_PEER_ID_SIZE) == 0 &&
            memcmp(s->frag_id, p, 8) == 0) {
@@ -572,11 +651,14 @@ bool bitchat_frag_feed(
 
     if(!slot) {
         slot = oldest;
-        slot->active = false;
+        frag_slot_release(slot);
     }
 
     if(!slot->active) {
+        uint8_t* buf = malloc(BITCHAT_FRAG_MAX_BUF);
+        if(!buf) return false;
         memset(slot, 0, sizeof(*slot));
+        slot->buf = buf;
         slot->active = true;
         memcpy(slot->sender_id, frag_pkt->sender_id, BITCHAT_PEER_ID_SIZE);
         memcpy(slot->frag_id, p, 8);
@@ -589,7 +671,7 @@ bool bitchat_frag_feed(
     uint16_t bit = (uint16_t)(1U << index);
     if((slot->received_mask & bit) != 0) return false;
     if((size_t)slot->used + chunk_len > BITCHAT_FRAG_MAX_BUF) {
-        slot->active = false;
+        frag_slot_release(slot);
         return false;
     }
 
@@ -606,76 +688,16 @@ bool bitchat_frag_feed(
     size_t pos = 0;
     for(uint16_t i = 0; i < total; i++) {
         if(pos + slot->chunk_len[i] > out_cap) {
-            slot->active = false;
+            frag_slot_release(slot);
             return false;
         }
         memcpy(out_wire + pos, slot->buf + slot->chunk_off[i], slot->chunk_len[i]);
         pos += slot->chunk_len[i];
     }
 
-    slot->active = false;
+    frag_slot_release(slot);
     *out_len = pos;
     return true;
-}
-
-bool bitchat_frag_split(
-    const uint8_t sender_id[BITCHAT_PEER_ID_SIZE],
-    uint8_t orig_type,
-    uint64_t timestamp_ms,
-    const uint8_t frag_id[8],
-    const uint8_t* wire,
-    size_t wire_len,
-    size_t max_wire_len,
-    BitchatFragEmitFn emit,
-    void* ctx) {
-    if(!sender_id || !frag_id || !wire || wire_len == 0 || !emit) return false;
-    const size_t overhead =
-        BITCHAT_HEADER_SIZE_V1 + BITCHAT_PEER_ID_SIZE + BITCHAT_FRAG_HEADER_LEN;
-    if(max_wire_len <= overhead) return false;
-    size_t chunk_cap = max_wire_len - overhead;
-    if(chunk_cap > BITCHAT_MAX_PAYLOAD - BITCHAT_FRAG_HEADER_LEN) {
-        chunk_cap = BITCHAT_MAX_PAYLOAD - BITCHAT_FRAG_HEADER_LEN;
-    }
-
-    size_t total = (wire_len + chunk_cap - 1) / chunk_cap;
-    if(total == 0 || total > BITCHAT_FRAG_MAX_TOTAL) return false;
-
-    typedef struct {
-        BitchatPacket fpkt;
-        uint8_t fwire[BITCHAT_MAX_PACKET_WIRE];
-    } FragSplitScratch;
-
-    FragSplitScratch* sc = malloc(sizeof(FragSplitScratch));
-    if(!sc) return false;
-
-    bool ok = true;
-    for(size_t idx = 0; idx < total; idx++) {
-        size_t off = idx * chunk_cap;
-        size_t clen = wire_len - off;
-        if(clen > chunk_cap) clen = chunk_cap;
-
-        memset(&sc->fpkt, 0, sizeof(sc->fpkt));
-        sc->fpkt.version = BITCHAT_PROTO_VERSION_1;
-        sc->fpkt.type = BITCHAT_TYPE_FRAGMENT;
-        sc->fpkt.ttl = BITCHAT_TTL_DEFAULT;
-        sc->fpkt.timestamp_ms = timestamp_ms;
-        memcpy(sc->fpkt.sender_id, sender_id, BITCHAT_PEER_ID_SIZE);
-
-        memcpy(sc->fpkt.payload, frag_id, 8);
-        wr_be16(sc->fpkt.payload + 8, (uint16_t)idx);
-        wr_be16(sc->fpkt.payload + 10, (uint16_t)total);
-        sc->fpkt.payload[12] = orig_type;
-        memcpy(sc->fpkt.payload + BITCHAT_FRAG_HEADER_LEN, wire + off, clen);
-        sc->fpkt.payload_len = (uint16_t)(BITCHAT_FRAG_HEADER_LEN + clen);
-
-        size_t wlen = bitchat_packet_encode(&sc->fpkt, false, sc->fwire, sizeof(sc->fwire));
-        if(wlen == 0 || !emit(sc->fwire, wlen, ctx)) {
-            ok = false;
-            break;
-        }
-    }
-    free(sc);
-    return ok;
 }
 
 /* =========================================================================
@@ -1047,235 +1069,4 @@ const char* bitchat_alert_mode_name(BitchatAlertMode mode) {
     default:
         return "All";
     }
-}
-
-const char* bitchat_alert_mode_key(BitchatAlertMode mode) {
-    switch(mode) {
-    case BitchatAlertAll:
-        return "all";
-    case BitchatAlertVibeLed:
-        return "vibe_led";
-    case BitchatAlertLedOnly:
-        return "led";
-    case BitchatAlertOff:
-        return "off";
-    default:
-        return "all";
-    }
-}
-
-bool bitchat_alert_mode_parse(const char* s, BitchatAlertMode* out_mode) {
-    if(!s || !out_mode) return false;
-    if(strcmp(s, "all") == 0 || strcmp(s, "on") == 0 || strcmp(s, "0") == 0) {
-        *out_mode = BitchatAlertAll;
-        return true;
-    }
-    if(strcmp(s, "vibe_led") == 0 || strcmp(s, "vibe") == 0 || strcmp(s, "1") == 0) {
-        *out_mode = BitchatAlertVibeLed;
-        return true;
-    }
-    if(strcmp(s, "led") == 0 || strcmp(s, "led_only") == 0 || strcmp(s, "2") == 0) {
-        *out_mode = BitchatAlertLedOnly;
-        return true;
-    }
-    if(strcmp(s, "off") == 0 || strcmp(s, "3") == 0) {
-        *out_mode = BitchatAlertOff;
-        return true;
-    }
-    return false;
-}
-
-/* =========================================================================
- * Custom Quick Presets (SD card presets.txt / config.txt)
- * ========================================================================= */
-
-static const char* const k_default_presets[] = {
-    "Hello from Flipper!",
-    "Copy",
-    "On my way",
-    "Where are you?",
-    "OK",
-};
-
-void bitchat_presets_init_defaults(BitchatPresets* p) {
-    if(!p) return;
-    memset(p, 0, sizeof(*p));
-    size_t n = sizeof(k_default_presets) / sizeof(k_default_presets[0]);
-    for(size_t i = 0; i < n && i < BITCHAT_MAX_PRESETS; i++) {
-        size_t len = strlen(k_default_presets[i]);
-        if(len > BITCHAT_MAX_PRESET_LEN) len = BITCHAT_MAX_PRESET_LEN;
-        memcpy(p->items[p->count], k_default_presets[i], len);
-        p->items[p->count][len] = '\0';
-        p->count++;
-    }
-}
-
-bool bitchat_presets_add_line(BitchatPresets* p, const char* line, size_t line_len) {
-    if(!p || !line || p->count >= BITCHAT_MAX_PRESETS) return false;
-
-    /* Trim leading whitespace */
-    while(line_len > 0 && (*line == ' ' || *line == '\t' || *line == '\r' || *line == '\n')) {
-        line++;
-        line_len--;
-    }
-    /* Trim trailing whitespace */
-    while(line_len > 0 && (line[line_len - 1] == ' ' || line[line_len - 1] == '\t' ||
-                           line[line_len - 1] == '\r' || line[line_len - 1] == '\n')) {
-        line_len--;
-    }
-    if(line_len == 0 || line[0] == '#') return false;
-
-    size_t cp = (line_len <= BITCHAT_MAX_PRESET_LEN) ? line_len : BITCHAT_MAX_PRESET_LEN;
-    /* Do not split a multi-byte UTF-8 character on truncation */
-    if(cp < line_len) {
-        while(cp > 0 && ((uint8_t)line[cp] & 0xC0U) == 0x80U) {
-            cp--;
-        }
-    }
-    if(cp == 0) return false;
-
-    memcpy(p->items[p->count], line, cp);
-    p->items[p->count][cp] = '\0';
-    p->count++;
-    return true;
-}
-
-bool bitchat_presets_parse_buffer(BitchatPresets* p, const char* text, size_t text_len) {
-    if(!p || !text) return false;
-    memset(p, 0, sizeof(*p));
-
-    size_t pos = 0;
-    while(pos < text_len && p->count < BITCHAT_MAX_PRESETS) {
-        size_t start = pos;
-        while(pos < text_len && text[pos] != '\n')
-            pos++;
-        size_t line_len = pos - start;
-        bitchat_presets_add_line(p, text + start, line_len);
-        if(pos < text_len && text[pos] == '\n') pos++;
-    }
-    return p->count > 0;
-}
-
-/* =========================================================================
- * Config File Parser / Formatter (backwards-compatible with v0.5)
- * ========================================================================= */
-
-static void cfg_bytes_to_hex(const uint8_t* in, size_t len, char* out) {
-    static const char hex[] = "0123456789abcdef";
-    for(size_t i = 0; i < len; i++) {
-        out[i * 2] = hex[(in[i] >> 4) & 0x0F];
-        out[i * 2 + 1] = hex[in[i] & 0x0F];
-    }
-    out[len * 2] = '\0';
-}
-
-static bool cfg_hex_to_bytes(const char* hex, uint8_t* out, size_t len) {
-    if(strlen(hex) < len * 2) return false;
-    for(size_t i = 0; i < len; i++) {
-        uint8_t hi = 0, lo = 0;
-        char c0 = hex[i * 2], c1 = hex[i * 2 + 1];
-        if(c0 >= '0' && c0 <= '9')
-            hi = (uint8_t)(c0 - '0');
-        else if(c0 >= 'a' && c0 <= 'f')
-            hi = (uint8_t)(c0 - 'a' + 10);
-        else if(c0 >= 'A' && c0 <= 'F')
-            hi = (uint8_t)(c0 - 'A' + 10);
-        else
-            return false;
-
-        if(c1 >= '0' && c1 <= '9')
-            lo = (uint8_t)(c1 - '0');
-        else if(c1 >= 'a' && c1 <= 'f')
-            lo = (uint8_t)(c1 - 'a' + 10);
-        else if(c1 >= 'A' && c1 <= 'F')
-            lo = (uint8_t)(c1 - 'A' + 10);
-        else
-            return false;
-
-        out[i] = (uint8_t)((hi << 4) | lo);
-    }
-    return true;
-}
-
-void bitchat_config_parse(const char* text, BitchatConfig* out) {
-    if(!out) return;
-    memset(out, 0, sizeof(*out));
-    snprintf(out->nickname, sizeof(out->nickname), "flipper");
-    out->alert_mode = BitchatAlertAll;
-    if(!text) return;
-
-    const char* p = text;
-    while(*p != '\0') {
-        const char* nl = strchr(p, '\n');
-        size_t llen = nl ? (size_t)(nl - p) : strlen(p);
-        while(llen > 0 && p[llen - 1] == '\r')
-            llen--;
-
-        char line[128];
-        if(llen >= sizeof(line)) llen = sizeof(line) - 1;
-        memcpy(line, p, llen);
-        line[llen] = '\0';
-
-        if(strncmp(line, "nick=", 5) == 0 && line[5] != '\0') {
-            size_t nlen = strlen(line + 5);
-            if(nlen > BITCHAT_MAX_NICKNAME) nlen = BITCHAT_MAX_NICKNAME;
-            memcpy(out->nickname, line + 5, nlen);
-            out->nickname[nlen] = '\0';
-        } else if(strncmp(line, "ed_seed=", 8) == 0) {
-            out->has_ed_seed = cfg_hex_to_bytes(line + 8, out->ed_seed, ED25519_SEED_SIZE);
-        } else if(strncmp(line, "noise_priv=", 11) == 0) {
-            out->has_noise_priv = cfg_hex_to_bytes(line + 11, out->noise_priv, X25519_KEY_SIZE);
-        } else if(strncmp(line, "clock_offset=", 13) == 0) {
-            const char* cp = line + 13;
-            bool neg = false;
-            if(*cp == '-') {
-                neg = true;
-                cp++;
-            } else if(*cp == '+') {
-                cp++;
-            }
-            int64_t val = 0;
-            while(*cp >= '0' && *cp <= '9') {
-                val = val * 10 + (*cp - '0');
-                cp++;
-            }
-            out->clock_offset_ms = neg ? -val : val;
-            out->has_clock_offset = true;
-        } else if(strncmp(line, "alerts=", 7) == 0) {
-            BitchatAlertMode parsed = BitchatAlertAll;
-            if(bitchat_alert_mode_parse(line + 7, &parsed)) {
-                out->alert_mode = parsed;
-            }
-        } else if(strncmp(line, "preset=", 7) == 0) {
-            bitchat_presets_add_line(&out->cfg_presets, line + 7, strlen(line + 7));
-        }
-
-        if(!nl) break;
-        p = nl + 1;
-    }
-}
-
-size_t bitchat_config_format(
-    const BitchatIdentity* id,
-    int64_t clock_offset_ms,
-    BitchatAlertMode alert_mode,
-    char* out,
-    size_t out_cap) {
-    if(!id || !out || out_cap == 0) return 0;
-    char ed_hex[ED25519_SEED_SIZE * 2 + 1];
-    char noise_hex[X25519_KEY_SIZE * 2 + 1];
-    cfg_bytes_to_hex(id->ed_seed, ED25519_SEED_SIZE, ed_hex);
-    cfg_bytes_to_hex(id->noise_priv, X25519_KEY_SIZE, noise_hex);
-
-    int n = snprintf(
-        out,
-        out_cap,
-        "nick=%s\ned_seed=%s\nnoise_priv=%s\nclock_offset=%lld\nalerts=%s\n",
-        id->nickname,
-        ed_hex,
-        noise_hex,
-        (long long)clock_offset_ms,
-        bitchat_alert_mode_key(alert_mode));
-    if(n <= 0) return 0;
-    return ((size_t)n < out_cap) ? (size_t)n : (out_cap - 1);
 }

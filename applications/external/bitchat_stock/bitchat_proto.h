@@ -120,7 +120,7 @@ typedef struct {
     uint16_t chunk_off[BITCHAT_FRAG_MAX_TOTAL];
     uint16_t used;
     uint64_t started_ms;
-    uint8_t buf[BITCHAT_FRAG_MAX_BUF];
+    uint8_t* buf;
 } BitchatFragSlot;
 
 typedef struct {
@@ -183,6 +183,7 @@ bool bitchat_dedup_check_and_add(BitchatDedup* d, const BitchatPacket* pkt);
 
 /* Fragmentation & reassembly */
 void bitchat_frag_init(BitchatFragTable* tbl);
+void bitchat_frag_deinit(BitchatFragTable* tbl);
 
 /* Feeds a BITCHAT_TYPE_FRAGMENT packet.
  * Returns true and writes reassembled wire bytes into out_wire/out_len when complete. */
@@ -193,21 +194,6 @@ bool bitchat_frag_feed(
     uint8_t* out_wire,
     size_t out_cap,
     size_t* out_len);
-
-/* Callback invoked for each encoded fragment wire packet */
-typedef bool (*BitchatFragEmitFn)(const uint8_t* wire, size_t wire_len, void* ctx);
-
-/* Splits an encoded wire packet into BITCHAT_TYPE_FRAGMENT packets whose wire length <= max_wire_len */
-bool bitchat_frag_split(
-    const uint8_t sender_id[BITCHAT_PEER_ID_SIZE],
-    uint8_t orig_type,
-    uint64_t timestamp_ms,
-    const uint8_t frag_id[8],
-    const uint8_t* wire,
-    size_t wire_len,
-    size_t max_wire_len,
-    BitchatFragEmitFn emit,
-    void* ctx);
 
 /* Inbound GATT write / notification stream assembler
  * Reassembles raw BLE write chunks, STM32WB split HCI events (>243 B),
@@ -294,8 +280,6 @@ typedef enum {
 } BitchatAlertMode;
 
 const char* bitchat_alert_mode_name(BitchatAlertMode mode);
-const char* bitchat_alert_mode_key(BitchatAlertMode mode);
-bool bitchat_alert_mode_parse(const char* s, BitchatAlertMode* out_mode);
 
 /* Custom quick presets from SD card */
 #define BITCHAT_MAX_PRESETS    16
@@ -305,10 +289,6 @@ typedef struct {
     char items[BITCHAT_MAX_PRESETS][BITCHAT_MAX_PRESET_LEN + 1];
     size_t count;
 } BitchatPresets;
-
-void bitchat_presets_init_defaults(BitchatPresets* p);
-bool bitchat_presets_add_line(BitchatPresets* p, const char* line, size_t line_len);
-bool bitchat_presets_parse_buffer(BitchatPresets* p, const char* text, size_t text_len);
 
 /* Backwards-compatible config.txt parser & formatter */
 typedef struct {
@@ -322,14 +302,6 @@ typedef struct {
     BitchatAlertMode alert_mode;
     BitchatPresets cfg_presets;
 } BitchatConfig;
-
-void bitchat_config_parse(const char* text, BitchatConfig* out);
-size_t bitchat_config_format(
-    const BitchatIdentity* id,
-    int64_t clock_offset_ms,
-    BitchatAlertMode alert_mode,
-    char* out,
-    size_t out_cap);
 
 #ifdef __cplusplus
 }

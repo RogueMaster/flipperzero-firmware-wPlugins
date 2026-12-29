@@ -23,11 +23,7 @@ typedef struct {
 
 static void hid_keynote_draw_arrow(Canvas* canvas, uint8_t x, uint8_t y, CanvasDirection dir) {
     canvas_draw_triangle(canvas, x, y, 5, 3, dir);
-    if(dir == CanvasDirectionBottomToTop) {
-        canvas_draw_line(canvas, x, y + 6, x, y - 1);
-    } else if(dir == CanvasDirectionTopToBottom) {
-        canvas_draw_line(canvas, x, y - 6, x, y + 1);
-    } else if(dir == CanvasDirectionRightToLeft) {
+    if(dir == CanvasDirectionRightToLeft) {
         canvas_draw_line(canvas, x + 6, y, x - 1, y);
     } else if(dir == CanvasDirectionLeftToRight) {
         canvas_draw_line(canvas, x - 6, y, x + 1, y);
@@ -60,7 +56,7 @@ static void hid_keynote_draw_callback(Canvas* canvas, void* context) {
         elements_slightly_rounded_box(canvas, 24, 26, 13, 13);
         canvas_set_color(canvas, ColorWhite);
     }
-    hid_keynote_draw_arrow(canvas, 30, 30, CanvasDirectionBottomToTop);
+    canvas_draw_icon(canvas, 26, 29, &I_Volup_8x6);
     canvas_set_color(canvas, ColorBlack);
 
     // Down
@@ -69,7 +65,7 @@ static void hid_keynote_draw_callback(Canvas* canvas, void* context) {
         elements_slightly_rounded_box(canvas, 24, 47, 13, 13);
         canvas_set_color(canvas, ColorWhite);
     }
-    hid_keynote_draw_arrow(canvas, 30, 55, CanvasDirectionTopToBottom);
+    canvas_draw_icon(canvas, 27, 50, &I_Voldwn_6x6);
     canvas_set_color(canvas, ColorBlack);
 
     // Left
@@ -145,7 +141,7 @@ static void hid_keynote_draw_vertical_callback(Canvas* canvas, void* context) {
         elements_slightly_rounded_box(canvas, x_2 + 3, y_1 + 2, 13, 13);
         canvas_set_color(canvas, ColorWhite);
     }
-    hid_keynote_draw_arrow(canvas, x_2 + 9, y_1 + 6, CanvasDirectionBottomToTop);
+    canvas_draw_icon(canvas, x_2 + 5, y_1 + 5, &I_Volup_8x6);
     canvas_set_color(canvas, ColorBlack);
 
     // Down
@@ -154,7 +150,7 @@ static void hid_keynote_draw_vertical_callback(Canvas* canvas, void* context) {
         elements_slightly_rounded_box(canvas, x_2 + 3, y_2 + 2, 13, 13);
         canvas_set_color(canvas, ColorWhite);
     }
-    hid_keynote_draw_arrow(canvas, x_2 + 9, y_2 + 10, CanvasDirectionTopToBottom);
+    canvas_draw_icon(canvas, x_2 + 6, y_2 + 5, &I_Voldwn_6x6);
     canvas_set_color(canvas, ColorBlack);
 
     // Left
@@ -203,10 +199,10 @@ static void hid_keynote_process(HidKeynote* hid_keynote, InputEvent* event) {
             if(event->type == InputTypePress) {
                 if(event->key == InputKeyUp) {
                     model->up_pressed = true;
-                    hid_hal_keyboard_press(hid_keynote->hid, HID_KEYBOARD_UP_ARROW);
+                    hid_hal_consumer_key_press(hid_keynote->hid, HID_CONSUMER_VOLUME_INCREMENT);
                 } else if(event->key == InputKeyDown) {
                     model->down_pressed = true;
-                    hid_hal_keyboard_press(hid_keynote->hid, HID_KEYBOARD_DOWN_ARROW);
+                    hid_hal_consumer_key_press(hid_keynote->hid, HID_CONSUMER_VOLUME_DECREMENT);
                 } else if(event->key == InputKeyLeft) {
                     model->left_pressed = true;
                     hid_hal_keyboard_press(hid_keynote->hid, HID_KEYBOARD_LEFT_ARROW);
@@ -222,10 +218,10 @@ static void hid_keynote_process(HidKeynote* hid_keynote, InputEvent* event) {
             } else if(event->type == InputTypeRelease) {
                 if(event->key == InputKeyUp) {
                     model->up_pressed = false;
-                    hid_hal_keyboard_release(hid_keynote->hid, HID_KEYBOARD_UP_ARROW);
+                    hid_hal_consumer_key_release(hid_keynote->hid, HID_CONSUMER_VOLUME_INCREMENT);
                 } else if(event->key == InputKeyDown) {
                     model->down_pressed = false;
-                    hid_hal_keyboard_release(hid_keynote->hid, HID_KEYBOARD_DOWN_ARROW);
+                    hid_hal_consumer_key_release(hid_keynote->hid, HID_CONSUMER_VOLUME_DECREMENT);
                 } else if(event->key == InputKeyLeft) {
                     model->left_pressed = false;
                     hid_hal_keyboard_release(hid_keynote->hid, HID_KEYBOARD_LEFT_ARROW);
@@ -257,6 +253,7 @@ static bool hid_keynote_input_callback(InputEvent* event, void* context) {
 
     if(event->type == InputTypeLong && event->key == InputKeyBack) {
         hid_hal_keyboard_release_all(hid_keynote->hid);
+        hid_hal_consumer_key_release_all(hid_keynote->hid);
     } else {
         hid_keynote_process(hid_keynote, event);
         consumed = true;

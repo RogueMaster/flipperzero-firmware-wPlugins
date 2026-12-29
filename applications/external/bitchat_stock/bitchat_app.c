@@ -25,6 +25,7 @@
 #include "bitchat_proto.h"
 #include "bitchat_utf8.h"
 #include "crypto/noise_xx.h"
+#include "plugins/bitchat_plugins.h"
 
 #define TAG "BitchatStock"
 
@@ -178,7 +179,6 @@ typedef struct {
     char text_buf[MAX_MSG_TEXT + 1];
     char menu_target_label[40];
     char menu_alerts_label[28];
-    char dm_item_labels[MAX_PEERS][48];
 
     /* Settings & custom presets (loaded at startup, alert_mode toggled in menu) */
     BitchatAlertMode alert_mode;
@@ -193,26 +193,13 @@ typedef struct {
     BitchatStreamAssembler rx_stream;
     uint64_t last_tx_ts_ms;
     PeerEntry peers[MAX_PEERS];
-    NoisePeerSession noise_sessions[MAX_NOISE_SESSIONS];
+    NoisePeerSession* noise_sessions[MAX_NOISE_SESSIONS];
     bool dm_active;
     uint8_t dm_peer_id[BITCHAT_PEER_ID_SIZE];
     char dm_peer_nick[BITCHAT_MAX_NICKNAME + 1];
     int64_t clock_offset_ms;
     bool clock_synced;
-
-    /* Heap-owned worker/config/crypto scratch buffers (avoid large thread stack frames) */
-    BitchatPacket tx_pkt;
-    BitchatPacket rx_pkt;
-    BitchatPacket rx_inner_pkt;
-    uint8_t tx_wire[BITCHAT_MAX_PACKET_WIRE];
-    uint8_t rx_reassembled[BITCHAT_FRAG_MAX_BUF];
-    uint8_t noise_pt_buf[BITCHAT_MAX_PAYLOAD];
-    uint8_t noise_ct_buf[BITCHAT_MAX_PAYLOAD];
-    uint8_t noise_hs_buf[160];
     char kbd_submit[BITCHAT_KBD_MAX_LEN + 1];
-    char cfg_buf[1024];
-    char presets_buf[1536];
-    BitchatConfig tmp_cfg;
 
     /* External keyboards */
     BitchatKbdState kbd_state;
@@ -248,72 +235,104 @@ static void app_trigger_alert(BitchatApp* app) {
 }
 
 static void config_save(BitchatApp* app) {
-    Storage* storage = furi_record_open(RECORD_STORAGE);
-    storage_simply_mkdir(storage, BITCHAT_DATA_DIR);
-    File* f = storage_file_alloc(storage);
-    if(storage_file_open(f, BITCHAT_CONFIG_PATH, FSAM_WRITE, FSOM_CREATE_ALWAYS)) {
-        size_t n = bitchat_config_format(
-            &app->identity,
-            app->clock_offset_ms,
-            app->alert_mode,
-            app->cfg_buf,
-            sizeof(app->cfg_buf));
-        if(n > 0) {
-            storage_file_write(f, app->cfg_buf, n);
+    char* cfg_buf = malloc(1024);
+    if(!cfg_buf) return;
+
+    size_t n = 0;
+    BitchatFalHandle fal;
+    if(bitchat_fal_open(
+           &fal,
+           BITCHAT_CONFIG_PLUGIN_PATH,
+           BITCHAT_CONFIG_PLUGIN_ID,
+           BITCHAT_CONFIG_PLUGIN_API,
+           sizeof(BitchatConfigApi))) {
+        const BitchatConfigApi* cfg_api = (const BitchatConfigApi*)fal.api;
+        n = cfg_api->config_format(
+            &app->identity, app->clock_offset_ms, app->alert_mode, cfg_buf, 1024);
+        bitchat_fal_close(&fal);
+    }
+
+    if(n > 0) {
+        Storage* storage = furi_record_open(RECORD_STORAGE);
+        storage_simply_mkdir(storage, BITCHAT_DATA_DIR);
+        File* f = storage_file_alloc(storage);
+        if(storage_file_open(f, BITCHAT_CONFIG_PATH, FSAM_WRITE, FSOM_CREATE_ALWAYS)) {
+            storage_file_write(f, cfg_buf, n);
         }
         storage_file_close(f);
+        storage_file_free(f);
+        furi_record_close(RECORD_STORAGE);
     }
-    storage_file_free(f);
-    furi_record_close(RECORD_STORAGE);
+    free(cfg_buf);
 }
 
 static void config_load_or_init(BitchatApp* app) {
-    memset(&app->tmp_cfg, 0, sizeof(app->tmp_cfg));
-    snprintf(app->tmp_cfg.nickname, sizeof(app->tmp_cfg.nickname), "flipper");
-    app->tmp_cfg.alert_mode = BitchatAlertAll;
+    BitchatConfig* tmp_cfg = calloc(1, sizeof(BitchatConfig));
+    char* io_buf = malloc(1536);
+    if(!tmp_cfg || !io_buf) {
+        free(tmp_cfg);
+        free(io_buf);
+        return;
+    }
+
+    snprintf(tmp_cfg->nickname, sizeof(tmp_cfg->nickname), "flipper");
+    tmp_cfg->alert_mode = BitchatAlertAll;
 
     bool loaded_presets_file = false;
+    BitchatFalHandle fal;
+    bool have_cfg_fal = bitchat_fal_open(
+        &fal,
+        BITCHAT_CONFIG_PLUGIN_PATH,
+        BITCHAT_CONFIG_PLUGIN_ID,
+        BITCHAT_CONFIG_PLUGIN_API,
+        sizeof(BitchatConfigApi));
+    const BitchatConfigApi* cfg_api = have_cfg_fal ? (const BitchatConfigApi*)fal.api : NULL;
 
     Storage* storage = furi_record_open(RECORD_STORAGE);
     File* f = storage_file_alloc(storage);
-    if(storage_file_open(f, BITCHAT_CONFIG_PATH, FSAM_READ, FSOM_OPEN_EXISTING)) {
-        size_t r = storage_file_read(f, app->cfg_buf, sizeof(app->cfg_buf) - 1);
-        app->cfg_buf[r] = '\0';
-        storage_file_close(f);
-        bitchat_config_parse(app->cfg_buf, &app->tmp_cfg);
+    if(cfg_api && storage_file_open(f, BITCHAT_CONFIG_PATH, FSAM_READ, FSOM_OPEN_EXISTING)) {
+        size_t r = storage_file_read(f, io_buf, 1023);
+        io_buf[r] = '\0';
+        cfg_api->config_parse(io_buf, tmp_cfg);
     }
+    storage_file_close(f);
 
-    if(storage_file_open(f, BITCHAT_PRESETS_PATH, FSAM_READ, FSOM_OPEN_EXISTING)) {
-        size_t r = storage_file_read(f, app->presets_buf, sizeof(app->presets_buf) - 1);
-        app->presets_buf[r] = '\0';
-        storage_file_close(f);
-        loaded_presets_file = bitchat_presets_parse_buffer(&app->presets, app->presets_buf, r);
+    if(cfg_api && storage_file_open(f, BITCHAT_PRESETS_PATH, FSAM_READ, FSOM_OPEN_EXISTING)) {
+        size_t r = storage_file_read(f, io_buf, 1535);
+        io_buf[r] = '\0';
+        loaded_presets_file = cfg_api->presets_parse_buffer(&app->presets, io_buf, r);
     }
+    storage_file_close(f);
     storage_file_free(f);
     furi_record_close(RECORD_STORAGE);
 
     if(!loaded_presets_file) {
-        if(app->tmp_cfg.cfg_presets.count > 0) {
-            app->presets = app->tmp_cfg.cfg_presets;
-        } else {
-            bitchat_presets_init_defaults(&app->presets);
+        if(tmp_cfg->cfg_presets.count > 0) {
+            app->presets = tmp_cfg->cfg_presets;
+        } else if(cfg_api) {
+            cfg_api->presets_init_defaults(&app->presets);
         }
     }
 
-    app->alert_mode = app->tmp_cfg.alert_mode;
-    if(app->tmp_cfg.has_clock_offset) {
-        app->clock_offset_ms = app->tmp_cfg.clock_offset_ms;
+    if(have_cfg_fal) bitchat_fal_close(&fal);
+    free(io_buf);
+
+    app->alert_mode = tmp_cfg->alert_mode;
+    if(tmp_cfg->has_clock_offset) {
+        app->clock_offset_ms = tmp_cfg->clock_offset_ms;
     }
-    if(!app->tmp_cfg.has_ed_seed) {
-        furi_hal_random_fill_buf(app->tmp_cfg.ed_seed, sizeof(app->tmp_cfg.ed_seed));
+    if(!tmp_cfg->has_ed_seed) {
+        furi_hal_random_fill_buf(tmp_cfg->ed_seed, sizeof(tmp_cfg->ed_seed));
     }
-    if(!app->tmp_cfg.has_noise_priv) {
-        furi_hal_random_fill_buf(app->tmp_cfg.noise_priv, sizeof(app->tmp_cfg.noise_priv));
+    if(!tmp_cfg->has_noise_priv) {
+        furi_hal_random_fill_buf(tmp_cfg->noise_priv, sizeof(tmp_cfg->noise_priv));
     }
 
     bitchat_identity_init(
-        &app->identity, app->tmp_cfg.ed_seed, app->tmp_cfg.noise_priv, app->tmp_cfg.nickname);
-    if(!app->tmp_cfg.has_ed_seed || !app->tmp_cfg.has_noise_priv) {
+        &app->identity, tmp_cfg->ed_seed, tmp_cfg->noise_priv, tmp_cfg->nickname);
+    bool need_save = !tmp_cfg->has_ed_seed || !tmp_cfg->has_noise_priv;
+    free(tmp_cfg);
+    if(need_save) {
         config_save(app);
     }
 }
@@ -462,30 +481,40 @@ static bool worker_post_event(
 
 static void worker_send_packet(BitchatApp* app, const BitchatPacket* pkt) {
     if(!app->ble_profile || !bitchat_ble_is_subscribed(app->ble_profile)) return;
-    size_t wlen = bitchat_packet_encode(pkt, false, app->tx_wire, sizeof(app->tx_wire));
-    if(wlen == 0) return;
-    bitchat_ble_send_packet(app->ble_profile, app->tx_wire, wlen);
+    uint8_t* tx_wire = malloc(BITCHAT_MAX_PACKET_WIRE);
+    if(!tx_wire) return;
+    size_t wlen = bitchat_packet_encode(pkt, false, tx_wire, BITCHAT_MAX_PACKET_WIRE);
+    if(wlen > 0) {
+        bitchat_ble_send_packet(app->ble_profile, tx_wire, wlen);
+    }
+    free(tx_wire);
 }
 
 static void worker_send_announce(BitchatApp* app) {
-    if(bitchat_build_announce(&app->identity, app_next_tx_ts_ms(app), &app->tx_pkt)) {
-        bitchat_dedup_check_and_add(&app->dedup, &app->tx_pkt);
-        worker_send_packet(app, &app->tx_pkt);
+    BitchatPacket* tx_pkt = malloc(sizeof(BitchatPacket));
+    if(!tx_pkt) return;
+    if(bitchat_build_announce(&app->identity, app_next_tx_ts_ms(app), tx_pkt)) {
+        bitchat_dedup_check_and_add(&app->dedup, tx_pkt);
+        worker_send_packet(app, tx_pkt);
     }
+    free(tx_pkt);
 }
 
 static void worker_send_leave(BitchatApp* app) {
-    if(bitchat_build_leave(&app->identity, app_next_tx_ts_ms(app), &app->tx_pkt)) {
-        worker_send_packet(app, &app->tx_pkt);
+    BitchatPacket* tx_pkt = malloc(sizeof(BitchatPacket));
+    if(!tx_pkt) return;
+    if(bitchat_build_leave(&app->identity, app_next_tx_ts_ms(app), tx_pkt)) {
+        worker_send_packet(app, tx_pkt);
     }
+    free(tx_pkt);
 }
 
 static NoisePeerSession*
     noise_find_session(BitchatApp* app, const uint8_t peer_id[BITCHAT_PEER_ID_SIZE]) {
     for(size_t i = 0; i < MAX_NOISE_SESSIONS; i++) {
-        if(app->noise_sessions[i].used &&
-           memcmp(app->noise_sessions[i].peer_id, peer_id, BITCHAT_PEER_ID_SIZE) == 0) {
-            return &app->noise_sessions[i];
+        NoisePeerSession* s = app->noise_sessions[i];
+        if(s && s->used && memcmp(s->peer_id, peer_id, BITCHAT_PEER_ID_SIZE) == 0) {
+            return s;
         }
     }
     return NULL;
@@ -500,23 +529,29 @@ static NoisePeerSession* noise_alloc_session(
         s->last_activity_ms = now_ms;
         return s;
     }
-    NoisePeerSession* oldest = &app->noise_sessions[0];
+
+    size_t empty_idx = MAX_NOISE_SESSIONS;
+    size_t oldest_idx = 0;
     for(size_t i = 0; i < MAX_NOISE_SESSIONS; i++) {
-        if(!app->noise_sessions[i].used) {
-            s = &app->noise_sessions[i];
-            break;
-        }
-        if(app->noise_sessions[i].last_activity_ms < oldest->last_activity_ms) {
-            oldest = &app->noise_sessions[i];
+        if(!app->noise_sessions[i] || !app->noise_sessions[i]->used) {
+            if(empty_idx == MAX_NOISE_SESSIONS) empty_idx = i;
+        } else if(
+            app->noise_sessions[oldest_idx] &&
+            app->noise_sessions[i]->last_activity_ms <
+                app->noise_sessions[oldest_idx]->last_activity_ms) {
+            oldest_idx = i;
         }
     }
-    if(!s) {
-        s = oldest;
-        bc_noise_hs_clear(&s->hs);
-        bc_noise_cipher_clear(&s->send_cipher);
-        bc_noise_cipher_clear(&s->recv_cipher);
+
+    size_t idx = (empty_idx < MAX_NOISE_SESSIONS) ? empty_idx : oldest_idx;
+    if(!app->noise_sessions[idx]) {
+        app->noise_sessions[idx] = calloc(1, sizeof(NoisePeerSession));
+        if(!app->noise_sessions[idx]) return NULL;
+    } else {
+        memset(app->noise_sessions[idx], 0, sizeof(NoisePeerSession));
     }
-    memset(s, 0, sizeof(*s));
+
+    s = app->noise_sessions[idx];
     s->used = true;
     memcpy(s->peer_id, peer_id, BITCHAT_PEER_ID_SIZE);
     s->state = NoiseSessNone;
@@ -524,12 +559,22 @@ static NoisePeerSession* noise_alloc_session(
     return s;
 }
 
+static void noise_free_all_sessions(BitchatApp* app) {
+    for(size_t i = 0; i < MAX_NOISE_SESSIONS; i++) {
+        if(app->noise_sessions[i]) {
+            memset(app->noise_sessions[i], 0, sizeof(NoisePeerSession));
+            free(app->noise_sessions[i]);
+            app->noise_sessions[i] = NULL;
+        }
+    }
+}
+
 static NoiseSessState
     noise_get_peer_state(const BitchatApp* app, const uint8_t peer_id[BITCHAT_PEER_ID_SIZE]) {
     for(size_t i = 0; i < MAX_NOISE_SESSIONS; i++) {
-        if(app->noise_sessions[i].used &&
-           memcmp(app->noise_sessions[i].peer_id, peer_id, BITCHAT_PEER_ID_SIZE) == 0) {
-            return app->noise_sessions[i].state;
+        const NoisePeerSession* s = app->noise_sessions[i];
+        if(s && s->used && memcmp(s->peer_id, peer_id, BITCHAT_PEER_ID_SIZE) == 0) {
+            return s->state;
         }
     }
     return NoiseSessNone;
@@ -566,55 +611,70 @@ static void
     worker_send_encrypted_dm_now(BitchatApp* app, NoisePeerSession* sess, const char* text) {
     if(!sess || sess->state != NoiseSessEstablished || !text || text[0] == '\0') return;
 
+    uint8_t* pt_buf = malloc(BITCHAT_MAX_PAYLOAD);
+    uint8_t* ct_buf = malloc(BITCHAT_MAX_PAYLOAD);
+    BitchatPacket* tx_pkt = malloc(sizeof(BitchatPacket));
+    if(!pt_buf || !ct_buf || !tx_pkt) {
+        free(pt_buf);
+        free(ct_buf);
+        free(tx_pkt);
+        return;
+    }
+
     uint8_t rnd[4];
     furi_hal_random_fill_buf(rnd, sizeof(rnd));
     char msg_id[16];
     snprintf(msg_id, sizeof(msg_id), "%02x%02x%02x%02x", rnd[0], rnd[1], rnd[2], rnd[3]);
 
-    size_t pt_len =
-        bitchat_private_msg_encode(msg_id, text, app->noise_pt_buf, sizeof(app->noise_pt_buf));
-    if(pt_len == 0) return;
-
+    size_t pt_len = bitchat_private_msg_encode(msg_id, text, pt_buf, BITCHAT_MAX_PAYLOAD);
     size_t ct_len = 0;
-    if(!bc_noise_cipher_encrypt(
-           &sess->send_cipher,
-           NULL,
-           0,
-           app->noise_pt_buf,
-           pt_len,
-           app->noise_ct_buf,
-           sizeof(app->noise_ct_buf),
-           &ct_len)) {
-        return;
+    bool enc_ok = false;
+    if(pt_len > 0) {
+        BitchatFalHandle fal;
+        if(bitchat_fal_open(
+               &fal,
+               BITCHAT_CRYPTO_PLUGIN_PATH,
+               BITCHAT_CRYPTO_PLUGIN_ID,
+               BITCHAT_CRYPTO_PLUGIN_API,
+               sizeof(BitchatCryptoApi))) {
+            const BitchatCryptoApi* crypto = (const BitchatCryptoApi*)fal.api;
+            enc_ok = crypto->noise_cipher_encrypt(
+                &sess->send_cipher, NULL, 0, pt_buf, pt_len, ct_buf, BITCHAT_MAX_PAYLOAD, &ct_len);
+            bitchat_fal_close(&fal);
+        }
     }
 
-    if(bitchat_build_noise_encrypted(
-           &app->identity,
-           sess->peer_id,
-           app_next_tx_ts_ms(app),
-           app->noise_ct_buf,
-           ct_len,
-           &app->tx_pkt)) {
-        bitchat_dedup_check_and_add(&app->dedup, &app->tx_pkt);
-        worker_send_packet(app, &app->tx_pkt);
+    if(enc_ok &&
+       bitchat_build_noise_encrypted(
+           &app->identity, sess->peer_id, app_next_tx_ts_ms(app), ct_buf, ct_len, tx_pkt)) {
+        bitchat_dedup_check_and_add(&app->dedup, tx_pkt);
+        worker_send_packet(app, tx_pkt);
         chat_push_msg_ex(app, app->identity.nickname, text, true, false, true);
     }
+
+    free(pt_buf);
+    free(ct_buf);
+    free(tx_pkt);
 }
 
 static void worker_send_message(BitchatApp* app, const char* text) {
     if(!text || text[0] == '\0') return;
 
     if(!app->dm_active) {
-        if(bitchat_build_message(&app->identity, app_next_tx_ts_ms(app), text, &app->tx_pkt)) {
-            bitchat_dedup_check_and_add(&app->dedup, &app->tx_pkt);
-            worker_send_packet(app, &app->tx_pkt);
+        BitchatPacket* tx_pkt = malloc(sizeof(BitchatPacket));
+        if(!tx_pkt) return;
+        if(bitchat_build_message(&app->identity, app_next_tx_ts_ms(app), text, tx_pkt)) {
+            bitchat_dedup_check_and_add(&app->dedup, tx_pkt);
+            worker_send_packet(app, tx_pkt);
             chat_push_msg(app, app->identity.nickname, text, true, false);
         }
+        free(tx_pkt);
         return;
     }
 
     uint64_t now_ms = app_now_ms(app);
     NoisePeerSession* sess = noise_alloc_session(app, app->dm_peer_id, now_ms);
+    if(!sess) return;
     if(sess->state == NoiseSessEstablished) {
         worker_send_encrypted_dm_now(app, sess, text);
         return;
@@ -628,28 +688,48 @@ static void worker_send_message(BitchatApp* app, const char* text) {
     sess->has_pending_dm = true;
 
     if(sess->state == NoiseSessNone) {
+        uint8_t hs_buf[160];
         uint8_t e_rng[X25519_KEY_SIZE];
         furi_hal_random_fill_buf(e_rng, sizeof(e_rng));
-        bc_noise_hs_init(
-            &sess->hs, BcNoiseRoleInitiator, app->identity.noise_priv, app->identity.noise_pub);
+
         size_t m1_len = 0;
-        bool ok = bc_noise_hs_write_msg(
-            &sess->hs, e_rng, NULL, 0, app->noise_hs_buf, sizeof(app->noise_hs_buf), &m1_len);
+        bool ok = false;
+        BitchatFalHandle fal;
+        if(bitchat_fal_open(
+               &fal,
+               BITCHAT_CRYPTO_PLUGIN_PATH,
+               BITCHAT_CRYPTO_PLUGIN_ID,
+               BITCHAT_CRYPTO_PLUGIN_API,
+               sizeof(BitchatCryptoApi))) {
+            const BitchatCryptoApi* crypto = (const BitchatCryptoApi*)fal.api;
+            crypto->noise_hs_init(
+                &sess->hs, BcNoiseRoleInitiator, app->identity.noise_priv, app->identity.noise_pub);
+            ok = crypto->noise_hs_write_msg(
+                &sess->hs, e_rng, NULL, 0, hs_buf, sizeof(hs_buf), &m1_len);
+            bitchat_fal_close(&fal);
+        }
         memset(e_rng, 0, sizeof(e_rng));
-        if(ok && bitchat_build_noise_handshake(
-                     &app->identity,
-                     sess->peer_id,
-                     app_next_tx_ts_ms(app),
-                     app->noise_hs_buf,
-                     m1_len,
-                     &app->tx_pkt)) {
-            sess->state = NoiseSessHandshaking;
-            bitchat_dedup_check_and_add(&app->dedup, &app->tx_pkt);
-            worker_send_packet(app, &app->tx_pkt);
-            sync_dm_target_to_view(app);
-            char sys[48];
-            snprintf(sys, sizeof(sys), "Handshaking @%.20s...", app->dm_peer_nick);
-            chat_push_msg(app, "*", sys, false, true);
+
+        if(ok) {
+            BitchatPacket* tx_pkt = malloc(sizeof(BitchatPacket));
+            if(tx_pkt) {
+                if(bitchat_build_noise_handshake(
+                       &app->identity,
+                       sess->peer_id,
+                       app_next_tx_ts_ms(app),
+                       hs_buf,
+                       m1_len,
+                       tx_pkt)) {
+                    sess->state = NoiseSessHandshaking;
+                    bitchat_dedup_check_and_add(&app->dedup, tx_pkt);
+                    worker_send_packet(app, tx_pkt);
+                    sync_dm_target_to_view(app);
+                    char sys[48];
+                    snprintf(sys, sizeof(sys), "Handshaking @%.20s...", app->dm_peer_nick);
+                    chat_push_msg(app, "*", sys, false, true);
+                }
+                free(tx_pkt);
+            }
         }
     }
 }
@@ -662,29 +742,50 @@ static void worker_handle_noise_handshake(BitchatApp* app, const BitchatPacket* 
 
     uint64_t now_ms = app_now_ms(app);
     NoisePeerSession* sess = noise_alloc_session(app, pkt->sender_id, now_ms);
+    if(!sess) return;
+
+    uint8_t* pt_buf = malloc(BITCHAT_MAX_PAYLOAD);
+    if(!pt_buf) return;
+
+    BitchatFalHandle fal;
+    if(!bitchat_fal_open(
+           &fal,
+           BITCHAT_CRYPTO_PLUGIN_PATH,
+           BITCHAT_CRYPTO_PLUGIN_ID,
+           BITCHAT_CRYPTO_PLUGIN_API,
+           sizeof(BitchatCryptoApi))) {
+        free(pt_buf);
+        return;
+    }
+    const BitchatCryptoApi* crypto = (const BitchatCryptoApi*)fal.api;
+
+    uint8_t hs_buf[160];
     size_t dummy_plen = 0;
+    bool send_pending = false;
 
     /* A fresh 32-byte Msg 1 (-> e) from a peer starts/restarts a responder handshake */
     if(pkt->payload_len == X25519_KEY_SIZE &&
        (sess->state != NoiseSessHandshaking || sess->hs.step == 0 ||
         (sess->hs.role == BcNoiseRoleInitiator &&
          memcmp(pkt->sender_id, app->identity.peer_id, BITCHAT_PEER_ID_SIZE) < 0))) {
-        bc_noise_hs_clear(&sess->hs);
-        bc_noise_cipher_clear(&sess->send_cipher);
-        bc_noise_cipher_clear(&sess->recv_cipher);
-        bc_noise_hs_init(
+        memset(&sess->hs, 0, sizeof(sess->hs));
+        memset(&sess->send_cipher, 0, sizeof(sess->send_cipher));
+        memset(&sess->recv_cipher, 0, sizeof(sess->recv_cipher));
+        crypto->noise_hs_init(
             &sess->hs, BcNoiseRoleResponder, app->identity.noise_priv, app->identity.noise_pub);
         sess->state = NoiseSessHandshaking;
 
-        if(!bc_noise_hs_read_msg(
+        if(!crypto->noise_hs_read_msg(
                &sess->hs,
                pkt->payload,
                pkt->payload_len,
-               app->noise_pt_buf,
-               sizeof(app->noise_pt_buf),
+               pt_buf,
+               BITCHAT_MAX_PAYLOAD,
                &dummy_plen)) {
-            bc_noise_hs_clear(&sess->hs);
+            memset(&sess->hs, 0, sizeof(sess->hs));
             sess->state = NoiseSessNone;
+            bitchat_fal_close(&fal);
+            free(pt_buf);
             sync_dm_target_to_view(app);
             return;
         }
@@ -692,89 +793,115 @@ static void worker_handle_noise_handshake(BitchatApp* app, const BitchatPacket* 
         uint8_t e_rng[X25519_KEY_SIZE];
         furi_hal_random_fill_buf(e_rng, sizeof(e_rng));
         size_t m2_len = 0;
-        bool ok = bc_noise_hs_write_msg(
-            &sess->hs, e_rng, NULL, 0, app->noise_hs_buf, sizeof(app->noise_hs_buf), &m2_len);
+        bool ok =
+            crypto->noise_hs_write_msg(&sess->hs, e_rng, NULL, 0, hs_buf, sizeof(hs_buf), &m2_len);
         memset(e_rng, 0, sizeof(e_rng));
-        if(ok && bitchat_build_noise_handshake(
-                     &app->identity,
-                     sess->peer_id,
-                     app_next_tx_ts_ms(app),
-                     app->noise_hs_buf,
-                     m2_len,
-                     &app->tx_pkt)) {
-            bitchat_dedup_check_and_add(&app->dedup, &app->tx_pkt);
-            worker_send_packet(app, &app->tx_pkt);
+        bitchat_fal_close(&fal);
+        free(pt_buf);
+        if(ok) {
+            BitchatPacket* tx_pkt = malloc(sizeof(BitchatPacket));
+            if(tx_pkt) {
+                if(bitchat_build_noise_handshake(
+                       &app->identity,
+                       sess->peer_id,
+                       app_next_tx_ts_ms(app),
+                       hs_buf,
+                       m2_len,
+                       tx_pkt)) {
+                    bitchat_dedup_check_and_add(&app->dedup, tx_pkt);
+                    worker_send_packet(app, tx_pkt);
+                }
+                free(tx_pkt);
+            }
         }
         sync_dm_target_to_view(app);
         return;
     }
 
-    if(sess->state != NoiseSessHandshaking) return;
+    if(sess->state != NoiseSessHandshaking) {
+        bitchat_fal_close(&fal);
+        free(pt_buf);
+        return;
+    }
 
     if(sess->hs.role == BcNoiseRoleInitiator && sess->hs.step == 1) {
         /* Read Msg 2 (<- e, ee, s, es), write Msg 3 (-> s, se), split transport ciphers */
-        if(!bc_noise_hs_read_msg(
+        if(!crypto->noise_hs_read_msg(
                &sess->hs,
                pkt->payload,
                pkt->payload_len,
-               app->noise_pt_buf,
-               sizeof(app->noise_pt_buf),
+               pt_buf,
+               BITCHAT_MAX_PAYLOAD,
                &dummy_plen)) {
-            bc_noise_hs_clear(&sess->hs);
+            memset(&sess->hs, 0, sizeof(sess->hs));
             sess->state = NoiseSessNone;
+            bitchat_fal_close(&fal);
+            free(pt_buf);
             sync_dm_target_to_view(app);
             return;
         }
         size_t m3_len = 0;
-        if(!bc_noise_hs_write_msg(
-               &sess->hs, NULL, NULL, 0, app->noise_hs_buf, sizeof(app->noise_hs_buf), &m3_len)) {
-            bc_noise_hs_clear(&sess->hs);
+        if(!crypto->noise_hs_write_msg(&sess->hs, NULL, NULL, 0, hs_buf, sizeof(hs_buf), &m3_len)) {
+            memset(&sess->hs, 0, sizeof(sess->hs));
             sess->state = NoiseSessNone;
+            bitchat_fal_close(&fal);
+            free(pt_buf);
             sync_dm_target_to_view(app);
             return;
         }
-        if(bitchat_build_noise_handshake(
-               &app->identity,
-               sess->peer_id,
-               app_next_tx_ts_ms(app),
-               app->noise_hs_buf,
-               m3_len,
-               &app->tx_pkt)) {
-            bitchat_dedup_check_and_add(&app->dedup, &app->tx_pkt);
-            worker_send_packet(app, &app->tx_pkt);
+        bool split_ok =
+            crypto->noise_hs_split(&sess->hs, &sess->send_cipher, &sess->recv_cipher, true);
+        bitchat_fal_close(&fal);
+        free(pt_buf);
+
+        BitchatPacket* tx_pkt = malloc(sizeof(BitchatPacket));
+        if(tx_pkt) {
+            if(bitchat_build_noise_handshake(
+                   &app->identity, sess->peer_id, app_next_tx_ts_ms(app), hs_buf, m3_len, tx_pkt)) {
+                bitchat_dedup_check_and_add(&app->dedup, tx_pkt);
+                worker_send_packet(app, tx_pkt);
+            }
+            free(tx_pkt);
         }
-        if(bc_noise_hs_split(&sess->hs, &sess->send_cipher, &sess->recv_cipher, true)) {
+        if(split_ok) {
             sess->state = NoiseSessEstablished;
             sync_dm_target_to_view(app);
-            if(sess->has_pending_dm) {
-                sess->has_pending_dm = false;
-                worker_send_encrypted_dm_now(app, sess, sess->pending_dm);
-                sess->pending_dm[0] = '\0';
-            }
+            send_pending = sess->has_pending_dm;
         }
     } else if(sess->hs.role == BcNoiseRoleResponder && sess->hs.step == 2) {
         /* Read Msg 3 (-> s, se), split transport ciphers */
-        if(!bc_noise_hs_read_msg(
+        if(!crypto->noise_hs_read_msg(
                &sess->hs,
                pkt->payload,
                pkt->payload_len,
-               app->noise_pt_buf,
-               sizeof(app->noise_pt_buf),
+               pt_buf,
+               BITCHAT_MAX_PAYLOAD,
                &dummy_plen)) {
-            bc_noise_hs_clear(&sess->hs);
+            memset(&sess->hs, 0, sizeof(sess->hs));
             sess->state = NoiseSessNone;
+            bitchat_fal_close(&fal);
+            free(pt_buf);
             sync_dm_target_to_view(app);
             return;
         }
-        if(bc_noise_hs_split(&sess->hs, &sess->send_cipher, &sess->recv_cipher, true)) {
+        bool split_ok =
+            crypto->noise_hs_split(&sess->hs, &sess->send_cipher, &sess->recv_cipher, true);
+        bitchat_fal_close(&fal);
+        free(pt_buf);
+        if(split_ok) {
             sess->state = NoiseSessEstablished;
             sync_dm_target_to_view(app);
-            if(sess->has_pending_dm) {
-                sess->has_pending_dm = false;
-                worker_send_encrypted_dm_now(app, sess, sess->pending_dm);
-                sess->pending_dm[0] = '\0';
-            }
+            send_pending = sess->has_pending_dm;
         }
+    } else {
+        bitchat_fal_close(&fal);
+        free(pt_buf);
+    }
+
+    if(send_pending) {
+        sess->has_pending_dm = false;
+        worker_send_encrypted_dm_now(app, sess, sess->pending_dm);
+        sess->pending_dm[0] = '\0';
     }
 }
 
@@ -787,25 +914,46 @@ static void worker_handle_noise_encrypted(BitchatApp* app, const BitchatPacket* 
     NoisePeerSession* sess = noise_find_session(app, pkt->sender_id);
     if(!sess || sess->state != NoiseSessEstablished) return;
 
+    uint8_t* pt_buf = malloc(BITCHAT_MAX_PAYLOAD);
+    if(!pt_buf) return;
+
+    BitchatFalHandle fal;
+    if(!bitchat_fal_open(
+           &fal,
+           BITCHAT_CRYPTO_PLUGIN_PATH,
+           BITCHAT_CRYPTO_PLUGIN_ID,
+           BITCHAT_CRYPTO_PLUGIN_API,
+           sizeof(BitchatCryptoApi))) {
+        free(pt_buf);
+        return;
+    }
+    const BitchatCryptoApi* crypto = (const BitchatCryptoApi*)fal.api;
+
     size_t pt_len = 0;
-    if(!bc_noise_cipher_decrypt(
+    if(!crypto->noise_cipher_decrypt(
            &sess->recv_cipher,
            NULL,
            0,
            pkt->payload,
            pkt->payload_len,
-           app->noise_pt_buf,
-           sizeof(app->noise_pt_buf),
+           pt_buf,
+           BITCHAT_MAX_PAYLOAD,
            &pt_len)) {
+        bitchat_fal_close(&fal);
+        free(pt_buf);
         return;
     }
     sess->last_activity_ms = app_now_ms(app);
 
-    if(pt_len >= 2 && app->noise_pt_buf[0] == BITCHAT_NOISE_PAYLOAD_PRIVATE_MSG) {
+    bool send_ack = false;
+    uint8_t* ct_buf = NULL;
+    size_t ack_ct_len = 0;
+
+    if(pt_len >= 2 && pt_buf[0] == BITCHAT_NOISE_PAYLOAD_PRIVATE_MSG) {
         char msg_id[48];
         char content[MAX_MSG_TEXT + 1];
         if(bitchat_private_msg_decode(
-               app->noise_pt_buf, pt_len, msg_id, sizeof(msg_id), content, sizeof(content))) {
+               pt_buf, pt_len, msg_id, sizeof(msg_id), content, sizeof(content))) {
             bitchat_utf8_sanitize_inplace(content);
             char sender_name[BITCHAT_MAX_NICKNAME + 1];
             format_peer_name(app, pkt->sender_id, sender_name, sizeof(sender_name));
@@ -813,31 +961,44 @@ static void worker_handle_noise_encrypted(BitchatApp* app, const BitchatPacket* 
             app_trigger_alert(app);
 
             /* Send encrypted delivery ACK (NoisePayloadType.delivered = 0x03) */
-            size_t ack_pt_len = bitchat_delivered_receipt_encode(
-                msg_id, app->noise_pt_buf, sizeof(app->noise_pt_buf));
-            size_t ack_ct_len = 0;
-            if(ack_pt_len > 0 &&
-               bc_noise_cipher_encrypt(
+            size_t ack_pt_len =
+                bitchat_delivered_receipt_encode(msg_id, pt_buf, BITCHAT_MAX_PAYLOAD);
+            ct_buf = malloc(BITCHAT_MAX_PAYLOAD);
+            if(ack_pt_len > 0 && ct_buf &&
+               crypto->noise_cipher_encrypt(
                    &sess->send_cipher,
                    NULL,
                    0,
-                   app->noise_pt_buf,
+                   pt_buf,
                    ack_pt_len,
-                   app->noise_ct_buf,
-                   sizeof(app->noise_ct_buf),
-                   &ack_ct_len) &&
-               bitchat_build_noise_encrypted(
-                   &app->identity,
-                   sess->peer_id,
-                   app_next_tx_ts_ms(app),
-                   app->noise_ct_buf,
-                   ack_ct_len,
-                   &app->tx_pkt)) {
-                bitchat_dedup_check_and_add(&app->dedup, &app->tx_pkt);
-                worker_send_packet(app, &app->tx_pkt);
+                   ct_buf,
+                   BITCHAT_MAX_PAYLOAD,
+                   &ack_ct_len)) {
+                send_ack = true;
             }
         }
     }
+
+    bitchat_fal_close(&fal);
+    free(pt_buf);
+
+    if(send_ack && ct_buf) {
+        BitchatPacket* tx_pkt = malloc(sizeof(BitchatPacket));
+        if(tx_pkt) {
+            if(bitchat_build_noise_encrypted(
+                   &app->identity,
+                   sess->peer_id,
+                   app_next_tx_ts_ms(app),
+                   ct_buf,
+                   ack_ct_len,
+                   tx_pkt)) {
+                bitchat_dedup_check_and_add(&app->dedup, tx_pkt);
+                worker_send_packet(app, tx_pkt);
+            }
+            free(tx_pkt);
+        }
+    }
+    free(ct_buf);
 }
 
 static void worker_handle_nonfrag_packet(BitchatApp* app, const BitchatPacket* pkt) {
@@ -937,19 +1098,21 @@ static void worker_handle_decoded_packet(BitchatApp* app, const BitchatPacket* p
     if(memcmp(pkt->sender_id, app->identity.peer_id, BITCHAT_PEER_ID_SIZE) == 0) return;
 
     if(pkt->type == BITCHAT_TYPE_FRAGMENT) {
+        uint8_t* reassembled = malloc(BITCHAT_FRAG_MAX_BUF);
+        if(!reassembled) return;
         size_t rlen = 0;
         if(bitchat_frag_feed(
-               &app->frag_tbl,
-               pkt,
-               app_now_ms(app),
-               app->rx_reassembled,
-               sizeof(app->rx_reassembled),
-               &rlen)) {
-            if(bitchat_packet_decode(app->rx_reassembled, rlen, &app->rx_inner_pkt) &&
-               app->rx_inner_pkt.type != BITCHAT_TYPE_FRAGMENT) {
-                worker_handle_nonfrag_packet(app, &app->rx_inner_pkt);
+               &app->frag_tbl, pkt, app_now_ms(app), reassembled, BITCHAT_FRAG_MAX_BUF, &rlen)) {
+            BitchatPacket* inner = malloc(sizeof(BitchatPacket));
+            if(inner) {
+                if(bitchat_packet_decode(reassembled, rlen, inner) &&
+                   inner->type != BITCHAT_TYPE_FRAGMENT) {
+                    worker_handle_nonfrag_packet(app, inner);
+                }
+                free(inner);
             }
         }
+        free(reassembled);
         return;
     }
 
@@ -1127,9 +1290,12 @@ poll_uart:
 
 static void worker_on_stream_frame(const uint8_t* frame, size_t frame_len, void* ctx) {
     BitchatApp* app = (BitchatApp*)ctx;
-    if(bitchat_packet_decode(frame, frame_len, &app->rx_pkt)) {
-        worker_handle_decoded_packet(app, &app->rx_pkt);
+    BitchatPacket* rx_pkt = malloc(sizeof(BitchatPacket));
+    if(!rx_pkt) return;
+    if(bitchat_packet_decode(frame, frame_len, rx_pkt)) {
+        worker_handle_decoded_packet(app, rx_pkt);
     }
+    free(rx_pkt);
 }
 
 static int32_t bitchat_worker_thread(void* context) {
@@ -1716,16 +1882,16 @@ static void open_dm_select_menu(BitchatApp* app) {
             const char* tag = (st == NoiseSessEstablished) ? " [LOCK]" :
                               (st == NoiseSessHandshaking) ? " [...]" :
                                                              "";
+            char label[48];
             snprintf(
-                app->dm_item_labels[i],
-                sizeof(app->dm_item_labels[i]),
+                label,
+                sizeof(label),
                 "@%.16s (%02x%02x)%s",
                 app->peers[i].nickname,
                 app->peers[i].peer_id[0],
                 app->peers[i].peer_id[1],
                 tag);
-            submenu_add_item(
-                app->dm_submenu, app->dm_item_labels[i], (uint32_t)(i + 1), dm_select_cb, app);
+            submenu_add_item(app->dm_submenu, label, (uint32_t)(i + 1), dm_select_cb, app);
         }
     }
     view_dispatcher_switch_to_view(app->view_dispatcher, ViewDmSelect);
@@ -1838,7 +2004,6 @@ int32_t bitchat_stock_app(void* p) {
     BitchatApp* app = calloc(1, sizeof(BitchatApp));
     bitchat_dedup_init(&app->dedup);
     bitchat_frag_init(&app->frag_tbl);
-    config_load_or_init(app);
 
     app->gui = furi_record_open(RECORD_GUI);
     app->bt = furi_record_open(RECORD_BT);
@@ -1853,6 +2018,11 @@ int32_t bitchat_stock_app(void* p) {
     view_set_draw_callback(app->chat_view, chat_draw_cb);
     view_set_input_callback(app->chat_view, chat_input_cb);
     view_set_previous_callback(app->chat_view, nav_exit_cb);
+    view_dispatcher_add_view(app->view_dispatcher, ViewChat, app->chat_view);
+    view_dispatcher_switch_to_view(app->view_dispatcher, ViewChat);
+
+    config_load_or_init(app);
+
     with_view_model(
         app->chat_view,
         ChatViewModel * m,
@@ -1867,7 +2037,6 @@ int32_t bitchat_stock_app(void* p) {
             snprintf(m->self_nick, sizeof(m->self_nick), "%s", app->identity.nickname);
         },
         true);
-    view_dispatcher_add_view(app->view_dispatcher, ViewChat, app->chat_view);
 
     app->text_input = text_input_alloc();
     view_set_previous_callback(text_input_get_view(app->text_input), nav_back_to_chat_cb);
@@ -1892,7 +2061,7 @@ int32_t bitchat_stock_app(void* p) {
     app->evt_queue = furi_message_queue_alloc(16, sizeof(WorkerEvent*));
     ext_kbd_init(app);
     app->worker_thread =
-        furi_thread_alloc_ex("BitchatWorker", 8 * 1024, bitchat_worker_thread, app);
+        furi_thread_alloc_ex("BitchatWorker", 6 * 1024, bitchat_worker_thread, app);
     furi_thread_start(app->worker_thread);
 
     /* Start Bitchat BLE peripheral profile on stock firmware */
@@ -1923,6 +2092,8 @@ int32_t bitchat_stock_app(void* p) {
     }
     furi_message_queue_free(app->evt_queue);
     ext_kbd_deinit(app);
+    noise_free_all_sessions(app);
+    bitchat_frag_deinit(&app->frag_tbl);
 
     bt_set_status_changed_callback(app->bt, NULL, NULL);
     bt_disconnect(app->bt);

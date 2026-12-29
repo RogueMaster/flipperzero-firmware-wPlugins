@@ -16,11 +16,13 @@
 #include <notification/notification.h>
 #include <storage/storage.h>
 
+#include <dialogs/dialogs.h>
 #include <gui/modules/submenu.h>
 #include <gui/modules/dialog_ex.h>
 #include <gui/modules/popup.h>
 #include <gui/modules/text_input.h>
 #include "views/hid_keynote.h"
+#include "views/hid_reveal.h"
 #include "views/hid_android_tv.h"
 #include "views/hid_keyboard.h"
 #include "views/hid_numpad.h"
@@ -38,7 +40,7 @@
 
 #include "scenes/hid_scene.h"
 
-#define HID_BT_KEYS_STORAGE_NAME ".bt_hid.keys"
+#define HID_BT_KEYS_STORAGE_NAME ".bt_hid_remote.keys"
 
 typedef struct Hid Hid;
 
@@ -57,7 +59,18 @@ struct Hid {
     DialogEx* dialog;
     TextInput* text_input;
     Popup* popup;
+    DialogsApp* dialogs;
+    // Keyboard layout, parsed from a Flipper BadUSB ".kl" file: a table of 128
+    // little-endian uint16 HID codes indexed by ASCII character, where each value
+    // is a HID keycode (low byte) OR'd with KEY_MOD_* modifier bits (high byte) -
+    // the same format the firmware's own BadUSB uses. When keyboard_layout_loaded
+    // is false the built-in US key positions are used instead.
+    uint16_t keyboard_layout[128];
+    bool keyboard_layout_loaded;
+    char keyboard_layout_badge[8];
+    FuriString* keyboard_layout_path;
     HidKeynote* hid_keynote;
+    HidReveal* hid_reveal;
     HidAndroidTv* hid_android_tv;
     HidKeyboard* hid_keyboard;
     HidNumpad* hid_numpad;
@@ -76,6 +89,13 @@ struct Hid {
 
 void bt_hid_remove_pairing(Hid* app);
 void bt_hid_save_cfg(Hid* app);
+
+// Keyboard layout handling (see keyboard_layout.c).
+void hid_layout_reset(Hid* app);
+bool hid_layout_load(Hid* app, const char* path);
+void hid_layout_select(Hid* app);
+void hid_layout_settings_load(Hid* app);
+void hid_layout_settings_save(Hid* app);
 
 // Warns once per failure streak. The *_release_all() calls stay out of it: views send them on
 // exit, where a failure is not something the user did.

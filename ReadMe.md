@@ -403,6 +403,11 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [Sub-GHz WarDriving v0.2 adds the Ignore List and fixes low-memory crashes, renames and alerts (By mishamyte)](https://github.com/xMasterX/all-the-plugins/pull/324)
 - Updated: [NFC Seader v5.0 fixes an undefined `ASN_EMIT_DEBUG` build warning (By xMasterX)](https://github.com/xMasterX/all-the-plugins/commit/963aab27903bded68caf06be6cc94082235d8d90)
 - Sub-GHz: [Reset button state between signals in Read, WarDriving, RF Studio, ClayLoop, FlipBoard Signal, Cross Remote, Socket Remote and Chief Cooker (By RogueMaster)](https://github.com/RogueMaster/flipperzero-firmware-wPlugins/commit/1f6473efdc98c66116616f26e8c72ce317191b45)
+- Sub-GHz: [Add A-OK AC114 and AC123 blind and curtain remotes with Up, Down and Stop controls (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1450)
+- Sub-GHz: [Keep saved RAW files safe from Exit and Erase after a refused send (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1458)
+- Updated: [Bitchat v0.6 loads settings, compression and cryptography as plugins (By xMasterX)](https://github.com/xMasterX/all-the-plugins/commit/21005ff17cbac80ab7f63689512c700587cc9c3d)
+- Updated: [Key Copier v1.6 adds 11 formats, format search, favorites and loading fixes (By zinongli)](https://github.com/flipperdevices/flipper-application-catalog/pull/1541)
+- HID: [Add keyboard layouts, Reveal slides, Android media controls, Keynote volume and key release fixes (By fidian, flowolf and whatshu)](https://github.com/flipperdevices/flipper-application-catalog/pull/1535) - Re-pair Bluetooth Remote
 
 <a name="release"></a>
 
@@ -1147,7 +1152,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Karl Eido v0.1 (By fgreil)](https://github.com/fgreil/mitzi-karl-eido) - Interactive kaleidoscope display | `Media` |
 | [Kelon AC v1.0 (By xMasterX)](https://github.com/xMasterX/all-the-plugins) | `Infrared/AC` |
 | [Kelvinator AC v1.0 (By xMasterX)](https://github.com/xMasterX/all-the-plugins) | `Infrared/AC` |
-| [Key Copier v1.5 (By zinongli)](https://github.com/zinongli/KeyCopier) | `Tools` |
+| [Key Copier v1.6 (By zinongli)](https://github.com/zinongli/KeyCopier) | `Tools` |
 | [Key Copier Italia v1.0 (By Torron / Maranello89)](https://github.com/Maranello89/KeyCopier-Italia) | `Tools` |
 | [Key Wizard v1.3 (By Vazgen Grigoryan)](https://github.com/vazgen3201/flipper-key-wizard) - RFID/NFC/iButton automatic identification | `RFID` |
 | [Keylogger v1.0 (By dagnazty)](https://github.com/dagnazty/Flipper_Keylogger) | `USB` |

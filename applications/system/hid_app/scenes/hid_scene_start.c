@@ -4,11 +4,14 @@
 enum HidSubmenuIndex {
     HidSubmenuIndexKeynote,
     HidSubmenuIndexKeynoteVertical,
+    HidSubmenuIndexReveal,
     HidSubmenuIndexAndroidTv,
     HidSubmenuIndexAndroidTvVertical,
     HidSubmenuIndexKeyboard,
+    HidSubmenuIndexKeyboardLayout,
     HidSubmenuIndexNumpad,
     HidSubmenuIndexMedia,
+    HidSubmenuIndexMediaAndroid,
     HidSubmenuIndexMusicMacOs,
     HidSubmenuIndexMovie,
     HidSubmenuIndexTikTok,
@@ -39,6 +42,8 @@ void hid_scene_start_on_enter(void* context) {
         hid_scene_start_submenu_callback,
         app);
     submenu_add_item(
+        app->submenu, "Reveal", HidSubmenuIndexReveal, hid_scene_start_submenu_callback, app);
+    submenu_add_item(
         app->submenu,
         "Android TV",
         HidSubmenuIndexAndroidTv,
@@ -53,9 +58,21 @@ void hid_scene_start_on_enter(void* context) {
     submenu_add_item(
         app->submenu, "Keyboard", HidSubmenuIndexKeyboard, hid_scene_start_submenu_callback, app);
     submenu_add_item(
+        app->submenu,
+        "Keyboard Layout",
+        HidSubmenuIndexKeyboardLayout,
+        hid_scene_start_submenu_callback,
+        app);
+    submenu_add_item(
         app->submenu, "Numpad", HidSubmenuIndexNumpad, hid_scene_start_submenu_callback, app);
     submenu_add_item(
         app->submenu, "Media", HidSubmenuIndexMedia, hid_scene_start_submenu_callback, app);
+    submenu_add_item(
+        app->submenu,
+        "Media (Android)",
+        HidSubmenuIndexMediaAndroid,
+        hid_scene_start_submenu_callback,
+        app);
     submenu_add_item(
         app->submenu,
         "Apple Music macOS",
@@ -127,6 +144,9 @@ bool hid_scene_start_on_event(void* context, SceneManagerEvent event) {
             scene_manager_next_scene(app->scene_manager, HidSceneUnpair);
         } else if(event.event == HidSubmenuIndexRename) {
             scene_manager_next_scene(app->scene_manager, HidSceneRename);
+        } else if(event.event == HidSubmenuIndexKeyboardLayout) {
+            // Opens a modal ".kl" file picker and stays on this menu afterwards.
+            hid_layout_select(app);
         } else {
             HidView view_id;
 
@@ -138,6 +158,9 @@ bool hid_scene_start_on_event(void* context, SceneManagerEvent event) {
             case HidSubmenuIndexKeynoteVertical:
                 view_id = HidViewKeynote;
                 hid_keynote_set_orientation(app->hid_keynote, true);
+                break;
+            case HidSubmenuIndexReveal:
+                view_id = HidViewReveal;
                 break;
             case HidSubmenuIndexAndroidTv:
                 view_id = HidViewAndroidTv;
@@ -155,6 +178,11 @@ bool hid_scene_start_on_event(void* context, SceneManagerEvent event) {
                 break;
             case HidSubmenuIndexMedia:
                 view_id = HidViewMedia;
+                hid_media_set_android_mode(app->hid_media, false);
+                break;
+            case HidSubmenuIndexMediaAndroid:
+                view_id = HidViewMedia;
+                hid_media_set_android_mode(app->hid_media, true);
                 break;
             case HidSubmenuIndexMusicMacOs:
                 view_id = HidViewMusicMacOs;

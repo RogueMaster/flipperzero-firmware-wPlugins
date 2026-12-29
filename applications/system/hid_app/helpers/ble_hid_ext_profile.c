@@ -2,6 +2,11 @@
 
 #include <furi.h>
 
+static BleProfileHidParams hid_ble_profile_params = {
+    .device_name_prefix = "Remote",
+    .mac_xor = 0x4844,
+};
+
 static FuriHalBleProfileBase* ble_profile_hid_ext_start(FuriHalBleProfileParams profile_params) {
     UNUSED(profile_params);
 
@@ -19,7 +24,7 @@ static void
     BleProfileHidExtParams* hid_ext_profile_params = profile_params;
 
     // Setup config with basic profile
-    ble_profile_hid->get_gap_config(config, NULL);
+    ble_profile_hid->get_gap_config(config, &hid_ble_profile_params);
 
     if(hid_ext_profile_params->name[0] != '\0') {
         // Set advertise name (skip first byte which is the ADV type)

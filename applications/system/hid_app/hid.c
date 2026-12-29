@@ -122,6 +122,7 @@ static void bt_hid_connection_status_changed_callback(BtStatus status, void* con
     notification_internal_message(
         hid->notifications, connected ? &sequence_set_blue_255 : &sequence_reset_blue);
     hid_keynote_set_connected_status(hid->hid_keynote, connected);
+    hid_reveal_set_connected_status(hid->hid_reveal, connected);
     hid_android_tv_set_connected_status(hid->hid_android_tv, connected);
     hid_keyboard_set_connected_status(hid->hid_keyboard, connected);
     hid_numpad_set_connected_status(hid->hid_numpad, connected);
@@ -157,6 +158,14 @@ Hid* hid_alloc() {
     atomic_init(&app->report_failed, false);
     atomic_init(&app->report_alert_pending, false);
 
+    // Dialogs (used by the keyboard-layout file picker)
+    app->dialogs = furi_record_open(RECORD_DIALOGS);
+
+    // Keyboard layout: default to the built-in US map, then restore any
+    // previously chosen ".kl" layout.
+    app->keyboard_layout_path = furi_string_alloc();
+    hid_layout_reset(app);
+
     // View dispatcher
     app->view_dispatcher = view_dispatcher_alloc();
     view_dispatcher_set_event_callback_context(app->view_dispatcher, app);
@@ -191,6 +200,11 @@ Hid* hid_alloc() {
     app->hid_keynote = hid_keynote_alloc(app);
     view_dispatcher_add_view(
         app->view_dispatcher, HidViewKeynote, hid_keynote_get_view(app->hid_keynote));
+
+    // Reveal view
+    app->hid_reveal = hid_reveal_alloc(app);
+    view_dispatcher_add_view(
+        app->view_dispatcher, HidViewReveal, hid_reveal_get_view(app->hid_reveal));
 
     // Android TV view
     app->hid_android_tv = hid_android_tv_alloc(app);
@@ -265,6 +279,11 @@ Hid* hid_alloc() {
     view_dispatcher_add_view(
         app->view_dispatcher, HidViewPushToTalk, hid_ptt_get_view(app->hid_ptt));
 
+    // Restore the persisted keyboard layout now that the keyboard view exists,
+    // and show its badge.
+    hid_layout_settings_load(app);
+    hid_keyboard_set_layout(app->hid_keyboard, app->keyboard_layout_badge);
+
     return app;
 }
 
@@ -286,6 +305,8 @@ void hid_free(Hid* app) {
     popup_free(app->popup);
     view_dispatcher_remove_view(app->view_dispatcher, HidViewKeynote);
     hid_keynote_free(app->hid_keynote);
+    view_dispatcher_remove_view(app->view_dispatcher, HidViewReveal);
+    hid_reveal_free(app->hid_reveal);
     view_dispatcher_remove_view(app->view_dispatcher, HidViewAndroidTv);
     hid_android_tv_free(app->hid_android_tv);
     view_dispatcher_remove_view(app->view_dispatcher, HidViewKeyboard);
@@ -324,8 +345,11 @@ void hid_free(Hid* app) {
     app->notifications = NULL;
     furi_record_close(RECORD_BT);
     app->bt = NULL;
+    furi_record_close(RECORD_DIALOGS);
+    app->dialogs = NULL;
 
     // Free rest
+    furi_string_free(app->keyboard_layout_path);
     free(app);
 }
 
