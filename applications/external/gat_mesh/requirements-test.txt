@@ -1,0 +1,2 @@
+meshtastic==2.7.11
+clang-format==18.1.8

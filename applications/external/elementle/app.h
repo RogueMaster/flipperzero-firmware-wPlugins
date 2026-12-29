@@ -20,12 +20,15 @@ typedef enum {
     ScreenSettings,
     ScreenHelp,
     ScreenTimeZone, /* asked once, before the first Daily */
+    ScreenBadges,
+    ScreenNews, /* something was earned */
 } Screen;
 
 typedef enum {
     MenuDaily,
     MenuRandom,
     MenuCollection,
+    MenuBadges,
     MenuStats,
     MenuSettings,
     MenuHelp,
@@ -40,7 +43,23 @@ typedef enum {
     SettingCount,
 } Setting;
 
-#define HELP_PAGES 5
+#define HELP_PAGES 6
+
+/* A freeze covers a missed Daily. Each week of a streak earns one. */
+#define FREEZE_MAX  2
+#define FREEZE_DAYS 7
+
+/* one for each family, and the last one for the whole table */
+#define BADGE_COUNT (FamilyCount + 1)
+#define BADGE_ROWS  4 /* on the screen at once */
+
+/* What a won round earned, shown one at a time. */
+typedef enum {
+    NewsSaved = 1, /* freezes kept the streak */
+    NewsFreeze = 2,
+    NewsBadge = 4,
+    NewsTable = 8,
+} News;
 
 /* the zoomed table: cell size, gap above the f-block, visible height */
 #define CELL_W     17
@@ -62,6 +81,7 @@ typedef struct {
     int32_t daily_day;
     Round daily;
     Round random;
+    uint8_t freezes; /* an unused byte in 1.0, so its saves still work */
     /* stats */
     int32_t last_day; /* last Daily that was finished */
     uint16_t streak;
@@ -115,6 +135,11 @@ typedef struct {
     uint8_t menu, menu_top;
     uint8_t setting;
     uint8_t help_page;
+    uint8_t badge_top;
+    uint8_t news; /* still to show */
+    uint8_t news_saved; /* freezes used */
+    uint8_t fact; /* the element on the fact screen */
+    Screen fact_back;
     bool running;
 } App;
 
@@ -133,6 +158,11 @@ uint16_t app_streak(const App* app);
 bool app_is_daily(const App* app);
 bool app_collected(const App* app, uint8_t z);
 uint8_t app_collected_count(const App* app);
+/* How many of a badge's elements are collected, and how many there are. */
+uint8_t app_badge(const App* app, uint8_t badge, uint8_t* size);
+uint8_t app_badge_count(const App* app);
+/* The piece of news on the screen. */
+News app_news(const App* app);
 
 uint32_t platform_random(void);
 uint32_t platform_local_time(void);

@@ -37,9 +37,8 @@ typedef struct {
     int16_t year; /* negative: known since antiquity */
     uint8_t col; /* 1-18, place on the table */
     uint8_t row; /* 1-7, then 8 and 9 for the f-block */
-    const char* fact; /* NULL: use the family's fact */
+    const char* fact;
 } Element;
 
 /* Indexed by atomic number - 1. */
 extern const Element elements[ELEMENT_COUNT];
-extern const char* const family_facts[FamilyCount];

@@ -408,6 +408,11 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [Bitchat v0.6 loads settings, compression and cryptography as plugins (By xMasterX)](https://github.com/xMasterX/all-the-plugins/commit/21005ff17cbac80ab7f63689512c700587cc9c3d)
 - Updated: [Key Copier v1.6 adds 11 formats, format search, favorites and loading fixes (By zinongli)](https://github.com/flipperdevices/flipper-application-catalog/pull/1541)
 - HID: [Add keyboard layouts, Reveal slides, Android media controls, Keynote volume and key release fixes (By fidian, flowolf and whatshu)](https://github.com/flipperdevices/flipper-application-catalog/pull/1535) - Re-pair Bluetooth Remote
+- Sub-GHz: [Prevent an RPC load during a send from overwriting the requested file (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1460)
+- Updated: [App Grid v2.1 adds seven layouts for 13 total (By Kookiejarz)](https://github.com/flipperdevices/flipper-application-catalog/pull/1545)
+- Updated: [Elementle v1.1 adds element facts, streak freezes and family badges (By smplesco)](https://github.com/flipperdevices/flipper-application-catalog/pull/1552)
+- Updated: [Timer Clock v1.0 adds a lead-in, start beep, backlight lock and full-screen timer (By GreyhoundPicking)](https://github.com/dasander87/timer_clock/commit/ebdd40dd9ab0322f759c185e756588bf6497b930)
+- Added: [MeshTalk v1.0 (By MTools Tec)](https://github.com/flipperdevices/flipper-application-catalog/pull/1550) - Meshtastic and MeshCore chat over GPIO UART
 
 <a name="release"></a>
 
@@ -594,7 +599,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [DVD Screensaver v1.1 (By shantih19)](https://github.com/shantih19/flipper_dvd_screensaver) | `Media` |
 | [Egg Catcher v1.0 (By maciej)](https://github.com/maciej/flipper-egg-catcher) - Catch rolling eggs with a raccoon | `Games` |
 | [Elementis Zeta v1.0 (By jahziel1)](https://github.com/jahziel1/Elementis-Zeta) | `Games` |
-| [Elementle v1.0 (By smplesco)](https://github.com/smplesco/elementle-flipper) | `Games` |
+| [Elementle v1.1 (By smplesco)](https://github.com/smplesco/elementle-flipper) | `Games` |
 | [Etch-A-Sketch (By SimplyMinimal)](https://github.com/SimplyMinimal/FlipperZero-Etch-A-Sketch) | `Games` |
 | [Executor Keychain v0.1 (By EstebanFuentealba)](https://github.com/EstebanFuentealba/Flipper-Keyller) | `Games` |
 | [Fart Sound Generator v0.2 (By fgreil)](https://github.com/fgreil/mitzi-windbreak) | `Media` |
@@ -786,7 +791,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Anki Remote v1.3 (By Blue5GD)](https://github.com/Blue5GD/Anki-Remote) - Bluetooth flashcard controls | `Bluetooth` |
 | [Answer Book v0.1 (By redbson)](https://github.com/redbson/The-Book-of-Answers) - Random answers to questions | `Tools/Educational` |
 | [API Caller v0.1.4 (By todotge)](https://github.com/todotge/Flipper-api-caller) | `Tools` |
-| [App Grid v2.0 (By Kookiejarz)](https://github.com/Kookiejarz/flipper-app-grid) - SD card app launcher | `Tools` |
+| [App Grid v2.1 (By Kookiejarz)](https://github.com/Kookiejarz/flipper-app-grid) - SD card app launcher | `Tools` |
 | [App Search v0.2 (By tbelbek)](https://github.com/tbelbek/flipper-app-search) | `Tools` |
 | [APRS TX v1.3.24 (By yo3gnd)](https://github.com/yo3gnd/flipper-zero-aprs-tx) | `Sub-GHz` |
 | [Argus v1.0 (By at0m-b0mb)](https://github.com/at0m-b0mb/Argus-FlipperZero) - Wi-Fi attack detection `Req: ESP32` | `GPIO/ESP32` |
@@ -1208,6 +1213,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Mayan Decoder v1.1 (By RogerF5-Security)](https://github.com/RogerF5-Security/Mayan_decoder) - Decimal to Mayan numerals | `Tools` |
 | [MDC1200 v0.2.2beta (By Marcopiiit)](https://github.com/skylovervibecoder/Flipper-Zero-MDC1200-beta-testing-) - Radio signaling encoder/decoder | `Sub-GHz` |
 | [Meshcore Config v0.1 (By hleserg)](https://github.com/hleserg/flipperMeshCoreConfig/tree/main) | `GPIO` |
+| [MeshTalk v1.0 (By MTools Tec)](https://github.com/mtoolstec/fz-meshtalk) - Meshtastic and MeshCore chat `Req: Compatible UART radio` | `GPIO` |
 | [Meshtastic v1.0 (By Garth Vander Houwen)](https://github.com/meshtastic/meshtastic-flipper) - Mesh messaging and maps `Req: Meshtastic radio` | `GPIO` |
 | [Metroflip v2.1-beta.1 (By luu176)](https://github.com/luu176/Metroflip) - Transit card data reader | `NFC` |
 | [Metronome v1.3 (By panki27)](https://github.com/panki27/Metronome) | `Media` |

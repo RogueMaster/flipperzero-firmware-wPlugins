@@ -18,6 +18,22 @@ static const char* const family_names[FamilyCount] = {
     "Unknown",
 };
 
+/* the last one is the whole table */
+static const char* const badge_names[BADGE_COUNT] = {
+    "Alkali metals",
+    "Alkaline earths",
+    "Transition metals",
+    "Post-transition",
+    "Metalloids",
+    "Nonmetals",
+    "Halogens",
+    "Noble gases",
+    "Lanthanides",
+    "Actinides",
+    "Superheavies",
+    "Whole table",
+};
+
 static const char* const family_short[FamilyCount] = {
     "Alkali",
     "Earth",
@@ -156,6 +172,7 @@ static void draw_menu(Canvas* canvas, const App* app) {
         "Daily",
         "Random",
         "Collection",
+        "Badges",
         "Stats",
         "Settings",
         "How to play",
@@ -188,6 +205,8 @@ static void draw_menu(Canvas* canvas, const App* app) {
             }
         } else if(item == MenuCollection) {
             snprintf(info, sizeof(info), "%d/%d", app_collected_count(app), ELEMENT_COUNT);
+        } else if(item == MenuBadges) {
+            snprintf(info, sizeof(info), "%d/%d", app_badge_count(app), BADGE_COUNT);
         }
         if(item == app->menu) {
             canvas_draw_rbox(canvas, 2, y, 119, 11, 2);
@@ -301,13 +320,110 @@ static void draw_collection(Canvas* canvas, const App* app) {
     snprintf(text, sizeof(text), "%d  %s", app->cursor, element_get(app->cursor)->name);
     canvas_draw_str(canvas, 2, 62, text);
     canvas_set_font(canvas, FontSecondary);
-    if(app_collected(app, app->cursor)) {
-        /* check mark */
-        for(int i = 0; i < 2; i++) {
-            canvas_draw_line(canvas, 117, 58 + i, 119, 60 + i);
-            canvas_draw_line(canvas, 119, 60 + i, 124, 55 + i);
+    if(app_collected(app, app->cursor)) draw_ok(canvas, 119, 55); /* opens its fact */
+}
+
+/* ---- badges and freezes ---- */
+
+static void draw_medal(Canvas* canvas, int x, int y, bool earned) {
+    /* 9x9 */
+    if(!earned) {
+        canvas_draw_circle(canvas, x + 4, y + 4, 4);
+        return;
+    }
+    canvas_draw_disc(canvas, x + 4, y + 4, 4);
+    canvas_set_color(canvas, ColorWhite);
+    canvas_draw_line(canvas, x + 2, y + 4, x + 3, y + 5);
+    canvas_draw_line(canvas, x + 3, y + 5, x + 6, y + 2);
+    canvas_set_color(canvas, ColorBlack);
+}
+
+static void draw_badges(Canvas* canvas, const App* app) {
+    char text[16];
+    draw_title(canvas, "Badges");
+    snprintf(text, sizeof(text), "%d/%d", app_badge_count(app), BADGE_COUNT);
+    draw_right(canvas, 126, 9, text);
+    for(int i = 0; i < BADGE_ROWS; i++) {
+        uint8_t size, count = app_badge(app, app->badge_top + i, &size);
+        int y = 15 + i * 12;
+        draw_medal(canvas, 1, y + 1, count == size);
+        canvas_draw_str(canvas, 14, y + 9, badge_names[app->badge_top + i]);
+        snprintf(text, sizeof(text), "%d/%d", count, size);
+        draw_right(canvas, 121, y + 9, text);
+    }
+    for(int y = 16; y < 62; y += 2) {
+        canvas_draw_dot(canvas, 125, y);
+    }
+    canvas_draw_box(canvas, 124, 16 + app->badge_top * 36 / (BADGE_COUNT - BADGE_ROWS), 3, 10);
+}
+
+/* The big picture beside a piece of news: a medal, or a snowflake. */
+static void draw_award(Canvas* canvas, int x, int y, bool medal) {
+    /* x and y are the middle */
+    if(medal) {
+        for(int i = 0; i < 6; i++) {
+            /* the ribbon's two ends */
+            canvas_draw_line(canvas, x - 9 + i, y + 6, x - 12 + i, y + 19);
+            canvas_draw_line(canvas, x + 9 - i, y + 6, x + 12 - i, y + 19);
+        }
+        canvas_set_color(canvas, ColorWhite);
+        canvas_draw_disc(canvas, x, y - 3, 14);
+        canvas_set_color(canvas, ColorBlack);
+        canvas_draw_disc(canvas, x, y - 3, 12);
+        canvas_set_color(canvas, ColorWhite);
+        for(int i = 0; i < 3; i++) {
+            canvas_draw_line(canvas, x - 6, y - 4 + i, x - 2, y + i);
+            canvas_draw_line(canvas, x - 2, y + i, x + 6, y - 8 + i);
+        }
+        canvas_set_color(canvas, ColorBlack);
+        return;
+    }
+    static const int8_t arms[3][2] = {{0, 16}, {14, 8}, {14, -8}};
+    static const int8_t tips[3][2][2] = {{{5, 0}, {-5, 0}}, {{0, 6}, {5, -2}}, {{0, -6}, {5, 2}}};
+    for(int side = -1; side <= 1; side += 2) {
+        for(int i = 0; i < 3; i++) {
+            int ex = arms[i][0] * side, ey = arms[i][1] * side;
+            canvas_draw_line(canvas, x, y, x + ex, y + ey);
+            canvas_draw_line(canvas, x + 1, y, x + ex + 1, y + ey);
+            /* two short branches, from two thirds of the way out */
+            for(int j = 0; j < 2; j++) {
+                int bx = x + ex * 5 / 8, by = y + ey * 5 / 8;
+                int tx = tips[i][j][0], ty = i ? tips[i][j][1] : 5;
+                canvas_draw_line(canvas, bx, by, bx + tx * side, by + ty * side);
+            }
         }
     }
+}
+
+static void draw_news(Canvas* canvas, const App* app) {
+    char text[80];
+    const char* title;
+    News news = app_news(app);
+    uint8_t family = element_get(app->round->target)->family, size;
+    if(news == NewsSaved) {
+        title = "Streak saved!";
+        snprintf(
+            text,
+            sizeof(text),
+            app->news_saved == 1 ? "A freeze covered the day you missed." :
+                                   "Your freezes covered the days you missed.");
+    } else if(news == NewsFreeze) {
+        title = "Freeze earned";
+        snprintf(text, sizeof(text), "It covers a day you miss. You have %d.", app->save.freezes);
+    } else if(news == NewsBadge) {
+        title = "New badge!";
+        app_badge(app, family, &size);
+        snprintf(text, sizeof(text), "%s: you found all %d.", badge_names[family], size);
+    } else {
+        title = "Table complete!";
+        snprintf(text, sizeof(text), "You found all %d elements. Amazing!", ELEMENT_COUNT);
+    }
+    draw_award(canvas, 20, 24, news >= NewsBadge);
+    canvas_set_font(canvas, FontPrimary);
+    canvas_draw_str(canvas, 42, 12, title);
+    canvas_set_font(canvas, FontSecondary);
+    draw_wrapped(canvas, 42, 25, 82, 10, text);
+    draw_button(canvas, ButtonOk, "OK");
 }
 
 /* ---- clues ---- */
@@ -473,9 +589,9 @@ static void draw_end(Canvas* canvas, const App* app) {
 }
 
 static void draw_fact(Canvas* canvas, const App* app) {
-    const Element* e = element_get(app->round->target);
+    const Element* e = element_get(app->fact);
     draw_title(canvas, e->name);
-    draw_wrapped(canvas, 2, 23, 124, 10, e->fact ? e->fact : family_facts[e->family]);
+    draw_wrapped(canvas, 2, 23, 124, 10, e->fact);
 }
 
 /* ---- the rest ---- */
@@ -485,10 +601,10 @@ static void draw_stats(Canvas* canvas, const App* app) {
     char text[16];
     draw_title(canvas, "Stats");
 
-    const char* const labels[] = {"Played", "Solved", "Streak", "Best"};
-    int values[] = {save->played, save->won, app_streak(app), save->best};
-    for(int i = 0; i < 4; i++) {
-        int y = 24 + i * 12;
+    const char* const labels[] = {"Played", "Solved", "Streak", "Best", "Freezes"};
+    int values[] = {save->played, save->won, app_streak(app), save->best, save->freezes};
+    for(int i = 0; i < 5; i++) {
+        int y = 22 + i * 10;
         canvas_draw_str(canvas, 2, y, labels[i]);
         snprintf(text, sizeof(text), "%d", values[i]);
         draw_right(canvas, 52, y, text);
@@ -570,6 +686,7 @@ static void draw_help(Canvas* canvas, const App* app) {
         "Arrows",
         "Buttons",
         "The Daily",
+        "Streak freezes",
     };
     static const Clue exact = {MatchExact, ArrowNone};
     static const Clue close = {MatchClose, ArrowUp};
@@ -618,7 +735,7 @@ static void draw_help(Canvas* canvas, const App* app) {
         canvas_draw_str(canvas, 2, 45, "Back: see your clues");
         canvas_draw_str(canvas, 2, 56, "Hold Back: save and exit");
         break;
-    default:
+    case 4:
         draw_wrapped(
             canvas,
             2,
@@ -626,6 +743,15 @@ static void draw_help(Canvas* canvas, const App* app) {
             124,
             10,
             "One element a day, same for everyone. Update Time zone in Settings when clocks change.");
+        break;
+    default:
+        draw_wrapped(
+            canvas,
+            2,
+            23,
+            124,
+            10,
+            "A 7-day streak earns a freeze, and so does every week after. Each covers a day you miss. You can hold 2.");
         break;
     }
 }
@@ -666,6 +792,12 @@ void ui_draw(Canvas* canvas, const App* app) {
         break;
     case ScreenTimeZone:
         draw_time_zone(canvas, app);
+        break;
+    case ScreenBadges:
+        draw_badges(canvas, app);
+        break;
+    case ScreenNews:
+        draw_news(canvas, app);
         break;
     }
 }

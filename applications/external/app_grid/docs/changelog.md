@@ -1,3 +1,9 @@
+## v2.1
+
+- Seven new layouts bring the total to **13**. Hold **Back** to try them.
+- Browse icons in **Dock**, **Ring**, **Tiles** or **Pages**. Use **Columns**, **Wheel** or **Stack** to scroll through apps by name.
+- Layouts now share a renderer and three navigation modes. Your saved layout, highlight, pins and recent apps carry over from 2.0.
+
 ## v2.0
 
 - Up to twice as fast: on Official and Unleashed, icons are written straight into the screen. Compact draws a screen in half the time.

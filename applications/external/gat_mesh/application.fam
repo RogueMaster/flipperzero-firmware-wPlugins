@@ -1,0 +1,13 @@
+App(
+    appid="gat_mesh",
+    name="MeshTalk",
+    fap_icon="meshtalk.png",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="gat_mesh_main",
+    stack_size=4 * 1024,
+    fap_category="GPIO",
+    fap_author="MTools Tec",
+    fap_weburl="https://github.com/mtoolstec/fz-meshtalk",
+    fap_version="1.0",
+    fap_description="Meshtastic and MeshCore chat over GPIO UART",
+)

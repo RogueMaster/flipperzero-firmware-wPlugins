@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="196" viewBox="0 0 720 196" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Noto Sans CJK SC', Helvetica, Arial, sans-serif" role="img" aria-label="Scanning your apps">
+<rect width="720" height="196" rx="10" fill="#0d1117"/>
+<text x="24" y="38" font-size="18" font-weight="600" fill="#efefef">Scanning your apps</text>
+<text x="24" y="60" font-size="13" fill="#9c9c9c">With 110 apps on the SD card.</text>
+<rect x="24.0" y="80" width="216.0" height="92" rx="8" fill="none" stroke="#2a2f37" stroke-width="1.5"/>
+<rect x="40.0" y="98" width="4" height="30" rx="2" fill="#e76624"/>
+<text x="54.0" y="124" font-size="28" font-weight="600" fill="#efefef">17 ms</text>
+<text x="40.0" y="148" font-size="13.5" font-weight="500" fill="#efefef">to show the grid</text>
+<text x="40.0" y="164" font-size="12" fill="#9c9c9c">from the saved index</text>
+<rect x="252.0" y="80" width="216.0" height="92" rx="8" fill="none" stroke="#2a2f37" stroke-width="1.5"/>
+<rect x="268.0" y="98" width="4" height="30" rx="2" fill="#e76624"/>
+<text x="282.0" y="124" font-size="28" font-weight="600" fill="#efefef">0.12 s</text>
+<text x="268.0" y="148" font-size="13.5" font-weight="500" fill="#efefef">to check the card</text>
+<text x="268.0" y="164" font-size="12" fill="#9c9c9c">in the background, as you browse</text>
+<rect x="480.0" y="80" width="216.0" height="92" rx="8" fill="none" stroke="#2a2f37" stroke-width="1.5"/>
+<rect x="496.0" y="98" width="4" height="30" rx="2" fill="#e76624"/>
+<text x="510.0" y="124" font-size="28" font-weight="600" fill="#efefef">1.25 s</text>
+<text x="496.0" y="148" font-size="13.5" font-weight="500" fill="#efefef">for the first scan</text>
+<text x="496.0" y="164" font-size="12" fill="#9c9c9c">reading all 110 apps</text>
+</svg>

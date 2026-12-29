@@ -1,0 +1,16 @@
+/* Append only. The row number is the layout ID stored on the SD card.
+ * Name, draw_<slug>, navigation, columns, visible rows, join folders on a row.
+ * Use 0, 0 for a layout that positions items without row scrolling. */
+GRID_LAYOUT(Icons, icons, Grid, 5, 2, false)
+GRID_LAYOUT(Compact, compact, Grid, 9, 4, true)
+GRID_LAYOUT(List, list, Vertical, 1, 4, false)
+GRID_LAYOUT(Cover, cover, Horizontal, 0, 0, false)
+GRID_LAYOUT(Shelf, shelf, Horizontal, 0, 0, false)
+GRID_LAYOUT(Flow, flow, Horizontal, 0, 0, false)
+GRID_LAYOUT(Dock, dock, Horizontal, 0, 0, false)
+GRID_LAYOUT(Ring, ring, Horizontal, 0, 0, false)
+GRID_LAYOUT(Tiles, tiles, Grid, 3, 2, false)
+GRID_LAYOUT(Pages, pages, Grid, 4, 2, false)
+GRID_LAYOUT(Columns, columns, Vertical, 0, 0, false)
+GRID_LAYOUT(Wheel, wheel, Vertical, 0, 0, false)
+GRID_LAYOUT(Stack, stack, Vertical, 0, 0, false)

@@ -24,7 +24,10 @@ A solid box is a match. An outlined box is close: within 5 for the number, withi
 
 - **Daily**: the same element for every Flipper, with a streak to keep going. It's a different one from the Elementle iPhone app.
 - **Random**: a new mystery element whenever you want one
-- **Collection**: every element you solve fills in your own periodic table
+- **Collection**: every element you solve fills in your own periodic table. Press OK on one to read its fact.
+- **Badges**: collect a whole family of elements to earn its badge
+
+Every 7 days of a Daily streak earns a streak freeze. Each freeze covers a day you miss, and you can hold 2.
 
 The Daily changes at midnight UTC. Set your time zone in Settings, and update it when your clock changes for summer time.
 

@@ -39,9 +39,14 @@ int32_t app_today(const App* app) {
     return day_number(platform_local_time() - app->save.utc_offset * 60);
 }
 
+/* Does the streak still count on a day? Freezes cover missed days, but only when
+ * there are enough for all of them. The next win uses them up. */
+static bool streak_alive(const SaveData* save, int32_t day) {
+    return save->last_day >= day - 1 - save->freezes;
+}
+
 uint16_t app_streak(const App* app) {
-    /* a missed day ends the streak */
-    return app->save.last_day >= app_today(app) - 1 ? app->save.streak : 0;
+    return streak_alive(&app->save, app_today(app)) ? app->save.streak : 0;
 }
 
 bool app_is_daily(const App* app) {
@@ -58,6 +63,29 @@ uint8_t app_collected_count(const App* app) {
         count += app_collected(app, z);
     }
     return count;
+}
+
+uint8_t app_badge(const App* app, uint8_t badge, uint8_t* size) {
+    uint8_t count = 0;
+    *size = 0;
+    for(uint8_t z = 1; z <= ELEMENT_COUNT; z++) {
+        if(badge < FamilyCount && element_get(z)->family != badge) continue;
+        (*size)++;
+        count += app_collected(app, z);
+    }
+    return count;
+}
+
+uint8_t app_badge_count(const App* app) {
+    uint8_t count = 0, size;
+    for(uint8_t badge = 0; badge < BADGE_COUNT; badge++) {
+        count += app_badge(app, badge, &size) == size;
+    }
+    return count;
+}
+
+News app_news(const App* app) {
+    return app->news & -app->news; /* the lowest bit */
 }
 
 /* ---- moving around the table ---- */
@@ -123,6 +151,7 @@ static void open_clues(App* app) {
 static void open_round(App* app, Round* round) {
     app->round = round;
     app->collected_now = false;
+    app->news = 0;
     update_possible(app);
     if(round->status != RoundPlaying) {
         app->screen = ScreenEnd;
@@ -166,8 +195,17 @@ static void finish_round(App* app) {
         if(save->daily_day <= save->last_day) return;
         if(!won) {
             save->streak = 0;
+        } else if(!save->streak || !streak_alive(save, save->daily_day)) {
+            save->streak = 1;
         } else {
-            save->streak = save->last_day == save->daily_day - 1 ? save->streak + 1 : 1;
+            app->news_saved = save->daily_day - save->last_day - 1;
+            save->freezes -= app->news_saved;
+            if(app->news_saved) app->news |= NewsSaved;
+            save->streak++;
+        }
+        if(won && save->streak % FREEZE_DAYS == 0 && save->freezes < FREEZE_MAX) {
+            save->freezes++;
+            app->news |= NewsFreeze;
         }
         if(save->streak > save->best) save->best = save->streak;
         save->last_day = save->daily_day;
@@ -178,6 +216,12 @@ static void finish_round(App* app) {
         save->solved_in[round->guess_count - 1]++;
         app->collected_now = !app_collected(app, round->target);
         save->collected[(round->target - 1) / 8] |= 1 << ((round->target - 1) % 8);
+        if(app->collected_now) {
+            uint8_t size;
+            uint8_t family = element_get(round->target)->family;
+            if(app_badge(app, family, &size) == size) app->news |= NewsBadge;
+            if(app_collected_count(app) == ELEMENT_COUNT) app->news |= NewsTable;
+        }
     }
 }
 
@@ -200,6 +244,16 @@ static void guess(App* app) {
 
 static void leave_to_menu(App* app) {
     app->screen = ScreenMenu;
+}
+
+static void open_end(App* app) {
+    app->screen = app->news ? ScreenNews : ScreenEnd;
+}
+
+static void open_fact(App* app, uint8_t z) {
+    app->fact = z;
+    app->fact_back = app->screen;
+    app->screen = ScreenFact;
 }
 
 static void change_time_zone(App* app, int step) {
@@ -234,6 +288,10 @@ static void key_menu(App* app, Key key, Press press) {
         break;
     case MenuCollection:
         app->screen = ScreenCollection;
+        break;
+    case MenuBadges:
+        app->badge_top = 0;
+        app->screen = ScreenBadges;
         break;
     case MenuStats:
         app->screen = ScreenStats;
@@ -297,7 +355,7 @@ static void key_clues(App* app, Key key, Press press) {
     if(press != PressShort) return;
     if(key == KeyOk) {
         if(over) {
-            app->screen = ScreenEnd;
+            open_end(app);
         } else {
             open_picker(app);
         }
@@ -305,7 +363,7 @@ static void key_clues(App* app, Key key, Press press) {
     if(key == KeyRight && !over) app->screen = ScreenHints;
     if(key == KeyBack) {
         if(over) {
-            app->screen = ScreenEnd;
+            open_end(app);
         } else {
             leave_to_menu(app);
         }
@@ -328,7 +386,7 @@ static void key_hints(App* app, Key key) {
 
 static void key_end(App* app, Key key) {
     if(key == KeyLeft) open_clues(app);
-    if(key == KeyRight) app->screen = ScreenFact;
+    if(key == KeyRight) open_fact(app, app->round->target);
     if(key == KeyOk) open_random(app, !app_is_daily(app));
     if(key == KeyBack) leave_to_menu(app);
 }
@@ -406,7 +464,14 @@ void app_key(App* app, Key key, Press press) {
             move_cursor(app, key);
         } else if(key == KeyBack) {
             leave_to_menu(app);
+        } else if(app_collected(app, app->cursor)) {
+            open_fact(app, app->cursor);
         }
+        break;
+    case ScreenBadges:
+        if(key == KeyUp && app->badge_top > 0) app->badge_top--;
+        if(key == KeyDown && app->badge_top < BADGE_COUNT - BADGE_ROWS) app->badge_top++;
+        if(!arrow) leave_to_menu(app);
         break;
     default:
         if(press != PressShort) break;
@@ -415,7 +480,10 @@ void app_key(App* app, Key key, Press press) {
         } else if(app->screen == ScreenEnd) {
             key_end(app, key);
         } else if(app->screen == ScreenFact) {
-            app->screen = ScreenEnd;
+            app->screen = app->fact_back;
+        } else if(app->screen == ScreenNews) {
+            app->news &= app->news - 1; /* the next one */
+            open_end(app);
         } else if(app->screen == ScreenHelp) {
             key_help(app, key);
         } else if(key == KeyBack || key == KeyOk) {
@@ -465,7 +533,7 @@ static bool tick_clues(App* app) {
         }
         return app->wait != 0;
     }
-    app->screen = ScreenEnd;
+    open_end(app);
     platform_sound(app, round->status == RoundWon ? SoundWin : SoundLose);
     return false;
 }
@@ -481,6 +549,7 @@ void app_init(App* app) {
     memset(app, 0, sizeof(App));
     if(save_valid(&save)) {
         app->save = save;
+        if(app->save.freezes > FREEZE_MAX) app->save.freezes = 0;
     } else {
         save_reset(&app->save);
     }

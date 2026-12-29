@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="364" viewBox="0 0 720 364" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Noto Sans CJK SC', Helvetica, Arial, sans-serif" role="img" aria-label="Time to draw one screen">
+<rect width="720" height="364" rx="10" fill="#0d1117"/>
+<text x="24" y="38" font-size="18" font-weight="600" fill="#efefef">Time to draw one screen</text>
+<text x="24" y="60" font-size="13" fill="#9c9c9c">Milliseconds on a Flipper Zero running Unleashed. Shorter is faster.</text>
+<rect x="24" y="76" width="12" height="12" rx="3" fill="#6e6e6a"/>
+<text x="42" y="86.5" font-size="12.5" fill="#efefef">1.6</text>
+<rect x="94" y="76" width="12" height="12" rx="3" fill="#e76624"/>
+<text x="112" y="86.5" font-size="12.5" fill="#efefef">2.0</text>
+<line x1="96.0" y1="96" x2="96.0" y2="328" stroke="#2a2f37" stroke-width="1"/>
+<text x="96.0" y="344" font-size="11.5" text-anchor="middle" fill="#9c9c9c">0</text>
+<line x1="186.0" y1="96" x2="186.0" y2="328" stroke="#2a2f37" stroke-width="1"/>
+<text x="186.0" y="344" font-size="11.5" text-anchor="middle" fill="#9c9c9c">2</text>
+<line x1="276.0" y1="96" x2="276.0" y2="328" stroke="#2a2f37" stroke-width="1"/>
+<text x="276.0" y="344" font-size="11.5" text-anchor="middle" fill="#9c9c9c">4</text>
+<line x1="366.0" y1="96" x2="366.0" y2="328" stroke="#2a2f37" stroke-width="1"/>
+<text x="366.0" y="344" font-size="11.5" text-anchor="middle" fill="#9c9c9c">6</text>
+<line x1="456.0" y1="96" x2="456.0" y2="328" stroke="#2a2f37" stroke-width="1"/>
+<text x="456.0" y="344" font-size="11.5" text-anchor="middle" fill="#9c9c9c">8</text>
+<line x1="546.0" y1="96" x2="546.0" y2="328" stroke="#2a2f37" stroke-width="1"/>
+<text x="546.0" y="344" font-size="11.5" text-anchor="middle" fill="#9c9c9c">10</text>
+<line x1="636.0" y1="96" x2="636.0" y2="328" stroke="#2a2f37" stroke-width="1"/>
+<text x="636.0" y="344" font-size="11.5" text-anchor="middle" fill="#9c9c9c">12</text>
+<text x="644" y="344" font-size="11.5" fill="#9c9c9c">ms</text>
+<text x="84" y="124" font-size="13.5" font-weight="500" text-anchor="end" fill="#efefef">Compact</text>
+<path d="M96.0 104.0h480.4a4 4 0 0 1 4 4v7.0a4 4 0 0 1 -4 4h-480.4z" fill="#6e6e6a"/>
+<text x="586.4" y="115.5" font-size="12" fill="#9c9c9c">10.8</text>
+<path d="M96.0 121.0h241.6a4 4 0 0 1 4 4v7.0a4 4 0 0 1 -4 4h-241.6z" fill="#e76624"/>
+<text x="347.6" y="132.5" font-size="12" fill="#9c9c9c">5.5</text>
+<text x="84" y="170" font-size="13.5" font-weight="500" text-anchor="end" fill="#efefef">Icons</text>
+<path d="M96.0 150.0h233.8a4 4 0 0 1 4 4v7.0a4 4 0 0 1 -4 4h-233.8z" fill="#6e6e6a"/>
+<text x="339.8" y="161.5" font-size="12" fill="#9c9c9c">5.3</text>
+<path d="M96.0 167.0h166.4a4 4 0 0 1 4 4v7.0a4 4 0 0 1 -4 4h-166.4z" fill="#e76624"/>
+<text x="272.4" y="178.5" font-size="12" fill="#9c9c9c">3.8</text>
+<text x="84" y="216" font-size="13.5" font-weight="500" text-anchor="end" fill="#efefef">Shelf</text>
+<path d="M96.0 196.0h215.1a4 4 0 0 1 4 4v7.0a4 4 0 0 1 -4 4h-215.1z" fill="#6e6e6a"/>
+<text x="321.1" y="207.5" font-size="12" fill="#9c9c9c">4.9</text>
+<path d="M96.0 213.0h182.4a4 4 0 0 1 4 4v7.0a4 4 0 0 1 -4 4h-182.4z" fill="#e76624"/>
+<text x="288.4" y="224.5" font-size="12" fill="#9c9c9c">4.1</text>
+<text x="84" y="262" font-size="13.5" font-weight="500" text-anchor="end" fill="#efefef">Cover</text>
+<path d="M96.0 242.0h143.6a4 4 0 0 1 4 4v7.0a4 4 0 0 1 -4 4h-143.6z" fill="#6e6e6a"/>
+<text x="249.6" y="253.5" font-size="12" fill="#9c9c9c">3.3</text>
+<path d="M96.0 259.0h125.0a4 4 0 0 1 4 4v7.0a4 4 0 0 1 -4 4h-125.0z" fill="#e76624"/>
+<text x="231.0" y="270.5" font-size="12" fill="#9c9c9c">2.9</text>
+<text x="84" y="308" font-size="13.5" font-weight="500" text-anchor="end" fill="#efefef">List</text>
+<path d="M96.0 288.0h283.9a4 4 0 0 1 4 4v7.0a4 4 0 0 1 -4 4h-283.9z" fill="#6e6e6a"/>
+<text x="389.9" y="299.5" font-size="12" fill="#9c9c9c">6.4</text>
+<path d="M96.0 305.0h257.7a4 4 0 0 1 4 4v7.0a4 4 0 0 1 -4 4h-257.7z" fill="#e76624"/>
+<text x="363.7" y="316.5" font-size="12" fill="#9c9c9c">5.8</text>
+</svg>
