@@ -413,6 +413,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [Timer Clock v1.0 adds a lead-in, start beep, backlight lock and full-screen timer (By GreyhoundPicking)](https://github.com/dasander87/timer_clock/commit/ebdd40dd9ab0322f759c185e756588bf6497b930)
 - Added: [MeshTalk v1.0 (By MTools Tec)](https://github.com/flipperdevices/flipper-application-catalog/pull/1550) - Meshtastic and MeshCore chat over GPIO UART
 - Updated: [Sub-GHz WarDriving v0.3 adds the Ignore List and fixes low-memory crashes, renames and alerts (By mishamyte)](https://github.com/xMasterX/all-the-plugins/pull/324)
+- RPC: [Add companion GPS, TCP/UDP, HTTP and WebSocket APIs (By apfxtech)](https://github.com/DarkFlippers/unleashed-firmware/pull/1013) with [callback cleanup (By jeje77131)](https://github.com/DarkFlippers/unleashed-firmware/pull/1241) - API 88.45
 
 <a name="release"></a>
 

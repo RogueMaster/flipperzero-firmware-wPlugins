@@ -65,6 +65,14 @@ static const RpcSystemCallbacks rpc_systems[] = {
         .alloc = rpc_desktop_alloc,
         .free = rpc_desktop_free,
     },
+    {
+        .alloc = rpc_gps_alloc,
+        .free = rpc_gps_free,
+    },
+    {
+        .alloc = rpc_network_alloc,
+        .free = rpc_network_free,
+    },
 };
 
 struct RpcSession {
