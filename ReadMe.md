@@ -414,6 +414,8 @@ This software is for experimental purposes only and is not meant for any illegal
 - Added: [MeshTalk v1.0 (By MTools Tec)](https://github.com/flipperdevices/flipper-application-catalog/pull/1550) - Meshtastic and MeshCore chat over GPIO UART
 - Updated: [Sub-GHz WarDriving v0.3 adds the Ignore List and fixes low-memory crashes, renames and alerts (By mishamyte)](https://github.com/xMasterX/all-the-plugins/pull/324)
 - RPC: [Add companion GPS, TCP/UDP, HTTP and WebSocket APIs (By apfxtech)](https://github.com/DarkFlippers/unleashed-firmware/pull/1013) with [callback cleanup (By jeje77131)](https://github.com/DarkFlippers/unleashed-firmware/pull/1241) - API 88.45
+- Updated: [Nearby Files v1.8 adds companion GPS over RPC alongside UART GPS (By Stichoza)](https://github.com/xMasterX/all-the-plugins/tree/dev/base_pack/nearby_files)
+- Added: [RPC GPS v3.0 (By ezod, xMasterX & apfxtech)](https://github.com/xMasterX/all-the-plugins/tree/dev/non_catalog_apps/gps_rpc)
 
 <a name="release"></a>
 
@@ -1267,7 +1269,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Mx2125 Dual-Axis Accelerometer (By jamisonderek)](https://github.com/jamisonderek/flipper-zero-tutorials/tree/main/gpio) | `GPIO/Sensors` |
 | [Mx2125 Step Counter v1.0 (By 47lecoste a.k.a. grugnoymeme)](https://github.com/grugnoymeme/flipperzero-stepcounter-fap) | `GPIO` |
 | [Name Changer (By ESurge)](https://github.com/RogueMaster/flipperzero-firmware-wPlugins/pull/488) | `Settings` |
-| [Nearby Files v1.7 (By Stichoza)](https://github.com/Stichoza/flipper-nearby-files) | `GPIO/GPS` |
+| [Nearby Files v1.8 (By Stichoza)](https://github.com/Stichoza/flipper-nearby-files) | `GPIO/GPS` |
 | [Neoclima AC v1.0 (By xMasterX)](https://github.com/xMasterX/flipper_ac) | `Infrared/AC` |
 | [NeRD EACS v0.1 (By UberGuidoZ)](https://github.com/UberGuidoZ/Flipper/blob/main/Applications/UberGuidoZ/NeRD_Command_Flipper) `Req: ESP32-S3` - Apple Erase All Trigger | `Bluetooth` |
 | [NestBridge v1.0 (By Bibfortuna5057)](https://github.com/Bibfortuna5057/NestBridge-Flipper) `Req: Nest Gen 2 Thermostat` | `GPIO` |
@@ -1403,6 +1405,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Roman Decoder v0.2 (By evillero)](https://github.com/evillero/roman_decoder) | `Tools` |
 | [Rosetta v1.0 (By at0m-b0mb)](https://github.com/at0m-b0mb/Rosetta-FlipperZero) - Interactive protocol tutorials | `Tools` |
 | [ROT13 v0.1 (By nothingbutlucas)](https://codeberg.org/nothingbutlucas/flipperzero_rot13) | `Tools` |
+| [RPC GPS v3.0 (By ezod, xMasterX & apfxtech)](https://github.com/xMasterX/all-the-plugins/tree/dev/non_catalog_apps/gps_rpc) | `Tools` |
 | [RS41 Tracker v1.2 (By yeckel)](https://github.com/yeckel/RS41flipper) - Weather balloon receiver | `Sub-GHz` |
 | [Rubiks Cube Timer v0.0.2 (By KHOPAN)](https://github.com/KHOPAN/Cuber-Zero) | `Tools` |
 | [SaFlip v0.1 (By aaronjamt)](https://github.com/aaronjamt/saflip) - Saflok credential tools | `NFC` |

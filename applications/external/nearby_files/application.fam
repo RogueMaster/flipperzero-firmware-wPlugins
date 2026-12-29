@@ -16,6 +16,6 @@ App(
     fap_category="GPIO/GPS",
     fap_author="Stichoza",
     fap_weburl="https://github.com/Stichoza/flipper-nearby-files",
-    fap_version="1.7",
+    fap_version="1.8",
     fap_description="A GPS-enabled file browser that displays files sorted by distance from your current location.",
 )

@@ -1,0 +1,13 @@
+App(
+    appid="gps_rpc",
+    name="[RPC] GPS",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="gps_app",
+    stack_size=2 * 1024,
+    fap_icon="gps_10px.png",
+    fap_category="Tools",
+    fap_author="ezod & xMasterX & apfxtech",
+    fap_weburl="https://github.com/xMasterX/all-the-plugins/tree/dev/non_catalog_apps/gps_rpc",
+    fap_version="3.0",
+    fap_description="Shows the companion device location over RPC",
+)

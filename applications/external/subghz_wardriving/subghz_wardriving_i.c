@@ -11,6 +11,7 @@
 #include <lib/subghz/protocols/bin_raw.h>
 #include <toolbox/name_generator.h>
 #include "helpers/subghz_wardriving_txrx_i.h"
+#include <cfw/cfw.h>
 
 #define TAG "SubGhzWarDriving_i"
 
@@ -506,7 +507,8 @@ void subghz_file_name_make(SubGhz* subghz, uint16_t idx, bool detailed, char* na
                              SUBGHZ_APP_FILENAME_PREFIX;
     DateTime time = subghz_wardriving_history_get_datetime(subghz->history, idx);
     if(detailed) {
-        name_generator_make_detailed_datetime(name, SUBGHZ_MAX_LEN_NAME, prefix, &time);
+        name_generator_make_detailed_datetime(
+            name, SUBGHZ_MAX_LEN_NAME, prefix, &time, cfw_settings.file_naming_prefix_after);
     } else {
         name_generator_make_auto_datetime(name, SUBGHZ_MAX_LEN_NAME, prefix, &time);
     }
