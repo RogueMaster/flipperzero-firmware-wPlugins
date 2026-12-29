@@ -1,5 +1,5 @@
 // Every screen with typical and worst-case values, for Ink's PC renderer:
-//   cd ../flipper-ink && SCREENS=../flipper-paxton-scribe/test/preview.c sh host/build.sh
+//   cd ../flipper-ink && SCREENS=../paxton-scribe/test/preview.c sh host/build.sh
 #include "screens.h"
 #include "../paxton_draw.c"
 #include "../paxton_fob.c"
