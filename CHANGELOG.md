@@ -1,5 +1,5 @@
 ## Main changes
-- Current API: 88.43
+- Current API: 88.44
 - Apps: Build tag (**25dec2026p2**) - **Check out more Apps updates and fixes by following** [this link](https://github.com/xMasterX/all-the-plugins/commits/dev)
 - iButton: **Fix some RW1990.1 blanks never getting written: Write ID stayed on "Writing ID" when the blank reset mid-write** (by @mishamyte | PR #1314, #1325 | Fixes #1143)
 - Main Menu: **Add optional Snowfall holiday style plugin with falling snow, twinkling garland, tree, gifts and app icons** (Settings > Main Menu > Style) (by @ANTONiO-eagle | PR #1315)
@@ -64,6 +64,7 @@
 - iButton: **Fix a key reported as saved when the SD card is full** (by @mishamyte | PR #1399)
 - JS: **Add the `nfc` module, so scripts can read, emulate and save NFC cards** (by @mishamyte | PR #1400 | Closes #1398)
 - JS: **Fix scripts hanging when `subghz` is used while `spi` holds the bus** (by @mishamyte | PR #1400)
+- JS: **A failed `openFile()` or `readDirectory()` of the storage module no longer keeps the path locked until a reboot** (by @mishamyte | PR #1440)
 - NFC: **Fix FeliCa Lite emulation answering block 0xA0 with memory outside the card data** (by @mishamyte | PR #1402 | Fixes #1401)
 - NFC: **Fix a reboot when a reader writes to an emulated FeliCa Lite card that has a reserved value in MC[2]** (by @mishamyte | PR #1404 | Fixes #1403)
 - NFC: **Fix reboots when a reader writes to the REG block of an emulated FeliCa Lite card with a 3-byte list element, or asks for the systems of an emulated card with 58 or more of them** (by @mishamyte | PR #1407 | Fixes #1405 & #1406)
@@ -73,6 +74,17 @@
 - System: **Fix threads waking up to 1 ms late while an app runs. In NFC emulation this delayed about 1 in 300 replies and made some reads fail** (by @mishamyte | PR #1419 | Fixes #1415, Closes #1414)
 - NFC: **Merge the +Parity mode of Emu Trace into ON, which now keeps the reader's parity bits for MIFARE Classic, so a Proxmark3 can decode nested logins. Other cards no longer lose long reader frames, as they did in +Parity** (by @mishamyte | PR #1426 | Closes #1424)
 - NFC: **Emulated ISO15693 cards answer requests in 1-out-of-256 mode, and no longer miss requests of 8, 16, 24... bytes or when the NFC thread is late** (by @mishamyte | PR #1427 | Fixes #1422 & #1425)
+- NFC: **Emulated ISO15693 cards reply 0.1 to 0.2 ms earlier, so replies of up to 20 bytes are on time, and a write with the option flag gets the right reply** (by @mishamyte | PR #1428 | Fixes #1418)
+- NFC: **Emulated ISO15693 and SLIX cards answer inventory with a mask and in the right slot, stay reachable by address in the Quiet state, and accept AFI and DSFID writes. ISO15693 cards also accept multiple block writes** (by @mishamyte | PR #1430 | Fixes #1429)
+- NFC: **Emulated ISO15693 and SLIX cards notice that the reader's field was off, as real ones do: a card in the Quiet state is found again, a selected one is no longer selected, and SLIX cards ask for their passwords again** (by @mishamyte | PR #1432 | Fixes #1431)
+- NFC: **Emulated SLIX cards stay silent after a wrong password until the reader's field goes off, as real ones do** (if you do not know the password, set `Capabilities: AcceptAllPasswords` in the file) (by @mishamyte | PR #1434 | Fixes #1433)
+- NFC: **Emulated MIFARE Classic cards answer readers sooner: blocks by 0.17 ms, logins by 0.1 ms** (by @mishamyte | PR #1446)
+- SubGHz: **Ignore any protocol in Read, not only the five fixed groups: pick them in `Sub-GHz` > `Ignore List` or in Config, or hold OK on a signal. One switch in Config turns the whole list on and off, and the bottom line names what was ignored** ([SubGHzIgnoreList.md](https://github.com/DarkFlippers/unleashed-firmware/blob/dev/documentation/SubGHzIgnoreList.md)) (by @mishamyte | PR #1443 | Closes #1034)
+- SubGHz: **Fix ignored signals coming back as `BinRAW` in Read when Bin RAW is on, and a possible crash when a signal is decoded while Bin RAW analyses the recording** (by @mishamyte | PR #1443)
+- SubGHz: **Fix Send deleting more signals than it needs when `Delete old signals` is on and the list also has a protocol that needs more memory, such as Nice FloR-S or `BinRAW`** (by @mishamyte | PR #1447)
+- SubGHz: **Fix reboots when sending from or receiving into a nearly full Read, mostly with `BinRAW` signals** (by @mishamyte | PR #1449)
+- SubGHz: **Fix `Delete old signals` deleting signals for a send that is then refused because sending is blocked on that frequency** (by @mishamyte | PR #1449)
+- Updater: **New update screen icon and "UNLEASHING" header** (icon by pr3)
 - OFW: LFRFID: add `AVID` protocol for AVID encrypted pet tags (read, emulate, T5577 write)
 - JS: **A failed `openFile()` or `readDirectory()` of the storage module no longer keeps the path locked until a reboot** (by @mishamyte | PR #1440)
 - System: **Deleting a folder no longer reboots the Flipper if a file in it cannot be deleted, and pasting a copied folder into itself no longer fills the SD card** (by @mishamyte | PR #1439 | Fixes #1436 & #1437)
@@ -82,8 +94,13 @@
 ## Other changes
 - System: **Expand random name generator with more words and themed pairs**
 - System: **Report a plugin folder that cannot be opened as an error, and skip plugins without an entry point instead of crashing on them** (by @jtpydk5gyh-alt | PR #1341)
+- System: **Deleting a folder no longer reboots the Flipper if a file in it cannot be deleted, and pasting a copied folder into itself no longer fills the SD card** (by @mishamyte | PR #1439 | Fixes #1436 & #1437)
 - System: **Text and byte input keep their own copy of the header, so apps and plugins can free theirs** (by @mishamyte | PR #1361 | Closes #1136)
+- System: **Renaming and moving files and folders is instant, works on a full SD card, keeps long file names and never deletes the file; copying files that do not fit fails with an error instead of leaving a cut copy** (by @mishamyte | PR #1435, #1440 | Fixes #1423 & #1438)
+- System: **Deleting a fragmented file on an exFAT SD card frees all of its space, and a large folder that still has files is no longer deleted as empty** (by @mishamyte | PR #1442 | Fixes #1441)
+- System: **Creating a folder inside a very large folder on an exFAT SD card no longer makes files in it disappear** (by @mishamyte | PR #1445 | Fixes #1444)
 - SubGHz: **Share one counter step between 12 rolling-code protocols, which frees about 750 bytes of flash** (by @mishamyte | PR #1369)
+- SubGHz: **Apps can use the Ignore List of Read (`lib/subghz/subghz_ignore_list.h`)** (by @mishamyte | PR #1443)
 - Docs: **Add iButton blank compatibility and TM01x erase guide ([iButtonBlanks.md](https://github.com/DarkFlippers/unleashed-firmware/blob/dev/documentation/iButtonBlanks.md))** (by @mishamyte | PR #1333)
 - Docs: **`Allstar Firefly` also reads and sends Allstar remotes with an HT6026 chip, at about 311 MHz** (by @mishamyte | PR #1363 | Closes #1253)
 - OFW: Storage: expose each file's modification time in `FileInfo.mtime` (`stat`/`dir_read` and `storage stat`), and fix post-2038 timestamp overflow
