@@ -8,6 +8,8 @@
  *  1234 5678               ▼
  *  ◀ RFU               TID ▶   (Left/Right switches bank)
  *
+ *  PC/CRC, MDID/TMN and the passwords are rows of their own above the scroll box,
+ *  because its text can't mix bold labels with plain values.
  *  The RFU page decodes the kill and access passwords (TDS 9.2), then shows
  *  any chip-specific words after them as hex.
  */
@@ -22,6 +24,11 @@ typedef enum {
 
 // Characters of bold text that fit across the scroll box
 #define UHF_CHIP_LINE_CHARS 18
+
+// Rows and scroll box between the title and the buttons
+#define UHF_INFO_TOP        15
+#define UHF_INFO_BOTTOM     49
+#define UHF_INFO_ROW_HEIGHT 11
 
 static const char* const uhf_tag_info_titles[UHFTagInfoCount] =
     {"EPC Bank", "TID Bank", "User Bank", "RFU Bank"};
@@ -72,10 +79,10 @@ static void uhf_scene_device_info_render(UHFApp* uhf_app) {
     widget_add_line_element(widget, 0, 12, 127, 12);
 
     furi_string_reset(temp_str);
+    uint8_t y = UHF_INFO_TOP;
     if(bank == UHFTagInfoEPC) {
-        furi_string_cat_str(temp_str, "\e*");
-        uhf_format_pc_crc(temp_str, uhf_tag);
-        if(size) furi_string_push_back(temp_str, '\n');
+        uhf_widget_add_pc_crc(widget, y, uhf_tag);
+        y += UHF_INFO_ROW_HEIGHT;
     }
     UHFTagChip chip;
     if(bank == UHFTagInfoTID && uhf_tag_get_chip(uhf_tag, &chip)) {
@@ -90,23 +97,31 @@ static void uhf_scene_device_info_render(UHFApp* uhf_app) {
         } else {
             furi_string_set(temp_str, "\e#Unknown chip\n");
         }
-        furi_string_cat_printf(temp_str, "\e*MDID %03X  TMN %03X\n", chip.mdid, chip.tmn);
+        char value[4];
+        snprintf(value, sizeof(value), "%03X", chip.mdid & 0xFFF);
+        uhf_widget_add_field(widget, 2, 32, y, "MDID", value);
+        snprintf(value, sizeof(value), "%03X", chip.tmn & 0xFFF);
+        uhf_widget_add_field(widget, 58, 86, y, "TMN", value);
+        y += UHF_INFO_ROW_HEIGHT;
     }
     if(bank == UHFTagInfoRFU) {
         const uint8_t* kill = uhf_tag_get_kill_pwd(uhf_tag);
         const uint8_t* access = uhf_tag_get_access_pwd(uhf_tag);
-        const char* const labels[] = {"Kill  ", "Access"};
+        const char* const labels[] = {"Kill", "Access"};
         const uint8_t* const passwords[] = {kill, access};
         for(size_t i = 0; i < COUNT_OF(passwords); i++) {
             if(!passwords[i]) continue;
-            furi_string_cat_printf(
-                temp_str,
-                "\e*%s %02X%02X %02X%02X\n",
-                labels[i],
+            char value[10];
+            snprintf(
+                value,
+                sizeof(value),
+                "%02X%02X %02X%02X",
                 passwords[i][0],
                 passwords[i][1],
                 passwords[i][2],
                 passwords[i][3]);
+            uhf_widget_add_field(widget, 2, 42, y, labels[i], value);
+            y += UHF_INFO_ROW_HEIGHT;
         }
         // whatever the decoded passwords didn't cover: chip-specific words, or a
         // partial password if the bank couldn't be read that far
@@ -131,8 +146,15 @@ static void uhf_scene_device_info_render(UHFApp* uhf_app) {
         furi_string_cat_printf(
             temp_str, "\nSeen %u time%s in scan", entry.count, entry.count == 1 ? "" : "s");
     }
-    widget_add_text_scroll_element(
-        widget, UHF_HEX_SCROLL_X, 15, UHF_HEX_SCROLL_WIDTH, 34, furi_string_get_cstr(temp_str));
+    if(!furi_string_empty(temp_str)) {
+        widget_add_text_scroll_element(
+            widget,
+            UHF_HEX_SCROLL_X,
+            y,
+            UHF_HEX_SCROLL_WIDTH,
+            UHF_INFO_BOTTOM - y,
+            furi_string_get_cstr(temp_str));
+    }
 
     UHFTagInfo prev = (bank + UHFTagInfoCount - 1) % UHFTagInfoCount;
     UHFTagInfo next = (bank + 1) % UHFTagInfoCount;

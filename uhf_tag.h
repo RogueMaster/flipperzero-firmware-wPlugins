@@ -5,11 +5,11 @@
 #include <stddef.h>
 
 // The PC word's EPC length field is 5 bits of words: at most 31 words.
-#define UHF_EPC_MAX_BYTES 62
+#define UHF_EPC_MAX_BYTES     62
 // TID/User banks are probed up to 64 words by the reader.
-#define UHF_BANK_MAX_BYTES 128
+#define UHF_BANK_MAX_BYTES    128
 // Kill and access passwords are 32 bits each.
-#define UHF_PASSWORD_BYTES 4
+#define UHF_PASSWORD_BYTES    4
 // RFU bank layout (TDS 9.2): kill password at bits 00h-1Fh, access password at
 // 20h-3Fh; anything after 3Fh is chip specific.
 #define UHF_RFU_KILL_OFFSET   0
@@ -40,6 +40,8 @@ typedef struct {
 typedef struct {
     UHFEpc epc;
     UHFBank rfu; // empty when the bank is locked or was not read
+    uint8_t edited; // WriteMask of the banks that were changed in the editor
+    bool user_unread; // there may be more in the User bank than what is in user
     UHFBank tid;
     UHFBank user;
 } UHFTag;
@@ -71,9 +73,23 @@ void uhf_tag_set_tid_size(UHFTag* uhf_tag, size_t size);
 void uhf_tag_set_user(UHFTag* uhf_tag, const uint8_t* data_in, size_t size);
 void uhf_tag_set_user_size(UHFTag* uhf_tag, size_t size);
 
+typedef enum {
+    UHFTagMergeNothingNew,
+    UHFTagMergeMore, // known now has what was missing
+    UHFTagMergeDifferent, // another tag, or its data changed
+} UHFTagMerge;
+
+/** Compare two reads of a tag, and complete known if found has more of a bank. */
+UHFTagMerge uhf_tag_merge(UHFTag* known, const UHFTag* found);
+
+/** TID, User or RFU bank of the tag. */
+UHFBank* uhf_tag_get_bank(UHFTag* uhf_tag, BankType bank);
+
 const UHFEpc* uhf_tag_get_epc_id(UHFTag* uhf_tag);
 uint8_t* uhf_tag_get_rfu(UHFTag* uhf_tag);
 size_t uhf_tag_get_rfu_size(UHFTag* uhf_tag);
+/** The 4 bytes of a password as the number that commands take. */
+uint32_t uhf_pwd_to_number(const uint8_t* pwd);
 /** Kill password from the RFU bank, or NULL if the bank wasn't read that far. */
 const uint8_t* uhf_tag_get_kill_pwd(UHFTag* uhf_tag);
 /** Access password from the RFU bank, or NULL if the bank wasn't read that far. */

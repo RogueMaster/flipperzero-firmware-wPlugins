@@ -41,6 +41,7 @@ static const uint8_t CMD_SET_TRANSMITTING_POWER_DATA[] =
     {0xBB, 0x00, 0xB6, 0x00, 0x02, 0x07, 0xD0, 0x8F, 0x7E};
 static const uint8_t CMD_GET_TRANSMITTING_POWER_DATA[] = {0xBB, 0x00, 0xB7, 0x00, 0x00, 0xB7, 0x7E};
 static const uint8_t CMD_GET_WORK_AREA_DATA[] = {0xBB, 0x00, 0x08, 0x00, 0x00, 0x08, 0x7E};
+static const uint8_t CMD_SET_CHANNEL_DATA[] = {0xBB, 0x00, 0xAB, 0x00, 0x01, 0x01, 0xAD, 0x7E};
 static const uint8_t CMD_SET_FREQ_HOPPING_DATA[] = {0xBB, 0x00, 0xAD, 0x00, 0x01, 0xFF, 0xAD, 0x7E};
 
 // Define the Command structs
@@ -94,6 +95,7 @@ static const Command CMD_GET_TRANSMITTING_POWER = {
     CMD_GET_TRANSMITTING_POWER_DATA,
     sizeof(CMD_GET_TRANSMITTING_POWER_DATA)};
 static const Command CMD_GET_WORK_AREA = {CMD_GET_WORK_AREA_DATA, sizeof(CMD_GET_WORK_AREA_DATA)};
+static const Command CMD_SET_CHANNEL = {CMD_SET_CHANNEL_DATA, sizeof(CMD_SET_CHANNEL_DATA)};
 static const Command CMD_SET_FREQ_HOPPING = {
     CMD_SET_FREQ_HOPPING_DATA,
     sizeof(CMD_SET_FREQ_HOPPING_DATA)};

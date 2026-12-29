@@ -2,7 +2,7 @@
 
 /*
  *  Write Success
- *  Wrote: EPC + User
+ *  Wrote EPC + User
  *  ─────────────────────────
  *  E280 1160 6000 0209     (EPC that was written)
  *  1234 5678
@@ -18,41 +18,22 @@ void uhf_scene_write_tag_success_widget_callback(GuiButtonType result, InputType
     }
 }
 
-static void uhf_scene_write_tag_success_format_banks(
-    FuriString* out,
-    M100Module* module,
-    UHFTag* uhf_tag) {
-    const struct {
-        WriteMask mask;
-        const char* name;
-    } banks[] = {
-        {WRITE_EPC, "EPC"}, {WRITE_TID, "TID"}, {WRITE_USER, "User"}, {WRITE_RFU, "RFU"}};
-    furi_string_set(out, "Wrote:");
-    bool first = true;
-    for(size_t i = 0; i < COUNT_OF(banks); i++) {
-        if(!m100_is_write_mask_enabled(module, banks[i].mask)) continue;
-        // RFU is only written when the source tag's passwords were read
-        if(banks[i].mask == WRITE_RFU && uhf_tag_get_rfu_size(uhf_tag) < 2 * UHF_PASSWORD_BYTES)
-            continue;
-        furi_string_cat_printf(out, first ? " %s" : " + %s", banks[i].name);
-        first = false;
-    }
-    if(first) furi_string_cat_str(out, " nothing (see Settings)");
-}
-
 void uhf_scene_write_tag_success_on_enter(void* ctx) {
     UHFApp* uhf_app = ctx;
     UHFTag* uhf_tag = uhf_app->worker->uhf_tag_wrapper->uhf_tag;
     Widget* widget = uhf_app->widget;
     FuriString* temp_str = furi_string_alloc();
+    uhf_app->new_tag_unsaved = false;
 
     widget_add_string_element(widget, 2, 1, AlignLeft, AlignTop, FontPrimary, "Write Success");
-    uhf_scene_write_tag_success_format_banks(temp_str, uhf_app->worker->module, uhf_tag);
+    const uint8_t written = uhf_app->worker->written;
+    furi_string_set(temp_str, written ? "Wrote " : "Wrote nothing (see Settings)");
+    uhf_format_banks(temp_str, written, 4);
     widget_add_string_element(
         widget, 2, 13, AlignLeft, AlignTop, FontSecondary, furi_string_get_cstr(temp_str));
     widget_add_line_element(widget, 0, 23, 127, 23);
 
-    if(m100_is_write_mask_enabled(uhf_app->worker->module, WRITE_EPC)) {
+    if(written & WRITE_EPC) {
         furi_string_reset(temp_str);
         uhf_format_hex_words(temp_str, uhf_tag_get_epc(uhf_tag), uhf_tag_get_epc_size(uhf_tag));
         widget_add_text_scroll_element(

@@ -5,7 +5,7 @@ App(
     targets=["f7"],
     entry_point="uhf_app_main",
     # only C: the default "*.c*" also picks up tools/__pycache__/*.pyc
-    sources=["*.c"],
+    sources=["*.c", "!tests"],
     requires=[
         "storage",
         "gui",
