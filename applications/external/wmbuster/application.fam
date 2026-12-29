@@ -3,7 +3,7 @@ App(
     name="wM-Buster",
     apptype=FlipperAppType.EXTERNAL,
     entry_point="wmbus_app",
-    stack_size=3 * 1024,
+    stack_size=3 * 1024,  # peak use 1.9 KB, see the ram-check skill
     targets=["f7"],
     fap_icon="assets/icon_10x10.png",
     sources=[
@@ -45,9 +45,13 @@ App(
         "src/radio/wmbus_slicer.c",
         "src/radio/wmbus_hal_rx.c",
         "src/radio/wmbus_radio.c",
+        # Driver engine — see CONTRIBUTING.md for the
+        # walkthrough on how to add a new meter without touching
+        # any of the engine files.
         "src/drivers/engine/driver.c",
         "src/drivers/engine/oms_split.c",
         "src/drivers/engine/registry.c",
+        # Techem compact frames (custom decoders).
         "src/drivers/europe/techem/_compact.c",
         "src/drivers/europe/techem/fhkv_hca.c",
         "src/drivers/europe/techem/mkradio_water.c",
@@ -56,9 +60,11 @@ App(
         "src/drivers/europe/techem/vario_heat.c",
         "src/drivers/europe/techem/smoke.c",
         "src/drivers/europe/techem/tsd2.c",
+        # Qundis / ista / Brunata HCA (shared 12-byte preamble).
         "src/drivers/europe/qundis/hca_compact.c",
         "src/drivers/europe/qundis/qundis_water_heat.c",
         "src/drivers/europe/qundis/qundis_walkby.c",
+        # OMS-walker drivers — one C file per manufacturer.
         "src/drivers/europe/diehl/diehl.c",
         "src/drivers/europe/diehl/izar.c",
         "src/drivers/europe/bmeters/hydrodigit.c",
