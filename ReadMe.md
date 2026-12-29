@@ -383,9 +383,9 @@ This software is for experimental purposes only and is not meant for any illegal
 - Storage: [Rename and move files directly on the same filesystem, refuse moves of open files or folders, and free failed JavaScript storage handles. (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1440)
 - Storage: [Free all space when deleting fragmented exFAT files and prevent deleting nonempty directories. (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1442)
 - Storage: [Fix creating a folder inside a large exFAT folder corrupting directory entries. (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1445)
-- Sub-GHz: [Choose individual protocols to ignore in Read, manage the list from the main menu or Config, or hold Left on a signal. Hold OK still sends in RM (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1443) [Ignore List guide](documentation/SubGHzIgnoreList.md)
-- Sub-GHz: [Keep ignored signals out of BinRAW, fix concurrent decoding during BinRAW analysis and expose the Ignore List to apps (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1443)
-- Sub-GHz: [Keep more history when sending with Delete old signals enabled and a larger protocol in the list (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1447)
+- Sub-GHz: [Open the Ignore List from the menu or Config. In Read, hold Left to ignore or hold OK to send (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1443) [Guide](documentation/SubGHzIgnoreList.md)
+- Sub-GHz: [Share the Ignore List with apps (API 88.44) and fix BinRAW duplicates and a decoding race (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1443)
+- Sub-GHz: [Delete only as many old signals as a send needs (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1447)
 - NFC: [Speed up replies from emulated MIFARE Classic cards (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1446)
 - LF RFID: [Document why GProxII data is inverted on EM4305 (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1448)
 - Updater: [Update the default installation icon (By pr3)](https://github.com/DarkFlippers/unleashed-firmware/commit/fafb71e)
@@ -396,6 +396,12 @@ This software is for experimental purposes only and is not meant for any illegal
 - Added: [CEPT Guide v1.5 (By adoeller)](https://github.com/flipperdevices/flipper-application-catalog/pull/1540)
 - Added: [NFC Sniff v1.0 (By Torron)](https://github.com/flipperdevices/flipper-application-catalog/pull/1537)
 - Added: [70cm Funkalarm v1.6 (By adoeller)](https://github.com/flipperdevices/flipper-application-catalog/pull/1539)
+- Sub-GHz: [Fix low-memory reboots in Read and keep history when transmission is blocked (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1449)
+- Sub-GHz: [Fix reboots on return to Read, long Back handling, RAW renames and `.SUB` counter saves (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1457)
+- Sub-GHz: [Reset button state between signals and save Proteco button edits (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1454)
+- Sub-GHz: [Reduce flash use for pulse comparisons](https://github.com/DarkFlippers/unleashed-firmware/pull/1451) and [fix BinRAW crashes and long-gap detection (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1456)
+- Updated: [Sub-GHz WarDriving v0.2 adds the Ignore List and fixes low-memory crashes, renames and alerts (By mishamyte)](https://github.com/xMasterX/all-the-plugins/pull/324)
+- Updated: [NFC Seader v5.0 fixes an undefined `ASN_EMIT_DEBUG` build warning (By xMasterX)](https://github.com/xMasterX/all-the-plugins/commit/963aab27903bded68caf06be6cc94082235d8d90)
 
 <a name="release"></a>
 

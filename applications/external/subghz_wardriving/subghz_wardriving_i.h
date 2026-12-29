@@ -21,6 +21,7 @@
 #include "scenes/subghz_wardriving_scene.h"
 #include <lib/subghz/subghz_worker.h>
 #include <lib/subghz/subghz_file_encoder_worker.h>
+#include <lib/subghz/subghz_ignore_list.h>
 #include <lib/subghz/subghz_setting.h>
 #include <lib/subghz/receiver.h>
 #include <lib/subghz/transmitter.h>
@@ -73,9 +74,10 @@ struct SubGhz {
     DateTime save_datetime;
 
     SubGhzLastSettings* last_settings;
+    // The list of the Sub-GHz app, with a switch of our own in last_settings
+    SubGhzIgnoreList* ignore_list;
 
     SubGhzProtocolFlag filter;
-    SubGhzProtocolFilter ignore_filter;
     bool remove_duplicates;
     FuriString* error_str;
     SubGhzLock lock;

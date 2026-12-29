@@ -166,7 +166,7 @@ static uint16_t subghz_scene_receiver_delete_old_signals(SubGhz* subghz, uint8_t
         subghz_scene_receiver_update_statusbar(subghz);
         // With the list on screen the index is only the cursor's, kept for the next dialog.
         // With a signal open it is that signal's, and the cursor cannot say where it went:
-        // off screen, the cursor still jumps to every new signal that lands under it
+        // the cursor jumps to a new signal that lands under it, and off screen the menu is empty
         if(!subghz->history_item_open) {
             subghz->idx_menu_chosen = subghz_view_receiver_get_idx_menu(subghz->subghz_receiver);
         }
@@ -200,8 +200,6 @@ static void subghz_scene_add_to_history_callback(
         subghz->history, subghz_view_receiver_get_menu_growth(subghz->subghz_receiver));
 
     SubGhzHistory* history = subghz->history;
-    FuriString* item_name = furi_string_alloc();
-    FuriString* item_time = furi_string_alloc();
     uint16_t idx = subghz_history_get_item(history);
 
     SubGhzRadioPreset preset = subghz_txrx_get_preset(subghz->txrx);
@@ -226,9 +224,10 @@ static void subghz_scene_add_to_history_callback(
 
     if(subghz_history_add_to_history(
            history, decoder_base, &preset, subghz_txrx_get_air_time_ms(subghz->txrx))) {
-        furi_string_reset(item_name);
-        furi_string_reset(item_time);
-
+        // RM can outgrow the initial menu. Reserve the checked space while it is still free.
+        if(!subghz_history_is_listed(history) && idx >= SUBGHZ_HISTORY_MENU_INITIAL_CAPACITY) {
+            subghz_view_receiver_reserve_menu(subghz->subghz_receiver, idx);
+        }
         //If the repeater is on, dont add to the menu, just TX the signal.
         if(subghz->repeater != SubGhzRepeaterStateOff) {
             view_dispatcher_send_custom_event(
@@ -267,14 +266,21 @@ static void subghz_scene_add_to_history_callback(
                 }
             }
 
-            subghz_history_get_text_item_menu(history, item_name, idx);
-            subghz_history_get_time_item_menu(history, item_time, idx);
-            subghz_view_receiver_add_item_to_menu(
-                subghz->subghz_receiver,
-                furi_string_get_cstr(item_name),
-                furi_string_get_cstr(item_time),
-                subghz_history_get_type_protocol(history, idx),
-                subghz_history_get_repeats(history, idx));
+            // With another screen open the menu is empty, on_enter lists this one with the others
+            if(subghz_history_is_listed(history)) {
+                FuriString* item_name = furi_string_alloc();
+                FuriString* item_time = furi_string_alloc();
+                subghz_history_get_text_item_menu(history, item_name, idx);
+                subghz_history_get_time_item_menu(history, item_time, idx);
+                subghz_view_receiver_add_item_to_menu(
+                    subghz->subghz_receiver,
+                    furi_string_get_cstr(item_name),
+                    furi_string_get_cstr(item_time),
+                    subghz_history_get_type_protocol(history, idx),
+                    subghz_history_get_repeats(history, idx));
+                furi_string_free(item_name);
+                furi_string_free(item_time);
+            }
 
             if(decoder_base->protocol->flag & SubGhzProtocolFlag_Save &&
                subghz->last_settings->autosave) {
@@ -321,8 +327,6 @@ static void subghz_scene_add_to_history_callback(
         notification_message(subghz->notifications, &sequence_error);
     }
     subghz_receiver_reset(receiver);
-    furi_string_free(item_name);
-    furi_string_free(item_time);
     furi_mutex_release(subghz->history_mutex);
 }
 
@@ -375,7 +379,8 @@ void subghz_scene_receiver_on_enter(void* context) {
     // they are being matched up here would be listed twice, and every entry after it would
     // open the wrong signal
     furi_mutex_acquire(subghz->history_mutex, FuriWaitForever);
-    subghz_view_receiver_exit(subghz->subghz_receiver);
+    subghz_view_receiver_reset(subghz->subghz_receiver);
+    subghz_history_set_listed(history, true);
     for(uint16_t i = 0; i < subghz_history_get_item(history); i++) {
         furi_string_reset(item_name);
         furi_string_reset(item_time);

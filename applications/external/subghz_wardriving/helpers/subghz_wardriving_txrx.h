@@ -20,30 +20,32 @@ typedef enum {
     SubGhzTxRxStartTxStateErrorNoMemory,
 } SubGhzTxRxStartTxState;
 
-/** Free block a send needs. The BinRAW encoder is the largest: 10240 + 2560 bytes */
-// What one allocation costs on top of what it asks for: the allocator header, rounded up to
-// the alignment. The largest free block is reported with that header counted in, and a
-// request spends it out of the block it lands in, so a free block of exactly N bytes cannot
-// serve a request for N. It has to be this and not a byte more, or the block handed back
-// after a send reads as too small to take again - every size here is a multiple of the
-// alignment, so no rounding is left to do
-#define SUBGHZ_TX_BLOCK_OVERHEAD 8
+// Is there a free block for one allocation of this size. A failed malloc ends in furi_check, so
+// it has to be known to fit first
+bool subghz_wardriving_txrx_tx_memory_available(size_t need);
 
-// Block a send of this protocol needs in one piece
+// Block the encoder of this protocol needs in one piece
 size_t subghz_wardriving_txrx_tx_block_need(const char* protocol);
 
 // Hold a send block of this size, growing or shrinking what is already held. The history
 // calls this with the widest need among the signals it keeps, so every one of them stays
-// sendable without reserving for protocols that are not there. False when no such block
-// exists, and the previous one is kept
+// sendable if there is room, without reserving for protocols that are not there. False when
+// no such block exists, and the previous one is kept
 bool subghz_wardriving_txrx_tx_block_reserve(size_t need);
+
+// Hold no more than this, now and at the next RX start. Never takes more than is held, so a
+// delete that makes room cannot lose it here
+void subghz_wardriving_txrx_tx_block_shrink(size_t need);
+
+// Let go of the held block. The next RX start tries to take it again
+void subghz_wardriving_txrx_tx_block_drop(void);
 
 // Size of the send block currently held, 0 when none is
 size_t subghz_wardriving_txrx_tx_block_size(void);
 
-// Free block a send needs when the protocol is not one of the few that reserve more.
+// Free block an encoder needs when the protocol is not one of the few that need more.
 // The largest of the rest is Power Smart at 1040 timings of 4 bytes,
-// then CAME Atomo at 1024 and Beninca ARC at 800
+// then CAME Atomo at 1024 and Alutech AT-4N at 1008
 #define SUBGHZ_TX_MIN_FREE_BLOCK_DEFAULT 4608
 
 /**
@@ -422,10 +424,6 @@ const char* subghz_wardriving_txrx_radio_device_get_name(SubGhzWarDrivingTxRx* i
 * @return bool True if the frequency is valid
 */
 bool subghz_wardriving_txrx_radio_device_is_frequency_valid(
-    SubGhzWarDrivingTxRx* instance,
-    uint32_t frequency);
-
-bool subghz_wardriving_txrx_radio_device_is_tx_allowed(
     SubGhzWarDrivingTxRx* instance,
     uint32_t frequency);
 

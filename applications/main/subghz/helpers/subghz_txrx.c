@@ -22,14 +22,17 @@
 // Keep that slow path out of reception and bound it on the idle Sub-GHz menu.
 #define SUBGHZ_RADIO_DEVICE_PROBE_PERIOD_MS 5000UL
 
-// An encoder reserves its whole upload buffer when it is allocated, and the five below are
-// the only ones that ask for more than the default
+// Free block a send needs once the encoder is allocated: the driver's buffer, the same size for
+// the external module, and a name the encoder may keep. All else it reads is freed by then
+#define SUBGHZ_TX_RADIO_BLOCK (FURI_HAL_SUBGHZ_ASYNC_TX_BUFFER_FULL * sizeof(uint32_t) + 64)
+
+// An upload buffer has to come out of one block. RM also reserves space for the RAW worker.
 static const struct {
     const char* name;
     uint16_t block;
 } subghz_txrx_tx_block_table[] = {
     {SUBGHZ_PROTOCOL_NICE_FLOR_S_NAME, 15360}, // 3648 timings, an O-Code cert press
-    {SUBGHZ_PROTOCOL_BIN_RAW_NAME, 10752}, // 2560 timings
+    {SUBGHZ_PROTOCOL_BIN_RAW_NAME, SUBGHZ_PROTOCOL_BIN_RAW_TX_BLOCK}, // 2560 timings and data
     {SUBGHZ_PROTOCOL_KEELOQ_NAME, 8192}, // 1872 timings, a counter mode resync pack
     {SUBGHZ_PROTOCOL_HORMANN_HSM_NAME, 8192}, // 1850 timings
     {SUBGHZ_PROTOCOL_CAME_TWEE_NAME, 6656}, // 1536 timings
@@ -61,24 +64,33 @@ void subghz_txrx_tx_block_drop(void) {
     subghz_txrx_tx_block_held = 0;
 }
 
+// The largest free block is reported with the allocator header counted in, and a request
+// spends that header too, so the slack has to be what the header actually costs and
+// no more: asking for more than that fails to take back the very block just freed
+bool subghz_txrx_tx_memory_available(size_t need) {
+    return memmgr_heap_get_max_free_block() >= need + 8;
+}
+
 static bool subghz_txrx_tx_block_take(size_t need) {
     if((need == 0) || (subghz_txrx_tx_block != NULL)) return true;
-    // A failed malloc ends in furi_check, so the block has to be known to fit first. The
-    // largest free block is reported with the allocator header counted in, and a request
-    // spends that header too, so the slack has to be what the header actually costs and
-    // no more: asking for more than that fails to take back the very block just freed
-    if(memmgr_heap_get_max_free_block() < need + SUBGHZ_TX_BLOCK_OVERHEAD) return false;
+    if(!subghz_txrx_tx_memory_available(need)) return false;
     subghz_txrx_tx_block = malloc(need);
     subghz_txrx_tx_block_held = need;
     return true;
 }
 
 void subghz_txrx_tx_block_take_back(void) {
+    if(memmgr_get_free_heap() < subghz_txrx_tx_block_wanted + SUBGHZ_TX_BLOCK_LEAVE) return;
     subghz_txrx_tx_block_take(subghz_txrx_tx_block_wanted);
 }
 
 size_t subghz_txrx_tx_block_size(void) {
     return subghz_txrx_tx_block_held;
+}
+
+void subghz_txrx_tx_block_shrink(size_t need) {
+    subghz_txrx_tx_block_wanted = MIN(subghz_txrx_tx_block_wanted, need);
+    if(need < subghz_txrx_tx_block_held) subghz_txrx_tx_block_reserve(need);
 }
 
 bool subghz_txrx_tx_block_reserve(size_t need) {
@@ -95,11 +107,6 @@ bool subghz_txrx_tx_block_reserve(size_t need) {
     // Growing failed, so put back what was there rather than leave the history unguarded
     subghz_txrx_tx_block_take(previous);
     return false;
-}
-
-static bool subghz_txrx_tx_memory_available(const char* protocol) {
-    return memmgr_heap_get_max_free_block() >=
-           (subghz_txrx_tx_block_need(protocol) + SUBGHZ_TX_BLOCK_OVERHEAD);
 }
 
 static void subghz_txrx_worker_pair_callback(void* context, bool level, uint32_t duration) {
@@ -514,6 +521,14 @@ SubGhzTxRxStartTxState subghz_txrx_tx_start(SubGhzTxRx* instance, FlipperFormat*
             FURI_LOG_E(TAG, "Missing Protocol");
             break;
         }
+        SubGhzRadioPreset* preset = instance->preset;
+        // Both RM radio drivers check the frequency before a refused send can cost history.
+        if(preset->frequency &&
+           subghz_txrx_radio_device_check_tx(instance, preset->frequency) != SubGhzTxAllowed) {
+            FURI_LOG_E(TAG, "Only Rx");
+            ret = SubGhzTxRxStartTxStateErrorOnlyRx;
+            break;
+        }
 
         size_t need_heap = SUBGHZ_TX_MIN_HEAP;
         size_t need_block = SUBGHZ_TX_MIN_BLOCK;
@@ -532,29 +547,24 @@ SubGhzTxRxStartTxState subghz_txrx_tx_start(SubGhzTxRx* instance, FlipperFormat*
         need_block = MAX(need_block, subghz_txrx_tx_block_need(furi_string_get_cstr(temp_str)));
         need_heap = MAX(need_heap, need_block + 1024U);
         instance->tx_min_heap_required = need_heap;
-        const size_t held = subghz_txrx_tx_block_size();
-        if((memmgr_get_free_heap() + held < need_heap) ||
-           ((held < need_block) &&
-            !subghz_txrx_tx_memory_available(furi_string_get_cstr(temp_str)))) {
-            ret = SubGhzTxRxStartTxStateErrorMemory;
-            break;
-        }
-        // Release the protected encoder block only after its size and total heap fit.
+        // Hand the held block back so the encoder can take it, and measure after that: together
+        // with free heap next to it, it can serve a wider protocol than it was held for
         subghz_txrx_tx_block_drop();
-        if(memmgr_get_free_heap() < need_heap ||
-           memmgr_heap_get_max_free_block() < need_block + SUBGHZ_TX_BLOCK_OVERHEAD) {
-            FURI_LOG_E(TAG, "Not enough memory to start TX");
-            ret = SubGhzTxRxStartTxStateErrorMemory;
-            break;
-        }
-
         ret = SubGhzTxRxStartTxStateOk;
 
-        SubGhzRadioPreset* preset = instance->preset;
-        instance->transmitter =
-            subghz_transmitter_alloc_init(instance->environment, furi_string_get_cstr(temp_str));
+        bool fits = memmgr_get_free_heap() >= need_heap && subghz_txrx_tx_memory_available(need_block);
+        if(fits) {
+            instance->transmitter = subghz_transmitter_alloc_init(
+                instance->environment, furi_string_get_cstr(temp_str));
+            // The radio is asked for before the encoder reads the signal, as that can move a
+            // rolling counter. KeeLoq and Alutech packs grow their buffer only after this
+            fits = subghz_txrx_tx_memory_available(SUBGHZ_TX_RADIO_BLOCK);
+        }
 
-        if(instance->transmitter) {
+        if(!fits) {
+            FURI_LOG_E(TAG, "Not enough free heap");
+            ret = SubGhzTxRxStartTxStateErrorMemory;
+        } else if(instance->transmitter) {
             if(subghz_transmitter_deserialize(instance->transmitter, flipper_format) ==
                SubGhzProtocolStatusOk) {
                 uint8_t* preset_data = NULL;

@@ -591,7 +591,9 @@ bool subghz_view_receiver_input(InputEvent* event, void* context) {
     }
 
     bool consumed = false;
-    if(event->key == InputKeyBack && event->type == InputTypeShort) {
+    // The long one too, or the scene would be left without stopping RX or asking about the signals
+    if(event->key == InputKeyBack &&
+       (event->type == InputTypeShort || event->type == InputTypeLong)) {
         subghz_receiver->callback(SubGhzCustomEventViewReceiverBack, subghz_receiver->context);
         consumed = true;
     } else if(
@@ -682,9 +684,8 @@ void subghz_view_receiver_enter(void* context) {
     subghz_view_receiver_show_time_moment(context);
 }
 
-void subghz_view_receiver_exit(void* context) {
-    furi_assert(context);
-    SubGhzViewReceiver* subghz_receiver = context;
+void subghz_view_receiver_reset(SubGhzViewReceiver* subghz_receiver) {
+    furi_assert(subghz_receiver);
     with_view_model(
         subghz_receiver->view,
         SubGhzViewReceiverModel * model,
@@ -713,6 +714,18 @@ void subghz_view_receiver_exit(void* context) {
         false);
     furi_timer_stop(subghz_receiver->timer);
     furi_timer_stop(subghz_receiver->flip_time_timer);
+}
+
+// RX can go on without the view. The lock keeps new signals out of the freed memory until the
+// history reserves it for the menu
+static void subghz_view_receiver_exit(void* context) {
+    furi_assert(context);
+    SubGhzViewReceiver* subghz_receiver = context;
+    SubGhz* subghz = subghz_receiver->context;
+    furi_mutex_acquire(subghz->history_mutex, FuriWaitForever);
+    subghz_view_receiver_reset(subghz_receiver);
+    subghz_history_set_listed(subghz->history, false);
+    furi_mutex_release(subghz->history_mutex);
 }
 
 SubGhzViewReceiver* subghz_view_receiver_alloc(void) {
@@ -748,6 +761,9 @@ SubGhzViewReceiver* subghz_view_receiver_alloc(void) {
             model->hopping_enabled = false;
             model->bin_raw_enabled = false;
             SubGhzReceiverMenuItemArray_init(model->history->data);
+            // A nearly full Read may have no block left to grow the menu on return.
+            SubGhzReceiverMenuItemArray_reserve(
+                model->history->data, SUBGHZ_HISTORY_MENU_INITIAL_CAPACITY);
         },
         true);
     subghz_receiver->timer =
@@ -869,6 +885,20 @@ void subghz_view_receiver_set_idx_menu(SubGhzViewReceiver* subghz_receiver, uint
     subghz_view_receiver_update_offset(subghz_receiver);
 }
 
+void subghz_view_receiver_reserve_menu(SubGhzViewReceiver* subghz_receiver, uint16_t idx) {
+    with_view_model(
+        subghz_receiver->view,
+        SubGhzViewReceiverModel * model,
+        {
+            const size_t capacity = SubGhzReceiverMenuItemArray_capacity(model->history->data);
+            if(idx >= capacity) {
+                SubGhzReceiverMenuItemArray_reserve(
+                    model->history->data, M_INC_ALLOC_DEFAULT(capacity));
+            }
+        },
+        false);
+}
+
 size_t subghz_view_receiver_get_menu_growth(SubGhzViewReceiver* subghz_receiver) {
     furi_assert(subghz_receiver);
     size_t bytes = 0;
@@ -877,7 +907,9 @@ size_t subghz_view_receiver_get_menu_growth(SubGhzViewReceiver* subghz_receiver)
         SubGhzViewReceiverModel * model,
         {
             const size_t capacity = SubGhzReceiverMenuItemArray_capacity(model->history->data);
-            if(SubGhzReceiverMenuItemArray_size(model->history->data) >= capacity) {
+            // Off screen the array is empty, but it must still fit the entire RM history.
+            SubGhz* subghz = subghz_receiver->context;
+            if(subghz_history_get_item(subghz->history) >= capacity) {
                 bytes = M_INC_ALLOC_DEFAULT(capacity) * sizeof(SubGhzReceiverMenuItem);
             }
         },

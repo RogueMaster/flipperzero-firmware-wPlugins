@@ -5,6 +5,10 @@
 void subghz_scene_saved_on_enter(void* context) {
     SubGhz* subghz = context;
 
+    // Read cannot be returned to from here, and a send needs the heap its signals hold
+    subghz_wardriving_history_reset(subghz->history);
+    subghz->idx_menu_chosen = 0;
+
     if(subghz_load_protocol_from_file(subghz)) {
         if(subghz_get_load_type_file(subghz) == SubGhzLoadTypeFileRaw) {
             scene_manager_search_and_switch_to_previous_scene(

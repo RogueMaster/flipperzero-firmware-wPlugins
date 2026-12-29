@@ -11,7 +11,7 @@
 #define SUBGHZ_LAST_SETTING_FIELD_PRESET              "Preset" // AKA Modulation
 #define SUBGHZ_LAST_SETTING_FIELD_PROTOCOL_FILE_NAMES "ProtocolNames"
 #define SUBGHZ_LAST_SETTING_FIELD_HOPPING_ENABLE      "Hopping"
-#define SUBGHZ_LAST_SETTING_FIELD_IGNORE_FILTER       "IgnoreFilter"
+#define SUBGHZ_LAST_SETTING_FIELD_IGNORE_LIST         "IgnoreList"
 #define SUBGHZ_LAST_SETTING_FIELD_FILTER              "Filter"
 #define SUBGHZ_LAST_SETTING_FIELD_RSSI_THRESHOLD      "RSSI"
 #define SUBGHZ_LAST_SETTING_FIELD_DELETE_OLD          "DelOldSignals"
@@ -88,10 +88,10 @@ void subghz_wardriving_last_settings_load(SubGhzLastSettings* instance, size_t p
                    1)) {
                 flipper_format_rewind(fff_data_file);
             }
-            if(!flipper_format_read_uint32(
+            if(!flipper_format_read_bool(
                    fff_data_file,
-                   SUBGHZ_LAST_SETTING_FIELD_IGNORE_FILTER,
-                   &instance->ignore_filter,
+                   SUBGHZ_LAST_SETTING_FIELD_IGNORE_LIST,
+                   &instance->ignore_list_on,
                    1)) {
                 flipper_format_rewind(fff_data_file);
             }
@@ -240,8 +240,8 @@ bool subghz_wardriving_last_settings_save(SubGhzLastSettings* instance) {
                file, SUBGHZ_LAST_SETTING_FIELD_HOPPING_ENABLE, &instance->enable_hopping, 1)) {
             break;
         }
-        if(!flipper_format_write_uint32(
-               file, SUBGHZ_LAST_SETTING_FIELD_IGNORE_FILTER, &instance->ignore_filter, 1)) {
+        if(!flipper_format_write_bool(
+               file, SUBGHZ_LAST_SETTING_FIELD_IGNORE_LIST, &instance->ignore_list_on, 1)) {
             break;
         }
         if(!flipper_format_write_uint32(

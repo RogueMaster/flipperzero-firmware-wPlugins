@@ -69,7 +69,11 @@ void subghz_view_receiver_enable_draw_callback(SubGhzViewReceiver* subghz_receiv
 
 void subghz_view_receiver_disable_draw_callback(SubGhzViewReceiver* subghz_receiver);
 
-void subghz_view_receiver_exit(void* context);
+/** Empty the menu and the status bar */
+void subghz_view_receiver_reset(SubGhzViewReceiver* subghz_receiver);
+
+/** Keep space for an off-screen capture beyond the initial menu allocation. */
+void subghz_view_receiver_reserve_menu(SubGhzViewReceiver* subghz_receiver, uint16_t idx);
 
 /** Allocation needed to append one menu row, including m-lib array growth. */
 size_t subghz_view_receiver_get_menu_growth(SubGhzViewReceiver* subghz_receiver);

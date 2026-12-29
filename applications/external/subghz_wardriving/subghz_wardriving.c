@@ -156,7 +156,7 @@ SubGhz* subghz_alloc() {
     subghz_rx_key_state_set(subghz, SubGhzRxKeyStateIDLE);
 
     subghz->remove_duplicates = subghz->last_settings->remove_duplicates;
-    subghz->ignore_filter = subghz->last_settings->ignore_filter;
+    subghz->ignore_list = subghz_ignore_list_alloc();
     subghz->filter = subghz->last_settings->filter;
     subghz->tx_power = subghz->last_settings->tx_power;
 
@@ -242,6 +242,8 @@ void subghz_free(SubGhz* subghz) {
 
     //TxRx
     subghz_wardriving_txrx_free(subghz->txrx);
+
+    subghz_ignore_list_free(subghz->ignore_list);
 
     //Error string
     furi_string_free(subghz->error_str);
