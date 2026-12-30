@@ -115,7 +115,6 @@ This software is for experimental purposes only and is not meant for any illegal
 - Added: [FlipLock v1.1 (By JuanLassoVelasco)](https://github.com/JuanLassoVelasco/fliplock)
 - Added: [Eki Log v0.6 (By xBuneZ)](https://github.com/xBuneZ/eki-log)
 - Sub-GHz: [Add PPA protocol with Add Manually support (56-bit dynamic) (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware/commit/cc8e738692435fdaa3337b5300d1964d3d0698cc)
-- Updated: [FlipLock v1.2 (By JuanLassoVelasco)](https://github.com/JuanLassoVelasco/fliplock)
 - Updated: [Codex Quotas v1.4 (By MrOlim7)](https://github.com/MrOlim7/codex-quotas-flipper)
 - Updated: [VolorSavanna v1.1 (By Invizabel)](https://github.com/Invizabel/VolorSavanna)
 - Updated: [Eki Log v0.7 (By xBuneZ)](https://github.com/xBuneZ/eki-log)
@@ -426,6 +425,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [BLE Page Turner v0.1 improves display layout (By guidovicino)](https://github.com/flipperdevices/flipper-application-catalog/pull/1508)
 - Updated: [ZeroFlasher360 v0.1 improves safe image publication (By RaggedBlade)](https://github.com/flipperdevices/flipper-application-catalog/pull/1493)
 - Added: [Mitzi Astro v0.1 (By fgreil)](https://github.com/flipperdevices/flipper-application-catalog/pull/878)
+- Updated: [FlipLock v1.2 (By JuanLassoVelasco)](https://github.com/JuanLassoVelasco/fliplock)
 
 <a name="release"></a>
 
