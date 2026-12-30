@@ -40,6 +40,16 @@
   question page, answers status bar, correct-animation
   footer, and the practice-test end screen (whose time line
   and "Missed -> Review" also ran off the screen edges).
+- Flashcard screen footer fix (same 1.5, from catalog review):
+  the Know/Miss hint overlapped the OK/Back hint at the bottom
+  of the card screen - FontSecondary glyphs span 9 px but the
+  two footer lines sat only 6 px apart. The card body now
+  shows 3 lines instead of 4 (longer cards scroll one extra
+  line) and the footer lines are spaced 9 px apart (y 54 and
+  y 63), clear of the body text and of each other. No card
+  text or behavior changed; saved progress still loads.
+- Shortened fap_description in application.fam to a concise
+  summary.
 
 ## 1.4
 
