@@ -6,15 +6,12 @@
 void nfc_magic_scene_write_uid_file_on_enter(void* context) {
     NfcMagicApp* instance = context;
 
-    instance->source_uid_mismatch = false;
-
     if(nfc_magic_load_from_file_select(instance)) {
         size_t uid_len = 0;
         const uint8_t* uid = nfc_device_get_uid(instance->source_dev, &uid_len);
 
         if(uid_len != instance->new_uid_len) {
-            instance->source_uid_mismatch = true;
-            scene_manager_next_scene(instance->scene_manager, NfcMagicSceneWrongCard);
+            nfc_magic_app_show_wrong_file(instance, NfcMagicWrongFileUidLength);
         } else {
             memcpy(instance->new_uid, uid, uid_len);
             scene_manager_next_scene(instance->scene_manager, NfcMagicSceneWriteUidInput);

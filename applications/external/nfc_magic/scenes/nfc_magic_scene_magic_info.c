@@ -1,123 +1,159 @@
 #include "../nfc_magic_app_i.h"
-#include "magic/nfc_magic_scanner.h"
 
-void nfc_magic_scene_magic_info_widget_callback(
-    GuiButtonType result,
-    InputType type,
-    void* context) {
-    NfcMagicApp* instance = context;
-
-    if(type == InputTypeShort) {
-        view_dispatcher_send_custom_event(instance->view_dispatcher, result);
+// "More" leads to the card's menu, or for a confirmed USCUID-UL with an unknown preset to its raw
+// config. UL-C and a config that wasn't confirmed have neither.
+static bool nfc_magic_scene_magic_info_get_next(
+    const NfcMagicApp* instance,
+    NfcMagicPluginId* plugin,
+    NfcMagicScene* scene) {
+    switch(instance->protocol) {
+    case NfcMagicProtocolGen1:
+        *plugin = NfcMagicPluginIdGen1;
+        *scene = NfcMagicSceneGen1Menu;
+        return true;
+    case NfcMagicProtocolGen2:
+    case NfcMagicProtocolClassic:
+        *plugin = NfcMagicPluginIdGen2;
+        *scene = NfcMagicSceneGen2Menu;
+        return true;
+    case NfcMagicProtocolGen4:
+        *plugin = NfcMagicPluginIdGen4;
+        *scene = NfcMagicSceneGen4Menu;
+        return true;
+    case NfcMagicProtocolUscuidUlNotDetected:
+        *plugin = NfcMagicPluginIdUscuidUl;
+        *scene = NfcMagicSceneUscuidUlMenu;
+        return true;
+    case NfcMagicProtocolUscuidUl:
+        *plugin = NfcMagicPluginIdUscuidUl;
+        if(uscuid_ul_data_is_writable(&instance->uscuid_ul_data)) {
+            *scene = NfcMagicSceneUscuidUlMenu;
+            return true;
+        }
+        *scene = NfcMagicSceneUscuidUlCfg;
+        return instance->uscuid_ul_data.is_uscuid_ul && !instance->uscuid_ul_data.type_known;
+    case NfcMagicProtocolIso15693:
+        *plugin = NfcMagicPluginIdIso15693;
+        *scene = NfcMagicSceneIso15693;
+        return true;
+    default:
+        return false;
     }
+}
+
+// Its UID is too long for beside the title, so the size goes there
+static void
+    nfc_magic_scene_magic_info_set_iso15693(const NfcMagicApp* instance, MagicModel* model) {
+    static const struct {
+        const char* name;
+        const char* note;
+    } text[] = {
+        [Iso15693CardTypeUnknown] = {"NfcV card", "Only a write can tell"},
+        [Iso15693CardTypeOrdinary] = {"NfcV card", "Likely an ordinary one"},
+        [Iso15693CardTypeGen2] = {"NfcV Gen 2", ""},
+        [Iso15693CardTypeGen3] = {"NfcV Gen 3", "Not supported yet"},
+    };
+    const Iso15693CardInfo* card = &instance->iso15693_card;
+    if(card->block_count) {
+        snprintf(model->info, sizeof(model->info), "%u blocks", card->block_count);
+    } else {
+        strlcpy(model->info, "ISO15693", sizeof(model->info));
+    }
+    strlcpy(model->message.head, text[card->type].name, MAGIC_TEXT_SIZE);
+    nfc_magic_text_uid(
+        model->message.line1, MAGIC_TEXT_SIZE, instance->card_uid, instance->card_uid_len);
+    strlcpy(model->message.line2, text[card->type].note, MAGIC_TEXT_SIZE);
 }
 
 void nfc_magic_scene_magic_info_on_enter(void* context) {
     NfcMagicApp* instance = context;
-    Widget* widget = instance->widget;
 
     notification_message(instance->notifications, &sequence_success);
 
-    FuriString* message = furi_string_alloc();
+    // The others answer like an ordinary card would
+    const bool confirmed = (instance->protocol == NfcMagicProtocolIso15693) ?
+                               (instance->iso15693_card.type == Iso15693CardTypeGen2 ||
+                                instance->iso15693_card.type == Iso15693CardTypeGen3) :
+                               (instance->protocol != NfcMagicProtocolClassic &&
+                                instance->protocol != NfcMagicProtocolUscuidUlNotDetected);
 
-    if(instance->protocol == NfcMagicProtocolClassic) {
-        widget_add_string_element(
-            widget, 0, 0, AlignLeft, AlignTop, FontPrimary, "Magic Not Confirmed");
-        // Hand-wrapped: the text box breaks mid-word, so keep each line short.
-        furi_string_printf(
-            message,
-            "Not a magic tag, or\nsector 0 key is non-standard.\nTry writing to confirm.");
-    } else if(instance->protocol == NfcMagicProtocolUscuidUlNotDetected) {
-        widget_add_string_element(
-            widget, 0, 0, AlignLeft, AlignTop, FontPrimary, "Magic Not Detected");
-        // Hand-wrapped: the text box breaks mid-word, so keep each line short.
-        furi_string_printf(
-            message, "Not a magic Ultralight,\nor an unsupported type.\nTry writing to confirm.");
-    } else if(instance->protocol == NfcMagicProtocolIso15693) {
-        // Any ISO15693 tag reads here; magic-ness is only proven at write time.
-        widget_add_string_element(
-            widget, 0, 0, AlignLeft, AlignTop, FontPrimary, "ISO15693 / NfcV");
-        furi_string_printf(message, "Magic candidate.\nConfirmed when you\nwrite to it.");
-    } else {
-        widget_add_string_element(
-            widget, 0, 0, AlignLeft, AlignTop, FontPrimary, "Magic card detected!");
-        furi_string_printf(
-            message, "Magic Type: %s", nfc_magic_protocols_get_name(instance->protocol));
+    char uid[NFC_MAGIC_TEXT_UID_SIZE];
+    nfc_magic_text_uid_short(uid, sizeof(uid), instance->card_uid, instance->card_uid_len);
 
-        const char* detail = NULL;
-        if(instance->protocol == NfcMagicProtocolGen2) {
-            detail = gen2_type_get_detail(instance->gen2_type);
-        } else if(instance->protocol == NfcMagicProtocolGen1) {
-            if(instance->gen1_uid_len == 4) {
-                detail = "4-byte UID";
-            } else if(instance->gen1_uid_len == 7) {
-                detail = "7-byte UID";
-            }
-        } else if(instance->protocol == NfcMagicProtocolUscuidUl) {
-            detail = uscuid_ul_get_variant_name(&instance->uscuid_ul_data);
+    MagicModel* model = nfc_magic_app_open_screen(
+        instance, MagicScreenMessage, confirmed ? "Magic" : "Magic?", uid);
+    magic_model_set_message(
+        model,
+        confirmed ? InkGlyphCheck : InkGlyphUnknown,
+        nfc_magic_protocols_get_name(instance->protocol),
+        NULL,
+        NULL);
+    char* line1 = model->message.line1;
+    char* line2 = model->message.line2;
+
+    switch(instance->protocol) {
+    case NfcMagicProtocolClassic:
+        magic_model_set_message(
+            model,
+            InkGlyphUnknown,
+            "MIFARE Classic",
+            "Maybe an ordinary card:",
+            "only a write can tell");
+        break;
+    case NfcMagicProtocolUscuidUlNotDetected:
+        magic_model_set_message(
+            model, InkGlyphUnknown, "Ultralight", "Its type is unknown:", "only a write can tell");
+        break;
+    case NfcMagicProtocolIso15693:
+        nfc_magic_scene_magic_info_set_iso15693(instance, model);
+        break;
+    case NfcMagicProtocolGen1:
+        if(instance->gen1_uid_len) {
+            snprintf(line1, MAGIC_TEXT_SIZE, "%u-byte UID", instance->gen1_uid_len);
         }
-        if(detail) {
-            furi_string_cat_printf(message, "\n%s", detail);
-        }
-        // Detection route on its own line for a confirmed USCUID-UL.
-        if(instance->protocol == NfcMagicProtocolUscuidUl &&
-           instance->uscuid_ul_data.is_uscuid_ul) {
-            const char* detection = "ATS";
-            if(instance->uscuid_ul_data.wakeup == UscuidUlWakeupA) {
-                detection = "Backdoor (0x40)";
-            } else if(instance->uscuid_ul_data.wakeup == UscuidUlWakeupB) {
-                detection = "Backdoor (0x20)";
-            }
-            furi_string_cat_printf(message, "\nDetection: %s", detection);
-        }
+        break;
+    case NfcMagicProtocolGen2: {
+        const char* detail = gen2_type_get_detail(instance->gen2_type);
+        if(detail) strlcpy(line1, detail, MAGIC_TEXT_SIZE);
+        break;
     }
-    widget_add_text_box_element(
-        widget, 0, 10, 128, 54, AlignLeft, AlignTop, furi_string_get_cstr(message), false);
-
-    if(instance->protocol == NfcMagicProtocolGen4) {
-        gen4_copy(instance->gen4_data, nfc_magic_scanner_get_gen4_data(instance->scanner));
-
-        furi_string_printf(
-            message,
-            "Revision: %02X %02X\n",
+    case NfcMagicProtocolGen4:
+        snprintf(
+            line1,
+            MAGIC_TEXT_SIZE,
+            "as %s",
+            gen4_get_configuration_name(&instance->gen4_data->config));
+        snprintf(
+            line2,
+            MAGIC_TEXT_SIZE,
+            "Revision %02X %02X",
             instance->gen4_data->revision.data[3],
             instance->gen4_data->revision.data[4]);
-
-        widget_add_string_element(
-            widget, 0, 20, AlignLeft, AlignTop, FontSecondary, furi_string_get_cstr(message));
-
-        furi_string_printf(
-            message,
-            "Configured As:\n%s",
-            gen4_get_configuration_name(&instance->gen4_data->config));
-
-        widget_add_string_multiline_element(
-            widget, 0, 30, AlignLeft, AlignTop, FontSecondary, furi_string_get_cstr(message));
+        break;
+    case NfcMagicProtocolUscuidUl:
+        strlcpy(line1, uscuid_ul_get_variant_name(&instance->uscuid_ul_data), MAGIC_TEXT_SIZE);
+        if(instance->uscuid_ul_data.is_uscuid_ul) {
+            const UscuidUlWakeup wakeup = instance->uscuid_ul_data.wakeup;
+            strlcpy(
+                line2,
+                (wakeup == UscuidUlWakeupA) ? "Backdoor 0x40" :
+                (wakeup == UscuidUlWakeupB) ? "Backdoor 0x20" :
+                                              "Told by its ATS",
+                MAGIC_TEXT_SIZE);
+        }
+        break;
+    default:
+        break;
     }
 
-    widget_add_button_element(
-        widget, GuiButtonTypeLeft, "Retry", nfc_magic_scene_magic_info_widget_callback, instance);
-
-    // "More" -> Write menu (writable), or the raw-config view (confirmed but unrecognised
-    // preset). UL-C and not-confirmed hide it. NotDetected keeps the default (write-anyway).
-    bool show_more = true;
-    if(instance->protocol == NfcMagicProtocolUscuidUl) {
-        show_more =
-            uscuid_ul_data_is_writable(&instance->uscuid_ul_data) ||
-            (instance->uscuid_ul_data.is_uscuid_ul && !instance->uscuid_ul_data.type_known);
+    NfcMagicPluginId next_plugin;
+    NfcMagicScene next_scene;
+    model->left = "Back";
+    model->ok = "Again";
+    if(nfc_magic_scene_magic_info_get_next(instance, &next_plugin, &next_scene)) {
+        model->right = "More";
     }
-    if(show_more) {
-        widget_add_button_element(
-            widget,
-            GuiButtonTypeRight,
-            "More",
-            nfc_magic_scene_magic_info_widget_callback,
-            instance);
-    }
-
-    furi_string_free(message);
-
-    view_dispatcher_switch_to_view(instance->view_dispatcher, NfcMagicAppViewWidget);
+    nfc_magic_app_show_screen(instance);
 }
 
 bool nfc_magic_scene_magic_info_on_event(void* context, SceneManagerEvent event) {
@@ -125,46 +161,25 @@ bool nfc_magic_scene_magic_info_on_event(void* context, SceneManagerEvent event)
     bool consumed = false;
 
     if(event.type == SceneManagerEventTypeCustom) {
-        if(event.event == GuiButtonTypeLeft) {
+        NfcMagicPluginId next_plugin;
+        NfcMagicScene next_scene;
+        if(event.event == MagicViewEventOk) {
             consumed = scene_manager_previous_scene(instance->scene_manager);
-        } else if(event.event == GuiButtonTypeRight) {
-            if(instance->protocol == NfcMagicProtocolGen1) {
-                scene_manager_next_scene(instance->scene_manager, NfcMagicSceneGen1Menu);
-                consumed = true;
-            } else if(instance->protocol == NfcMagicProtocolGen4) {
-                scene_manager_next_scene(instance->scene_manager, NfcMagicSceneGen4Menu);
-                consumed = true;
-            } else if(instance->protocol == NfcMagicProtocolGen2) {
-                scene_manager_next_scene(instance->scene_manager, NfcMagicSceneGen2Menu);
-                consumed = true;
-            } else if(instance->protocol == NfcMagicProtocolUscuidUl) {
-                if(uscuid_ul_data_is_writable(&instance->uscuid_ul_data)) {
-                    scene_manager_next_scene(instance->scene_manager, NfcMagicSceneUscuidUlMenu);
-                } else {
-                    // Confirmed but unrecognised preset -> show the raw config.
-                    scene_manager_next_scene(instance->scene_manager, NfcMagicSceneUscuidUlCfg);
-                }
-                consumed = true;
-            } else if(instance->protocol == NfcMagicProtocolUscuidUlNotDetected) {
-                scene_manager_next_scene(instance->scene_manager, NfcMagicSceneUscuidUlMenu);
-                consumed = true;
-            } else if(instance->protocol == NfcMagicProtocolClassic) {
-                scene_manager_next_scene(instance->scene_manager, NfcMagicSceneMfClassicMenu);
-                consumed = true;
-            } else if(instance->protocol == NfcMagicProtocolIso15693) {
-                scene_manager_next_scene(instance->scene_manager, NfcMagicSceneIso15693);
-                consumed = true;
+        } else if(
+            event.event == MagicViewEventRight &&
+            nfc_magic_scene_magic_info_get_next(instance, &next_plugin, &next_scene)) {
+            if(nfc_magic_app_load_plugin(instance, next_plugin)) {
+                scene_manager_next_scene(instance->scene_manager, next_scene);
             }
+            consumed = true;
         }
     } else if(event.type == SceneManagerEventTypeBack) {
-        consumed = scene_manager_search_and_switch_to_previous_scene(
-            instance->scene_manager, NfcMagicSceneStart);
+        nfc_magic_app_switch_to_start(instance);
+        consumed = true;
     }
     return consumed;
 }
 
 void nfc_magic_scene_magic_info_on_exit(void* context) {
-    NfcMagicApp* instance = context;
-
-    widget_reset(instance->widget);
+    UNUSED(context);
 }

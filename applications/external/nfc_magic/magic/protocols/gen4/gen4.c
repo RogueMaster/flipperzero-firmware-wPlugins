@@ -55,43 +55,6 @@ void gen4_password_reset(Gen4Password* instance) {
     memset(instance->bytes, 0, GEN4_PASSWORD_LEN);
 }
 
-void gen4_password_copy(Gen4Password* dest, const Gen4Password* source) {
-    furi_check(dest);
-    furi_check(source);
-
-    memcpy(dest->bytes, source->bytes, GEN4_PASSWORD_LEN);
-}
-
-const char* gen4_get_shadow_mode_name(Gen4ShadowMode mode) {
-    switch(mode) {
-    case Gen4ShadowModePreWrite:
-        return "Pre-Write";
-    case Gen4ShadowModeRestore:
-        return "Restore";
-    case Gen4ShadowModeDisabled:
-        return "Disabled";
-    case Gen4ShadowModeHighSpeedDisabled:
-        return "Disabled (High-speed)";
-    case Gen4ShadowModeSplit:
-        return "Split";
-    default:
-        return "Unknown";
-    }
-}
-
-const char* gen4_get_direct_write_mode_name(Gen4DirectWriteBlock0Mode mode) {
-    switch(mode) {
-    case Gen4DirectWriteBlock0ModeEnabled:
-        return "Enabled";
-    case Gen4DirectWriteBlock0ModeDisabled:
-        return "Disabled";
-    case Gen4DirectWriteBlock0ModeDefault:
-        return "Default";
-    default:
-        return "Unknown";
-    }
-}
-
 const char* gen4_get_uid_len_num(Gen4UIDLength code) {
     switch(code) {
     case Gen4UIDLengthSingle:

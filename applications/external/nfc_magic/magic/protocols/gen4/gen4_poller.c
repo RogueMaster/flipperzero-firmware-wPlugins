@@ -238,50 +238,61 @@ NfcCommand gen4_poller_request_mode_handler(Gen4Poller* instance) {
     return command;
 }
 
-NfcCommand gen4_poller_wipe_handler(Gen4Poller* instance) {
-    NfcCommand command = NfcCommandContinue;
+// A card that took a new password can have its answer lost, and then only that password works from now on.
+// So before a command that sets one counts as failed, the card is asked with it.
+static bool gen4_poller_has_password(Gen4Poller* instance, Gen4Password password) {
+    Gen4Config config = {};
+    size_t config_size = 0;
+    return gen4_poller_get_config(instance, password, &config, &config_size) ==
+           Gen4PollerErrorNone;
+}
 
-    do {
-        Gen4PollerError error = Gen4PollerErrorNone;
-        if(instance->current_block == 0) {
-            error = gen4_poller_set_config(
-                instance,
-                instance->password,
-                &gen4_poller_default_config,
-                GEN4_POLLER_DEFAULT_CONFIG_SIZE,
-                false);
-            if(error != Gen4PollerErrorNone) {
-                FURI_LOG_D(TAG, "Failed to set default config: %d", error);
-                instance->state = Gen4PollerStateFail;
-                break;
-            }
-            gen4_password_reset(&instance->password);
-            error = gen4_poller_write_block(
-                instance, instance->password, instance->current_block, gen4_poller_default_block_0);
-            if(error != Gen4PollerErrorNone) {
-                FURI_LOG_D(TAG, "Failed to write 0 block: %d", error);
-                instance->state = Gen4PollerStateFail;
-                break;
-            }
-        } else if(instance->current_block < GEN4_POLLER_BLOCKS_TOTAL) {
-            const uint8_t* block = gen4_poller_is_sector_trailer(instance->current_block) ?
-                                       gen4_poller_default_sector_trailer_block :
-                                       gen4_poller_default_empty_block;
-            error = gen4_poller_write_block(
-                instance, instance->password, instance->current_block, block);
-            if(error != Gen4PollerErrorNone) {
-                FURI_LOG_D(TAG, "Failed to write %d block: %d", instance->current_block, error);
-                instance->state = Gen4PollerStateFail;
-                break;
-            }
-        } else {
-            instance->state = Gen4PollerStateSuccess;
-            break;
+static bool gen4_poller_reset_config(Gen4Poller* instance) {
+    const Gen4PollerError error = gen4_poller_set_config(
+        instance,
+        instance->password,
+        &gen4_poller_default_config,
+        GEN4_POLLER_DEFAULT_CONFIG_SIZE,
+        false);
+    if(error != Gen4PollerErrorNone) {
+        FURI_LOG_E(TAG, "Failed to set default config: %d", error);
+        // The default password answering proves the reset only where there was another one before
+        const Gen4Password default_password = {};
+        if(!gen4_password_is_set(&instance->password) ||
+           !gen4_poller_has_password(instance, default_password)) {
+            return false;
         }
-        instance->current_block++;
-    } while(false);
+    }
+    gen4_password_reset(&instance->password);
+    return true;
+}
 
-    return command;
+NfcCommand gen4_poller_wipe_handler(Gen4Poller* instance) {
+    if(instance->current_block == GEN4_POLLER_BLOCKS_TOTAL) {
+        instance->state = Gen4PollerStateSuccess;
+        return NfcCommandContinue;
+    }
+
+    const uint8_t* block = gen4_poller_default_empty_block;
+    if(instance->current_block == 0) {
+        if(!gen4_poller_reset_config(instance)) {
+            instance->state = Gen4PollerStateFail;
+            return NfcCommandContinue;
+        }
+        block = gen4_poller_default_block_0;
+    } else if(gen4_poller_is_sector_trailer(instance->current_block)) {
+        block = gen4_poller_default_sector_trailer_block;
+    }
+
+    const Gen4PollerError error =
+        gen4_poller_write_block(instance, instance->password, instance->current_block, block);
+    if(error != Gen4PollerErrorNone) {
+        FURI_LOG_D(TAG, "Failed to write %d block: %d", instance->current_block, error);
+        instance->state = Gen4PollerStateFail;
+        return NfcCommandContinue;
+    }
+    instance->current_block++;
+    return NfcCommandContinue;
 }
 
 NfcCommand gen4_poller_request_write_data_handler(Gen4Poller* instance) {
@@ -638,8 +649,10 @@ NfcCommand gen4_poller_change_password_handler(Gen4Poller* instance) {
             gen4_poller_change_password(instance, instance->password, new_password);
         if(error != Gen4PollerErrorNone) {
             FURI_LOG_E(TAG, "Failed to change password: %d", error);
-            instance->state = Gen4PollerStateFail;
-            break;
+            if(!gen4_poller_has_password(instance, new_password)) {
+                instance->state = Gen4PollerStateFail;
+                break;
+            }
         }
 
         instance->password = new_password;
@@ -650,25 +663,10 @@ NfcCommand gen4_poller_change_password_handler(Gen4Poller* instance) {
 }
 
 NfcCommand gen4_poller_set_default_cfg_handler(Gen4Poller* instance) {
-    NfcCommand command = NfcCommandContinue;
+    instance->state = gen4_poller_reset_config(instance) ? Gen4PollerStateSuccess :
+                                                           Gen4PollerStateFail;
 
-    do {
-        Gen4PollerError error = gen4_poller_set_config(
-            instance,
-            instance->password,
-            &gen4_poller_default_config,
-            GEN4_POLLER_DEFAULT_CONFIG_SIZE,
-            false);
-        if(error != Gen4PollerErrorNone) {
-            FURI_LOG_E(TAG, "Failed to set default config: %d", error);
-            instance->state = Gen4PollerStateFail;
-            break;
-        }
-
-        instance->state = Gen4PollerStateSuccess;
-    } while(false);
-
-    return command;
+    return NfcCommandContinue;
 }
 
 NfcCommand gen4_poller_get_current_cfg_handler(Gen4Poller* instance) {
@@ -1014,4 +1012,23 @@ void gen4_poller_set_new_uid(Gen4Poller* instance, const uint8_t* uid, uint8_t u
 
     memcpy(instance->new_uid, uid, uid_len);
     instance->new_uid_len = uid_len;
+}
+
+Gen4Password gen4_poller_get_password(const Gen4Poller* instance) {
+    furi_assert(instance);
+
+    return instance->password;
+}
+
+void gen4_poller_update_config(const Gen4Poller* instance, Gen4Config* config) {
+    furi_assert(instance);
+    furi_assert(config);
+
+    memcpy(config->data_raw, instance->known_config.data_raw, instance->known_config_size);
+}
+
+uint16_t gen4_poller_get_progress(const Gen4Poller* instance) {
+    furi_assert(instance);
+
+    return instance->current_block;
 }

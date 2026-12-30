@@ -56,8 +56,8 @@ bool gen1a_poller_detect(Nfc* nfc);
 
 Gen1aPoller* gen1a_poller_alloc(Nfc* nfc);
 
-// Sets the target UID length (4 or 7) for wipe: controls the block-0 layout and the
-// all-zero UID written. Values other than 7 are treated as 4.
+// Sets the card's UID length (4 or 7): the block 0 layout that a wipe writes and a dump is read by.
+// Values other than 7 are treated as 4.
 void gen1a_poller_set_uid_len(Gen1aPoller* instance, uint8_t uid_len);
 
 // Sets the UID that Gen1aPollerModeWriteUid writes (4 or 7 bytes, the tag's current length). Only
@@ -77,6 +77,9 @@ void gen1a_poller_free(Gen1aPoller* instance);
 void gen1a_poller_start(Gen1aPoller* instance, Gen1aPollerCallback callback, void* context);
 
 void gen1a_poller_stop(Gen1aPoller* instance);
+
+// Blocks a running wipe, write or dump has been through. Safe to call from another thread.
+uint16_t gen1a_poller_get_progress(const Gen1aPoller* instance);
 
 #ifdef __cplusplus
 }

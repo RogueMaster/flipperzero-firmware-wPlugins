@@ -38,9 +38,9 @@ This software is for experimental purposes only and is not meant for any illegal
 - Added [Sub-GHz Editor v1.1 (By Vazgen Grigoryan)](https://github.com/vazgen3201/flipper-subghz-editor)
 - Updated [Dr.MosFET Calc v3.3 (By Dr.MosFET)](https://github.com/kamylwnb/drmosfet_calculator) with SD study assets, large integers, quadratic functions and relativity
 - Updated [LBJ Receiver v0.2 (By shauntsung)](https://github.com/shauntsung/lbj_receiver/pull/4) with English and Chinese route and station names
-- Updated [NFC Magic v2.5 (By mishamyte)](https://github.com/xMasterX/all-the-plugins/pull/328) to report card removal, return to the card menu on Back and skip missing blocks during writes
 - Updated [IR Remote v1.1 (By Red_Neb)](https://github.com/Next-Flip/Momentum-Apps/pull/83) to hide unassigned buttons
 - Corrected the [GPIO 7-Segment Output](https://github.com/jamisonderek/flipper-zero-tutorials/tree/main/gpio) app version to 1.3
+- Updated [NFC Magic v2.6 (By mishamyte)](https://github.com/xMasterX/all-the-plugins/pull/328)
 
 <a name="release"></a>
 
@@ -918,7 +918,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [NFC Fuzzer v1.0 (By barkandbite)](https://github.com/barkandbite/flipper_suite) | `NFC` |
 | [NFC Keyboard v1.0 (By Patrick762)](https://github.com/Patrick762/flipper-nfc-keyboard) | `NFC` |
 | [NFC Login v1.1.3 (By Play2BReal)](https://github.com/Play2BReal/NFC-Login) | `NFC` |
-| [NFC Magic v2.5 (By gornekich)](https://github.com/flipperdevices/flipperzero-firmware/pull/1966) - Rewritable NFC tag tools | `NFC` |
+| [NFC Magic v2.6 (By gornekich)](https://github.com/flipperdevices/flipperzero-firmware/pull/1966) - Rewritable NFC tag tools | `NFC` |
 | [NFC Maker v2.1 (by WillyJL)](https://github.com/RogueMaster/flipperzero-firmware-wPlugins/commit/343cb39d08f60b75b537e1a31100707935cf6e9d) | `NFC` |
 | [NFC Playlist v3.5 (By acegoal07)](https://github.com/acegoal07/FlipperZero_NFC_Playlist/tree/main) | `NFC` |
 | [NFC QR Presenter v1.1 (By RogerF5-Security)](https://github.com/RogerF5-Security/NFC_QR_Presenter) | `NFC` |

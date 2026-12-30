@@ -19,17 +19,20 @@ typedef struct {
     bool detected;
 } Gen1aPollerDetectContext;
 
-Gen1aPollerError gen1a_poller_parse_block0(MfClassicBlock* block, MfClassicData* mf_data) {
+Gen1aPollerError
+    gen1a_poller_parse_block0(MfClassicBlock* block, uint8_t uid_len, MfClassicData* mf_data) {
     furi_assert(mf_data);
     furi_assert(block);
+    furi_assert(uid_len == 4 || uid_len == 7);
 
     Gen1aPollerError ret = Gen1aPollerErrorNone;
 
-    // Get UID, SAK, and ATQA from block 0
-    memcpy(mf_data->iso14443_3a_data->uid, block->data, 4);
-    mf_data->iso14443_3a_data->uid_len = 4;
-    mf_data->iso14443_3a_data->sak = block->data[5];
-    memcpy(mf_data->iso14443_3a_data->atqa, &block->data[6], 2);
+    // Get UID, SAK, and ATQA from block 0. Only a 4-byte UID has a BCC between it and the SAK there.
+    const uint8_t sak_offset = (uid_len == 7) ? 7 : 5;
+    memcpy(mf_data->iso14443_3a_data->uid, block->data, uid_len);
+    mf_data->iso14443_3a_data->uid_len = uid_len;
+    mf_data->iso14443_3a_data->sak = block->data[sak_offset];
+    memcpy(mf_data->iso14443_3a_data->atqa, &block->data[sak_offset + 1], 2);
 
     // Gen1 tags are always 1k
     mf_data->type = MfClassicType1k;
@@ -317,7 +320,7 @@ NfcCommand gen1a_poller_dump_handler(Gen1aPoller* instance) {
         }
 
         if(instance->current_block == 0) {
-            error = gen1a_poller_parse_block0(&mfc_data->block[instance->current_block], mfc_data);
+            error = gen1a_poller_parse_block0(&mfc_data->block[0], instance->uid_len, mfc_data);
             if(error != Gen1aPollerErrorNone) {
                 instance->state = Gen1aPollerStateFail;
                 break;
@@ -445,4 +448,10 @@ void gen1a_poller_stop(Gen1aPoller* instance) {
     instance->session_state = Gen1aPollerSessionStateStopRequest;
     nfc_stop(instance->nfc);
     instance->session_state = Gen1aPollerSessionStateIdle;
+}
+
+uint16_t gen1a_poller_get_progress(const Gen1aPoller* instance) {
+    furi_assert(instance);
+
+    return instance->current_block;
 }

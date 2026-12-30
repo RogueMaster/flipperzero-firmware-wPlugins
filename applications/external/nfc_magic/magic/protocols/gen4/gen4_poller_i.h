@@ -15,8 +15,7 @@ extern "C" {
 #define GEN4_POLLER_MAX_BUFFER_SIZE (64U)
 #define GEN4_POLLER_MAX_FWT         (200000U)
 
-#define GEN4_POLLER_BLOCK_SIZE   (16)
-#define GEN4_POLLER_BLOCKS_TOTAL (256)
+#define GEN4_POLLER_BLOCK_SIZE (16)
 
 typedef enum {
     Gen4PollerStateIdle,
@@ -47,11 +46,13 @@ struct Gen4Poller {
 
     Gen4Password password;
 
-    Gen4Password new_password;
     Gen4Config config;
     // Config length this card accepts, 0 until probed. Describes the card, not
     // the contents of config above.
     size_t card_config_size;
+    // The config the card has, as far as this run read it or wrote it. Of size 0 when it did neither.
+    Gen4Config known_config;
+    size_t known_config_size;
     Gen4ShadowMode shadow_mode;
     Gen4DirectWriteBlock0Mode direct_write_block_0_mode;
     uint8_t new_uid[NFC_MAGIC_UID_MAX_LEN]; // Write UID mode only

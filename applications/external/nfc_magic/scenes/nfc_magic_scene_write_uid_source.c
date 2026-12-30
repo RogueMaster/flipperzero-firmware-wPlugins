@@ -1,38 +1,24 @@
 #include "../nfc_magic_app_i.h"
 
-enum SubmenuIndex {
-    SubmenuIndexManual,
-    SubmenuIndexSavedCard,
+enum ItemIndex {
+    ItemIndexManual,
+    ItemIndexSavedCard,
 };
-
-static void nfc_magic_scene_write_uid_source_submenu_callback(void* context, uint32_t index) {
-    NfcMagicApp* instance = context;
-
-    view_dispatcher_send_custom_event(instance->view_dispatcher, index);
-}
 
 void nfc_magic_scene_write_uid_source_on_enter(void* context) {
     NfcMagicApp* instance = context;
 
-    Submenu* submenu = instance->submenu;
-    submenu_set_header(submenu, "New UID from");
-    submenu_add_item(
-        submenu,
-        "Enter Manually",
-        SubmenuIndexManual,
-        nfc_magic_scene_write_uid_source_submenu_callback,
-        instance);
-    submenu_add_item(
-        submenu,
-        "Saved Card",
-        SubmenuIndexSavedCard,
-        nfc_magic_scene_write_uid_source_submenu_callback,
-        instance);
-
-    submenu_set_selected_item(
-        submenu,
+    MagicModel* model = nfc_magic_app_open_screen(
+        instance,
+        MagicScreenList,
+        "New UID from",
+        (instance->new_uid_len == 4) ? "4 bytes" : "7 bytes");
+    magic_model_add_item(model, ItemIndexManual, "Enter by hand", NULL);
+    magic_model_add_item(model, ItemIndexSavedCard, "Saved card", NULL);
+    magic_model_select_item(
+        model,
         scene_manager_get_scene_state(instance->scene_manager, NfcMagicSceneWriteUidSource));
-    view_dispatcher_switch_to_view(instance->view_dispatcher, NfcMagicAppViewMenu);
+    nfc_magic_app_show_screen(instance);
 }
 
 bool nfc_magic_scene_write_uid_source_on_event(void* context, SceneManagerEvent event) {
@@ -40,24 +26,23 @@ bool nfc_magic_scene_write_uid_source_on_event(void* context, SceneManagerEvent 
     bool consumed = false;
 
     if(event.type == SceneManagerEventTypeCustom) {
-        if(event.event == SubmenuIndexManual) {
+        if(event.event == ItemIndexManual || event.event == ItemIndexSavedCard) {
+            scene_manager_set_scene_state(
+                instance->scene_manager, NfcMagicSceneWriteUidSource, event.event);
+            consumed = true;
+        }
+        if(event.event == ItemIndexManual) {
             // Start from the tag's own UID again, not from a saved card picked before Back.
             nfc_magic_app_start_write_uid(instance);
             scene_manager_next_scene(instance->scene_manager, NfcMagicSceneWriteUidInput);
-            consumed = true;
-        } else if(event.event == SubmenuIndexSavedCard) {
+        } else if(event.event == ItemIndexSavedCard) {
             scene_manager_next_scene(instance->scene_manager, NfcMagicSceneWriteUidFile);
-            consumed = true;
         }
-        scene_manager_set_scene_state(
-            instance->scene_manager, NfcMagicSceneWriteUidSource, event.event);
     }
 
     return consumed;
 }
 
 void nfc_magic_scene_write_uid_source_on_exit(void* context) {
-    NfcMagicApp* instance = context;
-
-    submenu_reset(instance->submenu);
+    UNUSED(context);
 }

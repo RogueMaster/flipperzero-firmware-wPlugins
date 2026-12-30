@@ -1,106 +1,78 @@
 #include "../nfc_magic_app_i.h"
 
-static void nfc_magic_scene_write_uid_confirm_widget_callback(
-    GuiButtonType result,
-    InputType type,
-    void* context) {
-    NfcMagicApp* instance = context;
-
-    if(type == InputTypeShort) {
-        view_dispatcher_send_custom_event(instance->view_dispatcher, result);
-    }
-}
-
-static void nfc_magic_scene_write_uid_confirm_cat_uid(
-    FuriString* text,
+static void nfc_magic_scene_write_uid_confirm_set_uid(
+    MagicModel* model,
+    uint8_t row,
     const char* label,
     const uint8_t* uid,
     uint8_t uid_len) {
-    furi_string_cat_str(text, label);
-    for(uint8_t i = 0; i < uid_len; i++) {
-        furi_string_cat_printf(text, " %02X", uid[i]);
+    char text[NFC_MAGIC_TEXT_UID_SIZE];
+    nfc_magic_text_uid(text, sizeof(text), uid, uid_len);
+    magic_model_set_row(model, row, MagicFormRowFact, label, text);
+}
+
+// One line for what the write brings with it. NULL when that is just the new UID.
+static const char* nfc_magic_scene_write_uid_confirm_get_note(const NfcMagicApp* instance) {
+    if(instance->protocol == NfcMagicProtocolIso15693) {
+        const bool is_magic = (instance->iso15693_card.type == Iso15693CardTypeGen2);
+        return is_magic ? NULL : "Works on magic cards only";
     }
-    furi_string_cat_str(text, "\n");
+
+    // Some readers take an 88 at the start of a cascade level for a cascade tag
+    const bool is_misread =
+        nfc_magic_uid_has_cascade_tag_clash(instance->new_uid, instance->new_uid_len);
+    switch(instance->protocol) {
+    case NfcMagicProtocolGen4:
+        // The poller checks the live config; what the scan saw may be out of date by now.
+        return is_misread ? "Shadow mode off, 88 may misread" : "Turns shadow mode off";
+    case NfcMagicProtocolGen2:
+    case NfcMagicProtocolClassic:
+        // FUID tags answer like Gen 2 until their block 0 is written once.
+        return is_misread ? "Locks FUID, 88 may misread" : "FUID cards lock after this";
+    default:
+        return is_misread ? "Some readers misread the 88" : NULL;
+    }
 }
 
 void nfc_magic_scene_write_uid_confirm_on_enter(void* context) {
     NfcMagicApp* instance = context;
-    Widget* widget = instance->widget;
-    FuriString* text = furi_string_alloc();
 
-    // A tag that only answered its backdoor has no UID from the scan to show.
-    if(instance->card_uid_len == instance->new_uid_len) {
-        nfc_magic_scene_write_uid_confirm_cat_uid(
-            text, "Now:", instance->card_uid, instance->new_uid_len);
+    const bool is_iso15693 = (instance->protocol == NfcMagicProtocolIso15693);
+    const uint8_t* new_uid = is_iso15693 ? instance->iso15693_target_uid : instance->new_uid;
+    const uint8_t uid_len = is_iso15693 ? ISO15693_3_UID_SIZE : instance->new_uid_len;
+
+    MagicModel* model = nfc_magic_app_open_screen(
+        instance, MagicScreenForm, "Write UID?", nfc_magic_app_get_card_name(instance));
+    nfc_magic_scene_write_uid_confirm_set_uid(model, 0, "Now", instance->card_uid, uid_len);
+    nfc_magic_scene_write_uid_confirm_set_uid(model, 1, "New", new_uid, uid_len);
+    // A tag that only answered its backdoor gave no UID
+    if(instance->card_uid_len != uid_len) {
+        strlcpy(model->form[0].value, "unknown", MAGIC_TEXT_SIZE);
     }
-    nfc_magic_scene_write_uid_confirm_cat_uid(
-        text, "New:", instance->new_uid, instance->new_uid_len);
 
-    // The text scroll element breaks lines at whatever character overflows, mid-word too:
-    // every line below is broken by hand to fit.
-    if(nfc_magic_uid_has_cascade_tag_clash(instance->new_uid, instance->new_uid_len)) {
-        furi_string_cat_printf(
-            text,
-            "Some readers see 88 in\nbyte %u as a cascade tag.\n",
-            instance->new_uid_len == 4 ? 1 : 4);
-    }
-    if(instance->protocol == NfcMagicProtocolGen4) {
-        // The poller checks the live config; what the scan saw may be out of date by now.
-        furi_string_cat_str(text, "Turns shadow mode off.\n");
-    }
-    if(instance->protocol == NfcMagicProtocolGen2 ||
-       instance->protocol == NfcMagicProtocolClassic) {
-        // FUID tags answer like Gen 2 until their block 0 is written once.
-        furi_string_cat_str(text, "FUID tags lock after this.\n");
-    }
-    furi_string_trim(text);
-
-    widget_add_string_element(widget, 0, 0, AlignLeft, AlignTop, FontPrimary, "Write this UID?");
-    // Height 34 shows three lines, all above the buttons. Lines sit 11 px apart, so 29-34 keep
-    // the fourth line hidden, and only those heights stop the scroll exactly at the last line.
-    widget_add_text_scroll_element(widget, 0, 13, 128, 34, furi_string_get_cstr(text));
-    widget_add_button_element(
-        widget,
-        GuiButtonTypeLeft,
-        "Back",
-        nfc_magic_scene_write_uid_confirm_widget_callback,
-        instance);
-    widget_add_button_element(
-        widget,
-        GuiButtonTypeCenter,
-        "Write",
-        nfc_magic_scene_write_uid_confirm_widget_callback,
-        instance);
-
-    furi_string_free(text);
-
-    view_dispatcher_switch_to_view(instance->view_dispatcher, NfcMagicAppViewWidget);
+    const char* note = nfc_magic_scene_write_uid_confirm_get_note(instance);
+    if(note) magic_model_set_row(model, 2, MagicFormRowNote, note, NULL);
+    model->left = "Back";
+    model->ok = "Write";
+    nfc_magic_app_show_screen(instance);
 }
 
 bool nfc_magic_scene_write_uid_confirm_on_event(void* context, SceneManagerEvent event) {
     NfcMagicApp* instance = context;
     bool consumed = false;
 
-    if(event.type == SceneManagerEventTypeCustom) {
-        if(event.event == GuiButtonTypeLeft) {
-            consumed = scene_manager_previous_scene(instance->scene_manager);
-        } else if(event.event == GuiButtonTypeCenter) {
-            if(instance->protocol == NfcMagicProtocolGen2 ||
-               instance->protocol == NfcMagicProtocolClassic) {
-                // Block 0 is behind sector 0's keys: the dict attack finds them and reads it.
-                scene_manager_next_scene(
-                    instance->scene_manager, NfcMagicSceneMfClassicDictAttack);
-            } else {
-                scene_manager_next_scene(instance->scene_manager, NfcMagicSceneWrite);
-            }
-            consumed = true;
-        }
+    if(event.type == SceneManagerEventTypeCustom && event.event == MagicViewEventOk) {
+        // Block 0 is behind sector 0's keys: the dict attack finds them and reads it.
+        scene_manager_next_scene(
+            instance->scene_manager,
+            (instance->protocol == NfcMagicProtocolIso15693) ? NfcMagicSceneIso15693Write :
+            nfc_magic_app_has_keys(instance)                 ? NfcMagicSceneMfClassicDictAttack :
+                                                               NfcMagicSceneWrite);
+        consumed = true;
     }
     return consumed;
 }
 
 void nfc_magic_scene_write_uid_confirm_on_exit(void* context) {
-    NfcMagicApp* instance = context;
-
-    widget_reset(instance->widget);
+    UNUSED(context);
 }

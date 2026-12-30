@@ -123,6 +123,13 @@ Gen4PollerError gen4_poller_set_direct_write_block_0_mode(
     return ret;
 }
 
+static void
+    gen4_poller_note_config(Gen4Poller* instance, const Gen4Config* config, size_t config_size) {
+    memcpy(instance->known_config.data_raw, config->data_raw, config_size);
+    // A preset is shorter than the config, and leaves the rest of it as it was
+    instance->known_config_size = MAX(instance->known_config_size, config_size);
+}
+
 Gen4PollerError gen4_poller_get_config(
     Gen4Poller* instance,
     Gen4Password password,
@@ -145,6 +152,9 @@ Gen4PollerError gen4_poller_get_config(
         }
 
         ret = gen4_poller_parse_config_response(instance->rx_buffer, config_result, config_size);
+        if(ret == Gen4PollerErrorNone) {
+            gen4_poller_note_config(instance, config_result, *config_size);
+        }
     } while(false);
 
     return ret;
@@ -217,6 +227,7 @@ Gen4PollerError gen4_poller_set_config(
             ret = Gen4PollerErrorProtocol;
             break;
         }
+        gen4_poller_note_config(instance, config, config_size);
     } while(false);
 
     return ret;

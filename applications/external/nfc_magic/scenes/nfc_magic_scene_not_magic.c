@@ -1,33 +1,17 @@
 #include "../nfc_magic_app_i.h"
 
-void nfc_magic_scene_not_magic_widget_callback(GuiButtonType result, InputType type, void* context) {
-    NfcMagicApp* instance = context;
-    if(type == InputTypeShort) {
-        view_dispatcher_send_custom_event(instance->view_dispatcher, result);
-    }
-}
-
 void nfc_magic_scene_not_magic_on_enter(void* context) {
     NfcMagicApp* instance = context;
-    Widget* widget = instance->widget;
 
     notification_message(instance->notifications, &sequence_error);
 
-    widget_add_string_element(
-        widget, 3, 4, AlignLeft, AlignTop, FontPrimary, "Incorrect card type");
-    widget_add_string_multiline_element(
-        widget,
-        4,
-        17,
-        AlignLeft,
-        AlignTop,
-        FontSecondary,
-        "Not magic or unsupported\ncard. Supports Gen 1/2 MFC,\nGen 4 UMC and USCUID-UL.");
-    widget_add_button_element(
-        widget, GuiButtonTypeLeft, "Retry", nfc_magic_scene_not_magic_widget_callback, instance);
-
-    // Setup and start worker
-    view_dispatcher_switch_to_view(instance->view_dispatcher, NfcMagicAppViewWidget);
+    MagicModel* model =
+        nfc_magic_app_open_screen(instance, MagicScreenMessage, "Check card", NULL);
+    magic_model_set_message(
+        model, InkGlyphCross, "Not a magic card", "Works with Gen 1, 2, 4,", "USCUID-UL and NfcV");
+    model->left = "Back";
+    model->ok = "Again";
+    nfc_magic_app_show_screen(instance);
 }
 
 bool nfc_magic_scene_not_magic_on_event(void* context, SceneManagerEvent event) {
@@ -35,18 +19,16 @@ bool nfc_magic_scene_not_magic_on_event(void* context, SceneManagerEvent event) 
     bool consumed = false;
 
     if(event.type == SceneManagerEventTypeCustom) {
-        if(event.event == GuiButtonTypeLeft) {
+        if(event.event == MagicViewEventOk) {
             consumed = scene_manager_previous_scene(instance->scene_manager);
         }
     } else if(event.type == SceneManagerEventTypeBack) {
-        consumed = scene_manager_search_and_switch_to_previous_scene(
-            instance->scene_manager, NfcMagicSceneStart);
+        nfc_magic_app_switch_to_start(instance);
+        consumed = true;
     }
     return consumed;
 }
 
 void nfc_magic_scene_not_magic_on_exit(void* context) {
-    NfcMagicApp* instance = context;
-
-    widget_reset(instance->widget);
+    UNUSED(context);
 }

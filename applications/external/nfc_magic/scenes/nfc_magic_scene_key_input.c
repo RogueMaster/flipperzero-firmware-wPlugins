@@ -35,7 +35,8 @@ bool nfc_magic_scene_key_input_on_event(void* context, SceneManagerEvent event) 
                     instance->gen4_password_new.bytes,
                     instance->byte_input_store,
                     GEN4_PASSWORD_LEN);
-                scene_manager_next_scene(instance->scene_manager, NfcMagicSceneChangeKey);
+                instance->gen4_action = NfcMagicGen4ActionSetPassword;
+                scene_manager_next_scene(instance->scene_manager, NfcMagicSceneGen4Confirm);
             } else {
                 memcpy(
                     instance->gen4_password.bytes, instance->byte_input_store, GEN4_PASSWORD_LEN);

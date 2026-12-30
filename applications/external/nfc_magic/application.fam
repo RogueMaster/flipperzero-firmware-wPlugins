@@ -5,12 +5,23 @@ App(
     targets=["f7"],
     entry_point="nfc_magic_app",
     stack_size=4 * 1024,
+    # magic/ is what the plugins are made of. Only what the app itself needs of it comes in here.
+    sources=[
+        "*.c*",
+        "!plugins",
+        "!magic",
+        "magic/nfc_magic_uid.c",
+        "magic/protocols/nfc_magic_protocols.c",
+        "magic/protocols/gen2/gen2.c",
+        "magic/protocols/gen4/gen4.c",
+        "magic/protocols/uscuid_ul/uscuid_ul.c",
+    ],
     fap_icon="assets/Nfc_10px.png",
     fap_icon_assets="assets",
     fap_category="NFC",
     fap_author="gornekich",
     fap_weburl="https://github.com/flipperdevices/flipperzero-firmware/pull/1966",
-    fap_version="2.5",
+    fap_version="2.6",
     fap_description="Application for writing to NFC tags with modifiable sector 0",
     #  [NFC Magic Gen4 Support #2238 (By nullableVoidPtr)](https://github.com/flipperdevices/flipperzero-firmware/pull/2238)
     #  [rework #67 (By gornekich)](https://github.com/flipperdevices/flipperzero-good-faps/pull/67)
@@ -25,4 +36,92 @@ App(
     #  [Update nfc_magic_scene_not_magic.c #232 (By equipter)](https://github.com/flipperdevices/flipperzero-good-faps/pull/232)
     #  v1.15.1: [Ultimate Magic Gen4 Max Block Number Set Incorrectly for the NTAG Protocol (By alfie65536)](https://github.com/flipperdevices/flipperzero-good-faps/pull/284)
     #  v1.15.2: [Gen2 CUID/static-nonce detection, Gen1 4b/7b UID, length-aware wipe & write guard (By mishamyte)](https://github.com/xMasterX/all-the-plugins/pull/219)
+    #  v2.6: [Many Updates (By mishamyte)](https://github.com/xMasterX/all-the-plugins/commits/dev/base_pack/nfc_magic)
+)
+
+# One of these at a time is in memory, see helpers/nfc_magic_plugin.h
+
+App(
+    appid="nfc_magic_scan",
+    apptype=FlipperAppType.PLUGIN,
+    entry_point="nfc_magic_scan_plugin_ep",
+    requires=["nfc_magic"],
+    sources=[
+        "plugins/scan/*.c",
+        "magic/nfc_magic_scanner.c",
+        "magic/mfc_key_cache.c",
+        "magic/protocols/gen1a/*.c",
+        "magic/protocols/gen2/gen2_poller.c",
+        "magic/protocols/gen2/gen2_poller_i.c",
+        "magic/protocols/gen4/gen4_poller.c",
+        "magic/protocols/gen4/gen4_poller_i.c",
+        "magic/protocols/iso15693/iso15693_identify.c",
+        "magic/protocols/uscuid_ul/uscuid_ul_poller.c",
+        "magic/protocols/uscuid_ul/uscuid_ul_poller_i.c",
+    ],
+    fal_embedded=True,
+)
+
+App(
+    appid="nfc_magic_gen1",
+    apptype=FlipperAppType.PLUGIN,
+    entry_point="nfc_magic_gen1_plugin_ep",
+    requires=["nfc_magic"],
+    sources=[
+        "plugins/gen1/*.c",
+        "magic/protocols/gen1a/*.c",
+    ],
+    fal_embedded=True,
+)
+
+App(
+    appid="nfc_magic_gen2",
+    apptype=FlipperAppType.PLUGIN,
+    entry_point="nfc_magic_gen2_plugin_ep",
+    requires=["nfc_magic"],
+    sources=[
+        "plugins/gen2/*.c",
+        "magic/mfc_key_cache.c",
+        "magic/protocols/gen2/gen2_poller.c",
+        "magic/protocols/gen2/gen2_poller_i.c",
+    ],
+    fal_embedded=True,
+)
+
+App(
+    appid="nfc_magic_gen4",
+    apptype=FlipperAppType.PLUGIN,
+    entry_point="nfc_magic_gen4_plugin_ep",
+    requires=["nfc_magic"],
+    sources=[
+        "plugins/gen4/*.c",
+        "magic/protocols/gen4/gen4_poller.c",
+        "magic/protocols/gen4/gen4_poller_i.c",
+    ],
+    fal_embedded=True,
+)
+
+App(
+    appid="nfc_magic_uscuid_ul",
+    apptype=FlipperAppType.PLUGIN,
+    entry_point="nfc_magic_uscuid_ul_plugin_ep",
+    requires=["nfc_magic"],
+    sources=[
+        "plugins/uscuid_ul/*.c",
+        "magic/protocols/uscuid_ul/uscuid_ul_poller.c",
+        "magic/protocols/uscuid_ul/uscuid_ul_poller_i.c",
+    ],
+    fal_embedded=True,
+)
+
+App(
+    appid="nfc_magic_iso15693",
+    apptype=FlipperAppType.PLUGIN,
+    entry_point="nfc_magic_iso15693_plugin_ep",
+    requires=["nfc_magic"],
+    sources=[
+        "plugins/iso15693/*.c",
+        "magic/protocols/iso15693/*.c",
+    ],
+    fal_embedded=True,
 )

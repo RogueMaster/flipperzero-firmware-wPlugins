@@ -4,6 +4,10 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 // The config dump length is firmware specific: known UMC variants answer
 // CF <pwd> C6 with 30, 31 or 32 bytes, CRC already stripped by the ISO14443-3A
 // poller. Bytes 0..29 hold the documented fields in every variant; the bytes
@@ -59,7 +63,7 @@ typedef enum {
     Gen4DirectWriteBlock0ModeEnabled = 0x00,
     // common card behavour
     Gen4DirectWriteBlock0ModeDisabled = 0x01,
-    // default mode. same behavour as Gen4DirectWriteBlock0ModeActivate
+    // default mode. same behavour as Gen4DirectWriteBlock0ModeEnabled
     Gen4DirectWriteBlock0ModeDefault = 0x02,
 } Gen4DirectWriteBlock0Mode;
 
@@ -115,12 +119,6 @@ bool gen4_password_is_set(const Gen4Password* instance);
 
 void gen4_password_reset(Gen4Password* instance);
 
-void gen4_password_copy(Gen4Password* dest, const Gen4Password* source);
-
-const char* gen4_get_shadow_mode_name(Gen4ShadowMode mode);
-
-const char* gen4_get_direct_write_mode_name(Gen4DirectWriteBlock0Mode mode);
-
 const char* gen4_get_uid_len_num(Gen4UIDLength code);
 
 const char* gen4_get_configuration_name(const Gen4Config* config);
@@ -143,3 +141,7 @@ uint8_t gen4_config_get_write_uid_len(const Gen4Config* config);
 // turns any other mode off first: in Restore mode the next power-up puts the shadow
 // copy, old UID included, back.
 bool gen4_config_is_shadow_mode_on(const Gen4Config* config);
+
+#ifdef __cplusplus
+}
+#endif
