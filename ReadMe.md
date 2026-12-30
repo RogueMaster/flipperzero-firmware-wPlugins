@@ -31,6 +31,7 @@ This software is for experimental purposes only and is not meant for any illegal
 
 - Last Synced/Checked OFW, changes in [commits](https://github.com/flipperdevices/flipperzero-firmware/commits/dev): `2026-12-30 02:03 EST`
 - Last Synced/Checked CFW, changes in [changelog](https://github.com/RogueMaster/flipperzero-firmware-wPlugins/blob/420/CHANGELOG.md): `2026-12-30 02:03 EST`
+- Updated: [KyberWrite v0.20 (By spandox2)](https://github.com/spandox2/KyberWrite) - Kyber crystal RFID programming
 
 <a name="release"></a>
 
@@ -784,7 +785,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [KneeFlip Rehab v0.1 (By daryalok)](https://github.com/daryalok/KneeFlip-Rehab) - Rehab timer and counter | `Tools` |
 | [Knit Counter v1.0.2 (By fridgepoet)](https://github.com/fridgepoet/knit-counter) - Saved knitting row counter | `Tools` |
 | [Kota v0.2 (By cobanov)](https://github.com/cobanov/kota) - Claude usage quota monitor | `Bluetooth` |
-| [KyberWrite v0.1 (By spandox2)](https://github.com/spandox2/KyberWrite) - Kyber crystal RFID programming | `RFID` |
+| [KyberWrite v0.20 (By spandox2)](https://github.com/spandox2/KyberWrite) - Kyber crystal RFID programming | `RFID` |
 | [Lab401/DigiLab v1.1.1 (By lab-401 & tixlegeek)](https://github.com/lab-401/fzDigiLab) - Digital electronics probing toolkit | `GPIO` |
 | [Lab401/Light MESSENGER v1.4.1 (By tixlegeek)](https://github.com/lab-401/fzLightMessenger/tree/main/401lightMessengerApp) | `GPIO` |
 | [LAN Tester v2.10 (By dok2d)](https://github.com/dok2d/fz-W5500-lan-analyse) | `GPIO` |
